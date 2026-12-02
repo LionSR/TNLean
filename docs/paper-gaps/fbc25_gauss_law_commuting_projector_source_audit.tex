@@ -10,7 +10,7 @@
 
 \title{Source Boundary for the MPU Gauss Laws and Their Commuting Projectors}
 \author{}
-\date{2026-08-29}
+\date{2026-12-02}
 
 \begin{document}
 \maketitle
@@ -26,11 +26,14 @@ projectors commute if and only if the MPU symmetry is nonanomalous, and refers
 to Section~3.2 of Ref.~\cite{Seifnashri2024LSM} for the adjacent-projector
 calculation \cite[lines~3602--3655]{FrancoRubio2025MPUGauging}.
 
-This note fixes the mathematical meaning of that citation before either
-proposition is formalized.  It records the oriented local Hilbert space, the
-multiplication convention, the hypotheses used by the three-defect
-calculation, and the exact boundary of the existing formal library.  It does
-not replace the cited tensor calculation by an abstract cocycle argument.
+This note fixes the mathematical meaning of that citation and tracks the exact
+boundary of the formalization.  It records the oriented local Hilbert space,
+the multiplication convention, the hypotheses used by the three-defect
+calculation, the completed formalization of Proposition~\paperref{fbc25}{prop:comm_proj}
+for periodic chains of length $L\geq 3$ together with the $U(1)$ versus
+$\mathbb C^\times$ phase-gauge equivalence, and the remaining open boundary
+(the raw-MPU tensor derivation $F=\omega$ of
+Appendix~\paperref{fbc25}{app:associativity} and the wrapped $L=2$ chain).
 The Seifnashri line ranges below refer to
 \emph{Lieb-Schultz-Mattis anomalies as obstructions to gauging
 (non-on-site) symmetries},
@@ -240,25 +243,57 @@ calculation says $F^j=1$, while the obstruction is the phase-redefinition
 class $[F^j]$ \cite[arXiv source lines~1541--1619 and
 1956--1960]{Seifnashri2024LSM}.
 
-The existing scalar API distinguishes class-triviality from the three
-identity-axis normalization conditions, but only algebraically over
-$\mathbb C^\times$.  Both scalar $2$-cochains and scalar $3$-cochains take
-values in $\mathbb C^\times$ (the type \leanid{Units}~$\mathbb C$);
-\leanid{groupCohomology.IsMulCoboundary₃} expresses
-class-triviality, while
-\leanid{ScalarCohomology.IsNormalized₃} expresses the three
-identity-axis normalizations.  No present predicate restricts these units to
-the unit-modulus subgroup $U(1)$.  Consequently, this API does not yet encode
-faithfully the phase-valued fusion gauge required by
-Proposition~\paperref{fbc25}{prop:unitarity_and_gauges} of
-Ref.~\cite[lines~3268--3346]{FrancoRubio2025MPUGauging}; that phase/unitarity
-restriction remains an explicit formal boundary.  Mathlib's
-\leanid{groupCohomology.H3} and \leanid{groupCohomology.H3π} package the
-$H^3$ quotient over $\mathbb C^\times$, while attaching a scalar cochain to
-fusion tensors remains separate from the scalar cohomology layer.
-\footnote{Formal declarations are in the QICLean module
-\path{QICLean/Algebra/Cohomology/ScalarThreeCocycle.lean}.  The corrected three-axis
-normalization is documented in
+This phase-gauge gap between $\mathbb C^\times$ and $U(1)$ is now resolved.
+For any unitary phase regauging $R'_{a,b}=\beta(a,b)R_{a,b}$ with
+$\beta\colon G\times G\to U(1)$, the operators $R'_{a,b}$ remain unitary and
+the three-defect associator of Eq.~\ref{eq:fbc25_gauss_three_defect_associator}
+transforms to
+\begin{align}
+    F'(g_1,g_2,g_3)
+        &=\frac{\beta(g_2,g_3)\beta(g_1,g_2g_3)}
+               {\beta(g_1g_2,g_3)\beta(g_1,g_2)}\,
+          \beta(g_1,e)\,F(g_1,g_2,g_3),
+    \label{eq:fbc25_gauss_phase_regauge_associator}
+\end{align}
+which reduces to the exact coboundary shift $(\delta\beta)F$ whenever
+$\beta(g,e)=1$.  Moreover, if a unit-modulus three-cochain
+$\omega\colon G^3\to U(1)$ satisfies $\omega(e,b,c)=\omega(a,e,c)=1$ and is a
+$\mathbb C^\times$-coboundary $\omega=\delta\alpha$ ($\alpha\colon G^2\to\mathbb C^\times$),
+evaluating $\delta\alpha$ at $(e,e,g)$ and $(g,e,e)$ forces
+$\alpha(e,g)=\alpha(g,e)=\alpha(e,e)$.  Applying the multiplicative polar
+retraction $q(z)=z/|z|\colon\mathbb C^\times\to U(1)$ yields a normalized
+$U(1)$-valued two-cochain
+\begin{align}
+    \beta(a,b)
+        &=q\bigl(\alpha(a,b)\bigr)\,q\bigl(\alpha(e,e)\bigr)^{-1},
+        &
+    \beta(e,g)&=\beta(g,e)=1,
+        &
+    \delta\beta&=\omega.
+    \label{eq:fbc25_gauss_normalized_circle_coboundary}
+\end{align}
+Combining Eq.~\ref{eq:fbc25_gauss_normalized_circle_coboundary} with the
+algebraic comparison $H^3(G,U(1))\simeq H^3(G,\mathbb C^\times)$ establishes
+that a normalized unit-modulus three-defect associator is trivialized by a
+unitary phase regauging (normalized or unrestricted, when all three identity
+axes of $F$ are normalized) if and only if $[F]=0$ in
+$H^3(G,\mathbb C^\times)$, equivalently $[F]=0$ in $H^3(G,U(1))$.
+\footnote{Formal declarations: \leanid{groupCohomology.IsMulCoboundary₃},
+\leanid{ScalarCohomology.IsNormalized₃}, \leanid{groupCohomology.H3}, and
+\leanid{groupCohomology.H3π} in the QICLean module
+\path{QICLean/Algebra/Cohomology/ScalarThreeCocycle.lean}; the degree-three
+circle comparison \leanid{ScalarCohomology.H3π\_circle\_eq\_iff\_toUnits} in
+\path{QICLean/Algebra/Cohomology/KleinCocycleCircle.lean}; and the phase
+regauging and normalized circle coboundary theorems
+\leanid{MPOTensor.phaseRegaugeFusion},
+\leanid{MPOTensor.HasThreeDefectAssociator.phaseRegauge},
+\leanid{MPOTensor.isMulCoboundary₃\_circleToUnits\_iff\_normalized\_circle},
+\leanid{MPOTensor.exists\_normalized\_phaseRegauge\_commute\_placedGaussProjector\_iff\_isMulCoboundary₃},
+\leanid{MPOTensor.exists\_phaseRegauge\_commute\_placedGaussProjector\_iff\_isMulCoboundary₃},
+\leanid{MPOTensor.exists\_phaseRegauge\_commute\_placedGaussProjector\_iff\_H3π\_eq\_zero}, and
+\leanid{MPOTensor.exists\_phaseRegauge\_commute\_placedGaussProjector\_iff\_H3π\_circle\_eq\_zero}
+in \doclink{TNLean/MPS/MPDO/GaussProjectorCommutation}.  The corrected
+three-axis normalization is documented in
 \url{https://sirui-lu.com/QICLean/paper-gaps/fbc25_three_cocycle_normalization_typo.pdf}.}
 
 \section{Finite-chain support convention}
@@ -284,71 +319,80 @@ Consequently, a theorem restricted to $L\geq3$ does not by itself formalize an
 unqualified all-length reading that includes $L=2$; that case requires a
 separate calculation.
 
-The current finite-region API supplies identity-tensor inclusions and
-commutation for disjoint subsets of $\mathbb Z$.
-\footnote{Formal declarations:
-\leanid{SpinChain.LocalAlgebra},
-\leanid{SpinChain.localInclusion}, and
-\leanid{SpinChain.localInclusion\_commute\_of\_disjoint} in
-\doclink{TNLean/QCA/LocalAlgebra/LocalAlgebra} and
-\doclink{TNLean/QCA/QuasiLocal/DisjointSupport}.}
-It does not yet represent the heterogeneous oriented factors in
-Eq.~\ref{eq:fbc25_gauss_oriented_local_space}, nor cyclic wrap-around.
-Conversely, \leanid{MPOTensor.IsMPU} and
-\leanid{MPOTensor.IsMPU.mpo\_mem\_unitaryGroup} describe homogeneous periodic
-MPO operators for every $N>1$, but not an arbitrary-boundary local operator
-with separate matter and link factors.
-\footnote{Formal declarations are in
-\doclink{TNLean/MPS/Operator/Unitary/Basic}.}
-Neither surface is by itself a definition of $\mathcal G^j_g$ or $P_j$.
+The oriented local Gauss-law representation
+(Eq.~\ref{eq:fbc25_gauss_local_representation}), its local projector
+(Eq.~\ref{eq:fbc25_gauss_projector}), its cyclic two-site placement on any
+periodic chain of length $N\geq 2$, and the full $N\geq 3$ commutation
+characterization of Section~4 are now formalized.
+\footnote{Formal declarations: \leanid{GaussLaw.gaussLegAction},
+\leanid{GaussLaw.gaussOperator}, and \leanid{GaussLaw.gaussProjector} in the
+QICLean module \path{QICLean/Representation/GaussOperator.lean}; cyclic
+two-site placement \leanid{MPOTensor.placedGaussProjector} in
+\doclink{TNLean/MPS/MPDO/GaussProjectorPlacement}; and the $N\geq 3$
+commutation and associator theorems
+\leanid{MPOTensor.leftAssociatedFusion},
+\leanid{MPOTensor.rightAssociatedFusion},
+\leanid{MPOTensor.HasThreeDefectAssociator},
+\leanid{MPOTensor.HasThreeDefectAssociator.pentagon},
+\leanid{MPOTensor.adjacentSectorBlock\_eq\_iff\_associator\_ratio},
+\leanid{MPOTensor.commute\_placedGaussProjector\_of\_disjoint},
+\leanid{MPOTensor.commute\_placedGaussProjector\_iff\_threeSite},
+\leanid{MPOTensor.commute\_placedGaussProjector\_iff\_associator\_ratio},
+\leanid{MPOTensor.commute\_placedGaussProjector\_iff\_associator\_eq\_one}, and
+\leanid{MPOTensor.commute\_placedGaussProjector\_iff\_associator\_eq\_one\_of\_one\_left}
+in \doclink{TNLean/MPS/MPDO/GaussProjectorCommutation}.}
+Disjoint-support commutation on periodic chains is proved directly from cyclic
+window placement, and every adjacent pair embeds into a three-site ring
+window for $N\geq 3$.  The wrapped $L=2$ chain remains outside that
+three-site reduction.
 
-\section{Existing ownership boundaries}
+\section{Existing ownership boundaries and remaining open work}
 
-The remaining work should use the following existing declarations and issue
-boundaries.
+The formalization status across the original ownership boundaries is now as
+follows.
 
 \begin{enumerate}
-    \item The comparison operators $\lambda_{a,b}^{c,d}$ and
-    Eq.~\ref{eq:fbc25_gauss_lambda_composition} belong to \ghissue{7334}.
-    That issue uses the paper's definition
-    $(\lambda^R_{c,d})^\dagger\lambda^R_{a,b}$ and standard matrix-unitary
-    multiplication.
+    \item \emph{Resolved:} The comparison operators $\lambda_{a,b}^{c,d}$ and
+    Eq.~\ref{eq:fbc25_gauss_lambda_composition} (\ghissue{7334}), the oriented
+    local representation $\mathcal G^j_g$ and projector $P_j$
+    (Eqs.~\ref{eq:fbc25_gauss_local_representation}--\ref{eq:fbc25_gauss_projector}),
+    and cyclic placement on periodic chains $N\geq 2$ are formalized.
+    \footnote{Formal declarations:
+    \leanid{Matrix.unitaryFactorizationComparison} in QICLean
+    \path{QICLean/Algebra/Unitary/UnitaryFactorizationComparison.lean},
+    \leanid{GaussLaw.gaussProjector} in
+    \path{QICLean/Representation/GaussOperator.lean}, and
+    \leanid{MPOTensor.placedGaussProjector} in
+    \doclink{TNLean/MPS/MPDO/GaussProjectorPlacement}.}
 
-    \item Unitary $\lambda^L,\lambda^R$ and the gauge in
-    Eq.~\ref{eq:fbc25_gauss_pointwise_trivial_gauge} belong to
-    \ghissue{7336}.  That issue owns the trace normalization and the
-    compatible fusion/action gauge.
+    \item \emph{Resolved (for abstract unitary fusion families on $N\geq 3$):}
+    The three-site fusion paths $T_{(g_1g_2)g_3}$ and $T_{g_1(g_2g_3)}$, the
+    automatic unit modulus $|F|=1$ for $d>0$, automatic identity-axis
+    normalizations $F(e,g,h)=F(g,e,h)=1$ under $R_{e,x}=\Id$, the four-site
+    pentagon cocycle identity, Seifnashri's adjacent-sector calculation
+    yielding Eq.~\ref{eq:fbc25_gauss_adjacent_commutation_condition}, the
+    specialization in Eq.~\ref{eq:fbc25_gauss_specialized_associator} giving
+    pointwise equivalence with $F=1$, and the $U(1)$ versus $\mathbb C^\times$
+    coboundary equivalence
+    (Eqs.~\ref{eq:fbc25_gauss_phase_regauge_associator}--\ref{eq:fbc25_gauss_normalized_circle_coboundary})
+    giving the full nonanomalous-iff-commuting theorem in both
+    $H^3(G,\mathbb C^\times)$ and $H^3(G,U(1))$ are formalized.
+    \footnote{Formal declarations are in
+    \doclink{TNLean/MPS/MPDO/GaussProjectorCommutation}.}
 
-    \item The fusion operators and anomaly data needed for the associator
-    comparison belong to \ghissue{7322}.  The tensor theorem $F=\omega$ in
-    Eq.~\ref{eq:fbc25_gauss_associator_is_omega} belongs to \ghissue{7359},
-    which depends on \ghissue{7322}.  The scalar must be derived from the two
-    MPU fusion trees.
+    \item \emph{Open:} The tensor-network derivation of the three-defect
+    associator identity $F=\omega$ in Eq.~\ref{eq:fbc25_gauss_associator_is_omega}
+    from raw MPU fusion tensors (\ghissue{7322}, \ghissue{7336}, and
+    \ghissue{7359}, corresponding to Appendix~\paperref{fbc25}{app:associativity}
+    of Ref.~\cite[lines~6040--6962]{FrancoRubio2025MPUGauging}) remains open.
+    The current commuting-projector theorems assume
+    Eq.~\ref{eq:fbc25_gauss_three_defect_associator} as an explicit hypothesis
+    rather than deriving $F=\omega$ from raw MPU tensors.
 
-    \item The identity and inverse gauges used in
-    Eq.~\ref{eq:fbc25_gauss_specialized_associator} belong to
-    \ghissue{7325}.  Their normalized identity cases should be reused rather
-    than postulated again.
-
-    \item Scalar class and normalization are already expressed by
-    \leanid{ScalarCohomology.H3π\_eq\_iff\_isMulCoboundary₃\_div},
-    \leanid{groupCohomology.IsMulCoboundary₃}, and
-    \leanid{ScalarCohomology.IsNormalized₃}.
-
-    \item Disjoint finite support is already expressed by
-    \leanid{SpinChain.localInclusion\_commute\_of\_disjoint}.  It closes only
-    the separated-support part after a faithful oriented embedding has been
-    given.
+    \item \emph{Open:} The wrapped periodic chain of length $L=2$ ($N=2$),
+    where the two placed projectors share both links and the three-link sector
+    expansion of Section~4 does not directly apply, remains unformalized.
 \end{enumerate}
-
-Matrix unitarity itself is already expressed by
-\leanid{Matrix.unitaryGroup}, with the two equations exposed by
-\leanid{Matrix.mem\_unitaryGroup\_iff} and
-\leanid{Matrix.mem\_unitaryGroup\_iff'}.  QICLean supplies the matrix
-$C^*$-algebra infrastructure used by the finite-region API, but a repository
-search finds no defect-fusion, Gauss-law, or oriented matter--link
-representation that would make
-Eq.~\ref{eq:fbc25_gauss_local_representation} redundant.
 
 \section{Conclusion}
 
@@ -356,19 +400,24 @@ The citation fixes a left representation
 $\mathcal G^j_g\mathcal G^j_h=\mathcal G^j_{gh}$ on two matter factors and
 the incoming/outgoing gauge links, with the incoming label transformed by
 right multiplication by $g^{-1}$ and the outgoing label by left multiplication
-by $g$.  The commuting-projector result depends on the full adjacent
-three-defect tensor calculation, unitary bubble cancellation, the theorem
-$F=\omega$, the normalized identity gauges, and a subsequent choice of a
-pointwise trivial representative of a trivial anomaly class.
+by $g$.  For any unitary two-site fusion family obeying the three-defect
+associator relation Eq.~\ref{eq:fbc25_gauss_three_defect_associator} with
+$d>0$ on a periodic chain of length $N\geq 3$, the entire commuting-projector
+argument of Proposition~\paperref{fbc25}{prop:comm_proj}
+\cite[lines~3602--3655]{FrancoRubio2025MPUGauging} and Section~3.2 of
+Ref.~\cite[arXiv source lines~1745--1960]{Seifnashri2024LSM}---including
+disjoint-support commutation, the exact adjacent-sector ratio criterion
+(Eq.~\ref{eq:fbc25_gauss_adjacent_commutation_condition}), the pointwise
+$F=1$ equivalence (Eq.~\ref{eq:fbc25_gauss_specialized_associator}), the
+four-site pentagon cocycle law, and the $U(1)$ versus $\mathbb C^\times$
+phase-regauging equivalence in $H^3(G,\mathbb C^\times)$ and
+$H^3(G,U(1))$---is now formalized.
 
-The open formal boundary is therefore not scalar cohomology.  It is the
-construction and oriented finite-chain placement of the unitary comparison
-operators, followed by the exact calculation in
-Eq.~\ref{eq:fbc25_gauss_adjacent_commutation_condition}.  The stable-range
-support argument is $L\geq3$; an unrestricted finite-chain theorem also owes
-the $L=2$ wrapped case.  No implementation of
-Proposition~\paperref{fbc25}{prop:comm_proj} of
-Ref.~\cite[lines~3602--3655]{FrancoRubio2025MPUGauging} is claimed here.
+This note remains open solely for the two remaining source boundaries:
+deriving Eq.~\ref{eq:fbc25_gauss_associator_is_omega} ($F=\omega$) directly
+from raw MPU fusion tensors in Appendix~\paperref{fbc25}{app:associativity}
+\cite[lines~6040--6962]{FrancoRubio2025MPUGauging}, and separately analyzing
+the wrapped $L=2$ chain.
 
 \bibliographystyle{alpha}
 \bibliography{references}

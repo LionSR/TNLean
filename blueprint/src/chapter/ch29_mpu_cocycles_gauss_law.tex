@@ -1779,3 +1779,370 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     Lemma~\ref{thm:mpug_gauge_invariant_subspace_finrank} gives
     $\dim_{\C}\mathcal V_N(R)\geq1$.
 \end{proof}
+
+\subsection{Commutation of adjacent Gauss projectors and anomaly trivialization}
+
+\begin{definition}[Three-site fusion paths and three-defect associator]
+    \label{def:mpug_three_defect_associator}
+    \lean{MPOTensor.leftTwoSiteMatter,
+        MPOTensor.rightTwoSiteMatter,
+        MPOTensor.leftAssociatedFusion,
+        MPOTensor.leftAssociatedFusion_coe,
+        MPOTensor.rightAssociatedFusion,
+        MPOTensor.rightAssociatedFusion_coe,
+        MPOTensor.HasThreeDefectAssociator,
+        MPOTensor.HasThreeDefectAssociator.toCircle,
+        MPOTensor.HasThreeDefectAssociator.coe_toCircle,
+        MPOTensor.HasThreeDefectAssociator.toUnits,
+        MPOTensor.HasThreeDefectAssociator.coe_toUnits}
+    \leanok
+    \uses{def:mpug_unitary_factorization_comparison}
+    Let $G$ be a group, let $d\in\N$, and let
+    $R\colon G\times G\to U((\C^d)^{\otimes2})$ be a family of unitary
+    two-site fusion operators. On the three-site matter space
+    $(\C^d)^{\otimes3}$, write $A\otimes\Id_2$ and $\Id_0\otimes A$ for the
+    embeddings of a two-site operator $A$ onto sites $(0,1)$ and $(1,2)$,
+    respectively. For $g_1,g_2,g_3\in G$, the two unitary three-site fusion
+    paths of \cite[lines~3607--3646 and 6045]{FrancoRubio2025MPUGauging} are
+    \begin{align}
+        T_{(g_1g_2)g_3}
+         & =(\Id_0\otimes R_{g_1g_2,g_3})(R_{g_1,g_2}\otimes\Id_2),
+        \label{eq:mpug_left_associated_fusion}                      \\
+        T_{g_1(g_2g_3)}
+         & =(\Id_0\otimes R_{g_1,g_2g_3})(R_{g_1,e}\otimes\Id_2)
+        (\Id_0\otimes R_{g_2,g_3}).
+        \label{eq:mpug_right_associated_fusion}
+    \end{align}
+    A scalar function $F\colon G^3\to\C$ is a three-defect associator for $R$
+    if for all $g_1,g_2,g_3\in G$,
+    \begin{align}
+        T_{g_1(g_2g_3)}
+         & =F(g_1,g_2,g_3)\,T_{(g_1g_2)g_3}.
+        \label{eq:mpug_three_defect_associator}
+    \end{align}
+    When $d>0$, unitarity places $F(g_1,g_2,g_3)$ on the unit circle $U(1)$,
+    defining a $U(1)$-valued three-cochain and, via $U(1)\hookrightarrow\C^\times$,
+    a $\C^\times$-valued three-cochain.
+\end{definition}
+
+\begin{lemma}[Unitarity, identity axes, and four-site pentagon cocycle law]
+    \label{lem:mpug_associator_pentagon}
+    \lean{MPOTensor.HasThreeDefectAssociator.norm_eq_one,
+        MPOTensor.HasThreeDefectAssociator.ne_zero,
+        MPOTensor.HasThreeDefectAssociator.apply_one_left,
+        MPOTensor.HasThreeDefectAssociator.apply_one_mid,
+        MPOTensor.HasThreeDefectAssociator.pentagon,
+        MPOTensor.HasThreeDefectAssociator.isMulCocycle₃_toCircle,
+        MPOTensor.HasThreeDefectAssociator.isMulCocycle₃_toUnits}
+    \leanok
+    \uses{def:mpug_three_defect_associator,def:mpug_three_cocycle}
+    Let $d>0$, and suppose $R$ and $F$ satisfy
+    (\ref{eq:mpug_three_defect_associator}).
+    \begin{enumerate}
+        \item For all $g_1,g_2,g_3\in G$, $|F(g_1,g_2,g_3)|=1$ and hence
+              $F(g_1,g_2,g_3)\neq0$.
+        \item If $R_{e,x}=\Id$ for every $x\in G$
+              \cite[line~3336]{FrancoRubio2025MPUGauging}, then
+              $F(e,g,h)=F(g,e,h)=1$ for all $g,h\in G$.
+        \item For all $a,b,c,k\in G$,
+              \begin{align}
+                  F(a,b,e)\,F(ab,c,k)\,F(a,b,ck)
+                   & =F(b,c,k)\,F(a,bc,k)\,F(a,b,c).
+                  \label{eq:mpug_associator_pentagon}
+              \end{align}
+              In particular, if $F(a,b,e)=1$ for all $a,b\in G$, then $F$
+              satisfies the three-cocycle identity in both $U(1)$ and
+              $\C^\times$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpug_three_defect_associator}
+    Taking $M^\dagger M$ of both sides of
+    (\ref{eq:mpug_three_defect_associator}) and using unitarity of
+    $T_{g_1(g_2g_3)}$ and $T_{(g_1g_2)g_3}$ gives
+    $\Id=|F(g_1,g_2,g_3)|^2\Id$ on the nonempty space $(\C^d)^{\otimes3}$, so
+    $|F(g_1,g_2,g_3)|=1$. When $R_{e,x}=\Id$ for all $x$, setting $g_1=e$ or
+    $g_2=e$ makes (\ref{eq:mpug_left_associated_fusion}) and
+    (\ref{eq:mpug_right_associated_fusion}) identical unitary operators,
+    forcing $F(e,g,h)=F(g,e,h)=1$. On four matter sites, denote by
+    $R^{(01)}_{u,v}$, $R^{(12)}_{u,v}$, and $R^{(23)}_{u,v}$ the placements
+    of $R_{u,v}$ on consecutive pairs; operators on $(0,1)$ and $(2,3)$
+    commute by disjoint support. Starting from the unitary operator
+    $O=R^{(23)}_{abc,k}R^{(12)}_{ab,c}R^{(01)}_{a,b}$ and applying
+    (\ref{eq:mpug_three_defect_associator}) along the two four-site
+    reassociation routes to
+    $Q=R^{(23)}_{a,bck}R^{(12)}_{a,e}R^{(01)}_{a,e}R^{(23)}_{bc,k}R^{(12)}_{b,c}$
+    gives
+    \begin{align}
+        F(a,b,e)\,F(ab,c,k)\,F(a,b,ck)\,O
+         & =F(b,c,k)\,Q, \\
+        F(a,bc,k)\,F(a,b,c)\,O
+         & =Q.
+    \end{align}
+    Cancelling the unitary matrix $O$ yields
+    (\ref{eq:mpug_associator_pentagon}), which reduces to the three-cocycle
+    equation (\ref{eq:mpug_three_cocycle}) whenever $F(a,b,e)=1$.
+\end{proof}
+
+\begin{definition}[Three-site adjacent Gauss projectors and gauge-sector blocks]
+    \label{def:mpug_adjacent_sector_blocks}
+    \lean{MPOTensor.gaussThreeSiteCoordinateEquiv,
+        MPOTensor.threeSiteLeftGaussProjector,
+        MPOTensor.threeSiteRightGaussProjector,
+        MPOTensor.adjacentSectorBlockRightLeft,
+        MPOTensor.adjacentSectorBlockLeftRight}
+    \leanok
+    \uses{def:mpug_unitary_factorization_comparison,def:mpug_placed_gauss_projector,def:mpug_three_defect_associator}
+    Let $G$ be a finite group and let $R\colon G\times G\to U((\C^d)^{\otimes2})$.
+    Identify the three-site matter--gauge space with
+    $(\C^d)^{\otimes3}\otimes\C[G]^{\otimes3}$, and let $P_L$ and $P_R$ be the
+    two-site Gauss projectors placed on sites $(0,1)$ and $(1,2)$,
+    respectively. For gauge triples $(h_1,h_2,h_3)$ and $(g_1,g_2,g_3)$ in
+    $G^3$, define the two three-site matter sector blocks
+    \begin{align}
+        M_{RL}(h_1,h_2,h_3;g_1,g_2,g_3)
+         & =\bigl(\Id_0\otimes\lambda^{h_2,h_3}_{h_2h_3g_3^{-1},g_3}\bigr)
+        \bigl(\lambda^{h_1,h_2h_3g_3^{-1}}_{g_1,g_2}\otimes\Id_2\bigr),
+        \label{eq:mpug_adjacent_sector_rl}                                 \\
+        M_{LR}(h_1,h_2,h_3;g_1,g_2,g_3)
+         & =\bigl(\lambda^{h_1,h_2}_{g_1,g_1^{-1}h_1h_2}\otimes\Id_2\bigr)
+        \bigl(\Id_0\otimes\lambda^{g_1^{-1}h_1h_2,h_3}_{g_2,g_3}\bigr),
+        \label{eq:mpug_adjacent_sector_lr}
+    \end{align}
+    where $\lambda^{c,d}_{a,b}=R_{c,d}^\dagger R_{a,b}$ is the unitary
+    factorization comparison~(\ref{eq:mpug_unitary_factorization_comparison}).
+\end{definition}
+
+\begin{lemma}[Adjacent sector evaluation and associator ratio criterion]
+    \label{lem:mpug_adjacent_sector_ratio}
+    \lean{MPOTensor.leftAssociatedFusion_mul_adjacentSectorBlockRightLeft,
+        MPOTensor.leftAssociatedFusion_mul_adjacentSectorBlockLeftRight,
+        MPOTensor.adjacentSectorBlock_eq_iff_associator_ratio,
+        MPOTensor.commute_threeSiteGaussProjector_iff_sectorBlocks}
+    \leanok
+    \uses{def:mpug_three_defect_associator,def:mpug_adjacent_sector_blocks,lem:mpug_associator_pentagon,def:mpug_gauss_operator,def:mpug_gauss_projector}
+    Let $G$ be a finite group and let $R\colon G\times G\to U((\C^d)^{\otimes2})$.
+    \begin{enumerate}
+        \item The adjacent three-site projectors commute ($P_RP_L=P_LP_R$) if
+              and only if $M_{RL}(h_1,h_2,h_3;g_1,g_2,g_3)=
+                  M_{LR}(h_1,h_2,h_3;g_1,g_2,g_3)$ for every pair of triples
+              satisfying $h_1h_2h_3=g_1g_2g_3$.
+        \item Suppose $R$ has three-defect associator $F$, and let
+              $h_1h_2h_3=g_1g_2g_3$. Left-multiplying
+              (\ref{eq:mpug_adjacent_sector_rl}) and
+              (\ref{eq:mpug_adjacent_sector_lr}) by $T_{(h_1h_2)h_3}$ gives
+              \begin{align}
+                  F(h_1,h_2,h_3)\,T_{(h_1h_2)h_3}M_{RL}
+                   & =F(h_1,h_2h_3g_3^{-1},g_3)\,T_{(g_1g_2)g_3},
+                  \label{eq:mpug_sector_rl_eval}                  \\
+                  F(g_1,g_1^{-1}h_1h_2,h_3)\,T_{(h_1h_2)h_3}M_{LR}
+                   & =F(g_1,g_2,g_3)\,T_{(g_1g_2)g_3}.
+                  \label{eq:mpug_sector_lr_eval}
+              \end{align}
+        \item Consequently, when $d>0$, $M_{RL}=M_{LR}$ holds if and only if
+              \begin{align}
+                  \frac{F(h_1,h_2h_3g_3^{-1},g_3)}{F(g_1,g_2,g_3)}
+                   & =\frac{F(h_1,h_2,h_3)}{F(g_1,g_1^{-1}h_1h_2,h_3)}
+                  \label{eq:mpug_associator_ratio}
+              \end{align}
+              \cite[lines~3647--3650]{FrancoRubio2025MPUGauging}.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpug_three_defect_associator,def:mpug_adjacent_sector_blocks,lem:mpug_associator_pentagon,def:mpug_gauss_operator,def:mpug_gauss_projector}
+    Since $|G|P_G(R)$ has nonzero $(a',b';a,b)$ block $\lambda^{a',b'}_{a,b}$
+    exactly when $a'b'=ab$, the gauge-sector matrix elements of
+    $|G|^2P_RP_L$ and $|G|^2P_LP_R$ vanish unless $h_1h_2h_3=g_1g_2g_3$, in
+    which case a unique intermediate triple survives—namely
+    $(h_1,h_2h_3g_3^{-1},g_3)$ for $P_RP_L$ and $(g_1,g_1^{-1}h_1h_2,h_3)$
+    for $P_LP_R$—producing $M_{RL}$ and $M_{LR}$, respectively. Setting
+    $x=h_2h_3g_3^{-1}$ (so $xg_3=h_2h_3$ and $h_1x=g_1g_2$), applying
+    (\ref{eq:mpug_three_defect_associator}) to
+    $F(h_1,h_2,h_3)T_{(h_1h_2)h_3}=T_{h_1(h_2h_3)}$ cancels
+    $(\Id_0\otimes R_{h_2,h_3})(\Id_0\otimes R_{h_2,h_3}^\dagger)=\Id$,
+    reforms $T_{h_1(xg_3)}=F(h_1,x,g_3)T_{(h_1x)g_3}$, and cancels
+    $(R_{h_1,x}\otimes\Id_2)(R_{h_1,x}^\dagger\otimes\Id_2)=\Id$, giving
+    (\ref{eq:mpug_sector_rl_eval}). Similarly, setting $y=g_1^{-1}h_1h_2$ (so
+    $g_1y=h_1h_2$ and $yh_3=g_2g_3$) cancels
+    $(R_{h_1,h_2}\otimes\Id_2)(R_{h_1,h_2}^\dagger\otimes\Id_2)=\Id$, rewrites
+    $F(g_1,y,h_3)T_{(g_1y)h_3}=T_{g_1(yh_3)}$, cancels
+    $(\Id_0\otimes R_{y,h_3})(\Id_0\otimes R_{y,h_3}^\dagger)=\Id$, and
+    reapplies (\ref{eq:mpug_three_defect_associator}) to $T_{g_1(g_2g_3)}$,
+    giving (\ref{eq:mpug_sector_lr_eval}). When $d>0$, both $T_{(h_1h_2)h_3}$
+    and $T_{(g_1g_2)g_3}$ are unitary and $F$ is nowhere zero by
+    Lemma~\ref{lem:mpug_associator_pentagon}, so equating
+    $M_{RL}$ and $M_{LR}$ is equivalent to (\ref{eq:mpug_associator_ratio}).
+\end{proof}
+
+\begin{theorem}[Commutation of placed Gauss projectors on periodic chains $N\geq3$]
+    \label{thm:mpug_commuting_gauss_projectors}
+    \lean{MPOTensor.commute_placedGaussProjector_of_disjoint,
+        MPOTensor.commute_placedGaussProjector_iff_threeSite,
+        MPOTensor.commute_placedGaussProjector_iff_associator_ratio,
+        MPOTensor.commute_placedGaussProjector_iff_associator_eq_one,
+        MPOTensor.commute_placedGaussProjector_iff_associator_eq_one_of_one_left}
+    \leanok
+    \uses{def:mpug_placed_gauss_projector,def:mpug_three_defect_associator,lem:mpug_associator_pentagon,lem:mpug_adjacent_sector_ratio}
+    Let $G$ be a finite group, let $d>0$, and let $N\geq3$. Consider the
+    placed Gauss projectors $\widetilde P_j(R)$ ($j\in\Z/N\Z$) of
+    Definition~\ref{def:mpug_placed_gauss_projector}.
+    \begin{enumerate}
+        \item Whenever the periodic two-site windows at $j$ and $j'$ are
+              disjoint, $\widetilde P_j(R)$ and $\widetilde P_{j'}(R)$
+              commute.
+        \item All projectors $\widetilde P_j(R)$ pairwise commute if and only
+              if $P_RP_L=P_LP_R$ on a three-site window.
+        \item If $R$ admits a three-defect associator $F$, all
+              $\widetilde P_j(R)$ pairwise commute if and only if
+              (\ref{eq:mpug_associator_ratio}) holds for all
+              $h_1h_2h_3=g_1g_2g_3$.
+        \item If in addition $F(e,g,h)=F(g,e,h)=1$ for all $g,h\in G$ (which
+              is automatic whenever $R_{e,x}=\Id$ for all $x\in G$), then all
+              $\widetilde P_j(R)$ pairwise commute if and only if
+              $F(g_1,g_2,g_3)=1$ for all $g_1,g_2,g_3\in G$
+              \cite[lines~3602--3655]{FrancoRubio2025MPUGauging}.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:mpug_placed_gauss_projector,lem:mpug_associator_pentagon,lem:mpug_adjacent_sector_ratio}
+    Operators placed on disjoint subsets of the periodic ring commute. For
+    $N\geq3$, any two indices $j,j'\in\Z/N\Z$ satisfy $j=j'$ (trivial),
+    $j'=j\pm1$ (embedded as $P_L$ and $P_R$ inside a three-site ring window),
+    or disjoint two-site windows; injectivity of placement into a nonempty
+    ring gives the converse. Combining this reduction with
+    Lemma~\ref{lem:mpug_adjacent_sector_ratio} yields the equivalence with
+    (\ref{eq:mpug_associator_ratio}). Finally, when $F(e,g,h)=F(g,e,h)=1$,
+    setting $(h_1,h_2,h_3)=(e,g_1,g_2g_3)$ in
+    (\ref{eq:mpug_associator_ratio}) gives
+    \begin{align}
+        \frac{F(e,g_1g_2,g_3)}{F(g_1,g_2,g_3)}
+         & =\frac{F(e,g_1,g_2g_3)}{F(g_1,e,g_2g_3)}=1,
+        \label{eq:mpug_associator_specialization}
+    \end{align}
+    forcing $F(g_1,g_2,g_3)=1$; the converse is immediate from
+    (\ref{eq:mpug_associator_ratio}). When $R_{e,x}=\Id$,
+    Lemma~\ref{lem:mpug_associator_pentagon} supplies both identity-axis
+    normalizations.
+\end{proof}
+
+\begin{lemma}[Unitary phase regauging and normalized circle coboundaries]
+    \label{lem:mpug_phase_regauge_circle_coboundary}
+    \lean{MPOTensor.phaseRegaugeFusion,
+        MPOTensor.phaseRegaugeFusion_coe,
+        MPOTensor.HasThreeDefectAssociator.phaseRegauge,
+        MPOTensor.HasThreeDefectAssociator.phaseRegauge_of_normalized_right,
+        MPOTensor.isMulCoboundary₃_circleToUnits_iff_normalized_circle}
+    \leanok
+    \uses{def:mpug_three_defect_associator,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class,thm:mpug_circle_complex_units_h2}
+    Let $G$ be a group.
+    \begin{enumerate}
+        \item For any $\beta\colon G\times G\to U(1)$, the phase-regauged
+              operators $R'_{a,b}=\beta(a,b)R_{a,b}$ remain unitary. If $R$
+              has three-defect associator $F$, then $R'$ has three-defect
+              associator
+              \begin{align}
+                  F'(g_1,g_2,g_3)
+                   & =\frac{\beta(g_2,g_3)\,\beta(g_1,g_2g_3)}
+                  {\beta(g_1g_2,g_3)\,\beta(g_1,g_2)}\,\beta(g_1,e)\,
+                  F(g_1,g_2,g_3),
+                  \label{eq:mpug_phase_regauge_associator}
+              \end{align}
+              which reduces to $(\delta\beta)(g_1,g_2,g_3)F(g_1,g_2,g_3)$
+              whenever $\beta(g,e)=1$ for all $g\in G$.
+        \item Let $\omega\colon G^3\to U(1)$ satisfy
+              $\omega(e,b,c)=\omega(a,e,c)=1$ for all $a,b,c\in G$. Then the
+              $\C^\times$-valued three-cochain $\omega$ is a
+              $\C^\times$-coboundary if and only if there exists a normalized
+              $U(1)$-valued two-cochain $\beta\colon G^2\to U(1)$ with
+              $\beta(e,g)=\beta(g,e)=1$ and $\delta\beta=\omega$
+              \cite[lines~3268--3346]{FrancoRubio2025MPUGauging}.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpug_three_defect_associator,def:mpug_fusion_gauge,thm:mpug_circle_complex_units_h2}
+    Since $|\beta(a,b)|=1$, scalar multiplication preserves unitarity; pulling
+    the phase factors out of (\ref{eq:mpug_left_associated_fusion}) and
+    (\ref{eq:mpug_right_associated_fusion}) gives
+    (\ref{eq:mpug_phase_regauge_associator}). For part~2, if
+    $\alpha\colon G^2\to\C^\times$ satisfies $\delta\alpha=\omega$,
+    evaluating $\delta\alpha$ at $(e,e,g)$ and $(g,e,e)$ using
+    $\omega(e,e,g)=\omega(g,e,e)=1$ yields $\alpha(e,g)=\alpha(e,e)$ and
+    $\alpha(g,e)=\alpha(e,e)$. Applying the multiplicative polar retraction
+    $q(z)=z/|z|\colon\C^\times\to U(1)$ and defining
+    \begin{align}
+        \beta(a,b)
+         & =q\bigl(\alpha(a,b)\bigr)\,q\bigl(\alpha(e,e)\bigr)^{-1}
+        \label{eq:mpug_normalized_circle_coboundary}
+    \end{align}
+    produces a $U(1)$-valued two-cochain with $\beta(e,g)=\beta(g,e)=1$ and
+    $\delta\beta=q(\delta\alpha)=q(\omega)=\omega$. The converse embeds
+    $U(1)\hookrightarrow\C^\times$.
+\end{proof}
+
+\begin{theorem}[Nonanomalous class and commuting Gauss projectors after phase regauging]
+    \label{thm:mpug_nonanomalous_iff_commuting_gauss_projectors}
+    \lean{MPOTensor.exists_normalized_phaseRegauge_commute_placedGaussProjector_iff_isMulCoboundary₃,
+        MPOTensor.exists_phaseRegauge_commute_placedGaussProjector_iff_isMulCoboundary₃,
+        MPOTensor.exists_phaseRegauge_commute_placedGaussProjector_iff_H3π_eq_zero,
+        MPOTensor.exists_phaseRegauge_commute_placedGaussProjector_iff_H3π_circle_eq_zero}
+    \leanok
+    \uses{thm:mpug_commuting_gauss_projectors,lem:mpug_phase_regauge_circle_coboundary,lem:mpug_associator_pentagon,def:mpug_scalar_cochains,thm:mpug_h3_group_cohomology}
+    Let $G$ be a finite group, let $d>0$, and let $N\geq3$. Suppose $R$ has a
+    three-defect associator $F$ satisfying $F(e,b,c)=F(a,e,c)=1$ for all
+    $a,b,c\in G$.
+    \begin{enumerate}
+        \item There exists a normalized unitary phase regauging
+              $\beta\colon G^2\to U(1)$ ($\beta(e,g)=\beta(g,e)=1$) such that
+              all placed Gauss projectors $\widetilde P_j(\beta R)$ pairwise
+              commute if and only if $F$ is a $\C^\times$-coboundary.
+        \item If $F$ is normalized on all three axes (so $F(a,b,e)=1$ as well,
+              making $F$ a $3$-cocycle by
+              Lemma~\ref{lem:mpug_associator_pentagon}), then the following
+              are equivalent:
+              \begin{enumerate}
+                  \item there exists an arbitrary unitary phase regauging
+                        $\beta\colon G^2\to U(1)$ such that all
+                        $\widetilde P_j(\beta R)$ pairwise commute;
+                  \item $F$ is a $\C^\times$-coboundary;
+                  \item $[F]=0$ in $H^3(G,\C^\times)$;
+                  \item $[F]=0$ in $H^3(G,U(1))$.
+              \end{enumerate}
+    \end{enumerate}
+    This formalizes Proposition~6 of
+    \cite[lines~3602--3655]{FrancoRubio2025MPUGauging} (and Seifnashri's
+    adjacent-projector analysis) on periodic chains of length $N\geq3$ from an
+    abstract three-defect associator; deriving $F=\omega$ from raw matrix
+    product unitary fusion tensors
+    \cite[lines~6040--6962]{FrancoRubio2025MPUGauging} and the wrapped $N=2$
+    chain remain outside this statement.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:mpug_commuting_gauss_projectors,lem:mpug_phase_regauge_circle_coboundary,lem:mpug_associator_pentagon,thm:mpug_h3_group_cohomology}
+    For part~1, by Lemma~\ref{lem:mpug_phase_regauge_circle_coboundary} and
+    Theorem~\ref{thm:mpug_commuting_gauss_projectors}, a normalized
+    $U(1)$-regauging $\beta$ yields commuting projectors if and only if
+    $(\delta\beta)F=1$, i.e., $\delta(\beta^{-1})=F$, which by part~2 of
+    Lemma~\ref{lem:mpug_phase_regauge_circle_coboundary} is equivalent to $F$
+    being a $\C^\times$-coboundary. For part~2, if an unrestricted
+    $\beta\colon G^2\to U(1)$ yields commuting projectors, evaluating
+    (\ref{eq:mpug_associator_ratio}) for the regauged associator
+    (\ref{eq:mpug_phase_regauge_associator}) at $(h_1,h_2,h_3;g_1,g_2,g_3)=
+        (e,a,b;a,b,e)$ yields the multiplicative relation
+    \begin{align}
+        \beta(ab,e)\,\beta(e,a)\,\beta(e,b)
+         & =\beta(e,ab)\,\beta(a,e)\,\beta(b,e),
+        \label{eq:mpug_unrestricted_phase_axis}
+    \end{align}
+    and evaluating (\ref{eq:mpug_associator_ratio}) at $(e,g_1,g_2g_3;g_1,g_2,g_3)$
+    combined with (\ref{eq:mpug_unrestricted_phase_axis}) shows that
+    $\gamma(a,b)=\beta(a,b)^{-1}\beta(a,e)\beta(e,b)\in U(1)$ satisfies
+    $\delta\gamma=F$. The remaining equivalences with $H^3(G,\C^\times)$ and
+    $H^3(G,U(1))$ follow from Theorem~\ref{thm:mpug_h3_group_cohomology} and
+    the injectivity of $H^3(G,U(1))\to H^3(G,\C^\times)$ induced by
+    $U(1)\hookrightarrow\C^\times$.
+\end{proof}
