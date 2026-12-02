@@ -48,9 +48,153 @@
         (W_R\otimes I)\Psi_1(u^{(0)}_k;\chi,p)
         =\Psi_{k^{-1}}(u^{(0)}_k;\chi,p), \label{eq:torus_correlated_crossing_global}
     \end{align}
-    transforming the joint weight by $\chi(p\eta_1^{-1}\eta_0)\mapsto\chi(p\eta_1^{-1}k^{-1}\eta_0)$ (as an auxiliary local crossing step; the complete geometric braid and reunion experiment in \cite{Schuch2010PEPS}, lines 2560--2615, remain separate).
+    transforming the joint weight by $\chi(p\eta_1^{-1}\eta_0)\mapsto\chi(p\eta_1^{-1}k^{-1}\eta_0)$ (used as the crossing step in Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment} below).
 \end{lemma}
 \begin{proof}\leanok
     Since $H\ge 4$, the vertical coordinate $y$ of $t(e_1)$ is distinct from the strip heights $y+1,y+2$, so $t(e_1)\notin R_v$ across either seam.
     Combining the uniform column unitary $W_R$ of Lemma~\ref{thm:peps_torus_charge_flux_crossing} with (\ref{eq:correlated_charge_cut_global}) of Lemma~\ref{thm:peps_regular_correlated_charge_cut} gives (\ref{eq:torus_correlated_crossing_global}).
+\end{proof}
+
+\begin{lemma}[Lifting untwisted regional operations across a flat patch]
+    \label{lem:peps_flat_region_correlated_lifting}
+    \lean{TNLean.PEPS.place_mulVec_regularCorrelatedChargeState_of_internal_one,
+        TNLean.PEPS.place_mulVec_regularCorrelatedChargeState_move_of_internal_one}
+    \leanok
+    \uses{def:peps_regular_correlated_charge_state,thm:peps_regular_region_gauge_contraction,thm:peps_regular_coherent_global_transport,thm:peps_regular_correlated_charge_cut}
+    Let $R$ be a finite region of a graph and $u:E\to G$ a bond assignment with $u(e)=1$ for every internal edge $e$ of $R$.
+    \begin{enumerate}
+        \item If $e_0,e_1$ are internal edges of $R$ and a regional operator $M_R$ satisfies $M_R\Phi^{(1)}(\chi_1,p_1,z_1;\theta)=c\Phi^{(1)}(\chi_2,p_2,z_2;\theta)$ for every boundary configuration $\theta$, where $\Phi^{(1)}(\chi,p,z;\theta)$ is the untwisted open contraction weighted by $\chi(p\eta_{e_1}^{-1}z\eta_{e_0})$, then
+              \begin{align}
+                  (M_R\otimes I)\Psi_{z_1}(u;\chi_1,p_1)
+                  =c\,\Psi_{z_2}(u;\chi_2,p_2). \label{eq:flat_region_pair_lift}
+              \end{align}
+        \item If $e_{\mathrm{from}},e_{\mathrm{to}}$ are internal edges of $R$, $t(e_{\mathrm{partner}})\notin R$, and a regional operator $W_R$ maps every untwisted single-charge open column on $e_{\mathrm{from}}$ to the corresponding column on $e_{\mathrm{to}}$ uniformly in $(\chi,p,\theta)$, then
+              \begin{align}
+                  (W_R\otimes I)\Psi_z(u;e_{\mathrm{from}},e_{\mathrm{partner}},\chi,p)
+                  =\Psi_z(u;e_{\mathrm{to}},e_{\mathrm{partner}},\chi,p). \label{eq:flat_region_move_lift}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Since $u(e)=1$ on every internal edge of $R$, the trivial vertex gauge $g\equiv 1$ in Lemma~\ref{thm:peps_regular_region_gauge_contraction} leaves every internal edge label unchanged while absorbing the boundary values of $u$ into a bijection $\theta\mapsto\theta'$ of boundary configurations.
+    Hence each open weighted contraction on $R$ in background $u$ coincides with the untwisted open weighted contraction at $\theta'$.
+    Expanding the region--complement cut sum for (\ref{eq:flat_region_pair_lift}) and applying Lemma~\ref{thm:peps_regular_coherent_global_transport} termwise in the remote label $q$ for (\ref{eq:flat_region_move_lift}) transfers both regional column identities to the global closed contractions.
+\end{proof}
+
+\begin{lemma}[Character return-probability bounds]
+    \label{lem:peps_character_return_bounds}
+    \lean{TNLean.PEPS.norm_character_div_finrank_sq_le_one,
+        TNLean.PEPS.norm_character_div_finrank_sq_eq_one_iff,
+        TNLean.PEPS.norm_character_div_finrank_sq_one,
+        TNLean.PEPS.norm_character_div_finrank_sq_eq_one_of_finrank_eq_one,
+        TNLean.PEPS.norm_character_div_finrank_sq_lt_one_of_injective_not_mem_center}
+    \leanok
+    Let $\sigma:G\to\mathrm{U}(H)$ be a finite-dimensional unitary irreducible representation with character $\chi=\operatorname{tr}\sigma$ and degree $d=\dim H$.
+    For every $k\in G$,
+    \begin{align}
+        \left|\frac{\chi(k)}{d}\right|^2\le 1, \label{eq:character_return_le_one}
+    \end{align}
+    with equality if and only if $\sigma(k)=cI_H$ for some $c\in\mathbb{C}$.
+    In particular, $|\chi(1)/d|^2=1$; if $d=1$ then $|\chi(k)/d|^2=1$ and $|\chi(k)|=1$ for all $k\in G$; and if $\sigma$ is faithful and $k\notin Z(G)$ then $|\chi(k)/d|^2<1$.
+\end{lemma}
+\begin{proof}\leanok
+    Set $c=\chi(k)/d$ and $A=\sigma(k)-cI_H$.
+    Unitarity $\sigma(k)^\dagger=\sigma(k^{-1})$ and $\chi(k^{-1})=\overline{\chi(k)}$ yield the Hilbert--Schmidt identity
+    \begin{align}
+        \operatorname{tr}(A^\dagger A)
+        =d\left(1-|c|^2\right). \label{eq:character_defect_hs}
+    \end{align}
+    Since $\operatorname{tr}(A^\dagger A)\ge 0$ in an orthonormal basis and $d>0$, (\ref{eq:character_defect_hs}) gives (\ref{eq:character_return_le_one}), with equality if and only if $A=0$, that is $\sigma(k)=cI_H$.
+    For $k=1$, $\sigma(1)=I_H$; for $d=1$, every linear map on $H$ is scalar; and if $\sigma$ is injective and $\sigma(k)=cI_H$, then $\sigma(kg)=\sigma(gk)$ for all $g\in G$, forcing $k\in Z(G)$.
+\end{proof}
+
+\begin{definition}[Chronological closed-torus charge--flux braid protocol]
+    \label{def:peps_torus_charge_flux_braid_protocol}
+    \lean{TNLean.PEPS.TorusRegionOp,
+        TNLean.PEPS.torusChargeBraidPairRegion,
+        TNLean.PEPS.torusChargeBraidHorizontalRegion,
+        TNLean.PEPS.torusChargeBraidInitialState,
+        TNLean.PEPS.TorusChargeFluxBraidProtocol,
+        TNLean.PEPS.TorusChargeFluxBraidProtocol.prepOp,
+        TNLean.PEPS.TorusChargeFluxBraidProtocol.fwdOp,
+        TNLean.PEPS.TorusChargeFluxBraidProtocol.crossOp,
+        TNLean.PEPS.TorusChargeFluxBraidProtocol.measOp,
+        TNLean.PEPS.TorusChargeFluxBraidProtocol.braidOp}
+    \leanok
+    \uses{def:peps_torus_charge_flux_crossing_strip,def:peps_torus_charge_flux_partner_edge}
+    On a $w\times H$ torus with $w\ge 5$, $H\ge 4$, and base vertex $v=(x,y)$, define:
+    \begin{itemize}
+        \item the six-site vertical two-plaquette pair region $R_{\mathrm{pair}}$ based at $(x+1,y-1)$ (containing the lower bond $e_{\mathrm{bot}}$ on row $y-1$ and the stationary partner bond $e_1$ of Definition~\ref{def:peps_torus_charge_flux_partner_edge} on row $y$);
+        \item the two four-site horizontal transport strips $R_{\mathrm{hor}}^{-}=\{(x-1,y-1),\dots,(x+2,y-1)\}$ and $R_{\mathrm{hor}}^{+}=\{(x-1,y+1),\dots,(x+2,y+1)\}$;
+        \item for a background flux $k\in G$, the initial global closed-torus flux-string state $\Psi_{\mathrm{init}}(k)$ obtained by contracting the regular site tensor twisted by the initial flux string $u_k^{(0)}$.
+    \end{itemize}
+    A \emph{closed-torus charge--flux braid protocol} at $v$ consists of local unitaries $W_{\mathrm{prep}}$ on $R_{\mathrm{pair}}$, $W_{h_1}$ on $R_{\mathrm{hor}}^{-}$, $W_{v_1}$ and $W_{v_2}$ on the four-site plaquettes at $(x-1,y-1)$ and $(x-1,y)$, $W_{h_2}$ on $R_{\mathrm{hor}}^{+}$, and $W_{\mathrm{cross}}$ on the eight-site crossing strip $R_v$, together with a complete binary orthogonal projection measurement $\{Q_{\mathrm{ret}},Q_{\mathrm{rej}}\}$ on $R_{\mathrm{pair}}$.
+    Writing $U_{\mathrm{prep}},U_{\mathrm{cross}},P_{\mathrm{ret}},P_{\mathrm{rej}}$ for their identity-extended global placements, $U_{\mathrm{fwd}}=U_{h_2}U_{v_2}U_{v_1}U_{h_1}$ for the four-step forward transport unitary, and
+    \begin{align}
+        U_{\mathrm{braid}}
+        =U_{\mathrm{fwd}}^\dagger U_{\mathrm{cross}}U_{\mathrm{fwd}}U_{\mathrm{prep}}, \label{eq:torus_braid_op}
+    \end{align}
+    the chronological protocol acts on $\Psi_{\mathrm{init}}(k)$ without depending on $k$ (\cite{Schuch2010PEPS}, Section~6.6, lines 2560--2615).
+\end{definition}
+
+\begin{theorem}[Closed-torus charge--flux braid experiment and normalized return probability]
+    \label{thm:peps_torus_charge_flux_braid_experiment}
+    \lean{TNLean.PEPS.IsGIsometric.exists_torusChargeFluxBraidExperiment}
+    \leanok
+    \uses{def:peps_torus_charge_flux_braid_protocol,lem:peps_flat_region_correlated_lifting,thm:peps_torus_physical_charge_pair_creation,thm:peps_torus_physical_charge_motion,thm:peps_regular_untwisted_physical_charge_motion,thm:peps_torus_correlated_charge_flux_crossing_global,thm:peps_torus_six_spin_return_measurement,thm:peps_regular_twisted_state_nonzero}
+    Let $G$ be a finite group, $w\ge 5$, $H\ge 4$, $\sigma:G\to\mathrm{U}(H)$ a unitary irreducible representation of character $\chi$ and degree $d=\dim H$, and $a$ a regular $G$-isometric four-leg torus tensor.
+    For every base vertex $v$ and reference element $p\in G$, there exists a fixed closed-torus charge--flux braid protocol (chosen before the flux $k\in G$) whose global placements $U_{\mathrm{prep}},U_{\mathrm{fwd}},U_{\mathrm{cross}},U_{\mathrm{braid}}$ are unitary and whose global measurement operators $\{P_{\mathrm{ret}},P_{\mathrm{rej}}\}$ form a complete orthogonal positive binary projection measurement, such that for every $k\in G$, with
+    \begin{align}
+        \Psi_{\mathrm{prep}}  & =U_{\mathrm{prep}}\Psi_{\mathrm{init}}(k),  &
+        \Psi_{\mathrm{trans}} & =U_{\mathrm{fwd}}\Psi_{\mathrm{prep}},        \\
+        \Psi_{\mathrm{cross}} & =U_{\mathrm{cross}}\Psi_{\mathrm{trans}},   &
+        \Psi_{\mathrm{final}} & =U_{\mathrm{braid}}\Psi_{\mathrm{init}}(k),
+    \end{align}
+    one has $\Psi_{\mathrm{init}}(k)\neq 0$ and $\|\Psi_{\mathrm{init}}(k)\|_2^2>0$, the chronological states are the literal correlated closed contractions
+    \begin{align}
+        \Psi_{\mathrm{prep}}  & =\Psi_1(u_k^{(0)};e_{\mathrm{bot}},e_1,\chi,p),        &
+        \Psi_{\mathrm{trans}} & =\Psi_1(u_k^{(0)};e_0,e_1,\chi,p),                       \\
+        \Psi_{\mathrm{cross}} & =\Psi_{k^{-1}}(u_k^{(0)};e_0,e_1,\chi,p),              &
+        \Psi_{\mathrm{final}} & =\Psi_{k^{-1}}(u_k^{(0)};e_{\mathrm{bot}},e_1,\chi,p),
+    \end{align}
+    all four stage norms satisfy $\|\Psi_{\mathrm{prep}}\|_2^2=\|\Psi_{\mathrm{trans}}\|_2^2=\|\Psi_{\mathrm{cross}}\|_2^2=\|\Psi_{\mathrm{final}}\|_2^2=\|\Psi_{\mathrm{init}}(k)\|_2^2$, the return measurement satisfies
+    \begin{align}
+        P_{\mathrm{ret}}\Psi_{\mathrm{final}} & =\frac{\chi(k^{-1})}{d}\Psi_{\mathrm{prep}},                       &
+        P_{\mathrm{rej}}\Psi_{\mathrm{final}} & =\Psi_{\mathrm{final}}-\frac{\chi(k^{-1})}{d}\Psi_{\mathrm{prep}},
+    \end{align}
+    and the global return and rejection probabilities satisfy (\cite{Schuch2010PEPS}, Section~6.6, lines 2560--2615)
+    \begin{align}
+        \|P_{\mathrm{ret}}\Psi_{\mathrm{final}}\|_2^2
+         & =\left|\frac{\chi(k)}{d}\right|^2\|\Psi_{\mathrm{init}}(k)\|_2^2, \label{eq:torus_braid_return_num} \\
+        \frac{\|P_{\mathrm{ret}}\Psi_{\mathrm{final}}\|_2^2}{\|\Psi_{\mathrm{init}}(k)\|_2^2}
+         & =\left|\frac{\chi(k)}{d}\right|^2, \label{eq:torus_braid_return_prob}                               \\
+        \frac{\|P_{\mathrm{rej}}\Psi_{\mathrm{final}}\|_2^2}{\|\Psi_{\mathrm{init}}(k)\|_2^2}
+         & =1-\left|\frac{\chi(k)}{d}\right|^2. \label{eq:torus_braid_reject_prob}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Construct the seven fixed local operators independently of $k$: $W_{\mathrm{prep}}$ by Lemma~\ref{thm:peps_torus_physical_charge_pair_creation} on $R_{\mathrm{pair}}$; $W_{h_1}$ and $W_{h_2}$ by Lemma~\ref{thm:peps_regular_untwisted_physical_charge_motion} on the connected four-site strips $R_{\mathrm{hor}}^{-}$ and $R_{\mathrm{hor}}^{+}$; $W_{v_1}$ and $W_{v_2}$ as the adjoints of the plaquette motion unitaries of Lemma~\ref{thm:peps_torus_physical_charge_motion} at $(x-1,y-1)$ and $(x-1,y)$; $W_{\mathrm{cross}}$ by Lemma~\ref{thm:peps_torus_correlated_charge_flux_crossing_global}; and $\{Q_{\mathrm{ret}},Q_{\mathrm{rej}}\}$ by Lemma~\ref{thm:peps_torus_six_spin_return_measurement} on $R_{\mathrm{pair}}$.
+    Because $w\ge 5$ and $H\ge 4$, every vertex in $R_{\mathrm{pair}}$, $R_{\mathrm{hor}}^{\pm}$, and the two detour plaquettes avoids row $y+2$, so $u_k^{(0)}=1$ on all internal bonds of each region; moreover $t(e_1)$ lies on row $y$ and columns $x+1,x+2$, so $t(e_1)$ lies outside all four transport regions across either seam.
+    By Lemma~\ref{thm:peps_regular_twisted_state_nonzero}, $\Psi_{\mathrm{init}}(k)\neq 0$ and $\|\Psi_{\mathrm{init}}(k)\|_2^2>0$.
+    Applying (\ref{eq:flat_region_pair_lift}) of Lemma~\ref{lem:peps_flat_region_correlated_lifting} gives $\Psi_{\mathrm{prep}}$, four applications of (\ref{eq:flat_region_move_lift}) give $U_{\mathrm{fwd}}\Psi_z(u_k^{(0)};e_{\mathrm{bot}},e_1,\chi,p)=\Psi_z(u_k^{(0)};e_0,e_1,\chi,p)$ for all $z\in G$, Lemma~\ref{thm:peps_torus_correlated_charge_flux_crossing_global} gives $\Psi_{\mathrm{cross}}$, and multiplying by $U_{\mathrm{fwd}}^\dagger$ yields $\Psi_{\mathrm{final}}$.
+    Unitarity preserves the Euclidean norm at every stage, and (\ref{eq:flat_region_pair_lift}) applied to $Q_{\mathrm{ret}}$ gives $P_{\mathrm{ret}}\Psi_{\mathrm{final}}=(\chi(k^{-1})/d)\Psi_{\mathrm{prep}}$ and hence $P_{\mathrm{rej}}\Psi_{\mathrm{final}}=\Psi_{\mathrm{final}}-(\chi(k^{-1})/d)\Psi_{\mathrm{prep}}$.
+    Since $|\chi(k^{-1})|=|\chi(k)|$ and $\|\Psi_{\mathrm{prep}}\|_2^2=\|\Psi_{\mathrm{init}}(k)\|_2^2>0$, taking squared norms yields (\ref{eq:torus_braid_return_num}) and dividing by $\|\Psi_{\mathrm{init}}(k)\|_2^2$ gives (\ref{eq:torus_braid_return_prob}); completeness $P_{\mathrm{ret}}^\dagger P_{\mathrm{ret}}+P_{\mathrm{rej}}^\dagger P_{\mathrm{rej}}=I$ then yields (\ref{eq:torus_braid_reject_prob}).
+\end{proof}
+
+\begin{corollary}[Trivial-flux, abelian-phase, and faithful non-central interference regimes]
+    \label{cor:peps_torus_charge_flux_braid_regimes}
+    \lean{TNLean.PEPS.IsGIsometric.exists_torusChargeFluxBraidExperiment_regimes}
+    \leanok
+    \uses{thm:peps_torus_charge_flux_braid_experiment,lem:peps_character_return_bounds}
+    Under the hypotheses of Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment}, the same fixed protocol satisfies:
+    \begin{enumerate}
+        \item For trivial flux $k=1$, the return probability is $1$ and $P_{\mathrm{ret}}\Psi_{\mathrm{final}}=\Psi_{\mathrm{prep}}$.
+        \item If $d=1$ (abelian charge), then for every $k\in G$ the return probability is $1$, $P_{\mathrm{ret}}\Psi_{\mathrm{final}}=\chi(k^{-1})\Psi_{\mathrm{prep}}$, and $\chi(k)\neq 1$ implies $P_{\mathrm{ret}}\Psi_{\mathrm{final}}\neq\Psi_{\mathrm{prep}}$.
+        \item If $\sigma$ is faithful and $k\notin Z(G)$, then the return probability is strictly less than $1$, the rejection probability is strictly positive, and $P_{\mathrm{rej}}\Psi_{\mathrm{final}}\neq 0$.
+    \end{enumerate}
+\end{corollary}
+\begin{proof}\leanok
+    Combine (\ref{eq:torus_braid_return_prob})--(\ref{eq:torus_braid_reject_prob}) and the action of $P_{\mathrm{ret}}$ in Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment} with Lemma~\ref{lem:peps_character_return_bounds}.
+    When $d=1$ and $\chi(k)\neq 1$, unitarity implies $\chi(k^{-1})\neq 1$, while $\|\Psi_{\mathrm{prep}}\|_2^2=\|\Psi_{\mathrm{init}}(k)\|_2^2>0$ gives $\Psi_{\mathrm{prep}}\neq 0$, so $\chi(k^{-1})\Psi_{\mathrm{prep}}\neq\Psi_{\mathrm{prep}}$.
+    When $\sigma$ is faithful and $k\notin Z(G)$, strict positivity of the rejection probability precludes $P_{\mathrm{rej}}\Psi_{\mathrm{final}}=0$.
 \end{proof}
