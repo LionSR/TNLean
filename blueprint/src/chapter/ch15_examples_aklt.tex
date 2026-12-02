@@ -480,11 +480,11 @@ four-dimensional open-boundary ground space.
 
 \begin{lemma}[Homeomorphism $\mathrm{SU}(2) \cong S^3$ and simple connectedness]%
     \label{lem:su2_simply_connected}
-    \lean{MPSTensor.su2HomeomorphSphere3,
-        MPSTensor.locallyPathConnectedSpace_sphere3,
-        MPSTensor.locallyPathConnectedSpace_su2,
-        MPSTensor.simplyConnectedSpace_sphere3,
-        MPSTensor.simplyConnectedSpace_su2}
+    \lean{SpinCover.su2HomeomorphSphere3,
+        SpinCover.locallyPathConnectedSpace_sphere3,
+        SpinCover.locallyPathConnectedSpace_su2,
+        SpinCover.simplyConnectedSpace_sphere3,
+        SpinCover.simplyConnectedSpace_su2}
     \leanok
     The map
     \begin{align}
@@ -530,7 +530,7 @@ four-dimensional open-boundary ground space.
 \end{proof}
 
 \begin{definition}[Projective unitary group]\label{def:projective_unitary_group}
-    \lean{MPSTensor.ProjectiveUnitaryGroup, MPSTensor.suToPU}
+    \lean{SpinCover.ProjectiveUnitaryGroup, SpinCover.suToPU}
     \leanok
     For $D \in \N$, the projective unitary group is the quotient topological
     group $\mathrm{PU}(D) = \mathrm{U}(D) / Z(\mathrm{U}(D))$, where
@@ -541,8 +541,8 @@ four-dimensional open-boundary ground space.
 
 \begin{lemma}[Center of $\mathrm{U}(D)$ and the covering map $\mathrm{SU}(D) \to \mathrm{PU}(D)$]%
     \label{lem:su_to_pu_covering}
-    \lean{MPSTensor.mem_center_unitaryGroup_iff,
-        MPSTensor.isQuotientCoveringMap_suToPU}
+    \lean{SpinCover.mem_center_unitaryGroup_iff,
+        SpinCover.isQuotientCoveringMap_suToPU}
     \leanok
     \uses{def:projective_unitary_group}
     For every integer $D \ge 1$, the center $Z(\mathrm{U}(D))$ consists
@@ -574,11 +574,11 @@ four-dimensional open-boundary ground space.
 
 \begin{lemma}[Covering map $\mathrm{SU}(2) \to \mathrm{SO}(3)$ and fundamental group of $\mathrm{SO}(3)$]%
     \label{lem:su2_so3_covering}
-    \lean{MPSTensor.negOneSU2,
-        MPSTensor.continuous_spinHalfCoverSO3,
-        MPSTensor.mem_ker_spinHalfCoverSO3_iff,
-        MPSTensor.isQuotientCoveringMap_spinHalfCoverSO3,
-        MPSTensor.fundamentalGroupSO3EquivZMod2}
+    \lean{SpinCover.negOneSU2,
+        SpinCover.continuous_spinHalfCoverSO3,
+        SpinCover.mem_ker_spinHalfCoverSO3_iff,
+        SpinCover.isQuotientCoveringMap_spinHalfCoverSO3,
+        SpinCover.fundamentalGroupSO3EquivZMod2}
     \leanok
     \uses{thm:su2_so3_surjective}
     Let $-\Id_2 \in \mathrm{SU}(2)$ denote the central involution. The adjoint
@@ -611,7 +611,7 @@ four-dimensional open-boundary ground space.
 
 \begin{lemma}[Unique $\mathrm{SU}(2)$ lift of a continuous projective representation of $\mathrm{SO}(3)$]%
     \label{lem:so3_projective_lift}
-    \lean{MPSTensor.existsUnique_su2_lift, MPSTensor.so3ProjectiveLift}
+    \lean{SpinCover.existsUnique_su2_lift, SpinCover.so3ProjectiveLift}
     \leanok
     \uses{def:projective_unitary_group,thm:su2_so3_surjective}
     For every integer $D \ge 1$ and every continuous group homomorphism
@@ -640,7 +640,7 @@ four-dimensional open-boundary ground space.
 
 \begin{definition}[Topological sign of a continuous projective representation of $\mathrm{SO}(3)$]%
     \label{def:so3_projective_sign}
-    \lean{MPSTensor.so3ProjectiveSign, MPSTensor.so3ProjectiveLift_negOneSU2}
+    \lean{SpinCover.so3ProjectiveSign, SpinCover.so3ProjectiveLift_negOneSU2}
     \leanok
     \uses{lem:so3_projective_lift,lem:su2_so3_covering,lem:su_to_pu_covering}
     Let $D \ge 1$ and let $\rho : \mathrm{SO}(3) \to \mathrm{PU}(D)$ be a
@@ -660,7 +660,7 @@ four-dimensional open-boundary ground space.
 
 \begin{lemma}[Triviality of continuous characters of $\mathrm{SU}(2)$]%
     \label{lem:su2_circle_hom_trivial}
-    \lean{MPSTensor.su2_continuous_circle_hom_trivial}
+    \lean{SpinCover.su2_continuous_circle_hom_trivial}
     \leanok
     Every continuous group homomorphism $\chi : \mathrm{SU}(2) \to \mathrm{U}(1)$
     is identically $1$.
@@ -680,10 +680,10 @@ four-dimensional open-boundary ground space.
 
 \begin{theorem}[Linearizability criterion and multiplicativity of the $\mathrm{SO}(3)$ topological sign]%
     \label{thm:so3_projective_classification}
-    \lean{MPSTensor.so3ProjectiveSign_eq_one_iff_exists_continuous_unitary_lift,
-        MPSTensor.puTensorProduct,
-        MPSTensor.continuous_puTensorProduct,
-        MPSTensor.so3ProjectiveSign_puTensorProduct}
+    \lean{SpinCover.so3ProjectiveSign_eq_one_iff_exists_continuous_unitary_lift,
+        SpinCover.puTensorProduct,
+        SpinCover.continuous_puTensorProduct,
+        SpinCover.so3ProjectiveSign_puTensorProduct}
     \leanok
     \uses{def:so3_projective_sign}
     Let $D, D_1, D_2 \ge 1$, and let $\rho : \mathrm{SO}(3) \to \mathrm{PU}(D)$,
@@ -741,10 +741,10 @@ four-dimensional open-boundary ground space.
 
 \begin{lemma}[Agreement with the $H^2(\Z_2 \times \Z_2, \C^\times)$ obstruction]%
     \label{lem:so3_sign_v4_cohomology}
-    \lean{MPSTensor.v4SubgroupSO3,
-        MPSTensor.v4SubgroupSO3_injective,
-        MPSTensor.commPhase_v4_eq_so3ProjectiveSign,
-        MPSTensor.so3ProjectiveSign_eq_neg_one_iff_v4_H2_ne_zero}
+    \lean{SpinCover.v4SubgroupSO3,
+        SpinCover.v4SubgroupSO3_injective,
+        SpinCover.commPhase_v4_eq_so3ProjectiveSign,
+        SpinCover.so3ProjectiveSign_eq_neg_one_iff_v4_H2_ne_zero}
     \leanok
     \uses{def:so3_projective_sign,def:comm_phase}
     Let $V_4 = \langle R_x(\pi), R_z(\pi)\rangle \cong \Z_2 \times \Z_2

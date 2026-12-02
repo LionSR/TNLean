@@ -76,11 +76,11 @@ cohomology or Lie-algebra machinery, the formalization establishes the
 covering-space topology of $\mathrm{SU}(2)$, $\mathrm{SO}(3)$, and the
 projective unitary groups $\mathrm{PU}(D) = \mathrm{U}(D)/Z(\mathrm{U}(D))$ for
 $D \ge 1$.\footnote{Formal
-declarations: \leanid{MPSTensor.su2HomeomorphSphere3},
-\leanid{MPSTensor.locallyPathConnectedSpace_su2},
-\leanid{MPSTensor.simplyConnectedSpace_su2}, and
-\leanid{MPSTensor.ProjectiveUnitaryGroup} in
-\doclink{TNLean/MPS/Examples/AKLT/AKLTRotationCohomology}.} Identifying
+declarations: \leanid{SpinCover.su2HomeomorphSphere3},
+\leanid{SpinCover.locallyPathConnectedSpace_su2},
+\leanid{SpinCover.simplyConnectedSpace_su2}, and
+\leanid{SpinCover.ProjectiveUnitaryGroup} in
+QICLean's \path{QICLean/Representation/SO3ProjectiveCohomology.lean}.} Identifying
 $\mathrm{SU}(2)$ with the unit $3$-sphere $S^3\subset\mathbb{R}^4$ via
 \begin{align}
     (a,b,c,d)\in S^3
@@ -124,11 +124,11 @@ discrete kernels, hence quotient covering maps fitting into exact sequences
 Since $\mathrm{SU}(2)$ is simply connected, the covering map
 (\ref{eq:rmp_aklt_continuous_rotation_gap_so3_cover_exact}) determines the
 fundamental group of $\mathrm{SO}(3)$:\footnote{Formal declarations:
-\leanid{MPSTensor.mem_center_unitaryGroup_iff},
-\leanid{MPSTensor.isQuotientCoveringMap_suToPU},
-\leanid{MPSTensor.isQuotientCoveringMap_spinHalfCoverSO3}, and
-\leanid{MPSTensor.fundamentalGroupSO3EquivZMod2} in
-\doclink{TNLean/MPS/Examples/AKLT/AKLTRotationCohomology}.}
+\leanid{SpinCover.mem_center_unitaryGroup_iff},
+\leanid{SpinCover.isQuotientCoveringMap_suToPU},
+\leanid{SpinCover.isQuotientCoveringMap_spinHalfCoverSO3}, and
+\leanid{SpinCover.fundamentalGroupSO3EquivZMod2} in
+QICLean's \path{QICLean/Representation/SO3ProjectiveCohomology.lean}.}
 \begin{align}
     \pi_1(\mathrm{SO}(3), \Id_3)
         &\cong \mathbb{Z}_2.
@@ -163,14 +163,14 @@ This sign captures the exact $\mathbb{Z}_2$ continuous lifting obstruction
 (equivalently, the central-extension type pulled back from
 $1\to\mathrm{U}(1)\to\mathrm{U}(D)\to\mathrm{PU}(D)\to 1$) for continuous
 projective unitary representations of $\mathrm{SO}(3)$.\footnote{Formal
-declarations: \leanid{MPSTensor.existsUnique_su2_lift},
-\leanid{MPSTensor.so3ProjectiveLift}, \leanid{MPSTensor.so3ProjectiveSign},
-\leanid{MPSTensor.so3ProjectiveLift_negOneSU2},
-\leanid{MPSTensor.su2_continuous_circle_hom_trivial},
-\leanid{MPSTensor.so3ProjectiveSign_eq_one_iff_exists_continuous_unitary_lift},
-\leanid{MPSTensor.puTensorProduct}, and
-\leanid{MPSTensor.so3ProjectiveSign_puTensorProduct} in
-\doclink{TNLean/MPS/Examples/AKLT/AKLTRotationCohomology}.} First, every
+declarations: \leanid{SpinCover.existsUnique_su2_lift},
+\leanid{SpinCover.so3ProjectiveLift}, \leanid{SpinCover.so3ProjectiveSign},
+\leanid{SpinCover.so3ProjectiveLift_negOneSU2},
+\leanid{SpinCover.su2_continuous_circle_hom_trivial},
+\leanid{SpinCover.so3ProjectiveSign_eq_one_iff_exists_continuous_unitary_lift},
+\leanid{SpinCover.puTensorProduct}, and
+\leanid{SpinCover.so3ProjectiveSign_puTensorProduct} in
+QICLean's \path{QICLean/Representation/SO3ProjectiveCohomology.lean}.} First, every
 continuous character $\chi:\mathrm{SU}(2)\to\mathrm{U}(1)$ lifts along the
 exponential covering $\mathbb{R}\to\mathrm{U}(1)$ to a continuous homomorphism
 $\psi:\mathrm{SU}(2)\to\mathbb{R}$, whose image is both compact and closed
@@ -221,11 +221,11 @@ $\omega(g_1,g_2)/\omega(g_2,g_1)$ equals $\varepsilon(\rho)$:
 \end{align}
 so the cohomology class $[\omega]\in H^2(V_4,\mathbb{C}^\times)$ is nonzero if
 and only if $\varepsilon(\rho)=-1$.\footnote{Formal declarations:
-\leanid{MPSTensor.v4SubgroupSO3},
-\leanid{MPSTensor.v4SubgroupSO3_injective},
-\leanid{MPSTensor.commPhase_v4_eq_so3ProjectiveSign}, and
-\leanid{MPSTensor.so3ProjectiveSign_eq_neg_one_iff_v4_H2_ne_zero} in
-\doclink{TNLean/MPS/Examples/AKLT/AKLTRotationCohomology}.} This directly links
+\leanid{SpinCover.v4SubgroupSO3},
+\leanid{SpinCover.v4SubgroupSO3_injective},
+\leanid{SpinCover.commPhase_v4_eq_so3ProjectiveSign}, and
+\leanid{SpinCover.so3ProjectiveSign_eq_neg_one_iff_v4_H2_ne_zero} in
+QICLean's \path{QICLean/Representation/SO3ProjectiveCohomology.lean}.} This directly links
 the continuous $\mathrm{SO}(3)$ invariant to the $\ket{m}$-basis
 $\mathbb{Z}_2\times\mathbb{Z}_2$ symmetry of the AKLT tensor, whose virtual
 gauges $i\sigma_y$ and $\sigma_z$ anticommute:\footnote{Formal declaration:
