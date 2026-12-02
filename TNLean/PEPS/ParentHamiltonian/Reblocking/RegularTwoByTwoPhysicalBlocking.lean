@@ -128,14 +128,6 @@ def twoByTwoPhysicalSupportRegrouping (a : FV → (Fin 4 → G) → P → ℂ) :
   { twoByTwoPhysicalRegroupingIsometry.toLinearEquiv.ofSubmodule' _ with
     norm_map' x := twoByTwoPhysicalRegroupingIsometry.norm_map x.val }
 
-private def tgEndpointEquiv (v : TV) :
-    IncidentEdge TG v ≃
-      IncidentEndpoint (graphEdgeTail (Γ := TG)) graphEdgeHead v where
-  toFun := graphIncidentEndpoint v
-  invFun := graphEndpointIncident v
-  left_inv _ := Subtype.ext rfl
-  right_inv := graphIncidentEndpoint_endpointIncident v
-
 omit [DecidableEq P] in
 /-- The actual fine PEPS is mapped, by a derived Hilbert-space isometry on
 its physical support, to the canonical coarse regular PEPS times one normalized
@@ -183,7 +175,7 @@ theorem exists_regularTwoByTwoPhysicalSupportIsometry
         (DependentBondNetwork.localSiteMap tail head (fun _ => G × (Unit → G)) A v) := by
     let Ev : LocalConfig tail head (fun _ => G × (Unit → G)) v ≃
         (IncidentEdge TG v → G × (Unit → G)) :=
-      (tgEndpointEquiv v).symm.arrowCongr (Equiv.refl _)
+      (graphIncidentEndpointEquiv (Γ := TG) v).symm.arrowCongr (Equiv.refl _)
     refine (isGIsometric_twoByTwoBundledGraphSite a ha v).of_coordinateEquiv
       Ev (Equiv.refl (Fin 4 → P)) ?_ ?_
     · intro g x; funext θ
@@ -198,7 +190,8 @@ theorem exists_regularTwoByTwoPhysicalSupportIsometry
     exists_regularMultigraphPhysicalSupportIsometry tail head (fun _ => Unit) A hA
   let Eall : ((v : TV) → LocalConfig tail head (fun _ => G × (Unit → G)) v) ≃
       ((v : TV) → IncidentEdge TG v → G × (Unit → G)) :=
-    Equiv.piCongrRight fun v => (tgEndpointEquiv v).symm.arrowCongr (Equiv.refl _)
+    Equiv.piCongrRight fun v =>
+      (graphIncidentEndpointEquiv (Γ := TG) v).symm.arrowCongr (Equiv.refl _)
   have hRange :
       (Matrix.toEuclideanLin (LinearMap.toMatrix' (graphPhysicalProductMap
         (fun v s η => twoByTwoBundledGraphSite a v η s)))).range =
@@ -236,9 +229,10 @@ theorem exists_regularTwoByTwoPhysicalSupportIsometry
         (((v : TV) → IncidentEdge TG v → G) ×
           ((v : TV) → IncidentEdge TG v → (Unit → G))) :=
     LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-      ((Equiv.piCongrRight fun v => (tgEndpointEquiv v).symm.arrowCongr (Equiv.refl G)).prodCongr
+      ((Equiv.piCongrRight fun v =>
+          (graphIncidentEndpointEquiv (Γ := TG) v).symm.arrowCongr (Equiv.refl G)).prodCongr
         (Equiv.piCongrRight fun v =>
-          (tgEndpointEquiv v).symm.arrowCongr (Equiv.refl (Unit → G))))
+          (graphIncidentEndpointEquiv (Γ := TG) v).symm.arrowCongr (Equiv.refl (Unit → G))))
   let I : twoByTwoFinePhysicalSupport a →ₗᵢ[ℂ]
       EuclideanSpace ℂ (((v : TV) → IncidentEdge TG v → G) ×
         ((v : TV) → IncidentEdge TG v → (Unit → G))) :=
@@ -289,7 +283,7 @@ theorem exists_regularTwoByTwoPhysicalSupportIsometry
       unfold graphAveragingSite
       congr 1; refine Finset.sum_congr rfl fun g _ => ?_
       unfold DependentBondNetwork.incidentMatrix
-      rw [← (tgEndpointEquiv v).prod_comp]
+      rw [← (graphIncidentEndpointEquiv (Γ := TG) v).prod_comp]
       refine Finset.prod_congr rfl fun f _ => ?_
       change (if (if f.1.1.1 = v then false else true) then
           leftRegularMatrix G g (σ.1 v f) (η f.1)

@@ -63,15 +63,6 @@ variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {P : V → Type*}
 variable [Fintype G] [DecidableEq G] [Fintype K] [DecidableEq K]
 
-private def graphIncidentEndpointEquiv (v : V) :
-    IncidentEdge Γ v ≃
-      TNLean.Network.DependentBondNetwork.IncidentEndpoint
-        (graphEdgeTail (Γ := Γ)) graphEdgeHead v where
-  toFun := graphIncidentEndpoint v
-  invFun := graphEndpointIncident v
-  left_inv _ := Subtype.ext rfl
-  right_inv := graphIncidentEndpoint_endpointIncident v
-
 /-- Both orientations of a regular bundled leg have the same simultaneous
 translation action on their coordinate labels, derived from the directed-multigraph
 incident matrix. Source: SCP10, lines 1830–1864. -/

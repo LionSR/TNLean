@@ -224,7 +224,7 @@ fixed-point theorem to all positive coarse periods.
     bundled closure state $\mathcal N_B\bigl((M^{(e)}_{h_e})\bigr)$ to
     \begin{align}
         I\mathcal N_B\bigl((M^{(e)}_{h_e})\bigr)
-        =\left(\prod_{v\in\mathcal V}\frac{\sqrt{c_{A,v}}}{\sqrt{c_{B,v}}}\right)
+        =\left(\prod_{v\in\mathcal V}\frac{\sqrt{c_{B,v}}}{\sqrt{c_{A,v}}}\right)
         \left(\prod_{e\in\mathcal E}\sqrt{|G|^{|K(e)|}}\right)
         \mathcal N_A\bigl((L_{h_e})\bigr)\otimes\Omega_K.
         \label{eq:peps_multigraph_original_transport}
@@ -268,7 +268,7 @@ fixed-point theorem to all positive coarse periods.
     the positive renormalization scale
     \begin{align}
         R_{w,h}=\left(\prod_{v\in\Z_w\times\Z_h}
-        \frac{\sqrt{c_{A,v}}}{\sqrt{c_{B,v}}}\right)
+        \frac{\sqrt{c_{B,v}}}{\sqrt{c_{A,v}}}\right)
         \bigl(\sqrt{|G|}\bigr)^{2wh}.
         \label{eq:peps_multigraph_original_scale}
     \end{align}
@@ -287,8 +287,11 @@ fixed-point theorem to all positive coarse periods.
     heterogeneous family of regular $G$-isometric fine tensors on the doubled
     torus $(2w)\times(2h)$, the multigraph physical disentangler yields a
     Hilbert-space isometry on $S^{\mathrm{mg}}_a$ mapping the untwisted fine
-    state to the canonical coarse regular PEPS on $\mathcal T_{w,h}$ tensored
-    with one unit Bell pair per coarse bond.
+    state to
+    $\left(\prod_{v\in\Z_w\times\Z_h}\sqrt{c_v}\right)\bigl(\sqrt{|G|}\bigr)^{2wh}$
+    times the canonical coarse regular PEPS on $\mathcal T_{w,h}$ tensored
+    with one unit Bell pair per coarse bond (with $c_v>0$ the block Gram
+    constants).
 
     For any homogeneous regular $G$-isometric four-leg tensor $A$ with arbitrary
     finite physical alphabet $P$, both the untwisted fine state $\Psi_f$ and the
