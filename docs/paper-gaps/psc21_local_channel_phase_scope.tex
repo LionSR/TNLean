@@ -107,13 +107,16 @@ block-level local dimension bound $B$. Every blocked layer compiles in depth at
 most $2(q-1)+d_{\mathrm{layer}}$, and every depth-$T$ blocked protocol or exact
 conversion compiles back to the original $Mq$-site ring in depth at most
 $\max(2(q-1),\,qT+(q-1))$---which for $T\ge 1$ equals
-$qT+(q-1)\le (2q-1)T<2q^2 T$---preserving $B$ verbatim. Moreover, whenever
-$B\le d^k$ (for instance $k=q$ when each original site has dimension $d$), any
-$B$-bounded depth-$T$ blocked protocol lifts further to a unitary dilation on
-the original physical-port ring of $Mq$ sites (with $2k+1$ qudits of dimension
-$d$ per site and intersite gates acting solely on pairs of port qudits of
-dimension $d$) with intersite depth at most
-$2k\max(2(q-1),\,qT+(q-1))$.\footnote{Formal declarations:
+$qT+(q-1)\le (2q-1)T<2q^2 T$---preserving $B$ verbatim. Moreover, for any
+$B$-bounded depth-$T$ blocked protocol whose intermediate block dimensions stay
+bounded by $B\le d^k$ across every layer ($k\ge 1$, for instance $k=q$ when
+every intermediate block space along the protocol has dimension at most $d^q$),
+the unblocked circuit lifts further to a unitary dilation on the original
+physical-port ring of $Mq$ sites (with $2k+1$ qudits of dimension $d$ per site
+and intersite gates acting solely on pairs of port qudits of dimension $d$)
+with intersite depth at most $2k\max(2(q-1),\,qT+(q-1))$---for example
+$2q(2q-1)=4q^2-2q$ when $k=q$ and $T=1$, an $O(q^2)$ bound rather than the
+enlarged-site $<2q^2$ gate-count bound.\footnote{Formal declarations:
     \leanid{QuantumCircuit.two_mul_sub_one_lt_two_mul_sq},
     \leanid{QuantumCircuit.four_mul_sub_three_lt_two_mul_sq},
     \leanid{QuantumCircuit.unblock_ring_depth_le_and_lt},
@@ -195,19 +198,24 @@ formally resolved in QICLean:
     \item \emph{Reverse compilation of $q$-blocked gates and protocols.} On the
           $q$-blocked ring of $M\ge 2$ blocks ($q\ge 1$), every trace-preserving
           one- or two-block gate compiles back to the original $Mq$-site ring
-          in depth at most $2q-1<2q^2$ and gate count at most $4q-3<2q^2$,
-          every depth-$T$ blocked protocol compiles in depth at most
-          $\max(2(q-1),\,qT+(q-1))$ (at most $(2q-1)T<2q^2 T$ for $T\ge 1$)
-          preserving any block-level bound $B$, and for $B\le d^k$ it lifts to
-          a unitary dilation on the physical-port ring of $Mq$ sites with
-          intersite depth at most $2k\max(2(q-1),\,qT+(q-1))$, as recorded in
-          Section~3.\footnote{Formal declarations in QICLean's
+          in the enlarged-site model in depth at most $2q-1<2q^2$ and gate
+          count at most $4q-3<2q^2$, and every depth-$T$ blocked protocol
+          compiles to the original ring in depth at most
+          $\max(2(q-1),\,qT+(q-1))$ (at most $(2q-1)T<2q^2 T$ for $T\ge 1$),
+          preserving any block-level bound $B$. When the blocked protocol is
+          $B$-bounded across all intermediate layers with $B\le d^k$ ($k\ge 1$),
+          the unblocked circuit lifts further to a unitary dilation on the
+          physical-port ring of $Mq$ sites with intersite depth at most
+          $2k\max(2(q-1),\,qT+(q-1))$ (e.g.\ $4q^2-2q$ for $k=q, T=1$), as
+          recorded in Section~3.\footnote{Formal declarations in QICLean's
               \path{QICLean/Circuit/Compile/BlockedGateCompile}, cited in
               Section~3.}
 \end{enumerate}
 Both the enlarged-site versus fixed-physical-port \textit{QCcc} comparison of
-\ghissue{8640} and the $<2q^2$ reverse compilation of blocked gates and
-protocols of \ghissue{11090} are therefore resolved. The separate restrictions
+\ghissue{8640} and the $<2q^2$ original-ring reverse compilation of blocked
+gates and protocols of \ghissue{11090} (together with the $2k\max(2(q-1),qT+q-1)$
+physical-port-ring dilation bound for $B$-bounded protocols with $B\le d^k$)
+are therefore resolved. The separate restrictions
 of the matrix-product-state classification are likewise resolved
 in~\cite{gap:psc21_mps_classification_scope}.
 
