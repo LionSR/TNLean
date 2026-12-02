@@ -734,3 +734,322 @@ No uniformity or translation covariance is assumed.
     Specializing to $p=3$, $q=2$, and $c_{\mathrm{alt}}$ gives the explicit
     heterogeneous $3/2$ example.
 \end{proof}
+
+\subsection{Arbitrary regrouping invariance and multi-blocking uniqueness}
+\label{sec:qca_regrouping_invariance}
+
+We now prove that the site-dependent GNVW index is invariant under arbitrary
+strictly increasing cell regroupings \cite[Section~7.2]{Gross2012IndexTheory},
+and deduce uniform blocking invariance and uniqueness across all
+nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
+\cite[Appendix]{Cirac2017MPU}.
+
+\begin{definition}[Arbitrary cell regrouping and one-site shift]
+    \label{def:qca_regrouping}
+    \lean{SiteDependentChain.regroupCell,
+        SiteDependentChain.regroupExpand,
+        SiteDependentChain.regroupDim,
+        SiteDependentChain.regroupQuasiLocalEquiv,
+        SiteDependentChain.regroupAut,
+        SiteDependentChain.shiftOne}
+    \leanok
+    \uses{def:qca_site_dependent_quasi_local}
+    Let $d\colon\mathbb Z\to\mathbb N_{>0}$ be a site-dependent dimension
+    profile and let $f\colon\mathbb Z\to\mathbb Z$ be strictly increasing.
+    Define the regrouped cells, finite-region expansion, and supercell
+    dimensions by
+    \begin{align}
+        C_n(f)
+         & =[f(n),f(n+1))\cap\mathbb Z,   &
+        \mathcal E_f(\Lambda)
+         & =\bigcup_{n\in\Lambda} C_n(f), &
+        D_f(n)
+         & =\prod_{y\in C_n(f)} d(y).
+        \label{eq:qca_regroup_cells}
+    \end{align}
+    Reindexing site configurations on each finite region $\Lambda\subset\mathbb Z$
+    and extending by continuity from the algebraic local limit yields the
+    canonical star-algebra isomorphism
+    $\Phi_f\colon\mathcal A(D_f)\xrightarrow{\sim}\mathcal A(d)$. For any
+    star-automorphism $\omega$ of $\mathcal A(d)$, its regrouped conjugate is
+    \begin{align}
+        \omega_f
+         & =\Phi_f^{-1}\circ\omega\circ\Phi_f.
+        \label{eq:qca_regroup_aut}
+    \end{align}
+    Write $f_1(n)=n+1$ for the one-site integer shift.
+\end{definition}
+
+\begin{lemma}[Finite-region image of regrouping and monotonicity of shift]
+    \label{lem:qca_regrouping_range_and_shift}
+    \lean{SiteDependentChain.regroupQuasiLocalEquiv_range,
+        SiteDependentChain.strictMono_shiftOne}
+    \leanok
+    \uses{def:qca_regrouping}
+    For every strictly increasing $f\colon\mathbb Z\to\mathbb Z$ and every
+    finite region $\Lambda\subset\mathbb Z$, the regrouping isomorphism
+    $\Phi_f$ maps the local algebra on $\Lambda$ onto the local algebra on
+    $\mathcal E_f(\Lambda)$:
+    \begin{align}
+        \Phi_f\bigl(\iota^{(D_f)}_\Lambda(\mathcal A_\Lambda(D_f))\bigr)
+         & =\iota^{(d)}_{\mathcal E_f(\Lambda)}
+        \bigl(\mathcal A_{\mathcal E_f(\Lambda)}(d)\bigr).
+        \label{eq:qca_regroup_equiv_range}
+    \end{align}
+    Moreover, the one-site integer shift $f_1(n)=n+1$ is strictly increasing.
+\end{lemma}
+\begin{proof}\leanok
+    By construction, $\Phi_f$ extends the finite-region configuration
+    reindexing isomorphism $\mathcal A_\Lambda(D_f)\xrightarrow{\sim}
+        \mathcal A_{\mathcal E_f(\Lambda)}(d)$ on every finite region
+    $\Lambda\subset\mathbb Z$, which yields
+    (\ref{eq:qca_regroup_equiv_range}). Strict monotonicity of $f_1$ is
+    immediate from $m<n\implies m+1<n+1$.
+\end{proof}
+
+\begin{lemma}[Preservation of nearest-neighbour propagation under regrouping]
+    \label{lem:qca_regroup_propagates}
+    \lean{SiteDependentChain.PropagatesWithin.regroup}
+    \leanok
+    \uses{def:qca_regrouping,def:qca_site_dependent_propagation}
+    If $\omega$ propagates within $\{-1,0,1\}$ and $f\colon\mathbb Z\to\mathbb Z$
+    is strictly increasing, then $\omega_f$ propagates within $\{-1,0,1\}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:qca_regrouping_range_and_shift}
+    Since $f$ is strictly increasing, every cell $C_n(f)$ contains at least one
+    integer site, so stepping by at most one site from any $y\in C_n(f)$ lands
+    in $C_{n-1}(f)\cup C_n(f)\cup C_{n+1}(f)$. Hence
+    \begin{align}
+        \mathcal E_f(\Lambda)+\{-1,0,1\}
+         & \subseteq\mathcal E_f\bigl(\Lambda+\{-1,0,1\}\bigr)
+        \label{eq:qca_regroup_sumset_subset}
+    \end{align}
+    for every finite $\Lambda\subset\mathbb Z$. Transporting the propagation
+    inclusion of $\omega$ on $\mathcal E_f(\Lambda)$ through
+    (\ref{eq:qca_regroup_equiv_range}) gives the result.
+\end{proof}
+
+\begin{lemma}[One-site shift invariance of the GNVW index]
+    \label{lem:qca_shift_one_invariance}
+    \lean{SiteDependentChain.PropagatesWithin.gnvwIndex_shiftOne}
+    \leanok
+    \uses{def:qca_regrouping,def:qca_site_dependent_propagation,
+        def:qca_site_dependent_gnvw_index}
+    For every nearest-neighbour star-automorphism $\omega$ of $\mathcal A(d)$,
+    the one-site shifted regrouping $\omega_{f_1}$ has the same GNVW index:
+    \begin{align}
+        \operatorname{ind}(\omega_{f_1})
+         & =\operatorname{ind}(\omega).
+        \label{eq:qca_shift_one_invariance}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:qca_regrouping_range_and_shift,lem:qca_regroup_propagates,
+        thm:qca_site_dependent_adjacent_generation,
+        thm:qca_site_dependent_gnvw_index}
+    Let $\widehat{\mathcal R}_y\subset\mathcal A(d)$ be the embedded support
+    algebras of $\omega$ of matrix sizes $r(y)$, and let
+    $\widehat{\mathcal S}_y\subset\mathcal A(D_{f_1})$ be those of
+    $\omega_{f_1}$ of matrix sizes $s(y)$. Combining the adjacent-generation
+    identities (\ref{eq:qca_sd_adjacent_generation}) for $\omega$ on
+    $[0,4)=\{0,1\}\cup\{2,3\}$ with those for $\omega_{f_1}$ pushed forward by
+    $\Phi_{f_1}$ on $\{1,2\}\cup\{3,4\}$ and nearest-neighbour localization of
+    site $2$ into $\{1,2,3\}$ yields the five-site telescoping equality
+    \begin{align}
+        \omega\bigl(\mathcal A_{[0,5)}(d)\bigr)
+         & =\widehat{\mathcal R}_0\vee\mathcal A_{[1,4)}(d)\vee
+        \Phi_{f_1}\bigl(\widehat{\mathcal S}_3\bigr).
+        \label{eq:qca_five_site_telescoping}
+    \end{align}
+    The three subalgebras on the right-hand side of
+    (\ref{eq:qca_five_site_telescoping}) lie in the pairwise disjoint local
+    algebras on $[-1,1)$, $[1,4)$, and $[4,6)$, respectively, so they commute
+    pairwise and form a full matrix factor of size $r(0)\,M\,s(3)$ with
+    $M=d(1)d(2)d(3)>0$. On the left-hand side, $\omega(\mathcal A_{[0,5)}(d))$
+    is isomorphic to a full matrix algebra of size
+    $\prod_{y=0}^4 d(y)=d(0)\,M\,d(4)$. Cancelling the positive integer $M$
+    gives
+    \begin{align}
+        r(0)\,s(3)
+         & =d(0)\,d(4).
+        \label{eq:qca_shift_one_dim_cancel}
+    \end{align}
+    Since $D_{f_1}(3)=d(4)$, Theorem~\ref{thm:qca_site_dependent_gnvw_index}
+    gives
+    $\operatorname{ind}(\omega_{f_1})=D_{f_1}(3)/s(3)=d(4)/s(3)=r(0)/d(0)=\operatorname{ind}(\omega)$.
+\end{proof}
+
+\begin{lemma}[Wide-cell regrouping invariance with even outer boundary sites]
+    \label{lem:qca_wide_cell_regrouping}
+    \lean{SiteDependentChain.PropagatesWithin.gnvwIndex_regroup_of_gap_four_even_ends}
+    \leanok
+    \uses{def:qca_regrouping,def:qca_site_dependent_propagation,
+        def:qca_site_dependent_gnvw_index}
+    Let $g\colon\mathbb Z\to\mathbb Z$ be strictly increasing with
+    $g(n)+4\le g(n+1)$ for all $n\in\mathbb Z$ and with $g(0)$ and $g(2)$ both
+    even. Then
+    \begin{align}
+        \operatorname{ind}(\omega_g)
+         & =\operatorname{ind}(\omega).
+        \label{eq:qca_wide_cell_invariance}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:qca_regrouping_range_and_shift,lem:qca_regroup_propagates,
+        thm:qca_site_dependent_adjacent_generation,
+        thm:qca_site_dependent_gnvw_index}
+    Write $g(0)=2k$, $b=g(1)$, and $g(2)=2m$ with $k+1<m$. Induction using the
+    adjacent-generation identities (\ref{eq:qca_sd_adjacent_generation}) gives
+    the even-interval telescoping formula
+    \begin{align}
+        \omega\bigl(\mathcal A_{[2k,2m)}(d)\bigr)
+         & =\widehat{\mathcal R}_{2k}\vee\mathcal A_{[2k+1,2m-1)}(d)
+        \vee\widehat{\mathcal R}_{2m-1}.
+        \label{eq:qca_even_interval_telescoping}
+    \end{align}
+    Splitting $\mathcal A_{[2k+1,2m-1)}(d)=\mathcal A_{[2k+1,b)}(d)\vee
+        \mathcal A_{[b,2m-1)}(d)$ expresses (\ref{eq:qca_even_interval_telescoping})
+    as $F_{\mathrm L}\vee F_{\mathrm R}$, where
+    \begin{align}
+        F_{\mathrm L}
+         & =\widehat{\mathcal R}_{2k}\vee\mathcal A_{[2k+1,b)}(d),   &
+        F_{\mathrm R}
+         & =\mathcal A_{[b,2m-1)}(d)\vee\widehat{\mathcal R}_{2m-1}.
+        \label{eq:qca_wide_cell_split}
+    \end{align}
+    Because every cell of $g$ has length at least $4$, we have
+    $F_{\mathrm L}\subseteq\mathcal A_{[g(-1),g(1))}(d)
+        =\Phi_g(\mathcal A_{L_0}(D_g))$ and
+    $F_{\mathrm R}\subseteq\mathcal A_{[g(1),g(3))}(d)
+        =\Phi_g(\mathcal A_{P_0}(D_g))$. Pulling back along $\Phi_g^{-1}$ splits
+    $\omega_g(\mathcal A_{E_0}(D_g))$ across the left and right pairs $L_0$ and
+    $P_0$, identifying the even support algebra of $\omega_g$ at cut $0$ with
+    $\Phi_g^{-1}(F_{\mathrm L})$. The two factors in $F_{\mathrm L}$ have
+    disjoint supports $[2k-1,2k+1)$ and $[2k+1,b)$, so $F_{\mathrm L}$ is a full
+    matrix algebra of size $r(2k)\,M_0$ where
+    $M_0=\prod_{y=2k+1}^{b-1} d(y)>0$. Since $D_g(0)=d(2k)\,M_0$,
+    Theorem~\ref{thm:qca_site_dependent_gnvw_index} yields
+    \begin{align}
+        \operatorname{ind}(\omega_g)
+         & =\frac{r(2k)\,M_0}{d(2k)\,M_0}
+        =\frac{r(2k)}{d(2k)}
+        =\operatorname{ind}(\omega).
+        \label{eq:qca_wide_cell_cancel}
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Arbitrary regrouping invariance of the GNVW index]
+    \label{thm:qca_regrouping_invariance}
+    \lean{SiteDependentChain.PropagatesWithin.gnvwIndex_regroup}
+    \leanok
+    \uses{def:qca_regrouping,def:qca_site_dependent_propagation,
+        def:qca_site_dependent_gnvw_index}
+    For every site-dependent dimension profile
+    $d\colon\mathbb Z\to\mathbb N_{>0}$, every nearest-neighbour
+    star-automorphism $\omega$ of $\mathcal A(d)$, and every strictly
+    increasing map $f\colon\mathbb Z\to\mathbb Z$,
+    \begin{align}
+        \operatorname{ind}(\omega_f)
+         & =\operatorname{ind}(\omega).
+        \label{eq:qca_regrouping_invariance}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:qca_regrouping_range_and_shift,lem:qca_regroup_propagates,
+        lem:qca_shift_one_invariance,lem:qca_wide_cell_regrouping}
+    Consider the three values $f(0)$, $f(8)$, and $f(16)$. By the pigeonhole
+    principle, at least two share the same parity, so there exists a pair
+    $(s,t)\in\{(1,0),(1,2),(2,0)\}$ such that
+    $f(4t)\equiv f(4(2s+t))\pmod 2$. Set $p(n)=4(sn+t)$ and $g=f\circ p$.
+    Both $p$ and $g$ are strictly increasing with every cell of length at least
+    $4$, $p(0)$ and $p(2)$ are even, and $g(0)\equiv g(2)\pmod 2$. Applying
+    Lemma~\ref{lem:qca_wide_cell_regrouping} to $p$ on $\omega_f$ gives
+    $\operatorname{ind}(\omega_f)=\operatorname{ind}((\omega_f)_p)$. Since
+    $\Phi_{f\circ p}^{-1}\circ\Phi_f\circ\Phi_p$ preserves every finite-region
+    algebra and intertwines $(\omega_f)_p$ with $\omega_g$, we have
+    $\operatorname{ind}((\omega_f)_p)=\operatorname{ind}(\omega_g)$. Finally, if
+    $g(0)$ and $g(2)$ are both even, Lemma~\ref{lem:qca_wide_cell_regrouping}
+    directly yields $\operatorname{ind}(\omega_g)=\operatorname{ind}(\omega)$; if
+    both are odd, factoring $g=f_1\circ(g-1)$ reduces to the even case on
+    $\omega_{f_1}$ and Lemma~\ref{lem:qca_shift_one_invariance} concludes
+    $\operatorname{ind}(\omega_g)=\operatorname{ind}(\omega_{f_1})=\operatorname{ind}(\omega)$.
+\end{proof}
+
+\begin{lemma}[Nearest-neighbour blocking for symmetric propagation radius]
+    \label{lem:qca_blocked_nearest_neighbor}
+    \lean{SpinChain.blockedNeighborhood_symmetric_Icc_subset,
+        SpinChain.PropagatesWithin.blockedNearestNeighbor}
+    \leanok
+    \uses{def:qca_blocked_neighborhood,def:qca_blocked_automorphism}
+    Let $R\ge 0$ and $L\ge 1$ satisfy $R\le L$. Then the carry-aware $L$-blocked
+    neighborhood of $[-R,R]\cap\mathbb Z$ satisfies
+    \begin{align}
+        \mathcal N^{[L]}_{[-R,R]}
+         & \subseteq\{-1,0,1\}.
+        \label{eq:qca_blocked_symmetric_radius}
+    \end{align}
+    In particular, uniform $L$-blocking of any nearest-neighbour homogeneous
+    automorphism $\omega$ remains nearest-neighbour for every $L\ge 1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:qca_propagates_within_blocked}
+    Every carry $b$ in the blocked neighborhood satisfies
+    $bL=r+n-s$ for some $0\le r,s<L$ and $-R\le n\le R$. Since $R\le L$, this
+    forces $-2L<bL<2L$, hence $b\in\{-1,0,1\}$. Taking $R=1$ yields
+    nearest-neighbour propagation for every $L\ge 1$.
+\end{proof}
+
+\begin{corollary}[Uniform blocking invariance and multi-blocking uniqueness]
+    \label{cor:qca_homogeneous_blocking_uniqueness}
+    \lean{SpinChain.PropagatesWithin.gnvwIndex_blocked,
+        SpinChain.gnvwIndex_blocked_eq_of_propagatesWithin,
+        SpinChain.HasFinitePropagation.existsUnique_blocked_gnvwIndex}
+    \leanok
+    \uses{def:qca_gnvw_index,def:qca_blocked_automorphism}
+    Let $\omega$ be a star-automorphism of the homogeneous spin chain over a
+    finite nonempty alphabet $\alpha$.
+    \begin{enumerate}
+        \item If $\omega$ propagates within $\{-1,0,1\}$, then for every
+              $L\ge 1$,
+              \begin{align}
+                  \operatorname{ind}\bigl(\omega^{[L]}\bigr)
+                   & =\operatorname{ind}(\omega).
+                  \label{eq:qca_uniform_blocking_invariance}
+              \end{align}
+        \item For any two block lengths $k_1,k_2\ge 1$ under which both
+              $\omega^{[k_1]}$ and $\omega^{[k_2]}$ propagate within
+              $\{-1,0,1\}$,
+              \begin{align}
+                  \operatorname{ind}\bigl(\omega^{[k_1]}\bigr)
+                   & =\operatorname{ind}\bigl(\omega^{[k_2]}\bigr).
+                  \label{eq:qca_multi_blocking_uniqueness}
+              \end{align}
+        \item If $\omega$ has finite forward propagation, then there exists a
+              unique positive rational $q\in\mathbb Q_{>0}$ such that
+              $\operatorname{ind}(\omega^{[k]})=q$ for every $k\ge 1$ for which
+              $\omega^{[k]}$ propagates within $\{-1,0,1\}$.
+    \end{enumerate}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:qca_regrouping_invariance,
+        thm:qca_site_dependent_homogeneous_specialization,
+        lem:qca_blocked_nearest_neighbor,
+        thm:qca_finite_propagation_exists_blocked_nearest_neighbor}
+    Via the canonical homogeneous-to-site-dependent isomorphism of
+    Theorem~\ref{thm:qca_site_dependent_homogeneous_specialization}, uniform
+    $L$-blocking $\omega^{[L]}$ is conjugate by a finite-region-preserving
+    isomorphism to the linear regrouping $\tilde\omega_{n\mapsto Ln}$ of the
+    constant-profile chain $d(y)\equiv|\alpha|$. Thus
+    (\ref{eq:qca_uniform_blocking_invariance}) follows directly from
+    Theorem~\ref{thm:qca_regrouping_invariance}. Given any two nearest-neighbour
+    block lengths $k_1,k_2\ge 1$, applying
+    Theorem~\ref{thm:qca_regrouping_invariance} once more compares both
+    $\tilde\omega_{n\mapsto k_1 n}$ and $\tilde\omega_{n\mapsto k_2 n}$ to
+    their common refinement $\tilde\omega_{n\mapsto k_1 k_2 n}$, establishing
+    (\ref{eq:qca_multi_blocking_uniqueness}). Finally, any finite-propagation
+    $\omega$ admits at least one nearest-neighbour blocking length by
+    Lemma~\ref{thm:qca_finite_propagation_exists_blocked_nearest_neighbor}, and
+    (\ref{eq:qca_multi_blocking_uniqueness}) guarantees uniqueness of the
+    resulting positive rational index.
+\end{proof}

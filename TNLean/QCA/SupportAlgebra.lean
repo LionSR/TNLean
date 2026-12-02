@@ -12,6 +12,7 @@ import TNLean.QCA.SupportAlgebra.AdjacentSupportGeneration
 import TNLean.QCA.SupportAlgebra.CanonicalAdjacentSupportGeneration
 import TNLean.QCA.SupportAlgebra.CubicLatticeSupportCovariance
 import TNLean.QCA.SupportAlgebra.GNVWIndex
+import TNLean.QCA.SupportAlgebra.GNVWRegroupingInvariance
 import TNLean.QCA.SupportAlgebra.GNVWShift
 import TNLean.QCA.SupportAlgebra.SiteDependentGNVWIndex
 import TNLean.QCA.SupportAlgebra.SiteDependentQuasiLocal

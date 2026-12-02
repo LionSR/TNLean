@@ -2,13 +2,14 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 \input{command}
 \title{Normalization and Gate Orientation in the MPU--QCA Index Comparison}
 \author{}
-\date{2026-10-29}
+\date{2026-10-29, resolved 2026-12-02}
 \begin{document}
 \maketitle
-\gapnote{local-correction}{open}
+\gapnote{local-correction}{resolved}
 
 \section{Two printed normalizations}
 
@@ -60,37 +61,87 @@ from either printed expression. The matrix size is $\ell$ in the corrected
 presentation, so this adjoint-order correction does not change the
 positive rational index.
 
-\section{Formalization scope}
+\section{Resolution}
 
-The finite output-family calculation derives its least left support
-algebra and matrix size from the supplied unitary gates. It does not
-assume a support-factor presentation or identify an arbitrary supplied
-gate with a selected singular-value factorization. The actual
-QCA comparison now identifies this finite family with the canonical
-nearest-neighbour pair image of the induced automorphism after the
-supplied physical blocking. The declarations
-\leanid{SpinChain.blocked_bufferedMPUQuasiLocalAut_evenSupportEquiv_zero} and
-\leanid{SpinChain.coe_gnvwIndex_blocked_bufferedMPUQuasiLocalAut}
-derive the actual matrix size and positive rational index $\ell/d^k$.
-This assembly is distinct from the printed factor-of-two correction.
-Arbitrary regrouping independence and a
-comparison with the public logarithmic MPU index are not asserted by
-these positive-rational declarations alone.
+Both the printed factor-of-two normalization error and the reversed adjoint
+order are resolved in the formalization, together with full regrouping
+invariance and blocking-length independence of the QCA index.
 
-The additional comparison is
-\leanid{SpinChain.exists_blocked_mpu_index_comparison}.
-For a bare positive-dimensional MPU it derives a block length
-$0<k\le D^2$, proves nearest-neighbour propagation of the actual
-blocked automorphism, and identifies its positive rational index with
-the public MPU index through
-(\ref{eq:mpu_qca_corrected_log_relation}). A reduced canonical
-representative supplies its own simple block and source gates.
-Only equality of physical periodic matrices transports the actual QCA,
-while the existing representative-index theorem transports the MPU
-index. No source-factor or rank identification with the unreduced
-auxiliary space is used. This theorem compares the derived
-nearest-neighbour blocked presentation; a separate arbitrary regrouping
-invariance theorem for QCA indices is not claimed.
+\paragraph{MPU output-family calculation and logarithmic comparison.}
+The finite output-family calculation derives its least left support algebra and
+matrix size directly from the supplied unitary gates in the actual forward
+order, without assuming a support-factor presentation from either printed
+Appendix expression. Identifying this finite family with the canonical
+nearest-neighbour pair image of the induced automorphism after physical
+blocking yields the actual matrix size $\ell$ and positive rational index
+$\ell/d^k$.%
+\footnote{Formal declarations:
+    \leanid{SpinChain.blocked_bufferedMPUQuasiLocalAut_evenSupportEquiv_zero}
+    and \leanid{SpinChain.coe_gnvwIndex_blocked_bufferedMPUQuasiLocalAut}
+    in \doclink{TNLean/MPS/MPU/QuasiLocal/TwoSiteCanonicalPairImage}.}
+For any bare positive-dimensional MPU, the formal comparison derives a block
+length $0<k\le D^2$, proves nearest-neighbour propagation of the blocked
+automorphism $\omega^{[k]}$, and identifies its positive rational GNVW index
+with the public logarithmic MPU index through the corrected relation
+(\ref{eq:mpu_qca_corrected_log_relation}). A reduced canonical representative
+supplies its own simple block and source gates; equality of physical periodic
+matrices transports the induced QCA, while the representative-index theorem
+transports the MPU index without any source-factor or rank identification with
+the unreduced auxiliary space.%
+\footnote{Formal declaration:
+    \leanid{SpinChain.exists_blocked_mpu_index_comparison}
+    in \doclink{TNLean/MPS/MPU/QuasiLocal/QCAIndexComparison}.}
+
+\paragraph{Arbitrary regrouping invariance and multi-blocking uniqueness.}
+The earlier version of this note left arbitrary regrouping independence of the
+QCA index open. That independence is now proved in full site-dependent
+generality \cite[Section~7.2]{Gross2012IndexTheory}. For every site-dependent
+dimension profile $d\colon\mathbb Z\to\mathbb N_{>0}$, every nearest-neighbour
+star-automorphism $\omega$ of $\mathcal A(d)$, and every strictly increasing
+regrouping $f\colon\mathbb Z\to\mathbb Z$ into cells
+$C_n(f)=[f(n),f(n+1))\cap\mathbb Z$ of dimension
+$D_f(n)=\prod_{y\in C_n(f)}d(y)$, the conjugated automorphism
+$\omega_f=\Phi_f^{-1}\circ\omega\circ\Phi_f$ preserves nearest-neighbour
+propagation and satisfies
+\begin{align}
+    \operatorname{ind}(\omega_f)
+     & =\operatorname{ind}(\omega).
+    \label{eq:mpu_qca_regrouping_invariance}
+\end{align}
+The proof combines one-site shift invariance via a five-site telescoping
+identity, wide-cell regrouping invariance for cells of length at least $4$
+with even outer boundary sites, and composition with an affine wide-cell
+regrouping chosen by parity pigeonhole.
+
+Specializing (\ref{eq:mpu_qca_regrouping_invariance}) to constant dimension
+profiles via the canonical isomorphism between the homogeneous chain and the
+constant-profile site-dependent chain proves uniform $L$-blocking invariance
+$\operatorname{ind}(\omega^{[L]})=\operatorname{ind}(\omega)$ for every
+$L\ge 1$, as well as multi-blocking uniqueness across arbitrary
+nearest-neighbour block lengths $k_1,k_2\ge 1$ of any homogeneous
+star-automorphism $\omega$:
+\begin{align}
+    \operatorname{ind}\bigl(\omega^{[k_1]}\bigr)
+     & =\operatorname{ind}\bigl(\omega^{[k_2]}\bigr),
+    \label{eq:mpu_qca_multi_blocking_uniqueness}
+\end{align}
+established by comparing both blockings to their common refinement at block
+length $k_1 k_2$. Consequently, every finite-propagation homogeneous QCA admits
+a unique positive rational GNVW index agreed upon by all nearest-neighbour
+blocking lengths, so the corrected logarithmic comparison
+(\ref{eq:mpu_qca_corrected_log_relation}) holds independently of the chosen
+nearest-neighbour blocking of the MPU.%
+\footnote{Formal declarations:
+    \leanid{SiteDependentChain.regroupQuasiLocalEquiv},
+    \leanid{SiteDependentChain.regroupAut},
+    \leanid{SiteDependentChain.PropagatesWithin.regroup},
+    \leanid{SiteDependentChain.PropagatesWithin.gnvwIndex_shiftOne},
+    \leanid{SiteDependentChain.PropagatesWithin.gnvwIndex_regroup_of_gap_four_even_ends},
+    \leanid{SiteDependentChain.PropagatesWithin.gnvwIndex_regroup},
+    \leanid{SpinChain.PropagatesWithin.gnvwIndex_blocked},
+    \leanid{SpinChain.gnvwIndex_blocked_eq_of_propagatesWithin}, and
+    \leanid{SpinChain.HasFinitePropagation.existsUnique_blocked_gnvwIndex}
+    in \doclink{TNLean/QCA/SupportAlgebra/GNVWRegroupingInvariance}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}
