@@ -23,3 +23,4 @@ import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallString
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallStringExchange
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallStringGroup
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge

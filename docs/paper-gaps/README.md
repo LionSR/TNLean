@@ -1054,14 +1054,20 @@ For the MPU action on injective MPS blocks in arXiv:2502.20257:
   form; and shows that rescaled tensors realize every scalar gauge, so the
   single-block, stabilizer-form and block-independence arguments hold
   verbatim.
-- `fbc25_mpu_action_stabilizer_source_audit.tex` separates the
-  positive-length MPS reduction route to action tensors from the stronger
-  arbitrary-boundary MPO-algebra route, records the nilpotency and tailwise
-  scalar-uniqueness hypotheses, corrects the empty-word summation in the
-  printed residual expansion, fixes the left-action and scalar-gauge
-  conventions (including the swapped-order prose typo preceding Equation
-  (20)), and explains the stabilizer/coset and
-  $H^2(H,\mathbb C^\times)$-torsor meanings of the notation $(H,\psi)$.
+- `fbc25_mpu_action_stabilizer_source_audit.tex` (open gap, resolved)
+  separates the positive-length MPS reduction route to action tensors from the
+  stronger arbitrary-boundary MPO-algebra route, records the nilpotency and
+  tailwise scalar-uniqueness hypotheses, corrects the empty-word summation in
+  the printed residual expansion, fixes the left-action and scalar-gauge
+  conventions (including the swapped-order prose typo preceding Equation (20)),
+  explains the stabilizer/coset and $H^2(H,\mathbb C^\times)$-torsor meanings
+  of $(H,\psi)$, and is resolved by the unifying simple-MPU capstone in
+  `TNLean/MPS/MPU/Representation/ActionStabilizerClassification.lean`
+  (simultaneous common blocking of fusion and action reductions with preserved
+  anomaly and L-symbol action-gauge classes, basepoint-conjugacy transport, and
+  end-to-end stabilizer classification and block-independence criterion
+  directly on `MPOTensor.GroupFamily.IsRepresentation`, with the four local
+  conventions tracked in their companion notes).
 
 For the Ising string-net operators of arXiv:1511.08090, Appendix D.2:
 

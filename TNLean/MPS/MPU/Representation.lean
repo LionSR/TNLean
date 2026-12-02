@@ -9,6 +9,7 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.MPU.Representation
 
 import TNLean.MPS.MPU.Representation.ActionCommonBlocking
+import TNLean.MPS.MPU.Representation.ActionStabilizerClassification
 import TNLean.MPS.MPU.Representation.DaggerFusionCompatibility
 import TNLean.MPS.MPU.Representation.DaggerFusionScalars
 import TNLean.MPS.MPU.Representation.DaggerInverseGauge

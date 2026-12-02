@@ -156,10 +156,10 @@ theorem isDressedProportional_relativeScalar (hA : ∀ x, Kraus.IsNormal (A x))
 `main.tex` lines 1871--1873): `A^{refΓ}_{g,x} ↦ γ_{g,x} A^{refΓ}_{g,x}` and
 `A^Γ_{g,x} ↦ γ_{g,x}⁻¹ A^Γ_{g,x}`, parameterized by a permutation one-cochain `c`.
 
-`BlockActionData.smul` in `TNLean/MPS/MPU/ActionCommonBlocking.lean` performs the same
-rescaling with a complex scalar and a separate nonvanishing hypothesis. It is not reused here
-because that module belongs to the matrix product unitary layer, which imports this symmetry
-layer rather than the reverse; the permutation one-cochain here is the form the gauge law uses. -/
+`BlockActionData.smul` in `TNLean/MPS/MPU/Representation/ActionCommonBlocking.lean` performs the
+same rescaling with a complex scalar and a separate nonvanishing hypothesis. It is not reused
+here because that module sits in the matrix product unitary layer above this operator-group
+layer; the permutation one-cochain here is the form the gauge law uses. -/
 noncomputable def rescale (ad : BlockActionData F A)
     (c : G → PermutationCochains.representation G X ℂˣ) :
     BlockActionData F A where

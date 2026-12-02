@@ -15,7 +15,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{open-gap}{open}
+\gapnote{open-gap}{resolved}
 
 \section{Scope and conclusion}
 
@@ -60,9 +60,11 @@ invariance has been supplied.  Once action and fusion tensors exist, the
 scalar analysis of Section~4.1 of that paper applies independently of which
 existence route produced them.
 
-This distinction is the present open formal boundary.  The scalar
-$L$-symbol relations are already formalized, whereas the tensor-valued
-reduction and action data are not.
+When this audit was written, the scalar $L$-symbol relations were formalized
+while the tensor-valued reduction and action data were not.  The reduction
+route, simultaneous common blocking, and end-to-end stabilizer classification
+directly on simple injective MPU representations are now formalized and close
+this boundary; see Section~\ref{sec:fbc25_action_audit_resolution}.
 
 \section{The reduction route to action tensors}
 
@@ -470,9 +472,10 @@ Conversely, the scalar construction
 $L$-symbol solution for admissible chosen data, but not existence of tensor
 data realizing every such solution in the simple-MPU setting.
 
-\section{Present formal boundary}
+\section{Original formal boundary and resolution}
+\label{sec:fbc25_action_audit_resolution}
 
-The existing library separates the following layers.
+When this audit was opened, the library separated the following layers.
 
 \begin{itemize}
     \item TNLean states source primitivity as the written-out uniform
@@ -500,91 +503,144 @@ The existing library separates the following layers.
               \label{eq:fbc25_action_audit_block_injective_distinction}
           \end{align}
           The direct-sum assembly is available through
-          \leanid{MPTensor.toTensorFromBlocks} and the richer
-          \leanid{MPSTensor.SectorDecomposition} infrastructure, but no
-          existing predicate attaches a transitive group action and an MPU
-          action to that family.
+          \leanid{MPTensor.toTensorFromBlocks} and
+          \leanid{MPSTensor.SectorDecomposition}; the transitive group action
+          and MPU action on a family $\{A_x\}_{x\in\mathsf X}$ are now carried
+          by \leanid{MPOTensor.GroupFamily.CarriesMPV} and
+          \leanid{MPOTensor.GroupFamily.BlockActionData}.
 
     \item TNLean defines \leanid{MPOTensor.IsMPU} by unitarity for every
-          system size $N>1$, following the 2017 MPU convention, and defines
-          \leanid{MPOTensor.IsMPUSimple} by the two local simple-tensor
-          contractions.  It also has the product tensor
-          \leanid{MPOTensor.mulTensor}, and an operator tensor is itself a
-          tensor on the pair alphabet.  It has no group-indexed MPU
-          representation object and no tensor for the stacked action of an
-          MPU on an MPS.  Those notions must precede the reduction theorem;
-          they should not be inferred from the scalar $L$-symbol API.
+          system size $N>1$, \leanid{MPOTensor.IsMPUPos} by unitarity on
+          every positive chain length, and \leanid{MPOTensor.IsMPUSimple} by
+          the two local simple-tensor contractions.  The group-indexed simple
+          injective MPU representation interface is now formalized as
+          \leanid{MPOTensor.GroupFamily.IsRepresentation} in
+          \doclink{TNLean/MPS/CanonicalForm/SimpleMPU/GroupRepresentation},
+          together with the stacked operator product
+          \leanid{MPOTensor.mulTensor} and the stacked action tensor
+          \leanid{MPOTensor.actTensor}.
 
-    \item \leanid{MPTensor.SameMPV₂Pos}
-          expresses the global
-          equality in
+    \item \leanid{MPTensor.SameMPV₂Pos} and
+          \leanid{MPOTensor.GroupFamily.CarriesMPV} express the global
+          positive-length equality in
           (\ref{eq:fbc25_action_audit_positive_length_symmetry}) across
-          different bond dimensions.  The missing result is the
-          Moln\'ar--Ge--Schuch--Cirac reduction package:
-          (\ref{eq:fbc25_action_audit_reduction_retraction})--
-          (\ref{eq:fbc25_action_audit_residual_nilpotency}), its transport
-          under blocking, and the tailwise uniqueness
-          (\ref{eq:fbc25_action_audit_reduction_left_uniqueness})--
-          (\ref{eq:fbc25_action_audit_reduction_right_uniqueness}).
+          block-dependent bond dimensions.  The Moln\'ar--Ge--Schuch--Cirac
+          reduction package
+          (\ref{eq:fbc25_action_audit_reduction_retraction})--%
+          (\ref{eq:fbc25_action_audit_residual_nilpotency}), its exterior
+          blocking, and tailwise scalar uniqueness
+          (\ref{eq:fbc25_action_audit_reduction_left_uniqueness})--%
+          (\ref{eq:fbc25_action_audit_reduction_right_uniqueness}) are now
+          formalized and applied to fusion reductions in
+          \doclink{TNLean/MPS/MPU/Representation/ReductionCommonBlocking} and
+          to action reductions in
+          \doclink{TNLean/MPS/MPU/Representation/ActionCommonBlocking}.
 
     \item Mathlib's \leanid{MulAction},
           \leanid{MulAction.IsPretransitive},
-          \leanid{MulAction.stabilizer}, and
-          \leanid{MulAction.orbitEquivQuotientStabilizer} provide the correct
-          action, transitivity, stabilizer, and coset-set language for
-          (\ref{eq:fbc25_action_audit_stabilizer})--
-          (\ref{eq:fbc25_action_audit_coset_equivalence}).  Transitivity is
-          represented by pretransitivity together with nonemptiness.  No
-          normality hypothesis on $H$ should be introduced.
+          \leanid{MulAction.stabilizer},
+          \leanid{MulAction.stabilizerEquivStabilizer}, and
+          \leanid{MulAction.orbitEquivQuotientStabilizer} provide the
+          action, transitivity, stabilizer, basepoint-conjugacy, and
+          coset-set language for
+          (\ref{eq:fbc25_action_audit_stabilizer})--%
+          (\ref{eq:fbc25_action_audit_coset_equivalence}), without any
+          normality hypothesis on $H$.
 
     \item QICLean represents scalar $L$-symbols as permutation-coefficient
           $2$-cochains $G\times G\to\operatorname{Fun}(\mathsf X,\mathbb C^\times)$
-          via \leanid{PermutationCochains.representation} and the
-          label-coordinate equivalence
-          \leanid{PermutationCochains.twoCochainEquiv}. Compatibility
-          (\ref{eq:fbc25_action_audit_l_compatibility}) is expressed as
-          $d^2F=\operatorname{const}(\omega)$ through
-          \leanid{groupCohomology.d₂₃}, \leanid{PermutationCochains.constCochain},
-          and \leanid{PermutationCochains.d₂₃\_eq\_constCochain\_iff}, while
-          the joint scalar gauge (\ref{eq:fbc25_action_audit_target_l_gauge})
-          is $F+\operatorname{const}(\beta)-d^1c$
-          (\leanid{PermutationCochains.twoCochainEquiv\_symm\_gauge}), where
-          the permutation $1$-cochain $c$ encodes only the scalar cochain
-          $\gamma_{g,x}$ via \leanid{PermutationCochains.oneCochainEquiv} and
-          is not tensor data.  These declarations deliberately assert neither
-          existence of action tensors nor their attachment to an MPU.
+          via \leanid{PermutationCochains.representation} and
+          \leanid{PermutationCochains.twoCochainEquiv}, with compatibility
+          (\ref{eq:fbc25_action_audit_l_compatibility}) expressed through
+          \leanid{groupCohomology.d₂₃} and the joint gauge
+          (\ref{eq:fbc25_action_audit_target_l_gauge}) through
+          \leanid{PermutationCochains.twoCochainEquiv\_symm\_gauge}.
+          The tensor-derived $L$-symbols and their compatibility and gauge
+          laws are formalized in
+          \doclink{TNLean/MPS/FundamentalTheorem/OperatorGroup/PermutedBlocks}
+          and
+          \doclink{TNLean/MPS/FundamentalTheorem/OperatorGroup/PermutedBlocksGauge}.
 
     \item $H^2(H,\mathbb C^\times)$ is Mathlib's
           \leanid{groupCohomology.H2} of the trivial representation on
-          $\mathbb C^\times$, whose classes are the $2$-cocycles modulo
-          coboundary equivalence.
-          Its coefficient type is \leanid{Units}\,$\mathbb C$; despite prose in
-          some module comments using $U(1)$, the implemented coefficient
-          group matches the $\mathbb C^\times$ notation of the cited papers.
-          The representative reconstruction
-          (\ref{eq:fbc25_action_audit_l_reconstruction}) in a fusion gauge
-          trivial on the stabilizer, the classification of scalar solutions
-          up to action-tensor gauge, and the torsor of solution classes (the
-          group $H^2(H,\mathbb C^\times)$ under pointwise multiplication of
-          cocycles, acting freely and transitively on action-gauge classes)
-          are formalized in
-          \path{QICLean/Algebra/Cohomology/StabilizerCocycleReconstruction.lean}.
+          $\mathbb C^\times$.  The representative reconstruction
+          (\ref{eq:fbc25_action_audit_l_reconstruction}), the classification
+          of scalar solutions up to action-tensor gauge, and the
+          $H^2(H,\mathbb C^\times)$-torsor structure are formalized in
+          \path{QICLean/Algebra/Cohomology/StabilizerCocycleReconstruction.lean},
+          and the $U(1)$ comparison and restriction criterion are in
+          \path{QICLean/Analysis/Cohomology/StabilizerBlockIndependenceCircle.lean}.
 
-    \item The on-site, single-block specialization is already represented by
+    \item The on-site, single-block specialization remains represented by
           \leanid{MPSTensor.IsOnSiteSymmetric} and
-          \leanid{MPSTensor.virtual_rep_of_symmetric_injective}.  It should be
-          reused when $H=G$ and the anomaly is trivial, but it is not a
-          substitute for an anomalous MPU acting on several injective blocks.
-          Likewise, the MPDO structure named
+          \leanid{MPSTensor.virtual_rep_of_symmetric_injective}, while
           \leanid{MPOTensor.BNTFusionTensorClause} concerns the CPSV16
-          renormalization-fixed-point fusion clause and is not the group-MPU
-          fusion tensor of the present sources.
+          renormalization-fixed-point fusion clause rather than the group-MPU
+          fusion tensors.
 \end{itemize}
 
-The tensor-valued reduction package, rather than a new cohomology interface,
-is therefore the next mathematical prerequisite.  Until it exists, the
-formal scalar $L$-symbol results must not be described as proving the
-existence or classification of MPU action tensors.
+The unifying simple-MPU capstone in
+\doclink{TNLean/MPS/MPU/Representation/ActionStabilizerClassification} now
+closes this reduction-to-action-tensor and stabilizer-classification boundary
+directly on \leanid{MPOTensor.GroupFamily.IsRepresentation} and injective
+blocks $\{A_x\}_{x\in\mathsf X}$ satisfying
+\leanid{MPOTensor.GroupFamily.CarriesMPV} (without pre-supplied
+\leanid{FusionData}, \leanid{BlockActionData}, or
+\leanid{IsNormalRepresentation}):
+\begin{enumerate}
+    \item \emph{Simultaneous common blocking:}
+          \leanid{MPOTensor.GroupFamily.IsRepresentation.exists\_simultaneous\_common\_blocking}
+          constructs one positive common blocking length
+          $L=\max(L_{\mathrm{fus}},L_{\mathrm{act}})$
+          (\leanid{MPOTensor.GroupFamily.jointCommonBufferLength}) preserving
+          \leanid{IsRepresentation}, injectivity of every blocked block
+          $A_x^{[L]}$, and \leanid{CarriesMPV}, while giving both blocked
+          fusion and action reductions \leanid{HasExteriorBufferLength}\,1
+          (alongside all-word interior identities) and preserving the anomaly
+          three-cocycle $\omega$, the anomaly class in $H^3(G,\mathbb C^\times)$,
+          the $L$-symbols, and the action-gauge class for arbitrary blocked
+          action tensors.
+    \item \emph{Basepoint-conjugacy transport:}
+          \leanid{MPOTensor.GroupFamily.basepointH2Equiv} and
+          \leanid{MPOTensor.GroupFamily.h2EquivSolutionClasses\_basepointH2Equiv}
+          establish the conjugation isomorphism
+          $H^2(\operatorname{Stab}_G(x_0),\mathbb C^\times)\simeq
+          H^2(\operatorname{Stab}_G(gx_0),\mathbb C^\times)$, its intertwining
+          with the $H^2$-torsor actions and bijections, and independence from
+          the chosen coset representatives $K$.
+    \item \emph{End-to-end stabilizer classification directly on
+          \leanid{IsRepresentation}:}
+          \leanid{exists\_fusion\_and\_action\_lSymbol},
+          \leanid{map\_anomalyClass\_stabilizer\_eq\_zero},
+          \leanid{exists\_rescale\_reconstructedLSymbol},
+          \leanid{tensorLSymbolClass},
+          \leanid{h2EquivSolutionClasses},
+          \leanid{existsUnique\_relative\_h2\_of\_permutedBlocks}, and
+          \leanid{exists\_stabilizer\_u1\_form\_and\_blockIndependent\_iff}
+          derive compatibility, the tensor gauge law, vanishing of the
+          restricted anomaly in $H^3(H,\mathbb C^\times)$, tensor realization
+          of Equation~(\ref{eq:fbc25_action_audit_l_reconstruction}) in a
+          stabilizer-trivial fusion gauge, the canonical tensor action-gauge
+          class and its $H^2(H,\mathbb C^\times)$-torsor classification
+          (without overclaiming tensor realizability of every abstract scalar
+          solution), and for finite nonanomalous representations simultaneous
+          common blocking together with the $U(1)$-valued stabilizer form
+          (\texttt{lemma:h1h2}), basepoint-conjugacy transport, and the
+          $H^2(H,U(1))$ restriction criterion for block independence
+          (\texttt{prop:BI\_psi}).
+\end{enumerate}
+
+The four local conventions identified in the audit remain tracked in their
+dedicated companion notes: boundary-dressed comparison scalars in
+\href{https://sirui-lu.com/TNLean/paper-gaps/fbc25_boundary_dressed_l_symbols.pdf}
+{\path{fbc25_boundary_dressed_l_symbols}}, the exterior-buffer reading of
+blocking to nilpotency length one in
+\href{https://sirui-lu.com/TNLean/paper-gaps/mgsc18_nilpotency_length_one_terminology.pdf}
+{\path{mgsc18_nilpotency_length_one_terminology}}, the corrected transition
+index in $h_1$ in
+\url{https://sirui-lu.com/QICLean/paper-gaps/fbc25_stabilizer_transition_index_typo.pdf},
+and the stabilizer-trivial fusion gauge of Equation~(20) in
+\url{https://sirui-lu.com/QICLean/paper-gaps/glm23_eq20_fusion_gauge.pdf}.
 
 \section{Block independence, representatives, and restriction}
 
@@ -616,9 +672,12 @@ restriction gives $\Psi|_{H\times H}=\psi$.
 These scalar implications and the equivalence with the image of the actual
 cohomology restriction map are formalized in
 \path{QICLean/Algebra/Cohomology/StabilizerBlockIndependence.lean}.
-They do not identify scalar gauges with tensor gauges of an MPS--MPU pair,
-or assert naturality of the comparison between $U(1)$ and
-$\mathbb C^\times$ coefficients under subgroup restriction.
+Naturality of the $U(1)\to\mathbb C^\times$ comparison under subgroup
+restriction is formalized in
+\path{QICLean/Analysis/Cohomology/StabilizerBlockIndependenceCircle.lean},
+and the identification with tensor gauges for permuted injective blocks is
+supplied by \doclink{TNLean/MPS/FundamentalTheorem/OperatorGroup/PermutedBlocksGauge}
+and \doclink{TNLean/MPS/MPU/Representation/ActionStabilizerClassification}.
 
 \section{Verdict}
 
@@ -639,9 +698,13 @@ The stabilizer classification is a classification of gauge classes of scalar
 $L$-symbol solutions, and under the separate phase hypotheses it classifies
 the corresponding exact-MPS symmetric phases.  The notation $(H,\psi)$ does
 not by itself denote tensor data, and the solution set is naturally an
-$H^2(H,\mathbb C^\times)$-torsor.  The formal gap remains open exactly at the
-reduction-to-action-tensor layer; no new tensor data or cohomology interface is
-introduced in this note.
+$H^2(H,\mathbb C^\times)$-torsor.  The formal gap at the
+reduction-to-action-tensor and stabilizer-classification layer is now
+resolved by
+\doclink{TNLean/MPS/MPU/Representation/ActionStabilizerClassification} together
+with its underlying common-blocking and permuted-block modules
+(Section~\ref{sec:fbc25_action_audit_resolution}); the four local conventions
+identified above remain recorded in their companion notes.
 
 \bibliographystyle{alpha}
 \bibliography{references}
