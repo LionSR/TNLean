@@ -2,13 +2,14 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 \input{command}
 \title{The unblocked parity reading of the Fundamental Theorem of matrix product unitaries}
 \author{}
-\date{2026-09-26}
+\date{2026-09-26; updated 2026-12-02}
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 This verdict concerns the printed converse when its $U^{(N)}=V^{(N)}$
 conclusion is read for the original, unblocked tensors. It does not classify
@@ -70,7 +71,7 @@ normalized by $X_1^\dagger(I_d\otimes\rho)X_1=I_{k_1}$ and $X_2^\dagger X_2=I_{k
 The gates are the contractions
 \begin{align}
     u_{(l,r),(i_1,i_2)}
-     & =\sum_\beta(Y_2)_{l,(i_1,\beta)}(Y_1)_{r,(\beta,i_2)},    &
+     & =\sum_\beta(Y_2)_{l,(i_1,\beta)}(Y_1)_{r,(\beta,i_2)}, \notag \\
     v_{(j_1,j_2),(r,l)}
      & =\sum_\alpha(X_1)_{(j_1,\alpha),r}(X_2)_{(\alpha,j_2),l}.
     \label{eq:mpu_standard_form_parity_gate_formulas}
@@ -141,11 +142,40 @@ lengths $N>1$ concerns only the forward direction and remains valid.
 
 The existing identities \leanid{MPTensor.blockOp_smul},
 \leanid{MPOTensor.mpo_smul}, and \leanid{MPOTensor.mpo_idTensor} give a short
-formal route to the two-site and periodic equalities in this example. The
-formal parity witness records simplicity, equality of the two-site blocks,
-and inequality at length three. The explicit factors and local $x,y,z$
-relations above are the additional mathematical check of the printed local
-antecedent; they are not asserted by block equality alone.
+formal route to the two-site and periodic equalities in this example. Both
+layers of the parity counterexample are now formalized: the basic simplicity,
+two-site block equality, length-three inequality, and coinciding-gate
+computations,\footnote{Results:
+    \leanid{MPOTensor.exists_simple_blockOp_two_eq_mpo_three_ne},
+    \leanid{MPOTensor.parityIdentitySourceFactors},
+    \leanid{MPOTensor.parityNegativeSourceFactors},
+    \leanid{MPOTensor.sourceU_parity_eq}, and
+    \leanid{MPOTensor.sourceV_parity_eq}.}
+together with the all-length parity
+formula~(\ref{eq:mpu_standard_form_parity_closed}), the
+factors~(\ref{eq:mpu_standard_form_parity_gap_3}) and two-site standard forms
+for $\mathcal U_2$ and $\mathcal V_2$, and the explicit verification of both
+printed local equations~(SFuu) and~(SFvv) with $x=y=-I_2$ and $z=1$ alongside
+$U^{(N)}\ne V^{(N)}$ at every odd length (in particular $N=3$).\footnote{Results:
+    \leanid{MPOTensor.mpo_parityIdentityTensor},
+    \leanid{MPOTensor.mpo_parityNegativeIdentityTensor},
+    \leanid{MPOTensor.mpo_parityNegativeIdentityTensor_eq_of_even},
+    \leanid{MPOTensor.mpo_parityNegativeIdentityTensor_ne_of_odd},
+    \leanid{MPOTensor.parityNegativeNoteSourceFactors},
+    \leanid{MPOTensor.parityIdentityStandardFormData},
+    \leanid{MPOTensor.parityNegativeNoteStandardFormData},
+    \leanid{MPOTensor.parity_local_SFuu},
+    \leanid{MPOTensor.parity_local_SFvv_X₂},
+    \leanid{MPOTensor.parity_local_SFvv_X₁},
+    \leanid{MPOTensor.parity_local_SFvv_gate},
+    \leanid{MPOTensor.parity_coinciding_gates_local_SFuu_SFvv}, and
+    \leanid{MPOTensor.exists_simple_canonicalFormII_SFuu_SFvv_mpo_three_ne}.}
+The unaffected forward implication and the corrected blocked-family converse
+are likewise formalized.\footnote{Results:
+    \leanid{MPOTensor.IsMPUCanonicalFormII.exists_half_factor_gauges_of_mpo_eq},
+    \leanid{MPOTensor.TwoSiteStandardFormData.mpo_eq_of_half_factor_gauges},
+    \leanid{MPOTensor.IsMPUCanonicalFormII.mpo_two_mul_eq_of_source_gate_gauges},
+    and \leanid{MPOTensor.TwoSiteStandardFormData.mpo_eq_iff_exists_gate_gauges}.}
 
 \section{Even lengths in the chirality criterion}
 
@@ -162,9 +192,26 @@ of $W$ at all lengths and is a strictly stronger hypothesis.
 Already in physical and bond dimension one, take the scalar tensor
 $\mathcal U=e^{i\pi/4}$. Its standard-form tensor is $W=i$, with unitary
 gates $u=i$ and $v=1$. Then $W^{(2n)}=(-1)^n$ is self-adjoint, while
-$W^{(1)}=i$ is not. The local four-spin equation holds with its negative
-sign, since $v(u\otimes u)=-1=-v^\dagger$. Thus the even-length premise
-must not be silently strengthened to all lengths of $W$.
+$W^{(2n+1)}=(-1)^n i$ is not (in particular $W^{(1)}=i$ is not self-adjoint,
+and $\mathcal U^{(4n)}=\mathcal U^{(4n)\dagger}$ holds while
+$\mathcal U^{(2)}=i\ne\mathcal U^{(2)\dagger}$). The local four-spin equation
+holds with its negative sign, since $v(u\otimes u)=-1=-v^\dagger$, and no
+one-dimensional unitary $x$ satisfies it with the positive sign. Thus the
+even-length premise must not be silently strengthened to all lengths of
+$W$.\footnote{Witness: \leanid{MPOTensor.chiralPhaseTensor}. Results:
+    \leanid{MPOTensor.isMPUSimple_chiralPhaseTensor},
+    \leanid{MPOTensor.chiralPhaseTensor_exists_canonicalFormII},
+    \leanid{MPOTensor.chiralPhaseSourceFactors},
+    \leanid{MPOTensor.chiralPhaseStandardFormData},
+    \leanid{MPOTensor.mpo_chiralPhaseBlockTwo_two_mul},
+    \leanid{MPOTensor.mpo_chiralPhaseBlockTwo_even_eq_conjTranspose},
+    \leanid{MPOTensor.mpo_chiralPhaseBlockTwo_odd_ne_conjTranspose},
+    \leanid{MPOTensor.mpo_chiralPhaseBlockTwo_one_ne_conjTranspose},
+    \leanid{MPOTensor.mpo_chiralPhaseTensor_four_mul_eq_conjTranspose},
+    \leanid{MPOTensor.mpo_chiralPhaseTensor_two_ne_conjTranspose},
+    \leanid{MPOTensor.chiralPhase_fourSpin_relation},
+    \leanid{MPOTensor.chiralPhase_fourSpin_no_pos_sign}, and
+    \leanid{MPOTensor.exists_chiralPhase_propChiral_witness}.}
 
 The distinction can be retained by an unblocked virtual comparison. For
 reduced canonical normal tensors, equality of the even periodic families
@@ -195,14 +242,22 @@ Thus the phase can be retained until it cancels, by
 \eqref{eq:mpu_standard_form_parity_gap_gate_scaling}, in the four-spin
 comparison. Equality at odd standard-form lengths need not be
 assumed. Another gate-level block would instead produce an eight-original-spin
-equation and would not establish the required four-spin equation.
-The unrestricted source proposition still requires removal of the separate
-presentation restrictions and proof of its converse.
+equation and would not establish the required four-spin equation. Under the
+source's standing canonical-form-II convention, this unblocked virtual sign
+route, the gate-scaling cancellation, and both directions of
+\texttt{PropChiral} at even standard-form lengths are now
+formalized.\footnote{Results:
+    \leanid{MPOTensor.IsMPUCanonicalFormII.exists_unitary_virtual_sign_gauge_of_mpo_eq_even},
+    \leanid{MPOTensor.SourceFactors.sourceU_smul},
+    \leanid{MPOTensor.SourceFactors.sourceV_smul},
+    \leanid{MPOTensor.IsMPUCanonicalFormII.exists_supplied_source_gate_unitary_gauges_of_mpo_eq_even},
+    and \leanid{MPOTensor.IsMPUCanonicalFormII.standardForm_even_timeReversal_iff}.}
 
 This section is a notational clarification of \texttt{PropChiral}: it fixes
 which lengths the printed symmetry hypothesis refers to. It does not change
 the verdict of this note, which concerns only the unblocked reading of the
-converse of the Fundamental Theorem.
+converse of the Fundamental Theorem, and is resolved by the complete parity
+and chirality witnesses together with the blocked-family equivalence above.
 
 \bibliographystyle{alpha}
 \bibliography{references}

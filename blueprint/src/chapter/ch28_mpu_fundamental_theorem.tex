@@ -1455,6 +1455,141 @@
     term each, and $(-I)(-I)=I$.
 \end{proof}
 
+\begin{lemma}[Local standard-form equations for the parity witness]
+    \label{lem:mpu_parity_local_sf_equations}
+    \lean{MPOTensor.mpo_parityIdentityTensor,
+        MPOTensor.mpo_parityNegativeIdentityTensor,
+        MPOTensor.mpo_parityNegativeIdentityTensor_eq_of_even,
+        MPOTensor.mpo_parityNegativeIdentityTensor_ne_of_odd,
+        MPOTensor.parityLeftRankEquiv,
+        MPOTensor.parityRightRankEquiv,
+        MPOTensor.parityNegativeNoteSourceFactors,
+        MPOTensor.sourceU_parityNegativeNote_apply,
+        MPOTensor.sourceV_parityNegativeNote_apply,
+        MPOTensor.parityIdentityStandardFormData,
+        MPOTensor.parityNegativeNoteStandardFormData,
+        MPOTensor.parityGaugeX,
+        MPOTensor.parityGaugeY,
+        MPOTensor.parityGaugeZ,
+        MPOTensor.parity_local_SFuu,
+        MPOTensor.parity_local_SFvv_X₂,
+        MPOTensor.parity_local_SFvv_X₁,
+        MPOTensor.parity_local_SFvv_gate,
+        MPOTensor.parity_coinciding_gates_local_SFuu_SFvv,
+        MPOTensor.exists_simple_canonicalFormII_SFuu_SFvv_mpo_three_ne}
+    \leanok
+    \uses{thm:mpu_parity_gates_coincide,def:mpu_supplied_two_site_standard_form,def:mpu_canonical_form_ii}
+    For the simple canonical-form-II tensors $\mathcal U^{ij}=\delta_{ij}$ and
+    $\mathcal V^{ij}=-\delta_{ij}$ of Lemma~\ref{thm:mpu_parity_gates_coincide},
+    the periodic operators satisfy $U^{(N)}=I_{2^N}$ and
+    $V^{(N)}=(-1)^N I_{2^N}$ for every $N$, so they agree at every even $N$ and
+    disagree at every odd $N$. With the weight $\rho=1$ and the source factors
+    $X_1=X_2=Y_1=Y_2=Z_1=Z_2=I_2$ for $\mathcal U$ and
+    $\widetilde X_1=\widetilde X_2=-I_2$,
+    $\widetilde Y_1=\widetilde Y_2=\widetilde Z_1=\widetilde Z_2=I_2$ for
+    $\mathcal V$, both gate pairs are unitary identity matrices in their
+    displayed orderings and supply two-site standard forms for $\mathcal U_2$
+    and $\mathcal V_2$. The explicit local unitaries $x=y=-I_2$ and
+    $z=1$ satisfy the printed local equations of
+    \cite[Equations~(SFuu) and~(SFvv)]{Cirac2017MPU},
+    \begin{align}
+        u_{\mathcal V} & =(x\otimes y)u_{\mathcal U},
+                       & v_{\mathcal V}                & =v_{\mathcal U}(y^\dagger\otimes x^\dagger),
+        \label{eq:mpu_parity_local_sf_gates}                                                          \\
+        \widetilde X_2 & =(z\otimes I_2)X_2 x^\dagger,
+                       & \widetilde X_1                & =(I_2\otimes\bar z)X_1 y^\dagger,
+        \label{eq:mpu_parity_local_sf_halves}
+    \end{align}
+    while $U^{(3)}\ne V^{(3)}$ and $U^{(N)}\ne V^{(N)}$ for every odd $N$. The
+    same unitaries $x=y=-I_2$ also satisfy~(\ref{eq:mpu_parity_local_sf_gates})
+    for the coinciding gates of Lemma~\ref{thm:mpu_parity_gates_coincide}.
+    % Source: arXiv:1703.09188, Theorem FundamentalMPU, lines 624--648;
+    % docs/paper-gaps/mpu_standard_form_parity_gap.tex.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpu_parity_gates_coincide,thm:mpdo_mpo_scalar_scaling,def:mpu_supplied_two_site_standard_form}
+    Scalar scaling of the periodic operator gives $U^{(N)}=I_{2^N}$ and
+    $V^{(N)}=(-1)^N I_{2^N}$, yielding equality at even $N$ and inequality at
+    odd $N$ by comparing diagonal entries. Negating $X_1$ and $X_2$ in the
+    factors of $\mathcal U$ flips both source cuts to $-I_2$ while leaving the
+    isometry conditions, right-inverse identities, and both gates unchanged,
+    because $(-1)(-1)=1$. Since $(-I_2)\otimes(-I_2)=I_4$ and $z=1$, the
+    gate equations~(\ref{eq:mpu_parity_local_sf_gates}) reduce to the
+    coincidence of the gates, and the half-factor
+    equations~(\ref{eq:mpu_parity_local_sf_halves}) reduce to
+    $\widetilde X_k=-X_k$.
+\end{proof}
+
+\begin{lemma}[Scalar witness for even standard-form lengths in the chirality criterion]
+    \label{lem:mpu_chiral_phase_even_length_witness}
+    \lean{MPOTensor.chiralPhase,
+        MPOTensor.chiralPhase_sq,
+        MPOTensor.star_chiralPhase_mul_self,
+        MPOTensor.chiralPhase_ne_zero,
+        MPOTensor.chiralPhaseTensor,
+        MPOTensor.isMPUSimple_chiralPhaseTensor,
+        MPOTensor.chiralPhaseTensor_exists_canonicalFormII,
+        MPOTensor.rightRank_chiralPhaseTensor,
+        MPOTensor.leftRank_chiralPhaseTensor,
+        MPOTensor.chiralPhaseSourceFactors,
+        MPOTensor.sourceU_chiralPhase_apply,
+        MPOTensor.sourceV_chiralPhase_apply,
+        MPOTensor.chiralPhaseBlockTwo_eq,
+        MPOTensor.chiralPhaseGateU,
+        MPOTensor.chiralPhaseGateV,
+        MPOTensor.chiralPhaseStandardFormData,
+        MPOTensor.mpo_chiralPhaseTensor,
+        MPOTensor.mpo_chiralPhaseBlockTwo,
+        MPOTensor.mpo_chiralPhaseBlockTwo_two_mul,
+        MPOTensor.mpo_chiralPhaseBlockTwo_even_eq_conjTranspose,
+        MPOTensor.mpo_chiralPhaseBlockTwo_odd_ne_conjTranspose,
+        MPOTensor.mpo_chiralPhaseBlockTwo_one_ne_conjTranspose,
+        MPOTensor.mpo_chiralPhaseTensor_four_mul_eq_conjTranspose,
+        MPOTensor.mpo_chiralPhaseTensor_two_ne_conjTranspose,
+        MPOTensor.chiralPhase_fourSpin_relation,
+        MPOTensor.chiralPhase_fourSpin_no_pos_sign,
+        MPOTensor.exists_chiralPhase_propChiral_witness}
+    \leanok
+    \uses{def:mpu_simple,def:mpu_canonical_form_ii,def:mpu_supplied_two_site_standard_form,PropChiral}
+    In physical and bond dimension one ($d=D=1$), the scalar tensor
+    $\mathcal U=e^{i\pi/4}$ is a simple matrix product unitary in canonical
+    form II with $\rho=1$, source ranks $r=\ell=1$, and source factors
+    $X_1=X_2=1$, $Y_1=Y_2=e^{i\pi/4}$, $Z_1=Z_2=e^{-i\pi/4}$. Its two-site
+    block $W=\mathcal U_2$ carries a two-site standard form with unitary gates
+    $u=i$ and $v=1$, and its periodic operators satisfy $W^{(N)}=i^N$. In
+    particular, $W^{(2n)}=(-1)^n=W^{(2n)\dagger}$ for every $n\ge 0$, whereas
+    $W^{(2n+1)}\ne W^{(2n+1)\dagger}$ for every $n\ge 0$ (and in particular
+    $W^{(1)}=i\ne -i=W^{(1)\dagger}$); on the original chain,
+    $\mathcal U^{(4n)}=\mathcal U^{(4n)\dagger}$ for every $n$, while
+    $\mathcal U^{(2)}=i\ne\mathcal U^{(2)\dagger}$. The gates $(u,v)=(i,1)$
+    satisfy the four-spin relation of Lemma~\ref{PropChiral} with $x=1$ and
+    negative sign $\sigma=-1$,
+    \begin{align}
+        (\Id_1\otimes v_{23}\otimes\Id_4)(u_{12}\otimes u_{34})
+         & =-(x_{12}\otimes x_{34}^\dagger)(\Id_1\otimes v_{23}^\dagger\otimes\Id_4),
+        \label{eq:mpu_chiral_phase_four_spin}
+    \end{align}
+    and no one-dimensional unitary $x$ satisfies~(\ref{eq:mpu_chiral_phase_four_spin})
+    with sign $\sigma=+1$.
+    % Source: arXiv:1703.09188, Proposition PropChiral, lines 1209--1252;
+    % docs/paper-gaps/mpu_standard_form_parity_gap.tex, Section 4.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpu_double_layer_scalar_invariance,thm:mpu_identity_tensor_simple,thm:mpdo_block_tensor_scalar_scaling,thm:mpdo_mpo_scalar_scaling,def:mpu_supplied_two_site_standard_form}
+    Since $|e^{i\pi/4}|=1$, Lemma~\ref{thm:mpu_double_layer_scalar_invariance}
+    identifies the double layer of $\mathcal U$ with that of the bond-one
+    identity tensor, giving simplicity by
+    Lemma~\ref{thm:mpu_identity_tensor_simple} and canonical form II with
+    $\rho=1$. Since $(e^{i\pi/4})^2=i$, two-site blocking gives $W=i\mathcal I_2$
+    and scalar scaling yields $W^{(N)}=i^N$, so $W^{(2n)}=(-1)^n$ is real while
+    $W^{(2n+1)}=(-1)^n i$ is purely imaginary and nonzero. Finally,
+    $v(u\otimes u)=i^2=-1=-v^\dagger$ verifies~(\ref{eq:mpu_chiral_phase_four_spin})
+    with $x=1$ and $\sigma=-1$, whereas for any one-dimensional unitary $x$ one
+    has $x\otimes x^\dagger=x\overline x=1\ne -1$, ruling out $\sigma=+1$.
+\end{proof}
+
 \begin{remark}
     The source-labelled Fundamental Theorem above remains unformalized.
     The source's displayed standard forms concern

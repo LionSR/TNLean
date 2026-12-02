@@ -258,13 +258,21 @@ For the MPU index of arXiv:1703.09188:
   results) are superseded and deleted, as is the continuous-standard-form entry,
   superseded by Corollary `coruvSF`; the conjugation, blocking-parity,
   equivalence-necessity, MPS-class, and example entries remain restricted.
-- `mpu_standard_form_parity_gap.tex` records a nondegenerate sign obstruction
-  to the unblocked all-length converse printed in the Fundamental Theorem of
-  MPU. The tensors $\mathcal U^{ij}=\delta_{ij}$ and
-  $\mathcal V^{ij}=-\delta_{ij}$ are simple and have identical two-site
-  standard forms with local gauges $x=y=-I_2$, $z=1$, but their periodic
-  operators differ at odd lengths. The blocked-family reading and the
-  unaffected forward implication are kept distinct.
+- `mpu_standard_form_parity_gap.tex` (false source claim, resolved) records a
+  nondegenerate sign obstruction to the unblocked all-length converse printed
+  in the Fundamental Theorem of MPU and clarifies the even standard-form length
+  convention in `PropChiral`. The simple canonical-form-II tensors
+  $\mathcal U^{ij}=\delta_{ij}$ and $\mathcal V^{ij}=-\delta_{ij}$ have
+  identical two-site standard forms and satisfy both printed local equations
+  `(SFuu)` and `(SFvv)` with explicit unitaries $x=y=-I_2$, $z=1$, yet
+  $V^{(N)}=(-1)^N I$ disagrees with $U^{(N)}=I$ at every odd length (in
+  particular $N=3$); the blocked-family equivalence and unaffected forward
+  implication are formalized separately. In physical and bond dimension one,
+  the simple canonical scalar tensor $\mathcal U=e^{i\pi/4}$ has two-site
+  standard form $W=\mathcal U_2$ with gates $u=i$, $v=1$, satisfies the
+  four-spin `PropChiral` equation with forced sign $\sigma=-1$, and is
+  self-adjoint at every even standard-form length $2n$ while failing at every
+  odd length $2n+1$ (in particular $W^{(1)}=i\ne W^{(1)\dagger}$).
 - `mpu_index_classification_tensor_to_gates.tex` (clarification, resolved)
   records the step omitted in the "if" half of clause (iv) of the Index
   Theorem: a blocked tensor is joined through MPU tensors to the tensor built
