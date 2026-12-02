@@ -807,3 +807,462 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
     raw $L$-matrices, discharging the hypothesis of
     Lemma~\ref{lem:mpo_joint_mixed_path_gap}.
 \end{proof}
+
+Unlike the zero-padded enlarged alphabet used for single-block endpoint
+attachments in Section~\ref{sec:mpo_mixed_wha_parent}, the four-summand
+joint physical space
+$\mathcal H_{\mathrm{joint}}=\C^{d_0}
+    \oplus\bigl(\bigoplus_{x=0}^{s-1}\C^{D^0_x}\otimes\C^{D^1_x}\bigr)
+    \oplus\bigl(\bigoplus_{x=0}^{s-1}\C^{D^1_x}\otimes\C^{D^0_x}\bigr)
+    \oplus\C^{d_1}$
+of dimension $d_{\mathrm{joint}}=d_0+2\sum_{x=0}^{s-1}D^0_x D^1_x+d_1$
+carries no zero-padded summands: on a unit label, the common operator
+$T^{\mathrm{joint}}_{e_0}$ is a rank-one matrix unit on every single physical
+basis element. Consequently, for any number of blocks $s\ge 1$ and any number
+of symmetry labels $r\ge 1$, the multi-block common operators admit an
+unblocked \emph{unital} weak-Hopf representation directly on
+$\mathcal H_{\mathrm{joint}}$ whose ambient-completed averaged two-site parent
+recovers the continuous extended joint interaction verbatim on $[0,1]$
+\cite{gap:glm23_block_injective_mixed_path}.
+
+\begin{lemma}[Multi-block block-sum assembly, normality, and simultaneous word spanning]
+    \label{lem:mpo_joint_block_sum_and_spanning}
+    \lean{MPSTensor.MPOSymmetry.jointBlockSumAnalysis,
+        MPSTensor.MPOSymmetry.jointBlockSumSynthesis,
+        MPSTensor.MPOSymmetry.jointBlockSumAnalysis_apply,
+        MPSTensor.MPOSymmetry.jointBlockSumSynthesis_apply,
+        MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_actTensor_blockSum_joint,
+        MPSTensor.MPOSymmetry.isNormal_jointMixedMPO_of_isNormal,
+        MPSTensor.MPOSymmetry.reindex_blockDiagonal_jointMixedMPO,
+        MPSTensor.MPOSymmetry.blocksNotGaugePhaseEquiv_jointMixedMPO_of_left,
+        MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_jointMixedMPO}
+    \leanok
+    \discussion{10762}
+    \uses{lem:mpo_joint_mixed_mpo,def:glm_boundary_decomposition,def:blocks_not_gauge_phase_equiv,def:blockwise_product_word_span,thm:mpdo_complete_zipper_of_compression_blocked}
+    Let $\{A^0_x\}_{x=0}^{s-1}$ and $\{A^1_x\}_{x=0}^{s-1}$ be endpoint block
+    families on $\C^{d_0}$ and $\C^{d_1}$ with positive block bond dimensions
+    $D^0_x,D^1_x>0$, and let $\{T_{0,a}\}_{a=0}^{r-1}$ and
+    $\{T_{1,a}\}_{a=0}^{r-1}$ be endpoint operator families of bond dimensions
+    $\chi_0(a)>0$ and $\chi_1(a)\ge 0$ acting on $A^0$ and $A^1$ by exact
+    biorthogonal block decompositions $(V^A_{p,a},W^A_{p,a})$ with
+    multiplicities $M_{a,x,y}\in\mathbb N$. Write $T^{\mathrm{joint}}_a$ for
+    the common operator tensor of Lemma~\ref{lem:mpo_joint_mixed_mpo} on
+    $\mathcal H_{\mathrm{joint}}$.
+    \begin{enumerate}
+        \item Packing the endpoint action maps $(V^A_{p,a;x,y,\mu},W^A_{p,a;x,y,\mu})$
+              over the disjoint union $\bigsqcup_{a=0}^{r-1}\Fin{M_{a,x,y}}$
+              (of cardinality $\sum_{a=0}^{r-1}M_{a,x,y}$) defines an exact
+              biorthogonal action decomposition of the block-sum endpoint
+              operator $\bigoplus_{a=0}^{r-1}T_{p,a}$ on each block $A^p_x$.
+              Reindexing the direct sum
+              $\bigoplus_{a=0}^{r-1}T^{\mathrm{joint}}_a$ along the canonical
+              bond permutation
+              $\bigoplus_{a=0}^{r-1}(\C^{\chi_0(a)}\oplus\C^{\chi_1(a)})
+                  \simeq\bigl(\bigoplus_{a=0}^{r-1}\C^{\chi_0(a)}\bigr)
+                  \oplus\bigl(\bigoplus_{a=0}^{r-1}\C^{\chi_1(a)}\bigr)$
+              recovers the common operator built from the block-sum endpoint
+              operators $(\bigoplus_a T_{0,a},\bigoplus_a T_{1,a})$ and the
+              packed action maps.
+        \item For each label $a$, if $T_{0,a}$ and $T_{1,a}$ are normal and
+              there exist blocks $x,y\in\Fin{s}$ with $M_{a,x,y}>0$, then
+              $T^{\mathrm{joint}}_a$ is normal.
+        \item If every $T_{0,a}$ and $T_{1,a}$ is normal and the left endpoint
+              family $\{T_{0,a}\}_{a=0}^{r-1}$ has no gauge-phase-equivalent
+              distinct blocks, then $\{T^{\mathrm{joint}}_a\}_{a=0}^{r-1}$ has
+              no gauge-phase-equivalent distinct blocks.
+        \item Under the hypotheses of~(2) and~(3) for every label
+              $a\in\Fin{r}$, there exists a positive word length $L>0$ such
+              that the length-$L$ word tuples
+              $\bigl((T^{\mathrm{joint}}_0)^w,\dots,(T^{\mathrm{joint}}_{r-1})^w\bigr)$
+              span $\bigoplus_{a=0}^{r-1}\MN{\chi_0(a)+\chi_1(a)}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_joint_mixed_mpo,def:blocks_not_gauge_phase_equiv,def:blockwise_product_word_span,thm:mpdo_complete_zipper_of_compression_blocked}
+    For~(1), embedding the analysis and synthesis maps for label $a$ into the
+    $a$th virtual summand preserves both biorthogonality across
+    $(y,a,\mu)$ and the sum of blockwise letter reconstructions:
+    \begin{align}
+        V^{\mathrm{sum}}_{p;x,y,(a,\mu)}\,W^{\mathrm{sum}}_{p;x,y,(a',\mu')}
+         & =\delta_{a,a'}\,\delta_{\mu,\mu'}\,\Id_{D^p_y},
+        \label{eq:mpo_joint_block_sum_biorth_diag}                             \\
+        V^{\mathrm{sum}}_{p;x,y,(a,\mu)}\,W^{\mathrm{sum}}_{p;x,y',(a',\mu')}
+         & =0
+        \qquad\text{for }y\neq y',
+        \label{eq:mpo_joint_block_sum_biorth_off}                              \\
+        \sum_{y,a,\mu}W^{\mathrm{sum}}_{p;x,y,(a,\mu)}\,
+        (A^p_y)^i\,V^{\mathrm{sum}}_{p;x,y,(a,\mu)}
+         & =\Bigl(\Bigl(\bigoplus_{a=0}^{r-1}T_{p,a}\Bigr)\cdot A^p_x\Bigr)^i.
+        \label{eq:mpo_joint_block_sum_act}
+    \end{align}
+    Entrywise evaluation on all four summands of $\mathcal H_{\mathrm{joint}}$
+    then identifies the reindexed block diagonal
+    $\bigoplus_a T^{\mathrm{joint}}_a$ with the common operator of the
+    block-sum endpoint operators.
+
+    For~(2), choose $L_0,L_1>0$ such that $T_{0,a}$ is $L_0$-site injective
+    and $T_{1,a}$ is $L_1$-site injective, and set $L=\max(L_0,L_1)>0$.
+    Words supported in the $\C^{d_0}$ summand generate all matrix units in the
+    $(0,0)$ virtual block at lengths $L$ and $2L+1$, and words supported in the
+    $\C^{d_1}$ summand generate all matrix units in the $(1,1)$ virtual block
+    at lengths $L$ and $2L+1$. Fix $x,y$ with $M_{a,x,y}>0$ and $\mu=0$.
+    Since $D^0_x,D^1_x,D^0_y,D^1_y>0$, biorthogonality
+    $V^A_{p,a;x,y,0}W^A_{p,a;x,y,0}=\Id_{D^p_y}$ forces nonzero entries in both
+    cross-summand tensors, yielding letters whose $(0,1)$ and $(1,0)$ virtual
+    blocks are nonzero. Sandwiching each cross-summand letter on the left and
+    right by length-$L$ diagonal matrix units produces every $(0,1)$ matrix
+    unit at length $2L+1$ (with $c_{\alpha_0,\beta_0}\neq 0$), and
+    symmetrically every $(1,0)$ matrix unit:
+    \begin{align}
+        \bigl(E_{\alpha,\alpha_0}\oplus 0\bigr)\,
+        (T^{\mathrm{joint}}_a)^{p_{\mathrm{cross}},q_{\mathrm{cross}}}\,
+        \bigl(0\oplus E_{\beta_0,\beta}\bigr)
+         & =c_{\alpha_0,\beta_0}\,
+        \begin{pmatrix}
+            0 & E_{\alpha,\beta} \\
+            0 & 0
+        \end{pmatrix}.
+        \label{eq:mpo_joint_normal_sandwich}
+    \end{align}
+    Hence $T^{\mathrm{joint}}_a$ is $(2L+1)$-site injective and normal.
+
+    For~(3), suppose $T^{\mathrm{joint}}_b=\zeta X T^{\mathrm{joint}}_a X^{-1}$
+    for $\zeta\neq 0$ and invertible $X$. Writing $Y$ and $Z=Y^{-1}$ in
+    $\C^{\chi_0}\oplus\C^{\chi_1}$ block coordinates and restricting to the
+    $\C^{d_0}$ and $\C^{d_1}$ physical summands gives
+    \begin{align}
+        (T_{0,b}^{i,j}\oplus 0)\,Y
+         & =\zeta\,Y\,(T_{0,a}^{i,j}\oplus 0),
+        \label{eq:mpo_joint_sep_left}            \\
+        (0\oplus T_{1,b}^{i',j'})\,Y
+         & =\zeta\,Y\,(0\oplus T_{1,a}^{i',j'}).
+        \label{eq:mpo_joint_sep_right}
+    \end{align}
+    Using normality of $T_{0,a}$ and $T_{1,a}$ to form length-$n$ word linear
+    combinations equal to $\Id_{\chi_0(a)}$ and $\Id_{\chi_1(a)}$ forces the
+    off-diagonal blocks $Y_{10},Y_{01},Z_{10},Z_{01}$ to vanish. Thus
+    $Y_{00}Z_{00}=\Id_{\chi_0(b)}$ and $Z_{00}Y_{00}=\Id_{\chi_0(a)}$, so
+    $\chi_0(a)=\chi_0(b)$ by comparing traces, and (\ref{eq:mpo_joint_sep_left})
+    yields gauge-phase equivalence of $T_{0,a}$ and $T_{0,b}$, forcing $a=b$.
+    Part~(4) follows immediately from~(2), (3), and
+    Lemma~\ref{thm:mpdo_complete_zipper_of_compression_blocked}.
+\end{proof}
+
+\begin{definition}[Sector-chain compatibility and multi-block joint fusion data]
+    \label{def:mpo_joint_mixed_fusion_data}
+    \lean{MPSTensor.MPOSymmetry.jointPhysLeftSide,
+        MPSTensor.MPOSymmetry.jointPhysRightSide,
+        MPSTensor.MPOSymmetry.IsJointChainCompatible,
+        MPSTensor.MPOSymmetry.instDecidableIsJointChainCompatible,
+        MPSTensor.MPOSymmetry.jointUnitSideBond,
+        MPSTensor.MPOSymmetry.JointMixedFusionBase,
+        MPSTensor.MPOSymmetry.JointMixedFusionData,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrix,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.jointMPO,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.spanLength,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.blockedFusionFamily,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.counitWitness}
+    \leanok
+    \discussion{10762}
+    \uses{lem:mpo_joint_block_sum_and_spanning,lem:mpo_cap_joint_dual_gauge,lem:mpo_cap_joint_slice_adjoint,lem:mpo_word_counit_prebialgebra,def:glm_boundary_action_l_matrix}
+    For each basis element $p$ of the four-summand physical space
+    $\mathcal H_{\mathrm{joint}}$, define its left and right endpoint sides
+    $\mathrm{side}_L(p),\mathrm{side}_R(p)\in\{0,1\}$ by setting
+    $(\mathrm{side}_L(p),\mathrm{side}_R(p))=(0,0)$ on $\C^{d_0}$, $(0,1)$ on
+    $\bigoplus_x\C^{D^0_x}\otimes\C^{D^1_x}$, $(1,0)$ on
+    $\bigoplus_x\C^{D^1_x}\otimes\C^{D^0_x}$, and $(1,1)$ on $\C^{d_1}$. A
+    length-$L$ configuration $u=(u_0,\dots,u_{L-1})$ on
+    $\mathcal H_{\mathrm{joint}}$ is \emph{joint-chain compatible} if
+    \begin{align}
+        \mathrm{side}_R(u_t) & =\mathrm{side}_L(u_{t+1})
+        \qquad\text{for all }0\le t<L-1.
+        \label{eq:mpo_joint_chain_compat}
+    \end{align}
+    A \emph{multi-block joint fusion datum} for $s\ge 1$ blocks and $r\ge 1$
+    labels consists of:
+    \begin{enumerate}
+        \item arbitrary-alphabet endpoint block families
+              $\{A^0_x\}_{x=0}^{s-1}$ and $\{A^1_x\}_{x=0}^{s-1}$ with
+              positive bond dimensions $D^0_x,D^1_x>0$ and simultaneous
+              one-site spanning;
+        \item normal endpoint operator families $\{T_{0,a}\}_{a=0}^{r-1}$ and
+              $\{T_{1,a}\}_{a=0}^{r-1}$ with $\chi_0(a)>0$, pairwise
+              gauge-phase-inequivalent left blocks $\{T_{0,a}\}$, exact
+              biorthogonal fusion decompositions with common multiplicities
+              $N_{ab}^c$, exact biorthogonal block actions on $A^0$ and $A^1$
+              with common multiplicities $M_{a,x,y}$ obeying
+              $\forall a,\,\exists x,y,\,M_{a,x,y}>0$, and equal raw multi-block
+              action $L$-matrices $L_{0,ab;xy}=L_{1,ab;xy}$;
+        \item a distinguished unit label $e_0\in\Fin{r}$ with
+              $\chi_0(e_0)=\chi_1(e_0)=1$, identity endpoint operators
+              $T_{p,e_0}^{ij}=\delta_{ij}\Id_1$, diagonal multiplicities
+              $M_{e_0,x,y}=\delta_{x,y}$, and identity action maps on every
+              block $x\in\Fin{s}$;
+        \item a label duality map $a\mapsto\bar a$ equipped with multi-block
+              gauge-covariant dual-pair data
+              (\ref{eq:mpo_cap_block_gauge_adjoint}) of
+              Lemma~\ref{lem:mpo_cap_joint_dual_gauge} for every $a\in\Fin{r}$
+              (constructed automatically from the joint scalar-Gram,
+              bond-dimension-preserving, proportional-to-adjoint, and
+              unit-channel fusion-cap hypotheses of
+              Lemma~\ref{lem:mpo_cap_joint_slice_adjoint} together with
+              $L_0=L_1$).
+    \end{enumerate}
+    From such a datum, write $T^{\mathrm{joint}}_a$ for the common operator
+    family, $L_*>0$ for a positive simultaneous word-spanning length guaranteed
+    by Lemma~\ref{lem:mpo_joint_block_sum_and_spanning}(4),
+    $B=\bigoplus_{a=0}^{r-1}\MN{\chi_0(a)+\chi_1(a)}$ for the boundary algebra
+    of the length-$L_*$ blocked complete zipper fusion family of
+    Lemma~\ref{lem:mpo_word_counit_prebialgebra}, and $Y\in B$ for the boundary
+    counit witness supported on the unit label $e_0$ as the $2\times 2$
+    all-ones matrix.
+\end{definition}
+
+\begin{theorem}[Unblocked unital weak-Hopf realization for multi-block joint mixed operators]
+    \label{thm:mpo_joint_unital_weak_hopf_realization}
+    \lean{MPSTensor.MPOSymmetry.JointMixedFusionData.jointMPO_fusion,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.exists_positive_wordTupleSpanTop,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.spanLength_pos,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.wordTupleSpanTop,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.jointMPO_blockOp_eq_zero_of_not_compatible,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.jointMPO_unit_apply,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.jointMPO_unit_blockOp_succ,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.counitWitness_blockOp,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.counitWitness_word_left,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.counitWitness_word_right,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.counitWitness_singleLetter,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.unitBlock_wordRowOrthonormal,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.boundaryStar,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation_tensor,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.isBoundaryCompatible_weakHopfRepresentation}
+    \leanok
+    \discussion{10762}
+    \uses{def:mpo_joint_mixed_fusion_data,lem:mpo_joint_block_sum_and_spanning,lem:mpo_joint_mixed_mpo,lem:mpo_word_counit_prebialgebra,thm:mpo_word_span_weak_hopf_realization,lem:mpo_cap_joint_boundary_compat,lem:mpo_cap_joint_dual_gauge}
+    Given a multi-block joint fusion datum of
+    Definition~\ref{def:mpo_joint_mixed_fusion_data} with $s\ge 1$ blocks and
+    $r\ge 1$ labels:
+    \begin{enumerate}
+        \item Every positive-length blocked word operator
+              $(T^{\mathrm{joint}}_a)^{[L],(u,v)}$ vanishes whenever either
+              $u$ or $v$ fails joint-chain compatibility
+              (\ref{eq:mpo_joint_chain_compat}), and on the unit label $e_0$,
+              \begin{align}
+                  (T^{\mathrm{joint}}_{e_0})^{[L],(u,v)}
+                   & =\delta_{u,v}\,\mathbf{1}_{\mathrm{compat}(u)}\,
+                  E_{\mathrm{side}_L(u_0),\mathrm{side}_R(u_{L-1})}
+                  \in\MN{2}
+                  \label{eq:mpo_joint_unit_word}
+              \end{align}
+              for every $L\ge 1$ and all configurations $u,v$ on
+              $\mathcal H_{\mathrm{joint}}$.
+        \item The trace functional $\varepsilon_B(X)=\tr(Y_{e_0}X_{e_0})$
+              satisfies $\varepsilon_B\bigl((T^{\mathrm{joint}})^{p,q}\bigr)
+                  =\delta_{p,q}$ on the entire physical space
+              $\mathcal H_{\mathrm{joint}}$, obeys both word-level counit
+              identities (\ref{eq:mpo_mb_word_counit_left})--(\ref{eq:mpo_mb_word_counit_right})
+              at length $L_*$, and fulfills the word-level row-orthonormality
+              identity (\ref{eq:mpo_mb_word_row_ortho}) on $e_0$.
+        \item Combining $\varepsilon_B$ with the boundary star involution
+              $\sigma$ induced by the multi-block dual-gauge data yields an
+              unblocked \emph{unital} weak-Hopf representation $W$ on
+              $\mathcal H_{\mathrm{joint}}$ of total bond dimension
+              $\bigl(\sum_{a=0}^{r-1}\chi_0(a)\bigr)
+                  +\bigl(\sum_{a=0}^{r-1}\chi_1(a)\bigr)$ whose operator tensor
+              equals the block-sum common operator of
+              Lemma~\ref{lem:mpo_joint_block_sum_and_spanning}(1) verbatim, and
+              is arbitrary-boundary compatible with
+              $\bigoplus_{x=0}^{s-1}A_x(\gamma)$ for every $\gamma\in\R$
+              \cite{gap:glm23_block_injective_mixed_path}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_joint_mixed_fusion_data,lem:mpo_joint_block_sum_and_spanning,lem:mpo_joint_mixed_mpo,lem:mpo_word_counit_prebialgebra,thm:mpo_word_span_weak_hopf_realization,lem:mpo_cap_joint_boundary_compat,lem:mpo_cap_joint_dual_gauge}
+    By construction of $T^{\mathrm{joint}}_a$, every nonzero matrix entry
+    $(T^{\mathrm{joint}}_a)^{p,q}_{\alpha,\beta}$ satisfies
+    $\mathrm{side}(\alpha)=\mathrm{side}_L(p)=\mathrm{side}_L(q)$ and
+    $\mathrm{side}(\beta)=\mathrm{side}_R(p)=\mathrm{side}_R(q)$. Any
+    adjacent mismatch $\mathrm{side}_R(u_t)\neq\mathrm{side}_L(u_{t+1})$ (or
+    similarly on $v$) forces the product of the two consecutive letters to
+    vanish identically, yielding the first assertion of~(1). On the unit label
+    $e_0$, $M_{e_0,x,y}=\delta_{x,y}$ and the identity action maps simplify
+    every physical slice across all four summands of
+    $\mathcal H_{\mathrm{joint}}$ to
+    \begin{align}
+        (T^{\mathrm{joint}}_{e_0})^{p,q}
+         & =\delta_{p,q}\,E_{\mathrm{side}_L(p),\mathrm{side}_R(p)}.
+        \label{eq:mpo_joint_unit_single}
+    \end{align}
+    Induction on $L\ge 1$ using the matrix-unit product rule
+    $E_{ab}E_{cd}=\delta_{bc}E_{ad}$ establishes (\ref{eq:mpo_joint_unit_word}).
+
+    Because $Y_{e_0}$ is the $2\times 2$ all-ones matrix, taking traces in
+    (\ref{eq:mpo_joint_unit_word}) gives
+    \begin{align}
+        \varepsilon_B\bigl((T^{\mathrm{joint}})^{[L],(u,v)}\bigr)
+         & =\delta_{u,v}\,\mathbf{1}_{\mathrm{compat}(u)},
+        \label{eq:mpo_joint_counit_eval}
+    \end{align}
+    which specializes at $L=1$ to $\varepsilon_B((T^{\mathrm{joint}})^{p,q})
+        =\delta_{p,q}$ on every basis pair $(p,q)$ of
+    $\mathcal H_{\mathrm{joint}}$ since every length-$1$ word is vacuously
+    joint-chain compatible. Substituting (\ref{eq:mpo_joint_counit_eval}) and
+    the vanishing of incompatible word operators into the left and right word
+    sums proves (\ref{eq:mpo_mb_word_counit_left})--(\ref{eq:mpo_mb_word_counit_right}).
+    Similarly, evaluating the row sum of (\ref{eq:mpo_joint_unit_word}) gives
+    \begin{align}
+        \tr\Bigl(\sum_{w}(T^{\mathrm{joint}}_{e_0})^{[L_*],(u,w)}
+        \bigl((T^{\mathrm{joint}}_{e_0})^{[L_*],(v,w)}\bigr)^\dagger\Bigr)
+         & =\delta_{u,v}\,\mathbf{1}_{\mathrm{compat}(u)}\,\tr(E_{\mathrm{side}_L(u_0),\mathrm{side}_L(u_0)})
+        \label{eq:mpo_joint_row_ortho_proof}
+    \end{align}
+    which equals $\varepsilon_B((T^{\mathrm{joint}})^{[L_*],(u,v)})$ because
+    $\tr(E_{bb})=1$.
+
+    For~(3), Lemma~\ref{lem:mpo_joint_mixed_mpo}(2) gives exact fusion of
+    $\{T^{\mathrm{joint}}_a\}$ and
+    Lemma~\ref{lem:mpo_joint_block_sum_and_spanning}(4) provides simultaneous
+    word spanning at $L_*>0$. The multi-block gauge-covariant adjoint relation
+    of Lemma~\ref{lem:mpo_cap_joint_dual_gauge} satisfies the hypotheses of
+    Lemma~\ref{lem:mpo_word_counit_prebialgebra}(3) for the block-diagonal
+    gauges $G_{0,a}\oplus c_a G_{1,a}$ and $H_{0,a}\oplus c_a^{-1}H_{1,a}$,
+    defining the boundary star involution $\sigma$. Applying
+    Theorem~\ref{thm:mpo_word_span_weak_hopf_realization}(3) produces the
+    unblocked unital weak-Hopf representation $W$;
+    Lemma~\ref{lem:mpo_joint_block_sum_and_spanning}(1) identifies its tensor
+    with the block-sum common operator, and combining this with
+    Lemma~\ref{lem:mpo_cap_joint_boundary_compat}(2) gives arbitrary-boundary
+    compatibility with $\bigoplus_{x=0}^{s-1}A_x(\gamma)$ for every
+    $\gamma\in\R$.
+\end{proof}
+
+\begin{theorem}[Exact completed parent recovery, periodic commutation, ground space, and uniform gap on {$[0,1]$}]
+    \label{thm:mpo_joint_completed_parent_recovery}
+    \lean{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation_rep_two_one,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation_rep_two_one_fixes_groundSpace,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.completedParent,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.completedParent_eq,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.continuous_completedParent,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.completedParent_posSemidef,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_total,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_label,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_completedParent,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_completedParent_gap}
+    \leanok
+    \discussion{8050}
+    \uses{thm:mpo_joint_unital_weak_hopf_realization,lem:mpo_joint_mixed_path_gap,lem:mpo_cap_joint_boundary_compat,lem:mpo_cap_joint_dual_gauge,def:glm_wha_average,thm:glm_wha_parent_average,thm:glm_wha_integral_normalization}
+    Let $W$ be the unblocked unital weak-Hopf representation of
+    Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization}, write
+    $Q_2=\Phi_2(1)$ for its two-site unit representation and $\mathcal E_2$ for
+    its two-site weak-Hopf averaging map (Definition~\ref{def:glm_wha_average}),
+    and let $h(\gamma)$ be the continuous extended two-site joint parent
+    interaction of Definition~\ref{def:mpo_joint_mixed_support}. Define the
+    ambient-completed weak-Hopf parent interaction on
+    $\mathcal H_{\mathrm{joint}}^{\otimes 2}$ by
+    \begin{align}
+        \widetilde h(\gamma)
+         & =\mathcal E_2\bigl(h(\gamma)\bigr)+(\Id-Q_2).
+        \label{eq:mpo_joint_completed_parent_def}
+    \end{align}
+    Then:
+    \begin{enumerate}
+        \item $Q_2$ is the diagonal orthogonal projection onto the
+              joint-chain-compatible two-site configurations,
+              \begin{align}
+                  (Q_2)_{\sigma,\tau}
+                   & =\delta_{\sigma,\tau}\,\mathbf{1}_{\mathrm{compat}(\sigma)},
+                  \label{eq:mpo_joint_q2_diag}
+              \end{align}
+              and fixes every vector in the two-site ground space of
+              $A(\gamma)=\bigoplus_{x=0}^{s-1}A_x(\gamma)$ for all
+              $\gamma\in\R$.
+        \item Exact completed parent recovery holds on the entire closed
+              interval:
+              \begin{align}
+                  \widetilde h(\gamma) & =h(\gamma)
+                  \qquad\text{for all }\gamma\in[0,1].
+                  \label{eq:mpo_joint_completed_parent_eq}
+              \end{align}
+        \item $\gamma\mapsto\widetilde h(\gamma)$ is continuous on all of $\R$
+              and positive semidefinite for every $\gamma\in[0,1]$.
+        \item For every $\gamma\in[0,1]$ and every ring length $N\ge 2$, the
+              periodic Hamiltonian $\widetilde H_N(\gamma)$ of
+              $\widetilde h(\gamma)$ commutes with both the total block-sum
+              periodic operator $O^{(N)}_{W}$ and every individual label
+              periodic operator $O^{(N)}_{T^{\mathrm{joint}}_a}$
+              ($a\in\Fin{r}$).
+        \item For every $\gamma\in[0,1]$ and every ring length $N\ge 2$,
+              $\ker\widetilde H_N(\gamma)
+                  =\operatorname{span}\{\ket{V^{(N)}(A_x(\gamma))}\}_{x=0}^{s-1}$,
+              and there exists a single uniform spectral gap $\delta>0$ above
+              ground energy $0$ independent of $\gamma\in[0,1]$ and $N\ge 2$
+              \cite{gap:glm23_block_injective_mixed_path}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_joint_unital_weak_hopf_realization,lem:mpo_joint_mixed_path_gap,lem:mpo_cap_joint_boundary_compat,lem:mpo_cap_joint_dual_gauge,thm:glm_wha_parent_average,thm:glm_wha_integral_normalization}
+    For~(1), evaluating the two-site dual coefficient product at the algebra
+    unit $1=\varepsilon_B\in B^*$ and substituting
+    (\ref{eq:mpo_joint_counit_eval}) at $L=2$ gives
+    \begin{align}
+        (Q_2)_{\sigma,\tau}
+         & =\varepsilon_B\bigl((T^{\mathrm{joint}})^{(\sigma_0,\tau_0)}\,
+        (T^{\mathrm{joint}})^{(\sigma_1,\tau_1)}\bigr)                        \\
+         & =\varepsilon_B\bigl((T^{\mathrm{joint}})^{[2],(\sigma,\tau)}\bigr) \\
+         & =\delta_{\sigma,\tau}\,\mathbf{1}_{\mathrm{compat}(\sigma)}.
+        \label{eq:mpo_joint_q2_proof}
+    \end{align}
+    For any boundary $X$, every nonzero matrix entry of the joint mixed block
+    letter $A_x(\gamma)^p$ connects the virtual summand $\mathrm{side}_L(p)$ to
+    $\mathrm{side}_R(p)$; hence every incompatible two-site configuration
+    $\sigma$ has vanishing amplitude in $\ket{V^{(2)}_X(A(\gamma))}$, so
+    $Q_2\ket{V^{(2)}_X(A(\gamma))}=\ket{V^{(2)}_X(A(\gamma))}$.
+
+    For~(2), let $t\in(0,1)$ and let $P_t$ be the orthogonal projection onto
+    the two-site ground space of $A(t)$, so that $h(t)=\Id-P_t$ by
+    Lemma~\ref{lem:mpo_joint_mixed_path_gap}(1). Part~(1) yields
+    $Q_2 P_t=P_t$. By
+    Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization}(3) and
+    Theorem~\ref{thm:glm_wha_integral_normalization}, the two-site boundary
+    operators of $W$ are adjoint-closed and boundary-compatible with $A(t)$, so
+    every pull-through factor in $\mathcal E_2$ commutes with $P_t$. Using
+    $\mathcal E_2(\Id)=Q_2$ (Theorem~\ref{thm:glm_wha_parent_average}) yields
+    \begin{align}
+        \mathcal E_2(P_t)
+         & =\mathcal E_2(\Id)\,P_t \\
+         & =Q_2 P_t                \\
+         & =P_t,
+        \label{eq:mpo_joint_avg_p}
+    \end{align}
+    and therefore
+    \begin{align}
+        \widetilde h(t)
+         & =\mathcal E_2(\Id-P_t)+(\Id-Q_2) \\
+         & =(Q_2-P_t)+(\Id-Q_2)             \\
+         & =\Id-P_t                         \\
+         & =h(t).
+        \label{eq:mpo_joint_recovery_proof}
+    \end{align}
+    Since $t\mapsto h(t)$ is continuous on $\R$
+    (Lemma~\ref{lem:mpo_joint_mixed_path_gap}(1)) and $\mathcal E_2$ is
+    continuous on matrices, both $\widetilde h$ and $h$ are continuous on $\R$
+    and agree on $(0,1)$, hence agree on the closure $[0,1]=\overline{(0,1)}$.
+
+    Part~(3) follows immediately from continuity of $\mathcal E_2$ and $h$,
+    together with (\ref{eq:mpo_joint_completed_parent_eq}) and positive
+    semidefiniteness of $h(\gamma)$. For~(4), replacing
+    $\widetilde h(\gamma)$ by $h(\gamma)$ via
+    (\ref{eq:mpo_joint_completed_parent_eq}), total commutation follows from
+    Theorem~\ref{thm:glm_wha_integral_normalization} and
+    Lemma~\ref{lem:mpo_cap_joint_boundary_compat}(3), while per-label
+    commutation follows from Lemma~\ref{lem:mpo_cap_joint_dual_gauge}. For~(5),
+    (\ref{eq:mpo_joint_completed_parent_eq}) directly transports the exact
+    periodic ground space and uniform spectral gap bound $\delta>0$ from
+    Lemma~\ref{lem:mpo_joint_mixed_path_gap}(3)--(4); nonemptiness of the
+    ground space at energy $0$ follows from linear independence of the block
+    states (Lemma~\ref{lem:mpo_joint_mixed_path_gap}(2)) applied to any block
+    $x_0\in\Fin{s}$ witnessed by $M_{e_0,x_0,y_0}>0$.
+\end{proof}
