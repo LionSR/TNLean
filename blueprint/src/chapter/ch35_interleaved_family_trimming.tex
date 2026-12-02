@@ -1181,7 +1181,7 @@ instead contracts the error-to-success odds ratio.
     For the two-qubit nearest-neighbour interaction $\Phi$ and vectors $\psi,v$ of
     Definition~\ref{def:alvv_two_qubit_filter_gain_witness}, let $H$ be the chain
     Hamiltonian of $\Phi$, set $B=\|H\|$, let $K=I-B^{-1}H$ be the raw affine filter,
-    and set $\alpha=|\langle\psi,v\rangle|$ and $f=\alpha^2$. Then:
+    and set $\alpha=|\braket{\psi}{v}|$ and $f=\alpha^2$. Then:
     \begin{enumerate}
         \item $\Phi$ is frustration free, its Hamiltonian equals~(\ref{eq:ch35_two_qubit_H}),
               and its unique bond term is a positive orthogonal projection bounded by $I$
@@ -1203,7 +1203,7 @@ instead contracts the error-to-success odds ratio.
         \item The raw filter sends $v$ to $Kv=\sqrt{99/100}\,\psi\neq 0$, maps
               $\operatorname{span}\{v\}$ onto the ground line $\operatorname{span}\{\psi\}$,
               and yields normalized filtered overlap
-              $|\langle\psi,Kv/\|Kv\|\rangle|^2=1$, whereas the two sides
+              $|\braket{\psi}{Kv/\|Kv\|}|^2=1$, whereas the two sides
               of~(\ref{eq:ch35_printed_gain}) evaluate to
               \begin{align}
                   \frac{f}{1-\gamma(1-f)/B}         & =1,
@@ -1224,18 +1224,18 @@ instead contracts the error-to-success odds ratio.
     $\operatorname{span}\{\psi\}$, exact gap $\gamma=1$, and frustration freeness via
     $H\psi=0$.
 
-    Orthogonality $\langle\psi,e_{01}\rangle=0$ and $\|\psi\|=\|e_{01}\|=1$ give
+    Orthogonality $\braket{\psi}{e_{01}}=0$ and $\|\psi\|=\|e_{01}\|=1$ give
     \begin{align}
         \|v\|^2 & =\left(\sqrt{\frac{99}{100}}\right)^2+\left(\frac{1}{10}\right)^2=1,
         \label{eq:ch35_two_qubit_norm}
     \end{align}
-    with $\langle\psi,v\rangle=\sqrt{99/100}$, so $\alpha=\sqrt{99/100}$ and $f=99/100$.
+    with $\braket{\psi}{v}=\sqrt{99/100}$, so $\alpha=\sqrt{99/100}$ and $f=99/100$.
     Squaring verifies $81/100<99/100<(999/1000)^2$, proving~(\ref{eq:ch35_two_qubit_alpha})
     and~(\ref{eq:ch35_two_qubit_f}). For any $t=c\psi\in\operatorname{span}\{\psi\}$,
     orthogonal projection onto $\operatorname{span}\{v\}$ satisfies
     \begin{align}
         \|P_{\operatorname{span}\{v\}}t\|^2
-         & =|c|^2|\langle v,\psi\rangle|^2=\frac{99}{100}\|t\|^2=\left(1-\frac{1}{100}\right)\|t\|^2,
+         & =|c|^2|\braket{v}{\psi}|^2=\frac{99}{100}\|t\|^2=\left(1-\frac{1}{100}\right)\|t\|^2,
         \label{eq:ch35_two_qubit_close}
     \end{align}
     establishing $1/100$-closeness and, by monotonicity, $3/200$-closeness. Finally,
