@@ -663,7 +663,9 @@ bandwidth, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
 \begin{lemma}[Single-base canonical node failure between two windows]
     \label{lem:ld_single_base_nested_node_failure}
     \lean{TNLean.MPS.AreaLaw.ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le_of_bound,
+        TNLean.MPS.AreaLaw.ALVV.exists_measurable_interval_word_image_event_of_nested_base,
         TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base,
+        TNLean.MPS.AreaLaw.ALVV.merge_single_base_printed_node_bounds,
         TNLean.MPS.AreaLaw.ALVV.ld_printed_node_round_bounds}
     \leanok
     \uses{lem:physical_ld_tree_probability,thm:physical_dg_printed_node_tree,lem:canonical_sampled_parent}
@@ -683,8 +685,9 @@ bandwidth, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
               has dimension $Q\le (B^k s)^2$ and the image of its canonical
               range sample under all words of length $k$ fails to be
               $2((1024/9)\cdot 10^{-5}+\varepsilon)$-viable for $G_{\rm out}$
-              on a rank-independent Haar set of measure at most $\eta$, where
-              $\eta=0$ if $Q\le s$ and otherwise
+              on a rank-independent Haar set of measure at most $\eta$ (and
+              likewise on the unitary group $U(Q)$ for the sampled word image),
+              where $\eta=0$ if $Q\le s$ and otherwise
               \begin{align}
                   \eta = \Bigl(1 + \frac{2}{\sqrt{(3/4)s/(8Q)}}\Bigr)^{2\dim T_{\rm hi}}
                   Q e^{-s/16}.

@@ -75,6 +75,60 @@ theorem measurableSet_canonicalWordTrimTreeGoodOfTargets {L q width : ℕ} (hwid
   simp only [canonicalWordTrimTreeGoodOfTargets, canonicalWordTrimOperation, Set.mem_ofPred_eq,
     Set.mem_inter_iff, Set.mem_iInter, Subtype.forall]
 
+/-- **The joint failure of the canonical tree with one target per interval for a single-base
+bound.** If every family has at most `B` operators with `B^k s ≤ count`, leaves have dimension at
+most `count`, and every canonical parent of `δ`-viable children of dimension at most `count`, cut
+at the midpoint and each viable for its own target, fails to be `δ`-viable for the parent's target
+on a set of measure at most `β`, then the root `[0, L)` and its internal intervals are all
+`δ`-viable for their own targets outside a set of measure at most `(L - 1) β`. Auxiliary to ALVV,
+arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878, under the marker of this module. -/
+theorem intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le_of_bound
+    {L q width B power s count : ℕ} (hwidth : 1 ≤ width) (hq : 1 ≤ q)
+    (N : LongIntervalIndex L width → ℕ)
+    (F : ∀ J : LongIntervalIndex L width,
+      Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
+        EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
+    (hN : ∀ J, N J ≤ B) {xi : ℝ} (hxi0 : 0 ≤ xi) (hxi1 : xi ≤ 1)
+    (hleaf : q ^ width ≤ count) (hcount : B ^ power * s ≤ count)
+    (T : ℕ → ℕ → Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) {delta : ℝ}
+    (hdelta : 0 ≤ delta) (beta : ℝ≥0∞)
+    (hnode : ∀ (J : LongIntervalIndex L width),
+      let j := J.val.1 + (J.val.2 - J.val.1) / 2
+      ∀ (hpj : J.val.1 ≤ j) (hjr : j ≤ J.val.2)
+      (S1 : Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 j → Fin q)))
+      (S2 : Submodule ℂ (EuclideanSpace ℂ (interval L j J.val.2 → Fin q))),
+      Submodule.IsViable delta S1
+        ((T J.val.1 j).map (Entropy.regionTensorCoordinates q
+          (interval L J.val.1 j)).toLinearEquiv.toLinearMap) →
+      Submodule.IsViable delta S2
+        ((T j J.val.2).map (Entropy.regionTensorCoordinates q
+          (interval L j J.val.2)).toLinearEquiv.toLinearMap) →
+      Module.finrank ℂ S1 ≤ count → Module.finrank ℂ S2 ≤ count →
+      Matrix.rankUnitaryHaar (Fintype.card (interval L J.val.1 J.val.2 → Fin q))
+        {v | ¬Submodule.IsViable delta
+          (canonicalSampledIntervalWordTrim L q J.val.1 J.val.2 (F J) power s xi
+            (adjacentIntervalMerge L q J.val.1 j J.val.2 hpj hjr S1 S2) v)
+          ((T J.val.1 J.val.2).map (Entropy.regionTensorCoordinates q
+            (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap)} ≤ beta) :
+    intervalSamplingMeasure L q
+        (canonicalWordTrimTreeGoodOfTargets hwidth N F power s xi T delta)ᶜ ≤
+      ((L - 1 : ℕ) : ℝ≥0∞) * beta := by
+  have hprofile := finrank_balancedIntervalSpace_canonicalWordTrimOperation_le_of_bound hwidth hq
+    N F hN hxi0 hxi1 hleaf hcount
+  have hroot := pi_independentIntervalTree_joint_failure_le_of_targets
+    (Ω := fun J ↦ Matrix.rankUnitaryProduct
+      (Fintype.card (interval L J.1.val J.2.val → Fin q)))
+    (fun J W v ↦ canonicalSampledIntervalWordTrim L q J.val.1 J.val.2 (F J) power s xi W v)
+    (fun J W hW ↦ measurable_projectionMatrix_canonicalSampledIntervalWordTrim
+      (F J) power s xi W hW) hwidth
+    (fun J ↦ Matrix.rankUnitaryHaar (Fintype.card (interval L J.1.val J.2.val → Fin q)))
+    T delta hdelta beta 0 L (Nat.zero_le L) le_rfl (by
+      intro a b hab hbL hlong U j haj hjb J left right hleft hright
+      exact hnode J haj hjb left right hleft hright
+        (hprofile U a j haj (hjb.trans hbL)) (hprofile U j b hjb hbL))
+  simpa only [canonicalWordTrimTreeGoodOfTargets, Set.compl_ofPred, Nat.sub_zero,
+    intervalSamplingMeasure, canonicalWordTrimOperation] using hroot
+
 /-- **The joint failure of the canonical tree with one target per interval.** If every canonical
 parent of `δ`-viable children of dimension at most `count`, cut at the midpoint and each viable
 for its own target, fails to be `δ`-viable for the parent's target on a set of measure at most
@@ -111,21 +165,8 @@ theorem intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le
             (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap)} ≤ beta) :
     intervalSamplingMeasure L q
         (canonicalWordTrimTreeGoodOfTargets hwidth N F power s xi T delta)ᶜ ≤
-      ((L - 1 : ℕ) : ℝ≥0∞) * beta := by
-  have hprofile := finrank_balancedIntervalSpace_canonicalWordTrimOperation_le hwidth hq N F hN
-    hxi0 hxi1 hleaf hcount
-  have hroot := pi_independentIntervalTree_joint_failure_le_of_targets
-    (Ω := fun J ↦ Matrix.rankUnitaryProduct
-      (Fintype.card (interval L J.1.val J.2.val → Fin q)))
-    (fun J W v ↦ canonicalSampledIntervalWordTrim L q J.val.1 J.val.2 (F J) power s xi W v)
-    (fun J W hW ↦ measurable_projectionMatrix_canonicalSampledIntervalWordTrim
-      (F J) power s xi W hW) hwidth
-    (fun J ↦ Matrix.rankUnitaryHaar (Fintype.card (interval L J.1.val J.2.val → Fin q)))
-    T delta hdelta beta 0 L (Nat.zero_le L) le_rfl (by
-      intro a b hab hbL hlong U j haj hjb J left right hleft hright
-      exact hnode J haj hjb left right hleft hright
-        (hprofile U a j haj (hjb.trans hbL)) (hprofile U j b hjb hbL))
-  simpa only [canonicalWordTrimTreeGoodOfTargets, Set.compl_ofPred, Nat.sub_zero,
-    intervalSamplingMeasure, canonicalWordTrimOperation] using hroot
+      ((L - 1 : ℕ) : ℝ≥0∞) * beta :=
+  intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le_of_bound (B := D ^ 2)
+    hwidth hq N F hN hxi0 hxi1 hleaf (by rwa [← pow_mul]) T hdelta beta hnode
 
 end TNLean.MPS.AreaLaw.ALVV

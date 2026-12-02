@@ -272,17 +272,7 @@ theorem ff_printed_node_round_bounds {q ℓ : ℕ} {beta : ℝ}
     have hceil : 4096 * (1 + Real.log (D : ℝ) + Real.log (1 / beta)) ≤ (s : ℝ) := Nat.le_ceil _
     have hs2R : (2 : ℝ) ≤ s := by linarith only [hlogD, hlogb, hceil]
     exact_mod_cast hs2R
-  obtain ⟨hc1, hsc, hcD⟩ := merge_single_base_rounds_bounds hD hs2
-  have hcountPrinted : count ≤ D * s ^ 2 := by
-    calc count = D ^ c * s := rfl
-      _ ≤ (D * s) * s := Nat.mul_le_mul_right s hcD
-      _ = D * s ^ 2 := by ring
-  have hcountsq : count * count ≤ D ^ 12 * s ^ 6 := by
-    calc count * count ≤ (D * s ^ 2) * (D * s ^ 2) := Nat.mul_le_mul hcountPrinted hcountPrinted
-      _ = D ^ 2 * s ^ 4 := by ring
-      _ ≤ D ^ 12 * s ^ 6 := Nat.mul_le_mul
-          (Nat.pow_le_pow_right (by omega) (by decide))
-          (Nat.pow_le_pow_right (by omega) (by decide))
+  obtain ⟨hc1, hsc, hcountPrinted, hcountsq⟩ := merge_single_base_printed_node_bounds hD hs2
   have hleaf : q ^ (4 * ℓ) ≤ count := by
     have hqD : q ^ (4 * ℓ) ≤ D :=
       calc q ^ (4 * ℓ) ≤ q ^ (22 * ℓ) := Nat.pow_le_pow_right (by omega) (by omega)

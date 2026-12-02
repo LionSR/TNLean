@@ -99,6 +99,28 @@ theorem merge_single_base_rounds_bounds {B s : ℕ} (hB : 2 ≤ B) (hs : 2 ≤ s
         rw [← pow_succ', Nat.sub_add_cancel hc]
     _ ≤ B * s := Nat.mul_le_mul_left B hlow.le
 
+/-- Printed-node round and dimension bounds for a single-base family of at most `B` operators
+(`2 ≤ B`) and sample size `s ≥ 2`: with `c = ⌈log_B s⌉` rounds and node count `count = B^c s`,
+one has `1 ≤ c`, `s ≤ B^c`, `count ≤ B s²`, and `count * count ≤ B¹² s⁶`. Auxiliary to ALVV,
+arXiv:1602.08828v2, Theorems `t:alg1`, `t:unique`, and `t:alg2`, lines 1777–1878. -/
+theorem merge_single_base_printed_node_bounds {B s : ℕ} (hB : 2 ≤ B) (hs : 2 ≤ s) :
+    let c := Nat.clog B s
+    let count := B ^ c * s
+    1 ≤ c ∧ s ≤ B ^ c ∧ count ≤ B * s ^ 2 ∧ count * count ≤ B ^ 12 * s ^ 6 := by
+  intro c count
+  obtain ⟨hc1, hsc, hcB⟩ := merge_single_base_rounds_bounds hB hs
+  have hcountPrinted : count ≤ B * s ^ 2 := by
+    calc count = B ^ c * s := rfl
+      _ ≤ (B * s) * s := Nat.mul_le_mul_right s hcB
+      _ = B * s ^ 2 := by ring
+  have hcountsq : count * count ≤ B ^ 12 * s ^ 6 := by
+    calc count * count ≤ (B * s ^ 2) * (B * s ^ 2) := Nat.mul_le_mul hcountPrinted hcountPrinted
+      _ = B ^ 2 * s ^ 4 := by ring
+      _ ≤ B ^ 12 * s ^ 6 := Nat.mul_le_mul
+          (Nat.pow_le_pow_right (by omega) (by decide))
+          (Nat.pow_le_pow_right (by omega) (by decide))
+  exact ⟨hc1, hsc, hcountPrinted, hcountsq⟩
+
 /-- With `k` rounds such that `s ≤ B^k`, a merged space of dimension at most `(B^k s)²`,
 and a family whose `k`-fold products improve by `Δ^k` with `B⁶ Δ ≤ 10⁻⁵`, the error after
 sampling and filtering is at most `(1024/9) · 10⁻⁵`. Taking `B = D²` recovers `merge_power_error_le`
