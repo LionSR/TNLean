@@ -13,17 +13,17 @@
 
 \begin{document}
 \maketitle
-\gapnote{open-gap}{open}
+\gapnote{open-gap}{resolved}
 
 \section{The source statement}
 
-The non-periodic matrix product vector Fundamental Theorem in
-Refs.~\cite{Cirac2016MPDO_arXiv,Cirac2017MPDO_AnnPhys,Cirac2021Matrix} does not
-assume the auxiliary data required by the conditional \Lean{} theorem. The
-sources state the comparison only after the tensors have been placed in
-canonical form and bases of normal tensors have been selected. This note
-records the distinction for the after-blocking theorem in
-\href{https://github.com/LionSR/TNLean/pull/1104}{PR \#1104}, discussed in
+The non-periodic matrix product vector Fundamental Theorem stated in
+Refs.~\cite{Cirac2016MPDO_arXiv}, \cite{Cirac2017MPDO_AnnPhys}, and
+\cite{Cirac2021Matrix} does not assume the auxiliary data required by the
+conditional \Lean{} theorem. The sources state the comparison only after the
+tensors have been placed in canonical form and bases of normal tensors have
+been selected. This note records the distinction for the after-blocking theorem
+in \href{https://github.com/LionSR/TNLean/pull/1104}{PR \#1104}, discussed in
 \href{https://github.com/LionSR/TNLean/issues/1093}{issue \#1093}.
 
 Let $A=(A^i)_{i=1}^{d}$ be a tensor of bond dimension $D$. The 2016 source first
@@ -202,23 +202,50 @@ the structural construction. The papers move among these descriptions without
 naming each transport map; the formal proof must show that the weights,
 nonzero-sector tensors, and zero-tail identities are preserved.
 
-\section{Conclusion}
+\section{Conclusion and resolution}
 
 The papers do not state the blocked-normal-form comparison boundary as a list of
-theorem hypotheses. The theorem in
-\href{https://github.com/LionSR/TNLean/pull/1104}{PR \#1104} is therefore not
-yet the unconditional CPSV/CPGSV theorem. It is the result currently proved
-without the periodic Fundamental Theorem, with the remaining paper-level inputs
-and formal coordinate transports exposed.
+theorem hypotheses. The earlier conditional theorem in
+\href{https://github.com/LionSR/TNLean/pull/1104}{PR \#1104} isolated the
+remaining paper-level inputs and formal coordinate transports needed to avoid
+the periodic Fundamental Theorem: injectivity refinement, basis-of-normal-tensor
+cover comparison, power-sum copy-weight recovery, and zero-tail and nested-word
+transports.
 
-The gap lies in the present \Lean{} development, not in the cited sources. The
-papers compress the canonical-form reduction, blocking, basis-of-normal-tensor
-matching, and injectivity refinement in standard paper notation. The formal
-theorem must remain conditional until it proves, for the same final
-common-sector data, the injectivity refinement, the basis-of-normal-tensor
-cover comparison, and the zero-tail and weight transports. The analytic
-period-removal input is now derived and is no longer an open
-source-faithfulness gap.
+\textbf{Resolution.} All of these inputs are now proved unconditionally for
+arbitrary input tensors, with no pre-supplied canonical forms, no auxiliary
+comparison hypotheses, and no dependence on the periodic Fundamental Theorem,
+in \path{TNLean/MPS/FundamentalTheorem/Sectors/AfterBlockingUnconditional.lean}:
+\begin{itemize}
+    \item \leanid{MPSTensor.exists_common_blockInjective_bnt_presentations_pair}
+    takes arbitrary tensors $A$ and $B$, performs common period-removal
+    blocking and zero-tail omission at positive lengths
+    (\leanid{MPTensor.SameMPV₂Pos}), collapses each side to representative-level
+    left-canonical normal blocks, refines both families at one common positive
+    blocking length to simultaneous one-site direct-sum span
+    (\leanid{MPSTensor.WordTupleSpanTop} at length~$1$), one-site injectivity,
+    and one-site homogeneous pairwise trace separation
+    (\leanid{MPSTensor.PairTraceSeparatingAt}), and transports both
+    decompositions along \leanid{MPSTensor.nestedBlockEquiv} to the flat
+    blocked alphabet.
+
+    \item \leanid{MPSTensor.fundamentalTheorem_proportional_afterBlocking_unconditional}
+    and its nonzero-MPV specialization
+    \leanid{MPSTensor.fundamentalTheorem_proportional_afterBlocking_isLeftCanonicalBNTPresentation}
+    prove the unconditional proportional Fundamental Theorem after blocking
+    with a sector bijection, equal bond dimensions, unit phases, unitary block
+    gauges, and eventual sector-coefficient proportionality.
+
+    \item \leanid{MPSTensor.fundamentalTheorem_equal_afterBlocking_unconditional}
+    and its nonzero-MPV specialization
+    \leanid{MPSTensor.fundamentalTheorem_equal_afterBlocking_isLeftCanonicalBNTPresentation}
+    prove the unconditional equal Fundamental Theorem after blocking with
+    matched copy multiplicities and weights via power-sum comparison, unitary
+    block gauges, equal total bond dimensions, and a single global unitary
+    gauge, handling the identically-zero positive-length MPV case uniformly via
+    the empty sector decomposition.
+\end{itemize}
+The open gap is therefore closed.
 
 \bibliographystyle{alpha}
 \bibliography{references}

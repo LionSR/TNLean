@@ -691,9 +691,27 @@ For the non-periodic MPS Fundamental Theorem background:
   blueprint node for each.
 - `tnlean_bnt_ft_theorem_surface.tex` separates paper-level theorem
   statements from auxiliary formal declarations.
-- `rmp_nonperiodic_bnt_comparison_inputs.tex` compares the current
-  canonical-form/BNT/after-blocking proof boundary against the local paper
-  sources.
+- `rmp_conditional_after_blocking_ft_statement.tex` (open gap, resolved)
+  recorded the auxiliary comparison hypotheses previously needed by the
+  after-blocking Fundamental Theorem without invoking the periodic Fundamental
+  Theorem. Resolved in
+  `TNLean/MPS/FundamentalTheorem/Sectors/AfterBlockingUnconditional.lean`, which
+  proves the unconditional proportional and equal after-blocking Fundamental
+  Theorems (`fundamentalTheorem_proportional_afterBlocking_unconditional`,
+  `fundamentalTheorem_equal_afterBlocking_unconditional`, and their nonzero-MPV
+  `IsLeftCanonicalBNTPresentation` specializations) directly for arbitrary
+  tensors with simultaneous one-site block injectivity, pairwise trace
+  separation, unitary block gauges, matched copy weights, and a global unitary
+  gauge.
+- `rmp_nonperiodic_bnt_comparison_inputs.tex` (open gap, resolved) compared the
+  nonperiodic canonical-form/BNT/after-blocking proof boundary against
+  arXiv:1606.00608, arXiv:2011.12127, and arXiv:quant-ph/0608197. All three
+  named formal gaps (representative-level BNT cover with power-sum comparison,
+  homogeneous pairwise trace separation from exact-length direct-sum span, and
+  transport through period-removal blocking, injectivity blocking, and
+  nested-to-flat word reindexing) are now discharged without the periodic
+  Fundamental Theorem in
+  `TNLean/MPS/FundamentalTheorem/Sectors/AfterBlockingUnconditional.lean`.
 - `pgvwc07_direct_sum_input.tex` (local correction, resolved) explains the
   older MPS representation paper's direct-sum input behind block-injective
   canonical form, and records the convention that its pairwise different
