@@ -40,7 +40,6 @@ for overlaps `α ≥ 0.9`. This module formalizes:
 `exists_twoQubit_counterexample_printedFilterGain` and permanently replaced by the corrected
 odds-ratio contraction law (`contractedClosenessError_odds_eq`,
 `isCloseTo_nativeFullIntervalSpace_map_fullIntervalFilter_sharp`); see
-`docs/paper-gaps/alvv16_final_filter_gain.tex`. Specifically, Recorded in
 `docs/paper-gaps/alvv16_final_filter_gain.tex`. The printed intermediate gain inequality is false;
 the corrected normalized contraction law replaces it in `FullIntervalFilterTrimming.lean` and
 downstream refinement theorems.
