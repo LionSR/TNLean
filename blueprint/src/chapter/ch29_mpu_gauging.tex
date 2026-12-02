@@ -4158,14 +4158,27 @@ physical-space complementary finite-chain relation, resolving
     \uses{thm:mpug_source_periodic_sewing,thm:mpug_truncated_symmetry_unitary,lem:mpu_normalized_physical_adjoint_source_factors}
     Expand each matrix entry of the left-hand side on the ring $(a,p,b,q)$ by
     applying Lemma~\ref{thm:mpug_source_periodic_sewing} to
-    $O_H(\mathcal U^\sharp)$ at the two marked sites $a$ and $b$. By the
-    definition of $S^\sharp$, the primary sewing arc $B^{\mathrm{sew}}_n$ for
-    $\mathcal U^\sharp$ equals the conjugate transpose of the endpoint
-    contraction $U^{n+2}$ of $S$ up to the canonical rank swap. Summing over
-    the intermediate arc configuration $(a'',p'',b'')$ therefore produces the
-    coisometry product $U^{n+2}(U^{n+2})^\dagger=I$ from
-    Lemma~\ref{thm:mpug_truncated_symmetry_unitary}, which collapses the sum
-    onto $p=p'$ and the matched endpoint legs of the complementary arc
+    $O_H(\mathcal U^\sharp)$ at the two marked sites $a$ and $b$. With the
+    canonical rank-swap bijections
+    $e_{r_0}\colon\{0,\ldots,\ell[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,r[\mathcal U^\sharp]-1\}$
+    and
+    $e_{\ell_0}\colon\{0,\ldots,r[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,\ell[\mathcal U^\sharp]-1\}$,
+    the definition of $S^\sharp$ gives the pointwise adjoint identity
+    \begin{align*}
+        \bigl(B^{\mathrm{sew}}_n(\mathcal U^\sharp)\bigr)_{(a'',p'',b''),\,(t,p',s)}
+         & = \bigl((U^{n+2})^\dagger\bigr)_{(a'',p'',b''),\,(e_{r_0}^{-1}(t),\,p',\,e_{\ell_0}^{-1}(s))}.
+    \end{align*}
+    Summing over the intermediate arc configuration $(a'',p'',b'')$ therefore
+    produces the coisometry product
+    \begin{align*}
+        \sum_{a'',p'',b''}
+        (U^{n+2})_{(e_l^{-1}(a),\,p,\,e_r^{-1}(b)),\,(a'',p'',b'')}\,
+        \bigl((U^{n+2})^\dagger\bigr)_{(a'',p'',b''),\,(e_{r_0}^{-1}(t),\,p',\,e_{\ell_0}^{-1}(s))}
+         & = \bigl(U^{n+2}(U^{n+2})^\dagger\bigr)_{(e_l^{-1}(a),\,p,\,e_r^{-1}(b)),\,(e_{r_0}^{-1}(t),\,p',\,e_{\ell_0}^{-1}(s))}
+    \end{align*}
+    which equals the Kronecker delta by
+    Lemma~\ref{thm:mpug_truncated_symmetry_unitary}, collapsing the sum onto
+    $p=p'$ and the matched endpoint legs of the complementary arc
     $A^{\mathrm{sew}}_m$, yielding
     (\ref{eq:mpug_physical_complementary_adjoint}).
 \end{proof}
@@ -4236,23 +4249,30 @@ physical-space complementary finite-chain relation, resolving
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mpug_truncated_symmetry_unitary,thm:mpug_source_periodic_sewing}
-    Split the truncated symmetry at the two bulk sites immediately flanking the
-    support of $O$ using the source-cut factorizations $M_1(\mathcal U)=X_1Y_1$
-    and $M_2(\mathcal U)=X_2Y_2$. This expresses the truncated operator as a
-    two-layer composition whose lower exterior layer is the tensor product
-    $U^{p+2}\otimes U^{q+2}$, which is coisometric by
-    Lemma~\ref{thm:mpug_truncated_symmetry_unitary}, and whose upper
-    lightcone layer maps the $(k+2)$-site neighborhood of $O$ via the sewing
-    arc $B^{\mathrm{sew}}_k$. Contracting the lower coisometry cancels the
-    exterior factors and leaves the $(k+2)$-site lightcone conjugation
-    $B^{\mathrm{sew}}_k(I_{r\ell}\otimes O)(B^{\mathrm{sew}}_k)^\dagger$
-    embedded on the dilated window. Applying
+    For any operator $W$ factoring (up to coordinate reindexing) as a two-layer
+    composition $W=(I_{E_2}\otimes B^{\mathrm{sew}}_k)(A\otimes I_k)$ with a
+    coisometric lower exterior layer $A$ ($A A^\dagger=I_{E_2\times E_3}$),
+    associativity gives the exact cancellation
+    \begin{align*}
+        (A\otimes I_k)(I_{E_1}\otimes O)(A\otimes I_k)^\dagger
+         & =(A A^\dagger)\otimes O
+        = I_{E_2}\otimes (I_{r\ell}\otimes O),                                                            \\
+        W\,(I_{E_1}\otimes O)\,W^\dagger
+         & =I_{E_2}\otimes\bigl(B^{\mathrm{sew}}_k(I_{r\ell}\otimes O)(B^{\mathrm{sew}}_k)^\dagger\bigr).
+    \end{align*}
+    Splitting the truncated symmetry at the two bulk sites immediately flanking
+    the support of $O$ via the source-cut factorizations
+    $M_1(\mathcal U)=X_1Y_1$ and $M_2(\mathcal U)=X_2Y_2$ puts
+    $U_{\mathrm{trunc}}$ in this two-layer form with exterior layer
+    $A=U^{p+2}\otimes U^{q+2}$ (coisometric by
+    Lemma~\ref{thm:mpug_truncated_symmetry_unitary}). Applying
     Lemma~\ref{thm:mpug_source_periodic_sewing} to $O_H(\mathcal U)$ at the
     same two flanking sites produces the same upper layer $B^{\mathrm{sew}}_k$
-    above a single complementary truncated symmetry $U^{H-k}$, which is again
-    coisometric by Lemma~\ref{thm:mpug_truncated_symmetry_unitary} and cancels
-    to the identical embedded $(k+2)$-site operator, proving
-    (\ref{eq:mpug_interior_forward}).
+    above the single complementary truncated symmetry $A=U^{H-k}$ (again
+    coisometric by Lemma~\ref{thm:mpug_truncated_symmetry_unitary}), so both
+    conjugations reduce to the identical placed $(k+2)$-site operator
+    $B^{\mathrm{sew}}_k(I_{r\ell}\otimes O)(B^{\mathrm{sew}}_k)^\dagger$,
+    proving (\ref{eq:mpug_interior_forward}).
 \end{proof}
 
 \begin{theorem}[Backward interior local operator action]
