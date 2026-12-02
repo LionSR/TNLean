@@ -1167,13 +1167,286 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $p$-refinability of $B$.
 \end{proof}
 
+\begin{definition}[Diagonal classical-channel endomorphism]
+    \label{def:periodic_diag_channel_map}
+    \lean{MPSTensor.diagChannelMap}
+    \leanok
+    Given a real matrix $R\in M_D(\R)$, not necessarily nonnegative, its
+    induced diagonal endomorphism $\mathcal F_R\in\End_{\C}(\MD)$ sends
+    $X\in\MD$ to the diagonal matrix
+    \begin{align}
+        \mathcal F_R(X) & =\diag\bigl(R\diag(X)\bigr),
+        \notag
+    \end{align}
+    that is, $(\mathcal F_R(X))_{ii}=\sum_{j}R_{ij}X_{jj}$ and
+    $(\mathcal F_R(X))_{ij}=0$ for $i\neq j$.
+\end{definition}
+
+\begin{lemma}[Properties of diagonal classical-channel endomorphisms]
+    \label{lem:periodic_diag_channel_map_properties}
+    \lean{MPSTensor.diagChannelMap_mul,
+        MPSTensor.diagChannelMap_pow,
+        MPSTensor.diagChannelMap_isTracePreservingMap,
+        MPSTensor.diagChannelMap_isChannel,
+        MPSTensor.choiRank_diagChannelMap,
+        MPSTensor.diagChannelMap_not_isPositiveMap_of_neg,
+        MPSTensor.diagChannelMap_posDef_of_entry_pos,
+        MPSTensor.diagChannelMap_isPrimitive_and_irreducible_of_pow_entry_pos}
+    \leanok
+    \uses{def:periodic_diag_channel_map}
+    Let $R,S\in M_D(\R)$.
+    \begin{enumerate}
+        \item Multiplicativity: $\mathcal F_{RS}=\mathcal F_R\circ\mathcal F_S$,
+              and $\mathcal F_{R^n}=\mathcal F_R^n$ for every $n>0$.
+        \item Trace preservation and channels: if every column of $R$ sums to
+              one, then $\mathcal F_R$ is trace preserving; if in addition $R$ is
+              entrywise nonnegative, then $\mathcal F_R$ is a channel.
+        \item Choi rank: if $D>0$ and $R$ is entrywise nonnegative, then
+              $\rank C_{\mathcal F_R}$ equals the number of nonzero entries of
+              $R$.
+        \item Positivity obstruction: if $R_{ab}<0$ for some $a,b$, then
+              $\mathcal F_R$ is not positive.
+        \item Primitivity: if $D>0$ and every entry of $R$ is strictly
+              positive, then $\mathcal F_R(\rho)>0$ for every density matrix
+              $\rho\in\MD$. Consequently, if $R$ is entrywise nonnegative with
+              column sums equal to one and $R^n$ is entrywise strictly positive
+              for some $n>0$, then $\mathcal F_R$ is both primitive and
+              irreducible.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:periodic_diag_channel_map}
+    Multiplicativity and trace preservation follow directly from
+    Definition~\ref{def:periodic_diag_channel_map} by swapping finite sums.
+    When $R$ is entrywise nonnegative, $\mathcal F_R$ admits the Kraus family
+    $\{\sqrt{R_{ij}}E_{ij}\}_{i,j}$, so it is completely positive and its
+    Choi matrix is diagonal with nonzero entries corresponding to nonzero
+    entries of $R$~\cite{QICLean2026Blueprint}, giving the Choi-rank formula.
+    If $R_{ab}<0$, evaluating $\mathcal F_R$ on the positive semidefinite
+    matrix unit $E_{bb}$ gives diagonal entry $R_{ab}<0$, refuting positivity.
+    If every entry of $R$ is strictly positive and $\rho$ is a density matrix,
+    then some diagonal entry of $\rho$ is strictly positive, so every diagonal
+    entry of $\mathcal F_R(\rho)$ is strictly positive. When $R^n$ is entrywise
+    strictly positive, $\mathcal F_R^n=\mathcal F_{R^n}$ maps every density
+    matrix into the positive definite cone, so Wolf's primitivity
+    characterization~\cite[Theorem~6.7]{Wolf2012Quantum} yields primitivity
+    and irreducibility of $\mathcal F_R$.
+\end{proof}
+
+\begin{lemma}[Anticommuting second-order perturbation identity]
+    \label{lem:periodic_anticommuting_second_order_perturbation}
+    \lean{MPSTensor.sq_add_smul_of_anticommute,
+        MPSTensor.channel_sq_add_smul_of_anticommute}
+    \leanok
+    Let $\mathcal A$ be an algebra over a commutative semiring, and let
+    $F,H,E\in\mathcal A$ satisfy $F^2=E$ and $FH+HF=0$. Then for every scalar
+    $t$,
+    \begin{align}
+        (F+tH)^2 & =E+t^2H^2.
+        \notag
+    \end{align}
+    In particular, for complex-linear endomorphisms $\mathcal F,H,\E$ of $\MD$
+    with $\mathcal F^2=\E$ and $\mathcal F H+H\mathcal F=0$, one has
+    $(\mathcal F+tH)^2=\E+t^2H^2$ for every $t\in\R$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Expanding the square yields
+    $(F+tH)^2=F^2+t(FH+HF)+t^2H^2=E+t^2H^2$. The specialization to
+    $\End_{\C}(\MD)$ applies this identity to the scalar $t\in\R\subseteq\C$.
+\end{proof}
+
+\begin{lemma}[Multi-block failure of trace-preservation rigidity for CP roots]
+    \label{lem:periodic_multiblock_trace_rigidity_counterexample}
+    \lean{MPSTensor.TraceRigidityCounterexample.rootKraus,
+        MPSTensor.TraceRigidityCounterexample.rootMap,
+        MPSTensor.TraceRigidityCounterexample.identityTarget,
+        MPSTensor.TraceRigidityCounterexample.rootKraus_sq,
+        MPSTensor.TraceRigidityCounterexample.rootMap_sq,
+        MPSTensor.TraceRigidityCounterexample.trace_rootMap_single_zero,
+        MPSTensor.TraceRigidityCounterexample.identityTarget_irreducibleForm,
+        MPSTensor.multiBlock_root_trace_rigidity_counterexample}
+    \leanok
+    \uses{def:irreducible_form}
+    Let $B=(I_2)$ be the one-letter identity tensor on $\MN{2}$, and define
+    \begin{align}
+        K             & =\begin{pmatrix}0 & 2 \\ 1/2 & 0\end{pmatrix}, &
+        \mathcal F(X) & =KXK^\dagger.
+        \notag
+    \end{align}
+    Then $B$ admits a two-block irreducible form with unit weights and has
+    identity transfer channel $\E_B=\id_{\MN{2}}$, while $\mathcal F$ is a
+    completely positive map satisfying $K^2=I_2$ and $\mathcal F^2=\E_B$ that
+    fails trace preservation: $\tr\mathcal F(E_{00})=1/4\neq 1$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:bond_dimension_one_identity_transfer_normal}
+    By Lemma~\ref{lem:bond_dimension_one_identity_transfer_normal}, the
+    one-dimensional identity block $(1)$ is normal and hence period one. Taking
+    two copies with unit weights reproduces the matrix-product vectors of $B$,
+    so $B$ is in irreducible form with transfer channel $\id_{\MN{2}}$. Direct
+    matrix multiplication gives $K^2=I_2$, whence $(K^\dagger)^2=I_2$ and
+    $\mathcal F^2(X)=K^2X(K^\dagger)^2=X$. Evaluating at $E_{00}$ gives
+    $\mathcal F(E_{00})=\tfrac{1}{4}E_{11}$, whose trace is $1/4\neq 1$.
+\end{proof}
+
+\begin{lemma}[Nilpotent zero-eigenspace deletion breaks positivity]
+    \label{lem:periodic_nilpotent_deletion_positivity_obstruction}
+    \lean{MPSTensor.NilpotentDeletionCounterexample.vecU,
+        MPSTensor.NilpotentDeletionCounterexample.vecV,
+        MPSTensor.NilpotentDeletionCounterexample.matP,
+        MPSTensor.NilpotentDeletionCounterexample.matQ,
+        MPSTensor.NilpotentDeletionCounterexample.matN,
+        MPSTensor.NilpotentDeletionCounterexample.rootChannel,
+        MPSTensor.NilpotentDeletionCounterexample.deletedMap,
+        MPSTensor.NilpotentDeletionCounterexample.nilpotentPart,
+        MPSTensor.NilpotentDeletionCounterexample.squareChannel,
+        MPSTensor.NilpotentDeletionCounterexample.matrix_identities,
+        MPSTensor.nilpotent_deletion_positivity_obstruction}
+    \leanok
+    \uses{def:periodic_diag_channel_map}
+    Indexing rows and columns by $0,1,2,3$, let
+    $u=(2,1,2,-5)^{\mathsf T}$, $v=(3,7,-9,-1)^{\mathsf T}$,
+    $N=uv^{\mathsf T}/120$, and
+    \begin{align}
+        P & =\frac{1}{60}\begin{pmatrix}
+                             21 & 1  & 21 & 17 \\
+                             15 & 29 & 3  & 13 \\
+                             18 & 22 & 6  & 14 \\
+                             6  & 8  & 30 & 16
+                         \end{pmatrix}, &
+        Q & =\frac{1}{40}\begin{pmatrix}
+                             12 & -4 & 20 & 12 \\
+                             9  & 17 & 5  & 9  \\
+                             10 & 10 & 10 & 10 \\
+                             9  & 17 & 5  & 9
+                         \end{pmatrix}.
+        \notag
+    \end{align}
+    Then $P=Q+N$, $N^2=QN=NQ=0$, $Q(Q-I)(5Q-I)=0$, and $P^2=Q^2$. Setting
+    $\mathcal F=\mathcal F_P$, $\mathcal E=\mathcal F^2$,
+    $\mathcal G=\mathcal F_Q$, and $\mathcal N=\mathcal F_N$ on $\MN{4}$, the
+    following hold:
+    \begin{enumerate}
+        \item $\mathcal F$ is a primitive irreducible channel sending every
+              density matrix to a positive definite matrix, and both
+              $\mathcal F$ and $\mathcal E$ have Choi rank $16$.
+        \item $\mathcal E$ has semisimple zero eigenspace
+              ($\ker\mathcal E^2=\ker\mathcal E$), $\mathcal F=\mathcal G+\mathcal N$
+              with $\mathcal N\neq 0$ and $\mathcal N^2=0$, $\mathcal G$ vanishes
+              on $\ker\mathcal E$, and $\mathcal G$ agrees with $\mathcal F$ on
+              $\range\mathcal E$.
+        \item $\mathcal G^2=\mathcal E$ and $\mathcal G$ is trace preserving,
+              yet $(\mathcal G(E_{11}))_{00}=-1/10<0$, so $\mathcal G$ is not a
+              positive map.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_diag_channel_map_properties}
+    Scaling by $120$ reduces $P=Q+N$, $N^2=QN=NQ=0$, and $Q(Q-I)(5Q-I)=0$ to
+    exact integer matrix identities, and expanding $(Q+N)^2$ gives $P^2=Q^2$.
+    Since $P$ and $P^2$ are entrywise strictly positive with unit column sums,
+    Lemma~\ref{lem:periodic_diag_channel_map_properties} implies that
+    $\mathcal F$ is a primitive irreducible channel mapping every density
+    matrix into the positive definite cone, that
+    $\rank C_{\mathcal F}=\rank C_{\mathcal E}=16$, that $\mathcal G^2=\mathcal E$
+    and $\mathcal N^2=0$, and that $\mathcal G$ is trace preserving because $Q$
+    has unit column sums. The polynomial $Q(Q-I)(5Q-I)=0$ rewrites as
+    $Q=6Q^2-5Q^3$, so $\mathcal G=6\mathcal G^2-5\mathcal G^3$, which shows
+    that $\mathcal G^2(X)=0$ implies $\mathcal G(X)=0$. Applying this twice
+    gives $\ker\mathcal E^2=\ker\mathcal E$ and $\ker\mathcal E\subseteq\ker\mathcal G$.
+    Since $NQ=0$, we have $\mathcal N\mathcal E=\mathcal N\mathcal G^2=0$, so
+    $\mathcal G$ agrees with $\mathcal F=\mathcal G+\mathcal N$ on
+    $\range\mathcal E$, while $\mathcal N(E_{00})_{00}=1/20\neq 0$ shows
+    $\mathcal N\neq 0$. Finally, $Q_{01}=-1/10<0$ gives
+    $(\mathcal G(E_{11}))_{00}=-1/10$, so
+    Lemma~\ref{lem:periodic_diag_channel_map_properties} shows that
+    $\mathcal G$ is not positive.
+\end{proof}
+
+\begin{lemma}[Primitive self-loop rank decrease with unequal reset states]
+    \label{lem:periodic_primitive_self_loop_rank_reduction}
+    \lean{MPSTensor.PrimitiveSelfLoopFamily.sector9,
+        MPSTensor.PrimitiveSelfLoopFamily.subIdx,
+        MPSTensor.PrimitiveSelfLoopFamily.coupledRootMatrix,
+        MPSTensor.PrimitiveSelfLoopFamily.rootMatrix,
+        MPSTensor.PrimitiveSelfLoopFamily.squareMatrix,
+        MPSTensor.PrimitiveSelfLoopFamily.coupledRootMatrix_sq,
+        MPSTensor.PrimitiveSelfLoopFamily.rootMatrix_pow_eight_pos,
+        MPSTensor.PrimitiveSelfLoopFamily.choiRank_rootMatrix,
+        MPSTensor.PrimitiveSelfLoopFamily.choiRank_squareMatrix,
+        MPSTensor.primitive_selfLoop_rank_reduction}
+    \leanok
+    \uses{def:periodic_diag_channel_map,def:periodic_tensor,def:irreducible_form,def:p_refinable}
+    Partition $\{0,\ldots,8\}$ into five sectors of sizes $(1,3,3,1,1)$. Let
+    $a,b\in\R^3$ be strictly positive probability vectors and let $p\in(0,1)$.
+    For any column-stochastic $M\in M_3(\R)$, let $R(a,p,M)\in M_9(\R)$ act on
+    the sectors by sending sector~$0$ to $a$ in sector~$1$, sector~$1$ to
+    sector~$2$ via $M$, sector~$2$ to sector~$3$, sector~$3$ to sector~$4$,
+    and sector~$4$ to sector~$0$ with weight $1-p$ and to itself with weight
+    $p$. Set $R=R(a,p,b\mathbf 1^{\mathsf T})$ and $\mathcal F=\mathcal F_R$.
+    Then:
+    \begin{enumerate}
+        \item $R^8$ is entrywise strictly positive, so both $\mathcal F$ and
+              $\mathcal F^2$ are primitive channels, with
+              $\rank C_{\mathcal F}=18$ and $\rank C_{\mathcal F^2}=16$.
+        \item There is a $16$-letter period-one tensor $B$ on $\C^9$, admitting
+              a one-block irreducible form, with $\E_B=\mathcal F^2$, so that
+              $\mathcal F$ is a primitive channel square root of $\E_B$ admitting
+              no Kraus representation with at most $16$ operators.
+        \item There is an alternative channel $\mathcal G=\mathcal F_{R(a,p,M)}$
+              satisfying $\E_B=\mathcal G^2$ and $\rank C_{\mathcal G}\le 14$,
+              and consequently $B$ is $2$-refinable.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_diag_channel_map_properties,thm:periodic_refinement_from_bounded_root}
+    Every basis state reaches sector~$4$ in four transitions of $R$ (remaining
+    at sector~$4$ via the self-loop), and from sector~$4$ reaches every basis
+    state in four transitions, so every entry of $R^8=R^4R^4$ is strictly
+    positive. By Lemma~\ref{lem:periodic_diag_channel_map_properties}, both
+    $\mathcal F$ and $\mathcal F^2=\mathcal F_{R^2}$ (whose fourth power is
+    $\mathcal F_{R^8}$) are primitive irreducible channels. Direct
+    multiplication shows that $R(a,p,M)^2$ depends on $M$ only through its
+    column sums and the image $Ma$, so whenever $M$ is column-stochastic with
+    $Ma=b$, the matrix $R(a,p,M)^2$ equals the closed-form $16$-entry support
+    matrix of $R^2$. Counting nonzero entries via
+    Lemma~\ref{lem:periodic_diag_channel_map_properties} yields
+    $\rank C_{\mathcal F}=18$ and $\rank C_{\mathcal F^2}=16$, ruling out any
+    Kraus representation of $\mathcal F$ of size at most $16$. Choosing a
+    minimal $16$-operator Kraus family for $\mathcal F^2$ produces a
+    left-canonical primitive tensor $B$ of period one, hence a one-block
+    irreducible form with $\E_B=\mathcal F^2$. Finally, sparse probability
+    coupling~\cite{QICLean2026Blueprint} yields a nonnegative coupling of $a$
+    and $b$ supported on at most $3+3-1=5$ pairs; normalizing columns by $a$
+    produces a column-stochastic $M\in M_3(\R)$ with $Ma=b$ and at most $5$
+    nonzero entries. Thus $\mathcal G=\mathcal F_{R(a,p,M)}$ is a channel with
+    $\mathcal G^2=\mathcal F^2=\E_B$ and
+    $\rank C_{\mathcal G}\le 9+5=14\le 16$, so
+    Lemma~\ref{thm:periodic_refinement_from_bounded_root} proves that $B$ is
+    $2$-refinable.
+\end{proof}
+
 \begin{remark}
     Lemmas~\ref{lem:periodic_refinement_unital_root},
     \ref{lem:periodic_refinement_irreducible_unital_transfer},
     \ref{lem:periodic_refinement_projected_semigroup}, and
     \ref{lem:periodic_refinement_supported_choi_direction} establish the
     converse of \cite[Theorem~4.1]{DeLasCuevas2017Irreducible} under explicit
-    structural hypotheses on the transfer map or on a supplied root. The
+    structural hypotheses on the transfer map or on a supplied root. In the
+    opposite direction,
+    Lemmas~\ref{lem:periodic_anticommuting_second_order_perturbation},
+    \ref{lem:periodic_multiblock_trace_rigidity_counterexample},
+    \ref{lem:periodic_nilpotent_deletion_positivity_obstruction}, and
+    \ref{lem:periodic_primitive_self_loop_rank_reduction} record the quadratic
+    obstruction to tangent deformations, the failure of trace-preservation
+    rigidity for multi-block targets, the failure of positivity under nilpotent
+    zero-eigenspace deletion, and the persistence of rank-reducing alternative
+    roots for primitive unequal-reset families. The
     underlying channel-root rank bounds, irreducible-power rigidity theorems,
     sparse positive-marginal couplings, connected word-space and orthogonal
     noise decompositions, isolated- and coupled-corner perturbations, and

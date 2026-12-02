@@ -973,7 +973,13 @@ note.
   conditional forward/bundled theorems are retired. This forward gap is
   resolved; the converse root-selection gap below remains open.
 - `dccsp17_root_kraus_rank_thm41.tex` records the Kraus-rank step that the
-  converse implication of Theorem 4.1 uses without proof.
+  converse implication of Theorem 4.1 uses without proof. Its four concrete
+  obstructions (anticommuting quadratic perturbation, multi-block
+  trace-rigidity counterexample, nilpotent zero-eigenspace deletion breaking
+  positivity, and the primitive `(1, 3, 3, 1, 1)` self-loop rank-18/16/≤14
+  family) are formalized in
+  `TNLean/MPS/FundamentalTheorem/Refinement/NilpotentDeletionObstruction.lean`,
+  while the unrestricted singular nonunital root-selection bound remains open.
 - `dccsp17_orbit_phase_wraparound.tex` (local correction) records that the
   telescoping product of local phases in the proof of Theorem 4.1 fails as
   printed at the wraparound representative `k_u = q - 1`, where
