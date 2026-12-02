@@ -107,27 +107,41 @@ removes the spectral conditioning hypothesis at every fixed bond bound.
     $R^2=I$ and $R^\dagger=R$.
 \end{proof}
 
-% The structural subcase arguments immediately below are mathematical proofs.
-% The general exact circuit theorem at the end of this section is formalized.
 \begin{lemma}[Two-operator simultaneous singular-value decomposition]
     \label{lem:mpu_two_operator_svd}
+    \lean{Matrix.exists_unitary_diagonal_of_isHermitian_commute_unitary, Matrix.exists_simultaneous_svd_of_two_kraus}
+    \leanok
     Let square complex matrices $E,F$ satisfy
     $E^\dagger E+F^\dagger F=EE^\dagger+FF^\dagger=I$.
     There are unitaries $L,R$ and diagonal matrices $D_E,D_F$ with
     $E=LD_ER$ and $F=LD_FR$.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:mpu_two_kraus_polar}
-    For $H=E^\dagger E$, unitary polar extensions
-    $E=V\sqrt H$ and $F=W\sqrt{I-H}$ exist.
-    The second normalization gives $VHV^\dagger=WHW^\dagger$.
-    Thus $V^\dagger W$ commutes with $H$, and diagonalizing both on the
-    eigenspaces of $H$ produces left and right bases that give the
-    simultaneous singular-value decomposition.
+    By Lemma~\ref{thm:mpu_two_kraus_polar}, there exist unitaries $V,W$
+    with $E=V\sqrt{E^\dagger E}$, $F=W\sqrt{F^\dagger F}$, and
+    $H=E^\dagger E$ commuting with the unitary $Q=V^\dagger W$.
+    Write $Q=Q_{\mathrm{re}}+iQ_{\mathrm{im}}$ with Hermitian parts
+    $Q_{\mathrm{re}}=(Q+Q^\dagger)/2$ and
+    $Q_{\mathrm{im}}=i(Q^\dagger-Q)/2$. Since $H$ commutes with $Q$ and
+    $Q^\dagger$, and $Q$ commutes with $Q^\dagger$, the three Hermitian
+    matrices $H,Q_{\mathrm{re}},Q_{\mathrm{im}}$ pairwise commute and are
+    simultaneously diagonalized by a unitary $S$, giving
+    $H=S\operatorname{diag}(h_j)S^\dagger$ and
+    $Q=S\operatorname{diag}(q_j)S^\dagger$. Because $H$ and
+    $F^\dagger F=I-H$ are positive semidefinite, $0\leq h_j\leq1$, and
+    uniqueness of positive square roots yields
+    $\sqrt H=S\operatorname{diag}(\sqrt{h_j})S^\dagger$ and
+    $\sqrt{I-H}=S\operatorname{diag}(\sqrt{1-h_j})S^\dagger$. Taking
+    $L=VS$, $R=S^\dagger$, $D_E=\operatorname{diag}(\sqrt{h_j})$, and
+    $D_F=\operatorname{diag}(q_j\sqrt{1-h_j})$ gives $E=LD_ER$ and
+    $F=VQ\sqrt{I-H}=LD_FR$.
 \end{proof}
 
 \begin{lemma}[Two controlled sectors in the Schmidt spaces]
     \label{lem:mpu_two_schmidt_sectors}
+    \lean{Matrix.exists_local_unitary_diagonal_of_operatorSchmidtRank_two, Matrix.exists_two_projective_row_or_col_types_of_rank_le_two, Matrix.HasTwoControlledSectors, Matrix.exists_two_controlled_sectors_of_operatorSchmidtRank_two}
+    \leanok
     Let $U$ be a bipartite unitary of operator Schmidt rank two.
     After possibly interchanging the factors, there are unitaries
     $A_0,A_1$ and matrices $B_0,B_1$ such that
@@ -137,22 +151,41 @@ removes the spectral conditioning hypothesis at every fixed bond bound.
     The $A_s$ belong to the first Schmidt space of $U$ and the
     $B_\pm$ to the second.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{lem:mpu_two_operator_svd}
-    In a Hilbert--Schmidt orthogonal Schmidt decomposition, normalizing
-    one pair and tracing the two unitary identities of
-    $U$ gives the hypotheses of Lemma~\ref{lem:mpu_two_operator_svd}
-    for the opposite pair, and the same argument on the other side shows that $U$ is
-    equivalent under local left and right unitary multiplication to
-    a diagonal operator with a unit-modulus coefficient matrix of rank two.
-    The circle--line argument of~\cite[Lemma~3]{RankTwoMPUCircuits2026}
-    gives two projective row types or two
-    projective column types. This expresses the diagonal operator as
-    two controlled phase terms. Restoring the local factors gives the
-    claimed decomposition; $R$ is unitarily conjugate to the difference
-    of the two complementary sector projections. The two factor pairs
-    are independent, so they span the original Schmidt spaces.
+    Choose a Hilbert--Schmidt orthogonal basis $B_0,B_1$ of the second
+    Schmidt space normalized to
+    $\operatorname{Tr}(B_s^\dagger B_t)=d_B\delta_{st}$, and expand
+    $U=A_0\otimes B_0+A_1\otimes B_1$. Taking the right partial trace of
+    $U^\dagger U=I$ and $UU^\dagger=I$ gives the hypotheses of
+    Lemma~\ref{lem:mpu_two_operator_svd} for $A_0,A_1$, yielding local
+    unitaries $L_A,R_A$ that simultaneously diagonalize $A_0,A_1$ and
+    hence the first Schmidt space. Applying the same argument after
+    interchanging the two factors gives local unitaries $L_B,R_B$ that
+    simultaneously diagonalize the second Schmidt space, so
+    $U=(L_A\otimes L_B)\operatorname{diag}(M)(R_A\otimes R_B)$ with
+    $|M_{ij}|=1$ by unitarity and $\operatorname{rank}M=2$ by local
+    unitary invariance of operator Schmidt rank. By the circle--line
+    dichotomy of~\cite[Lemma~3]{RankTwoMPUCircuits2026}, either the rows
+    or the columns of $M$ fall into at most two projective types with
+    unit-modulus representatives and scalings, since three distinct
+    unit-circle ratios eliminate cross terms via a quadratic identity.
+    In the column-type case $M_{ij}=c_{q(j),i}h_j$ (and in the row-type
+    case after swapping the factors and transposing $M$), setting
+    $A_s=L_A\operatorname{diag}(c_s)R_A$ and
+    $B_s=L_B\operatorname{diag}(h)P_sR_B$ for complementary diagonal
+    projections $P_0,P_1$ yields $U=A_0\otimes B_0+A_1\otimes B_1$,
+    unitary $A_s$ and $B_\pm$, and Hermitian involution
+    $R=B_+^\dagger B_-=R_B^\dagger(P_0-P_1)R_B$. Because $U$ has
+    operator Schmidt rank two, the spans of $\{A_0,A_1\}$ and
+    $\{B_0,B_1\}$ contain and match the dimensions of the first and
+    second Schmidt spaces, placing $A_s$ in the first and $B_\pm$ in the
+    second.
 \end{proof}
+
+% The recursive rank-two exact circuit theorem immediately below is a
+% mathematical proof; the general exact circuit theorem at the end of this
+% section is formalized.
 
 \begin{lemma}[Exact circuits at cut rank two]
     \label{thm:mpu_rank_two_exact_circuits}

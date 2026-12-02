@@ -4580,3 +4580,25 @@ and high-probability Borel-event Ritz extraction of the ALVV low-density merge t
 | `TNLean.MPS.AreaLaw.ALVV.HasLDCanonicalTreeHighProbOutput C Cr K m etaLD w x v Eoff Φ h0 hq` | Full canonical merge tree (`HasLDCanonicalTreeWithExplicitRef`, preserving the canonical root `S0` and node-count formula `count = D⁶ s³`) specialized at `β = 1 / L²` (`L ≥ 2`) to give `μ.real Good > 1 - 1 / L`, `HasLDRefinedBondBounds`, and per-sample `HasLDRefinedRitzOutput` | Theorem 6.3 (`t:alg2`, lines 1869--1880). Proved by `exists_physical_ld_canonical_tree_output_high_prob` (exact margin `w = μ / (3 (⌈log₂ L⌉ + 1))`) and `exists_physical_ld_canonical_tree_output_source_buffer_high_prob` (source buffer `w = μ / (3 log L)`). Scope restrictions (modified tree, fixed bandwidth, running time) remain recorded in `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and `docs/paper-gaps/alvv16_approximation_parameters.tex`. |
 | `TNLean.MPS.AreaLaw.ALVV.HasLDPrintedNodeTreeWithExplicitRef C K m etaLD w Φ h0 hq P` | Single-base (`D = (4 m ℓ²)^{44 ℓ}`) canonical low-density merge tree with explicit uniform tree reference bond `Dref = rG² · ⌊exp Etree⌋`, unconditional printed node dimension bound `count = D^c s ≤ D s²` (`c = ⌈log_D s⌉₊ ≥ 1`), Borel success event `Good` (`μ(Goodᶜ) ≤ (L - 1) β`, `μ(Good) ≥ 1 - (L - 1) β`), and post-tree clause `P` | Theorems `t:alg1` and `t:aisgapless` (lines 1027--1041, 1777--1817). Constructed by `exists_physical_ld_canonical_printed_node_tree_failure_le`, `exists_physical_ld_printed_node_tree_output`, and `exists_physical_ld_printed_node_tree_output_exact_margin`, eliminating the cubic `D⁶ s³` node overhead of `HasLDCanonicalTreeWithExplicitRef`. Retained scope restrictions (modified tree, fixed bandwidth, extra buffer level, literal `Generate`, and running time) are recorded in `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and `docs/paper-gaps/alvv16_approximation_parameters.tex`. |
 | `TNLean.MPS.AreaLaw.ALVV.HasLDPrintedNodeTreeHighProbOutput C Cr K m etaLD w x v Eoff Φ h0 hq` | Full single-base printed-node merge tree (`HasLDPrintedNodeTreeWithExplicitRef`, preserving the canonical root `S0` and printed node-count envelope `count = D^c s ≤ D s²`) specialized at `β = 1 / L²` (`L ≥ 2`) to give `μ.real Good > 1 - 1 / L`, `HasLDRefinedBondBounds` with deterministic refinement bond envelope `M₀ = D s²`, and per-sample `HasLDRefinedRitzOutput` | Theorem 6.3 (`t:alg2`, lines 1869--1880). Proved by `exists_physical_ld_printed_node_tree_output_high_prob` (exact margin `w = μ / (3 (⌈log₂ L⌉ + 1))`) and `exists_physical_ld_printed_node_tree_output_source_buffer_high_prob` (source buffer `w = μ / (3 log L)`). Uses exact-margin state count `dim G(η_LD - μ)` and shares the retained buffer, fixed-bandwidth, literal-`Generate`, and running-time restrictions recorded in `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and `docs/paper-gaps/alvv16_approximation_parameters.tex`. |
+
+## Rank-two matrix product unitary circuits
+
+### `Matrix.HasTwoControlledSectors`
+
+- **Declaration:** `Matrix.HasTwoControlledSectors U`, for a bipartite complex
+  matrix `U : Matrix (m × n) (m × n) ℂ`.
+- **Defined in:** `TNLean/MPS/MPU/Circuit/Gates/RankTwoSchmidtSectors.lean`.
+- **Meaning:** there exist unitaries $A_0, A_1 \in U(m)$ in the first Schmidt
+  space `operatorBlockSpan (U.reindex (Equiv.prodComm m n) (Equiv.prodComm m n))`
+  and matrices $B_0, B_1$ on $n$ such that $U = A_0 \otimes B_0 + A_1 \otimes B_1$,
+  $B_\pm = B_0 \pm B_1 \in U(n)$ belong to `operatorBlockSpan U`, and
+  $R = B_+^\dagger B_-$ is a Hermitian involution ($R^\dagger = R$, $R^2 = I$).
+- **Source:** `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Lemma
+  `lem:two-sectors`; blueprint `lem:mpu_two_schmidt_sectors`.
+- **Sanctioned bridge:**
+  `Matrix.exists_two_controlled_sectors_of_operatorSchmidtRank_two` establishes
+  `HasTwoControlledSectors U ∨ HasTwoControlledSectors (U.reindex (Equiv.prodComm m n) (Equiv.prodComm m n))`
+  for every bipartite unitary `U` with `operatorSchmidtRank U = 2`.
+- **Caveat:** the predicate fixes the controlling (involution) factor on the
+  second subsystem; the rank-two bipartite unitary theorem holds up to possibly
+  interchanging the two factors.
