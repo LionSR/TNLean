@@ -817,3 +817,551 @@ one-particle upper bound rules out any uniform positive gap.
     gap $\gamma$ by $\Delta_N^{\mathrm{open},1}(q)=1-\cos(\pi/N)\to0$, forcing
     $\gamma\le0$.
 \end{proof}
+
+\subsection{Multi-Species PVBS Model, Ground Space, and Periodic Obstructions}
+\label{sec:pvbs_multi_species}
+
+We now formalize the general $n$-species PVBS model of
+\cite[Section~II, equations~(1)--(8)]{BachmannNachtergaele2012PVBS} on the local
+space $\mathbb C^{n+1}$ spanned by the vacuum $\ket{0}$ and particle species
+$\ket{1},\ldots,\ket{n}$, with complex hopping parameters
+$\vec q=(q_1,\ldots,q_n)\in\mathbb C^n$ and unitary exchange phases
+$\eta=(\eta_{ij})_{1\le i,j\le n}$. The development establishes the exact
+two-site orthogonal projector, its $n=1$ recovery, conservation of every
+species-number operator $\mathcal N_i$, the exact periodic and open-chain
+one-particle dispersions together with critical gaplessness whenever
+$\exists i,\,|q_i|=1$, the exact $2^n$-dimensional open-chain ground space
+($N\ge n$, $\forall i,\,q_i\ne0$), and two sharp multi-species periodic
+obstructions separating $n\ge2$ from $n=1$: vacuum non-uniqueness on small
+rings $2\le N\le n$ and a bound-pair refutation of the linear-in-$\mathcal N$
+periodic lower bound on rings $N\ge3$. As recorded
+in~\cite{gap:bn12_pvbs_periodic_gap}, only the multi-particle ($k\ge2$) uniform
+thermodynamic spectral gap for $n\ge2$ remains open.
+
+\begin{definition}[Multi-species PVBS exchange phases, projector, and Hamiltonians]
+    \label{def:pvbs_multi_model}
+    \lean{MPSTensor.IsPVBSExchangePhase,
+        MPSTensor.isPVBSExchangePhase_one,
+        MPSTensor.pvbsMultiExtParam,
+        MPSTensor.pvbsMultiExtPhase,
+        MPSTensor.pvbsMultiTwoSiteGroundSpace,
+        MPSTensor.pvbsMultiLocalMatrix,
+        MPSTensor.pvbsLocalStep,
+        MPSTensor.pvbsMultiRingInteraction,
+        MPSTensor.pvbsMultiOpenInteraction,
+        MPSTensor.pvbsSpeciesNumberMatrix,
+        MPSTensor.pvbsTotalNumberMatrix}
+    \leanok
+    Fix $n\in\mathbb N$ and $\vec q\in\mathbb C^n$. A matrix
+    $\eta=(\eta_{ij})_{1\le i,j\le n}\in M_n(\mathbb C)$ is an admissible
+    exchange-phase matrix if for all $i,j\in\{1,\ldots,n\}$,
+    \begin{align}
+        |\eta_{ij}| & =1,
+        \label{eq:pvbs_multi_phase_norm}
+        \\
+        \eta_{ji}   & =\overline{\eta_{ij}},
+        \label{eq:pvbs_multi_phase_conj}
+        \\
+        \eta_{ii}   & =1.
+        \label{eq:pvbs_multi_phase_diag}
+    \end{align}
+    In particular, the bosonic choice $\eta_{ij}=1$ is admissible. Extend
+    $\vec q$ and $\eta$ to $\{0,1,\ldots,n\}$ by setting $\tilde q_0=1$,
+    $\tilde q_i=q_i$, $\tilde\eta_{0,b}=\tilde\eta_{a,0}=1$, and
+    $\tilde\eta_{i,j}=\eta_{ij}$ for $i,j\ge1$. The two-site ground subspace is
+    \begin{align}
+        \mathcal G_{\vec q,\eta}^{(2)}
+         & =\operatorname{span}\bigl\{\ket{0,0}\bigr\}
+        +\operatorname{span}\bigl\{\tilde q_b\ket{a,b}
+        +\tilde\eta_{ab}\tilde q_a\ket{b,a}:0\le a<b\le n\bigr\},
+        \label{eq:pvbs_multi_two_site_ground}
+    \end{align}
+    which coincides with
+    $\operatorname{span}\{\ket{0,0},\ket{i,0}+q_i\ket{0,i},
+        q_j\ket{i,j}+\eta_{ij}q_i\ket{j,i}\ (1\le i<j\le n)\}$.
+    The local interaction $h_{\vec q,\eta}$ is the orthogonal projection onto
+    $(\mathcal G_{\vec q,\eta}^{(2)})^\perp$ on $\ell^2(\{0,\ldots,n\}^2)$.
+    Summing $h_{\vec q,\eta}$ over the $N$ cyclic nearest-neighbour bonds
+    $(k,k+1\bmod N)$ defines the periodic Hamiltonian
+    $H^{\mathrm{ring}}_{\vec q,\eta,N}$, and summing over the $N-1$
+    nonwrapping bonds $(k,k+1)$ defines the open-chain Hamiltonian
+    $H^{\mathrm{open}}_{\vec q,\eta,N}$. On $\ell^2(\{0,\ldots,n\}^N)$, the
+    species-number operators $\mathcal N_i$ ($1\le i\le n$) and total
+    particle-number operator $\mathcal N$ act diagonally by
+    \begin{align}
+        (\mathcal N_i v)(\sigma)
+         & =\bigl|\{x:\sigma_x=i\}\bigr|\,v(\sigma),
+        \label{eq:pvbs_multi_species_number}
+        \\
+        (\mathcal N v)(\sigma)
+         & =\bigl|\{x:\sigma_x\ne0\}\bigr|\,v(\sigma).
+        \label{eq:pvbs_multi_total_number}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Closed-form multi-species projector, $n=1$ recovery, and conservation]
+    \label{lem:pvbs_multi_local_and_conservation}
+    \lean{MPSTensor.isStarProjection_pvbsMultiLocalMatrix,
+        MPSTensor.posSemidef_pvbsMultiLocalMatrix,
+        MPSTensor.pvbsMultiLocalMatrix_mulVec_apply,
+        MPSTensor.toEuclideanLin_pvbsMultiRingInteraction_term_apply,
+        MPSTensor.toEuclideanLin_pvbsMultiOpenInteraction_term_apply,
+        MPSTensor.commute_pvbsMultiLocalMatrix_speciesNumber,
+        MPSTensor.commute_pvbsMultiRingInteraction_hamiltonian_speciesNumber,
+        MPSTensor.commute_pvbsMultiOpenInteraction_hamiltonian_speciesNumber,
+        MPSTensor.pvbsMultiLocalMatrix_one_eq_parentInteraction}
+    \leanok
+    \uses{def:pvbs_multi_model,def:pvbs_tensor,def:parent_interaction}
+    Let $\vec q\in\mathbb C^n$ and let $\eta$ be an admissible exchange-phase
+    matrix.
+    \begin{enumerate}
+        \item The matrix $h_{\vec q,\eta}$ is a Hermitian orthogonal projection
+              and positive semidefinite. On every two-site vector
+              $v\in\ell^2(\{0,\ldots,n\}^2)$ and configuration $(a,b)$, its
+              action is given by $(h_{\vec q,\eta}v)(a,b)=S_{\vec q,\eta}(a,b,v(a,b),v(b,a))$,
+              where $S_{\vec q,\eta}(0,0,x,y)=0$, $S_{\vec q,\eta}(a,a,x,y)=x$
+              for $a\ne0$, $S_{\vec q,\eta}(a,b,x,y)=x$ whenever $a\ne b$ and
+              $|\tilde q_a|^2+|\tilde q_b|^2=0$, and otherwise for $a\ne b$,
+              \begin{align}
+                  S_{\vec q,\eta}(a,b,x,y)
+                   & =\frac{|\tilde q_a|^2 x
+                      -\tilde\eta_{ba}\overline{\tilde q_a}\tilde q_b y}
+                  {|\tilde q_a|^2+|\tilde q_b|^2}.
+                  \label{eq:pvbs_multi_local_step}
+              \end{align}
+        \item For every $N\ge2$, each cyclic bond term $h^{\mathrm{ring}}_k$
+              acts on site pair $(k,k+1\bmod N)$ by
+              $S_{\vec q,\eta}(\sigma_k,\sigma_{k+1\bmod N},v(\sigma),v(\sigma\circ\tau_{k,k+1\bmod N}))$,
+              and each open bond term $h^{\mathrm{open}}_k$ ($0\le k\le N-2$)
+              acts identically on $(k,k+1)$.
+        \item For every species $i\in\{1,\ldots,n\}$, the operator $\mathcal N_i$
+              commutes with $h_{\vec q,\eta}$, with $H^{\mathrm{ring}}_{\vec q,\eta,N}$
+              for every $N\ge2$, and with $H^{\mathrm{open}}_{\vec q,\eta,N}$
+              for every $N\in\mathbb N$:
+              \begin{align}
+                  \bigl[H^{\mathrm{ring}}_{\vec q,\eta,N},\mathcal N_i\bigr]
+                   & =0,
+                  \label{eq:pvbs_multi_ring_commute}
+                  \\
+                  \bigl[H^{\mathrm{open}}_{\vec q,\eta,N},\mathcal N_i\bigr]
+                   & =0.
+                  \label{eq:pvbs_multi_open_commute}
+              \end{align}
+        \item At $n=1$, $h_{(q_1),\eta}$ agrees identically with the one-species
+              canonical two-site parent interaction $h_{q_1}$:
+              \begin{align}
+                  h_{(q_1),\eta}
+                   & =h_{q_1}.
+                  \label{eq:pvbs_multi_n1_recovery}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_cyclic_geometry,lem:pvbs_complex_local_projector}
+    Since $h_{\vec q,\eta}$ is the matrix representation of the orthogonal
+    projection onto $(\mathcal G_{\vec q,\eta}^{(2)})^\perp$, it is a positive
+    semidefinite Hermitian projection. Define $w(a,b)=S_{\vec q,\eta}(a,b,v(a,b),v(b,a))$.
+    For $a\ne b$ with $D_{ab}=|\tilde q_a|^2+|\tilde q_b|^2>0$, setting
+    \begin{align*}
+        \alpha_{ab}
+         & =\frac{\overline{\tilde q_b}\,v(a,b)
+            +\tilde\eta_{ba}\overline{\tilde q_a}\,v(b,a)}{D_{ab}}
+    \end{align*}
+    and using $\tilde\eta_{ab}\tilde\eta_{ba}=1$ yields
+    \begin{align*}
+        v(a,b)-w(a,b)
+         & =\alpha_{ab}\tilde q_b,
+        \\
+        v(b,a)-w(b,a)
+         & =\alpha_{ab}\tilde\eta_{ab}\tilde q_a.
+    \end{align*}
+    Hence $w$ is orthogonal to $\ket{0,0}$ and to every pair generator
+    $\tilde q_b\ket{a,b}+\tilde\eta_{ab}\tilde q_a\ket{b,a}$, while
+    $v-w$ decomposes as a linear combination of $\ket{0,0}$ and those pair
+    generators, so $v-w\in\mathcal G_{\vec q,\eta}^{(2)}$. Uniqueness of
+    orthogonal projection gives $h_{\vec q,\eta}v=w$, proving
+    (\ref{eq:pvbs_multi_local_step}).
+
+    Placing $h_{\vec q,\eta}$ along cyclic and open nearest-neighbour windows
+    via Lemma~\ref{lem:pvbs_cyclic_geometry} gives the bond-term formulas.
+    Because a site transposition $\tau_{a,b}$ preserves the count of sites
+    carrying label~$i$, every local step $S_{\vec q,\eta}$ commutes with
+    multiplication by $|\{x:\sigma_x=i\}|$, giving
+    (\ref{eq:pvbs_multi_ring_commute}) and (\ref{eq:pvbs_multi_open_commute}).
+    When $n=1$ (or on configurations supported on $\{0,i\}$), $\tilde q_0=1$ and
+    $\tilde\eta_{0,i}=\tilde\eta_{i,0}=1$ reduce (\ref{eq:pvbs_multi_local_step})
+    to the one-species formula of Lemma~\ref{lem:pvbs_complex_local_projector},
+    establishing (\ref{eq:pvbs_multi_n1_recovery}).
+\end{proof}
+
+\begin{definition}[Single-species embedding and multi-species one-particle modes]
+    \label{def:pvbs_multi_single_species_modes}
+    \lean{MPSTensor.pvbsSpeciesEmbed,
+        MPSTensor.pvbsMultiOneParticle,
+        MPSTensor.pvbsMultiFourierMode,
+        MPSTensor.pvbsMultiOpenMode}
+    \leanok
+    \uses{def:pvbs_multi_model,def:pvbs_periodic_fourier_dispersion,def:pvbs_open_one_particle_operators}
+    For each species $i\in\{1,\ldots,n\}$ and system size $N\in\mathbb N$, the
+    single-species embedding
+    $J_i:\ell^2(\{0,1\}^N)\to\ell^2(\{0,\ldots,n\}^N)$ maps a one-species state
+    $v$ to the multi-species state supported on $\{0,i\}^N$ with amplitude
+    $v(\mathbf 1_{\tau=i})$ at $\tau\in\{0,i\}^N$ and $0$ elsewhere. For any
+    spatial profile $f:\{0,\ldots,N-1\}\to\mathbb C$, define the species-$i$
+    one-particle state $W_i(f)=J_i(W(f))$, the periodic Fourier mode
+    $\psi^{(i)}_{N,m}=J_i(\psi_{N,m})$ ($0\le m<N$), and the open-chain
+    Dirichlet standing-wave mode
+    $\psi^{\mathrm{open},(i)}_{\vec q,N,m}=J_i(\psi^{\mathrm{open}}_{q_i,N,m})$
+    ($0\le m<N-1$).
+\end{definition}
+
+\begin{theorem}[Multi-species single-species dispersions and critical gaplessness]
+    \label{thm:pvbs_multi_dispersions_and_critical}
+    \lean{MPSTensor.toEuclideanLin_pvbsMultiRingInteraction_speciesEmbed,
+        MPSTensor.toEuclideanLin_pvbsMultiOpenInteraction_speciesEmbed,
+        MPSTensor.toEuclideanLin_pvbsMultiRingInteraction_oneParticle,
+        MPSTensor.toEuclideanLin_pvbsMultiOpenInteraction_oneParticle,
+        MPSTensor.toEuclideanLin_pvbsMultiRingInteraction_fourierMode,
+        MPSTensor.toEuclideanLin_pvbsMultiOpenInteraction_openMode,
+        MPSTensor.not_exists_pos_uniform_gap_pvbsMultiOpen_of_exists_norm_eq_one,
+        MPSTensor.not_exists_pos_uniform_gap_pvbsMultiRing_of_exists_norm_eq_one}
+    \leanok
+    \uses{def:pvbs_multi_model,def:pvbs_multi_single_species_modes,def:pvbs_tensor,def:parent_hamiltonian_es,def:open_parent_hamiltonian_es}
+    Let $\vec q\in\mathbb C^n$ and let $\eta$ be an admissible exchange-phase
+    matrix.
+    \begin{enumerate}
+        \item For every $N\ge2$, every $i\in\{1,\ldots,n\}$, and every
+              $v\in\ell^2(\{0,1\}^N)$, the embedding $J_i$ intertwines the
+              multi-species Hamiltonians with the one-species Hamiltonians at
+              parameter $q_i$:
+              \begin{align}
+                  H^{\mathrm{ring}}_{\vec q,\eta,N}J_i(v)
+                   & =J_i\bigl(H^{\mathrm{ring}}_{q_i,N}v\bigr),
+                  \label{eq:pvbs_multi_ring_intertwine}
+                  \\
+                  H^{\mathrm{open}}_{\vec q,\eta,N}J_i(v)
+                   & =J_i\bigl(H^{\mathrm{open}}_{q_i,N}v\bigr).
+                  \label{eq:pvbs_multi_open_intertwine}
+              \end{align}
+              In particular, each single-species one-particle sector
+              $\mathcal H_i^{(1)}=\{W_i(f)\}$ is invariant under both
+              $H^{\mathrm{ring}}_{\vec q,\eta,N}$ and
+              $H^{\mathrm{open}}_{\vec q,\eta,N}$.
+        \item For every $N\ge2$, $i\in\{1,\ldots,n\}$, and $0\le m<N$, the mode
+              $\psi^{(i)}_{N,m}$ is nonzero and satisfies
+              \begin{align}
+                  H^{\mathrm{ring}}_{\vec q,\eta,N}\psi^{(i)}_{N,m}
+                   & =\left(1-\frac{2|q_i|}{1+|q_i|^2}
+                  \cos\!\left(\frac{2\pi m}{N}+\arg q_i\right)\right)
+                  \psi^{(i)}_{N,m}.
+                  \label{eq:pvbs_multi_periodic_dispersion}
+              \end{align}
+        \item For every $N\ge2$, $i\in\{1,\ldots,n\}$, and $0\le m<N-1$, the
+              standing-wave mode $\psi^{\mathrm{open},(i)}_{\vec q,N,m}$ is
+              nonzero and satisfies
+              \begin{align}
+                  H^{\mathrm{open}}_{\vec q,\eta,N}
+                  \psi^{\mathrm{open},(i)}_{\vec q,N,m}
+                   & =\left(1-\frac{2|q_i|}{1+|q_i|^2}
+                  \cos\!\left(\frac{\pi(m+1)}{N}\right)\right)
+                  \psi^{\mathrm{open},(i)}_{\vec q,N,m},
+                  \label{eq:pvbs_multi_open_dispersion}
+              \end{align}
+              independent of $\arg q_i$ and $\eta$.
+        \item If there exists a species $i\in\{1,\ldots,n\}$ with $|q_i|=1$,
+              then neither $H^{\mathrm{open}}_{\vec q,\eta,N}$ nor
+              $H^{\mathrm{ring}}_{\vec q,\eta,N}$ admits an eventual uniform
+              positive spectral gap above~$0$ as $N\to\infty$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_multi_local_and_conservation,lem:pvbs_complex_local_projector,lem:pvbs_complex_one_particle_fourier,lem:pvbs_open_one_particle_factorization,thm:pvbs_open_one_particle_spectrum}
+    On any configuration $\sigma\in\{0,i\}^N$, the local step
+    (\ref{eq:pvbs_multi_local_step}) reduces on every nearest-neighbour bond to
+    the one-species bond formula of Lemma~\ref{lem:pvbs_complex_local_projector}
+    at $q=q_i$, while for $\sigma\notin\{0,i\}^N$ the swapped configuration also
+    lies outside $\{0,i\}^N$ and both sides vanish. Summing over cyclic or open
+    bonds yields (\ref{eq:pvbs_multi_ring_intertwine}) and
+    (\ref{eq:pvbs_multi_open_intertwine}). Since $J_i$ is injective, pulling
+    the one-particle actions and eigenmodes of
+    Lemmas~\ref{lem:pvbs_complex_one_particle_fourier}
+    and~\ref{lem:pvbs_open_one_particle_factorization} and
+    Theorem~\ref{thm:pvbs_open_one_particle_spectrum} forward through $J_i$
+    yields (\ref{eq:pvbs_multi_periodic_dispersion}) and
+    (\ref{eq:pvbs_multi_open_dispersion}).
+
+    Suppose $|q_i|=1$. On open chains, (\ref{eq:pvbs_multi_open_dispersion}) at
+    $m=0$ supplies a strictly positive eigenvalue $1-\cos(\pi/N)\to0$, forcing
+    any eventual uniform gap $\gamma$ to satisfy $\gamma\le0$. On periodic
+    rings, set $t=-N\arg(q_i)/(2\pi)$ and $k=\lfloor t\rfloor+1\in\mathbb Z$,
+    and take $m\in\{0,\ldots,N-1\}$ with $m\equiv k\pmod N$. Writing
+    $\varphi=2\pi k/N+\arg q_i=(2\pi/N)(k-t)$ gives
+    \begin{align*}
+        0<\varphi
+         & \le\frac{2\pi}{N}\le\pi,
+        \\
+        0<1-\cos\varphi
+         & \le1-\cos\!\left(\frac{2\pi}{N}\right).
+    \end{align*}
+    By (\ref{eq:pvbs_multi_periodic_dispersion}), $1-\cos\varphi$ is a strictly
+    positive eigenvalue of $H^{\mathrm{ring}}_{\vec q,\eta,N}$; hence every
+    eventual uniform periodic gap satisfies
+    $\gamma\le1-\cos(2\pi/N)\to0$, ruling out $\gamma>0$.
+\end{proof}
+
+\begin{definition}[Multi-species open-chain boundary states]
+    \label{def:pvbs_multi_open_ground_states}
+    \lean{MPSTensor.NoDuplicateSpecies,
+        MPSTensor.pvbsSpeciesSet,
+        MPSTensor.pvbsMultiWeight,
+        MPSTensor.pvbsMultiOpenGroundState}
+    \leanok
+    \uses{def:pvbs_multi_model}
+    A configuration $\sigma\in\{0,\ldots,n\}^N$ has no duplicate species if
+    $\sigma_x\ne0$ and $\sigma_x=\sigma_y$ imply $x=y$; its occupied species
+    set is $\mathrm{supp}(\sigma)=\{i\in\{1,\ldots,n\}:\exists x,\,\sigma_x=i\}$.
+    For $\vec q\in\mathbb C^n$ and $\eta\in M_n(\mathbb C)$, define the
+    geometric-and-inversion weight of $\sigma$ by
+    \begin{align}
+        w_{\vec q,\eta}(\sigma)
+         & =\left(\prod_{x=0}^{N-1}\tilde q_{\sigma_x}^{\,x}\right)
+        \prod_{\substack{0\le x<y<N                                 \\\sigma_y<\sigma_x}}
+        \tilde\eta_{\sigma_y,\sigma_x}.
+        \label{eq:pvbs_multi_weight}
+    \end{align}
+    For each subset $S\subseteq\{1,\ldots,n\}$, the open-chain boundary state
+    $\psi_S\in\ell^2(\{0,\ldots,n\}^N)$ is defined by
+    \begin{align}
+        \psi_S(\sigma)
+         & =\begin{cases}
+                w_{\vec q,\eta}(\sigma), & \text{if }\sigma\text{ has no duplicate species and }\mathrm{supp}(\sigma)=S, \\
+                0,                       & \text{otherwise.}
+            \end{cases}
+        \label{eq:pvbs_multi_open_ground_state}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Exact $2^n$-dimensional open-chain ground space]
+    \label{thm:pvbs_multi_open_ground_space}
+    \lean{MPSTensor.pvbsMultiOpenGroundState_mem_ker,
+        MPSTensor.inner_pvbsMultiOpenGroundState_eq_zero,
+        MPSTensor.pvbsMultiOpenGroundState_ne_zero,
+        MPSTensor.ker_pvbsMultiOpenInteraction_eq_span,
+        MPSTensor.finrank_ker_pvbsMultiOpenInteraction,
+        MPSTensor.finrank_ker_pvbsMultiOpenInteraction_of_le}
+    \leanok
+    \uses{def:pvbs_multi_model,def:pvbs_multi_open_ground_states}
+    Let $\vec q\in(\mathbb C\setminus\{0\})^n$, let $\eta$ be an admissible
+    exchange-phase matrix, and let $N\in\mathbb N$.
+    \begin{enumerate}
+        \item Every boundary state $\psi_S$ lies in
+              $\ker H^{\mathrm{open}}_{\vec q,\eta,N}$.
+        \item States $\psi_{S_1},\psi_{S_2}$ with $S_1\ne S_2$ are orthogonal,
+              and $\psi_S\ne0$ whenever $|S|\le N$.
+        \item The states $\psi_S$ with $|S|\le N$ form an orthogonal basis of
+              the open-chain ground space:
+              \begin{align}
+                  \ker H^{\mathrm{open}}_{\vec q,\eta,N}
+                   & =\operatorname{span}\bigl\{\psi_S:S\subseteq\{1,\ldots,n\},\ |S|\le N\bigr\},
+                  \label{eq:pvbs_multi_open_ker_span}
+                  \\
+                  \dim\ker H^{\mathrm{open}}_{\vec q,\eta,N}
+                   & =\sum_{k=0}^{\min(n,N)}\binom{n}{k}.
+                  \label{eq:pvbs_multi_open_ker_dim}
+              \end{align}
+        \item Whenever $N\ge n$, the open-chain ground space has exact dimension
+              \begin{align}
+                  \dim\ker H^{\mathrm{open}}_{\vec q,\eta,N}
+                   & =2^n.
+                  \label{eq:pvbs_multi_open_ker_2n}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_multi_local_and_conservation}
+    For any configuration $\sigma$ and adjacent bond $(k,k+1)$ with
+    $\sigma_k\ne\sigma_{k+1}$, let $\tau=\tau_{k,k+1}$. Transposing sites $k$
+    and $k+1$ changes the geometric factor by $\tilde q_{\sigma_{k+1}}/\tilde q_{\sigma_k}$
+    and reverses only the single ordered pair $(k,k+1)$ in the inversion
+    product of (\ref{eq:pvbs_multi_weight}), yielding via
+    $\tilde\eta_{ab}\tilde\eta_{ba}=1$ the exact exchange relation
+    \begin{align*}
+        \tilde q_{\sigma_k}\,w_{\vec q,\eta}(\sigma)
+         & =\tilde\eta_{\sigma_{k+1},\sigma_k}\,\tilde q_{\sigma_{k+1}}\,
+        w_{\vec q,\eta}(\sigma\circ\tau_{k,k+1}).
+    \end{align*}
+    By (\ref{eq:pvbs_multi_local_step}) in
+    Lemma~\ref{lem:pvbs_multi_local_and_conservation}, every open bond term
+    $h^{\mathrm{open}}_k$ annihilates $\psi_S$ (identical nonzero labels cannot
+    occur on a duplicate-free configuration), so
+    $\psi_S\in\ker H^{\mathrm{open}}_{\vec q,\eta,N}$. Distinct subsets
+    $S_1\ne S_2$ have disjoint configuration supports, giving orthogonality,
+    while for $|S|\le N$ placing the elements of $S$ in increasing order on the
+    first $|S|$ sites yields a duplicate-free configuration of support $S$ with
+    nonzero weight $w_{\vec q,\eta}(\sigma)\ne0$, proving $\psi_S\ne0$.
+
+    Conversely, let $v\in\ker H^{\mathrm{open}}_{\vec q,\eta,N}$. Because every
+    bond term is positive semidefinite, $h^{\mathrm{open}}_k v=0$ for all
+    $0\le k\le N-2$. Since $w_{\vec q,\eta}(\sigma)\ne0$ everywhere, define
+    $r(\sigma)=v(\sigma)/w_{\vec q,\eta}(\sigma)$. Comparing
+    $S_{\vec q,\eta}(\sigma_k,\sigma_{k+1},v(\sigma),v(\sigma\circ\tau))=0$ with
+    the adjacent-swap weight relation shows that
+    \begin{align*}
+        r(\sigma\circ\tau_{k,k+1})
+         & =r(\sigma)
+    \end{align*}
+    for every adjacent transposition $\tau_{k,k+1}$, and therefore
+    $r(\sigma\circ\pi)=r(\sigma)$ for every permutation $\pi\in S_N$. If
+    $\sigma$ contains a duplicate species $\sigma_a=\sigma_b\ne0$ ($a<b$),
+    applying the transposition $\pi=\tau_{a+1,b}$ makes the duplicate adjacent
+    at $(a,a+1)$, where $h^{\mathrm{open}}_a v=0$ forces $v(\sigma\circ\pi)=0$,
+    hence $r(\sigma)=r(\sigma\circ\pi)=0$ and $v(\sigma)=0$. Any two
+    duplicate-free configurations with the same species set $S$ differ by a
+    site permutation, so $r$ is constant on each species-set orbit and
+    $v=\sum_{|S|\le N}c_S\psi_S$, establishing (\ref{eq:pvbs_multi_open_ker_span}).
+    Linear independence of the nonzero orthogonal family $\{\psi_S:|S|\le N\}$
+    yields (\ref{eq:pvbs_multi_open_ker_dim}) by counting subsets of size
+    $k\le\min(n,N)$, and summing binomial coefficients for $N\ge n$ gives
+    (\ref{eq:pvbs_multi_open_ker_2n}).
+\end{proof}
+
+\begin{theorem}[Small-ring symmetric zero-energy state and vacuum non-uniqueness]
+    \label{thm:pvbs_multi_ring_small_degeneracy}
+    \lean{MPSTensor.pvbsMultiRingSymmState,
+        MPSTensor.pvbsMultiRingSymmState_mem_ker_and_finrank_ge_two}
+    \leanok
+    \uses{def:pvbs_multi_model}
+    Suppose $2\le N\le n$, $q_i=c\ne0$ for all $i\in\{1,\ldots,n\}$, and
+    $\eta_{ij}=1$ for all $i,j$. Define the symmetric $N$-species state
+    \begin{align}
+        \psi^{\mathrm{sym}}_N
+         & =\sum_{\pi\in S_N}\ket{\pi(1),\ldots,\pi(N)}
+        \in\ell^2(\{0,\ldots,n\}^N).
+        \label{eq:pvbs_multi_ring_symm_state}
+    \end{align}
+    Then $\psi^{\mathrm{sym}}_N\ne0$, $\braket{0\cdots0}{\psi^{\mathrm{sym}}_N}=0$,
+    $\psi^{\mathrm{sym}}_N\in\ker H^{\mathrm{ring}}_{\vec q,1,N}$, and
+    \begin{align}
+        \dim\ker H^{\mathrm{ring}}_{\vec q,1,N}
+         & \ge2.
+        \label{eq:pvbs_multi_ring_finrank_ge_two}
+    \end{align}
+    In particular, periodic vacuum uniqueness for $|q|\ne1$ fails for $n\ge2$
+    on rings of length $2\le N\le n$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_multi_local_and_conservation,lem:pvbs_cyclic_geometry}
+    Evaluating (\ref{eq:pvbs_multi_ring_symm_state}) at $(1,\ldots,N)$ gives
+    amplitude~$1$, so $\psi^{\mathrm{sym}}_N\ne0$, while its amplitude at the
+    vacuum $(0,\ldots,0)$ vanishes, giving orthogonality to $\ket{0\cdots0}$.
+    On any configuration $\sigma$ in the support of $\psi^{\mathrm{sym}}_N$ and
+    any cyclic bond $(k,j)$ with $j=k+1\bmod N$, we have $k\ne j$ (by
+    Lemma~\ref{lem:pvbs_cyclic_geometry}), hence $\sigma_k\ne\sigma_j$ are
+    distinct nonzero species with equal parameter $q_{\sigma_k}=q_{\sigma_j}=c\ne0$
+    and exchange phase $\eta_{\sigma_j,\sigma_k}=1$, while both $\sigma$ and
+    $\sigma\circ\tau_{k,j}$ carry amplitude~$1$. By
+    (\ref{eq:pvbs_multi_local_step}) in
+    Lemma~\ref{lem:pvbs_multi_local_and_conservation}, every cyclic bond term
+    annihilates $\psi^{\mathrm{sym}}_N$ (and likewise annihilates $\ket{0\cdots0}$).
+    Since $\ket{0\cdots0}$ and $\psi^{\mathrm{sym}}_N$ are nonzero orthogonal
+    kernel vectors, they are linearly independent, giving
+    (\ref{eq:pvbs_multi_ring_finrank_ge_two}).
+\end{proof}
+
+\begin{theorem}[Bound-pair energy and refutation of the linear particle-number bound]
+    \label{thm:pvbs_multi_ring_bound_pair_obstruction}
+    \lean{MPSTensor.pvbsBoundPairCfg,
+        MPSTensor.pvbsMultiBoundPair,
+        MPSTensor.pvbsMultiBoundPair_energy,
+        MPSTensor.not_linear_number_lower_bound_pvbsMultiRing,
+        MPSTensor.not_linear_number_lower_bound_pvbsMultiRing_two_species}
+    \leanok
+    \uses{def:pvbs_multi_model}
+    Let $n\ge2$, $N\ge3$, $q_i=c\ne0$ for all $i\in\{1,\ldots,n\}$, and
+    $\eta_{ij}=1$ for all $i,j$. Define the bosonic adjacent two-species bound
+    pair
+    \begin{align}
+        \varphi_{n,N}
+         & =\frac{1}{\sqrt2}\bigl(\ket{1,2,0,\ldots,0}+\ket{2,1,0,\ldots,0}\bigr)
+        \in\ell^2(\{0,\ldots,n\}^N).
+        \label{eq:pvbs_multi_bound_pair}
+    \end{align}
+    \begin{enumerate}
+        \item The state $\varphi_{n,N}$ satisfies exact normalization, particle
+              number, and periodic energy:
+              \begin{align}
+                  \|\varphi_{n,N}\|
+                   & =1,
+                  \label{eq:pvbs_multi_bound_pair_norm}
+                  \\
+                  \braket{\varphi_{n,N}}{\mathcal N\varphi_{n,N}}
+                   & =2,
+                  \label{eq:pvbs_multi_bound_pair_num}
+                  \\
+                  \braket{\varphi_{n,N}}{H^{\mathrm{ring}}_{\vec q,1,N}\varphi_{n,N}}
+                   & =1.
+                  \label{eq:pvbs_multi_bound_pair_energy}
+              \end{align}
+        \item Whenever $|c|<2-\sqrt3$ or $|c|>2+\sqrt3$, we have
+              $1<2\cdot(|c|-1)^2/(1+|c|^2)$, and hence the one-species linear
+              particle-number lower bound
+              \begin{align}
+                  H^{\mathrm{ring}}_{\vec q,1,N}
+                   & \ge\frac{(|c|-1)^2}{1+|c|^2}\,\mathcal N
+                  \label{eq:pvbs_multi_linear_bound_fail}
+              \end{align}
+              fails on $\varphi_{n,N}$.
+        \item In particular, at $n=2$, $\eta=1$, and $q_1=q_2=\lambda\in\mathbb R$
+              with $0<\lambda<3-2\sqrt2$, the inequality
+              (\ref{eq:pvbs_multi_linear_bound_fail}) fails for every $N\ge3$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_multi_local_and_conservation,lem:pvbs_cyclic_geometry}
+    Write $s_{12}=\ket{1,2,0,\ldots,0}$, $s_{21}=\ket{2,1,0,\ldots,0}$, and
+    $u=s_{12}+s_{21}$, so $\varphi_{n,N}=u/\sqrt2$. Since $s_{12}\ne s_{21}$
+    are orthonormal basis vectors each carrying two particles,
+    (\ref{eq:pvbs_multi_bound_pair_norm}) and
+    (\ref{eq:pvbs_multi_bound_pair_num}) follow immediately.
+
+    To compute $(H^{\mathrm{ring}}_{\vec q,1,N}u)(a,b,0,\ldots,0)$ for
+    $(a,b)\in\{(1,2),(2,1)\}$, inspect the $N$ cyclic bonds via
+    Lemma~\ref{lem:pvbs_multi_local_and_conservation}:
+    \begin{itemize}
+        \item On bond $(0,1)$, swapping sites $0$ and $1$ maps $(a,b,0,\ldots,0)$
+              to $(b,a,0,\ldots,0)$ with equal amplitude~$1$, equal hopping~$c\ne0$,
+              and $\eta_{ba}=1$, so $h^{\mathrm{ring}}_0$ annihilates~$u$ at
+              $(a,b,0,\ldots,0)$.
+        \item On every interior vacuum bond $(k,k+1)$ with $2\le k\le N-2$,
+              both sites carry label~$0$, so $h^{\mathrm{ring}}_k$ vanishes.
+        \item On the two interface bonds $(1,2)$ and $(N-1,0)$ (which are
+              distinct because $N\ge3$), swapping across the bond moves a
+              particle to site $2$ or $N-1\ge2$, outside the support of $u$, so
+              only the diagonal terms of (\ref{eq:pvbs_multi_local_step})
+              contribute:
+              \begin{align*}
+                  (h^{\mathrm{ring}}_1 u)(a,b,0,\ldots,0)
+                   & =\frac{|c|^2}{1+|c|^2},
+                  \\
+                  (h^{\mathrm{ring}}_{N-1} u)(a,b,0,\ldots,0)
+                   & =\frac{1}{1+|c|^2}.
+              \end{align*}
+    \end{itemize}
+    Summing the two interface bonds gives
+    $(H^{\mathrm{ring}}_{\vec q,1,N}u)(a,b,0,\ldots,0)=1$ for both
+    $(a,b)=(1,2)$ and $(2,1)$, whence
+    $\braket{\varphi_{n,N}}{H^{\mathrm{ring}}_{\vec q,1,N}\varphi_{n,N}}
+        =\frac12(1+1)=1$, proving (\ref{eq:pvbs_multi_bound_pair_energy}).
+
+    Now $2(|c|-1)^2/(1+|c|^2)>1$ is equivalent to $|c|^2-4|c|+1>0$, which holds
+    whenever $|c|<2-\sqrt3$ or $|c|>2+\sqrt3$. Evaluating the putative operator
+    inequality (\ref{eq:pvbs_multi_linear_bound_fail}) on $\varphi_{n,N}$ yields
+    $2(|c|-1)^2/(1+|c|^2)\le1$, a contradiction. Finally, since
+    $\sqrt3<2\sqrt2-1$, we have $3-2\sqrt2<2-\sqrt3$, yielding the two-species
+    specialization.
+\end{proof}
