@@ -7,7 +7,7 @@
 \input{command}
 \title{Uniform native-closure regular PEPS renormalization}
 \author{}
-\date{2026-12-01}
+\date{2026-12-02}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -115,28 +115,132 @@ cover noncommuting pairs and period $1$, without making any parent-kernel
 claim for noncommuting pairs or self-loop tori where four-spin plaquettes are
 degenerate.
 
+\section{Full ambient unitary and parent ground-space conjugation}
+The support-restricted isometry $I$ above now lifts to a full ambient depth-1
+blockwise unitary on the entire fine physical Hilbert space $\C^{P^{(2w)(2h)}}$.
+Local regular $G$-isometry of $A:G^4\to\C^P$ with constant $c>0$ forces
+$|G|^3\le|P|$ and hence $|G|^4\le|G|^9=(|G|^3)^3\le|P|^3$, providing an
+injection $\iota:G^4\hookrightarrow P^3$ that embeds all four surplus Bell
+half-edge registers per $2\times2$ block into the three ancilla spins under
+$P^4\simeq P\times P^3$. Equalizing the Gram matrices of the literal $2\times2$
+block tensor and the embedded coarse-plus-surplus tensor on $\C^{P^4}$ yields
+one translation-invariant square unitary $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$
+(independent of block position, torus periods $w,h\ge1$, and closures
+$(g_0,h_0)$).
+
+Conjugating $\bigotimes_{v\in\mathbb Z_w\times\mathbb Z_h}U_{\mathrm{loc}}$ by
+four-site grouping yields the full ambient torus unitary $U_{\mathrm{tor}}$ on
+$\C^{P^{(2w)(2h)}}$ ($U_{\mathrm{tor}}^\dagger U_{\mathrm{tor}}=I$,
+$U_{\mathrm{tor}}U_{\mathrm{tor}}^\dagger=I$), and composing with the spin
+split $P^{(2w)(2h)}\simeq P^{wh}\times(P^3)^{wh}$ yields the ambient
+renormalization unitary
+$U_{\mathrm{ren}}:\C^{P^{(2w)(2h)}}\xrightarrow{\sim}\C^{P^{wh}\times(P^3)^{wh}}$
+(with matrix $M$ satisfying $M^\dagger M=I$ and $MM^\dagger=I$) and fixed unit
+ancilla Bell state $\ket{\Omega_{\mathrm{anc}}}\in\C^{(P^3)^{wh}}$
+($\|\ket{\Omega_{\mathrm{anc}}}\|=1$). With the closed-form positive scale
+$R_{w,h}(c)=(\sqrt{|G|c^3})^{wh}(\sqrt{|G|})^{2wh}=(\sqrt{|G|c})^{3wh}>0$,
+every native closure $(g_0,h_0)\in G\times G$ and every coherent linear
+combination $\ket{x}=\sum_{g_0,h_0}z_{g_0,h_0}\ket{\Psi_f(g_0,h_0)}$,
+$\ket{y}=\sum_{g_0,h_0}z_{g_0,h_0}\ket{\Psi_c(g_0,h_0)}$ satisfy (for all
+$w,h\ge1$)
+\begin{align}
+    U_{\mathrm{ren}}\ket{\Psi_f(g_0,h_0)}
+        & = R_{w,h}(c)\,\ket{\Psi_c(g_0,h_0)}\otimes\ket{\Omega_{\mathrm{anc}}},
+        \label{eq:scp10_twisted_ambient_fwd}\\
+    U_{\mathrm{ren}}^\dagger\bigl(\ket{\Psi_c(g_0,h_0)}\otimes\ket{\Omega_{\mathrm{anc}}}\bigr)
+        & = R_{w,h}(c)^{-1}\ket{\Psi_f(g_0,h_0)},
+        \label{eq:scp10_twisted_ambient_inv}\\
+    U_{\mathrm{ren}}\ket{\widehat\Psi_f(g_0,h_0)}
+        & = \ket{\widehat\Psi_c(g_0,h_0)}\otimes\ket{\Omega_{\mathrm{anc}}},
+        \label{eq:scp10_twisted_ambient_norm_fwd}\\
+    U_{\mathrm{ren}}^\dagger\bigl(\ket{\widehat\Psi_c(g_0,h_0)}\otimes\ket{\Omega_{\mathrm{anc}}}\bigr)
+        & = \ket{\widehat\Psi_f(g_0,h_0)},
+        \label{eq:scp10_twisted_ambient_norm_inv}\\
+    U_{\mathrm{ren}}\ket{x}
+        & = R_{w,h}(c)\,\ket{y}\otimes\ket{\Omega_{\mathrm{anc}}},
+        \label{eq:scp10_twisted_ambient_coh_fwd}\\
+    U_{\mathrm{ren}}^\dagger\bigl(\ket{y}\otimes\ket{\Omega_{\mathrm{anc}}}\bigr)
+        & = R_{w,h}(c)^{-1}\ket{x}.
+        \label{eq:scp10_twisted_ambient_coh_inv}
+\end{align}
+
+For all coarse periods $w,h\ge2$ and $P=\operatorname{Fin}d$, combining
+(\ref{eq:scp10_twisted_ambient_fwd})--(\ref{eq:scp10_twisted_ambient_coh_inv})
+with the labelled plaquette parent-ground-space identification gives exact
+parent ground-space and orthogonal-projector conjugation for arbitrary complete
+positive four-spin labelled plaquette parent Hamiltonians $H_f$ on
+$(2w)\times(2h)$ and $H_c$ on $w\times h$ (including the canonical
+plaquette-projector Hamiltonians). Writing $\mathcal G_f=\ker H_f$,
+$\mathcal G_c=\ker H_c$, and $\Pi_f,\Pi_c$ for their orthogonal ground-space
+projectors, the same depth-1 ambient unitary $U_{\mathrm{ren}}$ (matrix $M$)
+satisfies
+\begin{align}
+    U_{\mathrm{ren}}(\mathcal G_f)
+        & = \mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}},
+        \label{eq:scp10_twisted_ambient_gs}\\
+    M H_f M^\dagger
+        & \ge 0,
+        \label{eq:scp10_twisted_ambient_psd}\\
+    \ker(M H_f M^\dagger)
+        & = \mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}},
+        \label{eq:scp10_twisted_ambient_conj_ker}\\
+    M\Pi_f M^\dagger
+        & = \Pi_c\otimes\ketbra{\Omega_{\mathrm{anc}}}{\Omega_{\mathrm{anc}}},
+        \label{eq:scp10_twisted_ambient_proj}
+\end{align}
+and induces a Hilbert-space unitary isomorphism
+$\Phi:\mathcal G_f\xrightarrow{\sim}\mathcal G_c$ with
+$U_{\mathrm{ren}}\ket{\psi}=\ket{\Phi\psi}\otimes\ket{\Omega_{\mathrm{anc}}}$,
+preserving exact ground-space dimension (the number of simultaneous conjugacy
+classes of commuting pairs in $G\times G$), inner products, normalized
+commuting closures $\Phi\ket{\widehat\Psi_f(g_0,h_0)}=\ket{\widehat\Psi_c(g_0,h_0)}$,
+and the commuting-closure ground-state criterion $g_0h_0=h_0g_0$.\footnote{Ambient
+    unitary and parent-ground-space declarations: local unitary and dimension
+    bounds \leanid{TNLean.PEPS.IsGIsometric.card_regularFourLeg_le},
+    \leanid{TNLean.PEPS.IsGIsometric.card_surplus_le_ancilla}, and
+    \leanid{TNLean.PEPS.exists_localTwoByTwoAmbientUnitary}; depth-1 torus
+    unitary and embedded Bell state
+    \leanid{TNLean.PEPS.twoByTwoAmbientTorusMatrix_mem_unitaryGroup},
+    \leanid{TNLean.PEPS.twoByTwoRenormUnitary},
+    \leanid{TNLean.PEPS.twoByTwoRenormMatrix_isUnitaryBetween}, and
+    \leanid{TNLean.PEPS.norm_twoByTwoEmbeddedBellState}; all-period ($w,h\ge1$)
+    twisted and coherent ambient unitary capstone
+    \leanid{TNLean.PEPS.twoByTwoRenormUnitary_closure} and
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_twisted};
+    tensored-subspace projector
+    \leanid{TNLean.PEPS.toMatrix_starProjection_map_physicalStateProductRight};
+    and the $w,h\ge2$ parent ground-space and projector conjugation capstones
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_parentGroundSpace}
+    and
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_plaquetteProjectorGroundSpace}.}
+
 \section{Remaining restrictions}
-This note's earlier coarse-period restriction ($w,h\ge 3$) has now been
+Both this note's earlier coarse-period restriction ($w,h\ge 3$) and its
+earlier ambient-space unitary extension restriction have now been
 \emph{completely eliminated}: the uniform twisted and coherent-superposition
-original-tensor renormalization holds for all positive coarse periods
-$w,h\ge 1$, including self-loop periods ($w=1$ or $h=1$) and parallel-bond
-periods ($w=2$ or $h=2$). Together with the removal of the identity-closure
-restriction from \path{scp10_two_by_two_regular_fixed_point.tex}, the full
-periodic regular-representation fixed point is proved across every torus size.
+original-tensor renormalization holds via a full depth-1 ambient physical
+unitary on $\C^{P^{(2w)(2h)}}$ for all positive coarse periods $w,h\ge 1$
+(including self-loop periods $w=1$ or $h=1$ and parallel-bond periods $w=2$ or
+$h=2$), and exact ground-space, conjugated-kernel, and ground-space projector
+conjugation (\ref{eq:scp10_twisted_ambient_gs})--(\ref{eq:scp10_twisted_ambient_proj})
+hold for all $w,h\ge 2$. Together with the removal of the identity-closure and
+ambient-unitary restrictions from
+\path{scp10_two_by_two_regular_fixed_point.tex}, the full periodic
+regular-representation fixed point is proved across every torus size.
 
 The following qualifications to the unrestricted formulation of
 \cite[Observation~6.6]{Schuch2010PEPS} remain outside this theorem and keep
 this note open:
 \begin{itemize}
-    \item all original physical registers are retained on the derived block
-          physical support $S^{\mathrm{mg}}_A$, and an ambient-space unitary
-          extension onto unused physical directions is not asserted;
     \item open or other non-periodic boundary conditions are not covered;
     \item nonregular virtual representations and approximate renormalization
           schemes remain outside scope; and
-    \item a general parent-Hamiltonian operator renormalization identity (as
-          distinct from ground-state / commuting-closure state transport) is
-          not asserted.
+    \item full excited-spectrum parent-Hamiltonian operator equality
+          $M H_f M^\dagger = H_c\otimes I + I\otimes H_{\mathrm{Bell}}$ (as
+          distinct from exact ground-space, conjugated-kernel, and ground-space
+          projector conjugation
+          (\ref{eq:scp10_twisted_ambient_gs})--(\ref{eq:scp10_twisted_ambient_proj}),
+          which are proved for all $w,h\ge 2$) is not asserted.
 \end{itemize}
 
 \bibliographystyle{alpha}

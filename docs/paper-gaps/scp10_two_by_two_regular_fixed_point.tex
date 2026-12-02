@@ -6,7 +6,7 @@
 \input{command}
 \title{Two-by-two regular PEPS renormalization with the original tensor}
 \author{}
-\date{2026-12-01}
+\date{2026-12-02}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -94,34 +94,113 @@ multigraph physical-support transport with the physical grouping unitary
 yields~(\ref{eq:scp10_two_by_two_unnorm})--(\ref{eq:scp10_two_by_two_scale})
 for all $w,h\ge 1$.
 
-All four original physical registers of each block are retained. The physical
-maps act on the actual product of block ranges, pulled back to the fine
-physical space by the full grouping unitary. The actual fine state is proved
-to lie in this support. Unused ambient physical directions are permitted, and
-neither ambient surjectivity nor an unspecified extension to a unitary on
-those unused directions is assumed.
+All four original physical registers of each block are retained. In the
+support-restricted formulation above, the physical maps act on the derived
+product of block ranges $S^{\mathrm{mg}}_A$. We now lift this isometry to a
+full ambient depth-1 blockwise unitary on the entire fine physical Hilbert
+space $\C^{P^{(2w)(2h)}}$.
+
+\section{Full ambient physical-space unitary renormalization}
+For any finite group $G$, finite physical alphabet $P$, and homogeneous regular
+$G$-isometric four-leg tensor $A:G^4\to\C^P$ with local $G$-isometry constant
+$c>0$, the $G$-invariant subspace of $\C^{G^4}$ has dimension $|G|^3$, so local
+$G$-isometry forces $|G|^3\le|P|$ and hence
+$|G|^4\le|G|^9=(|G|^3)^3\le|P|^3$. Splitting each four-site block as
+$P^4\simeq P\times P^3$ accommodates all four surplus Bell half-edge registers
+inside the three ancilla spins via an explicit injection
+$\iota:G^4\hookrightarrow P^3$. Comparing the Gram matrix of the literal
+$2\times2$ block tensor $T_B$ with that of the embedded coarse-plus-surplus
+tensor $T_C^{\mathrm{emb}}$ on the same ambient block space $\C^{P^4}$ yields a
+single translation-invariant square unitary matrix
+$U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ (independent of block position and torus
+periods $w,h\ge1$) satisfying
+\begin{align}
+    U_{\mathrm{loc}}T_B
+        & = \sqrt{|G|c^3}\,T_C^{\mathrm{emb}},
+        \label{eq:scp10_two_by_two_local_ambient_fwd}\\
+    U_{\mathrm{loc}}^\dagger\bigl(\sqrt{|G|c^3}\,T_C^{\mathrm{emb}}\bigr)
+        & = T_B.
+        \label{eq:scp10_two_by_two_local_ambient_inv}
+\end{align}
+
+Conjugating the depth-1 product
+$\bigotimes_v U_{\mathrm{loc}}$ (over $v\in\mathbb Z_w\times\mathbb Z_h$) by
+four-site grouping produces the full ambient torus unitary $U_{\mathrm{tor}}$
+on $\C^{P^{(2w)(2h)}}$ ($U_{\mathrm{tor}}^\dagger U_{\mathrm{tor}}=I$,
+$U_{\mathrm{tor}}U_{\mathrm{tor}}^\dagger=I$), and composing with the
+blockwise spin split $P^{(2w)(2h)}\simeq P^{wh}\times(P^3)^{wh}$ gives the
+ambient renormalization unitary $U_{\mathrm{ren}}$ from $\C^{P^{(2w)(2h)}}$
+onto $\C^{P^{wh}\times(P^3)^{wh}}$.
+Embedding $\Omega_{\mathcal T_{w,h}}$ locally via $\iota$ into the $3wh$
+ancilla spins yields a fixed unit ancilla Bell state
+$\ket{\Omega_{\mathrm{anc}}}\in\C^{(P^3)^{wh}}$
+($\|\ket{\Omega_{\mathrm{anc}}}\|=1$). For every coarse period pair
+$w,h\ge1$, with exact closed-form positive scale
+\begin{align}
+    R_{w,h}(c)
+        = \bigl(\sqrt{|G|c^3}\bigr)^{wh}\bigl(\sqrt{|G|}\bigr)^{2wh}
+        = \bigl(\sqrt{|G|c}\bigr)^{3wh} > 0,
+        \label{eq:scp10_two_by_two_ambient_scale}
+\end{align}
+the actual untwisted fine and coarse states $\ket{\Psi_f}$ and $\ket{\Psi_c}$
+are nonzero and satisfy both forward and inverse ambient unitary identities:
+\begin{align}
+    U_{\mathrm{ren}}\ket{\Psi_f}
+        & = R_{w,h}(c)\,\ket{\Psi_c}\otimes\ket{\Omega_{\mathrm{anc}}},
+        \label{eq:scp10_two_by_two_ambient_unnorm_fwd}\\
+    U_{\mathrm{ren}}^\dagger\bigl(\ket{\Psi_c}\otimes\ket{\Omega_{\mathrm{anc}}}\bigr)
+        & = R_{w,h}(c)^{-1}\ket{\Psi_f},
+        \label{eq:scp10_two_by_two_ambient_unnorm_inv}\\
+    U_{\mathrm{ren}}\left(\frac{\ket{\Psi_f}}{\|\ket{\Psi_f}\|}\right)
+        & = \frac{\ket{\Psi_c}}{\|\ket{\Psi_c}\|}\otimes\ket{\Omega_{\mathrm{anc}}},
+        \label{eq:scp10_two_by_two_ambient_norm_fwd}\\
+    U_{\mathrm{ren}}^\dagger\left(\frac{\ket{\Psi_c}}{\|\ket{\Psi_c}\|}
+        \otimes\ket{\Omega_{\mathrm{anc}}}\right)
+        & = \frac{\ket{\Psi_f}}{\|\ket{\Psi_f}\|}.
+        \label{eq:scp10_two_by_two_ambient_norm_inv}
+\end{align}
+All four identities hold on the entire fine physical space without any support
+restriction.\footnote{Ambient unitary declarations ($w,h\ge1$): dimension bounds and
+    ancilla embedding \leanid{TNLean.PEPS.IsGIsometric.card_regularFourLeg_le},
+    \leanid{TNLean.PEPS.IsGIsometric.card_surplus_le_ancilla}, and
+    \leanid{TNLean.PEPS.regularFourLegSurplusAncillaEmb}; translation-invariant
+    local block unitary \leanid{TNLean.PEPS.exists_localTwoByTwoAmbientUnitary};
+    depth-1 torus unitary and embedded Bell state
+    \leanid{TNLean.PEPS.twoByTwoAmbientTorusMatrix_mem_unitaryGroup},
+    \leanid{TNLean.PEPS.twoByTwoRenormUnitary},
+    \leanid{TNLean.PEPS.twoByTwoRenormMatrix_isUnitaryBetween}, and
+    \leanid{TNLean.PEPS.norm_twoByTwoEmbeddedBellState}; closed-form scale
+    \leanid{TNLean.PEPS.twoByTwoAmbientScale_eq_pow}; and the all-period
+    untwisted ambient unitary capstone
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_untwisted}.}
 
 \section{Exact remaining scope}
-The coarse-period restriction ($w,h\ge 3$) recorded in earlier revisions of
-this note has been completely eliminated: both the geometric reblocking and
-the full physical original-tensor fixed-point renormalization now hold for all
-positive coarse periods $w,h\ge 1$, including self-loop periods ($w=1$ or
-$h=1$) and parallel-bond periods ($w=2$ or $h=2$).
+Both the coarse-period restriction ($w,h\ge 3$) and the ambient-space unitary
+extension restriction recorded in earlier revisions of this note have now been
+completely eliminated: both the geometric reblocking and the full ambient
+depth-1 blockwise unitary original-tensor fixed-point renormalization
+(\ref{eq:scp10_two_by_two_ambient_unnorm_fwd})--(\ref{eq:scp10_two_by_two_ambient_norm_inv})
+hold on the entire fine physical space $\C^{P^{(2w)(2h)}}$ for all positive
+coarse periods $w,h\ge 1$, including self-loop periods ($w=1$ or $h=1$) and
+parallel-bond periods ($w=2$ or $h=2$).
 
-The theorem recorded here has identity bonds; its companion now proves the
-corresponding uniform all-period ($w,h\ge 1$) map for all native closures and
-coherent linear combinations.\footnote{Companion uniform closure note:
+The theorem recorded here has identity bonds; its companion proves the
+corresponding uniform all-period ($w,h\ge 1$) ambient unitary map for all
+native closures and coherent linear combinations, together with exact parent
+ground-space and orthogonal projector conjugation for all $w,h\ge 2$.\footnote{Companion
+    uniform closure and parent-ground-space note:
     \path{scp10_twisted_two_by_two_regular_fixed_point.tex}, formalized in
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_twisted}
+    (all $w,h\ge 1$),
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_parentGroundSpace}
+    (all $w,h\ge 2$),
     \leanid{TNLean.PEPS.exists_regularTwoByTwoMultigraphTwistedTensorIsometry}
-    (all $w,h\ge 1$) and
+    (all $w,h\ge 1$), and
     \leanid{TNLean.PEPS.exists_regularTwoByTwoTwistedTensorIsometry}
     ($w,h\ge 3$).}
 The remaining scope restrictions relative to the unrestricted formulation of
 \cite[Observation~6.6]{Schuch2010PEPS} keep this note open:
 \begin{itemize}
-    \item ambient-space unitary extension onto unused physical directions is
-          not asserted (the isometry $I$ acts on the derived block physical
-          support $S^{\mathrm{mg}}_A$);
     \item open or other non-periodic boundary conditions remain outside this
           torus statement;
     \item nonregular representations and approximate renormalization schemes
