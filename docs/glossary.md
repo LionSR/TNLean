@@ -4464,3 +4464,17 @@ Chapter 33 of the TNLean blueprint.
 - **Caveat:** these are single-site (already blocked) graded-injectivity
   predicates analogous to `Kraus.IsInjective` rather than an existentially
   blocked graded-normality predicate.
+
+## Low-density merge-tree refinement and Ritz output (ALVV)
+
+Predicates packaging the explicit reference-bond bounds, deterministic root refinement,
+and high-probability Borel-event Ritz extraction of the ALVV low-density merge tree
+(`arXiv:1602.08828v2`, Theorem 6.3, `t:alg2`, lines 1869--1880), defined in
+`TNLean/MPS/AreaLaw/LowEnergyAlgorithm/LowDensity/LDCanonicalTreeOutput.lean`.
+
+| Declaration | Mathematical meaning | Source and status |
+|---|---|---|
+| `TNLean.MPS.AreaLaw.ALVV.HasLDRefinedBondBounds Cr K m count etaLD w x v δ h0 hq` | Deterministic refinement accuracy `δ' = ldOutputAccuracy`, reference bond `DrefR`, and sample-independent refined output MPS bond `Bout = ldRefinedOutputBond` satisfying explicit polynomial and logarithmic upper bounds | Theorem 6.3 (`t:alg2`, lines 1869--1880). Produced deterministically by `exists_ld_root_refinement_orthonormal_ritz_output` and packaged into `HasLDCanonicalTreeHighProbOutput`. |
+| `TNLean.MPS.AreaLaw.ALVV.HasLDRefinedRitzOutput Cr K m count etaLD w x v Eoff δ h0 hq S0` | From a root subspace `S0`, a literal root refinement `R` (`δ'`-close to `G(x)`) together with `dim G(x)` pairwise orthonormal open-MPS Ritz vectors in `R` of bond at most `Bout` and energy at most `E₀ + Eoff + δ` | Theorem 6.3 (`t:alg2`, lines 1869--1880). Uses exact-margin state count `dim G(η_LD - μ)` rather than the false-source `dim G(η_LD)`. |
+| `TNLean.MPS.AreaLaw.ALVV.HasLDCanonicalTreeWithExplicitRef C K m etaLD w Φ h0 hq P` | Canonical low-density merge tree with explicit uniform tree reference bond `Dref = rG² · ⌊exp Etree⌋`, unconditional node dimension bound `count = D⁶ s³`, Borel success event `Good` (`μ(Goodᶜ) ≤ (L - 1) β`, `μ(Good) ≥ 1 - (L - 1) β`), and post-tree clause `P` | Theorems `t:alg1` and `t:aisgapless` (lines 1027--1041, 1777--1817). Constructed by `exists_physical_ld_canonical_tree_output` and `exists_physical_ld_canonical_tree_output_exact_margin`. |
+| `TNLean.MPS.AreaLaw.ALVV.HasLDCanonicalTreeHighProbOutput Cr K m etaLD w x v Eoff Φ h0 hq` | High-probability (`μ.real Good > 1 - 1 / L` at `β = 1 / L²` for `L ≥ 2`) Borel success event carrying explicit `Dref`, `HasLDRefinedBondBounds`, and per-sample `HasLDRefinedRitzOutput` | Theorem 6.3 (`t:alg2`, lines 1869--1880). Proved by `exists_physical_ld_canonical_tree_output_high_prob` (exact margin `w = μ / (3 (⌈log₂ L⌉ + 1))`) and `exists_physical_ld_canonical_tree_output_source_buffer_high_prob` (source buffer `w = μ / (3 log L)`). Scope restrictions (modified tree, fixed bandwidth, running time) remain recorded in `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and `docs/paper-gaps/alvv16_approximation_parameters.tex`. |

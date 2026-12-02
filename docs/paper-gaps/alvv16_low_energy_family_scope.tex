@@ -338,9 +338,79 @@ the source's per-merge bound and gives overall failure $(L-1)/L^2<1/L$.
 For $L\le1$ every interval is a single short leaf, the tree has no internal
 node, and it fails with probability $0$. At a fixed overall failure
 probability $s$ grows like $\log L$, so the node bound is uniform in $L$
-only for fixed $\beta$. The identification of this tree with the source's
-algorithm, its output and its running time is not proved.
-No conclusion at the root beyond its viability is asserted on this event.
+only for fixed $\beta$.
+
+\paragraph{Reference-bond bounds and Borel-event Ritz output.}
+Under the depth condition $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$, the
+previously unquantified tree reference bond and the gap between the Borel
+viability event and root Ritz output are now closed. Setting
+$E(K,L,q,r_{\rm in},\eta_{\rm LD},v,\varepsilon)=K(u^3/g+g^{-1/4}a^{3/4}u)(1+\log a)$
+with $g=\min\{\min\{v,\eta_{\rm LD}/2\}/6,1\}$,
+$u=1+\log q+\log(1/g)$, and
+$a=16+\log(1/g)+\log(1024(L+1)(r_{\rm in}+1)/\varepsilon)$, the uniform
+reference bond $D_{\rm ref}=r^2\lfloor\exp E_{\rm tree}\rfloor$ (with
+$E_{\rm tree}=E(K,L,q,r,\eta_{\rm LD},3w,10^{-4})$) supplies a
+$10^{-4}$-accurate open-MPS reference subspace at every level
+$1\le K_{\rm lev}\le\lceil\log_2L\rceil$ and satisfies
+\begin{align}
+    \log D_{\rm ref} \le 2\log r + E(K,L,q,r,\eta_{\rm LD},3w,10^{-4}).
+    \label{eq:ld_scope_tree_ref_bond}
+\end{align}
+On the complement Borel success event $S$ of product Haar probability
+$\mathbb P(S)\ge1-(L-1)\beta$ (outside the failure event of probability at
+most~(\ref{eq:ld_scope_tree_failure})), put $\eta=\eta_{\rm LD}-3w\lceil\log_2L\rceil$,
+$x=\eta-3w=\eta_{\rm LD}-3w(\lceil\log_2L\rceil+1)$, and $r_{\rm in}=\dim G(x)$.
+For every $0<\delta<1$, root refinement at accuracy
+$\delta'=\min\{1/2,\delta/(3((1+\rho)\|H-E_0\|+x+\delta+1))\}$
+($\rho=3x/\delta+1$) carries deterministic (sample-independent) bounds
+$D_{\rm ref,R}=r_{\rm in}r\lfloor\exp E_{\rm ref}\rfloor$ (with
+$E_{\rm ref}=E(K,L,q,r_{\rm in},\eta_{\rm LD},\eta_{\rm LD}-x,\delta'/48)$)
+and $B_{\rm out}=M\lceil256D_{\rm ref,R}^2(L+1)M/(\delta')^2\rceil$ (with
+$M_0=D^6s^3$ and generator envelope
+$M=\max\{q^{4\ell_{\delta'}},D_{\delta'}^{2\lceil\log_2\lceil32/\delta'\rceil\rceil}M_0\}$)
+obeying $\log D_{\rm ref,R}\le\log r_{\rm in}+\log r+E_{\rm ref}$ and
+\begin{align}
+    B_{\rm out} &\le \frac{257\,D_{\rm ref,R}^2(L+1)M^2}{(\delta')^2},
+    \label{eq:ld_scope_refined_bond_poly}\\
+    \log B_{\rm out} &\le \log 257 + 2\log D_{\rm ref,R} + \log(L+1)
+    + 2\log M + 2\log(1/\delta'),
+    \label{eq:ld_scope_refined_bond_log}
+\end{align}
+and for every sample $\omega\in S$, literal root refinement and Ritz
+extraction yield $\dim G(x)$ pairwise orthonormal open-MPS Ritz
+vectors\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ld_tree_reference_bond_log_bound},
+\leanid{TNLean.MPS.AreaLaw.ALVV.refined_bond_polynomial_and_log_le},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ld_root_refinement_orthonormal_ritz_output},
+and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output}.}
+$\psi_1(\omega),\dots,\psi_{\dim G(x)}(\omega)$ of bond at most $B_{\rm out}$
+satisfying
+\begin{align}
+    \langle\psi_j(\omega),H\psi_j(\omega)\rangle \le E_0 + x + \delta.
+    \label{eq:ld_scope_borel_ritz_energy}
+\end{align}
+With the exact-margin buffer $w=\mu/(3(\lceil\log_2L\rceil+1))$ (under
+$\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2L\rceil+1)$), one has
+$x=\eta_{\rm LD}-\mu$, yielding $\dim G(\eta_{\rm LD}-\mu)$ orthonormal
+open-MPS Ritz states of energy at most $E_0+\eta_{\rm LD}-\mu+\delta$ for
+every $\omega\in S$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output_exact_margin}.}
+Specializing $\beta=1/L^2$ for $L\ge2$ yields the strict Borel high-probability
+threshold
+\begin{align}
+    \mathbb P(S^{\mathrm c}) \le \frac{L-1}{L^2} < \frac{1}{L},
+    \qquad
+    \mathbb P(S) \ge 1 - \frac{L-1}{L^2} > 1 - \frac{1}{L},
+    \label{eq:ld_scope_high_prob}
+\end{align}
+both for the exact-margin buffer (giving $\dim G(\eta_{\rm LD}-\mu)$
+orthonormal open-MPS Ritz states of energy at most
+$E_0+\eta_{\rm LD}-\mu+\delta$) and for the source buffer $w=\mu/(3\log L)$
+under $\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}\log L$ (giving $\dim G(x)$
+orthonormal open-MPS Ritz states of energy at most
+$E_0+\eta_{\rm LD}-\mu+\delta$).\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output_high_prob}
+and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output_source_buffer_high_prob}.}
+A running-time (or query-complexity) bound and identification of this modified
+tree with the printed algorithm of~\cite[Theorem~\texttt{t:alg2}, lines
+1869--1878]{Arad2016RigorousRG} remain open.
 
 \paragraph{Remaining conclusions.}
 The long-interval construction assumes no global spectral gap and supplies
@@ -385,15 +455,21 @@ independent-scale families as above. An actual inner-band basis image now
 also has the exact inner dimension,
 approximates that band in both directions, and admits a standard
 orthonormal basis of MPS. The sampled merge tree is constructed as above,
-and its randomly sampled version succeeds outside an event of probability
-at most $(L-1)\beta$; an explicit bound on its reference bond, the root
-output on that event, a running-time bound and identification with the
-printed algorithm remain separate. For the tree whose samples are asserted to
-exist, the output of $\dim G(\eta_{\rm LD}-\mu)$ orthonormal states of energy at
-most the printed bound $E_0+\eta_{\rm LD}-\mu+\delta$ is proved, while the
-printed count $r=\dim G(\eta_{\rm LD})$ is refuted as false-source by the
-two-qubit obstruction recorded in the paragraph on the printed output clause.
-Closed spectral
+and on the Borel success event $S$ of probability at least $1-(L-1)\beta$
+(strictly greater than $1-1/L$ at $\beta=1/L^2$ for $L\ge2$), the explicit
+logarithmic reference-bond bound~(\ref{eq:ld_scope_tree_ref_bond}), the
+deterministic refinement bond
+bounds~(\ref{eq:ld_scope_refined_bond_poly})--(\ref{eq:ld_scope_refined_bond_log}),
+and the extraction of $\dim G(\eta_{\rm LD}-\mu)$ orthonormal open-MPS Ritz
+states of energy at most $E_0+\eta_{\rm LD}-\mu+\delta$ are now proved for
+every sample in $S$, while the printed count $r=\dim G(\eta_{\rm LD})$ is
+refuted as false-source by the two-qubit obstruction recorded in the paragraph
+on the printed output clause. What remains open in this scope restriction are
+a running-time (or query-complexity) bound, uniform fixed-bandwidth-free
+constants, removal of the extra buffer level in
+$3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$, and identification of the
+modified tree (full leaves of length at most $4\ell$, one final trim per long
+node) with the printed algorithm. Closed spectral
 cutoffs and the absence of a positivity claim for the Chebyshev polynomial
 follow the companion spectral-projector and positivity notes.
 
