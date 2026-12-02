@@ -38,5 +38,6 @@ import TNLean.MPS.Preparation.BlockSum.SecondOrderBlockError
 import TNLean.MPS.Preparation.BlockSum.SecondOrderBlockOverlap
 import TNLean.MPS.Preparation.BlockSum.SectorCopyCoordinates
 import TNLean.MPS.Preparation.BlockSum.SectorSpectralGap
+import TNLean.MPS.Preparation.BlockSum.ShortRangeGaplessCounterexample
 import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergGap
 import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergTensor

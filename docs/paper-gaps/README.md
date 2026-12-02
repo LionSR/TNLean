@@ -859,7 +859,7 @@ non-periodic FT cleanup loop unless explicitly brought back into scope.
   unrestricted range-free parent-Hamiltonian gap claim of CPGSV21 Section IV.C
   with exact sharpness of the simultaneous-spanning threshold $R\ge S+1$ at
   $S=2$ for both periodic and open chains in
-  `TNLean/MPS/ParentHamiltonian/Gap/ShortRangeGaplessCounterexample.lean`: the
+  `TNLean/MPS/Preparation/BlockSum/ShortRangeGaplessCounterexample.lean`: the
   three-block canonical-form qubit tensor $|0\rangle\oplus|1\rangle\oplus|+\rangle$
   is vacuously gapped at $R=1$ ($h_1=0$), uniformly gapped at every $R\ge 3$ on
   both periodic and open chains, and gapless at $R=S=2$ ($h_2=(I-F)/2\neq 0$)
