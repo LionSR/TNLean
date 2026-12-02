@@ -2,10 +2,11 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 \input{command}
 \title{Identity-Ancilla Transport of MPU Symmetries}
 \author{}
-\date{2026-08-29}
+\date{2026-12-01}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -15,11 +16,18 @@
 Cirac--P\'erez-Garc\'ia--Schuch--Verstraete define two MPU tensors to be
 equivalent under a symmetry when identity ancillas and a common blocking make
 them strictly equivalent under that symmetry
-\cite[lines~1356--1366]{Cirac2017MPU}. The definition does not state how an
-action on the original physical dimension determines an action after adjoining
-an identity ancilla.
+\cite[lines~1356--1366]{Cirac2017MPU}. Two distinct specification issues arise
+in formalizing this definition: first, the text does not state how an arbitrary
+symmetry action on the original physical dimension extends to the full operator
+algebra after adjoining an identity ancilla; second, the preliminary minimal
+coprime-pair ancilla convention \cite[lines~706--724]{Cirac2017MPU} excludes
+the common-ancilla construction used later in the same paper
+\cite[lines~2210--2215]{Cirac2017MPU}. The second restriction and all three
+concrete canonical global symmetries of the source are now resolved; the
+unspecified extension of an arbitrary abstract symmetry remains a genuine
+source omission.
 
-\section{Missing transport}
+\section{Missing transport for arbitrary symmetries}
 
 Let $d>0$ be the original physical dimension, let $N>0$ be the chain length,
 and let $x>1$ be an ancilla dimension. The canonical sitewise rearrangement is
@@ -42,64 +50,161 @@ constrain the enlarged action on $\iota_x(X)$ but cannot determine its values
 on arbitrary operators at dimension $dx$. A strict-equivalence path can leave
 the image of $\iota_x$, so an action defined only on that image is insufficient.
 
-The formalized restricted construction therefore takes actions at every
-physical dimension as supplied data and assumes
+The formalized generic construction therefore takes actions at every physical
+dimension as supplied data and assumes the semiconjugacy condition
 \begin{align}
     \iota_x(\mathcal S_{d,N}(X))
      & = \mathcal S_{dx,N}(\iota_x(X)).
     \label{eq:mpu_symmetry_ancilla_transport_semiconjugacy}
 \end{align}
-The symmetry family supplies the condition in
-(\ref{eq:mpu_symmetry_ancilla_transport_semiconjugacy}).\footnote{Formal declarations:
-    \leanid{MPOTensor.FiniteChainOperatorSymmetryFamily} supplies the
-    dimension-indexed actions and semiconjugacy law;
-    \leanid{MPOTensor.EquivalentUnderSymmetry} defines the
-    coherent-family equivalence.}
+Furthermore, a globally dimension-indexed family satisfying
+(\ref{eq:mpu_symmetry_ancilla_transport_semiconjugacy}) cannot even contain the
+species-swap symmetries $X\mapsto \mathbb S^{\otimes N}X^\dagger\mathbb S^{\otimes N}$
+or $X\mapsto \mathbb S^{\otimes N}X^{\mathsf T}\mathbb S^{\otimes N}$ of
+\cite[lines~1301--1322]{Cirac2017MPU} at dimension $d^2$ when $d\geq 2$: for a
+rank-one projection $P$ on $\mathbb C^d$,
+$\mathbb S(P\otimes I_d)\mathbb S=I_d\otimes P$ does not lie in the image of
+$\iota_d$. Those actions require retaining the local physical matrix $Q$ as
+explicit data and transporting it as $Q\mapsto Q\otimes I_x$ rather than
+selecting a canonical swap from the enlarged dimension alone.\footnote{Formal
+    declarations: \leanid{MPOTensor.FiniteChainOperatorSymmetryFamily} supplies
+    the dimension-indexed actions and semiconjugacy law
+    (\ref{eq:mpu_symmetry_ancilla_transport_semiconjugacy});
+    \leanid{MPOTensor.EquivalentUnderSymmetry} defines the minimal coprime-pair
+    equivalence; \leanid{MPOTensor.symmetryFamily_at_ne_shiftSwapDagger} and
+    \leanid{MPOTensor.symmetryFamily_at_ne_shiftSwapTranspose} prove the
+    species-swap obstruction; and
+    \leanid{MPOTensor.EquivalentUnderPhysicalMatrixSymmetry} formalizes
+    labelled-spin equivalence retaining the local physical matrix $Q$.}
 
-\section{Canonical actions}
+\section{Canonical global actions}
 
-For conjugation and time reversal the source fixes the action at every
-physical dimension: entrywise complex conjugation in the computational basis,
-and the adjoint \cite[lines~965--973]{Cirac2017MPU}. These actions are defined
-on the full enlarged operator algebra, and they satisfy
-(\ref{eq:mpu_symmetry_ancilla_transport_semiconjugacy}) as a theorem, since
-$I_{x^N}$ is real and self-adjoint. For these two families the coherent-family
-definition is therefore the source definition with the source's own action,
-apart from the coprimality of the ancilla dimensions discussed next.\footnote{Formal
-    declarations: \leanid{MPOTensor.conjugationSymmetryFamily} and
-    \leanid{MPOTensor.timeReversalSymmetryFamily}. The corollary on the
-    time-reversal signs is also stated without coprimality, in
-    \leanid{MPOTensor.timeReversalSign_eq_of_blocked_ancilla_strictlyEquivalent}.}
+For all three canonical global symmetries of the source---entrywise complex
+conjugation in the computational basis, Hermitian adjunction (time reversal),
+and transposition \cite[lines~965--973]{Cirac2017MPU}---the source fixes the
+action on the full enlarged operator algebra at every physical dimension.
+Because $I_{x^N}$ is real, self-adjoint, and symmetric, all three actions
+satisfy (\ref{eq:mpu_symmetry_ancilla_transport_semiconjugacy}) unconditionally
+as theorems:
+\begin{align}
+    \iota_x(\overline X)
+     & = \overline{\iota_x(X)},
+    &
+    \iota_x(X^\dagger)
+     & = \bigl(\iota_x(X)\bigr)^\dagger,
+    &
+    \iota_x(X^{\mathsf T})
+     & = \bigl(\iota_x(X)\bigr)^{\mathsf T}.
+    \label{eq:mpu_symmetry_ancilla_transport_canonical_actions}
+\end{align}
+For these three canonical families---conjugation, adjunction (both at all
+positive lengths and on positive multiples of four, i.e., even numbers of
+standard-form sites), and transposition---the coherent
+full-algebra action is therefore the source's own action with no extra
+coherence hypothesis. Moreover, on equal physical dimension $d>0$, balanced-ancilla
+equivalence under each of the three canonical families coincides identically
+with retained-matrix labelled-spin equivalence at $Q=I_d$.\footnote{Formal
+    declarations: \leanid{MPOTensor.conjugationSymmetryFamily},
+    \leanid{MPOTensor.timeReversalSymmetryFamily},
+    \leanid{MPOTensor.daggerSymmetryFamily}, and
+    \leanid{MPOTensor.transposeSymmetryFamily}, with transposition coherence
+    proved in \leanid{MPOTensor.transpose_tensorPhysicalIdOperator} and
+    agreement with $Q=I_d$ labelled-spin equivalence proved in
+    \leanid{MPOTensor.balancedAncillaEquivalentUnderSymmetry_conjugation_iff_physicalMatrix},
+    \leanid{MPOTensor.balancedAncillaEquivalentUnderSymmetry_dagger_iff_physicalMatrix},
+    and
+    \leanid{MPOTensor.balancedAncillaEquivalentUnderSymmetry_transpose_iff_physicalMatrix}.}
 
-\section{Additional common ancillas}
+\section{Unrestricted balanced ancillas and common-ancilla stabilization}
 
-The preliminary equivalence convention chooses positive coprime ancilla
-sizes $p_a,p_b$ with $p_a d_a=p_b d_b$
-\cite[lines~706--724]{Cirac2017MPU}. Later, the source compares two tensors
-of the same physical dimension by adjoining an identity ancilla of the same
-dimension $d$ to each tensor
-\cite[lines~2210--2215]{Cirac2017MPU}. For $d>1$, this common pair is not
-coprime. In fact, when $d_a=d_b>0$, dimension balance forces $p_a=p_b$,
-and coprimality then forces $p_a=p_b=1$.
+The preliminary equivalence convention chooses positive coprime ancilla sizes
+$p_a,p_b$ with $p_ad_a=p_bd_b$ \cite[lines~706--724]{Cirac2017MPU}. Later, the
+source compares two tensors of the same physical dimension $d$ by adjoining a
+common identity ancilla of dimension $d$ to each tensor
+\cite[lines~2210--2215]{Cirac2017MPU}. When $d_a=d_b=d>0$, dimension balance
+forces $p_a=p_b$, and coprimality then forces $p_a=p_b=1$, ruling out
+$p_a=p_b=d$ for every $d>1$.
 
-Thus the current coprime-ancilla equivalence predicates cannot express this
-later common-ancilla construction directly. This is a further restriction,
-independent of the missing symmetry extension in
-(\ref{eq:mpu_symmetry_ancilla_transport_semiconjugacy}). A source-level
-stabilized equivalence must allow a common additional ancilla after the
-minimal coprime enlargement, or equivalently permit arbitrary positive
-balanced ancilla sizes. Its symmetry actions must be defined on the full
-enlarged operator algebra. The one-sided swap comparison of strict
-equivalence does not discharge any of these stabilization requirements.
+This coprimality restriction is now resolved by defining unrestricted
+\emph{balanced-ancilla stabilized equivalence}
+$\mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal V$, which requires positive
+integers $k,p_a,p_b$ satisfying
+\begin{align}
+    p_ad_a & = p_bd_b
+    \label{eq:mpu_symmetry_ancilla_transport_dim_balance}
+\end{align}
+such that $(\mathcal U^{(p_a)})^{\otimes k}$ and
+$(\mathcal V^{(p_b)})^{\otimes k}$ are strictly equivalent under
+$\mathcal S_{d_bp_b}^{(k)}$, with no coprimality condition on $(p_a,p_b)$.
+This stabilized relation enjoys the full structural and invariant theory
+required by \cite{Cirac2017MPU}:
+\begin{enumerate}
+    \item \emph{Equivalence relation:} it is implied by minimal coprime-pair
+          equivalence, reflexive on canonical-form $\mathcal S$-invariant MPUs,
+          symmetric, and transitive whenever applicable chain lengths are
+          positive (composing witnesses $(k_1,p_a,p_{b,1})$ and
+          $(k_2,p_{b,2},p_c)$ into $(k_1k_2,p_ap_{b,2},p_cp_{b,1})$).
+    \item \emph{Arbitrary identity-ancilla stabilization:} for every
+          canonical-form $\mathcal S$-invariant MPU $\mathcal U$ and all
+          positive integers $m,m_1,m_2$,
+          $\mathcal U^{(m)}\sim_{\mathcal S}^{\mathrm{bal}}\mathcal U$ and
+          \begin{align}
+              \mathcal U^{(m_1)}\sim_{\mathcal S}^{\mathrm{bal}}\mathcal V^{(m_2)}
+               & \iff \mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal V.
+              \label{eq:mpu_symmetry_ancilla_transport_ancilla_invariance}
+          \end{align}
+          In particular, strict equivalence after adjoining any common positive
+          identity ancilla $m>0$ (including $m=d$ in
+          \cite[lines~2210--2215]{Cirac2017MPU}) immediately implies
+          $\mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal V$.
+    \item \emph{Invariance of classification invariants:} balanced-ancilla
+          equivalence preserves the representative MPU index under every
+          coherent symmetry family, preserves the second time-reversal sign
+          $\sigma^{(2)}$ under both the positive-multiple-of-four time-reversal
+          family (even numbers of standard-form sites) and
+          the all-length adjunction family, and for simple conjugation-invariant
+          MPUs in canonical form~II preserves both the Case~I/II branch and the
+          MPS conjugation sign $G\overline G=\pm I$ across arbitrary physical
+          dimensions $d_a,d_b$. On equal physical dimension and equal
+          standard-form ranks, conjugation balanced-ancilla equivalence
+          collapses back to minimal coprime-pair equivalence.\footnote{Formal
+              declarations:
+              \leanid{MPOTensor.BalancedAncillaEquivalentUnderSymmetry},
+              \leanid{MPOTensor.EquivalentUnderSymmetry.toBalancedAncilla},
+              \leanid{MPOTensor.BalancedAncillaEquivalentUnderSymmetry.refl},
+              \leanid{MPOTensor.BalancedAncillaEquivalentUnderSymmetry.symm},
+              \leanid{MPOTensor.BalancedAncillaEquivalentUnderSymmetry.trans},
+              \leanid{MPOTensor.balancedAncillaEquivalentUnderSymmetry_tensorPhysicalId_self},
+              \leanid{MPOTensor.balancedAncillaEquivalentUnderSymmetry_tensorPhysicalId_iff},
+              \leanid{MPOTensor.balancedAncillaEquivalentUnderSymmetry_of_commonAncilla_strictlyEquivalent},
+              \leanid{MPOTensor.BalancedAncillaEquivalentUnderSymmetry.index_eq},
+              \leanid{MPOTensor.BalancedAncillaEquivalentUnderSymmetry.timeReversalSign_eq},
+              \leanid{MPOTensor.BalancedAncillaEquivalentUnderSymmetry.timeReversalSign_eq_of_dagger},
+              \leanid{MPOTensor.same_case_of_balancedAncillaEquivalentUnderSymmetry_conjugation},
+              \leanid{MPOTensor.mps_conjugation_sign_iff_of_balancedAncillaEquivalentUnderSymmetry},
+              and
+              \leanid{MPOTensor.balancedAncillaEquivalentUnderSymmetry_conjugation_iff_equivalentUnderSymmetry}.}
+\end{enumerate}
 
 \section{Verdict}
 
-\textbf{Verdict: scope restriction.} The coherent-family definition is a
-well-defined strengthened variant, not the unrestricted source definition.
-The source-level definition remains unformalized until the intended actions on
-the full enlarged operator algebras are specified without adding the
-semiconjugacy hypothesis to the cited statement, and the common-ancilla
-construction is admitted without the minimal coprime-pair restriction.
+\textbf{Verdict: scope restriction (partially resolved; open for unspecified
+abstract symmetries).} Both the minimal coprime-pair restriction
+(\ref{eq:mpu_symmetry_ancilla_transport_dim_balance})--(\ref{eq:mpu_symmetry_ancilla_transport_ancilla_invariance})
+and all three canonical global symmetries of
+\cite[lines~965--973]{Cirac2017MPU}---conjugation, adjunction/time reversal,
+and transposition---are now completely resolved on the full enlarged operator
+algebras with proved coherence
+(\ref{eq:mpu_symmetry_ancilla_transport_canonical_actions}) and full invariant
+preservation. For an arbitrary unspecified abstract symmetry $\mathcal S$ in
+\cite[lines~1356--1366]{Cirac2017MPU}, however, the source still does not
+specify how $\mathcal S$ acts outside the non-surjective image of $\iota_x$ in
+(\ref{eq:mpu_symmetry_ancilla_transport_operator_embedding}), and the
+species-swap obstruction shows that no globally dimension-indexed family can
+encompass symmetries depending on retained local matrix data. The generic
+symmetry-equivalence definition therefore remains a scope-restricted
+formalization taking either a coherent family or explicit local physical-matrix
+data as input.
 
 \bibliographystyle{alpha}
 \bibliography{references}
