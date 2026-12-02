@@ -3,16 +3,17 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
 
-\input{command}
+\input{./command}
 
 \title{PGWSVC08 Physical String Order versus Virtual-Boundary Nondecay}
 \author{}
-\date{2026-10-06}
+\date{2026-12-02}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source statement}
 
@@ -189,29 +190,38 @@ for every length $L$.\footnote{Formal declaration:
     \leanid{MPSTensor.HasStringOrder} in
     \path{TNLean/MPS/Transfer/Correlation/StringOrderDefs.lean}.}
 
-The formal development proves that virtual-boundary nondecay is equivalent to
-virtual local covariance. It also proves virtual-boundary nondecay for
-injective on-site-symmetric tensors satisfying the canonical normalization
-hypotheses, together with the corresponding equivalence theorem.\footnote{
-    Formal declarations:
+The earlier formal development proved that virtual-boundary nondecay is
+equivalent to virtual local covariance, and proved universal virtual-boundary
+nondecay for on-site-symmetric tensors, under the stricter hypothesis of
+one-site injectivity.\footnote{Earlier one-site-injective declarations:
     \leanid{MPSTensor.stringOrder_iff_localSymmetry},
     \leanid{MPSTensor.hasStringOrder_of_symmetric_injective}, and
     \leanid{MPSTensor.hasStringOrder_iff_of_symmetric_injective} in
     \path{TNLean/MPS/Symmetry/StringOrder/StringOrder.lean}.}
+All of these results are now lifted to the source's pure canonical regime
+without one-site injectivity in
+Section~\ref{sec:pgwsvc08_unified_pure_canonical}.
 
-The physical and virtual-boundary notions differ in four respects.
+The physical and virtual-boundary notions differ structurally in four
+respects, each of which is now bridged formally in the pure canonical regime
+(Section~\ref{sec:pgwsvc08_unified_pure_canonical}).
 
 \begin{enumerate}
     \item
           \emph{Physical and virtual endpoints.}
           The source quantifies over physical endpoint operators $x,y$ with
-          bounded site support. The formal virtual predicate quantifies over
-          arbitrary matrices $X,Y$. A physical endpoint produces a particular
-          virtual matrix in the transfer picture. Conversely, the span
-          argument
+          bounded site support, whereas the virtual predicate quantifies over
+          arbitrary matrices $X,Y$. For any invertible $\Lambda$, every
+          finite-support physical correlator is an exact instance of
+          (\ref{eq:pgwsvc08_string_order_virtual_boundary_virtual_functional})
+          via the trace-adjoint left boundary
+          (\ref{eq:pgwsvc08_string_order_virtual_boundary_left_adjoint_bridge}).
+          Conversely, under canonical purity (which implies normality without
+          one-site injectivity), the span argument
           (\ref{eq:pgwsvc08_string_order_virtual_boundary_endpoint_span})
-          realizes arbitrary virtual matrices for injective tensors, but this
-          correspondence has not been formalized.
+          realizes every virtual pair on $D^2$ physical sites at each end for
+          every individual middle length, and supplies $D^2$-site Hermitian
+          product endpoints whenever $\rho(\mathcal E_u)=1$.
 
     \item
           \emph{Positive limit and uniform lower bound.}
@@ -219,27 +229,37 @@ The physical and virtual-boundary notions differ in four respects.
           (\ref{eq:pgwsvc08_string_order_virtual_boundary_positive_limit}),
           whereas the virtual definition requires
           (\ref{eq:pgwsvc08_string_order_virtual_boundary_uniform_nondecay})
-          for every length. A sequence with a positive limit may vanish at
-          finitely many small lengths, so a fixed witness pair need not satisfy
-          a uniform positive bound.
+          for every length. Although a single witness pair with a positive
+          limit may vanish at finitely many small lengths, under canonical
+          purity every fixed pair $(X,Y)$ with a uniform lower bound has a
+          positive limit via
+          (\ref{eq:pgwsvc08_string_order_virtual_boundary_virtual_limit}), and
+          existentially over $(X,Y)$ the uniform lower bound, positive limit,
+          and nondecay to zero are equivalent.
 
     \item
           \emph{Left-boundary form.}
           The physical transfer expression applies the endpoint through the
-          adjoint channel, $\mathcal{E}_x^\dagger(\Lambda)$, whereas the formal
-          virtual expression multiplies by $\Lambda X$. These forms have the
-          same expressive range when $\Lambda$ is positive definite, as it is
-          in the relevant theorems, but
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_virtual_functional})
-          is not the literal physical transfer expression.
+          trace-pairing adjoint, $\mathcal{E}_x^\dagger(\Lambda)$, whereas the
+          virtual expression multiplies by $\Lambda X$. For invertible
+          $\Lambda$, the exact identity
+          (\ref{eq:pgwsvc08_string_order_virtual_boundary_left_adjoint_bridge})
+          identifies every finite-support physical left endpoint with
+          $X=\Lambda^{-1}(\mathcal E_x^{[p]})^\dagger(\Lambda)$, and under
+          canonical purity every virtual $X$ is realized in that form on $D^2$
+          sites by
+          (\ref{eq:pgwsvc08_string_order_virtual_boundary_left_inverse_bridge}).
 
     \item
           \emph{Fixed and existential twists.}
-          Physical string order quantifies existentially over $u$. Virtual
-          nondecay takes $u$ as a parameter, following the fixed-twist
-          perspective of Theorem~2 in
-          Ref.~\cite{PerezGarcia2008StringOrder}. The fixed-twist statement is
-          finer, and existential quantification can be recovered from it.
+          Physical string order quantifies existentially over nonscalar
+          unitaries $u\notin\C\Id$, whereas virtual nondecay takes $u$ as a
+          parameter, following the fixed-twist perspective of Theorem~2 in
+          Ref.~\cite{PerezGarcia2008StringOrder}. The fixed-twist six-way
+          equivalence holds for every unitary $u$, and quantifying over
+          $u\notin\C\Id$ yields the existential projective $D^2$-site
+          Theorem~1 and its equivalence with Theorem~2 in
+          Section~\ref{sec:pgwsvc08_unified_pure_canonical}.
 \end{enumerate}
 
 \section{Fixed support and the full periodic-ring closure}
@@ -418,8 +438,10 @@ middle length counts blocks and the twist is $u\otimes u$.
 
 These results supply the printed data in Examples~1--2 of
 \cite[lines~392--411]{PerezGarcia2008StringOrder}, tracked by \ghissue{8268}.
-They do not close the general physical-endpoint realization or physical
-reduced-density-operator symmetry theorems in \ghissue{4872}.
+The general physical-endpoint realization and reduced-density-operator
+symmetry theorems in \ghissue{4872} are established in
+Sections~\ref{sec:pgwsvc08_stationary_physical_densities}
+and~\ref{sec:pgwsvc08_unified_pure_canonical}.
 
 \section{Canonical purity and the spectral lemma}
 
@@ -454,9 +476,11 @@ $V^\dagger\widetilde A_j=e^{i(\theta-\theta_j)}
     \widetilde A_jV^\dagger$.
 \leanid{MPSTensor.twistedTransfer_spectralRadius_eq_one_iff_eigenbasis}
 also supplies the exact representative $0\leq\theta<2\pi$.
-This resolves the spectral lemma's one-site-injectivity restriction;
-it does not establish the physical endpoint theorem or the reduced-state
-symmetry theorem.
+This resolves the spectral lemma's one-site-injectivity restriction; the
+physical endpoint and reduced-state symmetry equivalences that build on it
+are established in
+Sections~\ref{sec:pgwsvc08_stationary_physical_densities}
+and~\ref{sec:pgwsvc08_unified_pure_canonical}.
 
 \section{The physical selection rule for a fixed twist}
 
@@ -640,40 +664,204 @@ identity endpoints.  It does not classify arbitrary physical stabilizers on
 unused support, prove a converse for them, or exchange the limits in $t$ and
 $N$.  The earlier literal scalar-phase correction remains unchanged.
 
-\section{Verdict and remaining scope}
+\section{Unified pure canonical equivalence and projective block Theorem~1}
+\label{sec:pgwsvc08_unified_pure_canonical}
 
-The projective convention is explicit in the physical definition and in its
-corrected criterion. The printed existential Theorem~1, read with its literal
-nonidentity condition, is false. The four-letter injective canonical example
-satisfies the source's full spectral-purity hypotheses and the literal
-string-order condition, but admits no nonidentity unitary with a nonzero
-fixed twisted eigenmatrix. The separate false-source note
-\path{pgwsvc08_string_order_scalar_phase.tex} records the full argument.
-This is a refutation of the printed assertion, not a proof of it under an
-unstated nonscalar hypothesis.
+Say that $(A,\Lambda)$ is \emph{pure canonical} when $\Lambda>0$,
+$\tr\Lambda=1$, $\mathcal E_A(\Id)=\Id$, $\mathcal E_A^*(\Lambda)=\Lambda$,
+and every nonzero peripheral eigenmatrix of $\mathcal E_A$ is a scalar
+multiple of $\Id$ with eigenvalue $1$. Under the unital and faithful
+stationary-density hypotheses, this condition is equivalent to algebraic
+normality of $A$, with no one-site injectivity
+assumption.\footnote{Formal declarations: \leanid{MPSTensor.IsPureCanonical},
+    \leanid{MPSTensor.IsPureCanonical.neZero},
+    \leanid{MPSTensor.IsPureCanonical.isIrreducibleMap_and_isPrimitive},
+    \leanid{MPSTensor.IsPureCanonical.isNormal},
+    \leanid{MPSTensor.IsPureCanonical.of_isNormal}, and
+    \leanid{MPSTensor.isPureCanonical_iff_isNormal} in
+    \path{TNLean/MPS/Symmetry/StringOrder/PureCanonicalStringOrder.lean}.}
 
-The dimension-bounded endpoint comparison is proved without one-site
-injectivity. Source canonical purity supplies normality; every pair of
-virtual boundaries is realized exactly on $D^2$ physical sites at each end,
-for every individual middle length. A separate nonvanishing selection gives
-literal Hermitian one-site products with positive limiting string magnitude.
-\footnote{The production declarations include
+For physical block observables $x$ on $p$ sites and $y$ on $q$ sites, define
+the finite-support physical string correlator and identify it, whenever
+$\Lambda$ is invertible, with the virtual-boundary functional
+(\ref{eq:pgwsvc08_string_order_virtual_boundary_virtual_functional}) via
+trace-pairing duality:
+\begin{align}
+    S_N^{[p,q]}(x,y,u)
+     & := \tr\!\left[\Lambda\,\mathcal E_x^{[p]}\,
+    \mathcal E_u^N\!\left(\mathcal E_y^{[q]}(\Id)\right)\right]
+    \label{eq:pgwsvc08_string_order_virtual_boundary_block_correlator} \\
+     & = \tr\!\left[\Lambda\left(\Lambda^{-1}
+    (\mathcal E_x^{[p]})^\dagger(\Lambda)\right)
+    \mathcal E_u^N\!\left(\mathcal E_y^{[q]}(\Id)\right)\right].
+    \label{eq:pgwsvc08_string_order_virtual_boundary_left_adjoint_bridge}
+\end{align}
+Conversely, canonical purity realizes every virtual left boundary
+$X\in M_D(\C)$ on $D^2$ sites:
+\begin{align}
+    \Lambda^{-1}(\mathcal E_x^{[D^2]})^\dagger(\Lambda)
+     & = X.
+    \label{eq:pgwsvc08_string_order_virtual_boundary_left_inverse_bridge}
+\end{align}
+In particular, $\rho(\mathcal E_u)<1$ forces $S_N^{[p,q]}(x,y,u)\to 0$ for
+every finite support $p,q$.\footnote{Formal declarations:
+    \leanid{MPSTensor.physicalBlockStringOrderParam},
+    \leanid{MPSTensor.physicalBlockStringOrderParam_eq_stringOrderBoundaryParam},
+    \leanid{MPSTensor.IsPureCanonical.exists_leftBoundary_traceAdjoint_eq}, and
+    \leanid{MPSTensor.physicalBlockStringOrderParam_tendsto_zero_of_spectralRadius_lt_one}
+    in \path{TNLean/MPS/Symmetry/StringOrder/PureCanonicalStringOrder.lean}.}
+
+When $\rho(\mathcal E_u)=1$ and a unitary $V$ with $|\mu|=1$ satisfies
+$\sum_j u_{ij}A_j=\mu VA_iV^\dagger$, the demodulated transfer limit gives,
+for every fixed virtual pair $(X,Y)$,
+\begin{align}
+    \left|T_N(X,Y,u)\right|
+     & \xrightarrow[N\to\infty]{}
+    \left|\tr(\Lambda V^\dagger Y)\right|
+    \left|\tr(\Lambda XV)\right|.
+    \label{eq:pgwsvc08_string_order_virtual_boundary_virtual_limit}
+\end{align}
+Hence a uniform positive lower bound on a fixed pair $(X,Y)$ implies a
+positive limit for that same pair, and existentially over $(X,Y)$ the
+uniform lower bound, positive limit, and nondecay to zero are all
+equivalent.\footnote{Formal declarations:
+    \leanid{MPSTensor.IsPureCanonical.virtualBoundary_norm_tendsto},
+    \leanid{MPSTensor.IsPureCanonical.virtualBoundary_pos_limit_of_uniform_lower_bound},
+    and \leanid{MPSTensor.IsPureCanonical.virtualBoundary_nondecay_tfae} in
+    \path{TNLean/MPS/Symmetry/StringOrder/PureCanonicalStringOrder.lean}.}
+
+Chaining the pure canonical spectral lemma, the $D^2$-site Hermitian-product
+endpoint construction, the left-boundary bridge
+(\ref{eq:pgwsvc08_string_order_virtual_boundary_left_adjoint_bridge}), and the
+stationary block-density equivalence yields a six-way equivalence for every
+pure canonical $(A,\Lambda)$ and fixed unitary $u$ (without one-site
+injectivity):\footnote{Formal declarations:
+    \leanid{MPSTensor.HasPhysicalHermitianProductStringOrder},
+    \leanid{MPSTensor.HasFiniteSupportPhysicalStringOrder},
+    \leanid{MPSTensor.IsPureCanonical.twistedTransfer_spectralRadius_eq_one_iff_exists_peripheral_eigen},
+    \leanid{MPSTensor.IsPureCanonical.stringOrder_tfae},
+    \leanid{MPSTensor.IsPureCanonical.stringOrder_iff_localSymmetry},
+    \leanid{MPSTensor.IsPureCanonical.stringOrder_iff_physicalHermitianProductStringOrder},
+    \leanid{MPSTensor.IsPureCanonical.stringOrder_iff_finiteSupportPhysicalStringOrder},
+    \leanid{MPSTensor.IsPureCanonical.stringOrder_iff_stationaryBlockDensity_invariant},
+    and \leanid{MPSTensor.IsPureCanonical.localSymmetry_iff_exists_unitary_peripheral_eigen}
+    in \path{TNLean/MPS/Symmetry/StringOrder/PureCanonicalStringOrder.lean}.}
+\begin{enumerate}
+    \item virtual-boundary nondecay
+          (\ref{eq:pgwsvc08_string_order_virtual_boundary_uniform_nondecay});
+    \item $D^2$-site Hermitian-product physical string order, meaning
+          there exist Hermitian one-site operators $x_j,y_j$ ($0\le j<D^2$)
+          and $s>0$ with
+          $|S_N^{[D^2,D^2]}(\bigotimes_j x_j,\bigotimes_j y_j,u)|\to s$;
+    \item arbitrary finite-support physical string order, meaning there
+          exist $p,q,x,y$ and $s>0$ with $|S_N^{[p,q]}(x,y,u)|\to s$;
+    \item virtual local covariance with boundary invariance, meaning
+          there exist a unitary $V$ and $|\mu|=1$ with
+          $\sum_j u_{ij}A_j=\mu VA_iV^\dagger$ and $V^\dagger\Lambda V=\Lambda$;
+    \item $\rho(\mathcal E_u)=1$, equivalently existence of a nonzero (or
+          unitary) peripheral eigenmatrix $\mathcal E_u(V)=\mu V$ with
+          $|\mu|=1$;
+    \item Theorem~2 stationary block-density invariance
+          $u^{\otimes N}\varrho_N(A,\Lambda)(u^\dagger)^{\otimes N}
+          =\varrho_N(A,\Lambda)$ for all $N$.
+\end{enumerate}
+
+Quantifying over projectively nontrivial unitaries $u\notin\C\Id$ establishes
+the $D^2$-site form of Theorem~1 in
+Ref.~\cite[lines~278--296]{PerezGarcia2008StringOrder} without the one-site
+letter-trace hypothesis
+(\ref{eq:pgwsvc08_string_order_virtual_boundary_endpoint_realizability}) and
+unifies it with Theorem~2. For pure canonical $(A,\Lambda)$, the following six
+assertions are equivalent: existence of a unitary $u\notin\C\Id$ with (1)
+$D^2$-site Hermitian-product physical string order, (2) arbitrary
+finite-support physical string order, (3) virtual-boundary nondecay, (4) a
+nonzero fixed matrix satisfying
+\begin{align}
+    \mathcal E_{u_0}(V)
+     & = V
+    \label{eq:pgwsvc08_string_order_virtual_boundary_projective_block_fixed}
+\end{align}
+for some unitary $u_0\notin\C\Id$, (5) a nonzero unit-modulus eigenmatrix
+$\mathcal E_u(V)=\mu V$, or (6) stationary block-density invariance at every
+length $N$. Passing from (5) to (4) sets $u_0=\mu^{-1}u$, which remains
+nonscalar.\footnote{Formal declarations:
+    \leanid{MPSTensor.IsPureCanonical.projectiveBlockStringOrder_tfae},
+    \leanid{MPSTensor.IsPureCanonical.exists_physicalHermitianProductStringOrder_iff_exists_fixed},
+    and \leanid{MPSTensor.IsPureCanonical.exists_physicalHermitianProductStringOrder_iff_exists_density_invariant}
+    in \path{TNLean/MPS/Symmetry/StringOrder/PureCanonicalStringOrder.lean}.}
+
+Finally, on-site symmetry universality is lifted off one-site injectivity to
+all pure canonical and normal canonical tensors (with arbitrary bond
+dimensions). If $u^{\otimes L}\ket{\Phi_L(A)}=c_L\ket{\Phi_L(A)}$ with
+$|c_L|=1$ on an eventual tail of chain lengths, then
+$|\langle u^{\otimes L}\rangle_L|\to 1$, which excludes the
+$\rho(\mathcal E_u)<1$ branch of the full-ring spectral dichotomy and forces
+$\rho(\mathcal E_u)=1$, hence all six fixed-twist conditions above. In
+particular, any pure canonical or normal canonical tensor invariant under a
+unitary on-site representation has string order for every symmetry
+element.\footnote{Formal declarations:
+    \leanid{MPSTensor.IsPureCanonical.spectralRadius_eq_one_of_eventually_mpv_rotatePhysical_eq_smul},
+    \leanid{MPSTensor.hasStringOrder_of_symmetric_pureCanonical},
+    \leanid{MPSTensor.hasStringOrder_iff_of_symmetric_pureCanonical},
+    \leanid{MPSTensor.hasStringOrder_of_symmetric_normal}, and
+    \leanid{MPSTensor.hasStringOrder_iff_of_symmetric_normal} in
+    \path{TNLean/MPS/Symmetry/StringOrder/PureCanonicalStringOrder.lean}.}
+
+\section{Verdict and scope boundaries}
+
+\textbf{Verdict: resolved.} All MPS-algebra scope restrictions tracked by this
+note (including \ghissue{4872}, which absorbed \ghissue{2660}) are resolved in
+the source's pure canonical finitely correlated state regime without one-site
+injectivity:\footnote{Production summary declarations:
     \leanid{MPSTensor.isNormal_of_pureCanonical},
     \leanid{MPSTensor.pureCanonical_exists_physicalStringBlockEndpoints},
     \leanid{MPSTensor.pureCanonical_exists_isHermitian_physicalStringProductOrder},
     \leanid{MPSTensor.pureCanonical_exists_physicalStringOrderWith_iff_peripheral_letter},
-    and \leanid{MPSTensor.hasPhysicalStringOrder_iff_exists_fixed_letter}.
-    The explicit counterexample is
+    \leanid{MPSTensor.hasPhysicalStringOrder_iff_exists_fixed_letter},
+    \leanid{MPSTensor.IsPureCanonical.stringOrder_tfae},
+    \leanid{MPSTensor.IsPureCanonical.projectiveBlockStringOrder_tfae},
+    \leanid{MPSTensor.hasStringOrder_of_symmetric_pureCanonical}, and
     \leanid{MPSTensor.stringPhaseTensor_literal_criterion_counterexample}.}
+\begin{itemize}
+    \item the four Section~3 differences between physical string order and
+          virtual-boundary nondecay are formally bridged by
+          (\ref{eq:pgwsvc08_string_order_virtual_boundary_left_adjoint_bridge})--(\ref{eq:pgwsvc08_string_order_virtual_boundary_virtual_limit})
+          and the six-way equivalences of
+          Section~\ref{sec:pgwsvc08_unified_pure_canonical};
+    \item the fixed-twist virtual-boundary, $D^2$-site Hermitian-product,
+          arbitrary finite-support physical, virtual local-covariance,
+          spectral-radius, and Theorem~2 stationary block-density criteria are
+          proved equivalent under pure canonical hypotheses;
+    \item the existential projective one-site Theorem~1 (with
+          (\ref{eq:pgwsvc08_string_order_virtual_boundary_endpoint_realizability}))
+          and the existential projective $D^2$-site / finite-support
+          Theorem~1 (dropping
+          (\ref{eq:pgwsvc08_string_order_virtual_boundary_endpoint_realizability}),
+          giving
+          (\ref{eq:pgwsvc08_string_order_virtual_boundary_projective_block_fixed}))
+          together with the equivalence to Theorem~2 over nonscalar unitaries
+          $u\notin\C\Id$ are proved;
+    \item on-site symmetry string-order universality is lifted off one-site
+          injectivity to pure canonical and normal canonical tensors.
+\end{itemize}
 
-The fixed-twist virtual-boundary predicate remains unchanged and includes
-identity symmetry elements. It is not itself the physical endpoint assertion
-of the printed Theorem~1; that physical endpoint assertion is tracked in
-\ghissue{4872}, which absorbed \ghissue{2660}. The physical reduced-state
-symmetry statement of Theorem~2, for a fixed physical unitary and under the
-source's pure finitely correlated state assumptions, is formalized by the
-stationary-density equivalence of
-Section~\ref{sec:pgwsvc08_stationary_physical_densities}.
+Three separate boundaries outside the resolved MPS-algebra equivalence remain
+explicitly documented:
+\begin{enumerate}
+    \item The literal printed nonidentity condition $u\ne\Id$ of Theorem~1 is
+          false as printed (refuted by the nondegenerate canonical example in
+          \path{pgwsvc08_string_order_scalar_phase.tex}); the formal physical
+          predicates enforce the explicit projective correction $u\notin\C\Id$.
+    \item The periodic full-ring dichotomy of Section~4 does not establish the
+          separate assertion of
+          Ref.~\cite[lines~386--388]{PerezGarcia2008StringOrder} concerning
+          gap closure along a parameterized family of Hamiltonians.
+    \item The effective continuous-generator result of Section~11 proves the
+          forward implication from a nonscalar Hermitian virtual generator
+          $H\notin\C\Id$ to physical string order with identity endpoints; it
+          does not classify arbitrary continuous physical stabilizers on
+          unused physical support.
+\end{enumerate}
 
 \bibliographystyle{alpha}
 \bibliography{references}
