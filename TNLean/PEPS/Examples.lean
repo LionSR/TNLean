@@ -9,6 +9,7 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.PEPS.Examples
 
 import TNLean.PEPS.Examples.AKLT
+import TNLean.PEPS.Examples.AKLTSpinTwoParent
 import TNLean.PEPS.Examples.CZX
 import TNLean.PEPS.Examples.CZXRectangleBoundary
 import TNLean.PEPS.Examples.Classical

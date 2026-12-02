@@ -1116,6 +1116,410 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     $v$ gives the result.
 \end{proof}
 
+\begin{definition}[Spin-2 isometry and compressed AKLT PEPS]%
+    \label{def:peps_aklt_spin2_tensor}
+    \lean{TNLean.PEPS.spinTwoIsometry, TNLean.PEPS.akltSpin2SiteMatrix,
+        TNLean.PEPS.akltSpin2SiteTensor, TNLean.PEPS.sitewiseSpinTwoIsometry,
+        TNLean.PEPS.akltSpin2PEPS}
+    \leanok
+    \uses{def:peps_aklt_sym_projector,def:peps_aklt_tensor,def:peps_torus_site_tensor}
+    Define the spin-2 isometry $V\in\C^{\{0,1\}^4\times\{0,\ldots,4\}}$, the
+    compressed five-dimensional AKLT site matrix $A^{(2)}$, and the sitewise map
+    $V^{\otimes |V_{\mathrm{tor}}|}$ on the $w\times h$ torus vertex set
+    $V_{\mathrm{tor}}$ by
+    \begin{align}
+        V_{s,m}                                        & =\binom{4}{m}^{-1/2}\delta_{|s|,m},
+        \label{eq:peps_aklt_spin2_V}                                                         \\
+        A^{(2)}                                        & =V^\dagger \Pi_{\mathrm{sym}} L,
+        \notag                                                                               \\
+        (V^{\otimes |V_{\mathrm{tor}}|})_{\sigma,\tau} & =\prod_{v}V_{\sigma_v,\tau_v}
+        \notag
+    \end{align}
+    for $s\in\{0,1\}^4$, $m\in\{0,\ldots,4\}$, $\sigma:V_{\mathrm{tor}}\to\{0,1\}^4$,
+    and $\tau:V_{\mathrm{tor}}\to\{0,\ldots,4\}$. For $w,h\ge 2$, the compressed
+    spin-2 AKLT PEPS $\ket{\Psi_{\mathrm{AKLT}}^{(2)}}$ is the torus PEPS
+    (Definition~\ref{def:peps_torus_site_tensor}) with local site tensor
+    $(A^{(2)})^m_{\alpha\beta\gamma\delta}=A^{(2)}_{m,(\alpha,\beta,\gamma,\delta)}$
+    \cite[Appendix~A, ``The AKLT model'']{Cirac2021Matrix}.
+\end{definition}
+
+\begin{lemma}[Isometric compression of the AKLT PEPS]%
+    \label{lem:peps_aklt_spin2_isometry}
+    \lean{TNLean.PEPS.card_legWeight_eq,
+        TNLean.PEPS.spinTwoIsometry_conjTranspose_mul_self,
+        TNLean.PEPS.spinTwoIsometry_mul_conjTranspose,
+        TNLean.PEPS.spinTwoIsometry_conjTranspose_mul_symProjector,
+        TNLean.PEPS.akltSpin2SiteTensor_apply,
+        TNLean.PEPS.sitewiseSpinTwoIsometry_conjTranspose_mul_self,
+        TNLean.PEPS.sitewiseSpinTwoIsometry_inner,
+        TNLean.PEPS.sitewiseSpinTwoIsometry_mulVec_akltSpin2PEPS,
+        TNLean.PEPS.sitewiseSpinTwoIsometry_conjTranspose_mulVec_akltPEPS,
+        TNLean.PEPS.akltSpin2PEPS_inner_eq,
+        TNLean.PEPS.akltSpin2PEPS_normSq_eq}
+    \leanok
+    \uses{def:peps_aklt_spin2_tensor,def:peps_aklt_sym_projector,def:peps_aklt_tensor}
+    The spin-2 isometry $V$ and compressed site tensor $A^{(2)}$
+    (Definition~\ref{def:peps_aklt_spin2_tensor}) satisfy
+    \begin{align}
+        V^\dagger V                           & =\Id_5,
+        \notag                                                       \\
+        V V^\dagger                           & =\Pi_{\mathrm{sym}},
+        \label{eq:peps_aklt_VVdag}                                   \\
+        V^\dagger\Pi_{\mathrm{sym}}           & =V^\dagger,
+        \notag                                                       \\
+        (A^{(2)})^m_{\alpha\beta\gamma\delta} & =
+        (-1)^{\gamma+\delta}\binom{4}{m}^{-1/2}\delta_{m,k},
+        \notag
+    \end{align}
+    where $k=\alpha+\beta+(1-\gamma)+(1-\delta)$. On any $w\times h$ torus with
+    $w,h\ge 2$, the sitewise operator $V^{\otimes |V_{\mathrm{tor}}|}$ is an isometry satisfying
+    \begin{align}
+        (V^{\otimes |V_{\mathrm{tor}}|})^\dagger V^{\otimes |V_{\mathrm{tor}}|} & =\Id,
+        \notag                                                                                                       \\
+        V^{\otimes |V_{\mathrm{tor}}|}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}          & =\ket{\Psi_{\mathrm{AKLT}}},
+        \notag                                                                                                       \\
+        (V^{\otimes |V_{\mathrm{tor}}|})^\dagger\ket{\Psi_{\mathrm{AKLT}}}      & =\ket{\Psi_{\mathrm{AKLT}}^{(2)}},
+        \notag
+    \end{align}
+    and therefore preserves inner products and squared norms identically between
+    $\ket{\Psi_{\mathrm{AKLT}}^{(2)}}$ and $\ket{\Psi_{\mathrm{AKLT}}}$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:peps_aklt_spin2_tensor,lem:peps_aklt_sym_projector,lem:peps_aklt_entries,lem:peps_torus_site_tensor_contraction}
+    Because $|\{s\in\{0,1\}^4:|s|=m\}|=\binom{4}{m}$, direct summation in
+    (\ref{eq:peps_aklt_spin2_V}) yields $V^\dagger V=\Id_5$ and
+    $(VV^\dagger)_{s,t}=\binom{4}{|t|}^{-1}\delta_{|s|,|t|}=(\Pi_{\mathrm{sym}})_{s,t}$
+    by Lemma~\ref{lem:peps_aklt_sym_projector}, which in turn gives
+    $V^\dagger\Pi_{\mathrm{sym}}=V^\dagger V V^\dagger=V^\dagger$. Evaluating
+    $A^{(2)}=V^\dagger L$ against the entry formula for $L$ in
+    Lemma~\ref{lem:peps_aklt_entries} yields the closed-form entries of $A^{(2)}$.
+    Factoring the sitewise sum over vertices gives
+    $(V^{\otimes |V_{\mathrm{tor}}|})^\dagger V^{\otimes |V_{\mathrm{tor}}|}=\Id$ and hence inner-product
+    preservation. Expanding $\ket{\Psi_{\mathrm{AKLT}}^{(2)}}$ by
+    Lemma~\ref{lem:peps_torus_site_tensor_contraction}, exchanging the edge and
+    physical sums, and contracting $V A^{(2)}=V V^\dagger \Pi_{\mathrm{sym}} L=\Pi_{\mathrm{sym}}^2 L=A$
+    at every site via (\ref{eq:peps_aklt_VVdag}) and
+    Lemma~\ref{lem:peps_aklt_sym_projector} gives
+    $V^{\otimes |V_{\mathrm{tor}}|}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}=\ket{\Psi_{\mathrm{AKLT}}}$;
+    multiplying on the left by $(V^{\otimes |V_{\mathrm{tor}}|})^\dagger$ and applying
+    inner-product preservation establishes the remaining equalities.
+\end{proof}
+
+\begin{definition}[Spin-2 representation of $SU(2)$ and generators]%
+    \label{def:peps_aklt_spin2_rep}
+    \lean{TNLean.PEPS.spinTwoRepMatrix, TNLean.PEPS.spinTwoRep,
+        TNLean.PEPS.su2Diag, TNLean.PEPS.fourQubitSum,
+        TNLean.PEPS.spinTwoGen, TNLean.PEPS.spinTwoSz,
+        TNLean.PEPS.spinTwoSPlus, TNLean.PEPS.spinTwoSMinus,
+        TNLean.PEPS.spinTwoSx, TNLean.PEPS.spinTwoSy}
+    \leanok
+    \uses{def:peps_aklt_spin2_tensor,def:peps_aklt_sym_projector}
+    For $U\in\MN{2}$, define the compressed matrix
+    $D^{(2)}(U)=V^\dagger U^{\otimes 4} V\in\MN{5}$; its restriction to $SU(2)$
+    defines the five-dimensional representation $D^{(2)}:SU(2)\to U(5)$. For
+    $\theta\in\R$, write $u(\theta)=\operatorname{diag}(e^{i\theta},e^{-i\theta})\in SU(2)$.
+    For $X\in\MN{2}$, let
+    $\Sigma(X)=\sum_{k=0}^{3}\Id_2^{\otimes k}\otimes X\otimes\Id_2^{\otimes(3-k)}$
+    and $S(X)=V^\dagger \Sigma(X) V$, and define the spin-2 generators
+    \begin{align}
+        S_z & =S\Bigl(\tfrac12\left(\begin{smallmatrix}1&0\\0&-1\end{smallmatrix}\right)\Bigr),
+        \notag                                                                                  \\
+        S_+ & =S\Bigl(\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)\Bigr),
+        \notag                                                                                  \\
+        S_- & =S\Bigl(\left(\begin{smallmatrix}0&0\\1&0\end{smallmatrix}\right)\Bigr),
+        \notag                                                                                  \\
+        S_x & =\tfrac12(S_++S_-),
+        \notag                                                                                  \\
+        S_y & =-\tfrac{i}{2}(S_+-S_-).
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Irreducible spin-2 representation and intertwining of $A^{(2)}$]%
+    \label{thm:peps_aklt_spin2_rep_irreducible}
+    \lean{TNLean.PEPS.spinTwoRepMatrix_mul,
+        TNLean.PEPS.spinTwoRepMatrix_conjTranspose,
+        TNLean.PEPS.akltSpin2SiteMatrix_su2_covariant,
+        TNLean.PEPS.spinTwoRepMatrix_diagonal,
+        TNLean.PEPS.spinTwoRep_su2Diag,
+        TNLean.PEPS.spinTwoSz_eq_diagonal,
+        TNLean.PEPS.spinTwoSPlus_apply,
+        TNLean.PEPS.spinTwoSMinus_eq_conjTranspose,
+        TNLean.PEPS.spinTwoSMinus_apply,
+        TNLean.PEPS.spinTwo_comm_sz_sPlus,
+        TNLean.PEPS.spinTwo_comm_sz_sMinus,
+        TNLean.PEPS.spinTwo_comm_sPlus_sMinus,
+        TNLean.PEPS.spinTwo_casimir,
+        TNLean.PEPS.spinTwoRep_irreducible}
+    \leanok
+    \uses{def:peps_aklt_spin2_rep,def:peps_aklt_spin2_tensor}
+    The map $D^{(2)}$ of Definition~\ref{def:peps_aklt_spin2_rep} satisfies
+    $D^{(2)}(UW)=D^{(2)}(U)D^{(2)}(W)$ and $D^{(2)}(U)^\dagger=D^{(2)}(U^\dagger)$
+    for all $U,W\in\MN{2}$, giving a unitary group homomorphism
+    $D^{(2)}:SU(2)\to U(5)$ that intertwines $A^{(2)}$:
+    \begin{align}
+        D^{(2)}(U)A^{(2)} & =A^{(2)}(U\otimes U\otimes\bar U\otimes\bar U)
+        \notag
+    \end{align}
+    for every $U\in SU(2)$. On diagonal matrices and on the maximal torus
+    $u(\theta)$ ($\theta\in\R$),
+    \begin{align}
+        D^{(2)}(\operatorname{diag}(a,b)) & =
+        \operatorname{diag}(a^4,a^3 b,a^2 b^2,a b^3,b^4),
+        \label{eq:peps_aklt_diag}             \\
+        D^{(2)}(u(\theta))                & =
+        \operatorname{diag}(e^{4i\theta},e^{2i\theta},1,e^{-2i\theta},e^{-4i\theta}).
+        \notag
+    \end{align}
+    The spin-2 generators satisfy $S_z=\operatorname{diag}(2,1,0,-1,-2)$,
+    $(S_+)_{m,n}=\sqrt{(m+1)(4-m)}\,\delta_{m+1,n}$, $S_-=S_+^\dagger$, and the
+    $\mathfrak{su}(2)$ commutation and Casimir identities
+    \begin{align}
+        [S_z,S_+]         & =S_+,
+        \notag                                   \\
+        [S_z,S_-]         & =-S_-,
+        \notag                                   \\
+        [S_+,S_-]         & =2S_z,
+        \notag                                   \\
+        S_x^2+S_y^2+S_z^2 & =6\Id_5=2(2+1)\Id_5.
+        \notag
+    \end{align}
+    Finally, $D^{(2)}$ is irreducible: every nonzero $SU(2)$-invariant subspace
+    $W\subseteq\C^5$ equals $\C^5$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:peps_aklt_spin2_rep,lem:peps_aklt_spin2_isometry,lem:peps_aklt_sym_projector,thm:peps_aklt_su2}
+    Using $V^\dagger=V^\dagger\Pi_{\mathrm{sym}}$ and
+    $VV^\dagger=\Pi_{\mathrm{sym}}$ (Lemma~\ref{lem:peps_aklt_spin2_isometry})
+    together with $\Pi_{\mathrm{sym}}U^{\otimes 4}=U^{\otimes 4}\Pi_{\mathrm{sym}}$
+    (Lemma~\ref{lem:peps_aklt_sym_projector}),
+    \begin{align}
+        D^{(2)}(UW)
+        =V^\dagger\Pi_{\mathrm{sym}}U^{\otimes 4}W^{\otimes 4}V
+        =V^\dagger U^{\otimes 4}VV^\dagger W^{\otimes 4}V
+        =D^{(2)}(U)D^{(2)}(W).
+        \notag
+    \end{align}
+    Taking conjugate transposes gives $D^{(2)}(U)^\dagger=D^{(2)}(U^\dagger)$,
+    so $D^{(2)}$ restricts to a homomorphism $SU(2)\to U(5)$. Inserting
+    $VV^\dagger=\Pi_{\mathrm{sym}}$, $\Pi_{\mathrm{sym}}^2=\Pi_{\mathrm{sym}}$,
+    and Lemma~\ref{thm:peps_aklt_su2} yields the intertwining identity for
+    $A^{(2)}$.
+
+    For any function $g:\{0,\ldots,4\}\to\C$,
+    $V^\dagger\operatorname{diag}(s\mapsto g(|s|))V=\operatorname{diag}(g)$ by
+    $V^\dagger V=\Id_5$. Since $\operatorname{diag}(a,b)^{\otimes 4}$ acts on
+    $\ket{s}$ by $a^{4-|s|}b^{|s|}$ and
+    $\Sigma(\tfrac12\operatorname{diag}(1,-1))$ acts by $2-|s|$, this gives
+    (\ref{eq:peps_aklt_diag}), the maximal-torus weights, and
+    $S_z=\operatorname{diag}(2,1,0,-1,-2)$. Counting single-bit flips from $0$ to
+    $1$ across weight classes gives $(S_+)_{m,n}=\sqrt{(m+1)(4-m)}\,\delta_{m+1,n}$
+    and $S_-=S_+^\dagger$; direct evaluation then establishes $[S_z,S_\pm]=\pm S_\pm$,
+    $[S_+,S_-]=2S_z$, and
+    $S_x^2+S_y^2+S_z^2=\tfrac12(S_+S_-+S_-S_+)+S_z^2=6\Id_5$.
+
+    To prove irreducibility, let $W\subseteq\C^5$ be a nonzero $SU(2)$-invariant
+    subspace and take $U_d=\operatorname{diag}(z,\bar z)\in SU(2)$ with
+    $z=\tfrac35+\tfrac45 i$. By (\ref{eq:peps_aklt_diag}), $D^{(2)}(U_d)$ is
+    diagonal with five pairwise distinct eigenvalues
+    $\lambda_m=z^{4-m}\bar z^m$. For any $w\in W$ with $w_{m_0}\neq 0$, applying
+    the Lagrange polynomial $\prod_{j\neq m_0}(D^{(2)}(U_d)-\lambda_j\Id_5)$
+    isolates the standard basis vector $e_{m_0}\in W$. For any $U\in\MN{2}$ with
+    $U_{0,0}\neq 0$ and $U_{0,1}\neq 0$, direct summation over weight $m$ gives
+    \begin{align}
+        D^{(2)}(U)_{0,m}=\binom{4}{m}^{1/2}U_{0,1}^m U_{0,0}^{4-m}\neq 0.
+        \label{eq:peps_aklt_row0}
+    \end{align}
+    Taking the orthogonal matrix
+    $U_x=\tfrac15\left(\begin{smallmatrix}3&-4\\4&3\end{smallmatrix}\right)\in SU(2)$,
+    starting from a nonzero $v\in W$ yields some $e_{m_0}\in W$; then
+    $(D^{(2)}(U_x)e_{m_0})_0=D^{(2)}(U_x)_{0,m_0}\neq 0$ by
+    (\ref{eq:peps_aklt_row0}), which implies $e_0\in W$. Applying
+    (\ref{eq:peps_aklt_row0}) to $U_x^\dagger$ shows
+    $D^{(2)}(U_x)_{m,0}=\overline{D^{(2)}(U_x^\dagger)_{0,m}}\neq 0$ for every
+    $m$, so $e_m\in W$ for all $m\in\{0,\ldots,4\}$ and hence $W=\C^5$.
+\end{proof}
+
+\begin{definition}[Eight-qubit symmetric projector, spin-4 bond projector, and AKLT torus Hamiltonian]%
+    \label{def:peps_aklt_parent_hamiltonian}
+    \lean{TNLean.PEPS.pairWeight, TNLean.PEPS.symProjectorEight,
+        TNLean.PEPS.spinFourProjector, TNLean.PEPS.akltBondProjector,
+        TNLean.PEPS.akltParentHamiltonian}
+    \leanok
+    \uses{def:peps_aklt_spin2_tensor,def:peps_aklt_sym_projector}
+    For $p=(p_1,p_2),q=(q_1,q_2)\in\{0,1\}^4\times\{0,1\}^4$, write
+    $|p|=|p_1|+|p_2|$ and define the eight-qubit symmetric projector
+    $\Pi_{\mathrm{sym}}^{(8)}$ and the two-site spin-4 projector $P_{S=4}$ on
+    $\C^5\otimes\C^5$ by
+    \begin{align}
+        (\Pi_{\mathrm{sym}}^{(8)})_{p,q} & =
+        \binom{8}{|q|}^{-1}\delta_{|p|,|q|},
+        \label{eq:peps_aklt_sym8}            \\
+        P_{S=4}                          & =
+        (V\otimes V)^\dagger\Pi_{\mathrm{sym}}^{(8)}(V\otimes V).
+        \notag
+    \end{align}
+    On the $w\times h$ torus, for sites $u,v$ define the two-site bond operator
+    $P_{S=4}^{(u,v)}$ acting as $P_{S=4}$ on $(u,v)$ and as the identity on all
+    other sites, and define the AKLT torus parent Hamiltonian
+    \cite{AKLT1987Rigorous,AKLT1988ValenceBond,Cirac2021Matrix}
+    \begin{align}
+        H_{\mathrm{AKLT}} & =
+        \sum_{u}\bigl(P_{S=4}^{(u,u+(1,0))}+P_{S=4}^{(u,u+(0,1))}\bigr).
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Properties of the two-site spin-4 projector]%
+    \label{lem:peps_aklt_spin4_projector}
+    \lean{TNLean.PEPS.card_pairWeight_eq,
+        TNLean.PEPS.symProjectorEight_conjTranspose,
+        TNLean.PEPS.symProjectorEight_mul_self,
+        TNLean.PEPS.trace_symProjectorEight,
+        TNLean.PEPS.kronecker_mul_symProjectorEight,
+        TNLean.PEPS.symProjectorEight_mul_kronecker,
+        TNLean.PEPS.symProjectorEight_mul_legKronecker,
+        TNLean.PEPS.spinFourProjector_mul_isometryConjTranspose,
+        TNLean.PEPS.spinFourProjector_conjTranspose,
+        TNLean.PEPS.spinFourProjector_mul_self,
+        TNLean.PEPS.spinFourProjector_posSemidef,
+        TNLean.PEPS.trace_spinFourProjector,
+        TNLean.PEPS.finrank_range_spinFourProjector,
+        TNLean.PEPS.spinFourProjector_su2_invariant}
+    \leanok
+    \uses{def:peps_aklt_parent_hamiltonian,def:peps_aklt_spin2_rep}
+    The eight-qubit projector $\Pi_{\mathrm{sym}}^{(8)}$
+    (Definition~\ref{def:peps_aklt_parent_hamiltonian}) is a Hermitian idempotent
+    of trace $9$, satisfies
+    $(\Pi_{\mathrm{sym}}\otimes\Pi_{\mathrm{sym}})\Pi_{\mathrm{sym}}^{(8)}=\Pi_{\mathrm{sym}}^{(8)}=\Pi_{\mathrm{sym}}^{(8)}(\Pi_{\mathrm{sym}}\otimes\Pi_{\mathrm{sym}})$,
+    and commutes with $U^{\otimes 4}\otimes U^{\otimes 4}$ for every $U\in\MN{2}$.
+    Consequently, $P_{S=4}$ is a Hermitian positive semidefinite projection
+    satisfying
+    \begin{align}
+        P_{S=4}(V^\dagger\otimes V^\dagger)   & =
+        (V^\dagger\otimes V^\dagger)\Pi_{\mathrm{sym}}^{(8)},
+        \label{eq:peps_aklt_p4_intertwine}                             \\
+        \dim\operatorname{im}P_{S=4}          & =\tr P_{S=4}=9=2(4)+1,
+        \notag                                                         \\
+        (D^{(2)}(U)\otimes D^{(2)}(U))P_{S=4} & =
+        P_{S=4}(D^{(2)}(U)\otimes D^{(2)}(U))
+        \notag
+    \end{align}
+    for every $U\in SU(2)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:peps_aklt_parent_hamiltonian,def:peps_aklt_spin2_rep,lem:peps_aklt_spin2_isometry,lem:peps_aklt_sym_projector}
+    With the weight-class isometry $(W_8)_{p,k}=\binom{8}{k}^{-1/2}\delta_{|p|,k}$
+    and $|\{p:|p|=k\}|=\binom{8}{k}$, (\ref{eq:peps_aklt_sym8}) factors as
+    $\Pi_{\mathrm{sym}}^{(8)}=W_8 W_8^\dagger$ with $W_8^\dagger W_8=\Id_9$,
+    yielding Hermiticity, idempotency, and $\tr\Pi_{\mathrm{sym}}^{(8)}=9$.
+    Because each row of $\Pi_{\mathrm{sym}}$ sums to $1$
+    (Lemma~\ref{lem:peps_aklt_sym_projector}),
+    $(\Pi_{\mathrm{sym}}\otimes\Pi_{\mathrm{sym}})\Pi_{\mathrm{sym}}^{(8)}=\Pi_{\mathrm{sym}}^{(8)}$,
+    and taking conjugate transposes gives right absorption. For any $U\in\MN{2}$
+    and $q=(q_1,q_2)$, the generating polynomial
+    \begin{align}
+        \sum_{r}(U^{\otimes 4}\otimes U^{\otimes 4})_{q,r}X^{|r|}=
+        (U_{1,0}+U_{1,1}X)^{|q|}(U_{0,0}+U_{0,1}X)^{8-|q|}
+        \notag
+    \end{align}
+    depends on $q$ only through $|q|$; hence the weight-class sum
+    $\sum_{|r|=l}(U^{\otimes 4}\otimes U^{\otimes 4})_{q,r}$ is constant across
+    $|q|=k$. Applying this to both $U$ and $U^T$ equates the $(p,q)$ entries of
+    $\Pi_{\mathrm{sym}}^{(8)}(U^{\otimes 4}\otimes U^{\otimes 4})$ and
+    $(U^{\otimes 4}\otimes U^{\otimes 4})\Pi_{\mathrm{sym}}^{(8)}$.
+
+    Inserting $VV^\dagger=\Pi_{\mathrm{sym}}$ (Lemma~\ref{lem:peps_aklt_spin2_isometry})
+    together with the absorption identities yields (\ref{eq:peps_aklt_p4_intertwine}),
+    Hermiticity, idempotency $P_{S=4}^2=P_{S=4}$ (hence positive semidefiniteness
+    $P_{S=4}=P_{S=4}^\dagger P_{S=4}$), and
+    $\dim\operatorname{im}P_{S=4}=\tr P_{S=4}=\tr\Pi_{\mathrm{sym}}^{(8)}=9$.
+    Finally, writing $D^{(2)}(U)\otimes D^{(2)}(U)=(V\otimes V)^\dagger(U^{\otimes 4}\otimes U^{\otimes 4})(V\otimes V)$
+    and commuting $U^{\otimes 4}\otimes U^{\otimes 4}$ past $\Pi_{\mathrm{sym}}^{(8)}$
+    establishes $SU(2)$-invariance.
+\end{proof}
+
+\begin{theorem}[Frustration-free ground state of the AKLT torus parent Hamiltonian]%
+    \label{thm:peps_aklt_parent_hamiltonian_ff}
+    \lean{TNLean.PEPS.akltBondProjector_mulVec,
+        TNLean.PEPS.akltBondProjector_conjTranspose,
+        TNLean.PEPS.akltBondProjector_mul_self,
+        TNLean.PEPS.akltBondProjector_posSemidef,
+        TNLean.PEPS.akltParentHamiltonian_conjTranspose,
+        TNLean.PEPS.akltParentHamiltonian_posSemidef,
+        TNLean.PEPS.akltParentHamiltonian_mulVec_eq_zero_iff,
+        TNLean.PEPS.stateCoeff_akltSpin2PEPS,
+        TNLean.PEPS.akltBondProjector_horizontal_mulVec_akltSpin2PEPS,
+        TNLean.PEPS.akltBondProjector_vertical_mulVec_akltSpin2PEPS,
+        TNLean.PEPS.akltParentHamiltonian_mulVec_akltSpin2PEPS}
+    \leanok
+    \uses{def:peps_aklt_parent_hamiltonian,def:peps_aklt_spin2_tensor}
+    For $w,h\ge 2$, each bond term $P_{S=4}^{(u,v)}$ (with $u\neq v$) is a
+    Hermitian positive semidefinite projection, $H_{\mathrm{AKLT}}$
+    (Definition~\ref{def:peps_aklt_parent_hamiltonian}) is Hermitian and positive
+    semidefinite, and $H_{\mathrm{AKLT}}\psi=0$ holds if and only if
+    $P_{S=4}^{(u,u+(1,0))}\psi=0$ and $P_{S=4}^{(u,u+(0,1))}\psi=0$ for every
+    site $u$. For $w,h\ge 3$ \cite{gap:rmp_peps_examples_small_torus}, the
+    compressed spin-2 AKLT PEPS admits the projected-singlet expansion
+    \begin{align}
+        \Coeff(\sigma) & =
+        \sum_{\tau:V_{\mathrm{tor}}\to\{0,1\}^4}
+        \Bigl(\prod_{v}V^\dagger_{\sigma_v,\tau_v}\Bigr)
+        \prod_{v}Y_{\tau_{v+(1,0),3},\,\tau_{v,1}}\,
+        Y_{\tau_{v+(0,1),2},\,\tau_{v,0}},
+        \label{eq:peps_aklt_spin2_singlet}
+    \end{align}
+    and is annihilated by every nearest-neighbour bond term and by the parent
+    Hamiltonian:
+    \begin{align}
+        P_{S=4}^{(u,u+(1,0))}\ket{\Psi_{\mathrm{AKLT}}^{(2)}} & =0,
+        \notag                                                      \\
+        P_{S=4}^{(u,u+(0,1))}\ket{\Psi_{\mathrm{AKLT}}^{(2)}} & =0,
+        \notag                                                      \\
+        H_{\mathrm{AKLT}}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}     & =0
+        \notag
+    \end{align}
+    for every site $u$ \cite{AKLT1987Rigorous,AKLT1988ValenceBond,Cirac2021Matrix}.
+    Uniqueness of the zero-energy ground state on the torus is not claimed here.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:peps_aklt_parent_hamiltonian,lem:peps_aklt_spin2_isometry,lem:peps_aklt_spin4_projector,thm:peps_aklt_state}
+    For $u\neq v$, the matrix identities of Lemma~\ref{lem:peps_aklt_spin4_projector}
+    lift sitewise to $P_{S=4}^{(u,v)}$, making each bond term and hence
+    $H_{\mathrm{AKLT}}$ Hermitian and positive semidefinite. For any vector $\psi$,
+    \begin{align}
+        \operatorname{Re}\braket{\psi}{H_{\mathrm{AKLT}}\psi}=
+        \sum_{u}\Bigl(\|P_{S=4}^{(u,u+(1,0))}\psi\|^2
+        +\|P_{S=4}^{(u,u+(0,1))}\psi\|^2\Bigr),
+        \notag
+    \end{align}
+    so $H_{\mathrm{AKLT}}\psi=0$ if and only if every bond term annihilates
+    $\psi$.
+
+    For $w,h\ge 3$, applying $(V^{\otimes |V_{\mathrm{tor}}|})^\dagger$ to
+    Lemma~\ref{thm:peps_aklt_state} via Lemma~\ref{lem:peps_aklt_spin2_isometry}
+    and contracting $V^\dagger\Pi_{\mathrm{sym}}=V^\dagger$ at each site gives
+    (\ref{eq:peps_aklt_spin2_singlet}). Applying $P_{S=4}^{(u,v)}$ to
+    (\ref{eq:peps_aklt_spin2_singlet}) sums $P_{S=4}$ against
+    $V^\dagger_{\sigma_u,\tau_u}V^\dagger_{\sigma_v,\tau_v}$, which by
+    (\ref{eq:peps_aklt_p4_intertwine}) of Lemma~\ref{lem:peps_aklt_spin4_projector}
+    replaces that factor with
+    $((V^\dagger\otimes V^\dagger)\Pi_{\mathrm{sym}}^{(8)})_{(\sigma_u,\sigma_v),(\tau_u,\tau_v)}$.
+    For a horizontal bond $v=u+(1,0)$ (connecting leg $1$ at $u$ to leg $3$ at
+    $v$) or a vertical bond $v=u+(0,1)$ (connecting leg $0$ at $u$ to leg $2$ at
+    $v$), the involution on $\tau$ that exchanges those two half-edge bits
+    preserves the eight-qubit weight $|(\tau_u,\tau_v)|$ (hence preserves the
+    $\Pi_{\mathrm{sym}}^{(8)}$ factor) and leaves all other sites and bond
+    factors unchanged, while replacing the connecting factor $Y_{a,b}$ by
+    $Y_{b,a}=-Y_{a,b}$. Reindexing the sum over $\tau$ by this involution negates
+    the sum, which therefore vanishes identically on every horizontal and
+    vertical bond and gives $H_{\mathrm{AKLT}}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}=0$.
+\end{proof}
+
 \section{The RVB state}%
 \label{sec:peps_rvb}
 
