@@ -2396,14 +2396,22 @@ The source algorithm remains open while those further steps are unproved.
 
 ### Final error reduction for ALVV
 
-[`alvv16_final_filter_gain.tex`](alvv16_final_filter_gain.tex) records an
-exact two-qubit failure of the intermediate multiplicative fidelity gain
-in the proof of Theorem t:alg1. Normalized error contraction, a quantitative
-reference-space trimming budget and the projected trial-space energy
-estimate give a corrected route. For a supplied viable root, the literal
-filter-and-trim iterate, its Ritz space and a polynomial bond bound are
-constructed (`docs/audits/2026-11-03_same_root_polynomial_refinement.md`);
-the comparison with the source's printed quantitative choices remains open.
+[`alvv16_final_filter_gain.tex`](alvv16_final_filter_gain.tex) (local
+correction, open) records the sharp algebraic validity threshold
+$f\le(B+\gamma)/(2B+\gamma)\le 2/3$ (universal strict failure throughout
+$\alpha\ge 9/10$ for every $0<\gamma\le B$), the exact nondegenerate
+frustration-free two-qubit witness ($H=\operatorname{diag}(0,1,1,1)$,
+$v=\sqrt{99/100}\lvert00\rangle+\tfrac1{10}\lvert01\rangle$,
+$1<297/200$), and the exact odds-ratio contraction law
+$\delta'/(1-\delta')=\Delta\,\delta/(1-\delta)$ (now formalized in
+`TNLean/MPS/AreaLaw/LowEnergyAlgorithm/IntervalTrimming/PrintedFilterGainCounterexample.lean`).
+Normalized error contraction, a quantitative reference-space trimming budget
+and the projected trial-space energy estimate give a corrected route; for a
+supplied viable root, the literal filter-and-trim iterate, its Ritz space
+and a polynomial bond bound are constructed
+(`docs/audits/2026-11-03_same_root_polynomial_refinement.md`), while the
+printed round count, identification with literal soft Generate, and
+running-time claims remain open.
 
 ### Physical periodic pair operators after Hastings
 

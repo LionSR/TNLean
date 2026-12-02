@@ -1075,3 +1075,235 @@ sampled root hierarchy.
     Retain it together with the unchanged terminal refinement and
     Ritz conclusions.
 \end{proof}
+
+\section{Refutation of the printed final-filter gain and odds contraction}
+\label{sec:alvv_printed_filter_gain_refutation}
+
+In the final refinement stage of~\cite[Theorem~t:alg1, line~1813]{Arad2016RigorousRG},
+the intermediate overlap step asserts that a normalized state of ground-space
+amplitude $\alpha\ge 9/10$ and squared overlap $f=\alpha^2$, under a Hamiltonian
+of operator norm $B=\|H\|>0$ and spectral gap $\gamma\in(0,B]$, satisfies
+\begin{align}
+    \frac{f}{1-\gamma(1-f)/B} & \ge f\left(1+\frac{\gamma}{2B}\right).
+    \label{eq:ch35_printed_gain}
+\end{align}
+As recorded in~\cite{gap:alvv16_final_filter_gain}, (\ref{eq:ch35_printed_gain})
+fails throughout the entire stated range $\alpha\ge 9/10$ and is witnessed by an
+explicit nondegenerate two-qubit frustration-free chain; the corrected refinement
+instead contracts the error-to-success odds ratio.
+
+\begin{lemma}[Sharp validity threshold for the printed final-filter gain]
+    \label{lem:alvv_printed_filter_gain_threshold}
+    \lean{TNLean.MPS.AreaLaw.printedFilterGain_sub_eq,
+        TNLean.MPS.AreaLaw.printedFilterGain_ge_iff,
+        TNLean.MPS.AreaLaw.printedFilterGain_lt_of_gt_threshold,
+        TNLean.MPS.AreaLaw.printedFilterGain_threshold_le_two_thirds,
+        TNLean.MPS.AreaLaw.printedFilterGain_lt_of_nine_tenths_le}
+    \leanok
+    Let $B>0$, $0<\gamma\le B$, and $f>0$. Then
+    \begin{align}
+        \frac{f}{1-\gamma(1-f)/B}-f\left(1+\frac{\gamma}{2B}\right)
+         & =\frac{f\gamma\bigl((B+\gamma)-(2B+\gamma)f\bigr)}{2B\bigl(B-\gamma(1-f)\bigr)}.
+        \label{eq:ch35_printed_gain_diff}
+    \end{align}
+    Consequently, (\ref{eq:ch35_printed_gain}) holds if and only if
+    \begin{align}
+        f & \le\frac{B+\gamma}{2B+\gamma},
+        \label{eq:ch35_printed_gain_threshold}
+    \end{align}
+    and fails strictly whenever $f>(B+\gamma)/(2B+\gamma)$. Because
+    \begin{align}
+        \frac{B+\gamma}{2B+\gamma} & \le\frac{2}{3},
+        \label{eq:ch35_printed_gain_two_thirds}
+    \end{align}
+    setting $f=\alpha^2$ yields strict failure
+    \begin{align}
+        \frac{\alpha^2}{1-\gamma(1-\alpha^2)/B}
+         & <\alpha^2\left(1+\frac{\gamma}{2B}\right)
+        \label{eq:ch35_printed_gain_universal_failure}
+    \end{align}
+    for every $\alpha\ge 9/10$ and every $0<\gamma\le B$.
+\end{lemma}
+\begin{proof}\leanok
+    Since $0<\gamma\le B$ and $f>0$, we have $B-\gamma(1-f)=(B-\gamma)+\gamma f>0$.
+    Writing $1-\gamma(1-f)/B=(B-\gamma(1-f))/B$ and combining fractions gives
+    \begin{align}
+        \frac{f}{1-\gamma(1-f)/B}-f\left(1+\frac{\gamma}{2B}\right)
+         & =\frac{f\bigl(2B^2-(2B+\gamma)(B-\gamma+\gamma f)\bigr)}{2B\bigl(B-\gamma(1-f)\bigr)} \\
+         & =\frac{f\gamma\bigl((B+\gamma)-(2B+\gamma)f\bigr)}{2B\bigl(B-\gamma(1-f)\bigr)},
+        \label{eq:ch35_printed_gain_algebra}
+    \end{align}
+    which is~(\ref{eq:ch35_printed_gain_diff}). Because $f\gamma>0$ and
+    $2B(B-\gamma(1-f))>0$, the sign of~(\ref{eq:ch35_printed_gain_diff}) is the sign
+    of $(B+\gamma)-(2B+\gamma)f$, yielding~(\ref{eq:ch35_printed_gain_threshold}) and
+    strict failure above it. Cross-multiplying $3(B+\gamma)\le 2(2B+\gamma)$ reduces
+    (\ref{eq:ch35_printed_gain_two_thirds}) to $\gamma\le B$. Finally, every
+    $\alpha\ge 9/10$ satisfies $\alpha^2\ge 81/100>2/3\ge(B+\gamma)/(2B+\gamma)$,
+    proving~(\ref{eq:ch35_printed_gain_universal_failure}).
+\end{proof}
+
+\begin{definition}[Two-qubit witness for the printed final-filter gain]
+    \label{def:alvv_two_qubit_filter_gain_witness}
+    \lean{TNLean.MPS.AreaLaw.twoQubitFilterGainMatrix,
+        TNLean.MPS.AreaLaw.twoQubitFilterGainInteraction,
+        TNLean.MPS.AreaLaw.twoQubitGroundState,
+        TNLean.MPS.AreaLaw.twoQubitExcitedState,
+        TNLean.MPS.AreaLaw.twoQubitCandidate}
+    \leanok
+    On the two-qubit Hilbert space $\C^{\{0,1\}^2}$ with computational basis
+    $\{|00\rangle,|01\rangle,|10\rangle,|11\rangle\}$, define the diagonal matrix
+    $H$, the single-bond nearest-neighbour interaction $\Phi$ assigning $H$ to the
+    unique bond $\{0,1\}$, and the basis and candidate vectors $\psi$, $e_{01}$, and $v$ by
+    \begin{align}
+        H      & =\operatorname{diag}(0,1,1,1),
+        \label{eq:ch35_two_qubit_H}                                         \\
+        \psi   & =|00\rangle,
+        \label{eq:ch35_two_qubit_psi}                                       \\
+        e_{01} & =|01\rangle,
+        \label{eq:ch35_two_qubit_e01}                                       \\
+        v      & =\sqrt{\frac{99}{100}}\,|00\rangle+\frac{1}{10}|01\rangle.
+        \label{eq:ch35_two_qubit_v}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Nondegenerate two-qubit refutation of the printed final-filter gain]
+    \label{thm:alvv_two_qubit_printed_filter_gain_counterexample}
+    \lean{TNLean.MPS.AreaLaw.hamiltonian_twoQubitFilterGainInteraction,
+        TNLean.MPS.AreaLaw.twoQubitFilterGainInteraction_term_spec,
+        TNLean.MPS.AreaLaw.isFrustrationFree_twoQubitFilterGainInteraction,
+        TNLean.MPS.AreaLaw.twoQubitFilterGainInteraction_spectral_spec,
+        TNLean.MPS.AreaLaw.twoQubitCandidate_spec,
+        TNLean.MPS.AreaLaw.isCloseTo_span_twoQubitCandidate,
+        TNLean.MPS.AreaLaw.twoQubitCandidate_rawFilter_and_printedGain_failure,
+        TNLean.MPS.AreaLaw.exists_twoQubit_counterexample_printedFilterGain}
+    \leanok
+    \uses{def:alvv_two_qubit_filter_gain_witness}
+    For the two-qubit nearest-neighbour interaction $\Phi$ and vectors $\psi,v$ of
+    Definition~\ref{def:alvv_two_qubit_filter_gain_witness}, let $H$ be the chain
+    Hamiltonian of $\Phi$, set $B=\|H\|$, let $K=I-B^{-1}H$ be the raw affine filter,
+    and set $\alpha=|\langle\psi,v\rangle|$ and $f=\alpha^2$. Then:
+    \begin{enumerate}
+        \item $\Phi$ is frustration free, its Hamiltonian equals~(\ref{eq:ch35_two_qubit_H}),
+              and its unique bond term is a positive orthogonal projection bounded by $I$
+              with operator norm $1$.
+        \item $H$ is Hermitian with operator norm $B=1$, real spectrum $\{0,1\}$, unique
+              ground space $\operatorname{span}\{\psi\}$ of dimension~$1$ at energy~$0$,
+              and exact spectral gap $\gamma=1$.
+        \item Both $\psi$ and $v$ are unit vectors, both computational-basis amplitudes
+              $v(0,0)=\sqrt{99/100}$ and $v(0,1)=1/10$ are nonzero, and at target accuracy
+              $\eta=1/1000$,
+              \begin{align}
+                  \frac{9}{10} & <\alpha=\sqrt{\frac{99}{100}}<1-\eta,
+                  \label{eq:ch35_two_qubit_alpha}                      \\
+                  f            & =\frac{99}{100}<1-\eta.
+                  \label{eq:ch35_two_qubit_f}
+              \end{align}
+        \item The candidate line $\operatorname{span}\{v\}$ is $1/100$-close (hence
+              $3/200$-close) to the ground space $\operatorname{span}\{\psi\}$.
+        \item The raw filter sends $v$ to $Kv=\sqrt{99/100}\,\psi\neq 0$, maps
+              $\operatorname{span}\{v\}$ onto the ground line $\operatorname{span}\{\psi\}$,
+              and yields normalized filtered overlap
+              $|\langle\psi,Kv/\|Kv\|\rangle|^2=1$, whereas the two sides
+              of~(\ref{eq:ch35_printed_gain}) evaluate to
+              \begin{align}
+                  \frac{f}{1-\gamma(1-f)/B}         & =1,
+                  \label{eq:ch35_two_qubit_lhs}                         \\
+                  f\left(1+\frac{\gamma}{2B}\right) & =\frac{297}{200},
+                  \label{eq:ch35_two_qubit_rhs}
+              \end{align}
+              giving the strict refutation $1<297/200$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:alvv_two_qubit_filter_gain_witness}
+    Because the unique bond $\{0,1\}$ is the whole two-site chain, the interaction has
+    one term $H=\operatorname{diag}(0,1,1,1)$, which is Hermitian, positive semidefinite,
+    bounded by $I$, and idempotent, hence an orthogonal projection. Since $H\neq 0$,
+    the $C^*$-identity $\|H\|^2=\|H^*H\|=\|H\|$ forces $B=\|H\|=1$. Diagonal spectral
+    characterization gives $\operatorname{spec}_{\mathbb R}(H)=\{0,1\}$, ground space
+    $\operatorname{span}\{\psi\}$, exact gap $\gamma=1$, and frustration freeness via
+    $H\psi=0$.
+
+    Orthogonality $\langle\psi,e_{01}\rangle=0$ and $\|\psi\|=\|e_{01}\|=1$ give
+    \begin{align}
+        \|v\|^2 & =\left(\sqrt{\frac{99}{100}}\right)^2+\left(\frac{1}{10}\right)^2=1,
+        \label{eq:ch35_two_qubit_norm}
+    \end{align}
+    with $\langle\psi,v\rangle=\sqrt{99/100}$, so $\alpha=\sqrt{99/100}$ and $f=99/100$.
+    Squaring verifies $81/100<99/100<(999/1000)^2$, proving~(\ref{eq:ch35_two_qubit_alpha})
+    and~(\ref{eq:ch35_two_qubit_f}). For any $t=c\psi\in\operatorname{span}\{\psi\}$,
+    orthogonal projection onto $\operatorname{span}\{v\}$ satisfies
+    \begin{align}
+        \|P_{\operatorname{span}\{v\}}t\|^2
+         & =|c|^2|\langle v,\psi\rangle|^2=\frac{99}{100}\|t\|^2=\left(1-\frac{1}{100}\right)\|t\|^2,
+        \label{eq:ch35_two_qubit_close}
+    \end{align}
+    establishing $1/100$-closeness and, by monotonicity, $3/200$-closeness. Finally,
+    $B=1$ makes $K=I-H=\operatorname{diag}(1,0,0,0)$, so $Kv=\sqrt{99/100}\,\psi\neq 0$,
+    $Kv/\|Kv\|=\psi$, and $K(\operatorname{span}\{v\})=\operatorname{span}\{\psi\}$,
+    while substituting $f=99/100$ and $\gamma=B=1$ yields~(\ref{eq:ch35_two_qubit_lhs})
+    and~(\ref{eq:ch35_two_qubit_rhs}).
+\end{proof}
+
+\begin{lemma}[Exact odds-ratio contraction for the normalized filter]
+    \label{lem:alvv_corrected_odds_contraction}
+    \lean{TNLean.MPS.AreaLaw.contractedClosenessError_mem_Ico,
+        TNLean.MPS.AreaLaw.one_sub_contractedClosenessError_eq,
+        TNLean.MPS.AreaLaw.contractedClosenessError_odds_eq,
+        TNLean.MPS.AreaLaw.iterated_contractedClosenessError_eq,
+        TNLean.MPS.AreaLaw.tendsto_one_sub_iterated_contractedClosenessError,
+        TNLean.MPS.AreaLaw.isCloseTo_nativeFullIntervalSpace_map_fullIntervalFilter_sharp}
+    \leanok
+    \uses{lem:alvv-native-root-filter-trim,lem:full_interval_viability}
+    Let $\Delta\ge 0$ and $0\le\delta<1$, and define the contracted closeness error
+    \begin{align}
+        \delta' & =\frac{\Delta\delta}{1-\delta+\Delta\delta}.
+        \label{eq:ch35_corrected_delta_prime}
+    \end{align}
+    Then $0\le\delta'<1$, the complementary fidelity is
+    $1-\delta'=(1-\delta)/(1-\delta+\Delta\delta)$, and the error-to-success odds ratio
+    satisfies
+    \begin{align}
+        \frac{\delta'}{1-\delta'} & =\Delta\frac{\delta}{1-\delta}.
+        \label{eq:ch35_corrected_odds_ratio}
+    \end{align}
+    Iterating the map $g(\delta)=\Delta\delta/(1-\delta+\Delta\delta)$ yields, for every
+    $n\in\mathbb N$,
+    \begin{align}
+        g^{[n]}(\delta) & =\frac{\Delta^n\delta}{1-\delta+\Delta^n\delta},
+        \label{eq:ch35_corrected_iterated_error}
+    \end{align}
+    and whenever $0\le\Delta<1$ the iterated fidelities satisfy
+    $\lim_{n\to\infty}(1-g^{[n]}(\delta))=1$.
+    If $K$ preserves a target $G$ and $G^\perp$, satisfies $\|Kx\|\ge\|x\|$ on $G$ and
+    $\|Kx\|^2\le\Delta\|x\|^2$ on $G^\perp$, and a full-interval subspace $S$ has native
+    image $\delta$-close to $G$, then the full-interval coordinate image of $S$ under $K$
+    has native image $\delta'$-close to $G$ with $\delta'\in[0,1)$
+    obeying~(\ref{eq:ch35_corrected_odds_ratio}).
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:alvv-native-root-filter-trim,lem:full_interval_viability}
+    Since $1-\delta>0$ and $\Delta\delta\ge 0$, the denominator $1-\delta+\Delta\delta$
+    is strictly positive and strictly exceeds $\Delta\delta$, giving $0\le\delta'<1$.
+    Subtracting~(\ref{eq:ch35_corrected_delta_prime}) from~$1$ gives
+    \begin{align}
+        1-\delta' & =\frac{1-\delta}{1-\delta+\Delta\delta},
+        \label{eq:ch35_corrected_fidelity}
+    \end{align}
+    and dividing~(\ref{eq:ch35_corrected_delta_prime}) by~(\ref{eq:ch35_corrected_fidelity})
+    cancels $1-\delta+\Delta\delta$ to yield~(\ref{eq:ch35_corrected_odds_ratio}).
+    Induction on $n$ with the algebraic step
+    \begin{align}
+        \frac{\Delta\cdot\dfrac{\Delta^n\delta}{1-\delta+\Delta^n\delta}}
+        {1-\dfrac{\Delta^n\delta}{1-\delta+\Delta^n\delta}
+            +\Delta\cdot\dfrac{\Delta^n\delta}{1-\delta+\Delta^n\delta}}
+         & =\frac{\Delta^{n+1}\delta}{1-\delta+\Delta^{n+1}\delta}
+        \label{eq:ch35_corrected_iterate_step}
+    \end{align}
+    proves~(\ref{eq:ch35_corrected_iterated_error}). When $0\le\Delta<1$, we have
+    $\Delta^n\to 0$, so
+    $1-g^{[n]}(\delta)=(1-\delta)/(1-\delta+\Delta^n\delta)\to 1$. Finally,
+    full-interval coordinate conjugation identifies the native image of the coordinate
+    filter image of $S$ with $K$ applied to the native image of $S$, so sharp normalized
+    error reduction yields $\delta'$-closeness to $G$.
+\end{proof}

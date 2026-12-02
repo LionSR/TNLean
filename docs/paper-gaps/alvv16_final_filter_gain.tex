@@ -2,116 +2,189 @@
 \usepackage{amsmath,amssymb,xurl}
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{2em}
-\input{command}
+\input{./command}
 \title{Normalized error reduction in the final ALVV iteration}
 \author{}
-\date{November 2, 2026}
+\date{December 2, 2026}
 \begin{document}
 \maketitle
 \gapnote{local-correction}{open}
 
 \paragraph{Source.}
+Let $H$ be a positive semidefinite chain Hamiltonian on $L$ sites with identity
+operator $I$, operator norm $B=\lVert H\rVert>0$, ground energy $E_0$, ground
+space $G$ of dimension $r=\dim G$, and spectral gap $\gamma\in(0,B]$.
 The final stage in Arad, Landau, Vazirani and Vidick,
 \cite[Figure~fig:algo1, lines 1634--1640]{Arad2016RigorousRG}, alternates
-$K=I-H/\lVert H\rVert$ with collective trimming, then selects the $r$
-smallest eigenvectors of the compression to the last retained space.
-The displayed estimate in the proof of Theorem~t:alg1, line 1813,
-asserts, in particular,
+the raw affine filter $K=I-H/\lVert H\rVert$ with collective trimming, then
+selects the $r$ smallest eigenvectors of the compression of $H$ to the last
+retained space.
+For a normalized candidate state with ground-space overlap amplitude
+$\alpha\in(0,1]$ and squared overlap $f=\alpha^2$, the displayed estimate in
+the proof of Theorem~t:alg1, line~1813, asserts, in particular,
 \begin{align}
- \frac{f}{1-\gamma(1-f)/B}
- \ge f\left(1+\frac{\gamma}{2B}\right),
- \qquad f=\alpha^2,\quad B=\lVert H\rVert.
+    \frac{f}{1-\gamma(1-f)/B}
+     & \ge f\left(1+\frac{\gamma}{2B}\right).
     \label{eq:printed-gain}
 \end{align}
-This inequality fails within the stated range $\alpha\ge0.9$.
+This inequality fails throughout the entire stated range $\alpha\ge 9/10$.
+
+\paragraph{Sharp validity threshold and universal failure.}
+For every $B>0$, $0<\gamma\le B$, and $f>0$, the denominator satisfies
+$B-\gamma(1-f)=(B-\gamma)+\gamma f>0$, and combining fractions yields the
+exact identity
+\begin{align}
+    \frac{f}{1-\gamma(1-f)/B}-f\left(1+\frac{\gamma}{2B}\right)
+     & =\frac{f\gamma\bigl((B+\gamma)-(2B+\gamma)f\bigr)}
+    {2B\bigl(B-\gamma(1-f)\bigr)}.
+    \label{eq:alvv16_ffg_exact_diff}
+\end{align}
+Therefore (\ref{eq:printed-gain}) holds if and only if
+\begin{align}
+    f & \le\frac{B+\gamma}{2B+\gamma},
+    \label{eq:alvv16_ffg_threshold}
+\end{align}
+and fails strictly whenever $f>(B+\gamma)/(2B+\gamma)$. Because $\gamma\le B$
+implies $(B+\gamma)/(2B+\gamma)\le 2/3$, while every $\alpha\ge 9/10$ satisfies
+$f=\alpha^2\ge 81/100>2/3$, the printed inequality (\ref{eq:printed-gain})
+fails strictly for every $\alpha\ge 9/10$ (in particular every
+$\alpha\in[9/10,1)$) and every $0<\gamma\le B$.\footnote{Formal declarations
+    in \path{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/IntervalTrimming/PrintedFilterGainCounterexample.lean}:
+    \leanid{TNLean.MPS.AreaLaw.printedFilterGain_sub_eq},
+    \leanid{TNLean.MPS.AreaLaw.printedFilterGain_ge_iff},
+    \leanid{TNLean.MPS.AreaLaw.printedFilterGain_lt_of_gt_threshold},
+    \leanid{TNLean.MPS.AreaLaw.printedFilterGain_threshold_le_two_thirds}, and
+    \leanid{TNLean.MPS.AreaLaw.printedFilterGain_lt_of_nine_tenths_le}.}
 
 \paragraph{An exact nondegenerate example.}
-On two qubits take
+On two qubits ($L=2$) with computational basis
+$\{|00\rangle,|01\rangle,|10\rangle,|11\rangle\}$, take
 \begin{align}
- H=\operatorname{diag}(0,1,1,1),\qquad
- \psi=\lvert00\rangle,\qquad
- v=\sqrt{99/100}\,\lvert00\rangle+\tfrac1{10}\lvert01\rangle.
-    \label{eq:alvv16_ffg_example_data}
+    H    & =\operatorname{diag}(0,1,1,1),
+    \label{eq:alvv16_ffg_example_data}    \\
+    \psi & =|00\rangle,                   \\
+    v    & =\sqrt{\frac{99}{100}}\,|00\rangle+\frac{1}{10}|01\rangle.
 \end{align}
-The vector $v$ is normalized, $H$ is a positive nearest-neighbour
-interaction bounded by the identity, and its ground space is the line
-spanned by $\psi$. Its gap and norm are both one. The candidate line
-spanned by $v$ is $1/100$-close to this ground space, hence meets the
-$3/200$ root-error condition. For requested error $\eta=1/1000$,
+The vector $v$ is normalized, $H$ is the Hamiltonian of a frustration-free
+nearest-neighbour bond interaction whose unique bond term is a positive
+orthogonal projection bounded by $I$ with operator norm $1$, and its ground
+space is the line $G=\operatorname{span}\{\psi\}$ at $E_0=0$. Its exact
+spectral gap $\gamma$ and operator norm $B=\lVert H\rVert$ are both one, and
+its real spectrum is $\{0,1\}$. The candidate line $\operatorname{span}\{v\}$
+is $1/100$-close to $G$, hence meets the $3/200$ root-error condition. For
+requested error $\eta=1/1000$, the overlap amplitude
+$\alpha=|\langle\psi,v\rangle|=\sqrt{99/100}$ and squared overlap $f=\alpha^2$
+satisfy
 \begin{align}
- 0.9<\sqrt{99/100}<1-\eta,\qquad 99/100<1-\eta.
-    \label{eq:alvv16_ffg_example_threshold}
+    \frac{9}{10} & <\sqrt{\frac{99}{100}}<1-\eta,
+    \label{eq:alvv16_ffg_example_threshold} \\
+    \frac{99}{100} & <1-\eta.
 \end{align}
-Thus the example lies before either the amplitude or squared-overlap
-accuracy threshold. Since $K=I-H$ sends $v$ to the ground line, the new
-normalized squared overlap is one. But the two sides of
-\eqref{eq:printed-gain} are, respectively,
+Thus the example lies before either the amplitude or squared-overlap accuracy
+threshold. Since $K=I-H=\operatorname{diag}(1,0,0,0)$ satisfies
+$Kv=\sqrt{99/100}\,\psi\neq 0$, it maps $\operatorname{span}\{v\}$ onto $G$ and
+gives normalized squared overlap $|\langle\psi,Kv/\lVert Kv\rVert\rangle|^2=1$.
+At $f=99/100$ and $\gamma=B=1$, the two sides of~(\ref{eq:printed-gain}) are
 \begin{align}
- 1\qquad\hbox{and}\qquad \frac{99}{100}\frac32=\frac{297}{200}>1.
-    \label{eq:alvv16_ffg_example_sides}
+    \frac{f}{1-\gamma(1-f)/B}         & =1,
+    \label{eq:alvv16_ffg_example_sides}     \\
+    f\left(1+\frac{\gamma}{2B}\right) & =\frac{99}{100}\cdot\frac{3}{2}=\frac{297}{200}>1.
 \end{align}
-All vectors and both coefficients in the displayed example are nonzero.
-The example concerns the intermediate gain estimate. The conclusion of
-Theorem~t:alg1 remains a separate claim requiring a corrected argument.
+All vectors and both coefficients in the displayed example are nonzero. The
+example refutes the intermediate gain estimate~(\ref{eq:printed-gain}); the
+conclusion of Theorem~t:alg1 remains a separate claim requiring a corrected
+argument.\footnote{Formal declarations:
+    \leanid{TNLean.MPS.AreaLaw.twoQubitFilterGainMatrix},
+    \leanid{TNLean.MPS.AreaLaw.twoQubitFilterGainInteraction},
+    \leanid{TNLean.MPS.AreaLaw.twoQubitGroundState},
+    \leanid{TNLean.MPS.AreaLaw.twoQubitExcitedState},
+    \leanid{TNLean.MPS.AreaLaw.twoQubitCandidate},
+    \leanid{TNLean.MPS.AreaLaw.hamiltonian_twoQubitFilterGainInteraction},
+    \leanid{TNLean.MPS.AreaLaw.twoQubitFilterGainInteraction_term_spec},
+    \leanid{TNLean.MPS.AreaLaw.isFrustrationFree_twoQubitFilterGainInteraction},
+    \leanid{TNLean.MPS.AreaLaw.twoQubitFilterGainInteraction_spectral_spec},
+    \leanid{TNLean.MPS.AreaLaw.twoQubitCandidate_spec},
+    \leanid{TNLean.MPS.AreaLaw.isCloseTo_span_twoQubitCandidate},
+    \leanid{TNLean.MPS.AreaLaw.twoQubitCandidate_rawFilter_and_printedGain_failure}, and
+    \leanid{TNLean.MPS.AreaLaw.exists_twoQubit_counterexample_printedFilterGain}.}
 
 \paragraph{Normalized error contraction.}
-Let a filter preserve a target space and its orthogonal complement,
-expand norms on the target, and contract squared norms on the complement
-by $\Delta\ge0$.
-If a candidate is $\delta$-close to the target with $0\le\delta<1$, its
-image is at most
+Let a filter preserve a target space $T$ and its orthogonal complement
+$T^\perp$, not shrink norms on $T$, and contract squared norms on $T^\perp$ by
+a factor $\Delta\ge 0$.
+If a candidate subspace is $\delta$-close to $T$ with $0\le\delta<1$, its
+filtered image is at most
 \begin{align}
- \delta' = \frac{\Delta\delta}{1-\delta+\Delta\delta}
+    \delta' & =\frac{\Delta\delta}{1-\delta+\Delta\delta}
     \label{eq:alvv16_ffg_contracted_error}
 \end{align}
-away from the target. When $\Delta<1$, this contracts the ratio of error
-to success: $\delta'/(1-\delta')=\Delta\delta/(1-\delta)$.
-The estimate follows by choosing a projection preimage of squared norm
-at most $1/(1-\delta)$ and applying Cauchy--Schwarz to its actual filtered
-image. It is compatible with fidelities tending to one.
+away from $T$, with $0\le\delta'<1$ and complementary fidelity
+$1-\delta'=(1-\delta)/(1-\delta+\Delta\delta)$. Dividing
+(\ref{eq:alvv16_ffg_contracted_error}) by $1-\delta'$ gives the exact
+odds-ratio contraction
+\begin{align}
+    \frac{\delta'}{1-\delta'} & =\Delta\frac{\delta}{1-\delta}.
+    \label{eq:alvv16_ffg_odds_contraction}
+\end{align}
+Iterating $g(\delta)=\Delta\delta/(1-\delta+\Delta\delta)$ yields the closed
+form $g^{[n]}(\delta)=\Delta^n\delta/(1-\delta+\Delta^n\delta)$ for every
+$n\in\mathbb N$, so whenever $0\le\Delta<1$ the iterated fidelities satisfy
+$1-g^{[n]}(\delta)\to 1$ as $n\to\infty$.
+The estimate follows by choosing a projection preimage of squared norm at most
+$1/(1-\delta)$ and applying Cauchy--Schwarz to its actual filtered image. It is
+compatible with fidelities tending to one, and transports directly to the
+full-interval coordinate filter in native full-interval coordinates.\footnote{Formal
+    declarations:
+    \leanid{TNLean.MPS.AreaLaw.contractedClosenessError_mem_Ico},
+    \leanid{TNLean.MPS.AreaLaw.one_sub_contractedClosenessError_eq},
+    \leanid{TNLean.MPS.AreaLaw.contractedClosenessError_odds_eq},
+    \leanid{TNLean.MPS.AreaLaw.iterated_contractedClosenessError_eq},
+    \leanid{TNLean.MPS.AreaLaw.tendsto_one_sub_iterated_contractedClosenessError}, and
+    \leanid{TNLean.MPS.AreaLaw.isCloseTo_nativeFullIntervalSpace_map_fullIntervalFilter_sharp}.}
 
 \paragraph{Trimming and extraction.}
-Write $\Delta=1-c$, with $0<c\le1$, and fix $0<\eta\le1$.
-For $0\le\delta\le1/2$, weighted
-comparison with a Schmidt-rank reference and the corrected collective
-trimming constant give the sufficient budgets
+Write $\Delta=1-c$ with $0<c\le 1$, fix a target accuracy $0<\eta\le 1$, let
+$m$ be the number of actual cuts, let $b$ be the Schmidt-rank bound for every
+vector in a reference subspace that is mutually $\varepsilon_{\rm ref}$-close
+to $G$, and let $\xi>0$ be the collective trimming threshold.
+For closeness errors $0\le\delta_j\le 1/2$ at round $j$, weighted comparison
+with the Schmidt-rank reference and the corrected collective trimming constant
+give the sufficient budgets
 \begin{align}
- \varepsilon_{\rm ref}\le c^2\eta/1024,\qquad
- \xi\sqrt{mb}\le c\eta/48,
-    \label{eq:alvv16_ffg_trim_budgets}
+    \varepsilon_{\rm ref} & \le\frac{c^2\eta}{1024},
+    \label{eq:alvv16_ffg_trim_budgets}               \\
+    \xi\sqrt{mb}          & \le\frac{c\eta}{48},
 \end{align}
 and the stable upper recurrence
 \begin{align}
- \delta_{j+1}\le(1-c/4)\delta_j+c\eta/8.
+    \delta_{j+1} & \le\left(1-\frac{c}{4}\right)\delta_j+\frac{c\eta}{8}.
     \label{eq:alvv16_ffg_error_recurrence}
 \end{align}
-Here $m$ is the number of actual cuts and $b$ is the rank bound for every
-vector in the reference space. These explicit budgets describe one
-corrected argument; comparison with every printed quantitative choice
-remains required. The normalized estimates alone do not establish the
-printed value of the round count.
+These explicit budgets describe one corrected argument; comparison with every
+printed quantitative choice remains required. The normalized estimates alone do
+not establish the printed value of the round count.
 
-For the final spectral extraction, closeness of the candidate to the
-ground space must also give a trial space of dimension $r$ with the
-required energy bound. If $0\le\rho<1$ and $P_W$ projects onto a $\rho$-close candidate,
-$G$ is the ground space, and $A=\lVert H-E_0I\rVert$, the actual space
-$P_WG$ has dimension $r$ and energy excess at most $A\rho/(1-\rho)$.
+For the final spectral extraction, closeness of a candidate subspace $W$ to $G$
+must also give a trial space of dimension $r$ with the required energy bound.
+If $0\le\rho<1$, $W$ is $\rho$-close to $G$ with orthogonal projection $P_W$,
+and $A=\lVert H-E_0 I\rVert$, then the projected space $P_WG$ has dimension $r$
+and energy excess at most $A\rho/(1-\rho)$.
 This provides the variational comparison for the $r$ smallest compressed
-eigenvectors. The actual repeated trims, their parameter choices and
-this spectral extraction must be combined before the final source
-algorithm can be marked complete.
+eigenvectors. The actual repeated trims, their parameter choices and this
+spectral extraction must be combined before the final source algorithm can be
+marked complete.
 
 \paragraph{Composition with the physical tree.}
-The same-root refinement is now applied to the actual root of the physical
-soft resampling tree. On its joint success event, of probability at least
-$1-(L+1)^{-2}$, the root is $3/200$-close to the ground space in chain
+The same-root refinement is applied to the actual root of the physical soft
+resampling tree on a chain of length $L$. On its joint success event, of
+probability at least $1-(L+1)^{-2}$, the root is $3/200$-close to $G$ in chain
 coordinates, so the literal refinement of that root and its Ritz extraction
-give a subspace of the ground-space dimension, mutually $\eta/2$-close to it,
+give a subspace of dimension $r=\dim G$, mutually $\eta/2$-close to $G$,
 consisting of matrix product states of bond dimension polynomial in $L$,
-$\dim G$ and $1/\eta$. The formal statement is
+$\dim G$, and $1/\eta$. The formal statement is
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_soft_tree_refined_ritz_approximation}.
-The printed round count, the identification with literal soft Generate and
-any running-time claim remain open.
+The printed round count, the identification with literal soft Generate, and any
+running-time claim remain open.
 
 \bibliographystyle{unsrt}
 \bibliography{references}
