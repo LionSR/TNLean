@@ -1,61 +1,217 @@
 \documentclass{article}
 \usepackage{amsmath,amssymb,xurl}
 \usepackage[hidelinks]{hyperref}
-\input{command}
-\providecommand{\gapnote}[2]{\par\noindent\textbf{Verdict:} #1 (#2).\par}
+\setlength{\emergencystretch}{2em}
+\input{./command}
 \title{Physical Periodic Pair Operators in Hastings' Local Construction}
 \author{}
 \date{}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
-Hastings, \emph{Solving gapped Hamiltonians locally},
-\href{https://arxiv.org/abs/cond-mat/0508554v3}{arXiv:cond-mat/0508554v3},
-source \path{proj3new.tex}, constructs finite-range Gaussian filters at
-lines 285--320 and groups them into neighbouring-supersite operators at
-lines 609--639. The formalized auxiliary in
-\path{TNLean/MPS/AreaLaw/LocalSolution/PhysicalPeriodicPairs.lean}
-constructs this family on a regular nonempty periodic chain with $N$
-blocks of exactly $2\ell$ physical sites each. It assumes a unique gapped
-ground vector of the original Hamiltonian. The degenerate case of the source
-and the subsequent hierarchical tensor construction are not claimed.
+\section{Context and resolution}
 
-Let $G$ be the actual nearest-neighbour ring on the physical sites, let
-$H=\sum_i h_i$, let $h_i$ act on the radius-$R$ ball about $i$, and assume
-$\|h_i\|\le J$ and that every such ball has at most $S$ sites. These are the
-source's finite-range hypotheses, lines 180--185. The truncated generator
-for term $i$ is $\sum_{k:d_G(i,k)\le\ell-R}h_k$, as in equation (hpdef).
-The approximation $M_i$ is the Gaussian filter of $h_i$ under that generator.
-Its support is in the radius-$\ell$ ball, and $\|M_i\|\le J$.
-The Gaussian weight includes the variance parameter as recorded in
-\url{https://sirui-lu.com/QICLean/paper-gaps/hastings05_truncated_dynamics.pdf}.
+Hastings~\cite{Hastings2006Solving}, source \path{proj3new.tex}, constructs
+finite-range Gaussian filters at lines 285--320, groups them into
+neighbouring-supersite operators at lines 609--639, builds a dyadic
+projection hierarchy at lines 596--743, and selects a low-energy basis for a
+degenerate ground space at lines 1678--1708. The initial formal auxiliary
+treated only a regular nonempty periodic chain partitioned into $N\ge1$ blocks
+of $2\ell$ sites ($\ell\ge1$) under a unique gapped ground vector, leaving
+three tasks open: (i) the degenerate ground-space basis construction on the
+physical periodic ring (including scalar terminal classes), (ii) the
+hierarchical projection applied to this physical family, and (iii) a
+quantitative tensor-network representation of its final space.\footnote{Initial
+    unique-ground-state pair auxiliary:
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.periodicFilteredPair_properties}
+    in \doclink{TNLean/MPS/AreaLaw/LocalSolution/PhysicalPeriodicPairs}.
+    Physical periodic hierarchy:
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.exists_periodicPhysicalHierarchy}
+    and
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.exists_periodicPhysicalHierarchy_of_isGapped}
+    in \doclink{TNLean/MPS/AreaLaw/LocalSolution/PeriodicPhysicalHierarchy}.
+    Degenerate pair family and quantitative isometric binary-tree tensor
+    network: \doclink{TNLean/MPS/AreaLaw/LocalSolution/DegeneratePhysicalHierarchyTTN}.}
+All three tasks are now formalized, resolving this scope restriction while
+leaving the separate companion issues in their own notes.
 
-The explicit error uses the actual maximum number of omitted terms whose
-supports meet a truncation ball. For $m+3R\le\ell$, the distance of each such
-term from the original support is at least $m$, by the triangle inequality.
-No local approximation, residual estimate, assignment of filters, or
-successful hierarchy is supplied as a hypothesis. Each coarse edge receives
-exactly $2\ell$ filters, so its norm is at most $2\ell J$, its centred norm
-at most $4\ell J$, and its residual is at most $2\ell$ times the proved
-local residual. The edge joining the last and first blocks is included.
-The result retains the shell count and the free Gaussian and time-window
-parameters; it does not identify a printed characteristic length.
+\section{Periodic pair operators and ring sphere growth}
 
-If $\|M-H\|\le\varepsilon$ and
-$H-E_0I\ge\Delta(I-P_0)$, then
-\[
- M-(E_0-\varepsilon)I\ge\Delta(I-P_0).
-\]
-Here $P_0$ is the original ground projector. This comparison follows from
-the proved norm error; it is not an assumed gap of the approximating sum,
-and does not assert that $P_0$ is its ground projector.
+Let $G$ be the nearest-neighbour cycle graph on the $2N\ell$ physical sites
+(blocked into $N\ge1$ blocks of $2\ell$ sites), let $H=\sum_i h_i$ with
+Hermitian terms $h_i$ supported on the radius-$R$ graph ball $B_G(i,R)$, and
+assume $\|h_i\|\le J$ and $|B_G(i,R)|\le S$ as in lines 180--185 of
+Ref.~\cite{Hastings2006Solving}. For $\theta,\mu\ge0$, $\Delta>0$, and
+$m+3R\le\ell$, the truncated generator at site $i$ is
+$H_i^{\mathrm{loc}}=\sum_{k:d_G(i,k)\le\ell-R} h_k$, and $M_i$ is the Gaussian
+filter of $h_i$ under $H_i^{\mathrm{loc}}$ with variance $\theta/\Delta^2$.
+Its support lies in $B_G(i,\ell)$, $\|M_i\|\le J$, and its difference from the
+full-Hamiltonian filter $\widetilde{h}_i$ is bounded uniformly by an explicit
+local error $e$ built from the largest omitted-shell cardinality $A$ meeting a
+radius-$\ell$ truncation ball. Grouping the $2\ell$ filters nearest each
+inter-block boundary yields $N$ Hermitian neighbouring-block operators $M_j'$
+(including the closing edge joining the last and first blocks) with
+$\|M_j'\|\le 2\ell J$ and $M=\sum_{j=0}^{N-1}M_j'$ satisfying
+\begin{align}
+    \|M-H\| & \le \varepsilon := 2N\ell e.
+    \label{eq:hastings05_physical_periodic_pairs_norm_err}
+\end{align}
 
-The remaining tasks are the degenerate ground-space basis construction,
-including scalar terminal classes, the hierarchy applied to this physical
-family, and a quantitative tensor representation of its final space.
-The first is recorded in \url{https://sirui-lu.com/QICLean/paper-gaps/hastings05_two_dim_ground_basis.pdf}; the
-closing-link issue in the second is recorded in
-\path{hastings05_hierarchical_energy.tex}. These are separate from the
-physical pair-family auxiliary.
+On the nearest-neighbour periodic ring $G$, every graph sphere of radius
+$r\in\mathbb{N}$ around any vertex $x$ is transported by the coordinate graph
+isomorphism into the cycle graph on $2N\ell$ vertices and therefore satisfies
+the uniform polynomial sphere-growth bound with parameters $K_g=2$ and
+$k_g=0$:\footnote{Ring sphere cardinality and growth bounds:
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.card_sphere_cycleGraph_le_two},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.card_sphere_periodicPhysicalGraph_le_two},
+    and
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.periodicPhysicalGraph_sphere_growth}
+    in \doclink{TNLean/MPS/AreaLaw/LocalSolution/DegeneratePhysicalHierarchyTTN}.}
+\begin{align}
+    |\{y : d_G(x,y)=r\}| & \le 2 = 2(r+1)^0.
+    \label{eq:hastings05_physical_periodic_pairs_sphere}
+\end{align}
+
+\section{Degenerate ground-space basis and rank-\texorpdfstring{$n$}{n} gap transfer}
+
+Suppose $H$ has spectral gap $\Delta>0$ above ground-state energy $E_0$, with
+ground space $K_0$ of arbitrary positive dimension $n=\dim K_0$ and orthogonal
+projection $P_0$ ($\tr(P_0)=n$). Because~(\ref{eq:hastings05_physical_periodic_pairs_sphere})
+discharges the polynomial sphere-growth hypothesis unconditionally on the
+periodic ring, the truncated recursive ground-space basis construction
+(including scalar terminal classes) produces an orthonormal basis
+$\{v_c\}_{c=0}^{n-1}$ of $K_0$ for the family $\{M_j'\}$.\footnote{Degenerate
+    periodic pair family and rank-$n$ gap transfer:
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.isGapped_quadratic_gap_le},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.isGapped_posSemidef_sub_groundProjector},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.norm_error_gap_transfer_of_projection},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.trace_starProjectionMatrix},
+    and
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.degeneratePeriodicFilteredPair_properties}
+    in \doclink{TNLean/MPS/AreaLaw/LocalSolution/DegeneratePhysicalHierarchyTTN}.}
+Letting $M_{j,c}'=M_j'-\operatorname{Re}\braket{v_c}{M_j'v_c}I$ and denoting
+by $\mathcal{O}_v(P_0 M_j' P_0)$ the off-diagonal ground-space compression
+with respect to $\{v_c\}$, every edge $j$ and basis index $c$ satisfy
+$\|M_{j,c}'\|\le 4\ell J$ together with
+\begin{align}
+    \|M_{j,c}' v_c\|
+        & \le 2\ell\bigl(Je^{-\theta/2}+e\bigr)
+        + \|\mathcal{O}_v(P_0 M_j' P_0)\|,
+    \label{eq:hastings05_physical_periodic_pairs_edge_res}\\
+    \sum_{j=0}^{N-1}\|\mathcal{O}_v(P_0 M_j' P_0)\|
+        & \le B_0 + (n-1)\varepsilon,
+    \label{eq:hastings05_physical_periodic_pairs_offdiag_sum}\\
+    \sum_{j=0}^{N-1}\|M_{j,c}' v_c\|
+        & \le 2N\ell\bigl(Je^{-\theta/2}+e\bigr)
+        + B_0 + (n-1)\varepsilon,
+    \label{eq:hastings05_physical_periodic_pairs_res_sum}
+\end{align}
+where $B_0$ is the uniform recursive-basis off-diagonal constant determined by
+$R$, $S$, $J$, $\Delta$, $n$, and $K_g=2,k_g=0$. From the rank-$n$ operator
+gap $H-E_0I\ge\Delta(I-P_0)$ and the proved norm
+error~(\ref{eq:hastings05_physical_periodic_pairs_norm_err}), the pair sum
+satisfies the rank-$n$ gap transfer
+\begin{align}
+    M-(E_0-\varepsilon)I & \ge \Delta(I-P_0).
+    \label{eq:hastings05_physical_periodic_pairs_gap_transfer}
+\end{align}
+As in the unique-ground-state auxiliary, $P_0$ in
+(\ref{eq:hastings05_physical_periodic_pairs_gap_transfer}) is the original
+ground projector; no separate approximating-Hamiltonian gap is assumed.
+
+\section{Quantitative isometric binary-tree tensor-network realization}
+
+For any nested family of orthogonal projections $\{P_{m,k}\}$ supported on
+dyadic blocks $B_{m,k}$ with $P_{m,2k}P_{m,2k+1}P_{m+1,k}=P_{m+1,k}$ and root
+block $B_{h,0}$ covering the whole chain, localizing $P_{m,k}$ to $B_{m,k}$
+produces local orthogonal projections $P_{m,k}^{\mathrm{loc}}$, local retained
+subspaces $V_{m,k}=\operatorname{ran}(P_{m,k}^{\mathrm{loc}})$ of virtual bond
+dimension $D_{m,k}=\dim V_{m,k}\le d^{|B_{m,k}|}$, and range-coordinate
+isometries $E_{m,k}:\C^{D_{m,k}}\to\mathcal{H}(B_{m,k})$ with
+$E_{m,k}^\dagger E_{m,k}=I_{D_{m,k}}$ and
+$E_{m,k}E_{m,k}^\dagger=P_{m,k}^{\mathrm{loc}}$. Under the disjoint block
+splitting $B_{m+1,k}=B_{m,2k}\sqcup B_{m,2k+1}$, the three-leg merge tensors
+$W_{m+1,k}$ and recursive bottom-up tree contraction $T_{m,k}$ satisfy
+\begin{align}
+    W_{m+1,k}
+        & = (E_{m,2k}^\dagger\otimes E_{m,2k+1}^\dagger)E_{m+1,k},
+    \label{eq:hastings05_physical_periodic_pairs_merge}\\
+    W_{m+1,k}^\dagger W_{m+1,k}
+        & = I_{D_{m+1,k}},
+    \label{eq:hastings05_physical_periodic_pairs_merge_iso}\\
+    T_{0,k}
+        & = E_{0,k}, \qquad
+    T_{m+1,k}
+        = (T_{m,2k}\otimes T_{m,2k+1})W_{m+1,k} = E_{m+1,k}.
+    \label{eq:hastings05_physical_periodic_pairs_ttn_contract}
+\end{align}
+Consequently, the root contraction $T_h:\C^{D_{h,0}}\to\mathcal{H}$ is a
+linear isometry with $T_h T_h^\dagger=P_{h,0}$, giving exact isometric
+reconstruction $T_h c=\varphi$ ($\|c\|=\|\varphi\|$) for every state $\varphi$
+retained across the hierarchy. For a closing-window orthogonal projection $R$
+satisfying $P_{h,0}R=R$ with range isometry $Z_R$, the root cap
+$W_{\mathrm{root}}=T_h^\dagger Z_R$ is an isometry
+($W_{\mathrm{root}}^\dagger W_{\mathrm{root}}=I$), and the capped binary-tree
+contraction $T_{\mathrm{close}}=T_h\circ W_{\mathrm{root}}$ is a linear
+isometry with $\operatorname{ran}(T_{\mathrm{close}})=\operatorname{ran}(R)$.\footnote{Isometric
+    binary-tree tensor-network realization of dyadic hierarchies:
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.DyadicProjectionHierarchy},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.hierarchyBondDim_eq_and_le},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.hierarchyMergeTensor},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.hierarchyMergeTensor_isIsometry},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.hierarchyMergeIsometry},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.contractHierarchyTTNMatrix_eq_basisMatrix},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.contractHierarchyTTN},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.exists_contractHierarchyTTN_eq_of_isRetainedHierarchy},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.hierarchyRootCapMatrix_isIsometry},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.contractClosingHierarchyTTN},
+    and
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.range_contractClosingHierarchyTTN}
+    in \doclink{TNLean/MPS/AreaLaw/LocalSolution/DegeneratePhysicalHierarchyTTN}.}
+
+Combining~(\ref{eq:hastings05_physical_periodic_pairs_merge})--(\ref{eq:hastings05_physical_periodic_pairs_ttn_contract})
+with the physical periodic hierarchy at quadratic-logarithmic radius $\ell$
+yields an explicit isometric binary-tree tensor-network realization of the
+closing-window projection $P_{\mathrm{close}}$ whose root bond dimension
+satisfies
+\begin{align}
+    D_{\mathrm{root}} = \dim\operatorname{ran}(P_{\mathrm{close}}) & \le 2n
+    \label{eq:hastings05_physical_periodic_pairs_root_bond}
+\end{align}
+for any $n$-dimensional gapped ground space and any unit ground vector $\psi$
+satisfying Hastings' local residual condition~(low) of
+Ref.~\cite{Hastings2006Solving}, and unconditionally $D_{\mathrm{root}}\le 2$
+for a unique gapped ground state ($n=1$), where the local residual condition
+is derived directly from the spectral gap.\footnote{Physical periodic
+    hierarchy TTN theorems:
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.mkDyadicProjectionHierarchy},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.HasPeriodicHierarchyTTN},
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.exists_periodicPhysicalHierarchy_isometricTTN},
+    and
+    \leanid{TNLean.MPS.AreaLaw.LocalSolution.exists_periodicPhysicalHierarchy_of_isGapped_isometricTTN}
+    in \doclink{TNLean/MPS/AreaLaw/LocalSolution/DegeneratePhysicalHierarchyTTN}.}
+
+\section{Relation to companion notes}
+
+The scope restriction of the periodic pair auxiliary is resolved by
+(\ref{eq:hastings05_physical_periodic_pairs_sphere})--(\ref{eq:hastings05_physical_periodic_pairs_root_bond}).
+Four separate discrepancies documented in companion notes remain outside this
+note and are preserved explicitly in the formal statements: the Gaussian
+variance normalization is recorded in
+\url{https://sirui-lu.com/QICLean/paper-gaps/hastings05_truncated_dynamics.pdf};
+the general-lattice polynomial-growth correction and recursive-basis cross
+terms for $n>1$ (which yield the summed off-diagonal
+bound~(\ref{eq:hastings05_physical_periodic_pairs_offdiag_sum}) rather than
+per-site exponential decay, so that the general-$n$ hierarchy theorem retains
+condition~(low) as a premise while the $n=1$ corollary derives it
+unconditionally) are recorded in
+\url{https://sirui-lu.com/QICLean/paper-gaps/hastings05_two_dim_ground_basis.pdf};
+and the corrected norm-deficiency recurrence together with the closing-link
+spectral window of the periodic hierarchy are recorded in
+\path{hastings05_hierarchical_projection.tex} and
+\path{hastings05_hierarchical_energy.tex}.
+
+\bibliographystyle{alpha}
+\bibliography{references}
 \end{document}
