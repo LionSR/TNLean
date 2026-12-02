@@ -802,3 +802,458 @@ tensors.
     $\tr(\sigma^z R^w)=0$ by Lemma~\ref{lem:odd_commutant_splitting}(2), and
     both sides of~(\ref{eq:kitaev_double_amplitude_reduction}) vanish.
 \end{proof}
+
+\subsection{Open-chain Majorana Hamiltonian, edge modes, and spectral gap}%
+\label{subsec:kitaev_open_majorana}
+
+On an open chain of $N\ge 2$ sites, we formalize the Jordan--Wigner Majorana
+operators, the sweet-spot open Kitaev Hamiltonian, the unpaired Majorana edge
+modes, the parity-split twofold ground space, the unitary open-boundary matrix
+product state bridge to the Kitaev-chain tensor, and the exact uniform spectral
+gap $\Delta=2$, following~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana}
+and~\cite[Section~II]{Bultinck2017FermionicMPS}.
+
+\begin{definition}[Jordan--Wigner Majorana operators]%
+    \label{def:kitaev_jw_majorana}
+    \lean{MPSTensor.kitaevSiteX, MPSTensor.kitaevSiteZ, MPSTensor.kitaevSiteY,
+        MPSTensor.kitaevZString, MPSTensor.kitaevMajorana}
+    \leanok
+    On the $N$-qubit Hilbert space $(\C^2)^{\otimes N}$ with computational
+    basis $\{\ket{\sigma}:\sigma\in\{0,1\}^N\}$, let $X_j$ flip bit $j$, let
+    $Z_j=\diag((-1)^{\sigma_j})$, let $Y_j=-iZ_jX_j$, and for
+    $S\subseteq\{0,\ldots,N-1\}$ set
+    $Z_S=\diag\bigl(\prod_{k\in S}(-1)^{\sigma_k}\bigr)$. Following
+    \cite[Eqs.~(4)--(5)]{Kitaev2001Majorana}, define the $2N$ Majorana
+    operators $\gamma_a$ ($0\le a<2N$) by
+    \begin{align}
+        \gamma_{2j} = Z_{\{k:k<j\}} X_j,
+        \qquad
+        \gamma_{2j+1} = Z_{\{k:k<j\}} Y_j
+        \qquad (0\le j<N).
+        \label{eq:kitaev_jw_majorana}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Majorana Clifford algebra]%
+    \label{thm:kitaev_majorana_clifford}
+    \lean{MPSTensor.kitaevMajorana_even_odd,
+        MPSTensor.kitaevMajorana_isHermitian,
+        MPSTensor.kitaevMajorana_mul_self,
+        MPSTensor.kitaevMajorana_anticomm}
+    \leanok
+    \uses{def:kitaev_jw_majorana}
+    For every $N\in\N$, the operators of
+    Definition~\ref{def:kitaev_jw_majorana} satisfy~(\ref{eq:kitaev_jw_majorana})
+    for all $0\le j<N$, are Hermitian ($\gamma_a^\dagger=\gamma_a$), square to
+    the identity ($\gamma_a^2=\Id$), and obey the Clifford anticommutation
+    relations
+    \begin{align}
+        \gamma_a\gamma_b + \gamma_b\gamma_a = 2\delta_{ab}\Id
+        \qquad (0\le a,b<2N).
+        \label{eq:kitaev_clifford}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Each $\gamma_a$ rewrites in the unified form
+    $\gamma_a = c_a Z_{S_a} X_{\lfloor a/2\rfloor}$ with
+    $S_a=\{k:2k<a\}$ and $c_a=1$ for even $a$ or $c_a=-i$ for odd $a$.
+    The Pauli-string rules $Z_S Z_T = Z_{S\triangle T}$, $X_j^2=\Id$,
+    $X_j X_k = X_k X_j$, and $X_j Z_S = (-1)^{\mathbf{1}_{j\in S}} Z_S X_j$
+    give Hermiticity and $\gamma_a^2=\Id$ directly, since
+    $\lfloor a/2\rfloor\in S_a$ precisely when $a$ is odd. For $a<b$,
+    $\lfloor a/2\rfloor\in S_b$ whereas $\lfloor b/2\rfloor\notin S_a$, so
+    $Z_{S_a}X_{\lfloor a/2\rfloor}$ and $Z_{S_b}X_{\lfloor b/2\rfloor}$
+    anticommute, yielding~(\ref{eq:kitaev_clifford}).
+\end{proof}
+
+\begin{definition}[Global fermion parity operator]%
+    \label{def:kitaev_fermion_parity}
+    \lean{MPSTensor.kitaevFermionParity}
+    \leanok
+    \uses{def:kitaev_jw_majorana}
+    Define the global fermion parity operator on $(\C^2)^{\otimes N}$ by
+    $P_F = Z_{\{0,\ldots,N-1\}} = \prod_{j=0}^{N-1} Z_j$.
+\end{definition}
+
+\begin{theorem}[Properties of global fermion parity]%
+    \label{thm:kitaev_fermion_parity_props}
+    \lean{MPSTensor.kitaevFermionParity_props}
+    \leanok
+    \uses{def:kitaev_fermion_parity, def:kitaev_parity,
+        def:graded_parity_operator, thm:kitaev_majorana_clifford}
+    For every $N\in\N$, the operator $P_F$ satisfies:
+    \begin{enumerate}
+        \item $P_F^\dagger = P_F$ and $P_F^2 = \Id$;
+        \item $P_F$ coincides with the physical parity action of the
+              spinless-fermion grading from Definition~\ref{def:kitaev_parity};
+        \item $P_F = \prod_{j=0}^{N-1}(-i\gamma_{2j}\gamma_{2j+1})$;
+        \item $P_F\gamma_a + \gamma_a P_F = 0$ for every $0\le a<2N$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Hermiticity and $P_F^2=\Id$ follow from $Z_S^\dagger=Z_S$ and
+    $Z_S Z_T = Z_{S\triangle T}$. On each basis vector $\ket{\sigma}$, the
+    diagonal entry $\prod_{k=0}^{N-1}(-1)^{\sigma_k}$ matches the product of
+    $\sigma^z$ diagonal entries defining the physical parity action. Because
+    $-i\gamma_{2j}\gamma_{2j+1}=Z_j$ by the Pauli-string product rule, taking
+    the ordered product over $j=0,\ldots,N-1$ gives~(3). Finally, since every
+    site index $\lfloor a/2\rfloor$ belongs to $\{0,\ldots,N-1\}$, $X_{\lfloor
+                a/2\rfloor}$ anticommutes with $P_F$, establishing~(4).
+\end{proof}
+
+\begin{definition}[Sweet-spot open Kitaev Hamiltonian and bond stabilizers]%
+    \label{def:kitaev_open_hamiltonian}
+    \lean{MPSTensor.kitaevBondStabilizer, MPSTensor.kitaevOpenHamiltonian,
+        MPSTensor.kitaevOpenFFHamiltonian}
+    \leanok
+    \uses{def:kitaev_jw_majorana}
+    Following \cite[Eqs.~(14)--(15)]{Kitaev2001Majorana}, for $0\le j<N-1$
+    define the bond stabilizer
+    \begin{align}
+        K_j = -i\gamma_{2j+1}\gamma_{2j+2},
+        \label{eq:kitaev_bond_stabilizer}
+    \end{align}
+    the sweet-spot open Kitaev Hamiltonian
+    \begin{align}
+        H_{\mathrm{open},N}
+        = \sum_{j=0}^{N-2} i\gamma_{2j+1}\gamma_{2j+2},
+        \label{eq:kitaev_open_hamiltonian}
+    \end{align}
+    and its shifted frustration-free form
+    $H_{\mathrm{open},N}^{\mathrm{FF}} = H_{\mathrm{open},N} + (N-1)\Id$.
+\end{definition}
+
+\begin{theorem}[Commuting bond stabilizers and frustration-free positivity]%
+    \label{thm:kitaev_open_hamiltonian_props}
+    \lean{MPSTensor.kitaevBondStabilizer_props,
+        MPSTensor.kitaevOpenHamiltonian_forms_and_posSemidef}
+    \leanok
+    \uses{def:kitaev_open_hamiltonian, def:kitaev_fermion_parity,
+        thm:kitaev_majorana_clifford, thm:kitaev_fermion_parity_props}
+    For every $N\in\N$ and all $0\le j,\ell<N-1$:
+    \begin{enumerate}
+        \item $K_j = X_j X_{j+1}$, $K_j^\dagger = K_j$, $K_j^2 = \Id$,
+              $[K_j, K_\ell] = 0$, and $[K_j, P_F] = 0$;
+        \item $H_{\mathrm{open},N} = -\sum_{j=0}^{N-2} K_j
+                  = -\sum_{j=0}^{N-2} X_j X_{j+1}$,
+              $H_{\mathrm{open},N}^\dagger = H_{\mathrm{open},N}$, and
+              $[H_{\mathrm{open},N}, P_F] = 0$;
+        \item $H_{\mathrm{open},N}^{\mathrm{FF}}
+                  = \sum_{j=0}^{N-2}(\Id - X_j X_{j+1}) \ge 0$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Substituting~(\ref{eq:kitaev_jw_majorana}) into~(\ref{eq:kitaev_bond_stabilizer})
+    cancels the common string $Z_{\{k:k\le j\}}$ and leaves
+    $K_j = X_j X_{j+1}$, from which Hermiticity, $K_j^2=\Id$, and pairwise
+    commutativity follow directly; $[K_j, P_F]=0$ follows from
+    Theorem~\ref{thm:kitaev_fermion_parity_props}(4) applied twice. Summing
+    over $0\le j<N-1$ gives~(2) and
+    $H_{\mathrm{open},N}^{\mathrm{FF}} = \sum_{j=0}^{N-2}(\Id - K_j)$.
+    Since each summand satisfies
+    $\Id - K_j = \frac{1}{2}(\Id - K_j)^\dagger(\Id - K_j) \ge 0$, the sum is
+    positive semidefinite.
+\end{proof}
+
+\begin{definition}[Unpaired Majorana edge modes and parity-resolved ground sectors]%
+    \label{def:kitaev_edge_modes}
+    \lean{MPSTensor.kitaevLeftEdgeMode, MPSTensor.kitaevRightEdgeMode,
+        MPSTensor.kitaevEdgeParity, MPSTensor.kitaevGroundParitySector}
+    \leanok
+    \uses{def:kitaev_jw_majorana, def:kitaev_fermion_parity,
+        def:kitaev_open_hamiltonian}
+    For $N\ge 1$, the left and right unpaired edge modes are $\gamma_0$ and
+    $\gamma_{2N-1}$, and their nonlocal edge-parity operator is
+    \begin{align}
+        P_{\mathrm{edge}} = -i\gamma_0\gamma_{2N-1}.
+        \label{eq:kitaev_edge_parity}
+    \end{align}
+    For $\varepsilon\in\C$, define the parity-$\varepsilon$ ground-state sector
+    \begin{align}
+        \mc{G}_\varepsilon
+        = \ker\bigl(H_{\mathrm{open},N} + (N-1)\Id\bigr)
+        \cap \ker(P_F - \varepsilon\Id).
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Edge-mode algebra, nonlocal pairing, and parity-switching isomorphisms]%
+    \label{thm:kitaev_edge_modes}
+    \lean{MPSTensor.kitaevEdgeModes_forms_and_algebra,
+        MPSTensor.kitaevEdgeParity_identities_and_props,
+        MPSTensor.kitaevLeftEdgeModeParityEquiv,
+        MPSTensor.kitaevRightEdgeModeParityEquiv}
+    \leanok
+    \uses{def:kitaev_edge_modes, thm:kitaev_majorana_clifford,
+        thm:kitaev_fermion_parity_props, thm:kitaev_open_hamiltonian_props}
+    Let $N\ge 1$. Then:
+    \begin{enumerate}
+        \item $\gamma_0 = X_0$ and
+              $\gamma_{2N-1} = Z_{\{k:k<N-1\}} Y_{N-1}$;
+        \item both $\gamma_0$ and $\gamma_{2N-1}$ commute with every bond
+              stabilizer $K_j$ ($0\le j<N-1$) and with $H_{\mathrm{open},N}$,
+              and satisfy $\{\gamma_0,\gamma_{2N-1}\} = 0$,
+              $\{P_F,\gamma_0\} = 0$, and $\{P_F,\gamma_{2N-1}\} = 0$;
+        \item each of $\gamma_0$ and $\gamma_{2N-1}$ restricts to a complex
+              linear isomorphism $\mc{G}_{+1}\xrightarrow{\;\sim\;}\mc{G}_{-1}$;
+        \item for $N\ge 2$, the nonlocal edge parity satisfies
+              \begin{align}
+                  -i\gamma_0\gamma_{2N-1}
+                  = -Y_0 Z_{\{k:0<k<N-1\}} Y_{N-1}
+                  = P_F X_0 X_{N-1},
+                  \qquad
+                  P_F = (-i\gamma_0\gamma_{2N-1})\prod_{j=0}^{N-2} K_j,
+                  \label{eq:kitaev_edge_parity_factor}
+              \end{align}
+              together with $P_{\mathrm{edge}}^\dagger = P_{\mathrm{edge}}$,
+              $P_{\mathrm{edge}}^2 = \Id$,
+              $[P_{\mathrm{edge}}, H_{\mathrm{open},N}] = 0$, and
+              $[P_{\mathrm{edge}}, P_F] = 0$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Item~(1) specializes~(\ref{eq:kitaev_jw_majorana}) to $j=0$ and $j=N-1$.
+    Because indices $0$ and $2N-1$ never appear among
+    $\{2j+1,2j+2\}$ for $0\le j<N-1$, each edge mode anticommutes with both
+    factors of $K_j$, hence commutes with $K_j$ and with
+    $H_{\mathrm{open},N} = -\sum_j K_j$; the anticommutation relations in~(2)
+    are instances of Theorems~\ref{thm:kitaev_majorana_clifford}
+    and~\ref{thm:kitaev_fermion_parity_props}(4). For any Hermitian involution
+    $M$ satisfying $[M,H_{\mathrm{open},N}]=0$ and $\{P_F,M\}=0$, $M$ preserves
+    $\ker(H_{\mathrm{open},N}+(N-1)\Id)$, flips the $P_F$-eigenvalue
+    $\varepsilon\mapsto -\varepsilon$, and is its own inverse, proving~(3).
+    For $N\ge 2$, combining~(1) with $Y_{N-1}=-iZ_{N-1}X_{N-1}$ and
+    $X_0 P_F = -P_F X_0$ gives $P_{\mathrm{edge}} = P_F X_0 X_{N-1}$ and the
+    Pauli string $-Y_0 Z_{\{k:0<k<N-1\}} Y_{N-1}$. Telescoping
+    $\prod_{j=0}^{N-2} K_j = \prod_{j=0}^{N-2} X_j X_{j+1} = X_0 X_{N-1}$
+    yields the second identity in~(\ref{eq:kitaev_edge_parity_factor}), and
+    the remaining algebraic properties follow directly from~(2) and
+    $\gamma_0^2=\gamma_{2N-1}^2=\Id$.
+\end{proof}
+
+\begin{definition}[Hadamard basis, domain walls, and parity-split ground states]%
+    \label{def:kitaev_hadamard_ground_states}
+    \lean{MPSTensor.kitaevHadamard, MPSTensor.kitaevOpenDomainWalls,
+        MPSTensor.kitaevXBasisKet, MPSTensor.kitaevGroundEven,
+        MPSTensor.kitaevGroundOdd}
+    \leanok
+    Define the $N$-qubit Hadamard matrix $H^{\otimes N}$ with entries
+    $(H^{\otimes N})_{\sigma,s} = 2^{-N/2}\prod_{j=0}^{N-1}(-1)^{\sigma_j s_j}$
+    and the $X$-basis product states $\ket{s}_X = H^{\otimes N}\ket{s}$ for
+    $s\in\{0,1\}^N$ (writing $\ket{+}^{\otimes N} = \ket{0\cdots 0}_X$ and
+    $\ket{-}^{\otimes N} = \ket{1\cdots 1}_X$). For $s\in\{0,1\}^N$, let
+    \begin{align}
+        W(s) = \{j\in\{0,\ldots,N-2\} : s_j \neq s_{j+1}\}
+        \notag
+    \end{align}
+    be its set of open-chain domain walls. Define the parity-split states
+    \begin{align}
+        \ket{\psi_\pm}
+        = \frac{1}{\sqrt{2}}\bigl(\ket{+}^{\otimes N} \pm \ket{-}^{\otimes N}\bigr).
+        \label{eq:kitaev_ground_states}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Hadamard diagonalization and twofold parity-split ground space]%
+    \label{thm:kitaev_hadamard_ground_space}
+    \lean{MPSTensor.kitaevHadamard_diag,
+        MPSTensor.kitaevOpenFFHamiltonian_xBasisKet,
+        MPSTensor.kitaevGroundStates_props,
+        MPSTensor.kitaevOpenHamiltonian_groundSpace_eq_and_finrank}
+    \leanok
+    \uses{def:kitaev_hadamard_ground_states, def:kitaev_open_hamiltonian,
+        def:kitaev_edge_modes, thm:kitaev_open_hamiltonian_props,
+        thm:kitaev_edge_modes}
+    For every $N\in\N$:
+    \begin{enumerate}
+        \item $H^{\otimes N}$ is Hermitian, involutive, and unitary, satisfies
+              $H^{\otimes N} X_j H^{\otimes N} = Z_j$ for all $0\le j<N$, and
+              diagonalizes the open Hamiltonians via
+              \begin{align}
+                  H^{\otimes N} H_{\mathrm{open},N}^{\mathrm{FF}} H^{\otimes N}
+                   & = \diag\bigl(2|W(s)|\bigr)_{s\in\{0,1\}^N},
+                  \label{eq:kitaev_hadamard_diag_ff}                      \\
+                  H^{\otimes N} H_{\mathrm{open},N} H^{\otimes N}
+                   & = \diag\bigl(-(N-1) + 2|W(s)|\bigr)_{s\in\{0,1\}^N},
+                  \notag
+              \end{align}
+              so $H_{\mathrm{open},N}^{\mathrm{FF}}\ket{s}_X = 2|W(s)|\ket{s}_X$
+              for every $s\in\{0,1\}^N$.
+        \item For $N\ge 2$, the states $\ket{\psi_\pm}$ of~(\ref{eq:kitaev_ground_states})
+              are orthonormal and satisfy
+              \begin{align}
+                  H_{\mathrm{open},N}\ket{\psi_\pm} = -(N-1)\ket{\psi_\pm},
+                  \qquad
+                  P_F\ket{\psi_\pm} = \pm\ket{\psi_\pm},
+                  \qquad
+                  \gamma_0\ket{\psi_+} = \ket{\psi_-},
+                  \qquad
+                  \gamma_{2N-1}\ket{\psi_+} = i\ket{\psi_-}.
+                  \notag
+              \end{align}
+        \item For $N\ge 2$, the ground space equals
+              \begin{align}
+                  \ker\bigl(H_{\mathrm{open},N}^{\mathrm{FF}}\bigr)
+                  = \ker\bigl(H_{\mathrm{open},N} + (N-1)\Id\bigr)
+                  = \spn_{\C}\{\ket{\psi_+},\ket{\psi_-}\}
+                  \notag
+              \end{align}
+              and has complex dimension $2$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Direct evaluation of $(H^{\otimes N})^2$ factors over the $N$ sites into
+    $\prod_{j=0}^{N-1}\frac{1}{2}\sum_{b\in\{0,1\}}(-1)^{b(\sigma_j+\tau_j)}
+        = \delta_{\sigma,\tau}$; symmetry of the real entries gives Hermiticity and
+    unitarity. Flipping bit $j$ multiplies $(-1)^{\sigma_j s_j}$ by
+    $(-1)^{s_j}$, giving $X_j H^{\otimes N} = H^{\otimes N} Z_j$, hence
+    $H^{\otimes N}(\Id - X_j X_{j+1})H^{\otimes N} = \Id - Z_j Z_{j+1}$, whose
+    diagonal entry at $s$ is $2$ when $s_j\neq s_{j+1}$ and $0$ otherwise.
+    Summing over $0\le j<N-1$ proves~(\ref{eq:kitaev_hadamard_diag_ff}) and the
+    $X$-basis eigenrelation. For $N\ge 2$, $W(s)=\emptyset$ holds if and only
+    if $s$ is constant ($s=0\cdots 0$ or $s=1\cdots 1$). Since $P_F$ swaps
+    $\ket{+}^{\otimes N}$ and $\ket{-}^{\otimes N}$ while $X_j\ket{\pm}^{\otimes N}
+        = \pm\ket{\pm}^{\otimes N}$, the orthonormal states $\ket{\psi_\pm}$
+    satisfy all relations in~(2) (with
+    $\gamma_{2N-1} = i\gamma_0 P_{\mathrm{edge}}$ and
+    $P_{\mathrm{edge}}\ket{\psi_+} = P_F X_0 X_{N-1}\ket{\psi_+} = \ket{\psi_+}$).
+    Finally, $w = H^{\otimes N}v$ lies in $\ker\diag(2|W(s)|)$ if and only if
+    $w$ is supported on the two constant configurations, so
+    $v\in\spn_{\C}\{\ket{+}^{\otimes N},\ket{-}^{\otimes N}\}
+        = \spn_{\C}\{\ket{\psi_+},\ket{\psi_-}\}$, and orthonormality implies
+    dimension $2$.
+\end{proof}
+
+\begin{definition}[On-site phase unitary]%
+    \label{def:kitaev_phase_unitary}
+    \lean{MPSTensor.kitaevPhaseUnitary}
+    \leanok
+    Define the diagonal on-site unitary operator
+    $U_S = \diag(1,i)^{\otimes N}$ on $(\C^2)^{\otimes N}$, whose diagonal
+    entry at $\sigma\in\{0,1\}^N$ is $i^{|\{k:\sigma_k=1\}|}$.
+\end{definition}
+
+\begin{theorem}[Open-boundary MPS bridge to the Kitaev-chain tensor]%
+    \label{thm:kitaev_open_mps_bridge}
+    \lean{MPSTensor.kitaevPhaseUnitary_mem_unitaryGroup,
+        MPSTensor.openState_kitaevTensor_groundSpace_bridge}
+    \leanok
+    \uses{def:kitaev_phase_unitary, def:kitaev_tensor,
+        def:kitaev_hadamard_ground_states, lem:kitaev_eval_word,
+        lem:kitaev_open_boundary, thm:kitaev_hadamard_ground_space}
+    For every $N\in\N$, $U_S$ is unitary ($U_S U_S^\dagger=\Id$). For every
+    $N\ge 2$, letting $A$ be the Kitaev-chain tensor of
+    Definition~\ref{def:kitaev_tensor} and writing
+    $\ket{\psi_{\mathrm{open}}(v_L,v_R)}
+        = \sum_{\sigma\in\{0,1\}^N}(v_L^T A^{\sigma_0}\cdots A^{\sigma_{N-1}} v_R)\ket{\sigma}$
+    for its open-boundary matrix product state, we have
+    \begin{align}
+        \ket{\psi_{\mathrm{open}}(e_0,e_0)}
+         & = 2^{(N-1)/2} U_S\ket{\psi_+},
+         &
+        \ket{\psi_{\mathrm{open}}(e_0,e_1)}
+         & = -i\,2^{(N-1)/2} U_S\ket{\psi_-},
+        \label{eq:kitaev_open_mps_vectors}
+    \end{align}
+    and the open-boundary matrix product state ground space of $A$ satisfies
+    \begin{align}
+        \mc{G}_{\mathrm{MPS}}(A,N)
+        = U_S\bigl(\ker H_{\mathrm{open},N}^{\mathrm{FF}}\bigr)
+        = \ker\bigl(U_S H_{\mathrm{open},N}^{\mathrm{FF}} U_S^\dagger\bigr).
+        \label{eq:kitaev_open_mps_ground_space}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Each diagonal entry of $U_S$ has modulus $1$, so $U_S$ is unitary.
+    By Lemma~\ref{lem:kitaev_eval_word}, $A^{\sigma_0}\cdots A^{\sigma_{N-1}}
+        = Y^c$ where $c=|\{k:\sigma_k=1\}|$. Since $Y^2=-\Id$, direct parity case
+    analysis gives $(Y^c)_{00} = i^c\frac{1+(-1)^c}{2}$ and
+    $(Y^c)_{01} = -i\cdot i^c\frac{1-(-1)^c}{2}$. Comparing with
+    $(\ket{\psi_\pm})_\sigma = 2^{-(N+1)/2}(1\pm (-1)^c)$ yields both
+    identities in~(\ref{eq:kitaev_open_mps_vectors}). By
+    Lemma~\ref{lem:kitaev_open_boundary}, every open-boundary vector
+    $\ket{\psi_{\mathrm{open}}(v_L,v_R)}$ is a linear combination of
+    $\ket{\psi_{\mathrm{open}}(e_0,e_0)}$ and
+    $\ket{\psi_{\mathrm{open}}(e_0,e_1)}$, so their span equals
+    $\spn_{\C}\{U_S\ket{\psi_+}, U_S\ket{\psi_-}\}
+        = U_S(\ker H_{\mathrm{open},N}^{\mathrm{FF}})$ by
+    Theorem~\ref{thm:kitaev_hadamard_ground_space}(3). Unitarity of $U_S$ then
+    gives the second equality in~(\ref{eq:kitaev_open_mps_ground_space}).
+\end{proof}
+
+\begin{definition}[First excited single-domain-wall state]%
+    \label{def:kitaev_first_excited}
+    \lean{MPSTensor.kitaevFirstExcitedKet}
+    \leanok
+    \uses{def:kitaev_hadamard_ground_states}
+    For $N\in\N$, define the single-domain-wall state
+    $\ket{\phi_{\mathrm{exc}}} = \ket{-}\otimes\ket{+}^{\otimes (N-1)}
+        = \ket{(1,0,\ldots,0)}_X$.
+\end{definition}
+
+\begin{theorem}[Exact uniform spectral gap $\Delta = 2$]%
+    \label{thm:kitaev_open_spectral_gap}
+    \lean{MPSTensor.kitaevOpenFFHamiltonian_gap_lower_bound,
+        MPSTensor.kitaevFirstExcitedKet_props,
+        MPSTensor.kitaevOpenHamiltonian_isGapped_iff}
+    \leanok
+    \uses{def:kitaev_first_excited, thm:kitaev_hadamard_ground_space}
+    For every $N\ge 2$:
+    \begin{enumerate}
+        \item for every $\varphi \in (\ker H_{\mathrm{open},N}^{\mathrm{FF}})^\perp$,
+              \begin{align}
+                  \re\braket{\varphi}{H_{\mathrm{open},N}^{\mathrm{FF}}\varphi}
+                  \ge 2\|\varphi\|^2;
+                  \label{eq:kitaev_gap_lower_bound}
+              \end{align}
+        \item $\ket{\phi_{\mathrm{exc}}}$ is a unit vector in
+              $(\ker H_{\mathrm{open},N}^{\mathrm{FF}})^\perp$ satisfying
+              $H_{\mathrm{open},N}^{\mathrm{FF}}\ket{\phi_{\mathrm{exc}}}
+                  = 2\ket{\phi_{\mathrm{exc}}}$;
+        \item for every $\Delta\in\R$, $H_{\mathrm{open},N}$ is gapped above
+              its ground energy $-(N-1)$ with gap $\Delta$ if and only if
+              $\Delta\le 2$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Set $\psi = H^{\otimes N}\varphi$. Because $H^{\otimes N}$ is unitary and
+    diagonalizes $H_{\mathrm{open},N}^{\mathrm{FF}}$ to $\diag(2|W(s)|)$ by
+    Theorem~\ref{thm:kitaev_hadamard_ground_space}(1), we have
+    $\|\psi\|^2=\|\varphi\|^2$ and
+    \begin{align}
+        \braket{\varphi}{H_{\mathrm{open},N}^{\mathrm{FF}}\varphi}
+        = \sum_{s\in\{0,1\}^N} 2|W(s)|\,|\psi_s|^2.
+        \notag
+    \end{align}
+    For $\varphi\perp\ker H_{\mathrm{open},N}^{\mathrm{FF}}$, the two constant
+    components $\psi_{0\cdots 0}=\braket{+^{\otimes N}}{\varphi}$ and
+    $\psi_{1\cdots 1}=\braket{-^{\otimes N}}{\varphi}$ vanish, while every
+    non-constant $s$ has $|W(s)|\ge 1$, giving~(\ref{eq:kitaev_gap_lower_bound}).
+    The configuration $s_1=(1,0,\ldots,0)$ has $W(s_1)=\{0\}$, so
+    $|W(s_1)|=1$, giving
+    $H_{\mathrm{open},N}^{\mathrm{FF}}\ket{\phi_{\mathrm{exc}}}
+        = 2\ket{\phi_{\mathrm{exc}}}$, unit norm from orthonormality of the
+    $X$-basis, and orthogonality to $\ker H_{\mathrm{open},N}^{\mathrm{FF}}$
+    from Hermiticity of $H_{\mathrm{open},N}^{\mathrm{FF}}$, proving~(2).
+    Finally, by unitary invariance of the spectral gap under $H^{\otimes N}$,
+    every eigenvalue of $H_{\mathrm{open},N}$ has the form $-(N-1)+2|W(s)|$,
+    which either equals $-(N-1)$ (when $|W(s)|=0$, realized by $s=0\cdots 0$)
+    or is at least $-(N-1)+2$ (when $|W(s)|\ge 1$), giving gap $2$ and hence
+    every $\Delta\le 2$; conversely, since $\ket{\phi_{\mathrm{exc}}}$ is a
+    nonzero eigenvector with eigenvalue $-(N-1)+2$, any valid spectral gap
+    satisfies $\Delta\le 2$.
+\end{proof}
