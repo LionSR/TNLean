@@ -334,6 +334,18 @@ For the MPU index of arXiv:1703.09188:
   by arbitrary cell-regrouping invariance and multi-blocking uniqueness of
   the GNVW index in
   `TNLean/QCA/SupportAlgebra/GNVWRegroupingInvariance.lean`.
+- `mpu_printed_blocking_square_scope.tex` (scope restriction, resolved) records
+  the former square-gate (`ℓ = r = d`) and canonical-ambient scope restrictions
+  on the printed arbitrary-blocking construction and unwinding argument of
+  Proposition `prop:sigma1-and-sigma2-equal`. `RectangularPrintedBlocking.lean`
+  generalizes the printed `k`-site blocked standard form, intrinsic trace
+  identification, and odd/even trace parity directly to arbitrary rectangular
+  standard forms and derives `ℓ = r = d` unconditionally under even-ring adjoint
+  symmetry; `GeneralPrintedBlockingUnwinding.lean` lifts the bidirectional local
+  time-reversal characterization, standalone four-spin dagger-trick unwinding,
+  and all-length sequential unwinding to arbitrary rectangular standard forms
+  without an ambient canonical-form-II hypothesis, and adds bare `IsMPUSimple`
+  entry points via reduced canonical representatives.
 
 For the MPU symmetry-defect gauging paper:
 

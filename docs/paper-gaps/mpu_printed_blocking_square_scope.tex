@@ -17,47 +17,58 @@
 \section{Source and previous scope restriction}
 
 In \cite[lines~1643--1733]{Cirac2017MPU}, the proof of
-Proposition~\path{prop:sigma1-and-sigma2-equal} chooses explicit $k$-site
-blocked gates
+Proposition~\path{prop:sigma1-and-sigma2-equal} starts from a two-site
+standard form with physical dimension $d$, left and right intermediate
+dimensions $\ell, r$ satisfying $\ell r = d^2$, and unitary gates
+$u:\C^d\otimes\C^d\to\C^\ell\otimes\C^r$ and
+$v:\C^r\otimes\C^\ell\to\C^d\otimes\C^d$. For any integer $k\ge 1$, writing
+$\Id$ for the identity operator on each spectator space, it chooses explicit
+$k$-site blocked gates
 \begin{align}
     u^{(k)} & = (\Id\otimes v^{\otimes(k-1)}\otimes\Id)u^{\otimes k},
     \label{eq:mpu_printed_blocking_square_scope_input_gate}            \\
     v^{(k)} & = \Id^{\otimes(k-1)}\otimes v\otimes\Id^{\otimes(k-1)}.
     \label{eq:mpu_printed_blocking_square_scope_output_gate}
 \end{align}
-Previously, the printed arbitrary-blocking construction and its trace-parity
-and sequential-unwinding consequences were formalized only for supplied
-square two-site standard forms with both intermediate dimensions equal to the
-physical dimension ($\ell=r=d$).\footnote{Square-gate declarations in
-    \doclink{TNLean/MPS/MPU/Symmetry/TimeReversal/PrintedBlockingHalfFactors}
-    and
+Previously, the printed arbitrary-blocking construction and its trace-parity,
+four-spin unwinding, and sequential-unwinding consequences were formalized only
+for supplied square two-site standard forms with both intermediate dimensions
+equal to the physical dimension ($\ell=r=d$), and the unwinding and local
+criterion steps additionally assumed a canonical-form-II ambient presentation
+of the tensor $W$.\footnote{Earlier square-gate declarations in
+    \doclink{TNLean/MPS/MPU/Symmetry/TimeReversal/PrintedBlockingHalfFactors},
+    \doclink{TNLean/MPS/MPU/Symmetry/TimeReversal/BlockingUnwinding}, and
     \doclink{TNLean/MPS/MPU/Symmetry/TimeReversal/SequentialBlockingUnwinding}:
     \leanid{MPOTensor.TwoSiteStandardFormData.printedBlock},
     \leanid{MPOTensor.TwoSiteStandardFormData.printedBlocking_trace_eq_intrinsic},
     \leanid{MPOTensor.TwoSiteStandardFormData.printed_blocking_trace_parity},
+    \leanid{MPOTensor.TwoSiteStandardFormData.exists_unwind_dagger_trick},
     and
     \leanid{MPOTensor.TwoSiteStandardFormData.exists_printed_sequential_unwinding}.}
-In general, however, a supplied two-site standard form allows arbitrary
-positive intermediate dimensions $\ell,r$ with $\ell r=d^2$ and rectangular
-unitary gates $u:\C^d\otimes\C^d\to\C^\ell\otimes\C^r$ and
-$v:\C^r\otimes\C^\ell\to\C^d\otimes\C^d$. Removing the square-gate scope
-restriction required both generalizing the printed blocking directly to
-arbitrary rectangular standard forms and integrating the time-reversal rank
-reduction $\ell=r=d$ so that the square-gate case is derived rather than
-assumed.
+In general, a supplied two-site standard form allows arbitrary positive
+intermediate dimensions $\ell,r$ with $\ell r=d^2$ and rectangular unitary
+gates $u,v$ in an arbitrary ambient tensor $W$. Removing the square-gate scope
+restriction required generalizing the printed blocking directly to arbitrary
+rectangular standard forms, deriving $\ell=r=d$ unconditionally under even-ring
+adjoint symmetry, lifting the local criterion and unwinding theorems to
+arbitrary rectangular standard forms without ambient canonicality, and
+providing an entry point directly from a bare simple MPU tensor.
 
 \section{Resolution}
 
-The square-gate scope restriction is now resolved in full without assuming a
-canonical ambient presentation of the supplied tensor:\footnote{All new
-    declarations live in
-    \doclink{TNLean/MPS/MPU/Symmetry/TimeReversal/RectangularPrintedBlocking}.}
+The square-gate scope restriction is resolved in full without assuming either
+square intermediate dimensions or a canonical ambient presentation of the
+supplied tensor:\footnote{Resolution declarations live in
+    \doclink{TNLean/MPS/MPU/Symmetry/TimeReversal/RectangularPrintedBlocking}
+    and
+    \doclink{TNLean/MPS/MPU/Symmetry/TimeReversal/GeneralPrintedBlockingUnwinding}.}
 
 \begin{enumerate}
     \item \emph{Direct rectangular printed blocking for arbitrary $(\ell,r)$.}
-          Given any supplied rectangular two-site standard form on a finite
-          physical alphabet of cardinality $d$ with intermediate dimensions
-          $\ell,r$ ($\ell r=d^2$) and any $k\ge 1$, the $k$-blocked tensor
+          Given any supplied rectangular two-site standard form of a tensor $W$
+          on a finite physical alphabet of cardinality $d$, with intermediate
+          dimensions $\ell,r$ ($\ell r=d^2$), unitary gates $(u,v)$, and half
+          factors $(X_1,X_2)$, and any integer $k\ge 1$, the $k$-blocked tensor
           $W_k$ (after splitting its $2k$ original spins into two length-$k$
           half-words) carries an explicit two-site standard form with blocked
           intermediate dimensions $\ell_k=\ell d^{k-1}$ and $r_k=rd^{k-1}$,
@@ -91,49 +102,104 @@ canonical ambient presentation of the supplied tensor:\footnote{All new
               and
               \leanid{MPOTensor.rectangularPrintedBlockedGates_eq_printedBlockedGates}.}
 
-    \item \emph{Rectangular trace equality and trace parity.} For arbitrary
-          $(\ell,r)$ and every $k\ge 1$, the normalized trace of
-          $(u^{(k)},v^{(k)})$ equals the intrinsic trace of $W_k$. Whenever
+    \item \emph{Rectangular trace equality and trace parity.} Write
+          $W^{(N)}$ for the periodic operator of $W$ on a ring of $N$ sites,
+          $\mathfrak{t}(W_k)$ for the intrinsic two-site swap trace of $W_k$,
+          and $\sigma(u,v)$ for the normalized four-spin trace of $(u,v)$. For
+          arbitrary $(\ell,r)$ and every $k\ge 1$, the normalized trace
+          $\sigma(u^{(k)},v^{(k)})$ equals $\mathfrak{t}(W_k)$. Whenever
           $W^{(N)}=W^{(N)\dagger}$ on every even ring with $N>1$, this
-          normalized trace equals $\sigma(u,v)$ for odd $k$ and the normalized
-          trace of the rectangular doubled gates
-          $((\Id_\ell\otimes v\otimes\Id_r)(u\otimes u),\Id_d\otimes v\otimes\Id_d)$
-          for even $k$.\footnote{Trace and parity declarations:
+          normalized trace equals $\sigma(u,v)$ for odd $k$ and
+          $\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$ for even $k$, where
+          \begin{align}
+              u_{\mathrm{d}}
+               & = (\Id_\ell\otimes v\otimes\Id_r)(u\otimes u),
+              \label{eq:mpu_printed_blocking_square_scope_doubled_u} \\
+              v_{\mathrm{d}}
+               & = \Id_d\otimes v\otimes\Id_d
+              \label{eq:mpu_printed_blocking_square_scope_doubled_v}
+          \end{align}
+          are the rectangular doubled gates.\footnote{Trace and parity
+              declarations:
               \leanid{MPOTensor.TwoSiteStandardFormData.rectangularPrintedBlocking_trace_eq_intrinsic}
               and
               \leanid{MPOTensor.TwoSiteStandardFormData.rectangularPrintedBlocking_trace_parity}.}
 
-    \item \emph{Unconditional time-reversal rank reduction and sequential
-              unwinding.} Any unitary pair $(u,v)$ is realized by a
-          canonical-form-II tensor $W'$ with the same standard-form gates and
-          identical positive-length periodic operators.\footnote{Canonical
+    \item \emph{Unconditional rank reduction, local criterion, and unwinding.}
+          Any unitary pair $(u,v)$ is realized by a canonical-form-II tensor
+          $W'$ with the same standard-form gates and identical positive-length
+          periodic operators $W'^{(N)}=W^{(N)}$ for all $N>0$.\footnote{Canonical
               realization of arbitrary unitary gates in
               \doclink{TNLean/MPS/MPU/StandardForm/StandardFormCanonicalRepresentative}:
               \leanid{MPOTensor.exists_isMPUCanonicalFormII_twoSiteStandardFormData}.}
-          Transferring even-ring adjoint symmetry to $W'$ therefore derives
-          $\ell=r=d$ automatically for any supplied rectangular standard form
-          $W$, with no external square-gate or canonical-ambient assumption.
-          Relabelling $(u,v)$ along $\ell=r=d$ yields both the square printed
-          blocked standard forms on $W_k$ with odd/even trace parity and a
-          single local unitary $x$ satisfying the finite-spin sequential
-          unwinding identity at every $k\ge 1$. For a simple canonical-form-II
-          single-site tensor $U$, this also integrates directly with the local
-          four-spin time-reversal certificate on the source-cut
-          gates.\footnote{Rank-reduction and integrated blocking declarations:
-              \leanid{MPOTensor.TwoSiteStandardFormData.ranks_eq_card_of_even_mpo_eq_adjoint},
-              \leanid{MPOTensor.TwoSiteStandardFormData.exists_square_printedBlocking_of_even_mpo_eq_adjoint},
+          Transferring even-ring adjoint symmetry ($W^{(N)}=W^{(N)\dagger}$ for
+          even $N>1$, equivalently $W^{(2N)}=W^{(2N)\dagger}$ for all $N>0$) to
+          $W'$ derives $\ell=r=d$ automatically for any supplied rectangular
+          standard form $W$, with no external square-gate or canonical-ambient
+          assumption. Relabelling $(u,v)$ along $\ell=r=d$ to square gates
+          $(u_0,v_0)$ yields:
+          \begin{itemize}
+              \item the unconditional bidirectional local time-reversal
+                    criterion characterizing even-ring self-adjointness by
+                    $\ell=r=d$ and the four-spin equation for $(u_0,v_0)$ with
+                    sign $\sigma=\sigma(u,v)\in\{1,-1\}$, together with its
+                    pure gate-level equivalence for the alternating circuit
+                    tensor built from arbitrary rectangular unitary $(u,v)$;
+              \item the square printed blocked standard forms on $W_k$ with
+                    odd/even trace parity for every $k\ge 1$;
+              \item a single two-spin unitary $x$ satisfying both the four-spin
+                    dagger-trick unwinding relation with phase
+                    $\zeta=\sigma(u,v)\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$
+                    and the finite-spin sequential unwinding identity at every
+                    $k\ge 1$.\footnote{Rank-reduction, local-criterion, and
+                        unwinding declarations:
+                        \leanid{MPOTensor.forall_even_gt_one_iff_forall_two_mul_pos},
+                        \leanid{MPOTensor.TwoSiteStandardFormData.ranks_eq_card_of_even_mpo_eq_adjoint},
+                        \leanid{MPOTensor.TwoSiteStandardFormData.ranks_eq_card_of_two_mul_mpo_eq_adjoint},
+                        \leanid{MPOTensor.TwoSiteStandardFormData.exists_timeReversal_certificate_of_even_mpo_eq_adjoint},
+                        \leanid{MPOTensor.TwoSiteStandardFormData.even_timeReversal_iff_exists_local_certificate},
+                        \leanid{MPOTensor.TwoSiteStandardFormData.timeReversalSign_eq_one_or_neg_one_of_even_mpo_eq_adjoint},
+                        \leanid{MPOTensor.mpo_standardFormTensorOfGates_even_eq_adjoint_iff},
+                        \leanid{MPOTensor.TwoSiteStandardFormData.exists_unwind_dagger_trick_of_square},
+                        \leanid{MPOTensor.TwoSiteStandardFormData.exists_printed_sequential_unwinding_of_square},
+                        \leanid{MPOTensor.TwoSiteStandardFormData.exists_unwind_dagger_trick_of_even_mpo_eq_adjoint},
+                        \leanid{MPOTensor.TwoSiteStandardFormData.exists_printed_sequential_unwinding_of_even_mpo_eq_adjoint},
+                        and
+                        \leanid{MPOTensor.TwoSiteStandardFormData.exists_square_printedBlocking_of_even_mpo_eq_adjoint}.}
+          \end{itemize}
+
+    \item \emph{Bare simple-MPU entry point.} Starting from any bare simple
+          single-site MPU tensor $U$ of positive physical dimension $d$ and
+          positive bond dimension $D$ (with no pre-supplied canonical form,
+          standard form, or square-rank hypothesis) whose two-site block $U_2$
+          satisfies $U_2^{(N)}=U_2^{(N)\dagger}$ for every even $N>1$ (in
+          particular whenever $U^{(2N)}=U^{(2N)\dagger}$ for every $N>0$),
+          canonical reduction extracts a reduced simple canonical-form-II
+          representative $V$ of bond dimension $E\le D$ with
+          $V^{(N)}=U^{(N)}$ for all $N>0$. Its source-cut ranks satisfy
+          $\ell[V]=r[V]=d$, its relabelled source-cut gates satisfy the local
+          four-spin certificate with $\sigma=\mathfrak{t}(U_2)\in\{1,-1\}$,
+          every positive block $(V_2)_k$ carries the square printed blocked
+          standard form matching $(U_2)_k^{(N)}$ and the odd/even parity of
+          $\mathfrak{t}((U_2)_k)$, and a single two-spin unitary $x$ yields
+          both four-spin and all-length sequential unwinding.\footnote{Simple-MPU
+              entry-point declarations:
+              \leanid{MPOTensor.IsMPUCanonicalFormII.exists_printedBlocking_of_even_mpo_eq_adjoint},
+              \leanid{MPOTensor.mpo_blockOp_two_eq_adjoint_of_even_mpo_eq_adjoint},
+              \leanid{MPOTensor.IsMPUSimple.exists_printedBlocking_of_blockOp_two_even_mpo_eq_adjoint},
               and
-              \leanid{MPOTensor.IsMPUCanonicalFormII.exists_printedBlocking_of_even_mpo_eq_adjoint}.}
+              \leanid{MPOTensor.IsMPUSimple.exists_printedBlocking_of_even_mpo_eq_adjoint}.}
 \end{enumerate}
 
 \section{Status}
 
-Resolved. Both the direct rectangular printed blocking construction (valid for
-arbitrary $(\ell,r)$ without symmetry) and the unconditional derivation of
-$\ell=r=d$, square printed blocking, trace parity, and finite-spin sequential
-unwinding under even-ring adjoint symmetry are now proved. The local-unitary
-and canonical-ambient considerations of the separate full-support note remain
-tracked there.
+Resolved. The direct rectangular printed blocking construction (for arbitrary
+$(\ell,r)$ without symmetry), the unconditional derivation of $\ell=r=d$, the
+local time-reversal characterization, square printed blocking, trace parity,
+four-spin dagger-trick unwinding, finite-spin sequential unwinding under
+even-ring adjoint symmetry, and the bare simple-MPU entry point are all
+formalized. The separate full-support canonical-form considerations remain
+tracked in their dedicated note.
 
 \bibliographystyle{alpha}
 \bibliography{references}

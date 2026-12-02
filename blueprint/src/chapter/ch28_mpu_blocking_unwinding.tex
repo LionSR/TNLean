@@ -685,3 +685,166 @@ and finite-spin sequential unwinding unconditionally.
     the source-cut standard form of $U_2$ supplies the blocked standard forms,
     trace parity, and sequential unwinding unitary.
 \end{proof}
+
+\begin{theorem}[Unconditional local time-reversal criterion for supplied standard forms]
+    \label{thm:mpu_unconditional_local_time_reversal}
+    \lean{MPOTensor.forall_even_gt_one_iff_forall_two_mul_pos, MPOTensor.TwoSiteStandardFormData.ranks_eq_card_of_two_mul_mpo_eq_adjoint, MPOTensor.TwoSiteStandardFormData.exists_timeReversal_certificate_of_even_mpo_eq_adjoint, MPOTensor.TwoSiteStandardFormData.even_timeReversal_iff_exists_local_certificate, MPOTensor.TwoSiteStandardFormData.timeReversalSign_eq_one_or_neg_one_of_even_mpo_eq_adjoint, MPOTensor.mpo_standardFormTensorOfGates_even_eq_adjoint_iff}
+    \leanok
+    \uses{lem:mpu_standard_form_cfii_and_block_obstruction,lem:mpu_supplied_forward_local_time_reversal,lem:mpu_source_time_reversal_sign_independent,thm:mpu_rectangular_printed_blocking_time_reversal,def:mpu_tensor_from_two_gates}
+    Let $W$ carry any supplied rectangular two-site standard form on a
+    $d$-dimensional spin space with intermediate dimensions $\ell,r$ and
+    unitary gates $u,v$, with no square-rank or canonical-form-II hypothesis on
+    $W$. Then $W^{(N)}=W^{(N)\dagger}$ for every even $N>1$ (equivalently,
+    $W^{(2N)}=W^{(2N)\dagger}$ for every $N>0$) if and only if $\ell=r=d$ and
+    the relabelled square gates $(u_0,v_0)$ satisfy
+    \begin{align*}
+        v_{0,23}(u_{0,12}\otimes u_{0,34})
+         & =\sigma(x_{12}\otimes x_{34}^{\dagger})v_{0,23}^{\dagger}
+    \end{align*}
+    for some $\sigma\in\{1,-1\}$ and a two-spin unitary $x$. Whenever this
+    condition holds, $\sigma=\sigma(u,v)\in\{1,-1\}$. In particular, the
+    alternating circuit tensor constructed from arbitrary rectangular unitary
+    gates $u,v$ satisfies this equivalence unconditionally.
+\end{theorem}
+\begin{proof}\leanok
+    An even integer greater than one has the form $2N$ with $N>0$, so the two
+    forms of even-ring self-adjointness are equivalent. For necessity,
+    Lemma~\ref{lem:mpu_standard_form_cfii_and_block_obstruction} supplies a
+    canonical-form-II tensor $W'$ with the same gates $(u,v)$, and equality of
+    gates gives
+    \begin{align*}
+        W'^{(N)}  & =W^{(N)}                   \qquad (N>0), \\
+        W'^{(2N)} & =W'^{(2N)\dagger}          \qquad (N>0).
+    \end{align*}
+    Applying Lemma~\ref{lem:mpu_supplied_forward_local_time_reversal} to $W'$
+    yields $\ell=r=d$, a sign $\sigma\in\{1,-1\}$, and a two-spin unitary $x$
+    satisfying the four-spin relation for $(u_0,v_0)$. By trace extraction and
+    intrinsic trace invariance
+    (Lemma~\ref{lem:mpu_source_time_reversal_sign_independent}),
+    \begin{align*}
+        \sigma         & =\sigma(u_0,v_0), \\
+        \sigma(u_0,v_0) & =\mathfrak t(W), \\
+        \mathfrak t(W) & =\sigma(u,v).
+    \end{align*}
+    Sufficiency follows by relabelling the intermediate legs of the supplied
+    standard form of $W$ along $\ell=r=d$ and applying the backward direction
+    of Lemma~\ref{lem:mpu_supplied_forward_local_time_reversal}, which needs
+    no canonical-form-II hypothesis. Specializing $W$ to the circuit tensor of
+    Definition~\ref{def:mpu_tensor_from_two_gates} yields the gate-level
+    equivalence.
+\end{proof}
+
+\begin{theorem}[Unconditional four-spin and sequential unwinding for supplied standard forms]
+    \label{thm:mpu_unconditional_dagger_trick_and_sequential_unwinding}
+    \lean{MPOTensor.TwoSiteStandardFormData.exists_unwind_dagger_trick_of_square, MPOTensor.TwoSiteStandardFormData.exists_printed_sequential_unwinding_of_square, MPOTensor.TwoSiteStandardFormData.exists_unwind_dagger_trick_of_even_mpo_eq_adjoint, MPOTensor.TwoSiteStandardFormData.exists_printed_sequential_unwinding_of_even_mpo_eq_adjoint}
+    \leanok
+    \uses{lem:mpu_standard_form_cfii_and_block_obstruction,lem:mpu_unwind_canonical,lem:mpu_printed_sequential_unwinding,lem:mpu_source_time_reversal_sign_independent,thm:mpu_rectangular_printed_blocking_time_reversal}
+    Let $W$ carry any supplied rectangular two-site standard form on a
+    $d$-dimensional spin space with intermediate dimensions $\ell,r$ and
+    unitary gates $u,v$, and suppose $W^{(N)}=W^{(N)\dagger}$ for every even
+    $N>1$, with no ambient canonical-form-II or square-rank hypothesis. Then
+    $\ell=r=d$, the relabelled square gates $(u_0,v_0)$ satisfy
+    $\sigma(u_0,v_0)=\sigma(u,v)$ and
+    $\sigma(u_0^{(2)},v_0^{(2)})=\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$, and
+    there exists a two-spin unitary $x$ satisfying both the four-spin unwinding
+    equation~(\ref{eq:mpu_unwind_local}) with
+    $\zeta=\sigma(u,v)\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$ and, for every
+    $k>0$, the finite-spin sequential unwinding identity of
+    Lemma~\ref{lem:mpu_printed_sequential_unwinding} with $\sigma=\sigma(u,v)$
+    and $\zeta=\sigma(u,v)\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$.
+\end{theorem}
+\begin{proof}\leanok
+    When $\ell=r=d$, passing to the canonical-form-II realization $W'$ of
+    $(u,v)$ from Lemma~\ref{lem:mpu_standard_form_cfii_and_block_obstruction}
+    transfers even-ring self-adjointness to $W'$, so
+    Lemma~\ref{lem:mpu_unwind_canonical} applied to $W'$ produces a unitary $x$
+    satisfying~(\ref{eq:mpu_unwind_local}) without an ambient canonical-form-II
+    assumption on $W$. For arbitrary $(\ell,r)$,
+    Theorem~\ref{thm:mpu_rectangular_printed_blocking_time_reversal} derives
+    $\ell=r=d$. Relabelling the intermediate legs of the supplied standard form
+    gives square gates $(u_0,v_0)$, and intrinsic trace invariance
+    (Lemma~\ref{lem:mpu_source_time_reversal_sign_independent}) yields
+    \begin{align*}
+        \sigma(u_0,v_0)
+         & =\mathfrak t(W),                            \\
+        \mathfrak t(W)
+         & =\sigma(u,v),                               \\
+        \sigma(u_0^{(2)},v_0^{(2)})
+         & =\mathfrak t(W_2),                          \\
+        \mathfrak t(W_2)
+         & =\sigma(u_{\mathrm{d}},v_{\mathrm{d}}).
+    \end{align*}
+    Applying the square case to the relabelled standard form gives the
+    four-spin unwinding equation with
+    \begin{align*}
+        \zeta
+         & =\sigma(u_0,v_0)\sigma(u_0^{(2)},v_0^{(2)}) \\
+         & =\sigma(u,v)\sigma(u_{\mathrm{d}},v_{\mathrm{d}}),
+    \end{align*}
+    and Lemma~\ref{lem:mpu_printed_sequential_unwinding} extends this single
+    unitary $x$ to all positive lengths $k$.
+\end{proof}
+
+\begin{theorem}[Printed blocking and sequential unwinding for bare simple MPUs]
+    \label{thm:mpu_bare_simple_printed_blocking_unwinding}
+    \lean{MPOTensor.mpo_blockOp_two_eq_adjoint_of_even_mpo_eq_adjoint, MPOTensor.IsMPUSimple.exists_printedBlocking_of_blockOp_two_even_mpo_eq_adjoint, MPOTensor.IsMPUSimple.exists_printedBlocking_of_even_mpo_eq_adjoint}
+    \leanok
+    \uses{lem:mpu_simple_reduced_literal_standard_form,lem:mpu_canonical_forward_local_time_reversal,lem:mpu_unwind_canonical,lem:mpu_printed_sequential_unwinding,lem:mpu_actual_printed_blocking_trace_parity,lem:mpu_source_time_reversal_sign_independent}
+    Let $U$ be a bare simple single-site MPU tensor of positive physical
+    dimension $d$ and positive bond dimension $D$, with no canonical-form-II,
+    pre-supplied standard form, or square-rank hypothesis. Suppose that its
+    two-site block satisfies $U_2^{(N)}=U_2^{(N)\dagger}$ for every even $N>1$
+    (which holds in particular whenever $U^{(2N)}=U^{(2N)\dagger}$ for every
+    $N>0$). Then there exists a reduced simple canonical-form-II representative
+    $V$ of bond dimension $E\le D$ with $V^{(N)}=U^{(N)}$ for every $N>0$ such
+    that:
+    \begin{enumerate}
+        \item Its source ranks satisfy $\ell[V]=r[V]=d$, and the relabelled
+              source-cut gates $(u_0,v_0)$ satisfy the four-spin local
+              time-reversal relation with sign $\sigma=\mathfrak t(U_2)\in\{1,-1\}$.
+        \item For every $k>0$, the $k$-blocked tensor $(V_2)_k$ generates the
+              same positive-length periodic operators as $(U_2)_k$ and carries
+              the square printed blocked standard form with normalized trace
+              $\mathfrak t((U_2)_k)$, equal to $\mathfrak t(U_2)$ for odd $k$
+              and to $\mathfrak t((U_2)_2)$ for even $k$.
+        \item There is a single two-spin unitary $x$ satisfying both the
+              four-spin unwinding equation~(\ref{eq:mpu_unwind_local}) and the
+              finite-spin sequential unwinding identity of
+              Lemma~\ref{lem:mpu_printed_sequential_unwinding} for $(u_0,v_0)$
+              at every $k>0$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    If $U^{(2N)}=U^{(2N)\dagger}$ for every $N>0$, physical reindexing of
+    two-site blocks gives $U_2^{(N)}=U_2^{(N)\dagger}$ for every $N>0$, and in
+    particular for every even $N>1$.
+    Lemma~\ref{lem:mpu_simple_reduced_literal_standard_form} extracts a reduced
+    simple canonical-form-II representative $V$ of bond dimension $E\le D$
+    together with its source-cut two-site standard form on $V_2$ and
+    \begin{align*}
+        V^{(N)}       & =U^{(N)}       \qquad (N>0), \\
+        V_2^{(N)}     & =U_2^{(N)}     \qquad (N>0), \\
+        (V_2)_k^{(N)} & =(U_2)_k^{(N)} \qquad (k>0,\ N>0).
+    \end{align*}
+    In particular, $V_2$ inherits even-ring self-adjointness and equal
+    intrinsic traces:
+    \begin{align*}
+        \mathfrak t(V_2)     & =\mathfrak t(U_2),     \\
+        \mathfrak t((V_2)_k) & =\mathfrak t((U_2)_k) \qquad (k>0).
+    \end{align*}
+    Lemma~\ref{lem:mpu_canonical_forward_local_time_reversal} yields
+    $\ell[V]=r[V]=d$ and the four-spin certificate for $(u_0,v_0)$ with sign
+    \begin{align*}
+        \sigma & =\sigma(u_0,v_0), \\
+        \sigma(u_0,v_0) & =\mathfrak t(V_2), \\
+        \mathfrak t(V_2) & =\mathfrak t(U_2).
+    \end{align*}
+    Relabelling the source-cut standard form of $V_2$ along $\ell[V]=r[V]=d$
+    produces a square standard form in the canonical-form-II ambient tensor
+    $V_2$. Lemma~\ref{lem:mpu_actual_printed_blocking_trace_parity} then gives
+    the printed $k$-blocked standard forms and odd/even trace parity, while
+    Lemma~\ref{lem:mpu_unwind_canonical} and
+    Lemma~\ref{lem:mpu_printed_sequential_unwinding} supply a single unitary
+    $x$ satisfying both the four-spin unwinding relation and all-length
+    sequential unwinding.
+\end{proof}
