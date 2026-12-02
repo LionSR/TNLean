@@ -11,4 +11,5 @@ Authors: TNLean contributors
 import TNLean.MPS.MPU.Circuit.Gates.ParityConditioning
 import TNLean.MPS.MPU.Circuit.Gates.PauliControlObstruction
 import TNLean.MPS.MPU.Circuit.Gates.ProjectionPhaseIsometries
+import TNLean.MPS.MPU.Circuit.Gates.RankTwoSchmidtSectors
 import TNLean.MPS.MPU.Circuit.Gates.SpinOneSchmidtObstruction
