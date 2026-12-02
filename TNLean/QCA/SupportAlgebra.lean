@@ -11,6 +11,7 @@ Authors: TNLean contributors
 import TNLean.QCA.SupportAlgebra.AdjacentSupportGeneration
 import TNLean.QCA.SupportAlgebra.CanonicalAdjacentSupportGeneration
 import TNLean.QCA.SupportAlgebra.CubicLatticeSupportCovariance
+import TNLean.QCA.SupportAlgebra.GNVWGroupHomomorphism
 import TNLean.QCA.SupportAlgebra.GNVWIndex
 import TNLean.QCA.SupportAlgebra.GNVWRegroupingInvariance
 import TNLean.QCA.SupportAlgebra.GNVWShift
