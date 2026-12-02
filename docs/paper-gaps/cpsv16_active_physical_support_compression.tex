@@ -81,7 +81,7 @@ compression-detour modules are
 \doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveCoordinates},
 \doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveRestriction},
 \doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveNeighboring}, and
-\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSupportBondTransport},
+\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSupportRestrictionComparison},
 building on the factor-support projections in
 \doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveFactorSupport}.
 The separate module
@@ -224,7 +224,7 @@ uncompressed definitions and theorems live in
 \doclink{TNLean/MPS/MPDO/BNTSectors/UncompressedSupportedBond}, which does not
 transitively import \path{PhysicalSectorActiveSupportData},
 \path{PhysicalSectorActiveCoordinates}, \path{PhysicalSectorActiveRestriction},
-\path{PhysicalSectorActiveNeighboring}, or \path{PhysicalSupportBondTransport}.}
+\path{PhysicalSectorActiveNeighboring}, or \path{PhysicalSupportRestrictionComparison}.}
 
 For each sector $k$, let $Q_k^L$ on $B_k^L$ and $Q_k^R$ on $B_k^R$ denote the
 orthogonal projections onto the joint column spaces of $\{l_{k,\beta}\}_\beta$
@@ -399,11 +399,13 @@ The earlier compression-based route passed through\footnote{That earlier
 dependency path connected
 \doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveRestriction},
 \doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveNeighboring},
-\doclink{TNLean/MPS/MPDO/BNTSectors/BNTPhysicalSectorGSNNCH}, and
-\doclink{TNLean/MPS/Operator/PhysicalSector/GSNNCHSectorSum}, feeding
-\leanid{MPOTensor.hasGSNNCHForm_of_bntLayerOrthogonal_of_physicalSectorFactorization}
-at \path{thm:mpdo_bnt_physical_sector_gsnnch} in
-\path{blueprint/src/chapter/ch21_mpdo_rfp_simple_local_structure_capstone.tex}.}
+the now-removed module \path{BNTPhysicalSectorGSNNCH} (and its superseded
+blueprint entry \path{thm:mpdo_bnt_physical_sector_gsnnch}), and
+\doclink{TNLean/MPS/Operator/PhysicalSector/GSNNCHSectorSum}. The four
+active-restriction modules and
+\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSupportRestrictionComparison}
+remain in use by
+\doclink{TNLean/MPS/Examples/NonCartesianSectors/NeighboringTraceObstructionAmbientCounterexample}.}
 \begin{align}
     \text{Active restriction}
         &\longrightarrow

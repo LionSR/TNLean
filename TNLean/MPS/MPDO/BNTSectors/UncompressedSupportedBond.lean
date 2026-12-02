@@ -33,7 +33,7 @@ compression-free proofs of CPSV16 Proposition `prop3to4`.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, equations `AppUkU=rl`, `Appetakhetc`, `PjKiPj`, and
   `generateMPDO`, lines 1383--1450 and 1680--1770; Proposition `3to4`, lines
-  1570--1594; Proposition `prop3to4`, lines 1786--1796.
+  1570--1594; Proposition `prop3to4`, lines 1786--1797.
 -/
 
 open scoped Matrix ComplexOrder Kronecker
@@ -49,6 +49,9 @@ private theorem reindex_mul {α β : Type*} [Fintype α] [Fintype β]
     Matrix.reindex e e (A * B) = Matrix.reindex e e A * Matrix.reindex e e B :=
   (Matrix.reindexLinearEquiv_mul ℂ ℂ e e e A B).symm
 
+-- Local `[Fintype n]` form while QICLean's `isOrthogonalProjection_posSemidef` is
+-- restricted to `Fin D`; upstream generalization in `LionSR/QICLean#1415` (tracked for
+-- removal on the next QICLean pin bump in `#11191`).
 private theorem isOrthogonalProjection_posSemidef {n : Type*} [Fintype n]
     {P : Matrix n n ℂ} (hP : IsOrthogonalProjection P) : P.PosSemidef := by
   have hEq : P = Pᴴ * P := by rw [hP.1.eq, hP.2]
@@ -146,7 +149,7 @@ On each sector pair `(k, h)` it places `Q_k^L ⊗ Q_h^R` on `B_k^L ⊗ B_h^R` an
 `η_{k,h}` directly on `B_k^R ⊗ B_h^L`.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `3to4`, lines 1581--1593,
-and Proposition `prop3to4`, lines 1786--1796. -/
+and Proposition `prop3to4`, lines 1786--1797. -/
 noncomputable def supportedSectorCoordinateBond (F : PhysicalSectorFactorization K) :
     Matrix (SecIdx F × SecIdx F) (SecIdx F × SecIdx F) ℂ :=
   Matrix.reindex F.twoSiteGlobalRegroupEquiv.symm F.twoSiteGlobalRegroupEquiv.symm
@@ -158,7 +161,7 @@ noncomputable def supportedSectorCoordinateBond (F : PhysicalSectorFactorization
 physical configurations `Fin 2 → Fin d` via `F.physicalCoordinateMatrixTwoᴴ`.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `3to4`, lines 1581--1593,
-and Proposition `prop3to4`, lines 1786--1796. -/
+and Proposition `prop3to4`, lines 1786--1797. -/
 noncomputable def supportedPhysicalBond (F : PhysicalSectorFactorization K) :
     Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ :=
   Matrix.reindex (finTwoArrowEquiv (Fin d)).symm (finTwoArrowEquiv (Fin d)).symm
@@ -733,7 +736,7 @@ ambient physical-sector factorizations with positive neighboring operators.
 
 Source: arXiv:1606.00608, Appendix C.2, equations `AppKxKy=0`, `AppUkU=rl`,
 `Appetakhetc`, `PjKiPj`, and `generateMPDO`, lines 1383--1450 and 1628--1770;
-Proposition `3to4`, lines 1570--1594; Proposition `prop3to4`, lines 1786--1796. -/
+Proposition `3to4`, lines 1570--1594; Proposition `prop3to4`, lines 1786--1797. -/
 theorem nonempty_orthogonalCommutingSectorFamily_uncompressed
     {d g : ℕ} {dim : Fin g → ℕ} (K : (s : Fin g) → MPOTensor d (dim s))
     (P : Fin g → Matrix (Fin d) (Fin d) ℂ) (hP : ∀ s, IsOrthogonalProjection (P s))
@@ -757,7 +760,7 @@ uncompressed sector spaces, without choosing factor-support isometries or
 constructing an auxiliary compressed tensor.
 
 Source: arXiv:1606.00608, Appendix C.2, Case II and equation `biCFK`, lines
-1626--1639 and 1666--1676; Proposition `prop3to4`, lines 1786--1796. -/
+1626--1639 and 1666--1676; Proposition `prop3to4`, lines 1786--1797. -/
 theorem hasGSNNCHForm_of_bntLayerOrthogonal_uncompressed
     {d D : ℕ} (M : MPOTensor d D) (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
     (hM : MPTensor.SameMPV₂Pos M S.toTensor) (hMPDO : IsMPDO M)

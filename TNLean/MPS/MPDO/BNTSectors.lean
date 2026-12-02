@@ -11,7 +11,6 @@ Authors: TNLean contributors
 import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
 import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
 import TNLean.MPS.MPDO.BNTSectors.BNTFactorizationChannels
-import TNLean.MPS.MPDO.BNTSectors.BNTPhysicalSectorGSNNCH
 import TNLean.MPS.MPDO.BNTSectors.BNTSectorAnalyticProperties
 import TNLean.MPS.MPDO.BNTSectors.BNTSectorAreaLaw
 import TNLean.MPS.MPDO.BNTSectors.BNTSectorCoefficientPositivity
