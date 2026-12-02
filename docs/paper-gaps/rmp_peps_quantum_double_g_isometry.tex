@@ -1031,10 +1031,10 @@ $\chi(p\eta_1^{-1}\eta_0)\mapsto\chi(p\eta_1^{-1}k^{-1}\eta_0)$. The partner
 bond below the strip is derived to lie outside. Resolving its actual label and
 summing the native cut identity gives the same operation on the genuinely
 contracted correlated closed state. No factorization or global state action is
-supplied. The remaining step is to identify the complete prescribed geometric
-charge--flux route and the normalized prepared-pair reunion with these actual
-coefficients; neither a gauge-presentation equality nor this auxiliary local
-crossing alone establishes the full braid of lines 2560--2615.
+supplied. This local crossing now serves as the crossing stage inside the
+complete chronological closed-torus charge--flux braid experiment of
+\cite{Schuch2010PEPS}, lines 2560--2615, assembled in the return-measurement
+section below.
 
 \section{Closed pair preparation}
 The original-spin charge-pair preparation is now connected to the actual
@@ -1044,9 +1044,9 @@ $G$-isometry derives one regional unitary preparing the literal weight
 $\chi(p\eta_{e_1}^{-1}\eta_{e_0})$, uniformly in the crossing labels.
 Contracting the unchanged exterior gives the corresponding closed state;
 it is nonzero and has precisely the norm of the unmodified closed state.
-This auxiliary preparation result does not yet identify preparation in the
-prescribed flux-string background or the complete geometric braid and reunion
-of \cite{Schuch2010PEPS}, lines 2560--2615.
+The flat-patch lifting below extends this preparation into the prescribed
+flux-string background as the opening stage of the complete closed-torus
+braid and reunion experiment of \cite{Schuch2010PEPS}, lines 2560--2615.
 
 \section{Accessible-register interference}
 For a unitary irreducible character $\chi$ of dimension $d$, the normalized
@@ -1091,9 +1091,79 @@ The rejected column is the difference. The actual translated six-site torus
 patch supplies its geometry internally, with horizontal period at least three
 and vertical period at least four, including both seams. This establishes the
 local original-spin return operation in \cite{Schuch2010PEPS}, lines 2582--2615, without a
-given decomposition of the physical state. Identification of a complete
-prescribed braid with this input and a global normalized probability remains
-separate from the present local theorem.
+given decomposition of the physical state.
+
+\paragraph{Chronological closed-torus charge--flux braid experiment and
+normalized return probability (resolved for $w\ge 5$, $H\ge 4$).}
+The complete chronological closed-torus charge--flux braiding experiment of
+\cite{Schuch2010PEPS}, Section~6.6 (lines 2560--2615), is now assembled on
+every $w\times H$ torus with $w\ge 5$, $H\ge 4$ and regular $G$-isometric site
+tensors, across all translations and both periodic seams.\footnote{Formalized
+in \path{TNLean/PEPS/Injectivity/TorusCharge/TorusChargeFluxBraidExperiment.lean}:
+flat-region lifting
+\leanid{TNLean.PEPS.place_mulVec_regularCorrelatedChargeState_of_internal_one}
+and
+\leanid{TNLean.PEPS.place_mulVec_regularCorrelatedChargeState_move_of_internal_one};
+character bounds
+\leanid{TNLean.PEPS.norm_character_div_finrank_sq_le_one},
+\leanid{TNLean.PEPS.norm_character_div_finrank_sq_eq_one_iff},
+\leanid{TNLean.PEPS.norm_character_div_finrank_sq_one},
+\leanid{TNLean.PEPS.norm_character_div_finrank_sq_eq_one_of_finrank_eq_one},
+and
+\leanid{TNLean.PEPS.norm_character_div_finrank_sq_lt_one_of_injective_not_mem_center};
+protocol and experiment
+\leanid{TNLean.PEPS.TorusChargeFluxBraidProtocol},
+\leanid{TNLean.PEPS.IsGIsometric.exists_torusChargeFluxBraidExperiment}, and
+\leanid{TNLean.PEPS.IsGIsometric.exists_torusChargeFluxBraidExperiment_regimes}.}
+For any finite-dimensional unitary irreducible representation
+$\sigma:G\to\mathrm{U}(\mathcal{H})$ of character $\chi$ and degree
+$d=\dim\mathcal{H}$, one fixed protocol chosen before the
+background flux $k\in G$ acts chronologically on the closed flux-string state
+$\Psi_{\mathrm{init}}(k)$:
+\begin{enumerate}
+    \item six-site pair preparation $U_{\mathrm{prep}}$ on the vertical
+    two-plaquette block below the crossing strip lifts across the flat patch
+    (where the flux-string operators are trivial on internal bonds) to prepare
+    the correlated charge pair $\Psi_{\mathrm{prep}}$ with the active charge on
+    row $y-1$ and the stationary partner on row $y$;
+    \item four four-site local unitaries $U_{\mathrm{fwd}}=U_{h_2}U_{v_2}U_{v_1}U_{h_1}$
+    (two horizontal strips and two plaquette steps avoiding the stationary
+    partner edge and row $y+2$) transport the active charge onto the crossing
+    bond on row $y+1$, where the eight-site unitary $U_{\mathrm{cross}}$
+    executes the correlated charge--flux crossing and inserts $k^{-1}$, and
+    $U_{\mathrm{fwd}}^\dagger$ returns it to the adjacent pair block, yielding
+    $\Psi_{\mathrm{final}}=U_{\mathrm{braid}}\Psi_{\mathrm{init}}(k)$;
+    \item the six-site binary orthogonal projection measurement
+    $\{P_{\mathrm{ret}},P_{\mathrm{rej}}\}$ satisfies
+    $P_{\mathrm{ret}}\Psi_{\mathrm{final}} = (\chi(k^{-1})/d)\Psi_{\mathrm{prep}}$
+    and $P_{\mathrm{rej}}\Psi_{\mathrm{final}} = (I - P_{\mathrm{ret}})\Psi_{\mathrm{final}}$.
+\end{enumerate}
+Global Euclidean norms are preserved at every unitary stage---each of
+$\Psi_{\mathrm{prep}}$, $\Psi_{\mathrm{trans}}$, $\Psi_{\mathrm{cross}}$,
+and $\Psi_{\mathrm{final}}$ has squared norm $\|\Psi_{\mathrm{init}}(k)\|_2^2$---
+and nonvanishing of the twisted closed torus contraction gives
+$\Psi_{\mathrm{init}}(k)\neq 0$ and $\|\Psi_{\mathrm{init}}(k)\|_2^2>0$.
+This yields the exact numerator identity
+$\|P_{\mathrm{ret}}\Psi_{\mathrm{final}}\|_2^2 = |\chi(k)/d|^2\,\|\Psi_{\mathrm{init}}(k)\|_2^2$
+and the unconditional global normalized return and rejection probabilities
+\begin{align}
+    \frac{\|P_{\mathrm{ret}}\Psi_{\mathrm{final}}\|_2^2}{\|\Psi_{\mathrm{init}}(k)\|_2^2}
+    &=\left|\frac{\chi(k)}{d}\right|^2,
+    \label{eq:rmp_peps_qd_torus_braid_return_prob}\\
+    \frac{\|P_{\mathrm{rej}}\Psi_{\mathrm{final}}\|_2^2}{\|\Psi_{\mathrm{init}}(k)\|_2^2}
+    &=1-\left|\frac{\chi(k)}{d}\right|^2.
+    \label{eq:rmp_peps_qd_torus_braid_reject_prob}
+\end{align}
+The same protocol covers the three physical regimes: unit return probability
+$1$ and $P_{\mathrm{ret}}\Psi_{\mathrm{final}}=\Psi_{\mathrm{prep}}$ at
+trivial flux $k=1$; unit return probability $1$ with unimodular
+Aharonov--Bohm phase $\chi(k^{-1})$ (altering $\Psi_{\mathrm{prep}}$ whenever
+$\chi(k)\neq 1$) for every one-dimensional irreducible representation; and
+strict interference suppression $|\chi(k)/d|^2<1$ with strictly positive
+rejection probability and $P_{\mathrm{rej}}\Psi_{\mathrm{final}}\neq 0$ for
+every faithful irreducible representation on any non-central flux
+$k\notin Z(G)$. Smaller torus periods ($w<5$ or $H<4$) and general
+semi-regular actions remain outside this scope.
 
 \section{The unblocked toric-code tensor}
 The four elementary binary tensors of
@@ -1219,9 +1289,14 @@ the exterior loops and accessible-coordinate factorization are derived.
 The union of the two coordinate-zero width-one stripes supports a physical
 unitary relating any two normalized coherent closure states. For regular
 $G$-injective tensors, two-way local maps give the same boundary rank and
-zero-order R\'enyi entropy, without an isometric hypothesis. The remaining
-restrictions include the smaller-period lattice model and the stated
-observable/region hypotheses. Link-dependent parent classification and
+zero-order R\'enyi entropy, without an isometric hypothesis. The complete
+chronological closed-torus charge--flux braid experiment and unconditional
+global normalized return probability $|\chi(k)/d|^2$ (together with the
+trivial-flux, abelian-phase, and faithful non-central interference regimes) are
+now formalized on $w\ge 5$, $H\ge 4$ regular $G$-isometric tori. The remaining
+restrictions include the smaller-period lattice model, general semi-regular
+actions in the braiding protocol, the arbitrary regular-$G$ physical reduction
+of Observations~6.5--6.6, and the stated observable/region hypotheses. Link-dependent parent classification and
 nonuniform physical tensors are now covered as described above. For any uniform unitary
 semi-regular representation, one repeated $G$-injective tensor and periods at
 least three, the full parent kernel is identified with the actual commuting-
