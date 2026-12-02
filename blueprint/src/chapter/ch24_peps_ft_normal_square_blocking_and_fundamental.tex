@@ -303,18 +303,32 @@
 
 \begin{lemma}[Normal edge blocking to a three-site injective chain]%
     \label{thm:peps_normalEdgeBlockingToInjectiveChain}
-    \notready
-    \uses{lem:peps_injectiveRegion_union,def:peps_normalSquareBlockingRegions,def:peps_normalEdgeBlockingHypotheses,thm:peps_normalEdgeBlockingHypotheses_injectiveChain,thm:peps_edgeBlockedInsertionAlgebraIsomorphism}
-    Under the square-lattice normality hypotheses of
-    \cite[Theorem~3]{Molnar2018NormalPEPS}, periodic translates of the regions
-    $R,S,T$ of Definition~\ref{def:peps_normalSquareBlockingRegions} yield an
-    edge-centred partition $(A_1,A_2,A_3)$ into injective regions
+    \lean{TNLean.PEPS.physicalDim_pos_of_isNormalTorusRectanglePEPS}
+    \lean{TNLean.PEPS.normalTorusEdgeBlockingHypotheses}
+    \lean{TNLean.PEPS.normalTorusEdgeBlockingHypotheses_regions_eq}
+    \lean{TNLean.PEPS.normalTorusEdgeBlockingHypotheses_singleCrossing}
+    \lean{TNLean.PEPS.normalTorusEdgeBlockingToInjectiveChain}
+    \leanok
+    \uses{lem:peps_injectiveRegion_union,def:peps_normalSquareBlockingRegions,def:peps_normalEdgeBlockingHypotheses,thm:peps_normalEdgeBlockingHypotheses_injectiveChain,thm:peps_edgeBlockedInsertionAlgebraIsomorphism,def:peps_torus_translation_invariant,def:peps_normalTorusRectanglePEPS,lem:peps_torusRectangleReferenceBlockingData,thm:peps_bondDim_eq_of_normalTorusRectangularInjectivity}
+    Let $A$ and $B$ be translationally invariant normal PEPS tensors on the
+    periodic $n\times m$ square lattice with $n,m\ge 7$ whose $2\times 3$ and
+    $3\times 2$ rectangles are injective with positive virtual bond dimensions
+    (Definitions~\ref{def:peps_torus_translation_invariant}
+    and~\ref{def:peps_normalTorusRectanglePEPS}), generating the same state
+    \cite[Theorem~3]{Molnar2018NormalPEPS}. Then periodic translates of the
+    seam-anchored reference blocking frames
+    (Lemma~\ref{lem:peps_torusRectangleReferenceBlockingData}, built from the
+    regions $R,S,T$ of Definition~\ref{def:peps_normalSquareBlockingRegions})
+    yield at every edge $e$ a shared edge-centred partition $(A_1,A_2,A_3)$
+    into injective regions
     (Definition~\ref{def:peps_normalEdgeBlockingHypotheses} and
-    Lemma~\ref{thm:peps_normalEdgeBlockingHypotheses_injectiveChain}) to which
-    the three-site insertion isomorphism
-    (Lemma~\ref{thm:peps_edgeBlockedInsertionAlgebraIsomorphism}) applies
-    (the cited proof uses periodic translations and gives no separate open-boundary
-    blockings):
+    Lemma~\ref{thm:peps_normalEdgeBlockingHypotheses_injectiveChain}) whose
+    unique $A_1$--$A_2$ crossing is $e$, whose coarse three-site chains are
+    both injective and generate the same coarse state, and to which the
+    three-site insertion isomorphism
+    (Lemma~\ref{thm:peps_edgeBlockedInsertionAlgebraIsomorphism}) applies on the
+    distinguished coarse bond (the cited proof uses periodic translations and
+    gives no separate open-boundary blockings):
     \begin{tenkzequation}
         % Formula verdict: A1=(4-6,2-3), A2=(3-4,4-6), and A3 is their
         % complement in the 7-by-7 frame; blocking contracts each region to
@@ -350,17 +364,52 @@
         \end{tenkz}
     \end{tenkzequation}
 \end{lemma}
+\begin{proof}\leanok
+    Injectivity of a $2\times 3$ rectangle together with positive bond
+    dimensions forces the local physical space to be nonempty ($d>0$), and
+    Lemma~\ref{thm:peps_bondDim_eq_of_normalTorusRectangularInjectivity} gives
+    $D_A=D_B$. At $(x_0,y_0)=(n-5,m-5)$,
+    Lemma~\ref{lem:peps_torusRectangleReferenceBlockingData} provides
+    single-crossing reference blocking frames at the horizontal and vertical
+    reference edges. Transporting those frames by the unique torus translation
+    carrying the reference edge to an arbitrary edge $e$ preserves region
+    injectivity by translation invariance, gives the same partition
+    $(A_1,A_2,A_3)$ for $A$ and $B$, and preserves the single-crossing
+    property. Blocking each partition into its coherent three-site chain yields
+    two injective coarse chains generating the same state, so
+    Lemma~\ref{thm:peps_edgeBlockedInsertionAlgebraIsomorphism} applies on the
+    distinguished coarse bond.
+\end{proof}
 
 \begin{lemma}[Translationally invariant normal gauge absorption]%
     \label{thm:peps_tiNormalGaugeAbsorption}
-    \notready
-    \uses{thm:peps_normalEdgeBlockingToInjectiveChain,thm:peps_edge_gauge_absorption}
-    In the translationally invariant normal square-lattice setting of
-    \cite[Theorem~3]{Molnar2018NormalPEPS}, the edge gauges from
+    \lean{TNLean.PEPS.torusEdgeGaugeOfHV, TNLean.PEPS.torusEdgeGaugeOfHV_inv}
+    \lean{TNLean.PEPS.edgeGaugeAt_torusEdgeGaugeOfHV_top}
+    \lean{TNLean.PEPS.edgeGaugeAt_torusEdgeGaugeOfHV_right}
+    \lean{TNLean.PEPS.edgeGaugeAt_torusEdgeGaugeOfHV_down}
+    \lean{TNLean.PEPS.edgeGaugeAt_torusEdgeGaugeOfHV_left}
+    \lean{TNLean.PEPS.eq_torusEdgeGaugeOfHV_of_isTranslationCovariant}
+    \lean{TNLean.PEPS.tiNormalGaugeAbsorption}
+    \lean{TNLean.PEPS.tiNormalGaugeAbsorption_unique}
+    \lean{TNLean.PEPS.gaugeVertex_torusEdgeGaugeOfHV_fourLeg}
+    \leanok
+    \uses{thm:peps_normalEdgeBlockingToInjectiveChain,thm:peps_edge_gauge_absorption,def:peps_postAbsorptionEdgeInsertionEquality,def:peps_common_four_leg_coordinates,thm:torusAbsorbedGauge_unique_scalar}
+    In the periodic translationally invariant normal square-lattice setting of
+    Lemma~\ref{thm:peps_normalEdgeBlockingToInjectiveChain} ($n,m\ge 7$,
+    Definitions~\ref{def:peps_torus_translation_invariant}
+    and~\ref{def:peps_normalTorusRectanglePEPS}, generating the same state)
+    \cite[Theorem~3]{Molnar2018NormalPEPS}, the bond dimensions agree
+    ($D_A=D_B$), and the edge gauges from
     Lemma~\ref{thm:peps_normalEdgeBlockingToInjectiveChain} are represented by
-    one horizontal matrix $X$ and one vertical matrix $Y$, unique up to scalar;
-    absorbing them into $B$ via Lemma~\ref{thm:peps_edge_gauge_absorption}
-    yields $\widetilde B$ and the local gauge relation:
+    one horizontal matrix $X$ and one vertical matrix $Y$, unique up to
+    multiplicative scalars. Absorbing the inverse per-edge family generated by
+    $(X^{-1},Y^{-1})$ into $B$ via Lemma~\ref{thm:peps_edge_gauge_absorption}
+    yields $\widetilde B$ satisfying the post-absorption inserted-edge equality
+    against $A$ (Definition~\ref{def:peps_postAbsorptionEdgeInsertionEquality}),
+    and there exists $\lambda\in\C$ with $\lambda^{nm}=1$ such that at every
+    site (interior or seam) in canonical four-leg coordinates
+    (Definition~\ref{def:peps_common_four_leg_coordinates}), $B$ and $A$
+    satisfy the local gauge relation:
     % Formula (paper_normal.tex:1451--1471):
     % B = lambda (Y on north)(Y^{-1} on south)(X on west)(X^{-1} on east) A.
     % Ink-to-index: the four gauge capsules act on the four virtual indices of A;
@@ -397,21 +446,47 @@
             \tnwire{tiAbsA.270}{tiAbsYinv.90}
         \end{tenkz}
     \end{tenkzequation}
-    The torus form is established in
-    Corollary~\ref{thm:fundamentalTheorem_normalTorusPEPS_unconditional}; an open
-    rectangle would require additional boundary data.
+    The translation-covariant torus statement is
+    Corollary~\ref{thm:fundamentalTheorem_normalTorusPEPS_unconditional}; an
+    open rectangle would require additional boundary data.
 \end{lemma}
+\begin{proof}\leanok
+    The translation-covariant absorbing gauge family $Z$ of
+    Corollary~\ref{thm:fundamentalTheorem_normalTorusPEPS_unconditional} is
+    determined by its values at the origin right and up edges, yielding single
+    matrices $X=(Z_{e_R(0)})^\top$ and $Y=Z_{e_U(0)}^{-1}$ whose generated
+    family recovers $Z$ for $(X^{-1},Y^{-1})$. Inverting the per-vertex
+    relation $A_v=\mu (B^Z)_v$ with $\mu^{nm}=1$ gives $B_v=\lambda (A^{Z^{-1}})_v$
+    with $\lambda=\mu^{-1}$ and $\lambda^{nm}=1$. Evaluating the incident-edge
+    action at every site cancels the wraparound endpoint reversal on seam edges,
+    producing the uniform action $(Y, (X^{-1})^\top, (Y^{-1})^\top, X)$ on the
+    north, east, south, and west legs. Uniqueness of $(X,Y)$ up to scalars
+    follows from Lemma~\ref{thm:torusAbsorbedGauge_unique_scalar} at the origin
+    right and up edges.
+\end{proof}
 
 \begin{theorem}[Fundamental Theorem for normal square-lattice PEPS]%
     \label{thm:fundamentalTheorem_normalSquarePEPS}
-    \notready
-    \uses{thm:peps_tiNormalGaugeAbsorption,thm:peps_oneVertexComplementComparison,def:GaugeEquivPEPS}
-    Let $A$ and $B$ be translationally invariant normal square-lattice PEPS
-    tensors whose $2\times 3$ and $3\times 2$ regions are injective. If they
-    generate the same state on an $n\times m$ lattice with $n,m\ge 7$, then they
-    are related by horizontal and vertical gauges $X,Y$ up to a scalar $\lambda$
-    with $\lambda^{nm}=1$ \cite[Theorem~3]{Molnar2018NormalPEPS}.
-    The periodic torus theorem is
+    \lean{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS}
+    \lean{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS_fourLeg}
+    \lean{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS_unique}
+    \leanok
+    \uses{thm:peps_tiNormalGaugeAbsorption,thm:peps_oneVertexComplementComparison,def:GaugeEquivPEPS,def:peps_common_four_leg_coordinates,thm:torusGauge_unique_scalar_of_perVertex}
+    Let $A$ and $B$ be translationally invariant normal PEPS tensors on the
+    periodic $n\times m$ square lattice with $n,m\ge 7$ whose $2\times 3$ and
+    $3\times 2$ regions are injective with positive virtual bond dimensions
+    (Definitions~\ref{def:peps_torus_translation_invariant}
+    and~\ref{def:peps_normalTorusRectanglePEPS}). If $A$ and $B$ generate the
+    same state, then their bond dimensions coincide ($D_A=D_B$) and there exist
+    an invertible horizontal matrix $X$, an invertible vertical matrix $Y$
+    (each unique up to a nonzero multiplicative constant), and a scalar
+    $\lambda\in\C$ with $\lambda^{nm}=1$ such that at every site $p$ in
+    canonical four-leg coordinates
+    (Definition~\ref{def:peps_common_four_leg_coordinates}), $B_p$ is obtained
+    from $A_p$ by $\lambda$ and
+    $(Y\text{ on north})(Y^{-1}\text{ on south})(X\text{ on west})(X^{-1}\text{ on east})$
+    \cite[Theorem~3]{Molnar2018NormalPEPS}.
+    The translation-covariant torus theorem is
     Corollary~\ref{thm:fundamentalTheorem_normalTorusPEPS_unconditional}, the
     open-rectangle interior-window theorem (without translation invariance and
     with per-vertex scalars $\lambda_v$) is
@@ -419,6 +494,16 @@
     connected-graph theorem is
     Corollary~\ref{thm:fundamentalTheorem_normalPEPS_connected}.
 \end{theorem}
+\begin{proof}\leanok
+    Lemma~\ref{thm:peps_tiNormalGaugeAbsorption} supplies $D_A=D_B$, the
+    horizontal and vertical matrices $(X,Y)$ reindexed to the bond spaces of
+    $A$, and the scalar $\lambda$ with $\lambda^{nm}=1$ realizing the local
+    gauge relation at every vertex, whose canonical four-leg evaluation yields
+    the explicit component formula at interior and seam sites alike.
+    Uniqueness of $(X,Y)$ up to multiplicative scalars follows from
+    Lemma~\ref{thm:torusGauge_unique_scalar_of_perVertex} evaluated at the
+    origin right and up edges.
+\end{proof}
 
 \begin{corollary}[Fundamental Theorem for normal square-lattice PEPS,
         interior-window form]%

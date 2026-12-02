@@ -158,9 +158,15 @@ every finite union of injective regions.
 
 \begin{lemma}[Union of injective regions]%
     \label{lem:peps_injectiveRegion_union}
-    \notready
-    \uses{def:IsVertexInjective,lem:peps_regionUnionDecomposition_identities,lem:peps_regionUnionDecomposition_disjoint,lem:peps_injectiveRegion_union_contractionChain}
-    Let $V$ be a finite vertex set. Write $\inj(R)$ for the
+    \lean{TNLean.PEPS.injectiveUnionContractionMaps}
+    \lean{TNLean.PEPS.injectiveUnionContractionChain}
+    \lean{TNLean.PEPS.regionBlockedTensorMap_union_ker_eq_bot}
+    \lean{TNLean.PEPS.injectiveRegion_union}
+    \leanok
+    \uses{def:peps_regionInjectivityDataOf,lem:peps_regionUnionDecomposition_identities,lem:peps_regionUnionDecomposition_disjoint,lem:peps_injectiveRegion_union_contractionChain}
+    Let $V$ be a finite vertex set of a PEPS network with positive virtual bond
+    dimensions $D_f>0$ on every bond $f$
+    \cite{gap:peps_injective_ft_section3_route}. Write $\inj(R)$ for the
     assertion that the PEPS tensor blocked to the region $R\subseteq V$ is
     injective. For two possibly overlapping regions $A,B\subseteq V$,
     $\inj(A)\wedge\inj(B)\Longrightarrow\inj(A\cup B)$.
@@ -291,7 +297,7 @@ every finite union of injective regions.
         \,$=0$.
     \end{center}
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     With $(P_i)_{i=0}^3$ as in (\ref{eq:peps_four_region_parts}),
     $P_0\cup P_1=A$, $P_1\cup P_2=B$, and $P_0\cup P_1\cup P_2=A\cup B$
     (Lemma~\ref{lem:peps_regionUnionDecomposition_identities}). Writing
@@ -301,8 +307,9 @@ every finite union of injective regions.
     contracting with $P_1$ gives
     $\mathcal C_{\{2\}}(X)=0\Longrightarrow\mathcal C_{\{1,2\}}(X)=0$; and
     left-inverting $B=P_1\cup P_2$ gives
-    $\mathcal C_{\{1,2\}}(X)=0\Longrightarrow X=0$. By
-    Lemma~\ref{lem:peps_injectiveRegion_union_contractionChain},
+    $\mathcal C_{\{1,2\}}(X)=0\Longrightarrow X=0$ (using $D_f>0$ to extend any
+    boundary configuration on $\partial(A\cup B)$ across the interior bonds).
+    By Lemma~\ref{lem:peps_injectiveRegion_union_contractionChain},
     $\ker\mathcal C_{\{0,1,2\}}=\{0\}$, so $\inj(A\cup B)$.
 \end{proof}
 
