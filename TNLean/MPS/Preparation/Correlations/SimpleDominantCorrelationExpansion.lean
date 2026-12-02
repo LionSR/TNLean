@@ -217,6 +217,30 @@ theorem physicalLeftRightConnectedCorrelator_eq_sub_leftRightFixedPointProj_pow
     AddHom.coe_mk, map_sub, map_smul, Matrix.mul_sub, Matrix.mul_smul, Matrix.trace_sub,
     Matrix.trace_smul, smul_eq_mul, mul_comm]; rfl
 
+private theorem sub_leftRightFixedPointProj_pow_eq_of_mem_subdominant
+    (A : MPSTensor d D)
+    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.transferMap A) 1) = 1)
+    {ℓ ρ : CMat D} (hLeft : Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ)
+    (hRight : Kraus.transferMap A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1)
+    (μ : ℂ) (m : ℕ) {w : CMat D} (hw : w ∈ subdominantGenSpace (Kraus.transferMap A)) :
+    (((Kraus.transferMap A - leftRightFixedPointProj ℓ ρ) - μ • 1) ^ m) w =
+      ((Kraus.transferMap A - μ • 1) ^ m) w ∧
+      ((Kraus.transferMap A - μ • 1) ^ m) w ∈ subdominantGenSpace (Kraus.transferMap A) := by
+  let E : EndMat D := Kraus.transferMap A; let P := leftRightFixedPointProj ℓ ρ
+  let W := subdominantGenSpace E; let U₁ := E.maxGenEigenspace 1
+  have hCompl := isCompl_maxGenEigenspace_one_subdominant E
+  have hPeq : P = U₁.projection W hCompl :=
+    leftRightFixedPointProj_eq_spectralProj A hSimple hLeft hRight hPair
+  induction m with
+  | zero => exact ⟨rfl, hw⟩
+  | succ m ih =>
+    obtain ⟨heq, hmem⟩ := ih
+    have hPw : P (((E - μ • 1) ^ m) w) = 0 := hPeq ▸ U₁.projection_apply_right hCompl ⟨_, hmem⟩
+    exact ⟨by rw [pow_succ', Module.End.mul_apply, heq, pow_succ', Module.End.mul_apply]
+              change E _ - P _ - μ • _ = E _ - μ • _; rw [hPw, sub_zero],
+      by rw [pow_succ', Module.End.mul_apply]
+         exact W.sub_mem (subdominantGenSpace_invariant E _ hmem) (W.smul_mem μ hmem)⟩
+
 private theorem sub_leftRightFixedPointProj_genEigenspace_eq (A : MPSTensor d D)
     (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.transferMap A) 1) = 1)
     {ℓ ρ : CMat D} (hLeft : Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ)
@@ -240,23 +264,14 @@ private theorem sub_leftRightFixedPointProj_genEigenspace_eq (A : MPSTensor d D)
         rw [map_smul, hRight]
       rw [pow_succ', Module.End.mul_apply, ih, map_smul]; change (-μ) ^ m • (E u - P u - μ • u) = _
       rw [hEu, hPu, sub_self, zero_sub, smul_neg, smul_smul, pow_succ', neg_mul, neg_smul, mul_comm]
-  have hTW (m : ℕ) {w : CMat D} (hw : w ∈ W) :
-      ((T - μ • 1) ^ m) w = ((E - μ • 1) ^ m) w ∧ ((E - μ • 1) ^ m) w ∈ W := by
-    induction m with
-    | zero => exact ⟨rfl, hw⟩
-    | succ m ih =>
-      obtain ⟨heq, hmem⟩ := ih
-      have hPw : P (((E - μ • 1) ^ m) w) = 0 := hPeq ▸ U₁.projection_apply_right hCompl ⟨_, hmem⟩
-      exact ⟨by rw [pow_succ', Module.End.mul_apply, heq, pow_succ', Module.End.mul_apply]
-                change E _ - P _ - μ • _ = E _ - μ • _; rw [hPw, sub_zero],
-        by rw [pow_succ', Module.End.mul_apply]
-           exact W.sub_mem (subdominantGenSpace_invariant E _ hmem) (W.smul_mem μ hmem)⟩
   ext Z
   obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp (hCompl.sup_eq_top ▸ Submodule.mem_top : Z ∈ _)
   change (u + w) ∈ T.genEigenspace μ k ↔ (u + w) ∈ W ⊓ E.genEigenspace μ k
   rw [Module.End.mem_genEigenspace_nat, LinearMap.mem_ker, Submodule.mem_inf,
     Module.End.mem_genEigenspace_nat, LinearMap.mem_ker]
-  obtain ⟨hTw, hEwW⟩ := hTW k hw; rw [map_add, hTU k hu, hTw]
+  obtain ⟨hTw, hEwW⟩ :=
+    sub_leftRightFixedPointProj_pow_eq_of_mem_subdominant A hSimple hLeft hRight hPair μ k hw
+  rw [map_add, hTU k hu, hTw]
   refine ⟨fun hsum => ?_, fun ⟨huwW, hE0⟩ => ?_⟩
   · have hu0 : u = 0 := (smul_eq_zero.mp ((Submodule.disjoint_def.mp hCompl.disjoint) _
       (U₁.smul_mem _ hu) (eq_neg_of_add_eq_zero_left hsum ▸ W.neg_mem hEwW))).resolve_left
@@ -342,16 +357,6 @@ theorem physicalLeftRightConnectedCorrelator_exists_binomial_expansion_of_simple
     rw [← (E.maxGenEigenspace 1).ker_projection hCompl, LinearMap.mem_ker, ← hPeq, map_sub]
     simp [P, leftRightFixedPointProj, hPair]
   obtain ⟨v, hv, hsum⟩ := (Submodule.mem_iSup_iff_exists_finsupp _ _).mp hZW
-  have hTpowW (n : ℕ) {w : CMat D} (hw : w ∈ W) : (T ^ n) w = (E ^ n) w ∧ (E ^ n) w ∈ W := by
-    induction n with
-    | zero => exact ⟨rfl, hw⟩
-    | succ n ih =>
-      obtain ⟨heq, hmem⟩ := ih
-      have hPw : P ((E ^ n) w) = 0 := hPeq ▸ (E.maxGenEigenspace 1).projection_apply_right hCompl
-        ⟨_, hmem⟩
-      exact ⟨by rw [pow_succ', Module.End.mul_apply, heq, LinearMap.sub_apply, hPw, sub_zero,
-                  pow_succ', Module.End.mul_apply],
-        by rw [pow_succ', Module.End.mul_apply]; exact subdominantGenSpace_invariant E _ hmem⟩
   refine ⟨v.support.image Subtype.val,
     fun μ j => if hμ : μ ≠ 1 then F (((E - μ • 1) ^ j) (v ⟨μ, hμ⟩)) else 0, ?_, fun n => ?_⟩
   · intro μ hμ; obtain ⟨ν, hν, rfl⟩ := Finset.mem_image.mp hμ
@@ -365,8 +370,11 @@ theorem physicalLeftRightConnectedCorrelator_exists_binomial_expansion_of_simple
     rw [← hsum, map_finsuppSum, map_finsuppSum, Finsupp.sum,
       Finset.sum_image (fun _ _ _ _ h => Subtype.ext h)]
     refine Finset.sum_congr rfl fun ν _ => ?_
-    rw [(hTpowW n (le_iSup (fun μ : {μ : ℂ // μ ≠ 1} => E.maxGenEigenspace μ.1) ν (hv ν))).1,
-      transfer_pairing_pow_binomial E F (by
+    have hTpow : (T ^ n) (v ν) = (E ^ n) (v ν) := by
+      simpa only [zero_smul, sub_zero] using
+        (sub_leftRightFixedPointProj_pow_eq_of_mem_subdominant A hSimple hLeft hRight hPair 0 n
+          (le_iSup (fun μ : {μ : ℂ // μ ≠ 1} => E.maxGenEigenspace μ.1) ν (hv ν))).1
+    rw [hTpow, transfer_pairing_pow_binomial E F (by
         have h := hv ν; rwa [E.maxGenEigenspace_eq, Module.End.mem_genEigenspace_nat] at h)]
     exact Finset.sum_congr rfl fun j _ => by simp only [dite_eq_left_of_eq_true (eq_true ν.2)]
 
