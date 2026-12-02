@@ -13,7 +13,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{open-gap}{open}
+\gapnote{open-gap}{resolved}
 
 \section{Source theorem and comparison standard}
 
@@ -609,8 +609,8 @@ length.
 
 The former proportional-decomposition coefficient-limit surface was deleted
 rather than treated as a source theorem. The source compares BNT weights by
-power sums \cite{Cirac2016MPDO_arXiv}. This remains a genuine proof obligation:
-the block-diagonal expansion contains the length-dependent coefficients
+power sums \cite{Cirac2016MPDO_arXiv}. The block-diagonal expansion contains
+the length-dependent coefficients
 \begin{align}
     c_j(N)
         &=
@@ -618,56 +618,74 @@ the block-diagonal expansion contains the length-dependent coefficients
     \label{eq:rmp_nonperiodic_bnt_comparison_inputs_weight_length_power}
 \end{align}
 and nonzero weights alone do not imply nonzero full-sequence limits. A faithful
-proof must formalize the relevant power-sum and phase comparison before
-constructing the \leanid{MPSTensor.BlockPermutationGaugePhaseConclusion} data and
-applying the BNT sector-data comparison.
+proof must carry out the power-sum and phase comparison directly at the
+representative level (replacing the deleted block-permutation gauge-phase
+boundary) before applying the BNT sector-data comparison.
 
 Zero-tail equality and common-sector relabelling are primarily formal
 bookkeeping. The source uses positive lengths and treats zero blocks as unused
-bond dimension \cite{Cirac2016MPDO_arXiv}. The $N=0$ convention in
-\leanid{MPTensor.SameMPV₂} forces an explicit zero-tail identity, and the
-common-sector construction must track casts between grouped and flat blocked
-words. These are not additional paper hypotheses, but the final after-blocking
-theorem must transport the identities through the same reblocking coordinates
-as the nonzero BNT sectors.
+bond dimension \cite{Cirac2016MPDO_arXiv}. Working with positive-length MPV
+equality (\leanid{MPTensor.SameMPV₂Pos}) avoids the artificial $N=0$ zero-tail
+obligation of \leanid{MPTensor.SameMPV₂}, and the nested-to-flat coordinate
+identification (\leanid{MPSTensor.nestedBlockEquiv}) transports weights,
+nonzero BNT sectors, and fixed-length direct-sum span cleanly into the final
+blocked alphabet.
 
-The remaining main boundary is therefore precise. Starting from normal-CF-BNT
-sectors produced by canonical-form reduction, the proof must transport blocked
-non-phase-gauge equivalence, zero-tail identities, and the common injective
-blocking length through the nested-to-flat reblocking map. It must then apply
-the BNT sector-data comparison.\footnote{The live target is
-\leanid{MPSTensor.ft_sector_bnt_equal_sector_data}. The available inputs are
-the bounded and common injective-blocking theorems for normal-CF-BNT blocks and
-the already-injective direct-sum trace-separation theorems.}
-The source suppresses this bookkeeping in its notation; the formal proof must
-make it explicit.
+\section{Verdict and resolution}
 
-\section{Verdict and closing criterion}
+\textbf{Verdict: all three named formal gaps are discharged without using the
+periodic Fundamental Theorem.}
+The complete nonperiodic after-blocking derivation is formalized in
+\path{TNLean/MPS/FundamentalTheorem/Sectors/AfterBlockingUnconditional.lean},
+closing each of the three obligations of Section~9 for the same blocked and
+reindexed BNT families:
 
-The conditional formal hypotheses do not create a mathematical discrepancy
-when they name source inputs still to be derived from canonical form. The
-source assumes canonical tensors and compares their BNTs; it does not assume
-arbitrary phase covers, raw cyclic-sector matching, cumulative pair-span
-fullness, or length-zero matrix product vector equality
-\cite{Cirac2016MPDO_arXiv,Cirac2021Matrix}.
+\begin{enumerate}
+    \item \emph{Representative-level BNT cover and power-sum comparison.}
+    \leanid{MPSTensor.exists_common_blockInjective_bnt_presentations_pair}
+    collapses each side's common primitive irreducible blocks into
+    representative-level BNT sector decompositions (never comparing raw cyclic
+    sectors). For eventually nonzero proportional MPVs,
+    \leanid{MPSTensor.fundamentalTheorem_proportional_afterBlocking_unconditional}
+    (and its nonzero-MPV specialization
+    \leanid{MPSTensor.fundamentalTheorem_proportional_afterBlocking_isLeftCanonicalBNTPresentation})
+    establishes the sector bijection, equal bond dimensions, unit phases,
+    unitary block gauges, and eventual matched-sector power-sum proportionality.
+    For equal positive-length MPVs,
+    \leanid{MPSTensor.fundamentalTheorem_equal_afterBlocking_unconditional}
+    (and its nonzero-MPV specialization
+    \leanid{MPSTensor.fundamentalTheorem_equal_afterBlocking_isLeftCanonicalBNTPresentation})
+    discharges the power-sum copy-weight comparison through
+    \leanid{MPSTensor.ft_sector_bnt_equal_unitary_global_gauge_witnesses} and
+    \leanid{MPSTensor.fundamentalTheorem_equal_canonicalForm_unitary}, yielding
+    matched copy multiplicities and weights, unitary block gauges, equal total
+    bond dimensions, and a global unitary gauge (with the identically-zero
+    positive-length MPV case handled uniformly by the empty sector
+    decomposition).
 
-The present boundary is therefore a proof gap rather than a different theorem.
-The remaining inputs are the representative-level BNT cover, transport of the
-exact-length direct-sum span through common blocking and word reindexing, and
-the coefficient comparison by power sums. Until these are proved, the
-downstream after-blocking theorem should remain visibly conditional.
+    \item \emph{Homogeneous pairwise trace separation and exact-length
+    direct-sum span.}
+    \leanid{MPSTensor.pairTraceSeparatingAt_of_wordTupleSpanTop} and
+    \leanid{MPSTensor.exists_positive_wordTupleSpanTop_and_pairTraceSeparatingAt_of_isNormal}
+    prove that any separated normal family admits a positive length~$L$ with
+    exact-length direct-sum span (\leanid{MPSTensor.WordTupleSpanTop}),
+    finite-word trace separation (\leanid{MPSTensor.HasFiniteWordTraceSeparation}),
+    and homogeneous trace separation (\leanid{MPSTensor.PairTraceSeparatingAt})
+    for every distinct ordered pair of blocks.
 
-A proof obligation is discharged only when three statements agree. The source
-assertion must be identified as canonical form, BNT selection,
-block-injective fixed-length span, phase-gauge matching, or power-sum
-comparison. The formal theorem must state that assertion for the same blocked
-and reindexed families, or retain the unresolved hypothesis explicitly. The
-final comparison theorem must use that assertion rather than an unrelated
-assumption of similar shape.
-
-Conditional theorems usefully expose missing inputs. They do not close the
-source theorem until those inputs have been proved or the final result has been
-deliberately restricted.
+    \item \emph{Transport through period removal, injectivity blocking, and
+    nested-to-flat word reindexing.}
+    \leanid{MPSTensor.wordTupleSpanTop_mul_of_wordTupleSpanTop} lifts both
+    sides' simultaneous span lengths to one common positive refinement
+    length~$q$, \leanid{MPSTensor.wordTupleSpanTop_reindexPhysical_equiv}
+    transports the one-site direct-sum span along
+    \leanid{MPSTensor.nestedBlockEquiv} to the flat alphabet of length
+    $p=p_0q$, \leanid{MPSTensor.pairTraceSeparatingAt_of_wordTupleSpanTop}
+    derives one-site pairwise trace separation directly on that flat alphabet,
+    and both unconditional Fundamental
+    Theorems directly expose one-site direct-sum span and one-site pairwise
+    trace separation on the final common-alphabet BNT presentations.
+\end{enumerate}
 
 \bibliographystyle{alpha}
 \bibliography{references}

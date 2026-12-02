@@ -274,3 +274,296 @@
         \notag
     \end{align}
 \end{proof}
+
+\subsection{Unconditional after-blocking Fundamental Theorem}
+\label{subsec:ft_after_blocking_unconditional}
+
+% Resolves docs/paper-gaps/rmp_conditional_after_blocking_ft_statement.tex and
+% docs/paper-gaps/rmp_nonperiodic_bnt_comparison_inputs.tex without using the
+% periodic Fundamental Theorem.
+
+\begin{lemma}[Vanishing of block matrices from zero trace pairings]%
+    \label{lem:block_matrices_zero_from_trace_pairings}
+    \lean{MPSTensor.block_matrices_eq_zero_of_wordTupleSpanTop_trace}
+    \leanok
+    \uses{def:blockwise_product_word_span}
+    Let $A_1,\ldots,A_r$ be tensors on a common physical alphabet~$\alpha$ with
+    bond dimensions $D_1,\ldots,D_r$ whose length-$L$ simultaneous word-tuple
+    evaluations span $\bigoplus_{k=1}^r M_{D_k}(\C)$. If matrices
+    $\Delta_k\in M_{D_k}(\C)$ satisfy
+    \begin{align*}
+        \sum_{k=1}^r \operatorname{Tr}\bigl(\Delta_k\,A_k^{w}\bigr) & =0
+    \end{align*}
+    for every word $w\in\alpha^L$, then $\Delta_k=0$ for every $k$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The linear functional
+    $(M_k)_{k=1}^r\mapsto\sum_{k=1}^r\operatorname{Tr}(\Delta_k M_k)$ vanishes
+    on the spanning word-tuple evaluations $(A_k^w)_{k=1}^r$ and therefore on
+    all of $\bigoplus_{k=1}^r M_{D_k}(\C)$. Nondegeneracy of the product trace
+    pairing forces $\Delta_k=0$ for every $k$.
+\end{proof}
+
+\begin{lemma}[Pairwise homogeneous trace separation from simultaneous block span]%
+    \label{lem:after_blocking_pair_trace_separation}
+    \lean{MPSTensor.wordTupleSpanTop_mul_of_wordTupleSpanTop}
+    \lean{MPSTensor.pairTraceSeparatingAt_of_wordTupleSpanTop}
+    \lean{MPSTensor.exists_positive_wordTupleSpanTop_and_pairTraceSeparatingAt_of_isNormal}
+    \leanok
+    \uses{def:blockwise_product_word_span,def:pair_trace_separation_words,def:blocks_not_gauge_phase_equiv}
+    Let $(B_j)_{j=1}^g$ be tensors with bond dimensions $D_j$.
+    \begin{enumerate}
+        \item If the length-$L$ word tuples span $\prod_{j=1}^g\MN{D_j}$
+              (Definition~\ref{def:blockwise_product_word_span}), then the
+              length-$mL$ word tuples span $\prod_{j=1}^g\MN{D_j}$ for every
+              integer $m\ge1$, and every distinct ordered pair $(B_j,B_k)$
+              ($j\ne k$) is trace-separating at length~$L$: whenever
+              $\Delta_j\in\MN{D_j}$ and $\Delta_k\in\MN{D_k}$ satisfy
+              \begin{align}
+                  \tr(\Delta_j B_j^w)+\tr(\Delta_k B_k^w)
+                   & =0
+                  \notag
+              \end{align}
+              for every word $w$ of length~$L$, one has $\Delta_j=0$ and
+              $\Delta_k=0$.
+        \item If every $B_j$ is a normal tensor of positive bond dimension and
+              no two distinct blocks are gauge-phase equivalent, then there is
+              an integer $L\ge1$ at which the length-$L$ word tuples span
+              $\prod_{j=1}^g\MN{D_j}$, give finite-word trace separation, and
+              separate every distinct ordered pair $(B_j,B_k)$ by length-$L$
+              traces.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:period_window_word_tuple_span_padding,thm:mpdo_complete_zipper_of_compression_blocked,lem:block_matrices_zero_from_trace_pairings,rem:word_tuple_span_top}
+    Writing $mL=L+(m-1)L$, the period-window padding argument
+    (Lemma~\ref{lem:period_window_word_tuple_span_padding}) preserves full
+    direct-sum span at length~$mL$. For distinct $j\ne k$, extending
+    $(\Delta_j,\Delta_k)$ by zero on all other blocks reduces the global
+    product-trace pairing to $\tr(\Delta_jB_j^w)+\tr(\Delta_kB_k^w)=0$;
+    nondegeneracy of the product trace pairing on $\prod_r\MN{D_r}$ then forces
+    $\Delta_j=0$ and $\Delta_k=0$. Finally,
+    Lemma~\ref{thm:mpdo_complete_zipper_of_compression_blocked} produces $L\ge1$
+    with full length-$L$ direct-sum span for pairwise non-equivalent normal
+    tensors, which yields both finite-word and pairwise homogeneous trace
+    separation at~$L$.
+\end{proof}
+
+\begin{lemma}[Common block-injective BNT presentations for arbitrary tensors]%
+    \label{lem:after_blocking_common_block_injective_bnt}
+    \lean{MPSTensor.frequently_mpv_ne_zero_of_exists_pos_mpv_ne_zero}
+    \lean{MPSTensor.exists_common_blockInjective_bnt_presentations_pair}
+    \leanok
+    \uses{def:same_mpv2_pos,def:blocked_tensor,def:sector_bnt_cf,def:blockwise_product_word_span,def:pair_trace_separation_words}
+    Let $A$ and $B$ be arbitrary tensors on a finite physical alphabet.
+    \begin{enumerate}
+        \item If $V^{(N)}(A)\ne0$ for at least one positive length~$N$, then
+              $V^{(N)}(A)\ne0$ for infinitely many lengths~$N$.
+        \item There exist a common positive blocking length~$p$ and sector
+              decompositions $P$ and $Q$ on the $p$-blocked physical alphabet
+              such that $V^{(N)}(A^{[p]})=V^{(N)}(P_{\mathrm{tot}})$ and
+              $V^{(N)}(B^{[p]})=V^{(N)}(Q_{\mathrm{tot}})$ for every $N\ge1$,
+              every basis tensor of $P$ and $Q$ is normal, left-canonical, and
+              injective in one site, both bases have eventually linearly
+              independent MPV families, both satisfy the one-site direct-sum
+              span condition
+              \begin{align}
+                  \spn_{\C}\{(P_1^i,\ldots,P_{g_a}^i)\}_i
+                   & =\prod_{j=1}^{g_a}\MN{D_j^P},
+                  \label{eq:ft_after_blocking_one_site_span} \\
+                  \spn_{\C}\{(Q_1^i,\ldots,Q_{g_b}^i)\}_i
+                   & =\prod_{k=1}^{g_b}\MN{D_k^Q},
+                  \notag
+              \end{align}
+              every distinct ordered pair in either basis is trace-separating
+              in one site, and $g_a>0$ (respectively $g_b>0$) if and only if
+              $A$ (respectively $B$) has a nonzero MPV at some positive length.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:unconditional_common_primitive_irreducible_blocks,thm:tp_primitive_irreducible_extra_blocking,thm:paperbnt_collapsed_prepared,thm:ft_after_blocking_per_block_cyclic_nonzero_blocks,thm:exists_common_blocked_cyclic_sector_family,thm:cpsv_bnt_blocked_simultaneous_span,thm:mpdo_complete_zipper_of_compression_blocked,thm:sector_bnt_cf_block_tensor,thm:sector_bnt_cf_reindex_physical,lem:after_blocking_pair_trace_separation}
+    Applying Lemma~\ref{thm:unconditional_common_primitive_irreducible_blocks}
+    to $(A,A)$ and $(B,B)$ gives period-removal lengths $p_A,p_B\ge1$ and
+    trace-preserving, primitive, irreducible block families for $A^{[p_A]}$
+    and $B^{[p_B]}$. Blocking the first family by~$p_B$ and the second
+    by~$p_A$, then reindexing along the flattening bijections
+    $e_A:\alpha^{p_0}\xrightarrow{\sim}(\alpha^{p_A})^{p_B}$ and
+    $e_B:\alpha^{p_0}\xrightarrow{\sim}(\alpha^{p_B})^{p_A}$ for
+    $p_0=p_Ap_B$ yields common-alphabet block families with
+    \begin{align}
+        V^{(N)}\bigl(A^{[p_0]}\bigr)
+         & =V^{(N)}\bigl((P_0)_{\mathrm{tot}}\bigr), &
+        V^{(N)}\bigl(B^{[p_0]}\bigr)
+         & =V^{(N)}\bigl((Q_0)_{\mathrm{tot}}\bigr)
+        \notag
+    \end{align}
+    for every $N\ge1$ after collapsing each side by MPV phase equivalence
+    (Lemma~\ref{thm:paperbnt_collapsed_prepared}), producing normal
+    representatives that are pairwise gauge-phase distinct.
+    Lemma~\ref{thm:mpdo_complete_zipper_of_compression_blocked} supplies
+    simultaneous span lengths $q_P,q_Q\ge1$, and
+    Lemma~\ref{lem:after_blocking_pair_trace_separation} upgrades both spans to
+    $q=q_Pq_Q$. Blocking $P_0$ and $Q_0$ by~$q$
+    (Lemma~\ref{thm:sector_bnt_cf_block_tensor}) and relabeling via the
+    flattening bijection
+    $e:\alpha^{p}\xrightarrow{\sim}(\alpha^{p_0})^{q}$ for $p=p_0q$
+    (Lemma~\ref{thm:sector_bnt_cf_reindex_physical}) defines $P$ and $Q$ with
+    \begin{align}
+        V^{(N)}\bigl(A^{[p]}\bigr)
+         & =V^{(N)}\bigl(P_{\mathrm{tot}}\bigr), &
+        V^{(N)}\bigl(B^{[p]}\bigr)
+         & =V^{(N)}\bigl(Q_{\mathrm{tot}}\bigr)
+        \notag
+    \end{align}
+    for all $N\ge1$ and carries the length-$q$ direct-sum span to the
+    one-site direct-sum span~(\ref{eq:ft_after_blocking_one_site_span}) by
+    Lemma~\ref{thm:cpsv_bnt_blocked_simultaneous_span}, hence one-site
+    injectivity of each block and one-site pairwise trace separation by
+    Lemma~\ref{lem:after_blocking_pair_trace_separation}. If $V^{(N)}(A^{[p]})=0$ for all $N\ge1$, then any $r>0$ in the
+    primitive-irreducible decomposition would produce a nonzero blocked cyclic
+    sector family by
+    Lemma~\ref{thm:ft_after_blocking_per_block_cyclic_nonzero_blocks} and
+    Lemma~\ref{thm:exists_common_blocked_cyclic_sector_family}, contradicting
+    $V^{(N)}(A^{[p]})=0$ for all $N\ge1$; hence $r=0$ and $V^{(N)}(A)=0$ for
+    all $N\ge1$. Contrapositively, $V^{(N_0)}(A)\neq0$ for some $N_0\ge1$
+    implies that $P$ is nonempty and that $V^{(N)}(A^{[p]})\neq0$ for
+    infinitely many $N$.
+\end{proof}
+
+% Unconditional proportional Fundamental Theorem after blocking (no pre-supplied
+% canonical forms, no periodic FT). Resolves the proportional part of
+% docs/paper-gaps/rmp_conditional_after_blocking_ft_statement.tex and
+% docs/paper-gaps/rmp_nonperiodic_bnt_comparison_inputs.tex.
+\begin{theorem}[Unconditional after-blocking proportional fundamental theorem]%
+    \label{thm:ft_proportional_after_blocking_unconditional}
+    \lean{MPSTensor.fundamentalTheorem_proportional_afterBlocking_unconditional}
+    \lean{MPSTensor.fundamentalTheorem_proportional_afterBlocking_isLeftCanonicalBNTPresentation}
+    \leanok
+    \uses{def:eventually_nonzero_proportional_mpv,def:same_mpv2_pos,def:blocked_tensor,def:sector_bnt_cf,def:blockwise_product_word_span,def:pair_trace_separation_words}
+    Following \cite[Theorem~2.10 and Corollary~A.6, lines~214--352 and
+        1135--1199]{Cirac2016MPDO_arXiv} and
+    \cite[Theorem~IV.4, lines~1793--1906]{Cirac2021Matrix}, let $A$ and $B$ be
+    arbitrary tensors generating eventually nonzero proportional MPV families,
+    with no canonical-form or injectivity assumptions. There exist a common
+    positive blocking length~$p$ and sector decompositions $P$ and $Q$ on the
+    $p$-blocked alphabet such that $A^{[p]}$ and $B^{[p]}$ agree with
+    $P_{\mathrm{tot}}$ and $Q_{\mathrm{tot}}$ at every positive length, both
+    bases satisfy the one-site direct-sum span
+    (\ref{eq:ft_after_blocking_one_site_span}) and one-site pairwise trace
+    separation, and both are BNT canonical forms
+    (Definition~\ref{def:sector_bnt_cf}) whenever $A$ (equivalently $B$) has a nonzero
+    positive-length MPV (and empty otherwise). There exist a
+    bijection $\beta:J(Q)\simeq J(P)$ with $\dim P_{\beta(k)}=\dim Q_k$, phases
+    $\zeta_k\in\C$ with $|\zeta_k|=1$, and unitary matrices
+    $U_k\in\mathrm{U}(\dim Q_k)$ such that, for every $k$ and blocked physical
+    index~$i$,
+    \begin{align}
+        Q_k^i
+         & =\zeta_k\,U_k\,P_{\beta(k)}^i\,U_k^\dagger,
+        \notag
+    \end{align}
+    and for all sufficiently large~$N$ there is $c_N\ne0$ such that every
+    sector power sum satisfies
+    $c_{P,N}^{(\beta(k))}=c_N\,\zeta_k^N\,c_{Q,N}^{(k)}$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:after_blocking_common_block_injective_bnt,cor:sector_bnt_proportional_unitary_sector_match}
+    Lemma~\ref{lem:after_blocking_common_block_injective_bnt} yields a common
+    blocking length~$p$ and block-injective left-canonical BNT decompositions
+    $P$ and $Q$ for $A^{[p]}$ and $B^{[p]}$. By the infinitude of nonzero
+    lengths and eventual nonzero proportionality, $P$ and $Q$ are either both
+    empty or both nonempty BNT canonical forms. In the empty case every
+    sector-indexed relation holds vacuously. In the nonempty case, choose an
+    enumeration $\iota:\alpha^p\xrightarrow{\sim}\{0,\ldots,|\alpha|^p-1\}$
+    and relabel $P,Q$ along~$\iota$;
+    Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match} supplies
+    $\beta:J(Q)\simeq J(P)$, unit phases $\zeta_k$, and unitaries $U_k$ whose
+    transport back along $\iota^{-1}$ gives
+    \begin{align}
+        Q_k^i & =\zeta_k\,U_k\,P_{\beta(k)}^i\,U_k^\dagger
+        \notag
+    \end{align}
+    for every $k$ and $i\in\alpha^p$. Consequently
+    $V^{(N)}(Q_k)=\zeta_k^N V^{(N)}(P_{\beta(k)})$ for all $N\ge1$.
+    Substituting this into
+    $V^{(N)}(P_{\mathrm{tot}})=c_N V^{(N)}(Q_{\mathrm{tot}})$ and applying
+    eventual linear independence of the basis MPVs $\{V^{(N)}(P_j)\}_{j\in J(P)}$
+    gives, for all sufficiently large~$N$,
+    \begin{align}
+        c_{P,N}^{(\beta(k))} & =c_N\,\zeta_k^N\,c_{Q,N}^{(k)}.
+        \notag
+    \end{align}
+\end{proof}
+
+% Unconditional equal Fundamental Theorem after blocking (no pre-supplied
+% canonical forms, no periodic FT). Resolves the equal part of
+% docs/paper-gaps/rmp_conditional_after_blocking_ft_statement.tex and
+% docs/paper-gaps/rmp_nonperiodic_bnt_comparison_inputs.tex.
+\begin{theorem}[Unconditional after-blocking equal fundamental theorem]%
+    \label{thm:ft_equal_after_blocking_unconditional}
+    \lean{MPSTensor.fundamentalTheorem_equal_afterBlocking_unconditional}
+    \lean{MPSTensor.fundamentalTheorem_equal_afterBlocking_isLeftCanonicalBNTPresentation}
+    \leanok
+    \uses{def:same_mpv2_pos,def:blocked_tensor,def:sector_bnt_cf,def:blockwise_product_word_span,def:pair_trace_separation_words}
+    Following \cite[Corollary~2.11 and Corollary~A.6, lines~214--361 and
+        1135--1199]{Cirac2016MPDO_arXiv} and
+    \cite[Corollary~IV.5, lines~1793--1906]{Cirac2021Matrix}, let $A$ and $B$
+    be arbitrary tensors generating the same MPV family at every positive
+    length, with no canonical-form, injectivity, or nonzero-MPV assumptions.
+    There exist a common positive blocking length~$p$ and sector decompositions
+    $P$ and $Q$ on the $p$-blocked alphabet such that $A^{[p]}$ and $B^{[p]}$
+    agree with $P_{\mathrm{tot}}$ and $Q_{\mathrm{tot}}$ at every positive
+    length, both bases satisfy the one-site direct-sum span
+    (\ref{eq:ft_after_blocking_one_site_span}) and one-site pairwise trace
+    separation, and both are BNT canonical forms whenever $A$ (equivalently $B$) has a nonzero
+    positive-length MPV (and empty otherwise). There exist a
+    bijection $\beta:J(Q)\simeq J(P)$ with $\dim P_{\beta(k)}=\dim Q_k$ and
+    equal copy counts $r_{\beta(k)}^P=r_k^Q$, copy bijections $\tau_k$, phases
+    $\zeta_k\in\C$ with $|\zeta_k|=1$, unitary block gauges
+    $U_k\in\mathrm{U}(\dim Q_k)$, and one global unitary
+    $U\in\mathrm{U}(D_{\mathrm{tot}})$ (where
+    $D_{\mathrm{tot}}=\dim P_{\mathrm{tot}}=\dim Q_{\mathrm{tot}}$) such that
+    for every $k$, copy~$q$, and blocked physical index~$i$,
+    \begin{align}
+        Q_k^i
+         & =\zeta_k\,U_k\,P_{\beta(k)}^i\,U_k^\dagger,
+        \notag                                         \\
+        \nu_{k,q}
+         & =\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)},
+        \notag                                         \\
+        Q_{\mathrm{tot}}^i
+         & =U\,P_{\mathrm{tot}}^i\,U^\dagger.
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:after_blocking_common_block_injective_bnt,cor:sector_bnt_equal_unitary_global_gauge,lem:sector_bnt_equal_unitary_matched_gauge}
+    Lemma~\ref{lem:after_blocking_common_block_injective_bnt} yields $p\ge1$
+    and block-injective left-canonical BNT decompositions $P$ and $Q$ for
+    $A^{[p]}$ and $B^{[p]}$. Positive-length equality of $A$ and $B$ implies
+    that $P$ and $Q$ are either both empty (giving total bond dimension zero
+    and the trivial global unitary) or both nonempty BNT canonical forms with
+    $V^{(N)}(P_{\mathrm{tot}})=V^{(N)}(Q_{\mathrm{tot}})$ for every $N\ge1$.
+    In the nonempty case, choose an enumeration
+    $\iota:\alpha^p\xrightarrow{\sim}\{0,\ldots,|\alpha|^p-1\}$ and relabel
+    $P,Q$ along~$\iota$. Applying
+    Corollary~\ref{cor:sector_bnt_equal_unitary_global_gauge} together with
+    Lemma~\ref{lem:sector_bnt_equal_unitary_matched_gauge} and transporting each letterwise
+    identity back along $\iota^{-1}$ yields $\beta$, $\tau_k$, unit phases
+    $\zeta_k$, block unitaries $U_k$, and a global unitary
+    $U\in\mathrm{U}(D_{\mathrm{tot}})$ satisfying
+    \begin{align}
+        Q_k^i              & =\zeta_k\,U_k\,P_{\beta(k)}^i\,U_k^\dagger,
+        \notag                                                           \\
+        \nu_{k,q}          & =\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)},
+        \notag                                                           \\
+        Q_{\mathrm{tot}}^i & =U\,P_{\mathrm{tot}}^i\,U^\dagger
+        \notag
+    \end{align}
+    for every $k$, copy~$q$, and $i\in\alpha^p$.
+\end{proof}

@@ -8,6 +8,7 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.FundamentalTheorem.Sectors
 
+import TNLean.MPS.FundamentalTheorem.Sectors.AfterBlockingUnconditional
 import TNLean.MPS.FundamentalTheorem.Sectors.CanonicalFormEqualAmbient
 import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
 import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
