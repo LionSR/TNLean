@@ -450,16 +450,6 @@ private theorem pvbs_snoc_append_identities (q : ℂ) (K l : ℕ) :
       q ^ K * (pvbsVacuum K u * (if τ (Fin.last l) = 1 then pvbsEdge q l (Fin.init τ) else 0))
     split_ifs <;> ring
 
-private theorem norm_sq_eq_of_inner_ofReal {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] {x : E} {r : ℝ} (h : ⟪x, x⟫_ℂ = (r : ℂ)) : ‖x‖ ^ 2 = r := by
-  have hre : (⟪x, x⟫_ℂ).re = ‖x‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) x
-  rw [h, Complex.ofReal_re] at hre; exact hre.symm
-
-private theorem norm_add_sq_of_inner_zero {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] {x y : E} (h : ⟪x, y⟫_ℂ = 0) :
-    ‖x + y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 := by
-  rw [norm_add_sq (𝕜 := ℂ), h, map_zero]; ring
-
 /-- Exact active-volume martingale norm bound for the one-species PVBS model: for every complex
 parameter `q : ℂ` and `K ≥ 1`, `l ≥ 1`, the suffix ground projection composed with the martingale
 difference on `K + l + 1` sites has operator norm at most `(∑_{j=0}^l ‖q‖^(2j))⁻¹/²`. -/
@@ -497,15 +487,21 @@ theorem norm_openChainTail_comp_martingaleDifference_pvbs_le
   let e₂ : EuclideanSpace ℂ (Cfg 2 (K + l + 1)) := v₁₁
   have he12 : ⟪e₁, e₂⟫_ℂ = 0 := by
     simp [e₁, e₂, v₁₀, v₀₁, v₁₁, inner_snocVec, inner_pvbsVacuum_pvbsEdge]
-  have hne1 : ‖e₁‖ ^ 2 = Sn * Sn1 := norm_sq_eq_of_inner_ofReal <| by
-    simp only [e₁, v₁₀, v₀₁, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
-      inner_snocVec, ↓reduceIte, zero_ne_one, one_ne_zero, inner_pvbsEdge_self,
-      inner_pvbsVacuum_self, mul_zero, sub_zero, zero_sub, mul_one, Complex.conj_ofReal]
-    rw [show star q ^ n * ((starRingEnd ℂ) (star q ^ n) * (Sn : ℂ)) =
-        (star q ^ n * (starRingEnd ℂ) (star q ^ n)) * (Sn : ℂ) by ring, hstarmul n, hSn1_succ]
-    push_cast; ring
-  have hne2 : ‖e₂‖ ^ 2 = Sn := norm_sq_eq_of_inner_ofReal <| by
-    dsimp only [Sn]; simp only [e₂, v₁₁, inner_snocVec, ↓reduceIte, inner_pvbsEdge_self]
+  have hne1 : ‖e₁‖ ^ 2 = Sn * Sn1 := by
+    have h : ⟪e₁, e₁⟫_ℂ = ((Sn * Sn1 : ℝ) : ℂ) := by
+      simp only [e₁, v₁₀, v₀₁, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
+        inner_snocVec, ↓reduceIte, zero_ne_one, one_ne_zero, inner_pvbsEdge_self,
+        inner_pvbsVacuum_self, mul_zero, sub_zero, zero_sub, mul_one, Complex.conj_ofReal]
+      rw [show star q ^ n * ((starRingEnd ℂ) (star q ^ n) * (Sn : ℂ)) =
+          (star q ^ n * (starRingEnd ℂ) (star q ^ n)) * (Sn : ℂ) by ring, hstarmul n, hSn1_succ]
+      push_cast; ring
+    exact Complex.ofReal_injective <| by
+      rw [Complex.ofReal_pow]; exact (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) e₁).symm.trans h
+  have hne2 : ‖e₂‖ ^ 2 = Sn := by
+    have h : ⟪e₂, e₂⟫_ℂ = (Sn : ℂ) := by
+      dsimp only [Sn]; simp only [e₂, v₁₁, inner_snocVec, ↓reduceIte, inner_pvbsEdge_self]
+    exact Complex.ofReal_injective <| by
+      rw [Complex.ofReal_pow]; exact (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) e₂).symm.trans h
   let w₁ : EuclideanSpace ℂ (Cfg 2 (K + l + 1)) :=
     (star q ^ n) • appendVec (pvbsEdge q K) (pvbsVacuum (l + 1)) -
       ((star q ^ l * (SK : ℂ)) / (Sl1 : ℂ)) • appendVec (pvbsVacuum K) (pvbsEdge q (l + 1))
@@ -567,27 +563,31 @@ theorem norm_openChainTail_comp_martingaleDifference_pvbs_le
     simp [w₁, w₂, inner_appendVec, inner_pvbsVacuum_pvbsEdge]
   let c : ℝ := (‖q‖ ^ 2) ^ l * SK / (Sn * Sl1)
   have hnw1 : ‖w₁‖ ^ 2 = c * ‖e₁‖ ^ 2 := by
-    rw [hne1]; refine norm_sq_eq_of_inner_ofReal ?_
-    simp only [w₁, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
-      inner_appendVec, inner_pvbsEdge_self, inner_pvbsVacuum_self, inner_pvbsVacuum_pvbsEdge,
-      inner_pvbsEdge_pvbsVacuum, mul_zero, sub_zero, zero_sub, mul_one, one_mul, map_div₀, map_mul,
-      Complex.conj_ofReal]
-    have hA : star q ^ n * ((starRingEnd ℂ) (star q ^ n) * (SK : ℂ)) =
-        (((‖q‖ ^ 2) ^ n : ℝ) : ℂ) * (SK : ℂ) := by rw [← mul_assoc, hstarmul n]
-    have hB : star q ^ l * (SK : ℂ) / (Sl1 : ℂ) *
-        -((starRingEnd ℂ) (star q ^ l) * (SK : ℂ) / (Sl1 : ℂ) * (Sl1 : ℂ)) =
-        -((((‖q‖ ^ 2) ^ l : ℝ) : ℂ) * (SK : ℂ) ^ 2 / (Sl1 : ℂ)) := by
-      field_simp [hSl1c]; linear_combination -(SK : ℂ) ^ 2 * hstarmul l
-    rw [hA, hB]; dsimp only [c]; rw [hSn1_split, show n = K + l from rfl, pow_add]
-    push_cast; field_simp [hSl1c, Complex.ofReal_ne_zero.mpr hSn.ne']; ring
+    have h : ⟪w₁, w₁⟫_ℂ = ((c * (Sn * Sn1) : ℝ) : ℂ) := by
+      simp only [w₁, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
+        inner_appendVec, inner_pvbsEdge_self, inner_pvbsVacuum_self, inner_pvbsVacuum_pvbsEdge,
+        inner_pvbsEdge_pvbsVacuum, mul_zero, sub_zero, zero_sub, mul_one, one_mul, map_div₀,
+        map_mul, Complex.conj_ofReal]
+      have hA : star q ^ n * ((starRingEnd ℂ) (star q ^ n) * (SK : ℂ)) =
+          (((‖q‖ ^ 2) ^ n : ℝ) : ℂ) * (SK : ℂ) := by rw [← mul_assoc, hstarmul n]
+      have hB : star q ^ l * (SK : ℂ) / (Sl1 : ℂ) *
+          -((starRingEnd ℂ) (star q ^ l) * (SK : ℂ) / (Sl1 : ℂ) * (Sl1 : ℂ)) =
+          -((((‖q‖ ^ 2) ^ l : ℝ) : ℂ) * (SK : ℂ) ^ 2 / (Sl1 : ℂ)) := by
+        field_simp [hSl1c]; linear_combination -(SK : ℂ) ^ 2 * hstarmul l
+      rw [hA, hB]; dsimp only [c]; rw [hSn1_split, show n = K + l from rfl, pow_add]
+      push_cast; field_simp [hSl1c, Complex.ofReal_ne_zero.mpr hSn.ne']; ring
+    rw [hne1]; exact Complex.ofReal_injective <| by
+      rw [Complex.ofReal_pow]; exact (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) w₁).symm.trans h
   have hnw2 : ‖w₂‖ ^ 2 = c * ‖e₂‖ ^ 2 := by
-    rw [hne2]; refine norm_sq_eq_of_inner_ofReal ?_
-    simp only [w₂, inner_smul_left, inner_smul_right, inner_appendVec, inner_pvbsEdge_self,
-      map_div₀, Complex.conj_ofReal]
-    have hB : star q ^ l / (Sl1 : ℂ) * ((starRingEnd ℂ) (star q ^ l) / (Sl1 : ℂ) *
-        ((SK : ℂ) * (Sl1 : ℂ))) = (((‖q‖ ^ 2) ^ l : ℝ) : ℂ) * (SK : ℂ) / (Sl1 : ℂ) := by
-      field_simp [hSl1c]; linear_combination (SK : ℂ) * hstarmul l
-    rw [hB]; dsimp only [c]; push_cast; field_simp [hSl1c, Complex.ofReal_ne_zero.mpr hSn.ne']
+    have h : ⟪w₂, w₂⟫_ℂ = ((c * Sn : ℝ) : ℂ) := by
+      simp only [w₂, inner_smul_left, inner_smul_right, inner_appendVec, inner_pvbsEdge_self,
+        map_div₀, Complex.conj_ofReal]
+      have hB : star q ^ l / (Sl1 : ℂ) * ((starRingEnd ℂ) (star q ^ l) / (Sl1 : ℂ) *
+          ((SK : ℂ) * (Sl1 : ℂ))) = (((‖q‖ ^ 2) ^ l : ℝ) : ℂ) * (SK : ℂ) / (Sl1 : ℂ) := by
+        field_simp [hSl1c]; linear_combination (SK : ℂ) * hstarmul l
+      rw [hB]; dsimp only [c]; push_cast; field_simp [hSl1c, Complex.ofReal_ne_zero.mpr hSn.ne']
+    rw [hne2]; exact Complex.ofReal_injective <| by
+      rw [Complex.ofReal_pow]; exact (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) w₂).symm.trans h
   have hc_le : c ≤ Sl1⁻¹ := by
     dsimp only [c]
     rw [div_le_iff₀ (mul_pos hSn hSl1), inv_mul_eq_div, mul_div_cancel_right₀ _ hSl1.ne']
@@ -608,10 +608,11 @@ theorem norm_openChainTail_comp_martingaleDifference_pvbs_le
     change ⟪U.starProjection y, x⟫_ℂ - ⟪W.starProjection y, x⟫_ℂ = 0
     rw [U.starProjection_eq_self_iff.mpr (hWU hy), W.starProjection_eq_self_iff.mpr hy, sub_self]
   have hv_le : ‖v‖ ^ 2 ≤ ‖x‖ ^ 2 := by
-    have hpy := norm_add_sq_of_inner_zero (x := v) (y := W.starProjection x)
+    have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ) v (W.starProjection x)
       (by rw [← inner_conj_symm, (Submodule.mem_orthogonal _ _).mp hvW _
         (Submodule.starProjection_apply_mem W x), map_zero])
-    rw [show v + W.starProjection x = U.starProjection x from sub_add_cancel _ _] at hpy
+    rw [show v + W.starProjection x = U.starProjection x from sub_add_cancel _ _,
+      ← sq, ← sq, ← sq] at hpy
     have hUx : ‖U.starProjection x‖ ≤ ‖x‖ := Submodule.norm_starProjection_apply_le U x
     nlinarith [sq_nonneg ‖W.starProjection x‖, norm_nonneg (U.starProjection x), norm_nonneg x]
   rw [mem_openChainLeftGroundSpaceES_iff] at hvU
@@ -652,15 +653,17 @@ theorem norm_openChainTail_comp_martingaleDifference_pvbs_le
     rw [smul_sub, smul_smul, smul_smul, hb0, show α * (Sn : ℂ) = -a₁ by linear_combination -ha1,
       neg_smul, sub_neg_eq_add]
   have hnv_eq : ‖v‖ ^ 2 = ‖α‖ ^ 2 * ‖e₁‖ ^ 2 + ‖b₁‖ ^ 2 * ‖e₂‖ ^ 2 := by
-    rw [hv_span, norm_add_sq_of_inner_zero
-      (by rw [inner_smul_left, inner_smul_right, he12, mul_zero, mul_zero]),
-      norm_smul, norm_smul, mul_pow, mul_pow]
+    have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (α • e₁) (b₁ • e₂)
+      (by rw [inner_smul_left, inner_smul_right, he12, mul_zero, mul_zero])
+    rw [← hv_span, ← sq, ← sq, ← sq, norm_smul, norm_smul, mul_pow, mul_pow] at hpy
+    exact hpy
   have hnVv : ‖V.starProjection v‖ ^ 2 = c * ‖v‖ ^ 2 := by
-    rw [show V.starProjection v = α • w₁ + b₁ • w₂ by
+    have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (α • w₁) (b₁ • w₂)
+      (by rw [inner_smul_left, inner_smul_right, hw12, mul_zero, mul_zero])
+    rw [← show V.starProjection v = α • w₁ + b₁ • w₂ by
           rw [hv_span, map_add, map_smul, map_smul, hw1_proj, hw2_proj],
-      norm_add_sq_of_inner_zero
-        (by rw [inner_smul_left, inner_smul_right, hw12, mul_zero, mul_zero]),
-      norm_smul, norm_smul, mul_pow, mul_pow, hnw1, hnw2, hnv_eq]; ring
+      ← sq, ← sq, ← sq, norm_smul, norm_smul, mul_pow, mul_pow, hnw1, hnw2] at hpy
+    rw [hpy, hnv_eq]; ring
   have hsq : ‖V.starProjection v‖ ^ 2 ≤ ((Real.sqrt Sl1)⁻¹ * ‖x‖) ^ 2 := by
     rw [hnVv, mul_pow, inv_pow, Real.sq_sqrt hSl1.le]
     calc c * ‖v‖ ^ 2 ≤ Sl1⁻¹ * ‖v‖ ^ 2 := mul_le_mul_of_nonneg_right hc_le (sq_nonneg _)

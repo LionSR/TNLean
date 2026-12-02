@@ -12,7 +12,7 @@
 \gapnote{scope-restriction}{open}
 
 \section{Source and scope}
-Bachmann and Nachtergaele, arXiv:1112.4097, Section~II after equation~(8),
+Bachmann and Nachtergaele~\cite[Section~II after eq.~(8)]{BachmannNachtergaele2012PVBS}
 give the one-particle dispersion
 $\epsilon_i(k)=1-2\lambda_i\cos(k+\theta_{i0})/(1+\lambda_i^2)$ and
 conjecture that the exact thermodynamic gap for the multi-species PVBS model
@@ -264,7 +264,7 @@ is therefore established by three ingredients rather than periodic telescoping:
     \item \emph{Exact diagonal case ($q=0$).} At $q=0$, every bond projector
           collapses to $h_0=n_R$, so $H^{\mathrm{open}}_{0,N}=\sum_{j=1}^{N-1}n_j$
           acts diagonally with exact spectral gap~$1$ for every $N\ge2$.
-    \item \emph{Right-localized regime ($|q|>1$) via the martingale method.}
+    \item \emph{Right-localized regime ($|q|>1$) via the martingale method~\cite{Nachtergaele1996Spectral}.}
           Write $S_m(q)=\sum_{j=0}^{m-1}|q|^{2j}$. Because the open ground
           space $\mathcal G_m(q)=\operatorname{span}\{|\Omega_m\rangle,|\psi_m\rangle\}$
           is explicitly two-dimensional at every length $m\ge1$, the active
@@ -274,7 +274,7 @@ is therefore established by three ingredients rather than periodic telescoping:
           \begin{align}
               e_1 & =\bar q^n|\psi_n\rangle\otimes|0\rangle
               -S_n(q)|\Omega_n\rangle\otimes|1\rangle,
-                  & e_2 & =|\psi_n\rangle\otimes|1\rangle,
+                  & e_2                                     & =|\psi_n\rangle\otimes|1\rangle,
               \label{eq:bn12_open_martingale_basis}
           \end{align}
           lying in the one-particle and two-particle sectors respectively.
@@ -284,7 +284,7 @@ is therefore established by three ingredients rather than periodic telescoping:
           $c=|q|^{2l}S_K(q)/(S_{K+l}(q)S_{l+1}(q))\le S_{l+1}(q)^{-1}\le|q|^{-2l}$.
           Together with right-spectator transport and the range-$R$ open kernel
           identities ($R\ge2$), this verifies Nachtergaele's fixed-volume
-          condition~C3 with $\varepsilon=|q|^{-l}$ uniformly in~$N$. For
+          condition~C3~\cite{Nachtergaele1996Spectral} with $\varepsilon=|q|^{-l}$ uniformly in~$N$. For
           $|q|>1$, choosing $l\ge1$ with $|q|^{-l}\sqrt{l+1}<1$ gives the
           range-$(l+1)$ uniform gap $(1-|q|^{-l}\sqrt{l+1})^2$; finite-interval
           comparison $\kappa P_{\mathcal G_{l+1}(q)^\perp}\le H^{\mathrm{open}}_{q,l+1}$
@@ -324,15 +324,18 @@ $N\ge2$ if and only if $|q|\ne1$.\footnote{Formal declarations:
     and \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff}.}
 
 \section{Remaining open scope}
-One part of the Bachmann--Nachtergaele spectral analysis remains open:
+One part of the Bachmann--Nachtergaele~\cite{BachmannNachtergaele2012PVBS} spectral analysis remains open:
 \begin{enumerate}
     \item \emph{General multi-species ($n\ge2$) thermodynamic gap conjecture.}
           The formalization treats the one-species ($n=1$) model completely on
           both periodic rings and open chains; the multi-species thermodynamic
-          gap formula conjectured in arXiv:1112.4097, Section~II, remains
+          gap formula conjectured in~\cite[Section~II]{BachmannNachtergaele2012PVBS} remains
           outside this development.
 \end{enumerate}
 The open verdict tracks this unformalized multi-species scope rather than any
 missing hypothesis in the one-species periodic or open-chain spectral gap
 theorems.
+
+\bibliographystyle{alpha}
+\bibliography{references}
 \end{document}
