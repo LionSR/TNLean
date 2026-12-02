@@ -866,19 +866,23 @@ non-periodic FT cleanup loop unless explicitly brought back into scope.
   argument for block-injective parent Hamiltonians first constructs a gapped
   range chosen by the argument, and the two-range comparison that transfers
   the gap to every range allowed by the printed interaction condition.
-- `cpgsv21_martingale_overlap.tex` records the spectral-gap martingale
-  comparison, including the lower-endpoint mismatch in the printed proof of
-  Nachtergaele's Theorem 2.1(i), whose resolution is in the note above. The
-  exact coefficient is formalized under
-  full-range C1--C3 hypotheses, while the source starts the C1 sum at the
-  window length and assumes C2 and C3 only beyond their thresholds. The same
-  note records the finite-row cyclic-window
-  reduction and the remaining overlapping-window anticommutator comparison;
-  the local norm-compression statements are sufficient stronger substitutes
-  tracked by issue #952. The note is classified as a false source claim
-  because an injective primitive tensor of bond dimension four violates the
-  printed projector estimate with the dimension-only prefactor $k^2$ at a
-  prescribed admissible rate from the intersection threshold.
+- `cpgsv21_martingale_overlap.tex` (false source claim, resolved) records the
+  spectral-gap martingale comparison, including the lower-endpoint mismatch in
+  the printed proof of Nachtergaele's Theorem 2.1(i), whose resolution is in
+  the note above. The exact coefficient is formalized under full-range C1--C3
+  hypotheses, while the source starts the C1 sum at the window length and
+  assumes C2 and C3 only beyond their thresholds. The same note records the
+  finite-row cyclic-window reduction, the injective primitive bond-dimension-four
+  refutation of the printed $k^2$ projector estimate, and the refutation of the
+  unrestricted range-free parent-Hamiltonian gap claim of CPGSV21 Section IV.C
+  with exact sharpness of the simultaneous-spanning threshold $R\ge S+1$ at
+  $S=2$ for both periodic and open chains in
+  `TNLean/MPS/Preparation/BlockSum/ShortRangeGaplessCounterexample.lean`: the
+  three-block canonical-form qubit tensor $|0\rangle\oplus|1\rangle\oplus|+\rangle$
+  is vacuously gapped at $R=1$ ($h_1=0$), uniformly gapped at every $R\ge 3$ on
+  both periodic and open chains, and gapless at $R=S=2$ ($h_2=(I-F)/2\neq 0$)
+  via the periodic Fourier mode $1-\cos(2\pi/N)\to 0$ and the open-chain
+  Neumann cosine mode $1-\cos(\pi/N)\to 0$.
 - `cpsv16_nncph_ground_state_scope.tex` records the separation between the
   zero-energy ground-vector predicate and the source ground-space spanning
   predicates for CPSV16 Theorem 3.10(iii). The finite Beigi sector graph and
