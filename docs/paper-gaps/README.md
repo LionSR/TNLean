@@ -541,13 +541,22 @@ For MPDO renormalization fixed points:
   distance independence for observables nonadjacent on both complementary
   arcs when all four compared gaps are positive and their sums agree. No
   theorem compares a zero varied gap with a positive one.
-- `cpsv16_active_physical_support_compression.tex` records that CPSV16
-  Lemma `propSN` and Proposition `3to4` use the full physical-sector factor
-  spaces, whereas the local development first restricts them to the joint
-  column supports of the left and right factor families. It also separates
-  this restriction from the generic physical-coordinate transport identities,
-  which make explicit a basis change that the source uses without stating the
-  corresponding two-site and four-site congruences.
+- `cpsv16_active_physical_support_compression.tex` (resolved) records that
+  CPSV16 Lemma `propSN` and Propositions `3to4`/`prop3to4` use the full
+  uncompressed physical-sector factor spaces, whereas an earlier formal route
+  first restricted them to the joint column supports via factor-support
+  isometries. Resolved in
+  `TNLean/MPS/MPDO/BNTSectors/UncompressedSupportedBond.lean`: the
+  support-projected commuting bond `(Q_k^L ⊗ Q_h^R) ⊗ η_{k,h}` is constructed
+  directly inside the original uncompressed sector spaces with positivity,
+  automatic inactive-sector vanishing, active two-sided absorption,
+  identification with `physicalSupportProj K`, two-sided `P`-support,
+  pairwise commutativity for all `N ≥ 2`, exact all-length MPO realization,
+  and compression-free CPSV16 Proposition `prop3to4` / GSNNCH theorems
+  (`exists_commutingForm_supported_uncompressed`,
+  `nonempty_orthogonalCommutingSectorFamily_uncompressed`,
+  `hasGSNNCHForm_of_bntLayerOrthogonal_uncompressed`), without transitively
+  importing any active-physical-support compression module.
 - `cpsv16_vertical_sector_invertibility.tex` records the fixed contraction
   families and product-generation theorem used in Appendix C.4. The later
   mixed one-site/two-site comparison and zero-sector completion close the
