@@ -361,7 +361,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:unconditional_common_primitive_irreducible_blocks,thm:paperbnt_collapsed_prepared,thm:cpsv_bnt_blocked_simultaneous_span,thm:mpdo_complete_zipper_of_compression_blocked,thm:sector_bnt_cf_block_tensor,thm:sector_bnt_cf_reindex_physical,lem:after_blocking_pair_trace_separation}
+    \uses{thm:unconditional_common_primitive_irreducible_blocks,thm:tp_primitive_irreducible_extra_blocking,thm:paperbnt_collapsed_prepared,thm:cpsv_bnt_blocked_simultaneous_span,thm:mpdo_complete_zipper_of_compression_blocked,thm:sector_bnt_cf_block_tensor,thm:sector_bnt_cf_reindex_physical,lem:after_blocking_pair_trace_separation}
     Applying Lemma~\ref{thm:unconditional_common_primitive_irreducible_blocks}
     to $(A,A)$ and $(B,B)$ gives period-removal lengths $p_A,p_B\ge1$ and
     trace-preserving, primitive, irreducible block families for $A^{[p_A]}$
@@ -515,7 +515,7 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:after_blocking_common_block_injective_bnt,cor:sector_bnt_equal_unitary_global_gauge}
+    \uses{lem:after_blocking_common_block_injective_bnt,cor:sector_bnt_equal_unitary_global_gauge,lem:sector_bnt_equal_unitary_matched_gauge}
     Lemma~\ref{lem:after_blocking_common_block_injective_bnt} yields $p\ge1$
     and block-injective left-canonical BNT decompositions $P$ and $Q$ for
     $A^{[p]}$ and $B^{[p]}$. Positive-length equality of $A$ and $B$ implies
@@ -526,7 +526,7 @@
     $\iota:\alpha^p\xrightarrow{\sim}\{0,\ldots,|\alpha|^p-1\}$ and relabel
     $P,Q$ along~$\iota$. Applying
     Corollary~\ref{cor:sector_bnt_equal_unitary_global_gauge} together with
-    the unitary matched copy-weight witnesses and transporting each letterwise
+    Lemma~\ref{lem:sector_bnt_equal_unitary_matched_gauge} and transporting each letterwise
     identity back along $\iota^{-1}$ yields $\beta$, $\tau_k$, unit phases
     $\zeta_k$, block unitaries $U_k$, and a global unitary
     $U\in\mathrm{U}(D_{\mathrm{tot}})$ satisfying
