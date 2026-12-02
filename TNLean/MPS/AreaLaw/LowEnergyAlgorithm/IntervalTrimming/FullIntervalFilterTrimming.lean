@@ -94,7 +94,7 @@ theorem isIntervalSpanWithRankBound_fullIntervalFilterTrimStep
   exact isIntervalSpanWithRankBound_intervalTrimSubspace hxi b
     ((Submodule.finrank_map_le _ S).trans hS)
 
-private theorem nativeFullIntervalSpace_filter_image {L q : ℕ}
+theorem nativeFullIntervalSpace_filter_image {L q : ℕ}
     (K : EuclideanSpace ℂ (Fin L → Fin q) →L[ℂ]
       EuclideanSpace ℂ (Fin L → Fin q))
     (S : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))) :

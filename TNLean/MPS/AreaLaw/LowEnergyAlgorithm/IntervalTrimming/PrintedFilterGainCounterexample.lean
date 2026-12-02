@@ -580,12 +580,7 @@ theorem isCloseTo_nativeFullIntervalSpace_map_fullIntervalFilter_sharp {L q : �
       Submodule.IsCloseTo δ'
         (nativeFullIntervalSpace L q (S.map (fullIntervalFilter L q K).toLinearMap)) G := by
   intro δ'
-  have himage :
-      nativeFullIntervalSpace L q (S.map (fullIntervalFilter L q K).toLinearMap) =
-        (nativeFullIntervalSpace L q S).map K.toLinearMap := by
-    unfold nativeFullIntervalSpace
-    rw [← Submodule.map_comp, ← Submodule.map_comp]
-    congr 1
+  have himage := nativeFullIntervalSpace_filter_image K S
   obtain ⟨h0, h1⟩ := contractedClosenessError_mem_Ico hΔ hδ0 hδ1
   refine ⟨h0, h1, contractedClosenessError_odds_eq hΔ hδ0 hδ1, ?_⟩
   rw [himage]
