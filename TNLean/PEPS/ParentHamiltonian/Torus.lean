@@ -9,6 +9,7 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.PEPS.ParentHamiltonian.Torus
 
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled
+import TNLean.PEPS.ParentHamiltonian.Torus.MixedGroundProjectorAreaLaw
 import TNLean.PEPS.ParentHamiltonian.Torus.NativeTorusClosureMembership
 import TNLean.PEPS.ParentHamiltonian.Torus.NativeTorusParentClassification
 import TNLean.PEPS.ParentHamiltonian.Torus.NativeTorusParentSpanning
