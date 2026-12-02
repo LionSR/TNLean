@@ -89,23 +89,23 @@
         TNLean.PEPS.norm_character_div_finrank_sq_eq_one_of_finrank_eq_one,
         TNLean.PEPS.norm_character_div_finrank_sq_lt_one_of_injective_not_mem_center}
     \leanok
-    Let $\sigma:G\to\mathrm{U}(H)$ be a finite-dimensional unitary irreducible representation with character $\chi=\operatorname{tr}\sigma$ and degree $d=\dim H$.
+    Let $\sigma:G\to\mathrm{U}(\mathcal{H})$ be a finite-dimensional unitary irreducible representation with character $\chi=\operatorname{tr}\sigma$ and degree $d=\dim\mathcal{H}$.
     For every $k\in G$,
     \begin{align}
         \left|\frac{\chi(k)}{d}\right|^2\le 1, \label{eq:character_return_le_one}
     \end{align}
-    with equality if and only if $\sigma(k)=cI_H$ for some $c\in\mathbb{C}$.
+    with equality if and only if $\sigma(k)=cI_{\mathcal{H}}$ for some $c\in\mathbb{C}$.
     In particular, $|\chi(1)/d|^2=1$; if $d=1$ then $|\chi(k)/d|^2=1$ and $|\chi(k)|=1$ for all $k\in G$; and if $\sigma$ is faithful and $k\notin Z(G)$ then $|\chi(k)/d|^2<1$.
 \end{lemma}
 \begin{proof}\leanok
-    Set $c=\chi(k)/d$ and $A=\sigma(k)-cI_H$.
+    Set $c=\chi(k)/d$ and $A=\sigma(k)-cI_{\mathcal{H}}$.
     Unitarity $\sigma(k)^\dagger=\sigma(k^{-1})$ and $\chi(k^{-1})=\overline{\chi(k)}$ yield the Hilbert--Schmidt identity
     \begin{align}
         \operatorname{tr}(A^\dagger A)
         =d\left(1-|c|^2\right). \label{eq:character_defect_hs}
     \end{align}
-    Since $\operatorname{tr}(A^\dagger A)\ge 0$ in an orthonormal basis and $d>0$, (\ref{eq:character_defect_hs}) gives (\ref{eq:character_return_le_one}), with equality if and only if $A=0$, that is $\sigma(k)=cI_H$.
-    For $k=1$, $\sigma(1)=I_H$; for $d=1$, every linear map on $H$ is scalar; and if $\sigma$ is injective and $\sigma(k)=cI_H$, then $\sigma(kg)=\sigma(gk)$ for all $g\in G$, forcing $k\in Z(G)$.
+    Since $\operatorname{tr}(A^\dagger A)\ge 0$ in an orthonormal basis and $d>0$, (\ref{eq:character_defect_hs}) gives (\ref{eq:character_return_le_one}), with equality if and only if $A=0$, that is $\sigma(k)=cI_{\mathcal{H}}$.
+    For $k=1$, $\sigma(1)=I_{\mathcal{H}}$; for $d=1$, every linear map on $\mathcal{H}$ is scalar; and if $\sigma$ is injective and $\sigma(k)=cI_{\mathcal{H}}$, then $\sigma(kg)=\sigma(gk)$ for all $g\in G$, forcing $k\in Z(G)$.
 \end{proof}
 
 \begin{definition}[Chronological closed-torus charge--flux braid protocol]
@@ -142,7 +142,7 @@
     \lean{TNLean.PEPS.IsGIsometric.exists_torusChargeFluxBraidExperiment}
     \leanok
     \uses{def:peps_torus_charge_flux_braid_protocol,lem:peps_flat_region_correlated_lifting,thm:peps_torus_physical_charge_pair_creation,thm:peps_torus_physical_charge_motion,thm:peps_regular_untwisted_physical_charge_motion,thm:peps_torus_correlated_charge_flux_crossing_global,thm:peps_torus_six_spin_return_measurement,thm:peps_regular_twisted_state_nonzero}
-    Let $G$ be a finite group, $w\ge 5$, $H\ge 4$, $\sigma:G\to\mathrm{U}(H)$ a unitary irreducible representation of character $\chi$ and degree $d=\dim H$, and $a$ a regular $G$-isometric four-leg torus tensor.
+    Let $G$ be a finite group, $w\ge 5$, $H\ge 4$, $\sigma:G\to\mathrm{U}(\mathcal{H})$ a unitary irreducible representation of character $\chi$ and degree $d=\dim\mathcal{H}$, and $a$ a regular $G$-isometric four-leg torus tensor.
     For every base vertex $v$ and reference element $p\in G$, there exists a fixed closed-torus charge--flux braid protocol (chosen before the flux $k\in G$) whose global placements $U_{\mathrm{prep}},U_{\mathrm{fwd}},U_{\mathrm{cross}},U_{\mathrm{braid}}$ are unitary and whose global measurement operators $\{P_{\mathrm{ret}},P_{\mathrm{rej}}\}$ form a complete orthogonal positive binary projection measurement, such that for every $k\in G$, with
     \begin{align}
         \Psi_{\mathrm{prep}}  & =U_{\mathrm{prep}}\Psi_{\mathrm{init}}(k),  &

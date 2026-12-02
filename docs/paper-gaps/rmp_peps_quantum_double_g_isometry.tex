@@ -1115,8 +1115,9 @@ protocol and experiment
 \leanid{TNLean.PEPS.TorusChargeFluxBraidProtocol},
 \leanid{TNLean.PEPS.IsGIsometric.exists_torusChargeFluxBraidExperiment}, and
 \leanid{TNLean.PEPS.IsGIsometric.exists_torusChargeFluxBraidExperiment_regimes}.}
-For any finite-dimensional unitary irreducible representation $\sigma$ of
-character $\chi$ and degree $d=\dim H$, one fixed protocol chosen before the
+For any finite-dimensional unitary irreducible representation
+$\sigma:G\to\mathrm{U}(\mathcal{H})$ of character $\chi$ and degree
+$d=\dim\mathcal{H}$, one fixed protocol chosen before the
 background flux $k\in G$ acts chronologically on the closed flux-string state
 $\Psi_{\mathrm{init}}(k)$:
 \begin{enumerate}
@@ -1132,24 +1133,27 @@ $\Psi_{\mathrm{init}}(k)$:
     executes the correlated charge--flux crossing and inserts $k^{-1}$, and
     $U_{\mathrm{fwd}}^\dagger$ returns it to the adjacent pair block, yielding
     $\Psi_{\mathrm{final}}=U_{\mathrm{braid}}\Psi_{\mathrm{init}}(k)$;
-    \item the six-site complete orthogonal binary projection measurement
-    $\{P_{\mathrm{ret}},P_{\mathrm{rej}}\}$ maps
-    $P_{\mathrm{ret}}\Psi_{\mathrm{final}}=(\chi(k^{-1})/d)\,\Psi_{\mathrm{prep}}$
-    and $P_{\mathrm{rej}}\Psi_{\mathrm{final}}=\Psi_{\mathrm{final}}-(\chi(k^{-1})/d)\,\Psi_{\mathrm{prep}}$.
+    \item the six-site binary orthogonal projection measurement
+    $\{P_{\mathrm{ret}},P_{\mathrm{rej}}\}$ satisfies
+    $P_{\mathrm{ret}}\Psi_{\mathrm{final}} = (\chi(k^{-1})/d)\Psi_{\mathrm{prep}}$
+    and $P_{\mathrm{rej}}\Psi_{\mathrm{final}} = (I - P_{\mathrm{ret}})\Psi_{\mathrm{final}}$.
 \end{enumerate}
-Global Euclidean norms are preserved at every unitary stage
-($\|\Psi_{\mathrm{prep}}\|_2^2=\|\Psi_{\mathrm{trans}}\|_2^2=\|\Psi_{\mathrm{cross}}\|_2^2=\|\Psi_{\mathrm{final}}\|_2^2=\|\Psi_{\mathrm{init}}(k)\|_2^2$)
+Global Euclidean norms are preserved at every unitary stage---each of
+$\Psi_{\mathrm{prep}}$, $\Psi_{\mathrm{trans}}$, $\Psi_{\mathrm{cross}}$,
+and $\Psi_{\mathrm{final}}$ has squared norm $\|\Psi_{\mathrm{init}}(k)\|_2^2$---
 and nonvanishing of the twisted closed torus contraction gives
-$\Psi_{\mathrm{init}}(k)\neq 0$ and $\|\Psi_{\mathrm{init}}(k)\|_2^2>0$, yielding
-the exact numerator identity
-$\|P_{\mathrm{ret}}\Psi_{\mathrm{final}}\|_2^2=|\chi(k)/d|^2\|\Psi_{\mathrm{init}}(k)\|_2^2$
+$\Psi_{\mathrm{init}}(k)\neq 0$ and $\|\Psi_{\mathrm{init}}(k)\|_2^2>0$.
+This yields the exact numerator identity
+$\|P_{\mathrm{ret}}\Psi_{\mathrm{final}}\|_2^2 = |\chi(k)/d|^2\,\|\Psi_{\mathrm{init}}(k)\|_2^2$
 and the unconditional global normalized return and rejection probabilities
-\[
+\begin{align}
     \frac{\|P_{\mathrm{ret}}\Psi_{\mathrm{final}}\|_2^2}{\|\Psi_{\mathrm{init}}(k)\|_2^2}
-    =\left|\frac{\chi(k)}{d}\right|^2,\qquad
+    &=\left|\frac{\chi(k)}{d}\right|^2,
+    \label{eq:rmp_peps_qd_torus_braid_return_prob}\\
     \frac{\|P_{\mathrm{rej}}\Psi_{\mathrm{final}}\|_2^2}{\|\Psi_{\mathrm{init}}(k)\|_2^2}
-    =1-\left|\frac{\chi(k)}{d}\right|^2.
-\]
+    &=1-\left|\frac{\chi(k)}{d}\right|^2.
+    \label{eq:rmp_peps_qd_torus_braid_reject_prob}
+\end{align}
 The same protocol covers the three physical regimes: unit return probability
 $1$ and $P_{\mathrm{ret}}\Psi_{\mathrm{final}}=\Psi_{\mathrm{prep}}$ at
 trivial flux $k=1$; unit return probability $1$ with unimodular

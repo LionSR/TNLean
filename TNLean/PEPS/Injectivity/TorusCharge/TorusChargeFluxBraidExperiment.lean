@@ -23,7 +23,7 @@ Euclidean norms tracked and nonvanishing proved at every chronological stage.
 
 Source: SCP10, arXiv:1001.3807, Section 6.6, lines 2560–2615.
 **Scope restriction (finite simple torus and regular action):** The horizontal period is at
-least five and the vertical period at least four, with regular $G$-isometric site tensors and
+least five and the vertical period at least four, with regular `G`-isometric site tensors and
 all translations and periodic seams included. Smaller torus periods and general semi-regular
 bond actions remain separate; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
@@ -581,12 +581,6 @@ private theorem unitary_mulVec_normSq {α : Type*} [Fintype α] [DecidableEq α]
     rw [Matrix.star_dotProduct_mulVec, Matrix.mulVec_mulVec, hg, Matrix.one_mulVec]
   simpa only [dot_re_eq_normSq] using congrArg Complex.re hd
 
-private theorem unitary_mulVec_symm {α : Type*} [Fintype α] [DecidableEq α]
-    {U : Matrix α α ℂ} (hU : U ∈ Matrix.unitaryGroup α ℂ) {x y : α → ℂ}
-    (h : U *ᵥ x = y) : Uᴴ *ᵥ y = x := by
-  have hg : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hU
-  rw [← h, Matrix.mulVec_mulVec, hg, Matrix.one_mulVec]
-
 private theorem binary_projection_normSq_add {α : Type*} [Fintype α] [DecidableEq α]
     (P₁ P₀ : Matrix α α ℂ) (hgram : P₁ᴴ * P₁ + P₀ᴴ * P₀ = 1) (ψ : α → ℂ) :
     ‖WithLp.toLp 2 (P₁ *ᵥ ψ)‖ ^ 2 + ‖WithLp.toLp 2 (P₀ *ᵥ ψ)‖ ^ 2 =
@@ -718,13 +712,13 @@ theorem IsGIsometric.exists_torusChargeFluxBraidExperiment
       (hflat _ (horizontalRegion_snd_ne_top v false)) (horizontalRegionBond v false true)
       (horizontalRegionBond v false false) ep (partnerEdge_not_mem_horizontal v false)
       W_h1 hact_h1 σ.character p z
-    have hs2 := unitary_mulVec_symm (pl_unitary hW_v1_d)
+    have hs2 := Matrix.conjTranspose_mulVec_eq_of_mulVec_eq (pl_unitary hW_v1_d)
       (place_mulVec_regularCorrelatedChargeState_move_of_internal_one sA _ u_k
         (hflat _ (plaquette_snd_ne_top v (v.2 - 1) (Or.inl rfl)))
         (torusPlaquetteChargeMotionBond (v.1 - 1, v.2 - 1) true)
         (torusPlaquetteChargeMotionBond (v.1 - 1, v.2 - 1) false) ep
         (partnerEdge_not_mem_plaquette v (v.2 - 1)) W_v1_d hact_v1_d σ.character p z)
-    have hs3 := unitary_mulVec_symm (pl_unitary hW_v2_d)
+    have hs3 := Matrix.conjTranspose_mulVec_eq_of_mulVec_eq (pl_unitary hW_v2_d)
       (place_mulVec_regularCorrelatedChargeState_move_of_internal_one sA _ u_k
         (hflat _ (plaquette_snd_ne_top v v.2 (Or.inr rfl)))
         (torusPlaquetteChargeMotionBond (v.1 - 1, v.2) true)
@@ -772,7 +766,7 @@ theorem IsGIsometric.exists_torusChargeFluxBraidExperiment
     change P.braidOp *ᵥ ψ_init = _
     simp only [TorusChargeFluxBraidProtocol.braidOp, ← Matrix.mulVec_mulVec]
     change P.fwdOpᴴ *ᵥ ψ_cross = _
-    rw [hcross]; exact unitary_mulVec_symm hU_fwd (hfwd_act k⁻¹)
+    rw [hcross]; exact Matrix.conjTranspose_mulVec_eq_of_mulVec_eq hU_fwd (hfwd_act k⁻¹)
   have hn1 := unitary_mulVec_normSq P.prepOp hU_prep ψ_init
   have hn2 : ‖WithLp.toLp 2 ψ_trans‖ ^ 2 = ‖WithLp.toLp 2 ψ_init‖ ^ 2 := by
     rw [unitary_mulVec_normSq P.fwdOp hU_fwd ψ_prep, hn1]
