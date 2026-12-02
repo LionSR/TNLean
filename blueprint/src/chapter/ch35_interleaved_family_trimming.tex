@@ -1282,7 +1282,7 @@ instead contracts the error-to-success odds ratio.
     obeying~(\ref{eq:ch35_corrected_odds_ratio}).
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:alvv-native-root-filter-trim,lem:full_interval_viability}
+    \uses{lem:full_interval_viability}
     Since $1-\delta>0$ and $\Delta\delta\ge 0$, the denominator $1-\delta+\Delta\delta$
     is strictly positive and strictly exceeds $\Delta\delta$, giving $0\le\delta'<1$.
     Subtracting~(\ref{eq:ch35_corrected_delta_prime}) from~$1$ gives
@@ -1309,7 +1309,7 @@ instead contracts the error-to-success odds ratio.
     \begin{align*}
         \iota\bigl(\widetilde{K}(S)\bigr) & =K\bigl(\iota(S)\bigr),
     \end{align*}
-    and applying Lemma~\ref{lem:alvv-native-root-filter-trim} to $\iota(S)$
+    and applying the sharp normalized contraction bound directly to $K$ and $\iota(S)$
     yields $\delta'$-closeness of $\iota(\widetilde{K}(S))$ to $G$ with
     $\delta'$ obeying~(\ref{eq:ch35_corrected_delta_prime})
     and~(\ref{eq:ch35_corrected_odds_ratio}).
