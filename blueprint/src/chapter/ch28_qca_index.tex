@@ -1053,3 +1053,440 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
     (\ref{eq:qca_multi_blocking_uniqueness}) guarantees uniqueness of the
     resulting positive rational index.
 \end{proof}
+
+\subsection{Group homomorphism and tensor-product multiplicativity}
+\label{sec:qca_gnvw_group_hom}
+
+We now extract the canonical positive-rational GNVW index for arbitrary
+finite-propagation automorphisms of a homogeneous spin chain and establish the
+structural laws of Gross--Nesme--Vogts--Werner (Theorem~6 and Section~7.2):
+composition multiplicativity, the identity and inverse laws, the resulting
+group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
+(tensor products) of independent chains.
+
+\begin{definition}[Two-site pairing map]
+    \label{def:qca_double_site_pairing}
+    \lean{SiteDependentChain.doubleSite,
+        SiteDependentChain.strictMono_doubleSite}
+    \leanok
+    \uses{def:qca_regrouping}
+    The \emph{two-site pairing map} on $\mathbb Z$ is the strictly increasing
+    map
+    \begin{align}
+        f_2(n) & = 2n \qquad (n \in \mathbb Z),
+        \label{eq:qca_double_site_pairing}
+    \end{align}
+    whose regrouping cells are the adjacent pairs
+    $C_{f_2}(n)=\{2n,2n+1\}$ of site dimension
+    $d_{f_2}(n)=d(2n)d(2n+1)$.
+\end{definition}
+
+\begin{lemma}[Nearest-neighbour propagation of paired compositions]
+    \label{lem:qca_site_dependent_composition_double_pairing}
+    \lean{SiteDependentChain.PropagatesWithin.trans_regroupDouble}
+    \leanok
+    \uses{def:qca_double_site_pairing,def:qca_site_dependent_propagation,
+        def:qca_regrouping}
+    Let $\omega_1,\omega_2$ be star-automorphisms of the site-dependent
+    quasi-local algebra $\mathcal A(d)$ that each propagate within
+    $\{-1,0,1\}$. Then the two-site regrouped composition
+    $(\omega_2\circ\omega_1)_{f_2}$ propagates within $\{-1,0,1\}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:qca_regrouping_range_and_shift}
+    For any finite region $\Lambda\subset\mathbb Z$, applying $\omega_1$ and
+    then $\omega_2$ enlarges the expanded region $E_{f_2}(\Lambda)$ twice by
+    $\{-1,0,1\}$. For every $z=y+a+b$ with $2n\le y<2n+2$ and
+    $a,b\in\{-1,0,1\}$, the integer $m=\lfloor z/2\rfloor$ satisfies
+    $m-n\in\{-1,0,1\}$ and $2m\le z<2m+2$, so
+    $(E_{f_2}(\Lambda)+\{-1,0,1\})+\{-1,0,1\}\subseteq
+        E_{f_2}(\Lambda+\{-1,0,1\})$. Transporting this inclusion across the
+    regrouping isomorphism $\Phi_{f_2}$ yields nearest-neighbour propagation
+    for $(\omega_2\circ\omega_1)_{f_2}$.
+\end{proof}
+
+\begin{theorem}[Site-dependent composition multiplicativity under pairing]
+    \label{thm:qca_site_dependent_composition_multiplicativity}
+    \lean{SiteDependentChain.PropagatesWithin.gnvwIndex_trans_regroupDouble}
+    \leanok
+    \uses{lem:qca_site_dependent_composition_double_pairing,
+        def:qca_site_dependent_gnvw_index}
+    Let $\omega_1,\omega_2$ be nearest-neighbour star-automorphisms of the
+    site-dependent quasi-local algebra $\mathcal A(d)$. Then
+    \begin{align}
+        \operatorname{ind}\bigl((\omega_2\circ\omega_1)_{f_2}\bigr)
+         & = \operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2).
+        \label{eq:qca_sd_composition_multiplicativity}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:qca_site_dependent_adjacent_generation,
+        thm:qca_site_dependent_support_factors,
+        lem:qca_shift_one_invariance,
+        thm:qca_site_dependent_gnvw_index}
+    Let $\omega_2'=(\omega_2)_{f_1}$ be the unit-shifted regrouping of
+    $\omega_2$ with regrouping isomorphism $\Phi_1$. On the four-site block
+    $E_{f_2}(\{0,1\})=\{0,1\}\cup\{2,3\}$, adjacent support generation for
+    $\omega_1$ yields
+    \begin{align}
+        \omega_1\bigl(\mathcal A_{\{0,1,2,3\}}\bigr)
+         & = R_0 \vee \mathcal A_{\{1,2\}} \vee R_3,
+        \label{eq:qca_comp_step1}
+    \end{align}
+    where $R_0\subseteq\mathcal A_{\{-1,0\}}$ is the even support algebra of
+    $\omega_1$ at $0$ and $R_3\subseteq\mathcal A_{\{3,4\}}$ is the odd support
+    algebra of $\omega_1$ at $1$. Applying $\omega_2$ and using adjacent
+    support generation for $\omega_2'$ on $\{1,2\}=E_{f_1}(\{0,1\})$ splits
+    $\omega_2(\mathcal A_{\{1,2\}})=S_0\vee S_1$ into the images under $\Phi_1$
+    of the even and odd support algebras of $\omega_2'$ at $0$. Hence
+    \begin{align}
+        (\omega_2\circ\omega_1)\bigl(\mathcal A_{\{0,1,2,3\}}\bigr)
+         & = \bigl(\omega_2(R_0)\vee S_0\bigr)
+        \vee \bigl(S_1\vee\omega_2(R_3)\bigr),
+        \label{eq:qca_comp_step2}
+    \end{align}
+    with $\omega_2(R_0)\vee S_0\subseteq\mathcal A_{\{-2,-1,0,1\}}=
+        \mathcal A_{E_{f_2}(\{-1,0\})}$ and
+    $S_1\vee\omega_2(R_3)\subseteq\mathcal A_{\{2,3,4,5\}}=
+        \mathcal A_{E_{f_2}(\{1,2\})}$. Therefore the embedded even support algebra
+    of $(\omega_2\circ\omega_1)_{f_2}$ at $0$ equals
+    $\Phi_{f_2}^{-1}(\omega_2(R_0)\vee S_0)$. Because $R_0\subseteq
+        \mathcal A_{\{-1,0\}}$ and $\mathcal A_{\{1,2\}}$ live on disjoint regions,
+    $\omega_2(R_0)$ and $S_0\subseteq\omega_2(\mathcal A_{\{1,2\}})$ commute
+    elementwise. Since each is isomorphic to a full complex matrix algebra of
+    sizes $s_{\omega_1}(0)$ and $s_{\omega_2'}(0)$, their join is isomorphic to
+    $M_{s_{\omega_1}(0)s_{\omega_2'}(0)}(\mathbb C)$. Using
+    $d_{f_2}(0)=d(0)d(1)$, $d_{f_1}(0)=d(1)$, and shift invariance
+    $\operatorname{ind}(\omega_2')=\operatorname{ind}(\omega_2)$
+    (Lemma~\ref{lem:qca_shift_one_invariance}) yields
+    \begin{align}
+        \operatorname{ind}\bigl((\omega_2\circ\omega_1)_{f_2}\bigr)
+         & = \frac{s_{\omega_1}(0)\,s_{\omega_2'}(0)}{d(0)\,d(1)}
+        = \frac{s_{\omega_1}(0)}{d(0)}\cdot\frac{s_{\omega_2'}(0)}{d_{f_1}(0)}
+        = \operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2).
+        \label{eq:qca_comp_dim_cancel}
+    \end{align}
+\end{proof}
+
+\begin{definition}[Canonical GNVW index of a finite-propagation automorphism]
+    \label{def:qca_canonical_gnvw_index}
+    \lean{SpinChain.HasFinitePropagation.gnvwIndex}
+    \leanok
+    \uses{cor:qca_homogeneous_blocking_uniqueness,def:qca_finite_propagation}
+    For any star-automorphism $\omega$ of the homogeneous spin chain
+    $\mathcal A(\alpha)$ with finite forward propagation, its
+    \emph{canonical GNVW index} $\operatorname{ind}(\omega)\in\mathbb Q_{>0}$
+    is the unique positive rational number guaranteed by
+    Corollary~\ref{cor:qca_homogeneous_blocking_uniqueness}(3).
+\end{definition}
+
+\begin{lemma}[Characterization and positivity of the canonical GNVW index]
+    \label{lem:qca_canonical_gnvw_index_characterization}
+    \lean{SpinChain.HasFinitePropagation.gnvwIndex_eq_blocked,
+        SpinChain.HasFinitePropagation.gnvwIndex_unique,
+        SpinChain.HasFinitePropagation.gnvwIndex_eq_of_propagatesWithin,
+        SpinChain.HasFinitePropagation.gnvwIndex_pos,
+        SpinChain.HasFinitePropagation.gnvwIndex_ne_zero}
+    \leanok
+    \uses{def:qca_canonical_gnvw_index,cor:qca_homogeneous_blocking_uniqueness}
+    Let $\omega$ be a finite-propagation star-automorphism of
+    $\mathcal A(\alpha)$.
+    \begin{enumerate}
+        \item For every block length $k\ge 1$ such that $\omega^{[k]}$
+              propagates within $\{-1,0,1\}$,
+              $\operatorname{ind}(\omega)=\operatorname{ind}(\omega^{[k]})$.
+        \item Conversely, if $q\in\mathbb Q_{>0}$ satisfies
+              $\operatorname{ind}(\omega^{[k]})=q$ for every such $k\ge 1$,
+              then $\operatorname{ind}(\omega)=q$.
+        \item If $\omega$ itself propagates within $\{-1,0,1\}$, then its
+              canonical index agrees with its unblocked nearest-neighbour
+              index.
+        \item As a rational number, $\operatorname{ind}(\omega)>0$ and
+              $\operatorname{ind}(\omega)\ne 0$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{cor:qca_homogeneous_blocking_uniqueness,
+        lem:qca_blocked_nearest_neighbor}
+    Items~(1) and~(2) restate the existence and uniqueness specification of
+    Corollary~\ref{cor:qca_homogeneous_blocking_uniqueness}(3). Item~(3)
+    follows by specializing~(1) to $k=1$ and applying uniform blocking
+    invariance (\ref{eq:qca_uniform_blocking_invariance}). Item~(4) follows
+    directly from the positivity of elements of $\mathbb Q_{>0}$.
+\end{proof}
+
+\begin{theorem}[Composition, identity, and inverse laws for the GNVW index]
+    \label{thm:qca_gnvw_index_composition_identity_inverse}
+    \lean{SpinChain.propagatesWithin_refl,
+        SpinChain.hasFinitePropagation_refl,
+        SpinChain.HasFinitePropagation.gnvwIndex_trans,
+        SpinChain.HasFinitePropagation.gnvwIndex_refl,
+        SpinChain.PropagatesWithin.gnvwIndex_refl,
+        SpinChain.HasFinitePropagation.gnvwIndex_symm}
+    \leanok
+    \uses{def:qca_canonical_gnvw_index,lem:qca_forward_propagation_comp,
+        thm:qca_inverse_propagation}
+    Let $\alpha$ be a finite nonempty alphabet and let $\omega,\omega_1,
+        \omega_2$ be finite-propagation star-automorphisms of $\mathcal A(\alpha)$.
+    \begin{enumerate}
+        \item The identity automorphism $\mathrm{id}$ propagates within
+              $\{-1,0,1\}$ and hence has finite forward propagation.
+        \item For the composition $\omega_2\circ\omega_1$,
+              \begin{align}
+                  \operatorname{ind}(\omega_2\circ\omega_1)
+                   & = \operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2).
+                  \label{eq:qca_gnvw_index_composition}
+              \end{align}
+        \item The identity has unit index $\operatorname{ind}(\mathrm{id})=1$
+              (both canonically and as a nearest-neighbour automorphism).
+        \item The inverse automorphism satisfies
+              \begin{align}
+                  \operatorname{ind}\bigl(\omega^{-1}\bigr)
+                   & = \operatorname{ind}(\omega)^{-1}.
+                  \label{eq:qca_gnvw_index_inverse}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:qca_site_dependent_composition_multiplicativity,
+        thm:qca_site_dependent_homogeneous_specialization,
+        lem:qca_blocked_nearest_neighbor,
+        lem:qca_canonical_gnvw_index_characterization}
+    For~(1), $0\in\{-1,0,1\}$ implies $\Lambda\subseteq\Lambda+\{-1,0,1\}$ for
+    every finite region $\Lambda$. For~(2), pick symmetric radii $R_1,R_2\ge 0$
+    for $\omega_1,\omega_2$ and set $B=\max(R_1,R_2)+1$. By
+    Lemma~\ref{lem:qca_blocked_nearest_neighbor}, both $\omega_1^{[B]}$ and
+    $\omega_2^{[B]}$ propagate within $\{-1,0,1\}$, and since
+    $\omega_2\circ\omega_1$ propagates within $[-2B,2B]$, the $2B$-blocked
+    automorphism $(\omega_2\circ\omega_1)^{[2B]}$ also propagates within
+    $\{-1,0,1\}$. Identifying the two-site pairing of the $B$-blocked chain
+    with the $2B$-blocked chain yields a finite-region-preserving isomorphism
+    between their constant-dimension site-dependent realizations with
+    $d_{f_2}(0)=(|\alpha|^B)^2=|\alpha|^{2B}$, intertwining the paired
+    composition with the site-dependent conjugate of
+    $(\omega_2\circ\omega_1)^{[2B]}$. Applying
+    Theorem~\ref{thm:qca_site_dependent_composition_multiplicativity},
+    Theorem~\ref{thm:qca_site_dependent_homogeneous_specialization}, and
+    Lemma~\ref{lem:qca_canonical_gnvw_index_characterization}(1) establishes
+    (\ref{eq:qca_gnvw_index_composition}). For~(3), specializing
+    (\ref{eq:qca_gnvw_index_composition}) to $\mathrm{id}\circ\mathrm{id}=
+        \mathrm{id}$ gives $\operatorname{ind}(\mathrm{id})^2=
+        \operatorname{ind}(\mathrm{id})$, and cancellation in $\mathbb Q_{>0}$
+    yields $\operatorname{ind}(\mathrm{id})=1$; the nearest-neighbour version
+    follows by Lemma~\ref{lem:qca_canonical_gnvw_index_characterization}(3).
+    Finally, applying (\ref{eq:qca_gnvw_index_composition}) to
+    $\omega^{-1}\circ\omega=\mathrm{id}$ yields
+    $\operatorname{ind}(\omega)\operatorname{ind}(\omega^{-1})=1$, proving
+    (\ref{eq:qca_gnvw_index_inverse}).
+\end{proof}
+
+\begin{definition}[Subgroups and GNVW index group homomorphisms]
+    \label{def:qca_gnvw_index_homomorphisms}
+    \lean{SpinChain.finitePropagationSubgroup,SpinChain.qcaSubgroup,
+        SpinChain.gnvwIndexHom,SpinChain.qcaGnvwIndexHom}
+    \leanok
+    \uses{def:qca_finite_propagation,def:qca,def:qca_canonical_gnvw_index,
+        thm:qca_gnvw_index_composition_identity_inverse,
+        thm:qca_composition,thm:qca_inverse}
+    The finite-propagation star-automorphisms and the one-dimensional QCAs on
+    $\mathcal A(\alpha)$ form subgroups $G_{\mathrm{fp}}(\alpha)$ and
+    $G_{\mathrm{QCA}}(\alpha)$ of $\operatorname{Aut}(\mathcal A(\alpha))$.
+    The canonical GNVW index defines group homomorphisms
+    \begin{align}
+        \operatorname{ind}
+         & : G_{\mathrm{fp}}(\alpha) \longrightarrow \mathbb Q_{>0},
+         & \operatorname{ind}\big|_{G_{\mathrm{QCA}}(\alpha)}
+         & : G_{\mathrm{QCA}}(\alpha) \longrightarrow \mathbb Q_{>0}.
+        \label{eq:qca_gnvw_index_homomorphisms}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Pointwise evaluation of the GNVW index homomorphisms]
+    \label{lem:qca_gnvw_index_homomorphisms_apply}
+    \lean{SpinChain.gnvwIndexHom_apply,SpinChain.qcaGnvwIndexHom_apply}
+    \leanok
+    \uses{def:qca_gnvw_index_homomorphisms}
+    For every $\omega\in G_{\mathrm{fp}}(\alpha)$ (respectively
+    $\omega\in G_{\mathrm{QCA}}(\alpha)$), the image of $\omega$ under the
+    group homomorphism of
+    Definition~\ref{def:qca_gnvw_index_homomorphisms} is its canonical GNVW
+    index $\operatorname{ind}(\omega)$.
+\end{lemma}
+\begin{proof}\leanok
+    Both identities hold immediately by definition of the underlying maps.
+\end{proof}
+
+\begin{definition}[Stacked-chain layer embeddings]
+    \label{def:qca_stacked_chain_embeddings}
+    \lean{SpinChain.stackLeftHom,SpinChain.stackRightHom}
+    \leanok
+    \uses{lem:qca_kronecker_embedding_supports}
+    Let $\alpha,\beta$ be finite nonempty alphabets. For each finite region
+    $\Lambda\subset\mathbb Z$, identifying configurations on $\alpha\times\beta$
+    with pairs of configurations on $\alpha$ and $\beta$ induces star-algebra
+    embeddings $A\mapsto A\otimes I$ and $B\mapsto I\otimes B$ from the local
+    algebras on $\alpha$ and $\beta$ into the local algebra on
+    $\alpha\times\beta$. These commute with local inclusions and are isometric
+    on simple finite-dimensional $C^*$-algebras, hence extend uniquely to
+    unital star-homomorphisms
+    \begin{align}
+        \iota_L
+         & : \mathcal A(\alpha) \longrightarrow \mathcal A(\alpha\times\beta),
+         & \iota_R
+         & : \mathcal A(\beta) \longrightarrow \mathcal A(\alpha\times\beta).
+        \label{eq:qca_stack_embeddings}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Injectivity and commutation of stacked-chain embeddings]
+    \label{lem:qca_stacked_chain_embeddings_properties}
+    \lean{SpinChain.stackLeftHom_injective,SpinChain.stackRightHom_injective,
+        SpinChain.commute_stackLeftHom_stackRightHom}
+    \leanok
+    \uses{def:qca_stacked_chain_embeddings}
+    The layer embeddings $\iota_L$ and $\iota_R$ of
+    Definition~\ref{def:qca_stacked_chain_embeddings} are injective, and every
+    observable in the first layer commutes with every observable in the second
+    layer:
+    \begin{align}
+        \iota_L(x)\,\iota_R(y) & = \iota_R(y)\,\iota_L(x)
+        \qquad\bigl(x\in\mathcal A(\alpha),\;y\in\mathcal A(\beta)\bigr).
+        \label{eq:qca_stack_commute}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Every unital star-homomorphism between finite-dimensional complex matrix
+    algebras is isometric, so the algebraic lifts of $A\mapsto A\otimes I$ and
+    $B\mapsto I\otimes B$ are isometries; by density of the algebraic local
+    subalgebra, $\iota_L$ and $\iota_R$ are isometries and therefore injective.
+    On local observables supported on $\Lambda$ and $\Gamma$, passing to
+    $\Lambda\cup\Gamma$ reduces (\ref{eq:qca_stack_commute}) to the Kronecker
+    identity $(A\otimes I)(I\otimes B)=A\otimes B=(I\otimes B)(A\otimes I)$,
+    and continuity of $\iota_L,\iota_R$ extends the relation to the full
+    quasi-local algebras.
+\end{proof}
+
+\begin{definition}[Tensor-product automorphism on a stacked chain]
+    \label{def:qca_tensor_automorphism}
+    \lean{SpinChain.tensorAutomorphism}
+    \leanok
+    \uses{def:qca_stacked_chain_embeddings,def:qca_finite_propagation,
+        def:qca_compatible_local_automorphism,
+        def:qca_compatible_quasi_local_equiv}
+    Let $\omega_1\in\operatorname{Aut}(\mathcal A(\alpha))$ and
+    $\omega_2\in\operatorname{Aut}(\mathcal A(\beta))$ have finite forward
+    propagation. Choosing a common propagation neighborhood $N=N_1\cup N_2$,
+    the local Kronecker products of the local restrictions of $\omega_1$ and
+    $\omega_2$ (and of their inverses on $-N$) form a norm-preserving
+    compatible local automorphism family on $\mathcal A(\alpha\times\beta)$,
+    whose quasi-local extension defines the \emph{tensor-product automorphism}
+    $\omega_1\otimes\omega_2\in\operatorname{Aut}(\mathcal A(\alpha\times\beta))$.
+\end{definition}
+
+\begin{lemma}[Uniqueness, layer action, and propagation of tensor products]
+    \label{lem:qca_tensor_automorphism_properties}
+    \lean{SpinChain.tensorAutomorphism_unique,
+        SpinChain.tensorAutomorphism_stackLeftHom,
+        SpinChain.tensorAutomorphism_stackRightHom,
+        SpinChain.tensorAutomorphism_propagatesWithin,
+        SpinChain.HasFinitePropagation.tensor}
+    \leanok
+    \uses{def:qca_tensor_automorphism,
+        lem:qca_stacked_chain_embeddings_properties}
+    Let $\omega_1\in\operatorname{Aut}(\mathcal A(\alpha))$ and
+    $\omega_2\in\operatorname{Aut}(\mathcal A(\beta))$ have finite forward
+    propagation.
+    \begin{enumerate}
+        \item Two star-automorphisms of $\mathcal A(\alpha\times\beta)$ that
+              agree on $\iota_L(\mathcal A(\alpha))$ and
+              $\iota_R(\mathcal A(\beta))$ are equal.
+        \item For all $x\in\mathcal A(\alpha)$ and $y\in\mathcal A(\beta)$,
+              \begin{align}
+                  (\omega_1\otimes\omega_2)\bigl(\iota_L(x)\bigr)
+                   & = \iota_L\bigl(\omega_1(x)\bigr),
+                   & (\omega_1\otimes\omega_2)\bigl(\iota_R(y)\bigr)
+                   & = \iota_R\bigl(\omega_2(y)\bigr).
+                  \label{eq:qca_tensor_layer_action}
+              \end{align}
+        \item If $\omega_1$ and $\omega_2$ both propagate within a finite
+              neighborhood $N\subset\mathbb Z$, then so does
+              $\omega_1\otimes\omega_2$. In particular,
+              $\omega_1\otimes\omega_2$ has finite forward propagation.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:qca_compatible_local_propagation,
+        lem:qca_kronecker_embedding_supports}
+    For~(1), the local Kronecker factors generate the full local matrix algebra
+    on each finite region $\Lambda$, so two star-automorphisms agreeing on
+    $\iota_L$ and $\iota_R$ agree on all local observables and hence by
+    continuity on $\mathcal A(\alpha\times\beta)$. Item~(2) holds on local
+    observables by construction of the local Kronecker tensor map and extends
+    by continuity. For~(3), constructing the compatible local family on the
+    given common neighborhood $N$ yields an automorphism with the same layer
+    actions (\ref{eq:qca_tensor_layer_action}); by~(1) it equals
+    $\omega_1\otimes\omega_2$, and
+    Theorem~\ref{thm:qca_compatible_local_propagation} gives propagation within
+    $N$. Taking $N=N_1\cup N_2$ yields finite forward propagation.
+\end{proof}
+
+\begin{theorem}[Tensor-product multiplicativity of the GNVW index]
+    \label{thm:qca_gnvw_index_tensor_multiplicativity}
+    \lean{SpinChain.HasFinitePropagation.gnvwIndex_tensor}
+    \leanok
+    \uses{def:qca_canonical_gnvw_index,lem:qca_tensor_automorphism_properties}
+    Let $\omega_1\in\operatorname{Aut}(\mathcal A(\alpha))$ and
+    $\omega_2\in\operatorname{Aut}(\mathcal A(\beta))$ have finite forward
+    propagation. Then the GNVW index of the stacked-chain tensor product
+    satisfies
+    \begin{align}
+        \operatorname{ind}(\omega_1\otimes\omega_2)
+         & = \operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2).
+        \label{eq:qca_gnvw_index_tensor}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:qca_canonical_gnvw_index_characterization,
+        lem:qca_blocked_nearest_neighbor,
+        thm:qca_site_dependent_homogeneous_specialization,
+        thm:qca_site_dependent_adjacent_generation,
+        thm:qca_site_dependent_support_factors,
+        thm:qca_site_dependent_gnvw_index,
+        lem:qca_stacked_chain_embeddings_properties}
+    Choose symmetric radii $R_1,R_2\ge 0$ for $\omega_1,\omega_2$ and set
+    $B=\max(R_1,R_2)+1$. By
+    Lemma~\ref{lem:qca_tensor_automorphism_properties}(3) and
+    Lemma~\ref{lem:qca_blocked_nearest_neighbor}, the $B$-blocked automorphisms
+    $\omega_1^{[B]}$, $\omega_2^{[B]}$, and $(\omega_1\otimes\omega_2)^{[B]}$
+    all propagate within $\{-1,0,1\}$. Transporting $\iota_L$ and $\iota_R$
+    across the $B$-blocking isomorphisms and the homogeneous-to-site-dependent
+    identifications of
+    Theorem~\ref{thm:qca_site_dependent_homogeneous_specialization} produces
+    injective, elementwise commuting star-homomorphisms $j_L,j_R$ into the
+    site-dependent chain of site dimension $d_{12}(y)=|\alpha\times\beta|^B=
+        |\alpha|^B|\beta|^B=d_1(y)d_2(y)$ that intertwine the corresponding
+    nearest-neighbour automorphisms $\eta_1,\eta_2,\eta_{12}$ and satisfy
+    $\mathcal A_{\Lambda}(d_{12})=j_L(\mathcal A_{\Lambda}(d_1))\vee
+        j_R(\mathcal A_{\Lambda}(d_2))$ for every finite region $\Lambda$. On
+    $\{0,1\}$, adjacent support generation for $\eta_1$ and $\eta_2$ splits
+    \begin{align}
+        \eta_{12}\bigl(\mathcal A_{\{0,1\}}(d_{12})\bigr)
+         & = \bigl(j_L(R_1)\vee j_R(R_2)\bigr)
+        \vee \bigl(j_L(L_1)\vee j_R(L_2)\bigr),
+        \label{eq:qca_tensor_support_split}
+    \end{align}
+    identifying the embedded even support algebra of $\eta_{12}$ at $0$ with
+    the commuting join $j_L(R_1)\vee j_R(R_2)$. Since $R_1\cong
+        M_{s_1(0)}(\mathbb C)$ and $R_2\cong M_{s_2(0)}(\mathbb C)$, this join is
+    isomorphic to $M_{s_1(0)s_2(0)}(\mathbb C)$. By
+    Theorem~\ref{thm:qca_site_dependent_gnvw_index},
+    Theorem~\ref{thm:qca_site_dependent_homogeneous_specialization}, and
+    Lemma~\ref{lem:qca_canonical_gnvw_index_characterization}(1),
+    \begin{align}
+        \operatorname{ind}(\omega_1\otimes\omega_2)
+         & = \frac{s_1(0)\,s_2(0)}{d_{12}(0)}
+        = \frac{s_1(0)}{d_1(0)}\cdot\frac{s_2(0)}{d_2(0)}
+        = \operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2).
+        \label{eq:qca_tensor_dim_cancel}
+    \end{align}
+\end{proof}
