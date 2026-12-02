@@ -41,6 +41,7 @@ import TNLean.MPS.Examples.Shift
 import TNLean.MPS.Examples.SpanningSectors
 import TNLean.MPS.Examples.Spin
 import TNLean.MPS.Examples.StringOrderScalarPhase
+import TNLean.MPS.Examples.SymmetricQubitCutRank
 import TNLean.MPS.Examples.WeakHopf
 import TNLean.MPS.Examples.Weyl
 import TNLean.MPS.Examples.Wielandt

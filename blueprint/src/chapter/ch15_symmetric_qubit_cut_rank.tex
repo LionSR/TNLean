@@ -1,0 +1,62 @@
+\section{Cut rank of a symmetric qubit tensor}\label{sec:symmetric_qubit_cut_rank}
+
+A permutation-symmetric tensor of $a+b$ qubits has an amplitude $s_m$ for
+each Hamming weight $0\le m\le a+b$. Across a cut, a left word of weight $i$
+and a right word of weight $j$ have joint amplitude $s_{i+j}$. A local
+constraint on the tensor restricts the rectangular matrix of these amplitudes.
+
+\begin{definition}[Weight and contraction matrices]\label{def:symmetric_qubit_weight_matrices}
+    \lean{TNLean.FiniteHankel.weightHankel,
+        TNLean.FiniteHankel.contractionMatrix,
+        TNLean.SymmetricQubit.symmetricCutMatrix,
+        TNLean.SymmetricQubit.pairContraction}
+    \leanok
+    For a sequence $s$ over a field, put $M_{ij}=s_{i+j}$ for
+    $0\le i\le a$ and $0\le j\le b$. The physical coefficient matrix has
+    entries $s_{|x|+|y|}$ on binary words $x,y$, where $|x|$ is the number
+    of ones in $x$. For $p=(p_0,\ldots,p_k)$ define the matrix with rows
+    $i=0,\ldots,n$ by placing $p_d$ in column $i+d$ and zeros outside the
+    shifted window. For a two-site bra $f$, its contraction at a
+    spectator word $x$ is $\sum_{i,j=0}^1f_{ij}s_{|x|+i+j}$.
+\end{definition}
+
+\begin{lemma}[Rank of shifted windows]\label{lem:symmetric_qubit_shifted_windows}
+    \lean{TNLean.FiniteHankel.rank_contractionMatrix}
+    \leanok
+    \uses{def:symmetric_qubit_weight_matrices}
+    The $n+1$ shifts of a nonzero coefficient vector have full row rank.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Let $d$ be the first nonzero coefficient index. The columns
+    $d,\ldots,d+n$ give an upper triangular minor with diagonal $p_d$.
+\end{proof}
+
+\begin{theorem}[Cut rank from a local constraint]\label{thm:symmetric_qubit_cut_rank}
+    \lean{TNLean.FiniteHankel.rank_weightHankel_le_of_contraction,
+        TNLean.SymmetricQubit.rank_symmetricCutMatrix_le_of_contraction,
+        TNLean.SymmetricQubit.rank_symmetricCutMatrix_le_two_of_pairContraction}
+    \leanok
+    \uses{def:symmetric_qubit_weight_matrices}
+    Suppose $p\ne0$ and $\sum_{d=0}^k p_ds_{t+d}=0$ whenever
+    $0\le t\le a+b-k$, interpreted as $t+k\le a+b$. The weight matrix
+    and the physical coefficient matrix both have rank at most $k$.
+    In particular a two-site bra annihilating the tensor gives rank at
+    most two whenever $(f_{00},f_{01}+f_{10},f_{11})\ne0$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:symmetric_qubit_shifted_windows}
+    For $a<k$ the number of weight rows suffices. For $a\ge k$ the
+    shifted-window matrix $C$ with $a-k+1$ rows satisfies
+    \[
+        (CM)_{ij}=\sum_{d=0}^k p_d s_{i+j+d}=0,\qquad
+        \operatorname{rank}C+\operatorname{rank}M\le a+1 .
+    \]
+    Since $\operatorname{rank}C=a-k+1$, it follows that
+    $\operatorname{rank}M\le k$.
+    Pulling back the row and column indices along the Hamming weights
+    preserves the upper bound. Every admissible spectator weight occurs
+    in a binary word, so the two-site equation supplies the required
+    three-term recurrence.
+\end{proof}
