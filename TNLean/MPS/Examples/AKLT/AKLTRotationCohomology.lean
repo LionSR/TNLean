@@ -7,7 +7,7 @@ import QICLean.Representation.SO3ProjectiveCohomology
 import TNLean.MPS.Examples.AKLT.AKLTRotation
 
 /-!
-# Continuous `SO(3)` Projective Representation and SPT Phase of the AKLT Tensor
+# Continuous `SO(3)` projective representation and SPT phase of the AKLT tensor
 
 This module applies the generic `SU(2) → SO(3)` and `SU(D) → PU(D)` covering-space lifting and
 projective-sign theory from `QICLean.Representation.SO3ProjectiveCohomology` to the spin-1 AKLT
