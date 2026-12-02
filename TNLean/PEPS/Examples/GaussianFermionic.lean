@@ -8,6 +8,7 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.PEPS.Examples.GaussianFermionic
 
+import TNLean.PEPS.Examples.GaussianFermionic.ChiralGaussianChernNumber
 import TNLean.PEPS.Examples.GaussianFermionic.ChiralGaussianPEPS
 
 /-!
@@ -19,6 +20,7 @@ and Schuch 2014 (arXiv:1405.0447): real and momentum-space Majorana covariance m
 preservation under Gaussian Schur-complement contractions, the `χ = 1` chiral fiducial and
 anti-Hermitian bond covariance matrices, exact virtual determinant and `(2πℤ)²` vanishing locus,
 closed-form Bloch-sphere physical covariance, topological sign flip across the four
-time-reversal-invariant momenta, continuity at `(0, 0)`, and non-differentiability of `d_x` and
-`d_y` at `(0, 0)`.
+time-reversal-invariant momenta, continuity and non-differentiability at `(0, 0)`, exact
+stereographic Berry curvature and quantized Chern number `-1`, and gaplessness of Fréchet
+differentiable quadratic Bloch parent Hamiltonians.
 -/

@@ -600,3 +600,478 @@ vector of \cite{Wahl2014Symmetries}
     $d_y(\lambda, \cdot)$ at $(0, 0)$ would imply differentiability of
     $d_x(\lambda, \cdot)$ at $(0, 0)$, which is impossible.
 \end{proof}
+
+\section{Stereographic Berry curvature and quantized Chern number}%
+\label{sec:gfp_chern_number}
+
+On the open Brillouin square $(0, 2\pi)^2$, half-angle identities express the
+Bloch vector (\ref{eq:gfp_bloch_components}) as an exact inverse stereographic
+projection, which yields a closed-form Berry curvature and an elementary
+evaluation of the Chern number $C(\lambda) = -1$ for every
+$\lambda \in (0, 1)$~\cite{Wahl2014Symmetries}.
+
+\begin{definition}[Stereographic coordinates of the chiral Bloch vector]%
+    \label{def:gfp_stereo_coord}
+    \lean{TNLean.PEPS.chiralStereoScale,
+        TNLean.PEPS.chiralStereoCoord,
+        TNLean.PEPS.chiralStereoScale_pos}
+    \leanok
+    For $\lambda \in \R$, set the stereographic scale factor
+    \begin{align}
+        c(\lambda) = \frac{\lambda}{2(1 - \lambda)},
+        \label{eq:gfp_stereo_scale}
+    \end{align}
+    which satisfies $c(\lambda) > 0$ whenever $\lambda \in (0, 1)$. For
+    $\theta \in \R$, define the stereographic coordinate
+    \begin{align}
+        u_\lambda(\theta) = c(\lambda)\frac{\cos(\theta/2)}{\sin(\theta/2)}.
+        \label{eq:gfp_stereo_coord}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Exact stereographic representation on $(0, 2\pi)^2$]%
+    \label{lem:gfp_bloch_stereo}
+    \lean{TNLean.PEPS.chiralDetReal_eq_stereo,
+        TNLean.PEPS.chiralDetReal_pos_of_mem_Ioo,
+        TNLean.PEPS.chiralBlochDx_eq_stereo,
+        TNLean.PEPS.chiralBlochDy_eq_stereo,
+        TNLean.PEPS.chiralBlochDz_eq_stereo}
+    \leanok
+    \uses{def:gfp_virtual_matrix,def:gfp_physical_bloch,def:gfp_stereo_coord}
+    Let $\lambda < 1$ and $(k_x, k_y) \in (0, 2\pi)^2$, and abbreviate
+    $u = u_\lambda(k_x)$ and $v = u_\lambda(k_y)$. Then the virtual determinant
+    factorizes as
+    \begin{align}
+        \Delta(\lambda, k_x, k_y)
+        = 16(1 - \lambda)^2 \sin^2(k_x/2)\sin^2(k_y/2)\bigl(1 + u^2 + v^2\bigr) > 0,
+        \label{eq:gfp_det_stereo}
+    \end{align}
+    and the three Bloch components (\ref{eq:gfp_bloch_components}) satisfy
+    \begin{align}
+        d_x(\lambda, k_x, k_y) & = \frac{-2u}{1 + u^2 + v^2}, \notag    \\
+        d_y(\lambda, k_x, k_y) & = \frac{2v}{1 + u^2 + v^2}, \notag     \\
+        d_z(\lambda, k_x, k_y) & = \frac{1 - u^2 - v^2}{1 + u^2 + v^2}.
+        \label{eq:gfp_bloch_stereo}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:gfp_virtual_matrix,def:gfp_physical_bloch,def:gfp_stereo_coord}
+    Since $k_x/2, k_y/2 \in (0, \pi)$, both $\sin(k_x/2)$ and $\sin(k_y/2)$
+    are strictly positive. Applying the half-angle identities
+    $1 - \cos\theta = 2\sin^2(\theta/2)$,
+    $\sin\theta = 2\sin(\theta/2)\cos(\theta/2)$, and
+    \begin{align}
+        1 - \cos k_x \cos k_y
+        = 2\sin^2(k_x/2)\cos^2(k_y/2) + 2\sin^2(k_y/2)\cos^2(k_x/2)
+        \notag
+    \end{align}
+    to (\ref{eq:gfp_det_real}) and substituting (\ref{eq:gfp_stereo_scale}) and
+    (\ref{eq:gfp_stereo_coord}) gives (\ref{eq:gfp_det_stereo}), which is
+    strictly positive because $1 - \lambda > 0$ and $1 + u^2 + v^2 > 0$.
+    Dividing the numerators of (\ref{eq:gfp_bloch_components}) by
+    (\ref{eq:gfp_det_stereo}) gives the formulas for $d_x$ and $d_z$ in
+    (\ref{eq:gfp_bloch_stereo}), and the reflection symmetry
+    $d_y(\lambda, k_x, k_y) = -d_x(\lambda, k_y, k_x)$ gives the formula for
+    $d_y$.
+\end{proof}
+
+\begin{lemma}[Partial derivatives of the Bloch vector on $(0, 2\pi)^2$]%
+    \label{lem:gfp_bloch_partial_derivs}
+    \lean{TNLean.PEPS.hasDerivAt_chiralStereoCoord,
+        TNLean.PEPS.chiralStereoCoord_deriv_eq_quad,
+        TNLean.PEPS.hasDerivAt_chiralBloch_kx,
+        TNLean.PEPS.hasDerivAt_chiralBloch_ky}
+    \leanok
+    \uses{def:gfp_physical_bloch,def:gfp_stereo_coord}
+    For every $\lambda \in \R$ and $\theta \in (0, 2\pi)$, the stereographic
+    coordinate (\ref{eq:gfp_stereo_coord}) is differentiable at $\theta$ with
+    \begin{align}
+        u_\lambda'(\theta) = -\frac{c(\lambda)}{2\sin^2(\theta/2)},
+        \label{eq:gfp_stereo_deriv}
+    \end{align}
+    and for $\lambda \in (0, 1)$,
+    \begin{align}
+        \frac{c(\lambda)}{2\sin^2(\theta/2)}
+        = \frac{c(\lambda)^2 + u_\lambda(\theta)^2}{2c(\lambda)}.
+        \label{eq:gfp_stereo_deriv_quad}
+    \end{align}
+    For $\lambda < 1$ and $(k_x, k_y) \in (0, 2\pi)^2$, writing
+    $u = u_\lambda(k_x)$, $v = u_\lambda(k_y)$, and $R = 1 + u^2 + v^2$, the
+    Bloch components have partial derivatives
+    \begin{align}
+        \partial_{k_x}(d_x, d_y, d_z)
+         & = \frac{u_\lambda'(k_x)}{R^2}
+        \bigl(2(u^2 - v^2 - 1),\, -4uv,\, -4u\bigr), \notag \\
+        \partial_{k_y}(d_x, d_y, d_z)
+         & = \frac{u_\lambda'(k_y)}{R^2}
+        \bigl(4uv,\, 2(1 + u^2 - v^2),\, -4v\bigr).
+        \label{eq:gfp_bloch_partials}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:gfp_stereo_coord,lem:gfp_bloch_stereo}
+    Since $\sin(\theta/2) > 0$ on $(0, 2\pi)$, the quotient rule together with
+    $\sin^2(\theta/2) + \cos^2(\theta/2) = 1$ yields (\ref{eq:gfp_stereo_deriv})
+    and (\ref{eq:gfp_stereo_deriv_quad}). Because $(0, 2\pi)$ is open,
+    Lemma~\ref{lem:gfp_bloch_stereo} agrees with $\hat{d}(\lambda, \cdot, k_y)$
+    on a neighborhood of $k_x$; differentiating the rational functions
+    (\ref{eq:gfp_bloch_stereo}) in $u$ and applying the chain rule with
+    (\ref{eq:gfp_stereo_deriv}) gives the first line of
+    (\ref{eq:gfp_bloch_partials}). The reflection identities
+    $d_x(\lambda, k_x, t) = -d_y(\lambda, t, k_x)$,
+    $d_y(\lambda, k_x, t) = -d_x(\lambda, t, k_x)$, and
+    $d_z(\lambda, k_x, t) = d_z(\lambda, t, k_x)$ convert the $k_x$-derivatives
+    at $(k_y, k_x)$ into the $k_y$-derivatives in (\ref{eq:gfp_bloch_partials}).
+\end{proof}
+
+\begin{definition}[Berry curvature and Chern number]%
+    \label{def:gfp_berry_chern}
+    \lean{TNLean.PEPS.chiralBerryCurvature,
+        TNLean.PEPS.chiralChernNumber}
+    \leanok
+    \uses{def:gfp_physical_bloch}
+    For $\lambda, k_x, k_y \in \R$, the \emph{Berry curvature} of the Bloch
+    vector $\hat{d}(\lambda, k) = (d_x, d_y, d_z)(\lambda, k)$ is
+    \begin{align}
+        \Omega_\lambda(k_x, k_y)
+        = \frac{1}{2}\, \hat{d}(\lambda, k) \cdot
+        \bigl(\partial_{k_x}\hat{d}(\lambda, k) \times
+        \partial_{k_y}\hat{d}(\lambda, k)\bigr),
+        \label{eq:gfp_berry_def}
+    \end{align}
+    and the \emph{Chern number} is the normalized Brillouin-zone integral
+    \cite[Eq.~(17)]{Wahl2014Symmetries}
+    \begin{align}
+        C(\lambda)
+        = \frac{1}{2\pi} \int_0^{2\pi} \left(
+        \int_0^{2\pi} \Omega_\lambda(k_x, k_y)\,dk_y\right) dk_x.
+        \label{eq:gfp_chern_def}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Closed form, symmetries, uniform bound, and integrability of the Berry curvature]%
+    \label{lem:gfp_berry_properties}
+    \lean{TNLean.PEPS.chiralBerryCurvature_eq_stereo,
+        TNLean.PEPS.chiralBerryCurvature_neg,
+        TNLean.PEPS.chiralBerryCurvature_abs_le,
+        TNLean.PEPS.chiralBerryCurvature_swap,
+        TNLean.PEPS.chiralBerryCurvature_periodic_left,
+        TNLean.PEPS.chiralBerryCurvature_periodic_right,
+        TNLean.PEPS.chiralBerryCurvature_continuousOn_Ioo,
+        TNLean.PEPS.chiralBerryCurvature_integrableOn_Ioo,
+        TNLean.PEPS.chiralBerryCurvature_intervalIntegrable_ky}
+    \leanok
+    \uses{def:gfp_stereo_coord,def:gfp_berry_chern}
+    Let $\lambda \in \R$.
+    \begin{enumerate}
+        \item For every $(k_x, k_y) \in \R^2$, the Berry curvature satisfies
+              the reflection symmetry
+              $\Omega_\lambda(k_x, k_y) = \Omega_\lambda(k_y, k_x)$ and is
+              $2\pi$-periodic in both $k_x$ and $k_y$.
+        \item For $\lambda < 1$ and $(k_x, k_y) \in (0, 2\pi)^2$,
+              \begin{align}
+                  \Omega_\lambda(k_x, k_y)
+                  = -\frac{2}{\bigl(1 + u_\lambda(k_x)^2 + u_\lambda(k_y)^2\bigr)^2}\,
+                  u_\lambda'(k_x)\, u_\lambda'(k_y),
+                  \label{eq:gfp_berry_stereo}
+              \end{align}
+              and $(k_x, k_y) \mapsto \Omega_\lambda(k_x, k_y)$ is continuous
+              on $(0, 2\pi)^2$.
+        \item For every $\lambda \in (0, 1)$ and $(k_x, k_y) \in (0, 2\pi)^2$,
+              \begin{align}
+                  \Omega_\lambda(k_x, k_y) < 0,
+                  \qquad
+                  \lvert \Omega_\lambda(k_x, k_y) \rvert
+                  \le \frac{\bigl(c(\lambda)^2 + 1\bigr)^2}{2c(\lambda)^2}.
+                  \label{eq:gfp_berry_bound}
+              \end{align}
+              Consequently, $\Omega_\lambda$ is integrable on $(0, 2\pi)^2$
+              with respect to two-dimensional Lebesgue measure, and for every
+              $k_x \in (0, 2\pi)$ the section
+              $k_y \mapsto \Omega_\lambda(k_x, k_y)$ is interval-integrable on
+              $[0, 2\pi]$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:gfp_stereo_coord,def:gfp_berry_chern,lem:gfp_bloch_stereo,lem:gfp_bloch_partial_derivs}
+    The coordinate reflection
+    $(d_x, d_y, d_z)(k_x, k_y) = (-d_y, -d_x, d_z)(k_y, k_x)$ reverses both the
+    Bloch-frame orientation and the order of partial derivatives in
+    (\ref{eq:gfp_berry_def}), giving
+    $\Omega_\lambda(k_x, k_y) = \Omega_\lambda(k_y, k_x)$. Since $\sin$ and
+    $\cos$ are $2\pi$-periodic, shifting $k_x \mapsto k_x + 2\pi$ preserves
+    $d_x, d_y, d_z$ and their derivatives, giving $2\pi$-periodicity in $k_x$
+    and, via the reflection symmetry, in $k_y$.
+
+    For $\lambda < 1$ and $(k_x, k_y) \in (0, 2\pi)^2$, substituting
+    (\ref{eq:gfp_bloch_stereo}) and (\ref{eq:gfp_bloch_partials}) from
+    Lemmas~\ref{lem:gfp_bloch_stereo} and~\ref{lem:gfp_bloch_partial_derivs}
+    into (\ref{eq:gfp_berry_def}) and simplifying the rational triple product
+    produces (\ref{eq:gfp_berry_stereo}), which is continuous on $(0, 2\pi)^2$.
+    When $\lambda \in (0, 1)$, we have $c(\lambda) > 0$, so both
+    $u_\lambda'(k_x)$ and $u_\lambda'(k_y)$ are strictly negative and
+    (\ref{eq:gfp_berry_stereo}) is strictly negative. Substituting
+    (\ref{eq:gfp_stereo_deriv_quad}) rewrites
+    \begin{align}
+        \lvert \Omega_\lambda(k_x, k_y) \rvert
+        = \frac{\bigl(c(\lambda)^2 + u^2\bigr)\bigl(c(\lambda)^2 + v^2\bigr)}
+        {2c(\lambda)^2 \bigl(1 + u^2 + v^2\bigr)^2},
+        \notag
+    \end{align}
+    and the inequalities
+    $c(\lambda)^2 + u^2 \le (c(\lambda)^2 + 1)(1 + u^2 + v^2)$ and
+    $c(\lambda)^2 + v^2 \le (c(\lambda)^2 + 1)(1 + u^2 + v^2)$ establish
+    (\ref{eq:gfp_berry_bound}). Because $(0, 2\pi)^2$ and $(0, 2\pi)$ have
+    finite Lebesgue measure, continuity together with the uniform bound
+    (\ref{eq:gfp_berry_bound}) yields both two-dimensional integrability on
+    $(0, 2\pi)^2$ and interval integrability in $k_y$ on $[0, 2\pi]$.
+\end{proof}
+
+\begin{lemma}[Exact inner momentum integral of the Berry curvature]%
+    \label{lem:gfp_berry_inner_integral}
+    \lean{TNLean.PEPS.chiralBerryCurvature_inner_integral}
+    \leanok
+    \uses{def:gfp_stereo_coord,def:gfp_berry_chern}
+    For every $\lambda \in (0, 1)$ and $k_x \in (0, 2\pi)$,
+    \begin{align}
+        \int_0^{2\pi} \Omega_\lambda(k_x, k_y)\,dk_y
+        = \frac{\pi\, u_\lambda'(k_x)}
+        {\bigl(1 + u_\lambda(k_x)^2\bigr)\sqrt{1 + u_\lambda(k_x)^2}}.
+        \label{eq:gfp_inner_integral}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:gfp_stereo_coord,lem:gfp_bloch_partial_derivs,lem:gfp_berry_properties}
+    Fix $k_x \in (0, 2\pi)$ and set $u = u_\lambda(k_x)$,
+    $a = \sqrt{1 + u^2} > 0$, and $K = -u_\lambda'(k_x) > 0$. Consider the
+    primitive on $(0, 2\pi)$ given by
+    \begin{align}
+        F(k_y)
+        = K\left(\frac{v}{a^2(a^2 + v^2)} + \frac{1}{a^3}\arctan\frac{v}{a}\right),
+        \qquad v = u_\lambda(k_y).
+        \notag
+    \end{align}
+    Direct differentiation in $v$ gives
+    $\frac{d}{dv}\bigl(\frac{v}{a^2(a^2 + v^2)} + \frac{1}{a^3}\arctan\frac{v}{a}\bigr) = \frac{2}{(a^2 + v^2)^2}$.
+    By the chain rule (Lemma~\ref{lem:gfp_bloch_partial_derivs}) and
+    (\ref{eq:gfp_berry_stereo}), $F'(k_y) = \Omega_\lambda(k_x, k_y)$ for every
+    $k_y \in (0, 2\pi)$. As $k_y \to 0^+$ we have $u_\lambda(k_y) \to +\infty$,
+    and by $u_\lambda(2\pi - \theta) = -u_\lambda(\theta)$ we have
+    $u_\lambda(k_y) \to -\infty$ as $k_y \to (2\pi)^-$. Hence
+    $\lim_{k_y \to 0^+} F(k_y) = K\pi/(2a^3)$ and
+    $\lim_{k_y \to (2\pi)^-} F(k_y) = -K\pi/(2a^3)$. Since
+    $k_y \mapsto \Omega_\lambda(k_x, k_y)$ is interval-integrable on $[0, 2\pi]$
+    by Lemma~\ref{lem:gfp_berry_properties}, the fundamental theorem of
+    calculus yields
+    $\int_0^{2\pi} \Omega_\lambda(k_x, k_y)\,dk_y = -K\pi/a^3$, which equals
+    (\ref{eq:gfp_inner_integral}) using $a^3 = (1 + u^2)\sqrt{1 + u^2}$.
+\end{proof}
+
+\begin{theorem}[Quantized Chern number of the chiral Gaussian PEPS]%
+    \label{thm:gfp_chern_number}
+    \lean{TNLean.PEPS.chiralBerryCurvature_iteratedIntegral,
+        TNLean.PEPS.chiralChernNumber_eq_neg_one,
+        TNLean.PEPS.chiralChernNumber_brillouinZone,
+        TNLean.PEPS.chiralChernNumber_prodIntegral}
+    \leanok
+    \uses{def:gfp_berry_chern}
+    For every parameter $\lambda \in (0, 1)$, the Berry curvature integrates to
+    $-2\pi$ and the Chern number (\ref{eq:gfp_chern_def}) is quantized to $-1$
+    independently of $\lambda$~\cite{Wahl2014Symmetries}:
+    \begin{align}
+        C(\lambda)
+        = \frac{1}{2\pi}\int_0^{2\pi}\!\int_0^{2\pi}
+        \Omega_\lambda(k_x, k_y)\,dk_y\,dk_x
+        = \frac{1}{2\pi}\int_{-\pi}^{\pi}\!\int_{-\pi}^{\pi}
+        \Omega_\lambda(k_x, k_y)\,dk_y\,dk_x
+        = \frac{1}{2\pi}\int_{(0, 2\pi)^2}
+        \Omega_\lambda(k_x, k_y)\,d(k_x, k_y)
+        = -1.
+        \label{eq:gfp_chern_neg_one}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:gfp_stereo_coord,def:gfp_berry_chern,lem:gfp_bloch_partial_derivs,lem:gfp_berry_properties,lem:gfp_berry_inner_integral}
+    Set $G(k_x) = \pi u_\lambda(k_x)/\sqrt{1 + u_\lambda(k_x)^2}$ for
+    $k_x \in (0, 2\pi)$. Differentiating $t \mapsto \pi t / \sqrt{1 + t^2}$
+    yields $\pi / ((1 + t^2)\sqrt{1 + t^2})$, so the chain rule
+    (Lemma~\ref{lem:gfp_bloch_partial_derivs}) and
+    Lemma~\ref{lem:gfp_berry_inner_integral} give
+    $G'(k_x) = \int_0^{2\pi} \Omega_\lambda(k_x, k_y)\,dk_y$ on $(0, 2\pi)$.
+    By Lemma~\ref{lem:gfp_berry_properties} and Fubini's theorem, the inner
+    integral is interval-integrable on $[0, 2\pi]$. Since
+    $u_\lambda(k_x) \to +\infty$ as $k_x \to 0^+$ and
+    $u_\lambda(k_x) \to -\infty$ as $k_x \to (2\pi)^-$, we obtain
+    $\lim_{k_x \to 0^+} G(k_x) = \pi$ and
+    $\lim_{k_x \to (2\pi)^-} G(k_x) = -\pi$. Applying the fundamental theorem
+    of calculus gives
+    \begin{align}
+        \int_0^{2\pi}\!\int_0^{2\pi} \Omega_\lambda(k_x, k_y)\,dk_y\,dk_x
+        = (-\pi) - \pi = -2\pi,
+        \notag
+    \end{align}
+    and dividing by $2\pi$ yields $C(\lambda) = -1$. By the $2\pi$-periodicity
+    of $\Omega_\lambda$ in both coordinates
+    (Lemma~\ref{lem:gfp_berry_properties}), shifting both intervals from
+    $[-\pi, \pi]$ to $[0, 2\pi]$ leaves the iterated integral unchanged.
+    Finally, Fubini's theorem applied to the integrable function
+    $\Omega_\lambda$ on $(0, 2\pi)^2$ (Lemma~\ref{lem:gfp_berry_properties})
+    identifies the two-dimensional product-measure integral with the iterated
+    integral, completing (\ref{eq:gfp_chern_neg_one}).
+\end{proof}
+
+\section{Gaplessness of quadratic Bloch parent Hamiltonians}%
+\label{sec:gfp_gapless_parent}
+
+The non-differentiability of the Bloch vector at $k = (0, 0)$
+(Theorem~\ref{thm:gfp_non_differentiability}) obstructs the existence of a
+gapped, momentum-space differentiable quadratic Bloch parent Hamiltonian for
+the chiral Gaussian fermionic PEPS~\cite{Wahl2014Symmetries}.
+
+\begin{definition}[Quadratic Bloch parent Hamiltonian]%
+    \label{def:gfp_bloch_parent_ham}
+    \lean{TNLean.PEPS.blochHamiltonian,
+        TNLean.PEPS.chiralBlochParentHam}
+    \leanok
+    \uses{def:gfp_physical_bloch}
+    For $(d_x, d_y, d_z) \in \R^3$, the traceless two-band Pauli--Bloch matrix
+    is
+    \begin{align}
+        H_{\mathrm{Bloch}}(d_x, d_y, d_z)
+        = d_x \sigma_x + d_y \sigma_y + d_z \sigma_z
+        = \begin{pmatrix}
+              d_z         & d_x - i d_y \\
+              d_x + i d_y & -d_z
+          \end{pmatrix}.
+        \label{eq:gfp_bloch_ham}
+    \end{align}
+    Given a real dispersion $\varepsilon : \R^2 \to \R$ and parameter
+    $\lambda \in \R$, the associated \emph{quadratic Bloch parent Hamiltonian}
+    of the chiral Gaussian PEPS at momentum $k = (k_x, k_y)$ is
+    \begin{align}
+        H_\lambda(\varepsilon; k)
+        = \varepsilon(k)\,
+        H_{\mathrm{Bloch}}\bigl(d_x(\lambda, k), d_y(\lambda, k),
+        d_z(\lambda, k)\bigr).
+        \label{eq:gfp_parent_ham}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Hermiticity, tracelessness, and band dispersion]%
+    \label{lem:gfp_bloch_parent_algebra}
+    \lean{TNLean.PEPS.blochHamiltonian_isHermitian,
+        TNLean.PEPS.blochHamiltonian_sq,
+        TNLean.PEPS.blochHamiltonian_trace,
+        TNLean.PEPS.chiralBlochParentHam_isHermitian,
+        TNLean.PEPS.chiralBlochParentHam_sq}
+    \leanok
+    \uses{def:gfp_bloch_parent_ham}
+    For every $(d_x, d_y, d_z) \in \R^3$, $H_{\mathrm{Bloch}}(d_x, d_y, d_z)$
+    is Hermitian, traceless, and satisfies
+    $H_{\mathrm{Bloch}}(d_x, d_y, d_z)^2 = (d_x^2 + d_y^2 + d_z^2)\Id$.
+    Consequently, for every $\varepsilon : \R^2 \to \R$, $\lambda \in \R$, and
+    $k \in \R^2$, the parent Hamiltonian (\ref{eq:gfp_parent_ham}) is
+    Hermitian and satisfies
+    \begin{align}
+        H_\lambda(\varepsilon; k)^2 = \varepsilon(k)^2 \Id,
+        \label{eq:gfp_parent_ham_sq}
+    \end{align}
+    so its two single-particle bands are $\pm \lvert \varepsilon(k) \rvert$
+    with spectral gap $2\lvert \varepsilon(k) \rvert$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:gfp_bloch_parent_ham,thm:gfp_bloch_closed_form}
+    Entrywise evaluation of (\ref{eq:gfp_bloch_ham}) gives
+    $H_{\mathrm{Bloch}}^\dagger = H_{\mathrm{Bloch}}$,
+    $\tr H_{\mathrm{Bloch}} = 0$, and
+    $H_{\mathrm{Bloch}}^2 = (d_x^2 + d_y^2 + d_z^2)\Id$. Scaling by the real
+    number $\varepsilon(k)$ preserves Hermiticity, and substituting the
+    unit-sphere identity $d_x^2 + d_y^2 + d_z^2 = 1$ from
+    Theorem~\ref{thm:gfp_bloch_closed_form} gives (\ref{eq:gfp_parent_ham_sq}).
+\end{proof}
+
+\begin{theorem}[Gaplessness no-go for differentiable quadratic Bloch parent Hamiltonians]%
+    \label{thm:gfp_gapless_parent_nogo}
+    \lean{TNLean.PEPS.chiralBlochDx_mul_differentiableAt_zero_imp,
+        TNLean.PEPS.chiralBlochParentHam_gapless_at_zero_of_entrywise,
+        TNLean.PEPS.chiralBlochParentHam_gapless_at_zero,
+        TNLean.PEPS.chiralBlochParentHam_add_scalar_gapless_at_zero}
+    \leanok
+    \uses{def:gfp_physical_bloch,def:gfp_bloch_parent_ham}
+    Let $\lambda \in (0, 1)$ and $\varepsilon : \R^2 \to \R$.
+    \begin{enumerate}
+        \item If $\varepsilon$ is continuous at $(0, 0)$ and
+              $k \mapsto \varepsilon(k) d_x(\lambda, k)$ is Fr\'echet
+              differentiable at $(0, 0)$, then $\varepsilon(0, 0) = 0$.
+        \item Without any a priori regularity assumption on $\varepsilon$, if
+              every matrix entry of $H_\lambda(\varepsilon; \cdot)$ is
+              Fr\'echet differentiable at $(0, 0)$ (in particular, if
+              $H_\lambda(\varepsilon; \cdot)$ is Fr\'echet differentiable at
+              $(0, 0)$), then $\varepsilon(0, 0) = 0$.
+        \item For any scalar shift $\mu : \R^2 \to \R$, if
+              $k \mapsto \mu(k)\Id + H_\lambda(\varepsilon; k)$ is Fr\'echet
+              differentiable at $(0, 0)$, then $\varepsilon(0, 0) = 0$.
+    \end{enumerate}
+    In every case the single-particle gap $2\lvert \varepsilon(0, 0) \rvert$
+    vanishes at $k = (0, 0)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{cor:gfp_trim_sign_flip,lem:gfp_bloch_continuity,thm:gfp_non_differentiability,def:gfp_bloch_parent_ham}
+    Suppose first that $\varepsilon$ is continuous at $(0, 0)$ with
+    $\varepsilon(0, 0) \ne 0$, and that $k \mapsto \varepsilon(k) g(k)$ has
+    Fr\'echet derivative $L$ at $(0, 0)$ for a function $g$ with $g(0, 0) = 0$.
+    On a neighborhood of $(0, 0)$ where $\varepsilon(k) \ne 0$,
+    \begin{align}
+        g(k) - \varepsilon(0, 0)^{-1} L(k)
+        = \varepsilon(k)^{-1}\bigl(\varepsilon(k) g(k) - L(k)\bigr)
+        + \bigl(\varepsilon(k)^{-1} - \varepsilon(0, 0)^{-1}\bigr) L(k)
+        = o(\lVert k \rVert),
+        \notag
+    \end{align}
+    so $g$ is Fr\'echet differentiable at $(0, 0)$. Applying this to
+    $g(k) = d_x(\lambda, k)$, which vanishes at $(0, 0)$ by
+    Corollary~\ref{cor:gfp_trim_sign_flip}, contradicts
+    Theorem~\ref{thm:gfp_non_differentiability} and proves~(1).
+
+    Next, suppose $k \mapsto \varepsilon(k) d_z(\lambda, k)$ and
+    $k \mapsto \varepsilon(k) d_x(\lambda, k)$ are Fr\'echet differentiable at
+    $(0, 0)$. Then $\varepsilon d_z$ is continuous at $(0, 0)$. By
+    Corollary~\ref{cor:gfp_trim_sign_flip} and
+    Lemma~\ref{lem:gfp_bloch_continuity}, $d_z(\lambda, \cdot)$ is continuous
+    at $(0, 0)$ with $d_z(\lambda, 0, 0) = -1 \ne 0$, so
+    $\varepsilon = (\varepsilon d_z)/d_z$ on a neighborhood of $(0, 0)$ is
+    automatically continuous at $(0, 0)$; part~(1) then yields
+    $\varepsilon(0, 0) = 0$. For entrywise differentiability of
+    $H_\lambda(\varepsilon; \cdot)$ (and hence for Fr\'echet differentiability
+    of $H_\lambda(\varepsilon; \cdot)$, since coordinate projections are
+    continuous $\R$-linear maps), taking the real parts of the $(0, 0)$ and
+    $(0, 1)$ entries extracts $\varepsilon d_z$ and $\varepsilon d_x$, proving
+    (2). For $H_\mu(k) = \mu(k)\Id + H_\lambda(\varepsilon; k)$, the real parts
+    $\frac{1}{2}\re\bigl((H_\mu)_{00} - (H_\mu)_{11}\bigr) = \varepsilon d_z$
+    and $\re\bigl((H_\mu)_{01}\bigr) = \varepsilon d_x$ are Fr\'echet
+    differentiable at $(0, 0)$, proving~(3).
+\end{proof}
+
+\begin{corollary}[Non-differentiability of the gapped flat-band parent Hamiltonian]%
+    \label{cor:gfp_flat_band_nondiff}
+    \lean{TNLean.PEPS.chiralFlatBandHam_not_differentiableAt_zero}
+    \leanok
+    \uses{def:gfp_bloch_parent_ham}
+    For every $\lambda \in (0, 1)$, the gapped flat-band parent Hamiltonian
+    $H_\lambda(1; \cdot)$ ($\varepsilon \equiv 1$, spectral gap $2$) is not
+    Fr\'echet differentiable at $(0, 0)$~\cite[Section~II.A]{Wahl2014Symmetries}.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:gfp_gapless_parent_nogo}
+    If $H_\lambda(1; \cdot)$ were Fr\'echet differentiable at $(0, 0)$,
+    Theorem~\ref{thm:gfp_gapless_parent_nogo} would yield $1 = 0$, a
+    contradiction.
+\end{proof}
