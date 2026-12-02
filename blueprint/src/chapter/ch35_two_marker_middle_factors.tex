@@ -45,7 +45,7 @@ and the left slices by $m$.
 
 \begin{definition}[Crossing words and ordinary run lengths]
     \label{def:two_marker_middle_index}
-    \lean{TNLean.MPS.AreaLaw.TwoMarkerMiddleIndex}
+    \lean{WordMultiplicity.TwoMarkerMiddleIndex}
     \leanok
     For nonnegative integers $r,i,j,u,v$, let $\mathcal I_{r,i,j}^{u,v}$ consist
     of pairs $(w,g)$ with
@@ -61,7 +61,7 @@ and the left slices by $m$.
 
 \begin{definition}[Ordered middle product]
     \label{def:two_marker_middle_product}
-    \lean{TNLean.MPS.AreaLaw.twoMarkerMiddleFactor}
+    \lean{WordMultiplicity.twoMarkerMiddleFactor}
     \leanok
     \uses{def:two_marker_middle_index}
     Let $A$ be an element of a monoid, and let $U_0,\ldots,U_{u-1}$ and
@@ -79,7 +79,7 @@ and the left slices by $m$.
 
 \begin{definition}[Two distinguished frequencies]
     \label{def:two_marker_coefficient}
-    \lean{TNLean.MPS.AreaLaw.twoMarkerCoefficient}
+    \lean{WordMultiplicity.twoMarkerCoefficient}
     \leanok
     Let $D,U,V$ belong to a semiring. With two central formal variables $x,y$,
     define
@@ -93,7 +93,7 @@ and the left slices by $m$.
 
 \begin{lemma}[Operator blocks of sums and tensor products]
     \label{thm:two_marker_block_identities}
-    \lean{TNLean.MPS.AreaLaw.operatorBlock_sum,TNLean.MPS.AreaLaw.operatorBlock_kronecker_eq_smul}
+    \lean{Matrix.operatorBlock_sum,Matrix.operatorBlock_kronecker_eq_smul}
     \leanok
     For a finite family of matrices $M_\alpha$ indexed by $m\times n$, and
     matrices $E$ and $W$ indexed by $m$ and $n$, respectively,
@@ -111,7 +111,7 @@ and the left slices by $m$.
 
 \begin{lemma}[A common prescribed middle family through a degree bound]
     \label{thm:two_marker_common_middle}
-    \lean{TNLean.MPS.AreaLaw.exists_sum_twoMarkerCoefficient_decomposition}
+    \lean{Matrix.exists_sum_twoMarkerCoefficient_decomposition}
     \leanok
     \uses{def:two_marker_middle_index,def:two_marker_middle_product,def:two_marker_coefficient}
     Let $m,n$ be finite sets. Choose complex matrices $E,E_s^U,E_t^V$ indexed
@@ -162,7 +162,7 @@ and the left slices by $m$.
 
 \begin{lemma}[Number of prescribed middle factors]
     \label{thm:two_marker_middle_cardinality}
-    \lean{TNLean.MPS.AreaLaw.card_twoMarkerMiddleIndex_square_le}
+    \lean{WordMultiplicity.card_twoMarkerMiddleIndex_square_le}
     \leanok
     \uses{def:two_marker_middle_index}
     For all nonnegative integers $r,i,j,q$,

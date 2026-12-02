@@ -4,7 +4,6 @@
 # directory not listed here has ceiling 0.  The ceilings may only fall: lower
 # them with `python3 scripts/check_small_lean_modules.py --write`, and when a
 # small module moves to another directory, move its ceiling with it.
-Algebra                 1
 MPS                     1
 MPS/AreaLaw             62
 MPS/CanonicalForm       15

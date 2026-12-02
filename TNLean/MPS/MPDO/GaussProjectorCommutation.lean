@@ -23,10 +23,11 @@ projectors commute by disjoint support, adjacent overlap yields Seifnashri's rat
 (`arXiv:2502.20257`, line 3649) and equivalence with `F = 1`, and unitary phase regauging commutes
 iff the anomaly class vanishes in `H³(G, ℂˣ)` (equivalently `H³(G, U(1))`). The wrapped `N = 2`
 periodic chain is analyzed in `TNLean/MPS/MPDO/GaussProjectorCommutationTwo.lean` (extending all
-forward sufficiency implications to `N ≥ 2`) and
-`TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples.lean` (refuting the `N ≥ 3`
-commuting-projector converses, the wrapped eight-associator converse, and the unrestricted
-phase-regauging converse in `H³` at `N = 2`, so `N ≥ 3` is sharp for those equivalences).
+forward sufficiency implications to `N ≥ 2` and proving positive sharpness converses at `d = 1`,
+`G = Z/2Z`, and `G = Z/3Z`) and
+`TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples.lean` (refuting every `N ≥ 3` converse
+at `N = 2`, including both unrestricted (`Z/2Z`, `d = 2`) and normalized (`Z/2Z × Z/2Z`, `d = 2`,
+strictly minimal) unitary phase regauging in `H³`, so `N ≥ 3` is unconditionally sharp).
 
 **Scope restriction (abstract associator):** Assumes `HasThreeDefectAssociator R F` rather than
 deriving `F = ω` from raw MPU fusion tensors (`arXiv:2502.20257`, Appendix `app:associativity`,

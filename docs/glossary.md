@@ -179,11 +179,12 @@ so a renamed or deleted declaration must be updated here in the same change.
   `commute_placedGaussProjector_of_associator_ratio`,
   `commute_placedGaussProjector_of_associator_eq_one`,
   `exists_normalized_phaseRegauge_commute_placedGaussProjector_of_isMulCoboundary₃`), while
-  `TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples.lean` shows via three counterexamples
-  that the `N ≥ 3` commuting-projector converses, the wrapped eight-associator converse, and the
-  unrestricted unitary phase-regauging converse in `H³` all fail at `N = 2` (so `N ≥ 3` is sharp
-  for those equivalences, while the normalized phase-regauging converse remains open in general
-  and holds on the `ℤ₂` Levin–Gu family); see
+  `TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples.lean` shows via four counterexamples
+  that every `N ≥ 3` converse and the wrapped eight-associator converse fail at `N = 2` — including
+  the normalized unitary phase-regauging converse in `H³` via a strictly minimal anomalous
+  `ℤ₂ × ℤ₂`, `d = 2` Levin–Gu pullback family (while `GaussProjectorCommutationTwo.lean` proves
+  positive sharpness converses for all `d = 1` with `F(a,b,1) = 1` and for all `d > 0` on `G = ℤ₂`
+  and `G = ℤ₃`), so `N ≥ 3` is sharp for all equivalences; see
   `docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex`.
 
 ## Normality
@@ -3048,9 +3049,15 @@ involve no boundary.
 - **Source:** arXiv:2502.20257, `eq:fusion_1` and `eq:fusion_2`, `main.tex`
   lines 1403–1497; arXiv:2203.12563, equation `fusiontensorG2`.
 - **Sanctioned bridges:** `MPOTensor.GroupFamily.IsNormalRepresentation.nonempty_fusionData`
+  and `MPOTensor.GroupFamily.IsRepresentation.nonempty_fusionData`
   (existence); `MPOTensor.GroupFamily.FusionData.omega` is the anomaly
   three-cochain, and `MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_div` shows its class
-  does not depend on the choice.
+  does not depend on the choice; `MPOTensor.GroupFamily.FusionData.rescale`
+  performs reciprocal scalar rescaling (`eq:scalar_fus_ten`); and
+  `TNLean/MPS/MPU/Representation/ReductionCommonBlocking.lean` equips
+  `FusionData` directly with `interior`, `nilpotencyLength`,
+  `HasExteriorBufferLength`, `block`, `commonBufferLength`,
+  `hasExteriorBufferLength_rescale`, and `block_rescale`.
 - **Caveat:** data, not a proposition; the nilpotent-remainder clause of the
   existence theorem is not stored.
 

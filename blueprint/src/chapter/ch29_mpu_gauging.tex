@@ -2005,9 +2005,8 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     \label{def:mpug_pair_reductions}
     \lean{MPOTensor.GroupFamily.productTensor,
         MPOTensor.GroupFamily.targetTensor,
-        MPOTensor.GroupFamily.ReductionFamily,
-        MPOTensor.GroupFamily.ReductionFamily.nilpotencyLength,
-        MPOTensor.GroupFamily.ReductionFamily.HasExteriorBufferLength}
+        MPOTensor.GroupFamily.FusionData.nilpotencyLength,
+        MPOTensor.GroupFamily.FusionData.HasExteriorBufferLength}
     \leanok
     \uses{def:mpug_group_representation,def:mpdo_operator_product,def:mpo_to_mps,def:mps_rectangular_reduction,def:mps_reduction_residual_nilpotency_length,def:mps_reduction_exterior_buffer_length}
     For $g,h\in G$, write
@@ -2105,7 +2104,7 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
 
 \begin{lemma}[Existence of selected reductions]
     \label{thm:mpug_pair_reductions_exist}
-    \lean{MPOTensor.GroupFamily.IsRepresentation.nonempty_reductionFamily}
+    \lean{MPOTensor.GroupFamily.IsRepresentation.nonempty_fusionData}
     \leanok
     \uses{def:mpug_group_representation,def:mpug_pair_reductions}
     Every MPU representation by simple injective tensors admits a family of
@@ -2123,8 +2122,8 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
 
 \begin{lemma}[Exterior buffers from the nilpotency lengths]
     \label{lem:mpug_pair_reductions_exterior}
-    \lean{MPOTensor.GroupFamily.ReductionFamily.isReductionExteriorBufferLength_nilpotencyLength,
-        MPOTensor.GroupFamily.ReductionFamily.hasExteriorBufferLength_of_le}
+    \lean{MPOTensor.GroupFamily.FusionData.isReductionExteriorBufferLength_nilpotencyLength,
+        MPOTensor.GroupFamily.FusionData.hasExteriorBufferLength_of_le}
     \leanok
     \uses{def:mpug_pair_reductions}
     For a family of selected reductions of an MPU representation by simple
@@ -2146,10 +2145,10 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     \label{def:mpug_pair_reductions_block}
     \lean{MPOTensor.GroupFamily.productTensor_block,
         MPOTensor.GroupFamily.targetTensor_block,
-        MPOTensor.GroupFamily.ReductionFamily.block,
-        MPOTensor.GroupFamily.ReductionFamily.commonBufferLength,
-        MPOTensor.GroupFamily.ReductionFamily.commonBufferLength_pos,
-        MPOTensor.GroupFamily.ReductionFamily.nilpotencyLength_le_commonBufferLength_add_one}
+        MPOTensor.GroupFamily.FusionData.block,
+        MPOTensor.GroupFamily.FusionData.commonBufferLength,
+        MPOTensor.GroupFamily.FusionData.commonBufferLength_pos,
+        MPOTensor.GroupFamily.FusionData.nilpotencyLength_le_commonBufferLength_add_one}
     \leanok
     \uses{def:mpug_pair_reductions,def:mpug_common_blocking,def:common_buffer_length}
     Let $L>0$.  Under the canonical pairing of blocked ket and bra words,
@@ -2171,9 +2170,9 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
 
 \begin{lemma}[Common blocking for the one-site fusion identities]
     \label{thm:mpug_common_blocking_one_site}
-    \lean{MPOTensor.GroupFamily.ReductionFamily.block_hasExteriorBufferLength_one,
-        MPOTensor.GroupFamily.ReductionFamily.block_commonBufferLength_hasExteriorBufferLength_one,
-        MPOTensor.GroupFamily.IsRepresentation.exists_block_reductionFamily_one}
+    \lean{MPOTensor.GroupFamily.FusionData.block_hasExteriorBufferLength_one,
+        MPOTensor.GroupFamily.FusionData.block_commonBufferLength_hasExteriorBufferLength_one,
+        MPOTensor.GroupFamily.IsRepresentation.exists_block_fusionData_one}
     \leanok
     \discussion{7396}
     \uses{def:mpug_pair_reductions_block,def:mpug_group_representation}
@@ -2224,8 +2223,9 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
 
 \begin{definition}[Fusion tensors of a pair]
     \label{def:mpug_fusion_tensors}
-    \lean{MPOTensor.GroupFamily.ReductionFamily.V,
-        MPOTensor.GroupFamily.ReductionFamily.W}
+    \lean{MPOTensor.GroupFamily.FusionData.V,
+        MPOTensor.GroupFamily.FusionData.W,
+        MPOTensor.GroupFamily.FusionData.interior}
     \leanok
     \uses{def:mpug_pair_reductions}
     Let $\{\mathcal U_g\}_{g\in G}$ be an MPU representation by simple
@@ -2294,9 +2294,8 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
         MPTensor.reductionResidualNilpotencyLength_reciprocal_smul,
         MPSTensor.IsReductionExteriorBufferLength.reciprocal_smul,
         MPSTensor.IsReductionExteriorBufferLength.reciprocal_smul_iff,
-        MPOTensor.GroupFamily.ReductionFamily.smul,
-        MPOTensor.GroupFamily.ReductionFamily.hasExteriorBufferLength_smul,
-        MPOTensor.GroupFamily.ReductionFamily.block_smul}
+        MPOTensor.GroupFamily.FusionData.hasExteriorBufferLength_rescale,
+        MPOTensor.GroupFamily.FusionData.block_rescale}
     \leanok
     \discussion{7397}
     \uses{def:mpug_fusion_tensors,def:mpug_pair_reductions,def:mpug_pair_reductions_block,def:scalar_cocycle,def:mps_rectangular_reduction,def:mps_reduction_residual_nilpotency_length,def:mps_reduction_exterior_buffer_length}

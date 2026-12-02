@@ -32,10 +32,12 @@ the multiplication convention, the hypotheses used by the three-defect
 calculation, the completed formalization of Proposition~\paperref{fbc25}{prop:comm_proj}
 for periodic chains of length $L\geq 3$ together with the $U(1)$ versus
 $\mathbb C^\times$ phase-gauge equivalence, the complete analysis of the
-wrapped $L=2$ periodic chain (forward sufficiency for all $L\geq 2$ and three
-counterexamples refuting the $L\geq 3$ commuting-projector converses, the
-wrapped eight-associator converse, and the unrestricted unitary phase-regauging
-converse in $H^3$ at $L=2$), and the
+wrapped $L=2$ periodic chain (forward sufficiency for all $L\geq 2$, positive
+minimal-dimension and small-group sharpness converses for $d=1$,
+$G=\mathbb Z/2\mathbb Z$, and $G=\mathbb Z/3\mathbb Z$, and four counterexamples
+refuting every $L\geq 3$ converse at $L=2$, including both the unrestricted and
+normalized unitary phase-regauging converses in $H^3$ with strictly minimal
+witness at $G=\mathbb Z/2\mathbb Z\times\mathbb Z/2\mathbb Z$, $d=2$), and the
 sole remaining open boundary (the raw-MPU tensor derivation $F=\omega$ of
 Appendix~\paperref{fbc25}{app:associativity}, left to QCALean).
 The Seifnashri line ranges below refer to
@@ -362,14 +364,12 @@ yields the exact term-by-term eight-associator identity
 so equality of the two four-fold $F$-products for all valid
 $(h_0,h_1,g_0,g_1,k_0)$ suffices for $L=2$ commutation when $d>0$.
 
-In the reverse direction, the $L\geq 3$ commuting-projector converses
-(three-site commutation, Seifnashri's ratio, and $F=1$), the converse of the
-wrapped eight-associator sufficiency criterion in
-Eq.~\ref{eq:fbc25_gauss_wrapped_eight_f}, and the unrestricted unitary
-phase-regauging converse in $H^3$ all fail at $L=2$ (making $L\geq 3$ sharp
-for those equivalences, while leaving the normalized phase-regauging converse
-open for general finite groups and satisfied on the $\mathbb Z/2\mathbb Z$
-Levin--Gu family below):
+In the reverse direction, every $L\geq 3$ converse of Section~4---the
+commuting-projector converses (three-site commutation, Seifnashri's ratio, and
+$F=1$), the converse of the wrapped eight-associator sufficiency criterion in
+Eq.~\ref{eq:fbc25_gauss_wrapped_eight_f}, and both the unrestricted and
+normalized unitary phase-regauging converses in $H^3$---fails at $L=2$, making
+$L\geq 3$ unconditionally sharp for all equivalences in Section~4:
 \begin{enumerate}
     \item For $G=\mathbb Z/3\mathbb Z$ and $d=1$, the symmetric normalized
     two-cochain $r(1,1)=-1$ ($1$ elsewhere) defines scalar unitaries
@@ -399,7 +399,53 @@ Levin--Gu family below):
     $F'(1,1,1)=-i$ ($1$ elsewhere), which satisfies the four-fold $F$-product
     equality in Eq.~\ref{eq:fbc25_gauss_wrapped_eight_f} and therefore produces
     commuting projectors at $L=2$.
+
+    \item For $G=\mathbb Z/2\mathbb Z\times\mathbb Z/2\mathbb Z$ and $d=2$,
+    pulling back the Levin--Gu family along the first projection gives
+    $R_{(a_1,a_2),(b_1,b_2)}=R^{\mathrm{LG}}_{a_1,b_1}$ with $R_{e,x}=\Id_4$
+    and normalized anomalous $3$-cocycle
+    $F((a_1,a_2),(b_1,b_2),(c_1,c_2))=F^{\mathrm{LG}}(a_1,b_1,c_1)$, which is
+    not a $\mathbb C^\times$-coboundary.  Un-regauged commutation fails at
+    $L=2$ (in sector $((0,0),(1,0);(0,0),(1,0))$ at entry $((0,0),(1,1))$,
+    doubling the Levin--Gu discrepancy), yet the normalized unitary phase
+    regauging $\beta((a_1,a_2),(b_1,b_2))=-1$ iff $a_1=1$ and
+    $(b_1,b_2)=(0,1)$ ($1$ elsewhere) yields $R'=\beta R$ whose projectors
+    pairwise commute at $L=2$ while failing to commute for every $L\geq 3$: in
+    terms of $W(a,b)=R'_{a,b}(\widetilde{R'_{b,a}})^\dagger$, the total-flux
+    sum $S(c)=\sum_{k\in G}W(k,c-k)$ equals $2(\Id_4+W_0)$ (invariant under
+    left and right multiplication by $\Id_4$ and the involutive Hermitian
+    matrix $W_0=R^{\mathrm{LG}}_{1,1}(\widetilde{R^{\mathrm{LG}}_{1,1}})^\dagger$)
+    when $c_1=0$, and vanishes by pairwise cancellation when $c_1=1$.  In
+    particular, the regauged family $R'$ itself satisfies $R'_{e,x}=\Id_4$,
+    has a normalized anomalous $3$-cocycle $F'=(\delta\beta)F$, and already
+    commutes at $L=2$ without any regauging while failing for every $L\geq 3$.
 \end{enumerate}
+
+The parameters $|G|=4$ and $d=2$ in item~4 are strictly minimal for
+anomalous $L=2$ commutation (both directly and after normalized unitary phase
+regauging):
+\begin{itemize}
+    \item At $d=1$ and any group $G$, every unitary family $R_{a,b}=r(a,b)\Id$
+    whose associator satisfies $F(a,b,e)=1$ already has a
+    $\mathbb C^\times$-coboundary associator (since $r(ab,e)=r(a,e)r(b,e)$ and
+    $s(a,b)=r(a,b)r(a,e)^{-1}$ gives $\delta s=F$).
+
+    \item At $G=\mathbb Z/2\mathbb Z$ and any $d>0$, wrapped $L=2$ commutation
+    of a three-axis normalized family forces $F(1,1,1)=1$ (hence $F=1$
+    pointwise), so normalized phase regauging to commuting $L=2$ projectors
+    forces $F$ to be a $\mathbb C^\times$-coboundary.
+
+    \item At $G=\mathbb Z/3\mathbb Z$ and any $d>0$, wrapped $L=2$ commutation
+    (directly or after normalized phase regauging) of a three-axis normalized
+    family forces the $H^3(\mathbb Z/3\mathbb Z,\mathbb C^\times)$ invariant
+    $\omega=F(1,1,1)F(1,2,1)$ to satisfy $\omega=1$: setting
+    $W(a,b)=R_{a,b}(\widetilde{R_{b,a}})^\dagger$ with $A=W(0,1)$, $B=W(1,0)$,
+    and $C=W(2,2)$, sector $(0,1;0,1)$ gives $(\omega-1)(B+C)=0$, so
+    $\omega\neq 1$ would force $C=-B$ and $\omega=-1$, contradicting
+    $\omega^3=1$; hence $\omega=1$, yielding an explicit
+    $\mathbb C^\times$-coboundary $\alpha(1,2)=F(1,1,1)$,
+    $\alpha(2,2)=F(1,1,1)F(1,1,2)^{-1}$ ($1$ elsewhere) with $\delta\alpha=F$.
+\end{itemize}
 
 The oriented local Gauss-law representation
 (Eq.~\ref{eq:fbc25_gauss_local_representation}), its local projector
@@ -423,8 +469,9 @@ commutation and associator theorems
 \leanid{MPOTensor.commute\_placedGaussProjector\_iff\_associator\_eq\_one}, and
 \leanid{MPOTensor.commute\_placedGaussProjector\_iff\_associator\_eq\_one\_of\_one\_left}
 in \doclink{TNLean/MPS/MPDO/GaussProjectorCommutation}; the wrapped $N=2$
-sector criterion, trace-closing reduction, eight-associator identity, and
-unified $N\geq 2$ forward theorems
+sector criterion, trace-closing reduction, eight-associator identity, unified
+$N\geq 2$ forward theorems, and minimal-dimension/small-group sharpness
+converses
 \leanid{MPOTensor.wrappedSectorBlockRightLeft},
 \leanid{MPOTensor.wrappedSectorBlockLeftRight},
 \leanid{MPOTensor.commute\_placedGaussProjector\_two\_iff\_sectorBlocks},
@@ -433,19 +480,27 @@ unified $N\geq 2$ forward theorems
 \leanid{MPOTensor.commute\_placedGaussProjector\_of\_threeSite},
 \leanid{MPOTensor.commute\_placedGaussProjector\_two\_of\_wrapped\_associator\_ratio},
 \leanid{MPOTensor.commute\_placedGaussProjector\_of\_associator\_ratio},
-\leanid{MPOTensor.commute\_placedGaussProjector\_of\_associator\_eq\_one}, and
-\leanid{MPOTensor.exists\_normalized\_phaseRegauge\_commute\_placedGaussProjector\_of\_isMulCoboundary₃}
-in \doclink{TNLean/MPS/MPDO/GaussProjectorCommutationTwo}; and the three sharp
+\leanid{MPOTensor.commute\_placedGaussProjector\_of\_associator\_eq\_one},
+\leanid{MPOTensor.exists\_normalized\_phaseRegauge\_commute\_placedGaussProjector\_of\_isMulCoboundary₃},
+\leanid{MPOTensor.isMulCoboundary₃\_of\_dim\_one},
+\leanid{MPOTensor.associator\_eq\_one\_of\_commute\_placedGaussProjector\_two\_zmodTwo},
+\leanid{MPOTensor.isMulCoboundary₃\_of\_exists\_normalized\_phaseRegauge\_commute\_two\_zmodTwo},
+\leanid{MPOTensor.isMulCoboundary₃\_of\_commute\_placedGaussProjector\_two\_zmodThree}, and
+\leanid{MPOTensor.isMulCoboundary₃\_of\_exists\_normalized\_phaseRegauge\_commute\_two\_zmodThree}
+in \doclink{TNLean/MPS/MPDO/GaussProjectorCommutationTwo}; and the sharp
 $N=2$ counterexamples
 \leanid{MPOTensor.exists\_commute\_placedGaussProjector\_two\_not\_associator\_eq\_one},
 \leanid{MPOTensor.exists\_commute\_placedGaussProjector\_two\_not\_wrapped\_associator\_ratio},
+\leanid{MPOTensor.exists\_anomalous\_phaseRegauge\_commute\_placedGaussProjector\_two},
+\leanid{MPOTensor.exists\_anomalous\_normalized\_phaseRegauge\_commute\_placedGaussProjector\_two},
 and
-\leanid{MPOTensor.exists\_anomalous\_phaseRegauge\_commute\_placedGaussProjector\_two}
+\leanid{MPOTensor.exists\_anomalous\_commute\_placedGaussProjector\_two}
 in \doclink{TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples}.}
 Disjoint-support commutation on periodic chains is proved directly from cyclic
 window placement, every adjacent pair embeds into a three-site ring window for
 $N\geq 3$, and the wrapped $N=2$ chain inherits all forward sufficiency
-implications by trace closing while admitting the three converse failures above.
+implications by trace closing while admitting the four converse failures above
+with strict minimality at $|G|=4, d=2$.
 
 \section{Existing ownership boundaries and remaining open work}
 
@@ -496,12 +551,15 @@ follows.
     the unconditional three-site trace-closing reduction extending all forward
     sufficiency implications from $N\geq 3$ to all $N\geq 2$, the exact
     wrapped eight-associator identity
-    (Eq.~\ref{eq:fbc25_gauss_wrapped_eight_f}), and three explicit
+    (Eq.~\ref{eq:fbc25_gauss_wrapped_eight_f}), the positive minimal-dimension
+    and small-group sharpness converses ($d=1$ for any group, and $d>0$ for
+    $G=\mathbb Z/2\mathbb Z$ and $G=\mathbb Z/3\mathbb Z$), and four explicit
     counterexamples ($\mathbb Z/3\mathbb Z$ at $d=1$, $\mathbb Z/4\mathbb Z$ at
-    $d=1$, and anomalous Levin--Gu $\mathbb Z/2\mathbb Z$ at $d=2$) refuting
-    the $N\geq 3$ commuting-projector converses, the wrapped eight-associator
-    converse, and the unrestricted unitary phase-regauging converse in $H^3$ at
-    $N=2$ are formalized.\footnote{Formal declarations are in
+    $d=1$, anomalous Levin--Gu $\mathbb Z/2\mathbb Z$ at $d=2$, and strictly
+    minimal anomalous $\mathbb Z/2\mathbb Z\times\mathbb Z/2\mathbb Z$ at
+    $d=2$) refuting every $N\geq 3$ converse at $N=2$---including both
+    unrestricted and normalized unitary phase regauging in $H^3$---are
+    formalized.\footnote{Formal declarations are in
     \doclink{TNLean/MPS/MPDO/GaussProjectorCommutationTwo} and
     \doclink{TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples}.}
 \end{enumerate}
@@ -535,12 +593,15 @@ Eq.~\ref{eq:fbc25_gauss_three_defect_associator} and produces commuting
 projectors even though $F$ is neither pointwise $1$ nor a $3$-cocycle.  On
 the wrapped chain $N=2$, all forward sufficiency implications extend
 unconditionally from $N\geq 3$ via three-site trace closing, whereas explicit
-normalized $3$-cocycle counterexamples refute the $N\geq 3$ commuting-projector
-converses (three-site commutation, Seifnashri's ratio, and $F=1$), the wrapped
-eight-associator converse, and the unrestricted unitary phase-regauging
-converse in $H^3$, proving that $N\geq 3$ is sharp for those equivalences
-(while leaving the normalized phase-regauging converse open for general finite
-groups and satisfied on the $\mathbb Z/2\mathbb Z$ Levin--Gu family).
+normalized $3$-cocycle counterexamples refute every $N\geq 3$ converse:
+three-site commutation, Seifnashri's ratio, $F=1$, the wrapped
+eight-associator converse, and both the unrestricted and normalized unitary
+phase-regauging converses in $H^3$ (as well as direct un-regauged anomalous
+commutation at $N=2$), proving that $N\geq 3$ is unconditionally sharp for
+every equivalence above.  The counterexample parameters $|G|=4$ and $d=2$
+($G=\mathbb Z/2\mathbb Z\times\mathbb Z/2\mathbb Z$) are strictly minimal, as
+positive sharpness converses hold at $d=1$ for every group and at every $d>0$
+for $G=\mathbb Z/2\mathbb Z$ and $G=\mathbb Z/3\mathbb Z$.
 
 This note remains open solely for the remaining raw-MPU tensor boundary:
 deriving Eq.~\ref{eq:fbc25_gauss_associator_is_omega} ($F=\omega$) directly

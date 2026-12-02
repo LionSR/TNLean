@@ -3,7 +3,7 @@
 
 \begin{definition}[Highest-order binary coefficient]
     \label{def:peps_ising_spin_parity_sum}
-    \lean{TNLean.BinarySpin.isingSpinSign, TNLean.BinarySpin.spinParitySum}
+    \lean{ManyBody.isingSpinSign, ManyBody.spinParitySum}
     \leanok
     For a finite set $V$ of binary spins let $z(b)=(-1)^b$. Write the
     unnormalized highest-order Walsh coefficient of a real function $f$ as
@@ -12,8 +12,8 @@
 
 \begin{lemma}[Cancellation outside the support]
     \label{lem:peps_ising_spin_parity_support}
-    \lean{TNLean.BinarySpin.spinParitySum_eq_zero_of_dependsOn,
-        TNLean.BinarySpin.spinParitySum_sum_eq_zero_of_dependsOn}
+    \lean{ManyBody.spinParitySum_eq_zero_of_dependsOn,
+        ManyBody.spinParitySum_sum_eq_zero_of_dependsOn}
     \leanok
     \uses{def:peps_ising_spin_parity_sum}
     If the value of $f$ depends only on $S\subsetneq V$, then $C(f)=0$.
@@ -85,7 +85,7 @@
 
 \begin{definition}[Even-orbit expectation]
     \label{def:peps_even_ising_orbit_expectation}
-    \lean{TNLean.BinarySpin.evenOrbitExpectation}
+    \lean{ManyBody.evenOrbitExpectation}
     \leanok
     On a nonempty set of boundary spins write $\bar s$ for the global
     flip and $|s,+\rangle=(|s\rangle+|\bar s\rangle)/\sqrt2$.
@@ -95,8 +95,8 @@
 
 \begin{lemma}[Support of an even-orbit expectation]
     \label{lem:peps_even_ising_orbit_support}
-    \lean{TNLean.BinarySpin.dependsOn_evenOrbitExpectation,
-        TNLean.BinarySpin.evenOrbitExpectation_sum}
+    \lean{ManyBody.dependsOn_evenOrbitExpectation,
+        ManyBody.evenOrbitExpectation_sum}
     \leanok
     \uses{def:peps_even_ising_orbit_expectation}
     If $A$ is supported on $D\subsetneq V$, then $E_A$ depends only on

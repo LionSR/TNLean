@@ -19,7 +19,7 @@ import QICLean.Algebra.Combinatorics.TwoWindowCounts
 import QICLean.Algebra.Word.LowFrequencyWordPartition
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import Mathlib.Algebra.Polynomial.AlgebraMap
-import TNLean.Algebra.TwoWindowPolynomialRecovery
+import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
 
 /-!
 # Regional rank bounds for polynomials in a two-window family
@@ -516,7 +516,7 @@ private theorem operatorSchmidtRank_two_window_pow_le_sum
     change eR s = v at hvs
     subst u
     subst v
-    have hw := frequency_bin_eq_weighted_slice A
+    have hw := WordMultiplicity.frequency_bin_eq_weighted_slice A
       (fun α ↦ (left α : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3)))
       (fun α ↦ (right α : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3)))
       (eL p) (eR s) i j coefficient

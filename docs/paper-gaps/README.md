@@ -390,12 +390,13 @@ For the MPU symmetry-defect gauging paper:
   are formalized in `GaussProjectorCommutation.lean`, and the wrapped
   `N = 2` boundary is now resolved in `GaussProjectorCommutationTwo.lean`
   and `GaussProjectorCommutationTwoCounterexamples.lean` (forward
-  sufficiency holds unconditionally for all `N ≥ 2`, while three
-  counterexamples refute the `N ≥ 3` commuting-projector converses, the
-  wrapped eight-associator converse, and the unrestricted unitary
-  phase-regauging converse in `H³` at `N = 2`, leaving the normalized
-  phase-regauging converse open in general and satisfied on the anomalous
-  Levin–Gu `ℤ₂` family);
+  sufficiency holds unconditionally for all `N ≥ 2`, while four
+  counterexamples refute every `N ≥ 3` converse and the wrapped
+  eight-associator converse at `N = 2` — including the normalized
+  phase-regauging converse via a strictly minimal anomalous
+  `ℤ₂ × ℤ₂`, `d = 2` Levin–Gu pullback family, matched by positive
+  sharpness converses for all `d = 1` with `F(a,b,1) = 1` and for all
+  `d > 0` when `G = ℤ₂` or `ℤ₃`);
   deriving `F = ω` from raw MPU fusion tensors (Appendix `app:associativity`)
   remains open and is left to the companion QCALean library per
   `docs/related_libraries.md`.
@@ -894,6 +895,17 @@ non-periodic FT cleanup loop unless explicitly brought back into scope.
   both periodic and open chains, and gapless at $R=S=2$ ($h_2=(I-F)/2\neq 0$)
   via the periodic Fourier mode $1-\cos(2\pi/N)\to 0$ and the open-chain
   Neumann cosine mode $1-\cos(\pi/N)\to 0$.
+- `cpgsv21_short_range_parent_gap.tex` (false source claim, resolved) records
+  the refutation of the unrestricted range-free parent-Hamiltonian gap claim in
+  arXiv:2011.12127, Section IV.C, by an explicit canonical-form qubit tensor
+  `B = A^0 ⊕ A^1 ⊕ A^+` with three inequivalent normalized bond-one normal
+  blocks, nonzero weights, simultaneous injectivity length `S = 2`, and exact
+  nonzero range-two singlet parent interaction `h_2 = (I - F)/2` (isotropic
+  ferromagnetic Heisenberg chain), whose periodic one-magnon Fourier mode has
+  eigenvalue `1 - cos(2π/N) → 0` (`ShortRangeHeisenbergTensor.lean`,
+  `ShortRangeHeisenbergGap.lean`), leaving intact the proved gap theorem at
+  every range `R ≥ S + 1` (see `cpgsv21_block_parent_interaction_range.tex` and
+  `cpgsv21_martingale_overlap.tex`).
 - `cpsv16_nncph_ground_state_scope.tex` records the separation between the
   zero-energy ground-vector predicate and the source ground-space spanning
   predicates for CPSV16 Theorem 3.10(iii). The finite Beigi sector graph and

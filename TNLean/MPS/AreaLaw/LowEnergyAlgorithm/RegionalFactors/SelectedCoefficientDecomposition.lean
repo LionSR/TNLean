@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
-import TNLean.Algebra.TwoMarkerMiddleFactors
+import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
+import QICLean.Algebra.Word.TwoMarkerMiddleWords
 import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
@@ -29,7 +30,7 @@ Proposition 5.7, lines 1324–1333.
 
 open ManyBody (disjoint_interval_interval interval)
 
-open Matrix
+open Matrix WordMultiplicity
 open scoped BigOperators Kronecker
 
 noncomputable section

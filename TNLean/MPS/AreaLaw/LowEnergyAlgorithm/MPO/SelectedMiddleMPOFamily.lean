@@ -8,7 +8,8 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedCoefficientDecomposition
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
-import TNLean.Algebra.TwoMarkerMiddleFactors
+import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
+import QICLean.Algebra.Word.TwoMarkerMiddleWords
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.ManyBody.Sites.OperatorSchmidtRank
 import QICLean.ManyBody.Sites.Placement.Basic
@@ -50,7 +51,7 @@ Proposition 5.7, lines 1311–1333.
 
 open ManyBody (disjoint_interval_interval interval mem_interval)
 
-open Matrix
+open Matrix WordMultiplicity
 open scoped BigOperators Kronecker Matrix
 
 noncomputable section

@@ -11,7 +11,7 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import TNLean.Algebra.BinarySpinParity
+import QICLean.ManyBody.Sites.BinarySpinParity
 
 /-!
 # The four-spin term from an eliminated Ising spin
@@ -24,7 +24,7 @@ coupling. Thus no sum of functions on proper subsets can produce this energy.
 
 namespace TNLean.PEPS
 
-open Finset TNLean.BinarySpin
+open Finset ManyBody
 
 /-- Summing over one common spin of four equal-coupling Ising bonds gives this
 energy up to the additive normalization log 2. -/

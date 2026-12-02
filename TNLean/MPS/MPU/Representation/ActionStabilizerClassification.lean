@@ -22,7 +22,7 @@ Starting directly from `hF : F.IsRepresentation` acting on injective MPS blocks
 `FusionData`, `BlockActionData`, or `IsNormalRepresentation`, we prove:
 
 1. **Simultaneous common blocking** (`IsRepresentation.exists_simultaneous_common_blocking`): for
-   finite `G` acting transitively on injective blocks, `L = max rf.commonBufferLength
+   finite `G` acting transitively on injective blocks, `L = max fd.commonBufferLength
    ad.commonBufferLength > 0` preserves `(F.block L).IsRepresentation`, injectivity of every
    `Kraus.block (A x) L`, and `CarriesMPV`, gives both fusion and action reductions
    `HasExteriorBufferLength 1` (with all-word interior identities), and preserves `ω`, the anomaly
@@ -70,41 +70,11 @@ namespace GroupFamily
 
 universe u v
 
-/-! ### Equivalence and blocking of fusion reductions -/
+/-! ### Action-gauge exterior invariance and blocking transport -/
 
 section FusionBlocking
 
 variable {G : Type u} [Group G] {α : Type*} [Fintype α] {F : GroupFamily G α}
-
-/-- View a selected pair-reduction family as `FusionData F` with identical boundary matrices.
-Source: arXiv:2502.20257, `main.tex` lines 1403--1497. -/
-def ReductionFamily.toFusionData (R : F.ReductionFamily) : FusionData F :=
-  ⟨R.V, R.W, R.isReduction⟩
-
-/-- View `FusionData F` as a selected pair-reduction family with identical boundary matrices.
-Source: arXiv:2502.20257, `main.tex` lines 1403--1497. -/
-def FusionData.toReductionFamily (fd : FusionData F) : F.ReductionFamily :=
-  ⟨fd.V, fd.W, fd.isReduction⟩
-
-/-- Blocking `fd : FusionData F` by `L` sites gives fusion tensors of `F.block L` with unchanged
-virtual boundary matrices. Source: arXiv:2502.20257, `main.tex` line 1498. -/
-def FusionData.block (fd : FusionData F) (L : ℕ) : FusionData (F.block L) :=
-  (fd.toReductionFamily.block L).toFusionData
-
-/-- All-word interior fusion identity, including the empty word (`V W = 1`).
-Source: arXiv:2502.20257, `eq:fusion_2`, `main.tex` lines 1459--1497. -/
-theorem FusionData.interior (fd : FusionData F) (g h : G) (w : List (α × α)) :
-    fd.V g h * Kraus.evalWord (mulTensor (F.tensor g) (F.tensor h)) w * fd.W g h =
-      Kraus.evalWord (F.tensor (g * h)) w :=
-  (fd.isReduction g h).evalWord w
-
-/-- Reciprocal fusion-tensor rescaling preserves exterior buffer lengths.
-Source: arXiv:2502.20257, `eq:scalar_fus_ten`, `main.tex` lines 1500--1504. -/
-theorem FusionData.hasExteriorBufferLength_rescale {G : Type} [Group G] {d : ℕ}
-    {F : GroupFamily G (Fin d)} (fd : FusionData F) (β : ScalarCocycle G) (m : ℕ) :
-    (fd.rescale β).toReductionFamily.HasExteriorBufferLength m ↔
-      fd.toReductionFamily.HasExteriorBufferLength m :=
-  fd.toReductionFamily.hasExteriorBufferLength_smul β m
 
 /-- Reciprocal action-tensor rescaling preserves exterior buffer lengths.
 Source: arXiv:2502.20257, `eq:scalar_act_ten`, `main.tex` lines 1871--1873. -/
@@ -333,14 +303,14 @@ variable {G : Type} [Group G] {α : Type*} [Fintype α] {F : GroupFamily G α}
 /-- One positive common blocking length bounding the residual nilpotency lengths of all fusion and
 action reductions simultaneously. Source: arXiv:2502.20257, `main.tex` lines 1498 and 1870. -/
 noncomputable def jointCommonBufferLength [Fintype G] [Fintype X]
-    (rf : F.ReductionFamily) (ad : BlockActionData F A) : ℕ :=
-  max rf.commonBufferLength ad.commonBufferLength
+    (fd : FusionData F) (ad : BlockActionData F A) : ℕ :=
+  max fd.commonBufferLength ad.commonBufferLength
 
 /-- The joint common blocking length is positive. -/
 theorem jointCommonBufferLength_pos [Fintype G] [Fintype X]
-    (rf : F.ReductionFamily) (ad : BlockActionData F A) :
-    0 < jointCommonBufferLength rf ad :=
-  lt_of_lt_of_le rf.commonBufferLength_pos (le_max_left _ _)
+    (fd : FusionData F) (ad : BlockActionData F A) :
+    0 < jointCommonBufferLength fd ad :=
+  lt_of_lt_of_le fd.commonBufferLength_pos (le_max_left _ _)
 
 /-- A pretransitive action of a finite group forces the acted-on set `X` to be finite. -/
 private theorem finite_of_isPretransitive [Finite G] [MulAction.IsPretransitive G X] :
@@ -358,29 +328,29 @@ theorem IsRepresentation.block_jointCommonBufferLength [Fintype G] [DecidableEq 
     (hF : F.IsRepresentation) (hA : ∀ x, Kraus.IsInjective (A x)) (hD : ∀ x, 0 < D x)
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (fd : FusionData F) (ad : BlockActionData F A) :
-    let L := jointCommonBufferLength fd.toReductionFamily ad
-    let hL := jointCommonBufferLength_pos fd.toReductionFamily ad
+    let L := jointCommonBufferLength fd ad
+    let hL := jointCommonBufferLength_pos fd ad
     0 < L ∧ (F.block L).IsRepresentation ∧
       (∀ x, Kraus.IsInjective (Kraus.block (A x) L)) ∧
       (∀ g x, CarriesMPV ((F.block L).tensor g) (Kraus.block (A x) L)
         (Kraus.block (A (g • x)) L)) ∧
-      (fd.block L).toReductionFamily.HasExteriorBufferLength 1 ∧
+      (fd.block L).HasExteriorBufferLength 1 ∧
       (ad.block L).HasExteriorBufferLength 1 ∧
       (fd.block L).omega = fd.omega ∧
       ((hF.block F L hL).isNormalRepresentation).anomalyClass =
         hF.isNormalRepresentation.anomalyClass ∧
       (ad.block L).lSymbol (fd.block L) = ad.lSymbol fd := by
   intro L hL
-  have hrf : (fd.block L).toReductionFamily.HasExteriorBufferLength 1 :=
-    fd.toReductionFamily.block_hasExteriorBufferLength_one hF hL fun g h ↦
-      le_trans (fd.toReductionFamily.nilpotencyLength_le_commonBufferLength_add_one g h)
+  have hfd : (fd.block L).HasExteriorBufferLength 1 :=
+    fd.block_hasExteriorBufferLength_one hF hL fun g h ↦
+      le_trans (fd.nilpotencyLength_le_commonBufferLength_add_one g h)
         (Nat.add_le_add_right (le_max_left _ _) 1)
   have had : (ad.block L).HasExteriorBufferLength 1 :=
     ad.block_hasExteriorBufferLength_one hperm hL fun g x ↦
       le_trans (ad.nilpotencyLength_le_commonBufferLength_add_one g x)
         (Nat.add_le_add_right (le_max_right _ _) 1)
   refine ⟨hL, hF.block F L hL, fun x ↦ isInjective_block_of_isInjective (hA x) hL,
-    carriesMPV_block hperm hL, hrf, had,
+    carriesMPV_block hperm hL, hfd, had,
     fd.omega_block hF.isNormalRepresentation hL,
     hF.isNormalRepresentation.anomalyClass_block hL,
     ad.lSymbol_block (fun x ↦ (hA x).isNormal) hD hperm fd hL⟩
@@ -400,7 +370,7 @@ theorem IsRepresentation.exists_simultaneous_common_blocking [Finite G] [Decidab
       (∀ x, Kraus.IsInjective (Kraus.block (A x) L)) ∧
       (∀ g x, CarriesMPV ((F.block L).tensor g) (Kraus.block (A x) L)
         (Kraus.block (A (g • x)) L)) ∧
-      (fd.block L).toReductionFamily.HasExteriorBufferLength 1 ∧
+      (fd.block L).HasExteriorBufferLength 1 ∧
       (ad.block L).HasExteriorBufferLength 1 ∧
       (fd.block L).omega = fd.omega ∧
       ((hF.block F L hL).isNormalRepresentation).anomalyClass =
@@ -413,12 +383,11 @@ theorem IsRepresentation.exists_simultaneous_common_blocking [Finite G] [Decidab
   let _ := Fintype.ofFinite G
   have _ : Finite X := finite_of_isPretransitive (G := G) (X := X)
   let _ := Fintype.ofFinite X
-  obtain ⟨rf⟩ := hF.nonempty_reductionFamily F
+  obtain ⟨fd⟩ := hF.nonempty_fusionData F
   obtain ⟨ad⟩ := nonempty_blockActionData (fun x ↦ (hA x).isNormal) hD hperm
-  let fd := rf.toFusionData
-  obtain ⟨hL, hFblk, hAblk, hpermBlk, hrf1, had1, hωblk, hclBlk, hLblk⟩ :=
+  obtain ⟨hL, hFblk, hAblk, hpermBlk, hfd1, had1, hωblk, hclBlk, hLblk⟩ :=
     hF.block_jointCommonBufferLength hA hD hperm fd ad
-  exact ⟨_, hL, fd, ad, hFblk, hAblk, hpermBlk, hrf1, had1, hωblk, hclBlk, hLblk,
+  exact ⟨_, hL, fd, ad, hFblk, hAblk, hpermBlk, hfd1, had1, hωblk, hclBlk, hLblk,
     fun ad' ↦ ad.lSymbol_block_sub_mem_coboundaries₂
       (fun x ↦ (hA x).isNormal) hD hperm fd hL ad'⟩
 
@@ -611,9 +580,8 @@ theorem IsRepresentation.exists_fusion_and_action_lSymbol
         ad'.lSymbol fd' =
           ad.lSymbol fd + constCochain (G := G) (X := X) (fd.relativeScalar fd') -
             groupCohomology.d₁₂ (representation G X ℂˣ) (ad.relativeScalar ad') := by
-  obtain ⟨rf⟩ := hF.nonempty_reductionFamily F
+  obtain ⟨fd⟩ := hF.nonempty_fusionData F
   obtain ⟨ad⟩ := nonempty_blockActionData (fun x ↦ (hA x).isNormal) hD hperm
-  let fd := rf.toFusionData
   exact ⟨fd, ad, fd.isMulCocycle₃_omega hF.isNormalRepresentation,
     ad.d₂₃_lSymbol hF.isNormalRepresentation (fun x ↦ (hA x).isNormal) hD hperm,
     fun fd' ad' ↦ ad.lSymbol_eq_gauge hF.isNormalRepresentation (fun x ↦ (hA x).isNormal)
@@ -795,7 +763,7 @@ theorem IsRepresentation.exists_stabilizer_u1_form_and_blockIndependent_iff [Fin
         (∀ x, Kraus.IsInjective (Kraus.block (A x) L)) ∧
         (∀ g x, CarriesMPV ((F.block L).tensor g) (Kraus.block (A x) L)
           (Kraus.block (A (g • x)) L)) ∧
-        (fd.block L).toReductionFamily.HasExteriorBufferLength 1 ∧
+        (fd.block L).HasExteriorBufferLength 1 ∧
         (ad.block L).HasExteriorBufferLength 1 ∧
         (fd.block L).omega = 1 ∧
         (ad.block L).lSymbol (fd.block L) = K.inducedLSymbol ψ := by
@@ -803,12 +771,12 @@ theorem IsRepresentation.exists_stabilizer_u1_form_and_blockIndependent_iff [Fin
   let _ := Fintype.ofFinite G
   have _ : Finite X := finite_of_isPretransitive (G := G) (X := X)
   let _ := Fintype.ofFinite X
-  obtain ⟨rf₀⟩ := hF.nonempty_reductionFamily F
+  obtain ⟨fd₀⟩ := hF.nonempty_fusionData F
   obtain ⟨ad₀⟩ := nonempty_blockActionData (fun x ↦ (hA x).isNormal) hD hperm
   obtain ⟨β, c₀, hω₁, ψ, hψ, hψ_norm, hL₀⟩ :=
     ad₀.exists_rescale_lSymbol_eq_inducedLSymbol_of_finite hF.isNormalRepresentation
-      (fun x ↦ (hA x).isNormal) hD hperm hω K rf₀.toFusionData
-  let fd := rf₀.toFusionData.rescale β
+      (fun x ↦ (hA x).isNormal) hD hperm hω K fd₀
+  let fd := fd₀.rescale β
   let ad := ad₀.rescale c₀
   have hconj : ∀ (g : G) (K' : StabilizerRepresentatives G X (g • x₀)),
       ∃ c : G → representation G X ℂˣ,
@@ -824,11 +792,11 @@ theorem IsRepresentation.exists_stabilizer_u1_form_and_blockIndependent_iff [Fin
     rw [hfd1, PermutationCochains.constCochain_one, add_zero, map_neg, sub_neg_eq_add,
       hL₀] at hres
     rw [hres, hc]; abel
-  obtain ⟨hL, hFblk, hAblk, hpermBlk, hrf1, had1, hωblk, _, hLblk⟩ :=
+  obtain ⟨hL, hFblk, hAblk, hpermBlk, hfd1, had1, hωblk, _, hLblk⟩ :=
     hF.block_jointCommonBufferLength hA hD hperm fd ad
   exact ⟨fd, ad, ψ, hψ, hω₁, hψ_norm, hL₀,
     hL₀.symm ▸ K.inducedLSymbol_isBlockIndependent_iff_circle hψ, hconj,
-    _, hL, hFblk, hAblk, hpermBlk, hrf1, had1, hωblk.trans hω₁, hLblk.trans hL₀⟩
+    _, hL, hFblk, hAblk, hpermBlk, hfd1, had1, hωblk.trans hω₁, hLblk.trans hL₀⟩
 
 end StabilizerClassification
 
