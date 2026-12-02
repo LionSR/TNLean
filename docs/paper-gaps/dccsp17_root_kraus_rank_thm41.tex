@@ -9,7 +9,7 @@
 
 \title{The Root-Channel Kraus-Rank Step in Theorem 4.1}
 \author{}
-\date{2026-04-30; revised 2026-12-01}
+\date{2026-04-30; revised 2026-12-02}
 
 \begin{document}
 \maketitle
@@ -237,7 +237,19 @@ states are positive definite, which proves primitivity. The same branch
 replacement leaves the square unchanged and produces a root of rank at
 most $14$. Thus neither primitivity nor unequal reset states turns these
 rank-decrease examples into counterexamples to existential selection.
-These calculations have not been formalized in Lean.
+This primitive family and its sparse-coupled alternative root are formalized
+in
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/NilpotentDeletionObstruction}
+via \leanid{MPSTensor.PrimitiveSelfLoopFamily.rootMatrix},
+\leanid{MPSTensor.PrimitiveSelfLoopFamily.coupledRootMatrix},
+\leanid{MPSTensor.PrimitiveSelfLoopFamily.squareMatrix},
+\leanid{MPSTensor.PrimitiveSelfLoopFamily.coupledRootMatrix_sq},
+\leanid{MPSTensor.PrimitiveSelfLoopFamily.rootMatrix_pow_eight_pos},
+\leanid{MPSTensor.PrimitiveSelfLoopFamily.choiRank_rootMatrix},
+\leanid{MPSTensor.PrimitiveSelfLoopFamily.choiRank_squareMatrix}, and
+\leanid{MPSTensor.primitive_selfLoop_rank_reduction}, which constructs the
+$16$-letter period-one irreducible-form target and proves its $2$-refinability
+from a sparse-coupled channel root of Choi rank at most $14$.
 
 The seven-dimensional variant with sector dimensions $(1,2,2,1,1)$ is
 formalized by
@@ -483,7 +495,11 @@ first-order statement about the root equation. For $p=2$ one has
   \qquad\text{if }\mathcal F H+H\mathcal F=0.
   \label{eq:dccsp17_root_tangent_second_order}
 \end{align}
-The differential equation does not itself eliminate the quadratic term.
+The differential equation does not itself eliminate the quadratic term;
+the identity (\ref{eq:dccsp17_root_tangent_second_order}) is formalized as
+\leanid{MPSTensor.sq_add_smul_of_anticommute} and
+\leanid{MPSTensor.channel_sq_add_smul_of_anticommute} in
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/NilpotentDeletionObstruction}.
 An exact deformation therefore requires a further argument; rank
 minimization and compactness alone do not supply one. These reductions
 apply to a single irreducible target. A target with several irreducible
@@ -495,7 +511,12 @@ $\mathcal F(X)=KXK^\dagger$ gives $K^2=I$ and $\mathcal F^2=\mathrm{id}$,
 while $\operatorname{tr}\mathcal F(E_{00})=1/4$. The identity channel is a
 two-block irreducible form with unit weights, so the single-block
 normalization reduction does not extend directly to multi-block irreducible
-form~II.
+form~II. This counterexample is formalized in
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/NilpotentDeletionObstruction}
+via \leanid{MPSTensor.TraceRigidityCounterexample.rootKraus},
+\leanid{MPSTensor.TraceRigidityCounterexample.rootMap},
+\leanid{MPSTensor.TraceRigidityCounterexample.identityTarget_irreducibleForm},
+and \leanid{MPSTensor.multiBlock_root_trace_rigidity_counterexample}.
 
 \section{The zero eigenspace cannot simply be discarded}
 
@@ -551,7 +572,13 @@ $\mathcal F_Q^2=\mathcal E$. Nevertheless $\mathcal F_Q$ is not positive,
 as its value on the second diagonal matrix unit has first diagonal entry
 $-1/10$.
 
-These exact rational calculations have not been formalized in Lean.
+These diagonal maps and exact rational calculations are formalized in
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/NilpotentDeletionObstruction}
+via \leanid{MPSTensor.diagChannelMap},
+\leanid{MPSTensor.choiRank_diagChannelMap},
+\leanid{MPSTensor.diagChannelMap_isPrimitive_and_irreducible_of_pow_entry_pos},
+\leanid{MPSTensor.NilpotentDeletionCounterexample.matrix_identities}, and
+\leanid{MPSTensor.nilpotent_deletion_positivity_obstruction}.
 They disprove the proposed deletion procedure, not bounded-root selection:
 $P$ and $P^2$ have strictly positive entries, so both channels have Choi
 rank $16$ and the original root already satisfies the required rank bound.

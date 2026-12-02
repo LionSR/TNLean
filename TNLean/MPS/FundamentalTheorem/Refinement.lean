@@ -13,6 +13,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.Defs
 import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
 import TNLean.MPS.FundamentalTheorem.Refinement.FromInvertibleWordSpan
 import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
+import TNLean.MPS.FundamentalTheorem.Refinement.NilpotentDeletionObstruction
 import TNLean.MPS.FundamentalTheorem.Refinement.OneSite
 import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
 import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
