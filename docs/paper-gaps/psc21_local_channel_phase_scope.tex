@@ -109,8 +109,9 @@ conversion compiles back to the original $Mq$-site ring in depth at most
 $\max(2(q-1),\,qT+(q-1))$---which for $T\ge 1$ equals
 $qT+(q-1)\le (2q-1)T<2q^2 T$---preserving $B$ verbatim. Moreover, on the original physical-port ring of $Mq$ sites with $2q+1$ qudits
 of dimension $d\ge 1$ per site (where every intersite gate acts solely on the
-two port qudits of dimension $d$ of neighbouring sites and $D$ meets every
-physical site), direct bucket-brigade gather/scatter and boundary transfer
+two port qudits of dimension $d$ of neighbouring sites and a designated set $D$
+of wire positions carrying the dilation's non-unitary operations contains at
+least one wire at every physical site), direct bucket-brigade gather/scatter and boundary transfer
 achieve strictly sharper bounds than composing enlarged-site unblocking with
 generic port encoding: every trace-preserving one-block gate or full one-block
 layer compiles in intersite depth at most $q(q-1)<q^2$ and port gate count at
