@@ -10,6 +10,7 @@ Authors: TNLean contributors
 
 import TNLean.MPS.Examples.KitaevChain.Bosonic
 import TNLean.MPS.Examples.KitaevChain.GradedMPS
+import TNLean.MPS.Examples.KitaevChain.KitaevOpenMajorana
 
 /-!
 # Kitaev chain
@@ -31,4 +32,10 @@ settings:
   irreducibility of `kitaevTensor`, vanishing of its even-parity periodic contraction,
   parity mixing of its bosonic summands `a_±`, and the `ℤ₂`-graded tensor product of two
   Kitaev chains reduced to the even-type graded-injective tensor `{1, -iσz, -iσx, Y}`.
+* `TNLean.MPS.Examples.KitaevChain.KitaevOpenMajorana` : the open-chain Kitaev Majorana
+  Hamiltonian on `N ≥ 2` sites, including Jordan--Wigner Majorana operators and Clifford
+  algebra, global fermion parity, commuting bond stabilizers `K_j = X_j X_{j+1}`, unpaired
+  edge modes inducing parity-switching ground-space isomorphisms, Hadamard diagonalization,
+  the two-dimensional parity-split ground space, the unitary open-boundary MPS bridge to
+  `kitaevTensor`, and the exact uniform spectral gap `Δ = 2`.
 -/
