@@ -357,7 +357,8 @@ For the MPU symmetry-defect gauging paper:
   distinction between a trivial anomaly class and a pointwise trivial gauge,
   and the stable finite-periodic-chain support boundary. Proposition
   `prop:comm_proj` for `N ≥ 3` and the `U(1)` versus `ℂˣ` phase-gauge
-  equivalence are now formalized in `GaussProjectorCommutation.lean`;
+  equivalence (under the explicit identity-axis normalizations of `F`)
+  are now formalized in `GaussProjectorCommutation.lean`;
   deriving `F = ω` from raw MPU fusion tensors (Appendix `app:associativity`)
   and the wrapped `N = 2` boundary remain open.
 - `fbc25_state_level_gauging_covariance.tex` (resolved) records the initial
