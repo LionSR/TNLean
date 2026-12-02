@@ -12,6 +12,7 @@ import TNLean.MPS.Examples.AKLT.AKLT
 import TNLean.MPS.Examples.AKLT.AKLTCorrelation
 import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
 import TNLean.MPS.Examples.AKLT.AKLTOpenPolynomialHamiltonian
+import TNLean.MPS.Examples.AKLT.AKLTOpenRecovery
 import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
 import TNLean.MPS.Examples.AKLT.AKLTPhysicalStringOrder
 import TNLean.MPS.Examples.AKLT.AKLTPolynomialHamiltonian

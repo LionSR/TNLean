@@ -1063,3 +1063,493 @@ $\xi = 1/\log 3$, and connected correlations decay as $(\tfrac13)^n$.
 \end{proof}
 
 %% ===================================================================
+
+\subsection{Commuting-projector recovery and open-box AKLT collar width}\label{subsec:aklt_open_recovery}
+%% ===================================================================
+
+For a commuting-projector parent Hamiltonian whose ground projector factors across
+a collar region $C$ separating $A$ and $D$, a support-completed Petz channel on
+$C$ reconstructs the global ground projector exactly and yields a fixed-marginal
+max-information area law. By contrast, stacking $b$ capped open AKLT chains in
+parallel produces a uniformly gapped, finite-range, bounded-degree family whose
+global recovery from a collar of bulk width $N$ still requires
+$N = \Omega(\log_9 b)$ to keep the purified recovery error bounded away from one.
+
+\begin{definition}[Fixed-marginal max-information and tripartite marginal]\label{def:fixed_marginal_max_info}
+    \lean{MPSTensor.fixedMarginalMaxInfo, MPSTensor.marginalAC}
+    \leanok
+    For finite index sets $A, B$ and $\rho \in M_{A \times B}(\C)$ with marginal
+    $\rho_A = \Tr_B(\rho)$, the fixed-marginal max-information is
+    \begin{align}
+        I_{\max}(A:B)_\rho
+         & = \log_2 \inf\bigl\{\re \tr(Y) : Y \in M_B(\C),\ Y \ge 0,\ \rho \le \rho_A \otimes Y\bigr\}.
+        \notag
+    \end{align}
+    For a tripartite operator $\rho \in M_{A \times (C \times D)}(\C)$, its
+    $AC$-marginal is $\rho_{AC} = \Tr_D(\rho) \in M_{A \times C}(\C)$, formed
+    after reassociating $A \times (C \times D) \cong (A \times C) \times D$.
+\end{definition}
+
+\begin{lemma}[Weyl--Heisenberg twirl domination]\label{lem:weyl_twirl_domination}
+    \lean{MPSTensor.posSemidef_le_card_smul_partialTraceRight_kronecker_one}
+    \leanok
+    Let $A$ be finite and $C$ be nonempty and finite of cardinality $d_C$. Every
+    positive semidefinite matrix $\rho \in M_{A \times C}(\C)$ satisfies
+    \begin{align}
+        \rho
+         & \le d_C\bigl(\Tr_C(\rho) \otimes \Id_C\bigr).
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Let $\{W_{a,b}\}_{a,b \in \Z/d_C\Z}$ be the Weyl--Heisenberg unitary basis on
+    $\C^C$. Averaging $(\Id_A \otimes W_{a,b})\rho(\Id_A \otimes W_{a,b})^\dagger$
+    over all $d_C^2$ pairs yields $d_C^{-1}(\Tr_C(\rho) \otimes \Id_C)$, so
+    multiplying by $d_C^2$ gives
+    \begin{align}
+        \sum_{a,b \in \Z/d_C\Z} (\Id_A \otimes W_{a,b})\rho(\Id_A \otimes W_{a,b})^\dagger
+         & = d_C\bigl(\Tr_C(\rho) \otimes \Id_C\bigr).
+        \notag
+    \end{align}
+    Every summand is positive semidefinite and the $(0,0)$ summand equals $\rho$,
+    whence $\rho \le d_C(\Tr_C(\rho) \otimes \Id_C)$.
+\end{proof}
+
+\begin{theorem}[Recovery-channel area law for $I_{\max}$]\label{thm:recovery_area_law_imax}
+    \lean{MPSTensor.fixedMarginalMaxInfo_le_two_mul_logb_of_recovery}
+    \leanok
+    \uses{def:fixed_marginal_max_info}
+    Let $A, C, D$ be finite index sets with $C$ nonempty of cardinality $d_C$, and
+    let $\rho \in M_{A \times (C \times D)}(\C)$ be a density matrix ($\rho \ge 0$,
+    $\tr \rho = 1$). If a completely positive trace-preserving channel
+    $\mc{R} : M_C(\C) \to M_{C \times D}(\C)$ satisfies
+    $(\id_A \otimes \mc{R})(\rho_{AC}) = \rho$, then
+    \begin{align}
+        I_{\max}(A:CD)_\rho
+         & \le 2 \log_2 d_C.
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:weyl_twirl_domination}
+    Applying Lemma~\ref{lem:weyl_twirl_domination} to the positive semidefinite
+    marginal $\rho_{AC}$ gives $\rho_{AC} \le d_C(\rho_A \otimes \Id_C)$, where
+    $\rho_A = \Tr_{CD}(\rho) = \Tr_C(\rho_{AC})$. Applying the completely
+    positive map $\id_A \otimes \mc{R}$ preserves the Loewner order and yields
+    $\rho = (\id_A \otimes \mc{R})(\rho_{AC}) \le \rho_A \otimes (d_C \mc{R}(\Id_C))$.
+    Because $\mc{R}$ is completely positive and trace-preserving,
+    $Y = d_C \mc{R}(\Id_C)$ is positive semidefinite with
+    $\tr(Y) = d_C \tr(\Id_C) = d_C^2$. For every feasible $Y' \ge 0$ with
+    $\rho \le \rho_A \otimes Y'$, taking traces gives
+    $1 = \tr(\rho) \le \tr(\rho_A)\tr(Y') = \tr(Y')$, so the infimum lies in
+    $[1, d_C^2]$. Taking $\log_2$ yields
+    $I_{\max}(A:CD)_\rho \le \log_2(d_C^2) = 2 \log_2 d_C$.
+\end{proof}
+
+\begin{definition}[Support-completed Petz recovery channel]\label{def:projector_petz_recovery}
+    \lean{MPSTensor.liftAC, MPSTensor.liftCD, MPSTensor.projectorPetzRecovery}
+    \leanok
+    For finite index sets $A, C, D$, let $E \otimes \Id_D \in M_{A \times (C \times D)}(\C)$
+    and $\Id_A \otimes F \in M_{A \times (C \times D)}(\C)$ denote the lifts of
+    $E \in M_{A \times C}(\C)$ and $F \in M_{C \times D}(\C)$ (using the
+    associator $A \times (C \times D) \cong (A \times C) \times D$). Given a
+    positive semidefinite operator $F \in M_{C \times D}(\C)$ with marginal
+    $R = \Tr_D(F) \in M_C(\C)$, support projector $\Pi_R$, Moore--Penrose inverse
+    square root $R^{-1/2}$ on $\supp(R)$, and $\sigma_0 \in M_{C \times D}(\C)$,
+    define $\mc{R}_{F,\sigma_0} : M_C(\C) \to M_{C \times D}(\C)$ by
+    \begin{align}
+        \mc{R}_{F,\sigma_0}(X)
+         & = F^{1/2}\bigl((R^{-1/2} X R^{-1/2}) \otimes \Id_D\bigr) F^{1/2}
+        + \tr\bigl((\Id_C - \Pi_R) X\bigr)\,\sigma_0.
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Projector formula and CPTP property of the Petz channel]\label{lem:projector_petz_recovery_properties}
+    \lean{MPSTensor.projectorPetzRecovery_apply_of_idem, MPSTensor.projectorPetzRecovery_isKrausCPTP}
+    \leanok
+    \uses{def:projector_petz_recovery}
+    Let $F \in M_{C \times D}(\C)$ be positive semidefinite with $R = \Tr_D(F)$
+    and let $\sigma_0 \in M_{C \times D}(\C)$.
+    \begin{enumerate}
+        \item If $F^2 = F$, then for every $X \in M_C(\C)$,
+              \begin{align}
+                  \mc{R}_{F,\sigma_0}(X)
+                   & = F\bigl((R^{-1/2} X R^{-1/2}) \otimes \Id_D\bigr) F
+                  + \tr\bigl((\Id_C - \Pi_R) X\bigr)\,\sigma_0.
+                  \notag
+              \end{align}
+        \item If $\sigma_0 \ge 0$ and $\tr(\sigma_0) = 1$, then
+              $\mc{R}_{F,\sigma_0}$ is completely positive and trace-preserving,
+              without requiring $R$ to be invertible.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    When $F \ge 0$ and $F^2 = F$, the unique positive semidefinite square root of
+    $F$ is $F$ itself, giving the first formula after applying trace cyclicity to
+    $(\Id_C - \Pi_R)^2 = \Id_C - \Pi_R$. For the second statement, the Petz term
+    is completely positive with trace $\tr(\Pi_R X)$, and the completion term
+    $\tr((\Id_C - \Pi_R)X)\sigma_0$ is completely positive with trace
+    $\tr((\Id_C - \Pi_R)X)\tr(\sigma_0) = \tr((\Id_C - \Pi_R)X)$, so their sum is
+    completely positive and trace-preserving.
+\end{proof}
+
+\begin{lemma}[Exact recovery for a commuting projector factor]\label{lem:commuting_projector_petz_exact}
+    \lean{MPSTensor.idTensorMap_projectorPetzRecovery_marginalAC}
+    \leanok
+    \uses{def:fixed_marginal_max_info,def:projector_petz_recovery}
+    Let $A, C, D$ be finite index sets, and let $E \in M_{A \times C}(\C)$ and
+    $F \in M_{C \times D}(\C)$ satisfy $F \ge 0$, $F^2 = F$, and
+    $(E \otimes \Id_D)(\Id_A \otimes F) = (\Id_A \otimes F)(E \otimes \Id_D)$.
+    Writing $P = (E \otimes \Id_D)(\Id_A \otimes F)$, every
+    $\sigma_0 \in M_{C \times D}(\C)$ satisfies
+    \begin{align}
+        (\id_A \otimes \mc{R}_{F,\sigma_0})(P_{AC})
+         & = P.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:projector_petz_recovery_properties}
+    Tracing out $D$ from the commutation relation yields
+    $P_{AC} = E(\Id_A \otimes R) = (\Id_A \otimes R)E$, where $R = \Tr_D(F)$.
+    Functional-calculus intertwining therefore implies that $E$ commutes with
+    $\Id_A \otimes R^{-1/2}$, so every $A$-block $E_{a_1,a_2} \in M_C(\C)$
+    commutes with $R^{-1/2}$. Applying part~(1) of
+    Lemma~\ref{lem:projector_petz_recovery_properties} blockwise, the completion
+    term vanishes because $R(\Id_C - \Pi_R) = 0$, while
+    $R^{-1/2}(E_{a_1,a_2} R)R^{-1/2} = E_{a_1,a_2}\Pi_R$. Since
+    $(\Pi_R \otimes \Id_D) F = F$, we obtain
+    $(\id_A \otimes \mc{R}_{F,\sigma_0})(P_{AC}) = (\Id_A \otimes F)(E \otimes \Id_D)(\Id_A \otimes F) = (E \otimes \Id_D)(\Id_A \otimes F)^2 = P$.
+\end{proof}
+
+\begin{theorem}[Commuting-projector $I_{\max}$ area law]\label{thm:commuting_projector_imax_area_law}
+    \lean{MPSTensor.commutingProjector_fixedMarginalMaxInfo_le}
+    \leanok
+    \uses{def:fixed_marginal_max_info,def:projector_petz_recovery}
+    Let $A, C, D$ be finite index sets, and let $E \in M_{A \times C}(\C)$ and
+    $F \in M_{C \times D}(\C)$ be Hermitian idempotents whose lifts commute,
+    $(E \otimes \Id_D)(\Id_A \otimes F) = (\Id_A \otimes F)(E \otimes \Id_D)$,
+    with $P = (E \otimes \Id_D)(\Id_A \otimes F) \neq 0$. Then the normalized
+    state $\rho = P/\tr(P)$ satisfies
+    \begin{align}
+        I_{\max}(A:CD)_\rho
+         & \le 2 \log_2 d_C.
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:projector_petz_recovery_properties,lem:commuting_projector_petz_exact,thm:recovery_area_law_imax}
+    Because $E$ and $F$ are orthogonal projectors whose lifts commute, $P$ is
+    positive semidefinite and nonzero, which forces $\tr(P) > 0$ and ensures that
+    $C$ and $C \times D$ are nonempty. Setting
+    $\sigma_0 = d_{CD}^{-1}\Id_{C \times D}$, part~(2) of
+    Lemma~\ref{lem:projector_petz_recovery_properties} shows that
+    $\mc{R}_{F,\sigma_0}$ is completely positive and trace-preserving, while
+    scaling Lemma~\ref{lem:commuting_projector_petz_exact} by $\tr(P)^{-1}$ gives
+    $(\id_A \otimes \mc{R}_{F,\sigma_0})(\rho_{AC}) = \rho$.
+    Theorem~\ref{thm:recovery_area_law_imax} therefore implies
+    $I_{\max}(A:CD)_\rho \le 2 \log_2 d_C$.
+\end{proof}
+
+\begin{definition}[Normalized Cartesian AKLT tensor]\label{def:aklt_cartesian_normalized}
+    \lean{MPSTensor.akltCartesianNormalized}
+    \leanok
+    \uses{def:aklt_cartesian}
+    The normalized Cartesian AKLT tensor $A = (A_0, A_1, A_2)$ of physical
+    dimension $d = 3$ and bond dimension $D = 2$ rescales the Cartesian AKLT
+    tensor of Definition~\ref{def:aklt_cartesian} by $1/\sqrt{3}$:
+    \begin{align}
+        A_i
+         & = \frac{1}{\sqrt{3}}\,\sigma_i,
+         & i
+         & \in \{0, 1, 2\}.
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Exact open AKLT transfer channel and its iterates]\label{lem:aklt_cartesian_normalized_transfer}
+    \lean{MPSTensor.akltCartesianNormalized_transferMap_eq, MPSTensor.akltCartesianNormalized_transferMap_pow}
+    \leanok
+    \uses{def:aklt_cartesian_normalized,def:transfer_map}
+    The transfer map $\E(X) = \sum_{i=0}^2 A_i X A_i^\dagger$ of the normalized
+    Cartesian AKLT tensor satisfies, for every $X \in \MN{2}$ and every $N \in \N$,
+    \begin{align}
+        \E(X)
+         & = \frac{1}{2}\tr(X)\Id - \frac{1}{3}\Bigl(X - \frac{1}{2}\tr(X)\Id\Bigr),
+        \notag                                                                                       \\
+        \E^N(X)
+         & = \frac{1}{2}\tr(X)\Id + \Bigl(-\frac{1}{3}\Bigr)^N \Bigl(X - \frac{1}{2}\tr(X)\Id\Bigr).
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:complex_ofreal_sqrt_sq}
+    Each matrix $A_i$ is Hermitian, and direct $2 \times 2$ evaluation using
+    $(\sqrt{3})^2 = 3$ from Lemma~\ref{lem:complex_ofreal_sqrt_sq} establishes
+    the one-step identity for $\E(X)$. Induction on $N$ then yields the formula
+    for $\E^N(X)$, since $\E$ preserves $\tr(X)$ and scales the traceless part
+    $X - \tfrac{1}{2}\tr(X)\Id$ by $-\tfrac{1}{3}$.
+\end{proof}
+
+\begin{definition}[Open AKLT cap edge isometry and pre-contraction matrix]\label{def:aklt_cap_edge_isometry}
+    \lean{MPSTensor.akltCapEdgeIsometry, MPSTensor.akltCapPreVector}
+    \leanok
+    \uses{def:aklt_cartesian_normalized}
+    Define the one-site left-edge isometry $W \in M_{(3 \times 2) \times 2}(\C)$
+    by $W_{(i,a),b} = (A_i)_{ab}$, and for any $M \in \MN{2}$ define the
+    pre-contraction matrix $X(M) \in M_{(3 \times 2) \times 2}(\C)$ by
+    $X(M)_{(i,a),b} = (M A_i)_{ab}$.
+\end{definition}
+
+\begin{lemma}[AKLT cap compression quadratic-form identity]\label{lem:aklt_cap_compression}
+    \lean{MPSTensor.akltCap_compression_quadratic_form}
+    \leanok
+    \uses{def:aklt_cap_edge_isometry}
+    For every $M \in \MN{2}$,
+    \begin{align}
+        \bigl\|(\Id - W W^\dagger) X(M)\bigr\|_F^2
+         & = \frac{8}{9}\Bigl\|M - \frac{1}{2}\tr(M)\Id\Bigr\|_F^2.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:aklt_cartesian_normalized_transfer}
+    Direct multiplication gives $W^\dagger X(M) = \E(M)$ for all $M \in \MN{2}$.
+    Setting $M = \Id$ and applying $\E(\Id) = \Id$ from
+    Lemma~\ref{lem:aklt_cartesian_normalized_transfer} yields $W^\dagger W = \Id$,
+    so $\Id - W W^\dagger$ is an orthogonal projector. Cyclicity of the trace and
+    $\sum_i A_i^\dagger A_i = \E(\Id) = \Id$ imply $\|X(M)\|_F^2 = \|M\|_F^2$, so
+    \begin{align}
+        \bigl\|(\Id - W W^\dagger) X(M)\bigr\|_F^2
+         & = \|X(M)\|_F^2 - \|W^\dagger X(M)\|_F^2
+        = \|M\|_F^2 - \|\E(M)\|_F^2.
+        \notag
+    \end{align}
+    Substituting the one-step formula for $\E(M)$ from
+    Lemma~\ref{lem:aklt_cartesian_normalized_transfer} evaluates the right-hand
+    side to $\bigl(1 - (-\tfrac{1}{3})^2\bigr)\|M - \tfrac{1}{2}\tr(M)\Id\|_F^2 = \tfrac{8}{9}\|M - \tfrac{1}{2}\tr(M)\Id\|_F^2$.
+\end{proof}
+
+\begin{definition}[Capped open AKLT row state and boundary cap density]\label{def:aklt_cap_density}
+    \lean{MPSTensor.pureMarginalAD, MPSTensor.akltCappedRowState, MPSTensor.akltBellProj,
+        MPSTensor.akltCapDensity, MPSTensor.akltBellUnitary}
+    \leanok
+    \uses{def:aklt_cartesian_normalized}
+    For finite index sets $A, C, D$ and a tripartite vector
+    $\psi \in \C^{A \times (C \times D)}$, let
+    $\rho_{AD}(\psi) = \Tr_C(\ketbra{\psi}{\psi}) \in M_{A \times D}(\C)$ denote
+    the reduced matrix on $A \times D$. For $N \in \N$, define the normalized
+    capped open AKLT row vector $\psi_N \in \C^{2 \times (3^N \times 2)}$ by
+    \begin{align}
+        \psi_N(a, \sigma, b)
+         & = \frac{1}{\sqrt{2}}\,(A_{\sigma_0} \cdots A_{\sigma_{N-1}})_{ab},
+        \notag
+    \end{align}
+    with boundary cap density matrix
+    $\rho_{AD}^{(N)} = \rho_{AD}(\psi_N) \in M_{2 \times 2}(\C)$. Let
+    $\Pi_{\Phi^+} = \ketbra{\Phi^+}{\Phi^+} \in M_{2 \times 2}(\C)$ denote the
+    rank-one maximally entangled Bell projector, and let
+    $U_{\mathrm{Bell}} \in M_{(2 \times 2) \times 4}(\C)$ be the Bell-basis
+    matrix whose four columns are $\tfrac{1}{\sqrt{2}}(\ket{00} \pm \ket{11})$
+    and $\tfrac{1}{\sqrt{2}}(\ket{01} \pm \ket{10})$.
+\end{definition}
+
+\begin{lemma}[Bell-basis spectrum and marginals of the boundary cap density]\label{lem:aklt_cap_density_spectrum}
+    \lean{MPSTensor.akltCapDensity_eq_bell_decomp, MPSTensor.akltCapDensity_bell_spectrum,
+        MPSTensor.akltCapDensity_marginals}
+    \leanok
+    \uses{def:aklt_cap_density}
+    For every $N \in \N$, let $t = (-\tfrac{1}{3})^N$. Then:
+    \begin{enumerate}
+        \item $\rho_{AD}^{(N)} = \frac{1 + 3t}{4}\,\Pi_{\Phi^+} + \frac{1 - t}{4}\,(\Id - \Pi_{\Phi^+})$.
+        \item $U_{\mathrm{Bell}}^\dagger U_{\mathrm{Bell}} = \Id_4$ and
+              \begin{align}
+                  U_{\mathrm{Bell}}^\dagger \rho_{AD}^{(N)} U_{\mathrm{Bell}}
+                   & = \diag\Bigl(\frac{1 + 3t}{4}, \frac{1 - t}{4}, \frac{1 - t}{4}, \frac{1 - t}{4}\Bigr).
+                  \notag
+              \end{align}
+        \item Both boundary marginals are maximally mixed:
+              $\Tr_D(\rho_{AD}^{(N)}) = \tfrac{1}{2}\Id_2$ and
+              $\Tr_A(\rho_{AD}^{(N)}) = \tfrac{1}{2}\Id_2$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:aklt_cartesian_normalized_transfer}
+    Summing the matrix products over $\sigma \in \{0, 1, 2\}^N$ identifies each
+    entry of $\rho_{AD}^{(N)}$ as
+    $(\rho_{AD}^{(N)})_{(a,b),(a',b')} = \tfrac{1}{2}(\E^N(\ketbra{b}{b'}))_{a,a'}$.
+    Substituting the $N$-fold iterate from
+    Lemma~\ref{lem:aklt_cartesian_normalized_transfer} yields part~(1). Direct
+    $4 \times 4$ multiplication verifies that $U_{\mathrm{Bell}}$ is unitary and
+    conjugates $\Pi_{\Phi^+}$ to $\diag(1, 0, 0, 0)$, giving part~(2). Taking the
+    partial trace of part~(1) over $D$ or $A$ yields part~(3).
+\end{proof}
+
+\begin{definition}[Single-row optimal squared fidelity and $b$-row parallel AKLT state]\label{def:aklt_parallel_rows}
+    \lean{MPSTensor.akltOptimalSquaredFidelity, MPSTensor.akltParallelRowsState}
+    \leanok
+    \uses{def:aklt_cap_density}
+    For $N \in \N$ with $t = (-\tfrac{1}{3})^N$, define the single-row optimal
+    squared fidelity
+    \begin{align}
+        g_N
+         & = \biggl(\frac{\sqrt{1 + 3t} + 3\sqrt{1 - t}}{4}\biggr)^2.
+        \notag
+    \end{align}
+    For $b, N \in \N$, define the $b$-row parallel capped open AKLT pure vector
+    $\psi_{b,N}$ on $\{0, 1\}^b \times ((\{0, 1, 2\}^N)^b \times \{0, 1\}^b)$ as
+    the $b$-fold product $\psi_{b,N}(a, c, d) = \prod_{r=0}^{b-1} \psi_N(a_r, c_r, d_r)$.
+\end{definition}
+
+\begin{lemma}[Exact $b$-row cap fidelity attainment]\label{lem:aklt_parallel_rows_cap_attainment}
+    \lean{MPSTensor.akltParallelRows_cap_rootFidelity_sq_eq}
+    \leanok
+    \uses{def:aklt_parallel_rows}
+    For all $b, N \in \N$, writing $\rho_{b,N} = \ketbra{\psi_{b,N}}{\psi_{b,N}}$,
+    $\rho_A^{(b,N)} = \Tr_{CD}(\rho_{b,N})$, and
+    $\rho_{AD}^{(b,N)} = \rho_{AD}(\psi_{b,N})$, the squared root fidelity
+    against the product state $\rho_A^{(b,N)} \otimes (2^{-b}\Id)$ equals
+    \begin{align}
+        F\bigl(\rho_{AD}^{(b,N)}, \rho_A^{(b,N)} \otimes 2^{-b}\Id\bigr)^2
+         & = g_N^b.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:aklt_cap_density_spectrum}
+    Factoring across the $b$ rows using Lemma~\ref{lem:aklt_cap_density_spectrum}
+    gives $\rho_A^{(b,N)} = 2^{-b}\Id$ and expresses the positive semidefinite
+    square root $S = (\rho_{AD}^{(b,N)})^{1/2}$ as the $b$-fold tensor product of
+    $\sqrt{(1 + 3t)/4}\,\Pi_{\Phi^+} + \sqrt{(1 - t)/4}\,(\Id - \Pi_{\Phi^+})$,
+    whose trace equals $(2\sqrt{g_N})^b$. Since
+    $(2^{-b}\Id \otimes 2^{-b}\Id)^{1/2} = 2^{-b}\Id$, the root fidelity equals
+    $\tr(2^{-b} S) = g_N^{b/2}$, and squaring yields $g_N^b$.
+\end{proof}
+
+\begin{theorem}[Global $b$-row recovery upper bound against arbitrary joint channels]\label{thm:aklt_parallel_rows_recovery_bound}
+    \lean{MPSTensor.akltParallelRows_recovery_sq_fidelity_le}
+    \leanok
+    \uses{def:fixed_marginal_max_info,def:aklt_parallel_rows}
+    For all $b, N \in \N$ and every completely positive trace-preserving channel
+    $\mc{R}$ from $C = (\{0, 1, 2\}^N)^b$ to $C \times \{0, 1\}^b$, writing
+    $\rho_{b,N} = \ketbra{\psi_{b,N}}{\psi_{b,N}}$,
+    \begin{align}
+        F\bigl(\rho_{b,N}, (\id_A \otimes \mc{R})((\rho_{b,N})_{AC})\bigr)^2
+         & \le g_N^b.
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:aklt_cap_density_spectrum}
+    Write $\mc{R}$ in Kraus form with $r$ Kraus operators $K_e$, forming the
+    isometry $V$ with $V^\dagger V = \Id_C$ and the factor $M$ satisfying
+    $(\id_A \otimes \mc{R})((\rho_{b,N})_{AC}) = M M^\dagger$. Then
+    $F(\rho_{b,N}, M M^\dagger)^2 \le \bra{\psi_{b,N}} M M^\dagger \ket{\psi_{b,N}} = \|w\|_2^2$,
+    where $w = M^\dagger \psi_{b,N}$. Let $S = (\rho_{AD}^{(b,N)})^{1/2}$ be the
+    positive semidefinite square root from Lemma~\ref{lem:aklt_cap_density_spectrum},
+    with $Q = S^{1/2}$ and Moore--Penrose inverse square root $R' = S^{-1/2}$.
+    Rearranging the Kraus contraction into $X$ on
+    $(A \times D) \times (\{0,\ldots,r{-}1\} \times C \times D)$ and setting
+    $Y_{(a,d),(e,p)} = \psi_{b,N}(a,p)\overline{w_{e,d}}$ yields
+    $X X^\dagger = \rho_{AD}^{(b,N)} = S^2$,
+    $Y Y^\dagger = (2^{-b}\Id_A) \otimes \sigma_D$ with
+    $\tr(\sigma_D) = \|w\|_2^2$, and $\tr(Y^\dagger X) = \|w\|_2^2$. Applying the
+    Cauchy--Schwarz inequality to the Hilbert--Schmidt inner product
+    $\braket{Q Y}{R' X} = \tr(Y^\dagger X) = \|w\|_2^2$ gives
+    \begin{align}
+        \|w\|_2^4
+         & \le \tr(S Y Y^\dagger)\,\tr(S)
+        = \bigl(2^{-b} g_N^{b/2} \|w\|_2^2\bigr)\bigl(2^b g_N^{b/2}\bigr)
+        = g_N^b \|w\|_2^2,
+        \notag
+    \end{align}
+    using $\Tr_A(S) = g_N^{b/2}\Id_D$ and $\tr(S) = 2^b g_N^{b/2}$. Canceling
+    $\|w\|_2^2$ (the case $\|w\|_2 = 0$ is immediate) yields
+    $F^2 \le \|w\|_2^2 \le g_N^b$.
+\end{proof}
+
+\begin{lemma}[Rationalized fidelity defect and exponential bound]\label{lem:aklt_optimal_fidelity_defect}
+    \lean{MPSTensor.akltOptimalSquaredFidelity_defect_bounds}
+    \leanok
+    \uses{def:aklt_parallel_rows}
+    For every integer $N \ge 1$, setting $t = (-\tfrac{1}{3})^N$,
+    \begin{align}
+        1 - g_N
+         & = \frac{\tfrac{3}{2}\,9^{-N}}{(1 + t) + \sqrt{(1 + 3t)(1 - t)}},
+         & g_N
+         & \le 1 - \frac{27}{40}\,9^{-N}.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Expanding $g_N = \bigl(5 - 3t + 3\sqrt{(1 + 3t)(1 - t)}\bigr)/8$ yields
+    $1 - g_N = 3\bigl((1 + t) - \sqrt{(1 + 3t)(1 - t)}\bigr)/8$. Rationalizing
+    the numerator via $(1 + t)^2 - (1 + 3t)(1 - t) = 4t^2 = 4 \cdot 9^{-N}$
+    establishes the exact identity. For $N \ge 1$ we have $t \le \tfrac{1}{9}$
+    and $\sqrt{(1 + 3t)(1 - t)} \le 1 + t$, so the denominator is at most
+    $2(1 + \tfrac{1}{9}) = \tfrac{20}{9}$, giving
+    $1 - g_N \ge \tfrac{3/2}{20/9}\,9^{-N} = \tfrac{27}{40}\,9^{-N}$.
+\end{proof}
+
+\begin{theorem}[Collar-width lower bound for $b$ parallel open AKLT chains]\label{thm:aklt_collar_width_lower_bound}
+    \lean{MPSTensor.akltParallelRows_collar_width_lower_bound}
+    \leanok
+    \uses{def:fixed_marginal_max_info,def:aklt_parallel_rows}
+    Let $b \ge 1$ and $N \ge 1$ be integers, let $0 < \varepsilon < 1$, and let
+    $\mc{R}$ be any completely positive trace-preserving channel from
+    $C = (\{0, 1, 2\}^N)^b$ to $C \times \{0, 1\}^b$ achieving purified recovery
+    error
+    \begin{align}
+        \sqrt{1 - F\bigl(\rho_{b,N}, (\id_A \otimes \mc{R})((\rho_{b,N})_{AC})\bigr)^2}
+         & \le \varepsilon,
+        \notag
+    \end{align}
+    where $\rho_{b,N} = \ketbra{\psi_{b,N}}{\psi_{b,N}}$. Then
+    \begin{align}
+        N
+         & \ge \log_9 b - \log_9\biggl(\frac{40}{27}\log\frac{1}{1 - \varepsilon^2}\biggr).
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:aklt_parallel_rows_recovery_bound,lem:aklt_optimal_fidelity_defect}
+    Combining the error hypothesis with
+    Theorem~\ref{thm:aklt_parallel_rows_recovery_bound} and
+    Lemma~\ref{lem:aklt_optimal_fidelity_defect} gives
+    \begin{align}
+        1 - \varepsilon^2
+         & \le g_N^b
+        \le \Bigl(1 - \frac{27}{40}\,9^{-N}\Bigr)^b
+        \le \exp\Bigl(-\frac{27}{40}\,b\,9^{-N}\Bigr).
+        \notag
+    \end{align}
+    Taking natural logarithms yields
+    $\tfrac{27}{40}\,b\,9^{-N} \le \log\bigl((1 - \varepsilon^2)^{-1}\bigr)$,
+    whence $9^N \ge b / \bigl(\tfrac{40}{27}\log\frac{1}{1 - \varepsilon^2}\bigr)$.
+    Taking base-$9$ logarithms produces the stated lower bound on $N$.
+\end{proof}
