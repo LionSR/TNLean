@@ -157,20 +157,7 @@ theorem not_exists_mpoPointwiseNormalMPSGroundPath_stateTensor_zeroState :
     ¬ ∃ (h₀ h₁ : MPOTensor.ChainOperator 2 2)
         (P : MPOSymmetricGappedInteractionPath combinedFamily h₀ h₁),
       Nonempty (MPOPointwiseNormalMPSGroundPath P) ∧
-      (∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-        (E : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h₀).hamiltonian ∧
-        (∀ z ∈ spectrum ℂ (Interaction.translationInvariant N h₀).hamiltonian, E ≤ z.re) ∧
-        LinearMap.ker (Matrix.toEuclideanLin
-          ((Interaction.translationInvariant N h₀).hamiltonian - (E : ℂ) • 1)) =
-          Submodule.span ℂ
-            {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin 2) → ℂ)).symm (mpv stateTensor)}) ∧
-      (∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-        (E : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h₁).hamiltonian ∧
-        (∀ z ∈ spectrum ℂ (Interaction.translationInvariant N h₁).hamiltonian, E ≤ z.re) ∧
-        LinearMap.ker (Matrix.toEuclideanLin
-          ((Interaction.translationInvariant N h₁).hamiltonian - (E : ℂ) • 1)) =
-          Submodule.span ℂ
-            {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin 2) → ℂ)).symm (mpv zeroState)}) := by
+      IsUniqueGroundLine h₀ stateTensor ∧ IsUniqueGroundLine h₁ zeroState := by
   rintro ⟨h₀, h₁, P, ⟨Q⟩, hEnd₀, hEnd₁⟩
   have hzero := Q.relative_lSymbol_endpoints_H2π_eq_zero
     combinedFamily_isNormalRepresentation combinedFusionData
@@ -187,20 +174,7 @@ theorem not_exists_mpoPointwiseNormalMPSGroundPath_zeroState_stateTensor :
     ¬ ∃ (h₀ h₁ : MPOTensor.ChainOperator 2 2)
         (P : MPOSymmetricGappedInteractionPath combinedFamily h₀ h₁),
       Nonempty (MPOPointwiseNormalMPSGroundPath P) ∧
-      (∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-        (E : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h₀).hamiltonian ∧
-        (∀ z ∈ spectrum ℂ (Interaction.translationInvariant N h₀).hamiltonian, E ≤ z.re) ∧
-        LinearMap.ker (Matrix.toEuclideanLin
-          ((Interaction.translationInvariant N h₀).hamiltonian - (E : ℂ) • 1)) =
-          Submodule.span ℂ
-            {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin 2) → ℂ)).symm (mpv zeroState)}) ∧
-      (∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-        (E : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h₁).hamiltonian ∧
-        (∀ z ∈ spectrum ℂ (Interaction.translationInvariant N h₁).hamiltonian, E ≤ z.re) ∧
-        LinearMap.ker (Matrix.toEuclideanLin
-          ((Interaction.translationInvariant N h₁).hamiltonian - (E : ℂ) • 1)) =
-          Submodule.span ℂ
-            {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin 2) → ℂ)).symm (mpv stateTensor)}) := by
+      IsUniqueGroundLine h₀ zeroState ∧ IsUniqueGroundLine h₁ stateTensor := by
   rintro ⟨h₀, h₁, P, ⟨Q⟩, hEnd₀, hEnd₁⟩
   have hcob := Q.relative_lSymbol_endpoints_isMulCoboundary₂
     combinedFamily_isNormalRepresentation combinedFusionData
@@ -251,22 +225,8 @@ theorem not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_stateTensor_zeroStat
     ¬ ∃ (h₀ h₁ : MPOTensor.ChainOperator (2 ^ L) 2)
         (P : MPOSymmetricGappedInteractionPath (groupFamilyBlockFin combinedFamily L) h₀ h₁),
       Nonempty (MPOPointwiseNormalMPSGroundPath P) ∧
-      (∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-        (E : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h₀).hamiltonian ∧
-        (∀ z ∈ spectrum ℂ (Interaction.translationInvariant N h₀).hamiltonian, E ≤ z.re) ∧
-        LinearMap.ker (Matrix.toEuclideanLin
-          ((Interaction.translationInvariant N h₀).hamiltonian - (E : ℂ) • 1)) =
-          Submodule.span ℂ
-            {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin (2 ^ L)) → ℂ)).symm
-              (mpv (tensorBlockFin stateTensor L))}) ∧
-      (∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-        (E : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h₁).hamiltonian ∧
-        (∀ z ∈ spectrum ℂ (Interaction.translationInvariant N h₁).hamiltonian, E ≤ z.re) ∧
-        LinearMap.ker (Matrix.toEuclideanLin
-          ((Interaction.translationInvariant N h₁).hamiltonian - (E : ℂ) • 1)) =
-          Submodule.span ℂ
-            {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin (2 ^ L)) → ℂ)).symm
-              (mpv (tensorBlockFin zeroState L))}) := by
+      IsUniqueGroundLine h₀ (tensorBlockFin stateTensor L) ∧
+      IsUniqueGroundLine h₁ (tensorBlockFin zeroState L) := by
   rintro ⟨h₀, h₁, P, ⟨Q⟩, hEnd₀, hEnd₁⟩
   have hFblk := isNormalRepresentation_blockFin combinedFamily_isNormalRepresentation hL
   have hSblk := isNormal_tensorBlockFin stateTensor_isNormal hL
