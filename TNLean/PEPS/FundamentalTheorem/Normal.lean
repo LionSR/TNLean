@@ -11,6 +11,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
 import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite
 import TNLean.PEPS.FundamentalTheorem.Normal.CoherentFrameInstance
+import TNLean.PEPS.FundamentalTheorem.Normal.InjectiveRegionUnion
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalAbsorbedFamily
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalComparisonScalar
@@ -23,4 +24,5 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportData
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportInsertion
+import TNLean.PEPS.FundamentalTheorem.Normal.SquareBlockingRoute
 import TNLean.PEPS.FundamentalTheorem.Normal.SquareLatticeCoordinateSwap
