@@ -584,6 +584,7 @@ theorem fundamentalTheorem_proportional_afterBlocking_unconditional
       (∀ j₁ j₂, j₁ ≠ j₂ → PairTraceSeparatingAt (P.basis j₁) (P.basis j₂) 1) ∧
       (∀ k₁ k₂, k₁ ≠ k₂ → PairTraceSeparatingAt (Q.basis k₁) (Q.basis k₂) 1) ∧
       (0 < P.basisCount ↔ ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv A σ ≠ 0) ∧
+      (0 < Q.basisCount ↔ ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv B σ ≠ 0) ∧
       (0 < P.basisCount → IsLeftCanonicalBNTPresentation P) ∧
       (0 < Q.basisCount → IsLeftCanonicalBNTPresentation Q) ∧
       ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
@@ -619,7 +620,7 @@ theorem fundamentalTheorem_proportional_afterBlocking_unconditional
           ((eventually_gt_atTop 0).and hXY)).exists
       exact ⟨N, hNpos, σ, fun hY0 => hXσ (by rw [hEq σ, hY0, mul_zero])⟩
     exact ⟨hDir A B hProp, hDir B A hProp.symm⟩
-  refine ⟨p, hp, P, Q, hAP, hBQ, hSpanP, hSpanQ, hSepP, hSepQ, hPosP, hLP, hLQ, ?_⟩
+  refine ⟨p, hp, P, Q, hAP, hBQ, hSpanP, hSpanQ, hSepP, hSepQ, hPosP, hPosQ, hLP, hLQ, ?_⟩
   by_cases hPpos : 0 < P.basisCount
   · have hQpos : 0 < Q.basisCount := hPosQ.mpr (hNonzeroEquiv.mp (hPosP.mp hPpos))
     have hPropPQ := eventuallyNonzeroProportionalMPV₂_of_sameMPV₂Pos hAP hBQ (hProp.block p hp)
@@ -668,7 +669,7 @@ theorem fundamentalTheorem_proportional_afterBlocking_isLeftCanonicalBNTPresenta
         (∀ᶠ N in atTop, ∃ c : ℂ, c ≠ 0 ∧
           ∀ k : Fin Q.basisCount, P.coeff N (β k) = c * (ζ k) ^ N * Q.coeff N k) := by
   obtain ⟨p, hp, P, Q, hAP, hBQ, hSpanP, hSpanQ, hSepP, hSepQ,
-      hPosP, hLP, hLQ, β, hDim, ζ, U, hζ, hConj, hCoeff⟩ :=
+      hPosP, _, hLP, hLQ, β, hDim, ζ, U, hζ, hConj, hCoeff⟩ :=
     fundamentalTheorem_proportional_afterBlocking_unconditional A B hProp
   have hPpos : 0 < P.basisCount := hPosP.mpr hNonzero
   have hQpos : 0 < Q.basisCount := by
@@ -696,6 +697,7 @@ theorem fundamentalTheorem_equal_afterBlocking_unconditional
       (∀ j₁ j₂, j₁ ≠ j₂ → PairTraceSeparatingAt (P.basis j₁) (P.basis j₂) 1) ∧
       (∀ k₁ k₂, k₁ ≠ k₂ → PairTraceSeparatingAt (Q.basis k₁) (Q.basis k₂) 1) ∧
       (0 < P.basisCount ↔ ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv A σ ≠ 0) ∧
+      (0 < Q.basisCount ↔ ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv B σ ≠ 0) ∧
       (0 < P.basisCount → IsLeftCanonicalBNTPresentation P) ∧
       (0 < Q.basisCount → IsLeftCanonicalBNTPresentation Q) ∧
       ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
@@ -734,7 +736,7 @@ theorem fundamentalTheorem_equal_afterBlocking_unconditional
         (∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv B σ ≠ 0) :=
     ⟨fun ⟨N, hN, σ, hσ⟩ => ⟨N, hN, σ, by rwa [← hSame N hN σ]⟩,
      fun ⟨N, hN, σ, hσ⟩ => ⟨N, hN, σ, by rwa [hSame N hN σ]⟩⟩
-  refine ⟨p, hp, P, Q, hAP, hBQ, hSpanP, hSpanQ, hSepP, hSepQ, hPosP, hLP, hLQ, ?_⟩
+  refine ⟨p, hp, P, Q, hAP, hBQ, hSpanP, hSpanQ, hSepP, hSepQ, hPosP, hPosQ, hLP, hLQ, ?_⟩
   by_cases hPpos : 0 < P.basisCount
   · have hQpos : 0 < Q.basisCount := hPosQ.mpr (hNonzeroEquiv.mp (hPosP.mp hPpos))
     exact equal_unitary_global_gauge_via_equiv (Fintype.equivFin (Fin p → α)).symm
@@ -798,7 +800,7 @@ theorem fundamentalTheorem_equal_afterBlocking_isLeftCanonicalBNTPresentation
                 Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) (P.toTensor i) *
               (U : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)ᴴ) := by
   obtain ⟨p, hp, P, Q, hAP, hBQ, hSpanP, hSpanQ, hSepP, hSepQ,
-      hPosP, hLP, hLQ, β, hDim, τ, ζ, Ublock, hTotal, U,
+      hPosP, _, hLP, hLQ, β, hDim, τ, ζ, Ublock, hTotal, U,
       hCopies, hζ, hConj, hWeight, hGlobal⟩ :=
     fundamentalTheorem_equal_afterBlocking_unconditional A B hSame
   have hPpos : 0 < P.basisCount := hPosP.mpr hNonzero

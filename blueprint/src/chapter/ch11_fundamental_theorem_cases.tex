@@ -282,6 +282,29 @@
 % docs/paper-gaps/rmp_nonperiodic_bnt_comparison_inputs.tex without using the
 % periodic Fundamental Theorem.
 
+\begin{lemma}[Vanishing of block matrices from zero trace pairings]%
+    \label{lem:block_matrices_zero_from_trace_pairings}
+    \lean{MPSTensor.block_matrices_eq_zero_of_wordTupleSpanTop_trace}
+    \leanok
+    \uses{def:blockwise_product_word_span}
+    Let $A_1,\ldots,A_r$ be tensors on a common physical alphabet~$\alpha$ with
+    bond dimensions $D_1,\ldots,D_r$ whose length-$L$ simultaneous word-tuple
+    evaluations span $\bigoplus_{k=1}^r M_{D_k}(\C)$. If matrices
+    $\Delta_k\in M_{D_k}(\C)$ satisfy
+    \begin{align*}
+        \sum_{k=1}^r \operatorname{Tr}\bigl(\Delta_k\,A_k^{w}\bigr) & =0
+    \end{align*}
+    for every word $w\in\alpha^L$, then $\Delta_k=0$ for every $k$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The linear functional
+    $(M_k)_{k=1}^r\mapsto\sum_{k=1}^r\operatorname{Tr}(\Delta_k M_k)$ vanishes
+    on the spanning word-tuple evaluations $(A_k^w)_{k=1}^r$ and therefore on
+    all of $\bigoplus_{k=1}^r M_{D_k}(\C)$. Nondegeneracy of the product trace
+    pairing forces $\Delta_k=0$ for every $k$.
+\end{proof}
+
 \begin{lemma}[Pairwise homogeneous trace separation from simultaneous block span]%
     \label{lem:after_blocking_pair_trace_separation}
     \lean{MPSTensor.wordTupleSpanTop_mul_of_wordTupleSpanTop}
@@ -314,7 +337,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:period_window_word_tuple_span_padding,thm:mpdo_complete_zipper_of_compression_blocked,lem:block_matrices_equal_from_trace_pairings,rem:word_tuple_span_top}
+    \uses{lem:period_window_word_tuple_span_padding,thm:mpdo_complete_zipper_of_compression_blocked,lem:block_matrices_zero_from_trace_pairings,rem:word_tuple_span_top}
     Writing $mL=L+(m-1)L$, the period-window padding argument
     (Lemma~\ref{lem:period_window_word_tuple_span_padding}) preserves full
     direct-sum span at length~$mL$. For distinct $j\ne k$, extending
@@ -431,7 +454,7 @@
     bases satisfy the one-site direct-sum span
     (\ref{eq:ft_after_blocking_one_site_span}) and one-site pairwise trace
     separation, and both are BNT canonical forms
-    (Definition~\ref{def:sector_bnt_cf}) whenever $A$ has a nonzero
+    (Definition~\ref{def:sector_bnt_cf}) whenever $A$ (equivalently $B$) has a nonzero
     positive-length MPV (and empty otherwise). There exist a
     bijection $\beta:J(Q)\simeq J(P)$ with $\dim P_{\beta(k)}=\dim Q_k$, phases
     $\zeta_k\in\C$ with $|\zeta_k|=1$, and unitary matrices
@@ -444,7 +467,7 @@
     \end{align}
     and for all sufficiently large~$N$ there is $c_N\ne0$ such that every
     sector power sum satisfies
-    $c_P^{(N)}(\beta(k))=c_N\,\zeta_k^N\,c_Q^{(N)}(k)$.
+    $c_{P,N}^{(\beta(k))}=c_N\,\zeta_k^N\,c_{Q,N}^{(k)}$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -471,7 +494,7 @@
     eventual linear independence of the basis MPVs $\{V^{(N)}(P_j)\}_{j\in J(P)}$
     gives, for all sufficiently large~$N$,
     \begin{align}
-        c_P^{(N)}(\beta(k)) & =c_N\,\zeta_k^N\,c_Q^{(N)}(k).
+        c_{P,N}^{(\beta(k))} & =c_N\,\zeta_k^N\,c_{Q,N}^{(k)}.
         \notag
     \end{align}
 \end{proof}
@@ -496,7 +519,7 @@
     agree with $P_{\mathrm{tot}}$ and $Q_{\mathrm{tot}}$ at every positive
     length, both bases satisfy the one-site direct-sum span
     (\ref{eq:ft_after_blocking_one_site_span}) and one-site pairwise trace
-    separation, and both are BNT canonical forms whenever $A$ has a nonzero
+    separation, and both are BNT canonical forms whenever $A$ (equivalently $B$) has a nonzero
     positive-length MPV (and empty otherwise). There exist a
     bijection $\beta:J(Q)\simeq J(P)$ with $\dim P_{\beta(k)}=\dim Q_k$ and
     equal copy counts $r_{\beta(k)}^P=r_k^Q$, copy bijections $\tau_k$, phases
