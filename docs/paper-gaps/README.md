@@ -392,9 +392,19 @@ restriction are recorded separately.
   correction that the printed coefficient basis element $e'_\nu$ belongs to
   the third factor, as forced by both the typed expansion and the outer-factor
   basis argument.
-- `gnvw12_support_algebra_full_matrix_scope.tex` records the remaining open
-  restriction from arbitrary finite-dimensional $C^*$-algebra factors to
-  full complex matrix factors.
+- `gnvw12_support_algebra_full_matrix_scope.tex` (scope restriction, resolved)
+  records the former restriction from arbitrary finite-dimensional
+  $C^*$-algebra factors to full complex matrix factors, now eliminated in
+  QICLean by basis-independent slice support star-subalgebras for arbitrary
+  finite-dimensional complex star-algebras
+  (`QICLean/Algebra/StarSubalgebra/TensorSupportAlgebra.lean`, with exact
+  full-matrix recovery in `QICLean/Algebra/Kronecker/SupportAlgebra.lean`),
+  together with QICLean's commuting direct-sum multiplicity decomposition
+  (`QICLean/Algebra/StarSubalgebra/CommutingDirectSum.lean`) and abstract
+  finite-dimensional $C^*$-algebra structure and isometric Gelfand--Naimark
+  theorems (`QICLean/Algebra/StarSubalgebra/FiniteCStarStructure.lean`,
+  `QICLean/Analysis/Isometry/FiniteCStarIsometry.lean`, resolving
+  [sw04_csform_matrix_scope.tex](https://sirui-lu.com/QICLean/paper-gaps/sw04_csform_matrix_scope.pdf)).
 - `gnvw12_shift_example_subscript.tex` records the resolved correction that
   the scalar support factor in the printed shift example carries the odd
   subscript, and checks both shift orientations against the index.
@@ -1320,18 +1330,23 @@ For the log-depth preparation of matrix product states in arXiv:2307.01696:
 
 For the phase relation of arXiv:2103.13367:
 
-- `psc21_local_channel_phase_scope.tex` (scope restriction) records the
-  enlarged-site local-channel model and blocked-conversion scope. The
-  enlarged-site versus fixed-physical-port `QCcc` comparison (#8640) is now
-  resolved by QICLean's fixed-block `QCcc` phase equivalence
-  (`QICLean/Circuit/Model/QCcc.lean`), 1-block port-ring compilation of
-  uniformly bounded protocols (`QICLean/Circuit/Compile/QCccPort.lean`,
-  `QICLean/Circuit/Compile/PortCode.lean`), and cut-Schmidt-rank separation of
+- `psc21_local_channel_phase_scope.tex` (scope restriction, resolved) records
+  the enlarged-site local-channel model and blocked-conversion scope. Both the
+  enlarged-site versus fixed-physical-port `QCcc` comparison (#8640) and the
+  $< 2q^2$ original-ring reverse compilation of $q$-blocked ring gates and
+  protocols (#11090) are now resolved in QICLean via fixed-block `QCcc` phase
+  equivalence (`QICLean/Circuit/Model/QCcc.lean`), 1-block port-ring
+  compilation of uniformly bounded protocols
+  (`QICLean/Circuit/Compile/QCccPort.lean`,
+  `QICLean/Circuit/Compile/PortCode.lean`), cut-Schmidt-rank separation of
   unbounded enlarged-site protocols from fixed-physical-port circuits
-  (`QICLean/Circuit/Compile/PortEntanglementSeparation.lean`); only the
-  separate `< 2q²` compilation of blocked gates onto the original chain
-  remains open here, and the MPS classification remains tracked in
-  `psc21_mps_classification_scope.tex`.
+  (`QICLean/Circuit/Compile/PortEntanglementSeparation.lean`), and original-ring
+  blocked-gate and blocked-protocol reverse compilation in depth
+  $\le 2q-1 < 2q^2$ and gate count $\le 4q-3 < 2q^2$ (with physical-port-ring
+  unitary dilation depth $\le 2k\max(2(q-1),qT+q-1)$ for $B$-bounded protocols
+  satisfying $B \le d^k$, e.g. $4q^2-2q$ at $k=q, T=1$, in
+  `QICLean/Circuit/Compile/BlockedGateCompile.lean`); the separate MPS
+  classification is also resolved in `psc21_mps_classification_scope.tex`.
 
 For the classification of translation-invariant MPS under circuits assisted by
 measurements and classical communication (arXiv:2103.13367, Theorem

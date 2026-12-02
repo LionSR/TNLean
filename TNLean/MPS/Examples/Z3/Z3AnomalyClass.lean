@@ -309,7 +309,7 @@ theorem z3FusionData_omega_gen_sq_gen :
 /-! ### The anomaly class -/
 
 theorem cyclicInvariant_z3FusionData :
-    (ScalarCohomology.cyclicInvariant z3FusionData.omega z3Gen 3 : ℂ) =
+    ((ScalarCohomology.cyclicInvariant z3FusionData.omega z3Gen 3 : ℂˣ) : ℂ) =
       eisensteinOmega ^ 2 := by
   have h2 : z3Gen ^ 2 = z3Gen * z3Gen := sq z3Gen
   simp only [ScalarCohomology.cyclicInvariant, Finset.prod_range_succ, Finset.prod_range_zero,
@@ -323,7 +323,7 @@ product `ω(g,1,g) ω(g,g,g) ω(g,g²,g)` is the primitive cube root of unity `�
 Source: arXiv:2502.20257, `eq:omegagauge`; arXiv:2405.00439,
 `Papers/2405.00439/MPU-DW.tex` line 2040 (the classes `ω_j` of `ℤ_n`). -/
 theorem cyclicInvariant_omega_z3 (fd : family.FusionData) :
-    (ScalarCohomology.cyclicInvariant fd.omega z3Gen 3 : ℂ) = eisensteinOmega ^ 2 := by
+    ((ScalarCohomology.cyclicInvariant fd.omega z3Gen 3 : ℂˣ) : ℂ) = eisensteinOmega ^ 2 := by
   rw [ScalarCohomology.cyclicInvariant_eq_of_isMulCoboundary₃_div
       (GroupFamily.FusionData.isMulCoboundary₃_omega_div family_isNormalRepresentation
         z3FusionData fd) z3Gen_pow_three,
