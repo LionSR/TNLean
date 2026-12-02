@@ -2065,11 +2065,8 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     Transitivity with finite $G$ makes $\mathsf X$ finite. Select fusion
     reductions by Lemma~\ref{thm:mpug_pair_reductions_exist} and action
     reductions by Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec}, and set
-    \begin{align}
-        L & =\max(L_{\mathrm{fus}},L_{\mathrm{act}}),
-        \label{eq:mpug_joint_common_blocking_length}
-    \end{align}
-    where $L_{\mathrm{fus}}$ and $L_{\mathrm{act}}$ are the common buffer
+    $L=\max(L_{\mathrm{fus}},L_{\mathrm{act}})$, where $L_{\mathrm{fus}}$
+    and $L_{\mathrm{act}}$ are the common buffer
     lengths of Definition~\ref{def:mpug_pair_reductions_block} and
     Definition~\ref{def:mpug_action_buffer}. Then $L>0$ bounds every fusion
     and action residual nilpotency length by $L+1$, so
