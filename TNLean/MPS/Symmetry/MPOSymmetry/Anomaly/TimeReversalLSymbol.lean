@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PermutedBlocksGauge
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
 
 /-!
@@ -42,7 +42,7 @@ printed modulus identity fails for an on-site `ℤ₂ × ℤ₂` symmetry; the t
 establishes the corrected conjugate-ratio and squared-phase relations with `β` retained,
 together with their `β = 1` specialization when the transported conjugated fusion tensors agree
 with the original ones on long words. See `docs/paper-gaps/glm23_time_reversal_l_symbol.tex`.
-As in `TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PermutedBlocksGauge`, all comparison scalars
+As in `TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge`, all comparison scalars
 and L-symbols are boundary-dressed (`docs/paper-gaps/fbc25_boundary_dressed_l_symbols.tex`).
 
 ## Main definitions

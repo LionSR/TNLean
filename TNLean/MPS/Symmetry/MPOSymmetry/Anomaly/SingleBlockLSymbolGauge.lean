@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PermutedBlocksGauge
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
 
 /-!
 # Relative L-symbols of two invariant normal states

@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.MPU.Representation.ReductionCommonBlocking
 import TNLean.MPS.MPU.Representation.ActionCommonBlocking
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PermutedBlocksGauge
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
 
 /-!
 # Simple-MPU action tensors and stabilizer classification
