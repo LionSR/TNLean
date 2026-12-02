@@ -92,3 +92,177 @@
     every matrix vanishes. On the empty chain the original sum vanishes
     and both parity products are the identity, so $\widetilde H_J=0$.
 \end{proof}
+
+\begin{definition}[Eight-qubit frustration-free rank counterexample]
+    \label{def:physical_ff_rank_counterexample}
+    \lean{TNLean.MPS.AreaLaw.ffRankCounterexample,
+        TNLean.MPS.AreaLaw.ffRankCounterexampleGroundState}
+    \leanok
+    Consider a chain of eight qubits ($q=2$, sites $0,\ldots,7$) and set
+    $p=|0\rangle\langle0|$ and
+    $|\psi^-\rangle=(|01\rangle-|10\rangle)/\sqrt{2}$. Define the
+    nearest-neighbour bond interaction with seven terms $h_0,\ldots,h_6$
+    by
+    \begin{align*}
+        h_i & = I - p_i p_{i+1} \quad (i\ne 3), \\
+        h_3 & = |\psi^-\rangle\langle\psi^-|,
+    \end{align*}
+    where each $h_i$ acts on the bond $\{i,i+1\}$. Let $|0^8\rangle$
+    denote the computational basis vector with every site in state $0$
+    \cite{gap:alvv16_frustration_free_truncation_rank}.
+\end{definition}
+
+\begin{lemma}[Spectral properties of the eight-qubit chain and its truncation]
+    \label{lem:physical_ff_rank_counterexample_spectrum}
+    \lean{TNLean.MPS.AreaLaw.isStarProjection_ffRankCounterexample_term,
+        TNLean.MPS.AreaLaw.ffRankCounterexample_term_ne_zero,
+        TNLean.MPS.AreaLaw.norm_ffRankCounterexample_term,
+        TNLean.MPS.AreaLaw.norm_ffRankCounterexampleGroundState,
+        TNLean.MPS.AreaLaw.isFrustrationFree_ffRankCounterexample,
+        TNLean.MPS.AreaLaw.groundSpace_ffRankCounterexample,
+        TNLean.MPS.AreaLaw.isGapped_ffRankCounterexample_iff,
+        TNLean.MPS.AreaLaw.isFrustrationFree_regionalTruncationInteraction_ffRankCounterexample,
+        TNLean.MPS.AreaLaw.groundSpace_physicalFrustrationFreeTruncation_ffRankCounterexample,
+        TNLean.MPS.AreaLaw.isGapped_physicalFrustrationFreeTruncation_ffRankCounterexample_iff}
+    \leanok
+    \uses{def:physical_ff_rank_counterexample,def:physical_ff_regional_truncation,def:area_law_ground_entropy}
+    For the eight-qubit interaction of
+    Definition~\ref{def:physical_ff_rank_counterexample}, every bond term
+    $h_i$ ($0\le i<7$) is a nonzero orthogonal projection of operator
+    norm one, and $|0^8\rangle$ is a unit vector. Both the original
+    interaction and its regional truncation interaction on $J=[1,7)$ are
+    frustration free. Both the original Hamiltonian
+    $H=\sum_{i=0}^{6} h_i$ and its regional truncation
+    $\widetilde H_J = h_0 + h_6 + (I-Q_0) + (I-Q_1)$ have one-dimensional
+    ground space $\mathbb{C}|0^8\rangle$ at energy zero and exact
+    spectral gap one: for every $\Delta\in\mathbb{R}$, each operator is
+    gapped by $\Delta$ above energy zero if and only if $\Delta\le 1$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:physical_ff_regional_kernel,def:area_law_ground_entropy}
+    The local two-qubit matrices $I-|00\rangle\langle00|$ and
+    $|\psi^-\rangle\langle\psi^-|$ are nonzero orthogonal projections, so
+    placing them on each bond $\{i,i+1\}$ produces a nonzero orthogonal
+    projection of operator norm one. Every bond term annihilates the unit
+    vector $|0^8\rangle$, so the original interaction is frustration free;
+    by Lemma~\ref{thm:physical_ff_regional_kernel}, the regional
+    truncation interaction on $J=[1,7)$ has the same common kernel and
+    consists of orthogonal projections, hence is also frustration free.
+
+    On $J=[1,7)$, the even regional parity product is
+    $Q_0 = (I-h_4)(I-h_2) = p_2 p_3 p_4 p_5$. The diagonal projections
+    $h_0$, $I-Q_0$, and $h_6$ act on the disjoint site blocks $\{0,1\}$,
+    $\{2,3,4,5\}$, and $\{6,7\}$ covering the whole chain, so every
+    computational basis state other than $|0^8\rangle$ is penalized by at
+    least one of them, yielding
+    \begin{align*}
+        h_0 + (I-Q_0) + h_6 \ge I - |0^8\rangle\langle0^8|.
+    \end{align*}
+    Since $h_2 + h_4 \ge I - Q_0$ diagonally and $h_1,h_3,h_5\ge 0$, it
+    follows that $H \ge I - |0^8\rangle\langle0^8|$. Likewise
+    $I - Q_1 \ge 0$ by Lemma~\ref{thm:physical_ff_regional_kernel}, so
+    $\widetilde H_J \ge I - |0^8\rangle\langle0^8|$. Because both
+    operators annihilate $|0^8\rangle$, each has ground space
+    $\mathbb{C}|0^8\rangle$ and spectral gap at least one. Finally,
+    bonds $1,\ldots,6$ annihilate $|10^7\rangle$ while
+    $h_0|10^7\rangle = |10^7\rangle$, so $|10^7\rangle$ is an eigenvector
+    of eigenvalue one for both $H$ and $\widetilde H_J$, forcing any
+    valid spectral gap $\Delta$ to satisfy $\Delta\le 1$.
+\end{proof}
+
+\begin{lemma}[Lower bound from linearly independent product factors]
+    \label{lem:physical_ff_rank_linear_independent_lower}
+    \lean{TNLean.MPS.AreaLaw.card_le_operatorSchmidtRank_of_linearIndependent}
+    \leanok
+    If a finite bipartite complex matrix $M = \sum_{t\in\iota} A_t \otimes B_t$
+    admits a product decomposition whose left factors $(A_t)_{t\in\iota}$ and
+    right factors $(B_t)_{t\in\iota}$ are both linearly independent over
+    $\mathbb{C}$, then $|\iota|\le \operatorname{OSR}(M)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For each $t_0\in\iota$, extending the $t_0$-th coordinate functional on
+    $\operatorname{span}_{\mathbb{C}}\{A_t : t\in\iota\}$ to a linear
+    functional $g$ on left matrices and setting $X_{ij}=g(E_{ij})$ gives
+    $\mathcal R_M(X)=\sum_t g(A_t)B_t=B_{t_0}$, so every $B_t$ lies in the
+    range of the operator-Schmidt map $\mathcal R_M$; linear independence of
+    $(B_t)_{t\in\iota}$ yields $|\iota|\le\operatorname{OSR}(M)$.
+\end{proof}
+
+\begin{theorem}[Sharpness of the corrected cut-rank bound]
+    \label{thm:physical_ff_rank_counterexample_exact}
+    \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalFrustrationFreeTruncation_ffRankCounterexample,
+        TNLean.MPS.AreaLaw.exists_physicalFrustrationFreeTruncation_rank_gt_sq_add_two}
+    \leanok
+    \uses{def:physical_ff_rank_counterexample,def:physical_ff_regional_truncation,def:area_law_ground_entropy}
+    For the eight-qubit interaction of
+    Definition~\ref{def:physical_ff_rank_counterexample} and region
+    $J=[1,7)$, the regional truncated Hamiltonian satisfies across the
+    cut $[0,4)$
+    \begin{align*}
+        \operatorname{OSR}(\widetilde H_J) = 7 = 2^2 + 3.
+    \end{align*}
+    Consequently, there exists a frustration-free eight-qubit ($q=2$)
+    nearest-neighbour chain whose bond terms are nonzero orthogonal
+    projections of operator norm one, with unique ground state and exact
+    spectral gap one both before and after regional truncation on
+    $J=[1,7)$, whose truncated Hamiltonian has operator Schmidt rank
+    strictly greater than $q^2+2=6$ across the cut $[0,4)$. In
+    particular, Lemma~\ref{thm:physical_ff_regional_corrected_rank} is
+    sharp and the printed $q^2+2$ bound in
+    \cite[Section~6.1]{Arad2016RigorousRG} is false
+    \cite{gap:alvv16_frustration_free_truncation_rank}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:physical_ff_rank_counterexample_spectrum,thm:physical_ff_regional_corrected_rank,lem:physical_ff_rank_linear_independent_lower}
+    The upper bound $\operatorname{OSR}(\widetilde H_J)\le 2^2+3=7$ is
+    Lemma~\ref{thm:physical_ff_regional_corrected_rank}. For the lower
+    bound, split the eight-qubit configuration space across the cut
+    between sites $3$ and $4$ into left and right four-qubit factors, and
+    let
+    \begin{align*}
+        X = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
+        W = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}, \qquad
+        Z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}.
+    \end{align*}
+    Substituting the two-qubit singlet-complement identity
+    \begin{align*}
+        I - h_3 = \tfrac{1}{4}\bigl(3I\otimes I + X\otimes X
+        - W\otimes W + Z\otimes Z\bigr)
+    \end{align*}
+    into $Q_1=(I-h_5)(I-h_3)(I-h_1)$ yields the exact seven-term
+    bipartite decomposition
+    \begin{align*}
+        \widetilde H_J
+         & = -\tfrac{3}{4}E_{L,I}\otimes E_{R,I}
+        -\tfrac{1}{4}E_{L,X}\otimes E_{R,X}
+        +\tfrac{1}{4}E_{L,W}\otimes E_{R,W}
+        -\tfrac{1}{4}E_{L,Z}\otimes E_{R,Z}                           \\
+         & \quad - O_L\otimes O_R + (2I+B_L)\otimes I + I\otimes B_R,
+    \end{align*}
+    where $E_{L,\sigma}=I\otimes p\otimes p\otimes\sigma$,
+    $E_{R,\sigma}=\sigma\otimes p\otimes p\otimes I$,
+    $O_L=I\otimes I\otimes p\otimes p$,
+    $O_R=p\otimes p\otimes I\otimes I$,
+    $B_L=I-p\otimes p\otimes I\otimes I$, and
+    $B_R=I-I\otimes I\otimes p\otimes p$.
+
+    Numbering four-qubit computational basis states $0,\ldots,15$ in
+    binary order, evaluating any complex linear relation among the seven
+    left factors at the seven entry pairs
+    $(0,0)$, $(0,1)$, $(1,0)$, $(1,1)$, $(4,4)$, $(2,2)$, $(5,5)$ gives a
+    seven-equation linear system whose explicit elimination forces every
+    coefficient to vanish. Likewise, evaluating a complex linear relation
+    among the seven right factors at $(0,0)$, $(0,8)$, $(8,0)$, $(8,8)$,
+    $(2,2)$, $(4,4)$, $(1,1)$ forces every coefficient to vanish. Since
+    all seven scalar coefficients in the decomposition are nonzero, both
+    the scaled left family and the right family are linearly independent
+    over $\mathbb{C}$. Extending each coordinate functional of the left
+    basis to the left matrix algebra places every right factor in the
+    image of the operator-Schmidt map, so
+    $\operatorname{OSR}(\widetilde H_J)\ge 7$. Combining exact rank seven
+    with Lemma~\ref{lem:physical_ff_rank_counterexample_spectrum} gives
+    the existential refutation.
+\end{proof}
