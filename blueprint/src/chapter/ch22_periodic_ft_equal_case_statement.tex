@@ -548,7 +548,7 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:irreducible_left_canonical_periodic,thm:psd_fp_unique_irred}
+    \uses{thm:irreducible_left_canonical_periodic,thm:psd_fp_unique_irred,thm:transfer_map_irreducible_of_tensor,thm:transfer_cp}
     Since $D>0$, Lemma~\ref{thm:irreducible_left_canonical_periodic} gives a
     positive period $m$ making $A$ an $m$-periodic tensor. Let $\rho$ be the
     diagonal positive-definite trace-one fixed point of $\E_A$. Because
@@ -595,7 +595,7 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:form_II,lem:peripheral_spectrum_similarity,lem:blocked_irreducibility_direct_support,thm:samempv_unitary}
+    \uses{thm:form_II,lem:peripheral_spectrum_similarity,lem:blocked_irreducibility_direct_support,thm:samempv_unitary,thm:cpsv_gauge_transfer_similarity,thm:transfer_map_irreducible_of_tensor}
     Lemma~\ref{thm:form_II} diagonalizes a positive-definite fixed point
     $\rho=U\Lambda_0U^\dagger$ of $\E_A$ by a unitary matrix $U$, yielding a
     left-canonical tensor $A'$ given by (\ref{eq:pft_form_ii_unitary_conj})
@@ -643,7 +643,7 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:unitary_diagonalization_irreducible_form_ii,lem:tensor_from_blocks_globalGauge_conj,thm:spectral_periodic_period_existence,thm:spectral_periodic_sector_normalization}
+    \uses{lem:unitary_diagonalization_irreducible_form_ii,lem:tensor_from_blocks_globalGauge_conj,thm:spectral_periodic_period_existence,thm:spectral_periodic_sector_normalization,lem:pure_gauge_het_repeated_blocks,lem:unitary_global_gauge_of_blocks}
     For (1), Lemma~\ref{lem:unitary_diagonalization_irreducible_form_ii}
     produces unitaries $U_j$ such that $B_j^i=U_j^\dagger A_j^iU_j$ is an
     $m_j$-periodic irreducible form~II block. Because pure similarities
@@ -763,7 +763,7 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:irreducible_form_ii_block_properties,thm:periodic_ft_equal_case_trace_preserving,lem:left_canonical_irreducible_same_phase_unitary_gauge}
+    \uses{lem:irreducible_form_ii_block_properties,thm:periodic_ft_equal_case_trace_preserving,lem:left_canonical_irreducible_same_phase_unitary_gauge,lem:ft_total_dim_eq_of_match}
     Lemma~\ref{lem:irreducible_form_ii_block_properties} derives the periods
     $m_j$ and $n_k$. Applying
     Theorem~\ref{thm:periodic_ft_equal_case_trace_preserving} produces $\pi$,
