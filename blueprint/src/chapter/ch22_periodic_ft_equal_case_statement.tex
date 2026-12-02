@@ -515,8 +515,7 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
 
 \begin{definition}[Irreducible form~II block]
     \label{def:irreducible_form_ii_block}
-    \lean{MPSTensor.IsIrreducibleFormIIBlock,
-        MPSTensor.IsIrreducibleFormIIBlock.bondDim_ne_zero}
+    \lean{MPSTensor.IsIrreducibleFormIIBlock}
     \leanok
     \uses{def:irreducible_tensor,def:left_canonical_tensor}
     A tensor block $A=\{A^i\}_i$ of bond dimension $D$ is in
@@ -531,8 +530,21 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
         \E_A(\rho)=\rho.
         \notag
     \end{align}
-    The trace condition $\tr(\rho)=1$ forces $D>0$.
 \end{definition}
+
+\begin{lemma}[Positive bond dimension of an irreducible form~II block]
+    \label{lem:irreducible_form_ii_block_bondDim_ne_zero}
+    \lean{MPSTensor.IsIrreducibleFormIIBlock.bondDim_ne_zero}
+    \leanok
+    \uses{def:irreducible_form_ii_block}
+    Every irreducible form~II block has nonzero bond dimension $D\ne 0$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Let $\rho\in\MD$ be the trace-one fixed point given by
+    Definition~\ref{def:irreducible_form_ii_block}. If $D=0$, then
+    $\tr(\rho)=0$, contradicting $\tr(\rho)=1$.
+\end{proof}
 
 \begin{lemma}[Periodicity and unique diagonal fixed point in irreducible form~II]
     \label{lem:irreducible_form_ii_block_properties}
@@ -548,7 +560,7 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:irreducible_left_canonical_periodic,thm:psd_fp_unique_irred,thm:transfer_map_irreducible_of_tensor,thm:transfer_cp}
+    \uses{lem:irreducible_form_ii_block_bondDim_ne_zero,thm:irreducible_left_canonical_periodic,thm:psd_fp_unique_irred,thm:transfer_map_irreducible_of_tensor,thm:transfer_cp}
     Since $D>0$, Lemma~\ref{thm:irreducible_left_canonical_periodic} gives a
     positive period $m$ making $A$ an $m$-periodic tensor. Let $\rho$ be the
     diagonal positive-definite trace-one fixed point of $\E_A$. Because
