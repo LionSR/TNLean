@@ -15,5 +15,8 @@ import TNLean.MPS.MPU.Circuit.FinalCircuitRegisters
 import TNLean.MPS.MPU.Circuit.Gates
 import TNLean.MPS.MPU.Circuit.Interval
 import TNLean.MPS.MPU.Circuit.Merging
+import TNLean.MPS.MPU.Circuit.RankTwoCircuitHelpers
+import TNLean.MPS.MPU.Circuit.RankTwoCircuitRecursion
+import TNLean.MPS.MPU.Circuit.RankTwoExactCircuit
 import TNLean.MPS.MPU.Circuit.Registers
 import TNLean.MPS.MPU.Circuit.SingleSiteCompleteCircuit
