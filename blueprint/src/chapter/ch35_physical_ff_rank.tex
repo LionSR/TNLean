@@ -171,6 +171,25 @@
     valid spectral gap $\Delta$ to satisfy $\Delta\le 1$.
 \end{proof}
 
+\begin{lemma}[Lower bound from linearly independent product factors]
+    \label{lem:physical_ff_rank_linear_independent_lower}
+    \lean{TNLean.MPS.AreaLaw.card_le_operatorSchmidtRank_of_linearIndependent}
+    \leanok
+    If a finite bipartite complex matrix $M = \sum_{t\in\iota} A_t \otimes B_t$
+    admits a product decomposition whose left factors $(A_t)_{t\in\iota}$ and
+    right factors $(B_t)_{t\in\iota}$ are both linearly independent over
+    $\mathbb{C}$, then $|\iota|\le \operatorname{OSR}(M)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For each $t_0\in\iota$, extending the $t_0$-th coordinate functional on
+    $\operatorname{span}_{\mathbb{C}}\{A_t : t\in\iota\}$ to a linear
+    functional $g$ on left matrices and setting $X_{ij}=g(E_{ij})$ gives
+    $\mathcal R_M(X)=\sum_t g(A_t)B_t=B_{t_0}$, so every $B_t$ lies in the
+    range of the operator-Schmidt map $\mathcal R_M$; linear independence of
+    $(B_t)_{t\in\iota}$ yields $|\iota|\le\operatorname{OSR}(M)$.
+\end{proof}
+
 \begin{theorem}[Sharpness of the corrected cut-rank bound]
     \label{thm:physical_ff_rank_counterexample_exact}
     \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalFrustrationFreeTruncation_ffRankCounterexample,
@@ -197,7 +216,7 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:physical_ff_rank_counterexample_spectrum,thm:physical_ff_regional_corrected_rank}
+    \uses{lem:physical_ff_rank_counterexample_spectrum,thm:physical_ff_regional_corrected_rank,lem:physical_ff_rank_linear_independent_lower}
     The upper bound $\operatorname{OSR}(\widetilde H_J)\le 2^2+3=7$ is
     Lemma~\ref{thm:physical_ff_regional_corrected_rank}. For the lower
     bound, split the eight-qubit configuration space across the cut

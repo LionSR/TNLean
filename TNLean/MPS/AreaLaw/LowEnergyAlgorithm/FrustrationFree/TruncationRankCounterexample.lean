@@ -480,9 +480,13 @@ end GroundStateAndGap
 
 section BipartiteRank
 
-/-- If `M = ∑ t, A t ⊗ₖ B t` with both factor families linearly independent over `ℂ`, then its
-operator Schmidt rank is at least `Fintype.card ι`. -/
-private theorem card_le_operatorSchmidtRank_of_linearIndependent
+/-- If a bipartite matrix `M = ∑ t, A t ⊗ₖ B t` admits a product decomposition whose left
+factors `A` and right factors `B` are both linearly independent over `ℂ`, then its
+operator-Schmidt rank is at least `Fintype.card ι`.
+
+Upstreamed over arbitrary `[Field R]` in `LionSR/QICLean#1412`; tracked for deduplication
+on the next QICLean bump in `#11178`. -/
+theorem card_le_operatorSchmidtRank_of_linearIndependent
     {m n ι : Type*} [Fintype m] [Finite n] [Fintype ι] {M : Matrix (m × n) (m × n) ℂ}
     {A : ι → Matrix m m ℂ} {B : ι → Matrix n n ℂ}
     (hM : M = ∑ t, A t ⊗ₖ B t) (hA : LinearIndependent ℂ A) (hB : LinearIndependent ℂ B) :
