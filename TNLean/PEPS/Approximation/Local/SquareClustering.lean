@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 import QICLean.Channel.BoundarySDP.Basic
 import QICLean.Channel.Choi.OperatorNormFrobenius
+import QICLean.ManyBody.Dynamics.GraphGrowth
 import QICLean.ManyBody.Dynamics.GraphPropagation
 import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 import QICLean.ManyBody.Sites.Lattice.Square
 import QICLean.ManyBody.Sites.RegionState
+import QICLean.ManyBody.Sites.Template.AmbientBoundary
 
 /-!
 # Clustering for arbitrary supports on the open square
@@ -32,6 +34,72 @@ This is sufficient for graph propagation with velocity `2 J exp(r)` at range `r`
 def SquareInteractionStrengthLE {L q : ℕ} {I : Type} [Fintype I] {T : I → Finset (Sites[L])}
     (Φ : Interaction (Qudits (Sites[L]) q) T) (J : ℝ) : Prop :=
   ∀ x, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ T i), ((T i).card : ℝ) * ‖Φ.term i‖ ≤ J
+
+private theorem square_degree_le_four {L : ℕ} (x : Sites[L]) :
+    (squareLatticeGraph L L).degree x ≤ 4 := by
+  classical
+  let embed (y : Sites[L]) : ℤ × ℤ := (y.1.val,y.2.val)
+  apply (Finset.card_le_card_of_injOn (s := (squareLatticeGraph L L).neighborFinset x)
+    (t := latticeNeighbors (embed x)) embed ?_ ?_).trans (card_latticeNeighbors_le _)
+  · intro y hy
+    have h : (squareLatticeGraph L L).Adj x y := (SimpleGraph.mem_neighborFinset ..).mp hy
+    apply mem_latticeNeighbors_iff.mpr
+    dsimp only [embed]
+    rcases h with ⟨hy,hx | hx⟩ | ⟨hx,hy | hy⟩
+    · exact Or.inl ⟨by rw [hy], Or.inl (by exact_mod_cast hx)⟩
+    · exact Or.inl ⟨by rw [hy], Or.inr (by exact_mod_cast hx)⟩
+    · exact Or.inr ⟨by rw [hx], Or.inl (by exact_mod_cast hy)⟩
+    · exact Or.inr ⟨by rw [hx], Or.inr (by exact_mod_cast hy)⟩
+  · intro a _ b _ hab
+    have hx : (a.1.val : ℤ) = b.1.val := congrArg Prod.fst hab
+    have hy : (a.2.val : ℤ) = b.2.val := congrArg Prod.snd hab
+    exact Prod.ext (Fin.ext (by omega)) (Fin.ext (by omega))
+
+/-- For finite-range terms on the open square, an unweighted per-site sum of norms
+bounds the strength used in clustering, uniformly in the side length. -/
+theorem SquareInteractionStrengthLE.of_site_sum {L q r : ℕ} {I : Type} [Fintype I]
+    {T : I → Finset (Sites[L])} (Φ : Interaction (Qudits (Sites[L]) q) T) {J : ℝ}
+    (hr : ∀ i, ∀ x ∈ T i, ∀ y ∈ T i, (squareLatticeGraph L L).edist x y ≤ r)
+    (hs : ∀ x, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ T i), ‖Φ.term i‖ ≤ J) :
+    SquareInteractionStrengthLE Φ ((5 : ℝ) ^ r * J) := by
+  classical
+  intro x
+  calc
+    _ ≤ ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ T i), (5 : ℝ) ^ r * ‖Φ.term i‖ := by
+      apply Finset.sum_le_sum
+      intro i hi
+      apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+      have hsub : T i ⊆ graphBall (squareLatticeGraph L L) x r :=
+        fun y hy ↦ mem_graphBall.mpr (hr i x (Finset.mem_filter.mp hi).2 y hy)
+      exact_mod_cast (Finset.card_le_card hsub).trans
+        (card_graphBall_le (squareLatticeGraph L L) 4 square_degree_le_four x r)
+    _ ≤ _ := by rw [← Finset.mul_sum]; exact mul_le_mul_of_nonneg_left (hs x) (by positivity)
+
+/-- A norm bound on each term suffices when there is one interaction per physical
+support. All terms incident to a site have supports in its finite radius ball. -/
+theorem SquareInteractionStrengthLE.of_distinct_supports {L q r : ℕ} {I : Type} [Fintype I]
+    {T : I → Finset (Sites[L])} (Φ : Interaction (Qudits (Sites[L]) q) T) {J : ℝ} (hJ : 0 ≤ J)
+    (hr : ∀ i, ∀ x ∈ T i, ∀ y ∈ T i, (squareLatticeGraph L L).edist x y ≤ r)
+    (hinj : Function.Injective T) (hb : ∀ i, ‖Φ.term i‖ ≤ J) :
+    SquareInteractionStrengthLE Φ ((5 : ℝ) ^ r * (2 ^ (5 ^ r : ℕ) * J)) := by
+  classical
+  apply SquareInteractionStrengthLE.of_site_sum Φ hr
+  intro x
+  let A := Finset.univ.filter (fun i ↦ x ∈ T i)
+  let B := graphBall (squareLatticeGraph L L) x r
+  have hc : A.card ≤ 2 ^ (5 ^ r : ℕ) := calc
+    _ ≤ B.powerset.card := Finset.card_le_card_of_injOn T
+      (fun i hi ↦ Finset.mem_powerset.mpr fun y hy ↦
+        mem_graphBall.mpr (hr i x (Finset.mem_filter.mp hi).2 y hy)) hinj.injOn
+    _ ≤ _ := by
+      rw [Finset.card_powerset]
+      exact Nat.pow_le_pow_right (by decide)
+        (card_graphBall_le (squareLatticeGraph L L) 4 square_degree_le_four x r)
+  calc
+    _ ≤ ∑ _i ∈ A, J := Finset.sum_le_sum fun i _ ↦ hb i
+    _ ≤ _ := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hc) hJ
 
 /-- Multiply the unweighted site strength by the fixed exponential range factor. -/
 theorem SquareInteractionStrengthLE.weighted {L q : ℕ} {I : Type} [Fintype I]

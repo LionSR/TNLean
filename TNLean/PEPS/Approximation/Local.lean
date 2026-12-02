@@ -16,7 +16,10 @@ import TNLean.PEPS.Approximation.Local.RectanglePaths
 import TNLean.PEPS.Approximation.Local.SeparatedPieces
 import TNLean.PEPS.Approximation.Local.ShiftRecords
 import TNLean.PEPS.Approximation.Local.ShiftedTiling
+import TNLean.PEPS.Approximation.Local.SparseAveraging
+import TNLean.PEPS.Approximation.Local.SparseBranches
 import TNLean.PEPS.Approximation.Local.SparseGeometry
+import TNLean.PEPS.Approximation.Local.SparsePEPS
 import TNLean.PEPS.Approximation.Local.SparsePurification
 import TNLean.PEPS.Approximation.Local.SparseRecords
 import TNLean.PEPS.Approximation.Local.SquareClustering

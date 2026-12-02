@@ -740,6 +740,159 @@ injectivity condition together with the local inverse it provides.
     of the last expression by $320w^2/\varepsilon^2$.
 \end{proof}
 
+\begin{lemma}[Finite-range strength on the open square]
+    \label{lem:peps_sparse_square_strength}
+    \lean{TNLean.PEPS.Approximation.SquareInteractionStrengthLE.of_site_sum,TNLean.PEPS.Approximation.SquareInteractionStrengthLE.of_distinct_supports}
+    \leanok
+    \uses{thm:peps_open_square_two_region_clustering}
+    For a finite interaction of graph range $r$ on an open square
+    of any side length, put $N=5^r$. If the sum of incident operator norms
+    at every site is at most $J$, then the sum weighted by support size is
+    at most $NJ$. If the supports are distinct and each term has norm at
+    most $J\geq0$, the weighted sum is at most $N2^NJ$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    An open-square vertex has at most four neighbors. The radius-$r$
+    graph ball has at most $(4+1)^r=N$ sites. If $x\in T_i$ then
+    $T_i\subseteq B_r(x)$, so $|T_i|\leq N$. Thus
+    \begin{align}
+        \sum_{i:x\in T_i}|T_i|\|h_i\|
+         & \leq N\sum_{i:x\in T_i}\|h_i\|. \notag
+    \end{align}
+    For distinct supports the map $i\mapsto T_i$ injects the incident
+    terms into the power set of $B_r(x)$, yielding at most $2^N$ terms.
+\end{proof}
+
+\begin{lemma}[Marginal of a physical sparse branch]
+    \label{lem:peps_physical_sparse_branch}
+    \lean{TNLean.PEPS.Approximation.covariance_eq_zero_of_block_product,TNLean.PEPS.Approximation.ShiftedTiling.exists_marked_tile_factors,TNLean.PEPS.Approximation.ShiftedTiling.regionState_marked_tile_pieces,TNLean.PEPS.Approximation.ShiftedTiling.sparsePurifiedTile,TNLean.PEPS.Approximation.ShiftedTiling.norm_sparsePurifiedTile,TNLean.PEPS.Approximation.ShiftedTiling.regionState_sparse_branch_data,TNLean.PEPS.Approximation.ShiftedTiling.regionState_good_shift_product,TNLean.PEPS.Approximation.ShiftedTiling.sparseBranch_error_of_tile_clustering}
+    \leanok
+    \uses{thm:peps_sparse_purified_tile,lem:peps_tile_product_marginal,thm:peps_sparse_good_tile_product,thm:peps_open_square_separated_product}
+    Let $q\geq2$, $8\leq m$, $k<m$, and $3m\leq L$.
+    Fix a unit target $\Omega$ and a set $R$ of at most $k$ sites.
+    Take the shift-$t$ product $\phi_t$ of normalized physical tile purifications
+    with their original-site markers. If $t$ survives the exclusions at distance
+    $n\geq1$, and $P_t(R)$ is the set of nonempty tile intersections, then
+    \begin{align}
+        (\phi_t)_R & = \bigotimes_{S\in P_t(R)}\Omega_S. \notag
+    \end{align}
+    Here a subscript denotes a reduced density matrix in the physical basis.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Regroup the physical indices by their tile $i$. The amplitudes have the
+    form $\phi_t(z)=\prod_i f_i(z_i)$, including the marker conditions.
+    Write $M_i=|f_i\rangle\langle f_i|$ and $p_i=\operatorname{tr} M_i$.
+    Normalization gives $\prod_i p_i=1$, so the regrouped density matrix is
+    $\bigotimes_i M_i/p_i$. For operators $A,B$ meeting disjoint sets of
+    tiles, taking its trace against $AB$ gives
+    $\langle AB\rangle=\langle A\rangle\langle B\rangle$.
+    Apply this identity successively to matrix units on the distinct pieces.
+    Each piece $S$ of a surviving shift is data in a single tile, and
+    $|S|\leq k$ gives $(\phi_t)_S=\Omega_S$ by physical purification.
+\end{proof}
+
+\begin{lemma}[Averaging the sparse errors over cut distances]
+    \label{lem:peps_sparse_geometric_average}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.sparseExclusions_layer,TNLean.PEPS.Approximation.ShiftedTiling.sparse_geometric_tail,TNLean.PEPS.Approximation.ShiftedTiling.sparse_decay_after_buffer,TNLean.PEPS.Approximation.ShiftedTiling.markedSum_sparse_geometric}
+    \leanok
+    \uses{thm:peps_sparse_good_tile_product,lem:peps_sparse_shift_records,thm:peps_coherent_marginal_error,thm:peps_shifted_marker_window_error}
+    Suppose $q\geq2$, $m>0$, $2m\leq L$, and $k,c\geq1$.
+    Let $C,\kappa>0$ and $q^2\leq e^{\kappa c}$.
+    Suppose the unit physically marked branches satisfy, for a unit target
+    $\Omega$ and each $R$ with $|R|\leq k$, the good-shift error bound
+    $q^{2|R|}2C|R|e^{-\kappa n}$ whenever $n\geq1$ and shift $t$ avoids
+    the exclusions $E_n(R)$ at distance $n$.
+    The equal-weight coherent sum has unit norm and error at most
+    $B k^2/m$ for every such $R$, where
+    $B=8C/(1-e^{-\kappa})+8c+4$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For $b=ck$, $a=|R|$ and $j\geq0$ the dimension factor satisfies
+    \begin{align}
+        q^{2a}e^{-\kappa(b+j)} & \leq e^{-\kappa j}. \notag
+    \end{align}
+    The new signed coordinate offsets at level $n+1$ are $n$ and $-n$.
+    Across both axes $|E_{n+1}(R)\setminus E_n(R)|\leq4a$.
+    Sum the preceding good-shift estimate over those layers.
+    For nonempty $R$ the exclusions exhaust all shifts by radius $b+m$.
+    The empty test contributes zero. Thus
+    \begin{align}
+        \sum_{t\notin E_b(R)}\| (\phi_t)_R-\Omega_R\|_1
+         & \leq 8Ca^2\sum_{j=0}^{m-1}e^{-\kappa j}
+        \leq \frac{8Ca^2}{1-e^{-\kappa}}. \notag
+    \end{align}
+    The remaining shifts contribute at most $2|E_b(R)|/m$ through the
+    positive remainder. Use $|E_b(R)|\leq a(4ck+k+1)$, $a\leq k$
+    and $k\geq1$ to obtain the asserted bound.
+\end{proof}
+
+\begin{theorem}[Simultaneous sparse PEPS approximation on an open square]
+    \label{thm:peps_open_square_sparse_approximation}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.exists_markedSum_tensor,TNLean.PEPS.Approximation.ShiftedTiling.exists_sparse_peps_at_scale,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps_sup}
+    \leanok
+    \uses{thm:peps_open_square_two_region_clustering,thm:peps_sparse_good_tile_product,lem:peps_physical_sparse_branch,lem:peps_sparse_geometric_average,lem:peps_finite_window_scale,lem:peps_path_product_bond,thm:peps_coherent_sum_connected,thm:peps_open_square_window_approximation}
+    Fix $q\geq2$, interaction range $r$, strength $J>0$ and gap $\Delta>0$.
+    There is $K>0$ uniform over all open squares $L\geq2$. Assume a finite
+    Hermitian interaction whose supports $T_i$ have graph diameter at most $r$
+    and $\sum_{i:x\in T_i}|T_i|\|h_i\|\leq J$ at every site $x$.
+    Let $\Omega$ be its unit unique ground vector with gap at least $\Delta$.
+    For $k\geq1$ and $0<\varepsilon\leq1$ there is one normalized pure
+    PEPS $\psi$ on the square, with physical dimension $q$ and every
+    bond dimension between $1$ and $D$, such that
+    \begin{align}
+        \sup_{|R|\leq k}\|\psi_R-\Omega_R\|_1
+                 & \leq\varepsilon,                 &
+        \log_q D & \leq K k^4/\varepsilon^2. \notag
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    Choose the uniform clustering constants $C,\kappa$ and an integer
+    $c\geq1$ with $q^2\leq e^{\kappa c}$. Choose an integer $a\geq1$
+    with $B\leq a$ for the preceding averaging bound. Set $w=ak^2$ and
+    $m=\lceil\max(8w,6w/\varepsilon)\rceil$. For $L\geq3m$ take the
+    physical sparse purifications and form the coherent sum of their marked
+    tile products. The physical factorization and target clustering give the
+    good-shift estimate. Averaging yields $Bk^2/m\leq6w/m\leq\varepsilon$.
+    The direct sum of the $m$ physical snake tensors has bonds at most
+    $D=mq^{\lfloor9m^2/2\rfloor}$. For $L<3m$ the exact whole-square snake
+    has zero error and bond at most $q^{\lfloor L^2/2\rfloor}\leq D$.
+    Both cases satisfy
+    \begin{align}
+        \log_q D & \leq 320w^2/\varepsilon^2
+        = (320a^2)k^4/\varepsilon^2. \notag
+    \end{align}
+\end{proof}
+
+\begin{corollary}[Uniform norm bounds for distinct physical supports]
+    \label{cor:peps_sparse_distinct_supports}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps_sup_of_distinct_supports}
+    \leanok
+    \uses{lem:peps_sparse_square_strength,thm:peps_open_square_sparse_approximation}
+    Fix $q\geq2$, range $r$, a term norm bound $J>0$, and gap $\Delta>0$.
+    There is $K'>0$ uniform over all open squares $L\geq2$. Let the finite
+    Hermitian terms have distinct supports of graph diameter at most $r$
+    and satisfy $\|h_i\|\leq J$. Given a unit unique ground state $\Omega$
+    with gap at least $\Delta$, $k\geq1$ and $0<\varepsilon\leq1$, there is
+    a normalized pure PEPS $\psi$ on the square with the original physical
+    dimension $q$, all bonds between $1$ and $D$, and
+    \begin{align}
+        \sup_{|R|\leq k}\|\psi_R-\Omega_R\|_1
+                 & \leq\varepsilon,                  &
+        \log_q D & \leq K' k^4/\varepsilon^2. \notag
+    \end{align}
+\end{corollary}
+\begin{proof}
+    \leanok
+    Put $N=5^r$. The finite-range strength estimate gives
+    $\sum_{i:x\in T_i}|T_i|\|h_i\|\leq J'=N2^N J$ at every site.
+    Apply the sparse approximation theorem with strength $J'$ and take
+    $K'$ to be its constant for $(q,r,J',\Delta)$.
+\end{proof}
+
 \subsection{Gauge transformations on the bonds}
 
 An invertible matrix $X_e\in\GL(D_e)$ on an edge acts on its two endpoint
