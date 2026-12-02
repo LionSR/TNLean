@@ -15,10 +15,13 @@ one window per level, shortened by the buffer $3w$ at each level, as in the
 condition $\eta_1\ge2\mu/\log n$ with $w=\mu/(3\log n)$.
 
 The statements below are restricted as the gapped tree is: leaves are full
-blocks, every long node has one final collective trim, and the theorem
-asserts the existence of successful samples, not a success probability or a
-running time. The constant depends on the fixed bandwidth, as recorded
-in~\cite{gap:alvv16_low_energy_family_scope}.
+blocks, every long node has one final collective trim, and no running time
+or identification with the printed algorithm is asserted. The first tree
+statements assert the existence of successful samples, whereas the final
+theorem connects the randomly sampled canonical merge tree directly to
+explicit reference-bond bounds, root refinement, and orthonormal Ritz
+extraction on the Borel success event. The constant depends on the fixed
+bandwidth, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
 
 \begin{lemma}[Words of one filter between two nested spectral spaces]
     \label{lem:chebyshev_nested_word_family}
@@ -445,4 +448,213 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     $G(1)=\mathbb C^4$, while any four orthonormal states form an orthonormal
     basis of $\mathbb C^4$, so their energies sum to
     $\tr(H)=3\cdot\tfrac{9}{10}=\tfrac{27}{10}>\tfrac{51}{25}$.
+\end{proof}
+
+\begin{lemma}[Explicit reference-bond bounds and root-refinement Ritz extraction]
+    \label{lem:ld_explicit_reference_and_ritz_bridge}
+    \lean{TNLean.MPS.AreaLaw.ALVV.ldBasisLogBound,
+        TNLean.MPS.AreaLaw.ALVV.ldOutputAccuracy,
+        TNLean.MPS.AreaLaw.ALVV.ldRefinementGeneratorCount,
+        TNLean.MPS.AreaLaw.ALVV.ldRefinedOutputBond,
+        TNLean.MPS.AreaLaw.ALVV.exists_ld_tree_reference_bond_log_bound,
+        TNLean.MPS.AreaLaw.ALVV.refined_bond_polynomial_and_log_le,
+        TNLean.MPS.AreaLaw.ALVV.HasLDRefinedBondBounds,
+        TNLean.MPS.AreaLaw.ALVV.HasLDRefinedRitzOutput,
+        TNLean.MPS.AreaLaw.ALVV.exists_ld_root_refinement_orthonormal_ritz_output}
+    \leanok
+    \uses{thm:low_energy_orthonormal_mps_basis,lem:physical_ld_root_refinement,lem:low_density_tree_algorithm_output}
+    Fix $\eta_{\rm LD}>0$. For $K>0$, $L\ge0$, $q\ge2$, $r_{\rm in}\ge0$,
+    $v>0$, and $0<\varepsilon\le1$, put
+    $g=\min\{\min\{v,\eta_{\rm LD}/2\}/6,1\}$,
+    $u=1+\log q+\log(1/g)$,
+    $a=16+\log(1/g)+\log(1024(L+1)(r_{\rm in}+1)/\varepsilon)$, and
+    \begin{align}
+        E(K,L,q,r_{\rm in},\eta_{\rm LD},v,\varepsilon)
+        = K\Bigl(\frac{u^3}{g} + g^{-1/4}a^{3/4}u\Bigr)(1+\log a).
+        \label{eq:ld_basis_log_bound}
+    \end{align}
+    Let $H=\sum_ih_i$ be a nearest-neighbour chain of length $L$ and local
+    dimension $q\ge2$ with $0\le h_i\le\Id$, let $r=\dim G(\eta_{\rm LD})$,
+    and let $m\ge q$ and $w>0$.
+    \begin{enumerate}
+        \item There is $K_1>0$ depending only on $\eta_{\rm LD}$ such that for
+              every $K'\ge K_1$, setting
+              $E_{\rm tree}=E(K',L,q,r,\eta_{\rm LD},3w,10^{-4})$,
+              $B_{\rm tree}=\lfloor\exp E_{\rm tree}\rfloor$, and
+              $D_{\rm ref}=r^2B_{\rm tree}$, one has $B_{\rm tree}\ge1$,
+              $\log B_{\rm tree}\le E_{\rm tree}$, $D_{\rm ref}\ge1$,
+              \begin{align}
+                  \log D_{\rm ref} \le 2\log r + E_{\rm tree},
+                  \label{eq:ld_tree_ref_bond_log}
+              \end{align}
+              and for every level $1\le K_{\rm lev}\le\lceil\log_2L\rceil$
+              there is a subspace $U_{\rm ref}$ that is $10^{-4}$-close to
+              $G(\eta_{\rm LD}-3wK_{\rm lev})$ in both directions and whose
+              vectors are open matrix product states of bond at most
+              $D_{\rm ref}$.
+        \item There are $C_r\ge\max\{100,19+\eta_{\rm LD}\}$ and $K_2>0$
+              depending only on $\eta_{\rm LD}$ such that for every
+              $K'\ge K_2$, $6w\le\eta\le\eta_{\rm LD}$, $M_0\ge0$, and
+              $0<\delta<1$, setting $x=\eta-3w$, $r_{\rm in}=\dim G(x)$,
+              $\rho=3x/\delta+1$,
+              $\delta'=\min\{1/2,\delta/(3((1+\rho)\|H-E_0\|+x+\delta+1))\}$,
+              $E_{\rm ref}=E(K',L,q,r_{\rm in},\eta_{\rm LD},\eta_{\rm LD}-x,\delta'/48)$,
+              $B_{\rm ref}=\lfloor\exp E_{\rm ref}\rfloor$,
+              $D_{\rm ref,R}=r_{\rm in}rB_{\rm ref}$,
+              $m_{\delta'}=m\cdot2^{\lceil\log_{16}\lceil1/\delta'\rceil\rceil}$,
+              $\ell_{\delta'}=\lceil C_r(1+\log m_{\delta'}+\log(1/\min\{w,1\}))^2/\min\{w,1\}\rceil$,
+              $D_{\delta'}=(m_{\delta'}\ell_{\delta'}^2)^{22\ell_{\delta'}}$,
+              $M=\max\{q^{4\ell_{\delta'}},D_{\delta'}^{2\lceil\log_2\lceil32/\delta'\rceil\rceil}M_0\}$,
+              and $B_{\rm out}=M\lceil256D_{\rm ref,R}^2(L+1)M/(\delta')^2\rceil$,
+              one has $0<\delta'<1$, $1\le B_{\rm ref}$,
+              $\log B_{\rm ref}\le E_{\rm ref}$, $1\le D_{\rm ref,R}$,
+              $\log D_{\rm ref,R}\le\log r_{\rm in}+\log r+E_{\rm ref}$,
+              $1\le B_{\rm out}$, and
+              \begin{align}
+                  B_{\rm out}      & \le \frac{257\,D_{\rm ref,R}^2(L+1)M^2}{(\delta')^2},
+                  \label{eq:ld_refined_bond_poly}                                          \\
+                  \log B_{\rm out} & \le \log 257 + 2\log D_{\rm ref,R} + \log(L+1)
+                  + 2\log M + 2\log(1/\delta').
+                  \label{eq:ld_refined_bond_log}
+              \end{align}
+              Moreover, for every whole-chain subspace $S_0$ of dimension at
+              most $M_0$ that is $3/200$-close to $G(\eta)$, there exist a
+              refinement $R$ of $S_0$ (equal to the full space if
+              $L\le4\ell_{\delta'}$, and otherwise a collective trim of a
+              word image of $S_0$ with reference factor $1\le B\le B_{\rm ref}$
+              and at most $D_{\delta'}^2$ operators) that is $\delta'$-close to
+              $G(x)$ and an orthonormal family
+              $\psi_1,\dots,\psi_{r_{\rm in}}$ in the $r_{\rm in}$-dimensional
+              Ritz subspace of $H$ compressed to $R$ such that every vector of
+              $R$ (hence each $\psi_j$) is an open matrix product state of
+              sample-independent bond at most $B_{\rm out}$ and
+              $\langle\psi_j,H\psi_j\rangle\le E_0+x+\delta$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:low_energy_orthonormal_mps_basis,lem:physical_ld_root_refinement,lem:low_density_tree_algorithm_output}
+    For any $E\ge0$, $\lfloor e^E\rfloor\ge1$ and
+    $\log\lfloor e^E\rfloor\le E$; conversely any integer $B\ge1$ with
+    $\log B\le E$ obeys $B\le\lfloor e^E\rfloor$. Since
+    (\ref{eq:ld_basis_log_bound}) is nonnegative and nondecreasing in
+    $(K,r_{\rm in},1/v)$, every level $1\le K_{\rm lev}\le\lceil\log_2L\rceil$
+    satisfies $3w\le3wK_{\rm lev}$ and
+    $\dim G(\eta_{\rm LD}-3wK_{\rm lev})\le r$, so the basis factor $B_{K_{\rm lev}}$
+    of Theorem~\ref{thm:low_energy_orthonormal_mps_basis} obeys
+    $B_{K_{\rm lev}}\le B_{\rm tree}$ and
+    $\dim G(\eta_{\rm LD}-3wK_{\rm lev})\,r\,B_{K_{\rm lev}}\le D_{\rm ref}$,
+    giving~(\ref{eq:ld_tree_ref_bond_log}). For the second claim,
+    $Y=D_{\rm ref,R}^2(L+1)M/(\delta')^2\ge1$ implies
+    $\lceil256Y\rceil\le256Y+1\le257Y$, yielding~(\ref{eq:ld_refined_bond_poly})
+    and~(\ref{eq:ld_refined_bond_log}). Applying
+    Lemma~\ref{lem:physical_ld_root_refinement} at accuracy $\delta'$ yields
+    $1\le B\le B_{\rm ref}$ and a refinement $R$ that is $\delta'$-close to
+    $G(x)$ with bond at most $B_{\rm out}$, and
+    Lemma~\ref{lem:low_density_tree_algorithm_output} extracts $r_{\rm in}$
+    orthonormal Ritz vectors in $R$ of energy at most $E_0+x+\delta$.
+\end{proof}
+
+\begin{theorem}[Probabilistic root refinement and orthonormal Ritz output of the low-density merge tree]
+    \label{thm:physical_ld_canonical_tree_output}
+    \lean{TNLean.MPS.AreaLaw.ALVV.one_sub_le_probMeasure_of_compl_le,
+        TNLean.MPS.AreaLaw.ALVV.one_sub_inv_lt_probMeasure_of_inv_sq_compl_le,
+        TNLean.MPS.AreaLaw.ALVV.HasLDCanonicalTreeWithExplicitRef,
+        TNLean.MPS.AreaLaw.ALVV.HasLDCanonicalTreeHighProbOutput,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output_exact_margin,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output_high_prob,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output_source_buffer_high_prob}
+    \leanok
+    \uses{lem:physical_ld_tree_probability,lem:ld_explicit_reference_and_ritz_bridge,lem:low_density_source_buffer,lem:low_density_exact_margin_and_count_obstruction}
+    Fix $\eta_{\rm LD}>0$. There exist constants
+    $C\ge\max\{100,19+\eta_{\rm LD}\}$, $C_r\ge100$, and $K>0$ with the
+    following properties for every nearest-neighbour chain $H=\sum_ih_i$ of
+    length $L$ and local dimension $q\ge2$ with $0\le h_i\le\Id$, every
+    $m\ge q$, and every $w>0$ satisfying
+    $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$. Put $r=\dim G(\eta_{\rm LD})$,
+    $\eta=\eta_{\rm LD}-3w\lceil\log_2L\rceil$, and
+    $x=\eta-3w=\eta_{\rm LD}-3w(\lceil\log_2L\rceil+1)$.
+    \begin{enumerate}
+        \item Run the canonical sampled merge tree of
+              Lemma~\ref{lem:physical_ld_tree_probability} using the uniform
+              reference bond $D_{\rm ref}=r^2\lfloor\exp E_{\rm tree}\rfloor$
+              of~(\ref{eq:ld_tree_ref_bond_log}) with $K'=K$, trimming radius
+              $\xi=(1000D_{\rm ref}\sqrt{L+1})^{-1}$, and arbitrary per-merge
+              failure rate $0<\beta<1$, with sample size
+              $s=\lceil4096r(1+\log r+\log D+\log(1/\beta))\rceil$ and
+              unconditional node dimension bound $M_0=D^6s^3$. The viability
+              event $S$ is Borel and satisfies under the product Haar
+              probability measure $\mathbb P$
+              \begin{align}
+                  \mathbb P(S^{\mathrm c}) \le (L-1)\beta,
+                  \qquad
+                  \mathbb P(S) \ge 1 - (L-1)\beta.
+                  \label{eq:ld_canonical_tree_borel_prob}
+              \end{align}
+              For every $0<\delta<1$, the deterministic refinement bond bounds
+              (\ref{eq:ld_refined_bond_poly})--(\ref{eq:ld_refined_bond_log})
+              hold, and for every sample $\omega\in S$ the root space
+              $S_0(\omega)$ is $3/200$-close to $G(\eta)$, admits a literal
+              refinement $R(\omega)$ that is $\delta'$-close to $G(x)$, and
+              yields $\dim G(x)$ pairwise orthonormal open matrix product Ritz
+              states $\psi_1(\omega),\dots,\psi_{\dim G(x)}(\omega)\in R(\omega)$
+              of sample-independent bond at most $B_{\rm out}$ satisfying
+              \begin{align}
+                  \langle\psi_j(\omega),H\psi_j(\omega)\rangle \le E_0 + x + \delta.
+                  \label{eq:ld_canonical_tree_ritz_energy}
+              \end{align}
+        \item For every $\mu>0$ with
+              $\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2L\rceil+1)$,
+              choosing $w=\mu/(3(\lceil\log_2L\rceil+1))$ gives
+              $x=\eta_{\rm LD}-\mu$, so on $S$ every sample yields
+              $\dim G(\eta_{\rm LD}-\mu)$ orthonormal open matrix product Ritz
+              states of bond at most $B_{\rm out}$ and energy at most
+              $E_0+\eta_{\rm LD}-\mu+\delta$.
+        \item For $L\ge2$, specializing $\beta=1/L^2$ gives
+              \begin{align}
+                  \mathbb P(S^{\mathrm c}) \le \frac{L-1}{L^2} < \frac{1}{L},
+                  \qquad
+                  \mathbb P(S) \ge 1 - \frac{L-1}{L^2} > 1 - \frac{1}{L}.
+                  \label{eq:ld_canonical_tree_high_prob}
+              \end{align}
+              With $w=\mu/(3(\lceil\log_2L\rceil+1))$ and
+              $\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2L\rceil+1)$,
+              every sample $\omega\in S$ yields $\dim G(\eta_{\rm LD}-\mu)$
+              orthonormal open matrix product Ritz states of energy at most
+              $E_0+\eta_{\rm LD}-\mu+\delta$. With the source buffer
+              $w=\mu/(3\log L)$ and
+              $\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}\log L$, every sample
+              $\omega\in S$ yields $\dim G(x)$ orthonormal open matrix product
+              Ritz states of energy at most $E_0+\eta_{\rm LD}-\mu+\delta$.
+    \end{enumerate}
+    This is a scope-restricted version of~\cite[Theorem~\texttt{t:alg2}, lines
+        1869--1878]{Arad2016RigorousRG}: the output count $\dim G(\eta_{\rm LD}-\mu)$
+    replaces the false-source count $r=\dim G(\eta_{\rm LD})$ of
+    Lemma~\ref{lem:low_density_exact_margin_and_count_obstruction}; leaves are
+    full blocks of length at most $4\ell$; each long node applies one final
+    collective trim; constants depend on $\eta_{\rm LD}$; and no running time
+    or identification with the printed algorithm is asserted,
+    see~\cite{gap:alvv16_low_energy_family_scope}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:physical_ld_tree_probability,lem:ld_explicit_reference_and_ritz_bridge,lem:low_density_source_buffer}
+    Put $K=\max\{K_1,K_2\}$ from
+    Lemma~\ref{lem:ld_explicit_reference_and_ritz_bridge} and run the union
+    bound of Lemma~\ref{lem:physical_ld_tree_probability} using the uniform
+    reference bond $D_{\rm ref}=r^2\lfloor\exp E_{\rm tree}\rfloor$ across all
+    levels $1\le K_{\rm lev}\le\lceil\log_2L\rceil$. Because $\mathbb P$ is a
+    probability measure, $\mathbb P(S)+\mathbb P(S^{\mathrm c})=1$, so
+    $\mathbb P(S^{\mathrm c})\le(L-1)\beta$ implies~(\ref{eq:ld_canonical_tree_borel_prob}).
+    For every sample $\omega\in S$, the root $S_0(\omega)$ is $3/200$-viable
+    for $G(\eta)$ and has dimension at most $M_0=D^6s^3$; converting
+    full-chain viability to closeness and applying part~2 of
+    Lemma~\ref{lem:ld_explicit_reference_and_ritz_bridge} gives the
+    deterministic bond bounds~(\ref{eq:ld_refined_bond_poly})--(\ref{eq:ld_refined_bond_log})
+    and the per-sample Ritz states satisfying~(\ref{eq:ld_canonical_tree_ritz_energy}).
+    Substituting $w=\mu/(3(\lceil\log_2L\rceil+1))$ gives
+    $3w(\lceil\log_2L\rceil+1)=\mu$, hence $x=\eta_{\rm LD}-\mu$. For $L\ge2$
+    and $\beta=1/L^2$, $(L-1)/L^2<1/L\le1$ yields~(\ref{eq:ld_canonical_tree_high_prob});
+    finally, for $w=\mu/(3\log L)$, inequality~(\ref{eq:low_density_source_buffer})
+    gives $x\le\eta_{\rm LD}-\mu$, lowering~(\ref{eq:ld_canonical_tree_ritz_energy})
+    to $E_0+\eta_{\rm LD}-\mu+\delta$.
 \end{proof}
