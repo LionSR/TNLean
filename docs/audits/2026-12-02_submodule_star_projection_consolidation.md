@@ -2,28 +2,34 @@
 
 Records every TNLean declaration removed (without compatibility aliases, per
 `docs/project_conventions.md`) during the consolidation of coordinate-subspace orthogonal
-projectors onto QICLean's `Matrix.coordinateRangeProjector`
-(`QICLean/Analysis/Projection/CoordinateRangeProjector.lean`) and the shared Layer-0 law library
-`TNLean/Algebra/CoordinateRangeProjector.lean`.
+projectors onto QICLean's `Matrix.coordinateRangeProjector` and its nine companion laws in
+`QICLean/Analysis/Projection/CoordinateRangeProjector.lean` (initially placed in
+`TNLean/Algebra/CoordinateRangeProjector.lean` in `#11151`, then upstreamed verbatim into
+`LionSR/QICLean#1406` and deleted from TNLean in lockstep for `#11154`).
 
-Closes `#11145`.
+Closes `#11145` and `#11154`.
 
 ## Deleted Public Declarations and Replacements
 
-All six deleted public declarations lived in
+All six deleted `MPOTensor.submoduleStarProjectionMatrix*` public declarations lived in
 `TNLean/MPS/MPDO/ConcreteDefectGaugingCovariance.lean` (alongside three private declarations
 `coordToEuclidean`, `mem_coordToEuclidean_iff`, and `toEuclideanLin_submoduleStarProjectionMatrix`).
+The temporary Layer-0 module `TNLean/Algebra/CoordinateRangeProjector.lean` (holding the nine
+`Matrix.coordinateRangeProjector_*` companion laws) was then deleted in lockstep with the QICLean
+pin bump past `LionSR/QICLean#1406`, where the exact same nine declarations live under the exact
+same names in `QICLean/Analysis/Projection/CoordinateRangeProjector.lean`.
 All non-`Archive` call sites, blueprint `\lean{...}` tags, and paper-gap `\leanid{...}` citations
 have been migrated.
 
 | Removed declaration | Replacement |
 |---|---|
 | `MPOTensor.submoduleStarProjectionMatrix` | `Matrix.coordinateRangeProjector` (`QICLean/Analysis/Projection/CoordinateRangeProjector.lean`) |
-| `MPOTensor.submoduleStarProjectionMatrix_conjTranspose` | `Matrix.coordinateRangeProjector_conjTranspose` (`TNLean/Algebra/CoordinateRangeProjector.lean`) |
-| `MPOTensor.submoduleStarProjectionMatrix_mul_self` | `Matrix.coordinateRangeProjector_mul_self` (`TNLean/Algebra/CoordinateRangeProjector.lean`) |
+| `MPOTensor.submoduleStarProjectionMatrix_conjTranspose` | `Matrix.coordinateRangeProjector_conjTranspose` (`QICLean/Analysis/Projection/CoordinateRangeProjector.lean`) |
+| `MPOTensor.submoduleStarProjectionMatrix_mul_self` | `Matrix.coordinateRangeProjector_mul_self` (`QICLean/Analysis/Projection/CoordinateRangeProjector.lean`) |
 | `MPOTensor.submoduleStarProjectionMatrix_mulVec_of_mem` | `(Matrix.coordinateRangeProjector_mulVec_eq_self_iff _ _).mpr` (`QICLean/Analysis/Projection/CoordinateRangeProjector.lean`) |
-| `MPOTensor.submoduleStarProjectionMatrix_mulVec_of_orthog` | `Matrix.coordinateRangeProjector_mulVec_of_orthog` (`TNLean/Algebra/CoordinateRangeProjector.lean`) |
-| `MPOTensor.submoduleStarProjectionMatrix_mul_eq_zero` | `Matrix.coordinateRangeProjector_mul_eq_zero` (`TNLean/Algebra/CoordinateRangeProjector.lean`) |
+| `MPOTensor.submoduleStarProjectionMatrix_mulVec_of_orthog` | `Matrix.coordinateRangeProjector_mulVec_of_orthog` (`QICLean/Analysis/Projection/CoordinateRangeProjector.lean`) |
+| `MPOTensor.submoduleStarProjectionMatrix_mul_eq_zero` | `Matrix.coordinateRangeProjector_mul_eq_zero` (`QICLean/Analysis/Projection/CoordinateRangeProjector.lean`) |
+| `TNLean/Algebra/CoordinateRangeProjector.lean` (all 9 `Matrix.coordinateRangeProjector_*` laws) | Identical 9 declarations in `QICLean/Analysis/Projection/CoordinateRangeProjector.lean` (`LionSR/QICLean#1406`) |
 
 ## Refactored Call Sites
 

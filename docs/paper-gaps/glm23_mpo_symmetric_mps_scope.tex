@@ -7,7 +7,7 @@
 \input{./command}
 \title{Matrix Product Operator Symmetric States:\newline Formalized Layers and Remaining Scope}
 \author{}
-\date{2026-12-01}
+\date{2026-12-02}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -587,9 +587,90 @@ necessity in the scoped injective phase classification.\footnote{
 Section~5 does not supply the adjoint closure of the mixed two-site boundary
 range, and an explicit non-unitary involutive symmetry satisfying all of its
 other data shows that the canonical parent need not commute; see
-\path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}. The unrestricted
-source-faithful symmetric path and continuous or varying-bond necessity
-remain open.
+\path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}.
+
+For finite groups $G$ acting with single-block multiplicity $m_a=1$, the
+arbitrary-alphabet mixed-path construction and varying-bond, non-differentiable
+pointwise-normal exact-MPS necessity now unify into a two-way equivalence.
+Let $p\in\{0,1\}$, let $A_p$ be a state tensor on $\mathbb C^{d_p}$ of
+positive physical dimension $d_p>0$ and positive bond dimension $D_p>0$, and
+let $(F_p,V^{F_p})$ and $(F,V^F)$ be $G$-indexed operator families on
+$\mathbb C^{d_p}$ and $\mathbb C^d$ (with $d>0$) having positive operator bond
+dimensions $\chi_p(g),\chi(g)>0$ and fusion analysis maps
+$V^{F_p}_{g,h},V^F_{g,h}$ ($g,h\in G$). Define a \emph{fusion-compatible
+endpoint embedding} of $(A_p,F_p,V^{F_p})$ into $(F,V^F)$ along an isometry
+$E_p:\mathbb C^{d_p}\to\mathbb C^d$ ($E_p^\dagger E_p=\mathbb 1_{d_p}$) to be
+virtual matrices $P_{p,g}\in\mathbb C^{\chi_p(g)\times\chi(g)}$ and
+$I_{p,g}\in\mathbb C^{\chi(g)\times\chi_p(g)}$ satisfying
+$P_{p,g}I_{p,g}=\mathbb 1_{\chi_p(g)}$ together with
+\begin{align}
+    (F_g\cdot E_p A_p)^i
+        & =(I_{p,g}\otimes\mathbb 1_{D_p})
+           \bigl(E_p(F_{p,g}\cdot A_p)\bigr)^i
+           (P_{p,g}\otimes\mathbb 1_{D_p}),
+    \label{eq:glm23_emb_act}\\
+    P_{p,gh}V^F_{g,h}
+        & =V^{F_p}_{g,h}(P_{p,g}\otimes P_{p,h})
+    \label{eq:glm23_emb_fusion}
+\end{align}
+for all $g,h\in G$ and $i\in\{0,\dots,d-1\}$.
+Along any such embedding of a one-site injective tensor $A_p$ with exact
+letterwise action, $F_g$ fixes $\lvert\psi^{(N)}_{E_p A_p}\rangle$ for all
+$N\ge 1$ and the induced action $L$-symbol on $E_p A_p$ agrees with $L_p$
+verbatim. Call $(A_0,F_0,V^{F_0})$ and $(A_1,F_1,V^{F_1})$ \emph{pointwise
+exact-MPS phase equivalent} if there exist a common physical dimension $d$, a
+normal $G$-representation $(F,V^F)$ on $\mathbb C^d$, fusion-compatible
+endpoint embeddings~(\ref{eq:glm23_emb_act})--(\ref{eq:glm23_emb_fusion}) for
+both endpoints, and a continuous uniformly gapped $F$-symmetric
+nearest-neighbour Hamiltonian path between the canonical two-site parents of
+$E_0 A_0$ and $E_1 A_1$ whose periodic ground lines for $N\ge 2$ are spanned at
+every $\gamma\in[0,1]$ by normal matrix product state tensors of uniformly
+bounded bond dimension (with no continuity, differentiability, or fixed-bond
+assumption on the tensors along $[0,1]$). For admissible multiplicity-one
+finite-group endpoints---one-site injective tensors of arbitrary physical
+dimensions $d_0,d_1$ and arbitrary positive bond dimensions $D_0,D_1$ with
+nonzero scalar physical Gram matrices, normal periodic-adjoint endpoint
+operators, and one-site injective polar compressions---this yields the two-way
+classification
+\begin{align}
+    & \text{action } L\text{-matrix gauge equivalence} \nonumber\\
+    & \qquad \iff L_0/L_1 \text{ is a multiplicative } 2\text{-coboundary} \nonumber\\
+    & \qquad \iff \text{pointwise exact-MPS phase equivalence},
+    \label{eq:glm23_group_pointwise_iff}
+\end{align}
+and under aligned fusion associators ($\omega_0=\omega_1$) all three are
+equivalent to $[L_0/L_1]=0$ in $H^2(G,\mathbb C^\times)$~\cite{GarreRubio2023MPOSym,Schuch2011Phases}.
+In the constructive direction, regauging aligns the raw $L$-matrices, the
+arbitrary-alphabet mixed operators form a one-site injective normal
+$G$-representation admitting left and right embeddings~(\ref{eq:glm23_emb_act})--(\ref{eq:glm23_emb_fusion}),
+and the three-stage canonical parent path carries a pointwise normal exact-MPS
+ground path of bond bound $D_0+D_1$. In the converse direction,
+(\ref{eq:glm23_emb_act})--(\ref{eq:glm23_emb_fusion}) transports both endpoint
+$L$-symbols unchanged to the common representation, where varying-bond
+pointwise-normal invariance forces $L_0/L_1$ to be a coboundary. When both
+states already share the physical space $\mathbb C^{d_0}$ and common operator
+family $(F_0,V^{F_0})$, the associators coincide automatically and any direct
+un-embedded pointwise-normal path on $\mathbb C^{d_0}$ witnesses phase
+equivalence via the identity embedding.\footnote{
+    \leanid{MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint},
+    \leanid{MPSTensor.MPOSymmetry.EndpointFusionEmbedding},
+    \leanid{MPSTensor.MPOSymmetry.EndpointFusionEmbedding.exists_actionData_lSymbol_eq},
+    \leanid{MPSTensor.MPOSymmetry.fusionData_arbitraryPhysicalMixedMPO},
+    \leanid{MPSTensor.MPOSymmetry.endpointFusionEmbedding_arbitraryPhysicalMixedMPO_left},
+    and \leanid{MPSTensor.MPOSymmetry.endpointFusionEmbedding_arbitraryPhysicalMixedMPO_right},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/GroupMPOEndpointEmbedding};
+    \leanid{MPSTensor.MPOSymmetry.groupFamily_arbitraryPhysicalMixedMPO_isNormalRepresentation},
+    \leanid{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedCanonicalParentPath_toPointwise},
+    \leanid{MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_iff_relativeLSymbol_H2π_eq_zero},
+    \leanid{MPSTensor.MPOSymmetry.IsSameGroupMPOPointwiseExactMPSPhase},
+    \leanid{MPSTensor.MPOSymmetry.group_injective_mpo_pointwiseExactMPS_phase_classification_iff},
+    \leanid{MPSTensor.MPOSymmetry.group_injective_mpo_pointwiseExactMPS_phase_classification_H2π_iff},
+    and \leanid{MPSTensor.MPOSymmetry.group_injective_mpo_commonSpace_pointwiseExactMPS_phase_classification_iff},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/GroupMPOPointwisePhaseClassification}.}
+The unrestricted source-faithful symmetric path for non-scalar physical Gram
+matrices, non-group fusion-category varying-bond necessity, and beyond-MPS
+gapped Hamiltonian necessity (dropping pointwise bounded-bond exact-MPS ground
+lines) remain open.
 
 For the block-injective construction for degenerate ground spaces
 (lines 1695 onwards), the exact action and fusion of the common operators,
@@ -632,18 +713,21 @@ comparisons, joint gauge law (resolving
 obstruction, exact one-channel group reduction, arbitrary-multiplicity active and
 nonunital enlarged weak-Hopf realizations
 (\path{docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex}), gauge-equivalent
-scoped injective phase classification, and scoped block-injective phase
-classification provide the formalized core of Sections~2--5. Keep the already
-proved scalar group and fusion-ring results as separate reusable inputs.
+scoped injective phase classification, unified two-way finite-group
+pointwise-normal exact-MPS phase classification~(\ref{eq:glm23_group_pointwise_iff}),
+and scoped block-injective phase classification provide the formalized core of
+Sections~2--5. Keep the already proved scalar group and fusion-ring results as
+separate reusable inputs.
 
 The remaining open obligations concern non-scalar physical Gram obstructions to
 mixed-path adjoint closure and weak-Hopf realization
 (\path{docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex},
 \path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}),
-unrestricted phase necessity along continuous or varying-bond Hamiltonian
-paths, general fusion-category Ocneanu rigidity, and remaining exact examples
-and completeness claims in Section~6. Each retains its own source hypotheses
-and correction notes.
+varying-bond phase necessity for non-group fusion categories, beyond-MPS gapped
+Hamiltonian necessity without pointwise bounded-bond exact-MPS ground lines,
+general fusion-category Ocneanu rigidity, and remaining exact examples and
+completeness claims in Section~6. Each retains its own source hypotheses and
+correction notes.
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -19,9 +19,12 @@ closedness of a group operator family with $O_e=\Id$ forces bond dimension one,
 on-site action, and vanishing anomaly class in $H^3(G,\C^\times)$,
 Theorem~\ref{thm:mpo_cap_exact_group_symbols} identifies the exact fusion and
 action coefficients with the boundary-dressed associator and permuted-block
-$L$-symbols, and
+$L$-symbols,
 Theorem~\ref{thm:mpo_cap_block_injective_phase_classification} gives the scoped
-block-injective phase classification for degenerate ground spaces.
+block-injective phase classification for degenerate ground spaces, and
+Theorem~\ref{thm:mpo_cap_group_pointwise_classification} unifies varying-bond
+pointwise-normal exact-MPS necessity with the arbitrary-alphabet mixed-path
+construction into a two-way finite-group phase classification.
 
 \section{Symmetric attachment of canonical endpoint parents}
 \label{sec:mpo_cap_endpoint_attachment}
@@ -783,4 +786,399 @@ under explicit union adjoint closure or multi-block slice-adjoint gauge data~\ci
     constructs multi-block slice-adjoint gauge
     data~(\ref{eq:mpo_cap_block_gauge_adjoint}) for every label $a$,
     reducing~(2) to~(1). Claim~(3) is Lemma~\ref{lem:mpo_cap_fixed_bond_necessity}.
+\end{proof}
+
+\section{Pointwise exact-MPS phase classification for finite-group symmetries}
+\label{sec:mpo_cap_group_pointwise_classification}
+
+This section unifies the varying-bond, non-differentiable pointwise-normal
+exact-MPS necessity of
+Theorem~\ref{thm:mpug_mpo_pointwise_ground_path_invariance} with the
+arbitrary-alphabet three-stage mixed-path construction of
+Lemma~\ref{lem:mpo_cap_concatenated_path} into a two-way classification of
+finite-group symmetric injective states
+\cite[Section~5]{GarreRubio2023MPOSym}~\cite[Section~II.F.2]{Schuch2011Phases}.
+The remaining scope restrictions---multiplicity-one finite-group actions,
+scalar physical Gram matrices, polar-support injectivity, and pointwise-normal
+exact-MPS ground lines along $[0,1]$---are recorded
+in~\cite{gap:glm23_mpo_symmetric_mps_scope,gap:fbc25_controlled_z_split_index_class_scope}.
+
+\begin{definition}[Exact finite-group single-block endpoint data]
+    \label{def:mpo_cap_exact_group_endpoint}
+    \lean{MPSTensor.MPOSymmetry.singleBlockBiorthogonal,
+        MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint,
+        MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint.IsAdmissible,
+        MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint.withState,
+        MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint.groupFamily,
+        MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint.fusionData,
+        MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint.actionData,
+        MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint.actTensor_eq,
+        MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint.fixesMPV,
+        MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint.lSymbol}
+    \leanok
+    \uses{def:mpo_cap_exact_group_data,def:glm_boundary_decomposition,def:mpug_single_block_l_symbol}
+    Let $G$ be a finite group with labelling $e_G:G\xrightarrow{\sim}\{0,\dots,r-1\}$,
+    group fusion multiplicities $N_{e_G(g),e_G(h)}^c=\delta_{c,e_G(gh)}$, and
+    single-block action multiplicities $m_a$. An \emph{exact finite-group
+        single-block endpoint} $\mathcal E$ consists of a physical dimension
+    $d$, a positive
+    bond dimension $D>0$, positive operator bond dimensions $\chi_a>0$, a state
+    tensor $A$ on $\C^d$ of bond dimension $D$, an operator family
+    $\{O_a\}_{a=0}^{r-1}$, and exact biorthogonal fusion and action
+    decompositions $(V^F,W^F)$ and $(V^A,W^A)$ on $O$ and $A$. Reindexing a
+    single-block action over the one-element block set $\{0\}$ yields the
+    group-indexed operator family $F_g=O_{e_G(g)}$, its exact closed fusion
+    data $(V^F_{g,h},W^F_{g,h})$, and---whenever $m_a=1$ for all $a$---exact
+    single-block action reductions $(V^A_g,W^A_g)$ satisfying
+    $(F_g\cdot A)^p=W^A_g A^p V^A_g$, periodic invariance
+    $F_g^{(N)}\ket{V^{(N)}(A)}=\ket{V^{(N)}(A)}$ for all $N\ge 1$, and a
+    scalar $L$-symbol $L_{g,h}\in\C^\times$. An endpoint is \emph{admissible}
+    for an involution $a\mapsto\bar a$ if $A$ is one-site injective with
+    nonzero scalar physical Gram $M(A)^\dagger M(A)=\lambda\Id$
+    ($\lambda\neq 0$), $\{O_a\}$ is a periodic-adjoint family of normal
+    operators, and every polar-compressed operator $O_a^{\mathrm{pol}}$ is
+    one-site injective~\cite[Section~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+    Replacing $(A,V^A,W^A)$ at fixed $(d,O,V^F,W^F)$ keeps the same operator
+    family and fusion data.
+\end{definition}
+
+\begin{definition}[Fusion-compatible endpoint embedding]
+    \label{def:mpo_cap_endpoint_fusion_embedding}
+    \lean{MPSTensor.MPOSymmetry.EndpointFusionEmbedding,
+        MPSTensor.MPOSymmetry.EndpointFusionEmbedding.refl}
+    \leanok
+    \uses{def:mpug_group_representation,def:mpug_anomaly_three_cochain,thm:mpo_physical_basis_action}
+    Let $A_0$ be a tensor on $\C^{d_0}$ of bond dimension $D_0$, let
+    $(F_0,V^{F_0})$ and $(F,V^F)$ be $G$-indexed operator families with fusion
+    data and bond dimensions $\chi_0(g)$ and $\chi(g)$ on $\C^{d_0}$ and
+    $\C^d$, and let $E:\C^{d_0}\to\C^d$ be an isometry
+    ($E^\dagger E=\Id_{d_0}$). A \emph{fusion-compatible endpoint embedding} of
+    $(A_0,F_0,V^{F_0})$ into $(F,V^F)$ along $E$ consists of virtual matrices
+    $P_g\in\C^{\chi_0(g)\times\chi(g)}$ and $I_g\in\C^{\chi(g)\times\chi_0(g)}$
+    for each $g\in G$ satisfying
+    \begin{align}
+        P_g I_g
+         & =\Id_{\chi_0(g)},
+        \label{eq:mpo_cap_emb_retract}                                                   \\
+        (F_g\cdot EA_0)^i
+         & =(I_g\otimes\Id_{D_0})\bigl(E(F_{0,g}\cdot A_0)\bigr)^i(P_g\otimes\Id_{D_0}),
+        \label{eq:mpo_cap_emb_act}                                                       \\
+        P_{gh}V^F_{g,h}
+         & =V^{F_0}_{g,h}(P_g\otimes P_h)
+        \label{eq:mpo_cap_emb_fusion}
+    \end{align}
+    for all $g,h\in G$ and $i\in\{0,\dots,d-1\}$
+    \cite[lines~1255--1264 and~1600--1685]{GarreRubio2023MPOSym}. Taking
+    $E=\Id_{d_0}$ and $P_g=I_g=\Id_{\chi_0(g)}$ yields the identity embedding
+    of $(A_0,F_0,V^{F_0})$ into itself.
+\end{definition}
+
+\begin{lemma}[Transport of invariance and exact $L$-symbols along fusion-compatible embeddings]
+    \label{lem:mpo_cap_embedding_l_symbol_transport}
+    \lean{MPSTensor.MPOSymmetry.EndpointFusionEmbedding.exists_actionData_lSymbol_eq}
+    \leanok
+    \uses{def:mpo_cap_endpoint_fusion_embedding,def:mpug_single_block_l_symbol}
+    Assume a fusion-compatible endpoint embedding $(E,P,I)$ of
+    $(A_0,F_0,V^{F_0})$ into $(F,V^F)$, where $A_0$ is one-site injective of
+    positive bond dimension $D_0$, every $F_{0,g}$ fixes $\ket{V^{(N)}(A_0)}$,
+    and action reductions $(V_0,W_0)$ satisfy the exact letterwise relation
+    $(F_{0,g}\cdot A_0)^j=W_{0,g}A_0^j V_{0,g}$. Then every $F_g$ fixes
+    $\ket{V^{(N)}(EA_0)}$ for all $N\ge 1$, and $(F,V^F)$ admits action
+    reductions $(V',W')$ on $EA_0$ whose scalar $L$-symbol matches that of
+    $(V_0,W_0)$ verbatim:
+    \begin{align}
+        L'_{g,h}
+         & =L_{0;g,h}
+        \label{eq:mpo_cap_emb_lsymbol_eq}
+    \end{align}
+    for all $g,h\in G$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_endpoint_fusion_embedding,thm:mpug_single_block_l_symbol_spec,thm:mpo_physical_basis_action}
+    Set $V'_g=V_{0,g}(P_g\otimes\Id_{D_0})$ and
+    $W'_g=(I_g\otimes\Id_{D_0})W_{0,g}$. By~(\ref{eq:mpo_cap_emb_retract}) and
+    $V_{0,g}W_{0,g}=\Id_{D_0}$, one has $V'_g W'_g=\Id_{D_0}$. Substituting
+    $(F_{0,g}\cdot A_0)^j=W_{0,g}A_0^j V_{0,g}$ into~(\ref{eq:mpo_cap_emb_act})
+    yields $(F_g\cdot EA_0)^i=W'_g(EA_0)^i V'_g$, which directly gives both
+    the reduction property on every word and periodic invariance
+    $F_g^{(N)}\ket{V^{(N)}(EA_0)}=\ket{V^{(N)}(EA_0)}$ for all $N\ge 1$.
+    Since $E^\dagger E=\Id_{d_0}$ preserves one-site injectivity, both $A_0$
+    and $EA_0$ span $\MN{D_0}$ at every positive length $N\ge N_0$. Multiplying
+    the long-word proportionality of Lemma~\ref{thm:mpug_single_block_l_symbol_spec}
+    on the right by the sequential synthesis product
+    $W^{\mathrm{act}}_{g,h}=\alpha^{\mathrm{assoc}}_{g,h}(\Id_{\chi(g)}\otimes W'_h)W'_g$
+    (which intertwines $(F_g\cdot F_h)\cdot EA_0$ with $EA_0$ and satisfies
+    $V^{\mathrm{act}}_{g,h}W^{\mathrm{act}}_{g,h}=\Id_{D_0}$) and evaluating
+    on $\Id_{D_0}\in\spn_{\C}\{(EA_0)^w\}$ gives
+    $L'_{g,h}\,V^{\mathrm{fuse}}_{g,h}W^{\mathrm{act}}_{g,h}=\Id_{D_0}$, and
+    similarly
+    $L_{0;g,h}\,V^{\mathrm{fuse}}_{0;g,h}W^{\mathrm{act}}_{0;g,h}=\Id_{D_0}$.
+    Applying~(\ref{eq:mpo_cap_emb_fusion}) and~(\ref{eq:mpo_cap_emb_retract})
+    collapses $V^{\mathrm{fuse}}_{g,h}W^{\mathrm{act}}_{g,h}$ to
+    $V^{\mathrm{fuse}}_{0;g,h}W^{\mathrm{act}}_{0;g,h}$, and since
+    $\Id_{D_0}\neq 0$ (as $D_0>0$), cancelling the common matrix yields
+    (\ref{eq:mpo_cap_emb_lsymbol_eq}).
+\end{proof}
+
+\begin{lemma}[Normal finite-group representation and embeddings of the mixed operator]
+    \label{lem:mpo_cap_mixed_group_normal_rep}
+    \lean{MPSTensor.MPOSymmetry.fusionData_arbitraryPhysicalMixedMPO,
+        MPSTensor.MPOSymmetry.endpointFusionEmbedding_arbitraryPhysicalMixedMPO_left,
+        MPSTensor.MPOSymmetry.endpointFusionEmbedding_arbitraryPhysicalMixedMPO_right,
+        MPSTensor.MPOSymmetry.groupFamily_arbitraryPhysicalMixedMPO_isNormalRepresentation}
+    \leanok
+    \uses{def:mpo_cap_exact_group_endpoint,def:mpo_cap_endpoint_fusion_embedding,def:mpo_arbitrary_mixed_operator}
+    Let $\mathcal E_0,\mathcal E_1$ be exact finite-group single-block endpoints
+    with multiplicity $m_a=1$, one-site injective state tensors $A_0,A_1$,
+    one-site injective polar-compressed endpoint operators
+    $O^{\mathrm{pol}}_{p,a}$, and equal single-block raw action $L$-matrices.
+    Then the common mixed operator family $\widetilde F_g=\widetilde T_{e_G(g)}$
+    of Section~\ref{sec:mpo_cap_endpoint_attachment} satisfies the following:
+    \begin{enumerate}
+        \item $\widetilde F$ is a normal representation of $G$ whose tensors
+              $\widetilde F_g$ are one-site injective and carry exact closed
+              group fusion data
+              $\widetilde V^F_{g,h}=V^{F_0}_{g,h}\oplus V^{F_1}_{g,h}$.
+        \item Both embedded endpoint states $E_0 A_0$ and $E_1 A_1$ are fixed
+              by every $\widetilde F_g$ at all $N\ge 1$.
+        \item The left and right physical embeddings $E_0,E_1$ together with
+              the canonical virtual coordinate projections and inclusions
+              $\C^{\chi_p(g)}\rightleftarrows\C^{\chi_0(g)+\chi_1(g)}$
+              furnish fusion-compatible endpoint embeddings of $\mathcal E_0$
+              and $\mathcal E_1$ into $(\widetilde F,\widetilde V^F)$
+              \cite[lines~1582--1689]{GarreRubio2023MPOSym}.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_exact_group_data,lem:mpo_cap_arbitrary_normality,thm:mpo_arbitrary_mixed_fusion,lem:mpo_cap_embedding_l_symbol_transport,thm:mpo_physical_basis_action}
+    By Lemma~\ref{thm:mpo_arbitrary_mixed_fusion}, the direct-sum fusion maps
+    $(V^{F_0}\oplus V^{F_1},W^{F_0}\oplus W^{F_1})$ provide exact biorthogonal
+    group fusion decompositions for $\{\widetilde T_a\}$, which by
+    Definition~\ref{def:mpo_cap_exact_group_data} gives closed group fusion
+    data. Reindexing the singleton multiplicity space $m_a=1$ to $\{0\}$ and
+    applying Lemma~\ref{lem:mpo_cap_arbitrary_normality} shows every
+    $\widetilde T_a$ is one-site injective, hence normal, so $\widetilde F$ is
+    a normal $G$-representation. On the compressed mixed space
+    $\C^{(D_0+D_1)^2}$, evaluating the block-diagonal mixed operator on the
+    left and right embedded square-alphabet tensors $B_0,B_1$ restricts its
+    action to the corresponding virtual summand $\chi_p(g)$, and conjugating
+    by the physical isometry $J$ into the common space $\mathcal H$ gives
+    (\ref{eq:mpo_cap_emb_act}); the block-diagonal formula for
+    $\widetilde V^F_{g,h}$ directly verifies~(\ref{eq:mpo_cap_emb_fusion}).
+    Applying Lemma~\ref{lem:mpo_cap_embedding_l_symbol_transport} to both
+    embeddings yields periodic invariance of $E_0 A_0$ and $E_1 A_1$.
+\end{proof}
+
+\begin{lemma}[Pointwise normal MPS ground path for the three-stage canonical parent path]
+    \label{lem:mpo_cap_three_stage_pointwise_path}
+    \lean{MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath.toGroupPath,
+        MPSTensor.MPOSymmetry.arbitraryPhysicalMixedCanonicalParentPath_toPointwise}
+    \leanok
+    \uses{def:mpo_cap_symmetric_path,lem:mpo_cap_concatenated_path,def:mpug_mpo_pointwise_ground_path}
+    Under the hypotheses of Lemma~\ref{lem:mpo_cap_concatenated_path} with a
+    group labelling $e_G:G\xrightarrow{\sim}\{0,\dots,r-1\}$ and positive bond
+    dimensions $\chi_0(a)+\chi_1(a)>0$, reindexing the three-stage symmetric
+    gapped canonical parent path $P$ by $G$ yields a $G$-symmetric uniformly
+    gapped nearest-neighbour Hamiltonian path admitting a pointwise normal MPS
+    ground path (Definition~\ref{def:mpug_mpo_pointwise_ground_path}) with
+    uniform bond-dimension bound $D_0+D_1$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_concatenated_path,thm:mpo_arbitrary_endpoint_attachment_properties,thm:mpo_arbitrary_uniform_path_gap,def:mpug_mpo_pointwise_ground_path}
+    For any positive-semidefinite two-site interaction $h$ whose periodic
+    Hamiltonian $H_N$ ($N\ge 2$) has one-dimensional kernel spanned by
+    $\ket{V^{(N)}(A)}$, zero lies in the spectrum of $H_N$ as its minimum
+    eigenvalue with unique ground line $\C\ket{V^{(N)}(A)}$. Every point
+    $\gamma\in[0,1]$ along the concatenation $P$ evaluates one of the three
+    stages:
+    \begin{enumerate}
+        \item On the reversed left attachment $c_0(1-t)$ ($t\in[0,1]$),
+              Lemma~\ref{thm:mpo_arbitrary_endpoint_attachment_properties}
+              supplies positive semidefiniteness and unique ground line
+              spanned by the one-site injective (hence normal) tensor
+              $E_0 A_0$ of bond dimension $D_0\le D_0+D_1$.
+        \item On the enlarged mixed segment $\widetilde h_t$ ($t\in[0,1]$),
+              the boundary values $t=0$ and $t=1$ coincide with $c_0(0)$ and
+              $c_1(0)$, while for $t\in(0,1)$
+              Theorem~\ref{thm:mpo_arbitrary_uniform_path_gap} supplies
+              positive semidefiniteness and unique ground line spanned by the
+              one-site injective mixed tensor of bond dimension $D_0+D_1$.
+        \item On the right attachment $c_1(t)$ ($t\in[0,1]$),
+              Lemma~\ref{thm:mpo_arbitrary_endpoint_attachment_properties}
+              supplies positive semidefiniteness and unique ground line
+              spanned by the normal tensor $E_1 A_1$ of bond dimension
+              $D_1\le D_0+D_1$.
+    \end{enumerate}
+\end{proof}
+
+\begin{lemma}[Cohomological identification of multiplicity-one action $L$-matrix gauge equivalence]
+    \label{lem:mpo_cap_l_gauge_iff_h2}
+    \lean{MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint.actionLMatrix_eq_lSymbol,
+        MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint.relativeCocycle,
+        MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_iff_relativeLSymbol_isMulCoboundary₂,
+        MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_iff_relativeLSymbol_H2π_eq_zero}
+    \leanok
+    \uses{def:mpo_cap_exact_group_endpoint,def:mpo_action_l_matrix_gauge_equiv}
+    Let $\mathcal E_0,\mathcal E_1$ be exact finite-group single-block endpoints
+    with multiplicity $m_a=1$ and normal state tensors $A_0,A_1$.
+    \begin{enumerate}
+        \item For each $p\in\{0,1\}$ and $g,h\in G$, the single-block
+              group-indexed action $L$-matrix entry equals $L_{p;g,h}$
+              verbatim.
+        \item Single-block action-multiplicity gauge equivalence between
+              $\mathcal E_0$ and $\mathcal E_1$ holds if and only if $L_0/L_1$
+              is a multiplicative $2$-coboundary: there exists
+              $u:G\to\C^\times$ such that
+              \begin{align}
+                  \frac{L_{0;g,h}}{L_{1;g,h}}
+                   & =\frac{u(g)u(h)}{u(gh)}
+                  \label{eq:mpo_cap_relative_lsymbol_coboundary}
+              \end{align}
+              for all $g,h\in G$.
+        \item If in addition every operator $O_{p,a}$ is normal and the two
+              fusion associators coincide ($\omega_0=\omega_1$), then
+              $L_0/L_1$ is a multiplicative $2$-cocycle and action-multiplicity
+              gauge equivalence holds if and only if
+              $[L_0/L_1]=0$ in $H^2(G,\C^\times)$
+              \cite[lines~593--605 and~640--761]{GarreRubio2023MPOSym}.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_cap_exact_group_symbols,thm:mpug_single_block_l_compatibility,thm:trivial_class,def:mpo_action_l_matrix_gauge_equiv}
+    Claim~(1) specializes Theorem~\ref{thm:mpo_cap_exact_group_symbols}(2) to
+    the trivial one-point $G$-set. For~(2), since $m_a=1$ every gauge matrix
+    $G_{a,0,0}\in\GL_1(\C)$ is a nonzero scalar $u(e_G^{-1}(a))\in\C^\times$,
+    and the unique fusion channel $c=e_G(gh)$ collapses the multilinear gauge
+    relation~(\ref{eq:mpo_cap_l_regauge}) directly to
+    $L_{0;g,h}=u(g)u(h)u(gh)^{-1}L_{1;g,h}$, equivalent to
+    (\ref{eq:mpo_cap_relative_lsymbol_coboundary}). For~(3),
+    Lemma~\ref{thm:mpug_single_block_l_compatibility} yields
+    $d_{23}(L_0/L_1)=\operatorname{const}(\omega_0/\omega_1)=1$, so $L_0/L_1$
+    is a multiplicative $2$-cocycle, and Lemma~\ref{thm:trivial_class}
+    identifies~(\ref{eq:mpo_cap_relative_lsymbol_coboundary}) with
+    $[L_0/L_1]=0$ in $H^2(G,\C^\times)$.
+\end{proof}
+
+\begin{definition}[Finite-group pointwise exact-MPS phase equivalence]
+    \label{def:mpo_cap_group_pointwise_phase}
+    \lean{MPSTensor.MPOSymmetry.IsSameGroupMPOPointwiseExactMPSPhase}
+    \leanok
+    \uses{def:mpo_cap_endpoint_fusion_embedding,def:mpug_mpo_pointwise_ground_path}
+    Two tensors $A_0,A_1$ on $\C^{d_0},\C^{d_1}$ equipped with $G$-indexed
+    operator families and fusion data $(F_0,V^{F_0})$ and $(F_1,V^{F_1})$ are
+    \emph{pointwise exact-MPS phase equivalent} if there exist a common
+    physical dimension $d$, a normal $G$-representation $(F,V^F)$ on $\C^d$,
+    fusion-compatible endpoint embeddings of $(A_0,F_0,V^{F_0})$ and
+    $(A_1,F_1,V^{F_1})$ into $(F,V^F)$ along isometries $E_0,E_1$, and a
+    continuous uniformly gapped $F$-symmetric nearest-neighbour Hamiltonian
+    path $P$ from the canonical two-site parent of $E_0 A_0$ to that of
+    $E_1 A_1$ admitting a pointwise normal MPS ground path
+    (Definition~\ref{def:mpug_mpo_pointwise_ground_path})
+    \cite[Section~5]{GarreRubio2023MPOSym}~\cite[Section~II.F.2]{Schuch2011Phases}.
+\end{definition}
+
+\begin{lemma}[Varying-bond pointwise-normal necessity for finite-group phase equivalence]
+    \label{lem:mpo_cap_group_pointwise_necessity}
+    \lean{MPSTensor.MPOSymmetry.IsSameGroupMPOPointwiseExactMPSPhase.relative_lSymbol_isMulCoboundary₂}
+    \leanok
+    \uses{def:mpo_cap_group_pointwise_phase,def:mpug_single_block_l_symbol}
+    Let $G$ be a finite group, and let $(A_0,F_0,V^{F_0})$ and
+    $(A_1,F_1,V^{F_1})$ be one-site injective tensors of positive bond
+    dimensions $D_0,D_1$ fixed by $F_0,F_1$ with exact letterwise action
+    reductions $(V_0,W_0)$ and $(V_1,W_1)$. If they are pointwise exact-MPS
+    phase equivalent (Definition~\ref{def:mpo_cap_group_pointwise_phase}), then
+    $L_0/L_1$ is a multiplicative $2$-coboundary.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_group_pointwise_phase,lem:mpo_cap_embedding_l_symbol_transport,thm:mpug_mpo_pointwise_ground_path_invariance,thm:spt_canonical_injective_ground_path}
+    Choose a common normal representation $(F,V^F)$, embeddings $(E_0,E_1)$, a
+    path $P$, and a pointwise normal MPS ground path $Q$ witnessing the
+    equivalence. Since each $E_p$ is an isometry, $E_p A_p$ is one-site
+    injective, hence normal, and its canonical two-site parent has unique
+    zero-energy periodic ground line $\C\ket{V^{(N)}(E_p A_p)}$ for all
+    $N\ge 2$. Lemma~\ref{lem:mpo_cap_embedding_l_symbol_transport} supplies
+    periodic invariance of $E_p A_p$ under $F$ together with action reductions
+    $(V'_p,W'_p)$ whose $L$-symbols satisfy $L'_p=L_p$. Applying
+    Theorem~\ref{thm:mpug_mpo_pointwise_ground_path_invariance}(3) to $Q$ shows
+    that $L'_0/L'_1=L_0/L_1$ is a multiplicative $2$-coboundary.
+\end{proof}
+
+\begin{theorem}[Unified finite-group pointwise exact-MPS phase classification]
+    \label{thm:mpo_cap_group_pointwise_classification}
+    \lean{MPSTensor.MPOSymmetry.group_injective_mpo_pointwiseExactMPS_phase_classification_iff,
+        MPSTensor.MPOSymmetry.group_injective_mpo_pointwiseExactMPS_phase_classification_H2π_iff}
+    \leanok
+    \uses{def:mpo_cap_exact_group_endpoint,def:mpo_action_l_matrix_gauge_equiv,def:mpo_cap_group_pointwise_phase}
+    Let $G$ be a finite group with labelling $e_G:G\xrightarrow{\sim}\{0,\dots,r-1\}$
+    and involutive dual map $a\mapsto\bar a$, and let $\mathcal E_0,\mathcal E_1$
+    be admissible exact finite-group single-block endpoints of multiplicity
+    $m_a=1$ with arbitrary physical dimensions $d_0,d_1$ and arbitrary positive
+    bond dimensions $D_0,D_1$. Then the following three conditions are
+    equivalent:
+    \begin{enumerate}
+        \item $\mathcal E_0$ and $\mathcal E_1$ have single-block
+              action-multiplicity gauge-equivalent action $L$-matrices;
+        \item $L_0/L_1$ is a multiplicative $2$-coboundary;
+        \item $\mathcal E_0$ and $\mathcal E_1$ are pointwise exact-MPS phase
+              equivalent (Definition~\ref{def:mpo_cap_group_pointwise_phase}).
+    \end{enumerate}
+    If in addition the two fusion associators coincide ($\omega_0=\omega_1$),
+    then all three conditions are equivalent to $[L_0/L_1]=0$ in
+    $H^2(G,\C^\times)$~\cite[Section~5]{GarreRubio2023MPOSym}~\cite[Section~II.F.2]{Schuch2011Phases}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_l_gauge_iff_h2,lem:mpo_cap_mixed_group_normal_rep,lem:mpo_cap_three_stage_pointwise_path,lem:mpo_cap_group_pointwise_necessity,lem:mpo_action_l_matrix_gauge_alignment,lem:mpo_cap_attachment_commutation,thm:trivial_class}
+    The equivalence $(1)\Leftrightarrow(2)$ is
+    Lemma~\ref{lem:mpo_cap_l_gauge_iff_h2}(2). For $(1)\Rightarrow(3)$,
+    Lemma~\ref{lem:mpo_action_l_matrix_gauge_alignment} regauges $(V^A_1,W^A_1)$
+    to exact action maps achieving literal equality of raw action $L$-matrices
+    without altering $A_1$, $O_1$, or $(V^{F_1},W^{F_1})$.
+    Lemma~\ref{lem:mpo_cap_mixed_group_normal_rep} then upgrades the mixed
+    operator family to a normal $G$-representation carrying left and right
+    fusion-compatible embeddings, Lemma~\ref{lem:mpo_cap_attachment_commutation}
+    supplies union adjoint closure from the scalar physical Gram identities and
+    normal periodic-adjoint operators, and
+    Lemma~\ref{lem:mpo_cap_three_stage_pointwise_path} equips the resulting
+    three-stage canonical parent path with a pointwise normal MPS ground path
+    of bond bound $D_0+D_1$. For $(3)\Rightarrow(2)$,
+    Lemma~\ref{lem:mpo_cap_group_pointwise_necessity} shows directly that
+    $L_0/L_1$ is a multiplicative $2$-coboundary. When $\omega_0=\omega_1$,
+    Lemma~\ref{lem:mpo_cap_l_gauge_iff_h2}(3) and Lemma~\ref{thm:trivial_class}
+    identify~(2) with $[L_0/L_1]=0$ in $H^2(G,\C^\times)$.
+\end{proof}
+
+\begin{corollary}[Fixed common physical space and common operator specialization]
+    \label{cor:mpo_cap_group_pointwise_common_space}
+    \lean{MPSTensor.MPOSymmetry.group_injective_mpo_commonSpace_pointwiseExactMPS_phase_classification_iff}
+    \leanok
+    \uses{thm:mpo_cap_group_pointwise_classification,def:mpo_cap_endpoint_fusion_embedding}
+    Let $\mathcal E_0$ be an admissible exact finite-group single-block endpoint
+    of multiplicity $m_a=1$, and let $A_1$ be a second admissible state tensor
+    of arbitrary positive bond dimension $D_1$ on the same physical space
+    $\C^{d_0}$ acted on by the same operator family and fusion data as
+    $\mathcal E_0$. Then $[L_0/L_1]=0$ in $H^2(G,\C^\times)$ if and only if
+    $\mathcal E_0$ and $A_1$ are pointwise exact-MPS phase equivalent, and any
+    direct un-embedded $F_0$-symmetric uniformly gapped nearest-neighbour
+    Hamiltonian path on $\C^{d_0}$ between their canonical two-site parents
+    admitting a pointwise normal MPS ground path witnesses this equivalence
+    \cite[lines~1324--1331]{GarreRubio2023MPOSym}.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_cap_group_pointwise_classification,def:mpo_cap_endpoint_fusion_embedding,def:mpo_cap_exact_group_data}
+    Replacing the state data of $\mathcal E_0$ by $(A_1,V^A_1,W^A_1)$ leaves the
+    fusion data (hence the associator $\omega_0$) unchanged, so
+    Theorem~\ref{thm:mpo_cap_group_pointwise_classification} gives the
+    $H^2(G,\C^\times)$ equivalence immediately. For the second assertion,
+    Definition~\ref{def:mpo_cap_exact_group_data} shows $F_0$ is a normal
+    $G$-representation, and the identity embeddings of
+    Definition~\ref{def:mpo_cap_endpoint_fusion_embedding} with $E_0=E_1=\Id_{d_0}$
+    embed any direct path on $\C^{d_0}$ into
+    Definition~\ref{def:mpo_cap_group_pointwise_phase}.
 \end{proof}

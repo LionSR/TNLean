@@ -9,7 +9,7 @@ Addresses `#4529`.
 
 ## Pillar 2 — Debt D13: `HasFullSupport` and `normalizedTransferStabilization_fin_one`
 
-All twelve removed public declarations lived across `TNLean/MPS/CanonicalForm/SimpleMPU/`
+All fifteen removed public declarations lived across `TNLean/MPS/CanonicalForm/SimpleMPU/`
 and `TNLean/MPS/MPU/CanonicalForm/`. All non-`Archive` call sites, blueprint
 `\lean{...}` / `\uses{...}` tags, and paper-gap notes have been updated.
 
@@ -24,6 +24,9 @@ and `TNLean/MPS/MPU/CanonicalForm/`. All non-`Archive` call sites, blueprint
 | `MPOTensor.hasFullSupport_normalizedDiagonalLiftCFIIData` | `MPU/CanonicalForm/PhysicalAncilla.lean` | Definitional (`r`/`dim` unchanged); pass `∑ k, data.dim k = D` directly |
 | `MPOTensor.hasFullSupport_tensorPhysicalIdCFIIData` | `MPU/CanonicalForm/PhysicalAncilla.lean` | Definitional via `MPSTensor.CanonicalFormIIData.ofEq`; pass `hU.fullSupport_eq` directly |
 | `MPSTensor.CanonicalFormIIData.hasFullSupport_physicalAdjointNormalizedFlattening` | `MPU/CanonicalForm/PhysicalAdjointCanonicalForm.lean` | Definitional (`r`/`dim` unchanged); pass `∑ k, data.dim k = D` directly |
+| `MPSTensor.CanonicalFormIIData.hasFullSupport_mapStar` | `MPU/CanonicalForm/ConjugateTransposeCanonicalForm.lean` | Definitional (`data.mapStar.dim = data.dim`); pass `∑ k, data.dim k = D` directly |
+| `MPSTensor.CanonicalFormIIData.hasFullSupport_mapStarNormalizedFlattening` | `MPU/CanonicalForm/ConjugateTransposeCanonicalForm.lean` | Definitional (`r`/`dim` unchanged); `fullSupport_eq` field of `MPOTensor.IsMPUCanonicalFormII.mapStar` |
+| `MPSTensor.CanonicalFormIIData.hasFullSupport_physicalTransposeNormalizedFlattening` | `MPU/CanonicalForm/ConjugateTransposeCanonicalForm.lean` | Definitional (`r`/`dim` unchanged); `fullSupport_eq` field of `MPOTensor.IsMPUCanonicalFormII.physicalTransposeTensor` |
 | `MPSTensor.CanonicalFormIIData.hasFullSupport_tensorProduct` | `MPU/CanonicalForm/TensorProductCanonicalForm.lean` | Direct double-sum calculation (`Equiv.sum_comp`, `Fintype.sum_prod_type`, `Fintype.sum_mul_sum`), inlined in `MPOTensor.IsMPUCanonicalFormII.tensorProduct` |
 | `MPOTensor.hasFullSupport_tensorProductCFIIData` | `MPU/CanonicalForm/TensorProductCanonicalForm.lean` | Inlined via `MPSTensor.CanonicalFormIIData.ofEq` in `MPOTensor.IsMPUCanonicalFormII.tensorProduct` |
 | `MPOTensor.IsMPU.normalizedTransferStabilization_fin_one` | `SimpleMPU/TransferStabilization.lean` | Unified `MPOTensor.IsMPU.normalizedTransferStabilization` for all `[NeZero D]` at bound `max (D * D - 1) 1` (`MPOTensor.IsMPU.normalized_transfer_matrix_eq_one_fin_one` is retained for `E = 1` at `D = 1`) |

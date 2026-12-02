@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Algebra.Combinatorics.TupleEquiv
 import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+import TNLean.MPS.Operator.Unitary.Simple
 
 /-!
 # Attaching a physical identity ancilla to a matrix product unitary
@@ -21,6 +22,8 @@ the virtual bond dimension remains \(D\).
 * `MPOTensor.normalizedDiagonalLift`: adjoin the normalized diagonal ancilla alphabet.
 * `MPOTensor.normalizedDiagonalLiftCFIIData`: construct canonical-form-II data for the lift.
 * `MPOTensor.tensorPhysicalIdCFIIData`: construct canonical-form-II data after ancilla attachment.
+* `MPOTensor.IsMPUCanonicalFormII.tensorPhysicalId`: preserve canonical form II after ancilla
+  attachment, retaining the same ambient fixed matrix `ρ`.
 
 ## Main results
 
@@ -30,6 +33,10 @@ the virtual bond dimension remains \(D\).
   property.
 * `MPOTensor.transferMap_normalizedFlattening_tensorPhysicalId`: the normalized transfer map is
   unchanged.
+* `MPOTensor.IsMPUCanonicalFormII.rho_tensorPhysicalId`: the recorded fixed matrix `ρ` is
+  unchanged.
+* `MPOTensor.doubleLayerTensor_tensorPhysicalId`, `MPOTensor.IsMPUSimple.tensorPhysicalId`:
+  identity-ancilla attachment commutes with the double layer and preserves simplicity.
 -/
 
 open scoped Matrix Kronecker
@@ -330,5 +337,86 @@ theorem transferMap_normalizedFlattening_tensorPhysicalId (U : MPOTensor d D)
   rw [normalizedFlattening_tensorPhysicalId U x hx,
     Kraus.transferMap_reindexPhysical_equiv,
     transferMap_normalizedDiagonalLift (normalizedFlattening U) x hx]
+
+/-- Attaching a positive-dimensional physical identity ancilla preserves canonical form II,
+retaining the same virtual bond space and ambient positive diagonal trace-one fixed matrix `ρ`.
+
+Source: arXiv:1703.09188, canonical form II at lines 269--281 and identity ancillas at
+lines 706--724. -/
+noncomputable def IsMPUCanonicalFormII.tensorPhysicalId
+    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U) (p : ℕ) (hp : 0 < p) :
+    IsMPUCanonicalFormII (tensorPhysicalId U p) where
+  isMPU := hU.isMPU.tensorPhysicalId p hp
+  cfii := tensorPhysicalIdCFIIData U hU.cfii p hp
+  fullSupport_eq := hU.fullSupport_eq
+  ρ := hU.ρ
+  ρ_posDef := hU.ρ_posDef
+  ρ_isDiag := hU.ρ_isDiag
+  ρ_trace := hU.ρ_trace
+  ρ_fixed := by
+    rw [transferMap_normalizedFlattening_tensorPhysicalId U p hp]
+    exact hU.ρ_fixed
+
+/-- Attaching a positive-dimensional physical identity ancilla preserves the recorded real
+diagonal fixed matrix `ρ`. -/
+@[simp] theorem IsMPUCanonicalFormII.rho_tensorPhysicalId
+    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U) (p : ℕ) (hp : 0 < p) :
+    (hU.tensorPhysicalId p hp).ρ = hU.ρ := rfl
+
+/-- Physical identity-ancilla attachment commutes with formation of the physical-adjoint double
+layer: $W(\mathcal U \otimes I_p) = W(\mathcal U) \otimes I_p$.
+
+Source: arXiv:1703.09188, Definition III.2 (lines 363--374) and identity ancillas
+(lines 706--724). -/
+theorem doubleLayerTensor_tensorPhysicalId (U : MPOTensor d D) (p : ℕ) :
+    doubleLayerTensor (tensorPhysicalId U p) = tensorPhysicalId (doubleLayerTensor U) p := by
+  funext ⟨ia, kb⟩
+  obtain ⟨⟨i, a⟩, rfl⟩ := finProdFinEquiv.surjective ia
+  obtain ⟨⟨k, b⟩, rfl⟩ := finProdFinEquiv.surjective kb
+  have hz (j : Fin d) (c : Fin p) (hc : c ≠ a ∨ c ≠ b) :
+      physicalAdjointTensor (tensorPhysicalId U p)
+        (finProdFinEquiv (i, a), finProdFinEquiv (j, c)) ⊗ₖ
+        tensorPhysicalId U p (finProdFinEquiv (j, c), finProdFinEquiv (k, b)) = 0 := by
+    rcases hc with h | h <;>
+      (ext x y; simp [physicalAdjointTensor, tensorPhysicalId, Matrix.kroneckerMap_apply, h])
+  have hs :
+      (∑ jc : Fin (d * p),
+        physicalAdjointTensor (tensorPhysicalId U p) (finProdFinEquiv (i, a), jc) ⊗ₖ
+          tensorPhysicalId U p (jc, finProdFinEquiv (k, b))) =
+      if a = b then ∑ j : Fin d, physicalAdjointTensor U (i, j) ⊗ₖ U (j, k) else 0 := by
+    rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
+    by_cases hab : a = b
+    · subst hab
+      simp only [ite_true]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [Finset.sum_eq_single a (fun c _ hca ↦ hz j c (Or.inl hca)) (by simp)]
+      ext x y
+      simp [physicalAdjointTensor, tensorPhysicalId, Matrix.kroneckerMap_apply]
+    · simp only [hab, ite_false]
+      exact Finset.sum_eq_zero fun j _ ↦ Finset.sum_eq_zero fun c _ ↦
+        hz j c (if h : c = a then Or.inr (h ▸ hab) else Or.inl h)
+  simp only [doubleLayerTensor_apply]
+  rw [hs]
+  by_cases h : a = b <;> simp [tensorPhysicalId, h]
+
+/-- Attaching a physical identity ancilla preserves MPU simplicity, with the same double-layer
+boundary witness vectors.
+
+Source: arXiv:1703.09188, Definition III.2 (lines 363--374) and identity ancillas
+(lines 706--724). -/
+theorem IsMPUSimple.tensorPhysicalId {U : MPOTensor d D} (hU : IsMPUSimple U) (p : ℕ) :
+    IsMPUSimple (tensorPhysicalId U p) := by
+  obtain ⟨a, b, h₁, h₂⟩ := hU
+  refine ⟨a, b, fun ia jb ↦ ?_, fun ia jb kc ld ↦ ?_⟩
+  · rw [doubleLayerTensor_tensorPhysicalId]
+    by_cases hmod : ia.modNat = jb.modNat
+    · have hdiv : ia.divNat = jb.divNat ↔ ia = jb :=
+        ⟨fun hd ↦ finProdFinEquiv.symm.injective (Prod.ext hd hmod), fun h ↦ by subst h; rfl⟩
+      simp only [MPOTensor.tensorPhysicalId, hmod, ite_true, h₁, hdiv]
+    · simp [MPOTensor.tensorPhysicalId, hmod,
+        show ia ≠ jb from fun h ↦ hmod (congrArg Fin.modNat h)]
+  · rw [doubleLayerTensor_tensorPhysicalId]
+    by_cases h1 : ia.modNat = jb.modNat <;> by_cases h2 : kc.modNat = ld.modNat <;>
+      simp only [MPOTensor.tensorPhysicalId, h1, h2, ite_true, ite_false, mul_zero, zero_mul, h₂]
 
 end MPOTensor

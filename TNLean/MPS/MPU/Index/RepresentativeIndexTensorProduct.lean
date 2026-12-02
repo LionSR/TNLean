@@ -18,10 +18,13 @@ additivity descends to arbitrary positive-dimensional MPUs. The bond-one
 identity tensor has index zero, so it may be adjoined as an independent
 physical factor without changing the index.
 
-**Scope restriction (representative index):** These statements concern the
-index defined through reduced canonical representatives. They do not assert
-that rectangular reduction preserves the raw source-cut ranks of the
-unreduced tensor. See `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
+**Scope restriction (representative index):** The `IsMPU.*` theorems
+(`IsMPU.index_tensorProduct`, `IsMPU.index_identityMPUTensor`,
+`IsMPU.index_tensorProduct_identityMPUTensor`, and `IsMPU.index_tensorPhysicalId`)
+concern the index defined through reduced canonical representatives and do not
+assert that rectangular reduction preserves the raw source-cut ranks of the
+unreduced tensor; `IsMPUCanonicalFormII.index_tensorPhysicalId` is the direct
+canonical-form-II companion. See `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 
 ## References
 
@@ -78,6 +81,24 @@ theorem IsMPU.index_tensorProduct_identityMPUTensor
       hU.index_tensorProduct (identityMPUTensor_isMPU n)
     _ = hU.index + 0 := congrArg (hU.index + ·) (IsMPU.index_identityMPUTensor n)
     _ = hU.index := add_zero _
+
+/-- Attaching a positive-dimensional physical identity ancilla preserves the
+canonical-form-II index.
+
+Source: arXiv:1703.09188, `def:equivalent-tensors`, lines 706--720, and
+Theorem `IndexTh` (ii), lines 824--845. -/
+theorem IsMPUCanonicalFormII.index_tensorPhysicalId
+    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    (p : ℕ) (hp : 0 < p) :
+    (hU.tensorPhysicalId p hp).index = hU.index := by
+  have : NeZero p := ⟨hp.ne'⟩
+  calc
+    (hU.tensorPhysicalId p hp).index =
+        (hU.tensorProduct (identityMPUTensorCanonicalFormII p)).index :=
+      (hU.tensorPhysicalId p hp).index_eq_of_mpo_eq
+        (hU.tensorProduct (identityMPUTensorCanonicalFormII p))
+        (fun N _ ↦ (mpo_tensorProduct_identityMPUTensor U p N).symm)
+    _ = hU.index := hU.index_tensorProduct_identityMPUTensor p
 
 /-- Attaching a positive-dimensional physical identity ancilla preserves the
 representative index. CPSV17, `def:equivalent-tensors`, lines 706–720, and

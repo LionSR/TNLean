@@ -18,6 +18,7 @@ import TNLean.MPS.MPU.Symmetry.Phases.ConjugationOddRankEquivalence
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 import TNLean.MPS.MPU.Symmetry.Phases.ContinuousStandardFormPath
 import TNLean.MPS.MPU.Symmetry.Phases.LevelTriangularReduction
+import TNLean.MPS.MPU.Symmetry.Phases.PointwiseStandardFormPath
 import TNLean.MPS.MPU.Symmetry.Phases.RangeThreeDiagonalPath
 import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
 import TNLean.MPS.MPU.Symmetry.Phases.StandardFormSymmetryCriteria

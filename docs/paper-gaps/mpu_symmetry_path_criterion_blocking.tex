@@ -8,7 +8,7 @@
 
 \title{Blocking in the Symmetry-Preserving Standard-Form Path Criterion}
 \author{}
-\date{2026-12-01}
+\date{2026-12-02}
 
 \begin{document}
 \maketitle
@@ -65,11 +65,17 @@ particular on the standard-form chain, and the forward direction after
 blocking $2k_0$ sites. For general finite-chain symmetries $\mathcal S$
 (even continuous, unitary-preserving actions defined at all positive lengths),
 the unblocked ($k=1$) forward direction is \emph{false}, as proved in
-Section~\ref{sec:general-symmetry-counterexample}. For complex conjugation
-specifically, the unblocked forward direction \emph{holds} when one of the
-source ranks $r,\ell$ is odd (Section~\ref{sec:general-symmetry-counterexample}),
-while for complex conjugation with both ranks $r,\ell$ even it remains open
-and is equivalent to the ``only if'' direction of
+Section~\ref{sec:general-symmetry-counterexample}. By contrast, when every
+point along the path remains in the pointwise-standard-form (or
+pointwise-simple) locus, both Corollary~\texttt{coruvSF} ($k_0=1$) and
+Lemma~\texttt{lem:equivalent-symmetry} ($k=1$) hold without extra blocking for
+every positive-length finite-chain symmetry
+(Section~\ref{sec:general-symmetry-counterexample}). For complex conjugation
+specifically, the unrestricted unblocked forward direction \emph{holds} when
+one of the source ranks $r,\ell$ is odd
+(Section~\ref{sec:general-symmetry-counterexample}), while for complex
+conjugation with both ranks $r,\ell$ even it remains open outside the
+pointwise-standard-form locus and is equivalent to the ``only if'' direction of
 Theorem~\texttt{prop:conjsym-strict-equiv}. The distinction matters because
 strict equivalence and equivalence after blocking differ in the presence of a
 symmetry, as the source notes at line~1366.
@@ -125,6 +131,53 @@ $\mathcal S$-invariant MPUs, for any intermediate ranks $\ell,r$. Thus the
 unblocked forward direction of Lemma~\texttt{lem:equivalent-symmetry} cannot
 hold for an abstract finite-chain symmetry without additional structural
 hypotheses on $\mathcal S$.
+
+\paragraph{Unblocked criterion on the pointwise-standard-form and
+pointwise-simple loci.}
+Whenever every tensor $W(p)$ ($p\in[0,1]$) along a continuous path on pairs of
+sites of positive local dimension $d$ admits a two-site standard form (with no
+continuity assumed on the pointwise gates and no canonical-form hypothesis
+along the path), no extra blocking is required. First, any gate-built standard form with unitary gates
+$(u,v)$ of positive ranks $(\ell,r)$ ($\ell r=d^2$) has canonical-form~II
+representative $W_0$ that is simple on pairs with right source rank
+$r[W_0]=dr$, giving the exact index identity
+\begin{align}
+    \operatorname{ind}(W_0)
+     & =\log_2\frac{r[W_0]}{d^2}
+    =\log_2\frac{r}{d}.
+    \label{eq:mpu_symmetry_path_criterion_blocking_gate_index}
+\end{align}
+Because the index is constant along a continuous MPU path and
+$\ell(p)r(p)=d^2$, (\ref{eq:mpu_symmetry_path_criterion_blocking_gate_index})
+fixes the gate ranks $(\ell,r)$ along $[0,1]$. Continuity of the two-layer
+circuits at lengths $N=2,3$ then makes the pointwise left gate $u_0(p)$
+continuous modulo local unitaries $U(\ell)\otimes U(r)$; Kronecker path
+lifting yields a continuous unitary lift $u(p)=(x(p)\otimes y(p))u_0(p)$, and
+the gauged right gate $v(p)=v_0(p)(y(p)^\dagger\otimes x(p)^\dagger)$ is
+continuous from the shifted layers at $N=2,3$.\footnote{Exact index formula:
+\leanid{MPOTensor.IsMPU.index_standardFormTensorOfGates} and
+\leanid{MPOTensor.TwoSiteStandardFormData.index_eq_logb}. Pointwise locus and
+unblocked Corollary~\texttt{coruvSF} ($k_0=1$):
+\leanid{MPOTensor.HasTwoSiteStandardForm},
+\leanid{MPOTensor.IsMPU.exists_continuous_standardForm_of_pointwise_standardForm_path},
+and
+\leanid{MPOTensor.IsMPU.exists_continuous_standardForm_of_pointwise_simple_path}.}
+In particular, Corollary~\texttt{coruvSF} holds at $k_0=1$ along any
+continuous path of pointwise-simple MPUs.
+
+Combining this unblocked gate lift with three-leg half-factor interpolation
+yields the unblocked ($k=1$) form of Lemma~\texttt{lem:equivalent-symmetry} on
+the pointwise-standard-form locus for every finite-chain symmetry $\mathcal S$ imposed at positive chain
+lengths: canonical-form endpoints $W_1,W_2$ carrying two-site standard-form
+data are joined by a continuous $\mathcal S$-invariant path inside the
+pointwise-standard-form locus if and only if they are joined by continuous
+unitary gate families $u(p),v(p)$ whose two-site standard forms are
+$\mathcal S$-invariant for all $p\in[0,1]$.\footnote{Pointwise-standard-form
+symmetry path criterion:
+\leanid{MPOTensor.HasSymmetricGatePath},
+\leanid{MPOTensor.StrictlyEquivalentUnderSymmetryPointwiseStandardForm},
+\leanid{MPOTensor.exists_gate_path_of_pointwiseStandardForm_path}, and
+\leanid{MPOTensor.strictlyEquivalentUnderSymmetry_pointwiseStandardForm_iff_exists_gate_path}.}
 
 \paragraph{Unblocked criterion for odd-rank conjugation.}
 For complex conjugation symmetry, when either $\ell$ or $r$ is odd, the
@@ -273,11 +326,27 @@ equals $\det(u)\det(v)$ for $N=2$ and $1$ for $N=3,4$; it sees only
 $\det(uv)$.
 
 An open test case is the pair of real Case~I MPUs with $\ell=r=2$ given by
-$u=v=\Id$, the identity, and $u=v=\mathrm{CZ}$, the brickwork
-$\prod_j\mathrm{CZ}_{j,j+1}$. Both have $\det(uv)=1$, while $\det u=1$ and
-$\det u=-1$ respectively. A path joining them would have to leave the MPUs that
-admit a standard form on one standard-form site. Whether they are strictly
-equivalent under conjugation is unknown.
+$u=v=\Id$, the identity, and $u=v=\mathrm{CZ}=\operatorname{diag}(1,1,1,-1)$,
+the brickwork $\prod_j\mathrm{CZ}_{j,j+1}$. Both have $\det(uv)=1$, while
+\begin{align}
+    \det(\Id) & =1\neq-1=\det(\mathrm{CZ}).
+    \label{eq:mpu_symmetry_path_criterion_blocking_id_cz_det}
+\end{align}
+By the pointwise-standard-form classification established in the paragraph
+``Where it is an invariant'', every continuous conjugation-invariant path
+joining them must leave the pointwise-standard-form locus at some strictly
+interior point $p\in(0,1)$ (equivalently, it cannot remain a two-layer
+brickwork circuit $V_{\mathrm{shift}}(v)\,U_{\mathrm{unshift}}(u)$ at every
+$p$).\footnote{Even-rank pointwise-standard-form classification and the
+identity versus brickwork $\mathrm{CZ}$ obstruction:
+\leanid{MPOTensor.IsOrthogonalNormalForm},
+\leanid{MPOTensor.IsSymplecticNormalForm},
+\leanid{MPOTensor.exists_conjugation_pointwiseStandardForm_path_iff_same_case_and_det_eq_of_even},
+\leanid{MPOTensor.not_exists_conjugation_pointwiseStandardForm_path_of_ne_det},
+\leanid{MPOTensor.czGate}, and
+\leanid{MPOTensor.not_exists_conjugation_pointwiseStandardForm_path_id_cz}.}
+Whether they are strictly equivalent under conjugation through higher-range
+paths remains unknown.
 
 \paragraph{A heuristic reading of $\det u$.} The following explains why the
 invariant behaves as it does; it is not a proof. In Case~I a real
@@ -294,16 +363,28 @@ $O_\ell\otimes O_r$.
 
 \paragraph{Where it is an invariant.} Along a path of real automata that stay
 nearest-neighbour on the standard-form chain, the support algebras vary
-continuously with fixed dimensions, which suggests that $\det u$ cannot jump;
-the argument through continuous gates above makes this precise for paths of
-standard forms. Real two-layer circuits (an on-site layer followed by an
+continuously with fixed dimensions, which explains why $\det u$ cannot jump;
+composing the unblocked pointwise-standard-form symmetry path criterion with
+the even-rank gate-path characterization makes this a complete equivalence:
+two even-rank conjugation-invariant standard forms in the orthogonal or
+symplectic normal form of Proposition~\texttt{corconj} are joined by a
+continuous conjugation-invariant path remaining in the pointwise-standard-form
+locus if and only if they belong to the same case and satisfy
+$\det u_1=\det u_2$ and $\det v_1=\det v_2$. Whenever $\det u_1\neq\det u_2$
+or $\det v_1\neq\det v_2$, every continuous conjugation-invariant path between
+them must leave the pointwise-standard-form locus at some interior point
+$p\in(0,1)$. Real two-layer circuits (an on-site layer followed by an
 inter-site layer) and three-layer circuits of the order on-site, inter-site,
 on-site are nearest-neighbour. Other layer orders need not be: with each site
 written as two qubits $(a_i,b_i)$, an inter-site, an on-site and another
 inter-site layer of swaps send $a_i$ to $b_{i-2}$ and $b_i$ to $a_{i+2}$, an
-automaton of range two built from real layers. A path from the identity to the
-brickwork $\prod_j\mathrm{CZ}_{j,j+1}$ must therefore pass through real automata
-of range at least two on the standard-form chain.
+automaton of range two built from real layers. By
+(\ref{eq:mpu_symmetry_path_criterion_blocking_id_cz_det}), every continuous
+conjugation-invariant path from the identity to the brickwork
+$\prod_j\mathrm{CZ}_{j,j+1}$ must therefore leave the pointwise-standard-form
+(two-layer brickwork) locus at some $p\in(0,1)$; any escape must accordingly
+pass through non-standard-form real automata, such as three-layer or
+higher-range circuits.
 
 \paragraph{Why blocking loses it.} After blocking $k\ge2$ standard-form sites,
 the blocked gate $u^{(k)}=(\Id\otimes v^{\otimes(k-1)}\otimes\Id)u^{\otimes k}$

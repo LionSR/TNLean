@@ -21,8 +21,8 @@ This file mirrors `PhysicalAdjointCanonicalForm.lean` for both symmetry operatio
 the accompanying canonical-form, simplicity, blocking, and MPU-index identities:
 
 * Direct transport of literal CPSV canonical-form-II data (`MPSTensor.CanonicalFormIIData.mapStar`,
-  `mapStarNormalizedFlattening`, `physicalTransposeNormalizedFlattening`), their full-support
-  clauses, and `MPSTensor.IsCanonicalFormII` preservation.
+  `mapStarNormalizedFlattening`, `physicalTransposeNormalizedFlattening`) and
+  `MPSTensor.IsCanonicalFormII` preservation.
 * Preservation of the MPU canonical form (`MPTensor.IsMPUCanonicalForm`) under entrywise
   conjugation, physical adjunction, and physical transposition.
 * Preservation of `MPOTensor.IsMPU`, commutation with arbitrary-length physical blocking
@@ -149,13 +149,6 @@ noncomputable def mapStar (data : CanonicalFormIIData A) :
 @[simp] theorem mapStar_ambient_coisometry (data : CanonicalFormIIData A) :
     data.mapStar.ambient_coisometry = data.ambient_coisometry.map (starRingEnd ℂ) := rfl
 
-/-- Entrywise complex conjugation preserves full support of canonical-form-II data. -/
-theorem hasFullSupport_mapStar (data : CanonicalFormIIData A)
-    (hfull : data.toCanonicalFormData.HasFullSupport) :
-    data.mapStar.toCanonicalFormData.HasFullSupport := by
-  change ∑ k, data.dim k = D
-  exact hfull
-
 variable {U : MPTensor (α × α) (Fin D)}
 
 /-- Transport literal CPSV canonical-form-II data of a normalized MPO flattening through
@@ -208,14 +201,6 @@ noncomputable def mapStarNormalizedFlattening
     (data : CanonicalFormIIData (MPOTensor.normalizedFlattening U)) :
     data.mapStarNormalizedFlattening.ambient_coisometry =
       data.ambient_coisometry.map (starRingEnd ℂ) := rfl
-
-/-- Entrywise conjugation preserves full support of normalized-flattening CFII data. -/
-theorem hasFullSupport_mapStarNormalizedFlattening
-    (data : CanonicalFormIIData (MPOTensor.normalizedFlattening U))
-    (hfull : data.toCanonicalFormData.HasFullSupport) :
-    data.mapStarNormalizedFlattening.toCanonicalFormData.HasFullSupport := by
-  change ∑ k, data.dim k = D
-  exact hfull
 
 /-- Transport literal CPSV canonical-form-II data of a normalized MPO flattening through
 physical transposition.
@@ -272,14 +257,6 @@ noncomputable def physicalTransposeNormalizedFlattening
     (data : CanonicalFormIIData (MPOTensor.normalizedFlattening U)) :
     data.physicalTransposeNormalizedFlattening.ambient_coisometry =
       data.ambient_coisometry := rfl
-
-/-- Physical transposition preserves full support of normalized-flattening CFII data. -/
-theorem hasFullSupport_physicalTransposeNormalizedFlattening
-    (data : CanonicalFormIIData (MPOTensor.normalizedFlattening U))
-    (hfull : data.toCanonicalFormData.HasFullSupport) :
-    data.physicalTransposeNormalizedFlattening.toCanonicalFormData.HasFullSupport := by
-  change ∑ k, data.dim k = D
-  exact hfull
 
 end MPSTensor.CanonicalFormIIData
 
