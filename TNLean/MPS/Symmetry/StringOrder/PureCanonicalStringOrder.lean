@@ -244,7 +244,8 @@ theorem physicalBlockStringOrderParam_tendsto_zero_of_spectralRadius_lt_one
   rw [hEq]
   exact stringOrderBoundaryParam_tendsto_zero_of_spectralRadius_lt_one A u 1 _ _ hRad
 
-/-- Under `IsPureCanonical`, for a unitary twist with `ρ(ℰ_u) = 1`, every fixed
+/-- Under `IsPureCanonical`, for any matrix `u` intertwined with a unitary `V`
+and unimodular phase `μ` (`∑ j, u i j • A j = μ • V A_i V†`), every fixed
 virtual boundary pair `(X, Y)` has a convergent string-correlator modulus
 `‖tr(Λ X ℰ_u^N(Y))‖ → ‖tr(Λ V† Y)‖ · ‖tr(Λ X V)‖`.
 Source: arXiv:0802.0447, lines 241–255. -/
