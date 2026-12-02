@@ -251,7 +251,7 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
         TNLean.MPS.AreaLaw.counterexampleWordEigenvalue,
         TNLean.MPS.AreaLaw.counterexampleDecayFactor}
     \leanok
-    \uses{def:chain_model,def:lvv_sampled_projector,lem:lvv_ground_energy_range}
+    \uses{def:chain_model,def:lvv_sampled_projector}
     For an integer $r\ge0$, consider a chain of $n=2r+1$ qubits ($q=2$) with
     $0$-based site labels $0,\ldots,2r$ and number operators
     $N_s=|1\rangle\langle1|_s$. On the $2r$ nearest-neighbour bonds
@@ -493,7 +493,9 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
     \leanok
     \uses{thm:lvv_power_threshold,lem:lvv_ground_energy_range}
     Pick one unit vector $\Gamma$ spanning the one-dimensional ground space
-    $V_0$. Because $C^m\ge1$ and $1/Q\le1$, setting $R=C^m+1$ gives
+    $V_0$. By Lemma~\ref{lem:lvv_ground_energy_range}, the ground energy
+    satisfies $0\le E_0\le n-1$, so $C=(1-E_0/n)^{-1}\ge1$. Because
+    $C^m\ge1$ and $1/Q\le1$, setting $R=C^m+1$ gives
     $2R^2+2R(1/Q)/3\le 10C^{2m}\le 10n^2 Q^{2\varepsilon_0/\Delta}$ by
     Lemma~\ref{lem:lvv_sampled_projector_all_cut_rank}, so $\ell$ satisfies the
     threshold~(\ref{eq:lvv_sampled_parameters}) at $\eta=1/Q$. Thus
