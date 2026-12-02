@@ -45,21 +45,20 @@ private lemma complHom_eq (e : UniformSpace.Completion A ≃⋆ₐ[ℂ] UniformS
 private lemma mem_starRange_iff {f : R →⋆ₐ[ℂ] S} {x : S} :
     x ∈ f.range ↔ ∃ a, f a = x := Iff.rfl
 
-private lemma starRange_comp (g : S →⋆ₐ[ℂ] T) (f : R →⋆ₐ[ℂ] S) :
+private lemma starRange_comp [StarModule ℂ R] (g : S →⋆ₐ[ℂ] T) (f : R →⋆ₐ[ℂ] S) :
     (g.comp f).range = f.range.map g := by
-  ext x; simp only [mem_starRange_iff, StarSubalgebra.mem_map, StarAlgHom.comp_apply]
-  exact ⟨fun ⟨a, h⟩ ↦ ⟨f a, ⟨a, rfl⟩, h⟩,
-    fun ⟨_, ⟨a, rfl⟩, h⟩ ↦ ⟨a, h⟩⟩
+  rw [StarAlgHom.range_eq_map_top, ← StarSubalgebra.map_map, ← StarAlgHom.range_eq_map_top]
 
 private lemma map_complHom_symm_map
     (e : UniformSpace.Completion A ≃⋆ₐ[ℂ] UniformSpace.Completion B)
     (U : StarSubalgebra ℂ (UniformSpace.Completion A)) :
     (U.map (complHom e)).map (complHom e.symm) = U := by
-  ext x; simp only [StarSubalgebra.mem_map, complHom, StarAlgEquiv.toStarAlgHom_apply]
-  exact ⟨by rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩; rwa [e.symm_apply_apply],
-    fun hx ↦ ⟨e x, ⟨x, hx, rfl⟩, e.symm_apply_apply x⟩⟩
+  rw [StarSubalgebra.map_map,
+    show (complHom e.symm).comp (complHom e) = StarAlgHom.id ℂ _ from
+      StarAlgHom.ext e.symm_apply_apply,
+    StarSubalgebra.map_id]
 
-private lemma starRange_trans
+private lemma starRange_trans [StarModule ℂ R]
     (e₁ : UniformSpace.Completion A ≃⋆ₐ[ℂ] UniformSpace.Completion B)
     (e₂ : UniformSpace.Completion B ≃⋆ₐ[ℂ] UniformSpace.Completion C)
     (f : R →⋆ₐ[ℂ] UniformSpace.Completion A) :
