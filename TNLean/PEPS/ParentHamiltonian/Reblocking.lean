@@ -9,10 +9,11 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.PEPS.ParentHamiltonian.Reblocking
 
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularGraphInsertedSurplus
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularGraphPhysicalBlocking
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularGraphSurplusSite
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphSurplusSite
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoGraphCoordinates
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoMultigraphFixedPoint
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoOriginalTensor
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoPhysicalBlocking

@@ -195,12 +195,98 @@
     $x\ne0\iff y\ne0$ and $I\widehat x=\widehat y\otimes\Omega$.
 \end{proof}
 
+\begin{lemma}[All-period labelled-torus $G$-isometry, closures, and support membership]%
+    \label{lem:peps_two_by_two_multigraph_support}
+    \lean{TNLean.PEPS.isGIsometric_torusLabelledFourLegSite,
+        TNLean.PEPS.network_torusLabelledFourLegSite_closure,
+        TNLean.PEPS.isGIsometric_twoByTwoBundledLabelledSite,
+        TNLean.PEPS.twoByTwoFineState_eq_twoByTwoBundledLabelledSite,
+        TNLean.PEPS.torusGClosure_leftRegular_eq_twoByTwoBundledLabelledSite,
+        TNLean.PEPS.twoByTwoMultigraphFineState_mem_physicalSupport,
+        TNLean.PEPS.twoByTwoMultigraphFineClosure_mem_physicalSupport}
+    \leanok
+    \uses{def:peps_two_by_two_multigraph_coordinates,thm:peps_twisted_two_by_two_geometry,lem:peps_multigraph_g_isometric_transport}
+    For all positive coarse periods $w,h\ge1$ (including self-loop periods
+    $w=1$ or $h=1$ and parallel-bond periods $w=2$ or $h=2$), four-leg regular
+    $G$-isometry transfers to both the single-bond original site tensors and the
+    bundled $2\times2$ blocked site tensors on the labelled torus multigraph
+    $\mathcal T_{w,h}$. Because every edge of $\mathcal T_{w,h}$ carries its
+    native torus orientation, no orientation reversal or inverse label is
+    needed: every untwisted fine state (for heterogeneous fine tensors) and
+    every native fine closure $\Psi_f(g,h)$ equals the corresponding bundled
+    contraction on $\mathcal T_{w,h}$ after four-site physical grouping, every
+    native coarse closure $\Psi_c(g,h)$ equals the corresponding single-bond
+    contraction on $\mathcal T_{w,h}$, and every fine state and closure belongs
+    to the fixed block physical support $S^{\mathrm{mg}}_a$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:peps_two_by_two_isometry,thm:peps_twisted_two_by_two_geometry,lem:peps_multigraph_g_isometric_transport,lem:peps_regular_multigraph_support_tools}
+    The four-leg and eight-leg incidence bijections intertwine simultaneous left
+    translation with the regular incident actions on $\mathcal T_{w,h}$,
+    transferring local $G$-isometry. Combining the all-period geometric blocking
+    identities of Lemma~\ref{thm:peps_twisted_two_by_two_geometry} with the
+    native-to-labelled torus contraction identity and virtual alphabet
+    reindexing from Lemma~\ref{lem:peps_multigraph_g_isometric_transport}
+    identifies both untwisted and twisted contractions, and
+    Lemma~\ref{lem:peps_regular_multigraph_support_tools} places every grouped
+    contraction in $\operatorname{ran}(\bigotimes_vT_{B,v})$.
+\end{proof}
+
+\begin{theorem}[All-period uniform twisted $2\times2$ fixed point and coherent superpositions]%
+    \label{thm:peps_twisted_two_by_two_multigraph_fixed_point}
+    \lean{TNLean.PEPS.exists_regularTwoByTwoMultigraphTwistedTensorIsometry}
+    \leanok
+    \uses{lem:peps_two_by_two_multigraph_support,lem:peps_regular_multigraph_surplus_transport,thm:peps_twisted_two_by_two_support,thm:peps_physical_state_normalization,thm:peps_twisted_two_by_two_fixed_point}
+    Let $G$ be any finite group, let $A$ be a homogeneous regular $G$-isometric
+    four-leg tensor with any finite physical alphabet $P$, and let $w,h\ge1$ be
+    arbitrary positive coarse periods (including $w=1$, $h=1$, $w=2$, and
+    $h=2$). There exist positive local factors $c_{A,v},c_{B,v}>0$ giving
+    $R_{w,h}>0$ in (\ref{eq:peps_multigraph_original_scale}), local physical
+    matrices $F_v$, a fixed unit Bell product $\Omega_{\mathcal T_{w,h}}$ over
+    all $2wh$ coarse bonds, and one Hilbert-space isometry $I$ on
+    $S^{\mathrm{mg}}_A$ (all chosen independently of seam labels and
+    coefficients) such that for every native closure pair $(g,h)\in G\times G$,
+    both $\Psi_f(g,h)$ and $\Psi_c(g,h)$ are nonzero and
+    \begin{align}
+        I\Psi_f(g,h)           & =R_{w,h}\,\Psi_c(g,h)\otimes\Omega_{\mathcal T_{w,h}},  &
+        I\widehat{\Psi_f(g,h)} & =\widehat{\Psi_c(g,h)}\otimes\Omega_{\mathcal T_{w,h}}.
+        \label{eq:peps_twisted_multigraph_fixed_point_pair}
+    \end{align}
+    For any complex coefficients $(z_{g,h})_{g,h\in G}$, setting
+    $x=\sum_{g,h}z_{g,h}\Psi_f(g,h)\in S^{\mathrm{mg}}_A$ and
+    $y=\sum_{g,h}z_{g,h}\Psi_c(g,h)$ yields
+    $Ix=R_{w,h}\,y\otimes\Omega_{\mathcal T_{w,h}}$, $x\neq0\iff y\neq0$, and
+    $I\widehat x=\widehat y\otimes\Omega_{\mathcal T_{w,h}}$ whenever $x\neq0$
+    (in particular for arbitrary coherent superpositions in the
+    commuting-closure span $gh=hg$).
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_two_by_two_multigraph_support,lem:peps_regular_multigraph_surplus_transport,thm:peps_twisted_two_by_two_support,thm:peps_physical_state_normalization,thm:peps_twisted_two_by_two_fixed_point}
+    Apply Lemma~\ref{lem:peps_regular_multigraph_surplus_transport} on
+    $\mathcal T_{w,h}$ with the single-bond original tensors and bundled
+    $2\times2$ tensors from Lemma~\ref{lem:peps_two_by_two_multigraph_support},
+    and compose with the restricted physical grouping unitary. Nonvanishing of
+    every fine and coarse native closure from
+    Lemma~\ref{thm:peps_twisted_two_by_two_support} (which already holds for all
+    positive periods) and normalization from
+    Lemma~\ref{thm:peps_physical_state_normalization} yield
+    (\ref{eq:peps_twisted_multigraph_fixed_point_pair}), and linearity gives the
+    coherent-superposition statement with the same isometry $I$ and positive
+    scale $R_{w,h}$.
+\end{proof}
+
 In the native periodic, physical-support specialization of
-\cite[Observation~6.6]{Schuch2010PEPS}, the all-pairs algebraic identity
-(\ref{eq:peps_twisted_fixed_point_pair}) includes noncommuting labels while the
-parent-ground-state interpretation uses commuting closures $gh=hg$; the
-physical map $I$ is chosen before the seam labels and coefficients, and the
-remaining period and boundary restrictions (coarse periods $1$ and $2$, other
-boundary conditions, and ambient physical unitary extension) are recorded in
+\cite[Observation~6.6]{Schuch2010PEPS},
+Theorem~\ref{thm:peps_twisted_two_by_two_multigraph_fixed_point} removes the
+$w,h\ge3$ coarse-period restriction completely, establishing
+(\ref{eq:peps_twisted_multigraph_fixed_point_pair}) and coherent-superposition
+transport for all positive coarse periods $w,h\ge1$ (including self-loop
+periods $1$ and parallel-bond periods $2$); the all-pairs algebraic identity
+includes noncommuting labels while the parent-ground-space interpretation uses
+commuting closures $gh=hg$. The remaining qualifications (other boundary
+conditions, ambient physical unitary extension, nonregular representations, and
+approximate schemes) are recorded in
 \cite{gap:scp10_twisted_two_by_two_regular_fixed_point}.
 % Remaining-scope note: docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex.

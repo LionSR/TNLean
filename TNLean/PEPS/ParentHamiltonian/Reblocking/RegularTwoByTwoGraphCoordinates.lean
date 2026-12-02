@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Tensor.Torus.TorusGraphBondContraction
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularGraphPhysicalBlocking
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularGraphSurplusSite
 import TNLean.PEPS.Injectivity.GInjective.GIsometricCoordinateTransport
 import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 

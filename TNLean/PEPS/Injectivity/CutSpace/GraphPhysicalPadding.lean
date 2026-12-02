@@ -52,6 +52,16 @@ omit [Fintype V] [DecidableRel Γ.Adj] in
     apply Subtype.ext
     simp [graphIncidentEndpoint, graphEndpointIncident, ht]
 
+/-- Equivalence identifying incident edges of a simple graph at `v` with directed-multigraph
+incident endpoints for `(graphEdgeTail, graphEdgeHead)`. Source: SCP10, lines 1830--1864. -/
+def graphIncidentEndpointEquiv (v : V) :
+    IncidentEdge Γ v ≃
+      IncidentEndpoint (graphEdgeTail (Γ := Γ)) graphEdgeHead v where
+  toFun := graphIncidentEndpoint v
+  invFun := graphEndpointIncident v
+  left_inv _ := Subtype.ext rfl
+  right_inv := graphIncidentEndpoint_endpointIncident v
+
 variable (N : Edge Γ → ℕ)
 variable {Phys : V → Type*} [∀ v, Fintype (Phys v)]
 
