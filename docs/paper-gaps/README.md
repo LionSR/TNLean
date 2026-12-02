@@ -893,7 +893,19 @@ non-periodic FT cleanup loop unless explicitly brought back into scope.
   is vacuously gapped at $R=1$ ($h_1=0$), uniformly gapped at every $R\ge 3$ on
   both periodic and open chains, and gapless at $R=S=2$ ($h_2=(I-F)/2\neq 0$)
   via the periodic Fourier mode $1-\cos(2\pi/N)\to 0$ and the open-chain
-  Neumann cosine mode $1-\cos(\pi/N)\to 0$.
+  Neumann cosine mode $1-\cos(\pi/N)\to 0$ (see also
+  `cpgsv21_short_range_parent_gap.tex` below).
+- `cpgsv21_short_range_parent_gap.tex` (false source claim, resolved) records
+  the standalone periodic refutation of the unrestricted range-free
+  parent-Hamiltonian gap claim in CPGSV21 Section IV.C using the canonical
+  three-block qubit tensor $B=A^0\oplus A^1\oplus A^+$ of simultaneous
+  injectivity length $S=2$ (`ShortRangeHeisenbergTensor.lean`,
+  `ShortRangeHeisenbergGap.lean`): its canonical range-two parent interaction
+  is the nonzero singlet projection $h_2=(I-F)/2$, whose periodic one-magnon
+  Fourier mode has positive excitation energy $1-\cos(2\pi/N)\to 0$,
+  leaving intact the range-qualified gap theorem for every $R\ge S+1$ (see
+  also `cpgsv21_martingale_overlap.tex` for the companion open-chain and
+  sharpness formalization).
 - `cpsv16_nncph_ground_state_scope.tex` records the separation between the
   zero-energy ground-vector predicate and the source ground-space spanning
   predicates for CPSV16 Theorem 3.10(iii). The finite Beigi sector graph and
