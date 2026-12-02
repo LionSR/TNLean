@@ -19,7 +19,7 @@ even-length convention in the local chirality criterion
 
 1. For `U = I` and `V = -I` on `ℂ²` (`StandardFormParityCounterexample.lean`),
    we prove `U^(N) = I` and `V^(N) = (-1)^N I` at all lengths `N`, construct
-   the note's source factors `X̃₁ = X̃₂ = -I₂`, `Ỹ₁ = Ỹ₂ = Z̃₁ = Z̃₂ = I₂` and
+   the note's source factors `X'₁ = X'₂ = -I₂`, `Y'₁ = Y'₂ = Z'₁ = Z'₂ = I₂` and
    two-site standard-form data, and verify that `(x, y, z) = (-I₂, -I₂, 1)`
    satisfies both printed local equations `(SFuu)` and `(SFvv)` (in half-factor
    and contracted-gate form) while `mpo V N ≠ mpo U N` at every odd `N` (in
@@ -98,8 +98,8 @@ private theorem reindex_mul_reindex_eq {l m n l' m' n' : Type*}
 
 /-- The source factors of `parityNegativeIdentityTensor` from
 `docs/paper-gaps/mpu_standard_form_parity_gap.tex` (equation
-`eq:mpu_standard_form_parity_gap_3`): `X̃₁ = X̃₂ = -I₂` and
-`Ỹ₁ = Ỹ₂ = Z̃₁ = Z̃₂ = I₂` for `ρ = 1` (arXiv:1703.09188, lines 479--506). -/
+`eq:mpu_standard_form_parity_gap_3`): `X'₁ = X'₂ = -I₂` and
+`Y'₁ = Y'₂ = Z'₁ = Z'₂ = I₂` for `ρ = 1` (arXiv:1703.09188, lines 479--506). -/
 noncomputable def parityNegativeNoteSourceFactors :
     SourceFactors parityNegativeIdentityTensor (1 : Matrix (Fin 1) (Fin 1) ℂ) where
   X₁ := -Matrix.reindex (Equiv.refl _) parityRightRankEquiv parityIdentitySourceFactors.X₁
@@ -146,7 +146,7 @@ private theorem sourceV_parityNegativeNote_eq_reindex :
         (SourceFactors.sourceV parityIdentityTensor parityIdentitySourceFactors) := by
   ext ⟨j₁, j₂⟩ ⟨r, l⟩; simp [SourceFactors.sourceV_apply, parityNegativeNoteSourceFactors]
 
-/-- The gate `u = Ỹ₂ - Ỹ₁` of `parityNegativeNoteSourceFactors` is the identity
+/-- The gate `u = Y'₂ - Y'₁` of `parityNegativeNoteSourceFactors` is the identity
 `δ_{l i₁} δ_{r i₂}` (`docs/paper-gaps/mpu_standard_form_parity_gap.tex`,
 equation `eq:mpu_standard_form_parity_gates`). -/
 theorem sourceU_parityNegativeNote_apply (l : Fin ℓ[parityNegativeIdentityTensor])
@@ -159,8 +159,8 @@ theorem sourceU_parityNegativeNote_apply (l : Fin ℓ[parityNegativeIdentityTens
     Equiv.prodCongr_apply, Prod.map_apply, Equiv.refl_symm, Equiv.refl_apply]
   rw [sourceU_parityIdentity_apply]; simp [parityLeftRankEquiv, parityRightRankEquiv]
 
-/-- The gate `v = X̃₁ - X̃₂` of `parityNegativeNoteSourceFactors` is the identity
-`δ_{j₁ r} δ_{j₂ l}`: the minus signs on `X̃₁` and `X̃₂` cancel
+/-- The gate `v = X'₁ - X'₂` of `parityNegativeNoteSourceFactors` is the identity
+`δ_{j₁ r} δ_{j₂ l}`: the minus signs on `X'₁` and `X'₂` cancel
 (`docs/paper-gaps/mpu_standard_form_parity_gap.tex`,
 equation `eq:mpu_standard_form_parity_gates`). -/
 theorem sourceV_parityNegativeNote_apply (j₁ j₂ : Fin 2)
@@ -279,7 +279,7 @@ theorem parity_local_SFuu :
   rw [hxy, Matrix.one_mul, sourceU_parityNegativeNote_eq_reindex]
 
 /-- **Printed half-factor equation `(SFvv)` (left factor `X₂`) holds with
-`(x, z) = (-I₂, 1)`**: `X̃₂ = (z ⊗ I₂) X₂ x†`. Source: arXiv:1703.09188,
+`(x, z) = (-I₂, 1)`**: `X'₂ = (z ⊗ I₂) X₂ x†`. Source: arXiv:1703.09188,
 Theorem `FundamentalMPU`, equation `SFvv`, lines 633--646;
 `docs/paper-gaps/mpu_standard_form_parity_gap.tex`. -/
 theorem parity_local_SFvv_X₂ :
@@ -291,7 +291,7 @@ theorem parity_local_SFvv_X₂ :
     Matrix.one_kronecker_one, Matrix.one_mul, Matrix.mul_neg, Matrix.mul_one]; rfl
 
 /-- **Printed half-factor equation `(SFvv)` (right factor `X₁`) holds with
-`(y, z) = (-I₂, 1)`**: `X̃₁ = (I₂ ⊗ conj z) X₁ y†`. Source: arXiv:1703.09188,
+`(y, z) = (-I₂, 1)`**: `X'₁ = (I₂ ⊗ conj z) X₁ y†`. Source: arXiv:1703.09188,
 Theorem `FundamentalMPU`, equation `SFvv`, lines 633--646;
 `docs/paper-gaps/mpu_standard_form_parity_gap.tex`. -/
 theorem parity_local_SFvv_X₁ :
