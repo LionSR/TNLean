@@ -18,7 +18,8 @@ The statements below are restricted as the gapped tree is: leaves are full
 blocks, every long node has one final collective trim, and no running time
 or identification with the printed algorithm is asserted. The first tree
 statements assert the existence of successful samples, whereas the final
-theorem connects the randomly sampled canonical merge tree directly to
+theorems connect the randomly sampled canonical merge tree (and its
+single-base refinement attaining the printed node bound $Ds^2$) directly to
 explicit reference-bond bounds, root refinement, and orthonormal Ritz
 extraction on the Borel success event. The constant depends on the fixed
 bandwidth, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
@@ -657,4 +658,244 @@ bandwidth, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     finally, for $w=\mu/(3\log L)$, inequality~(\ref{eq:low_density_source_buffer})
     gives $x\le\eta_{\rm LD}-\mu$, lowering~(\ref{eq:ld_canonical_tree_ritz_energy})
     to $E_0+\eta_{\rm LD}-\mu+\delta$.
+\end{proof}
+
+\begin{lemma}[Single-base canonical node failure between two windows]
+    \label{lem:ld_single_base_nested_node_failure}
+    \lean{TNLean.MPS.AreaLaw.ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le_of_bound,
+        TNLean.MPS.AreaLaw.ALVV.exists_measurable_interval_word_image_event_of_nested_base,
+        TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base,
+        TNLean.MPS.AreaLaw.ALVV.merge_single_base_printed_node_bounds,
+        TNLean.MPS.AreaLaw.ALVV.ld_printed_node_round_bounds}
+    \leanok
+    \uses{lem:physical_ld_tree_probability,thm:physical_dg_printed_node_tree,lem:canonical_sampled_parent}
+    Let $H$ act on a chain of length $L$ and local dimension $q\ge 1$.
+    \begin{enumerate}
+        \item Let $0\le p\le j\le r_0\le L$, $B\ge 2$, $s\ge 1$, and $k\ge 1$
+              with $s\le B^k$. Let $G,G_{\rm out},T_{\rm hi},T_{\rm lo}$ be
+              subspaces of the chain with $G\ne 0$, $G$ $\varepsilon$-close to
+              $T_{\rm hi}$, and $T_{\rm lo}$ $\varepsilon$-close to
+              $G_{\rm out}$, where $\varepsilon\le 10^{-4}$. Suppose a family
+              of $N$ operators on $[p,r_0)$ carries $\delta$-viability for
+              $T_{\rm hi}$ ($\delta<1$) to $\Delta^a/(1-\delta)^2$-viability
+              for $T_{\rm lo}$ under all words of length $a$, with
+              $\Delta\ge 0$ and $B^6\Delta\le 10^{-5}$. Then for fixed children
+              $S_1$ on $[p,j)$ and $S_2$ on $[j,r_0)$ that are $3/200$-viable
+              for $G$ with $\dim S_1,\dim S_2\le B^k s$, the merged space $W$
+              has dimension $Q\le (B^k s)^2$ and the image of its canonical
+              range sample under all words of length $k$ fails to be
+              $2((1024/9)\cdot 10^{-5}+\varepsilon)$-viable for $G_{\rm out}$
+              on a rank-independent Haar set of measure at most $\eta$ (and
+              likewise on the unitary group $U(Q)$ for the sampled word image),
+              where $\eta=0$ if $Q\le s$ and otherwise
+              \begin{align}
+                  \eta = \Bigl(1 + \frac{2}{\sqrt{(3/4)s/(8Q)}}\Bigr)^{2\dim T_{\rm hi}}
+                  Q e^{-s/16}.
+                  \label{eq:ld_single_base_eta}
+              \end{align}
+        \item In the per-interval target tree of
+              Lemma~\ref{lem:physical_ld_tree_probability} with leaf width
+              $w_0\ge 1$ and targets $T(p,r_0)$, suppose every long-interval
+              family has size at most $B$ with $B^k s\le M$, leaves satisfy
+              $q^{w_0}\le M$, trimming threshold obeys $0\le\xi\le 1$, and
+              every canonical midpoint parent of $\delta$-viable children of
+              dimension at most $M$ ($\delta\ge 0$) fails to be $\delta$-viable
+              for its target on a set of measure at most $\beta$. Then every
+              node has dimension at most $M$ for every sample and the joint
+              viability failure has product Haar measure at most $(L-1)\beta$.
+        \item For $q\ge 1$, $m'\ge q$, $\ell\ge 21$, $r\ge 1$, $0<\beta<1$,
+              $D=(m'\ell^2)^{44\ell}\ge 2$,
+              $s=\lceil 4096 r(1+\log r+\log D+\log(1/\beta))\rceil$, and
+              $c=\lceil\log_D s\rceil$, one has $1\le c$, $s\le D^c$,
+              $D^c s\le Ds^2$, $(D^c s)^2\le D^{12}s^6$, and
+              $q^{4\ell}\le D^c s$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:physical_ld_tree_probability,thm:physical_dg_printed_node_tree,lem:canonical_sampled_parent}
+    For part~1, the merged space $W$ is nonzero with dimension
+    $Q\le\dim S_1\dim S_2\le(B^k s)^2$ and is $1/4$-viable for $T_{\rm hi}$
+    because $\varepsilon\le 10^{-4}$. Setting $M_{\rm ov}=B^{2k}s$ gives
+    $Q\le M_{\rm ov}s$, and the sample overlap
+    $\alpha=(3/4)\min(s,Q)/(8Q)$ satisfies, via
+    Theorem~\ref{thm:physical_dg_printed_node_tree} and $s\le B^k$,
+    \begin{align}
+        \alpha                    & \ge \frac{3}{32 M_{\rm ov}} = \frac{3}{32 B^{2k}s}
+        \ge \frac{3}{32 B^{3k}},
+        \label{eq:ld_single_base_overlap}                                              \\
+        \frac{\Delta^k}{\alpha^2} & \le \frac{1024}{9}\Delta^k B^{6k}
+        = \frac{1024}{9}(B^6\Delta)^k
+        \le \frac{1024}{9}\cdot 10^{-5}.
+        \label{eq:ld_single_base_error}
+    \end{align}
+    Whenever the canonical range sample is $(1-\alpha)$-viable for
+    $T_{\rm hi}$, applying all words of length $k$ produces a
+    $\Delta^k/\alpha^2$-viable space for $T_{\rm lo}$, and transferring across
+    the $\varepsilon$-closeness of $T_{\rm lo}$ to $G_{\rm out}$ yields
+    $2((1024/9)\cdot 10^{-5}+\varepsilon)$-viability for $G_{\rm out}$
+    by~(\ref{eq:ld_single_base_error}). If $Q\le s$, the canonical sample
+    equals $W$ and $\alpha\le 3/32$ gives $1/4\le 1-\alpha$, so the bad event
+    is empty; if $Q>s$, Lemma~\ref{lem:canonical_sampled_parent} bounds its
+    Haar measure by~(\ref{eq:ld_single_base_eta}). For part~2, every long node
+    has dimension at most $N^k s\le B^k s\le M$ and every leaf has dimension at
+    most $q^{w_0}\le M$, so the independent interval tree bound of
+    Lemma~\ref{lem:physical_ld_tree_probability} yields joint failure at most
+    $(L-1)\beta$. For part~3, $r\ge 1$ and $0<\beta<1$ imply
+    $s\ge 4096\ge 2$, so Theorem~\ref{thm:physical_dg_printed_node_tree}
+    supplies $1\le c$ and $s\le D^c\le Ds$; hence
+    \begin{align}
+        D^c s     & \le D s^2,
+        \label{eq:ld_printed_count_bound}                                 \\
+        (D^c s)^2 & \le D^2 s^4 \le D^{12} s^6,
+        \label{eq:ld_printed_count_sq}                                    \\
+        q^{4\ell} & \le q^{44\ell} \le (m'\ell^2)^{44\ell} = D \le D^c s.
+        \label{eq:ld_printed_leaf_bound}
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Printed node bound $Ds^2$ and high-probability Ritz output for a low-density spectrum]
+    \label{thm:physical_ld_printed_node_tree_output}
+    \lean{TNLean.MPS.AreaLaw.ALVV.HasLDPrintedNodeTreeWithExplicitRef,
+        TNLean.MPS.AreaLaw.ALVV.HasLDPrintedNodeTreeHighProbOutput,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_printed_node_tree_failure_le,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output_exact_margin,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output_high_prob,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output_source_buffer_high_prob}
+    \leanok
+    \uses{lem:dyadic_long_interval_low_energy_word_family,lem:ld_single_base_nested_node_failure,lem:ld_explicit_reference_and_ritz_bridge,thm:physical_ld_canonical_tree_output,lem:low_density_source_buffer}
+    Fix $\eta_{\rm LD}>0$. There exist constants
+    $C\ge\max\{100,19+\eta_{\rm LD}\}$, $C_r\ge 100$, and $K>0$ with the
+    following properties for every nearest-neighbour chain $H=\sum_i h_i$ of
+    length $L$ and local dimension $q\ge 2$ with $0\le h_i\le\Id$, every
+    $m\ge q$, and every $w>0$. Put $m'=4m$, $g=\min\{w,1\}$,
+    $u=1+\log m'+\log(1/g)$, $\ell=\lceil Cu^2/g\rceil$,
+    $D=(m'\ell^2)^{44\ell}$, $r=\dim G(\eta_{\rm LD})$, and
+    $D_{\rm ref}=r^2\lfloor\exp E_{\rm tree}\rfloor$
+    from~(\ref{eq:ld_tree_ref_bond_log}). Then $\ell\ge 21$,
+    \begin{align}
+        \log D \le \frac{44(C+1)(6+2\log(C+1))}{g}\,u^3,
+        \label{eq:ld_printed_log_D}
+    \end{align}
+    and every long interval $[p,r_0)$ ($4\ell < r_0-p$) carries a fixed
+    operator family of size $N\le D$. For every $0<\beta<1$, put
+    $s=\lceil 4096 r(1+\log r+\log D+\log(1/\beta))\rceil$,
+    $c=\lceil\log_D s\rceil$, $M=D^c s$, and $M_0=Ds^2$, and run the canonical
+    merge tree with $c$ rounds per merge and trimming threshold
+    $\xi=(1000 D_{\rm ref}\sqrt{L+1})^{-1}$.
+    \begin{enumerate}
+        \item Under $3w(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}$, for every
+              $K'\ge K$ the reference bond satisfies~(\ref{eq:ld_tree_ref_bond_log}),
+              every node of the canonical tree has dimension at most
+              $M\le M_0=Ds^2$ for every choice of coordinates (covering all
+              $c\ge 1$), and the viability event $S$ that the root and every
+              internal interval $[p,r_0)$ are $3/200$-viable for
+              $G(\eta_{\rm LD}-3w\lceil\log_2(r_0-p)\rceil)$ is Borel and
+              satisfies under the product Haar probability measure $\mathbb P$
+              \begin{align}
+                  \mathbb P(S^{\mathrm c}) & \le (L-1)\beta,
+                  \label{eq:ld_printed_borel_compl}            \\
+                  \mathbb P(S)             & \ge 1-(L-1)\beta.
+                  \label{eq:ld_printed_borel_prob}
+              \end{align}
+        \item Under $3w(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}$, put
+              $\eta=\eta_{\rm LD}-3w\lceil\log_2 L\rceil$ and
+              $x=\eta-3w=\eta_{\rm LD}-3w(\lceil\log_2 L\rceil+1)$. For every
+              $0<\delta<1$, the deterministic refinement bond
+              bounds~(\ref{eq:ld_refined_bond_poly})--(\ref{eq:ld_refined_bond_log})
+              hold with the improved root-dimension envelope $M_0=Ds^2$ in
+              place of $D^6 s^3$, and for every sample $\omega\in S$ the root
+              $S_0(\omega)$ is $3/200$-close to $G(\eta)$, admits a literal
+              refinement $R(\omega)$ that is $\delta'$-close to $G(x)$, and
+              yields $\dim G(x)$ pairwise orthonormal open matrix product Ritz
+              states $\psi_1(\omega),\dots,\psi_{\dim G(x)}(\omega)\in R(\omega)$
+              of sample-independent bond at most $B_{\rm out}$ (evaluated at
+              $M_0=Ds^2$) satisfying
+              \begin{align}
+                  \langle\psi_j(\omega),H\psi_j(\omega)\rangle \le E_0 + x + \delta.
+                  \label{eq:ld_printed_ritz_energy}
+              \end{align}
+        \item For every $\mu>0$ with
+              $\mu(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2 L\rceil+1)$,
+              choosing $w=\mu/(3(\lceil\log_2 L\rceil+1))$ aligns
+              $x=\eta_{\rm LD}-\mu$, yielding $\dim G(\eta_{\rm LD}-\mu)$
+              orthonormal open matrix product Ritz states of bond at most
+              $B_{\rm out}$ (at $M_0=Ds^2$) and energy at most
+              $E_0+\eta_{\rm LD}-\mu+\delta$ for every $\omega\in S$. For
+              $L\ge 2$, specializing $\beta=1/L^2$ gives
+              \begin{align}
+                  \mathbb P(S^{\mathrm c}) & \le \frac{L-1}{L^2} < \frac{1}{L},
+                  \label{eq:ld_printed_high_prob_compl}                             \\
+                  \mathbb P(S)             & \ge 1-\frac{L-1}{L^2} > 1-\frac{1}{L},
+                  \label{eq:ld_printed_high_prob_succ}
+              \end{align}
+              yielding $\dim G(\eta_{\rm LD}-\mu)$ orthonormal open matrix
+              product Ritz states of energy at most
+              $E_0+\eta_{\rm LD}-\mu+\delta$ with the exact-margin buffer, and
+              $\dim G(x)$ orthonormal open matrix product Ritz states of energy
+              at most $E_0+\eta_{\rm LD}-\mu+\delta$ with the source buffer
+              $w=\mu/(3\log L)$ under
+              $\mu(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}\log L$.
+    \end{enumerate}
+    This eliminates the cubic $D^6 s^3$ node-dimension overhead of
+    Theorem~\ref{thm:physical_ld_canonical_tree_output} while retaining the
+    remaining scope restrictions of~\cite{gap:alvv16_low_energy_family_scope}:
+    output count $\dim G(\eta_{\rm LD}-\mu)$ in place of the false-source count
+    $r=\dim G(\eta_{\rm LD})$, full leaves of length at most $4\ell$, one final
+    collective trim per long node, fixed-bandwidth constants, and no
+    running-time bound or identification with the printed algorithm.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:dyadic_long_interval_low_energy_word_family,lem:ld_single_base_nested_node_failure,lem:ld_explicit_reference_and_ritz_bridge,thm:physical_ld_canonical_tree_output,lem:low_density_source_buffer}
+    Take the word families of
+    Lemma~\ref{lem:dyadic_long_interval_low_energy_word_family} at dyadic index
+    $i=2$ ($m'=4m$, comparison loss $\nu=1/51200$, inner base
+    $D'=(m'\ell^2)^{22\ell}$) and set $D=(D')^2=(m'\ell^2)^{44\ell}$. Every
+    long interval then carries a family of $N\le (D')^2=D$ operators without
+    duplicating the five-region physical construction, while the logarithmic
+    count and suppression budget satisfy
+    \begin{align}
+        \log D    & = 2\log D' \le \frac{44(C+1)(6+2\log(C+1))}{g}\,u^3,
+        \label{eq:ld_printed_proof_logD}                                 \\
+        D^6\Delta & = (D')^{12}\Delta \le 10^{-5}.
+        \label{eq:ld_printed_proof_budget}
+    \end{align}
+    Part~3 of Lemma~\ref{lem:ld_single_base_nested_node_failure} gives
+    $1\le c$, $s\le D^c$, $M=D^c s\le Ds^2$, $M^2\le D^{12}s^6$, and
+    $q^{4\ell}\le M$ via~(\ref{eq:ld_printed_count_bound})--(\ref{eq:ld_printed_leaf_bound}).
+    At each midpoint merge of a long interval $[p,r_0)$ of level
+    $K_{\rm lev}+1$, both children have level at most $K_{\rm lev}$ and
+    dimension at most $M$, so the merged dimension satisfies
+    $Q\le M^2\le D^{12}s^6$. Applying part~1 of
+    Lemma~\ref{lem:ld_single_base_nested_node_failure} with $B=D$,
+    (\ref{eq:ld_printed_proof_budget}), and $\varepsilon=1/51200$ yields a
+    sampled word image failing to be viable with error
+    \begin{align}
+        2\Bigl(\frac{1024}{9}\cdot 10^{-5} + \frac{1}{51200}\Bigr) < \frac{1}{400}
+        \label{eq:ld_printed_proof_word_err}
+    \end{align}
+    on a Haar set of measure at most $e^{-s/64}\le\beta$. Trimming against the
+    $10^{-4}$-close reference space of level $K_{\rm lev}+1$ from part~1 of
+    Lemma~\ref{lem:ld_explicit_reference_and_ritz_bridge} gives
+    $3/200$-viability because
+    \begin{align}
+        4\cdot\frac{1}{400} + 6\cdot 10^{-4} + \frac{1}{250} = \frac{146}{10000} \le \frac{3}{200}.
+        \label{eq:ld_printed_proof_trim_err}
+    \end{align}
+    Part~2 of Lemma~\ref{lem:ld_single_base_nested_node_failure} then delivers
+    the unconditional node bound $M\le M_0=Ds^2$ and
+    (\ref{eq:ld_printed_borel_compl})--(\ref{eq:ld_printed_borel_prob}). For
+    parts~2 and~3, put $K=\max\{K_1,K_2\}$ from part~1 and
+    Lemma~\ref{lem:ld_explicit_reference_and_ritz_bridge}. For every
+    $\omega\in S$, the root $S_0(\omega)$ is $3/200$-close to $G(\eta)$ and
+    satisfies $\dim S_0(\omega)\le M\le M_0=Ds^2$, so part~2 of
+    Lemma~\ref{lem:ld_explicit_reference_and_ritz_bridge} yields the
+    deterministic bond bounds at $M_0=Ds^2$ and the Ritz states
+    satisfying~(\ref{eq:ld_printed_ritz_energy}). Setting
+    $w=\mu/(3(\lceil\log_2 L\rceil+1))$ gives $x=\eta_{\rm LD}-\mu$,
+    specializing $\beta=1/L^2$ for $L\ge 2$
+    gives~(\ref{eq:ld_printed_high_prob_compl})--(\ref{eq:ld_printed_high_prob_succ})
+    as in Theorem~\ref{thm:physical_ld_canonical_tree_output}, and
+    inequality~(\ref{eq:low_density_source_buffer}) reduces the energy bound
+    for $w=\mu/(3\log L)$ to $E_0+\eta_{\rm LD}-\mu+\delta$.
 \end{proof}

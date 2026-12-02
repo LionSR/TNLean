@@ -412,6 +412,64 @@ A running-time (or query-complexity) bound and identification of this modified
 tree with the printed algorithm of~\cite[Theorem~\texttt{t:alg2}, lines
 1869--1878]{Arad2016RigorousRG} remain open.
 
+\paragraph{Eliminating the cubic node overhead: the printed $Ds^2$ bound.}
+The cubic node-dimension envelope $D^6s^3$ of the two preceding paragraphs is
+eliminated without duplicating any five-region physical construction. At dyadic
+index $i=2$ ($m'=4m$, $g=\min\{w,1\}$, $u=1+\log m'+\log(1/g)$,
+$\ell=\lceil Cu^2/g\rceil\ge21$, and comparison loss $\nu=1/51200$), write
+$D'=(m'\ell^2)^{22\ell}$ for the inner count base and set the single-base
+count
+\begin{align}
+    D = (D')^2 = (m'\ell^2)^{44\ell}.
+    \label{eq:ld_scope_single_base_D}
+\end{align}
+Every long interval $[p_0,r_0)$ ($4\ell<r_0-p_0$) then carries an improving
+family of $N\le(D')^2=D$ operators whose suppression parameter $\Delta>0$
+satisfies $D^6\Delta=(D')^{12}\Delta\le10^{-5}$, while
+$\log D=2\log D'\le44(C+1)(6+2\log(C+1))u^3/g$ retains the $O(u^3/g)$ scaling.
+For $r=\dim G(\eta_{\rm LD})$ and any $0<\beta<1$, put
+$s=\lceil4096r(1+\log r+\log D+\log(1/\beta))\rceil\ge4096$ and
+$c=\lceil\log_D s\rceil\ge1$. Then $s\le D^c\le Ds$, so running $c$ rounds of
+this single-base family at every long merge produces a canonical tree whose
+subspace $S_{[p_0,r_0)}(\omega)$ on every interval $[p_0,r_0)$ and every sample
+$\omega$ obeys the printed node bound
+\begin{align}
+    \dim S_{[p_0,r_0)}(\omega) \le D^c s \le D s^2
+    \label{eq:ld_scope_printed_node_bound}
+\end{align}
+for all $c\ge1$ (even and odd, including $c=1$), matching the printed node
+dimension of~\cite[Theorem~\texttt{t:alg1}, line~1797]{Arad2016RigorousRG}.
+For fixed children of dimension at most $D^c s$, the merged space has dimension
+$Q\le(D^c s)^2=D^{2c}s^2\le D^2s^4\le D^{12}s^6$, so the sample overlap
+$\alpha=(3/4)\min(s,Q)/(8Q)$ satisfies
+$\alpha\ge3/(32D^{2c}s)\ge3/(32D^{3c})$ and the filtered error obeys
+$\Delta^c/\alpha^2\le(1024/9)(D^6\Delta)^c\le(1024/9)\cdot10^{-5}$. Transfer
+across the $\nu=1/51200$ original-to-clipped comparisons gives pre-trim error
+$2((1024/9)\cdot10^{-5}+1/51200)<1/400$, and collective trimming against the
+level reference space of explicit bond $D_{\rm ref}=r^2\lfloor\exp E_{\rm tree}\rfloor$
+from~(\ref{eq:ld_scope_tree_ref_bond}) gives $3/200$-viability. Because
+$Q\le D^{12}s^6$, the sampling failure envelope still beats $e^{-s/64}\le\beta$;
+hence under $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$ the Borel viability
+event $S$ obeys $\mathbb P(S^{\mathrm c})\le(L-1)\beta$ and
+$\mathbb P(S)\ge1-(L-1)\beta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base},
+\leanid{TNLean.MPS.AreaLaw.ALVV.ld_printed_node_round_bounds}, and
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_printed_node_tree_failure_le}.}
+Under $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$, composing this
+$Ds^2$-bounded tree with the root-refinement and Ritz-extraction bridge lowers
+the deterministic root-dimension envelope in~(\ref{eq:ld_scope_refined_bond_poly})--(\ref{eq:ld_scope_refined_bond_log})
+from $M_0=(D')^6s^3$ to $M_0=Ds^2$. At $\beta=1/L^2$ ($L\ge2$), the strict
+high-probability bound~(\ref{eq:ld_scope_high_prob}) yields $\mathbb P(S)>1-1/L$,
+with every $\omega\in S$ producing $\dim G(\eta_{\rm LD}-\mu)$ orthonormal
+open-MPS Ritz states of energy at most $E_0+\eta_{\rm LD}-\mu+\delta$ under
+the exact-margin buffer $w=\mu/(3(\lceil\log_2L\rceil+1))$ (and $\dim G(x)$
+states meeting $E_0+\eta_{\rm LD}-\mu+\delta$ under the source buffer
+$w=\mu/(3\log L)$, where $x=\eta_{\rm LD}-3w(\lceil\log_2L\rceil+1)$), all with
+sample-independent refined bond $B_{\rm out}$ evaluated at
+$M_0=Ds^2$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output_exact_margin},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output_high_prob}, and
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output_source_buffer_high_prob}.}
+
 \paragraph{Remaining conclusions.}
 The long-interval construction assumes no global spectral gap and supplies
 the actual polynomial and tensor factors of one global clipped matrix.
@@ -454,22 +512,25 @@ The sharper accuracy-dependent MPS approximation now follows from the
 independent-scale families as above. An actual inner-band basis image now
 also has the exact inner dimension,
 approximates that band in both directions, and admits a standard
-orthonormal basis of MPS. The sampled merge tree is constructed as above,
-and on the Borel success event $S$ of probability at least $1-(L-1)\beta$
-(strictly greater than $1-1/L$ at $\beta=1/L^2$ for $L\ge2$), the explicit
-logarithmic reference-bond bound~(\ref{eq:ld_scope_tree_ref_bond}), the
-deterministic refinement bond
-bounds~(\ref{eq:ld_scope_refined_bond_poly})--(\ref{eq:ld_scope_refined_bond_log}),
-and the extraction of $\dim G(\eta_{\rm LD}-\mu)$ orthonormal open-MPS Ritz
-states of energy at most $E_0+\eta_{\rm LD}-\mu+\delta$ are now proved for
-every sample in $S$, while the printed count $r=\dim G(\eta_{\rm LD})$ is
-refuted as false-source by the two-qubit obstruction recorded in the paragraph
-on the printed output clause. What remains open in this scope restriction are
-a running-time (or query-complexity) bound, uniform fixed-bandwidth-free
-constants, removal of the extra buffer level in
-$3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$, and identification of the
-modified tree (full leaves of length at most $4\ell$, one final trim per long
-node) with the printed algorithm. Closed spectral
+orthonormal basis of MPS. The sampled merge tree is constructed as above, and with the single-base
+rescaling~(\ref{eq:ld_scope_single_base_D}) every node obeys the printed
+dimension bound~(\ref{eq:ld_scope_printed_node_bound}), $\dim\le D^cs\le Ds^2$,
+for every sample. On the Borel success event $S$ of probability at least
+$1-(L-1)\beta$ (strictly greater than $1-1/L$ at $\beta=1/L^2$ for $L\ge2$),
+the explicit logarithmic reference-bond bound~(\ref{eq:ld_scope_tree_ref_bond}),
+the deterministic refinement bond
+bounds~(\ref{eq:ld_scope_refined_bond_poly})--(\ref{eq:ld_scope_refined_bond_log})
+with improved root-dimension envelope $M_0=Ds^2$, and the extraction of
+$\dim G(\eta_{\rm LD}-\mu)$ orthonormal open-MPS Ritz states of energy at most
+$E_0+\eta_{\rm LD}-\mu+\delta$ are now proved for every sample in $S$, while
+the printed count $r=\dim G(\eta_{\rm LD})$ is refuted as false-source by the
+two-qubit obstruction recorded in the paragraph on the printed output clause.
+What remains open in this scope restriction are a running-time (or
+query-complexity) bound, uniform fixed-bandwidth-free constants, removal of the
+extra buffer level in $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$, and
+identification of the modified tree (full leaves of length at most $4\ell$, one
+final trim per long node) with the literal \texttt{Generate} procedure and
+printed algorithm. Closed spectral
 cutoffs and the absence of a positivity claim for the Chebyshev polynomial
 follow the companion spectral-projector and positivity notes.
 
