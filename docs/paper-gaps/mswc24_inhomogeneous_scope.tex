@@ -2,13 +2,14 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
-\input{command}
+\setlength{\emergencystretch}{2em}
+\input{./command}
 \title{Inhomogeneous Matrix Product States: Block Length}
 \author{}
-\date{2026-10-02}
+\date{2026-12-02}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{What the source states}
 The paragraph ``Inhomogeneous short-range correlated MPS''
@@ -25,22 +26,25 @@ gives depth $O(\log(N/\varepsilon))$ with error
 $\varepsilon(\Omega,\phi_{\mathrm{pos}})$.
 
 \section{The restriction adopted}
-The formal statements\footnote{Formal declarations:
+The earlier formal statements\footnote{Formal declarations:
     \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_isometricExtension}
     and \leanid{MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable}
     in \doclink{TNLean/MPS/Preparation/Inhomogeneous/PartialIsometryPreparation}.}
 work on a ring of $N$ sites cut into blocks of lengths $\ell_k$, with bond
 dimensions $D_0,\dots,D_{N-1}\le D$ varying along the ring as in the source,
-and blocked tensors that need not be injective. They assume that every block
-has at least $3D$ sites, which the circuit needs to hold the two bond indices of
-a block in registers of $D$ sites each and to route them together. The first
-statement, with error exactly $\varepsilon(\Omega,\phi_{\mathrm{pos}})$, also
-assumes $D^2\le d^{3D}$, which holds for every $D$ when $d\ge2$. For blocks of
-$q\ge3D\ge1$ sites it follows from the source's requirement $d^q\ge D^2$
-recalled below, since $d^q\ge1$ forces $d\ge1$ and for $d=1$ both conditions
-read $D\le1$; it is therefore no further restriction. The second statement,
-with error at most $\delta$ under the approximation hypothesis, holds for
-every $d$.
+and blocked tensors that need not be injective. They initially assumed that
+every block has at least $3D$ sites, which the first circuit used to hold the
+two bond indices of a block in registers of $D$ sites each and to route them
+together via a disjoint-interval swap. The first statement, with error exactly
+$\varepsilon(\Omega,\phi_{\mathrm{pos}})$, also assumed $D^2\le d^{3D}$, which
+holds for every $D$ when $d\ge2$. For blocks of $q\ge3D\ge1$ sites it follows
+from the source's requirement $d^q\ge D^2$ recalled below, since $d^q\ge1$
+forces $d\ge1$ and for $d=1$ both conditions read $D\le1$; it is therefore no
+further restriction. The second statement, with error at most $\delta$ under
+the approximation hypothesis, holds for every $d$. Both the $3D$ threshold and
+the auxiliary $D^2\le d^{3D}$ condition have now been replaced by the exact
+two-register threshold $2\lceil\log_d D\rceil$ in
+Section~\ref{sec:mswc24_inhomogeneous_optimal_threshold}.
 
 The source has no bound $3D$, but it is not silent on the block length. Its
 polar decompositions need ``$q$ large enough that $d^q\geq D^2$'' (footnote to
@@ -109,11 +113,11 @@ zeros to $D\times D$ matrices\footnote{Formal declarations:
 The padded chain has the same state, which is proved. For a block of at least
 one site, its blocked tensor $B_k$ vanishes outside the upper-left corner
 $[0,D_{o_k})\times[0,D_{o_{k+1}})$, which is also proved, and its entries on
-that corner are those of the rectangular blocked tensor. This identification
-is proved by
-\leanid{VaryingBondChain.zeroPad_rectangularBlockTensor} in
-\doclink{TNLean/MPS/Preparation/Inhomogeneous/RectangularBlocks}, together with the ordered
-composition formula for the actual rectangular site transfer maps.
+that corner are those of the rectangular blocked tensor.\footnote{Formal
+    declaration: \leanid{VaryingBondChain.zeroPad_rectangularBlockTensor} in
+    \doclink{TNLean/MPS/Preparation/Inhomogeneous/RectangularBlocks}.}
+The ordered composition formula for the actual rectangular site transfer maps
+is proved alongside it.
 The injectivity hypothesis of the statement for injective blocked tensors
 is stated directly for $B_k$, as spanning every matrix unit in the corner. For a block of length zero the
 two readings differ, since $B_k$ is then the identity matrix of size $D$; the
@@ -147,31 +151,58 @@ $\delta\ge1$. This is a local fix of the intended reading, not a restriction.
           isometries: the block unitary implements an isometric extension
           $W_k$ of the partial isometry $V_k$, and the error is exactly
           $\varepsilon(\Omega,\phi_{\mathrm{pos}})$ without injectivity.
-    \item \emph{Block length.} The bound $3D\le\ell_k$ is needed only by
-          the circuit, not by the state. Registers of
-          $\lceil\log_dD\rceil$ sites in place of $D$ sites would lower it to
-          a multiple of $\log_dD$, the order of the source's own requirement
-          $d^q\ge D^2$; this is not done. The upper bound $q=O(\log N)$ alone
-          allows bounded block lengths, so the sequence-level statement reads
-          the source's blocking as $q_N\ge c\log N$ for some $c>0$, a block
-          length growing with $N$ as in the translation-invariant case. Then
-          $q_N\ge3D$ once $N\ge N_0$, with $N_0$ depending only on $D$ and
-          $c$; each of the finitely many rings with $N<N_0$ is prepared exactly
-          by a circuit of depth bounded in terms of $N_0$ and $d$, and the
-          largest of these depths is absorbed into the constant of the depth
-          bound. This argument is formalized in
-          \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_of_log_lower}
-          in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousSequence}, including
-          the one-site ring with depth zero. The positive lower-growth
-          hypothesis remains explicit; it is not inferred from the upper bound.
+    \item \emph{Block length and lower-growth hypothesis.} Done, as detailed in
+          Section~\ref{sec:mswc24_inhomogeneous_optimal_threshold}. The earlier
+          bound $3D\le\ell_k$ was needed only by the disjoint-interval swap and
+          the coarser register width $D$, not by the state. Replacing that swap
+          by an adjacent-SWAP cyclic shift of $[0,q-r_1)$ right by $q-2r_1$
+          (requiring only $2r_1\le q$ and $r_1(q-2r_1)\le r_1 q$ adjacent SWAPs)
+          and encoding each bond index in $r_1=\lceil\log_d D\rceil$ sites
+          (with $D\le d^{r_1}$ for $d\ge2$, $D\ge2$, depth-zero product-state
+          extensions for $D=1$, and depth-zero preparation for $d\le1$) lowers
+          the single-ring threshold to the exact two-register value
+          $2\lceil\log_d D\rceil$ and drops $D^2\le d^{3D}$.\footnote{Formal
+              declarations:
+              \leanid{MPSPreparation.slideLeftRegisterPerm},
+              \leanid{MPSPreparation.isGateProduct_sitePermOp_slideLeftRegisterPerm},
+              \leanid{MPSPreparation.inputCfg_comp_slideLeftRegisterPerm},
+              \leanid{MPSPreparation.exists_blockUnitary_of_equiv_mul_of_two_mul},
+              \leanid{MPSPreparation.exists_blockUnitary_isometricExtension_of_two_mul},
+              \leanid{MPSPreparation.exists_isPreparedInDepth_blockMatVector_of_bondDim_one},
+              \leanid{MPSPreparation.exists_isPreparedInDepth_blockMatVector_of_two_clog},
+              \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_isometricExtension_of_two_clog},
+              and
+              \leanid{MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable_of_two_clog}
+              in \doclink{TNLean/MPS/Preparation/Inhomogeneous/OptimalBlockThreshold}.}
+          An earlier sequence-level result assumed an explicit positive
+          logarithmic lower bound $q_N\ge c\log N$ ($c>0$) so that
+          $q_N\ge3D$ eventually held, handling rings with $N<N_0(D,c)$ by
+          bounded-chain synthesis.\footnote{Formal declarations:
+              \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_of_log_lower}
+              and
+              \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_sequence}
+              in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousSequence}.}
+          At the optimal threshold $2\lceil\log_d D\rceil$, combining the
+          single-ring depth bound $T\le C_b L_N$ for $N\ge2\lceil\log_d D\rceil$
+          with exact bounded-chain synthesis on the finitely many rings
+          $1\le N<2\lceil\log_d D\rceil$ (depth zero for $N=1$) removes the
+          positive lower-growth hypothesis altogether: only
+          $2\lceil\log_d D\rceil\le\ell_{N,k}\le L_N$ (for
+          $N\ge2\lceil\log_d D\rceil$) and $L_N=O(\log N)$ are required,
+          giving $T_N\le CL_N=O(\log N)$ and vanishing error
+          $\varepsilon(\psi_N,\phi_N)\to0$.\footnote{Formal declarations:
+              \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_of_two_clog}
+              and
+              \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_sequence_le_log_of_two_clog}
+              in \doclink{TNLean/MPS/Preparation/Inhomogeneous/OptimalBlockThreshold}.}
     \item \emph{Sequence-level statement.} With unit pairs satisfying
           $\varepsilon(\Omega,\phi_{\mathrm{pos}})\le\delta_N$ and
-          $\delta_N\to0$, together with the preceding lower-growth hypothesis,
-          \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_sequence}
+          $\delta_N\to0$, the sequence-level theorem at the optimal threshold
+          $2\lceil\log_d D\rceil$ (and earlier under the $c\log N$ lower bound)
           gives prepared unit states on every positive ring length with depth
           at most $CL_N$ and error tending to zero. Thus $L_N=O(\log N)$ gives
-          logarithmic depth. This removes the restriction to one ring under
-          that hypothesis, but it does not give the depth $O(\log(N/\varepsilon))$: the
+          logarithmic depth. This removes the restriction to one ring,
+          but it does not give the depth $O(\log(N/\varepsilon))$: the
           source supplies no rate for $\delta_N$, and the choice of a block
           length $L$ with error at most $\varepsilon$ and $L=O(\log(N/\varepsilon))$
           needs one. In the translation-invariant case the rate is proved: the
@@ -194,19 +225,19 @@ $\delta\ge1$. This is a local fix of the intended reading, not a restriction.
           $O(1/N^2)$ across every positive-block partition---is strictly
           insufficient for accuracy-dependent depth $O(\log(N/\varepsilon))$.
 
-          A conditional variant is now formalized in
-          \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate}
-          in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousSequence}.
-          It assumes a rate $KN^ke^{-rq}$, with $K,r>0$ and $k\ge0$
+          A conditional variant is formalized\footnote{Formal declarations:
+              \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate}
+              and
+              \leanid{MPSPreparation.exists_isPreparedInDepth_normalizedChainState}
+              in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousSequence}.}
+          assuming a rate $KN^ke^{-rq}$, with $K,r>0$ and $k\ge0$
           independent of $N$, at every scale $1\le q\le N$ for some
           partition with $q\le\ell_j\le2q$.
           Choosing $q=\lceil (\max(k,1)/r)\log(N/\varepsilon)+b\rceil$
           gives the accuracy-dependent depth for every positive ring length.
-          If $q>N$, the ring is prepared exactly in depth $O(N)$ by
-          \leanid{MPSPreparation.exists_isPreparedInDepth_normalizedChainState}
-          in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousSequence}:
-          the whole ring is one block, and its normalized positive-part state
-          is the input pair. Generic finite-dimensional synthesis is used
+          If $q>N$, the ring is prepared exactly in depth $O(N)$ by taking the
+          whole ring as one block with its normalized positive-part state as
+          the input pair. Generic finite-dimensional synthesis is used
           only for the fixed finite set $N<3D$. This proves the stated
           conditional consequence; it does not derive the uniform rate from
           the source's definition.
@@ -223,16 +254,16 @@ trace-preserving transfer maps $F_j$ of actual contiguous blocks of at most $s$ 
      & \le2D(1-\eta)^{\lfloor N/s\rfloor},\notag  \\
     \lVert P_B-(\sqrt\sigma)^\mathsf{T}\otimes I\rVert
      & \le K_\sigma(1-\eta)^{\lfloor N/s\rfloor},
+    \label{eq:mswc24_inhomogeneous_doeblin_gram}
 \end{align}
 for the whole blocked chain, with $K_\sigma$ independent of its tensors and
-length. The declarations are
-\leanid{MPSChainTensor.transferMap_eval},
-\leanid{MPSChainTensor.traceNorm_transferMap_eval_sub_le_of_choi_domination},
-and
-\leanid{MPSPreparation.exists_norm_polarPos_chainBlockTensor_sub_le_of_choi_domination}
-in \doclink{TNLean/MPS/Tensor/Chain/BlockTensor},
-\doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousDoeblin}, and
-\doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousDoeblin}.
+length.\footnote{Formal declarations:
+    \leanid{MPSChainTensor.transferMap_eval} in
+    \doclink{TNLean/MPS/Tensor/Chain/BlockTensor}, and
+    \leanid{MPSChainTensor.traceNorm_transferMap_eval_sub_le_of_choi_domination}
+    and
+    \leanid{MPSPreparation.exists_norm_polarPos_chainBlockTensor_sub_le_of_choi_domination}
+    in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousDoeblin}.}
 
 This condition is imposed on ordered products over actual intervals, not on
 powers of the individual site maps. Separate sitewise spectral gaps are
@@ -243,28 +274,32 @@ the full source preparation theorem: varying rectangular bond spaces,
 varying fixed states, and passage from qualitative convergence to a uniform
 quantitative hypothesis remain separate requirements.
 
-A second sufficient-condition result now starts with actual ordered transfer
+A second sufficient-condition result starts with actual ordered transfer
 products on each nonwrapping contiguous interval in the chosen ring cut:
-\[
+\begin{align}
     \lVert T_{E_{A_i}\circ\cdots\circ E_{A_{i+\ell-1}}}
-    -T_\sigma\rVert \le K e^{-r\ell},
-\]
+    -T_\sigma\rVert
+     & \le K e^{-r\ell},
+    \label{eq:mswc24_inhomogeneous_ordered_mixing}
+\end{align}
 with $K,r>0$ independent of the ring length and interval, in the $L^2$
 operator norm on the transfer matrices. The common limiting state is
-faithful and has trace one. The declarations
-\leanid{MPSPreparation.exists_norm_trace_prod_polarPos_sub_one_le} and
-\leanid{MPSPreparation.exists_one_sub_norm_inner_chainPosState_le}
-prove the ordered mixed-overlap and normalized pair estimates: transfer
-error at most $\delta$ on every selected block and on the whole ring
-gives normalized pair error at most $C_\sigma M\delta$. The constants
+faithful and has trace one. Ordered mixed-overlap and normalized pair estimates
+then show that transfer error at most $\delta$ on every selected block and on
+the whole ring gives normalized pair error at most $C_\sigma M\delta$.\footnote{Formal
+    declarations:
+    \leanid{MPSPreparation.exists_norm_trace_prod_polarPos_sub_one_le} and
+    \leanid{MPSPreparation.exists_one_sub_norm_inner_chainPosState_le} in
+    \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousApproximationError}.}
+The constants
 are chosen before the tensors, physical dimension, ring, and partition.
 The whole-ring transfer controls the actual normalization
 $c_N^2=\operatorname{Tr}(T_{B_{\mathrm{whole}}})$; the local Gram
 estimates are not used as a substitute for that normalization.
 
-Consequently
-\leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing}
-in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousApproximationError}
+Consequently, the ordered-mixing preparation theorem\footnote{Formal declaration:
+    \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing}
+    in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousApproximationError}.}
 derives pair error at most $C_\sigma KN e^{-rq}$ and physical depth
 $O(\log(N/\varepsilon))$. It assumes nonzero periodic targets at every
 positive ring length, as required to interpret the source's normalized
@@ -275,18 +310,18 @@ overlap and normalization step under the stated ordered mixing hypothesis.
 It does not derive that hypothesis from qualitative finite correlation,
 and it does not cover varying reference states or rectangular bond spaces.
 
-The direct consumer
-\leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_of_choi_domination}
-in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousDoeblinPreparation}
-now connects the actual-site sufficient condition above to physical
+A direct consumer\footnote{Formal declarations:
+    \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_of_choi_domination}
+    and \leanid{MPSPreparation.le_norm_chainState_sq_of_choi_domination}
+    in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousDoeblinPreparation}.}
+connects the actual-site sufficient condition above to physical
 preparation. With trace-preserving site maps fixing the same faithful
 $\sigma$, and uniform Choi domination $0<\eta\le1$, inverse Gram
 reshuffling yields ordered-transfer error $K(1-\eta)^{\ell}$ on each
 actual interval. Weakening to $\eta/2$ retains the endpoint $\eta=1$
 while giving the finite positive exponent $-\log(1-\eta/2)$.
-Strict domination itself proves nonvanishing on every positive ring:
-\leanid{MPSPreparation.le_norm_chainState_sq_of_choi_domination}
-gives $\|\phi_N\|^2\ge\eta>0$ by splitting off the first site and
+Strict domination itself proves nonvanishing on every positive ring,
+giving $\|\phi_N\|^2\ge\eta>0$ by splitting off the first site and
 using nonnegativity of the supertrace of the completely positive residual.
 Thus this concrete corollary needs no additional nonzero-target hypothesis.
 The general ordered-mixing theorem retains that physical normalization
@@ -315,14 +350,16 @@ by separate sitewise eigenvalue gaps.
 The usual AKLT transfer spectrum is $1,-1/3,-1/3,-1/3$, giving periodic
 squared norm $1+3(-1/3)^N$. In particular the one-site periodic vector
 vanishes. The all-positive-length normalized theorem correctly keeps its
-explicit nonzero premise. The separate result
-\leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_ordered_mixing}
+explicit nonzero premise. A separate eventual-length result\footnote{Formal
+    declarations:
+    \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_ordered_mixing}
+    and
+    \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from}.}
 removes it from an eventual-length conclusion. Whole-ring convergence
 chooses a uniform $N_0$ with $\|\phi_N\|^2\ge1/2$ for $N\ge N_0$,
-then proves physical preparation for the original family on that range.
-It uses
-\leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from};
-the old all-positive-length rate interface is its $N_0=0$ specialization.
+then proves physical preparation for the original family on that range
+from the uniform-rate interface starting at $N_0$; the all-positive-length
+rate interface is its $N_0=0$ specialization.
 No finite short-ring replacement is made in this proof. This is an
 application under uniform quantitative ordered mixing, not a derivation
 of that assumption from qualitative finite correlation.
@@ -337,9 +374,10 @@ with $K,r>0$ independent of all intervals and rings. There is no separate
 transport or stationarity hypothesis: the global estimate is proved directly
 from these quantitative tensor-product bounds.
 
-The tensor-level comparison
-\leanid{MPSTensor.exists_norm_gram_transferMatrix_sub_le} in
-\doclink{TNLean/MPS/CanonicalForm/FixedPointApproximation/PositivePartRate} uses one constant $K_D>0$
+A tensor-level comparison\footnote{Formal declaration:
+    \leanid{MPSTensor.exists_norm_gram_transferMatrix_sub_le} in
+    \doclink{TNLean/MPS/CanonicalForm/FixedPointApproximation/PositivePartRate}.}
+uses one constant $K_D>0$
 chosen before the physical dimension, tensor, and positive semidefinite
 reference. It bounds the Gram error by the transfer-matrix error and
 conversely, both in the $L^2$ operator norm. No trace-one, stationarity, or
@@ -434,26 +472,28 @@ $(J_a\sigma_aJ_a^\dagger)^{\mathsf T}\otimes P_b$.
 The shared square-root and ordered-product estimates give pair error
 $C_D\sqrt K\,N e^{-rq/2}$ for blocks of lengths between $q$ and $2q$.
 Whole-ring mixing supplies nonvanishing beyond a fixed cutoff.
-The theorem
-\leanid{MPSPreparation.exists_isPreparedInDepth_le_log_eventually_of_rectangular_mixing}
-in \doclink{TNLean/MPS/Preparation/Inhomogeneous/VaryingReferencePreparation}
+The rectangular-mixing preparation theorem\footnote{Formal declaration:
+    \leanid{MPSPreparation.exists_isPreparedInDepth_le_log_eventually_of_rectangular_mixing}
+    in \doclink{TNLean/MPS/Preparation/Inhomogeneous/VaryingReferencePreparation}.}
 therefore gives physical depth $C\log(N/\varepsilon)$ for all
 $N\ge N_0$ and $0<\varepsilon\le1$, with $N_0,C$ selected first.
 This is a quantitative sufficient condition, and does not derive the
 required rate from qualitative convergence alone.
 
-Dimension-one bonds are included. Equation (S39) concerns the paper's
-numerical open-boundary study; the formal physical circuit conclusion
-uses ring adjacency. It does not assert open-line locality without a
-proof that the wrap-around edge is unused.
+Dimension-one bonds are included. Equation~(S39) of~\cite{Malz2024Preparation}
+concerns the paper's numerical open-boundary study; the formal physical circuit
+conclusion uses ring adjacency. It does not assert open-line locality without
+a proof that the wrap-around edge is unused.
 
 \section{Rectangular local-window criterion}
 The preceding actual rectangular rate can be derived from a local condition.
 Fix $s\ge1$ and $\eta>0$, uniformly across a family with $1\le D_i\le D$.
 Require every available window $F_{a:a+s}:M_{D_{a+s}}\to M_{D_a}$ to satisfy
-\[
-    J(F_{a:a+s})\ge\frac{\eta}{D_{a+s}}(\tau_a\otimes I_{D_{a+s}}),
-\]
+\begin{align}
+    J(F_{a:a+s})
+     & \ge\frac{\eta}{D_{a+s}}(\tau_a\otimes I_{D_{a+s}}),
+    \label{eq:mswc24_inhomogeneous_rect_window_choi}
+\end{align}
 where the normalized output-first Choi convention includes the actual input
 dimension, and $\tau_a$ is a density that may be singular and vary with the window.
 The original rectangular site maps must be completely positive and trace preserving.
@@ -468,16 +508,17 @@ This bounds the actual Hilbert--Schmidt induced interval error by $2Dt$ directly
 without introducing a common enlarged channel or changing the physical tensors.
 
 The family window at $N=s$ gives $\eta\le1$. Weakening to $\eta/2$ yields
-$K=4D$ and $r=-\log(1-\eta/2)/s>0$. The theorem
-\leanid{MPSPreparation.exists_isPreparedInDepth_le_log_eventually_of_rectangular_window_domination}
-in \doclink{TNLean/MPS/Preparation/Inhomogeneous/VaryingReferencePreparation}
+$K=4D$ and $r=-\log(1-\eta/2)/s>0$. The rectangular window-domination
+theorem\footnote{Formal declaration:
+    \leanid{MPSPreparation.exists_isPreparedInDepth_le_log_eventually_of_rectangular_window_domination}
+    in \doclink{TNLean/MPS/Preparation/Inhomogeneous/VaryingReferencePreparation}.}
 then gives the original physical ring preparation conclusion with $N_0\ge s$
 and $C$ chosen before $N,\varepsilon$. Dimension-one bonds and singular references
 are included. This local condition remains additional quantitative input;
 the paper's qualitative finite-correlation discussion does not provide its uniform
 window length and strength.
 
-\section{Obstruction: qualitative convergence and logarithmic depth}
+\section{Obstruction for qualitative convergence}
 \label{sec:mswc24_inhomogeneous_obstruction}
 The uniform exponential decay rate in the block length assumed by the
 accuracy-dependent preparation theorem is not an artifact of the proof:
@@ -556,11 +597,103 @@ This resolves the rate-sufficiency question in item~4 of Section~6:
 qualitative convergence $\delta_N\to0$ supports only the sequence-level
 vanishing-error bound $T_N=O(L_N)$ with error at most $\delta_N$, while
 accuracy-dependent depth $O(\log(N/\varepsilon))$ genuinely requires a uniform
-quantitative decay rate in the block length. The remaining open scope
-restrictions recorded by this note are solely those of item~3: the single-ring
-block-length threshold $3D$ versus $2\lceil\log_d D\rceil$ and the explicit
-positive lower-growth hypothesis $c\log N\le\ell_k$ in the qualitative sequence
-statement.
+quantitative decay rate in the block length.
+
+\section{Optimal block length and lower-growth elimination}
+\label{sec:mswc24_inhomogeneous_optimal_threshold}
+Item~3 of Section~6 is now completely resolved by replacing both the
+disjoint-interval swap routing and the linear register width $r_1=D$ with
+adjacent-SWAP cyclic sliding and optimal logarithmic encoding.\footnote{Formal
+    declarations:
+    \leanid{MPSPreparation.slideLeftRegisterPerm},
+    \leanid{MPSPreparation.slideLeftRegisterPerm_apply},
+    \leanid{MPSPreparation.isGateProduct_sitePermOp_slideLeftRegisterPerm},
+    \leanid{MPSPreparation.inputCfg_comp_slideLeftRegisterPerm},
+    \leanid{MPSPreparation.exists_blockUnitary_of_equiv_mul_of_two_mul},
+    \leanid{MPSPreparation.exists_blockUnitary_isometricExtension_of_two_mul},
+    \leanid{MPSPreparation.exists_isPreparedInDepth_blockMatVector_of_bondDim_one},
+    \leanid{MPSPreparation.exists_isPreparedInDepth_blockMatVector_of_two_clog},
+    \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_isometricExtension_of_two_clog},
+    \leanid{MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable_of_two_clog},
+    \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_of_two_clog},
+    and
+    \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_sequence_le_log_of_two_clog}
+    in \doclink{TNLean/MPS/Preparation/Inhomogeneous/OptimalBlockThreshold}.}
+
+For any register width $r_1\ge0$ and any block length $q\ge 2r_1$, let
+$\tau\in S_q$ be the permutation that cyclically shifts $[0,q-r_1)$ right by
+$m=q-2r_1$ and fixes $[q-r_1,q)$ pointwise:
+\begin{align}
+    \tau(p) & =\begin{cases}
+        (q-2r_1)+p, & 0\le p<r_1,     \\
+        p-r_1,      & r_1\le p<q-r_1, \\
+        p,          & q-r_1\le p<q.
+    \end{cases}
+    \label{eq:mswc24_inhomogeneous_slide_perm}
+\end{align}
+Sliding each site $i\in\{0,\dots,r_1-1\}$ right by $m$ steps via the product
+$\sigma_{i,m}=(i+m-1,\,i+m)\cdots(i,\,i+1)$ of adjacent transpositions and
+setting $\tau=\sigma_{0,m}\sigma_{1,m}\cdots\sigma_{r_1-1,m}$ decomposes the
+site-permutation unitary $P_\tau$ into exactly
+\begin{align}
+    r_1(q-2r_1) & \le r_1 q
+    \label{eq:mswc24_inhomogeneous_slide_gate_count}
+\end{align}
+nearest-neighbour SWAP gates on the open chain of $q$ sites. Unlike the
+earlier transposition product swapping $[0,r_1)$ directly with
+$[q-2r_1,q-r_1)$ (which needed $3r_1\le q$ for disjointness), the
+permutation~(\ref{eq:mswc24_inhomogeneous_slide_perm}) sends the staircase
+input $\ket{0\cdots0,l,r}$ to the block input $\ket{l,0\cdots0,r}$ for every
+$q\ge 2r_1$. Replacing the routing step in the block unitary therefore yields
+isometric extensions $W_k$ with $W_k\Pi_k=V_k$ and nearest-neighbour gate count
+at most $(K_0+K_1+r_1+K_g)\,q$ for all $q\ge 2r_1$.
+
+For nontrivial local Hilbert space dimension $d\ge2$ and bond dimension
+$D\ge2$, taking the optimal register width $r_1=\lceil\log_d D\rceil\ge1$
+satisfies
+\begin{align}
+    D & \le d^{\lceil\log_d D\rceil}=d^{r_1},
+    \label{eq:mswc24_inhomogeneous_optimal_encoding}
+\end{align}
+supplying an injective encoding of the $D$ bond indices into $r_1$ sites.
+This lowers the single-ring block-length threshold from $3D$ (with the
+auxiliary $D^2\le d^{3D}$ hypothesis) to the exact two-register threshold
+$2\lceil\log_d D\rceil$ needed to place two disjoint $D$-dimensional bond
+registers $L_k$ and $R_k$ on each block, as in eq.~(10) and the paragraph
+``Preparing the approximate state'' of~\cite{Malz2024Preparation} (note that
+$2\lceil\log_d D\rceil\in\{\lceil\log_d(D^2)\rceil,\,\lceil\log_d(D^2)\rceil+1\}$,
+agreeing with the polar-decomposition requirement $d^q\ge D^2$ whenever $D$ is
+a power of $d$ and differing by at most one site in general because the left
+and right legs occupy disjoint physical registers). The degenerate dimensions
+are handled without gaps: for $D=1$ and $d\ge1$, each block's polar support
+projector is $0$ or $1$ and its isometric extension is a scalar multiple of a
+product vector across the block, so $(\bigotimes_k W_k)\ket{\Omega}$ is
+prepared in depth~$0$ for arbitrary block lengths; for $d\le1$, the
+one-dimensional ring Hilbert space prepares the normalized state directly in
+depth~$0$.
+
+Finally, combining the single-ring bound $T\le C_b L_N$ for
+$N\ge 2\lceil\log_d D\rceil$ with exact bounded-chain unitary synthesis on the
+finitely many short rings $1\le N<2\lceil\log_d D\rceil$ (depth~$0$ for $N=1$)
+eliminates the explicit positive lower-growth hypothesis
+$c\log N\le\ell_{N,k}$ from the qualitative sequence theorem. Only
+$2\lceil\log_d D\rceil\le\ell_{N,k}\le L_N$ (whenever
+$N\ge 2\lceil\log_d D\rceil$) and $L_N=O(\log N)$ are required, yielding
+depths $T_N\le CL_N=O(\log N)$ with error tending to~$0$ and exact preparation
+for $N<2\lceil\log_d D\rceil$.
+
+\section{Verdict}
+All scope questions originally raised by this note are now resolved:
+varying bond dimensions (item~1), non-injective blocked tensors (item~2), and
+the single-ring block-length threshold together with the sequence lower-growth
+hypothesis (item~3) have been eliminated in full, achieving the sharp
+two-register threshold $2\lceil\log_d D\rceil$; and the rate-sufficiency
+question of item~4 has been settled sharply by proving both the conditional
+accuracy-dependent $O(\log(N/\varepsilon))$ preparation theorems under uniform
+decay rates or local window criteria (Sections~6--11) and the skewed GHZ
+obstruction showing that qualitative convergence $\delta_N\to0$ alone cannot
+imply depth $O(\log(N/\varepsilon))$
+(Section~\ref{sec:mswc24_inhomogeneous_obstruction}).
 
 \bibliographystyle{alpha}
 \bibliography{references}
