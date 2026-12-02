@@ -206,7 +206,7 @@ theorem mpo_family_eq_cocycleGauge_conj (g : Multiplicative (ZMod 3)) :
 factor `ω_1(g, g², g) = ζ` of `ω_1(g,1,g) ω_1(g,g,g) ω_1(g,g²,g)` is nontrivial
 (arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` line 2040), and `ζ = exp(2πi/3) = ω₃`. -/
 theorem cyclicInvariant_cyclicCocycle_one :
-    (cyclicInvariant (cyclicCocycle 3 1) z3Gen 3 : ℂ) = eisensteinOmega := by
+    ((cyclicInvariant (cyclicCocycle 3 1) z3Gen 3 : ℂˣ) : ℂ) = eisensteinOmega := by
   simp only [cyclicInvariant, Finset.prod_range_succ, Finset.prod_range_zero, one_mul,
     Units.val_mul, cyclicCocycle_val]
   have h0 : (Multiplicative.toAdd (z3Gen ^ 0)).val = 0 := by decide
@@ -220,8 +220,8 @@ theorem cyclicInvariant_cyclicCocycle_one :
 fusion tensors of `family`, the cyclic invariant of its anomaly three-cochain is the inverse
 of the cyclic invariant of `ω_1`, `ω₃² = ω₃⁻¹`. -/
 theorem cyclicInvariant_omega_z3_mul_cyclicCocycle_one (fd : family.FusionData) :
-    (cyclicInvariant fd.omega z3Gen 3 : ℂ) *
-      (cyclicInvariant (cyclicCocycle 3 1) z3Gen 3 : ℂ) = 1 := by
+    ((cyclicInvariant fd.omega z3Gen 3 : ℂˣ) : ℂ) *
+      ((cyclicInvariant (cyclicCocycle 3 1) z3Gen 3 : ℂˣ) : ℂ) = 1 := by
   rw [cyclicInvariant_omega_z3, Z3Anomalous.cyclicInvariant_cyclicCocycle_one, ← pow_succ]
   have h := eisensteinOmega_quadratic
   linear_combination (eisensteinOmega - 1) * h

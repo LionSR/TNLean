@@ -180,200 +180,6 @@ private theorem swapUnitMatrix_mem_unitaryGroup {α : Type} [Fintype α] [Decida
     swapUnitMatrix a b ∈ unitaryGroup (α × Unit) ℂ :=
   submatrix_equiv_mem_unitary.mpr (Equiv.Perm.permMatrix_mem_unitaryGroup (Equiv.swap a b))
 
-private def branchSiteOutcome {Γ : Geometry S} {Y : S → Type}
-    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    (s₀ : S) (i : (singleSiteMeasureLayer (Y := Y) Γ s₀).Index) : Y s₀ :=
-  cast (by simp [singleSiteMeasureLayer, Layer.ofOnsite, KrausFamily.measure])
-    (i.2 ⟨s₀, by simp [singleSiteMeasureLayer, Layer.ofOnsite]⟩)
-
-/-- Sequential single-site measurement circuit along `sites` followed by outcome-conditioned onsite
-unitaries `corr`, defined locally with `branchSiteOutcome` so its branch Kraus operators unfold
-transparently. -/
-private def resetSeqCircuit {Γ : Geometry S} {Y : S → Type}
-    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    (sites : List S)
-    (corr : ((s : S) → s ∈ sites → Y s) → (s : S) → Matrix (Y s) (Y s) ℂ) :
-    Circuit Γ KrausGate Y Y :=
-  match sites with
-  | [] => Circuit.ofLayer (onsiteUnitaryLayer Γ (corr fun _ h ↦ absurd h List.not_mem_nil))
-  | s₀ :: rest =>
-    Circuit.step (onsiteUnitaryLayer Γ fun _ ↦ 1) fun _ ↦
-      Circuit.step (singleSiteMeasureLayer (Y := Y) Γ s₀) fun i ↦
-        let m₀ : Y s₀ := branchSiteOutcome (Γ := Γ) s₀ i
-        resetSeqCircuit rest fun f ↦
-          corr fun t ht ↦
-            if h : t = s₀ then h ▸ m₀
-            else f t ((List.mem_cons.mp ht).resolve_left h)
-
-omit [Fintype S] in
-private theorem isSequentialSiteLOCC_resetSeqCircuit {Γ : Geometry S} {Y : S → Type}
-    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    (sites : List S) (hnodup : sites.Nodup)
-    (corr : ((s : S) → s ∈ sites → Y s) → (s : S) → Matrix (Y s) (Y s) ℂ)
-    (hcorr : ∀ f s, corr f s ∈ unitaryGroup (Y s) ℂ) :
-    IsSequentialSiteLOCC Γ sites (resetSeqCircuit (Γ := Γ) sites corr) := by
-  induction sites with
-  | nil => exact IsSequentialSiteLOCC.nil _ (hcorr _)
-  | cons s₀ rest ih =>
-    rcases List.nodup_cons.mp hnodup with ⟨hs₀, hrest⟩
-    exact IsSequentialSiteLOCC.cons s₀ rest hs₀ hrest (fun _ ↦ 1) (fun _ ↦ one_mem _) _
-      fun i ↦ ih hrest _ fun f s ↦ hcorr _ s
-
-private theorem ite_measure_op_eq {α : Type} [Fintype α] [DecidableEq α]
-    {p : Prop} [inst : Decidable p] (hp : p) (K : KrausFamily α α)
-    (j : (if p then KrausFamily.measure α else K).Index) :
-    (if p then KrausFamily.measure α else K).op j =
-      Matrix.single (cast (by simp [hp, KrausFamily.measure]) j)
-        (cast (by simp [hp, KrausFamily.measure]) j) (1 : ℂ) := by
-  cases inst with
-  | isFalse h => exact absurd hp h
-  | isTrue h => rfl
-
-private theorem ite_single_one_op_eq {α : Type} [DecidableEq α]
-    {p : Prop} [inst : Decidable p] (hp : ¬ p) (K : KrausFamily α α)
-    (j : (if p then K else KrausFamily.single (1 : Matrix α α ℂ)).Index) :
-    (if p then K else KrausFamily.single (1 : Matrix α α ℂ)).op j = 1 := by
-  cases inst with
-  | isTrue h => exact absurd h hp
-  | isFalse h => rfl
-
-private theorem kraus_singleSiteMeasureLayer_apply {Γ : Geometry S} {Y : S → Type}
-    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] (s₀ : S)
-    (i : (singleSiteMeasureLayer (Y := Y) Γ s₀).Index) (y x : Config Y) :
-    (singleSiteMeasureLayer (Y := Y) Γ s₀).kraus KrausGate.ev i y x =
-      if y = x ∧ x s₀ = branchSiteOutcome (Γ := Γ) s₀ i then 1 else 0 := by
-  let m₀ : Y s₀ := branchSiteOutcome (Γ := Γ) s₀ i
-  change (singleSiteMeasureLayer (Y := Y) Γ s₀).kraus KrausGate.ev i y x =
-    if y = x ∧ x s₀ = m₀ then 1 else 0
-  dsimp only [singleSiteMeasureLayer] at i ⊢
-  rw [Layer.kraus_ofOnsite, piKronecker_apply]
-  rcases i with ⟨_, i₂⟩
-  dsimp only
-  have hfactor : ∀ s : S,
-      (if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1).op
-          (i₂ ⟨s, by simp [Layer.ofOnsite]⟩) (y s) (x s) =
-        if s = s₀ then (if m₀ = y s₀ ∧ m₀ = x s₀ then 1 else 0)
-        else if y s = x s then 1 else 0 := fun s ↦ by
-    let j : (if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1).Index :=
-      i₂ ⟨s, by simp [Layer.ofOnsite]⟩
-    change (if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1).op j (y s) (x s) = _
-    by_cases hs : s = s₀
-    · subst hs
-      have hj : cast (by simp [KrausFamily.measure]) j = m₀ := rfl
-      rw [ite_measure_op_eq (p := s = s) rfl, hj, Matrix.single_apply, ite_eq_left rfl]
-    · rw [ite_single_one_op_eq (p := s = s₀) hs, Matrix.one_apply, ite_eq_right hs]
-  by_cases hcond : y = x ∧ x s₀ = m₀
-  · rcases hcond with ⟨rfl, hxm⟩
-    rw [ite_eq_left ⟨rfl, hxm⟩]
-    refine Finset.prod_eq_one fun s _ ↦ ?_
-    rw [hfactor s]
-    by_cases hs : s = s₀
-    · subst hs; simp [hxm]
-    · simp [hs]
-  · rw [ite_eq_right hcond]
-    by_cases hxy : y = x
-    · subst hxy
-      have hne : y s₀ ≠ m₀ := fun hm ↦ hcond ⟨rfl, hm⟩
-      refine Finset.prod_eq_zero (Finset.mem_univ s₀) ?_
-      rw [hfactor s₀]
-      simp [Ne.symm hne]
-    · obtain ⟨s, hs⟩ := Function.ne_iff.mp hxy
-      refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
-      rw [hfactor s]
-      by_cases hss₀ : s = s₀
-      · subst hss₀
-        have hne : ¬ (m₀ = y s ∧ m₀ = x s) := fun h ↦ hs (h.1.symm.trans h.2)
-        simp [hne]
-      · simp [hss₀, hs]
-
-private theorem exists_outcome_kraus_resetSeqCircuit {Γ : Geometry S} {Y : S → Type}
-    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    (sites : List S) (hsites : sites.Nodup)
-    (corr : ((s : S) → s ∈ sites → Y s) → (s : S) → Matrix (Y s) (Y s) ℂ)
-    (p : (resetSeqCircuit (Γ := Γ) sites corr).Index) :
-    ∃ f : (s : S) → s ∈ sites → Y s,
-      (resetSeqCircuit (Γ := Γ) sites corr).kraus KrausGate.ev p =
-        piKronecker (corr f) *
-          Matrix.of fun y x : Config Y ↦
-            if y = x ∧ ∀ s (hs : s ∈ sites), x s = f s hs then 1 else 0 := by
-  induction sites with
-  | nil =>
-    refine ⟨fun _ h ↦ absurd h List.not_mem_nil, ?_⟩
-    have hkr : (resetSeqCircuit (Γ := Γ) [] corr).kraus KrausGate.ev p =
-        piKronecker (corr fun _ h ↦ absurd h List.not_mem_nil) := by
-      dsimp only [resetSeqCircuit] at p ⊢
-      rw [Circuit.kraus_ofLayer]
-      dsimp only [onsiteUnitaryLayer]
-      rw [Layer.kraus_ofOnsite]
-      rfl
-    rw [hkr]
-    ext y x
-    simp only [Matrix.mul_apply, Matrix.of_apply, List.not_mem_nil, IsEmpty.forall_iff,
-      implies_true, and_true, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
-      ↓reduceIte]
-  | cons s₀ rest ih =>
-    obtain ⟨hnotmem, hrest⟩ := List.nodup_cons.mp hsites
-    dsimp only [resetSeqCircuit] at p ⊢
-    rcases p with ⟨i₁, ⟨i₂, p_rest⟩⟩
-    let next2 : (singleSiteMeasureLayer (Y := Y) Γ s₀).Index → Circuit Γ KrausGate Y Y :=
-      fun i ↦ resetSeqCircuit rest fun f ↦
-        corr fun t ht ↦
-          if h : t = s₀ then h ▸ branchSiteOutcome (Γ := Γ) s₀ i
-          else f t ((List.mem_cons.mp ht).resolve_left h)
-    have hstep1 := Circuit.kraus_step KrausGate.ev (onsiteUnitaryLayer Γ fun _ ↦ 1)
-      (fun _ ↦ Circuit.step (singleSiteMeasureLayer (Y := Y) Γ s₀) next2) i₁ ⟨i₂, p_rest⟩
-    have hstep2 := Circuit.kraus_step KrausGate.ev (singleSiteMeasureLayer (Y := Y) Γ s₀)
-      next2 i₂ p_rest
-    let m₀ : Y s₀ := branchSiteOutcome (Γ := Γ) s₀ i₂
-    let corr' : ((s : S) → s ∈ rest → Y s) → (s : S) → Matrix (Y s) (Y s) ℂ := fun f ↦
-      corr fun t ht ↦
-        if h : t = s₀ then h ▸ m₀
-        else f t ((List.mem_cons.mp ht).resolve_left h)
-    obtain ⟨f_rest, hf_rest⟩ := ih hrest corr' p_rest
-    let f : (s : S) → s ∈ s₀ :: rest → Y s := fun t ht ↦
-      if h : t = s₀ then h ▸ m₀ else f_rest t ((List.mem_cons.mp ht).resolve_left h)
-    refine ⟨f, ?_⟩
-    have hone : (onsiteUnitaryLayer Γ fun _ ↦ (1 : Matrix (Y _) (Y _) ℂ)).kraus KrausGate.ev i₁ =
-        1 := by
-      dsimp only [onsiteUnitaryLayer] at i₁ ⊢
-      rw [Layer.kraus_ofOnsite]
-      exact piKronecker_one
-    rw [hstep1, hstep2, hone, Matrix.mul_one, hf_rest, Matrix.mul_assoc]
-    congr 1
-    ext y x
-    simp only [Matrix.mul_apply, Matrix.of_apply, kraus_singleSiteMeasureLayer_apply s₀ i₂]
-    rw [Finset.sum_eq_single x]
-    · by_cases hxy : y = x
-      · subst hxy
-        have hiff : (∀ s (hs : s ∈ rest), y s = f_rest s hs) ∧ y s₀ = m₀ ↔
-            ∀ s (hs : s ∈ s₀ :: rest), y s = f s hs := by
-          constructor
-          · rintro ⟨hr, h0⟩ t ht
-            by_cases hts : t = s₀
-            · subst hts; simpa [f] using h0
-            · simpa [f, hts] using hr t ((List.mem_cons.mp ht).resolve_left hts)
-          · intro hall
-            refine ⟨fun t ht ↦ ?_, by simpa [f] using hall s₀ List.mem_cons_self⟩
-            have hts : t ≠ s₀ := fun h ↦ hnotmem (h ▸ ht)
-            simpa [f, hts] using hall t (List.mem_cons_of_mem s₀ ht)
-        by_cases h1 : ∀ s (hs : s ∈ rest), y s = f_rest s hs <;>
-          by_cases h2 : y s₀ = m₀
-        · have h2' : y s₀ = branchSiteOutcome (Γ := Γ) s₀ i₂ := h2
-          simp only [true_and, ite_eq_left h1, ite_eq_left h2', ite_eq_left (hiff.mp ⟨h1, h2⟩),
-            mul_one]
-        · have h2' : y s₀ ≠ branchSiteOutcome (Γ := Γ) s₀ i₂ := h2
-          have hno : ¬ ∀ s (hs : s ∈ s₀ :: rest), y s = f s hs := fun hall ↦ h2 (hiff.mpr hall).2
-          simp only [true_and, ite_eq_left h1, ite_eq_right h2', ite_eq_right hno, mul_zero]
-        · have hno : ¬ ∀ s (hs : s ∈ s₀ :: rest), y s = f s hs := fun hall ↦ h1 (hiff.mpr hall).1
-          simp only [true_and, ite_eq_right h1, ite_eq_right hno, zero_mul]
-        · have hno : ¬ ∀ s (hs : s ∈ s₀ :: rest), y s = f s hs := fun hall ↦ h1 (hiff.mpr hall).1
-          simp only [true_and, ite_eq_right h1, ite_eq_right hno, zero_mul]
-      · simp [hxy]
-    · intro z _ hzx
-      simp [hzx]
-    · intro h
-      exact absurd (Finset.mem_univ _) h
-
 private theorem single_mul_mul_single_conj {α : Type*} [Fintype α] [DecidableEq α]
     (x₀ x : α) (ρ : Matrix α α ℂ) :
     Matrix.single x₀ x (1 : ℂ) * ρ * (Matrix.single x₀ x (1 : ℂ))ᴴ =
@@ -433,9 +239,9 @@ theorem exists_isQCccBlock_reset_basis (Γ : Geometry S) (D : Finset S) (B : ℕ
   have hcorr : ∀ f s, corr f s ∈ unitaryGroup (X s × Unit) ℂ := fun f s ↦
     swapUnitMatrix_mem_unitaryGroup _ _
   let cLocc : Circuit Γ KrausGate (fun s ↦ X s × Unit) (fun s ↦ X s × Unit) :=
-    resetSeqCircuit (Γ := Γ) sites corr
+    seqMeasureCircuit (Γ := Γ) sites corr
   have hcLocc : IsSequentialSiteLOCC Γ sites cLocc :=
-    isSequentialSiteLOCC_resetSeqCircuit sites hnodup corr hcorr
+    isSequentialSiteLOCC_seqMeasureCircuit sites hnodup corr hcorr
   let u : Circuit Γ KrausGate (fun s ↦ X s × Unit) (fun s ↦ X s × Unit) :=
     Circuit.done (fun s ↦ X s × Unit)
   let Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config X) (Config X) ℂ :=
@@ -499,7 +305,7 @@ theorem exists_isQCccBlock_reset_basis (Γ : Geometry S) (D : Finset S) (B : ℕ
       cTot.kraus KrausGate.ev p = Matrix.single x₀ x 1 := fun p ↦ by
     rw [Circuit.kraus_comp, Circuit.kraus_comp, Circuit.kraus_comp, hprep_kr, htrace_kr,
       Circuit.kraus_done, Matrix.one_mul]
-    obtain ⟨f, hf⟩ := exists_outcome_kraus_resetSeqCircuit sites hnodup corr _
+    obtain ⟨f, hf⟩ := exists_outcome_kraus_seqMeasureCircuit sites hnodup corr _
     rw [hf]
     let x : Config X := fun s ↦ (f s (Finset.mem_toList.mpr (Finset.mem_univ s))).1
     refine ⟨x, ?_⟩

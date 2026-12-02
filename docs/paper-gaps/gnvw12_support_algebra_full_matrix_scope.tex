@@ -3,16 +3,17 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
 
 \input{command}
 
 \title{Full-Matrix Scope for the GNVW Support-Algebra Formalization}
 \author{}
-\date{2026-08-24}
+\date{2026-08-24, revised 2026-12-02}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The general support-algebra statement}
 
@@ -46,17 +47,16 @@ $\mathcal B_1$ is
     \label{eq:gnvw12_support_algebra_full_matrix_scope_commutant}
 \end{align}
 
-These are the three assertions of Lemma~7 in Section~7.1 of
-Ref.~\cite{Gross2012IndexTheory}, after applying the necessary star-closure
-correction to the commutant clause. That correction is recorded separately in
-\path{docs/paper-gaps/gnvw12_support_algebra_star_closure.tex}. In the arXiv
+These are the three assertions of Lemma~7 in
+Section~7.1~\cite{Gross2012IndexTheory}, after applying the necessary
+star-closure correction to the commutant clause. That correction is recorded
+separately in \path{docs/paper-gaps/gnvw12_support_algebra_star_closure.tex}. In the arXiv
 v2 source, the statement and leastness argument appear at lines 1181--1191,
 the coefficient-generation argument appears at lines 1188--1191, and the
-commutant assertion appears at lines 1192--1208. The published DOI
-\href{https://doi.org/10.1007/s00220-012-1423-1}
-{10.1007/s00220-012-1423-1} and the arXiv v2 source are
-third-party-verifiable anchors. The source label for the lemma is
-\path{lem:spp}.
+commutant assertion appears at lines 1192--1208. Both the published DOI
+(\href{https://doi.org/10.1007/s00220-012-1423-1}{\nolinkurl{10.1007/s00220-012-1423-1}})
+and the arXiv v2 source are third-party-verifiable anchors. The source label
+for the lemma is \path{lem:spp}.
 
 Applying the construction to both factors gives
 \begin{align}
@@ -92,8 +92,8 @@ Let $I$ and $J$ be finite sets, and let
     \label{eq:gnvw12_support_algebra_full_matrix_scope_matrix_factorization}
 \end{align}
 Assume that $\mathcal A$ is a star-subalgebra. This assumption implements the
-resolved local correction described above. The remaining open scope concerns
-only the extension from full complex matrix factors to arbitrary
+resolved local correction described above. The former scope restriction
+concerned only the extension from full complex matrix factors to arbitrary
 finite-dimensional $C^*$-algebra factors.
 
 For $X\in\mathcal A$, define its left and right coefficient matrices by
@@ -176,17 +176,17 @@ The formal counterpart of GNVW equation~(22) of Ref.~\cite{Gross2012IndexTheory}
 \end{align}
 This statement places every element of $\mathcal A$ in the span of simple
 tensors whose factors lie in the two support algebras. It is stronger in form
-than merely asserting both one-sided containments.
-
-The formal definitions and theorems are
-\leanid{Matrix.leftSupportAlgebra},
-\leanid{Matrix.rightSupportAlgebra},
-\leanid{Matrix.left_support_algebra_le_iff},
-\leanid{Matrix.left_support_algebra_le_iff_le_kronecker_submodule},
-\leanid{Matrix.le_support_kroneckerSubmodule},
-\leanid{Matrix.left_kronecker_embed_mem_centralizer_iff}, and their
-right-factor counterparts in
-\path{QICLean/Algebra/Kronecker/SupportAlgebra.lean}.
+than merely asserting both one-sided containments.\footnote{Formal
+    full-matrix definitions and theorems:
+    \leanid{Matrix.leftSupportAlgebra},
+    \leanid{Matrix.rightSupportAlgebra},
+    \leanid{Matrix.left_support_algebra_le_iff},
+    \leanid{Matrix.left_support_algebra_le_iff_le_kronecker_submodule},
+    \leanid{Matrix.le_support_kroneckerSubmodule},
+    \leanid{Matrix.left_kronecker_embed_mem_centralizer_iff}, and their
+    right-factor counterparts in QICLean's
+    \path{QICLean/Algebra/Kronecker/SupportAlgebra} and
+    \path{QICLean/Algebra/Kronecker/SupportAlgebraCommutant}.}
 
 \section{Why the specialization suffices for the MPU application}
 
@@ -197,8 +197,9 @@ isomorphic to a full matrix algebra,
     &\cong M_d(\mathbb C),
     \label{eq:gnvw12_support_algebra_full_matrix_scope_mpu_site_algebra}
 \end{align}
-before invoking the GNVW support algebra; see lines 2320--2334 of
-Ref.~\cite{Cirac2017MPU}. Each two-site factor is therefore isomorphic to
+before invoking the GNVW support
+algebra~\cite[lines~2320--2334]{Cirac2017MPU}. Each two-site factor is
+therefore isomorphic to
 \begin{align}
     \mathcal A_z\otimes\mathcal A_{z+1}
     &\cong M_{d^2}(\mathbb C).
@@ -216,48 +217,126 @@ applications are recorded in
 \path{docs/paper-gaps/gnvw12_support_algebra_star_closure.tex}. They are not
 part of the open scope considered here.
 
-The restriction to full matrix factors is an open formalization boundary in
-TNLean. It is not a mathematical gap in Lemma~7 or equation~(22) of
-Ref.~\cite{Gross2012IndexTheory}.
+The restriction to full matrix factors was a formalization boundary in
+TNLean, not a mathematical gap in Lemma~7 or equation~(22) of
+Ref.~\cite{Gross2012IndexTheory}; it is now resolved in QICLean as recorded in
+Section~4.
 
-\section{Elimination plan}
+\section{Resolution for arbitrary finite-dimensional \texorpdfstring{$C^*$}{C*}-algebras}
 
-Removing the full-matrix restriction requires the same construction for
-arbitrary finite-dimensional $C^*$-algebras $\mathcal B_1$ and $\mathcal B_2$
-and a $C^*$-subalgebra
-$\mathcal A\subseteq\mathcal B_1\otimes\mathcal B_2$. Choose a basis
-$(e_\mu)_\mu$ of $\mathcal B_2$ and its dual basis $(\omega_\mu)_\mu$. Extract
-the coefficients by
-\begin{align}
-    a_\mu
-    &=(\operatorname{id}\otimes\omega_\mu)(a).
-    \label{eq:gnvw12_support_algebra_full_matrix_scope_dual_coefficient}
-\end{align}
-Define $\operatorname{Spp}(\mathcal A,\mathcal B_1)$ as the
-$C^*$-subalgebra generated by these coefficients.
+The full-matrix restriction is now completely eliminated in QICLean, carrying
+out the dual-basis slice construction verbatim for arbitrary complex
+finite-dimensional star-algebras $\mathcal B_1$ and $\mathcal B_2$ (and in
+particular arbitrary finite-dimensional $C^*$-algebras) and any unital
+subalgebra or star-subalgebra
+$\mathcal A\subseteq\mathcal B_1\otimes_{\mathbb C}\mathcal B_2$:
+\begin{enumerate}
+    \item \emph{Basis-independent slices, dual-basis generation, leastness, and
+              two-factor containment.} For every linear functional
+          $\omega\in\mathcal B_2^*$ and $\varphi\in\mathcal B_1^*$, the slice
+          maps
+          \begin{align}
+              a_\mu
+              &=(\operatorname{id}\otimes\omega_\mu)(a)
+              \label{eq:gnvw12_support_algebra_full_matrix_scope_dual_coefficient}
+          \end{align}
+          and the symmetric right-factor slice maps
+          $(\varphi_\nu\otimes\operatorname{id})(a)$ define the
+          basis-independent support star-subalgebras
+          $\operatorname{Spp}(\mathcal A,\mathcal B_1)\subseteq\mathcal B_1$
+          and $\operatorname{Spp}(\mathcal A,\mathcal B_2)\subseteq\mathcal B_2$.
+          For any finite basis $(e_\mu)_\mu$ of $\mathcal B_2$ with dual basis
+          $(\omega_\mu)_\mu$, the expansion
+          (\ref{eq:gnvw12_support_algebra_full_matrix_scope_coefficient_expansion})
+          holds identically, $\operatorname{Spp}(\mathcal A,\mathcal B_1)$ is
+          generated as a star-subalgebra by the slice coefficients $a_\mu$,
+          the exact leastness characterization
+          (\ref{eq:gnvw12_support_algebra_full_matrix_scope_support_containment})
+          holds, and combining both factors establishes GNVW equation~(22)
+          in~(\ref{eq:gnvw12_support_algebra_full_matrix_scope_two_support_containment})
+          for every unital subalgebra $\mathcal A$.\footnote{Formal
+              declarations in QICLean's
+              \path{QICLean/Algebra/StarSubalgebra/TensorSupportAlgebra}:
+              \leanid{StarSubalgebra.leftSlice},
+              \leanid{StarSubalgebra.rightSlice},
+              \leanid{StarSubalgebra.tensorSubmodule},
+              \leanid{StarSubalgebra.leftSupportStarSubalgebra},
+              \leanid{StarSubalgebra.rightSupportStarSubalgebra},
+              \leanid{StarSubalgebra.eq_sum_leftSlice_tmul_basis},
+              \leanid{StarSubalgebra.eq_sum_basis_tmul_rightSlice},
+              \leanid{StarSubalgebra.leftSupportStarSubalgebra_eq_adjoin_dualBasis},
+              \leanid{StarSubalgebra.rightSupportStarSubalgebra_eq_adjoin_dualBasis},
+              \leanid{StarSubalgebra.leftSupportStarSubalgebra_le_iff},
+              \leanid{StarSubalgebra.rightSupportStarSubalgebra_le_iff},
+              \leanid{StarSubalgebra.toSubmodule_le_leftSupportStarSubalgebra_tensor_top},
+              \leanid{StarSubalgebra.toSubmodule_le_top_tensor_rightSupportStarSubalgebra},
+              and
+              \leanid{StarSubalgebra.toSubmodule_le_leftSupportStarSubalgebra_tensor_rightSupportStarSubalgebra}.}
+    \item \emph{Commutator expansion and commutant theorem.} Expanding the
+          commutator in any dual basis yields
+          \begin{align}
+              [b\otimes\mathbf{1},a]
+              &=\sum_\mu[b,a_\mu]\otimes e_\mu,
+              \label{eq:gnvw12_support_algebra_full_matrix_scope_commutator_expansion}
+          \end{align}
+          which proves the commutant characterization
+          (\ref{eq:gnvw12_support_algebra_full_matrix_scope_commutant}) and its
+          right-factor analogue whenever $\mathcal A$ is a star-subalgebra
+          (implementing the star-closure correction recorded in
+          \path{docs/paper-gaps/gnvw12_support_algebra_star_closure.tex}).\footnote{Formal
+              declarations in QICLean's
+              \path{QICLean/Algebra/StarSubalgebra/TensorSupportAlgebra}:
+              \leanid{StarSubalgebra.commutator_tmul_one_eq_sum},
+              \leanid{StarSubalgebra.commutator_one_tmul_eq_sum},
+              \leanid{StarSubalgebra.tmul_one_mem_centralizer_iff}, and
+              \leanid{StarSubalgebra.one_tmul_mem_centralizer_iff}.}
+    \item \emph{Exact recovery of the full-matrix specialization.} Choosing the
+          matrix-unit basis and its dual basis across the Kronecker
+          star-algebra isomorphism recovers the earlier full-matrix support
+          algebras and Kronecker submodules identically.\footnote{Formal
+              declarations:
+              \leanid{StarSubalgebra.leftSlice_stdBasis_dualBasis_kroneckerStarAlgEquiv_symm_apply}
+              and
+              \leanid{StarSubalgebra.rightSlice_stdBasis_dualBasis_kroneckerStarAlgEquiv_symm_apply}
+              in QICLean's
+              \path{QICLean/Algebra/StarSubalgebra/TensorSupportAlgebra};
+              \leanid{Matrix.leftSupportAlgebra_eq_leftSupportStarSubalgebra},
+              \leanid{Matrix.rightSupportAlgebra_eq_rightSupportStarSubalgebra},
+              and \leanid{Matrix.kroneckerSubmodule_eq_map_tensorSubmodule} in
+              QICLean's \path{QICLean/Algebra/Kronecker/SupportAlgebra}.}
+    \item \emph{Complementary abstract finite-dimensional $C^*$-algebra
+              structure theory.} In addition to the direct slice construction
+          above (which uses neither a bicommutant theorem nor a matrix
+          representation), QICLean now also formalizes the commuting direct-sum
+          decomposition and multiplicity equation (Schumacher--Werner
+          Proposition~``Cscom'' and equation~``multip'') as well as the full
+          abstract finite-dimensional $C^*$-algebra structure theorem
+          (Proposition~``Csform'') and the isometric finite-dimensional
+          Gelfand--Naimark representation theorem, resolving QICLean's companion
+          scope note
+          \url{https://sirui-lu.com/QICLean/paper-gaps/sw04_csform_matrix_scope.pdf}.\footnote{Formal
+              declarations:
+              \leanid{StarSubalgebra.commutingSupEquivPiMatrix} and
+              \leanid{StarSubalgebra.exists_commutingSup_decomp_and_multiplicity}
+              in QICLean's
+              \path{QICLean/Algebra/StarSubalgebra/CommutingDirectSum};
+              \leanid{StarAlgebra.exists_starAlgEquiv_pi_matrix},
+              \leanid{StarAlgebra.exists_starAlgEquiv_matrix_of_isCentral}, and
+              \leanid{StarAlgebra.exists_injective_starAlgHom_matrix} in
+              QICLean's
+              \path{QICLean/Algebra/StarSubalgebra/FiniteCStarStructure}; and
+              \leanid{CStarAlgebra.exists_isometric_starAlgEquiv_pi_matrix},
+              \leanid{CStarAlgebra.exists_isometric_starAlgEquiv_matrix_of_isCentral},
+              and \leanid{CStarAlgebra.exists_isometric_starAlgHom_matrix} in
+              QICLean's \path{QICLean/Analysis/Isometry/FiniteCStarIsometry}.}
+\end{enumerate}
 
-The dual-basis expansion
-(\ref{eq:gnvw12_support_algebra_full_matrix_scope_coefficient_expansion})
-proves the leastness property
-(\ref{eq:gnvw12_support_algebra_full_matrix_scope_support_containment}).
-Expanding the commutator gives
-\begin{align}
-    [b\otimes\mathbf{1},a]
-    &=\sum_\mu[b,a_\mu]\otimes e_\mu.
-    \label{eq:gnvw12_support_algebra_full_matrix_scope_commutator_expansion}
-\end{align}
-This identity proves
-(\ref{eq:gnvw12_support_algebra_full_matrix_scope_commutant}). Repeating the
-construction for the second factor proves
-(\ref{eq:gnvw12_support_algebra_full_matrix_scope_two_support_containment}).
-The existing full-matrix statements should then follow by taking matrix units
-as the chosen basis and using the associated coefficient functionals. This is
-the direct coefficient argument of Ref.~\cite{Gross2012IndexTheory}; it
-requires neither a bicommutant theorem nor a density theorem.
-
-Until this generic construction is formalized, a source-labelled entry may
-carry a completion marker only if it states the full complex matrix-factor
-restriction explicitly.
+The full-matrix scope restriction for Lemma~7 and equation~(22) of
+Ref.~\cite{Gross2012IndexTheory} is therefore resolved. The earlier full-matrix
+API remains available as an exact specialization for spin-chain and
+matrix-product-unitary coordinates, while the star-closure hypothesis for the
+commutant clause remains documented separately in
+\path{docs/paper-gaps/gnvw12_support_algebra_star_closure.tex}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

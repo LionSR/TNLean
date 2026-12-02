@@ -3,20 +3,59 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Local.MarginalPurification
+import QICLean.Channel.PSDConeAutomorphism.MeasurementRankReduction
+import QICLean.ManyBody.Sites.CutMatrix
+import QICLean.ManyBody.Sites.RegisterPurification
 import TNLean.PEPS.Approximation.Local.TileWindows
 
 /-!
 # Pure tile states with prescribed window marginals
 
-Start from the target's data marginal and impose the actual translated-window restrictions.
-Its low-rank representative fits in the physical purification sites of the same tile.
+Start from the target's data marginal and impose the actual translated-window restrictions via
+rank reduction (`Matrix.exists_rank_sq_le_same_measurements`). Its low-rank representative fits in
+the physical purification sites of the same tile (`Matrix.exists_unit_purification_on_register`).
 -/
 
 open Matrix ManyBody
 open scoped Matrix ComplexOrder
 
-namespace TNLean.PEPS.Approximation.ShiftedTiling
+namespace TNLean.PEPS.Approximation
+
+section MarginalRankReduction
+
+variable {V I : Type*} [Fintype V] [DecidableEq V] [Fintype I]
+  {X : V → Type*} [∀ v, Fintype (X v)]
+
+private noncomputable def marginalMap (S : Finset V) :
+    Matrix (Config X) (Config X) ℂ →ₗ[ℝ] Matrix (RegionConfig X S) (RegionConfig X S) ℂ where
+  toFun A := regionMatrix A S
+  map_add' A B := by ext; simp [Finset.sum_add_distrib]
+  map_smul' c A := by ext; simp [Finset.smul_sum]
+
+/-- Preserve the marginals of a positive matrix on a finite family of regions, bounding
+the squared rank by the total number of real Hermitian coordinates plus the trace. -/
+theorem exists_lowRank_same_marginals (S : I → Finset V) {A : Matrix (Config X) (Config X) ℂ}
+    (hA : A.PosSemidef) :
+    ∃ B : Matrix (Config X) (Config X) ℂ, B.PosSemidef ∧ B.trace = A.trace ∧
+      (∀ i, regionMatrix B (S i) = regionMatrix A (S i)) ∧
+      B.rank ^ 2 ≤ 1 + ∑ i, Fintype.card (RegionConfig X (S i)) ^ 2 := by
+  classical
+  let (i : I) : FiniteDimensional ℝ
+      (selfAdjoint (Matrix (RegionConfig X (S i)) (RegionConfig X (S i)) ℂ)) :=
+    inferInstanceAs (FiniteDimensional ℝ (selfAdjoint.submodule ℝ _))
+  let F := LinearMap.pi (fun i ↦ realPart.comp (marginalMap (X := X) (S i)))
+  obtain ⟨B, hB, htr, hF, hr⟩ := exists_rank_sq_le_same_measurements F hA
+  refine ⟨B, hB, htr, fun i ↦ ?_, ?_⟩
+  · have he := congrArg Subtype.val (congrFun hF i)
+    change (realPart (regionMatrix B (S i))).val = (realPart (regionMatrix A (S i))).val at he
+    have h₁ : IsSelfAdjoint (regionMatrix B (S i)) := (regionMatrix_posSemidef X hB _).isHermitian
+    have h₂ : IsSelfAdjoint (regionMatrix A (S i)) := (regionMatrix_posSemidef X hA _).isHermitian
+    simpa only [h₁.coe_realPart, h₂.coe_realPart] using he
+  · simpa only [Module.finrank_pi_fintype, finrank_selfAdjoint_matrix] using hr
+
+end MarginalRankReduction
+
+namespace ShiftedTiling
 
 variable {L m w q : ℕ} [NeZero m]
 
@@ -113,4 +152,6 @@ theorem exists_purified_tile (hw : 1 ≤ w) (hm : 8 * w ≤ m) (hq : 2 ≤ q) (t
     rw [← hp]
     exact he p
 
-end TNLean.PEPS.Approximation.ShiftedTiling
+end ShiftedTiling
+
+end TNLean.PEPS.Approximation

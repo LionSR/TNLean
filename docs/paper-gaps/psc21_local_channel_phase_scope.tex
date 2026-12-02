@@ -2,13 +2,14 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 \input{command}
 \title{Asymptotic Local Channel Conversion without Classical Feedforward}
 \author{}
-\date{2026-12-01}
+\date{2026-12-01, revised 2026-12-02}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source relation}
 In the paragraph ``Phases of matter'' of~\cite{Piroli2021LOCC}, a sequence
@@ -96,10 +97,37 @@ $X$ of blocks to an operator acting within distance $kT$ of the sites of
 $X$ in the original chain.
 
 As in the enlarged-site model above, one layer of two-site channels on the
-blocked chain costs one depth unit. The source's compilation of a blocked
-gate into fewer than $2q^2$ nearest-neighbour gates on the original chain is
-not formalized, so no bound on the original-chain depth of a blocked
-conversion is asserted.
+blocked chain costs one depth unit. The reverse compilation of blocked gates
+and protocols back onto the original ring is now formalized in QICLean: for
+$M\ge 2$ blocks and blocking factor $q\ge 1$, every trace-preserving one-block
+or two-block gate on the $M$-block ring compiles to an unbranched
+trace-preserving circuit on the original $Mq$-site ring of depth at most
+$2q-1<2q^2$ and gate count at most $4q-3<2q^2$, preserving unitarity and any
+block-level local dimension bound $B$. Every blocked layer compiles in depth at
+most $2(q-1)+d_{\mathrm{layer}}$, and every depth-$T$ blocked protocol or exact
+conversion compiles back to the original $Mq$-site ring in depth at most
+$\max(2(q-1),\,qT+(q-1))$---which for $T\ge 1$ equals
+$qT+(q-1)\le (2q-1)T<2q^2 T$---preserving $B$ verbatim. Moreover, whenever
+$B\le d^k$ (for instance $k=q$ when each original site has dimension $d$), any
+$B$-bounded depth-$T$ blocked protocol lifts further to a unitary dilation on
+the original physical-port ring of $Mq$ sites (with $2k+1$ qudits of dimension
+$d$ per site and intersite gates acting solely on pairs of port qudits of
+dimension $d$) with intersite depth at most
+$2k\max(2(q-1),\,qT+(q-1))$.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.two_mul_sub_one_lt_two_mul_sq},
+    \leanid{QuantumCircuit.four_mul_sub_three_lt_two_mul_sq},
+    \leanid{QuantumCircuit.unblock_ring_depth_le_and_lt},
+    \leanid{QuantumCircuit.exists_unblock_ring_twoBlock_gate},
+    \leanid{QuantumCircuit.exists_unblock_ring_oneBlock_gate},
+    \leanid{QuantumCircuit.Layer.exists_unblock_ring},
+    \leanid{QuantumCircuit.IsProtocol.unblock_ring},
+    \leanid{QuantumCircuit.IsProtocol.unblock_ring_of_pos},
+    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_ring},
+    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_portRing_of_code}, and
+    \leanid{QuantumCircuit.IsConversion.unblock_ring} in QICLean's
+    \path{QICLean/Circuit/Compile/BlockedGateCompile}; see also QICLean's
+    companion note
+    \url{https://sirui-lu.com/QICLean/paper-gaps/psc21_local_channel_phase_scope.pdf}.}
 
 \section{Regrouping an existing local channel protocol}
 For $M,k,d\ge1$ there is an internal comparison in the enlarged-site model: a depth-$T$
@@ -132,40 +160,56 @@ for even $M$, or $3T+U$ in general.\footnote{Formal declaration:
     \leanid{QuantumCircuit.IsConversion.block_trans} in QICLean's
     \path{QICLean/Circuit/Compile/Block}.}
 
-\section{Resolution of the resource comparison}
-The comparison between the enlarged-site local-channel model and the source's
-fixed-physical-port \textit{QCcc} phase relation is now formally resolved in
-QICLean:
+\section{Resolution of the resource comparison and blocked compilation}
+Both the comparison between the enlarged-site local-channel model and the
+source's fixed-physical-port \textit{QCcc} phase relation and the reverse
+compilation of $q$-blocked gates and protocols onto the original ring are now
+formally resolved in QICLean:
 \begin{enumerate}
-    \item \emph{Separation without a uniform dimension bound.} By
-          \leanid{QuantumCircuit.not_exists_uniform_portRing_depth_bound}
-          (\path{QICLean/Circuit/Compile/PortEntanglementSeparation}), for
-          every depth bound $T$ there is a depth-$1$ enlarged-site ring
-          protocol preparing a Bell pair of cut Schmidt rank $d^{4T}+1$, which
-          exceeds the cut Schmidt-rank capacity $d^{4T}$ of any depth-$T$
-          port-ring circuit with physical ports of dimension at most $d$
-          (\leanid{QuantumCircuit.Circuit.cutSchmidtRank_portRing_le}). Thus
-          unrestricted enlarged-site protocols cannot be simulated uniformly on
-          fixed physical ports.
+    \item \emph{Separation without a uniform dimension bound.} For every depth
+          bound $T$, there is a depth-$1$ enlarged-site ring protocol preparing
+          a Bell pair of cut Schmidt rank $d^{4T}+1$, which exceeds the cut
+          Schmidt-rank capacity $d^{4T}$ of any depth-$T$ port-ring circuit
+          with physical ports of dimension at most $d$.\footnote{Formal
+              declarations:
+              \leanid{QuantumCircuit.not_exists_uniform_portRing_depth_bound}
+              in QICLean's
+              \path{QICLean/Circuit/Compile/PortEntanglementSeparation} and
+              \leanid{QuantumCircuit.Circuit.cutSchmidtRank_portRing_le} in
+              QICLean's \path{QICLean/Circuit/Compile/PortEntanglementBound}.}
+          Thus unrestricted enlarged-site protocols cannot be simulated
+          uniformly on fixed physical ports.
     \item \emph{Fixed-block \textit{QCcc} phase equivalence and bounded
-              embedding.} The source's fixed-block phase relation
-          \leanid{QuantumCircuit.IsQCccPhaseEquivalent} (with block count $k$
-          quantified before $N$, sequential one-measurement-per-site local
-          operations, and fixed port-dimension bound $d$) is formalized as an
-          equivalence relation in \path{QICLean/Circuit/Model/QCcc}
-          (\leanid{QuantumCircuit.isQCccPhaseEquivalent_equivalence}), and
-          every uniformly $B$-bounded asymptotic ring conversion compiles into
-          a $1$-block port-ring \textit{QCcc} asymptotic conversion at depth
-          overhead $2k$ ($B\le d^k$, $k\ge1$) via
-          \leanid{QuantumCircuit.exists_portRing_isQCccAsymptoticConversion_of_uniform_bound}
-          (\path{QICLean/Circuit/Compile/QCccPort}).
+              embedding.} The source's fixed-block phase relation (with block
+          count $k$ quantified before $N$, sequential one-measurement-per-site
+          local operations, and fixed port-dimension bound $d$) is formalized
+          as an equivalence relation, and every uniformly $B$-bounded
+          asymptotic ring conversion compiles into a $1$-block port-ring
+          \textit{QCcc} asymptotic conversion at depth overhead $2k$
+          ($B\le d^k$, $k\ge 1$).\footnote{Formal declarations:
+              \leanid{QuantumCircuit.IsQCccPhaseEquivalent} and
+              \leanid{QuantumCircuit.isQCccPhaseEquivalent_equivalence} in
+              QICLean's \path{QICLean/Circuit/Model/QCcc}, and
+              \leanid{QuantumCircuit.exists_portRing_isQCccAsymptoticConversion_of_uniform_bound}
+              in QICLean's \path{QICLean/Circuit/Compile/QCccPort}.}
+    \item \emph{Reverse compilation of $q$-blocked gates and protocols.} On the
+          $q$-blocked ring of $M\ge 2$ blocks ($q\ge 1$), every trace-preserving
+          one- or two-block gate compiles back to the original $Mq$-site ring
+          in depth at most $2q-1<2q^2$ and gate count at most $4q-3<2q^2$,
+          every depth-$T$ blocked protocol compiles in depth at most
+          $\max(2(q-1),\,qT+(q-1))$ (at most $(2q-1)T<2q^2 T$ for $T\ge 1$)
+          preserving any block-level bound $B$, and for $B\le d^k$ it lifts to
+          a unitary dilation on the physical-port ring of $Mq$ sites with
+          intersite depth at most $2k\max(2(q-1),\,qT+(q-1))$, as recorded in
+          Section~3.\footnote{Formal declarations in QICLean's
+              \path{QICLean/Circuit/Compile/BlockedGateCompile}, cited in
+              Section~3.}
 \end{enumerate}
-The enlarged-site versus fixed-physical-port \textit{QCcc} comparison of
-\ghissue{8640} is therefore resolved; only the separate compilation of blocked
-gates into fewer than $2q^2$ nearest-neighbour gates on the original chain
-(Section~3) remains open in this note. The separate restrictions of the
-matrix-product-state classification remain
-recorded in~\cite{gap:psc21_mps_classification_scope}.
+Both the enlarged-site versus fixed-physical-port \textit{QCcc} comparison of
+\ghissue{8640} and the $<2q^2$ reverse compilation of blocked gates and
+protocols of \ghissue{11090} are therefore resolved. The separate restrictions
+of the matrix-product-state classification are likewise resolved
+in~\cite{gap:psc21_mps_classification_scope}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

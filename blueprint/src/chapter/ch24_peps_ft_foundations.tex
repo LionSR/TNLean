@@ -522,7 +522,7 @@ injectivity condition together with the local inverse it provides.
 
 \begin{lemma}[Rank reduction with fixed marginals]
     \label{lem:peps_local_rank_reduction}
-    \lean{TNLean.PEPS.Approximation.finrank_selfAdjoint_matrix,TNLean.PEPS.Approximation.exists_lower_rank_same_measurements,TNLean.PEPS.Approximation.exists_rank_sq_le_same_measurements,TNLean.PEPS.Approximation.exists_lowRank_same_marginals,TNLean.PEPS.Approximation.regionMatrix_eq_on_subset,TNLean.PEPS.Approximation.regionMatrix_empty_eq_of_trace_eq}
+    \lean{Matrix.finrank_selfAdjoint_matrix,Matrix.exists_lower_rank_same_measurements,Matrix.exists_rank_sq_le_same_measurements,TNLean.PEPS.Approximation.exists_lowRank_same_marginals,ManyBody.regionMatrix_eq_on_subset,ManyBody.regionMatrix_empty_eq_of_trace_eq}
     \leanok
     If $F$ takes matrices to a real vector space of dimension $\delta$, each
     positive semidefinite matrix has a positive semidefinite representative
@@ -569,7 +569,7 @@ injectivity condition together with the local inverse it provides.
 
 \begin{theorem}[Purification on a tile's physical register]
     \label{thm:peps_purified_tile}
-    \lean{TNLean.PEPS.Approximation.exists_gram_on_register,TNLean.PEPS.Approximation.exists_unit_purification_on_register,TNLean.PEPS.Approximation.ShiftedTiling.rank_le_register_capacity,TNLean.PEPS.Approximation.ShiftedTiling.exists_lowRank_tile_data,TNLean.PEPS.Approximation.ShiftedTiling.exists_purified_tile}
+    \lean{Matrix.exists_gram_on_register,Matrix.exists_unit_purification_on_register,TNLean.PEPS.Approximation.ShiftedTiling.rank_le_register_capacity,TNLean.PEPS.Approximation.ShiftedTiling.exists_lowRank_tile_data,TNLean.PEPS.Approximation.ShiftedTiling.exists_purified_tile}
     \leanok
     \uses{lem:peps_local_rank_reduction,lem:peps_tile_window_measurements,lem:peps_shifted_partition_register,lem:peps_shifted_window_data}
     Suppose $q\geq2$, $w\geq1$ and $m\geq8w$. For the data sites $B$ and
