@@ -49,14 +49,6 @@ private theorem reindex_mul {α β : Type*} [Fintype α] [Fintype β]
     Matrix.reindex e e (A * B) = Matrix.reindex e e A * Matrix.reindex e e B :=
   (Matrix.reindexLinearEquiv_mul ℂ ℂ e e e A B).symm
 
--- Local `[Fintype n]` form while QICLean's `isOrthogonalProjection_posSemidef` is
--- restricted to `Fin D`; upstream generalization in `LionSR/QICLean#1415` (tracked for
--- removal on the next QICLean pin bump in `#11191`).
-private theorem isOrthogonalProjection_posSemidef {n : Type*} [Fintype n]
-    {P : Matrix n n ℂ} (hP : IsOrthogonalProjection P) : P.PosSemidef := by
-  have hEq : P = Pᴴ * P := by rw [hP.1.eq, hP.2]
-  rw [hEq]; exact Matrix.posSemidef_conjTranspose_mul_self P
-
 private theorem familySupportProj_eq_zero_of_forall_eq_zero
     {ι m n : Type*} [Fintype ι] [Fintype m] [DecidableEq m] [Fintype n]
     (A : ι → Matrix m n ℂ) (hA : ∀ a, A a = 0) : Matrix.familySupportProj A = 0 := by
