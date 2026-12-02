@@ -11,6 +11,7 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceApproximation
 import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceBox
 import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
+import TNLean.MPS.AreaLaw.LocalSolution.DegeneratePhysicalHierarchyTTN
 import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyApproximation
 import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
 import TNLean.MPS.AreaLaw.LocalSolution.HierarchyApproximation

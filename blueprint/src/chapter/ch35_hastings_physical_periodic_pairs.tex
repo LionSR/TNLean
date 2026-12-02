@@ -1,6 +1,23 @@
 \section{Physical neighbouring-block operators on a periodic chain}
 \label{sec:hastings05_physical_periodic_pairs}
 
+This section constructs neighbouring-block filtered operators on a periodic chain
+from a finite-range Hermitian Hamiltonian and realizes the resulting dyadic
+projection hierarchy as a quantitative isometric binary-tree tensor network.
+Lemma~\ref{thm:hastings05_physical_periodic_pairs} treats a unique gapped ground
+vector on regular periodic blocks,
+Theorem~\ref{thm:hastings05_degenerate_periodic_pairs} extends the periodic pair
+family to an arbitrary $n$-dimensional gapped ground space using the uniform
+one-dimensional ring sphere bound
+(Lemma~\ref{lem:hastings05_periodic_ring_sphere}) and rank-$n$ spectral gap
+transfer (Lemma~\ref{lem:hastings05_projection_gap_transfer}),
+Theorem~\ref{thm:hastings05_hierarchy_ttn} constructs the isometric binary-tree
+tensor network of any nested dyadic projection hierarchy, and
+Theorem~\ref{thm:hastings05_physical_periodic_ttn} together with
+Corollary~\ref{cor:hastings05_unique_ground_periodic_ttn} realizes the physical
+periodic hierarchy with root bond dimension at most $2n$ (and at most $2$ for a
+unique ground state).
+
 \begin{lemma}[Periodic pair operators constructed from the Hamiltonian]
     \label{thm:hastings05_physical_periodic_pairs}
     \lean{TNLean.MPS.AreaLaw.LocalSolution.periodicPhysicalGraph,
@@ -47,10 +64,12 @@
         \|M-H\|\le\varepsilon,\qquad
         M-(E_0-\varepsilon)I\ge\Delta(I-|\Omega\rangle\langle\Omega|).
     \]
-    This is an auxiliary for the regular periodic blocking and unique
-    ground-vector case of~\cite[lines 285--387 and 609--639]{Hastings2006Solving};
-    it does not construct the degenerate basis, hierarchy or final tensor
-    representation~\cite{gap:hastings05_physical_periodic_pairs}.
+    This auxiliary treats the regular periodic blocking and unique ground-vector
+    case of~\cite[lines 285--387 and 609--639]{Hastings2006Solving};
+    Theorems~\ref{thm:hastings05_degenerate_periodic_pairs}--\ref{thm:hastings05_physical_periodic_ttn}
+    and Corollary~\ref{cor:hastings05_unique_ground_periodic_ttn} lift the
+    unique-ground-state and tensor-representation
+    restrictions~\cite{gap:hastings05_physical_periodic_pairs}.
 \end{lemma}
 \begin{proof}\leanok
     The selected generators act in the radius-$\ell$ balls. If a term is
@@ -62,4 +81,405 @@
     lie in its two blocks. Summing the local bounds gives the pair
     estimates and $\|M-H\|\le\varepsilon$. Finally
     $M-H\ge-\varepsilon I$ adds to the original projector gap.
+\end{proof}
+
+\begin{lemma}[Sphere cardinality bound on the periodic ring]
+    \label{lem:hastings05_periodic_ring_sphere}
+    \lean{TNLean.MPS.AreaLaw.LocalSolution.card_sphere_cycleGraph_le_two,
+        TNLean.MPS.AreaLaw.LocalSolution.card_sphere_periodicPhysicalGraph_le_two,
+        TNLean.MPS.AreaLaw.LocalSolution.periodicPhysicalGraph_sphere_growth}
+    \leanok
+    \uses{thm:hastings05_physical_periodic_pairs}
+    Let $C_M$ be the cycle graph on $M\in\N$ vertices and let $G$ be the
+    nearest-neighbour periodic physical graph on $N$ blocks of $2\ell$ sites.
+    For every vertex $x$ and every radius $r\in\N$, the graph spheres satisfy
+    \begin{align}
+        |\{y : d_{C_M}(x,y)=r\}| & \le 2,
+        \label{eq:hastings05_cycle_sphere}           \\
+        |\{y : d_G(x,y)=r\}|     & \le 2 = 2(r+1)^0.
+        \label{eq:hastings05_ring_sphere_growth}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    For $M=0$ the vertex set is empty. For $M\ge 1$ and $r=0$, the sphere is
+    $\{x\}\subseteq\{x+0,x-0\}$. For $r=k+1$, any vertex $y$ at distance $r$
+    from $x$ in $C_M$ has the form $y=x+m\pmod M$ with $|m|\le k+1$, while
+    $|m|\le k$ would yield $d_{C_M}(x,y)\le k$, a contradiction. Hence
+    $|m|=k+1$, so $y\in\{x+r,x-r\}$ and~(\ref{eq:hastings05_cycle_sphere})
+    follows. The coordinate bijection identifying the blocked periodic ring
+    with $C_{2N\ell}$ is a graph isomorphism, preserving graph distance and
+    injecting each sphere of $G$ into a sphere of $C_{2N\ell}$, which
+    establishes~(\ref{eq:hastings05_ring_sphere_growth}).
+\end{proof}
+
+\begin{lemma}[Range isometries and rank-$n$ spectral gap transfer]
+    \label{lem:hastings05_projection_gap_transfer}
+    \lean{TNLean.MPS.AreaLaw.LocalSolution.matrixLinearIsometry,
+        TNLean.MPS.AreaLaw.LocalSolution.projBasisDim,
+        TNLean.MPS.AreaLaw.LocalSolution.projBasisMatrix,
+        TNLean.MPS.AreaLaw.LocalSolution.projBasisMatrix_isIsometry,
+        TNLean.MPS.AreaLaw.LocalSolution.projBasisMatrix_mul_conjTranspose,
+        TNLean.MPS.AreaLaw.LocalSolution.range_projBasisMatrix,
+        TNLean.MPS.AreaLaw.LocalSolution.projBasisDim_eq_finrank_range,
+        TNLean.MPS.AreaLaw.LocalSolution.trace_starProjectionMatrix,
+        TNLean.MPS.AreaLaw.LocalSolution.isGapped_quadratic_gap_le,
+        TNLean.MPS.AreaLaw.LocalSolution.isGapped_posSemidef_sub_groundProjector,
+        TNLean.MPS.AreaLaw.LocalSolution.norm_error_gap_transfer_of_projection}
+    \leanok
+    Let $\mathcal{H}=\C^\alpha$ be a finite-dimensional Euclidean space.
+    \begin{enumerate}
+        \item Any matrix $A$ satisfying $A^\dagger A=I$ defines a linear
+              isometry on Euclidean spaces. Every orthogonal projection
+              $P=P^\dagger=P^2$ admits a range-coordinate isometry
+              $Z:\C^{D_P}\to\mathcal{H}$ with $\ran(Z)=\ran(P)$,
+              $D_P=\dim\ran(P)$, and
+              \begin{align}
+                  Z^\dagger Z & = I_{D_P}, \\
+                  Z Z^\dagger & = P,
+                  \label{eq:hastings05_proj_range_isometry}
+              \end{align}
+              and for any subspace $W\subseteq\mathcal{H}$ its orthogonal
+              projection $P_W$ satisfies $\tr(P_W)=\dim W$.
+        \item If $H=H^\dagger$ has ground-state energy $E_0$, spectral gap
+              $\Delta>0$, and ground-space orthogonal projection $P_0$, then
+              for every $v\in\mathcal{H}$,
+              \begin{align}
+                  \Delta\bigl(\|v\|^2-\re\braket{v}{P_0 v}\bigr)
+                          & \le \re\braket{v}{Hv}-E_0\|v\|^2,
+                  \label{eq:hastings05_rankn_quad_gap}        \\
+                  H-E_0 I & \ge \Delta(I-P_0).
+                  \label{eq:hastings05_rankn_op_gap}
+              \end{align}
+        \item If $H,M$ are Hermitian, $H-E_0 I\ge\Delta(I-P_0)$, and
+              $\|M-H\|\le\varepsilon$, then
+              \begin{align}
+                  M-(E_0-\varepsilon)I & \ge \Delta(I-P_0).
+                  \label{eq:hastings05_proj_gap_transfer}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Choosing an orthonormal basis of $\ran(P)$ gives $Z$ with
+    $Z^\dagger Z=I_{D_P}$ and $Z Z^\dagger=P$. Then $PZ=Z Z^\dagger Z=Z$
+    gives $\ran(Z)\subseteq\ran(P)$, while $Px=Z(Z^\dagger x)$ gives the
+    reverse inclusion, and injectivity of the isometry $Z$ yields
+    $D_P=\dim\ran(Z)=\dim\ran(P)$. Taking traces gives
+    $\tr(P_W)=\tr(Z_W Z_W^\dagger)=\tr(Z_W^\dagger Z_W)=D_{P_W}=\dim W$.
+
+    For a gapped Hermitian operator $H$, self-adjointness and idempotence of
+    $P_0$ give $\re\braket{v}{P_0 v}=\|P_0 v\|^2$, so the eigenvalue gap
+    inequality directly yields~(\ref{eq:hastings05_rankn_quad_gap}), and
+    positive semidefiniteness of the Hermitian operator
+    $H-E_0 I-\Delta(I-P_0)$ follows as~(\ref{eq:hastings05_rankn_op_gap}).
+    Finally, $\|M-H\|\le\varepsilon$ implies
+    $M-H+\|M-H\|I\ge0$ and $(\varepsilon-\|M-H\|)I\ge0$; adding both to
+    $H-E_0 I-\Delta(I-P_0)\ge0$ gives~(\ref{eq:hastings05_proj_gap_transfer}).
+\end{proof}
+
+\begin{theorem}[Degenerate periodic pair operators constructed from the Hamiltonian]
+    \label{thm:hastings05_degenerate_periodic_pairs}
+    \lean{TNLean.MPS.AreaLaw.LocalSolution.degeneratePeriodicFilteredPair_properties}
+    \leanok
+    \uses{thm:hastings05_physical_periodic_pairs,
+        lem:hastings05_periodic_ring_sphere,
+        lem:hastings05_projection_gap_transfer}
+    Under the periodic-ring Hamiltonian hypotheses of
+    Lemma~\ref{thm:hastings05_physical_periodic_pairs}, drop the uniqueness
+    assumption and suppose only that $H=\sum_i h_i$ has spectral gap
+    $\Delta>0$ above ground energy $E_0$, with ground space $K_0$ of
+    arbitrary positive dimension $n=\dim K_0$ and orthogonal projection
+    $P_0$. Let $M_j'$ be the periodic filtered pair operators of
+    Lemma~\ref{thm:hastings05_physical_periodic_pairs} (including the closing
+    edge joining the last and first blocks), let $\varepsilon_0=e$ be the
+    local filter error, and let $B_0$ be the uniform recursive-basis
+    off-diagonal constant associated with interaction diameter $2R$, ball
+    bound $S$, local budget $SJ$, gap $\Delta$, and sphere-growth constants
+    $K_g=2, k_g=0$~\cite[lines 285--387, 609--639 and 1678--1708]{Hastings2006Solving}.
+
+    Then there exists an orthonormal basis $\{v_c\}_{c=0}^{n-1}$ of $K_0$
+    (handling scalar terminal classes without spectral-separation hypotheses)
+    such that $P_0$ is an orthogonal projection with $\tr(P_0)=n$, every
+    $M_j'$ is Hermitian, supported on the two adjacent blocks of edge $j$,
+    and satisfies $\|M_j'\|\le 2\ell J$ and, for every $c\in\Fin{n}$ with
+    $M_{j,c}'=M_j'-\re\braket{v_c}{M_j' v_c}I$ and off-diagonal ground
+    compression $\mathcal{O}_v(P_0 M_j' P_0)$,
+    \begin{align}
+        \|M_{j,c}'\| & \le 4\ell J,                                       \\
+        \|M_{j,c}' v_c\|
+                     & \le 2\ell\bigl(Je^{-\theta/2}+\varepsilon_0\bigr)
+        +\|\mathcal{O}_v(P_0 M_j' P_0)\|,
+        \label{eq:hastings05_deg_edge_res}                                \\
+        \sum_{j=0}^{N-1}\|\mathcal{O}_v(P_0 M_j' P_0)\|
+                     & \le B_0+(n-1)(2N\ell\varepsilon_0),
+        \label{eq:hastings05_deg_offdiag_sum}                             \\
+        \sum_{j=0}^{N-1}\|M_{j,c}' v_c\|
+                     & \le 2N\ell\bigl(Je^{-\theta/2}+\varepsilon_0\bigr)
+        +B_0+(n-1)(2N\ell\varepsilon_0).
+        \label{eq:hastings05_deg_res_sum}
+    \end{align}
+    With $M=\sum_{j=0}^{N-1}M_j'$ and $\varepsilon=2N\ell\varepsilon_0$,
+    \begin{align}
+        \|M-H\|              & \le \varepsilon,   \\
+        M-(E_0-\varepsilon)I & \ge \Delta(I-P_0).
+        \label{eq:hastings05_deg_gap_transfer}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hastings05_periodic_ring_sphere,lem:hastings05_projection_gap_transfer}
+    Each interaction ball $X_i=B_G(i,R)$ has diameter at most $2R$,
+    cardinality at most $S$, and site interaction budget at most $SJ$.
+    Applying the truncated Gaussian-filter bound at each site $i$ with
+    omitted-shell count $A$ yields local support in $B_G(i,\ell)$,
+    $\|M_i\|\le J$, Hermiticity, and
+    $\|\widetilde{h}_i-M_i\|\le\varepsilon_0$, so
+    $\|M-H\|\le\sum_i\|\widetilde{h}_i-M_i\|\le 2N\ell\varepsilon_0$.
+
+    Lemma~\ref{lem:hastings05_periodic_ring_sphere} discharges the polynomial
+    sphere growth condition with $K_g=2$ and $k_g=0$, so the truncated
+    ground-space basis theorem produces an orthonormal basis
+    $\{v_c\}_{c=0}^{n-1}$ of $K_0$ satisfying
+    $\sum_i\|\mathcal{O}_v(P_0 M_i P_0)\|\le B_0+(n-1)\sum_i\|\widetilde{h}_i-M_i\|$.
+    By linearity of ground compression and the triangle inequality over the
+    edge fibres partitioning the $2N\ell$ sites into $N$ coarse edges of
+    size $2\ell$, summing over $j$ gives~(\ref{eq:hastings05_deg_offdiag_sum}).
+    Decomposing $M_{j,c}' v_c$ into its component orthogonal to $K_0$ and its
+    off-diagonal part within $K_0$ gives~(\ref{eq:hastings05_deg_edge_res}),
+    summing over $j$ yields~(\ref{eq:hastings05_deg_res_sum}), and
+    Lemma~\ref{lem:hastings05_projection_gap_transfer} establishes
+    $\tr(P_0)=n$ and~(\ref{eq:hastings05_deg_gap_transfer}).
+\end{proof}
+
+\begin{definition}[Dyadic projection hierarchy and isometric merge tensors]
+    \label{def:hastings05_dyadic_hierarchy_ttn}
+    \lean{TNLean.MPS.AreaLaw.LocalSolution.DyadicProjectionHierarchy,
+        TNLean.MPS.AreaLaw.LocalSolution.dyadicBlockSplitEquiv,
+        TNLean.MPS.AreaLaw.LocalSolution.rootBlockConfigEquiv,
+        TNLean.MPS.AreaLaw.LocalSolution.hierarchyLocalProjection,
+        TNLean.MPS.AreaLaw.LocalSolution.hierarchyLocalSpace,
+        TNLean.MPS.AreaLaw.LocalSolution.isStarProjection_hierarchyLocalProjection,
+        TNLean.MPS.AreaLaw.LocalSolution.hierarchyBondDim,
+        TNLean.MPS.AreaLaw.LocalSolution.hierarchyLocalBasisMatrix,
+        TNLean.MPS.AreaLaw.LocalSolution.hierarchyMergeTensor,
+        TNLean.MPS.AreaLaw.LocalSolution.contractHierarchyTTNMatrix,
+        TNLean.MPS.AreaLaw.LocalSolution.contractHierarchyTTNRootMatrix,
+        TNLean.MPS.AreaLaw.LocalSolution.hierarchyRootCapMatrix}
+    \leanok
+    \uses{lem:hastings05_projection_gap_transfer}
+    Let $\iota$ be a finite set of physical sites with local Hilbert-space
+    dimension $d\ge1$, and let $\mathrm{blk}:\iota\to\N$ assign each site to
+    a leaf block, defining the dyadic blocks
+    $B_{m,k}=\{i\in\iota : \lfloor\mathrm{blk}(i)/2^m\rfloor=k\}$.
+    A \emph{dyadic projection hierarchy} is a family $\{P_{m,k}\}_{m,k\in\N}$
+    of orthogonal projections on $\mathcal{H}=(\C^d)^{\otimes\iota}$ such that
+    each $P_{m,k}$ is supported on $B_{m,k}$ and satisfies the nesting
+    identity
+    \begin{align}
+        P_{m,2k}P_{m,2k+1}P_{m+1,k} & = P_{m+1,k}.
+        \label{eq:hastings05_dyadic_nesting}
+    \end{align}
+    For each node $(m,k)$, let $P_{m,k}^{\mathrm{loc}}$ be the unique
+    orthogonal projection on $\mathcal{H}(B_{m,k})$ whose embedding into
+    $\mathcal{H}$ equals $P_{m,k}$, let
+    $V_{m,k}=\ran(P_{m,k}^{\mathrm{loc}})$ be the local retained subspace of
+    bond dimension $D_{m,k}=\dim V_{m,k}$, and let
+    $E_{m,k}:\C^{D_{m,k}}\to\mathcal{H}(B_{m,k})$ be its range-coordinate
+    isometry from~(\ref{eq:hastings05_proj_range_isometry}). Identifying
+    $\mathcal{H}(B_{m+1,k})\cong\mathcal{H}(B_{m,2k})\otimes\mathcal{H}(B_{m,2k+1})$
+    via the disjoint block splitting $B_{m+1,k}=B_{m,2k}\sqcup B_{m,2k+1}$,
+    define the three-leg merge tensor
+    $W_{m+1,k}:\C^{D_{m+1,k}}\to\C^{D_{m,2k}}\otimes\C^{D_{m,2k+1}}$ and the
+    bottom-up recursive tree contraction $T_{m,k}:\C^{D_{m,k}}\to\mathcal{H}(B_{m,k})$
+    by
+    \begin{align}
+        W_{m+1,k} & = (E_{m,2k}^\dagger\otimes E_{m,2k+1}^\dagger)E_{m+1,k},
+        \label{eq:hastings05_merge_tensor}                                   \\
+        T_{0,k}   & = E_{0,k},                                               \\
+        T_{m+1,k} & = (T_{m,2k}\otimes T_{m,2k+1})W_{m+1,k}.
+        \label{eq:hastings05_ttn_recursion}
+    \end{align}
+    When $\mathrm{blk}(i)<2^h$ for all $i\in\iota$, we have $B_{h,0}=\iota$,
+    yielding the root contraction $T_h:\C^{D_{h,0}}\to\mathcal{H}$ by
+    identifying $\mathcal{H}(B_{h,0})\cong\mathcal{H}$. Given a further
+    orthogonal projection $R$ on $\mathcal{H}$ with range isometry
+    $Z_R:\C^{D_R}\to\mathcal{H}$, define the root cap tensor
+    $W_{\mathrm{root}}:\C^{D_R}\to\C^{D_{h,0}}$ by
+    $W_{\mathrm{root}}=T_h^\dagger Z_R$.
+\end{definition}
+
+\begin{theorem}[Isometric binary-tree tensor network of a dyadic projection hierarchy]
+    \label{thm:hastings05_hierarchy_ttn}
+    \lean{TNLean.MPS.AreaLaw.LocalSolution.hierarchyBondDim_eq_and_le,
+        TNLean.MPS.AreaLaw.LocalSolution.hierarchyMergeTensor_isIsometry,
+        TNLean.MPS.AreaLaw.LocalSolution.hierarchyMergeIsometry,
+        TNLean.MPS.AreaLaw.LocalSolution.contractHierarchyTTNMatrix_eq_basisMatrix,
+        TNLean.MPS.AreaLaw.LocalSolution.contractHierarchyTTNRootMatrix_isIsometry,
+        TNLean.MPS.AreaLaw.LocalSolution.contractHierarchyTTNRootMatrix_mul_conjTranspose,
+        TNLean.MPS.AreaLaw.LocalSolution.contractHierarchyTTN,
+        TNLean.MPS.AreaLaw.LocalSolution.exists_contractHierarchyTTN_eq_of_isRetainedHierarchy,
+        TNLean.MPS.AreaLaw.LocalSolution.hierarchyRootCapMatrix_isIsometry,
+        TNLean.MPS.AreaLaw.LocalSolution.contractClosingHierarchyTTN,
+        TNLean.MPS.AreaLaw.LocalSolution.range_contractClosingHierarchyTTN}
+    \leanok
+    \uses{def:hastings05_dyadic_hierarchy_ttn,def:hastings05_retained_tree}
+    Let $\{P_{m,k}\}$ be a dyadic projection hierarchy on $\iota$ with
+    $\mathrm{blk}(i)<2^h$ for all $i\in\iota$~\cite[lines 596--607 and 668--743]{Hastings2006Solving}.
+    \begin{enumerate}
+        \item Every node $(m,k)$ has bond dimension
+              $D_{m,k}=\dim V_{m,k}\le d^{|B_{m,k}|}$, and every three-leg
+              merge tensor is an isometry:
+              \begin{align}
+                  W_{m+1,k}^\dagger W_{m+1,k} & = I_{D_{m+1,k}}, \\
+                  T_{m,k}                     & = E_{m,k}.
+                  \label{eq:hastings05_merge_isometry}
+              \end{align}
+        \item The root binary-tree contraction $T_h:\C^{D_{h,0}}\to\mathcal{H}$
+              is a linear isometry satisfying $T_h^\dagger T_h=I_{D_{h,0}}$ and
+              $T_h T_h^\dagger=P_{h,0}$. Every state $\varphi\in\mathcal{H}$
+              retained at every node of the tree admits $c\in\C^{D_{h,0}}$ with
+              $\|c\|=\|\varphi\|$ and $T_h c=\varphi$.
+        \item If $R$ is an orthogonal projection on $\mathcal{H}$ satisfying
+              $P_{h,0}R=R$, then the root cap satisfies
+              $W_{\mathrm{root}}^\dagger W_{\mathrm{root}}=I_{D_R}$, and the
+              capped contraction $T_{\mathrm{close}}=T_h\circ W_{\mathrm{root}}:
+                  \C^{D_R}\to\mathcal{H}$ is a linear isometry whose range equals
+              $\ran(R)$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hastings05_projection_gap_transfer}
+    Since $V_{m,k}\subseteq\mathcal{H}(B_{m,k})$,
+    Lemma~\ref{lem:hastings05_projection_gap_transfer} gives
+    $D_{m,k}=\dim V_{m,k}\le\dim\mathcal{H}(B_{m,k})=d^{|B_{m,k}|}$.
+    Injectivity of local operator placement lifts the nesting
+    identity~(\ref{eq:hastings05_dyadic_nesting}) to
+    $(P_{m,2k}^{\mathrm{loc}}\otimes P_{m,2k+1}^{\mathrm{loc}})P_{m+1,k}^{\mathrm{loc}}
+        =P_{m+1,k}^{\mathrm{loc}}$ under the block-splitting bijection. Using
+    $E_{m,j}E_{m,j}^\dagger=P_{m,j}^{\mathrm{loc}}$ and
+    $P_{m+1,k}^{\mathrm{loc}}E_{m+1,k}=E_{m+1,k}$ gives
+    \begin{align*}
+        (E_{m,2k}\otimes E_{m,2k+1})W_{m+1,k}
+         & =(P_{m,2k}^{\mathrm{loc}}\otimes P_{m,2k+1}^{\mathrm{loc}})E_{m+1,k}
+        = E_{m+1,k}.
+    \end{align*}
+    Since $E_{m,2k}\otimes E_{m,2k+1}$ and $E_{m+1,k}$ are isometries,
+    multiplying on the left by its adjoint yields
+    $W_{m+1,k}^\dagger W_{m+1,k}=E_{m+1,k}^\dagger E_{m+1,k}=I_{D_{m+1,k}}$,
+    and induction on $m$ using~(\ref{eq:hastings05_ttn_recursion}) gives
+    $T_{m,k}=E_{m,k}$, proving~(\ref{eq:hastings05_merge_isometry}).
+
+    At the root $B_{h,0}=\iota$, reindexing $T_{h,0}=E_{h,0}$ yields
+    $T_h^\dagger T_h=I_{D_{h,0}}$ and $T_h T_h^\dagger=P_{h,0}$. Any state
+    $\varphi$ retained across the hierarchy satisfies $P_{h,0}\varphi=\varphi$,
+    so setting $c=T_h^\dagger\varphi$ gives
+    $T_h c=T_h T_h^\dagger\varphi=P_{h,0}\varphi=\varphi$ and
+    $\|c\|=\|T_h c\|=\|\varphi\|$. Finally, when $P_{h,0}R=R$,
+    $T_h W_{\mathrm{root}}=T_h T_h^\dagger Z_R=P_{h,0}R Z_R=R Z_R=Z_R$,
+    whence $W_{\mathrm{root}}^\dagger W_{\mathrm{root}}=Z_R^\dagger Z_R=I_{D_R}$
+    and $\ran(T_{\mathrm{close}})=\ran(Z_R)=\ran(R)$.
+\end{proof}
+
+\begin{definition}[Periodic hierarchy isometric binary-tree tensor network]
+    \label{def:hastings05_periodic_hierarchy_ttn}
+    \lean{TNLean.MPS.AreaLaw.LocalSolution.mkDyadicProjectionHierarchy,
+        TNLean.MPS.AreaLaw.LocalSolution.HasPeriodicHierarchyTTN}
+    \leanok
+    \uses{def:hastings05_dyadic_hierarchy_ttn,
+        def:hastings05_constructed_hierarchy,
+        thm:hastings05_supersite_final_states,
+        def:hastings05_retained_tree}
+    Every constructed supersite projection hierarchy of Hermitian dyadic-block
+    edge operators forms a dyadic projection hierarchy in the sense of
+    Definition~\ref{def:hastings05_dyadic_hierarchy_ttn}. For a truncated
+    local family $\{a_i\}$ on a periodic chain of $M$ sites with block
+    half-width $\ell$, reference vector $\psi$, effective coupling $J_b$,
+    decay parameter $r$, and root bond budget $B\in\N$, the periodic
+    projection $P_{\mathrm{close}}$ admits an \emph{isometric binary-tree
+        tensor-network realization of root bond dimension at most $B$} if the
+    associated dyadic tree hierarchy of depth $h$ has isometric merge tensors
+    $W_{m+1,k}$, internal bond dimensions $D_{m,k}=\dim V_{m,k}\le d^{|B_{m,k}|}$,
+    an isometric root cap $W_{\mathrm{root}}$, a capped isometric contraction
+    $T_{\mathrm{close}}:\C^{D_{\mathrm{root}}}\to\mathcal{H}$ with
+    $\ran(T_{\mathrm{close}})=\ran(P_{\mathrm{close}})$ and
+    $D_{\mathrm{root}}=\dim\ran(P_{\mathrm{close}})\le B$, and unit vectors
+    $\varphi\in\mathcal{H}$ and $c_{\mathrm{root}}\in\C^{D_{\mathrm{root}}}$
+    such that $T_{\mathrm{close}}c_{\mathrm{root}}=\varphi$,
+    $\|\varphi-\psi\|\le 2(3^{h+1}-1)e^{-r/8}$, and $\varphi$ is retained at
+    every node of the dyadic tree.
+\end{definition}
+
+\begin{theorem}[Quantitative isometric binary-tree tensor network for a periodic chain]
+    \label{thm:hastings05_physical_periodic_ttn}
+    \lean{TNLean.MPS.AreaLaw.LocalSolution.exists_periodicPhysicalHierarchy_isometricTTN}
+    \leanok
+    \uses{def:hastings05_periodic_hierarchy_ttn,
+        thm:hastings05_hierarchy_ttn,
+        thm:hastings_periodic_physical_hierarchy}
+    Fix $R\ge0$, $J>0$, and $\Delta>0$. There exist constants $c_1,\eta>0$ and
+    $C\ge0$, independent of chain length, with the following property. Let
+    $H=\sum_{i=0}^{M-1} g_i$ be a Hermitian local Hamiltonian on a nonempty
+    periodic chain of $M$ sites with local dimension $d\ge1$, support radius
+    $R$, and $\|g_i\|\le J$. Suppose $H$ has spectral gap $\Delta>0$ above
+    ground energy $E_0$, with ground space $K_0$ of dimension $n=\dim K_0$.
+    Let $\psi\in K_0$ be a unit ground vector, put $J_b=\max(J,JC)$, choose
+    the quadratic-logarithmic physical radius $\ell$ and decay parameter
+    $r=\eta\ell$ of Lemma~\ref{thm:hastings_periodic_physical_hierarchy}, and
+    let $a_i$ be the physical-ball truncated Gaussian filter of $g_i$. If
+    $\|(a_i-\re\braket{\psi}{a_i\psi}I)\psi\|\le J_b e^{-r}$ for every site
+    $i$, then the periodic hierarchy projection $P_{\mathrm{close}}$ admits an
+    isometric binary-tree tensor-network realization in the sense of
+    Definition~\ref{def:hastings05_periodic_hierarchy_ttn} with root bond
+    dimension satisfying
+    \begin{align}
+        D_{\mathrm{root}} & = \dim\ran(P_{\mathrm{close}}) \le 2n.
+        \label{eq:hastings05_ttn_root_bond}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hastings05_projection_gap_transfer,
+        thm:hastings05_hierarchy_ttn,
+        thm:hastings_periodic_physical_hierarchy}
+    Let $P_0$ be the orthogonal projection onto $K_0$.
+    Lemma~\ref{lem:hastings05_projection_gap_transfer} gives the rank-$n$
+    quadratic gap~(\ref{eq:hastings05_rankn_quad_gap}) and $\tr(P_0)=n$,
+    while $\psi\in K_0$ gives $\re\braket{\psi}{H\psi}=E_0$. Applying
+    Lemma~\ref{thm:hastings_periodic_physical_hierarchy} yields a retained
+    unit vector $\varphi$ near $\psi$ and the bound $k\le 2\re\tr(P_0)=2n$
+    for every orthonormal family of $k$ vectors fixed by $P_{\mathrm{close}}$.
+    Since the truncated terms $a_i$ are Hermitian and supported within cyclic
+    distance $\ell$, the dyadic tree projections form a dyadic projection
+    hierarchy with $P_{h,0}P_{\mathrm{close}}=P_{\mathrm{close}}$.
+    Theorem~\ref{thm:hastings05_hierarchy_ttn} supplies the isometric merge
+    tensors, root cap, and capped contraction $T_{\mathrm{close}}$ with
+    $\ran(T_{\mathrm{close}})=\ran(P_{\mathrm{close}})$, while applying the
+    orthonormal-family bound to the columns of $Z_{P_{\mathrm{close}}}$
+    establishes~(\ref{eq:hastings05_ttn_root_bond}).
+\end{proof}
+
+\begin{corollary}[Unconditional isometric binary-tree tensor network for a unique ground state]
+    \label{cor:hastings05_unique_ground_periodic_ttn}
+    \lean{TNLean.MPS.AreaLaw.LocalSolution.exists_periodicPhysicalHierarchy_of_isGapped_isometricTTN}
+    \leanok
+    \uses{def:hastings05_periodic_hierarchy_ttn,
+        thm:hastings05_hierarchy_ttn,
+        thm:hastings_periodic_unique_ground_hierarchy}
+    Fix $R\ge0$, $J>0$, and $\Delta>0$. There exist constants $c_1,\eta>0$ and
+    $C\ge0$, independent of chain length, such that whenever
+    $H=\sum_{i=0}^{M-1} g_i$ on a nonempty periodic chain satisfies the local
+    bounds of Theorem~\ref{thm:hastings05_physical_periodic_ttn} and has a
+    unique unit ground vector $\Omega$ of energy $E_0$ and spectral gap
+    $\Delta>0$, the periodic hierarchy projection $P_{\mathrm{close}}$ at
+    radius $\ell$ (with $J_b=2\max(J,JC)$ and $r=\eta\ell$) admits an
+    isometric binary-tree tensor-network realization with root bond dimension
+    $D_{\mathrm{root}}\le 2$, without assuming any local residual estimate.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:hastings05_hierarchy_ttn,thm:hastings_periodic_unique_ground_hierarchy}
+    Lemma~\ref{thm:hastings_periodic_unique_ground_hierarchy} derives the
+    local ground-vector residual estimate unconditionally from the spectral
+    gap and produces a unit retained vector $\varphi$ near $\Omega$ together
+    with the dimension bound $k\le 2$ for orthonormal families fixed by
+    $P_{\mathrm{close}}$. Applying Theorem~\ref{thm:hastings05_hierarchy_ttn}
+    to the resulting dyadic projection hierarchy and its closing-window root
+    projection yields the isometric binary-tree tensor network with
+    $D_{\mathrm{root}}\le 2$.
 \end{proof}
