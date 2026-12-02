@@ -94,7 +94,10 @@ theorem isIntervalSpanWithRankBound_fullIntervalFilterTrimStep
   exact isIntervalSpanWithRankBound_intervalTrimSubspace hxi b
     ((Submodule.finrank_map_le _ S).trans hS)
 
-private theorem nativeFullIntervalSpace_filter_image {L q : ℕ}
+/-- The native full-interval image of a subspace after applying the coordinate
+filter equals the image of its native subspace under the physical operator.
+Supporting ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1634–1640. -/
+theorem nativeFullIntervalSpace_filter_image {L q : ℕ}
     (K : EuclideanSpace ℂ (Fin L → Fin q) →L[ℂ]
       EuclideanSpace ℂ (Fin L → Fin q))
     (S : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))) :
