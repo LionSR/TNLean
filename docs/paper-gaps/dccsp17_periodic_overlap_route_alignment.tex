@@ -10,40 +10,53 @@
 \title{Proof-Route Alignment for the Periodic Overlap Dichotomy
   (de las Cuevas--Cirac--Schuch--P\'erez-Garc\'ia)}
 \author{}
-\date{2026-06-04; revised 2026-08-02}
+\date{2026-06-04; revised 2026-12-02}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Scope}
 
-This note compares the formal proof of the periodic overlap dichotomy with the
-Appendix~A argument of Ref.~\cite{DeLasCuevas2017Irreducible}. It identifies
-the equivalent proof routes used in the formal development and the statements
-that remain restricted relative to the source.\footnote{Formal files:
-\path{TNLean/MPS/Periodic/Overlap/}. Local source:
+This note compares the formal proof of the periodic overlap dichotomy and the
+resulting periodic Fundamental Theorems with Proposition~2.1, Section~3, and
+Appendix~A of Ref.~\cite{DeLasCuevas2017Irreducible}. It identifies the
+equivalent proof routes used in the formal development and records the
+elimination of each scope restriction tracked against the source: the
+multiplicity-bearing overlap hypothesis, the derived block periods, the
+spanning and independence of nonzero periodic basis vectors, irreducible
+form~II with a unique diagonal positive-definite trace-one fixed point, unitary
+similarity in Theorems~3.4 and~3.8, and the Proposition~2.1 extension to
+arbitrary input tensors.\footnote{Formal files:
+\path{TNLean/MPS/CanonicalForm/Periodic/Overlap/} and
+\path{TNLean/MPS/FundamentalTheorem/Periodic/}. Local source:
 \path{Papers/1708.00029/main.tex}. Paper-level umbrella:
 \href{https://github.com/LionSR/TNLean/issues/619}{issue \#619};
 proposition-level subtracking:
 \href{https://github.com/LionSR/TNLean/issues/81}{issue \#81}. The Case-3
 contraction and phase construction was tracked by
-\href{https://github.com/LionSR/TNLean/issues/873}{issue \#873} and is now
-formalized by \leanid{MPSTensor.sectorTensor_proportional_of_blockedMatch}.}
+\href{https://github.com/LionSR/TNLean/issues/873}{issue \#873} and is
+formalized by \leanid{MPSTensor.sectorTensor_proportional_of_blockedMatch}. The
+separate open Kraus-rank gap in the reverse implication of Theorem~4.1 of
+Ref.~\cite{DeLasCuevas2017Irreducible} is tracked in
+\path{docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex}, while its resolved
+forward trace-preservation correction is recorded in
+\path{docs/paper-gaps/dccsp17_thm41_forward_trace_preservation.tex}.}
 
 The source proposition is ``equal-or-orthogonal-generalized''.\footnote{The
 statement appears at lines 589--609 and its proof appears at lines 903--1118
 of Ref.~\cite{DeLasCuevas2017Irreducible}.} The differences recorded below do
-not introduce hidden hypotheses. Each formal statement is faithful to the
-source or explicitly restricts its scope, and each substituted proof route is
-mathematically equivalent to the source route.
+not introduce hidden hypotheses. Each substituted proof route is mathematically
+equivalent to the source route, and each previously recorded scope restriction
+has been discharged.
 
 \section{Positive chain lengths}
 
 The formal periodic-overlap argument states its matrix-product-vector
-equalities for $N\geq 1$. In particular,
-\leanid{MPSTensor.peripheralProportionalCase_periodicFT_of_sameMPV₂Pos} assumes equality
-at every positive length. This assumption suffices because the overlap
+equalities for $N\geq 1$. In particular, the single-block equal-MPV theorem
+assumes equality at every positive length.\footnote{Formal declaration:
+\leanid{MPSTensor.peripheralProportionalCase_periodicFT_of_sameMPV₂Pos}.} This
+assumption suffices because the overlap
 argument is asymptotic and uses only a tail of positive lengths. The empty word
 contains only a bond-dimension trace and does not enter theorem
 \emph{thm:bd}, lines 613--623, of
@@ -220,8 +233,8 @@ corner-isometry data, the spectral proof is formalized.
 Appendix~A, lines 961--1117, of
 Ref.~\cite{DeLasCuevas2017Irreducible} starts from the blocked identity
 \emph{eq:Nm}, lines 978--984. Applying the translation operator $T^l$ and
-Theorem~2.10 of Ref.~\cite{Cirac2016MPDO} produces, at each
- offset, a phase
+Theorem~2.10 of Ref.~\cite{Cirac2016MPDO_arXiv} produces, at each
+offset, a phase
 and a unitary
 \begin{align}
     U_{\widetilde v+l}
@@ -284,14 +297,13 @@ The formal development follows the same two stages: the $T^l$ and
 Theorem~2.10 propagation staircase, followed by the $\Omega_u$ contraction and
 the $\kappa/\theta/\phi$ phase construction.\footnote{Formal declarations:
 \leanid{MPSTensor.sectorMatch_propagation} in
-\path{SectorMatch/Propagation.lean},
+\path{SectorMatchPropagation.lean},
 \leanid{MPSTensor.sectorTensor_proportional_of_blockedMatch} in
-\path{SectorMatch/Contraction.lean}, and
+\path{SectorMatchContraction.lean}, and
 \leanid{MPSTensor.periodicOverlap_gaugeEquiv_of_sector_match} in
-\path{SectorMatch/Consequences.lean}.} The top-level theorem invokes these
-component lemmas. The contraction leaf
-\leanid{MPSTensor.sectorTensor_proportional_of_blockedMatch}, the global unitary gauge,
-and the repeated-blocks theorem are proved.
+\path{SectorMatchConsequences.lean}.} The top-level theorem invokes these
+component lemmas. The contraction leaf, the global unitary gauge, and the
+repeated-blocks theorem are proved.
 
 The docstrings now cite the source equation identifiers and line ranges rather
 than published-version identifiers such as ``A.8'' and ``A.14--A.18'', which
@@ -387,18 +399,18 @@ The formal contraction and gauge construction has two parts.
     (\ref{eq:dccsp17_periodic_overlap_route_alignment_global_unitary}).
 \end{itemize}
 These steps discharge the contraction obligation for the repeated-blocks
-theorem.\footnote{Formal declaration:
+theorem, isolating tensor-product scalar extraction, product-one
+normalization, and the finite-cycle coboundary phase choice.\footnote{Formal
+declarations:
 \leanid{MPSTensor.sectorTensor_proportional_of_blockedMatch} in
-\path{SectorMatch/Contraction.lean}.} Tensor-product scalar extraction and
-product-one normalization are isolated in
-\leanid{PiTensorProduct.exists_kappa_of_tprod_eq_smul} and
-\leanid{PiTensorProduct.exists_kappa_product_one_of_tprod_eq_root_smul}.
-The finite-cycle phase choice is isolated in
-\leanid{Fin.exists_complex_unit_cyclic_coboundary_shift_of_prod_eq_one}.
+\path{SectorMatchContraction.lean},
+\leanid{PiTensorProduct.exists_kappa_of_tprod_eq_smul},
+\leanid{PiTensorProduct.exists_kappa_product_one_of_tprod_eq_root_smul}, and
+\leanid{Fin.exists_complex_unit_cyclic_coboundary_shift_of_prod_eq_one}.}
 The one-step transport theorem follows from the single-site overlap theorem,
 the overlap-to-gauge theorem, and sector primitivity.\footnote{Formal
 declarations:
-\path{MPSTensor.sectorGaugePhaseEquiv_succ_of_cyclicTransport} and
+\leanid{MPSTensor.sectorGaugePhaseEquiv_succ_of_cyclicTransport} and
 \leanid{MPSTensor.gaugePhaseEquiv_of_overlap_norm_tendsto_one_of_irreducible_TP}.}
 
 \subsection{Corner-letter building blocks}
@@ -413,21 +425,20 @@ The formal corner-transition tensors and their repeated products are
     \label{eq:dccsp17_periodic_overlap_route_alignment_corner_product}
 \end{align}
 They correspond to source equations \emph{eq:Auprop} and \emph{eq:Fu} of
-Ref.~\cite{DeLasCuevas2017Irreducible} and are defined as
-\leanid{MPSTensor.cornerLetter} and \leanid{MPSTensor.cornerProd}. Their cyclic
-concatenation law is
+Ref.~\cite{DeLasCuevas2017Irreducible}. Their cyclic concatenation law is
 \begin{align}
     F_u^{\mathbf i_1\mathbf i_2}
     &=F_u^{\mathbf i_1}
       F_{u+\ell_1}^{\mathbf i_2}.
     \label{eq:dccsp17_periodic_overlap_route_alignment_corner_concatenation}
 \end{align}
-The declaration is \leanid{MPSTensor.cornerProd_append}. The junction
-projector is absorbed by idempotency, so this law requires neither injectivity
-nor normality. These are the $A_u^i$ and $F_u$ objects used in the cyclic
-contraction. The formal right-inverse contraction to source equation
-\emph{eq:resultprop} and the global unitary assembly are completed in
-\leanid{MPSTensor.sectorTensor_proportional_of_blockedMatch}.
+The junction projector is absorbed by idempotency, so this law requires
+neither injectivity nor normality. These are the $A_u^i$ and $F_u$ objects
+used in the cyclic contraction, and the formal right-inverse contraction to
+source equation \emph{eq:resultprop} and the global unitary assembly are
+complete.\footnote{Formal declarations: \leanid{MPSTensor.cornerLetter},
+\leanid{MPSTensor.cornerProd}, \leanid{MPSTensor.cornerProd_append}, and
+\leanid{MPSTensor.sectorTensor_proportional_of_blockedMatch}.}
 
 \section{Independence and spanning: the earlier restricted statement}
 
@@ -586,10 +597,11 @@ hypothesis to the original spectral-radius-one blocks. This completes the
 overlap-hypothesis step tracked by
 \href{https://github.com/LionSR/TNLean/issues/5342}{issue \#5342}.
 
-The declaration \leanid{MPSTensor.fundamentalTheorem_periodic_proportional}
-starts after this step. It assumes the periodic-overlap hypothesis and proves
-finite block matching. Together with the spectrally periodic multiplicity
-theorem, it yields block matching for literal irreducible forms.
+The conditional block-matching theorem starts after this step: it assumes the
+periodic-overlap hypothesis and proves finite block matching.\footnote{Formal
+declaration: \leanid{MPSTensor.fundamentalTheorem_periodic_proportional}.}
+Together with the spectrally periodic multiplicity theorem, it yields block
+matching for literal irreducible forms.
 
 \subsection{Equality of the matched periods}
 
@@ -681,16 +693,18 @@ scope restriction is recorded on the declaration itself. Relating the
 assembled tensors requires the multiplicities and is possible only in the
 equal case, theorem \emph{thm:bdequal}, lines 643--658.
 
-\subsection{Remaining elimination plan}
+\subsection{Resolution of the remaining items}
 
-Extending the irreducible-form theorem to arbitrary input tensors through
-Proposition~2.1 of Ref.~\cite{DeLasCuevas2017Irreducible} requires the
-positive-length, possibly lower-dimensional comparison at lines 266--271 of
-the same source. That extension is not part of Theorem~3.4. The completed
-overlap-hypothesis step is tracked by
-\href{https://github.com/LionSR/TNLean/issues/5342}{issue \#5342}; the
-subsequent multiplicity-power extraction is tracked by
-\href{https://github.com/LionSR/TNLean/issues/5344}{issue \#5344}.
+Both follow-up steps previously tracked after the proportional overlap
+theorem---multiplicity-power extraction for Theorem~3.8 and the extension to
+arbitrary input tensors through Proposition~2.1 of
+Ref.~\cite{DeLasCuevas2017Irreducible} (at positive lengths, allowing a
+possibly lower-dimensional representative, lines 266--271)---are now
+formalized in the sections below.\footnote{Completed tracking issues:
+\href{https://github.com/LionSR/TNLean/issues/5342}{issue \#5342} (overlap
+hypothesis) and
+\href{https://github.com/LionSR/TNLean/issues/5344}{issue \#5344}
+(multiplicity-power extraction).}
 
 \section{The equal case with trace-preserving blocks: restriction eliminated}
 
@@ -726,9 +740,11 @@ returns unchanged. Only the similarity between the two tensors is conjugated.
 The second half of the form-II construction, the diagonalization of the fixed
 point, is not needed.
 
-The conclusion asserts that the similarity is invertible. The source remark at
-lines 330--332 and 625 that in irreducible form II the similarity is unitary is
-a separate statement and is not asserted here.
+The conclusion over general irreducible form asserts that the similarity is
+invertible. The source remark at lines 330--332 and 625 that in irreducible
+form~II (and already for trace-preserving blocks) the blockwise and global
+similarities are unitary is formalized separately in the section on
+irreducible form~II below.
 
 \section{The periods of an irreducible-form block: restriction eliminated}
 
@@ -856,22 +872,196 @@ in \path{TNLean/MPS/CanonicalForm/Periodic/Overlap/Spanning.lean}. Blueprint ent
 clause of Proposition~3.3 without replacing multiplicity matrices by single
 scalar weights.
 
+\section{Irreducible form~II, unitary similarity, and arbitrary input tensors}
 
-\begin{thebibliography}{9}
-\bibitem{DeLasCuevas2017Irreducible}
-G.~de las Cuevas, J.~I.~Cirac, N.~Schuch, and D.~P\'erez-Garc\'ia,
-\emph{Irreducible forms of matrix product states: Theory and applications},
-J.~Math.~Phys.\ \textbf{58}, 121901 (2017), arXiv:1708.00029.
+The remaining alignment items from Sections~2.1 and~3 of
+Ref.~\cite{DeLasCuevas2017Irreducible} are now formalized: irreducible
+form~II with a unique diagonal positive-definite trace-one fixed point,
+unitary similarity in Theorems~3.4 and~3.8, and the Proposition~2.1 reduction
+for arbitrary input tensors.\footnote{Formal module:
+\path{TNLean/MPS/FundamentalTheorem/Periodic/IrreducibleFormII.lean}.}
 
-\bibitem{Cirac2016MPDO}
-J.~I.~Cirac, D.~P\'erez-Garc\'ia, N.~Schuch, and F.~Verstraete,
-\emph{Matrix product density operators: Renormalization fixed points and
-boundary theories}, Ann.\ Phys.\ \textbf{378}, 100--149 (2017),
-arXiv:1606.00608 (``Ci15'' in arXiv:1708.00029).
+\subsection{Irreducible form~II and unitary diagonalization}
 
-\bibitem{Wolf2012Quantum}
-M.~M.~Wolf, \emph{Quantum Channels and Operations: Guided Tour}, unpublished
-lecture notes (2012).
-\end{thebibliography}
+Following lines 320--332 of Ref.~\cite{DeLasCuevas2017Irreducible}, a block
+$A=(A^i)_i$ of bond dimension $D$ is in \emph{irreducible form~II} when its
+transfer map $\mathcal E_A$ is irreducible and trace preserving
+($\sum_i(A^i)^\dagger A^i=\Id_D$) and admits a diagonal positive-definite
+fixed point $\rho$ of trace one:
+\begin{align}
+    \rho>0,\qquad
+    \rho=\operatorname{diag}(\lambda_0,\ldots,\lambda_{D-1}),\qquad
+    \sum_{a=0}^{D-1}\lambda_a=1,\qquad
+    \mathcal E_A(\rho)=\rho.
+    \label{eq:dccsp17_periodic_overlap_route_alignment_form_ii_fixed_point}
+\end{align}
+The trace-one normalization excludes $D=0$ and, by uniqueness of the
+positive-semidefinite fixed point up to scale for an irreducible completely
+positive map (Theorem~6.3 of Ref.~\cite{Wolf2012Quantum}), makes $\rho$ the
+unique positive-semidefinite trace-one fixed point of $\mathcal E_A$. A
+multiplicity-bearing decomposition
+(\ref{eq:dccsp17_periodic_overlap_route_alignment_irreducible_form_A}) is in
+irreducible form~II when every basis block $A_j$ satisfies
+(\ref{eq:dccsp17_periodic_overlap_route_alignment_form_ii_fixed_point}) and
+distinct basis blocks are not repeated.\footnote{Formal declarations:
+\leanid{MPSTensor.IsIrreducibleFormIIBlock},
+\leanid{MPSTensor.IsIrreducibleFormIIBlock.bondDim_ne_zero},
+\leanid{MPSTensor.IsIrreducibleFormIIBlock.exists_isPeriodic},
+\leanid{MPSTensor.IsIrreducibleFormIIBlock.exists_unique_diagonal_fixedPoint},
+and \leanid{MPSTensor.SectorDecomposition.IsIrreducibleFormII}.}
+
+Given any irreducible trace-preserving block $A$ of bond dimension $D>0$, let
+$\rho_0>0$ be a positive-definite fixed point of $\mathcal E_A$ and take its
+spectral decomposition $\rho_0=U\Lambda_0U^\dagger$ with $U$ unitary and
+$\Lambda_0$ diagonal positive definite. Rescaling
+$\Lambda=\tr(\Lambda_0)^{-1}\Lambda_0$ and conjugating by $U$,
+\begin{align}
+    A'^i
+    &=U^\dagger A^i U,
+    \label{eq:dccsp17_periodic_overlap_route_alignment_form_ii_conj}\\
+    \mathcal E_{A'}(\Lambda)
+    &=U^\dagger\mathcal E_A(U\Lambda U^\dagger)U
+    =\Lambda,
+    \label{eq:dccsp17_periodic_overlap_route_alignment_form_ii_diag_fix}
+\end{align}
+produces an irreducible-form-II block $A'$ with the same irreducibility,
+trace-preserving condition, peripheral spectrum (hence period), and
+matrix-product vectors as $A$. Applying
+(\ref{eq:dccsp17_periodic_overlap_route_alignment_form_ii_conj}) to every
+basis block of a non-repeated trace-preserving periodic decomposition
+assembles the global unitary
+\begin{align}
+    W
+    &=\bigoplus_{j\in J}\left(\Id_{r_j}\otimes U_j^\dagger\right),
+    \label{eq:dccsp17_periodic_overlap_route_alignment_form_ii_global_unitary}
+\end{align}
+which conjugates the assembled tensor unitarily into irreducible form~II
+without changing the multiplicity matrices. Preceding
+(\ref{eq:dccsp17_periodic_overlap_route_alignment_form_ii_global_unitary}) by
+the Perron unitalization
+(\ref{eq:dccsp17_periodic_overlap_route_alignment_sectorwise_gauge}) yields
+the block-diagonal similarity from general irreducible form to irreducible
+form~II asserted at lines 313--332 of
+Ref.~\cite{DeLasCuevas2017Irreducible}.\footnote{Formal declarations:
+\leanid{MPSTensor.exists_unitary_isIrreducibleFormIIBlock},
+\leanid{MPSTensor.IsPeriodic.exists_unitary_isIrreducibleFormIIBlock},
+\leanid{MPSTensor.SectorDecomposition.exists_unitary_isIrreducibleFormII_replaceBasis},
+and
+\leanid{MPSTensor.SectorDecomposition.exists_gaugeEquiv_isIrreducibleFormII_replaceBasis}.}
+
+\subsection{Proposition~2.1 for arbitrary input tensors}
+
+Starting from an arbitrary tensor $A$ of bond dimension $D$ with no prior
+canonical-form or block-decomposition hypothesis, the formal construction
+composes three steps:
+\begin{enumerate}
+    \item invariant-subspace splitting, removal of all-zero blocks, and
+    blockwise Perron unitalization produce left-canonical periodic blocks
+    $A_k$ with positive weights $\mu_k>0$ and $\sum_k D_k\le D$ matching
+    $\ket{V_N(A)}$ at every $N\ge 1$;
+    \item unitary phase-class grouping collects repeated blocks into a
+    non-repeated left-canonical periodic sector decomposition $P_0$ of total
+    bond dimension $\sum_k D_k\le D$ with the same positive-length
+    matrix-product vectors;
+    \item blockwise unitary diagonalization
+    (\ref{eq:dccsp17_periodic_overlap_route_alignment_form_ii_global_unitary})
+    replaces each basis block of $P_0$ by an irreducible-form-II block.
+\end{enumerate}
+The resulting sector decomposition $P$ is in irreducible form~II and satisfies
+\begin{align}
+    D_P\le D,\qquad
+    \ket{V_N(A)}=\ket{V_N(P)}
+    \qquad\text{for every }N\ge 1,
+    \label{eq:dccsp17_periodic_overlap_route_alignment_prop21_form_ii}
+\end{align}
+formalizing Proposition~2.1 (lines 266--271), the non-repeated grouping
+\emph{eq:bdnr} (lines 286--305), and irreducible form~II (lines 320--332) of
+Ref.~\cite{DeLasCuevas2017Irreducible}.\footnote{Formal declarations:
+\leanid{MPSTensor.exists_periodic_blockDecomposition},
+\leanid{MPSTensor.MPVPhaseClassData.exists_unitary_sectorDecomposition}, and
+\leanid{MPSTensor.exists_isIrreducibleFormII_sectorDecomposition}.}
+
+\subsection{Unitary similarity in Theorems~3.4 and~3.8 and arbitrary-tensor
+statements}
+
+When two irreducible trace-preserving blocks satisfy a repeated-block relation
+(\ref{eq:dccsp17_periodic_overlap_route_alignment_blockwise_relation}),
+uniqueness of the adjoint identity fixed point forces $Y_j^\dagger Y_j$ to be
+a positive scalar multiple of the identity, so $Y_j$ can be replaced by a
+unitary matrix $U_j$ without changing the unit-modulus phase $\xi_j$:
+\begin{align}
+    A_j^i
+    &=\xi_j U_j B_{\pi(j)}^i U_j^\dagger,
+    \qquad
+    |\xi_j|=1,
+    \qquad
+    U_jU_j^\dagger=U_j^\dagger U_j=\Id_{D_j}.
+    \label{eq:dccsp17_periodic_overlap_route_alignment_unitary_blockwise}
+\end{align}
+Applying this upgrade to the proportional Fundamental Theorem yields the
+unitary version of Theorem~3.4 for trace-preserving non-repeated
+decompositions and in particular for irreducible form~II, with the periods
+derived in the conclusion (lines 332 and 613--625 of
+Ref.~\cite{DeLasCuevas2017Irreducible}). In the equal case over irreducible
+form~II, the same upgrade yields (\ref{eq:dccsp17_periodic_overlap_route_alignment_unitary_blockwise})
+alongside equality of total bond dimensions ($D_P=D_Q$) and the global unitary
+intertwining relation
+\begin{align}
+    Z P^i
+    &=Y Q^i Y^\dagger,
+    \qquad
+    YY^\dagger=\Id_{D_P},
+    \qquad
+    Y^\dagger Y=\Id_{D_Q},
+    \label{eq:dccsp17_periodic_overlap_route_alignment_unitary_global}
+\end{align}
+formalizing the unitary form of Theorem~3.8 (lines 332 and
+643--693).\footnote{Formal declarations:
+\leanid{MPSTensor.UnitaryScalarGaugeEquiv},
+\leanid{MPSTensor.fundamentalTheorem_periodic_proportional_leftCanonical},
+\leanid{MPSTensor.fundamentalTheorem_periodic_proportional_isIrreducibleFormII},
+and
+\leanid{MPSTensor.fundamentalTheorem_periodic_equalCase_isIrreducibleFormII}.}
+
+Finally, given arbitrary input tensors $A$ and $B$ of bond dimensions $D_1$
+and $D_2$ whose positive-length matrix-product vectors are
+nonzero-proportional (respectively equal), applying
+(\ref{eq:dccsp17_periodic_overlap_route_alignment_prop21_form_ii}) to both
+tensors produces irreducible-form-II decompositions $P$ and $Q$ with
+$D_P\le D_1$, $D_Q\le D_2$, $\ket{V_N(A)}=\ket{V_N(P)}$, and
+$\ket{V_N(B)}=\ket{V_N(Q)}$ for all $N\ge 1$, together with the full unitary
+matching (\ref{eq:dccsp17_periodic_overlap_route_alignment_unitary_blockwise})
+in the proportional case and the full unitary classification
+(\ref{eq:dccsp17_periodic_overlap_route_alignment_unitary_blockwise})--(\ref{eq:dccsp17_periodic_overlap_route_alignment_unitary_global})
+in the equal case.\footnote{Formal declarations:
+\leanid{MPSTensor.fundamentalTheorem_periodic_proportional_arbitrary} and
+\leanid{MPSTensor.fundamentalTheorem_periodic_equalCase_arbitrary}.}
+
+\section{Verdict}
+
+All scope restrictions and proof-route alignments tracked in this note for
+Proposition~2.1, Proposition~3.3, Theorem~3.4, and Theorem~3.8 of
+Ref.~\cite{DeLasCuevas2017Irreducible} are resolved:
+\begin{itemize}
+    \item the periodic overlap dichotomy (including the spectral
+    different-period proof, sector non-repetition, and full cyclic
+    contraction), the eventual linear independence of nonzero periodic basis
+    vectors, and the spanning clause at every length are proved;
+    \item Theorems~3.4 and~3.8 are formalized over the source's irreducible
+    form with derived block periods and general multiplicity matrices;
+    \item irreducible form~II (with a unique diagonal positive-definite
+    trace-one fixed point), unitary blockwise and global similarities in
+    Theorems~3.4 and~3.8, and the Proposition~2.1 arbitrary-tensor reduction
+    and arbitrary-tensor Fundamental Theorems are formalized.
+\end{itemize}
+The separate open Kraus-rank gap in the reverse implication of Theorem~4.1 of
+Ref.~\cite{DeLasCuevas2017Irreducible} is outside the scope of this note and
+remains tracked in its own note.\footnote{Separate Theorem~4.1 notes:
+\path{docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex} (open) and
+\path{docs/paper-gaps/dccsp17_thm41_forward_trace_preservation.tex}
+(resolved).}
+
+\bibliographystyle{alpha}
+\bibliography{references}
 
 \end{document}
