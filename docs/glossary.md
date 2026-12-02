@@ -159,8 +159,9 @@ so a renamed or deleted declaration must be updated here in the same change.
   lines 3602--3655) and Seifnashri (`arXiv:2308.05151v3`, Section 3.2, lines 1745--1960).
 - **Sanctioned bridges:** for `0 < d`, assuming right-axis normalization `∀ a b, F a b 1 = 1`,
   `HasThreeDefectAssociator.isMulCocycle₃_toCircle` and `isMulCocycle₃_toUnits` derive the
-  `U(1)`/`ℂˣ` 3-cocycle law from the four-site pentagon; assuming left-axis normalization
-  `∀ a b, F 1 a b = 1` (`commute_placedGaussProjector_iff_associator_eq_one`), or
+  `U(1)`/`ℂˣ` 3-cocycle law from the four-site pentagon; assuming both left- and mid-axis
+  normalizations `∀ g h, F 1 g h = 1` and `∀ g h, F g 1 h = 1`
+  (`commute_placedGaussProjector_iff_associator_eq_one`), or
   `∀ x, R 1 x = 1` (`commute_placedGaussProjector_iff_associator_eq_one_of_one_left`),
   all-pair commutation of placed Gauss projectors on periodic chains `N ≥ 3` is equivalent
   to `F = 1`; assuming all three identity axes are normalized (`F 1 g h = F g 1 h = F g h 1 = 1`,
