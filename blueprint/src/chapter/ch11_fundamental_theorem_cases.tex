@@ -361,22 +361,42 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:unconditional_common_primitive_irreducible_blocks,thm:paperbnt_collapsed_prepared,thm:cpsv_bnt_blocked_simultaneous_span,thm:mpdo_complete_zipper_of_compression_blocked,thm:sector_bnt_cf_block_tensor,lem:after_blocking_pair_trace_separation}
+    \uses{thm:unconditional_common_primitive_irreducible_blocks,thm:paperbnt_collapsed_prepared,thm:cpsv_bnt_blocked_simultaneous_span,thm:mpdo_complete_zipper_of_compression_blocked,thm:sector_bnt_cf_block_tensor,thm:sector_bnt_cf_reindex_physical,lem:after_blocking_pair_trace_separation}
     Applying Lemma~\ref{thm:unconditional_common_primitive_irreducible_blocks}
     to $(A,A)$ and $(B,B)$ gives period-removal lengths $p_A,p_B\ge1$ and
-    trace-preserving, primitive, irreducible block families; extra blocking by
-    $p_B$ and $p_A$ and reindexing nested words to length $p_0=p_Ap_B$ yields
-    both families on the same alphabet. Collapsing each side by MPV phase
-    equivalence (Lemma~\ref{thm:paperbnt_collapsed_prepared}) gives
-    representative-level decompositions $P_0$ and $Q_0$ whose normal
-    representatives are pairwise gauge-phase distinct.
+    trace-preserving, primitive, irreducible block families for $A^{[p_A]}$
+    and $B^{[p_B]}$. Blocking the first family by~$p_B$ and the second
+    by~$p_A$, then reindexing along the flattening bijections
+    $e_A:\alpha^{p_0}\xrightarrow{\sim}(\alpha^{p_A})^{p_B}$ and
+    $e_B:\alpha^{p_0}\xrightarrow{\sim}(\alpha^{p_B})^{p_A}$ for
+    $p_0=p_Ap_B$ yields common-alphabet block families with
+    \begin{align}
+        V^{(N)}\bigl(A^{[p_0]}\bigr)
+         & =V^{(N)}\bigl((P_0)_{\mathrm{tot}}\bigr), &
+        V^{(N)}\bigl(B^{[p_0]}\bigr)
+         & =V^{(N)}\bigl((Q_0)_{\mathrm{tot}}\bigr)
+        \notag
+    \end{align}
+    for every $N\ge1$ after collapsing each side by MPV phase equivalence
+    (Lemma~\ref{thm:paperbnt_collapsed_prepared}), producing normal
+    representatives that are pairwise gauge-phase distinct.
     Lemma~\ref{thm:mpdo_complete_zipper_of_compression_blocked} supplies
     simultaneous span lengths $q_P,q_Q\ge1$, and
     Lemma~\ref{lem:after_blocking_pair_trace_separation} upgrades both spans to
     $q=q_Pq_Q$. Blocking $P_0$ and $Q_0$ by~$q$
-    (Lemma~\ref{thm:sector_bnt_cf_block_tensor}) and reindexing nested
-    $(q,p_0)$-words to flat words of length $p=p_0q$ yields $P$ and $Q$
-    satisfying~(\ref{eq:ft_after_blocking_one_site_span}) by
+    (Lemma~\ref{thm:sector_bnt_cf_block_tensor}) and relabeling via the
+    flattening bijection
+    $e:\alpha^{p}\xrightarrow{\sim}(\alpha^{p_0})^{q}$ for $p=p_0q$
+    (Lemma~\ref{thm:sector_bnt_cf_reindex_physical}) defines $P$ and $Q$ with
+    \begin{align}
+        V^{(N)}\bigl(A^{[p]}\bigr)
+         & =V^{(N)}\bigl(P_{\mathrm{tot}}\bigr), &
+        V^{(N)}\bigl(B^{[p]}\bigr)
+         & =V^{(N)}\bigl(Q_{\mathrm{tot}}\bigr)
+        \notag
+    \end{align}
+    for all $N\ge1$ and carries the length-$q$ direct-sum span to the
+    one-site direct-sum span~(\ref{eq:ft_after_blocking_one_site_span}) by
     Lemma~\ref{thm:cpsv_bnt_blocked_simultaneous_span}, hence one-site
     injectivity of each block and one-site pairwise trace separation by
     Lemma~\ref{lem:after_blocking_pair_trace_separation}. If a tensor vanishes
