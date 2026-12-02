@@ -325,11 +325,15 @@ For the MPU index of arXiv:1703.09188:
   Heisenberg identity, the forward and inverse finite propagation built on it
   with radius measured in the block length, and the canonical and bare-MPU
   construction of the induced QCA with source radius $4D^4$.
-- `mpu_qca_index_normalization.tex` (local correction) records that the
-  Appendix relation $\operatorname{ind}_{\mathrm{MPU}}=-2\log_2(\ell/d)$
-  conflicts with the defining formula of the MPU index, corrects it to
-  $-\log_2$ of the positive rational QCA index, and records the reversed
-  adjoint order in the printed transport of the left support factor.
+- `mpu_qca_index_normalization.tex` (local correction, resolved) records
+  that the Appendix relation
+  $\operatorname{ind}_{\mathrm{MPU}}=-2\log_2(\ell/d)$ conflicts with the
+  defining formula of the MPU index, corrects it to $-\log_2$ of the
+  positive rational QCA index, records the reversed adjoint order in the
+  printed transport of the left support factor, and is now fully resolved
+  by arbitrary cell-regrouping invariance and multi-blocking uniqueness of
+  the GNVW index in
+  `TNLean/QCA/SupportAlgebra/GNVWRegroupingInvariance.lean`.
 
 For the MPU symmetry-defect gauging paper:
 
