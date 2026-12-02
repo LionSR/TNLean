@@ -236,7 +236,7 @@ private theorem pvbsGeomSum_succ (q : ℂ) (m : ℕ) :
 
 private theorem pvbsGeomSum_succ' (q : ℂ) (m : ℕ) :
     pvbsGeomSum q (m + 1) = 1 + ‖q‖ ^ 2 * pvbsGeomSum q m := by
-  simp [pvbsGeomSum, Finset.sum_range_succ', pow_succ', ← Finset.mul_sum, add_comm]
+  unfold pvbsGeomSum; rw [geom_sum_succ, add_comm]
 
 private theorem pvbsGeomSum_nonneg (q : ℂ) (m : ℕ) : 0 ≤ pvbsGeomSum q m :=
   Finset.sum_nonneg fun _ _ => by positivity
