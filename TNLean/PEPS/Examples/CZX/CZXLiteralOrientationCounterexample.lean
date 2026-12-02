@@ -194,11 +194,7 @@ theorem stateCoeff_czxLiteralPrintedPEPS (σ : TorusVertex width height → Fin 
     have key := czxLiteral_bond_iff_constraints
       (fun v => czxTopLeft (σ v)) (fun v => czxTopRight (σ v))
       (fun v => czxBottomRight (σ v)) (fun v => czxBottomLeft (σ v))
-    split_ifs with h1 h2 h2
-    · rfl
-    · exact absurd (key.mp h1) h2
-    · exact absurd (key.mpr h2) h1
-    · rfl
+    exact if_congr key rfl rfl
   · intro vb hvb
     obtain ⟨v, hv⟩ := Function.ne_iff.mp hvb
     exact Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h => hv h.1)
@@ -237,11 +233,7 @@ theorem stateCoeff_czxLiteralPrintedPEPS_eq_diagonal_ite (σ : TorusVertex width
   have key := czxLiteral_constraints_iff_diagonal
     (fun v => czxTopLeft (σ v)) (fun v => czxTopRight (σ v))
     (fun v => czxBottomRight (σ v)) (fun v => czxBottomLeft (σ v))
-  split_ifs with h1 h2 h2
-  · rfl
-  · exact absurd (key.mp h1) h2
-  · exact absurd (key.mpr h2) h1
-  · rfl
+  exact if_congr key rfl rfl
 
 end GeneralTorus
 
