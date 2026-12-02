@@ -10,12 +10,8 @@ Authors: TNLean contributors
 
 import TNLean.Algebra.BinarySpinParity
 import TNLean.Algebra.ComplexOfInt
-import TNLean.Algebra.EndpointEmbeddingMatrix
-import TNLean.Algebra.FixedPointFreeInvolutionSign
 import TNLean.Algebra.GInjective
 import TNLean.Algebra.IsingCrossingCoefficients
-import TNLean.Algebra.ProtocolDensityError
-import TNLean.Algebra.RestrictedScalarGauge
 import TNLean.Algebra.TwoMarkerMiddleFactors
 import TNLean.Algebra.TwoMarkerMiddleIndexCardinality
 import TNLean.Algebra.TwoWindowPolynomialRecovery

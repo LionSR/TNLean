@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.EndpointEmbeddingMatrix
+import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondState
 import Mathlib.LinearAlgebra.Matrix.Block
 import QICLean.Algebra.Unitary.MatrixGramUnitary
@@ -52,12 +52,12 @@ def matchingEndpointEmbedding :
 Source: SCP10, Section 7, lines 2992–3019. -/
 noncomputable def blockBondInclusion :
     Matrix ((Σ i, ν i) × (Σ i, ν i)) (Σ i, ν i × ν i) ℂ :=
-  endpointEmbeddingMatrix (matchingEndpointEmbedding ν)
+  Matrix.coordinateInclusion (matchingEndpointEmbedding ν)
 
 /-- Inclusion of the matching irreducible sectors preserves the bond inner product.
 Source: SCP10, Section 7, lines 2992–3019. -/
 theorem blockBondInclusion_isIsometry : Matrix.IsIsometry (blockBondInclusion ν) :=
-  endpointEmbeddingMatrix_isIsometry (matchingEndpointEmbedding ν)
+  Matrix.coordinateInclusion_isometry (matchingEndpointEmbedding ν)
 
 /-- The matching-sector inclusion reconstructs the actual block-diagonal bond matrix.
 Source: SCP10, Section 7, lines 2992–3007. -/
@@ -68,20 +68,14 @@ theorem blockBondInclusion_mulVec (X : ∀ i, Matrix (ν i) (ν i) ℂ) :
   rcases r with ⟨⟨i, a⟩, ⟨j, b⟩⟩
   by_cases h : i = j
   · subst j
-    exact (endpointEmbeddingMatrix_mulVec_image (matchingEndpointEmbedding ν)
+    exact (Matrix.coordinateInclusion_mulVec_image (matchingEndpointEmbedding ν)
       (fun c => X c.1 c.2.1 c.2.2) ⟨i, (a, b)⟩).trans
         (Matrix.blockDiagonal'_apply_eq X i a b).symm
   · rw [Matrix.blockDiagonal'_apply_ne X _ _ h]
-    change (∑ c, (if (⟨i, a⟩, ⟨j, b⟩) =
-      ((matchingEndpointEmbedding ν) c) then (1 : ℂ) else 0) * X c.1 c.2.1 c.2.2) = 0
-    apply Finset.sum_eq_zero
-    intro c _
-    have hc : (⟨i, a⟩, ⟨j, b⟩) ≠ matchingEndpointEmbedding ν c := by
-      intro he
-      have hi : i = c.1 := congrArg (fun r => r.1.1) he
-      have hj : j = c.1 := congrArg (fun r => r.2.1) he
-      exact h (hi.trans hj.symm)
-    simp only [hc, ↓reduceIte, zero_mul]
+    refine Matrix.coordinateInclusion_mulVec_eq_zero_of_notMem_range
+      (matchingEndpointEmbedding ν) _ _ ?_
+    rintro ⟨c, hc⟩
+    exact h ((congrArg (fun r => r.1.1) hc).symm.trans (congrArg (fun r => r.2.1) hc))
 
 variable (μ : I → Type*) [∀ i, Fintype (μ i)] [∀ i, DecidableEq (μ i)]
 
@@ -232,7 +226,7 @@ private def virtualCopyEmbedding : (Σ i, ν i) ↪ (Σ i, ν i × μ i) where
 private noncomputable def pairCopyInclusion :
     Matrix ((Σ i, ν i × μ i) × (Σ i, ν i × μ i))
       ((Σ i, ν i) × (Σ i, ν i)) ℂ :=
-  endpointEmbeddingMatrix ((virtualCopyEmbedding ν μ).prodMap (virtualCopyEmbedding ν μ))
+  Matrix.coordinateInclusion ((virtualCopyEmbedding ν μ).prodMap (virtualCopyEmbedding ν μ))
 /-- The matching-sector multiplicity-restoring map has a genuine full-domain
 physical isometry extension, with unchanged action on all supported vectors
 and on the actual weighted block matrices. Source: SCP10, Section 7,
@@ -254,7 +248,7 @@ theorem exists_isIsometry_fullMultiplicityBondMap_extension :
   let R := pairCopyInclusion ν μ
   have hE : E.conjTranspose * E = 1 := blockBondInclusion_isIsometry ν
   have hR : R.conjTranspose * R = 1 :=
-    endpointEmbeddingMatrix_isIsometry
+    Matrix.coordinateInclusion_isometry
       ((virtualCopyEmbedding ν μ).prodMap (virtualCopyEmbedding ν μ))
   have hFE : (F * E).conjTranspose * (F * E) = 1 := by
     rw [Matrix.conjTranspose_mul]

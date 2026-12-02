@@ -3,29 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Vandermonde
 import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
 import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
 import TNLean.MPS.FundamentalTheorem.Sectors.FundamentalCoord
 
 /-!
-# Finite-range power-sum comparison and normalized BNT matching
+# Single-witness power-sum comparison and normalized BNT matching
 
 Closes the proportional and equal-MPV comparison on line-246 normalized
-basis-of-normal-tensors (BNT) canonical forms using finite-range power-sum
-identities and weight-modulus rigidity, without convergence or nonzero-limit
-hypotheses.
+basis-of-normal-tensors (BNT) canonical forms by combining fixed-length
+coefficient extraction, `MPSTensor.matched_sector_weight_equiv`, and
+weight-modulus rigidity, without convergence or nonzero-limit hypotheses.
 
 ## Main results
 
-* `MPSTensor.matched_sector_weight_equiv_of_finite_range`,
-  `MPSTensor.SectorBNTCopyWeightMatching.of_finite_range_coeff_identity`:
-  copy-weight matching over `1 ≤ N ≤ max (P.copies j₀) (Q.copies k₀)`
-  (arXiv:1606.00608, Appendix A, lines 1155--1163 and 1184--1188).
-* `MPSTensor.matched_sector_weight_equiv_of_shifted_finite_range`,
-  `MPSTensor.SectorBNTCopyWeightMatching.of_shifted_finite_range_coeff_identity`:
-  copy-weight matching over `N₀ + 1 ≤ N ≤ N₀ + P.copies j₀ + Q.copies k₀`
-  past any linear-independence threshold `N₀`.
 * `MPSTensor.single_length_coeff_identity_of_linearIndependent`,
   `MPSTensor.single_witness_weight_pow_eq_of_copies_eq_one`: fixed-length
   coefficient extraction and the one-copy (`copies = 1`) root-of-unity weight
@@ -38,9 +29,10 @@ hypotheses.
   `MPSTensor.normalized_bnt_geometric_proportional_comparison`,
   `MPSTensor.normalized_bnt_geometric_proportional_comparison_afterBlocking`,
   `MPSTensor.normalized_bnt_equal_comparison_afterBlocking`: two-sided line-246
-  normalized comparisons after common blocking, forcing `m_A = m_B` and a
-  global unitary gauge `U * P.toTensor i * Uᴴ = Q.toTensor i` under
-  `SameMPV₂Pos A B`.
+  normalized comparisons after common blocking, calling
+  `MPSTensor.matched_sector_weight_equiv` directly for copy-weight matching
+  and forcing `m_A = m_B` and a global unitary gauge
+  `U * P.toTensor i * Uᴴ = Q.toTensor i` under `SameMPV₂Pos A B`.
 
 **Local fix (nonzero coefficients):** `SectorDecomposition` retains only nonzero
 copy weights; see
@@ -61,204 +53,6 @@ open scoped Matrix BigOperators
 open Filter Topology
 
 namespace MPSTensor
-
-section FiniteRangePowerSum
-
-variable {α : Type*}
-
-/-- Equal power sums of two finite nonzero complex families across `m + n`
-consecutive shifted exponents `N₀ + 1 ≤ N ≤ N₀ + m + n` force their weight
-multisets to coincide via a Vandermonde system on the `q ≤ m + n` distinct
-nonzero values (arXiv:1606.00608, Appendix A, lines 1155--1163). -/
-private lemma multiset_eq_of_shifted_finite_range_sum_pow_eq
-    {m n : ℕ} (a : Fin m → ℂ) (b : Fin n → ℂ)
-    (ha : ∀ i, a i ≠ 0) (hb : ∀ j, b j ≠ 0) (N₀ : ℕ)
-    (hPow : ∀ N : ℕ, N₀ + 1 ≤ N → N ≤ N₀ + m + n →
-      (∑ i : Fin m, a i ^ N) = ∑ j : Fin n, b j ^ N) :
-    (Finset.univ : Finset (Fin m)).val.map a =
-      (Finset.univ : Finset (Fin n)).val.map b := by
-  classical
-  set Λ : Multiset ℂ := (Finset.univ : Finset (Fin m)).val.map a with hΛ
-  set Λ' : Multiset ℂ := (Finset.univ : Finset (Fin n)).val.map b with hΛ'
-  set S : Finset ℂ := Λ.toFinset ∪ Λ'.toFinset with hS
-  have hScard : S.card ≤ m + n := by
-    calc S.card ≤ Λ.toFinset.card + Λ'.toFinset.card := Finset.card_union_le _ _
-      _ ≤ Λ.card + Λ'.card :=
-        Nat.add_le_add (Multiset.toFinset_card_le Λ) (Multiset.toFinset_card_le Λ')
-      _ = m + n := by simp [hΛ, hΛ']
-  have hx0 : ∀ x ∈ S, x ≠ 0 := by
-    intro x hx h0; subst h0
-    rcases Finset.mem_union.mp hx with hx | hx
-    · rcases Multiset.mem_map.mp (Multiset.mem_toFinset.mp hx) with ⟨i, -, hi⟩; exact ha i hi
-    · rcases Multiset.mem_map.mp (Multiset.mem_toFinset.mp hx) with ⟨j, -, hj⟩; exact hb j hj
-  have hSumOver : ∀ (M : Multiset ℂ), M.toFinset ⊆ S → ∀ N : ℕ,
-      (M.map (· ^ N)).sum = ∑ x ∈ S, (M.count x : ℂ) * x ^ N := fun M hsub N => by
-    rw [Finset.sum_multiset_map_count M (fun x => x ^ N), ← Finset.sum_subset hsub]
-    · exact Finset.sum_congr rfl fun x _ => by rw [nsmul_eq_mul]
-    · intro x _ hx
-      rw [Multiset.count_eq_zero_of_notMem fun hm => hx (Multiset.mem_toFinset.mpr hm)]; simp
-  set diff : ℂ → ℂ := fun x => (Λ.count x : ℂ) - (Λ'.count x : ℂ) with hdiff
-  have hDiffZero : ∀ N : ℕ, N₀ + 1 ≤ N → N ≤ N₀ + m + n → ∑ x ∈ S, diff x * x ^ N = 0 := by
-    intro N hN1 hN2
-    have hsplit : ∑ x ∈ S, diff x * x ^ N =
-        (∑ x ∈ S, (Λ.count x : ℂ) * x ^ N) - ∑ x ∈ S, (Λ'.count x : ℂ) * x ^ N := by
-      rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun x _ => by rw [hdiff]; ring
-    rw [hsplit, ← hSumOver Λ Finset.subset_union_left N,
-      ← hSumOver Λ' Finset.subset_union_right N, hΛ, hΛ', Multiset.map_map, Multiset.map_map]
-    change (∑ i : Fin m, a i ^ N) - (∑ j : Fin n, b j ^ N) = 0
-    rw [hPow N hN1 hN2, sub_self]
-  set q := Fintype.card {x // x ∈ S} with hq
-  have hq_le : q ≤ m + n := by simpa [hq, Fintype.card_coe] using hScard
-  set eqv : {x // x ∈ S} ≃ Fin q := Fintype.equivFin {x // x ∈ S}
-  set e : Fin q → ℂ := fun j => (eqv.symm j : ℂ) with he
-  have he_inj : Function.Injective e := fun _ _ h => eqv.symm.injective (Subtype.ext h)
-  set v : Fin q → ℂ := fun j => diff (e j) * (e j) ^ (N₀ + 1) with hv
-  have hvzero : v = 0 := Matrix.eq_zero_of_forall_pow_sum_mul_pow_eq_zero he_inj fun i => by
-    have hcomp : ∑ j : Fin q, v j * (e j) ^ (i : ℕ) =
-        ∑ j : Fin q, diff (e j) * (e j) ^ (N₀ + 1 + i) :=
-      Finset.sum_congr rfl fun j _ => by rw [hv]; ring
-    rw [hcomp]; simp only [he]
-    rw [Equiv.sum_comp eqv.symm
-      (fun y : {x // x ∈ S} => diff (y : ℂ) * (y : ℂ) ^ (N₀ + 1 + i))]
-    have hsum := Finset.sum_attach S (fun x => diff x * x ^ (N₀ + 1 + i))
-    exact (by simpa using hsum : _ = _).trans
-      (hDiffZero (N₀ + 1 + i) (by omega) (by have hi := i.isLt; omega))
-  have hdiff0 : ∀ x ∈ S, diff x = 0 := fun x hx => by
-    let j : Fin q := eqv ⟨x, hx⟩
-    have hj : e j = x := by simp [he, j]
-    have hvj : v j = 0 := by rw [hvzero]; rfl
-    simp only [hv, hj] at hvj
-    exact (mul_eq_zero.mp hvj).resolve_right (pow_ne_zero (N₀ + 1) (hx0 x hx))
-  ext x
-  by_cases hxS : x ∈ S
-  · have hcast : (Λ.count x : ℂ) = (Λ'.count x : ℂ) := sub_eq_zero.mp (hdiff0 x hxS)
-    exact_mod_cast hcast
-  · rw [Multiset.count_eq_zero_of_notMem fun h =>
-        hxS (Finset.mem_union_left _ (Multiset.mem_toFinset.mpr h)),
-      Multiset.count_eq_zero_of_notMem fun h =>
-        hxS (Finset.mem_union_right _ (Multiset.mem_toFinset.mpr h))]
-
-/-- Convert equality of matched-sector weight multisets into an explicit copy
-bijection satisfying `Q.weight k₀ (τ q) = ζ⁻¹ * P.weight j₀ q`. -/
-private lemma matched_sector_weight_equiv_of_multiset_eq [Finite α]
-    {P Q : SectorDecomposition α}
-    (j₀ : Fin P.basisCount) (k₀ : Fin Q.basisCount) (ζ : ℂ) (hζ : ζ ≠ 0)
-    (hMult : (Finset.univ : Finset (Fin (P.copies j₀))).val.map (P.weight j₀) =
-      (Finset.univ : Finset (Fin (Q.copies k₀))).val.map (fun q => ζ * Q.weight k₀ q)) :
-    ∃ (_hCopies : P.copies j₀ = Q.copies k₀)
-      (τ : Fin (P.copies j₀) ≃ Fin (Q.copies k₀)),
-      ∀ q : Fin (P.copies j₀), Q.weight k₀ (τ q) = ζ⁻¹ * P.weight j₀ q := by
-  refine matched_sector_weight_equiv (P := P) (Q := Q) j₀ k₀ ζ hζ (N₀ := 0) fun N _ => ?_
-  have hP : P.coeff N j₀ =
-      (((Finset.univ : Finset (Fin (P.copies j₀))).val.map (P.weight j₀)).map (· ^ N)).sum := by
-    rw [P.coeff_eq_sum_weight_pow, Multiset.map_map]; rfl
-  have hQ : ζ ^ N * Q.coeff N k₀ =
-      (((Finset.univ : Finset (Fin (Q.copies k₀))).val.map
-        (fun q => ζ * Q.weight k₀ q)).map (· ^ N)).sum := by
-    rw [Q.coeff_eq_sum_weight_pow, Finset.mul_sum, Multiset.map_map]
-    change ∑ q : Fin (Q.copies k₀), ζ ^ N * Q.weight k₀ q ^ N =
-      ∑ q : Fin (Q.copies k₀), (ζ * Q.weight k₀ q) ^ N
-    exact Finset.sum_congr rfl fun q _ => (mul_pow ζ (Q.weight k₀ q) N).symm
-  rw [hP, hQ, hMult]
-
-/-- Rewrite `P.coeff N j₀ = ζ^N * Q.coeff N k₀` as equality of power sums. -/
-private lemma sum_weight_pow_eq_of_coeff_eq
-    {P Q : SectorDecomposition α}
-    (j₀ : Fin P.basisCount) (k₀ : Fin Q.basisCount) (ζ : ℂ) {N : ℕ}
-    (hN : P.coeff N j₀ = ζ ^ N * Q.coeff N k₀) :
-    (∑ q : Fin (P.copies j₀), P.weight j₀ q ^ N) =
-      ∑ q : Fin (Q.copies k₀), (ζ * Q.weight k₀ q) ^ N := by
-  rw [← P.coeff_eq_sum_weight_pow, hN, Q.coeff_eq_sum_weight_pow, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun q _ => (mul_pow ζ (Q.weight k₀ q) N).symm
-
-/-- **Unshifted finite-range power-sum copy-weight matching.**
-
-If `P.coeff N j₀ = ζ^N * Q.coeff N k₀` for `1 ≤ N ≤ max (P.copies j₀) (Q.copies k₀)`
-with `ζ ≠ 0`, then `P.copies j₀ = Q.copies k₀` and a copy bijection
-`τ : Fin (P.copies j₀) ≃ Fin (Q.copies k₀)` satisfies
-`Q.weight k₀ (τ q) = ζ⁻¹ * P.weight j₀ q` (arXiv:1606.00608, Appendix A,
-lines 1155--1163 and 1184--1188;
-`docs/paper-gaps/cpsv16_cf_normalization_and_proportional_comparison.tex`). -/
-theorem matched_sector_weight_equiv_of_finite_range [Finite α]
-    {P Q : SectorDecomposition α}
-    (j₀ : Fin P.basisCount) (k₀ : Fin Q.basisCount) (ζ : ℂ) (hζ : ζ ≠ 0)
-    (hCoeff : ∀ N : ℕ, 1 ≤ N → N ≤ max (P.copies j₀) (Q.copies k₀) →
-      P.coeff N j₀ = ζ ^ N * Q.coeff N k₀) :
-    ∃ (_hCopies : P.copies j₀ = Q.copies k₀)
-      (τ : Fin (P.copies j₀) ≃ Fin (Q.copies k₀)),
-      ∀ q : Fin (P.copies j₀), Q.weight k₀ (τ q) = ζ⁻¹ * P.weight j₀ q :=
-  matched_sector_weight_equiv_of_multiset_eq j₀ k₀ ζ hζ
-    (Matrix.sum_pow_eq_implies_card_eq_and_multiset_eq_of_le_max_card
-      (P.copies j₀) (Q.copies k₀) (P.weight j₀) (fun q => ζ * Q.weight k₀ q)
-      (P.weight_ne_zero j₀) (fun q => mul_ne_zero hζ (Q.weight_ne_zero k₀ q))
-      (fun N hN1 hN2 => sum_weight_pow_eq_of_coeff_eq j₀ k₀ ζ (hCoeff N hN1 hN2))).2
-
-/-- **Shifted finite-range power-sum copy-weight matching.**
-
-If `P.coeff N j₀ = ζ^N * Q.coeff N k₀` across `P.copies j₀ + Q.copies k₀`
-consecutive witness lengths `N₀ + 1 ≤ N ≤ N₀ + P.copies j₀ + Q.copies k₀` past
-any threshold `N₀`, with `ζ ≠ 0`, then `P.copies j₀ = Q.copies k₀` and a copy
-bijection `τ : Fin (P.copies j₀) ≃ Fin (Q.copies k₀)` satisfies
-`Q.weight k₀ (τ q) = ζ⁻¹ * P.weight j₀ q`.  No convergence or nonzero-limit
-hypothesis is needed; when `N₀ ≥ 1`, `m + n` consecutive lengths is sharp
-(e.g. `1^2 = (-1)^2` at `N = 2 = 1 + max 1 1`).  Source: arXiv:1606.00608,
-Appendix A, lines 1155--1163 and 1184--1188;
-`docs/paper-gaps/cpsv16_cf_normalization_and_proportional_comparison.tex`. -/
-theorem matched_sector_weight_equiv_of_shifted_finite_range [Finite α]
-    {P Q : SectorDecomposition α}
-    (j₀ : Fin P.basisCount) (k₀ : Fin Q.basisCount) (ζ : ℂ) (hζ : ζ ≠ 0) (N₀ : ℕ)
-    (hCoeff : ∀ N : ℕ, N₀ + 1 ≤ N → N ≤ N₀ + P.copies j₀ + Q.copies k₀ →
-      P.coeff N j₀ = ζ ^ N * Q.coeff N k₀) :
-    ∃ (_hCopies : P.copies j₀ = Q.copies k₀)
-      (τ : Fin (P.copies j₀) ≃ Fin (Q.copies k₀)),
-      ∀ q : Fin (P.copies j₀), Q.weight k₀ (τ q) = ζ⁻¹ * P.weight j₀ q :=
-  matched_sector_weight_equiv_of_multiset_eq j₀ k₀ ζ hζ
-    (multiset_eq_of_shifted_finite_range_sum_pow_eq
-      (P.weight j₀) (fun q => ζ * Q.weight k₀ q)
-      (P.weight_ne_zero j₀) (fun q => mul_ne_zero hζ (Q.weight_ne_zero k₀ q)) N₀
-      (fun N hN1 hN2 => sum_weight_pow_eq_of_coeff_eq j₀ k₀ ζ (hCoeff N hN1 hN2)))
-
-/-- **Copy-weight matching from unshifted finite-range power sums**
-(`1 ≤ N ≤ max (P.copies (β k)) (Q.copies k)`; arXiv:1606.00608, Appendix A,
-lines 1155--1163 and 1188). -/
-noncomputable def SectorBNTCopyWeightMatching.of_finite_range_coeff_identity
-    {d : ℕ} {P Q : SectorDecomposition (Fin d)}
-    (β : Fin Q.basisCount ≃ Fin P.basisCount) (ζ : Fin Q.basisCount → ℂ)
-    (hζ_ne : ∀ k : Fin Q.basisCount, ζ k ≠ 0)
-    (hCoeff : ∀ k : Fin Q.basisCount, ∀ N : ℕ, 1 ≤ N →
-      N ≤ max (P.copies (β k)) (Q.copies k) →
-      P.coeff N (β k) = (ζ k) ^ N * Q.coeff N k) :
-    SectorBNTCopyWeightMatching (P := P) (Q := Q) β ζ := by
-  classical
-  have hData := fun k =>
-    matched_sector_weight_equiv_of_finite_range (β k) k (ζ k) (hζ_ne k) (hCoeff k)
-  exact ⟨fun k => (hData k).choose_spec.choose.symm, fun k q => by
-    simpa using (hData k).choose_spec.choose_spec ((hData k).choose_spec.choose.symm q)⟩
-
-/-- **Copy-weight matching from shifted finite-range power sums**
-(`N₀ + 1 ≤ N ≤ N₀ + P.copies (β k) + Q.copies k`; arXiv:1606.00608, Appendix A,
-lines 1155--1163 and 1188;
-`docs/paper-gaps/cpsv16_cf_normalization_and_proportional_comparison.tex`). -/
-noncomputable def SectorBNTCopyWeightMatching.of_shifted_finite_range_coeff_identity
-    {d : ℕ} {P Q : SectorDecomposition (Fin d)}
-    (β : Fin Q.basisCount ≃ Fin P.basisCount) (ζ : Fin Q.basisCount → ℂ)
-    (hζ_ne : ∀ k : Fin Q.basisCount, ζ k ≠ 0)
-    (hCoeff : ∀ k : Fin Q.basisCount, ∃ N₀ : ℕ, ∀ N : ℕ, N₀ + 1 ≤ N →
-      N ≤ N₀ + P.copies (β k) + Q.copies k →
-      P.coeff N (β k) = (ζ k) ^ N * Q.coeff N k) :
-    SectorBNTCopyWeightMatching (P := P) (Q := Q) β ζ := by
-  classical
-  have hData : ∀ k : Fin Q.basisCount,
-      ∃ (_hCopies : P.copies (β k) = Q.copies k)
-        (τ : Fin (P.copies (β k)) ≃ Fin (Q.copies k)),
-        ∀ q : Fin (P.copies (β k)), Q.weight k (τ q) = (ζ k)⁻¹ * P.weight (β k) q :=
-    fun k => by
-      obtain ⟨N₀, hN₀⟩ := hCoeff k
-      exact matched_sector_weight_equiv_of_shifted_finite_range (β k) k (ζ k) (hζ_ne k) N₀ hN₀
-  exact ⟨fun k => (hData k).choose_spec.choose.symm, fun k q => by
-    simpa using (hData k).choose_spec.choose_spec ((hData k).choose_spec.choose.symm q)⟩
-
-end FiniteRangePowerSum
 
 section SingleWitnessComparison
 
@@ -653,7 +447,7 @@ theorem normalized_bnt_proportional_comparison_afterBlocking
 
 Given line-246 normalized left-canonical BNT decompositions `P, Q` with scales
 `m_A, m_B > 0` satisfying `m_A^N V^(N)(P) = c^N m_B^N V^(N)(Q)` eventually
-(`c ≠ 0`), shifted finite-range power-sum comparison matches copy multiplicities
+(`c ≠ 0`), `MPSTensor.matched_sector_weight_equiv` matches copy multiplicities
 and weights up to `γ = c * m_B / m_A`, and line-246 normalization forces
 `m_A = ‖c‖ * m_B` (arXiv:1606.00608, line 246 and Appendix A, lines 1155--1199;
 `docs/paper-gaps/cpsv16_cf_normalization_and_proportional_comparison.tex`). -/
@@ -701,8 +495,8 @@ theorem normalized_bnt_geometric_proportional_comparison
         (τ : Fin (Q.copies k) ≃ Fin (P.copies (β k))),
         ∀ q : Fin (Q.copies k), Q.weight k q = (γ * ζ k)⁻¹ * P.weight (β k) (τ q) := fun k => by
     have hγζ_ne : γ * ζ k ≠ 0 := mul_ne_zero hγ_ne (Complex.ne_zero_of_norm_eq_one (hζ k))
-    obtain ⟨hCopies, τ', hτ'⟩ := matched_sector_weight_equiv_of_shifted_finite_range
-      (β k) k (γ * ζ k) hγζ_ne (max N₁ N₂) fun N hNlo _ => by
+    obtain ⟨hCopies, τ', hτ'⟩ := matched_sector_weight_equiv
+      (β k) k (γ * ζ k) hγζ_ne (N₀ := max N₁ N₂) fun N hN => by
         simpa [mul_pow] using single_length_coeff_identity_of_linearIndependent β ζ N (γ ^ N)
           (hN₂ N (by omega)) (hN₁ N (by omega)) (fun l σ => hMpv l N σ) k
     exact ⟨hCopies, τ'.symm, fun q => by simpa using hτ' (τ'.symm q)⟩

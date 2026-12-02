@@ -19,6 +19,8 @@ import TNLean.MPS.MPDO.Entropy
 import TNLean.MPS.MPDO.Fusion
 import TNLean.MPS.MPDO.GaugeInvariantSubspace
 import TNLean.MPS.MPDO.GaussProjectorCommutation
+import TNLean.MPS.MPDO.GaussProjectorCommutationTwo
+import TNLean.MPS.MPDO.GaussProjectorCommutationTwoCounterexamples
 import TNLean.MPS.MPDO.GaussProjectorPlacement
 import TNLean.MPS.MPDO.MPOAction
 import TNLean.MPS.MPDO.PhysicalSector

@@ -31,16 +31,20 @@ boundary of the formalization.  It records the oriented local Hilbert space,
 the multiplication convention, the hypotheses used by the three-defect
 calculation, the completed formalization of Proposition~\paperref{fbc25}{prop:comm_proj}
 for periodic chains of length $L\geq 3$ together with the $U(1)$ versus
-$\mathbb C^\times$ phase-gauge equivalence, and the remaining open boundary
-(the raw-MPU tensor derivation $F=\omega$ of
-Appendix~\paperref{fbc25}{app:associativity} and the wrapped $L=2$ chain).
+$\mathbb C^\times$ phase-gauge equivalence, the complete analysis of the
+wrapped $L=2$ periodic chain (forward sufficiency for all $L\geq 2$ and three
+counterexamples refuting the $L\geq 3$ commuting-projector converses, the
+wrapped eight-associator converse, and the unrestricted unitary phase-regauging
+converse in $H^3$ at $L=2$), and the
+sole remaining open boundary (the raw-MPU tensor derivation $F=\omega$ of
+Appendix~\paperref{fbc25}{app:associativity}, left to QCALean).
 The Seifnashri line ranges below refer to
 \emph{Lieb-Schultz-Mattis anomalies as obstructions to gauging
 (non-on-site) symmetries},
 \href{https://arxiv.org/abs/2308.05151v3}{arXiv:2308.05151v3}, source file
 \path{LSMcocycle.tex}.  This version is distributed under the arXiv
 non-exclusive distribution license 1.0.
-The formalization prerequisite is tracked by \ghissue{7339}.
+The formalization prerequisite was tracked by \ghissue{7339}.
 
 \section{Oriented local Hilbert space}
 
@@ -277,8 +281,7 @@ algebraic comparison $H^3(G,U(1))\simeq H^3(G,\mathbb C^\times)$ establishes
 that a normalized unit-modulus three-defect associator is trivialized by a
 unitary phase regauging (normalized or unrestricted, when all three identity
 axes of $F$ are normalized) if and only if $[F]=0$ in
-$H^3(G,\mathbb C^\times)$, equivalently $[F]=0$ in $H^3(G,U(1))$.
-\footnote{Formal declarations: \leanid{groupCohomology.IsMulCoboundary₃},
+$H^3(G,\mathbb C^\times)$, equivalently $[F]=0$ in $H^3(G,U(1))$.\footnote{Formal declarations: \leanid{groupCohomology.IsMulCoboundary₃},
 \leanid{ScalarCohomology.IsNormalized₃}, \leanid{groupCohomology.H3}, and
 \leanid{groupCohomology.H3π} in the QICLean module
 \path{QICLean/Algebra/Cohomology/ScalarThreeCocycle.lean}; the degree-three
@@ -309,26 +312,105 @@ load-bearing overlap is the adjacent pair $P_j,P_{j-1}$.
 
 The adjacent calculation uses three distinct matter sites
 $j-1,j,j+1$ and three distinct gauge links from $(j-2,j-1)$ through
-$(j,j+1)$.  Thus $L\geq3$ is the natural stable finite-periodic convention.
+$(j,j+1)$.  Thus $L\geq3$ (written $N$ in the formalization) is the natural stable finite-periodic convention.
 For $L=3$, the two endpoint names $j-2$ and $j+1$ coincide, but the three
 matter factors and three oriented link factors used by the operators remain
-distinct; every pair of different projectors is adjacent.  For $L=2$, the
-three-link sector expansion identifies gauge factors and is not the cited
-calculation.  The papers do not separately verify this wrapped case.
-Consequently, a theorem restricted to $L\geq3$ does not by itself formalize an
-unqualified all-length reading that includes $L=2$; that case requires a
-separate calculation.
+distinct; every pair of different projectors is adjacent.  For $L=2$, the two placed projectors $P_0$ and $P_1$ act on the same two matter
+sites and share both gauge links: $P_0$ places the local kernel on $(0,1)$,
+while $P_1$ places it on the site-swapped window $(1,0)$.  Writing
+$\widetilde A_{u',u}=A_{u'\circ\tau,\,u\circ\tau}$ for conjugation of a
+two-site matter operator $A$ by the site swap $\tau(0)=1$, $\tau(1)=0$,
+expanding $|G|^2P_1P_0$ and $|G|^2P_0P_1$ in gauge sectors shows that
+$P_1P_0=P_0P_1$ holds if and only if, for all $h_0,h_1,g_0,g_1\in G$, the
+conjugator sums
+\begin{align}
+    M^{(2)}_{10}(h_0,h_1;g_0,g_1)
+        &=\sum_{\substack{k_0\in G\\ k_0^{-1}(g_0g_1)k_0=h_1h_0}}
+          \widetilde{\lambda^{h_1,h_0}_{k_0^{-1}g_0g_1,\,k_0}}\,
+          \lambda^{k_0,\,k_0^{-1}g_0g_1}_{g_0,g_1},
+    \label{eq:fbc25_gauss_wrapped_sector_rl}\\
+    M^{(2)}_{01}(h_0,h_1;g_0,g_1)
+        &=\sum_{\substack{l_1\in G\\ l_1(h_0h_1)l_1^{-1}=g_1g_0}}
+          \lambda^{h_0,h_1}_{h_0h_1l_1^{-1},\,l_1}\,
+          \widetilde{\lambda^{l_1,\,h_0h_1l_1^{-1}}_{g_1,g_0}}
+    \label{eq:fbc25_gauss_wrapped_sector_lr}
+\end{align}
+coincide.  The bijection $e(k_0)=g_0^{-1}k_0h_1$ pairs each valid $k_0$ in
+Eq.~\ref{eq:fbc25_gauss_wrapped_sector_rl} (with $k_1=k_0^{-1}g_0g_1$) with a
+valid $l_1=e(k_0)$ in Eq.~\ref{eq:fbc25_gauss_wrapped_sector_lr} (with
+$l_0=h_0h_1l_1^{-1}$).  Closing the outer matter leg of a three-site operator
+relates each summand to two three-site adjacent blocks:
+$(\widetilde B A)_{u',u}=\sum_x((\Id_0\otimes B)(A\otimes\Id_2))_{(x,u'_1,u'_0),(u_0,u_1,x)}$,
+the left-right trace swap
+$\sum_x((C\otimes\Id_2)(\Id_0\otimes D))_{(x,u'_1,u'_0),(u_0,u_1,x)}
+=\sum_y((D\otimes\Id_2)(\Id_0\otimes C))_{(y,u'_0,u'_1),(u_1,u_0,y)}$, and
+$(E\widetilde K)_{u',u}=\sum_y((\Id_0\otimes E)(K\otimes\Id_2))_{(y,u'_0,u'_1),(u_1,u_0,y)}$.
+Consequently, three-site adjacent commutation implies $L=2$ commutation
+unconditionally (without an associator or $d>0$ hypothesis), extending every
+forward sufficiency implication from $L\geq 3$ to all $L\geq 2$.  Under
+Eq.~\ref{eq:fbc25_gauss_three_defect_associator}, the same trace-closing chain
+yields the exact term-by-term eight-associator identity
+\begin{align}
+    &F(g_0,g_1,k_0)\,F(k_0,h_1,h_0)\,F(l_1,l_0,l_1)\,F(g_1,k_0,h_1)\,
+      \widetilde{\lambda^{h_1,h_0}_{k_1,k_0}}\,\lambda^{k_0,k_1}_{g_0,g_1}
+        \nonumber\\
+    &\qquad=F(k_0,k_1,k_0)\,F(g_0,l_1,h_0)\,F(g_1,g_0,l_1)\,F(l_1,h_0,h_1)\,
+      \lambda^{h_0,h_1}_{l_0,l_1}\,
+      \widetilde{\lambda^{l_1,l_0}_{g_1,g_0}},
+    \label{eq:fbc25_gauss_wrapped_eight_f}
+\end{align}
+so equality of the two four-fold $F$-products for all valid
+$(h_0,h_1,g_0,g_1,k_0)$ suffices for $L=2$ commutation when $d>0$.
+
+In the reverse direction, the $L\geq 3$ commuting-projector converses
+(three-site commutation, Seifnashri's ratio, and $F=1$), the converse of the
+wrapped eight-associator sufficiency criterion in
+Eq.~\ref{eq:fbc25_gauss_wrapped_eight_f}, and the unrestricted unitary
+phase-regauging converse in $H^3$ all fail at $L=2$ (making $L\geq 3$ sharp
+for those equivalences, while leaving the normalized phase-regauging converse
+open for general finite groups and satisfied on the $\mathbb Z/2\mathbb Z$
+Levin--Gu family below):
+\begin{enumerate}
+    \item For $G=\mathbb Z/3\mathbb Z$ and $d=1$, the symmetric normalized
+    two-cochain $r(1,1)=-1$ ($1$ elsewhere) defines scalar unitaries
+    $R_{a,b}=r(a,b)\Id$ with $R_{e,x}=R_{x,e}=\Id$ and normalized $3$-cocycle
+    $F=\delta r$.  Symmetry forces $P_1=P_0$ at $L=2$, yet
+    $F(1,1,2)=-1\neq 1$ and the projectors fail to commute for every
+    $L\geq 3$.
+
+    \item For $G=\mathbb Z/4\mathbb Z$ and $d=1$, the normalized two-cochain
+    $r(2,1)=-1$ ($1$ elsewhere) satisfies $M^{(2)}_{10}=M^{(2)}_{01}$ on all
+    matching flux sectors (the conjugator sum vanishes as $1-1-1+1=0$ in total
+    flux sector $3$, and all factors equal $1$ otherwise), so the $L=2$
+    projectors commute even though the term-by-term four-fold $F$-product
+    equality in Eq.~\ref{eq:fbc25_gauss_wrapped_eight_f} fails at
+    $(h_0,h_1;g_0,g_1)=(0,3;0,3)$, $k_0=1$ ($1\neq-1$).
+
+    \item For $G=\mathbb Z/2\mathbb Z=\{0,1\}$ and $d=2$, the Levin--Gu
+    signed-permutation unitaries $R_{0,0}=R_{0,1}=\Id_4$,
+    $R_{1,0}=(X\otimes\Id_2)\operatorname{diag}(1,-1,1,1)$,
+    $R_{1,1}=(X\otimes\Id_2)\operatorname{diag}(1,1,-1,1)$ (with
+    $X=\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)$) obey
+    $R_{e,x}=\Id$ and have normalized anomalous $3$-cocycle $F(1,1,1)=-1$
+    ($1$ elsewhere), which is not a $\mathbb C^\times$-coboundary.  At $L=2$,
+    commutation fails un-regauged and under every normalized unitary phase
+    regauging $\beta(e,g)=\beta(g,e)=1$, yet the unrestricted phase regauging
+    $\beta(1,0)=(1+i)/\sqrt{2}$ ($1$ elsewhere) yields $F'(1,1,0)=i$,
+    $F'(1,1,1)=-i$ ($1$ elsewhere), which satisfies the four-fold $F$-product
+    equality in Eq.~\ref{eq:fbc25_gauss_wrapped_eight_f} and therefore produces
+    commuting projectors at $L=2$.
+\end{enumerate}
 
 The oriented local Gauss-law representation
 (Eq.~\ref{eq:fbc25_gauss_local_representation}), its local projector
 (Eq.~\ref{eq:fbc25_gauss_projector}), its cyclic two-site placement on any
-periodic chain of length $N\geq 2$, and the full $N\geq 3$ commutation
-characterization of Section~4 are now formalized.
-\footnote{Formal declarations: \leanid{GaussLaw.gaussLegAction},
+periodic chain of length $N\geq 2$, the full $N\geq 3$ commutation
+characterization of Section~4, and the complete wrapped $N=2$ characterization
+above are now formalized.\footnote{Formal declarations: \leanid{GaussLaw.gaussLegAction},
 \leanid{GaussLaw.gaussOperator}, and \leanid{GaussLaw.gaussProjector} in the
 QICLean module \path{QICLean/Representation/GaussOperator.lean}; cyclic
 two-site placement \leanid{MPOTensor.placedGaussProjector} in
-\doclink{TNLean/MPS/MPDO/GaussProjectorPlacement}; and the $N\geq 3$
+\doclink{TNLean/MPS/MPDO/GaussProjectorPlacement}; the $N\geq 3$
 commutation and associator theorems
 \leanid{MPOTensor.leftAssociatedFusion},
 \leanid{MPOTensor.rightAssociatedFusion},
@@ -340,11 +422,30 @@ commutation and associator theorems
 \leanid{MPOTensor.commute\_placedGaussProjector\_iff\_associator\_ratio},
 \leanid{MPOTensor.commute\_placedGaussProjector\_iff\_associator\_eq\_one}, and
 \leanid{MPOTensor.commute\_placedGaussProjector\_iff\_associator\_eq\_one\_of\_one\_left}
-in \doclink{TNLean/MPS/MPDO/GaussProjectorCommutation}.}
+in \doclink{TNLean/MPS/MPDO/GaussProjectorCommutation}; the wrapped $N=2$
+sector criterion, trace-closing reduction, eight-associator identity, and
+unified $N\geq 2$ forward theorems
+\leanid{MPOTensor.wrappedSectorBlockRightLeft},
+\leanid{MPOTensor.wrappedSectorBlockLeftRight},
+\leanid{MPOTensor.commute\_placedGaussProjector\_two\_iff\_sectorBlocks},
+\leanid{MPOTensor.wrappedTwoSiteTerm\_associator\_identity},
+\leanid{MPOTensor.commute\_placedGaussProjector\_two\_of\_threeSite},
+\leanid{MPOTensor.commute\_placedGaussProjector\_of\_threeSite},
+\leanid{MPOTensor.commute\_placedGaussProjector\_two\_of\_wrapped\_associator\_ratio},
+\leanid{MPOTensor.commute\_placedGaussProjector\_of\_associator\_ratio},
+\leanid{MPOTensor.commute\_placedGaussProjector\_of\_associator\_eq\_one}, and
+\leanid{MPOTensor.exists\_normalized\_phaseRegauge\_commute\_placedGaussProjector\_of\_isMulCoboundary₃}
+in \doclink{TNLean/MPS/MPDO/GaussProjectorCommutationTwo}; and the three sharp
+$N=2$ counterexamples
+\leanid{MPOTensor.exists\_commute\_placedGaussProjector\_two\_not\_associator\_eq\_one},
+\leanid{MPOTensor.exists\_commute\_placedGaussProjector\_two\_not\_wrapped\_associator\_ratio},
+and
+\leanid{MPOTensor.exists\_anomalous\_phaseRegauge\_commute\_placedGaussProjector\_two}
+in \doclink{TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples}.}
 Disjoint-support commutation on periodic chains is proved directly from cyclic
-window placement, and every adjacent pair embeds into a three-site ring
-window for $N\geq 3$.  The wrapped $L=2$ chain remains outside that
-three-site reduction.
+window placement, every adjacent pair embeds into a three-site ring window for
+$N\geq 3$, and the wrapped $N=2$ chain inherits all forward sufficiency
+implications by trace closing while admitting the three converse failures above.
 
 \section{Existing ownership boundaries and remaining open work}
 
@@ -356,8 +457,7 @@ follows.
     Eq.~\ref{eq:fbc25_gauss_lambda_composition} (\ghissue{7334}), the oriented
     local representation $\mathcal G^j_g$ and projector $P_j$
     (Eqs.~\ref{eq:fbc25_gauss_local_representation}--\ref{eq:fbc25_gauss_projector}),
-    and cyclic placement on periodic chains $N\geq 2$ are formalized.
-    \footnote{Formal declarations:
+    and cyclic placement on periodic chains $N\geq 2$ are formalized.\footnote{Formal declarations:
     \leanid{Matrix.unitaryFactorizationComparison} in QICLean
     \path{QICLean/Algebra/Unitary/UnitaryFactorizationComparison.lean},
     \leanid{GaussLaw.gaussProjector} in
@@ -376,22 +476,34 @@ follows.
     coboundary equivalence
     (Eqs.~\ref{eq:fbc25_gauss_phase_regauge_associator}--\ref{eq:fbc25_gauss_normalized_circle_coboundary})
     giving the full nonanomalous-iff-commuting theorem in both
-    $H^3(G,\mathbb C^\times)$ and $H^3(G,U(1))$ are formalized.
-    \footnote{Formal declarations are in
+    $H^3(G,\mathbb C^\times)$ and $H^3(G,U(1))$ are formalized.\footnote{Formal declarations are in
     \doclink{TNLean/MPS/MPDO/GaussProjectorCommutation}.}
 
-    \item \emph{Open:} The tensor-network derivation of the three-defect
-    associator identity $F=\omega$ in Eq.~\ref{eq:fbc25_gauss_associator_is_omega}
-    from raw MPU fusion tensors (\ghissue{7322}, \ghissue{7336}, and
-    \ghissue{7359}, corresponding to Appendix~\paperref{fbc25}{app:associativity}
-    of Ref.~\cite[lines~6040--6962]{FrancoRubio2025MPUGauging}) remains open.
-    The current commuting-projector theorems assume
-    Eq.~\ref{eq:fbc25_gauss_three_defect_associator} as an explicit hypothesis
-    rather than deriving $F=\omega$ from raw MPU tensors.
+    \item \emph{Open (left to QCALean):} The tensor-network derivation of the
+    three-defect associator identity $F=\omega$ in
+    Eq.~\ref{eq:fbc25_gauss_associator_is_omega} from raw MPU fusion tensors
+    (Appendix~\paperref{fbc25}{app:associativity} of
+    Ref.~\cite[lines~6040--6962]{FrancoRubio2025MPUGauging}) remains
+    unformalized in TNLean and is left to the companion QCALean project per
+    \path{docs/related_libraries.md} (section ``Where they meet TNLean'')
+    rather than tracked by live TNLean issues.  The current commuting-projector
+    theorems assume Eq.~\ref{eq:fbc25_gauss_three_defect_associator} as an
+    explicit hypothesis rather than deriving $F=\omega$ from raw MPU tensors.
 
-    \item \emph{Open:} The wrapped periodic chain of length $L=2$ ($N=2$),
-    where the two placed projectors share both links and the three-link sector
-    expansion of Section~4 does not directly apply, remains unformalized.
+    \item \emph{Resolved:} The wrapped periodic chain of length $L=2$ ($N=2$)
+    is completely analyzed: the exact conjugator-sum sector criterion
+    (Eqs.~\ref{eq:fbc25_gauss_wrapped_sector_rl}--\ref{eq:fbc25_gauss_wrapped_sector_lr}),
+    the unconditional three-site trace-closing reduction extending all forward
+    sufficiency implications from $N\geq 3$ to all $N\geq 2$, the exact
+    wrapped eight-associator identity
+    (Eq.~\ref{eq:fbc25_gauss_wrapped_eight_f}), and three explicit
+    counterexamples ($\mathbb Z/3\mathbb Z$ at $d=1$, $\mathbb Z/4\mathbb Z$ at
+    $d=1$, and anomalous Levin--Gu $\mathbb Z/2\mathbb Z$ at $d=2$) refuting
+    the $N\geq 3$ commuting-projector converses, the wrapped eight-associator
+    converse, and the unrestricted unitary phase-regauging converse in $H^3$ at
+    $N=2$ are formalized.\footnote{Formal declarations are in
+    \doclink{TNLean/MPS/MPDO/GaussProjectorCommutationTwo} and
+    \doclink{TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples}.}
 \end{enumerate}
 
 \section{Conclusion}
@@ -420,13 +532,22 @@ $F$ ($F(e,g,h)=F(g,e,h)=F(g,h,e)=1$, with finiteness of $G$ for the
 group-cohomology formulations).  Without identity-axis normalization, constant
 $R=-1$, $F=-1$ at $d=1$ satisfies
 Eq.~\ref{eq:fbc25_gauss_three_defect_associator} and produces commuting
-projectors even though $F$ is neither pointwise $1$ nor a $3$-cocycle.
+projectors even though $F$ is neither pointwise $1$ nor a $3$-cocycle.  On
+the wrapped chain $N=2$, all forward sufficiency implications extend
+unconditionally from $N\geq 3$ via three-site trace closing, whereas explicit
+normalized $3$-cocycle counterexamples refute the $N\geq 3$ commuting-projector
+converses (three-site commutation, Seifnashri's ratio, and $F=1$), the wrapped
+eight-associator converse, and the unrestricted unitary phase-regauging
+converse in $H^3$, proving that $N\geq 3$ is sharp for those equivalences
+(while leaving the normalized phase-regauging converse open for general finite
+groups and satisfied on the $\mathbb Z/2\mathbb Z$ Levin--Gu family).
 
-This note remains open solely for the two remaining source boundaries:
+This note remains open solely for the remaining raw-MPU tensor boundary:
 deriving Eq.~\ref{eq:fbc25_gauss_associator_is_omega} ($F=\omega$) directly
 from raw MPU fusion tensors in Appendix~\paperref{fbc25}{app:associativity}
-\cite[lines~6040--6962]{FrancoRubio2025MPUGauging}, and separately analyzing
-the wrapped $L=2$ chain.
+\cite[lines~6040--6962]{FrancoRubio2025MPUGauging}, which is unformalized in
+TNLean and left to the companion QCALean project per
+\path{docs/related_libraries.md} (section ``Where they meet TNLean'').
 
 \bibliographystyle{alpha}
 \bibliography{references}

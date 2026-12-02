@@ -132,10 +132,10 @@ The following estimates formalize \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
 
 \begin{lemma}[Telescoping a chain of contractions]
     \label{lem:peps_protocol_telescoping}
-    \lean{TNLean.norm_trajectory_sub_reference_le}
-    \lean{TNLean.norm_trajectory_le}
+    \lean{Matrix.norm_trajectory_sub_reference_le}
+    \lean{Matrix.norm_trajectory_le}
     \leanok
-    For normed spaces $E_t$, linear contractions $S_t\colon E_t\to E_{t+1}$ ($\lVert S_tv\rVert\leq\lVert v\rVert$, $t<n$), and $r_t\in E_t$, the sequence $x_0=r_0$, $x_{t+1}=S_tx_t$ satisfies
+    For $n\in\N$, seminormed spaces $E_t$, linear maps $S_t\colon E_t\to E_{t+1}$ satisfying $\lVert S_tv\rVert\leq\lVert v\rVert$ for all $t<n$ and $v\in E_t$, and vectors $x_t\in E_t$ with $x_{t+1}=S_tx_t$ ($t<n$), one has $\lVert x_n\rVert\leq\lVert x_0\rVert$. For any reference sequence $r_t\in E_t$ with $x_0=r_0$,
     \begin{align}
         \lVert x_n-r_n\rVert & \leq\sum_{t<n}\lVert S_tr_t-r_{t+1}\rVert, &
         \lVert x_n\rVert     & \leq\lVert r_0\rVert.
@@ -148,23 +148,21 @@ The following estimates formalize \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
 
 \begin{lemma}[Error and normalization of the protocol]
     \label{thm:peps_protocol_density}
-    \lean{TNLean.norm_protocol_sub_reference_le}
-    \lean{TNLean.rectangularTraceNorm_protocol_density_sub_le}
-    \lean{TNLean.rectangularTraceNorm_compressed_density_sub_le}
+    \lean{Matrix.norm_protocol_sub_reference_le}
+    \lean{Matrix.rectangularTraceNorm_protocol_density_sub_le}
+    \lean{Matrix.rectangularTraceNorm_compressed_density_sub_le}
     \leanok
-    Let $L\geq1$ and $C_{\rm step},C_{\rm hole}\geq0$. Suppose that in Lemma~\ref{lem:peps_protocol_telescoping} one has $n\leq C_{\rm ch}L^3$, $\lVert r_0\rVert\leq1$, $\lVert S_tr_t-r_{t+1}\rVert\leq C_{\rm step}L^{-20}$ ($t<n$), and $r_n=\Omega\otimes\Xi$ in physical-private coordinates with
+    Let $n,L\in\N$ with $L\geq1$, and let $C_{\rm ch},C_{\rm step},C_{\rm hole}\in\R$ with $C_{\rm step},C_{\rm hole}\geq0$. Suppose that in Lemma~\ref{lem:peps_protocol_telescoping} the spaces $E_t$ are complex, $n\leq C_{\rm ch}L^3$, $\lVert S_tr_t-r_{t+1}\rVert\leq C_{\rm step}L^{-20}$ ($t<n$), and a linear isometry $K\colon E_n\to\mathcal H_{\rm phys}\otimes\mathcal H_{\rm private}$ maps $r_n$ to $\Omega\otimes\Xi$ with $\lVert\Omega\rVert=1$. Then $\Psi=K(x_n)$ satisfies
     \begin{align}
-        \lVert\Omega\rVert                       & =1,    &
-        1-C_{\rm hole}L^{-57}\leq\lVert\Xi\rVert & \leq1.
+        \lVert\Psi-\Omega\otimes\Xi\rVert & \leq C_{\rm ch}C_{\rm step}L^{-17}, \label{eq:peps_protocol_vec_err}
     \end{align}
-    Then $\Psi=x_n$ satisfies $\lVert\Psi\rVert\leq1$ and
+    independently of $C_{\rm hole}$, $\lVert r_0\rVert$, and $\lVert\Xi\rVert$. If in addition $\lVert r_0\rVert\leq1$ and $1-C_{\rm hole}L^{-57}\leq\lVert\Xi\rVert\leq1$, then $\lVert\Psi\rVert\leq1$ and
     \begin{align}
-        \lVert\Psi-\Omega\otimes\Xi\rVert & \leq C_{\rm ch}C_{\rm step}L^{-17}, \label{eq:peps_protocol_vec_err}                  \\
         \big\lVert\Tr_{\rm private}|\Psi\rangle\langle\Psi|
         -|\Omega\rangle\langle\Omega|\big\rVert_1
-                                          & \leq(2C_{\rm ch}C_{\rm step}+2C_{\rm hole})L^{-10}. \label{eq:peps_protocol_dens_err}
+         & \leq(2C_{\rm ch}C_{\rm step}+2C_{\rm hole})L^{-10}. \label{eq:peps_protocol_dens_err}
     \end{align}
-    If moreover $\lVert\sigma-\Tr_{\rm private}|\Psi\rangle\langle\Psi|\rVert_1\leq C_{\rm comp}L^{-5}$, then
+    Under the same additional hypotheses, for any $C_{\rm comp}\in\R$ and any operator $\sigma$ on $\mathcal H_{\rm phys}$ with $\lVert\sigma-\Tr_{\rm private}|\Psi\rangle\langle\Psi|\rVert_1\leq C_{\rm comp}L^{-5}$,
     \begin{align}
         \lVert\sigma-|\Omega\rangle\langle\Omega|\rVert_1
          & \leq(C_{\rm comp}+2C_{\rm ch}C_{\rm step}+2C_{\rm hole})L^{-5}.
@@ -173,14 +171,14 @@ The following estimates formalize \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
 
 \begin{proof}\leanok
     \uses{lem:peps_protocol_telescoping}
-    Lemma~\ref{lem:peps_protocol_telescoping} gives $\lVert\Psi\rVert\le\lVert r_0\rVert\le1$ and $\lVert\Psi-\Omega\otimes\Xi\rVert\le nC_{\rm step}L^{-20}\le C_{\rm ch}C_{\rm step}L^{-17}$. Since $\Tr_{\rm private}|\Omega\otimes\Xi\rangle\langle\Omega\otimes\Xi|=\lVert\Xi\rVert^2|\Omega\rangle\langle\Omega|$ and $1-\lVert\Xi\rVert^2\le 2(1-\lVert\Xi\rVert)\le 2C_{\rm hole}L^{-57}$, contractivity of $\Tr_{\rm private}$ and $L\ge1$ give (\ref{eq:peps_protocol_dens_err}), and the triangle inequality with $\lVert\sigma-\Tr_{\rm private}|\Psi\rangle\langle\Psi|\rVert_1\le C_{\rm comp}L^{-5}$ gives the final bound.
+    Lemma~\ref{lem:peps_protocol_telescoping} and isometry of $K$ give $\lVert\Psi-\Omega\otimes\Xi\rVert=\lVert x_n-r_n\rVert\le nC_{\rm step}L^{-20}\le C_{\rm ch}C_{\rm step}L^{-17}$, and when $\lVert r_0\rVert\le1$, $\lVert\Psi\rVert=\lVert x_n\rVert\le\lVert r_0\rVert\le1$. Since $\Tr_{\rm private}|\Omega\otimes\Xi\rangle\langle\Omega\otimes\Xi|=\lVert\Xi\rVert^2|\Omega\rangle\langle\Omega|$ and $1-\lVert\Xi\rVert^2\le 2(1-\lVert\Xi\rVert)\le 2C_{\rm hole}L^{-57}$, contractivity of $\Tr_{\rm private}$ and $L\ge1$ give (\ref{eq:peps_protocol_dens_err}), and the triangle inequality with $\lVert\sigma-\Tr_{\rm private}|\Psi\rangle\langle\Psi|\rVert_1\le C_{\rm comp}L^{-5}$ gives the final bound.
 \end{proof}
 
 \begin{lemma}[Retained norm and trace of the protocol]
     \label{thm:peps_protocol_retained_norm}
-    \lean{TNLean.protocol_norm_and_trace_deficit_le}
+    \lean{Matrix.protocol_norm_and_trace_deficit_le}
     \leanok
-    Under the hypotheses of Lemma~\ref{thm:peps_protocol_density} (\cite[Section~8.1]{OpenAI2026PolynomialPEPS}), with $\varepsilon = C_{\rm ch}C_{\rm step}L^{-17}$, $\delta = C_{\rm hole}L^{-57}$, and $\rho=\Tr_{\rm private}|\Psi\rangle\langle\Psi|$,
+    Under the hypotheses of (\ref{eq:peps_protocol_vec_err}) in Lemma~\ref{thm:peps_protocol_density} (\cite[Section~8.1]{OpenAI2026PolynomialPEPS}) together with $1-C_{\rm hole}L^{-57}\leq\lVert\Xi\rVert$ (without requiring $C_{\rm hole}\geq0$, $\lVert r_0\rVert\leq1$, or $\lVert\Xi\rVert\leq1$), with $\varepsilon = C_{\rm ch}C_{\rm step}L^{-17}$, $\delta = C_{\rm hole}L^{-57}$, and $\rho=\Tr_{\rm private}|\Psi\rangle\langle\Psi|$,
     \begin{align}
         \lVert\Psi\rVert & \geq 1-\delta-\varepsilon,  \\
         1-\tr\rho        & \leq 2(\delta+\varepsilon).
@@ -189,7 +187,7 @@ The following estimates formalize \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
 
 \begin{proof}\leanok
     \uses{thm:peps_protocol_density}
-    By (\ref{eq:peps_protocol_vec_err}), $s:=\lVert\Psi\rVert\ge\lVert\Omega\otimes\Xi\rVert-\lVert\Psi-\Omega\otimes\Xi\rVert\ge 1-\delta-\varepsilon$, and hence $1-\tr\rho=1-s^2\le 2(1-s)\le 2(\delta+\varepsilon)$.
+    By (\ref{eq:peps_protocol_vec_err}) in Lemma~\ref{thm:peps_protocol_density}, $s:=\lVert\Psi\rVert\ge\lVert\Omega\otimes\Xi\rVert-\lVert\Psi-\Omega\otimes\Xi\rVert\ge 1-\delta-\varepsilon$. Since $(1-s)^2\ge0$, it follows that $1-\tr\rho=1-s^2\le 2(1-s)\le 2(\delta+\varepsilon)$.
 \end{proof}
 
 \subsection{Trace distance after discarding a product reference}

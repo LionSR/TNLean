@@ -21,11 +21,16 @@ unitarity gives `‖F‖ = 1`, `∀ x, R 1 x = 1` gives `F 1 g h = F g 1 h = 1`,
 yields the three-cocycle law when `∀ a b, F a b 1 = 1`. On periodic chains `N ≥ 3`, separated
 projectors commute by disjoint support, adjacent overlap yields Seifnashri's ratio
 (`arXiv:2502.20257`, line 3649) and equivalence with `F = 1`, and unitary phase regauging commutes
-iff the anomaly class vanishes in `H³(G, ℂˣ)` (equivalently `H³(G, U(1))`).
+iff the anomaly class vanishes in `H³(G, ℂˣ)` (equivalently `H³(G, U(1))`). The wrapped `N = 2`
+periodic chain is analyzed in `TNLean/MPS/MPDO/GaussProjectorCommutationTwo.lean` (extending all
+forward sufficiency implications to `N ≥ 2`) and
+`TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples.lean` (refuting the `N ≥ 3`
+commuting-projector converses, the wrapped eight-associator converse, and the unrestricted
+phase-regauging converse in `H³` at `N = 2`, so `N ≥ 3` is sharp for those equivalences).
 
-**Scope restriction (abstract associator and `N ≥ 3`):** Assumes `HasThreeDefectAssociator R F` and
-`N ≥ 3`. Deriving `F = ω` from raw MPU fusion tensors (`arXiv:2502.20257`, Appendix
-`app:associativity`, lines 6040--6962) and `N = 2` remain outside this module; see
+**Scope restriction (abstract associator):** Assumes `HasThreeDefectAssociator R F` rather than
+deriving `F = ω` from raw MPU fusion tensors (`arXiv:2502.20257`, Appendix `app:associativity`,
+lines 6040--6962), which is left to QCALean per `docs/related_libraries.md`; see
 `docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex`.
 -/
 
@@ -386,7 +391,10 @@ private theorem sum_ite_mul_ite {ι α : Type*} [Fintype ι] [Semiring α]
       if P ∧ Q then ∑ x : ι, f x * g x else 0 := by
   by_cases hP : P <;> by_cases hQ : Q <;> simp [hP, hQ]
 
-private theorem card_mul_gaussWindowProjector_apply
+/-- Scaling the local Gauss window projector by `|G|` extracts the unitary factorization comparison
+on matching gauge products and zero otherwise (FBC25, `eq:gauge_projs`, `arXiv:2502.20257`,
+lines 3494--3499). -/
+theorem card_mul_gaussWindowProjector_apply
     (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ) (u' u : Fin 2 → Fin d) (a' b' a b : G) :
     (Fintype.card G : ℂ) * gaussWindowProjector d G R
         (gaussLocalCoordinateEquiv d G (u', (a', b')))

@@ -213,8 +213,8 @@ def kitaevNativeBoundaryZeroEmbedding (v : TV) : (Fin 4 → KitaevBit) ↪ (RB v
 /-- Adding the four zero registers is an isometry into the full native boundary
 space. Source: SCP10, lines 2760–2794. -/
 theorem kitaevNativeBoundaryZeroEmbedding_isIsometry (v : TV) :
-    Matrix.IsIsometry (endpointEmbeddingMatrix (kitaevNativeBoundaryZeroEmbedding v)) :=
-  endpointEmbeddingMatrix_isIsometry (kitaevNativeBoundaryZeroEmbedding v)
+    Matrix.IsIsometry (Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v)) :=
+  Matrix.coordinateInclusion_isometry (kitaevNativeBoundaryZeroEmbedding v)
 
 private theorem native_permutation_matrix (v : TV) :
     (kitaevNativeBoundaryCNOT v).permMatrix ℂ =
@@ -225,11 +225,11 @@ private theorem native_permutation_matrix (v : TV) :
     kitaevNativeBoundaryCNOT,Equiv.symm_apply_eq]
 
 private theorem native_zero_matrix (v : TV) :
-    endpointEmbeddingMatrix (kitaevNativeBoundaryZeroEmbedding v) =
-      (endpointEmbeddingMatrix kitaevBoundaryZeroEmbedding).submatrix
+    Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v) =
+      (Matrix.coordinateInclusion kitaevBoundaryZeroEmbedding).submatrix
         (kitaevNativeBoundaryEquiv v) id := by
   ext θ p
-  simp [endpointEmbeddingMatrix,kitaevNativeBoundaryZeroEmbedding,Equiv.eq_symm_apply]
+  simp [Matrix.coordinateInclusion, kitaevNativeBoundaryZeroEmbedding, Equiv.eq_symm_apply]
 
 /-- After the native boundary unitary, the actual four-site tensor map is the
 color-difference tensor followed by projection onto the four zero registers.
@@ -238,7 +238,7 @@ physical renormalization operation or a globally tiled checkerboard equality. -/
 theorem kitaevNativeCheckerboardMatrix_mul_boundaryCNOT (v : TV) :
     kitaevNativeCheckerboardMatrix v * (kitaevNativeBoundaryCNOT v).permMatrix ℂ =
       kitaevNativeColorMatrix v *
-        (endpointEmbeddingMatrix (kitaevNativeBoundaryZeroEmbedding v))ᴴ := by
+        (Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v))ᴴ := by
   let r : (RV v → KitaevBit) → KitaevBlockSpins :=
     fun σ i => σ (kitaevNativeBlockVertexEquiv v i)
   have hM : kitaevNativeCheckerboardMatrix v =
@@ -251,10 +251,10 @@ theorem kitaevNativeCheckerboardMatrix_mul_boundaryCNOT (v : TV) :
     kitaevCheckerboardBlockMatrix_mul_boundaryCNOT,native_zero_matrix,
     Matrix.conjTranspose_submatrix]
   change _ = kitaevBlockColorMatrix.submatrix r id *
-    (endpointEmbeddingMatrix kitaevBoundaryZeroEmbedding)ᴴ.submatrix id
+    (Matrix.coordinateInclusion kitaevBoundaryZeroEmbedding)ᴴ.submatrix id
       (kitaevNativeBoundaryEquiv v)
   exact (Matrix.submatrix_mul_equiv kitaevBlockColorMatrix
-    (endpointEmbeddingMatrix kitaevBoundaryZeroEmbedding)ᴴ r
+    (Matrix.coordinateInclusion kitaevBoundaryZeroEmbedding)ᴴ r
       (Equiv.refl _) (kitaevNativeBoundaryEquiv v)).symm
 
 end TNLean.PEPS

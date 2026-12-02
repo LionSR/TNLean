@@ -1915,7 +1915,8 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 
 \begin{lemma}[Adjacent sector evaluation and associator ratio criterion]
     \label{lem:mpug_adjacent_sector_ratio}
-    \lean{MPOTensor.leftAssociatedFusion_mul_adjacentSectorBlockRightLeft,
+    \lean{MPOTensor.card_mul_gaussWindowProjector_apply,
+        MPOTensor.leftAssociatedFusion_mul_adjacentSectorBlockRightLeft,
         MPOTensor.leftAssociatedFusion_mul_adjacentSectorBlockLeftRight,
         MPOTensor.adjacentSectorBlock_eq_iff_associator_ratio,
         MPOTensor.commute_threeSiteGaussProjector_iff_sectorBlocks}
@@ -2113,9 +2114,10 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \end{enumerate}
     % Source: Proposition 6 of FrancoRubio2025MPUGauging (lines 3602--3655) and
     % Seifnashri's adjacent-projector analysis (arXiv:2308.05151v3, §3.2) for N >= 3
-    % from an abstract three-defect associator; deriving F = omega from raw MPU
-    % fusion tensors (Appendix app:associativity) and N = 2 are tracked in
-    % docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex.
+    % from an abstract three-defect associator; the wrapped N = 2 periodic chain is
+    % analyzed below, while deriving F = omega from raw MPU fusion tensors
+    % (Appendix app:associativity) is left to QCALean per docs/related_libraries.md
+    % and recorded in docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -2142,4 +2144,282 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     $H^3(G,U(1))$ follow from Theorem~\ref{thm:mpug_h3_group_cohomology} and
     the injectivity of $H^3(G,U(1))\to H^3(G,\C^\times)$ induced by
     $U(1)\hookrightarrow\C^\times$.
+\end{proof}
+
+\subsection{Wrapped two-site periodic chain}
+
+\begin{definition}[Site swap and wrapped two-site gauge-sector blocks]
+    \label{def:mpug_wrapped_two_site_sector_blocks}
+    \lean{MPOTensor.swapTwoSiteEquiv,
+        MPOTensor.swapTwoSiteMatter,
+        MPOTensor.wrappedSectorBlockRightLeft,
+        MPOTensor.wrappedSectorBlockLeftRight}
+    \leanok
+    \uses{def:mpug_unitary_factorization_comparison}
+    Let $\tau\colon\{0,1\}\to\{0,1\}$ be the involution $\tau(0)=1$,
+    $\tau(1)=0$. For a two-site matter operator $A$ on $(\C^d)^{\otimes2}$,
+    define its site-swapped conjugate $\widetilde A$ entrywise by
+    $\widetilde A_{u',u}=A_{u'\circ\tau,\,u\circ\tau}$ for
+    $u',u\in\{0,\ldots,d-1\}^2$. Given a finite group $G$ and a unitary family
+    $R\colon G\times G\to U((\C^d)^{\otimes2})$, for every
+    $(h_0,h_1,g_0,g_1)\in G^4$ define the two wrapped gauge-sector blocks
+    \begin{align}
+        M^{(2)}_{10}(h_0,h_1;g_0,g_1)
+         & =\sum_{\substack{k_0\in G      \\ k_0^{-1}(g_0g_1)k_0=h_1h_0}}
+        \widetilde{\lambda^{h_1,h_0}_{k_0^{-1}g_0g_1,\,k_0}}\,
+        \lambda^{k_0,\,k_0^{-1}g_0g_1}_{g_0,g_1},
+        \label{eq:mpug_wrapped_sector_rl} \\
+        M^{(2)}_{01}(h_0,h_1;g_0,g_1)
+         & =\sum_{\substack{l_1\in G      \\ l_1(h_0h_1)l_1^{-1}=g_1g_0}}
+        \lambda^{h_0,h_1}_{h_0h_1l_1^{-1},\,l_1}\,
+        \widetilde{\lambda^{l_1,\,h_0h_1l_1^{-1}}_{g_1,g_0}},
+        \label{eq:mpug_wrapped_sector_lr}
+    \end{align}
+    where $\lambda^{c,d}_{a,b}=R_{c,d}^\dagger R_{a,b}$ is the unitary
+    factorization comparison~(\ref{eq:mpug_unitary_factorization_comparison}).
+\end{definition}
+
+\begin{lemma}[Three-site trace closing and wrapped eight-associator identity]
+    \label{lem:mpug_wrapped_two_site_trace_closing}
+    \lean{MPOTensor.swapTwoSiteMatter_mul_apply,
+        MPOTensor.sum_leftTwoSiteMatter_mul_rightTwoSiteMatter_swap,
+        MPOTensor.mul_swapTwoSiteMatter_apply,
+        MPOTensor.adjacentSectorBlock_smul_eq,
+        MPOTensor.wrappedTwoSiteTerm_associator_identity}
+    \leanok
+    \uses{def:mpug_wrapped_two_site_sector_blocks,def:mpug_three_defect_associator,def:mpug_adjacent_sector_blocks}
+    Let $d\in\N$ and let $G$ be a group.
+    \begin{enumerate}
+        \item For all two-site matter operators $A,B,C,D,E,K$ on
+              $(\C^d)^{\otimes2}$ and configurations
+              $u',u\in\{0,\ldots,d-1\}^2$,
+              \begin{align}
+                  (\widetilde B A)_{u',u}
+                   & =\sum_{x=0}^{d-1}
+                  \bigl((\Id_0\otimes B)(A\otimes\Id_2)\bigr)_{(x,u'_1,u'_0),(u_0,u_1,x)},
+                  \label{eq:mpug_trace_close_rl} \\
+                  \sum_{x=0}^{d-1}
+                  \bigl((C\otimes\Id_2)(\Id_0\otimes D)\bigr)_{(x,u'_1,u'_0),(u_0,u_1,x)}
+                   & =\sum_{y=0}^{d-1}
+                  \bigl((D\otimes\Id_2)(\Id_0\otimes C)\bigr)_{(y,u'_0,u'_1),(u_1,u_0,y)},
+                  \label{eq:mpug_trace_swap_lr}  \\
+                  (E\widetilde K)_{u',u}
+                   & =\sum_{y=0}^{d-1}
+                  \bigl((\Id_0\otimes E)(K\otimes\Id_2)\bigr)_{(y,u'_0,u'_1),(u_1,u_0,y)}.
+                  \label{eq:mpug_trace_close_lr}
+              \end{align}
+        \item Suppose $R\colon G\times G\to U((\C^d)^{\otimes2})$ has
+              three-defect associator $F$. For all $h_1,h_2,h_3,g_1,g_2,g_3\in G$
+              with $h_1h_2h_3=g_1g_2g_3$,
+              \begin{align}
+                   & F(g_1,g_2,g_3)\,F(h_1,h_2,h_3)\,
+                  M_{RL}(h_1,h_2,h_3;g_1,g_2,g_3)
+                  \nonumber                             \\
+                   & \qquad=F(h_1,h_2h_3g_3^{-1},g_3)\,
+                  F(g_1,g_1^{-1}h_1h_2,h_3)\,M_{LR}(h_1,h_2,h_3;g_1,g_2,g_3).
+                  \label{eq:mpug_adjacent_sector_smul}
+              \end{align}
+        \item Under the same associator hypothesis, for any
+              $h_0,h_1,g_0,g_1,k_0\in G$ satisfying
+              $k_0^{-1}(g_0g_1)k_0=h_1h_0$, set $k_1=k_0^{-1}g_0g_1$,
+              $l_1=g_0^{-1}k_0h_1$, and $l_0=h_0h_1l_1^{-1}$. Then
+              \begin{align}
+                   & F(g_0,g_1,k_0)\,F(k_0,h_1,h_0)\,F(l_1,l_0,l_1)\,
+                  F(g_1,k_0,h_1)\,\widetilde{\lambda^{h_1,h_0}_{k_1,k_0}}\,
+                  \lambda^{k_0,k_1}_{g_0,g_1}
+                  \nonumber                                                  \\
+                   & \qquad=F(k_0,k_1,k_0)\,F(g_0,l_1,h_0)\,F(g_1,g_0,l_1)\,
+                  F(l_1,h_0,h_1)\,\lambda^{h_0,h_1}_{l_0,l_1}\,
+                  \widetilde{\lambda^{l_1,l_0}_{g_1,g_0}}.
+                  \label{eq:mpug_wrapped_eight_f}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpug_wrapped_two_site_sector_blocks,def:mpug_adjacent_sector_blocks,lem:mpug_adjacent_sector_ratio}
+    For~(\ref{eq:mpug_trace_close_rl}), expanding the intermediate three-site
+    sum constrains the outer indices to $w_0=x$ and $w_2=x$, leaving
+    $\sum_{x,y}B_{(u'_1,u'_0),(y,x)}A_{(x,y),(u_0,u_1)}=(\widetilde BA)_{u',u}$.
+    For~(\ref{eq:mpug_trace_swap_lr}), both sides expand to
+    $\sum_{x,y}C_{(x,u'_1),(u_0,y)}D_{(y,u'_0),(u_1,x)}$ after exchanging the
+    summation indices $x$ and $y$. Applying~(\ref{eq:mpug_trace_close_rl}) at
+    $(u'\circ\tau,u\circ\tau)$ and reindexing the product sum by $\tau$ yields
+    (\ref{eq:mpug_trace_close_lr}). Left-multiplying
+    (\ref{eq:mpug_sector_rl_eval}) and (\ref{eq:mpug_sector_lr_eval}) of
+    Lemma~\ref{lem:mpug_adjacent_sector_ratio} by the unitary inverse
+    $T_{(h_1h_2)h_3}^\dagger$ and matching coefficients of
+    $T_{(h_1h_2)h_3}^\dagger T_{(g_1g_2)g_3}$ gives
+    (\ref{eq:mpug_adjacent_sector_smul}). Finally, when
+    $k_0^{-1}(g_0g_1)k_0=h_1h_0$, the triples $(k_0,h_1,h_0;g_0,g_1,k_0)$ and
+    $(l_1,h_0,h_1;g_1,g_0,l_1)$ satisfy $k_0h_1h_0=g_0g_1k_0$,
+    $h_1h_0k_0^{-1}=k_1$, $g_1^{-1}l_1h_0=k_0$, and $l_1h_0h_1=g_1g_0l_1$.
+    Applying~(\ref{eq:mpug_trace_close_rl}),
+    (\ref{eq:mpug_adjacent_sector_smul}) on the first triple,
+    (\ref{eq:mpug_trace_swap_lr}), (\ref{eq:mpug_adjacent_sector_smul}) in
+    reverse on the second triple, and~(\ref{eq:mpug_trace_close_lr}) yields
+    (\ref{eq:mpug_wrapped_eight_f}).
+\end{proof}
+
+\begin{theorem}[Wrapped two-site sector criterion and unified forward sufficiency for $N\geq2$]
+    \label{thm:mpug_wrapped_two_site_commutation}
+    \lean{MPOTensor.commute_placedGaussProjector_two_iff_sectorBlocks,
+        MPOTensor.commute_placedGaussProjector_two_of_threeSite,
+        MPOTensor.commute_placedGaussProjector_of_threeSite,
+        MPOTensor.commute_placedGaussProjector_two_of_wrapped_associator_ratio,
+        MPOTensor.commute_placedGaussProjector_of_associator_ratio,
+        MPOTensor.commute_placedGaussProjector_of_associator_eq_one,
+        MPOTensor.exists_normalized_phaseRegauge_commute_placedGaussProjector_of_isMulCoboundary₃}
+    \leanok
+    \uses{def:mpug_wrapped_two_site_sector_blocks,def:mpug_placed_gauss_projector,def:mpug_adjacent_sector_blocks,def:mpug_three_defect_associator,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class,lem:mpug_phase_regauge_circle_coboundary}
+    Let $G$ be a finite group, let $d\in\N$, and let
+    $R\colon G\times G\to U((\C^d)^{\otimes2})$.
+    \begin{enumerate}
+        \item On the periodic chain of length $N=2$, the placed Gauss
+              projectors $\widetilde P_1(R)$ and $\widetilde P_0(R)$ commute if
+              and only if
+              $M^{(2)}_{10}(h_0,h_1;g_0,g_1)=M^{(2)}_{01}(h_0,h_1;g_0,g_1)$
+              for all $h_0,h_1,g_0,g_1\in G$.
+        \item If the three-site adjacent projectors commute ($P_RP_L=P_LP_R$),
+              then all placed Gauss projectors $\widetilde P_j(R)$ pairwise
+              commute on every periodic chain of length $N\geq2$ (with no
+              associator or $d>0$ hypothesis).
+        \item Suppose $d>0$ and $R$ has three-defect associator $F$. If for
+              every $h_0,h_1,g_0,g_1,k_0\in G$ with
+              $k_0^{-1}(g_0g_1)k_0=h_1h_0$ (and $k_1=k_0^{-1}g_0g_1$,
+              $l_1=g_0^{-1}k_0h_1$, $l_0=h_0h_1l_1^{-1}$),
+              \begin{align}
+                  F(g_0,g_1,k_0)\,F(k_0,h_1,h_0)\,F(l_1,l_0,l_1)\,F(g_1,k_0,h_1)
+                   & =F(k_0,k_1,k_0)\,F(g_0,l_1,h_0)\,F(g_1,g_0,l_1)\,F(l_1,h_0,h_1),
+                  \label{eq:mpug_wrapped_eight_f_ratio}
+              \end{align}
+              then $\widetilde P_0(R)$ and $\widetilde P_1(R)$ commute at
+              $N=2$.
+        \item For every $N\geq2$ and $d>0$, if $R$ has three-defect associator
+              $F$ obeying Seifnashri's adjacent ratio condition
+              (\ref{eq:mpug_associator_ratio})---in particular if $F=1$
+              pointwise---then all placed Gauss projectors $\widetilde P_j(R)$
+              pairwise commute.
+        \item For every $N\geq2$ and $d>0$, if $R$ has three-defect associator
+              $F$ with $F(e,b,c)=F(a,e,c)=1$ that is a $\C^\times$-coboundary,
+              then there exists a normalized unitary phase regauging
+              $\beta\colon G^2\to U(1)$ ($\beta(e,g)=\beta(g,e)=1$) such that
+              all $\widetilde P_j(\beta R)$ pairwise commute.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_adjacent_sector_ratio,lem:mpug_wrapped_two_site_trace_closing,lem:mpug_associator_pentagon,thm:mpug_commuting_gauss_projectors,thm:mpug_nonanomalous_iff_commuting_gauss_projectors}
+    At $N=2$, the periodic windows at $0$ and $1$ are the identity and the swap
+    $\tau$, respectively. Scaling by $|G|$ and applying
+    Lemma~\ref{lem:mpug_adjacent_sector_ratio} expresses the
+    $((u',h_0,h_1),(u,g_0,g_1))$ matrix entries of $|G|^2\widetilde P_1\widetilde P_0$
+    and $|G|^2\widetilde P_0\widetilde P_1$ directly as
+    (\ref{eq:mpug_wrapped_sector_rl}) and (\ref{eq:mpug_wrapped_sector_lr}),
+    proving part~1. Under the bijection $e(k_0)=g_0^{-1}k_0h_1$ on $G$, the
+    condition $k_0^{-1}(g_0g_1)k_0=h_1h_0$ holds if and only if
+    $l_1(h_0h_1)l_1^{-1}=g_1g_0$ for $l_1=e(k_0)$. When $P_RP_L=P_LP_R$,
+    Lemma~\ref{lem:mpug_adjacent_sector_ratio} equates $M_{RL}$ and $M_{LR}$
+    for both triples $(k_0,h_1,h_0;g_0,g_1,k_0)$ and
+    $(l_1,h_0,h_1;g_1,g_0,l_1)$; chaining~(\ref{eq:mpug_trace_close_rl}),
+    (\ref{eq:mpug_trace_swap_lr}), and~(\ref{eq:mpug_trace_close_lr}) equates
+    paired summands of (\ref{eq:mpug_wrapped_sector_rl}) and
+    (\ref{eq:mpug_wrapped_sector_lr}), proving $N=2$ commutation. For $N\geq3$,
+    Theorem~\ref{thm:mpug_commuting_gauss_projectors} handles $d>0$ while $d=0$
+    acts on an empty configuration space, establishing part~2. For part~3,
+    when $d>0$, Lemma~\ref{lem:mpug_associator_pentagon} ensures the common
+    four-fold $F$-product in (\ref{eq:mpug_wrapped_eight_f}) is nonzero, so
+    (\ref{eq:mpug_wrapped_eight_f_ratio}) equates paired summands termwise.
+    Part~4 combines Lemma~\ref{lem:mpug_adjacent_sector_ratio} with part~2, and
+    part~5 obtains a normalized regauging $\beta$ commuting at $N=3$ from
+    Theorem~\ref{thm:mpug_nonanomalous_iff_commuting_gauss_projectors} and
+    transfers it to all $N\geq2$ via
+    Theorem~\ref{thm:mpug_commuting_gauss_projectors} and part~2.
+\end{proof}
+
+\begin{theorem}[Failure of the wrapped $N=2$ commutation converses]
+    \label{thm:mpug_wrapped_two_site_non_equivalence}
+    \lean{MPOTensor.exists_commute_placedGaussProjector_two_not_associator_eq_one,
+        MPOTensor.exists_commute_placedGaussProjector_two_not_wrapped_associator_ratio,
+        MPOTensor.exists_anomalous_phaseRegauge_commute_placedGaussProjector_two}
+    \leanok
+    \uses{def:mpug_placed_gauss_projector,def:mpug_three_defect_associator,def:mpug_scalar_cochains,lem:mpug_phase_regauge_circle_coboundary}
+    On the wrapped periodic chain $N=2$, the converses of all three
+    equivalences in Theorem~\ref{thm:mpug_commuting_gauss_projectors}
+    (three-site commutation, Seifnashri's ratio, and $F=1$), the converse of
+    the wrapped eight-associator sufficiency criterion in part~3 of
+    Theorem~\ref{thm:mpug_wrapped_two_site_commutation}, and the unrestricted
+    phase-regauging converse in part~2 of
+    Theorem~\ref{thm:mpug_nonanomalous_iff_commuting_gauss_projectors} all
+    fail:
+    \begin{enumerate}
+        \item For $G=\Z/3\Z$ and $d=1$, there exists a unitary family $R$ with
+              $R_{e,x}=R_{x,e}=\Id$ and normalized three-cocycle associator $F$
+              such that $\widetilde P_1(R)=\widetilde P_0(R)$ (hence all
+              projectors commute at $N=2$), yet $F\neq1$ and the placed Gauss
+              projectors fail to commute for every $N\geq3$.
+        \item For $G=\Z/4\Z$ and $d=1$, there exists a unitary family $R$ with
+              $R_{e,x}=R_{x,e}=\Id$ and normalized three-cocycle associator $F$
+              whose placed Gauss projectors commute at $N=2$, yet the wrapped
+              eight-associator identity~(\ref{eq:mpug_wrapped_eight_f_ratio})
+              fails for some tuple $(h_0,h_1,g_0,g_1,k_0)\in G^5$ with
+              $k_0^{-1}(g_0g_1)k_0=h_1h_0$.
+        \item For $G=\Z/2\Z$ and $d=2$, there exists a unitary family $R$ with
+              $R_{e,x}=\Id$ and normalized three-cocycle associator $F$ that is
+              not a $\C^\times$-coboundary, whose placed Gauss projectors fail
+              to commute at $N=2$ both un-regauged and under every normalized
+              unitary phase regauging ($\beta(e,g)=\beta(g,e)=1$), yet admit an
+              unrestricted unitary phase regauging $\beta\colon G^2\to U(1)$
+              making all placed Gauss projectors commute at $N=2$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:mpug_wrapped_two_site_commutation,thm:mpug_commuting_gauss_projectors,lem:mpug_associator_pentagon,lem:mpug_phase_regauge_circle_coboundary}
+    For parts~1 and~2, any $U(1)$-valued two-cochain $r\colon G^2\to U(1)$ with
+    $r(e,x)=r(x,e)=1$ defines $d=1$ scalar unitaries $R_{a,b}=r(a,b)\Id$ with
+    normalized three-cocycle associator $F=\delta r$ by
+    Lemma~\ref{lem:mpug_associator_pentagon}.
+    \begin{enumerate}
+        \item On $G=\Z/3\Z$, setting $r(1,1)=-1$ and $r=1$ elsewhere gives
+              $r(a,b)=r(b,a)$, which forces $\widetilde P_1(R)=\widetilde P_0(R)$
+              at $N=2$, while $F(1,1,2)=r(1,1)^{-1}=-1\neq1$, so commutation
+              fails for all $N\geq3$ by
+              Theorem~\ref{thm:mpug_commuting_gauss_projectors}.
+        \item On $G=\Z/4\Z$, setting $r(2,1)=-1$ and $r=1$ elsewhere yields
+              $M^{(2)}_{10}=M^{(2)}_{01}$ on all matching total-flux sectors
+              $s=g_0+g_1=h_0+h_1$: for $s\neq3$ every factor equals $1$, while
+              for $s=3$ the conjugator sum evaluates to
+              $\sum_{k\in\Z/4\Z}r(3-k,k)r(k,3-k)=1-1-1+1=0$. Hence $N=2$
+              projectors commute by
+              Theorem~\ref{thm:mpug_wrapped_two_site_commutation}, whereas at
+              $(h_0,h_1;g_0,g_1)=(0,3;0,3)$ and $k_0=1$ the left four-fold
+              product of~(\ref{eq:mpug_wrapped_eight_f_ratio}) is $1$ while the
+              right is $F(1,2,1)=r(2,1)=-1$.
+        \item On $G=\Z/2\Z=\{0,1\}$ with $d=2$, let
+              $X=\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)$ and
+              take $R_{0,0}=R_{0,1}=\Id_4$,
+              $R_{1,0}=(X\otimes\Id_2)\operatorname{diag}(1,-1,1,1)$, and
+              $R_{1,1}=(X\otimes\Id_2)\operatorname{diag}(1,1,-1,1)$. Direct
+              matrix evaluation verifies unitarity and the three-defect
+              associator $F(1,1,1)=-1$ ($F=1$ elsewhere), which is a normalized
+              three-cocycle by Lemma~\ref{lem:mpug_associator_pentagon}. If
+              $F=\delta\alpha$ for $\alpha\colon G^2\to\C^\times$, then
+              $(\delta\alpha)(0,0,1)=(\delta\alpha)(1,0,0)=1$ forces
+              $\alpha(0,1)=\alpha(1,0)=\alpha(0,0)$, giving
+              $(\delta\alpha)(1,1,1)=1\neq-1$. For any normalized regauging
+              $\beta$, the $(0,1;0,1)$ sector blocks at entry
+              $((0,0),(1,1))$ compare
+              $(\widetilde{R_{1,0}^{\mathsf T}}R_{1,0}^{\mathsf T})_{(0,0),(1,1)}=-1$
+              against $(R_{1,0}\widetilde{R_{1,0}})_{(0,0),(1,1)}=1$, so
+              commutation fails (in particular for $\beta\equiv1$). Conversely,
+              taking $\beta(1,0)=(1+i)/\sqrt{2}$ and $\beta=1$ elsewhere shifts
+              the associator via
+              Lemma~\ref{lem:mpug_phase_regauge_circle_coboundary} to
+              $F'(1,1,0)=i$, $F'(1,1,1)=-i$, and $F'=1$ elsewhere, which obeys
+              (\ref{eq:mpug_wrapped_eight_f_ratio}) on all
+              $(h_0,h_1,g_0,g_1,k_0)\in G^5$ with $g_0+g_1=h_0+h_1$, so the
+              regauged projectors commute at $N=2$ by part~3 of
+              Theorem~\ref{thm:mpug_wrapped_two_site_commutation}.
+    \end{enumerate}
 \end{proof}

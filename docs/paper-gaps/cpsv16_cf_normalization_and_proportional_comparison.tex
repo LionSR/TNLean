@@ -118,8 +118,7 @@ decomposition
 \end{align}
 with $\eta_k$ on the unit circle. The one-copy separated structure does not
 combine this decomposition with the source's global weight normalization.
-The paper-faithful sector structure records that normalization separately.
-\footnote{%
+The paper-faithful sector structure records that normalization separately.\footnote{%
     The active one-copy definitions are \texttt{def:is\_normal\_canonical\_form}
     and \texttt{def:normal\_cf\_bnt} in
     \path{blueprint/src/chapter/ch09_canonical_normal_forms_and_support_auxiliary.tex},
@@ -360,8 +359,9 @@ active blueprint now records the complete source-faithful path: exact sector
 matching and unitary gauges in
 \path{blueprint/src/chapter/ch11_fundamental_theorem_core.tex} and
 \path{blueprint/src/chapter/ch11_fundamental_theorem_cases.tex}, together with
-the finite-range power-sum recovery, single-witness specialization, and
-two-sided normalized comparisons after common blocking in
+the power-sum copy-weight recovery in
+\path{blueprint/src/chapter/ch10_bnt_matching.tex} and the single-witness
+specialization and two-sided normalized comparisons after common blocking in
 \path{blueprint/src/chapter/ch10_bnt_sector_canonical_form.tex}.
 
 The active blueprint and the current Lean definitions agree that weight moduli
@@ -550,74 +550,97 @@ hypotheses.\footnote{%
     coefficient identity retains $c_N$
     (\leanid{MPSTensor.coeff_identity_via_matched_mpv_phase_proportional}).}
 
-Second, the finite-range power-sum comparisons, single-witness specialization,
-and two-sided line-246 normalized comparisons after common blocking are
-formalized in
-\doclink{TNLean/MPS/FundamentalTheorem/SectorBNT/NormalizedPowerSumComparison}:
+Second, power-sum copy-weight matching, single-witness specialization, and
+two-sided line-246 normalized comparisons after common blocking are formalized
+without convergence or nonzero-limit hypotheses:
 \begin{enumerate}
-    \item \emph{Finite-range power-sum copy-weight matching.} On the unshifted
-          source range $1\leq N\leq\max(r_{a,j},r_{b,j})$ of
+    \item \emph{Finite-range and tail power-sum copy-weight matching.} On the
+          unshifted source range $1\leq N\leq\max(r_{a,j},r_{b,j})$ of
           Eqs.~\ref{eq:cpsv16_cf_normalization_and_proportional_comparison_corrected_finite_power_sum}--\ref{eq:cpsv16_cf_normalization_and_proportional_comparison_finite_power_sum_range},
-          \leanid{MPSTensor.matched_sector_weight_equiv_of_finite_range} and
-          \leanid{MPSTensor.SectorBNTCopyWeightMatching.of_finite_range_coeff_identity}
-          recover equal copy multiplicities and matched copy weights. Past any
-          linear-independence threshold $N_0$, a Vandermonde argument over the
-          $r_{a,j}+r_{b,j}$ consecutive witness lengths
-          \begin{align}
-              N_0+1
-                  &\leq N
-                  \leq N_0+r_{a,j}+r_{b,j}
-              \label{eq:cpsv16_cf_normalization_and_proportional_comparison_shifted_finite_range}
-          \end{align}
-          proves the same conclusion without convergence or nonzero-limit
-          hypotheses
-          (\leanid{MPSTensor.matched_sector_weight_equiv_of_shifted_finite_range}
-          and
-          \leanid{MPSTensor.SectorBNTCopyWeightMatching.of_shifted_finite_range_coeff_identity}).
-          For $N_0\geq 1$, the count $r_{a,j}+r_{b,j}$ is sharp (for instance,
-          $1^2=(-1)^2$ holds at $N=2=1+\max(1,1)$).
+          finite-range power-sum recovery for nonzero complex families yields
+          equal cardinalities and equal weight multisets.\footnote{%
+              Formal declaration:
+              \leanid{Matrix.sum_pow_eq_implies_card_eq_and_multiset_eq_of_le_max_card}
+              in \path{QICLean/Algebra/Polynomial/ScalarPowerSumIdentity.lean}.}
+          Past any linear-independence threshold $N_0$, matching power sums on a
+          tail $N>N_0$ determines the same nonzero weight multiset via a
+          Vandermonde argument on finitely many consecutive tail exponents (at
+          most $r_{a,j}+r_{b,j}$ consecutive lengths past $N_0$ suffice, and for
+          $N_0\geq 1$ this count is sharp, as shown by $1^2=(-1)^2$ at
+          $N=2=1+\max(1,1)$).\footnote{%
+              Formal declaration:
+              \leanid{Multiset.eq_of_notMem_zero_of_forall_sum_map_pow_eq} in
+              \path{QICLean/Algebra/Polynomial/TailPowerSumUniqueness.lean}.}
+          On matched BNT sectors, this tail power-sum recovery yields equal copy
+          multiplicities and explicit per-copy weight bijections sector by
+          sector without convergence or nonzero-limit hypotheses.\footnote{%
+              Formal declarations:
+              \leanid{MPSTensor.matched_sector_weight_equiv} in
+              \doclink{TNLean/MPS/FundamentalTheorem/Sectors/WeightEquiv} and
+              \leanid{MPSTensor.SectorBNTCopyWeightMatching.of_coeff_identity}
+              in \doclink{TNLean/MPS/FundamentalTheorem/Sectors/Fundamental}.}
     \item \emph{Single-witness-length strict-weight specialization.} At a
           single witness length $N_0$ where the $P$-basis vectors are linearly
-          independent,
-          \leanid{MPSTensor.single_length_coeff_identity_of_linearIndependent}
-          extracts the exact sector coefficients, and
-          \leanid{MPSTensor.single_witness_weight_pow_eq_of_copies_eq_one}
-          specializes to $r_j=1$ under $V^{(N_0)}(P)=c^{N_0}V^{(N_0)}(Q)$ to
-          recover
+          independent, fixed-length coefficient extraction isolates the exact
+          sector coefficients and specializes at multiplicity $r_j=1$ under
+          $V^{(N_0)}(P)=c^{N_0}V^{(N_0)}(Q)$ to recover
           \begin{align}
               (\mu_{\beta(k),0})^{N_0}
                   &= (c\,\zeta_k\,\nu_{k,0})^{N_0}
               \label{eq:cpsv16_cf_normalization_and_proportional_comparison_formal_single_witness}
           \end{align}
           and the corresponding $N_0$th root-of-unity factorization, valid even
-          when $|\mu_{\beta(k),0}|<1$.
+          when $|\mu_{\beta(k),0}|<1$.\footnote{%
+              Formal declarations:
+              \leanid{MPSTensor.single_length_coeff_identity_of_linearIndependent}
+              and
+              \leanid{MPSTensor.single_witness_weight_pow_eq_of_copies_eq_one}
+              in
+              \doclink{TNLean/MPS/FundamentalTheorem/SectorBNT/NormalizedPowerSumComparison}.}
     \item \emph{Two-sided line-246 normalized comparisons after common
-          blocking.} Combining
-          \leanid{MPSTensor.exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized}
-          for two nonzero-MPV tensors $A$ and $B$ yields a common blocking
-          length $p\geq 1$, positive scales $m_A,m_B$, and line-246 normalized
-          left-canonical BNT presentations $P,Q$ with
-          $V^{(N)}(A^{[p]})=m_A^N V^{(N)}(P)$ and
-          $V^{(N)}(B^{[p]})=m_B^N V^{(N)}(Q)$
-          (\leanid{MPSTensor.exists_common_blocking_normalized_isLeftCanonicalBNTPresentation_pair}).
-          Under eventual nonzero proportionality,
-          \leanid{MPSTensor.normalized_bnt_proportional_comparison_afterBlocking}
-          matches the normal bases bijectively up to unit phases and unitary
-          block gauges with the scalar-threaded coefficient identity. Under
-          geometric proportionality $V^{(N)}(A)=c^N V^{(N)}(B)$ with $c\neq 0$,
-          \leanid{MPSTensor.normalized_bnt_geometric_proportional_comparison}
-          and
-          \leanid{MPSTensor.normalized_bnt_geometric_proportional_comparison_afterBlocking}
-          apply shifted finite-range power-sum comparison together with
-          line-246 weight-modulus rigidity
-          (\leanid{MPSTensor.norm_scale_eq_one_of_normalized_matched_weights})
-          to force $m_A=|c|^p m_B$ and relate the normalized copy weights by
-          the unit-modulus ratio $c^p m_B/m_A$. Under equal positive-length
-          MPVs,
-          \leanid{MPSTensor.normalized_bnt_equal_comparison_afterBlocking}
-          forces $m_A=m_B$, matches the copy weights identically up to the
-          sector phases, and produces a global unitary gauge
-          $U P_{\mathrm{tot}}^i U^\dagger = Q_{\mathrm{tot}}^i$.
+          blocking.} Combining the normalized supplier for two nonzero-MPV
+          tensors $A$ and $B$ yields a common blocking length $p\geq 1$,
+          positive scales $m_A,m_B$, and line-246 normalized left-canonical BNT
+          presentations $P,Q$ with $V^{(N)}(A^{[p]})=m_A^N V^{(N)}(P)$ and
+          $V^{(N)}(B^{[p]})=m_B^N V^{(N)}(Q)$.\footnote{%
+              Formal declarations:
+              \leanid{MPSTensor.exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized}
+              in
+              \doclink{TNLean/MPS/CanonicalForm/BNTPresentation/PreparedBlocksNormalized}
+              and
+              \leanid{MPSTensor.exists_common_blocking_normalized_isLeftCanonicalBNTPresentation_pair}
+              in
+              \doclink{TNLean/MPS/FundamentalTheorem/SectorBNT/NormalizedPowerSumComparison}.}
+          Under eventual nonzero proportionality, the normal bases match
+          bijectively up to unit phases and unitary block gauges with the
+          scalar-threaded coefficient identity.\footnote{%
+              Formal declaration:
+              \leanid{MPSTensor.normalized_bnt_proportional_comparison_afterBlocking}
+              in
+              \doclink{TNLean/MPS/FundamentalTheorem/SectorBNT/NormalizedPowerSumComparison}.}
+          Under geometric proportionality $V^{(N)}(A)=c^N V^{(N)}(B)$ with
+          $c\neq 0$, matched-sector tail power-sum comparison together with
+          line-246 weight-modulus rigidity forces $m_A=|c|^p m_B$ and relates
+          the normalized copy weights by the unit-modulus ratio
+          $c^p m_B/m_A$.\footnote{%
+              Formal declarations:
+              \leanid{MPSTensor.matched_sector_weight_equiv} in
+              \doclink{TNLean/MPS/FundamentalTheorem/Sectors/WeightEquiv},
+              together with
+              \leanid{MPSTensor.norm_scale_eq_one_of_normalized_matched_weights},
+              \leanid{MPSTensor.normalized_bnt_geometric_proportional_comparison},
+              and
+              \leanid{MPSTensor.normalized_bnt_geometric_proportional_comparison_afterBlocking}
+              in
+              \doclink{TNLean/MPS/FundamentalTheorem/SectorBNT/NormalizedPowerSumComparison}.}
+          Under equal positive-length MPVs, the comparison forces $m_A=m_B$,
+          matches the copy weights identically up to the sector phases, and
+          produces a global unitary gauge
+          $U P_{\mathrm{tot}}^i U^\dagger = Q_{\mathrm{tot}}^i$.\footnote{%
+              Formal declaration:
+              \leanid{MPSTensor.normalized_bnt_equal_comparison_afterBlocking}
+              in
+              \doclink{TNLean/MPS/FundamentalTheorem/SectorBNT/NormalizedPowerSumComparison}.}
 \end{enumerate}
 
 The corresponding blueprint entries appear in

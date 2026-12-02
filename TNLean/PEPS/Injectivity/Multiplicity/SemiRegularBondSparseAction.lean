@@ -21,13 +21,6 @@ local source lines 2992–3019.
 open scoped Matrix BigOperators
 namespace TNLean.PEPS
 
-/-- The adjoint of a coordinate inclusion restricts to the included coordinates. -/
-theorem endpointEmbeddingMatrix_conjTranspose_mulVec {α β : Type*}
-    [Fintype α] [DecidableEq α] (e : β ↪ α) (x : α → ℂ) (i : β) :
-    ((endpointEmbeddingMatrix e).conjTranspose *ᵥ x) i = x (e i) := by
-  classical
-  simp [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, endpointEmbeddingMatrix]
-
 variable {I : Type*} [Fintype I] [DecidableEq I]
 variable (ν μ : I → Type*) [∀ i, Fintype (ν i)] [∀ i, DecidableEq (ν i)]
 variable [∀ i, Fintype (μ i)] [∀ i, DecidableEq (μ i)]
@@ -74,11 +67,11 @@ theorem fullMultiplicityBondMap_mulVec
   · subst j
     rw [show (⟨i, (a, m)⟩, ⟨i, (b, n)⟩) =
       matchingEndpointEmbedding (fun i => ν i × μ i) ⟨i, ((a, m), (b, n))⟩ from rfl]
-    rw [blockBondInclusion, endpointEmbeddingMatrix_mulVec_image]
+    rw [blockBondInclusion, Matrix.coordinateInclusion_mulVec_image]
     change (multiplicityBondCoefficientMatrix (fun c : Σ i, ν i × ν i => μ c.1) *ᵥ
       ((blockBondInclusion ν).conjTranspose *ᵥ ψ)) ⟨⟨i, (a, b)⟩, (m, n)⟩ = _
     rw [multiplicityBondCoefficientMatrix_mulVec, blockBondInclusion,
-      endpointEmbeddingMatrix_conjTranspose_mulVec]
+      Matrix.conjTranspose_coordinateInclusion_mulVec]
     change (if m = n then
       (Real.sqrt (Fintype.card (μ i) : ℝ) : ℂ)⁻¹ * ψ (⟨i, a⟩, ⟨i, b⟩) else 0) =
       (if (⟨i, m⟩ : Σ i, μ i) = ⟨i, n⟩ then
@@ -90,7 +83,7 @@ theorem fullMultiplicityBondMap_mulVec
       have hi := congrArg (fun r => r.1.1) hc
       have hj := congrArg (fun r => r.2.1) hc
       exact hij (hi.symm.trans hj)
-    rw [blockBondInclusion, endpointEmbeddingMatrix_mulVec_eq_zero_of_notMem_range
+    rw [blockBondInclusion, Matrix.coordinateInclusion_mulVec_eq_zero_of_notMem_range
       _ _ _ hnot]
     have hcopy : multiplicityEndpointCopy ν μ ⟨i, (a, m)⟩ ≠
         multiplicityEndpointCopy ν μ ⟨j, (b, n)⟩ := by
