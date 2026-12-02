@@ -573,9 +573,17 @@ and finite-spin sequential unwinding unconditionally.
 \begin{proof}\leanok
     Unitarity of $u^{(k)}$ and $v^{(k)}$ follows because tensor products,
     matrix multiplication, and bijective reindexing preserve unitarity.
-    In the output contraction, the Kronecker deltas on the $k-1$ spectator
-    spins factor out of the virtual-bond sum, leaving the original contraction
-    of $X_1$ and $X_2$ into $v$.
+    Writing a left half-word as $A=(A_{1:k-1},a)$ and a right half-word as
+    $B=(b,B_{2:k})$ (and similarly $S=(S_{1:k-1},s)$, $T=(t,T_{2:k})$ on the
+    intermediate spectator legs), the virtual-bond contraction factors directly
+    into the spectator deltas and the original contraction of $X_1$ and $X_2$:
+    \begin{align*}
+        \sum_\beta (\widehat X_1^{(k)})_{(A,\beta),S}(\widehat X_2^{(k)})_{(\beta,B),T}
+         & = \delta_{A_{1:k-1},S_{1:k-1}}\,\delta_{B_{2:k},T_{2:k}}
+        \sum_\beta (X_1)_{(a,\beta),s}(X_2)_{(\beta,b),t}             \\
+         & = \delta_{A_{1:k-1},S_{1:k-1}}\,\delta_{B_{2:k},T_{2:k}}\,
+        v_{(a,b),(s,t)} = (v^{(k)})_{(A,B),(S,T)}.
+    \end{align*}
     For the input contraction, induction on $k\ge 1$ expands an open $k$-letter
     word of $W$ into the contraction of the first $X_2$, the $k-1$ internal
     shifted gates $v$, the $k$ unshifted gates $u$, and the final $X_1$.
@@ -623,7 +631,7 @@ and finite-spin sequential unwinding unconditionally.
     \label{thm:mpu_rectangular_printed_blocking_time_reversal}
     \lean{MPOTensor.TwoSiteStandardFormData.ranks_eq_card_of_even_mpo_eq_adjoint, MPOTensor.TwoSiteStandardFormData.exists_square_printedBlocking_of_even_mpo_eq_adjoint}
     \leanok
-    \uses{lem:mpu_standard_form_cfii_and_block_obstruction,lem:mpu_supplied_standard_form_adjoint_zero_index,lem:mpu_actual_printed_blocking_trace_parity,lem:mpu_canonical_printed_sequential_unwinding,cor:all-equivalent-under-conjugation}
+    \uses{lem:mpu_standard_form_cfii_and_block_obstruction,lem:mpu_supplied_standard_form_adjoint_zero_index,lem:mpu_actual_printed_blocking_trace_parity,lem:mpu_source_time_reversal_sign_independent,lem:mpu_canonical_printed_sequential_unwinding,cor:all-equivalent-under-conjugation}
     Let $W$ carry any supplied rectangular two-site standard form with gates
     $u,v$ and intermediate dimensions $\ell,r$, and suppose
     $W^{(N)}=W^{(N)\dagger}$ for every even $N>1$. No square-gate hypothesis or

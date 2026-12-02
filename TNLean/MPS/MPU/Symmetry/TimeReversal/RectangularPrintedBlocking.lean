@@ -86,24 +86,14 @@ noncomputable def rectangularPrintedBlockedPhysicalEquiv (α : Type*) (k : ℕ) 
     (pairChainEquiv α k).symm |>.trans (twoSitePairConfigEquiv α k)
 
 private def headTailEquiv (α : Type*) (k : ℕ) (hk : 0 < k) :
-    (Fin k → α) ≃ α × (Fin (k - 1) → α) where
-  toFun a := (a ⟨0, hk⟩, fun p ↦ a ⟨p.val + 1, by have := p.isLt; omega⟩)
-  invFun x q := if h0 : q.val = 0 then x.1 else x.2 ⟨q.val - 1, by have := q.isLt; omega⟩
-  left_inv a := funext fun q ↦ by
-    dsimp only; split_ifs <;> exact congrArg a (Fin.ext (by dsimp; omega))
-  right_inv x := Prod.ext (by simp) (by funext p; simp)
+    (Fin k → α) ≃ α × (Fin (k - 1) → α) :=
+  (Equiv.arrowCongr (finCongr (Nat.succ_pred_eq_of_pos hk).symm) (Equiv.refl α)).trans
+    (Fin.consEquiv (fun _ : Fin (k - 1 + 1) ↦ α)).symm
 
 private def initLastEquiv (α : Type*) (k : ℕ) (hk : 0 < k) :
-    (Fin k → α) ≃ (Fin (k - 1) → α) × α where
-  toFun b := (fun p ↦ b ⟨p.val, by have := p.isLt; omega⟩, b ⟨k - 1, by omega⟩)
-  invFun x q := if hl : q.val + 1 = k then x.2 else x.1 ⟨q.val, by have := q.isLt; omega⟩
-  left_inv b := funext fun q ↦ by
-    dsimp only; split_ifs
-    · exact congrArg b (Fin.ext (by dsimp; omega))
-    · rfl
-  right_inv x := Prod.ext
-    (funext fun p ↦ by dsimp only; rw [dite_eq_right (by have := p.isLt; omega)])
-    (by dsimp only; rw [dite_eq_left (by omega)])
+    (Fin k → α) ≃ (Fin (k - 1) → α) × α :=
+  (Equiv.arrowCongr (finCongr (Nat.succ_pred_eq_of_pos hk).symm) (Equiv.refl α)).trans
+    (Fin.succFunEquiv α (k - 1))
 
 private def rectangularMidEquiv (ℓ r k : ℕ) (hk : 0 < k) :
     (Fin k → Fin ℓ × Fin r) ≃ Fin ℓ × ((Fin (k - 1) → Fin r × Fin ℓ) × Fin r) where
