@@ -345,6 +345,7 @@
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
+    \uses{def:mpug_controlled_z_rational_reductions}
     In the product $V_g W_g$, the Kronecker delta $\delta_{l,0}$ collapses the
     MPO bond sum to $l=0$, where $(-1)^{0\cdot a}=1$, while $\delta_{a,b}$
     collapses the bit sum and $\rho(g)^{-1}\rho(g)=I_{D_S}$, giving
@@ -389,7 +390,7 @@
 
 \begin{lemma}[Reduction transport of $L$-symbols from a non-normal lifting]
     \label{lem:mpug_l_symbol_reduction_transport}
-    \lean{ControlledZGauging.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos}
+    \lean{MPOTensor.GroupFamily.ActionData.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos}
     \leanok
     \discussion{10521}
     \uses{thm:mps_equality_reduction_exists, thm:mpug_dressed_proportionality,
@@ -504,6 +505,7 @@
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
+    \uses{lem:mpug_controlled_z_explicit_reductions}
     By Lemma~\ref{lem:mpug_relative_l_gauge}, replacing the fusion and
     $\ket{0\cdots 0}$ action reductions by the explicit ones of
     Lemma~\ref{lem:mpug_controlled_z_explicit_reductions} leaves $[L_A/L_0]$
@@ -539,7 +541,7 @@
 
 \begin{theorem}[Arbitrary-SIMPS blocking-invariant pointwise-normal Hamiltonian-path obstruction]
     \label{thm:mpug_simps_pointwise_phase_obstruction}
-    \lean{ControlledZGauging.IsUniqueGroundLine,
+    \lean{TNLean.MPS.MPOPointwiseGroundPathClass.IsUniqueGroundLine,
         ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_of_simps_H2π_ne,
         ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_of_simps_H2π_ne,
         ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_simps_zeroState_of_H2π_ne_zero}

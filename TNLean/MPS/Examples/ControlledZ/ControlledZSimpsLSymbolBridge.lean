@@ -6,8 +6,8 @@ Authors: TNLean contributors
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedLSymbol
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsEndpoints
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
-import TNLean.MPS.Transfer.ReductionExistence
 
 /-!
 # General split-index MPS to MPO `L`-symbol bridge and gapped-path obstructions
@@ -15,17 +15,18 @@ import TNLean.MPS.Transfer.ReductionExistence
 This module establishes the general bridge between the split-index projective symmetry class of
 any split-index matrix product state (SIMPS) and the relative matrix product operator (MPO) action
 `L`-symbol cohomology class in `H²(ℤ₂ × ℤ₂, ℂˣ)` under `combinedFamily` (`∏ Z` and `∏ CZ`),
-upgrading the hardcoded `stateTensor` computation to any normal MPS realizing any split-index
-symmetric tensor `S`.
+upgrading the previously fixed bond-three computation for the controlled-`Z` example's state
+tensor to any normal MPS realizing any split-index symmetric tensor `S`.
 
 * `simpsToMPS`, `mpv_simpsToMPS`: canonical lifting of any split-index tensor `S` to bond
   dimension `2 * D_S` with `mpv (simpsToMPS S) = simpsState S N` for all `N ≥ 1`.
 * `simpsActionData`, `simpsActionData_actV_eq_smul_fuseV`: explicit action caps `(V_g, W_g)` on
   `simpsToMPS S` satisfying `V_g * W_g = 1`, exact right pulling-through, and the exact tree
   identity `actV g h = (ω (h, g))⁻¹ • fuseV combinedFusionData g h`.
-* `exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos`, `simps_relativeLSymbol_H2π_eq`,
-  `simps_pair_relativeLSymbol_H2π_eq_zero_iff`: reduction transport to any normal MPS realizing
-  `simpsState S`, identifying its relative `L`-symbol class against `zeroState` with `[ω]`.
+* `simps_relativeLSymbol_H2π_eq`, `simps_pair_relativeLSymbol_H2π_eq_zero_iff`: reduction
+  transport (via `MPOTensor.GroupFamily.ActionData.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos`)
+  to any normal MPS realizing `simpsState S`, identifying its relative `L`-symbol class against
+  `zeroState` with `[ω]`.
 * `not_exists_mpoPointwiseNormalMPSGroundPath_of_simps_H2π_ne` and its `blockFin` variants:
   blocking-invariant pointwise-normal bounded-bond Hamiltonian-path obstructions between normal
   realizations of arbitrary SIMPS tensors with distinct cohomology classes `[ω₁] ≠ [ω₂]`.
@@ -516,72 +517,6 @@ theorem simpsActionData_actV_eq_smul_fuseV {D_S : ℕ}
 
 /-! ### Reduction transport of `L`-symbols to any normal realization -/
 
-/-- **General reduction transport of `L`-symbols**: if an `F`-invariant tensor `B` (not necessarily
-normal) has `ActionData` whose double-action trees are dressed proportional with scalars
-`lam (g, h)`, and `A` is any normal positive-dimensional MPS tensor with `SameMPV₂Pos B A`, then
-the selected `L`-symbol of any `ActionData F A` differs from `lam` by a two-coboundary.
-Source: Molnár–Ge–Schuch–Cirac (`arXiv:1706.07329v2`, Proposition 20 and Theorem 22);
-Stephen (`arXiv:2404.15883`, Section 6.3). -/
-theorem exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos
-    {G : Type} [Group G] {d D_B D_A : ℕ} {F : GroupFamily G (Fin d)} (fd : FusionData F)
-    {B : MPSTensor d D_B} (adB : ActionData F B) (hinvB : ∀ g, FixesMPV (F.tensor g) B)
-    {A : MPSTensor d D_A} (hA : Kraus.IsNormal A) (hDA : 0 < D_A)
-    (hSame : SameMPV₂Pos B A) (adA : ActionData F A) (lam : G × G → ℂˣ)
-    (hB : ∀ g h, IsDressedProportional (actTensor (mulTensor (F.tensor g) (F.tensor h)) B)
-      (adB.actV g h) (adB.fuseV fd g h) (lam (g, h) : ℂ)) :
-    ∃ γ : G → ℂˣ, ∀ g h : G,
-      PermutationCochains.twoCochainEquiv.symm (adA.lSymbol fd) () g h =
-        γ g * γ h * (γ (g * h))⁻¹ * lam (g, h) := by
-  have : NeZero D_A := ⟨hDA.ne'⟩
-  obtain ⟨P, Q, hPQ⟩ := MPSTensor.exists_isReduction_of_isNormal_of_sameMPV₂Pos A B hA hSame
-  have hinvA : ∀ g, FixesMPV (F.tensor g) A := fun g N hN ↦ by
-    simpa only [show (fun τ : Fin N → Fin d ↦ mpv B τ) = fun τ ↦ mpv A τ from
-      funext (hSame N hN)] using hinvB g N hN
-  have hex (g : G) : ∃ z : ℂ, z ≠ 0 ∧
-      IsDressedProportional (actTensor (F.tensor g) B)
-        (adA.V g * idKron (F.bondDim g) P) (P * adB.V g) z :=
-    ((hPQ.actTensor_idKron (F.tensor g)).trans (adA.isReduction g)).exists_isDressedProportional
-      ((adB.isReduction g).trans hPQ) hA ((hinvA g).sameMPV₂Pos_actTensor hSame)
-  choose z hz hγ using hex
-  refine ⟨fun g ↦ Units.mk0 (z g) (hz g), fun g h ↦ ?_⟩
-  have hActStep : IsDressedProportional (actTensor (mulTensor (F.tensor g) (F.tensor h)) B)
-      (adA.actV g h * idKron (F.bondDim g * F.bondDim h) P) (P * adB.actV g h) (z h * z g) := by
-    have h1 := ((hγ h).actTensor_idKron (F.tensor g)).mul_left (adA.V g)
-    have h2 := (hγ g).pullback ((adB.isReduction h).actTensor_idKron (F.tensor g))
-      (((hinvB g).sameMPV₂Pos_actTensor ((hinvB h).sameMPV₂Pos_actTensor (.refl B))).trans
-        ((hinvB g).sameMPV₂Pos_actTensor (.refl B)).symm)
-    have h12 : IsDressedProportional (actTensor (F.tensor g) (actTensor (F.tensor h) B))
-        (adA.V g * idKron (F.bondDim g) (adA.V h) * idKron (F.bondDim g) (idKron (F.bondDim h) P))
-        (P * (adB.V g * idKron (F.bondDim g) (adB.V h))) (z h * z g) := by
-      simp only [idKron_mul, Matrix.mul_assoc] at h1 h2 ⊢; exact h1.trans h2
-    have h3 := h12.of_intertwine (mulTensorAssocMatrix_mul_invMatrix _ _ _)
-      (mulTensorAssocInvMatrix_mul_matrix _ _ _)
-      (actTensor_mulTensor_mul_assocMatrix (F.tensor g) (F.tensor h) B)
-    simpa only [ActionData.actV, Matrix.mul_assoc,
-      ← assocInv_mul_idKron (F.bondDim g) (F.bondDim h) P] using h3
-  have hFuseStep : IsDressedProportional (actTensor (mulTensor (F.tensor g) (F.tensor h)) B)
-      (adA.fuseV fd g h * idKron (F.bondDim g * F.bondDim h) P) (P * adB.fuseV fd g h)
-      (z (g * h)) := by
-    have h0 := (hγ (g * h)).pullback ((fd.isReduction g h).actTensor_kronId B)
-      ((((hinvB g).mulTensor (hinvB h)).sameMPV₂Pos_actTensor (.refl B)).trans
-        ((hinvB (g * h)).sameMPV₂Pos_actTensor (.refl B)).symm)
-    simpa only [ActionData.fuseV, Matrix.mul_assoc, ← kronId_mul_idKron (fd.V g h) P] using h0
-  have hPathA := ((adA.isDressedProportional_lSymbol (fd := fd) hA hinvA () g h).pullback
-    (hPQ.actTensor_idKron (mulTensor (F.tensor g) (F.tensor h)))
-    ((((hinvA g).mulTensor (hinvA h)).sameMPV₂Pos_actTensor hSame).trans
-      (((hinvA g).mulTensor (hinvA h)).sameMPV₂Pos_actTensor (.refl A)).symm)).trans hFuseStep
-  obtain ⟨Wact, hWact⟩ := adA.exists_isReduction_actV g h
-  have hEqVal := hPathA.eq_of_forall_exists_ne_zero (hActStep.trans ((hB g h).mul_left P))
-    (((hPQ.actTensor_idKron (mulTensor (F.tensor g) (F.tensor h))).trans
-      hWact).exists_mul_evalWord_ne_zero hA hDA)
-  apply Units.ext
-  have hgh0 : z (g * h) ≠ 0 := hz (g * h)
-  simp only [Units.val_mul, Units.val_inv_eq_inv_val, Units.val_mk0]
-  exact mul_right_cancel₀ hgh0 (by
-    calc ((PermutationCochains.twoCochainEquiv.symm (adA.lSymbol fd) () g h : ℂˣ) : ℂ) * z (g * h)
-        = z h * z g * (lam (g, h) : ℂ) := hEqVal
-      _ = z g * z h * (z (g * h))⁻¹ * (lam (g, h) : ℂ) * z (g * h) := by field_simp)
-
 /-- **General SIMPS-to-MPO `L`-symbol bridge**: for any split-index symmetric tensor `S` (`0 < D_S`)
 with projective representation `ρ` of factor system `ω` and any normal MPS `A` (`0 < D_A`) realizing
 `simpsState S` at every positive length, the reduction-independent relative `L`-symbol class of `A`
@@ -613,7 +548,7 @@ theorem simps_relativeLSymbol_H2π_eq {D_S D_A : ℕ} (hDS : 0 < D_S) (hDA : 0 <
       hA zeroState_isNormal hDA one_pos hinvA fixesMPV_combinedFamily_zeroState
       combinedFusionData fd adA adA combinedZeroActionData bd),
     H2π_eq_iff_commPhase_eq]
-  obtain ⟨γ, hγ⟩ := exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos combinedFusionData
+  obtain ⟨γ, hγ⟩ := ActionData.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos combinedFusionData
     (simpsActionData hS) (fixesMPV_combinedFamily_of_isSplitIndexSymmetric hS)
     hA hDA (sameMPV₂Pos_simpsToMPS hEq) adA (fun p ↦ (ω (p.2, p.1))⁻¹)
     (fun g h ↦ ⟨0, fun w _ ↦ by rw [simpsActionData_actV_eq_smul_fuseV hS g h, Matrix.smul_mul]⟩)
@@ -673,17 +608,6 @@ theorem simps_pair_relativeLSymbol_H2π_eq_zero_iff {D₁ D₂ D_A₁ D_A₂ : �
     div_eq_one]
 
 /-! ### Arbitrary-SIMPS pointwise-normal bounded-bond Hamiltonian-path obstructions -/
-
-/-- The periodic vector of `A` spans the unique least-energy eigenspace of the
-translation-invariant nearest-neighbour Hamiltonian generated by `h` on every ring `N ≥ 2`. -/
-abbrev IsUniqueGroundLine {d D : ℕ} (h : MPOTensor.ChainOperator d 2) (A : MPSTensor d D) :
-    Prop :=
-  ∀ (N : ℕ) (_hN : 2 ≤ N), have : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-    (E : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian ∧
-    (∀ z ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian, E ≤ z.re) ∧
-    LinearMap.ker (Matrix.toEuclideanLin
-      ((Interaction.translationInvariant N h).hamiltonian - (E : ℂ) • 1)) =
-      Submodule.span ℂ {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv A)}
 
 /-- **Arbitrary-SIMPS pointwise-normal Hamiltonian-path obstruction**: if two split-index symmetric
 tensors `S₁, S₂` (`0 < D₁, D₂`) carry distinct classes `[ω₁] ≠ [ω₂]` in `H²(ℤ₂ × ℤ₂, ℂˣ)`, no
