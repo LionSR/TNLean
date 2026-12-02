@@ -9,30 +9,35 @@
 
 \title{Active physical support compression in the CPSV16 commuting-form argument}
 \author{}
-\date{2026-07-30}
+\date{2026-12-02}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source passage}
 
 In the standing Case~I setting of Cirac--P\'erez-Garc\'ia--Schuch--Verstraete,
 $\mathcal K$ is an injective normal tensor that generates matrix product density
 operators \cite{Cirac2016MPDO_arXiv}. Under saturation of the area law,
-Lemma~\cpsvref{propSN} of Ref.~\cite{Cirac2016MPDO_arXiv} yields an isometry $U$
-and factor families $l_k$ and $r_k$ such that
+Lemma~\cpsvref{propSN} of Ref.~\cite{Cirac2016MPDO_arXiv} yields a unitary basis
+change $U : \C^d \to \bigoplus_k (B_k^L \otimes B_k^R)$ and factor families
+$l_{k,\beta} = (l_k)_\beta$ on $B_k^L$ and $r_{k,\alpha} = (r_k)_\alpha$ on
+$B_k^R$ such that
 \begin{align}
     U\mathcal K_{\beta,\alpha}U^*
         &=
-    \bigoplus_k (l_k)_\beta\otimes(r_k)_\alpha.
+    \bigoplus_k l_{k,\beta}\otimes r_{k,\alpha}.
     \label{eq:cpsv16_active_physical_support_compression_sector_factorization}
 \end{align}
-It defines
+Here $d$ is the one-site physical dimension, $\alpha,\beta$ range over the
+virtual bond indices of $\mathcal K$, and $k$ indexes the physical sectors.
+The source defines the neighboring operators $\eta_{k,h}$ on
+$B_k^R \otimes B_h^L$ and the transition matrix $T$ by
 \begin{align}
     \eta_{k,h}
         &=
-    \sum_a (r_k)_a\otimes(l_h)_a,
+    \sum_a r_{k,a}\otimes l_{h,a},
     \label{eq:cpsv16_active_physical_support_compression_neighboring_operator}\\
     \eta_{k,h}
         &\geq 0,
@@ -49,10 +54,11 @@ $U$, $r_k$, $l_k$, and $\eta_{k,h}$ occur at lines~1436--1450. The definition
 of $T_{k,h}$ occurs at lines~1452--1455, and its primitivity is proved through
 line~1471.}
 
-The cited passage does not construct the active physical support compression:
+The cited passage does not construct an active physical support compression:
 it chooses no isometries onto the joint column supports of the left and right
-factor families, assigns no coordinate spaces to inactive sectors, and does
-not assemble the compressed injective tensor.
+factor families, assigns no zero-dimensional coordinate spaces to inactive
+sectors, and does not assemble a compressed injective tensor on a smaller
+physical space.
 
 Proposition~\cpsvref{3to4} of Ref.~\cite{Cirac2016MPDO_arXiv} uses the
 uncompressed neighboring operators on the full factor spaces to construct
@@ -64,30 +70,38 @@ tensors, invoking the preceding injective result.\footnote{Source:
 \path{Papers/1606.00608/MPDO-22-12-17-2.tex}:1786--1797.}
 These two statements remain distinct in the source.
 
-\section{The compression construction}
+\section{The earlier compression detour}
 
-The formalization introduces an auxiliary compression after
-Lemma~\cpsvref{propSN} and before the proof corresponding to
-Proposition~\cpsvref{prop3to4} of Ref.~\cite{Cirac2016MPDO_arXiv}. The
-construction is developed across five supporting modules.\footnote{The supporting
-formal modules are
-\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveFactorSupport},
+An earlier version of the formalization introduced an auxiliary compression
+after Lemma~\cpsvref{propSN} and before the proof corresponding to
+Proposition~\cpsvref{prop3to4} of Ref.~\cite{Cirac2016MPDO_arXiv}. That
+compression detour was developed across five supporting modules.\footnote{The
+compression-detour modules are
 \doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveSupportData},
+\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveCoordinates},
 \doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveRestriction},
 \doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveNeighboring}, and
-\doclink{TNLean/MPS/Operator/PhysicalSector/PhysicalSectorCoordinateTransport}.}
+\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSupportRestrictionComparison},
+building on the factor-support projections in
+\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveFactorSupport}.
+The separate module
+\doclink{TNLean/MPS/Operator/PhysicalSector/PhysicalSectorCoordinateTransport}
+formalizes only the square unitary basis change $U$ of
+Eq.~\eqref{eq:cpsv16_active_physical_support_compression_sector_factorization}
+and is independent of active factor-support compression.}
 
 \begin{enumerate}
-    \item For each active sector $k$, choose isometries $V^L_k$ and $V^R_k$
-    whose ranges are the joint column supports of $\{l_{k,\beta}\}_\beta$ and
-    $\{r_{k,\alpha}\}_\alpha$, and assign zero-dimensional coordinate spaces
-    to each inactive sector. The resulting product range is the family-support
-    projection of the sector product family. Injectivity of the original
-    tensor and positivity of each neighboring operator together give the
-    adjoint-closure identity needed for two-sided absorption by these support
+    \item Call a sector $k$ \emph{active} if both $\{l_{k,\beta}\}_\beta$ and
+    $\{r_{k,\alpha}\}_\alpha$ contain a nonzero matrix, and \emph{inactive}
+    otherwise. For each active sector $k$, the detour chose isometries
+    $V^L_k$ and $V^R_k$ whose ranges are the joint column supports of
+    $\{l_{k,\beta}\}_\beta$ and $\{r_{k,\alpha}\}_\alpha$, and assigned
+    zero-dimensional coordinate spaces to each inactive sector. Injectivity of
+    $\mathcal K$ and positivity of each $\eta_{k,h}$ give adjoint closure of
+    the active factor spans, hence two-sided absorption by these support
     projections.
 
-    \item Define the compressed factors by
+    \item It defined compressed factors
     \begin{align}
         \widetilde l_{k,\beta}
             &=
@@ -99,35 +113,30 @@ formal modules are
         \label{eq:cpsv16_active_physical_support_compression_right_factor}
     \end{align}
 
-    \item Assemble the sector support isometries into a block-diagonal map
-    and pull it back to the original physical coordinates along $U^*$, yielding
+    \item It assembled the sector support isometries into a block-diagonal map
+    and pulled it back along $U^*$, yielding an isometry
     \begin{align}
         V
             &:
-        \C^e\longrightarrow\C^d.
+        \C^e\longrightarrow\C^d,
         \label{eq:cpsv16_active_physical_support_compression_physical_inclusion}
     \end{align}
-    The projection $VV^*$ is the canonical joint column support of the
-    original physical slices.
+    where $e$ is the total dimension of the retained supports and $VV^*$ equals
+    the canonical joint column-support projection $\Pi_{\mathcal K}$ of the
+    physical slices $\mathcal K_{\beta,\alpha}$.
 
-    \item Define the active restriction by
+    \item It formed the compressed tensor on $\C^e$,
     \begin{align}
-        K_{\mathrm{act}}
+        \mathcal K_{\mathrm{act}}
             &=
-        V^*KV.
+        V^*\mathcal K V,
         \label{eq:cpsv16_active_physical_support_compression_restricted_tensor}
     \end{align}
-    This tensor acts on $\C^e$, where $e$ is the total dimension of the retained
-    supports. Injectivity of $K$ and positivity of every neighboring operator
-    ensure that $K_{\mathrm{act}}$ is injective.
+    which remains injective, together with compressed neighboring operators
+    obtained by congruence with $V^R_k \otimes V^L_h$.
 
-    \item The compressed neighboring operator is the congruence of the
-    ambient operator by the Kronecker product of the source right-support
-    isometry and target left-support isometry; this congruence preserves
-    positive semidefiniteness.
-
-    \item Suppose the ambient operators satisfy the normalization of CPSV16
-    Theorem~\cpsvref{thm:main-simple}(iv) \cite{Cirac2017MPDO_AnnPhys}:
+    \item Under the normalization of CPSV16
+    Theorem~\cpsvref{thm:main-simple}(iv) \cite{Cirac2017MPDO_AnnPhys},
     \begin{align}
         \tr(\eta_{k,h})
             &=
@@ -135,11 +144,11 @@ formal modules are
         \label{eq:cpsv16_active_physical_support_compression_trace_factorization}\\
         \sum_k a_kb_k
             &=
-        1.
+        1,
         \label{eq:cpsv16_active_physical_support_compression_trace_normalization}
     \end{align}
-    Compression preserves $\tr(\eta_{k,h})$ whenever $k$ and $h$ are active.
-    For an inactive sector $k$,
+    with real numbers $a_k, b_k$, compression preserves $\tr(\eta_{k,h})$ on
+    active pairs while every inactive sector satisfies
     \begin{align}
         \eta_{k,k}
             &= 0,
@@ -151,32 +160,26 @@ formal modules are
     so restricting $a_k$ and $b_k$ to active sectors preserves
     Eqs.~\eqref{eq:cpsv16_active_physical_support_compression_trace_factorization}
     and~\eqref{eq:cpsv16_active_physical_support_compression_trace_normalization}.
-    This transport is purely auxiliary and does not establish condition~(iv)
-    itself.
 
-    \item The coordinate map
+    \item Finally, it built a commuting bond on $\C^e \otimes \C^e$ for
+    $\mathcal K_{\mathrm{act}}$ and transported it back to $\C^d \otimes \C^d$
+    via the isometric embedding
     \begin{align}
         M
             &\longmapsto
-        VMV^*
+        (V \otimes V) M (V \otimes V)^*.
         \label{eq:cpsv16_active_physical_support_compression_coordinate_transport}
     \end{align}
-    transports an MPO tensor together with its two-site and four-site
-    closures.
 \end{enumerate}
 
-None of these compression steps appears in lines~1406--1471 of
-Ref.~\cite{Cirac2016MPDO_arXiv}. While the source supplies the sector
-factorization and neighboring operators, the formal development adds
-compression to remove inactive dimensions before applying the theorem
-corresponding to Proposition~\cpsvref{prop3to4}. Injectivity and
-neighboring-operator positivity ensure that the joint column-support
-projections absorb every physical slice on both sides; compression by their
-adjoints therefore preserves exact two-sided recovery.
+None of these compression steps appears in lines~1406--1471 or~1570--1797 of
+Ref.~\cite{Cirac2016MPDO_arXiv}. While mathematically sound, routing
+Proposition~\cpsvref{prop3to4} through $\mathcal K_{\mathrm{act}}$ on $\C^e$
+introduced an auxiliary coordinate-compression detour absent from the source.
 
-\section{Affected declarations}
+\section{Declarations of the earlier compression route}
 
-The ten load-bearing declarations are:
+The ten load-bearing declarations of the earlier compression route are:
 \begin{enumerate}
     \item the support isometries for an active sector,\footnote{
     \leanid{MPOTensor.PhysicalSectorFactorization.exists_activeSector_factorSupportIsometries};}
@@ -210,40 +213,239 @@ The ten load-bearing declarations are:
     \leanid{MPOTensor.PhysicalSectorFactorization.activeRestrictedPhysicalSectorFactorization_neighboringTraceFactorization}.}
 \end{enumerate}
 
+\section{Resolution: direct uncompressed support-projected bond}
+
+The active-physical-support compression detour is eliminated from the proof of
+Proposition~\cpsvref{prop3to4} by constructing the support-projected commuting
+bond directly inside the original uncompressed sector spaces
+$B_k^L$ and $B_k^R$, without selecting coordinate-compression isometries
+$V_k^L, V_k^R$ or forming $\mathcal K_{\mathrm{act}}$ on $\C^e$.\footnote{All
+uncompressed definitions and theorems live in
+\doclink{TNLean/MPS/MPDO/BNTSectors/UncompressedSupportedBond}, which does not
+transitively import \path{PhysicalSectorActiveSupportData},
+\path{PhysicalSectorActiveCoordinates}, \path{PhysicalSectorActiveRestriction},
+\path{PhysicalSectorActiveNeighboring}, or \path{PhysicalSupportRestrictionComparison}.}
+
+For each sector $k$, let $Q_k^L$ on $B_k^L$ and $Q_k^R$ on $B_k^R$ denote the
+orthogonal projections onto the joint column spaces of $\{l_{k,\beta}\}_\beta$
+and $\{r_{k,\alpha}\}_\alpha$ inside the ambient uncompressed spaces. Define
+the uncompressed one-site sector support projection $Q_{\mathrm{sect}}$ on
+$\bigoplus_k (B_k^L \otimes B_k^R)$ and its physical-space transport $Q$ on
+$\C^d$ by
+\begin{align}
+    Q_{\mathrm{sect}}
+        &=
+    \bigoplus_k \bigl(Q_k^L \otimes Q_k^R\bigr),
+    \label{eq:cpsv16_uncompressed_sector_support_proj}\\
+    Q
+        &=
+    U^* Q_{\mathrm{sect}} U.
+    \label{eq:cpsv16_uncompressed_physical_support_proj}
+\end{align}
+In the regrouped two-site sector space
+$\bigoplus_{k,h} (B_k^L \otimes B_h^R) \otimes (B_k^R \otimes B_h^L)$, let
+$B_{\mathrm{sector}} = \bigoplus_{k,h} (\Id_{B_k^L \otimes B_h^R} \otimes \eta_{k,h})$
+be the ordinary uncompressed sector bond and
+$B_{\mathrm{physical}} = (U^* \otimes U^*) B_{\mathrm{sector}} (U \otimes U)$
+its physical transport on $\C^d \otimes \C^d$. Define the uncompressed
+support-projected sector bond $B^{\mathrm{supp}}_{\mathrm{sect}}$ and its direct
+physical transport $B^{\mathrm{supp}}_{\mathrm{phys}}$ by
+\begin{align}
+    B^{\mathrm{supp}}_{\mathrm{sect}}
+        &=
+    \bigoplus_{k,h}
+    \bigl((Q_k^L \otimes Q_h^R) \otimes \eta_{k,h}\bigr),
+    \label{eq:cpsv16_uncompressed_sector_bond}\\
+    B^{\mathrm{supp}}_{\mathrm{phys}}
+        &=
+    (U^* \otimes U^*) B^{\mathrm{supp}}_{\mathrm{sect}} (U \otimes U).
+    \label{eq:cpsv16_uncompressed_physical_bond}
+\end{align}
+Every property needed for Proposition~\cpsvref{prop3to4} follows directly in
+the ambient coordinates:
+\begin{enumerate}
+    \item \emph{Positivity.} Each orthogonal projection $Q_k^L, Q_h^R$ is
+    positive semidefinite and $\eta_{k,h} \geq 0$ by
+    Eq.~\eqref{eq:cpsv16_active_physical_support_compression_neighboring_positivity}.
+    Kronecker products and finite block diagonals preserve positivity, so
+    \begin{align}
+        B^{\mathrm{supp}}_{\mathrm{sect}}
+            &\geq 0,
+        \label{eq:cpsv16_uncompressed_sector_bond_pos}\\
+        B^{\mathrm{supp}}_{\mathrm{phys}}
+            &\geq 0.
+        \label{eq:cpsv16_uncompressed_physical_bond_pos}
+    \end{align}
+
+    \item \emph{Automatic inactive-sector vanishing and active two-sided
+    absorption.} If a sector $k$ is inactive, then either $l_{k,\beta} = 0$
+    for all $\beta$ (giving $Q_k^L = 0$) or $r_{k,\alpha} = 0$ for all
+    $\alpha$ (giving $\eta_{k,h} = 0$); symmetrically, if $h$ is inactive,
+    either $Q_h^R = 0$ or $\eta_{k,h} = 0$. Therefore every inactive block
+    vanishes automatically without removing inactive sectors from the direct
+    sum:
+    \begin{align}
+        (Q_k^L \otimes Q_h^R) \otimes \eta_{k,h}
+            &= 0
+        \qquad\text{whenever $k$ or $h$ is inactive.}
+        \label{eq:cpsv16_uncompressed_inactive_vanishing}
+    \end{align}
+    Conversely, when both $k$ and $h$ are active, injectivity of $\mathcal K$
+    and positivity of the neighboring operators give two-sided absorption
+    $Q_k^R r_{k,\alpha} = r_{k,\alpha} = r_{k,\alpha} Q_k^R$ and
+    $Q_h^L l_{h,\alpha} = l_{h,\alpha} = l_{h,\alpha} Q_h^L$, so summing over
+    $\alpha$ yields
+    \begin{align}
+        (Q_k^R \otimes Q_h^L)\,\eta_{k,h}\,(Q_k^R \otimes Q_h^L)
+            &= \eta_{k,h}.
+        \label{eq:cpsv16_uncompressed_active_absorption}
+    \end{align}
+    Combining Eqs.~\eqref{eq:cpsv16_uncompressed_inactive_vanishing}
+    and~\eqref{eq:cpsv16_uncompressed_active_absorption} block by block gives
+    the exact factorization and one-site commutation identities
+    \begin{align}
+        (Q_{\mathrm{sect}} \otimes Q_{\mathrm{sect}})\,B_{\mathrm{sector}}
+            &= B^{\mathrm{supp}}_{\mathrm{sect}},
+        \label{eq:cpsv16_uncompressed_sector_factorization}\\
+        (Q_{\mathrm{sect}} \otimes \Id)\,B_{\mathrm{sector}}
+            &= B_{\mathrm{sector}}\,(Q_{\mathrm{sect}} \otimes \Id),
+        \label{eq:cpsv16_uncompressed_left_comm}\\
+        (\Id \otimes Q_{\mathrm{sect}})\,B_{\mathrm{sector}}
+            &= B_{\mathrm{sector}}\,(\Id \otimes Q_{\mathrm{sect}}).
+        \label{eq:cpsv16_uncompressed_right_comm}
+    \end{align}
+
+    \item \emph{Identification with $\Pi_{\mathcal K}$ and two-sided
+    $P$-support.} Because $Q_k^L \otimes Q_k^R$ is the joint column-support
+    projection of $\{l_{k,\beta} \otimes r_{k,\alpha}\}_{\beta,\alpha}$,
+    mutually comparing $Q$ and $\Pi_{\mathcal K}$ via left absorption of
+    $\mathcal K_{\beta,\alpha}$ yields the direct equality
+    \begin{align}
+        Q
+            &= \Pi_{\mathcal K}.
+        \label{eq:cpsv16_uncompressed_proj_eq_support}
+    \end{align}
+    For any orthogonal projection $P$ on $\C^d$ absorbing every physical slice
+    $\mathcal K_{\beta,\alpha}$ on the left, minimality and Hermiticity give
+    $P \Pi_{\mathcal K} = \Pi_{\mathcal K} = \Pi_{\mathcal K} P$.
+    Transporting Eqs.~\eqref{eq:cpsv16_uncompressed_sector_factorization}--%
+    \eqref{eq:cpsv16_uncompressed_right_comm} by $U^* \otimes U^*$ gives
+    $B^{\mathrm{supp}}_{\mathrm{phys}} = (Q \otimes Q) B_{\mathrm{physical}}$
+    with $Q \otimes Q$ commuting with $B_{\mathrm{physical}}$, hence
+    \begin{align}
+        (P \otimes P)\,B^{\mathrm{supp}}_{\mathrm{phys}}\,(P \otimes P)
+            &= B^{\mathrm{supp}}_{\mathrm{phys}}.
+        \label{eq:cpsv16_uncompressed_two_sided_support}
+    \end{align}
+
+    \item \emph{Pairwise commutativity for every $N \geq 2$.} Let $\tau_i$
+    place a two-site operator on sites $(i, i+1)$ of a periodic chain of length
+    $N \geq 2$, and let $Q_x$ place $Q$ at site $x$. Transporting
+    Eqs.~\eqref{eq:cpsv16_uncompressed_left_comm}
+    and~\eqref{eq:cpsv16_uncompressed_right_comm} shows that $Q_x$ commutes
+    with $\tau_j(B_{\mathrm{physical}})$ for every $x, j \in \mathbb Z/N\mathbb Z$.
+    Together with pairwise commutativity of $\tau_i(B_{\mathrm{physical}})$,
+    this gives
+    \begin{align}
+        \tau_i\bigl(B^{\mathrm{supp}}_{\mathrm{phys}}\bigr)\,
+        \tau_j\bigl(B^{\mathrm{supp}}_{\mathrm{phys}}\bigr)
+            &=
+        \tau_j\bigl(B^{\mathrm{supp}}_{\mathrm{phys}}\bigr)\,
+        \tau_i\bigl(B^{\mathrm{supp}}_{\mathrm{phys}}\bigr)
+        \label{eq:cpsv16_uncompressed_pairwise_comm}
+    \end{align}
+    for all $N \geq 2$ and all $i,j$, uniformly covering adjacent three-site
+    bonds ($N \geq 3$), the two crossed bonds at $N = 2$, and disjoint pairs.
+
+    \item \emph{Exact all-length MPO realization and compression-free
+    Proposition~\cpsvref{prop3to4}.} Pulling the commuting factors
+    $\tau_i(Q \otimes Q)$ to the left of the periodic product and using
+    idempotence of $Q$ at every site gives, for every $N \geq 2$,
+    \begin{align}
+        \prod_{i=0}^{N-1}\tau_i\bigl(B^{\mathrm{supp}}_{\mathrm{phys}}\bigr)
+            &=
+        Q^{\otimes N}\prod_{i=0}^{N-1}\tau_i(B_{\mathrm{physical}})
+            =
+        Q^{\otimes N}\operatorname{mpo}(\mathcal K, N)
+            =
+        \operatorname{mpo}(\mathcal K, N),
+        \label{eq:cpsv16_uncompressed_mpo_realization}
+    \end{align}
+    where $\operatorname{mpo}(\mathcal K, N)$ is the periodic matrix product
+    operator of length $N$ generated by $\mathcal K$ and the final equality
+    uses $Q\mathcal K_{\beta,\alpha} = \mathcal K_{\beta,\alpha}$. Applying
+    this construction to each BNT sector directly yields the orthogonal
+    commuting sector family and the GSNNCH conclusion of
+    Proposition~\cpsvref{prop3to4} inside the ambient sector spaces.\footnote{%
+    Key declarations in
+    \doclink{TNLean/MPS/MPDO/BNTSectors/UncompressedSupportedBond}:
+    \leanid{MPOTensor.PhysicalSectorFactorization.supportedSectorCoordinateBond},
+    \leanid{MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond},
+    \leanid{MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond_pos},
+    \leanid{MPOTensor.PhysicalSectorFactorization.supportedSectorBlock_eq_zero_of_not_isActiveSector},
+    \leanid{MPOTensor.PhysicalSectorFactorization.neighboringOperator_absorbed_by_factorSupport_of_isActiveSector},
+    \leanid{MPOTensor.PhysicalSectorFactorization.physicalSectorSupportProj_eq_physicalSupportProj},
+    \leanid{MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond_supported},
+    \leanid{MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond_pairwise_comm},
+    \leanid{MPOTensor.PhysicalSectorFactorization.mpo_eq_product_supportedPhysicalBond},
+    \leanid{MPOTensor.PhysicalSectorFactorization.exists_commutingForm_supported_uncompressed},
+    \leanid{MPOTensor.nonempty_orthogonalCommutingSectorFamily_uncompressed}, and
+    \leanid{MPOTensor.hasGSNNCHForm_of_bntLayerOrthogonal_uncompressed}.}
+\end{enumerate}
+
 \section{Blueprint dependency}
 
-The dependency chain is
+The earlier compression-based route passed through\footnote{That earlier
+dependency path connected
+\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveRestriction},
+\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveNeighboring},
+the now-removed module \path{BNTPhysicalSectorGSNNCH} (and its superseded
+blueprint entry \path{thm:mpdo_bnt_physical_sector_gsnnch}), and
+\doclink{TNLean/MPS/Operator/PhysicalSector/GSNNCHSectorSum}. The four
+active-restriction modules and
+\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSupportRestrictionComparison}
+remain in use by
+\doclink{TNLean/MPS/Examples/NonCartesianSectors/NeighboringTraceObstructionAmbientCounterexample}.}
 \begin{align}
     \text{Active restriction}
         &\longrightarrow
     \text{Active neighboring}
-        \longrightarrow
+    \notag\\
+        &\longrightarrow
     \text{Active bond}
         \longrightarrow
     \text{BNT GSNNCH}.
     \label{eq:cpsv16_active_physical_support_compression_blueprint_dependency}
 \end{align}
-\footnote{The formal dependency path connects
-\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveRestriction},
-\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveNeighboring},
-\doclink{TNLean/MPS/MPDO/BNTSectors/BNTPhysicalSectorGSNNCH}, and
-\doclink{TNLean/MPS/Operator/PhysicalSector/GSNNCHSectorSum}.}
-This chain feeds the capstone theorem for the BNT physical-sector GSNNCH
-form.\footnote{Capstone declaration:
-\leanid{MPOTensor.hasGSNNCHForm_of_bntLayerOrthogonal_of_physicalSectorFactorization},
-labelled \path{thm:mpdo_bnt_physical_sector_gsnnch} in
+
+With the resolution above, the compression-free route bypasses active
+restriction and active neighboring completely:\footnote{The blueprint entries
+are \path{def:mpdo_uncompressed_supported_bond},
+\path{lem:mpdo_uncompressed_supported_bond_factorization},
+\path{lem:mpdo_uncompressed_supported_bond_comm_product}, and
+\path{thm:mpdo_bnt_physical_sector_gsnnch_uncompressed} in
 \path{blueprint/src/chapter/ch21_mpdo_rfp_simple_local_structure_capstone.tex}.}
-Although the compression is mathematically sound, the citation record must
-reflect that this auxiliary construction is absent from the cited source
-propositions.
+\begin{align}
+    \text{Factor-support projections}
+        &\longrightarrow
+    \text{Uncompressed supported bond}
+    \notag\\
+        &\longrightarrow
+    \text{BNT GSNNCH}.
+    \label{eq:cpsv16_active_physical_support_compression_uncompressed_dependency}
+\end{align}
 
 \section{Conclusion}
 
-The verdict is a scope restriction. The formal development first restricts to
-the canonical active physical support and handles coordinate changes
-separately, whereas the source propositions in Ref.~\cite{Cirac2016MPDO_arXiv}
-omit these constructions. The compression itself is verified; this note records
-the distinction between the source presentation and the formal proof route.
+This scope restriction is resolved. Rather than restricting $\mathcal K$ to an
+auxiliary compressed tensor $\mathcal K_{\mathrm{act}}$ on $\C^e$ via chosen
+factor-support isometries $V_k^L, V_k^R$, the formalization now defines the
+support-projected bond $B^{\mathrm{supp}}_{\mathrm{sect}}$ directly on the
+original uncompressed sector spaces, establishes positivity, automatic
+inactive-sector vanishing, active two-sided absorption, pairwise commutativity
+for all $N \geq 2$, exact all-length MPO realization, and two-sided $P$-support
+directly in ambient coordinates, and proves CPSV16
+Proposition~\cpsvref{prop3to4} without active-physical-support compression.
 
 \bibliographystyle{alpha}
 \bibliography{references}

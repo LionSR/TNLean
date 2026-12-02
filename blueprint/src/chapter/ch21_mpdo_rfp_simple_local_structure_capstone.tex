@@ -894,131 +894,372 @@
     Lemma~\ref{thm:mpdo_bnt_layer_orthogonal_supports} gives the projections.
 \end{proof}
 
-% **Scope restriction (active physical support compression):** the proof first
-% passes through the canonical joint-support restriction, which CPSV16 does
-% not form, and then lifts the bond to the printed physical support. See
-% `docs/paper-gaps/cpsv16_active_physical_support_compression.tex`.
-\begin{lemma}[Positive sector bonds on the printed physical supports]
-    \label{thm:mpdo_ambient_sector_factorization_supported_bond}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        exists_commutingForm_supported_of_twoSidedPhysicalSlice,
-        MPOTensor.%
-        nonempty_orthogonalCommutingSectorFamily_of_ambientPhysicalSectorFactorization}
+\begin{definition}[Uncompressed support-projected sector bond]
+    \label{def:mpdo_uncompressed_supported_bond}
+    \lean{MPOTensor.PhysicalSectorFactorization.sectorOneSiteSupportProj,
+        MPOTensor.PhysicalSectorFactorization.physicalSectorSupportProj,
+        MPOTensor.PhysicalSectorFactorization.supportedSectorCoordinateBond,
+        MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond}
     \leanok
-    \uses{thm:mpdo_active_physical_sector_neighboring_positivity}
-    Let $K$ be injective and admit a physical-sector factorization with
-    positive semidefinite neighboring operators.  If an orthogonal projection
-    $P$ satisfies
+    \uses{def:mpdo_physical_sector_factorization,def:mpdo_minimal_neighboring_operator,def:mpdo_global_sector_closure_coordinates}
+    Let $K$ be an MPO tensor with physical-sector factorization
+    $U K[\beta,\alpha] U^* = \bigoplus_k l_{k,\beta} \otimes r_{k,\alpha}$ on
+    $\bigoplus_k (B_k^L \otimes B_k^R)$ and neighboring operators
+    $\eta_{k,h} = \sum_\alpha r_{k,\alpha} \otimes l_{h,\alpha}$ on
+    $B_k^R \otimes B_h^L$.  For each sector $k$, let $Q_k^L$ and $Q_k^R$ be
+    the orthogonal projections onto the joint column spaces of
+    $\{l_{k,\beta}\}_\beta$ and $\{r_{k,\alpha}\}_\alpha$ inside the original
+    uncompressed spaces $B_k^L$ and $B_k^R$.  Define the uncompressed
+    one-site sector support projection and its physical-space transport by
     \begin{align}
-        PK[\beta,\alpha]
-         & =K[\beta,\alpha]
-        =K[\beta,\alpha]P
+        Q_{\mathrm{sect}}
+         & = \bigoplus_k \bigl(Q_k^L \otimes Q_k^R\bigr),
+        \notag                                            \\
+        Q
+         & = U^* Q_{\mathrm{sect}} U.
         \notag
     \end{align}
-    for every $\beta,\alpha$, then there is a positive two-site operator $B$
-    whose periodic translates commute and such that
+    In the regrouped two-site sector coordinates
+    $\bigoplus_{k,h} (B_k^L \otimes B_h^R) \otimes (B_k^R \otimes B_h^L)$,
+    define the uncompressed support-projected sector bond and its direct
+    physical transport by
     \begin{align}
-        (P\otimes P)B(P\otimes P) & =B,
-        \notag                                                  \\
-        \operatorname{mpo}(K,N)
-                                  & =\prod_{j=0}^{N-1}\tau_j(B)
-        \qquad (N\geq2).
+        B^{\mathrm{supp}}_{\mathrm{sect}}
+         & = \bigoplus_{k,h}
+        \bigl((Q_k^L \otimes Q_h^R) \otimes \eta_{k,h}\bigr),
+        \notag                                                                  \\
+        B^{\mathrm{supp}}_{\mathrm{phys}}
+         & = (U^* \otimes U^*) B^{\mathrm{supp}}_{\mathrm{sect}} (U \otimes U).
         \notag
     \end{align}
-    Applied to pairwise orthogonal projections $P_s$, this construction gives
-    an orthogonal family of positive commuting sector bonds for the tensors
-    $K_s$.
+\end{definition}
+
+\begin{lemma}[Positivity, inactive vanishing, and support factorization of the
+        uncompressed bond]
+    \label{lem:mpdo_uncompressed_supported_bond_factorization}
+    \lean{MPOTensor.PhysicalSectorFactorization.supportedSectorCoordinateBond_pos,
+        MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond_pos,
+        MPOTensor.PhysicalSectorFactorization.%
+        supportedSectorBlock_eq_zero_of_not_isActiveSector,
+        MPOTensor.PhysicalSectorFactorization.%
+        neighboringOperator_absorbed_by_factorSupport_of_isActiveSector,
+        MPOTensor.PhysicalSectorFactorization.%
+        sectorOneSiteSupportProj_kronecker_mul_sectorCoordinateBond,
+        MPOTensor.PhysicalSectorFactorization.%
+        isOrthogonalProjection_sectorOneSiteSupportProj,
+        MPOTensor.PhysicalSectorFactorization.%
+        isOrthogonalProjection_physicalSectorSupportProj,
+        MPOTensor.PhysicalSectorFactorization.%
+        physicalSectorSupportProj_eq_physicalSupportProj}
+    \leanok
+    \uses{def:mpdo_uncompressed_supported_bond,def:mpdo_physical_sector_two_site_bond}
+    Let $K$ be injective and admit a physical-sector factorization whose
+    neighboring operators satisfy $\eta_{k,h} \geq 0$ for every pair of
+    sectors $(k,h)$.  Then:
+    \begin{enumerate}
+        \item Both $B^{\mathrm{supp}}_{\mathrm{sect}}$ and
+              $B^{\mathrm{supp}}_{\mathrm{phys}}$ are positive semidefinite.
+        \item Whenever either $k$ or $h$ is inactive,
+              \begin{align}
+                  (Q_k^L \otimes Q_h^R) \otimes \eta_{k,h}
+                   & = 0.
+                  \notag
+              \end{align}
+        \item Whenever both $k$ and $h$ are active,
+              \begin{align}
+                  (Q_k^R \otimes Q_h^L)\,\eta_{k,h}\,(Q_k^R \otimes Q_h^L)
+                   & = \eta_{k,h}.
+                  \notag
+              \end{align}
+        \item The uncompressed support-projected sector bond factors through
+              the ordinary sector bond $B_{\mathrm{sector}}$ as
+              \begin{align}
+                  (Q_{\mathrm{sect}} \otimes Q_{\mathrm{sect}})\,B_{\mathrm{sector}}
+                   & = B^{\mathrm{supp}}_{\mathrm{sect}}.
+                  \notag
+              \end{align}
+        \item Both $Q_{\mathrm{sect}}$ and $Q$ are orthogonal projections, and
+              $Q$ coincides with the canonical joint column-support projection
+              $\Pi_K$ of the physical slices of $K$:
+              \begin{align}
+                  Q
+                   & = \Pi_K.
+                  \notag
+              \end{align}
+    \end{enumerate}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Restricting $K$ to its canonical joint physical support $Q$ via
-    Lemmas~\ref{thm:mpdo_active_physical_sector_restriction}
-    and~\ref{thm:mpdo_active_physical_sector_neighboring_positivity},
-    the positive neighboring operators on the restriction yield a positive
-    commuting bond supported on $Q\otimes Q$ with the displayed periodic
-    product.  Minimality of the joint column support and the two-sided
-    absorption by $P$ give
+    \uses{thm:matrix_pos_semidef_block_diagonal,thm:mpdo_active_physical_sector_factor_supports,thm:mpdo_bnt_layer_orthogonal_supports}
+    Each orthogonal projection $Q_k^L$ and $Q_h^R$ is positive semidefinite,
+    and $\eta_{k,h} \geq 0$ by hypothesis, so each block
+    $(Q_k^L \otimes Q_h^R) \otimes \eta_{k,h}$ is positive semidefinite.
+    Lemma~\ref{thm:matrix_pos_semidef_block_diagonal} therefore gives
+    $B^{\mathrm{supp}}_{\mathrm{sect}} \geq 0$, and conjugation by the
+    unitary $U^* \otimes U^*$ gives $B^{\mathrm{supp}}_{\mathrm{phys}} \geq 0$.
+
+    By Lemma~\ref{thm:mpdo_active_physical_sector_factor_supports}, an
+    inactive sector $k$ has either $l_{k,\beta} = 0$ for all $\beta$ (giving
+    $Q_k^L = 0$) or $r_{k,\alpha} = 0$ for all $\alpha$ (giving
+    $\eta_{k,h} = 0$).  Symmetrically, an inactive sector $h$ has either
+    $Q_h^R = 0$ or $\eta_{k,h} = 0$.  In every case the block
+    $(Q_k^L \otimes Q_h^R) \otimes \eta_{k,h}$ vanishes.  When both $k$ and
+    $h$ are active, Lemma~\ref{thm:mpdo_active_physical_sector_factor_supports}
+    gives $Q_k^R r_{k,\alpha} = r_{k,\alpha} = r_{k,\alpha} Q_k^R$ and
+    $Q_h^L l_{h,\alpha} = l_{h,\alpha} = l_{h,\alpha} Q_h^L$, so summing
+    over $\alpha$ yields
     \begin{align}
-        PQ=Q=QP.
+        (Q_k^R \otimes Q_h^L)\,\eta_{k,h}
+         & = \eta_{k,h},
+        \notag           \\
+        \eta_{k,h}\,(Q_k^R \otimes Q_h^L)
+         & = \eta_{k,h},
         \notag
     \end{align}
-    Hence support of the bond on $Q\otimes Q$ implies support on
-    $P\otimes P$.  Performing this construction in every orthogonal sector
-    gives the final assertion.
+    from which two-sided absorption follows immediately.  Regrouping the
+    two-site product $Q_{\mathrm{sect}} \otimes Q_{\mathrm{sect}}$ puts
+    $(Q_k^L \otimes Q_h^R) \otimes (Q_k^R \otimes Q_h^L)$ on block $(k,h)$;
+    multiplying by $\Id \otimes \eta_{k,h}$ gives
+    $(Q_k^L \otimes Q_h^R) \otimes \eta_{k,h}$ on active pairs by left
+    absorption and $0$ on inactive pairs by automatic vanishing, proving
+    $(Q_{\mathrm{sect}} \otimes Q_{\mathrm{sect}}) B_{\mathrm{sector}}
+        = B^{\mathrm{supp}}_{\mathrm{sect}}$.
+
+    Hermiticity and idempotence of $Q_k^L$ and $Q_h^R$ make $Q_{\mathrm{sect}}$
+    and $Q = U^* Q_{\mathrm{sect}} U$ orthogonal projections.  Since
+    Lemma~\ref{thm:mpdo_active_physical_sector_factor_supports} identifies
+    $Q_k^L \otimes Q_k^R$ as the support projection of
+    $\{l_{k,\beta} \otimes r_{k,\alpha}\}_{\beta,\alpha}$, we have
+    $Q_{\mathrm{sect}}(U K[\beta,\alpha] U^*) = U K[\beta,\alpha] U^*$, so
+    $Q K[\beta,\alpha] = K[\beta,\alpha]$ for all $\beta,\alpha$.  By
+    minimality of the joint column-support projection $\Pi_K$ from
+    Lemma~\ref{thm:mpdo_bnt_layer_orthogonal_supports},
+    \begin{align}
+        Q \Pi_K
+         & = \Pi_K.
+        \notag
+    \end{align}
+    Conversely, $R = U \Pi_K U^*$ absorbs every transformed slice
+    $U K[\beta,\alpha] U^*$ on the left, hence absorbs each sector column
+    Gram matrix and therefore its support projection $Q_k^L \otimes Q_k^R$.
+    Summing over $k$ gives $R Q_{\mathrm{sect}} = Q_{\mathrm{sect}}$, so
+    \begin{align}
+        \Pi_K Q
+         & = Q.
+        \notag
+    \end{align}
+    Taking the conjugate transpose of $\Pi_K Q = Q$ yields $Q \Pi_K = Q$, and
+    combining with $Q \Pi_K = \Pi_K$ gives $Q = \Pi_K$.
 \end{proof}
 
-\begin{lemma}[The five BNT identities give the GSNNCH form]
-    \label{thm:mpdo_bnt_physical_sector_gsnnch}
-    \lean{MPOTensor.changePhysicalBasis_eq_ite_of_pairwise_orthogonal_twoSided_physicalSupport}
-    \lean{MPOTensor.singleKrausMap_sitewise_eq_coefficient_smul_of_orthogonalSupport}
-    \lean{MPOTensor.exists_nonnegative_sectorCoefficient_of_orthogonalSupport}
-    \lean{MPOTensor.exists_nonnegative_real_eq_sectorCoefficient_of_orthogonalSupport}
-    \lean{MPOTensor.%
-        hasGSNNCHForm_of_bntLayerOrthogonal_of_physicalSectorFactorization}
+\begin{lemma}[Two-sided support, pairwise commutativity, and all-length MPO
+        realization of the uncompressed bond]
+    \label{lem:mpdo_uncompressed_supported_bond_comm_product}
+    \lean{MPOTensor.PhysicalSectorFactorization.%
+        supportedPhysicalBond_supported_physicalSupportProj,
+        MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond_supported,
+        MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond_pairwise_comm,
+        MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond_adjacent_comm,
+        MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond_two_zero_one_comm,
+        MPOTensor.PhysicalSectorFactorization.mpo_eq_product_supportedPhysicalBond,
+        MPOTensor.PhysicalSectorFactorization.supportedCommutingBond,
+        MPOTensor.PhysicalSectorFactorization.supportedCommutingForm}
     \leanok
-    Let $M$ generate positive semidefinite periodic operators and have a BNT
-    decomposition with representatives $A_x$ of positive bond dimension,
-    copy numbers $n_x\geq1$, and arbitrary copy weights $\mu_{x,q}$.
-    Suppose that the decomposition generates the same matrix product vectors
-    as $M$ at every positive length.  Assume that the simultaneous one-site
-    tuples $(A_x^i)_x$, as $i$ ranges over the physical labels, span the
-    product of the virtual matrix algebras.  Assume also that, for distinct
-    $x,y$,
-    \begin{align}
-        A_x[\beta,\alpha]A_y[\beta',\alpha'] & =0
-        \notag
-    \end{align}
-    for all virtual indices.  For every $x$, suppose that $A_x$ has the
-    physical-sector factorization
-    \begin{align}
-        U_xA_xU_x^* & =\bigoplus_k l_{x,k}\otimes r_{x,k},
-        \notag
-    \end{align}
-    with positive neighboring operators $\eta^x_{k,h}$ and real numbers
-    $a^x_k,b^x_k$ satisfying
-    \begin{align}
-        \tr(\eta^x_{k,h}) & =a^x_kb^x_h,
-                          &
-        \sum_k a^x_kb^x_k & =1.
-        \notag
-    \end{align}
-    Then the matrix product density operators generated by $M$ have the
-    GSNNCH form, with the BNT copy numbers $n_x$ as their outer
-    multiplicities.  No equality among the copy weights is assumed.
+    \uses{def:mpdo_uncompressed_supported_bond,def:mpdo_physical_two_site_bond,def:mpdo_translation_invariant_bond_data,def:mpdo_eta_local_structure_data}
+    Under the hypotheses of
+    Lemma~\ref{lem:mpdo_uncompressed_supported_bond_factorization}, the
+    uncompressed support-projected physical bond
+    $B^{\mathrm{supp}}_{\mathrm{phys}}$ satisfies:
+    \begin{enumerate}
+        \item For every orthogonal projection $P$ absorbing all physical
+              slices $K[\beta,\alpha]$ on the left (in particular $P = \Pi_K$),
+              \begin{align}
+                  (P \otimes P)\,B^{\mathrm{supp}}_{\mathrm{phys}}\,(P \otimes P)
+                   & = B^{\mathrm{supp}}_{\mathrm{phys}}.
+                  \notag
+              \end{align}
+        \item For every chain length $N \geq 2$ and all sites
+              $i,j \in \Z/N\Z$ (in particular adjacent pairs for $N \geq 3$ and the
+              crossed pair $(0,1)$ at $N = 2$),
+              \begin{align}
+                  \tau_i\bigl(B^{\mathrm{supp}}_{\mathrm{phys}}\bigr)\,
+                  \tau_j\bigl(B^{\mathrm{supp}}_{\mathrm{phys}}\bigr)
+                   & =
+                  \tau_j\bigl(B^{\mathrm{supp}}_{\mathrm{phys}}\bigr)\,
+                  \tau_i\bigl(B^{\mathrm{supp}}_{\mathrm{phys}}\bigr).
+                  \notag
+              \end{align}
+        \item For every chain length $N \geq 2$,
+              \begin{align}
+                  \operatorname{mpo}(K,N)
+                   & = \prod_{i=0}^{N-1}
+                  \tau_i\bigl(B^{\mathrm{supp}}_{\mathrm{phys}}\bigr).
+                  \notag
+              \end{align}
+    \end{enumerate}
+    In particular, $B^{\mathrm{supp}}_{\mathrm{phys}}$ defines a commuting
+    bond and commuting form of $K$ with unit scalar at every length
+    $N \geq 2$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:mpdo_ambient_sector_factorization_supported_bond,thm:mpdo_bnt_layer_orthogonal_supports,thm:mpdo_nonnegative_orthogonal_commuting_sectors_gsnnch}
-    The physical-sector identities make every $A_x$ an MPDO.  The unstarred
-    layer identities and one-site spanning therefore give pairwise orthogonal
-    projections $P_x$ supporting the unabsorbed representatives on both sides.
-    Fix $N\geq2$ and write
+    \uses{lem:mpdo_uncompressed_supported_bond_factorization,thm:mpdo_active_physical_sector_factor_supports,thm:mpdo_periodic_pairwise_physical_bonds_comm,thm:mpdo_exact_physical_sector_bond_product,thm:mpdo_bnt_layer_orthogonal_supports}
+    In regrouped two-site sector coordinates, multiplying
+    $Q_{\mathrm{sect}} \otimes \Id$ on either side of $B_{\mathrm{sector}}$
+    places $Q_k^R \otimes \Id$ on the right or left of $\eta_{k,h}$ while
+    multiplying the outer factor by $Q_k^L \otimes \Id$.  When $k$ is active,
+    Lemma~\ref{thm:mpdo_active_physical_sector_factor_supports} gives
+    $(Q_k^R \otimes \Id)\eta_{k,h} = \eta_{k,h} = \eta_{k,h}(Q_k^R \otimes \Id)$;
+    when $k$ is inactive, either $Q_k^L = 0$ or $\eta_{k,h} = 0$.  Arguing
+    symmetrically for $\Id \otimes Q_{\mathrm{sect}}$ gives
     \begin{align}
-        q_x(N)        & =\sum_{q=0}^{n_x-1}\mu_{x,q}^{N},
-                      &
-        \rho^{(N)}(M) & =\sum_x q_x(N)\rho^{(N)}(A_x).
+        (Q_{\mathrm{sect}} \otimes \Id)\,B_{\mathrm{sector}}
+         & = B_{\mathrm{sector}}\,(Q_{\mathrm{sect}} \otimes \Id),
+        \notag                                                     \\
+        (\Id \otimes Q_{\mathrm{sect}})\,B_{\mathrm{sector}}
+         & = B_{\mathrm{sector}}\,(\Id \otimes Q_{\mathrm{sect}}).
+        \notag
+    \end{align}
+    Transporting by $U^* \otimes U^*$ and using
+    Lemma~\ref{lem:mpdo_uncompressed_supported_bond_factorization} yields
+    \begin{align}
+        B^{\mathrm{supp}}_{\mathrm{phys}}
+         & = (Q \otimes Q)\,B_{\mathrm{physical}},
+        \notag                                       \\
+        (Q \otimes \Id)\,B_{\mathrm{physical}}
+         & = B_{\mathrm{physical}}\,(Q \otimes \Id),
+        \notag                                       \\
+        (\Id \otimes Q)\,B_{\mathrm{physical}}
+         & = B_{\mathrm{physical}}\,(\Id \otimes Q).
+        \notag
+    \end{align}
+    On any periodic chain of length $N \geq 2$, the one-site projection
+    $Q_x$ at site $x$ therefore commutes with every translated bond
+    $\tau_j(B_{\mathrm{physical}})$ (by the two-site identities when
+    $x \in \{j,j+1\}$ and by disjointness of supports otherwise).  Hence
+    $\tau_i(Q \otimes Q)$ commutes with $\tau_j(B_{\mathrm{physical}})$ for
+    all $i,j$.  Together with $\tau_i(Q \otimes Q)\tau_j(Q \otimes Q) =
+        \tau_j(Q \otimes Q)\tau_i(Q \otimes Q)$ and
+    Lemma~\ref{thm:mpdo_periodic_pairwise_physical_bonds_comm}, this gives
+    pairwise commutativity of $\tau_i(B^{\mathrm{supp}}_{\mathrm{phys}}) =
+        \tau_i(Q \otimes Q)\tau_i(B_{\mathrm{physical}})$ for all $N \geq 2$.
+
+    Because $Q$ is an orthogonal projection with $Q = \Pi_K$
+    (Lemma~\ref{lem:mpdo_uncompressed_supported_bond_factorization}) and
+    $Q \otimes Q$ commutes with $B_{\mathrm{physical}}$, idempotence of
+    $Q \otimes Q$ gives
+    \begin{align}
+        (\Pi_K \otimes \Pi_K)\,B^{\mathrm{supp}}_{\mathrm{phys}}\,
+        (\Pi_K \otimes \Pi_K)
+         & = B^{\mathrm{supp}}_{\mathrm{phys}}.
+        \notag
+    \end{align}
+    For any orthogonal projection $P$ absorbing all slices $K[\beta,\alpha]$
+    on the left, minimality of $\Pi_K$
+    (Lemma~\ref{thm:mpdo_bnt_layer_orthogonal_supports}) gives
+    $P \Pi_K = \Pi_K$, and Hermiticity gives $\Pi_K P = \Pi_K$, yielding
+    $(P \otimes P) B^{\mathrm{supp}}_{\mathrm{phys}} (P \otimes P)
+        = B^{\mathrm{supp}}_{\mathrm{phys}}$.
+
+    Finally, pulling the commuting factors $\tau_i(Q \otimes Q)$ to the left
+    of the ordered product at any length $N \geq 2$, using idempotence of $Q$
+    at every site (each site lies in the window of its own bond), and
+    applying Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product} gives
+    \begin{align}
+        \prod_{i=0}^{N-1}\tau_i\bigl(B^{\mathrm{supp}}_{\mathrm{phys}}\bigr)
+         & = \left(\prod_{i=0}^{N-1}\tau_i(Q \otimes Q)\right)
+        \left(\prod_{i=0}^{N-1}\tau_i(B_{\mathrm{physical}})\right)
+        \notag                                                 \\
+         & = Q^{\otimes N}\,\operatorname{mpo}(K,N)
+        \notag                                                 \\
+         & = \operatorname{mpo}(K,N),
+        \notag
+    \end{align}
+    where the last equality holds because $Q K[\beta,\alpha] = K[\beta,\alpha]$
+    for all $\beta,\alpha$.
+\end{proof}
+
+\begin{theorem}[Compression-free positive sector bonds and GSNNCH form]
+    \label{thm:mpdo_bnt_physical_sector_gsnnch_uncompressed}
+    \lean{MPOTensor.PhysicalSectorFactorization.%
+        exists_commutingForm_supported_uncompressed,
+        MPOTensor.nonempty_orthogonalCommutingSectorFamily_uncompressed,
+        MPOTensor.hasGSNNCHForm_of_bntLayerOrthogonal_uncompressed}
+    \leanok
+    \uses{def:mpdo_uncompressed_supported_bond,def:mpdo_physical_sector_factorization,def:mpdo_bnt_layer_orthogonality,def:mpdo_neighboring_trace_factorization,def:mpdo_orthogonal_commuting_sector_family,def:mpdo_source_gsnnch}
+    Directly inside the original uncompressed sector spaces, without
+    choosing factor-support isometries or constructing an auxiliary
+    compressed tensor, the supported positive commuting bond, the orthogonal
+    commuting sector family, and the GSNNCH conclusion of
+    \cite[Appendix~C.2, Proposition~C.8 and Proposition~C.9,
+        lines~1570--1594 and~1786--1797]{Cirac2016MPDO_arXiv} hold:
+    \begin{enumerate}
+        \item If $K$ is injective and admits a physical-sector factorization
+              with positive semidefinite neighboring operators, and $P$ is an
+              orthogonal projection satisfying $P K[\beta,\alpha] = K[\beta,\alpha]
+                  = K[\beta,\alpha] P$ for all $\beta,\alpha$, then the uncompressed
+              bond $B^{\mathrm{supp}}_{\mathrm{phys}}$ defines a commuting form of
+              $K$ supported on $P \otimes P$ with
+              \begin{align}
+                  \operatorname{mpo}(K,N)
+                   & = \prod_{i=0}^{N-1}
+                  \tau_i\bigl(B^{\mathrm{supp}}_{\mathrm{phys}}\bigr)
+                  \qquad (N \geq 2).
+                  \notag
+              \end{align}
+        \item Applied to pairwise orthogonal projections $P_s$, these
+              uncompressed bonds form an orthogonal commuting sector family for
+              $\{K_s\}_s$.
+        \item Let $M$ generate positive semidefinite periodic operators and
+              admit a BNT decomposition generating the same matrix product vectors
+              as $M$ at every positive length, with representatives $A_x$ of
+              positive bond dimension, copy numbers $n_x \geq 1$, and arbitrary
+              copy weights $\mu_{x,q}$.  Assume that the simultaneous one-site
+              tuples $(A_x^i)_x$ span the product of the virtual matrix algebras,
+              that $A_x[\beta,\alpha] A_y[\beta',\alpha'] = 0$ for all $x \neq y$
+              and all virtual indices, and that every $A_x$ has a physical-sector
+              factorization with positive semidefinite neighboring operators
+              $\eta^x_{k,h}$ and real numbers $a^x_k, b^x_k$ satisfying
+              $\tr(\eta^x_{k,h}) = a^x_k b^x_h$ and $\sum_k a^x_k b^x_k = 1$.
+              Then the periodic operators generated by $M$ have the GSNNCH form
+              with outer multiplicities $n_x$, without passing through
+              active-physical-support compression
+              \cite{gap:cpsv16_active_physical_support_compression}.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpdo_uncompressed_supported_bond_factorization,lem:mpdo_uncompressed_supported_bond_comm_product,thm:mpdo_bnt_layer_orthogonal_supports,thm:mpdo_nonnegative_orthogonal_commuting_sectors_gsnnch}
+    Items~(1) and~(2) follow directly by taking the uncompressed
+    support-projected bond $B^{\mathrm{supp}}_{\mathrm{phys}}$ of each sector
+    and applying
+    Lemmas~\ref{lem:mpdo_uncompressed_supported_bond_factorization}
+    and~\ref{lem:mpdo_uncompressed_supported_bond_comm_product}.  For
+    item~(3), one-site spanning makes every $A_x$ injective, and positivity
+    of the neighboring operators makes every $A_x$ generate positive
+    semidefinite periodic operators.
+    Lemma~\ref{thm:mpdo_bnt_layer_orthogonal_supports} therefore supplies
+    pairwise orthogonal two-sided support projections $P_x$ for $A_x$, and
+    item~(2) supplies the uncompressed orthogonal commuting sector family
+    directly on the ambient sector spaces.  Fix $N \geq 2$ and write
+    \begin{align}
+        q_x(N)
+         & = \sum_{q=0}^{n_x-1}\mu_{x,q}^{N},
+        \notag                                \\
+        \rho^{(N)}(M)
+         & = \sum_x q_x(N)\,\rho^{(N)}(A_x).
         \notag
     \end{align}
     Sitewise compression by $P_x^{\otimes N}$ isolates
-    $q_x(N)\rho^{(N)}(A_x)$.  It is positive because $\rho^{(N)}(M)$ is
-    positive.  The operator $\rho^{(N)}(A_x)$ is positive and nonzero: the
-    latter follows from positive bond dimension and one-site injectivity.
-    Hence uniqueness of the positive scalar phase shows that $q_x(N)$ is a
-    nonnegative real number.
-
-    Lemma~\ref{thm:mpdo_ambient_sector_factorization_supported_bond} gives
-    a supported positive commuting bond $B_x$ with periodic product
-    $\rho^{(N)}(A_x)$.  Replacing it at this chain length by
-    \begin{align}
-        \widetilde B_{x,N}
-         & =\left(\frac{q_x(N)}{n_x}\right)^{1/N}B_x
-        \notag
-    \end{align}
-    makes its multiplicity-weighted periodic product equal to
-    $q_x(N)\rho^{(N)}(A_x)$.  The GSNNCH data may depend on $N$, so this
-    construction proves the claimed form without copy independence.
+    $q_x(N)\rho^{(N)}(A_x)$, which is positive because $\rho^{(N)}(M) \geq 0$;
+    since $\rho^{(N)}(A_x)$ is positive and nonzero (by positive bond
+    dimension and one-site injectivity), $q_x(N)$ is a nonnegative real
+    number.  Rescaling the uncompressed sector bonds at length $N$ by
+    Lemma~\ref{thm:mpdo_nonnegative_orthogonal_commuting_sectors_gsnnch}
+    yields the GSNNCH form of $M$.
 \end{proof}
 
 \begin{lemma}[Square-zero obstruction for arbitrary MPO tensors]
