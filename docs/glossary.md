@@ -4634,3 +4634,14 @@ and high-probability Borel-event Ritz extraction of the ALVV low-density merge t
 - **Caveat:** the predicate fixes the controlling (involution) factor on the
   second subsystem; the rank-two bipartite unitary theorem holds up to possibly
   interchanging the two factors.
+
+## Multi-species PVBS model (Bachmann--Nachtergaele)
+
+Predicates defining the general $n$-species PVBS exchange phases and
+duplicate-free particle configurations (`arXiv:1112.4097`, Section II,
+eqs. (1)--(8)), defined in `TNLean/MPS/Examples/PVBS/PVBSMultiSpecies.lean`.
+
+| Declaration | Mathematical meaning | Source and status |
+|---|---|---|
+| `MPSTensor.IsPVBSExchangePhase η` | Skew-Hermitian unit-modulus species exchange phases: `η i i = 1`, `‖η i j‖ = 1`, and `η j i = star (η i j)` for all species `i, j : Fin n` | `arXiv:1112.4097`, Section II, eq. (1). Used to construct `pvbsMultiLocalMatrix`, `pvbsMultiOpenInteraction`, and `pvbsMultiRingInteraction`. |
+| `MPSTensor.NoDuplicateSpecies σ` | Every nonzero species `1, ..., n` occurs at most once in the chain configuration `σ : Fin N → Fin (n + 1)` | `arXiv:1112.4097`, Section II, eqs. (6)--(8). Supports the exact $2^n$-dimensional open-chain ground space `ker_pvbsMultiOpenInteraction_eq_span` for $N \ge n$. |

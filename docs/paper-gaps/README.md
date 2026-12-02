@@ -1220,19 +1220,22 @@ For the group matrix product operators of arXiv:2203.12563:
 
 For the PVBS spectral formulas of Bachmann--Nachtergaele, arXiv:1112.4097:
 
-- `bn12_pvbs_periodic_gap.tex` records the one-species PVBS spectral-gap
-  formalization for an arbitrary complex parameter $q = \mu e^{i\theta}$: the
-  exact finite-ring occupation decomposition and uniform lower bound
-  $(\mu - 1)^2 / (1 + \mu^2)$ for all $N \ge 2$ (including both oriented
-  windows at $N = 2$), the exact periodic one-particle Fourier dispersion
-  with finite-$N$ resonance attainment when $(q / |q|)^N = 1$ and asymptotic
-  tightness for every phase $\theta$, critical finite-periodic-volume
-  gaplessness via positive-energy Fourier magnons, and the complete
-  open-chain one-particle Dirichlet spectrum and exact gap
-  $1 - \frac{2\mu}{1+\mu^2}\cos(\pi/N)$ via unitary phase gauge removal. The
-  open verdict tracks the remaining open-chain multi-particle ($k \ge 2$)
-  gap (where endpoint boundary terms fail to telescope and require the
-  martingale method) and the general multi-species thermodynamic conjecture.
+- `bn12_pvbs_periodic_gap.tex` records the PVBS spectral-gap formalization for
+  arbitrary complex hopping parameters: in the one-species model
+  ($q = \mu e^{i\theta}$), the exact finite-ring occupation decomposition and
+  uniform lower bound $(\mu - 1)^2 / (1 + \mu^2)$ for all $N \ge 2$, the
+  exact periodic one-particle Fourier dispersion and critical gaplessness, the
+  complete open-chain one-particle Dirichlet spectrum and exact gap
+  $1 - \frac{2\mu}{1+\mu^2}\cos(\pi/N)$, and the uniform open-chain
+  multi-particle spectral gap (`PVBSOpenChainGap.lean`); and for the general
+  $n$-species model (`PVBSMultiSpecies.lean`), the two-site projector and
+  $n = 1$ recovery, individual species-number conservation, single-species
+  periodic/open dispersions and critical gaplessness, the exact
+  $2^n$-dimensional open-chain ground space ($N \ge n$), small-ring
+  ($2 \le N \le n$) vacuum non-uniqueness, and the bound-pair refutation of
+  $H^{\mathrm{ring}} \ge c(\|c\|)\mathcal N$ for $n \ge 2, N \ge 3$. The
+  open verdict tracks only the remaining multi-particle ($k \ge 2$) uniform
+  thermodynamic spectral gap for $n \ge 2$.
 
 For the one-species PVBS example of arXiv:2011.12127, Section IV.C.4:
 

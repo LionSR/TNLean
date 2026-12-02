@@ -17,6 +17,7 @@ import TNLean.MPS.Examples.PVBS.PVBSGapAttainment
 import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
 import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 import TNLean.MPS.Examples.PVBS.PVBSLocalization
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
 import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
 import TNLean.MPS.Examples.PVBS.PVBSOpenChainGap
 import TNLean.MPS.Examples.PVBS.PVBSPeriodicGroundSpace
@@ -40,9 +41,14 @@ is the W state. The modules prove the open ground space, uniqueness of the perio
 `qᴺ ≠ 1`, the uniform periodic gap lower bound `(μ - 1)²/(1 + μ²)` for arbitrary complex parameter
 `q = μ e^{iθ}` (attained exactly at finite `N` under phase resonance `(q / ‖q‖)ᴺ = 1` for `μ ≠ 1`
 and asymptotically tight as `N → ∞`), the exact one-particle periodic Fourier dispersion and
-open-chain Dirichlet spectrum (multi-particle open-chain and multi-species gaps remain a recorded
-scope restriction), gaplessness of the critical `q = 1` parent, and boundary localization (with the
-right-boundary threshold corrected as a local fix). For the W state they prove the open-boundary
+open-chain Dirichlet spectrum, the full one-species multi-particle open-chain uniform spectral gap
+for all `‖q‖ ≠ 1` with critical gaplessness on `‖q‖ = 1`, boundary localization (with the
+right-boundary threshold corrected as a local fix), and the general `n`-species PVBS model (two-site
+orthogonal projector, `n = 1` recovery, species-number conservation, single-species dispersions and
+critical gaplessness, exact `2^n`-dimensional open ground space for `N ≥ n`, small-ring vacuum
+non-uniqueness for `2 ≤ N ≤ n`, and bound-pair refutation of the linear particle-number lower bound
+for `n ≥ 2`, `N ≥ 3`; the multi-particle uniform thermodynamic gap for `n ≥ 2` remains a recorded
+scope restriction). For the W state they prove the open-boundary
 representation and the failure of its periodic closure (arXiv:2011.12127, Appendix A,
 lines 2348–2362), and the bond-dimension bounds of arXiv:quant-ph/0608197, lines 2182–2225, with
 the canonical form and condition C1 as hypotheses or at lengths without small divisors.
