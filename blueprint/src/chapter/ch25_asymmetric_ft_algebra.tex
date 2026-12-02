@@ -157,22 +157,108 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
 \section{Separating simple modules}%
 \label{sec:asym_separation}
 
+\begin{definition}[Zero word-algebra module]
+    \label{def:asym_zero_module}
+    \lean{WordAlgebra.ZeroModule}
+    \leanok
+    \uses{def:asym_word_algebra}
+    The \emph{zero module} $\mathbf0$ over the word algebra $F$ is the
+    one-dimensional complex vector space $\C$ on which $F$ acts through its
+    augmentation $\mathrm{aug}\colon F\to\C$, so that every generator
+    $x_i$ ($i\in\iota$) acts as zero.
+\end{definition}
+
+\begin{lemma}[Covering-chain matching for module composition series]
+    \label{lem:asym_covering_chain_matching}
+    \lean{CoveringMatching.CoveringChain.nonempty_subquotEquiv_jumpEquiv}
+    \leanok
+    Let $M$ be a module over a ring $R$, and let
+    $0=M_0\lessdot M_1\lessdot\cdots\lessdot M_r=M$ and
+    $0=M'_0\lessdot M'_1\lessdot\cdots\lessdot M'_{r'}=M$ be two covering
+    chains of $R$-submodules of $M$. Then $r=r'$, and the covering-chain
+    matching bijection $\pi$ pairs each step $k$ of the first chain with step
+    $\pi(k)$ of the second so that the simple subquotients are isomorphic as
+    $R$-modules: $M_{k+1}/M_k\cong M'_{\pi(k)+1}/M'_{\pi(k)}$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    This is the module-level covering-chain matching of~\cite{QICLean2026Blueprint},
+    obtained by composing the two modular-lattice diamond isomorphisms at the
+    matched step $\pi(k)$.
+\end{proof}
+
 \begin{lemma}[Positive-word character lemma]
     \label{lem:asym_character}
-    \notready
-    \uses{def:asym_word_module}
+    \lean{WordAlgebra.exists_compositionSeries,
+        WordAlgebra.Semisimplification,
+        WordAlgebra.nonempty_linearEquiv_semisimplification,
+        WordAlgebra.traceChar_semisimplification,
+        WordAlgebra.compositionMultiplicity,
+        WordAlgebra.card_subquot_equiv_eq_compositionMultiplicity,
+        WordAlgebra.compositionMultiplicity_eq_of_traceChar_eq_on_ker_aug,
+        WordAlgebra.exists_semisimplification_equiv_prod_zeroModule,
+        WordAlgebra.exists_semisimplification_equiv_prod_zeroModule_of_traceWord_eq,
+        MPSTensor.exists_semisimplification_equiv_prod_zeroModule_of_sameMPV₂Pos}
+    \leanok
+    \uses{def:asym_word_algebra,def:asym_zero_module,def:asym_word_traces,def:asym_word_module,def:same_mpv2_pos}
     Let $U,V$ be finite-dimensional $F$-modules with
-    $\tr(\rho_U(p))=\tr(\rho_V(p))$ for every $p\in F_+$. Then the
+    $\tr(\rho_U(p))=\tr(\rho_V(p))$ for every $p\in F_+$ (equivalently,
+    $\tr(\rho_U(w))=\tr(\rho_V(w))$ for every nonempty word $w$). Then the
     semisimplifications of $U$ and $V$ contain every simple $F$-module with
     the same multiplicity, except possibly the one-dimensional module
     $\mathbf0$ on which every generator acts as zero: there are integers
-    $a,b\geq0$ and a semisimple module $M$ without a $\mathbf0$ summand such
-    that $U^{\mathrm{ss}}\cong M\oplus\mathbf0^{\oplus a}$ and
-    $V^{\mathrm{ss}}\cong M\oplus\mathbf0^{\oplus b}$.
-    % The source proof decomposes the finite-dimensional image algebra
-    % modulo its Jacobson radical by Artin--Wedderburn and compares
-    % traces of central idempotents.
+    $a,b\geq0$ and a finite-dimensional semisimple module $M$ without a
+    $\mathbf0$ summand such that
+    $U^{\mathrm{ss}}\cong M\oplus\mathbf0^{\oplus a}$ and
+    $V^{\mathrm{ss}}\cong M\oplus\mathbf0^{\oplus b}$. In particular, if two
+    tensors generate equal periodic vectors at every positive length, then the
+    semisimplifications of their word-algebra modules satisfy the same
+    decomposition.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:asym_covering_chain_matching,lem:asym_zero_module,thm:asym_separation,lem:asym_trace_additivity,lem:asym_ker_aug_separation,lem:asym_word_traces_tensor}
+    Because $U$ and $V$ are finite-dimensional over $\C$, their $F$-submodule
+    lattices are both Noetherian and Artinian, so each module admits a
+    composition series from $0$ to the whole space; its semisimplification
+    $U^{\mathrm{ss}}$ is the direct sum of the simple composition factors,
+    which is unique up to $F$-module isomorphism (and gives well-defined
+    composition multiplicities) by the covering-chain matching of
+    Lemma~\ref{lem:asym_covering_chain_matching}. Repeated application of trace
+    additivity (Lemma~\ref{lem:asym_trace_additivity}) along a composition
+    series and linearity on $F$ give
+    $\tr(\rho_U(p))=\tr(\rho_{U^{\mathrm{ss}}}(p))$ as the sum of the trace
+    characters of the composition factors, for every $p\in F$, and likewise
+    for $V$.
+
+    Let $Q$ be any finite-dimensional simple $F$-module not isomorphic to
+    $\mathbf0$. By Lemma~\ref{lem:asym_zero_module}, some generator acts
+    nontrivially on $Q$. Applying Lemma~\ref{thm:asym_separation} once to the
+    composition factors of $U$ not isomorphic to $Q$ and once to those of $V$
+    yields elements $p_1,p_2\in F_+$ that both act as the identity on $Q$ and
+    annihilate the respective non-isomorphic factors. Their product
+    $p=p_2p_1\in F_+$ acts as the identity on $Q$ (hence with trace
+    $\dim_{\C}Q$) and as zero on every composition factor of $U$ or $V$ not
+    isomorphic to $Q$. Evaluating $\tr(\rho_U(p))=\tr(\rho_V(p))$ therefore
+    gives $m_U(Q)\dim_{\C}Q=m_V(Q)\dim_{\C}Q$, where $m_U(Q)$ and $m_V(Q)$
+    denote the multiplicities of $Q$ in $U$ and $V$. Since $Q$ is simple,
+    $\dim_{\C}Q>0$, so $m_U(Q)=m_V(Q)$.
+
+    Partition the composition factors of $U$ and $V$ into those isomorphic to
+    $\mathbf0$ (counted by $a$ and $b$) and the remaining factors. Grouping
+    the non-$\mathbf0$ factors by isomorphism class, equal multiplicities give
+    a bijection pairing isomorphic non-$\mathbf0$ factors of $U$ and $V$.
+    Setting $M$ to be the direct sum of the non-$\mathbf0$ factors of $U$
+    produces a finite-dimensional semisimple $F$-module with
+    $U^{\mathrm{ss}}\cong M\oplus\mathbf0^{\oplus a}$ and
+    $V^{\mathrm{ss}}\cong M\oplus\mathbf0^{\oplus b}$; Schur's lemma on each
+    coordinate projection rules out any submodule of $M$ isomorphic to
+    $\mathbf0$. The nonempty-word form follows from
+    Lemma~\ref{lem:asym_ker_aug_separation}, and the tensor specialization
+    follows from Lemma~\ref{lem:asym_word_traces_tensor}.
+\end{proof}
 
 \begin{lemma}[Positive-ideal separation of linear functionals]
     \label{lem:asym_ker_aug_separation}
@@ -196,19 +282,24 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
 \begin{lemma}[The zero module is the only simple module with trivial
         generator action]
     \label{lem:asym_zero_module}
-    \lean{WordAlgebra.finrank_eq_one_of_isSimpleModule_of_forall_smul_eq_zero}
+    \lean{WordAlgebra.finrank_eq_one_of_isSimpleModule_of_forall_smul_eq_zero,
+        WordAlgebra.nonempty_linearEquiv_zeroModule_iff}
     \leanok
-    \uses{def:asym_word_algebra}
-    As in Lemma~\ref{lem:asym_character}, any finite-dimensional simple
-    $F$-module on which every generator acts as zero has dimension one and
-    coincides with the trivial module $\mathbf0$.
+    \uses{def:asym_word_algebra,def:asym_zero_module}
+    Any finite-dimensional simple $F$-module on which every generator acts as
+    zero has dimension one and is isomorphic to the zero module $\mathbf0$ of
+    Definition~\ref{def:asym_zero_module}.
 \end{lemma}
 
 \begin{proof}
     \leanok
     If every generator acts as zero, $F$ acts through the augmentation, so
     the $F$-submodules and the $\C$-subspaces coincide; simplicity as a
-    $\C$-vector space forces dimension one.
+    $\C$-vector space forces dimension one. Any $\C$-linear isomorphism onto
+    the one-dimensional module $\mathbf0$ (on which $F$ acts through the
+    augmentation) then commutes with every generator and therefore gives an
+    isomorphism of $F$-modules; conversely, an isomorphism onto $\mathbf0$
+    forces every generator to act as zero.
 \end{proof}
 
 \begin{lemma}[Burnside's theorem at module level]
@@ -233,6 +324,7 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     \label{thm:asym_separation}
     \lean{WordAlgebra.exists_aug_eq_zero_smul_eq_self,
         WordAlgebra.exists_aug_eq_zero_smul_eq_self_smul_eq_zero,
+        WordAlgebra.exists_aug_eq_zero_of_forall_isEmpty_linearEquiv,
         MPSTensor.exists_aug_eq_zero_of_forall_isEmpty_linearEquiv}
     \leanok
     \uses{def:asym_word_module,def:asym_word_algebra}
@@ -240,10 +332,10 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     generator acts nonzero. There is $u\in F_+$ acting as the identity on
     $Q$. If $T$ is a finite-dimensional simple module not isomorphic to
     $Q$, there is $p\in F_+$ acting as the identity on $Q$ and as zero on
-    $T$. More generally, if $C_s$, $s\in S$, is a finite family of
-    word-algebra modules of tensors, each simple and none isomorphic to
-    $Q$, there is $p\in F_+$ acting as the identity on $Q$ and as zero on
-    every $C_s$.
+    $T$. More generally, if $T_s$, $s\in S$, is any finite family of
+    finite-dimensional simple $F$-modules (in particular, word-algebra modules
+    of tensors), none isomorphic to $Q$, there is $p\in F_+$ acting as the
+    identity on $Q$ and as zero on every $T_s$.
 \end{lemma}
 
 \begin{proof}
