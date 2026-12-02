@@ -47,29 +47,27 @@ open TNLean.MPS.AreaLaw Matrix
 
 section HighProbabilityTreeBounds
 
-/-- Passing from an upper bound on the complement of a Borel event under `intervalSamplingMeasure`
-to a lower bound on the event itself. ALVV, arXiv:1602.08828v2, `t:alg2`, lines 1869–1878. -/
-theorem one_sub_le_intervalSamplingMeasure_of_compl_le {L q : ℕ}
-    {S : Set (IntervalSamplingChoices L q)} (hS : MeasurableSet S) {p : ℝ≥0∞}
-    (hcompl : intervalSamplingMeasure L q Sᶜ ≤ p) :
-    1 - p ≤ intervalSamplingMeasure L q S := by
-  rw [tsub_le_iff_right, ← measure_univ (μ := intervalSamplingMeasure L q),
-    ← measure_add_measure_compl hS]
-  exact add_le_add_right hcompl _
+/-- Passing from an upper bound on the complement of a measurable event under any probability
+measure to a lower bound on the event itself. ALVV, arXiv:1602.08828v2, `t:alg2`,
+lines 1869–1878. -/
+theorem one_sub_le_probMeasure_of_compl_le {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {S : Set Ω} (hS : MeasurableSet S) {p : ℝ≥0∞}
+    (hcompl : μ Sᶜ ≤ p) : 1 - p ≤ μ S := by
+  rw [MeasureTheory.prob_compl_eq_one_sub hS] at hcompl
+  exact tsub_le_iff_right.mpr (by simpa [add_comm] using tsub_le_iff_right.mp hcompl)
 
-/-- At the source per-merge failure rate `β = 1 / L²` (`L ≥ 2`), `(L - 1) / L² < 1 / L`, so a
-Borel event with complement measure at most `(L - 1) / L²` has measure at least
-`1 - (L - 1) / L²` and strictly greater than `1 - 1 / L` (in `ℝ≥0∞` and `Measure.real`).
-ALVV, arXiv:1602.08828v2, §6.2, Theorems `t:alg1` and `t:alg2`. -/
-theorem one_sub_inv_lt_intervalSamplingMeasure_of_inv_sq_compl_le {L q : ℕ} (hL : 2 ≤ L)
-    {S : Set (IntervalSamplingChoices L q)} (hS : MeasurableSet S)
-    (hcompl : intervalSamplingMeasure L q Sᶜ ≤
-      ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2)) :
-    intervalSamplingMeasure L q Sᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
-      1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2) ≤
-        intervalSamplingMeasure L q S ∧
-      1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q S ∧
-      1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real S := by
+/-- At the source per-merge failure rate `β = 1 / L²` (`L ≥ 2`), `(L - 1) / L² < 1 / L`, so any
+measurable event under a probability measure `μ` with complement measure at most `(L - 1) / L²`
+has measure at least `1 - (L - 1) / L²` and strictly greater than `1 - 1 / L` (in `ℝ≥0∞` and
+`Measure.real`). ALVV, arXiv:1602.08828v2, §6.2, Theorems `t:alg1` and `t:alg2`. -/
+theorem one_sub_inv_lt_probMeasure_of_inv_sq_compl_le {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {L : ℕ} (hL : 2 ≤ L) {S : Set Ω}
+    (hS : MeasurableSet S)
+    (hcompl : μ Sᶜ ≤ ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2)) :
+    μ Sᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
+      1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2) ≤ μ S ∧
+      1 - ENNReal.ofReal (1 / (L : ℝ)) < μ S ∧
+      1 - 1 / (L : ℝ) < μ.real S := by
   have hLR : (2 : ℝ) ≤ L := by exact_mod_cast hL
   have hLpos : (0 : ℝ) < L := by linarith
   set p : ℝ := ((L - 1 : ℕ) : ℝ) * (1 / (L : ℝ) ^ 2); set r : ℝ := 1 / (L : ℝ)
@@ -85,11 +83,11 @@ theorem one_sub_inv_lt_intervalSamplingMeasure_of_inv_sq_compl_le {L q : ℕ} (h
   have h1sub {t : ℝ} (ht : 0 ≤ t) :
       (1 : ℝ≥0∞) - ENNReal.ofReal t = ENNReal.ofReal (1 - t) := by
     rw [← ENNReal.ofReal_one, ENNReal.ofReal_sub 1 ht]
-  have hsucc_ge := one_sub_le_intervalSamplingMeasure_of_compl_le hS hcompl
-  have hstrict : 1 - ENNReal.ofReal r < intervalSamplingMeasure L q S := by
+  have hsucc_ge := one_sub_le_probMeasure_of_compl_le μ hS hcompl
+  have hstrict : 1 - ENNReal.ofReal r < μ S := by
     refine lt_of_lt_of_le ?_ hsucc_ge; rw [hprod, h1sub (by positivity), h1sub (by positivity)]
     exact (ENNReal.ofReal_lt_ofReal_iff (by linarith only [hp_lt, hr1])).mpr (by linarith)
-  have hlt := ENNReal.toReal_strict_mono (measure_ne_top _ S) hstrict
+  have hlt := ENNReal.toReal_strict_mono (measure_ne_top μ S) hstrict
   rw [h1sub (by positivity), ENNReal.toReal_ofReal (by linarith only [hr1])] at hlt
   exact ⟨lt_of_le_of_lt hcompl
       (hprod ▸ (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr hp_lt),
@@ -398,6 +396,7 @@ def HasLDRefinedRitzOutput {L q : ℕ} (Cr K : ℝ) (m count : ℕ) (etaLD w x v
     ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
       minEigenvalue hRaw + Eoff + δ
 
+/-- Monotonicity of `HasLDRefinedRitzOutput` in the energy-offset cap `Eoff`. -/
 private theorem hasLDRefinedRitzOutput_mono_energy {L q m count : ℕ}
     {Cr K etaLD w x v E1 E2 δ : ℝ} {Φ : ManyBody.BondInteraction L q}
     {h0 : ∀ i, 0 ≤ Φ.term i} {hq : 2 ≤ q}
@@ -480,12 +479,14 @@ theorem exists_ld_root_refinement_orthonormal_ritz_output (etaLD : ℝ) (hLD : 0
     fun i ↦ hRnMPS (ψ i) (Submodule.ritzSubspace_le _ _ _ (hψmem i)), hψE⟩
   exact ⟨B, Nδ, Fδ, hB, hB_le, hNδ, hR⟩
 
+/-- Both halves of an interval of length `n ≥ 2` strictly decrease `Nat.clog 2`. -/
 private theorem clog_half_lt {n : ℕ} (hn : 2 ≤ n) :
     Nat.clog 2 (n / 2) + 1 ≤ Nat.clog 2 n ∧ Nat.clog 2 (n - n / 2) + 1 ≤ Nat.clog 2 n := by
   have hrec := Nat.clog_of_two_le (by norm_num : 1 < 2) hn
   exact ⟨by rw [hrec]; exact Nat.add_le_add_right (Nat.clog_mono_right 2 (by omega)) 1,
     by rw [hrec, show n - n / 2 = (n + 2 - 1) / 2 by omega]⟩
 
+/-- Monotonicity of the sampling failure envelope in the target dimension exponent. -/
 private theorem sampling_failure_mono {Q s a b : ℕ} (hab : a ≤ b) :
     (if Q ≤ s then (0 : ℝ) else
       (1 + 2 / Real.sqrt ((1 - (1 / 4 : ℝ)) * (s : ℝ) / (8 * (Q : ℝ)))) ^ (2 * a) *
@@ -553,50 +554,42 @@ def HasLDCanonicalTreeWithExplicitRef {L q : ℕ} (C K : ℝ) (m : ℕ) (etaLD w
       P Dref beta hbeta0 hbeta1 count Good (fun U ↦
         balancedIntervalSpace (canonicalWordTrimOperation N F power s xi U) width hwidth 0 L)
 
-/-- High-probability (`> 1 - 1 / L`) Borel success event and Ritz output at `β = 1 / L²` with
-explicit tree reference bond `Dref`, refined bond bounds, and per-sample `HasLDRefinedRitzOutput`
-at window top `x`, margin `v`, and energy offset `Eoff`. ALVV, arXiv:1602.08828v2,
-Theorem 6.3 (`t:alg2`), lines 1869–1878. -/
-def HasLDCanonicalTreeHighProbOutput {L q : ℕ} (Cr K : ℝ) (m : ℕ) (etaLD w x v Eoff : ℝ)
+/-- High-probability (`> 1 - 1 / L`) Borel success event and Ritz output at `β = 1 / L²`
+preserving the full canonical merge tree (`HasLDCanonicalTreeWithExplicitRef`), its root
+`balancedIntervalSpace ... 0 L`, its node-count formula `count = D⁶ s³`, refined bond bounds,
+and per-sample `HasLDRefinedRitzOutput` at window top `x`, margin `v`, and energy offset `Eoff`.
+ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`), lines 1869–1878. -/
+def HasLDCanonicalTreeHighProbOutput {L q : ℕ} (C Cr K : ℝ) (m : ℕ) (etaLD w x v Eoff : ℝ)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (hq : 2 ≤ q) : Prop :=
-  let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
-  let hRaw : Φ.hamiltonian.IsHermitian :=
-    (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-  let rG := Module.finrank ℂ (Submodule.spectralSpanLE
-    hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + etaLD))
-  ∃ (Dref count : ℕ) (Good : Set (IntervalSamplingChoices L q))
-    (S0 : IntervalSamplingChoices L q →
-      Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))),
-    1 ≤ Dref ∧ Real.log (Dref : ℝ) ≤ 2 * Real.log (rG : ℝ) +
-      ldBasisLogBound K L q rG etaLD (3 * w) (1 / 10000) ∧
-    MeasurableSet Good ∧
-    intervalSamplingMeasure L q Goodᶜ ≤
-      ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2) ∧
-    intervalSamplingMeasure L q Goodᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
-    1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2) ≤
-      intervalSamplingMeasure L q Good ∧
-    1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
-    1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-    ∀ δ : ℝ, 0 < δ → δ < 1 →
-      HasLDRefinedBondBounds Cr K m count etaLD w x v δ h0 hq ∧
-      ∀ U ∈ Good, HasLDRefinedRitzOutput Cr K m count etaLD w x v Eoff δ h0 hq (S0 U)
+  HasLDCanonicalTreeWithExplicitRef C K m etaLD w Φ h0 hq
+    (fun _ beta _ _ count Good S0 ↦
+      beta = 1 / (L : ℝ) ^ 2 →
+        intervalSamplingMeasure L q Goodᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
+        1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2) ≤
+          intervalSamplingMeasure L q Good ∧
+        1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
+        1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
+        ∀ δ : ℝ, 0 < δ → δ < 1 →
+          HasLDRefinedBondBounds Cr K m count etaLD w x v δ h0 hq ∧
+          ∀ U ∈ Good, HasLDRefinedRitzOutput Cr K m count etaLD w x v Eoff δ h0 hq (S0 U))
 
+/-- Specializes a canonical merge-tree output theorem to the high-probability (`β = 1 / L²`)
+event while retaining all canonical-tree witnesses and `count = D⁶ s³`. -/
 private theorem high_prob_of_tree_output {L q m : ℕ} {C Cr K etaLD w x v Eoff : ℝ}
     {Φ : ManyBody.BondInteraction L q} {h0 : ∀ i, 0 ≤ Φ.term i} {hq : 2 ≤ q}
     (hL : 2 ≤ L) {P} (htree : HasLDCanonicalTreeWithExplicitRef C K m etaLD w Φ h0 hq P)
     (hP : ∀ Dref beta hbeta0 hbeta1 count Good S0, P Dref beta hbeta0 hbeta1 count Good S0 →
       ∀ δ, 0 < δ → δ < 1 → HasLDRefinedBondBounds Cr K m count etaLD w x v δ h0 hq ∧
         ∀ U ∈ Good, HasLDRefinedRitzOutput Cr K m count etaLD w x v Eoff δ h0 hq (S0 U)) :
-    HasLDCanonicalTreeHighProbOutput Cr K m etaLD w x v Eoff Φ h0 hq := by
-  obtain ⟨_, _, _, _, _, _, _, hDref, hlogDref, hbeta⟩ := htree
-  have hLR : (2 : ℝ) ≤ L := by exact_mod_cast hL
-  obtain ⟨_, _, hMeas, hCompl, _, hOut⟩ := hbeta (1 / (L : ℝ) ^ 2) (by positivity)
-    ((div_lt_one (by positivity)).mpr (by nlinarith only [hLR]))
+    HasLDCanonicalTreeHighProbOutput C Cr K m etaLD w x v Eoff Φ h0 hq := by
+  obtain ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, hbeta⟩ := htree
+  refine ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, fun beta h0b h1b ↦ ?_⟩
+  obtain ⟨hs, hfin, hMeas, hCompl, hSucc, hOut⟩ := hbeta beta h0b h1b
+  refine ⟨hs, hfin, hMeas, hCompl, hSucc, fun hbeq ↦ ?_⟩
+  subst hbeq
   obtain ⟨hComplLt, hSuccGe, hSuccLt, hRealLt⟩ :=
-    one_sub_inv_lt_intervalSamplingMeasure_of_inv_sq_compl_le hL hMeas hCompl
-  dsimp only [HasLDCanonicalTreeHighProbOutput]
-  exact ⟨_, _, _, _, hDref, hlogDref, hMeas, hCompl, hComplLt, hSuccGe, hSuccLt, hRealLt,
-    hP _ _ _ _ _ _ _ hOut⟩
+    one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
+  exact ⟨hComplLt, hSuccGe, hSuccLt, hRealLt, hP _ _ _ _ _ _ _ hOut⟩
 
 /-- **Probabilistic low-density canonical merge tree with explicit reference bounds and
 Borel-event Ritz output.** Under `3 w (⌈log₂ L⌉ + 2) ≤ etaLD`, the canonical tree satisfies
@@ -742,7 +735,8 @@ theorem exists_physical_ld_canonical_tree_output (etaLD : ℝ) (hLD : 0 < etaLD)
       hUMPS _ hsmall) (by linarith only [(Real.viable_node_trimming_radius_budget (L := L)
         (D := Dref) (show r - p - 1 ≤ L by omega) hDref).2])
   refine ⟨hscount, hfinrank, hGoodMeas, hGoodCompl,
-    one_sub_le_intervalSamplingMeasure_of_compl_le hGoodMeas hGoodCompl, fun δ hδ hδ1 ↦ ?_⟩
+    one_sub_le_probMeasure_of_compl_le (intervalSamplingMeasure L q) hGoodMeas hGoodCompl,
+    fun δ hδ hδ1 ↦ ?_⟩
   obtain ⟨hBounds, hritz⟩ := hrefRitz K (le_max_right _ _) L q m w hq hqm hw Φ h0 h1 eta
     (by dsimp only [eta]; nlinarith only [hdepth2, hw, Nat.cast_nonneg (α := ℝ) (Nat.clog 2 L)])
     (by dsimp only [eta]; nlinarith only [hw, Nat.cast_nonneg (α := ℝ) (Nat.clog 2 L)])
@@ -798,16 +792,16 @@ theorem exists_physical_ld_canonical_tree_output_exact_margin (etaLD : ℝ) (hLD
 orthonormal open-MPS Ritz vectors of energy `≤ E₀ + (etaLD - μ) + δ` (measure `> 1 - 1 / L`).
 ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`), lines 1869–1878. -/
 theorem exists_physical_ld_canonical_tree_output_high_prob (etaLD : ℝ) (hLD : 0 < etaLD) :
-    ∃ Cr K : ℝ, 100 ≤ Cr ∧ 0 < K ∧
+    ∃ C Cr K : ℝ, 100 ≤ C ∧ 19 + etaLD ≤ C ∧ 100 ≤ Cr ∧ 0 < K ∧
       ∀ (L q m : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), q ≤ m → 0 < μ →
       μ * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD * ((Nat.clog 2 L : ℝ) + 1) →
       let w : ℝ := μ / (3 * ((Nat.clog 2 L : ℝ) + 1))
       ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
         (∀ i, Φ.term i ≤ 1) →
-      HasLDCanonicalTreeHighProbOutput Cr K m etaLD w (etaLD - μ) μ (etaLD - μ) Φ h0 hq := by
-  obtain ⟨_, Cr, K, _, _, hCr, hK, hexact⟩ :=
+      HasLDCanonicalTreeHighProbOutput C Cr K m etaLD w (etaLD - μ) μ (etaLD - μ) Φ h0 hq := by
+  obtain ⟨C, Cr, K, hC, hCeta, hCr, hK, hexact⟩ :=
     exists_physical_ld_canonical_tree_output_exact_margin etaLD hLD
-  refine ⟨Cr, K, hCr, hK, ?_⟩
+  refine ⟨C, Cr, K, hC, hCeta, hCr, hK, ?_⟩
   intro L q m μ hL hq hqm hμ hμLD w Φ h0 h1
   exact high_prob_of_tree_output hL (hexact L q m μ hq hqm hμ hμLD Φ h0 h1)
     (fun _ _ _ _ _ _ _ h ↦ h)
@@ -818,17 +812,17 @@ Instantiating `w = μ / (3 log L)` and `β = 1 / L²` (`L ≥ 2`) yields
 `source_buffer_le_window_shortening`. ALVV, arXiv:1602.08828v2, `t:alg2`, lines 1869–1878. -/
 theorem exists_physical_ld_canonical_tree_output_source_buffer_high_prob
     (etaLD : ℝ) (hLD : 0 < etaLD) :
-    ∃ Cr K : ℝ, 100 ≤ Cr ∧ 0 < K ∧
+    ∃ C Cr K : ℝ, 100 ≤ C ∧ 19 + etaLD ≤ C ∧ 100 ≤ Cr ∧ 0 < K ∧
       ∀ (L q m : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), q ≤ m → 0 < μ →
       μ * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD * Real.log L →
       let w : ℝ := μ / (3 * Real.log L)
       ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
         (∀ i, Φ.term i ≤ 1) →
       let x := (etaLD - 3 * w * Nat.clog 2 L) - 3 * w
-      HasLDCanonicalTreeHighProbOutput Cr K m etaLD w x (etaLD - x) (etaLD - μ) Φ h0 hq := by
-  obtain ⟨_, Cr, K, _, _, hCr, hK, hout⟩ :=
+      HasLDCanonicalTreeHighProbOutput C Cr K m etaLD w x (etaLD - x) (etaLD - μ) Φ h0 hq := by
+  obtain ⟨C, Cr, K, hC, hCeta, hCr, hK, hout⟩ :=
     exists_physical_ld_canonical_tree_output etaLD hLD
-  refine ⟨Cr, K, hCr, hK, ?_⟩
+  refine ⟨C, Cr, K, hC, hCeta, hCr, hK, ?_⟩
   intro L q m μ hL hq hqm hμ hμLD w Φ h0 h1 x
   have hlogL : 0 < Real.log L := Real.log_pos (by exact_mod_cast (by omega : 1 < L))
   have hdepth2 : 3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD := by
