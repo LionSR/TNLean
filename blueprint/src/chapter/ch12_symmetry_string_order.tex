@@ -975,6 +975,369 @@ virtual-boundary nondecay and virtual local covariance.
 
 \input{chapter/ch12_symmetry_string_order_finite_endpoints}
 
+\subsection{Unified pure canonical string order and projective block criterion}
+
+The finite-endpoint realization of
+Lemma~\ref{thm:physical_block_order_pure_canonical}, the twisted spectral
+rigidity of Lemma~\ref{lem:pgwsvc08_twisted_spectral_radius}, and the
+stationary reduced-density equivalence of
+Lemma~\ref{thm:pgwsvc08_physical_symmetry} combine without any one-site
+injectivity hypothesis. Every virtual-boundary discrepancy recorded in
+\cite{gap:pgwsvc08_string_order_virtual_boundary} closes in the pure
+canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
+
+\begin{definition}[Pure canonical finitely correlated state data]
+    \label{def:pure_canonical_fcs}
+    \lean{MPSTensor.IsPureCanonical,
+        MPSTensor.IsPureCanonical.neZero}
+    \leanok
+    \uses{def:mps_tensor,def:transfer_map}
+    A pair $(A,\Lambda)$ with $A=\{A^i\}_{i=0}^{d-1}$ and
+    $\Lambda\in\MN{D}$ is \emph{pure canonical}
+    \cite[lines~147--162]{PerezGarcia2008StringOrder} if $\Lambda>0$,
+    $\tr\Lambda=1$, $\E_A(\Id)=\Id$, $\E_A^*(\Lambda)=\Lambda$, and every
+    nonzero $X\in\MN{D}$ satisfying $\E_A(X)=\lambda X$ with $|\lambda|=1$
+    obeys $\lambda=1$ and $X\in\C\Id$. In particular, $\tr\Lambda=1$ forces
+    $D>0$.
+\end{definition}
+
+\begin{lemma}[Irreducibility and peripheral primitivity of pure canonical tensors]
+    \label{lem:pure_canonical_irreducible_primitive}
+    \lean{MPSTensor.IsPureCanonical.isIrreducibleMap_and_isPrimitive}
+    \leanok
+    \uses{def:pure_canonical_fcs}
+    For every pure canonical pair $(A,\Lambda)$, the transfer map $\E_A$ is
+    irreducible and peripheral-primitive.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:physical_block_order_pure_canonical}
+    Unitality $\E_A(\Id)=\Id$, faithfulness of the invariant density
+    $\Lambda>0$, and the peripheral simplicity condition
+    $\E_A(X)=\lambda X$ ($|\lambda|=1$) $\implies$ $\lambda=1$ and
+    $X\in\C\Id$ imply that $\E_A$ is both irreducible and peripheral-primitive
+    by Lemma~\ref{thm:physical_block_order_pure_canonical}.
+\end{proof}
+
+\begin{lemma}[Canonical spectral purity is equivalent to normality]
+    \label{lem:pure_canonical_iff_normal}
+    \lean{MPSTensor.IsPureCanonical.isNormal,
+        MPSTensor.IsPureCanonical.of_isNormal,
+        MPSTensor.isPureCanonical_iff_isNormal}
+    \leanok
+    \uses{def:pure_canonical_fcs,def:normal}
+    Suppose $\Lambda>0$, $\tr\Lambda=1$, $\E_A(\Id)=\Id$, and
+    $\E_A^*(\Lambda)=\Lambda$. Then $(A,\Lambda)$ is pure canonical if and
+    only if $A$ is normal in the sense of Definition~\ref{def:normal}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:physical_block_order_pure_canonical,thm:block_injectivity_adjoint_reverse,thm:normalized_normal_strongly_irreducible}
+    Lemma~\ref{thm:physical_block_order_pure_canonical} proves the forward
+    implication. Conversely, if $A$ is normal, then the adjoint family
+    $B^i=(A^i)^\dagger$ is normal by
+    Lemma~\ref{thm:block_injectivity_adjoint_reverse} and satisfies
+    $\sum_i(B^i)^\dagger B^i=\Id$ by unitality of $\E_A$.
+    Lemma~\ref{thm:normalized_normal_strongly_irreducible} yields
+    irreducibility and peripheral spectrum $\{1\}$ for $\E_B$, which transfer
+    under conjugate transposition to $\E_A$. Any nonzero peripheral
+    eigenmatrix $X$ of $\E_A$ therefore has eigenvalue $1$ and is fixed by
+    an irreducible unital channel, hence $X\in\C\Id$.
+\end{proof}
+
+\begin{definition}[Finite-support and $D^2$-site Hermitian-product string order]
+    \label{def:physical_block_string_order}
+    \lean{MPSTensor.physicalBlockStringOrderParam,
+        MPSTensor.HasPhysicalHermitianProductStringOrder,
+        MPSTensor.HasFiniteSupportPhysicalStringOrder}
+    \leanok
+    \uses{def:twisted_transfer_map,def:physical_observable_transfer}
+    For physical block observables $x$ on $p$ sites and $y$ on $q$ sites, a
+    physical twist $u\in\MN{d}$, and boundary matrix $\Lambda\in\MN{D}$, the
+    finite-support physical string correlator at middle length $N$ is
+    \begin{align}
+        S_N^{[p,q]}(x,y,u)
+         & :=\tr\!\left[\Lambda\,\E_x^{[p]}\,
+            \E_u^N\!\left(\E_y^{[q]}(\Id)\right)\right].
+        \label{eq:symmetry_block_string_correlator}
+    \end{align}
+    For a fixed twist $u$:
+    \begin{enumerate}
+        \item $(A,\Lambda)$ has \emph{$D^2$-site Hermitian-product physical
+                  string order} for $u$ if there exist Hermitian one-site
+              operators $x_j,y_j\in\MN{d}$ ($0\le j<D^2$) and $s>0$ such
+              that $|S_N^{[D^2,D^2]}(\bigotimes_j x_j,\bigotimes_j y_j,u)|\to s$
+              as $N\to\infty$.
+        \item $(A,\Lambda)$ has \emph{finite-support physical string order}
+              for $u$ if there exist block lengths $p,q\in\N$, physical block
+              observables $x,y$, and $s>0$ such that
+              $|S_N^{[p,q]}(x,y,u)|\to s$ as $N\to\infty$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Left-boundary trace-adjoint bridge and spectral decay]
+    \label{lem:physical_block_left_boundary_bridge}
+    \lean{MPSTensor.physicalBlockStringOrderParam_eq_stringOrderBoundaryParam,
+        MPSTensor.IsPureCanonical.exists_leftBoundary_traceAdjoint_eq,
+        MPSTensor.physicalBlockStringOrderParam_tendsto_zero_of_spectralRadius_lt_one}
+    \leanok
+    \uses{def:physical_block_string_order,def:string_order_boundary_param,def:pure_canonical_fcs}
+    Let $(\E_x^{[p]})^\dagger$ denote the trace-pairing adjoint of
+    $\E_x^{[p]}$.
+    \begin{enumerate}
+        \item Whenever $\Lambda$ is invertible, every finite-support
+              correlator (\ref{eq:symmetry_block_string_correlator}) agrees
+              at all twists $u$ and lengths $N$ with the virtual-boundary
+              functional
+              \begin{align}
+                  S_N^{[p,q]}(x,y,u)
+                   & = R_N\!\left(u;\,
+                  \Lambda^{-1}(\E_x^{[p]})^\dagger(\Lambda),\,
+                  \E_y^{[q]}(\Id)\right).
+                  \label{eq:symmetry_left_boundary_bridge}
+              \end{align}
+        \item If $(A,\Lambda)$ is pure canonical, then every virtual matrix
+              $X\in\MN{D}$ is realized by some $D^2$-site physical operator
+              $x$ satisfying
+              $\Lambda^{-1}(\E_x^{[D^2]})^\dagger(\Lambda)=X$.
+        \item For any $\Lambda,p,q,x,y$, if $\rho(\E_u)<1$, then
+              $S_N^{[p,q]}(x,y,u)\to 0$ as $N\to\infty$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:physical_block_endpoints_exact,lem:pure_canonical_iff_normal,lem:boundary_string_order_tendsto_zero}
+    By trace-adjoint duality,
+    $\tr[\Lambda\E_x^{[p]}(Z)]=\tr[(\E_x^{[p]})^\dagger(\Lambda)Z]$ for every
+    $Z\in\MN{D}$. Inserting $\Lambda\Lambda^{-1}=\Id$ when $\Lambda$ is
+    invertible yields (\ref{eq:symmetry_left_boundary_bridge}). Writing the
+    same trace identity as $R_N(u;\Id,(\E_x^{[p]})^\dagger(\Lambda),\E_y^{[q]}(\Id))$
+    with $\Lambda$ replaced by $\Id$ and invoking
+    Lemma~\ref{lem:boundary_string_order_tendsto_zero} gives decay to zero
+    whenever $\rho(\E_u)<1$. For the converse realization under pure
+    canonical data, Lemma~\ref{lem:pure_canonical_iff_normal} supplies
+    normality, Lemma~\ref{thm:physical_block_endpoints_exact} supplies $x$ on
+    $D^2$ sites with $\tr[\Lambda\E_x^{[D^2]}(Z)]=\tr(\Lambda XZ)$ for all
+    $Z$, and nondegeneracy of the trace pairing gives
+    $(\E_x^{[D^2]})^\dagger(\Lambda)=\Lambda X$.
+\end{proof}
+
+\begin{lemma}[Virtual-boundary positive limit and uniform nondecay]
+    \label{lem:virtual_boundary_limit_equiv}
+    \lean{MPSTensor.IsPureCanonical.virtualBoundary_norm_tendsto,
+        MPSTensor.IsPureCanonical.virtualBoundary_pos_limit_of_uniform_lower_bound,
+        MPSTensor.IsPureCanonical.virtualBoundary_nondecay_tfae}
+    \leanok
+    \uses{def:pure_canonical_fcs,def:has_string_order}
+    Let $(A,\Lambda)$ be pure canonical and let $u\in\MN{d}$. If a unitary
+    $V$ and $|\mu|=1$ satisfy $\sum_j u_{ij}A^j=\mu VA^iV^\dagger$, then for
+    every virtual pair $X,Y\in\MN{D}$, as $N\to\infty$,
+    \begin{align}
+        \left|R_N(u;X,Y)\right|
+         & \longrightarrow
+        \left|\tr(\Lambda V^\dagger Y)\right|
+        \left|\tr(\Lambda X V)\right|.
+        \label{eq:symmetry_virtual_boundary_limit}
+    \end{align}
+    Assume moreover that $u$ is unitary. For any fixed $(X,Y)$, a uniform lower
+    bound $c\le|R_N(u;X,Y)|$ ($c>0$, all $N$) implies convergence of
+    $|R_N(u;X,Y)|$ to a positive limit. Existentially over $(X,Y)$, the
+    following are equivalent:
+    \begin{enumerate}
+        \item virtual-boundary nondecay (Definition~\ref{def:has_string_order});
+        \item there exist $X,Y\in\MN{D}$ and $s>0$ with $|R_N(u;X,Y)|\to s$;
+        \item there exist $X,Y\in\MN{D}$ with $R_N(u;X,Y)\not\to 0$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:twisted_transfer_vector_phase_limit,lem:pgwsvc08_twisted_spectral_radius,lem:boundary_string_order_tendsto_zero,lem:has_string_order_of_local_symmetry}
+    Applying the continuous functional $Z\mapsto\tr(\Lambda XZ)$ to the
+    demodulated transfer limit of
+    Lemma~\ref{lem:twisted_transfer_vector_phase_limit} and taking norms
+    gives (\ref{eq:symmetry_virtual_boundary_limit}). If a fixed pair $(X,Y)$
+    satisfies $c\le|R_N(u;X,Y)|$ with $c>0$, then
+    Lemma~\ref{lem:boundary_string_order_tendsto_zero} and
+    Lemma~\ref{lem:pgwsvc08_twisted_spectral_radius} force $\rho(\E_u)=1$,
+    supplying the intertwiner $(V,\mu)$ and hence a limit $s\ge c>0$ by
+    (\ref{eq:symmetry_virtual_boundary_limit}). For the three existential
+    conditions, $(1)\Rightarrow(2)$ follows immediately, $(2)\Rightarrow(3)$
+    is uniqueness of limits, and $(3)\Rightarrow(1)$ combines
+    $\rho(\E_u)\le 1$, Lemma~\ref{lem:boundary_string_order_tendsto_zero},
+    Lemma~\ref{lem:pgwsvc08_twisted_spectral_radius}, and
+    Lemma~\ref{lem:has_string_order_of_local_symmetry}.
+\end{proof}
+
+\begin{theorem}[Six-way fixed-twist equivalence for pure canonical tensors]
+    \label{thm:pure_canonical_string_order_tfae}
+    \lean{MPSTensor.IsPureCanonical.twistedTransfer_spectralRadius_eq_one_iff_exists_peripheral_eigen,
+        MPSTensor.IsPureCanonical.stringOrder_tfae,
+        MPSTensor.IsPureCanonical.stringOrder_iff_localSymmetry,
+        MPSTensor.IsPureCanonical.stringOrder_iff_physicalHermitianProductStringOrder,
+        MPSTensor.IsPureCanonical.stringOrder_iff_finiteSupportPhysicalStringOrder,
+        MPSTensor.IsPureCanonical.stringOrder_iff_stationaryBlockDensity_invariant,
+        MPSTensor.IsPureCanonical.localSymmetry_iff_exists_unitary_peripheral_eigen}
+    \leanok
+    \uses{def:pure_canonical_fcs,def:has_string_order,def:physical_block_string_order,def:local_symmetry,def:stationary_physical_block_density}
+    Let $(A,\Lambda)$ be pure canonical and let $u\in\MN{d}$ satisfy
+    $uu^\dagger=\Id$. Without assuming one-site injectivity, the following
+    six conditions are equivalent
+    \cite[Lemma~1, lines~278--291, and Theorem~2]{PerezGarcia2008StringOrder}:
+    \begin{enumerate}
+        \item virtual-boundary nondecay for $u$
+              (Definition~\ref{def:has_string_order});
+        \item $D^2$-site Hermitian-product physical string order for $u$
+              (Definition~\ref{def:physical_block_string_order});
+        \item arbitrary finite-support physical string order for $u$
+              (Definition~\ref{def:physical_block_string_order});
+        \item virtual local covariance with boundary invariance for $u$
+              (Definition~\ref{def:local_symmetry});
+        \item $\rho(\E_u)=1$, equivalently there exist a nonzero
+              $V\in\MN{D}$ (which may be taken unitary) and $|\mu|=1$ with
+              \begin{align}
+                  \E_u(V) & = \mu V;
+                  \label{eq:symmetry_fixed_twist_peripheral_eigen}
+              \end{align}
+        \item stationary block-density invariance
+              \begin{align}
+                  u^{\otimes N}\varrho_N(A,\Lambda)(u^\dagger)^{\otimes N}
+                   & = \varrho_N(A,\Lambda)
+                  \label{eq:symmetry_fixed_twist_density_inv}
+              \end{align}
+              for every block length $N\in\N$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:pgwsvc08_twisted_spectral_radius,thm:physical_block_order_pure_canonical,lem:physical_block_left_boundary_bridge,lem:has_string_order_of_local_symmetry,lem:boundary_string_order_tendsto_zero,thm:pgwsvc08_physical_symmetry,thm:twisted_transfer_eigen_of_virtual_unitary}
+    Lemma~\ref{lem:pgwsvc08_twisted_spectral_radius} gives $\rho(\E_u)\le 1$
+    and $(5)\Leftrightarrow(4)$, while
+    Lemma~\ref{thm:pgwsvc08_physical_symmetry} gives $(6)\Leftrightarrow(5)$.
+    If $\rho(\E_u)=1$, then
+    Lemma~\ref{thm:physical_block_order_pure_canonical} produces $D^2$-site
+    Hermitian product endpoints $x=\bigotimes_j x_j$, $y=\bigotimes_j y_j$
+    whose endpoint trace factorization satisfies
+    \begin{align}
+        \left|S_N^{[D^2,D^2]}(x,y,u)\right|
+         & \longrightarrow
+        \left|\tr\!\left[\Lambda V^\dagger\E_y^{[D^2]}(\Id)\right]\right|
+        \left|\tr\!\left[\Lambda\E_x^{[D^2]}(V)\right]\right| > 0,
+        \notag
+    \end{align}
+    establishing $(5)\Rightarrow(2)\Rightarrow(3)$. Conversely, if
+    $\rho(\E_u)<1$, then Lemma~\ref{lem:physical_block_left_boundary_bridge}
+    forces every finite-support correlator $S_N^{[p,q]}(x,y,u)\to 0$ and
+    Lemma~\ref{lem:boundary_string_order_tendsto_zero} forces every
+    virtual-boundary sequence $R_N(u;X,Y)\to 0$, proving $(3)\Rightarrow(5)$
+    and $(1)\Rightarrow(5)$. Finally,
+    Lemma~\ref{lem:has_string_order_of_local_symmetry} supplies
+    $(4)\Rightarrow(1)$, and
+    Lemma~\ref{thm:twisted_transfer_eigen_of_virtual_unitary} together with
+    $\rho(\E_u)\le 1$ identifies $\rho(\E_u)=1$ with
+    (\ref{eq:symmetry_fixed_twist_peripheral_eigen}) for a nonzero or
+    unitary $V$.
+\end{proof}
+
+\begin{theorem}[Projective $D^2$-site string order and local symmetry equivalence]
+    \label{thm:projective_block_string_order_tfae}
+    \lean{MPSTensor.IsPureCanonical.projectiveBlockStringOrder_tfae,
+        MPSTensor.IsPureCanonical.exists_physicalHermitianProductStringOrder_iff_exists_fixed,
+        MPSTensor.IsPureCanonical.exists_physicalHermitianProductStringOrder_iff_exists_density_invariant}
+    \leanok
+    \uses{def:pure_canonical_fcs,def:physical_block_string_order,def:has_string_order,def:stationary_physical_block_density}
+    Let $(A,\Lambda)$ be pure canonical. Under the explicit projective
+    nontriviality convention $u\notin\C\Id$
+    \cite{gap:pgwsvc08_string_order_scalar_phase}, the following six
+    assertions are equivalent without the one-site letter-trace hypothesis
+    $\tr(V\Lambda A_n A_m^\dagger)\ne 0$ and without one-site injectivity
+    \cite[Theorem~1, lines~278--296, and Theorem~2]{PerezGarcia2008StringOrder}:
+    \begin{enumerate}
+        \item there is a unitary $u\notin\C\Id$ with $D^2$-site
+              Hermitian-product physical string order;
+        \item there is a unitary $u\notin\C\Id$ with arbitrary
+              finite-support physical string order;
+        \item there is a unitary $u\notin\C\Id$ with virtual-boundary
+              nondecay;
+        \item there are a unitary $u_0\notin\C\Id$ and a nonzero
+              $V\in\MN{D}$ satisfying the fixed-point equation
+              \begin{align}
+                  \E_{u_0}(V) & = V;
+                  \label{eq:symmetry_projective_block_fixed}
+              \end{align}
+        \item there are a unitary $u\notin\C\Id$, a nonzero $V\in\MN{D}$,
+              and $|\mu|=1$ satisfying $\E_u(V)=\mu V$;
+        \item there is a unitary $u\notin\C\Id$ leaving every stationary
+              block density invariant:
+              $u^{\otimes N}\varrho_N(A,\Lambda)(u^\dagger)^{\otimes N}
+                  =\varrho_N(A,\Lambda)$ for all $N\in\N$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:pure_canonical_string_order_tfae,lem:physical_string_scalar_phases,lem:physical_string_endpoint_pairing}
+    For each fixed unitary $u\notin\C\Id$,
+    Theorem~\ref{thm:pure_canonical_string_order_tfae} gives the pointwise
+    equivalences among clauses~(1), (2), (3), (5), and~(6). Clearly
+    $(4)\Rightarrow(5)$ with $\mu=1$. Conversely, given $(u,V,\mu)$ in
+    clause~(5), Lemma~\ref{lem:physical_string_endpoint_pairing} makes
+    $u_0=\mu^{-1}u$ unitary; $u_0=c\Id$ would imply $u=(\mu c)\Id$, so
+    $u_0\notin\C\Id$; and Lemma~\ref{lem:physical_string_scalar_phases}
+    yields
+    \begin{align}
+        \E_{u_0}(V)
+         & = \mu^{-1}\E_u(V)
+        = \mu^{-1}(\mu V)
+        = V,
+        \notag
+    \end{align}
+    giving (\ref{eq:symmetry_projective_block_fixed}) and hence
+    $(5)\Rightarrow(4)$.
+\end{proof}
+
+\begin{lemma}[String-order universality for pure canonical and normal symmetric tensors]
+    \label{lem:pure_canonical_symmetric_string_order}
+    \lean{MPSTensor.IsPureCanonical.spectralRadius_eq_one_of_eventually_mpv_rotatePhysical_eq_smul,
+        MPSTensor.hasStringOrder_of_symmetric_pureCanonical,
+        MPSTensor.hasStringOrder_iff_of_symmetric_pureCanonical,
+        MPSTensor.hasStringOrder_of_symmetric_normal,
+        MPSTensor.hasStringOrder_iff_of_symmetric_normal}
+    \leanok
+    \uses{def:pure_canonical_fcs,def:on_site_symmetric,def:has_string_order,def:normal}
+    Let $(A,\Lambda)$ be pure canonical and let $u$ be unitary. If for all
+    sufficiently large chain lengths $L$ there exists $|c_L|=1$ such that
+    $u^{\otimes L}\ket{\Phi_L(A)}=c_L\ket{\Phi_L(A)}$, then $\rho(\E_u)=1$.
+    In particular, if $U:G\to\MN{d}$ is a unitary on-site symmetry
+    representation of a monoid $G$ leaving the periodic matrix product
+    vectors of $A$ invariant, then virtual-boundary nondecay (and hence
+    every clause of Theorem~\ref{thm:pure_canonical_string_order_tfae}) holds
+    for $U(g)$ at every $g\in G$. Consequently, any two pure canonical
+    (or normal canonical) tensors invariant under the same unitary on-site
+    representation satisfy the same string-order existence biconditional at
+    every $g\in G$, without one-site injectivity or equal bond dimensions.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:periodic_string_spectral_alternatives,thm:periodic_string_normalization,thm:pure_canonical_string_order_tfae,lem:pure_canonical_iff_normal}
+    For each sufficiently large $L$ where $\Phi_L(A)\ne 0$
+    (Lemma~\ref{thm:periodic_string_normalization}) and
+    $u^{\otimes L}\ket{\Phi_L(A)}=c_L\ket{\Phi_L(A)}$ with $|c_L|=1$, the
+    normalized full-ring expectation satisfies
+    \begin{align}
+        \left|\langle u^{\otimes L}\rangle_L\right|
+         & = \left|\frac{\langle\Phi_L(A),c_L\Phi_L(A)\rangle}
+        {\langle\Phi_L(A),\Phi_L(A)\rangle}\right|
+        = |c_L| = 1.
+        \notag
+    \end{align}
+    Hence $|\langle u^{\otimes L}\rangle_L|\to 1$, which excludes the
+    $\rho(\E_u)<1$ branch of
+    Lemma~\ref{thm:periodic_string_spectral_alternatives} and forces
+    $\rho(\E_u)=1$. Taking $c_L=1$ for $u=U(g)$ and invoking
+    Theorem~\ref{thm:pure_canonical_string_order_tfae} gives virtual-boundary
+    nondecay at every $g\in G$, and Lemma~\ref{lem:pure_canonical_iff_normal}
+    specializes this to normal canonical tensors.
+\end{proof}
+
 \input{chapter/ch12_symmetry_string_order_continuous}
 
 \input{chapter/ch12_symmetry_string_order_examples}

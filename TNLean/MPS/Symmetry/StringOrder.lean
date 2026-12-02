@@ -19,5 +19,6 @@ import TNLean.MPS.Symmetry.StringOrder.PhysicalStringBlockOrder
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringPhase
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringSelectionRule
+import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
 import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
 import TNLean.MPS.Symmetry.StringOrder.StringOrder
