@@ -8,6 +8,7 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.PEPS.Injectivity.TorusCharge
 
+import TNLean.PEPS.Injectivity.TorusCharge.SemiRegularTorusChargeBraid
 import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxBraidExperiment
 import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxCrossing
 import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeStringDeformation
