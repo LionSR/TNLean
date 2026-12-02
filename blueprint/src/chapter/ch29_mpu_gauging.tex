@@ -4213,8 +4213,15 @@ physical-space complementary finite-chain relation, resolving
     $\mathcal U_{g^{-1}}$ after matching bond dimensions $D_g=D_{g^{-1}}$.
     Conjugating the physical-adjoint source factors $S_g^\sharp$ by $T_g$ via
     Lemma~\ref{thm:mpu_source_factors_virtual_unitary_gauge} yields source
-    factors $S_{g^{-1}}$ for $\mathcal U_{g^{-1}}$ whose endpoint contractions
-    agree with those of $S_g^\sharp$ up to the induced rank bijections.
+    factors $S_{g^{-1}}$ for $\mathcal U_{g^{-1}}$ with induced rank bijections
+    $\tilde e_\ell\colon\{0,\ldots,\ell[\mathcal U_g^\sharp]-1\}\xrightarrow{\sim}\{0,\ldots,\ell[\mathcal U_{g^{-1}}]-1\}$
+    and
+    $\tilde e_r\colon\{0,\ldots,r[\mathcal U_g^\sharp]-1\}\xrightarrow{\sim}\{0,\ldots,r[\mathcal U_{g^{-1}}]-1\}$
+    whose endpoint contractions satisfy the pointwise reindexing identity
+    \begin{align*}
+        \bigl(U^{m+2}_{g^{-1}}\bigr)_{(l,q,r),\,(b',q',a')}
+         & = \bigl(U^{m+2}(S_g^\sharp)\bigr)_{(\tilde e_\ell^{-1}(l),\,q,\,\tilde e_r^{-1}(r)),\,(b',q',a')}.
+    \end{align*}
     Setting $n=0$ in Theorem~\ref{thm:mpug_physical_complementary_adjoint} and
     using unitarity of $O_{m+2}(\mathcal U_g)$ proves that every
     $U^{m+2}_{g^{-1}}$ is unitary; combining
