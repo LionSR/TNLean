@@ -708,7 +708,7 @@ injectivity condition together with the local inverse it provides.
     \lean{TNLean.PEPS.Approximation.ShiftedTiling.exists_marked_tile_tensor,TNLean.PEPS.Approximation.ShiftedTiling.exists_windowState_tensor,TNLean.PEPS.Approximation.ShiftedTiling.exists_exact_square_snake,TNLean.PEPS.Approximation.ShiftedTiling.IsWindowTest,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_window_peps,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_window_peps_sup}
     \leanok
     \uses{lem:peps_path_product_bond,thm:peps_assembled_window_vector,lem:peps_finite_window_scale,thm:peps_coherent_sum_connected}
-    Let $L,q\geq2$, $w\geq1$, and $0<\varepsilon\leq1$. For each pure unit
+    Let $L,w\geq1$, $q\geq2$, and $0<\varepsilon\leq1$. For each pure unit
     vector $\Omega$ on an open $L\times L$ square of $q$-level sites, there
     is a PEPS $A$ on these sites with unit vector $u$ and bond bound $D$ such that
     \begin{align}
@@ -718,6 +718,10 @@ injectivity condition together with the local inverse it provides.
     \end{align}
     Here $R$ ranges over all physical subsets of all integer translates of a
     $w\times w$ square, including translates across the open boundary.
+    This is distinct from Theorem~1.1 of \cite{OpenAI2026PolynomialPEPS},
+    which assumes $L,q\geq2$ and a unique gapped ground vector and bounds
+    the global vector error. The constant $320$ comes from the explicit
+    window bond budget in Lemma~\ref{lem:peps_finite_window_scale}.
 \end{theorem}
 \begin{proof}
     \leanok
