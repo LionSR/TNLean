@@ -253,7 +253,10 @@ theorem SectorDecomposition.exists_unitary_isIrreducibleFormII_replaceBasis
     ∃ B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)),
       (P.replaceBasis B).IsIrreducibleFormII ∧
       (∀ j, IsPeriodic (period j) (B j)) ∧
-      (∀ j, GaugeEquiv (P.basis j) (B j)) ∧
+      (∀ j, ∃ U : Matrix.unitaryGroup (Fin (P.basisDim j)) ℂ,
+        ∀ i, B j i =
+          (U : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ)ᴴ * P.basis j i *
+            (U : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ)) ∧
       (∃ W : Matrix.unitaryGroup (Fin P.totalDim) ℂ,
         ∀ i, (P.replaceBasis B).toTensor i =
           (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) * P.toTensor i *
@@ -325,7 +328,8 @@ theorem SectorDecomposition.exists_unitary_isIrreducibleFormII_replaceBasis
     exact h
   have hGlobalGauge : GaugeEquiv P.toTensor (P.replaceBasis B).toTensor :=
     ⟨G, fun i => by rw [hGinv]; exact hGlobalConj i⟩
-  exact ⟨B, ⟨hFormII, hNonRepB⟩, hPerB, hGaugeB, ⟨W, hGlobalConj⟩, hGlobalGauge.sameMPV⟩
+  exact ⟨B, ⟨hFormII, hNonRepB⟩, hPerB, fun j => ⟨U j, fun _ => rfl⟩,
+    ⟨W, hGlobalConj⟩, hGlobalGauge.sameMPV⟩
 
 /-- Every irreducible-form sector decomposition (with irreducible, spectral-radius-one,
 pairwise non-repeated basis blocks) is related by a block-diagonal similarity to an
@@ -342,29 +346,46 @@ theorem SectorDecomposition.exists_gaugeEquiv_isIrreducibleFormII_replaceBasis
             (Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ))
           (Kraus.transferMap (ι := α) (n := Fin (P.basisDim j)) (P.basis j))) = 1)
     (hNonRep : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j)) :
-    ∃ B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)),
-      (∀ j, GaugeEquiv (P.basis j) (B j)) ∧
+    ∃ (B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
+      (X : (j : Fin P.basisCount) → GL (Fin (P.basisDim j)) ℂ),
+      (∀ j i, B j i =
+        (X j : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ) * P.basis j i *
+          (((X j)⁻¹ : GL (Fin (P.basisDim j)) ℂ) :
+            Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ)) ∧
       (P.replaceBasis B).IsIrreducibleFormII ∧
-      GaugeEquiv P.toTensor (P.replaceBasis B).toTensor := by
+      (∀ i,
+        let G : GL (Fin P.totalDim) ℂ :=
+          globalGaugeOfBlocks (dim := P.flatDim) (fun s => X (P.flatIndexEquiv.symm s).1)
+        (P.replaceBasis B).toTensor i =
+          (G : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) * P.toTensor i *
+            ((G⁻¹ : GL (Fin P.totalDim) ℂ) :
+              Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)) := by
   classical
   choose period hSpec using fun j =>
     exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one (hIrr j) (hRad j)
-  obtain ⟨B₁, hGauge₁, hPer₁, hGlobal₁⟩ := P.exists_isPeriodic_replaceBasis period hSpec
+  obtain ⟨B₁, hGauge₁, hPer₁, _⟩ := P.exists_isPeriodic_replaceBasis period hSpec
   have hNonRep₁ : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (B₁ i) (B₁ j) := by
     intro i j hij hRep
     exact hNonRep i j hij
       ((hGauge₁ i).toHetRepeatedBlocks.trans (hRep.trans (hGauge₁ j).toHetRepeatedBlocks.symm))
-  obtain ⟨B₂, hFormII, -, hGauge₂, ⟨W, hW⟩, -⟩ :=
+  obtain ⟨B₂, hFormII, -, hUnit₂, -, -⟩ :=
     (P.replaceBasis B₁).exists_unitary_isIrreducibleFormII_replaceBasis period hPer₁ hNonRep₁
   have hReplaceEq : (P.replaceBasis B₁).replaceBasis B₂ = P.replaceBasis B₂ := rfl
-  have hGauge : ∀ j, GaugeEquiv (P.basis j) (B₂ j) :=
-    fun j => (hGauge₁ j).trans (hGauge₂ j)
-  refine ⟨B₂, hGauge, hReplaceEq ▸ hFormII, ?_⟩
-  have hGlobal₂ : GaugeEquiv (P.replaceBasis B₁).toTensor (P.replaceBasis B₂).toTensor := by
-    refine ⟨unitaryGL W, fun i => ?_⟩
+  have hGauge₂ : ∀ j, GaugeEquiv (B₁ j) (B₂ j) := fun j => by
+    obtain ⟨U, hU⟩ := hUnit₂ j
+    let U' : Matrix.unitaryGroup (Fin (P.basisDim j)) ℂ := U
+    refine ⟨unitaryGL (star U'), fun i => ?_⟩
     rw [unitaryGL_val, unitaryGL_inv_val]
-    exact hW i
-  exact hGlobal₁.trans hGlobal₂
+    have hUi : B₂ j i = (U' : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ)ᴴ * B₁ j i *
+        (U' : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ) := hU i
+    simp only [Unitary.coe_star, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_conjTranspose]
+    exact hUi
+  choose X hX using fun j => (hGauge₁ j).trans (hGauge₂ j)
+  refine ⟨B₂, X, hX, hReplaceEq ▸ hFormII, fun i => ?_⟩
+  exact toTensorFromBlocks_eq_globalGaugeOfBlocks_conj (α := α) P.flatWeight
+    P.flatBasis (P.replaceBasis B₂).flatBasis (dim := P.flatDim)
+    (fun s => X (P.flatIndexEquiv.symm s).1)
+    (fun s i => hX (P.flatIndexEquiv.symm s).1 i) i
 
 /-! ## Proposition 2.1: arbitrary-tensor reduction to irreducible form II -/
 
