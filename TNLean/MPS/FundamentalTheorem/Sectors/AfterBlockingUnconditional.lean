@@ -17,7 +17,8 @@ for arbitrary input tensors `A` and `B`, with no pre-supplied canonical forms, n
 comparison hypotheses, and no dependence on the periodic Fundamental Theorem.
 
 The proof separates the source stages (`arXiv:1606.00608`, lines 214--361 and 1135--1199;
-`arXiv:2011.12127`, Section IV, Theorem II.12, lines 1793--1906 and 2114--2124):
+`arXiv:2011.12127`, Section IV, Theorem IV.4 and Corollary IV.5, lines 1793--1906 and
+2114--2124):
 
 1. Period-removal blocking and zero-tail removal (`SameMPV₂Pos` at one common `p₀ > 0`).
 2. Representative-level BNT selection (`collapsedBntSectorDecomp` on each side).
@@ -572,7 +573,7 @@ left-canonical BNT decompositions `P, Q` on `Fin p → α` with one-site direct-
 trace separation, unitary sector matching, and eventual sector-coefficient proportionality.
 
 Source: `arXiv:1606.00608`, Theorem `thm1` and Corollary `thm:Fundamental-CFII`,
-lines 214--352 and 1135--1199; `arXiv:2011.12127`, Theorem II.12 / Theorem 4.4. -/
+lines 214--352 and 1135--1199; `arXiv:2011.12127`, Section IV, Theorem IV.4. -/
 theorem fundamentalTheorem_proportional_afterBlocking_unconditional
     {D₁ D₂ : ℕ} (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
     (hProp : EventuallyNonzeroProportionalMPV₂ A B) :
@@ -641,7 +642,7 @@ Specialization returning literal `IsLeftCanonicalBNTPresentation` on both sides 
 nonzero positive-length MPV.
 
 Source: `arXiv:1606.00608`, Theorem `thm1` and Corollary `thm:Fundamental-CFII`,
-lines 214--352 and 1135--1199; `arXiv:2011.12127`, Theorem II.12 / Theorem 4.4. -/
+lines 214--352 and 1135--1199; `arXiv:2011.12127`, Section IV, Theorem IV.4. -/
 theorem fundamentalTheorem_proportional_afterBlocking_isLeftCanonicalBNTPresentation
     {D₁ D₂ : ℕ} (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
     (hProp : EventuallyNonzeroProportionalMPV₂ A B)
@@ -684,7 +685,7 @@ unitary block matching, matched copy multiplicities and weights, equal total bon
 and a global unitary gauge `U ∈ U(Q.totalDim)` conjugating `P.toTensor` to `Q.toTensor`.
 
 Source: `arXiv:1606.00608`, Corollary `II_cor2` and Corollary `thm:Fundamental-CFII`,
-lines 214--361 and 1135--1199; `arXiv:2011.12127`, Corollary 4.5. -/
+lines 214--361 and 1135--1199; `arXiv:2011.12127`, Section IV, Corollary IV.5. -/
 theorem fundamentalTheorem_equal_afterBlocking_unconditional
     {D₁ D₂ : ℕ} (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
     (hSame : SameMPV₂Pos A B) :
@@ -760,7 +761,7 @@ Specialization returning literal `IsLeftCanonicalBNTPresentation` on both sides 
 nonzero positive-length MPV.
 
 Source: `arXiv:1606.00608`, Corollary `II_cor2` and Corollary `thm:Fundamental-CFII`,
-lines 214--361 and 1135--1199; `arXiv:2011.12127`, Corollary 4.5. -/
+lines 214--361 and 1135--1199; `arXiv:2011.12127`, Section IV, Corollary IV.5. -/
 theorem fundamentalTheorem_equal_afterBlocking_isLeftCanonicalBNTPresentation
     {D₁ D₂ : ℕ} (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
     (hSame : SameMPV₂Pos A B)

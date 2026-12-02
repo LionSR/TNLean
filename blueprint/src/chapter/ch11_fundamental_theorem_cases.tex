@@ -399,11 +399,11 @@
     one-site direct-sum span~(\ref{eq:ft_after_blocking_one_site_span}) by
     Lemma~\ref{thm:cpsv_bnt_blocked_simultaneous_span}, hence one-site
     injectivity of each block and one-site pairwise trace separation by
-    Lemma~\ref{lem:after_blocking_pair_trace_separation}. If a tensor vanishes
-    on all positive multiples of a blocking length, its irreducible
-    decomposition has no blocks and it vanishes at every positive length,
-    giving both the nonemptiness equivalence and the infinitude of nonzero
-    lengths.
+    Lemma~\ref{lem:after_blocking_pair_trace_separation}. If $V^{(N)}(A^{[p]})=0$ for all $N\ge1$, the primitive-irreducible
+    decomposition of $A^{[p]}$ has $r=0$ blocks, so $V^{(N)}(A)=0$ for all
+    $N\ge1$; contrapositively, $V^{(N_0)}(A)\neq0$ for some $N_0\ge1$ implies
+    that $P$ is nonempty and that $V^{(N)}(A^{[p]})\neq0$ for infinitely many
+    $N$.
 \end{proof}
 
 % Unconditional proportional Fundamental Theorem after blocking (no pre-supplied
@@ -450,12 +450,26 @@
     $P$ and $Q$ for $A^{[p]}$ and $B^{[p]}$. By the infinitude of nonzero
     lengths and eventual nonzero proportionality, $P$ and $Q$ are either both
     empty or both nonempty BNT canonical forms. In the empty case every
-    sector-indexed relation holds vacuously; in the nonempty case, enumerating
-    the $p$-blocked alphabet and applying
-    Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match} produces
-    $\beta$, unit phases $\zeta_k$, and unitaries $U_k$, and eventual linear
-    independence of the basis MPVs of~$P$ yields the matched sector-coefficient
-    proportionality.
+    sector-indexed relation holds vacuously. In the nonempty case, choose an
+    enumeration $\iota:\alpha^p\xrightarrow{\sim}\{0,\ldots,|\alpha|^p-1\}$
+    and relabel $P,Q$ along~$\iota$;
+    Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match} supplies
+    $\beta:J(Q)\simeq J(P)$, unit phases $\zeta_k$, and unitaries $U_k$ whose
+    transport back along $\iota^{-1}$ gives
+    \begin{align}
+        Q_k^i & =\zeta_k\,U_k\,P_{\beta(k)}^i\,U_k^\dagger
+        \notag
+    \end{align}
+    for every $k$ and $i\in\alpha^p$. Consequently
+    $V^{(N)}(Q_k)=\zeta_k^N V^{(N)}(P_{\beta(k)})$ for all $N\ge1$.
+    Substituting this into
+    $V^{(N)}(P_{\mathrm{tot}})=c_N V^{(N)}(Q_{\mathrm{tot}})$ and applying
+    eventual linear independence of the basis MPVs $\{V^{(N)}(P_j)\}_{j\in J(P)}$
+    gives, for all sufficiently large~$N$,
+    \begin{align}
+        c_P^{(N)}(\beta(k)) & =c_N\,\zeta_k^N\,c_Q^{(N)}(k).
+        \notag
+    \end{align}
 \end{proof}
 
 % Unconditional equal Fundamental Theorem after blocking (no pre-supplied
@@ -508,9 +522,21 @@
     that $P$ and $Q$ are either both empty (giving total bond dimension zero
     and the trivial global unitary) or both nonempty BNT canonical forms with
     $V^{(N)}(P_{\mathrm{tot}})=V^{(N)}(Q_{\mathrm{tot}})$ for every $N\ge1$.
-    In the nonempty case, enumerating the $p$-blocked alphabet, applying
-    Corollary~\ref{cor:sector_bnt_equal_unitary_global_gauge} together with the
-    unitary matched copy-weight witnesses, and transporting the letterwise
-    identities back to the $p$-blocked alphabet yields $\beta$, $\tau_k$,
-    $\zeta_k$, $U_k$, and~$U$.
+    In the nonempty case, choose an enumeration
+    $\iota:\alpha^p\xrightarrow{\sim}\{0,\ldots,|\alpha|^p-1\}$ and relabel
+    $P,Q$ along~$\iota$. Applying
+    Corollary~\ref{cor:sector_bnt_equal_unitary_global_gauge} together with
+    the unitary matched copy-weight witnesses and transporting each letterwise
+    identity back along $\iota^{-1}$ yields $\beta$, $\tau_k$, unit phases
+    $\zeta_k$, block unitaries $U_k$, and a global unitary
+    $U\in\mathrm{U}(D_{\mathrm{tot}})$ satisfying
+    \begin{align}
+        Q_k^i & =\zeta_k\,U_k\,P_{\beta(k)}^i\,U_k^\dagger,
+        \notag                                         \\
+        \nu_{k,q} & =\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)},
+        \notag                                         \\
+        Q_{\mathrm{tot}}^i & =U\,P_{\mathrm{tot}}^i\,U^\dagger
+        \notag
+    \end{align}
+    for every $k$, copy~$q$, and $i\in\alpha^p$.
 \end{proof}
