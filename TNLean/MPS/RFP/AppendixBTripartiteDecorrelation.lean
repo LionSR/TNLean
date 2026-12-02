@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.ManyBody.Hamiltonian.CommutingParentHamiltonian
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
 import TNLean.MPS.RFP.AppendixBChainCommutation
 
 /-!
@@ -26,9 +25,7 @@ self-adjoint positive-semidefinite orthogonal projections.  For any injective
 tensor with commuting overlapping two-site parent terms—and unconditionally for
 any tensor with `AppendixBStructuralData`, any left-canonical normal RFP tensor
 (`AppendixBStructuralData.ofRFP`), and any normal RFP tensor—this two-term
-interaction witnesses `ManyBody.HasCommutingParentHamiltonian` for `P_{G₃(A)}`,
-discharges the conditional identification theorem
-`AppendixBStructuralData.hasOverlappingTwoSiteCommutation_of_appendixD2_identified_projectors`,
+interaction witnesses `ManyBody.HasCommutingParentHamiltonian` for `P_{G₃(A)}`
 and implies `TripartiteDecorrelation.IsDecorrelated` and `IsObservableDecorrelated`.
 
 ## References
@@ -470,168 +467,6 @@ theorem inner_groundSpace_placeAt_zero_two_eq_zero_of_overlapping
 
 /-! ### Appendix B structural data and RFP applications -/
 
-omit [DecidableEq α] in
-/-- Any tensor admitting Appendix B structural data is one-site injective.
-
-Source: arXiv:1606.00608, Theorem 3.11 and equation `eq:III_isometry`,
-lines 543--555. -/
-theorem AppendixBStructuralData.isInjective {A : MPTensor α (Fin D)}
-    (hStruct : AppendixBStructuralData A) :
-    Kraus.IsInjective A := by
-  classical
-  rw [Kraus.IsInjective, eq_top_iff]
-  intro M _
-  let Dinv : Matrix (Fin D) (Fin D) ℂ := Matrix.diagonal fun k ↦ (hStruct.Λ k : ℂ)⁻¹
-  let Dmat : Matrix (Fin D) (Fin D) ℂ := Matrix.diagonal fun k ↦ (hStruct.Λ k : ℂ)
-  let N : Matrix (Fin D) (Fin D) ℂ := Dinv * (hStruct.X⁻¹ * M * hStruct.X)
-  let c : α → ℂ := fun i ↦ ∑ p : Fin D × Fin D, star (hStruct.U i p.1 p.2) * N p.1 p.2
-  have hUsum : ∑ i : α, c i • hStruct.U i = N := by
-    ext a b
-    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, c, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    calc
-      ∑ p : Fin D × Fin D, ∑ i : α, star (hStruct.U i p.1 p.2) * N p.1 p.2 * hStruct.U i a b
-        = ∑ p : Fin D × Fin D,
-            (∑ i : α, star (hStruct.U i p.1 p.2) * hStruct.U i a b) * N p.1 p.2 := by
-          refine Finset.sum_congr rfl fun p _ ↦ ?_
-          rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun i _ ↦ by ring
-      _ = ∑ p : Fin D × Fin D, (if p = (a, b) then (1 : ℂ) else 0) * N p.1 p.2 :=
-          Finset.sum_congr rfl fun p _ ↦ by rw [hStruct.hU_pair p (a, b)]
-      _ = N a b := by simp
-  have hDmul : Dmat * Dinv = 1 := by
-    ext a b
-    by_cases hab : a = b
-    · subst hab
-      simp [Dmat, Dinv, mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr (hStruct.hΛ_pos a).ne')]
-    · simp [Dmat, Dinv, hab]
-  have hXunit : IsUnit hStruct.X.det := isUnit_iff_ne_zero.mpr hStruct.hX_det
-  have hAsum : ∑ i : α, c i • A i = M := by
-    calc
-      ∑ i : α, c i • A i
-        = ∑ i : α, c i • (hStruct.X * Dmat * hStruct.U i * hStruct.X⁻¹) :=
-          Finset.sum_congr rfl fun i _ ↦ by rw [hStruct.hA_eq i]
-      _ = hStruct.X * Dmat * (∑ i : α, c i • hStruct.U i) * hStruct.X⁻¹ := by
-          simp [Finset.mul_sum, Finset.sum_mul]
-      _ = hStruct.X * ((Dmat * Dinv) * (hStruct.X⁻¹ * M * hStruct.X)) * hStruct.X⁻¹ := by
-          rw [hUsum]; dsimp only [N]; simp only [Matrix.mul_assoc]
-      _ = (hStruct.X * hStruct.X⁻¹) * M * (hStruct.X * hStruct.X⁻¹) := by
-          rw [hDmul, Matrix.one_mul]; simp only [Matrix.mul_assoc]
-      _ = M := by rw [Matrix.mul_nonsing_inv _ hXunit, Matrix.one_mul, Matrix.mul_one]
-  rw [← hAsum]
-  exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-
-private noncomputable def AppendixBStructuralData.reindexPhysical
-    {β : Type*} [Fintype β] [DecidableEq β]
-    {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) (e : β ≃ α) :
-    AppendixBStructuralData (Kraus.reindexPhysical e A) where
-  X := hStruct.X
-  Λ := hStruct.Λ
-  U := Kraus.reindexPhysical e hStruct.U
-  hX_det := hStruct.hX_det
-  hΛ_pos := hStruct.hΛ_pos
-  hU_pair p q := by
-    simpa [Kraus.reindexPhysical] using
-      (e.sum_comp fun i ↦ star (hStruct.U i p.1 p.2) * hStruct.U i q.1 q.2).trans
-        (hStruct.hU_pair p q)
-  hA_eq i := hStruct.hA_eq (e i)
-
-private theorem toMatrix'_parentInteraction_reindexPhysical_equiv
-    {β : Type*} [Fintype β] [DecidableEq β] (e : β ≃ α) (A : MPTensor α (Fin D)) (N : ℕ) :
-    LinearMap.toMatrix' (parentInteraction (Kraus.reindexPhysical e A) N) =
-      Matrix.reindex (Equiv.arrowCongr (Equiv.refl (Fin N)) e).symm
-        (Equiv.arrowCongr (Equiv.refl (Fin N)) e).symm
-        (LinearMap.toMatrix' (parentInteraction A N)) := by
-  apply Matrix.toEuclideanLin.injective
-  rw [toEuclideanLin_toMatrix'_parentInteraction_reindexPhysical_equiv]
-  apply LinearMap.ext; intro v; apply PiLp.ext; intro σ
-  rw [LinearEquiv.conj_apply_apply, LinearIsometryEquiv.coe_toLinearEquiv,
-    physicalReindexLinearIsometryEquiv_apply_apply]
-  have hsymm (τ : Fin N → α) :
-      ((physicalReindexLinearIsometryEquiv e N).symm v).ofLp τ =
-        v.ofLp (fun j ↦ e.symm (τ j)) := by
-    have h : (physicalReindexLinearIsometryEquiv e N
-        ((physicalReindexLinearIsometryEquiv e N).symm v)).ofLp (fun j ↦ e.symm (τ j)) =
-        v.ofLp (fun j ↦ e.symm (τ j)) :=
-      congrArg (fun w : EuclideanSpace ℂ (Fin N → β) ↦ w.ofLp (fun j ↦ e.symm (τ j)))
-        ((physicalReindexLinearIsometryEquiv e N).apply_symm_apply v)
-    change ((physicalReindexLinearIsometryEquiv e N).symm v).ofLp (fun j ↦ e (e.symm (τ j))) =
-      v.ofLp (fun j ↦ e.symm (τ j)) at h
-    simpa only [Equiv.apply_symm_apply] using h
-  simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.reindex_apply,
-    Matrix.submatrix_apply, Equiv.symm_symm, Matrix.mulVec, dotProduct]
-  refine (Equiv.sum_comp (Equiv.arrowCongr (Equiv.refl (Fin N)) e) fun τ ↦
-    LinearMap.toMatrix' (parentInteraction A N) (fun i ↦ e (σ i)) τ *
-      ((physicalReindexLinearIsometryEquiv e N).symm v).ofLp τ).symm.trans ?_
-  refine Finset.sum_congr rfl fun τ _ ↦ ?_
-  rw [hsymm]
-  have hτ : (fun j ↦ e.symm ((Equiv.arrowCongr (Equiv.refl (Fin N)) e) τ j)) = τ := by
-    funext j; simp
-  rw [hτ]
-  rfl
-
-omit [Fintype α] in
-private theorem placeAlong_reindex_arrowCongr
-    {β : Type*} [DecidableEq β] (e : β ≃ α) (w : Fin 2 ↪ Fin 3)
-    (K : Matrix (Fin 2 → α) (Fin 2 → α) ℂ) :
-    ManyBody.placeAlong (X := fun _ : Fin 3 ↦ β) w
-        (Matrix.reindex (Equiv.arrowCongr (Equiv.refl (Fin 2)) e).symm
-          (Equiv.arrowCongr (Equiv.refl (Fin 2)) e).symm K) =
-      Matrix.reindex (Equiv.arrowCongr (Equiv.refl (Fin 3)) e).symm
-        (Equiv.arrowCongr (Equiv.refl (Fin 3)) e).symm
-        (ManyBody.placeAlong (X := fun _ : Fin 3 ↦ α) w K) := by
-  ext σ τ
-  conv_lhs => rw [ManyBody.placeAlong_apply, Matrix.reindex_apply, Matrix.submatrix_apply]
-  conv_rhs => rw [Matrix.reindex_apply, Matrix.submatrix_apply, ManyBody.placeAlong_apply]
-  have hiff : (∀ v, (∀ u, w u ≠ v) → σ v = τ v) ↔
-      (∀ v, (∀ u, w u ≠ v) →
-        ((Equiv.arrowCongr (Equiv.refl (Fin 3)) e).symm.symm σ) v =
-          ((Equiv.arrowCongr (Equiv.refl (Fin 3)) e).symm.symm τ) v) :=
-    forall_congr' fun v ↦ imp_congr_right fun _ ↦ by
-      simp [Equiv.arrowCongr_apply]
-  by_cases h : ∀ v, (∀ u, w u ≠ v) → σ v = τ v
-  · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]; rfl
-  · rw [ite_eq_right h, ite_eq_right (mt hiff.mpr h)]
-
-omit [DecidableEq α] in
-/-- For any finite physical alphabet `α`, an Appendix B structural datum gives
-overlapping two-site commutation of the canonical parent interaction \(q_2(A)\).
-
-Source: arXiv:1606.00608, Theorem 3.11 and Appendix B, lines 543--578. -/
-theorem AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction
-    {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) :
-    HasOverlappingTwoSiteCommutation (parentInteraction A 2) (parentInteraction A 2) := by
-  classical
-  refine ⟨parentInteraction_idempotent A 2, parentInteraction_idempotent A 2, ?_⟩
-  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  let hStruct' := hStruct.reindexPhysical e
-  have hcomm' := hStruct'.hasOverlappingTwoSiteCommutation.commute_lifts
-  rw [hStruct'.appendixBQAXOnCoeffSpace_eq_parentInteraction] at hcomm'
-  have hmat' : (threeSiteParentInteraction (Kraus.reindexPhysical e A)).term 0 *
-      (threeSiteParentInteraction (Kraus.reindexPhysical e A)).term 1 =
-      (threeSiteParentInteraction (Kraus.reindexPhysical e A)).term 1 *
-      (threeSiteParentInteraction (Kraus.reindexPhysical e A)).term 0 := by
-    rw [term_zero_eq_placeAlong, term_one_eq_placeAlong,
-      placeAlong_ringWindow_three_zero_toMatrix', placeAlong_ringWindow_three_one_toMatrix',
-      ← LinearMap.toMatrix'_mul, ← LinearMap.toMatrix'_mul, hcomm']
-  let e₃ := (Equiv.arrowCongr (Equiv.refl (Fin 3)) e).symm
-  let Ψ := Matrix.reindexAlgEquiv ℂ ℂ e₃
-  have h0 : (threeSiteParentInteraction (Kraus.reindexPhysical e A)).term 0 =
-      Ψ ((threeSiteParentInteraction A).term 0) := by
-    rw [term_zero_eq_placeAlong, term_zero_eq_placeAlong,
-      toMatrix'_parentInteraction_reindexPhysical_equiv]
-    exact placeAlong_reindex_arrowCongr e _ _
-  have h1 : (threeSiteParentInteraction (Kraus.reindexPhysical e A)).term 1 =
-      Ψ ((threeSiteParentInteraction A).term 1) := by
-    rw [term_one_eq_placeAlong, term_one_eq_placeAlong,
-      toMatrix'_parentInteraction_reindexPhysical_equiv]
-    exact placeAlong_reindex_arrowCongr e _ _
-  rw [h0, h1, ← map_mul, ← map_mul] at hmat'
-  have hmat := Ψ.injective hmat'
-  rw [term_zero_eq_placeAlong, term_one_eq_placeAlong,
-    placeAlong_ringWindow_three_zero_toMatrix', placeAlong_ringWindow_three_one_toMatrix',
-    ← LinearMap.toMatrix'_mul, ← LinearMap.toMatrix'_mul] at hmat
-  exact LinearMap.toMatrix'.injective hmat
-
 /-- An Appendix B structural datum directly supplies an explicit self-adjoint
 tripartite commuting parent Hamiltonian (`ManyBody.HasCommutingParentHamiltonian`)
 for \(P_{G_3(A)}\) on any finite alphabet `α`.
@@ -644,34 +479,6 @@ theorem AppendixBStructuralData.hasCommutingParentHamiltonian
       (threeSiteGroundSpaceProjection A) :=
   hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapping
     hStruct.isInjective hStruct.hasOverlappingTwoSiteCommutation_parentInteraction
-
-omit [DecidableEq α] in
-/-- The explicit tripartite commuting parent Hamiltonian from Appendix B
-structural data identifies its local projectors with
-`hStruct.appendixBQAXOnCoeffSpace` and discharges the conditional theorem
-`AppendixBStructuralData.hasOverlappingTwoSiteCommutation_of_appendixD2_identified_projectors`.
-
-Source: arXiv:1606.00608, Theorem 3.11 and Definition D.2, lines 543--578
-and 2205--2218. -/
-theorem AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian_of_tripartite
-    {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) :
-    HasAppendixD2ParentCommutingHamiltonian (groundSpace A 3)
-      hStruct.appendixBQAXOnCoeffSpace hStruct.appendixBQAXOnCoeffSpace := by
-  classical
-  have hD2 : HasAppendixD2ParentCommutingHamiltonian (groundSpace A 3)
-      (parentInteraction A 2) (parentInteraction A 2) :=
-    { toHasOverlappingTwoSiteCommutation :=
-        hStruct.hasOverlappingTwoSiteCommutation_parentInteraction
-      kernel_intersection :=
-        groundSpace_three_eq_adjacent_twoSite_parent_kernels hStruct.isInjective }
-  have hOver := hStruct.hasOverlappingTwoSiteCommutation_of_appendixD2_identified_projectors hD2
-    hStruct.appendixBQAXOnCoeffSpace_eq_parentInteraction.symm
-    hStruct.appendixBQAXOnCoeffSpace_eq_parentInteraction.symm
-  exact
-    { toHasOverlappingTwoSiteCommutation := hOver
-      kernel_intersection := by
-        rw [hStruct.appendixBQAXOnCoeffSpace_eq_parentInteraction]
-        exact hD2.kernel_intersection }
 
 /-- Direct tripartite decorrelation of \(P_{G_3(A)}\) for any tensor with
 Appendix B structural data, via `ManyBody.hasCommutingParentHamiltonian_iff_isDecorrelated`.
