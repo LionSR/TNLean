@@ -9,21 +9,23 @@
 
 \title{Pure-Exponential Correlator Expansion and Jordan Blocks in CPGSV21}
 \author{}
-\date{2026-10-04}
+\date{2026-12-02}
 
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 \section{Source statement}
 
 Section~II.B.3 of Cirac--P\'erez-Garc\'ia--Schuch--Verstraete~\cite{Cirac2021Matrix}
-notes that the transfer matrix $E$ need not be Hermitian and ``may have some
-Jordan blocks'', and assumes a unique eigenvalue of largest modulus which
-is algebraically simple.
-It then states that a connected correlator at distance $n$ has the form
+notes that the transfer map $E$ of a matrix product state (MPS) tensor need not
+be Hermitian and ``may have some Jordan blocks,'' and assumes a unique
+eigenvalue of largest modulus (normalized to $1$) which is algebraically
+simple.
+It then states that a connected correlator at separation $n$ has the form
 \begin{align}
-    C(X,Y;n) & =\sum_{i=2}^{D^2} c_{XY}(i)\,\lambda_i^n,
+    C(X,Y;n)
+        & =\sum_{i=2}^{D^2} c_{XY}(i)\,\lambda_i^n,
     \label{eq:cpgsv21_correlator_pure_exponentials}
 \end{align}
 a sum of $D^2-1$ pure exponentials, with decay rate set by
@@ -32,138 +34,303 @@ $|\lambda_2|$.\footnote{Source location:
 
 \section{The deviation}
 
-In trace-preserving gauge with fixed state $\rho$, the traceless matrices
-are invariant.
+Let $E\colon\MD\to\MD$ denote the transfer map $E(Z)=\sum_i A^i Z (A^i)^\dagger$
+and $E^*\colon\MD\to\MD$ its trace-adjoint $E^*(Z)=\sum_i (A^i)^\dagger Z A^i$.
 Equation~(\ref{eq:cpgsv21_correlator_pure_exponentials}) holds when the
-transfer map, restricted to the traceless matrices, is diagonalizable. If that
-restriction has a Jordan block $J=\lambda I+N$ of size $k+1$, then
+restriction of $E$ to the invariant complementary subspace
+$W=\bigoplus_{\mu\neq 1} G_\mu(E)$ is diagonalizable, where $G_\mu(E)$ is the
+maximal generalized $\mu$-eigenspace of $E$.
+If that restriction has a Jordan block $J=\lambda I+N$ of size $k+1$ (so
+$N^{k+1}=0$ and $N^k\neq 0$), then
 \begin{align}
-    J^n & =\sum_{j=0}^{\min(k,n)}\binom nj\lambda^{n-j}N^j,
+    J^n
+        & =\sum_{j=0}^{\min(k,n)}\binom nj\lambda^{n-j}N^j,
     \label{eq:cpgsv21_correlator_jordan_power}
 \end{align}
 and a correlator whose insertions detect $N$ is a polynomial-exponential
-sequence rather than a sum of pure exponentials. Likewise, a uniform bound $|C(X,Y;n)|\le C_{XY}|\lambda_2|^n$
-can fail at a defective subleading eigenvalue. A bound $C_{XY}r^n$ still holds
-for every rate $r$ strictly above the spectral radius of the complementary map,
-by the Gelfand formula.
+sequence rather than a sum of pure exponentials.
+Likewise, a uniform bound $|C(X,Y;n)|\le C_{XY}|\lambda_2|^n$ can fail at a
+defective subleading eigenvalue.
+A bound $C_{XY}r^n$ still holds for every rate $r$ strictly above the spectral
+radius $\operatorname{spr}(E-P)$ of the complementary map, by the Gelfand
+formula.
 
-\paragraph{Explicit Hermitian physical example.}
-Let
-\[
-    P=\frac1{16}\begin{pmatrix}9&5&2\\3&7&6\\4&4&8\end{pmatrix},
-    \qquad u=\begin{pmatrix}1\\-1\\0\end{pmatrix},
-    \qquad v=\begin{pmatrix}1\\1\\-2\end{pmatrix}.
-\]
-Every entry of $P$ is strictly positive, and every row and column sums to one.
-Put $Q=\frac13\boldsymbol 1\boldsymbol 1^{\mathsf T}$ and
-$N=uv^{\mathsf T}/16$. Direct calculation gives
-\[
-    P=Q+\tfrac14(I-Q)+N,\qquad QN=NQ=N^2=0.
-\]
-Here $u^{\mathsf T}v=0$, $u^{\mathsf T}u=2$, and $v^{\mathsf T}v=6$.
-Consequently, for every $n\geq0$,
-\[
-    P^n v=4^{-n}\bigl(v+\tfrac32 n u\bigr),\qquad
-    \tfrac13u^{\mathsf T}P^n v=n4^{-n}.
-\]
-The channel on $3\times3$ matrices with Kraus operators
-$A^{(a,b)}=\sqrt{P_{ab}}\,|a\rangle\langle b|$ is trace preserving and unital,
-with fixed state $\rho=I/3$. It annihilates off-diagonal matrices and acts as
-$P$ on diagonal matrices. It is positivity improving in one step: for every
-nonzero positive semidefinite matrix $Z$, the diagonal of $Z$ has a positive
-entry, so every entry of $P\operatorname{diag}(Z)$ is positive.
-Moreover, its nine Kraus operators span the full matrix algebra; thus the
-associated tensor is already one-site injective. Its spectrum is
-$\{1,\tfrac14,0\}$, with a size-two Jordan block at $\tfrac14$.
+\paragraph{Explicit Hermitian physical counterexample.}
+Let $P\in M_3(\mathbb{R})$ and $u,v\in\C^3$ be defined by
+\begin{align}
+    P
+        & =\frac{1}{16}\begin{pmatrix}9 & 5 & 2\\ 3 & 7 & 6\\ 4 & 4 & 8\end{pmatrix},
+    \label{eq:cpgsv21_correlator_ce_matrix}\\
+    u
+        & =\begin{pmatrix}1\\ -1\\ 0\end{pmatrix},
+    \qquad
+    v=\begin{pmatrix}1\\ 1\\ -2\end{pmatrix}.
+    \label{eq:cpgsv21_correlator_ce_vectors}
+\end{align}
+Every entry of $P$ in~(\ref{eq:cpgsv21_correlator_ce_matrix}) is strictly
+positive, and every row and column sums to one.
+Putting $Q=\frac{1}{3}\mathbf{1}\mathbf{1}^{\mathsf T}$ and
+$N=uv^{\mathsf T}/16$ yields
+\begin{align}
+    P
+        & =Q+\tfrac{1}{4}(I-Q)+N,
+    \label{eq:cpgsv21_correlator_ce_decomp}\\
+    QN
+        & =NQ=N^2=0.
+    \label{eq:cpgsv21_correlator_ce_nilpotent}
+\end{align}
+From~(\ref{eq:cpgsv21_correlator_ce_vectors}) we have $u^{\mathsf T}v=0$,
+$u^{\mathsf T}u=2$, $v^{\mathsf T}v=6$, $Pu=\frac{1}{4}u$, and
+$Pv=\frac{1}{4}v+\frac{3}{8}u$.
+Consequently, for every $n\ge 0$,
+\begin{align}
+    P^n v
+        & =4^{-n}\bigl(v+\tfrac{3}{2}n u\bigr),
+    \label{eq:cpgsv21_correlator_ce_power}\\
+    \tfrac{1}{3}u^{\mathsf T}P^n v
+        & =n\,4^{-n}.
+    \label{eq:cpgsv21_correlator_ce_pairing}
+\end{align}
+Identify the nine-element physical alphabet with $\{0,1,2\}^2$, and define the
+bond-dimension-$3$ MPS tensor $A$ by the Kraus operators
+\begin{align}
+    A^{(a,b)}
+        & =\sqrt{P_{ab}}\,\ketbra{a}{b}.
+    \label{eq:cpgsv21_correlator_ce_kraus}
+\end{align}
+The transfer map $E$ of~(\ref{eq:cpgsv21_correlator_ce_kraus}) satisfies
+\begin{align}
+    E(Z)
+        & =\operatorname{diag}\bigl(P\operatorname{diag}(Z)\bigr)
+    \label{eq:cpgsv21_correlator_ce_transfer}
+\end{align}
+for all $Z\in\MN{3}$, annihilating off-diagonal entries and acting by $P$ on
+the diagonal.
+Bistochasticity of $P$ implies that $A$ is left-canonical and unital with
+positive definite fixed state $\rho=\Id/3$.
+Because every $P_{ab}>0$, the map~(\ref{eq:cpgsv21_correlator_ce_transfer}) is
+positivity improving in one step: any nonzero positive semidefinite matrix $Z$
+has at least one strictly positive diagonal entry, so every entry of
+$P\operatorname{diag}(Z)$ is strictly positive.
+The nine Kraus operators~(\ref{eq:cpgsv21_correlator_ce_kraus}) are nonzero
+scalar multiples of the full matrix-unit basis of $\MN{3}$, so $A$ is already
+one-site injective and normal.
+Decomposing an arbitrary $Z\in\MN{3}$ along $\Id$, $\operatorname{diag}(u)$,
+$\operatorname{diag}(v)$, and $Z-\operatorname{diag}(Z)$ shows that $E$ has
+algebraically simple dominant eigenvalue $1$, exact eigenvalue set
+$\{1,\frac{1}{4},0\}$, and a size-two Jordan block at $\frac{1}{4}$.\footnote{%
+    The matrix~(\ref{eq:cpgsv21_correlator_ce_matrix}), Kraus
+    tensor~(\ref{eq:cpgsv21_correlator_ce_kraus}), and observables~(\ref{eq:cpgsv21_correlator_ce_obs})
+    are defined by \leanid{MPSTensor.jordanCounterexampleMatrix},
+    \leanid{MPSTensor.jordanCounterexampleTensor},
+    \leanid{MPSTensor.jordanCounterexampleObsX}, and
+    \leanid{MPSTensor.jordanCounterexampleObsY}; one-site injectivity,
+    left-canonicity, unitality, normality, one-step positivity improvement,
+    and Hermiticity are proved in
+    \leanid{MPSTensor.jordanCounterexampleTensor_isInjective_and_isNormalTensor},
+    and the spectrum and Jordan index $k_{1/4}(E)=2$ in
+    \leanid{MPSTensor.jordanCounterexampleTensor_spectrum}, all in
+    \doclink{TNLean/MPS/Preparation/Correlations/SimpleDominantCorrelationExpansion}.}
 
-Define physical observables on the nine-dimensional one-site space by
-\[
-    X_{(a,b),(a,b)}=u_b,\qquad Y_{(a,b),(a,b)}=v_a,
-\]
-with all off-diagonal entries zero. These are Hermitian. Writing
-$\Phi_O(Z)=\sum_{a,b}P_{ab}O_{(a,b),(a,b)}Z_{bb}|a\rangle\langle a|$
-for the insertion map of a diagonal observable, bistochasticity gives
-\[
-    \Phi_Y(\rho)=\tfrac13\operatorname{diag}(v),\qquad
-    \tr\Phi_X(\operatorname{diag}(z))=u^{\mathsf T}z.
-\]
-Both one-point expectations vanish. The fixed-point infinite-chain connected
-correlator with $n$ unobserved intermediate sites therefore is exactly
-\[
-    \tr\!\bigl(\Phi_X(E^n(\Phi_Y(\rho)))\bigr)
-    -\tr\Phi_X(\rho)\,\tr\Phi_Y(\rho)=n4^{-n}.
-\]
-The physical spacing of the one-site observables is $n+1$. This sequence
-cannot be a finite linear combination of pure exponentials with the
-transfer-map eigenvalues, nor can it satisfy a bound $C4^{-n}$ for all $n$.
-Every matrix unit occurs with a strictly positive coefficient, and the
-fixed state is positive definite.
+Define diagonal one-site observables $X,Y\in\MN{9}$ by
+\begin{align}
+    X_{(a,b),(a,b)}
+        & =u_b,
+    \qquad
+    Y_{(a,b),(a,b)}=v_a,
+    \label{eq:cpgsv21_correlator_ce_obs}
+\end{align}
+with all off-diagonal entries zero; both are Hermitian.
+For any diagonal one-site observable $O$, the physical insertion map satisfies
+$\Phi_O(Z)=\sum_{a,b} P_{ab} O_{(a,b),(a,b)} Z_{bb}\ketbra{a}{a}$, so
+bistochasticity of $P$ gives
+\begin{align}
+    \Phi_Y(\Id/3)
+        & =\tfrac{1}{3}\operatorname{diag}(v),
+    \label{eq:cpgsv21_correlator_ce_phiY}\\
+    \tr\Phi_X(\operatorname{diag}(z))
+        & =u^{\mathsf T}z.
+    \label{eq:cpgsv21_correlator_ce_phiX}
+\end{align}
+Both one-point expectations vanish.
+Combining~(\ref{eq:cpgsv21_correlator_ce_power})--(\ref{eq:cpgsv21_correlator_ce_pairing})
+and~(\ref{eq:cpgsv21_correlator_ce_phiY})--(\ref{eq:cpgsv21_correlator_ce_phiX}),
+the fixed-point infinite-chain connected correlator with $n$ unobserved
+intermediate sites (physical spacing $n+1$) equals
+\begin{align}
+    C_{\Id,\Id/3}^A(X,Y;n)
+        & =\tr\bigl(\Phi_X(E^n(\Phi_Y(\Id/3)))\bigr)
+            -\tr\Phi_X(\Id/3)\,\tr\Phi_Y(\Id/3)
+        =n\,4^{-n}
+    \label{eq:cpgsv21_correlator_ce_value}
+\end{align}
+for every $n\ge 0$.
+Iteratively applying the forward difference operator
+$g(n)\mapsto g(n+1)-\nu g(n)$ over any finite set of distinct complex bases
+$\nu$ eliminates every pure-exponential term while keeping the linear factor in
+$n\,4^{-n}$ nonzero, proving that~(\ref{eq:cpgsv21_correlator_ce_value}) cannot
+equal any finite linear combination $\sum_{j=1}^m c_j\lambda_j^n$ for all
+sufficiently large $n$ (in particular, not over the eigenvalues of $E$).
+Likewise, choosing $n>\max(C,n_0)$ shows that
+$|C_{\Id,\Id/3}^A(X,Y;n)|\le C\,4^{-n}$ fails for every constant $C$ and every
+threshold $n_0$.\footnote{The exact formula~(\ref{eq:cpgsv21_correlator_ce_value})
+    and both refutations are proved in
+    \leanid{MPSTensor.jordanCounterexample_correlator_eq},
+    \leanid{MPSTensor.jordanCounterexample_not_pure_exponential_sum}, and
+    \leanid{MPSTensor.jordanCounterexample_not_subleading_spectral_radius_bound}
+    in \doclink{TNLean/MPS/Preparation/Correlations/SimpleDominantCorrelationExpansion}.}
 
 \paragraph{Zero eigenvalues.}
 Formula~(\ref{eq:cpgsv21_correlator_jordan_power}) is valid also at
-$\lambda=0$, with the usual convention $0^0=1$ for integer powers.
-A nonzero nilpotent Jordan block contributes a finite transient. Such a
-contribution cannot in general be written as $p(n)0^n$: that expression
-vanishes for every $n>0$, whereas the nilpotent block can remain nonzero
-for several positive powers. Thus an all-distance corrected expansion
-uses the binomial terms in~(\ref{eq:cpgsv21_correlator_jordan_power}), or
-separates the nonzero-eigenvalue polynomial-exponential terms from the
-finite nilpotent transient.
+$\lambda=0$, with the convention $0^0=1$ for integer powers.
+A nonzero nilpotent Jordan block contributes a finite transient.
+Such a contribution cannot in general be written as $p(n)0^n$: that expression
+vanishes for every $n>0$, whereas the nilpotent block can remain nonzero for
+several positive powers.
+An all-separation corrected expansion therefore either uses the binomial terms
+in~(\ref{eq:cpgsv21_correlator_jordan_power}) or separates the nonzero-eigenvalue
+polynomial-exponential terms from the finite nilpotent transient.
 
 \section{Corrected statements}
 
-The all-separation binomial expansion is now formalized by
-\leanid{MPSTensor.physicalConnectedCorrelator_exists_binomial_expansion}.
-Mathlib's generalized-eigenspace decomposition supplies actual complementary
-transfer eigenvalues and coefficients, with no assumed expansion or
-diagonalizability certificate. For each eigenvalue, the cutoff is the least
-index at which its generalized eigenspace stabilizes, equivalently its
-maximal Jordan-block size.
+\paragraph{The simple-dominant spectral class.}
+The corrected Jordan expansion and exponential decay theorem now hold in the
+full spectral class assumed in Section~II.B.3 of~\cite{Cirac2021Matrix}: a
+transfer map $E$ satisfying
+\begin{align}
+    \dim_{\C} G_1(E)
+        & =1,
+    \label{eq:cpgsv21_correlator_simple_dim}\\
+    E\text{ has eigenvalue }\mu
+        & \Longrightarrow \mu=1 \text{ or } |\mu|<1,
+    \label{eq:cpgsv21_correlator_strict_dom}
+\end{align}
+with no normality, irreducibility, diagonalizability, positivity, or
+invertibility assumption on the fixed matrices.
 
-The theorem
-\leanid{MPSTensor.physicalConnectedCorrelator_exists_jordan_expansion}
-rewrites only the nonzero eigenvalues as polynomial-times-exponential terms.
-The zero-eigenvalue contribution is retained as a finite transient.
-For a normal tensor, the complete arbitrary-gauge physical statement is
-\leanid{MPTensor.IsNormalTensor.exists_physicalLeftRightCorrelation_jordan_expansion}:
-the nonzero frequencies are genuine eigenvalues of the original transfer
-map, all have modulus below one, and the transient vanishes by separation
-$D^2$. A common trace-preserving representative supplies the exact Jordan
-indices and works for all finite supports. The formula includes adjacent
-blocks, $n=0$.
+Under~(\ref{eq:cpgsv21_correlator_simple_dim}) alone, the generalized-eigenspace
+decomposition over $\C$ gives the $E$-invariant direct sum
+\begin{align}
+    \MD
+        & =G_1(E)\oplus W,
+    \qquad
+    W=\bigoplus_{\mu\neq 1} G_\mu(E).
+    \label{eq:cpgsv21_correlator_invariant_split}
+\end{align}
+Picking a nonzero eigenvector $\rho\in G_1(E)$, writing the spectral projection
+onto $G_1(E)$ along $W$ as $P(Z)=\pi(Z)\rho$, and representing the functional
+$\pi\colon\MD\to\C$ via the nondegenerate trace pairing $(X,Y)\mapsto\tr(XY)$
+produces a normalized left--right fixed pair $(\ell,\rho)$ satisfying
+\begin{align}
+    E^*(\ell)
+        & =\ell,
+    \qquad
+    E(\rho)=\rho,
+    \qquad
+    \tr(\ell\rho)=1,
+    \label{eq:cpgsv21_correlator_fixed_pair}
+\end{align}
+which is unique up to rescaling $(\ell',\rho')=(c^{-1}\ell,c\rho)$ by a
+nonzero scalar $c\in\C$.\footnote{Formal declarations:
+    \leanid{MPSTensor.leftRightFixedPointProj} and
+    \leanid{MPSTensor.exists_unique_leftRightFixedPair_of_simple_dominant} in
+    \doclink{TNLean/MPS/Preparation/Correlations/SimpleDominantCorrelationExpansion}.}
+Defining the left--right spectral projection $P(Z)=\tr(\ell Z)\rho$, the
+identities $P^2=P$ and $EP=PE=P$ yield $(E-P)^n(Z-PZ)=E^n(Z)-PZ$ for all
+$n\ge 0$, expressing the connected physical correlator on arbitrary finite
+supports $L_1,L_2$ as
+\begin{align}
+    C_{\ell,\rho}^A(X,Y;n)
+        & =\tr\Bigl(\ell\,\Phi_X\bigl((E-P)^n
+            (\Phi_Y(\rho)-P(\Phi_Y(\rho)))\bigr)\Bigr).
+    \label{eq:cpgsv21_correlator_centered_proj}
+\end{align}
+On~(\ref{eq:cpgsv21_correlator_invariant_split}), every nonzero eigenvalue
+$\mu$ of $T=E-P$ satisfies $\ker(T-\mu I)^m=W\cap\ker(E-\mu I)^m=\ker(E-\mu I)^m$
+for every $m\ge 0$; hence $\mu$ is a subleading eigenvalue of $E$ with
+$|\mu|<1$, its generalized-eigenspace stabilization index satisfies
+$k_\mu(T)=k_\mu(E)$ directly on $E$ without any gauge change, and
+$\operatorname{spr}(E-P)<1$.\footnote{Formal declarations:
+    \leanid{MPSTensor.physicalLeftRightConnectedCorrelator_eq_sub_leftRightFixedPointProj_pow},
+    \leanid{MPSTensor.hasEigenvalue_and_maxGenEigenspaceIndex_sub_leftRightFixedPointProj},
+    and \leanid{MPSTensor.spectralRadius_sub_leftRightFixedPointProj_lt_one} in
+    \doclink{TNLean/MPS/Preparation/Correlations/SimpleDominantCorrelationExpansion}.}
 
-The separately proved decay bound still uses every rate $r$ satisfying
-$\operatorname{spr}(E-P)<r<1$. Polynomial factors need not be bounded by a
-constant at the spectral radius itself.
+Decomposing the centered insertion $\Phi_Y(\rho)-P(\Phi_Y(\rho))\in W$ into
+generalized eigenspaces of $E$ and expanding $E^n=((E-\mu I)+\mu I)^n$ gives,
+for arbitrary finite-support physical observables $X,Y$ and every separation
+$n\ge 0$ (including adjacent supports $n=0$), both the exact all-separation
+binomial expansion
+\begin{align}
+    C_{\ell,\rho}^A(X,Y;n)
+        & =\sum_{\mu\in S}\sum_{j=0}^{k_\mu(E)-1}
+            \binom nj\mu^{\max(n-j,0)}c_{\mu j}
+    \label{eq:cpgsv21_correlator_simple_binomial}
+\end{align}
+over a finite set $S$ of eigenvalues of $E$ with $|\mu|<1$, and the exact
+polynomial-plus-transient Jordan expansion
+\begin{align}
+    C_{\ell,\rho}^A(X,Y;n)
+        & =t(n)+\sum_{\mu\in S\setminus\{0\}} p_\mu(n)\,\mu^n,
+    \label{eq:cpgsv21_correlator_simple_jordan}
+\end{align}
+with $\deg p_\mu<k_\mu(E)$ and $t(n)=0$ for every $n\ge k_0(E)$ (in particular,
+for every $n\ge D^2$).
+Applying the Gelfand power-decay bound to~(\ref{eq:cpgsv21_correlator_centered_proj})
+shows further that for every rate $r$ strictly above $\operatorname{spr}(E-P)$
+(and in particular for some $0<r<1$), there exists $C_{XY}>0$ such that
+\begin{align}
+    |C_{\ell,\rho}^A(X,Y;n)|
+        & \le C_{XY}\,r^n
+    \label{eq:cpgsv21_correlator_simple_decay}
+\end{align}
+for all $n\ge 0$.\footnote{Formal declarations:
+    \leanid{MPSTensor.physicalLeftRightConnectedCorrelator_exists_binomial_expansion_of_simple_dominant},
+    \leanid{MPSTensor.physicalLeftRightConnectedCorrelator_exists_jordan_expansion_of_simple_dominant},
+    \leanid{MPSTensor.exists_physicalLeftRightConnectedCorrelator_le_geometric},
+    and \leanid{MPSTensor.exists_physicalLeftRightCorrelation_decay_of_simple_dominant}
+    in \doclink{TNLean/MPS/Preparation/Correlations/SimpleDominantCorrelationExpansion}.}
 
-\paragraph{Gauge covariance.}
-Physical insertions and the connected left-right contraction are now gauge
-covariant, by
-\leanid{MPSTensor.physicalObservableTransfer_congruence_of_gauge} and
-\leanid{MPSTensor.physicalLeftRightConnectedCorrelator_eq_of_gauge}.
-For a normal tensor, a trace-preserving gauge $B^i=UA^iU^{-1}$ with fixed
-state $\rho$ of trace one gives positive definite fixed matrices
-$\rho^L=U^\dagger U$ and $\rho^R=U^{-1}\rho U^{-\dagger}$, with
-$\tr(\rho^L\rho^R)=1$. The theorem
-\leanid{MPTensor.IsNormalTensor.exists_physicalLeftRightCorrelation_decay}
-proves exponential decay in the original representation on independent
-finite supports at all separations, including adjacent blocks.
+\paragraph{Normal-tensor and trace-preserving cases.}
+In trace-preserving gauge ($\ell=\Id$), the centered binomial and Jordan
+expansions also hold directly for any fixed state $\rho$ with
+$\tr\rho\neq 0$.\footnote{Formal declarations:
+    \leanid{MPSTensor.physicalConnectedCorrelator_exists_binomial_expansion} and
+    \leanid{MPSTensor.physicalConnectedCorrelator_exists_jordan_expansion} in
+    \doclink{TNLean/MPS/CanonicalForm/Correlation/PhysicalCorrelationJordan}.}
+When $A$ is normal, physical insertions and left--right contractions are gauge
+covariant; passing to a trace-preserving normal gauge $B^i=UA^iU^{-1}$ with
+positive definite fixed state $\rho_B$ yields positive definite fixed matrices
+$\rho^L=U^\dagger U$ and $\rho^R=U^{-1}\rho_B U^{-\dagger}$ with
+$\tr(\rho^L\rho^R)=1$, giving both the Jordan expansion and exponential decay
+with positive definite fixed matrices.\footnote{Formal declarations:
+    \leanid{MPSTensor.physicalObservableTransfer_congruence_of_gauge},
+    \leanid{MPSTensor.physicalLeftRightConnectedCorrelator_eq_of_gauge}, and
+    \leanid{MPTensor.IsNormalTensor.exists_physicalLeftRightCorrelation_decay} in
+    \doclink{TNLean/MPS/Preparation/Correlations/PhysicalObservableGauge};
+    \leanid{MPSTensor.physicalConnectedCorrelator_exists_normal_jordan_expansion}
+    and \leanid{MPTensor.IsNormalTensor.exists_physicalLeftRightCorrelation_jordan_expansion}
+    in \doclink{TNLean/MPS/Preparation/Correlations/PhysicalCorrelationExpansion}.}
 
-\section{Remaining source scope}
+\section{Resolution and verdict}
 
-The corrected Jordan expansion, including finite nilpotent transients, is
-proved for normal tensors. The open verdict concerns the source's broader
-class with a unique algebraically simple dominant eigenvalue and possibly
-singular fixed matrices. Extending the physical theorem to that class needs
-the left-right spectral projection directly, rather than an invertible
-Perron gauge. The original unqualified pure-exponential formula remains
-false; the proved binomial and polynomial-plus-transient formulas replace it.
+The classification is \path{false-source} with status \path{resolved}.
+The unqualified pure-exponential formula~(\ref{eq:cpgsv21_correlator_pure_exponentials})
+and the implied uniform decay bound $|C(X,Y;n)|\le C_{XY}|\lambda_2|^n$ are
+false as printed on nondegenerate, one-site-injective, positivity-improving
+Hermitian data: the formalized $3\times 3$ counterexample produces
+$C_{\Id,\Id/3}^A(X,Y;n)=n\,4^{-n}$ in~(\ref{eq:cpgsv21_correlator_ce_value})
+and refutes both claims at all sufficiently large separations.
+Conversely, the corrected binomial expansion~(\ref{eq:cpgsv21_correlator_simple_binomial}),
+the polynomial-plus-transient Jordan expansion~(\ref{eq:cpgsv21_correlator_simple_jordan})
+with sharp stabilization indices $k_\mu(E)$, and the exponential decay
+bound~(\ref{eq:cpgsv21_correlator_simple_decay}) for every rate
+$r>\operatorname{spr}(E-P)$ are now formalized across the full simple-dominant
+spectral class~(\ref{eq:cpgsv21_correlator_simple_dim})--(\ref{eq:cpgsv21_correlator_strict_dom})
+of~\cite[Section~II.B.3]{Cirac2021Matrix}, including tensors whose left or right
+fixed matrices are singular.
 
-\begin{thebibliography}{1}
-    \bibitem{Cirac2021Matrix}
-    J.~I. Cirac, D.~P\'erez-Garc\'ia, N.~Schuch, and F.~Verstraete.
-    \newblock Matrix product states and projected entangled pair states: Concepts, symmetries, theorems.
-    \newblock {\em Rev. Mod. Phys.}, 93:045003, 2021.
-\end{thebibliography}
+\bibliographystyle{alpha}
+\bibliography{references}
 
 \end{document}
