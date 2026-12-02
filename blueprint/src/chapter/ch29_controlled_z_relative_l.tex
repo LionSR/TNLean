@@ -207,3 +207,391 @@
 \end{proof}
 
 \input{chapter/ch29_action_path_invariance}
+
+\subsection{General split-index to MPO action bridge}
+
+\begin{definition}[Canonical MPS lifting of a split-index tensor]
+    \label{def:mpug_simps_to_mps}
+    \lean{ControlledZGauging.simpsToMPS,
+        ControlledZGauging.simpsToMPS_apply}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_simps_symmetry_spanning}
+    Let $D_S\ge 0$ and let $S^{a,b}\in\MN{D_S}$ ($a,b\in\{0,1\}$) be a
+    split-index tensor. Identifying the virtual bond index set of size
+    $2D_S$ with $\{0,1\}\times\{0,\ldots,D_S-1\}$, define its canonical
+    matrix product state lifting $B=(B^0,B^1)$ of bond dimension $2D_S$ by
+    \begin{align}
+        B^i_{(a,\alpha),(b,\beta)}
+         & = \delta_{a,i}\,S^{a,b}_{\alpha,\beta}
+        \label{eq:mpug_simps_to_mps_def}
+    \end{align}
+    for all $i,a,b\in\{0,1\}$ and $\alpha,\beta\in\{0,\ldots,D_S-1\}$,
+    following \cite[Section~6.3]{Stephen2024SIMPS}.
+\end{definition}
+
+\begin{lemma}[Periodic vectors and combined symmetry of the canonical lifting]
+    \label{lem:mpug_simps_to_mps_state_invariance}
+    \lean{ControlledZGauging.mpv_simpsToMPS,
+        ControlledZGauging.sameMPV₂Pos_simpsToMPS,
+        ControlledZGauging.fixesMPV_combinedFamily_of_isSplitIndexSymmetric,
+        ControlledZGauging.fixesMPV_combinedFamily_of_eq_simpsState}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_simps_to_mps, def:mpug_simps_symmetry_spanning,
+        def:mpug_controlled_z_rational_reductions}
+    Let $B$ be the canonical lifting~(\ref{eq:mpug_simps_to_mps_def}) of a
+    split-index tensor $S^{a,b}\in\MN{D_S}$.
+    \begin{enumerate}
+        \item For every ring length $N\ge 1$, the periodic matrix product
+              vector of $B$ equals the split-index state~(\ref{eq:mpug_simps_state}):
+              \begin{align}
+                  \ket{V^{(N)}(B)} & = \ket{\psi_{\mathrm{SI}}(S,N)}.
+                  \label{eq:mpug_mpv_simps_to_mps}
+              \end{align}
+              Consequently, any matrix product tensor $A$ satisfying
+              $\ket{V^{(N)}(A)}=\ket{\psi_{\mathrm{SI}}(S,N)}$ for all $N\ge 1$
+              generates the same periodic vectors as $B$ at every positive
+              length.
+        \item If $S$ is split-index symmetric~(\ref{eq:mpug_simps_sym}) under
+              a projective representation $\rho$ of $\Z_2\times\Z_2$ with
+              factor system $\omega$, then every operator $O_g^{(N)}$
+              ($g\in\Z_2\times\Z_2$) of the combined symmetry fixes
+              $\ket{V^{(N)}(B)}$ (and therefore fixes $\ket{V^{(N)}(A)}$ for
+              every realization $A$ of $\ket{\psi_{\mathrm{SI}}(S,N)}$) at
+              every positive length $N\ge 1$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Induction on the word length shows that for every letter $i\in\{0,1\}$ and
+    every word $w=(j_1,\ldots,j_m)\in\{0,1\}^m$, the product of the lifted
+    matrices has entries
+    \begin{align}
+        (B^i B^{j_1}\cdots B^{j_m})_{(a,\alpha),(b,\beta)}
+         & = \delta_{a,i}\,
+        \bigl(S^{i,j_1} S^{j_1,j_2}\cdots S^{j_m,b}\bigr)_{\alpha,\beta}.
+    \end{align}
+    Taking the trace over $(a,\alpha)=(b,\beta)$ for
+    $\sigma=(\sigma_0,\ldots,\sigma_{N-1})$ forces $a=b=\sigma_0$ and yields
+    \begin{align}
+        \tr\bigl(B^{\sigma_0}\cdots B^{\sigma_{N-1}}\bigr)
+         & = \tr\bigl(S^{\sigma_0,\sigma_1}\cdots S^{\sigma_{N-1},\sigma_0}\bigr),
+    \end{align}
+    establishing~(\ref{eq:mpug_mpv_simps_to_mps}). When $S$ satisfies the
+    split-index symmetry relation
+    $\rho(g)S^{a,b}=\chi_g(a,b)\,S^{a,b}\rho(g)$, where
+    $\chi_{(p,q)}(a,b)=(-1)^{pa+qab}$ is the diagonal phase of $O_g^{(N)}$ per
+    nearest-neighbour link, conjugating the ring product
+    $P_\sigma=S^{\sigma_0,\sigma_1}\cdots S^{\sigma_{N-1},\sigma_0}$ by
+    $\rho(g)$ pulls out the product of link phases:
+    \begin{align}
+        \rho(g)\,P_\sigma\,\rho(g)^{-1}
+         & = \Bigl(\prod_{k=0}^{N-1}\chi_g(\sigma_k,\sigma_{k+1})\Bigr)\,P_\sigma.
+    \end{align}
+    Cyclicity of the trace equates $\tr(P_\sigma)$ with
+    $\bigl(\prod_{k=0}^{N-1}\chi_g(\sigma_k,\sigma_{k+1})\bigr)\tr(P_\sigma)$,
+    so $O_g^{(N)}\ket{V^{(N)}(B)}=\ket{V^{(N)}(B)}$.
+\end{proof}
+
+\begin{lemma}[Explicit action reductions and tree ratio on the canonical lifting]
+    \label{lem:mpug_simps_action_data}
+    \lean{ControlledZGauging.simpsActionV,
+        ControlledZGauging.simpsActionW,
+        ControlledZGauging.simpsActionV_mul_simpsActionW,
+        ControlledZGauging.actTensor_simpsToMPS_mul_simpsActionW,
+        ControlledZGauging.simpsActionData,
+        ControlledZGauging.simpsActionData_actV_eq_smul_fuseV}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_simps_to_mps, def:mpug_simps_symmetry_spanning,
+        lem:mpug_controlled_z_explicit_reductions}
+    Let $S^{a,b}\in\MN{D_S}$ be split-index symmetric under a projective
+    representation $\rho$ of $\Z_2\times\Z_2$ with factor system $\omega$, and
+    let $B$ be its canonical lifting~(\ref{eq:mpug_simps_to_mps_def}). For
+    each $g=(p,q)\in\Z_2\times\Z_2$ with combined symmetry bond dimension
+    $D_g\in\{1,2\}$, define rectangular matrices
+    $V_g\in\C^{(2D_S)\times(D_g\cdot 2D_S)}$ and
+    $W_g\in\C^{(D_g\cdot 2D_S)\times(2D_S)}$ by
+    \begin{align}
+        (V_g)_{(a,\alpha),(l,b,\beta)}
+         & = \delta_{l,0}\delta_{a,b}\,\bigl(\rho(g)^{-1}\bigr)_{\alpha,\beta},
+        \label{eq:mpug_simps_action_v}                                          \\
+        (W_g)_{(l,a,\alpha),(b,\beta)}
+         & = \delta_{a,b}\,(-1)^{la}\,\bigl(\rho(g)\bigr)_{\alpha,\beta}
+        \label{eq:mpug_simps_action_w}
+    \end{align}
+    for $l\in\{0,\ldots,D_g-1\}$, $a,b\in\{0,1\}$, and
+    $\alpha,\beta\in\{0,\ldots,D_S-1\}$. Then:
+    \begin{enumerate}
+        \item $V_g W_g = I_{2D_S}$;
+        \item for every letter $i\in\{0,1\}$, exact right pulling-through holds:
+              \begin{align}
+                  (O_g\cdot B)^i W_g & = W_g B^i,
+                  \label{eq:mpug_simps_pulling_through}
+              \end{align}
+              so $(V_g,W_g)$ is an action reduction of $O_g\cdot B$ onto $B$
+              on every word;
+        \item against the explicit fusion caps $F^<_{g,h}$ of
+              Lemma~\ref{lem:mpug_controlled_z_explicit_reductions}, the
+              double-action and fusion-action left boundaries satisfy the exact
+              matrix identity
+              \begin{align}
+                  V_g\,(I_{D_g}\otimes V_h)\,\alpha^{-1}
+                   & = \omega(h,g)^{-1}\,V_{gh}\,(F^<_{g,h}\otimes I_{2D_S})
+                  \label{eq:mpug_simps_tree_ratio}
+              \end{align}
+              for all $g,h\in\Z_2\times\Z_2$, where $\alpha$ is the canonical
+              bond reassociation.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    In the product $V_g W_g$, the Kronecker delta $\delta_{l,0}$ collapses the
+    MPO bond sum to $l=0$, where $(-1)^{0\cdot a}=1$, while $\delta_{a,b}$
+    collapses the bit sum and $\rho(g)^{-1}\rho(g)=I_{D_S}$, giving
+    $V_g W_g=I_{2D_S}$. For the action tensor, write $r_g(i)=0$ when $q=0$ and
+    $r_g(i)=i$ when $q=1$; by Definition~\ref{def:mpug_controlled_z_rational_reductions},
+    \begin{align}
+        \bigl((O_g\cdot B)^i\bigr)_{(l,a,\alpha),(r,b,\beta)}
+         & = \delta_{r,r_g(i)}\delta_{a,i}\,(-1)^{pi+li}\,S^{i,b}_{\alpha,\beta}.
+    \end{align}
+    Multiplying on the right by $W_g$ collapses the sum over $(r,b)$ to
+    $r=r_g(i)$ and $b=c$, combining $(-1)^{pi}(-1)^{r_g(i)c}$ into
+    $\chi_g(i,c)=(-1)^{pi+qic}$:
+    \begin{align}
+        \bigl((O_g\cdot B)^i W_g\bigr)_{(l,a,\alpha),(c,\gamma)}
+         & = \delta_{a,i}\,(-1)^{li}\,\chi_g(i,c)\,
+        \bigl(S^{i,c}\rho(g)\bigr)_{\alpha,\gamma}.
+    \end{align}
+    Multiplying $W_g$ on the right by $B^i$ gives
+    $\delta_{a,i}(-1)^{li}\bigl(\rho(g)S^{i,c}\bigr)_{\alpha,\gamma}$, which
+    equals the previous line by the split-index symmetry
+    $\rho(g)S^{i,c}=\chi_g(i,c)\,S^{i,c}\rho(g)$. Iterating
+    (\ref{eq:mpug_simps_pulling_through}) along any word $\mathbf{w}$ and
+    left-multiplying by $V_g$ yields
+    $V_g (O_g\cdot B)^{\mathbf{w}} W_g = V_g W_g B^{\mathbf{w}} = B^{\mathbf{w}}$.
+
+    Finally, evaluating the two left trees at row $(a,\alpha)$ and column
+    $((l_1,l_2),(b,\beta))$ uses the fact that in all four parity sectors the
+    $0$-th row of the explicit fusion cap satisfies
+    $(F^<_{g,h})_{0,(l_1,l_2)}=\delta_{l_1,0}\delta_{l_2,0}$, giving
+    \begin{align}
+        \bigl(V_g(I_{D_g}\otimes V_h)\alpha^{-1}\bigr)_{(a,\alpha),((l_1,l_2),(b,\beta))}
+         & = \delta_{l_1,0}\delta_{l_2,0}\delta_{a,b}\,
+        \bigl(\rho(g)^{-1}\rho(h)^{-1}\bigr)_{\alpha,\beta}, \\
+        \bigl(V_{gh}(F^<_{g,h}\otimes I_{2D_S})\bigr)_{(a,\alpha),((l_1,l_2),(b,\beta))}
+         & = \delta_{l_1,0}\delta_{l_2,0}\delta_{a,b}\,
+        \bigl(\rho(gh)^{-1}\bigr)_{\alpha,\beta}.
+    \end{align}
+    Because $\Z_2\times\Z_2$ is abelian, $\rho(h)\rho(g)=\omega(h,g)\rho(hg)=\omega(h,g)\rho(gh)$,
+    and inverting gives $\rho(g)^{-1}\rho(h)^{-1}=\omega(h,g)^{-1}\rho(gh)^{-1}$,
+    proving~(\ref{eq:mpug_simps_tree_ratio}).
+\end{proof}
+
+\begin{lemma}[Reduction transport of $L$-symbols from a non-normal lifting]
+    \label{lem:mpug_l_symbol_reduction_transport}
+    \lean{ControlledZGauging.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos}
+    \leanok
+    \discussion{10521}
+    \uses{thm:mps_equality_reduction_exists, thm:mpug_dressed_proportionality,
+        thm:mpug_single_block_l_symbol_spec}
+    Let $O_g$ ($g\in G$) be a group family of matrix product operators with
+    fusion reductions $F^<_{g,h}$. Let $B$ be a (not necessarily normal)
+    $O$-invariant matrix product tensor equipped with action reductions
+    $(V^B_g,W^B_g)$ whose double-action and fusion-action left trees are
+    dressed proportional on $(O_g O_h)\cdot B$ with scalars
+    $\lambda(g,h)\in\C^\times$:
+    \begin{align}
+        V^B_g(I_{D_g}\otimes V^B_h)\alpha^{-1}
+        \bigl((O_g O_h)\cdot B\bigr)^{\mathbf{w}}
+         & = \lambda(g,h)\,V^B_{gh}(F^<_{g,h}\otimes I_{D_B})
+        \bigl((O_g O_h)\cdot B\bigr)^{\mathbf{w}}
+    \end{align}
+    for all sufficiently long words $\mathbf{w}$. Let $A$ be any normal tensor
+    of positive bond dimension $D_A>0$ generating the same periodic vectors as
+    $B$ at every positive length $N\ge 1$, and let $(V^A_g,W^A_g)$ be any
+    action reductions on $A$ with selected $L$-symbol $L_A$. Then there exists
+    a map $\gamma:G\to\C^\times$ such that for all $g,h\in G$,
+    \begin{align}
+        L_A(g,h)
+         & = \frac{\gamma(g)\gamma(h)}{\gamma(gh)}\,\lambda(g,h).
+        \label{eq:mpug_l_symbol_reduction_transport}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Since $A$ is normal with $D_A>0$ and shares all positive-length periodic
+    vectors with $B$, Lemma~\ref{thm:mps_equality_reduction_exists} supplies a
+    reduction $(P,Q)$ from $B$ onto $A$, and $A$ is likewise fixed by every
+    $O_g$. For each $g\in G$, both $V^A_g(I_{D_g}\otimes P)$ and $P V^B_g$ are
+    left boundaries of reductions from $O_g\cdot B$ onto the normal tensor $A$.
+    Lemma~\ref{thm:mpug_dressed_proportionality} therefore provides a nonzero
+    scalar $\gamma(g)\in\C^\times$ such that, on all sufficiently long words
+    $\mathbf{w}$,
+    \begin{align}
+        V^A_g\,(I_{D_g}\otimes P)\,(O_g\cdot B)^{\mathbf{w}}
+         & = \gamma(g)\,P\,V^B_g\,(O_g\cdot B)^{\mathbf{w}}.
+        \label{eq:mpug_transport_single_step}
+    \end{align}
+    Write $T_{g,h}=(O_g O_h)\cdot B$,
+    $\mathsf{Act}_A(g,h)=V^A_g(I_{D_g}\otimes V^A_h)\alpha^{-1}$,
+    $\mathsf{Fuse}_A(g,h)=V^A_{gh}(F^<_{g,h}\otimes I_{D_A})$, and analogously
+    $\mathsf{Act}_B,\mathsf{Fuse}_B$ for $B$. Applying
+    (\ref{eq:mpug_transport_single_step}) first to $h$ under the action of
+    $O_g$ and then pulling back~(\ref{eq:mpug_transport_single_step}) at $g$
+    along the reduction $I_{D_g}\otimes V^B_h$, followed by reassociation
+    $\alpha^{-1}$, yields on all sufficiently long words $\mathbf{w}$:
+    \begin{align}
+        \mathsf{Act}_A(g,h)\,(I_{D_g D_h}\otimes P)\,T_{g,h}^{\mathbf{w}}
+         & = \gamma(h)\gamma(g)\,P\,\mathsf{Act}_B(g,h)\,T_{g,h}^{\mathbf{w}},              \\
+        \gamma(h)\gamma(g)\,P\,\mathsf{Act}_B(g,h)\,T_{g,h}^{\mathbf{w}}
+         & = \gamma(h)\gamma(g)\lambda(g,h)\,P\,\mathsf{Fuse}_B(g,h)\,T_{g,h}^{\mathbf{w}}.
+    \end{align}
+    On the other hand, pulling back the defining $L$-symbol relation of $A$
+    (Lemma~\ref{thm:mpug_single_block_l_symbol_spec}) along $I_{D_g D_h}\otimes P$
+    and then pulling back~(\ref{eq:mpug_transport_single_step}) at $gh$ along
+    $F^<_{g,h}\otimes I_{D_B}$ yields on all sufficiently long words $\mathbf{w}$:
+    \begin{align}
+        \mathsf{Act}_A(g,h)\,(I_{D_g D_h}\otimes P)\,T_{g,h}^{\mathbf{w}}
+         & = L_A(g,h)\,\mathsf{Fuse}_A(g,h)\,(I_{D_g D_h}\otimes P)\,T_{g,h}^{\mathbf{w}}, \\
+        L_A(g,h)\,\mathsf{Fuse}_A(g,h)\,(I_{D_g D_h}\otimes P)\,T_{g,h}^{\mathbf{w}}
+         & = L_A(g,h)\gamma(gh)\,P\,\mathsf{Fuse}_B(g,h)\,T_{g,h}^{\mathbf{w}}.
+    \end{align}
+    Because $\mathsf{Act}_A(g,h)(I_{D_g D_h}\otimes P)$ is the left boundary
+    of a reduction from $T_{g,h}$ onto the normal positive-dimensional tensor
+    $A$, it does not annihilate all sufficiently long words. Uniqueness of the
+    dressed scalar (Lemma~\ref{thm:mpug_dressed_proportionality}) gives
+    \begin{align}
+        L_A(g,h)\,\gamma(gh) & = \gamma(h)\gamma(g)\,\lambda(g,h),
+    \end{align}
+    and dividing by $\gamma(gh)\ne 0$ yields~(\ref{eq:mpug_l_symbol_reduction_transport}).
+\end{proof}
+
+\begin{theorem}[General split-index to MPO $L$-symbol bridge]
+    \label{thm:mpug_simps_relative_l_bridge}
+    \lean{ControlledZGauging.simps_relativeLSymbol_H2π_eq,
+        ControlledZGauging.simps_pair_relativeLSymbol_H2π_eq_zero_iff}
+    \leanok
+    \discussion{10521}
+    \uses{lem:mpug_simps_to_mps_state_invariance, lem:mpug_simps_action_data,
+        lem:mpug_l_symbol_reduction_transport, lem:mpug_relative_l_gauge,
+        lem:mpug_controlled_z_relative_l_class, lem:mpug_z2z2_h2_comm_phase}
+    Following \cite[Section~6.3]{Stephen2024SIMPS} and
+    \cite[line~3970]{FrancoRubio2025MPUGauging}, let $S^{a,b}\in\MN{D_S}$
+    ($D_S>0$) be any split-index symmetric tensor under a projective
+    representation $\rho$ of $\Z_2\times\Z_2$ with factor system $\omega$, and
+    let $A$ be any normal matrix product tensor of positive bond dimension
+    $D_A>0$ satisfying $\ket{V^{(N)}(A)}=\ket{\psi_{\mathrm{SI}}(S,N)}$ for
+    every $N\ge 1$.
+    \begin{enumerate}
+        \item For any choice of common fusion reductions of the combined
+              $\Z_2\times\Z_2$ symmetry and any action reductions on $A$ and
+              on the trivial product state $\ket{0\cdots 0}$, their relative
+              $L$-symbol cohomology class satisfies
+              \begin{align}
+                  [L_A / L_0] & = [\omega]
+                  \quad\hbox{in } H^2(\Z_2\times\Z_2,\C^\times).
+                  \label{eq:mpug_simps_relative_l_eq_omega}
+              \end{align}
+        \item For any two split-index symmetric tensors $S_1,S_2$ of positive
+              dimensions with factor systems $\omega_1,\omega_2$ and any normal
+              realizations $A_1,A_2$ of positive bond dimensions, their
+              reduction-independent relative $L$-symbol class satisfies
+              \begin{align}
+                  [L_{A_1}/L_{A_2}] = 0
+                   & \iff [\omega_1] = [\omega_2]
+                  \quad\hbox{in } H^2(\Z_2\times\Z_2,\C^\times).
+                  \label{eq:mpug_simps_pair_relative_l_iff}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    By Lemma~\ref{lem:mpug_relative_l_gauge}, replacing the fusion and
+    $\ket{0\cdots 0}$ action reductions by the explicit ones of
+    Lemma~\ref{lem:mpug_controlled_z_explicit_reductions} leaves $[L_A/L_0]$
+    unchanged and sets $L_0(g,h)=1$ (Lemma~\ref{lem:mpug_controlled_z_relative_l_class}).
+    Applying Lemma~\ref{lem:mpug_l_symbol_reduction_transport} to the canonical
+    lifting $B$ of $S$ with the action reductions and tree scalar
+    $\lambda(g,h)=\omega(h,g)^{-1}$ of Lemma~\ref{lem:mpug_simps_action_data}
+    supplies $\gamma:\Z_2\times\Z_2\to\C^\times$ such that
+    \begin{align}
+        L_A(g,h)
+         & = \frac{\gamma(g)\gamma(h)}{\gamma(gh)}\,\omega(h,g)^{-1}.
+    \end{align}
+    Evaluating the commutator phase on the generators $g_1=(1,0)$ and
+    $g_2=(0,1)$, the coboundary factors cancel identically because
+    $g_1 g_2 = g_2 g_1$:
+    \begin{align}
+        \frac{L_A(g_1,g_2)}{L_A(g_2,g_1)}
+         & = \frac{\gamma(g_1)\gamma(g_2)\gamma(g_1 g_2)^{-1}\omega(g_2,g_1)^{-1}}
+        {\gamma(g_2)\gamma(g_1)\gamma(g_2 g_1)^{-1}\omega(g_1,g_2)^{-1}}
+        \notag                                                                     \\
+         & = \frac{\omega(g_1,g_2)}{\omega(g_2,g_1)}.
+        \label{eq:mpug_simps_comm_phase_cancel}
+    \end{align}
+    Lemma~\ref{lem:mpug_z2z2_h2_comm_phase} therefore yields
+    (\ref{eq:mpug_simps_relative_l_eq_omega}). For two tensors $S_1,S_2$, the
+    commutator phase of $L_{A_1}/L_{A_2}$ equals the quotient of the commutator
+    phases of $L_{A_1}/L_0$ and $L_{A_2}/L_0$, hence equals
+    $\chi(\omega_1)/\chi(\omega_2)$; it equals $1$ if and only if
+    $\chi(\omega_1)=\chi(\omega_2)$, which by
+    Lemma~\ref{lem:mpug_z2z2_h2_comm_phase} is equivalent to
+    $[\omega_1]=[\omega_2]$.
+\end{proof}
+
+\begin{theorem}[Arbitrary-SIMPS blocking-invariant pointwise-normal Hamiltonian-path obstruction]
+    \label{thm:mpug_simps_pointwise_phase_obstruction}
+    \lean{ControlledZGauging.IsUniqueGroundLine,
+        ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_of_simps_H2π_ne,
+        ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_of_simps_H2π_ne,
+        ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_simps_zeroState_of_H2π_ne_zero}
+    \leanok
+    \discussion{10521}
+    \uses{lem:mpug_simps_to_mps_state_invariance,
+        thm:mpug_simps_relative_l_bridge,
+        def:mpug_mpo_pointwise_ground_path,
+        thm:mpug_mpo_pointwise_ground_path_invariance,
+        lem:mpug_l_symbol_blocking}
+    Let $S_1,S_2$ be split-index symmetric tensors of positive dimensions with
+    projective factor systems $\omega_1,\omega_2$ satisfying
+    $[\omega_1]\ne[\omega_2]$ in $H^2(\Z_2\times\Z_2,\C^\times)$, and let
+    $A_1,A_2$ be any normal matrix product tensors of positive bond dimensions
+    realizing $\ket{\psi_{\mathrm{SI}}(S_1,N)}$ and
+    $\ket{\psi_{\mathrm{SI}}(S_2,N)}$ for all $N\ge 1$.
+    \begin{enumerate}
+        \item No uniformly gapped combined-symmetric nearest-neighbour
+              Hamiltonian path admitting a pointwise normal MPS ground path
+              (Definition~\ref{def:mpug_mpo_pointwise_ground_path}) has
+              endpoint unique ground lines ($N\ge 2$) spanned by $A_1$ and
+              $A_2$.
+        \item For every uniform physical blocking length $L>0$, no uniformly
+              gapped $L$-blocked combined-symmetric nearest-neighbour
+              Hamiltonian path admitting a pointwise normal MPS ground path has
+              endpoint unique ground lines ($N\ge 2$) spanned by the $L$-site
+              blocked tensors $A_1^{(L)}$ and $A_2^{(L)}$.
+        \item In particular, if $S$ ($D_S>0$) is split-index symmetric with
+              nontrivial class $[\omega]\ne 0$ and $A$ ($D_A>0$) is any normal
+              realization of $\ket{\psi_{\mathrm{SI}}(S,N)}$, then for every
+              $L>0$ no pointwise normal $L$-blocked combined-symmetric MPS
+              ground path connects $A^{(L)}$ and $\ket{0\cdots 0}^{(L)}$ in
+              either direction.
+    \end{enumerate}
+    Unrestricted non-MPS interior gapped paths remain outside this path class;
+    see \cite{gap:fbc25_controlled_z_split_index_class_scope}.
+\end{theorem}
+\begin{proof}\leanok
+    Suppose a combined-symmetric gapped path with a pointwise normal MPS ground
+    path connects $A_1$ and $A_2$ (respectively $A_1^{(L)}$ and $A_2^{(L)}$ for
+    some $L>0$). By Lemma~\ref{lem:mpug_simps_to_mps_state_invariance}, both
+    $A_1$ and $A_2$ are fixed by the combined symmetry, hence admit action
+    reductions. Theorem~\ref{thm:mpug_mpo_pointwise_ground_path_invariance}
+    forces $[L_{A_1}/L_{A_2}]=0$ (respectively
+    $[L_{A_1^{(L)}}/L_{A_2^{(L)}}]=0$, which equals $[L_{A_1}/L_{A_2}]$ by
+    Lemma~\ref{lem:mpug_l_symbol_blocking}).
+    Theorem~\ref{thm:mpug_simps_relative_l_bridge} then gives
+    $[\omega_1]=[\omega_2]$, contradicting $[\omega_1]\ne[\omega_2]$. For the
+    third claim, note that the one-dimensional split-index tensor
+    $S_0^{a,b}=\delta_{a,0}$ is split-index symmetric under the trivial
+    projective representation (class $0$) and satisfies
+    $\ket{\psi_{\mathrm{SI}}(S_0,N)}=\ket{0\cdots 0}$ for every $N\ge 1$, so
+    applying the second claim in both orders excludes paths in either
+    direction.
+\end{proof}

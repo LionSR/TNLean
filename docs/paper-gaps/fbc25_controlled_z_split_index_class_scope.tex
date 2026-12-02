@@ -9,7 +9,7 @@
 
 \title{The Combined Symmetry-Protected Phase of the Controlled-$Z$ Example}
 \author{}
-\date{2026-11-03, revised 2026-12-01}
+\date{2026-11-03, revised 2026-12-02}
 
 \begin{document}
 \maketitle
@@ -219,30 +219,99 @@ $L>0$ of consecutive physical sites.\footnote{Formal declarations:
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOPointwiseGroundPathClass},
     and \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZCombinedPhaseObstruction}.}
 
+The bridge from split-index symmetry to the relative $L$-symbol cohomology
+class of Ref.~\cite[Section~6.3]{Stephen2024SIMPS} is now formalized in full
+generality for arbitrary split-index symmetric tensors and arbitrary normal
+matrix product state realizations, upgrading the single hardcoded bond-three
+computation above. Given any split-index tensor
+$S^{a,b}\in\MN{D_S}$ ($D_S>0$, $a,b\in\{0,1\}$) symmetric under a projective
+representation $\rho$ of $\mathbb{Z}_2\times\mathbb{Z}_2$ with factor system
+$\omega$---meaning
+$\rho(g)S^{a,b}=\chi_g(a,b)\,S^{a,b}\rho(g)$ for every
+$g=(p,q)\in\mathbb{Z}_2\times\mathbb{Z}_2$, where
+$\chi_{(p,q)}(a,b)=(-1)^{pa+qab}$ is the nearest-neighbour link phase of
+$O_g^{(N)}$---its canonical bond-$2D_S$ lifting
+$B^i_{(a,\alpha),(b,\beta)}=\delta_{a,i}S^{a,b}_{\alpha,\beta}$
+($i,a,b\in\{0,1\}$, $\alpha,\beta\in\{0,\ldots,D_S-1\}$) reproduces the
+periodic split-index state
+$\ket{\psi_{\mathrm{SI}}(S,N)}_\sigma
+=\tr(S^{\sigma_0,\sigma_1}\cdots S^{\sigma_{N-1},\sigma_0})$
+at every ring length $N\ge 1$. On this canonical lifting, explicit action caps
+$(V_g)_{(a,\alpha),(l,b,\beta)}=\delta_{l,0}\delta_{a,b}(\rho(g)^{-1})_{\alpha,\beta}$
+and
+$(W_g)_{(l,a,\alpha),(b,\beta)}=\delta_{a,b}(-1)^{la}(\rho(g))_{\alpha,\beta}$
+(with combined-symmetry bond dimension $D_g\in\{1,2\}$ and $l\in\{0,\ldots,D_g-1\}$)
+satisfy $V_gW_g=I_{2D_S}$, exact right pulling-through
+$(O_g\cdot B)^iW_g=W_gB^i$, and the exact double-action tree identity
+$V_g(I_{D_g}\otimes V_h)\alpha^{-1}=\omega(h,g)^{-1}V_{gh}(F^<_{g,h}\otimes I_{2D_S})$
+against the explicit fusion caps $F^<_{g,h}$ of the combined family (where
+$\alpha$ denotes the canonical bond reassociation). Because $B$ need not be
+normal (for $S^{a,b}=X^aZ^{ab}$ one has $2D_S=4$, whereas the minimal normal
+realization $A$ has bond dimension $3$), a general reduction-transport theorem
+passes from any (not necessarily normal) invariant tensor $B$ to any normal
+tensor $\widetilde{A}$ of positive bond dimension $D_{\widetilde{A}}>0$
+generating the same periodic vectors as $B$ at every positive length $N\ge 1$:
+comparing reductions from $O_g\cdot B$ onto $\widetilde{A}$ produces scalars
+$\gamma(g)\in\C^\times$ such that
+$L_{\widetilde{A}}(g,h)=\gamma(g)\gamma(h)\gamma(gh)^{-1}\omega(h,g)^{-1}$.
+In the commutator phase on the generators of $\mathbb{Z}_2\times\mathbb{Z}_2$,
+the coboundary factors cancel identically, establishing the
+reduction-independent identification
+$[L_{\widetilde{A}}/L_0]=[\omega]$ in
+$H^2(\mathbb{Z}_2\times\mathbb{Z}_2,\C^\times)$, and for any two split-index
+symmetric tensors $S_1,S_2$ with factor systems $\omega_1,\omega_2$ and any
+normal realizations $A_1,A_2$, the equivalence
+$[L_{A_1}/L_{A_2}]=0\iff[\omega_1]=[\omega_2]$. Combining this bridge with
+pointwise-normal bounded-bond path invariance and blocking invariance rules out
+any uniformly gapped combined-symmetric nearest-neighbour Hamiltonian path
+admitting a pointwise bounded-bond normal MPS ground path ($N\ge 2$) connecting
+$A_1$ and $A_2$ whenever $[\omega_1]\ne[\omega_2]$, both unblocked and after
+arbitrary uniform physical blocking $L>0$ (including against $\ket{0\cdots0}$
+in either direction whenever $[\omega]\ne 0$).\footnote{Formal declarations:
+    \leanid{ControlledZGauging.simpsToMPS},
+    \leanid{ControlledZGauging.mpv_simpsToMPS},
+    \leanid{ControlledZGauging.fixesMPV_combinedFamily_of_eq_simpsState},
+    \leanid{ControlledZGauging.simpsActionV},
+    \leanid{ControlledZGauging.simpsActionW},
+    \leanid{ControlledZGauging.actTensor_simpsToMPS_mul_simpsActionW},
+    \leanid{ControlledZGauging.simpsActionData},
+    \leanid{ControlledZGauging.simpsActionData_actV_eq_smul_fuseV},
+    \leanid{ControlledZGauging.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos},
+    \leanid{ControlledZGauging.simps_relativeLSymbol_H2π_eq},
+    \leanid{ControlledZGauging.simps_pair_relativeLSymbol_H2π_eq_zero_iff},
+    \leanid{ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_of_simps_H2π_ne},
+    \leanid{ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_of_simps_H2π_ne},
+    and
+    \leanid{ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_simps_zeroState_of_H2π_ne_zero},
+    in \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZSimpsLSymbolBridge}.}
+
 What remains unformalized is removing the interior exact-MPS ground-state
 hypothesis altogether (treating arbitrary uniformly gapped symmetric
 Hamiltonian paths whose interior ground states need not be exact finite-bond
 MPS, matching the open beyond-MPS conjecture noted in
 Ref.~\cite[Section~II.F.2]{Schuch2011Phases}, while the continuous-ambient-tensor
 restriction of \path{docs/paper-gaps/spc11_spt_classification_continuous_realization.tex}
-is now resolved both for on-site and for MPO symmetries). Both the
-pointwise-normal bounded-bond exact-MPS ground-path obstruction and the locally
-symmetric bounded-range circuit obstruction of
-Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} are proved, while
-Section~6.3 of Ref.~\cite{Stephen2024SIMPS} leaves the general split-index
-interpretation of the L-symbol classification open and does not by itself
-supply the unrestricted non-MPS gapped-path theorem.
+is now resolved both for on-site and for MPO symmetries) as well as symmetric
+unitary circuits outside the locally symmetric bounded-range class. The general
+split-index-to-$L$-symbol bridge of Ref.~\cite[Section~6.3]{Stephen2024SIMPS},
+the resulting arbitrary-SIMPS pointwise-normal bounded-bond Hamiltonian-path
+obstructions, and the locally symmetric bounded-range circuit obstructions of
+Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} are all proved, whereas
+unrestricted non-MPS gapped paths remain open.
 
 \section{Elimination plan}
 
 The exact normal combined family, its explicit reduction data, its
 reduction-independent relative action class, the fixed-bond continuous-cap
 path obstructions (including a common-bond-dimension spectator stabilization),
-the pointwise-normal bounded-bond MPO-symmetric exact MPS ground-path
-invariance and blocking-invariant controlled-$Z$ obstruction (with no
-continuous ambient tensor family and no $N=1$ hypotheses), and the locally
-symmetric bounded-range finite-depth circuit classification and obstructions of
-Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} are now formalized. The
+the general split-index-to-$L$-symbol bridge of
+Ref.~\cite[Section~6.3]{Stephen2024SIMPS}, the pointwise-normal bounded-bond
+MPO-symmetric exact MPS ground-path invariance and blocking-invariant
+obstructions for arbitrary normal realizations of split-index symmetric states
+(with no continuous ambient tensor family and no $N=1$ hypotheses), and the
+locally symmetric bounded-range finite-depth circuit classification and
+obstructions of Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} are now
+formalized. The
 remaining step to close this gap is unrestricted physical gapped-path
 invariance without assuming an interior exact MPS ground-line realization:
 either by establishing a general gapped-path-to-MPS approximation converse,

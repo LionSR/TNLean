@@ -345,17 +345,17 @@ For the MPU symmetry-defect gauging paper:
   or a replacement in unbuffered defect formulas. This local correction is
   formally verified and resolved; the literal printed pair still fails at
   empty length.
-- `fbc25_controlled_z_split_index_class_scope.tex` records that for the
-  controlled-`Z` example the formal development proves the nontrivial combined
-  `ℤ₂ × ℤ₂` projective class on the split-index tensor, its reduction-independent
-  relative $L$-symbol class under the exact normal combined MPO family, path
-  invariance of that relative class along MPO-symmetric uniformly gapped
-  pointwise-normal bounded-bond MPS ground paths (with no continuous ambient
-  tensor family and no `N = 1` hypotheses, allowing varying minimal bond
-  dimensions), and the resulting blocking-invariant obstruction to connecting
-  the split-index state and the trivial product state within that path class.
-  Removing the interior exact-MPS ground-state hypothesis altogether remains
-  open.
+- `fbc25_controlled_z_split_index_class_scope.tex` (scope restriction, open)
+  records that for the controlled-`Z` combined `ℤ₂ × ℤ₂` MPO symmetry the
+  formal development proves the general Stephen (`arXiv:2404.15883`, §6.3)
+  split-index-MPS-to-MPO `L`-symbol bridge (`ControlledZSimpsLSymbolBridge.lean`):
+  for any split-index symmetric tensor with projective cocycle $\omega$ and any
+  normal MPS realizing its states, the relative $L$-symbol cohomology class
+  against the product state equals $H^2_\pi(\omega)$, yielding blocking-invariant
+  pointwise-normal bounded-bond Hamiltonian-path obstructions between arbitrary
+  split-index symmetric states with distinct classes (including the controlled-`Z`
+  example against the trivial product state). Removing the interior exact-MPS
+  ground-state hypothesis altogether remains open.
 - `fbc25_truncated_symmetry_endpoint_unitarity_scope.tex` (resolved) records
   the initial endpoint-space scope of the all-length truncated-symmetry
   theorem and its resolution in
