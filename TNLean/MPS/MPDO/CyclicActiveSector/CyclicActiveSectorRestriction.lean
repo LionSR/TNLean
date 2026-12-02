@@ -31,6 +31,22 @@ in this development traces only two boundary sites and contains the original
 trace matrix.  Thus a further marginal-replacement argument is still needed;
 the two matrices are not identified here.
 
+**Scope restriction (cyclic-active restriction):** The support definitions
+(`IsCyclicActiveSector`, `cyclicActiveWeight`, `CyclicActiveSector`), the
+restricted trace matrix (`cyclicActiveSectorTraceMatrix`), the auxiliary
+representative (`cyclicActiveLeftRestriction`), the spanning, return,
+irreducibility, and primitivity theorems on `cyclicActiveSectorTraceMatrix`
+(in place of the SAL-dependent full-matrix step and blocking assertion of
+CPSV16 Lemma `propSN`), the normalized square--cube, rank-one-square, and
+positive-factorization theorems for $(\lambda^{-1}T_C)^2$ (rather than the
+one-step full matrix printed at source line 1613), and the cyclic-support
+deletion lemmas all concern only the positive-length cyclic support and do
+not identify `cyclicActiveSectorTraceMatrix` with the unreduced Beigi trace
+matrix. The general support-trace equivalence
+`neighboringOperator_trace_re_pos_iff` holds unconditionally for any positive
+semidefinite neighboring family. See
+`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
+
 ## References
 
 * Beigi, J. Phys. A 45 (2012) 025306, Lemma 2.1 and Section III.
@@ -54,12 +70,7 @@ can return through a possibly empty directed path.  The explicit outgoing
 edge excludes the empty reflexive walk.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, directed-cycle discussion in
-Section III; arXiv:1606.00608, Appendix C.2, lines 1441--1450.
-
-**Scope restriction (cyclic-active restriction):** This definition isolates the
-nonzero cyclic support missing from the SAL-dependent primitive-matrix step
-of CPSV16 Lemma `propSN`.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Section III; arXiv:1606.00608, Appendix C.2, lines 1441--1450. -/
 def IsCyclicActiveSector (F : PhysicalSectorFactorization K)
     (k : Fin F.sectorCount) : Prop :=
   ∃ h : Fin F.sectorCount,
@@ -71,11 +82,7 @@ def IsCyclicActiveSector (F : PhysicalSectorFactorization K)
 directed walk.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, directed-cycle discussion in
-Section III; arXiv:1606.00608, Appendix C.2, lines 1441--1450.
-
-**Scope restriction (cyclic-active restriction):** This indicator vanishes outside
-the positive-length cyclic support, rather than ranging over every source
-sector.  See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Section III; arXiv:1606.00608, Appendix C.2, lines 1441--1450. -/
 noncomputable def cyclicActiveWeight (F : PhysicalSectorFactorization K)
     (k : Fin F.sectorCount) : ℝ :=
   by
@@ -94,21 +101,13 @@ Source: Beigi, J. Phys. A 45 (2012) 025306, directed-cycle discussion in Section
 
 /-- The subtype of sectors lying on a positive-length closed directed walk.
 
-Source: Beigi, J. Phys. A 45 (2012) 025306, directed-cycle discussion in Section III.
-
-**Scope restriction (cyclic-active restriction):** This subtype contains only the
-positive-length cyclic support, rather than every source sector.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Source: Beigi, J. Phys. A 45 (2012) 025306, directed-cycle discussion in Section III. -/
 abbrev CyclicActiveSector (F : PhysicalSectorFactorization K) :=
   F.ActiveSector F.cyclicActiveWeight
 
 /-- The real trace matrix restricted to cyclic-active sectors.
 
-Source: arXiv:1606.00608, Appendix C.2, equation `Tkn`, lines 1480--1482.
-
-**Scope restriction (cyclic-active restriction):** Unlike the source matrix, this
-matrix is indexed only by sectors on positive-length directed cycles.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Source: arXiv:1606.00608, Appendix C.2, equation `Tkn`, lines 1480--1482. -/
 noncomputable abbrev cyclicActiveSectorTraceMatrix
     (F : PhysicalSectorFactorization K) :
     Matrix F.CyclicActiveSector F.CyclicActiveSector ℝ :=
@@ -180,11 +179,7 @@ theorem exists_sectorVirtualMatrix_ne_zero_of_isCyclicActiveSector
 /-- If the sector virtual matrices span the full matrix algebra, every sector
 containing a nonzero virtual matrix lies on a directed two-cycle.
 
-Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471.
-
-**Scope restriction (cyclic-active restriction):** This is a restricted trace-pairing
-consequence used in place of the SAL-dependent primitive-matrix step of
-`propSN`.  See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471. -/
 theorem isCyclicActiveSector_of_sectorVirtualMatrix_ne_zero
     (F : PhysicalSectorFactorization K)
     (hspan : Submodule.span ℂ (Set.range F.sectorVirtualMatrixFamily) = ⊤)
@@ -237,11 +232,7 @@ theorem isCyclicActiveSector_of_sectorVirtualMatrix_ne_zero
 /-- For an injective tensor, every virtual matrix outside cyclic-active
 support vanishes.
 
-Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471.
-
-**Scope restriction (cyclic-active restriction):** This removes only sectors outside
-nonzero cyclic support; it does not assert primitivity of the unreduced trace
-matrix.  See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471. -/
 theorem sectorVirtualMatrix_eq_zero_of_not_isCyclicActiveSector
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
     (k : Fin F.sectorCount) (hk : ¬F.IsCyclicActiveSector k)
@@ -259,11 +250,7 @@ It is an auxiliary representative used to apply source ZCL to the restricted
 trace matrix; it does not identify that matrix with the unreduced one.
 
 Source: arXiv:1606.00608, Appendix C.2, equations `formK`, `etarl`, and
-`Tkn`, lines 1434--1493.
-
-**Scope restriction (cyclic-active restriction):** This auxiliary representative
-implements the restricted repair; it is not the SAL decomposition in
-`propSN`.  See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+`Tkn`, lines 1434--1493. -/
 noncomputable def cyclicActiveLeftRestriction
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K) :
     PhysicalSectorFactorization K where
@@ -392,12 +379,7 @@ The auxiliary left restriction kills inactive target columns while preserving
 the physical-sector factorization and every retained entry.  Thus this result
 concerns the restricted trace matrix only, not the unreduced Beigi matrix.
 Source: arXiv:1606.00608, Appendix C.2, equations `Tkn` and `SALZCL`, lines
-1473--1497, used at Proposition `4to2`, lines 1606--1616.
-
-**Scope restriction (cyclic-active restriction):** The conclusion is transported to
-the restricted matrix.  It neither invokes SAL nor identifies this matrix
-with the full matrix of `propSN`.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1473--1497, used at Proposition `4to2`, lines 1606--1616. -/
 theorem cyclicActiveSectorTraceMatrix_normalized_relations_of_isSourceZCL
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -459,11 +441,7 @@ theorem cyclicActiveSectorTraceMatrix_normalized_relations_of_isSourceZCL
 
 /-- Injectivity reduces full virtual spanning to the cyclic-active sectors.
 
-Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471.
-
-**Scope restriction (cyclic-active restriction):** This restricted spanning statement
-replaces the SAL-dependent sector selection in `propSN`.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471. -/
 theorem cyclicActiveSectorOneSiteMatrixFamily_span_eq_top
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K) :
     Submodule.span ℂ
@@ -478,11 +456,7 @@ theorem cyclicActiveSectorOneSiteMatrixFamily_span_eq_top
 /-- An injective tensor with nonzero virtual dimension has a cyclic-active
 sector.
 
-Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471.
-
-**Scope restriction (cyclic-active restriction):** Nonemptiness is proved for the
-restricted support, without the SAL hypothesis of `propSN`.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471. -/
 theorem nonempty_cyclicActiveSector
     (F : PhysicalSectorFactorization K) [NeZero D] (hK : Kraus.IsInjective K) :
     Nonempty F.CyclicActiveSector := by
@@ -509,11 +483,7 @@ theorem nonempty_cyclicActiveSector
 /-- Every cyclic-active sector contains a nonzero virtual matrix, in the
 indicator-weight indexing used by the restricted trace matrix.
 
-Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471.
-
-**Scope restriction (cyclic-active restriction):** This is an indexed form of the
-restricted support statement, not the SAL-dependent sector selection in
-`propSN`.  See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471. -/
 theorem cyclicActiveSector_exists_sectorVirtualMatrix_ne_zero
     (F : PhysicalSectorFactorization K) (k : F.CyclicActiveSector) :
     ∃ x y : F.SectorIndex k, F.sectorVirtualMatrix k x y ≠ 0 :=
@@ -523,11 +493,7 @@ theorem cyclicActiveSector_exists_sectorVirtualMatrix_ne_zero
 /-- Every edge between cyclic-active sectors closes through a third
 cyclic-active sector when the tensor is injective.
 
-Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471.
-
-**Scope restriction (cyclic-active restriction):** The length-three return is proved
-on the restricted support and replaces the paper's blocking assertion.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471. -/
 theorem exists_cyclicActive_two_edge_return
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
     {k h : F.CyclicActiveSector}
@@ -547,11 +513,7 @@ theorem exists_cyclicActive_two_edge_return
 /-- The cyclic-active support is one strongly connected component when the
 tensor is injective and the neighboring operators are positive semidefinite.
 
-Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471.
-
-**Scope restriction (cyclic-active restriction):** Irreducibility is asserted only
-for the restricted trace matrix, without the SAL hypothesis of `propSN`.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471. -/
 theorem cyclicActiveSectorTraceMatrix_isIrreducible
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef) :
@@ -562,11 +524,7 @@ theorem cyclicActiveSectorTraceMatrix_isIrreducible
 
 /-- Every cyclic-active sector has a positive length-two return weight.
 
-Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471.
-
-**Scope restriction (cyclic-active restriction):** This return weight belongs to the
-restricted trace matrix.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471. -/
 theorem cyclicActiveSectorTraceMatrix_pow_two_diag_pos
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -578,11 +536,7 @@ theorem cyclicActiveSectorTraceMatrix_pow_two_diag_pos
 
 /-- Every cyclic-active sector has a positive length-three return weight.
 
-Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471.
-
-**Scope restriction (cyclic-active restriction):** This return weight belongs to the
-restricted trace matrix and replaces the paper's blocking assertion.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471. -/
 theorem cyclicActiveSectorTraceMatrix_pow_three_diag_pos
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -602,12 +556,7 @@ trace pairing supplies closed walks of lengths two and three, hence
 aperiodicity.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471;
-Beigi, J. Phys. A 45 (2012) 025306, Section III.
-
-**Scope restriction (cyclic-active restriction):** This proves primitivity only after
-deleting sectors absent from nonzero cyclic products.  It is not the
-SAL-dependent full-matrix assertion of `propSN`.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+Beigi, J. Phys. A 45 (2012) 025306, Section III. -/
 theorem cyclicActiveSectorTraceMatrix_isPrimitive
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef) :
@@ -621,11 +570,7 @@ theorem cyclicActiveSectorTraceMatrix_isPrimitive
 square--cube relation, then its square has rank one.
 
 Source: arXiv:1606.00608, Appendix C.2, equations `SALZCL`, lines
-1490--1497.
-
-**Scope restriction (cyclic-active restriction):** The rank-one conclusion concerns
-the square of the restricted trace matrix, not the one-step full matrix in
-the printed proof.  See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1490--1497. -/
 theorem cyclicActiveSectorTraceMatrix_rank_pow_two_eq_one
     (F : PhysicalSectorFactorization K) [NeZero D] (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -641,11 +586,7 @@ theorem cyclicActiveSectorTraceMatrix_rank_pow_two_eq_one
 rank-one square whenever it satisfies the source-ZCL square--cube relation.
 
 Source: arXiv:1606.00608, Appendix C.2, equations `SALZCL`, lines
-1490--1497.
-
-**Scope restriction (cyclic-active restriction):** The rank-one conclusion concerns
-the square of the restricted trace matrix, not the one-step full matrix in
-the printed proof.  See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1490--1497. -/
 theorem normalized_cyclicActiveSectorTraceMatrix_rank_pow_two_eq_one
     (F : PhysicalSectorFactorization K) [NeZero D] (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -667,12 +608,7 @@ normalized two-step trace coefficient on cyclic-active sectors:
 \]
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The factors belong to the square
-of the restricted trace matrix.  This does not identify that square with the
-one-step matrix printed at source line 1613 or with the unreduced Beigi
-matrix.  See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem exists_normalized_cyclicActiveSectorTraceMatrix_pos_factorization_of_isSourceZCL
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -708,12 +644,7 @@ after deleting sectors absent from every nonzero cyclic product and makes no
 assertion about the unreduced Beigi trace matrix.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma `SALZCL`, lines 1490--1497,
-and Proposition `4to2`, lines 1606--1616.
-
-**Scope restriction (cyclic-active restriction):** CPSV16 line 1613 uses the one-step
-coefficient, whereas this theorem proves rank one for the square of the
-restricted coefficient.  The additional marginal replacement remains open.
-See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+and Proposition `4to2`, lines 1606--1616. -/
 theorem exists_normalized_cyclicActiveSectorTraceMatrix_rank_pow_two_eq_one_of_isSourceZCL
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -810,11 +741,7 @@ Thus deleting all non-cyclic-active sector blocks leaves every finite cyclic
 bond product unchanged: precisely the deleted blocks vanish.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1441--1450; Beigi,
-J. Phys. A 45 (2012) 025306, directed-cycle discussion in Section III.
-
-**Scope restriction (cyclic-active restriction):** This deletion concerns the
-restricted cyclic support and makes no primitivity claim about the full trace
-matrix.  See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+J. Phys. A 45 (2012) 025306, directed-cycle discussion in Section III. -/
 theorem cyclicNeighboringProduct_eq_zero_of_not_isCyclicActiveSector
     (F : PhysicalSectorFactorization K) [NeZero N]
     (k : Fin N → Fin F.sectorCount) (n : Fin N)
@@ -845,12 +772,7 @@ surviving boundary partial traces cannot turn a deleted zero block into a
 nonzero contribution.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617, together with the cyclic sector decomposition at lines 1441--1450.
-
-**Scope restriction (cyclic-active restriction):** This assertion concerns deletion
-outside the positive-length cyclic support; it does not identify the
-restricted trace matrix with the unreduced Beigi matrix.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617, together with the cyclic sector decomposition at lines 1441--1450. -/
 theorem map_cyclicNeighboringProduct_eq_zero_of_not_forall_isCyclicActiveSector
     (F : PhysicalSectorFactorization K) [NeZero N]
     (k : Fin N → Fin F.sectorCount)

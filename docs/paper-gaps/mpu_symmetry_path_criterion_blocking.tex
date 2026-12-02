@@ -382,9 +382,41 @@ automaton of range two built from real layers. By
 (\ref{eq:mpu_symmetry_path_criterion_blocking_id_cz_det}), every continuous
 conjugation-invariant path from the identity to the brickwork
 $\prod_j\mathrm{CZ}_{j,j+1}$ must therefore leave the pointwise-standard-form
-(two-layer brickwork) locus at some $p\in(0,1)$; any escape must accordingly
-pass through non-standard-form real automata, such as three-layer or
-higher-range circuits.
+(two-layer brickwork) locus at some $p\in(0,1)$. Any single-spin
+outer layer $A\otimes B$ satisfies
+$U_{\mathrm{unshift}}(A\otimes B)=V_{\mathrm{shift}}(B\otimes A)$ and absorbs
+into the pointwise-standard-form locus, and even for general real three-layer
+circuits $U_{\mathrm{unshift}}(U_2(p))V_{\mathrm{shift}}(V(p))U_{\mathrm{unshift}}(U_1(p))$
+with $U_1(p),V(p),U_2(p)\in O(4)$ and $V(p)$ continuous, any path whose
+$p=1$ outer layer satisfies $U_2(1)^\dagger=(P\otimes Q)D$ with real orthogonal
+$P,Q\in O(2)$ and real diagonal orthogonal $D$ (in particular a single-spin
+outer layer $A(p)\otimes B(p)$, $U_2(1)=\Id$, or $U_2(1)=\mathrm{CZ}$) forces
+$\det V(0)=1\neq-1=\det V(1)$ and hence cannot join the identity to brickwork
+$\mathrm{CZ}$.\footnote{Single-spin outer-layer absorption and real
+three-layer circuit obstruction between the identity and brickwork
+$\mathrm{CZ}$:
+\leanid{MPOTensor.twoSiteUnshiftedLayer_kronecker_eq_twoSiteShiftedLayer},
+\leanid{MPOTensor.hasTwoSiteStandardForm_of_singleSpin_interSite_onSite},
+\leanid{MPOTensor.threeLayerCircuitTensor},
+\leanid{MPOTensor.mpo_threeLayerCircuitTensor},
+\leanid{MPOTensor.not_exists_real_threeLayer_circuit_path_id_cz}, and
+\leanid{MPOTensor.not_exists_real_singleSpin_threeLayer_path_id_cz}.}
+Any escape must accordingly pass through non-standard-form real automata, such
+as general three-layer or higher-range circuits. On the same
+pointwise-standard-form locus, the even-rank classification realizes,
+separates, and exhausts all eight conjugation phases (four orthogonal and four
+symplectic), classifies the swap standard forms $(\mathbb S,\Id)$ and
+$(\Id,\mathbb S)$ by $d\not\equiv2\pmod4$, and forces the sitewise-swap
+pullback of every conjugation-invariant path between $U_1$ and $U_2$ at
+$d=4k+2$ to leave the pointwise-standard-form locus at some interior point
+$p\in(0,1)$.\footnote{Pointwise-standard-form companions to
+Example~\texttt{ex:all-phases-under-conjugation} and
+Proposition~\texttt{prop:eqiv-U1-U2-conjugate}:
+\leanid{MPOTensor.strictlyEquivalentUnderSymmetryPointwiseStandardForm_conjugation_iff_of_even},
+\leanid{MPOTensor.conjugation_evenRank_eight_phases_pointwiseStandardForm},
+\leanid{MPOTensor.swapStandardForm_strictlyEquivalentUnderSymmetryPointwiseStandardForm_iff},
+and
+\leanid{MPOTensor.not_exists_conjugation_swapPointwiseStandardForm_path_u1_u2}.}
 
 \paragraph{Why blocking loses it.} After blocking $k\ge2$ standard-form sites,
 the blocked gate $u^{(k)}=(\Id\otimes v^{\otimes(k-1)}\otimes\Id)u^{\otimes k}$
@@ -420,8 +452,20 @@ all real automata invariant under translation by one standard-form site cannot
 extend $\det u$. Let $S$ shift only the first qubit of every site by one site.
 It is real, of finite range and translation invariant, and it conjugates the
 on-site layer $A$ of $\mathrm{CZ}$, with $\det u=-1$, into the inter-site layer
-$B$, with $\det u=1$; a multiplicative function into the abelian group
-$\mathbb Z_2$ takes the same value on $A$ and $SAS^{-1}$. Since $S$ has nonzero
+$B$, with $\det u=1$; a multiplicative function into any commutative monoid
+(and in particular into $\mathbb Z_2$ or $\mathbb C^\times$) takes the same
+value on $A$ and $SAS^{-1}$.\footnote{First-qubit shift conjugation of on-site
+$\mathrm{CZ}$ into inter-site $\mathrm{CZ}$ and nonexistence of a
+multiplicative extension of $\det u$ or $\det v$:
+\leanid{MPOTensor.firstQubitRightShiftTensor},
+\leanid{MPOTensor.mpo_firstQubitRightShiftTensor},
+\leanid{MPOTensor.isMPU_firstQubitRightShiftTensor},
+\leanid{MPOTensor.isInvariantUnderSymmetry_conjugation_firstQubitRightShiftTensor},
+\leanid{MPOTensor.mpo_firstQubitRightShift_conj_onSiteCZ},
+\leanid{MPOTensor.RealPairedQubitMPUHom},
+\leanid{MPOTensor.multiplicative_realMPU_invariant_eq_onSiteCZ_interSiteCZ},
+and
+\leanid{MPOTensor.not_exists_multiplicative_realMPU_extension_detU_or_detV}.} Since $S$ has nonzero
 index, this does not produce a path. The question is therefore whether
 $\det u$ extends to a $\mathbb Z_2$-valued function on the real automata of
 index zero, of any range, that is constant along paths and multiplicative under

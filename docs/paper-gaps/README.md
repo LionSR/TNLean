@@ -133,10 +133,12 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
 - `rmp_honeycomb_cluster_peps.tex` (local correction, resolved) records that
   the printed honeycomb parent Hamiltonian, the sum of the terms `X Z Z Z`, has
   the common `-1` eigenvector as ground state, so the sign is reversed.
-- `rmp_honeycomb_cluster_injectivity.tex` (false source claim, open) records
+- `rmp_honeycomb_cluster_injectivity.tex` (false source claim, resolved) records
   that the honeycomb cluster PEPS, called injective by the source, has
   non-injective vertex tensors and a non-injective two-site blocked tensor,
-  while blocking over hexagonal plaquettes gives injectivity (not formalized).
+  while blocking over hexagonal plaquettes gives injectivity and the
+  Fundamental Theorem on the quotient triangular torus
+  (`HoneycombPlaquettePartition.lean`, `HoneycombBlockedPEPS.lean`).
 - `rmp_peps_czx_bond_orientation.tex` (false source claim, resolved) records
   that the printed CZX tensor, contracted with equal labels at the two ends
   of each bond (`czxLiteralPrintedPEPS`), chains qubits along diagonal loops
@@ -291,8 +293,14 @@ For the MPU index of arXiv:1703.09188:
   unblocked forward direction holds when one rank is odd
   (`ConjugationDeterminantInvariant.lean`), strict Case I/II invariance holds
   unconditionally for two-site blocks (`ConjugationCaseEquivalence.lean`),
-  and the even-rank case reduces precisely to the open unblocked conjugation
-  gate-path question (`ConjugationGatePathDeterminant.lean`).
+  the pointwise-standard-form locus realizes all eight even-rank conjugation
+  phases and separates `U₁` from `U₂` iff `d % 4 = 2`, no multiplicative
+  conjugation-invariant paired-qubit MPU invariant extends `det u` or `det v`,
+  real three-layer `U₁ V U₂` circuits still cannot connect `(1, 1)` to
+  `(czGate, czGate)` (brickwork `CZ`) even when interior gates leave `HasTwoSiteStandardForm`
+  (`ConjugationRealCircuitObstruction.lean`), and the general even-rank case
+  reduces precisely to the open unblocked conjugation gate-path question
+  (`ConjugationGatePathDeterminant.lean`).
 - `mpu_conjugation_symplectic_uniqueness_transpose.tex` (local correction,
   resolved) records that the Case II uniqueness clause of Proposition
   `corconj` prints `v'' = v' (S_rᵀ ⊗ S_ℓᵀ)`, while the Fundamental Theorem gives
@@ -366,8 +374,11 @@ For the MPU symmetry-defect gauging paper:
   against the product state equals $H^2_\pi(\omega)$, yielding blocking-invariant
   pointwise-normal bounded-bond Hamiltonian-path obstructions between arbitrary
   split-index symmetric states with distinct classes (including the controlled-`Z`
-  example against the trivial product state). Removing the interior exact-MPS
-  ground-state hypothesis altogether remains open.
+  example against the trivial product state), and proves representation-independent
+  obstructions showing that the combined family is not an on-site symmetry and
+  admits no 1-site-injective, normal, or boundary-closed closed-fusion
+  embedding at any positive blocking length (`ControlledZNotOnSiteObstruction.lean`).
+  Removing the interior exact-MPS ground-state hypothesis altogether remains open.
 - `fbc25_truncated_symmetry_endpoint_unitarity_scope.tex` (resolved) records
   the initial endpoint-space scope of the all-length truncated-symmetry
   theorem and its resolution in
@@ -1016,10 +1027,15 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   nonunital enlarged-space weak-Hopf representation (`NonunitalWeakHopfRepresentation.lean`,
   `NonunitalEnlargedWeakHopf.lean`) whose operator tensor equals
   `arbitraryPhysicalMixedMPO` verbatim and whose completed average recovers
-  `arbitraryPhysicalMixedInteraction`, and proves the full
-  Böhm–Nill–Szlachányi `C*`-weak-Hopf algebra axioms on the canonical
-  pair-groupoid witness alongside sharp counterexamples. Non-scalar endpoint
-  physical Gram matrices remain genuinely obstructed for the literal mixed MPO.
+  `arbitraryPhysicalMixedInteraction`, upgrades both `MixedActiveMultiBlockFusionData`
+  and `MixedActiveMultiplicityFusionData` to the full Böhm–Nill–Szlachányi
+  `C*`-weak-Hopf algebra axioms and antipode (`MixedActiveWeakHopfAxioms.lean`,
+  including unconditional weak-unit comultiplication, strict non-unitality
+  `Δ(1) ≠ 1 ⊗ 1`, weak-counit multiplication under complete endpoint fusion or
+  fusion-dimension equality, and the third antipode axiom from blocked-word
+  column-isometry), and proves the same axioms on the canonical pair-groupoid
+  witness alongside sharp counterexamples. Non-scalar endpoint physical Gram
+  matrices remain genuinely obstructed for the literal mixed MPO.
 
 - `glm23_reps3_z3_table.tex` records that the printed action of `ψ` in the
   `ℤ₃` phase of `Rep(S₃)` fails the representation identity, and that the

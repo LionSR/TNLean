@@ -149,9 +149,118 @@ part of the physical phase problem
     $P_0^L=P_0$ and $P_1^L=P_1$, so the same contradiction persists.
 \end{proof}
 
-The last lemma concerns this fixed family and its blockings. It neither
-excludes a different symmetry embedding nor proves the general physical
-phase obstruction.
+The last lemma concerns this fixed family and its blockings. The next two
+results upgrade it to a representation-independent obstruction on the qubit
+chain and on every $L$-site blocking, ruling out any normal closed-fusion
+realization and any arbitrary-boundary closed injective block sum reproducing
+the physical operators (leaving open only embeddings into strictly larger
+physical Hilbert spaces and the general non-MPS gapped-path
+problem~\cite{gap:fbc25_controlled_z_split_index_class_scope}).
+
+\begin{lemma}[Non-onsite obstruction for the controlled-$Z$ operators at every blocking length]
+    \label{lem:mpug_controlled_z_not_onsite}
+    \lean{ControlledZGauging.blockConstWord,
+        ControlledZGauging.mpo_combinedFamily_four_1100,
+        ControlledZGauging.mpo_combinedFamily_four_1010,
+        ControlledZGauging.mpo_combinedFamily_blockFin_four_1100,
+        ControlledZGauging.mpo_combinedFamily_blockFin_four_1010,
+        ControlledZGauging.mpo_combinedFamily_four_ne_piKronecker,
+        ControlledZGauging.mpo_combinedFamily_blockFin_four_ne_piKronecker,
+        ControlledZGauging.combinedFamily_not_isOnSite,
+        ControlledZGauging.combinedFamily_blockFin_not_isOnSite}
+    \leanok
+    \discussion{10521}
+    \uses{lem:mpug_controlled_z_combined_representation, lem:mpug_l_symbol_blocking,
+        thm:mposym_closed_fusion_onsite}
+    For every blocking length $L>0$ (including unblocked qubits $L=1$), let
+    $w_1=(1^L,1^L,0^L,0^L)$ and $w_2=(1^L,0^L,1^L,0^L)$ denote the four-block
+    computational basis words on $4L$ qubits built from the constant blocks
+    $0^L$ and $1^L$. For every $g=(g_1,g_2)\in\Z_2\times\Z_2$, the periodic
+    operator $O_g^{(4L)}$ of the combined controlled-$Z$ symmetry satisfies
+    \begin{align}
+        \bra{w_1}O_g^{(4L)}\ket{w_1} & =(-1)^{g_2},
+        \label{eq:mpug_controlled_z_not_onsite_1100} \\
+        \bra{w_2}O_g^{(4L)}\ket{w_2} & =1.
+        \label{eq:mpug_controlled_z_not_onsite_1010}
+    \end{align}
+    Consequently, whenever $g_2\ne 0$, the four-block operator $O_g^{(4L)}$
+    cannot equal $u^{\otimes 4}$ for any $2^L\times 2^L$ matrix $u$ (and
+    likewise $O_g^{(4)}\ne u^{\otimes 4}$ for every $2\times 2$ matrix $u$ on
+    original qubits). In particular, neither the combined controlled-$Z$
+    family nor any of its $L$-site blockings is
+    on-site~\cite[line~3970]{FrancoRubio2025MPUGauging}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mpug_controlled_z_combined_representation, lem:mpug_l_symbol_blocking}
+    Reindexing the $4L$ qubits by four blocks of $L$ sites shows that on any
+    block-constant configuration $(c_0^L,c_1^L,c_2^L,c_3^L)$ the operator
+    $\prod_k Z_k$ contributes $\prod_{b=0}^3 (-1)^{L c_b}$ while
+    $\prod_k \mathrm{CZ}_{k,k+1}$ contributes
+    $\prod_{b=0}^3 (-1)^{(L-1)c_b^2}(-1)^{c_b c_{b+1}}$. Both $w_1$ and $w_2$
+    have two blocks of $1^L$ and two blocks of $0^L$, so $\prod_k Z_k$ acts by
+    $((-1)^L)^2=1$ on both. On $w_1$ there are $2L-1$ adjacent $(1,1)$ pairs,
+    giving sign $-1$, whereas on $w_2$ there are $2(L-1)$ adjacent $(1,1)$
+    pairs, giving sign $+1$; this proves
+    (\ref{eq:mpug_controlled_z_not_onsite_1100})--(\ref{eq:mpug_controlled_z_not_onsite_1010}).
+    Any fourfold tensor power $u^{\otimes 4}$ assigns identical diagonal
+    entries $u_{1^L,1^L}^2 u_{0^L,0^L}^2$ to $w_1$ and $w_2$, contradicting
+    $-1\ne 1$ whenever $g_2\ne 0$.
+\end{proof}
+
+\begin{theorem}[Representation-independent closed-fusion obstruction for the controlled-$Z$ symmetry]
+    \label{thm:mpug_controlled_z_no_closed_fusion_embedding}
+    \lean{ControlledZGauging.isClosed_fusionDataBlockFin,
+        ControlledZGauging.bondDim_eq_one_and_isOnSite_of_normal_closed_fusion,
+        ControlledZGauging.not_exists_injective_closed_fusion_realizing_combinedFamily,
+        ControlledZGauging.not_exists_injective_closed_fusion_realizing_combinedFamily_blockFin,
+        ControlledZGauging.not_exists_normal_closed_fusion_realizing_combinedFamily,
+        ControlledZGauging.not_exists_normal_closed_fusion_realizing_combinedFamily_blockFin,
+        ControlledZGauging.not_exists_isBoundaryClosed_realizing_combinedFamily_blockFin,
+        ControlledZGauging.not_exists_isBoundaryClosed_realizing_combinedFamily}
+    \leanok
+    \discussion{10521}
+    \uses{lem:mpug_controlled_z_not_onsite, lem:mpug_l_symbol_blocking,
+        thm:mposym_closed_fusion_onsite, thm:mpo_cap_boundary_closed_onsite}
+    \begin{enumerate}
+        \item Exact letterwise closed fusion is preserved by positive physical
+              blocking ($L>0$). For any finite group $G$, every normal matrix
+              product operator family $\{T_g\}_{g\in G}$ with $U_e=\Id$ and
+              exact closed fusion has bond dimension one for every $g\in G$
+              and is on-site.
+        \item On single qubits ($d=2$), and on $L$-site blocks ($d=2^L$) for
+              every $L>0$, no injective---and more generally no normal---matrix
+              product operator family of $\Z_2\times\Z_2$ of arbitrary bond
+              dimensions satisfying exact closed fusion realizes the periodic
+              operators of the combined controlled-$Z$ symmetry (or its
+              $L$-site blocking).
+        \item On single qubits ($d=2$), and on $L$-site blocks ($d=2^L$) for
+              every $L>0$, no arbitrary-boundary closed unweighted block sum
+              $T=\bigoplus_{a=0}^3 O_a$ of individually injective,
+              positive-dimensional operator blocks labelled by
+              $\Z_2\times\Z_2$ realizes those periodic
+              operators~\cite[lines~1211--1216 and Appendix~A]{GarreRubio2023MPOSym}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mpug_controlled_z_not_onsite, lem:mpug_l_symbol_blocking,
+        thm:mposym_closed_fusion_onsite, thm:mpo_cap_boundary_closed_onsite}
+    For item~1, induction on nonempty words cancels every interior factor
+    $F^<_{g,h}F^>_{g,h}=\Id$, so closed fusion passes to $L$-site blocks
+    (Lemma~\ref{lem:mpug_l_symbol_blocking}). Because $G$ is finite, blocking
+    to a common injectivity length $L=\max(1,\max_{g\in G}L_g)$ renders every
+    blocked tensor injective while keeping closed fusion, $U_e=\Id$, and the
+    same bond dimensions; Theorem~\ref{thm:mposym_closed_fusion_onsite}
+    forces every bond dimension to equal $1$, which gives on-site action on
+    the unblocked space. For item~2, any injective or normal closed-fusion
+    realization would be on-site by Theorem~\ref{thm:mposym_closed_fusion_onsite}
+    or item~1, contradicting Lemma~\ref{lem:mpug_controlled_z_not_onsite}. For
+    item~3, evaluating the diagonal entries at $N=4$ on $(0^L,0^L,0^L,0^L)$,
+    $(1^L,1^L,0^L,0^L)$, and the single-excitation word carrying a lone $1$ at
+    site $0$ yields phases $1$, $(-1)^{g_2}$, and $(-1)^{g_1}$, ruling out
+    gauge-phase equivalence between distinct blocks;
+    Theorem~\ref{thm:mpo_cap_boundary_closed_onsite} then forces on-site
+    action, again contradicting Lemma~\ref{lem:mpug_controlled_z_not_onsite}.
+\end{proof}
 
 \begin{lemma}[Mixed transfer spectrum and spectral action reductions]
     \label{lem:mpug_spectral_action_reduction}

@@ -2867,6 +2867,179 @@
     locus.
 \end{proof}
 
+\begin{corollary}[Strict conjugation classification on the pointwise-standard-form locus at even ranks]
+    \label{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv}
+    \lean{MPOTensor.strictlyEquivalentUnderSymmetryPointwiseStandardForm_conjugation_iff_of_even}
+    \leanok
+    \discussion{7019}
+    \uses{def:mpu_pointwise_standard_form_locus,lem:mpu_conjugation_even_rank_pointwise_standard_form_iff}
+    Suppose $\ell$ and $r$ are even, and let $W_1,W_2$ be canonical-form
+    tensors on pairs of sites carrying two-site standard-form data with gates
+    $(u_1,v_1)$ and $(u_2,v_2)$ in the orthogonal or symplectic normal form of
+    Lemma~\ref{corconj}. Fix an identification of
+    $\mathbb C^\ell\otimes\mathbb C^r$ with $\mathbb C^d\otimes\mathbb C^d$.
+    Then $W_1$ and $W_2$ are strictly equivalent under conjugation on the
+    pointwise-standard-form locus if and only if $(u_1,v_1)$ and $(u_2,v_2)$
+    belong to the same normal-form case and satisfy
+    $\det(u_1)=\det(u_2)$ and $\det(v_1)=\det(v_2)$. See
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    % Source context: paper_v2.tex 1480--1546.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpu_symmetry_path_criterion_pointwise_standard_form,lem:mpu_conjugation_even_rank_gate_path_iff}
+    Combine Lemma~\ref{lem:mpu_symmetry_path_criterion_pointwise_standard_form}
+    with Lemma~\ref{lem:mpu_conjugation_even_rank_gate_path_iff}.
+\end{proof}
+
+\begin{definition}[First-qubit cyclic shift and multiplicative paired-qubit invariants]
+    \label{def:mpu_first_qubit_shift_and_mult_hom}
+    \lean{MPOTensor.firstQubitRightShiftTensor,
+        MPOTensor.RealPairedQubitMPUHom}
+    \leanok
+    \discussion{7016}
+    \uses{def:mpu_finite_chain_operator_symmetry,def:mpu_swap_comparison_symmetries}
+    On a chain of paired qubits with local basis
+    $\{0,1\}\times\{0,1\}$, define the bond-dimension-$2$ MPO tensor $S_a$ with
+    virtual indices $\alpha,\beta\in\{0,1\}$ by
+    \begin{align}
+        (S_a)^{((i_0,i_1),(j_0,j_1))}_{\alpha\beta}
+         & =\delta_{i_0,\alpha}\,\delta_{j_0,\beta}\,\delta_{i_1,j_1}.
+    \end{align}
+    For a commutative monoid $G$, a multiplicative conjugation-invariant
+    paired-qubit MPU invariant into $G$ is a map $\chi$ assigning an element
+    of $G$ to every conjugation-invariant paired-qubit MPU tensor such that
+    $\chi(W_1)=\chi(W_2)$ whenever $W_1$ and $W_2$ generate the same operators
+    at all positive chain lengths $N\geq1$, and
+    $\chi(W_1W_2)=\chi(W_1)\chi(W_2)$ under composition of MPU tensors.
+    % Source context: docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex.
+\end{definition}
+
+\begin{lemma}[No multiplicative extension of the single-layer determinant]
+    \label{lem:mpu_conjugation_no_multiplicative_det_extension}
+    \lean{MPOTensor.mpo_firstQubitRightShiftTensor,
+        MPOTensor.isMPU_firstQubitRightShiftTensor,
+        MPOTensor.isInvariantUnderSymmetry_conjugation_firstQubitRightShiftTensor,
+        MPOTensor.mpo_firstQubitRightShift_conj_onSiteCZ,
+        MPOTensor.multiplicative_realMPU_invariant_eq_onSiteCZ_interSiteCZ,
+        MPOTensor.not_exists_multiplicative_realMPU_extension_detU_or_detV}
+    \leanok
+    \discussion{7016}
+    \uses{def:mpu_first_qubit_shift_and_mult_hom,def:mpu_tensor_from_two_gates,cor:mpu_conjugation_id_cz_pointwise_standard_form_obstruction}
+    The tensor $S_a$ of Definition~\ref{def:mpu_first_qubit_shift_and_mult_hom}
+    generates at every chain length $N\geq1$ the real unitary permutation
+    matrix shifting only the first qubit of each pair by one site, so $S_a$ is
+    a conjugation-invariant MPU. Conjugating the on-site two-site standard form
+    $(\mathrm{CZ},\Id)$ by $S_a$ yields the inter-site standard form
+    $(\Id,\mathrm{CZ})$ at every $N\geq1$:
+    \begin{align}
+        U^{(N)}(S_a)\,U^{(N)}(\mathrm{CZ},\Id)\,U^{(N)}(S_a)^\dagger
+         & =U^{(N)}(\Id,\mathrm{CZ}).
+    \end{align}
+    Consequently, every multiplicative invariant $\chi$ into a commutative
+    monoid $G$ satisfies $\chi(\mathrm{CZ},\Id)=\chi(\Id,\mathrm{CZ})$. In
+    particular, no multiplicative $\mathbb C^\times$-valued invariant agrees
+    with $\det(u)$ or with $\det(v)$ on all real two-site standard forms of
+    ranks $(2,2)$. See \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    % Source context: docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:mpu_first_qubit_shift_and_mult_hom,def:mpu_tensor_from_two_gates}
+    Evaluating the cyclic trace of $S_a$ forces the virtual index at site $x$
+    to equal the first ket qubit at site $x$ and the first bra qubit at site
+    $x-1$, while fixing the second qubit; thus $U^{(N)}(S_a)$ is the real
+    permutation matrix $\pi((a_x,b_x)_x)=((a_{x+1},b_x)_x)$, which is unitary
+    and conjugation-invariant. Conjugating the diagonal on-site operator
+    $U_{\mathrm{unshift}}(\mathrm{CZ})$ by $\pi$ pairs $b_x$ with $a_{x+1}$,
+    yielding $V_{\mathrm{shift}}(\mathrm{CZ})=U^{(N)}(\Id,\mathrm{CZ})$.
+    Because $S_aS_a^\dagger(\mathrm{CZ},\Id)$ and $(\mathrm{CZ},\Id)$ generate
+    the same operators at every $N\geq1$, multiplicativity and commutativity in
+    $G$ give
+    \begin{align}
+        \chi(\mathrm{CZ},\Id)
+         & =\chi(S_a)\chi(S_a^\dagger)\chi(\mathrm{CZ},\Id)
+        =\chi(S_a)\chi(\mathrm{CZ},\Id)\chi(S_a^\dagger)
+        =\chi(\Id,\mathrm{CZ}).
+    \end{align}
+    Since $\det(\mathrm{CZ})=-1\neq1=\det(\Id)$, no $\mathbb C^\times$-valued
+    multiplicative invariant can equal $\det(u)$ or $\det(v)$ on all real
+    two-site standard forms of ranks $(2,2)$.
+\end{proof}
+
+\begin{lemma}[Real three-layer circuit absorption and obstruction between identity and brickwork controlled-$Z$]
+    \label{lem:mpu_conjugation_real_three_layer_circuit_obstruction}
+    \lean{MPOTensor.twoSiteUnshiftedLayer_kronecker_eq_twoSiteShiftedLayer,
+        MPOTensor.hasTwoSiteStandardForm_of_singleSpin_interSite_onSite,
+        MPOTensor.threeLayerCircuitTensor,
+        MPOTensor.mpo_threeLayerCircuitTensor,
+        MPOTensor.not_exists_real_threeLayer_circuit_path_id_cz,
+        MPOTensor.not_exists_real_singleSpin_threeLayer_path_id_cz}
+    \leanok
+    \discussion{7019}
+    \uses{def:mpu_pointwise_standard_form_locus,cor:mpu_conjugation_id_cz_pointwise_standard_form_obstruction}
+    For any $d$-dimensional matrices $A,B$ and any periodic length $N\geq1$,
+    the single-spin on-site layer satisfies
+    $U_{\mathrm{unshift}}(A\otimes B)=V_{\mathrm{shift}}(B\otimes A)$. Hence
+    every tensor generating a three-layer operator of the form
+    $U_{\mathrm{unshift}}(A\otimes B)V_{\mathrm{shift}}(v)U_{\mathrm{unshift}}(u)U_{\mathrm{unshift}}(U_1)$
+    with unitary gates $A,B,u,v,U_1$ belongs to the pointwise-standard-form
+    locus with gates $uU_1$ and $(B\otimes A)v$.
+
+    For two-qubit gates $U_1,V,U_2$ on $\mathbb C^2\otimes\mathbb C^2$, left
+    multiplication of the two-site standard-form tensor of $(U_1,V)$ by $U_2$
+    yields a bond-dimension-$4$ tensor generating the three-layer circuit
+    $U_{\mathrm{unshift}}(U_2)V_{\mathrm{shift}}(V)U_{\mathrm{unshift}}(U_1)$
+    at every $N\geq1$. Let $U_1(p),V(p),U_2(p)\in O(4)$, $p\in[0,1]$, be a
+    family of real orthogonal two-qubit gates with $V(p)$ continuous in $p$,
+    and suppose $U_2(1)^\dagger=(P\otimes Q)D$ for real orthogonal
+    $P,Q\in O(2)$ and a real diagonal orthogonal matrix $D$ (in particular when
+    $U_2(p)=A(p)\otimes B(p)$ is a single-spin real orthogonal layer). Then the
+    three-layer circuit $U_{\mathrm{unshift}}(U_2(p))V_{\mathrm{shift}}(V(p))U_{\mathrm{unshift}}(U_1(p))$
+    cannot equal $\Id$ at $p=0$ and the brickwork controlled-$Z$ operator
+    $V_{\mathrm{shift}}(\mathrm{CZ})U_{\mathrm{unshift}}(\mathrm{CZ})$ at $p=1$
+    for all $N\geq1$. See \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    % Source context: docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpu_conjugation_even_rank_pointwise_standard_form_iff}
+    Shifting the product index by one in the first factor yields
+    $U_{\mathrm{unshift}}(A\otimes B)=V_{\mathrm{shift}}(B\otimes A)$, which
+    combines with layer multiplicativity to absorb $A\otimes B$ into the
+    shifted gate and $U_1$ into the unshifted gate.
+
+    For a three-layer real path connecting $\Id$ at $p=0$ to brickwork
+    controlled-$Z$ at $p=1$, conjugating the $p=0$ relation by
+    $U_{\mathrm{unshift}}(U_2(0))$ gives
+    \begin{align}
+        V_{\mathrm{shift}}(V(0))\,U_{\mathrm{unshift}}(U_1(0)U_2(0))
+         & =V_{\mathrm{shift}}(\Id)\,U_{\mathrm{unshift}}(\Id)
+    \end{align}
+    for all $N\geq1$, so
+    Lemma~\ref{lem:mpu_conjugation_even_rank_pointwise_standard_form_iff}
+    forces $\det(V(0))=1$. At $p=1$, left-multiplying by
+    $U_{\mathrm{unshift}}(U_2(1)^\dagger)=U_{\mathrm{unshift}}(P\otimes Q)U_{\mathrm{unshift}}(D)$,
+    commuting the diagonal layer $U_{\mathrm{unshift}}(D)$ past
+    $V_{\mathrm{shift}}(\mathrm{CZ})$, and rewriting
+    $U_{\mathrm{unshift}}(P\otimes Q)=V_{\mathrm{shift}}(Q\otimes P)$ yields
+    \begin{align}
+        V_{\mathrm{shift}}(V(1))\,U_{\mathrm{unshift}}(U_1(1))
+         & =V_{\mathrm{shift}}((Q\otimes P)\mathrm{CZ})\,
+        U_{\mathrm{unshift}}(D\mathrm{CZ})
+    \end{align}
+    for all $N\geq1$. Applying
+    Lemma~\ref{lem:mpu_conjugation_even_rank_pointwise_standard_form_iff} gives
+    $\det(V(1))=\det(Q)^2\det(P)^2\det(\mathrm{CZ})=-1$. Because
+    $p\mapsto\operatorname{Re}(\det(V(p)))$ is continuous on $[0,1]$ and takes
+    values in $\{1,-1\}$, the intermediate value theorem yields a
+    contradiction. Specializing to $U_2(p)=A(p)\otimes B(p)$ with $P=A(1)^\dagger$,
+    $Q=B(1)^\dagger$, and $D=\Id$ gives the single-spin corollary.
+\end{proof}
+
 \begin{lemma}[Strict conjugation equivalence for even source ranks, the ``if'' direction]
     \label{thm:mpu_conjugation_even_rank_if}
     \lean{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_eq_of_even,

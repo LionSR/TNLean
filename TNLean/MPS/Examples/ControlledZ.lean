@@ -14,6 +14,7 @@ import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedPhaseObstruction
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
 import TNLean.MPS.Examples.ControlledZ.ControlledZGauging
+import TNLean.MPS.Examples.ControlledZ.ControlledZNotOnSiteObstruction
 import TNLean.MPS.Examples.ControlledZ.ControlledZPathObstruction
 import TNLean.MPS.Examples.ControlledZ.ControlledZPhaseSeparation
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge

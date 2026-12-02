@@ -17,15 +17,17 @@
 \end{lemma}
 
 \begin{proof}
-    \uses{lem:mpu_conjugation_example_gate_invariants,conjphs,prop:conjsym-strict-equiv,lem:mpu_conjugation_odd_rank_two_phases}
+    \uses{lem:mpu_conjugation_example_gate_invariants,conjphs,prop:conjsym-strict-equiv,lem:mpu_conjugation_odd_rank_two_phases,lem:mpu_conjugation_even_rank_eight_phases_pointwise_standard_form}
     The gates generate conjugation-invariant MPUs with the case and
     determinants recorded in
     Lemma~\ref{lem:mpu_conjugation_example_gate_invariants}. When one rank is
     odd, the statement is
     Lemma~\ref{lem:mpu_conjugation_odd_rank_two_phases}. When both are even,
-    distinguishing the four classes in each case needs the ``only if''
-    direction of Theorem~\ref{prop:conjsym-strict-equiv}, which remains open;
-    this half of the example waits on it.
+    the eight classes are realized, separated, and exhaustive on the
+    pointwise-standard-form locus by
+    Lemma~\ref{lem:mpu_conjugation_even_rank_eight_phases_pointwise_standard_form},
+    while unrestricted separation waits on the open ``only if'' direction of
+    Theorem~\ref{prop:conjsym-strict-equiv}.
 \end{proof}
 
 \begin{lemma}[The two phases under conjugation when one rank is odd]
@@ -55,6 +57,49 @@
     $\varepsilon=\pm1$
     (Lemma~\ref{lem:mpu_conjugation_one_site_determinant}), so $\det(uv)=\pm1$, and
     Theorem~\ref{conjphs} places it in one of the two classes.
+\end{proof}
+
+\begin{lemma}[The eight phases under conjugation at even ranks on the pointwise-standard-form locus]
+    \label{lem:mpu_conjugation_even_rank_eight_phases_pointwise_standard_form}
+    \lean{MPOTensor.conjugation_evenRank_eight_phases_pointwiseStandardForm}
+    \leanok
+    \discussion{7019}
+    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,cor:sympl-to-orthogonal,thm:mpu_standard_form_canonical_representative}
+    Suppose $\ell$ and $r$ are positive and even, and fix an identification of
+    $\mathbb C^\ell\otimes\mathbb C^r$ with $\mathbb C^d\otimes\mathbb C^d$.
+    Then there exist eight canonical-form conjugation-invariant tensors on
+    pairs of sites, four in the orthogonal normal form of Lemma~\ref{corconj}
+    and four in the symplectic normal form, that are pairwise inequivalent
+    under strict conjugation equivalence on the pointwise-standard-form locus.
+    Every canonical-form conjugation-invariant tensor on pairs of sites
+    admitting a two-site standard form of ranks $(\ell,r)$ is strictly
+    equivalent on the pointwise-standard-form locus to a unique one of these
+    eight representatives. See
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    % Source context: paper_v2.tex 1845--1876.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,corconj,cor:sympl-to-orthogonal,thm:mpu_standard_form_canonical_representative,lem:mpu_conjugation_gate_path_determinants}
+    Let $u_\pm,v_\pm\in\{\Id,\operatorname{diag}(-1,1,\dots,1)\}$ in the chosen
+    identification, and let $R_{\ell,r}$ denote $\Id_{\ell r/4}\otimes R$ after
+    regrouping into even pairs, with $R$ as in
+    Lemma~\ref{cor:sympl-to-orthogonal}. The four orthogonal pairs
+    $(u_\pm,v_\pm)$ and four symplectic pairs
+    $(R_{\ell,r}u_\pm,v_\pm R_{r,\ell})$ yield eight canonical-form
+    conjugation-invariant tensors by
+    Lemma~\ref{thm:mpu_standard_form_canonical_representative}. Since
+    $\det(R_{\ell,r})\in\{\pm1\}$, the eight pairs exhaust the two normal-form
+    cases and all four determinant sign pairs $(\det u,\det v)\in\{\pm1\}^2$,
+    so Corollary~\ref{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv}
+    separates them pairwise. Any other canonical-form conjugation-invariant
+    tensor with a standard form of ranks $(\ell,r)$ can be gauge-transformed
+    into orthogonal or symplectic normal form by Lemma~\ref{corconj}, with
+    gate determinants in $\{\pm1\}$ by
+    Lemma~\ref{lem:mpu_conjugation_gate_path_determinants}, and therefore
+    matches a unique representative by
+    Corollary~\ref{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv}.
 \end{proof}
 
 \begin{lemma}[Invariants of the example gates under conjugation]
@@ -1780,10 +1825,14 @@
     Strict equivalence for $d\not\equiv2\pmod4$, stabilized equivalence for all
     $d>0$, and the nontriviality of $\widetilde U_1^{(N)}$ and
     $\widetilde U_2^{(N)}$ for $d\equiv2,3\pmod4$ are proved in
-    Lemma~\ref{lem:mpu_shift_u1_u2_conjugation_equiv}. The remaining claim that
-    $U_1^{(N)}$ and $U_2^{(N)}$ are not strictly equivalent at $d=4k+2$ rests
-    on the ``only if'' direction of Theorem~\ref{prop:conjsym-strict-equiv},
-    which remains open; see \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    Lemma~\ref{lem:mpu_shift_u1_u2_conjugation_equiv}. On the
+    pointwise-standard-form locus, the exact dichotomy $d\not\equiv2\pmod4$ and
+    the swap-pulled-back obstruction at $d=4k+2$ are proved in
+    Lemma~\ref{lem:mpu_shift_u1_u2_conjugation_pointwise_standard_form}. The
+    remaining unrestricted claim that $U_1^{(N)}$ and $U_2^{(N)}$ are not
+    strictly equivalent at $d=4k+2$ rests on the ``only if'' direction of
+    Theorem~\ref{prop:conjsym-strict-equiv}, which remains open; see
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
     % Source lines: paper_v2.tex 2158--2200.
 \end{lemma}
 
@@ -1877,6 +1926,58 @@
     $\det(\widetilde U_1^{(1)})=\det(\widetilde U_2^{(1)})=-1\neq1=\det(U_1^{(1)})$,
     so Lemma~\ref{lem:mpu_conjugation_one_site_determinant} rules out strict
     conjugation equivalence with $U_1$.
+\end{proof}
+
+\begin{lemma}[Pointwise-standard-form conjugation classification of $(\mathbb S,\Id)$ and $(\Id,\mathbb S)$]
+    \label{lem:mpu_shift_u1_u2_conjugation_pointwise_standard_form}
+    \lean{MPOTensor.swapStandardForm_strictlyEquivalentUnderSymmetryPointwiseStandardForm_iff,
+        MPOTensor.not_exists_conjugation_swapPointwiseStandardForm_path_u1_u2}
+    \leanok
+    \discussion{7019}
+    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,lem:mpu_conjugation_even_rank_pointwise_standard_form_iff,thm:mpu_conjugation_odd_rank_if}
+    Let $d>0$ and let $\mathbb S$ be the swap operator on $\C^d\otimes\C^d$.
+    \begin{enumerate}
+        \item Two canonical-form tensors on pairs of $d$-dimensional sites
+              carrying the real two-site standard forms $(\mathbb S,\Id)$ and
+              $(\Id,\mathbb S)$ are strictly equivalent under conjugation on
+              the pointwise-standard-form locus if and only if
+              $d\not\equiv2\pmod4$.
+        \item When $d\equiv2\pmod4$, let $\gamma(p)$, $p\in[0,1]$, be any
+              continuous conjugation-invariant path of tensors on pairs of
+              $d$-dimensional sites such that $U^{(N)}(\gamma(0))=\Id$ and
+              $\mathbb S^{\otimes N}U^{(N)}(\gamma(1))$ equals the standard
+              form $(\Id,\mathbb S)$ for every $N\geq1$. Then there exists
+              $p\in(0,1)$ at which the sitewise-swap pullback
+              $\mathbb S\cdot\gamma(p)$ does not belong to the
+              pointwise-standard-form locus.
+    \end{enumerate}
+    See \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    % Source context: paper_v2.tex 2158--2200.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,lem:mpu_conjugation_even_rank_pointwise_standard_form_iff,lem:mpu_symmetry_path_criterion_pointwise_standard_form,lem:mpu_swap_matrix_det,thm:mpu_conjugation_odd_rank_if}
+    If $d$ is even, both $(\mathbb S,\Id)$ and $(\Id,\mathbb S)$ lie in
+    Case~I, and $\det(\mathbb S)=(-1)^{d(d-1)/2}$ equals $1$ for
+    $d\equiv0\pmod4$ and $-1$ for $d\equiv2\pmod4$. Thus
+    Corollary~\ref{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv}
+    yields equivalence on the pointwise-standard-form locus precisely when
+    $d\equiv0\pmod4$. If $d$ is odd, then
+    $\det(\mathbb S\cdot\Id)=\det(\Id\cdot\mathbb S)$, so
+    Lemma~\ref{thm:mpu_conjugation_odd_rank_if} supplies a continuous path of
+    real gates, which by
+    Lemma~\ref{lem:mpu_symmetry_path_criterion_pointwise_standard_form} yields
+    strict equivalence on the pointwise-standard-form locus.
+
+    For the second statement at $d\equiv2\pmod4$, multiplying $\gamma(p)$ on
+    the left by the real sitewise swap $\mathbb S$ preserves continuity and
+    conjugation invariance, sends $U^{(N)}(\gamma(0))=\Id$ to the standard form
+    $(\mathbb S,\Id)$, and matches $(\Id,\mathbb S)$ at $p=1$. Because
+    $\det(\mathbb S)=-1\neq1=\det(\Id)$,
+    Lemma~\ref{lem:mpu_conjugation_even_rank_pointwise_standard_form_iff}
+    produces $p\in(0,1)$ at which $\mathbb S\cdot\gamma(p)$ leaves the
+    pointwise-standard-form locus.
 \end{proof}
 
 \begin{definition}[Two-species ancilla configurations]

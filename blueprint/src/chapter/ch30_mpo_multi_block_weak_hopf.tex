@@ -17,11 +17,19 @@ simultaneous spanning of $\{M_a\}$ from endpoint normality and single-endpoint
 separation alone, and Theorem~\ref{thm:mpo_mixed_multi_block_weak_hopf} with
 Corollary~\ref{cor:mpo_mixed_multi_block_weak_hopf_parent} deduce the unblocked
 active-space weak-Hopf realization and completed enlarged gapped parent path
-for all $r\ge 1$. This removes the simultaneous one-site spanning restriction
-recorded in~\cite{gap:glm23_mixed_weak_hopf_realization}, following the
-finite-length spanning framework of~\cite[lines~317--345]{Cirac2016MPDO_arXiv},
-the pre-bialgebra duality of~\cite{Molnar2022MPOAlgebrasI}, and the mixed
-interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
+for all $r\ge 1$. In addition,
+Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates},
+Theorem~\ref{thm:mpo_mixed_active_bns_weak_hopf}, and
+Corollary~\ref{cor:mpo_mixed_multi_block_bns_weak_hopf} upgrade the dual
+boundary algebras of these active mixed-path realizations from the minimal
+integral normalization to the full Böhm--Nill--Szlachányi $C^*$-weak-Hopf
+algebra axioms, including strict non-unitality
+$\Delta_H(1_H)\neq 1_H\otimes 1_H$. This removes the simultaneous one-site
+spanning restriction recorded in~\cite{gap:glm23_mixed_weak_hopf_realization},
+following the finite-length spanning framework
+of~\cite[lines~317--345]{Cirac2016MPDO_arXiv}, the pre-bialgebra duality
+of~\cite{Molnar2022MPOAlgebrasI}, and the mixed interpolation
+of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 
 \begin{lemma}[Generalized word counit and boundary star involution from finite-length spanning]
     \label{lem:mpo_word_counit_prebialgebra}
@@ -605,4 +613,254 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     gap. Commutation with each individual label operator $a$ follows from
     equality with the enlarged mixed interaction together with
     Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation}.
+\end{proof}
+
+\begin{definition}[Weak-Hopf algebra axioms, endpoint sector projectors, and blocked-word sector isometries]
+    \label{def:mpo_mixed_bns_weak_hopf_predicates}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.IsWeakUnitComul,
+        MPSTensor.MPOSymmetry.IsWeakCounitMul,
+        MPSTensor.MPOSymmetry.IsBNSWeakHopfData,
+        MPSTensor.MPOSymmetry.mixedSectorProj,
+        MPSTensor.MPOSymmetry.IsMixedWordRowIsometry,
+        MPSTensor.MPOSymmetry.IsMixedWordColIsometry}
+    \uses{def:mpo_prebialgebra_dual,def:mpo_dual_antipode_counits,def:mpo_dual_triple_maps,lem:mpo_mixed_chain_compatibility}
+    Let $B$ be a finite-dimensional complex pre-bialgebra with boundary star
+    involution $\sigma$ and dual convolution pre-bialgebra $H=B^*$.
+    \begin{enumerate}
+        \item The dual $H$ satisfies the \emph{weak-unit comultiplication laws}
+              if both
+              \begin{align}
+                  (\Delta_H(1_H)\otimes 1_H)(1_H\otimes\Delta_H(1_H)) & =\Delta_H^{(2)}(1_H),
+                  \label{eq:mpo_mb_bns_weak_unit_left}                                        \\
+                  (1_H\otimes\Delta_H(1_H))(\Delta_H(1_H)\otimes 1_H) & =\Delta_H^{(2)}(1_H)
+                  \label{eq:mpo_mb_bns_weak_unit_right}
+              \end{align}
+              hold in $(H\otimes H)\otimes H$.
+        \item The dual $H$ satisfies the \emph{weak-counit multiplication laws}
+              if for all $f,g,h\in H$,
+              \begin{align}
+                  \sum\varepsilon_H(fg_{(1)})\varepsilon_H(g_{(2)}h) & =\varepsilon_H(fgh),
+                  \label{eq:mpo_mb_bns_weak_counit_left}                                    \\
+                  \sum\varepsilon_H(fg_{(2)})\varepsilon_H(g_{(1)}h) & =\varepsilon_H(fgh).
+                  \label{eq:mpo_mb_bns_weak_counit_right}
+              \end{align}
+        \item A linear endomorphism $T:H\to H$ and functional $\Omega\in H$
+              satisfy the \emph{Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms
+                  with strict non-unitality} on $H$ if
+              (\ref{eq:mpo_mb_bns_weak_unit_left})--(\ref{eq:mpo_mb_bns_weak_counit_right})
+              hold, $\Delta_H(1_H)\neq 1_H\otimes 1_H$, $H$ satisfies
+              $C^*$-positivity ($f^*f=0\implies f=0$ for all $f\in H$), $T$ is
+              an involutive $*$-commuting algebra and coalgebra
+              anti-homomorphism obeying $T(1_H)=1_H$ and
+              $\varepsilon_H\circ T=\varepsilon_H$, $T$ satisfies the three
+              weak-Hopf antipode identities
+              \begin{align}
+                  m_H\circ(\id_H\otimes T)\circ\Delta_H                     & =\varepsilon_t,
+                  \label{eq:mpo_mb_bns_antipode_1}                                            \\
+                  m_H\circ(T\otimes\id_H)\circ\Delta_H                      & =\varepsilon_s,
+                  \label{eq:mpo_mb_bns_antipode_2}                                            \\
+                  m_H^{(3)}\circ(T\otimes\id_H\otimes T)\circ\Delta_H^{(2)} & =T,
+                  \label{eq:mpo_mb_bns_antipode_3}
+              \end{align}
+              and $\Omega$ satisfies both integral normalization laws
+              $m_H((\id_H\otimes T)\Delta_H(\Omega))=1_H$ and
+              $m_H((T\otimes\id_H)\Delta_H(\Omega))=1_H$.
+        \item For endpoint bond dimensions $\chi_0,\chi_1:\Fin{r}\to\N$, the
+              \emph{endpoint sector projectors} $P_0,P_1$ are the blockwise
+              orthogonal projections in
+              $\bigoplus_{a=0}^{r-1}M_{\chi_0(a)+\chi_1(a)}(\C)$ onto the
+              $\C^{\chi_0(a)}$ and $\C^{\chi_1(a)}$ direct summands,
+              respectively.
+        \item For $L>0$, blockwise matrices $P_0,P_1$, and word-indexed
+              operator families $\{T_a^{(u,v)}\}_{a=0}^{r-1}$ on the active
+              physical alphabet $\Fin{(D_0+D_1)^2}$, the family satisfies
+              \emph{blocked-word sector row-isometry} or \emph{blocked-word
+                  sector column-isometry} at length $L$ if, respectively,
+              \begin{align}
+                  \sum_{w}T_a^{(u,w)}(T_a^{(v,w)})^\dagger  & =\begin{cases}
+                                                                   (P_{\mathrm{side}_L(u_0)})_a, & u=v\text{ and }u\text{ is compatible}, \\
+                                                                   0,                            & \text{otherwise},
+                                                               \end{cases}
+                  \label{eq:mpo_mb_word_row_isometry}                                                                                                                              \\
+                  \sum_{w}(T_a^{(w,u)})^\dagger T_a^{(w,v)} & =\begin{cases}
+                                                                   (P_{\mathrm{side}_R(u_{L-1})})_a, & u=v\text{ and }u\text{ is compatible}, \\
+                                                                   0,                                & \text{otherwise},
+                                                               \end{cases}
+                  \label{eq:mpo_mb_word_col_isometry}
+              \end{align}
+              for every $a\in\Fin{r}$ and all length-$L$ words $u,v$.
+    \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms for active mixed-path realizations]
+    \label{thm:mpo_mixed_active_bns_weak_hopf}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakUnit_comul,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.comul_one_ne_tmul,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakCounit_mul_of_completeFusion,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakCounit_mul_of_fusionDim_eq,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.pullThrough_and_integral_unconditional,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.pullThrough_star_involutive_and_mul,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.thirdAntipode_of_isMixedWordColIsometry,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.dualGauge_unitaryBondGauge,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfAxioms}
+    \uses{def:mpo_mixed_bns_weak_hopf_predicates,thm:mpo_mixed_multiplicity_weak_hopf,lem:mpo_dual_weak_hopf_axioms,lem:mpo_dual_antipode_duality,lem:mpo_mixed_chain_compatibility}
+    Under the hypotheses of Theorem~\ref{thm:mpo_mixed_multiplicity_weak_hopf},
+    let $H=B^*$ be the dual boundary pre-bialgebra with candidate antipode
+    $T=S^*$ (for $S(X)=\sigma(X)^\dagger$), unit-block trace integral
+    $\Omega(X)=\tr(X_{e_0})$, and spanning length $L>0$.
+    \begin{enumerate}
+        \item \emph{Unconditional weak-unit laws and strict non-unitality.} The
+              dual algebra $H$ satisfies both weak-unit comultiplication laws
+              (\ref{eq:mpo_mb_bns_weak_unit_left})--(\ref{eq:mpo_mb_bns_weak_unit_right})
+              and strict non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$.
+        \item \emph{Unconditional antipode and integral identities.} Without
+              additional assumptions, $T$ is a coalgebra anti-homomorphism
+              obeying $\varepsilon_H\circ T=\varepsilon_H$, $T(1_H)=1_H$, and
+              $(*\circ T)^2=\id_H$, while $\Omega$ is cocommutative and
+              satisfies both right and left integral convolution identities
+              $m_H((\id_H\otimes T)\Delta_H(\Omega))=1_H$ and
+              $m_H((T\otimes\id_H)\Delta_H(\Omega))=1_H$.
+        \item \emph{Weak-counit multiplication laws.} If both endpoint fusion
+              decompositions are complete,
+              $\sum_{c,\mu}W_p^{(a,b;c,\mu)}V_p^{(a,b;c,\mu)}=I_{\chi_p(a)\chi_p(b)}$
+              for $p\in\{0,1\}$ and all $a,b\in\Fin{r}$ (automatic whenever
+              $\sum_{c}N_{ab}^c\chi_p(c)=\chi_p(a)\chi_p(b)$), then $H$
+              satisfies both weak-counit multiplication laws
+              (\ref{eq:mpo_mb_bns_weak_counit_left})--(\ref{eq:mpo_mb_bns_weak_counit_right}).
+        \item \emph{Involutive $*$-commuting algebra anti-homomorphism.} If
+              there exist unitary bond gauges $U_a$ ($U_a^\dagger U_a=I$)
+              satisfying
+              $M_a^{\dagger_{\mathrm{phys}}}=U_a M_{\bar a} U_a^\dagger$ (in
+              particular, whenever the endpoint bond similarities in the
+              dual-endpoint gauge satisfy $H_p^{(a)}=(G_p^{(a)})^\dagger$ and
+              the coupling phase $c_a$ has unit modulus) and both endpoint
+              fusion decompositions are isometric
+              ($V_p^{(a,b;c,\mu)}=(W_p^{(a,b;c,\mu)})^\dagger$), then
+              $T^2=\id_H$, $T(f^*)=T(f)^*$, and $T(fg)=T(g)T(f)$ for all
+              $f,g\in H$.
+        \item \emph{Third antipode axiom.} If the length-$L$ blocked active
+              mixed family $\{M_a^{[L]}\}$ satisfies blocked-word sector
+              column-isometry~(\ref{eq:mpo_mb_word_col_isometry}), then $T$
+              satisfies the third antipode
+              identity~(\ref{eq:mpo_mb_bns_antipode_3}).
+        \item \emph{Full $C^*$-weak-Hopf algebra axioms.} Combining complete
+              isometric endpoint fusion, unitary bond gauges $U_a$, and both
+              blocked-word sector row-isometry~(\ref{eq:mpo_mb_word_row_isometry})
+              and column-isometry~(\ref{eq:mpo_mb_word_col_isometry}) at length
+              $L$ establishes all Böhm--Nill--Szlachányi $C^*$-weak-Hopf
+              algebra axioms of
+              Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates}(3) for
+              $(H,T,\Omega)$~\cite{gap:glm23_mixed_weak_hopf_realization}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_mixed_bns_weak_hopf_predicates,thm:mpo_mixed_multiplicity_weak_hopf,lem:mpo_dual_weak_hopf_axioms,lem:mpo_dual_antipode_duality,lem:mpo_mixed_chain_compatibility}
+    Let $J$ denote the all-ones $2\times 2$ matrix on the unit block $e_0$, so
+    $\varepsilon_B(X)=\tr(JX_{e_0})$. Because every nonzero word letter on
+    $e_0$ is a single matrix unit $E_{\alpha\beta}$ by
+    (\ref{eq:mpo_mb_unit_block_word}), cyclicity of the trace yields the
+    rank-one factorization
+    $\tr(JXE_{\alpha\beta})\tr(JE_{\alpha\beta}Z)=\tr(JXE_{\alpha\beta}Z)$ for
+    all $2\times 2$ matrices $X,Z$, which proves both dual weak-counit
+    identities on spanning letters and hence
+    (\ref{eq:mpo_mb_bns_weak_unit_left})--(\ref{eq:mpo_mb_bns_weak_unit_right})
+    by Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(2). On the unit block,
+    $(P_0)_{e_0}=E_{00}$ and $(P_1)_{e_0}=E_{11}$ satisfy $P_0P_1=0$ while
+    $\varepsilon_B(P_0)=\varepsilon_B(P_1)=1$, so
+    Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(5) gives
+    $\Delta_H(1_H)\neq 1_H\otimes 1_H$, proving~(1).
+
+    For~(2), $S(X)=\sigma(X)^\dagger$ is a unital algebra anti-homomorphism on
+    $B$, so Lemma~\ref{lem:mpo_dual_antipode_duality} yields the coalgebra
+    anti-homomorphism and counit-preservation laws; checking
+    $\varepsilon_B(S(T^{(u,v)}))=\varepsilon_B(T^{(u,v)})$ on unit-block matrix
+    units gives $T(1_H)=1_H$, while involutivity of $\sigma$ and conjugate
+    transposition gives $(*\circ T)^2=\id_H$. Trace cyclicity on $e_0$ implies
+    cocommutativity of $\Omega$, and the unit-block matrix-unit
+    formula~(\ref{eq:mpo_mb_unit_block_word}) gives both row and column trace
+    identities on $e_0$, yielding the right and left integral convolution laws.
+
+    For~(3), when the endpoint fusion maps are complete (automatic when
+    $\sum_c N_{ab}^c\chi_p(c)=\chi_p(a)\chi_p(b)$, since a square left-invertible
+    matrix is right-invertible), the blockwise mixed coproduct satisfies
+    $\Delta_B(P_s)=P_s\otimes P_s$ for $s\in\{0,1\}$ and hence
+    $\Delta_B(1_B)=P_0\otimes P_0+P_1\otimes P_1$; applying
+    Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(3) yields
+    (\ref{eq:mpo_mb_bns_weak_counit_left})--(\ref{eq:mpo_mb_bns_weak_counit_right}).
+
+    For~(4), unitary bond gauges $U_a$ propagate to length-$L$ blocked words by
+    induction on $L$, showing that $\sigma$ acts on every block by entrywise
+    conjugation conjugated by $\overline{U_a}$ and therefore commutes with the
+    blockwise adjoint $X\mapsto X^\dagger$; Lemma~\ref{lem:mpo_dual_antipode_duality}
+    then gives $T^2=\id_H$ and $T(f^*)=T(f)^*$. When $H_p^{(a)}=(G_p^{(a)})^\dagger$
+    and $|c_a|=1$, the combined mixed bond gauge is directly unitary. Isometric
+    endpoint fusion implies $V_{ab}=W_{ab}^\dagger$ on the mixed fusion maps,
+    making $S$ a coalgebra anti-homomorphism and therefore $T$ an algebra
+    anti-homomorphism.
+
+    For~(5), evaluating $m_B^{(3)}\circ(S\otimes\id_B\otimes S)\circ\Delta_B^{(2)}$
+    on a spanning word letter $T^{(u,v)}$ produces
+    $\sum_{w_2}(\sum_{w_1}(M_a^{(w_1,u)})^\dagger M_a^{(w_1,w_2)})(M_a^{(v,w_2)})^\dagger$
+    on each block $a$. By column-isometry~(\ref{eq:mpo_mb_word_col_isometry}),
+    for incompatible $u$ we obtain
+    $\sum_w (M_a^{(w,u)})^\dagger M_a^{(w,u)}=0$, whence positivity implies
+    $M_a^{(v,u)}=0$ for every $v$; for compatible $u$ with right sector
+    $s=\mathrm{side}_R(u_{L-1})$, expanding
+    $\sum_w (M_a^{(w,u)}(I-(P_s)_a))^\dagger (M_a^{(w,u)}(I-(P_s)_a))=0$ via
+    (\ref{eq:mpo_mb_word_col_isometry}) and $(P_s)_a^2=(P_s)_a=(P_s)_a^\dagger$
+    forces $M_a^{(v,u)}(P_s)_a=M_a^{(v,u)}$ and hence
+    $(P_s)_a (M_a^{(v,u)})^\dagger=(M_a^{(v,u)})^\dagger$. Applying
+    Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(4) establishes
+    (\ref{eq:mpo_mb_bns_antipode_3}).
+
+    Finally, for~(6), $C^*$-positivity on $H$ holds unconditionally: for any
+    $f\in H$ with $f^*f=0$ and any length-$L$ word $v$, evaluating on the
+    diagonal spanning letter $T^{(v,v)}$ via
+    $\Delta_B(T^{(v,v)})=\sum_w T^{(v,w)}\otimes T^{(w,v)}$ and
+    $\sigma(T^{(v,w)})=T^{(w,v)}$ yields
+    $0=(f^*f)(T^{(v,v)})=\sum_w|f(T^{(w,v)})|^2$, so $f(T^{(w,v)})=0$ for all
+    $w,v$ and therefore $f=0$. Next, $\Delta_B(1_B)=P_0\otimes P_0+P_1\otimes P_1$
+    identifies $\varepsilon_t(T^{(u,v)})$ and $\varepsilon_s(T^{(u,v)})$ with
+    $\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}P_{\mathrm{side}_L(u_0)}$ and
+    $\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}P_{\mathrm{side}_R(u_{L-1})}$,
+    matching (\ref{eq:mpo_mb_word_row_isometry}) and
+    (\ref{eq:mpo_mb_word_col_isometry}) to give
+    (\ref{eq:mpo_mb_bns_antipode_1})--(\ref{eq:mpo_mb_bns_antipode_2}) via
+    Lemma~\ref{lem:mpo_dual_antipode_duality}; combining with (1)--(5) yields
+    the full Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms.
+\end{proof}
+
+\begin{corollary}[Multiplicity-one Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms]
+    \label{cor:mpo_mixed_multi_block_bns_weak_hopf}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakUnit_comul,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.comul_one_ne_tmul,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakCounit_mul_of_completeFusion,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakHopfAxioms}
+    \uses{def:mpo_mixed_bns_weak_hopf_predicates,thm:mpo_mixed_active_bns_weak_hopf,thm:mpo_mixed_multi_block_weak_hopf}
+    Under the multiplicity-one hypotheses of
+    Theorem~\ref{thm:mpo_mixed_multi_block_weak_hopf}, the dual boundary
+    algebra $H=B^*$ satisfies unconditionally both weak-unit comultiplication
+    laws (\ref{eq:mpo_mb_bns_weak_unit_left})--(\ref{eq:mpo_mb_bns_weak_unit_right})
+    and strict non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$; under complete
+    endpoint fusion it satisfies both weak-counit multiplication laws
+    (\ref{eq:mpo_mb_bns_weak_counit_left})--(\ref{eq:mpo_mb_bns_weak_counit_right});
+    and under complete isometric endpoint fusion, unitary bond gauges, and
+    blocked-word sector row- and column-isometry at the spanning length $L>0$,
+    $(H,T,\Omega)$ satisfies all Böhm--Nill--Szlachányi $C^*$-weak-Hopf
+    algebra axioms of
+    Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates}(3)~\cite{gap:glm23_mixed_weak_hopf_realization}.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_mixed_active_bns_weak_hopf,thm:mpo_mixed_multi_block_weak_hopf}
+    The multiplicity-one blocked fusion family and boundary star involution of
+    Theorem~\ref{thm:mpo_mixed_multi_block_weak_hopf} share the same unit-block
+    matrix-unit formula~(\ref{eq:mpo_mb_unit_block_word}), endpoint sector
+    projectors, and word-level boundary star action as in
+    Theorem~\ref{thm:mpo_mixed_active_bns_weak_hopf}, so the same proof yields
+    every claim.
 \end{proof}

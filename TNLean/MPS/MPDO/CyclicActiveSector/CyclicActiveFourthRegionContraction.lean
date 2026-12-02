@@ -14,6 +14,27 @@ This file evaluates the contraction over an arbitrary nonempty discarded
 suffix in retained open-edge coordinates. It also records the three-site
 specialization used for cyclic-active sectors.
 
+**Local fix (adjacent marginal comparison):** The arbitrary-length suffix
+contraction and marginal block formula (`suffixSectorContraction`,
+`reindex_reducedBlockState_add_eq_suffixSectorContraction`) together with
+their three-site specializations (`threeSuffixSectorContraction`,
+`reindex_reducedBlockState_add_three_eq_threeSuffixSectorContraction`, and
+`sectorCoordinateTensor_reducedBlockState_add_three_eq_succ_of_isSourceZCL`)
+simultaneously support the adjacent source-marginal comparison and the
+additional three-suffix marginal replacement used to expose the two-step
+coefficient. See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
+
+**Scope restriction (cyclic-active restriction):** The retained-word and
+three-suffix definitions (`IsCyclicActiveRetainedWord`,
+`cyclicActiveRetainedWord`, `activeThreeSectorWord` with its entry lemmas
+`activeThreeSectorWord_zero`, `activeThreeSectorWord_one`,
+`activeThreeSectorWord_two`) and the three-suffix contraction
+`sum_threeSuffixFiber_cyclicNeighboringProduct_active` restrict sector words
+to `F.CyclicActiveSector` rather than ranging over all source sectors. The
+general suffix-fiber contraction `sum_suffixFiber_cyclicNeighboringProduct`
+holds unconditionally for arbitrary sector words over `Fin F.sectorCount`.
+See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
+
 ## Reference
 
 * arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1606--1617.
@@ -321,12 +342,7 @@ private theorem suffixContraction_rightBoundary_neighboring_entry
 neighboring product, summing over all discarded sector labels and fibers.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Local fix (adjacent marginal comparison):** The source argument uses
-adjacent suffix lengths; the length-three specialization is later restricted
-to cyclic-active sector labels. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 noncomputable def suffixSectorContraction
     (F : PhysicalSectorFactorization K) (R : ℕ) [NeZero R] {L : ℕ}
     (k : Fin L → Fin F.sectorCount) :
@@ -342,11 +358,7 @@ noncomputable def suffixSectorContraction
 cyclic neighboring product, summing over all three discarded sector labels.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The suffix sum is later restricted
-to cyclic-active sector labels, producing the restricted two-step
-coefficient. See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 noncomputable abbrev threeSuffixSectorContraction
     (F : PhysicalSectorFactorization K) {L : ℕ}
     (k : Fin L → Fin F.sectorCount) :
@@ -452,11 +464,7 @@ private theorem sum_threeSuffixFiber_cyclicNeighboringProduct
 lies on a positive-length directed cycle.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The source sum is represented on
-the sectors occurring in nonzero cyclic products. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 def IsCyclicActiveRetainedWord
     (F : PhysicalSectorFactorization K) {n : ℕ}
     (k : Fin (n + 1) → Fin F.sectorCount) : Prop :=
@@ -466,11 +474,7 @@ def IsCyclicActiveRetainedWord
 subtype.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** This word belongs to the restricted
-sector set used in the fourth-region formula. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 def cyclicActiveRetainedWord
     (F : PhysicalSectorFactorization K) {n : ℕ}
     {k : Fin (n + 1) → Fin F.sectorCount}
@@ -485,12 +489,7 @@ discarding a suffix of arbitrary length is the direct sum of the corresponding
 suffix contractions of the cyclic neighboring products.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Local fix (adjacent marginal comparison):** The arbitrary suffix length
-simultaneously covers the adjacent source marginals and the later
-three-suffix cyclic-active restriction. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem reindex_reducedBlockState_add_eq_suffixSectorContraction
     (F : PhysicalSectorFactorization K) (L R : ℕ) [NeZero R] :
     Matrix.reindex (F.sectorCoordinateChainEquiv L)
@@ -588,11 +587,7 @@ discarding three suffix sites is the direct sum of the corresponding
 three-suffix contractions of the cyclic neighboring products.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The direct sum is subsequently
-reduced to retained cyclic-active sector words. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem reindex_reducedBlockState_add_three_eq_threeSuffixSectorContraction
     (F : PhysicalSectorFactorization K) (L : ℕ) :
     Matrix.reindex (F.sectorCoordinateChainEquiv L)
@@ -606,11 +601,7 @@ theorem reindex_reducedBlockState_add_three_eq_threeSuffixSectorContraction
 isometry defining the sector-coordinate tensor.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** This replacement supplies the
-extra marginal step used before restricting the sector sum. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem sectorCoordinateTensor_reducedBlockState_add_three_eq_succ_of_isSourceZCL
     (F : PhysicalSectorFactorization K) (hZCL : IsSourceZCL K) (L : ℕ) :
     F.sectorCoordinateTensor.reducedBlockState (L + 3) L (by omega) =
@@ -625,11 +616,7 @@ theorem sectorCoordinateTensor_reducedBlockState_add_three_eq_succ_of_isSourceZC
 /-- The three-site sector word determined by three cyclic-active sectors.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The word ranges over the restricted
-cyclic-active sector set. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 def activeThreeSectorWord
     (F : PhysicalSectorFactorization K)
     (q r h : F.CyclicActiveSector) : Fin 3 → Fin F.sectorCount :=
@@ -638,11 +625,7 @@ def activeThreeSectorWord
 /-- The first entry of the cyclic-active three-site word.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** This projection identifies the
-first sector of the restricted suffix. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 @[simp] theorem activeThreeSectorWord_zero
     (F : PhysicalSectorFactorization K) (q r h : F.CyclicActiveSector) :
     F.activeThreeSectorWord q r h 0 = q := by
@@ -651,11 +634,7 @@ first sector of the restricted suffix. See
 /-- The second entry of the cyclic-active three-site word.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** This projection identifies the
-middle sector of the restricted suffix. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 @[simp] theorem activeThreeSectorWord_one
     (F : PhysicalSectorFactorization K) (q r h : F.CyclicActiveSector) :
     F.activeThreeSectorWord q r h 1 = r := by
@@ -664,11 +643,7 @@ middle sector of the restricted suffix. See
 /-- The third entry of the cyclic-active three-site word.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** This projection identifies the
-last sector of the restricted suffix. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 @[simp] theorem activeThreeSectorWord_two
     (F : PhysicalSectorFactorization K) (q r h : F.CyclicActiveSector) :
     F.activeThreeSectorWord q r h 2 = h := by
@@ -677,11 +652,7 @@ last sector of the restricted suffix. See
 /-- Contract a three-site suffix whose sector labels are cyclic-active.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The contraction is evaluated only
-on the sectors surviving cyclic-active deletion. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem sum_threeSuffixFiber_cyclicNeighboringProduct_active
     (F : PhysicalSectorFactorization K) {n : ℕ}
     (k : Fin (n + 1) → Fin F.sectorCount)

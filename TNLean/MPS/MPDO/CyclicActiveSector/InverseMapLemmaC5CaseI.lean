@@ -17,9 +17,23 @@ witnesses. Literal zero correlation length and normality then give normalized
 rank-one coefficients. Extending these coefficients by zero gives the same
 factorization on every ambient Hayashi sector.
 
-**Scope restriction (normal Case I):** this module proves only the normal
-Case-I conclusion. It does not replace literal zero correlation length by a
-scale-invariant condition and does not pass to Case II. See
+**Scope restriction (normal Case I):** Every theorem in this module assumes
+injectivity, saturation of the area law, literal zero correlation length, and
+normality, proving only the normal Case-I conclusion. None replaces literal
+zero correlation length by a scale-invariant condition or passes to the
+coefficient-rescaled Case-II result. See
+<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
+
+**Local fix (inactive sectors):** In
+`exists_rephased_inverseMap_caseI_rank_one_coefficients_witnesses`,
+`exists_neighboringOperator_trace_rank_one_coefficients_of_isSAL_of_literal_ZCL`,
+and
+`exists_physicalSectorFactorization_rank_one_coefficients_of_isSAL_of_literal_ZCL`,
+incident vanishing and the ambient zero-weight extension on inactive sectors
+belong to the chosen zero-weight reparameterization and coherent rephasing
+rather than to the raw inverse-map factors; CPSV16 does not specify this
+inactive-sector convention. See
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex` and
 <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
 
 Source: arXiv:1606.00608, Appendix C.2, Case I, Lemmas C.4--C.5 and the
@@ -39,11 +53,6 @@ The returned factorization has normalized nonnegative Hayashi weights,
 positive semidefinite neighboring operators, normalized active rank-one
 coefficients, and zero neighboring operators whenever either incident sector
 has weight zero.
-
-**Local fix (inactive sectors):** incident vanishing belongs to the chosen
-zero-weight reparameterization and coherent rephasing, not to the raw
-inverse-map factors. See
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, Case I, Lemmas C.4--C.5, lines
 1374--1505. -/
@@ -88,11 +97,6 @@ The factorization, normalized nonnegative Hayashi weights, and all active-sector
 witnesses come from the same rephased inverse-map construction. The MPDO
 positivity used there is the one contained in `IsSAL K`.
 
-**Scope restriction (active Hayashi/Case I):** this is the normal Case-I
-active-sector conclusion of CPSV16 Appendix C.2. It does not assert the
-coefficient-rescaled Case-II result. See
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
-
 Source: arXiv:1606.00608, Appendix C.2, Case I, Lemmas C.4--C.5 and the
 corollary, lines 1374--1505. -/
 theorem exists_activeSectorTraceMatrix_rank_one_coefficients_of_isSAL_of_literal_ZCL
@@ -118,10 +122,6 @@ The same witness supplies normalized nonnegative Hayashi weights and positive
 semidefinite neighboring operators. Consequently
 $\operatorname{Re}\operatorname{tr}(\eta_{k,h})=a_kb_h$ for every pair of
 ambient sectors and $\sum_k a_kb_k=1$.
-
-**Scope restriction (normal Case I):** this theorem assumes literal zero
-correlation length and normality. It makes no Case-II or scale-invariant ZCL
-claim. See <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
 
 Source: arXiv:1606.00608, Appendix C.2, Case I, Lemmas C.4--C.5 and the
 corollary, lines 1374--1505. -/
@@ -188,15 +188,6 @@ theorem exists_neighboringOperator_trace_rank_one_coefficients_of_isSAL_of_liter
 neighboring operators whose complex traces form a normalized rank-one matrix.
 The factorization itself retains the source isometry, the sector equivalence,
 the left and right factor tensors, and the exact physical-slice factorization.
-
-**Local fix (inactive sectors):** the zero-weight extension belongs to the
-coherently rephased inverse-map witness; CPSV16 does not specify this
-inactive-sector convention. See <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
-
-**Scope restriction (normal Case I):** this theorem assumes injectivity, the
-saturation of the area law, literal zero correlation length, and normality. It makes no
-scale-invariant ZCL or Case-II claim. See
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf> for the precise paper boundary.
 
 Source: arXiv:1606.00608, Appendix C.2, the corollary after Lemma C.5, lines
 1503--1506. -/

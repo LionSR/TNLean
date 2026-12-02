@@ -118,8 +118,60 @@ The zero and one diagonal letters of the squared controlled-$Z$ generator
 are distinct idempotents, whereas reconstruction through the identity
 label would make them equal. Positive powers preserve this discrepancy.
 Thus changing the caps or merely blocking this fixed family cannot supply
-that closed-fusion premise. This leaves alternative symmetry embeddings
-open.
+that closed-fusion premise.
+
+This obstruction is in fact representation-independent and holds across every
+positive physical blocking length $L>0$ (including unblocked qubits $L=1$).
+On a ring of $4L$ qubits, the two four-block computational basis words
+$w_1=(1^L,1^L,0^L,0^L)$ and $w_2=(1^L,0^L,1^L,0^L)$ carry identical
+block-letter multisets (two copies of $1^L$ and two of $0^L$), so every
+fourfold tensor power $u^{\otimes 4}$ of a $2^L\times 2^L$ matrix assigns them
+identical diagonal entries $u_{1^L,1^L}^2 u_{0^L,0^L}^2$. Under the combined
+symmetry, however, $\prod_k Z_k$ acts by $((-1)^L)^2=1$ on both words while
+$\prod_k \mathrm{CZ}_{k,k+1}$ counts $2L-1$ adjacent $(1,1)$ bonds on $w_1$
+(eigenvalue $-1$) versus $2(L-1)$ on $w_2$ (eigenvalue $+1$). Consequently,
+for every $g=(g_1,g_2)\in\mathbb{Z}_2\times\mathbb{Z}_2$ with $g_2\ne 0$ and
+every $L>0$, the four-block periodic operator satisfies
+$O_g^{(4L)}\ne u^{\otimes 4}$ for every $2^L\times 2^L$ matrix $u$ (and
+likewise $O_g^{(4)}\ne u^{\otimes 4}$ on single qubits), so neither the
+combined family nor any $L$-site blocking is on-site. Because positive physical
+blocking preserves exact letterwise closed fusion, blocking to a common
+injectivity length upgrades the closed-fusion rigidity lemma of
+Ref.~\cite[lines~1211--1213]{GarreRubio2023MPOSym} from one-site injectivity
+to normality for every finite group: any normal closed-fusion matrix product
+operator family with $U_e=\Id$ has bond dimension one and is on-site. It
+follows that on single qubits ($d=2$) and on $L$-site blocks ($d=2^L$) for
+every $L>0$, no injective---and indeed no normal---closed-fusion matrix product
+operator family of $\mathbb{Z}_2\times\mathbb{Z}_2$ of arbitrary bond
+dimensions, and no arbitrary-boundary closed unweighted block sum of
+individually injective positive-dimensional blocks labelled by
+$\mathbb{Z}_2\times\mathbb{Z}_2$ (where the four-block diagonal values on
+$(0^L)^4$, $w_1$, and the single-excitation word rule out gauge-phase
+equivalence between distinct blocks), can realize the periodic operators of the
+combined controlled-$Z$ symmetry (or its $L$-site blocking). Thus no
+closed-fusion re-realization exists on the qubit chain or any of its blockings;
+only physical embeddings into strictly larger Hilbert spaces or relaxations of
+exact closed fusion remain outside this obstruction.\footnote{Formal
+    declarations:
+    \leanid{ControlledZGauging.blockConstWord},
+    \leanid{ControlledZGauging.mpo_combinedFamily_four_1100},
+    \leanid{ControlledZGauging.mpo_combinedFamily_four_1010},
+    \leanid{ControlledZGauging.mpo_combinedFamily_blockFin_four_1100},
+    \leanid{ControlledZGauging.mpo_combinedFamily_blockFin_four_1010},
+    \leanid{ControlledZGauging.mpo_combinedFamily_four_ne_piKronecker},
+    \leanid{ControlledZGauging.mpo_combinedFamily_blockFin_four_ne_piKronecker},
+    \leanid{ControlledZGauging.combinedFamily_not_isOnSite},
+    \leanid{ControlledZGauging.combinedFamily_blockFin_not_isOnSite},
+    \leanid{ControlledZGauging.isClosed_fusionDataBlockFin},
+    \leanid{ControlledZGauging.bondDim_eq_one_and_isOnSite_of_normal_closed_fusion},
+    \leanid{ControlledZGauging.not_exists_injective_closed_fusion_realizing_combinedFamily},
+    \leanid{ControlledZGauging.not_exists_injective_closed_fusion_realizing_combinedFamily_blockFin},
+    \leanid{ControlledZGauging.not_exists_normal_closed_fusion_realizing_combinedFamily},
+    \leanid{ControlledZGauging.not_exists_normal_closed_fusion_realizing_combinedFamily_blockFin},
+    \leanid{ControlledZGauging.not_exists_isBoundaryClosed_realizing_combinedFamily_blockFin},
+    and
+    \leanid{ControlledZGauging.not_exists_isBoundaryClosed_realizing_combinedFamily},
+    in \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZNotOnSiteObstruction}.}
 
 On the circuit side, the finite-depth circuit obstruction of
 Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} is now formalized for
@@ -327,7 +379,11 @@ unrestricted non-MPS gapped paths remain open.
 The exact normal combined family, its explicit reduction data, its
 reduction-independent relative action class, the fixed-bond continuous-cap
 path obstructions (including a common-bond-dimension spectator stabilization),
-the general split-index-to-$L$-symbol bridge of
+the non-onsite and closed-fusion embedding obstructions (independent of the
+tensor realization) across all positive blocking lengths (ruling out any normal
+closed-fusion realization and any arbitrary-boundary closed injective block sum
+on the qubit chain or any $L$-site blocking),
+the general split-index to $L$-symbol bridge of
 Ref.~\cite[Section~6.3]{Stephen2024SIMPS}, the pointwise-normal bounded-bond
 MPO-symmetric exact MPS ground-path invariance and blocking-invariant
 obstructions for arbitrary normal realizations of split-index symmetric states
@@ -338,10 +394,11 @@ formalized. The
 remaining step to close this gap is unrestricted physical gapped-path
 invariance without assuming an interior exact MPS ground-line realization:
 either by establishing a general gapped-path-to-MPS approximation converse,
-through the matrix product operator phase theorem of
-Ref.~\cite{GarreRubio2023MPOSym} (which requires constructing an alternative
-symmetry embedding satisfying arbitrary-boundary closed fusion, since the
-fixed combined family and its positive blockings fail exact closed fusion), or
+through a relaxed version of the matrix product operator phase theorem of
+Ref.~\cite{GarreRubio2023MPOSym} beyond exact closed fusion (or an embedding
+into a strictly larger physical Hilbert space, since no normal closed-fusion
+realization and no arbitrary-boundary closed injective block sum can reproduce
+these periodic operators on the qubit chain or any $L$-site blocking), or
 by establishing a rigorous quasi-adiabatic bridge relating arbitrary symmetric
 gapped Hamiltonian paths to locally symmetric bounded-range finite-depth
 unitary circuits. The gapped-path requirement must not be replaced by a
