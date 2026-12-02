@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
 import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
 import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
@@ -144,23 +145,6 @@ private lemma eventuallyNonzeroProportionalMPV₂_of_sameMPV₂Pos {D₁ D₁' D
     EventuallyNonzeroProportionalMPV₂ A' B' := by
   filter_upwards [hProp, eventually_gt_atTop 0] with N ⟨c, hc, hEq⟩ hNpos
   exact ⟨c, hc, fun σ => by rw [← hAA' N hNpos σ, ← hBB' N hNpos σ]; exact hEq σ⟩
-
-/-- The inverse of a general linear matrix lying in the unitary group is its conjugate
-transpose. -/
-private lemma gl_inv_val_eq_conjTranspose_of_mem_unitaryGroup {n : ℕ} (Y : GL (Fin n) ℂ)
-    (hY : (Y : Matrix (Fin n) (Fin n) ℂ) ∈ Matrix.unitaryGroup (Fin n) ℂ) :
-    ((Y⁻¹ : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) = (Y : Matrix (Fin n) (Fin n) ℂ)ᴴ := by
-  have hL : (Y : Matrix (Fin n) (Fin n) ℂ)ᴴ * (Y : Matrix (Fin n) (Fin n) ℂ) = 1 :=
-    Matrix.mem_unitaryGroup_iff'.mp hY
-  have hR : (Y : Matrix (Fin n) (Fin n) ℂ) *
-      ((Y⁻¹ : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) = 1 := by simp
-  calc
-    ((Y⁻¹ : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ)
-        = ((Y : Matrix _ _ ℂ)ᴴ * (Y : Matrix _ _ ℂ)) *
-            ((Y⁻¹ : GL (Fin n) ℂ) : Matrix _ _ ℂ) := by rw [hL, Matrix.one_mul]
-    _ = (Y : Matrix _ _ ℂ)ᴴ * ((Y : Matrix _ _ ℂ) *
-          ((Y⁻¹ : GL (Fin n) ℂ) : Matrix _ _ ℂ)) := Matrix.mul_assoc _ _ _
-    _ = (Y : Matrix _ _ ℂ)ᴴ := by rw [hR, Matrix.mul_one]
 
 /-- From eventual nonzero proportionality of two sector decompositions and a unitary phase
 matching of their BNT bases, derive eventual proportionality of matched sector power sums.
@@ -304,7 +288,7 @@ private lemma equal_unitary_global_gauge_via_equiv [Fintype α] {m : ℕ} (e : F
           Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
           Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) (P.toTensor (e (e.symm w))) *
         ((Y⁻¹ : GL (Fin Q.totalDim) ℂ) : Matrix _ _ ℂ) := hGlobalGL (e.symm w)
-  rw [gl_inv_val_eq_conjTranspose_of_mem_unitaryGroup Y hYunit] at hg
+  rw [Matrix.coe_gl_inv_eq_conjTranspose_of_mem_unitaryGroup Y hYunit] at hg
   simpa only [Equiv.apply_symm_apply] using hg
 
 end TransportAndTraceSeparation
