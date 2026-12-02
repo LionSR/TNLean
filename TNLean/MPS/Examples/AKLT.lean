@@ -17,6 +17,7 @@ import TNLean.MPS.Examples.AKLT.AKLTPhysicalStringOrder
 import TNLean.MPS.Examples.AKLT.AKLTPolynomialHamiltonian
 import TNLean.MPS.Examples.AKLT.AKLTReview
 import TNLean.MPS.Examples.AKLT.AKLTRotation
+import TNLean.MPS.Examples.AKLT.AKLTRotationCohomology
 import TNLean.MPS.Examples.AKLT.AKLTSpinSectors
 import TNLean.MPS.Examples.AKLT.AKLTStringOrder
 import TNLean.MPS.Examples.AKLT.AKLTTimeReversal
