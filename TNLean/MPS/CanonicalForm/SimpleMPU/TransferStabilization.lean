@@ -22,9 +22,7 @@ right fixed witnesses.
 ## Main definitions
 
 * `MPOTensor.IsMPU.normalizedTransferStabilization` gives stabilized rank-one
-  data for bond dimension greater than one.
-* `MPOTensor.IsMPU.normalizedTransferStabilization_fin_one` gives the
-  one-dimensional data at exponent one.
+  data at exponent `max (D * D - 1) 1` for every positive bond dimension.
 
 ## Main results
 
@@ -56,8 +54,23 @@ namespace MPOTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
-/-- For an MPU of bond dimension `D > 1`, the normalized transfer matrix
-stabilizes at the explicit positive exponent `J = D * D - 1`. Its stabilized
+/-- In bond dimension one, the normalized transfer matrix of an MPU is the identity.
+
+Source: arXiv:1703.09188, lines 397--409, specialized to `D = 1`. -/
+theorem IsMPU.normalized_transfer_matrix_eq_one_fin_one
+    [Nonempty α] {U : MPTensor (α × α) (Fin 1)} (hU : IsMPU U) :
+    transferMatrix (Kraus.transferMap (normalizedFlattening U)) = 1 := by
+  let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
+  have hchar : E.charpoly = X ^ (Fintype.card (Fin 1 × Fin 1) - 1) * (X - 1) := by
+    simpa [E, Fintype.card_prod, Fintype.card_fin] using hU.normalizedFlattening_charpoly
+  have hpow :=
+    Matrix.pow_card_eq_pow_pred_of_charpoly_eq_X_pow_pred_mul_X_sub_one E hchar
+  have hE : E = 1 := by
+    simpa [Fintype.card_prod, Fintype.card_fin] using hpow
+  simpa [E] using hE
+
+/-- For an MPU of any positive bond dimension `D`, the normalized transfer matrix
+stabilizes at the explicit positive exponent `J = max (D * D - 1) 1`. Its stabilized
 value is `|ρ)(Φ|`, with normalized left and right fixed witnesses, and every
 power at least `J` has the same value.
 
@@ -67,22 +80,30 @@ ambient normality or diagonalizability is asserted.
 
 Source: arXiv:1703.09188, lines 397--409. -/
 noncomputable def IsMPU.normalizedTransferStabilization
-    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hD : 1 < D) :
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
     Matrix.StabilizedRankOneData
-      (transferMatrix (Kraus.transferMap (normalizedFlattening U))) (D * D - 1) := by
+      (transferMatrix (Kraus.transferMap (normalizedFlattening U))) (max (D * D - 1) 1) := by
   let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
-  have hDD : 4 ≤ D * D :=
-    Nat.mul_le_mul (by omega : 2 ≤ D) (by omega : 2 ≤ D)
-  have hchar : E.charpoly = X ^ (Fintype.card (Fin D × Fin D) - 1) * (X - 1) := by
-    simpa [E, Fintype.card_prod, Fintype.card_fin] using hU.normalizedFlattening_charpoly
-  have hpow :=
-    Matrix.pow_card_eq_pow_pred_of_charpoly_eq_X_pow_pred_mul_X_sub_one E hchar
-  have hstep : E ^ ((D * D - 1) + 1) = E ^ (D * D - 1) := by
-    simpa [Fintype.card_prod, Fintype.card_fin,
-      Nat.sub_add_cancel (by omega : 1 ≤ D * D)] using hpow
-  exact Matrix.StabilizedRankOneData.of_power_succ_eq (D * D - 1) (D * D - 1)
-    (by omega) le_rfl hstep
-    (hU.trace_transferMatrix_normalizedFlattening_pow_eq_one (by omega))
+  have ⟨hstep, htrace⟩ :
+      E ^ (max (D * D - 1) 1 + 1) = E ^ max (D * D - 1) 1 ∧
+        Matrix.trace (E ^ max (D * D - 1) 1) = 1 := by
+    rcases lt_or_ge 1 D with hD | hD
+    · have hDD : 4 ≤ D * D :=
+        Nat.mul_le_mul (by omega : 2 ≤ D) (by omega : 2 ≤ D)
+      have hmax : max (D * D - 1) 1 = D * D - 1 := max_eq_left (by omega)
+      have hchar : E.charpoly = X ^ (Fintype.card (Fin D × Fin D) - 1) * (X - 1) := by
+        simpa [E, Fintype.card_prod, Fintype.card_fin] using hU.normalizedFlattening_charpoly
+      have hpow :=
+        Matrix.pow_card_eq_pow_pred_of_charpoly_eq_X_pow_pred_mul_X_sub_one E hchar
+      refine ⟨?_, hU.trace_transferMatrix_normalizedFlattening_pow_eq_one (by omega)⟩
+      rw [hmax]
+      simpa [Fintype.card_prod, Fintype.card_fin,
+        Nat.sub_add_cancel (by omega : 1 ≤ D * D)] using hpow
+    · obtain rfl : D = 1 := le_antisymm hD (NeZero.pos D)
+      have hE : E = 1 := hU.normalized_transfer_matrix_eq_one_fin_one
+      simp [hE]
+  exact Matrix.StabilizedRankOneData.of_power_succ_eq (max (D * D - 1) 1) (max (D * D - 1) 1)
+    (by omega) le_rfl hstep htrace
 
 /-- Source-shaped unbundled form of normalized transfer stabilization:
 there are normalized left/right fixed witnesses and a positive
@@ -106,8 +127,12 @@ theorem IsMPU.exists_normalized_transfer_stabilizes_to_rank_one
         ∀ k, J ≤ k →
           transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ k =
             transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J := by
-  let data := hU.normalizedTransferStabilization hD
-  refine ⟨data.exponent, data.exponent_pos, data.exponent_le,
+  let data := hU.normalizedTransferStabilization
+  have hDD : 4 ≤ D * D := Nat.mul_le_mul (by omega : 2 ≤ D) (by omega : 2 ≤ D)
+  have hle : data.exponent ≤ D * D - 1 := by
+    have := data.exponent_le
+    omega
+  refine ⟨data.exponent, data.exponent_pos, hle,
     data.right, data.left, ?_, data.right_fixed, data.left_fixed,
     data.power_eq, data.stable⟩
   rw [dotProduct_comm]
@@ -127,7 +152,7 @@ route in arXiv:1703.09188, equation `Erightleft` (lines 269--280) and lines
 theorem IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii
     [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hD : 1 < D)
     (cfii : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
-    (hfull : cfii.toCanonicalFormData.HasFullSupport) :
+    (hfull : ∑ k, cfii.toCanonicalFormData.dim k = D) :
     ∃ (k : Fin cfii.r)
       (Λ : Matrix (Fin (cfii.dim k)) (Fin (cfii.dim k)) ℂ)
       (ρ : Matrix (Fin D) (Fin D) ℂ),
@@ -240,10 +265,13 @@ theorem IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii
     rw [transferMatrix_mulVec_eq, hρfix]
   have hpair : (1 : Matrix (Fin D) (Fin D) ℂ).vec ⬝ᵥ ρ.vec = 1 := by
     rw [Matrix.vec_one_dotProduct_vec_eq_trace, hρtrace]
-  have hpower := (hU.normalizedTransferStabilization hD).power_eq_vec_mul_vec_of_fixed
+  have hDD : 4 ≤ D * D := Nat.mul_le_mul (by omega : 2 ≤ D) (by omega : 2 ≤ D)
+  have hmax : max (D * D - 1) 1 = D * D - 1 := max_eq_left (by omega)
+  have hpower := hU.normalizedTransferStabilization.power_eq_vec_mul_vec_of_fixed
     ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec hpair hright hleft
-  change transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ (D * D - 1) =
+  change transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ max (D * D - 1) 1 =
     Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec at hpower
+  rw [hmax] at hpower
   have huniq : ∀ l : Fin cfii.r, l = k := fun l => Fin.ext (by
     change (l : ℕ) = 0
     have hl := l.isLt
@@ -264,37 +292,6 @@ private theorem transferMatrix_pow_mulVec_vec_of_fixed {D : ℕ}
   | succ n ih =>
       rw [pow_succ, ← Matrix.mulVec_mulVec, transferMatrix_mulVec_eq, hfix, ih]
 
-/-- In bond dimension one, the normalized transfer matrix of an MPU is the identity.
-
-Source: arXiv:1703.09188, lines 397--409, specialized to `D = 1`. -/
-theorem IsMPU.normalized_transfer_matrix_eq_one_fin_one
-    [Nonempty α] {U : MPTensor (α × α) (Fin 1)} (hU : IsMPU U) :
-    transferMatrix (Kraus.transferMap (normalizedFlattening U)) = 1 := by
-  let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
-  have hchar : E.charpoly = X ^ (Fintype.card (Fin 1 × Fin 1) - 1) * (X - 1) := by
-    simpa [E, Fintype.card_prod, Fintype.card_fin] using hU.normalizedFlattening_charpoly
-  have hpow :=
-    Matrix.pow_card_eq_pow_pred_of_charpoly_eq_X_pow_pred_mul_X_sub_one E hchar
-  have hE : E = 1 := by
-    simpa [Fintype.card_prod, Fintype.card_fin] using hpow
-  simpa [E] using hE
-
-/-- In bond dimension one, the normalized transfer matrix stabilizes at exponent one.
-This separate definition is necessary because no positive exponent can satisfy
-`J ≤ D * D - 1 = 0`.
-
-Source: arXiv:1703.09188, lines 397--409, specialized to `D = 1`. -/
-noncomputable def IsMPU.normalizedTransferStabilization_fin_one
-    [Nonempty α] {U : MPTensor (α × α) (Fin 1)} (hU : IsMPU U) :
-    Matrix.StabilizedRankOneData
-      (transferMatrix (Kraus.transferMap (normalizedFlattening U))) 1 := by
-  have hE := hU.normalized_transfer_matrix_eq_one_fin_one
-  apply Matrix.StabilizedRankOneData.of_power_succ_eq 1 1 Nat.zero_lt_one le_rfl
-  · rw [hE]
-    simp
-  · rw [hE]
-    simp
-
 namespace IsMPUCanonicalFormII
 
 variable {U : MPTensor (α × α) (Fin D)}
@@ -312,7 +309,7 @@ theorem vecMul_one_vec_transferMatrix (hU : IsMPUCanonicalFormII U) :
   rcases lt_or_ge 1 D with hD | hD
   · obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hΦ, -⟩ :=
       hU.isMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii hD hU.cfii
-        hU.hasFullSupport
+        hU.fullSupport_eq
     exact hΦ
   · obtain rfl : D = 1 := le_antisymm hD (NeZero.pos D)
     rw [hU.isMPU.normalized_transfer_matrix_eq_one_fin_one, Matrix.vecMul_one]
@@ -337,7 +334,7 @@ theorem normalized_transfer_power_eq_vecMulVec (hU : IsMPUCanonicalFormII U) :
   rcases lt_or_ge 1 D with hD | hD
   · obtain ⟨-, -, σ, -, -, -, -, -, -, -, -, -, -, hpower⟩ :=
       hU.isMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii hD hU.cfii
-        hU.hasFullSupport
+        hU.fullSupport_eq
     have hDD : 2 * 2 ≤ D * D :=
       Nat.mul_le_mul (by omega : 2 ≤ D) (by omega : 2 ≤ D)
     have hmax : max (D * D - 1) 1 = D * D - 1 := max_eq_left (by omega)

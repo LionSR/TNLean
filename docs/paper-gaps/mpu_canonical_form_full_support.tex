@@ -749,6 +749,35 @@ classification that depends on it. No entry of Chapter~28 now carries the
 admissible path datum; the earlier discussion of these entries in this note is
 retained as a historical record.
 
+In addition, the separate full-support predicate, its ten preservation and
+projection lemmas, and the four Chapter~28 entries devoted to them have been
+removed. Downstream statements now write full support directly as the
+retained-dimension equality $\sum_k D_k = D$, and transport of canonical-form-II
+data across an equality of ambient tensors preserves the retained block count
+and bond dimensions unchanged. Likewise, the separate one-dimensional
+stabilization construction has been folded into a single normalized transfer
+stabilization statement valid for every positive bond dimension $D\ge 1$ at the
+positive exponent $\max(D^2-1,1)$, while retaining the identity $E=1$ at
+$D=1$.\footnote{Removed declarations:
+    \path{MPTensor.CanonicalFormData.HasFullSupport}, the ten preservation and
+    projection lemmas \path{hasFullSupport_block},
+    \path{hasFullSupport_reindexPhysical}, \path{hasFullSupport_cast},
+    \path{IsMPUCanonicalFormII.hasFullSupport},
+    \path{hasFullSupport_blockOpCFIIData},
+    \path{hasFullSupport_normalizedDiagonalLiftCFIIData},
+    \path{hasFullSupport_tensorPhysicalIdCFIIData},
+    \path{hasFullSupport_physicalAdjointNormalizedFlattening},
+    \path{hasFullSupport_tensorProduct}, and
+    \path{hasFullSupport_tensorProductCFIIData}, together with
+    \path{MPOTensor.IsMPU.normalizedTransferStabilization_fin_one}. Removed
+    Chapter~28 labels: \path{def:mpu_full_support},
+    \path{thm:mpu_full_support_blocking},
+    \path{thm:mpu_full_support_reindexing}, and
+    \path{thm:mpu_physical_adjoint_full_support}. Retained declarations:
+    \leanid{MPSTensor.CanonicalFormIIData.ofEq}, the unified
+    \leanid{MPOTensor.IsMPU.normalizedTransferStabilization}, and
+    \leanid{MPOTensor.IsMPU.normalized_transfer_matrix_eq_one_fin_one}.}
+
 \section{Elimination plan}
 
 The native source-data scope tracker was \ghissue{6136}; all of its children

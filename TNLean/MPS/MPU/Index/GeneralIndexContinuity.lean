@@ -253,16 +253,13 @@ theorem IsMPU.exists_transferMatrix_blockOp_eq_vecMulVec [Nonempty α]
         Matrix.vecMulVec ρ Φ := by
   have : NeZero D := hW.neZero_bond
   rw [transferMatrix_normalizedFlattening_blockOp]
-  rcases lt_or_ge 1 D with hD | hD
-  · obtain ⟨J, -, hJ, ρ, Φ, hpair, -, -, hpow, hstab⟩ :=
-      hW.exists_normalized_transfer_stabilizes_to_rank_one hD
-    exact ⟨ρ, Φ, hpair, (hstab k ((hJ.trans (Nat.sub_le _ _)).trans hk)).trans hpow⟩
-  · obtain rfl : D = 1 := le_antisymm hD (NeZero.pos D)
-    refine ⟨fun _ => 1, fun _ => 1, by simp [dotProduct], ?_⟩
-    rw [hW.normalized_transfer_matrix_eq_one_fin_one, one_pow]
-    ext ⟨a, b⟩ ⟨c, e⟩
-    fin_cases a; fin_cases b; fin_cases c; fin_cases e
-    simp [Matrix.vecMulVec_apply]
+  let data := hW.normalizedTransferStabilization
+  have hle : data.exponent ≤ k := by
+    have hD : 1 ≤ D * D := Nat.mul_pos (NeZero.pos D) (NeZero.pos D)
+    have hexp := data.exponent_le
+    omega
+  exact ⟨data.right, data.left, (dotProduct_comm data.left data.right).trans data.pairing_eq_one,
+    (data.stable k hle).trans data.power_eq⟩
 
 /-! ### Source ranks of the canonical representative -/
 

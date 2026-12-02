@@ -10,7 +10,7 @@
 
 \title{Defect Covariance in State-Level Gauging}
 \author{}
-\date{2026-12-01}
+\date{2026-12-02}
 
 \begin{document}
 \maketitle
@@ -71,7 +71,7 @@ $L^x_{g,h}\in\mathrm U(1)$ obeying
 \begin{align}
     v(g,h)_{u,v}(i_0,i_1)
      & =\bigl(M(g,i_0)M(h,i_1)\bigr)_{u,v},
-    \label{eq:fbc25_slg_defect_vec}             \\
+    \label{eq:fbc25_slg_defect_vec}         \\
     \lambda^R_{g,h}\,v(g,h)_{u,v}
      & =L^{x(v)}_{g,h}\,v(e,gh)_{u,v},
     \label{eq:fbc25_slg_right_fusion}
@@ -103,7 +103,7 @@ Ref.~\cite[lines~4215--4335]{FrancoRubio2025MPUGauging}:
           \begin{align}
               D_{a,b}\,v(a,b)_{u,v}
                & =v(e,ab)_{u,v},
-              \label{eq:fbc25_slg_without_l}            \\
+              \label{eq:fbc25_slg_without_l}           \\
               D_{a,b}^\dagger D_{a,b}
                & =\sum_{x\in X}P_{\mathcal K_{a,b,x}}.
               \label{eq:fbc25_slg_partial_isometry}
@@ -112,7 +112,10 @@ Ref.~\cite[lines~4215--4335]{FrancoRubio2025MPUGauging}:
           completions $R=(U_{a,b})\in\mathfrak C(D)$ exist and are
           characterized by $U_{a,b}\,v(a,b)_{u,v}=v(e,ab)_{u,v}$ without
           $L$-symbols.\footnote{Formal declarations:
-              \leanid{MPOTensor.submoduleStarProjectionMatrix},
+              \leanid{Matrix.coordinateRangeProjector} (in QICLean's
+              \path{QICLean/Analysis/Projection/CoordinateRangeProjector.lean},
+              with orthogonality laws in
+              \doclink{TNLean/Algebra/CoordinateRangeProjector}),
               \leanid{MPOTensor.sum_star_mul_eq_zero_of_mixedMapLM_eq_zero},
               \leanid{MPOTensor.LocallyOrthogonalDefectSystem.star_defectVec_dotProduct_eq_zero},
               \leanid{MPOTensor.LocallyOrthogonalDefectSystem.sectorDefectSubspace_orthogonal},
@@ -140,7 +143,7 @@ Ref.~\cite[lines~4215--4335]{FrancoRubio2025MPUGauging}:
           \end{align}
           Because every summand lies in $\mathcal K_{a_j,a_{j+1}}$, local
           defect support follows immediately. Because $E_{T_{j,g}\alpha,j,x}
-          =E_{\alpha,j,x}$ and $(a_jg^{-1})(ga_{j+1})=a_ja_{j+1}$, applying
+              =E_{\alpha,j,x}$ and $(a_jg^{-1})(ga_{j+1})=a_ja_{j+1}$, applying
           \eqref{eq:fbc25_slg_prescribed_map} to
           \eqref{eq:fbc25_slg_slice_expansion} proves the exact defect
           covariance~\eqref{eq:fbc25_slg_covariance}.\footnote{Formal

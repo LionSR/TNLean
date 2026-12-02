@@ -28,6 +28,31 @@ candidates are listed.
 
 ## Promoted
 
+### Matrix-level orthogonal subspace projection via `starProjection` — promoted (2026-12-02)
+
+- **Pattern:** transport a `Submodule ℂ (ι → ℂ)` across `(WithLp.linearEquiv 2 ℂ _).symm`,
+  apply `Submodule.starProjection`, and pull back to `Matrix ι ι ℂ` or
+  `(ι → ℂ) →ₗ[ℂ] (ι → ℂ)` to prove Hermiticity, idempotence, complement decomposition,
+  uniqueness from Euclidean symmetry and range, and subspace/orthogonal-complement `mulVec` laws.
+- **Seen:** five sites — `TNLean/MPS/MPDO/ConcreteDefectGaugingCovariance.lean`,
+  `TNLean/MPS/RFP/AppendixBTwoSiteBasicSupport.lean`,
+  `TNLean/MPS/RFP/ResidualFamilySupport.lean`,
+  `TNLean/MPS/RFP/AppendixBSupportProjectionCommutation.lean`, and
+  `TNLean/MPS/RFP/ResidualFamilyCommutation.lean`.
+- **Abstraction:** QICLean's `Matrix.coordinateRangeProjector`
+  (`QICLean/Analysis/Projection/CoordinateRangeProjector.lean`) together with the nine
+  orthogonality and coordinate-map laws in `TNLean/Algebra/CoordinateRangeProjector.lean`
+  (`Matrix.coordinateRangeProjector_conjTranspose`, `_mul_self`,
+  `toEuclideanLin_coordinateRangeProjector`, `_mulVec_of_orthog`, `_mul_eq_zero`,
+  `_mulVecLin_eq_conj`, `_mulVecLin_mul_self`, `_mulVecLin_eq_one_sub_orthogonal`, and
+  `eq_coordinateRangeProjector_mulVecLin_of_isSymmetricProjection`).
+- **Notes:** Consolidated all five sites onto `Matrix.coordinateRangeProjector` and deleted the
+  duplicate `MPOTensor.submoduleStarProjectionMatrix` section (−284 Lean lines across the five
+  call sites, −135 Lean lines net including the new 148-line Layer-0 module and aggregator line;
+  `#11145`). `TNLean/MPS/ParentHamiltonian/BulkObservable/BoundaryObservableCompression.lean`
+  remains continuous-space `ContinuousLinearMap`-level because its theorems state operator-norm
+  limits directly on `EuclideanSpace` and never pass to coordinate matrices.
+
 ### Eigenvalue from nonzero finite eigenspace dimension — promoted (2026-12-01)
 
 - **Pattern:** prove `Module.End.HasEigenvalue T μ` (or `ManyBody.groundSpace H E ≠ ⊥`) from a
@@ -101,9 +126,9 @@ candidates are listed.
   `Matrix.IsIsometry.piKronecker`, `Matrix.IsUnitaryBetween.piKronecker` and
   `Matrix.piKronecker_mem_unitaryGroup`. The local definitions and their duplicated
   lemmas are deleted; the lemmas that remain are named after `piKronecker`.
-- **Remaining case:** `MPOTensor.sitewise_prod_conjTranspose_mul_self`
-  (`MPS/MPDO/CyclicActiveSector/LemmaC5CaseI.lean`) still restates the isometry of a sitewise product in
-  entrywise form; it is a candidate for `Matrix.IsIsometry.piKronecker`.
+- **Completed cleanup (2026-12-02):** `MPOTensor.sitewise_prod_conjTranspose_mul_self`
+  (`MPS/MPDO/CyclicActiveSector/LemmaC5CaseI.lean`) was deleted and its caller migrated to
+  `Matrix.IsIsometry.piKronecker`.
 
 ### Disjoint summands of `Fin (m + n)` — promoted (2026-11-16)
 
@@ -5625,21 +5650,3 @@ spectral split → block extraction → MPV calculation → strict bounds
   associator calculation. A generic ring-image result could remove the remaining
   repeated transport when another exact-ring example needs it.
 - **Decision:** one file only, below the two-file promotion threshold.
-
-### Matrix-level orthogonal subspace projection via `starProjection` — candidate (2026-12-01)
-
-- **Pattern:** transport a `Submodule ℂ (ι → ℂ)` across `(WithLp.linearEquiv 2 ℂ _).symm`,
-  apply `Submodule.starProjection`, and pull back to `Matrix ι ι ℂ` via `LinearMap.toMatrix'`
-  to prove Hermiticity, idempotence, and subspace/orthogonal-complement `mulVec` laws.
-- **Seen:** five sites — `TNLean/MPS/MPDO/ConcreteDefectGaugingCovariance.lean` (abstracted),
-  `TNLean/MPS/RFP/ResidualFamilySupport.lean:191-198`,
-  `TNLean/MPS/RFP/ResidualFamilyCommutation.lean:352,423`,
-  `TNLean/MPS/RFP/AppendixBTwoSiteBasicSupport.lean:412`,
-  `TNLean/MPS/RFP/AppendixBSupportProjectionCommutation.lean:371`, and a continuous-space
-  variant in `TNLean/MPS/ParentHamiltonian/BulkObservable/BoundaryObservableCompression.lean`.
-- **Abstraction:** `MPOTensor.submoduleStarProjectionMatrix` and its five lemmas
-  (`_conjTranspose`, `_mul_self`, `_mulVec_of_mem`, `_mulVec_of_orthog`, `_mul_eq_zero`) in
-  `TNLean/MPS/MPDO/ConcreteDefectGaugingCovariance.lean`.
-- **Notes:** Abstraction now exists for new callers; refactoring the four `MPS/RFP/` inline
-  sites onto `submoduleStarProjectionMatrix` (or relocating it into a lower shared layer if
-  needed by `MPS/RFP/`) is recorded for a dedicated cleanup follow-up.

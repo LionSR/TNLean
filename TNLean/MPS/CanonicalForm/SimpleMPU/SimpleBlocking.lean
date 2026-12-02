@@ -315,15 +315,9 @@ private theorem IsMPU.exists_normalized_fixed_points_pow
       normalizedDiagonal (doubleLayerTensor U) *ᵥ ρ = ρ ∧
       Matrix.vecMul Φ (normalizedDiagonal (doubleLayerTensor U)) = Φ ∧
       ∀ i j : α,
-        Φ ⬝ᵥ (doubleLayerTensor U (i, j) *ᵥ ρ) = if i = j then 1 else 0 := by
-  by_cases hD : D = 1
-  · subst D
-    exact hU.normalized_fixed_points_simple1_of_stabilization
-      hU.normalizedTransferStabilization_fin_one
-  · have hDpos : 0 < D := NeZero.pos D
-    have hDgt : 1 < D := by omega
-    exact hU.normalized_fixed_points_simple1_of_stabilization
-      (hU.normalizedTransferStabilization hDgt)
+        Φ ⬝ᵥ (doubleLayerTensor U (i, j) *ᵥ ρ) = if i = j then 1 else 0 :=
+  hU.normalized_fixed_points_simple1_of_stabilization
+    hU.normalizedTransferStabilization
 
 /-- Every MPU has normalized left and right fixed vectors satisfying the source
 `simple1` contraction, without requiring the unblocked tensor itself to satisfy

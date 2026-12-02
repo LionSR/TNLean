@@ -191,11 +191,7 @@ parent-space construction, lines 511--524. -/
 noncomputable def twoSiteBondSupportProjection
     (B : (j : Fin r) → MPSTensor d (dim j)) :
     NSiteSpace (Fin d) 2 →ₗ[ℂ] NSiteSpace (Fin d) 2 :=
-  let e := WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)
-  e.toLinearMap.comp
-    ((((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap).starProjection.toLinearMap).comp
-      e.symm.toLinearMap)
+  (Matrix.coordinateRangeProjector (groundSpace (directSumTensor B) 2)).mulVecLin
 
 /-- The physical equal-sector bond projector has exactly the combined
 bond-insertion range.
@@ -207,28 +203,7 @@ theorem twoSiteBondSupportProjection_range
     LinearMap.range (twoSiteBondSupportProjection B) =
       LinearMap.range h.twoSiteBondEmbedding := by
   rw [h.twoSiteBondEmbedding_range_eq_directSum_groundSpace]
-  ext ψ
-  constructor
-  · rintro ⟨v, rfl⟩
-    change (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2))
-      (((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm v)) ∈
-          groundSpace (directSumTensor B) 2
-    apply (mem_map_groundSpace_iff (directSumTensor B) 2 _).1
-    exact Submodule.starProjection_apply_mem _ _
-  · intro hψ
-    refine ⟨ψ, ?_⟩
-    change (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2))
-      (((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm ψ)) = ψ
-    have hψES : (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm ψ ∈
-        ((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-      apply (mem_map_groundSpace_iff (directSumTensor B) 2 _).2
-      simpa using hψ
-    rw [Submodule.starProjection_eq_self_iff.mpr hψES,
-      LinearEquiv.apply_symm_apply]
+  exact Matrix.range_coordinateRangeProjector (groundSpace (directSumTensor B) 2)
 
 /-- The physical transport target of the residual-family bond projector is
 the canonical two-site support projector of the direct-sum tensor.
@@ -238,19 +213,9 @@ Source: arXiv:1606.00608, parent construction, lines 511--524, and equations
 theorem twoSiteBondSupportProjection_eq_complement
     (B : (j : Fin r) → MPSTensor d (dim j)) :
     twoSiteBondSupportProjection B =
-      1 - parentInteraction (directSumTensor B) 2 := by
-  apply LinearMap.ext
-  intro v
-  change (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2))
-      (((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm v)) =
-    v - (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2))
-      (((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap)ᗮ.starProjection
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm v))
-  rw [Submodule.starProjection_orthogonal_val]
-  simp
+      1 - parentInteraction (directSumTensor B) 2 :=
+  Matrix.coordinateRangeProjector_mulVecLin_eq_one_sub_orthogonal
+    (groundSpace (directSumTensor B) 2)
 
 /-- The canonical two-site support projector of the direct sum is
 idempotent.
@@ -259,11 +224,8 @@ Source: arXiv:1606.00608, parent construction, lines 511--524. -/
 theorem twoSiteBondSupportProjection_idempotent
     (B : (j : Fin r) → MPSTensor d (dim j)) :
     twoSiteBondSupportProjection B * twoSiteBondSupportProjection B =
-      twoSiteBondSupportProjection B := by
-  rw [twoSiteBondSupportProjection_eq_complement]
-  change IsIdempotentElem (1 - parentInteraction (directSumTensor B) 2)
-  exact (show IsIdempotentElem (parentInteraction (directSumTensor B) 2) from
-    parentInteraction_idempotent (directSumTensor B) 2).one_sub
+      twoSiteBondSupportProjection B :=
+  Matrix.coordinateRangeProjector_mulVecLin_mul_self (groundSpace (directSumTensor B) 2)
 
 end ResidualFamilyAppendixBData
 

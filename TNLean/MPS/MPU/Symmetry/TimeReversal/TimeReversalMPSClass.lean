@@ -106,16 +106,6 @@ theorem IsMPUCanonicalFormII.normalizedDiagonal_sq_eq_fixedPairProjector
     rw [← hcomm, hEP]
   rw [hEPE, hEP, hPE]
 
-/-- Physical relabelling does not change the normalized double-layer diagonal. -/
-theorem normalizedDiagonal_doubleLayerTensor_reindexPhysical
-    [Fintype β] [DecidableEq β] (e : β ≃ α) (U : MPTensor (α × α) (Fin D)) :
-    normalizedDiagonal (doubleLayerTensor (reindexPhysical e U)) =
-      normalizedDiagonal (doubleLayerTensor U) := by
-  rw [normalizedDiagonal_eq_smul_sum_diagonal, normalizedDiagonal_eq_smul_sum_diagonal]
-  simp only [doubleLayerTensor_reindexPhysical, Fintype.card_congr e]
-  congr 1
-  exact Equiv.sum_comp e (fun q ↦ doubleLayerTensor U (q, q))
-
 /-- Two-site blocking squares the normalized double-layer diagonal. Source:
 arXiv:1703.09188, lines 397--405. -/
 theorem normalizedDiagonal_doubleLayerTensor_blockOp_two [Nonempty α]

@@ -36,50 +36,28 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {d D : ℕ} {A : MPTensor α (Fin D)}
 
-section CanonicalFormData
-
-open MPTensor.CanonicalFormData
-
-/-- The CPSV blocks occupy the entire ambient bond space.
-
-**Local fix (full support):** This condition excludes an ambient zero complement. It
-describes the intended reduced representative used in arXiv:1703.09188, Proposition
-`prop:normal-tensor`, lines 319--326 and 344--354, rather than every tensor satisfying
-the paper's literal canonical-form definition. See
-`docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
-def _root_.MPTensor.CanonicalFormData.HasFullSupport (data : CanonicalFormData A) :
-    Prop :=
-  ∑ k, data.dim k = D
-
-/-- Full support is preserved by blocking a positive number of sites.
-
-Source: arXiv:1703.09188, Section II, lines 297--305, and Section III, line 356. -/
-theorem _root_.MPTensor.CanonicalFormData.hasFullSupport_block
-    (data : CanonicalFormData A)
-    (hfull : data.HasFullSupport) (p : ℕ) (hp : 0 < p) :
-    (data.block p hp).HasFullSupport := by
-  change ∑ k, data.dim k = D
-  exact hfull
-
-/-- Full support is unchanged by a bijective relabeling of the physical alphabet. -/
-theorem _root_.MPTensor.CanonicalFormData.hasFullSupport_reindexPhysical
-    {α' : Type*} [Fintype α'] (data : CanonicalFormData A)
-    (hfull : data.HasFullSupport) (e : α' ≃ α) :
-    (data.reindexPhysical e).HasFullSupport := by
-  change ∑ k, data.dim k = D
-  exact hfull
-
-end CanonicalFormData
-
 namespace CanonicalFormIIData
 
-/-- Full support is preserved when canonical-form-II data are cast along an equality of
-ambient tensors. -/
-theorem hasFullSupport_cast {A B : MPTensor α (Fin D)} (data : CanonicalFormIIData B)
-    (hfull : data.toCanonicalFormData.HasFullSupport) (h : A = B) :
-    (h.symm ▸ data).toCanonicalFormData.HasFullSupport := by
-  subst h
-  exact hfull
+/-- Transport canonical-form-II data across an equality of ambient tensors,
+leaving `r`, `dim`, `weights`, `blocks`, and `ambient_coisometry` definitionally
+unchanged. -/
+def ofEq {A B : MPTensor α (Fin D)} (data : CanonicalFormIIData B) (h : A = B) :
+    CanonicalFormIIData A where
+  r := data.r
+  dim := data.dim
+  dim_pos := data.dim_pos
+  weights := data.weights
+  weights_ne_zero := data.weights_ne_zero
+  blocks := data.blocks
+  blocks_normal := data.blocks_normal
+  total_dim_le := data.total_dim_le
+  ambient_coisometry := data.ambient_coisometry
+  coisometric := data.coisometric
+  reconstruct i := by
+    rw [h]
+    exact data.reconstruct i
+  blocks_left_canonical := data.blocks_left_canonical
+  blocks_fixed_point := data.blocks_fixed_point
 
 end CanonicalFormIIData
 
@@ -263,7 +241,7 @@ private theorem _root_.MPTensor.CanonicalFormData.eq_of_r_eq_one
 /-- Under full support, the unique block has the ambient bond dimension. -/
 theorem _root_.MPTensor.CanonicalFormData.dim_eq_of_r_eq_one_of_fullSupport
     (data : CanonicalFormData A) (hr : data.r = 1)
-    (hfull : data.HasFullSupport) (k : Fin data.r) :
+    (hfull : ∑ k, data.dim k = D) (k : Fin data.r) :
     data.dim k = D := by
   have hsum : (∑ j, data.dim j) = data.dim k := by
     rw [Finset.sum_eq_single k]
@@ -276,7 +254,7 @@ theorem _root_.MPTensor.CanonicalFormData.dim_eq_of_r_eq_one_of_fullSupport
 /-- Under full support, the unique block inclusion is onto as well as isometric. -/
 theorem _root_.MPTensor.CanonicalFormData.ambientBlockInclusion_mul_conjTranspose_eq_one
     (data : CanonicalFormData A) (hr : data.r = 1)
-    (hfull : data.HasFullSupport) (k : Fin data.r) :
+    (hfull : ∑ k, data.dim k = D) (k : Fin data.r) :
     data.ambientBlockInclusion k * (data.ambientBlockInclusion k)ᴴ = 1 := by
   have hdim := data.dim_eq_of_r_eq_one_of_fullSupport hr hfull k
   have hcarddim : Fintype.card (Fin D) = Fintype.card (Fin (data.dim k)) := by
@@ -298,7 +276,7 @@ step and does not assert irreducibility of the original nonminimal tensor. See
 `docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
 theorem _root_.MPTensor.CanonicalFormData.isIrreducibleFamily_of_r_eq_one_of_fullSupport
     (data : CanonicalFormData A) (hr : data.r = 1)
-    (hfull : data.HasFullSupport) : Kraus.IsIrreducibleFamily A := by
+    (hfull : ∑ k, data.dim k = D) : Kraus.IsIrreducibleFamily A := by
   let k : Fin data.r := ⟨0, by omega⟩
   exact data.isIrreducibleFamily_of_dim_eq k
     (data.dim_eq_of_r_eq_one_of_fullSupport hr hfull k)
@@ -316,7 +294,7 @@ not make the original nonminimal tensor normal. See
 `docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
 theorem _root_.MPTensor.CanonicalFormData.isNormalTensor_of_r_eq_one_of_fullSupport
     (data : CanonicalFormData A) (hr : data.r = 1)
-    (hfull : data.HasFullSupport)
+    (hfull : ∑ k, data.dim k = D)
     (hrad : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
         (Kraus.transferMap A)) = 1)
@@ -370,12 +348,6 @@ structure IsMPUCanonicalFormII [DecidableEq α] (U : MPTensor (α × α) (Fin D)
   ρ_fixed : Kraus.transferMap (normalizedFlattening U) ρ = ρ
 
 namespace IsMPUCanonicalFormII
-
-/-- The CFII blocks of an MPU in canonical form II fill its ambient bond space. -/
-theorem hasFullSupport [DecidableEq α] {U : MPTensor (α × α) (Fin D)}
-    (hU : IsMPUCanonicalFormII U) :
-    hU.cfii.toCanonicalFormData.HasFullSupport :=
-  hU.fullSupport_eq
 
 /-- The bond space of an MPU in canonical form II is nonempty: the normalization
 `(Φ|ρ) = 1` of `Erightleft` fails on an empty bond space, where every trace
@@ -459,24 +431,10 @@ noncomputable def blockOpCFIIData (U : MPTensor (α × α) (Fin D))
     (data : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
     (p : ℕ) (hp : 0 < p) :
     MPSTensor.CanonicalFormIIData (normalizedFlattening (U.blockOp p)) :=
-  ((normalizedFlattening_blockOp U p).trans
-    (MPTensor.blockOp_eq_reindexPhysical_block (normalizedFlattening U) p)).symm ▸
-    (data.block p hp).reindexPhysical
-      (Equiv.arrowProdEquivProdArrow (Fin p) (fun _ ↦ α) (fun _ ↦ α)).symm
-
-/-- Full support of canonical-form-II data is preserved by any positive operator blocking.
-
-Source: arXiv:1703.09188, lines 269--281 and 297--305. -/
-theorem hasFullSupport_blockOpCFIIData {U : MPTensor (α × α) (Fin D)}
-    (data : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
-    (hfull : data.toCanonicalFormData.HasFullSupport)
-    (p : ℕ) (hp : 0 < p) :
-    (blockOpCFIIData U data p hp).toCanonicalFormData.HasFullSupport := by
-  unfold blockOpCFIIData
-  refine MPSTensor.CanonicalFormIIData.hasFullSupport_cast _ ?_
+  ((data.block p hp).reindexPhysical
+    (Equiv.arrowProdEquivProdArrow (Fin p) (fun _ ↦ α) (fun _ ↦ α)).symm).ofEq
     ((normalizedFlattening_blockOp U p).trans
       (MPTensor.blockOp_eq_reindexPhysical_block (normalizedFlattening U) p))
-  exact hfull
 
 /-- The normalized tensor of an MPU is normal when the chosen CPSV canonical-form
 representative has full support.
@@ -491,7 +449,7 @@ theorem IsMPU.isNormalTensor_normalizedFlattening_of_cpsv
     [DecidableEq α] [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)}
     (hU : IsMPU U)
     (data : MPTensor.CanonicalFormData (normalizedFlattening U))
-    (hfull : data.HasFullSupport) :
+    (hfull : ∑ k, data.dim k = D) :
     MPTensor.IsNormalTensor (normalizedFlattening U) := by
   have htrace : ∀ N : ℕ, 1 < N →
       Matrix.trace
@@ -516,7 +474,7 @@ theorem isNormalTensor_normalizedFlattening
     (hU : IsMPUCanonicalFormII U) :
     MPTensor.IsNormalTensor (normalizedFlattening U) :=
   hU.isMPU.isNormalTensor_normalizedFlattening_of_cpsv
-    hU.cfii.toCanonicalFormData hU.hasFullSupport
+    hU.cfii.toCanonicalFormData hU.fullSupport_eq
 
 /-- Bijective relabelling of the physical alphabet preserves canonical form II of an MPU
 with the same ambient fixed matrix. -/
@@ -525,11 +483,9 @@ noncomputable def reindexPhysical {α' : Type*} [Fintype α'] [DecidableEq α']
     (hU : IsMPUCanonicalFormII U) (e : α' ≃ α) :
     IsMPUCanonicalFormII (MPOTensor.reindexPhysical e U) where
   isMPU := hU.isMPU.reindexPhysical e
-  cfii := (normalizedFlattening_reindexPhysical e U).symm ▸
-    hU.cfii.reindexPhysical (Equiv.prodCongr e e)
-  fullSupport_eq := MPSTensor.CanonicalFormIIData.hasFullSupport_cast
-    (hU.cfii.reindexPhysical (Equiv.prodCongr e e)) hU.hasFullSupport
+  cfii := (hU.cfii.reindexPhysical (Equiv.prodCongr e e)).ofEq
     (normalizedFlattening_reindexPhysical e U)
+  fullSupport_eq := hU.fullSupport_eq
   ρ := hU.ρ
   ρ_posDef := hU.ρ_posDef
   ρ_isDiag := hU.ρ_isDiag

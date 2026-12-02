@@ -323,93 +323,6 @@ theorem sectorSupportSum_range
       simpa only [Module.End.mul_apply, LinearMap.zero_apply] using hzero
     · simp
 
-/-- Conjugate a coefficient-space endomorphism by the standard Euclidean
-coordinate equivalence.
-
-Source: arXiv:1606.00608, equations (3.16)--(3.18), lines 549--578. -/
-private noncomputable def coefficientEuclideanEnd
-    (T : NSiteSpace (Fin d) 2 →ₗ[ℂ] NSiteSpace (Fin d) 2) :
-    EuclideanSpace ℂ (Cfg d 2) →ₗ[ℂ] EuclideanSpace ℂ (Cfg d 2) :=
-  (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm.toLinearMap.comp
-    (T.comp (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).toLinearMap)
-
-/-- The Euclidean form of the sector support sum.
-
-Source: arXiv:1606.00608, equations (3.16)--(3.18), lines 549--578. -/
-private noncomputable def sectorSupportSumES
-    (h : ResidualFamilyAppendixBData B) :
-    EuclideanSpace ℂ (Cfg d 2) →ₗ[ℂ] EuclideanSpace ℂ (Cfg d 2) :=
-  coefficientEuclideanEnd h.sectorSupportSum
-
-/-- In Euclidean coordinates the sector support sum is the sum of the
-orthogonal projections onto the sector ground spaces.
-
-Source: arXiv:1606.00608, equations (3.16)--(3.18), lines 549--578. -/
-private theorem sectorSupportSumES_eq
-    (h : ResidualFamilyAppendixBData B) :
-    h.sectorSupportSumES =
-      ∑ j : Fin r, ((groundSpace (h.sector j).coreTensor 2).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection.toLinearMap := by
-  classical
-  apply LinearMap.ext
-  intro v
-  simp [sectorSupportSumES, coefficientEuclideanEnd, sectorSupportSum,
-    AppendixBStructuralData.twoSiteBasicSupportProjection]
-
-/-- The Euclidean sector support sum is a symmetric projection.
-
-Source: arXiv:1606.00608, equations (3.16)--(3.18), lines 549--578. -/
-private theorem sectorSupportSumES_isSymmetricProjection
-    (h : ResidualFamilyAppendixBData B) :
-    h.sectorSupportSumES.IsSymmetricProjection where
-  isIdempotentElem := by
-    apply LinearMap.ext
-    intro v
-    simpa [sectorSupportSumES, coefficientEuclideanEnd, Module.End.mul_apply] using
-      LinearMap.congr_fun h.sectorSupportSum_idempotent
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)) v)
-  isSymmetric := by
-    rw [h.sectorSupportSumES_eq]
-    exact Finset.sum_induction
-      (fun j : Fin r ↦
-        ((groundSpace (h.sector j).coreTensor 2).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap).starProjection.toLinearMap)
-      LinearMap.IsSymmetric
-      (fun _ _ ha hb ↦ ha.add hb)
-      LinearMap.IsSymmetric.zero
-      (fun j _ ↦ ((groundSpace (h.sector j).coreTensor 2).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection_isSymmetric)
-
-/-- The Euclidean sector support sum has the direct-sum two-site ground space
-as its range.
-
-Source: arXiv:1606.00608, equations `III_CFI_RFP` and (3.16)--(3.18), lines
-543--578. -/
-private theorem sectorSupportSumES_range
-    (h : ResidualFamilyAppendixBData B) :
-    LinearMap.range h.sectorSupportSumES =
-      ((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-  ext ψ
-  constructor
-  · rintro ⟨v, rfl⟩
-    apply (mem_map_groundSpace_iff (directSumTensor B) 2 _).2
-    change h.sectorSupportSum
-      ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)) v) ∈
-        groundSpace (directSumTensor B) 2
-    rw [← h.twoSiteBondEmbedding_range_eq_directSum_groundSpace,
-      h.twoSiteBondEmbedding_range, ← h.sectorSupportSum_range]
-    exact ⟨_, rfl⟩
-  · intro hψ
-    have hraw : (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)) ψ ∈
-        LinearMap.range h.sectorSupportSum := by
-      rw [h.sectorSupportSum_range, ← h.twoSiteBondEmbedding_range,
-        h.twoSiteBondEmbedding_range_eq_directSum_groundSpace]
-      exact (mem_map_groundSpace_iff (directSumTensor B) 2 ψ).1 hψ
-    obtain ⟨v, hv⟩ := hraw
-    refine ⟨(WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm v, ?_⟩
-    apply (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).injective
-    simpa [sectorSupportSumES, coefficientEuclideanEnd] using hv
-
 /-- The canonical support of the direct sum is the sum of the mutually
 orthogonal sector supports.
 
@@ -418,21 +331,28 @@ Source: arXiv:1606.00608, equations `III_CFI_RFP` and (3.16)--(3.18), lines
 theorem sectorSupportSum_eq_twoSiteBondSupportProjection
     (h : ResidualFamilyAppendixBData B) :
     h.sectorSupportSum = twoSiteBondSupportProjection B := by
-  have hEq : h.sectorSupportSumES =
-      ((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection.toLinearMap :=
-    h.sectorSupportSumES_isSymmetricProjection.ext
-      (Submodule.isSymmetricProjection_starProjection _)
-      (by
-        rw [Submodule.range_starProjection]
-        exact h.sectorSupportSumES_range)
-  apply LinearMap.ext
-  intro ψ
-  have hψ := LinearMap.congr_fun hEq
-    ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm ψ)
-  apply (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm.injective
-  simpa [sectorSupportSumES, coefficientEuclideanEnd,
-    twoSiteBondSupportProjection] using hψ
+  classical
+  let P : Matrix (Cfg d 2) (Cfg d 2) ℂ :=
+    ∑ j : Fin r, Matrix.coordinateRangeProjector (groundSpace (h.sector j).coreTensor 2)
+  have hP : P.mulVecLin = h.sectorSupportSum := by
+    apply LinearMap.ext
+    intro v
+    simp [P, sectorSupportSum, AppendixBStructuralData.twoSiteBasicSupportProjection]
+  have hP_proj : IsStarProjection P := by
+    refine ⟨?_, ?_⟩
+    · apply Matrix.ext_iff_mulVec.2
+      intro v
+      have hidem := LinearMap.congr_fun h.sectorSupportSum_idempotent v
+      simpa [← hP, Module.End.mul_apply, Matrix.mulVec_mulVec] using hidem
+    · rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_sum]
+      exact Finset.sum_congr rfl fun j _ ↦ Matrix.coordinateRangeProjector_conjTranspose _
+  have hP_range : P.mulVecLin.range = groundSpace (directSumTensor B) 2 := by
+    rw [hP, h.sectorSupportSum_range, ← h.twoSiteBondEmbedding_range,
+      h.twoSiteBondEmbedding_range_eq_directSum_groundSpace]
+  have hEq := Matrix.eq_coordinateRangeProjector_of_range hP_proj
+    (groundSpace (directSumTensor B) 2) hP_range
+  rw [← hP, hEq]
+  rfl
 
 /-- Transporting the equal-sector virtual bond matrix through the common
 physical isometry gives the matrix of the canonical direct-sum support

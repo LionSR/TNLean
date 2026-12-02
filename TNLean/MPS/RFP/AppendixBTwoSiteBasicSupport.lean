@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.Algebra.CoordinateRangeProjector
 import TNLean.MPS.RFP.AppendixBVirtualBondSupport
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
@@ -407,40 +408,15 @@ Definition D.2, lines 2205--2218. -/
 noncomputable def AppendixBStructuralData.twoSiteBasicSupportProjection
     {A : MPSTensor d D} (hStruct : AppendixBStructuralData A) :
     NSiteSpace (Fin d) 2 →ₗ[ℂ] NSiteSpace (Fin d) 2 :=
-  let e := WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)
-  e.toLinearMap.comp (((groundSpace hStruct.coreTensor 2).map (WithLp.linearEquiv 2 ℂ
-      _).symm.toLinearMap).starProjection.toLinearMap.comp
-    e.symm.toLinearMap)
+  (Matrix.coordinateRangeProjector (groundSpace hStruct.coreTensor 2)).mulVecLin
 
 /-- The range of the two-site support projector is the Appendix B basic support.
 
 Source: arXiv:1606.00608, lines 511--524 and 564--578. -/
 theorem AppendixBStructuralData.twoSiteBasicSupportProjection_range
     {A : MPSTensor d D} (hStruct : AppendixBStructuralData A) :
-    LinearMap.range hStruct.twoSiteBasicSupportProjection = hStruct.twoSiteBasicSpace := by
-  rw [AppendixBStructuralData.twoSiteBasicSpace]
-  ext ψ
-  constructor
-  · rintro ⟨v, rfl⟩
-    change (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2))
-      (((groundSpace hStruct.coreTensor 2).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm v)) ∈
-        groundSpace hStruct.coreTensor 2
-    apply (mem_map_groundSpace_iff hStruct.coreTensor 2 _).1
-    exact Submodule.starProjection_apply_mem _ _
-  · intro hψ
-    refine ⟨ψ, ?_⟩
-    change (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2))
-      (((groundSpace hStruct.coreTensor 2).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm ψ)) = ψ
-    have hψES : (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm ψ ∈
-        ((groundSpace hStruct.coreTensor 2).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-      apply (mem_map_groundSpace_iff hStruct.coreTensor 2 _).2
-      simpa using hψ
-    rw [Submodule.starProjection_eq_self_iff.mpr hψES,
-      LinearEquiv.apply_symm_apply]
+    LinearMap.range hStruct.twoSiteBasicSupportProjection = hStruct.twoSiteBasicSpace :=
+  Matrix.range_coordinateRangeProjector (groundSpace hStruct.coreTensor 2)
 
 /-- The two-site support projector is complementary to the canonical parent
 interaction of the core tensor:
@@ -450,19 +426,9 @@ Source: arXiv:1606.00608, parent construction, lines 511--524. -/
 theorem AppendixBStructuralData.twoSiteBasicSupportProjection_eq_complement
     {A : MPSTensor d D} (hStruct : AppendixBStructuralData A) :
     hStruct.twoSiteBasicSupportProjection =
-      1 - parentInteraction hStruct.coreTensor 2 := by
-  apply LinearMap.ext
-  intro v
-  change (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2))
-      (((groundSpace hStruct.coreTensor 2).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm v)) =
-    v - (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2))
-      (((groundSpace hStruct.coreTensor 2).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap)ᗮ.starProjection
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm v))
-  rw [Submodule.starProjection_orthogonal_val]
-  simp
+      1 - parentInteraction hStruct.coreTensor 2 :=
+  Matrix.coordinateRangeProjector_mulVecLin_eq_one_sub_orthogonal
+    (groundSpace hStruct.coreTensor 2)
 
 /-- The two-site basic support operator is idempotent.
 
@@ -470,11 +436,8 @@ Source: arXiv:1606.00608, parent construction, lines 511--524. -/
 theorem AppendixBStructuralData.twoSiteBasicSupportProjection_idempotent
     {A : MPSTensor d D} (hStruct : AppendixBStructuralData A) :
     hStruct.twoSiteBasicSupportProjection * hStruct.twoSiteBasicSupportProjection =
-      hStruct.twoSiteBasicSupportProjection := by
-  rw [hStruct.twoSiteBasicSupportProjection_eq_complement]
-  change IsIdempotentElem (1 - parentInteraction hStruct.coreTensor 2)
-  exact (show IsIdempotentElem (parentInteraction hStruct.coreTensor 2) from
-    parentInteraction_idempotent hStruct.coreTensor 2).one_sub
+      hStruct.twoSiteBasicSupportProjection :=
+  Matrix.coordinateRangeProjector_mulVecLin_mul_self (groundSpace hStruct.coreTensor 2)
 
 /-- The range of the support projector is the range of the bond-insertion
 embedding \(U^{\otimes2}I_\varphi\).

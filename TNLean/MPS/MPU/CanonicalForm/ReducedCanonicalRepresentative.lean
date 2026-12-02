@@ -103,7 +103,7 @@ private def mpuCanonicalFormIIOfNormalizedFlatteningEq
     {E : ℕ} {V : MPTensor (α × α) (Fin E)} {A : MPTensor (α × α) (Fin E)}
     (hA : (normalizedFlattening V) = A) (hV : IsMPU V)
     (cfii : MPSTensor.CanonicalFormIIData A)
-    (hfull : cfii.toCanonicalFormData.HasFullSupport)
+    (hfull : ∑ k, cfii.toCanonicalFormData.dim k = E)
     (ρ : Matrix (Fin E) (Fin E) ℂ) (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag)
     (hρtrace : Matrix.trace ρ = 1) (hρfix : Kraus.transferMap A ρ = ρ) :
     IsMPUCanonicalFormII V := by
@@ -127,7 +127,7 @@ private theorem IsMPU.exists_reduced_flat_cfii
       Dred ≤ D ∧
       MPTensor.SameMPV₂Pos (flat U) Ared ∧
       MPTensor.IsNormalTensor Ared ∧
-      cfii.toCanonicalFormData.HasFullSupport ∧
+      (∑ k, cfii.toCanonicalFormData.dim k = Dred) ∧
       ρ.PosDef ∧ ρ.IsDiag ∧ Matrix.trace ρ = 1 ∧
       Kraus.transferMap Ared ρ = ρ := by
   classical
@@ -202,7 +202,7 @@ private theorem IsMPU.exists_reduced_flat_cfii
   let data : MPTensor.CanonicalFormData Ared :=
     MPTensor.CanonicalFormData.ofBlocks hDim
       (fun _ : Fin r => (1 : ℂ)) (fun _ => one_ne_zero) blocks hBlocksNormal
-  have hFull : data.HasFullSupport := by
+  have hFull : ∑ k, data.dim k = Dred := by
     rfl
   obtain ⟨B, dataB, hGauge, hTotalDim⟩ :=
     data.exists_gaugeEquiv_canonicalFormIIData
@@ -213,8 +213,7 @@ private theorem IsMPU.exists_reduced_flat_cfii
   have hTraceB : ∀ N : ℕ, 1 < N →
       Matrix.trace (transferMatrix (Kraus.transferMap B) ^ N) = 1 :=
     trace_transferMatrix_pow_eq_one_of_sameMPV₂Pos hU hSameB
-  have hFullB : dataB.toCanonicalFormData.HasFullSupport := by
-    change (∑ k : Fin dataB.r, dataB.dim k) = Dred
+  have hFullB : ∑ k, dataB.toCanonicalFormData.dim k = Dred := by
     exact hTotalDim.trans hFull
   have hBlockCountB : dataB.r = 1 :=
     dataB.toCanonicalFormData.r_eq_one_of_shifted_transfer_trace hTraceB
@@ -315,7 +314,7 @@ private theorem IsMPU.exists_reduced_flat_cfii
         rw [Matrix.conjTranspose_mul, Matrix.mul_assoc,
           ← Matrix.mul_assoc W Wᴴ, hWWstar, Matrix.one_mul, dataB.coisometric]
       reconstruct := hrecC }
-  have hFullC : dataC.toCanonicalFormData.HasFullSupport := hFullB
+  have hFullC : ∑ k, dataC.toCanonicalFormData.dim k = Dred := hFullB
   have hSameBC : MPTensor.SameMPV₂Pos B C :=
     MPSTensor.sameMPV₂Pos_of_coisometry_reconstruction B C Wᴴ
       (by rw [Matrix.conjTranspose_conjTranspose, hWstarW])
@@ -364,7 +363,7 @@ theorem IsMPU.exists_reduced_normalizedFlattening_cfii
       Dred ≤ D ∧
       MPTensor.SameMPV₂Pos (normalizedFlattening U) Ared ∧
       MPTensor.IsNormalTensor Ared ∧
-      cfii.toCanonicalFormData.HasFullSupport ∧
+      (∑ k, cfii.toCanonicalFormData.dim k = Dred) ∧
       ρ.PosDef ∧ ρ.IsDiag ∧ Matrix.trace ρ = 1 ∧
       Kraus.transferMap Ared ρ = ρ := by
   obtain ⟨Dred, hDred, A₀, cfii, ρ, hle, hSame, hNormal, hfull, hpd, hdiag, htr, hfix⟩ :=
