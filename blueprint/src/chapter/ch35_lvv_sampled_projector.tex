@@ -332,7 +332,7 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
         TNLean.MPS.AreaLaw.counterexampleDecayFactor_sq_eq,
         TNLean.MPS.AreaLaw.counterexampleDecayFactor_sq_le}
     \leanok
-    \uses{def:lvv_counterexample_chain,lem:lvv_counterexample_spectrum}
+    \uses{def:lvv_counterexample_chain}
     For the chain of Definition~\ref{def:lvv_counterexample_chain},
     $C=(1-p/2)^{-1}$, and every word $w$ of length $m$ satisfies
     $C^m P_w\Gamma=Z(w)\Gamma$. Under the uniform distribution on
@@ -456,7 +456,7 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
     \lean{TNLean.MPS.AreaLaw.exists_sampledProjector_joint_groundLine,
         TNLean.MPS.AreaLaw.exists_sampled_errorReduction_groundLine}
     \leanok
-    \uses{thm:lvv_sampled_projector,lem:lvv_sampled_projector_all_cut_rank,thm:lvv_sampled_cut_decomposition,lem:lvv_projection_error_reduction}
+    \uses{thm:lvv_sampled_cut_decomposition,lem:lvv_projection_error_reduction}
     Let $H=\sum_{i=0}^{n-2}H_i$ be a nearest-neighbour interaction with
     $0\le H_i\le I$ on a chain of $n\ge1$ sites of local dimension $q\ge1$,
     gapped at energy $\varepsilon_0$ with gap $\Delta>0$ and one-dimensional
@@ -491,7 +491,7 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
 
 \begin{proof}
     \leanok
-    \uses{thm:lvv_power_threshold,lem:lvv_ground_energy_range}
+    \uses{thm:lvv_sampled_projector,lem:lvv_sampled_projector_all_cut_rank,thm:lvv_power_threshold,lem:lvv_ground_energy_range}
     Pick one unit vector $\Gamma$ spanning the one-dimensional ground space
     $V_0$. By Lemma~\ref{lem:lvv_ground_energy_range}, the ground energy
     satisfies $0\le E_0\le n-1$, so $C=(1-E_0/n)^{-1}\ge1$. Because

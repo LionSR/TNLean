@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import Mathlib.Analysis.SpecialFunctions.Exp
 
@@ -34,39 +35,13 @@ open scoped InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator K
 
 namespace TNLean.MPS.AreaLaw
 
-/-! ### Diagonal support, eigenbasis, and ground-line preliminaries -/
-
-private theorem diagonal_mem_supportedOperators {L q : ℕ} {D : Finset (Fin L)}
-    {f : (Fin L → Fin q) → ℂ}
-    (hf : ∀ σ σ' : Fin L → Fin q, (∀ v ∈ D, σ v = σ' v) → f σ = f σ') :
-    Matrix.diagonal f ∈ ManyBody.supportedOperators (fun _ : Fin L ↦ Fin q) D := by
-  refine ⟨fun σ τ ⟨v, _, hne⟩ ↦ Matrix.diagonal_apply_ne f fun h ↦ hne (congrFun h v),
-    fun σ τ σ' τ' h1 h2 h3 h4 ↦ ?_⟩
-  have heq : σ = τ ↔ σ' = τ' :=
-    ⟨fun h ↦ funext fun v ↦ if hv : v ∈ D then by rw [← h1 v hv, ← h2 v hv, h] else h4 v hv,
-     fun h ↦ funext fun v ↦ if hv : v ∈ D then by rw [h1 v hv, h2 v hv, h] else h3 v hv⟩
-  by_cases hστ : σ = τ
-  · rw [hστ, heq.mp hστ, Matrix.diagonal_apply_eq, Matrix.diagonal_apply_eq]; exact hf τ τ' h2
-  · rw [Matrix.diagonal_apply_ne _ hστ, Matrix.diagonal_apply_ne _ (mt heq.mpr hστ)]
+/-! ### Diagonal bounds, square-root subadditivity, and ground-line preliminaries -/
 
 private theorem diagonal_le_smul_one_iff {α : Type*} [DecidableEq α] (f : α → ℝ) (c : ℝ) :
     Matrix.diagonal (fun x ↦ (f x : ℂ)) ≤ ((c : ℝ) : ℂ) • (1 : Matrix α α ℂ) ↔ ∀ x, f x ≤ c := by
   have hsub : ((c : ℝ) : ℂ) • (1 : Matrix α α ℂ) - Matrix.diagonal (fun x ↦ (f x : ℂ)) =
       Matrix.diagonal (fun x ↦ ((c - f x : ℝ) : ℂ)) := by ext x y; by_cases h : x = y <;> simp [h]
   rw [Matrix.le_iff, hsub, Matrix.posSemidef_diagonal_iff]; simp [Complex.le_def, sub_nonneg]
-
-private theorem toEuclideanLin_diagonal_single {α : Type*} [Fintype α] [DecidableEq α]
-    (d : α → ℂ) (x : α) :
-    toEuclideanLin (Matrix.diagonal d) (EuclideanSpace.single x 1) =
-      d x • EuclideanSpace.single x 1 := by
-  apply WithLp.ofLp_injective 2; ext y; by_cases hy : y = x
-  · subst hy; simp [toLpLin_apply]
-  · simp [toLpLin_apply, hy]
-
-private theorem hasEigenvalue_diagonal {α : Type*} [Fintype α] [DecidableEq α]
-    (d : α → ℂ) (x : α) : Module.End.HasEigenvalue (toEuclideanLin (Matrix.diagonal d)) (d x) :=
-  Module.End.hasEigenvalue_of_hasEigenvector
-    ⟨Module.End.mem_eigenspace_iff.mpr (toEuclideanLin_diagonal_single d x), by simp⟩
 
 private theorem sqrt_finset_sum_le_sum_sqrt {ι : Type*} (s : Finset ι) (f : ι → ℝ)
     (hf : ∀ i ∈ s, 0 ≤ f i) : Real.sqrt (∑ i ∈ s, f i) ≤ ∑ i ∈ s, Real.sqrt (f i) := by
@@ -132,7 +107,7 @@ noncomputable def counterexampleBondEnergy (r : ℕ) (i : Fin (2 * r))
 and exact gap `1 / 8` (`lvv13_sampling_ground_energy.tex`, §2, `eq:lvv_sampling_chain`). -/
 noncomputable def counterexampleInteraction (r : ℕ) : ManyBody.BondInteraction (2 * r + 1) 2 where
   term i := Matrix.diagonal fun σ ↦ (counterexampleBondEnergy r i σ : ℂ)
-  mem i := diagonal_mem_supportedOperators fun _ _ h ↦ by
+  mem i := ManyBody.diagonal_mem_supportedOperators fun _ _ h ↦ by
     simp only [counterexampleBondEnergy, h ⟨i.val, by omega⟩ (by simp [mem_interval]),
       h ⟨i.val + 1, by omega⟩ (by simp [mem_interval])]
 
@@ -221,9 +196,8 @@ theorem minEigenvalue_counterexampleInteraction_term (r : ℕ) (i : Fin (2 * r))
     · simp [he, σ₀]
     · simp [he, σ₀, show (⟨i.val + 1, by omega⟩ : Fin (2 * r + 1)) ≠ ⟨i.val, by omega⟩ from
         fun h ↦ by have := congrArg Fin.val h; simp at this]
-  obtain ⟨k, hk⟩ := hH.hasEigenvalue_toEuclideanLin_iff.mp (by
-    simpa [counterexampleInteraction, hval] using
-      hasEigenvalue_diagonal (fun σ ↦ (counterexampleBondEnergy r i σ : ℂ)) σ₀)
+  obtain ⟨k, hk⟩ := hH.hasEigenvalue_toEuclideanLin_iff.mp
+    ((ManyBody.hasEigenvalue_toEuclideanLin_diagonal_iff _ 0).mpr ⟨σ₀, by simp [hval]⟩)
   exact (minEigenvalue_le hH k).trans_eq (by exact_mod_cast hk.symm)
 
 private noncomputable def counterexampleTotalEnergy (r : ℕ) (σ : Fin (2 * r + 1) → Fin 2) : ℝ :=
@@ -313,42 +287,28 @@ private theorem counterexampleTotalEnergy_ge_of_ne_zero (r : ℕ) {σ : Fin (2 *
 theorem groundSpace_counterexampleInteraction (r : ℕ) (hr : 1 ≤ r) :
     groundSpace (counterexampleInteraction r).hamiltonian ((r : ℝ) / 2) =
       Submodule.span ℂ {counterexampleGroundVector r} := by
-  ext v; rw [ManyBody.mem_groundSpace_iff, counterexampleInteraction_hamiltonian_eq_diagonal r hr,
-    Submodule.mem_span_singleton]
+  ext v
+  rw [counterexampleInteraction_hamiltonian_eq_diagonal r hr,
+    ManyBody.mem_groundSpace_diagonal_iff, Submodule.mem_span_singleton]
   refine ⟨fun hv ↦ ⟨v 0, ?_⟩, ?_⟩
   · ext σ; by_cases hσ : σ = 0
     · subst hσ; simp [counterexampleGroundVector]
-    · have hrow := congrFun (congrArg WithLp.ofLp hv) σ
-      simp only [toLpLin_apply, WithLp.ofLp_toLp, Matrix.mulVec_diagonal, WithLp.ofLp_smul,
-        Pi.smul_apply, smul_eq_mul] at hrow
-      have hne : (counterexampleTotalEnergy r σ : ℂ) - (((r : ℝ) / 2 : ℝ) : ℂ) ≠ 0 := by
+    · have hne : (counterexampleTotalEnergy r σ : ℂ) ≠ (((r : ℝ) / 2 : ℝ) : ℂ) := by
         have := counterexampleTotalEnergy_ge_of_ne_zero r hσ
-        exact_mod_cast (show counterexampleTotalEnergy r σ - (r : ℝ) / 2 ≠ 0 by linarith)
-      have hvσ : v σ = 0 := (mul_eq_zero.mp (by linear_combination hrow :
-        ((counterexampleTotalEnergy r σ : ℂ) - (((r : ℝ) / 2 : ℝ) : ℂ)) * v σ = 0)).resolve_left hne
-      simp [counterexampleGroundVector, hσ, hvσ]
-  · rintro ⟨c, rfl⟩
-    rw [map_smul, counterexampleGroundVector, toEuclideanLin_diagonal_single,
-      show counterexampleTotalEnergy r 0 = (r : ℝ) / 2 by simp [counterexampleTotalEnergy],
-      smul_comm]
+        exact_mod_cast (show counterexampleTotalEnergy r σ ≠ (r : ℝ) / 2 by linarith)
+      simp [counterexampleGroundVector, hσ, hv σ hne]
+  · rintro ⟨c, rfl⟩ σ hσ
+    have hne : σ ≠ 0 := fun h ↦ hσ (by subst h; simp [counterexampleTotalEnergy])
+    simp [counterexampleGroundVector, hne]
 
 /-- Counterexample Hamiltonian is gapped at `E₀ = r / 2` with gap `Δ = 1 / 8` (`§2`). -/
 theorem isGapped_counterexampleInteraction (r : ℕ) (hr : 1 ≤ r) :
     IsGapped (counterexampleInteraction r).hamiltonian ((r : ℝ) / 2) (1 / 8) := by
-  refine ⟨?_, fun μ hμ ↦ ?_⟩
-  · rw [groundSpace_counterexampleInteraction r hr, Ne, Submodule.span_singleton_eq_bot]
-    exact norm_ne_zero_iff.mp (by rw [norm_counterexampleGroundVector]; exact one_ne_zero)
-  · obtain ⟨v, hv_mem, hv0⟩ := hμ.exists_hasEigenvector
-    have hmul := congrArg WithLp.ofLp (Module.End.mem_eigenspace_iff.mp hv_mem)
-    rw [counterexampleInteraction_hamiltonian_eq_diagonal r hr] at hmul
-    obtain ⟨σ, hσ⟩ : ∃ σ, v σ ≠ 0 := by
-      by_contra hall; push Not at hall; exact hv0 (by ext σ; exact hall σ)
-    have hrow := congrFun hmul σ
-    simp only [toLpLin_apply, WithLp.ofLp_toLp, Matrix.mulVec_diagonal, WithLp.ofLp_smul,
-      Pi.smul_apply, smul_eq_mul] at hrow
-    rw [(mul_right_cancel₀ hσ hrow).symm]; by_cases hσ0 : σ = 0
-    · left; rw [hσ0]; simp [counterexampleTotalEnergy]
-    · right; exact Complex.real_le_real.mpr (counterexampleTotalEnergy_ge_of_ne_zero r hσ0)
+  rw [counterexampleInteraction_hamiltonian_eq_diagonal r hr, ManyBody.isGapped_diagonal_iff]
+  refine ⟨⟨0, by simp [counterexampleTotalEnergy]⟩, fun σ ↦ ?_⟩
+  by_cases hσ : σ = 0
+  · left; subst hσ; simp [counterexampleTotalEnergy]
+  · right; exact counterexampleTotalEnergy_ge_of_ne_zero r hσ
 
 /-- Flipping qubit `0` attains the exact first excited energy `r / 2 + 1 / 8` (`§2`). -/
 theorem hasEigenvalue_counterexampleInteraction_firstExcited (r : ℕ) (hr : 1 ≤ r) :
@@ -363,8 +323,9 @@ theorem hasEigenvalue_counterexampleInteraction_firstExcited (r : ℕ) (hr : 1 �
         have hne : s ≠ 0 := fun h ↦ by have := (Finset.mem_filter.mp hs).2.1; subst h; simp at this
         simp [σ₁, hne]
     unfold counterexampleTotalEnergy; rw [hsum]; simp [σ₁, hlast]
-  rw [counterexampleInteraction_hamiltonian_eq_diagonal r hr]
-  simpa [hval] using hasEigenvalue_diagonal (fun σ ↦ (counterexampleTotalEnergy r σ : ℂ)) σ₁
+  rw [counterexampleInteraction_hamiltonian_eq_diagonal r hr,
+    ManyBody.hasEigenvalue_toEuclideanLin_diagonal_iff]
+  exact ⟨σ₁, by exact_mod_cast hval⟩
 
 /-- Exactness of the gap: no `Δ > 1 / 8` is a valid spectral gap (`§2`). -/
 theorem not_isGapped_counterexampleInteraction_of_lt (r : ℕ) (hr : 1 ≤ r) {Δ : ℝ}
@@ -388,15 +349,21 @@ private theorem bondComplement_counterexample_apply_ground (r : ℕ) (i : Fin (2
       if hi : i.val < 2 * r then 1 - (counterexampleBondEnergy r ⟨i.val, hi⟩ σ : ℂ) else 1 := by
     ext σ τ; by_cases hi : i.val < 2 * r <;> by_cases h : σ = τ <;>
       simp [bondComplement, paddedBond, counterexampleInteraction, hi, h]
-  rw [hdiag, counterexampleGroundVector, toEuclideanLin_diagonal_single]; congr 1
-  by_cases hi : i.val < 2 * r
-  · simp only [hi, dite_true, counterexampleBondEnergy]; by_cases he : Even i.val
-    · simp [he, Nat.not_odd_iff_even.mpr he]
-    · simp only [he, ite_false, Nat.not_even_iff_odd.mp he, ite_true, Pi.zero_apply,
-        Fin.val_zero, Nat.cast_zero, sub_zero, mul_one, mul_zero, add_zero]; norm_num
-  · have hnot : ¬ Odd i.val := by
-      rw [show i.val = 2 * r by omega]; exact Nat.not_odd_iff_even.mpr ⟨r, by omega⟩
-    simp [hi, hnot]
+  apply WithLp.ofLp_injective 2; ext σ; rw [hdiag]
+  by_cases hσ : σ = 0
+  · subst hσ; by_cases hi : i.val < 2 * r
+    · by_cases he : Even i.val
+      · simp [toLpLin_apply, counterexampleGroundVector, hi, counterexampleBondEnergy, he,
+          Nat.not_odd_iff_even.mpr he]
+      · simp only [toLpLin_apply, counterexampleGroundVector, hi, dite_true,
+          counterexampleBondEnergy, he, ite_false, Nat.not_even_iff_odd.mp he, ite_true,
+          WithLp.ofLp_toLp, Matrix.mulVec_diagonal, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul,
+          Pi.zero_apply, Fin.val_zero, Nat.cast_zero, sub_zero, mul_one, mul_zero, add_zero]
+        norm_num
+    · have hnot : ¬ Odd i.val := by
+        rw [show i.val = 2 * r by omega]; exact Nat.not_odd_iff_even.mpr ⟨r, by omega⟩
+      simp [counterexampleGroundVector, hi, hnot]
+  · split_ifs <;> simp [toLpLin_apply, counterexampleGroundVector, hσ]
 
 /-- Ground-state eigenvalue `Z(w) = C^m 2^{-B(w)}` of `C^m P_w` (`§3`). -/
 theorem toEuclideanLin_scaledBondComplementWord_counterexampleGroundVector (r m : ℕ)
