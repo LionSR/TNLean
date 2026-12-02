@@ -472,9 +472,10 @@ matrices with the standard form of the actual arbitrarily blocked tensor.
                   \end{cases}
     \end{align*}
     No canonical ambient presentation is required for these identities.
-    The square supplied-gate hypothesis is explicit. Its reduction from
-    a general rectangular presentation remains separate, as explained in
-    \cite{gap:mpu_printed_blocking_square_scope}.
+    The square supplied-gate assumption is removed in the next subsection,
+    both by generalizing the printed blocking directly to rectangular gates
+    and by deriving $\ell=r=d$ automatically from even-ring adjoint symmetry,
+    resolving \cite{gap:mpu_printed_blocking_square_scope}.
 \end{lemma}
 \begin{proof}\leanok
     The gate-trace identity applies to the actual constructed standard
@@ -506,4 +507,181 @@ matrices with the standard form of the actual arbitrarily blocked tensor.
         \mathfrak t(W_2) & =\sigma(u^{(2)},v^{(2)}),
     \end{align*}
     which identify the odd and even values.
+\end{proof}
+
+\subsection{Rectangular printed blocking and unconditional rank reduction}
+
+The square-gate restriction of the preceding subsection is removed in two
+complementary ways. First, the printed $k$-site blocking construction
+generalizes directly to arbitrary rectangular supplied standard forms with
+intermediate dimensions $(\ell,r)$ satisfying $\ell r=d^2$, without any
+symmetry or canonical-form hypothesis. Second, under even-ring adjoint
+symmetry, the square-rank identity $\ell=r=d$ is derived automatically from
+any rectangular supplied standard form, yielding the square printed blocking
+and finite-spin sequential unwinding unconditionally.
+
+\begin{definition}[Rectangular printed blocked gates and spectator half factors]
+    \label{def:mpu_rectangular_printed_blocking}
+    \lean{MPOTensor.rectangularHalfWordEquiv, MPOTensor.rectangularPrintedBlockedPhysicalEquiv, MPOTensor.rectangularPrintedBlockedInputGate, MPOTensor.rectangularPrintedBlockedOutputGate, MPOTensor.rectangularPrintedBlockedHalfLeft, MPOTensor.rectangularPrintedBlockedHalfRight}
+    \leanok
+    \uses{def:mpu_supplied_two_site_standard_form}
+    Let $W$ have a supplied two-site standard form on a nonempty finite physical
+    alphabet of cardinality $d$, with intermediate dimensions $\ell,r$ satisfying
+    $\ell r=d^2$, unitary gates
+    $u:\mathbb C^d\otimes\mathbb C^d\to\mathbb C^\ell\otimes\mathbb C^r$ and
+    $v:\mathbb C^r\otimes\mathbb C^\ell\to\mathbb C^d\otimes\mathbb C^d$, and
+    half factors $X_1,X_2$. For $k>0$, put $\ell_k=\ell d^{k-1}$ and
+    $r_k=rd^{k-1}$, identify chains of $2k$ spins with pairs of length-$k$
+    half-words, and let $e_k$ denote the resulting physical relabelling between
+    pairs of length-$k$ half-words and $k$-site blocks of pairs. Define the
+    blocked gates and spectator-extended half factors by
+    \begin{align*}
+        u^{(k)}            & =(\Id_\ell\otimes v^{\otimes(k-1)}\otimes\Id_r)u^{\otimes k}, &
+        v^{(k)}            & =\Id_{d^{k-1}}\otimes v\otimes\Id_{d^{k-1}},                    \\
+        \widehat X_2^{(k)} & =X_2\otimes\Id_{d^{k-1}},                                     &
+        \widehat X_1^{(k)} & =\Id_{d^{k-1}}\otimes X_1,
+    \end{align*}
+    read in the half-word coordinates and canonical product enumerations of
+    $\mathbb C^{\ell_k}\cong\mathbb C^\ell\otimes(\mathbb C^d)^{\otimes(k-1)}$
+    and
+    $\mathbb C^{r_k}\cong(\mathbb C^d)^{\otimes(k-1)}\otimes\mathbb C^r$.
+\end{definition}
+
+\begin{lemma}[Rectangular printed arbitrary-blocking standard form]
+    \label{lem:mpu_rectangular_printed_blocked_standard_form}
+    \lean{MPOTensor.rectangularPrintedBlockedGates_isUnitaryBetween, MPOTensor.rectangularPrintedBlockedOutputGate_apply, MPOTensor.TwoSiteStandardFormData.rectangularPrintedBlocked_output_contraction, MPOTensor.TwoSiteStandardFormData.rectangularPrintedBlocked_input_contraction, MPOTensor.TwoSiteStandardFormData.rectangularPrintedBlock}
+    \leanok
+    \uses{def:mpu_rectangular_printed_blocking}
+    For any supplied rectangular two-site standard form with positive physical,
+    bond, and intermediate dimensions and every $k>0$:
+    \begin{enumerate}
+        \item Both blocked gates $u^{(k)}$ and $v^{(k)}$ are unitary.
+        \item Contracting $\widehat X_1^{(k)}$ and $\widehat X_2^{(k)}$ across
+              the virtual bond reproduces $v^{(k)}$, whose entry vanishes unless
+              the first $k-1$ spins of the left half-word and the last $k-1$
+              spins of the right half-word match their spectator indices.
+        \item Contracting $\widehat X_2^{(k)}$, $u^{(k)}$, and
+              $\widehat X_1^{(k)}$ across the intermediate legs reproduces the
+              actual $k$-blocked tensor $W_k$ in half-word coordinates $e_k$,
+              with both virtual endpoints free.
+    \end{enumerate}
+    Consequently, $(u^{(k)},v^{(k)},\widehat X_1^{(k)},\widehat X_2^{(k)})$ is
+    a two-site standard form of $W_k$ (in coordinates $e_k$) retaining the
+    original bond space of $W$ and having intermediate dimensions
+    $\ell_k=\ell d^{k-1}$ and $r_k=rd^{k-1}$.
+\end{lemma}
+\begin{proof}\leanok
+    Unitarity of $u^{(k)}$ and $v^{(k)}$ follows because tensor products,
+    matrix multiplication, and bijective reindexing preserve unitarity.
+    Writing a left half-word as $A=(A_{1:k-1},a)$ and a right half-word as
+    $B=(b,B_{2:k})$ (and similarly $S=(S_{1:k-1},s)$, $T=(t,T_{2:k})$ on the
+    intermediate spectator legs), the virtual-bond contraction factors directly
+    into the spectator deltas and the original contraction of $X_1$ and $X_2$:
+    \begin{align*}
+        \sum_\beta (\widehat X_1^{(k)})_{(A,\beta),S}(\widehat X_2^{(k)})_{(\beta,B),T}
+         & = \delta_{A_{1:k-1},S_{1:k-1}}\,\delta_{B_{2:k},T_{2:k}}
+        \sum_\beta (X_1)_{(a,\beta),s}(X_2)_{(\beta,b),t}             \\
+         & = \delta_{A_{1:k-1},S_{1:k-1}}\,\delta_{B_{2:k},T_{2:k}}\,
+        v_{(a,b),(s,t)} = (v^{(k)})_{(A,B),(S,T)}.
+    \end{align*}
+    For the input contraction, induction on $k\ge 1$ expands an open $k$-letter
+    word of $W$ into the contraction of the first $X_2$, the $k-1$ internal
+    shifted gates $v$, the $k$ unshifted gates $u$, and the final $X_1$.
+    Splitting a length-$2k$ spin chain at the midpoint identifies the $2(k-1)$
+    interior spins with the tail of the left half-word followed by the prefix of
+    the right half-word; the spectator deltas in $\widehat X_2^{(k)}$ and
+    $\widehat X_1^{(k)}$ select those interior spins, while the identity factors
+    $\Id_\ell$ and $\Id_r$ in $u^{(k)}$ select the exterior intermediate legs.
+\end{proof}
+
+\begin{lemma}[Rectangular printed-gate traces, parity, and square agreement]
+    \label{lem:mpu_rectangular_printed_blocking_trace_parity}
+    \lean{MPOTensor.TwoSiteStandardFormData.rectangularPrintedBlocking_trace_eq_intrinsic, MPOTensor.TwoSiteStandardFormData.rectangularPrintedBlocking_trace_parity, MPOTensor.rectangularPrintedBlockedGates_eq_printedBlockedGates}
+    \leanok
+    \uses{lem:mpu_rectangular_printed_blocked_standard_form,lem:mpu_source_time_reversal_sign_independent,lem:mpu_intrinsic_blocking_parity,cor:all-equivalent-under-conjugation,def:mpu_printed_blocked_half_factors}
+    For any supplied rectangular two-site standard form and every $k>0$, the
+    normalized trace $\sigma(u^{(k)},v^{(k)})$ equals the intrinsic trace
+    $\mathfrak t(W_k)$ of the $k$-blocked tensor, with no symmetry or canonical
+    presentation premise. If $W^{(N)}=W^{(N)\dagger}$ on every even ring with
+    $N>1$, then
+    \begin{align*}
+        \sigma(u^{(k)},v^{(k)}) & =\begin{cases}
+                                       \sigma(u,v),                           & k\text{ odd},  \\
+                                       \sigma(u_{\mathrm{d}},v_{\mathrm{d}}), & k\text{ even},
+                                   \end{cases}
+    \end{align*}
+    where $(u_{\mathrm{d}},v_{\mathrm{d}})$ are the rectangular doubled gates of
+    $W_2$. When $\ell=r=d$, the rectangular blocked gates $(u^{(k)},v^{(k)})$
+    coincide entrywise with the square printed blocked gates
+    $(\widehat U_k,\widehat V_k)$ after canonical relabelling of the
+    intermediate legs.
+\end{lemma}
+\begin{proof}\leanok
+    The intrinsic-trace identity and physical-relabelling invariance applied to
+    Lemma~\ref{lem:mpu_rectangular_printed_blocked_standard_form} give
+    $\sigma(u^{(k)},v^{(k)})=\mathfrak t(W_k)$. Intrinsic blocking parity then
+    identifies $\mathfrak t(W_k)$ with $\mathfrak t(W)=\sigma(u,v)$ for odd $k$
+    and with $\mathfrak t(W_2)=\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$ for even
+    $k$. When $\ell=r=d$, encoding the head-tail and prefix-last decompositions
+    of length-$k$ words transports $(u^{(k)},v^{(k)})$ entrywise to
+    $(\widehat U_k,\widehat V_k)$.
+\end{proof}
+
+\begin{theorem}[Unconditional time-reversal rank reduction and printed blocking]
+    \label{thm:mpu_rectangular_printed_blocking_time_reversal}
+    \lean{MPOTensor.TwoSiteStandardFormData.ranks_eq_card_of_even_mpo_eq_adjoint, MPOTensor.TwoSiteStandardFormData.exists_square_printedBlocking_of_even_mpo_eq_adjoint}
+    \leanok
+    \uses{lem:mpu_standard_form_cfii_and_block_obstruction,lem:mpu_supplied_standard_form_adjoint_zero_index,lem:mpu_actual_printed_blocking_trace_parity,lem:mpu_source_time_reversal_sign_independent,lem:mpu_canonical_printed_sequential_unwinding,cor:all-equivalent-under-conjugation}
+    Let $W$ carry any supplied rectangular two-site standard form with gates
+    $u,v$ and intermediate dimensions $\ell,r$, and suppose
+    $W^{(N)}=W^{(N)\dagger}$ for every even $N>1$. No square-gate hypothesis or
+    canonical ambient presentation of $W$ is assumed. Then:
+    \begin{enumerate}
+        \item Both intermediate dimensions equal the physical dimension:
+              $\ell=r=d$.
+        \item Relabelling the intermediate legs of $(u,v)$ along $\ell=d$ and
+              $r=d$ yields square gates $(u_0,v_0)$ for which every $k>0$ admits
+              the square printed blocked standard form of $W_k$ with normalized
+              trace equal to $\mathfrak t(W_k)$, equal to $\sigma(u,v)$ for odd
+              $k$ and to $\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$ for even $k$.
+        \item There is a single unitary $x$ on two spins satisfying the
+              finite-spin sequential unwinding identity for $(u_0,v_0)$ at every
+              $k>0$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    By Lemma~\ref{lem:mpu_standard_form_cfii_and_block_obstruction}, the unitary
+    gates $(u,v)$ are realized by a canonical-form-II tensor $W'$ carrying the
+    same standard-form gates and hence generating the same periodic operators
+    $W'^{(N)}=W^{(N)}$ for every $N>0$. In particular, $W'$ inherits even-ring
+    adjoint symmetry. Lemma~\ref{lem:mpu_supplied_standard_form_adjoint_zero_index}
+    applied to $W'$ yields $\ell=r=d$. Relabelling the intermediate legs of the
+    original standard form of $W$ gives a square standard form with gates
+    $(u_0,v_0)$, to which Lemma~\ref{lem:mpu_actual_printed_blocking_trace_parity}
+    applies; intrinsic trace invariance identifies $\sigma(u_0,v_0)=\sigma(u,v)$
+    and $\sigma(u_0^{(2)},v_0^{(2)})=\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$.
+    Applying Lemma~\ref{lem:mpu_canonical_printed_sequential_unwinding} to the
+    relabelled standard form of $W'$ produces the unwinding unitary $x$ for
+    $(u_0,v_0)$ at every $k>0$.
+\end{proof}
+
+\begin{corollary}[Canonical-form-II printed blocking and sequential unwinding]
+    \label{cor:mpu_cfii_printed_blocking_time_reversal}
+    \lean{MPOTensor.IsMPUCanonicalFormII.exists_printedBlocking_of_even_mpo_eq_adjoint}
+    \leanok
+    \uses{thm:mpu_rectangular_printed_blocking_time_reversal,lem:mpu_canonical_forward_local_time_reversal}
+    Let $U$ be a simple single-site tensor in canonical form~II whose two-site
+    block satisfies $U_2^{(N)}=U_2^{(N)\dagger}$ for every even $N>1$. Then
+    $\ell[U]=r[U]=d$, the relabelled source-cut gates $(u_0,v_0)$ admit a local
+    four-spin time-reversal certificate, and every $k>0$ admits the square
+    printed blocked standard form of $(U_2)_k$, the odd/even trace parity rule,
+    and the finite-spin sequential unwinding identity.
+\end{corollary}
+\begin{proof}\leanok
+    Lemma~\ref{lem:mpu_canonical_forward_local_time_reversal} supplies the
+    source-rank equalities $\ell[U]=r[U]=d$ and the local four-spin certificate
+    for $(u_0,v_0)$, while
+    Theorem~\ref{thm:mpu_rectangular_printed_blocking_time_reversal} applied to
+    the source-cut standard form of $U_2$ supplies the blocked standard forms,
+    trace parity, and sequential unwinding unitary.
 \end{proof}
