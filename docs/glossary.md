@@ -147,6 +147,35 @@ so a renamed or deleted declaration must be updated here in the same change.
   `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`; no phase classification
   is claimed.
 
+### `MPOTensor.HasThreeDefectAssociator`
+
+- **Declaration:** `MPOTensor.HasThreeDefectAssociator {d : ℕ} {G : Type*} [Group G] (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ) (F : G → G → G → ℂ) : Prop`.
+- **Defined in:** `TNLean/MPS/MPDO/GaussProjectorCommutation.lean`.
+- **Meaning:** on three matter sites, the right-associated and left-associated unitary
+  fusion paths of `R` differ by the scalar phase `F g₁ g₂ g₃`:
+  `rightAssociatedFusion R g₁ g₂ g₃ = F g₁ g₂ g₃ • leftAssociatedFusion R g₁ g₂ g₃`
+  for all `g₁, g₂, g₃ : G`.
+- **Source:** Franco-Rubio--Bultinck--Cirac (`arXiv:2502.20257`, Proposition `prop:comm_proj`,
+  lines 3602--3655) and Seifnashri (`arXiv:2308.05151v3`, Section 3.2, lines 1745--1960).
+- **Sanctioned bridges:** for `0 < d`, assuming right-axis normalization `∀ a b, F a b 1 = 1`,
+  `HasThreeDefectAssociator.isMulCocycle₃_toCircle` and `isMulCocycle₃_toUnits` derive the
+  `U(1)`/`ℂˣ` 3-cocycle law from the four-site pentagon; assuming both left- and mid-axis
+  normalizations `∀ g h, F 1 g h = 1` and `∀ g h, F g 1 h = 1`
+  (`commute_placedGaussProjector_iff_associator_eq_one`), or
+  `∀ x, R 1 x = 1` (`commute_placedGaussProjector_iff_associator_eq_one_of_one_left`),
+  all-pair commutation of placed Gauss projectors on periodic chains `N ≥ 3` is equivalent
+  to `F = 1`; assuming all three identity axes are normalized (`F 1 g h = F g 1 h = F g h 1 = 1`,
+  plus `[Fintype G]`), `exists_phaseRegauge_commute_placedGaussProjector_iff_H3π_eq_zero` and
+  `exists_phaseRegauge_commute_placedGaussProjector_iff_H3π_circle_eq_zero` characterize
+  commutativity after unitary phase regauging by vanishing of `[F]` in `H³(G, ℂˣ)`
+  (equivalently `H³(G, U(1))`). Without identity-axis normalization, constant `R = -1`,
+  `F = -1` at `d = 1` yields commuting projectors even though `F` is neither pointwise `1`
+  nor a 3-cocycle.
+- **Caveat:** assumes `HasThreeDefectAssociator R F` and `N ≥ 3`; deriving `F = ω` from
+  raw MPU fusion tensors (`arXiv:2502.20257`, Appendix `app:associativity`) and the
+  wrapped `N = 2` chain remain open in
+  `docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex`.
+
 ## Normality
 
 ### `Kraus.IsNormal`
