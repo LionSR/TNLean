@@ -4,16 +4,16 @@
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 
-\input{command}
+\input{./command}
 
-\title{Scope Note: The AKLT On-Site $\mathrm{SO}(3)$ Symmetry Is Formalized;
-Its Cohomological Classification Is Not}
+\title{Scope Note: Continuous $\mathrm{SO}(3)$ Projective Classification of the
+AKLT State}
 \author{}
-\date{2026-06-04}
+\date{2026-12-02}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The assertion}
 
@@ -29,128 +29,264 @@ symmetry.''\footnote{See Ref.~\cite{Cirac2021Matrix}, around line~1159 of the
 source.}
 
 In each case, the physical symmetry acts on a spin-$1$ site, while the virtual
-degrees of freedom carry a projective representation. The review identifies
-the corresponding cohomology class with the order-two generator of the second
-cohomology group of the symmetry group with $\mathrm{U}(1)$ coefficients
-\cite{Cirac2021Matrix}.
-
-The strongest statement in this list concerns the on-site $\mathrm{SO}(3)$
-action. The physical index carries the spin-$1$ representation, while the
-virtual index carries the projective spin-$\tfrac{1}{2}$ representation. Its
-class is asserted to generate
+degrees of freedom carry a projective representation. For the on-site
+$\mathrm{SO}(3)$ action, the physical index carries the defining spin-$1$
+representation and the virtual index carries the projective spin-$\tfrac{1}{2}$
+representation. The review identifies its projective class with the order-two
+generator of
 \begin{align}
     H^2\!\left(\mathrm{SO}(3),\mathrm{U}(1)\right)
-        &\cong \mathbb{Z}_2.
+        &\cong \mathbb{Z}_2,
     \label{eq:rmp_aklt_continuous_rotation_gap_so3_cohomology}
 \end{align}
+where the cohomology group classifies continuous projective unitary
+representations of $\mathrm{SO}(3)$ \cite{Cirac2021Matrix,Schuch2011Phases}.
 
-\section{The point at issue}
+\section{On-site symmetry and covering structure}
 
-The on-site $\mathrm{SO}(3)$ symmetry and the cohomological classification of
-the protected phase are distinct mathematical statements. The first is
-formalized; the second requires infrastructure that is not currently
-available.
-
-\paragraph{On-site symmetry.}
-
-Let the Cartesian AKLT tensor be $A=(A^i)_{i=1}^3$, with
-$A^i=\sigma^i$ given by the Pauli matrices. For each
-$R\in\mathrm{SO}(3)$, applying $R$ to the physical index gives a tensor gauge
-equivalent to $A$. The gauge is an $\mathrm{SU}(2)$ preimage $U$ of $R$ under
-the adjoint double cover.\footnote{Formal declaration:
-\leanid{MPSTensor.aklt_isOnSiteSymmetric_SO3} in
-\doclink{TNLean/MPS/Examples/AKLT/AKLTRotation}.}
-
-The substantive group-theoretic input is the surjectivity of the adjoint map
-from $\mathrm{SU}(2)$ to $\mathrm{SO}(3)$. Conjugation by
-$U\in\mathrm{SU}(2)$ rotates the Pauli vector:
+Let the Cartesian AKLT tensor be $A=(A^i)_{i=1}^3$, with $A^i=\sigma^i$ given by
+the three Pauli matrices. Conjugation by $U\in\mathrm{SU}(2)$ rotates the Pauli
+vector:
 \begin{align}
     U\sigma^iU^\dagger
-        &= \sum_{j=1}^3 R(U)_{ij}\sigma^j.
+        &= \sum_{j=1}^3 R(U)_{ij}\sigma^j,
     \label{eq:rmp_aklt_continuous_rotation_gap_pauli_adjoint_action}
 \end{align}
-Every rotation has a preimage:
+defining the adjoint homomorphism $R:\mathrm{SU}(2)\to\mathrm{SO}(3)$. Every
+rotation has an $\mathrm{SU}(2)$ preimage,
 \begin{align}
-    \forall R\in\mathrm{SO}(3)\ \exists U\in\mathrm{SU}(2),
+    \forall R_0\in\mathrm{SO}(3)\ \exists U\in\mathrm{SU}(2),
     \qquad
     R(U)
-        &=R.
+        &=R_0,
     \label{eq:rmp_aklt_continuous_rotation_gap_spin_half_cover_surjective}
 \end{align}
-The proof uses an explicit $ZXZ$ Euler-angle construction. Each coordinate
-rotation is the image of an explicit $\mathrm{SU}(2)$ generator, and every
-rotation factors into coordinate rotations.\footnote{Formal declaration:
-\leanid{SpinCover.spinHalfCover_surjective_onto_SO3}.}
+proved via the $ZXZ$ Euler-angle factorization into explicit coordinate
+rotations.\footnote{Formal declarations:
+\leanid{SpinCover.spinHalfCover_surjective_onto_SO3} and
+\leanid{MPSTensor.aklt_isOnSiteSymmetric_SO3} in
+\doclink{TNLean/MPS/Examples/AKLT/AKLTRotation}.} Consequently, applying any
+rotation in $\mathrm{SO}(3)$ to the physical index yields a tensor gauge
+equivalent to $A$ through either $\mathrm{SU}(2)$ preimage of that rotation.
 
-The physical spin-$1$ representation is the defining action of
-$\mathrm{SO}(3)$ on the three Cartesian components. The map
-$U\mapsto R(U)$ is a monoid homomorphism, so its image is a subgroup. Showing
-that the image contains the Euler generators proves
-(\ref{eq:rmp_aklt_continuous_rotation_gap_spin_half_cover_surjective}) without
-using Lie-group topology, a Clifford spin group, or a quaternion
-identification; the library supplies none of those alternatives.
+To classify continuous projective unitary representations of $\mathrm{SO}(3)$
+directly without importing Borel cohomology or Lie-algebra machinery, the
+formalization establishes the covering-space topology of $\mathrm{SU}(2)$,
+$\mathrm{SO}(3)$, and the projective unitary groups
+$\mathrm{PU}(D) = \mathrm{U}(D)/Z(\mathrm{U}(D))$ for $D \ge 1$.\footnote{Formal
+declarations: \leanid{MPSTensor.su2HomeomorphSphere3},
+\leanid{MPSTensor.locallyPathConnectedSpace_su2},
+\leanid{MPSTensor.simplyConnectedSpace_su2}, and
+\leanid{MPSTensor.ProjectiveUnitaryGroup} in
+\doclink{TNLean/MPS/Examples/AKLT/AKLTRotationCohomology}.} Identifying
+$\mathrm{SU}(2)$ with the unit $3$-sphere $S^3\subset\mathbb{R}^4$ via
+\begin{align}
+    (a,b,c,d)\in S^3
+        &\longmapsto
+        \begin{pmatrix}
+            a+bi & -c+di \\
+            c+di & a-bi
+        \end{pmatrix}
+        \in \mathrm{SU}(2)
+    \label{eq:rmp_aklt_continuous_rotation_gap_su2_sphere3}
+\end{align}
+gives a homeomorphism $\mathrm{SU}(2)\cong S^3$. Local path-connectedness of
+$S^3$ follows from its stereographic atlas over $\mathbb{R}^3$. Simple
+connectedness of $S^3$, and hence of $\mathrm{SU}(2)$, follows by uniform
+continuity and dyadic subdivision: every loop in $S^3$ is homotopic relative to
+its basepoint to a normalized piecewise-linear chord loop contained in a finite
+union of two-dimensional linear subspaces of $\mathbb{R}^4$. Each such plane has
+a nonzero orthogonal vector whose inner product with the moment curve
+$t\mapsto(1,t,t^2,t^3)$ is a nonzero real polynomial of degree at most $3$,
+producing a point $p\in S^3$ missed by the chord loop; stereographic projection
+from $p$ contracts the loop inside $S^3\setminus\{p\}\cong\mathbb{R}^3$.
 
-\paragraph{Cohomological classification.}
+For every integer $D\ge 1$, the center $Z(\mathrm{U}(D))$ consists precisely of
+scalar unitary multiples $c\Id_D$ with $c\in\mathrm{U}(1)$, and the canonical
+homomorphism $\pi_D:\mathrm{SU}(D)\to\mathrm{PU}(D)$ is surjective with finite
+discrete kernel $\mu_D\Id_D$, where $\mu_D = \{c\in\mathbb{C} : c^D = 1\}$.
+Likewise, the adjoint map $R:\mathrm{SU}(2)\to\mathrm{SO}(3)$ of
+(\ref{eq:rmp_aklt_continuous_rotation_gap_pauli_adjoint_action})--(%
+\ref{eq:rmp_aklt_continuous_rotation_gap_spin_half_cover_surjective}) is
+continuous and surjective with kernel $\{\pm\Id_2\}$. Both maps are continuous
+surjective homomorphisms from compact groups to Hausdorff groups with finite
+discrete kernels, hence quotient covering maps fitting into exact sequences
+\begin{align}
+    1 \longrightarrow \{\pm\Id_2\} \longrightarrow \mathrm{SU}(2)
+        &\xrightarrow{\;R\;} \mathrm{SO}(3) \longrightarrow 1,
+    \label{eq:rmp_aklt_continuous_rotation_gap_so3_cover_exact}\\
+    1 \longrightarrow \mu_D\Id_D \longrightarrow \mathrm{SU}(D)
+        &\xrightarrow{\;\pi_D\;} \mathrm{PU}(D) \longrightarrow 1.
+    \label{eq:rmp_aklt_continuous_rotation_gap_pu_cover_exact}
+\end{align}
+Since $\mathrm{SU}(2)$ is simply connected, the covering map
+(\ref{eq:rmp_aklt_continuous_rotation_gap_so3_cover_exact}) determines the
+fundamental group of $\mathrm{SO}(3)$:\footnote{Formal declarations:
+\leanid{MPSTensor.mem_center_unitaryGroup_iff},
+\leanid{MPSTensor.isQuotientCoveringMap_suToPU},
+\leanid{MPSTensor.isQuotientCoveringMap_spinHalfCoverSO3}, and
+\leanid{MPSTensor.fundamentalGroupSO3EquivZMod2} in
+\doclink{TNLean/MPS/Examples/AKLT/AKLTRotationCohomology}.}
+\begin{align}
+    \pi_1(\mathrm{SO}(3), \Id_3)
+        &\cong \mathbb{Z}_2.
+    \label{eq:rmp_aklt_continuous_rotation_gap_pi1_so3}
+\end{align}
 
-The assertion that the virtual projective representation realizes the
-nontrivial element of
-(\ref{eq:rmp_aklt_continuous_rotation_gap_so3_cohomology}) is separate from
-the symmetry theorem. It requires continuous group cohomology in a Borel or
-Lie-group formulation, or equivalently the Schur multiplier of
-$\mathrm{SO}(3)$.
+\section{Continuous projective classification and dihedral restriction}
 
-The group-cohomology library currently treats $\mathrm{SO}(3)$ as a discrete
-group. That algebraic theory computes a different object from the continuous
-cohomology needed here. The library also lacks a Schur-multiplier computation
-and a projective-representation interface. Its developing
-continuous-cohomology framework has no relevant computations and has not been
-reconciled with the discrete theory. Formalizing this classification is
-therefore a substantial independent development.
+Let $D\ge 1$ and let $\rho:\mathrm{SO}(3)\to\mathrm{PU}(D)$ be a continuous
+projective unitary representation. Pulling $\rho$ back along
+(\ref{eq:rmp_aklt_continuous_rotation_gap_so3_cover_exact}) yields a continuous
+homomorphism $\rho\circ R:\mathrm{SU}(2)\to\mathrm{PU}(D)$. Because
+$\mathrm{SU}(2)$ is simply connected and locally path-connected and $\pi_D$ in
+(\ref{eq:rmp_aklt_continuous_rotation_gap_pu_cover_exact}) is a covering map,
+there exists a unique continuous group homomorphism
+$\tilde\rho:\mathrm{SU}(2)\to\mathrm{SU}(D)$ satisfying
+\begin{align}
+    \pi_D\circ\tilde\rho
+        &= \rho\circ R.
+    \label{eq:rmp_aklt_continuous_rotation_gap_unique_lift}
+\end{align}
+Since $R(-\Id_2)=\Id_3$ and $(-\Id_2)^2=\Id_2$, the element $\tilde\rho(-\Id_2)$
+lies in $\ker\pi_D=\mu_D\Id_D$ and squares to $\Id_D$. Therefore there exists a
+unique topological sign $\varepsilon(\rho)\in\{+1,-1\}$ defined by
+\begin{align}
+    \tilde\rho(-\Id_2)
+        &= \varepsilon(\rho)\Id_D.
+    \label{eq:rmp_aklt_continuous_rotation_gap_projective_sign}
+\end{align}
 
-\section{The formalized statement}
+This sign completely classifies continuous projective unitary representations of
+$\mathrm{SO}(3)$.\footnote{Formal declarations:
+\leanid{MPSTensor.existsUnique_su2_lift}, \leanid{MPSTensor.so3ProjectiveLift},
+\leanid{MPSTensor.so3ProjectiveSign},
+\leanid{MPSTensor.so3ProjectiveLift_negOneSU2},
+\leanid{MPSTensor.su2_continuous_circle_hom_trivial},
+\leanid{MPSTensor.so3ProjectiveSign_eq_one_iff_exists_continuous_unitary_lift},
+\leanid{MPSTensor.puTensorProduct}, and
+\leanid{MPSTensor.so3ProjectiveSign_puTensorProduct} in
+\doclink{TNLean/MPS/Examples/AKLT/AKLTRotationCohomology}.} First, every
+continuous character $\chi:\mathrm{SU}(2)\to\mathrm{U}(1)$ lifts along the
+exponential covering $\mathbb{R}\to\mathrm{U}(1)$ to a continuous homomorphism
+$\psi:\mathrm{SU}(2)\to\mathbb{R}$, whose image is both compact and closed
+under integer scaling and hence $\{0\}$; thus $\chi\equiv 1$. Applying this to
+the determinant of a pullback shows that a continuous representation
+$\rho:\mathrm{SO}(3)\to\mathrm{PU}(D)$ admits a continuous linear unitary lift
+$\tau:\mathrm{SO}(3)\to\mathrm{U}(D)$ if and only if its sign is trivial:
+\begin{align}
+    \varepsilon(\rho)=+1
+        &\iff
+        \exists\,\text{continuous }\tau:\mathrm{SO}(3)\to\mathrm{U}(D)
+        \text{ with } [\tau(R_0)]=\rho(R_0)\ \forall R_0.
+    \label{eq:rmp_aklt_continuous_rotation_gap_linearizable_iff}
+\end{align}
+Second, the Kronecker tensor product of continuous projective unitary
+representations $\rho_1:\mathrm{SO}(3)\to\mathrm{PU}(D_1)$ and
+$\rho_2:\mathrm{SO}(3)\to\mathrm{PU}(D_2)$ is a continuous projective unitary
+representation $\rho_1\otimes\rho_2:\mathrm{SO}(3)\to\mathrm{PU}(D_1D_2)$ whose
+sign is multiplicative:
+\begin{align}
+    \varepsilon(\rho_1\otimes\rho_2)
+        &= \varepsilon(\rho_1)\,\varepsilon(\rho_2).
+    \label{eq:rmp_aklt_continuous_rotation_gap_sign_multiplicative}
+\end{align}
+Equivalence classes of continuous projective unitary representations of
+$\mathrm{SO}(3)$ under tensor product therefore form the two-element group
+$\mathbb{Z}_2$ of (\ref{eq:rmp_aklt_continuous_rotation_gap_so3_cohomology}),
+detected canonically by $\varepsilon(\rho)\in\{+1,-1\}$.
 
-The formalization proves the full on-site $\mathrm{SO}(3)$ symmetry of the
-Cartesian AKLT tensor. The physical site carries the defining spin-$1$
-representation, and the bond index is conjugated by a spin-$\tfrac{1}{2}$
-$\mathrm{SU}(2)$ preimage of each rotation. This proves the symmetry statement
-in Ref.~\cite{Cirac2021Matrix}, including the required cover surjectivity.
-
-The finite subgroup $\mathbb{Z}_2\times\mathbb{Z}_2$, which the review
-identifies as the smallest subgroup of $\mathrm{SO}(3)$ with a nontrivial
-$2$-cocycle, is formalized separately on the $\ket{m}$-basis AKLT tensor
-\cite{Cirac2021Matrix}. Its two gauges are $i\sigma_y$ and $\sigma_z$, and
-they anticommute.\footnote{Formal declaration:
+This continuous invariant also agrees with the discrete cohomology
+obstruction on the Klein four-subgroup
+$V_4 = \langle R_x(\pi), R_z(\pi)\rangle\cong\mathbb{Z}_2\times\mathbb{Z}_2
+\subset\mathrm{SO}(3)$ highlighted in Ref.~\cite{Cirac2021Matrix}. The
+$\mathrm{SU}(2)$ preimages $-i\sigma_x$ and $-i\sigma_z$ of $R_x(\pi)$ and
+$R_z(\pi)$ satisfy $(-i\sigma_x)(-i\sigma_z) = (-\Id_2)(-i\sigma_z)(-i\sigma_x)$.
+Consequently, for any unitary projective representation $\pi$ of $V_4$ lifting
+$\rho|_{V_4}$ with factor system $\omega$, its generator commutator phase
+$\omega(g_1,g_2)/\omega(g_2,g_1)$ equals $\varepsilon(\rho)$:
+\begin{align}
+    \frac{\omega(g_1,g_2)}{\omega(g_2,g_1)}
+        &= \varepsilon(\rho),
+    \label{eq:rmp_aklt_continuous_rotation_gap_v4_comm_phase}
+\end{align}
+so the cohomology class $[\omega]\in H^2(V_4,\mathbb{C}^\times)$ is nonzero if
+and only if $\varepsilon(\rho)=-1$.\footnote{Formal declarations:
+\leanid{MPSTensor.v4SubgroupSO3},
+\leanid{MPSTensor.commPhase_v4_eq_so3ProjectiveSign}, and
+\leanid{MPSTensor.so3ProjectiveSign_eq_neg_one_iff_v4_H2_ne_zero} in
+\doclink{TNLean/MPS/Examples/AKLT/AKLTRotationCohomology}.} This directly links
+the continuous $\mathrm{SO}(3)$ invariant to the $\ket{m}$-basis
+$\mathbb{Z}_2\times\mathbb{Z}_2$ symmetry of the AKLT tensor, whose virtual
+gauges $i\sigma_y$ and $\sigma_z$ anticommute:\footnote{Formal declaration:
 \leanid{MPSTensor.aklt_isOnSiteSymmetric_Z2Z2} in
-\doclink{TNLean/MPS/Examples/AKLT/AKLT}.} Explicitly,
+\doclink{TNLean/MPS/Examples/AKLT/AKLT}.}
 \begin{align}
     (i\sigma_y)\sigma_z
         &=-\sigma_z(i\sigma_y).
     \label{eq:rmp_aklt_continuous_rotation_gap_z2z2_anticommutator}
 \end{align}
 
-In both symmetry realizations, the bond action is projective. For
-$\mathbb{Z}_2\times\mathbb{Z}_2$, the sign in
-(\ref{eq:rmp_aklt_continuous_rotation_gap_z2z2_anticommutator}) is the explicit
-obstruction. For the full $\mathrm{SO}(3)$ action, commuting rotations may
-have $\mathrm{SU}(2)$ preimages that do not commute; the sign obstruction is
-the nontriviality of the double cover. This obstruction is the physical
-content associated with the symmetry-protected phase, but identifying its
-continuous cohomology class remains outside the present formalization.
+\section{Identification of the AKLT phase}
+
+Because $\pi_2(-\Id_2)=1\in\mathrm{PU}(2)$, the covering map $\pi_2$ descends
+through (\ref{eq:rmp_aklt_continuous_rotation_gap_so3_cover_exact}) to a
+continuous projective unitary representation
+$\rho_{\mathrm{AKLT}}:\mathrm{SO}(3)\to\mathrm{PU}(2)$ characterized by
+$\rho_{\mathrm{AKLT}}(R(U))=[U]$ for every $U\in\mathrm{SU}(2)$. A unitary
+matrix $V\in\mathrm{U}(2)$ represents $\rho_{\mathrm{AKLT}}(R_0)$ if and only if
+it intertwines the physical spin-$1$ action of $R_0\in\mathrm{SO}(3)$ on the
+Cartesian AKLT tensor for every $i\in\{1,2,3\}$:
+\begin{align}
+    \sum_{j=1}^3 (R_0)_{ij}\,\sigma^j
+        &= V^\dagger \sigma^i V.
+    \label{eq:rmp_aklt_continuous_rotation_gap_aklt_intertwine}
+\end{align}
+By the uniqueness in (\ref{eq:rmp_aklt_continuous_rotation_gap_unique_lift}),
+the continuous $\mathrm{SU}(2)$ lift of $\rho_{\mathrm{AKLT}}$ is the identity
+homomorphism $\tilde\rho_{\mathrm{AKLT}}=\mathrm{id}_{\mathrm{SU}(2)}$.
+Evaluating (\ref{eq:rmp_aklt_continuous_rotation_gap_projective_sign}) and
+(\ref{eq:rmp_aklt_continuous_rotation_gap_sign_multiplicative}) gives
+\begin{align}
+    \varepsilon(\rho_{\mathrm{AKLT}})
+        &= -1,
+    \label{eq:rmp_aklt_continuous_rotation_gap_aklt_sign}\\
+    \varepsilon(\rho_{\mathrm{AKLT}}\otimes\rho_{\mathrm{AKLT}})
+        &= +1.
+    \label{eq:rmp_aklt_continuous_rotation_gap_aklt_order_two}
+\end{align}
+By (\ref{eq:rmp_aklt_continuous_rotation_gap_linearizable_iff}),
+$\rho_{\mathrm{AKLT}}$ admits no continuous linear lift
+$\mathrm{SO}(3)\to\mathrm{U}(2)$, whereas
+$\rho_{\mathrm{AKLT}}\otimes\rho_{\mathrm{AKLT}}$ does lift continuously to
+$\mathrm{SO}(3)\to\mathrm{U}(4)$.\footnote{Formal declarations:
+\leanid{MPSTensor.akltVirtualSO3Rep},
+\leanid{MPSTensor.continuous_akltVirtualSO3Rep},
+\leanid{MPSTensor.akltVirtualSO3Rep_intertwines},
+\leanid{MPSTensor.eq_akltVirtualSO3Rep_of_intertwines},
+\leanid{MPSTensor.so3ProjectiveLift_akltVirtualSO3Rep},
+\leanid{MPSTensor.so3ProjectiveSign_akltVirtualSO3Rep},
+\leanid{MPSTensor.akltVirtualSO3Rep_not_continuous_linearizable}, and
+\leanid{MPSTensor.akltVirtualSO3Rep_order_two} in
+\doclink{TNLean/MPS/Examples/AKLT/AKLTRotationCohomology}.} Thus the AKLT
+virtual spin-$\tfrac{1}{2}$ action realizes the unique nontrivial order-two
+continuous projective class of $\mathrm{SO}(3)$.
 
 \section{Conclusion}
 
-The on-site $\mathrm{SO}(3)$ symmetry of the AKLT tensor asserted in
-Ref.~\cite{Cirac2021Matrix} is formalized, together with the surjectivity of
-the spin-$\tfrac{1}{2}$ cover on which the proof depends. The unformalized
-claim is the classification of the resulting projective phase as the
-order-two generator of
-$H^2(\mathrm{SO}(3),\mathrm{U}(1))\cong\mathbb{Z}_2$. Proving that statement
-requires continuous group cohomology for $\mathrm{SO}(3)$, or an equivalent
-Schur-multiplier theory, neither of which the current library provides.
-
-The blueprint therefore links the symmetry and cover-surjectivity statements
-to their formal declarations. It retains the cohomological classification as
-an untagged remark.
+The scope restriction is resolved. Both the full on-site $\mathrm{SO}(3)$
+symmetry of the AKLT tensor and the continuous $\mathbb{Z}_2$ projective
+classification asserted in Ref.~\cite{Cirac2021Matrix} are formalized. Using the
+simple connectedness of $\mathrm{SU}(2)\cong S^3$ and the quotient covering maps
+(\ref{eq:rmp_aklt_continuous_rotation_gap_so3_cover_exact})--(%
+\ref{eq:rmp_aklt_continuous_rotation_gap_pu_cover_exact}), every continuous
+projective unitary representation $\rho:\mathrm{SO}(3)\to\mathrm{PU}(D)$ is
+classified by its topological sign $\varepsilon(\rho)\in\{+1,-1\}$, which is
+multiplicative under tensor products, vanishes on linearizable representations,
+agrees with the $H^2(V_4,\mathbb{C}^\times)$ obstruction upon restriction to
+$\mathbb{Z}_2\times\mathbb{Z}_2$, and evaluates to $-1$ on the AKLT virtual
+spin-$\tfrac{1}{2}$ representation. The blueprint links all of these results to
+their formal declarations.
 
 \bibliographystyle{alpha}
 \bibliography{references}
