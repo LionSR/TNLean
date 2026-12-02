@@ -523,3 +523,193 @@
         \notag
     \end{align}
 \end{proof}
+
+\begin{definition}[Three-site ground-space projector and tripartite parent interaction]
+    \label{def:three_site_tripartite_parent_interaction}
+    \lean{MPSTensor.threeSiteGroundSpaceProjection,
+        MPSTensor.threeSiteParentInteraction,
+        MPSTensor.isStarProjection_threeSiteGroundSpaceProjection,
+        MPSTensor.threeSiteGroundSpaceProjection_eq_one_sub_parentInteraction}
+    \leanok
+    \uses{def:parent_interaction,def:ground_space_parent}
+    On the three-site Hilbert space $(\C^\alpha)^{\otimes 3}$ with finite
+    physical alphabet $\alpha$, partitioned into disjoint outer regions
+    $A=\{0\}$ and $B=\{2\}$ with middle site $X=\{1\}$, let
+    $P_{G_3(A)}=\Id-q_3(A)$ be the orthogonal projector onto the three-site
+    local ground space $G_3(A)$. The explicit tripartite parent interaction on
+    the overlapping complements $A\cup X=\{0,1\}=\{2\}^c$ and
+    $X\cup B=\{1,2\}=\{0\}^c$ consists of the two terms $h_{AX}$ and $h_{XB}$
+    obtained by placing the canonical two-site orthogonal projector $q_2(A)$
+    onto sites $\{0,1\}$ and $\{1,2\}$, respectively.
+\end{definition}
+
+\begin{lemma}[Factor actions, self-adjointness, and kernel of the three-site tripartite parent interaction]
+    \label{lem:three_site_tripartite_parent_properties}
+    \lean{MPSTensor.placeAlong_ringWindow_three_zero_toMatrix',
+        MPSTensor.placeAlong_ringWindow_three_one_toMatrix',
+        MPSTensor.reindex_threeSiteParentInteraction_term_zero,
+        MPSTensor.reindex_threeSiteParentInteraction_term_one,
+        MPSTensor.isStarProjection_threeSiteParentInteraction_term,
+        MPSTensor.posSemidef_threeSiteParentInteraction_term,
+        MPSTensor.zeroSpace_threeSiteParentInteraction}
+    \leanok
+    \uses{def:three_site_tripartite_parent_interaction,thm:pair_lift_kronecker_matrices,thm:three_site_ground_space_adjacent_parent_kernels,def:tripartite_local_lifts}
+    For any matrix product tensor $A$ over a finite physical alphabet $\alpha$,
+    the placed terms $h_{AX}$ and $h_{XB}$ of
+    Definition~\ref{def:three_site_tripartite_parent_interaction} coincide with
+    the $AX$- and $XB$-lifts of $q_2(A)$. Under the canonical three-site
+    product identification
+    $(\C^\alpha)^{\otimes 3}\cong\C^\alpha\otimes(\C^\alpha\otimes\C^\alpha)$,
+    their matrix actions are
+    \begin{align}
+        [h_{AX}]
+         & =[q_2(A)]\otimes\Id,
+        \notag                  \\
+        [h_{XB}]
+         & =\Id\otimes[q_2(A)].
+        \notag
+    \end{align}
+    Both $h_{AX}$ and $h_{XB}$ are self-adjoint positive-semidefinite
+    orthogonal projectors. Whenever $A$ is injective, their common kernel
+    equals the three-site local ground space:
+    $\ker h_{AX}\cap\ker h_{XB}=\ran P_{G_3(A)}=G_3(A)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:pair_lift_kronecker_matrices,thm:three_site_ground_space_adjacent_parent_kernels}
+    Evaluating each placed matrix on a three-site vector identifies $h_{AX}$
+    and $h_{XB}$ with the left and right pair lifts of $q_2(A)$, so
+    Lemma~\ref{thm:pair_lift_kronecker_matrices} gives the displayed Kronecker
+    actions. Because placement along a site injection is a unital
+    $*$-homomorphism preserving positive semidefiniteness and $q_2(A)$ is a
+    self-adjoint positive-semidefinite orthogonal projector, both $h_{AX}$ and
+    $h_{XB}$ inherit those properties. For injective $A$,
+    Lemma~\ref{thm:three_site_ground_space_adjacent_parent_kernels} identifies
+    $\ker h_{AX}\cap\ker h_{XB}$ with $G_3(A)=\ran P_{G_3(A)}$.
+\end{proof}
+
+\begin{lemma}[Explicit tripartite commuting parent Hamiltonian and decorrelation from overlapping commutation]
+    \label{lem:three_site_tripartite_commuting_parent_decorrelation}
+    \lean{MPSTensor.isDecorrelated_reindex_finThreeArrowEquiv_iff,
+        MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapping,
+        MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_isNNCPH,
+        MPSTensor.threeSiteGroundSpaceProjection_eq_mul_of_overlapping,
+        MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_overlapping,
+        MPSTensor.threeSiteGroundSpaceProjection_placeAt_zero_two_eq_zero_of_overlapping,
+        MPSTensor.inner_groundSpace_placeAt_zero_two_eq_zero_of_overlapping}
+    \leanok
+    \uses{lem:three_site_tripartite_parent_properties,def:tripartite_parent_commuting_hamiltonian,thm:tripartite_ground_space_intersection_iff_product,thm:tripartite_parent_iff_decorrelated}
+    Suppose $A$ is an injective tensor whose adjacent two-site canonical parent
+    terms commute on three sites (either directly on the overlapping two-site
+    supports $\{0,1\}$ and $\{1,2\}$, or via pairwise commutation of all three
+    ring-translated length-$2$ parent terms on length $3$). Then $(h_{AX},h_{XB})$ forms a self-adjoint
+    tripartite commuting parent Hamiltonian for $P_{G_3(A)}$ on $\{2\}^c$ and
+    $\{0\}^c$ in the sense of
+    Definition~\ref{def:tripartite_parent_commuting_hamiltonian}, the
+    complementary projectors satisfy
+    $(\Id-h_{AX})(\Id-h_{XB})=(\Id-h_{XB})(\Id-h_{AX})=P_{G_3(A)}$, and the
+    outer sites $\{0\}$ and $\{2\}$ are decorrelated in $P_{G_3(A)}$. In
+    particular, for all single-site operators $O_0$ and $O_2$ on $\C^\alpha$
+    and all $\varphi,\varphi'\in G_3(A)$,
+    \begin{align}
+        P_{G_3(A)}(O_0\otimes\Id\otimes\Id)(\Id-P_{G_3(A)})
+        (\Id\otimes\Id\otimes O_2)P_{G_3(A)}
+         & =0,
+        \notag \\
+        \braket{\varphi}{(O_0\otimes\Id\otimes\Id)(\Id-P_{G_3(A)})
+            (\Id\otimes\Id\otimes O_2)\varphi'}
+         & =0.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:three_site_tripartite_parent_properties,thm:tripartite_ground_space_intersection_iff_product,thm:tripartite_parent_iff_decorrelated}
+    Lemma~\ref{lem:three_site_tripartite_parent_properties} supplies the
+    support, orthogonal-projector, and common-kernel conditions of
+    Definition~\ref{def:tripartite_parent_commuting_hamiltonian}, while the
+    overlapping commutation hypothesis gives $[h_{AX},h_{XB}]=0$.
+    Lemma~\ref{thm:tripartite_ground_space_intersection_iff_product} then
+    yields the complementary projector product identity, and
+    Theorem~\ref{thm:tripartite_parent_iff_decorrelated} yields decorrelation
+    of $\{0\}$ and $\{2\}$ in $P_{G_3(A)}$. Evaluating the resulting operator
+    identity between $\varphi,\varphi'\in G_3(A)=\ran P_{G_3(A)}$ using
+    $P_{G_3(A)}^\dagger=P_{G_3(A)}$ and
+    $P_{G_3(A)}\varphi=\varphi$, $P_{G_3(A)}\varphi'=\varphi'$ gives the
+    inner-product identity.
+\end{proof}
+
+\begin{theorem}[Tripartite commuting parent Hamiltonian and decorrelation for Appendix B and RFP tensors]
+    \label{thm:appendixB_rfp_tripartite_commuting_parent_decorrelation}
+    \lean{MPSTensor.AppendixBStructuralData.isInjective,
+        MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction,
+        MPSTensor.AppendixBStructuralData.hasCommutingParentHamiltonian,
+        MPSTensor.AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian_of_tripartite,
+        MPSTensor.AppendixBStructuralData.isDecorrelated,
+        MPSTensor.AppendixBStructuralData.isObservableDecorrelated_finThreeArrowEquiv,
+        MPSTensor.AppendixBStructuralData.inner_mpv_placeAt_zero_two_eq_zero,
+        MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp_leftCanonical,
+        MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_rfp_leftCanonical,
+        MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp,
+        MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_rfp,
+        MPSTensor.isObservableDecorrelated_finThreeArrowEquiv_threeSiteGroundSpaceProjection_of_rfp}
+    \leanok
+    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,thm:appendixB_overlapping_two_site_commutation,lem:appendixB_d2_projectors_identified_with_representatives,thm:tripartite_parent_iff_decorrelated}
+    Let $A$ be a matrix product tensor over any finite physical alphabet
+    $\alpha$ admitting an Appendix~B structural decomposition
+    $A^i=X\Lambda U^iX^{-1}$ with invertible $X$, strictly positive diagonal
+    $\Lambda$, and pair-index isometry $U$. Then $A$ is one-site injective,
+    $(h_{AX},h_{XB})$ forms an explicit self-adjoint tripartite commuting
+    parent Hamiltonian for $P_{G_3(A)}$ discharging the projector
+    identification in
+    Lemma~\ref{lem:appendixB_d2_projectors_identified_with_representatives},
+    and the outer sites $\{0\}$ and $\{2\}$ are decorrelated in $P_{G_3(A)}$ in
+    both complex-linear and observable form, so that
+    \begin{align}
+        \braket{V^{(3)}(A)}{(O_0\otimes\Id\otimes\Id)(\Id-P_{G_3(A)})
+            (\Id\otimes\Id\otimes O_2)V^{(3)}(A)}
+         & =0
+        \notag
+    \end{align}
+    for all single-site operators $O_0,O_2$ on $\C^\alpha$. The same tripartite
+    commuting parent Hamiltonian and decorrelation conclusions hold for every
+    normal left-canonical renormalization fixed-point tensor and, without gauge
+    restriction, for every normal renormalization fixed-point tensor,
+    instantiating
+    \cite[Definitions~D.1--D.2 and Proposition~D.3]{Cirac2016MPDO_arXiv}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,thm:appendixB_overlapping_two_site_commutation,lem:appendixB_d2_projectors_identified_with_representatives,thm:tripartite_parent_iff_decorrelated}
+    For any $M\in\MD$, setting $N=\Lambda^{-1}X^{-1}MX$ and
+    $c_i=\sum_{a,b}\overline{U^i_{a,b}}N_{a,b}$ yields
+    $\sum_i c_i U^i=N$ by pair-index orthonormality and hence
+    $\sum_i c_i A^i=X\Lambda N X^{-1}=M$, proving one-site injectivity of $A$.
+    Identifying $\alpha$ with $\Fin{|\alpha|}$ transports
+    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation} to arbitrary
+    finite $\alpha$, giving $[h_{AX},h_{XB}]=0$.
+    Lemma~\ref{lem:three_site_tripartite_commuting_parent_decorrelation} then
+    constructs the explicit self-adjoint tripartite commuting parent
+    Hamiltonian for $P_{G_3(A)}$, identifies the two local terms with
+    $\widehat Q_{AX}=\widehat Q_{XB}=q_2(A)$ to discharge
+    Lemma~\ref{lem:appendixB_d2_projectors_identified_with_representatives},
+    and applies Theorem~\ref{thm:tripartite_parent_iff_decorrelated} to
+    establish complex-linear and observable decorrelation of $\{0\}$ and
+    $\{2\}$ in $P_{G_3(A)}$ and in $\ket{V^{(3)}(A)}\in G_3(A)$. For a normal
+    left-canonical renormalization fixed-point tensor, the Appendix~B
+    structural theorem supplies this decomposition directly. For an arbitrary
+    normal renormalization fixed-point tensor $A$, passing to its
+    trace-preserving Perron gauge $A'=\sigma^{1/2}A\sigma^{-1/2}$ (via the
+    invertible gauge equivalence $A'\sim A$ induced by the positive-definite
+    fixed point $\sigma>0$) preserves transfer idempotence and normality while
+    leaving the three-site parent projector invariant:
+    \begin{align*}
+        \mathcal E_{A'}^2 & =\mathcal E_{A'},
+                          & q_3(A')           & =q_3(A),
+                          & P_{G_3(A')}       & =\Id-q_3(A')=\Id-q_3(A)=P_{G_3(A)},
+    \end{align*}
+    reducing the general normal case directly to the left-canonical case.
+\end{proof}

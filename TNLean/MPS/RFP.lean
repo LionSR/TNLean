@@ -10,6 +10,7 @@ Authors: TNLean contributors
 
 import TNLean.MPS.RFP.AppendixBChainCommutation
 import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
+import TNLean.MPS.RFP.AppendixBTripartiteDecorrelation
 import TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport
 import TNLean.MPS.RFP.AppendixBVirtualBondSupport
 import TNLean.MPS.RFP.AppendixBVirtualPairCommutation
