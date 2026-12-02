@@ -972,8 +972,8 @@ out.
   Appendix A, "Free fermionic and chiral PEPS" (`TN-Review-main.tex:2538-2552`),
   and Wahl, Haßler, Tu, Cirac, and Schuch, arXiv:1405.0447
   (`resubmit_v05.tex:172-195, 1030-1050`).
-- **Sanctioned bridges:** `IsPureFermionicCovariance.isFermionicCovariance` and
-  `IsPureMomentumCovariance.isMomentumFermionicCovariance` (purity implies the
+- **Sanctioned bridges:** `TNLean.PEPS.IsPureFermionicCovariance.isFermionicCovariance` and
+  `TNLean.PEPS.IsPureMomentumCovariance.isMomentumFermionicCovariance` (purity implies the
   general covariance inequality with `Γ * Γᵀ = 1` / `G * Gᴴ = 1`),
   `gaussianSchurReal_isPureFermionicCovariance` and
   `gaussianSchur_isPureMomentumCovariance` (purity preservation under real and
