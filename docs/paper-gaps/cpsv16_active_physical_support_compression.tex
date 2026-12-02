@@ -229,17 +229,17 @@ transitively import \path{PhysicalSectorActiveSupportData},
 For each sector $k$, let $Q_k^L$ on $B_k^L$ and $Q_k^R$ on $B_k^R$ denote the
 orthogonal projections onto the joint column spaces of $\{l_{k,\beta}\}_\beta$
 and $\{r_{k,\alpha}\}_\alpha$ inside the ambient uncompressed spaces. Define
-the uncompressed one-site sector support projection $Q_{\mathrm{sec}}$ on
+the uncompressed one-site sector support projection $Q_{\mathrm{sect}}$ on
 $\bigoplus_k (B_k^L \otimes B_k^R)$ and its physical-space transport $Q$ on
 $\C^d$ by
 \begin{align}
-    Q_{\mathrm{sec}}
+    Q_{\mathrm{sect}}
         &=
     \bigoplus_k \bigl(Q_k^L \otimes Q_k^R\bigr),
     \label{eq:cpsv16_uncompressed_sector_support_proj}\\
     Q
         &=
-    U^* Q_{\mathrm{sec}} U.
+    U^* Q_{\mathrm{sect}} U.
     \label{eq:cpsv16_uncompressed_physical_support_proj}
 \end{align}
 In the regrouped two-site sector space
@@ -248,17 +248,17 @@ $B_{\mathrm{sector}} = \bigoplus_{k,h} (\Id_{B_k^L \otimes B_h^R} \otimes \eta_{
 be the ordinary uncompressed sector bond and
 $B_{\mathrm{physical}} = (U^* \otimes U^*) B_{\mathrm{sector}} (U \otimes U)$
 its physical transport on $\C^d \otimes \C^d$. Define the uncompressed
-support-projected sector bond $B^{\mathrm{supp}}_{\mathrm{sec}}$ and its direct
+support-projected sector bond $B^{\mathrm{supp}}_{\mathrm{sect}}$ and its direct
 physical transport $B^{\mathrm{supp}}_{\mathrm{phys}}$ by
 \begin{align}
-    B^{\mathrm{supp}}_{\mathrm{sec}}
+    B^{\mathrm{supp}}_{\mathrm{sect}}
         &=
     \bigoplus_{k,h}
     \bigl((Q_k^L \otimes Q_h^R) \otimes \eta_{k,h}\bigr),
     \label{eq:cpsv16_uncompressed_sector_bond}\\
     B^{\mathrm{supp}}_{\mathrm{phys}}
         &=
-    (U^* \otimes U^*) B^{\mathrm{supp}}_{\mathrm{sec}} (U \otimes U).
+    (U^* \otimes U^*) B^{\mathrm{supp}}_{\mathrm{sect}} (U \otimes U).
     \label{eq:cpsv16_uncompressed_physical_bond}
 \end{align}
 Every property needed for Proposition~\cpsvref{prop3to4} follows directly in
@@ -269,7 +269,7 @@ the ambient coordinates:
     Eq.~\eqref{eq:cpsv16_active_physical_support_compression_neighboring_positivity}.
     Kronecker products and finite block diagonals preserve positivity, so
     \begin{align}
-        B^{\mathrm{supp}}_{\mathrm{sec}}
+        B^{\mathrm{supp}}_{\mathrm{sect}}
             &\geq 0,
         \label{eq:cpsv16_uncompressed_sector_bond_pos}\\
         B^{\mathrm{supp}}_{\mathrm{phys}}
@@ -304,14 +304,14 @@ the ambient coordinates:
     and~\eqref{eq:cpsv16_uncompressed_active_absorption} block by block gives
     the exact factorization and one-site commutation identities
     \begin{align}
-        (Q_{\mathrm{sec}} \otimes Q_{\mathrm{sec}})\,B_{\mathrm{sector}}
-            &= B^{\mathrm{supp}}_{\mathrm{sec}},
+        (Q_{\mathrm{sect}} \otimes Q_{\mathrm{sect}})\,B_{\mathrm{sector}}
+            &= B^{\mathrm{supp}}_{\mathrm{sect}},
         \label{eq:cpsv16_uncompressed_sector_factorization}\\
-        (Q_{\mathrm{sec}} \otimes \Id)\,B_{\mathrm{sector}}
-            &= B_{\mathrm{sector}}\,(Q_{\mathrm{sec}} \otimes \Id),
+        (Q_{\mathrm{sect}} \otimes \Id)\,B_{\mathrm{sector}}
+            &= B_{\mathrm{sector}}\,(Q_{\mathrm{sect}} \otimes \Id),
         \label{eq:cpsv16_uncompressed_left_comm}\\
-        (\Id \otimes Q_{\mathrm{sec}})\,B_{\mathrm{sector}}
-            &= B_{\mathrm{sector}}\,(\Id \otimes Q_{\mathrm{sec}}).
+        (\Id \otimes Q_{\mathrm{sect}})\,B_{\mathrm{sector}}
+            &= B_{\mathrm{sector}}\,(\Id \otimes Q_{\mathrm{sect}}).
         \label{eq:cpsv16_uncompressed_right_comm}
     \end{align}
 
@@ -438,7 +438,7 @@ are \path{def:mpdo_uncompressed_supported_bond},
 This scope restriction is resolved. Rather than restricting $\mathcal K$ to an
 auxiliary compressed tensor $\mathcal K_{\mathrm{act}}$ on $\C^e$ via chosen
 factor-support isometries $V_k^L, V_k^R$, the formalization now defines the
-support-projected bond $B^{\mathrm{supp}}_{\mathrm{sec}}$ directly on the
+support-projected bond $B^{\mathrm{supp}}_{\mathrm{sect}}$ directly on the
 original uncompressed sector spaces, establishes positivity, automatic
 inactive-sector vanishing, active two-sided absorption, pairwise commutativity
 for all $N \geq 2$, exact all-length MPO realization, and two-sided $P$-support

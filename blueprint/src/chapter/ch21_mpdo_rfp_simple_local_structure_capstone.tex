@@ -1040,11 +1040,11 @@
     uncompressed spaces $B_k^L$ and $B_k^R$.  Define the uncompressed
     one-site sector support projection and its physical-space transport by
     \begin{align}
-        Q_{\mathrm{sec}}
+        Q_{\mathrm{sect}}
          & = \bigoplus_k \bigl(Q_k^L \otimes Q_k^R\bigr),
         \notag                                            \\
         Q
-         & = U^* Q_{\mathrm{sec}} U.
+         & = U^* Q_{\mathrm{sect}} U.
         \notag
     \end{align}
     In the regrouped two-site sector coordinates
@@ -1052,12 +1052,12 @@
     define the uncompressed support-projected sector bond and its direct
     physical transport by
     \begin{align}
-        B^{\mathrm{supp}}_{\mathrm{sec}}
+        B^{\mathrm{supp}}_{\mathrm{sect}}
          & = \bigoplus_{k,h}
         \bigl((Q_k^L \otimes Q_h^R) \otimes \eta_{k,h}\bigr),
-        \notag                                                                 \\
+        \notag                                                                  \\
         B^{\mathrm{supp}}_{\mathrm{phys}}
-         & = (U^* \otimes U^*) B^{\mathrm{supp}}_{\mathrm{sec}} (U \otimes U).
+         & = (U^* \otimes U^*) B^{\mathrm{supp}}_{\mathrm{sect}} (U \otimes U).
         \notag
     \end{align}
 \end{definition}
@@ -1085,7 +1085,7 @@
     neighboring operators satisfy $\eta_{k,h} \geq 0$ for every pair of
     sectors $(k,h)$.  Then:
     \begin{enumerate}
-        \item Both $B^{\mathrm{supp}}_{\mathrm{sec}}$ and
+        \item Both $B^{\mathrm{supp}}_{\mathrm{sect}}$ and
               $B^{\mathrm{supp}}_{\mathrm{phys}}$ are positive semidefinite.
         \item Whenever either $k$ or $h$ is inactive,
               \begin{align}
@@ -1102,11 +1102,11 @@
         \item The uncompressed support-projected sector bond factors through
               the ordinary sector bond $B_{\mathrm{sector}}$ as
               \begin{align}
-                  (Q_{\mathrm{sec}} \otimes Q_{\mathrm{sec}})\,B_{\mathrm{sector}}
-                   & = B^{\mathrm{supp}}_{\mathrm{sec}}.
+                  (Q_{\mathrm{sect}} \otimes Q_{\mathrm{sect}})\,B_{\mathrm{sector}}
+                   & = B^{\mathrm{supp}}_{\mathrm{sect}}.
                   \notag
               \end{align}
-        \item Both $Q_{\mathrm{sec}}$ and $Q$ are orthogonal projections, and
+        \item Both $Q_{\mathrm{sect}}$ and $Q$ are orthogonal projections, and
               $Q$ coincides with the canonical joint column-support projection
               $\Pi_K$ of the physical slices of $K$:
               \begin{align}
@@ -1124,7 +1124,7 @@
     and $\eta_{k,h} \geq 0$ by hypothesis, so each block
     $(Q_k^L \otimes Q_h^R) \otimes \eta_{k,h}$ is positive semidefinite.
     Lemma~\ref{thm:matrix_pos_semidef_block_diagonal} therefore gives
-    $B^{\mathrm{supp}}_{\mathrm{sec}} \geq 0$, and conjugation by the
+    $B^{\mathrm{supp}}_{\mathrm{sect}} \geq 0$, and conjugation by the
     unitary $U^* \otimes U^*$ gives $B^{\mathrm{supp}}_{\mathrm{phys}} \geq 0$.
 
     By Lemma~\ref{thm:mpdo_active_physical_sector_factor_supports}, an
@@ -1146,20 +1146,20 @@
         \notag
     \end{align}
     from which two-sided absorption follows immediately.  Regrouping the
-    two-site product $Q_{\mathrm{sec}} \otimes Q_{\mathrm{sec}}$ puts
+    two-site product $Q_{\mathrm{sect}} \otimes Q_{\mathrm{sect}}$ puts
     $(Q_k^L \otimes Q_h^R) \otimes (Q_k^R \otimes Q_h^L)$ on block $(k,h)$;
     multiplying by $\Id \otimes \eta_{k,h}$ gives
     $(Q_k^L \otimes Q_h^R) \otimes \eta_{k,h}$ on active pairs by left
     absorption and $0$ on inactive pairs by automatic vanishing, proving
-    $(Q_{\mathrm{sec}} \otimes Q_{\mathrm{sec}}) B_{\mathrm{sector}}
-        = B^{\mathrm{supp}}_{\mathrm{sec}}$.
+    $(Q_{\mathrm{sect}} \otimes Q_{\mathrm{sect}}) B_{\mathrm{sector}}
+        = B^{\mathrm{supp}}_{\mathrm{sect}}$.
 
-    Hermiticity and idempotence of $Q_k^L$ and $Q_h^R$ make $Q_{\mathrm{sec}}$
-    and $Q = U^* Q_{\mathrm{sec}} U$ orthogonal projections.  Since
+    Hermiticity and idempotence of $Q_k^L$ and $Q_h^R$ make $Q_{\mathrm{sect}}$
+    and $Q = U^* Q_{\mathrm{sect}} U$ orthogonal projections.  Since
     Lemma~\ref{thm:mpdo_active_physical_sector_factor_supports} identifies
     $Q_k^L \otimes Q_k^R$ as the support projection of
     $\{l_{k,\beta} \otimes r_{k,\alpha}\}_{\beta,\alpha}$, we have
-    $Q_{\mathrm{sec}}(U K[\beta,\alpha] U^*) = U K[\beta,\alpha] U^*$, so
+    $Q_{\mathrm{sect}}(U K[\beta,\alpha] U^*) = U K[\beta,\alpha] U^*$, so
     $Q K[\beta,\alpha] = K[\beta,\alpha]$ for all $\beta,\alpha$.  By
     minimality of the joint column-support projection $\Pi_K$ from
     Lemma~\ref{thm:mpdo_bnt_layer_orthogonal_supports},
@@ -1171,7 +1171,7 @@
     Conversely, $R = U \Pi_K U^*$ absorbs every transformed slice
     $U K[\beta,\alpha] U^*$ on the left, hence absorbs each sector column
     Gram matrix and therefore its support projection $Q_k^L \otimes Q_k^R$.
-    Summing over $k$ gives $R Q_{\mathrm{sec}} = Q_{\mathrm{sec}}$, so
+    Summing over $k$ gives $R Q_{\mathrm{sect}} = Q_{\mathrm{sect}}$, so
     \begin{align}
         \Pi_K Q
          & = Q.
@@ -1235,19 +1235,19 @@
     \leanok
     \uses{lem:mpdo_uncompressed_supported_bond_factorization,thm:mpdo_active_physical_sector_factor_supports,thm:mpdo_periodic_pairwise_physical_bonds_comm,thm:mpdo_exact_physical_sector_bond_product,thm:mpdo_bnt_layer_orthogonal_supports}
     In regrouped two-site sector coordinates, multiplying
-    $Q_{\mathrm{sec}} \otimes \Id$ on either side of $B_{\mathrm{sector}}$
+    $Q_{\mathrm{sect}} \otimes \Id$ on either side of $B_{\mathrm{sector}}$
     places $Q_k^R \otimes \Id$ on the right or left of $\eta_{k,h}$ while
     multiplying the outer factor by $Q_k^L \otimes \Id$.  When $k$ is active,
     Lemma~\ref{thm:mpdo_active_physical_sector_factor_supports} gives
     $(Q_k^R \otimes \Id)\eta_{k,h} = \eta_{k,h} = \eta_{k,h}(Q_k^R \otimes \Id)$;
     when $k$ is inactive, either $Q_k^L = 0$ or $\eta_{k,h} = 0$.  Arguing
-    symmetrically for $\Id \otimes Q_{\mathrm{sec}}$ gives
+    symmetrically for $\Id \otimes Q_{\mathrm{sect}}$ gives
     \begin{align}
-        (Q_{\mathrm{sec}} \otimes \Id)\,B_{\mathrm{sector}}
-         & = B_{\mathrm{sector}}\,(Q_{\mathrm{sec}} \otimes \Id),
-        \notag                                                    \\
-        (\Id \otimes Q_{\mathrm{sec}})\,B_{\mathrm{sector}}
-         & = B_{\mathrm{sector}}\,(\Id \otimes Q_{\mathrm{sec}}).
+        (Q_{\mathrm{sect}} \otimes \Id)\,B_{\mathrm{sector}}
+         & = B_{\mathrm{sector}}\,(Q_{\mathrm{sect}} \otimes \Id),
+        \notag                                                     \\
+        (\Id \otimes Q_{\mathrm{sect}})\,B_{\mathrm{sector}}
+         & = B_{\mathrm{sector}}\,(\Id \otimes Q_{\mathrm{sect}}).
         \notag
     \end{align}
     Transporting by $U^* \otimes U^*$ and using
