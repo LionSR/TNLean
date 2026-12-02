@@ -25,6 +25,7 @@ import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousRateObstruction
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
 import TNLean.MPS.Preparation.Inhomogeneous.NonCoordinateSupport
+import TNLean.MPS.Preparation.Inhomogeneous.OptimalBlockThreshold
 import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
 import TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks
 import TNLean.MPS.Preparation.Inhomogeneous.RectangularIntervalBlocks
