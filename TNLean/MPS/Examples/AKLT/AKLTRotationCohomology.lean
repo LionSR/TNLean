@@ -16,13 +16,14 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
-# Continuous projective `SO(3)` classification and the AKLT spin-`½` phase
+# Continuous projective `SO(3)` lifting obstruction and the AKLT spin-`½` phase
 
 Resolves `docs/paper-gaps/rmp_aklt_continuous_rotation_gap.tex` (arXiv:2011.12127, Section III.A,
 line 1159): `SU(2) ≃ₜ S³` is simply connected; `SU(2) → SO(3)` and `SU(D) → PU(D)` (`D ≥ 1`) are
 quotient covering maps (`π₁(SO(3), 1) ≃* ℤ₂`); every continuous `ρ : SO(3) →* PU(D)` lifts uniquely
-to `F : SU(2) →* SU(D)` with `ℤ₂`-valued sign `ε(ρ)` (`F(-I) = ε(ρ) • I`); and `akltVirtualSO3Rep`
-realizes the unique nontrivial order-two class `-1`.
+to `F : SU(2) →* SU(D)` with multiplicative `ℤ₂`-valued lifting-obstruction sign `ε(ρ)`
+(`F(-I) = ε(ρ) • I`, trivial iff `ρ` lifts continuously to `U(D)`); and `akltVirtualSO3Rep`
+realizes the nontrivial order-two sign `-1`.
 -/
 
 open scoped Matrix BigOperators RealInnerProductSpace Kronecker ScalarCohomology
@@ -481,7 +482,7 @@ def fundamentalGroupSO3EquivZMod2 : FundamentalGroup SO3 1 ≃* Multiplicative (
         simp [hx, hy, negOneSU2_ne_one, show negOneSU2 * negOneSU2 = 1 by rw [← sq, negOneSU2_sq],
           ← ofAdd_add, ZMod.zmod2_one_add_one]⟩
 
-/-! ### Unique lift and `ℤ₂` classification of continuous `SO(3) →* PU(D)` -/
+/-! ### Unique lift and `ℤ₂` lifting obstruction of continuous `SO(3) →* PU(D)` -/
 
 private lemma existsUnique_su2_hom_lift {E X : Type*} [Group E] [Group X]
     [TopologicalSpace E] [TopologicalSpace X] [ContinuousMul E]
@@ -725,6 +726,31 @@ def v4SubgroupSO3 : V4 →* SO3 :=
       spinHalfCoverSO3_negOneSU2])
     (by rw [← map_mul, su2RotXPi_mul_su2RotZPi_anticomm, map_mul, spinHalfCoverSO3_negOneSU2,
       one_mul, map_mul])
+
+/-- `v4SubgroupSO3` is injective, embedding `V₄ = ℤ₂ × ℤ₂` as a subgroup of `SO(3)`. -/
+theorem v4SubgroupSO3_injective : Function.Injective v4SubgroupSO3 := by
+  rw [injective_iff_map_eq_one]
+  intro g hg
+  rcases Multiplicative.zmod2sq_cases g with rfl | rfl | rfl | rfl
+  · rfl
+  · exfalso
+    have hk : su2RotXPi ∈ SpinCover.spinHalfCoverSO3.ker := by
+      simpa [v4SubgroupSO3, homOfCommutingInvolutions] using hg
+    rcases (mem_ker_spinHalfCoverSO3_iff _).mp hk with h | h <;>
+      have := congrFun (congrFun (congrArg Subtype.val h) 0) 0 <;>
+      simp [su2RotXPi, negOneSU2] at this
+  · exfalso
+    have hk : su2RotZPi ∈ SpinCover.spinHalfCoverSO3.ker := by
+      simpa [v4SubgroupSO3, homOfCommutingInvolutions] using hg
+    rcases (mem_ker_spinHalfCoverSO3_iff _).mp hk with h | h <;>
+      have := congrFun (congrFun (congrArg Subtype.val h) 0) 0 <;>
+      simp [su2RotZPi, negOneSU2, Complex.ext_iff] at this
+  · exfalso
+    have hk : su2RotXPi * su2RotZPi ∈ SpinCover.spinHalfCoverSO3.ker := by
+      simpa [v4SubgroupSO3, homOfCommutingInvolutions, map_mul] using hg
+    rcases (mem_ker_spinHalfCoverSO3_iff _).mp hk with h | h <;>
+      have := congrFun (congrFun (congrArg Subtype.val h) 0) 0 <;>
+      simp [su2RotXPi, su2RotZPi, negOneSU2, Matrix.mul_apply, Fin.sum_univ_two] at this
 
 /-- For any continuous `ρ : SO(3) →* PU(D)` and unitary projective lift `π` of `ρ ∘ v4SubgroupSO3`,
 the generator commutator phase equals `so3ProjectiveSign ρ hρ`. -/

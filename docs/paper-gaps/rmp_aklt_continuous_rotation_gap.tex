@@ -6,7 +6,7 @@
 
 \input{./command}
 
-\title{Scope Note: Continuous $\mathrm{SO}(3)$ Projective Classification of the
+\title{Scope Note: Continuous $\mathrm{SO}(3)$ Lifting Obstruction of the
 AKLT State}
 \author{}
 \date{2026-12-02}
@@ -39,8 +39,9 @@ generator of
         &\cong \mathbb{Z}_2,
     \label{eq:rmp_aklt_continuous_rotation_gap_so3_cohomology}
 \end{align}
-where the cohomology group classifies continuous projective unitary
-representations of $\mathrm{SO}(3)$ \cite{Cirac2021Matrix,Schuch2011Phases}.
+where the cohomology group classifies the central-extension (multiplier)
+classes of continuous projective unitary representations of $\mathrm{SO}(3)$
+\cite{Cirac2021Matrix,Schuch2011Phases}.
 
 \section{On-site symmetry and covering structure}
 
@@ -69,11 +70,12 @@ rotations.\footnote{Formal declarations:
 rotation in $\mathrm{SO}(3)$ to the physical index yields a tensor gauge
 equivalent to $A$ through either $\mathrm{SU}(2)$ preimage of that rotation.
 
-To classify continuous projective unitary representations of $\mathrm{SO}(3)$
-directly without importing Borel cohomology or Lie-algebra machinery, the
-formalization establishes the covering-space topology of $\mathrm{SU}(2)$,
-$\mathrm{SO}(3)$, and the projective unitary groups
-$\mathrm{PU}(D) = \mathrm{U}(D)/Z(\mathrm{U}(D))$ for $D \ge 1$.\footnote{Formal
+To establish the $\mathbb{Z}_2$ lifting obstruction for continuous projective
+unitary representations of $\mathrm{SO}(3)$ directly without importing Borel
+cohomology or Lie-algebra machinery, the formalization establishes the
+covering-space topology of $\mathrm{SU}(2)$, $\mathrm{SO}(3)$, and the
+projective unitary groups $\mathrm{PU}(D) = \mathrm{U}(D)/Z(\mathrm{U}(D))$ for
+$D \ge 1$.\footnote{Formal
 declarations: \leanid{MPSTensor.su2HomeomorphSphere3},
 \leanid{MPSTensor.locallyPathConnectedSpace_su2},
 \leanid{MPSTensor.simplyConnectedSpace_su2}, and
@@ -133,7 +135,7 @@ fundamental group of $\mathrm{SO}(3)$:\footnote{Formal declarations:
     \label{eq:rmp_aklt_continuous_rotation_gap_pi1_so3}
 \end{align}
 
-\section{Continuous projective classification and dihedral restriction}
+\section{Continuous lifting obstruction and dihedral restriction}
 
 Let $D\ge 1$ and let $\rho:\mathrm{SO}(3)\to\mathrm{PU}(D)$ be a continuous
 projective unitary representation. Pulling $\rho$ back along
@@ -157,10 +159,12 @@ unique topological sign $\varepsilon(\rho)\in\{+1,-1\}$ defined by
     \label{eq:rmp_aklt_continuous_rotation_gap_projective_sign}
 \end{align}
 
-This sign completely classifies continuous projective unitary representations of
-$\mathrm{SO}(3)$.\footnote{Formal declarations:
-\leanid{MPSTensor.existsUnique_su2_lift}, \leanid{MPSTensor.so3ProjectiveLift},
-\leanid{MPSTensor.so3ProjectiveSign},
+This sign captures the exact $\mathbb{Z}_2$ continuous lifting obstruction
+(equivalently, the central-extension type pulled back from
+$1\to\mathrm{U}(1)\to\mathrm{U}(D)\to\mathrm{PU}(D)\to 1$) for continuous
+projective unitary representations of $\mathrm{SO}(3)$.\footnote{Formal
+declarations: \leanid{MPSTensor.existsUnique_su2_lift},
+\leanid{MPSTensor.so3ProjectiveLift}, \leanid{MPSTensor.so3ProjectiveSign},
 \leanid{MPSTensor.so3ProjectiveLift_negOneSU2},
 \leanid{MPSTensor.su2_continuous_circle_hom_trivial},
 \leanid{MPSTensor.so3ProjectiveSign_eq_one_iff_exists_continuous_unitary_lift},
@@ -191,17 +195,22 @@ sign is multiplicative:
         &= \varepsilon(\rho_1)\,\varepsilon(\rho_2).
     \label{eq:rmp_aklt_continuous_rotation_gap_sign_multiplicative}
 \end{align}
-Equivalence classes of continuous projective unitary representations of
-$\mathrm{SO}(3)$ under tensor product therefore form the two-element group
-$\mathbb{Z}_2$ of (\ref{eq:rmp_aklt_continuous_rotation_gap_so3_cohomology}),
-detected canonically by $\varepsilon(\rho)\in\{+1,-1\}$.
+Thus $\varepsilon(\rho)\in\{+1,-1\}$ is a multiplicative $\mathbb{Z}_2$
+invariant detecting precisely whether $\rho$ lifts continuously to a linear
+unitary representation. It distinguishes the two central-extension classes
+of (\ref{eq:rmp_aklt_continuous_rotation_gap_so3_cohomology}), rather than
+projective equivalence classes of representations: for instance, the trivial
+one-dimensional action and the defining three-dimensional action both lift
+linearly and therefore share $\varepsilon=+1$.
 
 This continuous invariant also agrees with the discrete cohomology
 obstruction on the Klein four-subgroup
 $V_4 = \langle R_x(\pi), R_z(\pi)\rangle\cong\mathbb{Z}_2\times\mathbb{Z}_2
 \subset\mathrm{SO}(3)$ highlighted in Ref.~\cite{Cirac2021Matrix}. The
 $\mathrm{SU}(2)$ preimages $-i\sigma_x$ and $-i\sigma_z$ of $R_x(\pi)$ and
-$R_z(\pi)$ satisfy $(-i\sigma_x)(-i\sigma_z) = (-\Id_2)(-i\sigma_z)(-i\sigma_x)$.
+$R_z(\pi)$ satisfy $(-i\sigma_x)(-i\sigma_z) = (-\Id_2)(-i\sigma_z)(-i\sigma_x)$,
+and none of $-i\sigma_x$, $-i\sigma_z$, or $(-i\sigma_x)(-i\sigma_z)$ lies in
+$\ker R=\{\pm\Id_2\}$, so $V_4\hookrightarrow\mathrm{SO}(3)$ is injective.
 Consequently, for any unitary projective representation $\pi$ of $V_4$ lifting
 $\rho|_{V_4}$ with factor system $\omega$, its generator commutator phase
 $\omega(g_1,g_2)/\omega(g_2,g_1)$ equals $\varepsilon(\rho)$:
@@ -213,6 +222,7 @@ $\omega(g_1,g_2)/\omega(g_2,g_1)$ equals $\varepsilon(\rho)$:
 so the cohomology class $[\omega]\in H^2(V_4,\mathbb{C}^\times)$ is nonzero if
 and only if $\varepsilon(\rho)=-1$.\footnote{Formal declarations:
 \leanid{MPSTensor.v4SubgroupSO3},
+\leanid{MPSTensor.v4SubgroupSO3_injective},
 \leanid{MPSTensor.commPhase_v4_eq_so3ProjectiveSign}, and
 \leanid{MPSTensor.so3ProjectiveSign_eq_neg_one_iff_v4_H2_ne_zero} in
 \doclink{TNLean/MPS/Examples/AKLT/AKLTRotationCohomology}.} This directly links
@@ -269,24 +279,25 @@ $\mathrm{SO}(3)\to\mathrm{U}(4)$.\footnote{Formal declarations:
 \leanid{MPSTensor.akltVirtualSO3Rep_not_continuous_linearizable}, and
 \leanid{MPSTensor.akltVirtualSO3Rep_order_two} in
 \doclink{TNLean/MPS/Examples/AKLT/AKLTRotationCohomology}.} Thus the AKLT
-virtual spin-$\tfrac{1}{2}$ action realizes the unique nontrivial order-two
-continuous projective class of $\mathrm{SO}(3)$.
+virtual spin-$\tfrac{1}{2}$ action realizes the nontrivial order-two
+continuous lifting-obstruction sign of $\mathrm{SO}(3)$.
 
 \section{Conclusion}
 
 The scope restriction is resolved. Both the full on-site $\mathrm{SO}(3)$
-symmetry of the AKLT tensor and the continuous $\mathbb{Z}_2$ projective
-classification asserted in Ref.~\cite{Cirac2021Matrix} are formalized. Using the
+symmetry of the AKLT tensor and its continuous $\mathbb{Z}_2$ lifting
+obstruction asserted in Ref.~\cite{Cirac2021Matrix} are formalized. Using the
 simple connectedness of $\mathrm{SU}(2)\cong S^3$ and the quotient covering maps
 (\ref{eq:rmp_aklt_continuous_rotation_gap_so3_cover_exact})--(%
 \ref{eq:rmp_aklt_continuous_rotation_gap_pu_cover_exact}), every continuous
-projective unitary representation $\rho:\mathrm{SO}(3)\to\mathrm{PU}(D)$ is
-classified by its topological sign $\varepsilon(\rho)\in\{+1,-1\}$, which is
-multiplicative under tensor products, vanishes on linearizable representations,
-agrees with the $H^2(V_4,\mathbb{C}^\times)$ obstruction upon restriction to
-$\mathbb{Z}_2\times\mathbb{Z}_2$, and evaluates to $-1$ on the AKLT virtual
-spin-$\tfrac{1}{2}$ representation. The blueprint links all of these results to
-their formal declarations.
+projective unitary representation $\rho:\mathrm{SO}(3)\to\mathrm{PU}(D)$
+carries a canonical topological sign $\varepsilon(\rho)\in\{+1,-1\}$ that is
+multiplicative under tensor products, equals $+1$ if and only if $\rho$ admits a
+continuous linear unitary lift to $\mathrm{U}(D)$, agrees with the
+$H^2(V_4,\mathbb{C}^\times)$ obstruction upon restriction to the embedded
+subgroup $\mathbb{Z}_2\times\mathbb{Z}_2\subset\mathrm{SO}(3)$, and evaluates to
+$-1$ on the AKLT virtual spin-$\tfrac{1}{2}$ representation. The blueprint links
+all of these results to their formal declarations.
 
 \bibliographystyle{alpha}
 \bibliography{references}
