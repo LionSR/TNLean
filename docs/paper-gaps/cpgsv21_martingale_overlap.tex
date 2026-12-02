@@ -15,7 +15,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 \section{The source assertion}
 
@@ -1327,16 +1327,16 @@ identities and the current weighted route.
           $\Gamma^{\mathrm{left}}_{K+l,1}$. For boundary-family vectors $x,y$ with
           matrix fibers $X_u,Z_j$,
           \begin{align}
-              \left\langle
+              \bigl\langle
               x,
               (\Gamma^{\mathrm{tail}}_{K,l+1})^\dagger
               \Gamma^{\mathrm{left}}_{K+l,1}y
-              \right\rangle
+              \bigr\rangle
                & =
               \sum_{u\in\Fin{d^K}}\sum_{j\in\Fin{d}}
-              \left\langle
+              \bigl\langle
               U(A^jX_u),\mathcal K_lU(Z_jA^u)
-              \right\rangle.
+              \bigr\rangle.
               \label{eq:cpgsv21_martingale_overlap_c3_mixed_gram}
           \end{align}
           This reconstructed algebraic identity follows from the boundary-map
@@ -1401,8 +1401,8 @@ identities and the current weighted route.
           $L^2$ operator norm to entrywise mass. This is not an FNW or Nachtergaele
           contraction estimate.
 
-    \item Let $\Omega_K$ be the set of length-$K$ physical words and let
-          $\mathcal B_K=\bigoplus_{u\in\Omega_K}\MN{D}$. Define
+    \item Let $\Omega_K$ be the set of length-$K$ physical words, and define
+          $\mathcal B_K=\bigoplus_{u\in\Omega_K}\MN{D}$. Set
           \begin{align}
               J_1^{\mathrm{left}}(X)
                & :=(A^jX)_{j\in\Omega_1},
@@ -2072,7 +2072,7 @@ printed assertion, with prefactor $k^2$ at every admissible rate from that
 threshold, is refuted by
 Section~\ref{sec:fnw-dimension-prefactor-obstruction}.
 
-An earlier blocked-to-original comparison derived the bound
+An earlier blocked comparison derived the bound
 $\operatorname{gap}(H_{Np,2p}(A))\geq1/8$ for $N\geq4$, on periodic lengths
 divisible by the chosen block length.  Its engine was a finite cyclic
 sparse-sum domination obtained by discarding the local terms whose start is not
@@ -2165,9 +2165,9 @@ for every $N\in\mathbb N$ and every $v\perp\ker H_N(h)$. This is
 The constants may depend on the tensor, range, and fixed interaction, but not
 on $N$. The dimension bound is sufficient and need not be optimal. Neither
 statement removes the admissible-range condition from a claim about an
-arbitrary shorter interaction. The source assertion carries no range
-qualifier; a uniform gap at ranges below these sufficient bounds is neither
-proved nor refuted here, so this note remains open.
+arbitrary shorter interaction; Subsection~\ref{subsec:short_range_sharpness}
+refutes that unrestricted shorter-range assertion and establishes exact
+sharpness of $R\geq S+1$ at $S=2$.
 
 The conditional norm-compression and operator-product branch has been
 removed.  It consisted of
@@ -2203,6 +2203,160 @@ primitive MPS theorem applies because the compatible open-chain Hamiltonians
 make the early C1 and C2 terms vanish and the boundary C3 product is zero.
 Thus the MPS specialization is complete, while the unrestricted abstract
 full-range identification is not asserted.
+
+\subsection{Short-range gaplessness and sharpness of the range threshold}
+\label{subsec:short_range_sharpness}
+
+The unrestricted range-free gap claim of
+\cite[Section~IV.C, lines~2183--2187]{Cirac2021Matrix} is false, and the
+simultaneous-spanning threshold $R\geq S+1$ of
+(\ref{eq:cpgsv21_martingale_overlap_block_prescribed_gap}) is exact at $S=2$
+for both periodic and open canonical parent Hamiltonians. A complete witness is
+a three-block canonical-form qubit tensor (see also
+\path{docs/paper-gaps/cpgsv21_short_range_parent_gap.tex}).
+
+Let $|0\rangle,|1\rangle$ be the standard orthonormal basis of $\mathbb{C}^2$,
+set $\alpha:=1/\sqrt{2}$ and $|+\rangle:=\alpha(|0\rangle+|1\rangle)$, and
+define the three bond-dimension-one qubit blocks $A^0=(1,0)$, $A^1=(0,1)$, and
+$A^+=(\alpha,\alpha)$ with unit weights $\mu_0=\mu_1=\mu_2=1$. Their weighted
+direct sum $B:=A^0\oplus A^1\oplus A^+$ has bond dimension $3$ and physical
+matrices
+\begin{align}
+    B^0 & =\operatorname{diag}(1,0,\alpha),
+    \label{eq:cpgsv21_martingale_overlap_witness_b0} \\
+    B^1 & =\operatorname{diag}(0,1,\alpha).
+    \label{eq:cpgsv21_martingale_overlap_witness_b1}
+\end{align}
+Each block $A^j$ ($j\in\{0,1,2\}$) has unit transfer normalization, so it is
+left-canonical, normal, and primitive with positive-definite fixed point $I_1$
+and zero complementary transfer map; no two blocks are gauge-phase equivalent.
+Accordingly $B$ is in weight-normalized CPSV canonical form and canonical
+form~II (\leanid{MPSTensor.shortRangeHeisenbergTensor_isCanonicalForm},
+\leanid{MPSTensor.shortRangeHeisenbergTensor_isCanonicalFormII}, and
+\leanid{MPSTensor.shortRangeHeisenbergBlock_hasComplementaryFixedPointGap} in
+\doclink{TNLean/MPS/ParentHamiltonian/Gap/ShortRangeGaplessCounterexample}).
+
+The simultaneous word-tuple spanning threshold of the three blocks is exactly
+$S=2$. At length $1$, two physical words cannot span the three-dimensional
+product algebra $\mathbb{C}^3$
+(\leanid{MPSTensor.not_wordTupleSpanTop_shortRangeHeisenbergBlock_one}). At
+length $2$, the word tuples for $00$, $11$, and $01$ are
+\begin{align}
+    w_{00} & =(1,0,1/2),
+    \label{eq:cpgsv21_martingale_overlap_witness_w00} \\
+    w_{11} & =(0,1,1/2),
+    \label{eq:cpgsv21_martingale_overlap_witness_w11} \\
+    w_{01} & =(0,0,1/2),
+    \label{eq:cpgsv21_martingale_overlap_witness_w01}
+\end{align}
+which span $\mathbb{C}^3$
+(\leanid{MPSTensor.wordTupleSpanTop_shortRangeHeisenbergBlock_two} in
+\doclink{TNLean/MPS/Preparation/BlockSum/ShortRangeHeisenbergTensor}). Write
+$G_R(B)$ for the $R$-site local ground space, $h_R(B):=I-P_{G_R(B)}$ for the
+canonical range-$R$ parent interaction, $H_{N,R}^{\mathrm{ES}}(B)$ for the
+periodic parent Hamiltonian on $N$ sites, and $H_{N,R}^{\mathrm{open}}(B)$ for
+the open-chain parent Hamiltonian on $N$ sites. The interaction ranges split
+into three exact regimes:
+\begin{enumerate}
+    \item \emph{Trivial range $R=1$:} because $|0\rangle$ and $|1\rangle$ span
+          $\mathbb{C}^2$, one has $G_1(B)=\mathbb{C}^2$ and hence
+          \begin{align}
+              h_1(B) & =0,
+              \label{eq:cpgsv21_martingale_overlap_witness_h1}
+          \end{align}
+          so $H_{N,1}^{\mathrm{ES}}(B)=0$ and $H_{N,1}^{\mathrm{open}}(B)=0$
+          for every $N$, and range $R=1$ is vacuously uniformly gapped for
+          every $\gamma>0$
+          (\leanid{MPSTensor.parentInteraction_shortRangeHeisenbergTensor_one_eq_zero},
+          \leanid{MPSTensor.shortRangeHeisenbergTensor_one_vacuous_uniform_gap}).
+    \item \emph{Sufficient ranges $R\geq S+1=3$:} simultaneous spanning at
+          $S=2$ yields a uniform positive spectral gap for both
+          $H_{N,R}^{\mathrm{ES}}(B)$ (all $N\geq1$) and
+          $H_{N,R}^{\mathrm{open}}(B)$ (all $N\geq R$) via
+          \leanid{MPSTensor.exists_hamiltonian_parentRingInteraction_shortRangeHeisenbergTensor_uniform_gap}
+          and
+          \leanid{MPSTensor.exists_hamiltonian_parentChainInteraction_shortRangeHeisenbergTensor_uniform_gap}.
+    \item \emph{Critical boundary $R=S=2$:} the two-site boundary vectors span
+          $|00\rangle$, $|11\rangle$, and $|++\rangle$, so
+          $G_2(B)=\operatorname{Sym}^2(\mathbb{C}^2)$. Letting
+          $|\psi^-\rangle:=\alpha(|01\rangle-|10\rangle)$ and letting $F$
+          exchange the two physical sites, the canonical parent interaction is
+          the nonzero singlet projection
+          \begin{align}
+              h_2(B) & =|\psi^-\rangle\langle\psi^-|=\frac{I-F}{2}\neq0,
+              \label{eq:cpgsv21_martingale_overlap_witness_h2}
+          \end{align}
+          which is the spin-$1/2$ isotropic ferromagnetic Heisenberg bond
+          interaction~\cite[equations~(2.1)--(2.3)]{Koma1997Spectral}
+          (\leanid{MPSTensor.toEuclideanLin_toMatrix'_parentInteraction_shortRangeHeisenbergTensor_two_apply},
+          \leanid{MPSTensor.parentInteraction_shortRangeHeisenbergTensor_two_ne_zero}).
+\end{enumerate}
+
+For $N\geq2$, let $|j\rangle$ ($j\in\Fin{N}$) denote the basis vector with a
+single spin in state $1$ at site $j$ and all other spins in state $0$, and
+write $|f\rangle:=\sum_{j=0}^{N-1}f(j)|j\rangle$ for any amplitude function
+$f:\Fin{N}\to\mathbb{C}$. On the periodic ring indexed by
+$\mathbb{Z}/N\mathbb{Z}$, (\ref{eq:cpgsv21_martingale_overlap_witness_h2})
+gives $H_{N,2}^{\mathrm{ES}}(B)|f\rangle=|L_N^{\mathrm{cyc}}f\rangle$ with
+$(L_N^{\mathrm{cyc}}f)(x):=f(x)-(f(x+1)+f(x-1))/2$. Taking the first Fourier
+character $f_N^{\mathrm{per}}(x):=e^{2\pi ix/N}$, the vector
+$v_N:=|f_N^{\mathrm{per}}\rangle$ has unit amplitude at $x=0$, hence
+$v_N\neq0$, and satisfies
+\begin{align}
+    H_{N,2}^{\mathrm{ES}}(B)\,v_N
+     & =\varepsilon_N^{\mathrm{per}}\,v_N,
+    \label{eq:cpgsv21_martingale_overlap_witness_ring_eig} \\
+    \varepsilon_N^{\mathrm{per}}
+     & =1-\cos(2\pi/N)>0.
+    \label{eq:cpgsv21_martingale_overlap_witness_ring_gap}
+\end{align}
+On the open chain of length $N\geq2$, summing
+(\ref{eq:cpgsv21_martingale_overlap_witness_h2}) over the $N-1$ adjacent pairs
+gives $H_{N,2}^{\mathrm{open}}(B)|f\rangle=|L_N^{\mathrm{open}}f\rangle$, where
+\begin{align}
+    (L_N^{\mathrm{open}}f)(j)
+     & :=\frac{1}{2}\Bigl(\mathbf{1}_{j+1<N}\bigl(f(j)-f(j+1)\bigr)
+        +\mathbf{1}_{j>0}\bigl(f(j)-f(j-1)\bigr)\Bigr),
+    \label{eq:cpgsv21_martingale_overlap_witness_open_lap}
+\end{align}
+matching \cite[Lemma~4, equation~(3.13)]{Koma1997Spectral}. Taking the Neumann
+cosine mode $f_N^{\mathrm{open}}(j):=\cos(\pi(2j+1)/(2N))$, the vector
+$w_N:=|f_N^{\mathrm{open}}\rangle$ has $f_N^{\mathrm{open}}(0)=\cos(\pi/(2N))>0$,
+hence $w_N\neq0$, and satisfies
+\begin{align}
+    H_{N,2}^{\mathrm{open}}(B)\,w_N
+     & =\varepsilon_N^{\mathrm{open}}\,w_N,
+    \label{eq:cpgsv21_martingale_overlap_witness_open_eig} \\
+    \varepsilon_N^{\mathrm{open}}
+     & =1-\cos(\pi/N)>0.
+    \label{eq:cpgsv21_martingale_overlap_witness_open_gap}
+\end{align}
+By positivity of (\ref{eq:cpgsv21_martingale_overlap_witness_ring_gap}) and
+(\ref{eq:cpgsv21_martingale_overlap_witness_open_gap}) together with
+self-adjointness, the eigenvectors satisfy
+$v_N\in(\ker H_{N,2}^{\mathrm{ES}}(B))^\perp$ and
+$w_N\in(\ker H_{N,2}^{\mathrm{open}}(B))^\perp$. Since both
+$\varepsilon_N^{\mathrm{per}}\to0$ and $\varepsilon_N^{\mathrm{open}}\to0$ as
+$N\to\infty$, neither $H_{N,2}^{\mathrm{ES}}(B)$ nor
+$H_{N,2}^{\mathrm{open}}(B)$ admits an eventual uniform positive spectral gap
+in either eigenvalue or kernel-complement norm form
+(\leanid{MPSTensor.not_exists_eventual_uniform_gap_shortRangeHeisenbergTensor_two}
+in \doclink{TNLean/MPS/Preparation/BlockSum/ShortRangeHeisenbergGap}, and
+\leanid{MPSTensor.not_exists_uniform_norm_gap_parentRingInteraction_shortRangeHeisenbergTensor_two},
+\leanid{MPSTensor.not_exists_eventual_uniform_gap_parentChainInteraction_shortRangeHeisenbergTensor_two},
+\leanid{MPSTensor.not_exists_uniform_norm_gap_parentChainInteraction_shortRangeHeisenbergTensor_two}
+in \doclink{TNLean/MPS/ParentHamiltonian/Gap/ShortRangeGaplessCounterexample}).
+The combined sharpness and refutation theorems are
+\leanid{MPSTensor.exists_canonicalForm_wordTupleSpanTop_sharp_parentGap},
+\leanid{MPSTensor.not_forall_canonicalForm_parentRingInteraction_uniform_gap},
+and
+\leanid{MPSTensor.not_forall_canonicalForm_parentChainInteraction_uniform_gap}.
+Thus every remaining question in this note is settled: the dimension-only FNW
+prefactor $k^2$, the unrestricted lower-endpoint martingale claim, and the
+range-free canonical-form parent-Hamiltonian gap claim are all formally
+refuted, while the corrected eventual FNW estimate, the range-qualified
+$R\geq S+1$ gap theorems (shown sharp at $S=2$), and the $R\geq3D^5$ canonical
+dimension bounds are formally proved. This note is therefore resolved.
 
 \bibliographystyle{alpha}
 \bibliography{references}

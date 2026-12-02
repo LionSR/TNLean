@@ -2812,32 +2812,227 @@ shorter interaction range.
         ZMod.tendsto_cycleFourierGap_zero,
         MPSTensor.shortRangeHeisenbergMagnon,
         MPSTensor.shortRangeHeisenbergMagnon_ne_zero,
+        MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_shortRangeHeisenbergTensor_oneMagnon,
         MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_shortRangeHeisenbergMagnon,
-        MPSTensor.not_exists_eventual_uniform_gap_shortRangeHeisenbergTensor_two}
+        MPSTensor.shortRangeHeisenbergMagnon_mem_orthogonal_ker,
+        MPSTensor.not_exists_eventual_uniform_gap_shortRangeHeisenbergTensor_two,
+        MPSTensor.not_exists_uniform_norm_gap_parentRingInteraction_shortRangeHeisenbergTensor_two}
     \leanok
     \uses{lem:three_normal_blocks_singlet_parent,def:parent_hamiltonian_es}
-    For the preceding tensor, the periodic range-two parent Hamiltonian
-    has a nonzero eigenvector of eigenvalue
-    $\varepsilon_N=1-\cos(2\pi/N)>0$ for every $N\geq2$.
-    These eigenvalues tend to zero. Consequently there are no
-    $\delta>0$ and $N_0$ such that, for every $N\geq N_0$, every eigenvalue
-    of $H_{N,2}$ other than zero is at least $\delta$.
+    For the three-block tensor $B$ of Lemma~\ref{lem:three_normal_blocks_singlet_parent},
+    on every periodic chain of length $N\geq2$, the range-two canonical parent
+    Hamiltonian $H_{N,2}^{\mathrm{ES}}(B)$ acts on one-magnon amplitudes
+    $f:\mathbb{Z}/N\mathbb{Z}\to\mathbb{C}$ by the normalized cycle Laplacian
+    \begin{align}
+        (L_N^{\mathrm{cyc}} f)(x)
+         & = f(x) - \frac{f(x+1)+f(x-1)}{2}.
+        \label{eq:ph_cycle_laplacian}
+    \end{align}
+    Evaluating at the first additive character of $\mathbb{Z}/N\mathbb{Z}$ yields a
+    nonzero one-magnon vector $v_N\in(\ker H_{N,2}^{\mathrm{ES}}(B))^\perp$ satisfying
+    \begin{align}
+        H_{N,2}^{\mathrm{ES}}(B)\,v_N
+         & = \varepsilon_N\,v_N,
+        \label{eq:ph_ring_magnon_eigenvalue} \\
+        \varepsilon_N
+         & = 1-\cos(2\pi/N) > 0.
+        \label{eq:ph_ring_fourier_gap}
+    \end{align}
+    Since $\varepsilon_N\to0$ as $N\to\infty$, there are no $\delta>0$ and $N_0$ such
+    that, for every $N\geq N_0$, every nonzero eigenvalue of $H_{N,2}^{\mathrm{ES}}(B)$
+    is at least $\delta$, nor any $\gamma>0$ and $N_0$ such that
+    $\gamma\|v\|\leq\|H_{N,2}^{\mathrm{ES}}(B)v\|$ for all $N\geq N_0$ and all
+    $v\in(\ker H_{N,2}^{\mathrm{ES}}(B))^\perp$.
     Thus the unrestricted assertion in
     \cite[Section~IV.C, lines~2183--2187]{Cirac2021Matrix} is false.
     The sufficient-range theorems remain valid, since this example
-    has $R=S=2$. See \cite{gap:cpgsv21_short_range_parent_gap}.
+    has $R=S=2$. See \cite{gap:cpgsv21_martingale_overlap,gap:cpgsv21_short_range_parent_gap}.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:three_normal_blocks_singlet_parent}
-    On configurations with one down spin the sum of singlet projections
-    acts as $f(j)-(f(j+1)+f(j-1))/2$. The first Fourier character of
-    $\mathbb Z/N\mathbb Z$ is therefore an eigenvector with the stated
-    eigenvalue. Its coefficient at the zero site is one, so it is nonzero.
-    Self-adjointness makes it orthogonal to the kernel. A uniform positive
-    norm bound would give $\delta\leq\varepsilon_N$ for every sufficiently
-    large $N$, contradicting $\varepsilon_N\to0$.
+    By Lemma~\ref{lem:three_normal_blocks_singlet_parent}, each range-two bond term is
+    the singlet projection $(I-F)/2$, so on configurations with one down spin the
+    periodic sum acts by~(\ref{eq:ph_cycle_laplacian}). Evaluating at the first
+    Fourier character $\chi(x)=e^{2\pi ix/N}$ gives~(\ref{eq:ph_ring_magnon_eigenvalue})
+    and~(\ref{eq:ph_ring_fourier_gap}). Its amplitude at the zero site is one, so
+    $v_N\neq0$, and positivity together with self-adjointness of
+    $H_{N,2}^{\mathrm{ES}}(B)$ forces $v_N\in(\ker H_{N,2}^{\mathrm{ES}}(B))^\perp$
+    since $\varepsilon_N>0$. Any eventual uniform eigenvalue or kernel-complement norm
+    lower bound $\gamma>0$ would imply $\gamma\leq\varepsilon_N$ for arbitrarily large
+    $N$, contradicting $\varepsilon_N\to0$.
+\end{proof}
+
+\begin{lemma}[Canonical form and range-one triviality of the three-block witness]
+    \label{lem:short_range_heisenberg_canonical_and_range_one}
+    \lean{MPSTensor.shortRangeHeisenbergBlock_isLeftCanonical,
+        MPSTensor.shortRangeHeisenbergBlock_hasComplementaryFixedPointGap,
+        MPSTensor.shortRangeHeisenbergTensor_canonicalFormData,
+        MPSTensor.shortRangeHeisenbergTensor_isCanonicalForm,
+        MPSTensor.shortRangeHeisenbergTensor_isWeightNormalized,
+        MPSTensor.shortRangeHeisenbergTensor_canonicalFormIIData,
+        MPSTensor.shortRangeHeisenbergTensor_isCanonicalFormII,
+        MPSTensor.groundSpace_shortRangeHeisenbergTensor_one_eq_top,
+        MPSTensor.parentInteraction_shortRangeHeisenbergTensor_one_eq_zero,
+        MPSTensor.hamiltonian_parentRingInteraction_shortRangeHeisenbergTensor_one_eq_zero,
+        MPSTensor.hamiltonian_parentChainInteraction_shortRangeHeisenbergTensor_one_eq_zero,
+        MPSTensor.shortRangeHeisenbergTensor_one_vacuous_uniform_gap,
+        MPSTensor.parentInteraction_shortRangeHeisenbergTensor_two_ne_zero}
+    \leanok
+    \uses{lem:three_normal_blocks_singlet_parent,def:cpsv_canonical_form,def:cpsv_cfii,def:left_canonical_tensor,def:primitive_mps,def:ground_space_parent,def:parent_interaction,def:parent_hamiltonian_es,def:open_parent_hamiltonian_es}
+    For the three-block qubit tensor $B=|0\rangle\oplus|1\rangle\oplus|+\rangle$ of
+    Lemma~\ref{lem:three_normal_blocks_singlet_parent}, each block $A^j$
+    ($j\in\{0,1,2\}$) is left-canonical and primitive with positive-definite fixed
+    point $I_1$ and zero complementary transfer map. With unit weights $\mu_j=1$, the
+    tensor $B$ is in weight-normalized CPSV canonical form and canonical form~II.
+    At interaction range $R=1$, the local ground space is $G_1(B)=\mathbb{C}^2$, so
+    \begin{align}
+        h_1(B)                     & = 0,
+        \label{eq:ph_short_range_h1_zero}    \\
+        H_{N,1}^{\mathrm{ES}}(B)   & = 0,
+        \label{eq:ph_short_range_ring1_zero} \\
+        H_{N,1}^{\mathrm{open}}(B) & = 0
+        \label{eq:ph_short_range_open1_zero}
+    \end{align}
+    for every chain length $N$, and $H_{N,1}^{\mathrm{ES}}(B)$ is vacuously uniformly
+    gapped for every $\gamma>0$. At range $R=2$, the canonical parent interaction
+    satisfies $h_2(B)\neq0$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:three_normal_blocks_singlet_parent}
+    By Lemma~\ref{lem:three_normal_blocks_singlet_parent}, each one-dimensional block
+    has unit transfer normalization, so it is left-canonical and its transfer map is
+    the identity on $M_1(\mathbb{C})$. Since the rank-one fixed-point projection onto
+    $I_1$ is also the identity on $M_1(\mathbb{C})$, the complementary operator
+    vanishes and has spectral radius $0<1$. Assembling the three normal, left-canonical
+    blocks with unit weights and ambient coisometry $I_3$ certifies CPSV canonical form,
+    weight normalization, and canonical form~II. At range $R=1$, the blocks $|0\rangle$
+    and $|1\rangle$ already span $\mathbb{C}^2$, giving $G_1(B)=\mathbb{C}^2$ and
+    therefore~(\ref{eq:ph_short_range_h1_zero})--(\ref{eq:ph_short_range_open1_zero});
+    zero Hamiltonians have only $0$ as an eigenvalue. At range $R=2$, evaluating the
+    singlet formula of Lemma~\ref{lem:three_normal_blocks_singlet_parent} on $|01\rangle$
+    gives $(|01\rangle-|10\rangle)/2\neq0$, so $h_2(B)\neq0$.
+\end{proof}
+
+\begin{lemma}[Open-chain Neumann cosine mode and gaplessness at range two]
+    \label{lem:short_range_heisenberg_open_gapless}
+    \lean{MPSTensor.toEuclideanLin_parentChainInteraction_term_apply_of_singlet_parentInteraction,
+        MPSTensor.openPathLaplacian,
+        MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_shortRangeHeisenbergTensor_oneMagnon,
+        MPSTensor.openCosineGap,
+        MPSTensor.openCosineGap_pos,
+        MPSTensor.tendsto_openCosineGap_zero,
+        MPSTensor.exists_large_openCosineGap_pos_lt,
+        MPSTensor.shortRangeHeisenbergOpenMagnon,
+        MPSTensor.shortRangeHeisenbergOpenMagnon_ne_zero,
+        MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_shortRangeHeisenbergOpenMagnon,
+        MPSTensor.shortRangeHeisenbergOpenMagnon_mem_orthogonal_ker,
+        MPSTensor.not_exists_eventual_uniform_gap_parentChainInteraction_shortRangeHeisenbergTensor_two,
+        MPSTensor.not_exists_uniform_norm_gap_parentChainInteraction_shortRangeHeisenbergTensor_two}
+    \leanok
+    \uses{lem:three_normal_blocks_singlet_parent,def:open_parent_hamiltonian_es}
+    For the three-block tensor $B$ of Lemma~\ref{lem:three_normal_blocks_singlet_parent}
+    and every open chain length $N\geq2$, the range-two canonical open-chain parent
+    Hamiltonian $H_{N,2}^{\mathrm{open}}(B)$ acts on one-magnon amplitudes
+    $f:\{0,\ldots,N-1\}\to\mathbb{C}$ by the normalized open-path Laplacian
+    \begin{align}
+        (L_N^{\mathrm{open}} f)(j)
+         & = \frac{1}{2}\Bigl(\mathbf{1}_{j+1<N}\bigl(f(j)-f(j+1)\bigr)
+        + \mathbf{1}_{j>0}\bigl(f(j)-f(j-1)\bigr)\Bigr).
+        \label{eq:ph_open_path_laplacian}
+    \end{align}
+    The Neumann cosine one-magnon vector $w_N$ with site amplitudes
+    $f_N(j)=\cos(\pi(2j+1)/(2N))$ is nonzero, belongs to
+    $(\ker H_{N,2}^{\mathrm{open}}(B))^\perp$, and satisfies
+    \begin{align}
+        H_{N,2}^{\mathrm{open}}(B)\,w_N
+         & = \varepsilon_N^{\mathrm{open}}\,w_N,
+        \label{eq:ph_open_magnon_eigenvalue}     \\
+        \varepsilon_N^{\mathrm{open}}
+         & = 1-\cos(\pi/N) > 0.
+        \label{eq:ph_open_cosine_gap}
+    \end{align}
+    Since $\varepsilon_N^{\mathrm{open}}\to0$ as $N\to\infty$, the family
+    $H_{N,2}^{\mathrm{open}}(B)$ admits no eventual uniform positive spectral gap in
+    either eigenvalue or kernel-complement norm form.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:three_normal_blocks_singlet_parent}
+    By Lemma~\ref{lem:three_normal_blocks_singlet_parent}, each open-chain bond
+    $(i,i+1)$ ($0\leq i\leq N-2$) acts by the singlet projection $(I-F_{i,i+1})/2$.
+    Summing over the $N-1$ bonds on the one-magnon sector isolates at each site $j$ the
+    right bond when $j+1<N$ and the left bond when $j>0$, yielding
+    (\ref{eq:ph_open_path_laplacian}). Setting $\theta=\pi/N$ and
+    $\varphi_j=\pi(2j+1)/(2N)$, the cosine addition and subtraction identities give
+    $((\cos\varphi_j-\cos(\varphi_j+\theta))+(\cos\varphi_j-\cos(\varphi_j-\theta)))/2
+        =(1-\cos\theta)\cos\varphi_j$; at $j=0$ one has $\varphi_0-\theta=-\varphi_0$ so
+    $\cos(\varphi_0-\theta)=\cos\varphi_0$, and at $j=N-1$ one has
+    $\varphi_{N-1}+\theta=2\pi-\varphi_{N-1}$ so
+    $\cos(\varphi_{N-1}+\theta)=\cos\varphi_{N-1}$. Both boundary cases therefore match
+    the interior formula, establishing (\ref{eq:ph_open_magnon_eigenvalue}) and
+    (\ref{eq:ph_open_cosine_gap}). Since $0<\pi/(2N)<\pi/2$, the amplitude
+    $f_N(0)=\cos(\pi/(2N))$ is strictly positive, so $w_N\neq0$; self-adjointness and
+    positivity of $\varepsilon_N^{\mathrm{open}}$ place $w_N$ in
+    $(\ker H_{N,2}^{\mathrm{open}}(B))^\perp$. Because $\varepsilon_N^{\mathrm{open}}\to0$,
+    no eventual positive uniform lower bound can hold.
+\end{proof}
+
+\begin{theorem}[Sharpness of the simultaneous-spanning range threshold]
+    \label{thm:short_range_parent_gap_sharpness}
+    \lean{MPSTensor.exists_hamiltonian_parentRingInteraction_shortRangeHeisenbergTensor_uniform_gap,
+        MPSTensor.exists_hamiltonian_parentChainInteraction_shortRangeHeisenbergTensor_uniform_gap,
+        MPSTensor.exists_canonicalForm_wordTupleSpanTop_sharp_parentGap,
+        MPSTensor.not_forall_canonicalForm_parentRingInteraction_uniform_gap,
+        MPSTensor.not_forall_canonicalForm_parentChainInteraction_uniform_gap}
+    \leanok
+    \uses{def:cpsv_canonical_form,def:cpsv_cfii,def:blockwise_product_word_span,def:parent_interaction,def:parent_hamiltonian_es,def:open_parent_hamiltonian_es,def:left_canonical_tensor,def:primitive_mps,def:gauge_phase_equiv}
+    There exists a three-block qubit matrix product state tensor
+    $B=\bigoplus_{j=0}^{2}A^j$ in CPSV canonical form and canonical form~II, with
+    normal, left-canonical, primitive, pairwise gauge-phase inequivalent blocks and
+    exact simultaneous word-tuple spanning length $S=2$ (not spanning at length $1$),
+    such that:
+    \begin{enumerate}
+        \item $h_1(B)=0$ and $h_2(B)\neq0$;
+        \item for every interaction range $R\geq S+1=3$, both the periodic parent
+              Hamiltonians $H_{N,R}^{\mathrm{ES}}(B)$ ($N\geq1$) and the open-chain
+              parent Hamiltonians $H_{N,R}^{\mathrm{open}}(B)$ ($N\geq R$) admit
+              uniform positive spectral gaps;
+        \item at the boundary range $R=S=2$, neither $H_{N,2}^{\mathrm{ES}}(B)$ nor
+              $H_{N,2}^{\mathrm{open}}(B)$ admits an eventual uniform positive spectral
+              gap.
+    \end{enumerate}
+    Consequently, the sufficient range threshold $R\geq S+1$ of
+    Lemmas~\ref{thm:block-parent-uniform-gap-simultaneous-injectivity}
+    and~\ref{thm:block_open_gap_all_lengths_simultaneous_injectivity} is exact at
+    $S=2$ and cannot be lowered to $R=S$, and no range-free uniform-gap theorem holds
+    for canonical-form tensors even when restricted to nonzero positive-range parent
+    interactions. This settles the unrestricted gap claim of
+    \cite[Section~IV.C, lines~2183--2187]{Cirac2021Matrix}; see
+    \cite{gap:cpgsv21_martingale_overlap,gap:cpgsv21_short_range_parent_gap}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:three_normal_blocks_singlet_parent,lem:short_range_heisenberg_canonical_and_range_one,thm:short_range_parent_gap_counterexample,lem:short_range_heisenberg_open_gapless,thm:block-parent-uniform-gap-simultaneous-injectivity,thm:block_open_gap_all_lengths_simultaneous_injectivity}
+    Take the three-block tensor $B$ of Lemma~\ref{lem:three_normal_blocks_singlet_parent},
+    whose exact simultaneous spanning length is $S=2$.
+    Lemma~\ref{lem:short_range_heisenberg_canonical_and_range_one} supplies the CPSV
+    canonical-form, canonical-form-II, left-canonical, and primitivity certificates
+    together with $h_1(B)=0$ and $h_2(B)\neq0$. For every $R\geq3=S+1$,
+    Lemma~\ref{thm:block-parent-uniform-gap-simultaneous-injectivity} gives a uniform
+    positive periodic gap for $H_{N,R}^{\mathrm{ES}}(B)$ and
+    Lemma~\ref{thm:block_open_gap_all_lengths_simultaneous_injectivity} gives a uniform
+    positive open-chain gap for $H_{N,R}^{\mathrm{open}}(B)$. At $R=2$,
+    Lemma~\ref{thm:short_range_parent_gap_counterexample} rules out an eventual uniform
+    periodic gap and Lemma~\ref{lem:short_range_heisenberg_open_gapless} rules out an
+    eventual uniform open-chain gap. Instantiating a hypothetical range-free uniform-gap
+    theorem for canonical-form tensors with nonzero positive-range parent interactions at
+    $(B,R=2)$ therefore yields a contradiction in both boundary conditions.
 \end{proof}
 
 \begin{lemma}[Compression through an injective boundary map]
