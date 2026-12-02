@@ -819,11 +819,14 @@ non-periodic FT cleanup loop unless explicitly brought back into scope.
   positive-loop product state is proved to belong to the finite parent ground
   space for lengths at least two. Identifying these states with the chosen
   normal-tensor basis and proving that they span remain open.
-- `cpsv16_parent_commuting_hamiltonian_scope.tex` records that CPSV16
-  Definition D.2 is formalized by the commuting parent Hamiltonian predicate on
-  a system of sites (the earlier idempotent-product predicate, satisfied by every
-  idempotent, was removed), and that the three-site RFP layer still does not
-  identify its coefficient-space maps with source projectors.
+- `cpsv16_parent_commuting_hamiltonian_scope.tex` (scope restriction, resolved)
+  records that CPSV16 Definition D.2 and Proposition D.3 are now connected
+  directly to the three-site RFP and Appendix B layer in
+  `TNLean/MPS/RFP/AppendixBTripartiteDecorrelation.lean`: the canonical
+  self-adjoint two-site projectors lifted onto `AX` (`{0,1}`) and `XB`
+  (`{1,2}`) of `Fin 3 → α` satisfy `ManyBody.HasCommutingParentHamiltonian`
+  for `P_{G_3(A)}` and yield `ManyBody.IsDecorrelated` unconditionally from
+  `AppendixBStructuralData` or normal RFP tensors.
 
 For Wolf Chapter 3 positive maps:
 
