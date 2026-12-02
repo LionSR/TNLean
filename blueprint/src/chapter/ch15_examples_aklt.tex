@@ -642,7 +642,7 @@ four-dimensional open-boundary ground space.
     \label{def:so3_projective_sign}
     \lean{MPSTensor.so3ProjectiveSign, MPSTensor.so3ProjectiveLift_negOneSU2}
     \leanok
-    \uses{lem:so3_projective_lift,lem:su2_so3_covering}
+    \uses{lem:so3_projective_lift,lem:su2_so3_covering,lem:su_to_pu_covering}
     Let $D \ge 1$ and let $\rho : \mathrm{SO}(3) \to \mathrm{PU}(D)$ be a
     continuous homomorphism with unique lift
     $\tilde\rho : \mathrm{SU}(2) \to \mathrm{SU}(D)$ from
@@ -801,7 +801,7 @@ four-dimensional open-boundary ground space.
         MPSTensor.akltVirtualSO3Rep_spinHalfCoverSO3,
         MPSTensor.continuous_akltVirtualSO3Rep}
     \leanok
-    \uses{def:projective_unitary_group,lem:su2_so3_covering}
+    \uses{def:projective_unitary_group,lem:su2_so3_covering,lem:su_to_pu_covering}
     Because $\pi_2(-\Id_2) = 1 \in \mathrm{PU}(2)$, the covering map
     $\pi_2 : \mathrm{SU}(2) \to \mathrm{PU}(2)$ descends along the double cover
     (\ref{eq:aklt_su2_so3_exact}) of Lemma~\ref{lem:su2_so3_covering} to a
