@@ -18,6 +18,7 @@ import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
 import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 import TNLean.MPS.Examples.PVBS.PVBSLocalization
 import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
+import TNLean.MPS.Examples.PVBS.PVBSOpenChainGap
 import TNLean.MPS.Examples.PVBS.PVBSPeriodicGroundSpace
 import TNLean.MPS.Examples.PVBS.PVBSPureWindowHamiltonian
 import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume

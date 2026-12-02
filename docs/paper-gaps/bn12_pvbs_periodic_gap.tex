@@ -4,9 +4,9 @@
 \usepackage[hidelinks]{hyperref}
 \input{./command}
 \setlength{\emergencystretch}{2em}
-\title{The One-Species PVBS Periodic Gap, Complex-Phase Dispersion, and Open-Chain One-Particle Spectrum}
+\title{The One-Species PVBS Periodic and Open-Chain Spectral Gaps}
 \author{}
-\date{2026-12-01}
+\date{2026-12-02}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -20,7 +20,7 @@ is the minimum of $(1-\lambda_i)^2/(1+\lambda_i^2)$ over species.
 
 The formalization now covers the full one-species model at an arbitrary
 complex parameter $q=\mu e^{\mathrm{i}\theta}$ ($\mu=|q|\ge0$,
-$\theta\in\mathbb R$) across three regimes:
+$\theta\in\mathbb R$) across four regimes:
 \begin{enumerate}
     \item the exact finite-ring uniform spectral gap lower bound
           $c(|q|)=(|q|-1)^2/(1+|q|^2)$ for every $q\in\mathbb C$ and every
@@ -32,12 +32,16 @@ $\theta\in\mathbb R$) across three regimes:
           gaplessness at $q=1$;
     \item the complete open-chain one-particle Dirichlet spectrum and exact
           one-particle gap $1-\frac{2|q|}{1+|q|^2}\cos(\pi/N)$ for every
-          $q\in\mathbb C$ and $N\ge2$, independent of $\theta$.
+          $q\in\mathbb C$ and $N\ge2$, independent of $\theta$;
+    \item the full open-chain multi-particle uniform spectral gap across all
+          particle-number sectors ($k\ge0$) and all chain lengths $N\ge2$ for
+          every complex parameter $q\in\mathbb C$ with $|q|\ne1$, together with
+          open-chain thermodynamic gaplessness on the entire critical circle
+          $|q|=1$, yielding the complete open-chain phase-diagram dichotomy
+          (uniform positive gap if and only if $|q|\ne1$).
 \end{enumerate}
-Two parts of the broader source scope remain open and keep this note open:
-the open-chain multi-particle ($k\ge2$) spectral gap (which requires the
-martingale method rather than periodic telescoping) and the general
-multi-species ($n\ge2$) thermodynamic gap conjecture.
+Only one part of the broader source scope remains open and keeps this note
+open: the general multi-species ($n\ge2$) thermodynamic gap conjecture.
 
 \section{Normalization and the finite ring}
 At real hopping $\mu$, the canonical two-site parent projector is
@@ -243,41 +247,92 @@ the full open-chain Hamiltonian $H^{\mathrm{open}}_{q,N}$ from above.\footnote{F
     \leanid{MPSTensor.pvbs_bulk_gap_lt_open_oneParticle_gap}, and
     \leanid{MPSTensor.tendsto_pvbsOpenOneParticleGap}.}
 
-\section{Remaining open scope}
-Two parts of the Bachmann--Nachtergaele spectral analysis remain open:
+\section{Open-chain multi-particle uniform spectral gap}
+On the open chain of length $N\ge2$, summing the periodic comparison
+difference $[(\mu^2-\mu)n_i+(1-\mu)n_{i+1}]/(1+\mu^2)$ over $0\le i\le N-2$
+fails to telescope at the endpoints, leaving the boundary deficit
+\begin{align}
+    H^{\mathrm{open}}_{q,N}-\frac{2\mu}{1+\mu^2}H^{\mathrm{open}}_{q_0,N}
+     & =c(\mu)\mathcal N-\frac{1-\mu}{1+\mu^2}n_0
+    -\frac{\mu^2-\mu}{1+\mu^2}n_{N-1},
+    \label{eq:bn12_open_boundary_deficit}
+\end{align}
+whose diagonal weight turns negative on boundary two-particle states for
+$\frac12<\mu<1$ and $1<\mu<2$. The full multi-particle open-chain uniform gap
+is therefore established by three ingredients rather than periodic telescoping:
 \begin{enumerate}
-    \item \emph{Open-chain multi-particle ($k\ge2$) spectral gap.} On the
-          open chain of length $N\ge2$, summing the bond difference
-          $[(\mu^2-\mu)n_i+(1-\mu)n_{i+1}]/(1+\mu^2)$ over $0\le i\le N-2$
-          fails to telescope at the endpoints, leaving
+    \item \emph{Exact diagonal case ($q=0$).} At $q=0$, every bond projector
+          collapses to $h_0=n_R$, so $H^{\mathrm{open}}_{0,N}=\sum_{j=1}^{N-1}n_j$
+          acts diagonally with exact spectral gap~$1$ for every $N\ge2$.
+    \item \emph{Right-localized regime ($|q|>1$) via the martingale method.}
+          Write $S_m(q)=\sum_{j=0}^{m-1}|q|^{2j}$. Because the open ground
+          space $\mathcal G_m(q)=\operatorname{span}\{|\Omega_m\rangle,|\psi_m\rangle\}$
+          is explicitly two-dimensional at every length $m\ge1$, the active
+          martingale difference subspace
+          $(\mathcal G_n(q)\otimes\mathbb C^2)\cap\mathcal G_{n+1}(q)^\perp$
+          ($n=K+l$, $K,l\ge1$) is spanned by the two orthogonal vectors
           \begin{align}
-              H^{\mathrm{open}}_{q,N}-\frac{2\mu}{1+\mu^2}
-              H^{\mathrm{open}}_{q_0,N}
-               & =c(\mu)\mathcal N
-              -\frac{1-\mu}{1+\mu^2}n_0
-              -\frac{\mu^2-\mu}{1+\mu^2}n_{N-1}.
-              \label{eq:bn12_open_boundary_deficit}
+              e_1 & =\bar q^n|\psi_n\rangle\otimes|0\rangle
+              -S_n(q)|\Omega_n\rangle\otimes|1\rangle,
+                  & e_2 & =|\psi_n\rangle\otimes|1\rangle,
+              \label{eq:bn12_open_martingale_basis}
           \end{align}
-          The diagonal weight on site $0$ is $\mu(\mu-1)/(1+\mu^2)$, which is
-          negative for $0<\mu<1$; in particular, for $N\ge3$, on a
-          two-particle configuration occupying sites $0$ and $1$ (so site $1$
-          is strictly interior, $1\ne N-1$), the diagonal sum is
-          $(2\mu-1)(\mu-1)/(1+\mu^2)$, which turns negative for
-          $\frac12<\mu<1$ (and symmetrically for $N\ge3$ the two-particle
-          right-boundary sum on sites $N-2$ and $N-1$ is
-          $(\mu-1)(\mu-2)/(1+\mu^2)$, which turns negative for $1<\mu<2$; at
-          $N=2$, sites $0$ and $1$ are both endpoints and the diagonal weight
-          on $|11\rangle$ is $(\mu-1)^2/(1+\mu^2)\ge0$). Thus
-          comparison with $H^{\mathrm{open}}_{q_0,N}$ cannot establish a
-          uniform positive spectral gap on the multi-particle sectors
-          $k\ge2$; closing the full open-chain gap requires the martingale
-          method of Nachtergaele and Bachmann--Nachtergaele.
-    \item \emph{General multi-species ($n\ge2$) thermodynamic gap conjecture.}
-          The formalization treats the one-species ($n=1$) model only; the
-          multi-species thermodynamic gap formula conjectured in
-          arXiv:1112.4097, Section~II, remains outside this development.
+          lying in the one-particle and two-particle sectors respectively.
+          Projecting $e_1$ and $e_2$ onto the tail ground space
+          $\mathbb C^{2^K}\otimes\mathcal G_{l+1}(q)$ yields orthogonal images
+          with equal squared-norm ratio
+          $c=|q|^{2l}S_K(q)/(S_{K+l}(q)S_{l+1}(q))\le S_{l+1}(q)^{-1}\le|q|^{-2l}$.
+          Together with right-spectator transport and the range-$R$ open kernel
+          identities ($R\ge2$), this verifies Nachtergaele's fixed-volume
+          condition~C3 with $\varepsilon=|q|^{-l}$ uniformly in~$N$. For
+          $|q|>1$, choosing $l\ge1$ with $|q|^{-l}\sqrt{l+1}<1$ gives the
+          range-$(l+1)$ uniform gap $(1-|q|^{-l}\sqrt{l+1})^2$; finite-interval
+          comparison $\kappa P_{\mathcal G_{l+1}(q)^\perp}\le H^{\mathrm{open}}_{q,l+1}$
+          transfers this to the explicit nearest-neighbour gap
+          $\kappa(1-|q|^{-l}\sqrt{l+1})^2/l$ for all $N\ge l+1$, and taking the
+          minimum with the finitely many positive gaps for $2\le N\le l$ yields
+          a uniform positive gap for all $N\ge2$.
+    \item \emph{Left-localized regime ($0<|q|<1$) via site reversal.} For every
+          nonzero $q\in\mathbb C$, the unitary site-reversal involution
+          $(U_{\mathrm{rev}}v)(\sigma)=v(\sigma\circ\mathrm{rev})$ conjugates
+          $H^{\mathrm{open}}_{q,N}$ directly to $H^{\mathrm{open}}_{q^{-1},N}$,
+          preserving the entire multi-particle spectrum and reducing
+          $0<|q|<1$ to $|q^{-1}|>1$.
 \end{enumerate}
-The open verdict tracks these two unformalized scopes rather than any missing
-hypothesis in the complex-phase periodic ring theorems or the open-chain
-one-particle exact spectrum.
+Conversely, whenever $|q|=1$, the Dirichlet one-particle upper bound
+(\ref{eq:bn12_open_one_particle_gap}) reduces to $1-\cos(\pi/N)\to0$, ruling
+out any positive uniform gap. Hence the one-species open-chain PVBS parent
+Hamiltonian admits a uniform positive multi-particle spectral gap across all
+$N\ge2$ if and only if $|q|\ne1$.\footnote{Formal declarations:
+    \leanid{MPSTensor.toEuclideanLin_parentChainInteraction_term_pvbs_complex_apply},
+    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_zero_apply},
+    \leanid{MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_zero},
+    \leanid{MPSTensor.hamiltonian_parentChainInteraction_pvbs_zero_gap_exact},
+    \leanid{MPSTensor.pvbsSiteReverseEquiv},
+    \leanid{MPSTensor.pvbsSiteReverseEquiv_conj_hamiltonian_parentChainInteraction},
+    \leanid{MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_inv_iff},
+    \leanid{MPSTensor.pvbsGeomSum},
+    \leanid{MPSTensor.norm_openChainTail_comp_martingaleDifference_pvbs_le},
+    \leanid{MPSTensor.ker_hamiltonian_parentChainInteraction_pvbs_of_two_le},
+    \leanid{MPSTensor.pvbs_fixedAmbient_c3_bound},
+    \leanid{MPSTensor.exists_pvbs_martingale_overlap},
+    \leanid{MPSTensor.hamiltonian_parentChainInteraction_pvbs_long_gap},
+    \leanid{MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_of_local_comparison},
+    \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_one_lt_norm},
+    \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs},
+    \leanid{MPSTensor.not_exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_norm_eq_one},
+    and \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff}.}
+
+\section{Remaining open scope}
+One part of the Bachmann--Nachtergaele spectral analysis remains open:
+\begin{enumerate}
+    \item \emph{General multi-species ($n\ge2$) thermodynamic gap conjecture.}
+          The formalization treats the one-species ($n=1$) model completely on
+          both periodic rings and open chains; the multi-species thermodynamic
+          gap formula conjectured in arXiv:1112.4097, Section~II, remains
+          outside this development.
+\end{enumerate}
+The open verdict tracks this unformalized multi-species scope rather than any
+missing hypothesis in the one-species periodic or open-chain spectral gap
+theorems.
 \end{document}

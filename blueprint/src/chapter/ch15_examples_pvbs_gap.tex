@@ -389,8 +389,8 @@ On the open chain of $N\ge2$ sites, the one-particle restriction of the
 canonical parent Hamiltonian is completely solvable by an explicit bidiagonal
 factorization and a diagonal phase gauge that removes $\arg q$. As recorded
 in~\cite{gap:bn12_pvbs_periodic_gap}, this yields the exact one-particle
-Dirichlet spectrum and gap, while the multi-particle ($k\ge2$) open-chain gap
-remains open.
+Dirichlet spectrum and gap, while the full multi-particle open-chain uniform
+gap is established in Subsection~\ref{sec:pvbs_open_chain_gap}.
 
 \begin{definition}[Open-chain factor, phase gauge, and Dirichlet Toeplitz matrix]
     \label{def:pvbs_open_one_particle_operators}
@@ -551,4 +551,269 @@ remains open.
     $H^{\mathrm{open}}_{q,N}$. Since $\cos(\pi/N)<1$ for $N\ge2$ and
     $c(|q|)=1-2|q|/(1+|q|^2)$, we have $c(|q|)<\Delta_N^{\mathrm{open},1}(q)$
     whenever $q\ne0$, and $\cos(\pi/N)\to1$ gives the limit as $N\to\infty$.
+\end{proof}
+
+\subsection{Uniform Multi-Particle Open-Chain Spectral Gap}
+\label{sec:pvbs_open_chain_gap}
+
+On the full $2^N$-dimensional multi-particle Hilbert space of the open chain,
+the one-species PVBS parent Hamiltonian $H^{\mathrm{open}}_{q,N}$ has a uniform
+positive spectral gap across all particle-number sectors whenever $|q|\ne1$,
+closing the open-chain multi-particle gap of
+\cite[Section~II]{BachmannNachtergaele2012PVBS} while leaving only the
+multi-species ($n\ge2$) conjecture open in~\cite{gap:bn12_pvbs_periodic_gap}.
+At $q=0$ the Hamiltonian is diagonal with exact gap~$1$; for $|q|>1$ the
+two-dimensional open ground spaces yield an explicit closed-form verification
+of Nachtergaele's martingale overlap condition~\cite{Nachtergaele1996Spectral};
+for $0<|q|<1$ spatial site reversal conjugates $H^{\mathrm{open}}_{q,N}$ to
+$H^{\mathrm{open}}_{q^{-1},N}$; and on the unit circle $|q|=1$ the Dirichlet
+one-particle upper bound rules out any uniform positive gap.
+
+\begin{lemma}[Open-chain local terms and exact gap at $q=0$]
+    \label{lem:pvbs_open_zero_gap}
+    \lean{MPSTensor.toEuclideanLin_parentChainInteraction_term_pvbs_complex_apply,
+        MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_zero_apply,
+        MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_zero,
+        MPSTensor.hamiltonian_parentChainInteraction_pvbs_zero_gap_exact}
+    \leanok
+    \uses{def:pvbs_tensor,def:open_parent_hamiltonian_es}
+    Let $N\ge2$ and $q\in\mathbb C$.
+    \begin{enumerate}
+        \item On each nonwrapping bond $(i,i+1)$ ($0\le i\le N-2$), the local
+              term $h^{\mathrm{open}}_{q,i}$ of $H^{\mathrm{open}}_{q,N}$ acts
+              on a vector $v$ at configuration $\sigma$ by
+              \begin{align}
+                  (h^{\mathrm{open}}_{q,i}v)(\sigma)
+                   & =\frac{(|q|^2\sigma_i+\sigma_{i+1})v(\sigma)
+                      -\mathbf{1}_{\sigma_i\ne\sigma_{i+1}}\,
+                      c_q(\sigma_i)\,v(\sigma\circ\tau_{i,i+1})}{1+|q|^2},
+                  \label{eq:pvbs_open_chain_term}
+              \end{align}
+              where $c_q(0)=q$, $c_q(1)=\bar q$, and $\tau_{i,i+1}$ transposes
+              sites $i$ and $i+1$.
+        \item At $q=0$, the open-chain Hamiltonian acts diagonally by
+              $(H^{\mathrm{open}}_{0,N}v)(\sigma)=(\sum_{i=0}^{N-2}\sigma_{i+1})v(\sigma)$,
+              and its exact spectral gap above~$0$ is~$1$ for every $N\ge2$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_complex_local_projector,thm:pvbs_open_parent,thm:pvbs_open_one_particle_spectrum}
+    Each nonwrapping bond term agrees with the periodic bond formula
+    (\ref{eq:pvbs_complex_ring_term}) at $i<N-1$, giving
+    (\ref{eq:pvbs_open_chain_term}). Setting $q=0$ reduces each bond term to
+    multiplication by $\sigma_{i+1}$, so summing over $0\le i\le N-2$ gives
+    $(H^{\mathrm{open}}_{0,N}v)(\sigma)=(\sum_{i=0}^{N-2}\sigma_{i+1})v(\sigma)$.
+    By Lemma~\ref{thm:pvbs_open_parent}, $\dim\ker H^{\mathrm{open}}_{0,N}=2$,
+    so the ground space is nonzero. If $\sigma_{i+1}=0$ for every
+    $0\le i\le N-2$, then the basis vector $|\sigma\rangle$ lies in
+    $\ker H^{\mathrm{open}}_{0,N}$, so every $v\perp\ker H^{\mathrm{open}}_{0,N}$
+    satisfies $v(\sigma)=0$. Every remaining configuration has
+    $\sum_{i=0}^{N-2}\sigma_{i+1}\ge1$, yielding
+    $\langle v,H^{\mathrm{open}}_{0,N}v\rangle\ge\|v\|^2$ on
+    $(\ker H^{\mathrm{open}}_{0,N})^\perp$. Matching upper tightness
+    $\gamma\le1$ follows from
+    Theorem~\ref{thm:pvbs_open_one_particle_spectrum} at $q=0$.
+\end{proof}
+
+\begin{lemma}[Spatial reversal duality on the open chain]
+    \label{lem:pvbs_open_site_reversal}
+    \lean{MPSTensor.pvbsSiteReverseEquiv,
+        MPSTensor.pvbsSiteReverseEquiv_conj_hamiltonian_parentChainInteraction,
+        MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_inv_iff}
+    \leanok
+    \uses{def:pvbs_tensor,def:open_parent_hamiltonian_es}
+    For $N\in\mathbb N$, let $U_{\mathrm{rev}}$ be the unitary site-reversal
+    involution $(U_{\mathrm{rev}}v)(\sigma)=v(\sigma\circ\mathrm{rev})$ on
+    $\ell^2(\{0,1\}^N)$, where $\mathrm{rev}(k)=N-1-k$. For every nonzero
+    $q\in\mathbb C$ and every $N\ge2$,
+    \begin{align}
+        U_{\mathrm{rev}}H^{\mathrm{open}}_{q,N}U_{\mathrm{rev}}^{-1}
+         & =H^{\mathrm{open}}_{q^{-1},N}.
+        \label{eq:pvbs_open_site_reversal}
+    \end{align}
+    Consequently, for every $\gamma\in\mathbb R$, $H^{\mathrm{open}}_{q,N}$ has
+    spectral gap $\gamma$ above~$0$ if and only if $H^{\mathrm{open}}_{q^{-1},N}$
+    does.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_open_zero_gap,thm:pvbs_open_parent}
+    Reindexing the bond sum by $i\mapsto j=N-2-i$ sends the ordered bond
+    $(i,i+1)$ under site reversal to $(j+1,j)$. Comparing
+    (\ref{eq:pvbs_open_chain_term}) at parameter~$q$ on $(i,i+1)$ with the
+    reversed configuration against parameter~$q^{-1}$ on $(j,j+1)$ reduces to
+    the four binary cases for $(\sigma_j,\sigma_{j+1})$, each verified directly
+    from $q\bar q=|q|^2$ and $|q^{-1}|^2=|q|^{-2}$, establishing
+    (\ref{eq:pvbs_open_site_reversal}). Because $U_{\mathrm{rev}}$ is a unitary
+    equivalence, $H^{\mathrm{open}}_{q,N}$ and $H^{\mathrm{open}}_{q^{-1},N}$
+    have identical eigenvalues, and both have two-dimensional kernel by
+    Lemma~\ref{thm:pvbs_open_parent}.
+\end{proof}
+
+\begin{lemma}[Closed-form PVBS martingale overlap bound]
+    \label{lem:pvbs_martingale_c3_bound}
+    \lean{MPSTensor.pvbsGeomSum,
+        MPSTensor.norm_openChainTail_comp_martingaleDifference_pvbs_le,
+        MPSTensor.ker_hamiltonian_parentChainInteraction_pvbs_of_two_le,
+        MPSTensor.pvbs_fixedAmbient_c3_bound}
+    \leanok
+    \uses{def:pvbs_tensor,def:open_parent_hamiltonian_es,def:open_chain_ground_subspaces_es,def:fixed-volume-prefix-ground-projections,thm:fixed-volume-prefix-ground-projections-nested}
+    For $q\in\mathbb C$ and $m\in\mathbb N$, let
+    $S_m(q)=\sum_{j=0}^{m-1}|q|^{2j}$.
+    \begin{enumerate}
+        \item For all integers $K\ge1$ and $l\ge1$, write $n=K+l$, let $P_U$
+              and $P_W$ be the orthogonal projections onto the left-window
+              ground space $\mathcal G_n(q)\otimes\mathbb C^2$ and the full
+              ground space $\mathcal G_{n+1}(q)$ on $n+1$ sites, and let $P_V$
+              be the orthogonal projection onto the tail ground space
+              $\mathbb C^{2^K}\otimes\mathcal G_{l+1}(q)$. Then
+              \begin{align}
+                  \bigl\|P_V(P_U-P_W)\bigr\|
+                   & \le S_{l+1}(q)^{-1/2}.
+                  \label{eq:pvbs_active_c3_bound}
+              \end{align}
+        \item For every interaction range $R\ge2$ and chain length $N\ge R$,
+              the open-chain parent Hamiltonian of range~$R$ has kernel
+              $\mathcal G_N(q)$.
+        \item For every nonzero $q\in\mathbb C$, every $l\ge1$, and every
+              $N\in\mathbb N$, the fixed-volume martingale overlap for the
+              range-$(l+1)$ open-chain PVBS parent Hamiltonian satisfies
+              \begin{align}
+                  \|Q_n E_n\| & \le |q|^{-l}
+                  \label{eq:pvbs_fixed_ambient_c3}
+              \end{align}
+              for every $0\le n<N$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:pvbs_open_parent,thm:canonical_open_kernel_from_eventual_intersection,thm:fixed-volume-c3-boundary-indices,thm:fixed-volume-c3-projector-conjugacy,thm:ph_prefix_kernel_free_right_sites,thm:grouped_spectator_norm}
+    Denote the vacuum and geometric one-particle vectors on $m$ sites by
+    $|\Omega_m\rangle=|0\cdots0\rangle$ and
+    $|\psi_m\rangle=\sum_{j=0}^{m-1}q^j|0\cdots1_j\cdots0\rangle$, so
+    $\|\Omega_m\|^2=1$, $\langle\Omega_m,\psi_m\rangle=0$, and
+    $\|\psi_m\|^2=S_m(q)$. Any $v=(P_U-P_W)x$ lies in $U\cap W^\perp$ with
+    $\|v\|\le\|x\|$. Expanding $v$ in the orthogonal basis
+    $\{|\Omega_n\rangle\otimes|0\rangle,|\psi_n\rangle\otimes|0\rangle,
+        |\Omega_n\rangle\otimes|1\rangle,|\psi_n\rangle\otimes|1\rangle\}$ of $U$
+    and imposing orthogonality to $|\Omega_{n+1}\rangle$ and
+    $|\psi_{n+1}\rangle=|\psi_n\rangle\otimes|0\rangle+q^n|\Omega_n\rangle\otimes|1\rangle$
+    writes $v=\alpha e_1+\beta e_2$ with orthogonal vectors
+    \begin{align}
+        e_1 & =\bar q^n|\psi_n\rangle\otimes|0\rangle
+        -S_n(q)|\Omega_n\rangle\otimes|1\rangle,
+            & e_2                                     & =|\psi_n\rangle\otimes|1\rangle,
+        \label{eq:pvbs_martingale_basis}
+    \end{align}
+    satisfying $\|e_1\|^2=S_n(q)S_{n+1}(q)$ and $\|e_2\|^2=S_n(q)$. Splitting
+    $n+1=K+(l+1)$ via $|\psi_{K+L}\rangle=|\psi_K\rangle\otimes|\Omega_L\rangle+q^K|\Omega_K\rangle\otimes|\psi_L\rangle$
+    gives the exact projections $w_1=P_Ve_1$ and $w_2=P_Ve_2$:
+    \begin{align}
+        w_1 & =\bar q^n|\psi_K\rangle\otimes|\Omega_{l+1}\rangle
+        -\frac{\bar q^l S_K(q)}{S_{l+1}(q)}|\Omega_K\rangle\otimes|\psi_{l+1}\rangle,
+            & w_2                                                & =\frac{\bar q^l}{S_{l+1}(q)}
+        |\psi_K\rangle\otimes|\psi_{l+1}\rangle.
+        \label{eq:pvbs_martingale_projected_basis}
+    \end{align}
+    Direct inner-product evaluation shows $w_1\perp w_2$ and
+    $\|w_i\|^2=c\,\|e_i\|^2$ ($i=1,2$) with
+    $c=|q|^{2l}S_K(q)/(S_n(q)S_{l+1}(q))$. Since
+    $S_{K+l}(q)=S_l(q)+|q|^{2l}S_K(q)\ge|q|^{2l}S_K(q)$, we obtain
+    $c\le S_{l+1}(q)^{-1}$, whence
+    $\|P_Vv\|^2=c\|v\|^2\le S_{l+1}(q)^{-1}\|x\|^2$, proving
+    (\ref{eq:pvbs_active_c3_bound}).
+
+    Iterating the one-step intersection property of Lemma~\ref{thm:pvbs_open_parent}
+    via Lemma~\ref{thm:canonical_open_kernel_from_eventual_intersection} yields
+    the kernel identity for every range $R\ge2$ and $N\ge R$. For the
+    fixed-volume bound (\ref{eq:pvbs_fixed_ambient_c3}), the indices $n<l$ and
+    $n=l$ vanish by Lemma~\ref{thm:fixed-volume-c3-boundary-indices}. For
+    $l<n<N$, write $n=K+l$ ($K\ge1$) and $N=(K+l+1)+r$; discarding the $r$
+    right spectators by Lemma~\ref{thm:grouped_spectator_norm}, identifying the
+    active prefix and suffix kernels via
+    Lemmas~\ref{thm:ph_prefix_kernel_free_right_sites}
+    and~\ref{thm:fixed-volume-c3-projector-conjugacy}, and applying
+    (\ref{eq:pvbs_active_c3_bound}) together with $S_{l+1}(q)\ge|q|^{2l}$ gives
+    (\ref{eq:pvbs_fixed_ambient_c3}).
+\end{proof}
+
+\begin{lemma}[Quantitative open-chain martingale gap for $|q|>1$]
+    \label{lem:pvbs_open_martingale_quantitative}
+    \lean{MPSTensor.exists_pvbs_martingale_overlap,
+        MPSTensor.hamiltonian_parentChainInteraction_pvbs_long_gap,
+        MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_of_local_comparison,
+        MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_one_lt_norm}
+    \leanok
+    \uses{def:pvbs_tensor,def:open_parent_hamiltonian_es,def:parent_interaction}
+    Let $q\in\mathbb C$.
+    \begin{enumerate}
+        \item If $|q|>1$, there exists an integer $l\ge1$ such that
+              $|q|^{-l}<(l+1)^{-1/2}$.
+        \item Whenever $q\ne0$, $l\ge1$, and $|q|^{-l}<(l+1)^{-1/2}$, every
+              nonzero eigenvalue of the range-$(l+1)$ open-chain PVBS parent
+              Hamiltonian at any $N\in\mathbb N$ is at least
+              $(1-|q|^{-l}\sqrt{l+1})^2$.
+        \item Under the same hypotheses, if $\kappa>0$ satisfies
+              $\kappa P_{\mathcal G_{l+1}(q)^\perp}\le H^{\mathrm{open}}_{q,l+1}$,
+              then for every $N\ge l+1$ the nearest-neighbour open-chain
+              Hamiltonian $H^{\mathrm{open}}_{q,N}$ has spectral gap at least
+              \begin{align}
+                  \gamma_{q,l,\kappa}
+                   & =\frac{\kappa}{l}
+                  \bigl(1-|q|^{-l}\sqrt{l+1}\bigr)^2
+                  \label{eq:pvbs_open_quantitative_gap}
+              \end{align}
+              above~$0$.
+        \item Consequently, for every $q\in\mathbb C$ with $|q|>1$, there
+              exists $\gamma>0$ such that $H^{\mathrm{open}}_{q,N}$ has
+              spectral gap at least $\gamma$ above~$0$ for every $N\ge2$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_martingale_c3_bound,thm:pvbs_open_parent,thm:open_parent_hamiltonian_fixed_c3_gap,lem:parent-finite-interval-comparison,lem:open_parent_range_comparison}
+    For $|q|>1$ we have $r=|q|^{-2}\in(0,1)$, so $(l+1)r^l\to0$ as
+    $l\to\infty$, supplying $l\ge1$ with $|q|^{-l}\sqrt{l+1}<1$. Applying
+    Lemma~\ref{thm:open_parent_hamiltonian_fixed_c3_gap} with the C3 bound
+    (\ref{eq:pvbs_fixed_ambient_c3}) of Lemma~\ref{lem:pvbs_martingale_c3_bound}
+    gives the uniform range-$(l+1)$ gap $(1-|q|^{-l}\sqrt{l+1})^2$. Comparing
+    the nearest-neighbour and range-$(l+1)$ Hamiltonians via
+    Lemma~\ref{lem:open_parent_range_comparison}, using the kernel identities
+    from Lemmas~\ref{thm:pvbs_open_parent}
+    and~\ref{lem:pvbs_martingale_c3_bound}, transfers this to
+    (\ref{eq:pvbs_open_quantitative_gap}) for all $N\ge l+1$. Finally,
+    Lemma~\ref{lem:parent-finite-interval-comparison} supplies a positive
+    comparison constant $\kappa>0$ at length $l+1$, and taking the minimum of
+    $\gamma_{q,l,\kappa}>0$ with the finitely many positive finite-dimensional
+    gaps for $2\le N\le l$ extends the uniform gap to all $N\ge2$.
+\end{proof}
+
+\begin{theorem}[Uniform multi-particle open-chain gap and phase dichotomy]
+    \label{thm:pvbs_open_chain_uniform_gap}
+    \lean{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs,
+        MPSTensor.not_exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_norm_eq_one,
+        MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff}
+    \leanok
+    \uses{def:pvbs_tensor,def:open_parent_hamiltonian_es}
+    For every complex parameter $q\in\mathbb C$, there exists $\gamma>0$ such
+    that the canonical nearest-neighbour open-chain one-species PVBS parent
+    Hamiltonian $H^{\mathrm{open}}_{q,N}$ has spectral gap at least $\gamma$
+    above~$0$ across the full multi-particle Hilbert space for every $N\ge2$
+    if and only if $|q|\ne1$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_open_zero_gap,lem:pvbs_open_site_reversal,lem:pvbs_open_martingale_quantitative,thm:pvbs_open_one_particle_spectrum}
+    Suppose $|q|\ne1$. At $q=0$, Lemma~\ref{lem:pvbs_open_zero_gap} gives the
+    exact uniform gap $\gamma=1$. For $|q|>1$,
+    Lemma~\ref{lem:pvbs_open_martingale_quantitative} gives a uniform positive
+    gap across all $N\ge2$. For $0<|q|<1$, we have $|q^{-1}|>1$, so applying
+    Lemma~\ref{lem:pvbs_open_martingale_quantitative} to $q^{-1}$ and
+    transporting back by the site-reversal duality of
+    Lemma~\ref{lem:pvbs_open_site_reversal} gives the same uniform positive gap
+    at~$q$. Conversely, if $|q|=1$, then
+    Theorem~\ref{thm:pvbs_open_one_particle_spectrum} bounds every finite-$N$
+    gap $\gamma$ by $\Delta_N^{\mathrm{open},1}(q)=1-\cos(\pi/N)\to0$, forcing
+    $\gamma\le0$.
 \end{proof}
