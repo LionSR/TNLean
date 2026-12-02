@@ -255,7 +255,7 @@ theorem IsMPUCanonicalFormII.isLeftCanonical_normalizedFlattening
   let W := data.ambientBlockInclusion k
   have hWstarW : Wᴴ * W = 1 := data.ambientBlockInclusion_conjTranspose_mul_self k
   have hWWstar : W * Wᴴ = 1 :=
-    data.ambientBlockInclusion_mul_conjTranspose_eq_one hr hU.hasFullSupport k
+    data.ambientBlockInclusion_mul_conjTranspose_eq_one hr hU.fullSupport_eq k
   have hB : MPTensor.IsLeftCanonical (fun i => data.weights k • data.blocks k i) := by
     have hws : star (data.weights k) * data.weights k = 1 := by
       rw [RCLike.star_def, mul_comm]

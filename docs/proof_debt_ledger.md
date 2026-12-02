@@ -44,11 +44,17 @@ in [`docs/proof_debt.md`](proof_debt.md)); every quantity should trend down.
   without a continuous-selection theorem: they restated open source results
   under an unconstructed hypothesis, and their source-labelled counterparts
   keep their status. No Chapter 28 entry now carries the path datum.
-  Other open work includes the `HasFullSupport` deletion
-  (still consumed by the physical-adjoint, identity-ancilla, and
-  tensor-product transports and by the reduced-representative construction),
-  and the `fin_one` stabilization branch (still consumed on route by
-  `cor:simple1` and `blockingsimple`(ii) in `SimpleBlocking.lean`). The
+  The `HasFullSupport` predicate, its ten transport and projection lemmas,
+  the four dedicated Chapter 28 nodes (`def:mpu_full_support`,
+  `thm:mpu_full_support_blocking`, `thm:mpu_full_support_reindexing`,
+  `thm:mpu_physical_adjoint_full_support`), and the separate `fin_one`
+  stabilization definition `normalizedTransferStabilization_fin_one` have
+  now been deleted: downstream statements use `∑ k, data.dim k = D`
+  directly (with `MPSTensor.CanonicalFormIIData.ofEq` keeping `r` and `dim`
+  definitionally unchanged across ambient tensor equalities), and
+  `IsMPU.normalizedTransferStabilization` is unified across all positive bond
+  dimensions at exponent $\max(D^2-1,1)$ (retaining
+  `normalized_transfer_matrix_eq_one_fin_one` for $E = 1$ at $D = 1$). The
   remaining derived-tensor cases require their own preservation or reduction
   arguments. Of the original 16 pointwise nodes,
   `lem:mpu_admissible_source_u_isometry` is the generic supplied-fixed-pair
@@ -126,33 +132,17 @@ in [`docs/proof_debt.md`](proof_debt.md)); every quantity should trend down.
   nonsymmetric same-fixed-point problem in #7653 remains an optional
   out-of-source question; the transpose-reparameterized construction rejected
   in #7705 is not part of this plan.
-- **Evidence**: `TNLean/MPS/MPU/` carries the paper's standing convention
-  (`Papers/1703.09188/paper_v2.tex` lines 271--281 and 356--361) as explicit
-  hypotheses in three shapes: `hρ : ρ.PosDef` at 65 sites in 11 files,
-  `hpower : E ^ J = vecMulVec ρ.vec 1.vec` at 12 theorem-parameter binders in
-  4 files, and `hfull : … .HasFullSupport` at 28 sites in 6 files; an exact
-  `hpower` token search gives 34 lines in 6 files, including uses, derived
-  locals, and an unrelated 3-line helper in `SimpleBlocking.lean`; 8
-  `hasFullSupport_*`
-  transport theorems and 3 canonical-form-II constructions
-  (`PhysicalAncilla.lean`, `TensorProductCanonicalForm.lean`) exist only to
-  carry the pair between statements; a separate `D = 1` branch
-  (`normalizedTransferStabilization_fin_one`,
-  `normalized_transfer_matrix_eq_one_fin_one`, consumed on route by
-  `cor:simple1` and `blockingsimple`(ii) in `SimpleBlocking.lean`) exists
-  because `Matrix.StabilizedRankOneData` needs a positive exponent at most
-  `D * D - 1`, which is empty at `D = 1`. Chapter 28 has 82 `\notready`
-  nodes among 508, of which 39 carry an `mpu_admissible` label: 16 are
-  pointwise, while 23 define or use the pathwise equivalence datum. The
-  fixed-tensor nodes replace the standing convention by a supplied fixed
-  pair. The family also contains
-  `def:mpu_admissible_equivalence_datum`, which has no source-labelled twin
-  and requires continuously varying reduced source data for the actual
-  blocked path and its conjugate, adjoint, transpose, and symmetry comparison
-  paths. The continuity, index, equivalence, symmetry, and example nodes that
-  depend on it record a separate continuous-selection gap. Four
-  `**Scope restriction (full support)**` markers repeat the pointwise
-  restriction.
+- **Evidence**: `TNLean/MPS/MPU/` historically carried the paper's standing
+  convention (`Papers/1703.09188/paper_v2.tex` lines 271--281 and 356--361) as
+  explicit hypotheses in three shapes: `hρ : ρ.PosDef`, `hpower : E ^ J =
+  vecMulVec ρ.vec 1.vec`, and `hfull : … .HasFullSupport`, together with ten
+  transport and projection lemmas (`hasFullSupport_*`) and a separate `D = 1`
+  stabilization definition `normalizedTransferStabilization_fin_one`. The
+  `HasFullSupport` predicate, all ten lemmas, `normalizedTransferStabilization_fin_one`,
+  and the four dedicated Chapter 28 nodes have now been deleted (see
+  `docs/audits/2026-12-02_mpu_full_support_and_piKronecker_cleanup.md`). The
+  remaining open D13 work consists of consolidating the 12 derived-tensor
+  admissible entries whose preservation or reduction arguments are separate.
 - **Remediation**: one predicate on `MPOTensor d D` stating canonical form
   II for an MPU tensor by bundling `IsMPU`,
   `CPSVCanonicalFormIIData U.normalizedFlattening`, the equality
@@ -167,42 +157,35 @@ in [`docs/proof_debt.md`](proof_debt.md)); every quantity should trend down.
   contractions, and the five preservation lemmas proved once (the
   identity-ancilla and tensor-product lemmas build the `cfii` field with the
   retained witness constructors `normalizedDiagonalLiftCFIIData`,
-  `tensorPhysicalIdCFIIData`, and `tensorProductCFIIData`, so only the
-  `hasFullSupport_*` wrappers are deleted);
+  `tensorPhysicalIdCFIIData`, and `tensorProductCFIIData`, so only the ten
+  `hasFullSupport_*` lemmas were deleted);
   their stabilized fixed matrix proved equal to the recorded $\rho$.
   `exists_reduced_cfii_representative` is strengthened to choose the ambient
   diagonal gauge and restated as the without-loss-of-generality theorem. This
-  supplies the explicit $\rho^{\mathsf T}=\rho$ boundary now required by #7633
-  under #5982, without an arbitrary nonsymmetric strengthening. While
-  `HasFullSupport` still exists, current consumers derive it by unfolding the
-  definition from the equality field. Every MPU-level step-7-to-13 statement
-  (one that also assumes `IsMPU`, CFII data, full support, or the stabilized
-  pair) is then migrated to the predicate or the equality directly, while the
-  generic positive-metric constructions of `SourceFactors.lean` (lines
-  82--476) and the gate constructors of `SourceUV.lean` (lines 141--202) keep
-  their `(ρ) (hρ : ρ.PosDef)` parameters, since they assume nothing about
-  $U$ and migrating them would shrink the API; only afterward delete
-  `HasFullSupport`,
-  the transports, the `fin_one` branch,
-  `def:mpu_reduced_full_support_source_datum`, and only the
-  admissible twins whose extra content is pointwise. In the same migration,
-  delete or retarget the Chapter 28 tags on `def:mpu_full_support`,
+  supplies the explicit $\rho^{\mathsf T}=\rho$ boundary required by #7633
+  under #5982, without an arbitrary nonsymmetric strengthening.
+  **Completed milestones:** consumers have been migrated to
+  `IsMPUCanonicalFormII` or the equality $\sum_k D_k = D$ directly (while the
+  generic positive-metric constructions of `SourceFactors.lean` and gate
+  constructors of `SourceUV.lean` retain their `(ρ) (hρ : ρ.PosDef)`
+  parameters); `HasFullSupport`, its ten transport and projection lemmas, the
+  separate `normalizedTransferStabilization_fin_one` definition,
+  `def:mpu_reduced_full_support_source_datum`, the path-datum nodes including
+  `def:mpu_admissible_equivalence_datum`, the same-tensor pointwise admissible
+  twins, and the four dedicated Chapter 28 nodes (`def:mpu_full_support`,
   `thm:mpu_full_support_blocking`, `thm:mpu_full_support_reindexing`,
-  `thm:mpu_physical_adjoint_full_support`, `thm:mpu_tensor_product_cfii_data`,
-  `thm:mpu_identity_ancilla_reduced_cfii`, and
-  `thm:mpu_normalized_transfer_fin_one`, and retarget the 17 surviving
-  `\uses` references to `def:mpu_full_support` in 14 nodes (the
-  reduced-representative, stabilization, forced-contraction, and normality
-  nodes among them) to the convention predicate's node before that label is
-  removed. Retain
-  `def:mpu_admissible_equivalence_datum` and every node requiring its
-  continuously varying path data until a continuous-selection theorem is
-  proved. Keep the positive-power API in `TransferStabilization.lean` and the
-  forced-block contractions in downstream `MatchingContractions.lean`; moving
+  `thm:mpu_physical_adjoint_full_support`) have all been deleted; the Chapter
+  28 tags and surviving `\uses` references on
+  `thm:mpu_tensor_product_cfii_data`, `thm:mpu_identity_ancilla_reduced_cfii`,
+  `thm:mpu_normalized_transfer_stabilization`, and
+  `thm:mpu_normalized_transfer_fin_one` have been updated; and
+  `docs/paper-gaps/mpu_canonical_form_full_support.tex` records the simplified
+  convention. **Remaining work:** consolidate the 12 derived-tensor admissible
+  entries whose preservation or reduction arguments are separate, while
+  keeping the positive-power API in `TransferStabilization.lean` and the
+  forced-block contractions in downstream `MatchingContractions.lean` (moving
   the latter into `CanonicalForm.lean` would create an import cycle through
-  `SimpleBlocking.lean`. Rewrite
-  `docs/paper-gaps/mpu_canonical_form_full_support.tex` as the pointwise
-  convention record while keeping the pathwise supplier gap explicit.
+  `SimpleBlocking.lean`).
 - **First PR**: define the predicate in `CanonicalForm.lean` with the CFII,
   full-support-equality, and ambient-diagonal-$\rho$ fields. Use the existing
   theorems for normality and stabilization, prove that the stabilized matrix is
@@ -232,9 +215,7 @@ in [`docs/proof_debt.md`](proof_debt.md)); every quantity should trend down.
 ## Honorable mentions (ranks 11-12)
 
 - **D11 (plumbing tax)** — 486 `finCongr`/`Fin.cast` sites in 91 files;
-  a 434-line proof repeating one insert-and-cancel calc four times
-  (`MPS/CanonicalForm/CyclicSectors/Compression.lean:72`); 435
-  inference-redundant `(d := d) (D := D)` annotations;
+  435 inference-redundant `(d := d) (D := D)` annotations;
   `matrix_entry_cases` unpromoted at 10 occurrences. Fix as transport
   lemma packs, simp sets, and tactic promotion — not a Fin-generalization
   rewrite.

@@ -664,7 +664,7 @@ private noncomputable def isMPUCanonicalFormII_tensorPhysicalId
     IsMPUCanonicalFormII (tensorPhysicalId U p) where
   isMPU := hU.isMPU.tensorPhysicalId p hp
   cfii := tensorPhysicalIdCFIIData U hU.cfii p hp
-  fullSupport_eq := hasFullSupport_tensorPhysicalIdCFIIData U hU.cfii hU.hasFullSupport p hp
+  fullSupport_eq := hU.fullSupport_eq
   ρ := hU.ρ; ρ_posDef := hU.ρ_posDef; ρ_isDiag := hU.ρ_isDiag; ρ_trace := hU.ρ_trace
   ρ_fixed := by rw [transferMap_normalizedFlattening_tensorPhysicalId U p hp]; exact hU.ρ_fixed
 

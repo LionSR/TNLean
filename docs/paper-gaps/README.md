@@ -339,11 +339,14 @@ For the MPU symmetry-defect gauging paper:
   the split-index state and the trivial product state within that path class.
   Removing the interior exact-MPS ground-state hypothesis altogether remains
   open.
-- `fbc25_truncated_symmetry_endpoint_unitarity_scope.tex` records that the
-  all-length truncated-symmetry theorem proves unitarity between endpoint
-  coordinate spaces, while the finite-group endpoint identifications
-  \(d_l=d_r=d\), the interior action condition, and the complementary
-  finite-chain relation remain outside that theorem.
+- `fbc25_truncated_symmetry_endpoint_unitarity_scope.tex` (resolved) records
+  the initial endpoint-space scope of the all-length truncated-symmetry
+  theorem and its resolution in
+  `TNLean/MPS/MPU/Simple/TruncatedSymmetryPhysical.lean`, which establishes
+  the finite-order / zero-index rank identification \(d_l=d_r=d\),
+  physical-space unitarity on \(N+2\) sites, interior local-operator
+  conjugation agreement, and the shared-endpoint complementary finite-chain
+  relation.
 - `fbc25_complementary_truncation_shared_endpoints.tex` records that the
   complementary truncated symmetry in `eq:complementary` and `eq:UUU` shares
   both endpoint sites with `U^L`, so its total length is two more than the
@@ -819,11 +822,14 @@ non-periodic FT cleanup loop unless explicitly brought back into scope.
   positive-loop product state is proved to belong to the finite parent ground
   space for lengths at least two. Identifying these states with the chosen
   normal-tensor basis and proving that they span remain open.
-- `cpsv16_parent_commuting_hamiltonian_scope.tex` records that CPSV16
-  Definition D.2 is formalized by the commuting parent Hamiltonian predicate on
-  a system of sites (the earlier idempotent-product predicate, satisfied by every
-  idempotent, was removed), and that the three-site RFP layer still does not
-  identify its coefficient-space maps with source projectors.
+- `cpsv16_parent_commuting_hamiltonian_scope.tex` (scope restriction, resolved)
+  records that CPSV16 Definition D.2 and Proposition D.3 are now connected
+  directly to the three-site RFP and Appendix B layer in
+  `TNLean/MPS/RFP/AppendixBTripartiteDecorrelation.lean`: the canonical
+  self-adjoint two-site projectors lifted onto `AX` (`{0,1}`) and `XB`
+  (`{1,2}`) of `Fin 3 → α` satisfy `ManyBody.HasCommutingParentHamiltonian`
+  for `P_{G_3(A)}` and yield `ManyBody.IsDecorrelated` unconditionally from
+  `AppendixBStructuralData` or normal RFP tensors.
 
 For Wolf Chapter 3 positive maps:
 

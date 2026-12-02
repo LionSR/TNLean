@@ -990,8 +990,7 @@
 
 \begin{lemma}[Trace invariance under the physical basis change]
     \label{lem:mpdo_trace_conjugate_physical_invariant}
-    \lean{MPOTensor.sitewise_prod_conjTranspose_mul_self,
-        MPOTensor.trace_mpo_conjugatePhysical_mul_self}
+    \lean{MPOTensor.trace_mpo_conjugatePhysical_mul_self}
     \leanok
     \uses{def:mpo_family}
     Let $K$ be an MPO tensor and $U$ an isometry on the physical space,
@@ -1010,10 +1009,11 @@
 
 \begin{proof}
     \leanok
-    The sitewise product matrix $W_{\sigma,\sigma'}=\prod_n U(\sigma_n,\sigma'_n)$
-    satisfies $W^\dagger W=1$ because $U$ does: expanding $W^\dagger W$ as a sum
-    over intermediate configurations and using $\sum_x\overline{U(x,a)}\,U(x,b)
-        =\delta_{a,b}$ site by site gives the identity. Since
+    \uses{thm:spt_physical_embedding_boundary}
+    The sitewise product matrix $W=U^{\otimes N}$, with entries
+    $W_{\sigma,\sigma'}=\prod_n U(\sigma_n,\sigma'_n)$, satisfies
+    $W^\dagger W=(U^\dagger U)^{\otimes N}=1$ by
+    Lemma~\ref{thm:spt_physical_embedding_boundary}. Since
     $\rho^{(N)}(\widetilde K)=W\,\rho^{(N)}(K)\,W^\dagger$, cyclicity of the
     trace and $W^\dagger W=1$ cancel the $W$'s from
     $\tr\!\left(W\rho^{(N)}(K)\rho^{(N)}(K)W^\dagger\right)$.

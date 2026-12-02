@@ -1399,39 +1399,6 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 
 \subsection{Modified fusion and state-level gauging from locally orthogonal blocks}
 
-\begin{definition}[Orthogonal projection matrix of a coordinate subspace]
-    \label{def:mpug_submodule_star_projection}
-    \lean{MPOTensor.submoduleStarProjectionMatrix}
-    \leanok
-    For a finite index set $I$ and a complex subspace $K\subseteq\C^I$ equipped
-    with the standard inner product $\braket{\xi}{\eta}=\sum_{i\in I}\overline{\xi_i}\eta_i$,
-    let $P_K\in\operatorname{Mat}_{I\times I}(\C)$ be the matrix representing
-    the orthogonal projection onto $K$.
-\end{definition}
-
-\begin{lemma}[Properties of orthogonal projection matrices]
-    \label{lem:mpug_submodule_star_projection}
-    \lean{MPOTensor.submoduleStarProjectionMatrix_conjTranspose,
-        MPOTensor.submoduleStarProjectionMatrix_mul_self,
-        MPOTensor.submoduleStarProjectionMatrix_mulVec_of_mem,
-        MPOTensor.submoduleStarProjectionMatrix_mulVec_of_orthog,
-        MPOTensor.submoduleStarProjectionMatrix_mul_eq_zero}
-    \leanok
-    \uses{def:mpug_submodule_star_projection}
-    For every subspace $K\subseteq\C^I$, the matrix $P_K$ satisfies
-    $P_K^\dagger=P_K$, $P_K^2=P_K$, $P_K\xi=\xi$ for every $\xi\in K$, and
-    $P_K\xi=0$ whenever $\braket{\eta}{\xi}=0$ for all $\eta\in K$. If
-    $K_1,K_2\subseteq\C^I$ are mutually orthogonal, then $P_{K_1}P_{K_2}=0$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_submodule_star_projection}
-    Transporting the orthogonal projection on $\ell^2(I)$ to matrix
-    coordinates preserves adjoints and composition, giving $P_K^\dagger=P_K$
-    and $P_K^2=P_K$. Vectors in $K$ are fixed, vectors in $K^\perp$ lie in the
-    kernel, and for $K_1\perp K_2$ the range of $P_{K_2}$ lies in $K_2\subseteq K_1^\perp$.
-\end{proof}
-
 \begin{definition}[Locally orthogonal defect system]
     \label{def:mpug_locally_orthogonal_defect_system}
     \lean{MPOTensor.defectBlockMatrix,
@@ -1525,7 +1492,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
         MPOTensor.LocallyOrthogonalDefectSystem.prescribedDefectMap,
         MPOTensor.LocallyOrthogonalDefectSystem.defectMaps}
     \leanok
-    \uses{def:mpug_locally_orthogonal_defect_system,def:mpug_submodule_star_projection,def:mpug_defect_maps}
+    \uses{def:mpug_locally_orthogonal_defect_system,def:peps_coordinate_projector,def:mpug_defect_maps}
     For a locally orthogonal defect system and each ordered pair
     $(a,b)\in G^2$, define the sector defect subspace
     \begin{align}
@@ -1543,9 +1510,11 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \begin{align}
         D_{a,b}
          & =\sum_{x\in X}\overline{L^x_{a,b}}\,\lambda^R_{a,b}\,
-        P_{\mathcal K_{a,b,x}}.
+        P_{\mathcal K_{a,b,x}},
         \label{eq:mpug_concrete_prescribed_map}
     \end{align}
+    where $P_{\mathcal K_{a,b,x}}$ is the coordinate orthogonal projector onto
+    $\mathcal K_{a,b,x}$ (Definition~\ref{def:peps_coordinate_projector}).
 \end{definition}
 
 \begin{lemma}[Sector orthogonality of two-site defect vectors]
@@ -1626,9 +1595,10 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:mpug_submodule_star_projection,lem:mpug_sector_defect_orthogonality,thm:mpug_completion_class_nonempty,def:mpug_locally_orthogonal_defect_system}
-    By Lemma~\ref{lem:mpug_sector_defect_orthogonality} and
-    Lemma~\ref{lem:mpug_submodule_star_projection}, $P_{\mathcal K_{a,b,y}}$
+    \uses{def:peps_coordinate_projector,lem:peps_coordinate_projector_laws,lem:mpug_sector_defect_orthogonality,thm:mpug_completion_class_nonempty,def:mpug_locally_orthogonal_defect_system}
+    By Lemma~\ref{lem:mpug_sector_defect_orthogonality},
+    Definition~\ref{def:peps_coordinate_projector}, and
+    Lemma~\ref{lem:peps_coordinate_projector_laws}, $P_{\mathcal K_{a,b,y}}$
     fixes $v(a,b)_{u,v}$ when $y=x(v)$ and annihilates it when $y\neq x(v)$.
     Hence~(\ref{eq:mpug_right_fusion_eq}) and $|L^{x(v)}_{a,b}|=1$ yield
     \begin{align}

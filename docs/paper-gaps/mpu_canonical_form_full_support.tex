@@ -314,7 +314,11 @@ that presentation, and simplicity gives $r_k\ell_k=d^{2k}$. Thus index
 well-definedness no longer requires separately supplied source data at each
 simple block. The value is independent of the positive simple blocking and
 of the recorded canonical-form-II presentation of the same tensor; it is
-preserved by positive blocking and changes sign under physical adjunction.
+preserved by positive blocking and entrywise complex conjugation, and changes
+sign under physical adjunction and physical transposition.\footnote{Conjugation
+and transposition index identities:
+\leanid{MPOTensor.IsMPUCanonicalFormII.index_mapStar} and
+\leanid{MPOTensor.IsMPUCanonicalFormII.index_physicalTransposeTensor}.}
 The representative index is now defined for every positive-dimensional MPU
 through a reduced canonical-form-II presentation. The unitary virtual-gauge
 theorem identifies the right and left source-cut ranks of canonical-form-II
@@ -325,11 +329,15 @@ chosen reduction and of the ambient bond dimension
 (\leanid{MPOTensor.IsMPUCanonicalFormII.sourceRanks_eq_of_mpo_eq},
 \leanid{MPOTensor.IsMPUCanonicalFormII.index_eq_of_mpo_eq},
 \leanid{MPOTensor.IsMPU.index_eq_canonical_representative},
-\leanid{MPOTensor.IsMPU.index_eq_of_mpo_eq}). Positive physical blocking
-preserves this representative index for every positive-dimensional MPU, and
-physical adjunction reverses its sign
+\leanid{MPOTensor.IsMPU.index_eq_of_mpo_eq}). Positive physical blocking and
+entrywise complex conjugation preserve this representative index for every
+positive-dimensional MPU, while physical adjunction and physical transposition
+reverse its sign
 (\leanid{MPOTensor.IsMPU.index_blockOp},
-\leanid{MPOTensor.IsMPU.index_physicalAdjointTensor}). This does not assert that
+\leanid{MPOTensor.IsMPU.index_physicalAdjointTensor}).\footnote{Representative-index
+identities for conjugation and transposition:
+\leanid{MPOTensor.IsMPU.index_mapStar} and
+\leanid{MPOTensor.IsMPU.index_physicalTransposeTensor}.} This does not assert that
 rectangular reduction preserves the two source-cut ranks of the unreduced
 tensor itself, or identify this representative definition with the printed
 unrestricted source-cut formula without further argument.
@@ -741,6 +749,35 @@ classification that depends on it. No entry of Chapter~28 now carries the
 admissible path datum; the earlier discussion of these entries in this note is
 retained as a historical record.
 
+In addition, the separate full-support predicate, its ten preservation and
+projection lemmas, and the four Chapter~28 entries devoted to them have been
+removed. Downstream statements now write full support directly as the
+retained-dimension equality $\sum_k D_k = D$, and transport of canonical-form-II
+data across an equality of ambient tensors preserves the retained block count
+and bond dimensions unchanged. Likewise, the separate one-dimensional
+stabilization construction has been folded into a single normalized transfer
+stabilization statement valid for every positive bond dimension $D\ge 1$ at the
+positive exponent $\max(D^2-1,1)$, while retaining the identity $E=1$ at
+$D=1$.\footnote{Removed declarations:
+    \path{MPTensor.CanonicalFormData.HasFullSupport}, the ten preservation and
+    projection lemmas \path{hasFullSupport_block},
+    \path{hasFullSupport_reindexPhysical}, \path{hasFullSupport_cast},
+    \path{IsMPUCanonicalFormII.hasFullSupport},
+    \path{hasFullSupport_blockOpCFIIData},
+    \path{hasFullSupport_normalizedDiagonalLiftCFIIData},
+    \path{hasFullSupport_tensorPhysicalIdCFIIData},
+    \path{hasFullSupport_physicalAdjointNormalizedFlattening},
+    \path{hasFullSupport_tensorProduct}, and
+    \path{hasFullSupport_tensorProductCFIIData}, together with
+    \path{MPOTensor.IsMPU.normalizedTransferStabilization_fin_one}. Removed
+    Chapter~28 labels: \path{def:mpu_full_support},
+    \path{thm:mpu_full_support_blocking},
+    \path{thm:mpu_full_support_reindexing}, and
+    \path{thm:mpu_physical_adjoint_full_support}. Retained declarations:
+    \leanid{MPSTensor.CanonicalFormIIData.ofEq}, the unified
+    \leanid{MPOTensor.IsMPU.normalizedTransferStabilization}, and
+    \leanid{MPOTensor.IsMPU.normalized_transfer_matrix_eq_one_fin_one}.}
+
 \section{Elimination plan}
 
 The native source-data scope tracker was \ghissue{6136}; all of its children
@@ -808,15 +845,19 @@ source asserts exactly that, writing that the blocked tensor is again normal
 and in canonical form II \cite[line~356]{Cirac2017MPU}. Positive blocking now
 preserves the bundled canonical-form-II presentation, including the same
 ambient fixed matrix:
-\leanid{MPOTensor.IsMPUCanonicalFormII.blockOp}. Physical adjunction
-and independent tensor products preserve the bundled presentation by
-\leanid{MPOTensor.IsMPUCanonicalFormII.physicalAdjointTensor} and
-\leanid{MPOTensor.IsMPUCanonicalFormII.tensorProduct}, respectively. Their
-downstream derived-tensor entries have not yet been consolidated. Separate
-conjugation and transposition comparisons, symmetry transforms, and
-composition source-factor statements retain distinct obligations under
-\ghissue{6139}. Representative-index composition additivity is treated by
-rectangular reduction and rank saturation instead.
+\leanid{MPOTensor.IsMPUCanonicalFormII.blockOp}. Physical adjunction,
+entrywise complex conjugation, physical transposition, and independent tensor
+products likewise preserve the bundled presentation
+(\leanid{MPOTensor.IsMPUCanonicalFormII.physicalAdjointTensor} and
+\leanid{MPOTensor.IsMPUCanonicalFormII.tensorProduct}).\footnote{Bundled
+conjugation and transposition preservation:
+\leanid{MPOTensor.IsMPUCanonicalFormII.mapStar},
+\leanid{MPOTensor.IsMPUCanonicalFormII.physicalTransposeTensor},
+\leanid{MPOTensor.IsMPUCanonicalFormII.rho_mapStar}, and
+\leanid{MPOTensor.IsMPUCanonicalFormII.rho_physicalTransposeTensor}.}
+General symmetry transforms and composition source-factor statements retain
+distinct obligations under \ghissue{6139}. Representative-index composition
+additivity is treated by rectangular reduction and rank saturation instead.
 
 Before the supplied-pair converse and the preservation constructors, the
 recorded census contained sixteen declarations mentioning the bundled
@@ -834,7 +875,8 @@ tensor product, or a composition, which is what the twelve entries would need;
 for the composition entry the transport has to run through a reduced
 representative, as the last part of this subsection shows. Subsequent
 constructors supply preservation of the bundled presentation under positive
-blocking, physical adjunction, and independent tensor products. The converse
+blocking, physical adjunction, entrywise complex conjugation, physical
+transposition, and independent tensor products. The converse
 constructs a presentation on the tensor carrying the supplied fixed pair.
 None of these constructions identifies the source cuts or chosen source
 factors of a derived tensor with those of $\mathcal U$.
@@ -864,10 +906,10 @@ There are two independent mathematical stages. The first, concerning the four
 original entries whose restricted tensor is $\mathcal U$ itself, is proved
 below. Its generic source-$u$ lemma is retained, and the three duplicate
 entries have been removed. The second concerns the twelve entries whose
-restricted tensor is derived from $\mathcal U$. Positive
-blocking, physical adjunction, and independent tensor products now preserve
-the presentation, but their downstream uses have not been consolidated; the
-other operations remain open.
+restricted tensor is derived from $\mathcal U$. Positive blocking, physical
+adjunction, entrywise complex conjugation, physical transposition, and
+independent tensor products now preserve the presentation; nonminimal
+composition and raw source-cut transport across reduction remain open.
 
 \begin{itemize}
     \item The proved converse of the stabilization theorem, namely
@@ -940,7 +982,8 @@ other operations remain open.
           it rewrites the restriction without weakening it, because the
           tensor carrying the datum is a derived one and the converse
           alone constructs no datum for a derived tensor. Positive blocking,
-          physical adjunction, and independent tensor products are supplied
+          physical adjunction, entrywise complex conjugation, physical
+          transposition, and independent tensor products are supplied
           separately by preservation constructors, without identifying source
           factors across tensors.
     \item Preservation of the bundled presentation along each operation the
@@ -950,17 +993,34 @@ other operations remain open.
           \leanid{MPOTensor.IsMPUCanonicalFormII.blockOp}, and physical
           adjunction by
           \leanid{MPOTensor.IsMPUCanonicalFormII.physicalAdjointTensor}.
+          Entrywise complex conjugation and physical transposition are now also
+          proved, together with direct literal canonical-form-II data, full
+          support, MPU canonical form, blocking commutation, and index
+          invariance or sign reversal.\footnote{Direct canonical-form-II,
+          canonical-form, blocking, simplicity, and index declarations for
+          conjugation and transposition:
+          \leanid{MPSTensor.CanonicalFormIIData.mapStar},
+          \leanid{MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening},
+          \leanid{MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening},
+          \leanid{MPSTensor.CanonicalFormIIData.hasFullSupport_mapStarNormalizedFlattening},
+          \leanid{MPSTensor.CanonicalFormIIData.hasFullSupport_physicalTransposeNormalizedFlattening},
+          \leanid{MPTensor.isMPUCanonicalForm_mapStar_iff},
+          \leanid{MPOTensor.isMPUCanonicalForm_physicalTransposeTensor_iff},
+          \leanid{MPOTensor.IsMPU.mapStar},
+          \leanid{MPOTensor.IsMPU.physicalTransposeTensor},
+          \leanid{MPOTensor.mapStar_blockOp},
+          \leanid{MPOTensor.physicalTransposeTensor_blockOp}, and
+          \leanid{MPOTensor.IsMPUSimple.mapStar}.}
           Independent tensor products are covered by
-          \leanid{MPOTensor.IsMPUCanonicalFormII.tensorProduct}. The other
-          operations remain open. A preservation statement must deliver all four
-          clauses of the presentation for the derived tensor: unitarity of
-          its periodic operator family, literal canonical-form-II data for
-          its normalized flattening, full support of those data, and a
-          positive diagonal trace-one ambient matrix fixed by its normalized
-          transfer map. Blocking is the case the source states outright at
-          line~356. For composition no such statement about the product
-          tensor is available, for the reason given below; that case has to
-          go through a reduced representative instead.
+          \leanid{MPOTensor.IsMPUCanonicalFormII.tensorProduct}. A preservation
+          statement must deliver all four clauses of the presentation for the
+          derived tensor: unitarity of its periodic operator family, literal
+          canonical-form-II data for its normalized flattening, full support of
+          those data, and a positive diagonal trace-one ambient matrix fixed by
+          its normalized transfer map. Blocking is the case the source states
+          outright at line~356. For composition no such statement about the
+          product tensor is available, for the reason given below; that case
+          has to go through a reduced representative instead.
 \end{itemize}
 
 The second item is not uniformly distant. The four clauses have been assembled
@@ -976,15 +1036,32 @@ Physical adjunction is also assembled: it preserves unitarity, transports the
 data together with their full support, and uses diagonality to identify the
 conjugated ambient fixed matrix with the original one. Its bundled
 preservation theorem is
-\leanid{MPOTensor.IsMPUCanonicalFormII.physicalAdjointTensor}. For
-independent tensor products, the four clauses are also assembled by
+\leanid{MPOTensor.IsMPUCanonicalFormII.physicalAdjointTensor}. Entrywise
+complex conjugation and physical transposition are now assembled individually
+as well: entrywise conjugation preserves unitarity, transports literal
+canonical-form-II data and full support by conjugating weights, blocks, and
+ambient coisometry while keeping every real diagonal fixed matrix unchanged,
+preserves simplicity unconditionally, keeps both source-cut ranks and the
+ambient fixed matrix $\rho$, and preserves both the canonical-form-II and
+representative indices; physical transposition equals the composite of physical
+adjunction and entrywise conjugation in either order, transports literal
+canonical-form-II data and full support by swapping the physical-pair indices,
+preserves the bundled presentation with the same fixed matrix $\rho$, exchanges
+the two source-cut ranks, and reverses the sign of both indices.\footnote{See
+\leanid{MPOTensor.physicalTransposeTensor_eq_physicalAdjointTensor_mapStar},
+\leanid{MPOTensor.normalizedFlattening_physicalTransposeTensor},
+\leanid{MPOTensor.IsMPUCanonicalFormII.mapStar},
+\leanid{MPOTensor.IsMPUCanonicalFormII.physicalTransposeTensor},
+\leanid{MPOTensor.IsMPUCanonicalFormII.index_mapStar},
+\leanid{MPOTensor.IsMPUCanonicalFormII.index_physicalTransposeTensor},
+\leanid{MPOTensor.IsMPU.index_mapStar}, and
+\leanid{MPOTensor.IsMPU.index_physicalTransposeTensor}.}
+For independent tensor products, the four clauses are also assembled by
 \leanid{MPOTensor.IsMPUCanonicalFormII.tensorProduct}. The ambient matrix is
 the reindexed Kronecker product of the two recorded matrices. It is positive
 definite, diagonal, of trace one, and fixed by the product transfer map.
 These preservation results do not identify raw source cuts or chosen
-compact-SVD factors across tensors. Transposition and conjugation are
-transported only through their composite, physical adjunction; neither half
-is transported on its own.
+compact-SVD factors across tensors.
 
 Composition differs from the other derived-tensor operations. Unitarity of a
 composition is available, but canonical-form-II data need not exist on the
@@ -1048,13 +1125,13 @@ composition step no longer needs them.
 
 The first item and the three-label consolidation are complete. Thirteen
 pointwise entries remain: the generic supplied-pair step, which is kept
-deliberately, and the twelve derived-tensor entries. Their positive-blocking,
-physical-adjoint, and independent-product cases now have bundled preservation
-theorems, but the downstream entries have not yet been consolidated. Separate
-conjugation and transposition comparisons, symmetry transforms, and claims
-about selected factors of a composition retain distinct construction
-obligations; representative-index composition additivity does not.
-The twenty-three pathwise entries retain their continuous-source-data hypotheses.
+deliberately, and the twelve derived-tensor entries. Bundled preservation
+theorems now cover positive blocking, physical adjunction, entrywise
+conjugation, physical transposition, and independent tensor products. General
+symmetry transforms and claims about selected factors of a composition retain
+distinct construction obligations; representative-index composition additivity
+does not. The twenty-three pathwise entries retain their continuous-source-data
+hypotheses.
 
 \section{Continuous paths of canonical representatives}
 
@@ -1163,11 +1240,16 @@ Chapter~28 records these requirements as explicit admissibility hypotheses
 rather than consequences of the MPU predicate. They come off in two stages,
 neither singly nor all at once. The converse of the stabilization theorem is
 proved, and the three same-tensor duplicates have been consolidated with
-their formerly obstructing citations. Preservation along each remaining
-derived-tensor operation releases the restrictions on a physical block, a
-comparison tensor, or a tensor product. Composition additivity of the
+their formerly obstructing citations. Bundled canonical-form-II preservation is
+now proved for positive physical blocking, physical adjunction, entrywise
+complex conjugation, physical transposition, and independent tensor products
+(with index invariance under blocking and conjugation and sign reversal under
+physical adjunction and physical transposition). Composition additivity of the
 representative index instead uses a reduced representative, rectangular rank
-inequalities, and rank saturation. The elimination plan above records the
+inequalities, and rank saturation. What remains open in this note is the
+general transport of raw source cuts and selected compact-SVD factors across
+unequal bond dimensions for an arbitrary nonminimal ambient MPU representative
+and across nonminimal compositions. The elimination plan above records the
 separate tasks.
 
 The full-support irreducibility implication is formalized by

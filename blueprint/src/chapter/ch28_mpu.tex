@@ -621,13 +621,13 @@ closing a chain of $N$ copies of $\mathcal U$.
         \bigl(E^L\bigr)_{q^{-1}(a),q^{-1}(b)}.
     \end{align}
     Thus the row and column reindexings have the same explicit orientation.
-    If $\mathcal U$ is an MPU and $D>1$, then at the stabilization exponent
-    $J$ this diagonal is the same reindexing of the rank-one projector
-    $|\rho)(\Phi|$.
+    If $\mathcal U$ is an MPU and $D>0$, then at the stabilization exponent
+    $J\le\max(D^2-1,1)$ this diagonal is the same reindexing of the rank-one
+    projector $|\rho)(\Phi|$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpu_double_layer_blocking,thm:mpu_normalized_transfer_stabilization}
+    \uses{thm:mpu_double_layer_blocking,thm:mpu_normalized_transfer_stabilization,thm:mpu_normalized_transfer_fin_one}
     On one site, expanding the diagonal double-layer contraction gives the
     transfer matrix after the stated product reindexing.  The factor
     $d^{-1}$ is the square of the local factor $d^{-1/2}$.  Summing blocked
@@ -2071,27 +2071,154 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     transformed fixed-point equation.
 \end{proof}
 
-\begin{lemma}[Full support under physical adjunction]
-    \label{thm:mpu_physical_adjoint_full_support}
-    \lean{MPSTensor.CanonicalFormIIData.hasFullSupport_physicalAdjointNormalizedFlattening}
+% Scope: the preceding two entries concern literal CFII data only. They do not
+% identify a selected compact SVD, source factor, sourceU, or sourceV witness.
+% Downstream orientation: the reflected transfer theorem separately fixes the
+% right-hand density as rho.transpose; no such orientation is asserted here.
+
+\begin{definition}[Canonical-form-II data under entrywise conjugation]
+    \label{def:mpu_conjugation_cfii_data}
+    \lean{MPSTensor.CanonicalFormIIData.mapStar,
+        MPSTensor.CanonicalFormIIData.mapStar_r,
+        MPSTensor.CanonicalFormIIData.mapStar_dim,
+        MPSTensor.CanonicalFormIIData.mapStar_weights,
+        MPSTensor.CanonicalFormIIData.mapStar_blocks,
+        MPSTensor.CanonicalFormIIData.mapStar_ambient_coisometry,
+        MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening,
+        MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening_r,
+        MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening_dim,
+        MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening_weights,
+        MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening_blocks,
+        MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening_ambient_coisometry}
     \leanok
-    \uses{def:mpu_full_support,def:mpu_physical_adjoint_cfii_data}
-    If canonical-form-II data for $\widetilde{\mathcal U}$ have full
-    support, then the data from
-    Definition~\ref{def:mpu_physical_adjoint_cfii_data} also have full
+    \uses{def:cpsv_cfii,def:mpu_normalized_flattening,thm:cpsv_map_star_preservation,thm:cpsv_map_star_transfer_fixed_point}
+    Given canonical-form-II data $(r,D_k,\mu_k,A_k,V)$ for an MPS tensor $A$,
+    define the entrywise-conjugated tuple by
+    \begin{align}
+        r'         & =r,                \\
+        D'_k       & =D_k,              \\
+        \mu'_k     & =\overline{\mu_k}, \\
+        (A'_k)^{i} & =\overline{A_k^i}, \\
+        V'         & =\overline V.
+    \end{align}
+    These data reconstruct $\overline A$. When $A=\widetilde{\mathcal U}$ is the
+    normalized flattening of an MPO tensor $\mathcal U$, reality of $d^{-1/2}$
+    gives $\widetilde{\overline{\mathcal U}}=\overline{\widetilde{\mathcal U}}$,
+    so the same tuple provides canonical-form-II data for
+    $\widetilde{\overline{\mathcal U}}$.
+\end{definition}
+
+\begin{lemma}[Canonical form II and full support under entrywise conjugation]
+    \label{lem:mpu_conjugation_cfii}
+    \lean{MPSTensor.coisometric_map_star,
+        MPTensor.toTensorFromBlocks_map_star,
+        MPSTensor.CanonicalFormIIData.hasFullSupport_mapStar,
+        MPSTensor.IsCanonicalFormII.mapStar,
+        MPSTensor.IsCanonicalFormII.mapStar_iff,
+        MPSTensor.CanonicalFormIIData.hasFullSupport_mapStarNormalizedFlattening,
+        MPSTensor.IsCanonicalFormII.mapStarNormalizedFlattening}
+    \leanok
+    \uses{def:cpsv_cfii,def:mpu_full_support,def:mpu_normalized_flattening,def:mpu_conjugation_cfii_data}
+    An MPS tensor $A$ is in canonical form II if and only if its entrywise
+    complex conjugate $\overline A$ is in canonical form II, and the data of
+    Definition~\ref{def:mpu_conjugation_cfii_data} preserve full support. The
+    same preservation of canonical form II and full support holds for the
+    normalized flattening $\widetilde{\overline{\mathcal U}}$ of an MPO tensor.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpu_conjugation_cfii_data,thm:cpsv_map_star_preservation,thm:cpsv_map_star_transfer_fixed_point}
+    Conjugating the coisometry identity and the block reconstruction gives
+    $V'(V')^\dagger=\overline{VV^\dagger}=\Id$ and
+    \begin{align}
+        \overline A^i
+         & =(V')^\dagger\left(\bigoplus_k\mu'_k(A'_k)^i\right)V'.
+    \end{align}
+    Lemma~\ref{thm:cpsv_map_star_preservation} preserves normality and
+    left-canonical normalization of every block, and each positive-definite
+    diagonal fixed matrix $\Lambda_k$ is real, so
+    $\E_{\overline{A_k}}(\Lambda_k)=\overline{\E_{A_k}(\Lambda_k)}=\Lambda_k$.
+    Because the block dimensions $D'_k=D_k$ are unchanged, the full-support sum
+    $\sum_k D_k=D$ is preserved. Applying this preservation twice to the
+    involution $A\mapsto\overline A$ gives the equivalence, and the identity
+    $\widetilde{\overline{\mathcal U}}=\overline{\widetilde{\mathcal U}}$ gives
+    the normalized-flattening version.
+\end{proof}
+
+\begin{lemma}[Normalized flattening under physical transposition]
+    \label{lem:mpu_physical_transpose_normalized_flattening}
+    \lean{MPOTensor.mapStar_apply,
+        MPOTensor.mapStar_mapStar,
+        MPOTensor.physicalTransposeTensor_eq_physicalAdjointTensor_mapStar,
+        MPOTensor.normalizedFlattening_physicalTransposeTensor}
+    \leanok
+    \uses{def:mpdo_physical_adjoint,def:mpu_normalized_flattening,def:mpu_physical_pair_swap}
+    Entrywise complex conjugation on MPO tensors is an involution
+    $\overline{\overline{\mathcal U}}=\mathcal U$ that commutes with physical
+    adjunction: the physical transpose $(\mathcal U^{\mathsf T})^{ij}=\mathcal U^{ji}$
+    satisfies
+    \begin{align}
+        \mathcal U^{\mathsf T}
+         & =\overline{\mathcal U^\sharp}=(\overline{\mathcal U})^\sharp,
+    \end{align}
+    and its normalized flattening is the physical-pair swap
+    \begin{align}
+        \widetilde{\mathcal U^{\mathsf T}}^{\,(i,j)}
+         & =\widetilde{\mathcal U}^{\,(j,i)}.
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpdo_physical_adjoint,def:mpu_normalized_flattening,def:mpu_physical_pair_swap}
+    Both identities follow entrywise: conjugating twice recovers every matrix
+    entry, and the scalar factor $d^{-1/2}$ is independent of the physical pair
+    $(i,j)$.
+\end{proof}
+
+\begin{definition}[Canonical-form-II data under physical transposition]
+    \label{def:mpu_physical_transpose_cfii_data}
+    \lean{MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening,
+        MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening_r,
+        MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening_dim,
+        MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening_weights,
+        MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening_blocks,
+        MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening_ambient_coisometry}
+    \leanok
+    \uses{def:cpsv_cfii,def:mpu_physical_pair_swap,lem:mpu_physical_transpose_normalized_flattening,thm:cpsv_physical_reindexing}
+    Given canonical-form-II data $(r,D_k,\mu_k,A_k,V)$ for
+    $\widetilde{\mathcal U}$, define the physically transposed tuple by
+    \begin{align}
+        r'             & =r,           \\
+        D'_k           & =D_k,         \\
+        \mu'_k         & =\mu_k,       \\
+        (A'_k)^{(i,j)} & =A_k^{(j,i)}, \\
+        V'             & =V.
+    \end{align}
+    These data reconstruct $\widetilde{\mathcal U^{\mathsf T}}$.
+\end{definition}
+
+\begin{lemma}[Canonical form II and full support under physical transposition]
+    \label{lem:mpu_physical_transpose_cfii}
+    \lean{MPSTensor.CanonicalFormIIData.hasFullSupport_physicalTransposeNormalizedFlattening,
+        MPSTensor.IsCanonicalFormII.physicalTransposeNormalizedFlattening}
+    \leanok
+    \uses{def:cpsv_cfii,def:mpu_full_support,def:mpu_physical_transpose_cfii_data}
+    If $\widetilde{\mathcal U}$ is in canonical form II, then
+    $\widetilde{\mathcal U^{\mathsf T}}$ is in canonical form II, and the data
+    of Definition~\ref{def:mpu_physical_transpose_cfii_data} preserve full
     support.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpu_full_support,def:mpu_physical_adjoint_cfii_data}
-    Complex conjugation of the weights leaves the block indices and their bond
-    dimensions unchanged, so the full-support sum is unchanged.
+    \uses{def:mpu_physical_transpose_cfii_data,lem:mpu_physical_transpose_normalized_flattening,thm:cpsv_physical_reindexing}
+    By Lemma~\ref{lem:mpu_physical_transpose_normalized_flattening},
+    $\widetilde{\mathcal U^{\mathsf T}}$ is obtained from
+    $\widetilde{\mathcal U}$ by the bijective physical-pair swap
+    $s(i,j)=(j,i)$. Lemma~\ref{thm:cpsv_physical_reindexing} preserves
+    normality, left-canonical normalization, and every block transfer map and
+    fixed matrix, while the weights, ambient coisometry, and block dimensions
+    remain unchanged.
 \end{proof}
-
-% Scope: the preceding three entries concern literal CFII data only. They do not
-% identify a selected compact SVD, source factor, sourceU, or sourceV witness.
-% Downstream orientation: the reflected transfer theorem separately fixes the
-% right-hand density as rho.transpose; no such orientation is asserted here.
 
 \begin{lemma}[Source ranks under physical adjunction]
     \label{thm:mpu_physical_adjoint_source_ranks}
@@ -3583,28 +3710,11 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \section{Full-support canonical representatives}
 
-\begin{definition}[Full support]
-    \label{def:mpu_full_support}
-    \lean{MPTensor.CanonicalFormData.HasFullSupport}
-    \leanok
-    \uses{def:cpsv_canonical_form}
-    Let
-    \begin{align}
-        A^i = V^*\left(\bigoplus_{k=1}^r \mu_k A_k^i\right)V
-    \end{align}
-    be CPSV canonical-form data in ambient bond dimension $D$, where every
-    $A_k$ has positive bond dimension $D_k$.  The data have \emph{full
-        support} when
-    \begin{align}
-        \sum_{k=1}^rD_k=D.
-    \end{align}
-\end{definition}
-
 \begin{lemma}[Reduced canonical representative of the normalized tensor]
     \label{thm:mpu_reduced_normalized_flattening_cfii}
     \lean{MPOTensor.IsMPU.exists_reduced_normalizedFlattening_cfii}
     \leanok
-    \uses{def:mpu,def:mpu_normalized_flattening,def:cpsv_cfii,def:mpu_full_support,def:normal,def:same_mpv2_pos}
+    \uses{def:mpu,def:mpu_normalized_flattening,def:cpsv_cfii,def:normal,def:same_mpv2_pos}
     Let $d,D>0$, let $U$ be an MPU tensor of physical dimension $d$ and
     bond dimension $D$, and let $\widetilde U=d^{-1/2}U$ be its normalized
     doubled-index tensor. There are an integer $D_{\mathrm{red}}>0$, a normal
@@ -3788,40 +3898,6 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     canonical-form-II presentation of $U_{\mathrm{red}}$.
 \end{proof}
 
-\begin{lemma}[Full support under physical blocking]
-    \label{thm:mpu_full_support_blocking}
-    \lean{MPTensor.CanonicalFormData.hasFullSupport_block}
-    \leanok
-    \uses{def:mpu_full_support,thm:cpsv_literal_canonical_form_positive_blocking}
-    Suppose that canonical-form data have full support:
-    \begin{align}
-        \sum_{k=1}^rD_k & =D.
-    \end{align}
-    Then every positive physical blocking of these data also has full
-    support.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpu_full_support,thm:cpsv_literal_canonical_form_positive_blocking}
-    Positive blocking gives canonical-form data with the same block
-    dimensions, so the full-support sum is unchanged.
-\end{proof}
-
-\begin{lemma}[Full support under physical relabeling]
-    \label{thm:mpu_full_support_reindexing}
-    \lean{MPTensor.CanonicalFormData.hasFullSupport_reindexPhysical}
-    \leanok
-    \uses{def:mpu_full_support,thm:cpsv_physical_reindexing}
-    A bijective relabeling of the physical alphabet preserves full
-    support of canonical-form data.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpu_full_support,thm:cpsv_physical_reindexing}
-    Physical relabeling leaves the blocks and their bond
-    dimensions unchanged, so the full-support sum is unchanged.
-\end{proof}
-
 \begin{lemma}[An ambient-dimensional block is irreducible]
     \label{thm:mpu_block_ambient_irreducible}
     \lean{MPTensor.CanonicalFormData.isIrreducibleFamily_of_dim_eq}
@@ -3852,9 +3928,9 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \label{thm:mpu_unique_full_support_irreducible}
     \lean{MPTensor.CanonicalFormData.isIrreducibleFamily_of_r_eq_one_of_fullSupport}
     \leanok
-    \uses{def:mpu_full_support}
-    Canonical-form data with one block and full support reconstruct
-    an irreducible ambient tensor.
+    \uses{def:cpsv_canonical_form}
+    Canonical-form data in ambient bond dimension $D$ with one block and
+    $\sum_{j=1}^r D_j=D$ reconstruct an irreducible ambient tensor.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -3872,10 +3948,10 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \label{thm:mpu_unique_full_support_normal}
     \lean{MPTensor.CanonicalFormData.isNormalTensor_of_r_eq_one_of_fullSupport}
     \leanok
-    \uses{def:mpu_full_support}
-    Suppose that canonical-form data have one block and full
-    support.  If the transfer map has spectral radius one and is primitive,
-    then the ambient tensor is a normal tensor.
+    \uses{def:cpsv_canonical_form}
+    Suppose that canonical-form data in ambient bond dimension $D$ have one
+    block and satisfy $\sum_{j=1}^r D_j=D$.  If the transfer map has spectral
+    radius one and is primitive, then the ambient tensor is a normal tensor.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -4019,12 +4095,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     \label{thm:mpu_tensor_product_cfii_data}
     \lean{MPSTensor.transferMap_tensorProduct_kronecker,
         MPSTensor.CanonicalFormIIData.tensorProduct,
-        MPSTensor.CanonicalFormIIData.hasFullSupport_tensorProduct,
-        MPSTensor.CanonicalFormIIData.hasFullSupport_cast,
-        MPOTensor.tensorProductCFIIData,
-        MPOTensor.hasFullSupport_tensorProductCFIIData}
+        MPOTensor.tensorProductCFIIData}
     \leanok
-    \uses{def:cpsv_cfii,def:mpu_full_support,thm:mps_normal_block_tensor_product,thm:mpu_normalized_flattening_tensor_product,thm:cpsv_physical_reindexing}
+    \uses{def:cpsv_cfii,thm:mps_normal_block_tensor_product,thm:mpu_normalized_flattening_tensor_product,thm:cpsv_physical_reindexing}
     Let $A$ and $B$ have chosen canonical-form-II data with retained blocks
     $A_a$ and $B_b$, dimensions $D_a$ and $E_b$, weights $\mu_a$ and $\nu_b$,
     diagonal positive-definite fixed points $\Lambda_a$ and $\Gamma_b$, and
@@ -4075,27 +4148,6 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     data with canonical-form-II data for
     $\widetilde{\mathcal U\boxtimes\mathcal V}$.
 
-    Full support is an explicit reduced-representative restriction. If the two
-    chosen input data satisfy
-    \begin{align}
-        \sum_a D_a & =D,
-    \end{align}
-    and
-    \begin{align}
-        \sum_b E_b & =E,
-    \end{align}
-    then the chosen product data satisfy
-    \begin{align}
-        \sum_{a,b}D_aE_b
-         & =\left(\sum_aD_a\right)\left(\sum_bE_b\right)
-        =DE.
-    \end{align}
-    Identifying canonical-form-II data along an equality of ambient tensors
-    leaves this retained-dimension sum unchanged. This full-support assertion
-    is not stated by the tensoring sentence in
-    \cite[Theorem~IV.6(ii)]{Cirac2017MPU}; as documented in \cite{gap:mpu_canonical_form_full_support}, it is the explicit
-    full-support restriction.
-
     For the independent tensor product, the source ranks satisfy
     $r(\mathcal U\boxtimes\mathcal V)=r(\mathcal U)r(\mathcal V)$ and
     $\ell(\mathcal U\boxtimes\mathcal V)=\ell(\mathcal U)\ell(\mathcal V)$ by
@@ -4139,8 +4191,7 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     \end{align}
     Taking $X=\Lambda_a$ and $Y=\Gamma_b$ proves the fixed-point equation;
     Kronecker products and bijective reindexing preserve positive definiteness
-    and diagonality. The finite double-sum identity proves the stated
-    full-support conclusion. Finally apply the normalized-flattening identity
+    and diagonality. Finally apply the normalized-flattening identity
     and physical relabeling to obtain the MPO statement.
 \end{proof}
 
@@ -4168,7 +4219,12 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     \uses{thm:mpu_tensor_product_cfii_data,thm:mpu_tensor_product,thm:mpu_normalized_flattening_tensor_product,thm:cpsv_physical_reindexing}
     Tensor the chosen canonical blocks and their diagonal positive fixed
     matrices, then apply the doubled physical-coordinate relabeling. The
-    retained dimensions multiply and their sum is the product bond dimension.
+    retained dimensions multiply and their sum is the product bond dimension:
+    \begin{align}
+        \sum_{a,b}D_aE_b
+         & =\left(\sum_aD_a\right)\left(\sum_bE_b\right)
+        =DE.
+    \end{align}
     Independent tensor products preserve the MPU property. The product of the
     two ambient fixed matrices is positive definite, diagonal, and of trace
     one. In the product bond coordinates, the transfer identity gives
@@ -4287,7 +4343,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{definition}[Canonical-form-II data under blocking and relabeling]
     \label{def:mpu_cfii_blocking_reindexing}
-    \lean{MPSTensor.CanonicalFormIIData.block,
+    \lean{MPSTensor.CanonicalFormIIData.ofEq,
+        MPSTensor.CanonicalFormIIData.block,
         MPSTensor.CanonicalFormIIData.reindexPhysical,
         MPOTensor.blockOpCFIIData}
     \leanok
@@ -4303,12 +4360,15 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     \end{align}
     A bijective relabeling of the physical alphabet likewise preserves
     canonical-form-II data, including both the matrices $\Lambda_k$ and the
-    left-canonical identities.
+    left-canonical identities. Transporting canonical-form-II data across an
+    equality of ambient tensors preserves the block count, retained bond
+    dimensions, weights, blocks, and ambient coisometry unchanged.
 
     Consequently, if the normalized flattening $\widetilde{\mathcal U}$ of an
     MPO tensor has canonical-form-II data, then for every $L>0$ the normalized
-    flattening of $\mathcal U^{[L]}$ has the data obtained by first blocking
-    and then relabeling by $\vartheta_L$ from
+    flattening of $\mathcal U^{[L]}$ has the data obtained by first blocking,
+    relabeling by $\vartheta_L$, and transporting along
+    (\ref{eq:mpu_normalized_flattening_blocking}) from
     Lemma~\ref{thm:mpu_normalized_flattening_blocking}.
     Lemma~\ref{thm:mpu_left_canonical_blocking_reindexing} preserves the
     left-canonical identity under both operations. For each retained block,
@@ -4329,10 +4389,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{lemma}[Canonical form II under positive physical blocking]
     \label{thm:mpu_canonical_form_ii_positive_blocking}
-    \lean{MPOTensor.hasFullSupport_blockOpCFIIData,
-        MPOTensor.IsMPUCanonicalFormII.blockOp}
+    \lean{MPOTensor.IsMPUCanonicalFormII.blockOp}
     \leanok
-    \uses{def:mpu_canonical_form_ii,def:mpu_cfii_blocking_reindexing,thm:mpu_full_support_blocking,thm:mpu_normalized_flattening_blocking}
+    \uses{def:mpu_canonical_form_ii,def:mpu_cfii_blocking_reindexing,thm:mpu_normalized_flattening_blocking}
     Let $\mathcal U$ be an MPU in canonical form II, with recorded ambient
     right fixed matrix $\rho$. For every positive physical blocking length
     $p$, the blocked tensor $\mathcal U^{[p]}$ is in canonical form II in the
@@ -4342,7 +4401,7 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpu_cfii_blocking_reindexing,thm:mpu_full_support_blocking,thm:mpu_normalized_flattening_blocking,lem:mpu_blocking,thm:cpsv_physical_reindexing,thm:mpu_full_support_reindexing}
+    \uses{def:mpu_cfii_blocking_reindexing,thm:mpu_normalized_flattening_blocking,lem:mpu_blocking,thm:cpsv_physical_reindexing}
     Block each canonical tensor and relabel the blocked physical alphabet.
     Blocking leaves the retained bond dimensions unchanged, so their sum is
     still the ambient bond dimension. The transfer identities in
@@ -4560,9 +4619,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     \lean{MPTensor.CanonicalFormData.dim_eq_of_r_eq_one_of_fullSupport,
         MPTensor.CanonicalFormData.ambientBlockInclusion_mul_conjTranspose_eq_one}
     \leanok
-    \uses{def:mpu_full_support,def:mpu_ambient_block_inclusion}
-    If there is exactly one block $k$ and the blocks fill the
-    ambient bond space, then
+    \uses{def:cpsv_canonical_form,def:mpu_ambient_block_inclusion}
+    If there is exactly one block $k$ and the retained blocks satisfy
+    $\sum_{j=1}^r D_j=D$, then
     \begin{align}
         D_k & =D,
             & V_kV_k^\dagger & =\Id.
@@ -4703,16 +4762,18 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{lemma}[Finite blocking eliminates the zero-primary transfer component]
     \label{thm:mpu_normalized_transfer_stabilization}
-    \lean{MPOTensor.IsMPU.exists_normalized_transfer_stabilizes_to_rank_one}
+    \lean{MPOTensor.IsMPU.normalizedTransferStabilization,
+        MPOTensor.IsMPU.exists_normalized_transfer_stabilizes_to_rank_one}
     \leanok
     \uses{def:mpu,def:mpu_normalized_flattening,def:transfer_map,thm:mpu_normalized_transfer_nonzero_spectrum}
     Let $U$ be an MPU tensor with physical dimension $d>0$ and bond
-    dimension $D>1$, and let $E$ be the transfer matrix of its normalized
-    flattening. There is an integer
-    $J$ satisfying
+    dimension $D>0$, and let $E$ be the transfer matrix of its normalized
+    flattening. There is a positive integer $J$ satisfying the unified
+    stabilization bound
     \begin{align}
-        0<J\leq D^2-1
+        0<J\leq\max(D^2-1,1)
     \end{align}
+    (which specializes to $0<J\leq D^2-1$ for $D>1$ and $J=1$ for $D=1$)
     and vectors $\rho,\Phi$ satisfying
     \begin{align}
         (\Phi\mid\rho) & =1,
@@ -4728,24 +4789,26 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
         E^k & =E^J.
     \end{align}
     Thus blocking $J$ sites removes the entire generalized zero-eigenspace.
-    The one-dimensional case is stated separately below.
+    The identity $E=1$ in the one-dimensional case is stated separately below.
 
     In \cite[proof of Proposition~III.2(ii)]{Cirac2017MPU}, this power bound is the Jordan-elimination
     step.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpu_normalized_transfer_nonzero_spectrum,thm:mpu_normalized_transfer_trace}
-    The exact characteristic polynomial is
+    \uses{thm:mpu_normalized_transfer_nonzero_spectrum,thm:mpu_normalized_transfer_trace,thm:mpu_normalized_transfer_fin_one}
+    For $D>1$, the exact characteristic polynomial is
     \begin{align}
         \chi_E(X) & =X^{D^2-1}(X-1).
     \end{align}
     Cayley--Hamilton gives $E^{D^2}=E^{D^2-1}$. Hence every power from
-    $J=D^2-1$ onward is equal, and $P=E^J$ is idempotent. Since $J>1$, the
-    normalized transfer trace identity gives $\tr(P)=1$. The range of an
-    idempotent has dimension equal to its trace, so $P$ has rank one and
-    factors as $P=\lvert\rho)(\Phi\rvert$. Taking the factors with
-    $(\Phi\mid\rho)=1$ gives the displayed fixed-point identities from
+    $J=D^2-1=\max(D^2-1,1)$ onward is equal, and $P=E^J$ is idempotent. Since
+    $J>1$, the normalized transfer trace identity gives $\tr(P)=1$. For $D=1$,
+    Lemma~\ref{thm:mpu_normalized_transfer_fin_one} gives $E=1$, so the same
+    stability and trace equations hold at $J=1=\max(D^2-1,1)$. In both cases
+    the range of the idempotent $P$ has dimension equal to its trace, so $P$
+    has rank one and factors as $P=\lvert\rho)(\Phi\rvert$. Taking the factors
+    with $(\Phi\mid\rho)=1$ gives the displayed fixed-point identities from
     $EP=PE=P$.
 \end{proof}
 
@@ -4771,10 +4834,10 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     \label{thm:mpu_reduced_cfii_transfer_stabilization}
     \lean{MPOTensor.IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii}
     \leanok
-    \uses{def:mpu,def:mpu_normalized_flattening,def:cpsv_cfii,def:mpu_full_support,def:mpu_ambient_block_inclusion}
+    \uses{def:mpu,def:mpu_normalized_flattening,def:cpsv_cfii,def:mpu_ambient_block_inclusion}
     Suppose $d>0$, $D>1$, and $\mathcal U$ is an MPU whose normalized
-    flattening is presented by chosen canonical-form-II data with blocks
-    filling the bond space. There is a
+    flattening is presented by chosen canonical-form-II data whose block
+    dimensions satisfy $\sum_{j=1}^r D_j=D$. There is a
     unique block $k$. Normalize its diagonal positive definite fixed
     matrix $\Lambda_k$ to have trace one, and let $V_k$ be its inclusion into
     the ambient bond space. Then
@@ -4901,10 +4964,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{definition}[Canonical form II for a matrix product unitary]
     \label{def:mpu_canonical_form_ii}
-    \lean{MPOTensor.IsMPUCanonicalFormII,
-        MPOTensor.IsMPUCanonicalFormII.hasFullSupport}
+    \lean{MPOTensor.IsMPUCanonicalFormII}
     \leanok
-    \uses{def:mpu,def:mpu_normalized_flattening,def:cpsv_cfii,def:mpu_full_support}
+    \uses{def:mpu,def:mpu_normalized_flattening,def:cpsv_cfii}
     Let $\mathcal U$ be an MPO tensor, and write
     $\widetilde{\mathcal U}=d^{-1/2}\mathcal U$ and
     $E=\mathcal E_{\widetilde{\mathcal U}}$. A canonical-form-II presentation
@@ -5456,4 +5518,139 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     imply irreducibility. The normalized transfer traces also give spectral
     radius one and primitivity. Taking the normalized flattening itself as
     the sole normal block gives the asserted canonical-form-II presentation.
+\end{proof}
+
+\begin{lemma}[MPU canonical form under conjugation, adjunction, and transposition]
+    \label{lem:mpu_canonical_form_symmetries}
+    \lean{MPTensor.IsMPUCanonicalBlock.mapStar,
+        MPTensor.MPUCanonicalFormData.mapStar,
+        MPTensor.isMPUCanonicalForm_mapStar_iff,
+        MPOTensor.isMPUCanonicalForm_physicalAdjointTensor_iff,
+        MPOTensor.isMPUCanonicalForm_physicalTransposeTensor_iff}
+    \leanok
+    \uses{def:mpu_canonical_form,def:mpdo_physical_adjoint,def:mpu_physical_pair_swap}
+    Entrywise complex conjugation preserves irreducible spectral-radius-one
+    canonical blocks and MPU canonical-form decompositions. For any MPO tensor
+    $\mathcal U$, the MPU canonical form of
+    Definition~\ref{def:mpu_canonical_form} is invariant under entrywise
+    complex conjugation, physical adjunction, and physical transposition.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpu_canonical_form,thm:cpsv_map_star_preservation,thm:cpsv_physical_reindexing}
+    Entrywise complex conjugation preserves irreducibility and transports the
+    transfer map by $E_{\overline A}(X)=\overline{E_A(\overline X)}$; since
+    $X\mapsto\overline X$ is a norm-preserving involution on the matrix space,
+    $E_{\overline A}$ and $E_A$ have the same spectral radius. Conjugating
+    the weights, blocks, and ambient coisometry preserves the reconstruction
+    and the dimension sum $\sum_k D_k=D$, and involutivity gives the
+    equivalence. Physical transposition is the bijective physical-pair swap
+    $s(i,j)=(j,i)$, and physical adjunction is the composite of entrywise
+    conjugation with $s$, so both preserve MPU canonical form by invariance
+    under physical relabeling.
+\end{proof}
+
+\begin{lemma}[Unitarity, blocking, simplicity, and fixed point under conjugation and transposition]
+    \label{lem:mpu_conjugation_transpose_blocking_simple}
+    \lean{MPOTensor.IsMPU.mapStar,
+        MPOTensor.IsMPU.physicalTransposeTensor,
+        MPOTensor.mapStar_blockOp,
+        MPOTensor.physicalTransposeTensor_blockOp,
+        MPOTensor.doubleLayerTensor_mapStar,
+        MPOTensor.IsMPUSimple.mapStar,
+        MPOTensor.isMPUSimple_mapStar_iff,
+        MPOTensor.IsMPUCanonicalFormII.isMPUSimple_physicalTransposeTensor_iff,
+        MPOTensor.rightRank_mapStar,
+        MPOTensor.leftRank_mapStar,
+        MPOTensor.rightRank_physicalTransposeTensor,
+        MPOTensor.leftRank_physicalTransposeTensor,
+        MPOTensor.IsMPUCanonicalFormII.rho_physicalAdjointTensor,
+        MPOTensor.IsMPUCanonicalFormII.rho_mapStar,
+        MPOTensor.IsMPUCanonicalFormII.rho_physicalTransposeTensor}
+    \leanok
+    \uses{def:mpu,def:mpu_double_layer,def:mpu_simple,def:mpu_canonical_form_ii,thm:mpu_double_layer_blocking}
+    Entrywise complex conjugation and physical transposition preserve the MPU
+    condition and commute with physical blocking at every length $L$:
+    \begin{align}
+        (\overline{\mathcal U})^{[L]}  & =\overline{\mathcal U^{[L]}},    \\
+        (\mathcal U^{\mathsf T})^{[L]} & =(\mathcal U^{[L]})^{\mathsf T}.
+    \end{align}
+    The double layer satisfies
+    $\mathcal W(\overline{\mathcal U})^{ik}=\overline{\mathcal W(\mathcal U)^{ik}}$,
+    so entrywise conjugation preserves simplicity unconditionally. For an MPU
+    in canonical form II with ambient right fixed matrix $\rho$, physical
+    adjunction, entrywise conjugation, and physical transposition all retain
+    the same fixed matrix $\rho$, and physical transposition preserves
+    simplicity in both directions. The source-cut ranks satisfy
+    $r(\overline{\mathcal U})=r(\mathcal U)$,
+    $\ell(\overline{\mathcal U})=\ell(\mathcal U)$,
+    $r(\mathcal U^{\mathsf T})=\ell(\mathcal U)$, and
+    $\ell(\mathcal U^{\mathsf T})=r(\mathcal U)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpu_physical_adjoint_identities,thm:mpu_double_layer_blocking,lem:mpu_source_conjugation_transport,lem:mpu_physical_transpose_source_factors}
+    Entrywise conjugation preserves unitarity of $U^{(N)}$ and distributes over
+    ordered matrix products, giving
+    $(\overline{\mathcal U})^{[L]}=\overline{\mathcal U^{[L]}}$ and
+    $\mathcal W(\overline{\mathcal U})^{ik}=\overline{\mathcal W(\mathcal U)^{ik}}$.
+    Conjugating both boundary vectors in (\ref{eq:mpu_simple1}) and
+    (\ref{eq:mpu_simple2}) shows that simplicity is invariant under entrywise
+    conjugation. Writing $\mathcal U^{\mathsf T}=\overline{\mathcal U^\sharp}$
+    and applying Lemmas~\ref{thm:mpu_physical_adjoint_identities}
+    and~\ref{thm:mpu_double_layer_blocking} yields MPU preservation and
+    blocking commutation for physical transposition. The source-rank
+    identities and the preservation of $\rho$ follow from
+    Lemmas~\ref{lem:mpu_source_conjugation_transport}
+    and~\ref{lem:mpu_physical_transpose_source_factors}, and applying
+    simplicity preservation twice to the involution $\mathcal U^{\mathsf T}$
+    gives the equivalence in canonical form II.
+\end{proof}
+
+\begin{lemma}[Index under entrywise conjugation and physical transposition]
+    \label{lem:mpu_index_conjugation_transpose}
+    \lean{MPOTensor.IsMPUCanonicalFormII.index_mapStar,
+        MPOTensor.IsMPUCanonicalFormII.index_physicalTransposeTensor,
+        MPOTensor.IsMPU.index_mapStar,
+        MPOTensor.IsMPU.index_physicalTransposeTensor}
+    \leanok
+    \uses{def:mpu_canonical_form_ii,def:mpu_admissible_index,def:mpu_reduced_representative_index}
+    For an MPU tensor $\mathcal U$ in canonical form II, entrywise complex
+    conjugation preserves the index and physical transposition reverses its
+    sign:
+    \begin{align}
+        \operatorname{ind}(\overline{\mathcal U})  & =\operatorname{ind}(\mathcal U),  \\
+        \operatorname{ind}(\mathcal U^{\mathsf T}) & =-\operatorname{ind}(\mathcal U).
+    \end{align}
+    The same identities hold for the representative index of every
+    positive-dimensional MPU tensor. This establishes the conjugation
+    invariance and transposition sign reversal of the index in
+    \cite[Sections~IV--V]{Cirac2017MPU}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:mpu_conjugation_transpose_blocking_simple,thm:mpu_cfii_index_physical_adjoint,thm:mpu_reduced_cfii_representative,thm:mpu_reduced_representative_index_invariance,thm:mpu_representative_index_blocking_adjoint}
+    Let $\mathcal U$ be in canonical form II, and choose a positive simple
+    block $\mathcal U_k$. By
+    Lemma~\ref{lem:mpu_conjugation_transpose_blocking_simple},
+    $(\overline{\mathcal U})_k=\overline{\mathcal U_k}$ is simple with the same
+    right and left source-cut ranks as $\mathcal U_k$, so
+    $\operatorname{ind}(\overline{\mathcal U})=\operatorname{ind}(\mathcal U)$.
+    Combining this with Lemma~\ref{thm:mpu_cfii_index_physical_adjoint} via
+    $\mathcal U^{\mathsf T}=\overline{\mathcal U^\sharp}$ gives
+    $\operatorname{ind}(\mathcal U^{\mathsf T})
+        =\operatorname{ind}(\mathcal U^\sharp)=-\operatorname{ind}(\mathcal U)$.
+    For an arbitrary positive-dimensional MPU $\mathcal U$, let
+    $\mathcal U_{\mathrm{red}}$ be a reduced canonical-form-II representative.
+    For every $N>0$,
+    $(\overline{\mathcal U_{\mathrm{red}}})^{(N)}
+        =\overline{\mathcal U_{\mathrm{red}}^{(N)}}
+        =\overline{\mathcal U^{(N)}}=(\overline{\mathcal U})^{(N)}$,
+    so representative independence gives
+    $\operatorname{ind}(\overline{\mathcal U})
+        =\operatorname{ind}(\overline{\mathcal U_{\mathrm{red}}})
+        =\operatorname{ind}(\mathcal U_{\mathrm{red}})
+        =\operatorname{ind}(\mathcal U)$. Composing with physical adjunction in
+    Lemma~\ref{thm:mpu_representative_index_blocking_adjoint} gives
+    $\operatorname{ind}(\mathcal U^{\mathsf T})=-\operatorname{ind}(\mathcal U)$.
 \end{proof}

@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.Algebra.CoordinateRangeProjector
 import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 import TNLean.MPS.MPDO.GaugeInvariantSubspace
 import TNLean.MPS.Tensor.Words.CyclicTrace
@@ -53,98 +54,9 @@ we derive all hypotheses of `TNLean/MPS/MPDO/GaugeInvariantSubspace.lean` rather
 
 noncomputable section
 
-open scoped BigOperators Matrix InnerProductSpace
+open scoped BigOperators Matrix
 
 namespace MPOTensor
-
-/-! ### Orthogonal projection matrices of coordinate submodules -/
-
-section SubmoduleProjection
-
-private def coordToEuclidean {n : Type*} (K : Submodule ℂ (n → ℂ)) :
-    Submodule ℂ (EuclideanSpace ℂ n) :=
-  K.map (WithLp.linearEquiv 2 ℂ (n → ℂ)).symm.toLinearMap
-
-private lemma mem_coordToEuclidean_iff {n : Type*} (K : Submodule ℂ (n → ℂ))
-    (v : EuclideanSpace ℂ n) : v ∈ coordToEuclidean K ↔ v.ofLp ∈ K :=
-  ⟨fun ⟨_, hξ, h⟩ ↦ h ▸ hξ, fun hv ↦ ⟨v.ofLp, hv, rfl⟩⟩
-
-variable {n : Type*} [Fintype n] [DecidableEq n]
-
-/-- The matrix representing the orthogonal projection onto a coordinate submodule `K` of `n → ℂ`,
-equipped with the standard inner product `⟨ξ, η⟩ = star ξ ⬝ᵥ η`. -/
-def submoduleStarProjectionMatrix (K : Submodule ℂ (n → ℂ)) : Matrix n n ℂ :=
-  Matrix.toEuclideanLin.symm (coordToEuclidean K).starProjection.toLinearMap
-
-private lemma toEuclideanLin_submoduleStarProjectionMatrix (K : Submodule ℂ (n → ℂ)) :
-    Matrix.toEuclideanLin (submoduleStarProjectionMatrix K) =
-      (coordToEuclidean K).starProjection.toLinearMap :=
-  LinearEquiv.apply_symm_apply Matrix.toEuclideanLin _
-
-/-- The orthogonal projection matrix of a submodule is Hermitian. -/
-theorem submoduleStarProjectionMatrix_conjTranspose (K : Submodule ℂ (n → ℂ)) :
-    (submoduleStarProjectionMatrix K)ᴴ = submoduleStarProjectionMatrix K := by
-  apply Matrix.toEuclideanLin.injective
-  rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint,
-    toEuclideanLin_submoduleStarProjectionMatrix]
-  ext1 v
-  refine ext_inner_left ℂ fun u ↦ ?_
-  rw [LinearMap.adjoint_inner_right]
-  exact (coordToEuclidean K).starProjection_isSymmetric u v
-
-/-- The orthogonal projection matrix of a submodule is idempotent. -/
-theorem submoduleStarProjectionMatrix_mul_self (K : Submodule ℂ (n → ℂ)) :
-    submoduleStarProjectionMatrix K * submoduleStarProjectionMatrix K =
-      submoduleStarProjectionMatrix K := by
-  apply Matrix.toEuclideanLin.injective
-  rw [Matrix.toLpLin_mul_same, toEuclideanLin_submoduleStarProjectionMatrix]
-  ext1 v
-  exact Submodule.starProjection_eq_self_iff.mpr
-    (Submodule.starProjection_apply_mem (coordToEuclidean K) v)
-
-/-- The orthogonal projection matrix fixes every vector in the submodule. -/
-theorem submoduleStarProjectionMatrix_mulVec_of_mem {K : Submodule ℂ (n → ℂ)} {ξ : n → ℂ}
-    (hξ : ξ ∈ K) : submoduleStarProjectionMatrix K *ᵥ ξ = ξ := by
-  have hmem : WithLp.toLp 2 ξ ∈ coordToEuclidean K :=
-    (mem_coordToEuclidean_iff K (WithLp.toLp 2 ξ)).2 hξ
-  have happly : Matrix.toEuclideanLin (submoduleStarProjectionMatrix K) (WithLp.toLp 2 ξ) =
-      WithLp.toLp 2 ξ := by
-    rw [toEuclideanLin_submoduleStarProjectionMatrix]
-    exact Submodule.starProjection_eq_self_iff.mpr hmem
-  exact congrArg WithLp.ofLp happly
-
-/-- The orthogonal projection matrix annihilates every vector orthogonal to the submodule. -/
-theorem submoduleStarProjectionMatrix_mulVec_of_orthog {K : Submodule ℂ (n → ℂ)} {ξ : n → ℂ}
-    (horth : ∀ η ∈ K, star η ⬝ᵥ ξ = 0) : submoduleStarProjectionMatrix K *ᵥ ξ = 0 := by
-  have hmem : WithLp.toLp 2 ξ ∈ (coordToEuclidean K)ᗮ := by
-    rw [Submodule.mem_orthogonal]
-    intro u hu
-    rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
-    exact horth u.ofLp ((mem_coordToEuclidean_iff K u).1 hu)
-  rw [← Submodule.ker_starProjection (coordToEuclidean K)] at hmem
-  have happly : Matrix.toEuclideanLin (submoduleStarProjectionMatrix K) (WithLp.toLp 2 ξ) = 0 := by
-    rw [toEuclideanLin_submoduleStarProjectionMatrix]
-    exact hmem
-  exact congrArg WithLp.ofLp happly
-
-/-- Orthogonal projection matrices onto mutually orthogonal submodules have zero product. -/
-theorem submoduleStarProjectionMatrix_mul_eq_zero {K₁ K₂ : Submodule ℂ (n → ℂ)}
-    (horth : ∀ η₁ ∈ K₁, ∀ η₂ ∈ K₂, star η₁ ⬝ᵥ η₂ = 0) :
-    submoduleStarProjectionMatrix K₁ * submoduleStarProjectionMatrix K₂ = 0 := by
-  apply Matrix.ext_iff_mulVec.2
-  intro ξ
-  rw [← Matrix.mulVec_mulVec, Matrix.zero_mulVec]
-  have hmem₂ : submoduleStarProjectionMatrix K₂ *ᵥ ξ ∈ K₂ := by
-    have hv := Submodule.starProjection_apply_mem (coordToEuclidean K₂) (WithLp.toLp 2 ξ)
-    have hfun : (coordToEuclidean K₂).starProjection (WithLp.toLp 2 ξ) =
-        Matrix.toEuclideanLin (submoduleStarProjectionMatrix K₂) (WithLp.toLp 2 ξ) :=
-      (congrArg (fun f : EuclideanSpace ℂ n →ₗ[ℂ] EuclideanSpace ℂ n ↦ f (WithLp.toLp 2 ξ))
-        (toEuclideanLin_submoduleStarProjectionMatrix K₂)).symm
-    rw [hfun, mem_coordToEuclidean_iff] at hv
-    exact hv
-  exact submoduleStarProjectionMatrix_mulVec_of_orthog fun η₁ hη₁ ↦ horth η₁ hη₁ _ hmem₂
-
-end SubmoduleProjection
 
 /-! ### Entrywise local orthogonality and direct-sum defect matrices -/
 
@@ -429,7 +341,7 @@ This is the partial-isometry prescription of FBC25, Lemma `lemma:modif`
 def prescribedDefectMap (a b : G) : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ :=
   ∑ x : X, star (S.lSymbol x a b) •
     ((S.fusionOp a b : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) *
-      submoduleStarProjectionMatrix (S.sectorDefectSubspace a b x))
+      Matrix.coordinateRangeProjector (S.sectorDefectSubspace a b x))
 
 /-- **Modified fusion identity on the prescribed defect map** (arXiv:2502.20257, `eq:withoutL`,
 lines 4249--4253): `D_{a,b} v(a, b, x) = v(e, ab, x)` without any `L`-symbol factor. -/
@@ -437,11 +349,12 @@ theorem prescribedDefectMap_mulVec_defectVec (a b : G) (u v : Σ z : X, Fin (dim
     S.prescribedDefectMap a b *ᵥ S.defectVec a b u v = S.defectVec 1 (a * b) u v := by
   rw [prescribedDefectMap, Matrix.sum_mulVec, Finset.sum_eq_single v.1]
   · rw [Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
-      submoduleStarProjectionMatrix_mulVec_of_mem (S.defectVec_mem_sectorDefectSubspace a b u v),
+      (Matrix.coordinateRangeProjector_mulVec_eq_self_iff _ _).mpr
+        (S.defectVec_mem_sectorDefectSubspace a b u v),
       S.fusion_eq a b u v, smul_smul, S.lSymbol_unit v.1 a b, one_smul]
   · intro y _ hyv
     rw [Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
-      submoduleStarProjectionMatrix_mulVec_of_orthog
+      Matrix.coordinateRangeProjector_mulVec_of_orthog
         (fun η hη ↦ S.sectorDefectSubspace_orthogonal a b hyv hη
           (S.defectVec_mem_sectorDefectSubspace a b u v)),
       Matrix.mulVec_zero, smul_zero]
@@ -451,7 +364,7 @@ theorem prescribedDefectMap_mulVec_defectVec (a b : G) (u v : Σ z : X, Fin (dim
 /-- `D_{a,b}† D_{a,b}` is the sum of the orthogonal sector projections `∑_x P_{a,b,x}`. -/
 theorem star_prescribedDefectMap_mul_self (a b : G) :
     star (S.prescribedDefectMap a b) * S.prescribedDefectMap a b =
-      ∑ x : X, submoduleStarProjectionMatrix (S.sectorDefectSubspace a b x) := by
+      ∑ x : X, Matrix.coordinateRangeProjector (S.sectorDefectSubspace a b x) := by
   set U : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ := (S.fusionOp a b).1
   have hUstar : Uᴴ * U = 1 := by
     simpa [U, Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.1 (S.fusionOp a b).2
@@ -460,16 +373,16 @@ theorem star_prescribedDefectMap_mul_self (a b : G) :
   refine Finset.sum_congr rfl fun y _ ↦ ?_
   rw [Finset.mul_sum, Finset.sum_eq_single y]
   · rw [Matrix.conjTranspose_smul, star_star, Matrix.conjTranspose_mul,
-      submoduleStarProjectionMatrix_conjTranspose, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+      Matrix.coordinateRangeProjector_conjTranspose, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
       show S.lSymbol y a b * star (S.lSymbol y a b) = 1 by
         rw [mul_comm]; exact S.lSymbol_unit y a b,
       one_smul, Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ U, hUstar, Matrix.one_mul,
-      submoduleStarProjectionMatrix_mul_self]
+      Matrix.coordinateRangeProjector_mul_self]
   · intro x _ hxy
     rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_mul,
-      submoduleStarProjectionMatrix_conjTranspose, Matrix.smul_mul, Matrix.mul_smul,
+      Matrix.coordinateRangeProjector_conjTranspose, Matrix.smul_mul, Matrix.mul_smul,
       Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ U, hUstar, Matrix.one_mul,
-      submoduleStarProjectionMatrix_mul_eq_zero
+      Matrix.coordinateRangeProjector_mul_eq_zero
         (fun η₁ hη₁ η₂ hη₂ ↦ S.sectorDefectSubspace_orthogonal a b (Ne.symm hxy) hη₁ hη₂),
       smul_zero, smul_zero]
   · intro hy
@@ -483,14 +396,15 @@ theorem prescribedDefectMap_isometry_on_defectSubspace (a b : G) :
   rw [S.star_prescribedDefectMap_mul_self]
   refine Submodule.span_induction
     (p := fun ξ _ ↦
-      (∑ x : X, submoduleStarProjectionMatrix (S.sectorDefectSubspace a b x)) *ᵥ ξ = ξ)
+      (∑ x : X, Matrix.coordinateRangeProjector (S.sectorDefectSubspace a b x)) *ᵥ ξ = ξ)
     ?_ (by simp) (fun _ _ _ _ h₁ h₂ ↦ by rw [Matrix.mulVec_add, h₁, h₂])
     (fun _ _ _ h ↦ by rw [Matrix.mulVec_smul, h]) hξ
   rintro _ ⟨u, v, rfl⟩
   rw [Matrix.sum_mulVec, Finset.sum_eq_single v.1]
-  · exact submoduleStarProjectionMatrix_mulVec_of_mem (S.defectVec_mem_sectorDefectSubspace a b u v)
+  · exact (Matrix.coordinateRangeProjector_mulVec_eq_self_iff _ _).mpr
+      (S.defectVec_mem_sectorDefectSubspace a b u v)
   · intro y _ hyv
-    exact submoduleStarProjectionMatrix_mulVec_of_orthog
+    exact Matrix.coordinateRangeProjector_mulVec_of_orthog
       (fun η hη ↦ S.sectorDefectSubspace_orthogonal a b hyv hη
         (S.defectVec_mem_sectorDefectSubspace a b u v))
   · intro hv

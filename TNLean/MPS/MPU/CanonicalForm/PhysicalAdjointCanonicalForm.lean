@@ -11,9 +11,8 @@ import TNLean.MPS.Operator.Product.PhysicalAdjoint
 # Reduced canonical-form-II data under physical adjunction
 
 Physical adjunction of an MPO exchanges its two physical coordinates and conjugates every
-coefficient. This file transports literal CPSV canonical-form-II data through that operation.
-The construction preserves canonical form II unconditionally and preserves the reduced
-full-active-support condition when it holds for the original data.
+coefficient. This file transports literal CPSV canonical-form-II data through that operation,
+preserving the block count and bond dimensions definitionally.
 
 ## Main definitions
 
@@ -47,6 +46,42 @@ theorem normalizedFlattening_physicalAdjointTensor (U : MPTensor (α × α) (Fin
 
 end MPOTensor
 
+namespace MPSTensor
+
+/-- Entrywise complex conjugation preserves the coisometry condition `V * Vᴴ = 1`. -/
+theorem coisometric_map_star {m n : ℕ} {V : Matrix (Fin m) (Fin n) ℂ}
+    (hV : V * Vᴴ = 1) :
+    V.map (starRingEnd ℂ) * (V.map (starRingEnd ℂ))ᴴ = 1 := by
+  have hmap := congrArg (fun M ↦ M.map (starRingEnd ℂ)) hV
+  simpa [Matrix.map_mul,
+    Matrix.conjTranspose_map (starRingEnd ℂ) (by simp [Function.Semiconj])] using hmap
+
+end MPSTensor
+
+namespace MPTensor
+
+/-- Entrywise complex conjugation distributes through block-diagonal MPS assembly
+`MPTensor.toTensorFromBlocks`. -/
+theorem toTensorFromBlocks_map_star {α : Type*} {r : ℕ} {dim : Fin r → ℕ}
+    (weights : Fin r → ℂ) (blocks : ∀ k, MPTensor α (Fin (dim k))) (i : α) :
+    (MPTensor.toTensorFromBlocks weights blocks i).map (starRingEnd ℂ) =
+      MPTensor.toTensorFromBlocks (fun k ↦ star (weights k))
+        (fun k ↦ MPSTensor.mapStar (blocks k)) i := by
+  simp only [MPTensor.toTensorFromBlocks]
+  rw [show ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv)
+      (Matrix.blockDiagonal' fun k ↦ weights k • blocks k i)).map (starRingEnd ℂ) =
+      (Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv)
+        ((Matrix.blockDiagonal' fun k ↦ weights k • blocks k i).map (starRingEnd ℂ)) by
+    ext β γ
+    rfl]
+  rw [Matrix.blockDiagonal'_map _ _ (by simp)]
+  congr 2
+  funext k
+  ext β γ
+  simp [MPSTensor.mapStar, Matrix.map_apply]
+
+end MPTensor
+
 namespace MPSTensor.CanonicalFormIIData
 
 variable {α : Type*} [Fintype α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
@@ -76,10 +111,7 @@ noncomputable def physicalAdjointNormalizedFlattening
       (Equiv.prodComm α α)
   total_dim_le := data.total_dim_le
   ambient_coisometry := data.ambient_coisometry.map (starRingEnd ℂ)
-  coisometric := by
-    have hmap := congrArg (fun M ↦ M.map (starRingEnd ℂ)) data.coisometric
-    simpa [Matrix.map_mul,
-      Matrix.conjTranspose_map (starRingEnd ℂ) (by simp [Function.Semiconj])] using hmap
+  coisometric := MPSTensor.coisometric_map_star data.coisometric
   reconstruct := by
     intro i
     rw [MPOTensor.normalizedFlattening_physicalAdjointTensor]
@@ -90,21 +122,8 @@ noncomputable def physicalAdjointNormalizedFlattening
           (Equiv.prodComm α α i)).map (starRingEnd ℂ) =
           MPTensor.toTensorFromBlocks (fun k ↦ star (data.weights k))
             (fun k ↦ Kraus.reindexPhysical (Equiv.prodComm α α)
-              (MPSTensor.mapStar (data.blocks k))) i := by
-      simp only [MPTensor.toTensorFromBlocks, Kraus.reindexPhysical]
-      rw [show ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv)
-          (Matrix.blockDiagonal' fun k => data.weights k •
-            data.blocks k (Equiv.prodComm α α i))).map (starRingEnd ℂ) =
-          (Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv)
-            ((Matrix.blockDiagonal' fun k => data.weights k •
-              data.blocks k (Equiv.prodComm α α i)).map (starRingEnd ℂ)) by
-        ext β γ
-        rfl]
-      rw [Matrix.blockDiagonal'_map _ _ (by simp)]
-      congr 2
-      funext k
-      ext β γ
-      simp [MPSTensor.mapStar, Matrix.map_apply]
+              (MPSTensor.mapStar (data.blocks k))) i :=
+      MPTensor.toTensorFromBlocks_map_star data.weights data.blocks (Equiv.prodComm α α i)
     rw [Matrix.map_mul, Matrix.map_mul,
       Matrix.conjTranspose_map (starRingEnd ℂ) (by simp [Function.Semiconj]),
       hmiddle] at hmap
@@ -149,14 +168,6 @@ noncomputable def physicalAdjointNormalizedFlattening
     (data : CanonicalFormIIData (MPOTensor.normalizedFlattening U)) :
     data.physicalAdjointNormalizedFlattening.ambient_coisometry =
       data.ambient_coisometry.map (starRingEnd ℂ) := rfl
-
-/-- Physical adjunction preserves full support of reduced CFII data. -/
-theorem hasFullSupport_physicalAdjointNormalizedFlattening
-    (data : CanonicalFormIIData (MPOTensor.normalizedFlattening U))
-    (hfull : data.toCanonicalFormData.HasFullSupport) :
-    data.physicalAdjointNormalizedFlattening.toCanonicalFormData.HasFullSupport := by
-  change ∑ k, data.dim k = D
-  exact hfull
 
 end MPSTensor.CanonicalFormIIData
 

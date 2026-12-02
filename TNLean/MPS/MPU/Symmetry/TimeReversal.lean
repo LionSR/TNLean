@@ -14,6 +14,7 @@ import TNLean.MPS.MPU.Symmetry.TimeReversal.IntrinsicBlockingParity
 import TNLean.MPS.MPU.Symmetry.TimeReversal.PrintedBlockingContraction
 import TNLean.MPS.MPU.Symmetry.TimeReversal.PrintedBlockingGates
 import TNLean.MPS.MPU.Symmetry.TimeReversal.PrintedBlockingHalfFactors
+import TNLean.MPS.MPU.Symmetry.TimeReversal.RectangularPrintedBlocking
 import TNLean.MPS.MPU.Symmetry.TimeReversal.SequentialBlockingUnwinding
 import TNLean.MPS.MPU.Symmetry.TimeReversal.SuppliedTimeReversalCriterion
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity

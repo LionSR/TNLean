@@ -287,7 +287,6 @@ theorem _root_.MPTensor.MPUCanonicalFormData.isNormalTensor_of_shifted_transfer_
     IsNormalTensor A := by
   let cpsv := data.toCanonicalFormData_of_shifted_trace htrace
   have hr : cpsv.r = 1 := cpsv.r_eq_one_of_shifted_transfer_trace htrace
-  have hfull : cpsv.HasFullSupport := data.total_dim_eq
   have hD : 0 < D := by
     rw [← data.total_dim_eq]
     apply Finset.sum_pos'
@@ -298,7 +297,7 @@ theorem _root_.MPTensor.MPUCanonicalFormData.isNormalTensor_of_shifted_transfer_
   obtain ⟨hrad, hprim⟩ :=
     spectralRadius_eq_one_and_isPrimitive_of_transferMatrix_shifted_trace
       (Kraus.transferMap A) htrace
-  exact cpsv.isNormalTensor_of_r_eq_one_of_fullSupport hr hfull hrad hprim
+  exact cpsv.isNormalTensor_of_r_eq_one_of_fullSupport hr data.total_dim_eq hrad hprim
 
 end MPUCanonicalFormData
 

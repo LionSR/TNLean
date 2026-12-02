@@ -2448,16 +2448,17 @@
     \label{thm:mpu_identity_ancilla_reduced_cfii}
     \lean{MPOTensor.normalizedFlattening_tensorPhysicalId,
         MPOTensor.transferMap_normalizedFlattening_tensorPhysicalId,
-        MPOTensor.tensorPhysicalIdCFIIData,
-        MPOTensor.hasFullSupport_tensorPhysicalIdCFIIData}
+        MPOTensor.tensorPhysicalIdCFIIData}
     \leanok
-    \uses{def:mpu,def:mpu_normalized_flattening,def:cpsv_cfii,def:mpu_full_support}
+    \uses{def:mpu,def:mpu_normalized_flattening,def:cpsv_cfii}
     Let $x>0$. After adjoining an identity ancilla of dimension $x$, the
     normalized flattening is the physical reindexing of the original flattening
     with a normalized diagonal ancilla alphabet. Its transfer map is exactly the
-    original transfer map. Consequently, chosen canonical-form-II data with full
-    support determine canonical-form-II data with full support for
-    $\mathcal U^{(x)}=\mathcal U\otimes\Id_x$.
+    original transfer map. Consequently, chosen canonical-form-II data for
+    $\widetilde{\mathcal U}$ determine canonical-form-II data for
+    $\widetilde{\mathcal U^{(x)}}$ ($\mathcal U^{(x)}=\mathcal U\otimes\Id_x$)
+    with the same block count, retained bond dimensions $D_k$, weights, and
+    ambient coisometry (in particular preserving $\sum_k D_k$).
 
     The product-index equivalence has the orientation
     \begin{align}
@@ -2475,9 +2476,10 @@
         x\left(x^{-1/2}\right)^2 & =1.
     \end{align}
     Thus the transfer map and each diagonal positive fixed matrix are unchanged.
-    The block dimensions, weights, and ambient coisometry are unchanged as well,
-    so full support follows from the same block-dimension sum. The displayed
-    physical reindexing gives the normalized flattening of the enlarged MPO.
+    The block count, retained bond dimensions, weights, and ambient coisometry
+    are unchanged as well, so the retained-dimension sum $\sum_k D_k$ is
+    preserved. The displayed physical reindexing gives the normalized flattening
+    of the enlarged MPO.
 \end{proof}
 
 \begin{lemma}[Canonical form after ancillas and blocking]

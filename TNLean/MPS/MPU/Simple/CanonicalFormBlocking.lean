@@ -36,7 +36,7 @@ noncomputable def IsMPUCanonicalFormII.blockOp
     IsMPUCanonicalFormII (U.blockOp p) where
   isMPU := hU.isMPU.blockOp p hp
   cfii := blockOpCFIIData U hU.cfii p hp
-  fullSupport_eq := hasFullSupport_blockOpCFIIData hU.cfii hU.hasFullSupport p hp
+  fullSupport_eq := hU.fullSupport_eq
   ρ := hU.ρ
   ρ_posDef := hU.ρ_posDef
   ρ_isDiag := hU.ρ_isDiag
