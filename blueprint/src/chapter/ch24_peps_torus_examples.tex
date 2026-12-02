@@ -728,6 +728,131 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     (\ref{eq:peps_czx_plaquette_coeff}).
 \end{proof}
 
+\begin{definition}[Literal equal-label CZX PEPS and witness configurations]%
+    \label{def:peps_czx_literal_printed}
+    \lean{TNLean.PEPS.czxLiteralPrintedPEPS, TNLean.PEPS.czxZeroConfig,
+        TNLean.PEPS.czxSinglePlaquetteConfig,
+        TNLean.PEPS.czxAntiDiagonalLoopConfig}
+    \leanok
+    \uses{def:peps_czx_tensor,def:peps_torus_site_tensor}
+    On the $w\times h$ torus ($w,h\ge 2$), the literal equal-label CZX PEPS
+    $A^{\mathrm{lit}}_{w,h}$ places the printed site tensor of
+    Definition~\ref{def:peps_czx_tensor} directly at every site without
+    reversing the down or left bond pairs
+    \cite[Section~``MPS and PEPS'' and Appendix~A, ``The CZX model'']{Cirac2021Matrix}.
+    Write $\sigma_0$ for the all-zero physical configuration,
+    $\sigma_{\square}$ for the single-plaquette configuration setting
+    $j_{(0,0)}=i_{(1,0)}=k_{(0,1)}=l_{(1,1)}=1$ and all remaining corner qubits
+    to $0$, and, on a square $n\times n$ torus, $\sigma_{\mathrm{diag}}$ for
+    the antidiagonal-loop configuration with $j_{(x,y)}=\delta_{x+y,0}$,
+    $l_{(x,y)}=\delta_{x+y,1}$, and $i_{(x,y)}=k_{(x,y)}=0$.
+\end{definition}
+
+\begin{lemma}[Contraction law and diagonal-loop chaining of the literal CZX PEPS]%
+    \label{lem:peps_czx_literal_contraction}
+    \lean{TNLean.PEPS.czxLiteral_bond_iff_constraints,
+        TNLean.PEPS.czxLiteral_constraints_iff_diagonal,
+        TNLean.PEPS.czxLiteral_constraints_diagonal_iter,
+        TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS,
+        TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_eq_ite,
+        TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_eq_diagonal_ite}
+    \leanok
+    \uses{def:peps_czx_literal_printed,def:peps_stateCoeff}
+    For $w,h\ge 3$ and $\sigma(v)=(i_v,j_v,k_v,l_v)$, the literal equal-label
+    CZX PEPS $A^{\mathrm{lit}}_{w,h}$
+    (Definition~\ref{def:peps_czx_literal_printed}) has coefficient
+    \begin{align}
+        \Coeff(A^{\mathrm{lit}}_{w,h})(\sigma)
+         & =\prod_{v}\delta\bigl[j_v=l_{v+(1,0)}=l_{v+(0,1)},\
+            k_v=i_{v+(1,0)},\ i_v=k_{v+(0,1)}\bigr].
+        \label{eq:peps_czx_literal_coeff}
+    \end{align}
+    Equivalently, $\Coeff(A^{\mathrm{lit}}_{w,h})(\sigma)=1$ if and only if
+    $j_v=l_{v+(1,0)}$, $j_{v+(1,-1)}=j_v$, $k_v=i_{v+(1,0)}$, and
+    $i_{v+(1,1)}=i_v$ hold at every site $v$, and $0$ otherwise; in particular,
+    every configuration with nonzero coefficient is constant in $(j,l)$ along
+    every antidiagonal orbit $v\mapsto v+n(1,-1)$ and constant in $(i,k)$ along
+    every main-diagonal orbit $v\mapsto v+n(1,1)$
+    \cite{gap:rmp_peps_czx_bond_orientation}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_torus_site_tensor_contraction}
+    In (\ref{eq:peps_torus_site_contraction}) of
+    Lemma~\ref{lem:peps_torus_site_tensor_contraction}, the top and right legs
+    pin $v_v=(i_v,j_v)$ and $h_v=(j_v,k_v)$, while the unreversed down and left
+    legs enforce $(i_{v-(0,1)},j_{v-(0,1)})=(k_v,l_v)$ and
+    $(j_{v-(1,0)},k_{v-(1,0)})=(l_v,i_v)$. Shifting $v$ yields
+    (\ref{eq:peps_czx_literal_coeff}). Combining $j_v=l_{v+(1,0)}$ with
+    $j_{v+(1,-1)}=l_{v+(1,0)}$ and $i_v=k_{v+(0,1)}$ with
+    $k_{v+(0,1)}=i_{v+(1,1)}$ gives the diagonal-step equivalence, and
+    induction on $n\in\mathbb N$ iterates invariance along both diagonal
+    orbits.
+\end{proof}
+
+\begin{lemma}[Counterexample to the literal equal-label CZX contraction]%
+    \label{lem:peps_czx_literal_counterexample}
+    \lean{TNLean.PEPS.stateCoeff_czxPEPS_zeroConfig,
+        TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_zeroConfig,
+        TNLean.PEPS.stateCoeff_czxPEPS_singlePlaquetteConfig,
+        TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_singlePlaquetteConfig,
+        TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_ne_smul_czxPEPS,
+        TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_ne_czxPEPS,
+        TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_antiDiagonalLoopConfig,
+        TNLean.PEPS.stateCoeff_czxPEPS_antiDiagonalLoopConfig,
+        TNLean.PEPS.stateCoeff_czxPEPS_three_singlePlaquette,
+        TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_three_singlePlaquette,
+        TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_three_antiDiagonalLoop,
+        TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_three_ne_smul,
+        TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_three_ne_czxPEPS}
+    \leanok
+    \uses{def:peps_czx_literal_printed,def:peps_czx_tensor,def:peps_stateCoeff}
+    Let $A_{w,h}$ and $A^{\mathrm{lit}}_{w,h}$ be the corrected and literal
+    equal-label CZX PEPS of Definitions~\ref{def:peps_czx_tensor} and
+    \ref{def:peps_czx_literal_printed}. For all $w,h\ge 3$,
+    \begin{align}
+        \Coeff(A_{w,h})(\sigma_0)
+         & =\Coeff(A^{\mathrm{lit}}_{w,h})(\sigma_0)=1,
+        \notag                                          \\
+        \Coeff(A_{w,h})(\sigma_{\square})
+         & =1,
+        \notag                                          \\
+        \Coeff(A^{\mathrm{lit}}_{w,h})(\sigma_{\square})
+         & =0,
+        \label{eq:peps_czx_literal_sep}
+    \end{align}
+    so $\Coeff(A^{\mathrm{lit}}_{w,h})\neq c\,\Coeff(A_{w,h})$ for every
+    $c\in\C$ (in particular $\Coeff(A^{\mathrm{lit}}_{w,h})\neq\Coeff(A_{w,h})$).
+    On every square torus with $n\ge 3$,
+    $\Coeff(A^{\mathrm{lit}}_{n,n})(\sigma_{\mathrm{diag}})=1$ while
+    $\Coeff(A_{n,n})(\sigma_{\mathrm{diag}})=0$. In particular, on the
+    $3\times 3$ torus, $\sigma_{\square}$ and $\sigma_{\mathrm{diag}}$ separate
+    $A^{\mathrm{lit}}_{3,3}$ from $A_{3,3}$ and rule out equality even up to a
+    global scalar \cite{gap:rmp_peps_czx_bond_orientation}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:peps_czx_plaquette_product,lem:peps_czx_literal_contraction}
+    On $\sigma_0$, every corner qubit is $0$, so
+    (\ref{eq:peps_czx_plaquette_coeff}) of
+    Lemma~\ref{thm:peps_czx_plaquette_product} and
+    (\ref{eq:peps_czx_literal_coeff}) of
+    Lemma~\ref{lem:peps_czx_literal_contraction} both evaluate to $1$. On
+    $\sigma_{\square}$, the four qubits around every plaquette agree (all $1$
+    at $(0,0)$ and all $0$ elsewhere), giving
+    $\Coeff(A_{w,h})(\sigma_{\square})=1$, whereas at $v=(0,0)$ one has
+    $j_{(0,0)}=1\neq 0=l_{(0,1)}$ (as $0\neq 1$ in $\Z_w$), so
+    (\ref{eq:peps_czx_literal_coeff}) vanishes. If
+    $\Coeff(A^{\mathrm{lit}}_{w,h})=c\,\Coeff(A_{w,h})$, evaluating at
+    $\sigma_0$ gives $c=1$, contradicting (\ref{eq:peps_czx_literal_sep}) at
+    $\sigma_{\square}$. For $\sigma_{\mathrm{diag}}$ on the $n\times n$ torus,
+    $(x+1)+y=1\iff x+(y+1)=1\iff x+y=0$ yields
+    $\Coeff(A^{\mathrm{lit}}_{n,n})(\sigma_{\mathrm{diag}})=1$, while
+    $j_{(0,0)}=1\neq 0=i_{(1,0)}$ yields
+    $\Coeff(A_{n,n})(\sigma_{\mathrm{diag}})=0$. Specializing to $w=h=n=3$
+    gives the $3\times 3$ assertions.
+\end{proof}
+
 \begin{definition}[CZX on-site symmetry]%
     \label{def:peps_czx_on_site}
     \lean{TNLean.PEPS.onSiteOperator, TNLean.PEPS.onSiteOperator_apply,

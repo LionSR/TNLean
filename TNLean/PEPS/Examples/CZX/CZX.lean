@@ -175,11 +175,7 @@ theorem stateCoeff_czxPEPS (σ : TorusVertex width height → Fin 16) :
       Prod.mk.injEq, true_and, Finset.prod_boole, Finset.mem_univ, forall_const]
     have key := czx_bond_iff_plaquette (fun v => czxTopLeft (σ v)) (fun v => czxTopRight (σ v))
       (fun v => czxBottomRight (σ v)) (fun v => czxBottomLeft (σ v))
-    split_ifs with h1 h2 h2
-    · rfl
-    · exact absurd (key.mp h1) h2
-    · exact absurd (key.mpr h2) h1
-    · rfl
+    exact if_congr key rfl rfl
   · intro vb hvb
     obtain ⟨v, hv⟩ := Function.ne_iff.mp hvb
     exact Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h => hv h.1)

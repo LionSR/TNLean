@@ -5,10 +5,10 @@
 \input{command}
 \title{The CZX Tensor: Orientation of the Bond Labels}
 \author{}
-\date{2026-09-26}
+\date{2026-09-26; updated 2026-12-02}
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 \section{What the source prints}
 Section~``MPS and PEPS'' of \cite{Cirac2021Matrix} contracts a PEPS by
@@ -47,15 +47,38 @@ $(k_{v+e_2},l_{v+e_2})$ of $v+e_2$. The nonzero coefficients are those with
 The conditions~\eqref{eq:rmp_peps_czx_literal_constraints} join the
 top-right qubit of $v$ to bottom-left qubits of two different sites, and they
 chain the qubits along the diagonals
-$v\mapsto v+e_1-e_2$ and $v\mapsto v+e_1+e_2$. The state is a product of
+$v\mapsto v+e_1-e_2$ and $v\mapsto v+e_1+e_2$.\footnote{Literal contraction
+    and diagonal chaining: \leanid{TNLean.PEPS.czxLiteralPrintedPEPS},
+    \leanid{TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS},
+    \leanid{TNLean.PEPS.czxLiteral_constraints_iff_diagonal} and
+    \leanid{TNLean.PEPS.czxLiteral_constraints_diagonal_iter}.}
+The state is a product of
 GHZ states on diagonal loops that wind around the torus, not the product of
-plaquette states. For instance, on a torus of $3\times 3$ sites let $\sigma$ set
+plaquette states. For instance, on a torus of $w\times h$ sites with
+$w,h\ge 3$ (in particular $3\times 3$), let $\sigma$ set
 the four qubits around one plaquette to $1$ and every other qubit to $0$.
 This configuration has coefficient $1$ in the product of plaquette states,
 but the top-right qubit $j_v=1$ of the site $v$ at the lower left of that
 plaquette differs from the bottom-left qubit $l_{v+e_2}=0$ of its upper
 neighbour, so $\sigma$ violates~\eqref{eq:rmp_peps_czx_literal_constraints}
-and has coefficient $0$ in the literal contraction. The printed claim thus
+and has coefficient $0$ in the literal contraction. Since the all-zero
+configuration has coefficient $1$ in both contractions, the literal
+contraction is not even a scalar multiple of the plaquette state. Conversely,
+on any square $n\times n$ torus with $n\ge 3$, the single antidiagonal-loop
+configuration with $j_{(x,y)}=\delta_{x+y,0}$, $l_{(x,y)}=\delta_{x+y,1}$ and
+$i=k=0$ has coefficient $1$ in the literal contraction and $0$ in the
+plaquette state.\footnote{Formalized counterexamples in
+    \path{TNLean/PEPS/Examples/CZX/CZXLiteralOrientationCounterexample.lean}:
+    witnesses \leanid{TNLean.PEPS.czxZeroConfig},
+    \leanid{TNLean.PEPS.czxSinglePlaquetteConfig} and
+    \leanid{TNLean.PEPS.czxAntiDiagonalLoopConfig}; general separation
+    \leanid{TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_ne_smul_czxPEPS};
+    and concrete $3\times 3$ theorems
+    \leanid{TNLean.PEPS.stateCoeff_czxPEPS_three_singlePlaquette},
+    \leanid{TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_three_singlePlaquette},
+    \leanid{TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_three_antiDiagonalLoop}
+    and \leanid{TNLean.PEPS.stateCoeff_czxLiteralPrintedPEPS_three_ne_smul}.}
+The printed claim thus
 fails on nondegenerate data, and the note is filed as a false source claim.
 The corrected statement below keeps the printed tensor and changes only how
 its labels are joined across a bond.
@@ -83,10 +106,14 @@ three.\footnote{Results: \leanid{TNLean.PEPS.czxPEPS},
     \leanid{TNLean.PEPS.stateCoeff_czxPEPS}.}
 
 \section{Elimination plan}
-None needed beyond this record: the printed tensor is kept, and the reversal
-of the down and left labels is part of the definition of the PEPS. A reading
-of the source with the reversed identification on every bond would state the
-same theorem.
+Resolved. Both sides of the record are formalized: the corrected plaquette
+PEPS keeps the printed tensor while reversing its down and left bond labels
+(\leanid{TNLean.PEPS.czxPEPS}, \leanid{TNLean.PEPS.stateCoeff_czxPEPS}), and
+the literal equal-label contraction is refuted on every torus with
+$w,h\ge 3$ and concretely on the $3\times 3$ torus in
+\path{TNLean/PEPS/Examples/CZX/CZXLiteralOrientationCounterexample.lean}.
+A reading of the source with the reversed identification on every bond would
+state the same theorem.
 
 \bibliographystyle{alpha}
 \bibliography{references}

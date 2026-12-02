@@ -137,11 +137,16 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
   that the honeycomb cluster PEPS, called injective by the source, has
   non-injective vertex tensors and a non-injective two-site blocked tensor,
   while blocking over hexagonal plaquettes gives injectivity (not formalized).
-- `rmp_peps_czx_bond_orientation.tex` (false source claim) records that the
-  printed CZX tensor, contracted with equal labels at the two ends of each
-  bond, gives GHZ states on diagonal loops rather than the plaquette state,
-  and that the plaquette state follows when each bond identifies the pair
-  `(a, b)` at one end with `(b, a)` at the other.
+- `rmp_peps_czx_bond_orientation.tex` (false source claim, resolved) records
+  that the printed CZX tensor, contracted with equal labels at the two ends
+  of each bond (`czxLiteralPrintedPEPS`), chains qubits along diagonal loops
+  rather than producing the plaquette state, and is formally refuted on
+  every torus with `w, h >= 3` and concretely on the `3 x 3` torus (even up
+  to a scalar multiple, via `czxZeroConfig`, `czxSinglePlaquetteConfig`, and
+  `czxAntiDiagonalLoopConfig`) in
+  `TNLean/PEPS/Examples/CZX/CZXLiteralOrientationCounterexample.lean`, while
+  the plaquette state follows in `czxPEPS` when each bond identifies `(a, b)`
+  at one end with `(b, a)` at the other.
 - `rmp_peps_czx_boundary_chain.tex` (resolved) records the physical boundary
   identification for CZX regions on tori of width and height at least three
   across `CZXSimpleRegion*.lean`, `CZXArbitraryRegionDensity.lean`, and
