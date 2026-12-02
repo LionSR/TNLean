@@ -295,6 +295,54 @@ so a renamed or deleted declaration must be updated here in the same change.
   theory. It must not be substituted for the unnormalized source assumptions
   without applying the pure Perron normalization theorem.
 
+### `MPSTensor.IsIrreducibleFormIIBlock`
+
+- **Declaration:** `MPSTensor.IsIrreducibleFormIIBlock {α : Type*} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) : Prop`.
+- **Defined in:** `TNLean/MPS/FundamentalTheorem/Periodic/IrreducibleFormII.lean`.
+- **Meaning:** the tensor block is irreducible (`Kraus.IsIrreducibleFamily A`),
+  left-canonical (`IsLeftCanonical A`, i.e. trace-preserving transfer map), and admits a
+  diagonal positive-definite trace-one fixed point.
+- **Source:** irreducible form II for single blocks in arXiv:1708.00029, lines 320--332.
+- **Sanctioned bridges:** `MPSTensor.exists_unitary_isIrreducibleFormIIBlock` reduces any
+  irreducible left-canonical block with positive bond dimension to irreducible form II by a
+  unitary similarity; `IsIrreducibleFormIIBlock.exists_isPeriodic` derives periodicity.
+- **Caveat:** requires positive bond dimension (forced by the trace-one fixed point) and
+  trace preservation; for unnormalized irreducible blocks, Perron normalization must be
+  applied first.
+
+### `MPSTensor.SectorDecomposition.IsIrreducibleFormII`
+
+- **Declaration:** `MPSTensor.SectorDecomposition.IsIrreducibleFormII {α : Type*} [Fintype α] (P : SectorDecomposition α) : Prop`.
+- **Defined in:** `TNLean/MPS/FundamentalTheorem/Periodic/IrreducibleFormII.lean`.
+- **Meaning:** every basis block `P.basis j` satisfies `IsIrreducibleFormIIBlock` and
+  distinct basis blocks are pairwise non-repeated (`¬ HetRepeatedBlocks`).
+- **Source:** irreducible form II for sector decompositions in arXiv:1708.00029,
+  eq. `bdnr` and lines 320--332.
+- **Sanctioned bridges:** `MPSTensor.exists_isIrreducibleFormII_sectorDecomposition`
+  (Proposition 2.1) reduces any tensor to an irreducible-form-II sector decomposition with
+  `P.totalDim ≤ D` and identical positive-length matrix product vectors;
+  `SectorDecomposition.exists_unitary_isIrreducibleFormII_replaceBasis` reduces any
+  trace-preserving periodic decomposition by a global unitary;
+  `SectorDecomposition.exists_gaugeEquiv_isIrreducibleFormII_replaceBasis` reduces any
+  general irreducible form by a block-diagonal similarity.
+- **Caveat:** does not replace the separate root-Kraus-rank bound of Theorem 4.1
+  (`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`).
+
+### `MPSTensor.UnitaryScalarGaugeEquiv`
+
+- **Declaration:** `MPSTensor.UnitaryScalarGaugeEquiv {α : Type*} [Fintype α] {D₁ D₂ : ℕ} (ζ : ℂ) (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) : Prop`.
+- **Defined in:** `TNLean/MPS/FundamentalTheorem/Periodic/IrreducibleFormII.lean`.
+- **Meaning:** `D₁ = D₂` and there exists a unitary matrix `U` such that `A i = ζ • (U * B i * Uᴴ)`
+  for every physical index `i` (up to the dimension cast).
+- **Source:** unitary block similarity in Theorems 3.4 and 3.8 of arXiv:1708.00029,
+  lines 613--693.
+- **Sanctioned bridges:** `MPSTensor.fundamentalTheorem_periodic_proportional_isIrreducibleFormII`
+  and `MPSTensor.fundamentalTheorem_periodic_equalCase_isIrreducibleFormII` strengthen the
+  invertible similarity of the general-gauge theorems to `UnitaryScalarGaugeEquiv` whenever
+  both decompositions are left-canonical / in irreducible form II.
+- **Caveat:** stricter than `ScalarGaugeEquiv` (which allows arbitrary invertible gauges);
+  unitarity holds only after normalizing to trace-preserving (or irreducible form II) blocks.
+
 ### `MPSTensor.PeriodicCyclicSpanData`
 
 - **Declaration:** `MPSTensor.PeriodicCyclicSpanData {α : Type*} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) (m L₀ : ℕ) [NeZero m] : Type`.

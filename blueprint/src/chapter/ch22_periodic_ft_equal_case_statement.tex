@@ -4,6 +4,14 @@ irreducible form. Theorem~\ref{thm:periodic_ft_equal_case_trace_preserving}
 handles the case where each block's transfer map is trace-preserving; the
 reduction to this normalization via blockwise similarity (\cite[eq.~\emph{unital},
     line~316]{DeLasCuevas2017Irreducible}) is carried out in the proof.
+The closing results develop irreducible form~II
+(\cite[lines~320--332]{DeLasCuevas2017Irreducible}), the arbitrary-tensor
+reduction of \cite[Proposition~2.1]{DeLasCuevas2017Irreducible}
+(Theorem~\ref{thm:arbitrary_irreducible_form_ii}), the unitary refinements of
+Theorems~3.4 and~3.8
+(Theorems~\ref{thm:periodic_ft_proportional_unitary}
+and~\ref{thm:periodic_ft_equal_case_form_ii}), and their arbitrary-tensor
+versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
 
 \begin{theorem}[Fundamental Theorem for periodic tensors]
     \label{thm:periodic_ft}
@@ -503,4 +511,301 @@ reduction to this normalization via blockwise similarity (\cite[eq.~\emph{unital
     Since $z_{j,l}^{m_j}=1$ with $m_j>0$ and $|\xi_j|=1$, taking
     absolute values gives $|\mu_{j,l}|=|\nu_{\pi(j),\tau_j(l)}|$, and the
     hypothesis $|\nu_{\pi(j),\tau_j(l)}|=1$ gives $|\mu_{j,l}|=1$.
+\end{proof}
+
+\begin{definition}[Irreducible form~II block]
+    \label{def:irreducible_form_ii_block}
+    \lean{MPSTensor.IsIrreducibleFormIIBlock,
+        MPSTensor.IsIrreducibleFormIIBlock.bondDim_ne_zero}
+    \leanok
+    \uses{def:irreducible_tensor,def:left_canonical_tensor}
+    A tensor block $A=\{A^i\}_i$ of bond dimension $D$ is in
+    \emph{irreducible form~II} (\cite[lines~320--332]{DeLasCuevas2017Irreducible})
+    if it is irreducible, left-canonical ($\sum_i (A^i)^\dagger A^i=\Id_D$),
+    and its transfer map $\E_A$ admits a diagonal positive-definite fixed
+    point $\rho\in\MD$ of trace one:
+    \begin{align}
+        \rho>0,\qquad
+        \rho\text{ diagonal},\qquad
+        \tr(\rho)=1,\qquad
+        \E_A(\rho)=\rho.
+        \notag
+    \end{align}
+    The trace condition $\tr(\rho)=1$ forces $D>0$.
+\end{definition}
+
+\begin{lemma}[Periodicity and unique diagonal fixed point in irreducible form~II]
+    \label{lem:irreducible_form_ii_block_properties}
+    \lean{MPSTensor.IsIrreducibleFormIIBlock.exists_isPeriodic,
+        MPSTensor.IsIrreducibleFormIIBlock.exists_unique_diagonal_fixedPoint}
+    \leanok
+    \uses{def:irreducible_form_ii_block,def:periodic_tensor}
+    Every irreducible form~II block $A$ of bond dimension $D$ is $m$-periodic
+    for some positive integer $m$, and there exist strictly positive real
+    numbers $\lambda_0,\ldots,\lambda_{D-1}>0$ with $\sum_{a=0}^{D-1}\lambda_a=1$
+    such that $\Lambda=\diag(\lambda_0,\ldots,\lambda_{D-1})$ is the unique
+    positive-semidefinite trace-one fixed point of $\E_A$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:irreducible_left_canonical_periodic,thm:psd_fp_unique_irred}
+    Since $D>0$, Lemma~\ref{thm:irreducible_left_canonical_periodic} gives a
+    positive period $m$ making $A$ an $m$-periodic tensor. Let $\rho$ be the
+    diagonal positive-definite trace-one fixed point of $\E_A$. Because
+    $\rho$ is diagonal and positive definite, its diagonal entries
+    $\lambda_a=\rho_{aa}$ are strictly positive real numbers with
+    $\rho=\diag(\lambda_0,\ldots,\lambda_{D-1})$ and
+    $\sum_{a=0}^{D-1}\lambda_a=\tr(\rho)=1$. If $\sigma\ge 0$ satisfies
+    $\tr(\sigma)=1$ and $\E_A(\sigma)=\sigma$, then
+    Theorem~\ref{thm:psd_fp_unique_irred} gives $\sigma=c\rho$ for some
+    $c\in\C$; taking traces yields $1=\tr(\sigma)=c\tr(\rho)=c$, hence
+    $\sigma=\rho$.
+\end{proof}
+
+\begin{definition}[Irreducible form~II sector decomposition]
+    \label{def:irreducible_form_ii_sector}
+    \lean{MPSTensor.SectorDecomposition.IsIrreducibleFormII}
+    \leanok
+    \uses{def:irreducible_form_ii_block,def:sector_weight_data}
+    A multiplicity-bearing decomposition
+    $P^i=\bigoplus_{j\in J}(R_j\otimes A_j^i)$ with nonzero diagonal
+    multiplicity entries is in \emph{irreducible form~II}
+    (\cite[eq.~\emph{bdnr} and lines~320--332]{DeLasCuevas2017Irreducible})
+    if every basis block $A_j$ is an irreducible form~II block and distinct
+    basis blocks $A_j,A_{j'}$ ($j\ne j'$) are not repeated.
+\end{definition}
+
+\begin{lemma}[Unitary diagonalization to irreducible form~II]
+    \label{lem:unitary_diagonalization_irreducible_form_ii}
+    \lean{MPSTensor.exists_unitary_isIrreducibleFormIIBlock,
+        MPSTensor.IsPeriodic.exists_unitary_isIrreducibleFormIIBlock}
+    \leanok
+    \uses{def:irreducible_form_ii_block,def:periodic_tensor}
+    Let $A$ be an irreducible left-canonical tensor of bond dimension $D>0$.
+    There exists a unitary matrix $U\in\MN{D}$ such that the conjugated tensor
+    \begin{align}
+        A'^i & =U^\dagger A^iU
+        \label{eq:pft_form_ii_unitary_conj}
+    \end{align}
+    is in irreducible form~II, has the same matrix-product vectors as $A$ at
+    every length, and satisfies
+    $\spec_{\mathrm{per}}(\E_{A'})=\spec_{\mathrm{per}}(\E_A)$.
+    In particular, if $A$ is $m$-periodic, then $A'$ is $m$-periodic in
+    irreducible form~II (\cite[lines~322--332]{DeLasCuevas2017Irreducible}).
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:form_II,lem:peripheral_spectrum_similarity}
+    Lemma~\ref{thm:form_II} diagonalizes a positive-definite fixed point
+    $\rho=U\Lambda_0U^\dagger$ of $\E_A$ by a unitary matrix $U$, yielding a
+    left-canonical tensor $A'$ given by (\ref{eq:pft_form_ii_unitary_conj})
+    and a diagonal positive-definite matrix $\Lambda_0$ with
+    \begin{align}
+        \E_{A'}(\Lambda_0)
+        =U^\dagger\E_A(U\Lambda_0U^\dagger)U
+        =U^\dagger\rho U
+        =\Lambda_0.
+        \notag
+    \end{align}
+    Since $D>0$ and $\Lambda_0>0$, one has $\tr(\Lambda_0)>0$. Rescaling
+    $\Lambda=\tr(\Lambda_0)^{-1}\Lambda_0$ gives a diagonal positive-definite
+    fixed point of $\E_{A'}$ with $\tr(\Lambda)=1$, writing
+    $\Lambda=\diag(\lambda_0,\ldots,\lambda_{D-1})$ with $\lambda_a>0$ and
+    $\sum_a\lambda_a=1$. Because (\ref{eq:pft_form_ii_unitary_conj}) is a
+    unitary similarity, $\E_{A'}$ is similar to $\E_A$, preserving
+    irreducibility, the peripheral spectrum
+    (Lemma~\ref{lem:peripheral_spectrum_similarity}), and the matrix-product
+    vectors.
+\end{proof}
+
+\begin{lemma}[Blockwise reduction of sector decompositions to irreducible form~II]
+    \label{lem:sector_replace_irreducible_form_ii}
+    \lean{MPSTensor.SectorDecomposition.exists_unitary_isIrreducibleFormII_replaceBasis,
+        MPSTensor.SectorDecomposition.exists_gaugeEquiv_isIrreducibleFormII_replaceBasis}
+    \leanok
+    \uses{def:irreducible_form_ii_sector,def:periodic_tensor,def:periodic_sector_basis_replacement}
+    Let $P^i=\bigoplus_{j\in J}(R_j\otimes A_j^i)$ be a sector decomposition
+    with pairwise non-repeated basis blocks.
+    \begin{enumerate}
+        \item If each $A_j$ is left-canonical and $m_j$-periodic, then there
+              exist irreducible form~II blocks $B_j$ of periods $m_j$,
+              unitarily similar to $A_j$, such that the replaced decomposition
+              $Q^i=\bigoplus_{j\in J}(R_j\otimes B_j^i)$ is in irreducible
+              form~II and there is a unitary matrix $W$ with
+              $Q^i=WP^iW^\dagger$ for every physical index~$i$.
+        \item If each $A_j$ is irreducible with transfer spectral radius one,
+              then there exist irreducible form~II blocks $B_j$, similar to
+              $A_j$, such that $Q^i=\bigoplus_{j\in J}(R_j\otimes B_j^i)$ is
+              in irreducible form~II and $Q$ is similar to $P$ by a
+              block-diagonal invertible matrix
+              (\cite[lines~313--332]{DeLasCuevas2017Irreducible}).
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:unitary_diagonalization_irreducible_form_ii,lem:tensor_from_blocks_globalGauge_conj,thm:spectral_periodic_period_existence,thm:spectral_periodic_sector_normalization}
+    For (1), Lemma~\ref{lem:unitary_diagonalization_irreducible_form_ii}
+    produces unitaries $U_j$ such that $B_j^i=U_j^\dagger A_j^iU_j$ is an
+    $m_j$-periodic irreducible form~II block. Because pure similarities
+    compose with repeated-block relations, distinct $B_j$ remain
+    non-repeated. Assembling the block-diagonal unitary
+    $W=\bigoplus_{j\in J}(\Id_{r_j}\otimes U_j^\dagger)$ by
+    Lemma~\ref{lem:tensor_from_blocks_globalGauge_conj} gives
+    $Q^i=WP^iW^\dagger$ and preserves all matrix-product vectors. For (2),
+    Lemma~\ref{thm:spectral_periodic_period_existence} derives the block
+    periods, Lemma~\ref{thm:spectral_periodic_sector_normalization} puts the
+    basis into left-canonical periodic form by a block-diagonal similarity,
+    and (1) completes the passage to irreducible form~II.
+\end{proof}
+
+\begin{theorem}[Irreducible form~II for an arbitrary tensor]
+    \label{thm:arbitrary_irreducible_form_ii}
+    \lean{MPSTensor.exists_isIrreducibleFormII_sectorDecomposition}
+    \leanok
+    \uses{def:irreducible_form_ii_sector,def:same_mpv2_pos}
+    Every MPS tensor $A$ of bond dimension $D$ admits a sector decomposition
+    $P$ in irreducible form~II whose total bond dimension satisfies
+    $D_P\le D$ and such that $\mc{V}^+(A)=\mc{V}^+(P)$.
+    This formalizes \cite[Proposition~2.1, lines~266--271, and irreducible
+        form~II, lines~320--332]{DeLasCuevas2017Irreducible} without blocking
+    physical sites.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:periodic_positive_decomposition,thm:periodic_grouped_unitary,lem:sector_replace_irreducible_form_ii}
+    Lemma~\ref{thm:periodic_positive_decomposition} produces left-canonical
+    periodic blocks $A_k$ of bond dimensions $D_k$ and weights $\mu_k>0$ with
+    $\sum_kD_k\le D$ and $\mc{V}^+(A)=\mc{V}^+\bigl(\bigoplus_k\mu_kA_k\bigr)$.
+    Lemma~\ref{thm:periodic_grouped_unitary} groups repeated phase classes
+    unitarily into a non-repeated left-canonical periodic sector decomposition
+    $P_0$ of total bond dimension $\sum_kD_k\le D$ with
+    $\mc{V}^+(A)=\mc{V}^+(P_0)$. Applying
+    Lemma~\ref{lem:sector_replace_irreducible_form_ii}(1) replaces each basis
+    block unitarily by an irreducible form~II block while preserving the
+    total bond dimension and every positive-length matrix-product vector.
+\end{proof}
+
+\begin{definition}[Unitary similarity carrying a prescribed scalar]
+    \label{def:unitary_scalar_gauge_equiv}
+    \lean{MPSTensor.UnitaryScalarGaugeEquiv}
+    \leanok
+    \uses{def:mps_tensor}
+    For a scalar $\zeta$, two tensors $A$ and $B$ are \emph{unitarily similar
+        carrying $\zeta$} if they have the same bond dimension $D$ and there is
+    a unitary matrix $U\in\MN{D}$ with
+    \begin{align}
+        A^i & =\zeta\,UB^iU^\dagger
+        \notag
+    \end{align}
+    for every physical index~$i$
+    (\cite[lines~332 and~625]{DeLasCuevas2017Irreducible}).
+\end{definition}
+
+\begin{theorem}[Unitary proportional Fundamental Theorem for trace-preserving and irreducible form~II tensors]
+    \label{thm:periodic_ft_proportional_unitary}
+    \lean{MPSTensor.fundamentalTheorem_periodic_proportional_leftCanonical,
+        MPSTensor.fundamentalTheorem_periodic_proportional_isIrreducibleFormII}
+    \leanok
+    \uses{def:irreducible_form_ii_sector,def:unitary_scalar_gauge_equiv,def:nonzero_proportional_mpv,def:periodic_tensor}
+    Let $P^i=\bigoplus_{j\in J}(R_j\otimes A_j^i)$ and
+    $Q^i=\bigoplus_{k\in K}(S_k\otimes B_k^i)$ be pairwise non-repeated sector
+    decompositions whose basis blocks are irreducible and left-canonical of
+    positive bond dimension (in particular, when $P$ and $Q$ are in
+    irreducible form~II). Suppose that for every $N\ge 1$, the vectors
+    $\ket{V^{(N)}(P)}$ and $\ket{V^{(N)}(Q)}$ are nonzero-proportional.
+    Then the blocks carry derived periods $m_j$ and $n_k$, $|J|=|K|$, and
+    there exist a bijection $\pi\colon J\to K$, unit-modulus scalars $\xi_j$,
+    and unitary matrices $U_j$ such that $m_j=n_{\pi(j)}$ and
+    \begin{align}
+        A_j^i & =\xi_jU_jB_{\pi(j)}^iU_j^\dagger
+        \notag
+    \end{align}
+    for every $j\in J$ and every physical index~$i$. This formalizes the
+    unitary strengthening of
+    \cite[Theorem~3.4, lines~613--625]{DeLasCuevas2017Irreducible}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:irreducible_left_canonical_periodic,thm:periodic_ft_proportional_supplied_periods,thm:periodic_phase_class_unitary_match}
+    Lemma~\ref{thm:irreducible_left_canonical_periodic} equips every basis
+    block with its period $m_j$ or $n_k$.
+    Corollary~\ref{thm:periodic_ft_proportional_supplied_periods} produces the
+    bijection $\pi\colon J\to K$ with $m_j=n_{\pi(j)}$ and repeated-block
+    relations between $A_j$ and $B_{\pi(j)}$. Since both blocks are
+    left-canonical and periodic,
+    Lemma~\ref{thm:periodic_phase_class_unitary_match} upgrades each
+    intertwiner to a unitary matrix $U_j$ with unit-modulus phase $\xi_j$.
+\end{proof}
+
+\begin{theorem}[Unitary equal-case Fundamental Theorem in irreducible form~II]
+    \label{thm:periodic_ft_equal_case_form_ii}
+    \lean{MPSTensor.fundamentalTheorem_periodic_equalCase_isIrreducibleFormII}
+    \leanok
+    \uses{def:irreducible_form_ii_sector,def:unitary_scalar_gauge_equiv,def:same_mpv2_pos,def:periodic_tensor}
+    Let $P^i=\bigoplus_{j\in J}(R_j\otimes A_j^i)$ and
+    $Q^i=\bigoplus_{k\in K}(S_k\otimes B_k^i)$ be sector decompositions in
+    irreducible form~II with $\mc{V}^+(P)=\mc{V}^+(Q)$. Then the basis blocks
+    carry derived periods $m_j$ and $n_k$, $P$ and $Q$ have the same total
+    bond dimension, and there exist a bijection $\pi\colon J\to K$,
+    unit-modulus scalars $\xi_j$, unitary matrices $U_j$, copy reorderings
+    $T_j$, and diagonal matrices $Z_j$ such that for every $j\in J$,
+    \begin{align}
+        m_j                      & =n_{\pi(j)}, \notag                      \\
+        A_j^i                    & =\xi_jU_jB_{\pi(j)}^iU_j^\dagger, \notag \\
+        Z_j^{m_j}                & =\Id_{r_j}, \notag                       \\
+        Z_j\left(\xi_jR_j\right) & =T_jS_{\pi(j)}T_j^\dagger. \notag
+    \end{align}
+    Setting $Z=\bigoplus_{j\in J}Z_j\otimes\Id_{D_j}$ yields
+    $Z^{\lcm_j m_j}=\Id$, $[P^i,Z]=0$, $\mc{V}^+(P)=\mc{V}^+(ZP)$, and a
+    unitary matrix $Y$ ($YY^\dagger=\Id$, $Y^\dagger Y=\Id$) satisfying
+    $ZP^i=YQ^iY^\dagger$ for every physical index~$i$
+    (\cite[Theorem~3.8, lines~643--693, and line~332]{DeLasCuevas2017Irreducible}).
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:irreducible_form_ii_block_properties,thm:periodic_ft_equal_case_trace_preserving,lem:left_canonical_irreducible_same_phase_unitary_gauge}
+    Lemma~\ref{lem:irreducible_form_ii_block_properties} derives the periods
+    $m_j$ and $n_k$. Applying
+    Theorem~\ref{thm:periodic_ft_equal_case_trace_preserving} produces $\pi$,
+    $\xi_j$, $Z_j$, $T_j$, the global $Z$, the global unitary $Y$, and
+    invertible blockwise similarities carrying $\xi_j$. Applying
+    Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge} to
+    each matched left-canonical irreducible pair replaces each blockwise
+    similarity by a unitary $U_j$ without changing $\xi_j$, and summing the
+    matched block dimensions equates the total bond dimensions of $P$ and $Q$.
+\end{proof}
+
+\begin{corollary}[Proportional and equal-case Fundamental Theorems for arbitrary tensors]
+    \label{cor:periodic_ft_arbitrary}
+    \lean{MPSTensor.fundamentalTheorem_periodic_proportional_arbitrary,
+        MPSTensor.fundamentalTheorem_periodic_equalCase_arbitrary}
+    \leanok
+    \uses{def:irreducible_form_ii_sector,def:unitary_scalar_gauge_equiv,def:nonzero_proportional_mpv,def:same_mpv2_pos}
+    Let $A$ and $B$ be arbitrary MPS tensors of bond dimensions $D_1$ and
+    $D_2$.
+    \begin{enumerate}
+        \item If $\ket{V^{(N)}(A)}$ and $\ket{V^{(N)}(B)}$ are
+              nonzero-proportional at every positive length $N$, then there
+              exist irreducible form~II sector decompositions $P$ and $Q$ with
+              $D_P\le D_1$, $D_Q\le D_2$, $\mc{V}^+(A)=\mc{V}^+(P)$, and
+              $\mc{V}^+(B)=\mc{V}^+(Q)$ satisfying the unitary blockwise
+              matching of Theorem~\ref{thm:periodic_ft_proportional_unitary}.
+        \item If $\mc{V}^+(A)=\mc{V}^+(B)$, then $P$ and $Q$ satisfy the full
+              unitary equal-case classification of
+              Theorem~\ref{thm:periodic_ft_equal_case_form_ii}, including
+              $D_P=D_Q$ and the global unitary intertwining
+              $ZP^i=YQ^iY^\dagger$.
+    \end{enumerate}
+    This combines Proposition~2.1 with Theorems~3.4 and~3.8 of
+    \cite{DeLasCuevas2017Irreducible}.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:arbitrary_irreducible_form_ii,thm:periodic_ft_proportional_unitary,thm:periodic_ft_equal_case_form_ii}
+    Theorem~\ref{thm:arbitrary_irreducible_form_ii} produces irreducible
+    form~II sector decompositions $P$ and $Q$ with $D_P\le D_1$, $D_Q\le D_2$,
+    $\mc{V}^+(A)=\mc{V}^+(P)$, and $\mc{V}^+(B)=\mc{V}^+(Q)$. Positive-length
+    proportionality (respectively equality) transports from $(A,B)$ to
+    $(P,Q)$, and Theorem~\ref{thm:periodic_ft_proportional_unitary}
+    (respectively Theorem~\ref{thm:periodic_ft_equal_case_form_ii}) applies.
 \end{proof}

@@ -11,6 +11,7 @@ Authors: TNLean contributors
 import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
 import TNLean.MPS.FundamentalTheorem.Periodic.EqualCaseCanonical
 import TNLean.MPS.FundamentalTheorem.Periodic.EqualCaseGlobal
+import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
 import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
 import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
 import TNLean.MPS.FundamentalTheorem.Periodic.ProportionalOverlap
