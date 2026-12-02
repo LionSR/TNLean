@@ -62,8 +62,10 @@ $\{|00\rangle,|01\rangle,|10\rangle,|11\rangle\}$, take
 \begin{align}
     H    & =\operatorname{diag}(0,1,1,1),
     \label{eq:alvv16_ffg_example_data}    \\
-    \psi & =|00\rangle,                   \\
+    \psi & =|00\rangle,
+    \label{eq:alvv16_ffg_example_psi}     \\
     v    & =\sqrt{\frac{99}{100}}\,|00\rangle+\frac{1}{10}|01\rangle.
+    \label{eq:alvv16_ffg_example_v}
 \end{align}
 The vector $v$ is normalized, $H$ is the Hamiltonian of a frustration-free
 nearest-neighbour bond interaction whose unique bond term is a positive
@@ -79,6 +81,7 @@ satisfy
     \frac{9}{10} & <\sqrt{\frac{99}{100}}<1-\eta,
     \label{eq:alvv16_ffg_example_threshold} \\
     \frac{99}{100} & <1-\eta.
+    \label{eq:alvv16_ffg_example_f_threshold}
 \end{align}
 Thus the example lies before either the amplitude or squared-overlap accuracy
 threshold. Since $K=I-H=\operatorname{diag}(1,0,0,0)$ satisfies
@@ -89,6 +92,7 @@ At $f=99/100$ and $\gamma=B=1$, the two sides of~(\ref{eq:printed-gain}) are
     \frac{f}{1-\gamma(1-f)/B}         & =1,
     \label{eq:alvv16_ffg_example_sides}     \\
     f\left(1+\frac{\gamma}{2B}\right) & =\frac{99}{100}\cdot\frac{3}{2}=\frac{297}{200}>1.
+    \label{eq:alvv16_ffg_example_rhs}
 \end{align}
 All vectors and both coefficients in the displayed example are nonzero. The
 example refutes the intermediate gain estimate~(\ref{eq:printed-gain}); the
@@ -154,6 +158,7 @@ give the sufficient budgets
     \varepsilon_{\rm ref} & \le\frac{c^2\eta}{1024},
     \label{eq:alvv16_ffg_trim_budgets}               \\
     \xi\sqrt{mb}          & \le\frac{c\eta}{48},
+    \label{eq:alvv16_ffg_trim_xi_budget}
 \end{align}
 and the stable upper recurrence
 \begin{align}
