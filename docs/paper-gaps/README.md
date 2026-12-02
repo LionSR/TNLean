@@ -2429,12 +2429,17 @@ formalized.
 ### Ground-energy dependence of the LVV sampled projection
 
 [`lvv13_sampling_ground_energy.tex`](lvv13_sampling_ground_energy.tex)
-(false source claim, open) records that the sampling count of
+(false source claim, resolved) records that the sampling count of
 arXiv:1307.5143v1, Corollary 2.14, depends on the ground energy through the
-normalizing power, as the published Methods retain. The energy-dependent
-normalization, Corollary 2.14 and the cut-wise error reduction are formalized;
-the joint power-and-ground-projection sample, its all-cut operator Schmidt
-rank and the ground-line cut factors are not yet.
+normalizing power, as the published Methods retain. The commuting
+`(2 r + 1)`-qubit counterexample (zero local minima, ground energy `r / 2`,
+exact gap `1 / 8`, fractional-moment decay `α_p² ≤ 95 / 96`, and vanishing
+success probability for polynomial sample count and linear power), together
+with the explicit `n² Q^{2 ε₀ / Δ}` single-family simultaneous approximation,
+all-cut operator Schmidt rank `ℓ q^{2 u}` under strict multiplicity `< u`, and
+ground-line cut-factor selection quantified before every normalized ground
+vector, are formalized in
+`TNLean/MPS/AreaLaw/GroundStateAlgorithm/ApproximateProjector/SampledGroundEnergyCounterexample.lean`.
 
 ### The ALVV merge tree for a unique frustration-free ground state
 

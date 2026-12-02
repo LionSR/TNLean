@@ -14,5 +14,6 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.PowerProject
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.RationalSampledErrorReduction
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledFactors
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledGroundEnergyCounterexample
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjectorPolynomial

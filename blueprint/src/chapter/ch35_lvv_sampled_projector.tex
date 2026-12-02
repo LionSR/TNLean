@@ -230,3 +230,284 @@ $C=(1-\varepsilon_0/n)^{-1}$.
     so $C^m\le n\exp\bigl((\varepsilon_0/\Delta)\log(1/\eta)\bigr)
         =n\eta^{-\varepsilon_0/\Delta}$.
 \end{proof}
+
+\subsection{Ground-energy obstruction for the uniform sampler}
+\label{sec:lvv_sampled_counterexample}
+
+The following family of commuting chains refutes the energy-independent
+polynomial sample bound claimed in~\cite[lines 626--649]{Landau2015Polynomial}
+for the normalized uniform sampler~(\ref{eq:lvv_sampled_projector}), confirming
+that the ground-energy dependence retained in~\cite{Landau2015Published} is
+unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
+
+\begin{definition}[Commuting qubit chain with zero local minima]
+    \label{def:lvv_counterexample_chain}
+    \lean{TNLean.MPS.AreaLaw.siteNumberOp,
+        TNLean.MPS.AreaLaw.counterexampleBondEnergy,
+        TNLean.MPS.AreaLaw.counterexampleInteraction,
+        TNLean.MPS.AreaLaw.counterexampleGroundVector,
+        TNLean.MPS.AreaLaw.counterexampleOddCount,
+        TNLean.MPS.AreaLaw.counterexampleOddRate,
+        TNLean.MPS.AreaLaw.counterexampleWordEigenvalue,
+        TNLean.MPS.AreaLaw.counterexampleDecayFactor}
+    \leanok
+    \uses{def:chain_model,def:lvv_sampled_projector,lem:lvv_ground_energy_range}
+    For an integer $r\ge0$, consider a chain of $n=2r+1$ qubits ($q=2$) with
+    $0$-based site labels $0,\ldots,2r$ and number operators
+    $N_s=|1\rangle\langle1|_s$. On the $2r$ nearest-neighbour bonds
+    $i\in\{0,\ldots,2r-1\}$, define diagonal bond operators by
+    \begin{align}
+        H_{2j}   & =\frac{1}{8}N_{2j}+\frac{3}{4}N_{2j+1},
+        \label{eq:lvv_counterexample_even}                      \\
+        H_{2j+1} & =\frac{1}{2}(I-N_{2j+1})+\frac{1}{8}N_{2j+2}
+        \label{eq:lvv_counterexample_odd}
+    \end{align}
+    for $0\le j<r$. Put $\Gamma=|0\cdots0\rangle$. For a word $w$ of length $m$
+    in the alphabet $\{0,\ldots,2r\}$ (where the even letter $2r$ denotes the
+    identity padding letter), let $B(w)$ be the number of odd entries of $w$,
+    set $p=r/(2r+1)$, define the scalar
+    \begin{align}
+        Z(w)=C^m 2^{-B(w)}
+        \label{eq:lvv_counterexample_word_eig}
+    \end{align}
+    with $C=(1-(r/2)/(2r+1))^{-1}$, and for $p<2$ define
+    \begin{align}
+        \alpha_p=\frac{1-p+p/\sqrt{2}}{\sqrt{1-p/2}}.
+        \label{eq:lvv_counterexample_alpha}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Spectral data of the commuting counterexample]
+    \label{lem:lvv_counterexample_spectrum}
+    \lean{TNLean.MPS.AreaLaw.counterexampleInteraction_term_even,
+        TNLean.MPS.AreaLaw.counterexampleInteraction_term_odd,
+        TNLean.MPS.AreaLaw.counterexampleInteraction_term_posSemidef,
+        TNLean.MPS.AreaLaw.counterexampleInteraction_term_le_seven_eighths,
+        TNLean.MPS.AreaLaw.counterexampleInteraction_term_le_one,
+        TNLean.MPS.AreaLaw.counterexampleInteraction_term_commute,
+        TNLean.MPS.AreaLaw.minEigenvalue_counterexampleInteraction_term,
+        TNLean.MPS.AreaLaw.counterexampleInteraction_hamiltonian,
+        TNLean.MPS.AreaLaw.norm_counterexampleGroundVector,
+        TNLean.MPS.AreaLaw.groundSpace_counterexampleInteraction,
+        TNLean.MPS.AreaLaw.isGapped_counterexampleInteraction,
+        TNLean.MPS.AreaLaw.hasEigenvalue_counterexampleInteraction_firstExcited,
+        TNLean.MPS.AreaLaw.not_isGapped_counterexampleInteraction_of_lt}
+    \leanok
+    \uses{def:lvv_counterexample_chain}
+    For every $r\ge1$ and every bond $i\in\{0,\ldots,2r-1\}$, the bond operators
+    of Definition~\ref{def:lvv_counterexample_chain} commute pairwise, satisfy
+    $0\le H_i\le\frac{7}{8}I\le I$, and have minimum eigenvalue $0$. Their sum
+    is
+    \begin{align}
+        H=\frac{r}{2}I+\frac{1}{8}(N_0+N_{2r})+\frac{1}{4}\sum_{s=1}^{2r-1}N_s.
+        \label{eq:lvv_counterexample_hamiltonian}
+    \end{align}
+    The vector $\Gamma=|0\cdots0\rangle$ is a unit vector spanning the unique
+    ground space at energy $\varepsilon_0=r/2$, the Hamiltonian is gapped with
+    gap $\Delta=1/8$, the energy $r/2+1/8$ is an eigenvalue attained by flipping
+    qubit $0$, and no strictly larger gap $\Delta'>1/8$ holds.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Each $H_i$ is diagonal in the computational basis, so all terms commute. On
+    each computational basis string $\sigma$, the entries lie in $[0,7/8]$
+    because $1/8+3/4=7/8$ and $1/2+1/8=5/8$. Minimum eigenvalue $0$ is achieved
+    at $\sigma=0$ for even bonds and at the single-excitation configuration with
+    $\sigma_i=1$ for odd bonds. Induction on $r\ge1$ telescopes the adjacent
+    bond contributions at every interior site ($\frac{3}{4}-\frac{1}{2}=\frac{1}{4}$
+    on odd sites and $\frac{1}{8}+\frac{1}{8}=\frac{1}{4}$ on interior even
+    sites) to yield~(\ref{eq:lvv_counterexample_hamiltonian}). Every nonzero
+    basis string $\sigma$ has diagonal energy at least $r/2+1/8$, while
+    $\sigma=0$ has energy $r/2$ and flipping site $0$ achieves $r/2+1/8$
+    exactly.
+\end{proof}
+
+\begin{lemma}[Ground-state word moments and decay rate]
+    \label{lem:lvv_counterexample_moments}
+    \lean{TNLean.MPS.AreaLaw.powerNormalization_counterexample,
+        TNLean.MPS.AreaLaw.toEuclideanLin_scaledBondComplementWord_counterexampleGroundVector,
+        TNLean.MPS.AreaLaw.integral_counterexampleWordEigenvalue,
+        TNLean.MPS.AreaLaw.integral_sqrt_counterexampleWordEigenvalue,
+        TNLean.MPS.AreaLaw.counterexampleDecayFactor_sq_eq,
+        TNLean.MPS.AreaLaw.counterexampleDecayFactor_sq_le}
+    \leanok
+    \uses{def:lvv_counterexample_chain,lem:lvv_counterexample_spectrum}
+    For the chain of Definition~\ref{def:lvv_counterexample_chain},
+    $C=(1-p/2)^{-1}$, and every word $w$ of length $m$ satisfies
+    $C^m P_w\Gamma=Z(w)\Gamma$. Under the uniform distribution on
+    $\{0,\ldots,2r\}^m$,
+    \begin{align}
+        \mathbb E[Z]        & =1,          \\
+        \mathbb E[\sqrt{Z}] & =\alpha_p^m.
+    \end{align}
+    For every real $p<2$,
+    \begin{align}
+        \alpha_p^2=1-\frac{p(1-p)(1-1/\sqrt{2})^2}{1-p/2},
+    \end{align}
+    and for every $r\ge1$, $\alpha_p^2\le 95/96$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    On $\Gamma=|0\cdots0\rangle$, the letter $P_i=I-H_i$ has eigenvalue $1/2$
+    when $i$ is odd and $1$ when $i$ is even (including the padding letter
+    $i=2r$). Multiplying along $w$ gives $C^m P_w\Gamma=C^m 2^{-B(w)}\Gamma$.
+    Because the letters of $w$ are independent and uniform on $\{0,\ldots,2r\}$,
+    with $r$ odd letters and $r+1$ even letters, factoring the product over the
+    $m$ coordinates gives
+    $\mathbb E[Z]=\bigl(C(1-p+p/2)\bigr)^m=1$ and
+    $\mathbb E[\sqrt{Z}]=\bigl(\sqrt{C}(1-p+p/\sqrt{2})\bigr)^m=\alpha_p^m$.
+    Direct algebraic expansion of $\alpha_p^2$ yields the stated identity. When
+    $r\ge1$, $1/3\le p<1/2$, so $p(1-p)\ge1/6$, $1-1/\sqrt{2}\ge1/4$ (from
+    $\sqrt{2}\ge4/3$), and $0<1-p/2\le1$, which gives
+    $\alpha_p^2\le1-1/96=95/96$.
+\end{proof}
+
+\begin{theorem}[Non-concentration of the uniform sampled projector]
+    \label{thm:lvv_counterexample_sampling_failure}
+    \lean{TNLean.MPS.AreaLaw.measureReal_norm_sampledProjector_sub_le_counterexample,
+        TNLean.MPS.AreaLaw.measureReal_norm_sampledProjector_sub_powerProjector_le_counterexample,
+        TNLean.MPS.AreaLaw.measureReal_norm_sampledProjector_sub_groundProjection_le_counterexample,
+        TNLean.MPS.AreaLaw.tendsto_measureReal_norm_sampledProjector_sub_counterexample_zero}
+    \leanok
+    \uses{lem:lvv_counterexample_spectrum,lem:lvv_counterexample_moments,thm:lvv_power_projector_basic}
+    Let $r\ge1$, $\ell\ge1$, and $m\ge0$, and let $K$ be the sampled projector
+    at ground energy $\varepsilon_0=r/2$ for the interaction of
+    Definition~\ref{def:lvv_counterexample_chain}. For every operator $A_0$
+    satisfying $\langle\Gamma,A_0\Gamma\rangle=1$---in particular both for the
+    power operator $A_0=A$ and for the ground projection
+    $A_0=|\Gamma\rangle\langle\Gamma|$---
+    \begin{align}
+        \Pr\Bigl(\|K-A_0\|\le\frac{1}{2r+1}\Bigr)
+        \le\sqrt{2\ell}\left(\frac{95}{96}\right)^{m/2}.
+        \label{eq:lvv_counterexample_failure}
+    \end{align}
+    Consequently, for every fixed $C_0\in\mathbb R$, $c>0$, $d\in\mathbb N$,
+    positive sequence $\ell(r)\le C_0(2r+1)^d$, and linear power
+    $m(r)\ge c(2r+1)$, the probability on the left-hand side
+    of~(\ref{eq:lvv_counterexample_failure}) converges to $0$ as $r\to\infty$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    By Lemma~\ref{lem:lvv_counterexample_moments}, $K\Gamma=Y\Gamma$ where
+    $Y=\ell^{-1}\sum_{t=1}^\ell Z(I_t)$. Since $\|\Gamma\|=1$ and
+    $\langle\Gamma,A_0\Gamma\rangle=1$, Cauchy--Schwarz gives
+    $|Y-1|=|\langle\Gamma,(K-A_0)\Gamma\rangle|\le\|K-A_0\|$. Hence the event
+    $\|K-A_0\|\le1/(2r+1)\le1/2$ implies $Y\ge1/2$, so
+    $\sqrt{Y}\ge1/\sqrt{2}$. Subadditivity of the square root on nonnegative
+    terms gives $\sqrt{Y}\le\ell^{-1/2}\sum_{t=1}^\ell\sqrt{Z(I_t)}$, so
+    Lemma~\ref{lem:lvv_counterexample_moments} yields
+    $\mathbb E[\sqrt{Y}]\le\sqrt{\ell}\,\alpha_p^m$. Markov's inequality and
+    $\alpha_p\le(95/96)^{1/2}$ then give~(\ref{eq:lvv_counterexample_failure}).
+    Both $A$ (by Lemma~\ref{thm:lvv_power_projector_basic}) and
+    $|\Gamma\rangle\langle\Gamma|$ satisfy $\langle\Gamma,A_0\Gamma\rangle=1$.
+    Under polynomial $\ell(r)$ and linear $m(r)\ge c(2r+1)$, the upper bound is
+    dominated by a constant multiple of $(a(2r+1))^d e^{-a(2r+1)}$ with
+    $a=\frac{c}{2}\log(96/95)>0$, which tends to $0$ as $r\to\infty$.
+\end{proof}
+
+\subsection{Ground-line extensions with explicit energy dependence}
+\label{sec:lvv_sampled_ground_line}
+
+\begin{lemma}[Squared normalization and all-cut rank bound]
+    \label{lem:lvv_sampled_projector_all_cut_rank}
+    \lean{TNLean.MPS.AreaLaw.powerNormalization_pow_two_mul_ceil_le,
+        TNLean.MPS.AreaLaw.sampledProjectorEnergyWordCount,
+        TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_sampledProjector_le}
+    \leanok
+    \uses{lem:lvv_power_normalization_size,def:lvv_sampled_projector,thm:lvv_power_word_rank}
+    Suppose $0\le\varepsilon_0\le n-1$, $\Delta>0$, and $Q\ge1$, and set
+    $m=\lceil((n-\varepsilon_0)/\Delta)\log Q\rceil$. Then
+    \begin{align}
+        C^{2m}\le n^2 Q^{2\varepsilon_0/\Delta}.
+        \label{eq:lvv_squared_normalization}
+    \end{align}
+    Define the explicit positive sample count
+    \begin{align}
+        \ell_{\mathrm{en}}(q,n,\varepsilon_0,\Delta,Q)
+        =\Bigl\lceil 10\,n^2 Q^{2\varepsilon_0/\Delta}\,Q^2
+        \log(8q^n n^3)\Bigr\rceil+1.
+        \label{eq:lvv_energy_sample_count}
+    \end{align}
+    For any $q\ge1$ and any family of $\ell$ words $I_1,\ldots,I_\ell$ of length
+    $m$ in which every letter occurs strictly fewer than $u$ times in every
+    word, the sampled operator $K$ satisfies
+    \begin{align}
+        \operatorname{OSR}_k(K)\le\ell q^{2u}
+    \end{align}
+    across every chain cut $k\in\mathbb N$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Squaring the estimate $C^m\le n Q^{\varepsilon_0/\Delta}$ of
+    Lemma~\ref{lem:lvv_power_normalization_size} at $\eta=1/Q$ gives
+    (\ref{eq:lvv_squared_normalization}). For the all-cut rank bound, each word
+    $P_{I_t}$ has operator Schmidt rank at most $q^{2u}$ across every cut $k$
+    by Lemma~\ref{thm:lvv_power_word_rank} (since $Y_j(I_t)<u$ implies
+    $Y_j(I_t)\le u$). Scalar invariance and subadditivity of operator Schmidt
+    rank over the $\ell$ summands give $\operatorname{OSR}_k(K)\le\ell q^{2u}$.
+\end{proof}
+
+\begin{theorem}[Simultaneous ground-line approximation and cut-factor selection]
+    \label{thm:lvv_sampled_projector_ground_line}
+    \lean{TNLean.MPS.AreaLaw.exists_sampledProjector_joint_groundLine,
+        TNLean.MPS.AreaLaw.exists_sampled_errorReduction_groundLine}
+    \leanok
+    \uses{thm:lvv_sampled_projector,lem:lvv_sampled_projector_all_cut_rank,thm:lvv_sampled_cut_decomposition,lem:lvv_projection_error_reduction}
+    Let $H=\sum_{i=0}^{n-2}H_i$ be a nearest-neighbour interaction with
+    $0\le H_i\le I$ on a chain of $n\ge1$ sites of local dimension $q\ge1$,
+    gapped at energy $\varepsilon_0$ with gap $\Delta>0$ and one-dimensional
+    ground space $V_0$.
+    \begin{enumerate}
+        \item For every $Q\ge1$, set
+              $m=\lceil((n-\varepsilon_0)/\Delta)\log Q\rceil$,
+              $\ell=\ell_{\mathrm{en}}(q,n,\varepsilon_0,\Delta,Q)>0$, and
+              $u=\lceil 2m/n+2\log(4\ell n^4)\rceil+1$. There exists a single word
+              family $I=(I_1,\ldots,I_\ell)$ such that $\|K-A\|<1/Q$, every letter
+              occurs strictly fewer than $u$ times in every word,
+              $\operatorname{OSR}_k(K)\le\ell q^{2u}$ across every cut $k$, and for
+              every unit vector $\Omega\in V_0$,
+              \begin{align}
+                  \|A-|\Omega\rangle\langle\Omega|\| & \le\frac{1}{Q}, \\
+                  \|K-|\Omega\rangle\langle\Omega|\| & <\frac{2}{Q}.
+              \end{align}
+        \item For every $0<\delta\le1$, take $Q=8/\delta$, the resulting
+              $m,\ell,u$ as above, and $D=q^{2u}$. There exists a single word family
+              $I$ satisfying $\|K-A\|<\delta/8$, strict letter multiplicity below $u$,
+              and all-cut rank at most $\ell D$, such that at every cut $i\le n$
+              there exist $N\le\ell D$ left and right cut factors $A_j,B_j$ with
+              $K=\sum_{j=1}^N A_j\otimes B_j$ across cut $i$ and internal left-cut
+              operator Schmidt rank at most $D$ for every $A_j$, chosen before every
+              unit vector $\Omega\in V_0$ and every $(s,b,1/2)$-viable MPS family $S$:
+              for every such $\Omega$ and $S$,
+              $\|K-|\Omega\rangle\langle\Omega|\|<\delta/4$ and the error-reduction
+              set built from $(A_j)$ and $S$ is $(\ell Ds, D\max(1,b),\delta)$-viable
+              for $\Omega$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:lvv_power_threshold,lem:lvv_ground_energy_range}
+    Pick one unit vector $\Gamma$ spanning the one-dimensional ground space
+    $V_0$. Because $C^m\ge1$ and $1/Q\le1$, setting $R=C^m+1$ gives
+    $2R^2+2R(1/Q)/3\le 10C^{2m}\le 10n^2 Q^{2\varepsilon_0/\Delta}$ by
+    Lemma~\ref{lem:lvv_sampled_projector_all_cut_rank}, so $\ell$ satisfies the
+    threshold~(\ref{eq:lvv_sampled_parameters}) at $\eta=1/Q$. Thus
+    Lemma~\ref{thm:lvv_sampled_projector} produces a single word family $I$ with
+    $\|K-A\|<1/Q$ and every letter count at most $u-1$, hence strictly below
+    $u$. Lemma~\ref{lem:lvv_sampled_projector_all_cut_rank} gives the all-cut
+    rank bound $\ell q^{2u}$, and Lemma~\ref{thm:lvv_power_threshold} gives
+    $\|A-|\Gamma\rangle\langle\Gamma|\|\le1/Q$. Every unit vector $\Omega\in V_0$
+    differs from $\Gamma$ by a unit complex phase, so
+    $|\Omega\rangle\langle\Omega|=|\Gamma\rangle\langle\Gamma|$, yielding both
+    approximation bounds uniformly over $\Omega\in V_0$ by the triangle
+    inequality. For the second part, applying the first part at $Q=8/\delta\ge1$
+    and invoking Lemma~\ref{thm:lvv_sampled_cut_decomposition} produces the cut
+    factors $(A_j,B_j)$ independently of $\Omega$ and $S$;
+    Lemma~\ref{lem:lvv_projection_error_reduction} then yields the stated viable
+    family for every unit $\Omega\in V_0$ and every half-viable family $S$.
+\end{proof}

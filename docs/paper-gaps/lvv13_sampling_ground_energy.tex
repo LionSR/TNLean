@@ -10,13 +10,18 @@
 \date{October 29, 2026}
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 \section{The preprint and the published correction}
 
 The sampling construction in arXiv:1307.5143v1~\cite{Landau2015Polynomial},
 Section~2.3.1, Corollary~2.14 (\path{c:agsp}; \path{algo53.tex},
-lines~628--649), uses
+lines~628--649), acts on a chain of $n\ge1$ sites with local Hilbert-space
+dimension $q\ge1$ (written $d$ in the published Methods formula below),
+nearest-neighbour Hamiltonian $H=\sum_{i=1}^{n-1}H_i$ satisfying
+$0\le H_i\le I$ (with identity operator $I$), ground energy $\varepsilon_0$,
+and spectral gap $\varepsilon>0$. For an integer power $m\ge0$ and sample count
+$\ell\ge1$, it uses
 \begin{align}
     A   & =\bigl(C(I-H/n)\bigr)^m,                   \\
     C   & =(1-\varepsilon_0/n)^{-1},
@@ -25,12 +30,13 @@ lines~628--649), uses
     P_I & =\prod_{k=1}^{m}P_{i_k}.
     \label{eq:lvv_sampling_average}
 \end{align}
-Here $P_i=I-H_i$. There are $n-1$ physical interactions; the missing label is
-read as $P_n=I$. The word $I_j$ is uniform on $\{1,\ldots,n\}^m$. The proof asserts
-$C^{2m}=n^{O(1/\varepsilon)}$ for the power
-$m=\Theta((n/\varepsilon)\log(q(n)/c_\varepsilon))$ required by
-equation~\path{e:cutdown}. Its hypotheses impose no bound on
-$\varepsilon_0$ independent of $n$.
+Here $P_i=I-H_i$ for $1\le i\le n-1$, and the missing label is read as $P_n=I$;
+each word $I=(i_1,\ldots,i_m)$ (and each independent sample $I_j$) is uniform on
+$\{1,\ldots,n\}^m$. The proof asserts $C^{2m}=n^{O(1/\varepsilon)}$ for the
+power $m=\Theta((n/\varepsilon)\log(q(n)/c_\varepsilon))$ required by
+equation~\path{e:cutdown} (where $q(n)$ and $c_\varepsilon$ are the source's
+polynomial and gap-dependent accuracy parameters). Its hypotheses impose no
+bound on $\varepsilon_0$ independent of $n$.
 
 The published article~\cite{Landau2015Published}, Methods, states the
 complexity exponent as
@@ -97,7 +103,8 @@ Writing $t=1-1/\sqrt2$, direct expansion gives
 \end{align}
 Indeed $p(1-p)\ge1/6$, $t\ge1/4$, and $0<1-p/2\le1$.
 
-For $\ell\ge1$ sampled words, let
+For $\ell\ge1$ independent sampled words $I_1,\ldots,I_\ell$, let
+$Z_1,\ldots,Z_\ell$ be the corresponding copies of $Z$ and set
 $Y=\ell^{-1}\sum_{j=1}^{\ell}Z_j$, so $K\Gamma=Y\Gamma$.
 The inequality $\sqrt{\sum_jZ_j}\le\sum_j\sqrt{Z_j}$ and Markov's
 inequality imply
@@ -212,26 +219,94 @@ spatial-rank arguments.
 
 \section{The checked finite construction}
 
-The energy-dependent normalization and Corollary~2.14 are formalized in
-\path{TNLean/MPS/AreaLaw/GroundStateAlgorithm/ApproximateProjector/SampledProjector.lean}: at the
-logarithmic power, $C^m\le n(1/\eta)^{\varepsilon_0/\Delta}$, and the
-sampled operator approximates the power with simultaneously bounded letter
+Writing $\Delta=\varepsilon>0$ for the spectral gap, the energy-dependent
+normalization and Corollary~2.14 are formalized in
+\path{TNLean/MPS/AreaLaw/GroundStateAlgorithm/ApproximateProjector/SampledProjector.lean}:
+at the logarithmic power, $C^m\le n(1/\eta)^{\varepsilon_0/\Delta}$, and the
+sampled operator approximates the power $A$ with simultaneously bounded letter
 counts, for an explicit sample count. The deterministic error reduction in
-\path{TNLean/MPS/AreaLaw/GroundStateAlgorithm/ApproximateProjector/SampledCutDecomposition.lean} then supplies,
-at each cut, one family of at most $\ell q^{2\kappa}$ left factors, each of
-operator Schmidt rank at most $q^{2\kappa}$ at every internal left cut, chosen
-before the input viable family. The counts depend explicitly on the specified
-ground energy.
+\path{TNLean/MPS/AreaLaw/GroundStateAlgorithm/ApproximateProjector/SampledCutDecomposition.lean}
+then supplies, at each cut, one family of at most $\ell q^{2\kappa}$ left
+factors, each of operator Schmidt rank at most $q^{2\kappa}$ at every internal
+left cut, chosen before the input viable family. The counts depend explicitly on
+the specified ground energy.
 
-Three extensions are not yet formalized: a single word family for
-positive-contraction interactions whose normalized sum approximates both the
-power and the ground projection, with explicit positive sample count retaining
-the factor $n^2Q^{2\varepsilon_0/\varepsilon}$; the operator Schmidt rank
-bound $\ell q^{2u}$ for that sum across every chain cut when every letter count
-is strictly below $u$; and cut factors before every normalized vector in the
-unique ground line. The word length and count still specify the energy in
-advance, and the counterexample above has not been formalized. None of these
-results supplies an energy-independent polynomial count.
+Both the counterexample of Sections~2--3 and the remaining ground-line
+extensions are now formalized in
+\path{TNLean/MPS/AreaLaw/GroundStateAlgorithm/ApproximateProjector/SampledGroundEnergyCounterexample.lean}:
+\begin{enumerate}
+    \item \emph{Commuting $(2r+1)$-qubit counterexample.} Indexing sites by
+    $0,\ldots,2r$, bonds by $0,\ldots,2r-1$ (so even bond $2j$ and odd bond
+    $2j+1$ match $H_{2j+1}$ and $H_{2j+2}$ in~(\ref{eq:lvv_sampling_chain})),
+    and the identity padding letter by the even label $2r$, the module defines
+    the diagonal interaction (\leanid{counterexampleInteraction}) and proves
+    $0\le H_i\le (7/8)I\le I$, pairwise commutation, minimum eigenvalue $0$ for
+    every $H_i$, the total Hamiltonian~(\ref{eq:lvv_sampling_hamiltonian}),
+    unique ground vector $\Gamma=|0\rangle^{\otimes(2r+1)}$ at energy
+    $\varepsilon_0=r/2$, and exact spectral gap $\Delta=1/8$ attained by
+    flipping site $0$ (\leanid{counterexampleInteraction_term_posSemidef},
+    \leanid{counterexampleInteraction_term_le_seven_eighths},
+    \leanid{counterexampleInteraction_term_commute},
+    \leanid{minEigenvalue_counterexampleInteraction_term},
+    \leanid{counterexampleInteraction_hamiltonian},
+    \leanid{groundSpace_counterexampleInteraction},
+    \leanid{isGapped_counterexampleInteraction},
+    \leanid{hasEigenvalue_counterexampleInteraction_firstExcited},
+    \leanid{not_isGapped_counterexampleInteraction_of_lt}). For any word $w$ of
+    length $m$, it proves the ground-state word eigenvalue
+    $Z(w)=C^m 2^{-B(w)}$ with odd-letter count $B(w)$, the moments
+    $\mathbb E[Z]=1$ and $\mathbb E[\sqrt{Z}]=\alpha_p^m$, and the uniform decay
+    bound $\alpha_p^2\le 95/96$
+    (\leanid{toEuclideanLin_scaledBondComplementWord_counterexampleGroundVector},
+    \leanid{integral_counterexampleWordEigenvalue},
+    \leanid{integral_sqrt_counterexampleWordEigenvalue},
+    \leanid{counterexampleDecayFactor_sq_eq},
+    \leanid{counterexampleDecayFactor_sq_le}). Subadditivity of the square root
+    and Markov's inequality establish~(\ref{eq:lvv_sampling_failure}) for every
+    operator $A_0$ satisfying $\langle\Gamma,A_0\Gamma\rangle=1$---instantiated
+    to both $A$ and $|\Gamma\rangle\langle\Gamma|$---and prove convergence to
+    $0$ as $r\to\infty$ for every fixed polynomial bound on $\ell$ and linear
+    power $m\ge c(2r+1)$ with $c>0$
+    (\leanid{measureReal_norm_sampledProjector_sub_le_counterexample},
+    \leanid{measureReal_norm_sampledProjector_sub_powerProjector_le_counterexample},
+    \leanid{measureReal_norm_sampledProjector_sub_groundProjection_le_counterexample},
+    \leanid{tendsto_measureReal_norm_sampledProjector_sub_counterexample_zero}).
+
+    \item \emph{Single-family simultaneous approximation and all-cut rank.} Given
+    $Q\ge 1$, set $m=\lceil((n-\varepsilon_0)/\Delta)\log Q\rceil$. The
+    squared normalization estimate $C^{2m}\le n^2 Q^{2\varepsilon_0/\Delta}$ of
+    (\ref{eq:lvv_sampling_energy_dependence})
+    (\leanid{powerNormalization_pow_two_mul_ceil_le}) yields an explicit
+    positive sample count
+    $\ell=\lceil 10\,n^2 Q^{2\varepsilon_0/\Delta} Q^2\log(8q^n n^3)\rceil+1$
+    (\leanid{sampledProjectorEnergyWordCount}) retaining the factor
+    $n^2 Q^{2\varepsilon_0/\Delta}$. Whenever every letter count in every word
+    is strictly below an integer cap $u$, the sampled operator $K$ has operator
+    Schmidt rank at most $\ell q^{2u}$ across every chain cut
+    (\leanid{operatorSchmidtRank_cutOperator_sampledProjector_le}). For any
+    gapped positive-contraction chain with one-dimensional ground space,
+    \leanid{exists_sampledProjector_joint_groundLine} produces a single word
+    family achieving $\|K-A\|<1/Q$, strict letter multiplicity below
+    $u=\lceil 2m/n+2\log(4\ell n^4)\rceil+1$, all-cut operator Schmidt rank at
+    most $\ell q^{2u}$, and simultaneously
+    $\|A-|\Omega\rangle\langle\Omega|\|\le 1/Q$ and
+    $\|K-|\Omega\rangle\langle\Omega|\|<2/Q$ for every unit vector $\Omega$ in
+    the ground space.
+
+    \item \emph{Ground-line cut-factor selection.} For $0<\delta\le 1$, taking
+    $Q=8/\delta$ and $D=q^{2u}$,
+    \leanid{exists_sampled_errorReduction_groundLine} selects a single word
+    family and, at every cut, at most $\ell D$ left and right cut factors with
+    internal left-cut rank at most $D$ before quantifying over every unit vector
+    $\Omega$ in the one-dimensional ground space and every $(s,b,1/2)$-viable
+    MPS family $S$ (size at most $s$, bond dimension at most $b$, error $1/2$),
+    delivering $\|K-|\Omega\rangle\langle\Omega|\|<\delta/4$ and a
+    $\delta$-viable error-reduction family for $\Omega$ of size at most
+    $\ell D s$ and bond dimension at most $D\max(1,b)$.
+\end{enumerate}
+The word length and explicit sample count still specify the ground energy in
+advance, and none of these results supplies an energy-independent polynomial
+count.
 
 The separate Gaussian energy-mesh construction supplies successive
 polynomial viable families at fixed dimension, gap and the stated conservative
