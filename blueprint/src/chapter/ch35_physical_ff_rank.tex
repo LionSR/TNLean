@@ -125,7 +125,7 @@
         TNLean.MPS.AreaLaw.groundSpace_physicalFrustrationFreeTruncation_ffRankCounterexample,
         TNLean.MPS.AreaLaw.isGapped_physicalFrustrationFreeTruncation_ffRankCounterexample_iff}
     \leanok
-    \uses{def:physical_ff_rank_counterexample,def:physical_ff_regional_truncation}
+    \uses{def:physical_ff_rank_counterexample,def:physical_ff_regional_truncation,def:area_law_ground_entropy}
     For the eight-qubit interaction of
     Definition~\ref{def:physical_ff_rank_counterexample}, every bond term
     $h_i$ ($0\le i<7$) is a nonzero orthogonal projection of operator
@@ -140,7 +140,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:physical_ff_regional_kernel}
+    \uses{thm:physical_ff_regional_kernel,def:area_law_ground_entropy}
     The local two-qubit matrices $I-|00\rangle\langle00|$ and
     $|\psi^-\rangle\langle\psi^-|$ are nonzero orthogonal projections, so
     placing them on each bond $\{i,i+1\}$ produces a nonzero orthogonal
@@ -195,7 +195,7 @@
     \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalFrustrationFreeTruncation_ffRankCounterexample,
         TNLean.MPS.AreaLaw.exists_physicalFrustrationFreeTruncation_rank_gt_sq_add_two}
     \leanok
-    \uses{def:physical_ff_rank_counterexample,def:physical_ff_regional_truncation}
+    \uses{def:physical_ff_rank_counterexample,def:physical_ff_regional_truncation,def:area_law_ground_entropy}
     For the eight-qubit interaction of
     Definition~\ref{def:physical_ff_rank_counterexample} and region
     $J=[1,7)$, the regional truncated Hamiltonian satisfies across the
