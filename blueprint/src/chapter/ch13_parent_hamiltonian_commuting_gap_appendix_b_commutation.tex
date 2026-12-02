@@ -224,10 +224,18 @@
 
 \begin{lemma}[Appendix B coefficient-space analog of the Appendix D kernel datum]
     \label{thm:appendixB_definition_d2_coefficient_analogue}
-    \lean{MPSTensor.AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian}
+    \lean{MPSTensor.AppendixBStructuralData.isInjective,
+        MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction,
+        MPSTensor.AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian}
     \leanok
-    \uses{thm:appendixB_overlapping_two_site_commutation,thm:three_site_ground_space_adjacent_parent_kernels,lem:appendixB_qax_qxb_parent_interaction}
-    For an injective tensor $A$ with a fixed Appendix~B structural datum, let
+    \uses{thm:appendixB_overlapping_two_site_commutation,thm:three_site_ground_space_adjacent_parent_kernels,lem:appendixB_qax_qxb_parent_interaction,def:injective,def:overlapping_two_site_supports}
+    Let $A$ be a matrix product tensor over any finite physical alphabet
+    $\alpha$ admitting an Appendix~B structural decomposition
+    $A^i=X\Lambda U^iX^{-1}$ with invertible $X$, strictly positive diagonal
+    $\Lambda$, and pair-index isometry $U$. Then $A$ is one-site injective,
+    and its canonical two-site parent interaction $q_2(A)$ satisfies the
+    overlapping two-site commutation condition on $(\C^\alpha)^{\otimes 3}$.
+    In particular, setting
     \begin{align}
         \widehat K_{AXB}
          & =G_3(A),
@@ -240,7 +248,7 @@
         \notag
     \end{align}
     with the two copies of $q_2(A)$ lifted to the indicated faces of the
-    three-site coefficient space. Then
+    three-site coefficient space, gives
     \begin{align}
         [(\widehat Q_{AX})_{AX},(\widehat Q_{XB})_{XB}]
          & =0,
@@ -248,26 +256,34 @@
         \widehat K_{AXB}
          & =
         \ker((\widehat Q_{AX})_{AX})
-        \cap\ker((\widehat Q_{XB})_{XB}).
+        \cap\ker((\widehat Q_{XB})_{XB})
         \notag
     \end{align}
-    These are the coefficient-space analogs of the idempotence, commutation,
-    and kernel-intersection equations in
-    \cite[Definition~D.2]{Cirac2016MPDO_arXiv}. The hatted operators are not
-    identified here with the source projectors on
-    $\mathcal H_A\otimes\mathcal H_X$ and
-    $\mathcal H_X\otimes\mathcal H_B$. For a normal left-canonical RFP tensor,
-    injectivity follows from the RFP structural theorem and is not an
-    additional hypothesis.
+    unconditionally, without assuming injectivity separately. These are the
+    coefficient-space analogs of the idempotence, commutation, and
+    kernel-intersection equations in
+    \cite[Definition~D.2]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Idempotency and commutation are
-    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation}. The two
-    coefficient representatives are $q_2(A)$, and
-    Lemma~\ref{thm:three_site_ground_space_adjacent_parent_kernels} gives
-    the remaining kernel equation.
+    \uses{thm:appendixB_overlapping_two_site_commutation,thm:three_site_ground_space_adjacent_parent_kernels,lem:appendixB_qax_qxb_parent_interaction}
+    For any $M\in\MD$, setting $N=\Lambda^{-1}X^{-1}MX$ and
+    $c_i=\sum_{a,b}\overline{U^i_{a,b}}N_{a,b}$ yields
+    $\sum_i c_i U^i=N$ by pair-index orthonormality and hence
+    $\sum_i c_i A^i=X\Lambda N X^{-1}=M$, proving one-site injectivity of $A$.
+    Choosing a bijection $e\colon\Fin{|\alpha|}\to\alpha$ reindexes the
+    structural datum onto $\Fin{|\alpha|}$;
+    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation} and
+    Lemma~\ref{lem:appendixB_qax_qxb_parent_interaction} yield commutation of
+    the left and right pair lifts of $q_2$ on $\Fin{|\alpha|}$, and
+    conjugating back along the induced configuration isomorphism transports
+    overlapping two-site commutation of $q_2(A)$ to arbitrary finite $\alpha$.
+    By Lemma~\ref{lem:appendixB_qax_qxb_parent_interaction}, both coefficient
+    representatives equal $q_2(A)$, so overlapping commutation gives
+    idempotency and $[(\widehat Q_{AX})_{AX},(\widehat Q_{XB})_{XB}]=0$, while
+    Lemma~\ref{thm:three_site_ground_space_adjacent_parent_kernels} applied to
+    one-site injectivity yields the kernel-intersection equation.
     % Source-scope note: this Appendix D corollary is not the argument printed
     % for RFP => NNCPH.  The proof at source lines 1305--1307 instead refers
     % directly to the structural characterization.
@@ -643,10 +659,7 @@
 
 \begin{theorem}[Tripartite commuting parent Hamiltonian and decorrelation for Appendix B and RFP tensors]
     \label{thm:appendixB_rfp_tripartite_commuting_parent_decorrelation}
-    \lean{MPSTensor.AppendixBStructuralData.isInjective,
-        MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction,
-        MPSTensor.AppendixBStructuralData.hasCommutingParentHamiltonian,
-        MPSTensor.AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian_of_tripartite,
+    \lean{MPSTensor.AppendixBStructuralData.hasCommutingParentHamiltonian,
         MPSTensor.AppendixBStructuralData.isDecorrelated,
         MPSTensor.AppendixBStructuralData.isObservableDecorrelated_finThreeArrowEquiv,
         MPSTensor.AppendixBStructuralData.inner_mpv_placeAt_zero_two_eq_zero,
@@ -656,17 +669,14 @@
         MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_rfp,
         MPSTensor.isObservableDecorrelated_finThreeArrowEquiv_threeSiteGroundSpaceProjection_of_rfp}
     \leanok
-    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,thm:appendixB_overlapping_two_site_commutation,lem:appendixB_d2_projectors_identified_with_representatives,thm:tripartite_parent_iff_decorrelated}
+    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,thm:appendixB_definition_d2_coefficient_analogue,thm:tripartite_parent_iff_decorrelated}
     Let $A$ be a matrix product tensor over any finite physical alphabet
     $\alpha$ admitting an Appendix~B structural decomposition
     $A^i=X\Lambda U^iX^{-1}$ with invertible $X$, strictly positive diagonal
-    $\Lambda$, and pair-index isometry $U$. Then $A$ is one-site injective,
-    $(h_{AX},h_{XB})$ forms an explicit self-adjoint tripartite commuting
-    parent Hamiltonian for $P_{G_3(A)}$ discharging the projector
-    identification in
-    Lemma~\ref{lem:appendixB_d2_projectors_identified_with_representatives},
-    and the outer sites $\{0\}$ and $\{2\}$ are decorrelated in $P_{G_3(A)}$ in
-    both complex-linear and observable form, so that
+    $\Lambda$, and pair-index isometry $U$. Then $(h_{AX},h_{XB})$ forms an
+    explicit self-adjoint tripartite commuting parent Hamiltonian for
+    $P_{G_3(A)}$, and the outer sites $\{0\}$ and $\{2\}$ are decorrelated in
+    $P_{G_3(A)}$ in both complex-linear and observable form, so that
     \begin{align}
         \braket{V^{(3)}(A)}{(O_0\otimes\Id\otimes\Id)(\Id-P_{G_3(A)})
             (\Id\otimes\Id\otimes O_2)V^{(3)}(A)}
@@ -683,22 +693,16 @@
 
 \begin{proof}
     \leanok
-    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,thm:appendixB_overlapping_two_site_commutation,lem:appendixB_d2_projectors_identified_with_representatives,thm:tripartite_parent_iff_decorrelated}
-    For any $M\in\MD$, setting $N=\Lambda^{-1}X^{-1}MX$ and
-    $c_i=\sum_{a,b}\overline{U^i_{a,b}}N_{a,b}$ yields
-    $\sum_i c_i U^i=N$ by pair-index orthonormality and hence
-    $\sum_i c_i A^i=X\Lambda N X^{-1}=M$, proving one-site injectivity of $A$.
-    Identifying $\alpha$ with $\Fin{|\alpha|}$ transports
-    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation} to arbitrary
-    finite $\alpha$, giving $[h_{AX},h_{XB}]=0$.
+    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,thm:appendixB_definition_d2_coefficient_analogue,thm:tripartite_parent_iff_decorrelated}
+    By Lemma~\ref{thm:appendixB_definition_d2_coefficient_analogue}, $A$ is
+    one-site injective and $q_2(A)$ satisfies overlapping two-site commutation
+    on $(\C^\alpha)^{\otimes 3}$.
     Lemma~\ref{lem:three_site_tripartite_commuting_parent_decorrelation} then
     constructs the explicit self-adjoint tripartite commuting parent
-    Hamiltonian for $P_{G_3(A)}$, identifies the two local terms with
-    $\widehat Q_{AX}=\widehat Q_{XB}=q_2(A)$ to discharge
-    Lemma~\ref{lem:appendixB_d2_projectors_identified_with_representatives},
-    and applies Theorem~\ref{thm:tripartite_parent_iff_decorrelated} to
-    establish complex-linear and observable decorrelation of $\{0\}$ and
-    $\{2\}$ in $P_{G_3(A)}$ and in $\ket{V^{(3)}(A)}\in G_3(A)$. For a normal
+    Hamiltonian for $P_{G_3(A)}$ and applies
+    Theorem~\ref{thm:tripartite_parent_iff_decorrelated} to establish
+    complex-linear and observable decorrelation of $\{0\}$ and $\{2\}$ in
+    $P_{G_3(A)}$ and in $\ket{V^{(3)}(A)}\in G_3(A)$. For a normal
     left-canonical renormalization fixed-point tensor, the Appendix~B
     structural theorem supplies this decomposition directly. For an arbitrary
     normal renormalization fixed-point tensor $A$, passing to its

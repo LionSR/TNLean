@@ -228,17 +228,19 @@ theorem: \leanid{MPSTensor.groundSpace_three_eq_adjacent_twoSite_parent_kernels}
 \end{align}
 The \cpsvref{AppendixPure} representatives therefore satisfy the
 coefficient-space analogues of idempotence, commutation, and kernel
-intersection, with
+intersection over any finite physical alphabet $\alpha$ without an external
+injectivity hypothesis, with
 \begin{align}
     \widehat K_{AXB}
         &=G_3(A),
     \label{eq:cpsv16_parent_commuting_hamiltonian_scope_coefficient_ground_space}
 \end{align}
-as established in the local structural development.\footnote{Formal theorem:
-\leanid{MPSTensor.AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian}.}
-That theorem does not identify the lifted maps with source projectors on the
-explicitly factored spaces. For a normal left-canonical RFP tensor, the RFP
-hypotheses supply the required injectivity.\footnote{Formal declarations:
+as established in the local structural development.\footnote{Formal theorems:
+\leanid{MPSTensor.AppendixBStructuralData.isInjective},
+\leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction},
+and \leanid{MPSTensor.AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian}.}
+For a normal left-canonical RFP tensor, the structural decomposition is
+supplied directly.\footnote{Formal declarations:
 \leanid{MPSTensor.rfp_nt_structural_of_leftCanonical} and
 \leanid{MPSTensor.AppendixBStructuralData.ofRFP}.}
 
@@ -260,7 +262,8 @@ to the marginal-support expansion at source lines~2236--2252 is documented in
 
 The former gap between the \cpsvref{AppendixPure} coefficient-space
 construction and this explicit self-adjoint tripartite framework is now
-closed.\footnote{All resolution declarations live in
+closed.\footnote{The resolution declarations live in
+\path{TNLean/MPS/RFP/AppendixBChainCommutation.lean} and
 \path{TNLean/MPS/RFP/AppendixBTripartiteDecorrelation.lean}.}
 \begin{enumerate}
     \item \textbf{Explicit $AX$ and $XB$ placements over any finite physical
@@ -314,16 +317,18 @@ closed.\footnote{All resolution declarations live in
     gauge---every normal RFP tensor without gauge restriction satisfies the
     explicit self-adjoint tripartite commuting parent Hamiltonian condition for
     $P_{G_3(A)}$. Identifying its local terms with
-    $\widehat Q_{AX}=\widehat Q_{XB}=q_2(A)$ discharges the conditional
-    projector-identification theorem.\footnote{Formal theorems:
+    $\widehat Q_{AX}=\widehat Q_{XB}=q_2(A)$ establishes the unconditional
+    Appendix~D.2 commuting parent Hamiltonian directly from the structural
+    datum, bypassing the conditional projector-identification
+    theorem.\footnote{Formal theorems:
     \leanid{MPSTensor.AppendixBStructuralData.isInjective},
     \leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction},
     \leanid{MPSTensor.AppendixBStructuralData.hasCommutingParentHamiltonian},
-    \leanid{MPSTensor.AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian_of_tripartite},
+    \leanid{MPSTensor.AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian},
     \leanid{MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp_leftCanonical},
-    and \leanid{MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp},
-    discharging
-    \leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_of_appendixD2_identified_projectors}.}
+    and \leanid{MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp}
+    (the direct proof bypasses the earlier conditional
+    \leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_of_appendixD2_identified_projectors}).}
 
     \item \textbf{Direct tripartite decorrelation (Proposition~D.3):} Applying
     the general tripartite equivalence directly to this witness proves that the
