@@ -314,7 +314,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:period_window_word_tuple_span_padding,thm:mpdo_complete_zipper_of_compression_blocked}
+    \uses{lem:period_window_word_tuple_span_padding,thm:mpdo_complete_zipper_of_compression_blocked,lem:block_matrices_equal_from_trace_pairings,rem:word_tuple_span_top}
     Writing $mL=L+(m-1)L$, the period-window padding argument
     (Lemma~\ref{lem:period_window_word_tuple_span_padding}) preserves full
     direct-sum span at length~$mL$. For distinct $j\ne k$, extending
@@ -361,7 +361,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:unconditional_common_primitive_irreducible_blocks,thm:tp_primitive_irreducible_extra_blocking,thm:paperbnt_collapsed_prepared,thm:cpsv_bnt_blocked_simultaneous_span,thm:mpdo_complete_zipper_of_compression_blocked,thm:sector_bnt_cf_block_tensor,thm:sector_bnt_cf_reindex_physical,lem:after_blocking_pair_trace_separation}
+    \uses{thm:unconditional_common_primitive_irreducible_blocks,thm:tp_primitive_irreducible_extra_blocking,thm:paperbnt_collapsed_prepared,thm:ft_after_blocking_per_block_cyclic_nonzero_blocks,thm:exists_common_blocked_cyclic_sector_family,thm:cpsv_bnt_blocked_simultaneous_span,thm:mpdo_complete_zipper_of_compression_blocked,thm:sector_bnt_cf_block_tensor,thm:sector_bnt_cf_reindex_physical,lem:after_blocking_pair_trace_separation}
     Applying Lemma~\ref{thm:unconditional_common_primitive_irreducible_blocks}
     to $(A,A)$ and $(B,B)$ gives period-removal lengths $p_A,p_B\ge1$ and
     trace-preserving, primitive, irreducible block families for $A^{[p_A]}$
@@ -399,11 +399,15 @@
     one-site direct-sum span~(\ref{eq:ft_after_blocking_one_site_span}) by
     Lemma~\ref{thm:cpsv_bnt_blocked_simultaneous_span}, hence one-site
     injectivity of each block and one-site pairwise trace separation by
-    Lemma~\ref{lem:after_blocking_pair_trace_separation}. If $V^{(N)}(A^{[p]})=0$ for all $N\ge1$, the primitive-irreducible
-    decomposition of $A^{[p]}$ has $r=0$ blocks, so $V^{(N)}(A)=0$ for all
-    $N\ge1$; contrapositively, $V^{(N_0)}(A)\neq0$ for some $N_0\ge1$ implies
-    that $P$ is nonempty and that $V^{(N)}(A^{[p]})\neq0$ for infinitely many
-    $N$.
+    Lemma~\ref{lem:after_blocking_pair_trace_separation}. If $V^{(N)}(A^{[p]})=0$ for all $N\ge1$, then any $r>0$ in the
+    primitive-irreducible decomposition would produce a nonzero blocked cyclic
+    sector family by
+    Lemma~\ref{thm:ft_after_blocking_per_block_cyclic_nonzero_blocks} and
+    Lemma~\ref{thm:exists_common_blocked_cyclic_sector_family}, contradicting
+    $V^{(N)}(A^{[p]})=0$ for all $N\ge1$; hence $r=0$ and $V^{(N)}(A)=0$ for
+    all $N\ge1$. Contrapositively, $V^{(N_0)}(A)\neq0$ for some $N_0\ge1$
+    implies that $P$ is nonempty and that $V^{(N)}(A^{[p]})\neq0$ for
+    infinitely many $N$.
 \end{proof}
 
 % Unconditional proportional Fundamental Theorem after blocking (no pre-supplied
