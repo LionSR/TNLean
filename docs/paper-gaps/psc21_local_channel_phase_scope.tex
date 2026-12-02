@@ -107,16 +107,34 @@ block-level local dimension bound $B$. Every blocked layer compiles in depth at
 most $2(q-1)+d_{\mathrm{layer}}$, and every depth-$T$ blocked protocol or exact
 conversion compiles back to the original $Mq$-site ring in depth at most
 $\max(2(q-1),\,qT+(q-1))$---which for $T\ge 1$ equals
-$qT+(q-1)\le (2q-1)T<2q^2 T$---preserving $B$ verbatim. Moreover, for any
-$B$-bounded depth-$T$ blocked protocol whose intermediate block dimensions stay
-bounded by $B\le d^k$ across every layer ($k\ge 1$, for instance $k=q$ when
-every intermediate block space along the protocol has dimension at most $d^q$),
-the unblocked circuit lifts further to a unitary dilation on the original
-physical-port ring of $Mq$ sites (with $2k+1$ qudits of dimension $d$ per site
-and intersite gates acting solely on pairs of port qudits of dimension $d$)
-with intersite depth at most $2k\max(2(q-1),\,qT+(q-1))$---for example
-$2q(2q-1)=4q^2-2q$ when $k=q$ and $T=1$, an $O(q^2)$ bound rather than the
-enlarged-site $<2q^2$ gate-count bound.\footnote{Formal declarations:
+$qT+(q-1)\le (2q-1)T<2q^2 T$---preserving $B$ verbatim. Moreover, on the original physical-port ring of $Mq$ sites with $2q+1$ qudits
+of dimension $d\ge 1$ per site (where every intersite gate acts solely on the
+two port qudits of dimension $d$ of neighbouring sites and a designated set $D$
+of wire positions carrying the dilation's non-unitary operations contains at
+least one wire at every physical site), direct bucket-brigade gather/scatter and boundary transfer
+achieve strictly sharper bounds than composing enlarged-site unblocking with
+generic port encoding: every trace-preserving one-block gate or full one-block
+layer compiles in intersite depth at most $q(q-1)<q^2$ and port gate count at
+most $q(q-1)$ per block ($q\ge 1$); every trace-preserving two-block gate
+compiles in intersite depth at most $q(q-1)+2q=q^2+q$ (strictly less than
+$2q^2$ for every $q\ge 2$) and sequential port gate count at most $2q^2$,
+while every $q=1$ unitary two-block layer compiles in depth at most $1<2$ and
+port gate count at most the number of active cells; and every $B$-bounded
+depth-$T$ blocked protocol with $B\le d^q$ across all intermediate layers
+compiles directly to a unitary dilation and a one-block \textit{QCcc} channel
+on the physical-port ring of intersite depth at most
+$\max(q(q-1),(q^2+q)T)$---which for $q\ge 2$ and $T\ge 1$ equals
+$(q^2+q)T<2q^2 T$. Furthermore, on the one-dimensional physical-port chain
+$\mathbb{Z}\times\{0,\dots,W-1\}$ ($W\ge 1$), a site-potential lower bound
+proves that gathering $2q$ physical qudits from $\{0,\dots,2q-1\}$ onto any
+single host site requires at least $q^2$ nearest-neighbour port swaps, and
+gathering them onto any single host site and scattering them back onto
+$\{0,\dots,2q-1\}$ (up to any permutation of those sites) requires at least
+$2q^2$ port swaps. Thus the $2q^2$ sequential port-swap count is tight,
+pinpointing the exact off-by-one local fix to the literal $<2q^2$ sequential
+swap-to-one-site reading of~\cite[\texttt{main.tex}, line~289]{Piroli2021LOCC}
+while confirming $<2q^2$ for intersite depth ($q\ge 2$, and $q=1$ unitaries)
+and for enlarged-site gate count.\footnote{Enlarged-site reverse compilation:
     \leanid{QuantumCircuit.two_mul_sub_one_lt_two_mul_sq},
     \leanid{QuantumCircuit.four_mul_sub_three_lt_two_mul_sq},
     \leanid{QuantumCircuit.unblock_ring_depth_le_and_lt},
@@ -125,10 +143,26 @@ enlarged-site $<2q^2$ gate-count bound.\footnote{Formal declarations:
     \leanid{QuantumCircuit.Layer.exists_unblock_ring},
     \leanid{QuantumCircuit.IsProtocol.unblock_ring},
     \leanid{QuantumCircuit.IsProtocol.unblock_ring_of_pos},
-    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_ring},
-    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_portRing_of_code}, and
+    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_ring}, and
     \leanid{QuantumCircuit.IsConversion.unblock_ring} in QICLean's
-    \path{QICLean/Circuit/Compile/BlockedGateCompile}; see also QICLean's
+    \path{QICLean/Circuit/Compile/BlockedGateCompile}. Direct physical-port
+    unblocking and matching swap-count lower bounds:
+    \leanid{QuantumCircuit.mul_pred_lt_sq},
+    \leanid{QuantumCircuit.sq_add_self_lt_two_mul_sq},
+    \leanid{QuantumCircuit.unblock_portRing_depth_lt},
+    \leanid{QuantumCircuit.exists_unblock_portRing_oneBlock_gate},
+    \leanid{QuantumCircuit.exists_unblock_portRing_twoBlock_gate},
+    \leanid{QuantumCircuit.exists_unblock_portRing_twoBlock_unitary_one},
+    \leanid{QuantumCircuit.exists_unblock_portRing_oneBlock_layer},
+    \leanid{QuantumCircuit.Layer.exists_unblock_portRing},
+    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_portRing_direct},
+    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_portRing_direct_isQCccBlock},
+    \leanid{QuantumCircuit.gather_portSwapCount_ge_sq}, and
+    \leanid{QuantumCircuit.gatherScatter_portSwapCount_ge_two_mul_sq} in
+    QICLean's \path{QICLean/Circuit/Compile/UnblockPortPerm},
+    \path{QICLean/Circuit/Compile/UnblockPortGate},
+    \path{QICLean/Circuit/Compile/UnblockPort}, and
+    \path{QICLean/Circuit/Compile/UnblockPortLowerBound}; see also QICLean's
     companion note
     \url{https://sirui-lu.com/QICLean/paper-gaps/psc21_local_channel_phase_scope.pdf}.}
 
@@ -202,20 +236,32 @@ formally resolved in QICLean:
           count at most $4q-3<2q^2$, and every depth-$T$ blocked protocol
           compiles to the original ring in depth at most
           $\max(2(q-1),\,qT+(q-1))$ (at most $(2q-1)T<2q^2 T$ for $T\ge 1$),
-          preserving any block-level bound $B$. When the blocked protocol is
-          $B$-bounded across all intermediate layers with $B\le d^k$ ($k\ge 1$),
-          the unblocked circuit lifts further to a unitary dilation on the
-          physical-port ring of $Mq$ sites with intersite depth at most
-          $2k\max(2(q-1),\,qT+(q-1))$ (e.g.\ $4q^2-2q$ for $k=q, T=1$), as
-          recorded in Section~3.\footnote{Formal declarations in QICLean's
-              \path{QICLean/Circuit/Compile/BlockedGateCompile}, cited in
+          preserving any block-level bound $B$. Directly on the physical-port
+          ring of $Mq$ sites with $2q+1$ qudits of dimension $d\ge 1$ per site,
+          one-block gates and layers compile in intersite depth and per-block
+          gate count at most $q(q-1)<q^2$, two-block gates compile in intersite
+          depth at most $q^2+q<2q^2$ ($q\ge 2$; and $1<2$ for $q=1$ unitary
+          layers) and sequential port gate count at most $2q^2$, and every
+          $B$-bounded depth-$T$ blocked protocol with $B\le d^q$ compiles
+          directly to a unitary dilation and one-block \textit{QCcc} channel of
+          intersite depth at most $\max(q(q-1),(q^2+q)T)$ ($<2q^2 T$ for
+          $q\ge 2, T\ge 1$), with matching $\ge q^2$ gather and $\ge 2q^2$
+          gather--scatter sequential port-swap lower bounds on the
+          one-dimensional physical-port chain
+          $\mathbb{Z}\times\{0,\dots,W-1\}$, as recorded in
+          Section~3.\footnote{Formal declarations in QICLean's
+              \path{QICLean/Circuit/Compile/BlockedGateCompile},
+              \path{QICLean/Circuit/Compile/UnblockPortPerm},
+              \path{QICLean/Circuit/Compile/UnblockPortGate},
+              \path{QICLean/Circuit/Compile/UnblockPort}, and
+              \path{QICLean/Circuit/Compile/UnblockPortLowerBound}, cited in
               Section~3.}
 \end{enumerate}
 Both the enlarged-site versus fixed-physical-port \textit{QCcc} comparison of
-\ghissue{8640} and the $<2q^2$ original-ring reverse compilation of blocked
-gates and protocols of \ghissue{11090} (together with the $2k\max(2(q-1),qT+q-1)$
-physical-port-ring dilation bound for $B$-bounded protocols with $B\le d^k$)
-are therefore resolved. The separate restrictions
+\ghissue{8640} and the $<2q^2$ original-ring and direct physical-port-ring
+reverse compilation of blocked gates and protocols of \ghissue{11090} (together
+with the tight $\ge 2q^2$ sequential port-swap lower bound) are therefore
+resolved. The separate restrictions
 of the matrix-product-state classification are likewise resolved
 in~\cite{gap:psc21_mps_classification_scope}.
 

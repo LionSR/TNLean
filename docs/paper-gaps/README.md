@@ -1347,12 +1347,17 @@ For the phase relation of arXiv:2103.13367:
   `QICLean/Circuit/Compile/PortCode.lean`), cut-Schmidt-rank separation of
   unbounded enlarged-site protocols from fixed-physical-port circuits
   (`QICLean/Circuit/Compile/PortEntanglementSeparation.lean`), and original-ring
-  blocked-gate and blocked-protocol reverse compilation in depth
-  $\le 2q-1 < 2q^2$ and gate count $\le 4q-3 < 2q^2$ (with physical-port-ring
-  unitary dilation depth $\le 2k\max(2(q-1),qT+q-1)$ for $B$-bounded protocols
-  satisfying $B \le d^k$, e.g. $4q^2-2q$ at $k=q, T=1$, in
-  `QICLean/Circuit/Compile/BlockedGateCompile.lean`); the separate MPS
-  classification is also resolved in `psc21_mps_classification_scope.tex`.
+  blocked-gate and blocked-protocol reverse compilation in enlarged-site depth
+  $\le 2q-1 < 2q^2$ and gate count $\le 4q-3 < 2q^2$
+  (`QICLean/Circuit/Compile/BlockedGateCompile.lean`) together with direct
+  physical-port-ring unblocking in depth $\le q(q-1) < q^2$ (one-block),
+  $\le q^2+q < 2q^2$ ($q \ge 2$ two-block; $1 < 2$ for $q=1$ unitaries), and
+  $\le \max(q(q-1), (q^2+q)T) < 2q^2 T$ ($q \ge 2, T \ge 1$) for $B$-bounded
+  protocols with $B \le d^q$, plus matching $\ge q^2$ / $\ge 2q^2$ sequential
+  port-swap lower bounds on $\mathbb{Z}\times\{0,\dots,W-1\}$
+  (`QICLean/Circuit/Compile/UnblockPort{Perm,Gate,,LowerBound}.lean`); the
+  separate MPS classification is also resolved in
+  `psc21_mps_classification_scope.tex`.
 
 For the classification of translation-invariant MPS under circuits assisted by
 measurements and classical communication (arXiv:2103.13367, Theorem
