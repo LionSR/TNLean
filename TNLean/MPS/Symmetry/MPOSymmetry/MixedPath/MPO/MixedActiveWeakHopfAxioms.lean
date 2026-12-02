@@ -63,7 +63,8 @@ def IsWeakCounitMul {B : Type*} [Ring B] [Algebra ℂ B] [PreBialgebra ℂ B]
       (ε ∘ₗ LinearMap.mulLeft ℂ f) (Coalgebra.comul g)) = ε (f * g * h))
 
 /-- Full Böhm--Nill--Szlachányi C\*-weak-Hopf algebra axioms on `PreBialgebraDual σ` with
-antipode `T`, normalized two-sided integral `Ω`, and strict non-unitality `Δ(1) ≠ 1 ⊗ 1`.
+antipode `T`, two-sided convolution-normalized functional `Ω`, C\*-positivity
+`star f * f = 0 → f = 0`, and strict non-unitality `Δ(1) ≠ 1 ⊗ 1`.
 Source: Böhm--Nill--Szlachányi, J. Algebra 221 (1999), Definitions 2.1 and 3.1. -/
 def IsBNSWeakHopfData {B : Type*} [Ring B] [Algebra ℂ B] [PreBialgebra ℂ B]
     [FiniteDimensional ℂ B] (σ : PreBialgebraBoundaryStar B)
@@ -71,6 +72,7 @@ def IsBNSWeakHopfData {B : Type*} [Ring B] [Algebra ℂ B] [PreBialgebra ℂ B]
   let Δ := Coalgebra.comul (R := ℂ) (A := PreBialgebraDual σ)
   let ε := Coalgebra.counit (R := ℂ) (A := PreBialgebraDual σ)
   IsWeakUnitComul σ ∧ IsWeakCounitMul σ ∧ (Δ 1 ≠ 1 ⊗ₜ[ℂ] 1) ∧
+  (∀ f : PreBialgebraDual σ, star f * f = 0 → f = 0) ∧
   (∀ f g, T (f * g) = T g * T f) ∧ T 1 = 1 ∧
   (∀ f, Δ (T f) = TensorProduct.comm ℂ _ _ (TensorProduct.map T T (Δ f))) ∧
   (∀ f, ε (T f) = ε f) ∧ (∀ f, T (T f) = f) ∧ (∀ f, T (star f) = star (T f)) ∧
@@ -149,7 +151,7 @@ private theorem tracePairing_unit_allOnes {r : ℕ} {α : Type*} [Fintype α] [D
   rw [CompleteZipperFusionFamily.tracePairing_apply, Finset.sum_eq_single unit
     (fun c _ hc ↦ by simp [hW c, hc]) (by simp)]; simp [hW unit]
 
-/-! ### Matrix, positivity, fusion, and gauge helpers -/
+/-! ### Matrix, positivity, fusion, and gauge lemmas -/
 private theorem eq_zero_of_sum_conjTranspose_mul_eq_zero {ι m n : Type} [Fintype ι] [Fintype m]
     {B : ι → Matrix m n ℂ} (h : ∑ w, (B w)ᴴ * B w = 0) (w : ι) : B w = 0 := by
   ext i j
@@ -200,7 +202,7 @@ private theorem completeFusion_of_card_eq {r d : ℕ} {χ : Fin r → ℕ} {N : 
   simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.one_apply, finProdFinEquiv.injective.eq_iff,
     ← hxy, Fintype.sum_sigma]
   exact Finset.sum_congr rfl fun _ _ ↦ by rw [Fintype.sum_prod_type]; rfl
-section BiorthogonalHelpers
+section BiorthogonalCoproduct
 variable {r : ℕ} {χ₀ χ₁ : Fin r → ℕ} {N : Fin r → Fin r → Fin r → ℕ}
 variable {VF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ c)) (Fin (χ₀ a * χ₀ b)) ℂ}
   {WF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
@@ -287,7 +289,7 @@ private theorem isometricFusion_of_biorthogonal
   rcases finSumFinEquiv.symm y with _ | _ <;>
     rcases (mixedEndpointActedEquiv _ _ _ _).symm (finProdFinEquiv x) with ⟨_ | _, _ | _⟩ <;>
     simp [hIsoF₀, hIsoF₁, Matrix.conjTranspose_apply]
-end BiorthogonalHelpers
+end BiorthogonalCoproduct
 private theorem blockOp_unitaryGauge {r d L : ℕ} {D : Fin r → ℕ} {dual : Fin r → Fin r}
     {M : ∀ a : Fin r, MPOTensor d (D a)}
     (U : ∀ a, Matrix (Fin (D a)) (Fin (D (dual a))) ℂ) (hU : ∀ a, (U a)ᴴ * U a = 1)
@@ -692,6 +694,24 @@ private theorem core_thirdAntipode (C : WordCore Fus ε hε_l hε_r σ)
     · simp only [hu, and_false, ↓reduceIte, Matrix.zero_mul, Finset.sum_const_zero]
       rw [eq_zero_of_sum_conjTranspose_mul_eq_zero (B := fun w ↦ Fus.tensor a (w, u))
         (by rw [hColL a u u]; simp [hu]) v, Matrix.conjTranspose_zero]) f
+private theorem core_cstar_positivity (C : WordCore Fus ε hε_l hε_r σ)
+    (f : PreBialgebraDual σ) (hf : star f * f = 0) : f = 0 := by
+  have hlet (u v) : f.toConv (letter u v) = 0 := by
+    have h0 := congrArg (fun g : PreBialgebraDual σ ↦ (g.toConv (letter v v)).re) hf
+    rw [PreBialgebraDual.toConv_mul, PreBialgebraDual.toConv_zero] at h0
+    change (LinearMap.mul' ℂ ℂ (TensorProduct.map (star f).toConv.ofConv f.toConv.ofConv
+      (Coalgebra.comul (letter v v)))).re = 0 at h0
+    rw [comul_letter, map_sum, map_sum, Complex.re_sum] at h0
+    have hns : ∑ w, Complex.normSq (f.toConv (letter w v)) = 0 := by
+      convert h0 using 2 with w _
+      simp only [TensorProduct.map_tmul, LinearMap.mul'_apply, PreBialgebraDual.star_apply,
+        C.hσ_word, Complex.normSq_apply, Complex.mul_re, Complex.star_def, Complex.conj_re,
+        Complex.conj_im, neg_mul, sub_neg_eq_add]
+    exact Complex.normSq_eq_zero.1 <|
+      (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ Complex.normSq_nonneg _).1 hns u
+        (Finset.mem_univ _)
+  exact PreBialgebraDual.ext <| LinearMap.congr_fun <| LinearMap.ext_on_range span_letter_eq_top
+    fun ⟨u, v⟩ ↦ hlet u v
 private theorem core_weakHopfAxioms (C : WordCore Fus ε hε_l hε_r σ)
     (hCop : ∀ b a b', Fus.coproduct (C.P b) a b' = C.P b a ⊗ₖ C.P b b') {dual : Fin r → Fin r}
     (U : ∀ c, Matrix (Fin (Fus.bondDim c)) (Fin (Fus.bondDim (dual c))) ℂ)
@@ -706,8 +726,8 @@ private theorem core_weakHopfAxioms (C : WordCore Fus ε hε_l hε_r σ)
   let hUG := core_antipode_unitaryGauge C U hWordU
   let hFS := core_first_second_antipode C hCop hRowL hColL
   ⟨core_weakUnit_comul C, core_weakCounit_mul C hCop, core_comul_one_ne_tmul C,
-    core_antipode_mul_of_isometricFusion C hIso, hU.2.2.1, hU.1, hU.2.1, hUG.1, hUG.2,
-    hFS.1, hFS.2, core_thirdAntipode C hColL, hU.2.2.2.2.2.1, hU.2.2.2.2.2.2⟩
+    core_cstar_positivity C, core_antipode_mul_of_isometricFusion C hIso, hU.2.2.1, hU.1, hU.2.1,
+    hUG.1, hUG.2, hFS.1, hFS.2, core_thirdAntipode C hColL, hU.2.2.2.2.2.1, hU.2.2.2.2.2.2⟩
 end WordCoreProofs
 
 /-! ### Böhm–Nill–Szlachányi weak-Hopf axioms for `MixedActiveMultiplicityFusionData` -/

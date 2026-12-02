@@ -297,7 +297,7 @@ For the MPU index of arXiv:1703.09188:
   phases and separates `U₁` from `U₂` iff `d % 4 = 2`, no multiplicative
   conjugation-invariant paired-qubit MPU invariant extends `det u` or `det v`,
   real three-layer `U₁ V U₂` circuits still cannot connect `(1, 1)` to
-  `(1, czGate)` even when interior gates leave `HasTwoSiteStandardForm`
+  `(czGate, czGate)` (brickwork `CZ`) even when interior gates leave `HasTwoSiteStandardForm`
   (`ConjugationRealCircuitObstruction.lean`), and the general even-rank case
   reduces precisely to the open unblocked conjugation gate-path question
   (`ConjugationGatePathDeterminant.lean`).

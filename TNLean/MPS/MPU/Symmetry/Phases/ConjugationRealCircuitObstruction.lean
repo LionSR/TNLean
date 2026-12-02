@@ -66,14 +66,12 @@ private theorem reindexPhysical_refl {α : Type*} {D : ℕ} (W : MPTensor (α ×
 private theorem twoSiteUnshiftedLayer_one {d N : ℕ} :
     twoSiteUnshiftedLayer (N := N) (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) = 1 := by
   ext x y; simp [twoSiteUnshiftedLayer, Matrix.one_apply, Finset.prod_boole, funext_iff]
-
 private theorem twoSiteShiftedLayer_one {d N : ℕ} [NeZero N] :
     twoSiteShiftedLayer (N := N) (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) = 1 := by
   ext x y; simp only [twoSiteShiftedLayer, Matrix.one_apply, Finset.prod_boole, Finset.mem_univ,
     true_implies, Prod.mk.injEq]
   congr 1; exact propext ⟨fun h ↦ funext fun k ↦ Prod.ext (by simpa using (h (k - 1)).2) (h k).1,
     fun h ↦ h ▸ fun _ ↦ ⟨rfl, rfl⟩⟩
-
 private theorem twoSiteUnshiftedLayer_mul {d ℓ r N : ℕ}
     (A : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ) (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     twoSiteUnshiftedLayer (N := N) A * twoSiteUnshiftedLayer (N := N) B =
@@ -81,7 +79,6 @@ private theorem twoSiteUnshiftedLayer_mul {d ℓ r N : ℕ}
   ext i j; simp only [twoSiteUnshiftedLayer, Matrix.mul_apply]
   exact (Finset.sum_congr rfl fun _ _ ↦ Finset.prod_mul_distrib.symm).trans
     (Fintype.prod_sum fun x c ↦ A (i x) c * B c (j x)).symm
-
 private theorem twoSiteShiftedLayer_mul {d ℓ r N : ℕ} [NeZero N]
     (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (B : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) :
     twoSiteShiftedLayer (N := N) A * twoSiteShiftedLayer (N := N) B =
@@ -92,7 +89,6 @@ private theorem twoSiteShiftedLayer_mul {d ℓ r N : ℕ} [NeZero N]
   exact (Finset.sum_congr rfl fun _ _ ↦ Finset.prod_congr rfl fun _ _ ↦ by
     simp [twoSiteShiftedPairEquiv]).trans
     (Fintype.prod_sum fun x k ↦ A ((i x).2, (i (x + 1)).1) k * B k ((j x).2, (j (x + 1)).1)).symm
-
 private theorem isInv_realStandardForm {d ℓ r : ℕ} [NeZero d] [NeZero ℓ] [NeZero r]
     {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (hu : u.IsUnitaryBetween) (hv : v.IsUnitaryBetween)
@@ -102,12 +98,10 @@ private theorem isInv_realStandardForm {d ℓ r : ℕ} [NeZero d] [NeZero ℓ] [
   simpa only [reindexPhysical_refl] using
     isInvariantUnderSymmetry_conjugation_standardFormTensorOfGates (Equiv.refl _) hu hv 1 1
       (by simpa using hur) (by simpa using hvr)
-
 private theorem isMPU_mulTensor {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
     {W₁ : MPTensor (α × α) (Fin D₁)} {W₂ : MPTensor (α × α) (Fin D₂)}
     (h₁ : IsMPU W₁) (h₂ : IsMPU W₂) : IsMPU (mulTensor W₁ W₂) := fun N hN ↦ by
   rw [mpo_mulTensor]; exact Submonoid.mul_mem _ (h₁ N hN) (h₂ N hN)
-
 private theorem isInv_mulTensor {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
     {W₁ : MPTensor (α × α) (Fin D₁)} {W₂ : MPTensor (α × α) (Fin D₂)}
     (h₁ : IsInvariantUnderSymmetry (conjugationSymmetry α) W₁)
@@ -255,11 +249,11 @@ theorem multiplicative_realMPU_invariant_eq_onSiteCZ_interSiteCZ {G : Type*} [Co
     simpa [Matrix.conjTranspose_apply] using congrArg (starRingEnd ℂ)
       (congrFun (congrFun (show (mpo S N).map (starRingEnd ℂ) = mpo S N from hiS hN) τ) σ)
   have hon := isMPU_standardFormTensorOfGates czGate 1 czGate_props.1 isUnitaryBetween_one_mat
-  have hion := isInv_realStandardForm czGate_props.1 isUnitaryBetween_one_mat
-    czGate_props.2.1 map_star_one_mat
+  have hion := isInv_realStandardForm czGate_props.1 isUnitaryBetween_one_mat czGate_props.2.1
+    map_star_one_mat
   have hin := isMPU_standardFormTensorOfGates 1 czGate isUnitaryBetween_one_mat czGate_props.1
-  have hiin := isInv_realStandardForm isUnitaryBetween_one_mat czGate_props.1
-    map_star_one_mat czGate_props.2.1
+  have hiin := isInv_realStandardForm isUnitaryBetween_one_mat czGate_props.1 map_star_one_mat
+    czGate_props.2.1
   have h1 := χ.map_eq_of_mpo_eq (isMPU_mulTensor (isMPU_mulTensor hS hS') hon)
     (isInv_mulTensor (isInv_mulTensor hiS hiS') hion) hon hion fun N hN ↦ by
       have : NeZero N := ⟨hN.ne'⟩
@@ -272,8 +266,7 @@ theorem multiplicative_realMPU_invariant_eq_onSiteCZ_interSiteCZ {G : Type*} [Co
   rw [χ.map_mul (isMPU_mulTensor hS hS') (isInv_mulTensor hiS hiS') hon hion,
     χ.map_mul hS hiS hS' hiS'] at h1
   rw [χ.map_mul (isMPU_mulTensor hS hon) (isInv_mulTensor hiS hion) hS' hiS',
-    χ.map_mul hS hiS hon hion] at h2
-  rw [← h1, ← h2]; ac_rfl
+    χ.map_mul hS hiS hon hion] at h2; rw [← h1, ← h2]; ac_rfl
 
 /-- Corollary: no multiplicative `ℂˣ`-valued invariant agrees with `det u` or `det v` on real
 two-site standard forms of ranks `(2, 2)`. -/
@@ -528,10 +521,8 @@ theorem strictlyEquivalentUnderSymmetryPointwiseStandardForm_conjugation_iff_of_
 
 /-! #### Even-rank companion to `ex:all-phases-under-conjugation` (8 phases) -/
 
-private def diagSignMat {d : ℕ} [NeZero d] (s : Bool) :
-    Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
+private def diagSignMat {d : ℕ} [NeZero d] (s : Bool) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
   if s then 1 else Matrix.diagonal fun b ↦ if b = 0 then -1 else 1
-
 private theorem diagSignMat_props {d : ℕ} [NeZero d] (s : Bool) :
     diagSignMat (d := d) s ∈ Matrix.unitaryGroup (Fin d × Fin d) ℂ ∧
     (diagSignMat (d := d) s).map (starRingEnd ℂ) = diagSignMat s ∧
@@ -545,13 +536,10 @@ private theorem diagSignMat_props {d : ℕ} [NeZero d] (s : Bool) :
       by simp only [diagSignMat, Bool.false_eq_true, ↓reduceIte, Matrix.det_diagonal]
          rw [Finset.prod_ite_eq' Finset.univ (0 : Fin d × Fin d)]; simp⟩
   · exact ⟨by simp [diagSignMat], by simp [diagSignMat], by simp [diagSignMat]⟩
-
 private noncomputable def sympRegroupR {ℓ r : ℕ} (hℓ : Even ℓ) (hr : Even r) :
     Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ :=
-  let e := (Matrix.evenPairRegroupEquiv hℓ hr).symm
-  Matrix.reindex e e
+  Matrix.reindex (Matrix.evenPairRegroupEquiv hℓ hr).symm (Matrix.evenPairRegroupEquiv hℓ hr).symm
     ((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) _ ℂ) ⊗ₖ Matrix.symplecticOrthogonalR)
-
 private theorem sympRegroupR_props {ℓ r : ℕ} (hℓ : Even ℓ) (hr : Even r) :
     (sympRegroupR hℓ hr).IsUnitaryBetween ∧
     (sympRegroupR hℓ hr).map (starRingEnd ℂ) =
@@ -589,11 +577,8 @@ private theorem sympRegroupR_props {ℓ r : ℕ} (hℓ : Even ℓ) (hr : Even r)
       (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) * sympRegroupR hℓ hr := by
     rw [hside _ _ (by simpa [Matrix.transpose_mul, hYYT, hconjT] using
       (congrArg Matrix.transpose hR1).symm), hYY]; rfl
-  have hR : (sympRegroupR hℓ hr).map (starRingEnd ℂ) =
-      sympRegroupR hℓ hr * (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) := by
-    rw [hside _ _ (by simpa [Matrix.transpose_mul, hYYT, hconjT] using
-      (congrArg Matrix.transpose hR2).symm), hYY]; rfl
-  refine ⟨hu, hL, hR, sq_eq_one_iff.mp ?_⟩
+  refine ⟨hu, hL, by rw [hside _ _ (by simpa [Matrix.transpose_mul, hYYT, hconjT] using
+      (congrArg Matrix.transpose hR2).symm), hYY]; rfl, sq_eq_one_iff.mp ?_⟩
   have hdet_real : star (sympRegroupR hℓ hr).det = (sympRegroupR hℓ hr).det := by
     have hd := congrArg Matrix.det hL
     rw [show ((sympRegroupR hℓ hr).map (starRingEnd ℂ)).det = star (sympRegroupR hℓ hr).det from
@@ -627,8 +612,8 @@ theorem conjugation_evenRank_eight_phases_pointwiseStandardForm
         {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ},
         TwoSiteStandardFormData X u v → MPTensor.IsMPUCanonicalForm X →
         IsInvariantUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d)) X →
-        ∃ c s₁ s₂, StrictlyEquivalentUnderSymmetryPointwiseStandardForm
-          (conjugationSymmetry (Fin 2 → Fin d)) (W c s₁ s₂) X) := by
+        ∃! p : Bool × Bool × Bool, StrictlyEquivalentUnderSymmetryPointwiseStandardForm
+          (conjugationSymmetry (Fin 2 → Fin d)) (W p.1 p.2.1 p.2.2) X) := by
   let f : Fin d × Fin d ≃ Fin r × Fin ℓ := e.symm.trans (Equiv.prodComm (Fin ℓ) (Fin r))
   let gU (c s : Bool) : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ :=
     if c then sympRegroupR hℓ hr * (diagSignMat (d := d) s).submatrix e id
@@ -646,8 +631,7 @@ theorem conjugation_evenRank_eight_phases_pointwiseStandardForm
     have h0 := ((isUnitaryBetween_iff_mem_unitaryGroup _).mpr
       (diagSignMat_props (d := d) s).1).reindex _ (Equiv.refl _) f
     cases c <;> [simpa [gV] using h0; simpa [gV] using h0.mul _ _ hR2u]
-  have hnf c s₁ s₂ :
-      (c = false → IsOrthogonalNormalForm (gU c s₁) (gV c s₂)) ∧
+  have hnf c s₁ s₂ : (c = false → IsOrthogonalNormalForm (gU c s₁) (gV c s₂)) ∧
       (c = true → IsSymplecticNormalForm hℓ hr (gU c s₁) (gV c s₂)) := by
     have hu0 : ((diagSignMat (d := d) s₁).submatrix e id).map (starRingEnd ℂ) = _ :=
       congrArg (fun M ↦ M.submatrix e id) (diagSignMat_props s₁).2.1
@@ -679,10 +663,9 @@ theorem conjugation_evenRank_eight_phases_pointwiseStandardForm
       rw [Matrix.conjTranspose, Matrix.transpose_sourceSkewForm]
       ext i j; simpa using congrFun (congrFun (Matrix.map_star_sourceSkewForm hn) i) j
     rw [hst hr, hst hℓ]; ext i j; simp
-  have hex c s₁ s₂ :
-      ∃ (K : ℕ) (W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin K)),
-        MPTensor.IsMPUCanonicalForm W ∧ Nonempty (TwoSiteStandardFormData W (gU c s₁) (gV c s₂)) ∧
-        IsInvariantUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d)) W := by
+  have hex c s₁ s₂ : ∃ (K : ℕ) (W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin K)),
+      MPTensor.IsMPUCanonicalForm W ∧ Nonempty (TwoSiteStandardFormData W (gU c s₁) (gV c s₂)) ∧
+      IsInvariantUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d)) W := by
     obtain ⟨K, W, hcf, ⟨S⟩, hmpo⟩ := exists_isMPUCanonicalForm_twoSiteStandardFormData
       (gU c s₁) (gV c s₂) (hgUu c s₁) (hgVu c s₂)
     refine ⟨K, W, hcf, ⟨S⟩, (isMPU_and_isInvariant_of_mpo_eq (fun _ h ↦ h) hmpo
@@ -710,15 +693,14 @@ theorem conjugation_evenRank_eight_phases_pointwiseStandardForm
   have hnfOr c s₁ s₂ := show IsOrthogonalNormalForm (gU c s₁) (gV c s₂) ∨
       IsSymplecticNormalForm hℓ hr (gU c s₁) (gV c s₂) by
     cases c <;> [exact Or.inl ((hnf false s₁ s₂).1 rfl); exact Or.inr ((hnf true s₁ s₂).2 rfl)]
-  refine ⟨K, W, hcf, hinv, ?_, ?_⟩
-  · intro c₁ s₁ t₁ c₂ s₂ t₂; obtain ⟨S₁⟩ := hS c₁ s₁ t₁; obtain ⟨S₂⟩ := hS c₂ s₂ t₂
-    rw [strictlyEquivalentUnderSymmetryPointwiseStandardForm_conjugation_iff_of_even hℓ hr
-      (hcf c₁ s₁ t₁) (hcf c₂ s₂ t₂) S₁ S₂ (hnfOr c₁ s₁ t₁) (hnfOr c₂ s₂ t₂) e]
-    refine ⟨?_, fun ⟨h1, h2, h3⟩ ↦ by
-      subst h1 h2 h3; refine ⟨?_, rfl, rfl⟩
-      cases c₁ <;> [exact Or.inl ⟨(hnf false s₁ t₁).1 rfl, (hnf false s₁ t₁).1 rfl⟩;
-        exact Or.inr ⟨(hnf true s₁ t₁).2 rfl, (hnf true s₁ t₁).2 rfl⟩]⟩
-    rintro ⟨hc, hdu, hdv⟩
+  have huniq {c₁ s₁ t₁ c₂ s₂ t₂ : Bool}
+      (hc : (IsOrthogonalNormalForm (gU c₁ s₁) (gV c₁ t₁) ∧
+            IsOrthogonalNormalForm (gU c₂ s₂) (gV c₂ t₂)) ∨
+          (IsSymplecticNormalForm hℓ hr (gU c₁ s₁) (gV c₁ t₁) ∧
+            IsSymplecticNormalForm hℓ hr (gU c₂ s₂) (gV c₂ t₂)))
+      (hdu : ((gU c₁ s₁).submatrix id e).det = ((gU c₂ s₂).submatrix id e).det)
+      (hdv : ((gV c₁ t₁).submatrix id f).det = ((gV c₂ t₂).submatrix id f).det) :
+      c₁ = c₂ ∧ s₁ = s₂ ∧ t₁ = t₂ := by
     have hcc : c₁ = c₂ := by
       cases c₁ <;> cases c₂ <;> first | rfl | rcases hc with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
         first | exact absurd ⟨h2, (hnf true _ _).2 rfl⟩ (hnotBoth (hgUu true _))
@@ -731,12 +713,19 @@ theorem conjugation_evenRank_eight_phases_pointwiseStandardForm
     have hs := mul_left_cancel₀ (hne _ hR1d) hdu; have ht := mul_left_cancel₀ (hne _ hR2d) hdv
     exact ⟨rfl, by cases s₁ <;> cases s₂ <;> first | rfl | norm_num at hs,
       by cases t₁ <;> cases t₂ <;> first | rfl | norm_num at ht⟩
-  · intro D X u v SX hcfX hinvX
-    have hfin {u' v'} (SX' : TwoSiteStandardFormData X u' v') (c : Bool)
+  refine ⟨K, W, hcf, hinv, fun c₁ s₁ t₁ c₂ s₂ t₂ ↦ ?_, fun {_} X {_ _} SX hcfX hinvX ↦ ?_⟩
+  · obtain ⟨S₁⟩ := hS c₁ s₁ t₁; obtain ⟨S₂⟩ := hS c₂ s₂ t₂
+    rw [strictlyEquivalentUnderSymmetryPointwiseStandardForm_conjugation_iff_of_even hℓ hr
+      (hcf c₁ s₁ t₁) (hcf c₂ s₂ t₂) S₁ S₂ (hnfOr c₁ s₁ t₁) (hnfOr c₂ s₂ t₂) e]
+    exact ⟨fun ⟨hc, hdu, hdv⟩ ↦ huniq hc hdu hdv, fun ⟨h1, h2, h3⟩ ↦ by
+      subst h1 h2 h3; refine ⟨?_, rfl, rfl⟩
+      cases c₁ <;> [exact Or.inl ⟨(hnf false s₁ t₁).1 rfl, (hnf false s₁ t₁).1 rfl⟩;
+        exact Or.inr ⟨(hnf true s₁ t₁).2 rfl, (hnf true s₁ t₁).2 rfl⟩]⟩
+  · have hfin {u' v'} (SX' : TwoSiteStandardFormData X u' v') (c : Bool)
         (hnfX : (c = false → IsOrthogonalNormalForm u' v') ∧
           (c = true → IsSymplecticNormalForm hℓ hr u' v')) :
-        ∃ c s₁ s₂, StrictlyEquivalentUnderSymmetryPointwiseStandardForm
-          (conjugationSymmetry (Fin 2 → Fin d)) (W c s₁ s₂) X := by
+        ∃! p : Bool × Bool × Bool, StrictlyEquivalentUnderSymmetryPointwiseStandardForm
+          (conjugationSymmetry (Fin 2 → Fin d)) (W p.1 p.2.1 p.2.2) X := by
       have hpm : ((u'.submatrix id e).det = 1 ∨ (u'.submatrix id e).det = -1) ∧
           ((v'.submatrix id f).det = 1 ∨ (v'.submatrix id f).det = -1) := by
         cases c
@@ -755,12 +744,27 @@ theorem conjugation_evenRank_eight_phases_pointwiseStandardForm
         cases c <;> rcases hz with rfl | rfl <;> rcases hw with rfl | rfl <;>
           solve | (refine ⟨true, ?_⟩; norm_num) | (refine ⟨false, ?_⟩; norm_num)
       obtain ⟨s₁, hs₁⟩ := hexSign _ _ hpm.1 hR1d; obtain ⟨s₂, hs₂⟩ := hexSign _ _ hpm.2 hR2d
-      obtain ⟨Sw⟩ := hS c s₁ s₂; refine ⟨c, s₁, s₂, ?_⟩
-      rw [strictlyEquivalentUnderSymmetryPointwiseStandardForm_conjugation_iff_of_even hℓ hr
-        (hcf c s₁ s₂) hcfX Sw SX' (hnfOr c s₁ s₂)
-        (by cases c <;> [exact Or.inl (hnfX.1 rfl); exact Or.inr (hnfX.2 rfl)]) e]
-      exact ⟨by cases c <;> [exact Or.inl ⟨(hnf false s₁ s₂).1 rfl, hnfX.1 rfl⟩;
-        exact Or.inr ⟨(hnf true s₁ s₂).2 rfl, hnfX.2 rfl⟩], by rw [hdetU, hs₁], by rw [hdetV, hs₂]⟩
+      obtain ⟨Sw⟩ := hS c s₁ s₂
+      have hnfX' := show IsOrthogonalNormalForm u' v' ∨ IsSymplecticNormalForm hℓ hr u' v' by
+        cases c <;> [exact Or.inl (hnfX.1 rfl); exact Or.inr (hnfX.2 rfl)]
+      have hdu' : ((gU c s₁).submatrix id e).det = (u'.submatrix id e).det := by rw [hdetU, hs₁]
+      have hdv' : ((gV c s₂).submatrix id f).det = (v'.submatrix id f).det := by rw [hdetV, hs₂]
+      refine ⟨(c, s₁, s₂), ?_, fun ⟨c', s₁', s₂'⟩ hq ↦ ?_⟩
+      · dsimp only
+        rw [strictlyEquivalentUnderSymmetryPointwiseStandardForm_conjugation_iff_of_even hℓ hr
+          (hcf c s₁ s₂) hcfX Sw SX' (hnfOr c s₁ s₂) hnfX' e]
+        exact ⟨by cases c <;> [exact Or.inl ⟨(hnf false s₁ s₂).1 rfl, hnfX.1 rfl⟩;
+          exact Or.inr ⟨(hnf true s₁ s₂).2 rfl, hnfX.2 rfl⟩], hdu', hdv'⟩
+      · obtain ⟨Sq⟩ := hS c' s₁' s₂'; dsimp only at hq
+        rw [strictlyEquivalentUnderSymmetryPointwiseStandardForm_conjugation_iff_of_even hℓ hr
+          (hcf c' s₁' s₂') hcfX Sq SX' (hnfOr c' s₁' s₂') hnfX' e] at hq
+        obtain ⟨rfl, rfl, rfl⟩ := huniq (by
+          cases c <;> rcases hq.1 with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
+            first | exact Or.inl ⟨h1, (hnf false s₁ s₂).1 rfl⟩
+                  | exact Or.inr ⟨h1, (hnf true s₁ s₂).2 rfl⟩
+                  | exact absurd ⟨h2, hnfX.2 rfl⟩ (hnotBoth SX'.u_unitary)
+                  | exact absurd ⟨hnfX.1 rfl, h2⟩ (hnotBoth SX'.u_unitary))
+          (hq.2.1.trans hdu'.symm) (hq.2.2.trans hdv'.symm); rfl
     rcases SX.isConjugationCase_of_conjugation fun N hN ↦ (hinvX hN).symm with
         ⟨x, y, hx, hy, hxT, hyT, hcu, hcv⟩ | ⟨x, y, hx, hy, hxT, hyT, hcu, hcv⟩
     · obtain ⟨A, B, hA, hB, hAu, hBv⟩ :=
@@ -774,6 +778,7 @@ theorem conjugation_evenRank_eight_phases_pointwiseStandardForm
 
 /-! #### Pointwise-standard-form companion to `prop:eqiv-U1-U2-conjugate` -/
 
+-- Local copy: `Matrix.det_swapMatrix` is in `MPS/Examples/Shift/` (not importable from `MPS/MPU`).
 private theorem det_swapMatrix_of_mod_four {d : ℕ} :
     (d % 4 = 0 → (Matrix.swapMatrix d).det = 1) ∧ (d % 4 = 2 → (Matrix.swapMatrix d).det = -1) := by
   have hdet : (Matrix.swapMatrix d).det = (-1 : ℂ) ^ (d * (d - 1) / 2) := by
@@ -785,19 +790,17 @@ private theorem det_swapMatrix_of_mod_four {d : ℕ} :
       show Fintype.card (Function.fixedPoints (Equiv.prodComm (Fin d) (Fin d))) = d from
         (Fintype.card_congr ⟨fun p ↦ p.1.1, fun a ↦ ⟨(a, a), rfl⟩,
           fun ⟨⟨_, _⟩, hab⟩ ↦ Subtype.ext (Prod.ext rfl (congrArg Prod.fst hab).symm),
-          fun _ ↦ rfl⟩).trans (Fintype.card_fin d),
-      Fintype.card_prod, Fintype.card_fin,
+          fun _ ↦ rfl⟩).trans (Fintype.card_fin d), Fintype.card_prod, Fintype.card_fin,
       show d * d - d = d * (d - 1) by rw [Nat.mul_sub_left_distrib, mul_one]]; simp
   rw [hdet]; refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · rw [show d = 4 * (d / 4) by omega]
-    exact Even.neg_one_pow ⟨(d / 4) * (4 * (d / 4) - 1), by
-      rw [show 4 * (d / 4) * (4 * (d / 4) - 1) = 2 * ((d / 4) * (4 * (d / 4) - 1) +
-        (d / 4) * (4 * (d / 4) - 1)) by ring, Nat.mul_div_cancel_left _ two_pos]⟩
-  · rw [show d = 4 * (d / 4) + 2 by omega]
-    exact Odd.neg_one_pow ⟨4 * (d / 4) * (d / 4) + 3 * (d / 4), by
-      rw [show 4 * (d / 4) + 2 - 1 = 4 * (d / 4) + 1 by omega, show (4 * (d / 4) + 2) *
-        (4 * (d / 4) + 1) = 2 * (2 * (4 * (d / 4) * (d / 4) + 3 * (d / 4)) + 1) by ring,
+  · obtain ⟨k, rfl⟩ : ∃ k, d = 4 * k := ⟨d / 4, by omega⟩
+    exact Even.neg_one_pow ⟨k * (4 * k - 1), by
+      rw [show 4 * k * (4 * k - 1) = 2 * (k * (4 * k - 1) + k * (4 * k - 1)) by ring,
         Nat.mul_div_cancel_left _ two_pos]⟩
+  · obtain ⟨k, rfl⟩ : ∃ k, d = 4 * k + 2 := ⟨d / 4, by omega⟩
+    exact Odd.neg_one_pow ⟨4 * k * k + 3 * k, by
+      rw [show 4 * k + 2 - 1 = 4 * k + 1 by omega, show (4 * k + 2) * (4 * k + 1) =
+        2 * (2 * (4 * k * k + 3 * k) + 1) by ring, Nat.mul_div_cancel_left _ two_pos]⟩
 
 /-- **Exact pointwise-standard-form classification for `(S, 1)` vs. `(1, S)`.** Two canonical-form
 tensors with real two-site forms `(swapMatrix d, 1)` and `(1, swapMatrix d)` are strictly

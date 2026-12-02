@@ -2901,10 +2901,11 @@
     \discussion{7016}
     \uses{def:mpu_finite_chain_operator_symmetry,def:mpu_swap_comparison_symmetries}
     On a chain of paired qubits with local basis
-    $\{0,1\}\times\{0,1\}$, define the bond-dimension-$2$ MPO tensor $S_a$ by
+    $\{0,1\}\times\{0,1\}$, define the bond-dimension-$2$ MPO tensor $S_a$ with
+    virtual indices $\alpha,\beta\in\{0,1\}$ by
     \begin{align}
-        (S_a)^{((i_0,i_1),(j_0,j_1))}_{ab}
-         & =\delta_{i_0,a}\,\delta_{j_0,b}\,\delta_{i_1,j_1}.
+        (S_a)^{((i_0,i_1),(j_0,j_1))}_{\alpha\beta}
+         & =\delta_{i_0,\alpha}\,\delta_{j_0,\beta}\,\delta_{i_1,j_1}.
     \end{align}
     For a commutative monoid $G$, a multiplicative conjugation-invariant
     paired-qubit MPU invariant into $G$ is a map $\chi$ assigning an element

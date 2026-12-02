@@ -27,14 +27,14 @@ the active registry; git history retains their records.
 
 - **D11 (plumbing tax)** — `finCongr`/`Fin.cast` transport sites and
   inference-redundant `(d := d) (D := D)` annotations (`matrix_entry_cases`
-  has already been promoted in `TNLean/MPS/Tensor/Tactic.lean` and retired
-  from the open candidate list). Fix remaining plumbing as transport lemma
-  packs, simp sets, and tactic promotion — not a Fin-generalization rewrite.
+  was rejected in #4627 and retired from the open candidate list). Fix
+  remaining plumbing as transport lemma packs, simp sets, and tactic
+  promotion — not a Fin-generalization rewrite.
 - **D12 (scope-restriction accumulation)** — Live scan (2026-12-02, after
   consolidating `TNLean/MPS/MPDO/CyclicActiveSector/` from 153 to 18 markers):
-  997 `**Scope restriction**` markers across 756 files and 734 `**Local fix**`
-  markers across 489 files (1,731 total across 1,094 files; top areas:
-  `MPS/AreaLaw` 416, `MPS/MPDO` 201, `MPS/Examples` 136,
+  1,002 `**Scope restriction**` markers across 761 files and 739 `**Local fix**`
+  markers across 493 files (1,741 total across 1,100 files; top areas:
+  `MPS/AreaLaw` 418, `MPS/MPDO` 200, `MPS/Examples` 137,
   `MPS/ParentHamiltonian` 132, `PEPS/Injectivity` 114). Consolidate redundant
   per-declaration markers to module/definition level and eliminate remaining
   per-cluster mathematical scope restrictions.

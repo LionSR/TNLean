@@ -440,7 +440,11 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                     $P_0,P_1\in B$ obey $P_0P_1=0$ while
                     $\varepsilon_B(P_0)=\varepsilon_B(P_1)=1$, proving genuine
                     non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$
-                    (strict weak-Hopf separation). Unconditionally, $T$ is a
+                    (strict weak-Hopf separation), while evaluating
+                    $(f^*f)(T^{(v,v)})=\sum_w|f(T^{(w,v)})|^2$ on diagonal
+                    spanning letters proves $C^*$-positivity
+                    ($f^*f=0\implies f=0$ for all $f\in H$) unconditionally.
+                    Unconditionally, $T$ is a
                     coalgebra anti-homomorphism with $\varepsilon_H\circ T=\varepsilon_H$,
                     $T(1_H)=1_H$, and $(*\circ T)^2=\mathrm{id}_H$, and $\Omega$
                     is cocommutative and satisfies both right and left integral
@@ -465,14 +469,14 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                     $T(f^*)=T(f)^*$, while isometric endpoint fusion
                     $V_p^{(a,b;c,\mu)}=(W_p^{(a,b;c,\mu)})^\dagger$ yields
                     $T(fg)=T(g)T(f)$. If the length-$L$ blocked active mixed
-                    family $\{M_a^{(L)}\}$ satisfies blocked-word sector
+                    family $\{M_a^{[L]}\}$ satisfies blocked-word sector
                     row- and column-isometry
                     \begin{align}
                         \sum_w M_a^{(u,w)}(M_a^{(v,w)})^\dagger
-                         & =\delta_{u,v}\mathbf{1}_{\mathrm{comp}(u)}(P_{\mathrm{side}_L(u_0)})_a,
+                         & =\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}(P_{\mathrm{side}_L(u_0)})_a,
                         \label{eq:mixed_wha_word_row_iso} \\
                         \sum_w (M_a^{(w,u)})^\dagger M_a^{(w,v)}
-                         & =\delta_{u,v}\mathbf{1}_{\mathrm{comp}(u)}(P_{\mathrm{side}_R(u_{L-1})})_a,
+                         & =\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}(P_{\mathrm{side}_R(u_{L-1})})_a,
                         \label{eq:mixed_wha_word_col_iso}
                     \end{align}
                     then column-isometry~(\ref{eq:mixed_wha_word_col_iso}) alone
@@ -544,7 +548,8 @@ beyond them:
           {One-Site Injectivity of the Mixed-Path Common Operator}.
     \item \emph{Hypotheses for weak-counit multiplicativity and full antipode
               axioms.} While both weak-unit comultiplication laws, strict
-          non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$, coalgebra
+          non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$, $C^*$-positivity
+          ($f^*f=0\implies f=0$), coalgebra
           anti-homomorphism, $T(1_H)=1_H$, $(*\circ T)^2=\mathrm{id}_H$, and
           both integral convolution identities hold unconditionally on the
           active mixed-path realizations, upgrading to the full

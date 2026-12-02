@@ -20,7 +20,7 @@ decompositions
 `PhysicalSectorFactorization.exists_hayashiMarkovDecomposition_cyclicActiveCut_of_isSourceZCL`,
 and
 `CommutingForm.exists_hayashiMarkovDecomposition_selectedPhysicalCut_of_isSourceZCL`
-(together with their private cut-assembly helpers) work in physical-sector
+(together with their private cut-assembly lemmas) work in physical-sector
 coordinates, factor the normalized square of the trace matrix restricted to
 positive-length cyclic sectors (`F.CyclicActiveSector`) after one additional
 marginal replacement, and assume no injectivity, normality, or

@@ -81,7 +81,7 @@
 
 \begin{proof}
     \leanok
-    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,cor:sympl-to-orthogonal,thm:mpu_standard_form_canonical_representative,lem:mpu_conjugation_gate_path_determinants}
+    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,corconj,cor:sympl-to-orthogonal,thm:mpu_standard_form_canonical_representative,lem:mpu_conjugation_gate_path_determinants}
     Let $u_\pm,v_\pm\in\{\Id,\operatorname{diag}(-1,1,\dots,1)\}$ in the chosen
     identification, and let $R_{\ell,r}$ denote $\Id_{\ell r/4}\otimes R$ after
     regrouping into even pairs, with $R$ as in
@@ -1934,7 +1934,7 @@
         MPOTensor.not_exists_conjugation_swapPointwiseStandardForm_path_u1_u2}
     \leanok
     \discussion{7019}
-    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,lem:mpu_conjugation_even_rank_pointwise_standard_form_iff,lem:mpu_swap_matrix_det,thm:mpu_conjugation_odd_rank_if}
+    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,lem:mpu_conjugation_even_rank_pointwise_standard_form_iff,thm:mpu_conjugation_odd_rank_if}
     Let $d>0$ and let $\mathbb S$ be the swap operator on $\C^d\otimes\C^d$.
     \begin{enumerate}
         \item Two canonical-form tensors on pairs of $d$-dimensional sites
@@ -1957,7 +1957,7 @@
 
 \begin{proof}
     \leanok
-    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,lem:mpu_conjugation_even_rank_pointwise_standard_form_iff,lem:mpu_symmetry_path_criterion_pointwise_standard_form,thm:mpu_conjugation_odd_rank_if}
+    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,lem:mpu_conjugation_even_rank_pointwise_standard_form_iff,lem:mpu_symmetry_path_criterion_pointwise_standard_form,lem:mpu_swap_matrix_det,thm:mpu_conjugation_odd_rank_if}
     If $d$ is even, both $(\mathbb S,\Id)$ and $(\Id,\mathbb S)$ lie in
     Case~I, and $\det(\mathbb S)=(-1)^{d(d-1)/2}$ equals $1$ for
     $d\equiv0\pmod4$ and $-1$ for $d\equiv2\pmod4$. Thus

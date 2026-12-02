@@ -17,7 +17,7 @@ simultaneous spanning of $\{M_a\}$ from endpoint normality and single-endpoint
 separation alone, and Theorem~\ref{thm:mpo_mixed_multi_block_weak_hopf} with
 Corollary~\ref{cor:mpo_mixed_multi_block_weak_hopf_parent} deduce the unblocked
 active-space weak-Hopf realization and completed enlarged gapped parent path
-for all $r\ge 1$. Moreover,
+for all $r\ge 1$. In addition,
 Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates},
 Theorem~\ref{thm:mpo_mixed_active_bns_weak_hopf}, and
 Corollary~\ref{cor:mpo_mixed_multi_block_bns_weak_hopf} upgrade the dual
@@ -649,10 +649,12 @@ of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
               satisfy the \emph{Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms
                   with strict non-unitality} on $H$ if
               (\ref{eq:mpo_mb_bns_weak_unit_left})--(\ref{eq:mpo_mb_bns_weak_counit_right})
-              hold, $\Delta_H(1_H)\neq 1_H\otimes 1_H$, $T$ is an involutive
-              $*$-commuting algebra and coalgebra anti-homomorphism obeying
-              $T(1_H)=1_H$ and $\varepsilon_H\circ T=\varepsilon_H$, $T$
-              satisfies the three weak-Hopf antipode identities
+              hold, $\Delta_H(1_H)\neq 1_H\otimes 1_H$, $H$ satisfies
+              $C^*$-positivity ($f^*f=0\implies f=0$ for all $f\in H$), $T$ is
+              an involutive $*$-commuting algebra and coalgebra
+              anti-homomorphism obeying $T(1_H)=1_H$ and
+              $\varepsilon_H\circ T=\varepsilon_H$, $T$ satisfies the three
+              weak-Hopf antipode identities
               \begin{align}
                   m_H\circ(\id_H\otimes T)\circ\Delta_H                     & =\varepsilon_t,
                   \label{eq:mpo_mb_bns_antipode_1}                                            \\
@@ -739,7 +741,7 @@ of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
               $T^2=\id_H$, $T(f^*)=T(f)^*$, and $T(fg)=T(g)T(f)$ for all
               $f,g\in H$.
         \item \emph{Third antipode axiom.} If the length-$L$ blocked active
-              mixed family $\{M_a^{(L)}\}$ satisfies blocked-word sector
+              mixed family $\{M_a^{[L]}\}$ satisfies blocked-word sector
               column-isometry~(\ref{eq:mpo_mb_word_col_isometry}), then $T$
               satisfies the third antipode
               identity~(\ref{eq:mpo_mb_bns_antipode_3}).
@@ -814,10 +816,16 @@ of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(4) establishes
     (\ref{eq:mpo_mb_bns_antipode_3}).
 
-    Finally, for~(6), $\Delta_B(1_B)=P_0\otimes P_0+P_1\otimes P_1$ identifies
-    $\varepsilon_t(T^{(u,v)})$ and $\varepsilon_s(T^{(u,v)})$ with
-    $\delta_{u,v}\mathbf{1}_{\mathrm{comp}(u)}P_{\mathrm{side}_L(u_0)}$ and
-    $\delta_{u,v}\mathbf{1}_{\mathrm{comp}(u)}P_{\mathrm{side}_R(u_{L-1})}$,
+    Finally, for~(6), $C^*$-positivity on $H$ holds unconditionally: for any
+    $f\in H$ with $f^*f=0$ and any length-$L$ word $v$, evaluating on the
+    diagonal spanning letter $T^{(v,v)}$ via
+    $\Delta_B(T^{(v,v)})=\sum_w T^{(v,w)}\otimes T^{(w,v)}$ and
+    $\sigma(T^{(v,w)})=T^{(w,v)}$ yields
+    $0=(f^*f)(T^{(v,v)})=\sum_w|f(T^{(w,v)})|^2$, so $f(T^{(w,v)})=0$ for all
+    $w,v$ and therefore $f=0$. Next, $\Delta_B(1_B)=P_0\otimes P_0+P_1\otimes P_1$
+    identifies $\varepsilon_t(T^{(u,v)})$ and $\varepsilon_s(T^{(u,v)})$ with
+    $\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}P_{\mathrm{side}_L(u_0)}$ and
+    $\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}P_{\mathrm{side}_R(u_{L-1})}$,
     matching (\ref{eq:mpo_mb_word_row_isometry}) and
     (\ref{eq:mpo_mb_word_col_isometry}) to give
     (\ref{eq:mpo_mb_bns_antipode_1})--(\ref{eq:mpo_mb_bns_antipode_2}) via
@@ -832,7 +840,7 @@ of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.comul_one_ne_tmul,
         MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakCounit_mul_of_completeFusion,
         MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakHopfAxioms}
-    \uses{thm:mpo_mixed_active_bns_weak_hopf,thm:mpo_mixed_multi_block_weak_hopf}
+    \uses{def:mpo_mixed_bns_weak_hopf_predicates,thm:mpo_mixed_active_bns_weak_hopf,thm:mpo_mixed_multi_block_weak_hopf}
     Under the multiplicity-one hypotheses of
     Theorem~\ref{thm:mpo_mixed_multi_block_weak_hopf}, the dual boundary
     algebra $H=B^*$ satisfies unconditionally both weak-unit comultiplication
