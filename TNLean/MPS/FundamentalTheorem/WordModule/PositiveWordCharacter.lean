@@ -69,75 +69,26 @@ variable {ι : Type*}
 
 /-- The one-dimensional `WordAlgebra ι`-module on which every generator acts as zero, realized as
 `ℂ` with `WordAlgebra ι` acting through the augmentation `WordAlgebra.aug`. -/
-structure ZeroModule (ι : Type*) where
-  /-- The underlying complex scalar. -/
-  val : ℂ
+def ZeroModule (_ : Type*) : Type := ℂ
 
-instance : AddCommGroup (ZeroModule ι) where
-  add x y := ⟨x.val + y.val⟩
-  zero := ⟨0⟩
-  neg x := ⟨-x.val⟩
-  sub x y := ⟨x.val - y.val⟩
-  nsmul n x := ⟨n • x.val⟩
-  zsmul n x := ⟨n • x.val⟩
-  add_assoc := fun ⟨a⟩ ⟨b⟩ ⟨c⟩ => congrArg ZeroModule.mk (add_assoc a b c)
-  zero_add := fun ⟨a⟩ => congrArg ZeroModule.mk (zero_add a)
-  add_zero := fun ⟨a⟩ => congrArg ZeroModule.mk (add_zero a)
-  nsmul_zero := fun ⟨a⟩ => congrArg ZeroModule.mk (zero_nsmul a)
-  nsmul_succ := fun n ⟨a⟩ => congrArg ZeroModule.mk (succ_nsmul a n)
-  zsmul_zero' := fun ⟨a⟩ => congrArg ZeroModule.mk (zero_zsmul a)
-  zsmul_succ' := fun n ⟨a⟩ => congrArg ZeroModule.mk (by
-    change ((n + 1 : ℕ) : ℤ) • a = (n : ℤ) • a + a
-    rw [Nat.cast_add, Nat.cast_one, add_zsmul, one_zsmul])
-  zsmul_neg' := fun n ⟨a⟩ => congrArg ZeroModule.mk (by
-    change (Int.negSucc n) • a = -(((n + 1 : ℕ) : ℤ) • a)
-    rw [negSucc_zsmul, natCast_zsmul])
-  neg_add_cancel := fun ⟨a⟩ => congrArg ZeroModule.mk (neg_add_cancel a)
-  add_comm := fun ⟨a⟩ ⟨b⟩ => congrArg ZeroModule.mk (add_comm a b)
-  sub_eq_add_neg := fun ⟨a⟩ ⟨b⟩ => congrArg ZeroModule.mk (sub_eq_add_neg a b)
+instance : AddCommGroup (ZeroModule ι) := inferInstanceAs (AddCommGroup ℂ)
 
-instance : Module ℂ (ZeroModule ι) where
-  smul c x := ⟨c * x.val⟩
-  one_smul := fun ⟨a⟩ => congrArg ZeroModule.mk (one_mul a)
-  mul_smul := fun c d ⟨a⟩ => congrArg ZeroModule.mk (mul_assoc c d a)
-  smul_zero := fun c => congrArg ZeroModule.mk (mul_zero c)
-  smul_add := fun c ⟨a⟩ ⟨b⟩ => congrArg ZeroModule.mk (mul_add c a b)
-  add_smul := fun c d ⟨a⟩ => congrArg ZeroModule.mk (add_mul c d a)
-  zero_smul := fun ⟨a⟩ => congrArg ZeroModule.mk (zero_mul a)
+instance : Module ℂ (ZeroModule ι) := inferInstanceAs (Module ℂ ℂ)
 
-noncomputable instance : Module (WordAlgebra ι) (ZeroModule ι) where
-  smul p x := ⟨aug p * x.val⟩
-  one_smul := fun ⟨a⟩ => congrArg ZeroModule.mk (by rw [map_one, one_mul])
-  mul_smul := fun p q ⟨a⟩ => congrArg ZeroModule.mk (by
-    change aug (p * q) * a = aug p * (aug q * a)
-    rw [map_mul, mul_assoc])
-  smul_zero := fun p => congrArg ZeroModule.mk (mul_zero _)
-  smul_add := fun p ⟨a⟩ ⟨b⟩ => congrArg ZeroModule.mk (mul_add _ a b)
-  add_smul := fun p q ⟨a⟩ => congrArg ZeroModule.mk (by
-    change aug (p + q) * a = aug p * a + aug q * a
-    rw [map_add, add_mul])
-  zero_smul := fun ⟨a⟩ => congrArg ZeroModule.mk (by rw [map_zero, zero_mul])
+noncomputable instance : Module (WordAlgebra ι) (ZeroModule ι) :=
+  RingHom.toModule (aug (ι := ι)).toRingHom
 
-instance : IsScalarTower ℂ (WordAlgebra ι) (ZeroModule ι) where
-  smul_assoc := fun c p ⟨a⟩ => congrArg ZeroModule.mk (by
-    change aug (c • p) * a = c * (aug p * a)
-    rw [map_smul, smul_eq_mul, mul_assoc])
+instance : IsScalarTower ℂ (WordAlgebra ι) (ZeroModule ι) :=
+  IsScalarTower.of_algebraMap_smul fun c x => by
+    let x' : ℂ := x
+    change aug (algebraMap ℂ (WordAlgebra ι) c) * x' = c * x'
+    rw [AlgHom.commutes]
+    rfl
 
-/-- The `ℂ`-linear identification of `ZeroModule ι` with `ℂ`. -/
-private def zeroModuleEquivℂ : ZeroModule ι ≃ₗ[ℂ] ℂ where
-  toFun := ZeroModule.val
-  invFun := ZeroModule.mk
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-instance : FiniteDimensional ℂ (ZeroModule ι) :=
-  (zeroModuleEquivℂ (ι := ι)).symm.finiteDimensional
+instance : FiniteDimensional ℂ (ZeroModule ι) := inferInstanceAs (FiniteDimensional ℂ ℂ)
 
 instance : IsSimpleModule (WordAlgebra ι) (ZeroModule ι) := by
-  have hfin : Module.finrank ℂ (ZeroModule ι) = 1 := by
-    rw [(zeroModuleEquivℂ (ι := ι)).finrank_eq, Module.finrank_self]
+  have hfin : Module.finrank ℂ (ZeroModule ι) = 1 := Module.finrank_self ℂ
   have : IsSimpleModule ℂ (ZeroModule ι) := isSimpleModule_iff_finrank_eq_one.2 hfin
   have : Nontrivial (ZeroModule ι) := IsSimpleModule.nontrivial ℂ _
   rw [isSimpleModule_iff]
@@ -151,8 +102,8 @@ instance : IsSimpleModule (WordAlgebra ι) (ZeroModule ι) := by
 /-- Every one-letter generator acts as zero on `ZeroModule ι`. -/
 private lemma ofWord_smul_zeroModule (i : ι) (x : ZeroModule ι) :
     (ofWord [i] : WordAlgebra ι) • x = 0 := by
-  cases x
-  change ZeroModule.mk (aug (ofWord [i]) * _) = ZeroModule.mk 0
+  let x' : ℂ := x
+  change aug (ofWord [i]) * x' = 0
   simp [aug_ofWord]
 
 /-- A finite-dimensional simple `WordAlgebra ι`-module is isomorphic to `ZeroModule ι` if and only
@@ -168,8 +119,8 @@ theorem nonempty_linearEquiv_zeroModule_iff {Q : Type*} [AddCommGroup Q] [Module
     rw [map_smul, map_zero, ofWord_smul_zeroModule]
   · intro h0
     have hfin : Module.finrank ℂ Q = Module.finrank ℂ (ZeroModule ι) := by
-      rw [finrank_eq_one_of_isSimpleModule_of_forall_smul_eq_zero h0,
-        (zeroModuleEquivℂ (ι := ι)).finrank_eq, Module.finrank_self]
+      rw [finrank_eq_one_of_isSimpleModule_of_forall_smul_eq_zero h0]
+      exact (Module.finrank_self ℂ).symm
     let eℂ : Q ≃ₗ[ℂ] ZeroModule ι := LinearEquiv.ofFinrankEq Q (ZeroModule ι) hfin
     refine ⟨linearEquivOfLetter eℂ fun i q => ?_⟩
     rw [h0 i q, map_zero, ofWord_smul_zeroModule]
@@ -573,11 +524,12 @@ private theorem isEmpty_submodule_equiv_zeroModule_of_forall_isEmpty {α : Type*
     rcases LinearMap.bijective_or_eq_zero g with hbij | hzero
     · exact ((hne a).false (LinearEquiv.ofBijective g hbij).symm).elim
     · exact LinearMap.congr_fun hzero x
-  have h1 : e.symm ⟨1⟩ = 0 := Subtype.ext (hf0 ⟨1⟩)
-  have h2 : (⟨1⟩ : ZeroModule ι) = 0 := by
-    have := congrArg e h1
-    simpa using this
-  exact one_ne_zero (congrArg ZeroModule.val h2)
+  let oneZ : ZeroModule ι := (1 : ℂ)
+  have h1 : e.symm oneZ = 0 := Subtype.ext (hf0 oneZ)
+  have h2 : oneZ = 0 := by
+    have h := congrArg e h1
+    simpa only [LinearEquiv.apply_symm_apply, map_zero] using h
+  exact one_ne_zero (show (1 : ℂ) = 0 from h2)
 
 /-- **Positive-word character lemma** (blueprint `lem:asym_character`).
 If two finite-dimensional `WordAlgebra ι`-modules `U` and `V` satisfy

@@ -157,6 +157,37 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
 \section{Separating simple modules}%
 \label{sec:asym_separation}
 
+\begin{definition}[Zero word-algebra module]
+    \label{def:asym_zero_module}
+    \lean{WordAlgebra.ZeroModule}
+    \leanok
+    \uses{def:asym_word_algebra}
+    The \emph{zero module} $\mathbf0$ over the word algebra $F$ is the
+    one-dimensional complex vector space $\C$ on which $F$ acts through its
+    augmentation $\mathrm{aug}\colon F\to\C$, so that every generator
+    $x_i$ ($i\in\iota$) acts as zero.
+\end{definition}
+
+\begin{lemma}[Covering-chain matching for module composition series]
+    \label{lem:asym_covering_chain_matching}
+    \lean{CoveringMatching.CoveringChain.nonempty_subquotEquiv_jumpEquiv}
+    \leanok
+    Let $M$ be a module over a ring $R$, and let
+    $0=M_0\lessdot M_1\lessdot\cdots\lessdot M_r=M$ and
+    $0=M'_0\lessdot M'_1\lessdot\cdots\lessdot M'_{r'}=M$ be two covering
+    chains of $R$-submodules of $M$. Then $r=r'$, and the covering-chain
+    matching bijection $\pi$ pairs each step $k$ of the first chain with step
+    $\pi(k)$ of the second so that the simple subquotients are isomorphic as
+    $R$-modules: $M_{k+1}/M_k\cong M'_{\pi(k)+1}/M'_{\pi(k)}$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    This is the module-level covering-chain matching of~\cite{QICLean2026Blueprint},
+    obtained by composing the two modular-lattice diamond isomorphisms at the
+    matched step $\pi(k)$.
+\end{proof}
+
 \begin{lemma}[Positive-word character lemma]
     \label{lem:asym_character}
     \lean{WordAlgebra.exists_compositionSeries,
@@ -170,7 +201,7 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
         WordAlgebra.exists_semisimplification_equiv_prod_zeroModule_of_traceWord_eq,
         MPSTensor.exists_semisimplification_equiv_prod_zeroModule_of_sameMPV₂Pos}
     \leanok
-    \uses{def:asym_word_algebra,def:asym_word_traces,def:asym_word_module,def:same_mpv2_pos}
+    \uses{def:asym_word_algebra,def:asym_zero_module,def:asym_word_traces,def:asym_word_module,def:same_mpv2_pos}
     Let $U,V$ be finite-dimensional $F$-modules with
     $\tr(\rho_U(p))=\tr(\rho_V(p))$ for every $p\in F_+$ (equivalently,
     $\tr(\rho_U(w))=\tr(\rho_V(w))$ for every nonempty word $w$). Then the
@@ -188,14 +219,14 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
 
 \begin{proof}
     \leanok
-    \uses{lem:asym_zero_module,thm:asym_separation,lem:asym_trace_additivity,lem:asym_ker_aug_separation,lem:asym_word_traces_tensor,prop:asym_uniq_matching}
+    \uses{lem:asym_covering_chain_matching,lem:asym_zero_module,thm:asym_separation,lem:asym_trace_additivity,lem:asym_ker_aug_separation,lem:asym_word_traces_tensor}
     Because $U$ and $V$ are finite-dimensional over $\C$, their $F$-submodule
     lattices are both Noetherian and Artinian, so each module admits a
     composition series from $0$ to the whole space; its semisimplification
     $U^{\mathrm{ss}}$ is the direct sum of the simple composition factors,
     which is unique up to $F$-module isomorphism (and gives well-defined
     composition multiplicities) by the covering-chain matching of
-    Lemma~\ref{prop:asym_uniq_matching}. Repeated application of trace
+    Lemma~\ref{lem:asym_covering_chain_matching}. Repeated application of trace
     additivity (Lemma~\ref{lem:asym_trace_additivity}) along a composition
     series and linearity on $F$ give
     $\tr(\rho_U(p))=\tr(\rho_{U^{\mathrm{ss}}}(p))$ as the sum of the trace
@@ -252,13 +283,12 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
         generator action]
     \label{lem:asym_zero_module}
     \lean{WordAlgebra.finrank_eq_one_of_isSimpleModule_of_forall_smul_eq_zero,
-        WordAlgebra.ZeroModule,
         WordAlgebra.nonempty_linearEquiv_zeroModule_iff}
     \leanok
-    \uses{def:asym_word_algebra}
-    As in Lemma~\ref{lem:asym_character}, any finite-dimensional simple
-    $F$-module on which every generator acts as zero has dimension one and
-    coincides with the trivial module $\mathbf0$.
+    \uses{def:asym_word_algebra,def:asym_zero_module}
+    Any finite-dimensional simple $F$-module on which every generator acts as
+    zero has dimension one and is isomorphic to the zero module $\mathbf0$ of
+    Definition~\ref{def:asym_zero_module}.
 \end{lemma}
 
 \begin{proof}
