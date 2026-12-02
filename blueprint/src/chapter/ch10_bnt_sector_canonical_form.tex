@@ -1280,3 +1280,319 @@ statement.
     modulus, so they have modulus at most one, and the copy of a block whose
     normalized weight has modulus one has a weight of modulus one.
 \end{proof}
+
+\subsection{Finite-range power-sum and normalized BNT comparisons}%
+\label{subsec:normalized_power_sum_comparison}
+
+% Resolution of docs/paper-gaps/cpsv16_cf_normalization_and_proportional_comparison.tex:
+% finite-range power-sum copy-weight matching (unshifted and shifted),
+% single-witness strict-weight specialization, line-246 scale rigidity, and
+% two-sided normalized BNT comparisons after common blocking.
+
+\begin{lemma}[Unshifted finite-range copy-weight matching]%
+    \label{lem:sector_bnt_finite_range_weight_equiv}
+    \lean{MPSTensor.matched_sector_weight_equiv_of_finite_range,
+        MPSTensor.SectorBNTCopyWeightMatching.of_finite_range_coeff_identity}
+    \leanok
+    \uses{def:sector_weight_data,def:sector_bnt_copy_weight_matching}
+    Let $P$ and $Q$ be sector decompositions over a finite alphabet, let
+    $j_0\in J(P)$ and $k_0\in J(Q)$ be sectors with nonzero copy weights
+    $(\mu_{j_0,q})_{q=1}^{r_a}$ and $(\nu_{k_0,q})_{q=1}^{r_b}$, and let
+    $\zeta\in\C$ satisfy $\zeta\neq0$. If
+    \begin{align}
+        c_N^{(j_0)}(P)
+         & = \zeta^N c_N^{(k_0)}(Q)
+        \label{eq:bnt_finite_range_power_sum}
+    \end{align}
+    holds for every integer $N$ with $1\le N\le\max(r_a,r_b)$, as in
+    \cite[Appendix~A, lines~1155--1163 and~1184--1188]{Cirac2016MPDO_arXiv},
+    then $r_a=r_b$ and there exists a bijection
+    $\tau:\{0,\ldots,r_a-1\}\simeq\{0,\ldots,r_b-1\}$ such that
+    $\nu_{k_0,\tau(q)}=\zeta^{-1}\mu_{j_0,q}$ for every $q$. Applying this
+    sector by sector across a bijection $\beta:J(Q)\simeq J(P)$ with nonzero
+    phases $\zeta_k$ constructs a copy-weight matching.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:bounded_power_sum_multiset,lem:sector_bnt_matched_sector_weight_equiv}
+    Expanding both sides of (\ref{eq:bnt_finite_range_power_sum}) gives
+    $\sum_{q}\mu_{j_0,q}^N=\sum_{q'}(\zeta\nu_{k_0,q'})^N$ for
+    $1\le N\le\max(r_a,r_b)$. Since every weight and $\zeta$ are nonzero,
+    Lemma~\ref{thm:bounded_power_sum_multiset} implies equality of the weight
+    multisets $\{\mu_{j_0,q}\}$ and $\{\zeta\nu_{k_0,q'}\}$. Equal multisets
+    have equal power sums at every positive exponent, so
+    Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} extracts $r_a=r_b$
+    and the bijection $\tau$ with $\nu_{k_0,\tau(q)}=\zeta^{-1}\mu_{j_0,q}$.
+\end{proof}
+
+\begin{lemma}[Shifted finite-range copy-weight matching]%
+    \label{lem:sector_bnt_shifted_finite_range_weight_equiv}
+    \lean{MPSTensor.matched_sector_weight_equiv_of_shifted_finite_range,
+        MPSTensor.SectorBNTCopyWeightMatching.of_shifted_finite_range_coeff_identity}
+    \leanok
+    \uses{def:sector_weight_data,def:sector_bnt_copy_weight_matching}
+    Let $P$ and $Q$ be sector decompositions over a finite alphabet, let
+    $j_0\in J(P)$ and $k_0\in J(Q)$ have copy counts $r_a$ and $r_b$, let
+    $\zeta\in\C$ satisfy $\zeta\neq0$, and let $N_0\in\N$. If
+    (\ref{eq:bnt_finite_range_power_sum}) holds for the $r_a+r_b$ consecutive
+    witness lengths $N_0+1\le N\le N_0+r_a+r_b$, then $r_a=r_b$ and there
+    exists a bijection $\tau:\{0,\ldots,r_a-1\}\simeq\{0,\ldots,r_b-1\}$ with
+    $\nu_{k_0,\tau(q)}=\zeta^{-1}\mu_{j_0,q}$ for every $q$. Applying this
+    sector by sector constructs a copy-weight matching from finitely many
+    witness lengths past each sector threshold.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:sector_bnt_matched_sector_weight_equiv}
+    Let $\Lambda$ and $\Lambda'$ be the multisets of $(\mu_{j_0,q})$ and
+    $(\zeta\nu_{k_0,q'})$, and let $S$ be the finite set of distinct values
+    appearing in $\Lambda$ or $\Lambda'$. Then every $x\in S$ is nonzero and
+    $|S|\le r_a+r_b$. Setting $d(x)=\operatorname{mult}_\Lambda(x)-
+        \operatorname{mult}_{\Lambda'}(x)$, the hypothesis at
+    $N=N_0+1+i$ for $0\le i<|S|$ yields the homogeneous Vandermonde system
+    \begin{align}
+        \sum_{x\in S}\bigl(d(x)x^{N_0+1}\bigr)x^i
+         & = 0.
+        \notag
+    \end{align}
+    Invertibility of the Vandermonde matrix forces $d(x)x^{N_0+1}=0$, hence
+    $d(x)=0$ for every $x\in S$, so $\Lambda=\Lambda'$. Their power sums then
+    agree at every positive exponent, and
+    Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} extracts the copy
+    bijection $\tau$.
+\end{proof}
+
+\begin{lemma}[Single-witness coefficient and one-copy weight comparison]%
+    \label{lem:sector_bnt_single_witness_comparison}
+    \lean{MPSTensor.single_length_coeff_identity_of_linearIndependent,
+        MPSTensor.single_witness_weight_pow_eq_of_copies_eq_one}
+    \leanok
+    \uses{def:sector_weight_data,def:mpv,def:mpv_state}
+    Let $P$ and $Q$ be sector decompositions over a finite alphabet, let
+    $\beta:J(Q)\simeq J(P)$ and $\zeta:J(Q)\to\C$, and let $N_0\in\N$ be a
+    single witness length at which the basis vectors
+    $\{\ket{V^{(N_0)}(P_j)}\}_{j\in J(P)}$ are linearly independent. Assume
+    that for every configuration $\sigma$ of length $N_0$ and every $k\in J(Q)$,
+    \begin{align}
+        V^{(N_0)}(P_{\mathrm{tot}})_\sigma
+         & = c_0\,V^{(N_0)}(Q_{\mathrm{tot}})_\sigma,
+        \notag                                              \\
+        V^{(N_0)}(Q_k)_\sigma
+         & = \zeta_k^{N_0}\,V^{(N_0)}(P_{\beta(k)})_\sigma.
+        \notag
+    \end{align}
+    Then $c_{N_0}^{(\beta(k))}(P)=c_0\zeta_k^{N_0}c_{N_0}^{(k)}(Q)$ for every
+    $k\in J(Q)$. Moreover, when every sector of $P$ and $Q$ has multiplicity
+    one ($r_j(P)=r_k(Q)=1$) and $c_0=c^{N_0}$, the single copy weights satisfy
+    \begin{align}
+        \mu_{\beta(k),0}^{N_0}
+         & = (c\,\zeta_k\,\nu_{k,0})^{N_0}.
+        \label{eq:bnt_single_witness_weight_pow}
+    \end{align}
+    Whenever $c\neq0$ and $\zeta_k\neq0$, there exists an $N_0$-th root of
+    unity $\omega\in\C$ ($\omega^{N_0}=1$) such that
+    $\mu_{\beta(k),0}=\omega c\zeta_k\nu_{k,0}$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:paper_decomp_formula}
+    Expanding $\ket{V^{(N_0)}(P_{\mathrm{tot}})}$ and
+    $\ket{V^{(N_0)}(Q_{\mathrm{tot}})}$ by Lemma~\ref{lem:paper_decomp_formula},
+    substituting $\ket{V^{(N_0)}(Q_k)}=\zeta_k^{N_0}\ket{V^{(N_0)}(P_{\beta(k)})}$,
+    and reindexing by $\beta$ equates two linear combinations of the linearly
+    independent family $\{\ket{V^{(N_0)}(P_j)}\}$, yielding
+    $c_{N_0}^{(\beta(k))}(P)=c_0\zeta_k^{N_0}c_{N_0}^{(k)}(Q)$. Under
+    multiplicity one, $c_{N_0}^{(\beta(k))}(P)=\mu_{\beta(k),0}^{N_0}$ and
+    $c_{N_0}^{(k)}(Q)=\nu_{k,0}^{N_0}$, giving
+    (\ref{eq:bnt_single_witness_weight_pow}). When $c\neq0$ and $\zeta_k\neq0$,
+    setting $\omega=\mu_{\beta(k),0}/(c\zeta_k\nu_{k,0})$ satisfies
+    $\omega^{N_0}=1$ and $\mu_{\beta(k),0}=\omega c\zeta_k\nu_{k,0}$.
+\end{proof}
+
+\begin{lemma}[Scale rigidity for normalized matched weights]%
+    \label{lem:sector_bnt_normalized_scale_rigidity}
+    \lean{MPSTensor.norm_scale_eq_one_of_normalized_matched_weights}
+    \leanok
+    \uses{def:sector_weight_data}
+    Let $P$ and $Q$ be sector decompositions whose copy weights both satisfy
+    the normalization of \cite[Section~2.3]{Cirac2016MPDO_arXiv}: every weight
+    has modulus at most $1$ and at least one weight on each side has modulus
+    $1$. Suppose there are a bijection $\beta:J(Q)\simeq J(P)$, copy bijections
+    $\tau_k$, unit phases $|\zeta_k|=1$, and a scalar $\gamma\in\C$ such that
+    $\mu_{\beta(k),\tau_k(q)}=\gamma\zeta_k\nu_{k,q}$ for all $(k,q)$. Then
+    $|\gamma|=1$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Taking moduli gives $|\mu_{\beta(k),\tau_k(q)}|=|\gamma|\,|\nu_{k,q}|$ for
+    all $(k,q)$. Evaluating at a copy $(k_0,q_0)$ with $|\nu_{k_0,q_0}|=1$
+    yields $|\gamma|=|\mu_{\beta(k_0),\tau_{k_0}(q_0)}|\le1$. Evaluating at the
+    preimage of a copy $(j_1,q_1)$ with $|\mu_{j_1,q_1}|=1$ yields
+    $1=|\gamma|\,|\nu_{k_1,q_1'}|\le|\gamma|$, so $|\gamma|=1$.
+\end{proof}
+
+\begin{lemma}[Common-blocking normalized BNT pair]%
+    \label{lem:paperbnt_common_blocking_normalized_pair}
+    \lean{MPSTensor.exists_common_blocking_normalized_isLeftCanonicalBNTPresentation_pair}
+    \leanok
+    \uses{def:sector_bnt_cf,def:blocked_tensor,def:mpv}
+    Let $A$ and $B$ be MPS tensors over a finite alphabet, each having a
+    nonzero positive-length MPV coefficient. Then there exist a common blocking
+    length $p\ge1$, positive reals $m_A,m_B$, and BNT canonical forms $P$ and
+    $Q$ over the $p$-blocked alphabet whose copy weights satisfy
+    $|\mu_{j,q}|\le1$ with a unit-modulus witness and $|\nu_{k,q}|\le1$ with a
+    unit-modulus witness, such that for every $N\ge1$,
+    \begin{align}
+        V^{(N)}(A^{[p]})
+         & = m_A^N\,V^{(N)}(P),
+        \notag                  \\
+        V^{(N)}(B^{[p]})
+         & = m_B^N\,V^{(N)}(Q).
+        \label{eq:bnt_common_blocking_normalized_pair}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:paperbnt_supplier_after_blocking_normalized,thm:sector_bnt_cf_block_tensor,thm:sector_bnt_cf_reindex_physical,lem:mpv_block}
+    Applying Lemma~\ref{thm:paperbnt_supplier_after_blocking_normalized} to $A$
+    and $B$ yields blocking lengths $p_A,p_B\ge1$, positive scales $m_A,m_B$,
+    and normalized BNT canonical forms $P_A$ and $P_B$. Blocking $P_A$ by $p_B$
+    and $P_B$ by $p_A$ (Lemma~\ref{thm:sector_bnt_cf_block_tensor}) and
+    relabeling both blocked alphabets onto the common product alphabet of
+    length $p=p_Ap_B$ (Lemma~\ref{thm:sector_bnt_cf_reindex_physical})
+    preserves the unit-disk bound and unit-modulus witnesses since raising a
+    weight to a positive power preserves moduli at most $1$ and equal to $1$.
+    The MPV scaling identities become
+    (\ref{eq:bnt_common_blocking_normalized_pair}) with scales $m_A^{p_B}$ and
+    $m_B^{p_A}$ by Lemma~\ref{lem:mpv_block}.
+\end{proof}
+
+\begin{lemma}[Proportional comparison of normalized BNT forms after blocking]%
+    \label{lem:normalized_bnt_proportional_comparison_after_blocking}
+    \lean{MPSTensor.normalized_bnt_proportional_comparison_afterBlocking}
+    \leanok
+    \uses{def:sector_bnt_cf,def:blocked_tensor,def:eventually_nonzero_proportional_mpv}
+    Let $A$ and $B$ be MPS tensors with nonzero positive-length MPV families
+    that are eventually nonzero proportional. Then there exist a common
+    blocking length $p\ge1$, positive reals $m_A,m_B$, and normalized BNT
+    canonical forms $P$ and $Q$ satisfying
+    (\ref{eq:bnt_common_blocking_normalized_pair}), together with a bijection
+    $\beta:J(Q)\simeq J(P)$, bond-dimension equalities
+    $\dim P_{\beta(k)}=\dim Q_k$, unit phases $|\zeta_k|=1$, unitary matrices
+    $U_k\in\mathrm{U}(\dim Q_k)$ with
+    $Q_k^i=\zeta_k U_k P_{\beta(k)}^i U_k^\dagger$ for every blocked index $i$,
+    and an eventually nonzero sequence $(c_N)$ such that
+    $c_N^{(\beta(k))}(P)=c_N\zeta_k^N c_N^{(k)}(Q)$ for every $k$ and all
+    sufficiently large $N$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:paperbnt_common_blocking_normalized_pair,lem:mpv_block,thm:sector_bnt_cf_reindex_physical,cor:sector_bnt_proportional_unitary_sector_match}
+    Lemma~\ref{lem:paperbnt_common_blocking_normalized_pair} supplies $p$,
+    $m_A,m_B>0$, and normalized $P,Q$. By Lemma~\ref{lem:mpv_block}, eventual
+    proportionality of $A$ and $B$ passes to $A^{[p]}$ and $B^{[p]}$, and
+    dividing out $m_A^N$ and $m_B^N$ yields eventual nonzero proportionality of
+    $P_{\mathrm{tot}}$ and $Q_{\mathrm{tot}}$. Relabeling the blocked
+    alphabet onto a standard finite index set
+    (Lemma~\ref{thm:sector_bnt_cf_reindex_physical}), applying
+    Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match} together
+    with the proportional coefficient identity, and transporting back yields
+    the unitary sector matching and scalar-threaded coefficient relation.
+\end{proof}
+
+\begin{lemma}[Geometric-proportional comparison of normalized BNT forms]%
+    \label{lem:normalized_bnt_geometric_proportional_comparison}
+    \lean{MPSTensor.normalized_bnt_geometric_proportional_comparison,
+        MPSTensor.normalized_bnt_geometric_proportional_comparison_afterBlocking}
+    \leanok
+    \uses{def:sector_bnt_cf,def:blocked_tensor,def:mpv}
+    Let $P$ and $Q$ be normalized BNT canonical forms over a finite alphabet,
+    let $m_A,m_B>0$, and let $c\in\C\setminus\{0\}$ satisfy
+    $m_A^N V^{(N)}(P)=c^N m_B^N V^{(N)}(Q)$ for all sufficiently large $N$.
+    Then $m_A=|c|m_B$, the normal basis tensors match bijectively by unit
+    phases $|\zeta_k|=1$ and unitary gauges
+    $Q_k^i=\zeta_k U_k P_{\beta(k)}^i U_k^\dagger$, the copy multiplicities
+    coincide, and copy bijections $\tau_k$ satisfy
+    \begin{align}
+        \nu_{k,q}
+         & = \left(\frac{c\,m_B}{m_A}\,\zeta_k\right)^{-1}
+        \mu_{\beta(k),\tau_k(q)}.
+        \label{eq:bnt_geometric_weight_ratio}
+    \end{align}
+    Consequently, for any two nonzero-MPV tensors $A$ and $B$ satisfying
+    $V^{(N)}(A)=c^N V^{(N)}(B)$ eventually, after a common blocking $p\ge1$
+    there exist normalized BNT canonical forms $P,Q$ satisfying
+    (\ref{eq:bnt_common_blocking_normalized_pair}) with $m_A=|c|^p m_B$,
+    unitary sector matching, equal copy multiplicities, and
+    (\ref{eq:bnt_geometric_weight_ratio}) with $c^p$ in place of $c$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:paperbnt_common_blocking_normalized_pair,lem:mpv_block,thm:sector_bnt_cf_reindex_physical,cor:sector_bnt_proportional_unitary_sector_match,lem:sector_bnt_single_witness_comparison,lem:sector_bnt_shifted_finite_range_weight_equiv,lem:sector_bnt_normalized_scale_rigidity}
+    Setting $\gamma=cm_B/m_A\neq0$ gives $V^{(N)}(P)=\gamma^N V^{(N)}(Q)$ for
+    all sufficiently large $N$. Unitary proportional sector matching
+    (Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match} after
+    physical relabeling via Lemma~\ref{thm:sector_bnt_cf_reindex_physical})
+    gives $\beta$, $|\zeta_k|=1$, and unitary block gauges $U_k$ with
+    $V^{(N)}(Q_k)=\zeta_k^N V^{(N)}(P_{\beta(k)})$. Choosing $N_0$ past both
+    the proportionality and linear-independence thresholds,
+    Lemma~\ref{lem:sector_bnt_single_witness_comparison} gives
+    $c_N^{(\beta(k))}(P)=(\gamma\zeta_k)^N c_N^{(k)}(Q)$ for every
+    $N_0+1\le N\le N_0+r_{\beta(k)}(P)+r_k(Q)$.
+    Lemma~\ref{lem:sector_bnt_shifted_finite_range_weight_equiv} then matches
+    the copy multiplicities and weights via
+    (\ref{eq:bnt_geometric_weight_ratio}). Applying
+    Lemma~\ref{lem:sector_bnt_normalized_scale_rigidity} forces $|\gamma|=1$,
+    so $m_A=|c|m_B$. The after-blocking statement follows from
+    Lemma~\ref{lem:paperbnt_common_blocking_normalized_pair} and
+    Lemma~\ref{lem:mpv_block} with $c$ replaced by $c^p$.
+\end{proof}
+
+\begin{theorem}[Equal-MPV comparison of normalized BNT forms after blocking]%
+    \label{thm:normalized_bnt_equal_comparison_after_blocking}
+    \lean{MPSTensor.normalized_bnt_equal_comparison_afterBlocking}
+    \leanok
+    \uses{def:sector_bnt_cf,def:blocked_tensor,def:same_mpv2_pos}
+    Let $A$ and $B$ be MPS tensors over a finite alphabet such that $A$ has a
+    nonzero positive-length MPV coefficient and $\mc{V}^+(A)=\mc{V}^+(B)$. Then
+    there exist a common blocking length $p\ge1$, equal positive reals
+    $m_A=m_B$, and normalized BNT canonical forms $P$ and $Q$ over the
+    $p$-blocked alphabet satisfying
+    (\ref{eq:bnt_common_blocking_normalized_pair}) such that:
+    \begin{enumerate}
+        \item there are a bijection $\beta:J(Q)\simeq J(P)$, bond-dimension
+              equalities $\dim P_{\beta(k)}=\dim Q_k$, copy-count equalities
+              $r_{\beta(k)}(P)=r_k(Q)$, copy bijections $\tau_k$, unit phases
+              $|\zeta_k|=1$, and unitary matrices $U_k\in\mathrm{U}(\dim Q_k)$
+              with $Q_k^i=\zeta_k U_k P_{\beta(k)}^i U_k^\dagger$ and
+              $\nu_{k,q}=\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}$;
+        \item the total bond dimensions agree, $D_{\mathrm{tot}}(P)=
+                  D_{\mathrm{tot}}(Q)$, and there exists a global unitary matrix
+              $U\in\mathrm{U}(D_{\mathrm{tot}}(Q))$ such that, for every
+              blocked physical index $i$,
+              \begin{align}
+                  U\,P_{\mathrm{tot}}^i\,U^\dagger
+                   & = Q_{\mathrm{tot}}^i.
+                  \label{eq:bnt_normalized_equal_global_unitary}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:normalized_bnt_geometric_proportional_comparison,thm:blocking_same_mpv,thm:sector_bnt_cf_reindex_physical,cor:sector_bnt_equal_unitary_global_gauge}
+    Since $\mc{V}^+(A)=\mc{V}^+(B)$, the tensor $B$ also has a nonzero
+    positive-length MPV coefficient, and $V^{(N)}(A)=1^N V^{(N)}(B)$ holds for
+    every $N\ge1$. Applying
+    Lemma~\ref{lem:normalized_bnt_geometric_proportional_comparison} with $c=1$
+    gives a common blocking $p\ge1$, positive scales $m_A=|1|^p m_B=m_B$,
+    normalized BNT canonical forms $P$ and $Q$, unitary sector matching, and
+    matched copy weights $\nu_{k,q}=\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}$.
+    By Lemma~\ref{thm:blocking_same_mpv}, $V^{(N)}(A^{[p]})=V^{(N)}(B^{[p]})$
+    for every $N\ge1$; cancelling the common positive factor $m_A^N=m_B^N$
+    yields $\mc{V}^+(P_{\mathrm{tot}})=\mc{V}^+(Q_{\mathrm{tot}})$. Relabeling
+    to a standard finite alphabet
+    (Lemma~\ref{thm:sector_bnt_cf_reindex_physical}) and applying
+    Corollary~\ref{cor:sector_bnt_equal_unitary_global_gauge} produces the
+    global unitary $U$ satisfying
+    (\ref{eq:bnt_normalized_equal_global_unitary}).
+\end{proof}

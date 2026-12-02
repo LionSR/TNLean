@@ -9,11 +9,11 @@
 
 \title{Canonical-Form Weight Normalization and the Proportional MPV Comparison}
 \author{}
-\date{2026-05-10}
+\date{2026-12-02}
 
 \begin{document}
 \maketitle
-\gapnote{unfaithful}{open}
+\gapnote{unfaithful}{resolved}
 
 \section{The source argument}
 
@@ -181,10 +181,10 @@ The former blueprint nodes \texttt{rem:cf\_coeff\_arrays} and
 summary appears in
 \path{blueprint/src/chapter/ch11_fundamental_theorem_proof.tex}, lines 3--29.
 The exact coefficient identity is recorded as
-\texttt{lem:sector\_bnt\_coeff\_identity\_via\_matched\_mpv\_phase} in
+\nolinkurl{lem:sector_bnt_coeff_identity_via_matched_mpv_phase} in
 \path{blueprint/src/chapter/ch11_fundamental_theorem_core.tex}, lines 96--145,
 and the finite power-sum recovery is recorded as
-\texttt{def:sector\_bnt\_copy\_weight\_matching\_of\_coeff\_identity} in the
+\nolinkurl{def:sector_bnt_copy_weight_matching_of_coeff_identity} in the
 same file, lines 159--193. Under
 Eq.~\ref{eq:cpsv16_cf_normalization_and_proportional_comparison_natural_coefficient_array},
 the requirements in
@@ -354,11 +354,15 @@ $N=1,\ldots,\max(r_{a,j},r_{b,j})$.
 
 The blueprint entries that once mirrored the convergence and nonzero-limit
 interface have been demoted or removed from the source-aligned theorem path.
-They should not be treated as formalizations of the proportional Fundamental
+They are no longer part of the formalizations of the proportional Fundamental
 Theorem or its equal-MPV corollary from Ref.~\cite{Cirac2016MPDO_arXiv}. The
-active blueprint now tracks the source comparison as an open block-matching
-step that relies on the basis-of-normal-tensors power-sum argument rather than
-external coefficient limits.
+active blueprint now records the complete source-faithful path: exact sector
+matching and unitary gauges in
+\path{blueprint/src/chapter/ch11_fundamental_theorem_core.tex} and
+\path{blueprint/src/chapter/ch11_fundamental_theorem_cases.tex}, together with
+the finite-range power-sum recovery, single-witness specialization, and
+two-sided normalized comparisons after common blocking in
+\path{blueprint/src/chapter/ch10_bnt_sector_canonical_form.tex}.
 
 The active blueprint and the current Lean definitions agree that weight moduli
 need not be strictly ordered, and the presentation predicates impose no
@@ -511,57 +515,117 @@ source's intended scope, which the supplier hypothesis makes explicit; the
 identically zero case is a degenerate reading that requires no separate
 clause.
 
-\paragraph{Status: structural realignment.}
+\paragraph{Status: resolved.}
 
-The structural realignment is complete on the paper-faithful sector surface.
-The presentation in left-canonical gauge
+Both parts of the unfaithfulness recorded in this note are now formally
+resolved without convergence or nonzero-limit hypotheses.
+
+First, the structural realignment and unconditional sector matching on the
+paper-faithful surface are complete. The left-canonical presentation
 \leanid{MPSTensor.IsLeftCanonicalBNTPresentation}\footnote{%
     Formal structure: \leanid{MPSTensor.IsLeftCanonicalBNTPresentation} in
-    \path{TNLean/MPS/CanonicalForm/BNTPresentation/LeftCanonical.lean}.}
-is a presentation by a basis of normal tensors whose basis tensors are
-left-canonical; it carries no weight normalization, since no proof consumed
-the former weight fields beyond the nonemptiness of the basis.
-The former auxiliary one-copy structure
-\texttt{MPSTensor.IsNormalCanonicalFormBNT} had no dominant-normalization field.
-The convergence-to-nonzero-limit fields and the per-$N$ coefficient package
-have been removed. Until a source-faithful
-residual comparison theorem is established, the formal boundary retains the
-block-permutation and gauge-phase matching as an explicit input.
+    \doclink{TNLean/MPS/CanonicalForm/BNTPresentation/LeftCanonical}.}
+imposes no weight bound beyond the retained-block nonzero-coefficient
+convention,\footnote{%
+    Canonical QICLean record:
+    \url{https://sirui-lu.com/QICLean/paper-gaps/cpsv16_bnt_uniqueness_zero_coefficient.pdf}
+    (compatibility pointer in
+    \path{docs/paper-gaps/cpsv16_bnt_uniqueness_zero_coefficient.tex}).}
+and the discarded one-copy structure
+\texttt{MPSTensor.IsNormalCanonicalFormBNT}, the convergence-to-nonzero-limit
+fields, and the one-shot nonzero-overlap theorems have been removed. Exact
+linear-independence matching proves the proportional and equal-MPV Fundamental
+Theorems and their unitary refinements without per-sector unit-weight
+hypotheses.\footnote{%
+    Formal declarations:
+    \leanid{MPSTensor.ft_sector_bnt_proportional_unitary_sector_match_witnesses},
+    \leanid{MPSTensor.fundamentalTheorem_proportional_of_isBNTSectorPresentation},
+    \leanid{MPSTensor.fundamentalTheorem_equal_of_isBNTSectorPresentation}, and
+    \leanid{MPSTensor.fundamentalTheorem_equal_canonicalForm_unitary} in
+    \doclink{TNLean/MPS/FundamentalTheorem/Sectors/Fundamental},
+    \doclink{TNLean/MPS/FundamentalTheorem/Sectors/Presentation}, and
+    \doclink{TNLean/MPS/FundamentalTheorem/Sectors/FundamentalCoord}. As
+    documented in \path{docs/paper-gaps/cpsv16_proportional_length_scalar_gap.tex},
+    under general length-dependent proportionality scalars $c_N$ the
+    coefficient identity retains $c_N$
+    (\leanid{MPSTensor.coeff_identity_via_matched_mpv_phase_proportional}).}
 
-The earlier one-shot nonzero-overlap theorems and their wrappers have also been
-removed. They claimed nondecay for every block from arbitrary bounded
-coefficient arrays, but their hypotheses could not support that claim: a
-non-dominant coefficient can vanish identically unless one encodes the source
-residual peeling argument or the power-sum sector structure. The remaining
-\Lean{} interfaces therefore keep the proportional matching conclusion as an
-explicit hypothesis until the residual comparison theorem is proved.
+Second, the finite-range power-sum comparisons, single-witness specialization,
+and two-sided line-246 normalized comparisons after common blocking are
+formalized in
+\doclink{TNLean/MPS/FundamentalTheorem/SectorBNT/NormalizedPowerSumComparison}:
+\begin{enumerate}
+    \item \emph{Finite-range power-sum copy-weight matching.} On the unshifted
+          source range $1\leq N\leq\max(r_{a,j},r_{b,j})$ of
+          Eqs.~\ref{eq:cpsv16_cf_normalization_and_proportional_comparison_corrected_finite_power_sum}--\ref{eq:cpsv16_cf_normalization_and_proportional_comparison_finite_power_sum_range},
+          \leanid{MPSTensor.matched_sector_weight_equiv_of_finite_range} and
+          \leanid{MPSTensor.SectorBNTCopyWeightMatching.of_finite_range_coeff_identity}
+          recover equal copy multiplicities and matched copy weights. Past any
+          linear-independence threshold $N_0$, a Vandermonde argument over the
+          $r_{a,j}+r_{b,j}$ consecutive witness lengths
+          \begin{align}
+              N_0+1
+                  &\leq N
+                  \leq N_0+r_{a,j}+r_{b,j}
+              \label{eq:cpsv16_cf_normalization_and_proportional_comparison_shifted_finite_range}
+          \end{align}
+          proves the same conclusion without convergence or nonzero-limit
+          hypotheses
+          (\leanid{MPSTensor.matched_sector_weight_equiv_of_shifted_finite_range}
+          and
+          \leanid{MPSTensor.SectorBNTCopyWeightMatching.of_shifted_finite_range_coeff_identity}).
+          For $N_0\geq 1$, the count $r_{a,j}+r_{b,j}$ is sharp (for instance,
+          $1^2=(-1)^2$ holds at $N=2=1+\max(1,1)$).
+    \item \emph{Single-witness-length strict-weight specialization.} At a
+          single witness length $N_0$ where the $P$-basis vectors are linearly
+          independent,
+          \leanid{MPSTensor.single_length_coeff_identity_of_linearIndependent}
+          extracts the exact sector coefficients, and
+          \leanid{MPSTensor.single_witness_weight_pow_eq_of_copies_eq_one}
+          specializes to $r_j=1$ under $V^{(N_0)}(P)=c^{N_0}V^{(N_0)}(Q)$ to
+          recover
+          \begin{align}
+              (\mu_{\beta(k),0})^{N_0}
+                  &= (c\,\zeta_k\,\nu_{k,0})^{N_0}
+              \label{eq:cpsv16_cf_normalization_and_proportional_comparison_formal_single_witness}
+          \end{align}
+          and the corresponding $N_0$th root-of-unity factorization, valid even
+          when $|\mu_{\beta(k),0}|<1$.
+    \item \emph{Two-sided line-246 normalized comparisons after common
+          blocking.} Combining
+          \leanid{MPSTensor.exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized}
+          for two nonzero-MPV tensors $A$ and $B$ yields a common blocking
+          length $p\geq 1$, positive scales $m_A,m_B$, and line-246 normalized
+          left-canonical BNT presentations $P,Q$ with
+          $V^{(N)}(A^{[p]})=m_A^N V^{(N)}(P)$ and
+          $V^{(N)}(B^{[p]})=m_B^N V^{(N)}(Q)$
+          (\leanid{MPSTensor.exists_common_blocking_normalized_isLeftCanonicalBNTPresentation_pair}).
+          Under eventual nonzero proportionality,
+          \leanid{MPSTensor.normalized_bnt_proportional_comparison_afterBlocking}
+          matches the normal bases bijectively up to unit phases and unitary
+          block gauges with the scalar-threaded coefficient identity. Under
+          geometric proportionality $V^{(N)}(A)=c^N V^{(N)}(B)$ with $c\neq 0$,
+          \leanid{MPSTensor.normalized_bnt_geometric_proportional_comparison}
+          and
+          \leanid{MPSTensor.normalized_bnt_geometric_proportional_comparison_afterBlocking}
+          apply shifted finite-range power-sum comparison together with
+          line-246 weight-modulus rigidity
+          (\leanid{MPSTensor.norm_scale_eq_one_of_normalized_matched_weights})
+          to force $m_A=|c|^p m_B$ and relate the normalized copy weights by
+          the unit-modulus ratio $c^p m_B/m_A$. Under equal positive-length
+          MPVs,
+          \leanid{MPSTensor.normalized_bnt_equal_comparison_afterBlocking}
+          forces $m_A=m_B$, matches the copy weights identically up to the
+          sector phases, and produces a global unitary gauge
+          $U P_{\mathrm{tot}}^i U^\dagger = Q_{\mathrm{tot}}^i$.
+\end{enumerate}
 
-The remaining task is the proof. The paper-faithful route begins with the
-block-selection step of the proportional Fundamental Theorem
-\cite[line~1182]{Cirac2016MPDO_arXiv}. The equal-MPV corollary then uses the
-finite power-sum comparison and global gauge assembly
-\cite[lines~1184--1192]{Cirac2016MPDO_arXiv}. For the dominant surviving
-sector, the lower-bound argument uses
-\begin{align}
-    \lVert b_{N,1}\rVert
-        &= 1,
-    \label{eq:cpsv16_cf_normalization_and_proportional_comparison_dominant_coefficient_norm}\\
-    \lVert b_{N,k}\rVert
-        &\leq 1,
-    \label{eq:cpsv16_cf_normalization_and_proportional_comparison_bounded_coefficient_norm}\\
-    c_N
-        &\neq 0.
-    \label{eq:cpsv16_cf_normalization_and_proportional_comparison_nonzero_per_length_scalar}
-\end{align}
-The weight comparison then requires a single witness length in the strict-weight
-specialization or finitely many witness lengths in the general multiplicity
-setting. This development is tracked as Stage~C.\footnote{\ghissue{1559}.}
-
-The corresponding tracked items are the canonical-form normalization, which is
-structurally aligned and will close when the proofs are in place,\footnote{%
-\ghissue{1554}.} and the fixed-length proportional comparison, which is
-likewise structurally addressed and will close with Stage~C.\footnote{%
-\ghissue{1555}.}
+The corresponding blueprint entries appear in
+\path{blueprint/src/chapter/ch10_bnt_sector_canonical_form.tex}
+(label~\nolinkurl{subsec:normalized_power_sum_comparison}). This
+completes the formalization work previously tracked in Stage~C.\footnote{%
+    Historically tracked under \ghissue{1559}, \ghissue{1554}, and
+    \ghissue{1555}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

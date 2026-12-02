@@ -448,6 +448,19 @@ note.
   full-basis matching theorems assumed a unit-modulus copy in every sector,
   while CPSV16 line 246 gives only one global unit-weight witness. The current
   SectorBNT matching and global-gauge theorems use only that global witness.
+- `cpsv16_cf_normalization_and_proportional_comparison.tex` (unfaithful,
+  resolved) records the discarded convergence-to-nonzero-limit proportional
+  comparison, its incompatibility with sub-unit weights under the CPSV16
+  line-246 normalization, and its resolution by finite-range power-sum
+  recovery (unshifted range $1\le N\le\max(r_{a,j},r_{b,j})$ and shifted
+  Vandermonde range $N_0+1\le N\le N_0+r_{a,j}+r_{b,j}$), the
+  single-witness-length strict-weight ($r_j=1$) root-of-unity comparison,
+  and two-sided line-246 normalized BNT comparisons after common blocking in
+  `TNLean/MPS/FundamentalTheorem/SectorBNT/NormalizedPowerSumComparison.lean`
+  (giving unitary sector matching under eventual proportionality,
+  $m_A=|c|^p m_B$ and copy-weight matching under geometric proportionality
+  $c^N$, and $m_A=m_B$ together with a global unitary gauge under
+  `SameMPV₂Pos`).
 
 The following proportional-FT notes are historical proof archaeology, not live
 formalization gaps:
