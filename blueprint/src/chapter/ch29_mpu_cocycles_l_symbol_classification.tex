@@ -1977,20 +1977,47 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
 
 \begin{proof}\leanok
     \uses{thm:mpug_anomaly_three_cochain_spec,cor:mpug_anomaly_class,thm:mpug_permuted_block_l_symbol_spec,lem:mpug_action_blocking,thm:mpug_fusion_scalar_gauge,lem:mpug_action_scalar_gauge}
-    Evaluating a length-$n$ word of a blocked tensor evaluates a flattened
-    word of length $nL\ge n$ of the unblocked tensor, so dressed
-    proportionalities of the fusion trees and of the action-versus-fusion
-    boundaries pass to the $L$-site blocked tensors with unchanged scalars.
-    Uniqueness of $\omega$ (Lemma~\ref{thm:mpug_anomaly_three_cochain_spec})
-    and of $L$ (Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec}) gives
-    pointwise equality of $\omega$ and $L$, and hence equality of the anomaly
-    class in $H^3(G,\C^\times)$ by Corollary~\ref{cor:mpug_anomaly_class}.
-    For fixed fusion tensors, comparing two choices of action tensors against
-    long words produces relative scalars $\gamma_{g,x}\in\C^\times$;
-    comparing the two composite boundaries of $(O_gO_h)\cdot A_x$ on a
-    nonvanishing word shows that the two $L$-symbols differ by the
-    coboundary of $\gamma^{-1}$, which combines with pointwise blocking
-    invariance to give the final claim.
+    For any blocked word $\mathbf w$ of length $n$ over the $L$-blocked
+    alphabet, write $\widetilde{\mathbf w}$ for its flattened word of length
+    $|\widetilde{\mathbf w}|=nL\ge n$ over the original alphabet. Every
+    blocked tensor and tensor product evaluates by flattening,
+    \begin{align}
+        (O_gO_h)^{[L],\,\mathbf w}
+         & = (O_gO_h)^{\widetilde{\mathbf w}},                      \\
+        \bigl((O_gO_h)\cdot A_x\bigr)^{[L],\,\mathbf w}
+         & = \bigl((O_gO_h)\cdot A_x\bigr)^{\widetilde{\mathbf w}},
+        \notag
+    \end{align}
+    so any boundary dressed proportionality $B_1 T^{\mathbf u} = \lambda\,B_2 T^{\mathbf u}$
+    holding for all words $\mathbf u$ of length $|\mathbf u|\ge N_0$ passes to
+    $B_1 (T^{[L]})^{\mathbf w} = \lambda\,B_2 (T^{[L]})^{\mathbf w}$ for all
+    $|\mathbf w|\ge N_0$ with the same scalar $\lambda$. Uniqueness of
+    $\omega$ (Lemma~\ref{thm:mpug_anomaly_three_cochain_spec}) and of $L$
+    (Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec}) then yields
+    $\omega^{[L]}=\omega$ and $L^{[L]}=L$ pointwise on transported fusion and
+    action tensors, and Corollary~\ref{cor:mpug_anomaly_class} gives equality
+    of the anomaly class in $H^3(G,\C^\times)$.
+
+    For fixed fusion tensors and two choices of action reductions
+    $(V_{g,x},W_{g,x})$ and $(V'_{g,x},W'_{g,x})$, comparing reductions against
+    long words yields scalars $\gamma_{g,x}\in\C^\times$ with
+    $V'_{g,x}(O_g\cdot A_x)^{\mathbf u}=\gamma_{g,x}\,V_{g,x}(O_g\cdot A_x)^{\mathbf u}$.
+    Composing the two steps on $(O_gO_h)\cdot A_x$ and applying the defining
+    identities for $L$ and $L'$ gives, for all sufficiently long $\mathbf u$,
+    \begin{align}
+        V'_{g,hx}(\Id\otimes V'_{h,x})\bigl((O_gO_h)\cdot A_x\bigr)^{\mathbf u}
+         & = \gamma_{g,hx}\gamma_{h,x}\,V_{g,hx}(\Id\otimes V_{h,x})\bigl((O_gO_h)\cdot A_x\bigr)^{\mathbf u}                              \\
+         & = \gamma_{g,hx}\gamma_{h,x}\,L(g,h;x)\,V_{gh,x}(V_{g,h}\otimes\Id)\bigl((O_gO_h)\cdot A_x\bigr)^{\mathbf u}                     \\
+         & = \gamma_{g,hx}\gamma_{h,x}\gamma_{gh,x}^{-1}\,L(g,h;x)\,V'_{gh,x}(V_{g,h}\otimes\Id)\bigl((O_gO_h)\cdot A_x\bigr)^{\mathbf u},
+        \notag
+    \end{align}
+    while the left-hand side equals
+    $L'(g,h;x)\,V'_{gh,x}(V_{g,h}\otimes\Id)((O_gO_h)\cdot A_x)^{\mathbf u}$.
+    Evaluating on a nonvanishing word gives
+    $L'(g,h;x)=\gamma_{g,hx}\gamma_{h,x}\gamma_{gh,x}^{-1}\,L(g,h;x)$, so
+    $L'$ and $L$ differ by the permutation $2$-coboundary of $\gamma^{-1}$.
+    Combining this with pointwise blocking invariance $L^{[L]}=L$ yields the
+    action-gauge class invariance for arbitrary blocked action tensors.
 \end{proof}
 
 \begin{theorem}[Simultaneous common blocking of fusion and action reductions]
@@ -2155,9 +2182,10 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
               anchors a bijection from $H^2(H,\C^\times)$ onto all
               action-gauge classes of $L$-symbols compatible with $\omega$
               that intertwines $\Phi_{g,x_0}$ under basepoint change
-              $x_0\mapsto gx_0$; any two permuted-block realizations of
-              $\{\mathcal U_g\}_{g\in G}$ on $\mathsf X$ are separated by a
-              unique class in $H^2(H,\C^\times)$.
+              $x_0\mapsto gx_0$. For any $G$-action on $\mathsf X$ and any
+              basepoint $x_0\in\mathsf X$, any two permuted-block realizations
+              of $\{\mathcal U_g\}_{g\in G}$ on $\mathsf X$ are separated by
+              a unique class in $H^2(H,\C^\times)$.
         \item Suppose in addition that $G$ is finite, the action is
               transitive, and the anomaly class in $H^3(G,\C^\times)$
               vanishes. Then there exist fusion tensors, action tensors, and a
