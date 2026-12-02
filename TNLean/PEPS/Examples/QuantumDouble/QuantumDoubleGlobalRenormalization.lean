@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
 import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
 import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
-import TNLean.Algebra.EndpointEmbeddingMatrix
+import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 
 /-!
 # Global torus checkerboard renormalization from elementary tensors T to K
@@ -404,61 +404,37 @@ def quantumDoubleGlobalToKEquiv :
 fine spins to coarse four-spin registers with explicit holonomy spins. -/
 def quantumDoubleGlobalRenormMatrix :
     Matrix (QuantumDoubleKLatticeConfig width height G) (FV → G) ℂ :=
-  endpointEmbeddingMatrix
+  Matrix.coordinateInclusion
     (quantumDoubleGlobalRenormEquiv (width := width) (height := height) (G := G)).toEmbedding
 
 /-- Global physical unitary matrix sending fine elementary spins to coarse
 clockwise `K`-tensor spins. -/
 def quantumDoubleGlobalToKMatrix :
     Matrix (QuantumDoubleKLatticeConfig width height G) (FV → G) ℂ :=
-  endpointEmbeddingMatrix
+  Matrix.coordinateInclusion
     (quantumDoubleGlobalToKEquiv (width := width) (height := height) (G := G)).toEmbedding
 
 theorem quantumDoubleGlobalRenormMatrix_isIsometry :
     Matrix.IsIsometry
       (quantumDoubleGlobalRenormMatrix (width := width) (height := height) (G := G)) :=
-  endpointEmbeddingMatrix_isIsometry _
+  Matrix.coordinateInclusion_isometry _
 
 theorem quantumDoubleGlobalRenormMatrix_conjTranspose_isIsometry :
     Matrix.IsIsometry
       (quantumDoubleGlobalRenormMatrix (width := width) (height := height) (G := G))ᴴ := by
-  have h : (quantumDoubleGlobalRenormMatrix (width := width) (height := height) (G := G))ᴴ =
-      endpointEmbeddingMatrix
-        (quantumDoubleGlobalRenormEquiv (width := width) (height := height)
-          (G := G)).symm.toEmbedding := by
-    ext σ y
-    simp [quantumDoubleGlobalRenormMatrix, endpointEmbeddingMatrix, Matrix.conjTranspose_apply,
-      Equiv.eq_symm_apply, eq_comm]
-  rw [h]
-  exact endpointEmbeddingMatrix_isIsometry _
+  rw [quantumDoubleGlobalRenormMatrix, Matrix.conjTranspose_coordinateInclusion_equiv]
+  exact Matrix.coordinateInclusion_isometry _
 
 theorem quantumDoubleGlobalToKMatrix_isIsometry :
     Matrix.IsIsometry
       (quantumDoubleGlobalToKMatrix (width := width) (height := height) (G := G)) :=
-  endpointEmbeddingMatrix_isIsometry _
+  Matrix.coordinateInclusion_isometry _
 
 theorem quantumDoubleGlobalToKMatrix_conjTranspose_isIsometry :
     Matrix.IsIsometry
       (quantumDoubleGlobalToKMatrix (width := width) (height := height) (G := G))ᴴ := by
-  have h : (quantumDoubleGlobalToKMatrix (width := width) (height := height) (G := G))ᴴ =
-      endpointEmbeddingMatrix
-        (quantumDoubleGlobalToKEquiv (width := width) (height := height)
-          (G := G)).symm.toEmbedding := by
-    ext σ y
-    simp [quantumDoubleGlobalToKMatrix, endpointEmbeddingMatrix, Matrix.conjTranspose_apply,
-      Equiv.eq_symm_apply, eq_comm]
-  rw [h]
-  exact endpointEmbeddingMatrix_isIsometry _
-
-private theorem endpointEmbedding_equiv_mulVec {α β : Type*} [Fintype α]
-    [DecidableEq β] (e : α ≃ β) (ψ : α → ℂ) (y : β) :
-    (endpointEmbeddingMatrix e.toEmbedding *ᵥ ψ) y = ψ (e.symm y) := by
-  rw [Matrix.mulVec, dotProduct, Finset.sum_eq_single (e.symm y)]
-  · simp [endpointEmbeddingMatrix]
-  · intro x _ hx
-    have hne : y ≠ e x := fun h => hx (e.symm_apply_eq.mpr h).symm
-    simp [endpointEmbeddingMatrix, hne]
-  · intro h; exact absurd (Finset.mem_univ _) h
+  rw [quantumDoubleGlobalToKMatrix, Matrix.conjTranspose_coordinateInclusion_equiv]
+  exact Matrix.coordinateInclusion_isometry _
 
 /-- **Global torus `T`-to-`R ⊗ |1⟩` physical renormalization:**
 for every finite group `G` (without commutativity) and every closure `(g, h)`,
@@ -477,7 +453,7 @@ theorem quantumDoubleGlobalRenormMatrix_mulVec_elementaryClosure (g h : G)
             ((y v).1, (y v).2.1, (y v).2.2.1) c)
           (torusHorizontalClosure (rightRegularMatrix G) h)
           (torusVerticalClosure (rightRegularMatrix G) g) := by
-  rw [quantumDoubleGlobalRenormMatrix, endpointEmbedding_equiv_mulVec,
+  rw [quantumDoubleGlobalRenormMatrix, Matrix.coordinateInclusion_equiv_mulVec,
     quantumDoublePeriodicElementaryClosure_eq_blocked,
     quantumDoublePeriodicBlockedCoeff_renormBonds]
   rw [show torusHorizontalClosure (width := width) (height := height) (rightRegularMatrix G) h =
@@ -634,8 +610,8 @@ theorem quantumDoubleGlobalToKMatrix_mulVec_elementaryClosure (g h : G) :
     group
   have hstep := quantumDoubleGlobalRenormMatrix_mulVec_elementaryClosure
     (width := width) (height := height) g h y
-  rw [quantumDoubleGlobalRenormMatrix, endpointEmbedding_equiv_mulVec] at hstep
-  rw [quantumDoubleGlobalToKMatrix, endpointEmbedding_equiv_mulVec, hsymm, hstep]
+  rw [quantumDoubleGlobalRenormMatrix, Matrix.coordinateInclusion_equiv_mulVec] at hstep
+  rw [quantumDoubleGlobalToKMatrix, Matrix.coordinateInclusion_equiv_mulVec, hsymm, hstep]
   unfold torusGClosure
   rw [show torusHorizontalClosure (width := width) (height := height) (rightRegularMatrix G) h =
       fun v => rightRegularMatrix G (torusHorizontalClosureElement h v) from

@@ -1,14 +1,14 @@
 \begin{lemma}[The matching-sector bond inclusion]%
     \label{lem:peps_matching_sector_bond_inclusion}
-    \lean{TNLean.PEPS.endpointEmbeddingMatrix,
-        TNLean.PEPS.endpointEmbeddingMatrix_isIsometry,
-        TNLean.PEPS.blockBondInclusion,
+    \lean{TNLean.PEPS.blockBondInclusion,
         TNLean.PEPS.blockBondInclusion_isIsometry,
         TNLean.PEPS.blockBondInclusion_mulVec}
     \leanok
+    \uses{def:spt_coordinate_inclusions}
     Let $V=\bigoplus_{i\in I}V_i$ be a finite orthogonal direct sum.
-    Any injective relabelling of orthonormal endpoint coordinates defines
-    an isometric inclusion. In particular, the natural inclusion
+    By Definition~\ref{def:spt_coordinate_inclusions}, any injective
+    relabelling of orthonormal endpoint coordinates defines an isometric
+    coordinate inclusion. In particular, the natural inclusion
     \begin{align}
         E_V:\bigoplus_{i\in I}(V_i\otimes V_i)
         \longrightarrow V\otimes V

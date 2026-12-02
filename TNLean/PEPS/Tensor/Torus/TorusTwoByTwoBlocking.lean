@@ -3,7 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.EndpointEmbeddingMatrix
+import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.PEPS.Tensor.Torus.TorusOperatorString
@@ -176,28 +177,21 @@ variable [Fintype P] [DecidableEq P]
 entire original physical Hilbert space, without dropping any direction.
 Source: SCP10, lines 1888–1906. -/
 def twoByTwoPhysicalMatrix : Matrix (TV → Fin 4 → P) (FV → P) ℂ :=
-  endpointEmbeddingMatrix
+  Matrix.coordinateInclusion
     (twoByTwoPhysicalEquiv (width := width) (height := height)).toEmbedding
 
 /-- Physical grouping is an isometry on the entire physical space. -/
 theorem twoByTwoPhysicalMatrix_isIsometry :
     Matrix.IsIsometry (twoByTwoPhysicalMatrix (P := P) (width := width) (height := height)) :=
-  endpointEmbeddingMatrix_isIsometry _
+  Matrix.coordinateInclusion_isometry _
 
 /-- The inverse physical grouping is also an isometry, so the change of basis
 is unitary and retains even directions not used by the state. -/
 theorem twoByTwoPhysicalMatrix_conjTranspose_isIsometry :
     Matrix.IsIsometry
       (twoByTwoPhysicalMatrix (P := P) (width := width) (height := height)).conjTranspose := by
-  have h : (twoByTwoPhysicalMatrix (P := P) (width := width)
-      (height := height)).conjTranspose =
-      endpointEmbeddingMatrix
-        (twoByTwoPhysicalEquiv (width := width) (height := height)).symm.toEmbedding := by
-    ext σ τ
-    simp [twoByTwoPhysicalMatrix, endpointEmbeddingMatrix, Matrix.conjTranspose_apply,
-      Equiv.eq_symm_apply, eq_comm]
-  rw [h]
-  exact endpointEmbeddingMatrix_isIsometry _
+  rw [twoByTwoPhysicalMatrix, Matrix.conjTranspose_coordinateInclusion_equiv]
+  exact Matrix.coordinateInclusion_isometry _
 
 /-- The physical unitary regrouping takes the actual fine state to its exact
 four-site blocked state. This statement includes all periodic crossing bonds;
@@ -212,13 +206,8 @@ theorem twoByTwoPhysicalMatrix_mulVec_network [Fintype X] [DecidableEq X]
         (fun i => a (kitaevPeriodicTilingEquiv (v, i)))
         ![c.1, c.2.1, c.2.2.1, c.2.2.2] (τ v)) 1 1 := by
   funext τ
-  let E := twoByTwoPhysicalEquiv (width := width) (height := height) (P := P)
-  rw [Matrix.mulVec, dotProduct]
-  rw [← E.symm.sum_comp]
-  simp only [twoByTwoPhysicalMatrix, endpointEmbeddingMatrix,
-    Equiv.toEmbedding_apply, E, Equiv.apply_symm_apply]
-  simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  rw [torusBondNetwork_eq_twoByTwoBlocked]
+  rw [twoByTwoPhysicalMatrix, Matrix.coordinateInclusion_equiv_mulVec,
+    torusBondNetwork_eq_twoByTwoBlocked]
   simp only [Equiv.apply_symm_apply]
 
 end PhysicalMatrix

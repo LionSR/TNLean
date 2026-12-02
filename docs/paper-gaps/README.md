@@ -387,9 +387,18 @@ For the MPU symmetry-defect gauging paper:
   and the stable finite-periodic-chain support boundary. Proposition
   `prop:comm_proj` for `N ≥ 3` and the `U(1)` versus `ℂˣ` phase-gauge
   equivalence (under the explicit identity-axis normalizations of `F`)
-  are now formalized in `GaussProjectorCommutation.lean`;
+  are formalized in `GaussProjectorCommutation.lean`, and the wrapped
+  `N = 2` boundary is now resolved in `GaussProjectorCommutationTwo.lean`
+  and `GaussProjectorCommutationTwoCounterexamples.lean` (forward
+  sufficiency holds unconditionally for all `N ≥ 2`, while three
+  counterexamples refute the `N ≥ 3` commuting-projector converses, the
+  wrapped eight-associator converse, and the unrestricted unitary
+  phase-regauging converse in `H³` at `N = 2`, leaving the normalized
+  phase-regauging converse open in general and satisfied on the anomalous
+  Levin–Gu `ℤ₂` family);
   deriving `F = ω` from raw MPU fusion tensors (Appendix `app:associativity`)
-  and the wrapped `N = 2` boundary remain open.
+  remains open and is left to the companion QCALean library per
+  `docs/related_libraries.md`.
 - `fbc25_state_level_gauging_covariance.tex` (resolved) records the initial
   abstract-hypothesis scope of the universal invariant-vector theorem and its
   resolution in `TNLean/MPS/MPDO/ConcreteDefectGaugingCovariance.lean`, which
@@ -480,9 +489,11 @@ note.
 - `cpsv16_cf_normalization_and_proportional_comparison.tex` (unfaithful,
   resolved) records the discarded convergence-to-nonzero-limit proportional
   comparison, its incompatibility with sub-unit weights under the CPSV16
-  line-246 normalization, and its resolution by finite-range power-sum
-  recovery (unshifted range $1\le N\le\max(r_{a,j},r_{b,j})$ and shifted
-  Vandermonde range $N_0+1\le N\le N_0+r_{a,j}+r_{b,j}$), the
+  line-246 normalization, and its resolution by finite-range and shifted
+  tail power-sum recovery (`QICLean/Algebra/Polynomial/ScalarPowerSumIdentity.lean`
+  and `QICLean/Algebra/Polynomial/TailPowerSumUniqueness.lean`, consumed via
+  `MPSTensor.matched_sector_weight_equiv` and
+  `MPSTensor.SectorBNTCopyWeightMatching.of_coeff_identity`), the
   single-witness-length strict-weight ($r_j=1$) root-of-unity comparison,
   and two-sided line-246 normalized BNT comparisons after common blocking in
   `TNLean/MPS/FundamentalTheorem/SectorBNT/NormalizedPowerSumComparison.lean`

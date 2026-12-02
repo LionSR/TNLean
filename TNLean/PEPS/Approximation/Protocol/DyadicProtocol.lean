@@ -7,7 +7,7 @@ import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
 import TNLean.PEPS.Tensor.SquareLattice.Basic
 import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
 import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
-import TNLean.Algebra.ProtocolDensityError
+import QICLean.Channel.PartialTrace.ProtocolDensityError
 import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 import QICLean.Circuit.Party.Original.Density
 import QICLean.Circuit.Party.Original.Sequence
@@ -68,7 +68,7 @@ Three consequences are proved for every protocol satisfying the bounds:
 
 * the physical density of the actual final vector is within `C' L⁻¹⁰` of `|Ω⟩⟨Ω|` in trace
   norm (`eq:protocol-density`), by the estimates of §8.1 in
-  `TNLean.PEPS.Approximation.ProtocolDensityError`;
+  `QICLean.Channel.PartialTrace.ProtocolDensityError`;
 * every party network whose links join two parties of a common nonprivate gate meets the
   separation hypothesis `DyadicPlacement.SeparationBounded` of Lemma 8.2;
 * if the nonprivate gates are grouped into repaintings and junction resizes of the hierarchy,
@@ -562,7 +562,7 @@ theorem rectangularTraceNorm_physicalDensity_sub_le
     Matrix.rectangularTraceNorm (D.physicalDensity - Matrix.euclideanOuterProduct Ω Ω) ≤
       (2 * (C_N * C_E) + 2 * C_E) / (L : ℝ) ^ 10 := by
   obtain ⟨Ξ, hΞ, hlower, href⟩ := h.reference_changes
-  exact (rectangularTraceNorm_protocol_density_sub_le
+  exact (Matrix.rectangularTraceNorm_protocol_density_sub_le
     (fun t ↦ Matrix.toEuclideanLin (D.step t).op)
     D.trajectory D.reference hL hC hC h.changes_le
     (fun t _ v ↦ D.norm_step_apply_le t v) D.norm_reference_zero.le D.trajectory_zero
@@ -724,13 +724,12 @@ theorem retained_norm_and_trace_le (h : D.IsDistributionProtocol Ω C_N C_K C_E 
     1 - C_E / (L : ℝ) ^ 57 - C_N * C_E / (L : ℝ) ^ 17 ≤ ‖D.readout (D.trajectory D.changes)‖ ∧
       1 - D.physicalDensity.trace.re ≤
         2 * (C_E / (L : ℝ) ^ 57 + C_N * C_E / (L : ℝ) ^ 17) := by
-  classical
-  obtain ⟨Ξ, hΞ, hlower, href⟩ := h.reference_changes
-  exact protocol_norm_and_trace_deficit_le
+  obtain ⟨Ξ, -, hlower, href⟩ := h.reference_changes
+  exact Matrix.protocol_norm_and_trace_deficit_le
     (fun t ↦ Matrix.toEuclideanLin (D.step t).op)
-    D.trajectory D.reference hL hC hC h.changes_le
-    (fun t _ v ↦ D.norm_step_apply_le t v) D.norm_reference_zero.le D.trajectory_zero
-    (fun t _ ↦ D.trajectory_succ t) h.reference_step D.readout.toLinearIsometry Ω Ξ hΩ hΞ
+    D.trajectory D.reference hL hC h.changes_le
+    (fun t _ v ↦ D.norm_step_apply_le t v) D.trajectory_zero
+    (fun t _ ↦ D.trajectory_succ t) h.reference_step D.readout.toLinearIsometry Ω Ξ hΩ
     hlower href
 
 end TNLean.PEPS.Approximation.DyadicProtocol.IsDistributionProtocol

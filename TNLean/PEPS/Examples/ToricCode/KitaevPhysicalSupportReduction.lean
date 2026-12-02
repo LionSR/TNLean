@@ -67,8 +67,8 @@ def kitaevPhysicalZeroEmbedding : KitaevReducedSpins ↪ KitaevBlockSpins where
 /-- Fixing the last physical spin at zero is an isometry. Source: SCP10,
 lines 2772–2830, physical support of the color-difference tensor. -/
 theorem kitaevPhysicalZeroEmbedding_isIsometry :
-    Matrix.IsIsometry (endpointEmbeddingMatrix kitaevPhysicalZeroEmbedding) :=
-  endpointEmbeddingMatrix_isIsometry kitaevPhysicalZeroEmbedding
+    Matrix.IsIsometry (Matrix.coordinateInclusion kitaevPhysicalZeroEmbedding) :=
+  Matrix.coordinateInclusion_isometry kitaevPhysicalZeroEmbedding
 
 /-- The three independent adjacent color differences. Source: SCP10,
 `eq:ex:kitaev-colordiff-rep`, lines 2809–2827. -/
@@ -96,7 +96,7 @@ with an isometric zero-spin inclusion and no assumed tensor equality. Source:
 SCP10, physical RG footnote and color-difference tensor, lines 2772–2830. -/
 theorem kitaevPhysicalParity_mul_colorMatrix :
     kitaevPhysicalParity.permMatrix ℂ * kitaevBlockColorMatrix =
-      endpointEmbeddingMatrix kitaevPhysicalZeroEmbedding * kitaevReducedColorMatrix := by
+      Matrix.coordinateInclusion kitaevPhysicalZeroEmbedding * kitaevReducedColorMatrix := by
   ext σ p
   change (kitaevPhysicalParity.permMatrix ℂ *ᵥ
     (fun τ => kitaevBlockColorMatrix τ p)) σ = _
@@ -112,7 +112,7 @@ theorem kitaevPhysicalParity_mul_colorMatrix :
       exact (physicalParity_involutive σ).symm.trans hh
     · intro h
       rw [h, physicalParity_involutive]
-  simp [kitaevBlockColorMatrix, he, Matrix.mul_apply, endpointEmbeddingMatrix,
+  simp [kitaevBlockColorMatrix, he, Matrix.mul_apply, Matrix.coordinateInclusion,
     kitaevReducedColorMatrix]
 
 private def reconstructColors (s : KitaevReducedSpins) (t : KitaevBit) :
@@ -210,12 +210,12 @@ def kitaevNativePhysicalZeroEmbedding (v : TV) : KitaevReducedSpins ↪ Physical
 /-- The physical support inclusion is an isometry into the original spins.
 Source: SCP10, physical RG footnote in lines 2772–2776. -/
 theorem kitaevNativePhysicalZeroEmbedding_isIsometry (v : TV) :
-    Matrix.IsIsometry (endpointEmbeddingMatrix (kitaevNativePhysicalZeroEmbedding v)) :=
-  endpointEmbeddingMatrix_isIsometry (kitaevNativePhysicalZeroEmbedding v)
+    Matrix.IsIsometry (Matrix.coordinateInclusion (kitaevNativePhysicalZeroEmbedding v)) :=
+  Matrix.coordinateInclusion_isometry (kitaevNativePhysicalZeroEmbedding v)
 
 private theorem native_physical_color (v : TV) :
     (kitaevNativePhysicalParity v).permMatrix ℂ * kitaevNativeColorMatrix v =
-      endpointEmbeddingMatrix (kitaevNativePhysicalZeroEmbedding v) *
+      Matrix.coordinateInclusion (kitaevNativePhysicalZeroEmbedding v) *
         kitaevReducedColorMatrix := by
   let r := kitaevNativePhysicalEquiv v
   have hP : (kitaevNativePhysicalParity v).permMatrix ℂ =
@@ -223,15 +223,15 @@ private theorem native_physical_color (v : TV) :
     ext σ τ
     simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
       kitaevNativePhysicalParity, Equiv.symm_apply_eq, r]
-  have hE : endpointEmbeddingMatrix (kitaevNativePhysicalZeroEmbedding v) =
-      (endpointEmbeddingMatrix kitaevPhysicalZeroEmbedding).submatrix r id := by
+  have hE : Matrix.coordinateInclusion (kitaevNativePhysicalZeroEmbedding v) =
+      (Matrix.coordinateInclusion kitaevPhysicalZeroEmbedding).submatrix r id := by
     ext σ s
-    simp [endpointEmbeddingMatrix, kitaevNativePhysicalZeroEmbedding,
+    simp [Matrix.coordinateInclusion, kitaevNativePhysicalZeroEmbedding,
       Equiv.eq_symm_apply, r]
   have hK : kitaevNativeColorMatrix v = kitaevBlockColorMatrix.submatrix r id := rfl
   rw [hP, hK, Matrix.submatrix_mul_equiv, kitaevPhysicalParity_mul_colorMatrix, hE]
   exact Matrix.submatrix_mul_equiv
-    (endpointEmbeddingMatrix kitaevPhysicalZeroEmbedding) kitaevReducedColorMatrix
+    (Matrix.coordinateInclusion kitaevPhysicalZeroEmbedding) kitaevReducedColorMatrix
       r (Equiv.refl KitaevReducedSpins) (Equiv.refl (Fin 4 → KitaevBit))
 
 /-- An explicit full physical unitary and the actual boundary CNOT reduce the
@@ -242,9 +242,9 @@ identity is a hypothesis. -/
 theorem kitaevNativePhysicalParity_mul_checkerboard_boundaryCNOT (v : TV) :
     (kitaevNativePhysicalParity v).permMatrix ℂ *
         kitaevNativeCheckerboardMatrix v * (kitaevNativeBoundaryCNOT v).permMatrix ℂ =
-      endpointEmbeddingMatrix (kitaevNativePhysicalZeroEmbedding v) *
+      Matrix.coordinateInclusion (kitaevNativePhysicalZeroEmbedding v) *
         kitaevReducedColorMatrix *
-          (endpointEmbeddingMatrix (kitaevNativeBoundaryZeroEmbedding v))ᴴ := by
+          (Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v))ᴴ := by
   rw [Matrix.mul_assoc, kitaevNativeCheckerboardMatrix_mul_boundaryCNOT,
     ← Matrix.mul_assoc, native_physical_color]
 
@@ -253,21 +253,21 @@ its common-color orbit and its four zero registers. Source: SCP10, physical RG
 footnote, lines 2772–2776. -/
 def kitaevNativeTransformedSupport (v : TV) :
     Matrix (Boundary v) KitaevReducedSpins ℂ :=
-  endpointEmbeddingMatrix (kitaevNativeBoundaryZeroEmbedding v) * kitaevColorSupportIsometry
+  Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v) * kitaevColorSupportIsometry
 
 /-- The derived transformed virtual support is isometric. Source: SCP10,
 physical RG footnote, lines 2772–2776. -/
 theorem kitaevNativeTransformedSupport_isIsometry (v : TV) :
     Matrix.IsIsometry (kitaevNativeTransformedSupport v) := by
-  change (endpointEmbeddingMatrix (kitaevNativeBoundaryZeroEmbedding v) *
+  change (Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v) *
     kitaevColorSupportIsometry)ᴴ *
-      (endpointEmbeddingMatrix (kitaevNativeBoundaryZeroEmbedding v) *
+      (Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v) *
         kitaevColorSupportIsometry) = 1
-  have hE : (endpointEmbeddingMatrix (kitaevNativeBoundaryZeroEmbedding v))ᴴ *
-      endpointEmbeddingMatrix (kitaevNativeBoundaryZeroEmbedding v) = 1 :=
+  have hE : (Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v))ᴴ *
+      Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v) = 1 :=
     kitaevNativeBoundaryZeroEmbedding_isIsometry v
   rw [Matrix.conjTranspose_mul, Matrix.mul_assoc,
-    ← Matrix.mul_assoc (endpointEmbeddingMatrix (kitaevNativeBoundaryZeroEmbedding v))ᴴ,
+    ← Matrix.mul_assoc (Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v))ᴴ,
     hE, Matrix.one_mul]
   exact kitaevColorSupportIsometry_isIsometry
 
@@ -279,13 +279,13 @@ theorem kitaevNativePhysicalParity_mul_checkerboard_support (v : TV) :
     (Complex.invSqrtTwo • ((kitaevNativePhysicalParity v).permMatrix ℂ *
       kitaevNativeCheckerboardMatrix v * (kitaevNativeBoundaryCNOT v).permMatrix ℂ)) *
         kitaevNativeTransformedSupport v =
-      endpointEmbeddingMatrix (kitaevNativePhysicalZeroEmbedding v) := by
+      Matrix.coordinateInclusion (kitaevNativePhysicalZeroEmbedding v) := by
   rw [kitaevNativePhysicalParity_mul_checkerboard_boundaryCNOT]
-  have hE : (endpointEmbeddingMatrix (kitaevNativeBoundaryZeroEmbedding v))ᴴ *
-      endpointEmbeddingMatrix (kitaevNativeBoundaryZeroEmbedding v) = 1 :=
+  have hE : (Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v))ᴴ *
+      Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v) = 1 :=
     kitaevNativeBoundaryZeroEmbedding_isIsometry v
   simp only [kitaevNativeTransformedSupport, Matrix.smul_mul, Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc (endpointEmbeddingMatrix (kitaevNativeBoundaryZeroEmbedding v))ᴴ, hE]
+  rw [← Matrix.mul_assoc (Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v))ᴴ, hE]
   simp only [Matrix.one_mul, kitaevColorSupportIsometry, Matrix.mul_smul,
     kitaevReducedColorMatrix_mul_conjTranspose, Matrix.mul_one, smul_smul]
   rw [← mul_assoc, Complex.invSqrtTwo_mul_self]
@@ -296,7 +296,7 @@ In particular the normalization is derived, rather than assumed. -/
 theorem kitaevNativePhysicalParity_mul_checkerboard_supportFactorization (v : TV) :
     Complex.invSqrtTwo • ((kitaevNativePhysicalParity v).permMatrix ℂ *
       kitaevNativeCheckerboardMatrix v * (kitaevNativeBoundaryCNOT v).permMatrix ℂ) =
-      endpointEmbeddingMatrix (kitaevNativePhysicalZeroEmbedding v) *
+      Matrix.coordinateInclusion (kitaevNativePhysicalZeroEmbedding v) *
         (kitaevNativeTransformedSupport v)ᴴ := by
   rw [kitaevNativePhysicalParity_mul_checkerboard_boundaryCNOT]
   simp only [kitaevNativeTransformedSupport, kitaevColorSupportIsometry,
@@ -312,11 +312,11 @@ theorem kitaevNativeCheckerboard_transformed_initialProjection (v : TV) :
     Tᴴ * T = kitaevNativeTransformedSupport v * (kitaevNativeTransformedSupport v)ᴴ := by
   dsimp only
   rw [kitaevNativePhysicalParity_mul_checkerboard_supportFactorization]
-  have hE : (endpointEmbeddingMatrix (kitaevNativePhysicalZeroEmbedding v))ᴴ *
-      endpointEmbeddingMatrix (kitaevNativePhysicalZeroEmbedding v) = 1 :=
+  have hE : (Matrix.coordinateInclusion (kitaevNativePhysicalZeroEmbedding v))ᴴ *
+      Matrix.coordinateInclusion (kitaevNativePhysicalZeroEmbedding v) = 1 :=
     kitaevNativePhysicalZeroEmbedding_isIsometry v
   rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-    Matrix.mul_assoc, ← Matrix.mul_assoc (endpointEmbeddingMatrix
+    Matrix.mul_assoc, ← Matrix.mul_assoc (Matrix.coordinateInclusion
       (kitaevNativePhysicalZeroEmbedding v))ᴴ, hE, Matrix.one_mul]
 
 /-- The output support is the isometric image of the three retained physical
@@ -325,8 +325,8 @@ and the even-parity constraint, lines 2772–2830. -/
 theorem kitaevNativeCheckerboard_transformed_finalProjection (v : TV) :
     let T := Complex.invSqrtTwo • ((kitaevNativePhysicalParity v).permMatrix ℂ *
       kitaevNativeCheckerboardMatrix v * (kitaevNativeBoundaryCNOT v).permMatrix ℂ)
-    T * Tᴴ = endpointEmbeddingMatrix (kitaevNativePhysicalZeroEmbedding v) *
-      (endpointEmbeddingMatrix (kitaevNativePhysicalZeroEmbedding v))ᴴ := by
+    T * Tᴴ = Matrix.coordinateInclusion (kitaevNativePhysicalZeroEmbedding v) *
+      (Matrix.coordinateInclusion (kitaevNativePhysicalZeroEmbedding v))ᴴ := by
   dsimp only
   rw [kitaevNativePhysicalParity_mul_checkerboard_supportFactorization]
   have hJ : (kitaevNativeTransformedSupport v)ᴴ *

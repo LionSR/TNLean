@@ -12,7 +12,7 @@ import Mathlib.Basic.Complex.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Tactic.FinCases
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
+import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
 
 /-!
@@ -193,15 +193,15 @@ theorem kitaevBoundaryCNOT_permMatrix_mem_unitaryGroup :
 /-- Adding the zero registers is an isometry, with no dimensional assumption.
 Source: SCP10, the boundary CNOT reduction, lines 2760–2794. -/
 theorem kitaevBoundaryZeroEmbedding_isIsometry :
-    Matrix.IsIsometry (endpointEmbeddingMatrix kitaevBoundaryZeroEmbedding) :=
-  endpointEmbeddingMatrix_isIsometry kitaevBoundaryZeroEmbedding
+    Matrix.IsIsometry (Matrix.coordinateInclusion kitaevBoundaryZeroEmbedding) :=
+  Matrix.coordinateInclusion_isometry kitaevBoundaryZeroEmbedding
 
 /-- The actual blocked tensor map factors after a virtual boundary unitary
 through the color-difference tensor and the projection onto four zero registers.
 Source: SCP10, the CNOT blocking construction, lines 2760–2827. -/
 theorem kitaevCheckerboardBlockMatrix_mul_boundaryCNOT :
     kitaevCheckerboardBlockMatrix * kitaevBoundaryCNOT.permMatrix ℂ =
-      kitaevBlockColorMatrix * (endpointEmbeddingMatrix kitaevBoundaryZeroEmbedding)ᴴ := by
+      kitaevBlockColorMatrix * (Matrix.coordinateInclusion kitaevBoundaryZeroEmbedding)ᴴ := by
   ext σ α
   change ((fun β => kitaevCheckerboardBlock β σ) ᵥ*
     kitaevBoundaryCNOT.permMatrix ℂ) α = _
@@ -215,7 +215,7 @@ theorem kitaevCheckerboardBlockMatrix_mul_boundaryCNOT :
       funext i
       exact Prod.ext rfl (hα i)
     rw [hzero]
-    simp [Matrix.mul_apply, Matrix.conjTranspose_apply, endpointEmbeddingMatrix,
+    simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.coordinateInclusion,
       kitaevBoundaryZeroEmbedding.injective.eq_iff, kitaevBlockColorMatrix,
       kitaevBoundaryZeroEmbedding_apply]
     rfl
@@ -224,7 +224,7 @@ theorem kitaevCheckerboardBlockMatrix_mul_boundaryCNOT :
       apply hα
       intro i
       exact congrArg Prod.snd (congrFun hp i)
-    simp [hα, Matrix.mul_apply, Matrix.conjTranspose_apply, endpointEmbeddingMatrix, hne]
+    simp [hα, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.coordinateInclusion, hne]
 
 /-- The blocked color-difference tensor is the existing toric-code dual tensor,
 with the cyclic physical reordering (upper-left, upper-right, lower-right,

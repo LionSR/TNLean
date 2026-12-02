@@ -1281,86 +1281,19 @@ statement.
     normalized weight has modulus one has a weight of modulus one.
 \end{proof}
 
-\subsection{Finite-range power-sum and normalized BNT comparisons}%
+\subsection{Single-witness and normalized BNT comparisons}%
 \label{subsec:normalized_power_sum_comparison}
 
 % Resolution of docs/paper-gaps/cpsv16_cf_normalization_and_proportional_comparison.tex:
-% finite-range power-sum copy-weight matching (unshifted and shifted),
 % single-witness strict-weight specialization, line-246 scale rigidity, and
-% two-sided normalized BNT comparisons after common blocking.
+% two-sided normalized BNT comparisons after common blocking (reusing
+% Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} for copy-weight recovery).
 
-\begin{lemma}[Unshifted finite-range copy-weight matching]%
-    \label{lem:sector_bnt_finite_range_weight_equiv}
-    \lean{MPSTensor.matched_sector_weight_equiv_of_finite_range,
-        MPSTensor.SectorBNTCopyWeightMatching.of_finite_range_coeff_identity}
-    \leanok
-    \uses{def:sector_weight_data,def:sector_bnt_copy_weight_matching}
-    Let $P$ and $Q$ be sector decompositions over a finite alphabet, let
-    $j_0\in J(P)$ and $k_0\in J(Q)$ be sectors with nonzero copy weights
-    $(\mu_{j_0,q})_{q=1}^{r_a}$ and $(\nu_{k_0,q})_{q=1}^{r_b}$, and let
-    $\zeta\in\C$ satisfy $\zeta\neq0$. If
-    \begin{align}
-        c_N^{(j_0)}(P)
-         & = \zeta^N c_N^{(k_0)}(Q)
-        \label{eq:bnt_finite_range_power_sum}
-    \end{align}
-    holds for every integer $N$ with $1\le N\le\max(r_a,r_b)$, as in
-    \cite[Appendix~A, lines~1155--1163 and~1184--1188]{Cirac2016MPDO_arXiv},
-    then $r_a=r_b$ and there exists a bijection
-    $\tau:\{0,\ldots,r_a-1\}\simeq\{0,\ldots,r_b-1\}$ such that
-    $\nu_{k_0,\tau(q)}=\zeta^{-1}\mu_{j_0,q}$ for every $q$. Applying this
-    sector by sector across a bijection $\beta:J(Q)\simeq J(P)$ with nonzero
-    phases $\zeta_k$ constructs a copy-weight matching.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:bounded_power_sum_multiset,lem:sector_bnt_matched_sector_weight_equiv}
-    Expanding both sides of (\ref{eq:bnt_finite_range_power_sum}) gives
-    $\sum_{q}\mu_{j_0,q}^N=\sum_{q'}(\zeta\nu_{k_0,q'})^N$ for
-    $1\le N\le\max(r_a,r_b)$. Since every weight and $\zeta$ are nonzero,
-    Lemma~\ref{thm:bounded_power_sum_multiset} implies equality of the weight
-    multisets $\{\mu_{j_0,q}\}$ and $\{\zeta\nu_{k_0,q'}\}$. Equal multisets
-    have equal power sums at every positive exponent, so
-    Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} extracts $r_a=r_b$
-    and the bijection $\tau$ with $\nu_{k_0,\tau(q)}=\zeta^{-1}\mu_{j_0,q}$.
-\end{proof}
-
-\begin{lemma}[Shifted finite-range copy-weight matching]%
-    \label{lem:sector_bnt_shifted_finite_range_weight_equiv}
-    \lean{MPSTensor.matched_sector_weight_equiv_of_shifted_finite_range,
-        MPSTensor.SectorBNTCopyWeightMatching.of_shifted_finite_range_coeff_identity}
-    \leanok
-    \uses{def:sector_weight_data,def:sector_bnt_copy_weight_matching}
-    Let $P$ and $Q$ be sector decompositions over a finite alphabet, let
-    $j_0\in J(P)$ and $k_0\in J(Q)$ have copy counts $r_a$ and $r_b$, let
-    $\zeta\in\C$ satisfy $\zeta\neq0$, and let $N_0\in\N$. If
-    (\ref{eq:bnt_finite_range_power_sum}) holds for the $r_a+r_b$ consecutive
-    witness lengths $N_0+1\le N\le N_0+r_a+r_b$, then $r_a=r_b$ and there
-    exists a bijection $\tau:\{0,\ldots,r_a-1\}\simeq\{0,\ldots,r_b-1\}$ with
-    $\nu_{k_0,\tau(q)}=\zeta^{-1}\mu_{j_0,q}$ for every $q$. Applying this
-    sector by sector constructs a copy-weight matching from finitely many
-    witness lengths past each sector threshold.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:sector_bnt_matched_sector_weight_equiv}
-    Let $\Lambda$ and $\Lambda'$ be the multisets of $(\mu_{j_0,q})$ and
-    $(\zeta\nu_{k_0,q'})$, and let $S$ be the finite set of distinct values
-    appearing in $\Lambda$ or $\Lambda'$. Then every $x\in S$ is nonzero and
-    $|S|\le r_a+r_b$. Setting $d(x)=\operatorname{mult}_\Lambda(x)-
-        \operatorname{mult}_{\Lambda'}(x)$, the hypothesis at
-    $N=N_0+1+i$ for $0\le i<|S|$ yields the homogeneous Vandermonde system
-    \begin{align}
-        \sum_{x\in S}\bigl(d(x)x^{N_0+1}\bigr)x^i
-         & = 0.
-        \notag
-    \end{align}
-    Invertibility of the Vandermonde matrix forces $d(x)x^{N_0+1}=0$, hence
-    $d(x)=0$ for every $x\in S$, so $\Lambda=\Lambda'$. Their power sums then
-    agree at every positive exponent, and
-    Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} extracts the copy
-    bijection $\tau$.
-\end{proof}
+This subsection records the single-witness coefficient comparison, weight-modulus
+rigidity under the normalization of \cite[Section~2.3]{Cirac2016MPDO_arXiv}, and
+the resulting two-sided proportional and equal-MPV comparisons after common
+blocking; matched-sector copy-weight recovery along a tail uses
+Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv}.
 
 \begin{lemma}[Single-witness coefficient and one-copy weight comparison]%
     \label{lem:sector_bnt_single_witness_comparison}
@@ -1528,7 +1461,7 @@ statement.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:paperbnt_common_blocking_normalized_pair,lem:mpv_block,thm:sector_bnt_cf_reindex_physical,cor:sector_bnt_proportional_unitary_sector_match,lem:sector_bnt_single_witness_comparison,lem:sector_bnt_shifted_finite_range_weight_equiv,lem:sector_bnt_normalized_scale_rigidity}
+    \uses{lem:paperbnt_common_blocking_normalized_pair,lem:mpv_block,thm:sector_bnt_cf_reindex_physical,cor:sector_bnt_proportional_unitary_sector_match,lem:sector_bnt_single_witness_comparison,lem:sector_bnt_matched_sector_weight_equiv,lem:sector_bnt_normalized_scale_rigidity}
     Setting $\gamma=cm_B/m_A\neq0$ gives $V^{(N)}(P)=\gamma^N V^{(N)}(Q)$ for
     all sufficiently large $N$. Unitary proportional sector matching
     (Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match} after
@@ -1537,9 +1470,8 @@ statement.
     $V^{(N)}(Q_k)=\zeta_k^N V^{(N)}(P_{\beta(k)})$. Choosing $N_0$ past both
     the proportionality and linear-independence thresholds,
     Lemma~\ref{lem:sector_bnt_single_witness_comparison} gives
-    $c_N^{(\beta(k))}(P)=(\gamma\zeta_k)^N c_N^{(k)}(Q)$ for every
-    $N_0+1\le N\le N_0+r_{\beta(k)}(P)+r_k(Q)$.
-    Lemma~\ref{lem:sector_bnt_shifted_finite_range_weight_equiv} then matches
+    $c_N^{(\beta(k))}(P)=(\gamma\zeta_k)^N c_N^{(k)}(Q)$ for every $N>N_0$.
+    Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} then matches
     the copy multiplicities and weights via
     (\ref{eq:bnt_geometric_weight_ratio}). Applying
     Lemma~\ref{lem:sector_bnt_normalized_scale_rigidity} forces $|\gamma|=1$,

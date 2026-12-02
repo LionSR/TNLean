@@ -283,8 +283,8 @@ theorem regionParentGroundSpace_mem_product_matchingSectorRange {p : ℕ}
   classical
   change (fun β => ψ (fun v => e v (graphSiteBondEndpointEquiv.symm β v))) ∈
     (Matrix.mulVecLin (physicalProductMatrix (Edge Γ)
-      (endpointEmbeddingMatrix (matchingEndpointEmbedding (fun i => Fin (d i)))))).range
-  rw [physicalProductMatrix_endpointEmbeddingMatrix, mem_range_endpointEmbeddingMatrix_iff]
+      (Matrix.coordinateInclusion (matchingEndpointEmbedding (fun i => Fin (d i)))))).range
+  rw [physicalProductMatrix_coordinateInclusion, Matrix.mem_range_coordinateInclusion_iff]
   intro β hβ
   have hex : ∃ f : Edge Γ, (β f).1.1 ≠ (β f).2.1 := by
     by_contra hn

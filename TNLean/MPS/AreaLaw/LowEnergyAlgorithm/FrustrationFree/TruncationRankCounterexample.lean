@@ -480,49 +480,6 @@ end GroundStateAndGap
 
 section BipartiteRank
 
-/-- If a bipartite matrix `M = ∑ t, A t ⊗ₖ B t` admits a product decomposition whose left
-factors `A` and right factors `B` are both linearly independent over `ℂ`, then its
-operator-Schmidt rank is at least `Fintype.card ι`.
-
-Upstreamed over arbitrary `[Field R]` in `LionSR/QICLean#1412`; tracked for deduplication
-on the next QICLean bump in `#11178`. -/
-theorem card_le_operatorSchmidtRank_of_linearIndependent
-    {m n ι : Type*} [Fintype m] [Finite n] [Fintype ι] {M : Matrix (m × n) (m × n) ℂ}
-    {A : ι → Matrix m m ℂ} {B : ι → Matrix n n ℂ}
-    (hM : M = ∑ t, A t ⊗ₖ B t) (hA : LinearIndependent ℂ A) (hB : LinearIndependent ℂ B) :
-    Fintype.card ι ≤ Matrix.operatorSchmidtRank M := by
-  classical
-  have hmem (t₀ : ι) : B t₀ ∈ LinearMap.range (Matrix.operatorSchmidtMap M) := by
-    obtain ⟨g, hg⟩ := ((Module.Basis.span hA).coord t₀).exists_extend
-    let X : Matrix m m ℂ := fun i j ↦ g (Matrix.single i j 1)
-    refine ⟨X, ?_⟩
-    have hgY (Y : Matrix m m ℂ) : g Y = ∑ ij : m × m, X ij.1 ij.2 * Y ij.1 ij.2 := by
-      have hdecomp : Y = ∑ ij : m × m, Y ij.1 ij.2 • Matrix.single ij.1 ij.2 (1 : ℂ) := by
-        ext a b; simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.single_apply]
-        rw [Finset.sum_eq_single (a, b) (fun ⟨i, j⟩ _ hne ↦ by
-            simp [show ¬(i = a ∧ j = b) from fun ⟨hi, hj⟩ ↦ hne (Prod.ext hi hj)])
-          (fun h ↦ False.elim (h (Finset.mem_univ _)))]; simp
-      conv_lhs => rw [hdecomp]
-      simp only [map_sum, map_smul, smul_eq_mul, X]
-      exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
-    have hblock (i j : m) : Matrix.operatorBlock M i j = ∑ t, A t i j • B t := by
-      ext k l; simp [hM, Matrix.operatorBlock, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
-    calc
-      Matrix.operatorSchmidtMap M X
-        = ∑ t, g (A t) • B t := by
-          simp only [Matrix.operatorSchmidtMap_apply, hblock, Finset.smul_sum, smul_smul]
-          rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun t _ ↦ by rw [← Finset.sum_smul, hgY (A t)]
-      _ = ∑ t, (if t = t₀ then (1 : ℂ) else 0) • B t := Finset.sum_congr rfl fun t _ ↦ by
-          have h1 := LinearMap.congr_fun hg (Module.Basis.span hA t)
-          rw [LinearMap.comp_apply, Submodule.coe_subtype, Module.Basis.coord_apply,
-            Module.Basis.repr_self, Module.Basis.span_apply, Finsupp.single_apply, eq_comm] at h1
-          rw [h1]
-      _ = B t₀ := by simp
-  let B' : ι → LinearMap.range (Matrix.operatorSchmidtMap M) := fun t ↦ ⟨B t, hmem t⟩
-  exact (hB.of_comp (LinearMap.range (Matrix.operatorSchmidtMap M)).subtype
-    (v := B')).fintype_card_le_finrank
-
 /-- Equivalence identifying configurations on `[0, 4)` with `Fin 4 → Fin 2`. -/
 private def leftHalfEquiv :
     ManyBody.RegionConfig (fun _ : Fin 8 ↦ Fin 2) (interval 8 0 4) ≃ (Fin 4 → Fin 2) where
@@ -805,7 +762,7 @@ theorem operatorSchmidtRank_physicalFrustrationFreeTruncation_ffRankCounterexamp
         (fun t ↦ c t * rankCoeff t) (by simpa only [mul_smul] using hc) t)).resolve_right
         (by fin_cases t <;> norm_num [rankCoeff])
   simpa only [Fintype.card_fin] using
-    card_le_operatorSchmidtRank_of_linearIndependent
+    Matrix.card_le_operatorSchmidtRank_of_linearIndependent
       truncation_reindex_splitFourEquiv hscaled linearIndependent_rightFactors
 
 end BipartiteRank

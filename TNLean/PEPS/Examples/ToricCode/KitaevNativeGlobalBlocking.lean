@@ -189,28 +189,22 @@ def kitaevPhysicalBlockingEquiv : (FV → KitaevBit) ≃ (TV → KitaevBlockSpin
 registers. Source: SCP10, physical regrouping in the four-site blocking of Section 7.1,
 lines 2755–2827. -/
 def kitaevPhysicalBlockingMatrix : Matrix (TV → KitaevBlockSpins) (FV → KitaevBit) ℂ :=
-  endpointEmbeddingMatrix
+  Matrix.coordinateInclusion
     (kitaevPhysicalBlockingEquiv (width := width) (height := height)).toEmbedding
 
 /-- Physical regrouping preserves the complete Hilbert-space inner product,
 not just the one checkerboard state. -/
 theorem kitaevPhysicalBlockingMatrix_isIsometry :
     Matrix.IsIsometry (kitaevPhysicalBlockingMatrix (width := width) (height := height)) :=
-  endpointEmbeddingMatrix_isIsometry _
+  Matrix.coordinateInclusion_isometry _
 
 /-- The adjoint physical regrouping also preserves inner products; the map
 therefore is a unitary identification of the fine and blocked physical spaces. -/
 theorem kitaevPhysicalBlockingMatrix_conjTranspose_isIsometry :
     Matrix.IsIsometry
       (kitaevPhysicalBlockingMatrix (width := width) (height := height)).conjTranspose := by
-  have h : (kitaevPhysicalBlockingMatrix (width := width) (height := height)).conjTranspose =
-      endpointEmbeddingMatrix
-        (kitaevPhysicalBlockingEquiv (width := width) (height := height)).symm.toEmbedding := by
-    ext σ τ
-    simp [kitaevPhysicalBlockingMatrix, endpointEmbeddingMatrix, Matrix.conjTranspose_apply,
-      Equiv.eq_symm_apply, eq_comm]
-  rw [h]
-  exact endpointEmbeddingMatrix_isIsometry _
+  rw [kitaevPhysicalBlockingMatrix, Matrix.conjTranspose_coordinateInclusion_equiv]
+  exact Matrix.coordinateInclusion_isometry _
 
 /-- A unitary physical regrouping sends the complete fine checkerboard state
 to the coarse color-difference PEPS, with all coefficients determined by the
@@ -224,13 +218,8 @@ theorem kitaevPhysicalBlockingMatrix_mulVec_checkerboard :
       fun τ => torusBondNetwork (fun v c => kitaevBlockColorMatrix (τ v)
         ![c.1, c.2.1, c.2.2.1, c.2.2.2]) 1 1 := by
   funext τ
-  let E := kitaevPhysicalBlockingEquiv (width := width) (height := height)
-  rw [Matrix.mulVec, dotProduct]
-  rw [← E.symm.sum_comp]
-  simp only [kitaevPhysicalBlockingMatrix, endpointEmbeddingMatrix,
-    Equiv.toEmbedding_apply, E, Equiv.apply_symm_apply]
-  simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  rw [torusBondNetwork_kitaevPeriodicElementarySite_eq_colorNetwork]
+  rw [kitaevPhysicalBlockingMatrix, Matrix.coordinateInclusion_equiv_mulVec,
+    torusBondNetwork_kitaevPeriodicElementarySite_eq_colorNetwork]
   simp [kitaevPhysicalBlockingEquiv]
 
 end TNLean.PEPS

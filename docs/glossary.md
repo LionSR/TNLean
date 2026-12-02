@@ -171,9 +171,19 @@ so a renamed or deleted declaration must be updated here in the same change.
   (equivalently `H³(G, U(1))`). Without identity-axis normalization, constant `R = -1`,
   `F = -1` at `d = 1` yields commuting projectors even though `F` is neither pointwise `1`
   nor a 3-cocycle.
-- **Caveat:** assumes `HasThreeDefectAssociator R F` and `N ≥ 3`; deriving `F = ω` from
-  raw MPU fusion tensors (`arXiv:2502.20257`, Appendix `app:associativity`) and the
-  wrapped `N = 2` chain remain open in
+- **Caveat:** assumes `HasThreeDefectAssociator R F` rather than deriving `F = ω` from raw MPU
+  fusion tensors (`arXiv:2502.20257`, Appendix `app:associativity`), which is left to QCALean
+  per `docs/related_libraries.md`. For the wrapped `N = 2` chain,
+  `TNLean/MPS/MPDO/GaussProjectorCommutationTwo.lean` extends all forward sufficiency implications
+  to `N ≥ 2` (`commute_placedGaussProjector_of_threeSite`,
+  `commute_placedGaussProjector_of_associator_ratio`,
+  `commute_placedGaussProjector_of_associator_eq_one`,
+  `exists_normalized_phaseRegauge_commute_placedGaussProjector_of_isMulCoboundary₃`), while
+  `TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples.lean` shows via three counterexamples
+  that the `N ≥ 3` commuting-projector converses, the wrapped eight-associator converse, and the
+  unrestricted unitary phase-regauging converse in `H³` all fail at `N = 2` (so `N ≥ 3` is sharp
+  for those equivalences, while the normalized phase-regauging converse remains open in general
+  and holds on the `ℤ₂` Levin–Gu family); see
   `docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex`.
 
 ## Normality

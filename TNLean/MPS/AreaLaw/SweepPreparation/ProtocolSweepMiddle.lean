@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepLocalCircuits
-import TNLean.Algebra.ProtocolDensityError
+import QICLean.Channel.PartialTrace.ProtocolDensityError
 import Mathlib.Algebra.Group.Indicator
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Logic.Equiv.Fin.Basic
@@ -367,7 +367,7 @@ theorem sweepMiddleCircuit_norm_and_error (hΩ : ‖Ω‖ = 1) :
   let S : (n : ℕ) → EuclideanSpace ℂ (Config (a n)) →ₗ[ℂ] EuclideanSpace ℂ (Config (a (n + 1))) :=
     fun n ↦ toEuclideanLin (step n).op
   have herr : ‖x N - ref N‖ ≤ ∑ n ∈ Finset.range N, ‖S n (ref n) - ref (n + 1)‖ :=
-    TNLean.norm_trajectory_sub_reference_le S x ref N
+    Matrix.norm_trajectory_sub_reference_le S x ref N
       (fun n _ v ↦ (step n).norm_toEuclideanLin_op_le v)
       (by simp only [x, OriginalCircuit.op_sequence_zero, Matrix.toEuclideanLin_one_apply])
       (fun n _ ↦ by
