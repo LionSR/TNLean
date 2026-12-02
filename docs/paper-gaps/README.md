@@ -2396,8 +2396,8 @@ The source algorithm remains open while those further steps are unproved.
 
 ### Final error reduction for ALVV
 
-[`alvv16_final_filter_gain.tex`](alvv16_final_filter_gain.tex) (local
-correction, open) records the sharp algebraic validity threshold
+[`alvv16_final_filter_gain.tex`](alvv16_final_filter_gain.tex) (false
+source, open) records the sharp algebraic validity threshold
 $f\le(B+\gamma)/(2B+\gamma)\le 2/3$ (universal strict failure throughout
 $\alpha\ge 9/10$ for every $0<\gamma\le B$), the exact nondegenerate
 frustration-free two-qubit witness ($H=\operatorname{diag}(0,1,1,1)$,

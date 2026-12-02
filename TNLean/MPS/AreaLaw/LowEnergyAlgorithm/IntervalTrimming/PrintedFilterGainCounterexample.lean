@@ -36,9 +36,14 @@ for overlaps `α ≥ 0.9`. This module formalizes:
    `Δ ^ n * δ / (1 - δ + Δ ^ n * δ)`, drives `1 - δ_n → 1` whenever `Δ < 1`, and transfers directly
    to `fullIntervalFilter` in native full-interval coordinates.
 
-**Local fix (normalized gain):** Recorded in `docs/paper-gaps/alvv16_final_filter_gain.tex`. The
-printed intermediate gain inequality is false; the corrected normalized contraction law replaces it
-in `FullIntervalFilterTrimming.lean` and downstream refinement theorems.
+**Corrected (false-source):** The printed ALVV gain estimate `eq:printed-gain` is refuted by
+`exists_twoQubit_counterexample_printedFilterGain` and permanently replaced by the corrected
+odds-ratio contraction law (`contractedClosenessError_odds_eq`,
+`isCloseTo_nativeFullIntervalSpace_map_fullIntervalFilter_sharp`); see
+`docs/paper-gaps/alvv16_final_filter_gain.tex`. Specifically, Recorded in
+`docs/paper-gaps/alvv16_final_filter_gain.tex`. The printed intermediate gain inequality is false;
+the corrected normalized contraction law replaces it in `FullIntervalFilterTrimming.lean` and
+downstream refinement theorems.
 
 ## References
 
