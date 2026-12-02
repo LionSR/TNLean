@@ -44,8 +44,8 @@ private theorem symmetry_eq {γ : Type*} (S T : FiniteChainOperatorSymmetry γ)
 
 private theorem matrix_reindex_comp {a b c : Type*} (e₁ : a ≃ b) (e₂ : b ≃ c)
     (X : Matrix a a ℂ) : Matrix.reindex e₂ e₂ (Matrix.reindex e₁ e₁ X) =
-      Matrix.reindex (e₁.trans e₂) (e₁.trans e₂) X := by
-  ext i j; simp [Matrix.reindex_apply]
+      Matrix.reindex (e₁.trans e₂) (e₁.trans e₂) X :=
+  congrArg (· X) (Matrix.reindex_trans e₁ e₁ e₂ e₂)
 
 private theorem symmetry_reindex_refl {γ : Type*} (S : FiniteChainOperatorSymmetry γ) :
     S.reindex (Equiv.refl γ) = S :=
@@ -114,8 +114,7 @@ private theorem isMPU_tensorPhysicalId_iff {U : MPOTensor d D} {m : ℕ} (hm : 0
   refine ⟨fun hU N hN ↦ ?_, fun hU ↦ hU.tensorPhysicalId m hm⟩
   have hk := Matrix.reindex_mem_unitaryGroup (finTupleProdEquiv N d m) _
     (mpo_tensorPhysicalId U m N ▸ hU N hN)
-  rw [matrix_reindex_comp, Equiv.symm_trans_self, show Matrix.reindex (Equiv.refl _) (Equiv.refl _)
-    (mpo U N ⊗ₖ (1 : Matrix (Fin N → Fin m) _ ℂ)) = mpo U N ⊗ₖ 1 from by ext i j; rfl,
+  rw [matrix_reindex_comp, Equiv.symm_trans_self, Matrix.reindex_refl_refl,
     Matrix.mem_unitaryGroup_iff] at hk
   rw [Matrix.mem_unitaryGroup_iff]; simp only [Matrix.star_eq_conjTranspose,
     Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one] at hk ⊢
