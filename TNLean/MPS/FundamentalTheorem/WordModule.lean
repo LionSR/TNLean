@@ -11,6 +11,7 @@ Authors: TNLean contributors
 import TNLean.MPS.FundamentalTheorem.WordModule.Flag
 import TNLean.MPS.FundamentalTheorem.WordModule.FlagData
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import TNLean.MPS.FundamentalTheorem.WordModule.PositiveWordCharacter
 import TNLean.MPS.FundamentalTheorem.WordModule.ReachableSubspace
 import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
 import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
