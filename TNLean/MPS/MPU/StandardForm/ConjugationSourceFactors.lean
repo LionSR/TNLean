@@ -84,13 +84,10 @@ noncomputable def IsMPUCanonicalFormII.mapStar {U : MPTensor (α × α) (Fin D)}
     ext a b
     simp [normalizedFlattening, MPOTensor.mapStar, physicalAdjointTensor,
       Kraus.reindexPhysical, Matrix.smul_apply, Matrix.map_apply]
-  have hfull : data.toCanonicalFormData.HasFullSupport := by
-    change ∑ k, hU.cfii.toCanonicalFormData.dim k = D
-    exact hU.fullSupport_eq
   refine {
     isMPU := ?_
-    cfii := heq.symm ▸ data
-    fullSupport_eq := MPSTensor.CanonicalFormIIData.hasFullSupport_cast data hfull heq
+    cfii := data.ofEq heq
+    fullSupport_eq := hU.fullSupport_eq
     ρ := hU.ρ
     ρ_posDef := hU.ρ_posDef
     ρ_isDiag := hU.ρ_isDiag

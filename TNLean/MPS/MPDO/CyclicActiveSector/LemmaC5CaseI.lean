@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Matrix.MatrixCyclicTracePower
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.PerronFrobenius.Idempotent
 import QICLean.Algebra.PerronFrobenius.PerronVector
 import QICLean.Algebra.PerronFrobenius.RankOne
@@ -367,43 +367,6 @@ end traceSimilarity
 
 section overlapFormula
 
-/-- The **sitewise product matrix** `W σ σ' = ∏ n, U (σ n) (σ' n)` used to
-congruence-conjugate the MPO family in `mpo_conjugatePhysical_eq` satisfies `Wᴴ * W = 1`
-whenever `Uᴴ * U = 1`.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1434--1448 (the basis change defining
-`σ_tilde`). -/
-theorem sitewise_prod_conjTranspose_mul_self {N : ℕ} (U : Matrix (Fin d) (Fin d) ℂ)
-    (hU : Uᴴ * U = 1) :
-    (Matrix.of (fun σ σ' : Fin N → Fin d => ∏ n, U (σ n) (σ' n)))ᴴ *
-      (Matrix.of (fun σ σ' : Fin N → Fin d => ∏ n, U (σ n) (σ' n))) = 1 := by
-  ext σ τ
-  change (∑ σ' : Fin N → Fin d,
-      star (∏ n, U (σ' n) (σ n)) * (∏ n, U (σ' n) (τ n))) = (1 : Matrix _ _ ℂ) σ τ
-  have hstep1 : ∀ σ' : Fin N → Fin d,
-      star (∏ n, U (σ' n) (σ n)) * (∏ n, U (σ' n) (τ n)) =
-        ∏ n, (star (U (σ' n) (σ n)) * U (σ' n) (τ n)) := by
-    intro σ'
-    rw [star_prod, Finset.prod_mul_distrib]
-  simp_rw [hstep1]
-  rw [show (∑ σ' : Fin N → Fin d, ∏ n : Fin N,
-      (star (U (σ' n) (σ n)) * U (σ' n) (τ n))) =
-    ∏ n : Fin N, ∑ x : Fin d, (star (U x (σ n)) * U x (τ n)) from ?_]
-  · have hinner : ∀ n : Fin N, (∑ x : Fin d, star (U x (σ n)) * U x (τ n)) =
-        if σ n = τ n then (1 : ℂ) else 0 := by
-      intro n
-      exact Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one
-        U hU (σ n) (τ n)
-    simp_rw [hinner]
-    by_cases hστ : σ = τ
-    · simp [hστ, Matrix.one_apply]
-    · obtain ⟨n, hn⟩ := Function.ne_iff.mp hστ
-      rw [Finset.prod_eq_zero (Finset.mem_univ n) (ite_eq_right hn),
-        Matrix.one_apply, ite_eq_right hστ]
-  · rw [Finset.prod_univ_sum (fun _ : Fin N => (Finset.univ : Finset (Fin d)))
-      (fun n x => star (U x (σ n)) * U x (τ n))]
-    simp only [Fintype.piFinset_univ]
-
 /-- The trace of the doubled MPO is invariant under a physical basis change `U` with
 `Uᴴ * U = 1` (an isometry; a unitary in the square case, e.g. `F.physicalIsometry`).
 
@@ -413,10 +376,10 @@ theorem trace_mpo_conjugatePhysical_mul_self
     Matrix.trace (mpo (conjugatePhysical K U) N * mpo (conjugatePhysical K U) N) =
       Matrix.trace (mpo K N * mpo K N) := by
   set W : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
-    Matrix.of (fun σ σ' : Fin N → Fin d => ∏ n, U (σ n) (σ' n)) with hWdef
-  have hW : Wᴴ * W = 1 := sitewise_prod_conjTranspose_mul_self U hU
+    Matrix.piKronecker fun _ : Fin N ↦ U
+  have hW : Wᴴ * W = 1 := Matrix.IsIsometry.piKronecker fun _ ↦ hU
   rw [mpo_conjugatePhysical_eq]
-  rw [← hWdef]
+  change Matrix.trace ((W * mpo K N * Wᴴ) * (W * mpo K N * Wᴴ)) = _
   simp only [Matrix.mul_assoc]
   rw [← Matrix.mul_assoc Wᴴ W (mpo K N * Wᴴ), hW, Matrix.one_mul]
   rw [Matrix.trace_mul_comm]

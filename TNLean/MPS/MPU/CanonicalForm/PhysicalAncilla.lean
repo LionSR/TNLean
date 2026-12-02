@@ -30,7 +30,6 @@ the virtual bond dimension remains \(D\).
   property.
 * `MPOTensor.transferMap_normalizedFlattening_tensorPhysicalId`: the normalized transfer map is
   unchanged.
-* `MPOTensor.hasFullSupport_tensorPhysicalIdCFIIData`: full support is preserved.
 -/
 
 open scoped Matrix Kronecker
@@ -305,15 +304,6 @@ noncomputable def normalizedDiagonalLiftCFIIData {α : Type*} [Fintype α]
       rw [transferMap_normalizedDiagonalLift (data.blocks k) x hx]
       exact hΛfix⟩
 
-/-- Full support is unchanged by the normalized diagonal lift. -/
-theorem hasFullSupport_normalizedDiagonalLiftCFIIData {α : Type*} [Fintype α]
-    {A : MPTensor α (Fin D)} (data : MPSTensor.CanonicalFormIIData A)
-    (hfull : data.toCanonicalFormData.HasFullSupport)
-    (x : ℕ) (hx : 0 < x) :
-    (normalizedDiagonalLiftCFIIData data x hx).toCanonicalFormData.HasFullSupport := by
-  change ∑ k, data.dim k = D
-  exact hfull
-
 /-- Construct canonical-form-II data for the normalized flattening after attaching a nonempty
 physical identity ancilla.
 
@@ -326,28 +316,7 @@ noncomputable def tensorPhysicalIdCFIIData (U : MPOTensor d D)
     (data : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
     (x : ℕ) (hx : 0 < x) :
     MPSTensor.CanonicalFormIIData (normalizedFlattening (tensorPhysicalId U x)) :=
-  (normalizedFlattening_tensorPhysicalId U x hx).symm ▸
-    (normalizedDiagonalLiftCFIIData data x hx).reindexPhysical
-      (pairProdEquiv d x)
-
-/-- Full support is preserved by physical identity-ancilla attachment.
-
-The weights and virtual block dimensions are unchanged by the construction.
-
-Source: arXiv:1703.09188, lines 706--724. -/
-theorem hasFullSupport_tensorPhysicalIdCFIIData (U : MPOTensor d D)
-    (data : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
-    (hfull : data.toCanonicalFormData.HasFullSupport)
-    (x : ℕ) (hx : 0 < x) :
-    (tensorPhysicalIdCFIIData U data x hx).toCanonicalFormData.HasFullSupport := by
-  let lifted := normalizedDiagonalLiftCFIIData data x hx
-  have hlift : lifted.toCanonicalFormData.HasFullSupport :=
-    hasFullSupport_normalizedDiagonalLiftCFIIData data hfull x hx
-  let shuffled := lifted.reindexPhysical (pairProdEquiv d x)
-  have hshuffle : shuffled.toCanonicalFormData.HasFullSupport :=
-    MPTensor.CanonicalFormData.hasFullSupport_reindexPhysical
-      lifted.toCanonicalFormData hlift (pairProdEquiv d x)
-  exact shuffled.hasFullSupport_cast hshuffle
+  ((normalizedDiagonalLiftCFIIData data x hx).reindexPhysical (pairProdEquiv d x)).ofEq
     (normalizedFlattening_tensorPhysicalId U x hx)
 
 /-- Identity-ancilla attachment leaves the transfer map of the normalized

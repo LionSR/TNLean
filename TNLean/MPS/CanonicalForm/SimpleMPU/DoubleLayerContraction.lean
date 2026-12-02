@@ -41,14 +41,6 @@ theorem doubleLayerTensor_reindexPhysical {α' : Type*} [Fintype α] [Fintype α
   rw [← e.sum_comp]
   rfl
 
-/-- Simultaneous reindexing of both physical coordinates commutes with formation of the
-double layer. -/
-theorem doubleLayerTensor_reindexPhysical_eq {α' : Type*} [Fintype α] [Fintype α']
-    (e : α' ≃ α) (U : MPTensor (α × α) (Fin D)) :
-    doubleLayerTensor (reindexPhysical e U) = reindexPhysical e (doubleLayerTensor U) := by
-  funext ⟨i, j⟩
-  exact doubleLayerTensor_reindexPhysical e U i j
-
 /-- Contract the two physical legs of an MPO letter against a physical matrix.
 The transpose in the coefficient makes `contractPhysical W (single j i 1) = W (i, j)`.
 
@@ -83,31 +75,10 @@ noncomputable def contractPhysicalLinear [Fintype α] (W : MPTensor (α × α) (
     (X : Matrix α α ℂ) :
     contractPhysicalLinear W X = contractPhysical W X := rfl
 
-/-- Physical contraction commutes with physical relabelling. -/
-theorem contractPhysical_reindexPhysical {α' : Type*} [Fintype α] [Fintype α']
-    (e : α' ≃ α) (W : MPTensor (α × α) (Fin D)) (X : Matrix α' α' ℂ) :
-    contractPhysical (reindexPhysical e W) X =
-      contractPhysical W (Matrix.reindex e e X) := by
-  simp only [contractPhysical, reindexPhysical, Matrix.reindex_apply, Matrix.submatrix_apply]
-  rw [← e.sum_comp]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [← e.sum_comp]
-  simp
-
 /-- The normalized physical diagonal of an MPO tensor. -/
 noncomputable def normalizedDiagonal [Fintype α] [DecidableEq α]
     (W : MPTensor (α × α) (Fin D)) : Matrix (Fin D) (Fin D) ℂ :=
   (Fintype.card α : ℂ)⁻¹ • contractPhysical W 1
-
-/-- Physical relabelling leaves the normalized physical diagonal unchanged. -/
-theorem normalizedDiagonal_reindexPhysical {α' : Type*} [Fintype α] [DecidableEq α]
-    [Fintype α'] [DecidableEq α'] (e : α' ≃ α) (W : MPTensor (α × α) (Fin D)) :
-    normalizedDiagonal (reindexPhysical e W) = normalizedDiagonal W := by
-  simp only [normalizedDiagonal, contractPhysical, Matrix.one_apply, ite_smul,
-    one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
-    reindexPhysical, Fintype.card_congr e]
-  congr 1
-  exact e.sum_comp (fun i : α ↦ W (i, i))
 
 /-- The normalized diagonal turns operator blocking into matrix powers. -/
 theorem normalizedDiagonal_blockOp [Fintype α] [DecidableEq α] (L : ℕ)
@@ -221,16 +192,16 @@ diagonal is the explicitly reindexed rank-one transfer projector.
 Source: arXiv:1703.09188, lines 397--405. -/
 theorem IsMPU.normalizedDiagonal_doubleLayerTensor_blockOp_eq_vecMulVec
     [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
-    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hD : 1 < D) :
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
     normalizedDiagonal
         (doubleLayerTensor (U.blockOp
-          (hU.normalizedTransferStabilization hD).exponent)) =
+          hU.normalizedTransferStabilization.exponent)) =
       (Matrix.vecMulVec
-        (hU.normalizedTransferStabilization hD).right
-        (hU.normalizedTransferStabilization hD).left).submatrix
+        hU.normalizedTransferStabilization.right
+        hU.normalizedTransferStabilization.left).submatrix
           finProdFinEquiv.symm finProdFinEquiv.symm := by
   rw [normalizedDiagonal_doubleLayerTensor_blockOp]
-  rw [(hU.normalizedTransferStabilization hD).power_eq]
+  rw [hU.normalizedTransferStabilization.power_eq]
 
 /-- A supplied trace-one rank-one normalized transfer power at exponent \(J\)
 remains the same rank-one projector after the further positive \(D^2\)
@@ -298,15 +269,6 @@ Source: arXiv:1703.09188, equation `WIsom`, lines 390--395. -/
 noncomputable def residualSlice [Fintype α] [DecidableEq α]
     (W : MPTensor (α × α) (Fin D)) (X : Matrix α α ℂ) : Matrix (Fin D) (Fin D) ℂ :=
   contractPhysical W X - Matrix.trace X • normalizedDiagonal W
-
-/-- Physical relabelling commutes with taking residual slices. -/
-theorem residualSlice_reindexPhysical {α' : Type*} [Fintype α] [DecidableEq α]
-    [Fintype α'] [DecidableEq α'] (e : α' ≃ α) (W : MPTensor (α × α) (Fin D))
-    (X : Matrix α' α' ℂ) :
-    residualSlice (reindexPhysical e W) X =
-      residualSlice W (Matrix.reindex e e X) := by
-  rw [residualSlice, residualSlice, contractPhysical_reindexPhysical,
-    normalizedDiagonal_reindexPhysical, Matrix.trace_reindex]
 
 @[simp] theorem residualSlice_one [Fintype α] [DecidableEq α] [Nonempty α]
     (W : MPTensor (α × α) (Fin D)) :

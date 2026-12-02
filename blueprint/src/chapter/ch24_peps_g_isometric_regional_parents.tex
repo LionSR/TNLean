@@ -45,6 +45,49 @@ The physical local interaction is $h_R=I-\Pi_{\mathcal S_R}$.
     $QP=P$, so $P=QP=(PQ)^*=Q^*=Q$.
 \end{proof}
 
+\begin{lemma}[Orthogonality and coordinate-map laws of coordinate projectors]%
+    \label{lem:peps_coordinate_projector_laws}
+    \lean{Matrix.coordinateRangeProjector_conjTranspose,
+        Matrix.coordinateRangeProjector_mul_self,
+        Matrix.toEuclideanLin_coordinateRangeProjector,
+        Matrix.coordinateRangeProjector_mulVec_of_orthog,
+        Matrix.coordinateRangeProjector_mul_eq_zero,
+        Matrix.coordinateRangeProjector_mulVecLin_eq_conj,
+        Matrix.coordinateRangeProjector_mulVecLin_mul_self,
+        Matrix.coordinateRangeProjector_mulVecLin_eq_one_sub_orthogonal,
+        Matrix.eq_coordinateRangeProjector_mulVecLin_of_isSymmetricProjection}
+    \leanok
+    \uses{def:peps_coordinate_projector}
+    For a finite index set $I$ and every subspace $S\subseteq\C^I$, the
+    coordinate projector $\Pi_S$ satisfies $\Pi_S^*=\Pi_S$, $\Pi_S^2=\Pi_S$,
+    and acts on $\ell^2(I)$ as the orthogonal projection onto $S$. It
+    annihilates every $\xi\in\C^I$ with $\langle\eta,\xi\rangle=0$ for all
+    $\eta\in S$, and if $S_1,S_2\subseteq\C^I$ are mutually orthogonal then
+    $\Pi_{S_1}\Pi_{S_2}=0$. Viewed as a linear endomorphism of $\C^I$, $\Pi_S$
+    is the coordinate conjugate of the $\ell^2(I)$ orthogonal projection onto
+    $S$, is idempotent, equals the complement $\Id-P_{S^\perp}$ of the
+    coordinate conjugate $P_{S^\perp}$ of the $\ell^2(I)$ orthogonal projection
+    onto $S^\perp$, and is the unique endomorphism of $\C^I$ with range $S$
+    whose $\ell^2(I)$ conjugate is a symmetric projection.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_coordinate_projector,thm:peps_projection_range_unique}
+    Self-adjointness $\Pi_S^*=\Pi_S$ and idempotence $\Pi_S^2=\Pi_S$ follow
+    from Definition~\ref{def:peps_coordinate_projector}, as do the
+    identification with the orthogonal projection on $\ell^2(I)$ and its
+    coordinate conjugate on $\C^I$. Any vector orthogonal to $S$ lies in the
+    kernel of the $\ell^2(I)$ orthogonal projection, so $\Pi_S\xi=0$; for
+    $S_1\perp S_2$ and every $\xi\in\C^I$, we have
+    $\Pi_{S_2}\xi\in\operatorname{ran}\Pi_{S_2}=S_2\subseteq S_1^\perp$, hence
+    $\Pi_{S_1}(\Pi_{S_2}\xi)=0$ and therefore $\Pi_{S_1}\Pi_{S_2}=0$. Matrix
+    idempotence passes directly to the linear endomorphism on $\C^I$, while
+    orthogonal decomposition on $\ell^2(I)$ gives $\Pi_S=\Id-P_{S^\perp}$.
+    Finally, an endomorphism of $\C^I$ whose $\ell^2(I)$ conjugate is a
+    symmetric projection has a self-adjoint idempotent coordinate matrix; if
+    its range is $S$, then Lemma~\ref{thm:peps_projection_range_unique}
+    identifies that matrix with $\Pi_S$.
+\end{proof}
+
 \begin{definition}[Extension of regional operators]%
     \label{def:peps_regional_operator_extension}
     \lean{ManyBody.place,

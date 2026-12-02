@@ -31,8 +31,6 @@ not part of the generic canonical-form construction.
   with independent tensor products after the regrouping of the pair alphabet.
 * `MPOTensor.tensorProductCFIIData`: product canonical-form-II data for the
   normalized flattening.
-* `MPOTensor.hasFullSupport_tensorProductCFIIData`: full support of those data
-  from full support of the two inputs.
 * `MPOTensor.IsMPUCanonicalFormII.tensorProduct`: independent tensor products
   preserve the bundled presentation, with the reindexed product fixed matrix.
 
@@ -44,33 +42,6 @@ not part of the generic canonical-form construction.
 -/
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
-
-namespace MPSTensor.CanonicalFormIIData
-
-variable {α β : Type*} [Fintype α] [Fintype β] {D E : ℕ}
-  {A : MPTensor α (Fin D)} {B : MPTensor β (Fin E)}
-
-/-- Full support of two canonical-form-II data is preserved by their
-independent tensor product.
-
-The dimension identity is
-`∑_(a,b) D_a E_b = (∑_a D_a)(∑_b E_b)`.  Full support is a supplied
-reduced-representative restriction, not a statement of CPSV16 or CPSV17; see
-`docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
-theorem hasFullSupport_tensorProduct (dataA : CanonicalFormIIData A)
-    (dataB : CanonicalFormIIData B)
-    (hA : dataA.toCanonicalFormData.HasFullSupport)
-    (hB : dataB.toCanonicalFormData.HasFullSupport) :
-    (dataA.tensorProduct dataB).toCanonicalFormData.HasFullSupport := by
-  change
-    (∑ ab : Fin (dataA.r * dataB.r),
-      dataA.dim (finProdFinEquiv.symm ab).1 *
-        dataB.dim (finProdFinEquiv.symm ab).2) = D * E
-  rw [← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]
-  simp only [Equiv.symm_apply_apply]
-  rw [← Fintype.sum_mul_sum, hA, hB]
-
-end MPSTensor.CanonicalFormIIData
 
 namespace MPOTensor
 
@@ -132,29 +103,8 @@ noncomputable def tensorProductCFIIData (U : MPOTensor d D) (V : MPOTensor e E)
     (dataU : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
     (dataV : MPSTensor.CanonicalFormIIData (normalizedFlattening V)) :
     MPSTensor.CanonicalFormIIData (normalizedFlattening (tensorProduct U V)) :=
-  (normalizedFlattening_tensorProduct U V).symm ▸
-    (dataU.tensorProduct dataV).reindexPhysical (tensorProductPairEquiv d e)
-
-/-- The product canonical-form-II data have full support when both supplied
-input data have full support.
-
-**Scope restriction (full support):** full support selects TNLean's reduced
-representatives and is not asserted by the tensoring sentence in CPSV17.
-Documented in `docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
-theorem hasFullSupport_tensorProductCFIIData (U : MPOTensor d D)
-    (V : MPOTensor e E)
-    (dataU : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
-    (dataV : MPSTensor.CanonicalFormIIData (normalizedFlattening V))
-    (hU : dataU.toCanonicalFormData.HasFullSupport)
-    (hV : dataV.toCanonicalFormData.HasFullSupport) :
-    (tensorProductCFIIData U V dataU dataV).toCanonicalFormData.HasFullSupport := by
-  have hprod := dataU.hasFullSupport_tensorProduct dataV hU hV
-  have hreindex :=
-    MPTensor.CanonicalFormData.hasFullSupport_reindexPhysical
-      (dataU.tensorProduct dataV).toCanonicalFormData hprod (tensorProductPairEquiv d e)
-  exact ((dataU.tensorProduct dataV).reindexPhysical
-    (tensorProductPairEquiv d e)).hasFullSupport_cast hreindex
-      (normalizedFlattening_tensorProduct U V)
+  ((dataU.tensorProduct dataV).reindexPhysical (tensorProductPairEquiv d e)).ofEq
+    (normalizedFlattening_tensorProduct U V)
 
 /-- The independent tensor product of two MPUs in canonical form II is again
 in canonical form II. Its ambient right fixed matrix is the reindexed tensor
@@ -169,8 +119,14 @@ noncomputable def IsMPUCanonicalFormII.tensorProduct
     IsMPUCanonicalFormII (tensorProduct U V) where
   isMPU := hU.isMPU.tensorProduct hV.isMPU
   cfii := tensorProductCFIIData U V hU.cfii hV.cfii
-  fullSupport_eq := hasFullSupport_tensorProductCFIIData U V hU.cfii hV.cfii
-    hU.hasFullSupport hV.hasFullSupport
+  fullSupport_eq := by
+    change
+      (∑ ab : Fin (hU.cfii.r * hV.cfii.r),
+        hU.cfii.dim (finProdFinEquiv.symm ab).1 *
+          hV.cfii.dim (finProdFinEquiv.symm ab).2) = D * E
+    rw [← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]
+    simp only [Equiv.symm_apply_apply]
+    rw [← Fintype.sum_mul_sum, hU.fullSupport_eq, hV.fullSupport_eq]
   ρ := Matrix.reindex finProdFinEquiv finProdFinEquiv (hU.ρ ⊗ₖ hV.ρ)
   ρ_posDef := (hU.ρ_posDef.kronecker hV.ρ_posDef).submatrix finProdFinEquiv.symm.injective
   ρ_isDiag := (hU.ρ_isDiag.kronecker hV.ρ_isDiag).submatrix finProdFinEquiv.symm.injective

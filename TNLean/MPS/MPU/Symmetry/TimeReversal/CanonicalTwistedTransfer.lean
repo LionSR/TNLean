@@ -197,15 +197,9 @@ theorem IsMPUCanonicalFormII.exists_intrinsic_blocking_phase_formula
   have hT : timeReversalTwistedTransfer U =
       η • ((G : Matrix _ _ ℂ)ᴴ * E * (G : Matrix _ _ ℂ)) := by
     simpa only [G, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one] using hcomp
-  have hdata : ∃ bound : ℕ, Nonempty (Matrix.StabilizedRankOneData E bound) := by
-    by_cases hD : D = 1
-    · subst D
-      exact ⟨1, ⟨hU.isMPU.normalizedTransferStabilization_fin_one⟩⟩
-    · have hDpos : 0 < D := NeZero.pos D
-      exact ⟨D * D - 1, ⟨hU.isMPU.normalizedTransferStabilization (by omega)⟩⟩
-  obtain ⟨_, ⟨data⟩⟩ := hdata
   obtain ⟨C, hC⟩ := trace_signed_unitary_comparison (timeReversalTwistedTransfer U) E
-    (Matrix.swapMatrix D) G η hη hT (swapMatrix_commute_timeReversalTwistedTransfer U) data
+    (Matrix.swapMatrix D) G η hη hT (swapMatrix_commute_timeReversalTwistedTransfer U)
+    hU.isMPU.normalizedTransferStabilization
   have hfirst := hC 1 (by omega)
   rw [pow_one, pow_one, ← intrinsic_trace_eq_trace_twistedTransfer] at hfirst
   refine ⟨η, C, hη, hfirst, ?_⟩

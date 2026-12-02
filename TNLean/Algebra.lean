@@ -10,6 +10,7 @@ Authors: TNLean contributors
 
 import TNLean.Algebra.BinarySpinParity
 import TNLean.Algebra.ComplexOfInt
+import TNLean.Algebra.CoordinateRangeProjector
 import TNLean.Algebra.EndpointEmbeddingMatrix
 import TNLean.Algebra.FixedPointFreeInvolutionSign
 import TNLean.Algebra.GInjective

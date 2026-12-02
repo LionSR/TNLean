@@ -329,59 +329,16 @@ private theorem AppendixBStructuralData.transportedTwoSiteBondProjectionES_isSym
     exact (hStruct.twoSiteVirtualBondProjectionES_isSymmetricProjection hφ).isSymmetric
       |>.conj_adjoint hStruct.physicalIsometryTwoES
 
-/-- The Euclidean transported projector has the canonical two-site ground
-space as its range. -/
-private theorem AppendixBStructuralData.transportedTwoSiteBondProjectionES_range
-    {A : MPSTensor d D} (hStruct : AppendixBStructuralData A)
-    (hφ : hStruct.virtualBondNormSq ≠ 0) :
-    LinearMap.range hStruct.transportedTwoSiteBondProjectionES =
-      ((groundSpace hStruct.coreTensor 2).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-  ext ψ
-  constructor
-  · rintro ⟨v, rfl⟩
-    apply (mem_map_groundSpace_iff hStruct.coreTensor 2 _).2
-    change hStruct.transportedTwoSiteBondProjection
-      ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)) v) ∈
-        groundSpace hStruct.coreTensor 2
-    rw [← AppendixBStructuralData.twoSiteBasicSpace]
-    rw [← hStruct.twoSiteBasicEmbedding_range,
-      ← hStruct.transportedTwoSiteBondProjection_range hφ]
-    exact ⟨_, rfl⟩
-  · intro hψ
-    have hraw : (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)) ψ ∈
-        LinearMap.range hStruct.transportedTwoSiteBondProjection := by
-      rw [hStruct.transportedTwoSiteBondProjection_range hφ,
-        hStruct.twoSiteBasicEmbedding_range]
-      exact (mem_map_groundSpace_iff hStruct.coreTensor 2 ψ).1 hψ
-    obtain ⟨v, hv⟩ := hraw
-    refine ⟨(WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm v, ?_⟩
-    apply (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).injective
-    simpa [AppendixBStructuralData.transportedTwoSiteBondProjectionES,
-      coefficientEuclideanMap] using hv
-
 /-- For a nonzero virtual bond, its physical transport is the canonical
 orthogonal support projector onto the two-site basic space. -/
 private theorem AppendixBStructuralData.transportedTwoSiteBondProjection_eq_support_of_ne
     {A : MPSTensor d D} (hStruct : AppendixBStructuralData A)
     (hφ : hStruct.virtualBondNormSq ≠ 0) :
     hStruct.transportedTwoSiteBondProjection =
-      hStruct.twoSiteBasicSupportProjection := by
-  have hEq : hStruct.transportedTwoSiteBondProjectionES =
-      ((groundSpace hStruct.coreTensor 2).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection.toLinearMap :=
-    (hStruct.transportedTwoSiteBondProjectionES_isSymmetricProjection hφ).ext
-      (Submodule.isSymmetricProjection_starProjection _)
-      (by
-        rw [Submodule.range_starProjection]
-        exact hStruct.transportedTwoSiteBondProjectionES_range hφ)
-  apply LinearMap.ext
-  intro ψ
-  have hψ := LinearMap.congr_fun hEq
-    ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm ψ)
-  apply (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm.injective
-  simpa [AppendixBStructuralData.transportedTwoSiteBondProjectionES,
-    coefficientEuclideanMap,
-    AppendixBStructuralData.twoSiteBasicSupportProjection] using hψ
+      hStruct.twoSiteBasicSupportProjection :=
+  Matrix.eq_coordinateRangeProjector_mulVecLin_of_isSymmetricProjection
+    (hStruct.transportedTwoSiteBondProjectionES_isSymmetricProjection hφ)
+    ((hStruct.transportedTwoSiteBondProjection_range hφ).trans hStruct.twoSiteBasicEmbedding_range)
 
 /-- The physical transport of the rank-one virtual bond projector is the
 canonical two-site basic support projector.  The statement also covers the

@@ -11,9 +11,8 @@ import TNLean.MPS.Operator.Product.PhysicalAdjoint
 # Reduced canonical-form-II data under physical adjunction
 
 Physical adjunction of an MPO exchanges its two physical coordinates and conjugates every
-coefficient. This file transports literal CPSV canonical-form-II data through that operation.
-The construction preserves canonical form II unconditionally and preserves the reduced
-full-active-support condition when it holds for the original data.
+coefficient. This file transports literal CPSV canonical-form-II data through that operation,
+preserving the block count and bond dimensions definitionally.
 
 ## Main definitions
 
@@ -149,14 +148,6 @@ noncomputable def physicalAdjointNormalizedFlattening
     (data : CanonicalFormIIData (MPOTensor.normalizedFlattening U)) :
     data.physicalAdjointNormalizedFlattening.ambient_coisometry =
       data.ambient_coisometry.map (starRingEnd ℂ) := rfl
-
-/-- Physical adjunction preserves full support of reduced CFII data. -/
-theorem hasFullSupport_physicalAdjointNormalizedFlattening
-    (data : CanonicalFormIIData (MPOTensor.normalizedFlattening U))
-    (hfull : data.toCanonicalFormData.HasFullSupport) :
-    data.physicalAdjointNormalizedFlattening.toCanonicalFormData.HasFullSupport := by
-  change ∑ k, data.dim k = D
-  exact hfull
 
 end MPSTensor.CanonicalFormIIData
 
