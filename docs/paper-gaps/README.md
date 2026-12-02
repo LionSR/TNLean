@@ -2383,10 +2383,14 @@ degenerate case and the hierarchical tensor construction are not claimed.
 ### Operator Schmidt rank of the ALVV frustration-free truncation
 
 [`alvv16_frustration_free_truncation_rank.tex`](alvv16_frustration_free_truncation_rank.tex)
-(false source claim, open) gives an eight-qubit chain on which the
+(false source claim, resolved) gives an eight-qubit chain on which the
 frustration-free truncated Hamiltonian of arXiv:1602.08828v2, Theorem
 `thm:FF-tH`, item 2, has operator Schmidt rank seven across a cut, above the
-printed `d² + 2`, and records the corrected bound `d² + 3`.
+printed `d² + 2`, and records the corrected bound `d² + 3`. Both the corrected
+all-cut bound (`PhysicalParityProductRank.lean`) and the nondegenerate
+rank-seven counterexample (`TruncationRankCounterexample.lean`, with unique
+ground state and exact spectral gap one before and after truncation) are
+formalized.
 
 ### Ground-energy dependence of the LVV sampled projection
 

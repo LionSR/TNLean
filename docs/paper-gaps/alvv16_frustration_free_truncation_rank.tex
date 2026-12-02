@@ -7,10 +7,10 @@
 \providecommand{\gapnote}[2]{\par\noindent\textbf{Verdict:} #1 (#2).\par}
 \title{Schmidt Rank of the ALVV Frustration-Free Truncation}
 \author{}
-\date{October 29, 2026}
+\date{December 2, 2026}
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 \section{The rank assertion}
 
@@ -30,8 +30,9 @@ as in the explicit sum defining $H_J$ in Definition \texttt{def:FF-tH}.
 The subsequent parity-index notation in that definition includes an
 extra endpoint; that separate indexing typo is not used here.
 Operator Schmidt rank means the least number of products $A_j\otimes B_j$
-whose sum is the operator. This note gives an exact mathematical
-counterexample, not a formalized Lean counterexample theorem.
+whose sum is the operator. Both the corrected all-cut upper bound
+$d^2+3$ and the eight-qubit rank-seven counterexample below are
+formalized in \Lean.
 
 \section{An eight-qubit chain}
 
@@ -173,7 +174,31 @@ factors through the unique possible crossing bond. The exterior sum is
 split into its actual left, right and possible crossing terms. Both
 regional complements are absorbed into one side when the crossing term
 is exterior. These constructions establish $d^2+3$ without appealing to
-any independent approximation theorem. Other parts of
+any independent approximation theorem.
+
+The eight-qubit counterexample of Sections~2 and~3 is formalized in
+\path{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/FrustrationFree/TruncationRankCounterexample.lean}.
+The interaction \leanid{TNLean.MPS.AreaLaw.ffRankCounterexample} and its
+unit ground state \leanid{TNLean.MPS.AreaLaw.ffRankCounterexampleGroundState}
+satisfy all nondegeneracy hypotheses: every bond term is a nonzero
+orthogonal projection of operator norm one, both the original chain and
+its regional truncation interaction on $J=[1,7)$ are frustration free,
+and both $H$ and $\widetilde H_J$ have one-dimensional ground space
+$\mathbb C|0^8\rangle$ and exact spectral gap one
+(\leanid{groundSpace_ffRankCounterexample},
+\leanid{isGapped_ffRankCounterexample_iff},
+\leanid{groundSpace_physicalFrustrationFreeTruncation_ffRankCounterexample},
+\leanid{isGapped_physicalFrustrationFreeTruncation_ffRankCounterexample_iff}).
+Across the cut $[0,4)$,
+\leanid{operatorSchmidtRank_physicalFrustrationFreeTruncation_ffRankCounterexample}
+proves exact operator Schmidt rank seven by combining the $2^2+3$ upper
+bound with the explicit seven-term decomposition~\eqref{eq:ff_rank_seven}
+and coordinate elimination of the evaluation
+systems~\eqref{eq:ff_rank_left_entries}--\eqref{eq:ff_rank_selected_matrices};
+\leanid{exists_physicalFrustrationFreeTruncation_rank_gt_sq_add_two}
+records the resulting existential refutation of the printed $d^2+2$ bound.
+
+Other parts of
 \href{https://github.com/LionSR/TNLean/issues/9833}{the ALVV programme}
 remain separate.
 No source-labelled formalization of the printed rank assertion is claimed.
