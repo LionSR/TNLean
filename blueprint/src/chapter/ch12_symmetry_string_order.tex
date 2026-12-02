@@ -989,8 +989,7 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
 \begin{definition}[Pure canonical finitely correlated state data]
     \label{def:pure_canonical_fcs}
     \lean{MPSTensor.IsPureCanonical,
-        MPSTensor.IsPureCanonical.neZero,
-        MPSTensor.IsPureCanonical.isIrreducibleMap_and_isPrimitive}
+        MPSTensor.IsPureCanonical.neZero}
     \leanok
     \uses{def:mps_tensor,def:transfer_map}
     A pair $(A,\Lambda)$ with $A=\{A^i\}_{i=0}^{d-1}$ and
@@ -999,8 +998,26 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
     $\tr\Lambda=1$, $\E_A(\Id)=\Id$, $\E_A^*(\Lambda)=\Lambda$, and every
     nonzero $X\in\MN{D}$ satisfying $\E_A(X)=\lambda X$ with $|\lambda|=1$
     obeys $\lambda=1$ and $X\in\C\Id$. In particular, $\tr\Lambda=1$ forces
-    $D>0$, and $\E_A$ is irreducible and peripheral-primitive.
+    $D>0$.
 \end{definition}
+
+\begin{lemma}[Irreducibility and peripheral primitivity of pure canonical tensors]
+    \label{lem:pure_canonical_irreducible_primitive}
+    \lean{MPSTensor.IsPureCanonical.isIrreducibleMap_and_isPrimitive}
+    \leanok
+    \uses{def:pure_canonical_fcs}
+    For every pure canonical pair $(A,\Lambda)$, the transfer map $\E_A$ is
+    irreducible and peripheral-primitive.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:physical_block_order_pure_canonical}
+    Unitality $\E_A(\Id)=\Id$, faithfulness of the invariant density
+    $\Lambda>0$, and the peripheral simplicity condition
+    $\E_A(X)=\lambda X$ ($|\lambda|=1$) $\implies$ $\lambda=1$ and
+    $X\in\C\Id$ imply that $\E_A$ is both irreducible and peripheral-primitive
+    by Lemma~\ref{thm:physical_block_order_pure_canonical}.
+\end{proof}
 
 \begin{lemma}[Canonical spectral purity is equivalent to normality]
     \label{lem:pure_canonical_iff_normal}
