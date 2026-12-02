@@ -3527,6 +3527,31 @@ involve no boundary.
   the interior exact-MPS hypothesis altogether remains open (documented in
   `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`).
 
+### `MPSTensor.MPOSymmetry.IsJointChainCompatible` and `JointMixedFusionData`
+
+- **Declarations:** `MPSTensor.MPOSymmetry.IsJointChainCompatible d₀ d₁ D₀ D₁ u : Prop`
+  and `MPSTensor.MPOSymmetry.JointMixedFusionData` (with `.weakHopfRepresentation` and
+  `.completedParent`).
+- **Defined in:**
+  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization.lean`.
+- **Meaning:** `IsJointChainCompatible` holds for a length-`L` physical word on
+  `JointMixedPhysical d₀ d₁ D₀ D₁` when consecutive site labels have matching right/left
+  Boolean sector indicators; `JointMixedFusionData` packages multi-block (`s ≥ 1`)
+  arbitrary-alphabet joint mixed-path fusion data yielding an unblocked unital
+  `WeakHopfRepresentation` and exact `[0, 1]` completed parent Hamiltonian recovery.
+- **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#10762`, `#8050`); blueprint
+  `def:mpo_joint_mixed_fusion_data`, `thm:mpo_joint_unital_weak_hopf_realization`,
+  and `thm:mpo_joint_completed_parent_recovery`.
+- **Sanctioned bridges:** `JointMixedFusionData.ofBlockActionLMatrix`,
+  `JointMixedFusionData.weakHopfRepresentation`,
+  `JointMixedFusionData.hamiltonian_completedParent_commute_total`,
+  `JointMixedFusionData.hamiltonian_completedParent_commute_label`,
+  `JointMixedFusionData.ker_hamiltonian_completedParent`, and
+  `JointMixedFusionData.exists_uniform_completedParent_gap`.
+- **Caveat:** requires dual-block gauge / unit-channel `actionLMatrix` alignment;
+  unrestricted adjoint-closure-free commutation remains open
+  (`docs/paper-gaps/glm23_block_injective_mixed_path.tex`).
+
 ## Exact circuits with initialized auxiliaries
 
 ### `QuantumCircuit.IsUnitaryDilation` on `QuantumCircuit.Geometry.portRing`

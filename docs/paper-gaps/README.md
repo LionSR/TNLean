@@ -1048,8 +1048,11 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   Hamiltonian, alongside polar-compressed action, fusion algebra, and `L`-matrix
   multiplicity-gauge alignment (`PhaseClassification/ActionLMatrixGaugeEquiv.lean`),
   with multi-block parent commutation under union adjoint closure or dual-gauge
-  data (`JointMixedParentCommutation.lean`). The unrestricted adjoint-closure-free
-  commutation statement remains open.
+  data (`JointMixedParentCommutation.lean`), unblocked unital
+  `WeakHopfRepresentation` realization on `JointMixedPhysical`, and exact `[0, 1]`
+  completed parent recovery with total/per-label commutation, exact ground space,
+  and uniform spectral gap (`JointMixedWeakHopfRealization.lean`). The unrestricted
+  adjoint-closure-free commutation statement remains open.
 - `glm23_fibonacci_module_rank_scope.tex` records that the source's claim that
   the Fibonacci algebra has only the two-block invariant subspace is
   formalized for at most two blocks, where the nonnegative integer

@@ -6,7 +6,7 @@
 \input{./command}
 \title{The Block-Injective Interpolation: Action, Fusion, and the Ground Space}
 \author{}
-\date{2026-11-16}
+\date{2026-12-02}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -62,9 +62,13 @@ exactly the injective interpolation, so the counterexample of
 non-unitary on-site symmetry whose canonical parent does not commute with
 it) is also a block-injective counterexample. Any commutation statement for
 the block path must carry the adjoint-closure restriction recorded there.
-No such statement is made here.
+Section~\ref{sec:formal_boundary} records the scoped periodic commutation,
+unblocked unital weak-Hopf realization, and exact completed parent recovery
+now formalized under explicit dual-block gauge data, while keeping the general
+adjoint-free obstruction open.
 
 \section{The formal boundary}
+\label{sec:formal_boundary}
 The blocks of both endpoints are indexed by one finite set, which records
 the correspondence $x:x_0\to x_1$, and the action multiplicities are
 common to both endpoints, which records the correspondence of the
@@ -162,7 +166,7 @@ action at every real $\gamma$ and exact MPO fusion (with the original fusion
 multiplicities and fusion rules at every length) whenever the chosen raw $L$
 matrices agree, with no separated-sector assumption.
 
-Furthermore, on that non-separated joint path, the continuous extended two-site
+On that non-separated joint path, the continuous extended two-site
 joint interaction is continuous on all of $\mathbb R$, coincides with the
 canonical two-site parent interaction on $(0,1)$, and admits uniform positive
 open-chain spectral gaps at both endpoints $\gamma=0,1$ for all $N\ge3$ (via
@@ -218,14 +222,103 @@ be produced by any physical isometry.\footnote{%
     (\leanid{MPOTensor.ActionLMatrixGaugeEquiv},
     \leanid{MPSTensor.MPOSymmetry.jointPolar_mixedPath_of_actionLMatrixGaugeEquiv}).}
 
+\paragraph{Multi-block periodic commutation, unblocked unital weak-Hopf
+    realization, and completed parent recovery.}
+Let $s\ge 1$ be the number of state blocks (indexed by $x,y\in\{0,\dots,s-1\}$
+with positive endpoint bond dimensions $D^0_x,D^1_x>0$) and let $r\ge 1$ be
+the number of symmetry labels (indexed by $a,b,c\in\{0,\dots,r-1\}$). Denote
+the endpoint operators on $\mathbb C^{d_p}$ ($p\in\{0,1\}$) by $O^p_a$ with
+bond dimensions $\chi^p_a$, the common fusion multiplicities by $N_{a,b}^c$,
+the common block-action multiplicities by $M_{a,x,y}$, the four-summand
+joint physical space by
+$\mathcal H_{\mathrm{joint}}=\mathbb C^{d_0}
+    \oplus\bigl(\bigoplus_x\mathbb C^{D^0_x}\otimes\mathbb C^{D^1_x}\bigr)
+    \oplus\bigl(\bigoplus_x\mathbb C^{D^1_x}\otimes\mathbb C^{D^0_x}\bigr)
+    \oplus\mathbb C^{d_1}$,
+the common operator family on $\mathcal H_{\mathrm{joint}}$ by
+$T^{\mathrm{joint}}_a$, and the continuous extended two-site joint parent
+interaction by $h(\gamma)$. For every $\gamma\in\mathbb R$, each
+$T^{\mathrm{joint}}_a$ is arbitrary-boundary compatible with
+$A(\gamma)=\bigoplus_x A_x(\gamma)$. Consequently, whenever the union of
+two-site boundary ranges of $\{T^{\mathrm{joint}}_a\}$ is adjoint-closed---in
+particular under multi-block gauge-covariant dual-pair data for a label
+duality map $a\mapsto\bar a$, which are derived constructively from equal
+unit-channel action $L$-matrices when both endpoints have nonzero scalar joint
+physical Gram matrices, bond-dimension-preserving transitions
+($M_{a,x,y}>0\implies D^p_y=D^p_x$), proportional-to-adjoint action maps,
+and proportional unit-channel fusion caps---both the continuous extended
+Hamiltonian and the literal canonical parent Hamiltonian commute with every
+periodic common operator $O^{(N)}_{T^{\mathrm{joint}}_a}$ across
+$\gamma\in[0,1]$ and all ring lengths $N\ge 2$.
+
+Unlike the single-block zero-padded enlarged alphabet treated in
+\path{glm23_mixed_weak_hopf_realization.tex}, the four-summand space
+$\mathcal H_{\mathrm{joint}}$ has no zero-padded physical summands: on a
+distinguished unit label $e_0$ (with $\chi^0_{e_0}=\chi^1_{e_0}=1$, identity
+endpoint operators, $M_{e_0,x,y}=\delta_{x,y}$, and identity action maps),
+every physical letter of $T^{\mathrm{joint}}_{e_0}$ is a rank-one matrix unit
+across all four summands. Assuming in addition that each $O^0_a$ and $O^1_a$
+is normal with $\chi^0_a>0$, that $\forall a,\,\exists x,y,\,M_{a,x,y}>0$,
+and that the left endpoint family $\{O^0_a\}$ has no gauge-phase-equivalent
+distinct blocks, every $T^{\mathrm{joint}}_a$ is normal and the family
+$\{T^{\mathrm{joint}}_a\}$ simultaneously spans
+$\bigoplus_a M_{\chi^0_a+\chi^1_a}(\mathbb C)$ at a finite positive length
+$L_*>0$. Combining finite-length pre-bialgebra duality
+\cite{Molnar2022MPOAlgebrasI} with the $2\times 2$ all-ones unit-block counit
+witness and the boundary star involution from dual-block gauge data produces
+an unblocked \emph{unital} weak-Hopf representation $W$ directly on
+$\mathcal H_{\mathrm{joint}}$ whose operator tensor equals the block-sum
+common operator verbatim. Its two-site unit representation $Q_2$ is the
+diagonal orthogonal projection onto adjacent-sector-compatible two-site
+configurations and fixes every vector in the two-site ground space of
+$A(\gamma)$ for all $\gamma\in\mathbb R$. Writing $\mathcal E_2$ for the
+two-site weak-Hopf averaging map of $W$, the ambient-completed interaction
+$\widetilde h(\gamma)=\mathcal E_2(h(\gamma))+(\Id-Q_2)$ recovers the
+continuous extended interaction verbatim on the entire closed interval:
+$\widetilde h(\gamma)=h(\gamma)$ for all $\gamma\in[0,1]$. Hence
+$\widetilde h(\gamma)$ is continuous on $\mathbb R$, positive semidefinite
+on $[0,1]$, commutes on every periodic ring of length $N\ge 2$ with both the
+total block-sum operator and every individual label operator
+$O^{(N)}_{T^{\mathrm{joint}}_a}$, has exact periodic ground space
+$\operatorname{span}\{\ket{\psi_{A_x(\gamma)}}\}$, and admits one uniform
+spectral gap $\delta>0$ above ground energy $0$ independent of
+$\gamma\in[0,1]$ and $N\ge 2$.\footnote{%
+    \leanid{MPSTensor.MPOSymmetry.DualBlockEndpointGaugeData},
+    \leanid{MPSTensor.MPOSymmetry.isBoundaryCompatible_jointMixedMPO_interpolation},
+    and
+    \leanid{MPSTensor.MPOSymmetry.hamiltonian_jointMixedEndpointParentInteraction_commute_mpo_of_dual_gauge},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedParentCommutation};
+    \leanid{MPSTensor.MPOSymmetry.dualBlockEndpointGaugeData_of_blockActionLMatrix},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockSliceAdjoint};
+    and
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrix},
+    \leanid{MPSTensor.MPOSymmetry.isNormal_jointMixedMPO_of_isNormal},
+    \leanid{MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_jointMixedMPO},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation_tensor},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.completedParent_eq},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_total},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_label},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_completedParent},
+    and
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_completedParent_gap},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization}.}
+
 The one-site injectivity of the operators $T_a$ on the enlarged space is
 false already for one block, by the counterexample of
 \path{glm23_mixed_operator_one_site_injectivity.tex}. The source gives
 no argument for the ground-space or gap claims beyond the injective case; the
 separated-sector restriction is now fully eliminated for action, fusion,
-closed-interval ground spaces, and uniform closed-interval spectral gaps, so
-the only remaining formal restriction for connecting symmetric phases along the
-block-injective path is MPO--Hamiltonian commutation under adjoint closure
+closed-interval ground spaces, uniform closed-interval spectral gaps,
+scoped periodic commutation, and unblocked unital weak-Hopf completion.
+The remaining scope restrictions relative to the informal statement of
+\cite[Section~5]{GarreRubio2023MPOSym} are the explicit adjoint-closure /
+dual-block gauge premises (or their constructive unit-channel $L$-matrix
+hypotheses), endpoint normality, pairwise left-endpoint gauge-phase
+separation, nonvanishing per-label action multiplicities
+($\forall a,\,\exists x,y,\,M_{a,x,y}>0$), and the open non-unitary
+commutation obstruction without adjoint closure
 (\path{glm23_mixed_path_parent_commutation.tex}).
 
 \section{Elimination plan}
@@ -235,10 +328,21 @@ block-injective path is MPO--Hamiltonian commutation under adjoint closure
           continuous extended parent Hamiltonian and the literal canonical
           parent Hamiltonian on $[0,1]$ and all $N\ge2$ are formalized in
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/BlockMixedEndpointGap}.
-    \item State any commutation of $H(\gamma)$ with the common operators
-          under the adjoint-closure restriction of
-          \path{glm23_mixed_path_parent_commutation.tex}, or replace
-          the canonical parent by the symmetrized parent.
+    \item \emph{Partially resolved (scoped commutation and unblocked unital
+              weak-Hopf completion):} periodic commutation under union
+          adjoint closure or explicit dual-block gauge data, constructive
+          derivation of dual-block gauge data from unit-channel action
+          $L$-matrices, unblocked unital weak-Hopf realization directly on
+          $\mathcal H_{\mathrm{joint}}$, and exact closed-interval completed
+          parent recovery with total and per-label commutation, exact ground
+          space, and uniform $[0,1]$ spectral gap are formalized in
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedParentCommutation},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockSliceAdjoint},
+          and
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization}.
+          Relaxing the explicit dual-block gauge, normality, and separation
+          premises, and treating non-unitary symmetries without adjoint closure
+          (\path{glm23_mixed_path_parent_commutation.tex}), remain open.
     \item \emph{Resolved (arbitrary alphabets, polar compression, ground
               space, and closed-interval gap):} joint polar compression for
           arbitrary alphabets under simultaneous one-site spanning, exact block
