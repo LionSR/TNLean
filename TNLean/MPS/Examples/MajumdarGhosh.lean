@@ -13,6 +13,8 @@ import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
 import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
 import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
 import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
+import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshOpenGap
+import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshSpectralGap
 import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshTotalSpin
 
 /-!

@@ -779,3 +779,451 @@ normality in the following two theorems.
 \end{remark}
 
 %% ===================================================================
+\subsection{Uniform spectral gap}\label{subsec:majumdar_ghosh_spectral_gap}
+%% ===================================================================
+
+We now establish explicit, length-independent positive lower bounds on the
+spectral gap of the Majumdar--Ghosh parent Hamiltonian on every open chain
+$N\ge 3$ and every even periodic ring $N\ge 4$, and transfer the periodic bound
+to the spin-$\tfrac12$ Heisenberg Majumdar--Ghosh Hamiltonian $H_N$
+\cite{AKLT1988ValenceBond,Nachtergaele1996Spectral,Cirac2021Matrix}. The
+open-chain bound follows Nachtergaele's martingale
+method~\cite{Nachtergaele1996Spectral} on two-site blocks ($p=2$, range
+$2p=4$), where the local overlap norm equals $1/\sqrt3 < 1/\sqrt2$; the odd
+open chains and even periodic rings are then obtained by two-interval covers.
+
+\begin{lemma}[Open-chain ground space and dimer form]%
+    \label{lem:majumdar_ghosh_open_ground_space}
+    \lean{MPSTensor.majumdarGhosh_ker_parentChainInteraction_eq_map_groundSpace,
+        MPSTensor.majumdarGhosh_finrank_groundSpace_even,
+        MPSTensor.majumdarGhosh_finrank_groundSpace_odd,
+        MPSTensor.majumdarGhosh_groundSpace_parentChainInteraction_ne_bot,
+        MPSTensor.majumdarGhosh_mem_groundSpace_even_iff,
+        MPSTensor.majumdarGhosh_mem_groundSpace_odd_of_form}
+    \leanok
+    \uses{def:majumdar_ghosh_tensor,def:majumdar_ghosh_pair_covering,lem:majumdar_ghosh_graded_injectivity,lem:majumdar_ghosh_intersection,thm:open_parent_hamiltonian_kernel_ground_space}
+    Let $A_{\mathrm{MG}}$ be the Majumdar--Ghosh tensor and let
+    $H_{N,\mathrm{MG}}^{\mathrm{open},(R)}$ denote its range-$R$ open-chain
+    parent Hamiltonian on $N$ sites. For every $3\le R\le N$,
+    \begin{align}
+        \ker H_{N,\mathrm{MG}}^{\mathrm{open},(R)} = \mathcal G_N(A_{\mathrm{MG}}) \neq \{0\},
+        \label{eq:mg_open_kernel}
+    \end{align}
+    with $\dim\mathcal G_N(A_{\mathrm{MG}})=5$ for even $N\ge 4$ and
+    $\dim\mathcal G_N(A_{\mathrm{MG}})=4$ for odd $N\ge 3$. Let $p_s(w)$ denote
+    the pair product of the normalized singlet amplitude $s(a,b)=Y_{ab}/\sqrt2$
+    from Definition~\ref{def:majumdar_ghosh_pair_covering}.
+    \begin{enumerate}
+        \item For every even $M\in\N$, a vector $\ket{\psi}\in(\C^2)^{\otimes(M+2)}$
+              lies in $\mathcal G_{M+2}(A_{\mathrm{MG}})$ if and only if there exist
+              $c\in\C$ and a boundary matrix $t:\{0,1\}^2\to\C$ such that every
+              configuration $\sigma=(\sigma_0,\ldots,\sigma_{M+1})$ satisfies
+              \begin{align}
+                  \braket{\sigma}{\psi}
+                  = c\,p_s(\sigma_0\cdots\sigma_{M+1})
+                  + t(\sigma_0,\sigma_{M+1})\,p_s(\sigma_1\cdots\sigma_M).
+                  \label{eq:mg_open_even_form}
+              \end{align}
+        \item For every $M\in\N$ and functions $l,r:\{0,1\}\to\C$, the vector
+              $\ket{\psi}\in(\C^2)^{\otimes(M+1)}$ with amplitudes
+              $\braket{\sigma}{\psi} = l(\sigma_0)\,p_s(\sigma_1\cdots\sigma_M)
+                  + r(\sigma_M)\,p_s(\sigma_0\cdots\sigma_{M-1})$
+              belongs to $\mathcal G_{M+1}(A_{\mathrm{MG}})$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    By Lemma~\ref{lem:majumdar_ghosh_intersection}, the Majumdar--Ghosh tensor
+    satisfies the open-chain intersection property from length $R\ge 3$, so the
+    open-chain parent kernel coincides with $\mathcal G_N(A_{\mathrm{MG}})$.
+    Every boundary matrix $X\in\MN{3}$ decomposes into its commuting and
+    anticommuting parts with respect to the grading $G=\diag(1,-1,-1)$; because
+    $G A^a = -A^a G$, only the $(-1)^N$-parity part contributes to the trace
+    $\tr(X A^\sigma)$, which spans a $5$-dimensional space for even $N$ (the
+    matrix units $E_{22}$ and $E_{ab}$ for $a,b\in\{0,1\}$) and a
+    $4$-dimensional space for odd $N$ ($E_{a2}$ and $E_{2b}$ for
+    $a,b\in\{0,1\}$). By Lemma~\ref{lem:majumdar_ghosh_graded_injectivity}, the
+    ground-space map is injective on that parity subspace for $N\ge 3$, giving
+    the exact dimensions $5$ (even $N\ge 4$) and $4$ (odd $N\ge 3$) and in
+    particular $\mathcal G_N(A_{\mathrm{MG}})\neq\{0\}$. Evaluating
+    $\tr(E_{22}A^\sigma)=p_s(\sigma)$ and
+    $\tr(E_{ba}A^\sigma)=-\tfrac12 Y_{a\sigma_0}p_s(\sigma_1\cdots\sigma_M)Y_{\sigma_{M+1}b}$
+    on even chains (and similarly for $E_{2a},E_{b2}$ on odd chains) gives the
+    stated dimer amplitude formulas.
+\end{proof}
+
+\begin{lemma}[Orthogonal projection defect and two-sub-Hamiltonian gap lift]%
+    \label{lem:mg_two_sub_hamiltonian_gap}
+    \lean{MPSTensor.norm_starProjection_comp_sub_le_of_le_sup,
+        MPSTensor.norm_starProjection_sub_comp,
+        MPSTensor.forall_hasEigenvalue_of_two_sub_hamiltonians}
+    \leanok
+    Let $\mathcal H$ be a finite-dimensional complex Hilbert space.
+    \begin{enumerate}
+        \item Let $W\le U$ and $W\le V$ be subspaces of $\mathcal H$, let
+              $S_0\subseteq\mathcal H$, and suppose every $\ket{e}\in U$ decomposes as
+              $\ket{e}=\ket{u}+\ket{w}$ with $\ket{u}\in W$ and $\ket{w}\in S_0$. If
+              $0\le c\le 1$ and $\lVert P_V\ket{w}\rVert^2\le c\lVert\ket{w}\rVert^2$
+              for all $\ket{w}\in S_0$, then
+              $\lVert P_V(P_U - P_W)\rVert \le \sqrt{c}$.
+        \item Whenever $W\le V$,
+              $\lVert P_W - P_U P_V\rVert = \lVert P_V(P_U - P_W)\rVert$.
+        \item Suppose $H,H_1,H_2$ are linear operators on $\mathcal H$ with
+              $0\le H_1\le H$ and $0\le H_2\le H$. If every nonzero eigenvalue of
+              $H_1$ and of $H_2$ is at least $\kappa\ge 0$, and
+              $\lVert P_{\ker H} - P_{\ker H_1} P_{\ker H_2}\rVert \le c < 1$, then
+              every nonzero eigenvalue of $H$ is at least $\tfrac{\kappa}{2}(1-c)$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    For (1), given $\ket{x}\in\mathcal H$, set $\ket{e}=P_U\ket{x}\in U$ and
+    write $\ket{e}=\ket{u}+\ket{w}$ with $\ket{u}\in W$ and $\ket{w}\in S_0$.
+    Since $W\le V$, the vector $\ket{v}:=P_W\ket{x}-\ket{u}\in W$ is orthogonal
+    to $\ket{z}:=(P_U-P_W)\ket{x}=\ket{w}-\ket{v}$, and also orthogonal to
+    $P_V\ket{z}$ because $P_V\ket{v}=\ket{v}$. Thus
+    $\lVert P_V\ket{z}\rVert^2 + \lVert\ket{v}\rVert^2
+        = \lVert P_V\ket{w}\rVert^2 \le c\lVert\ket{w}\rVert^2
+        = c(\lVert\ket{z}\rVert^2 + \lVert\ket{v}\rVert^2)
+        \le c\lVert\ket{z}\rVert^2 + \lVert\ket{v}\rVert^2$
+    since $c\le 1$, so
+    $\lVert P_V(P_U-P_W)\ket{x}\rVert^2\le c\lVert(P_U-P_W)\ket{x}\rVert^2
+        \le c\lVert\ket{x}\rVert^2$.
+    For (2), taking adjoints of self-adjoint projections gives
+    $(P_V(P_U-P_W))^{\ast}=(P_U-P_W)P_V=P_U P_V - P_W$ since $W\le V$, and
+    $\lVert T^{\ast}\rVert=\lVert T\rVert$.
+    For (3), let $H\ket{x}=\mu\ket{x}$ with $\ket{x}\neq 0$ and $\mu\neq 0$.
+    Then $\ket{x}\perp\ker H$, so $P_{\ker H}\ket{x}=0$, and letting
+    $P_i=P_{\ker H_i}$ gives
+    $\lVert P_1 P_2\ket{x}\rVert\le c\lVert\ket{x}\rVert$. Writing
+    $\ket{x}=(I-P_2)\ket{x}+(I-P_1)P_2\ket{x}+P_1 P_2\ket{x}$ and taking the
+    inner product with $\ket{x}$ yields
+    $(1-c)\lVert\ket{x}\rVert^2
+        \le \lVert(I-P_2)\ket{x}\rVert^2 + \lVert(I-P_1)P_2\ket{x}\rVert^2
+        \le \lVert(I-P_1)\ket{x}\rVert^2 + \lVert(I-P_2)\ket{x}\rVert^2$.
+    By the spectral gaps of $H_1$ and $H_2$,
+    $\kappa\lVert(I-P_i)\ket{x}\rVert^2\le\bra{x}H_i\ket{x}\le\bra{x}H\ket{x}
+        =\mu\lVert\ket{x}\rVert^2$ for $i=1,2$, so summing gives
+    $\kappa(1-c)\lVert\ket{x}\rVert^2\le 2\mu\lVert\ket{x}\rVert^2$, hence
+    $\mu\ge\tfrac{\kappa}{2}(1-c)$.
+\end{proof}
+
+\begin{lemma}[Exact four-site open-chain gap and Loewner comparison]%
+    \label{lem:majumdar_ghosh_four_site_gap}
+    \lean{MPSTensor.majumdarGhosh_parentRingInteraction_three_term_apply,
+        MPSTensor.majumdarGhosh_parentChainInteraction_four_gap,
+        MPSTensor.majumdarGhosh_parentChainInteraction_four_comparison}
+    \leanok
+    \uses{thm:majumdar_ghosh_term_projector,lem:majumdar_ghosh_open_ground_space}
+    For every $N\ge 3$ and site $k\in\{0,\ldots,N-1\}$, the range-three parent
+    interaction term $h_k$ acts on $\ket{u}\in(\C^2)^{\otimes N}$ by
+    \begin{align}
+        \bra{\sigma}h_k\ket{u}
+        = \tfrac13\bigl(
+        \braket{\sigma\circ(k,k+1)}{u}
+        + \braket{\sigma\circ(k+1,k+2)}{u}
+        + \braket{\sigma\circ(k,k+2)}{u}\bigr),
+        \label{eq:mg_term_transpositions}
+    \end{align}
+    with indices modulo $N$. On four sites, every nonzero eigenvalue of
+    $H_{4,\mathrm{MG}}^{\mathrm{open},(3)}=h_0+h_1$ is at least $\tfrac23$, and
+    the four-site range-three and range-four parent Hamiltonians satisfy the
+    operator inequality
+    \begin{align}
+        \tfrac23\,P_{\mathcal G_4(A_{\mathrm{MG}})^{\perp}}
+        \le H_{4,\mathrm{MG}}^{\mathrm{open},(3)}.
+        \label{eq:mg_four_site_loewner}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Equation~(\ref{eq:mg_term_transpositions}) is the configuration-basis
+    expansion of Lemma~\ref{thm:majumdar_ghosh_term_projector}. On four sites
+    ($16$-dimensional space), expanding
+    $\lVert H_{4,\mathrm{MG}}^{\mathrm{open},(3)}\ket{v}\rVert^2
+        - \tfrac23\bra{v}H_{4,\mathrm{MG}}^{\mathrm{open},(3)}\ket{v}$
+    in the computational basis produces an exact rank-$8$ sum of squares of
+    explicit linear forms in the amplitudes $\braket{\sigma}{v}$ (one each in
+    the $0$-up and $4$-up sectors, two each in the $1$-up and $3$-up sectors,
+    and two in the $2$-up sector), so
+    $(H_{4,\mathrm{MG}}^{\mathrm{open},(3)})^2
+        \ge \tfrac23 H_{4,\mathrm{MG}}^{\mathrm{open},(3)}$.
+    Hence any nonzero eigenvalue $\mu$ satisfies $\mu^2\ge\tfrac23\mu$, giving
+    $\mu\ge\tfrac23$. Since $\ker H_{4,\mathrm{MG}}^{\mathrm{open},(3)}
+        = \mathcal G_4(A_{\mathrm{MG}})$ by
+    Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, spectral decomposition of
+    this positive self-adjoint operator yields~(\ref{eq:mg_four_site_loewner}).
+\end{proof}
+
+\begin{proposition}[Grouped martingale overlap and even open-chain gap]%
+    \label{prop:majumdar_ghosh_even_open_gap}
+    \lean{MPSTensor.majumdarGhosh_grouped_c3_bound,
+        MPSTensor.majumdarGhosh_parentChainInteraction_four_uniform_gap_even,
+        MPSTensor.majumdarGhoshEvenOpenGap,
+        MPSTensor.majumdarGhoshEvenOpenGap_gt_inv_90,
+        MPSTensor.majumdarGhoshEvenOpenGap_pos,
+        MPSTensor.majumdarGhosh_parentChainInteraction_three_gap_even}
+    \leanok
+    \uses{lem:majumdar_ghosh_open_ground_space,lem:mg_two_sub_hamiltonian_gap,lem:majumdar_ghosh_four_site_gap,thm:grouped_open_parent_gap,lem:open_parent_range_comparison}
+    Group the Majumdar--Ghosh open chain into two-site blocks ($p=2$, interaction
+    range $2p=4$).
+    \begin{enumerate}
+        \item For every $M\in\N$ and every step $n<M$, the grouped martingale
+              overlap satisfies
+              \begin{align}
+                  \lVert G_n^{(2)} E_n^{(2)}\rVert \le \frac{1}{\sqrt3} < \frac{1}{\sqrt2}.
+                  \label{eq:mg_grouped_c3}
+              \end{align}
+        \item Consequently, for every $M\in\N$, every nonzero eigenvalue of the
+              range-four open-chain parent Hamiltonian
+              $H_{2M,\mathrm{MG}}^{\mathrm{open},(4)}$ is at least
+              $(1-\sqrt{2/3})^2$.
+        \item Define
+              \begin{align}
+                  \gamma_{\mathrm{MG}}^{\mathrm{even}}
+                  := \frac{1}{3}\Bigl(1 - \sqrt{\frac{2}{3}}\Bigr)^2.
+                  \label{eq:mg_even_open_gap_const}
+              \end{align}
+              Then $\gamma_{\mathrm{MG}}^{\mathrm{even}} > \tfrac{1}{90} > 0$, and for
+              every even $N\ge 4$, every nonzero eigenvalue of
+              $H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$ is at least
+              $\gamma_{\mathrm{MG}}^{\mathrm{even}}$.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    \leanok
+    For $n<2$ the increment projection vanishes; for $n=k+2$, the overlap norm
+    reduces by spectator-site truncation to a chain of length $2k+6$, with
+    $U=\mathcal G_{2k+4}(A_{\mathrm{MG}})\otimes(\C^2)^{\otimes 2}$,
+    $V=(\C^2)^{\otimes(2k+2)}\otimes\mathcal G_4(A_{\mathrm{MG}})$, and
+    $W=\mathcal G_{2k+6}(A_{\mathrm{MG}})$. By
+    Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, every $\ket{e}\in U$
+    differs from an element of $W$ by a vector $\ket{w}$ whose last five site
+    amplitudes on every prefix of length $2k+1$ take the form
+    $Y_{\omega_0\omega_1}q(\omega_2,\omega_3,\omega_4)
+        + s(\omega_0,\omega_1,\omega_2)Y_{\omega_3\omega_4}$
+    with $q$ symmetric in its first two indices and $s$ symmetric in its last
+    two indices. Computing the exact four-site ground projection onto
+    $\mathcal G_4(A_{\mathrm{MG}})$ fiberwise over the prefix of length $2k+1$
+    yields $\lVert P_V\ket{w}\rVert^2\le\tfrac13\lVert\ket{w}\rVert^2$ via an
+    exact sum-of-squares identity on five sites. Applying
+    Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(1) yields~(\ref{eq:mg_grouped_c3}).
+    Theorem~\ref{thm:grouped_open_parent_gap} then gives the uniform range-four
+    gap $(1-\sqrt2\cdot(1/\sqrt3))^2=(1-\sqrt{2/3})^2$ on every even length
+    $2M$. Combining Lemma~\ref{lem:majumdar_ghosh_four_site_gap} with
+    Lemma~\ref{lem:open_parent_range_comparison} (each range-three term is
+    counted at most twice across overlapping four-site windows) gives
+    $\tfrac13 H_{N,\mathrm{MG}}^{\mathrm{open},(4)}
+        \le H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$, yielding the gap
+    $\gamma_{\mathrm{MG}}^{\mathrm{even}}$. Finally,
+    $2/3 < (29/35)^2$ implies $1-\sqrt{2/3} > 6/35 > 1/\sqrt{30}$, so
+    $\gamma_{\mathrm{MG}}^{\mathrm{even}} > 1/90$.
+\end{proof}
+
+\begin{theorem}[Uniform spectral gap on all open chains]%
+    \label{thm:majumdar_ghosh_open_gap}
+    \lean{MPSTensor.majumdarGhosh_norm_starProjection_openChainTailFour_le,
+        MPSTensor.majumdarGhoshOpenGap,
+        MPSTensor.majumdarGhoshOpenGap_gt_inv_360,
+        MPSTensor.majumdarGhoshOpenGap_pos,
+        MPSTensor.majumdarGhosh_parentChainInteraction_three_gap,
+        MPSTensor.isGapped_hamiltonian_parentChainInteraction_majumdarGhosh}
+    \leanok
+    \uses{lem:majumdar_ghosh_open_ground_space,lem:mg_two_sub_hamiltonian_gap,lem:majumdar_ghosh_four_site_gap,prop:majumdar_ghosh_even_open_gap}
+    For every $K\in\N$, any vector $\ket{w}\in(\C^2)^{\otimes(K+4)}$ such that
+    for every prefix $\tau\in\{0,1\}^K$ there is a symmetric function
+    $t_\tau:\{0,1\}^2\to\C$ with
+    $\braket{\tau\omega}{w} = Y_{\omega_0\omega_1}t_\tau(\omega_2,\omega_3)$
+    satisfies
+    \begin{align}
+        \lVert P_{\mathrm{tail},4}\ket{w}\rVert^2 \le \frac{1}{4}\lVert\ket{w}\rVert^2,
+        \label{eq:mg_tail_four_bound}
+    \end{align}
+    where $P_{\mathrm{tail},4}$ is the orthogonal projection onto
+    $(\C^2)^{\otimes K}\otimes\mathcal G_4(A_{\mathrm{MG}})$. Define
+    \begin{align}
+        \gamma_{\mathrm{MG}}^{\mathrm{open}}
+        := \frac{1}{4}\gamma_{\mathrm{MG}}^{\mathrm{even}}
+        = \frac{1}{12}\Bigl(1 - \sqrt{\frac{2}{3}}\Bigr)^2.
+        \label{eq:mg_open_gap_const}
+    \end{align}
+    Then $\gamma_{\mathrm{MG}}^{\mathrm{open}} > \tfrac{1}{360} > 0$, and for
+    every $N\ge 3$ (even or odd), the open-chain parent Hamiltonian
+    $H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$ is gapped above $0$ with uniform
+    spectral gap at least $\gamma_{\mathrm{MG}}^{\mathrm{open}}$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    On four sites, direct evaluation of the projection onto
+    $\mathcal G_4(A_{\mathrm{MG}})$ on any vector of the form
+    $Y_{\omega_0\omega_1}t(\omega_2,\omega_3)$ with $t$ symmetric shows
+    $\lVert P_{\mathcal G_4}\ket{v}\rVert^2 = \tfrac14\lVert\ket{v}\rVert^2$
+    (indeed, $t$ lies in the triplet subspace and the projection onto the
+    singlet covering $(0,1)(2,3)$ vanishes while the $(1,2)$-singlet component
+    has squared norm $\tfrac14$ of the total). Summing over prefixes
+    $\tau\in\{0,1\}^K$ proves~(\ref{eq:mg_tail_four_bound}).
+
+    For $N=3$, $H_{3,\mathrm{MG}}^{\mathrm{open},(3)}$ is a single orthogonal
+    projector, so its nonzero eigenvalues equal $1\ge\gamma_{\mathrm{MG}}^{\mathrm{open}}$.
+    For even $N\ge 4$, Proposition~\ref{prop:majumdar_ghosh_even_open_gap} gives
+    gap at least
+    $\gamma_{\mathrm{MG}}^{\mathrm{even}}\ge\gamma_{\mathrm{MG}}^{\mathrm{open}}$.
+    For odd $N=2r+5\ge 5$, cover the chain by $H_1$ (the first $2r+4$ sites,
+    even open chain) and $H_2$ (the rightmost four sites). Both satisfy
+    $0\le H_i\le H_{2r+5,\mathrm{MG}}^{\mathrm{open},(3)}$ and have spectral gap
+    at least $\kappa=\gamma_{\mathrm{MG}}^{\mathrm{even}}$ (since
+    $\tfrac23\ge\gamma_{\mathrm{MG}}^{\mathrm{even}}$ on four sites). By
+    Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, every vector in
+    $\ker H_1=\mathcal G_{2r+4}(A_{\mathrm{MG}})\otimes\C^2$ differs from a
+    vector in $\mathcal G_{2r+5}(A_{\mathrm{MG}})$ by a vector satisfying the
+    hypothesis of~(\ref{eq:mg_tail_four_bound}) with $K=2r+1$ (decomposing the
+    final two-site matrix into its singlet part, which belongs to
+    $\mathcal G_{2r+5}(A_{\mathrm{MG}})$, and its symmetric triplet part).
+    Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(1)--(2) then yields projector
+    defect at most $\sqrt{1/4}=1/2$, and
+    Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(3) gives every nonzero eigenvalue
+    at least $\tfrac{\kappa}{2}(1-\tfrac12)=\tfrac14\gamma_{\mathrm{MG}}^{\mathrm{even}}
+        =\gamma_{\mathrm{MG}}^{\mathrm{open}}$. Since
+    $\ker H_{N,\mathrm{MG}}^{\mathrm{open},(3)}\neq\{0\}$ by
+    Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, the Hamiltonian is gapped
+    above $0$ with gap $\gamma_{\mathrm{MG}}^{\mathrm{open}}$.
+\end{proof}
+
+\begin{lemma}[Exact two-cut projector identity on even periodic rings]%
+    \label{lem:majumdar_ghosh_ring_two_cut}
+    \lean{MPSTensor.majumdarGhosh_ring_two_cut_projection_mul}
+    \leanok
+    \uses{lem:majumdar_ghosh_open_ground_space,lem:mg_two_sub_hamiltonian_gap,thm:majumdar_ghosh_ground_space}
+    On an even periodic ring of length $N\ge 4$, let $P_A$ be the orthogonal
+    projection onto $\ker H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$, let
+    $P_B = T^2 P_A T^{-2}$ be its conjugate under the two-site cyclic shift
+    $T^2$, and let $P_{\mathrm{ring}}$ be the orthogonal projection onto
+    $\ker H_{N,\mathrm{MG}}^{(3)}$. Then
+    \begin{align}
+        P_A P_B = P_{\mathrm{ring}}.
+        \label{eq:mg_ring_two_cut_mul}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Write $N=2r+4$. By Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, any
+    vector in $U=\ker H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$ is a linear
+    combination of the even singlet covering $P_s^{\mathrm{even}}$ and a vector
+    with amplitudes $t(\sigma_0,\sigma_{N-1})p_s(\sigma_1\cdots\sigma_{N-2})$.
+    Decomposing $t$ into its antisymmetric (singlet) part and its symmetric
+    (triplet) part places the antisymmetric part along $P_s^{\mathrm{odd}}$, so
+    every $\ket{v}\in U$ decomposes as $\ket{v}=\ket{w}+\ket{u}$ with
+    $\ket{w}\in W=\ker H_{N,\mathrm{MG}}^{(3)}$ (spanned by
+    $P_s^{\mathrm{even}}$ and $P_s^{\mathrm{odd}}$ by
+    Lemma~\ref{thm:majumdar_ghosh_ground_space}) and $\ket{u}$ in the boundary
+    triplet set $S_0$ of vectors
+    $t(\sigma_0,\sigma_{N-1})p_s(\sigma_1\cdots\sigma_{N-2})$ with $t$
+    symmetric.
+
+    Under spatial reversal $\sigma\mapsto\sigma^{\mathrm{rev}}$ (reversing the
+    order of all $2r+4$ sites), every singlet pair picks up a factor $-1$, so
+    any $\ket{u}\in S_0$ transforms with parity $(-1)^{r+1}$ (there are $r+1$
+    interior singlet pairs and the symmetric boundary matrix $t$ is invariant).
+    On the other hand, every vector in $W$ is spanned by two coverings of $r+2$
+    singlet pairs and therefore transforms with opposite parity $(-1)^{r+2}$;
+    hence $S_0\perp W$. Similarly, for any $\ket{u},\ket{u'}\in S_0$, swapping
+    sites $1$ and $2$ negates $\ket{u}$ (which carries a singlet on $(1,2)$) and
+    fixes $T^2\ket{u'}$ (whose amplitude at $\sigma$ evaluates the symmetric
+    boundary matrix of $\ket{u'}$ at $(\sigma_2,\sigma_1)$ and leaves all other
+    indices outside $\{1,2\}$), so pairing $\sigma$ with $\sigma\circ(1,2)$
+    gives $\braket{T^2 u'}{u}=0$. Since every element of
+    $V=\ker(T^2 H_{N,\mathrm{MG}}^{\mathrm{open},(3)} T^{-2})=T^2 U$ lies in
+    $W + T^2 S_0$, we obtain $S_0\perp V$, so $P_V\ket{u}=0$ for all
+    $\ket{u}\in S_0$. Applying
+    Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(1)--(2) with $c=0$ gives
+    $\lVert P_{\mathrm{ring}} - P_A P_B\rVert = 0$, proving
+    (\ref{eq:mg_ring_two_cut_mul}).
+\end{proof}
+
+\begin{theorem}[Uniform spectral gap on even periodic rings]%
+    \label{thm:majumdar_ghosh_periodic_gap}
+    \lean{MPSTensor.majumdarGhoshPeriodicGap,
+        MPSTensor.majumdarGhoshPeriodicGap_gt_inv_180,
+        MPSTensor.majumdarGhoshPeriodicGap_pos,
+        MPSTensor.majumdarGhosh_parentRingInteraction_three_gap_even,
+        MPSTensor.isGapped_hamiltonian_parentRingInteraction_majumdarGhosh}
+    \leanok
+    \uses{prop:majumdar_ghosh_even_open_gap,lem:mg_two_sub_hamiltonian_gap,lem:majumdar_ghosh_ring_two_cut,thm:majumdar_ghosh_ground_space}
+    Define
+    \begin{align}
+        \gamma_{\mathrm{MG}}^{\mathrm{per}}
+        := \frac{1}{2}\gamma_{\mathrm{MG}}^{\mathrm{even}}
+        = \frac{1}{6}\Bigl(1 - \sqrt{\frac{2}{3}}\Bigr)^2.
+        \label{eq:mg_periodic_gap_const}
+    \end{align}
+    Then $\gamma_{\mathrm{MG}}^{\mathrm{per}} > \tfrac{1}{180} > 0$, and on
+    every even periodic ring of length $N\ge 4$, the range-three parent
+    Hamiltonian $H_{N,\mathrm{MG}}^{(3)}$ is gapped above $0$ with uniform
+    spectral gap at least $\gamma_{\mathrm{MG}}^{\mathrm{per}}$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Set $H_A = H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$ and
+    $H_B = T^2 H_A T^{-2}$. Since $H_{N,\mathrm{MG}}^{(3)} = H_A + h_{N-2} + h_{N-1}$
+    and $T^2 H_{N,\mathrm{MG}}^{(3)} T^{-2} = H_{N,\mathrm{MG}}^{(3)}$, both
+    $H_A$ and $H_B$ are positive operators bounded above by
+    $H_{N,\mathrm{MG}}^{(3)}$ whose nonzero eigenvalues are at least
+    $\gamma_{\mathrm{MG}}^{\mathrm{even}}$ by
+    Proposition~\ref{prop:majumdar_ghosh_even_open_gap} (and unitary invariance
+    under $T^2$). By Lemma~\ref{lem:majumdar_ghosh_ring_two_cut}, the projector
+    defect $\lVert P_{\mathrm{ring}} - P_A P_B\rVert$ vanishes, so
+    Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(3) with $c=0$ implies that every
+    nonzero eigenvalue of $H_{N,\mathrm{MG}}^{(3)}$ is at least
+    $\tfrac12\gamma_{\mathrm{MG}}^{\mathrm{even}}=\gamma_{\mathrm{MG}}^{\mathrm{per}}$.
+    By Lemma~\ref{thm:majumdar_ghosh_ground_space},
+    $\ker H_{N,\mathrm{MG}}^{(3)}\neq\{0\}$, so $H_{N,\mathrm{MG}}^{(3)}$ is
+    gapped above $0$ with gap $\gamma_{\mathrm{MG}}^{\mathrm{per}}$.
+\end{proof}
+
+\begin{corollary}[Uniform spectral gap of the spin-$\tfrac12$ Majumdar--Ghosh Hamiltonian]%
+    \label{cor:majumdar_ghosh_hamiltonian_gap}
+    \lean{MPSTensor.majumdarGhoshHamiltonianGap,
+        MPSTensor.majumdarGhoshHamiltonianGap_gt_inv_240,
+        MPSTensor.majumdarGhoshHamiltonianGap_pos,
+        MPSTensor.majumdarGhoshHamiltonian_spectral_gap,
+        MPSTensor.isGapped_majumdarGhoshHamiltonian}
+    \leanok
+    \uses{thm:majumdar_ghosh_review_hamiltonian,thm:majumdar_ghosh_periodic_gap}
+    Define
+    \begin{align}
+        \gamma_{\mathrm{MG}}
+        := \frac{3}{4}\gamma_{\mathrm{MG}}^{\mathrm{per}}
+        = \frac{1}{8}\Bigl(1 - \sqrt{\frac{2}{3}}\Bigr)^2.
+        \label{eq:mg_physical_gap_const}
+    \end{align}
+    Then $\gamma_{\mathrm{MG}} > \tfrac{1}{240} > 0$, and on every even periodic
+    ring of length $N\ge 4$, the spin-$\tfrac12$ Majumdar--Ghosh Hamiltonian
+    $H_N$ of~(\ref{eq:mg_hamiltonian}) is gapped above its ground-state energy
+    $-\tfrac{3N}{8}$ with uniform spectral gap at least $\gamma_{\mathrm{MG}}$:
+    every eigenvalue $\mu$ of $H_N$ satisfies either $\mu = -\tfrac{3N}{8}$ or
+    $\mu \ge -\tfrac{3N}{8} + \gamma_{\mathrm{MG}}$.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    By Lemma~\ref{thm:majumdar_ghosh_review_hamiltonian},
+    $H_N + \tfrac{3N}{8}I = \tfrac34 H_{N,\mathrm{MG}}^{(3)}$. Hence $\mu$ is an
+    eigenvalue of $H_N$ if and only if $\tfrac43(\mu+\tfrac{3N}{8})$ is an
+    eigenvalue of $H_{N,\mathrm{MG}}^{(3)}$. Applying
+    Theorem~\ref{thm:majumdar_ghosh_periodic_gap} gives either
+    $\mu+\tfrac{3N}{8}=0$ or
+    $\tfrac43(\mu+\tfrac{3N}{8})\ge\gamma_{\mathrm{MG}}^{\mathrm{per}}$, i.e.,
+    $\mu\ge -\tfrac{3N}{8}+\tfrac34\gamma_{\mathrm{MG}}^{\mathrm{per}}
+        = -\tfrac{3N}{8}+\gamma_{\mathrm{MG}}$. The ground-state eigenspace for
+    $-\tfrac{3N}{8}$ is nonzero by
+    Lemma~\ref{thm:majumdar_ghosh_review_hamiltonian}.
+\end{proof}
+
+%% ===================================================================
