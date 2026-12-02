@@ -698,7 +698,7 @@ section CohomologyBridge
 variable {d : ℕ} {G : Type} [Group G]
 
 /-- A normalized unit-modulus three-cochain is a `ℂˣ`-coboundary iff it is the coboundary of a
-normalized `U(1)`-valued two-cochain, bridging the `ℂˣ` scalar cohomology API and the
+normalized `U(1)`-valued two-cochain, bridging `ℂˣ`-valued scalar cohomology and the
 phase-valued gauge of FBC25, Proposition `prop:unitarity_and_gauges` (`arXiv:2502.20257`,
 lines 3268--3346). -/
 theorem isMulCoboundary₃_circleToUnits_iff_normalized_circle {ω : G × G × G → Circle}
