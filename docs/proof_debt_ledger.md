@@ -25,15 +25,16 @@ the active registry; git history retains their records.
 
 ## Honorable mentions (ranks 11-12)
 
-- **D11 (plumbing tax)** — 486 `finCongr`/`Fin.cast` sites in 91 files;
-  435 inference-redundant `(d := d) (D := D)` annotations;
-  `matrix_entry_cases` unpromoted at 10 occurrences. Fix as transport
-  lemma packs, simp sets, and tactic promotion — not a Fin-generalization
-  rewrite.
-- **D12 (scope-restriction accumulation)** — 251 `**Scope restriction**`
-  markers across 107 files (MPDO 82, ParentHamiltonian 46, RFP 38);
-  headline results including
-  `fundamentalTheorem_normalSquarePEPS_unconditional` are narrower than
-  their cited sources. Mostly missing mathematics, not refactoring: track
-  marker density, eliminate per-cluster definitional restrictions
-  (closing-matrices and periodic-boundary families first).
+- **D11 (plumbing tax)** — `finCongr`/`Fin.cast` transport sites and
+  inference-redundant `(d := d) (D := D)` annotations (`matrix_entry_cases`
+  has already been promoted in `TNLean/MPS/Tensor/Tactic.lean` and retired
+  from the open candidate list). Fix remaining plumbing as transport lemma
+  packs, simp sets, and tactic promotion — not a Fin-generalization rewrite.
+- **D12 (scope-restriction accumulation)** — Live scan (2026-12-02, after
+  consolidating `TNLean/MPS/MPDO/CyclicActiveSector/` from 153 to 18 markers):
+  997 `**Scope restriction**` markers across 756 files and 734 `**Local fix**`
+  markers across 489 files (1,731 total across 1,094 files; top areas:
+  `MPS/AreaLaw` 416, `MPS/MPDO` 201, `MPS/Examples` 136,
+  `MPS/ParentHamiltonian` 132, `PEPS/Injectivity` 114). Consolidate redundant
+  per-declaration markers to module/definition level and eliminate remaining
+  per-cluster mathematical scope restrictions.

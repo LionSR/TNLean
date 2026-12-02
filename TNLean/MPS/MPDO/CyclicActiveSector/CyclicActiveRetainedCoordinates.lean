@@ -12,8 +12,23 @@ import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 # Retained coordinates for cyclic-active fourth-region marginals
 
 This file develops the dependent open-edge coordinates for a retained
-physical-sector chain, the boundary identities, and the contraction over the
-three discarded sites.
+physical-sector chain, the boundary identities, and the diagonal visibility
+witnesses used to contract three discarded sites.
+
+**Scope restriction (cyclic-active visibility):** The visibility theorems
+`exists_retainedBulkProduct_diag_ne_zero_of_isCyclicActiveSector` and
+`exists_cyclicNeighboringProduct_diag_ne_zero_of_isCyclicActiveSector`
+construct diagonal witnesses specifically for sectors in
+`F.IsCyclicActiveSector` (removing the terminal copy of the initial sector in
+the cyclic form) using positivity of the neighboring operators. The retained
+open-edge coordinate equivalences (`RetainedOpenEdgeIndex`,
+`retainedOpenEdgeEquiv`, `retainedOpenEdgeChainEquiv`, and their projection
+lemmas), `retainedBulkProduct`, `appendSectorFiber`, and the nonzero-edge
+visibility lemmas
+`exists_retainedBulkProduct_diag_ne_zero_of_neighboringOperator_ne_zero` and
+`exists_cyclicNeighboringProduct_diag_ne_zero_of_neighboringOperator_ne_zero`
+hold for arbitrary sector words over `Fin F.sectorCount`. See
+`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
 
 ## Reference
 
@@ -31,11 +46,7 @@ first component contains the first `n` neighboring edges; the second is the
 edge from the last retained site back to the first.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** These coordinates retain only the
-sector words used in the cyclic-active fourth-region formula. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 abbrev RetainedOpenEdgeIndex (F : PhysicalSectorFactorization K) {n : ℕ}
     (k : Fin (n + 1) → Fin F.sectorCount) :=
   ((j : Fin n) →
@@ -48,11 +59,7 @@ abbrev RetainedOpenEdgeIndex (F : PhysicalSectorFactorization K) {n : ℕ}
 the remaining boundary edge.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This identification is applied to
-the retained cyclic-active sector words. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 def retainedOpenEdgeEquiv (F : PhysicalSectorFactorization K) {n : ℕ}
     (k : Fin (n + 1) → Fin F.sectorCount) :
     F.SectorChainFiber k ≃ F.RetainedOpenEdgeIndex k :=
@@ -65,11 +72,7 @@ def retainedOpenEdgeEquiv (F : PhysicalSectorFactorization K) {n : ℕ}
 corresponding open-edge coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This identity is used after
-restricting to retained cyclic-active words. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem cyclicEdgeEquiv_retainedOpenEdgeEquiv_symm_internal
     (F : PhysicalSectorFactorization K) {n : ℕ}
     (k : Fin (n + 1) → Fin F.sectorCount)
@@ -82,11 +85,7 @@ restricting to retained cyclic-active words. See
 that open-edge coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This identity is used after
-restricting to retained cyclic-active words. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem retainedOpenEdgeEquiv_symm_internal_edge
     (F : PhysicalSectorFactorization K) {n : ℕ}
     (k : Fin (n + 1) → Fin F.sectorCount)
@@ -102,11 +101,7 @@ restricting to retained cyclic-active words. See
 boundary coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This endpoint identity is used for
-retained cyclic-active words. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem cyclicEdgeEquiv_retainedOpenEdgeEquiv_symm_last
     (F : PhysicalSectorFactorization K) {n : ℕ}
     (k : Fin (n + 1) → Fin F.sectorCount)
@@ -119,11 +114,7 @@ retained cyclic-active words. See
 the remaining boundary edge.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This endpoint identity is used for
-retained cyclic-active words. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem retainedOpenEdgeEquiv_symm_last_right
     (F : PhysicalSectorFactorization K) {n : ℕ}
     (k : Fin (n + 1) → Fin F.sectorCount)
@@ -136,11 +127,7 @@ retained cyclic-active words. See
 the remaining boundary edge.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This endpoint identity is used for
-retained cyclic-active words. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem retainedOpenEdgeEquiv_symm_first_left
     (F : PhysicalSectorFactorization K) {n : ℕ}
     (k : Fin (n + 1) → Fin F.sectorCount)
@@ -154,11 +141,7 @@ site into a physical sector, then regroup each fixed-sector fiber into open
 neighboring edges.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The change of coordinates is used
-on the sector words surviving the cyclic-active restriction. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 noncomputable def retainedOpenEdgeChainEquiv
     (F : PhysicalSectorFactorization K) (n : ℕ) :
     (Fin (n + 1) → Fin (Fintype.card (SectorSiteIndex F))) ≃
@@ -170,11 +153,7 @@ noncomputable def retainedOpenEdgeChainEquiv
 coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This is the unchanged interior
-product on a retained cyclic-active sector word. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def retainedBulkProduct
     (F : PhysicalSectorFactorization K) {n : ℕ}
     (k : Fin (n + 1) → Fin F.sectorCount) :
@@ -194,11 +173,7 @@ noncomputable def retainedBulkProduct
 nonzero diagonal bulk coefficient.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active visibility):** Positivity supplies a nonzero
-diagonal coefficient on every edge of the retained path. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem exists_retainedBulkProduct_diag_ne_zero_of_neighboringOperator_ne_zero
     (F : PhysicalSectorFactorization K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -232,11 +207,7 @@ theorem exists_retainedBulkProduct_diag_ne_zero_of_neighboringOperator_ne_zero
 nonzero diagonal cyclic coefficient.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active visibility):** Positivity supplies one nonzero
-diagonal coordinate on every cyclic edge. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem exists_cyclicNeighboringProduct_diag_ne_zero_of_neighboringOperator_ne_zero
     (F : PhysicalSectorFactorization K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -262,12 +233,7 @@ theorem exists_cyclicNeighboringProduct_diag_ne_zero_of_neighboringOperator_ne_z
 path with a nonzero diagonal bulk coefficient.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active visibility):** The explicit first nonzero edge and
-its return path give the retained path; positivity makes its diagonal bulk
-coefficient visible. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem exists_retainedBulkProduct_diag_ne_zero_of_isCyclicActiveSector
     (F : PhysicalSectorFactorization K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -319,12 +285,7 @@ theorem exists_retainedBulkProduct_diag_ne_zero_of_isCyclicActiveSector
 diagonal coefficient.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active visibility):** The terminal copy of the initial
-sector is removed from the retained return path, so that the remaining word
-is read cyclically. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem exists_cyclicNeighboringProduct_diag_ne_zero_of_isCyclicActiveSector
     (F : PhysicalSectorFactorization K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -400,11 +361,7 @@ theorem exists_cyclicNeighboringProduct_diag_ne_zero_of_isCyclicActiveSector
 sector word.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** This identification separates the
-retained word from the three traced boundary sites. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 def appendSectorFiber (F : PhysicalSectorFactorization K)
     {L R : ℕ} {k : Fin L → Fin F.sectorCount}
     {t : Fin R → Fin F.sectorCount}

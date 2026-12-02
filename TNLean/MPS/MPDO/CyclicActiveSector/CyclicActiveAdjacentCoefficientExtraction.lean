@@ -15,6 +15,27 @@ This file extracts the square--cube relation for the cyclic-active trace
 matrix from equality of the normalized marginals obtained by discarding one
 and two adjacent suffix sites.
 
+**Scope restriction (cyclic-active coefficient extraction):** The trace-matrix
+positivity and square--cube theorems
+`cyclicActiveSectorTraceMatrix_pow_two_pos_of_adjacent_marginals`,
+`exists_normalized_cyclicActiveSectorTraceMatrix_pow_two_eq_pow_three_of_adjacent_marginals`,
+and
+`exists_normalized_selectedFixedProduct_cyclicActiveSectorTraceMatrix_pow_two_eq_pow_three`
+concern only the restricted cyclic-active trace matrix
+`F.cyclicActiveSectorTraceMatrix` and stop at the square--cube relation
+preceding rank-one reconstruction. The first two take recurrent retained-path
+visibility and neighboring positivity as explicit hypotheses, while the third
+does not assume injectivity or source zero correlation length for the selected
+fixed-product tensor. The remaining `CommutingForm` lemmas
+(`selectedFixedProduct_reducedBlockState_eq_changePhysicalBasis`,
+`selectedFixedProduct_reducedBlockState_succ_succ_eq_succ_of_isSourceZCL`,
+`selectedFixedProduct_reducedBlockState_add_three_eq_succ_of_isSourceZCL`, and
+`exists_pos_trace_mpo_selectedFixedProduct_of_isSourceZCL`) transport exact
+reduced states and trace positivity without cyclic-active restriction, with
+the three-suffix marginal replacement used downstream to expose the two-step
+cyclic-active coefficient. See
+`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
+
 ## Reference
 
 * arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1606--1617.
@@ -552,12 +573,7 @@ cyclic-active trace matrix strictly positive, provided every ordered pair of
 cyclic-active sectors is visible in a retained block.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (retained-path visibility):** The theorem isolates the
-coefficient-extraction argument and takes recurrent retained-path visibility
-as an explicit hypothesis. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem cyclicActiveSectorTraceMatrix_pow_two_pos_of_adjacent_marginals
     (F : PhysicalSectorFactorization K)
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -650,12 +666,7 @@ normalization for which the square and cube of the cyclic-active trace matrix
 coincide.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (coefficient extraction):** Recurrent visibility and
-positivity are stated explicitly. The theorem proves the square--cube
-identity, but does not include the later rank-one reconstruction. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem exists_normalized_cyclicActiveSectorTraceMatrix_pow_two_eq_pow_three_of_adjacent_marginals
     (F : PhysicalSectorFactorization K)
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -822,11 +833,7 @@ theorem selectedFixedProduct_reducedBlockState_succ_succ_eq_succ_of_isSourceZCL
 normalized marginal identity to the selected fixed-product tensor.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1613.
-
-**Scope restriction (cyclic-active restriction):** This is the additional marginal
-replacement used to expose the two-step cyclic-active coefficient. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1613. -/
 theorem selectedFixedProduct_reducedBlockState_add_three_eq_succ_of_isSourceZCL
     (data : CommutingForm K) (hZCL : IsSourceZCL K)
     (L : ℕ) (hL : 0 < L) :
@@ -887,13 +894,7 @@ the cyclic-active trace matrix admits a positive normalization whose
 square equals its cube.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1597--1619.
-
-**Scope restriction (coefficient extraction):** This is the square--cube
-coefficient identity preceding the rank-one conclusion of Proposition
-`4to2`. It does not assume injectivity or source zero correlation length for
-the selected tensor. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1597--1619. -/
 theorem exists_normalized_selectedFixedProduct_cyclicActiveSectorTraceMatrix_pow_two_eq_pow_three
     (hK : Kraus.IsInjective K) (data : CommutingForm K)
     (hZCL : IsSourceZCL K) :

@@ -14,6 +14,23 @@ import TNLean.MPS.Operator.PairAlphabet
 This file assembles the normalized path factors and sector probabilities into
 a Hayashi quantum-Markov decomposition at every one-site cut.
 
+**Scope restriction (cyclic-active restriction):** The one-site cut Hayashi
+decompositions
+`PhysicalSectorFactorization.exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion`,
+`PhysicalSectorFactorization.exists_hayashiMarkovDecomposition_cyclicActiveCut_of_isSourceZCL`,
+and
+`CommutingForm.exists_hayashiMarkovDecomposition_selectedPhysicalCut_of_isSourceZCL`
+(together with their private cut-assembly helpers) work in physical-sector
+coordinates, factor the normalized square of the trace matrix restricted to
+positive-length cyclic sectors (`F.CyclicActiveSector`) after one additional
+marginal replacement, and assume no injectivity, normality, or
+zero-correlation-length property of the selected fixed-product tensor. The
+coordinate equivalences `cyclicActiveCutLengthEquiv` and
+`cyclicActiveHayashiCutEquiv` hold over arbitrary sector words without
+cyclic-active restriction; the area-law theorems in section
+`CyclicActiveAreaLaw` carry their own distinct markers where applicable. See
+`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
+
 ## Reference
 
 * arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1606--1617.
@@ -39,11 +56,7 @@ variable {d D : ℕ} {K : MPOTensor d D}
 `A + C + 1`.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This reassociation is used for the
-retained cyclic-active chain after the additional marginal replacement. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def cyclicActiveCutLengthEquiv
     (F : PhysicalSectorFactorization K) (A C : ℕ) :
     (Fin (A + C + 1) → Fin (Fintype.card F.SectorSiteIndex)) ≃
@@ -56,11 +69,7 @@ one-site cut: reassociate the length, pass to retained open-edge coordinates,
 and split at the middle sector.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The retained coordinates use only
-positive-length cyclic sectors.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def cyclicActiveHayashiCutEquiv
     (F : PhysicalSectorFactorization K) (A C : ℕ) :
     (Fin (A + 1 + C) → Fin (Fintype.card F.SectorSiteIndex)) ≃
@@ -105,11 +114,7 @@ private theorem cyclicActiveHayashiCutEquiv_eq_direct
 one-site cut, with its blocks expressed as normalized left and right states.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The coefficient is restricted to
-positive-length cyclic sectors and uses one additional marginal replacement.
-See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 private theorem reindex_reducedBlockState_eq_cyclicActiveCut
     (F : PhysicalSectorFactorization K) [NeZero D]
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -313,11 +318,7 @@ private theorem cyclicActiveCutProbability_nonneg
 /-- The cyclic-active cut coefficients have total mass one.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The normalization is the trace of
-the fourth-region marginal before the final restriction.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 private theorem sum_cyclicActiveCutProbability_eq_one
     (F : PhysicalSectorFactorization K) [NeZero D]
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -355,12 +356,7 @@ private theorem sum_cyclicActiveCutProbability_eq_one
 block matrix is the Hayashi block state.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This is the sector-coordinate
-statement; transport to the original physical basis lies outside this
-sector-coordinate result.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 private theorem cyclicActiveCut_transported_state_eq
     (F : PhysicalSectorFactorization K) (A C : ℕ) (lam : ℝ)
     (a b : F.CyclicActiveSector → ℝ)
@@ -423,12 +419,7 @@ of the normalized two-step cyclic-active coefficient and the corresponding
 fourth-region formula.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The separating coefficient is the
-square of the trace matrix restricted to positive-length cyclic sectors,
-after one additional marginal replacement. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion
     (F : PhysicalSectorFactorization K) [NeZero D]
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -486,12 +477,7 @@ theorem exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion
 decomposition at every one-site cut of the fourth-region marginal.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The separating coefficient is the
-normalized square of the trace matrix restricted to positive-length cyclic
-sectors, and it is obtained after one additional marginal replacement.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem exists_hayashiMarkovDecomposition_cyclicActiveCut_of_isSourceZCL
     (F : PhysicalSectorFactorization K)
     (hK : Kraus.IsInjective K)
@@ -532,13 +518,7 @@ with zero correlation length yields a Hayashi decomposition at every
 one-site cut of the source tensor in the selected physical coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1597--1619.
-
-**Scope restriction (cyclic-active restriction):** The proof factors the normalized
-square of the trace matrix on positive-length cyclic sectors after one
-additional marginal replacement. It assumes no injectivity, normality, or
-zero-correlation-length property of the selected fixed-product tensor. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1597--1619. -/
 theorem exists_hayashiMarkovDecomposition_selectedPhysicalCut_of_isSourceZCL
     (hK : Kraus.IsInjective K) (data : CommutingForm K)
     (hZCL : IsSourceZCL K)

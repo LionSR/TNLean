@@ -12,6 +12,20 @@ This file identifies every retained-sector block of the fourth-region marginal
 and derives the normalized block-diagonal formula from source zero correlation
 length.
 
+**Scope restriction (cyclic-active restriction):** Every public definition and
+theorem in this file (`cyclicActiveFourthRegionBlock`,
+`threeSuffixSectorContraction_eq_zero_of_not_isCyclicActiveRetainedWord`,
+`reindex_threeSuffixSectorContraction_eq_cyclicActiveUnnormalized`,
+`reindex_threeSuffixSectorContraction_eq_cyclicActiveFourthRegionBlock`,
+`reindex_reducedBlockState_add_three_eq_cyclicActiveFourthRegionBlock`, and
+`exists_cyclicActiveFourthRegion_formula_of_isSourceZCL`) works on the
+positive-length cyclic support (`F.CyclicActiveSector`), sets blocks outside
+that support to zero rather than identifying them with cyclic-active sectors,
+and obtains its separated boundary factors from the normalized square
+$(\lambda^{-1}T_C)^2$ via one additional source-ZCL marginal replacement
+rather than from the one-step trace matrix printed at source line 1613. See
+`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
+
 ## Reference
 
 * arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1606--1617.
@@ -42,12 +56,7 @@ private def cyclicActiveWordSubtypeEquiv
 vanishes unless every retained sector is cyclic-active.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The boundary factors come from
-$(\lambda^{-1}T_C)^2$ on the cyclic-active support.  Sectors outside that
-support contribute zero rather than being identified with cyclic-active
-sectors.  See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 noncomputable def cyclicActiveFourthRegionBlock
     (F : PhysicalSectorFactorization K) {n : ℕ}
     (lam : ℝ) (a b : F.CyclicActiveSector → ℝ)
@@ -66,11 +75,7 @@ noncomputable def cyclicActiveFourthRegionBlock
 contraction.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The vanishing follows from
-deleting sector words outside positive-length cyclic support.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem threeSuffixSectorContraction_eq_zero_of_not_isCyclicActiveRetainedWord
     (F : PhysicalSectorFactorization K) {n : ℕ}
     (k : Fin (n + 1) → Fin F.sectorCount)
@@ -98,11 +103,7 @@ retained bulk product tensored with the unnormalized two-step boundary
 contraction.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The coefficient is the square of
-the restricted cyclic-active trace matrix.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem reindex_threeSuffixSectorContraction_eq_cyclicActiveUnnormalized
     (F : PhysicalSectorFactorization K) {n : ℕ}
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -252,11 +253,7 @@ separated fourth-region form, with blocks outside cyclic-active support equal
 to zero.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The two boundary factors arise
-from the normalized square of the restricted trace matrix.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem reindex_threeSuffixSectorContraction_eq_cyclicActiveFourthRegionBlock
     (F : PhysicalSectorFactorization K) {n : ℕ}
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -296,11 +293,7 @@ retained open-edge coordinates, and every cyclic-active block has separated
 left and right boundary factors.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** The block formula uses the
-normalized square of the restricted cyclic-active trace matrix.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem reindex_reducedBlockState_add_three_eq_cyclicActiveFourthRegionBlock
     (F : PhysicalSectorFactorization K) (n : ℕ)
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -340,12 +333,7 @@ fourth-region marginal with one discarded site.  The coefficient comes from
 the three-site representative of the same marginal.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** One additional source-ZCL
-marginal replacement is used, so the separated coefficient is the normalized
-square of the restricted cyclic-active trace matrix.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 theorem exists_cyclicActiveFourthRegion_formula_of_isSourceZCL
     (F : PhysicalSectorFactorization K)
     (hK : Kraus.IsInjective K)

@@ -15,6 +15,7 @@ import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGatePathDeterminant
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGaugeSign
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationOddRankEquivalence
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationRealCircuitObstruction
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 import TNLean.MPS.MPU.Symmetry.Phases.ContinuousStandardFormPath
 import TNLean.MPS.MPU.Symmetry.Phases.LevelTriangularReduction

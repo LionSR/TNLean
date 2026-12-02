@@ -11,6 +11,24 @@ import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutCoordinates
 This file defines the positive path factors, their standard coordinate forms,
 the normalized conditional states, and the sector probabilities.
 
+**Scope restriction (cyclic-active restriction):** The cut blocks, normalized
+cut states, normalization, and sector probabilities
+(`cyclicActiveLeftOpenBlock`, `cyclicActiveRightOpenBlock`,
+`cyclicActiveLeftCutRaw`, `cyclicActiveRightCutRaw`,
+`cyclicActiveLeftCutState`, `cyclicActiveRightCutState`,
+`cyclicActiveCutNormalization`, `cyclicActiveCutProbability`, and the
+positivity lemmas `cyclicActiveLeftOpenBlock_posSemidef`,
+`cyclicActiveRightOpenBlock_posSemidef`, `cyclicActiveLeftCutRaw_posSemidef`,
+`cyclicActiveRightCutRaw_posSemidef`) are built from the restricted two-step
+cyclic-active coefficient on `F.CyclicActiveSector` and use the length
+`A + C + 4` normalization arising from one additional marginal replacement.
+The trace-positivity lemma `trace_mpo_sectorCoordinateTensor_pos_of_isSourceZCL`,
+the fallback basepoints (`cyclicActiveLeftCutFallback`,
+`cyclicActiveRightCutFallback`), and the tripartite coordinate equivalence
+`retainedCutEquiv` with its projection lemmas hold over arbitrary sector words
+without cyclic-active restriction. See
+`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
+
 ## Reference
 
 * arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1606--1617.
@@ -30,11 +48,7 @@ variable {d D : ℕ} {K : MPOTensor d D}
 coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This factor uses the left boundary
-of the restricted two-step coefficient. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def cyclicActiveLeftOpenBlock
     (F : PhysicalSectorFactorization K) {A : ℕ}
     (lam : ℝ) (b : F.CyclicActiveSector → ℝ)
@@ -53,11 +67,7 @@ noncomputable def cyclicActiveLeftOpenBlock
 coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This factor uses the right
-boundary of the restricted two-step coefficient. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def cyclicActiveRightOpenBlock
     (F : PhysicalSectorFactorization K) {C : ℕ}
     (a : F.CyclicActiveSector → ℝ)
@@ -75,11 +85,7 @@ noncomputable def cyclicActiveRightOpenBlock
 operators and left boundary weights are nonnegative.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This is the left positive factor
-for the restricted two-step coefficient. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem cyclicActiveLeftOpenBlock_posSemidef
     (F : PhysicalSectorFactorization K) {A : ℕ}
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -113,11 +119,7 @@ theorem cyclicActiveLeftOpenBlock_posSemidef
 operators and right boundary weights are nonnegative.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This is the right positive factor
-for the restricted two-step coefficient. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem cyclicActiveRightOpenBlock_posSemidef
     (F : PhysicalSectorFactorization K) {C : ℕ}
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -137,11 +139,7 @@ theorem cyclicActiveRightOpenBlock_posSemidef
 /-- The left path factor on the standard `A ⊗ B_jᴸ` coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The direct sum ranges over left
-paths retained by the cyclic-active restriction. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def cyclicActiveLeftCutRaw
     (F : PhysicalSectorFactorization K) (A : ℕ)
     (lam : ℝ) (b : F.CyclicActiveSector → ℝ)
@@ -157,11 +155,7 @@ noncomputable def cyclicActiveLeftCutRaw
 /-- The right path factor on the standard `B_jʳ ⊗ C` coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The direct sum ranges over right
-paths retained by the cyclic-active restriction. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def cyclicActiveRightCutRaw
     (F : PhysicalSectorFactorization K) (C : ℕ)
     (a : F.CyclicActiveSector → ℝ)
@@ -178,11 +172,7 @@ noncomputable def cyclicActiveRightCutRaw
 the standard left-cut coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The sum ranges over the retained
-cyclic-active sectors. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem cyclicActiveLeftCutRaw_posSemidef
     (F : PhysicalSectorFactorization K) (A : ℕ)
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -197,11 +187,7 @@ theorem cyclicActiveLeftCutRaw_posSemidef
 the standard right-cut coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The sum ranges over the retained
-cyclic-active sectors. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem cyclicActiveRightCutRaw_posSemidef
     (F : PhysicalSectorFactorization K) (C : ℕ)
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -216,11 +202,7 @@ theorem cyclicActiveRightCutRaw_posSemidef
 every positive length under source zero correlation length.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This positivity normalizes the
-restricted cut probabilities after the additional marginal replacement. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem trace_mpo_sectorCoordinateTensor_pos_of_isSourceZCL
     (F : PhysicalSectorFactorization K)
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -237,14 +219,11 @@ theorem trace_mpo_sectorCoordinateTensor_pos_of_isSourceZCL
   exact hpsd.trace_pos_of_ne_zero fun hzero ↦ htrace (by simp [hzero])
 
 /-- A fixed index used only in the zero-trace fallback normalization of a
-left cut block.
+left cut block. Positive block traces make the fallback mathematically
+inactive; it makes normalization total.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** Positive block traces make the
-fallback mathematically inactive; it makes normalization total.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def cyclicActiveLeftCutFallback
     (F : PhysicalSectorFactorization K) (A : ℕ) (j : Fin F.sectorCount) :
     Fin (Fintype.card F.SectorSiteIndex ^ A) × Fin (F.leftDim j) :=
@@ -255,14 +234,11 @@ noncomputable def cyclicActiveLeftCutFallback
     ⟨0, F.leftDim_pos j⟩)
 
 /-- A fixed index used only in the zero-trace fallback normalization of a
-right cut block.
+right cut block. Positive block traces make the fallback mathematically
+inactive; it makes normalization total.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** Positive block traces make the
-fallback mathematically inactive; it makes normalization total.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def cyclicActiveRightCutFallback
     (F : PhysicalSectorFactorization K) (C : ℕ) (j : Fin F.sectorCount) :
     Fin (F.rightDim j) × Fin (Fintype.card F.SectorSiteIndex ^ C) :=
@@ -275,11 +251,7 @@ noncomputable def cyclicActiveRightCutFallback
 /-- The normalized left path state in a cyclic-active cut block.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The state normalizes the positive
-left factor of the restricted two-step coefficient.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def cyclicActiveLeftCutState
     (F : PhysicalSectorFactorization K) (A : ℕ) (lam : ℝ)
     (b : F.CyclicActiveSector → ℝ) (j : Fin F.sectorCount) :=
@@ -289,11 +261,7 @@ noncomputable def cyclicActiveLeftCutState
 /-- The normalized right path state in a cyclic-active cut block.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The state normalizes the positive
-right factor of the restricted two-step coefficient.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def cyclicActiveRightCutState
     (F : PhysicalSectorFactorization K) (C : ℕ)
     (a : F.CyclicActiveSector → ℝ) (j : Fin F.sectorCount) :=
@@ -303,11 +271,7 @@ noncomputable def cyclicActiveRightCutState
 /-- The real periodic normalization used by the cut probabilities.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617.
-
-**Scope restriction (cyclic-active restriction):** Its length includes the additional
-marginal replacement.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1606--1617. -/
 noncomputable def cyclicActiveCutNormalization
     (F : PhysicalSectorFactorization K) (A C : ℕ) : ℝ :=
   (Matrix.trace (mpo F.sectorCoordinateTensor (A + C + 4))).re
@@ -316,11 +280,7 @@ noncomputable def cyclicActiveCutNormalization
 decomposition.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The weight uses the normalized
-restricted two-step coefficient.  See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def cyclicActiveCutProbability
     (F : PhysicalSectorFactorization K) (A C : ℕ) (lam : ℝ)
     (a b : F.CyclicActiveSector → ℝ) (j : Fin F.sectorCount) : ℝ :=
@@ -332,11 +292,7 @@ noncomputable def cyclicActiveCutProbability
 the dependent blocks of the Hayashi decomposition.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This identification separates the
-retained cyclic-active chain at its distinguished middle site. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def retainedCutEquiv
     (F : PhysicalSectorFactorization K) (A C : ℕ) :
     (Σ k : Fin (A + C + 1) → Fin F.sectorCount,
@@ -361,11 +317,7 @@ noncomputable def retainedCutEquiv
 site is the prescribed cut sector.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This identity describes the
-sector coordinates of the restricted decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem retainedCutEquiv_symm_middle_sector
     (F : PhysicalSectorFactorization K) (A C : ℕ)
     (j : Fin F.sectorCount)
@@ -383,11 +335,7 @@ sector coordinates of the restricted decomposition. See
 cut is the corresponding sector in the left chain.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This identity describes the
-sector coordinates of the restricted decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem retainedCutEquiv_symm_left_sector
     (F : PhysicalSectorFactorization K) (A C : ℕ)
     (j : Fin F.sectorCount)
@@ -407,11 +355,7 @@ sector coordinates of the restricted decomposition. See
 cut is the corresponding sector in the right chain.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This identity describes the
-sector coordinates of the restricted decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem retainedCutEquiv_symm_right_sector
     (F : PhysicalSectorFactorization K) (A C : ℕ)
     (j : Fin F.sectorCount)
@@ -432,11 +376,7 @@ sector coordinates of the restricted decomposition. See
 agrees with the corresponding coordinate of the left open chain.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This is the dependent-coordinate
-identity for the restricted decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem retainedCutEquiv_symm_left_fiber_heq
     (F : PhysicalSectorFactorization K) (A C : ℕ)
     (j : Fin F.sectorCount)
@@ -519,11 +459,7 @@ theorem retainedCutEquiv_symm_left_fiber_heq
 agrees with the corresponding coordinate of the right open chain.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This is the dependent-coordinate
-identity for the restricted decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem retainedCutEquiv_symm_right_fiber_heq
     (F : PhysicalSectorFactorization K) (A C : ℕ)
     (j : Fin F.sectorCount)
@@ -608,11 +544,7 @@ theorem retainedCutEquiv_symm_right_fiber_heq
 left and right boundary indices.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This is the middle
-dependent-coordinate identity for the restricted decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem retainedCutEquiv_symm_middle_fiber_heq
     (F : PhysicalSectorFactorization K) (A C : ℕ)
     (j : Fin F.sectorCount)

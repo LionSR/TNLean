@@ -9,7 +9,18 @@ import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionFormula
 # Coordinates for cyclic-active one-site cuts
 
 This file constructs the dependent left, middle, and right coordinate
-equivalences for separating a retained chain at an arbitrary one-site cut.
+equivalences for separating a retained chain at an arbitrary one-site cut,
+together with the left and right boundary factors produced by the separated
+two-step cyclic-active coefficient.
+
+**Scope restriction (cyclic-active restriction):** The boundary factors
+`cyclicActiveLeftBoundary`, `cyclicActiveRightBoundary`, and their positivity
+lemmas `cyclicActiveLeftBoundary_posSemidef` and
+`cyclicActiveRightBoundary_posSemidef` restrict their sums and endpoints to
+cyclic-active sectors (`F.CyclicActiveSector`) rather than ranging over every
+source sector. The open-edge coordinate equivalences and their projection and
+endpoint identities in this file hold for arbitrary sector words over
+`Fin F.sectorCount`. See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
 
 ## Reference
 
@@ -28,11 +39,7 @@ variable {d D : ℕ} {K : MPOTensor d D}
 coefficient.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The sum is restricted to
-cyclic-active sectors. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def cyclicActiveLeftBoundary
     (F : PhysicalSectorFactorization K)
     (b : F.CyclicActiveSector → ℝ) (kFirst : F.CyclicActiveSector) :
@@ -44,11 +51,7 @@ noncomputable def cyclicActiveLeftBoundary
 coefficient.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The sum is restricted to
-cyclic-active sectors. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def cyclicActiveRightBoundary
     (F : PhysicalSectorFactorization K)
     (a : F.CyclicActiveSector → ℝ) (kLast : F.CyclicActiveSector) :
@@ -60,11 +63,7 @@ noncomputable def cyclicActiveRightBoundary
 positive semidefinite.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** Positivity is proved after
-restricting the boundary sum to cyclic-active sectors. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem cyclicActiveLeftBoundary_posSemidef
     (F : PhysicalSectorFactorization K)
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -81,11 +80,7 @@ theorem cyclicActiveLeftBoundary_posSemidef
 positive semidefinite.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** Positivity is proved after
-restricting the boundary sum to cyclic-active sectors. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem cyclicActiveRightBoundary_posSemidef
     (F : PhysicalSectorFactorization K)
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
@@ -101,11 +96,7 @@ theorem cyclicActiveRightBoundary_posSemidef
 /-- Open-edge indices to the left of a distinguished final site.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** These coordinates describe the
-retained left path in the restricted decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 abbrev LeftOpenEdgeIndex (F : PhysicalSectorFactorization K) {A : ℕ}
     (k : Fin (A + 1) → Fin F.sectorCount) :=
   Fin (F.leftDim (k 0)) ×
@@ -115,11 +106,7 @@ abbrev LeftOpenEdgeIndex (F : PhysicalSectorFactorization K) {A : ℕ}
 left boundary coordinate and the intervening neighboring edges.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This identification is used for
-the retained left path in the restricted decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 def leftFiberOpenEdgeEquiv (F : PhysicalSectorFactorization K) {A : ℕ}
     (k : Fin (A + 1) → Fin F.sectorCount) :
     (((i : Fin A) → F.SectorIndex (k i.castSucc)) ×
@@ -175,11 +162,7 @@ def leftFiberOpenEdgeEquiv (F : PhysicalSectorFactorization K) {A : ℕ}
 /-- Open-edge indices to the right of a distinguished initial site.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** These coordinates describe the
-retained right path in the restricted decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 abbrev RightOpenEdgeIndex (F : PhysicalSectorFactorization K) {C : ℕ}
     (k : Fin (C + 1) → Fin F.sectorCount) :=
   ((i : Fin C) → F.NeighborIndex (k i.castSucc) (k i.succ)) ×
@@ -189,11 +172,7 @@ abbrev RightOpenEdgeIndex (F : PhysicalSectorFactorization K) {C : ℕ}
 intervening neighboring edges and its right boundary coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This identification is used for
-the retained right path in the restricted decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 def rightFiberOpenEdgeEquiv (F : PhysicalSectorFactorization K) {C : ℕ}
     (k : Fin (C + 1) → Fin F.sectorCount) :
     (Fin (F.rightDim (k 0)) ×
@@ -250,11 +229,7 @@ def rightFiberOpenEdgeEquiv (F : PhysicalSectorFactorization K) {C : ℕ}
 basis.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The middle-site coordinates are
-those of the retained sector decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def sectorCoordinateMiddleEquiv
     (F : PhysicalSectorFactorization K) :
     Fin (Fintype.card (SectorSiteIndex F) ^ 1) ≃
@@ -266,11 +241,7 @@ noncomputable def sectorCoordinateMiddleEquiv
 the corresponding physical coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This identity supplies the sector
-coordinates for the retained decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem sectorCoordinateChainEquiv_apply_fst
     (F : PhysicalSectorFactorization K) (N : ℕ)
     (x : Fin N → Fin (Fintype.card (SectorSiteIndex F))) (i : Fin N) :
@@ -286,11 +257,7 @@ coordinates for the retained decomposition. See
 of the corresponding physical coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This identity supplies the
-dependent fiber coordinates for the retained decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem sectorCoordinateChainEquiv_apply_snd_heq
     (F : PhysicalSectorFactorization K) (N : ℕ)
     (x : Fin N → Fin (Fintype.card (SectorSiteIndex F))) (i : Fin N) :
@@ -309,11 +276,7 @@ theorem sectorCoordinateChainEquiv_apply_snd_heq
 /-- Adjoin a distinguished final sector to a sector word.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The resulting word indexes a
-retained left path in the restricted decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 def leftSectorWord (F : PhysicalSectorFactorization K) {A : ℕ}
     (j : Fin F.sectorCount) (k : Fin A → Fin F.sectorCount) :
     Fin (A + 1) → Fin F.sectorCount :=
@@ -322,11 +285,7 @@ def leftSectorWord (F : PhysicalSectorFactorization K) {A : ℕ}
 /-- Adjoin a distinguished initial sector to a sector word.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The resulting word indexes a
-retained right path in the restricted decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 def rightSectorWord (F : PhysicalSectorFactorization K) {C : ℕ}
     (j : Fin F.sectorCount) (k : Fin C → Fin F.sectorCount) :
     Fin (C + 1) → Fin F.sectorCount :=
@@ -336,11 +295,7 @@ def rightSectorWord (F : PhysicalSectorFactorization K) {C : ℕ}
 into left open-edge coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This is the left fiber
-identification for the retained decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 def leftFixedFiberOpenEdgeEquiv
     (F : PhysicalSectorFactorization K) {A : ℕ}
     (j : Fin F.sectorCount) (k : Fin A → Fin F.sectorCount) :
@@ -356,11 +311,7 @@ def leftFixedFiberOpenEdgeEquiv
 fiber into right open-edge coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This is the right fiber
-identification for the retained decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 def rightFixedFiberOpenEdgeEquiv
     (F : PhysicalSectorFactorization K) {C : ℕ}
     (j : Fin F.sectorCount) (k : Fin C → Fin F.sectorCount) :
@@ -374,11 +325,7 @@ def rightFixedFiberOpenEdgeEquiv
 as a direct sum of left open-edge configurations.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The direct sum is the left side of
-the retained cut decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def leftSectorOpenEdgeEquiv
     (F : PhysicalSectorFactorization K) (A : ℕ) (j : Fin F.sectorCount) :
     (Fin (Fintype.card (SectorSiteIndex F) ^ A) × Fin (F.leftDim j)) ≃
@@ -395,11 +342,7 @@ noncomputable def leftSectorOpenEdgeEquiv
 a direct sum of right open-edge configurations.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** The direct sum is the right side
-of the retained cut decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 noncomputable def rightSectorOpenEdgeEquiv
     (F : PhysicalSectorFactorization K) (C : ℕ) (j : Fin F.sectorCount) :
     (Fin (F.rightDim j) × Fin (Fintype.card (SectorSiteIndex F) ^ C)) ≃
@@ -419,11 +362,7 @@ noncomputable def rightSectorOpenEdgeEquiv
 of the left physical chain.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This projection identifies the
-left retained-sector word. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem leftSectorOpenEdgeEquiv_apply_fst
     (F : PhysicalSectorFactorization K) (A : ℕ) (j : Fin F.sectorCount)
     (l : Fin (Fintype.card (SectorSiteIndex F) ^ A) × Fin (F.leftDim j)) :
@@ -435,11 +374,7 @@ left retained-sector word. See
 of the right physical chain.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This projection identifies the
-right retained-sector word. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem rightSectorOpenEdgeEquiv_apply_fst
     (F : PhysicalSectorFactorization K) (C : ℕ) (j : Fin F.sectorCount)
     (r : Fin (F.rightDim j) × Fin (Fintype.card (SectorSiteIndex F) ^ C)) :
@@ -451,11 +386,7 @@ right retained-sector word. See
 middle-left boundary coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This endpoint identity belongs to
-the retained cut decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem leftSectorOpenEdgeEquiv_symm_last_eq
     (F : PhysicalSectorFactorization K) (A : ℕ) (j : Fin F.sectorCount)
     (l : Fin (Fintype.card (SectorSiteIndex F) ^ A) × Fin (F.leftDim j)) :
@@ -484,11 +415,7 @@ theorem leftSectorOpenEdgeEquiv_symm_last_eq
 middle-right boundary coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This endpoint identity belongs to
-the retained cut decomposition. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem rightSectorOpenEdgeEquiv_symm_first_eq
     (F : PhysicalSectorFactorization K) (C : ℕ) (j : Fin F.sectorCount)
     (r : Fin (F.rightDim j) ×
@@ -518,11 +445,7 @@ theorem rightSectorOpenEdgeEquiv_symm_first_eq
 coordinate recovered in the fixed-sector fiber.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This dependent-coordinate identity
-is used for retained left paths. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem leftFiberOpenEdgeEquiv_symm_fst_heq
     (F : PhysicalSectorFactorization K) {A : ℕ}
     (j : Fin F.sectorCount) (k : Fin A → Fin F.sectorCount)
@@ -537,11 +460,7 @@ theorem leftFiberOpenEdgeEquiv_symm_fst_heq
 the boundary coordinate in the fixed-sector fiber.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This dependent-coordinate identity
-is used for retained left paths. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem leftFiberOpenEdgeEquiv_symm_snd_heq
     (F : PhysicalSectorFactorization K) {A : ℕ}
     (j : Fin F.sectorCount) (k : Fin A → Fin F.sectorCount)
@@ -556,11 +475,7 @@ theorem leftFiberOpenEdgeEquiv_symm_snd_heq
 with the boundary coordinate in the fixed-sector fiber.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This dependent-coordinate identity
-is used for retained right paths. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem rightFiberOpenEdgeEquiv_symm_fst_heq
     (F : PhysicalSectorFactorization K) {C : ℕ}
     (j : Fin F.sectorCount) (k : Fin C → Fin F.sectorCount)
@@ -575,11 +490,7 @@ theorem rightFiberOpenEdgeEquiv_symm_fst_heq
 coordinate recovered in the fixed-sector fiber.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This dependent-coordinate identity
-is used for retained right paths. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 theorem rightFiberOpenEdgeEquiv_symm_snd_heq
     (F : PhysicalSectorFactorization K) {C : ℕ}
     (j : Fin F.sectorCount) (k : Fin C → Fin F.sectorCount)
@@ -594,11 +505,7 @@ theorem rightFiberOpenEdgeEquiv_symm_snd_heq
 coordinate at the same position.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This projection describes retained
-left-path coordinates. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem leftFiberOpenEdgeEquiv_symm_edge_fst
     (F : PhysicalSectorFactorization K) {A : ℕ}
     (k : Fin (A + 1) → Fin F.sectorCount)
@@ -612,11 +519,7 @@ left-path coordinates. See
 coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This endpoint identity covers the
-empty retained left path. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem leftFiberOpenEdgeEquiv_symm_boundary_zero
     (F : PhysicalSectorFactorization K)
     (k : Fin 1 → Fin F.sectorCount) (z : F.LeftOpenEdgeIndex k) :
@@ -627,11 +530,7 @@ empty retained left path. See
 coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This endpoint identity describes a
-retained left path. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem leftFiberOpenEdgeEquiv_symm_boundary_succ
     (F : PhysicalSectorFactorization K) {A : ℕ}
     (k : Fin (A + 2) → Fin F.sectorCount) (z : F.LeftOpenEdgeIndex k) :
@@ -643,11 +542,7 @@ retained left path. See
 next left site coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This projection describes retained
-left-path coordinates. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem leftFiberOpenEdgeEquiv_symm_edge_snd_castSucc
     (F : PhysicalSectorFactorization K) {A : ℕ}
     (k : Fin (A + 2) → Fin F.sectorCount)
@@ -661,11 +556,7 @@ left-path coordinates. See
 the middle-left boundary coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This endpoint identity describes a
-retained left path. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem leftFiberOpenEdgeEquiv_symm_edge_snd_last
     (F : PhysicalSectorFactorization K) {A : ℕ}
     (k : Fin (A + 2) → Fin F.sectorCount)
@@ -678,11 +569,7 @@ retained left path. See
 the middle-right boundary coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This endpoint identity describes a
-retained right path. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem rightFiberOpenEdgeEquiv_symm_edge_fst_zero
     (F : PhysicalSectorFactorization K) {C : ℕ}
     (k : Fin (C + 2) → Fin F.sectorCount)
@@ -694,11 +581,7 @@ retained right path. See
 coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This endpoint identity covers the
-empty retained right path. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem rightFiberOpenEdgeEquiv_symm_boundary_zero
     (F : PhysicalSectorFactorization K)
     (k : Fin 1 → Fin F.sectorCount) (z : F.RightOpenEdgeIndex k) :
@@ -709,11 +592,7 @@ empty retained right path. See
 coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This endpoint identity describes a
-retained right path. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem rightFiberOpenEdgeEquiv_symm_boundary_succ
     (F : PhysicalSectorFactorization K) {C : ℕ}
     (k : Fin (C + 2) → Fin F.sectorCount) (z : F.RightOpenEdgeIndex k) :
@@ -724,11 +603,7 @@ retained right path. See
 preceding right site coordinate.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This projection describes retained
-right-path coordinates. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem rightFiberOpenEdgeEquiv_symm_edge_fst_succ
     (F : PhysicalSectorFactorization K) {C : ℕ}
     (k : Fin (C + 2) → Fin F.sectorCount)
@@ -741,11 +616,7 @@ right-path coordinates. See
 coordinate at the same position.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1614--1617.
-
-**Scope restriction (cyclic-active restriction):** This projection describes retained
-right-path coordinates. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1614--1617. -/
 @[simp] theorem rightFiberOpenEdgeEquiv_symm_edge_snd
     (F : PhysicalSectorFactorization K) {C : ℕ}
     (k : Fin (C + 1) → Fin F.sectorCount)

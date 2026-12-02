@@ -5,7 +5,7 @@
 \input{./command}
 \title{Weak-Hopf Averaging of the Mixed Path on its Active Physical Space}
 \author{}
-\date{2026-12-01}
+\date{2026-12-02}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -413,15 +413,109 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
               \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.enlargedNonunitalWeakHopfRep_tensor},
               and
               \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq}.}
+    \item \emph{Full B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms on the
+              active mixed-path dual algebras.} On the dual boundary pre-bialgebra
+          $H=B^*$ of the active mixed-path realizations (for both arbitrary
+          dependent multiplicities $m(a)>0$ with $m(e_0)=1$ and multiplicity
+          one $m\equiv 1$), with candidate antipode $T=S^*$ dual to
+          $S(X)=\sigma(X)^\dagger$ and unit-block trace integral
+          $\Omega(X)=\tr(X_{e_0})$, the minimal integral normalization
+          (\ref{eq:mixed_wha_normalization}) upgrades directly to the full
+          B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf algebra axioms:
+          \begin{enumerate}
+              \item \emph{Unconditional weak-unit laws, non-unitality, and
+                        integral identities.} Because every nonzero word letter
+                    on $e_0$ is a single matrix unit
+                    $E_{\mathrm{side}_L(u_0),\mathrm{side}_R(u_{L-1})}$,
+                    trace cyclicity gives both weak-unit comultiplication laws
+                    \begin{align}
+                        (\Delta_H(1_H)\otimes 1_H)(1_H\otimes\Delta_H(1_H))
+                         & =\Delta_H^{(2)}(1_H),
+                        \label{eq:mixed_wha_bns_weak_unit_left}  \\
+                        (1_H\otimes\Delta_H(1_H))(\Delta_H(1_H)\otimes 1_H)
+                         & =\Delta_H^{(2)}(1_H)
+                        \label{eq:mixed_wha_bns_weak_unit_right}
+                    \end{align}
+                    unconditionally. The blockwise endpoint sector projectors
+                    $P_0,P_1\in B$ obey $P_0P_1=0$ while
+                    $\varepsilon_B(P_0)=\varepsilon_B(P_1)=1$, proving genuine
+                    non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$
+                    (strict weak-Hopf separation). Unconditionally, $T$ is a
+                    coalgebra anti-homomorphism with $\varepsilon_H\circ T=\varepsilon_H$,
+                    $T(1_H)=1_H$, and $(*\circ T)^2=\mathrm{id}_H$, and $\Omega$
+                    is cocommutative and satisfies both right and left integral
+                    convolution identities
+                    $m_H((\mathrm{id}_H\otimes T)\Delta_H(\Omega))=1_H$ and
+                    $m_H((T\otimes\mathrm{id}_H)\Delta_H(\Omega))=1_H$.
+              \item \emph{Weak-counit multiplication laws.} Whenever both
+                    endpoint fusion decompositions are complete,
+                    $\sum_{c,\mu}W_p^{(a,b;c,\mu)}V_p^{(a,b;c,\mu)}=I_{\chi_p(a)\chi_p(b)}$
+                    for $p\in\{0,1\}$ (automatic whenever
+                    $\sum_c N_{ab}^c\chi_p(c)=\chi_p(a)\chi_p(b)$), the
+                    coproduct on $B$ satisfies $\Delta_B(P_s)=P_s\otimes P_s$
+                    for $s\in\{0,1\}$ and hence
+                    $\Delta_B(1_B)=P_0\otimes P_0+P_1\otimes P_1$, implying both
+                    weak-counit multiplication laws on $H$.
+              \item \emph{Involutive $*$-commuting antipode and all three
+                        antipode axioms.} Unitary blockwise bond gauges $U_a$
+                    intertwining $M_a^{\dagger_{\mathrm{phys}}}$ with
+                    $M_{\bar a}$ (obtained directly when the dual-endpoint
+                    gauge satisfies $H_p^{(a)}=(G_p^{(a)})^\dagger$ and
+                    $|c_a|=1$) yield $T^2=\mathrm{id}_H$ and
+                    $T(f^*)=T(f)^*$, while isometric endpoint fusion
+                    $V_p^{(a,b;c,\mu)}=(W_p^{(a,b;c,\mu)})^\dagger$ yields
+                    $T(fg)=T(g)T(f)$. If the length-$L$ blocked active mixed
+                    family $\{M_a^{(L)}\}$ satisfies blocked-word sector
+                    row- and column-isometry
+                    \begin{align}
+                        \sum_w M_a^{(u,w)}(M_a^{(v,w)})^\dagger
+                         & =\delta_{u,v}\mathbf{1}_{\mathrm{comp}(u)}(P_{\mathrm{side}_L(u_0)})_a,
+                        \label{eq:mixed_wha_word_row_iso} \\
+                        \sum_w (M_a^{(w,u)})^\dagger M_a^{(w,v)}
+                         & =\delta_{u,v}\mathbf{1}_{\mathrm{comp}(u)}(P_{\mathrm{side}_R(u_{L-1})})_a,
+                        \label{eq:mixed_wha_word_col_iso}
+                    \end{align}
+                    then column-isometry~(\ref{eq:mixed_wha_word_col_iso}) alone
+                    implies the third antipode axiom
+                    $m_H^{(3)}((T\otimes\mathrm{id}_H\otimes T)\Delta_H^{(2)}(f))=T(f)$
+                    via positivity $\sum_w B_w^\dagger B_w=0\implies B_w=0$,
+                    and (\ref{eq:mixed_wha_word_row_iso})--(\ref{eq:mixed_wha_word_col_iso})
+                    together with complete isometric endpoint fusion and unitary
+                    bond gauges establish all B\"ohm--Nill--Szlach\'anyi
+                    $C^*$-weak-Hopf algebra axioms on $(H,T,\Omega)$.\footnote{
+                        Formalized in
+                        \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveWeakHopfAxioms}:
+                        \leanid{MPSTensor.MPOSymmetry.IsWeakUnitComul},
+                        \leanid{MPSTensor.MPOSymmetry.IsWeakCounitMul},
+                        \leanid{MPSTensor.MPOSymmetry.IsBNSWeakHopfData},
+                        \leanid{MPSTensor.MPOSymmetry.mixedSectorProj},
+                        \leanid{MPSTensor.MPOSymmetry.IsMixedWordRowIsometry},
+                        \leanid{MPSTensor.MPOSymmetry.IsMixedWordColIsometry},
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakUnit_comul},
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.comul_one_ne_tmul},
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakCounit_mul_of_completeFusion},
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakCounit_mul_of_fusionDim_eq},
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.pullThrough_and_integral_unconditional},
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.pullThrough_star_involutive_and_mul},
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.thirdAntipode_of_isMixedWordColIsometry},
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.dualGauge_unitaryBondGauge},
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfAxioms},
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakUnit_comul},
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.comul_one_ne_tmul},
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakCounit_mul_of_completeFusion},
+                        and
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakHopfAxioms}.}
+          \end{enumerate}
 \end{enumerate}
 
 \section{Remaining scope restrictions}
 The unital enlarged-space realization remains impossible whenever $d_0+d_1>0$
 (Section~2), whereas the nonunital enlarged-space realization on
-$\mathbb C^{a+d_0+d_1}$ and the arbitrary-multiplicity ($m(a)>0$, $m(e_0)=1$)
-active-space realization from fusion data are now formalized in
-Section~\ref{sec:multiplicity_and_nonunital}. Two restrictions remain beyond
-them:
+$\mathbb C^{a+d_0+d_1}$, the arbitrary-multiplicity ($m(a)>0$, $m(e_0)=1$)
+active-space realization from fusion data, and its upgrade to the
+B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf algebra axioms are now formalized
+in Section~\ref{sec:multiplicity_and_nonunital}. Three restrictions remain
+beyond them:
 \begin{enumerate}
     \item \emph{Non-scalar endpoint physical Gram matrices.} Deriving
           cross-sector slice adjoints from periodic endpoint adjoint duality
@@ -448,6 +542,19 @@ them:
           $m\ge 2$; see
           \href{https://sirui-lu.com/TNLean/paper-gaps/glm23_mixed_operator_one_site_injectivity.pdf}
           {One-Site Injectivity of the Mixed-Path Common Operator}.
+    \item \emph{Hypotheses for weak-counit multiplicativity and full antipode
+              axioms.} While both weak-unit comultiplication laws, strict
+          non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$, coalgebra
+          anti-homomorphism, $T(1_H)=1_H$, $(*\circ T)^2=\mathrm{id}_H$, and
+          both integral convolution identities hold unconditionally on the
+          active mixed-path realizations, upgrading to the full
+          B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms additionally
+          assumes complete endpoint fusion (for weak-counit multiplicativity),
+          unitary bond gauges and isometric endpoint fusion (for involutivity,
+          $*$-commutation, and algebra anti-homomorphism), and blocked-word
+          sector row- and column-isometry
+          (\ref{eq:mixed_wha_word_row_iso})--(\ref{eq:mixed_wha_word_col_iso})
+          at the spanning length $L>0$ (for the three antipode axioms).
 \end{enumerate}
 This note does not assert a counterexample to the source's
 phase-classification theorem.

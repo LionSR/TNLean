@@ -14,6 +14,29 @@ import TNLean.MPS.Operator.PairAlphabet
 This file compares the positive physical sectors of the selected fixed-product
 tensor with the original injective tensor in the same physical coordinates.
 
+**Scope restriction (selected-sector visibility):** The closed-operator
+comparison and visibility theorems in this file
+(`CommutingForm.exists_positive_scalar_mpo_changePhysicalBasis_eq_smul_selected`,
+`trace_sectorCoordinateTensor_mul_eq_zero_of_not_isCyclicActiveSector`,
+`changePhysicalBasis_apply_ne_eq_zero_of_mpo_two_eq_smul`,
+`changePhysicalBasis_apply_eq_zero_of_not_isCyclicActiveSector`,
+`changePhysicalBasis_mul_eq_zero_of_neighboringOperator_eq_zero`,
+`exists_changePhysicalBasis_apply_ne_zero_of_isCyclicActiveSector`,
+`cyclicActiveOriginalOneSiteMatrixFamily_span_eq_top`,
+`cyclicActive_reflTransGen_neighboringOperator_ne_zero_of_closed_mpo`, and
+`CommutingForm.selectedFixedProduct_cyclicActive_reflTransGen_neighboringOperator_ne_zero`)
+compare the original injective tensor and the selected fixed-product tensor
+only through closed-operator proportionality in the selected physical
+coordinates: positive realization scalars are retained, length-two and
+length-three identities delete non-cyclic-active sectors and transfer only
+literal zero neighboring edges, and strong connectivity is deduced on
+`F.CyclicActiveSector` via the original injective tensor without assuming
+virtual equivalence, injectivity, or normality of the selected tensor. The
+injectivity-preservation lemma
+`changePhysicalBasis_physicalCoordinateMatrix_isInjective` holds
+unconditionally for any physical-sector factorization. See
+`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
+
 ## Reference
 
 * arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1597--1619.
@@ -30,11 +53,7 @@ the original tensor and the selected tensor have proportional periodic
 operators at every length at least two.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1597--1605.
-
-**Scope restriction (selected-sector visibility):** The positive realization scalar
-is retained. No virtual comparison between the two tensors is asserted. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1597--1605. -/
 theorem exists_positive_scalar_mpo_changePhysicalBasis_eq_smul_selected
     (data : CommutingForm K) (N : ℕ) (hN : 2 ≤ N) :
     ∃ c : ℝ, 0 < c ∧
@@ -66,11 +85,7 @@ variable {d D E : ℕ} {K : MPOTensor d D} {C : MPOTensor d E}
 physical-sector factorization preserves injectivity.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1597--1605.
-
-**Scope restriction (selected-sector visibility):** The coordinate matrix is unitary
-on the physical space; no virtual map between the two tensor carriers is used.
-See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1597--1605. -/
 theorem changePhysicalBasis_physicalCoordinateMatrix_isInjective
     (F : PhysicalSectorFactorization C) (hK : Kraus.IsInjective K) :
     Kraus.IsInjective (changePhysicalBasis F.physicalCoordinateMatrix K) := by
@@ -85,12 +100,7 @@ theorem changePhysicalBasis_physicalCoordinateMatrix_isInjective
 one-site matrix of the factorized tensor.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1603--1617.
-
-**Scope restriction (selected-sector visibility):** The length-two cyclic contraction
-vanishes because at least one orientation of every two-edge cycle through the
-sector is absent. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1603--1617. -/
 theorem trace_sectorCoordinateTensor_mul_eq_zero_of_not_isCyclicActiveSector
     (F : PhysicalSectorFactorization C)
     {k : Fin F.sectorCount} (hk : ¬ F.IsCyclicActiveSector k)
@@ -141,13 +151,7 @@ when its two-site periodic operator is proportional to that of the selected
 factorized tensor.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1597--1605.
-
-**Scope restriction (selected-sector visibility):** This is a conclusion about the
-original tensor in the selected physical coordinates, obtained from the
-length-two closed operator and trace-pairing nondegeneracy. No virtual
-comparison is assumed. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1597--1605. -/
 theorem changePhysicalBasis_apply_ne_eq_zero_of_mpo_two_eq_smul
     (F : PhysicalSectorFactorization C) (hK : Kraus.IsInjective K) (c : ℂ)
     (hmpo : mpo (changePhysicalBasis F.physicalCoordinateMatrix K) 2 =
@@ -178,12 +182,7 @@ theorem changePhysicalBasis_apply_ne_eq_zero_of_mpo_two_eq_smul
 original injective tensor expressed in the selected physical coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1597--1617.
-
-**Scope restriction (selected-sector visibility):** Length-two periodic coefficients
-delete sectors outside cyclic support, and injectivity of the original tensor
-separates the remaining trace pairing. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1597--1617. -/
 theorem changePhysicalBasis_apply_eq_zero_of_not_isCyclicActiveSector
     (F : PhysicalSectorFactorization C) (hK : Kraus.IsInjective K) (c : ℂ)
     (hmpo : mpo (changePhysicalBasis F.physicalCoordinateMatrix K) 2 =
@@ -216,12 +215,7 @@ theorem changePhysicalBasis_apply_eq_zero_of_not_isCyclicActiveSector
 original-tensor sector matrices to vanish.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1597--1617.
-
-**Scope restriction (selected-sector visibility):** The length-three periodic identity
-transfers only an edge which is already zero in the selected factorization.
-It does not infer the vanishing of nonrecurrent edges from closed operators.
-See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1597--1617. -/
 theorem changePhysicalBasis_mul_eq_zero_of_neighboringOperator_eq_zero
     (F : PhysicalSectorFactorization C) (hK : Kraus.IsInjective K) (c : ℂ)
     (hmpo : mpo (changePhysicalBasis F.physicalCoordinateMatrix K) 3 =
@@ -262,12 +256,7 @@ theorem changePhysicalBasis_mul_eq_zero_of_neighboringOperator_eq_zero
 the original injective tensor in the selected physical coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1597--1617.
-
-**Scope restriction (selected-sector visibility):** A nonzero diagonal cyclic
-coefficient of length at least two is transferred through the closed-operator
-proportionality. Only nonvanishing of one original one-site factor is
-concluded. See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1597--1617. -/
 theorem exists_changePhysicalBasis_apply_ne_zero_of_isCyclicActiveSector
     (F : PhysicalSectorFactorization C)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -329,11 +318,7 @@ noncomputable def cyclicActiveOriginalOneSiteMatrixFamily
 tensor span its full virtual matrix algebra.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1597--1617.
-
-**Scope restriction (selected-sector visibility):** Length-two closed operators
-remove cross-sector entries and sectors outside cyclic support. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1597--1617. -/
 theorem cyclicActiveOriginalOneSiteMatrixFamily_span_eq_top
     (F : PhysicalSectorFactorization C) (hK : Kraus.IsInjective K) (c : ℂ)
     (hmpo : mpo (changePhysicalBasis F.physicalCoordinateMatrix K) 2 =
@@ -454,13 +439,7 @@ strongly connected when its closed operators are nontrivially proportional
 to those of an injective tensor.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1597--1619.
-
-**Scope restriction (selected-sector visibility):** Length two identifies the
-trace-visible one-site span, while length three transfers only literal zero
-neighboring edges. The directed-cut contradiction is carried out in the
-original injective tensor. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1597--1619. -/
 theorem cyclicActive_reflTransGen_neighboringOperator_ne_zero_of_closed_mpo
     (F : PhysicalSectorFactorization C) (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -501,12 +480,7 @@ variable {d D : ℕ} {K : MPOTensor d D}
 component under the source hypotheses of Proposition `4to2`.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1597--1619.
-
-**Scope restriction (selected-sector visibility):** The proof uses the original
-injective tensor in the selected physical coordinates, and does not assert
-injectivity or normality of the selected fixed-product tensor. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+1597--1619. -/
 theorem selectedFixedProduct_cyclicActive_reflTransGen_neighboringOperator_ne_zero
     (hK : Kraus.IsInjective K) (data : CommutingForm K)
     (q h :
