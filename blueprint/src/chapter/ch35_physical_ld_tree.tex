@@ -717,10 +717,10 @@ bandwidth, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     $\alpha=(3/4)\min(s,Q)/(8Q)$ satisfies, via
     Theorem~\ref{thm:physical_dg_printed_node_tree} and $s\le B^k$,
     \begin{align}
-        \alpha &\ge \frac{3}{32 M_{\rm ov}} = \frac{3}{32 B^{2k}s}
+        \alpha                    & \ge \frac{3}{32 M_{\rm ov}} = \frac{3}{32 B^{2k}s}
         \ge \frac{3}{32 B^{3k}},
-        \label{eq:ld_single_base_overlap}\\
-        \frac{\Delta^k}{\alpha^2} &\le \frac{1024}{9}\Delta^k B^{6k}
+        \label{eq:ld_single_base_overlap}                                              \\
+        \frac{\Delta^k}{\alpha^2} & \le \frac{1024}{9}\Delta^k B^{6k}
         = \frac{1024}{9}(B^6\Delta)^k
         \le \frac{1024}{9}\cdot 10^{-5}.
         \label{eq:ld_single_base_error}
@@ -741,11 +741,11 @@ bandwidth, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     $s\ge 4096\ge 2$, so Theorem~\ref{thm:physical_dg_printed_node_tree}
     supplies $1\le c$ and $s\le D^c\le Ds$; hence
     \begin{align}
-        D^c s &\le D s^2,
-        \label{eq:ld_printed_count_bound}\\
-        (D^c s)^2 &\le D^2 s^4 \le D^{12} s^6,
-        \label{eq:ld_printed_count_sq}\\
-        q^{4\ell} &\le q^{44\ell} \le (m'\ell^2)^{44\ell} = D \le D^c s.
+        D^c s     & \le D s^2,
+        \label{eq:ld_printed_count_bound}                                 \\
+        (D^c s)^2 & \le D^2 s^4 \le D^{12} s^6,
+        \label{eq:ld_printed_count_sq}                                    \\
+        q^{4\ell} & \le q^{44\ell} \le (m'\ell^2)^{44\ell} = D \le D^c s.
         \label{eq:ld_printed_leaf_bound}
     \end{align}
 \end{proof}
@@ -790,9 +790,9 @@ bandwidth, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
               $G(\eta_{\rm LD}-3w\lceil\log_2(r_0-p)\rceil)$ is Borel and
               satisfies under the product Haar probability measure $\mathbb P$
               \begin{align}
-                  \mathbb P(S^{\mathrm c}) &\le (L-1)\beta,
-                  \label{eq:ld_printed_borel_compl}\\
-                  \mathbb P(S) &\ge 1-(L-1)\beta.
+                  \mathbb P(S^{\mathrm c}) & \le (L-1)\beta,
+                  \label{eq:ld_printed_borel_compl}            \\
+                  \mathbb P(S)             & \ge 1-(L-1)\beta.
                   \label{eq:ld_printed_borel_prob}
               \end{align}
         \item Under $3w(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}$, put
@@ -821,9 +821,9 @@ bandwidth, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
               $E_0+\eta_{\rm LD}-\mu+\delta$ for every $\omega\in S$. For
               $L\ge 2$, specializing $\beta=1/L^2$ gives
               \begin{align}
-                  \mathbb P(S^{\mathrm c}) &\le \frac{L-1}{L^2} < \frac{1}{L},
-                  \label{eq:ld_printed_high_prob_compl}\\
-                  \mathbb P(S) &\ge 1-\frac{L-1}{L^2} > 1-\frac{1}{L},
+                  \mathbb P(S^{\mathrm c}) & \le \frac{L-1}{L^2} < \frac{1}{L},
+                  \label{eq:ld_printed_high_prob_compl}                             \\
+                  \mathbb P(S)             & \ge 1-\frac{L-1}{L^2} > 1-\frac{1}{L},
                   \label{eq:ld_printed_high_prob_succ}
               \end{align}
               yielding $\dim G(\eta_{\rm LD}-\mu)$ orthonormal open matrix
@@ -852,9 +852,9 @@ bandwidth, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     duplicating the five-region physical construction, while the logarithmic
     count and suppression budget satisfy
     \begin{align}
-        \log D &= 2\log D' \le \frac{44(C+1)(6+2\log(C+1))}{g}\,u^3,
-        \label{eq:ld_printed_proof_logD}\\
-        D^6\Delta &= (D')^{12}\Delta \le 10^{-5}.
+        \log D    & = 2\log D' \le \frac{44(C+1)(6+2\log(C+1))}{g}\,u^3,
+        \label{eq:ld_printed_proof_logD}                                 \\
+        D^6\Delta & = (D')^{12}\Delta \le 10^{-5}.
         \label{eq:ld_printed_proof_budget}
     \end{align}
     Part~3 of Lemma~\ref{lem:ld_single_base_nested_node_failure} gives
