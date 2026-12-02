@@ -1928,6 +1928,298 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     and~\ref{lem:mpug_scalar_bi_restriction_circle}.
 \end{proof}
 
+\subsection{Simple matrix product unitary action tensors and stabilizer classification}
+
+\begin{lemma}[Blocking invariance of anomaly cocycles and permuted-block $L$-symbols]
+    \label{lem:mpug_action_blocking_invariance}
+    \lean{MPOTensor.GroupFamily.ReductionFamily.toFusionData,
+        MPOTensor.GroupFamily.FusionData.toReductionFamily,
+        MPOTensor.GroupFamily.FusionData.block,
+        MPOTensor.GroupFamily.FusionData.interior,
+        MPOTensor.GroupFamily.FusionData.hasExteriorBufferLength_rescale,
+        MPOTensor.GroupFamily.BlockActionData.hasExteriorBufferLength_rescale,
+        MPOTensor.GroupFamily.FusionData.omega_block,
+        MPOTensor.GroupFamily.IsNormalRepresentation.anomalyClass_block,
+        MPOTensor.GroupFamily.BlockActionData.lSymbol_block,
+        MPOTensor.GroupFamily.BlockActionData.lSymbol_sub_mem_coboundaries₂,
+        MPOTensor.GroupFamily.BlockActionData.lSymbol_block_sub_mem_coboundaries₂}
+    \leanok
+    \uses{def:mpug_anomaly_three_cochain,def:mpug_anomaly_class,def:mpug_permuted_block_l_symbol,def:mpug_pair_reductions_block,lem:mpug_action_blocking,thm:mpug_fusion_scalar_gauge,lem:mpug_action_scalar_gauge}
+    Let $\{O_g\}_{g\in G}$ be a group of matrix product operators with normal
+    tensors and let $\{A_x\}_{x\in\mathsf X}$ be normal state blocks of
+    positive bond dimensions satisfying the positive-length periodic action
+    law $O_N(O_g)\ket{V^{(N)}(A_x)}=\ket{V^{(N)}(A_{gx})}$ for all $g\in G$,
+    $x\in\mathsf X$, and $N\ge 1$.
+    \begin{enumerate}
+        \item Every choice of fusion tensors $(V_{g,h},W_{g,h})$ satisfies
+              the all-word interior identity
+              $V_{g,h}(O_gO_h)^{\mathbf w}W_{g,h}=O_{gh}^{\mathbf w}$
+              (including the empty word), transports with unchanged boundary
+              matrices to the $L$-site blocked family $\{O_g^{[L]}\}_{g\in G}$,
+              and preserves any exterior buffer length under reciprocal scalar
+              rescaling; the same holds for action tensors under reciprocal
+              scalar action gauges.
+        \item For every positive blocking length $L>0$, the blocked family
+              has the same anomaly three-cochain $\omega$ pointwise on
+              transported fusion tensors, the same anomaly cohomology class in
+              $H^3(G,\C^\times)$, and the same permuted-block $L$-symbols
+              pointwise on transported fusion and action tensors.
+        \item For fixed fusion tensors on any finite physical alphabet, any
+              two choices of action tensors yield $L$-symbols differing by a
+              permutation $2$-coboundary in $B^2(G,\operatorname{Fun}(\mathsf X,\C^\times))$.
+              Consequently, for any $L>0$ and any choice of blocked action
+              tensors on $\{O_g^{[L]}\}_{g\in G}$ and $\{A_x^{[L]}\}_{x\in\mathsf X}$,
+              the resulting $L$-symbols lie in the same action-gauge class as
+              the unblocked $L$-symbols.
+    \end{enumerate}
+    % Source anchor: arXiv:2502.20257, lines 1403--1924.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpug_anomaly_three_cochain_spec,cor:mpug_anomaly_class,thm:mpug_permuted_block_l_symbol_spec,lem:mpug_action_blocking,thm:mpug_fusion_scalar_gauge,lem:mpug_action_scalar_gauge}
+    Evaluating a length-$n$ word of a blocked tensor evaluates a flattened
+    word of length $nL\ge n$ of the unblocked tensor, so dressed
+    proportionalities of the fusion trees and of the action-versus-fusion
+    boundaries pass to the $L$-site blocked tensors with unchanged scalars.
+    Uniqueness of $\omega$ (Lemma~\ref{thm:mpug_anomaly_three_cochain_spec})
+    and of $L$ (Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec}) gives
+    pointwise equality of $\omega$ and $L$, and hence equality of the anomaly
+    class in $H^3(G,\C^\times)$ by Corollary~\ref{cor:mpug_anomaly_class}.
+    For fixed fusion tensors, comparing two choices of action tensors against
+    long words produces relative scalars $\gamma_{g,x}\in\C^\times$;
+    comparing the two composite boundaries of $(O_gO_h)\cdot A_x$ on a
+    nonvanishing word shows that the two $L$-symbols differ by the
+    coboundary of $\gamma^{-1}$, which combines with pointwise blocking
+    invariance to give the final claim.
+\end{proof}
+
+\begin{theorem}[Simultaneous common blocking of fusion and action reductions]
+    \label{thm:mpug_simultaneous_common_blocking}
+    \lean{MPOTensor.GroupFamily.jointCommonBufferLength,
+        MPOTensor.GroupFamily.jointCommonBufferLength_pos,
+        MPOTensor.GroupFamily.IsRepresentation.block_jointCommonBufferLength,
+        MPOTensor.GroupFamily.IsRepresentation.exists_simultaneous_common_blocking}
+    \leanok
+    \uses{def:mpug_group_representation,def:mpug_pair_reductions_block,def:mpug_action_buffer,thm:mpug_common_blocking_one_site,lem:mpug_action_common_blocking,lem:mpug_action_blocking_invariance}
+    Let $G$ be a finite group, let $\{\mathcal U_g\}_{g\in G}$ be a simple
+    injective matrix product unitary representation, and let $G$ act
+    transitively on a set $\mathsf X$ indexing injective matrix product state
+    tensors $\{A_x\}_{x\in\mathsf X}$ of positive, possibly block-dependent
+    bond dimensions $D_x$ satisfying the positive-length periodic action law
+    $O_N(\mathcal U_g)\ket{V^{(N)}(A_x)}=\ket{V^{(N)}(A_{gx})}$ for all
+    $g\in G$, $x\in\mathsf X$, and $N\ge 1$.
+    There exist one positive blocking length $L>0$, fusion reductions
+    $(V_{g,h},W_{g,h})$, and action reductions $(V_{g,x},W_{g,x})$ such that:
+    \begin{enumerate}
+        \item $\{\mathcal U_g^{[L]}\}_{g\in G}$ is again a simple injective
+              matrix product unitary representation, every $A_x^{[L]}$ is
+              injective, and the positive-length periodic action law holds on
+              the $L$-site blocked tensors;
+        \item both the blocked fusion reductions and the blocked action
+              reductions simultaneously satisfy the all-word interior
+              identities and the one-site exterior buffer identities
+              (\ref{eq:mpug_common_blocking_one_site}) and
+              (\ref{eq:mpug_action_exterior});
+        \item blocking preserves the anomaly three-cocycle $\omega$, the
+              anomaly class in $H^3(G,\C^\times)$, the permuted-block
+              $L$-symbols on the transported reductions, and the action-gauge
+              class of the $L$-symbols for every choice of blocked action
+              tensors.
+    \end{enumerate}
+    As recorded in \cite{gap:mgsc18_nilpotency_length_one_terminology}, the
+    one-site exterior buffer identity captures the blocking step of
+    \cite[lines~1498 and~1870]{FrancoRubio2025MPUGauging} without asserting
+    that blocked residual letters vanish.
+    % Source anchor: arXiv:2502.20257, lines 1403--1924; arXiv:2203.12563, line 1064.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:mpug_pair_reductions_exist,thm:mpug_permuted_block_l_symbol_spec,thm:mpug_common_blocking_representation,thm:mpug_common_blocking_one_site,lem:mpug_action_blocking,lem:mpug_action_common_blocking,lem:mpug_action_blocking_invariance}
+    Transitivity with finite $G$ makes $\mathsf X$ finite. Select fusion
+    reductions by Lemma~\ref{thm:mpug_pair_reductions_exist} and action
+    reductions by Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec}, and set
+    \begin{align}
+        L & =\max(L_{\mathrm{fus}},L_{\mathrm{act}}),
+        \label{eq:mpug_joint_common_blocking_length}
+    \end{align}
+    where $L_{\mathrm{fus}}$ and $L_{\mathrm{act}}$ are the common buffer
+    lengths of Definition~\ref{def:mpug_pair_reductions_block} and
+    Definition~\ref{def:mpug_action_buffer}. Then $L>0$ bounds every fusion
+    and action residual nilpotency length by $L+1$, so
+    Lemma~\ref{thm:mpug_common_blocking_one_site} and
+    Lemma~\ref{lem:mpug_action_common_blocking} simultaneously give one-site
+    exterior buffers for both families, while
+    Lemma~\ref{thm:mpug_common_blocking_representation} and
+    Lemma~\ref{lem:mpug_action_blocking} preserve the representation,
+    injectivity, and periodic action law.
+    Lemma~\ref{lem:mpug_action_blocking_invariance} gives the preservation of
+    $\omega$, the anomaly class, the $L$-symbols, and the action-gauge class.
+\end{proof}
+
+\begin{lemma}[Basepoint-conjugacy transport on stabilizer cohomology and torsors]
+    \label{lem:mpug_basepoint_conjugacy_torsor}
+    \lean{MPOTensor.GroupFamily.basepointH2Equiv,
+        MPOTensor.GroupFamily.basepointH2Equiv_H2π,
+        MPOTensor.GroupFamily.inducedLSymbol_comap_basepoint_sub_mem_coboundaries₂,
+        MPOTensor.GroupFamily.solutionAddAction_basepointH2Equiv,
+        MPOTensor.GroupFamily.h2EquivSolutionClasses_basepointH2Equiv,
+        MPOTensor.GroupFamily.h2EquivSolutionClasses_eq_of_representatives}
+    \leanok
+    \uses{def:mpug_h2_pullback,thm:mpug_stabilizer_cocycle_l_symbol,thm:mpug_stabilizer_torsor}
+    Let $G$ act on $\mathsf X$, let $x_0\in\mathsf X$ and $g\in G$, and put
+    $H_0=\operatorname{Stab}_G(x_0)$ and $H_1=\operatorname{Stab}_G(gx_0)$.
+    Pullback along the conjugation isomorphism $h'\mapsto g^{-1}h'g$ from
+    $H_1$ to $H_0$ defines a group isomorphism
+    \begin{align}
+        \Phi_{g,x_0}\colon H^2(H_0,\C^\times)
+         & \xrightarrow{\;\sim\;}H^2(H_1,\C^\times)
+        \label{eq:mpug_basepoint_h2_equiv}
+    \end{align}
+    sending $[\psi]$ to $[(a',b')\mapsto\psi(g^{-1}a'g,g^{-1}b'g)]$.
+    For any normalized representatives $K_0$ at $x_0$ and $K_1$ at $gx_0$,
+    the induced $L$-symbols $L_{K_1}[\psi\circ\operatorname{Ad}_{g^{-1}}]$
+    and $L_{K_0}[\psi]$ differ by a permutation $2$-coboundary. Consequently,
+    for every scalar $3$-cochain $\omega$, every action-gauge class $c$ of
+    solutions to $d^2F=\operatorname{const}(\omega)$, and every
+    $a\in H^2(H_0,\C^\times)$, the $H^2$-torsor actions and bijections of
+    Lemma~\ref{thm:mpug_stabilizer_torsor} satisfy
+    \begin{align}
+        \Phi_{g,x_0}(a)+_{K_1}c & =a+_{K_0}c,
+        \label{eq:mpug_basepoint_torsor_transport}
+    \end{align}
+    and at fixed basepoint $x_0$ the torsor bijection does not depend on the
+    choice of coset representatives $K_0$.
+    % Source anchor: arXiv:2203.12563, Section 4.1, lines 731--761.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpug_h2_pullback,thm:mpug_h2_pullback_preserves,thm:mpug_stabilizer_cocycle_l_symbol,thm:mpug_stabilizer_torsor}
+    Functoriality of group cohomology along the mutually inverse conjugation
+    isomorphisms between $H_0$ and $H_1$ yields the isomorphism
+    (\ref{eq:mpug_basepoint_h2_equiv}). By
+    Lemma~\ref{thm:mpug_stabilizer_torsor}, the cocycle $R=L_{K_0}[\psi]$
+    differs by a coboundary from $L_{K_1}[\psi_1]$, where
+    $\psi_1(a',b')=R^{gx_0}_{a',b'}=\psi(u\,g^{-1}a'g\,u^{-1},u\,g^{-1}b'g\,u^{-1})$
+    with $u=k_{gx_0}^{-1}g\in H_0$. For any $2$-cocycle $\psi$ on $H_0$ and
+    any $u\in H_0$, inner conjugation by $u$ changes $\psi$ by the coboundary
+    of $a\mapsto\psi(e,e)\psi(u^{-1},u)/(\psi(u,a)\psi(ua,u^{-1}))$, as
+    follows from four instances of the $2$-cocycle equation. Pulling back
+    along $h'\mapsto g^{-1}h'g$ and applying
+    Lemma~\ref{thm:mpug_stabilizer_cocycle_l_symbol} shows that
+    $L_{K_1}[\psi_1]$ and $L_{K_1}[\psi\circ\operatorname{Ad}_{g^{-1}}]$
+    differ by a coboundary, giving (\ref{eq:mpug_basepoint_torsor_transport}).
+    For two choices of representatives at $x_0$, the basepoint restriction of
+    $L_{K_0}[\psi]$ is $\psi$ itself, so
+    Lemma~\ref{thm:mpug_stabilizer_torsor} identifies the two induced
+    $L$-symbols up to a coboundary.
+\end{proof}
+
+\begin{theorem}[Stabilizer classification and block independence for simple matrix product unitary representations]
+    \label{thm:mpug_simple_mpu_stabilizer_classification}
+    \lean{MPOTensor.GroupFamily.IsRepresentation.exists_fusion_and_action_lSymbol,
+        MPOTensor.GroupFamily.IsRepresentation.map_anomalyClass_stabilizer_eq_zero,
+        MPOTensor.GroupFamily.IsRepresentation.exists_rescale_reconstructedLSymbol,
+        MPOTensor.GroupFamily.IsRepresentation.tensorLSymbolClass,
+        MPOTensor.GroupFamily.IsRepresentation.tensorLSymbolClass_eq_mk,
+        MPOTensor.GroupFamily.IsRepresentation.tensorLSymbolClass_eq_mk_block,
+        MPOTensor.GroupFamily.IsRepresentation.h2EquivSolutionClasses,
+        MPOTensor.GroupFamily.IsRepresentation.h2EquivSolutionClasses_basepoint,
+        MPOTensor.GroupFamily.IsRepresentation.existsUnique_relative_h2_of_permutedBlocks,
+        MPOTensor.GroupFamily.IsRepresentation.exists_stabilizer_u1_form_and_blockIndependent_iff}
+    \leanok
+    \uses{def:mpug_group_representation,thm:mpug_simultaneous_common_blocking,lem:mpug_basepoint_conjugacy_torsor,lem:mpug_permuted_block_l_gauge,lem:mpug_permuted_block_stabilizer_form,lem:mpug_permuted_block_bi_extension,thm:mpug_stabilizer_torsor}
+    Let $\{\mathcal U_g\}_{g\in G}$ be a simple injective matrix product
+    unitary representation acting on injective matrix product state blocks
+    $\{A_x\}_{x\in\mathsf X}$ of positive bond dimensions via the
+    positive-length periodic action law
+    $O_N(\mathcal U_g)\ket{V^{(N)}(A_x)}=\ket{V^{(N)}(A_{gx})}$ for all
+    $N\ge 1$, and fix a basepoint $x_0\in\mathsf X$ with stabilizer
+    $H=\operatorname{Stab}_G(x_0)$.
+    \begin{enumerate}
+        \item Fusion tensors and action tensors exist, their anomaly
+              three-cochain $\omega$ is a $3$-cocycle, their boundary-dressed
+              $L$-symbols satisfy $d^2L=\operatorname{const}(\omega)$, and any
+              two choices of fusion and action tensors are related by the
+              joint scalar gauge law (\ref{eq:mpug_l_gauge}).
+        \item The restriction of the anomaly class in $H^3(G,\C^\times)$ to
+              $H$ vanishes in $H^3(H,\C^\times)$. Given normalized
+              representatives $K$ at $x_0$, rescaling the fusion and action
+              tensors yields a gauge in which $\omega|_{H\times H\times H}=1$
+              and $L$ equals the reconstructed $L$-symbol
+              (\ref{eq:mpug_stabilizer_reconstruction}) for a $2$-cocycle
+              $\psi$ on $H$.
+        \item For fixed fusion tensors, the action-gauge class $[L_{\mathrm{ten}}]$
+              of the tensor-derived $L$-symbols is independent of the choice
+              of action tensors and invariant under positive physical
+              blocking. When the action is transitive, $[L_{\mathrm{ten}}]$
+              anchors a bijection from $H^2(H,\C^\times)$ onto all
+              action-gauge classes of $L$-symbols compatible with $\omega$
+              that intertwines $\Phi_{g,x_0}$ under basepoint change
+              $x_0\mapsto gx_0$; any two permuted-block realizations of
+              $\{\mathcal U_g\}_{g\in G}$ on $\mathsf X$ are separated by a
+              unique class in $H^2(H,\C^\times)$.
+        \item Suppose in addition that $G$ is finite, the action is
+              transitive, and the anomaly class in $H^3(G,\C^\times)$
+              vanishes. Then there exist fusion tensors, action tensors, and a
+              $U(1)$-valued $2$-cocycle $\psi$ on $H$ such that $\omega=1$,
+              $L=L_K[\psi]$ with the corrected transition elements
+              (\ref{eq:mpug_stabilizer_h2})--(\ref{eq:mpug_stabilizer_h1}),
+              $L$ is block independent after a joint scalar gauge if and only
+              if $[\psi]\in H^2(H,U(1))$ lies in the image of restriction from
+              $H^2(G,U(1))$, every basepoint change $x_0\mapsto gx_0$ is
+              realized on the conjugated cocycle by rescaling the action
+              tensors, and one positive common blocking length $L_0>0$ gives
+              both blocked families one-site exterior buffers while preserving
+              $\omega=1$ and $L=L_K[\psi]$.
+    \end{enumerate}
+    These statements give the simple-MPU reduction-to-action-tensor and
+    stabilizer classification of
+    \cite[lines~1403--1931 and~7028--7064]{FrancoRubio2025MPUGauging} and
+    \cite[Section~4.1, lines~731--761]{GarreRubio2023MPOSym}
+    (see~\cite{gap:fbc25_mpu_action_stabilizer_source_audit}), using the
+    boundary-dressed comparison scalars of
+    \cite{gap:fbc25_boundary_dressed_l_symbols}, the one-site exterior
+    buffer reading of \cite{gap:mgsc18_nilpotency_length_one_terminology},
+    the transition index correction of
+    \cite{gap:fbc25_stabilizer_transition_index_typo}, and the
+    stabilizer-trivial fusion gauge of \cite{gap:glm23_eq20_fusion_gauge}
+    for (\ref{eq:mpug_stabilizer_reconstruction}).
+    % Resolves docs/paper-gaps/fbc25_mpu_action_stabilizer_source_audit.tex.
+    % Source anchor: arXiv:2502.20257, lines 1403--1931 and 7028--7064;
+    %   arXiv:2203.12563, Section 4.1, lines 731--761, and sec:PBC, lines 1064--1129.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:mpug_pair_reductions_exist,thm:mpug_permuted_block_l_symbol_spec,thm:mpug_permuted_block_l_compatibility,lem:mpug_permuted_block_l_gauge,cor:mpug_anomaly_class,thm:mpug_stabilizer_reconstruction,thm:mpug_stabilizer_torsor,lem:mpug_action_blocking_invariance,thm:mpug_simultaneous_common_blocking,lem:mpug_basepoint_conjugacy_torsor,lem:mpug_permuted_block_stabilizer_form,lem:mpug_permuted_block_bi_extension}
+    Injectivity of every $\mathcal U_g$ and $A_x$ implies normality, so
+    Lemma~\ref{thm:mpug_pair_reductions_exist} and
+    Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec} supply fusion and
+    action reductions, while
+    Lemma~\ref{thm:mpug_permuted_block_l_compatibility} and
+    Lemma~\ref{lem:mpug_permuted_block_l_gauge} give compatibility and the
+    gauge law. Restricting compatibility to $H$ trivializes $\omega|_H$ as a
+    $3$-coboundary and hence annihilates the restricted class in
+    $H^3(H,\C^\times)$; Lemma~\ref{thm:mpug_stabilizer_reconstruction}
+    supplies a fusion gauge $\beta$ making $\omega'=d\beta\cdot\omega$ equal
+    to $1$ on $H^3$, and Lemma~\ref{thm:mpug_stabilizer_torsor} together with
+    rescaling of the action tensors yields
+    (\ref{eq:mpug_stabilizer_reconstruction}). Independence of
+    $[L_{\mathrm{ten}}]$ from action-tensor choices and from blocking is
+    Lemma~\ref{lem:mpug_action_blocking_invariance}, while
+    Lemma~\ref{thm:mpug_stabilizer_torsor} and
+    Lemma~\ref{lem:mpug_basepoint_conjugacy_torsor} yield the anchored
+    $H^2(H,\C^\times)$-torsor bijection, its basepoint-conjugacy transport,
+    and the unique relative class between two realizations. In the finite
+    nonanomalous case, Lemma~\ref{lem:mpug_permuted_block_stabilizer_form}
+    produces rescaled tensors with $\omega=1$ and $U(1)$-valued $\psi$,
+    Lemma~\ref{lem:mpug_permuted_block_bi_extension} gives the restriction
+    criterion in $H^2(H,U(1))$,
+    Lemma~\ref{lem:mpug_basepoint_conjugacy_torsor} realizes basepoint
+    conjugacy by action-tensor rescaling, and
+    Theorem~\ref{thm:mpug_simultaneous_common_blocking} supplies the common
+    blocking length $L_0>0$.
+\end{proof}
+
 \subsection{Generalized cocycles of block-dependent cochains}
 
 \begin{definition}[Generalized coboundary and cocycle]
