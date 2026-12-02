@@ -65,3 +65,319 @@
     dimensions are one, the preceding entropy upper bound is zero;
     nonnegativity gives equality.
 \end{proof}
+
+\subsection{Mixed ground-projector area laws and exact Gram-inverse projector}%
+\label{subsec:peps_mixed_ground_projector_area_law}
+
+\begin{definition}[Fixed-marginal max-information and bipartite mutual information]%
+    \label{def:peps_bipartite_information}
+    \lean{TNLean.PEPS.fixedMarginalMaxInformation,
+        TNLean.PEPS.bipartiteMutualInformation}
+    \leanok
+    Let $A$ and $B$ be finite sets, and let $\rho$ be a linear operator
+    on $\C^{A\times B}$ with marginals $\rho_A=\Tr_B(\rho)$ and
+    $\rho_B=\Tr_A(\rho)$. The fixed-marginal max-information of $\rho$
+    in bits is
+    \begin{align}
+        I_{\max}(A:B)_\rho
+         & =\inf\bigl\{\log_2\re\Tr(Y_B)
+        : Y_B\ge0,\;\rho\le\rho_A\otimes Y_B\bigr\}.
+        \notag
+    \end{align}
+    When $\rho$ is Hermitian, the quantum mutual information of $\rho$
+    in nats is (\cite[Chapter~8]{Wolf2012Quantum})
+    \begin{align}
+        I(A:B)_\rho
+         & =S(\rho_A)+S(\rho_B)-S(\rho).
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Weyl-twirl domination and bipartite correlation bounds]%
+    \label{thm:peps_weyl_twirl_correlation_bounds}
+    \lean{TNLean.PEPS.exists_posSemidef_le_partialTraceRight_kronecker,
+        TNLean.PEPS.fixedMarginalMaxInformation_bounds,
+        TNLean.PEPS.bipartiteMutualInformation_bounds}
+    \leanok
+    \uses{def:peps_bipartite_information}
+    Let $\rho\ge0$ be a positive semidefinite operator on
+    $\C^{A\times B}$ with left marginal rank $s=\rank(\rho_A)$.
+    \begin{enumerate}
+        \item There exists a positive semidefinite operator $Y_B$ on
+              $\C^B$ satisfying $\rho\le\rho_A\otimes Y_B$ and
+              $\Tr(Y_B)=s^2$.
+        \item If $\Tr(\rho)=1$, then
+              \begin{align}
+                  0 & \le I_{\max}(A:B)_\rho\le2\log_2 s,
+                  \label{eq:peps_imax_rank_bound}              \\
+                  0 & \le I(A:B)_\rho\le2 S(\rho_A)\le2\log s.
+                  \label{eq:peps_mi_rank_bound}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    If $s=0$, then $\rho_A=0$, so $\Tr(\rho)=\Tr(\rho_A)=0$ forces
+    $\rho=0$ and $Y_B=0$ satisfies the claim. Assume $s>0$, let $P$
+    be the orthogonal support projector of $\rho_A$, let
+    $K=\rho_A^{-1/2}$ be its pseudoinverse square root on
+    $\supp(\rho_A)$, and choose an isometry $V:\C^s\to\C^A$ with
+    $V^\dagger V=\Id_s$ and $VV^\dagger=P$. Set
+    $X=(K\otimes\Id_B)\rho(K\otimes\Id_B)$ and
+    $X_c=(V^\dagger\otimes\Id_B)X(V\otimes\Id_B)\ge0$. Averaging
+    $X_c$ over the $s^2$ discrete Weyl unitaries on $\C^s$ yields
+    $s^{-1}\Id_s\otimes\Tr_1(X_c)$; discarding the $s^2-1$
+    non-identity positive summands gives
+    $X_c\le s\,\Id_s\otimes\Tr_1(X_c)$. Putting
+    $Y_B=s\Tr_1(X_c)\ge0$ and conjugating by
+    $\rho_A^{1/2}V\otimes\Id_B$, marginal support absorption
+    $(P\otimes\Id_B)\rho(P\otimes\Id_B)=\rho$ recovers
+    $\rho\le\rho_A\otimes Y_B$. Since $\Tr_B(X)=P$, we also have
+    $\Tr(Y_B)=s\Tr(X_c)=s\Tr(X)=s\Tr(P)=s^2$.
+
+    When $\Tr(\rho)=1$, every positive semidefinite $Z_B$ with
+    $\rho\le\rho_A\otimes Z_B$ satisfies
+    $1=\Tr(\rho)\le\Tr(\rho_A)\Tr(Z_B)=\Tr(Z_B)$, so
+    $\log_2\re\Tr(Z_B)\ge0$, while $Y_B$ gives the upper bound
+    $\log_2(s^2)=2\log_2 s$ in (\ref{eq:peps_imax_rank_bound}).
+    Subadditivity and the Araki--Lieb triangle inequality yield
+    $0\le I(A:B)_\rho\le2 S(\rho_A)$, and $S(\rho_A)\le\log s$
+    completes (\ref{eq:peps_mi_rank_bound}).
+\end{proof}
+
+\begin{definition}[Normalized subspace projector and regional cut operator]%
+    \label{def:peps_normalized_subspace_projector}
+    \lean{TNLean.PEPS.normalizedSubspaceProjector,
+        TNLean.PEPS.regionCutMatrix}
+    \leanok
+    \uses{def:peps_region_reduced_density}
+    For a subspace $S\subseteq\C^\iota$ with orthogonal projector
+    $P_S$, its normalized subspace projector is
+    $\rho_S=(\dim S)^{-1}P_S$. For a finite site set $V$ with local
+    physical dimension $d$ and a region $R\subseteq V$, the regional
+    cut operator $\rho^{(R)}$ of a global operator $\rho$ on
+    $(\C^d)^V$ is the bipartite matrix obtained by reindexing both
+    row and column configurations across the partition $R:R^c$
+    (\cite[Section~IV.C.1]{Cirac2021Matrix}).
+\end{definition}
+
+\begin{lemma}[Reduced support of a subspace projector]%
+    \label{lem:peps_subspace_projector_reduced_support}
+    \lean{TNLean.PEPS.normalizedSubspaceProjector_properties,
+        TNLean.PEPS.range_partialTraceRight_coordinateRangeProjector_eq_iSup_mem,
+        TNLean.PEPS.range_partialTraceRight_coordinateRangeProjector_eq_iSup_span}
+    \leanok
+    \uses{def:peps_normalized_subspace_projector}
+    \begin{enumerate}
+        \item For every nonzero subspace $S\subseteq\C^\iota$, the
+              operator $\rho_S=(\dim S)^{-1}P_S$ is positive
+              semidefinite of trace one with $\ran(\rho_S)=S$.
+        \item For any subspace $S\subseteq\C^{A\times B}$, writing
+              $M_\phi:\C^B\to\C^A$ for the bipartite coefficient
+              matrix of $\phi\in\C^{A\times B}$,
+              \begin{align}
+                  \ran\bigl(\Tr_B(P_S)\bigr)
+                   & =\sum_{\phi\in S}\ran(M_\phi).
+                  \notag
+              \end{align}
+        \item If $S=\spn\{\psi_i : i\in\kappa\}$ for a finite family
+              $\{\psi_i\}_{i\in\kappa}\subset\C^{A\times B}$, then
+              $\ran(\Tr_B(P_S))=\sum_{i\in\kappa}\ran(M_{\psi_i})$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    Since $P_S$ is an orthogonal projector onto $S$, it is positive
+    semidefinite with $\Tr(P_S)=\rank(P_S)=\dim S>0$, so
+    $\rho_S=(\dim S)^{-1}P_S$ is positive semidefinite of trace one
+    and retains range $S$. For~(2), pick an isometric matrix
+    $Z:\C^k\to\C^{A\times B}$ with $Z^\dagger Z=\Id_k$ and
+    $ZZ^\dagger=P_S$, whose columns $z_j$ form an orthonormal basis
+    of $S$. Then
+    $\Tr_B(P_S)=\sum_{j=1}^k\Tr_B(\ketbra{z_j}{z_j})$. The range of
+    a finite sum of positive semidefinite operators equals the sum of
+    their ranges, and
+    $\ran(\Tr_B(\ketbra{\phi}{\phi}))=\ran(M_\phi M_\phi^\dagger)=\ran(M_\phi)$,
+    giving $\ran(\Tr_B(P_S))=\sum_{j=1}^k\ran(M_{z_j})$. Because
+    each $z_j$ lies in $S$ and every $\phi\in S$ satisfies
+    $\phi=ZZ^\dagger\phi=\sum_{j=1}^k(Z^\dagger\phi)_j z_j$, the
+    linear dependence of $M_\phi$ on $\phi$ equates this sum with
+    $\sum_{\phi\in S}\ran(M_\phi)$. Expanding every $\phi\in S$ in
+    the spanning family $\{\psi_i\}$ gives~(3).
+\end{proof}
+
+\begin{theorem}[Mixed area law and coherent-superposition bound from a finite PEPS spanning family]%
+    \label{thm:peps_spanning_family_mixed_area_law}
+    \lean{TNLean.PEPS.range_partialTraceRight_regionCut_normalizedSubspaceProjector_eq_iSup,
+        TNLean.PEPS.rank_partialTraceRight_regionCut_normalizedSubspaceProjector_le,
+        TNLean.PEPS.mixedAreaLaw_of_pepsSpanningFamily,
+        TNLean.PEPS.entropy_coherentSuperposition_le_of_pepsSpanningFamily}
+    \leanok
+    \uses{def:peps_bipartite_information,def:peps_normalized_subspace_projector,def:peps_region_reduced_density}
+    Let $\{A_i\}_{i\in\kappa}$ be a finite family of PEPS on a finite
+    graph $\Gamma=(V,E)$ with edge bond dimensions satisfying
+    $D_e(A_i)\le D_e$ for all $i\in\kappa$ and $e\in E$. Assume
+    $S=\spn\{\ket{\psi_i}:i\in\kappa\}\ne0$, let $R\subseteq V$ be
+    any region, and put $\rho=\rho_S^{(R)}$.
+    \begin{enumerate}
+        \item The reduced state $\rho_R=\Tr_{R^c}(\rho)$ satisfies
+              $\ran(\rho_R)=\sum_{i\in\kappa}\ran(\rho_{A_i,R})$ and
+              \begin{align}
+                  \rank(\rho_R)
+                   & \le|\kappa|\prod_{e\in\partial R}D_e.
+                  \label{eq:peps_spanning_family_rank}
+              \end{align}
+        \item The mixed ground-projector state $\rho$ satisfies
+              \begin{align}
+                  0 & \le I_{\max}(R:R^c)_\rho
+                  \le2\log_2|\kappa|
+                  +2\sum_{e\in\partial R}\log_2 D_e,
+                  \label{eq:peps_spanning_family_imax} \\
+                  0 & \le I(R:R^c)_\rho
+                  \le2\log|\kappa|
+                  +2\sum_{e\in\partial R}\log D_e.
+                  \label{eq:peps_spanning_family_mi}
+              \end{align}
+        \item Every nonzero coherent superposition $\psi\in S$ has
+              normalized reduced density $\widehat\rho_{\psi,R}$
+              satisfying
+              \begin{align}
+                  0 & \le S(\widehat\rho_{\psi,R})
+                  \le\log|\kappa|+\sum_{e\in\partial R}\log D_e,
+                  \notag                           \\
+                  \frac{S(\widehat\rho_{\psi,R})}{\log2}
+                    & \le\log_2|\kappa|
+                  +\sum_{e\in\partial R}\log_2 D_e.
+                  \notag
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_region_boundary_entanglement_bound,thm:peps_weyl_twirl_correlation_bounds,lem:peps_subspace_projector_reduced_support}
+    Reindexing $P_S$ across $R:R^c$ yields the orthogonal projector
+    onto the reindexed span of $\{\ket{\psi_i}\}$, and positive
+    scaling by $(\dim S)^{-1}$ preserves the reduced-density range.
+    Lemma~\ref{lem:peps_subspace_projector_reduced_support} therefore
+    gives $\ran(\rho_R)=\sum_{i\in\kappa}\ran(M_{\psi_i})$, and each
+    cut-matrix range coincides with $\ran(\rho_{A_i,R})$. By
+    subadditivity of subspace dimension and
+    Lemma~\ref{thm:peps_region_boundary_entanglement_bound}, each
+    summand has dimension at most $\prod_{e\in\partial R}D_e$,
+    proving~(\ref{eq:peps_spanning_family_rank}). Because $S\ne0$,
+    some $\ket{\psi_i}$ is nonzero, so $|\kappa|>0$ and every
+    $D_e>0$ by Lemma~\ref{thm:peps_region_boundary_entanglement_bound}.
+    Taking logarithms in~(\ref{eq:peps_spanning_family_rank}) and
+    combining with Theorem~\ref{thm:peps_weyl_twirl_correlation_bounds}
+    establishes~(\ref{eq:peps_spanning_family_imax})
+    and~(\ref{eq:peps_spanning_family_mi}). For any nonzero
+    $\psi=\sum_i c_i\ket{\psi_i}\in S$, linearity of the cut matrix
+    gives $\ran(\widehat\rho_{\psi,R})\subseteq\sum_i\ran(\rho_{A_i,R})$,
+    so $\rank(\widehat\rho_{\psi,R})\le|\kappa|\prod_{e\in\partial R}D_e$,
+    and $S(\widehat\rho_{\psi,R})\le\log\rank(\widehat\rho_{\psi,R})$
+    yields both entropy bounds.
+\end{proof}
+
+\begin{theorem}[Degeneracy-free mixed area law on regular torus strict interior rectangles]%
+    \label{thm:peps_regular_torus_mixed_projector_area_law}
+    \lean{TNLean.PEPS.IsGInjective.mixedAreaLaw_torusParentProjector_interior_rectangle}
+    \leanok
+    \uses{def:peps_g_injective,def:peps_region_ground_space,def:peps_region_parent_interaction,def:peps_bipartite_information,def:peps_normalized_subspace_projector}
+    Let $A$ be a native four-leg regular $G$-injective tensor on a
+    square torus of periods $W,H\ge3$, let
+    $H=\sum_v(P_v\otimes\Id_{R_v^c})$ be any positive plaquette
+    parent Hamiltonian with $\ker P_v=\mc G_{R_v}$, and let $R$ be a
+    positive strict interior rectangle of side lengths $w,h$ (with
+    positive starting coordinates and ending coordinates strictly
+    below $W$ and $H$). Writing $\rho=\rho_{\ker H}^{(R)}$ for the
+    cut reindexing of $(\dim\ker H)^{-1}P_{\ker H}$ and
+    $\rho_R=\Tr_{R^c}(\rho)$,
+    \begin{align}
+        \ran(\rho_R) & =\mc G_R,
+                     & \rank(\rho_R)                                   & =|G|^{2w+2h-1},
+        \notag                                                                              \\
+        0            & \le I_{\max}(R:R^c)_\rho\le2(2w+2h-1)\log_2|G|,
+        \notag                                                                              \\
+        0            & \le I(R:R^c)_\rho\le2(2w+2h-1)\log|G|,
+        \notag                                                                              \\
+        0            & \le S(\rho_R)\le(2w+2h-1)\log|G|,
+                     & S_0(\rho_R)                                     & =(2w+2h-1)\log|G|.
+        \notag
+    \end{align}
+    Neither $G$-isometry nor spectral flatness is assumed. This
+    combines the ground-space classification of
+    \cite[Theorems~5.7 and~5.9]{Schuch2010PEPS} with the interior
+    support and boundary count of
+    \cite[Theorem~5.5 and Corollary~6.10]{Schuch2010PEPS}. The
+    regular-representation, period, and strict-interior-rectangle
+    restrictions are recorded in
+    \cite{gap:rmp_peps_quantum_double_g_isometry}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_regular_torus_parent_ground_space,thm:peps_regular_torus_sector_interior_support,thm:peps_torus_rectangle_cut_connectivity,lem:peps_torus_rectangle_boundary_card,thm:peps_regular_region_dimension,lem:peps_subspace_projector_reduced_support,thm:peps_weyl_twirl_correlation_bounds}
+    By Lemma~\ref{thm:peps_regular_torus_parent_ground_space},
+    $\ker H$ is the span of the commuting torus closures and has
+    positive dimension because the pair $(1,1)$ commutes. By
+    Lemma~\ref{thm:peps_regular_torus_sector_interior_support}, every
+    nonzero vector in $\ker H$ has cut-matrix range equal to
+    $\mc G_R$. Applying
+    Lemma~\ref{lem:peps_subspace_projector_reduced_support} to the
+    cut reindexing of $\rho_{\ker H}$ therefore gives
+    $\ran(\rho_R)=\mc G_R$. Since $R$ is connected with
+    $|\partial R|=2w+2h$ crossing bonds by
+    Lemmas~\ref{thm:peps_torus_rectangle_cut_connectivity}
+    and~\ref{lem:peps_torus_rectangle_boundary_card},
+    Lemma~\ref{thm:peps_regular_region_dimension} gives
+    $\rank(\rho_R)=\dim\mc G_R=|G|^{2w+2h-1}$. By
+    Lemma~\ref{lem:peps_subspace_projector_reduced_support}, $\rho$
+    is positive semidefinite of trace one, so
+    Theorem~\ref{thm:peps_weyl_twirl_correlation_bounds} yields the
+    max-information and mutual-information bounds, and
+    $0\le S(\rho_R)\le\log\rank(\rho_R)=S_0(\rho_R)$ gives the
+    entropy relations.
+\end{proof}
+
+\begin{theorem}[Exact Gram-inverse projector and outer-product expansion]%
+    \label{thm:peps_gram_inverse_projector}
+    \lean{TNLean.PEPS.gramMatrix_posDef_of_linearIndependent,
+        TNLean.PEPS.coordinateRangeProjector_eq_mul_inv_gram_mul_conjTranspose,
+        TNLean.PEPS.normalizedSubspaceProjector_eq_sum_inv_gram_vecMulVec,
+        TNLean.PEPS.normalizedSubspaceProjector_pepsBasis_eq_sum_inv_gram}
+    \leanok
+    \uses{def:peps_normalized_subspace_projector}
+    Let $\{\psi_i\}_{i\in\kappa}$ be a linearly independent finite
+    family of vectors in $\C^\alpha$ with column matrix
+    $V_{x,i}=\psi_i(x)$ and span $S=\spn\{\psi_i:i\in\kappa\}$.
+    \begin{enumerate}
+        \item The Gram matrix $G_0=V^\dagger V$ is positive definite.
+        \item The orthogonal projector onto $S$ satisfies
+              $P_S=V G_0^{-1}V^\dagger$.
+        \item The normalized subspace projector admits the
+              outer-product expansion
+              \begin{align}
+                  \rho_S
+                   & =\frac{1}{|\kappa|}\sum_{i,j\in\kappa}
+                  (G_0^{-1})_{ij}\ketbra{\psi_i}{\psi_j}.
+                  \notag
+              \end{align}
+    \end{enumerate}
+    In particular, both identities hold for any linearly independent
+    finite-graph PEPS basis $\{A_i\}_{i\in\kappa}$.
+\end{theorem}
+
+\begin{proof}\leanok
+    For any nonzero $c\in\C^\kappa$, linear independence implies
+    $Vc\ne0$, so
+    $\braket{c}{V^\dagger V c}=\braket{Vc}{Vc}>0$, proving $G_0>0$
+    and invertibility of $G_0$. Set $Q=V G_0^{-1}V^\dagger$. Then
+    $QV=V(G_0^{-1}G_0)=V$, hence $Q^2=(QV)G_0^{-1}V^\dagger=Q$, and
+    Hermiticity of $G_0$ implies $Q^\dagger=Q$; thus $Q$ is an
+    orthogonal projector. Its range is contained in $\ran(V)=S$, and
+    $QV=V$ gives the reverse inclusion, so $Q=P_S$. Expanding matrix
+    multiplication entrywise yields
+    $(V G_0^{-1}V^\dagger)_{x,y}=\sum_{i,j}(G_0^{-1})_{ij}\psi_i(x)\overline{\psi_j(y)}$,
+    and dividing by $\dim S=|\kappa|$ proves~(3). Specializing to
+    the physical state vectors of a linearly independent PEPS basis
+    gives the final statement.
+\end{proof}
