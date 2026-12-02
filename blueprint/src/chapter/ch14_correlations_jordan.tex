@@ -9,7 +9,8 @@ the following all-separation expansions restore.
 
 \begin{lemma}[Exact binomial expansion of physical correlations]
     \label{thm:physical_correlator_binomial}
-    \lean{MPSTensor.physicalConnectedCorrelator_exists_binomial_expansion}
+    \lean{MPSTensor.transfer_pairing_pow_binomial,
+        MPSTensor.physicalConnectedCorrelator_exists_binomial_expansion}
     \leanok
     \uses{def:physical_connected_correlator}
     Let $T=\E_A-P$ be the complementary transfer map used in the centered
@@ -39,7 +40,8 @@ the following all-separation expansions restore.
 
 \begin{lemma}[Nonzero exponentials and the nilpotent transient]
     \label{thm:physical_correlator_jordan_transient}
-    \lean{MPSTensor.physicalConnectedCorrelator_exists_jordan_expansion}
+    \lean{MPSTensor.correlation_binomial_to_polynomial,
+        MPSTensor.physicalConnectedCorrelator_exists_jordan_expansion}
     \leanok
     \uses{def:physical_connected_correlator}
     The same correlator has the all-separation form
@@ -303,7 +305,7 @@ remaining eigenvalues satisfy $|\mu|<1$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:left_right_correlator_sub_proj_pow}
+    \uses{lem:left_right_correlator_sub_proj_pow,thm:physical_correlator_binomial}
     Set $P=P_{\ell,\rho}$ and $Z=\Phi_Y(\rho)-P(\Phi_Y(\rho))$. Since
     $P(Z)=0$, the identification of $P$ with the spectral projection along
     $W=\bigoplus_{\mu\neq 1} G_\mu(\E_A)$ gives $Z\in W$, so
@@ -339,7 +341,7 @@ remaining eigenvalues satisfy $|\mu|<1$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:simple_dominant_correlator_binomial}
+    \uses{lem:simple_dominant_correlator_binomial,thm:physical_correlator_jordan_transient}
     Starting from (\ref{eq:corr_simple_binomial}), separate the $\mu=0$ term
     into $t(n)=\sum_{j=0}^{k_0(\E_A)-1}\binom nj 0^{\max(n-j,0)}c_{0j}$ (when
     $0\in S$, and $t(n)=0$ otherwise). For $n\ge k_0(\E_A)$, every $j<k_0(\E_A)$

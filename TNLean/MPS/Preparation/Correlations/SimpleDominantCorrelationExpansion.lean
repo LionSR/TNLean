@@ -313,29 +313,6 @@ theorem spectralRadius_sub_leftRightFixedPointProj_lt_one (A : MPSTensor d D)
       (hasEigenvalue_and_maxGenEigenspaceIndex_sub_leftRightFixedPointProj
         A hSimple hDom hLeft hRight hPair hμ0 hμ).2.1
 
-private theorem linearMap_pow_binomial_of_nilpotent (E : EndMat D) (F : CMat D →ₗ[ℂ] ℂ)
-    {μ : ℂ} {v : CMat D} {k : ℕ} (hv : ((E - μ • 1) ^ k) v = 0) (n : ℕ) :
-    F ((E ^ n) v) = ∑ j ∈ Finset.range k,
-      (n.choose j : ℂ) * μ ^ (n - j) * F (((E - μ • 1) ^ j) v) := by
-  classical
-  let N := E - μ • 1; have hcomm : Commute N (μ • 1) := (Algebra.commutes μ N).symm
-  have hbin : F ((E ^ n) v) = ∑ j ∈ Finset.range (n + 1),
-      (n.choose j : ℂ) * μ ^ (n - j) * F ((N ^ j) v) := by
-    conv_lhs => rw [show E = N + μ • 1 by simp [N], hcomm.add_pow n]
-    simp only [LinearMap.sum_apply, map_sum, Module.End.mul_apply, Module.End.natCast_apply,
-      smul_pow, one_pow, LinearMap.smul_apply, Module.End.one_apply, map_smul, map_nsmul]
-    exact Finset.sum_congr rfl fun j _ => by simp only [smul_eq_mul, nsmul_eq_mul]; ring
-  rw [hbin]; rcases le_total k (n + 1) with hk | hk
-  · exact (Finset.sum_subset (Finset.range_mono hk) fun j _ hj => by
-      change (n.choose j : ℂ) * μ ^ (n - j) * F ((N ^ j) v) = 0
-      rw [Module.End.pow_map_zero_of_le (by simpa only [Finset.mem_range, not_lt] using hj) hv,
-        map_zero, mul_zero]).symm
-  · exact Finset.sum_subset (Finset.range_mono hk) fun j _ hj => by
-      simp [Nat.choose_eq_zero_of_lt (by simp only [Finset.mem_range] at hj; omega : n < j)]
-
-private noncomputable def jordanFallbackPoly (μ : ℂ) (c : ℕ → ℂ) (k : ℕ) : Polynomial ℂ :=
-  ∑ j ∈ Finset.range k, ((j.factorial : ℂ)⁻¹ * (μ ^ j)⁻¹ * c j) • descPochhammer ℂ j
-
 /-- Under a unique algebraically simple dominant eigenvalue `1`, every finite-support
 physical connected correlator admits an exact all-separation binomial expansion directly
 over subleading eigenvalues of `Kraus.transferMap A`, with cutoffs `maxGenEigenspaceIndex E μ`.
@@ -389,7 +366,7 @@ theorem physicalLeftRightConnectedCorrelator_exists_binomial_expansion_of_simple
       Finset.sum_image (fun _ _ _ _ h => Subtype.ext h)]
     refine Finset.sum_congr rfl fun ν _ => ?_
     rw [(hTpowW n (le_iSup (fun μ : {μ : ℂ // μ ≠ 1} => E.maxGenEigenspace μ.1) ν (hv ν))).1,
-      linearMap_pow_binomial_of_nilpotent E F (by
+      transfer_pairing_pow_binomial E F (by
         have h := hv ν; rwa [E.maxGenEigenspace_eq, Module.End.mem_genEigenspace_nat] at h)]
     exact Finset.sum_congr rfl fun j _ => by simp only [dite_eq_left_of_eq_true (eq_true ν.2)]
 
@@ -418,37 +395,13 @@ theorem physicalLeftRightConnectedCorrelator_exists_jordan_expansion_of_simple_d
   obtain ⟨s, c, hs, hsum⟩ :=
     physicalLeftRightConnectedCorrelator_exists_binomial_expansion_of_simple_dominant
       A hSimple hDom hLeft hRight hPair L₁ L₂ X Y
-  let t : ℕ → ℂ := fun n => if 0 ∈ s then ∑ j ∈ Finset.range (E.maxGenEigenspaceIndex 0),
-    (n.choose j : ℂ) * (0 : ℂ) ^ (n - j) * c 0 j else 0
-  have ht0 (n : ℕ) (hn : E.maxGenEigenspaceIndex 0 ≤ n) : t n = 0 := by
-    by_cases hz : 0 ∈ s
-    · simpa [t, hz] using Finset.sum_eq_zero fun j hj => by
-        simp [zero_pow (Nat.sub_ne_zero_of_lt ((Finset.mem_range.mp hj).trans_le hn))]
-    · simp [t, hz]
-  refine ⟨s.erase 0, fun μ => jordanFallbackPoly μ (c μ) (E.maxGenEigenspaceIndex μ), t,
-    Finset.notMem_erase _ _, fun μ hμ => hs μ (Finset.mem_of_mem_erase hμ),
-    fun μ _ => (Polynomial.degree_sum_le _ _).trans_lt ((Finset.sup_lt_iff
-      (WithBot.bot_lt_coe _)).2 fun j hj => (Polynomial.degree_smul_le _ _).trans_lt
-      (Polynomial.degree_le_natDegree.trans_lt (by
-        rw [descPochhammer_natDegree]; exact WithBot.coe_lt_coe.mpr (Finset.mem_range.mp hj)))),
-    ht0, fun n hn => ht0 n (le_trans (by
+  obtain ⟨p, t, hdeg, ht0, hpoly⟩ :=
+    correlation_binomial_to_polynomial s c (fun μ => E.maxGenEigenspaceIndex μ)
+  exact ⟨s.erase 0, p, t, Finset.notMem_erase _ _,
+    fun μ hμ => hs μ (Finset.mem_of_mem_erase hμ), hdeg, ht0,
+    fun n hn => ht0 n (le_trans (by
       simpa [Module.finrank_matrix, pow_two] using E.maxUnifEigenspaceIndex_le_finrank 0) hn),
-    fun n => ?_⟩
-  have heval (μ : ℂ) (hμ : μ ∈ s.erase 0) :
-      (jordanFallbackPoly μ (c μ) (E.maxGenEigenspaceIndex μ)).eval (n : ℂ) * μ ^ n =
-        ∑ j ∈ Finset.range (E.maxGenEigenspaceIndex μ), (n.choose j : ℂ) * μ ^ (n - j) * c μ j := by
-    simp only [jordanFallbackPoly, Polynomial.eval_finsetSum, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Polynomial.eval_smul, descPochhammer_eval_eq_descFactorial,
-      Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul, smul_eq_mul]
-    by_cases hj : j ≤ n
-    · rw [show μ ^ n = μ ^ (n - j) * μ ^ j by rw [← pow_add, Nat.sub_add_cancel hj]]
-      field_simp [Finset.ne_of_mem_erase hμ, (Nat.cast_ne_zero.mpr j.factorial_ne_zero : _ ≠ 0)]
-    · simp [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hj)]
-  rw [hsum n, Finset.sum_congr rfl heval]
-  by_cases hz : 0 ∈ s
-  · rw [← Finset.add_sum_erase s _ hz]; simp [t, hz, E]
-  · simp [t, hz, E]
+    fun n => (hsum n).trans (hpoly n)⟩
 
 /-- For any normalized left–right fixed pair `(ℓ, ρ)` and any rate strictly above
 `spectralRadius (E - P)`, every finite-support physical connected correlator decays

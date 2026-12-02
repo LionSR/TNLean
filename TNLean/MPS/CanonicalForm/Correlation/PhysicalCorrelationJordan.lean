@@ -51,7 +51,9 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-private theorem transfer_pairing_pow_binomial {D : ℕ}
+/-- Binomial expansion of `F ((T ^ n) v)` for any linear functional `F` and generalized
+eigenvector `v` annihilated by `(T - μ • 1) ^ k`. -/
+theorem transfer_pairing_pow_binomial {D : ℕ}
     (T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
     (F : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] ℂ)
     {μ : ℂ} {v : Matrix (Fin D) (Fin D) ℂ} {k : ℕ}
@@ -186,7 +188,10 @@ private theorem correlationJordanPolynomial_eval_mul {μ : ℂ} (hμ : μ ≠ 0)
     field_simp [hμ, hjfac]
   · simp [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hj)]
 
-private theorem correlation_binomial_to_polynomial
+/-- Rewrites a finite binomial spectral sum into a zero-eigenvalue finite transient `t`
+(vanishing for `n ≥ k 0`) plus polynomial-weighted nonzero exponentials with
+`deg (p μ) < k μ`. -/
+theorem correlation_binomial_to_polynomial
     (s : Finset ℂ) (c : ℂ → ℕ → ℂ) (k : ℂ → ℕ) :
     ∃ p : ℂ → Polynomial ℂ, ∃ t : ℕ → ℂ,
       (∀ μ ∈ s.erase 0, (p μ).degree < (k μ : WithBot ℕ)) ∧
