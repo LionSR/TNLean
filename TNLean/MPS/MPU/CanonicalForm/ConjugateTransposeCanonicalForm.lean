@@ -46,35 +46,6 @@ the accompanying canonical-form, simplicity, blocking, and MPU-index identities:
 
 open scoped Matrix BigOperators ComplexOrder
 
-section Helpers
-
-private theorem coisometric_map_star {m n : ℕ} {V : Matrix (Fin m) (Fin n) ℂ}
-    (hV : V * Vᴴ = 1) :
-    V.map (starRingEnd ℂ) * (V.map (starRingEnd ℂ))ᴴ = 1 := by
-  have hmap := congrArg (fun M ↦ M.map (starRingEnd ℂ)) hV
-  simpa [Matrix.map_mul,
-    Matrix.conjTranspose_map (starRingEnd ℂ) (by simp [Function.Semiconj])] using hmap
-
-private theorem toTensorFromBlocks_map_star {α : Type*} {r : ℕ} {dim : Fin r → ℕ}
-    (weights : Fin r → ℂ) (blocks : ∀ k, MPTensor α (Fin (dim k))) (i : α) :
-    (MPTensor.toTensorFromBlocks weights blocks i).map (starRingEnd ℂ) =
-      MPTensor.toTensorFromBlocks (fun k ↦ star (weights k))
-        (fun k ↦ MPSTensor.mapStar (blocks k)) i := by
-  simp only [MPTensor.toTensorFromBlocks]
-  rw [show ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv)
-      (Matrix.blockDiagonal' fun k ↦ weights k • blocks k i)).map (starRingEnd ℂ) =
-      (Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv)
-        ((Matrix.blockDiagonal' fun k ↦ weights k • blocks k i).map (starRingEnd ℂ)) by
-    ext β γ
-    rfl]
-  rw [Matrix.blockDiagonal'_map _ _ (by simp)]
-  congr 2
-  funext k
-  ext β γ
-  simp [MPSTensor.mapStar, Matrix.map_apply]
-
-end Helpers
-
 namespace MPOTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ}
@@ -141,13 +112,13 @@ noncomputable def mapStar (data : CanonicalFormIIData A) :
   blocks_normal := fun k ↦ (data.blocks_normal k).mapStar
   total_dim_le := data.total_dim_le
   ambient_coisometry := data.ambient_coisometry.map (starRingEnd ℂ)
-  coisometric := coisometric_map_star data.coisometric
+  coisometric := MPSTensor.coisometric_map_star data.coisometric
   reconstruct := by
     intro i
     have hmap := congrArg (fun M ↦ M.map (starRingEnd ℂ)) (data.reconstruct i)
     rw [Matrix.map_mul, Matrix.map_mul,
       Matrix.conjTranspose_map (starRingEnd ℂ) (by simp [Function.Semiconj]),
-      toTensorFromBlocks_map_star] at hmap
+      MPTensor.toTensorFromBlocks_map_star] at hmap
     exact hmap
   blocks_left_canonical := fun k ↦ (data.blocks_left_canonical k).mapStar
   blocks_fixed_point := by
@@ -204,7 +175,7 @@ noncomputable def mapStarNormalizedFlattening
   blocks_normal := fun k ↦ (data.blocks_normal k).mapStar
   total_dim_le := data.total_dim_le
   ambient_coisometry := data.ambient_coisometry.map (starRingEnd ℂ)
-  coisometric := coisometric_map_star data.coisometric
+  coisometric := MPSTensor.coisometric_map_star data.coisometric
   reconstruct := by
     intro i
     rw [MPOTensor.normalizedFlattening_mapStar]
@@ -381,13 +352,13 @@ noncomputable def MPUCanonicalFormData.mapStar (data : MPUCanonicalFormData A) :
   blocks_canonical := fun k ↦ (data.blocks_canonical k).mapStar
   total_dim_eq := data.total_dim_eq
   ambient_coisometry := data.ambient_coisometry.map (starRingEnd ℂ)
-  coisometric := coisometric_map_star data.coisometric
+  coisometric := MPSTensor.coisometric_map_star data.coisometric
   reconstruct := by
     intro i
     have hmap := congrArg (fun M ↦ M.map (starRingEnd ℂ)) (data.reconstruct i)
     rw [Matrix.map_mul, Matrix.map_mul,
       Matrix.conjTranspose_map (starRingEnd ℂ) (by simp [Function.Semiconj]),
-      toTensorFromBlocks_map_star] at hmap
+      MPTensor.toTensorFromBlocks_map_star] at hmap
     exact hmap
 
 /-- The MPU canonical form is invariant under entrywise complex conjugation.
