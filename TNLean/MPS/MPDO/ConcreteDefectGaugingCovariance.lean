@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 import TNLean.MPS.MPDO.GaugeInvariantSubspace
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Concrete FBC25 defect covariance and state-level gauging from locally orthogonal blocks
@@ -537,15 +538,6 @@ theorem exists_modifiedFusionOperators :
 
 /-! ### Concrete matter defect states and cyclic window factorization -/
 
-private theorem evalWord_ofFn_eq_prod_general {α V : Type*} [Fintype V] [DecidableEq V]
-    (A : MPTensor α V) {N : ℕ} (σ : Fin N → α) :
-    Kraus.evalWord A (List.ofFn σ) = (List.ofFn fun n ↦ A (σ n)).prod := by
-  induction N with
-  | zero => simp only [List.ofFn_zero, Kraus.evalWord_nil, List.prod_nil]
-  | succ n ih =>
-    simp only [List.ofFn_succ, Kraus.evalWord_cons, List.prod_cons]
-    exact congrArg (A (σ 0) * ·) (ih (σ ∘ Fin.succ))
-
 /-- The concrete matter defect state `|Ψ_α⟩` indexed by a gauge-label configuration `α : Fin N → G`,
 given by the periodic trace `Ψ_α(m) = tr(∏_k M(α_k, m_k))` (arXiv:2502.20257, `eq:gauged_tensor_dw`,
 lines 3503--3530 and 4325--4335). -/
@@ -576,7 +568,7 @@ theorem matterDefectState_const_one (N : ℕ) (m : Fin N → Fin d) :
   simp only [S.defectMat_one]
   rw [hprod N (fun k x ↦ S.blocks x (m k)), Matrix.trace_blockDiagonal']
   exact Finset.sum_congr rfl fun x _ ↦ by
-    rw [MPTensor.mpv_eq, MPTensor.coeff_eq, evalWord_ofFn_eq_prod_general]
+    rw [MPTensor.mpv_eq, MPTensor.coeff_eq, MPSTensor.evalWord_ofFn_eq_prod]
 
 private theorem trace_list_ofFn_rotate_split_two {V : Type*} [Fintype V] [DecidableEq V] {N : ℕ}
     (hN : 2 ≤ N) (f : Fin N → Matrix V V ℂ) (j : Fin N) :
@@ -753,7 +745,7 @@ theorem mpv_gaugedTensor_eq_gaugedVector (N : ℕ) :
     (fun σ : Fin N → Fin (Fintype.card (Fin d × G)) ↦ MPTensor.mpv S.gaugedTensor σ) =
       gaugedVector d G (S.matterDefectState N) := by
   funext σ
-  rw [MPTensor.mpv_eq, MPTensor.coeff_eq, evalWord_ofFn_eq_prod_general, gaugedVector_apply,
+  rw [MPTensor.mpv_eq, MPTensor.coeff_eq, MPSTensor.evalWord_ofFn_eq_prod, gaugedVector_apply,
     matterDefectState]
   rfl
 

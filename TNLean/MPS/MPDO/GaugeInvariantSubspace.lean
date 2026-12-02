@@ -32,10 +32,12 @@ following the modified Gauss laws of FBC25 (arXiv:2502.20257, lines
 4325--4335); the question of the size of this subspace (arXiv:2502.20257,
 line 5198) is untouched.
 
-**Scope restriction (abstract defect covariance):** FBC25 derives the local
-support and covariance from locally orthogonal MPS blocks and its modified
-fusion maps. This module assumes those two properties. The remaining
-specialization is documented in
+**Scope restriction (abstract defect covariance):** This module treats the
+abstract invariance step assuming `HasDefectSupport` and
+`HasPrescribedDefectCovariance`. The concrete derivation of both hypotheses
+from locally orthogonal MPS blocks and the modified fusion lemma (FBC25,
+lines 4215--4335) is formalized by `MPOTensor.LocallyOrthogonalDefectSystem`
+in `TNLean/MPS/MPDO/ConcreteDefectGaugingCovariance.lean`, resolving
 `docs/paper-gaps/fbc25_state_level_gauging_covariance.tex`.
 
 Commutativity of the placed projectors on neighbouring windows, a spectral
