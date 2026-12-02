@@ -198,3 +198,178 @@
     When $d=1$ and $\chi(k)\neq 1$, unitarity implies $\chi(k^{-1})\neq 1$, while $\|\Psi_{\mathrm{prep}}\|_2^2=\|\Psi_{\mathrm{init}}(k)\|_2^2>0$ gives $\Psi_{\mathrm{prep}}\neq 0$, so $\chi(k^{-1})\Psi_{\mathrm{prep}}\neq\Psi_{\mathrm{prep}}$.
     When $\sigma$ is faithful and $k\notin Z(G)$, strict positivity of the rejection probability precludes $P_{\mathrm{rej}}\Psi_{\mathrm{final}}=0$.
 \end{proof}
+
+\begin{lemma}[Operator pullback and locality along partial-isometric bond maps]
+    \label{lem:peps_bond_conjugation_transport}
+    \lean{TNLean.PEPS.bondConjugate,
+        TNLean.PEPS.bondConjugate_dotProduct,
+        TNLean.PEPS.bondConjugate_binaryEffect_posSemidef,
+        TNLean.PEPS.bondConjugate_partialIsometry_props,
+        TNLean.PEPS.bondConjugate_piKronecker_place_mulVec_of_mem_range,
+        TNLean.PEPS.bondConjugate_piKronecker_place,
+        TNLean.PEPS.torusSemiRegularBondMap_conjugate_place}
+    \leanok
+    \uses{def:peps_torus_semiregular_bond_map,thm:peps_torus_semiregular_supported_overlap,thm:peps_torus_semiregular_isometric_extension,lem:peps_matching_sector_bond_inclusion,thm:peps_full_multiplicity_bond_map}
+    For a linear bond map $V$ and target operator $O$, define the pulled-back operator $V^\dagger O V$, which preserves every matrix element
+    \begin{align}
+        \bra{\psi}V^\dagger O V\ket{\phi}
+        =\bra{V\psi}O\ket{V\phi}. \label{eq:bond_conjugate_matrix_element}
+    \end{align}
+    If $V$ is a partial isometry with initial projection $V^\dagger V=JJ^\dagger$ for an isometry $J$, then conjugation by $V$ preserves Hermiticity and positive semidefiniteness, contracts the Euclidean operator norm ($\|V^\dagger O V\|\le\|O\|$, and $\|V^\dagger U V\|\le 1$ for unitary $U$), preserves idempotence of pushforward projections $VP V^\dagger$ whenever $V^\dagger V=I$, and pulls any complete positive binary measurement $\{E_1,E_0\}$ back to a complete positive binary measurement $\{V^\dagger E_1 V, I-V^\dagger E_1 V\}$.
+    For a sitewise product map $V=\bigotimes_e m_e$ and a regional operator $O=B_S\otimes I_{S^c}$ on a finite region $S$:
+    \begin{enumerate}
+        \item if $m_e^\dagger m_e=J_eJ_e^\dagger$ with $J_e$ isometric for every $e\notin S$, then $(V^\dagger O V)\ket{\psi}=\bigl(((\bigotimes_{e\in S} m_e)^\dagger B_S (\bigotimes_{e\in S} m_e))\otimes I_{S^c}\bigr)\ket{\psi}$ for every $\ket{\psi}\in\operatorname{ran}(\bigotimes_e J_e)$;
+        \item if $m_e$ is isometric for every $e\notin S$, the same identity holds globally as an operator equality;
+        \item in particular, for the torus semi-regular bond map of Definition~\ref{def:peps_torus_semiregular_bond_map} and every isometric extension $\mathcal{T}$ of Lemma~\ref{thm:peps_torus_semiregular_isometric_extension}, regional operator pullback preserves operator norms, Hermiticity, positivity, unitary contraction, pushforward projections, exact overlaps, and regional locality (\cite{Schuch2010PEPS}, Section~7, lines 2977--3019).
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Adjointness of $V^\dagger$ yields (\ref{eq:bond_conjugate_matrix_element}).
+    From $V^\dagger V=JJ^\dagger$ and $J^\dagger J=I$, submultiplicativity gives $\|V\|^2=\|V^\dagger V\|=\|JJ^\dagger\|\le\|J\|^2\le 1$, hence $\|V^\dagger OV\|\le\|V\|^2\|O\|\le\|O\|$.
+    Completeness $E_1+E_0=I$ gives $I-V^\dagger E_1V=(I-JJ^\dagger)+V^\dagger E_0V\ge 0$ because $I-JJ^\dagger=(I-JJ^\dagger)^\dagger(I-JJ^\dagger)\ge 0$.
+    Splitting the product tensor across the cut $S\sqcup S^c$ factors $V^\dagger(B_S\otimes I_{S^c})V(\bigotimes_e J_e)$ into the $S$-block conjugated by $\bigotimes_{e\in S}m_e$ tensored with $\bigotimes_{e\notin S}(m_e^\dagger m_e J_e)=\bigotimes_{e\notin S}J_e$ because $m_e^\dagger m_e J_e=J_eJ_e^\dagger J_e=J_e$; setting $J_e=I$ yields the global isometric equality, and applying both parts to the matching-sector inclusion and isometric extension of Definition~\ref{def:peps_torus_semiregular_bond_map} gives the torus statement.
+\end{proof}
+
+\begin{theorem}[Arbitrary-multiplicity semi-regular bond transport on finite graphs]
+    \label{thm:peps_semiregular_graph_bond_transport}
+    \lean{TNLean.PEPS.thetaMatrix_sq_mul_eq_blockDiagonal,
+        TNLean.PEPS.exists_semiRegularGraphBondTransport}
+    \leanok
+    \uses{thm:peps_semiregular_matrix_blocks,thm:peps_semiregular_block_fourier,lem:peps_matching_sector_bond_inclusion,thm:peps_full_multiplicity_bond_map,def:peps_theta_weighted_averaging_site,def:peps_graph_weighted_averaging_site,thm:peps_graph_weighted_averaging_coherent}
+    Let $G$ be a finite group, $\Gamma=(V,E)$ a finite simple graph, and $U:G\to\mathrm{U}(\mathcal{H}_X)$ a finite-dimensional unitary semi-regular representation with irreducible block decomposition $U(g)=Q\bigl(\bigoplus_{i=1}^K D_i(g)\otimes I_{m_i}\bigr)Q^\dagger$ ($d_i,m_i>0$).
+    Then the squared fourth-root weight $\Theta^2$ of Definition~\ref{def:peps_theta_weighted_averaging_site} satisfies
+    \begin{align}
+        \Theta^2 U(g)
+        =Q\Bigl(\bigoplus_{i=1}^K\sqrt{\frac{d_i}{m_i}}\bigl(D_i(g)\otimes I_{m_i}\bigr)\Bigr)Q^\dagger
+        \qquad(g\in G). \label{eq:theta_sq_block_diagonal}
+    \end{align}
+    Consequently there exist single-bond isometries $J_m:\bigoplus_i\mathbb{C}^{d_i\times d_i}\to\mathbb{C}^{X\times X}$ and $J_d:\bigoplus_i\mathbb{C}^{d_i\times d_i}\to\mathbb{C}^{G\times G}$ whose single-bond partial isometry $B=J_dJ_m^\dagger$ satisfies $B^\dagger B=J_mJ_m^\dagger$ and $BB^\dagger=J_dJ_d^\dagger$, such that for every bond assignment $u:E\to G$ the fourth-root-weighted flux-inserted graph state $\ket{\Psi_{\mathrm{semi}}(u)}$ and the regular averaging state $\ket{\Psi_{\mathrm{reg}}(u)}$ satisfy (\cite{Schuch2010PEPS}, Section~7, lines 2938--3019)
+    \begin{align}
+        \ket{\Psi_{\mathrm{semi}}(u)}\in\operatorname{ran}\Bigl(\bigotimes_{e\in E}J_m\Bigr),
+        \quad
+        \Bigl(\bigotimes_{e\in E}B\Bigr)\ket{\Psi_{\mathrm{semi}}(u)}=\ket{\Psi_{\mathrm{reg}}(u)},
+        \quad
+        \Bigl(\bigotimes_{e\in E}B^\dagger\Bigr)\ket{\Psi_{\mathrm{reg}}(u)}=\ket{\Psi_{\mathrm{semi}}(u)},
+        \label{eq:semiregular_graph_bond_transport}
+    \end{align}
+    and $\bigotimes_{e\in E}B$ preserves overlaps $\braket{(\bigotimes_e B)\psi}{(\bigotimes_e B)\phi}=\braket{\psi}{\phi}$ whenever $\ket{\phi}\in\operatorname{ran}(\bigotimes_{e\in E}J_m)$.
+\end{theorem}
+\begin{proof}\leanok
+    Each multiplicity copy of $D_i$ embeds via $Q$ as an irreducible subrepresentation of $U$ of dimension $d_i$ and character multiplicity $m_i$, on which $\Theta^2$ acts by the scalar $\sqrt{d_i/m_i}$, establishing (\ref{eq:theta_sq_block_diagonal}).
+    Applying Lemma~\ref{thm:peps_semiregular_matrix_blocks} to $U$ and Lemma~\ref{thm:peps_semiregular_block_fourier} to the unitary irreducibles $\{D_i\}$ produces isometries $Q_U$ and $Q_{\mathrm{reg}}$ block-diagonalizing $U$ and the left regular representation $L$.
+    Composing the bond-coordinate maps of $Q_U$ and $Q_{\mathrm{reg}}$ with the multiplicity bond maps of Lemma~\ref{thm:peps_full_multiplicity_bond_map} and the matching-sector inclusion of Lemma~\ref{lem:peps_matching_sector_bond_inclusion} yields isometries $J_m$ and $J_d$ that map the shared vector $x(g)=\bigoplus_i\sqrt{d_i}\,D_i(g)$ to $\Theta^2 U(g)$ and $L(g)$, respectively, using $\sqrt{d_i}=\sqrt{m_i}\sqrt{d_i/m_i}$ and (\ref{eq:theta_sq_block_diagonal}).
+    Expanding both graph contractions as gauge averages via Lemma~\ref{thm:peps_graph_weighted_averaging_coherent} expresses $\ket{\Psi_{\mathrm{semi}}(u)}$ and $\ket{\Psi_{\mathrm{reg}}(u)}$ as the images of the same core tensor under $\bigotimes_e J_m$ and $\bigotimes_e J_d$; the identities $BJ_m=J_d$, $B^\dagger J_d=J_m$, and $B^\dagger B=J_mJ_m^\dagger$ then imply (\ref{eq:semiregular_graph_bond_transport}) and overlap preservation.
+\end{proof}
+
+\begin{definition}[Bond-coordinate semi-regular closed-torus charge--flux braid protocol]
+    \label{def:peps_semiregular_torus_charge_flux_braid_protocol}
+    \lean{TNLean.PEPS.regionIncidentEdges,
+        TNLean.PEPS.torusRegPhysicalDim,
+        TNLean.PEPS.regularNumberedAveragingSite,
+        TNLean.PEPS.torusRegularBondEquiv,
+        TNLean.PEPS.torusChargeBraidSiteFootprint,
+        TNLean.PEPS.torusChargeBraidEdgeFootprint,
+        TNLean.PEPS.semiRegularTorusChargeBraidInitialState,
+        TNLean.PEPS.SemiRegularTorusChargeFluxBraidProtocol,
+        TNLean.PEPS.SemiRegularTorusChargeFluxBraidProtocol.liftOp,
+        TNLean.PEPS.SemiRegularTorusChargeFluxBraidProtocol.prepOp,
+        TNLean.PEPS.SemiRegularTorusChargeFluxBraidProtocol.fwdOp,
+        TNLean.PEPS.SemiRegularTorusChargeFluxBraidProtocol.crossOp,
+        TNLean.PEPS.SemiRegularTorusChargeFluxBraidProtocol.measOp,
+        TNLean.PEPS.SemiRegularTorusChargeFluxBraidProtocol.braidOp,
+        TNLean.PEPS.SemiRegularTorusChargeFluxBraidProtocol.returnEffectOp,
+        TNLean.PEPS.SemiRegularTorusChargeFluxBraidProtocol.rejectEffectOp}
+    \leanok
+    \uses{def:peps_torus_charge_flux_braid_protocol,def:peps_graph_physical_bond_coordinates,def:peps_graph_weighted_averaging_site,def:peps_theta_weighted_averaging_site}
+    On a $w\times H$ torus $\Gamma_t=(V_t,E_t)$ with $w\ge 5$, $H\ge 4$, finite group $G$, and base vertex $v=(x,y)$:
+    \begin{itemize}
+        \item for any vertex subset $R\subseteq V_t$, let $E_{\mathrm{inc}}(R)=\{e\in E_t : e\text{ is incident to }R\}$;
+        \item let $R_{\mathrm{braid}}(v)$ be the fixed finite union of the six torus site regions appearing in Definition~\ref{def:peps_torus_charge_flux_braid_protocol}, and $E_{\mathrm{braid}}(v)=E_{\mathrm{inc}}(R_{\mathrm{braid}}(v))$ its incident bond footprint;
+        \item enumerate the canonical regular four-leg averaging site into $\mathbb{C}^{|G|^4}$, and let $\Phi_{\mathrm{bond}}:(V_t\to\{1,\dots,|G|^4\})\xrightarrow{\sim}(E_t\to G\times G)$ be the site-to-bond coordinate bijection induced by Definition~\ref{def:peps_graph_physical_bond_coordinates};
+        \item for a unitary semi-regular representation $U:G\to\mathrm{U}(\mathcal{H}_X)$ and flux $k\in G$, let $\ket{\Psi_{\mathrm{init}}^{U}(k)}$ denote the fourth-root-weighted flux-string state in semi-regular bond coordinates $(E_t\to X\times X)$.
+    \end{itemize}
+    A \emph{semi-regular closed-torus charge--flux braid protocol} at $v$ pairs a single-bond map $B_{\mathrm{lift}}:\mathbb{C}^{X\times X}\to\mathbb{C}^{G\times G}$ with a regular protocol of Definition~\ref{def:peps_torus_charge_flux_braid_protocol} on the canonical $|G|^4$-dimensional regular site.
+    It defines the product lift $L=\bigotimes_{e\in E_t}B_{\mathrm{lift}}$, the bond-reindexed unitaries $\widetilde{U}_{\mathrm{prep}},\widetilde{U}_{\mathrm{fwd}},\widetilde{U}_{\mathrm{cross}}$, binary projectors $\{\widetilde{P}_{\mathrm{ret}},\widetilde{P}_{\mathrm{rej}}\}$, composite braid unitary $\widetilde{U}_{\mathrm{braid}}=\widetilde{U}_{\mathrm{fwd}}^\dagger\widetilde{U}_{\mathrm{cross}}\widetilde{U}_{\mathrm{fwd}}\widetilde{U}_{\mathrm{prep}}$, and Heisenberg binary POVM effects on semi-regular bonds
+    \begin{align}
+        E_{\mathrm{ret}}
+        =L^\dagger\bigl(\widetilde{U}_{\mathrm{braid}}^\dagger\widetilde{P}_{\mathrm{ret}}\widetilde{U}_{\mathrm{braid}}\bigr)L,
+        \qquad
+        E_{\mathrm{rej}}=I-E_{\mathrm{ret}}. \label{eq:semiregular_braid_povm_effects}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Regular bond reindexing and exact incident-bond support of protocol stages]
+    \label{lem:peps_semiregular_torus_bond_support}
+    \lean{TNLean.PEPS.isGIsometric_regularNumberedAveragingSite,
+        TNLean.PEPS.torusChargeBraidInitialState_regularNumbered_reindex,
+        TNLean.PEPS.reindex_torusRegularBondEquiv_place_mem_supportedOperators,
+        TNLean.PEPS.SemiRegularTorusChargeFluxBraidProtocol.stage_mem_supportedOperators}
+    \leanok
+    \uses{def:peps_semiregular_torus_charge_flux_braid_protocol,thm:peps_graph_physical_bond_coordinates}
+    The numbered regular averaging site is regular $G$-isometric, and reindexing its initial braid state $\ket{\Psi_{\mathrm{init}}(k)}$ by $\Phi_{\mathrm{bond}}$ yields the bond-regrouped regular averaging flux-string state.
+    For every vertex subset $R\subseteq V_t$ and regional site operator $M_R$, the bond-reindexed placement $\Phi_{\mathrm{bond}}(M_R\otimes I_{R^c})\Phi_{\mathrm{bond}}^{-1}$ is strictly supported on $E_{\mathrm{inc}}(R)$.
+    Consequently, in any semi-regular braid protocol of Definition~\ref{def:peps_semiregular_torus_charge_flux_braid_protocol}, $\widetilde{U}_{\mathrm{prep}}$ and $\widetilde{P}_{\mathrm{ret}},\widetilde{P}_{\mathrm{rej}}$ are supported on $E_{\mathrm{inc}}(R_{\mathrm{pair}})$, $\widetilde{U}_{\mathrm{cross}}$ on $E_{\mathrm{inc}}(R_v)$, and $\widetilde{U}_{\mathrm{fwd}}$ together with the Heisenberg observable $\widetilde{U}_{\mathrm{braid}}^\dagger\widetilde{P}_{\mathrm{ret}}\widetilde{U}_{\mathrm{braid}}$ on $E_{\mathrm{braid}}(v)$.
+\end{lemma}
+\begin{proof}\leanok
+    Physical coordinate relabelling preserves $G$-isometry of the averaging site and identifies each four-leg site indicator with the product of incident left-regular bond matrix entries under Lemma~\ref{thm:peps_graph_physical_bond_coordinates}.
+    Two bond configurations that agree on every bond in $E_{\mathrm{inc}}(R)$ determine identical four-leg site spins on $R$, while any bond outside $E_{\mathrm{inc}}(R)$ connects vertices in $R^c$ where $M_R\otimes I_{R^c}$ acts diagonally; hence the reindexed operator lies in the supported star-subalgebra on $E_{\mathrm{inc}}(R)$.
+    Because $E_{\mathrm{inc}}(R)\subseteq E_{\mathrm{braid}}(v)$ for each of the six stage regions $R\subseteq R_{\mathrm{braid}}(v)$ and supported operators form a star-subalgebra, every product and adjoint stage remains supported on $E_{\mathrm{braid}}(v)$.
+\end{proof}
+
+\begin{theorem}[Semi-regular closed-torus charge--flux braid experiment]
+    \label{thm:peps_semiregular_torus_charge_flux_braid_experiment}
+    \lean{TNLean.PEPS.exists_semiRegular_torusChargeFluxBraidExperiment}
+    \leanok
+    \uses{def:peps_semiregular_torus_charge_flux_braid_protocol,lem:peps_semiregular_torus_bond_support,lem:peps_bond_conjugation_transport,thm:peps_semiregular_graph_bond_transport,thm:peps_torus_charge_flux_braid_experiment}
+    Let $G$ be a finite group, $w\ge 5$, $H\ge 4$, $\sigma:G\to\mathrm{U}(\mathcal{H})$ a unitary irreducible representation of character $\chi$ and degree $d=\dim\mathcal{H}$, and $U:G\to\mathrm{U}(\mathcal{H}_X)$ an arbitrary finite-dimensional unitary semi-regular representation (arbitrary positive irreducible multiplicities).
+    For every base vertex $v$ and reference element $p\in G$, there exists a fixed semi-regular closed-torus charge--flux braid protocol (chosen before the flux $k\in G$) whose operators $\widetilde{U}_{\mathrm{prep}},\widetilde{U}_{\mathrm{fwd}},\widetilde{U}_{\mathrm{cross}},\widetilde{U}_{\mathrm{braid}}$ are unitary, whose projectors $\{\widetilde{P}_{\mathrm{ret}},\widetilde{P}_{\mathrm{rej}}\}$ form a complete orthogonal positive binary measurement, whose pulled-back Heisenberg effects $\{E_{\mathrm{ret}},E_{\mathrm{rej}}\}$ form a complete positive binary POVM on semi-regular bonds, and for which there is a strictly local operator $E_{\mathrm{loc}}$ supported on $E_{\mathrm{braid}}(v)$ satisfying
+    \begin{align}
+        E_{\mathrm{ret}}\ket{\Psi_{\mathrm{init}}^{U}(k)}
+        =(E_{\mathrm{loc}}\otimes I_{E_{\mathrm{braid}}(v)^c})\ket{\Psi_{\mathrm{init}}^{U}(k)}
+        \qquad(k\in G). \label{eq:semiregular_braid_local_effect}
+    \end{align}
+    Writing $\ket{\Psi_{\mathrm{lift}}}=L\ket{\Psi_{\mathrm{init}}^{U}(k)}$, $\ket{\Psi_{\mathrm{prep}}}=\widetilde{U}_{\mathrm{prep}}\ket{\Psi_{\mathrm{lift}}}$, $\ket{\Psi_{\mathrm{trans}}}=\widetilde{U}_{\mathrm{fwd}}\ket{\Psi_{\mathrm{prep}}}$, $\ket{\Psi_{\mathrm{cross}}}=\widetilde{U}_{\mathrm{cross}}\ket{\Psi_{\mathrm{trans}}}$, and $\ket{\Psi_{\mathrm{final}}}=\widetilde{U}_{\mathrm{braid}}\ket{\Psi_{\mathrm{lift}}}$, one has $\ket{\Psi_{\mathrm{init}}^{U}(k)}\neq 0$, $\|\ket{\Psi_{\mathrm{init}}^{U}(k)}\|_2^2>0$, norm preservation across all five stages
+    \begin{align}
+        \|\ket{\Psi_{\mathrm{lift}}}\|_2^2
+        =\|\ket{\Psi_{\mathrm{prep}}}\|_2^2
+        =\|\ket{\Psi_{\mathrm{trans}}}\|_2^2
+        =\|\ket{\Psi_{\mathrm{cross}}}\|_2^2
+        =\|\ket{\Psi_{\mathrm{final}}}\|_2^2
+        =\|\ket{\Psi_{\mathrm{init}}^{U}(k)}\|_2^2, \label{eq:semiregular_braid_norms}
+    \end{align}
+    exact post-measurement states $\widetilde{P}_{\mathrm{ret}}\ket{\Psi_{\mathrm{final}}}=(\chi(k^{-1})/d)\ket{\Psi_{\mathrm{prep}}}$ and $\widetilde{P}_{\mathrm{rej}}\ket{\Psi_{\mathrm{final}}}=\ket{\Psi_{\mathrm{final}}}-(\chi(k^{-1})/d)\ket{\Psi_{\mathrm{prep}}}$, and exact global return and rejection probabilities in both Schr\"odinger and Heisenberg forms (\cite{Schuch2010PEPS}, Sections~6.6 and~7, lines 2560--2615 and 2938--3019):
+    \begin{align}
+        \frac{\|\widetilde{P}_{\mathrm{ret}}\ket{\Psi_{\mathrm{final}}}\|_2^2}{\|\ket{\Psi_{\mathrm{init}}^{U}(k)}\|_2^2}
+         & =\frac{\operatorname{Re}\bra{\Psi_{\mathrm{init}}^{U}(k)}E_{\mathrm{ret}}\ket{\Psi_{\mathrm{init}}^{U}(k)}}{\|\ket{\Psi_{\mathrm{init}}^{U}(k)}\|_2^2}
+        =\left|\frac{\chi(k)}{d}\right|^2, \label{eq:semiregular_braid_return_prob}                                                                               \\
+        \frac{\|\widetilde{P}_{\mathrm{rej}}\ket{\Psi_{\mathrm{final}}}\|_2^2}{\|\ket{\Psi_{\mathrm{init}}^{U}(k)}\|_2^2}
+         & =\frac{\operatorname{Re}\bra{\Psi_{\mathrm{init}}^{U}(k)}E_{\mathrm{rej}}\ket{\Psi_{\mathrm{init}}^{U}(k)}}{\|\ket{\Psi_{\mathrm{init}}^{U}(k)}\|_2^2}
+        =1-\left|\frac{\chi(k)}{d}\right|^2. \label{eq:semiregular_braid_reject_prob}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Choose the single-bond partial isometry $B=J_dJ_m^\dagger$ of Theorem~\ref{thm:peps_semiregular_graph_bond_transport} and the fixed regular braid protocol of Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment} for the numbered regular averaging site (which is $G$-isometric by Lemma~\ref{lem:peps_semiregular_torus_bond_support}).
+    Reindexing by the bijection $\Phi_{\mathrm{bond}}$ preserves unitarity, orthogonality, completeness, and Euclidean norms.
+    Since $L^\dagger L=\bigotimes_e(J_mJ_m^\dagger)$ is an orthogonal projection, Lemma~\ref{lem:peps_bond_conjugation_transport} yields positivity and completeness of $\{E_{\mathrm{ret}},E_{\mathrm{rej}}\}$, and applying part~(1) of Lemma~\ref{lem:peps_bond_conjugation_transport} to the $E_{\mathrm{braid}}(v)$-supported operator $\widetilde{U}_{\mathrm{braid}}^\dagger\widetilde{P}_{\mathrm{ret}}\widetilde{U}_{\mathrm{braid}}$ of Lemma~\ref{lem:peps_semiregular_torus_bond_support} gives the strictly local operator $E_{\mathrm{loc}}$ satisfying (\ref{eq:semiregular_braid_local_effect}) on every $\ket{\Psi_{\mathrm{init}}^{U}(k)}\in\operatorname{ran}(\bigotimes_e J_m)$.
+    By Theorem~\ref{thm:peps_semiregular_graph_bond_transport} and Lemma~\ref{lem:peps_semiregular_torus_bond_support}, $\ket{\Psi_{\mathrm{lift}}}=L\ket{\Psi_{\mathrm{init}}^{U}(k)}$ equals the $\Phi_{\mathrm{bond}}$-reindexed regular initial state with the same squared norm $\|\ket{\Psi_{\mathrm{init}}^{U}(k)}\|_2^2>0$.
+    Transferring every stage and measurement identity from Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment} across $\Phi_{\mathrm{bond}}$ proves (\ref{eq:semiregular_braid_norms}) and the Schr\"odinger identities in (\ref{eq:semiregular_braid_return_prob})--(\ref{eq:semiregular_braid_reject_prob}); using $\widetilde{P}_{\mathrm{ret}}^\dagger\widetilde{P}_{\mathrm{ret}}=\widetilde{P}_{\mathrm{ret}}$ in (\ref{eq:bond_conjugate_matrix_element}) identifies $\bra{\Psi_{\mathrm{init}}^{U}(k)}E_{\mathrm{ret}}\ket{\Psi_{\mathrm{init}}^{U}(k)}=\|\widetilde{P}_{\mathrm{ret}}\ket{\Psi_{\mathrm{final}}}\|_2^2$, yielding the Heisenberg equalities.
+\end{proof}
+
+\begin{corollary}[Trivial-flux, central/abelian-phase, and non-abelian interference regimes on semi-regular tori]
+    \label{cor:peps_semiregular_torus_charge_flux_braid_regimes}
+    \lean{TNLean.PEPS.norm_character_eq_finrank_of_mem_center,
+        TNLean.PEPS.exists_semiRegular_torusChargeFluxBraidExperiment_regimes}
+    \leanok
+    \uses{thm:peps_semiregular_torus_charge_flux_braid_experiment,lem:peps_character_return_bounds}
+    For every central element $k\in Z(G)$, any finite-dimensional unitary irreducible representation $\sigma$ of degree $d$ satisfies $|\chi(k)|=d$.
+    Under the hypotheses of Theorem~\ref{thm:peps_semiregular_torus_charge_flux_braid_experiment}, the same fixed semi-regular protocol satisfies:
+    \begin{enumerate}
+        \item For trivial flux $k=1$, the return probability is $1$ and $\widetilde{P}_{\mathrm{ret}}\ket{\Psi_{\mathrm{final}}}=\ket{\Psi_{\mathrm{prep}}}$.
+        \item For every flux $k\in G$ with $|\chi(k)|=d$ (in particular, for every $k\in G$ when $d=1$ and for every central flux $k\in Z(G)$), the return probability is $1$, $|\chi(k^{-1})/d|=1$, $\widetilde{P}_{\mathrm{ret}}\ket{\Psi_{\mathrm{final}}}=(\chi(k^{-1})/d)\ket{\Psi_{\mathrm{prep}}}$, and $\chi(k)\neq d$ implies $\widetilde{P}_{\mathrm{ret}}\ket{\Psi_{\mathrm{final}}}\neq\ket{\Psi_{\mathrm{prep}}}$.
+        \item For every flux $k\in G$ with $|\chi(k)|<d$ (in particular, whenever $\sigma$ is faithful and $k\notin Z(G)$), the return probability is strictly less than $1$, the rejection probability is strictly positive, and $\widetilde{P}_{\mathrm{rej}}\ket{\Psi_{\mathrm{final}}}\neq 0$.
+    \end{enumerate}
+\end{corollary}
+\begin{proof}\leanok
+    If $k\in Z(G)$, then $\sigma(k)$ intertwines $\sigma$, so Schur's lemma gives $\sigma(k)=cI_{\mathcal{H}}$ and Lemma~\ref{lem:peps_character_return_bounds} gives $|\chi(k)|=d$.
+    Combining (\ref{eq:semiregular_braid_return_prob})--(\ref{eq:semiregular_braid_reject_prob}) and the action of $\widetilde{P}_{\mathrm{ret}}$ in Theorem~\ref{thm:peps_semiregular_torus_charge_flux_braid_experiment} with Lemma~\ref{lem:peps_character_return_bounds} yields all three regimes: when $|\chi(k)|=d$ and $\chi(k)\neq d$, unitarity implies $\chi(k^{-1})/d\neq 1$ while $\ket{\Psi_{\mathrm{prep}}}\neq 0$ forces $(\chi(k^{-1})/d)\ket{\Psi_{\mathrm{prep}}}\neq\ket{\Psi_{\mathrm{prep}}}$; when $|\chi(k)|<d$, strict positivity of $1-|\chi(k)/d|^2$ forces $\widetilde{P}_{\mathrm{rej}}\ket{\Psi_{\mathrm{final}}}\neq 0$.
+\end{proof}

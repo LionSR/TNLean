@@ -1162,8 +1162,76 @@ $\chi(k)\neq 1$) for every one-dimensional irreducible representation; and
 strict interference suppression $|\chi(k)/d|^2<1$ with strictly positive
 rejection probability and $P_{\mathrm{rej}}\Psi_{\mathrm{final}}\neq 0$ for
 every faithful irreducible representation on any non-central flux
-$k\notin Z(G)$. Smaller torus periods ($w<5$ or $H<4$) and general
-semi-regular actions remain outside this scope.
+$k\notin Z(G)$. Smaller torus periods ($w<5$ or $H<4$) remain outside this
+scope; general semi-regular actions are addressed in the next paragraph.
+
+\paragraph{Semi-regular closed-torus charge--flux braiding protocol (resolved
+for $w\ge 5$, $H\ge 4$ with fourth-root weighting $\Theta$).}
+The chronological closed-torus charge--flux braid experiment of
+\cite{Schuch2010PEPS}, Sections~6.6 and~7 (lines 2560--2615 and 2938--3019),
+is now lifted to arbitrary finite-dimensional unitary semi-regular
+representations $U:G\to\mathrm{U}(\mathcal{H}_X)$ (arbitrary positive
+irreducible multiplicities $m_i>0$) dressed by the fourth-root weight
+$\Theta$.\footnote{Formalized in
+\path{TNLean/PEPS/Injectivity/TorusCharge/SemiRegularTorusChargeBraid.lean}:
+operator pullback and regional locality
+\leanid{TNLean.PEPS.bondConjugate},
+\leanid{TNLean.PEPS.bondConjugate_dotProduct},
+\leanid{TNLean.PEPS.bondConjugate_binaryEffect_posSemidef},
+\leanid{TNLean.PEPS.bondConjugate_partialIsometry_props},
+\leanid{TNLean.PEPS.bondConjugate_piKronecker_place_mulVec_of_mem_range},
+\leanid{TNLean.PEPS.bondConjugate_piKronecker_place}, and
+\leanid{TNLean.PEPS.torusSemiRegularBondMap_conjugate_place};
+arbitrary-multiplicity fourth-root bond transport
+\leanid{TNLean.PEPS.thetaMatrix_sq_mul_eq_blockDiagonal} and
+\leanid{TNLean.PEPS.exists_semiRegularGraphBondTransport};
+bond-coordinate protocol and incident-bond support
+\leanid{TNLean.PEPS.SemiRegularTorusChargeFluxBraidProtocol} and
+\leanid{TNLean.PEPS.SemiRegularTorusChargeFluxBraidProtocol.stage_mem_supportedOperators};
+central-character norm and main semi-regular experiment theorems
+\leanid{TNLean.PEPS.norm_character_eq_finrank_of_mem_center},
+\leanid{TNLean.PEPS.exists_semiRegular_torusChargeFluxBraidExperiment}, and
+\leanid{TNLean.PEPS.exists_semiRegular_torusChargeFluxBraidExperiment_regimes}.}
+Conjugating regional physical operators by partial-isometric product bond maps
+(in particular the torus semi-regular bond map and its isometric extensions)
+preserves Hermiticity, positive semidefiniteness, Euclidean operator-norm
+bounds, unitary contractions, pushforward projections, complete binary POVMs,
+matrix elements, and regional support. For any unitary semi-regular $U$,
+$\Theta^2 U(g)$ acts on the $i$-th irreducible block by
+$\sqrt{d_i/m_i}(D_i(g)\otimes I_{m_i})$, yielding a single-bond partial
+isometry $B=J_d J_m^\dagger$ ($B^\dagger B=J_m J_m^\dagger$,
+$BB^\dagger=J_d J_d^\dagger$) whose bondwise product $L=\bigotimes_e B$ maps
+every fourth-root-weighted flux-inserted graph state
+$\ket{\Psi_{\mathrm{init}}^{U}(k)}$ isometrically onto the bond-regrouped
+regular averaging flux-string state and back via $L^\dagger$. Pairing $L$ with
+the bond-reindexed regular braid protocol produces one fixed protocol (chosen
+before $k\in G$) whose unitaries and projectors retain exact incident-bond
+support on the finite footprint $E_{\mathrm{braid}}(v)$, whose pulled-back
+Heisenberg effects $\{E_{\mathrm{ret}},E_{\mathrm{rej}}\}$ form a complete
+positive binary POVM on semi-regular bonds agreeing on every
+$\ket{\Psi_{\mathrm{init}}^{U}(k)}$ with a strictly local operator
+$E_{\mathrm{loc}}\otimes I$ supported on $E_{\mathrm{braid}}(v)$, and which
+preserves squared Euclidean norms across all five stages and achieves exact
+global return and rejection probabilities
+\begin{align}
+    \frac{\|\widetilde{P}_{\mathrm{ret}}\ket{\Psi_{\mathrm{final}}}\|_2^2}{\|\ket{\Psi_{\mathrm{init}}^{U}(k)}\|_2^2}
+    &=\frac{\operatorname{Re}\bra{\Psi_{\mathrm{init}}^{U}(k)}E_{\mathrm{ret}}\ket{\Psi_{\mathrm{init}}^{U}(k)}}{\|\ket{\Psi_{\mathrm{init}}^{U}(k)}\|_2^2}
+     =\left|\frac{\chi(k)}{d}\right|^2,
+    \label{eq:rmp_peps_qd_semiregular_braid_return_prob}\\
+    \frac{\|\widetilde{P}_{\mathrm{rej}}\ket{\Psi_{\mathrm{final}}}\|_2^2}{\|\ket{\Psi_{\mathrm{init}}^{U}(k)}\|_2^2}
+    &=\frac{\operatorname{Re}\bra{\Psi_{\mathrm{init}}^{U}(k)}E_{\mathrm{rej}}\ket{\Psi_{\mathrm{init}}^{U}(k)}}{\|\ket{\Psi_{\mathrm{init}}^{U}(k)}\|_2^2}
+     =1-\left|\frac{\chi(k)}{d}\right|^2.
+    \label{eq:rmp_peps_qd_semiregular_braid_reject_prob}
+\end{align}
+All three physical regimes hold under the same fixed semi-regular protocol:
+deterministic return $1$ with unchanged prepared state at $k=1$; deterministic
+return $1$ with exact unimodular braiding phase $\chi(k^{-1})/d$ whenever
+$|\chi(k)|=d$ (covering both abelian irreducibles $d=1$ and every central flux
+$k\in Z(G)$); and strict interference suppression $|\chi(k)/d|^2<1$ with
+strictly positive rejection probability and nonzero rejected state whenever
+$|\chi(k)|<d$ (covering every faithful irreducible representation on any
+non-central flux $k\notin Z(G)$). Smaller torus periods ($w<5$ or $H<4$)
+remain outside this scope.
 
 \section{The unblocked toric-code tensor}
 The four elementary binary tensors of
@@ -1289,14 +1357,16 @@ the exterior loops and accessible-coordinate factorization are derived.
 The union of the two coordinate-zero width-one stripes supports a physical
 unitary relating any two normalized coherent closure states. For regular
 $G$-injective tensors, two-way local maps give the same boundary rank and
-zero-order R\'enyi entropy, without an isometric hypothesis. The complete
-chronological closed-torus charge--flux braid experiment and unconditional
-global normalized return probability $|\chi(k)/d|^2$ (together with the
-trivial-flux, abelian-phase, and faithful non-central interference regimes) are
-now formalized on $w\ge 5$, $H\ge 4$ regular $G$-isometric tori. The remaining
-restrictions include the smaller-period lattice model, general semi-regular
-actions in the braiding protocol, the arbitrary regular-$G$ physical reduction
-of Observations~6.5--6.6, and the stated observable/region hypotheses. Link-dependent parent classification and
+zero-order R\'enyi entropy, without an isometric hypothesis. The complete chronological closed-torus charge--flux braid experiment,
+unconditional global normalized return probability $|\chi(k)/d|^2$, local
+Heisenberg binary POVM on the braid bond footprint, and all three physical
+regimes (trivial flux, central/abelian phase, and non-abelian interference)
+are now formalized on $w\ge 5$, $H\ge 4$ tori both for regular $G$-isometric
+site tensors and for arbitrary finite-dimensional unitary semi-regular
+representations (arbitrary positive irreducible multiplicities with
+fourth-root weighting $\Theta$). The remaining restrictions include the
+smaller-period lattice model, the arbitrary regular-$G$ physical reduction of
+Observations~6.5--6.6, and the stated observable/region hypotheses. Link-dependent parent classification and
 nonuniform physical tensors are now covered as described above. For any uniform unitary
 semi-regular representation, one repeated $G$-injective tensor and periods at
 least three, the full parent kernel is identified with the actual commuting-
