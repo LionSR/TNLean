@@ -2152,6 +2152,10 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \label{def:mpug_wrapped_two_site_sector_blocks}
     \lean{MPOTensor.swapTwoSiteEquiv,
         MPOTensor.swapTwoSiteMatter,
+        MPOTensor.swapTwoSiteMatter_one,
+        MPOTensor.swapTwoSiteMatter_mul,
+        MPOTensor.swapTwoSiteMatter_star,
+        MPOTensor.swapTwoSiteMatter_mem_unitaryGroup,
         MPOTensor.wrappedSectorBlockRightLeft,
         MPOTensor.wrappedSectorBlockLeftRight}
     \leanok
@@ -2160,7 +2164,8 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     $\tau(1)=0$. For a two-site matter operator $A$ on $(\C^d)^{\otimes2}$,
     define its site-swapped conjugate $\widetilde A$ entrywise by
     $\widetilde A_{u',u}=A_{u'\circ\tau,\,u\circ\tau}$ for
-    $u',u\in\{0,\ldots,d-1\}^2$. Given a finite group $G$ and a unitary family
+    $u',u\in\{0,\ldots,d-1\}^2$; the map $A\mapsto\widetilde A$ preserves the
+    identity, multiplication, adjoint, and unitarity. Given a finite group $G$ and a unitary family
     $R\colon G\times G\to U((\C^d)^{\otimes2})$, for every
     $(h_0,h_1,g_0,g_1)\in G^4$ define the two wrapped gauge-sector blocks
     \begin{align}
@@ -2337,19 +2342,119 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     Theorem~\ref{thm:mpug_commuting_gauss_projectors} and part~2.
 \end{proof}
 
+\begin{theorem}[Minimal-dimension and small-group sharpness converses at $N=2$]
+    \label{thm:mpug_wrapped_two_site_minimal_sharpness}
+    \lean{MPOTensor.isMulCoboundary₃_of_dim_one,
+        MPOTensor.associator_eq_one_of_commute_placedGaussProjector_two_zmodTwo,
+        MPOTensor.isMulCoboundary₃_of_exists_normalized_phaseRegauge_commute_two_zmodTwo,
+        MPOTensor.isMulCoboundary₃_of_commute_placedGaussProjector_two_zmodThree,
+        MPOTensor.isMulCoboundary₃_of_exists_normalized_phaseRegauge_commute_two_zmodThree}
+    \leanok
+    \uses{def:mpug_placed_gauss_projector,def:mpug_three_defect_associator,def:mpug_scalar_cochains,def:mpug_fusion_gauge,lem:mpug_phase_regauge_circle_coboundary}
+    At the lowest local dimension $d=1$ unconditionally, and for the smallest
+    nontrivial groups $G=\Z/2\Z$ and $G=\Z/3\Z$ under wrapped $N=2$
+    Gauss-projector commutation (directly or after normalized unitary phase
+    regauging), the three-defect associator is a $\C^\times$-coboundary:
+    \begin{enumerate}
+        \item Let $G$ be any group and let
+              $R\colon G\times G\to U((\C^1)^{\otimes2})$ be a $d=1$ unitary
+              family with three-defect associator $F$ satisfying $F(a,b,e)=1$
+              for all $a,b\in G$. Then $F$ is a $\C^\times$-coboundary.
+        \item Let $G=\Z/2\Z$ and $d>0$, and let
+              $R\colon G\times G\to U((\C^d)^{\otimes2})$ be a unitary family
+              with three-axis normalized three-defect associator $F$. If
+              $\widetilde P_0(R)$ and $\widetilde P_1(R)$ commute at $N=2$,
+              then $F(a,b,c)=1$ for all $a,b,c\in G$. Consequently, if there
+              exists a normalized unitary phase regauging
+              $\beta\colon G^2\to U(1)$ ($\beta(e,g)=\beta(g,e)=1$) such that
+              $\widetilde P_0(\beta R)$ and $\widetilde P_1(\beta R)$ commute
+              at $N=2$, then $F$ is a $\C^\times$-coboundary.
+        \item Let $G=\Z/3\Z$ and $d>0$, and let
+              $R\colon G\times G\to U((\C^d)^{\otimes2})$ be a unitary family
+              with three-axis normalized three-defect associator $F$. If
+              $\widetilde P_0(R)$ and $\widetilde P_1(R)$ commute at $N=2$, or
+              more generally if there exists a normalized unitary phase
+              regauging $\beta\colon G^2\to U(1)$ ($\beta(e,g)=\beta(g,e)=1$)
+              such that $\widetilde P_0(\beta R)$ and $\widetilde P_1(\beta R)$
+              commute at $N=2$, then $F$ is a $\C^\times$-coboundary.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:mpug_wrapped_two_site_commutation,lem:mpug_wrapped_two_site_trace_closing,lem:mpug_associator_pentagon,lem:mpug_phase_regauge_circle_coboundary}
+    \begin{enumerate}
+        \item At $d=1$, each $R_{a,b}$ acts by a nonzero scalar
+              $r(a,b)\in\C^\times$, and the associator relation reads
+              $r(a,bc)r(a,e)r(b,c)=F(a,b,c)r(ab,c)r(a,b)$. Evaluating at $c=e$
+              with $F(a,b,e)=1$ gives $r(ab,e)=r(a,e)r(b,e)$, so the
+              $\C^\times$-valued two-cochain $s(a,b)=r(a,b)r(a,e)^{-1}$ obeys
+              $\delta s=F$.
+        \item On $G=\Z/2\Z=\{0,1\}$, part~1 of
+              Theorem~\ref{thm:mpug_wrapped_two_site_commutation} at
+              $(h_0,h_1;g_0,g_1)=(0,1;0,1)$ equates
+              $\Id+\widetilde{\lambda^{1,0}_{0,1}}\lambda^{1,0}_{0,1}=
+                  \lambda^{0,1}_{1,0}\widetilde{\lambda^{0,1}_{1,0}}+\Id$,
+              hence $\widetilde{\lambda^{1,0}_{0,1}}\lambda^{1,0}_{0,1}=
+                  \lambda^{0,1}_{1,0}\widetilde{\lambda^{0,1}_{1,0}}$.
+              Substituting this into the wrapped eight-associator
+              identity~(\ref{eq:mpug_wrapped_eight_f}) at $k_0=1$ and using
+              three-axis normalization yields $F(1,1,1)U=U$ for the unitary
+              matrix $U=\widetilde{\lambda^{1,0}_{0,1}}\lambda^{1,0}_{0,1}$.
+              Since $d>0$, we obtain $F(1,1,1)=1$, and normalization forces
+              $F=1$ everywhere. Under a normalized regauging $\beta$,
+              Lemma~\ref{lem:mpug_phase_regauge_circle_coboundary} produces a
+              three-axis normalized associator $(\delta\beta)F$, which must
+              therefore equal $1$, so $F=\delta(\beta^{-1})$ is a
+              $\C^\times$-coboundary.
+        \item On $G=\Z/3\Z=\{0,1,2\}$, Lemma~\ref{lem:mpug_associator_pentagon}
+              and three-axis normalization make $F$ a $3$-cocycle. Set
+              $\omega=F(1,1,1)F(1,2,1)$, which satisfies $|\omega|=1$ by
+              Lemma~\ref{lem:mpug_associator_pentagon}. Evaluating the
+              $3$-cocycle identity at $(1,1,1,1)$, $(1,2,1,1)$, $(1,1,2,2)$,
+              $(1,1,1,2)$, and $(1,2,1,2)$ yields
+              $F(2,2,2)F(1,1,1)=\omega^2$ and $\omega^3=1$. Define the unitary
+              matrices $W(a,b)=R_{a,b}(\widetilde{R_{b,a}})^\dagger$ and write
+              $A=W(0,1)$, $B=W(1,0)$, and $C=W(2,2)$. Multiplying
+              (\ref{eq:mpug_wrapped_eight_f}) on the left by $R_{h_0,h_1}$ and
+              on the right by $(\widetilde{R_{g_1,g_0}})^\dagger$ at
+              $(0,1;0,1)$ with $k_0=1,2$ and at $(1,0;1,0)$ with $k_0=2$ gives
+              $AB^\dagger A=\omega C$, $AC^\dagger A=\omega B$, and
+              $BC^\dagger B=\omega^2 A$. Applying the same conjugation to
+              $M^{(2)}_{10}(0,1;0,1)=M^{(2)}_{01}(0,1;0,1)$ from part~1 of
+              Theorem~\ref{thm:mpug_wrapped_two_site_commutation} yields
+              $A+\omega C+\omega B=B+A+C$, so $(\omega-1)(B+C)=0$. If
+              $\omega\neq1$, then $C=-B$, so $BC^\dagger B=-B=\omega^2 A$
+              implies $B=-\omega^2 A$; substituting $C=-B$ and $B=-\omega^2 A$
+              into $AB^\dagger A=\omega C$ (using $\overline{\omega^2}=\omega$
+              and $\omega^3=1$) yields $-\omega A=A$, forcing $\omega=-1$
+              because $d>0$ and $A$ is unitary, contradicting $\omega^3=1$.
+              Hence $\omega=1$. Defining $\alpha\colon(\Z/3\Z)^2\to\C^\times$
+              by $\alpha(1,2)=F(1,1,1)$,
+              $\alpha(2,2)=F(1,1,1)F(1,1,2)^{-1}$, and $\alpha=1$ elsewhere
+              satisfies $\delta\alpha=F$ on all triples, so $F$ is a
+              $\C^\times$-coboundary. Finally, if $\widetilde P_0(\beta R)$ and
+              $\widetilde P_1(\beta R)$ commute for a normalized regauging
+              $\beta$, applying the un-regauged statement to $(\delta\beta)F$
+              yields $\delta\alpha=(\delta\beta)F$, whence
+              $F=\delta(\beta^{-1}\alpha)$ is a $\C^\times$-coboundary.
+    \end{enumerate}
+\end{proof}
+
 \begin{theorem}[Failure of the wrapped $N=2$ commutation converses]
     \label{thm:mpug_wrapped_two_site_non_equivalence}
     \lean{MPOTensor.exists_commute_placedGaussProjector_two_not_associator_eq_one,
         MPOTensor.exists_commute_placedGaussProjector_two_not_wrapped_associator_ratio,
-        MPOTensor.exists_anomalous_phaseRegauge_commute_placedGaussProjector_two}
+        MPOTensor.exists_anomalous_phaseRegauge_commute_placedGaussProjector_two,
+        MPOTensor.exists_anomalous_normalized_phaseRegauge_commute_placedGaussProjector_two,
+        MPOTensor.exists_anomalous_commute_placedGaussProjector_two}
     \leanok
     \uses{def:mpug_placed_gauss_projector,def:mpug_three_defect_associator,def:mpug_scalar_cochains,lem:mpug_phase_regauge_circle_coboundary}
     On the wrapped periodic chain $N=2$, the converses of all three
     equivalences in Theorem~\ref{thm:mpug_commuting_gauss_projectors}
     (three-site commutation, Seifnashri's ratio, and $F=1$), the converse of
     the wrapped eight-associator sufficiency criterion in part~3 of
-    Theorem~\ref{thm:mpug_wrapped_two_site_commutation}, and the unrestricted
-    phase-regauging converse in part~2 of
+    Theorem~\ref{thm:mpug_wrapped_two_site_commutation}, and both the
+    unrestricted and normalized unitary phase-regauging converses in
     Theorem~\ref{thm:mpug_nonanomalous_iff_commuting_gauss_projectors} all
     fail:
     \begin{enumerate}
@@ -2371,11 +2476,26 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
               unitary phase regauging ($\beta(e,g)=\beta(g,e)=1$), yet admit an
               unrestricted unitary phase regauging $\beta\colon G^2\to U(1)$
               making all placed Gauss projectors commute at $N=2$.
+        \item For $G=\Z/2\Z\times\Z/2\Z$ and $d=2$, there exists a unitary
+              family $R$ with $R_{e,x}=\Id$ and normalized three-cocycle
+              associator $F$ that is not a $\C^\times$-coboundary, whose placed
+              Gauss projectors fail to commute at $N=2$ un-regauged, yet admit
+              a normalized unitary phase regauging $\beta\colon G^2\to U(1)$
+              ($\beta(e,g)=\beta(g,e)=1$) such that all regauged projectors
+              $\widetilde P_j(\beta R)$ pairwise commute at $N=2$ while failing
+              to commute for every $N\geq3$. In particular, the regauged family
+              $R'=\beta R$ itself satisfies $R'_{e,x}=\Id$, has a normalized
+              three-cocycle associator $F'$ that is not a
+              $\C^\times$-coboundary, and has placed Gauss projectors that
+              already pairwise commute at $N=2$ without any regauging while
+              failing to commute for every $N\geq3$. By
+              Theorem~\ref{thm:mpug_wrapped_two_site_minimal_sharpness}, the
+              parameters $|G|=4$ and $d=2$ are strictly minimal.
     \end{enumerate}
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_wrapped_two_site_commutation,thm:mpug_commuting_gauss_projectors,lem:mpug_associator_pentagon,lem:mpug_phase_regauge_circle_coboundary}
+    \uses{thm:mpug_wrapped_two_site_commutation,thm:mpug_commuting_gauss_projectors,thm:mpug_nonanomalous_iff_commuting_gauss_projectors,thm:mpug_wrapped_two_site_minimal_sharpness,lem:mpug_associator_pentagon,lem:mpug_phase_regauge_circle_coboundary}
     For parts~1 and~2, any $U(1)$-valued two-cochain $r\colon G^2\to U(1)$ with
     $r(e,x)=r(x,e)=1$ defines $d=1$ scalar unitaries $R_{a,b}=r(a,b)\Id$ with
     normalized three-cocycle associator $F=\delta r$ by
@@ -2407,12 +2527,11 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
               $F=\delta\alpha$ for $\alpha\colon G^2\to\C^\times$, then
               $(\delta\alpha)(0,0,1)=(\delta\alpha)(1,0,0)=1$ forces
               $\alpha(0,1)=\alpha(1,0)=\alpha(0,0)$, giving
-              $(\delta\alpha)(1,1,1)=1\neq-1$. For any normalized regauging
-              $\beta$, the $(0,1;0,1)$ sector blocks at entry
-              $((0,0),(1,1))$ compare
-              $(\widetilde{R_{1,0}^{\mathsf T}}R_{1,0}^{\mathsf T})_{(0,0),(1,1)}=-1$
-              against $(R_{1,0}\widetilde{R_{1,0}})_{(0,0),(1,1)}=1$, so
-              commutation fails (in particular for $\beta\equiv1$). Conversely,
+              $(\delta\alpha)(1,1,1)=1\neq-1$. Because $F$ is not a
+              $\C^\times$-coboundary, part~2 of
+              Theorem~\ref{thm:mpug_wrapped_two_site_minimal_sharpness}
+              precludes $N=2$ commutation under every normalized unitary phase
+              regauging (and in particular for $\beta\equiv1$). Conversely,
               taking $\beta(1,0)=(1+i)/\sqrt{2}$ and $\beta=1$ elsewhere shifts
               the associator via
               Lemma~\ref{lem:mpug_phase_regauge_circle_coboundary} to
@@ -2421,5 +2540,48 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
               $(h_0,h_1,g_0,g_1,k_0)\in G^5$ with $g_0+g_1=h_0+h_1$, so the
               regauged projectors commute at $N=2$ by part~3 of
               Theorem~\ref{thm:mpug_wrapped_two_site_commutation}.
+        \item On $G=\Z/2\Z\times\Z/2\Z$ with $d=2$, pull back the Levin--Gu
+              family $R^{\mathrm{LG}},F^{\mathrm{LG}}$ of part~3 along the
+              first projection: $R_{(a_1,a_2),(b_1,b_2)}=R^{\mathrm{LG}}_{a_1,b_1}$
+              and $F((a_1,a_2),(b_1,b_2),(c_1,c_2))=F^{\mathrm{LG}}(a_1,b_1,c_1)$.
+              Then $R_{e,x}=\Id_4$, $F$ is a normalized three-cocycle, and
+              restricting any $\C^\times$-coboundary to $\Z/2\Z\times\{0\}$
+              would trivialize $F^{\mathrm{LG}}$, so $F$ is not a
+              $\C^\times$-coboundary. Un-regauged $N=2$ commutation fails in
+              the $((0,0),(1,0);(0,0),(1,0))$ sector at entry
+              $((0,0),(1,1))$, where summing over the second coordinate doubles
+              the Levin--Gu discrepancy
+              $(\widetilde{(R^{\mathrm{LG}}_{1,0})^{\mathsf T}}
+                  (R^{\mathrm{LG}}_{1,0})^{\mathsf T})_{(0,0),(1,1)}=-1\neq1=
+                  (R^{\mathrm{LG}}_{1,0}\widetilde{R^{\mathrm{LG}}_{1,0}})_{(0,0),(1,1)}$.
+              Define the normalized phase regauging
+              $\beta((a_1,a_2),(b_1,b_2))=-1$ when $a_1=1$ and
+              $(b_1,b_2)=(0,1)$, and $\beta=1$ elsewhere, and set
+              $R'=\beta R$. For abelian $G$, writing
+              $W(a,b)=R'_{a,b}(\widetilde{R'_{b,a}})^\dagger$ and multiplying
+              $M^{(2)}_{10}(h_0,h_1;g_0,g_1)=M^{(2)}_{01}(h_0,h_1;g_0,g_1)$ on
+              a matching total-flux sector $c=h_0+h_1=g_0+g_1$ on the left by
+              $R'_{h_0,h_1}$ and on the right by $(\widetilde{R'_{g_1,g_0}})^\dagger$
+              converts the sector condition into
+              $W(h_0,h_1)\,S(c)^\dagger\,W(g_0,g_1)=S(c)$, where
+              $S(c)=\sum_{k\in G}W(k,c-k)$. When $c_1=0$, $\beta\equiv1$ on
+              every pair summing to $c$, so $W(a,b)\in\{\Id_4,W_0\}$ with
+              $W_0=R^{\mathrm{LG}}_{1,1}(\widetilde{R^{\mathrm{LG}}_{1,1}})^\dagger$
+              satisfying $W_0^\dagger=W_0$ and $W_0^2=\Id_4$, giving
+              $S(c)=2(\Id_4+W_0)$, which is invariant under left and right
+              multiplication by $\Id_4$ and $W_0$. When $c_1=1$, the signs
+              inserted by $\beta$ cancel the four terms of $S(c)$ in pairs, so
+              $S(c)=0$ and both sides vanish. Thus $\widetilde P_j(R')$ commute
+              at $N=2$ by Theorem~\ref{thm:mpug_wrapped_two_site_commutation},
+              whereas Theorem~\ref{thm:mpug_nonanomalous_iff_commuting_gauss_projectors}
+              precludes commutation for every $N\geq3$ because $F$ is not a
+              $\C^\times$-coboundary. Finally, by
+              Lemma~\ref{lem:mpug_phase_regauge_circle_coboundary}, $R'$ has
+              normalized three-cocycle associator $F'=(\delta\beta)F$; if $F'$
+              were a $\C^\times$-coboundary,
+              Theorem~\ref{thm:mpug_nonanomalous_iff_commuting_gauss_projectors}
+              at $N=3$ would produce a normalized regauging $\gamma$ for $R'$,
+              making $\gamma\beta$ a normalized regauging of $R$ commuting at
+              $N=3$ and contradicting that $F$ is not a $\C^\times$-coboundary.
     \end{enumerate}
 \end{proof}

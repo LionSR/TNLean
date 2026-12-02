@@ -285,7 +285,7 @@ at fixed boundary size loses the coefficient $t^n$.
 The finite-dimensional support and exponential statements are formalized
 in [RegularBoundaryGibbsSupport.lean](../../TNLean/PEPS/Injectivity/Boundary/RegularBoundaryGibbsSupport.lean).
 The reusable parity-coefficient and even-orbit support lemmas are in
-[BinarySpinParity.lean](../../TNLean/Algebra/BinarySpinParity.lean).
+QICLean's `QICLean/ManyBody/Sites/BinarySpinParity.lean` (`ManyBody`).
 The four-spin coefficient, the supported-operator obstruction on the six legs
 and the gauge-dependent pair identity are proved in
 [IsingBoundaryInteraction.lean](../../TNLean/PEPS/Examples/ToricCode/IsingBoundaryInteraction.lean).

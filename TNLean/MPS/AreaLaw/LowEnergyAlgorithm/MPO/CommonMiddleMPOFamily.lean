@@ -9,7 +9,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFacto
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedCoefficientDecomposition
-import TNLean.Algebra.TwoMarkerMiddleFactors
+import QICLean.Algebra.Word.TwoMarkerMiddleWords
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Finset.SymmDiff
 
@@ -46,7 +46,7 @@ Proposition 5.7, lines 1311–1333.
 
 open ManyBody (disjoint_interval_interval interval interval_mono mem_interval)
 
-open Matrix
+open Matrix WordMultiplicity
 open scoped BigOperators Kronecker Matrix
 
 noncomputable section

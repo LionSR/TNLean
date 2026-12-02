@@ -19,9 +19,15 @@ This module establishes:
    commutation to `N = 2` commutation (extending every forward sufficiency result from `N ≥ 3`
    to all `N ≥ 2`), together with the exact term-by-term eight-associator identity under
    `HasThreeDefectAssociator R F`.
+3. Positive minimal-dimension and small-group sharpness converses at `N = 2`: every cocycle
+   associator at `d = 1` is automatically a `ℂˣ`-coboundary, and for `G = Z/2Z` or `G = Z/3Z`
+   (arbitrary `d > 0`), `N = 2` commutation (un-regauged or after a normalized unitary phase
+   regauging) forces the normalized associator to be a `ℂˣ`-coboundary (and pointwise `1` for
+   `Z/2Z`).
 
-Counterexamples refuting the `N ≥ 3` commuting-projector converses, the wrapped eight-associator
-converse, and the unrestricted phase-regauging converse in `H³` at `N = 2` live in
+Counterexamples refuting all `N ≥ 3` commuting-projector converses, the wrapped eight-associator
+converse, and both the unrestricted and normalized phase-regauging converses in `H³` at `N = 2`
+(attaining the strictly minimal parameters `|G| = 4, d = 2`) live in
 `TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples.lean`.
 
 **Scope restriction (abstract associator):** Results invoking `HasThreeDefectAssociator R F`
@@ -52,6 +58,31 @@ def swapTwoSiteEquiv : Fin 2 ≃ Fin 2 where
 def swapTwoSiteMatter {d : ℕ} (A : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :
     Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ :=
   Matrix.submatrix A (· ∘ swapTwoSiteEquiv) (· ∘ swapTwoSiteEquiv)
+
+private def swapTwoSiteArrow (d : ℕ) : (Fin 2 → Fin d) ≃ (Fin 2 → Fin d) where
+  toFun u := u ∘ swapTwoSiteEquiv
+  invFun u := u ∘ swapTwoSiteEquiv
+  left_inv u := funext fun k ↦ by fin_cases k <;> rfl
+  right_inv u := funext fun k ↦ by fin_cases k <;> rfl
+
+@[simp] theorem swapTwoSiteMatter_one {d : ℕ} :
+    swapTwoSiteMatter (1 : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) = 1 := by
+  ext u' u
+  change (1 : Matrix _ _ ℂ) (swapTwoSiteArrow d u') (swapTwoSiteArrow d u) = _
+  simp [Matrix.one_apply, (swapTwoSiteArrow d).injective.eq_iff]
+
+@[simp] theorem swapTwoSiteMatter_mul {d : ℕ} (A B : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :
+    swapTwoSiteMatter (A * B) = swapTwoSiteMatter A * swapTwoSiteMatter B := by
+  ext u' u; exact (Fintype.sum_equiv (swapTwoSiteArrow d) _ _ fun _ ↦ rfl).symm
+
+@[simp] theorem swapTwoSiteMatter_star {d : ℕ} (A : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :
+    swapTwoSiteMatter (star A) = star (swapTwoSiteMatter A) := rfl
+
+theorem swapTwoSiteMatter_mem_unitaryGroup {d : ℕ} {U : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ}
+    (hU : U ∈ Matrix.unitaryGroup (Fin 2 → Fin d) ℂ) :
+    swapTwoSiteMatter U ∈ Matrix.unitaryGroup (Fin 2 → Fin d) ℂ := by
+  rw [Matrix.mem_unitaryGroup_iff, ← swapTwoSiteMatter_star, ← swapTwoSiteMatter_mul,
+    Matrix.mem_unitaryGroup_iff.mp hU, swapTwoSiteMatter_one]
 
 variable {d : ℕ} {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
@@ -541,5 +572,278 @@ theorem exists_normalized_phaseRegauge_commute_placedGaussProjector_of_isMulCobo
     ((commute_placedGaussProjector_iff_threeSite 3 le_rfl hd _).mp hcomm3)⟩
 
 end TraceClosingAndSufficiency
+
+/-! ### Minimal-dimension and small-group sharpness converses at `N = 2` -/
+
+section MinimalSharpnessConverses
+
+private theorem smul_eq_smul_of_twoSite_unitary {d : ℕ} (hd : 0 < d)
+    {U : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ}
+    (hU : U ∈ Matrix.unitaryGroup (Fin 2 → Fin d) ℂ) {c₁ c₂ : ℂ} (h : c₁ • U = c₂ • U) :
+    c₁ = c₂ := by
+  have h1 := congrArg (· * star U) h
+  rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mem_unitaryGroup_iff.mp hU] at h1
+  simpa using congrFun₂ h1 (fun _ ↦ ⟨0, hd⟩) (fun _ ↦ ⟨0, hd⟩)
+
+private theorem isNormalized₃_phaseRegauge {d : ℕ} {G : Type} [Group G] (hd : 0 < d)
+    {R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ} {F : G → G → G → ℂ}
+    (hF : HasThreeDefectAssociator R F) (hF_norm : ScalarCohomology.IsNormalized₃ (hF.toCircle hd))
+    {β : G × G → Circle} (hβ₁ : ∀ g : G, β (1, g) = 1) (hβ₂ : ∀ g : G, β (g, 1) = 1) :
+    ScalarCohomology.IsNormalized₃ ((hF.phaseRegauge_of_normalized_right hβ₂).toCircle hd) :=
+  ⟨fun b c ↦ Circle.ext (by simp [hβ₁, show F 1 b c = 1 from congrArg Subtype.val (hF_norm.1 b c)]),
+   fun a c ↦ Circle.ext
+     (by simp [hβ₁, hβ₂, show F a 1 c = 1 from congrArg Subtype.val (hF_norm.2.1 a c)]),
+   fun a b ↦ Circle.ext
+     (by simp [hβ₂, show F a b 1 = 1 from congrArg Subtype.val (hF_norm.2.2 a b)])⟩
+
+private theorem isMulCoboundary₃_of_phaseRegauge {d : ℕ} {G : Type} [Group G] (hd : 0 < d)
+    {R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ} {F : G → G → G → ℂ}
+    (hF : HasThreeDefectAssociator R F) {β : G × G → Circle} (hβ₂ : ∀ g : G, β (g, 1) = 1)
+    (hcob : groupCohomology.IsMulCoboundary₃
+      ((hF.phaseRegauge_of_normalized_right hβ₂).toUnits hd)) :
+    groupCohomology.IsMulCoboundary₃ (hF.toUnits hd) := by
+  rcases hcob with ⟨α, hα⟩; let b p := Circle.toUnits (β p)
+  refine ⟨fun p ↦ (b p)⁻¹ * α p, fun a b' c ↦ ?_⟩
+  have h : α (b', c) / α (a * b', c) * α (a, b' * c) / α (a, b') =
+      b (b', c) / b (a * b', c) * b (a, b' * c) / b (a, b') * hF.toUnits hd (a, b', c) :=
+    (hα a b' c).trans (Units.ext (by simp [b]))
+  exact (show ((b (b', c))⁻¹ * α (b', c)) / ((b (a * b', c))⁻¹ * α (a * b', c)) *
+      ((b (a, b' * c))⁻¹ * α (a, b' * c)) / ((b (a, b'))⁻¹ * α (a, b')) =
+      (b (b', c) / b (a * b', c) * b (a, b' * c) / b (a, b'))⁻¹ *
+        (α (b', c) / α (a * b', c) * α (a, b' * c) / α (a, b')) by
+    simp only [div_eq_mul_inv, mul_inv, inv_inv]; ac_rfl).trans (by rw [h, inv_mul_cancel_left])
+
+/-- At `d = 1`, any unitary fusion family whose associator obeys `F(a, b, 1) = 1` (equivalently, is
+a three-cocycle by `HasThreeDefectAssociator.pentagon`) has a `ℂˣ`-coboundary associator. -/
+theorem isMulCoboundary₃_of_dim_one {G : Type} [Group G]
+    {R : G → G → Matrix.unitaryGroup (Fin 2 → Fin 1) ℂ} {F : G → G → G → ℂ}
+    (hF : HasThreeDefectAssociator R F) (hF₃ : ∀ a b : G, F a b 1 = 1) :
+    groupCohomology.IsMulCoboundary₃ (hF.toUnits Nat.one_pos) := by
+  let u₀ : Fin 2 → Fin 1 := fun _ ↦ 0; let w₀ : Fin 3 → Fin 1 := fun _ ↦ 0
+  let rVal (a b : G) : ℂ := (R a b).1 u₀ u₀
+  have hr_ne (a b : G) : rVal a b ≠ 0 := fun h0 ↦ by
+    have hU := congrFun₂ (Matrix.mem_unitaryGroup_iff'.mp (R a b).2) u₀ u₀
+    rw [Matrix.mul_apply, Fintype.sum_eq_single u₀ (fun v h ↦ absurd (Subsingleton.elim v u₀) h)]
+      at hU; simp [rVal, h0] at hU
+  have heval (a b c : G) :
+      rVal a (b * c) * rVal a 1 * rVal b c = F a b c * (rVal (a * b) c * rVal a b) := by
+    have hm (A B : Matrix (Fin 3 → Fin 1) _ ℂ) : (A * B) w₀ w₀ = A w₀ w₀ * B w₀ w₀ := by
+      rw [Matrix.mul_apply, Fintype.sum_eq_single w₀ fun v h ↦ absurd (Subsingleton.elim v w₀) h]
+    have hL (M : Matrix _ _ ℂ) : leftTwoSiteMatter M w₀ w₀ = M u₀ u₀ := by
+      rw [leftTwoSiteMatter_apply, ite_eq_left rfl]; congr 1 <;> exact Subsingleton.elim _ _
+    have hR (M : Matrix _ _ ℂ) : rightTwoSiteMatter M w₀ w₀ = M u₀ u₀ := by
+      rw [rightTwoSiteMatter_apply, ite_eq_left rfl]; congr 1 <;> exact Subsingleton.elim _ _
+    simpa only [rightAssociatedFusion_coe, leftAssociatedFusion_coe, Matrix.smul_apply, smul_eq_mul,
+      hm, hL, hR] using congrFun₂ (hF a b c) w₀ w₀
+  have hhom (a b : G) : rVal (a * b) 1 = rVal a 1 * rVal b 1 :=
+    mul_right_cancel₀ (hr_ne a b) (by linear_combination (by simpa [hF₃ a b] using heval a b 1 :
+      rVal a b * rVal a 1 * rVal b 1 = rVal (a * b) 1 * rVal a b).symm)
+  let r (a b : G) : ℂˣ := Units.mk0 (rVal a b) (hr_ne a b)
+  refine ⟨fun p ↦ r p.1 p.2 * (r p.1 1)⁻¹, fun a b c ↦ Units.ext ?_⟩
+  change (((r b c * (r b 1)⁻¹) / (r (a * b) c * (r (a * b) 1)⁻¹) *
+    (r a (b * c) * (r a 1)⁻¹) / (r a b * (r a 1)⁻¹) : ℂˣ) : ℂ) = F a b c
+  simp only [r, Units.val_div_eq_div_val, Units.val_mul, Units.val_inv_eq_inv_val, Units.val_mk0,
+    hhom a b]
+  field_simp [hr_ne]; linear_combination heval a b c
+
+/-- Sharpness at `G = Z/2Z` (`d > 0`): wrapped `N = 2` Gauss-projector commutation forces every
+normalized three-defect associator to be pointwise `1`. -/
+theorem associator_eq_one_of_commute_placedGaussProjector_two_zmodTwo {d : ℕ} (hd : 0 < d)
+    {R : Multiplicative (ZMod 2) → Multiplicative (ZMod 2) → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ}
+    {F : Multiplicative (ZMod 2) → Multiplicative (ZMod 2) → Multiplicative (ZMod 2) → ℂ}
+    (hF : HasThreeDefectAssociator R F) (hF_norm : ScalarCohomology.IsNormalized₃ (hF.toCircle hd))
+    (hcomm : Commute (placedGaussProjector d (Multiplicative (ZMod 2)) 2 le_rfl 0 R)
+      (placedGaussProjector d (Multiplicative (ZMod 2)) 2 le_rfl 1 R)) :
+    ∀ a b c : Multiplicative (ZMod 2), F a b c = 1 := by
+  let s : Multiplicative (ZMod 2) := Multiplicative.ofAdd 1
+  have hs_sq : s * s = 1 := by apply Multiplicative.toAdd.injective; decide
+  have hsinv : s⁻¹ = s := by rw [inv_eq_iff_mul_eq_one, hs_sq]
+  have hF1 (b c) : F 1 b c = 1 := congrArg Subtype.val (hF_norm.1 b c)
+  have hF2 (a c) : F a 1 c = 1 := congrArg Subtype.val (hF_norm.2.1 a c)
+  have hF3 (a b) : F a b 1 = 1 := congrArg Subtype.val (hF_norm.2.2 a b)
+  have hblk := (commute_placedGaussProjector_two_iff_sectorBlocks R).mp hcomm.symm 1 s 1 s
+  simp only [wrappedSectorBlockRightLeft, wrappedSectorBlockLeftRight,
+    show (Finset.univ : Finset (Multiplicative (ZMod 2))) = {1, s} from by decide,
+    Finset.sum_insert (Finset.notMem_singleton.mpr (by decide : (1 : Multiplicative (ZMod 2)) ≠ s)),
+    Finset.sum_singleton, inv_one, one_mul, mul_one, hsinv, hs_sq, ite_true,
+    Matrix.unitaryFactorizationComparison_self, Submonoid.coe_one, swapTwoSiteMatter_one] at hblk
+  have hid := wrappedTwoSiteTerm_associator_identity hF (h₀ := 1) (h₁ := s) (g₀ := 1) (g₁ := s)
+    (k₀ := s) (by simp [hsinv, hs_sq])
+  simp only [hsinv, inv_one, one_mul, mul_one, hs_sq, hF1, hF2, hF3, one_smul,
+    ← add_left_cancel (hblk.trans (add_comm _ _))] at hid
+  have hFsss : F s s s = 1 := smul_eq_smul_of_twoSite_unitary hd (Submonoid.mul_mem _
+    (swapTwoSiteMatter_mem_unitaryGroup (Matrix.unitaryFactorizationComparison R 1 s s 1).2)
+    (Matrix.unitaryFactorizationComparison R 1 s s 1).2) (by simpa only [one_smul] using hid)
+  have hcases : ∀ x : Multiplicative (ZMod 2), x = 1 ∨ x = s := fun x ↦ by revert x; decide
+  intro a b c
+  rcases hcases a with rfl | rfl <;> rcases hcases b with rfl | rfl <;>
+    rcases hcases c with rfl | rfl <;> simp [hF1, hF2, hF3, hFsss]
+
+/-- Sharpness at `G = Z/2Z` (`d > 0`): normalized unitary phase regauging to commuting `N = 2`
+Gauss projectors forces the normalized associator to be a `ℂˣ`-coboundary. -/
+theorem isMulCoboundary₃_of_exists_normalized_phaseRegauge_commute_two_zmodTwo {d : ℕ} (hd : 0 < d)
+    {R : Multiplicative (ZMod 2) → Multiplicative (ZMod 2) → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ}
+    {F : Multiplicative (ZMod 2) → Multiplicative (ZMod 2) → Multiplicative (ZMod 2) → ℂ}
+    (hF : HasThreeDefectAssociator R F) (hF_norm : ScalarCohomology.IsNormalized₃ (hF.toCircle hd))
+    (hreg : ∃ β : Multiplicative (ZMod 2) × Multiplicative (ZMod 2) → Circle,
+      (∀ g, β (1, g) = 1) ∧ (∀ g, β (g, 1) = 1) ∧
+      Commute (placedGaussProjector d (Multiplicative (ZMod 2)) 2 le_rfl 0 (phaseRegaugeFusion R β))
+        (placedGaussProjector d (Multiplicative (ZMod 2)) 2 le_rfl 1 (phaseRegaugeFusion R β))) :
+    groupCohomology.IsMulCoboundary₃ (hF.toUnits hd) := by
+  rcases hreg with ⟨β, hβ₁, hβ₂, hcomm⟩
+  exact isMulCoboundary₃_of_phaseRegauge hd hF hβ₂ ⟨fun _ ↦ 1, fun a b c ↦ Units.ext (by
+    have htriv := associator_eq_one_of_commute_placedGaussProjector_two_zmodTwo hd
+      (hF.phaseRegauge_of_normalized_right hβ₂)
+      (isNormalized₃_phaseRegauge hd hF hF_norm hβ₁ hβ₂) hcomm
+    simpa using (htriv a b c).symm)⟩
+
+/-- Sharpness at `G = Z/3Z` (`d > 0`): wrapped `N = 2` Gauss-projector commutation forces every
+normalized three-defect associator to be a `ℂˣ`-coboundary (vanishing in `H³(Z/3Z, ℂˣ)`). -/
+theorem isMulCoboundary₃_of_commute_placedGaussProjector_two_zmodThree {d : ℕ} (hd : 0 < d)
+    {R : Multiplicative (ZMod 3) → Multiplicative (ZMod 3) → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ}
+    {F : Multiplicative (ZMod 3) → Multiplicative (ZMod 3) → Multiplicative (ZMod 3) → ℂ}
+    (hF : HasThreeDefectAssociator R F) (hF_norm : ScalarCohomology.IsNormalized₃ (hF.toCircle hd))
+    (hcomm : Commute (placedGaussProjector d (Multiplicative (ZMod 3)) 2 le_rfl 0 R)
+      (placedGaussProjector d (Multiplicative (ZMod 3)) 2 le_rfl 1 R)) :
+    groupCohomology.IsMulCoboundary₃ (hF.toUnits hd) := by
+  let g₁ : Multiplicative (ZMod 3) := Multiplicative.ofAdd 1
+  let g₂ : Multiplicative (ZMod 3) := Multiplicative.ofAdd 2
+  have ⟨hg11, hg12, hg21, hg22, hg1_inv, hg2_inv⟩ : g₁ * g₁ = g₂ ∧ g₁ * g₂ = 1 ∧ g₂ * g₁ = 1 ∧
+      g₂ * g₂ = g₁ ∧ g₁⁻¹ = g₂ ∧ g₂⁻¹ = g₁ := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (apply Multiplicative.toAdd.injective; decide)
+  have hF1 (b c) : F 1 b c = 1 := congrArg Subtype.val (hF_norm.1 b c)
+  have hF2 (a c) : F a 1 c = 1 := congrArg Subtype.val (hF_norm.2.1 a c)
+  have hF3 (a b) : F a b 1 = 1 := congrArg Subtype.val (hF_norm.2.2 a b)
+  have hcoc (a b c e) := by simpa [hF3 a b] using hF.pentagon hd a b c e
+  let ω : ℂ := F g₁ g₁ g₁ * F g₁ g₂ g₁
+  have hc1111 : F g₂ g₁ g₁ * F g₁ g₁ g₂ = ω * F g₁ g₁ g₁ := by
+    have h := hcoc g₁ g₁ g₁ g₁; rw [hg11] at h; dsimp only [ω]; linear_combination h
+  have hc1211 := by simpa only [hg12, hg21, hg11, hF1, hF2, one_mul, mul_one] using hcoc g₁ g₂ g₁ g₁
+  have hc1122 := by simpa only [hg11, hg22, hg12, hF2, mul_one] using hcoc g₁ g₁ g₂ g₂
+  have hF222_mul : F g₂ g₂ g₂ * F g₁ g₁ g₁ = ω ^ 2 := by
+    rw [hc1122, hc1211]; linear_combination F g₁ g₂ g₁ * hc1111
+  have hc1112 : F g₂ g₁ g₂ = ω ^ 2 * F g₁ g₁ g₁ := by
+    have h := hcoc g₁ g₁ g₁ g₂; simp only [hg11, hg12, hF3, mul_one] at h
+    linear_combination h - F g₁ g₁ g₁ * hc1122 + F g₁ g₁ g₁ * hF222_mul
+  have hω3 : ω ^ 3 = 1 := by
+    have h := by simpa only [hg12, hg21, hF1, hF2, hF3, mul_one] using hcoc g₁ g₂ g₁ g₂
+    linear_combination -h - F g₁ g₂ g₁ * hc1112
+  have hc1121 := by simpa only [hg11, hg21, hg12, hF2, hF3, mul_one] using hcoc g₁ g₁ g₂ g₁
+  let W (a b) := (R a b).1 * star (swapTwoSiteMatter (R b a).1)
+  have hW_unit (a b) : W a b ∈ Matrix.unitaryGroup (Fin 2 → Fin d) ℂ :=
+    Submonoid.mul_mem _ (R a b).2 (Unitary.star_mem (swapTwoSiteMatter_mem_unitaryGroup (R b a).2))
+  have hW_RL (h₀ h₁ g₀ g₁' k₀ k₁) : (R h₀ h₁).1 * (swapTwoSiteMatter
+      (Matrix.unitaryFactorizationComparison R k₁ k₀ h₁ h₀).1 *
+      (Matrix.unitaryFactorizationComparison R g₀ g₁' k₀ k₁).1) *
+      star (swapTwoSiteMatter (R g₁' g₀).1) = W h₀ h₁ * star (W k₀ k₁) * W g₀ g₁' := by
+    simp only [W, Matrix.unitaryFactorizationComparison_coe, swapTwoSiteMatter_mul,
+      swapTwoSiteMatter_star, star_mul, star_star, Matrix.mul_assoc]
+  have hW_LR (h₀ h₁ g₀ g₁' l₀ l₁) : (R h₀ h₁).1 * ((Matrix.unitaryFactorizationComparison R l₀ l₁
+      h₀ h₁).1 * swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₁' g₀ l₁ l₀).1) *
+      star (swapTwoSiteMatter (R g₁' g₀).1) = W l₀ l₁ := by
+    simp only [W, Matrix.unitaryFactorizationComparison_coe, swapTwoSiteMatter_mul,
+      swapTwoSiteMatter_star, ← Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff.mp (R h₀ h₁).2,
+      Matrix.one_mul]
+    rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff.mp
+      (swapTwoSiteMatter_mem_unitaryGroup (R g₁' g₀).2), Matrix.mul_one]
+  let A := W 1 g₁; let B := W g₁ 1; let C := W g₂ g₂
+  have hterm (h₀ h₁ g₀ g₁' k₀) (hk : k₀⁻¹ * (g₀ * g₁') * k₀ = h₁ * h₀) := by
+    have hid := congrArg (fun M ↦ (R h₀ h₁).1 * M * star (swapTwoSiteMatter (R g₁' g₀).1))
+      (wrappedTwoSiteTerm_associator_identity hF hk)
+    simp only [Matrix.mul_smul, Matrix.smul_mul] at hid; rwa [hW_RL, hW_LR] at hid
+  have hABA : A * star B * A = ω • C := by
+    simpa only [inv_one, one_mul, mul_one, hg1_inv, hg21, hg11, hg2_inv, hF1, hF2, hF3, hF222_mul,
+      one_smul, smul_smul, show ω * ω ^ 2 = ω ^ 3 by ring, hω3] using
+      congrArg (ω • ·) (hterm 1 g₁ 1 g₁ g₁ (by simp [hg1_inv, hg21]))
+  have hACA : A * star C * A = ω • B := by
+    have h := congrArg ((ω ^ 2 * F g₁ g₁ g₁) • ·)
+      (hterm 1 g₁ 1 g₁ g₂ (by simp [hg2_inv, hg11, hg22]))
+    simp only [inv_one, one_mul, mul_one, hg2_inv, hg11, hg21, hF1, hF2, hF3, smul_smul] at h
+    rwa [show ω ^ 2 * F g₁ g₁ g₁ * F g₁ g₂ g₁ = ω ^ 3 by dsimp only [ω]; ring, hω3, one_smul,
+      show ω ^ 2 * F g₁ g₁ g₁ * F g₂ g₂ g₂ = ω ^ 2 * (F g₂ g₂ g₂ * F g₁ g₁ g₁) by ring, hF222_mul,
+      show ω ^ 2 * ω ^ 2 = ω ^ 3 * ω by ring, hω3, one_mul] at h
+  have hBCB : B * star C * B = ω ^ 2 • A := by
+    simpa only [mul_one, hg2_inv, hg1_inv, hg11, hg22, hg12, hF1, hF2, hF3, one_smul, hF222_mul]
+      using hterm g₁ 1 g₁ 1 g₂ (by simp [hg2_inv, hg11, hg22])
+  have hblk := congrArg (fun M ↦ (R 1 g₁).1 * M * star (swapTwoSiteMatter (R g₁ 1).1))
+    ((commute_placedGaussProjector_two_iff_sectorBlocks R).mp hcomm.symm 1 g₁ 1 g₁)
+  simp only [wrappedSectorBlockRightLeft, wrappedSectorBlockLeftRight,
+    show (Finset.univ : Finset (Multiplicative (ZMod 3))) = {1, g₁, g₂} from by decide,
+    Finset.sum_insert (by decide : (1 : Multiplicative (ZMod 3)) ∉ ({g₁, g₂} : Finset _)),
+    Finset.sum_insert (by decide : g₁ ∉ ({g₂} : Finset _)), Finset.sum_singleton, inv_one, one_mul,
+    mul_one, hg1_inv, hg2_inv, hg11, hg12, hg21, hg22, ite_true, Matrix.mul_add, Matrix.add_mul,
+    hW_RL, hW_LR] at hblk
+  have hA_self : A * star A * A = A :=
+    by rw [Matrix.mem_unitaryGroup_iff.mp (hW_unit 1 g₁), Matrix.one_mul]
+  change A * star A * A + (A * star B * A + A * star C * A) = B + (A + C) at hblk
+  rw [hA_self, hABA, hACA, add_left_comm B A C] at hblk
+  have hω : ω = 1 := by
+    by_contra hne
+    have hC : C = -B := eq_neg_of_add_eq_zero_right <| (smul_eq_zero.mp (by
+      rw [sub_smul, one_smul, smul_add, sub_eq_zero, add_comm (ω • B)]
+      exact add_left_cancel hblk : (ω - 1) • (B + C) = 0)).resolve_left (sub_ne_zero.mpr hne)
+    rw [hC, star_neg, Matrix.mul_neg, Matrix.neg_mul,
+      Matrix.mem_unitaryGroup_iff.mp (hW_unit g₁ 1), Matrix.one_mul] at hBCB
+    have hB : B = (-ω ^ 2) • A := by rw [neg_smul, ← hBCB, neg_neg]
+    have hω_star : star (ω ^ 2) = ω := mul_right_cancel₀
+      (pow_ne_zero 2 (mul_ne_zero (hF.ne_zero hd _ _ _) (hF.ne_zero hd _ _ _)))
+      ((by rw [Complex.star_def, Complex.conj_mul', norm_pow,
+        show ‖ω‖ = 1 by simp [ω, hF.norm_eq_one hd]]; simp : star (ω ^ 2) * ω ^ 2 = 1).trans
+        (show ω * ω ^ 2 = 1 by simpa [pow_succ'] using hω3).symm)
+    rw [hC, hB, star_smul, star_neg, hω_star, Matrix.mul_smul, Matrix.smul_mul, hA_self, smul_neg,
+      smul_smul, show ω * (-ω ^ 2) = -(ω ^ 3) by ring, hω3] at hABA
+    have h := smul_eq_smul_of_twoSite_unitary hd (hW_unit 1 g₁)
+      (by simpa only [neg_smul, neg_neg] using hABA : (-ω) • A = (1 : ℂ) • A)
+    rw [show ω = -1 by linear_combination -h] at hω3; norm_num at hω3
+  let x : ℂˣ := hF.toUnits hd (g₁, g₁, g₁); let y : ℂˣ := hF.toUnits hd (g₁, g₁, g₂)
+  have hF121 : F g₁ g₂ g₁ = (F g₁ g₁ g₁)⁻¹ := eq_inv_of_mul_eq_one_right hω
+  have hF211 : F g₂ g₁ g₁ = F g₁ g₁ g₁ * (F g₁ g₁ g₂)⁻¹ := by
+    field_simp [hF.ne_zero hd _ _ _]; linear_combination (by simpa [hω] using hc1111 :
+      F g₂ g₁ g₁ * F g₁ g₁ g₂ = F g₁ g₁ g₁)
+  have hF122 : F g₁ g₂ g₂ = (F g₁ g₁ g₂)⁻¹ := by
+    rw [hc1211, hF211, hF121]; field_simp [hF.ne_zero hd _ _ _]
+  let β : Multiplicative (ZMod 3) × Multiplicative (ZMod 3) → ℂˣ := fun p ↦
+    if p = (g₁, g₂) then x else if p = (g₂, g₂) then x * y⁻¹ else 1
+  have hne : (1 : Multiplicative (ZMod 3)) ≠ g₁ ∧ (1 : Multiplicative (ZMod 3)) ≠ g₂ ∧
+      g₁ ≠ g₂ ∧ g₂ ≠ g₁ := by decide
+  have ⟨hβ₁, hβ₂, hβ11, hβ12, hβ21, hβ22⟩ : (∀ g, β (1, g) = 1) ∧ (∀ g, β (g, 1) = 1) ∧
+      β (g₁, g₁) = 1 ∧ β (g₁, g₂) = x ∧ β (g₂, g₁) = 1 ∧ β (g₂, g₂) = x * y⁻¹ :=
+    ⟨fun _ ↦ by simp [β, hne.1, hne.2.1], fun _ ↦ by simp [β, hne.2.1], by simp [β, hne.2.2.1],
+     by simp [β], by simp [β, hne.2.2.2, hne.2.2.1], by simp [β, hne.2.2.2]⟩
+  have hcases (z : Multiplicative (ZMod 3)) : z = 1 ∨ z = g₁ ∨ z = g₂ := by revert z; decide
+  refine ⟨β, fun a b c ↦ Units.ext ?_⟩
+  change ((β (b, c) / β (a * b, c) * β (a, b * c) / β (a, b) : ℂˣ) : ℂ) = F a b c
+  rcases hcases a with rfl | rfl | rfl; · simp [hβ₁, hF1]
+  all_goals rcases hcases b with rfl | rfl | rfl; · simp [hβ₁, hβ₂, hF2]
+  all_goals rcases hcases c with rfl | rfl | rfl; · simp [hβ₂, hF3]
+  exacts [by simp [hg11, hβ11, hβ12, hβ21, x], by simp [hg11, hg12, hβ₂, hβ11, hβ12, hβ22, x, y],
+    by simp [hg21, hg12, hβ₁, hβ₂, hβ12, hβ21, x, hF121],
+    by simp [hg12, hg22, hβ₁, hβ11, hβ12, hβ22, x, y, hF122],
+    by simp [hg21, hg11, hβ₁, hβ11, hβ21, hβ22, x, y, hF211],
+    by simp [hg21, hg12, hβ₁, hβ₂, hβ12, hβ21, x, show F g₂ g₁ g₂ = F g₁ g₁ g₁ by
+      simpa [hω] using hc1112],
+    by simp [hg22, hg21, hβ₂, hβ11, hβ21, hβ22, x, y, hc1121, hF121, mul_comm],
+    by simp [hg22, hβ12, hβ21, hβ22, x,
+      eq_inv_of_mul_eq_one_left (by simpa [hω] using hF222_mul : F g₂ g₂ g₂ * F g₁ g₁ g₁ = 1)]]
+
+/-- Sharpness at `G = Z/3Z` (`d > 0`): normalized unitary phase regauging to commuting `N = 2`
+Gauss projectors forces the normalized associator to be a `ℂˣ`-coboundary. -/
+theorem isMulCoboundary₃_of_exists_normalized_phaseRegauge_commute_two_zmodThree {d : ℕ}
+    (hd : 0 < d)
+    {R : Multiplicative (ZMod 3) → Multiplicative (ZMod 3) → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ}
+    {F : Multiplicative (ZMod 3) → Multiplicative (ZMod 3) → Multiplicative (ZMod 3) → ℂ}
+    (hF : HasThreeDefectAssociator R F) (hF_norm : ScalarCohomology.IsNormalized₃ (hF.toCircle hd))
+    (hreg : ∃ β : Multiplicative (ZMod 3) × Multiplicative (ZMod 3) → Circle,
+      (∀ g, β (1, g) = 1) ∧ (∀ g, β (g, 1) = 1) ∧
+      Commute (placedGaussProjector d (Multiplicative (ZMod 3)) 2 le_rfl 0 (phaseRegaugeFusion R β))
+        (placedGaussProjector d (Multiplicative (ZMod 3)) 2 le_rfl 1 (phaseRegaugeFusion R β))) :
+    groupCohomology.IsMulCoboundary₃ (hF.toUnits hd) := by
+  rcases hreg with ⟨β, hβ₁, hβ₂, hcomm⟩
+  exact isMulCoboundary₃_of_phaseRegauge hd hF hβ₂ <|
+    isMulCoboundary₃_of_commute_placedGaussProjector_two_zmodThree hd
+      (hF.phaseRegauge_of_normalized_right hβ₂)
+      (isNormalized₃_phaseRegauge hd hF hF_norm hβ₁ hβ₂) hcomm
+
+end MinimalSharpnessConverses
 
 end MPOTensor

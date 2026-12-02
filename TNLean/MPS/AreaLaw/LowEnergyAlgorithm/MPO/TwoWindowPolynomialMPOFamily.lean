@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.CommonMiddleMPOFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-import TNLean.Algebra.TwoWindowPolynomialRecovery
+import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.TwoWindowFamilyCardinality
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-import TNLean.Algebra.TwoMarkerMiddleFactors
+import QICLean.Algebra.Word.TwoMarkerMiddleWords
 import QICLean.ManyBody.Sites.RegionMatrix
 import QICLean.ManyBody.Sites.PlacedConfiguration
 import Mathlib.Algebra.Polynomial.AlgebraMap
@@ -54,7 +54,7 @@ Proposition 5.7, lines 1311–1333.
 -/
 
 open ManyBody (interval)
-open Matrix QuantumCircuit
+open Matrix QuantumCircuit WordMultiplicity
 open scoped BigOperators Kronecker Matrix
 
 section TwoWindowPolynomialMPOFamily

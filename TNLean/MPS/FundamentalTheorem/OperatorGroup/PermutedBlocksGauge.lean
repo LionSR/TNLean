@@ -43,7 +43,6 @@ correction is recorded in
 
 ## Main definitions
 
-* `MPOTensor.GroupFamily.FusionData.rescale`: reciprocal rescaling of fusion tensors.
 * `MPOTensor.GroupFamily.BlockActionData.relativeScalar`: the scalars comparing two choices of
   action tensors.
 * `MPOTensor.GroupFamily.BlockActionData.rescale`: reciprocal rescaling of action tensors.
@@ -74,45 +73,6 @@ universe v
 
 variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G (Fin d)}
   {X : Type v} [MulAction G X] {D : X → ℕ} {A : (x : X) → MPSTensor d (D x)}
-
-/-! ### Rescaling of fusion tensors -/
-
-namespace FusionData
-
-/-- **Reciprocal rescaling of fusion tensors** (arXiv:2502.20257, `eq:scalar_fus_ten`, `main.tex`
-lines 1500--1504): `F^>_{g,h} ↦ β_{g,h} F^>_{g,h}` and `F^<_{g,h} ↦ β_{g,h}⁻¹ F^<_{g,h}`. -/
-noncomputable def rescale (fd : FusionData F) (β : ScalarCocycle G) : FusionData F where
-  V g h := ((β (g, h) : ℂ))⁻¹ • fd.V g h
-  W g h := (β (g, h) : ℂ) • fd.W g h
-  isReduction g h := (fd.isReduction g h).reciprocal_smul (β (g, h)).ne_zero
-
-/-- The left fusion tensors before and after rescaling by `β` differ by `β`. -/
-theorem isDressedProportional_rescale (fd : FusionData F) (β : ScalarCocycle G) (g h : G) :
-    MPTensor.IsDressedProportional (mulTensor (F.tensor g) (F.tensor h))
-      (fd.V g h) ((fd.rescale β).V g h) (β (g, h)) :=
-  ⟨0, fun w _ ↦ by simp [rescale, Matrix.smul_mul, smul_smul, (β (g, h)).ne_zero]⟩
-
-/-- Rescaling the fusion tensors by `β` is compared to the original choice by `β`. -/
-theorem relativeScalar_rescale (hF : F.IsNormalRepresentation) (fd : FusionData F)
-    (β : ScalarCocycle G) : fd.relativeScalar (fd.rescale β) = β := by
-  funext ⟨g, h⟩
-  apply Units.ext
-  exact (isDressedProportional_relativeScalar hF fd (fd.rescale β) g h).eq_of_forall_exists_ne_zero
-    (isDressedProportional_rescale fd β g h)
-    ((fd.isReduction g h).exists_mul_evalWord_ne_zero (hF.isNormal _) (F.bondDim_pos _))
-
-/-- Rescaling the fusion tensors by `β` changes `ω` by the coboundary of `β`
-(arXiv:2502.20257, `eq:omegagauge`, `main.tex` lines 1541--1545). -/
-theorem omega_rescale (hF : F.IsNormalRepresentation) (fd : FusionData F)
-    (β : ScalarCocycle G) :
-    (fd.rescale β).omega =
-      (fun p ↦ ((scalarRepresentationEquiv G).symm
-        (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
-          (fun q ↦ scalarRepresentationEquiv G (Additive.ofMul (β q))) p)).toMul) *
-        fd.omega := by
-  rw [omega_eq_d₂₃_mul hF fd (fd.rescale β), relativeScalar_rescale hF]
-
-end FusionData
 
 /-! ### Comparison and rescaling of action tensors -/
 

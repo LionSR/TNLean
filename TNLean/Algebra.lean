@@ -8,10 +8,6 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.Algebra
 
-import TNLean.Algebra.BinarySpinParity
 import TNLean.Algebra.ComplexOfInt
 import TNLean.Algebra.GInjective
 import TNLean.Algebra.IsingCrossingCoefficients
-import TNLean.Algebra.TwoMarkerMiddleFactors
-import TNLean.Algebra.TwoMarkerMiddleIndexCardinality
-import TNLean.Algebra.TwoWindowPolynomialRecovery
