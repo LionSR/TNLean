@@ -3,17 +3,18 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 
-\input{command}
+\input{./command}
 \importpaperaux{fbc25-}{2502.20257/main-tnlean}
 
 \title{Endpoint-Coordinate Scope of Truncated-Symmetry Unitarity}
 \author{}
-\date{2026-09-06}
+\date{2026-12-01}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The assertion and its ambient setting}
 
@@ -30,21 +31,28 @@ The truncated-symmetry display \papereqref{fbc25}{eq:truncsym} then defines
 \(U_g^L\) by closing a finite MPU string with the source triangles \(Y_2^g\)
 and \(Y_1^g\). Immediately after the display, the source says that \(U_g^L\)
 is unitary and acts on local operators in the interior as the global symmetry
-does \cite[lines~2062--2099]{FrancoRubio2025MPUGauging}.
+does \cite[lines~2062--2099]{FrancoRubio2025MPUGauging}. After the two-end
+movement display \papereqref{fbc25}{eq:move_trunc_sym}, the source also states
+the complementary relation \papereqref{fbc25}{eq:complementary}
+\cite[lines~2176--2181]{FrancoRubio2025MPUGauging}:
+\begin{align}
+    U_g^L U_{g^{-1}}^\infty & = U_{g^{-1}}^{\infty-L}.
+    \label{eq:fbc25_truncated_symmetry_complementary_relation}
+\end{align}
 
-Thus the source paragraph has two layers. First, the endpoint contraction is a
-unitary. Second, in the finite-group defect setting, this contraction is a
-spatially truncated physical symmetry after the endpoint source legs have the
-physical dimensions in
-(\ref{eq:fbc25_truncated_symmetry_source_rank_identification}).
+Thus the source passage has four layers: endpoint-coordinate unitarity of the
+contraction, identification of the two source dimensions with the physical
+dimension (\ref{eq:fbc25_truncated_symmetry_source_rank_identification}) and
+resulting physical-space unitarity, agreement with the global periodic operator
+on interior local observables, and the complementary finite-chain relation
+(\ref{eq:fbc25_truncated_symmetry_complementary_relation}).
 
-\section{The endpoint-coordinate theorem}
+\section{The endpoint-coordinate layer}
 
-The formal theorem proves the first layer for a single simple canonical-form-II
-MPU tensor.\footnote{Formal declaration:
+For any simple canonical-form-II MPU tensor and any bulk length \(N\geq0\), the
+endpoint contraction is the matrix\footnote{Formal declaration:
     \leanid{MPOTensor.IsMPUCanonicalFormII.truncatedSymmetry_isUnitaryBetween}
     in \doclink{TNLean/MPS/MPU/Simple/TruncatedSymmetryGrowth}.}
-For \(N\geq0\), the endpoint contraction is the matrix
 \begin{align}
     U^{N+2} :
     \C^d\otimes(\C^d)^{\otimes N}\otimes\C^d
@@ -59,104 +67,195 @@ with entries
     \sum_{\alpha,\beta}
     (Y_2)_{l,(a,\alpha)}
     \mathcal U^{\sigma,\tau}_{\alpha,\beta}
-    (Y_1)_{r,(\beta,b)}.
+    (Y_1)_{r,(\beta,b)},
     \label{eq:fbc25_truncated_symmetry_formal_entries}
 \end{align}
-Here \(\sigma,\tau\) are words of bulk length \(N\). The source superscript
-is the total length \(L=N+2\geq2\), including the two endpoint triangles. The
-formal conclusion is unitarity between the two coordinate spaces:
+where \(\sigma,\tau\) are words of bulk length \(N\) and the total length is
+\(L=N+2\geq2\). From the source-gate equivalence theorem
+\cite[lines~532--543 and 563--601]{Cirac2017MPU},
 \begin{align}
-    (U^{N+2})^\dagger U^{N+2}
-     & = I_{\C^d\otimes(\C^d)^{\otimes N}\otimes\C^d},
-    \label{eq:fbc25_truncated_symmetry_formal_isometry}        \\
-    U^{N+2}(U^{N+2})^\dagger
-     & = I_{\C^{d_l}\otimes(\C^d)^{\otimes N}\otimes\C^{d_r}}.
-    \label{eq:fbc25_truncated_symmetry_formal_coisometry}
-\end{align}
-
-The theorem assumes canonical form II and simplicity. The source-gate
-equivalence theorem for simple MPUs gives
-\cite[lines~532--543 and 563--601]{Cirac2017MPU}
-\begin{align}
-    d_rd_l      & = d^2,
+    d_r d_l     & = d^2,
     \label{eq:fbc25_truncated_symmetry_rank_product} \\
-    u^\dagger u & = uu^\dagger = I.
+    u^\dagger u & = u u^\dagger = I,
     \label{eq:fbc25_truncated_symmetry_source_gate_unitarity}
 \end{align}
-Together with the movement-gate unitarity of
-\papereqref{fbc25}{eq:wLR} \cite[lines~811--869 and 918--1012]{FrancoRubio2025MPUGauging},
-these inputs prove
-(\ref{eq:fbc25_truncated_symmetry_formal_isometry}) and
-(\ref{eq:fbc25_truncated_symmetry_formal_coisometry}) by induction on the
-bulk length \(N\). The base case \(N=0\) has total length two:
-\(U^2=u\) after removing the empty-word coordinates.
-The rank product in
-(\ref{eq:fbc25_truncated_symmetry_rank_product}) makes the two sides of
-(\ref{eq:fbc25_truncated_symmetry_formal_spaces}) have equal total dimension:
-\begin{align}
-    d^{N+2} & = d_l d^N d_r.
-    \label{eq:fbc25_truncated_symmetry_total_dimension}
-\end{align}
-It does not by itself provide the individual endpoint identifications
-\begin{align}
-    \C^{d_l} & \simeq \C^d, & \C^{d_r} & \simeq \C^d.
-    \label{eq:fbc25_truncated_symmetry_missing_endpoint_equivalences}
-\end{align}
-
-\section{Growth and what remains outside the theorem}
-
-The two-end source-factorization identity represented by
-\papereqref{fbc25}{eq:move_trunc_sym} is already formalized separately. It
-adds one bulk site at each end:
+together with movement-gate unitarity \papereqref{fbc25}{eq:wLR}
+\cite[lines~811--869 and 918--1012]{FrancoRubio2025MPUGauging} and the two-end
+growth factorization \papereqref{fbc25}{eq:move_trunc_sym},
 \begin{align}
     (U^{N+4})_{(l,i\sigma j,r),(a,b\tau c,e)}
      & =
     \sum_{t,s}
     (w_L)_{(l,i),(a,t)}
     (U^{N+2})_{(t,\sigma,s),(b,\tau,c)}
-    (w_R)_{(j,r),(s,e)}.
+    (w_R)_{(j,r),(s,e)},
     \label{eq:fbc25_truncated_symmetry_two_end_growth}
 \end{align}
-The all-length unitarity proof uses the one-left-end version of this
-factorization, together with unitary \(w_L\). This is a proof organization
-choice, not a missing two-end factorization.
-
-The statements still outside the endpoint-coordinate theorem are different.
-It does not derive the finite-group endpoint dimensions
-(\ref{eq:fbc25_truncated_symmetry_source_rank_identification}), choose the
-endpoint equivalences in
-(\ref{eq:fbc25_truncated_symmetry_missing_endpoint_equivalences}), or prove the
-interior action condition stated after \papereqref{fbc25}{eq:truncsym}. The
-complementary finite-chain relation is adjacent remaining scope after the
-movement display, not part of the literal sentence at lines 2062--2099, and
-the endpoint-coordinate theorem does not prove it:
+induction on \(N\) proves both Gram identities at every bulk length:
 \begin{align}
-    U_g^L U_{g^{-1}}^\infty & = U_{g^{-1}}^{\infty-L}.
-    \label{eq:fbc25_truncated_symmetry_complementary_relation}
+    (U^{N+2})^\dagger U^{N+2}
+     & = I_{\C^d\otimes(\C^d)^{\otimes N}\otimes\C^d},
+    \label{eq:fbc25_truncated_symmetry_formal_isometry} \\
+    U^{N+2}(U^{N+2})^\dagger
+     & = I_{\C^{d_l}\otimes(\C^d)^{\otimes N}\otimes\C^{d_r}}.
+    \label{eq:fbc25_truncated_symmetry_formal_coisometry}
 \end{align}
-This is \papereqref{fbc25}{eq:complementary} in
-Ref.~\cite[lines~2176--2181]{FrancoRubio2025MPUGauging}, and it depends on the
-finite-group and gauge choices preceding the defect construction.
+The rank product (\ref{eq:fbc25_truncated_symmetry_rank_product}) alone gives
+equal total dimensions
+\begin{align}
+    d^{N+2} & = d_l d^N d_r,
+    \label{eq:fbc25_truncated_symmetry_total_dimension}
+\end{align}
+without supplying individual endpoint identifications
+\begin{align}
+    \C^{d_l} & \simeq \C^d, & \C^{d_r} & \simeq \C^d.
+    \label{eq:fbc25_truncated_symmetry_missing_endpoint_equivalences}
+\end{align}
+The remaining three layers below close this former scope restriction.
 
-\section{Verdict and formal boundary}
+\section{Zero-index ranks and physical-space unitarity}
 
-The formal result is a complete endpoint-coordinate unitarity theorem: it
-proves both Gram identities
-(\ref{eq:fbc25_truncated_symmetry_formal_isometry}) and
-(\ref{eq:fbc25_truncated_symmetry_formal_coisometry}) for every bulk length.
-It is not merely an isometry, and it does not assume supplied unitarity of
-the source or movement gates.
+For a simple canonical-form-II MPU tensor \(\mathcal U\) of physical dimension
+\(d\), the MPU index equals \(\frac12(\log_2 d_r-\log_2 d_l)\) because
+one-site blocking preserves simplicity and both source ranks. Whenever the MPU
+index vanishes---in particular whenever the periodic operators have finite
+order \((O_N(\mathcal U))^m=I\) for all \(N>1\), or whenever \(\mathcal U\) is
+part of a finite-group MPU representation---combining zero index with
+(\ref{eq:fbc25_truncated_symmetry_rank_product}) forces the individual endpoint
+identifications (\ref{eq:fbc25_truncated_symmetry_source_rank_identification})
+and therefore canonical coordinate bijections
+(\ref{eq:fbc25_truncated_symmetry_missing_endpoint_equivalences}).\footnote{Formal
+    declarations:
+    \leanid{MPOTensor.IsMPUCanonicalFormII.sourceRanks_eq_physDim_of_index_eq_zero},
+    \leanid{MPOTensor.IsMPUCanonicalFormII.index_eq_zero_of_mpo_pow_eq_one},
+    and
+    \leanid{MPOTensor.IsMPUCanonicalFormII.sourceRanks_eq_physDim_of_mpo_pow_eq_one}
+    in \doclink{TNLean/MPS/MPU/Simple/TruncatedSymmetryPhysical}, together with
+    \leanid{MPOTensor.GroupFamily.IsRepresentation.sourceRanks_eq_physDim} in
+    \doclink{TNLean/MPS/MPU/Representation/GroupIndex}.}
 
-It is nevertheless a scope restriction relative to the source paragraph.
-The source is discussing a finite-group spatial truncation of a physical
-symmetry, whereas the formal theorem stops at unitarity between the input
-space in (\ref{eq:fbc25_truncated_symmetry_formal_spaces}) and the endpoint
-source-coordinate output space. Recovering the full source paragraph requires
-the finite-group source-rank identification, endpoint coordinate choices, the
-interior action condition, and the complementary relation
-(\ref{eq:fbc25_truncated_symmetry_complementary_relation}). The restricted
-theorem may be cited as formalizing only the endpoint-coordinate unitarity
-part of the source assertion.
+Transporting the endpoint contraction
+(\ref{eq:fbc25_truncated_symmetry_formal_spaces}) along any endpoint coordinate
+bijections \(e_l:\{0,\ldots,d_l-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}\) and
+\(e_r:\{0,\ldots,d_r-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}\) defines unitary
+physical-space operators on both the split space and the \((N+2)\)-site chain
+for every \(N\geq0\):\footnote{Formal declarations:
+    \leanid{MPOTensor.SourceFactors.physicalTruncatedSymmetrySplit},
+    \leanid{MPOTensor.SourceFactors.physicalTruncatedSymmetry},
+    \leanid{MPOTensor.SourceFactors.physicalTruncatedSymmetrySplit_mem_unitaryGroup},
+    \leanid{MPOTensor.SourceFactors.physicalTruncatedSymmetry_mem_unitaryGroup},
+    \leanid{MPOTensor.IsMPUCanonicalFormII.physicalTruncatedSymmetry_mem_unitaryGroup_of_index_eq_zero},
+    and
+    \leanid{MPOTensor.GroupFamily.IsRepresentation.physicalTruncatedSymmetry_mem_unitaryGroup}
+    in \doclink{TNLean/MPS/MPU/Simple/TruncatedSymmetryPhysical}.}
+\begin{align}
+    U^{N+2}_{\mathrm{split}}(e_l,e_r)
+     & \in \mathrm U\bigl(\C^d\otimes(\C^d)^{\otimes N}\otimes\C^d\bigr), &
+    U^{N+2}_{\mathrm{phys}}(e_l,e_r)
+     & \in \mathrm U\bigl((\C^d)^{\otimes(N+2)}\bigr).
+    \label{eq:fbc25_truncated_symmetry_physical_unitary}
+\end{align}
+
+\section{Interior local operator action}
+
+Let \(\iota(O)\) denote the embedding of a \(k\)-site local operator \(O\) into
+a periodic chain of length \(H\), acting as the identity outside its support,
+and let \(U_{\mathrm{trunc}}\) denote the embedding of
+\(U^{N+2}_{\mathrm{phys}}(e_l,e_r)\) on an interval of length \(N+2\leq H\).
+Cutting both \(U_{\mathrm{trunc}}\) and the periodic operator \(O_H(\mathcal U)\)
+at the two bulk sites immediately flanking the support of \(O\) expresses each
+operator as a common \((k+2)\)-site forward lightcone layer composed with a
+coisometric exterior layer: \(U^{p+2}\otimes U^{q+2}\) for the truncated
+symmetry and a single complementary truncated symmetry \(U^{H-k}\) for the
+periodic operator. Cancelling these coisometries proves that forward
+conjugation agrees whenever \(O\) is separated from each endpoint site of
+\(U_{\mathrm{trunc}}\) by at least one bulk site:
+\begin{align}
+    U_{\mathrm{trunc}}\,\iota(O)\,U_{\mathrm{trunc}}^\dagger
+     & = O_H(\mathcal U)\,\iota(O)\,O_H(\mathcal U)^\dagger.
+    \label{eq:fbc25_truncated_symmetry_interior_forward}
+\end{align}
+
+Applying the periodic lightcone factorization to the physical-adjoint tensor
+\(\mathcal U^\sharp\) (using \(O_H(\mathcal U^\sharp)=O_H(\mathcal U)^\dagger\))
+shows that \(Q=O_H(\mathcal U)^\dagger\iota(O)O_H(\mathcal U)\) is supported on
+the \((k+2)\)-site dilated window. Whenever \(O\) is separated from each
+endpoint site of \(U_{\mathrm{trunc}}\) by at least two bulk sites, \(Q\)
+still satisfies the one-site forward buffer condition, so
+(\ref{eq:fbc25_truncated_symmetry_interior_forward}) gives
+\(U_{\mathrm{trunc}}QU_{\mathrm{trunc}}^\dagger=\iota(O)\) and unitarity
+(\ref{eq:fbc25_truncated_symmetry_physical_unitary}) yields backward
+(Heisenberg) agreement as well:\footnote{Formal declarations:
+    \leanid{MPOTensor.IsMPUCanonicalFormII.physicalTruncatedSymmetry_conj_interior_eq_mpo},
+    \leanid{MPOTensor.IsMPUCanonicalFormII.physicalTruncatedSymmetry_conj_adjoint_interior_eq_mpo},
+    and
+    \leanid{MPOTensor.GroupFamily.IsRepresentation.physicalTruncatedSymmetry_conj_interior_eq_mpo}
+    in \doclink{TNLean/MPS/MPU/Simple/TruncatedSymmetryPhysical}.}
+\begin{align}
+    U_{\mathrm{trunc}}^\dagger\,\iota(O)\,U_{\mathrm{trunc}}
+     & = O_H(\mathcal U)^\dagger\,\iota(O)\,O_H(\mathcal U).
+    \label{eq:fbc25_truncated_symmetry_interior_backward}
+\end{align}
+
+\section{Complementary finite-chain relation}
+
+On a periodic ring \((a,p,b,q)\) of total length \(H=n+m+2\), write
+\(U^{n+2}_{\mathrm{prim}}\) for the primary-arc operator
+\(U^{n+2}_{\mathrm{split}}(e_l,e_r)\otimes I_q\) on \((a,p,b)\) and
+\(U^{m+2}_{\mathrm{comp}}\) for the shared-endpoint complementary-arc operator
+\(I_p\otimes U^{m+2}_{(b,q,a)}\) on \((b,q,a)\). As documented in the
+companion local-correction note on shared endpoint sites,\footnote{Companion
+    note: \path{docs/paper-gaps/fbc25_complementary_truncation_shared_endpoints.tex}.}
+the complementary operator shares both endpoint sites \(a\) and \(b\) with the
+primary arc and therefore has total length \(m+2=(H-(n+2))+2\), two more than
+the printed \(\infty-L\) in
+(\ref{eq:fbc25_truncated_symmetry_complementary_relation}).
+
+For any simple canonical-form-II MPU tensor \(\mathcal U\) with
+\(d_r=d_l=d\), sewing \(O_H(\mathcal U^\sharp)\) at the marked sites \(a\) and
+\(b\) with the normalized physical-adjoint source factors \(S^\sharp\) and
+cancelling the coisometry (\ref{eq:fbc25_truncated_symmetry_formal_coisometry})
+gives, for all \(n,m\geq0\),
+\begin{align}
+    U^{n+2}_{\mathrm{prim}}(S,e_l,e_r)\,O_H(\mathcal U^\sharp)
+     & = U^{m+2}_{\mathrm{comp}}(S^\sharp,e_l^\sharp,e_r^\sharp),
+    \label{eq:fbc25_truncated_symmetry_complementary_physical}
+\end{align}
+where \(e_l^\sharp,e_r^\sharp\) are the transposed endpoint bijections. In a
+finite-group MPU representation with left-canonical normalized flattenings, the
+unitary dagger-inverse virtual gauge \(T_g\) of \papereqref{fbc25}{eq:defT}
+\cite[lines~1552--1557]{FrancoRubio2025MPUGauging} transports \(S_g^\sharp\) to
+source factors \(S_{g^{-1}}\) for \(\mathcal U_{g^{-1}}\) whose truncated
+symmetries are unitary at every length and satisfy, for all \(n,m\geq0\), the
+finite-ring version of \papereqref{fbc25}{eq:complementary}
+(\ref{eq:fbc25_truncated_symmetry_complementary_relation}):\footnote{Formal
+    declarations:
+    \leanid{MPOTensor.SourceFactors.physicalPrimaryArc},
+    \leanid{MPOTensor.SourceFactors.physicalComplementaryArc},
+    \leanid{MPOTensor.IsMPUCanonicalFormII.physicalPrimaryArc_mul_mpo_physicalAdjointTensor},
+    and
+    \leanid{MPOTensor.GroupFamily.IsRepresentation.exists_complementary_physicalTruncatedSymmetry}
+    in \doclink{TNLean/MPS/MPU/Simple/TruncatedSymmetryPhysical}.}
+\begin{align}
+    U^{n+2}_{g,\mathrm{prim}}\,O_H(\mathcal U_{g^{-1}})
+     & = U^{m+2}_{g^{-1},\mathrm{comp}}.
+    \label{eq:fbc25_truncated_symmetry_complementary_group}
+\end{align}
+
+\section{Verdict}
+
+The former scope restriction of endpoint-coordinate truncated-symmetry
+unitarity is resolved. The endpoint-coordinate theorem
+(\ref{eq:fbc25_truncated_symmetry_formal_isometry})--(\ref{eq:fbc25_truncated_symmetry_formal_coisometry})
+now lifts to physical-space unitarity
+(\ref{eq:fbc25_truncated_symmetry_physical_unitary}) for all zero-index,
+finite-order, and finite-group simple canonical-form-II MPUs, establishes both
+forward (\ref{eq:fbc25_truncated_symmetry_interior_forward}) and backward
+(\ref{eq:fbc25_truncated_symmetry_interior_backward}) interior local operator
+action agreement with the periodic operator, and proves the physical-space
+complementary finite-chain relation
+(\ref{eq:fbc25_truncated_symmetry_complementary_physical})--(\ref{eq:fbc25_truncated_symmetry_complementary_group})
+with the corrected shared-endpoint complementary length \(m+2=(H-L)+2\).
 
 \bibliographystyle{alpha}
 \bibliography{references}

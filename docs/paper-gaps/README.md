@@ -339,11 +339,14 @@ For the MPU symmetry-defect gauging paper:
   the split-index state and the trivial product state within that path class.
   Removing the interior exact-MPS ground-state hypothesis altogether remains
   open.
-- `fbc25_truncated_symmetry_endpoint_unitarity_scope.tex` records that the
-  all-length truncated-symmetry theorem proves unitarity between endpoint
-  coordinate spaces, while the finite-group endpoint identifications
-  \(d_l=d_r=d\), the interior action condition, and the complementary
-  finite-chain relation remain outside that theorem.
+- `fbc25_truncated_symmetry_endpoint_unitarity_scope.tex` (resolved) records
+  the initial endpoint-space scope of the all-length truncated-symmetry
+  theorem and its resolution in
+  `TNLean/MPS/MPU/Simple/TruncatedSymmetryPhysical.lean`, which establishes
+  the finite-order / zero-index rank identification \(d_l=d_r=d\),
+  physical-space unitarity on \(N+2\) sites, interior local-operator
+  conjugation agreement, and the shared-endpoint complementary finite-chain
+  relation.
 - `fbc25_complementary_truncation_shared_endpoints.tex` records that the
   complementary truncated symmetry in `eq:complementary` and `eq:UUU` shares
   both endpoint sites with `U^L`, so its total length is two more than the
