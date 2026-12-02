@@ -353,8 +353,10 @@ vanishes. The all-positive-length normalized theorem correctly keeps its
 explicit nonzero premise. A separate eventual-length result\footnote{Formal
     declarations:
     \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_ordered_mixing}
+    in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousApproximationError}
     and
-    \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from}.}
+    \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from}
+    in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousSequence}.}
 removes it from an eventual-length conclusion. Whole-ring convergence
 chooses a uniform $N_0$ with $\|\phi_N\|^2\ge1/2$ for $N\ge N_0$,
 then proves physical preparation for the original family on that range
@@ -642,8 +644,8 @@ site-permutation unitary $P_\tau$ into exactly
 nearest-neighbour SWAP gates on the open chain of $q$ sites. Unlike the
 earlier transposition product swapping $[0,r_1)$ directly with
 $[q-2r_1,q-r_1)$ (which needed $3r_1\le q$ for disjointness), the
-permutation~(\ref{eq:mswc24_inhomogeneous_slide_perm}) sends the staircase
-input $\ket{0\cdots0,l,r}$ to the block input $\ket{l,0\cdots0,r}$ for every
+permutation~(\ref{eq:mswc24_inhomogeneous_slide_perm}) sends the block
+input $\ket{l,0\cdots0,r}$ to the staircase input $\ket{0\cdots0,l,r}$ for every
 $q\ge 2r_1$. Replacing the routing step in the block unitary therefore yields
 isometric extensions $W_k$ with $W_k\Pi_k=V_k$ and nearest-neighbour gate count
 at most $(K_0+K_1+r_1+K_g)\,q$ for all $q\ge 2r_1$.
