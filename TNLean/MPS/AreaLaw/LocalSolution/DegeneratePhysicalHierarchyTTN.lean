@@ -23,6 +23,24 @@ arXiv:cond-mat/0508554v3, lines 285–387, 596–743, 1678–1708): (1) 1D perio
 (`K_g = 2, k_g = 0`); (2) degenerate `n`-dimensional periodic pair-operator family with
 orthonormal basis, summed off-diagonal bounds, and rank-`n` gap transfer; (3) quantitative
 isometric binary-tree TTN realization with root bond dimension `≤ 2 n` (`≤ 2` for `n = 1`).
+
+**Scope restriction (degenerate off-diagonal basis and retained `(low)` premise):** in
+`degeneratePeriodicFilteredPair_properties`, the recursive ground-space basis yields a summed
+off-diagonal bound over all sites and coarse edges rather than per-site exponential decay, so
+`exists_periodicPhysicalHierarchy_isometricTTN` retains Hastings' local residual estimate `(low)`
+as a premise for general `n`-dimensional ground spaces (whereas
+`exists_periodicPhysicalHierarchy_of_isGapped_isometricTTN` derives `(low)` unconditionally for
+`n = 1`). See `https://sirui-lu.com/QICLean/paper-gaps/hastings05_two_dim_ground_basis.pdf` and
+`docs/paper-gaps/hastings05_hierarchical_energy.tex`.
+
+**Local fix (periodic hierarchy):** in `HasPeriodicHierarchyTTN`,
+`exists_periodicPhysicalHierarchy_isometricTTN`, and
+`exists_periodicPhysicalHierarchy_of_isGapped_isometricTTN`, the norm-deficiency estimate uses the
+corrected recurrence `2(3^(h+1) - 1) exp(-r/8)` and the closing edge carries one further spectral
+window (and the Gaussian filter variance follows the corrected normalization). See
+`docs/paper-gaps/hastings05_hierarchical_projection.tex`,
+`docs/paper-gaps/hastings05_hierarchical_energy.tex`, and
+`https://sirui-lu.com/QICLean/paper-gaps/hastings05_truncated_dynamics.pdf`.
 -/
 
 open Matrix QuantumCircuit ManyBody

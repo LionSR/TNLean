@@ -16,7 +16,17 @@ tensor network of any nested dyadic projection hierarchy, and
 Theorem~\ref{thm:hastings05_physical_periodic_ttn} together with
 Corollary~\ref{cor:hastings05_unique_ground_periodic_ttn} realizes the physical
 periodic hierarchy with root bond dimension at most $2n$ (and at most $2$ for a
-unique ground state).
+unique ground state). Throughout, the checked statements preserve the companion
+corrections to~\cite{Hastings2006Solving}: the Gaussian filter variance
+normalization~\cite{gap:hastings05_truncated_dynamics}, the summed rather than
+per-site off-diagonal basis bound for $n>1$ (so that
+Theorem~\ref{thm:hastings05_physical_periodic_ttn} retains the local residual
+condition~(low) as a premise while
+Corollary~\ref{cor:hastings05_unique_ground_periodic_ttn} derives it
+unconditionally for $n=1$)~\cite{gap:hastings05_two_dim_ground_basis}, and the
+corrected norm-deficiency recurrence $2(3^{h+1}-1)e^{-r/8}$ together with the
+extra closing-link spectral window of the periodic
+hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy}.
 
 \begin{lemma}[Periodic pair operators constructed from the Hamiltonian]
     \label{thm:hastings05_physical_periodic_pairs}
@@ -223,9 +233,14 @@ unique ground state).
         M-(E_0-\varepsilon)I & \ge \Delta(I-P_0).
         \label{eq:hastings05_deg_gap_transfer}
     \end{align}
+    As documented in~\cite{gap:hastings05_two_dim_ground_basis}, the recursive
+    ground-space basis gives the summed off-diagonal
+    control~(\ref{eq:hastings05_deg_offdiag_sum})--(\ref{eq:hastings05_deg_res_sum})
+    rather than per-site exponential decay when $n>1$, and uses the corrected
+    Gaussian variance normalization~\cite{gap:hastings05_truncated_dynamics}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:hastings05_periodic_ring_sphere,lem:hastings05_projection_gap_transfer}
+    \uses{thm:hastings05_physical_periodic_pairs,lem:hastings05_periodic_ring_sphere,lem:hastings05_projection_gap_transfer}
     Each interaction ball $X_i=B_G(i,R)$ has diameter at most $2R$,
     cardinality at most $S$, and site interaction budget at most $SJ$.
     Applying the truncated Gaussian-filter bound at each site $i$ with
@@ -433,6 +448,10 @@ unique ground state).
         D_{\mathrm{root}} & = \dim\ran(P_{\mathrm{close}}) \le 2n.
         \label{eq:hastings05_ttn_root_bond}
     \end{align}
+    The norm-deficiency bound and closing-link spectral window follow the
+    corrected periodic hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy},
+    while condition~(low) is retained as a premise for general
+    $n$~\cite{gap:hastings05_two_dim_ground_basis,gap:hastings05_hierarchical_energy}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:hastings05_projection_gap_transfer,
@@ -470,7 +489,9 @@ unique ground state).
     $\Delta>0$, the periodic hierarchy projection $P_{\mathrm{close}}$ at
     radius $\ell$ (with $J_b=2\max(J,JC)$ and $r=\eta\ell$) admits an
     isometric binary-tree tensor-network realization with root bond dimension
-    $D_{\mathrm{root}}\le 2$, without assuming any local residual estimate.
+    $D_{\mathrm{root}}\le 2$, without assuming any local residual estimate
+    (using the corrected periodic hierarchy and Gaussian variance
+    normalization~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy,gap:hastings05_truncated_dynamics}).
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:hastings05_hierarchy_ttn,thm:hastings_periodic_unique_ground_hierarchy}
