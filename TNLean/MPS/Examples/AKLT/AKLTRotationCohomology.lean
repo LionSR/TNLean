@@ -46,7 +46,6 @@ continuously to `SO(3) →* U(4)`.
 
 noncomputable section
 
-open scoped Matrix ComplexOrder
 open SpinCover
 
 namespace MPSTensor
