@@ -1584,16 +1584,22 @@ For SCP10, arXiv:1001.3807:
 
 [scp10_two_by_two_regular_fixed_point.tex](scp10_two_by_two_regular_fixed_point.tex)
 records the proved normalized original-tensor reblocking on untwisted coarse
-tori for all positive periods $w,h\ge 1$ (`RegularTwoByTwoMultigraphFixedPoint.lean`),
-and the remaining ambient-unitary, boundary-condition, and nonregular scope.
+tori for all positive periods $w,h\ge 1$ (`RegularTwoByTwoMultigraphFixedPoint.lean`)
+and its ambient physical-space unitary renormalization equivalence
+(`RegularTwoByTwoAmbientUnitary.lean`), leaving only open/non-periodic
+boundary conditions, nonregular/approximate schemes, and homogeneous-tensor
+assumptions.
 
 ### SCP10: coherent twisted regular fixed point
 
 [scp10_twisted_two_by_two_regular_fixed_point.tex](scp10_twisted_two_by_two_regular_fixed_point.tex)
 records the single block-local map for every native closure and coherent
 sum across all positive coarse periods $w,h\ge 1$ (`RegularTwoByTwoMultigraphFixedPoint.lean`),
-with the same original coarse tensor and normalized Bell factors, leaving the
-stated ambient-unitary, boundary-condition, nonregular, and parent-operator scope.
+its ambient physical-space unitary renormalization equivalence and exact
+parent ground-space and orthogonal-projector conjugation for $w,h\ge 2$
+(`RegularTwoByTwoAmbientUnitary.lean`), leaving open/non-periodic boundary
+conditions, nonregular/approximate schemes, and excited-spectrum
+parent-Hamiltonian operator equality.
 
 ### SCP10: dual flux-string deformation and vacuum reduced density
 

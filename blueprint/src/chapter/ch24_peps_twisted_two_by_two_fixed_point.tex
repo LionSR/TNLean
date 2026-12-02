@@ -285,8 +285,288 @@ $w,h\ge3$ coarse-period restriction completely, establishing
 transport for all positive coarse periods $w,h\ge1$ (including self-loop
 periods $1$ and parallel-bond periods $2$); the all-pairs algebraic identity
 includes noncommuting labels while the parent-ground-space interpretation uses
-commuting closures $gh=hg$. The remaining qualifications (other boundary
-conditions, ambient physical unitary extension, nonregular representations, and
-approximate schemes) are recorded in
+commuting closures $gh=hg$.
+
+We now lift both the untwisted and twisted $2\times2$ regular fixed-point
+isometries from the block physical support $S^{\mathrm{mg}}_A$ to full
+ambient depth-1 blockwise unitaries on the entire fine physical Hilbert space
+$\C^{P^{(2w)(2h)}}$, and deduce exact parent ground-space and orthogonal
+projector conjugation for all $w,h\ge2$.
+
+\begin{lemma}[Ancilla dimension bound and translation-invariant local block unitary]%
+    \label{lem:peps_two_by_two_local_ambient_unitary}
+    \lean{TNLean.PEPS.IsGIsometric.card_regularFourLeg_le,
+        TNLean.PEPS.IsGIsometric.card_surplus_le_ancilla,
+        TNLean.PEPS.regularFourLegSurplusAncillaEmb,
+        TNLean.PEPS.twoByTwoBlockSplitEquiv,
+        TNLean.PEPS.twoByTwoBlockMatrix,
+        TNLean.PEPS.twoByTwoEmbeddedSurplusMatrix,
+        TNLean.PEPS.exists_localTwoByTwoAmbientUnitary}
+    \leanok
+    \uses{thm:peps_two_by_two_isometry}
+    Let $G$ be a finite group, $P$ a finite physical alphabet, and
+    $A:G^4\to\C^P$ a regular $G$-isometric four-leg tensor. Then
+    $|G|^3\le|P|$, hence $|G|^4\le|G|^9=(|G|^3)^3\le|P|^3$, providing an
+    injection $\iota:G^4\hookrightarrow P^3$. Under the four-site split
+    $P^4\simeq P\times P^3$, define $T_B:(\C^{G^2})^{\otimes4}\to\C^{P^4}$
+    to be the literal $2\times2$ blocked tensor matrix and
+    $T_C^{\mathrm{emb}}:(\C^{G^2})^{\otimes4}\to\C^{P^4}$ by
+    \begin{align}
+        (T_C^{\mathrm{emb}})_{\sigma,\alpha}
+        = A\bigl((\alpha_i)_1\bigr)_{\sigma_0}\,
+        \delta_{(\sigma_1,\sigma_2,\sigma_3),\,\iota((\alpha_i)_1^{-1}(\alpha_i)_2)}.
+        \label{eq:peps_two_by_two_embedded_surplus_matrix}
+    \end{align}
+    There exist $c>0$ and a square unitary matrix $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$
+    (independent of torus position, periods $w,h\ge1$, and closures) such that
+    \begin{align}
+        U_{\mathrm{loc}}T_B
+         & = \sqrt{|G|c^3}\,T_C^{\mathrm{emb}},
+         &
+        U_{\mathrm{loc}}^\dagger\bigl(\sqrt{|G|c^3}\,T_C^{\mathrm{emb}}\bigr)
+         & = T_B.
+        \label{eq:peps_two_by_two_local_ambient_unitary}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_two_by_two_isometry}
+    The $G$-invariant subspace of $\C^{G^4}$ contains the $|G|^3$-dimensional
+    image of $x\mapsto(\eta\mapsto x(\eta_0^{-1}\eta_1,\eta_0^{-1}\eta_2,\eta_0^{-1}\eta_3))$,
+    on which $A$ is injective by $G$-isometry, giving $|G|^3\le|P|$ and
+    $|G|^4\le|P|^3$. By local $G$-isometry with constant $c>0$, the blocked
+    Gram matrix satisfies $(T_B^\dagger T_B)_{\alpha,\beta}=c^4\sum_{g\in G}\delta_{\alpha,g\cdot\beta}$
+    by Lemma~\ref{thm:peps_two_by_two_isometry}, whereas summing over
+    $\sigma\in P\times P^3$ via injectivity of $\iota$ gives
+    $((T_C^{\mathrm{emb}})^\dagger T_C^{\mathrm{emb}})_{\alpha,\beta}
+        =(c/|G|)\sum_{g\in G}\delta_{\alpha,g\cdot\beta}$. Rescaling
+    $T_C^{\mathrm{emb}}$ by $\sqrt{|G|c^3}$ equalizes the two Gram matrices on
+    the same ambient space $\C^{P^4}$, so polar-Gram unitary equivalence yields
+    $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ satisfying
+    (\ref{eq:peps_two_by_two_local_ambient_unitary}).
+\end{proof}
+
+\begin{definition}[Global depth-1 ambient torus unitary and embedded Bell state]%
+    \label{def:peps_two_by_two_ambient_torus_unitary}
+    \lean{TNLean.PEPS.twoByTwoTorusSplitEquiv,
+        TNLean.PEPS.twoByTwoTorusSplitIsometry,
+        TNLean.PEPS.twoByTwoAmbientTorusMatrix,
+        TNLean.PEPS.twoByTwoAmbientTorusUnitary,
+        TNLean.PEPS.twoByTwoRenormUnitary,
+        TNLean.PEPS.twoByTwoRenormMatrix,
+        TNLean.PEPS.torusSurplusFinFourEquiv,
+        TNLean.PEPS.twoByTwoAncillaEmbedMatrix,
+        TNLean.PEPS.twoByTwoEmbeddedBellState}
+    \leanok
+    \uses{lem:peps_two_by_two_local_ambient_unitary,def:peps_two_by_two_multigraph_coordinates}
+    For coarse periods $w,h\ge1$ and $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$, let
+    $U_{\mathrm{tor}}$ be the depth-1 blockwise matrix conjugating
+    $\bigotimes_{v\in\mathbb Z_w\times\mathbb Z_h}U_{\mathrm{loc}}$ by the
+    four-site physical grouping bijection on $\mathbb Z_{2w}\times\mathbb Z_{2h}$.
+    Composing the induced unitary on $\C^{P^{(2w)(2h)}}$ with the coordinate
+    split $P^{(2w)(2h)}\simeq P^{wh}\times(P^3)^{wh}$ defines the ambient
+    renormalization unitary
+    $U_{\mathrm{ren}}:\C^{P^{(2w)(2h)}}\xrightarrow{\sim}\C^{P^{wh}\times(P^3)^{wh}}$
+    with matrix $M$. For an injection $\iota:G^4\hookrightarrow P^3$, embedding
+    the four relative surplus half-edge registers at each coarse vertex $v$
+    into $P^3$ via $J_v$ maps the normalized $2wh$-bond Bell product to the
+    fixed ancilla state
+    $\ket{\Omega_{\mathrm{anc}}}=(\bigotimes_v J_v)\ket{\Omega_{\mathcal T_{w,h}}}\in\C^{(P^3)^{wh}}$.
+\end{definition}
+
+\begin{lemma}[Unitarity of the depth-1 torus map and norm of the ancilla Bell state]%
+    \label{lem:peps_two_by_two_ambient_torus_unitary_props}
+    \lean{TNLean.PEPS.twoByTwoAmbientTorusMatrix_mem_unitaryGroup,
+        TNLean.PEPS.twoByTwoRenormMatrix_isUnitaryBetween,
+        TNLean.PEPS.twoByTwoRenormUnitary_apply,
+        TNLean.PEPS.norm_twoByTwoEmbeddedBellState}
+    \leanok
+    \uses{def:peps_two_by_two_ambient_torus_unitary}
+    In Definition~\ref{def:peps_two_by_two_ambient_torus_unitary},
+    $U_{\mathrm{tor}}^\dagger U_{\mathrm{tor}}=I$,
+    $U_{\mathrm{tor}}U_{\mathrm{tor}}^\dagger=I$,
+    $M^\dagger M=I$, $MM^\dagger=I$, $U_{\mathrm{ren}}$ acts coordinatewise by
+    the Kronecker product $\bigotimes_v U_{\mathrm{loc}}$ on grouped blocks, and
+    $\|\ket{\Omega_{\mathrm{anc}}}\|=1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_two_by_two_ambient_torus_unitary}
+    Kronecker multiplicativity and reindexing preserve $U_{\mathrm{loc}}^\dagger U_{\mathrm{loc}}=I$,
+    giving unitarity of $U_{\mathrm{tor}}$ and hence of $U_{\mathrm{ren}}$ and
+    $M$ since coordinate splitting is a permutation unitary. Each local
+    embedding satisfies $J_v^\dagger J_v=I$ by injectivity of $\iota$, so
+    $J=\bigotimes_v J_v$ satisfies $J^\dagger J=I$ and preserves the unit norm
+    of $\ket{\Omega_{\mathcal T_{w,h}}}$.
+\end{proof}
+
+\begin{theorem}[All-period ambient unitary renormalization for untwisted, twisted, and coherent states]%
+    \label{thm:peps_two_by_two_ambient_unitary_closures}
+    \lean{TNLean.PEPS.twoByTwoAmbientScale,
+        TNLean.PEPS.twoByTwoAmbientScale_pos,
+        TNLean.PEPS.twoByTwoAmbientScale_eq_pow,
+        TNLean.PEPS.twoByTwoRenormUnitary_closure,
+        TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_twisted,
+        TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_untwisted}
+    \leanok
+    \uses{lem:peps_two_by_two_local_ambient_unitary,lem:peps_two_by_two_ambient_torus_unitary_props,lem:peps_two_by_two_multigraph_support,thm:peps_twisted_two_by_two_support,thm:peps_physical_state_normalization}
+    Let $G$ be any finite group, $A:G^4\to\C^P$ a homogeneous regular
+    $G$-isometric four-leg tensor, and $w,h\ge1$ arbitrary positive coarse
+    periods. There exist $c>0$, $\iota:G^4\hookrightarrow P^3$, and one local
+    unitary $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ such that with
+    $R_{w,h}(c)=(\sqrt{|G|c^3})^{wh}(\sqrt{|G|})^{2wh}=(\sqrt{|G|c})^{3wh}>0$,
+    $U_{\mathrm{tor}}$, $U_{\mathrm{ren}}$, and unit vector
+    $\ket{\Omega_{\mathrm{anc}}}$ of
+    Definition~\ref{def:peps_two_by_two_ambient_torus_unitary}, we have
+    $U_{\mathrm{tor}}^\dagger U_{\mathrm{tor}}=I$,
+    $U_{\mathrm{tor}}U_{\mathrm{tor}}^\dagger=I$, and for every native closure
+    $(g,h)\in G\times G$ both $\ket{\Psi_f(g,h)}$ and $\ket{\Psi_c(g,h)}$ are
+    nonzero and satisfy
+    \begin{align}
+        U_{\mathrm{ren}}\ket{\Psi_f(g,h)}
+         & = R_{w,h}(c)\,\ket{\Psi_c(g,h)}\otimes\ket{\Omega_{\mathrm{anc}}},
+         &
+        U_{\mathrm{ren}}^\dagger\bigl(\ket{\Psi_c(g,h)}\otimes\ket{\Omega_{\mathrm{anc}}}\bigr)
+         & = R_{w,h}(c)^{-1}\ket{\Psi_f(g,h)},
+        \label{eq:peps_ambient_unitary_unnorm}                                \\
+        U_{\mathrm{ren}}\ket{\widehat\Psi_f(g,h)}
+         & = \ket{\widehat\Psi_c(g,h)}\otimes\ket{\Omega_{\mathrm{anc}}},
+         &
+        U_{\mathrm{ren}}^\dagger\bigl(\ket{\widehat\Psi_c(g,h)}\otimes\ket{\Omega_{\mathrm{anc}}}\bigr)
+         & = \ket{\widehat\Psi_f(g,h)}.
+        \label{eq:peps_ambient_unitary_norm}
+    \end{align}
+    For arbitrary complex coefficients $(z_{g,h})_{g,h\in G}$, setting
+    $\ket{x}=\sum_{g,h}z_{g,h}\ket{\Psi_f(g,h)}$ and
+    $\ket{y}=\sum_{g,h}z_{g,h}\ket{\Psi_c(g,h)}$ gives
+    $U_{\mathrm{ren}}\ket{x}=R_{w,h}(c)\,\ket{y}\otimes\ket{\Omega_{\mathrm{anc}}}$,
+    $U_{\mathrm{ren}}^\dagger(\ket{y}\otimes\ket{\Omega_{\mathrm{anc}}})=R_{w,h}(c)^{-1}\ket{x}$,
+    $\ket{x}\neq0\iff\ket{y}\neq0$, and
+    $U_{\mathrm{ren}}\ket{\widehat x}=\ket{\widehat y}\otimes\ket{\Omega_{\mathrm{anc}}}$.
+    Setting $g=h=1$ gives the corresponding untwisted ambient unitary
+    renormalization on the full fine physical space.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_two_by_two_local_ambient_unitary,lem:peps_two_by_two_ambient_torus_unitary_props,lem:peps_two_by_two_multigraph_support,lem:peps_regular_multigraph_surplus_transport,thm:peps_twisted_two_by_two_support,thm:peps_physical_state_normalization}
+    Applying Lemma~\ref{lem:peps_two_by_two_local_ambient_unitary} yields
+    $U_{\mathrm{loc}}$ intertwining the bundled $2\times2$ site tensor on
+    $\mathcal T_{w,h}$ with $\sqrt{|G|c^3}$ times the locally embedded surplus
+    site tensor. Pushing $\bigotimes_v U_{\mathrm{loc}}$ inside the labelled
+    multigraph contraction of Lemma~\ref{lem:peps_two_by_two_multigraph_support}
+    factors out $(\sqrt{|G|c^3})^{wh}$, splits the network into the coarse
+    closure $\ket{\Psi_c(g,h)}$ times the $2wh$-bond residual Bell state
+    $(\sqrt{|G|})^{2wh}\ket{\Omega_{\mathcal T_{w,h}}}$ by
+    Lemma~\ref{lem:peps_regular_multigraph_surplus_transport}, and applies
+    $\bigotimes_v J_v$ to produce $\ket{\Omega_{\mathrm{anc}}}$, proving
+    (\ref{eq:peps_ambient_unitary_unnorm}). Multiplying by $U_{\mathrm{ren}}^\dagger$
+    gives the inverse identities, nonvanishing from
+    Lemma~\ref{thm:peps_twisted_two_by_two_support} and normalization from
+    Lemma~\ref{thm:peps_physical_state_normalization} give
+    (\ref{eq:peps_ambient_unitary_norm}), and linearity gives arbitrary
+    coherent superpositions and the untwisted specialization $g=h=1$.
+\end{proof}
+
+\begin{lemma}[Orthogonal projector on a tensored subspace]%
+    \label{lem:peps_product_right_projector}
+    \lean{TNLean.PEPS.physicalStateProductRight,
+        TNLean.PEPS.physicalStateProductRightIsometry,
+        TNLean.PEPS.starProjection_map_physicalStateProductRight,
+        TNLean.PEPS.toMatrix_starProjection_map_physicalStateProductRight}
+    \leanok
+    For any subspace $K\subseteq\C^I$ and unit vector $\ket{\omega}\in\C^J$
+    ($\|\ket{\omega}\|=1$), the map $\ket{\psi}\mapsto\ket{\psi}\otimes\ket{\omega}$
+    is a linear isometry, and the orthogonal projector onto
+    $K\otimes\C\ket{\omega}$ satisfies
+    \begin{align}
+        \Pi_{K\otimes\C\ket{\omega}}\bigl(\ket{\varphi}\otimes\ket{\xi}\bigr)
+         & = \braket{\omega}{\xi}\,(\Pi_K\ket{\varphi})\otimes\ket{\omega},
+         &
+        \Pi_{K\otimes\C\ket{\omega}}
+         & = \Pi_K\otimes\ketbra{\omega}{\omega}.
+        \label{eq:peps_product_right_projector}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Since $\|\ket{\omega}\|=1$,
+    $\braket{\eta\otimes\omega}{\varphi\otimes\xi-\braket{\omega}{\xi}(\Pi_K\varphi)\otimes\omega}
+        =\braket{\eta}{\varphi}\braket{\omega}{\xi}-\braket{\omega}{\xi}\braket{\eta}{\Pi_K\varphi}\braket{\omega}{\omega}=0$
+    for all $\ket{\eta}\in K$, establishing the orthogonal decomposition and
+    first identity of (\ref{eq:peps_product_right_projector}); evaluating on
+    product basis vectors $\ket{e_i}\otimes\ket{e_j}$ gives the matrix
+    Kronecker product $\Pi_K\otimes\ketbra{\omega}{\omega}$.
+\end{proof}
+
+\begin{theorem}[Exact ambient unitary conjugation of parent ground spaces and projectors]%
+    \label{thm:peps_two_by_two_ambient_unitary_parent_ground_space}
+    \lean{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_parentGroundSpace,
+        TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_plaquetteProjectorGroundSpace}
+    \leanok
+    \uses{thm:peps_two_by_two_ambient_unitary_closures,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
+    Let $w,h\ge2$, $G$ be a finite group, $d\in\mathbb N$, and
+    $A:G^4\to\C^d$ a homogeneous regular $G$-isometric four-leg tensor. Let
+    $H_f$ and $H_c$ be any complete positive four-spin labelled plaquette
+    parent Hamiltonians on the $(2w)\times(2h)$ and $w\times h$ tori (in
+    particular the canonical plaquette-projector parent Hamiltonians), with
+    ground spaces $\mathcal G_f=\ker H_f$ and $\mathcal G_c=\ker H_c$ and
+    orthogonal ground-space projectors $\Pi_f$ and $\Pi_c$. The ambient
+    renormalization unitary $U_{\mathrm{ren}}$ (with matrix $M$) and unit
+    ancilla state $\ket{\Omega_{\mathrm{anc}}}$ of
+    Theorem~\ref{thm:peps_two_by_two_ambient_unitary_closures} satisfy
+    \begin{align}
+        U_{\mathrm{ren}}(\mathcal G_f)
+         & = \mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}},
+         &
+        \ker(MH_fM^\dagger)
+         & = \mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}},
+        \label{eq:peps_ambient_ground_space_conjugation}                        \\
+        MH_fM^\dagger
+         & \ge 0,
+         &
+        M\Pi_fM^\dagger
+         & = \Pi_c\otimes\ketbra{\Omega_{\mathrm{anc}}}{\Omega_{\mathrm{anc}}},
+        \label{eq:peps_ambient_projector_conjugation}
+    \end{align}
+    with $\dim\mathcal G_f=\dim\mathcal G_c$ equal to the number of
+    simultaneous conjugacy classes of commuting pairs in $G\times G$,
+    $\ket{\Psi_f(g,h)}\in\mathcal G_f\iff gh=hg\iff\ket{\Psi_c(g,h)}\in\mathcal G_c$,
+    and an induced Hilbert-space unitary isomorphism
+    $\Phi:\mathcal G_f\xrightarrow{\sim}\mathcal G_c$ such that
+    $U_{\mathrm{ren}}\ket{x}=\ket{\Phi x}\otimes\ket{\Omega_{\mathrm{anc}}}$
+    for all $\ket{x}\in\mathcal G_f$ and
+    $\Phi\ket{\widehat\Psi_f(g,h)}=\ket{\widehat\Psi_c(g,h)}$ for all
+    commuting pairs $gh=hg$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_two_by_two_ambient_unitary_closures,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
+    By Theorem~\ref{thm:peps_torus_labelled_parent_ground_space}, $\mathcal G_f$
+    and $\mathcal G_c$ are the linear spans of the commuting native closures on
+    $(2w)\times(2h)$ and $w\times h$, both of dimension equal to the number of
+    simultaneous conjugacy classes of commuting pairs, and a closure belongs to
+    the kernel iff $gh=hg$. Since
+    Theorem~\ref{thm:peps_two_by_two_ambient_unitary_closures} maps each
+    commuting closure $\ket{\Psi_f(g,h)}$ to
+    $R_{w,h}(c)\ket{\Psi_c(g,h)}\otimes\ket{\Omega_{\mathrm{anc}}}$ with
+    $R_{w,h}(c)>0$, $U_{\mathrm{ren}}$ maps the spanning sets onto each other
+    up to nonzero scalar, proving the first identity of
+    (\ref{eq:peps_ambient_ground_space_conjugation}). Because $H_f\ge0$ is a
+    sum of positive semidefinite placed plaquette operators and $M$ is unitary,
+    $MH_fM^\dagger\ge0$ with $\ker(MH_fM^\dagger)=U_{\mathrm{ren}}(\mathcal G_f)$.
+    Unitary covariance of orthogonal projections and
+    Lemma~\ref{lem:peps_product_right_projector} yield
+    $M\Pi_fM^\dagger=\Pi_{U_{\mathrm{ren}}(\mathcal G_f)}
+        =\Pi_{\mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}}}
+        =\Pi_c\otimes\ketbra{\Omega_{\mathrm{anc}}}{\Omega_{\mathrm{anc}}}$,
+    proving (\ref{eq:peps_ambient_projector_conjugation}). Restricting
+    $U_{\mathrm{ren}}$ to $\mathcal G_f$ and inverting the right-tensor
+    isometry of Lemma~\ref{lem:peps_product_right_projector} produces the
+    unitary isomorphism $\Phi:\mathcal G_f\xrightarrow{\sim}\mathcal G_c$.
+\end{proof}
+
+Theorems~\ref{thm:peps_two_by_two_ambient_unitary_closures} and
+\ref{thm:peps_two_by_two_ambient_unitary_parent_ground_space} completely
+eliminate the ambient-space unitary extension restriction and establish exact
+ground-space, conjugated-kernel, and ground-space projector conjugation for all
+$w,h\ge2$. The remaining qualifications relative to unrestricted
+\cite[Observation~6.6]{Schuch2010PEPS} (open or non-periodic boundary
+conditions, nonregular representations, approximate schemes, and
+excited-spectrum parent-Hamiltonian operator equality) are recorded in
 \cite{gap:scp10_twisted_two_by_two_regular_fixed_point}.
 % Remaining-scope note: docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex.
