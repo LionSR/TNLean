@@ -18,6 +18,7 @@ import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
 import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.CanonicalForm.ReducedRepresentative
 import TNLean.MPS.MPU.CanonicalForm.StandardFormParityCounterexample
+import TNLean.MPS.MPU.CanonicalForm.StandardFormParityLocalEquations
 import TNLean.MPS.MPU.CanonicalForm.TensorProduct
 import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
