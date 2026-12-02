@@ -3,6 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.ManyBody.Sites.Lattice.Chain
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
 import TNLean.MPS.MPU.Simple.SourcePeriodicSewing
 import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
@@ -42,9 +44,6 @@ private def consEquiv (d n : ℕ) : (Fin d × (Fin n → Fin d)) ≃ (Fin (n + 1
 private def snocEquiv (d n : ℕ) : ((Fin n → Fin d) × Fin d) ≃ (Fin (n + 1) → Fin d) :=
   ⟨fun x ↦ Fin.snoc x.1 x.2, fun f ↦ (Fin.init f, f (Fin.last n)),
     by rintro ⟨_, _⟩; simp, Fin.snoc_init_self⟩
-
-private lemma ofFn_injective {n : ℕ} {f g : Fin n → Fin d} (h : List.ofFn f = List.ofFn g) :
-    f = g := funext fun i ↦ by simpa [List.getElem?_ofFn, i.isLt] using congrArg (·[i.val]?) h
 
 private lemma sum_mul_three {a b : Type*} (f : Matrix a (Fin D) ℂ)
     (R : Matrix (Fin D) (Fin D) ℂ) (g : Matrix (Fin D) b ℂ) (i : a) (j : b) :
@@ -446,68 +445,75 @@ private lemma ofFn_truncatedChainEquiv {N : ℕ} (a b : Fin d) (σ : Fin N → F
     List.ofFn (truncatedChainEquiv d N (a, σ, b)) = a :: (List.ofFn σ ++ [b]) := by
   change List.ofFn (Fin.cons a (Fin.snoc σ b)) = _; rw [List.ofFn_cons, List.ofFn_snoc]
 
-/-- Embed a `k`-site local operator `O` at offset `pre` in a chain of length `H`,
-acting as the identity on all sites outside `[pre, pre + k)`. -/
-noncomputable def embedLocalOperator (d : ℕ) {pre k suf H : ℕ} (hH : pre + k + suf = H)
-    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    Matrix (Fin H → Fin d) (Fin H → Fin d) ℂ :=
-  Matrix.reindex (stdWindowEquiv d hH) (stdWindowEquiv d hH)
-    ((1 : Matrix ((Fin pre → Fin d) × (Fin suf → Fin d)) _ ℂ) ⊗ₖ O)
+private lemma stdWindowEquiv_apply_chainWindow {pre k suf H : ℕ} (hH : pre + k + suf = H)
+    (u : Fin pre → Fin d) (v : Fin suf → Fin d) (y : Fin k → Fin d) (j : Fin k) :
+    stdWindowEquiv d hH ((u, v), y) (ManyBody.chainWindow pre (by omega) j) = y j := by
+  subst hH
+  change Fin.append (Fin.append u y) v ⟨pre + j.val, by omega⟩ = y j
+  have h1 : (⟨pre + j.val, by omega⟩ : Fin (pre + k + suf)) =
+      Fin.castAdd suf (Fin.natAdd pre j) := Fin.ext rfl
+  rw [h1, Fin.append_left, Fin.append_right]
 
-private lemma embedLocalOperator_congr {p₁ p₂ k s₁ s₂ H : ℕ}
-    (hp : p₁ = p₂) (hs : s₁ = s₂) (h₁ : p₁ + k + s₁ = H) (h₂ : p₂ + k + s₂ = H)
+private lemma placeAlong_chainWindow_eq_stdWindowEquiv {pre k suf H : ℕ} (hH : pre + k + suf = H)
     (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    embedLocalOperator d h₁ O = embedLocalOperator d h₂ O := by subst hp hs; rfl
+    ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d) (ManyBody.chainWindow pre (by omega)) O =
+      Matrix.reindex (stdWindowEquiv d hH) (stdWindowEquiv d hH)
+        ((1 : Matrix ((Fin pre → Fin d) × (Fin suf → Fin d)) _ ℂ) ⊗ₖ O) := by
+  ext r c
+  obtain ⟨⟨⟨u, v⟩, y⟩, rfl⟩ := (stdWindowEquiv d hH).surjective r
+  obtain ⟨⟨⟨u', v'⟩, y'⟩, rfl⟩ := (stdWindowEquiv d hH).surjective c
+  rw [ManyBody.placeAlong_apply]
+  simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
+    Matrix.kroneckerMap_apply, Matrix.one_apply, ite_mul, one_mul, zero_mul]
+  have hExt :
+      (∀ i : Fin H, (∀ j : Fin k, ManyBody.chainWindow pre (by omega) j ≠ i) →
+        stdWindowEquiv d hH ((u, v), y) i = stdWindowEquiv d hH ((u', v'), y') i) ↔
+        (u, v) = (u', v') := by
+    subst hH
+    constructor
+    · intro h
+      refine Prod.ext (funext fun i ↦ ?_) (funext fun i ↦ ?_)
+      · have hi := h (Fin.castAdd suf (Fin.castAdd k i)) fun j hj ↦ by
+          have := congrArg Fin.val hj; simp at this; omega
+        simpa [stdWindowEquiv, Fin.append_left] using hi
+      · have hi := h (Fin.natAdd (pre + k) i) fun j hj ↦ by
+          have := congrArg Fin.val hj; simp at this; omega
+        simpa [stdWindowEquiv, Fin.append_right] using hi
+    · rintro h i hi
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
+      change Fin.append (Fin.append u y) v i = Fin.append (Fin.append u y') v i
+      by_cases h1 : i.val < pre + k
+      · have hlt : i.val < pre := by
+          by_contra hge
+          exact hi ⟨i.val - pre, by omega⟩ (Fin.ext (by simp; omega))
+        have hcast : i = Fin.castAdd suf (Fin.castAdd k ⟨i.val, hlt⟩) := Fin.ext rfl
+        rw [hcast, Fin.append_left, Fin.append_left, Fin.append_left, Fin.append_left]
+      · have hcast : i = Fin.natAdd (pre + k) ⟨i.val - (pre + k), by omega⟩ :=
+          Fin.ext (by simp; omega)
+        rw [hcast, Fin.append_right, Fin.append_right]
+  by_cases h : (u, v) = (u', v')
+  · rw [ite_eq_left (hExt.mpr h), ite_eq_left h]
+    congr 1 <;> funext j <;> exact stdWindowEquiv_apply_chainWindow hH _ _ _ j
+  · rw [ite_eq_right (mt hExt.mp h), ite_eq_right h]
 
-private lemma embedLocalOperator_reindex {E : Type*} [DecidableEq E] {pre k suf H : ℕ}
+private lemma placeAlong_chainWindow_eq_reindex {E : Type*} [DecidableEq E] {pre k suf H : ℕ}
     (hH : pre + k + suf = H) (e : (E × (Fin k → Fin d)) ≃ (Fin H → Fin d))
     (eExt : E ≃ ((Fin pre → Fin d) × (Fin suf → Fin d)))
     (he : ∀ u x, e (u, x) = stdWindowEquiv d hH (eExt u, x))
     (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    embedLocalOperator d hH O = Matrix.reindex e e ((1 : Matrix E E ℂ) ⊗ₖ O) := by
+    ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d) (ManyBody.chainWindow pre (by omega)) O =
+      Matrix.reindex e e ((1 : Matrix E E ℂ) ⊗ₖ O) := by
+  rw [placeAlong_chainWindow_eq_stdWindowEquiv hH O]
   ext r c; obtain ⟨⟨u, x⟩, rfl⟩ := e.surjective r
   obtain ⟨⟨u', x'⟩, rfl⟩ := e.surjective c
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply]
-  rw [he, he]; simp [embedLocalOperator, Matrix.kroneckerMap_apply, Matrix.one_apply]
+  rw [he, he]; simp [Matrix.kroneckerMap_apply, Matrix.one_apply]
 
-private lemma embedLocalOperator_mul {pre k suf H : ℕ} (hH : pre + k + suf = H)
-    (A B : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    embedLocalOperator d hH A * embedLocalOperator d hH B = embedLocalOperator d hH (A * B) := by
-  simp only [embedLocalOperator, reindex_mul, ← Matrix.mul_kronecker_mul, Matrix.one_mul]
-
-private lemma embedLocalOperator_conjTranspose {pre k suf H : ℕ} (hH : pre + k + suf = H)
-    (A : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    (embedLocalOperator d hH A)ᴴ = embedLocalOperator d hH Aᴴ := by
-  simp only [embedLocalOperator, Matrix.conjTranspose_reindex, Matrix.conjTranspose_kronecker,
-    Matrix.conjTranspose_one]
-
-private lemma embedLocalOperator_nested {a k b W eL eR H : ℕ} (hInner : a + k + b = W)
-    (hOuter : eL + W + eR = H) (hComb : (eL + a) + k + (b + eR) = H)
-    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    embedLocalOperator d hOuter (embedLocalOperator d hInner O) =
-      embedLocalOperator d hComb O := by classical
-  let eSwap :
-      (((Fin eL → Fin d) × (Fin eR → Fin d)) × ((Fin a → Fin d) × (Fin b → Fin d))) ≃
-        (((Fin eL → Fin d) × (Fin a → Fin d)) × ((Fin b → Fin d) × (Fin eR → Fin d))) :=
-    ⟨fun ⟨⟨uL, uR⟩, ⟨vL, vR⟩⟩ ↦ ((uL, vL), (vR, uR)),
-      fun ⟨⟨uL, vL⟩, ⟨vR, uR⟩⟩ ↦ ((uL, uR), (vL, vR)), fun _ ↦ rfl, fun _ ↦ rfl⟩
-  let eNest := eSwap.trans ((Fin.appendEquiv eL a).prodCongr (Fin.appendEquiv b eR))
-  let eFull := (Equiv.prodAssoc _ _ _).trans (((Equiv.refl _).prodCongr
-    (stdWindowEquiv d hInner)).trans (stdWindowEquiv d hOuter))
-  rw [embedLocalOperator_reindex hComb eFull eNest
-    (fun ⟨⟨uL, uR⟩, ⟨vL, vR⟩⟩ x ↦ ofFn_injective (by
-      simp only [eFull, eNest, eSwap, Equiv.trans_apply, Equiv.prodAssoc_apply,
-        Equiv.prodCongr_apply, Equiv.refl_apply, Prod.map_apply, Equiv.coe_fn_mk,
-        ofFn_stdWindowEquiv, List.append_assoc]
-      change _ = List.ofFn (Fin.append uL vL) ++ (List.ofFn x ++ List.ofFn (Fin.append vR uR))
-      simp [List.ofFn_fin_append, List.append_assoc])) O]
-  ext r c
-  obtain ⟨⟨⟨u, v⟩, x⟩, rfl⟩ := eFull.surjective r
-  obtain ⟨⟨⟨u', v'⟩, x'⟩, rfl⟩ := eFull.surjective c
-  simp only [embedLocalOperator, eFull, Equiv.trans_apply, Equiv.prodAssoc_apply,
-    Equiv.prodCongr_apply, Equiv.refl_apply, Prod.map_apply, Matrix.reindex_apply,
-    Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.kroneckerMap_apply, Matrix.one_apply]
-  by_cases hu : u = u' <;> by_cases hv : v = v' <;> simp [hu, hv]
+private lemma placeAlong_chainWindow_congr (p₁ p₂ : ℕ) {k H : ℕ} (hp : p₁ = p₂)
+    (h₁ : p₁ + k ≤ H) (h₂ : p₂ + k ≤ H) (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d) (ManyBody.chainWindow p₁ h₁) O =
+      ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d) (ManyBody.chainWindow p₂ h₂) O := by
+  subst hp; rfl
 
 private lemma conj_of_twoLayer {E₁ E₂ C₁ C₂ E₃ X : Type*}
     [Fintype E₁] [Finite E₂] [Fintype C₁] [Finite C₂] [Fintype E₃] [Fintype X]
@@ -623,9 +629,10 @@ private lemma SourceFactors.physicalTruncatedSymmetry_conj_interior_local (S : S
     (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     let N := p + 1 + k + (1 + q)
     let Uphys := S.physicalTruncatedSymmetry el er N
-    Uphys * embedLocalOperator d (show (p + 1 + 1) + k + ((q + 1) + 1) = N + 2 by omega) O *
-        Uphysᴴ =
-      embedLocalOperator d (show (p + 1) + (k + 2) + (q + 1) = N + 2 by omega)
+    Uphys * ManyBody.placeAlong (X := fun _ : Fin (N + 2) ↦ Fin d)
+          (ManyBody.chainWindow (p + 1 + 1) (by omega)) O * Uphysᴴ =
+      ManyBody.placeAlong (X := fun _ : Fin (N + 2) ↦ Fin d)
+          (ManyBody.chainWindow (p + 1) (by omega))
         (S.forwardLightconeLayer k *
           ((1 : Matrix (Fin r[U] × Fin ℓ[U]) (Fin r[U] × Fin ℓ[U]) ℂ) ⊗ₖ O) *
           (S.forwardLightconeLayer k)ᴴ) := by classical
@@ -650,8 +657,8 @@ private lemma SourceFactors.physicalTruncatedSymmetry_conj_interior_local (S : S
         (S.truncatedSymmetry p) ⊗ₖ
       Matrix.reindex (Equiv.prodCongr (Equiv.refl _) (Equiv.prodCongr (Equiv.refl _) er))
         (Equiv.refl _) (S.truncatedSymmetry q))
-  rw [embedLocalOperator_reindex hO eIn eExtIn (fun _ _ ↦ rfl) O,
-    embedLocalOperator_reindex hL eOut eExtOut (fun _ _ ↦ rfl)]
+  rw [placeAlong_chainWindow_eq_reindex hO eIn eExtIn (fun _ _ ↦ rfl) O,
+    placeAlong_chainWindow_eq_reindex hL eOut eExtOut (fun _ _ ↦ rfl)]
   refine conj_of_twoLayer Uphys O (S.forwardLightconeLayer k) A eIn eOut
     (((hp.reindex _ _ _).kronecker _ _ (hq.reindex _ _ _)).reindex _ _ _).2 ?_
   rintro ⟨⟨a₀', u', ja⟩, ⟨jb, w', b₀'⟩⟩ x' ⟨⟨a₀, u⟩, ⟨w, b₀⟩⟩ y
@@ -685,8 +692,10 @@ private lemma SourceFactors.mpo_conj_interior_local (S : SourceFactors U ρ) (pr
     (hO : (pre + 1) + k + (suf + 1) = H) (hL : pre + (k + 2) + suf = H)
     (hComp : (S.truncatedSymmetry (suf + pre)).IsUnitaryBetween)
     (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    mpo U H * embedLocalOperator d hO O * (mpo U H)ᴴ =
-      embedLocalOperator d hL (S.forwardLightconeLayer k *
+    mpo U H * ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d)
+          (ManyBody.chainWindow (pre + 1) (by omega)) O * (mpo U H)ᴴ =
+      ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d)
+          (ManyBody.chainWindow pre (by omega)) (S.forwardLightconeLayer k *
         ((1 : Matrix (Fin r[U] × Fin ℓ[U]) (Fin r[U] × Fin ℓ[U]) ℂ) ⊗ₖ O) *
         (S.forwardLightconeLayer k)ᴴ) := by classical
   let eExtIn :=
@@ -703,14 +712,15 @@ private lemma SourceFactors.mpo_conj_interior_local (S : SourceFactors U ρ) (pr
       fun _ ↦ rfl, fun _ ↦ rfl⟩ : _ ≃ _).trans
       ((Equiv.refl _).prodCongr ((Fin.appendEquiv suf pre).prodCongr (Equiv.refl _)))
   let A := Matrix.reindex eA.symm (Equiv.refl _) (S.truncatedSymmetry (suf + pre))
-  rw [embedLocalOperator_reindex hO eIn eExtIn (fun _ _ ↦ rfl) O, embedLocalOperator]
+  rw [placeAlong_chainWindow_eq_reindex hO eIn eExtIn (fun _ _ ↦ rfl) O,
+    placeAlong_chainWindow_eq_stdWindowEquiv hL]
   refine conj_of_twoLayer (mpo U H) O (S.forwardLightconeLayer k) A eIn eOut
     ((hComp.reindex _ eA.symm (Equiv.refl _))).2 ?_
   rintro ⟨jb, vu', ja⟩ x' ⟨u, v⟩ y
   obtain ⟨⟨v', u'⟩, rfl⟩ := (Fin.appendEquiv suf pre).surjective vu'
   obtain ⟨⟨ia, x, ib⟩, rfl⟩ := (truncatedChainEquiv d k).surjective y
   have hcol : eIn ((jb, Fin.appendEquiv suf pre (v', u'), ja), x') =
-      eOut ((u', v'), truncatedChainEquiv d k (ja, x', jb)) := ofFn_injective (by
+      eOut ((u', v'), truncatedChainEquiv d k (ja, x', jb)) := List.ofFn_injective (by
     simp only [eIn, eOut, eExtIn, consEquiv, snocEquiv, Equiv.trans_apply, Equiv.prodCongr_apply,
       Equiv.refl_apply, Prod.map_apply, Equiv.coe_fn_mk, Equiv.symm_apply_apply,
       ofFn_stdWindowEquiv, ofFn_truncatedChainEquiv, List.ofFn_snoc, List.ofFn_cons,
@@ -742,24 +752,30 @@ theorem IsMPUCanonicalFormII.physicalTruncatedSymmetry_conj_interior_eq_mpo
     (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U)
     (el : Fin ℓ[U] ≃ Fin d) (er : Fin r[U] ≃ Fin d) (eL p k q eR H : ℕ)
     (hT : eL + (p + 1 + k + (1 + q) + 2) + eR = H)
-    (hO : (eL + 1 + p + 1) + k + (1 + q + 1 + eR) = H)
     (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     let S := sourceFactors U hU.ρ hU.ρ_posDef
-    embedLocalOperator d hT (S.physicalTruncatedSymmetry el er (p + 1 + k + (1 + q))) *
-        embedLocalOperator d hO O *
-        (embedLocalOperator d hT (S.physicalTruncatedSymmetry el er (p + 1 + k + (1 + q))))ᴴ =
-      mpo U H * embedLocalOperator d hO O * (mpo U H)ᴴ := by
-  intro S; have hS := fun M ↦ hU.truncatedSymmetry_isUnitaryBetween hsimple M
+    let Utrunc := ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d)
+      (ManyBody.chainWindow eL (by omega))
+      (S.physicalTruncatedSymmetry el er (p + 1 + k + (1 + q)))
+    let Oemb := ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d)
+      (ManyBody.chainWindow (eL + 1 + p + 1) (by omega)) O
+    Utrunc * Oemb * Utruncᴴ = mpo U H * Oemb * (mpo U H)ᴴ := by
+  intro S Utrunc Oemb; have hS := fun M ↦ hU.truncatedSymmetry_isUnitaryBetween hsimple M
   have hL : (eL + (p + 1)) + (k + 2) + ((q + 1) + eR) = H := by omega
   have hO' : ((eL + (p + 1)) + 1) + k + (((q + 1) + eR) + 1) = H := by omega
-  have hNestO : embedLocalOperator d hO' O = embedLocalOperator d hT
-      (embedLocalOperator d (show (p + 1 + 1) + k + ((q + 1) + 1) = _ by omega) O) := by
-    rw [embedLocalOperator_nested _ hT (by omega) O]
-    exact embedLocalOperator_congr (by omega) (by omega) _ _ O
-  rw [embedLocalOperator_congr (by omega) (by omega) hO hO' O, hNestO,
-    embedLocalOperator_conjTranspose, embedLocalOperator_mul, embedLocalOperator_mul,
+  have hNestO : ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d)
+        (ManyBody.chainWindow (eL + (p + 1) + 1) (by omega)) O =
+      ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d) (ManyBody.chainWindow eL (by omega))
+        (ManyBody.placeAlong (X := fun _ : Fin (p + 1 + k + (1 + q) + 2) ↦ Fin d)
+          (ManyBody.chainWindow (p + 1 + 1) (by omega)) O) := by
+    rw [ManyBody.placeAlong_placeAlong, ManyBody.chainWindow_trans_chainWindow]
+    exact placeAlong_chainWindow_congr (eL + (p + 1) + 1) (eL + (p + 1 + 1)) (by omega) _ _ O
+  dsimp only [Utrunc, Oemb]
+  rw [placeAlong_chainWindow_congr (eL + 1 + p + 1) (eL + (p + 1) + 1)
+      (by omega) (by omega) (by omega) O, hNestO,
+    ← ManyBody.placeAlong_conjTranspose, ← ManyBody.placeAlong_mul, ← ManyBody.placeAlong_mul,
     S.physicalTruncatedSymmetry_conj_interior_local el er p k q (hS p) (hS q) O,
-    embedLocalOperator_nested (show (p + 1) + (k + 2) + (q + 1) = _ by omega) hT hL, ← hNestO]
+    ManyBody.placeAlong_placeAlong, ManyBody.chainWindow_trans_chainWindow, ← hNestO]
   exact (S.mpo_conj_interior_local (eL + (p + 1)) k ((q + 1) + eR) H hO' hL
     (hS (((q + 1) + eR) + (eL + (p + 1)))) O).symm
 
@@ -769,14 +785,15 @@ theorem IsMPUCanonicalFormII.physicalTruncatedSymmetry_conj_adjoint_interior_eq_
     (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U)
     (el : Fin ℓ[U] ≃ Fin d) (er : Fin r[U] ≃ Fin d) (eL p k q eR H : ℕ)
     (hT : eL + (p + 1 + (k + 2) + (1 + q) + 2) + eR = H)
-    (hO : (eL + 1 + p + 2) + k + (2 + q + 1 + eR) = H)
     (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     let S := sourceFactors U hU.ρ hU.ρ_posDef
-    let Utrunc := embedLocalOperator d hT
+    let Utrunc := ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d)
+      (ManyBody.chainWindow eL (by omega))
       (S.physicalTruncatedSymmetry el er (p + 1 + (k + 2) + (1 + q)))
-    Utruncᴴ * embedLocalOperator d hO O * Utrunc =
-      (mpo U H)ᴴ * embedLocalOperator d hO O * mpo U H := by
-  intro S Utrunc; have hl : ℓ[U] = d := by simpa using Fintype.card_congr el
+    let Oemb := ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d)
+      (ManyBody.chainWindow (eL + 1 + p + 2) (by omega)) O
+    Utruncᴴ * Oemb * Utrunc = (mpo U H)ᴴ * Oemb * mpo U H := by
+  intro S Utrunc Oemb; have hl : ℓ[U] = d := by simpa using Fintype.card_congr el
   have hr : r[U] = d := by simpa using Fintype.card_congr er
   let Sadj := SourceFactors.physicalAdjoint hU hsimple S
     (hr.trans (Fintype.card_fin d).symm) (hl.trans (Fintype.card_fin d).symm)
@@ -785,26 +802,29 @@ theorem IsMPUCanonicalFormII.physicalTruncatedSymmetry_conj_adjoint_interior_eq_
   let Tadj := Fin r[MPOTensor.physicalAdjointTensor U] × Fin ℓ[MPOTensor.physicalAdjointTensor U]
   let Qloc := Sadj.forwardLightconeLayer k *
     ((1 : Matrix Tadj Tadj ℂ) ⊗ₖ O) * (Sadj.forwardLightconeLayer k)ᴴ
-  have hBackLoc : (mpo U H)ᴴ * embedLocalOperator d hO' O * mpo U H =
-      embedLocalOperator d hL Qloc := by
+  have hBackLoc : (mpo U H)ᴴ * ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d)
+        (ManyBody.chainWindow (eL + 1 + p + 1 + 1) (by omega)) O * mpo U H =
+      ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d)
+        (ManyBody.chainWindow (eL + 1 + p + 1) (by omega)) Qloc := by
     have h := Sadj.mpo_conj_interior_local (eL + 1 + p + 1) k (1 + q + 1 + eR) H hO' hL
       (physicalAdjoint_truncatedSymmetry_isUnitaryBetween hU hsimple hr hl _) O
     rw [show mpo (MPOTensor.physicalAdjointTensor U) H = (mpo U H)ᴴ from
       Matrix.ext fun σ τ ↦ mpo_physicalAdjointTensor U H σ τ,
       Matrix.conjTranspose_conjTranspose] at h; exact h
-  rw [embedLocalOperator_congr (by omega) (by omega) hO hO' O]
+  dsimp only [Oemb]
+  rw [placeAlong_chainWindow_congr (eL + 1 + p + 2) (eL + 1 + p + 1 + 1)
+    (by omega) (by omega) (by omega) O]
   refine conj_adjoint_eq_of_conj_eq (U := Utrunc) (M := mpo U H)
-    (O := embedLocalOperator d hO' O) (Q := embedLocalOperator d hL Qloc) ?_ ?_ hBackLoc
-    (hU.physicalTruncatedSymmetry_conj_interior_eq_mpo hsimple el er eL p (k + 2) q eR H hT hL
-      Qloc)
-  · rw [embedLocalOperator_conjTranspose, embedLocalOperator_mul,
-      show (S.physicalTruncatedSymmetry el er (p + 1 + (k + 2) + (1 + q)))ᴴ *
-          S.physicalTruncatedSymmetry el er (p + 1 + (k + 2) + (1 + q)) = 1 from by
-        simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp
-          (S.physicalTruncatedSymmetry_mem_unitaryGroup el er _
-            (hU.truncatedSymmetry_isUnitaryBetween hsimple _)),
-      embedLocalOperator, Matrix.one_kronecker_one]
-    exact Matrix.reindexLinearEquiv_one ℂ ℂ _
+    (O := ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d)
+      (ManyBody.chainWindow (eL + 1 + p + 1 + 1) (by omega)) O)
+    (Q := ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d)
+      (ManyBody.chainWindow (eL + 1 + p + 1) (by omega)) Qloc) ?_ ?_ hBackLoc
+    (hU.physicalTruncatedSymmetry_conj_interior_eq_mpo hsimple el er eL p (k + 2) q eR H hT Qloc)
+  · simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp
+      (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ : Fin H ↦ Fin d)
+        (ManyBody.chainWindow eL (by omega))
+        (S.physicalTruncatedSymmetry_mem_unitaryGroup el er _
+          (hU.truncatedSymmetry_isUnitaryBetween hsimple _)))
   · simpa only [Matrix.star_eq_conjTranspose] using
       Matrix.mem_unitaryGroup_iff.mp (hU.isMPU.mpo_mem_unitaryGroup (by omega))
 
@@ -815,30 +835,33 @@ theorem GroupFamily.IsRepresentation.physicalTruncatedSymmetry_conj_interior_eq_
     (hF : F.IsRepresentation) (g : G) (hU : IsMPUCanonicalFormII (F.tensor g))
     (eL p k q eR H : ℕ)
     (hT : eL + (p + 1 + (k + 2) + (1 + q) + 2) + eR = H)
-    (hO : (eL + 1 + p + 2) + k + (2 + q + 1 + eR) = H)
     (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     let hr := hF.sourceRanks_eq_physDim F g
     let S := sourceFactors (F.tensor g) hU.ρ hU.ρ_posDef
-    let Utrunc := embedLocalOperator d hT
+    let Utrunc := ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d)
+      (ManyBody.chainWindow eL (by omega))
       (S.physicalTruncatedSymmetry (finCongr hr.2) (finCongr hr.1) (p + 1 + (k + 2) + (1 + q)))
-    Utrunc * embedLocalOperator d hO O * Utruncᴴ =
-        mpo (F.tensor g) H * embedLocalOperator d hO O * (mpo (F.tensor g) H)ᴴ ∧
-      Utruncᴴ * embedLocalOperator d hO O * Utrunc =
-        (mpo (F.tensor g) H)ᴴ * embedLocalOperator d hO O * mpo (F.tensor g) H := by
-  intro hr S Utrunc
+    let Oemb := ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d)
+      (ManyBody.chainWindow (eL + 1 + p + 2) (by omega)) O
+    Utrunc * Oemb * Utruncᴴ = mpo (F.tensor g) H * Oemb * (mpo (F.tensor g) H)ᴴ ∧
+      Utruncᴴ * Oemb * Utrunc = (mpo (F.tensor g) H)ᴴ * Oemb * mpo (F.tensor g) H := by
+  intro hr S Utrunc Oemb
   refine ⟨?_, hU.physicalTruncatedSymmetry_conj_adjoint_interior_eq_mpo (hF.isSimple g)
-    (finCongr hr.2) (finCongr hr.1) eL p k q eR H hT hO O⟩
+    (finCongr hr.2) (finCongr hr.1) eL p k q eR H hT O⟩
   have hT' : eL + ((p + 1) + 1 + k + (1 + (q + 1)) + 2) + eR = H := by omega
-  have hO' : (eL + 1 + (p + 1) + 1) + k + (1 + (q + 1) + 1 + eR) = H := by omega
-  have hCast : ∀ {n₁ n₂ : ℕ} (hn : n₁ = n₂) (h₁ : eL + (n₁ + 2) + eR = H)
-      (h₂ : eL + (n₂ + 2) + eR = H),
-      embedLocalOperator d h₁ (S.physicalTruncatedSymmetry (finCongr hr.2) (finCongr hr.1) n₁) =
-        embedLocalOperator d h₂
+  have hCast : ∀ {n₁ n₂ : ℕ} (hn : n₁ = n₂) (h₁ : eL + (n₁ + 2) ≤ H)
+      (h₂ : eL + (n₂ + 2) ≤ H),
+      ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d) (ManyBody.chainWindow eL h₁)
+          (S.physicalTruncatedSymmetry (finCongr hr.2) (finCongr hr.1) n₁) =
+        ManyBody.placeAlong (X := fun _ : Fin H ↦ Fin d) (ManyBody.chainWindow eL h₂)
           (S.physicalTruncatedSymmetry (finCongr hr.2) (finCongr hr.1) n₂) :=
     fun hn _ _ ↦ by subst hn; rfl
-  dsimp only [Utrunc]; rw [hCast (by omega) hT hT',
-    embedLocalOperator_congr (by omega) (by omega) hO hO' O]
+  dsimp only [Utrunc, Oemb]
+  rw [hCast (n₁ := p + 1 + (k + 2) + (1 + q)) (n₂ := (p + 1) + 1 + k + (1 + (q + 1)))
+      (by omega) (by omega) (by omega),
+    placeAlong_chainWindow_congr (eL + 1 + p + 2) (eL + 1 + (p + 1) + 1)
+      (by omega) (by omega) (by omega) O]
   exact hU.physicalTruncatedSymmetry_conj_interior_eq_mpo (hF.isSimple g)
-    (finCongr hr.2) (finCongr hr.1) eL (p + 1) k (q + 1) eR H hT' hO' O
+    (finCongr hr.2) (finCongr hr.1) eL (p + 1) k (q + 1) eR H hT' O
 
 end MPOTensor

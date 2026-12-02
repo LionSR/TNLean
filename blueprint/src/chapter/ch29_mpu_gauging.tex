@@ -4210,36 +4210,22 @@ physical-space complementary finite-chain relation, resolving
     (\ref{eq:mpug_group_physical_complementary}).
 \end{proof}
 
-\begin{definition}[Local operator embedding]
-    \label{def:mpug_embed_local_operator}
-    \lean{MPOTensor.embedLocalOperator}
-    \leanok
-    Given local dimension $d$ and nonnegative integers $p,k,s,H$ with
-    $p+k+s=H$, let
-    $e_{p,k,s}\colon(\{0,\ldots,d-1\}^p\times\{0,\ldots,d-1\}^s)\times\{0,\ldots,d-1\}^k
-        \xrightarrow{\sim}\{0,\ldots,d-1\}^H$ send $((u,v),y)$ to the concatenated
-    configuration $u y v$. For any $k$-site operator
-    $O\in\operatorname{Mat}_{d^k}(\C)$, its embedding
-    $\iota_{p,k,s}(O)\in\operatorname{Mat}_{d^H}(\C)$ supported on sites
-    $\{p,\ldots,p+k-1\}$ is the reindexed Kronecker product
-    $I_{d^p\cdot d^s}\otimes O$ transported along $e_{p,k,s}$.
-\end{definition}
-
 \begin{theorem}[Forward interior local operator action]
     \label{thm:mpug_physical_truncated_symmetry_conj_interior}
     \lean{MPOTensor.IsMPUCanonicalFormII.physicalTruncatedSymmetry_conj_interior_eq_mpo}
     \leanok
-    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpug_physical_truncated_symmetry,def:mpug_embed_local_operator,def:mpo_family}
+    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpug_physical_truncated_symmetry,lem:qc_placed_operators,thm:ldp_decaying_correlations,def:mpo_family}
     Let $\mathcal U$ be a simple MPU tensor in canonical form II with endpoint
     bijections $e_l\colon\{0,\ldots,\ell[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$
     and $e_r\colon\{0,\ldots,r[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$,
     and let $S$ be its canonical source factors. Let
     $e_L,p,k,q,e_R,H\geq0$ satisfy
-    $e_L+(p+1+k+(1+q)+2)+e_R=H$, and let $U_{\mathrm{trunc}}$ be the
-    embedding of $U^{p+k+q+4}_{\mathrm{phys}}(e_l,e_r)$ on the subinterval
-    starting at offset $e_L$. For every $k$-site local operator $O$ embedded at
-    offset $e_L+p+2$ (separated from each endpoint site of $U_{\mathrm{trunc}}$
-    by at least one bulk site),
+    $e_L+(p+1+k+(1+q)+2)+e_R=H$. Using the consecutive-window placement of
+    Lemma~\ref{lem:qc_placed_operators}, let $U_{\mathrm{trunc}}$ be the
+    placement of $U^{p+k+q+4}_{\mathrm{phys}}(e_l,e_r)$ on the subinterval
+    starting at offset $e_L$, and for any $k$-site local operator $O$ let
+    $\iota(O)$ be its placement at offset $e_L+p+2$ (separated from each
+    endpoint site of $U_{\mathrm{trunc}}$ by at least one bulk site). Then
     \begin{align}
         U_{\mathrm{trunc}}\,\iota(O)\,U_{\mathrm{trunc}}^\dagger
          & =O_H(\mathcal U)\,\iota(O)\,O_H(\mathcal U)^\dagger.
@@ -4273,7 +4259,7 @@ physical-space complementary finite-chain relation, resolving
     \label{thm:mpug_physical_truncated_symmetry_conj_adjoint_interior}
     \lean{MPOTensor.IsMPUCanonicalFormII.physicalTruncatedSymmetry_conj_adjoint_interior_eq_mpo}
     \leanok
-    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpug_physical_truncated_symmetry,def:mpug_embed_local_operator,def:mpo_family}
+    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpug_physical_truncated_symmetry,lem:qc_placed_operators,thm:ldp_decaying_correlations,def:mpo_family}
     Under the hypotheses of
     Theorem~\ref{thm:mpug_physical_truncated_symmetry_conj_interior}, let
     $e_L,p,k,q,e_R,H\geq0$ satisfy
@@ -4317,7 +4303,7 @@ physical-space complementary finite-chain relation, resolving
     \label{thm:mpug_group_physical_truncated_symmetry_conj_interior}
     \lean{MPOTensor.GroupFamily.IsRepresentation.physicalTruncatedSymmetry_conj_interior_eq_mpo}
     \leanok
-    \uses{def:mpug_group_representation,def:mpu_canonical_form_ii,def:mpug_physical_truncated_symmetry,def:mpug_embed_local_operator,thm:mpug_finite_group_source_ranks}
+    \uses{def:mpug_group_representation,def:mpu_canonical_form_ii,def:mpug_physical_truncated_symmetry,lem:qc_placed_operators,thm:ldp_decaying_correlations,thm:mpug_finite_group_source_ranks}
     Let $G$ be a finite group and let $\{\mathcal U_x\}_{x\in G}$ be a
     representation by simple injective MPU tensors of physical dimension $d$.
     For every $g\in G$ equipped with a canonical-form-II presentation and its
