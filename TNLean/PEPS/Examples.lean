@@ -18,4 +18,5 @@ import TNLean.PEPS.Examples.GaussianFermionic
 import TNLean.PEPS.Examples.Multigraph
 import TNLean.PEPS.Examples.QuantumDouble
 import TNLean.PEPS.Examples.RVB
+import TNLean.PEPS.Examples.RVBSymmetryAndSectors
 import TNLean.PEPS.Examples.ToricCode

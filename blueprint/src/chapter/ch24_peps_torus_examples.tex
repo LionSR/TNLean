@@ -1187,6 +1187,378 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     $Y_{\sigma_{v+e},\sigma_v}$.
 \end{proof}
 
+\begin{definition}[Virtual $SU(2)$ action and matricized RVB tensor]%
+    \label{def:peps_rvb_virtual_su2}
+    \lean{TNLean.PEPS.rvbVirtualAction, TNLean.PEPS.rvbSiteMatrix}
+    \leanok
+    \uses{def:peps_rvb_tensor}
+    For any $2\times 2$ complex matrix $U$, define its virtual lift on
+    $\C^3=\C^2\oplus\C$ (acting as $U$ on the spin-$1/2$ states $0,1$ and
+    trivially on the vacuum state $2$) by
+    \begin{align}
+        V(U)=U\oplus 1=
+        \begin{pmatrix}
+            U_{00} & U_{01} & 0 \\
+            U_{10} & U_{11} & 0 \\
+            0      & 0      & 1
+        \end{pmatrix}.
+        \label{eq:peps_rvb_virtual_action}
+    \end{align}
+    Let $A_{\mathrm{mat}}\in M_{2\times 81}(\C)$ denote the RVB site tensor
+    of Definition~\ref{def:peps_rvb_tensor} matricized from the four-leg
+    virtual index $(u,r,d,l)\in\{0,1,2\}^4$ to the physical spin-$1/2$ index
+    $s\in\{0,1\}$, with entries $(A_{\mathrm{mat}})_{s,(u,r,d,l)}=A^s_{urdl}$.
+\end{definition}
+
+\begin{lemma}[Local $SU(2)$ covariance of the RVB tensor]%
+    \label{lem:peps_rvb_local_su2}
+    \lean{TNLean.PEPS.rvbVirtualAction_mul_rvbSingletY,
+        TNLean.PEPS.rvbVirtualAction_mul_rvbSingletY_su2,
+        TNLean.PEPS.rvbVirtualAction_mul_rvbSingletY_mul_transpose,
+        TNLean.PEPS.rvbSiteMatrix_covariant,
+        TNLean.PEPS.rvbSiteMatrix_su2_covariant,
+        TNLean.PEPS.rvbSiteTensor_su2_covariant}
+    \leanok
+    \uses{def:peps_rvb_virtual_su2,def:peps_rvb_tensor}
+    With $Y=\left(\begin{smallmatrix}0&-1&0\\1&0&0\\0&0&1\end{smallmatrix}\right)$
+    from Definition~\ref{def:peps_rvb_tensor}, every $U\in M_2(\C)$ satisfies
+    \begin{align}
+        V(U)Y              & = Y V\bigl((\operatorname{adj} U)^T\bigr),
+                           &
+        U A_{\mathrm{mat}} & = A_{\mathrm{mat}}\bigl(
+        V(U)\otimes V(U)\otimes V((\operatorname{adj} U)^T)
+        \otimes V((\operatorname{adj} U)^T)\bigr).
+        \label{eq:peps_rvb_local_cov}
+    \end{align}
+    In particular, for every $U\in SU(2)$, $V(U)Y = Y V(\bar U)$,
+    $V(U)Y V(U)^T = Y$, and
+    \begin{align}
+        U A_{\mathrm{mat}} & = A_{\mathrm{mat}}\bigl(
+        V(U)\otimes V(U)\otimes V(\bar U)\otimes V(\bar U)\bigr)
+        \label{eq:peps_rvb_local_su2}
+    \end{align}
+    \cite[Appendix~A, ``The RVB state'']{Cirac2021Matrix}.
+\end{lemma}
+
+\begin{proof}\leanok
+    Direct $3\times 3$ multiplication verifies $V(U)Y=Y V((\operatorname{adj} U)^T)$.
+    When $U\in SU(2)$, $\operatorname{adj} U=U^\dagger$ gives
+    $(\operatorname{adj} U)^T=\bar U$, whence $V(U)Y=Y V(\bar U)$, and
+    $\bar U U^T=\mathbb{1}$ gives $V(U)Y V(U)^T=Y V(\bar U U^T)=Y$.
+    The four-term projector $P$ of Definition~\ref{def:peps_rvb_tensor}
+    intertwines physical $U$ with $V(U)^{\otimes 4}$ because $V(U)$ fixes
+    $\ket{2}$ and maps the spin-$1/2$ subspace by $U$. Multiplying on the right
+    by $\mathbb{1}\otimes\mathbb{1}\otimes Y\otimes Y$ and applying the first
+    identity in (\ref{eq:peps_rvb_local_cov}) on the down and left legs yields
+    the second identity and (\ref{eq:peps_rvb_local_su2}), whose entrywise
+    evaluation gives the coordinate identity for $A^s_{urdl}$.
+\end{proof}
+
+\begin{definition}[Virtual $\Z_2$ parity operator and bond representation]%
+    \label{def:peps_rvb_parity}
+    \lean{TNLean.PEPS.rvbParitySign, TNLean.PEPS.rvbParityMatrix,
+        TNLean.PEPS.rvbParityBondRep, TNLean.PEPS.rvbParityPow}
+    \leanok
+    \uses{def:peps_rvb_virtual_su2}
+    Define the virtual $\Z_2$ parity eigenvalues $z_0=z_1=-1$, $z_2=+1$ and the
+    diagonal parity operator $Z_{\mathrm{virt}}=\operatorname{diag}(-1,-1,1)$ on
+    $\C^3=\C^2\oplus\C$. The associated $\Z_2$ bond representation sends
+    $a\in\Z_2$ to $Z_{\mathrm{virt}}^a=\operatorname{diag}\bigl((-1)^a,(-1)^a,1\bigr)$.
+\end{definition}
+
+\begin{lemma}[Odd local $\Z_2$ parity and non-injectivity of the RVB tensor]%
+    \label{lem:peps_rvb_parity_noninjective}
+    \lean{TNLean.PEPS.rvbParityMatrix_mul_self,
+        TNLean.PEPS.rvbParityMatrix_comm_rvbVirtualAction,
+        TNLean.PEPS.rvbSiteTensor_parity,
+        TNLean.PEPS.rvbSiteMatrix_mul_parity,
+        TNLean.PEPS.siteMap_rvbSiteTensor_comp_parity,
+        TNLean.PEPS.siteMap_rvbSiteTensor_eq_zero_of_parity_fixed,
+        TNLean.PEPS.not_injective_siteMap_rvbSiteTensor,
+        TNLean.PEPS.not_isVertexInjective_rvbPEPS,
+        TNLean.PEPS.not_isInjective_rvbPEPS}
+    \leanok
+    \uses{def:peps_rvb_parity,def:peps_rvb_tensor,def:peps_rvb_virtual_su2,
+        def:peps_g_injective,def:peps_torus_bond_network,def:IsVertexInjective,
+        def:peps_injective_tensor}
+    The parity operator $Z_{\mathrm{virt}}$ satisfies $Z_{\mathrm{virt}}^2=\mathbb{1}$
+    and $Z_{\mathrm{virt}}V(U)=V(U)Z_{\mathrm{virt}}$ for every $U\in M_2(\C)$.
+    The RVB tensor has odd virtual parity:
+    \begin{align}
+        z_u z_r z_d z_l A^s_{urdl}                        & = -A^s_{urdl},
+                                                          &
+        A_{\mathrm{mat}} Z_{\mathrm{virt}}^{\otimes 4}    & = -A_{\mathrm{mat}},
+                                                          &
+        \mathcal{P}(A)\circ Z_{\mathrm{virt}}^{\otimes 4} & = -\mathcal{P}(A).
+        \label{eq:peps_rvb_odd_parity}
+    \end{align}
+    Consequently every $+1$-eigenvector $x$ of $Z_{\mathrm{virt}}^{\otimes 4}$
+    lies in $\ker\mathcal{P}(A)$, the site map
+    $\mathcal{P}(A)\colon(\C^3)^{\otimes 4}\to\C^2$ is not injective, and on
+    every torus with $w,h\ge 2$ the RVB PEPS is neither vertex-injective nor
+    injective \cite[Appendix~A, ``The RVB state'']{Cirac2021Matrix}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_rvb_local}
+    Both $Z_{\mathrm{virt}}^2=\mathbb{1}$ and $Z_{\mathrm{virt}}V(U)=V(U)Z_{\mathrm{virt}}$
+    follow by $3\times 3$ entrywise multiplication. By
+    Lemma~\ref{lem:peps_rvb_local}, whenever $A^s_{urdl}\neq 0$ exactly one of
+    $(u,r,d,l)$ lies in $\{0,1\}$ and the other three equal $2$, so
+    $z_u z_r z_d z_l=(-1)\cdot 1^3=-1$. This gives the first identity of
+    (\ref{eq:peps_rvb_odd_parity}), and assembling over $(u,r,d,l)$ gives the
+    matrix and linear-map forms. If $Z_{\mathrm{virt}}^{\otimes 4}x=x$, then
+    $\mathcal{P}(A)x=-\mathcal{P}(A)x$, hence $\mathcal{P}(A)x=0$. Since
+    $A^s_{2222}=0$ for all $s\in\{0,1\}$, the nonzero all-vacuum vector
+    $\ket{2222}$ lies in $\ker\mathcal{P}(A)$, refuting injectivity of
+    $\mathcal{P}(A)$ as well as vertex-injectivity and injectivity of the
+    RVB torus PEPS for $w,h\ge 2$.
+\end{proof}
+
+\begin{definition}[Topological $\Z_2$ flux sectors of the RVB state]%
+    \label{def:peps_rvb_flux_sectors}
+    \lean{TNLean.PEPS.rvbSeamState, TNLean.PEPS.rvbFluxSector}
+    \leanok
+    \uses{def:peps_rvb_tensor,def:peps_rvb_parity,def:peps_torus_bond_network}
+    For any $w,h\ge 1$, seam coordinates $(x_0,y_0)\in\Z/w\Z\times\Z/h\Z$, and
+    flux labels $(a,b)\in\Z_2^2$, define the seam-twisted RVB state
+    $\ket{\Psi^{(a,b)}_{x_0,y_0}}$ by contracting the RVB tensor $A$ on the
+    $w\times h$ torus (Definition~\ref{def:peps_torus_bond_network}) with
+    horizontal bond operators $O^{\mathrm{h}}_{(x,y)}=Z_{\mathrm{virt}}^a$ when
+    $x=x_0$ (and $\mathbb{1}$ otherwise) and vertical bond operators
+    $O^{\mathrm{v}}_{(x,y)}=Z_{\mathrm{virt}}^b$ when $y=y_0$ (and $\mathbb{1}$
+    otherwise). The four topological $\Z_2$ flux sectors are
+    $\ket{\Psi_{\mathrm{RVB}}^{(a,b)}}=\ket{\Psi^{(a,b)}_{-1,-1}}$ for
+    $(a,b)\in\Z_2^2$ \cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}.
+\end{definition}
+
+\begin{lemma}[Closure and untwisted-sector identification for RVB flux sectors]%
+    \label{lem:peps_rvb_flux_closure}
+    \lean{TNLean.PEPS.rvbFluxSector_eq_torusGClosure,
+        TNLean.PEPS.rvbFluxSector_zero_zero_eq_stateCoeff}
+    \leanok
+    \uses{def:peps_rvb_flux_sectors,def:peps_torus_g_closure,def:peps_stateCoeff}
+    For all $w,h\ge 1$ and $(a,b)\in\Z_2^2$, the flux sector
+    $\ket{\Psi_{\mathrm{RVB}}^{(a,b)}}$ coincides with the torus $G$-closure
+    $\ket{\mathcal{M}(A\mid b,a)}$ (Definition~\ref{def:peps_torus_g_closure})
+    for the virtual $\Z_2$ parity representation of
+    Definition~\ref{def:peps_rvb_parity}. When $w,h\ge 3$, the untwisted sector
+    $\ket{\Psi_{\mathrm{RVB}}^{(0,0)}}$ equals the RVB torus PEPS state of
+    Definition~\ref{def:peps_rvb_tensor} \cite{gap:rmp_peps_examples_small_torus}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_torus_site_tensor_contraction}
+    In $\Z/n\Z$, $z=-1$ holds if and only if $z+1=0$, so the seam conditions
+    of Definition~\ref{def:peps_rvb_flux_sectors} match those of
+    Definition~\ref{def:peps_torus_g_closure}. For $a=b=0$,
+    $Z_{\mathrm{virt}}^0=\mathbb{1}$ on every bond, and
+    Lemma~\ref{lem:peps_torus_site_tensor_contraction} identifies the untwisted
+    network with $\Coeff$ of the RVB PEPS for $w,h\ge 3$.
+\end{proof}
+
+\begin{theorem}[Global $SU(2)$ invariance of the RVB flux sectors and state]%
+    \label{thm:peps_rvb_global_su2}
+    \lean{TNLean.PEPS.onSiteOperator_mulVec_rvbSeamState,
+        TNLean.PEPS.onSiteOperator_mulVec_rvbFluxSector,
+        TNLean.PEPS.onSiteOperator_mulVec_stateCoeff_rvbPEPS}
+    \leanok
+    \uses{def:peps_rvb_flux_sectors,def:peps_czx_on_site,def:peps_stateCoeff}
+    For every $w,h\ge 1$, seam position $(x_0,y_0)$, flux $(a,b)\in\Z_2^2$, and
+    $U\in SU(2)$,
+    \begin{align}
+        U^{\otimes |V|}\ket{\Psi^{(a,b)}_{x_0,y_0}}
+         & = \ket{\Psi^{(a,b)}_{x_0,y_0}},
+         &
+        U^{\otimes |V|}\ket{\Psi_{\mathrm{RVB}}^{(a,b)}}
+         & = \ket{\Psi_{\mathrm{RVB}}^{(a,b)}}.
+        \label{eq:peps_rvb_global_su2}
+    \end{align}
+    Consequently, for $w,h\ge 3$ \cite{gap:rmp_peps_examples_small_torus}, the
+    RVB torus PEPS satisfies $U^{\otimes |V|}\ket{\Psi_{\mathrm{RVB}}}=
+        \ket{\Psi_{\mathrm{RVB}}}$ for every $U\in SU(2)$
+    \cite[Appendix~A, ``The RVB state'']{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_rvb_local_su2,lem:peps_rvb_parity_noninjective,
+        lem:peps_torus_bond_network_gauge,lem:peps_rvb_flux_closure}
+    Factoring $A=P(\mathbb{1}\otimes\mathbb{1}\otimes Y\otimes Y)$ at each site
+    and reindexing the contracted half-edges rewrites
+    $\ket{\Psi^{(a,b)}_{x_0,y_0}}$ as a bond network with $P$ at every site,
+    $O^{\mathrm{h}}_{(x,y)}=Y Z_{\mathrm{virt}}^{a\delta_{x,x_0}}$ on horizontal
+    bonds, and $O^{\mathrm{v}}_{(x,y)}=Z_{\mathrm{virt}}^{b\delta_{y,y_0}} Y^T$
+    on vertical bonds. Acting by $U^{\otimes |V|}$ replaces $P$ at each site by
+    $P$ dressed with $V(U)$ on all four virtual legs. By
+    Lemma~\ref{lem:peps_torus_bond_network_gauge}, these site operators move
+    onto the bonds as $O^{\mathrm{h}}_v\mapsto V(U)O^{\mathrm{h}}_v V(U)^T$ and
+    $O^{\mathrm{v}}_v\mapsto V(U)O^{\mathrm{v}}_v V(U)^T$. By
+    Lemma~\ref{lem:peps_rvb_local_su2} and
+    Lemma~\ref{lem:peps_rvb_parity_noninjective}, $V(U)Y V(U)^T=Y$,
+    $V(U)Y^T V(U)^T=Y^T$, and $[V(U),Z_{\mathrm{virt}}]=0$, so every bond
+    operator is invariant. Setting $(x_0,y_0)=(-1,-1)$ gives the second
+    identity in (\ref{eq:peps_rvb_global_su2}), and
+    Lemma~\ref{lem:peps_rvb_flux_closure} specializes $(a,b)=(0,0)$ to the RVB
+    PEPS for $w,h\ge 3$.
+\end{proof}
+
+\begin{theorem}[Odd-area vanishing of the RVB state and flux sectors]%
+    \label{thm:peps_rvb_odd_area}
+    \lean{TNLean.PEPS.rvbSeamState_eq_neg_one_pow_mul,
+        TNLean.PEPS.rvbSeamState_eq_zero_of_odd_mul,
+        TNLean.PEPS.rvbFluxSector_eq_zero_of_odd_mul,
+        TNLean.PEPS.stateCoeff_rvbPEPS_eq_zero_of_odd_mul}
+    \leanok
+    \uses{def:peps_rvb_flux_sectors,def:peps_stateCoeff}
+    For all $w,h\ge 1$, seam coordinates $(x_0,y_0)$, and $(a,b)\in\Z_2^2$,
+    \begin{align}
+        \ket{\Psi^{(a,b)}_{x_0,y_0}}
+         & = (-1)^{wh}\ket{\Psi^{(a,b)}_{x_0,y_0}}.
+        \label{eq:peps_rvb_area_sign}
+    \end{align}
+    Hence whenever $wh$ is odd, $\ket{\Psi^{(a,b)}_{x_0,y_0}}=0$ and
+    $\ket{\Psi_{\mathrm{RVB}}^{(a,b)}}=0$ for all $w,h\ge 1$, and
+    $\ket{\Psi_{\mathrm{RVB}}}=0$ for all $w,h\ge 2$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_rvb_parity_noninjective,lem:peps_torus_bond_network_gauge,
+        lem:peps_rvb_flux_closure}
+    Apply Lemma~\ref{lem:peps_torus_bond_network_gauge} with $Z_{\mathrm{virt}}$
+    on every leg at every site. Because $Z_{\mathrm{virt}}$ commutes with
+    $Z_{\mathrm{virt}}^a$ and $Z_{\mathrm{virt}}^b$ and satisfies
+    $Z_{\mathrm{virt}}^2=\mathbb{1}$ (Lemma~\ref{lem:peps_rvb_parity_noninjective}),
+    all bond operators are unchanged, whereas each of the $wh$ sites acquires
+    a factor $-1$ by (\ref{eq:peps_rvb_odd_parity}), giving
+    (\ref{eq:peps_rvb_area_sign}). For odd $wh$, (\ref{eq:peps_rvb_area_sign})
+    implies $2\ket{\Psi^{(a,b)}_{x_0,y_0}}=0$, so every seam-twisted state and
+    flux sector vanishes. When $w,h\ge 2$ and $wh$ is odd, both $w$ and $h$ are
+    odd and hence $w,h\ge 3$, so Lemma~\ref{lem:peps_rvb_flux_closure} gives
+    $\ket{\Psi_{\mathrm{RVB}}}=0$.
+\end{proof}
+
+\begin{lemma}[Seam-weighted dimer expansion, diagonal reflection, and seam deformation]%
+    \label{lem:peps_rvb_seam_deformation}
+    \lean{TNLean.PEPS.rvbSeamState_eq_sum_dimer,
+        TNLean.PEPS.rvbFluxSector_eq_sum_dimer,
+        TNLean.PEPS.rvbSeamState_swap,
+        TNLean.PEPS.rvbSeamState_shift_fst,
+        TNLean.PEPS.rvbSeamState_shift_snd,
+        TNLean.PEPS.rvbSeamState_shift_fst_nat,
+        TNLean.PEPS.rvbSeamState_shift_snd_nat}
+    \leanok
+    \uses{def:peps_rvb_flux_sectors,thm:peps_rvb_state,thm:peps_multigraph_rvb}
+    For all $w,h\ge 1$, seam coordinates $(x_0,y_0)$, and $(a,b)\in\Z_2^2$, the
+    seam-twisted RVB state expands over torus dimer coverings $c\in\mathcal{D}$ as
+    \begin{align}
+        \braket{\sigma}{\Psi^{(a,b)}_{x_0,y_0}}
+         & = \sum_{c\in\mathcal{D}} \prod_{(v,v+e)\in c}
+        \eta_e(v)\,Y_{\sigma_{v+e},\sigma_v},
+        \label{eq:peps_rvb_seam_dimer}
+    \end{align}
+    where $\eta_{(1,0)}(x,y)=(-1)^{a\delta_{x,x_0}}$ and
+    $\eta_{(0,1)}(x,y)=(-1)^{b\delta_{y,y_0}}$ (specializing at
+    $(x_0,y_0)=(-1,-1)$ to $\ket{\Psi_{\mathrm{RVB}}^{(a,b)}}$). Swapping
+    torus coordinates satisfies
+    $\braket{\sigma}{\Psi^{(a,b)}_{x_0,y_0}}=\braket{\sigma\circ\mathrm{swap}}{\Psi^{(b,a)}_{y_0,x_0}}$,
+    and shifting the seams by one step or by $k\in\N$ steps multiplies the
+    state by exact background-parity signs:
+    \begin{align}
+        \ket{\Psi^{(a,b)}_{x_0+k,y_0}}
+         & = (-1)^{ahk}\ket{\Psi^{(a,b)}_{x_0,y_0}},
+         &
+        \ket{\Psi^{(a,b)}_{x_0,y_0+k}}
+         & = (-1)^{bwk}\ket{\Psi^{(a,b)}_{x_0,y_0}}.
+        \label{eq:peps_rvb_seam_shift}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_rvb_parity_noninjective,lem:peps_torus_bond_network_gauge}
+    Each bond operator $Z_{\mathrm{virt}}^{a\delta_{x,x_0}}$ or
+    $Z_{\mathrm{virt}}^{b\delta_{y,y_0}}$ matches the diagonal sign matrix of
+    Theorem~\ref{thm:peps_multigraph_rvb} with $\varepsilon=(-1)^a$ on column
+    $x_0$ and $\varepsilon=(-1)^b$ on row $y_0$, so
+    Theorem~\ref{thm:peps_multigraph_rvb} yields (\ref{eq:peps_rvb_seam_dimer}).
+    Reindexing coverings and vertices by $(x,y)\mapsto(y,x)$ exchanges
+    horizontal and vertical dimers and yields the diagonal reflection identity.
+    For the one-column shift $x_0\mapsto x_0+1$, apply
+    Lemma~\ref{lem:peps_torus_bond_network_gauge} with $Z_{\mathrm{virt}}^a$ at
+    every vertex of column $x=x_0+1$ and $\mathbb{1}$ elsewhere: on horizontal
+    bonds this cancels the seam at $x_0+1$ via $Z_{\mathrm{virt}}^{2a}=\mathbb{1}$
+    and creates $Z_{\mathrm{virt}}^a$ at $x_0$; on vertical bonds within column
+    $x_0+1$ it conjugates $Z_{\mathrm{virt}}^{b\delta_{y,y_0}}$ by
+    $Z_{\mathrm{virt}}^a$, leaving it unchanged; and the $h$ sites of column
+    $x_0+1$ contribute $(-1)^{ah}$ by (\ref{eq:peps_rvb_odd_parity}). Diagonal
+    reflection gives the one-row shift sign $(-1)^{bw}$, and induction on $k$
+    yields (\ref{eq:peps_rvb_seam_shift}).
+\end{proof}
+
+\begin{definition}[Single-covering spin witnesses on even-area tori]%
+    \label{def:peps_rvb_witness}
+    \lean{TNLean.PEPS.rvbWitness1D, TNLean.PEPS.rvbHorizWitness,
+        TNLean.PEPS.rvbVertWitness}
+    \leanok
+    \uses{def:peps_torus_site_tensor}
+    For $n\ge 1$, define $\tau\colon\Z/n\Z\to\{0,1\}$ by $\tau(0)=1$,
+    $\tau(1)=0$, and $\tau(x)=x\bmod 2$ for $2\le x<n$ (giving the pattern
+    $(1,0,0,1,0,1,\ldots)$). On the $w\times h$ torus, set the row-independent
+    witness $\sigma^{\mathrm{h}}(x,y)=\tau(x)$ and the column-independent
+    witness $\sigma^{\mathrm{v}}(x,y)=\tau(y)$.
+\end{definition}
+
+\begin{theorem}[Non-vanishing of the RVB state and flux sectors on even-area tori]%
+    \label{thm:peps_rvb_nonvanishing}
+    \lean{TNLean.PEPS.rvbFluxSector_rvbHorizWitness,
+        TNLean.PEPS.rvbFluxSector_rvbVertWitness,
+        TNLean.PEPS.rvbFluxSector_ne_zero_of_even_mul,
+        TNLean.PEPS.rvbFluxSector_ne_zero_iff,
+        TNLean.PEPS.stateCoeff_rvbPEPS_ne_zero_of_even_mul,
+        TNLean.PEPS.stateCoeff_rvbPEPS_ne_zero_iff}
+    \leanok
+    \uses{def:peps_rvb_flux_sectors,def:peps_rvb_witness,def:peps_stateCoeff}
+    For every $(a,b)\in\Z_2^2$: if $w\ge 3$ is even and $h\ge 1$, then
+    $\braket{\sigma^{\mathrm{h}}}{\Psi_{\mathrm{RVB}}^{(a,b)}}=(-1)^h\neq 0$;
+    if $h\ge 3$ is even and $w\ge 1$, then
+    $\braket{\sigma^{\mathrm{v}}}{\Psi_{\mathrm{RVB}}^{(a,b)}}=(-1)^w\neq 0$.
+    Consequently, on every torus with $w,h\ge 3$
+    \cite{gap:rmp_peps_examples_small_torus},
+    \begin{align}
+        \ket{\Psi_{\mathrm{RVB}}^{(a,b)}}\neq 0
+         & \iff 2\mid wh,
+         &
+        \ket{\Psi_{\mathrm{RVB}}}\neq 0
+         & \iff 2\mid wh
+        \label{eq:peps_rvb_nonvanishing_iff}
+    \end{align}
+    \cite[Appendix~A, ``The RVB state'']{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_rvb_seam_deformation,thm:peps_rvb_odd_area,
+        lem:peps_rvb_flux_closure}
+    Assume $w\ge 3$ is even (so $w\ge 4$) and evaluate
+    (\ref{eq:peps_rvb_seam_dimer}) of Lemma~\ref{lem:peps_rvb_seam_deformation}
+    at $\sigma^{\mathrm{h}}(x,y)=\tau(x)$. Since $Y_{s,s}=0$ for $s\in\{0,1\}$
+    and $\sigma^{\mathrm{h}}$ is constant along each column, every covering
+    containing a vertical dimer contributes $0$. Because
+    $\tau(1)=\tau(2)=0$, any surviving covering also omits every horizontal
+    edge $((1,y),(2,y))$. The dimer constraint then forces horizontal occupancy
+    to alternate along every row, uniquely pinning the covering $c_0$ to the
+    even horizontal edges $((2k,y),(2k+1,y))$. Since $w-1$ is odd, $c_0$ uses
+    no bond crossing $x=-1$ or $y=-1$, so both twist factors equal $+1$.
+    In each of the $h$ rows, edge $(0,1)$ contributes $Y_{0,1}=-1$ while every
+    other even edge $(2k,2k+1)$ ($k\ge 1$) contributes $Y_{1,0}=+1$, giving
+    $\braket{\sigma^{\mathrm{h}}}{\Psi_{\mathrm{RVB}}^{(a,b)}}=(-1)^h$.
+    Applying the diagonal reflection symmetry of
+    Lemma~\ref{lem:peps_rvb_seam_deformation} gives
+    $\braket{\sigma^{\mathrm{v}}}{\Psi_{\mathrm{RVB}}^{(a,b)}}=(-1)^w$ when
+    $h\ge 3$ is even. Thus every flux sector is nonzero whenever $2\mid wh$ and
+    $w,h\ge 3$. Combining with Theorem~\ref{thm:peps_rvb_odd_area} and
+    Lemma~\ref{lem:peps_rvb_flux_closure} establishes
+    (\ref{eq:peps_rvb_nonvanishing_iff}).
+\end{proof}
+
 \section{PEPS from classical models}%
 \label{sec:peps_classical_models}
 
