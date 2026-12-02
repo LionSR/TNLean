@@ -1302,8 +1302,15 @@ instead contracts the error-to-success odds ratio.
     \end{align}
     proves~(\ref{eq:ch35_corrected_iterated_error}). When $0\le\Delta<1$, we have
     $\Delta^n\to 0$, so
-    $1-g^{[n]}(\delta)=(1-\delta)/(1-\delta+\Delta^n\delta)\to 1$. Finally,
-    full-interval coordinate conjugation identifies the native image of the coordinate
-    filter image of $S$ with $K$ applied to the native image of $S$, so sharp normalized
-    error reduction yields $\delta'$-closeness to $G$.
+    $1-g^{[n]}(\delta)=(1-\delta)/(1-\delta+\Delta^n\delta)\to 1$. Finally, writing $\iota$ for the unitary identification of full-interval
+    coordinates with the native chain Hilbert space and
+    $\widetilde{K}=\iota^{-1}K\iota$ for the induced full-interval coordinate
+    filter, full-interval coordinate conjugation gives
+    \begin{align*}
+        \iota\bigl(\widetilde{K}(S)\bigr) & =K\bigl(\iota(S)\bigr),
+    \end{align*}
+    and applying Lemma~\ref{lem:alvv-native-root-filter-trim} to $\iota(S)$
+    yields $\delta'$-closeness of $\iota(\widetilde{K}(S))$ to $G$ with
+    $\delta'$ obeying~(\ref{eq:ch35_corrected_delta_prime})
+    and~(\ref{eq:ch35_corrected_odds_ratio}).
 \end{proof}
