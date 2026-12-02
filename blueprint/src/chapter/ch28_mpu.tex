@@ -2108,22 +2108,21 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     $\widetilde{\overline{\mathcal U}}$.
 \end{definition}
 
-\begin{lemma}[Canonical form II and full support under entrywise conjugation]
+\begin{lemma}[Canonical form II under entrywise conjugation]
     \label{lem:mpu_conjugation_cfii}
     \lean{MPSTensor.coisometric_map_star,
         MPTensor.toTensorFromBlocks_map_star,
-        MPSTensor.CanonicalFormIIData.hasFullSupport_mapStar,
         MPSTensor.IsCanonicalFormII.mapStar,
         MPSTensor.IsCanonicalFormII.mapStar_iff,
-        MPSTensor.CanonicalFormIIData.hasFullSupport_mapStarNormalizedFlattening,
         MPSTensor.IsCanonicalFormII.mapStarNormalizedFlattening}
     \leanok
-    \uses{def:cpsv_cfii,def:mpu_full_support,def:mpu_normalized_flattening,def:mpu_conjugation_cfii_data}
+    \uses{def:cpsv_cfii,def:mpu_normalized_flattening,def:mpu_conjugation_cfii_data}
     An MPS tensor $A$ is in canonical form II if and only if its entrywise
     complex conjugate $\overline A$ is in canonical form II, and the data of
-    Definition~\ref{def:mpu_conjugation_cfii_data} preserve full support. The
-    same preservation of canonical form II and full support holds for the
-    normalized flattening $\widetilde{\overline{\mathcal U}}$ of an MPO tensor.
+    Definition~\ref{def:mpu_conjugation_cfii_data} preserve the retained block
+    dimensions $D_k$ (and hence $\sum_k D_k$). The same preservation holds for
+    the normalized flattening $\widetilde{\overline{\mathcal U}}$ of an MPO
+    tensor.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2138,8 +2137,8 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     left-canonical normalization of every block, and each positive-definite
     diagonal fixed matrix $\Lambda_k$ is real, so
     $\E_{\overline{A_k}}(\Lambda_k)=\overline{\E_{A_k}(\Lambda_k)}=\Lambda_k$.
-    Because the block dimensions $D'_k=D_k$ are unchanged, the full-support sum
-    $\sum_k D_k=D$ is preserved. Applying this preservation twice to the
+    Because the block dimensions $D'_k=D_k$ are unchanged, the retained-dimension
+    sum $\sum_k D_k$ is preserved. Applying this preservation twice to the
     involution $A\mapsto\overline A$ gives the equivalence, and the identity
     $\widetilde{\overline{\mathcal U}}=\overline{\widetilde{\mathcal U}}$ gives
     the normalized-flattening version.
@@ -2197,16 +2196,15 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     These data reconstruct $\widetilde{\mathcal U^{\mathsf T}}$.
 \end{definition}
 
-\begin{lemma}[Canonical form II and full support under physical transposition]
+\begin{lemma}[Canonical form II under physical transposition]
     \label{lem:mpu_physical_transpose_cfii}
-    \lean{MPSTensor.CanonicalFormIIData.hasFullSupport_physicalTransposeNormalizedFlattening,
-        MPSTensor.IsCanonicalFormII.physicalTransposeNormalizedFlattening}
+    \lean{MPSTensor.IsCanonicalFormII.physicalTransposeNormalizedFlattening}
     \leanok
-    \uses{def:cpsv_cfii,def:mpu_full_support,def:mpu_physical_transpose_cfii_data}
+    \uses{def:cpsv_cfii,def:mpu_physical_transpose_cfii_data}
     If $\widetilde{\mathcal U}$ is in canonical form II, then
     $\widetilde{\mathcal U^{\mathsf T}}$ is in canonical form II, and the data
-    of Definition~\ref{def:mpu_physical_transpose_cfii_data} preserve full
-    support.
+    of Definition~\ref{def:mpu_physical_transpose_cfii_data} preserve the
+    retained block dimensions $D_k$ (and hence $\sum_k D_k$).
 \end{lemma}
 
 \begin{proof}\leanok

@@ -40,7 +40,7 @@ so a renamed or deleted declaration must be updated here in the same change.
   datum for `U.blockOp 2` when `U` is simple and carries the full-support
   canonical-form-II presentation; `MPOTensor.SourceFactors.ketLeftMul`,
   `MPOTensor.IsMPUCanonicalFormII.ketLeftMul`, and `MPOTensor.IsMPUSimple.ketLeftMul`
-  (`ShiftSourceCutIdentification.lean`) transport these structures under on-site ket
+  (`PhysicalAncillaLeftMul.lean` and `ShiftSourceCutIdentification.lean`) transport these structures under on-site ket
   unitary multiplication, yielding Definition `SF` source-cut standard forms for all
   Section VII shift families (`shiftExampleU₁StandardForm_eq_identitySourceFactors`,
   `shiftExampleTildeU₁BlockedStandardForm`, `shiftExampleTildeU₂BlockedStandardForm`,

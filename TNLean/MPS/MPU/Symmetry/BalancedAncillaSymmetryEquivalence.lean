@@ -659,47 +659,6 @@ theorem BalancedAncillaEquivalentUnderSymmetry.timeReversalSign_eq_of_dagger
 
 end TimeReversalInvariance
 
-private noncomputable def isMPUCanonicalFormII_tensorPhysicalId
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U) (p : ℕ) (hp : 0 < p) :
-    IsMPUCanonicalFormII (tensorPhysicalId U p) where
-  isMPU := hU.isMPU.tensorPhysicalId p hp
-  cfii := tensorPhysicalIdCFIIData U hU.cfii p hp
-  fullSupport_eq := hU.fullSupport_eq
-  ρ := hU.ρ; ρ_posDef := hU.ρ_posDef; ρ_isDiag := hU.ρ_isDiag; ρ_trace := hU.ρ_trace
-  ρ_fixed := by rw [transferMap_normalizedFlattening_tensorPhysicalId U p hp]; exact hU.ρ_fixed
-
-private theorem isMPUSimple_tensorPhysicalId {U : MPOTensor d D} (hU : IsMPUSimple U) (p : ℕ) :
-    IsMPUSimple (tensorPhysicalId U p) := by
-  have hdl : doubleLayerTensor (tensorPhysicalId U p) =
-      tensorPhysicalId (doubleLayerTensor U) p := by
-    funext ⟨ia, kb⟩; obtain ⟨⟨i, a⟩, rfl⟩ := finProdFinEquiv.surjective ia
-    obtain ⟨⟨k, b⟩, rfl⟩ := finProdFinEquiv.surjective kb
-    have hz (j : Fin d) (c : Fin p) (hc : c ≠ a ∨ c ≠ b) :
-        physicalAdjointTensor (tensorPhysicalId U p) (finProdFinEquiv (i, a),
-          finProdFinEquiv (j, c)) ⊗ₖ tensorPhysicalId U p (finProdFinEquiv (j, c),
-          finProdFinEquiv (k, b)) = 0 := by
-      rcases hc with h | h <;>
-        (ext x y; simp [physicalAdjointTensor, tensorPhysicalId, Matrix.kroneckerMap_apply, h])
-    have hs : (∑ jc : Fin (d * p), physicalAdjointTensor (tensorPhysicalId U p)
-          (finProdFinEquiv (i, a), jc) ⊗ₖ tensorPhysicalId U p (jc, finProdFinEquiv (k, b))) =
-        if a = b then ∑ j : Fin d, physicalAdjointTensor U (i, j) ⊗ₖ U (j, k) else 0 := by
-      rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]; by_cases hab : a = b
-      · subst hab; simp only [ite_true]; refine Finset.sum_congr rfl fun j _ ↦ ?_
-        rw [Finset.sum_eq_single a (fun c _ hca ↦ hz j c (Or.inl hca)) (by simp)]
-        ext x y; simp [physicalAdjointTensor, tensorPhysicalId, Matrix.kroneckerMap_apply]
-      · simp only [hab, ite_false]; exact Finset.sum_eq_zero fun j _ ↦ Finset.sum_eq_zero
-          fun c _ ↦ hz j c (if h : c = a then Or.inr (h ▸ hab) else Or.inl h)
-    simp only [doubleLayerTensor_apply]; rw [hs]
-    by_cases h : a = b <;> simp [tensorPhysicalId, h]
-  obtain ⟨a, b, h₁, h₂⟩ := hU; refine ⟨a, b, fun ia jb ↦ ?_, fun ia jb kc ld ↦ ?_⟩
-  · rw [hdl]; by_cases hmod : ia.modNat = jb.modNat
-    · have hdiv : ia.divNat = jb.divNat ↔ ia = jb := ⟨fun hd ↦
-        finProdFinEquiv.symm.injective (Prod.ext hd hmod), fun h ↦ by subst h; rfl⟩
-      simp only [tensorPhysicalId, hmod, ite_true, h₁, hdiv]
-    · simp [tensorPhysicalId, hmod, show ia ≠ jb from fun h ↦ hmod (congrArg Fin.modNat h)]
-  · rw [hdl]; by_cases h1 : ia.modNat = jb.modNat <;> by_cases h2 : kc.modNat = ld.modNat <;>
-      simp only [tensorPhysicalId, h1, h2, ite_true, ite_false, mul_zero, zero_mul, h₂]
-
 private theorem isConjugationCaseI_iff_of_tensorPhysicalId_blockOp {𝒰 : MPOTensor d D}
     (h : IsMPUCanonicalFormII 𝒰)
     (hc : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰)
@@ -759,11 +718,10 @@ theorem same_case_of_balancedAncillaEquivalentUnderSymmetry_conjugation
     simp [reindexPhysical, blockedAncillaEquiv]
   obtain ⟨k', hk', ℓ', r', u, v, hu, hv, hu', hv', ⟨T₁⟩, ⟨T₂⟩, hinv⟩ :=
     exists_gate_path_of_strictlyEquivalentUnderSymmetry (fun _ hN ↦ hN)
-      (((isMPUCanonicalFormII_tensorPhysicalId h₁ pa hpa).reindexPhysical
-        (finCongr hm)).blockOp k hk)
-      ((isMPUCanonicalFormII_tensorPhysicalId h₂ pb hpb).blockOp k hk)
-      (((isMPUSimple_tensorPhysicalId hs₁ pa).reindexPhysical (finCongr hm)).blockOp k hk)
-      ((isMPUSimple_tensorPhysicalId hs₂ pb).blockOp k hk) hH'
+      (((h₁.tensorPhysicalId pa hpa).reindexPhysical (finCongr hm)).blockOp k hk)
+      ((h₂.tensorPhysicalId pb hpb).blockOp k hk)
+      (((hs₁.tensorPhysicalId pa).reindexPhysical (finCongr hm)).blockOp k hk)
+      ((hs₂.tensorPhysicalId pb).blockOp k hk) hH'
   have : NeZero ℓ' := ⟨T₁.left_pos.ne'⟩; have : NeZero r' := ⟨T₁.right_pos.ne'⟩
   have : Nonempty (Fin k' → Fin k → Fin (db * pb)) :=
     ⟨fun _ _ ↦ ⟨0, Nat.mul_pos (Fin.pos_iff_nonempty.mpr h₂.nonempty_phys) hpb⟩⟩

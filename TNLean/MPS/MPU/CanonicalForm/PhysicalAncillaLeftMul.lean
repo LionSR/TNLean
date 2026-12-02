@@ -24,8 +24,11 @@ transformation in Section `othersymmetries`, lines 1301--1322.
 
 It also contains the following results.
 
-* `MPOTensor.IsMPU.ketLeftMul`, `MPOTensor.isMPUCanonicalForm_ketLeftMul`: matrix product unitaries
-  under physical left actions.
+* `MPOTensor.IsMPU.ketLeftMul`, `MPOTensor.isMPUCanonicalForm_ketLeftMul`,
+  `MPOTensor.doubleLayerTensor_ketLeftMul`, `MPOTensor.IsMPUSimple.ketLeftMul`,
+  `MPOTensor.IsMPUCanonicalFormII.ketLeftMul`, `MPOTensor.IsMPUCanonicalFormII.rho_ketLeftMul`:
+  matrix product unitaries, double layers, simplicity, and canonical forms under physical
+  output-leg unitary actions.
 -/
 
 open MPTensor
@@ -106,6 +109,42 @@ private noncomputable def rotateMPUCanonicalFormData {α : Type*} [Fintype α] [
   simp_rw [data.reconstruct]
   simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
 
+private noncomputable def rotateCanonicalFormIIData {α : Type*} [Fintype α] [DecidableEq α]
+    {A : MPTensor α (Fin D)} (data : CanonicalFormIIData A)
+    (P : Matrix α α ℂ) (hP : P ∈ Matrix.unitaryGroup α ℂ) :
+    CanonicalFormIIData (rotatePhysical P A) := by
+  have hPu : P * Pᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hP
+  refine
+    { r := data.r
+      dim := data.dim
+      dim_pos := data.dim_pos
+      weights := data.weights
+      weights_ne_zero := data.weights_ne_zero
+      blocks := fun k ↦ rotatePhysical P (data.blocks k)
+      blocks_normal := fun k ↦
+        { no_invariant_proj := isIrreducibleFamily_rotatePhysical _ _ hPu
+            (data.blocks_normal k).no_invariant_proj
+          spectral_radius_one := by
+            rw [transferMap_rotatePhysical _ _ hPu]
+            exact (data.blocks_normal k).spectral_radius_one
+          primitive_transfer := by
+            rw [transferMap_rotatePhysical _ _ hPu]
+            exact (data.blocks_normal k).primitive_transfer }
+      total_dim_le := data.total_dim_le
+      ambient_coisometry := data.ambient_coisometry
+      coisometric := data.coisometric
+      reconstruct := ?_
+      blocks_left_canonical := fun k ↦
+        isLeftCanonical_rotatePhysical _ _ hPu (data.blocks_left_canonical k)
+      blocks_fixed_point := fun k ↦ by
+        rw [transferMap_rotatePhysical _ _ hPu]
+        exact data.blocks_fixed_point k }
+  intro i
+  rw [← rotatePhysical_toTensorFromBlocks]
+  simp only [rotatePhysical_apply]
+  simp_rw [data.reconstruct]
+  simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
+
 end MPSTensor
 
 namespace MPOTensor
@@ -146,6 +185,99 @@ theorem isMPUCanonicalForm_ketLeftMul (M : MPTensor (α × α) (Fin D))
   rw [ketLeftMul_eq_rotatePhysical]
   exact ⟨MPSTensor.rotateMPUCanonicalFormData data _
     (ketLeftPhysicalMatrix_mem_unitaryGroup P hP)⟩
+
+private theorem normalizedFlattening_ketLeftMul (U : MPTensor (α × α) (Fin D))
+    (P : Matrix α α ℂ) :
+    normalizedFlattening (ketLeftMul U P) =
+      MPSTensor.rotatePhysical (ketLeftPhysicalMatrix P) (normalizedFlattening U) := by
+  funext ⟨i, j⟩
+  symm
+  change ∑ q : α × α, ketLeftPhysicalMatrix P (i, j) q • normalizedFlattening U q =
+    (Real.sqrt (Fintype.card α) : ℂ)⁻¹ • ∑ k : α, P i k • U (k, j)
+  rw [Fintype.sum_prod_type, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  simp [ketLeftPhysicalMatrix, Matrix.kroneckerMap_apply, Matrix.one_apply,
+    normalizedFlattening, smul_smul, mul_comm]
+
+/-- Left multiplication on the physical output leg by a unitary preserves canonical form II,
+retaining the exact same positive diagonal trace-one fixed matrix `ρ`.
+
+Source: arXiv:1703.09188, `Erightleft` (lines 269--281) and `othersymmetries`
+(lines 1295--1332). -/
+noncomputable def IsMPUCanonicalFormII.ketLeftMul {U : MPTensor (α × α) (Fin D)}
+    (hU : IsMPUCanonicalFormII U) {Q : Matrix α α ℂ} (hQ : Q ∈ Matrix.unitaryGroup α ℂ) :
+    IsMPUCanonicalFormII (ketLeftMul U Q) := by
+  have hP := ketLeftPhysicalMatrix_mem_unitaryGroup Q hQ
+  have hPu : ketLeftPhysicalMatrix Q * (ketLeftPhysicalMatrix Q)ᴴ = 1 :=
+    Matrix.mem_unitaryGroup_iff.mp hP
+  exact
+    { isMPU := hU.isMPU.ketLeftMul hQ
+      cfii := (MPSTensor.rotateCanonicalFormIIData hU.cfii _ hP).ofEq
+        (normalizedFlattening_ketLeftMul U Q)
+      fullSupport_eq := hU.fullSupport_eq
+      ρ := hU.ρ
+      ρ_posDef := hU.ρ_posDef
+      ρ_isDiag := hU.ρ_isDiag
+      ρ_trace := hU.ρ_trace
+      ρ_fixed := by
+        rw [normalizedFlattening_ketLeftMul, MPSTensor.transferMap_rotatePhysical _ _ hPu]
+        exact hU.ρ_fixed }
+
+/-- Left multiplication on the physical output leg by a unitary preserves the recorded real
+diagonal fixed matrix `ρ`. -/
+@[simp] theorem IsMPUCanonicalFormII.rho_ketLeftMul {U : MPTensor (α × α) (Fin D)}
+    (hU : IsMPUCanonicalFormII U) {Q : Matrix α α ℂ} (hQ : Q ∈ Matrix.unitaryGroup α ℂ) :
+    (hU.ketLeftMul hQ).ρ = hU.ρ := rfl
+
+/-- Left multiplication on the physical output leg by a unitary preserves the double layer:
+`(Q U)† (Q U) = U† U`.
+
+Source: arXiv:1703.09188, Definition III.2 (lines 363--374). -/
+theorem doubleLayerTensor_ketLeftMul (U : MPTensor (α × α) (Fin D))
+    {Q : Matrix α α ℂ} (hQ : Q ∈ Matrix.unitaryGroup α ℂ) :
+    doubleLayerTensor (ketLeftMul U Q) = doubleLayerTensor U := by
+  have hQ' : Qᴴ * Q = 1 := Matrix.mem_unitaryGroup_iff'.mp hQ
+  have hEntry (i j : α) (a b : Fin D) :
+      ketLeftMul U Q (i, j) a b = ∑ k : α, Q i k * U (k, j) a b := by
+    simp [ketLeftMul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+  funext ⟨i, k⟩
+  ext x y
+  obtain ⟨⟨a₁, a₂⟩, rfl⟩ := finProdFinEquiv.surjective x
+  obtain ⟨⟨b₁, b₂⟩, rfl⟩ := finProdFinEquiv.surjective y
+  simp only [doubleLayerTensor_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
+    Matrix.sum_apply, Matrix.kroneckerMap_apply, physicalAdjointTensor_apply,
+    hEntry, star_sum, star_mul]
+  calc
+    ∑ j : α, (∑ n : α, star (U (n, i) a₁ b₁) * star (Q j n)) *
+        (∑ m : α, Q j m * U (m, k) a₂ b₂)
+      = ∑ j : α, ∑ n : α, ∑ m : α,
+          (Qᴴ n j * Q j m) * (star (U (n, i) a₁ b₁) * U (m, k) a₂ b₂) := by
+        refine Finset.sum_congr rfl fun j _ ↦ ?_
+        rw [Finset.sum_mul_sum]
+        refine Finset.sum_congr rfl fun n _ ↦ Finset.sum_congr rfl fun m _ ↦ ?_
+        simp only [Matrix.conjTranspose_apply]; ring
+    _ = ∑ n : α, ∑ m : α, (∑ j : α, Qᴴ n j * Q j m) *
+          (star (U (n, i) a₁ b₁) * U (m, k) a₂ b₂) := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun n _ ↦ ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun m _ ↦ ?_
+        rw [Finset.sum_mul]
+    _ = ∑ n : α, ∑ m : α, (if n = m then (1 : ℂ) else 0) *
+          (star (U (n, i) a₁ b₁) * U (m, k) a₂ b₂) := by
+        refine Finset.sum_congr rfl fun n _ ↦ Finset.sum_congr rfl fun m _ ↦ ?_
+        have hnm : (∑ j : α, Qᴴ n j * Q j m) = (1 : Matrix α α ℂ) n m := by
+          simpa only [Matrix.mul_apply] using congrFun (congrFun hQ' n) m
+        rw [hnm, Matrix.one_apply]
+    _ = ∑ m : α, star (U (m, i) a₁ b₁) * U (m, k) a₂ b₂ := by simp [ite_mul]
+
+/-- Left multiplication on the physical output leg by a unitary preserves simplicity.
+
+Source: arXiv:1703.09188, Definition III.2 (lines 363--374). -/
+theorem IsMPUSimple.ketLeftMul {U : MPTensor (α × α) (Fin D)} (hU : IsMPUSimple U)
+    {Q : Matrix α α ℂ} (hQ : Q ∈ Matrix.unitaryGroup α ℂ) :
+    IsMPUSimple (ketLeftMul U Q) := by
+  simpa only [IsMPUSimple, doubleLayerTensor_ketLeftMul U hQ] using hU
 
 end MPOTensor
 

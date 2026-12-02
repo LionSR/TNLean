@@ -39,17 +39,18 @@ candidates are listed.
   `TNLean/MPS/RFP/ResidualFamilySupport.lean`,
   `TNLean/MPS/RFP/AppendixBSupportProjectionCommutation.lean`, and
   `TNLean/MPS/RFP/ResidualFamilyCommutation.lean`.
-- **Abstraction:** QICLean's `Matrix.coordinateRangeProjector`
-  (`QICLean/Analysis/Projection/CoordinateRangeProjector.lean`) together with the nine
-  orthogonality and coordinate-map laws in `TNLean/Algebra/CoordinateRangeProjector.lean`
+- **Abstraction:** QICLean's `Matrix.coordinateRangeProjector` and its nine
+  orthogonality and coordinate-map laws in
+  `QICLean/Analysis/Projection/CoordinateRangeProjector.lean`
   (`Matrix.coordinateRangeProjector_conjTranspose`, `_mul_self`,
   `toEuclideanLin_coordinateRangeProjector`, `_mulVec_of_orthog`, `_mul_eq_zero`,
   `_mulVecLin_eq_conj`, `_mulVecLin_mul_self`, `_mulVecLin_eq_one_sub_orthogonal`, and
   `eq_coordinateRangeProjector_mulVecLin_of_isSymmetricProjection`).
 - **Notes:** Consolidated all five sites onto `Matrix.coordinateRangeProjector` and deleted the
   duplicate `MPOTensor.submoduleStarProjectionMatrix` section (−284 Lean lines across the five
-  call sites, −135 Lean lines net including the new 148-line Layer-0 module and aggregator line;
-  `#11145`). `TNLean/MPS/ParentHamiltonian/BulkObservable/BoundaryObservableCompression.lean`
+  call sites; `#11145`), then upstreamed the nine generic coordinate-projector laws into QICLean
+  (`LionSR/QICLean#1406`) and deleted the temporary `TNLean/Algebra/CoordinateRangeProjector.lean`
+  copy (`#11154`). `TNLean/MPS/ParentHamiltonian/BulkObservable/BoundaryObservableCompression.lean`
   remains continuous-space `ContinuousLinearMap`-level because its theorems state operator-norm
   limits directly on `EuclideanSpace` and never pass to coordinate matrices.
 
