@@ -354,10 +354,12 @@ For the MPU symmetry-defect gauging paper:
   distinction between a trivial anomaly class and a pointwise trivial gauge,
   and the stable finite-periodic-chain support boundary. It is a prerequisite
   audit, not a formalization of Proposition `prop:comm_proj`.
-- `fbc25_state_level_gauging_covariance.tex` records that the current universal
-  invariant-vector theorem assumes local defect support and exact covariance,
-  while the paper derives them from its concrete locally orthogonal MPS blocks
-  and modified fusion maps. Issue #7569 tracks this specialization.
+- `fbc25_state_level_gauging_covariance.tex` (resolved) records the initial
+  abstract-hypothesis scope of the universal invariant-vector theorem and its
+  resolution in `TNLean/MPS/MPDO/ConcreteDefectGaugingCovariance.lean`, which
+  proves the modified-fusion lemma from locally orthogonal MPS blocks, derives
+  local defect support and exact defect covariance for concrete gauged MPS
+  states, and specializes the universal Gauss-law invariance theorem.
 - `fbc25_czx_defect_domains.tex` derives the eight two-site defect vectors of
   the CZX example by finite contraction of the displayed tensors, hence the
   four defect domains and prescribed maps. The even and odd target supports

@@ -5625,3 +5625,21 @@ spectral split → block extraction → MPV calculation → strict bounds
   associator calculation. A generic ring-image result could remove the remaining
   repeated transport when another exact-ring example needs it.
 - **Decision:** one file only, below the two-file promotion threshold.
+
+### Matrix-level orthogonal subspace projection via `starProjection` — candidate (2026-12-01)
+
+- **Pattern:** transport a `Submodule ℂ (ι → ℂ)` across `(WithLp.linearEquiv 2 ℂ _).symm`,
+  apply `Submodule.starProjection`, and pull back to `Matrix ι ι ℂ` via `LinearMap.toMatrix'`
+  to prove Hermiticity, idempotence, and subspace/orthogonal-complement `mulVec` laws.
+- **Seen:** five sites — `TNLean/MPS/MPDO/ConcreteDefectGaugingCovariance.lean` (abstracted),
+  `TNLean/MPS/RFP/ResidualFamilySupport.lean:191-198`,
+  `TNLean/MPS/RFP/ResidualFamilyCommutation.lean:352,423`,
+  `TNLean/MPS/RFP/AppendixBTwoSiteBasicSupport.lean:412`,
+  `TNLean/MPS/RFP/AppendixBSupportProjectionCommutation.lean:371`, and a continuous-space
+  variant in `TNLean/MPS/ParentHamiltonian/BulkObservable/BoundaryObservableCompression.lean`.
+- **Abstraction:** `MPOTensor.submoduleStarProjectionMatrix` and its five lemmas
+  (`_conjTranspose`, `_mul_self`, `_mulVec_of_mem`, `_mulVec_of_orthog`, `_mul_eq_zero`) in
+  `TNLean/MPS/MPDO/ConcreteDefectGaugingCovariance.lean`.
+- **Notes:** Abstraction now exists for new callers; refactoring the four `MPS/RFP/` inline
+  sites onto `submoduleStarProjectionMatrix` (or relocating it into a lower shared layer if
+  needed by `MPS/RFP/`) is recorded for a dedicated cleanup follow-up.

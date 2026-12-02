@@ -25,8 +25,8 @@ variable {α : Type*} {D : ℕ}
 /-- Evaluating a tensor on a configuration listed in site order gives the
 ordered product of its local matrices. This is a source-independent expansion
 of the definition of word evaluation. -/
-theorem evalWord_ofFn_eq_prod (A : MPTensor α (Fin D)) {N : ℕ}
-    (σ : Fin N → α) :
+theorem evalWord_ofFn_eq_prod {V : Type*} [Fintype V] [DecidableEq V]
+    (A : MPTensor α V) {N : ℕ} (σ : Fin N → α) :
     Kraus.evalWord A (List.ofFn σ) = (List.ofFn fun n => A (σ n)).prod := by
   induction N with
   | zero => simp only [List.ofFn_zero, Kraus.evalWord_nil, List.prod_nil]

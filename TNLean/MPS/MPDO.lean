@@ -13,6 +13,7 @@ import TNLean.MPS.MPDO.BNTSectors
 import TNLean.MPS.MPDO.CPSVBNTTheoremEquivalence
 import TNLean.MPS.MPDO.Coefficients
 import TNLean.MPS.MPDO.CommutingForm
+import TNLean.MPS.MPDO.ConcreteDefectGaugingCovariance
 import TNLean.MPS.MPDO.CyclicActiveSector
 import TNLean.MPS.MPDO.Entropy
 import TNLean.MPS.MPDO.Fusion

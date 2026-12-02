@@ -1278,9 +1278,11 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \discussion{7569}
     \uses{def:mpug_placed_gauss_operator,def:mpug_placed_gauss_projector,def:mpug_completion_class,def:mpug_gauged_vector,def:mpug_defect_state_hypotheses}
     Assume local defect support and exact defect
-    covariance~(\ref{eq:mpug_exact_defect_covariance}), which as recorded
-    in~\cite{gap:fbc25_state_level_gauging_covariance} enter here as hypotheses
-    rather than consequences of locally orthogonal MPS blocks. For every
+    covariance~(\ref{eq:mpug_exact_defect_covariance}); these hypotheses are
+    discharged for locally orthogonal matrix product state blocks in
+    Lemma~\ref{lem:mpug_concrete_defect_support_covariance} below, resolving
+    the scope restriction~\cite{gap:fbc25_state_level_gauging_covariance}. For
+    every
     $R\in\mathfrak C(D)$, every window $(j,j+1)$, and every $g\in G$,
     \begin{align}
         \widetilde{\mathcal G}^{j,j+1}_g(R)\ket{\Psi_{\mathrm{gauged}}}
@@ -1393,4 +1395,417 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     Membership is the projector identity in
     Lemma~\ref{thm:mpug_universal_invariant_vector} at every window. A
     nonzero member of a subspace forces its dimension to be at least one.
+\end{proof}
+
+\subsection{Modified fusion and state-level gauging from locally orthogonal blocks}
+
+\begin{definition}[Orthogonal projection matrix of a coordinate subspace]
+    \label{def:mpug_submodule_star_projection}
+    \lean{MPOTensor.submoduleStarProjectionMatrix}
+    \leanok
+    For a finite index set $I$ and a complex subspace $K\subseteq\C^I$ equipped
+    with the standard inner product $\braket{\xi}{\eta}=\sum_{i\in I}\overline{\xi_i}\eta_i$,
+    let $P_K\in\operatorname{Mat}_{I\times I}(\C)$ be the matrix representing
+    the orthogonal projection onto $K$.
+\end{definition}
+
+\begin{lemma}[Properties of orthogonal projection matrices]
+    \label{lem:mpug_submodule_star_projection}
+    \lean{MPOTensor.submoduleStarProjectionMatrix_conjTranspose,
+        MPOTensor.submoduleStarProjectionMatrix_mul_self,
+        MPOTensor.submoduleStarProjectionMatrix_mulVec_of_mem,
+        MPOTensor.submoduleStarProjectionMatrix_mulVec_of_orthog,
+        MPOTensor.submoduleStarProjectionMatrix_mul_eq_zero}
+    \leanok
+    \uses{def:mpug_submodule_star_projection}
+    For every subspace $K\subseteq\C^I$, the matrix $P_K$ satisfies
+    $P_K^\dagger=P_K$, $P_K^2=P_K$, $P_K\xi=\xi$ for every $\xi\in K$, and
+    $P_K\xi=0$ whenever $\braket{\eta}{\xi}=0$ for all $\eta\in K$. If
+    $K_1,K_2\subseteq\C^I$ are mutually orthogonal, then $P_{K_1}P_{K_2}=0$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpug_submodule_star_projection}
+    Transporting the orthogonal projection on $\ell^2(I)$ to matrix
+    coordinates preserves adjoints and composition, giving $P_K^\dagger=P_K$
+    and $P_K^2=P_K$. Vectors in $K$ are fixed, vectors in $K^\perp$ lie in the
+    kernel, and for $K_1\perp K_2$ the range of $P_{K_2}$ lies in $K_2\subseteq K_1^\perp$.
+\end{proof}
+
+\begin{definition}[Locally orthogonal defect system]
+    \label{def:mpug_locally_orthogonal_defect_system}
+    \lean{MPOTensor.defectBlockMatrix,
+        MPOTensor.twoSiteDefectVector,
+        MPOTensor.LocallyOrthogonalDefectSystem,
+        MPOTensor.LocallyOrthogonalDefectSystem.defectVec}
+    \leanok
+    Let $G$ be a group acting on the left on a finite set $X$ of block labels
+    with per-block bond dimensions $\chi_x\in\N$, and form the direct-sum
+    virtual space $\mathcal H_v=\bigoplus_{x\in X}\C^{\chi_x}$ with basis
+    $\{(x,\alpha):x\in X,\ 0\leq\alpha<\chi_x\}$. A locally orthogonal defect
+    system consists of:
+    \begin{enumerate}
+        \item a family of block tensors $\{A_x\}_{x\in X}$ of physical
+              dimension $d$ and bond dimension $\chi_x$ obeying exact local
+              orthogonality \cite[lines~4216--4231]{FrancoRubio2025MPUGauging},
+              \begin{align}
+                  \sum_{i=0}^{d-1}A_x^i X(A_y^i)^\dagger & =0
+                  \label{eq:mpug_local_orthogonality}
+              \end{align}
+              for all $x\neq y$ and all $X\in\operatorname{Mat}_{\chi_x\times\chi_y}(\C)$;
+        \item single-site defect matrices
+              $M(g,i)\in\operatorname{End}(\mathcal H_v)$ for $g\in G$ and
+              $0\leq i<d$ (assembled from rectangular defect blocks
+              $g[x]^i\in\operatorname{Mat}_{\chi_{gx}\times\chi_x}(\C)$ as in
+              \cite[lines~3503--3530]{FrancoRubio2025MPUGauging}) such that
+              $M(g,i)_{(y,\alpha),(x,\beta)}=0$ whenever $y\neq gx$, and
+              $M(e,i)=\bigoplus_{x\in X}A_x^i$;
+        \item unitary right-fusion operators
+              $\lambda^R_{g,h}\in\mathrm U(\C^d\otimes\C^d)$ and unit-modulus
+              scalars $L^x_{g,h}\in\mathrm U(1)$ obeying
+              \cite[lines~3303--3346]{FrancoRubio2025MPUGauging}: for all
+              $g,h\in G$ and all open virtual indices $u,v$, the two-site
+              defect vectors
+              \begin{align}
+                  v(g,h)_{u,v}(i_0,i_1)
+                   & =\bigl(M(g,i_0)M(h,i_1)\bigr)_{u,v}
+                  \label{eq:mpug_two_site_defect_vec}
+              \end{align}
+              satisfy
+              \begin{align}
+                  \lambda^R_{g,h}\,v(g,h)_{u,v}
+                   & =L^{x(v)}_{g,h}\,v(e,gh)_{u,v},
+                  \label{eq:mpug_right_fusion_eq}
+              \end{align}
+              where $x(v)\in X$ is the block label of $v$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Entrywise local orthogonality and sector support]
+    \label{lem:mpug_local_orthogonality_sector_support}
+    \lean{MPOTensor.sum_star_mul_eq_zero_of_mixedMapLM_eq_zero,
+        MPOTensor.defectBlockMatrix_sector,
+        MPOTensor.defectBlockMatrix_one,
+        MPOTensor.LocallyOrthogonalDefectSystem.isBNTLocallyOrthogonal_blocks,
+        MPOTensor.LocallyOrthogonalDefectSystem.defectVec_eq_zero_of_ne}
+    \leanok
+    \uses{def:mpug_locally_orthogonal_defect_system,def:is_bnt_locally_orthogonal}
+    In a locally orthogonal defect system:
+    \begin{enumerate}
+        \item for distinct blocks $x\neq y$ and all virtual indices
+              $\alpha,\beta$ of $x$ and $\alpha',\beta'$ of $y$,
+              \begin{align}
+                  \sum_{i=0}^{d-1}\overline{(A_y^i)_{\alpha',\beta'}}\,
+                  (A_x^i)_{\alpha,\beta} & =0;
+                  \label{eq:mpug_entrywise_local_orthog}
+              \end{align}
+        \item a block-monomial matrix assembled from rectangular defects
+              $g[x]^i$ shifts sector $x$ to $gx$ and restricts at $g=e$ to
+              $\bigoplus_x A_x^i$;
+        \item for $X=\{0,\ldots,r-1\}$, condition~(\ref{eq:mpug_local_orthogonality})
+              coincides with BNT local orthogonality;
+        \item $v(a,b)_{u,v}=0$ whenever $x(u)\neq (ab)x(v)$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpug_locally_orthogonal_defect_system}
+    Evaluating~(\ref{eq:mpug_local_orthogonality}) on the matrix unit
+    $E_{\beta,\beta'}$ at entry $(\alpha,\alpha')$ yields
+    (\ref{eq:mpug_entrywise_local_orthog}). The block-monomial support and
+    identity specialization follow entrywise. In the matrix product
+    $M(a,i_0)M(b,i_1)$, any intermediate sector $w$ with $x(w)=bx(v)$ forces
+    $ax(w)=(ab)x(v)$, so every summand vanishes when $x(u)\neq (ab)x(v)$.
+\end{proof}
+
+\begin{definition}[Concrete defect subspaces and prescribed defect maps]
+    \label{def:mpug_concrete_defect_maps}
+    \lean{MPOTensor.LocallyOrthogonalDefectSystem.sectorDefectSubspace,
+        MPOTensor.LocallyOrthogonalDefectSystem.defectSubspace,
+        MPOTensor.LocallyOrthogonalDefectSystem.prescribedDefectMap,
+        MPOTensor.LocallyOrthogonalDefectSystem.defectMaps}
+    \leanok
+    \uses{def:mpug_locally_orthogonal_defect_system,def:mpug_submodule_star_projection,def:mpug_defect_maps}
+    For a locally orthogonal defect system and each ordered pair
+    $(a,b)\in G^2$, define the sector defect subspace
+    \begin{align}
+        \mathcal K_{a,b,x}
+         & =\spn_{\C}\bigl\{v(a,b)_{u,(x,\beta)}:u,\beta\bigr\},
+        \label{eq:mpug_sector_defect_subspace}
+    \end{align}
+    the total defect subspace
+    \begin{align}
+        \mathcal K_{a,b}
+         & =\spn_{\C}\bigl\{v(a,b)_{u,v}:u,v\bigr\},
+        \label{eq:mpug_concrete_defect_subspace}
+    \end{align}
+    and the canonical prescribed defect map
+    \begin{align}
+        D_{a,b}
+         & =\sum_{x\in X}\overline{L^x_{a,b}}\,\lambda^R_{a,b}\,
+        P_{\mathcal K_{a,b,x}}.
+        \label{eq:mpug_concrete_prescribed_map}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Sector orthogonality of two-site defect vectors]
+    \label{lem:mpug_sector_defect_orthogonality}
+    \lean{MPOTensor.LocallyOrthogonalDefectSystem.star_defectVec_one_dotProduct_eq_zero,
+        MPOTensor.LocallyOrthogonalDefectSystem.star_defectVec_dotProduct_eq_zero,
+        MPOTensor.LocallyOrthogonalDefectSystem.defectVec_mem_sectorDefectSubspace,
+        MPOTensor.LocallyOrthogonalDefectSystem.defectVec_mem_defectSubspace,
+        MPOTensor.LocallyOrthogonalDefectSystem.sectorDefectSubspace_orthogonal}
+    \leanok
+    \uses{def:mpug_concrete_defect_maps}
+    In a locally orthogonal defect system, for every $a,b\in G$ and all open
+    virtual indices $u,v,u',v'$ with $x(v)\neq x(v')$,
+    \begin{align}
+        \braket{v(e,ab)_{u',v'}}{v(e,ab)_{u,v}} & =0, \\
+        \braket{v(a,b)_{u',v'}}{v(a,b)_{u,v}}   & =0.
+        \label{eq:mpug_sector_orthogonality}
+    \end{align}
+    Consequently, the sector defect subspaces $\mathcal K_{a,b,x}$ and
+    $\mathcal K_{a,b,y}$ are mutually orthogonal for all $x\neq y$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_local_orthogonality_sector_support,def:mpug_locally_orthogonal_defect_system,def:mpug_concrete_defect_maps}
+    By Lemma~\ref{lem:mpug_local_orthogonality_sector_support}, the vectors
+    $v(e,k)_{u,v}$ and $v(e,k)_{u',v'}$ vanish unless $x(u)=kx(v)$ and
+    $x(u')=kx(v')$. When both equalities hold, $x(v)\neq x(v')$ implies
+    $x(u)\neq x(u')$ because left multiplication by $k$ is injective on $X$.
+    Expanding $M(e,i_0)=\bigoplus_x A_x^{i_0}$ and summing over $i_0$ first
+    produces the contraction~(\ref{eq:mpug_entrywise_local_orthog}), which
+    vanishes. For general $(a,b)$, inserting
+    $(\lambda^R_{a,b})^\dagger\lambda^R_{a,b}=\Id$ and applying
+    (\ref{eq:mpug_right_fusion_eq}) gives
+    \begin{align}
+        \braket{v(a,b)_{u',v'}}{v(a,b)_{u,v}}
+         & =\overline{L^{x(v')}_{a,b}}\,L^{x(v)}_{a,b}\,
+        \braket{v(e,ab)_{u',v'}}{v(e,ab)_{u,v}}=0,
+    \end{align}
+    as in the proof of the modified-fusion lemma in
+    \cite[lines~4257--4325]{FrancoRubio2025MPUGauging}. Sesquilinearity extends
+    (\ref{eq:mpug_sector_orthogonality}) from generators to
+    $\mathcal K_{a,b,x}$ and $\mathcal K_{a,b,y}$.
+\end{proof}
+
+\begin{theorem}[Modified fusion from locally orthogonal blocks]
+    \label{thm:mpug_modified_fusion_lemma}
+    \lean{MPOTensor.LocallyOrthogonalDefectSystem.prescribedDefectMap_mulVec_defectVec,
+        MPOTensor.LocallyOrthogonalDefectSystem.star_prescribedDefectMap_mul_self,
+        MPOTensor.LocallyOrthogonalDefectSystem.prescribedDefectMap_isometry_on_defectSubspace,
+        MPOTensor.LocallyOrthogonalDefectSystem.isCompletion_iff,
+        MPOTensor.LocallyOrthogonalDefectSystem.exists_modifiedFusionOperators}
+    \leanok
+    \uses{def:mpug_concrete_defect_maps,def:mpug_completion_class}
+    For every locally orthogonal defect system and every $(a,b)\in G^2$:
+    \begin{enumerate}
+        \item the canonical prescribed map~(\ref{eq:mpug_concrete_prescribed_map})
+              removes the $L$-symbols on all two-site defect vectors,
+              \begin{align}
+                  D_{a,b}\,v(a,b)_{u,v} & =v(e,ab)_{u,v};
+                  \label{eq:mpug_prescribed_without_l}
+              \end{align}
+        \item $D_{a,b}^\dagger D_{a,b}=\sum_{x\in X}P_{\mathcal K_{a,b,x}}$, so
+              $D_{a,b}$ is an isometry on $\mathcal K_{a,b}$ and
+              $(\mathcal K_{a,b},D_{a,b})$ forms a family of prescribed defect
+              maps;
+        \item a unitary family $R=(U_{a,b})_{a,b\in G}$ belongs to
+              $\mathfrak C(D)$ if and only if
+              \begin{align}
+                  U_{a,b}\,v(a,b)_{u,v} & =v(e,ab)_{u,v}
+                  \label{eq:mpug_modified_fusion_without_l}
+              \end{align}
+              for all $a,b\in G$ and all open virtual indices $u,v$;
+        \item there exists a unitary family $R\in\mathfrak C(D)$ satisfying
+              (\ref{eq:mpug_modified_fusion_without_l}), establishing the
+              modified-fusion lemma of
+              \cite[lines~4215--4326]{FrancoRubio2025MPUGauging}.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_submodule_star_projection,lem:mpug_sector_defect_orthogonality,thm:mpug_completion_class_nonempty,def:mpug_locally_orthogonal_defect_system}
+    By Lemma~\ref{lem:mpug_sector_defect_orthogonality} and
+    Lemma~\ref{lem:mpug_submodule_star_projection}, $P_{\mathcal K_{a,b,y}}$
+    fixes $v(a,b)_{u,v}$ when $y=x(v)$ and annihilates it when $y\neq x(v)$.
+    Hence~(\ref{eq:mpug_right_fusion_eq}) and $|L^{x(v)}_{a,b}|=1$ yield
+    \begin{align}
+        D_{a,b}\,v(a,b)_{u,v}
+         & =\overline{L^{x(v)}_{a,b}}\,\lambda^R_{a,b}\,v(a,b)_{u,v}
+        =\overline{L^{x(v)}_{a,b}}\,L^{x(v)}_{a,b}\,v(e,ab)_{u,v}
+        =v(e,ab)_{u,v}.
+    \end{align}
+    Using $(\lambda^R_{a,b})^\dagger\lambda^R_{a,b}=\Id$, $|L^x_{a,b}|=1$,
+    self-adjointness, idempotence, and pairwise orthogonality
+    $P_{\mathcal K_{a,b,y}}P_{\mathcal K_{a,b,x}}=\delta_{x,y}P_{\mathcal K_{a,b,x}}$
+    gives $D_{a,b}^\dagger D_{a,b}=\sum_{x\in X}P_{\mathcal K_{a,b,x}}$, which
+    fixes every generator $v(a,b)_{u,v}$ and hence every vector in
+    $\mathcal K_{a,b}$ by linearity. Comparing $U_{a,b}$ with $D_{a,b}$ on the
+    spanning set of $\mathcal K_{a,b}$ characterizes $\mathfrak C(D)$ by
+    (\ref{eq:mpug_modified_fusion_without_l}), and
+    Lemma~\ref{thm:mpug_completion_class_nonempty} yields a unitary completion.
+\end{proof}
+
+\begin{definition}[Concrete gauged tensor, matter defect states, and window environment]
+    \label{def:mpug_concrete_gauged_tensor}
+    \lean{MPOTensor.LocallyOrthogonalDefectSystem.matterDefectState,
+        MPOTensor.LocallyOrthogonalDefectSystem.windowEnvironment,
+        MPOTensor.LocallyOrthogonalDefectSystem.gaugedTensor}
+    \leanok
+    \uses{def:mpug_locally_orthogonal_defect_system,def:mpug_gauged_vector}
+    For a locally orthogonal defect system with finite group $G$, define:
+    \begin{enumerate}
+        \item the gauged matrix product tensor $C$ of
+              \cite[lines~3503--3530]{FrancoRubio2025MPUGauging}, whose matrix
+              at site coordinate $(i,a)$ is $M(a,i)\in\operatorname{End}(\mathcal H_v)$;
+        \item for a chain length $N$ and gauge-label configuration
+              $\alpha=(a_0,\ldots,a_{N-1})\in G^N$, the matter defect state
+              \begin{align}
+                  \Psi_\alpha(m)
+                   & =\tr\bigl(M(a_0,m_0)\cdots M(a_{N-1},m_{N-1})\bigr);
+                  \label{eq:mpug_concrete_matter_state}
+              \end{align}
+        \item for $N\geq2$, a window $(j,j+1)$, and configurations $\alpha,x$,
+              the complementary virtual environment matrix
+              \begin{align}
+                  E_{\alpha,j,x}
+                   & =\prod_{r=0}^{N-3}M\bigl(a_{j+r+2},x_{j+r+2}\bigr),
+                  \label{eq:mpug_window_environment}
+              \end{align}
+              with site indices modulo $N$ and the empty product equal to $\Id$
+              at $N=2$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Cyclic window factorization and identity-gauge projection]
+    \label{lem:mpug_concrete_window_factorization}
+    \lean{MPOTensor.LocallyOrthogonalDefectSystem.matterDefectState_const_one,
+        MPOTensor.LocallyOrthogonalDefectSystem.windowEnvironment_chainLabelAction,
+        MPOTensor.LocallyOrthogonalDefectSystem.matterDefectState_replaceWindow_eq_sum,
+        MPOTensor.LocallyOrthogonalDefectSystem.mpv_gaugedTensor_eq_gaugedVector}
+    \leanok
+    \uses{def:mpug_concrete_gauged_tensor,def:mpug_chain_label_action,def:mpug_gauged_vector}
+    Let $N\geq2$ and let $(j,j+1)$ be a periodic two-site window with gauge
+    labels $(a_j,a_{j+1})$.
+    \begin{enumerate}
+        \item The periodic vector of the gauged tensor $C$ equals the gauged
+              vector~(\ref{eq:mpug_gauged_vector}) built from the concrete
+              matter defect states~(\ref{eq:mpug_concrete_matter_state}).
+        \item Projecting all gauge labels onto the identity element recovers
+              the original block-sum matrix product state,
+              \begin{align}
+                  \Psi_{(e,\ldots,e)}(m) & =\sum_{x\in X}V^{(N)}(A_x)_m.
+                  \label{eq:mpug_identity_gauge_projection}
+              \end{align}
+        \item Moving the gauge labels on $(j,j+1)$ preserves the complementary
+              environment: $E_{T_{j,g}\alpha,j,x}=E_{\alpha,j,x}$ for every
+              $g\in G$.
+        \item For every exterior matter configuration $x$, the two-site matter
+              slice of $\ket{\Psi_\alpha}$ over $(j,j+1)$ expands as
+              \begin{align}
+                  m\longmapsto\Psi_\alpha\bigl(\operatorname{Repl}_{j}(x,m)\bigr)
+                   & =\sum_{u,v}\bigl(E_{\alpha,j,x}\bigr)_{v,u}\,
+                  v(a_j,a_{j+1})_{u,v}.
+                  \label{eq:mpug_slice_expansion}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpug_concrete_gauged_tensor,def:mpug_chain_label_action,def:mpug_gauged_vector}
+    Decoding each site into its matter and gauge parts identifies
+    $V^{(N)}(C)_\sigma$ directly with $\Psi_\alpha(m)$. At
+    $\alpha=(e,\ldots,e)$, every factor is block-diagonal
+    $M(e,m_k)=\bigoplus_x A_x^{m_k}$, so the trace of the product is the sum of
+    the block traces~(\ref{eq:mpug_identity_gauge_projection}). Every site
+    $j+r+2$ ($0\leq r<N-2$) has cyclic offset $r+2\geq2$ from $j$, so window
+    replacement on $(j,j+1)$ leaves both $\alpha$ and $x$ unchanged there,
+    proving $E_{T_{j,g}\alpha,j,x}=E_{\alpha,j,x}$. Splitting the $N$-factor list
+    at index $j$, applying cyclicity of the trace $\tr(PQ)=\tr(QP)$, and
+    separating the first two rotated factors yields
+    $\tr\bigl(M(a_j,m_0)M(a_{j+1},m_1)E_{\alpha,j,x}\bigr)$, whose entrywise
+    expansion is~(\ref{eq:mpug_slice_expansion}).
+\end{proof}
+
+\begin{lemma}[Local defect support and exact defect covariance]
+    \label{lem:mpug_concrete_defect_support_covariance}
+    \lean{MPOTensor.LocallyOrthogonalDefectSystem.hasDefectSupport,
+        MPOTensor.LocallyOrthogonalDefectSystem.hasPrescribedDefectCovariance}
+    \leanok
+    \uses{def:mpug_concrete_defect_maps,def:mpug_concrete_gauged_tensor,def:mpug_defect_state_hypotheses}
+    For every locally orthogonal defect system and every chain length
+    $N\geq2$, the concrete matter defect states~(\ref{eq:mpug_concrete_matter_state})
+    and canonical prescribed defect maps~(\ref{eq:mpug_concrete_prescribed_map})
+    satisfy local defect support and exact defect
+    covariance~(\ref{eq:mpug_exact_defect_covariance}).
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_concrete_window_factorization,thm:mpug_modified_fusion_lemma,lem:mpug_sector_defect_orthogonality,thm:mpug_universal_invariant_vector,def:mpug_chain_label_action}
+    Each term of~(\ref{eq:mpug_slice_expansion}) is a scalar multiple of a
+    generator $v(a_j,a_{j+1})_{u,v}\in\mathcal K_{a_j,a_{j+1}}$, establishing
+    local defect support. For exact defect covariance at window $(j,j+1)$ and
+    $g\in G$, write $(a,b)=(a_j,a_{j+1})$. Evaluating the placed operator on
+    the two-site slice via~(\ref{eq:mpug_slice_expansion}), using
+    $E_{T_{j,g}\alpha,j,x}=E_{\alpha,j,x}$,
+    (\ref{eq:mpug_prescribed_without_l}), and $(ag^{-1})(gb)=ab$ gives
+    \begin{align}
+        D_{a,b}\sum_{u,v}\bigl(E_{\alpha,j,x}\bigr)_{v,u}\,v(a,b)_{u,v}
+         & =\sum_{u,v}\bigl(E_{\alpha,j,x}\bigr)_{v,u}\,v(e,ab)_{u,v}         \\
+         & =D_{ag^{-1},gb}\sum_{u,v}\bigl(E_{T_{j,g}\alpha,j,x}\bigr)_{v,u}\,
+        v(ag^{-1},gb)_{u,v},
+    \end{align}
+    which yields~(\ref{eq:mpug_exact_defect_covariance}) at every chain
+    configuration.
+\end{proof}
+
+\begin{theorem}[State-level gauging invariance for locally orthogonal blocks]
+    \label{thm:mpug_concrete_state_level_gauging}
+    \lean{MPOTensor.LocallyOrthogonalDefectSystem.placedGaussOperator_mulVec_gaugedMPS,
+        MPOTensor.LocallyOrthogonalDefectSystem.placedGaussProjector_mulVec_gaugedMPS,
+        MPOTensor.LocallyOrthogonalDefectSystem.gaugedMPS_mem_gaugeInvariantSubspace,
+        MPOTensor.LocallyOrthogonalDefectSystem.one_le_finrank_gaugeInvariantSubspace_of_originalMPS_ne_zero,
+        MPOTensor.LocallyOrthogonalDefectSystem.exists_modifiedGaussLaw_fixing_gaugedMPS}
+    \leanok
+    \uses{def:mpug_concrete_defect_maps,def:mpug_concrete_gauged_tensor,def:mpug_placed_gauss_operator,def:mpug_placed_gauss_projector,def:mpug_gauge_invariant_subspace,def:mpug_completion_class}
+    Let $G$ be a finite group, let $N\geq2$, and consider a locally orthogonal
+    defect system with gauged matrix product tensor $C$. For every unitary
+    completion $R\in\mathfrak C(D)$ (equivalently, every unitary family
+    satisfying~(\ref{eq:mpug_modified_fusion_without_l})), every window
+    $(j,j+1)$, and every $g\in G$:
+    \begin{align}
+        \widetilde{\mathcal G}^{j,j+1}_g(R)\ket{V^{(N)}(C)}
+         & =\ket{V^{(N)}(C)},  \\
+        \widetilde P_j(R)\ket{V^{(N)}(C)}
+         & =\ket{V^{(N)}(C)},  \\
+        \ket{V^{(N)}(C)}
+         & \in\mathcal V_N(R).
+        \label{eq:mpug_concrete_gauged_invariance}
+    \end{align}
+    Such a unitary family $R$ always exists. If the original
+    block-sum state $\sum_{x\in X}\ket{V^{(N)}(A_x)}$ is nonzero, then
+    $\dim_{\C}\mathcal V_N(R)\geq1$ for every $R\in\mathfrak C(D)$. This
+    formalizes the state-level gauging invariance of
+    \cite[lines~4215--4335]{FrancoRubio2025MPUGauging} without assuming defect
+    support or covariance as external hypotheses.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_concrete_window_factorization,lem:mpug_concrete_defect_support_covariance,thm:mpug_universal_invariant_vector,thm:mpug_gauge_invariant_subspace_finrank,thm:mpug_modified_fusion_lemma}
+    Identifying $\ket{V^{(N)}(C)}$ with $\ket{\Psi_{\mathrm{gauged}}}$ by
+    Lemma~\ref{lem:mpug_concrete_window_factorization} and supplying local
+    defect support and exact defect covariance from
+    Lemma~\ref{lem:mpug_concrete_defect_support_covariance},
+    Lemmas~\ref{thm:mpug_universal_invariant_vector}
+    and~\ref{thm:mpug_gauge_invariant_subspace_finrank} yield
+    (\ref{eq:mpug_concrete_gauged_invariance}). Theorem~\ref{thm:mpug_modified_fusion_lemma}
+    provides a completion $R\in\mathfrak C(D)$. Finally, if
+    $\sum_{x\in X}V^{(N)}(A_x)_m\neq0$ for some $m$, evaluating
+    $\ket{\Psi_{\mathrm{gauged}}}$ at $(m,(e,\ldots,e))$ gives that same
+    nonzero value by~(\ref{eq:mpug_identity_gauge_projection}), so
+    $\ket{\Psi_{\mathrm{gauged}}}\neq0$ and
+    Lemma~\ref{thm:mpug_gauge_invariant_subspace_finrank} gives
+    $\dim_{\C}\mathcal V_N(R)\geq1$.
 \end{proof}
