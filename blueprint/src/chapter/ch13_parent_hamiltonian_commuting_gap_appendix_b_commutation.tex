@@ -601,7 +601,9 @@
     \leanok
     \uses{lem:three_site_tripartite_parent_properties,def:tripartite_parent_commuting_hamiltonian,thm:tripartite_ground_space_intersection_iff_product,thm:tripartite_parent_iff_decorrelated}
     Suppose $A$ is an injective tensor whose adjacent two-site canonical parent
-    terms commute on three sites. Then $(h_{AX},h_{XB})$ forms a self-adjoint
+    terms commute on three sites (either directly on the overlapping two-site
+    supports $\{0,1\}$ and $\{1,2\}$, or via pairwise commutation of all three
+    ring-translated length-$2$ parent terms on length $3$). Then $(h_{AX},h_{XB})$ forms a self-adjoint
     tripartite commuting parent Hamiltonian for $P_{G_3(A)}$ on $\{2\}^c$ and
     $\{0\}^c$ in the sense of
     Definition~\ref{def:tripartite_parent_commuting_hamiltonian}, the
@@ -698,8 +700,16 @@
     establish complex-linear and observable decorrelation of $\{0\}$ and
     $\{2\}$ in $P_{G_3(A)}$ and in $\ket{V^{(3)}(A)}\in G_3(A)$. For a normal
     left-canonical renormalization fixed-point tensor, the Appendix~B
-    structural theorem supplies this decomposition directly; for an arbitrary
-    normal renormalization fixed-point tensor, passing to the trace-preserving
-    Perron gauge preserves transfer idempotence, normality, and $P_{G_3(A)}$,
-    reducing to the left-canonical case.
+    structural theorem supplies this decomposition directly. For an arbitrary
+    normal renormalization fixed-point tensor $A$, passing to its
+    trace-preserving Perron gauge $A'=\sigma^{1/2}A\sigma^{-1/2}$ (via the
+    invertible gauge equivalence $A'\sim A$ induced by the positive-definite
+    fixed point $\sigma>0$) preserves transfer idempotence and normality while
+    leaving the three-site parent projector invariant:
+    \begin{align*}
+        \mathcal E_{A'}^2 & =\mathcal E_{A'},
+                          & q_3(A')           & =q_3(A),
+                          & P_{G_3(A')}       & =\Id-q_3(A')=\Id-q_3(A)=P_{G_3(A)},
+    \end{align*}
+    reducing the general normal case directly to the left-canonical case.
 \end{proof}
