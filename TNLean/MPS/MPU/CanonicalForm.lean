@@ -10,6 +10,7 @@ Authors: TNLean contributors
 
 import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
 import TNLean.MPS.MPU.CanonicalForm.CompositionFlattening
+import TNLean.MPS.MPU.CanonicalForm.ConjugateTransposeCanonicalForm
 import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
 import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
 import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla

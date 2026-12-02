@@ -2093,6 +2093,150 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 % Downstream orientation: the reflected transfer theorem separately fixes the
 % right-hand density as rho.transpose; no such orientation is asserted here.
 
+\begin{definition}[Canonical-form-II data under entrywise conjugation]
+    \label{def:mpu_conjugation_cfii_data}
+    \lean{MPSTensor.CanonicalFormIIData.mapStar,
+        MPSTensor.CanonicalFormIIData.mapStar_r,
+        MPSTensor.CanonicalFormIIData.mapStar_dim,
+        MPSTensor.CanonicalFormIIData.mapStar_weights,
+        MPSTensor.CanonicalFormIIData.mapStar_blocks,
+        MPSTensor.CanonicalFormIIData.mapStar_ambient_coisometry,
+        MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening,
+        MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening_r,
+        MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening_dim,
+        MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening_weights,
+        MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening_blocks,
+        MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening_ambient_coisometry}
+    \leanok
+    \uses{def:cpsv_cfii,def:mpu_normalized_flattening,thm:cpsv_map_star_preservation,thm:cpsv_map_star_transfer_fixed_point}
+    Given canonical-form-II data $(r,D_k,\mu_k,A_k,V)$ for an MPS tensor $A$,
+    define the entrywise-conjugated tuple by
+    \begin{align}
+        r'         & =r,                \\
+        D'_k       & =D_k,              \\
+        \mu'_k     & =\overline{\mu_k}, \\
+        (A'_k)^{i} & =\overline{A_k^i}, \\
+        V'         & =\overline V.
+    \end{align}
+    These data reconstruct $\overline A$. When $A=\widetilde{\mathcal U}$ is the
+    normalized flattening of an MPO tensor $\mathcal U$, reality of $d^{-1/2}$
+    gives $\widetilde{\overline{\mathcal U}}=\overline{\widetilde{\mathcal U}}$,
+    so the same tuple provides canonical-form-II data for
+    $\widetilde{\overline{\mathcal U}}$.
+\end{definition}
+
+\begin{lemma}[Canonical form II and full support under entrywise conjugation]
+    \label{lem:mpu_conjugation_cfii}
+    \lean{MPSTensor.coisometric_map_star,
+        MPTensor.toTensorFromBlocks_map_star,
+        MPSTensor.CanonicalFormIIData.hasFullSupport_mapStar,
+        MPSTensor.IsCanonicalFormII.mapStar,
+        MPSTensor.IsCanonicalFormII.mapStar_iff,
+        MPSTensor.CanonicalFormIIData.hasFullSupport_mapStarNormalizedFlattening,
+        MPSTensor.IsCanonicalFormII.mapStarNormalizedFlattening}
+    \leanok
+    \uses{def:cpsv_cfii,def:mpu_full_support,def:mpu_normalized_flattening,def:mpu_conjugation_cfii_data}
+    An MPS tensor $A$ is in canonical form II if and only if its entrywise
+    complex conjugate $\overline A$ is in canonical form II, and the data of
+    Definition~\ref{def:mpu_conjugation_cfii_data} preserve full support. The
+    same preservation of canonical form II and full support holds for the
+    normalized flattening $\widetilde{\overline{\mathcal U}}$ of an MPO tensor.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpu_conjugation_cfii_data,thm:cpsv_map_star_preservation,thm:cpsv_map_star_transfer_fixed_point}
+    Conjugating the coisometry identity and the block reconstruction gives
+    $V'(V')^\dagger=\overline{VV^\dagger}=\Id$ and
+    \begin{align}
+        \overline A^i
+         & =(V')^\dagger\left(\bigoplus_k\mu'_k(A'_k)^i\right)V'.
+    \end{align}
+    Lemma~\ref{thm:cpsv_map_star_preservation} preserves normality and
+    left-canonical normalization of every block, and each positive-definite
+    diagonal fixed matrix $\Lambda_k$ is real, so
+    $\E_{\overline{A_k}}(\Lambda_k)=\overline{\E_{A_k}(\Lambda_k)}=\Lambda_k$.
+    Because the block dimensions $D'_k=D_k$ are unchanged, the full-support sum
+    $\sum_k D_k=D$ is preserved. Applying this preservation twice to the
+    involution $A\mapsto\overline A$ gives the equivalence, and the identity
+    $\widetilde{\overline{\mathcal U}}=\overline{\widetilde{\mathcal U}}$ gives
+    the normalized-flattening version.
+\end{proof}
+
+\begin{lemma}[Normalized flattening under physical transposition]
+    \label{lem:mpu_physical_transpose_normalized_flattening}
+    \lean{MPOTensor.mapStar_apply,
+        MPOTensor.mapStar_mapStar,
+        MPOTensor.physicalTransposeTensor_eq_physicalAdjointTensor_mapStar,
+        MPOTensor.normalizedFlattening_physicalTransposeTensor}
+    \leanok
+    \uses{def:mpdo_physical_adjoint,def:mpu_normalized_flattening,def:mpu_physical_pair_swap}
+    Entrywise complex conjugation on MPO tensors is an involution
+    $\overline{\overline{\mathcal U}}=\mathcal U$ that commutes with physical
+    adjunction: the physical transpose $(\mathcal U^{\mathsf T})^{ij}=\mathcal U^{ji}$
+    satisfies
+    \begin{align}
+        \mathcal U^{\mathsf T}
+         & =\overline{\mathcal U^\sharp}=(\overline{\mathcal U})^\sharp,
+    \end{align}
+    and its normalized flattening is the physical-pair swap
+    \begin{align}
+        \widetilde{\mathcal U^{\mathsf T}}^{\,(i,j)}
+         & =\widetilde{\mathcal U}^{\,(j,i)}.
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpdo_physical_adjoint,def:mpu_normalized_flattening,def:mpu_physical_pair_swap}
+    Both identities follow entrywise: conjugating twice recovers every matrix
+    entry, and the scalar factor $d^{-1/2}$ is independent of the physical pair
+    $(i,j)$.
+\end{proof}
+
+\begin{definition}[Canonical-form-II data under physical transposition]
+    \label{def:mpu_physical_transpose_cfii_data}
+    \lean{MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening,
+        MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening_r,
+        MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening_dim,
+        MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening_weights,
+        MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening_blocks,
+        MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening_ambient_coisometry}
+    \leanok
+    \uses{def:cpsv_cfii,def:mpu_physical_pair_swap,lem:mpu_physical_transpose_normalized_flattening,thm:cpsv_physical_reindexing}
+    Given canonical-form-II data $(r,D_k,\mu_k,A_k,V)$ for
+    $\widetilde{\mathcal U}$, define the physically transposed tuple by
+    \begin{align}
+        r'             & =r,           \\
+        D'_k           & =D_k,         \\
+        \mu'_k         & =\mu_k,       \\
+        (A'_k)^{(i,j)} & =A_k^{(j,i)}, \\
+        V'             & =V.
+    \end{align}
+    These data reconstruct $\widetilde{\mathcal U^{\mathsf T}}$.
+\end{definition}
+
+\begin{lemma}[Canonical form II and full support under physical transposition]
+    \label{lem:mpu_physical_transpose_cfii}
+    \lean{MPSTensor.CanonicalFormIIData.hasFullSupport_physicalTransposeNormalizedFlattening,
+        MPSTensor.IsCanonicalFormII.physicalTransposeNormalizedFlattening}
+    \leanok
+    \uses{def:cpsv_cfii,def:mpu_full_support,def:mpu_physical_transpose_cfii_data}
+    If $\widetilde{\mathcal U}$ is in canonical form II, then
+    $\widetilde{\mathcal U^{\mathsf T}}$ is in canonical form II, and the data
+    of Definition~\ref{def:mpu_physical_transpose_cfii_data} preserve full
+    support.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpu_physical_transpose_cfii_data,lem:mpu_physical_transpose_normalized_flattening,thm:cpsv_physical_reindexing}
+    By Lemma~\ref{lem:mpu_physical_transpose_normalized_flattening},
+    $\widetilde{\mathcal U^{\mathsf T}}$ is obtained from
+    $\widetilde{\mathcal U}$ by the bijective physical-pair swap
+    $s(i,j)=(j,i)$. Lemma~\ref{thm:cpsv_physical_reindexing} preserves
+    normality, left-canonical normalization, and every block transfer map and
+    fixed matrix, while the weights, ambient coisometry, and block dimensions
+    remain unchanged.
+\end{proof}
+
 \begin{lemma}[Source ranks under physical adjunction]
     \label{thm:mpu_physical_adjoint_source_ranks}
     \lean{MPOTensor.rightRank_physicalAdjointTensor,
@@ -5456,4 +5600,139 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     imply irreducibility. The normalized transfer traces also give spectral
     radius one and primitivity. Taking the normalized flattening itself as
     the sole normal block gives the asserted canonical-form-II presentation.
+\end{proof}
+
+\begin{lemma}[MPU canonical form under conjugation, adjunction, and transposition]
+    \label{lem:mpu_canonical_form_symmetries}
+    \lean{MPTensor.IsMPUCanonicalBlock.mapStar,
+        MPTensor.MPUCanonicalFormData.mapStar,
+        MPTensor.isMPUCanonicalForm_mapStar_iff,
+        MPOTensor.isMPUCanonicalForm_physicalAdjointTensor_iff,
+        MPOTensor.isMPUCanonicalForm_physicalTransposeTensor_iff}
+    \leanok
+    \uses{def:mpu_canonical_form,def:mpdo_physical_adjoint,def:mpu_physical_pair_swap}
+    Entrywise complex conjugation preserves irreducible spectral-radius-one
+    canonical blocks and MPU canonical-form decompositions. For any MPO tensor
+    $\mathcal U$, the MPU canonical form of
+    Definition~\ref{def:mpu_canonical_form} is invariant under entrywise
+    complex conjugation, physical adjunction, and physical transposition.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpu_canonical_form,thm:cpsv_map_star_preservation,thm:cpsv_physical_reindexing}
+    Entrywise complex conjugation preserves irreducibility and transports the
+    transfer map by $E_{\overline A}(X)=\overline{E_A(\overline X)}$; since
+    $X\mapsto\overline X$ is a norm-preserving involution on the matrix space,
+    $E_{\overline A}$ and $E_A$ have the same spectral radius. Conjugating
+    the weights, blocks, and ambient coisometry preserves the reconstruction
+    and the dimension sum $\sum_k D_k=D$, and involutivity gives the
+    equivalence. Physical transposition is the bijective physical-pair swap
+    $s(i,j)=(j,i)$, and physical adjunction is the composite of entrywise
+    conjugation with $s$, so both preserve MPU canonical form by invariance
+    under physical relabeling.
+\end{proof}
+
+\begin{lemma}[Unitarity, blocking, simplicity, and fixed point under conjugation and transposition]
+    \label{lem:mpu_conjugation_transpose_blocking_simple}
+    \lean{MPOTensor.IsMPU.mapStar,
+        MPOTensor.IsMPU.physicalTransposeTensor,
+        MPOTensor.mapStar_blockOp,
+        MPOTensor.physicalTransposeTensor_blockOp,
+        MPOTensor.doubleLayerTensor_mapStar,
+        MPOTensor.IsMPUSimple.mapStar,
+        MPOTensor.isMPUSimple_mapStar_iff,
+        MPOTensor.IsMPUCanonicalFormII.isMPUSimple_physicalTransposeTensor_iff,
+        MPOTensor.rightRank_mapStar,
+        MPOTensor.leftRank_mapStar,
+        MPOTensor.rightRank_physicalTransposeTensor,
+        MPOTensor.leftRank_physicalTransposeTensor,
+        MPOTensor.IsMPUCanonicalFormII.rho_physicalAdjointTensor,
+        MPOTensor.IsMPUCanonicalFormII.rho_mapStar,
+        MPOTensor.IsMPUCanonicalFormII.rho_physicalTransposeTensor}
+    \leanok
+    \uses{def:mpu,def:mpu_double_layer,def:mpu_simple,def:mpu_canonical_form_ii,thm:mpu_double_layer_blocking}
+    Entrywise complex conjugation and physical transposition preserve the MPU
+    condition and commute with physical blocking at every length $L$:
+    \begin{align}
+        (\overline{\mathcal U})^{[L]}  & =\overline{\mathcal U^{[L]}},    \\
+        (\mathcal U^{\mathsf T})^{[L]} & =(\mathcal U^{[L]})^{\mathsf T}.
+    \end{align}
+    The double layer satisfies
+    $\mathcal W(\overline{\mathcal U})^{ik}=\overline{\mathcal W(\mathcal U)^{ik}}$,
+    so entrywise conjugation preserves simplicity unconditionally. For an MPU
+    in canonical form II with ambient right fixed matrix $\rho$, physical
+    adjunction, entrywise conjugation, and physical transposition all retain
+    the same fixed matrix $\rho$, and physical transposition preserves
+    simplicity in both directions. The source-cut ranks satisfy
+    $r(\overline{\mathcal U})=r(\mathcal U)$,
+    $\ell(\overline{\mathcal U})=\ell(\mathcal U)$,
+    $r(\mathcal U^{\mathsf T})=\ell(\mathcal U)$, and
+    $\ell(\mathcal U^{\mathsf T})=r(\mathcal U)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpu_physical_adjoint_identities,thm:mpu_double_layer_blocking,lem:mpu_source_conjugation_transport,lem:mpu_physical_transpose_source_factors}
+    Entrywise conjugation preserves unitarity of $U^{(N)}$ and distributes over
+    ordered matrix products, giving
+    $(\overline{\mathcal U})^{[L]}=\overline{\mathcal U^{[L]}}$ and
+    $\mathcal W(\overline{\mathcal U})^{ik}=\overline{\mathcal W(\mathcal U)^{ik}}$.
+    Conjugating both boundary vectors in (\ref{eq:mpu_simple1}) and
+    (\ref{eq:mpu_simple2}) shows that simplicity is invariant under entrywise
+    conjugation. Writing $\mathcal U^{\mathsf T}=\overline{\mathcal U^\sharp}$
+    and applying Lemmas~\ref{thm:mpu_physical_adjoint_identities}
+    and~\ref{thm:mpu_double_layer_blocking} yields MPU preservation and
+    blocking commutation for physical transposition. The source-rank
+    identities and the preservation of $\rho$ follow from
+    Lemmas~\ref{lem:mpu_source_conjugation_transport}
+    and~\ref{lem:mpu_physical_transpose_source_factors}, and applying
+    simplicity preservation twice to the involution $\mathcal U^{\mathsf T}$
+    gives the equivalence in canonical form II.
+\end{proof}
+
+\begin{lemma}[Index under entrywise conjugation and physical transposition]
+    \label{lem:mpu_index_conjugation_transpose}
+    \lean{MPOTensor.IsMPUCanonicalFormII.index_mapStar,
+        MPOTensor.IsMPUCanonicalFormII.index_physicalTransposeTensor,
+        MPOTensor.IsMPU.index_mapStar,
+        MPOTensor.IsMPU.index_physicalTransposeTensor}
+    \leanok
+    \uses{def:mpu_canonical_form_ii,def:mpu_admissible_index,def:mpu_reduced_representative_index}
+    For an MPU tensor $\mathcal U$ in canonical form II, entrywise complex
+    conjugation preserves the index and physical transposition reverses its
+    sign:
+    \begin{align}
+        \operatorname{ind}(\overline{\mathcal U})  & =\operatorname{ind}(\mathcal U),  \\
+        \operatorname{ind}(\mathcal U^{\mathsf T}) & =-\operatorname{ind}(\mathcal U).
+    \end{align}
+    The same identities hold for the representative index of every
+    positive-dimensional MPU tensor. This establishes the conjugation
+    invariance and transposition sign reversal of the index in
+    \cite[Sections~IV--V]{Cirac2017MPU}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:mpu_conjugation_transpose_blocking_simple,thm:mpu_cfii_index_physical_adjoint,thm:mpu_reduced_cfii_representative,thm:mpu_reduced_representative_index_invariance,thm:mpu_representative_index_blocking_adjoint}
+    Let $\mathcal U$ be in canonical form II, and choose a positive simple
+    block $\mathcal U_k$. By
+    Lemma~\ref{lem:mpu_conjugation_transpose_blocking_simple},
+    $(\overline{\mathcal U})_k=\overline{\mathcal U_k}$ is simple with the same
+    right and left source-cut ranks as $\mathcal U_k$, so
+    $\operatorname{ind}(\overline{\mathcal U})=\operatorname{ind}(\mathcal U)$.
+    Combining this with Lemma~\ref{thm:mpu_cfii_index_physical_adjoint} via
+    $\mathcal U^{\mathsf T}=\overline{\mathcal U^\sharp}$ gives
+    $\operatorname{ind}(\mathcal U^{\mathsf T})
+        =\operatorname{ind}(\mathcal U^\sharp)=-\operatorname{ind}(\mathcal U)$.
+    For an arbitrary positive-dimensional MPU $\mathcal U$, let
+    $\mathcal U_{\mathrm{red}}$ be a reduced canonical-form-II representative.
+    For every $N>0$,
+    $(\overline{\mathcal U_{\mathrm{red}}})^{(N)}
+        =\overline{\mathcal U_{\mathrm{red}}^{(N)}}
+        =\overline{\mathcal U^{(N)}}=(\overline{\mathcal U})^{(N)}$,
+    so representative independence gives
+    $\operatorname{ind}(\overline{\mathcal U})
+        =\operatorname{ind}(\overline{\mathcal U_{\mathrm{red}}})
+        =\operatorname{ind}(\mathcal U_{\mathrm{red}})
+        =\operatorname{ind}(\mathcal U)$. Composing with physical adjunction in
+    Lemma~\ref{thm:mpu_representative_index_blocking_adjoint} gives
+    $\operatorname{ind}(\mathcal U^{\mathsf T})=-\operatorname{ind}(\mathcal U)$.
 \end{proof}
