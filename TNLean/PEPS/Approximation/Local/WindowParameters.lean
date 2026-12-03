@@ -11,7 +11,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 Use the exact target on a square too small for the tiling. Otherwise use the assembled
 state at the chosen scale. The last lemma converts the proposed snake bond budget into
-the numerical exponent in Appendix A.
+an explicit bound on its base-`q` logarithm.
 -/
 
 open ManyBody Matrix
@@ -78,7 +78,8 @@ theorem finiteWindowState_marginals {L q w : ℕ} (hq : 2 ≤ q) (hw : 1 ≤ w)
     exact ⟨hn, fun x y R hR ↦ (hall x y R hR).trans herr⟩
   · exact ⟨hΩ, fun _ _ _ _ ↦ by rw [sub_self, rectangularTraceNorm_zero]; exact hε.le⟩
 
-/-- Numerical conversion of the coherent-sum bond budget to the Appendix A exponent. -/
+/-- The logarithm of the explicit coherent-sum bond budget is at most
+`320 * w^2 / ε^2`, with `320 = 5 * 8^2` from the scale estimate. -/
 theorem logb_window_bond_budget {w q : ℕ} (hw : 1 ≤ w) (hq : 2 ≤ q)
     {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1) :
     let m := windowScale w ε

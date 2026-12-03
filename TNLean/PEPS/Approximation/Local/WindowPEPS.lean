@@ -14,7 +14,8 @@ Represent each marked product on its disjoint rectangle snakes, then take the co
 sum on the connected physical lattice. On a small square use one exact snake for the
 target. The same tensor works for every subset of every tested window.
 
-Local PEPS approximations on an open square, Theorem 1(1) and Appendix A.
+This is a local-marginal approximation for arbitrary pure targets. The global
+polynomial-PEPS theorem of OpenAI (2026) instead estimates the whole ground vector.
 -/
 
 open ManyBody Matrix
@@ -131,11 +132,11 @@ theorem exists_exact_square_snake (hL : 0 < L) (hq : 1 ≤ q)
   change stateCoeff A σ = Ω σ
   rw [he, Fintype.prod_unique]
 
-/-- **Local PEPS approximations on an open square, Theorem 1(1), Appendix A.**
+/-- Simultaneous local-marginal approximation on a nonempty open square.
 For each normalized pure target there is one normalized PEPS of the original local dimension
 on the original open square. Its full trace-norm error is at most `ε` simultaneously on every
 subset of every width-`w` square, and its maximum bond obeys the explicit logarithmic bound. -/
-theorem exists_open_square_window_peps (hL : 2 ≤ L) (hq : 2 ≤ q) (hw : 1 ≤ w)
+theorem exists_open_square_window_peps (hL : 1 ≤ L) (hq : 2 ≤ q) (hw : 1 ≤ w)
     {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1)
     (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) (hΩ : ‖Ω‖ = 1) :
     ∃ (D : ℕ) (A : Tensor (squareLatticeGraph L L) q), 1 ≤ D ∧
@@ -172,9 +173,9 @@ def IsWindowTest (w : ℕ) (R : Finset (SquareLatticeVertex L L)) : Prop :=
   ∃ x y : ℤ, ∀ v ∈ R, x ≤ v.1.val ∧ (v.1.val : ℤ) < x + w ∧
     y ≤ v.2.val ∧ (v.2.val : ℤ) < y + w
 
-/-- The supremum version of Theorem 1(1). The PEPS and its maximum bond are fixed before
+/-- The supremum version of the local window theorem. Fix the PEPS and its bond bound before
 taking the supremum over all tested subsets, including disconnected subsets of a window. -/
-theorem exists_open_square_window_peps_sup (hL : 2 ≤ L) (hq : 2 ≤ q) (hw : 1 ≤ w)
+theorem exists_open_square_window_peps_sup (hL : 1 ≤ L) (hq : 2 ≤ q) (hw : 1 ≤ w)
     {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1)
     (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) (hΩ : ‖Ω‖ = 1) :
     ∃ (D : ℕ) (A : Tensor (squareLatticeGraph L L) q), 1 ≤ D ∧
