@@ -183,12 +183,10 @@ removes the spectral conditioning hypothesis at every fixed bond bound.
     second.
 \end{proof}
 
-% The recursive rank-two exact circuit theorem immediately below is a
-% mathematical proof; the general exact circuit theorem at the end of this
-% section is formalized.
-
 \begin{lemma}[Exact circuits at cut rank two]
     \label{thm:mpu_rank_two_exact_circuits}
+    \lean{MPUCircuit.splitConfigEquiv, MPUCircuit.cutRank_operatorCoefficientTensor_eq_operatorSchmidtRank_cutOperator, MPUCircuit.cutRank_operatorCoefficientTensor_eq_operatorSchmidtRank, MPUCircuit.cutRank_operatorCoefficientTensor_conjTranspose, MPUCircuit.cutRank_le_of_mem_operatorBlockSpan_right, MPUCircuit.cutRank_le_of_mem_operatorBlockSpan_left, MPUCircuit.exists_unitary_kronecker_of_operatorSchmidtRank_one, MPUCircuit.toffoliGateBound, MPUCircuit.rankTwoNodeOverhead, MPUCircuit.rankTwoCtrlGateCount, MPUCircuit.exists_clean_controlled_rankTwo_circuit, MPUCircuit.rankTwoAuxCount, MPUCircuit.rankTwoCircuitGateCount, MPUCircuit.rankTwoLineGateCount, MPUCircuit.rankTwoAuxCount_le_log, MPUCircuit.rankTwoCtrlGateCount_le_pow, MPUCircuit.rankTwoCircuitGateCount_le_rpow, MPUCircuit.rankTwoLineGateCount_le_rpow, MPUCircuit.exists_clean_exact_circuit_of_cutRank_le_two, MPUCircuit.exists_clean_exact_circuit_of_cutRank_le_two_bounds}
+    \leanok
     Let $N\geq1$. Every $N$-qubit unitary whose operator Schmidt rank
     is at most two at each consecutive cut has an exact circuit of
     $O(N^{\log_2 6})$ one- and two-qubit gates, with
@@ -196,7 +194,7 @@ removes the spectral conditioning hypothesis at every fixed bond bound.
     Arbitrary pairs may interact. Routing on a line gives gate count
     and depth $O(N^{1+\log_2 6})$ with the same auxiliary-space bound.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:mpu_schmidt_span_contraction,thm:mpu_constant_branching_cost,lem:mpu_two_schmidt_sectors,thm:mpu_two_sector_merging,thm:mpu_two_sector_cancellation}
     At each balanced split the two-sector decomposition applies.
     A clean qubit records the eigenvalue of $R$ by a Hadamard,
