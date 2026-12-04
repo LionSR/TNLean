@@ -1298,13 +1298,14 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
                    & =\kappa\,\bigl(R\,M^p_{\mathrm{adj}}(H,W^p_a,V^p_b,y,x)\bigr)_{\mu,\nu}.
                   \label{eq:mpo_joint_l_matrix_gram_factor}
               \end{align}
-        \item Assume both endpoints have nonzero scalar joint physical Gram matrices,
-              bond-dimension-preserving transitions ($M_{a,x,y}>0\implies D^p_y=D^p_x$),
-              square multiplicity matching $M_{a,y,x}=M_{b,x,y}$, exact biorthogonal
-              action decompositions for labels $a,b$, virtual adjoint intertwiners
-              $O^p_b(i,j)^\dagger = G_p O^p_a(j,i) H_p$ with $G_p H_p=\Id$, nonzero
-              unit-channel fusion caps $\kappa_0,\kappa_1\ne 0$, multiplicity Gram
-              relations (\ref{eq:mpo_joint_mult_gram_rel}) with $R_0$ left-invertible,
+        \item Assume the unit action and fusion cap identities of~(1) at both
+              endpoints, with $\kappa_0,\kappa_1\ne 0$. At endpoint $0$, assume a
+              nonzero scalar joint physical Gram matrix, exact biorthogonal actions
+              for $a,b$, and $M_{b,x,y}>0\implies D^0_y=D^0_x$. For all physical indices
+              $i,j$, assume $\overline{O^0_a(j,i)}=G_0 O^0_b(i,j)H_0$, where the bar
+              conjugates entries without transposing virtual indices and $H_0G_0=\Id$.
+              Also assume $M_{a,y,x}=M_{b,x,y}$, the multiplicity Gram relations
+              (\ref{eq:mpo_joint_mult_gram_rel}) at both endpoints with $R_0$ left-invertible,
               and proportional unit-channel action $L$-matrices
               $L^1_{(y,\mu,\nu),(e_0,m_e,k_e)}=\eta\,L^0_{(y,\mu,\nu),(e_0,m_e,k_e)}$
               ($\eta\ne 0$). Then for every nonzero scalar $c\in\C$,
@@ -1314,8 +1315,9 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
                   R_1 = (\kappa_1 c)^{-1}(\eta \kappa_0)\,R_0.
                   \label{eq:mpo_joint_gram_iff}
               \end{align}
-        \item Consequently, replacing the scalar proportionality premise
-              $V^p_{a,y,x,\mu}=\rho_p(W^p_{a,y,x,\mu})^\dagger$ by a shared
+        \item Keeping the other hypotheses of the scalar construction in
+              Lemma~\ref{lem:mpo_cap_joint_dual_gauge}, replacing its scalar proportionality
+              premise $V^p_{a,y,x,\mu}=\rho_p(W^p_{a,y,x,\mu})^\dagger$ by a shared
               left-invertible multiplicity Gram matrix (up to a scalar factor
               $R_1(a,y,x)=c_R(a)\,R_0(a,y,x)$ with $c_R(a)\ne 0$) constructs both
               dual-block endpoint gauge data and multi-block fusion data
@@ -1344,8 +1346,9 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
     $L^1=\eta L^0$ gives $\kappa_1 R_1 M^1_{\mathrm{adj}}=\eta\kappa_0 R_0 M^0_{\mathrm{adj}}$.
     If $R_1=(\kappa_1 c)^{-1}(\eta\kappa_0)R_0$, left-multiplying by a left inverse
     of $R_0$ and cancelling $\eta\kappa_0 c^{-1}\ne 0$ yields
-    $M^1_{\mathrm{adj}}=c M^0_{\mathrm{adj}}$. Conversely, the scalar physical Gram
-    and biorthogonal action hypotheses yield the bilinear pairing identity
+    $M^1_{\mathrm{adj}}=c M^0_{\mathrm{adj}}$. Conversely, the scalar physical Gram,
+    biorthogonal action, and physical adjoint hypotheses at endpoint $0$
+    yield the bilinear pairing identity
     $(M^0_{\mathrm{adj}})^T N^0_{\mathrm{adj}}=\Id$ on the square matrix
     $M^0_{\mathrm{adj}}\in M_{M_{a,y,x}}(\C)$, so $M^0_{\mathrm{adj}}$ is right-invertible;
     substituting $M^1_{\mathrm{adj}}=c M^0_{\mathrm{adj}}$ and right-multiplying by
