@@ -158,7 +158,7 @@ so a renamed or deleted declaration must be updated here in the same change.
 - **Source:** Franco-Rubio--Bultinck--Cirac (`arXiv:2502.20257`, Proposition `prop:comm_proj`,
   lines 3602--3655) and Seifnashri (`arXiv:2308.05151v3`, Section 3.2, lines 1745--1960).
 - **Sanctioned bridges:** for `0 < d`, assuming right-axis normalization `∀ a b, F a b 1 = 1`,
-  `HasThreeDefectAssociator.isMulCocycle₃_toCircle` and `isMulCocycle₃_toUnits` derive the
+  `MPOTensor.HasThreeDefectAssociator.isMulCocycle₃_toCircle` and `isMulCocycle₃_toUnits` derive the
   `U(1)`/`ℂˣ` 3-cocycle law from the four-site pentagon; assuming both left- and mid-axis
   normalizations `∀ g h, F 1 g h = 1` and `∀ g h, F g 1 h = 1`
   (`commute_placedGaussProjector_iff_associator_eq_one`), or
@@ -345,7 +345,7 @@ so a renamed or deleted declaration must be updated here in the same change.
 - **Source:** irreducible form II for single blocks in arXiv:1708.00029, lines 320--332.
 - **Sanctioned bridges:** `MPSTensor.exists_unitary_isIrreducibleFormIIBlock` reduces any
   irreducible left-canonical block with positive bond dimension to irreducible form II by a
-  unitary similarity; `IsIrreducibleFormIIBlock.exists_isPeriodic` derives periodicity.
+  unitary similarity; `MPSTensor.IsIrreducibleFormIIBlock.exists_isPeriodic` derives periodicity.
 - **Caveat:** requires positive bond dimension (forced by the trace-one fixed point) and
   trace preservation; for unnormalized irreducible blocks, Perron normalization must be
   applied first.
@@ -361,9 +361,9 @@ so a renamed or deleted declaration must be updated here in the same change.
 - **Sanctioned bridges:** `MPSTensor.exists_isIrreducibleFormII_sectorDecomposition`
   (Proposition 2.1) reduces any tensor to an irreducible-form-II sector decomposition with
   `P.totalDim ≤ D` and identical positive-length matrix product vectors;
-  `SectorDecomposition.exists_unitary_isIrreducibleFormII_replaceBasis` reduces any
+  `MPSTensor.SectorDecomposition.exists_unitary_isIrreducibleFormII_replaceBasis` reduces any
   trace-preserving periodic decomposition by a global unitary;
-  `SectorDecomposition.exists_gaugeEquiv_isIrreducibleFormII_replaceBasis` reduces any
+  `MPSTensor.SectorDecomposition.exists_gaugeEquiv_isIrreducibleFormII_replaceBasis` reduces any
   general irreducible form by a block-diagonal similarity.
 - **Caveat:** does not replace the separate root-Kraus-rank bound of Theorem 4.1
   (`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`).
@@ -852,7 +852,7 @@ out.
 
 - **Declaration:** `TNLean.PEPS.IsMultigraphGlobalRegionFlat tail head R α : Prop`.
 - **Defined in:** `TNLean/PEPS/ParentHamiltonian/Regular/RegularMultigraphParentCommutation.lean`.
-- **Meaning:** Global half-edge flatness on `Endpoint E → G` for a vertex region `R` of a finite directed multigraph `(V, E, tail, head)`: there exists `k : R → G` with `(k (tail e))⁻¹ * α (e, false) = (k (head e))⁻¹ * α (e, true)` on every internal edge `e` of `R` (on a self-loop `tail e = head e ∈ R`, this forces `α (e, false) = α (e, true)` via `IsMultigraphGlobalRegionFlat.selfLoop_eq`).
+- **Meaning:** Global half-edge flatness on `Endpoint E → G` for a vertex region `R` of a finite directed multigraph `(V, E, tail, head)`: there exists `k : R → G` with `(k (tail e))⁻¹ * α (e, false) = (k (head e))⁻¹ * α (e, true)` on every internal edge `e` of `R` (on a self-loop `tail e = head e ∈ R`, this forces `α (e, false) = α (e, true)` via `TNLean.PEPS.IsMultigraphGlobalRegionFlat.selfLoop_eq`).
 - **Source:** Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Theorem 6.12 (multigraph generalization).
 #### `TNLean.PEPS.IsTorusDimerCovering`
 
@@ -1004,11 +1004,11 @@ out.
   `place_torusLabelledPlaquetteProjector_eq_canonicalRegionParent` (exact agreement with
   simple-graph `canonicalRegionParent` for `w, h ≥ 3`),
   `torusLabelledPlaquetteParent_annihilates_of_holonomy_eq_one`,
-  `IsGIsometric.torusLabelledDualFlux_plaquetteParent_detects_endpoint`,
-  `IsGIsometric.torusLabelledPlaquetteHamiltonian_commutingClosure_iff`,
-  `IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular`,
-  `IsGInjective.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular`,
-  `IsGInjective.torusLabelledPlaquetteHamiltonian_commutingClosure_iff_of_isSemiRegular`,
+  `TNLean.PEPS.IsGIsometric.torusLabelledDualFlux_plaquetteParent_detects_endpoint`,
+  `TNLean.PEPS.IsGIsometric.torusLabelledPlaquetteHamiltonian_commutingClosure_iff`,
+  `TNLean.PEPS.IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular`,
+  `TNLean.PEPS.IsGInjective.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular`,
+  `TNLean.PEPS.IsGInjective.torusLabelledPlaquetteHamiltonian_commutingClosure_iff_of_isSemiRegular`,
   and their regular specializations in `TorusLabelledParentGroundSpace.lean` (extending SCP10
   Theorems 5.7 and 5.9 to all `w, h ≥ 2` and semi-regular representations under `IsGInjective`
   alone, without unitarity or `G`-isometry).
@@ -3508,7 +3508,7 @@ involve no boundary.
     two action `L`-matrix families over shared fusion labels, block indices, and
     multiplicities.
   - `NonunitalWeakHopfRepresentation` relaxes `φ(1) = 1` so `φ(1)` is any
-    orthogonal projection, and `WeakHopfRepresentation.isometricLift` realizes
+    orthogonal projection, and `MPOTensor.WeakHopfRepresentation.isometricLift` realizes
     `φ(1) = J Jᴴ` for an isometry `J`, yielding an exact enlarged-space
     weak-Hopf representation whose operator tensor equals
     `arbitraryPhysicalMixedMPO` verbatim (`enlargedNonunitalWeakHopfRep`);
@@ -3549,12 +3549,12 @@ involve no boundary.
 - **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#10762`, `#8050`); blueprint
   `def:mpo_joint_mixed_fusion_data`, `thm:mpo_joint_unital_weak_hopf_realization`,
   and `thm:mpo_joint_completed_parent_recovery`.
-- **Sanctioned bridges:** `JointMixedFusionData.ofBlockActionLMatrix`,
-  `JointMixedFusionData.weakHopfRepresentation`,
-  `JointMixedFusionData.hamiltonian_completedParent_commute_total`,
-  `JointMixedFusionData.hamiltonian_completedParent_commute_label`,
-  `JointMixedFusionData.ker_hamiltonian_completedParent`, and
-  `JointMixedFusionData.exists_uniform_completedParent_gap`.
+- **Sanctioned bridges:** `MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrix`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_total`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_label`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_completedParent`, and
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_completedParent_gap`.
 - **Caveat:** requires dual-block gauge / unit-channel `actionLMatrix` alignment;
   unrestricted adjoint-closure-free commutation remains open
   (`docs/paper-gaps/glm23_block_injective_mixed_path.tex`).
