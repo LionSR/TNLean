@@ -305,17 +305,119 @@ $\gamma\in[0,1]$ and $N\ge 2$.\footnote{%
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_completedParent_gap},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization}.}
 
+\paragraph{Multi-block nonunital enlarged-space weak-Hopf realization and
+    multiplicity Gram-matrix characterization.}
+Lifting the unblocked unital weak-Hopf representation $W$ on
+$\mathcal H_{\mathrm{joint}}$ along any physical isometry
+$J:\mathcal H_{\mathrm{joint}}\to\mathbb C^{d_{\mathrm{enl}}}$ ($J^\dagger J=\Id$)
+produces a \emph{nonunital} weak-Hopf representation $W_J$ on
+$\mathbb C^{d_{\mathrm{enl}}}$ with unit action $\phi_{W_J}(1)=JJ^\dagger$,
+represented coproduct $\rho^{W_J}_n(x)=J^{\otimes n}\rho^W_n(x)(J^{\otimes n})^\dagger$
+(with $\rho^{W_J}_2(1)$ fixing every enlarged two-site ground-space vector),
+operator tensor $JT^{\mathrm{joint}}J^\dagger$, exact central boundary extraction of
+every lifted label operator $T^{\mathrm{enl}}_a=JT^{\mathrm{joint}}_a J^\dagger$,
+exact periodic block action and fusion rules, verbatim $[0,1]$ completed parent
+recovery
+$E^{W_J}_2(h^{\mathrm{enl}}(\gamma))+(\Id-\rho^{W_J}_2(1))
+=\Id-E^{W_J}_2(\Id-h^{\mathrm{enl}}(\gamma))=h^{\mathrm{enl}}(\gamma)$,
+continuity on $\mathbb R$, positive semidefiniteness on $[0,1]$, total and per-label
+periodic commutation for all $N\ge 2$, exact lifted periodic ground space of constant
+dimension $s$ with continuous ground-space projection, and a uniform $[0,1]$ spectral
+gap $0<\delta\le 1$. Conversely, whenever $JJ^\dagger\ne\Id$ (in particular for every
+strict enlargement $d_{\mathrm{act}}<d_{\mathrm{enl}}$), no \emph{unital} weak-Hopf
+representation on $\mathbb C^{d_{\mathrm{enl}}}$ can realize $JT^{\mathrm{joint}}J^\dagger$
+(a coordinate-free obstruction generalizing the zero-padded obstruction of
+\path{glm23_mixed_weak_hopf_realization.tex}).
+
+Two canonical multi-block enlargements are discharged directly:
+\begin{enumerate}
+    \item \emph{Zero-padded spectator enlargement:} lifting along the canonical
+          inclusion
+          $J_{e_0,e_1}:\mathcal H_{\mathrm{joint}}\to\mathcal H_{\mathrm{joint}}
+              \oplus\mathbb C^{e_0}\oplus\mathbb C^{e_1}$ yields the multi-block
+          counterpart of the single-block enlarged nonunital realization
+          (\path{glm23_mixed_weak_hopf_realization.tex}), obstructed from any unital
+          realization whenever $e_0>0$ or $e_1>0$.
+    \item \emph{Polar-to-original ambient enlargement:} for arbitrary-alphabet
+          simultaneously one-site spanning endpoint families $(A_0,A_1)$ on
+          $(\mathbb C^{d_0},\mathbb C^{d_1})$ with joint polar isometries
+          $F_p:\mathbb C^{d_p^{\mathrm{pol}}}\to\mathbb C^{d_p}$
+          ($d_p^{\mathrm{pol}}=\sum_x (D^p_x)^2$), compressing into
+          $\mathcal H_{\mathrm{joint}}(d_0^{\mathrm{pol}},d_1^{\mathrm{pol}})$ requires
+          normality and left gauge-phase separation only on the polar-compressed
+          operators $F_p^\dagger O^p_a F_p$, and lifting back along the block-diagonal
+          polar isometry $J_{\mathrm{pol}}=F_0\oplus\Id\oplus\Id\oplus F_1$ recovers
+          the original-alphabet interpolation $A_x(\gamma)$ and continuous extended
+          parent interaction $h(\gamma)$ \emph{verbatim} on all of $\mathbb R$,
+          realizes the support-projected block-sum common operator on
+          $\mathcal H_{\mathrm{joint}}(d_0,d_1)$ (obstructed from any unital realization
+          whenever $d_0^{\mathrm{pol}}<d_0$ or $d_1^{\mathrm{pol}}<d_1$), and gives
+          verbatim $[0,1]$ completed parent recovery, total and per-label commutation,
+          exact ambient periodic ground space, and a uniform $[0,1]$ gap
+          $0<\delta\le 1$.
+\end{enumerate}
+
+At action multiplicities $M_{a,y,x}\ge 2$, the scalar proportionality premise
+$V^p_{a,y,x,\mu}=\rho_p(W^p_{a,y,x,\mu})^\dagger$ used to derive dual-block gauge data
+from unit-channel action $L$-matrices is weakened and sharply characterized: if
+$V^p_{a,y,x,\mu}=\sum_{\mu'} (R_p)_{\mu,\mu'}(W^p_{a,y,x,\mu'})^\dagger$ for a
+multiplicity Gram matrix $R_p$, then the unit-channel $L$-matrix block factors as
+$L^p=\kappa_p R_p M^p_{\mathrm{adj}}$. Under nonzero scalar joint physical Gram,
+bond-dimension preservation, $M_{a,y,x}=M_{b,x,y}$, nonzero caps $\kappa_0,\kappa_1$,
+left-invertible $R_0$, and proportional unit-channel $L$-matrices $L^1=\eta L^0$, the
+desired slice-adjoint proportionality $M^1_{\mathrm{adj}}=c M^0_{\mathrm{adj}}$ holds
+\emph{if and only if} $R_1=(\kappa_1 c)^{-1}(\eta\kappa_0)R_0$. Thus shared
+left-invertible multiplicity Gram matrices suffice to build dual-block gauge data and
+multi-block fusion data, while an explicit $s=1,r=2,m=2$ witness built from the complex
+orthogonal non-unitary matrix $S=\bigl(\begin{smallmatrix}5/3 & 4i/3\\ -4i/3 & 5/3\end{smallmatrix}\bigr)$
+($S^T S=\Id_2$, $S^\dagger=S$) attains identical unit-channel $L$-matrices
+$L^0=L^1=\Id_2$ yet satisfies $M^1_{\mathrm{adj}}\ne c M^0_{\mathrm{adj}}$ for every
+$c\in\mathbb C$, proving that proportional multiplicity Gram matrices cannot be omitted
+at $m\ge 2$.\footnote{%
+    \leanid{MPOTensor.WeakHopfRepresentation.changePhysicalBasis_ne_tensor_of_proj_ne_one},
+    \leanid{MPOTensor.WeakHopfRepresentation.changePhysicalBasis_ne_tensor_of_lt},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_enlargedCompletedParent_commute_total},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_enlargedCompletedParent_commute_label},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_enlargedCompletedParent},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_enlargedCompletedParent_gap},
+    and
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf};
+    \leanid{MPSTensor.MPOSymmetry.jointPolarEnlargedInclusion},
+    \leanid{MPSTensor.MPOSymmetry.isometricInteractionExtension_jointPolarEnlargedInclusion_parentInteraction},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ofJointPolar},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_tensor_ne_unital},
+    and
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf};
+    and
+    \leanid{MPSTensor.MPOSymmetry.blockActionLMatrix_eq_mul_blockSliceAdjointM},
+    \leanid{MPSTensor.MPOSymmetry.blockSliceAdjointM_eq_smul_iff_gram_eq_smul},
+    \leanid{MPSTensor.MPOSymmetry.dualBlockEndpointGaugeData_of_blockActionLMatrix_gram},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrixGram},
+    and
+    \leanid{MPSTensor.MPOSymmetry.exists_multTwo_matching_actionLMatrix_not_blockSliceAdjointM_smul},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockGramAdjoint}.}
+
 The one-site injectivity of the operators $T_a$ on the enlarged space is
 false already for one block, by the counterexample of
 \path{glm23_mixed_operator_one_site_injectivity.tex}. The source gives
 no argument for the ground-space or gap claims beyond the injective case; the
 separated-sector restriction is now fully eliminated for action, fusion,
 closed-interval ground spaces, uniform closed-interval spectral gaps,
-scoped periodic commutation, and unblocked unital weak-Hopf completion.
+scoped periodic commutation, unblocked unital weak-Hopf completion on
+$\mathcal H_{\mathrm{joint}}$, and nonunital enlarged-space weak-Hopf
+realization (both for zero-padded spectator spaces and for polar-to-original
+ambient spaces).
 The remaining scope restrictions relative to the informal statement of
 \cite[Section~5]{GarreRubio2023MPOSym} are the explicit adjoint-closure /
 dual-block gauge premises (or their constructive unit-channel $L$-matrix
-hypotheses), endpoint normality, pairwise left-endpoint gauge-phase
+hypotheses with nonzero scalar joint physical Gram and shared left-invertible
+multiplicity Gram matrices, which are provably necessary at $m\ge 2$),
+endpoint or polar-compressed normality, pairwise left-endpoint gauge-phase
 separation, nonvanishing per-label action multiplicities
 ($\forall a,\,\exists x,y,\,M_{a,x,y}>0$), and the open non-unitary
 commutation obstruction without adjoint closure
@@ -328,20 +430,31 @@ commutation obstruction without adjoint closure
           continuous extended parent Hamiltonian and the literal canonical
           parent Hamiltonian on $[0,1]$ and all $N\ge2$ are formalized in
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/BlockMixedEndpointGap}.
-    \item \emph{Partially resolved (scoped commutation and unblocked unital
-              weak-Hopf completion):} periodic commutation under union
+    \item \emph{Partially resolved (scoped commutation, unblocked unital and
+              enlarged nonunital weak-Hopf completion, and multiplicity-$m\ge 2$
+              Gram characterization):} periodic commutation under union
           adjoint closure or explicit dual-block gauge data, constructive
           derivation of dual-block gauge data from unit-channel action
-          $L$-matrices, unblocked unital weak-Hopf realization directly on
-          $\mathcal H_{\mathrm{joint}}$, and exact closed-interval completed
-          parent recovery with total and per-label commutation, exact ground
-          space, and uniform $[0,1]$ spectral gap are formalized in
+          $L$-matrices with shared left-invertible multiplicity Gram matrices
+          (plus the sharp $m=2$ necessity witness), unblocked unital weak-Hopf
+          realization directly on $\mathcal H_{\mathrm{joint}}$, nonunital
+          enlarged-space weak-Hopf realization along arbitrary physical
+          isometries (including zero-padded spectator spaces and
+          polar-to-original ambient spaces recovering $h(\gamma)$ verbatim,
+          together with the general unital obstruction), and exact
+          closed-interval completed parent recovery with total and per-label
+          commutation, exact ground space, and uniform $[0,1]$ spectral gap
+          are formalized in
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedParentCommutation},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockSliceAdjoint},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockGramAdjoint},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf},
           and
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization}.
-          Relaxing the explicit dual-block gauge, normality, and separation
-          premises, and treating non-unitary symmetries without adjoint closure
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf}.
+          Relaxing the non-scalar physical Gram, non-proportional multiplicity
+          Gram, normality, and separation premises, and treating non-unitary
+          symmetries without adjoint closure
           (\path{glm23_mixed_path_parent_commutation.tex}), remain open.
     \item \emph{Resolved (arbitrary alphabets, polar compression, ground
               space, and closed-interval gap):} joint polar compression for

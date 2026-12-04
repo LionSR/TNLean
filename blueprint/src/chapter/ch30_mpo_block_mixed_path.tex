@@ -1266,3 +1266,408 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
     states (Lemma~\ref{lem:mpo_joint_mixed_path_gap}(2)) applied to any block
     $x_0\in\Fin{s}$ witnessed by $M_{e_0,x_0,y_0}>0$.
 \end{proof}
+
+\begin{theorem}[Multiplicity Gram-matrix factorization and sharp necessity at $m \ge 2$]
+    \label{thm:mpo_joint_block_gram_adjoint}
+    \lean{MPSTensor.MPOSymmetry.blockActionLMatrix_eq_mul_blockSliceAdjointM,
+        MPSTensor.MPOSymmetry.blockSliceAdjointM_eq_smul_iff_gram_eq_smul,
+        MPSTensor.MPOSymmetry.dualBlockEndpointGaugeData_of_blockActionLMatrix_gram,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrixGram,
+        MPSTensor.MPOSymmetry.exists_multTwo_matching_actionLMatrix_not_blockSliceAdjointM_smul}
+    \leanok
+    \discussion{10762}
+    \uses{def:mpo_joint_mixed_fusion_data,lem:mpo_cap_joint_dual_gauge}
+    Fix block count $s\ge 1$, label count $r\ge 1$, endpoint alphabets $d_0,d_1$,
+    bond dimensions $D^p_x>0$ and $\chi^p_a$, fusion multiplicities $N_{a,b}^c$,
+    and action multiplicities $M_{a,x,y}$.
+    \begin{enumerate}
+        \item Suppose at a single endpoint $p$ the unit label $e_0$ satisfies
+              $\chi^p_{e_0}=1$ with identity action synthesis $W^p_{e_0,x,x,m_e}$,
+              the fusion cap obeys
+              $(W^{\mathrm{F},p}_{a,b,e_0,k_e})_{(\beta,\beta'),u}=\kappa H_{\beta',\beta}$,
+              and the action analysis maps are related to the adjoint synthesis maps
+              by a multiplicity Gram matrix $R\in M_{M_{a,y,x}}(\C)$,
+              \begin{align}
+                  V^p_{a,y,x,\mu}
+                   & =\sum_{\mu'=0}^{M_{a,y,x}-1} R_{\mu,\mu'}\bigl(W^p_{a,y,x,\mu'}\bigr)^\dagger.
+                  \label{eq:mpo_joint_mult_gram_rel}
+              \end{align}
+              Then the unit-channel action $L$-matrix block factors as
+              \begin{align}
+                  L^p_{(y,\mu,\nu),(e_0,m_e,k_e)}
+                   & =\kappa\,\bigl(R\,M^p_{\mathrm{adj}}(H,W^p_a,V^p_b,y,x)\bigr)_{\mu,\nu}.
+                  \label{eq:mpo_joint_l_matrix_gram_factor}
+              \end{align}
+        \item Assume the unit action and fusion cap identities of~(1) at both
+              endpoints, with $\kappa_0,\kappa_1\ne 0$. At endpoint $0$, assume a
+              nonzero scalar joint physical Gram matrix, exact biorthogonal actions
+              for $a,b$, and $M_{b,x,y}>0\implies D^0_y=D^0_x$. For all physical indices
+              $i,j$, assume $\overline{O^0_a(j,i)}=G_0 O^0_b(i,j)H_0$, where the bar
+              conjugates entries without transposing virtual indices and $H_0G_0=\Id$.
+              Also assume $M_{a,y,x}=M_{b,x,y}$, the multiplicity Gram relations
+              (\ref{eq:mpo_joint_mult_gram_rel}) at both endpoints with $R_0$ left-invertible,
+              and proportional unit-channel action $L$-matrices
+              $L^1_{(y,\mu,\nu),(e_0,m_e,k_e)}=\eta\,L^0_{(y,\mu,\nu),(e_0,m_e,k_e)}$
+              ($\eta\ne 0$). Then for every nonzero scalar $c\in\C$,
+              \begin{align}
+                  M^1_{\mathrm{adj}} = c\,M^0_{\mathrm{adj}}
+                  \quad\Longleftrightarrow\quad
+                  R_1 = (\kappa_1 c)^{-1}(\eta \kappa_0)\,R_0.
+                  \label{eq:mpo_joint_gram_iff}
+              \end{align}
+        \item Keeping the other hypotheses of the scalar construction in
+              Lemma~\ref{lem:mpo_cap_joint_dual_gauge}, replacing its scalar proportionality
+              premise $V^p_{a,y,x,\mu}=\rho_p(W^p_{a,y,x,\mu})^\dagger$ by a shared
+              left-invertible multiplicity Gram matrix (up to a scalar factor
+              $R_1(a,y,x)=c_R(a)\,R_0(a,y,x)$ with $c_R(a)\ne 0$) constructs both
+              dual-block endpoint gauge data and multi-block fusion data
+              (Definition~\ref{def:mpo_joint_mixed_fusion_data}).
+        \item Conversely, proportional multiplicity Gram matrices cannot be dropped
+              at multiplicity $m\ge 2$: for $s=1$, $r=2$ ($0$ unit, $1$ self-dual with
+              $M_{1,0,0}=2$), $D^p_0=d_p=1$, $\chi^p=(1,2)$, trivial scalar physical
+              Gram ($\lambda_p=1$), exact biorthogonal actions, $G_p=H_p=\Id_2$, and
+              identical unit-channel $L$-matrices $L^0=L^1=\Id_2$, there exist
+              action maps $(V^0,W^0)$ and $(V^1,W^1)$ such that
+              $M^1_{\mathrm{adj}}\ne c\,M^0_{\mathrm{adj}}$ for every $c\in\C$
+              \cite{gap:glm23_block_injective_mixed_path}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_joint_mixed_fusion_data,lem:mpo_cap_joint_dual_gauge}
+    For~(1), expanding the trace defining $L^p_{(y,\mu,\nu),(e_0,m_e,k_e)}$ over
+    virtual indices $(\beta,\beta',k)$ collapses the $\chi^p_{e_0}=1$ sum via the
+    cap identity and $W^p_{e_0,x,x,m_e}$ to $\delta_{k,r'}\kappa H_{\beta',\beta}$.
+    Substituting (\ref{eq:mpo_joint_mult_gram_rel}) and factoring out
+    $\kappa R_{\mu,\mu'}$ from the inner $(r',\beta,\beta',l)$-sum produces
+    (\ref{eq:mpo_joint_l_matrix_gram_factor}).
+
+    For~(2), combining (\ref{eq:mpo_joint_l_matrix_gram_factor}) for $p=0,1$ with
+    $L^1=\eta L^0$ gives $\kappa_1 R_1 M^1_{\mathrm{adj}}=\eta\kappa_0 R_0 M^0_{\mathrm{adj}}$.
+    If $R_1=(\kappa_1 c)^{-1}(\eta\kappa_0)R_0$, left-multiplying by a left inverse
+    of $R_0$ and cancelling $\eta\kappa_0 c^{-1}\ne 0$ yields
+    $M^1_{\mathrm{adj}}=c M^0_{\mathrm{adj}}$. Conversely, the scalar physical Gram,
+    biorthogonal action, and physical adjoint hypotheses at endpoint $0$
+    yield the bilinear pairing identity
+    $(M^0_{\mathrm{adj}})^T N^0_{\mathrm{adj}}=\Id$ on the square matrix
+    $M^0_{\mathrm{adj}}\in M_{M_{a,y,x}}(\C)$, so $M^0_{\mathrm{adj}}$ is right-invertible;
+    substituting $M^1_{\mathrm{adj}}=c M^0_{\mathrm{adj}}$ and right-multiplying by
+    $(N^0_{\mathrm{adj}})^T$ gives $R_1=(\kappa_1 c)^{-1}(\eta\kappa_0)R_0$.
+
+    Part~(3) applies~(2) with $c=(\kappa_1 c_R(a))^{-1}(\eta(a)\kappa_0)\ne 0$
+    uniformly across all block pairs $(x,y)$ and supplies the resulting slice-adjoint
+    proportionality to Lemma~\ref{lem:mpo_cap_joint_dual_gauge} and
+    Definition~\ref{def:mpo_joint_mixed_fusion_data}.
+
+    For~(4), set $A_0=1$, $O_a=1_{\chi_a}$, $(W^{\mathrm{F}}_{1,1,0})_{(\beta,\beta'),0}=\delta_{\beta,\beta'}$,
+    take $(V^0_1,W^0_1)=(\Id_2,\Id_2)$ and $(V^1_1,W^1_1)=(S^T,S)$ for the complex
+    orthogonal Hermitian matrix
+    \begin{align}
+        S
+         & =\begin{pmatrix}
+                5/3   & 4i/3 \\
+                -4i/3 & 5/3
+            \end{pmatrix},
+        \qquad S^T S = S S^T = \Id_2.
+        \label{eq:mpo_joint_complex_orth_witness}
+    \end{align}
+    Then $S^T S=\Id_2$ gives exact biorthogonality and $L^1=S^T S=\Id_2=L^0$, while
+    $(M^0_{\mathrm{adj}})_{0,1}=0$ and
+    $(M^1_{\mathrm{adj}})_{0,1}=S_{0,1}\overline{S_{0,0}}+S_{1,1}\overline{S_{1,0}}
+        =(4i/3)(5/3)+(5/3)(4i/3)=40i/9\ne 0$.
+\end{proof}
+
+\begin{lemma}[General isometric unital obstruction and transport helpers]
+    \label{lem:mpo_joint_isometric_obstruction_and_transport}
+    \lean{MPOTensor.WeakHopfRepresentation.changePhysicalBasis_ne_tensor_of_proj_ne_one,
+        MPOTensor.WeakHopfRepresentation.changePhysicalBasis_ne_tensor_of_lt,
+        MPSTensor.MPOSymmetry.mpoWithBoundary_changePhysicalBasis,
+        MPSTensor.MPOSymmetry.mpo_changePhysicalBasis,
+        MPSTensor.MPOSymmetry.commute_hamiltonian_isometricInteractionExtension_mpo_changePhysicalBasis,
+        MPSTensor.MPOSymmetry.blockPeriodicMpvMapES_rotatePhysical,
+        MPSTensor.MPOSymmetry.range_blockPeriodicMpvMapES_rotatePhysical,
+        MPSTensor.MPOSymmetry.starProjection_map_piKronecker_isometry}
+    \leanok
+    \discussion{10762}
+    \uses{lem:mpo_mixed_wha_obstruction,thm:mpo_nonunital_wha_isometric_lift}
+    Let $J:\C^{d_{\mathrm{act}}}\to\C^{d_{\mathrm{enl}}}$ be an isometry
+    ($J^\dagger J=\Id_{d_{\mathrm{act}}}$).
+    \begin{enumerate}
+        \item \emph{Coordinate-free unital obstruction:} if $JJ^\dagger\ne \Id_{d_{\mathrm{enl}}}$
+              (in particular, whenever $d_{\mathrm{act}}<d_{\mathrm{enl}}$), then for every
+              MPO tensor $T$ on $\C^{d_{\mathrm{act}}}$ and every unital weak-Hopf
+              representation $W$ on $\C^{d_{\mathrm{enl}}}$,
+              $JTJ^\dagger\ne T_W$.
+        \item \emph{Periodic MPO and commutation transport:} for any matrix $E:\C^d\to\C^m$,
+              any MPO tensor $T$ with boundary matrix $X$, and any $N\ge 0$,
+              $O^{(N)}_{ETE^\dagger,X}=E^{\otimes N}O^{(N)}_{T,X}(E^{\otimes N})^\dagger$.
+              If $E^\dagger E=\Id_d$ and $A\ge 0$ is a two-site interaction on $\C^d$
+              whose periodic Hamiltonian on $N\ge 2$ sites commutes with $O^{(N)}_T$, then
+              the periodic Hamiltonian of the isometric interaction extension
+              $\Id-E^{\otimes 2}(\Id-A)(E^{\otimes 2})^\dagger$ commutes with
+              $O^{(N)}_{ETE^\dagger}$.
+        \item \emph{Block-state map and projection transport:} for any block MPS family
+              $\{B_x\}_{x=0}^{s-1}$ on $\C^d$ and any $E:\C^d\to\C^m$, rotating each
+              block by $E$ intertwines the periodic block-state linear map with
+              $E^{\otimes N}$ and transports its range by $E^{\otimes N}$; if
+              $E^\dagger E=\Id_d$, the orthogonal projection onto the image of any
+              subspace $S\subseteq(\C^d)^{\otimes N}$ under $E^{\otimes N}$ equals
+              $E^{\otimes N}P_S(E^{\otimes N})^\dagger$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_mixed_wha_obstruction}
+    For~(1), set $P=\Id-JJ^\dagger\ne 0$, pick $(p_0,q_0)$ with $P_{p_0,q_0}\ne 0$,
+    and set $v_q=P_{q,q_0}$. Then $J^\dagger v=0$, so every virtual matrix slice obeys
+    $(J T_{\beta,\alpha} J^\dagger v)_{p_0}=0$, giving
+    $\sum_q v_q (JTJ^\dagger)^{(p_0,q)}=0$. If $JTJ^\dagger=T_W$, faithfulness of the
+    virtual representation $\psi_W$ forces
+    $\sum_q v_q f_{p_0,q}=0$ in the convolution dual; evaluating at the unit $1_H$ and
+    using unitality $\phi_W(1_H)=\Id_{d_{\mathrm{enl}}}$ gives $v_{p_0}=P_{p_0,q_0}=0$,
+    a contradiction. When $d_{\mathrm{act}}<d_{\mathrm{enl}}$, taking traces rules out
+    $JJ^\dagger=\Id_{d_{\mathrm{enl}}}$ since $\Tr(JJ^\dagger)=\Tr(J^\dagger J)=d_{\mathrm{act}}$.
+
+    Part~(2) follows from sitewise physical conjugation of closed periodic chains; the
+    commutation transport uses the Hermitian intertwiner
+    $H^{\mathrm{enl}}_N E^{\otimes N}=E^{\otimes N}H^{\mathrm{act}}_N$ and its adjoint
+    $(E^{\otimes N})^\dagger H^{\mathrm{enl}}_N=H^{\mathrm{act}}_N(E^{\otimes N})^\dagger$.
+    Part~(3) follows from linearity of the periodic block-state map,
+    $\ket{V^{(N)}(EB_x)}=E^{\otimes N}\ket{V^{(N)}(B_x)}$, and the Hilbert-space
+    isometry identity for orthogonal projections onto images.
+\end{proof}
+
+\begin{theorem}[General isometric nonunital weak-Hopf realization of multi-block fusion data]
+    \label{thm:mpo_joint_enlarged_nonunital_wha}
+    \lean{MPSTensor.MPOSymmetry.JointMixedFusionData.active_averageMatrix_support_eq,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedJointMPO,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedInterpolation,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedParentInteraction,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_phys_one,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_rep,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_rep_two_one_fixes_groundSpace,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.mpoWithBoundary_enlargedNonunitalWeakHopfRep_selector,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_mpo_eq_sum,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedJointMPO_action,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedJointMPO_fusion,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedJointMPO_mpo_mulVec,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_one_sub_averageMatrix_support_eq,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.continuous_enlargedCompletedParent,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedCompletedParent_posSemidef,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_enlargedCompletedParent_commute_total,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_enlargedCompletedParent_commute_label,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_enlargedCompletedParent,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.finrank_ker_hamiltonian_enlargedCompletedParent,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.continuous_ker_hamiltonian_enlargedCompletedParent_starProjection,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_enlargedCompletedParent_gap}
+    \leanok
+    \discussion{10762}
+    \uses{thm:mpo_nonunital_wha_isometric_lift,thm:mpo_joint_unital_weak_hopf_realization,thm:mpo_joint_completed_parent_recovery,lem:mpo_joint_isometric_obstruction_and_transport}
+    Let $\mathcal D$ be multi-block fusion data (Definition~\ref{def:mpo_joint_mixed_fusion_data})
+    with unital weak-Hopf representation $W$ on $\mathcal H_{\mathrm{joint}}$, and let
+    $J:\mathcal H_{\mathrm{joint}}\to\C^{d_{\mathrm{enl}}}$ be any physical isometry
+    ($J^\dagger J=\Id$). Denote by $W_J$ the isometric lift of $W$ along $J$
+    (Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift}), by
+    $T^{\mathrm{enl}}_a=J T^{\mathrm{joint}}_a J^\dagger$ the lifted per-label operators,
+    by $A^{\mathrm{enl}}_x(\gamma)=J A_x(\gamma)$ the lifted interpolating blocks, and by
+    $h^{\mathrm{enl}}(\gamma)=\Id-J^{\otimes 2}(\Id-h(\gamma))(J^{\otimes 2})^\dagger$ the
+    isometrically extended two-site interaction. Then $W_J$ is a nonunital weak-Hopf
+    representation on $\C^{d_{\mathrm{enl}}}$ satisfying:
+    \begin{enumerate}
+        \item \emph{Nonunital unit action and operator identification:}
+              $\phi_{W_J}(1)=JJ^\dagger$, $\rho^{W_J}_n(x)=J^{\otimes n}\rho^W_n(x)(J^{\otimes n})^\dagger$,
+              $\rho^{W_J}_2(1)$ fixes every vector in the two-site ground space of
+              $A^{\mathrm{enl}}(\gamma)$ for all $\gamma\in\R$,
+              $T_{W_J}=J T^{\mathrm{joint}} J^\dagger$, the central boundary selector
+              $P_a$ extracts $O^{(N)}_{T_{W_J},P_a}=O^{(N)}_{T^{\mathrm{enl}}_a}$ with
+              $O^{(N)}_{T_{W_J}}=\sum_{a=0}^{r-1} O^{(N)}_{T^{\mathrm{enl}}_a}$, and
+              whenever $JJ^\dagger\ne \Id$ no unital weak-Hopf representation has tensor
+              $T_{W_J}$.
+        \item \emph{Exact block action and MPO fusion:} for every $a,b\in\Fin{r}$,
+              $x\in\Fin{s}$, and $\gamma\in\R$, $T^{\mathrm{enl}}_a$ admits the exact
+              biorthogonal block action decomposition onto $\{A^{\mathrm{enl}}_y(\gamma)\}$
+              with multiplicities $M_{a,x,y}$, satisfies the exact periodic fusion algebra
+              rules with multiplicities $N_{a,b}^c$, and maps each lifted block state
+              $\ket{V^{(N)}(A^{\mathrm{enl}}_x(\gamma))}$ ($N>0$) to
+              $\sum_y M_{a,x,y}\ket{V^{(N)}(A^{\mathrm{enl}}_y(\gamma))}$.
+        \item \emph{Verbatim completed parent recovery on $[0,1]$:} for every
+              $\gamma\in[0,1]$,
+              \begin{align}
+                  E^{W_J}_2\bigl(h^{\mathrm{enl}}(\gamma)\bigr)+\bigl(\Id-\rho^{W_J}_2(1)\bigr)
+                   & =\Id-E^{W_J}_2\bigl(\Id-h^{\mathrm{enl}}(\gamma)\bigr)
+                  =h^{\mathrm{enl}}(\gamma).
+                  \label{eq:mpo_joint_enlarged_completed_parent}
+              \end{align}
+              The completed parent interaction is continuous on $\R$ and positive
+              semidefinite on $[0,1]$.
+        \item \emph{Periodic commutation, exact ground space, and uniform gap:} for every
+              $\gamma\in[0,1]$ and every ring length $N\ge 2$, the periodic completed
+              Hamiltonian $H^{\mathrm{enl}}_N(\gamma)$ commutes with both $O^{(N)}_{T_{W_J}}$
+              and every individual $O^{(N)}_{T^{\mathrm{enl}}_a}$ ($a\in\Fin{r}$), has exact
+              kernel $\operatorname{span}\{\ket{V^{(N)}(A^{\mathrm{enl}}_x(\gamma))}\}_{x=0}^{s-1}$
+              of constant dimension $s$ with continuous ground-space projection on $[0,1]$,
+              and admits a uniform spectral gap $0<\delta\le 1$ above ground energy $0$
+              independent of $\gamma\in[0,1]$ and $N\ge 2$
+              \cite{gap:glm23_block_injective_mixed_path}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_nonunital_wha_isometric_lift,thm:mpo_joint_unital_weak_hopf_realization,thm:mpo_joint_completed_parent_recovery,lem:mpo_joint_isometric_obstruction_and_transport}
+    Part~(1) combines Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift}(1)--(3),
+    Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization},
+    Theorem~\ref{thm:mpo_joint_completed_parent_recovery}(1), and
+    Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(1)--(2); summing the
+    orthogonal central projectors $\sum_a P_a=\Id$ gives
+    $O^{(N)}_{T_{W_J}}=\sum_a O^{(N)}_{T^{\mathrm{enl}}_a}$. Part~(2) transports the
+    active action and fusion biorthogonal decompositions through the isometry $J$ via
+    $(J T^{\mathrm{joint}}_a J^\dagger)(J T^{\mathrm{joint}}_b J^\dagger)
+        =J(T^{\mathrm{joint}}_a T^{\mathrm{joint}}_b)J^\dagger$ and
+    $(J T^{\mathrm{joint}}_a J^\dagger)(J A_x(\gamma))=J(T^{\mathrm{joint}}_a A_x(\gamma))$.
+
+    For~(3), Theorem~\ref{thm:mpo_joint_completed_parent_recovery}(2) gives
+    $\mathcal E_2(h(\gamma))+(\Id-Q_2)=h(\gamma)$ on $[0,1]$, whence the active support
+    projection satisfies $\mathcal E_2(\Id-h(\gamma))=Q_2-\mathcal E_2(h(\gamma))=\Id-h(\gamma)$.
+    Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift}(5) then yields both equalities in
+    (\ref{eq:mpo_joint_enlarged_completed_parent}). Continuity on $\R$ follows from
+    continuity of $h$ and $E^{W_J}_2$, and positive semidefiniteness on $[0,1]$ follows
+    from $h(\gamma)\ge 0$ and isometric interaction extension.
+
+    For~(4), replacing the completed interaction by $h^{\mathrm{enl}}(\gamma)$ via
+    (\ref{eq:mpo_joint_enlarged_completed_parent}), total and per-label commutation
+    follow from Theorem~\ref{thm:mpo_joint_completed_parent_recovery}(4) and
+    Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(2). The kernel identity,
+    constant dimension $s$, and continuity of the ground-space projection follow from
+    $\ker H^{\mathrm{enl}}_N(\gamma)=J^{\otimes N}(\ker H^{\mathrm{act}}_N(\gamma))$
+    together with Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(3) and
+    Lemma~\ref{lem:mpo_joint_mixed_path_gap}(2)--(3). Finally, isometric eigenvalue-gap
+    transport applied to the active uniform gap $\delta_{\mathrm{act}}>0$ gives the
+    enlarged uniform gap $\delta=\min(\delta_{\mathrm{act}},1)\in(0,1]$.
+\end{proof}
+
+\begin{corollary}[Zero-padded spectator nonunital weak-Hopf realization]
+    \label{cor:mpo_joint_padded_nonunital_wha}
+    \lean{MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep_tensor,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep_tensor_ne_unital,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep_completedParent_eq,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_paddedCompletedParent_commute_total,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_paddedCompletedParent_commute_label,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_paddedCompletedParent,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_paddedCompletedParent_gap}
+    \leanok
+    \discussion{10762}
+    \uses{thm:mpo_joint_enlarged_nonunital_wha,thm:mpo_enlarged_nonunital_wha}
+    Specializing Theorem~\ref{thm:mpo_joint_enlarged_nonunital_wha} to the canonical
+    zero-padded spectator inclusion
+    $J_{e_0,e_1}:\mathcal H_{\mathrm{joint}}\to\mathcal H_{\mathrm{joint}}\oplus\C^{e_0}\oplus\C^{e_1}$
+    yields the multi-block analogue of Theorem~\ref{thm:mpo_enlarged_nonunital_wha}: a
+    nonunital weak-Hopf representation realizing $J_{e_0,e_1}T^{\mathrm{joint}}J_{e_0,e_1}^\dagger$
+    verbatim, obstructed from any unital realization whenever $e_0>0$ or $e_1>0$, with
+    verbatim $[0,1]$ completed parent recovery, total and per-label periodic commutation,
+    exact lifted periodic ground space, and uniform spectral gap $0<\delta\le 1$ across
+    $\gamma\in[0,1]$ and $N\ge 2$.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_joint_enlarged_nonunital_wha,lem:mpo_joint_isometric_obstruction_and_transport}
+    Apply Theorem~\ref{thm:mpo_joint_enlarged_nonunital_wha} to the isometry
+    $J=J_{e_0,e_1}$. Whenever $e_0>0$ or $e_1>0$, the domain dimension is strictly less
+    than the codomain dimension, so Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(1)
+    rules out any unital realization.
+\end{proof}
+
+\begin{theorem}[Polar-to-original ambient nonunital weak-Hopf realization]
+    \label{thm:mpo_joint_polar_enlarged_nonunital_wha}
+    \lean{MPSTensor.MPOSymmetry.jointPolarEnlargedInclusion,
+        MPSTensor.MPOSymmetry.jointPolarEnlargedInclusion_equivFin,
+        MPSTensor.MPOSymmetry.jointPolarEnlargedInclusion_isometry,
+        MPSTensor.MPOSymmetry.rotatePhysical_jointPolarEnlargedInclusion_base,
+        MPSTensor.MPOSymmetry.rotatePhysical_jointPolarEnlargedInclusion_interpolation,
+        MPSTensor.MPOSymmetry.isometricInteractionExtension_jointPolarEnlargedInclusion_parentInteraction,
+        MPSTensor.MPOSymmetry.changePhysicalBasis_jointPolarEnlargedInclusion_jointMixedMPO,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.ofJointPolar,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_tensor_ne_unital,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.ofJointPolar_polarEnlarged_tensor}
+    \leanok
+    \discussion{10762}
+    \uses{lem:mpo_joint_polar_support,thm:mpo_nonunital_wha_isometric_lift,thm:mpo_joint_unital_weak_hopf_realization,thm:mpo_joint_completed_parent_recovery,lem:mpo_joint_isometric_obstruction_and_transport}
+    Let $(A_0,A_1)$ be arbitrary-alphabet simultaneously one-site spanning endpoint block
+    families on $(\C^{d_0},\C^{d_1})$ with joint polar isometries
+    $F_p:\C^{d_p^{\mathrm{pol}}}\to\C^{d_p}$ ($d_p^{\mathrm{pol}}=\sum_x (D^p_x)^2$,
+    Lemma~\ref{lem:mpo_joint_polar_support}), and define the block-diagonal polar
+    inclusion
+    \begin{align}
+        J_{\mathrm{pol}}
+         & =F_0\oplus \Id \oplus \Id \oplus F_1 :
+        \mathcal H_{\mathrm{joint}}(d_0^{\mathrm{pol}},d_1^{\mathrm{pol}})
+        \longrightarrow
+        \mathcal H_{\mathrm{joint}}(d_0,d_1).
+        \label{eq:mpo_joint_polar_enlarged_inclusion}
+    \end{align}
+    Then:
+    \begin{enumerate}
+        \item $J_{\mathrm{pol}}^\dagger J_{\mathrm{pol}}=\Id$, rotating the
+              polar-compressed base family and interpolation $A^{\mathrm{pol}}_x(\gamma)$
+              by $J_{\mathrm{pol}}$ recovers the original-alphabet base family and
+              interpolation $A_x(\gamma)$ verbatim for every $\gamma\in\R$, and the
+              isometric interaction extension of the polar-compressed parent interaction
+              recovers the original-alphabet continuous extended parent interaction
+              $h(\gamma)$ verbatim for every $\gamma\in\R$.
+        \item Conjugating the polar-compressed common operator by $J_{\mathrm{pol}}$
+              produces the original-alphabet common operator built from the
+              support-projected endpoint operators $F_p F_p^\dagger O^p_a F_p F_p^\dagger$.
+        \item Given endpoint operators $(O^0_a,O^1_a)$ with exact fusion and action
+              biorthogonal decompositions, matching action $L$-matrices, unit-label data,
+              dual-block gauge data, and normality plus left gauge-phase separation on the
+              polar-compressed operators $F_p^\dagger O^p_a F_p$, polar compression yields
+              multi-block fusion data $\mathcal D_{\mathrm{pol}}$ on
+              $\mathcal H_{\mathrm{joint}}(d_0^{\mathrm{pol}},d_1^{\mathrm{pol}})$.
+        \item Lifting $\mathcal D_{\mathrm{pol}}$ along $J_{\mathrm{pol}}$ yields a
+              nonunital weak-Hopf representation $W_{\mathrm{pol}}$ directly on the full
+              original-alphabet space $\mathcal H_{\mathrm{joint}}(d_0,d_1)$ whose operator
+              tensor equals the support-projected block-sum common operator verbatim, is
+              obstructed from any unital weak-Hopf realization whenever
+              $d_0^{\mathrm{pol}}<d_0$ or $d_1^{\mathrm{pol}}<d_1$, recovers the
+              original-alphabet interaction $h(\gamma)$ verbatim across $[0,1]$, commutes
+              periodically on every ring of length $N\ge 2$ with both $O^{(N)}_{T_{W_{\mathrm{pol}}}}$
+              and every individual lifted label operator, has exact ambient periodic ground
+              space $\operatorname{span}\{\ket{V^{(N)}(A_x(\gamma))}\}_{x=0}^{s-1}$, and
+              admits a uniform spectral gap $0<\delta\le 1$ across $\gamma\in[0,1]$ and
+              $N\ge 2$ \cite{gap:glm23_block_injective_mixed_path}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_joint_polar_support,thm:mpo_nonunital_wha_isometric_lift,thm:mpo_joint_completed_parent_recovery,lem:mpo_joint_isometric_obstruction_and_transport}
+    Block-diagonality of (\ref{eq:mpo_joint_polar_enlarged_inclusion}) together with
+    $F_p^\dagger F_p=\Id$ gives $J_{\mathrm{pol}}^\dagger J_{\mathrm{pol}}=\Id$ and
+    transports $F_p A^{\mathrm{pol}}_p = A_p$ blockwise into
+    $J_{\mathrm{pol}} A^{\mathrm{pol}}_x(\gamma) = A_x(\gamma)$ for all $\gamma\in\R$.
+    The two-site inserted-boundary range therefore transports via
+    $\operatorname{ran}\Phi^{(2)}_{\mathrm{amb}}(\gamma)
+        =J_{\mathrm{pol}}^{\otimes 2}\operatorname{ran}\Phi^{(2)}_{\mathrm{pol}}(\gamma)$,
+    so Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(3) identifies the
+    isometric interaction extension
+    $\Id-J_{\mathrm{pol}}^{\otimes 2}(\Id-h^{\mathrm{pol}}(\gamma))(J_{\mathrm{pol}}^{\otimes 2})^\dagger$
+    with $\Id-P_{\operatorname{ran}\Phi^{(2)}_{\mathrm{amb}}(\gamma)}=h(\gamma)$ verbatim
+    for all $\gamma\in\R$.
+
+    Part~(2) evaluates $J_{\mathrm{pol}} T^{\mathrm{pol}} J_{\mathrm{pol}}^\dagger$ on the
+    four physical summands, using $(F_p F_p^\dagger)O^p(F_p F_p^\dagger)$ on the endpoint
+    summands and the identity on the cross-block summands. Part~(3) applies
+    Lemma~\ref{lem:mpo_joint_polar_support} to transport fusion, action, unit-label, and
+    dual-block gauge data onto the polar-compressed tensors. Part~(4) applies
+    Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift} and
+    Theorem~\ref{thm:mpo_joint_completed_parent_recovery} to $\mathcal D_{\mathrm{pol}}$
+    and $J_{\mathrm{pol}}$, substitutes the verbatim identities from~(1)--(2), and applies
+    Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(1) when
+    $d_0^{\mathrm{pol}}<d_0$ or $d_1^{\mathrm{pol}}<d_1$ (since simultaneous one-site
+    spanning forces $d_p^{\mathrm{pol}}\le d_p$).
+\end{proof}
