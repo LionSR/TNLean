@@ -585,17 +585,17 @@ closes this reduction-to-action-tensor and stabilizer-classification boundary
 directly on \leanid{MPOTensor.GroupFamily.IsRepresentation} and injective
 blocks $\{A_x\}_{x\in\mathsf X}$ satisfying
 \leanid{MPOTensor.GroupFamily.CarriesMPV} (without pre-supplied
-\leanid{FusionData}, \leanid{BlockActionData}, or
-\leanid{IsNormalRepresentation}):
+\leanid{MPOTensor.GroupFamily.FusionData}, \leanid{MPOTensor.GroupFamily.BlockActionData}, or
+\leanid{MPOTensor.GroupFamily.IsNormalRepresentation}):
 \begin{enumerate}
     \item \emph{Simultaneous common blocking:}
           \leanid{MPOTensor.GroupFamily.IsRepresentation.exists\_simultaneous\_common\_blocking}
           constructs one positive common blocking length
           $L=\max(L_{\mathrm{fus}},L_{\mathrm{act}})$
           (\leanid{MPOTensor.GroupFamily.jointCommonBufferLength}) preserving
-          \leanid{IsRepresentation}, injectivity of every blocked block
-          $A_x^{[L]}$, and \leanid{CarriesMPV}, while giving both blocked
-          fusion and action reductions \leanid{HasExteriorBufferLength}\,1
+          \leanid{MPOTensor.GroupFamily.IsRepresentation}, injectivity of every blocked block
+          $A_x^{[L]}$, and \leanid{MPOTensor.GroupFamily.CarriesMPV}, while giving both blocked
+          fusion and action reductions \leanid{MPOTensor.GroupFamily.FusionData.HasExteriorBufferLength}\,1
           (alongside all-word interior identities) and preserving the anomaly
           three-cocycle $\omega$, the anomaly class in $H^3(G,\mathbb C^\times)$,
           the $L$-symbols, and the action-gauge class for arbitrary blocked
@@ -609,14 +609,14 @@ blocks $\{A_x\}_{x\in\mathsf X}$ satisfying
           with the $H^2$-torsor actions and bijections, and independence from
           the chosen coset representatives $K$.
     \item \emph{End-to-end stabilizer classification directly on
-          \leanid{IsRepresentation}:}
-          \leanid{exists\_fusion\_and\_action\_lSymbol},
-          \leanid{map\_anomalyClass\_stabilizer\_eq\_zero},
-          \leanid{exists\_rescale\_reconstructedLSymbol},
-          \leanid{tensorLSymbolClass},
-          \leanid{h2EquivSolutionClasses},
-          \leanid{existsUnique\_relative\_h2\_of\_permutedBlocks}, and
-          \leanid{exists\_stabilizer\_u1\_form\_and\_blockIndependent\_iff}
+          \leanid{MPOTensor.GroupFamily.IsRepresentation}:}
+          \leanid{MPOTensor.GroupFamily.IsRepresentation.exists\_fusion\_and\_action\_lSymbol},
+          \leanid{MPOTensor.GroupFamily.IsRepresentation.map\_anomalyClass\_stabilizer\_eq\_zero},
+          \leanid{MPOTensor.GroupFamily.IsRepresentation.exists\_rescale\_reconstructedLSymbol},
+          \leanid{MPOTensor.GroupFamily.IsRepresentation.tensorLSymbolClass},
+          \leanid{MPOTensor.GroupFamily.IsRepresentation.h2EquivSolutionClasses},
+          \leanid{MPOTensor.GroupFamily.IsRepresentation.existsUnique\_relative\_h2\_of\_permutedBlocks}, and
+          \leanid{MPOTensor.GroupFamily.IsRepresentation.exists\_stabilizer\_u1\_form\_and\_blockIndependent\_iff}
           derive compatibility, the tensor gauge law, vanishing of the
           restricted anomaly in $H^3(H,\mathbb C^\times)$, tensor realization
           of Equation~(\ref{eq:fbc25_action_audit_l_reconstruction}) in a

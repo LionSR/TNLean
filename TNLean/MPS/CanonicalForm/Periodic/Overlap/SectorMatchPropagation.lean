@@ -344,7 +344,7 @@ identify their `m`-fold cyclic products with the supplied `blocksA k`/`blocksB l
 so that the match transports along these transitions. This is a formalization of
 the same step via the `IsCyclicSectorDecomp` relation 𝓔_A^{*}(P_{k+1}) = P_k; see
 docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex. -/
-private lemma sectorGaugePhaseEquiv_succ_of_cyclicTransport
+lemma sectorGaugePhaseEquiv_succ_of_cyclicTransport
     (A B : MPTensor α (Fin D))
     {m : ℕ} [NeZero m]
     (hA : IsPeriodic m A) (hB : IsPeriodic m B)
