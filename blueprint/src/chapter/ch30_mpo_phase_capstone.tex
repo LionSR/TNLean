@@ -3194,7 +3194,7 @@ $L\in\mathcal P(F,m)$ (Theorem~\ref{thm:mpo_cap_unconditional_fusion_hopf_rigidi
     \uses{def:mpo_cap_single_block_hopf_data,lem:mpo_cap_single_block_coprod_props,lem:mpo_cap_pairing_inv_and_zigzag}
     Under the data of Definition~\ref{def:mpo_cap_single_block_hopf_data}:
     \begin{enumerate}
-        \item $B'_a=\gamma_a C_a^{-1}$, $B_a=\gamma_{\bar a}(C_{\bar a}^{-1})^\top$,
+        \item $B'_a=\gamma_a C_a^{-1}$, $B_a=\gamma_{\bar a} C_{\bar a}^{-1}$,
               $g_a g_a^{-1}=\Id_{m_a}=g_a^{-1} g_a$,
               $\tr(g_a)=\gamma_{\bar a}^{-1}$, $\tr(g_a^{-1})=\gamma_a^{-1}$,
               and $g_e=\Id_{m_e}$, $\gamma_e=1$.
@@ -3222,8 +3222,9 @@ $L\in\mathcal P(F,m)$ (Theorem~\ref{thm:mpo_cap_unconditional_fusion_hopf_rigidi
     \leanok
     \uses{lem:mpo_cap_pairing_inv_and_zigzag,lem:mpo_cap_single_block_coprod_props}
     Left-multiplying (\ref{eq:mpo_cap_zigzag_gamma}) by $C_a^{-1}$ yields
-    $B'_a=\gamma_a C_a^{-1}$, and transposing at $\bar a$ gives
-    $B_a=\gamma_{\bar a}(C_{\bar a}^{-1})^\top$. Evaluating
+    $B'_a=\gamma_a C_a^{-1}$, and evaluating at $\bar a$ under the double-dual
+    identification ($B_a=B'_{\bar a}$) gives
+    $B_a=\gamma_{\bar a} C_{\bar a}^{-1}$. Evaluating
     $\sum_{i,j}(B_a)_{ij}(C_a)_{ij}=1$ directly computes
     $\tr(g_a)=\gamma_{\bar a}^{-1}$ and $\tr(g_a^{-1})=\gamma_a^{-1}$; at $a=e$,
     $m_e=1$ forces $g_e=1$ and $\gamma_e=1$. Direct substitution in
@@ -3305,9 +3306,11 @@ $L\in\mathcal P(F,m)$ (Theorem~\ref{thm:mpo_cap_unconditional_fusion_hopf_rigidi
     $\tr(h)\tr(h^{k-1})=|\tr(h^{k-1})|^2\ge 0$.
 
     For~(2), (\ref{eq:mpo_cap_coprod_integral}) and
-    $B_a=\gamma_{\bar a}(C_{\bar a}^{-1})^\top$ rewrite
+    $B_a=\gamma_{\bar a} C_{\bar a}^{-1}$ rewrite
     $\theta_{\mathrm L}(f)_a=\gamma_{\bar a}\,C_a M_f(\bar a)(C_{\bar a}^{-1})^\top$
-    where $M_f(b)_{jj'}=f(E_{b,j,j'})$; invertibility of $C_a,C_{\bar a}$ and
+    where $M_f(b)_{jj'}=f(E_{b,j,j'})$ (the transpose arises from summing $j'$
+    against the second index of $(B_a)_{i'j'}$); invertibility of
+    $C_a,C_{\bar a}$ and
     $\gamma_{\bar a}\ne 0$ immediately make $\theta_{\mathrm L}$ injective.
     Evaluating $M_f$ for $f(X)=\lambda(YX)$ and $f=\rho$ gives
     (\ref{eq:mpo_cap_fourier_modular}), while reindexing by $a\mapsto\bar a$
