@@ -90,7 +90,10 @@ private theorem evalWord_sandwiched_of_isBiorthogonal {α ι : Type*} [Fintype �
       _ = 0 := by rw [h.orthogonal i k hki.symm, Matrix.zero_mul, Matrix.zero_mul]
   · intro hm; exact (hm (Finset.mem_univ _)).elim
 
-private theorem regauge_singleBlock_isBiorthogonal {r d D : ℕ} {χ : Fin r → ℕ} {m : Fin r → ℕ}
+/-- Multiplicity-gauge regauging of an exact single-block biorthogonal action decomposition by
+`G : ∀ a, GL (Fin (m a)) ℂ` produces another exact single-block biorthogonal action
+decomposition. -/
+theorem regauge_singleBlock_isBiorthogonal {r d D : ℕ} {χ : Fin r → ℕ} {m : Fin r → ℕ}
     {O : ∀ a : Fin r, MPOTensor d (χ a)} {A : MPSTensor d D}
     {VA : ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ}
     {WA : ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ}
@@ -396,7 +399,11 @@ private theorem isNormal_of_gaugePhaseEquiv' {α : Type*} {D : ℕ}
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨σ, rfl⟩)
   exact isNormal_of_gaugeEquiv hsmul ⟨X, fun i ↦ by rw [hAC i, Matrix.mul_smul, Matrix.smul_mul]⟩
 
-private theorem fixedPoint_of_exact_action {d D χ m : ℕ} {T : MPOTensor d χ} {A : MPSTensor d D}
+/-- For a unital tensor `A` with trace-one stationary adjoint density `ρ`, any exact single-block
+biorthogonal action decomposition `(V, W)` of `actTensor T A` yields right fixed points `W μ` of
+`Kraus.mixedMapLM (actTensor T A) A`, density-weighted left fixed points `ρ * V μ` of
+`mixedAdjMapLM (actTensor T A) A`, and biorthogonal trace pairing `Tr((ρ * V μ) * W ν) = δ_{μν}`. -/
+theorem fixedPoint_of_exact_action {d D χ m : ℕ} {T : MPOTensor d χ} {A : MPSTensor d D}
     (hAU : Kraus.IsUnital A) {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hρTr : ρ.trace = 1) (hρFix : Kraus.adjointMap A ρ = ρ)
     {V : Fin m → Matrix (Fin D) (Fin (χ * D)) ℂ} {W : Fin m → Matrix (Fin (χ * D)) (Fin D) ℂ}

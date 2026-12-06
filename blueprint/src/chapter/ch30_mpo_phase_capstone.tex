@@ -1228,20 +1228,22 @@ $N^c_{ab}$.
 \begin{proof}
     \leanok
     \uses{def:mixed_transfer_rect}
-    For~(1), expanding $O^{(N)}\ket{V^{(N)}(A)}=\ket{V^{(N)}(O\cdot A)}$ gives
-    $\Tr(\E_{O\cdot A,A}^N)=m\Tr(\E_A^N)$ for every $N\ge 2$ after taking the
-    inner product against $\ket{V^{(N)}(A)}$ (or directly comparing power sums
-    of eigenvalues). By the Newton--Girard power-sum uniqueness on nonzero
-    eigenvalues, the multiset of nonzero eigenvalues of $\E_{O\cdot A,A}$
-    coincides with $m$ copies of that of $\E_A$, whence
-    $\Tr(\E_{O\cdot A,A})=m\Tr(\E_A)$ and $N=1$ follows. For~(2), conjugating
-    $\E_{O\cdot A,A}$ by the biorthogonal action maps splits the mixed transfer
-    space into $m$ invariant blocks isomorphic to $\E_A$ plus a nilpotent
-    complementary block whose characteristic polynomial is $X^k$, so the root
-    multiplicity at $1$ multiplies by $m$. For~(3), expanding
-    $\Tr(\E_{O\cdot A,A}^N)=c\Tr(\E_A^N)$ for $N\ge 2$ shows that the algebraic
-    multiplicity of $1$ in $\E_{O\cdot A,A}$ equals $c$ times the simple
-    multiplicity $1$ of $\E_A$, forcing $c\in\N$.
+    For~(1), fix a physical letter $a$ and evaluate the periodic identity
+    $O^{(k)}\ket{V^{(k)}(A)}=m\ket{V^{(k)}(A)}$ on the constant word
+    $(a,\dots,a)$ for every $k\ge 2$; this gives
+    $\Tr((O\cdot A)_a^k)=m\Tr(A_a^k)=\Tr(\operatorname{diag}(A_a,\dots,A_a)^k)$
+    with $m$ diagonal copies of $A_a$. By power-sum uniqueness from $k\ge 2$,
+    $\Tr((O\cdot A)_a)=m\Tr(A_a)$, which is the $a$-th coefficient of the $N=1$
+    vector identity $O^{(1)}\ket{V^{(1)}(A)}=m\ket{V^{(1)}(A)}$. For~(2),
+    comparing the traces $\Tr(\E_{O\cdot A,A}^k)=m\Tr(\E_A^k)$ for all $k\ge 2$
+    against $m$ block-diagonal copies of $\E_A$ and applying power-sum
+    multiplicity equality at any nonzero eigenvalue $z$ shows that the
+    characteristic-polynomial root multiplicity of $z$ multiplies by $m$.
+    For~(3), comparing $\Tr(\E_{O\cdot A,A}^k)=c\Tr(\E_A^k)$ for all $k\ge 2$
+    via Vandermonde separation of the distinct nonzero eigenvalues of
+    $\E_{O\cdot A,A}$ and $\E_A$ gives
+    $\operatorname{mult}_1(\E_{O\cdot A,A})=c\cdot\operatorname{mult}_1(\E_A)=c$,
+    forcing $c\in\N$.
 \end{proof}
 
 \begin{lemma}[Regauged convergence of semisimple fixed-point bases]
@@ -1328,18 +1330,27 @@ $N^c_{ab}$.
 
 \begin{lemma}[Uniqueness and sequence stability of single-block action $L$-symbols]
     \label{lem:mpo_cap_fusion_sequence_stability}
-    \lean{MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_of_isNormal_exact_decompositions,
+    \lean{MPSTensor.MPOSymmetry.regauge_singleBlock_isBiorthogonal,
+        MPSTensor.MPOSymmetry.fixedPoint_of_exact_action,
+        MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_of_isNormal_exact_decompositions,
         MPSTensor.MPOSymmetry.eventually_exists_regauged_actionLMatrix_tendsto_of_tendsto_unital}
     \leanok
     \uses{def:mpo_cap_single_block_l_symbols,lem:mpo_cap_fusion_eigenvalue_multiplicity,lem:mpo_cap_fusion_semisimple_fixed_basis}
     Fix a fusing operator family $(O,V^F,W^F)$ with $\chi_a>0$ and multiplicities
     $N^c_{ab}$, and fix action multiplicities $m_a$.
     \begin{enumerate}
-        \item If $A$ is a normal tensor of bond dimension $D>0$ carrying two
-              exact biorthogonal action decompositions $(V^A,W^A)$ and
+        \item Multiplicity-gauge regauging by $G\in\prod_a\GL_{m_a}(\C)$ preserves
+              exact single-block biorthogonal action decompositions, and if $A$ is
+              a normal tensor of bond dimension $D>0$ carrying two exact
+              biorthogonal action decompositions $(V^A,W^A)$ and
               $(\widetilde V^A,\widetilde W^A)$ of multiplicity $m$, then
               $L(W^F,V^A,W^A)\sim_{\GL} L(W^F,\widetilde V^A,\widetilde W^A)$.
-        \item Let $A$ be a normal tensor of bond dimension $D>0$ with exact
+        \item For any unital tensor $C$ with trace-one stationary adjoint
+              density $\rho$ and exact single-block action decomposition $(V,W)$,
+              the synthesis maps $W_{a,\mu}$ and density-weighted analysis maps
+              $\rho V_{a,\mu}$ form biorthogonal right and left fixed points of
+              $\E_{O_a\cdot C,C}$ and $\E_{O_a\cdot C,C}^\dagger$. Consequently,
+              let $A$ be a normal tensor of bond dimension $D>0$ with exact
               action maps $(V^A,W^A)$, and let $C_n\to b$ be a convergent
               sequence of unital normal tensors of fixed bond dimension $k>0$
               with exact action maps $(V_n,W_n)$ and stationary faithful
@@ -1360,27 +1371,46 @@ $N^c_{ab}$.
 \begin{proof}
     \leanok
     \uses{def:mpo_cap_single_block_l_symbols,lem:mpo_cap_fusion_eigenvalue_multiplicity,lem:mpo_cap_fusion_semisimple_fixed_basis}
-    For~(1), normality of $A$ implies that the left action maps $V^A_{a,i}$ and
-    $\widetilde V^A_{a,i}$ are two bases of the $m_a$-dimensional fixed-point
-    space of the mixed transfer operator $\E_{A,O_a\cdot A}$ (identified with
-    intertwiners $A^p X=X(O_a\cdot A)^p$), so they differ by a unique
-    $G_a\in\GL_{m_a}(\C)$ and the biorthogonal synthesis maps transform by
-    $G_a^{-1}$; equivariance in Definition~\ref{def:mpo_cap_single_block_l_symbols}
-    gives $L(W^F,V^A,W^A)=G\cdot L(W^F,\widetilde V^A,\widetilde W^A)$.
-    For~(2), since $C_n$ is unital and normal with stationary density
-    $\sigma_n\to\tau$, the left and right fixed-point spaces of the mixed
-    transfer operators $\E_{C_n,O_a\cdot C_n}$ have semisimple eigenvalue $1$
-    of constant multiplicity $m_a$ by
-    Lemma~\ref{lem:mpo_cap_fusion_eigenvalue_multiplicity}(2). Pushing forward
-    the exact action maps of $A$ along the gauge-phase equivalence with
-    $C_{\mathrm{supp}}$ and extending across the stationary support projection
-    $KK^\dagger$ produces a fixed-point basis of $\E_{b,O_a\cdot b}$ whose
-    left--right pairing with the dual fixed-point basis is the identity on
-    $\C^D$. Applying
-    Lemma~\ref{lem:mpo_cap_fusion_semisimple_fixed_basis}(1)--(2) yields
-    regauged action maps $G_n\cdot V_n$ and $G_n^{-1}\cdot W_n$ converging
-    entrywise to the extended limiting action maps of $b$, and continuity of
-    the trace formula for $L(W^F,\cdot,\cdot)$ gives
+    For~(1), single-block regauging specializes the multi-block gauge action on
+    biorthogonal decompositions. For a normal tensor $A$, intertwining
+    relations on long words force the two decompositions $(V^A,W^A)$ and
+    $(\widetilde V^A,\widetilde W^A)$ to differ by invertible multiplicity
+    matrices $G_a\in\GL_{m_a}(\C)$, and equivariance in
+    Definition~\ref{def:mpo_cap_single_block_l_symbols} gives
+    $L(W^F,V^A,W^A)=G\cdot L(W^F,\widetilde V^A,\widetilde W^A)$.
+    For~(2), direct substitution using unitality of $C$, $\E_C^\dagger(\rho)=\rho$,
+    $\Tr(\rho)=1$, and biorthogonality verifies that $W_{a,\mu}$ is fixed by
+    $\E_{O_a\cdot C,C}$, $\rho V_{a,\mu}$ is fixed by $\E_{O_a\cdot C,C}^\dagger$,
+    and $\Tr((\rho V_{a,\mu})W_{a,\nu})=\delta_{\mu\nu}$. Along the convergent
+    sequence $C_n\to b$, Lemma~\ref{lem:mpo_cap_fusion_eigenvalue_multiplicity}(2)
+    gives constant semisimple multiplicity $m_a$ at eigenvalue $1$ for
+    $\E_{O_a\cdot C_n,C_n}$ and $\E_{O_a\cdot b,b}$. Transporting the exact
+    action maps of $A$ to $C_{\mathrm{supp}}$ via the gauge-phase equivalence
+    and lifting the density-weighted analysis maps to
+    $L^{\mathrm{supp}}_{a,\mu}=K\tau_C V^C_{a,\mu}(\Id_{\chi_a}\otimes K^\dagger)$
+    (where $\tau_C=K^\dagger\tau K>0$) yields a fixed-point basis of
+    $\E_{O_a\cdot b,b}^\dagger$ paired with a dual fixed-point basis
+    $w_{0,a,\nu}$ of $\E_{O_a\cdot b,b}$ from
+    Lemma~\ref{lem:mpo_cap_fusion_semisimple_fixed_basis}(3). Applying
+    Lemma~\ref{lem:mpo_cap_fusion_semisimple_fixed_basis}(1)--(2) then produces
+    regauging matrices $G_n\in\prod_a\GL_{m_a}(\C)$ such that the regauged
+    synthesis maps $\widehat W_{n,a,\nu}\to w_{0,a,\nu}$ and density-weighted
+    analysis maps $\sigma_n\widehat V_{n,a,\mu}\to L^{\mathrm{supp}}_{a,\mu}$
+    converge entrywise (without inverting $\tau$, which may lose rank). Passing
+    to the limit in
+    $(\sigma_n\widehat V_{n,a,\mu})(O_a\cdot C_n)^u\widehat W_{n,a,\nu}
+        =\delta_{\mu\nu}\sigma_n C_n^u$ and left-multiplying by
+    $\tau_C^{-1}K^\dagger$ yields the compressed word identity
+    $V^C_{a,\mu}(O_a\cdot C_{\mathrm{supp}})^u(\Id_{\chi_a}\otimes K^\dagger)
+        w_{0,a,\nu}=\delta_{\mu\nu}C_{\mathrm{supp}}^u K^\dagger$ for every
+    nonempty word $u$. Choosing a word $w$ of $C_{\mathrm{supp}}$ with a
+    nonzero matrix entry $(r_0,c_0)$ and sandwiching the sequential
+    biorthogonal resolution of $(O_{a_0}O_{b_0}\cdot C_n)^w$ between
+    $S^{\mathrm{seq},C}(\Id\otimes K^\dagger)$ and the regauged sequential and
+    fusion synthesis maps followed by $K$ gives an exact linear system
+    $Y_n=M_n(G_n\cdot L_n)$ in which $M_n\to\Id$ and
+    $Y_n\to L(W^F,V^C,W^C)=L(W^F,V^A,W^A)$ entrywise. Hence $M_n$ is eventually
+    invertible and $G_n\cdot L_n=M_n^{-1}Y_n\to L(W^F,V^A,W^A)$, proving
     (\ref{eq:mpo_cap_fusion_l_seq_limit}).
 \end{proof}
 
