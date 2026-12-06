@@ -499,7 +499,7 @@ private theorem actualCharge_energyError_nonneg
   · refine Finset.sum_nonneg fun j _ ↦ mul_nonneg (T.weight_nonneg j) ?_
     refine MeasureTheory.integral_nonneg fun u ↦ mul_nonneg
       (Real.sinhRatioDensity_pos ⟨by norm_num, by norm_num⟩ u).le ?_
-    exact ReplicaTransport.realCoherentIntegral_nonneg _
+    exact TensorPower.realCoherentIntegral_nonneg _
       (D.posSemidef_state hadm ha2 hcomm pre p j u)
       (fun _ ↦ rpow_one_div_eight_nonneg _)
 

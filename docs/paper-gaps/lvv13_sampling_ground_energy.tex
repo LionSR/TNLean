@@ -239,53 +239,53 @@ extensions are now formalized in
     $0,\ldots,2r$, bonds by $0,\ldots,2r-1$ (so even bond $2j$ and odd bond
     $2j+1$ match $H_{2j+1}$ and $H_{2j+2}$ in~(\ref{eq:lvv_sampling_chain})),
     and the identity padding letter by the even label $2r$, the module defines
-    the diagonal interaction (\leanid{counterexampleInteraction}) and proves
+    the diagonal interaction (\leanid{TNLean.MPS.AreaLaw.counterexampleInteraction}) and proves
     $0\le H_i\le (7/8)I\le I$, pairwise commutation, minimum eigenvalue $0$ for
     every $H_i$, the total Hamiltonian~(\ref{eq:lvv_sampling_hamiltonian}),
     unique ground vector $\Gamma=|0\rangle^{\otimes(2r+1)}$ at energy
     $\varepsilon_0=r/2$, and exact spectral gap $\Delta=1/8$ attained by
-    flipping site $0$ (\leanid{counterexampleInteraction_term_posSemidef},
-    \leanid{counterexampleInteraction_term_le_seven_eighths},
-    \leanid{counterexampleInteraction_term_commute},
-    \leanid{minEigenvalue_counterexampleInteraction_term},
-    \leanid{counterexampleInteraction_hamiltonian},
-    \leanid{groundSpace_counterexampleInteraction},
-    \leanid{isGapped_counterexampleInteraction},
-    \leanid{hasEigenvalue_counterexampleInteraction_firstExcited},
-    \leanid{not_isGapped_counterexampleInteraction_of_lt}). For any word $w$ of
+    flipping site $0$ (\leanid{TNLean.MPS.AreaLaw.counterexampleInteraction_term_posSemidef},
+    \leanid{TNLean.MPS.AreaLaw.counterexampleInteraction_term_le_seven_eighths},
+    \leanid{TNLean.MPS.AreaLaw.counterexampleInteraction_term_commute},
+    \leanid{TNLean.MPS.AreaLaw.minEigenvalue_counterexampleInteraction_term},
+    \leanid{TNLean.MPS.AreaLaw.counterexampleInteraction_hamiltonian},
+    \leanid{TNLean.MPS.AreaLaw.groundSpace_counterexampleInteraction},
+    \leanid{TNLean.MPS.AreaLaw.isGapped_counterexampleInteraction},
+    \leanid{TNLean.MPS.AreaLaw.hasEigenvalue_counterexampleInteraction_firstExcited},
+    \leanid{TNLean.MPS.AreaLaw.not_isGapped_counterexampleInteraction_of_lt}). For any word $w$ of
     length $m$, it proves the ground-state word eigenvalue
     $Z(w)=C^m 2^{-B(w)}$ with odd-letter count $B(w)$, the moments
     $\mathbb E[Z]=1$ and $\mathbb E[\sqrt{Z}]=\alpha_p^m$, and the uniform decay
     bound $\alpha_p^2\le 95/96$
-    (\leanid{toEuclideanLin_scaledBondComplementWord_counterexampleGroundVector},
-    \leanid{integral_counterexampleWordEigenvalue},
-    \leanid{integral_sqrt_counterexampleWordEigenvalue},
-    \leanid{counterexampleDecayFactor_sq_eq},
-    \leanid{counterexampleDecayFactor_sq_le}). Subadditivity of the square root
+    (\leanid{TNLean.MPS.AreaLaw.toEuclideanLin_scaledBondComplementWord_counterexampleGroundVector},
+    \leanid{TNLean.MPS.AreaLaw.integral_counterexampleWordEigenvalue},
+    \leanid{TNLean.MPS.AreaLaw.integral_sqrt_counterexampleWordEigenvalue},
+    \leanid{TNLean.MPS.AreaLaw.counterexampleDecayFactor_sq_eq},
+    \leanid{TNLean.MPS.AreaLaw.counterexampleDecayFactor_sq_le}). Subadditivity of the square root
     and Markov's inequality establish~(\ref{eq:lvv_sampling_failure}) for every
     operator $A_0$ satisfying $\langle\Gamma,A_0\Gamma\rangle=1$---instantiated
     to both $A$ and $|\Gamma\rangle\langle\Gamma|$---and prove convergence to
     $0$ as $r\to\infty$ for every fixed polynomial bound on $\ell$ and linear
     power $m\ge c(2r+1)$ with $c>0$
-    (\leanid{measureReal_norm_sampledProjector_sub_le_counterexample},
-    \leanid{measureReal_norm_sampledProjector_sub_powerProjector_le_counterexample},
-    \leanid{measureReal_norm_sampledProjector_sub_groundProjection_le_counterexample},
-    \leanid{tendsto_measureReal_norm_sampledProjector_sub_counterexample_zero}).
+    (\leanid{TNLean.MPS.AreaLaw.measureReal_norm_sampledProjector_sub_le_counterexample},
+    \leanid{TNLean.MPS.AreaLaw.measureReal_norm_sampledProjector_sub_powerProjector_le_counterexample},
+    \leanid{TNLean.MPS.AreaLaw.measureReal_norm_sampledProjector_sub_groundProjection_le_counterexample},
+    \leanid{TNLean.MPS.AreaLaw.tendsto_measureReal_norm_sampledProjector_sub_counterexample_zero}).
 
     \item \emph{Single-family simultaneous approximation and all-cut rank.} Given
     $Q\ge 1$, set $m=\lceil((n-\varepsilon_0)/\Delta)\log Q\rceil$. The
     squared normalization estimate $C^{2m}\le n^2 Q^{2\varepsilon_0/\Delta}$ of
     (\ref{eq:lvv_sampling_energy_dependence})
-    (\leanid{powerNormalization_pow_two_mul_ceil_le}) yields an explicit
+    (\leanid{TNLean.MPS.AreaLaw.powerNormalization_pow_two_mul_ceil_le}) yields an explicit
     positive sample count
     $\ell=\lceil 10\,n^2 Q^{2\varepsilon_0/\Delta} Q^2\log(8q^n n^3)\rceil+1$
-    (\leanid{sampledProjectorEnergyWordCount}) retaining the factor
+    (\leanid{TNLean.MPS.AreaLaw.sampledProjectorEnergyWordCount}) retaining the factor
     $n^2 Q^{2\varepsilon_0/\Delta}$. Whenever every letter count in every word
     is strictly below an integer cap $u$, the sampled operator $K$ has operator
     Schmidt rank at most $\ell q^{2u}$ across every chain cut
-    (\leanid{operatorSchmidtRank_cutOperator_sampledProjector_le}). For any
+    (\leanid{TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_sampledProjector_le}). For any
     gapped positive-contraction chain with one-dimensional ground space,
-    \leanid{exists_sampledProjector_joint_groundLine} produces a single word
+    \leanid{TNLean.MPS.AreaLaw.exists_sampledProjector_joint_groundLine} produces a single word
     family achieving $\|K-A\|<1/Q$, strict letter multiplicity below
     $u=\lceil 2m/n+2\log(4\ell n^4)\rceil+1$, all-cut operator Schmidt rank at
     most $\ell q^{2u}$, and simultaneously
@@ -295,7 +295,7 @@ extensions are now formalized in
 
     \item \emph{Ground-line cut-factor selection.} For $0<\delta\le 1$, taking
     $Q=8/\delta$ and $D=q^{2u}$,
-    \leanid{exists_sampled_errorReduction_groundLine} selects a single word
+    \leanid{TNLean.MPS.AreaLaw.exists_sampled_errorReduction_groundLine} selects a single word
     family and, at every cut, at most $\ell D$ left and right cut factors with
     internal left-cut rank at most $D$ before quantifying over every unit vector
     $\Omega$ in the one-dimensional ground space and every $(s,b,1/2)$-viable

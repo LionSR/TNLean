@@ -213,7 +213,7 @@ private theorem nsmul_one_eq_zero_of_dvd {m L : ℕ} [NeZero m] (hdiv : m ∣ L)
   ext
   rw [val_nsmul_one, Fin.val_zero, Nat.mul_mod_right]
 
-private theorem posSemidef_sum_fin {ι : Type*} [Fintype ι] {n : Type*} [Fintype n] [DecidableEq n]
+private theorem posSemidef_sum_fin {ι : Type*} [Fintype ι] {n : Type*}
     (f : ι → Matrix n n ℂ) (hf : ∀ i, (f i).PosSemidef) :
     (∑ i, f i).PosSemidef := by
   classical
