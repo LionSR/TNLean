@@ -365,8 +365,15 @@ invariance along regauged-subsequence and continuous paths
                    & = \sum_{z} M_{a,z}^y\,M_{b,x}^z
                   \label{eq:mpo_cap_mb_nim_law}
               \end{align}
-              for all $a,b,x,y$. The maps $\iota$, $D_N$, $S$, $\widetilde D_N$,
-              and $Z\mapsto Z\otimes\mathbf 1$ are unital $*$-homomorphisms;
+              for all $a,b,x,y$. The maps $\iota$, $D_N$, $\widetilde D_N$,
+              and $Z\mapsto Z\otimes\mathbf 1$ are unital $*$-homomorphisms,
+              while the bilinear sequential pairing $S$ satisfies
+              $S(\mathbf 1,\mathbf 1)=\mathbf 1$,
+              $S(X_1 X_2,Y_1 Y_2)=S(X_1,Y_1)S(X_2,Y_2)$, and
+              $S(X,Y)^\dagger=S(X^\dagger,Y^\dagger)$ (and its extended
+              counterpart $\widetilde S$ satisfies
+              $\widetilde S(\mathbf 1,\mathbf 1)=\mathbf 1$ and
+              $\widetilde S(X_1 X_2,Y_1 Y_2)=\widetilde S(X_1,Y_1)\widetilde S(X_2,Y_2)$);
               for $G\in\prod_{a,x,y}\GL_{M_{a,x}^y}(\C)$,
               $(G\cdot L)^{ab}_{xy}=S(G,G)_{ab,xy}L^{ab}_{xy}D_N(G^{-1})_{ab,xy}$
               and $\widetilde{(G\cdot L)}_{bc,x}=\widetilde S(G,G)_{bc,x}\widetilde L_{bc,x}\widetilde D_N(\iota(G^{-1}))_{bc,x}$,
@@ -408,7 +415,8 @@ invariance along regauged-subsequence and continuous paths
     \uses{def:mpo_cap_multi_block_coprod,def:mpo_cap_multi_block_coupled_pentagon}
     Invertibility of $L^{ab}_{xy}$ identifies the dimensions of its row and
     column spaces, proving (\ref{eq:mpo_cap_mb_nim_law}). Entrywise comparison
-    yields the unital $*$-homomorphism laws, the matrix regauging formulas, and
+    yields the unital $*$-homomorphism and bilinear sequential-pairing
+    identities, the matrix regauging formulas, and
     the equivalence between (\ref{eq:mpo_cap_mb_coupled_pentagon}) and
     $L_{\mathrm L}^{abc,xy}\mathbf F^{abc,xy}=L_{\mathrm R}^{abc,xy}$.
     Assembling the tree compositions block-diagonally over $y\in\Fin{s}$ as
