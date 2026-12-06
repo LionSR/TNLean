@@ -1253,16 +1253,20 @@ $N^c_{ab}$.
         MPSTensor.MPOSymmetry.exists_dual_rightFixedBasis_of_leftFixedBasis}
     \leanok
     Let $T_n\to T$ be a convergent sequence of linear endomorphisms of a
-    finite-dimensional complex normed space $V$ such that eigenvalue $1$ is
-    semisimple for $T$ and every $T_n$ with common geometric multiplicity $m$,
-    and let $\{e_0,\dots,e_{m-1}\}$ and $\{e_{n,0},\dots,e_{n,m-1}\}$ be bases
-    of $\ker(T-\Id)$ and $\ker(T_n-\Id)$, respectively.
+    finite-dimensional complex normed space $V$ such that eigenvalue $1$ of $T$
+    has characteristic-polynomial root multiplicity $m$, and let
+    $w_0:\Fin{m}\to V$ and $\varphi_0:\Fin{m}\to V^*$ satisfy $T(w_{0,\mu})=w_{0,\mu}$,
+    $\varphi_{0,\mu}\circ T=\varphi_{0,\mu}$, and
+    $\varphi_{0,\mu}(w_{0,\nu})=\delta_{\mu\nu}$ for all $\mu,\nu\in\Fin{m}$.
     \begin{enumerate}
-        \item For all sufficiently large $n$ there exist invertible matrices
-              $G_n\in\GL_m(\C)$ such that
-              $\sum_{\nu} (G_n)_{\mu\nu} e_{n,\nu}\to e_\mu$ for every
+        \item For any sequence of linearly independent families
+              $w_n:\Fin{m}\to V$ of fixed vectors of $T_n$
+              ($T_n(w_{n,\nu})=w_{n,\nu}$), the pairing matrix
+              $(C_n)_{\mu\nu}=\varphi_{0,\mu}(w_{n,\nu})\in M_m(\C)$ is
+              eventually invertible and
+              $\sum_{\nu} (C_n^{-1})_{\nu\mu} w_{n,\nu}\to w_{0,\mu}$ for every
               $\mu\in\Fin{m}$; the same statement holds entrywise for
-              matrix-valued fixed-point bases.
+              matrix-valued endomorphisms $T_n\to T$ on $M_{p\times q}(\C)$.
         \item Whenever the bilinear pairing
               $(\ell,r)\mapsto\Tr(\ell r)$ is nondegenerate between an
               $m$-dimensional left fixed-point space and a right fixed-point
@@ -1272,19 +1276,22 @@ $N^c_{ab}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Write $P$ for the spectral projection of $T$ onto $\ker(T-\Id)$ along
-    $\ran(T-\Id)$. Since $1$ is semisimple of dimension $m$,
-    $V=\ker(T-\Id)\oplus\ran(T-\Id)$ and the restriction of $P$ to
-    $\ker(T_n-\Id)$ has a matrix representation $M_n$ in the given bases.
-    Passing to any normalized convergent subsequence of vectors in
-    $\ker(T_n-\Id)$ yields a nonzero limit in $\ker(T-\Id)$, which prevents
-    $\ker(T_n-\Id)\cap\ran(T-\Id)$ from being nontrivial for large $n$. Thus
-    $M_n$ is eventually invertible and $G_n=M_n^{-1}$ satisfies
-    $P(\sum_\nu (G_n)_{\mu\nu}e_{n,\nu})=e_\mu$, while the
-    $(\Id-P)$-component vanishes in the limit by boundedness of
-    $(T-\Id)^{-1}$ on $\ran(T-\Id)$. Entrywise convergence follows because all
-    norms on $M_{p\times q}(\C)$ are equivalent. Claim~(2) is obtained by
-    inverting the Gram matrix $(\Tr(\ell_\mu r_\nu))$ of any right basis.
+    Define the projection $P(x)=\sum_{\mu}\varphi_{0,\mu}(x)\,w_{0,\mu}$ and
+    the perturbed operator $S(L)=\Id-L+P$. Since $w_0$ is linearly independent
+    by biorthogonality and $\dim\ker_{\mathrm{gen}}(T-\Id)=m$, the span of
+    $w_0$ equals the generalized $1$-eigenspace of $T$, which implies
+    $\ker S(T)=\{0\}$ and hence $S(T)$ is invertible with $S(T)(w_{0,\mu})=w_{0,\mu}$.
+    Because $S(T_n)\to S(T)$ and the group of invertible operators is open with
+    continuous inversion, $S(T_n)$ is eventually invertible and
+    $S(T_n)^{-1}\to S(T)^{-1}$. Since $T_n(w_{n,\nu})=w_{n,\nu}$, one has
+    $S(T_n)(w_{n,\nu})=P(w_{n,\nu})=\sum_\mu (C_n)_{\mu\nu} w_{0,\mu}$.
+    Linear independence of $w_n$ together with injectivity of $S(T_n)$ forces
+    $C_n$ to be eventually invertible, and applying $S(T_n)^{-1}$ yields
+    $\sum_\nu (C_n^{-1})_{\nu\mu} w_{n,\nu}=S(T_n)^{-1}(w_{0,\mu})
+        \to S(T)^{-1}(w_{0,\mu})=w_{0,\mu}$. Entrywise convergence on
+    $M_{p\times q}(\C)$ follows by expanding $T_n$ in the standard matrix-unit
+    basis. Claim~(2) is obtained by inverting the Gram matrix
+    $(\Tr(\ell_\mu r_\nu))$ of any right basis.
 \end{proof}
 
 \begin{definition}[Single-block action $L$-symbols and $\GL$ gauge equivalence]
