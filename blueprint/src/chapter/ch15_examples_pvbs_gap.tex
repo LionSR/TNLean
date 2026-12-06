@@ -1708,17 +1708,26 @@ dichotomy.
     $\ell$ of the suffix costs $|q_a|^{2\ell}\le r^{2\ell}$. Summing over
     splits yields (\ref{eq:pvbs_multi_c3_dup}).
 
-    In a single-occupancy sector $\mathbf 1_S$, expanding
-    $\|P_{\mathcal V_{K,\ell+1}}v_S(c_0,c)\|^2$ over prefix subsets
-    $A\subseteq S$ separates bad splits (where a right-localized species lies in
-    the prefix $[0,K)$ or a left-localized species sits at the rightmost site
-    $K+\ell$, each damped by $O(r^{2\ell})$) from the unique dominant split
-    $A=S_{<}$ (all left-localized species in the prefix, all right-localized
-    species in the suffix). On the dominant split, the orthogonality condition
-    $\braket{\Psi_{K+\ell+1}(S)}{v_S(c_0,c)}=0$ together with the left-right
-    decoupling inequality (\ref{eq:pvbs_multi_union_decouple}) cancels the
-    leading term up to an error $O(C_{\mathrm{err}}(\vec q)\,r(\vec q)^{2\ell})$,
-    proving (\ref{eq:pvbs_multi_c3_single}).
+    In a single-occupancy sector $\mathbf 1_S$, partition $S=S_{>}\sqcup S_{<}$
+    into right-localized ($|q_a|>1$) and left-localized ($|q_a|<1$) species,
+    and expand $\|P_{\mathcal V_{K,\ell+1}}v_S(c_0,c)\|^2$ over suffix subsets
+    $B\subseteq S$ and rightmost-site occupations
+    $t\in\{\varnothing\}\cup S=I_{>}\sqcup I_{<}$ with
+    $I_{>}=\{\varnothing\}\cup S_{>}$ and $I_{<}=S_{<}$. Every bad-row split
+    ($S_{>}\not\subseteq B$, placing a right-localized species in $[0,K)$) and
+    every $I_{<}$-column term (placing a left-localized species at site
+    $K+\ell$) is damped by $O(r(\vec q)^{2\ell})$ relative to the diagonal
+    norm weights. On the remaining good splits $B=S_{>}\cup C$
+    ($C\subseteq S_{<}$) and $t\in I_{>}$, the left-right decoupling bound
+    (\ref{eq:pvbs_multi_union_decouple}) approximates each row weight by the
+    factored product $Z_\ell(C)\,p(S_{>},t)$ up to relative error
+    $O(C_{\mathrm{err}}(\vec q)\,r(\vec q)^\ell)$. Summing over all
+    $C\subseteq S_{<}$ reduces the leading contribution to a single linear
+    functional in $t\in I_{>}$ proportional to the $S_{>}$-profile, which
+    cancels against the orthogonality condition
+    $\braket{\Psi_{K+\ell+1}(S)}{v_S(c_0,c)}=0$ up to the bad-split,
+    $I_{<}$-column, and decoupling remainders, proving
+    (\ref{eq:pvbs_multi_c3_single}).
 
     Because both $P_{\mathcal V_{K,\ell+1}}$ and
     $P_{\mathcal U_{K+\ell}}-P_{\mathcal G_{K+\ell+1}}$ preserve every
