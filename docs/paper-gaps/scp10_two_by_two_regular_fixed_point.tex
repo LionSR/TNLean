@@ -6,7 +6,7 @@
 \input{command}
 \title{Two-by-two regular PEPS renormalization with the original tensor}
 \author{}
-\date{2026-12-02}
+\date{2026-12-06}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -174,26 +174,111 @@ restriction.\footnote{Ambient unitary declarations ($w,h\ge1$): dimension bounds
     untwisted ambient unitary capstone
     \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_untwisted}.}
 
-\section{Exact remaining scope}
-Both the coarse-period restriction ($w,h\ge 3$) and the ambient-space unitary
-extension restriction recorded in earlier revisions of this note have now been
-completely eliminated: both the geometric reblocking and the full ambient
-depth-1 blockwise unitary original-tensor fixed-point renormalization
-(\ref{eq:scp10_two_by_two_ambient_unnorm_fwd})--(\ref{eq:scp10_two_by_two_ambient_norm_inv})
-hold on the entire fine physical space $\C^{P^{(2w)(2h)}}$ for all positive
-coarse periods $w,h\ge 1$, including self-loop periods ($w=1$ or $h=1$) and
-parallel-bond periods ($w=2$ or $h=2$).
+\section{Open-boundary rectangles and twisted cylinders}
+The exact same translation-invariant local block unitary
+$U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ and surplus injection
+$\iota:G^4\hookrightarrow P^3$ extend the depth-1 ambient unitary
+renormalization from closed tori to open-boundary rectangles and
+periodic-horizontal / open-vertical cylinders for all $w,h\ge 1$.
 
-The theorem recorded here has identity bonds; its companion proves the
+On an open $(2w)\times(2h)$ rectangle ($w,h\ge 1$), the coarse $w\times h$
+rectangle carries $2wh-w-h$ interior bonds and $2(w+h)$ open boundary legs
+$B_{w,h}^{\mathrm{open}}$. Setting
+$R_{w,h}^{\mathrm{open}}(c)=(\sqrt{|G|c^3})^{wh}(\sqrt{|G|})^{2wh-w-h}>0$,
+the depth-1 blockwise unitary $U_{\mathrm{ren}}^{\mathrm{open}}$ constructed
+from $\bigotimes_v U_{\mathrm{loc}}$ maps every fine open-boundary state
+$\ket{\Psi_f^{\mathrm{open}}(\beta)}$ ($\beta:B_{w,h}^{\mathrm{open}}\to G^2$)
+and every coherent boundary superposition onto the coarse state tensored with
+an orthonormal family of $|G|^{2(w+h)}$ embedded ancilla states
+$\ket{\Omega^{\mathrm{open}}(\delta)}$ ($2wh-w-h$ interior Bell pairs plus
+$2(w+h)$ fixed boundary surplus states labelled by the globally
+$G$-invariant differences $\delta_e=\beta_{e,1}^{-1}\beta_{e,2}$):
+\begin{align}
+    U_{\mathrm{ren}}^{\mathrm{open}}\ket{\Psi_f^{\mathrm{open}}(\beta)}
+        & = R_{w,h}^{\mathrm{open}}(c)\,\ket{\Psi_c^{\mathrm{open}}(\beta_1)}
+            \otimes\ket{\Omega^{\mathrm{open}}(\delta)},
+        \label{eq:scp10_two_by_two_open_rect_fwd}\\
+    U_{\mathrm{ren}}^{\mathrm{open}}\bigl(\operatorname{Im}\Psi_f^{\mathrm{open}}\bigr)
+        & = \operatorname{Im}\Psi_c^{\mathrm{open}}
+            \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{open}},
+        \label{eq:scp10_two_by_two_open_rect_subspace}
+\end{align}
+giving the exact factorization
+$|G|^{4(w+h)-1}=|G|^{2(w+h)-1}\cdot|G|^{2(w+h)}$ together with inverse and
+unit-normalized identities and an induced Hilbert-space unitary isomorphism on
+the full boundary-to-bulk physical images.
+
+On a periodic-horizontal / open-vertical $(2w)\times(2h)$ cylinder ($w,h\ge 1$)
+carrying $2wh-w$ interior bonds, $2w$ open top/bottom boundary legs
+$B_w^{\mathrm{cyl}}$, and an arbitrary horizontal seam flux twist $g\in G$
+(specializing at $g=1$ to the untwisted cylinder), the exact same
+$U_{\mathrm{loc}}$ and $\iota$ produce a twist-independent depth-1 ambient
+unitary $U_{\mathrm{ren}}^{\mathrm{cyl}}$, positive scale
+$R_{w,h}^{\mathrm{cyl}}(c)=(\sqrt{|G|c^3})^{wh}(\sqrt{|G|})^{2wh-w}>0$, and
+orthonormal $|G|^{2w}$-dimensional ancilla subspace
+$\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}
+=\operatorname{span}\{\ket{\Omega^{\mathrm{cyl}}(\delta)}\}$ such that for
+every $g\in G$ and every fine boundary configuration
+$\beta:B_w^{\mathrm{cyl}}\to G^2$,
+\begin{align}
+    U_{\mathrm{ren}}^{\mathrm{cyl}}\ket{\Psi_f^{\mathrm{cyl}}(g,\beta)}
+        & = R_{w,h}^{\mathrm{cyl}}(c)\,\ket{\Psi_c^{\mathrm{cyl}}(g,\beta_1)}
+            \otimes\ket{\Omega^{\mathrm{cyl}}(\delta)},
+        \label{eq:scp10_two_by_two_cyl_fwd}\\
+    U_{\mathrm{ren}}^{\mathrm{cyl}}\bigl(\operatorname{Im}\Psi_f^{\mathrm{cyl}}(g)\bigr)
+        & = \operatorname{Im}\Psi_c^{\mathrm{cyl}}(g)
+            \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}},
+        \label{eq:scp10_two_by_two_cyl_subspace}
+\end{align}
+realizing
+$\dim\operatorname{Im}(\Psi_f^{\mathrm{cyl}}(g))
+=\dim\operatorname{Im}(\Psi_c^{\mathrm{cyl}}(g))\cdot|G|^{2w}$
+with exact non-abelian centralizer dimension
+$\dim\operatorname{Im}(\Psi_c^{\mathrm{cyl}}(g))\cdot|Z_G(g)|=|G|^{2w}$
+(specializing at $g=1$ to
+$|G|^{4w-1}=|G|^{2w-1}\cdot|G|^{2w}$).\footnote{Open-rectangle and
+    twisted-cylinder ambient unitary declarations ($w,h\ge 1$): open-rectangle
+    state renormalization and image dimension
+    \leanid{TNLean.PEPS.orthonormal_openRectEmbeddedAncillaState},
+    \leanid{TNLean.PEPS.openRectTwoByTwoRenormUnitary_state},
+    \leanid{TNLean.PEPS.finrank_openRectBoundaryImage}, and capstone
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoOpenRectAmbientUnitary_subspace};
+    cylinder state renormalization, centralizer dimension law, and capstone
+    \leanid{TNLean.PEPS.orthonormal_cylEmbeddedAncillaState},
+    \leanid{TNLean.PEPS.cylTwoByTwoRenormUnitary_state},
+    \leanid{TNLean.PEPS.finrank_cylBoundaryImage_mul_centralizer},
+    \leanid{TNLean.PEPS.finrank_cylBoundaryImage_one}, and
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoCylinderAmbientUnitary}.}
+
+\section{Exact remaining scope}
+The coarse-period restriction ($w,h\ge 3$), the ambient-space unitary extension
+restriction, and the open-boundary rectangle and twisted-cylinder
+boundary-condition restriction recorded in earlier revisions of this note have
+all been completely eliminated: the full ambient depth-1 blockwise unitary
+original-tensor fixed-point renormalization holds on the entire fine physical
+space for all $w,h\ge 1$ on periodic tori
+(\ref{eq:scp10_two_by_two_ambient_unnorm_fwd})--(\ref{eq:scp10_two_by_two_ambient_norm_inv}),
+open rectangles
+(\ref{eq:scp10_two_by_two_open_rect_fwd})--(\ref{eq:scp10_two_by_two_open_rect_subspace}),
+and untwisted or horizontally twisted cylinders
+(\ref{eq:scp10_two_by_two_cyl_fwd})--(\ref{eq:scp10_two_by_two_cyl_subspace}),
+including period~$1$ and period~$2$.
+
+The torus theorem recorded here has identity bonds; its companion proves the
 corresponding uniform all-period ($w,h\ge 1$) ambient unitary map for all
-native closures and coherent linear combinations, together with exact parent
-ground-space and orthogonal projector conjugation for all $w,h\ge 2$.\footnote{Companion
-    uniform closure and parent-ground-space note:
+native torus closures and coherent linear combinations, together with exact
+parent ground-space and orthogonal projector conjugation for all $w,h\ge 2$ and
+full twisted-cylinder boundary-image factorization for all
+$w,h\ge 1$.\footnote{Companion uniform closure and parent-ground-space note:
     \path{scp10_twisted_two_by_two_regular_fixed_point.tex}, formalized in
     \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_twisted}
     (all $w,h\ge 1$),
     \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_parentGroundSpace}
     (all $w,h\ge 2$),
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoOpenRectAmbientUnitary_subspace}
+    (all $w,h\ge 1$),
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoCylinderAmbientUnitary}
+    (all $w,h\ge 1$),
     \leanid{TNLean.PEPS.exists_regularTwoByTwoMultigraphTwistedTensorIsometry}
     (all $w,h\ge 1$), and
     \leanid{TNLean.PEPS.exists_regularTwoByTwoTwistedTensorIsometry}
@@ -201,8 +286,6 @@ ground-space and orthogonal projector conjugation for all $w,h\ge 2$.\footnote{C
 The remaining scope restrictions relative to the unrestricted formulation of
 \cite[Observation~6.6]{Schuch2010PEPS} keep this note open:
 \begin{itemize}
-    \item open or other non-periodic boundary conditions remain outside this
-          torus statement;
     \item nonregular representations and approximate renormalization schemes
           remain outside scope; and
     \item the same-original-tensor fixed-point identity assumes one

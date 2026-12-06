@@ -7,7 +7,7 @@
 \input{command}
 \title{Uniform native-closure regular PEPS renormalization}
 \author{}
-\date{2026-12-02}
+\date{2026-12-06}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -214,25 +214,117 @@ and the commuting-closure ground-state criterion $g_0h_0=h_0g_0$.\footnote{Ambie
     and
     \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_plaquetteProjectorGroundSpace}.}
 
+\section{Open-boundary rectangles and twisted cylinders}
+The exact same translation-invariant local block unitary
+$U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ and surplus injection
+$\iota:G^4\hookrightarrow P^3$ also realize exact depth-1 ambient unitary
+renormalization for open-boundary $(2w)\times(2h)$ rectangles and
+periodic-horizontal / open-vertical $(2w)\times(2h)$ twisted cylinders across
+all $w,h\ge 1$.
+
+On an open $(2w)\times(2h)$ rectangle ($w,h\ge 1$), the coarse $w\times h$
+network carries $2wh-w-h$ interior bonds and $2(w+h)$ open boundary legs
+$B_{w,h}^{\mathrm{open}}$. With positive scale
+$R_{w,h}^{\mathrm{open}}(c)=(\sqrt{|G|c^3})^{wh}(\sqrt{|G|})^{2wh-w-h}>0$,
+the depth-1 ambient unitary $U_{\mathrm{ren}}^{\mathrm{open}}$ formed from
+$\bigotimes_v U_{\mathrm{loc}}$ and the $|G|^{2(w+h)}$ orthonormal embedded
+ancilla states $\ket{\Omega^{\mathrm{open}}(\delta)}$ ($2wh-w-h$ interior Bell
+pairs and $2(w+h)$ boundary surplus basis states with globally $G$-invariant
+$\delta_e=\beta_{e,1}^{-1}\beta_{e,2}$) map every fine open-boundary state
+$\ket{\Psi_f^{\mathrm{open}}(\beta)}$ (forward, inverse, normalized, and
+arbitrary coherent boundary superpositions) and the full boundary-to-bulk
+physical image isometrically onto the tensored coarse-and-ancilla subspace:
+\begin{align}
+    U_{\mathrm{ren}}^{\mathrm{open}}\ket{\Psi_f^{\mathrm{open}}(\beta)}
+        & = R_{w,h}^{\mathrm{open}}(c)\,\ket{\Psi_c^{\mathrm{open}}(\beta_1)}
+            \otimes\ket{\Omega^{\mathrm{open}}(\delta)},
+        \label{eq:scp10_twisted_open_rect_fwd}\\
+    U_{\mathrm{ren}}^{\mathrm{open}}\bigl(\operatorname{Im}\Psi_f^{\mathrm{open}}\bigr)
+        & = \operatorname{Im}\Psi_c^{\mathrm{open}}
+            \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{open}},
+        \qquad
+        |G|^{4(w+h)-1} = |G|^{2(w+h)-1}\cdot|G|^{2(w+h)}.
+        \label{eq:scp10_twisted_open_rect_subspace}
+\end{align}
+
+On a periodic-horizontal / open-vertical $(2w)\times(2h)$ cylinder ($w,h\ge 1$)
+with $2wh-w$ interior bonds, $2w$ open top/bottom boundary legs
+$B_w^{\mathrm{cyl}}$, and an arbitrary horizontal seam flux twist $g\in G$,
+the exact same $U_{\mathrm{loc}}$ and $\iota$ yield a twist-independent depth-1
+ambient unitary $U_{\mathrm{ren}}^{\mathrm{cyl}}$, positive scale
+$R_{w,h}^{\mathrm{cyl}}(c)=(\sqrt{|G|c^3})^{wh}(\sqrt{|G|})^{2wh-w}>0$, and
+twist-independent orthonormal $|G|^{2w}$-dimensional ancilla subspace
+$\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}
+=\operatorname{span}\{\ket{\Omega^{\mathrm{cyl}}(\delta)}\}$. For every
+$g\in G$ and every fine boundary configuration
+$\beta:B_w^{\mathrm{cyl}}\to G^2$, the fine and coarse twisted-cylinder states
+are nonzero, satisfy forward, inverse, unit-normalized, and coherent-superposition
+renormalization preserving $g$, and induce an isometric subspace factorization:
+\begin{align}
+    U_{\mathrm{ren}}^{\mathrm{cyl}}\ket{\Psi_f^{\mathrm{cyl}}(g,\beta)}
+        & = R_{w,h}^{\mathrm{cyl}}(c)\,\ket{\Psi_c^{\mathrm{cyl}}(g,\beta_1)}
+            \otimes\ket{\Omega^{\mathrm{cyl}}(\delta)},
+        \label{eq:scp10_twisted_cyl_fwd}\\
+    U_{\mathrm{ren}}^{\mathrm{cyl}}\bigl(\operatorname{Im}\Psi_f^{\mathrm{cyl}}(g)\bigr)
+        & = \operatorname{Im}\Psi_c^{\mathrm{cyl}}(g)
+            \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}},
+        \qquad
+        \dim\operatorname{Im}\bigl(\Psi_f^{\mathrm{cyl}}(g)\bigr)
+        = \dim\operatorname{Im}\bigl(\Psi_c^{\mathrm{cyl}}(g)\bigr)\cdot|G|^{2w}.
+        \label{eq:scp10_twisted_cyl_subspace}
+\end{align}
+For a general (possibly non-abelian) finite group $G$, interior-bond Gram
+compatibility across the horizontal seam reduces the residual global boundary
+translation symmetry from $G$ to the centralizer
+$Z_G(g)=\{k\in G:gk=kg\}$, yielding the exact non-abelian dimension laws
+\begin{align}
+    \dim\operatorname{Im}\bigl(\Psi_c^{\mathrm{cyl}}(g)\bigr)\cdot|Z_G(g)|
+        & = |G|^{2w},
+        &
+    \dim\operatorname{Im}\bigl(\Psi_f^{\mathrm{cyl}}(g)\bigr)\cdot|Z_G(g)|
+        & = |G|^{4w},
+        \label{eq:scp10_twisted_cyl_centralizer}
+\end{align}
+which specialize at $g=1$ to $|G|^{2w-1}$ and $|G|^{4w-1}$ while maintaining
+the exact renormalization factor $|G|^{2w}$ in
+(\ref{eq:scp10_twisted_cyl_subspace}) for every $g\in G$ and all
+$w,h\ge 1$.\footnote{Open-rectangle and twisted-cylinder declarations
+    ($w,h\ge 1$): reusable open four-valent network engine
+    \leanid{TNLean.PEPS.finrank_physicalSubspaceProduct},
+    \leanid{TNLean.PEPS.openNetEmbeddedAncilla_inner},
+    \leanid{TNLean.PEPS.openNetRenormUnitary_blocked}, and
+    \leanid{TNLean.PEPS.openNet_subgroup_gram_dim}; open-rectangle
+    renormalization and subspace capstone
+    \leanid{TNLean.PEPS.orthonormal_openRectEmbeddedAncillaState},
+    \leanid{TNLean.PEPS.openRectTwoByTwoRenormUnitary_state},
+    \leanid{TNLean.PEPS.finrank_openRectBoundaryImage}, and
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoOpenRectAmbientUnitary_subspace};
+    and twisted-cylinder renormalization, non-abelian centralizer dimension,
+    and capstone
+    \leanid{TNLean.PEPS.orthonormal_cylEmbeddedAncillaState},
+    \leanid{TNLean.PEPS.cylTwoByTwoRenormUnitary_state},
+    \leanid{TNLean.PEPS.finrank_cylBoundaryImage_mul_centralizer},
+    \leanid{TNLean.PEPS.finrank_cylBoundaryImage_one}, and
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoCylinderAmbientUnitary}.}
+
 \section{Remaining restrictions}
-Both this note's earlier coarse-period restriction ($w,h\ge 3$) and its
-earlier ambient-space unitary extension restriction have now been
-\emph{completely eliminated}: the uniform twisted and coherent-superposition
-original-tensor renormalization holds via a full depth-1 ambient physical
-unitary on $\C^{P^{(2w)(2h)}}$ for all positive coarse periods $w,h\ge 1$
-(including self-loop periods $w=1$ or $h=1$ and parallel-bond periods $w=2$ or
-$h=2$), and exact ground-space, conjugated-kernel, and ground-space projector
+This note's earlier coarse-period restriction ($w,h\ge 3$), its ambient-space
+unitary extension restriction, and its open-boundary rectangle and
+twisted-cylinder boundary-condition restriction have all been \emph{completely
+eliminated}: uniform twisted and coherent-superposition original-tensor
+renormalization holds via a full depth-1 ambient physical unitary on the entire
+fine physical space for all $w,h\ge 1$ on periodic tori, open rectangles
+(\ref{eq:scp10_twisted_open_rect_fwd})--(\ref{eq:scp10_twisted_open_rect_subspace}),
+and horizontally twisted cylinders
+(\ref{eq:scp10_twisted_cyl_fwd})--(\ref{eq:scp10_twisted_cyl_centralizer}),
+and exact parent ground-space, conjugated-kernel, and ground-space projector
 conjugation (\ref{eq:scp10_twisted_ambient_gs})--(\ref{eq:scp10_twisted_ambient_proj})
-hold for all $w,h\ge 2$. Together with the removal of the identity-closure and
-ambient-unitary restrictions from
-\path{scp10_two_by_two_regular_fixed_point.tex}, the full periodic
-regular-representation fixed point is proved across every torus size.
+hold on tori for all $w,h\ge 2$.
 
 The following qualifications to the unrestricted formulation of
 \cite[Observation~6.6]{Schuch2010PEPS} remain outside this theorem and keep
 this note open:
 \begin{itemize}
-    \item open or other non-periodic boundary conditions are not covered;
     \item nonregular virtual representations and approximate renormalization
           schemes remain outside scope; and
     \item full excited-spectrum parent-Hamiltonian operator equality
