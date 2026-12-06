@@ -2475,12 +2475,14 @@ multiplicities (Theorem~\ref{thm:mpo_cap_unconditional_fusion_classification})~\
               $L\in\mathcal P(F,m)$ with inverse $K$ and every $X\in\mathcal A$,
               with no normalization assumptions on $F$ or $L$,
               \begin{align}
-                  \Delta_{L,K}(X)_{ec}
-                   & = X_e(0,0)\,X_c, &
-                  \Delta_{L,K}(X)_{ae}
-                   & = X_a\,X_e(0,0).
+                  \Delta_{L,K}(X)_{ec}\bigl((0,i_e,k),(0,i_e,k')\bigr)
+                   & = (X_c)_{k,k'}, &
+                  \Delta_{L,K}(X)_{ae}\bigl((0,i,i_e),(0,i',i_e)\bigr)
+                   & = (X_a)_{i,i'}
                   \label{eq:mpo_cap_coprod_counit}
               \end{align}
+              for the unique index $i_e\in\Fin{m_e}$ and all $k,k'\in\Fin{m_c}$,
+              $i,i'\in\Fin{m_a}$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -2514,8 +2516,7 @@ multiplicities (Theorem~\ref{thm:mpo_cap_unconditional_fusion_classification})~\
     Multiplying by $K^{ec}$ gives $L^{ec}=\lambda_c\Id_{m_c}$ with
     $\lambda_c=L^{ee}_{00}(F^{eec}_c)_{00}\ne 0$ and
     $K^{ec}=\lambda_c^{-1}\Id_{m_c}$, so $\lambda_c$ cancels in
-    $\Delta_{L,K}(X)_{ec}=L^{ec}X_c K^{ec}=X_c$ (with the $1\times 1$ factor
-    $X_e(0,0)$ absorbed in the Kronecker identification); the right counit
+    $\Delta_{L,K}(X)_{ec}=L^{ec}X_c K^{ec}=X_c$ entrywise; the right counit
     follows identically from $(a,e,e)$.
 \end{proof}
 
