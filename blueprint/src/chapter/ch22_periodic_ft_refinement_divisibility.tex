@@ -1571,7 +1571,8 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 
 \begin{proof}\leanok
     \uses{lem:periodic_single_block_subspace_product_expansion,lem:periodic_block_lifting_word_span,lem:periodic_qutrit_irreducible_word_span,thm:periodic_choi_rank_kraus_span}
-    For~(1), induct on $r$. For $r=0$ the ambient algebra is subsingleton. For
+    For~(1), induct on $r$. For $r=0$ the empty product is the zero algebra, so
+    the inequality is immediate. For
     $r+1$ blocks, let $\pi_0$ project onto block~$0$, let $\pi_{\mathrm{tail}}$
     project onto the remaining $r$ blocks, and set $T=SK+KS$,
     $K_0=K\cap\ker\pi_0$, and $T_0=T\cap\ker\pi_0$. Because $\pi_0$ is an
