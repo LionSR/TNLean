@@ -535,21 +535,32 @@ out.
   theorem is applied to the blocked tensor, through
   `Kraus.isNBlkInjective_iff_isInjective_block`.
 
-#### `MPSChainTensor.IsInjective` and `MPSChainTensor.IsWindowInjective`
+#### `MPSChainTensor.IsInjective`, `MPSChainTensor.IsWindowInjective`, and `VaryingChainTensor.IsWindowInjective`
 
 - **Declarations:** `MPSChainTensor.IsInjective A` in
-  `TNLean/MPS/Tensor/Chain/Defs.lean`, and `MPSChainTensor.IsWindowInjective A L` in
-  `TNLean/PEPS/Injectivity/Region/CycleMPSChainArc.lean`.
+  `TNLean/MPS/Tensor/Chain/Defs.lean`, `MPSChainTensor.IsWindowInjective A L` in
+  `TNLean/PEPS/Injectivity/Region/CycleMPSChainArc.lean`, and
+  `VaryingChainTensor.IsWindowInjective A L` in
+  `TNLean/PEPS/FundamentalTheorem/Cycle/VaryingChainOverlapWindow.lean`.
 - **Meaning:** the first requires one-site `Kraus.IsInjective` at every site
   of a non-translation-invariant chain. The second requires every cyclic window
-  of length `L` to have full arc-product span.
+  of length `L` of a uniform-dimension chain to have full arc-product span. The
+  third requires every length-`L` arc product family `{A_{(s)}^w : |w| = L}` of
+  a varying-dimension site-dependent periodic chain `A` (with site-dependent
+  physical dimensions `d : Fin n → ℕ` and bond dimensions `D : Fin n → ℕ`) to
+  span the full rectangular matrix space `M_{D(s) × D(s + L)}(ℂ)`.
 - **Source:** arXiv:1804.04964 §2, lines 145--222, and the normal-window
   formulation in §3 `normal_alt`,
-  `Papers/1804.04964/paper_normal.tex:1928-1940`.
+  `Papers/1804.04964/paper_normal.tex:1915-2255`.
 - **Sanctioned bridges:**
-  `MPSChainTensor.isWindowInjective_one_of_isInjective` and
-  `MPSChainTensor.isWindowInjective_const`.
-- **Caveat:** window injectivity requires `[NeZero n]`.
+  `MPSChainTensor.isWindowInjective_one_of_isInjective`,
+  `MPSChainTensor.isWindowInjective_const`,
+  `VaryingChainTensor.isWindowInjective_of_mpsChain`,
+  `TNLean.PEPS.fundamentalTheorem_varyingNormalMPSChain_of_overlap`, and
+  `TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_varying`.
+- **Caveat:** window injectivity requires `[NeZero n]`; the varying-dimension
+  overlapping-window Fundamental Theorem requires `n ≥ 2 * L + 1` and positive
+  bond dimensions `∀ k, 0 < D k`.
 
 ### PEPS predicates
 

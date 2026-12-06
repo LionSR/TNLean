@@ -4,9 +4,12 @@ The source states its Lemma~5 for site-dependent tensors: five sites
 carrying tensors $A_1, \ldots, A_5$ whose two-site windows are injective.
 While the previous results focus on a repeated tensor, the site-dependent setting
 treats chains carrying a distinct tensor per site. Windows are arcs of consecutive sites,
-and the closed-chain corollary delivers one gauge per bond. Most of the
-matrix-chain statements below take one physical dimension $d$ and one bond
-dimension $D$. For the Applications-section translational-invariance
+and the closed-chain corollary delivers one gauge per bond. The first group of
+matrix-chain statements below fixes one physical dimension $d$ and one bond
+dimension $D$; the varying-dimension development that follows removes both
+restrictions, allowing site-dependent physical dimensions $d_k$ and positive
+bond dimensions $D_k$ and deriving bond-dimension equality $D_A(k)=D_B(k)$
+unconditionally at $n\ge 2L+1$. For the Applications-section translational-invariance
 corollary, the cycle-graph formulation instead retains one dimension $D_e$ per
 bond, derives their equality from the injective Fundamental Theorem, and then
 identifies the virtual spaces to construct the repeated tensor in the source's
@@ -240,6 +243,328 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     around the cycle against a nonzero length-$n$ arc product forces
     $\prod_{v=0}^{n-1}\mu_v=1$, and rescaling $Z_v$ by $\prod_{k<v}\mu_k^{-1}$
     absorbs $\mu_v$ into (\ref{eq:peps_site_dependent_chain_gauge}).
+\end{proof}
+
+\begin{definition}[Varying-dimension periodic chains, arc products, and window
+        injectivity]%
+    \label{def:varying_chain_arc_window_injective}
+    \lean{VaryingChainTensor}
+    \lean{VaryingChainTensor.arcEval}
+    \lean{VaryingChainTensor.cycleEval}
+    \lean{VaryingChainTensor.coeff}
+    \lean{VaryingChainTensor.IsWindowInjective}
+    \leanok
+    Let $n\ge 1$, let $d_0,\ldots,d_{n-1}\in\N$ be local physical dimensions,
+    and let $D_0,\ldots,D_{n-1}\in\N$ be bond dimensions (indices modulo $n$).
+    A \emph{varying-dimension periodic chain} is a family
+    $A=(A_0,\ldots,A_{n-1})$ with
+    $A_k^i\in M_{D_k\times D_{k+1}}(\C)$ for $k\in\Fin{n}$ and
+    $i\in\Fin{d_k}$. For a starting site $s\in\Fin{n}$, length $m\in\N$, and
+    arc word $w=(w_0,\ldots,w_{m-1})$ with $w_j\in\Fin{d_{s+j}}$, the
+    \emph{arc product} is
+    \begin{align}
+        A_{(s)}^{w}
+         & = A_s^{w_0} A_{s+1}^{w_1}\cdots A_{s+m-1}^{w_{m-1}}
+        \in M_{D_s\times D_{s+m}}(\C),
+        \label{eq:peps_varying_chain_arc_product}
+    \end{align}
+    with empty product $\Id_{D_s}\in\MN{D_s}$ at $m=0$. At length $m=n$,
+    identifying $D_{s+n}=D_s$ gives the square full-cycle product
+    $A_{(s)}^w\in\MN{D_s}$, and the closed-chain state coefficient on a
+    configuration $\sigma=(\sigma_0,\ldots,\sigma_{n-1})$ with
+    $\sigma_k\in\Fin{d_k}$ is $\Coeff_A(\sigma)=\tr(A_{(0)}^{\sigma})$. The
+    chain $A$ is \emph{window injective at length $L$} when
+    \begin{align}
+        \spn\bigl\{A_{(s)}^{w} : |w|=L\bigr\}
+         & = M_{D_s\times D_{s+L}}(\C)
+        \qquad (s\in\Fin{n})
+        \label{eq:peps_varying_window_injective}
+    \end{align}
+    \cite[Section~``Normal MPS: alternative proof'']{Molnar2018NormalPEPS}.
+\end{definition}
+
+\begin{lemma}[Arc spanning for varying-dimension chains]%
+    \label{lem:varying_isWindowInjective_arc_span}
+    \lean{VaryingChainTensor.IsWindowInjective.arc_span}
+    \lean{VaryingChainTensor.IsWindowInjective.cycleEval_span}
+    \leanok
+    \uses{def:varying_chain_arc_window_injective}
+    Let $A$ be a varying-dimension periodic chain on $n\ge 1$ sites with
+    positive bond dimensions $D_k>0$ for all $k\in\Fin{n}$. If $A$ is window
+    injective at length $L>0$
+    (Definition~\ref{def:varying_chain_arc_window_injective}), then
+    \begin{align}
+        \spn\bigl\{A_{(s)}^{w} : |w|=m\bigr\}
+         & = M_{D_s\times D_{s+m}}(\C)
+        \qquad (m\ge L,\ s\in\Fin{n}).
+        \label{eq:peps_varying_arc_span}
+    \end{align}
+    In particular, whenever $n\ge L$, the length-$n$ cycle products span
+    $\MN{D_s}$ for every $s\in\Fin{n}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:varying_chain_arc_window_injective}
+    We argue by induction on $m\ge L$. The base case $m=L$ is
+    (\ref{eq:peps_varying_window_injective}). For the step $m\to m+1$, by
+    nondegeneracy of the rectangular trace pairing
+    $(N,R)\mapsto\tr(NR)$ between $M_{D_s\times D_{s+m+1}}(\C)$ and
+    $M_{D_{s+m+1}\times D_s}(\C)$, it suffices to show that any
+    $R\in M_{D_{s+m+1}\times D_s}(\C)$ satisfying
+    $\tr(A_{(s)}^w R)=0$ for all $|w|=m+1$ vanishes. Splitting $w=i\cdot u$
+    with $i\in\Fin{d_s}$ and $|u|=m$ gives $\tr(A_s^i A_{(s+1)}^u R)=0$; by
+    the induction hypothesis at site $s+1$, $\tr(A_{(s+1)}^u (R A_s^i))=0$
+    extends to $\tr(M R A_s^i)=0$ for all
+    $M\in M_{D_{s+1}\times D_{s+m+1}}(\C)$, forcing $R A_s^i=0$ for every $i$.
+    Multiplying on the right by $A_{(s+1)}^v$ ($|v|=L-1$) gives
+    $R A_{(s)}^y=0$ for every length-$L$ word $y$. Window injectivity
+    (\ref{eq:peps_varying_window_injective}) then yields $R N=0$ for all
+    $N\in M_{D_s\times D_{s+L}}(\C)$, and testing $N=E_{\alpha,0}$ (valid
+    since $D_{s+L}>0$) gives $R_{\gamma,\alpha}=(R E_{\alpha,0})_{\gamma,0}=0$
+    for all $\gamma,\alpha$, so $R=0$.
+\end{proof}
+
+\begin{lemma}[Rectangular spanning cancellation and intertwining]%
+    \label{lem:varying_exists_bondOperator_of_intertwine_span_rect}
+    \lean{VaryingChainTensor.eq_of_trace_pairing_span_rect}
+    \lean{VaryingChainTensor.eq_of_span_mul_left_rect}
+    \lean{VaryingChainTensor.eq_of_mul_span_right_rect}
+    \lean{VaryingChainTensor.exists_bondOperator_of_intertwine_span_rect}
+    \leanok
+    Let $p,q,r\in\N$ with $p>0$ and $r>0$, and let
+    $W_1:\iota\to M_{p\times q}(\C)$ and $W_2:\kappa\to M_{q\times r}(\C)$
+    span $M_{p\times q}(\C)$ and $M_{q\times r}(\C)$ over $\C$, respectively.
+    \begin{enumerate}
+        \item If $M_1,M_2\in M_{q\times p}(\C)$ satisfy
+              $\tr(M_1 W_1(a))=\tr(M_2 W_1(a))$ for all $a\in\iota$, then
+              $M_1=M_2$. If $X,Y\in\MN{q}$ satisfy $W_1(a)X=W_1(a)Y$ for all
+              $a\in\iota$ (or $X W_2(b)=Y W_2(b)$ for all $b\in\kappa$), then
+              $X=Y$.
+        \item If $F:\iota\to M_{p\times q}(\C)$ and
+              $G:\kappa\to M_{q\times r}(\C)$ satisfy
+              \begin{align}
+                  F(a) W_2(b) & = W_1(a) G(b)
+                  \qquad (a\in\iota,\ b\in\kappa),
+                  \label{eq:peps_rect_intertwining}
+              \end{align}
+              then there exists a unique $X\in\MN{q}$ such that
+              \begin{align}
+                  F(a) & = W_1(a) X, &
+                  G(b) & = X W_2(b)
+                  \qquad (a\in\iota,\ b\in\kappa).
+                  \label{eq:peps_rect_bond_operator}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    For~(1), linearity extends $\tr((M_1-M_2)W_1(a))=0$ to all of
+    $M_{p\times q}(\C)$, and testing matrix units $E_{\alpha,\beta}$ yields
+    $(M_1-M_2)_{\beta,\alpha}=\tr((M_1-M_2)E_{\alpha,\beta})=0$. Similarly,
+    $W_1(a)(X-Y)=0$ extends to $E_{0,\alpha}(X-Y)=0$ ($0\in\Fin{p}$), giving
+    $(X-Y)_{\alpha,\beta}=0$, and right cancellation tests $E_{\beta,0}$
+    ($0\in\Fin{r}$). For~(2), using $r>0$ expand each matrix unit
+    $E_{\beta,0}\in M_{q\times r}(\C)$ as
+    $E_{\beta,0}=\sum_{b}\alpha_\beta(b) W_2(b)$ with finitely supported
+    coefficients $\alpha_\beta(b)\in\C$, and define $X\in\MN{q}$ by
+    \begin{align}
+        X_{\alpha,\beta}
+         & = \sum_{b}\alpha_\beta(b)\,G(b)_{\alpha,0}
+        \qquad (\alpha,\beta\in\Fin{q}).
+        \notag
+    \end{align}
+    For every $a\in\iota$, $\gamma\in\Fin{p}$, and $\beta\in\Fin{q}$,
+    (\ref{eq:peps_rect_intertwining}) gives
+    \begin{align}
+        \bigl(W_1(a)X\bigr)_{\gamma,\beta}
+         & = \sum_{b}\alpha_\beta(b)\bigl(W_1(a)G(b)\bigr)_{\gamma,0}
+        = \sum_{b}\alpha_\beta(b)\bigl(F(a)W_2(b)\bigr)_{\gamma,0}
+        = \bigl(F(a)E_{\beta,0}\bigr)_{\gamma,0}
+        = F(a)_{\gamma,\beta},
+        \notag
+    \end{align}
+    so $F(a)=W_1(a)X$. Substituting back into
+    (\ref{eq:peps_rect_intertwining}) yields
+    $W_1(a)\bigl(G(b)-X W_2(b)\bigr)=0$ for all $a$, whence $G(b)=X W_2(b)$
+    and uniqueness of $X$ both follow from~(1).
+\end{proof}
+
+\begin{lemma}[Bond-operator extraction from overlapping windows,
+        varying-dimension form]%
+    \label{lem:varying_overlapWindow_exists_bondOperator}
+    \lean{VaryingChainTensor.overlapWindow_exists_bondOperator}
+    \leanok
+    \uses{def:varying_chain_arc_window_injective}
+    Let $0<L$, $2L+1\le n$, let $A$ be a varying-dimension periodic chain on
+    $n$ sites with positive bond dimensions $D_k>0$ that is window injective
+    at length $L$, and fix a site $r\in\Fin{n}$. Let
+    $C_j(w)\in M_{D_{r+j}\times D_{r+L+j}}(\C)$ ($0\le j\le L$, $|w|=L$)
+    satisfy, for all $0\le j<L$, $|p|=j$, $|u|=L+1$, and $|s|=n-L-j-1$,
+    \begin{align}
+         & \tr\bigl(A_{(r)}^p C_j(u_0\cdots u_{L-1})
+        A_{r+L+j}^{u_L} A_{(r+L+j+1)}^s\bigr)
+        \notag                                       \\
+         & \qquad
+        = \tr\bigl(A_{(r)}^p A_{r+j}^{u_0}
+        C_{j+1}(u_1\cdots u_L) A_{(r+L+j+1)}^s\bigr).
+        \notag
+    \end{align}
+    Then there exists a unique $X\in\MN{D_{r+L}}$ such that
+    \begin{align}
+        C_0(a) & = A_{(r)}^a X,  &
+        C_L(b) & = X A_{(r+L)}^b
+        \qquad (|a|=|b|=L),
+        \label{eq:peps_varying_chain_bond_operator}
+    \end{align}
+    establishing \cite[Lemma~5]{Molnar2018NormalPEPS} without uniform
+    physical- or bond-dimension restrictions.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:varying_isWindowInjective_arc_span,lem:varying_exists_bondOperator_of_intertwine_span_rect}
+    For each $0\le j<L$, cyclicity of trace pairs the difference
+    $C_j(u_0\cdots u_{L-1})A_{r+L+j}^{u_L} - A_{r+j}^{u_0}C_{j+1}(u_1\cdots u_L)$
+    against the complementary arc product $A_{(r+L+j+1)}^s A_{(r)}^p$, which
+    ranges over all arc words of length $n-L-1\ge L$ from site $r+L+j+1$.
+    Lemma~\ref{lem:varying_isWindowInjective_arc_span} and
+    Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(1)
+    strip the complement to yield
+    $C_j(u_0\cdots u_{L-1})A_{r+L+j}^{u_L} = A_{r+j}^{u_0}C_{j+1}(u_1\cdots u_L)$.
+    Telescoping $j=0,\ldots,L-1$ gives $C_0(a)A_{(r+L)}^b = A_{(r)}^a C_L(b)$
+    for all $|a|=|b|=L$, and
+    Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(2)
+    extracts the unique $X\in\MN{D_{r+L}}$ satisfying
+    (\ref{eq:peps_varying_chain_bond_operator}).
+\end{proof}
+
+\begin{lemma}[Rectangular arc transfer, bond-insertion algebra isomorphism,
+        and automatic bond-dimension equality]%
+    \label{lem:varying_exists_insertionAlgEquiv_and_bondDim_eq}
+    \lean{VaryingChainTensor.exists_arcTransport}
+    \lean{VaryingChainTensor.exists_insertionAlgEquiv}
+    \lean{VaryingChainTensor.bondDim_eq_of_sameState}
+    \leanok
+    \uses{def:varying_chain_arc_window_injective}
+    Let $0<L$, $2L+1\le n$, and let $A,B$ be varying-dimension periodic chains
+    on $n$ sites with shared physical dimensions $d_k$ and positive bond
+    dimensions $D_A(k),D_B(k)>0$, each window injective at length $L$,
+    generating the same closed-chain state ($\Coeff_A=\Coeff_B$). Then:
+    \begin{enumerate}
+        \item For any split $k+q=n$ and site $s\in\Fin{n}$ such that
+              $\spn\{B_{(s+k)}^y:|y|=q\}=M_{D_B(s+k)\times D_B(s)}(\C)$,
+              there exists a $\C$-linear map
+              $\Lambda:M_{D_A(s)\times D_A(s+k)}(\C)\to
+                  M_{D_B(s)\times D_B(s+k)}(\C)$ satisfying
+              $\Lambda(A_{(s)}^x)=B_{(s)}^x$ for all $|x|=k$.
+        \item For every bond $k\in\Fin{n}$, there exists a unital $\C$-algebra
+              isomorphism
+              $\varphi_k:\MN{D_A(k)}\xrightarrow{\sim}\MN{D_B(k)}$ such that
+              \begin{align}
+                  \tr\bigl(X A_{(k)}^w\bigr)
+                   & = \tr\bigl(\varphi_k(X) B_{(k)}^w\bigr)
+                  \qquad \bigl(X\in\MN{D_A(k)},\ |w|=n\bigr).
+                  \label{eq:peps_varying_insertion_alg_equiv}
+              \end{align}
+        \item Unconditionally, $D_A(k)=D_B(k)$ at every bond $k\in\Fin{n}$
+              \cite[Section~3 and Lemma~5]{Molnar2018NormalPEPS}.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:varying_isWindowInjective_arc_span,lem:varying_exists_bondOperator_of_intertwine_span_rect,lem:varying_overlapWindow_exists_bondOperator}
+    For~(1), define
+    $\Psi_A(M)_y=\tr(M A_{(s+k)}^y)$ and $\Psi_B(N)_y=\tr(N B_{(s+k)}^y)$
+    ($|y|=q$). By Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(1),
+    $\Psi_B$ is injective and therefore admits a $\C$-linear left inverse $g$.
+    State equality implies
+    $\Psi_A(A_{(s)}^x)_y=\tr(A_{(s)}^{xy})=\tr(B_{(s)}^{xy})=\Psi_B(B_{(s)}^x)_y$,
+    so $\Lambda:=g\circ\Psi_A$ satisfies $\Lambda(A_{(s)}^x)=B_{(s)}^x$.
+    For~(2), put $r:=k-L\bmod n$ and use~(1) together with
+    Lemma~\ref{lem:varying_isWindowInjective_arc_span} at complementary length
+    $n-L\ge L+1$ to obtain window transfers $\Lambda_j$ ($0\le j\le L$) on
+    length-$L$ arcs starting at $r+j$. Given $X\in\MN{D_A(k)}$, define
+    $C_j(u):=\Lambda_j(A_{(r+j)}^{u_0\cdots u_{L-j-1}} X
+        A_{(k)}^{u_{L-j}\cdots u_{L-1}})$; linearity of $\Lambda_j$ and
+    state equality verify the trace identity of
+    Lemma~\ref{lem:varying_overlapWindow_exists_bondOperator}, extracting
+    $\Phi_k(X)\in\MN{D_B(k)}$ with $\Lambda_0(A_{(r)}^a X)=B_{(r)}^a\Phi_k(X)$.
+    Left cancellation
+    (Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(1))
+    forces $\Phi_k$ to be a unital $\C$-algebra homomorphism, and substituting
+    $M=A_{(r)}^a X$ into trace preservation of $\Lambda_0$ gives
+    (\ref{eq:peps_varying_insertion_alg_equiv}) for $\Phi_k$. Swapping $A$
+    and $B$ produces $\Psi_k:\MN{D_B(k)}\to\MN{D_A(k)}$ with the reverse trace
+    identity; since length-$n$ cycle products span $\MN{D_A(k)}$ and
+    $\MN{D_B(k)}$ (Lemma~\ref{lem:varying_isWindowInjective_arc_span}),
+    Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(1)
+    forces $\Psi_k\circ\Phi_k=\id$ and $\Phi_k\circ\Psi_k=\id$, so
+    $\varphi_k:=\Phi_k$ is an algebra isomorphism. For~(3), comparing
+    $\C$-dimensions of $\MN{D_A(k)}\cong\MN{D_B(k)}$ yields
+    $D_A(k)^2=D_B(k)^2$, hence $D_A(k)=D_B(k)$.
+\end{proof}
+
+\begin{theorem}[Fundamental Theorem for varying-dimension site-dependent
+        normal closed chains at $n \ge 2L + 1$]%
+    \label{thm:fundamentalTheorem_varyingNormalMPSChain_of_overlap}
+    \lean{VaryingChainTensor.reindexBondDim}
+    \lean{VaryingChainTensor.arcEval_reindexBondDim}
+    \lean{TNLean.PEPS.fundamentalTheorem_varyingNormalMPSChain_of_overlap}
+    \lean{VaryingChainTensor.arcEval_eq_mpsChainArcEval}
+    \lean{VaryingChainTensor.coeff_eq_mpsChainCoeff}
+    \lean{VaryingChainTensor.isWindowInjective_of_mpsChain}
+    \lean{TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_varying}
+    \leanok
+    \uses{def:varying_chain_arc_window_injective,def:chain_arc_window_injective,def:non_ti_chain}
+    Let $0<L$, $2L+1\le n$, and let $A,B$ be varying-dimension periodic chains
+    on $n$ sites with shared physical dimensions $d_k$ and positive bond
+    dimensions $D_A(k),D_B(k)>0$, each window injective at length $L$,
+    generating the same closed-chain state ($\Coeff_A=\Coeff_B$). Then
+    $D_A(k)=D_B(k)$ at every bond $k\in\Fin{n}$, and there exist invertible
+    matrices $Z_k\in\GL_{D_A(k)}(\C)$ ($Z_n\equiv Z_0$) such that, upon
+    identifying $\Fin{D_A(k)}$ with $\Fin{D_B(k)}$,
+    \begin{align}
+        B_k^i & = Z_k A_k^i Z_{k+1}^{-1}
+        \qquad \bigl(k\in\Fin{n},\ i\in\Fin{d_k}\bigr)
+        \label{eq:peps_varying_chain_gauge}
+    \end{align}
+    \cite[Section~``Normal MPS: alternative proof'', Lemma~5 and
+        Theorem~\textup{thm:1d\_normal\_alt}]{Molnar2018NormalPEPS}.
+    Specializing $d_k\equiv d$ and $D_A(k)=D_B(k)\equiv D$ recovers
+    Corollary~\ref{cor:fundamentalTheorem_normalMPSChain_of_overlap}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:varying_exists_insertionAlgEquiv_and_bondDim_eq,lem:varying_exists_bondOperator_of_intertwine_span_rect,lem:varying_isWindowInjective_arc_span}
+    By Lemma~\ref{lem:varying_exists_insertionAlgEquiv_and_bondDim_eq},
+    $D_A(k)=D_B(k)$ for every $k$; reindexing $B$ along this equality puts $A$
+    and $B$ on the common bond dimensions $D_k:=D_A(k)$ and produces unital
+    automorphisms $\varphi_k$ of $\MN{D_k}$ satisfying
+    (\ref{eq:peps_varying_insertion_alg_equiv}). By Skolem--Noether
+    (Theorem~\cite[``Skolem--Noether'']{QICLean2026Blueprint}),
+    $\varphi_k(X)=Z_k^{-1} X Z_k$ for some $Z_k\in\GL_{D_k}(\C)$, and trace
+    nondegeneracy yields $B_{(k)}^w=Z_k A_{(k)}^w Z_k^{-1}$ for all $|w|=n$.
+    For any site $p$ and length $m$ with $L\le m\le n-L$, putting $q:=n-m\ge L$
+    gives $(Z_p^{-1} B_{(p)}^u)(B_{(p+m)}^v Z_p) = A_{(p)}^u A_{(p+m)}^v$ for
+    all $|u|=m$ and $|v|=q$. Since $\{A_{(p)}^u\}$ and $\{B_{(p+m)}^v Z_p\}$
+    span $M_{D_p\times D_{p+m}}(\C)$ and $M_{D_{p+m}\times D_p}(\C)$
+    (Lemma~\ref{lem:varying_isWindowInjective_arc_span}),
+    Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(2)
+    extracts $X\in\MN{D_{p+m}}$ with $B_{(p)}^u=Z_p A_{(p)}^u X$ and
+    $X B_{(p+m)}^v Z_p = A_{(p+m)}^v$; left multiplication by $X$ maps onto a
+    spanning rectangular family with $D_p>0$, so $X\in\GL_{D_{p+m}}(\C)$.
+    Recombining $B_{(p+m)}^v B_{(p)}^u$ shows that
+    $X^{-1} A_{(p+m)}^w X = Z_{p+m} A_{(p+m)}^w Z_{p+m}^{-1}$ for all $|w|=n$,
+    so $X Z_{p+m}$ commutes with the spanning family $\{A_{(p+m)}^w:|w|=n\}$
+    and is therefore a nonzero scalar $c_{p,m}\Id_{D_{p+m}}$, yielding
+    $B_{(p)}^u = c_{p,m} Z_p A_{(p)}^u Z_{p+m}^{-1}$. Comparing $m=L+1$ with
+    $m=L$ strips one site by right cancellation
+    (Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(1))
+    to give $B_k^i=\mu_k Z_k A_k^i Z_{k+1}^{-1}$ with
+    $\mu_k:=c_{k,L+1}/c_{k+1,L}\in\C^\times$. Choosing a word $w_0$ with
+    $A_{(0)}^{w_0}\neq 0$ (possible since cycle products span $\MN{D_0}$ and
+    $D_0>0$) gives
+    $(\prod_{j=0}^{n-1}\mu_j) Z_0 A_{(0)}^{w_0} Z_0^{-1} = B_{(0)}^{w_0}
+        = Z_0 A_{(0)}^{w_0} Z_0^{-1}$, forcing $\prod_{j=0}^{n-1}\mu_j=1$.
+    Replacing $Z_k$ by $(\prod_{j<k}\mu_j^{-1}) Z_k$ absorbs every $\mu_k$
+    into (\ref{eq:peps_varying_chain_gauge}). Finally, when $d_k\equiv d$ and
+    $D_A(k)=D_B(k)\equiv D$, varying-dimension arc evaluation and coefficients
+    coincide with Definition~\ref{def:chain_arc_window_injective}, recovering
+    Corollary~\ref{cor:fundamentalTheorem_normalMPSChain_of_overlap}.
 \end{proof}
 
 \begin{lemma}[Cyclic gauges preserve closed-chain states]%
