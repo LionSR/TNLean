@@ -322,7 +322,374 @@ Theorem~\ref{thm:peps_two_by_two_multigraph_original_normalized} eliminates the
 $w,h\ge3$ coarse-period restriction of
 Lemma~\ref{thm:peps_two_by_two_original_normalized}, establishing the untwisted
 original-tensor fixed-point identity for all positive coarse periods
-$w,h\ge1$. The remaining qualifications to
-\cite[Observation~6.6]{Schuch2010PEPS} (ambient-space unitary extension,
-non-periodic boundary conditions, and nonregular representations) are recorded
-in \cite{gap:scp10_two_by_two_regular_fixed_point}.
+$w,h\ge1$. We next remove the homogeneous-tensor hypothesis as well, proving
+site-dependent depth-1 ambient unitary $2\times2$ renormalization across closed
+twisted tori, open-boundary rectangles, and horizontally twisted cylinders,
+together with disordered-to-fixed-point ground-sector conjugation.
+
+\begin{lemma}[Heterogeneous local $2\times2$ block Gram equalization and unitary]%
+    \label{lem:peps_two_by_two_local_ambient_unitary_het}
+    \lean{TNLean.PEPS.twoByTwoBlockMatrixHet,
+        TNLean.PEPS.twoByTwoBlockMatrixHet_conjTranspose_mul,
+        TNLean.PEPS.twoByTwoEmbeddedSurplusMatrix_conjTranspose_mul,
+        TNLean.PEPS.exists_localTwoByTwoAmbientUnitary_het_of_gram,
+        TNLean.PEPS.exists_localTwoByTwoAmbientUnitary_het}
+    \leanok
+    \uses{lem:peps_two_by_two_local_ambient_unitary,thm:peps_two_by_two_isometry}
+    Let $G$ be a finite group, $P$ a finite physical alphabet,
+    $a_0,a_1,a_2,a_3:G^4\to\C^P$ four site-dependent tensors satisfying the
+    regular Gram identity with positive constants $c_0,c_1,c_2,c_3>0$,
+    $b:G^4\to\C^P$ a coarse target tensor satisfying the regular Gram identity
+    with constant $d>0$, and $\iota:G^4\hookrightarrow P^3$ an injection. Write
+    $T_B^{\mathrm{het}}(a):\C^{(G^2)^4}\to\C^{P^4}$ for the literal $2\times2$
+    blocked tensor matrix of $(a_0,a_1,a_2,a_3)$ and $T_C^{\mathrm{emb}}(b,\iota)$
+    for the embedded coarse-plus-surplus tensor matrix
+    (\ref{eq:peps_two_by_two_embedded_surplus_matrix}) built from $b$. Then
+    \begin{align}
+        \bigl(T_B^{\mathrm{het}}(a)\bigr)^\dagger T_B^{\mathrm{het}}(a)
+         & = \left(\prod_{i=0}^3 c_i\right)
+        \left(\sum_{g\in G}\delta_{\alpha,g\cdot\beta}\right)_{\alpha,\beta},
+        \label{eq:peps_het_block_gram}      \\
+        \bigl(T_C^{\mathrm{emb}}(b,\iota)\bigr)^\dagger T_C^{\mathrm{emb}}(b,\iota)
+         & = \frac{d}{|G|}
+        \left(\sum_{g\in G}\delta_{\alpha,g\cdot\beta}\right)_{\alpha,\beta}.
+        \label{eq:peps_het_surplus_gram}
+    \end{align}
+    Setting $s=\sqrt{|G|\bigl(\prod_{i=0}^3 c_i\bigr)/d}>0$, there exists a
+    block-local unitary $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ such that
+    \begin{align}
+        U_{\mathrm{loc}}T_B^{\mathrm{het}}(a)
+         & = s\,T_C^{\mathrm{emb}}(b,\iota),
+         &
+        U_{\mathrm{loc}}^\dagger\bigl(s\,T_C^{\mathrm{emb}}(b,\iota)\bigr)
+         & = T_B^{\mathrm{het}}(a).
+        \label{eq:peps_het_local_unitary}
+    \end{align}
+    In particular, any four site-dependent regular $G$-isometric tensors
+    $a_0,a_1,a_2,a_3$ and any regular $G$-isometric target $b$ admit positive
+    constants $c_i,d>0$ and a unitary $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$
+    satisfying (\ref{eq:peps_het_local_unitary}).
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_two_by_two_local_ambient_unitary,thm:peps_two_by_two_isometry}
+    Expanding the physical sum of
+    $(T_B^{\mathrm{het}}(a)^\dagger T_B^{\mathrm{het}}(a))_{\alpha,\beta}$ into
+    the product of four site Gram sums and substituting the local regular Gram
+    identities gives
+    $|G|^{-4}\bigl(\prod_{i=0}^3 c_i\bigr)$ times the internal-loop
+    compatibility count of Lemma~\ref{thm:peps_two_by_two_isometry}, which
+    equals $|G|^4\sum_{g\in G}\delta_{\alpha,g\cdot\beta}$ and proves
+    (\ref{eq:peps_het_block_gram}). Writing $\sigma=(s,r)\in P\times P^3$,
+    injectivity of $\iota$ collapses the $r$-sum in
+    $(T_C^{\mathrm{emb}}(b,\iota)^\dagger T_C^{\mathrm{emb}}(b,\iota))_{\alpha,\beta}$
+    to $r=\iota(\alpha_2)$ with factor $\delta_{\alpha_2,\beta_2}$, where
+    $(\alpha_1)_i=(\alpha_i)_1$ and $(\alpha_2)_i=(\alpha_i)_1^{-1}(\alpha_i)_2$;
+    evaluating the $s$-sum by the local Gram identity for $b$ and using
+    $\alpha=g\cdot\beta\iff(\alpha_1=g\cdot\beta_1\land\alpha_2=\beta_2)$ gives
+    (\ref{eq:peps_het_surplus_gram}). Since
+    $s^2(d/|G|)=\prod_{i=0}^3 c_i$, the matrices $T_B^{\mathrm{het}}(a)$ and
+    $s\,T_C^{\mathrm{emb}}(b,\iota)$ have identical Gram matrices on $\C^{P^4}$,
+    so polar-Gram unitary equivalence yields $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$
+    satisfying (\ref{eq:peps_het_local_unitary}). Local $G$-isometry supplies
+    positive constants $c_i,d>0$ and the required Gram identities.
+\end{proof}
+
+\begin{definition}[Site-dependent depth-1 ambient unitary, closed-form scale, and inhomogeneous states]%
+    \label{def:peps_two_by_two_inhomogeneous_unitary}
+    \lean{TNLean.PEPS.twoByTwoDepthOneAmbientMatrix,
+        TNLean.PEPS.twoByTwoDepthOneRenormUnitary,
+        TNLean.PEPS.twoByTwoDepthOneRenormMatrix,
+        TNLean.PEPS.twoByTwoInhomogeneousScale,
+        TNLean.PEPS.torusGClosureHet,
+        TNLean.PEPS.openNetStateHet,
+        TNLean.PEPS.openRectRegularStateHet,
+        TNLean.PEPS.openRectFineStateHet,
+        TNLean.PEPS.openRectBoundaryImageHet,
+        TNLean.PEPS.cylRegularStateHet,
+        TNLean.PEPS.cylFineStateHet,
+        TNLean.PEPS.cylBoundaryImageHet,
+        TNLean.PEPS.torusCommutingClosureSubspaceHet}
+    \leanok
+    \uses{def:peps_open_four_valent_network,def:peps_open_rect_ambient_unitary,def:peps_cyl_ambient_unitary}
+    Let $V\times\{0,1,2,3\}\simeq V_f$ be a four-site tiling bijection and let
+    $U_{\mathrm{loc}}:V\to\mathrm{U}(P^4)$ be a site-dependent family of local
+    block unitaries. Conjugating $\bigotimes_{v\in V}U_{\mathrm{loc}}(v)$ by
+    four-site physical grouping defines the depth-1 ambient matrix
+    $U_{\mathrm{amb}}^{\mathrm{het}}$ on $\C^{P^{V_f}}$, and composing with
+    the blockwise spin split $P^4\simeq P\times P^3$ defines the depth-1
+    renormalization unitary
+    $U_{\mathrm{ren}}^{\mathrm{het}}:\C^{P^{V_f}}\xrightarrow{\sim}\C^{P^V\times(P^3)^V}$
+    and its matrix $M^{\mathrm{het}}$. For positive site constants
+    $c:V_f\to\R_{>0}$, $d:V\to\R_{>0}$, and an exponent $k\in\mathbb N$, define
+    the closed-form inhomogeneous scale
+    \begin{align}
+        R_k(c,d)
+        = \left(\prod_{p\in V_f}\sqrt{c_p}\right)
+        \left(\prod_{v\in V}\sqrt{d_v}\right)^{-1}
+        \bigl(\sqrt{|G|}\bigr)^k.
+        \label{eq:peps_het_scale}
+    \end{align}
+    For site-dependent four-leg tensors $a_v:G^4\to\C^P$, define:
+    \begin{enumerate}
+        \item the site-dependent native torus closure states
+              $\ket{\Psi(a;g,h)}\in\C^{P^{\Z_w\times\Z_h}}$ for $(g,h)\in G\times G$
+              and their commuting-closure subspace
+              $\mathcal G(a)=\operatorname{span}\{\ket{\Psi(a;g,h)}:gh=hg\}$;
+        \item the site-dependent open four-valent network states
+              $\ket{\Psi_{\mathrm{net}}(a;\tau,\beta)}$, specializing to
+              open-rectangle coarse and fine states
+              $\ket{\Psi^{\mathrm{open}}(a;\beta_1)}$,
+              $\ket{\Psi_f^{\mathrm{open}}(a;\beta)}$ with boundary image
+              $\operatorname{Im}\Psi^{\mathrm{open}}(a)$, and horizontally
+              twisted cylinder coarse and fine states
+              $\ket{\Psi^{\mathrm{cyl}}(a;g,\beta_1)}$,
+              $\ket{\Psi_f^{\mathrm{cyl}}(a;g,\beta)}$ with boundary image
+              $\operatorname{Im}\Psi^{\mathrm{cyl}}(a,g)$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Unitarity, nonvanishing closures, and inhomogeneous boundary-image dimensions]%
+    \label{lem:peps_two_by_two_inhomogeneous_props}
+    \lean{TNLean.PEPS.twoByTwoDepthOneAmbientMatrix_mem_unitaryGroup,
+        TNLean.PEPS.twoByTwoDepthOneRenormMatrix_isUnitaryBetween,
+        TNLean.PEPS.twoByTwoInhomogeneousScale_pos,
+        TNLean.PEPS.torusGClosureHet_ne_zero,
+        TNLean.PEPS.finrank_openRectBoundaryImageHet,
+        TNLean.PEPS.finrank_cylBoundaryImageHet_mul_centralizer}
+    \leanok
+    \uses{def:peps_two_by_two_inhomogeneous_unitary,thm:peps_twisted_two_by_two_support,lem:peps_open_rect_ambient_unitary_props,lem:peps_cyl_ambient_unitary_props}
+    In Definition~\ref{def:peps_two_by_two_inhomogeneous_unitary}:
+    $U_{\mathrm{amb}}^{\mathrm{het}}\in\mathrm{U}(P^{V_f})$,
+    $(M^{\mathrm{het}})^\dagger M^{\mathrm{het}}=I$,
+    $M^{\mathrm{het}}(M^{\mathrm{het}})^\dagger=I$, and $R_k(c,d)>0$.
+    Whenever every site tensor $a_v$ is regular $G$-isometric and $w,h\ge1$:
+    \begin{enumerate}
+        \item every native torus closure satisfies $\ket{\Psi(a;g,h)}\neq0$;
+        \item on the $w\times h$ open rectangle,
+              $\dim\operatorname{Im}\Psi^{\mathrm{open}}(a)=|G|^{2(w+h)-1}$;
+        \item on the $w\times h$ cylinder with arbitrary horizontal twist
+              $g\in G$ and centralizer $Z_G(g)=\{k\in G:gk=kg\}$,
+              $\dim\operatorname{Im}\Psi^{\mathrm{cyl}}(a,g)\cdot|Z_G(g)|=|G|^{2w}$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:peps_two_by_two_inhomogeneous_unitary,thm:peps_twisted_two_by_two_support,lem:peps_open_rect_ambient_unitary_props,lem:peps_cyl_ambient_unitary_props}
+    Kronecker multiplicativity and coordinate reindexing yield unitarity of
+    $U_{\mathrm{amb}}^{\mathrm{het}}$ and $M^{\mathrm{het}}$, and positivity of
+    each square root gives $R_k(c,d)>0$. Comparing Gram matrices at each site
+    $v$ against a fixed reference site $v_0$ via polar-Gram unitary equivalence
+    produces on-site unitaries $W_v\in\mathrm{U}(P)$ satisfying
+    $W_v a_v(\eta)=\sqrt{c_v/c_{v_0}}\,a_{v_0}(\eta)$. The product unitary
+    $\bigotimes_v W_v$ multiplies every torus closure and every open-network
+    state by the nonzero real scalar $\prod_v\sqrt{c_v/c_{v_0}}$ while replacing
+    $a$ by the homogeneous tensor $a_{v_0}$. Nonvanishing of
+    $\ket{\Psi(a;g,h)}$ then follows from
+    Lemma~\ref{thm:peps_twisted_two_by_two_support}, and the open-rectangle and
+    twisted-cylinder image dimensions transfer by unitary equivalence from
+    Lemmas~\ref{lem:peps_open_rect_ambient_unitary_props} and
+    \ref{lem:peps_cyl_ambient_unitary_props}.
+\end{proof}
+
+\begin{theorem}[Site-dependent depth-1 ambient unitary $2\times2$ renormalization across all three geometries]%
+    \label{thm:peps_two_by_two_inhomogeneous_ambient_unitary}
+    \lean{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_torus,
+        TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_openRect,
+        TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_cylinder}
+    \leanok
+    \uses{lem:peps_two_by_two_local_ambient_unitary_het,def:peps_two_by_two_inhomogeneous_unitary,lem:peps_two_by_two_inhomogeneous_props,thm:peps_two_by_two_ambient_unitary_closures,thm:peps_two_by_two_open_rect_ambient_unitary,thm:peps_two_by_two_cyl_ambient_unitary}
+    Let $G$ be a finite group, $P$ a finite physical alphabet, $w,h\ge1$
+    arbitrary positive coarse periods, $a$ any site-dependent family of regular
+    $G$-isometric four-leg tensors on the fine $(2w)\times(2h)$ geometry, and
+    $b$ any site-dependent family of regular $G$-isometric four-leg tensors on
+    the coarse $w\times h$ geometry. There exist positive site constants
+    $c_p>0$, $d_v>0$, a surplus injection $\iota:G^4\hookrightarrow P^3$, and
+    site-dependent block unitaries $U_{\mathrm{loc}}(v)\in\mathrm{U}(P^4)$
+    whose depth-1 unitary $U_{\mathrm{ren}}^{\mathrm{het}}$ satisfies:
+    \begin{enumerate}
+        \item \emph{Closed twisted torus:} with $k=3wh$, closed-form scale
+              $R_{3wh}(c,d)$ from (\ref{eq:peps_het_scale}), and unit ancilla
+              Bell state $\ket{\Omega_{\mathrm{anc}}}$
+              ($\|\ket{\Omega_{\mathrm{anc}}}\|=1$), every native closure
+              $(g,h)\in G\times G$ is nonzero on both scales and every coherent
+              superposition $\ket{x}=\sum_{g,h}z_{g,h}\ket{\Psi_f(a;g,h)}$,
+              $\ket{y}=\sum_{g,h}z_{g,h}\ket{\Psi_c(b;g,h)}$ satisfies
+              \begin{align}
+                  U_{\mathrm{ren}}^{\mathrm{het}}\ket{\Psi_f(a;g,h)}
+                   & = R_{3wh}(c,d)\,\ket{\Psi_c(b;g,h)}\otimes\ket{\Omega_{\mathrm{anc}}},
+                   &
+                  U_{\mathrm{ren}}^{\mathrm{het}}\ket{x}
+                   & = R_{3wh}(c,d)\,\ket{y}\otimes\ket{\Omega_{\mathrm{anc}}},
+                  \label{eq:peps_het_torus}
+              \end{align}
+              together with the exact inverse, simultaneous nonvanishing
+              ($\ket{x}\neq0\iff\ket{y}\neq0$), and unit-normalized identities.
+        \item \emph{Open-boundary $(2w)\times(2h)$ rectangle:} with
+              $k=3wh-w-h$ and the orthonormal $|G|^{2(w+h)}$-dimensional
+              ancilla subspace
+              $\mathcal L_{\mathrm{anc}}^{\mathrm{open}}
+                  =\operatorname{span}\{\ket{\Omega^{\mathrm{open}}(\delta)}\}$,
+              every fine boundary configuration $\beta$
+              ($\delta_e=\beta_{e,1}^{-1}\beta_{e,2}$) and coherent boundary
+              superposition satisfy forward, inverse, and unit-normalized
+              renormalization with scale $R_{3wh-w-h}(c,d)$, and
+              \begin{align}
+                  U_{\mathrm{ren}}^{\mathrm{het}}\bigl(\operatorname{Im}\Psi_f^{\mathrm{open}}(a)\bigr)
+                   & = \operatorname{Im}\Psi_c^{\mathrm{open}}(b)
+                  \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{open}},
+                   &
+                  |G|^{4(w+h)-1}
+                   & = |G|^{2(w+h)-1}\cdot|G|^{2(w+h)}.
+                  \label{eq:peps_het_open_rect}
+              \end{align}
+        \item \emph{Horizontally twisted $(2w)\times(2h)$ cylinder:} with
+              $k=3wh-w$ and the twist-independent orthonormal
+              $|G|^{2w}$-dimensional ancilla subspace
+              $\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}
+                  =\operatorname{span}\{\ket{\Omega^{\mathrm{cyl}}(\delta)}\}$,
+              every horizontal twist $g\in G$, boundary configuration $\beta$,
+              and coherent boundary superposition satisfy twist-preserving
+              forward, inverse, and unit-normalized renormalization with scale
+              $R_{3wh-w}(c,d)$, and
+              \begin{align}
+                  U_{\mathrm{ren}}^{\mathrm{het}}\bigl(\operatorname{Im}\Psi_f^{\mathrm{cyl}}(a,g)\bigr)
+                   & = \operatorname{Im}\Psi_c^{\mathrm{cyl}}(b,g)
+                  \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}},
+                   &
+                  \dim\operatorname{Im}\Psi_c^{\mathrm{cyl}}(b,g)\cdot|Z_G(g)|
+                   & = |G|^{2w},
+                  \label{eq:peps_het_cyl}
+              \end{align}
+              alongside
+              $\dim\operatorname{Im}\Psi_f^{\mathrm{cyl}}(a,g)\cdot|Z_G(g)|=|G|^{4w}$
+              and
+              $\dim\operatorname{Im}\Psi_f^{\mathrm{cyl}}(a,g)
+                  =\dim\operatorname{Im}\Psi_c^{\mathrm{cyl}}(b,g)\cdot|G|^{2w}$.
+    \end{enumerate}
+    This extends \cite[Observations~6.5--6.6, Theorems~5.9 and~6.9]{Schuch2010PEPS}
+    to arbitrary site-dependent fine and coarse regular $G$-isometric tensors.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_two_by_two_local_ambient_unitary_het,lem:peps_two_by_two_inhomogeneous_props,thm:peps_two_by_two_ambient_unitary_closures,lem:peps_open_rect_ambient_unitary_props,lem:peps_cyl_ambient_unitary_props,lem:peps_open_four_valent_network_props,thm:peps_physical_state_normalization}
+    Fix one coarse reference site $v_0$ with tensor $a_0=b_{v_0}$ and Gram
+    constant $c_0=d_{v_0}>0$, and take $\iota:G^4\hookrightarrow P^3$ from
+    Lemma~\ref{lem:peps_two_by_two_local_ambient_unitary}. Polar-Gram unitary
+    equivalence at each fine site $p$ and coarse site $v$ gives on-site
+    unitaries $W_{a,p},W_{b,v}\in\mathrm{U}(P)$ with
+    $W_{a,p}a_p(\eta)=\sqrt{c_p/c_0}\,a_0(\eta)$ and
+    $W_{b,v}b_v(\eta)=\sqrt{d_v/c_0}\,a_0(\eta)$, while
+    Lemma~\ref{lem:peps_two_by_two_local_ambient_unitary_het} yields a
+    reference block unitary $U_0\in\mathrm{U}(P^4)$ intertwining
+    $T_B(a_0)$ with $\sqrt{|G|c_0^3}\,T_C^{\mathrm{emb}}(a_0,\iota)$. Define
+    each site-dependent block unitary by
+    \begin{align}
+        U_{\mathrm{loc}}(v)
+        = \bigl(W_{b,v}^\dagger\otimes I_{P^3}\bigr)\,U_0
+        \left(\bigotimes_{i=0}^3 W_{a,\mathrm{tile}(v,i)}\right)\in\mathrm{U}(P^4).
+        \label{eq:peps_het_block_conj}
+    \end{align}
+    Under the four-site split $P^4\simeq P\times P^3$, the left factor
+    $W_{b,v}^\dagger\otimes I_{P^3}$ acts exclusively on the coarse spin while
+    leaving all three ancilla spins untouched. Applying the homogeneous
+    renormalization steps of
+    Theorem~\ref{thm:peps_two_by_two_ambient_unitary_closures} and
+    Lemmas~\ref{lem:peps_open_rect_ambient_unitary_props} and
+    \ref{lem:peps_cyl_ambient_unitary_props} (with $m=2wh$, $2wh-w-h$, or
+    $2wh-w$ interior coarse bonds) cancels all powers of $\sqrt{c_0}$ via
+    $c_0^{-4|V|/2}\cdot c_0^{3|V|/2}\cdot c_0^{|V|/2}=1$ and yields the exact
+    scale $R_{|V|+m}(c,d)$ of (\ref{eq:peps_het_scale}). Combining with
+    Lemmas~\ref{thm:peps_physical_state_normalization},
+    \ref{lem:peps_open_four_valent_network_props}, and
+    \ref{lem:peps_two_by_two_inhomogeneous_props} yields
+    (\ref{eq:peps_het_torus}), (\ref{eq:peps_het_open_rect}), and
+    (\ref{eq:peps_het_cyl}) together with the inverse, unit-normalized,
+    coherent-superposition, and subspace-isometry claims.
+\end{proof}
+
+\begin{theorem}[Disordered-to-fixed-point ground-sector and projector equivalence]%
+    \label{thm:peps_two_by_two_disordered_to_fixed_point_ground_sector}
+    \lean{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_groundSector}
+    \leanok
+    \uses{def:peps_two_by_two_inhomogeneous_unitary,thm:peps_two_by_two_inhomogeneous_ambient_unitary,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
+    Let $w,h\ge2$, $G$ be a finite group, $d\in\mathbb N$,
+    $a_p:G^4\to\C^d$ an arbitrary site-dependent (disordered) family of regular
+    $G$-isometric four-leg tensors on the $(2w)\times(2h)$ torus, and
+    $a_0:G^4\to\C^d$ any single homogeneous regular $G$-isometric fixed-point
+    tensor with complete positive four-spin labelled plaquette parent
+    Hamiltonian $H_c(a_0)$ on the $w\times h$ torus. Write
+    $\mathcal G_f=\mathcal G(a)$ for the fine commuting-closure subspace,
+    $\mathcal G_c=\ker H_c(a_0)$ for the coarse parent ground space, and
+    $\Pi_f,\Pi_c(a_0)$ for their orthogonal projectors. Specializing
+    $b_v=a_0$ in
+    Theorem~\ref{thm:peps_two_by_two_inhomogeneous_ambient_unitary} yields
+    positive constants $c_p>0$, $d_0>0$, $\iota:G^4\hookrightarrow(\operatorname{Fin}d)^3$,
+    and block unitaries $U_{\mathrm{loc}}(v)\in\mathrm{U}((\operatorname{Fin}d)^4)$
+    whose depth-1 unitary $U_{\mathrm{ren}}^{\mathrm{het}}$ (unitary matrix
+    $M^{\mathrm{het}}$) and unit ancilla Bell state $\ket{\Omega_{\mathrm{anc}}}$
+    satisfy
+    \begin{align}
+        U_{\mathrm{ren}}^{\mathrm{het}}(\mathcal G_f)
+         & = \mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}},
+         &
+        M^{\mathrm{het}}\Pi_f(M^{\mathrm{het}})^\dagger
+         & = \Pi_c(a_0)\otimes\ketbra{\Omega_{\mathrm{anc}}}{\Omega_{\mathrm{anc}}},
+        \label{eq:peps_disordered_ground_sector}
+    \end{align}
+    with $\dim\mathcal G_f=\dim\mathcal G_c$ equal to the number of
+    simultaneous conjugacy classes of commuting pairs in $G\times G$,
+    $\ket{\Psi_f(a;g,h)}\in\mathcal G_f\iff gh=hg\iff\ket{\Psi_c(a_0;g,h)}\in\mathcal G_c$,
+    and an induced Hilbert-space unitary isomorphism
+    $\Phi:\mathcal G_f\xrightarrow{\sim}\mathcal G_c$ obeying
+    $U_{\mathrm{ren}}^{\mathrm{het}}\ket{x}=\ket{\Phi x}\otimes\ket{\Omega_{\mathrm{anc}}}$
+    for all $\ket{x}\in\mathcal G_f$ as well as
+    $\Phi\ket{x}=R_{3wh}(c,d_0)\ket{y}$ and $\Phi\ket{\widehat x}=\ket{\widehat y}$
+    for every commuting coherent superposition
+    $\ket{x}=\sum_{gh=hg}z_{g,h}\ket{\Psi_f(a;g,h)}$,
+    $\ket{y}=\sum_{gh=hg}z_{g,h}\ket{\Psi_c(a_0;g,h)}$. This generalizes the
+    single-tensor ground-space theorems of
+    \cite[Theorems~5.7 and~5.9]{Schuch2010PEPS} to disordered site-dependent
+    tensors via the per-site physical unitary equivalence of
+    \cite[Observation~6.6]{Schuch2010PEPS}; SCP10 itself does not state this
+    disordered-to-fixed-point comparison
+    (see \cite{gap:scp10_two_by_two_regular_fixed_point}).
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_two_by_two_inhomogeneous_ambient_unitary,lem:peps_two_by_two_inhomogeneous_props,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space,thm:peps_twisted_two_by_two_fixed_point}
+    By Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} ($w,h\ge2$),
+    $\mathcal G_c=\ker H_c(a_0)$ equals the commuting-closure span of $a_0$,
+    has dimension equal to the number of simultaneous conjugacy classes of
+    commuting pairs in $G\times G$, and satisfies
+    $\ket{\Psi_c(a_0;g,h)}\in\mathcal G_c\iff gh=hg$. Setting $b_v=a_0$ in
+    Theorem~\ref{thm:peps_two_by_two_inhomogeneous_ambient_unitary} gives
+    $U_{\mathrm{ren}}^{\mathrm{het}}\ket{\Psi_f(a;g,h)}
+        =R_{3wh}(c,d_0)\ket{\Psi_c(a_0;g,h)}\otimes\ket{\Omega_{\mathrm{anc}}}$
+    with $R_{3wh}(c,d_0)>0$, mapping the commuting-closure generators of
+    $\mathcal G_f$ onto those of $\mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}}$
+    and proving the first equality of (\ref{eq:peps_disordered_ground_sector}).
+    Unitary covariance of orthogonal projections and
+    Lemma~\ref{lem:peps_product_right_projector} yield
+    $M^{\mathrm{het}}\Pi_f(M^{\mathrm{het}})^\dagger
+        =\Pi_{U_{\mathrm{ren}}^{\mathrm{het}}(\mathcal G_f)}
+        =\Pi_{\mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}}}
+        =\Pi_c(a_0)\otimes\ketbra{\Omega_{\mathrm{anc}}}{\Omega_{\mathrm{anc}}}$,
+    proving the second equality of (\ref{eq:peps_disordered_ground_sector}).
+    Composing the restriction of $U_{\mathrm{ren}}^{\mathrm{het}}$ to
+    $\mathcal G_f$ with the inverse of the right-tensor isometry of
+    Lemma~\ref{lem:peps_product_right_projector} yields the unitary
+    isomorphism $\Phi:\mathcal G_f\xrightarrow{\sim}\mathcal G_c$, which
+    transfers the commuting-closure criterion $\ket{\Psi_f(a;g,h)}\in\mathcal G_f\iff gh=hg$
+    and preserves all commuting coherent amplitudes and relative phases via
+    Lemma~\ref{thm:peps_twisted_two_by_two_fixed_point}.
+\end{proof}
+
+Theorems~\ref{thm:peps_two_by_two_inhomogeneous_ambient_unitary} and
+\ref{thm:peps_two_by_two_disordered_to_fixed_point_ground_sector} eliminate the
+homogeneous-tensor restriction alongside the coarse-period, ambient-unitary,
+and boundary-condition restrictions. The remaining qualifications to
+\cite[Observation~6.6]{Schuch2010PEPS} (nonregular representations, approximate
+renormalization schemes, and full excited-spectrum parent-Hamiltonian operator
+equality) are recorded in \cite{gap:scp10_two_by_two_regular_fixed_point} and
+\cite{gap:scp10_twisted_two_by_two_regular_fixed_point}.

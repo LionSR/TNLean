@@ -1674,22 +1674,26 @@ For SCP10, arXiv:1001.3807:
 
 [scp10_two_by_two_regular_fixed_point.tex](scp10_two_by_two_regular_fixed_point.tex)
 records the proved normalized original-tensor reblocking on untwisted coarse
-tori for all positive periods $w,h\ge 1$ (`RegularTwoByTwoMultigraphFixedPoint.lean`)
-and its ambient physical-space unitary renormalization equivalence
-(`RegularTwoByTwoAmbientUnitary.lean`), leaving only open/non-periodic
-boundary conditions, nonregular/approximate schemes, and homogeneous-tensor
-assumptions.
+tori for all positive periods $w,h\ge 1$ (`RegularTwoByTwoMultigraphFixedPoint.lean`),
+its homogeneous ambient physical-space unitary renormalization equivalence
+(`RegularTwoByTwoAmbientUnitary.lean`), and the site-dependent / inhomogeneous
+depth-1 ambient unitary renormalization across closed tori, open rectangles,
+and horizontally twisted cylinders (`RegularTwoByTwoInhomogeneousUnitary.lean`),
+leaving only nonregular/approximate renormalization schemes.
 
 ### SCP10: coherent twisted regular fixed point
 
 [scp10_twisted_two_by_two_regular_fixed_point.tex](scp10_twisted_two_by_two_regular_fixed_point.tex)
 records the single block-local map for every native closure and coherent
 sum across all positive coarse periods $w,h\ge 1$ (`RegularTwoByTwoMultigraphFixedPoint.lean`),
-its ambient physical-space unitary renormalization equivalence and exact
-parent ground-space and orthogonal-projector conjugation for $w,h\ge 2$
-(`RegularTwoByTwoAmbientUnitary.lean`), leaving open/non-periodic boundary
-conditions, nonregular/approximate schemes, and excited-spectrum
-parent-Hamiltonian operator equality.
+its homogeneous ambient physical-space unitary renormalization equivalence and
+exact parent ground-space and orthogonal-projector conjugation for $w,h\ge 2$
+(`RegularTwoByTwoAmbientUnitary.lean`), and the full site-dependent / inhomogeneous
+depth-1 ambient unitary renormalization across closed twisted tori, open
+rectangles, horizontally twisted cylinders, and disordered-to-fixed-point
+ground-sector equivalence (`RegularTwoByTwoInhomogeneousUnitary.lean`), leaving
+only nonregular/approximate schemes and excited-spectrum parent-Hamiltonian
+operator equality.
 
 ### SCP10: dual flux-string deformation and vacuum reduced density
 

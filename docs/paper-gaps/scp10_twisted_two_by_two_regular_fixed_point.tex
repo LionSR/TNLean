@@ -311,19 +311,160 @@ $w,h\ge 1$.\footnote{Open-rectangle and twisted-cylinder declarations
     \leanid{TNLean.PEPS.finrank_cylBoundaryImage_one}, and
     \leanid{TNLean.PEPS.exists_regularTwoByTwoCylinderAmbientUnitary}.}
 
+\section{Site-dependent depth-1 ambient unitary renormalization and disordered-to-fixed-point ground-sector equivalence}
+The homogeneous-tensor assumption of the preceding sections has now been
+completely eliminated across all three boundary geometries and for
+ground-sector conjugation. Let $G$ be any finite group (not necessarily
+abelian) and $P$ any finite physical alphabet. On a single $2\times2$ block,
+for any four site-dependent regular $G$-isometric tensors
+$a_0,a_1,a_2,a_3:G^4\to\C^P$ with local regular Gram constants
+$c_0,c_1,c_2,c_3>0$, any coarse regular $G$-isometric target tensor
+$b:G^4\to\C^P$ with local regular Gram constant $d>0$, and any surplus
+injection $\iota:G^4\hookrightarrow P^3$, comparing the Gram matrix of the
+literal $2\times2$ blocked tensor $T_B^{\mathrm{het}}(a):\C^{(G^2)^4}\to\C^{P^4}$
+with that of the embedded coarse-plus-surplus tensor
+$T_C^{\mathrm{emb}}(b,\iota)$ gives
+\begin{align}
+    \bigl(T_B^{\mathrm{het}}(a)\bigr)^\dagger T_B^{\mathrm{het}}(a)
+        & = \left(\prod_{i=0}^3 c_i\right)\left(\sum_{g\in G}\delta_{\alpha,g\cdot\beta}\right)_{\alpha,\beta},
+        \label{eq:scp10_twisted_het_block_gram}\\
+    \bigl(T_C^{\mathrm{emb}}(b,\iota)\bigr)^\dagger T_C^{\mathrm{emb}}(b,\iota)
+        & = \frac{d}{|G|}\left(\sum_{g\in G}\delta_{\alpha,g\cdot\beta}\right)_{\alpha,\beta},
+        \label{eq:scp10_twisted_het_surplus_gram}
+\end{align}
+so $s=\sqrt{|G|\bigl(\prod_{i=0}^3 c_i\bigr)/d}>0$ yields a block-local square
+unitary $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ intertwining
+$U_{\mathrm{loc}}T_B^{\mathrm{het}}(a)=s\,T_C^{\mathrm{emb}}(b,\iota)$ and
+$U_{\mathrm{loc}}^\dagger(s\,T_C^{\mathrm{emb}}(b,\iota))=T_B^{\mathrm{het}}(a)$.
+
+For arbitrary coarse periods $w,h\ge1$ and arbitrary site-dependent regular
+$G$-isometric families $a=(a_p)_{p\in V_f}$ (local Gram constants $c_p>0$) and
+$b=(b_v)_{v\in V}$ (local Gram constants $d_v>0$), form the site-dependent
+depth-1 ambient renormalization unitary $U_{\mathrm{ren}}^{\mathrm{het}}$
+(unitary matrix $M^{\mathrm{het}}$) from $\bigotimes_{v\in V}U_{\mathrm{loc}}(v)$
+and define the closed-form positive scale
+\begin{align}
+    R_k(c,d)
+        = \left(\prod_{p\in V_f}\sqrt{c_p}\right)
+          \left(\prod_{v\in V}\sqrt{d_v}\right)^{-1}
+          \bigl(\sqrt{|G|}\bigr)^k > 0.
+        \label{eq:scp10_twisted_het_scale}
+\end{align}
+Then for every $w,h\ge1$:
+\begin{enumerate}
+    \item \emph{Closed twisted torus ($k=3wh$):} with the unit-normalized
+          embedded Bell state $\ket{\Omega_{\mathrm{anc}}}\in\C^{(P^3)^{wh}}$
+          ($\|\ket{\Omega_{\mathrm{anc}}}\|=1$), every native closure
+          $(g,h)\in G\times G$ is nonzero on both scales and every coherent
+          superposition $\ket{x}=\sum_{g,h}z_{g,h}\ket{\Psi_f(a;g,h)}$,
+          $\ket{y}=\sum_{g,h}z_{g,h}\ket{\Psi_c(b;g,h)}$ obeys
+          \begin{align}
+              U_{\mathrm{ren}}^{\mathrm{het}}\ket{\Psi_f(a;g,h)}
+                  & = R_{3wh}(c,d)\,\ket{\Psi_c(b;g,h)}\otimes\ket{\Omega_{\mathrm{anc}}},
+                  &
+              U_{\mathrm{ren}}^{\mathrm{het}}\ket{x}
+                  & = R_{3wh}(c,d)\,\ket{y}\otimes\ket{\Omega_{\mathrm{anc}}},
+                  \label{eq:scp10_twisted_het_torus}
+          \end{align}
+          together with exact inverse, simultaneous nonvanishing
+          ($\ket{x}\neq0\iff\ket{y}\neq0$), and unit-normalized identities.
+    \item \emph{Open-boundary $(2w)\times(2h)$ rectangle ($k=3wh-w-h$):} with
+          the orthonormal $|G|^{2(w+h)}$-dimensional ancilla subspace
+          $\mathcal L_{\mathrm{anc}}^{\mathrm{open}}
+              =\operatorname{span}\{\ket{\Omega^{\mathrm{open}}(\delta)}\}$
+          ($\delta_e=\beta_{e,1}^{-1}\beta_{e,2}$), every boundary state and
+          coherent boundary superposition renormalizes with scale
+          $R_{3wh-w-h}(c,d)$ and
+          $U_{\mathrm{ren}}^{\mathrm{het}}(\operatorname{Im}\Psi_f^{\mathrm{open}}(a))
+              =\operatorname{Im}\Psi_c^{\mathrm{open}}(b)
+              \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{open}}$
+          ($|G|^{4(w+h)-1}=|G|^{2(w+h)-1}\cdot|G|^{2(w+h)}$).
+    \item \emph{Horizontally twisted $(2w)\times(2h)$ cylinder ($k=3wh-w$):}
+          with the twist-independent orthonormal $|G|^{2w}$-dimensional ancilla
+          subspace
+          $\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}
+              =\operatorname{span}\{\ket{\Omega^{\mathrm{cyl}}(\delta)}\}$,
+          every horizontal twist $g\in G$ obeys twist-preserving state
+          renormalization with scale $R_{3wh-w}(c,d)$ and
+          $U_{\mathrm{ren}}^{\mathrm{het}}(\operatorname{Im}\Psi_f^{\mathrm{cyl}}(a,g))
+              =\operatorname{Im}\Psi_c^{\mathrm{cyl}}(b,g)
+              \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}$,
+          satisfying the non-abelian centralizer dimension laws
+          $\dim\operatorname{Im}(\Psi_c^{\mathrm{cyl}}(b,g))\cdot|Z_G(g)|=|G|^{2w}$
+          and
+          $\dim\operatorname{Im}(\Psi_f^{\mathrm{cyl}}(a,g))\cdot|Z_G(g)|=|G|^{4w}$,
+          where $Z_G(g)=\{k\in G:gk=kg\}$ denotes the centralizer of $g$ in $G$.
+\end{enumerate}
+
+For all $w,h\ge2$ and $P=\operatorname{Fin}d$, specializing $b_v=a_0$ to any
+single homogeneous regular $G$-isometric fixed-point tensor $a_0$ with complete
+positive four-spin labelled plaquette parent Hamiltonian $H_c(a_0)$ proves that
+the commuting-closure subspace
+$\mathcal G_f=\operatorname{span}\{\ket{\Psi_f(a;g,h)}:gh=hg\}$ of \emph{every}
+site-dependent (disordered) regular $G$-isometric PEPS $a$ on $(2w)\times(2h)$
+is depth-1 unitarily conjugated onto
+$\mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}}$, where
+$\mathcal G_c=\ker H_c(a_0)$, with exact orthogonal-projector conjugation
+\begin{align}
+    U_{\mathrm{ren}}^{\mathrm{het}}(\mathcal G_f)
+        & = \mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}},
+        &
+    M^{\mathrm{het}}\Pi_f(M^{\mathrm{het}})^\dagger
+        & = \Pi_c(a_0)\otimes\ketbra{\Omega_{\mathrm{anc}}}{\Omega_{\mathrm{anc}}},
+        \label{eq:scp10_twisted_disordered_gs}
+\end{align}
+where $\Pi_f$ and $\Pi_c(a_0)$ denote the orthogonal projectors onto
+$\mathcal G_f$ and $\mathcal G_c$. The induced Hilbert-space unitary
+isomorphism $\Phi:\mathcal G_f\xrightarrow{\sim}\mathcal G_c$ preserves exact
+ground-space degeneracy (the number of simultaneous conjugacy classes of
+commuting pairs in $G\times G$), the commuting-closure membership criterion
+$gh=hg$, and all commuting coherent amplitudes and relative phases. In SCP10,
+Theorems~5.7 (\texttt{thm:2d:parent-ham}) and~5.9 (\texttt{thm:2d:gs-struct})
+apply only to a single homogeneous tensor $A$ and do not compare a
+site-dependent PEPS with a separate fixed-point tensor; this
+disordered-to-fixed-point universality result is an original synthesis of the
+formalization, combining those single-tensor parent-Hamiltonian theorems with
+the per-site physical unitary equivalence of Observation~6.6
+(\texttt{obs:iso:accessible-virt}).\footnote{Site-dependent
+    and disordered-to-fixed-point declarations: heterogeneous local block Gram
+    equalization and unitary
+    \leanid{TNLean.PEPS.twoByTwoBlockMatrixHet_conjTranspose_mul},
+    \leanid{TNLean.PEPS.twoByTwoEmbeddedSurplusMatrix_conjTranspose_mul},
+    \leanid{TNLean.PEPS.exists_localTwoByTwoAmbientUnitary_het_of_gram}, and
+    \leanid{TNLean.PEPS.exists_localTwoByTwoAmbientUnitary_het}; site-dependent
+    depth-1 unitary, matrix, and scale
+    \leanid{TNLean.PEPS.twoByTwoDepthOneAmbientMatrix_mem_unitaryGroup},
+    \leanid{TNLean.PEPS.twoByTwoDepthOneRenormUnitary},
+    \leanid{TNLean.PEPS.twoByTwoDepthOneRenormMatrix_isUnitaryBetween}, and
+    \leanid{TNLean.PEPS.twoByTwoInhomogeneousScale_pos}; inhomogeneous closure
+    nonvanishing and boundary-image dimensions
+    \leanid{TNLean.PEPS.torusGClosureHet_ne_zero},
+    \leanid{TNLean.PEPS.finrank_openRectBoundaryImageHet}, and
+    \leanid{TNLean.PEPS.finrank_cylBoundaryImageHet_mul_centralizer};
+    all-period ($w,h\ge1$) inhomogeneous capstones
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_torus},
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_openRect},
+    and
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_cylinder};
+    and the $w,h\ge2$ disordered-to-fixed-point ground-sector capstone
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_groundSector}.}
+
 \section{Remaining restrictions}
 This note's earlier coarse-period restriction ($w,h\ge 3$), its ambient-space
-unitary extension restriction, and its open-boundary rectangle and
-twisted-cylinder boundary-condition restriction have all been \emph{completely
-eliminated}: uniform twisted and coherent-superposition original-tensor
+unitary extension restriction, its open-boundary rectangle and twisted-cylinder
+boundary-condition restriction, and its homogeneous-tensor restriction have all
+been \emph{completely eliminated}: uniform twisted and coherent-superposition
 renormalization holds via a full depth-1 ambient physical unitary on the entire
-fine physical space for all $w,h\ge 1$ on periodic tori, open rectangles
+fine physical space for arbitrary site-dependent fine and coarse regular
+$G$-isometric tensors across all $w,h\ge 1$ on periodic tori
+(\ref{eq:scp10_twisted_het_torus}), open rectangles
 (\ref{eq:scp10_twisted_open_rect_fwd})--(\ref{eq:scp10_twisted_open_rect_subspace}),
 and horizontally twisted cylinders
 (\ref{eq:scp10_twisted_cyl_fwd})--(\ref{eq:scp10_twisted_cyl_centralizer}),
 and exact parent ground-space, conjugated-kernel, and ground-space projector
-conjugation (\ref{eq:scp10_twisted_ambient_gs})--(\ref{eq:scp10_twisted_ambient_proj})
-hold on tori for all $w,h\ge 2$.
+conjugation
+(\ref{eq:scp10_twisted_ambient_gs})--(\ref{eq:scp10_twisted_ambient_proj}) and
+(\ref{eq:scp10_twisted_disordered_gs}) hold on tori for all $w,h\ge 2$.
 
 The following qualifications to the unrestricted formulation of
 \cite[Observation~6.6]{Schuch2010PEPS} remain outside this theorem and keep

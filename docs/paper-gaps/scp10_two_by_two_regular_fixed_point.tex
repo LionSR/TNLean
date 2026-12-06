@@ -254,26 +254,152 @@ $|G|^{4w-1}=|G|^{2w-1}\cdot|G|^{2w}$).\footnote{Open-rectangle and
     \leanid{TNLean.PEPS.finrank_cylBoundaryImage_one}, and
     \leanid{TNLean.PEPS.exists_regularTwoByTwoCylinderAmbientUnitary}.}
 
+\section{Site-dependent depth-1 ambient unitary renormalization and disordered-to-fixed-point equivalence}
+The homogeneous-tensor assumption of the preceding two sections has now been
+completely eliminated as well. Let $G$ be any finite group (not necessarily
+abelian) and $P$ any finite physical alphabet. On a single $2\times2$ block,
+for any four site-dependent regular $G$-isometric tensors
+$a_0,a_1,a_2,a_3:G^4\to\C^P$ with local regular Gram constants
+$c_0,c_1,c_2,c_3>0$, any coarse regular $G$-isometric target tensor
+$b:G^4\to\C^P$ with local regular Gram constant $d>0$, and any surplus
+injection $\iota:G^4\hookrightarrow P^3$, the literal $2\times2$ blocked
+tensor matrix $T_B^{\mathrm{het}}(a):\C^{(G^2)^4}\to\C^{P^4}$ and the
+embedded coarse-plus-surplus matrix $T_C^{\mathrm{emb}}(b,\iota)$ satisfy
+\begin{align}
+    \bigl(T_B^{\mathrm{het}}(a)\bigr)^\dagger T_B^{\mathrm{het}}(a)
+        & = \left(\prod_{i=0}^3 c_i\right)\left(\sum_{g\in G}\delta_{\alpha,g\cdot\beta}\right)_{\alpha,\beta},
+        \label{eq:scp10_two_by_two_het_block_gram}\\
+    \bigl(T_C^{\mathrm{emb}}(b,\iota)\bigr)^\dagger T_C^{\mathrm{emb}}(b,\iota)
+        & = \frac{d}{|G|}\left(\sum_{g\in G}\delta_{\alpha,g\cdot\beta}\right)_{\alpha,\beta}.
+        \label{eq:scp10_two_by_two_het_surplus_gram}
+\end{align}
+Setting $s=\sqrt{|G|\bigl(\prod_{i=0}^3 c_i\bigr)/d}>0$ equalizes the two Gram
+matrices on $\C^{P^4}$, yielding a block-local square unitary
+$U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ such that
+$U_{\mathrm{loc}}T_B^{\mathrm{het}}(a)=s\,T_C^{\mathrm{emb}}(b,\iota)$ and
+$U_{\mathrm{loc}}^\dagger(s\,T_C^{\mathrm{emb}}(b,\iota))=T_B^{\mathrm{het}}(a)$.
+
+Globally, for arbitrary coarse periods $w,h\ge1$ and arbitrary site-dependent
+regular $G$-isometric families $a=(a_p)_{p\in V_f}$ (local Gram constants
+$c_p>0$) and $b=(b_v)_{v\in V}$ (local Gram constants $d_v>0$), let
+$U_{\mathrm{ren}}^{\mathrm{het}}$ (unitary matrix $M^{\mathrm{het}}$) be the
+depth-1 ambient renormalization unitary formed from the site-dependent product
+$\bigotimes_{v\in V}U_{\mathrm{loc}}(v)$, and define the closed-form positive
+scale
+\begin{align}
+    R_k(c,d)
+        = \left(\prod_{p\in V_f}\sqrt{c_p}\right)
+          \left(\prod_{v\in V}\sqrt{d_v}\right)^{-1}
+          \bigl(\sqrt{|G|}\bigr)^k > 0.
+        \label{eq:scp10_two_by_two_het_scale}
+\end{align}
+Then $U_{\mathrm{ren}}^{\mathrm{het}}$ realizes exact depth-1 renormalization
+across all three boundary geometries ($w,h\ge1$):
+\begin{itemize}
+    \item \emph{Closed twisted torus ($k=3wh$):} with the unit-normalized
+          embedded Bell product $\ket{\Omega_{\mathrm{anc}}}\in\C^{(P^3)^{wh}}$
+          ($\|\ket{\Omega_{\mathrm{anc}}}\|=1$), every native closure
+          $(g,h)\in G\times G$ is nonzero on both lattices and every coherent
+          superposition $\sum_{g,h}z_{g,h}\ket{\Psi_f(a;g,h)}$ obeys
+          $U_{\mathrm{ren}}^{\mathrm{het}}\ket{\Psi_f(a;g,h)}
+              =R_{3wh}(c,d)\,\ket{\Psi_c(b;g,h)}\otimes\ket{\Omega_{\mathrm{anc}}}$
+          together with the exact inverse and unit-normalized identities.
+    \item \emph{Open-boundary $(2w)\times(2h)$ rectangle ($k=3wh-w-h$):} with
+          the $|G|^{2(w+h)}$-dimensional orthonormal ancilla subspace
+          $\mathcal L_{\mathrm{anc}}^{\mathrm{open}}
+              =\operatorname{span}\{\ket{\Omega^{\mathrm{open}}(\delta)}\}$
+          ($\delta_e=\beta_{e,1}^{-1}\beta_{e,2}$), every fine boundary state
+          and coherent superposition renormalizes with scale $R_{3wh-w-h}(c,d)$,
+          and
+          $U_{\mathrm{ren}}^{\mathrm{het}}(\operatorname{Im}\Psi_f^{\mathrm{open}}(a))
+              =\operatorname{Im}\Psi_c^{\mathrm{open}}(b)
+              \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{open}}$
+          ($|G|^{4(w+h)-1}=|G|^{2(w+h)-1}\cdot|G|^{2(w+h)}$).
+    \item \emph{Horizontally twisted $(2w)\times(2h)$ cylinder ($k=3wh-w$):}
+          with the twist-independent $|G|^{2w}$-dimensional orthonormal ancilla
+          subspace
+          $\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}
+              =\operatorname{span}\{\ket{\Omega^{\mathrm{cyl}}(\delta)}\}$,
+          every horizontal twist $g\in G$ obeys twist-preserving state
+          renormalization with scale $R_{3wh-w}(c,d)$ and
+          $U_{\mathrm{ren}}^{\mathrm{het}}(\operatorname{Im}\Psi_f^{\mathrm{cyl}}(a,g))
+              =\operatorname{Im}\Psi_c^{\mathrm{cyl}}(b,g)
+              \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}$,
+          with exact non-abelian centralizer dimension law
+          $\dim\operatorname{Im}(\Psi_c^{\mathrm{cyl}}(b,g))\cdot|Z_G(g)|=|G|^{2w}$
+          (where $Z_G(g)=\{k\in G:gk=kg\}$ is the centralizer of $g$ in $G$).
+\end{itemize}
+
+Specializing $b_v=a_0$ ($v\in\mathbb Z_w\times\mathbb Z_h$, $w,h\ge2$,
+$P=\operatorname{Fin}d$) to any single homogeneous regular $G$-isometric
+fixed-point tensor $a_0$ with complete positive four-spin labelled plaquette
+parent Hamiltonian $H_c(a_0)$ conjugates the commuting-closure subspace
+$\mathcal G_f=\operatorname{span}\{\ket{\Psi_f(a;g,h)}:gh=hg\}$ of any
+site-dependent (disordered) regular $G$-isometric PEPS $a$ on
+$(2w)\times(2h)$ onto $\mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}}$,
+where $\mathcal G_c=\ker H_c(a_0)$, with exact orthogonal-projector
+conjugation
+\begin{align}
+    U_{\mathrm{ren}}^{\mathrm{het}}(\mathcal G_f)
+        & = \mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}},
+        &
+    M^{\mathrm{het}}\Pi_f(M^{\mathrm{het}})^\dagger
+        & = \Pi_c(a_0)\otimes\ketbra{\Omega_{\mathrm{anc}}}{\Omega_{\mathrm{anc}}},
+        \label{eq:scp10_two_by_two_disordered_proj}
+\end{align}
+where $\Pi_f$ and $\Pi_c(a_0)$ are the orthogonal projectors onto $\mathcal G_f$
+and $\mathcal G_c$, preserving ground-space degeneracy (the number of
+simultaneous conjugacy classes of commuting pairs in $G\times G$) and all
+commuting coherent relative amplitudes and phases. In SCP10, Theorems~5.7
+(\texttt{thm:2d:parent-ham}) and~5.9 (\texttt{thm:2d:gs-struct}) are stated
+only for a single homogeneous tensor $A$ and do not compare a disordered PEPS
+with a distinct fixed-point tensor; this disordered-to-fixed-point universality
+statement is an original synthesis of the formalization, obtained by combining
+those single-tensor ground-space theorems with the per-site physical unitary
+equivalence of Observation~6.6 (\texttt{obs:iso:accessible-virt}).\footnote{Site-dependent
+    depth-1 ambient unitary and disordered-to-fixed-point declarations:
+    heterogeneous local block Gram equalization and unitary
+    \leanid{TNLean.PEPS.twoByTwoBlockMatrixHet_conjTranspose_mul},
+    \leanid{TNLean.PEPS.twoByTwoEmbeddedSurplusMatrix_conjTranspose_mul},
+    \leanid{TNLean.PEPS.exists_localTwoByTwoAmbientUnitary_het_of_gram}, and
+    \leanid{TNLean.PEPS.exists_localTwoByTwoAmbientUnitary_het}; site-dependent
+    depth-1 unitary, matrix, and scale
+    \leanid{TNLean.PEPS.twoByTwoDepthOneAmbientMatrix_mem_unitaryGroup},
+    \leanid{TNLean.PEPS.twoByTwoDepthOneRenormUnitary},
+    \leanid{TNLean.PEPS.twoByTwoDepthOneRenormMatrix_isUnitaryBetween}, and
+    \leanid{TNLean.PEPS.twoByTwoInhomogeneousScale_pos}; all-period ($w,h\ge1$)
+    inhomogeneous capstones
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_torus},
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_openRect},
+    and
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_cylinder};
+    and the $w,h\ge2$ disordered-to-fixed-point ground-sector capstone
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_groundSector}.}
+
 \section{Exact remaining scope}
 The coarse-period restriction ($w,h\ge 3$), the ambient-space unitary extension
-restriction, and the open-boundary rectangle and twisted-cylinder
-boundary-condition restriction recorded in earlier revisions of this note have
-all been completely eliminated: the full ambient depth-1 blockwise unitary
-original-tensor fixed-point renormalization holds on the entire fine physical
-space for all $w,h\ge 1$ on periodic tori
+restriction, the open-boundary rectangle and twisted-cylinder
+boundary-condition restriction, and the homogeneous-tensor restriction recorded
+in earlier revisions of this note have all been completely eliminated: the full
+ambient depth-1 blockwise unitary renormalization holds on the entire fine
+physical space for arbitrary site-dependent fine and coarse regular
+$G$-isometric tensors across all $w,h\ge 1$ on periodic tori
 (\ref{eq:scp10_two_by_two_ambient_unnorm_fwd})--(\ref{eq:scp10_two_by_two_ambient_norm_inv}),
 open rectangles
 (\ref{eq:scp10_two_by_two_open_rect_fwd})--(\ref{eq:scp10_two_by_two_open_rect_subspace}),
 and untwisted or horizontally twisted cylinders
 (\ref{eq:scp10_two_by_two_cyl_fwd})--(\ref{eq:scp10_two_by_two_cyl_subspace}),
-including period~$1$ and period~$2$.
+including period~$1$ and period~$2$, and conjugates any disordered regular
+$G$-isometric commuting-closure sector onto any homogeneous fixed-point parent
+ground space for all $w,h\ge 2$ (\ref{eq:scp10_two_by_two_disordered_proj}).
 
 The torus theorem recorded here has identity bonds; its companion proves the
 corresponding uniform all-period ($w,h\ge 1$) ambient unitary map for all
-native torus closures and coherent linear combinations, together with exact
-parent ground-space and orthogonal projector conjugation for all $w,h\ge 2$ and
-full twisted-cylinder boundary-image factorization for all
-$w,h\ge 1$.\footnote{Companion uniform closure and parent-ground-space note:
+native torus closures and coherent linear combinations (both homogeneous and
+site-dependent), together with exact parent ground-space and orthogonal
+projector conjugation for all $w,h\ge 2$ and full twisted-cylinder
+boundary-image factorization for all $w,h\ge 1$.\footnote{Companion uniform
+    closure and parent-ground-space note:
     \path{scp10_twisted_two_by_two_regular_fixed_point.tex}, formalized in
     \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_twisted}
     (all $w,h\ge 1$),
@@ -283,6 +409,12 @@ $w,h\ge 1$.\footnote{Companion uniform closure and parent-ground-space note:
     (all $w,h\ge 1$),
     \leanid{TNLean.PEPS.exists_regularTwoByTwoCylinderAmbientUnitary}
     (all $w,h\ge 1$),
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_torus},
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_openRect},
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_cylinder}
+    (all $w,h\ge 1$),
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_groundSector}
+    (all $w,h\ge 2$),
     \leanid{TNLean.PEPS.exists_regularTwoByTwoMultigraphTwistedTensorIsometry}
     (all $w,h\ge 1$), and
     \leanid{TNLean.PEPS.exists_regularTwoByTwoTwistedTensorIsometry}
@@ -292,10 +424,9 @@ The remaining scope restrictions relative to the unrestricted formulation of
 \begin{itemize}
     \item nonregular representations and approximate renormalization schemes
           remain outside scope; and
-    \item the same-original-tensor fixed-point identity assumes one
-          homogeneous four-leg tensor (whereas the geometric and
-          canonical-coarse separation statements allow site-dependent fine
-          tensors).
+    \item full excited-spectrum parent-Hamiltonian operator equality (beyond
+          exact ground-space and orthogonal-projector conjugation
+          (\ref{eq:scp10_two_by_two_disordered_proj})) is not asserted.
 \end{itemize}
 
 \bibliographystyle{alpha}

@@ -15,6 +15,7 @@ import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphSurplusSite
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoAmbientUnitary
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoCylinderUnitary
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoGraphCoordinates
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoInhomogeneousUnitary
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoMultigraphFixedPoint
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoOpenBoundaryUnitary
