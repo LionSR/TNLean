@@ -104,6 +104,13 @@ available in this formalization.
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Section 4.5 and Appendix C.3--C.4
 * [Wolf12] Wolf, *Quantum Channels & Operations*, Theorem 6.12
+
+**Scope restriction (blocked bases):** As for `BlockedStructureChiFamily`, this is the
+length-dependent blocked-basis analogue of the paper's uniform BNT-label chi witness. The source
+comparison and elimination plan are recorded in
+`docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`, Section "BNT-label coefficient objects and
+remaining elimination plan". Applies to `BlockedStructureChiFamily`,
+`HasBlockedStructureChiTracePowerForm`, `PositiveBlockedStructureChiTracePowerForm`.
 -/
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
@@ -740,12 +747,7 @@ dependent-index version of the matrices
 `χ_{α,β,γ}` appearing in
 [Cirac--Perez-Garcia--Schuch--Verstraete 2017, Theorem IV.13(ii)] for the
 blocked structure coefficients.
-
-**Scope restriction (blocked bases):** This is the length-dependent
-blocked-basis analogue of the paper's uniform BNT-label chi family. The source
-comparison and elimination plan are recorded in
-`docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`, Section "BNT-label
-coefficient objects and remaining elimination plan". -/
+-/
 structure BlockedStructureChiFamily (data : AlgebraStructureData d D) where
   /-- For each positive blocked length `n`, a diagonal family on the disjoint
   union of domain and codomain basis labels. The intended triples have shape
@@ -812,12 +814,7 @@ blocked-basis analogue of the coefficient condition in
 [Cirac--Perez-Garcia--Schuch--Verstraete 2017, Theorem IV.13(ii)]. The exponent
 `n` is the source blocking length of the two factors in `A n`; the product is
 expanded in the basis of `A (2 * n)`.
-
-**Scope restriction (blocked bases):** This is the length-dependent
-blocked-basis trace-power predicate, not the paper's uniform BNT-label
-trace-power form. The source comparison and elimination plan are recorded in
-`docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`, Section "BNT-label
-coefficient objects and remaining elimination plan". -/
+-/
 def HasBlockedStructureChiTracePowerForm
     (data : AlgebraStructureData d D) (χ : BlockedStructureChiFamily data) :
     Prop :=
@@ -843,13 +840,7 @@ The witness consists of the positive diagonal matrices in
 [Cirac--Perez-Garcia--Schuch--Verstraete 2017, Theorem IV.13(ii)] together
 with the blocked-basis trace-power identity. It records
 `HasBlockedStructureChiTracePowerForm` together with positivity.
-
-**Scope restriction (blocked bases):** As for
-`BlockedStructureChiFamily`, this is the length-dependent blocked-basis
-analogue of the paper's uniform BNT-label chi witness. The source comparison
-and elimination plan are recorded in
-`docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`, Section "BNT-label
-coefficient objects and remaining elimination plan". -/
+-/
 structure PositiveBlockedStructureChiTracePowerForm
     (data : AlgebraStructureData d D) where
   /-- The length-dependent blocked chi family. -/

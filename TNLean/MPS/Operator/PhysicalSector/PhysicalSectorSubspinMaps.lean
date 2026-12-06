@@ -33,6 +33,10 @@ tripartite state.
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1547 and 1555--1559
+
+**Local fix (repeated subspin):** the final $2l$ in the source sentence is read as $3l$, as
+forced by the source diagram. Documented in
+`docs/paper-gaps/cpgsv17_mpdo_s0_trace_subspin_typo.tex`. Applies to `s0RegroupEquiv`, `s0Map`.
 -/
 
 open scoped Matrix BigOperators
@@ -78,10 +82,6 @@ $$
 The first factor consists of the two outer subspins.  The second factor
 consists of the four middle subspins that $\mathcal S_0$ traces.
 
-**Local fix (repeated subspin):** the final $2l$ in the source sentence is
-read as $3l$, as forced by the source diagram. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_s0_trace_subspin_typo.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, line 1547. -/
 def s0RegroupEquiv (F : PhysicalSectorFactorization K) :
     (SectorSiteIndex F × (SectorSiteIndex F × SectorSiteIndex F)) ≃
@@ -96,10 +96,6 @@ def s0RegroupEquiv (F : PhysicalSectorFactorization K) :
 
 /-- The map $\mathcal S_0$: regroup three sites, then trace the four middle
 subspins in every orthogonal pair of outer sectors.
-
-**Local fix (repeated subspin):** the final $2l$ in the source sentence is
-read as $3l$, as forced by the source diagram. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_s0_trace_subspin_typo.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, line 1547. -/
 noncomputable def s0Map (F : PhysicalSectorFactorization K) :

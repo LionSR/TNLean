@@ -28,6 +28,11 @@ the equivalences only reorder existing factors.
 * `t0Map` and `s0Map`: the regroupings followed by their dependent controlled
   partial traces.
 * `t2Map` and `s2Map`: the two global shift channels.
+
+**Local fix (repeated subspin):** the source prose lists $2l$ twice. The diagram and the
+required outer factors show that the last traced subspin is $3l$. Documented in
+`docs/paper-gaps/cpgsv17_mpdo_s0_trace_subspin_typo.tex`. Applies to `s0RegroupEquiv`, `s0Map`,
+`s0SectorMap`.
 -/
 
 open scoped Matrix BigOperators ComplexOrder
@@ -172,10 +177,6 @@ def s2ShiftEquiv (hη : EtaStructure rhoABC) :
 /-- The global three-site regrouping into retained and traced subspins. It is
 the dependent direct-sum form of `threeSiteTraceRegroupEquiv`.
 
-**Local fix (repeated subspin):** the final $2l$ in the source sentence is
-read as $3l$, as forced by the source diagram. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_s0_trace_subspin_typo.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, line 1547. -/
 def s0RegroupEquiv (hη : EtaStructure rhoABC) :
     (SectorSiteIndex hη × (SectorSiteIndex hη × SectorSiteIndex hη)) ≃
@@ -226,10 +227,6 @@ theorem t0Map_isKrausCPTP (hη : EtaStructure rhoABC) :
 /-- The global map $\mathcal S_0$: regroup three sites into the retained outer
 subspins and the two neighboring inner pairs, then trace the inner factors in
 each orthogonal outer-sector pair.
-
-**Local fix (repeated subspin):** the final $2l$ in the source sentence is
-read as $3l$, as forced by the source diagram. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_s0_trace_subspin_typo.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, line 1547. -/
 noncomputable def s0Map (hη : EtaStructure rhoABC) :
@@ -311,11 +308,6 @@ theorem t0SectorMap_isKrausCPTP (hη : EtaStructure rhoABC) (k h : Fin hη.m) :
 
 /-- The sectorwise map $\mathcal S_0$: regroup three physical sectors, then
 trace the four middle subspins.
-
-**Local fix (repeated subspin):** the source prose lists $2l$ twice. The
-diagram and the required outer factors show that the last traced subspin is
-$3l$. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_s0_trace_subspin_typo.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, line 1547. -/
 noncomputable def s0SectorMap (hη : EtaStructure rhoABC) (k l h : Fin hη.m) :

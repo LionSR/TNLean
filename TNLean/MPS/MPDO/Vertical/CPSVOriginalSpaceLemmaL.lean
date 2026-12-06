@@ -44,6 +44,11 @@ vanish only through their zero raw weights.
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, proof of Proposition 4.13,
   Figures 7--8 and lines 1909--1921.
+
+**Scope restriction (conditional corners):** These theorems assume the two positive corner
+similarity equations; they do not construct the representative group or its corners. See
+`docs/paper-gaps/cpgsv17_vertical_cf_grouping.tex`. Applies to
+`gramDressing_eq_of_two_grouped_corners`, `gram_eq_pos_smul_gram_of_two_grouped_corners`.
 -/
 
 open MPTensor
@@ -332,10 +337,6 @@ chains equal.  Lemma L for the literal CPSV canonical form separates the corresp
 linear marks, giving
 $X^\dagger X A^v (X^\dagger X)^{-1}=Y^\dagger Y A^v (Y^\dagger Y)^{-1}$.
 
-**Scope restriction (conditional corners):** The theorem assumes the two positive corner
-similarity equations; it does not construct the representative group or its corners.  See
-`docs/paper-gaps/cpgsv17_vertical_cf_grouping.tex`.
-
 Source: arXiv:1606.00608, proof of Proposition 4.13, Figures 7--8 and lines 1909--1919. -/
 theorem gramDressing_eq_of_two_grouped_corners
     (M : MPOTensor d D) (hCanonical : IsCanonicalForm M) (hM : IsMPDO M)
@@ -386,10 +387,6 @@ theorem gramDressing_eq_of_two_grouped_corners
 
 If the common representative is normal, equality of the two Gram conjugations implies
 $X^\dagger X=\omega\,Y^\dagger Y$ for a real number $\omega>0$.
-
-**Scope restriction (conditional corners):** The theorem assumes the two positive corner
-similarity equations; it does not construct the representative group or its corners.  See
-`docs/paper-gaps/cpgsv17_vertical_cf_grouping.tex`.
 
 Source: arXiv:1606.00608, proof of Proposition 4.13, equation `eq3:proof.IV.12` and lines
 1909--1921. -/

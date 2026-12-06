@@ -32,6 +32,11 @@ positivity alone is insufficient.
 
 - [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1441--1450
+
+**Scope restriction (recurrent nonzero support):** Recurrence is not a hypothesis of
+arXiv:1606.00608, Appendix C.2, Lemma C.4 or Proposition C.8, lines 1406--1450 and 1571--1593.
+This additional hypothesis and its possible elimination are recorded in
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 -/
 
 open scoped Matrix ComplexOrder BigOperators
@@ -80,11 +85,7 @@ cyclic tensor product of a neighboring-operator family is positive
 semidefinite and every nonzero support edge lies on a directed cycle, then
 there are unit vertex phases whose ratios make every neighboring operator
 positive semidefinite.
-
-**Scope restriction (recurrent nonzero support):** Recurrence is not a
-hypothesis of arXiv:1606.00608, Appendix C.2, Lemma C.4, lines 1406--1450.
-This additional hypothesis and its possible elimination are recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. -/
+-/
 theorem exists_vertexPhase_smul_posSemidef
     (hη : EtaStructure ρ) (eta : etaOperators hη)
     (hcyc : ∀ {N : ℕ} [NeZero N] (k : Fin N → Fin hη.m),
@@ -161,11 +162,7 @@ theorem exists_vertexPhase_smul_posSemidef
 The inverse-map sector tensors can be rephased so that all neighboring
 operators are positive semidefinite, provided their nonzero support is
 recurrent.
-
-**Scope restriction (recurrent nonzero support):** Recurrence is not a
-hypothesis of arXiv:1606.00608, Appendix C.2, Lemma C.4, lines 1406--1450.
-This additional hypothesis and its possible elimination are recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. -/
+-/
 theorem exists_rephased_inverseMapPhysicalSectorFactorization
     (K : MPOTensor d D) (hK : Kraus.IsInjective K)
     (R : Matrix (Fin D) (Fin D) ℂ)
@@ -208,12 +205,7 @@ theorem exists_rephased_inverseMapPhysicalSectorFactorization
 /-- **Commuting form under recurrent inverse-map support.** An injective
 MPDO with recurrent nonzero inverse-map sector support admits the positive
 commuting nearest-neighbor product structure of Proposition C.8.
-
-**Scope restriction (recurrent nonzero support):** Recurrence is not a
-hypothesis of arXiv:1606.00608, Appendix C.2, Lemma C.4 or Proposition C.8,
-lines 1406--1450 and 1571--1593. This additional hypothesis and its possible
-elimination are recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. -/
+-/
 theorem nonempty_commutingForm_of_recurrentSupport
     (K : MPOTensor d D) (hK : Kraus.IsInjective K)
     (R : Matrix (Fin D) (Fin D) ℂ)

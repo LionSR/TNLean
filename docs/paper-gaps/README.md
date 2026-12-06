@@ -752,7 +752,7 @@ For the non-periodic MPS Fundamental Theorem background:
   scalar $\lambda\ne1$; the equality specialization used for MPU fusion is
   unaffected, while a nonzero general scalar contributes
   $\lambda^{\lvert\mathbf a\rvert}$ to the reduced word.
-- `mgsc18_residual_expansion_empty_word_error.tex` is the open false-source
+- `mgsc18_residual_expansion_empty_word_error.tex` is the resolved false-source
   record for the first equality in Lemma `B_expand`.  The printed weak range
   inserts empty central words and omits the pure residual word; a
   three-dimensional reduction with residual $E_{23}$ is a counterexample.
@@ -1834,7 +1834,7 @@ absolute constants.
 ### One-dimensional area law after Hastings: the exponent of the Gaussian time average
 
 [hastings07_gaussian_average_exponent.tex](hastings07_gaussian_average_exponent.tex)
-(false as printed, open) records that the Gaussian time average `P_q` in the
+(false as printed, resolved) records that the Gaussian time average `P_q` in the
 appendix of Hastings (arXiv:0705.2024v4, line 848) satisfies
 `‖P_q - P_0‖ ≤ e^{-q/2}`, which with the source's choice of `q` is
 `O(e^{-l/6ξ})` rather than the printed `O(e^{-l/3ξ})`. The same factor enters
@@ -2362,29 +2362,33 @@ Tracked in [#9847](https://github.com/LionSR/TNLean/issues/9847).
   A nonzero bond-one approximation to a maximally entangled prefix disproves
   the printed bound at error greater than one. For error below one, a
   pure-state overlap and spectral-mass argument recovers the coefficient
-  one-half. The qualitative obstruction survives; its Lean proof remains open.
+  one-half. The qualitative obstruction is formalized in
+  `TNLean/MPS/AreaLaw/EntropyScaling/VonNeumannObstruction.lean`.
 
 - [`swvc08_renyi_bond_dimension_sign.tex`](swvc08_renyi_bond_dimension_sign.tex)
   (false source, resolved) corrects the sign of the error term in the
   bond-dimension lower bound of Schuch, Wolf, Verstraete and Cirac
   (arXiv:0705.0292v2). A flat Schmidt spectrum disproves the printed plus
   sign; the corrected minus sign preserves the obstruction from
-  super-logarithmic entropy growth. The Lean development remains open in #9857.
+  super-logarithmic entropy growth, now formalized in
+  `TNLean/MPS/AreaLaw/EntropyScaling/RenyiObstruction.lean` (closing #9857).
 
 - [`swvc08_interior_block_bond_rank.tex`](swvc08_interior_block_bond_rank.tex)
   (false source, resolved) distinguishes a boundary block, of rank at most
   `D`, from an interior contiguous block, of rank at most `D²`. Two Bell
   pairs on four sites attain the latter bound and disprove the printed
   `log D` entropy bound even at zero approximation error. Replacing it by
-  `2 log D` preserves the asymptotic obstruction; the full Lean result
-  remains open in #9857.
+  `2 log D` preserves the asymptotic obstruction, now formalized for
+  contiguous blocks in `TNLean/MPS/AreaLaw/EntropyScaling/VonNeumannObstruction.lean`
+  and `TNLean/MPS/AreaLaw/EntropyScaling/RenyiObstruction.lean` (closing #9857).
 
 - [`swvc08_truncation_squared_norm.tex`](swvc08_truncation_squared_norm.tex)
   (false source, resolved) records the missing square in the displayed truncation
   bound of Schuch–Wolf–Verstraete–Cirac, arXiv:0705.0292v2, lines 239–245. A two-qubit
   state disproves the printed norm estimate. The note compares the corrected
   squared-norm bound with the stronger proved sequential-truncation estimate;
-  the Rényi family theorem remains open in #9855.
+  the Rényi family theorem is now formalized in
+  `TNLean/MPS/AreaLaw/EntropyScaling/RenyiApproximation.lean` (closing #9855).
 
 - [`swvc08_qutrit_copy_constant.tex`](swvc08_qutrit_copy_constant.tex)
   (local correction, resolved) compares the printed bond-dimension bound
@@ -2408,19 +2412,20 @@ Tracked in [#9847](https://github.com/LionSR/TNLean/issues/9847).
   programs, nets of the required radius and cut decompositions of the filters);
   costs and exact arithmetic are declared, not derived, as in the source.
 - [`lvv13_leading_net_point.tex`](lvv13_leading_net_point.tex)
-  (open gap) records that the leading-vector step of Lemma
+  (open gap, resolved) records that the leading-vector step of Lemma
   `l:leading` (arXiv:1307.5143v1, lines 493–495) is formalized for any
   boundary point within the convex program's tolerance, which includes the
-  closest net element; the net and its cardinality bound (Claim `c:2`) are
-  separate statements.
+  closest net element; the size-trimming selection in
+  `TNLean/MPS/AreaLaw/GroundStateAlgorithm/ViableVector/Selection.lean`
+  closes Claim `c:2` with polynomial cardinality bound.
 - [`lvv13_nontrivial_chain.tex`](lvv13_nontrivial_chain.tex)
-  (scope restriction, open) records that the viable-witness and
+  (scope restriction, resolved) records that the viable-witness and
   leading-vector statements for the size-trimming step (arXiv:1307.5143v1,
   lines 472–476 and 493–505) assume at least one site and local dimension at
-  least two, which give the gap bound `Δ ≤ 4`; the remaining cases need
-  separate statements.
+  least two, which give the gap bound `Δ ≤ 4`; separate formal statements now
+  cover both degenerate cases (`q = 1` and `L = 0`).
 - [`lvv13_constant_bond.tex`](lvv13_constant_bond.tex)
-  (local correction, resolved) records that the constant bond dimension of Lemma
+  (scope restriction, open) records that the constant bond dimension of Lemma
   `constantbondapprox` (arXiv:1307.5143v1, lines 342–345) is formalized with
   `B_δ = ⌊exp(C + 32 s log(2e^{e/2}/δ))⌋`, taken from the area law of the
   library, in place of the stated `exp(O(ε⁻¹ log³ d log 1/δ))`. Both are
@@ -2464,13 +2469,15 @@ Tracked in [#9847](https://github.com/LionSR/TNLean/issues/9847).
 
 For ALVV, arXiv:1602.08828v2, Section 5.4:
 
-- `alvv16_ff_rank.tex` gives an exact eight-qubit counterexample to the
-  operator Schmidt rank bound in Theorem 5.14(2) for an interior region:
-  the replacement has rank seven while the printed bound is six.
-  The example has orthogonal local projections and a unique frustration-free
-  ground state. It also records the squared-norm correction in the independent
-  gap comparison. Issue #9849 remains open; the unrestricted printed theorem
-  is not formalized.
+- `alvv16_ff_rank.tex` (false source, resolved) gives an exact eight-qubit
+  counterexample to the operator Schmidt rank bound in Theorem 5.14(2) for an
+  interior region: the replacement has rank seven while the printed bound is
+  six. The example has orthogonal local projections and a unique
+  frustration-free ground state. It also records the squared-norm correction in
+  the independent gap comparison; the corrected chain theorem is formalized in
+  `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/FrustrationFree/FrustrationFreeChain.lean`
+  and `FrustrationFreeRank.lean` (closing #9849; the false unrestricted printed
+  bound is not formalized).
 
 - [`alvv16_ff_truncated_norm.tex`](alvv16_ff_truncated_norm.tex)
   (local correction, resolved) shows that the three-region replacement in the
@@ -2541,11 +2548,14 @@ running-time claims remain open.
 ### Physical periodic pair operators after Hastings
 
 [`hastings05_physical_periodic_pairs.tex`](hastings05_physical_periodic_pairs.tex)
-(scope restriction, open) records that the neighbouring-supersite operators of
-Hastings, *Solving Gapped Hamiltonians Locally* (arXiv:cond-mat/0508554v3,
-lines 285–320 and 609–639), are constructed on a regular nonempty periodic
-chain of `N` blocks of `2ℓ` sites with a unique gapped ground vector. The
-degenerate case and the hierarchical tensor construction are not claimed.
+(scope restriction, resolved) records that the neighbouring-supersite operators
+of Hastings, *Solving Gapped Hamiltonians Locally* (arXiv:cond-mat/0508554v3,
+lines 285–320 and 609–639), and the periodic hierarchy of supersite projections
+and low-energy basis are formalized on the regular periodic chain, resolving
+the periodic pair auxiliary scope restriction (while the four separate
+discrepancies in Gaussian normalization, general-lattice recursive cross terms,
+norm-deficiency recurrence, and closing-link spectral window are recorded in
+their companion notes).
 
 ### Operator Schmidt rank of the ALVV frustration-free truncation
 

@@ -41,6 +41,15 @@ construction from the literal CPSV canonical form; see
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Proposition 4.13, lines 943--951, and the density and commutator identities
   at lines 999--1002
+
+**Local fix (rectangular vertical map):** The retained nonzero sectors may have smaller
+dimension than the original space. The map is therefore a rectangular coisometry, while the
+separate exact reconstruction requires the discarded complement to be a zero sector. See
+`docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. Applies to
+`retainedVerticalAssembledMPO`,
+`changePhysicalBasis_conjTranspose_verticalCoisometry_reconstruction`,
+`singleKrausMap_conjTranspose_verticalCoisometry_topologicalDensityOperatorSucc_eq_mpo`,
+`HasTopologicalDensityDecomposition`, `exists_topologicalDensityDecomposition_of_isRFPViaTS`.
 -/
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
@@ -357,11 +366,7 @@ theorem physTraceTransfer_fusionChainTensor_reindex_apply
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 943--951, and Appendix C.4,
 lines 2020--2029.
-
-**Local fix (rectangular vertical map):** The retained nonzero sectors may have smaller
-dimension than the original space.  The map is therefore a rectangular coisometry, while the
-separate exact reconstruction requires the discarded complement to be a zero sector.  See
-`docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. -/
+-/
 def retainedVerticalAssembledMPO (H : BNTFusionTensorClause M) :
     MPOTensor H.verticalRetainedDim D :=
   fun (i, j) a b ↦ verticalAssembledTensor H.bondDim H.multiplicity H.weight H.tensor
@@ -536,10 +541,7 @@ theorem mpo_changePhysicalBasis_verticalCoisometry_eq_topologicalDensityOperator
 /-- Applying the adjoint rectangular vertical map reconstructs the original local tensor.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 943--951.
-
-**Local fix (rectangular vertical map):** This uses the exact reconstruction on the possible
-zero-sector complement, rather than treating the retained-row coisometry as a square unitary.
-See `docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. -/
+-/
 theorem changePhysicalBasis_conjTranspose_verticalCoisometry_reconstruction
     (H : BNTFusionTensorClause M) :
     changePhysicalBasis H.verticalCoisometryᴴ
@@ -568,10 +570,7 @@ operator from the all-label recursive density operator.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 943--951, Appendix C.4,
 lines 2020--2029, and the density identity at line 999.
-
-**Local fix (rectangular vertical map):** Exact adjoint reconstruction uses the retained-sector
-reconstruction of Proposition 4.13, not a square-unitary identity.  See
-`docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. -/
+-/
 theorem singleKrausMap_conjTranspose_verticalCoisometry_topologicalDensityOperatorSucc_eq_mpo
     (H : BNTFusionTensorClause M) (N : ℕ) :
     singleKrausMap (Matrix.piKronecker fun _ : Fin (N + 1) ↦ H.verticalCoisometryᴴ)
@@ -591,10 +590,7 @@ map `W` is a retained-row coisometry, so the source embedding `\tilde U` is `W�
 factor is `Wᴴ Q W`.  The identities mentioned after line 999 act on the complementary tensor
 factors in this block formula.  This predicate makes no assertion about the commutator at
 line 1001 or its spectral and Gibbs consequences.
-
-**Local fix (rectangular vertical map):** The reverse equality uses exact reconstruction from
-the retained nonzero sectors of Proposition 4.13 and Appendix C.4, lines 2020--2029.  See
-`docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. -/
+-/
 def HasTopologicalDensityDecomposition (H : BNTFusionTensorClause M) : Prop :=
   ∀ N : ℕ,
     singleKrausMap (Matrix.piKronecker fun _ : Fin (N + 1) ↦ H.verticalCoisometry)
@@ -650,11 +646,7 @@ required.
 
 Source: arXiv:1606.00608, Theorem 4.14 and the density identity at line 999.  This theorem
 stops before the commutator at line 1001 and makes no spectral or Gibbs-state assertion.
-
-**Local fix (rectangular vertical map):** The existentially chosen vertical map is a
-retained-row coisometry, and its reverse density equality uses exact retained-sector
-reconstruction from Proposition 4.13 and Appendix C.4, lines 2020--2029.  See
-`docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. -/
+-/
 theorem exists_topologicalDensityDecomposition_of_isRFPViaTS
     (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M) (hM : IsMPDO M)
     (hRFP : IsRFPViaTS M) :

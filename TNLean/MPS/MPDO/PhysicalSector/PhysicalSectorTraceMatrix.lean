@@ -22,6 +22,13 @@ Hilbert space, including zero-weight summands.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
 1406--1471.
+
+**Scope restriction (periodicity):** the source removes periodic components by blocking. Here
+the trace pairing instead supplies a closed walk of length two; it is an auxiliary replacement
+to be paired with the length-three walk from triangle closure. See
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. Applies to
+`exists_active_two_cycle`, `activeSectorTraceMatrix_pow_two_diag_pos`,
+`activeSectorTraceMatrix_pow_three_diag_pos`.
 -/
 
 open scoped ComplexOrder
@@ -283,12 +290,7 @@ operators from `k` to `h` and from `h` to `k` are nonzero.
 
 This is the length-two closed-walk input in the primitivity argument of
 arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines 1452--1470.
-
-**Scope restriction (periodicity):** the source removes periodic components by
-blocking. Here the trace pairing instead supplies a closed walk of length two;
-it is an auxiliary replacement to be paired with the length-three walk from
-triangle closure. See
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. -/
+-/
 theorem exists_active_two_cycle
     (F : PhysicalSectorFactorization K) (p : Fin F.sectorCount → ℝ)
     (hspan : Submodule.span ℂ
@@ -354,11 +356,7 @@ and sector nonvanishing.
 The positive summand is supplied by the directed two-cycle through the given
 sector. This is one of two coprime-period inputs; it does not assert that the
 diagonal entry of the trace matrix itself is positive.
-
-**Scope restriction (periodicity):** this length-two return is an auxiliary
-substitute for the source's blocking of periodic components and must be
-combined with the length-three return from triangle closure. See
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. -/
+-/
 theorem activeSectorTraceMatrix_pow_two_diag_pos
     (F : PhysicalSectorFactorization K) (p : Fin F.sectorCount → ℝ)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
@@ -415,11 +413,6 @@ theorem activeSectorTraceMatrix_isIrreducible
 
 /-- If every active nonzero edge closes through a third active sector, then
 every diagonal entry of the cube of the active trace matrix is positive.
-
-**Scope restriction (periodicity):** this length-three return is an auxiliary
-substitute for the source's blocking of periodic components and is combined
-with the length-two return above. See
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
 1452--1470. -/

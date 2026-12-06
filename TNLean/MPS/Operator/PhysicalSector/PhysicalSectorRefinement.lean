@@ -26,6 +26,11 @@ sites.
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1522--1545
+
+**Local fix (zero-weight quotient):** the inactive branch makes the source map total without
+adding a nonzero-weight hypothesis. Documented in
+`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`. Applies to
+`NeighboringTraceFactorization.t1Map`, `NeighboringTraceFactorization.t1Map_isKrausCPTP`.
 -/
 
 open scoped Matrix
@@ -40,10 +45,6 @@ summand. On an active pair, this density is
 \((a_kb_h)^{-1}\bigoplus_l(\eta_{k,l}\otimes\eta_{l,h})\); the zero-weight
 pairs use the trace-preserving completion.
 
-**Local fix (zero-weight quotient):** the inactive branch makes the source map
-total without adding a nonzero-weight hypothesis. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, lines 1523--1535. -/
 noncomputable def NeighboringTraceFactorization.t1Map
     (H : NeighboringTraceFactorization F) :
@@ -54,10 +55,6 @@ noncomputable def NeighboringTraceFactorization.t1Map
       BoundaryIndex F kh.1 kh.2)
 
 /-- The map \(\mathcal T_1\) is trace-preserving and completely positive.
-
-**Local fix (zero-weight quotient):** this theorem includes the completed
-inactive branch documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1523--1535. -/
 theorem NeighboringTraceFactorization.t1Map_isKrausCPTP

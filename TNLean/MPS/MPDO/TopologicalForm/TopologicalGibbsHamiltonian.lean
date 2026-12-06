@@ -54,6 +54,12 @@ chain length at all. See
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   lines 1013--1016
+
+**Local fix (rectangular vertical map):** Exact physical reconstruction uses the adjoint of the
+retained-row coisometry, rather than treating that rectangular matrix as a square unitary. See
+`docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. Applies to
+`singleKrausMap_gibbsDecomposition_eq_mpo`,
+`singleKrausMap_physicalIndexedGibbsDecomposition_eq_mpo`.
 -/
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
@@ -514,11 +520,7 @@ reconstructs the physical MPDO density operator exactly.
 
 Source: arXiv:1606.00608, the local-equivalence statement at line 999 and
 the density formula at lines 1013--1016.
-
-**Local fix (rectangular vertical map):** Exact physical reconstruction uses
-the adjoint of the retained-row coisometry, rather than treating that
-rectangular matrix as a square unitary.  See
-`docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. -/
+-/
 theorem singleKrausMap_gibbsDecomposition_eq_mpo
     (H : BNTFusionTensorClause M) (hM : IsMPDO M) (N : ℕ) :
     singleKrausMap
@@ -541,10 +543,7 @@ MPDO density operator exactly.
 
 Source: arXiv:1606.00608, the local-equivalence statement at line 999 and
 the `d`-term density formula at lines 1013--1016.
-
-**Local fix (rectangular vertical map):** Exact physical reconstruction uses
-the adjoint retained-row map.  See
-`docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. -/
+-/
 theorem singleKrausMap_physicalIndexedGibbsDecomposition_eq_mpo
     (H : BNTFusionTensorClause M) (hM : IsMPDO M) (N : ℕ) :
     singleKrausMap

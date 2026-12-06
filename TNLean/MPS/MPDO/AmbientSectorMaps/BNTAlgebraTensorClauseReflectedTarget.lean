@@ -31,6 +31,16 @@ multiple of the identity, so scalar normalization gives the unitary sector gauge
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Proposition 4.13 and Appendix C.4, lines 2048--2085
+
+**Local fix (mixed one-site/two-site prefix):** Appendix C.4 invokes Proposition 4.13 after
+independently choosing the one-site and two-site vertical forms. The formal proof compares their
+marked chains by compressing one physical site in the first form and two physical sites in the
+second, while retaining the same unblocked tail. This fills the omitted common-space comparison
+recorded in `docs/paper-gaps/cpsv16_two_site_sector_unitary_gauge_gap.tex`.
+
+**Local fix (zero-sector complement):** The physical maps are completed on the discarded
+complements as documented in `docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`.
+Applies to `isRFPViaTS`.
 -/
 
 open scoped Matrix BigOperators ComplexOrder
@@ -50,14 +60,6 @@ The proof reflects the one-site raw corner and the two-site gauge-dressed
 corner against a common unblocked tail.  Both resulting marked tensors lie in
 the physical-letter span of the one-site tensor, so literal CPSV Lemma L
 identifies them.
-
-**Local fix (mixed one-site/two-site prefix):** Appendix C.4 invokes
-Proposition 4.13 after independently choosing the one-site and two-site
-vertical forms.  The formal proof compares their marked chains by compressing
-one physical site in the first form and two physical sites in the second,
-while retaining the same unblocked tail.  This fills the omitted common-space
-comparison recorded in
-`docs/paper-gaps/cpsv16_two_site_sector_unitary_gauge_gap.tex`.
 
 Source: arXiv:1606.00608, Proposition 4.13, Figures 7--8 and lines
 1898--1921, and Appendix C.4, lines 2048--2057. -/
@@ -160,10 +162,6 @@ theorem gramDressing_gauge_eq_one
 /-- The Gram matrix of every exact two-site sector gauge is a positive real
 multiple of the identity.
 
-**Local fix (mixed one-site/two-site prefix):** The marked comparison needed
-for the Gram conclusion is supplied as documented in
-`docs/paper-gaps/cpsv16_two_site_sector_unitary_gauge_gap.tex`.
-
 Source: arXiv:1606.00608, Proposition 4.13, lines 1898--1921, and
 Appendix C.4, lines 2048--2057. -/
 theorem gauge_gram_eq_pos_smul_one
@@ -192,10 +190,6 @@ theorem gauge_gram_eq_pos_smul_one
 /-- Every exact two-site sector gauge can be normalized to a unitary with the
 same conjugation action.
 
-**Local fix (mixed one-site/two-site prefix):** The positive Gram scalar used
-in the normalization is obtained by the marked comparison documented in
-`docs/paper-gaps/cpsv16_two_site_sector_unitary_gauge_gap.tex`.
-
 Source: arXiv:1606.00608, Proposition 4.13, lines 1903--1908, applied at
 Appendix C.4, lines 2048--2057. -/
 theorem exists_unitary_sector_conjugacy
@@ -219,10 +213,6 @@ theorem exists_unitary_sector_conjugacy
 /-- The exact sector gauges determine simultaneous unitary conjugacies between
 the paired one-site and two-site BNT tensors.
 
-**Local fix (mixed one-site/two-site prefix):** The pointwise unitary
-normalizations use the marked comparison documented in
-`docs/paper-gaps/cpsv16_two_site_sector_unitary_gauge_gap.tex`.
-
 Source: arXiv:1606.00608, Proposition 4.13, lines 1903--1908, and
 Appendix C.4, lines 2048--2057. -/
 noncomputable def UnitarySectorConjugacy.ofAlgebraTensorClause
@@ -242,15 +232,6 @@ namespace BNTAlgebraTensorClause
 an MPDO in literal CPSV canonical form yields the renormalization fixed-point
 condition of Definition 4.1.
 
-**Local fix (mixed one-site/two-site prefix):** The omitted marked comparison
-in Appendix C.4, lines 2048--2057, including its invocation at line 2057, is
-supplied by the mixed-prefix argument documented in
-`docs/paper-gaps/cpsv16_two_site_sector_unitary_gauge_gap.tex`.
-
-**Local fix (zero-sector complement):** The physical maps are completed on
-the discarded complements as documented in
-`docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`.
-
 Source: arXiv:1606.00608, Theorem 4.14(ii)--(i), lines 972--993, and
 Appendix C.4, lines 2046--2085. -/
 theorem isRFPViaTS {d D : ℕ} {M : MPOTensor d D} (H : BNTAlgebraTensorClause M)
@@ -267,14 +248,6 @@ namespace HasBNTAlgebraTensorClause
 /-- The existential tensor-attached BNT algebra condition implies the
 renormalization fixed-point condition for an MPDO in literal CPSV canonical
 form.
-
-**Local fix (mixed one-site/two-site prefix):** The omitted marked comparison
-is supplied as documented in
-`docs/paper-gaps/cpsv16_two_site_sector_unitary_gauge_gap.tex`.
-
-**Local fix (zero-sector complement):** The physical maps are completed on
-the discarded complements as documented in
-`docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`.
 
 Source: arXiv:1606.00608, Theorem 4.14(ii)--(i), lines 972--993, and
 Appendix C.4, lines 2046--2085. -/

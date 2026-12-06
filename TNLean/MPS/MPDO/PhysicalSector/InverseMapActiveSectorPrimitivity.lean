@@ -19,6 +19,17 @@ all incident neighboring operators vanish.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
 1406--1471.
+
+**Local fix (inactive sectors):** the physical factorization retains every zero-weight sector.
+The active matrix and its spanning family use only the nonzero-weight Hayashi sectors. See
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
+
+**Local fix (periodicity):** the returned triangle witness gives closed walks of lengths two and
+three in place of the source's blocking of periodic components. See
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. Applies to
+`exists_rephased_inverseMap_activeSectorTraceMatrix_primitivity_witnesses`,
+`exists_rephased_inverseMap_activeSectorTraceMatrix_isPrimitive`,
+`exists_positive_physicalSectorFactorization_activeSectorTraceMatrix_isPrimitive_of_isSAL`.
 -/
 
 open scoped Matrix ComplexOrder BigOperators
@@ -30,9 +41,6 @@ variable {d D : ℕ}
 
 /-- A zero-weight sector has zero virtual matrices in the source-faithful
 zero-weight reparameterization.
-
-**Local fix (inactive sectors):** see
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, equations `formK` and `etarl`, lines
 1434--1445. -/
@@ -62,9 +70,6 @@ zero-weight reparameterization and coherent rephasing.
 The reparameterization sets the right tensor of an inactive source sector to
 zero, while its left tensor was already zero. Thus both outgoing and incoming
 neighboring operators vanish.
-
-**Local fix (inactive sectors):** see
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, equations `formK` and `etarl`, lines
 1434--1445. -/
@@ -96,15 +101,6 @@ theorem rephase_zeroWeightReparameterized_neighboringOperator_eq_zero_of_inciden
 
 /-- The source inverse-map factorization admits a coherent rephasing retaining the
 active-sector witnesses used to prove primitivity and the Case-I coefficient equations.
-
-**Local fix (inactive sectors):** the physical factorization retains every
-zero-weight sector. The active matrix and its spanning family use only the
-nonzero-weight Hayashi sectors. See
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
-**Local fix (periodicity):** the returned triangle witness gives closed walks of
-lengths two and three in place of the source's blocking of periodic components.
-See the same paper-gap note.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
 1406--1471. -/
@@ -229,15 +225,6 @@ open scoped Classical in
 /-- The source inverse-map factorization admits a coherent rephasing whose
 active trace matrix is primitive.
 
-**Local fix (inactive sectors):** the physical factorization retains every
-zero-weight sector. Primitivity concerns only the subtype on which the Hayashi
-weight is nonzero. See
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
-**Local fix (periodicity):** the proof uses closed walks of lengths two and
-three in place of the source's blocking of periodic components. See the same
-paper-gap note.
-
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
 1406--1471. -/
 theorem exists_rephased_inverseMap_activeSectorTraceMatrix_isPrimitive
@@ -265,13 +252,6 @@ positive physical-sector factorization whose active trace matrix is primitive.
 The accompanying weights are nonnegative and sum to one. Zero-weight sectors
 remain in the physical factorization and are omitted only from the auxiliary
 trace matrix.
-
-**Local fix (inactive sectors):** see
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
-**Local fix (periodicity):** the proof uses closed walks of lengths two and
-three in place of the source's blocking of periodic components. See the same
-paper-gap note.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
 1406--1471. -/

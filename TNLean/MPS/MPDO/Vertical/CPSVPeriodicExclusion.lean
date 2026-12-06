@@ -45,6 +45,11 @@ by matrix-product-vector phase class.
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Appendix C.3,
   Lemma L, lines 1835--1858, and Proposition 4.13, lines 1898--1902.
+
+**Local fix (noncommuting length):** the all-length inequality printed at source line 1889 is
+replaced by the existential consequence of literal Lemma L, which is sufficient at lines
+1890--1893; see `docs/paper-gaps/cpgsv17_periodic_sector_projector.tex`. Applies to
+`exists_not_commute_of_displaced`, `hasNoPeriodicVectors_verticalTensor_of_canonicalForm`.
 -/
 
 section
@@ -65,10 +70,6 @@ to commute with the generated density operator at some chain length.
 If commutation held at every length, idempotence would give equality of the
 one-sided first-site actions.  The original-space Lemma L then gives the
 forbidden letterwise identity.
-
-**Local fix (noncommuting length):** the source prints noncommutation at every
-length, but its contradiction is pointwise and only needs the existential length
-proved here; see `docs/paper-gaps/cpgsv17_periodic_sector_projector.tex`.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1888--1893. -/
 theorem exists_not_commute_of_displaced
@@ -96,11 +97,6 @@ A periodic vector supplies a displaced projector invariant under one full
 period.  Literal Lemma L gives a chain length where the projector does not
 commute with the density operator.  Full-period invariance gives commutation
 with the corresponding power, while positivity removes that power.
-
-**Local fix (noncommuting length):** the all-length inequality printed at source
-line 1889 is replaced by the existential consequence of literal Lemma L, which is
-sufficient at lines 1890--1893; see
-`docs/paper-gaps/cpgsv17_periodic_sector_projector.tex`.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1888--1893. -/
 theorem hasNoPeriodicVectors_verticalTensor_of_canonicalForm

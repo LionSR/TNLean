@@ -20,6 +20,12 @@ leaving the last physical site unchanged.
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1510--1516 and 1522--1563
+
+**Local fix (zero-weight quotient):** this identity inherits the completed zero-weight
+preparation branch of the sector-coordinate refinement channel. Documented in
+`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`. Applies to
+`NeighboringTraceFactorization.physicalTMap_twoSiteClosure_eq_threeSiteClosure`,
+`NeighboringTraceFactorization.localizedPhysicalTMap_threeSiteClosure_eq_fourSiteClosure`.
 -/
 
 open scoped Matrix
@@ -62,11 +68,6 @@ theorem NeighboringTraceFactorization.physicalTMap_isKrausCPTP
 
 /-- The physical-coordinate refinement channel sends the two-site closure of
 the sector tensor to its three-site closure.
-
-**Local fix (zero-weight quotient):** this identity inherits the completed
-zero-weight preparation branch of the sector-coordinate refinement channel.
-Documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
 
 Source: arXiv:1606.00608, Proposition C.7, Appendix C.2, lines 1510--1516 and
 1522--1545. -/
@@ -207,10 +208,6 @@ theorem NeighboringTraceFactorization.localizedPhysicalTMap_isKrausCPTP
 /-- Applying the refinement channel to the first two sites of a three-site
 closure produces the four-site closure, while the last physical site is left
 unchanged.
-
-**Local fix (zero-weight quotient):** this action inherits the completed
-zero-weight preparation branch of the refinement channel. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
 
 Source: arXiv:1606.00608, Proposition C.7, Appendix C.2, lines 1510--1516 and
 1522--1545; Theorem 4.9, lines 851--856. -/
