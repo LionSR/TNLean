@@ -142,7 +142,7 @@ $D_{\mathrm v}$.
     \cite[Equation~(1)]{Schuch2013Topological}.
 \end{definition}
 
-\begin{lemma}[The local boundary MPO as a row-transfer fixed point]
+\begin{lemma}[Conditional radial-blocking fixed point for the local boundary MPO]
     \label{lem:peps_row_transfer_local_boundary_fixed_point}
     \lean{TNLean.PEPS.rowTransferOperator_one_eq_mpo_localBoundaryMPOTensor,
         TNLean.PEPS.rowTransferOperator_mpo_localBoundaryMPOTensor_eq_smul,
@@ -180,7 +180,15 @@ $D_{\mathrm v}$.
     \end{align}
     In particular, whenever $C^2=C$ and $\tr(C)=1$, the boundary operator
     $\rho^{(N)}(E_A)$ is an exact fixed point of $\mathbb{E}_A^{(N)}$ for
-    every $N\geq 1$ \cite{gap:cpsv16_peps_boundary_rfp_specification}.
+    every $N\geq 1$. This is a conditional result: the radial blocking
+    relation~(\ref{eq:peps_radial_blocking}) and the trace-one idempotence of
+    $C$ are separate hypotheses not implied by
+    Definition~\ref{def:peps_rfp_relation}
+    (Theorem~\ref{thm:peps_horizontal_blocking_not_row_transfer_fixed_point}),
+    and deriving the boundary fixed-point identification of
+    \cite[lines~709--724]{Cirac2016MPDO_arXiv} from bulk PEPS
+    renormalization hypotheses without imposing radial blocking separately
+    remains open \cite{gap:cpsv16_peps_boundary_rfp_specification}.
 \end{lemma}
 
 \begin{proof}
@@ -460,4 +468,39 @@ $D_{\mathrm v}$.
     right, giving Definition~\ref{def:peps_rfp_relation} for $(A',U,V,B')$.
     Lemma~\ref{thm:peps_rfp_implies_boundary_rfp} then implies that
     $E_{A'}=c^2E_A$ satisfies Definition~\ref{def:is_rfp_via_ts}.
+\end{proof}
+
+\begin{theorem}[Horizontal blocking does not force a row-transfer fixed point]
+    \label{thm:peps_horizontal_blocking_not_row_transfer_fixed_point}
+    \lean{TNLean.PEPS.exists_isPEPSBoundaryRFP_not_isRowTransferFixedPoint}
+    \leanok
+    \uses{def:peps_local_boundary_tensor,def:peps_transfer_fixed_point,def:peps_rfp_relation,def:mpo_family}
+    There exist a PEPS tensor $A$ with $d=D_{\mathrm h}=1$ and
+    $D_{\mathrm v}=2$, unitary $U\in\MN{4}$, physical isometry
+    $V\colon\C\to\C\otimes\C$, and local insert $B\in\MN{2}$ satisfying
+    Definition~\ref{def:peps_rfp_relation} such that the one-site boundary MPO
+    $\rho^{(1)}(E_A)$ is not a row-transfer fixed point of
+    $\mathbb{E}_A^{(1)}$ and is not even proportional to its image:
+    \begin{align}
+        \mathbb{E}_A^{(1)}\bigl(\rho^{(1)}(E_A)\bigr)
+         & \neq c\,\rho^{(1)}(E_A)
+        \label{eq:peps_horizontal_blocking_counterexample}
+    \end{align}
+    for every $c\in\C$ \cite{gap:cpsv16_peps_boundary_rfp_specification}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:peps_transfer_fixed_point,thm:peps_local_boundary_tensor_formula,def:peps_rfp_relation}
+    Take $d=D_{\mathrm h}=1$, $D_{\mathrm v}=2$, $U=\Id$, $V=\Id$, and
+    $A^0_{0,0,u,b}=B_{u,b}$ with $B=\diag(\sqrt{3}/2,1/2)$. Then
+    $\tr(BB^\dagger)=3/4+1/4=1$, and both sides of
+    (\ref{eq:peps_horizontal_blocking}) equal $B_{u_1,b_1}B_{u_2,b_2}$, so
+    $(A,U,V,B)$ satisfies Definition~\ref{def:peps_rfp_relation}. Direct
+    evaluation gives $\rho^{(1)}(E_A)=\diag(3/4,1/4)$ and
+    $\mathbb{E}_A^{(1)}(\rho^{(1)}(E_A))=\diag(9/16,1/16)$. If
+    $\mathbb{E}_A^{(1)}(\rho^{(1)}(E_A))=c\,\rho^{(1)}(E_A)$ for some
+    $c\in\C$, comparing the $(0,0)$ and $(1,1)$ entries gives $9/16=(3/4)c$
+    and $1/16=(1/4)c$, whence $9/16=3/16$, a contradiction. Setting $c=1$
+    rules out $\mathbb{E}_A^{(1)}(\rho^{(1)}(E_A))=\rho^{(1)}(E_A)$.
 \end{proof}

@@ -48,12 +48,25 @@ arXiv:1606.00608, Section 4.2, lines 709--729 (`PEPSTransfer`, `FigureDavid0`,
   `TNLean.PEPS.localBoundaryMPOTensor_rescaled_isRFPViaTS_of_blocking`: necessity
   of `tr(B B†) = 1` when the physical-trace transfer is nonzero, and exact
   rescaling by `‖B‖_F⁻¹` from any nonzero insert `B`.
+* `TNLean.PEPS.exists_isPEPSBoundaryRFP_not_isRowTransferFixedPoint`: explicit
+  counterexample (`d = Dh = 1`, `Dv = 2`, `A = B = diag(√3 / 2, 1 / 2)`) showing
+  that `IsPEPSBoundaryRFP` alone does not make `mpo (localBoundaryMPOTensor A) 1`
+  a fixed point (or even a proportional fixed point) of `rowTransferOperator A 1`.
 
-**Local fix (diagrammatic specification and insert normalization):** The
-diagrams at arXiv:1606.00608, lines 709--729 omit the explicit spaces of `V` and
-`U`, the radial blocking condition selecting `localBoundaryMPOTensor A` as a
-row-transfer fixed point, and the normalization `tr(B B†) = 1` of the inserted
-matrix `B`. Documented in
+**Local fix (horizontal blocking specification and insert normalization):** The
+diagrams at arXiv:1606.00608, lines 716--729 omit the explicit spaces of `V` and
+`U` and the normalization `tr(B B†) = 1` of the inserted matrix `B`. Documented
+in `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
+
+**Scope restriction (radial fixed-point identification):** Theorem
+`isRowTransferFixedPoint_mpo_localBoundaryMPOTensor` derives
+`IsRowTransferFixedPoint A N (MPOTensor.mpo (localBoundaryMPOTensor A) N)` only
+under a separate radial two-site blocking relation whose horizontal insert `C`
+satisfies `C² = C` and `tr(C) = 1`. As proved by
+`exists_isPEPSBoundaryRFP_not_isRowTransferFixedPoint`, `IsPEPSBoundaryRFP`
+alone does not imply this fixed-point identification; deriving the boundary
+fixed-point identification of arXiv:1606.00608, lines 709--724 without imposing
+separate radial blocking remains open in
 `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
 
 ## References
@@ -72,10 +85,8 @@ variable {d Dh Dv : ℕ}
 /-! ### Auxiliary product, sum, and trace identities -/
 
 private theorem sum_kronecker {ι m n : Type*} [Fintype ι]
-    (P : ι → Matrix m m ℂ) (Q : Matrix n n ℂ) :
-    (∑ i, P i) ⊗ₖ Q = ∑ i, P i ⊗ₖ Q := by
-  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  simp [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.sum_mul]
+    (P : ι → Matrix m m ℂ) (Q : Matrix n n ℂ) : (∑ i, P i) ⊗ₖ Q = ∑ i, P i ⊗ₖ Q := by
+  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.sum_mul]
 
 private theorem sum_list_ofFn_prod {ι n : Type*} [Fintype ι] [Fintype n] [DecidableEq n]
     {N : ℕ} (F : Fin N → ι → Matrix n n ℂ) :
@@ -103,8 +114,7 @@ private theorem list_ofFn_prod_kronecker {m n : Type*}
 private theorem list_ofFn_prod_submatrix_equiv {m n : Type*}
     [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (e : m ≃ n) {N : ℕ} (P : Fin N → Matrix n n ℂ) :
-    ((List.ofFn P).prod).submatrix e e =
-      (List.ofFn fun k : Fin N ↦ (P k).submatrix e e).prod := by
+    ((List.ofFn P).prod).submatrix e e = (List.ofFn fun k : Fin N ↦ (P k).submatrix e e).prod := by
   induction N with
   | zero => ext i j; simp [Matrix.submatrix_apply, Matrix.one_apply]
   | succ N ih =>
@@ -112,8 +122,7 @@ private theorem list_ofFn_prod_submatrix_equiv {m n : Type*}
       rw [← Matrix.submatrix_mul_equiv _ _ e e e, ih (fun k ↦ P k.succ)]
 
 private theorem list_ofFn_prod_conj {n : Type*} [Fintype n] [DecidableEq n]
-    (U V : Matrix n n ℂ) (hUV : U * V = 1) (hVU : V * U = 1)
-    {N : ℕ} (P : Fin N → Matrix n n ℂ) :
+    (U V : Matrix n n ℂ) (hUV : U * V = 1) (hVU : V * U = 1) {N : ℕ} (P : Fin N → Matrix n n ℂ) :
     (List.ofFn fun k : Fin N ↦ U * P k * V).prod = U * (List.ofFn P).prod * V := by
   induction N with
   | zero => simp only [List.ofFn_zero, List.prod_nil, Matrix.mul_one, hUV]
@@ -128,8 +137,7 @@ private theorem list_ofFn_prod_const {n : Type*} [Fintype n] [DecidableEq n]
   | zero => simp
   | succ N ih => rw [List.ofFn_succ, List.prod_cons, ih, pow_succ']
 
-private theorem trace_mul_conjTranspose_eq_sum_normSq {n : Type*} [Fintype n]
-    (B : Matrix n n ℂ) :
+private theorem trace_mul_conjTranspose_eq_sum_normSq {n : Type*} [Fintype n] (B : Matrix n n ℂ) :
     (B * Bᴴ).trace = ((∑ u : n, ∑ b : n, Complex.normSq (B u b) : ℝ) : ℂ) := by
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Complex.star_def, Complex.mul_conj, Complex.ofReal_sum]
@@ -167,12 +175,10 @@ private theorem sum_comm_2_4 {α₁ α₂ β₁ β₂ β₃ β₄ M : Type*}
   rw [sum_comm_2_2 fun a₁ a₂ b₁ b₂ ↦ ∑ b₃, ∑ b₄, f a₁ a₂ b₁ b₂ b₃ b₄]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ sum_comm_2_2 _
 
-private theorem trace_mul_finProdFinEquiv {D : ℕ}
-    (M X : Matrix (Fin (D * D)) (Fin (D * D)) ℂ) :
-    Matrix.trace (M * X) =
-      ∑ l : Fin D, ∑ l' : Fin D, ∑ r : Fin D, ∑ r' : Fin D,
-        X (finProdFinEquiv (r, r')) (finProdFinEquiv (l, l')) *
-          M (finProdFinEquiv (l, l')) (finProdFinEquiv (r, r')) := by
+private theorem trace_mul_finProdFinEquiv {D : ℕ} (M X : Matrix (Fin (D * D)) (Fin (D * D)) ℂ) :
+    Matrix.trace (M * X) = ∑ l : Fin D, ∑ l' : Fin D, ∑ r : Fin D, ∑ r' : Fin D,
+      X (finProdFinEquiv (r, r')) (finProdFinEquiv (l, l')) *
+        M (finProdFinEquiv (l, l')) (finProdFinEquiv (r, r')) := by
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
   rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_
@@ -196,13 +202,10 @@ noncomputable def localTransferMatrix
         (starRingEnd ℂ) (A left.modNat right.modNat u' b' s)
 
 @[simp]
-theorem localTransferMatrix_apply
-    (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ)
+theorem localTransferMatrix_apply (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ)
     (u b u' b' : Fin Dv) (left right : Fin (Dh * Dh)) :
-    localTransferMatrix A u b u' b' left right =
-      ∑ s : Fin d,
-        A left.divNat right.divNat u b s *
-          (starRingEnd ℂ) (A left.modNat right.modNat u' b' s) := rfl
+    localTransferMatrix A u b u' b' left right = ∑ s : Fin d,
+      A left.divNat right.divNat u b s * (starRingEnd ℂ) (A left.modNat right.modNat u' b' s) := rfl
 
 @[simp]
 theorem localTransferMatrix_finProdFinEquiv_apply
@@ -220,10 +223,8 @@ yields `localBoundaryMPOTensor`. Source: arXiv:1606.00608, lines 710 and
 theorem sum_localTransferMatrix_eq_localBoundaryMPOTensor
     (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ) (u u' : Fin Dv) :
     ∑ b : Fin Dv, localTransferMatrix A u b u' b = localBoundaryMPOTensor A (u, u') := by
-  ext left right
-  rw [Matrix.sum_apply, localBoundaryMPOTensor_apply]
-  simp only [localTransferMatrix_apply]
-  exact Finset.sum_comm
+  ext left right; rw [Matrix.sum_apply, localBoundaryMPOTensor_apply]
+  simp only [localTransferMatrix_apply]; exact Finset.sum_comm
 
 /-- The periodic $N$-site row-to-row transfer operator of a homogeneous
 square-lattice PEPS, acting on boundary operators on `(Fin N → Fin Dv)`.
@@ -236,10 +237,9 @@ noncomputable def rowTransferOperator
     (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ) (N : ℕ) :
     Matrix (Fin N → Fin Dv) (Fin N → Fin Dv) ℂ →ₗ[ℂ]
       Matrix (Fin N → Fin Dv) (Fin N → Fin Dv) ℂ where
-  toFun ρ := Matrix.of fun u u' ↦
-    ∑ b : Fin N → Fin Dv, ∑ b' : Fin N → Fin Dv,
-      Matrix.trace ((List.ofFn fun k : Fin N ↦
-        localTransferMatrix A (u k) (b k) (u' k) (b' k)).prod) * ρ b b'
+  toFun ρ := Matrix.of fun u u' ↦ ∑ b : Fin N → Fin Dv, ∑ b' : Fin N → Fin Dv,
+    Matrix.trace ((List.ofFn fun k : Fin N ↦
+      localTransferMatrix A (u k) (b k) (u' k) (b' k)).prod) * ρ b b'
   map_add' _ _ := by
     ext u u'; simp only [Matrix.of_apply, Matrix.add_apply, mul_add, Finset.sum_add_distrib]
   map_smul' _ _ := by
@@ -248,13 +248,11 @@ noncomputable def rowTransferOperator
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
 @[simp]
-theorem rowTransferOperator_apply
-    (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ) (N : ℕ)
+theorem rowTransferOperator_apply (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ) (N : ℕ)
     (ρ : Matrix (Fin N → Fin Dv) (Fin N → Fin Dv) ℂ) (u u' : Fin N → Fin Dv) :
-    rowTransferOperator A N ρ u u' =
-      ∑ b : Fin N → Fin Dv, ∑ b' : Fin N → Fin Dv,
-        Matrix.trace ((List.ofFn fun k : Fin N ↦
-          localTransferMatrix A (u k) (b k) (u' k) (b' k)).prod) * ρ b b' := rfl
+    rowTransferOperator A N ρ u u' = ∑ b : Fin N → Fin Dv, ∑ b' : Fin N → Fin Dv,
+      Matrix.trace ((List.ofFn fun k : Fin N ↦
+        localTransferMatrix A (u k) (b k) (u' k) (b' k)).prod) * ρ b b' := rfl
 
 /-- An operator `ρ` on the $N$-site virtual boundary is a **row-transfer fixed
 point** of the PEPS tensor `A` if `rowTransferOperator A N ρ = ρ`.
@@ -695,24 +693,19 @@ theorem conj_physClose2_localBoundaryMPOTensor_eq_kronecker
         (oneSiteVerticalMatrix A l r s * (oneSiteVerticalMatrix A l' r' s')ᴴ)]
     simp_rw [← Finset.sum_smul, horth]
     simp only [ite_smul, one_smul, zero_smul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-  have hclose2 :
-      MPOTensor.physClose2 (localBoundaryMPOTensor A) X =
-        ∑ l, ∑ l', ∑ r, ∑ r', X (finProdFinEquiv (r, r')) (finProdFinEquiv (l, l')) •
-          Matrix.of fun u v : Fin Dv × Fin Dv ↦
-            (localBoundaryMPOTensor A (u.1, v.1) * localBoundaryMPOTensor A (u.2, v.2))
-              (finProdFinEquiv (l, l')) (finProdFinEquiv (r, r')) := by
-    ext u v
-    simp only [MPOTensor.physClose2_apply, trace_mul_finProdFinEquiv, Matrix.sum_apply,
-      Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]
-  have hclose1 :
-      MPOTensor.physClose1 (localBoundaryMPOTensor A) X =
-        ∑ l, ∑ l', ∑ r, ∑ r', X (finProdFinEquiv (r, r')) (finProdFinEquiv (l, l')) •
-          Matrix.of fun u v : Fin Dv ↦
-            localBoundaryMPOTensor A (u, v)
-              (finProdFinEquiv (l, l')) (finProdFinEquiv (r, r')) := by
-    ext u v
-    simp only [MPOTensor.physClose1_apply, trace_mul_finProdFinEquiv, Matrix.sum_apply,
-      Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]
+  have hclose2 : MPOTensor.physClose2 (localBoundaryMPOTensor A) X =
+      ∑ l, ∑ l', ∑ r, ∑ r', X (finProdFinEquiv (r, r')) (finProdFinEquiv (l, l')) •
+        Matrix.of fun u v : Fin Dv × Fin Dv ↦
+          (localBoundaryMPOTensor A (u.1, v.1) * localBoundaryMPOTensor A (u.2, v.2))
+            (finProdFinEquiv (l, l')) (finProdFinEquiv (r, r')) := by
+    ext u v; simp only [MPOTensor.physClose2_apply, trace_mul_finProdFinEquiv,
+      Matrix.sum_apply, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]
+  have hclose1 : MPOTensor.physClose1 (localBoundaryMPOTensor A) X =
+      ∑ l, ∑ l', ∑ r, ∑ r', X (finProdFinEquiv (r, r')) (finProdFinEquiv (l, l')) •
+        Matrix.of fun u v : Fin Dv ↦ localBoundaryMPOTensor A (u, v)
+          (finProdFinEquiv (l, l')) (finProdFinEquiv (r, r')) := by
+    ext u v; simp only [MPOTensor.physClose1_apply, trace_mul_finProdFinEquiv,
+      Matrix.sum_apply, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]
   rw [hclose2, hclose1]
   simp_rw [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
     sum_kronecker, Matrix.smul_kronecker, hslice]
@@ -913,6 +906,70 @@ theorem localBoundaryMPOTensor_rescaled_isRFPViaTS_of_blocking
       (localBoundaryMPOTensor (fun l r u b s ↦ (c : ℂ) * A l r u b s)) :=
   localBoundaryMPOTensor_isRFPViaTS
     (isPEPSBoundaryRFP_rescaled_of_blocking A U V B hU hV hblock hB)
+
+/-! ### Counterexample: horizontal blocking alone does not force a row-transfer fixed point -/
+
+/-- **Counterexample:** taking `d = Dh = 1`, `Dv = 2`, `U = 1`, `V = 1`, and
+`A = B = diag(√3 / 2, 1 / 2)` satisfies `IsPEPSBoundaryRFP A U V B`, yet
+`mpo (localBoundaryMPOTensor A) 1 = diag(3 / 4, 1 / 4)` is mapped by
+`rowTransferOperator A 1` to `diag(9 / 16, 1 / 16)`, which is not even a scalar
+multiple of `mpo (localBoundaryMPOTensor A) 1`. Thus `IsPEPSBoundaryRFP` alone
+does not imply `IsRowTransferFixedPoint`.
+
+Source: `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`. -/
+theorem exists_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
+    ∃ (A : Fin 1 → Fin 1 → Fin 2 → Fin 2 → Fin 1 → ℂ)
+      (U : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)
+      (V : Matrix (Fin 1 × Fin 1) (Fin 1) ℂ) (B : Matrix (Fin 2) (Fin 2) ℂ),
+      IsPEPSBoundaryRFP A U V B ∧
+      ¬ IsRowTransferFixedPoint A 1 (MPOTensor.mpo (localBoundaryMPOTensor A) 1) ∧
+      ∀ c : ℂ, rowTransferOperator A 1 (MPOTensor.mpo (localBoundaryMPOTensor A) 1) ≠
+        c • MPOTensor.mpo (localBoundaryMPOTensor A) 1 := by
+  let r0 : ℝ := Real.sqrt 3 / 2
+  let B : Matrix (Fin 2) (Fin 2) ℂ := Matrix.diagonal ![(r0 : ℂ), (1 / 2 : ℂ)]
+  let A : Fin 1 → Fin 1 → Fin 2 → Fin 2 → Fin 1 → ℂ := fun _ _ u b _ ↦ B u b
+  let U : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ := 1
+  let V : Matrix (Fin 1 × Fin 1) (Fin 1) ℂ := Matrix.of fun _ _ ↦ 1
+  have hr0 : (r0 : ℂ) * (r0 : ℂ) = 3 / 4 := by
+    have h : r0 * r0 = 3 / 4 := by
+      dsimp [r0]; nlinarith [Real.mul_self_sqrt (show (0 : ℝ) ≤ 3 by norm_num)]
+    simpa [Complex.ofReal_mul] using congrArg ((↑) : ℝ → ℂ) h
+  have hBtr : (B * Bᴴ).trace = 1 := by
+    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, B, hr0]
+    norm_num
+  have hRFP : IsPEPSBoundaryRFP A U V B := by
+    refine ⟨by simp [U], ?_, hBtr, ?_⟩
+    · ext i j; fin_cases i; fin_cases j
+      rw [Matrix.mul_apply, Matrix.one_apply_eq]
+      simp [V, Matrix.conjTranspose_apply]
+    · intro l r u₁ u₂ b₁ b₂ s₁ s₂
+      fin_cases b₁ <;> fin_cases b₂ <;> simp [A, U, V, Matrix.one_apply, ite_and]
+  have hmpo (a b : Fin 2) :
+      MPOTensor.mpo (localBoundaryMPOTensor A) 1 (fun _ ↦ a) (fun _ ↦ b) =
+        if a = b then (if a = 0 then (3 / 4 : ℂ) else (1 / 4 : ℂ)) else 0 := by
+    fin_cases a <;> fin_cases b <;>
+      simp [MPOTensor.mpo_apply, MPOTensor.mpoMatrixEntry, Matrix.trace, Matrix.diag,
+        localBoundaryMPOTensor_apply, A, B, hr0, map_ofNat]
+    norm_num
+  let e : Fin 2 ≃ (Fin 1 → Fin 2) :=
+    ⟨fun a _ ↦ a, fun f ↦ f 0, fun _ ↦ rfl, fun f ↦ funext fun k ↦ by rw [Fin.eq_zero k]⟩
+  have hrow (a : Fin 2) :
+      rowTransferOperator A 1 (MPOTensor.mpo (localBoundaryMPOTensor A) 1)
+        (fun _ ↦ a) (fun _ ↦ a) = if a = 0 then (9 / 16 : ℂ) else (1 / 16 : ℂ) := by
+    rw [rowTransferOperator_apply, ← e.sum_comp]
+    simp_rw [← e.sum_comp, show ∀ x : Fin 2, e x = fun _ ↦ x from fun _ ↦ rfl, hmpo]
+    fin_cases a <;>
+      simp [Matrix.trace, Matrix.diag, localTransferMatrix_apply, A, B, hr0, map_ofNat] <;> norm_num
+  have hno : ∀ c : ℂ, rowTransferOperator A 1 (MPOTensor.mpo (localBoundaryMPOTensor A) 1) ≠
+      c • MPOTensor.mpo (localBoundaryMPOTensor A) 1 := by
+    intro c hc
+    have h0 := congrFun (congrFun hc (fun _ ↦ 0)) (fun _ ↦ 0)
+    have h1 := congrFun (congrFun hc (fun _ ↦ 1)) (fun _ ↦ 1)
+    simp only [hrow, Matrix.smul_apply, smul_eq_mul, hmpo, ↓reduceIte] at h0 h1
+    norm_num at h0 h1
+    have hcontra : (9 / 16 : ℂ) = 3 * (1 / 16 : ℂ) := by linear_combination h0 - 3 * h1
+    norm_num at hcontra
+  exact ⟨A, U, V, B, hRFP, fun hfix ↦ hno 1 (by simpa [IsRowTransferFixedPoint] using hfix), hno⟩
 
 end PEPS
 end TNLean

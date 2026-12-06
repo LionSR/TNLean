@@ -547,17 +547,20 @@ Theorem:
 
 For MPDO renormalization fixed points:
 
-- `cpsv16_peps_boundary_rfp_specification.tex` (resolved) records the
-  source-faithful double contraction defining the local PEPS boundary MPO
-  tensor and supplies the explicit algebraic PEPS horizontal-blocking
-  specification (`TNLean.PEPS.IsPEPSBoundaryRFP`), row-to-row transfer
-  operator (`TNLean.PEPS.IsRowTransferFixedPoint`), radial fixed-point
-  derivation, CPTP boundary coarse-graining and refinement channels, and
-  unit-Frobenius-norm insert normalization (`(B * Bᴴ).trace = 1`, proved
-  necessary for nonzero physical-trace transfer and achievable by `‖B‖_F⁻¹`
-  rescaling). Resolved in
-  `TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP.lean`, closing all
-  six previously not-ready nodes of `ch21_mpdo_rfp_peps_boundary.tex`.
+- `cpsv16_peps_boundary_rfp_specification.tex` records the source-faithful
+  double contraction defining the local PEPS boundary MPO tensor, the
+  formalized algebraic horizontal-blocking specification
+  (`TNLean.PEPS.IsPEPSBoundaryRFP`), CPTP coarse-graining and refinement
+  channels, bulk-to-boundary `MPOTensor.IsRFPViaTS` implication, unit-Frobenius
+  insert normalization necessity and rescaling, and conditional radial-blocking
+  row-transfer fixed-point theorem in
+  `TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP.lean`. The gap
+  remains open for deriving the boundary fixed-point identification without a
+  separate radial-blocking and trace-one idempotent insert hypothesis; the
+  explicit counterexample
+  `TNLean.PEPS.exists_isPEPSBoundaryRFP_not_isRowTransferFixedPoint`
+  (`A = B = diag(√3/2, 1/2)`) proves horizontal blocking alone does not force
+  the local boundary MPO to be a row-transfer fixed point.
 - `cpsv16_mpdo_zcl_correlation_length_boundary.tex` records the mixed-state
   observable insertion $\mathbb E_O=\sum_{i,j}O_{ji}M^{ij}$ and the
   unnormalized periodic two-point formula. Literal physical-trace
