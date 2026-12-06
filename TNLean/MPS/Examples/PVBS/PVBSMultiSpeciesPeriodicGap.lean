@@ -581,13 +581,6 @@ private theorem two_term_lower_bound {γ δ a b u w : ℝ} (hγ : 0 < γ) (hδ1 
   nlinarith [mul_le_mul_of_nonneg_left hau (show 0 ≤ γ / (2 + γ) by positivity),
     sq_nonneg u, sq_nonneg w]
 
-private theorem isGapped_mono {ι : Type*} [Fintype ι] [DecidableEq ι] {H : Matrix ι ι ℂ}
-    {γ₁ γ₂ : ℝ} (hle : γ₁ ≤ γ₂) (h : ManyBody.IsGapped H 0 γ₂) :
-    ManyBody.IsGapped H 0 γ₁ := by
-  rw [ManyBody.isGapped_zero_iff] at h ⊢
-  exact ⟨h.1, fun μ hμ => (h.2 μ hμ).elim Or.inl fun hge =>
-    Or.inr (le_trans (Complex.real_le_real.mpr hle) hge)⟩
-
 /-- **Uniform periodic multi-particle spectral gap for nonzero noncritical parameters.**
 For every `n : ℕ`, every admissible exchange phase `η`, and every `q : Fin n → ℂ` with
 `∀ i, q i ≠ 0 ∧ ‖q i‖ ≠ 1`, there exists `γ > 0` such that `pvbsMultiRingInteraction q η N` is
@@ -711,12 +704,12 @@ theorem exists_pos_isGapped_pvbsMultiRing_of_ne_zero {q : Fin n → ℂ} {η : F
       have hmem : N ∈ S_fin := Finset.mem_insert_of_mem (Finset.mem_Ico.mpr ⟨hN, hlt⟩)
       have h1 := Finset.inf'_le (f := fun M => if M < N₀ then κ M else γ_tail) hmem
       simpa [hlt] using h1
-    exact isGapped_mono hle (hκgap N hN)
+    exact (hκgap N hN).mono hle
   · have hle : γ ≤ γ_tail := by
       have hmem : N₀ ∈ S_fin := Finset.mem_insert_self N₀ (Finset.Ico 2 N₀)
       have h1 := Finset.inf'_le (f := fun M => if M < N₀ then κ M else γ_tail) hmem
       simpa [lt_irrefl] using h1
-    exact isGapped_mono hle (htail_gap N hN (not_lt.mp hlt))
+    exact (htail_gap N hN (not_lt.mp hlt)).mono hle
 
 /-- **Full general `n`-species multi-particle periodic uniform spectral gap theorem.**
 For every `n : ℕ`, every admissible exchange phase `η`, and every complex parameter vector
