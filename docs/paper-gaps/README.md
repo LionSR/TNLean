@@ -1011,7 +1011,18 @@ note.
   positivity, and the primitive `(1, 3, 3, 1, 1)` self-loop rank-18/16/≤14
   family) are formalized in
   `TNLean/MPS/FundamentalTheorem/Refinement/NilpotentDeletionObstruction.lean`,
-  while the unrestricted singular nonunital root-selection bound remains open.
+  the irreducible qutrit (`D = 3`) root-rank bound is formalized in
+  `TNLean/MPS/FundamentalTheorem/Refinement/QutritRootRank.lean`, the
+  faithful complete-reducibility and general block-lifting root-rank theorems
+  closing the full unconditional multi-block `D = 3` Theorem 4.1 equivalence
+  and all reducible faithful `D = 4` roots are formalized in
+  `TNLean/MPS/FundamentalTheorem/Refinement/FaithfulBlockRootRank.lean`, and
+  the sharp minimal supplied-root obstructions (non-faithful `D = 3` with
+  rank `4 > 3`, and faithful multi-block irreducible-form-II `D = 6` with
+  rank `9 > 8` and an alternative rank-`6` root) are formalized in
+  `TNLean/MPS/FundamentalTheorem/Refinement/FaithfulBlockRootObstructions.lean`,
+  while the irreducible faithful `D ≥ 4` and unrestricted singular nonunital
+  root-selection bounds remain open.
 - `dccsp17_orbit_phase_wraparound.tex` (local correction) records that the
   telescoping product of local phases in the proof of Theorem 4.1 fails as
   printed at the wraparound representative `k_u = q - 1`, where
