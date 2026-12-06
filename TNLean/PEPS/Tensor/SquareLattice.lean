@@ -11,3 +11,4 @@ Authors: TNLean contributors
 import TNLean.PEPS.Tensor.SquareLattice.Basic
 import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryMPO
 import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFP
+import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFPIsotropic

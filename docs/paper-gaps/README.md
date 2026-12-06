@@ -549,20 +549,30 @@ Theorem:
 
 For MPDO renormalization fixed points:
 
-- `cpsv16_peps_boundary_rfp_specification.tex` records the source-faithful
-  double contraction defining the local PEPS boundary MPO tensor, the
-  formalized algebraic horizontal-blocking specification
-  (`TNLean.PEPS.IsPEPSBoundaryRFP`), CPTP coarse-graining and refinement
-  channels, bulk-to-boundary `MPOTensor.IsRFPViaTS` implication, unit-Frobenius
-  insert normalization necessity and rescaling, and conditional radial-blocking
-  row-transfer fixed-point theorem in
-  `TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP.lean`. The gap
-  remains open for deriving the boundary fixed-point identification without a
-  separate radial-blocking and trace-one idempotent insert hypothesis; the
-  explicit counterexample
-  `TNLean.PEPS.exists_isPEPSBoundaryRFP_not_isRowTransferFixedPoint`
-  (`A = B = diag(√3/2, 1/2)`) proves horizontal blocking alone does not force
-  the local boundary MPO to be a row-transfer fixed point.
+- `cpsv16_peps_boundary_rfp_specification.tex` (scope restriction, resolved)
+  records the source-faithful double contraction defining the local PEPS
+  boundary MPO tensor, the formalized algebraic horizontal-blocking
+  specification (`TNLean.PEPS.IsPEPSBoundaryRFP`), CPTP coarse-graining and
+  refinement channels, bulk-to-boundary `MPOTensor.IsRFPViaTS` implication,
+  unit-Frobenius insert normalization necessity and rescaling, and conditional
+  radial-blocking row-transfer fixed-point theorem in
+  `TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP.lean`, together
+  with the complete isotropic characterization in
+  `TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFPIsotropic.lean`.
+  Horizontal blocking alone does not force an exact row-transfer fixed point
+  (`exists_isPEPSBoundaryRFP_not_isRowTransferFixedPoint`, `A = B = diag(√3/2, 1/2)`).
+  Under unitary-intertwined axis-swap isotropy (`IsUnitaryAxisSwapPEPS` /
+  `IsAxisSwapInvariantPEPS`, a sufficient structural hypothesis for `Dₕ = Dᵥ`),
+  horizontal blocking derives radial blocking unconditionally and gives the
+  proportional row-transfer relation with scalar `‖tr(B^N)‖²`; given isotropy
+  and nonvanishing boundary MPOs at `N = 2, 3`, exact `IsRowTransferFixedPoint`
+  for all `N ≥ 1` holds iff `B` is a unit-phase multiple of a rank-one
+  orthogonal projection (with `B² = B ∧ tr(B Bᴴ) = 1 → Bᴴ = B ∧ tr(B) = 1`).
+  Both sides of the isotropic dichotomy are realized by the positive 2D scalar
+  `ℤ₂` parity-vertex witness
+  `exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint` and the sharp
+  isotropic double-line counterexample
+  `exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint` (`B = 2^{-1/2} I₂`).
 - `cpsv16_mpdo_zcl_correlation_length_boundary.tex` records the mixed-state
   observable insertion $\mathbb E_O=\sum_{i,j}O_{ji}M^{ij}$ and the
   unnormalized periodic two-point formula. Literal physical-trace

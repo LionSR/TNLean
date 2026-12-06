@@ -14,7 +14,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source assertion}
 
@@ -286,7 +286,7 @@ Definition~\cpsvref{RFPMixedTS} renormalization fixed point.\footnote{Formal
     \leanid{TNLean.PEPS.localBoundaryMPOTensor_rescaled_isRFPViaTS_of_blocking}
     in \doclink{TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP}.}
 
-\section{Open scope boundary: radial fixed-point identification}
+\section{Anisotropic obstruction and isotropic resolution}
 
 The horizontal blocking relation
 (\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm})
@@ -297,18 +297,18 @@ and Definition~\cpsvref{RFPMixedTS}, with
 (\ref{eq:cpsv16_peps_boundary_rfp_specification_phys_trace_scaling})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_rescaling})
 accounting for the normalization $\tr(BB^\dagger)=1$. By contrast, the
 fixed-point theorem
-(\ref{eq:cpsv16_peps_boundary_rfp_specification_radial_scaling}) is
-conditional on a separate radial blocking relation
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_radial_scaling}) initially
+required a separate radial blocking relation
 (\ref{eq:cpsv16_peps_boundary_rfp_specification_radial_blocking}) together
-with $C^2=C$ and $\tr(C)=1$. These radial hypotheses are substantive
-restrictions that do not follow from
-(\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm}).
+with $C^2=C$ and $\tr(C)=1$.
 
-To see that horizontal blocking alone fails to make $\rho^{(N)}(E_A)$ a
-row-transfer fixed point (even up to scalar proportionality), take
-$d=D_{\mathrm h}=1$, $D_{\mathrm v}=2$, $U=\Id$, $V=\Id$, and
-$A^0_{0,0,u,b}=B_{u,b}$ with $B=\operatorname{diag}(\sqrt{3}/2,1/2)$. Then
-$\tr(BB^\dagger)=3/4+1/4=1$ and both sides of
+\subsection{Necessity of directional symmetry}
+
+Horizontal blocking alone fails to make $\rho^{(N)}(E_A)$ a row-transfer fixed
+point, even up to scalar proportionality. Take $d=D_{\mathrm h}=1$,
+$D_{\mathrm v}=2$, $U=\Id$, $V=\Id$, and $A^0_{0,0,u,b}=B_{u,b}$ with
+$B=\operatorname{diag}(\sqrt{3}/2,1/2)$. Then $\tr(BB^\dagger)=3/4+1/4=1$ and
+both sides of
 (\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking}) equal
 $B_{u_1,b_1}B_{u_2,b_2}$. Yet at circumference $N=1$,
 \begin{align}
@@ -325,23 +325,166 @@ would require $c=3/4$ and $c=1/4$ simultaneously.\footnote{Formal declaration:
     \leanid{TNLean.PEPS.exists_isPEPSBoundaryRFP_not_isRowTransferFixedPoint} in
     \doclink{TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP}.}
 
-Consequently, the verdict remains an open \emph{scope restriction} tracked in
-\ghissue{7371}. What is formalized without extra channel assumptions is: (i)
-the unconditional identity $\mathbb{E}_A^{(N)}(\Id)=\rho^{(N)}(E_A)$, (ii) the
-conditional radial-blocking fixed-point theorem under
-(\ref{eq:cpsv16_peps_boundary_rfp_specification_radial_blocking}) with $C^2=C$
-and $\tr(C)=1$, (iii) the full-algebra channels
-(\ref{eq:cpsv16_peps_boundary_rfp_specification_s_def})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_t_def})
-and implication from
+\subsection{Derived radial blocking under axis-swap symmetry}
+
+When the two virtual axes have equal dimension $D_{\mathrm h}=D_{\mathrm v}=D$,
+directional symmetry eliminates the external radial-blocking hypothesis
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_radial_blocking}) altogether.
+Say that $A$ is \emph{axis-swap invariant} if $A^s_{u,b,l,r}=A^s_{l,r,u,b}$ for
+all $l,r,u,b,s$, and more generally that $A$ has \emph{unitary-intertwined
+axis-swap symmetry} with a unitary $Q\in\MN{D}$ ($Q^\dagger Q=\Id$) if
+\begin{align}
+    A^s_{l,r,u,b}
+     & = \sum_{l',r',u',b'=0}^{D-1}
+    Q_{l,l'}A^s_{u',b',l',r'}(Q^\dagger)_{r',r}(Q^\dagger)_{u,u'}Q_{b',b}.
+    \label{eq:cpsv16_peps_boundary_rfp_specification_unitary_axis_swap}
+\end{align}
+Setting $Q=\Id$ recovers axis-swap invariance. Under
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking}) and
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_unitary_axis_swap}), defining
+the horizontal unitary $W=(Q\otimes Q)U(Q^\dagger\otimes Q^\dagger)$ and
+horizontal insert $C=QBQ^\dagger$ derives the exact radial blocking relation
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_radial_blocking}) with $(W,V,C)$
+(specializing to $(U,V,B)$ under axis-swap invariance). Since
+$\tr(C^N)=\tr(QB^NQ^\dagger)=\tr(B^N)$, the scaling law
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_radial_scaling}) holds for
+every $N\in\mathbb{N}$ directly from horizontal blocking and isotropy:
+\begin{align}
+    \mathbb{E}_A^{(N)}\bigl(\rho^{(N)}(E_A)\bigr)
+     & = \lvert\tr(B^N)\rvert^2\,\rho^{(N)}(E_A).
+    \label{eq:cpsv16_peps_boundary_rfp_specification_isotropic_scaling}
+\end{align}
+Thus $\rho^{(N)}(E_A)$ is unconditionally a proportional row-transfer fixed
+point at every circumference $N$.
+
+\subsection{Idempotent rigidity and the exact isotropic dichotomy}
+
+The remaining question is when the eigenvalue $\lvert\tr(B^N)\rvert^2$ equals
+$1$ for all $N\geq 1$. Pure matrix algebra characterizes this condition
+completely for any $B\in\MN{D}$ obeying the unit-Frobenius-norm constraint
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm}),
+$\tr(BB^\dagger)=1$:
+\begin{enumerate}
+    \item \emph{Idempotent uniqueness (eliminating $\tr(B)=1$).} If $B^2=B$ and
+          $\tr(BB^\dagger)=1$, let $P$ be the orthogonal support projection of
+          $BB^\dagger$. Then $PB=B$ and $BP=P$, so $R=PB(\Id-P)$ satisfies
+          $B=P+R$ and $BB^\dagger=P+RR^\dagger$. Taking real parts of the
+          trace gives $1=\operatorname{rank}(BB^\dagger)+
+          \operatorname{Re}\tr(RR^\dagger)$, forcing
+          $\operatorname{rank}(BB^\dagger)=1$ and $R=0$, hence $B=P$.
+          Consequently $B^\dagger=B$, $\tr(B)=1$, and $\lvert\tr(B^N)\rvert^2=1$
+          for every $N>0$ automatically.
+    \item \emph{Phase-idempotent sufficiency.} If $B=\zeta P$ with
+          $\lvert\zeta\rvert=1$ and $P^2=P$, then $\tr(PP^\dagger)=1$, so
+          $\lvert\tr(B^N)\rvert^2=1$ for every $N>0$.
+    \item \emph{Converse rigidity from $N=2,3$.} Conversely, if
+          $\tr(BB^\dagger)=1$ and
+          $\lvert\tr(B^2)\rvert^2=\lvert\tr(B^3)\rvert^2=1$, let
+          $c=\tr(B^2)$ and $M=B-cB^\dagger$; then $\tr(MM^\dagger)=1-1-1+1=0$
+          forces $B=cB^\dagger$. Choosing $\zeta$ with $\lvert\zeta\rvert=1$
+          and $\zeta^2=c$ makes $H=\bar\zeta B$ Hermitian with $\tr(H^2)=1$ and
+          $\lvert\tr(H^3)\rvert=1$. Its real eigenvalues satisfy
+          $\sum_j\lambda_j^2=1$ and
+          $1=\lvert\sum_j\lambda_j^3\rvert\leq\sum_j\lvert\lambda_j\rvert^3
+          \leq\sum_j\lambda_j^2=1$, forcing a unique nonzero eigenvalue
+          $\lambda_{j_0}\in\{\pm 1\}$. Thus $B=\zeta' P$ with
+          $\lvert\zeta'\rvert=1$ and a rank-one orthogonal projection $P$
+          ($P^\dagger=P$, $P^2=P$, $\tr(P)=1$).
+\end{enumerate}
+Combining this characterization with
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_isotropic_scaling}) yields the
+\emph{exact isotropic dichotomy}: under unitary-intertwined axis-swap symmetry
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_unitary_axis_swap}) and
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm}),
+assuming $\rho^{(2)}(E_A)\neq 0$ and $\rho^{(3)}(E_A)\neq 0$, the boundary MPO
+$\rho^{(N)}(E_A)$ is an exact row-transfer fixed point of $\mathbb{E}_A^{(N)}$
+for every $N\geq 1$ \emph{if and only if} $B=\zeta P$ for a unit phase
+$\lvert\zeta\rvert=1$ and a rank-one orthogonal projection $P$.
+
+\subsection{Positive and sharp negative isotropic witnesses}
+
+Both sides of the dichotomy are realized by explicit two-dimensional
+$d=1,D=2$ axis-swap invariant PEPS tensors satisfying
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm}):
+\begin{itemize}
+    \item \emph{Positive witness (two-dimensional scalar $\mathbb{Z}_2$
+          parity-vertex PEPS).} Take $A^0_{l,r,u,b}=\tfrac{1}{2}$ when
+          $l+r+u+b\equiv 0\pmod 2$ and $0$ otherwise,
+          $U_{(a_1,a_2),(a'_1,a'_2)}=\delta_{a'_1,a_1+a_2\bmod 2}\delta_{a'_2,a_2}$
+          (controlled-NOT gate), $V=1$, and $B=\tfrac{1}{2}J$ (all entries
+          $\tfrac{1}{2}$). Then $B^2=B$, $\tr(BB^\dagger)=1$, $E_A$ satisfies
+          Definition~\cpsvref{RFPMixedTS}, and for every $N\geq 1$ the boundary
+          operator $\rho^{(N)}(E_A)$ is nonzero (with
+          $(\rho^{(N)}(E_A))_{0^N,0^N}=2^{-(N-1)}$) and satisfies
+          $\mathbb{E}_A^{(N)}(\rho^{(N)}(E_A))=\rho^{(N)}(E_A)$.
+    \item \emph{Sharp negative witness (two-dimensional double-line PEPS).}
+          Take $A^0_{l,r,u,b}=2^{-1/2}\delta_{l,r}\delta_{u,b}$, $U=\Id$,
+          $V=1$, and $B=2^{-1/2}\Id$. Then $A$ is axis-swap invariant,
+          $\tr(BB^\dagger)=1$, and $E_A$ satisfies
+          Definition~\cpsvref{RFPMixedTS}, yet
+          \begin{align}
+              \mathbb{E}_A^{(N)}\bigl(\rho^{(N)}(E_A)\bigr)
+               & = 2^{2-N}\,\rho^{(N)}(E_A)
+              \label{eq:cpsv16_peps_boundary_rfp_specification_double_line_scaling}
+          \end{align}
+          with $(\rho^{(N)}(E_A))_{0^N,0^N}=4\cdot 2^{-N}\neq 0$. Thus
+          $\rho^{(2)}(E_A)$ is an exact fixed point at $N=2$, while
+          $\mathbb{E}_A^{(N)}(\rho^{(N)}(E_A))\neq\rho^{(N)}(E_A)$ for every
+          $N\neq 2$.
+\end{itemize}
+This also confirms that fixed-point invariance at $N=2$ alone does not force
+phase-idempotence of $B$, matching the sharp threshold $N\in\{2,3\}$ in the
+converse rigidity lemma.\footnote{Formal declarations:
+    \leanid{TNLean.PEPS.IsAxisSwapInvariantPEPS},
+    \leanid{TNLean.PEPS.IsUnitaryAxisSwapPEPS},
+    \leanid{TNLean.PEPS.IsAxisSwapInvariantPEPS.isUnitaryAxisSwapPEPS},
+    \leanid{TNLean.PEPS.isHermitian_and_trace_eq_one_of_isIdempotent_of_trace_mul_conjTranspose_eq_one},
+    \leanid{TNLean.PEPS.normSq_trace_pow_eq_one_of_phase_idempotent_of_trace_mul_conjTranspose_eq_one},
+    \leanid{TNLean.PEPS.exists_phase_rankOne_orthogonalProjection_of_normSq_trace_pow_eq_one},
+    \leanid{TNLean.PEPS.forall_normSq_trace_pow_eq_one_iff_phase_idempotent},
+    \leanid{TNLean.PEPS.IsAxisSwapInvariantPEPS.radialBlocking_of_isPEPSBoundaryRFP},
+    \leanid{TNLean.PEPS.IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP},
+    \leanid{TNLean.PEPS.IsAxisSwapInvariantPEPS.rowTransferOperator_mpo_localBoundaryMPOTensor_eq_smul},
+    \leanid{TNLean.PEPS.IsUnitaryAxisSwapPEPS.rowTransferOperator_mpo_localBoundaryMPOTensor_eq_smul},
+    \leanid{TNLean.PEPS.IsUnitaryAxisSwapPEPS.isRowTransferFixedPoint_of_phase_idempotent},
+    \leanid{TNLean.PEPS.IsAxisSwapInvariantPEPS.isRowTransferFixedPoint_of_phase_idempotent},
+    \leanid{TNLean.PEPS.IsAxisSwapInvariantPEPS.isRowTransferFixedPoint_of_isIdempotent},
+    \leanid{TNLean.PEPS.IsUnitaryAxisSwapPEPS.isRowTransferFixedPoint_iff_phase_idempotent},
+    \leanid{TNLean.PEPS.IsAxisSwapInvariantPEPS.isRowTransferFixedPoint_iff_phase_idempotent},
+    \leanid{TNLean.PEPS.exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint},
+    and \leanid{TNLean.PEPS.exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint}
+    in \doclink{TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFPIsotropic}.}
+
+\subsection{Resolution verdict}
+
+The scope restriction tracked in \ghissue{7371} and \ghissue{11217} is
+completely settled. The passage from horizontal PEPS blocking
 (\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm})
-to Definition~\cpsvref{RFPMixedTS}, and (iv) necessity and $\|B\|_{\mathrm F}^{-1}$
-rescaling for $\tr(BB^\dagger)=1$. What remains open is deriving the
-identification of the local boundary contraction
-(\ref{eq:cpsv16_peps_boundary_rfp_specification_local_tensor}) with a
-row-transfer fixed point (as asserted at
-\cite[lines~709--724]{Cirac2016MPDO_arXiv}) directly from source-faithful
-two-dimensional PEPS renormalization hypotheses without imposing the separate
-radial blocking and trace-one idempotence assumptions.
+to the boundary channels
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_s_def})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_t_def})
+and Definition~\cpsvref{RFPMixedTS} holds unconditionally, with
+$\tr(BB^\dagger)=1$ necessary and achievable by $\|B\|_{\mathrm F}^{-1}$
+rescaling. Identifying the local contraction
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_local_tensor}) with an exact
+row-transfer fixed point of $\mathbb{E}_A^{(N)}$ at every circumference
+$N\geq 1$ is not forced by horizontal blocking
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm})
+alone, as demonstrated by the anisotropic diagonal counterexample ($D_h=1,
+D_v=2$, $A=B=\operatorname{diag}(\sqrt{3}/2,1/2)$). Two structural additions
+omitted by the source diagrams at \cite[lines~709--724]{Cirac2016MPDO_arXiv}
+suffice: unitary-intertwined axis-swap isotropy (for $D_h=D_v$, linking
+horizontal and radial blocking and yielding
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_isotropic_scaling})), together
+with phase-idempotence of the unit-Frobenius-norm insert $B$ (eliminating
+$\tr(B)=1$ and forcing rank-one orthogonal projection structure up to phase).
+Given isotropy and nonvanishing boundary MPOs at $N\in\{2,3\}$,
+phase-idempotence of $B$ is necessary and sufficient for exact row-transfer
+fixed-point invariance at every $N\geq 1$ (with sharpness of the isotropic
+non-idempotent obstruction exhibited by the double-line PEPS $B=2^{-1/2}\Id$).
+Outside the isotropic class, axis-swap symmetry itself is not globally
+necessary for exact fixed points (for instance, the anisotropic $D_h=1,D_v=2$
+tensor $A=B=\operatorname{diag}(1,0)$ with $U=\Id, V=1$ satisfies horizontal
+blocking and yields an exact row-transfer fixed point at every $N\geq 1$).
 
 \bibliographystyle{alpha}
 \bibliography{references}

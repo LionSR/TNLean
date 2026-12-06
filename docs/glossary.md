@@ -1513,6 +1513,28 @@ The following notions use different transfer objects and are not interchangeable
   whenever `physTraceTransfer (localBoundaryMPOTensor A) ≠ 0`, and any nonzero
   insert `B` can be rescaled by `‖B‖_F⁻¹` via `isPEPSBoundaryRFP_rescaled_of_blocking`.
 
+### `TNLean.PEPS.IsAxisSwapInvariantPEPS` and `TNLean.PEPS.IsUnitaryAxisSwapPEPS`
+
+- **Declarations:** `TNLean.PEPS.IsAxisSwapInvariantPEPS A : Prop` and
+  `TNLean.PEPS.IsUnitaryAxisSwapPEPS A Q : Prop`.
+- **Defined in:**
+  `TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFPIsotropic.lean`.
+- **Meaning:**
+  - `IsAxisSwapInvariantPEPS A` asserts exact axis-swap (diagonal reflection)
+    invariance of a square-lattice PEPS tensor with equal horizontal and
+    vertical bond dimensions $D$: $A^s_{u,b,l,r} = A^s_{l,r,u,b}$ for all
+    $l,r,u,b \in \mathrm{Fin}\,D$ and $s \in \mathrm{Fin}\,d$.
+  - `IsUnitaryAxisSwapPEPS A Q` generalizes this to unitary-intertwined
+    axis-swap symmetry with bond unitary $Q \in U(D)$ ($Q^\dagger Q = 1$),
+    intertwining horizontal and vertical virtual legs via $Q$ and $Q^\dagger$.
+- **Source:** `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`
+  (CPSV16, arXiv:1606.00608, §4.2, lines 709--729).
+- **Sanctioned bridges:**
+  `TNLean.PEPS.IsAxisSwapInvariantPEPS.isUnitaryAxisSwapPEPS`,
+  `TNLean.PEPS.IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP`,
+  `TNLean.PEPS.IsUnitaryAxisSwapPEPS.rowTransferOperator_mpo_localBoundaryMPOTensor_eq_smul`,
+  and `TNLean.PEPS.IsUnitaryAxisSwapPEPS.isRowTransferFixedPoint_iff_phase_idempotent`.
+
 ### `MPOTensor.IsPhysicalTraceIdempotent`
 
 - **Declaration:**
