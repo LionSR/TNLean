@@ -7,10 +7,10 @@
 \input{command}
 \title{The bond dimension of the middle factors of the efficient Chebyshev projector}
 \author{}
-\date{2026-12-01}
+\date{2026-12-06}
 \begin{document}
 \maketitle
-\gapnote{local-correction}{open}
+\gapnote{false-source}{resolved}
 
 \section{The source statement}
 
@@ -89,11 +89,131 @@ $\{i_1,\ldots,i_2\}$ in a product basis, the step of the proof that multiplies
 the number of operators by at most $d^{4\ell}$, contracts the window qudits
 with fixed configurations and does not increase the rank at a cut inside
 $J_M$. The printed argument, read in this way, gives the bound
-(\ref{eq:alvv16_cmb_bound}) at every cut inside $J_M$. It gives no argument
-that removes the two summands contributed by the windows, and whether the
-printed bound $\tilde B^k$ holds is open. The bound
-(\ref{eq:alvv16_cmb_bound}) is not a refutation of the proposition, and it is
-at most $(2\tilde B)^k$ for $\tilde B\geq2$.
+(\ref{eq:alvv16_cmb_bound}) at every cut inside $J_M$ and gives no argument
+that removes the two summands contributed by the windows. Section~3 resolves
+the printed bound $\tilde B^k$ completely by a sharp dichotomy: it holds for
+$\tilde B=1$ (exact bond $1=1^k$), and is unconditionally refuted by an
+exponential factor for every $\tilde B\geq2$.
+
+\section{The sharp dichotomy: bond one versus bond at least two}
+
+\subsection{Positive side: exact bond one}
+
+When $\tilde B=1$, the core operator $H_M$ on $J_M$ is a scalar multiple of a
+single-site product operator $\bigotimes_{v\in J_M} O_v$. Write
+$Z=\{i_1+\ell+1,\ldots,i_2-\ell-1\}\subseteq J_M$ for the strict interior
+disjoint from both windows and both exterior regions, and put
+$P_Z=\bigotimes_{v\in Z} O_v$. Every exterior operator ($H_L,H_R$) and every
+window term $h_u$ acts as the identity on $Z$, while $H_M=C_{\mathrm{col}}
+\otimes P_Z$. Therefore, for every polynomial $P\in\C[X]$ of degree at most
+$k$, $P(H)$ expands in powers of the single commuting operator $P_Z$ as
+\begin{align}
+ P(H)=\sum_{r=0}^{k} Y_r\otimes P_Z^r,
+ \label{eq:alvv16_cmb_bond_one}
+\end{align}
+with each $Y_r$ supported on $Z^c$. Expanding $Y_r$ in the matrix-unit basis on
+the collar $\{i_1,\ldots,i_2\}\setminus Z$ (which has at most $2\ell+2$ sites)
+produces a common middle family of cardinality
+$(k+1)q^{2|J\setminus Z|}\leq(k+1)q^{4\ell+4}\leq D^2$ whose members are
+single-site product operators of exact open-boundary bond dimension $1=1^k$,
+with no additive $+2$ term. This is formalized in
+\leanid{TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_fin_bond_one}
+together with its identity-cap trace corollary
+\leanid{TNLean.MPS.AreaLaw.exists_common_physical_aeval_periodic_family_fin_bond_one}.
+
+\subsection{Negative side: exponential refutation for bond at least two}
+
+For every $\tilde B\geq2$ and every local dimension $q\geq2$ (in particular
+qutrits $q=3$ for $\tilde B=2$, and $q=\max(3,\tilde B)$ for general
+$\tilde B\geq2$), the printed bound $\tilde B^k$ is false by an exponential
+factor for every degree-$k$ polynomial $P\in\C[X]$ with nonzero leading
+coefficient $P_k\neq0$ (including the Chebyshev polynomial $T_k$).
+
+For each integer $b\geq0$, define the positive definite matrix of determinant
+one
+\begin{align}
+ A_b=\begin{pmatrix}(4b+2)^2+1 & 4b+2 \\ 4b+2 & 1\end{pmatrix},
+ \qquad \det A_b=1,
+ \label{eq:alvv16_cmb_cone_mat}
+\end{align}
+embedded in the top-left $2\times2$ block of $\MN{q}$. Because each $A_b$ maps
+the positive quadrant into the disjoint slope sector $(4b+2,\,4b+3)$ while
+preserving area, the vectors $A_{w_1}\cdots A_{w_r}\ket{0}$ for distinct words
+$w$ of length $r\leq k$ over $\{0,\ldots,\tilde B-1\}$ are pairwise
+non-collinear; tensor products of explicit dual functionals over
+$N(\tilde B,k)$ sites isolate any target word while annihilating every other
+word of length at most $k$. Let $N_L=N(2,k)$ and $N_M=N(\tilde B,k)$, partition
+a core chain of length $L_{\mathrm{core}}=2N_L+2N_M+2$ into six contiguous
+blocks $\{p_L\}\mid L\mid M\mid M'\mid R\mid\{p_R\}$ of sizes
+$1,N_L,N_M,N_M,N_L,1$, and set
+\begin{align}
+ H_M=\left(\sum_{\alpha=0}^{1}\ketbra{\alpha}{\alpha}^{(p_L)}
+ \otimes A_\alpha^{\otimes N_L}\right)
+ \otimes\left(\sum_{b=0}^{\tilde B-1}A_b^{\otimes(2N_M)}\right)
+ \otimes\left(\sum_{\beta=0}^{1}A_\beta^{\otimes N_L}
+ \otimes\ketbra{\beta}{\beta}^{(p_R)}\right).
+ \label{eq:alvv16_cmb_ping_pong_mpo}
+\end{align}
+Then $H_M\succeq0$ has open-boundary bond dimension at most $\tilde B$ and
+exact midpoint operator Schmidt rank $\tilde B$ for all $k\geq1$
+(\leanid{TNLean.MPS.AreaLaw.pingPongCoreMPO_posSemidef},
+\leanid{TNLean.MPS.AreaLaw.pingPongCoreMPO_isOpenMPS},
+\leanid{TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_pingPongCoreMPO_eq}).
+Pair $H_M$ with $H_L=H_R=0$ and two-local orthogonal projections in the two
+windows: place the rank-one projection $\ketbra{+}{+}$ (where
+$\ket{+}=(\ket{0}+\ket{1})/\sqrt{2}$) on $p_L$ in the last left-window term and
+on $p_R$ in the first right-window term, setting all other window terms to zero
+(\leanid{TNLean.MPS.AreaLaw.alvvCounterexample_valid}).
+
+For any $j,s\geq0$ and $k=j+4s$, pairing $P(H_{\mathrm{core}})$ against left
+and right product test functionals indexed by pairs $(w,A)$ with
+$w\in\{0,\ldots,\tilde B-1\}^j$ and $A\subseteq\{0,\ldots,j\}$ of cardinality
+$2s$ annihilates all monomials of degree less than $k$. At degree $k$, the
+surviving interleavings of $j$ copies of $H_M$, $2s$ copies of $h_L$, and $2s$
+copies of $h_R$ form a block-diagonal pairing matrix whose $\tilde B^j$ blocks
+are nonzero scalar multiples of the subset-overlap Gram matrix
+\begin{align}
+ M_{A,B'}=2^{|A\cap B'|}=\sum_{S\subseteq\{0,\ldots,j\}}
+ \mathbf{1}_{S\subseteq A}\,\mathbf{1}_{S\subseteq B'},
+ \qquad M - \Id \succeq 0.
+ \label{eq:alvv16_cmb_gram}
+\end{align}
+Since $M\succeq \Id$ is invertible
+(\leanid{TNLean.MPS.AreaLaw.overlapGramMatrix_sub_one_posSemidef},
+\leanid{TNLean.MPS.AreaLaw.overlapGramMatrix_mulVec_injective}), the midpoint
+operator Schmidt rank of $P(H)$ satisfies the following explicit exponential
+lower bounds
+(\leanid{TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_aeval_pingPongCoreHam_ge},
+\leanid{TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_aeval_alvvCounterexampleHam_bond_two_ge},
+\leanid{TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_aeval_alvvCounterexampleHam_general_ge}):
+\begin{itemize}
+ \item General formula ($k=j+4s$):
+  $\operatorname{OSR}(P(H))\geq \tilde B^j\binom{j+1}{2s}$.
+ \item Explicit $\tilde B=2$, $k=12m$ (valid for all $q\geq2$, in particular
+  qutrits $q=3$):
+  \begin{align}
+   \operatorname{OSR}(P(H))\geq 2^{8m}\binom{8m+1}{2m}\geq 7168^m
+   = \left(\frac{7}{4}\right)^m 2^{12m}.
+   \label{eq:alvv16_cmb_b2_gap}
+  \end{align}
+ \item General $\tilde B\geq2$, $s=m$, $j=4\tilde B^2 m$,
+  $k=(4\tilde B^2+4)m$ (valid for all $q\geq2$, in particular
+  $q=\max(3,\tilde B)$):
+  \begin{align}
+   \operatorname{OSR}(P(H))\geq \tilde B^j\binom{j}{2s}\geq 4^m \tilde B^k.
+   \label{eq:alvv16_cmb_gen_gap}
+  \end{align}
+\end{itemize}
+For any decomposition $P(H)=\sum_{r=1}^{N} B_r\otimes A_r$ across
+$J=\{i_1,\ldots,i_2\}$ in which every middle factor $A_r$ has open-boundary
+bond at most $\tilde B^k$, slicing the exterior $J^c$ to the all-zero
+configuration produces a middle operator of midpoint rank at most
+$N\tilde B^k$, forcing $4^m\tilde B^k\leq N\tilde B^k$ and hence $N\geq 4^m$.
+Choosing $t=4CA(qA+2)+4$, $m=2^{2t}$, $k=Am$ (with $A=4\tilde B^2+4$), and
+$\ell=\max(3,\lfloor\sqrt{k}\rfloor)$ gives
+$((qk)^{C(\ell+\lfloor k/\ell\rfloor)})^2 < 4^m \leq N$ for every constant
+$C\in\mathbb N$. This unconditional refutation is formalized in
+\leanid{TNLean.MPS.AreaLaw.not_alvv_prop57_middle_bond_pow_for_bond_ge_two}.
 
 \section{What is formalized}
 
@@ -156,15 +276,28 @@ efficient-soft-family chain.
   \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_soft_sampling_data})
   all carry the tightened member bond $(\tilde B+2)^k$ in place of the
   earlier $\max(1,\tilde B)^{2k}$.
+ \item Both sides of the sharp $\tilde B=1$ versus $\tilde B\geq2$ dichotomy
+  are formalized in
+  \path{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/MPO/MiddleBondOne.lean},
+  \path{PingPongWordAlgebra.lean}, \path{PingPongCoreMPO.lean},
+  \path{PingPongCoreLowerBound.lean}, \path{PingPongFullChain.lean}, and
+  \path{MiddleBondCounterexample.lean}, proving exact bond $1=1^k$ at
+  $\tilde B=1$ and unconditionally refuting $\tilde B^k$ by an exponential
+  factor for every $\tilde B\geq2$.
 \end{enumerate}
 
 \section{Verdict}
 
-Local correction, open. The re-plumbing to the printed-proof bond
-(\ref{eq:alvv16_cmb_bound}) is complete across the entire Chebyshev-projector
-and efficient-soft-family chain, replacing the earlier $\max(1,\tilde B)^{2k}$
-bound (\ghissue{10928}). Whether the sharper printed bound $\tilde B^k$
-without the additive $+2$ from the two windows holds remains open.
+False source, resolved. The printed middle bond $\tilde B^k$ of
+\cite[Proposition~5.7]{Arad2016RigorousRG} holds without the additive $+2$
+when $\tilde B=1$
+(\leanid{TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_fin_bond_one}),
+but is unconditionally false by an exponential factor for every $\tilde B\geq2$
+(\leanid{TNLean.MPS.AreaLaw.not_alvv_prop57_middle_bond_pow_for_bond_ge_two}).
+Across the entire Chebyshev-projector and efficient-soft-family chain, the
+formalization adopts the corrected printed-proof bound $(\tilde B+2)^k$ of
+(\ref{eq:alvv16_cmb_bound}), replacing the earlier $\max(1,\tilde B)^{2k}$
+bound (\ghissue{10928}).
 
 \bibliographystyle{plain}
 \bibliography{references}

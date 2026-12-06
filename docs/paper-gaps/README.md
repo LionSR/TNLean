@@ -2306,13 +2306,21 @@ identification with literal `Generate` remain open.
 ## ALVV: the middle bond of the efficient Chebyshev projector
 
 [`alvv16_chebyshev_middle_bond.tex`](alvv16_chebyshev_middle_bond.tex)
-(local correction, open) quotes Proposition 5.7 (`prop:Cheby-AGSP-eff`) of Arad,
+(false source, resolved) quotes Proposition 5.7 (`prop:Cheby-AGSP-eff`) of Arad,
 Landau, Vazirani and Vidick, arXiv:1602.08828v2 (source lines 1311–1320, proof
 1322–1333). Read with submultiplicativity of operator Schmidt rank, the printed
 proof gives the member bond `(B̃ + 2)^k` at a cut inside `J_M`, because the window
-terms enter the weighted ordinary sums; whether the printed `B̃^k` holds is open.
-The formalized common middle family and downstream Chebyshev/efficient-soft chain
-now attain the bond `(B̃ + 2)^k` directly (without the spurious `k + 1` factor).
+terms enter the weighted ordinary sums. The printed `B̃^k` bound obeys a sharp
+dichotomy: for `B̃ = 1`, `H_M` factors as a single-site product operator and
+every degree-`k` polynomial admits a common middle family of bond `1 = 1^k` and
+size at most `(k + 1) q^{4ℓ+4} ≤ D^2`; for every `B̃ ≥ 2` and `q ≥ 2`, an
+explicit PSD Ping-Pong MPO of exact open-boundary bond `B̃` paired with two-local
+window projections forces midpoint operator Schmidt rank at least `4^m B̃^k`
+(`(7/4)^m 2^{12m}` for `B̃ = 2`, `k = 12m`), refuting any `D^2`-size common
+middle decomposition of bond `≤ B̃^k` for every polynomial exponent `C`. The
+formalized common middle family and downstream Chebyshev/efficient-soft chain
+continue to attain the corrected bond `(B̃ + 2)^k` directly (without the spurious
+`k + 1` factor).
 
 ## ALVV: the operator-norm cluster approximation
 

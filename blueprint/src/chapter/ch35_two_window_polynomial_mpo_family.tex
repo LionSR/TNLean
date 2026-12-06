@@ -30,8 +30,11 @@ have distinct roles.
 These are supporting polynomial-family results for
 \cite[Proposition~5.7]{Arad2016RigorousRG}.
 The bound $(B+2)^k$ matches what the printed proof of
-\cite[Proposition~5.7]{Arad2016RigorousRG} supports at cuts inside the core,
-whereas whether the printed bound $B^k$ itself holds remains open;
+\cite[Proposition~5.7]{Arad2016RigorousRG} supports at cuts inside the core.
+The sharp dichotomy proved below resolves the printed bound $B^k$ completely:
+when $B=1$ the common middle family achieves exact open-boundary bond
+dimension $1=1^k$ without the additive $+2$ term, whereas for every $B\ge2$
+the printed bound $B^k$ is refuted by an exponential factor;
 see~\cite{gap:alvv16_chebyshev_middle_bond}.
 The interpolation argument requires only spanning, without independence of
 the coefficient operators; see
@@ -154,4 +157,291 @@ the coefficient operators; see
     in $P$. The finite polynomial-evaluation identity gives
     $P(H)=\sum_{h=0}^{k}c_hH^h$. It remains valid in the noncommutative matrix
     algebra because the complex scalar coefficients act centrally.
+\end{proof}
+
+\subsection{The sharp bond dichotomy: bond one versus bond at least two}
+
+When the core operator has open-boundary bond dimension one, its action on
+the strict interior $Z=[a+2\ell+1,b)$ is a single-site product operator whose
+powers remain rank one across every interior cut, while fixing configurations
+on the collar $J\setminus Z$ reduces every collar cut to rank at most one.
+This eliminates the additive $+2$ completely at $B=1$.
+
+\begin{theorem}[Exact bond one for a rank-one middle core]
+    \label{thm:physical_aeval_fin_middle_family_bond_one}
+    \lean{TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_fin_bond_one}
+    \leanok
+    Retain the hypotheses~(\ref{eq:physical_polynomial_family_hypotheses}),
+    the supplied window operators $W^L_r,W^R_r$, the regions $K,J$, and the
+    counting parameter $D=(qk)^{18\ell+2\lfloor k/\ell\rfloor}$ of
+    (\ref{eq:physical_polynomial_two_bounds}), and specialize to $B=1$: the
+    paired representation of the core operator $M$ on $K$ has an
+    open-boundary matrix product representation with internal bond dimensions
+    at most $1$. Then there exist $N\le D^2$ and middle matrices
+    $W_0,\ldots,W_{N-1}$ on $\mathcal C(J)$, chosen before every supported
+    exterior pair $P_L,P_R$ and every polynomial $P\in\C[X]$ of natural
+    degree at most $k$, such that:
+    \begin{enumerate}
+        \item each $W_r$, read on the paired physical alphabet in increasing
+              site order on $J$, has an open-boundary matrix product
+              representation with internal bond dimensions at most $1=1^k$;
+        \item for every supported $P_L,P_R$ and every $P\in\C[X]$ with
+              $\deg P\le k$, there exist exterior matrices $M_0,\ldots,M_{N-1}$
+              on $\mathcal C(J^c)$ such that
+              \begin{align}
+                  P(H)=\left(\sum_{r=0}^{N-1}M_r\otimes W_r\right)^{\mathrm{phys}},
+                  \label{eq:physical_aeval_bond_one_decomposition}
+              \end{align}
+              where $H$ is given by~(\ref{eq:physical_polynomial_hamiltonian}).
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    An open-boundary matrix product operator of virtual dimension one on $K$
+    factors as a scalar multiple of a single-site product operator
+    $\bigotimes_{v\in K} O_v$. Write $Z=[a+2\ell+1,b)\subseteq K\cap J$ for
+    the strict interior disjoint from both windows and both exterior regions,
+    and set $P_Z=\bigotimes_{v\in Z} O_v$. Every exterior and window term acts
+    as the identity on $Z$, while the core operator acts as $C_{\mathrm{col}}
+        \otimes P_Z$. Consequently, for every polynomial $P\in\C[X]$ of degree at
+    most $k$, $P(H)$ expands in the commuting factor $P_Z$ as
+    $\sum_{r=0}^{k} Y_r\otimes P_Z^r$, where each $Y_r$ acts on $Z^c$.
+    Expanding the action of $Y_r$ on the collar $J\setminus Z$ (of size at
+    most $2\ell+2$) in the matrix-unit basis yields a common middle family of
+    size $(k+1)q^{2|J\setminus Z|}\le(k+1)q^{4\ell+4}\le D^2$ whose members
+    are single-site product operators
+    $E_{\alpha,\beta}^{(J\setminus Z)}\otimes P_Z^r$, each having
+    open-boundary bond dimension one.
+\end{proof}
+
+\begin{corollary}[Identity-cap trace presentation at bond one]
+    \label{thm:physical_aeval_periodic_middle_family_bond_one}
+    \lean{TNLean.MPS.AreaLaw.exists_common_physical_aeval_periodic_family_fin_bond_one}
+    \leanok
+    \uses{thm:physical_aeval_fin_middle_family_bond_one,lem:operator_mpo_open_bond_and_operations}
+    Under the hypotheses of
+    Theorem~\ref{thm:physical_aeval_fin_middle_family_bond_one}, the same
+    common family $W_0,\ldots,W_{N-1}$ of size $N\le D^2$ and open-boundary
+    bond at most $1$ admits site-dependent identity-cap trace presentations
+    of virtual dimension $1$ on $J$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:physical_aeval_fin_middle_family_bond_one,lem:operator_mpo_open_bond_and_operations}
+    Apply Lemma~\ref{lem:operator_mpo_open_bond_and_operations} to each
+    member of the family from
+    Theorem~\ref{thm:physical_aeval_fin_middle_family_bond_one} with
+    $|J|\ge1$ and virtual dimension $1$.
+\end{proof}
+
+By contrast, for every $B\ge2$ the printed middle bond $B^k$ of
+\cite[Proposition~5.7]{Arad2016RigorousRG} fails by an exponential factor.
+The counterexample builds a positive semidefinite Ping-Pong core operator
+whose clock and bulk registers record both the exact word of bulk symbols and
+the interleaving positions of two single-site window projections.
+
+\begin{lemma}[Cone word isolators and the subset-overlap Gram matrix]
+    \label{lem:ping_pong_word_algebra}
+    \lean{TNLean.MPS.AreaLaw.wordIsolator_prod_eq_zero_of_ne,TNLean.MPS.AreaLaw.wordIsolator_prod_ne_zero_self,TNLean.MPS.AreaLaw.overlapGramMatrix_sub_one_posSemidef,TNLean.MPS.AreaLaw.overlapGramMatrix_mulVec_injective}
+    \leanok
+    For each integer $b\ge0$, set
+    \begin{align}
+        A_b=\begin{pmatrix}(4b+2)^2+1 & 4b+2 \\ 4b+2 & 1\end{pmatrix},
+        \qquad \det A_b=1,
+        \label{eq:ping_pong_cone_matrix}
+    \end{align}
+    and embed $A_b$ in the top-left $2\times2$ block of $M_q(\C)$ for any
+    local dimension $q\ge2$. Then $A_b$ is positive semidefinite, and for any
+    alphabet size $B$ and length bound $k$, the vectors
+    $v_w = A_{w_1}\cdots A_{w_r}\ket{0}$ for distinct words $w$ of length
+    $r\le k$ over $\{0,\ldots,B-1\}$ are pairwise non-collinear; hence a
+    tensor product of explicit rank-one dual functionals over $N(B,k)$ sites
+    evaluates to a nonzero scalar on a target word $w^*$ and vanishes on
+    every other word of length at most $k$. Furthermore, for any integers
+    $n,r\ge0$, the subset-overlap Gram matrix indexed by $r$-element subsets
+    $A,B'\subseteq\{0,\ldots,n-1\}$,
+    \begin{align}
+        M_{A,B'}=2^{|A\cap B'|}=\sum_{S\subseteq\{0,\ldots,n-1\}}
+        \mathbf{1}_{S\subseteq A}\,\mathbf{1}_{S\subseteq B'},
+        \label{eq:ping_pong_overlap_gram}
+    \end{align}
+    satisfies $M - I \succeq 0$ and is therefore invertible.
+\end{lemma}
+\begin{proof}\leanok
+    Each $A_b$ maps the positive quadrant into the disjoint slope sector
+    $(4b+2,\,4b+3)$ while preserving area ($\det A_b=1$), so distinct words
+    produce pairwise non-collinear vectors in the first two coordinates;
+    choosing one dual vector orthogonal to each competing word yields a
+    product functional isolating any target word. For the Gram matrix, the
+    summand $S=A$ contributes the identity matrix $I$ while the remaining
+    terms $\sum_{|S|\neq r} \ket{\chi_S}\!\bra{\chi_S}$ form a positive
+    semidefinite matrix, so $M - I \succeq 0$ and $M$ is strictly positive
+    definite.
+\end{proof}
+
+\begin{lemma}[The positive semidefinite Ping-Pong core operator]
+    \label{lem:ping_pong_core_mpo}
+    \lean{TNLean.MPS.AreaLaw.pingPongCoreMPO_posSemidef,TNLean.MPS.AreaLaw.pingPongCoreMPO_isOpenMPS,TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_pingPongCoreMPO_eq}
+    \leanok
+    \uses{lem:ping_pong_word_algebra,lem:operator_mpo_open_bond_and_operations}
+    Fix integers $q\ge2$, $B\ge2$, and $k\ge0$, and set
+    $N_L=N(2,k)$, $N_M=N(B,k)$, $L_{\mathrm{core}}=2N_L+2N_M+2$, and
+    $c_{\mathrm{core}}=1+N_L+N_M$. Partition the core chain into six
+    contiguous blocks $\{p_L\}\mid L\mid M\mid M'\mid R\mid\{p_R\}$ of sizes
+    $1,N_L,N_M,N_M,N_L,1$, and define
+    \begin{align}
+        H_M=\left(\sum_{\alpha=0}^{1}\ketbra{\alpha}{\alpha}^{(p_L)}
+        \otimes A_\alpha^{\otimes N_L}\right)
+        \otimes\left(\sum_{b=0}^{B-1}A_b^{\otimes(2N_M)}\right)
+        \otimes\left(\sum_{\beta=0}^{1}A_\beta^{\otimes N_L}
+        \otimes\ketbra{\beta}{\beta}^{(p_R)}\right).
+        \label{eq:ping_pong_core_mpo}
+    \end{align}
+    Then $H_M$ is positive semidefinite, has open-boundary matrix product
+    bond dimension at most $B$, and for $k\ge1$ has exact midpoint operator
+    Schmidt rank $\operatorname{OSR}_{[0,c_{\mathrm{core}})\mid
+        [c_{\mathrm{core}},L_{\mathrm{core}})}(H_M)=B$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:ping_pong_word_algebra,lem:operator_mpo_open_bond_and_operations}
+    Each summand of~(\ref{eq:ping_pong_core_mpo}) is a tensor product of
+    positive semidefinite single-site matrices, so $H_M\succeq0$. Every
+    internal cut separates at most two clock labels or $B$ bulk labels,
+    giving operator Schmidt rank at most $\max(2,B)=B$. Conversely, for
+    $k\ge1$, fixing all sites outside $M\cup M'$ to the $\ket{0}\!\bra{0}$
+    entry selects $\alpha=\beta=0$ with nonzero factor $5^{2N_L}$ and
+    restricts to $\sum_{b=0}^{B-1}A_b^{\otimes N_M}\otimes A_b^{\otimes N_M}$;
+    pairing with the length-one bulk word isolators of
+    Lemma~\ref{lem:ping_pong_word_algebra} gives an invertible $B\times B$
+    diagonal matrix, forcing midpoint rank at least $B$.
+\end{proof}
+
+\begin{lemma}[Core Ping-Pong midpoint cut-rank lower bound]
+    \label{lem:ping_pong_core_midpoint_lower_bound}
+    \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_aeval_pingPongCoreHam_ge}
+    \leanok
+    \uses{lem:ping_pong_word_algebra,lem:ping_pong_core_mpo}
+    Let $q\ge2$ and $B,j,s\in\N$, put $k=j+4s$, and let
+    $H_{\mathrm{core}}=H_M+h_L+h_R$, where $h_L,h_R$ place the rank-one
+    orthogonal projection $\ketbra{+}{+}$ (with
+    $\ket{+}=(\ket{0}+\ket{1})/\sqrt{2}$) on the endpoints $p_L$ and $p_R$
+    respectively. For every polynomial $P\in\C[X]$ of degree at most $k$
+    with leading coefficient $P_k\ne0$,
+    \begin{align}
+        \operatorname{OSR}_{[0,c_{\mathrm{core}})\mid
+        [c_{\mathrm{core}},L_{\mathrm{core}})}\bigl(P(H_{\mathrm{core}})\bigr)
+        \ge B^j\binom{j+1}{2s}.
+        \label{eq:ping_pong_core_lower_bound}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:ping_pong_word_algebra,lem:ping_pong_core_mpo}
+    Index left and right product test functionals by pairs $(w,A)$ with
+    $w\in\{0,\ldots,B-1\}^j$ and $A\subseteq\{0,\ldots,j\}$ of cardinality
+    $2s$. On the clock registers $L$ and $R$, isolate the parity words
+    encoding $A$ and $B'$; on $M$ and $M'$, isolate the bulk words $w$ and
+    $w'$; on $p_L$ and $p_R$, evaluate the $\bra{0}\cdot\ket{0}$ matrix
+    element. Every monomial of degree less than $k$ vanishes because $2s$
+    transitions on each side require at least $4s$ pin insertions in
+    addition to the $j$ applications of $H_M$. At degree $k$, the surviving
+    interleavings of $j$ copies of $H_M$, $2s$ copies of $h_L$, and $2s$
+    copies of $h_R$ with gap indicators matching $A$ and $B'$ number exactly
+    $2^{|A\cap B'|}$, yielding a block-diagonal pairing matrix whose $B^j$
+    diagonal blocks are nonzero scalar multiples of the invertible Gram
+    matrix~(\ref{eq:ping_pong_overlap_gram}). By
+    Lemma~\ref{lem:ping_pong_word_algebra}, the pairing matrix is injective,
+    bounding the operator Schmidt rank below by $B^j\binom{j+1}{2s}$.
+\end{proof}
+
+\begin{theorem}[Explicit exponential midpoint lower bounds on the full chain]
+    \label{thm:ping_pong_full_chain_explicit_bounds}
+    \lean{TNLean.MPS.AreaLaw.alvvCounterexample_valid,TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_aeval_alvvCounterexampleHam_bond_two_ge,TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_aeval_alvvCounterexampleHam_general_ge}
+    \leanok
+    \uses{lem:ping_pong_core_midpoint_lower_bound}
+    Fix integers $q\ge2$ and $\ell\ge1$. Embed $H_M$ on
+    $K=[2\ell,2\ell+L_{\mathrm{core}})$ inside a chain of length
+    $L=4\ell+L_{\mathrm{core}}$ with $a=0$ and
+    $b=2\ell+L_{\mathrm{core}}-1$, set $P_L=P_R=0$, place $h_L$ in the
+    last left-window term $W^L_{2\ell-1}$ and $h_R$ in the first right-window
+    term $W^R_0$, and set all remaining window terms to zero. Then every
+    window operator is a two-local orthogonal projection ($0\preceq W^L_r,
+        W^R_r\preceq I$), $P_M\succeq0$, and for the midpoint cut
+    $c=2\ell+c_{\mathrm{core}}$ and every polynomial $P\in\C[X]$ with
+    $\deg P\le k$ and $P_k\ne0$:
+    \begin{enumerate}
+        \item for $B=2$ and $k=12m$ (in particular for qutrits $q=3$),
+              \begin{align}
+                  \operatorname{OSR}_{[0,c)\mid[c,L)}\bigl(P(H)\bigr)
+                  \ge 2^{8m}\binom{8m+1}{2m}
+                  \ge 7168^m > 4096^m = 2^{12m};
+                  \label{eq:ping_pong_bond_two_gap}
+              \end{align}
+        \item for general $B\ge2$, $s=m$, $j=4B^2m$, and $k=(4B^2+4)m$
+              (in particular for $q=\max(3,B)$),
+              \begin{align}
+                  \operatorname{OSR}_{[0,c)\mid[c,L)}\bigl(P(H)\bigr)
+                  \ge B^j\binom{j}{2s}
+                  \ge 4^m B^k.
+                  \label{eq:ping_pong_general_gap}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:ping_pong_core_midpoint_lower_bound}
+    Because $H$ is the placement of $H_{\mathrm{core}}$ on $K$,
+    $P(H)$ is the placement of $P(H_{\mathrm{core}})$ on $K$, and restricting
+    configurations outside $K$ to the all-zero configuration realizes the
+    midpoint cut operator of $P(H_{\mathrm{core}})$ as a product submatrix of
+    the full-chain midpoint cut operator of $P(H)$. Applying
+    Lemma~\ref{lem:ping_pong_core_midpoint_lower_bound} together with the
+    supermultiplicative Vandermonde bound
+    $\binom{am}{cm}\ge\binom{a}{c}^m$ yields
+    $2^{8m}\binom{8m+1}{2m}\ge(2^8\cdot\binom{8}{2})^m=7168^m$ at $B=2$,
+    and $B^{4B^2m}\binom{4B^2m}{2m}\ge B^{4B^2m}(4B^4)^m=4^m B^{(4B^2+4)m}$
+    for every $B\ge2$ since $\binom{4B^2}{2}\ge 4B^4$.
+\end{proof}
+
+\begin{theorem}[Unconditional refutation of middle bond $B^k$ for every $B\ge2$]
+    \label{thm:not_alvv_prop57_middle_bond_pow_for_bond_ge_two}
+    \lean{TNLean.MPS.AreaLaw.not_alvv_prop57_middle_bond_pow_for_bond_ge_two}
+    \leanok
+    \uses{thm:ping_pong_full_chain_explicit_bounds,lem:ping_pong_core_mpo,lem:operator_mpo_open_bond_and_operations}
+    For every $B\ge2$, every local dimension $q\ge2$ (in particular $q=3$
+    at $B=2$ and $q=\max(3,B)$ in general), and every constant $C\in\N$,
+    there exist integers $k\ge1$, $\ell=\max(3,\lfloor\sqrt{k}\rfloor)$,
+    $a,b,L$ with $a+2\ell\le b$ and $b+2\ell\le L-1$, two-local orthogonal
+    projection windows $W^L_r,W^R_r$ ($0\preceq W^L_r,W^R_r\preceq I$), and a
+    positive semidefinite core operator $M$ on $K=[a+2\ell,b+1)$ of
+    open-boundary matrix product bond dimension at most $B$, such that with
+    $P_L=P_R=0$, $J=[a+\ell,b+\ell+1)$, and $H$ given
+    by~(\ref{eq:physical_polynomial_hamiltonian}), for every polynomial
+    $P\in\C[X]$ with $\deg P\le k$ and $P_k\ne0$ (in particular every
+    degree-$k$ Chebyshev polynomial), no decomposition
+    \begin{align}
+        P(H)=\left(\sum_{r=0}^{N-1}M_r\otimes W_r\right)^{\mathrm{phys}}
+        \label{eq:not_prop57_decomp}
+    \end{align}
+    in which every middle factor $W_r$ has open-boundary bond dimension at
+    most $B^k$ on $J$ can satisfy
+    \begin{align}
+        N\le\Bigl((qk)^{C(\ell+\lfloor k/\ell\rfloor)}\Bigr)^2.
+        \label{eq:not_prop57_count}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:ping_pong_full_chain_explicit_bounds,lem:ping_pong_core_mpo,lem:operator_mpo_open_bond_and_operations}
+    Set $A=4B^2+4$, $t=4CA(qA+2)+4$, $m=2^{2t}$, $k=Am$, and
+    $\ell=\max(3,\lfloor\sqrt{k}\rfloor)$, and take the full-chain Ping-Pong
+    instance of Theorem~\ref{thm:ping_pong_full_chain_explicit_bounds}.
+    Given any decomposition~(\ref{eq:not_prop57_decomp}) with middle bond at
+    most $B^k$, fixing the exterior configuration on $J^c$ to all zeros turns
+    the right-hand side into an $N$-term linear combination of operators on
+    $J$ whose internal midpoint operator Schmidt rank is at most $B^k$, so
+    the sliced operator has midpoint rank at most $N B^k$. Restricting
+    further to $K\subseteq J$ recovers the core midpoint cut operator of
+    $P(H_{\mathrm{core}})$, so
+    Theorem~\ref{thm:ping_pong_full_chain_explicit_bounds} gives
+    $4^m B^k \le N B^k$, hence $N\ge 4^m$. On the other hand,
+    $2^t\le\ell\le A\cdot 2^t$ and $\lfloor k/\ell\rfloor\le A\cdot 2^t$, so
+    $((qk)^{C(\ell+\lfloor k/\ell\rfloor)})^2
+        \le 2^{(qA+2t)(4CA\cdot 2^t)} < 2^{2m} = 4^m$ since $t^2 < 2\cdot 2^t$
+    for all $t\ge4$, contradicting~(\ref{eq:not_prop57_count}).
 \end{proof}
