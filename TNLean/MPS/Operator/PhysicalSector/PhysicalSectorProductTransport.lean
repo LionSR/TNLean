@@ -37,10 +37,15 @@ the commuting form `MPOTensor.CommutingForm`.
   Appendix C.2, Proposition C.8, lines 1571--1593
 
 **Scope restriction (given physical-sector factorization):** Proposition `3to4` assumes SAL
-(arXiv:1606.00608, Appendix C.2, Proposition C.8, lines 1571--1593); positivity of the
-neighboring operators is obtained in the preceding Lemma `propSN`, lines 1441--1450. The present
-declaration instead takes both the physical-sector factorization and this positivity as
-hypotheses. The source-faithful implication is `MPOTensor.nonempty_commutingForm_of_isSAL`; see
+(arXiv:1606.00608, Appendix C.2, Proposition C.8, lines 1571--1593), and positivity of the
+neighboring operators is obtained in the preceding Lemma `propSN` (lines 1441--1450). The
+source-faithful implication is `MPOTensor.nonempty_commutingForm_of_isSAL`; here
+`mpo_eq_product_physicalBond_of_three_le`, `mpo_eq_product_physicalBond`, and
+`exists_positive_scalar_mpo_eq_product_physicalBond` record only the conditional product and
+scalar identities from a given `PhysicalSectorFactorization K` (without a positivity hypothesis),
+while `commutingForm` additionally takes positivity of the neighboring operators as a hypothesis.
+Applies to `mpo_eq_product_physicalBond_of_three_le`, `mpo_eq_product_physicalBond`,
+`exists_positive_scalar_mpo_eq_product_physicalBond`, `commutingForm`. Documented in
 `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 -/
 

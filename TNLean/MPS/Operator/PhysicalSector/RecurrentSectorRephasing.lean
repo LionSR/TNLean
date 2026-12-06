@@ -36,7 +36,9 @@ positivity alone is insufficient.
 **Scope restriction (recurrent nonzero support):** Recurrence is not a hypothesis of
 arXiv:1606.00608, Appendix C.2, Lemma C.4 or Proposition C.8, lines 1406--1450 and 1571--1593.
 This additional hypothesis and its possible elimination are recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. Applies to
+`exists_vertexPhase_smul_posSemidef`, `exists_rephased_inverseMapPhysicalSectorFactorization`,
+`nonempty_commutingForm_of_recurrentSupport`.
 -/
 
 open scoped Matrix ComplexOrder BigOperators

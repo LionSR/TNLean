@@ -105,9 +105,9 @@ available in this formalization.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Section 4.5 and Appendix C.3--C.4
 * [Wolf12] Wolf, *Quantum Channels & Operations*, Theorem 6.12
 
-**Scope restriction (blocked bases):** As for `BlockedStructureChiFamily`, this is the
-length-dependent blocked-basis analogue of the paper's uniform BNT-label chi witness. The source
-comparison and elimination plan are recorded in
+**Scope restriction (blocked bases):** These declarations provide the length-dependent
+blocked-basis analogues of the paper's uniform BNT-label chi family, trace-power predicate, and
+positive chi witness. The source comparison and elimination plan are recorded in
 `docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`, Section "BNT-label coefficient objects and
 remaining elimination plan". Applies to `BlockedStructureChiFamily`,
 `HasBlockedStructureChiTracePowerForm`, `PositiveBlockedStructureChiTracePowerForm`.
