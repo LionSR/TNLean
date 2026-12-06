@@ -36,16 +36,16 @@ the commuting form `MPOTensor.CommutingForm`.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, Proposition C.8, lines 1571--1593
 
-**Scope restriction (given physical-sector factorization):** Proposition `3to4` assumes SAL
-(arXiv:1606.00608, Appendix C.2, Proposition C.8, lines 1571--1593), and positivity of the
-neighboring operators is obtained in the preceding Lemma `propSN` (lines 1441--1450). The
-source-faithful implication is `MPOTensor.nonempty_commutingForm_of_isSAL`; here
-`mpo_eq_product_physicalBond_of_three_le`, `mpo_eq_product_physicalBond`, and
-`exists_positive_scalar_mpo_eq_product_physicalBond` record only the conditional product and
-scalar identities from a given `PhysicalSectorFactorization K` (without a positivity hypothesis),
-while `commutingForm` additionally takes positivity of the neighboring operators as a hypothesis.
-Applies to `mpo_eq_product_physicalBond_of_three_le`, `mpo_eq_product_physicalBond`,
-`exists_positive_scalar_mpo_eq_product_physicalBond`, `commutingForm`. Documented in
+**Scope restriction (given physical-sector factorization):** Applies to
+`mpo_eq_product_physicalBond_of_three_le`, `mpo_eq_product_physicalBond`,
+`exists_positive_scalar_mpo_eq_product_physicalBond`, and `commutingForm`. Proposition `3to4`
+assumes SAL (arXiv:1606.00608, Appendix C.2, Proposition C.8, lines 1571--1593), with
+positivity of the neighboring operators obtained in the preceding Lemma `propSN`, lines
+1441--1450. Here the first three declarations take `PhysicalSectorFactorization K` as a
+hypothesis (recording only the conditional product or scalar identity, without a positivity
+hypothesis), while `commutingForm` takes both `PhysicalSectorFactorization K` and positivity of
+the neighboring operators as hypotheses. The source-faithful implication is
+`MPOTensor.nonempty_commutingForm_of_isSAL`; see
 `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 -/
 

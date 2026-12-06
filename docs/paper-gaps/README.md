@@ -2362,25 +2362,22 @@ Tracked in [#9847](https://github.com/LionSR/TNLean/issues/9847).
   A nonzero bond-one approximation to a maximally entangled prefix disproves
   the printed bound at error greater than one. For error below one, a
   pure-state overlap and spectral-mass argument recovers the coefficient
-  one-half. The qualitative obstruction is formalized in
-  `TNLean/MPS/AreaLaw/EntropyScaling/VonNeumannObstruction.lean`.
+  one-half. The qualitative obstruction survives; its Lean proof remains open.
 
 - [`swvc08_renyi_bond_dimension_sign.tex`](swvc08_renyi_bond_dimension_sign.tex)
   (false source, resolved) corrects the sign of the error term in the
   bond-dimension lower bound of Schuch, Wolf, Verstraete and Cirac
   (arXiv:0705.0292v2). A flat Schmidt spectrum disproves the printed plus
   sign; the corrected minus sign preserves the obstruction from
-  super-logarithmic entropy growth, now formalized in
-  `TNLean/MPS/AreaLaw/EntropyScaling/RenyiObstruction.lean` (closing #9857).
+  super-logarithmic entropy growth. The Lean development remains open in #9857.
 
 - [`swvc08_interior_block_bond_rank.tex`](swvc08_interior_block_bond_rank.tex)
   (false source, resolved) distinguishes a boundary block, of rank at most
   `D`, from an interior contiguous block, of rank at most `D²`. Two Bell
   pairs on four sites attain the latter bound and disprove the printed
   `log D` entropy bound even at zero approximation error. Replacing it by
-  `2 log D` preserves the asymptotic obstruction, now formalized for
-  contiguous blocks in `TNLean/MPS/AreaLaw/EntropyScaling/VonNeumannObstruction.lean`
-  and `TNLean/MPS/AreaLaw/EntropyScaling/RenyiObstruction.lean` (closing #9857).
+  `2 log D` preserves the asymptotic obstruction; the full Lean result
+  remains open in #9857.
 
 - [`swvc08_truncation_squared_norm.tex`](swvc08_truncation_squared_norm.tex)
   (false source, resolved) records the missing square in the displayed truncation
