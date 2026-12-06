@@ -37,11 +37,11 @@ and stabilizes raw source ranks across nonminimal compositions `mulTensor U₁ U
 
 ## Main definitions
 
-* `MPOTensor.concat3`: three-factor open contraction `A_L(i_L, j_L) * B(i_M, j_M) * A_R(i_R, j_R)`.
+* `MPOTensor.concat₃`: three-factor open contraction `A_L(i_L, j_L) * B(i_M, j_M) * A_R(i_R, j_R)`.
 
 ## Main results
 
-* `MPOTensor.rightRank_concat3_le`, `MPOTensor.leftRank_concat3_le`:
+* `MPOTensor.rightRank_concat₃_le`, `MPOTensor.leftRank_concat₃_le`:
   universal three-factor concatenation source-rank bounds.
 * `MPOTensor.IsMPU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le`,
   `MPOTensor.IsMPU.sourceRanks_blockOp_pow_four_eq_canonicalFormII`:
@@ -82,18 +82,18 @@ middle square tensor `B`, and a right rectangular tensor `AR`:
 $$
   T((i_L, i_M, i_R), (j_L, j_M, j_R)) = A_L(i_L, j_L)\, B(i_M, j_M)\, A_R(i_R, j_R).
 $$ -/
-def concat3 (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
+def concat₃ (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     (B : MPTensor (αM × αM) (Fin E))
     (AR : αR × αR → Matrix (Fin E) (Fin D) ℂ) :
     MPTensor ((αL × αM × αR) × (αL × αM × αR)) (Fin D) :=
   fun ((iL, iM, iR), (jL, jM, jR)) => AL (iL, jL) * B (iM, jM) * AR (iR, jR)
 
-/-- Entrywise expansion of `concat3`. -/
-@[simp] theorem concat3_apply (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
+/-- Entrywise expansion of `concat₃`. -/
+@[simp] theorem concat₃_apply (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     (B : MPTensor (αM × αM) (Fin E))
     (AR : αR × αR → Matrix (Fin E) (Fin D) ℂ)
     (iL jL : αL) (iM jM : αM) (iR jR : αR) :
-    concat3 AL B AR ((iL, iM, iR), (jL, jM, jR)) =
+    concat₃ AL B AR ((iL, iM, iR), (jL, jM, jR)) =
       AL (iL, jL) * B (iM, jM) * AR (iR, jR) := rfl
 
 private lemma sourceCutSVD_factor_apply
@@ -105,7 +105,7 @@ private lemma sourceCutSVD_factor_apply
   simpa only [Matrix.mul_apply] using (congrArg (fun A => A row col) hfactor).symm
 
 /-- The left factor for the first source cut of a three-factor concatenation. -/
-private noncomputable def concat3RightLeft [Fintype αM] [DecidableEq αL] [DecidableEq αM]
+private noncomputable def concat₃RightLeft [Fintype αM] [DecidableEq αL] [DecidableEq αM]
     (B : MPTensor (αM × αM) (Fin E))
     (AR : αR × αR → Matrix (Fin E) (Fin D) ℂ) :
     Matrix ((αL × αM × αR) × Fin D) ((αL × αR) × Fin r[B]) ℂ :=
@@ -115,7 +115,7 @@ private noncomputable def concat3RightLeft [Fintype αM] [DecidableEq αL] [Deci
     else 0
 
 /-- The right factor for the first source cut of a three-factor concatenation. -/
-private noncomputable def concat3RightRight [Fintype αM] [DecidableEq αM] [DecidableEq αR]
+private noncomputable def concat₃RightRight [Fintype αM] [DecidableEq αM] [DecidableEq αR]
     (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     (B : MPTensor (αM × αM) (Fin E)) :
     Matrix ((αL × αR) × Fin r[B]) (Fin D × (αL × αM × αR)) ℂ :=
@@ -125,22 +125,22 @@ private noncomputable def concat3RightRight [Fintype αM] [DecidableEq αM] [Dec
         AL (iL', jL) a γ * ((sourceSVD₁ B).diagonal * (sourceSVD₁ B).U) q (γ, jM)
     else 0
 
-private theorem sourceCutM₁_concat3_factorization
+private theorem sourceCutM₁_concat₃_factorization
     [Fintype αL] [Fintype αM] [Fintype αR]
     [DecidableEq αL] [DecidableEq αM] [DecidableEq αR]
     (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     (B : MPTensor (αM × αM) (Fin E))
     (AR : αR × αR → Matrix (Fin E) (Fin D) ℂ) :
-    sourceCutM₁ (concat3 AL B AR) =
-      concat3RightLeft B AR * concat3RightRight AL B := by
+    sourceCutM₁ (concat₃ AL B AR) =
+      concat₃RightLeft B AR * concat₃RightRight AL B := by
   let S := sourceSVD₁ B
   ext ⟨⟨iL, iM, iR⟩, b⟩ ⟨a, ⟨jL, jM, jR⟩⟩
   symm
   change (∑ p : (αL × αR) × Fin r[B],
-      concat3RightLeft B AR ((iL, iM, iR), b) p *
-        concat3RightRight AL B p (a, (jL, jM, jR))) =
+      concat₃RightLeft B AR ((iL, iM, iR), b) p *
+        concat₃RightRight AL B p (a, (jL, jM, jR))) =
     (AL (iL, jL) * B (iM, jM) * AR (iR, jR)) a b
-  simp only [concat3RightLeft, concat3RightRight]
+  simp only [concat₃RightLeft, concat₃RightRight]
   rw [Fintype.sum_prod_type, Fintype.sum_prod_type, Fintype.sum_eq_single iL]
   · rw [Fintype.sum_eq_single jR]
     · simp only [ite_true]
@@ -179,41 +179,41 @@ private theorem sourceCutM₁_concat3_factorization
 
 /-- **Universal three-factor right source-rank bound.** For arbitrary rectangular
 boundary tensors `AL` and `AR` and an arbitrary middle tensor `B`, the right
-source-cut rank of `concat3 AL B AR` is at most `|αL| * |αR| * r[B]`.
+source-cut rank of `concat₃ AL B AR` is at most `|αL| * |αR| * r[B]`.
 No unitarity, simplicity, or canonical-form hypothesis is assumed. -/
-theorem rightRank_concat3_le [Fintype αL] [Fintype αM] [Fintype αR]
+theorem rightRank_concat₃_le [Fintype αL] [Fintype αM] [Fintype αR]
     (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     (B : MPTensor (αM × αM) (Fin E))
     (AR : αR × αR → Matrix (Fin E) (Fin D) ℂ) :
-    r[concat3 AL B AR] ≤ Fintype.card αL * Fintype.card αR * r[B] := by
+    r[concat₃ AL B AR] ≤ Fintype.card αL * Fintype.card αR * r[B] := by
   classical
-  rw [rightRank, sourceCutM₁_concat3_factorization]
+  rw [rightRank, sourceCutM₁_concat₃_factorization]
   exact (Matrix.rank_mul_le_left _ _).trans
-    ((Matrix.rank_le_card_width (concat3RightLeft B AR)).trans_eq (by simp))
+    ((Matrix.rank_le_card_width (concat₃RightLeft B AR)).trans_eq (by simp))
 
 /-- **Universal three-factor left source-rank bound.** For arbitrary rectangular
 boundary tensors `AL` and `AR` and an arbitrary middle tensor `B`, the left
-source-cut rank of `concat3 AL B AR` is at most `|αL| * |αR| * ℓ[B]`.
+source-cut rank of `concat₃ AL B AR` is at most `|αL| * |αR| * ℓ[B]`.
 No unitarity, simplicity, or canonical-form hypothesis is assumed. -/
-theorem leftRank_concat3_le [Fintype αL] [Fintype αM] [Fintype αR]
+theorem leftRank_concat₃_le [Fintype αL] [Fintype αM] [Fintype αR]
     (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     (B : MPTensor (αM × αM) (Fin E))
     (AR : αR × αR → Matrix (Fin E) (Fin D) ℂ) :
-    ℓ[concat3 AL B AR] ≤ Fintype.card αL * Fintype.card αR * ℓ[B] := by
+    ℓ[concat₃ AL B AR] ≤ Fintype.card αL * Fintype.card αR * ℓ[B] := by
   let AL' : αL × αL → Matrix (Fin D) (Fin E) ℂ := fun (i, j) => (AL (j, i)).map star
   let AR' : αR × αR → Matrix (Fin E) (Fin D) ℂ := fun (i, j) => (AR (j, i)).map star
-  have hAdj : physicalAdjointTensor (concat3 AL B AR) =
-      concat3 AL' (physicalAdjointTensor B) AR' := by
+  have hAdj : physicalAdjointTensor (concat₃ AL B AR) =
+      concat₃ AL' (physicalAdjointTensor B) AR' := by
     ext ⟨⟨iL, iM, iR⟩, ⟨jL, jM, jR⟩⟩ a b
-    simp only [physicalAdjointTensor_apply, concat3_apply, AL', AR', Matrix.mul_apply,
+    simp only [physicalAdjointTensor_apply, concat₃_apply, AL', AR', Matrix.mul_apply,
       Matrix.map_apply, star_sum, star_mul']
   calc
-    ℓ[concat3 AL B AR]
-      = r[physicalAdjointTensor (concat3 AL B AR)] :=
+    ℓ[concat₃ AL B AR]
+      = r[physicalAdjointTensor (concat₃ AL B AR)] :=
           (rightRank_physicalAdjointTensor _).symm
-    _ = r[concat3 AL' (physicalAdjointTensor B) AR'] := by rw [hAdj]
+    _ = r[concat₃ AL' (physicalAdjointTensor B) AR'] := by rw [hAdj]
     _ ≤ Fintype.card αL * Fintype.card αR * r[physicalAdjointTensor B] :=
-          rightRank_concat3_le AL' (physicalAdjointTensor B) AR'
+          rightRank_concat₃_le AL' (physicalAdjointTensor B) AR'
     _ = Fintype.card αL * Fintype.card αR * ℓ[B] := by
           rw [rightRank_physicalAdjointTensor]
 
@@ -262,10 +262,10 @@ omit [Fintype α] [DecidableEq α] in
 private theorem reindexPhysical_threeWaySplitEquiv_blockOp
     (U : MPTensor (α × α) (Fin D)) {m kM k : ℕ} (h : m + kM + m = k) :
     MPOTensor.reindexPhysical (threeWaySplitEquiv α h) (U.blockOp k) =
-      concat3 (U.blockOp m) (U.blockOp kM) (U.blockOp m) := by
+      concat₃ (U.blockOp m) (U.blockOp kM) (U.blockOp m) := by
   subst h
   funext ⟨⟨iL, iM, iR⟩, ⟨jL, jM, jR⟩⟩
-  simp only [MPOTensor.reindexPhysical, concat3_apply, threeWaySplitEquiv, Equiv.coe_fn_mk,
+  simp only [MPOTensor.reindexPhysical, concat₃_apply, threeWaySplitEquiv, Equiv.coe_fn_mk,
     Fin.cast_refl, id_eq, blockOp_apply_eq_evalWord, List.ofFn_fin_append]
   rw [evalWord_append U
       (List.ofFn iL ++ List.ofFn iM) (List.ofFn jL ++ List.ofFn jM)
@@ -379,10 +379,10 @@ theorem IsMPU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le [Nonempty α
   -- Express `U.blockOp k` as a three-factor concatenation with `T (U.blockOp kM) T` in the middle.
   have hFactor :
       MPOTensor.reindexPhysical (threeWaySplitEquiv α hsplit) (U.blockOp k) =
-        concat3 (U.blockOp m) (MPOTensor.virtualSandwich T (U.blockOp kM) T) (U.blockOp m) := by
+        concat₃ (U.blockOp m) (MPOTensor.virtualSandwich T (U.blockOp kM) T) (U.blockOp m) := by
     rw [reindexPhysical_threeWaySplitEquiv_blockOp U hsplit]
     funext ⟨⟨iL, iM, iR⟩, ⟨jL, jM, jR⟩⟩
-    simp only [concat3_apply, virtualSandwich_apply]
+    simp only [concat₃_apply, virtualSandwich_apply]
     calc
       U.blockOp m (iL, jL) * U.blockOp kM (iM, jM) * U.blockOp m (iR, jR)
         = (U.blockOp m (iL, jL) * P) * (Q * U.blockOp kM (iM, jM) * P) *
@@ -428,11 +428,11 @@ theorem IsMPU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le [Nonempty α
       r[U.blockOp k]
         = r[MPOTensor.reindexPhysical (threeWaySplitEquiv α hsplit) (U.blockOp k)] :=
             (rightRank_reindexPhysical _ _).symm
-      _ = r[concat3 (U.blockOp m) (MPOTensor.virtualSandwich T (U.blockOp kM) T) (U.blockOp m)] :=
+      _ = r[concat₃ (U.blockOp m) (MPOTensor.virtualSandwich T (U.blockOp kM) T) (U.blockOp m)] :=
             by rw [hFactor]
       _ ≤ Fintype.card (Fin m → α) * Fintype.card (Fin m → α) *
             r[MPOTensor.virtualSandwich T (U.blockOp kM) T] :=
-            rightRank_concat3_le _ _ _
+            rightRank_concat₃_le _ _ _
       _ = Fintype.card α ^ (k - kM) * r[V.blockOp kM] := by rw [hcard, hrMid]
       _ = r[V.blockOp k] := hrVgrow.symm
   have hℓ_le : ℓ[U.blockOp k] ≤ ℓ[V.blockOp k] := by
@@ -440,11 +440,11 @@ theorem IsMPU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le [Nonempty α
       ℓ[U.blockOp k]
         = ℓ[MPOTensor.reindexPhysical (threeWaySplitEquiv α hsplit) (U.blockOp k)] :=
             (leftRank_reindexPhysical _ _).symm
-      _ = ℓ[concat3 (U.blockOp m) (MPOTensor.virtualSandwich T (U.blockOp kM) T) (U.blockOp m)] :=
+      _ = ℓ[concat₃ (U.blockOp m) (MPOTensor.virtualSandwich T (U.blockOp kM) T) (U.blockOp m)] :=
             by rw [hFactor]
       _ ≤ Fintype.card (Fin m → α) * Fintype.card (Fin m → α) *
             ℓ[MPOTensor.virtualSandwich T (U.blockOp kM) T] :=
-            leftRank_concat3_le _ _ _
+            leftRank_concat₃_le _ _ _
       _ = Fintype.card α ^ (k - kM) * ℓ[V.blockOp kM] := by rw [hcard, hℓMid]
       _ = ℓ[V.blockOp k] := hℓVgrow.symm
   -- Lower bounds from the factor-free sandwich `L (U.blockOp k) R`.
