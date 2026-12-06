@@ -7,7 +7,7 @@
 \input{./command}
 \title{Matrix Product Operator Symmetric States:\newline Formalized Layers and Remaining Scope}
 \author{}
-\date{2026-12-02}
+\date{2026-12-06}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -667,10 +667,92 @@ equivalence via the identity embedding.\footnote{
     \leanid{MPSTensor.MPOSymmetry.group_injective_mpo_pointwiseExactMPS_phase_classification_H2π_iff},
     and \leanid{MPSTensor.MPOSymmetry.group_injective_mpo_commonSpace_pointwiseExactMPS_phase_classification_iff},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/GroupMPOPointwisePhaseClassification}.}
+
+For general finite fusion-category symmetries with arbitrary fusion
+multiplicities $N_{ab}^c\in\mathbb N$ and arbitrary single-block action
+multiplicities $m_a\in\mathbb N$, the varying-bond, non-differentiable,
+non-continuous-tensor pointwise-normal framework is now formalized in four
+layers~\cite{GarreRubio2023MPOSym,Schuch2011Phases}:
+\begin{enumerate}
+    \item \emph{Spectral basis stability and multiplicity propagation.}
+          Along any uniformly gapped MPO-symmetric nearest-neighbour path whose
+          unique periodic ground lines ($N\ge 2$) are spanned pointwise by
+          normal tensors of uniformly bounded bond dimension carrying exact
+          biorthogonal single-block action decompositions, the uniform transfer
+          bound $q<1$ holds, periodic MPO eigenvalues on normal endpoints are
+          automatically nonnegative integers and propagate to all
+          $\gamma\in[0,1]$ and all $N\ge 1$, and the single-block action
+          multiplicities $m_a$ are automatically constant along $[0,1]$.
+          For converging sequences of unital normal tensors whose stationary
+          support compression is gauge-phase equivalent to a target normal
+          tensor, semisimple fixed-point basis perturbation produces
+          $\prod_a\mathrm{GL}_{m_a}(\mathbb C)$-regauged action $L$-symbols
+          converging entrywise to those of the target.
+    \item \emph{Unconditional orbit-space path continuity and local-rigidity
+          invariance.} Every general fusion pointwise-normal ground path
+          unconditionally induces a continuous path
+          $[0,1]\to\mathcal L(N,m)/\prod_a\mathrm{GL}_{m_a}(\mathbb C)$ into
+          the quotient orbit space connecting the endpoint gauge classes
+          (proved via regauged-subsequence convergence at every $t_0\in[0,1]$).
+          Whenever a $\mathrm{GL}$-invariant locus
+          $S\subseteq\mathcal L(N,m)$ containing the realized single-block
+          $L$-symbols satisfies local orbit openness (local Ocneanu rigidity;
+          in particular whenever $S$ is covered by finitely many orbits closed
+          in $S$), connectedness of $[0,1]$ upgrades orbit continuity to exact
+          action-multiplicity gauge equivalence between the endpoints.
+    \item \emph{General fusion embeddings and unified phase equivalence.}
+          Isometric fusion-compatible endpoint embeddings
+          $(A_0,O_0,W^{F_0})\hookrightarrow(O,W^F)$ preserve single-block
+          action $L$-symbols verbatim without injectivity, specialize to left
+          and right embeddings into the arbitrary-alphabet mixed operator
+          family, and upgrade the three-stage canonical parent path for
+          arbitrary $N_{ab}^c$ and $m_a$ to a general fusion pointwise-normal
+          ground path of bond bound $D_0+D_1$. Under the resulting unified
+          pointwise exact-MPS phase relation, necessity gives unconditional
+          equality $m_0=m_1$, an unconditional continuous quotient-orbit path,
+          and exact action-multiplicity gauge equivalence under local orbit
+          openness; sufficiency constructs a witness from equal raw
+          $L$-matrices under union adjoint closure (arbitrary $N_{ab}^c,m_a$)
+          or from action-multiplicity gauge equivalence under scalar physical
+          Gram and normal periodic-adjoint endpoint operators (arbitrary
+          $N_{ab}^c$, $m_a=1$).
+\end{enumerate}%
+\footnote{
+    \leanid{MPSTensor.MPOSymmetry.mpo_mulVec_mpv_eq_nat_smul_of_forall_ge_two},
+    \leanid{MPSTensor.MPOSymmetry.mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_mul},
+    \leanid{MPSTensor.MPOSymmetry.exists_nat_eq_of_mpo_mulVec_mpv_eq_smul_ge_two},
+    \leanid{MPSTensor.MPOSymmetry.tendsto_regauged_fixedBasis_of_semisimpleEigenvalue_one},
+    \leanid{MPSTensor.MPOSymmetry.SingleBlockLSymbols},
+    \leanid{MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv},
+    and \leanid{MPSTensor.MPOSymmetry.exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwiseSpectralBasis};
+    \leanid{MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_of_isNormal_exact_decompositions}
+    and \leanid{MPSTensor.MPOSymmetry.eventually_exists_regauged_actionLMatrix_tendsto_of_tendsto_unital},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwiseSequenceStability};
+    \leanid{MPSTensor.MPOSymmetry.FusionMPOSymmetricGappedPath},
+    \leanid{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath},
+    \leanid{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionMultiplicity_eq_of_zero},
+    \leanid{MPSTensor.MPOSymmetry.SingleBlockLSymbolOrbit},
+    \leanid{MPSTensor.MPOSymmetry.LocallyRigidSingleBlockLSymbols},
+    \leanid{MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_of_finite_closed_orbits},
+    \leanid{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_continuous_orbit_path},
+    and \leanid{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_endpoints_of_locallyRigid},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseInvariance};
+    \leanid{MPSTensor.MPOSymmetry.FusionEndpointEmbedding},
+    \leanid{MPSTensor.MPOSymmetry.FusionEndpointEmbedding.exists_exact_action_lMatrix_eq},
+    \leanid{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise},
+    \leanid{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase},
+    \leanid{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase.actionMultiplicity_eq},
+    \leanid{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase.exists_continuous_orbit_path},
+    \leanid{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_embedded_endpoints_of_locallyRigid},
+    \leanid{MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhase_of_union_adjoint},
+    and \leanid{MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhase_of_scalarGram},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseClassification}.}
 The unrestricted source-faithful symmetric path for non-scalar physical Gram
-matrices, non-group fusion-category varying-bond necessity, and beyond-MPS
-gapped Hamiltonian necessity (dropping pointwise bounded-bond exact-MPS ground
-lines) remain open.
+matrices, general fusion-category Ocneanu rigidity (upgrading local orbit
+openness on coupled-pentagon loci to unconditional gauge equivalence without
+extra rigidity hypotheses), and beyond-MPS gapped Hamiltonian necessity
+(dropping pointwise bounded-bond exact-MPS ground lines) remain open.
 
 For the block-injective construction for degenerate ground spaces
 (lines 1695 onwards), the exact action and fusion of the common operators,
@@ -715,6 +797,8 @@ nonunital enlarged weak-Hopf realizations
 (\path{docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex}), gauge-equivalent
 scoped injective phase classification, unified two-way finite-group
 pointwise-normal exact-MPS phase classification~(\ref{eq:glm23_group_pointwise_iff}),
+general fusion-category varying-bond pointwise-normal multiplicity invariance,
+orbit-space path continuity, and local-rigidity gauge invariance,
 and scoped block-injective phase classification provide the formalized core of
 Sections~2--5. Keep the already proved scalar group and fusion-ring results as
 separate reusable inputs.
@@ -723,11 +807,11 @@ The remaining open obligations concern non-scalar physical Gram obstructions to
 mixed-path adjoint closure and weak-Hopf realization
 (\path{docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex},
 \path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}),
-varying-bond phase necessity for non-group fusion categories, beyond-MPS gapped
+general fusion-category Ocneanu rigidity (discharging local orbit openness on
+coupled-pentagon loci for arbitrary fusion categories), beyond-MPS gapped
 Hamiltonian necessity without pointwise bounded-bond exact-MPS ground lines,
-general fusion-category Ocneanu rigidity, and remaining exact examples and
-completeness claims in Section~6. Each retains its own source hypotheses and
-correction notes.
+and remaining exact examples and completeness claims in Section~6. Each retains
+its own source hypotheses and correction notes.
 
 \bibliographystyle{alpha}
 \bibliography{references}

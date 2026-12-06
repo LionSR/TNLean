@@ -21,10 +21,15 @@ Theorem~\ref{thm:mpo_cap_exact_group_symbols} identifies the exact fusion and
 action coefficients with the boundary-dressed associator and permuted-block
 $L$-symbols,
 Theorem~\ref{thm:mpo_cap_block_injective_phase_classification} gives the scoped
-block-injective phase classification for degenerate ground spaces, and
+block-injective phase classification for degenerate ground spaces,
 Theorem~\ref{thm:mpo_cap_group_pointwise_classification} unifies varying-bond
 pointwise-normal exact-MPS necessity with the arbitrary-alphabet mixed-path
-construction into a two-way finite-group phase classification.
+construction into a two-way finite-group phase classification, and
+Theorems~\ref{thm:mpo_cap_fusion_pointwise_invariance}
+and~\ref{thm:mpo_cap_fusion_pointwise_classification} extend varying-bond
+pointwise-normal phase invariance, quotient-orbit continuity, local-rigidity
+gauge equivalence, and constructive path sufficiency to general finite
+fusion-category symmetries with arbitrary fusion and action multiplicities.
 
 \section{Symmetric attachment of canonical endpoint parents}
 \label{sec:mpo_cap_endpoint_attachment}
@@ -1181,4 +1186,538 @@ in~\cite{gap:glm23_mpo_symmetric_mps_scope,gap:fbc25_controlled_z_split_index_cl
     Definition~\ref{def:mpo_cap_endpoint_fusion_embedding} with $E_0=E_1=\Id_{d_0}$
     embed any direct path on $\C^{d_0}$ into
     Definition~\ref{def:mpo_cap_group_pointwise_phase}.
+\end{proof}
+
+\section{Pointwise exact-MPS phase invariance for general fusion symmetries}
+\label{sec:mpo_cap_fusion_pointwise_invariance}
+
+In this section we remove the finite-group and multiplicity-one restrictions of
+Section~\ref{sec:mpo_cap_group_pointwise_classification} and extend
+varying-bond, non-differentiable, non-continuous-tensor pointwise-normal
+exact-MPS phase invariance to arbitrary finite fusion-category symmetries with
+arbitrary fusion multiplicities $N^c_{ab}\in\N$ and arbitrary single-block
+action multiplicities $m_a\in\N$~\cite[Section~5]{GarreRubio2023MPOSym}~\cite[Section~II.F.2]{Schuch2011Phases}.
+Throughout, $\{O_a\}_{a=0}^{r-1}$ denotes a finite family of matrix product
+operators on $\C^d$ of positive bond dimensions $\chi_a>0$ with exact
+biorthogonal fusion maps $(V^F_{ab,c,\mu},W^F_{ab,c,\mu})$ of multiplicities
+$N^c_{ab}$.
+
+\begin{lemma}[All-length eigenvalue propagation and integrality]
+    \label{lem:mpo_cap_fusion_eigenvalue_multiplicity}
+    \lean{MPSTensor.MPOSymmetry.mpo_mulVec_mpv_eq_nat_smul_of_forall_ge_two,
+        MPSTensor.MPOSymmetry.mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_mul,
+        MPSTensor.MPOSymmetry.exists_nat_eq_of_mpo_mulVec_mpv_eq_smul_ge_two}
+    \leanok
+    \uses{def:mixed_transfer_rect}
+    Let $O$ be a matrix product operator on $\C^d$ of bond dimension $\chi$, and
+    let $A$ be a matrix product tensor on $\C^d$ of bond dimension $D$.
+    \begin{enumerate}
+        \item If $O^{(N)}\ket{V^{(N)}(A)}=m\ket{V^{(N)}(A)}$ for a nonnegative
+              integer $m\in\N$ and all ring lengths $N\ge 2$, then the same
+              eigenvalue equation holds for all $N\ge 1$.
+        \item If $O\cdot A$ admits an exact biorthogonal decomposition into $m$
+              copies of $A$, then the algebraic multiplicity of eigenvalue $1$
+              for the mixed transfer operator $\E_{O\cdot A,A}$ equals $m$
+              times the algebraic multiplicity of eigenvalue $1$ for $\E_A$.
+        \item If $\chi>0$, $D>0$, the algebraic multiplicity of eigenvalue $1$
+              for $\E_A$ is $1$, and
+              $O^{(N)}\ket{V^{(N)}(A)}=c\ket{V^{(N)}(A)}$ for some $c\in\C$ and
+              all $N\ge 2$, then $c\in\N$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mixed_transfer_rect}
+    For~(1), expanding $O^{(N)}\ket{V^{(N)}(A)}=\ket{V^{(N)}(O\cdot A)}$ gives
+    $\Tr(\E_{O\cdot A,A}^N)=m\Tr(\E_A^N)$ for every $N\ge 2$ after taking the
+    inner product against $\ket{V^{(N)}(A)}$ (or directly comparing power sums
+    of eigenvalues). By the Newton--Girard power-sum uniqueness on nonzero
+    eigenvalues, the multiset of nonzero eigenvalues of $\E_{O\cdot A,A}$
+    coincides with $m$ copies of that of $\E_A$, whence
+    $\Tr(\E_{O\cdot A,A})=m\Tr(\E_A)$ and $N=1$ follows. For~(2), conjugating
+    $\E_{O\cdot A,A}$ by the biorthogonal action maps splits the mixed transfer
+    space into $m$ invariant blocks isomorphic to $\E_A$ plus a nilpotent
+    complementary block whose characteristic polynomial is $X^k$, so the root
+    multiplicity at $1$ multiplies by $m$. For~(3), expanding
+    $\Tr(\E_{O\cdot A,A}^N)=c\Tr(\E_A^N)$ for $N\ge 2$ shows that the algebraic
+    multiplicity of $1$ in $\E_{O\cdot A,A}$ equals $c$ times the simple
+    multiplicity $1$ of $\E_A$, forcing $c\in\N$.
+\end{proof}
+
+\begin{lemma}[Regauged convergence of semisimple fixed-point bases]
+    \label{lem:mpo_cap_fusion_semisimple_fixed_basis}
+    \lean{MPSTensor.MPOSymmetry.tendsto_regauged_fixedBasis_of_semisimpleEigenvalue_one,
+        MPSTensor.MPOSymmetry.tendsto_regauged_fixedBasis_matrix_entrywise,
+        MPSTensor.MPOSymmetry.exists_dual_rightFixedBasis_of_leftFixedBasis}
+    \leanok
+    Let $T_n\to T$ be a convergent sequence of linear endomorphisms of a
+    finite-dimensional complex normed space $V$ such that eigenvalue $1$ is
+    semisimple for $T$ and every $T_n$ with common geometric multiplicity $m$,
+    and let $\{e_0,\dots,e_{m-1}\}$ and $\{e_{n,0},\dots,e_{n,m-1}\}$ be bases
+    of $\ker(T-\Id)$ and $\ker(T_n-\Id)$, respectively.
+    \begin{enumerate}
+        \item For all sufficiently large $n$ there exist invertible matrices
+              $G_n\in\GL_m(\C)$ such that
+              $\sum_{\nu} (G_n)_{\mu\nu} e_{n,\nu}\to e_\mu$ for every
+              $\mu\in\Fin{m}$; the same statement holds entrywise for
+              matrix-valued fixed-point bases.
+        \item Whenever the bilinear pairing
+              $(\ell,r)\mapsto\Tr(\ell r)$ is nondegenerate between an
+              $m$-dimensional left fixed-point space and a right fixed-point
+              space of the same dimension, every left fixed basis admits a
+              unique biorthogonal dual right fixed basis.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Write $P$ for the spectral projection of $T$ onto $\ker(T-\Id)$ along
+    $\ran(T-\Id)$. Since $1$ is semisimple of dimension $m$,
+    $V=\ker(T-\Id)\oplus\ran(T-\Id)$ and the restriction of $P$ to
+    $\ker(T_n-\Id)$ has a matrix representation $M_n$ in the given bases.
+    Passing to any normalized convergent subsequence of vectors in
+    $\ker(T_n-\Id)$ yields a nonzero limit in $\ker(T-\Id)$, which prevents
+    $\ker(T_n-\Id)\cap\ran(T-\Id)$ from being nontrivial for large $n$. Thus
+    $M_n$ is eventually invertible and $G_n=M_n^{-1}$ satisfies
+    $P(\sum_\nu (G_n)_{\mu\nu}e_{n,\nu})=e_\mu$, while the
+    $(\Id-P)$-component vanishes in the limit by boundedness of
+    $(T-\Id)^{-1}$ on $\ran(T-\Id)$. Entrywise convergence follows because all
+    norms on $M_{p\times q}(\C)$ are equivalent. Claim~(2) is obtained by
+    inverting the Gram matrix $(\Tr(\ell_\mu r_\nu))$ of any right basis.
+\end{proof}
+
+\begin{definition}[Single-block action $L$-symbols and $\GL$ gauge equivalence]
+    \label{def:mpo_cap_single_block_l_symbols}
+    \lean{MPSTensor.MPOSymmetry.SingleBlockLSymbols,
+        MPSTensor.MPOSymmetry.singleBlockActionLMatrix,
+        MPSTensor.MPOSymmetry.regaugeSingleBlockLSymbols,
+        MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv,
+        MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv.refl,
+        MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv.trans,
+        MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv.symm,
+        MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv,
+        MPSTensor.MPOSymmetry.singleBlockActionLMatrix_regauge,
+        MPSTensor.MPOSymmetry.exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv}
+    \leanok
+    \uses{def:glm_boundary_action_l_matrix,def:mpo_action_l_matrix_gauge_equiv}
+    Fix fusion multiplicities $N^c_{ab}$ and action multiplicities $m_a$. Write
+    $\mathcal L(N,m)$ for the finite-dimensional product space of single-block
+    action $L$-matrix tuples
+    $L=\{L_{ab}\}_{a,b\in\Fin{r}}$, where $L_{ab}$ has entries
+    $L_{ab;i,j}^{c,k,\mu}\in\C$ indexed by
+    $(i,j)\in\Fin{m_a}\times\Fin{m_b}$ and
+    $(c,k,\mu)$ with $k\in\Fin{m_c}$, $\mu\in\Fin{N^c_{ab}}$. For exact
+    single-block action maps $(V^A,W^A)$ and fusion synthesis maps $W^F$,
+    denote by $L(W^F,V^A,W^A)\in\mathcal L(N,m)$ the single-block action
+    $L$-matrix of Definition~\ref{def:glm_boundary_action_l_matrix}. The gauge
+    group $\prod_{a=0}^{r-1}\GL_{m_a}(\C)$ acts on $\mathcal L(N,m)$ by
+    \begin{align}
+        \label{eq:mpo_cap_fusion_l_regauge}
+        (G\cdot L)_{ab;i,j}^{c,k,\mu}
+         & =\sum_{i'=0}^{m_a-1}\sum_{j'=0}^{m_b-1}\sum_{k'=0}^{m_c-1}
+        (G_a)_{ii'}(G_b)_{jj'}(G_c^{-1})_{k'k}\,L_{ab;i',j'}^{c,k',\mu}.
+    \end{align}
+    Two elements $L_0,L_1\in\mathcal L(N,m)$ are \emph{single-block gauge
+        equivalent}, written $L_0\sim_{\GL} L_1$, if $L_0=G\cdot L_1$ for some
+    $G\in\prod_a\GL_{m_a}(\C)$. Then $\sim_{\GL}$ is an equivalence relation,
+    coincides with Definition~\ref{def:mpo_action_l_matrix_gauge_equiv} on
+    single-block data, transforms equivariantly under regauging $(V^A,W^A)$ by
+    $G$, and is preserved verbatim when replacing $A$ by any gauge-phase
+    equivalent tensor $B$ (sending $A^i\mapsto c X A^i X^{-1}$ with
+    $c\in\C^\times$, $X\in\GL_D(\C)$)~\cite[Section~3]{GarreRubio2023MPOSym}.
+\end{definition}
+
+\begin{lemma}[Uniqueness and sequence stability of single-block action $L$-symbols]
+    \label{lem:mpo_cap_fusion_sequence_stability}
+    \lean{MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_of_isNormal_exact_decompositions,
+        MPSTensor.MPOSymmetry.eventually_exists_regauged_actionLMatrix_tendsto_of_tendsto_unital}
+    \leanok
+    \uses{def:mpo_cap_single_block_l_symbols,lem:mpo_cap_fusion_eigenvalue_multiplicity,lem:mpo_cap_fusion_semisimple_fixed_basis}
+    Fix a fusing operator family $(O,V^F,W^F)$ with $\chi_a>0$ and multiplicities
+    $N^c_{ab}$, and fix action multiplicities $m_a$.
+    \begin{enumerate}
+        \item If $A$ is a normal tensor of bond dimension $D>0$ carrying two
+              exact biorthogonal action decompositions $(V^A,W^A)$ and
+              $(\widetilde V^A,\widetilde W^A)$ of multiplicity $m$, then
+              $L(W^F,V^A,W^A)\sim_{\GL} L(W^F,\widetilde V^A,\widetilde W^A)$.
+        \item Let $A$ be a normal tensor of bond dimension $D>0$ with exact
+              action maps $(V^A,W^A)$, and let $C_n\to b$ be a convergent
+              sequence of unital normal tensors of fixed bond dimension $k>0$
+              with exact action maps $(V_n,W_n)$ and stationary faithful
+              adjoint densities $\sigma_n\to\tau$ such that $\E_b$ has simple
+              unit eigenvalue and spectral radius $<1$ on the complement. If
+              the support compression $C_{\mathrm{supp}}=K^\dagger b K$ onto
+              the range of an isometry $K$ spanning $\supp(\tau)$ has bond
+              dimension $D$ and is gauge-phase equivalent to $A$, then there
+              exist $G_n\in\prod_a\GL_{m_a}(\C)$ such that
+              \begin{align}
+                  \label{eq:mpo_cap_fusion_l_seq_limit}
+                  G_n\cdot L(W^F,V_n,W_n)\longrightarrow L(W^F,V^A,W^A)
+                  \qquad (n\to\infty)
+              \end{align}
+              in $\mathcal L(N,m)$~\cite[Section~5]{GarreRubio2023MPOSym}.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_single_block_l_symbols,lem:mpo_cap_fusion_eigenvalue_multiplicity,lem:mpo_cap_fusion_semisimple_fixed_basis}
+    For~(1), normality of $A$ implies that the left action maps $V^A_{a,i}$ and
+    $\widetilde V^A_{a,i}$ are two bases of the $m_a$-dimensional fixed-point
+    space of the mixed transfer operator $\E_{A,O_a\cdot A}$ (identified with
+    intertwiners $A^p X=X(O_a\cdot A)^p$), so they differ by a unique
+    $G_a\in\GL_{m_a}(\C)$ and the biorthogonal synthesis maps transform by
+    $G_a^{-1}$; equivariance in Definition~\ref{def:mpo_cap_single_block_l_symbols}
+    gives $L(W^F,V^A,W^A)=G\cdot L(W^F,\widetilde V^A,\widetilde W^A)$.
+    For~(2), since $C_n$ is unital and normal with stationary density
+    $\sigma_n\to\tau$, the left and right fixed-point spaces of the mixed
+    transfer operators $\E_{C_n,O_a\cdot C_n}$ have semisimple eigenvalue $1$
+    of constant multiplicity $m_a$ by
+    Lemma~\ref{lem:mpo_cap_fusion_eigenvalue_multiplicity}(2). Pushing forward
+    the exact action maps of $A$ along the gauge-phase equivalence with
+    $C_{\mathrm{supp}}$ and extending across the stationary support projection
+    $KK^\dagger$ produces a fixed-point basis of $\E_{b,O_a\cdot b}$ whose
+    left--right pairing with the dual fixed-point basis is the identity on
+    $\C^D$. Applying
+    Lemma~\ref{lem:mpo_cap_fusion_semisimple_fixed_basis}(1)--(2) yields
+    regauged action maps $G_n\cdot V_n$ and $G_n^{-1}\cdot W_n$ converging
+    entrywise to the extended limiting action maps of $b$, and continuity of
+    the trace formula for $L(W^F,\cdot,\cdot)$ gives
+    (\ref{eq:mpo_cap_fusion_l_seq_limit}).
+\end{proof}
+
+\begin{definition}[General fusion pointwise-normal exact-MPS ground path]
+    \label{def:mpo_cap_fusion_pointwise_ground_path}
+    \lean{MPSTensor.MPOSymmetry.FusionMPOSymmetricGappedPath,
+        MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath.toFusionGappedPath,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath}
+    \leanok
+    \uses{def:mpo_cap_symmetric_path,def:mpug_mpo_pointwise_ground_path}
+    A \emph{general fusion MPO-symmetric gapped path} $P$ between two-site
+    interactions $h_0,h_1$ on $\C^d$ is a continuous path
+    $\gamma\mapsto h(\gamma)$ on $[0,1]$ of Hermitian nearest-neighbour
+    interactions with $\|h(\gamma)\|\le 1$, uniform spectral gap $\delta>0$
+    above a least eigenvalue $E(\gamma,N)$ on every periodic ring $N\ge 2$, and
+    periodic commutation $[H^{(N)}(\gamma),O_a^{(N)}]=0$ for all $a\in\Fin{r}$
+    and $N\ge 2$; every path of Definition~\ref{def:mpo_cap_symmetric_path}
+    forgets its zero-energy normalization to define one. A \emph{pointwise
+        normal MPS ground path} $Q$ for $P$ specifies a uniform bond bound
+    $D_{\max}>0$ such that at every $\gamma\in[0,1]$ there exist a bond
+    dimension $0<D\le D_{\max}$, a normal tensor $A$, action multiplicities
+    $m:\Fin{r}\to\N$, and exact biorthogonal action maps $(V^A,W^A)$ for
+    $O_a\cdot A$ such that $\C\ket{V^{(N)}(A)}$ is the unique least-energy
+    eigenspace of $H^{(N)}(\gamma)$ for all $N\ge 2$ (with no constancy of
+    $D$ or $m$, and no continuity or differentiability of $A,V^A,W^A$)
+    \cite[Section~5]{GarreRubio2023MPOSym}~\cite[Section~II.F.2]{Schuch2011Phases}.
+\end{definition}
+
+\begin{lemma}[Uniform transfer bound and automatic multiplicity invariance]
+    \label{lem:mpo_cap_fusion_transfer_and_multiplicity}
+    \lean{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_uniform_unital_normal_transfer_bound,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.mpo_eigenvalue_const,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionMultiplicity_eq_of_zero,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_nat_multiplicity_const_of_scalar_eigenvalue}
+    \leanok
+    \uses{def:mpo_cap_fusion_pointwise_ground_path,lem:mpo_cap_fusion_eigenvalue_multiplicity,thm:mpug_mpo_pointwise_ground_path_invariance}
+    Let $Q$ be a general fusion pointwise normal MPS ground path for $P$
+    (Definition~\ref{def:mpo_cap_fusion_pointwise_ground_path}).
+    \begin{enumerate}
+        \item There exists $q\in(0,1)$ such that every unital normal tensor $A$
+              spanning the unique ground lines of $h(\gamma)$ for $N\ge 2$
+              satisfies $|z|\le q$ for all $z\in\spec(\E_A)\setminus\{1\}$.
+        \item If an endpoint ground-line representative $A_0$ at $\gamma=0$
+              satisfies $O_a^{(N)}\ket{V^{(N)}(A_0)}=m_a\ket{V^{(N)}(A_0)}$
+              with $m_a\in\N$ for all $N\ge 2$, then every ground-line
+              representative $A$ at any $\gamma\in[0,1]$ satisfies
+              $O_a^{(N)}\ket{V^{(N)}(A)}=m_a\ket{V^{(N)}(A)}$ for all $N\ge 1$.
+        \item If $A_0$ carries an exact biorthogonal action decomposition of
+              multiplicity $m$, then every ground-line representative along
+              $[0,1]$ carrying an exact biorthogonal action decomposition of
+              multiplicity $m'$ satisfies $m'=m$.
+        \item If $A_0$ is normal of positive bond dimension, $\chi_a>0$, and
+              $O_a^{(N)}\ket{V^{(N)}(A_0)}=c_a\ket{V^{(N)}(A_0)}$ for scalar
+              eigenvalues $c_a\in\C$ and all $N\ge 2$, then $c_a=m_a\in\N$ and
+              the same integer eigenvalue propagates to all $\gamma\in[0,1]$
+              and all $N\ge 1$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_fusion_pointwise_ground_path,lem:mpo_cap_fusion_eigenvalue_multiplicity,thm:mpug_mpo_pointwise_ground_path_invariance}
+    Claim~(1) equips $P$ with the trivial one-element identity group operator
+    family ($O_{\mathrm{triv}}^{(N)}=\Id$) and applies the uniform transfer
+    bound of Theorem~\ref{thm:mpug_mpo_pointwise_ground_path_invariance}(1).
+    For~(2), at each $N\ge 2$ the symmetry operator $O_a^{(N)}$ commutes with
+    the continuous Hermitian family $H^{(N)}(\gamma)$ whose ground line is
+    unique, so its eigenvalue on the ground line is constant on $[0,1]$ and
+    equals $m_a$; Lemma~\ref{lem:mpo_cap_fusion_eigenvalue_multiplicity}(1)
+    then upgrades $N\ge 2$ to all $N\ge 1$. Claim~(3) evaluates the eigenvalue
+    of $O_a^{(2)}$ on both exact decompositions and cancels the nonzero ground
+    vector $\ket{V^{(2)}(A)}$. Claim~(4) normalizes $A_0$ to a unital normal
+    tensor, applies
+    Lemma~\ref{lem:mpo_cap_fusion_eigenvalue_multiplicity}(3) to deduce
+    $c_a=m_a\in\N$, and invokes~(2).
+\end{proof}
+
+\begin{definition}[Quotient orbit space and local orbit openness]
+    \label{def:mpo_cap_fusion_orbit_local_rigidity}
+    \lean{MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv.setoid,
+        MPSTensor.MPOSymmetry.SingleBlockLSymbolOrbit,
+        MPSTensor.MPOSymmetry.RealizedSingleBlockLSymbols,
+        MPSTensor.MPOSymmetry.LocallyRigidSingleBlockLSymbols,
+        MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_of_finite_closed_orbits}
+    \leanok
+    \uses{def:mpo_cap_single_block_l_symbols}
+    Let $\mathcal O(N,m)=\mathcal L(N,m)/\mathord{\sim_{\GL}}$ be the quotient
+    orbit space equipped with the quotient topology induced from the entrywise
+    topology on $\mathcal L(N,m)$, and let
+    $\mathcal R(O,W^F,m)\subseteq\mathcal L(N,m)$ be the $\GL$-invariant subset
+    of single-block action $L$-symbols realized by positive-bond normal tensors
+    with exact biorthogonal action decompositions under $O$ of multiplicity $m$.
+    A $\GL$-invariant subset $S\subseteq\mathcal L(N,m)$ satisfies \emph{local
+        orbit openness} (local Ocneanu rigidity) if every $L\in S$ has an open
+    neighbourhood $U\subseteq\mathcal L(N,m)$ such that every $L'\in S\cap U$
+    satisfies $L'\sim_{\GL} L$. In particular, any $\GL$-invariant subset
+    covered by finitely many orbits that are closed in $S$ satisfies local
+    orbit openness~\cite[Section~5]{GarreRubio2023MPOSym}.
+\end{definition}
+
+\begin{theorem}[Varying-bond pointwise-normal phase invariance for general fusion symmetries]
+    \label{thm:mpo_cap_fusion_pointwise_invariance}
+    \lean{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_regauged_subsequence_path,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_continuous_orbit_path,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.singleBlockLSymbolGaugeEquiv_endpoints_of_locallyRigid,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_endpoints_of_locallyRigid}
+    \leanok
+    \uses{def:mpo_cap_fusion_pointwise_ground_path,def:mpo_cap_fusion_orbit_local_rigidity,def:mpo_action_l_matrix_gauge_equiv}
+    Let $Q$ be a general fusion pointwise normal MPS ground path for $P$
+    (Definition~\ref{def:mpo_cap_fusion_pointwise_ground_path}) with fusing
+    operator family $(O,V^F,W^F)$ ($\chi_a>0$), and let $A_0,A_1$ be normal
+    tensors of positive bond dimensions $D_0,D_1$ spanning the unique ground
+    lines of $h_0,h_1$ for $N\ge 2$ with exact biorthogonal action
+    decompositions $(V^A_0,W^A_0)$ and $(V^A_1,W^A_1)$ of multiplicity $m$.
+    \begin{enumerate}
+        \item (\emph{Unconditional regauged-subsequence convergence}) There
+              exists a path $\gamma\mapsto L(\gamma)\in\mathcal R(O,W^F,m)$ on
+              $[0,1]$ with $L(0)=L(W^F,V^A_0,W^A_0)$ and
+              $L(1)=L(W^F,V^A_1,W^A_1)$ such that for every $t_0\in[0,1]$ and
+              every sequence $x_n\to t_0$ in $[0,1]$, there exist a strictly
+              increasing subsequence $\rho$ and gauges
+              $G_n\in\prod_a\GL_{m_a}(\C)$ with
+              $G_n\cdot L(x_{\rho(n)})\to L(t_0)$.
+        \item (\emph{Unconditional orbit-space path continuity}) The induced
+              quotient map $t\mapsto [L(t)]\in\mathcal O(N,m)$ is continuous on
+              $[0,1]$ and connects $[L(W^F,V^A_0,W^A_0)]$ to
+              $[L(W^F,V^A_1,W^A_1)]$.
+        \item (\emph{Exact gauge invariance under local orbit openness}) If a
+              $\GL$-invariant subset $S\subseteq\mathcal L(N,m)$ containing
+              $\mathcal R(O,W^F,m)$ satisfies local orbit openness
+              (Definition~\ref{def:mpo_cap_fusion_orbit_local_rigidity}), then
+              $L(W^F,V^A_0,W^A_0)\sim_{\GL} L(W^F,V^A_1,W^A_1)$, equivalently
+              $(V^A_0,W^A_0)$ and $(V^A_1,W^A_1)$ satisfy action-multiplicity
+              gauge equivalence
+              (Definition~\ref{def:mpo_action_l_matrix_gauge_equiv})~\cite[Section~5]{GarreRubio2023MPOSym}~\cite[Section~II.F.2]{Schuch2011Phases}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_fusion_transfer_and_multiplicity,lem:mpo_cap_fusion_sequence_stability,def:mpo_cap_single_block_l_symbols,def:mpo_cap_fusion_orbit_local_rigidity}
+    By Lemma~\ref{lem:mpo_cap_fusion_transfer_and_multiplicity}(1), there is a
+    uniform non-unit transfer spectral bound $q\in(0,1)$ along $Q$, and by
+    Lemma~\ref{lem:mpo_cap_fusion_transfer_and_multiplicity}(3) every interior
+    representative has the same action multiplicity $m$. Normalizing the
+    endpoint tensors and interior representatives to unital normal tensors
+    (preserving single-block $L$-symbols by
+    Definition~\ref{def:mpo_cap_single_block_l_symbols}) produces a family
+    $(B_t,V_t,W_t)$ of unital normal ground-line representatives of bond
+    dimensions $D_t\le D_{\max}$ matching $L(W^F,V^A_0,W^A_0)$ at $t=0$ and
+    $L(W^F,V^A_1,W^A_1)$ at $t=1$. Given $x_n\to t_0$, pigeonhole selects a
+    subsequence of constant bond dimension $k\le D_{\max}$, and compactness of
+    unital Kraus operators and density matrices extracts a further subsequence
+    $C_{\psi(n)}\to b$ with stationary densities $\sigma_{\psi(n)}\to\tau$. The
+    uniform bound $q<1$ forces $\E_b$ to have simple unit eigenvalue and
+    nontrivial spectrum bounded by $q$, closedness of Hermitian ground lines
+    identifies the periodic rays of $b$ with those of $B_{t_0}$ for $N\ge 2$,
+    and overlap rigidity identifies the support compression
+    $C_{\mathrm{supp}}=K^\dagger b K$ with $B_{t_0}$ up to gauge-phase
+    equivalence. Lemma~\ref{lem:mpo_cap_fusion_sequence_stability}(2) then
+    yields gauges $G_n$ with $G_n\cdot L(x_{\rho(n)})\to L(t_0)$, proving~(1).
+    Claim~(2) follows from~(1) because the preimage of any open neighbourhood
+    of $[L(t_0)]$ in $\mathcal O(N,m)$ is $\GL$-invariant and open in
+    $\mathcal L(N,m)$. Under local orbit openness of $S\supseteq\mathcal R(O,W^F,m)$,
+    claim~(1) forces $t\mapsto L(t)$ to stay in the $\GL$-orbit of $L(t_0)$ on
+    a neighbourhood of every $t_0\in[0,1]$, so the set
+    $\{t\in[0,1]\mid L(t)\sim_{\GL} L(0)\}$ is clopen and nonempty on the
+    connected interval $[0,1]$, proving~(3).
+\end{proof}
+
+\begin{definition}[Fusion-compatible endpoint embeddings for general fusion symmetries]
+    \label{def:mpo_cap_fusion_endpoint_embedding}
+    \lean{MPSTensor.MPOSymmetry.FusionEndpointEmbedding,
+        MPSTensor.MPOSymmetry.FusionEndpointEmbedding.refl,
+        MPSTensor.MPOSymmetry.FusionEndpointEmbedding.exists_exact_action_lMatrix_eq,
+        MPSTensor.MPOSymmetry.fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_left,
+        MPSTensor.MPOSymmetry.fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right}
+    \leanok
+    \uses{def:mpo_cap_single_block_l_symbols,def:mpo_arbitrary_mixed_operator}
+    A \emph{fusion-compatible endpoint embedding} of $(A_0,O_0,W^{F_0})$ on
+    $\C^{d_0}$ into an ambient fusing family $(O,W^F)$ on $\C^d$ consists of a
+    physical isometry $E:\C^{d_0}\to\C^d$ ($E^\dagger E=\Id_{d_0}$) and
+    virtual retractions $P_a:\C^{\chi_a}\to\C^{\chi_{0,a}}$,
+    $I_a:\C^{\chi_{0,a}}\to\C^{\chi_a}$ ($P_a I_a=\Id_{\chi_{0,a}}$) such that
+    \begin{align}
+        \label{eq:mpo_cap_fusion_embed_laws}
+        (O_a\cdot E A_0)^i
+         & =(I_a\otimes\Id_{D_0})(E(O_{0,a}\cdot A_0))^i(P_a\otimes\Id_{D_0}),
+         & (P_a\otimes P_b)W^F_{ab,c,\mu}I_c
+         & =W^{F_0}_{ab,c,\mu}.
+    \end{align}
+    Then:
+    \begin{enumerate}
+        \item On a common physical space, $E=\Id_d$ and $P_a=I_a=\Id_{\chi_a}$
+              define the identity embedding.
+        \item Every exact biorthogonal action decomposition $(V^A_0,W^A_0)$ of
+              $O_0$ on $A_0$ transports via
+              $V'_{a,i}=V^A_{0,a,i}(P_a\otimes\Id_{D_0})$ and
+              $W'_{a,i}=(I_a\otimes\Id_{D_0})W^A_{0,a,i}$ to an exact
+              biorthogonal action decomposition of $O$ on $E A_0$ with
+              $L(W^F,V',W')=L(W^{F_0},V^A_0,W^A_0)$ verbatim (no injectivity is
+              required).
+        \item For any two one-site injective endpoints with exact action
+              decompositions, the left and right embeddings $E_0,E_1$ into the
+              arbitrary-alphabet mixed operator family $\widetilde O_a$
+              (Definition~\ref{def:mpo_arbitrary_mixed_operator}) with block
+              coordinate inclusions and mixed fusion synthesis maps form
+              fusion-compatible endpoint
+              embeddings~\cite[Section~5]{GarreRubio2023MPOSym}.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Pointwise-normal exact-MPS ground path for the general fusion three-stage parent path]
+    \label{lem:mpo_cap_fusion_three_stage_pointwise_path}
+    \lean{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise}
+    \leanok
+    \uses{lem:mpo_cap_concatenated_path,def:mpo_cap_fusion_pointwise_ground_path,def:mpo_cap_fusion_endpoint_embedding}
+    Let $A_0,A_1$ be one-site injective tensors of positive bond dimensions
+    $D_0,D_1$ carrying exact biorthogonal action decompositions under
+    $T_0,T_1$ of arbitrary multiplicities $m_a$, and assume union adjoint
+    closure of the two-site boundary ranges of the common operator family
+    $\widetilde T_a$. Then the three-stage concatenated canonical parent path
+    of Lemma~\ref{lem:mpo_cap_concatenated_path} admits a general fusion
+    pointwise normal MPS ground path
+    (Definition~\ref{def:mpo_cap_fusion_pointwise_ground_path}) of uniform bond
+    bound $D_0+D_1$~\cite[Section~5]{GarreRubio2023MPOSym}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_concatenated_path,def:mpo_cap_fusion_endpoint_embedding,def:mpo_arbitrary_mixed_operator}
+    On the left and right attachment stages the unique zero-energy periodic
+    ground lines for $N\ge 2$ are spanned by the one-site injective (hence
+    normal) embedded tensors $E_0 A_0$ (bond $D_0\le D_0+D_1$) and $E_1 A_1$
+    (bond $D_1\le D_0+D_1$), whose exact biorthogonal action decompositions
+    under $\widetilde T_a$ are supplied by
+    Definition~\ref{def:mpo_cap_fusion_endpoint_embedding}(2)--(3). On the open
+    interior $\gamma\in(0,1)$ of the middle stage, the enlarged mixed tensor
+    $\widetilde A(\gamma)$ is one-site injective of bond $D_0+D_1$ and carries
+    the exact mixed action decomposition of
+    Definition~\ref{def:mpo_arbitrary_mixed_operator}.
+\end{proof}
+
+\begin{definition}[General fusion pointwise exact-MPS phase equivalence]
+    \label{def:mpo_cap_fusion_pointwise_phase}
+    \lean{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase,
+        MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase.of_commonSpace}
+    \leanok
+    \uses{def:mpo_cap_fusion_endpoint_embedding,def:mpo_cap_fusion_pointwise_ground_path}
+    Two endpoints $(A_0,O_0,W^{F_0})$ and $(A_1,O_1,W^{F_1})$ with fusion
+    multiplicities $N^c_{ab}$ are \emph{general fusion pointwise exact-MPS
+        phase equivalent} if there exist a common physical dimension $d$, positive
+    bond dimensions $\chi_a>0$, a common fusing operator family $(O,V^F,W^F)$
+    with multiplicities $N^c_{ab}$, fusion-compatible endpoint embeddings
+    (Definition~\ref{def:mpo_cap_fusion_endpoint_embedding}) along isometries
+    $E_0,E_1$, and a general fusion MPO-symmetric gapped path $P$ from the
+    canonical two-site parent of $E_0 A_0$ to that of $E_1 A_1$ admitting a
+    general fusion pointwise normal MPS ground path
+    (Definition~\ref{def:mpo_cap_fusion_pointwise_ground_path}). Any direct
+    path on a common physical space between the canonical two-site parents of
+    $A_0$ and $A_1$ witnesses this equivalence via the identity embeddings
+    \cite[Section~5]{GarreRubio2023MPOSym}~\cite[Section~II.F.2]{Schuch2011Phases}.
+\end{definition}
+
+\begin{theorem}[Pointwise exact-MPS necessity and constructive sufficiency for general fusion symmetries]
+    \label{thm:mpo_cap_fusion_pointwise_classification}
+    \lean{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase.actionMultiplicity_eq,
+        MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase.exists_continuous_orbit_path,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_embedded_endpoints_of_locallyRigid,
+        MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhase_of_union_adjoint,
+        MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhase_of_scalarGram}
+    \leanok
+    \uses{def:mpo_cap_fusion_pointwise_phase,def:mpo_cap_fusion_orbit_local_rigidity,def:mpo_action_l_matrix_gauge_equiv}
+    Let $(A_0,O_0,W^{F_0})$ and $(A_1,O_1,W^{F_1})$ be endpoints with fusion
+    multiplicities $N^c_{ab}$ and positive bond dimensions $D_0,D_1$.
+    \begin{enumerate}
+        \item (\emph{Unconditional multiplicity equality}) If $A_0,A_1$ are
+              one-site injective with exact biorthogonal action decompositions
+              of multiplicities $m_0,m_1$ and are general fusion pointwise
+              exact-MPS phase equivalent
+              (Definition~\ref{def:mpo_cap_fusion_pointwise_phase}), then
+              $m_0=m_1$.
+        \item (\emph{Unconditional orbit-space path continuity}) Under the same
+              hypotheses with $m_0=m_1=m$, there exists a path
+              $L:[0,1]\to\mathcal L(N,m)$ with $L(0)=L(W^{F_0},V^A_0,W^A_0)$
+              and $L(1)=L(W^{F_1},V^A_1,W^A_1)$ whose quotient image
+              $t\mapsto [L(t)]\in\mathcal O(N,m)$ is continuous.
+        \item (\emph{Embedded varying-bond local-rigidity invariance}) If
+              $A_0,A_1$ are normal with exact action decompositions of
+              multiplicity $m$, embedded via
+              Definition~\ref{def:mpo_cap_fusion_endpoint_embedding} into a
+              common fusing family $(O,V^F,W^F)$ ($\chi_a>0$) carrying a
+              general fusion pointwise normal MPS ground path between their
+              embedded ground lines, and a $\GL$-invariant subset
+              $S\supseteq\mathcal R(O,W^F,m)$ satisfies local orbit openness,
+              then $(V^A_0,W^A_0)$ and $(V^A_1,W^A_1)$ satisfy
+              action-multiplicity gauge equivalence
+              (Definition~\ref{def:mpo_action_l_matrix_gauge_equiv}).
+        \item (\emph{Sufficiency under union adjoint closure}) For arbitrary
+              $N^c_{ab}$ and arbitrary $m_a$, if $A_0,A_1$ are one-site
+              injective with $\chi_{0,a}+\chi_{1,a}>0$, exact fusing families
+              $(O_p,V^{F_p},W^{F_p})$, exact action decompositions with equal
+              raw action $L$-matrices, and union adjoint closure of the
+              two-site boundary ranges of the common operator family, then they
+              are general fusion pointwise exact-MPS phase equivalent.
+        \item (\emph{Sufficiency from gauge equivalence under scalar physical
+                  Gram}) For arbitrary $N^c_{ab}$ and multiplicity $m_a=1$, if
+              $A_0,A_1$ are one-site injective with nonzero scalar physical
+              Gram matrices, normal periodic-adjoint endpoint operators of
+              positive bond dimensions, and action-multiplicity gauge-equivalent
+              $L$-matrices, then they are general fusion pointwise exact-MPS
+              phase equivalent~\cite[Section~5]{GarreRubio2023MPOSym}~\cite[Section~II.F.2]{Schuch2011Phases}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_fusion_pointwise_phase,def:mpo_cap_fusion_endpoint_embedding,lem:mpo_cap_fusion_transfer_and_multiplicity,thm:mpo_cap_fusion_pointwise_invariance,thm:mpo_arbitrary_mixed_fusion,lem:mpo_cap_fusion_three_stage_pointwise_path,lem:mpo_action_l_matrix_gauge_alignment,lem:mpo_cap_attachment_commutation,thm:spt_canonical_injective_ground_path}
+    For~(1) and~(2), unpack a common fusing family $(O,V^F,W^F)$, embeddings
+    $(E_0,E_1)$, and pointwise path $Q$ witnessing
+    Definition~\ref{def:mpo_cap_fusion_pointwise_phase}. Isometric rotation
+    preserves one-site injectivity, so each $E_p A_p$ is normal and spans the
+    unique zero-energy ground line of its canonical two-site parent for
+    $N\ge 2$. Definition~\ref{def:mpo_cap_fusion_endpoint_embedding}(2)
+    transports the exact action maps to $E_p A_p$ preserving single-block
+    $L$-symbols verbatim; Lemma~\ref{lem:mpo_cap_fusion_transfer_and_multiplicity}(3)
+    forces $m_0=m_1$ and
+    Theorem~\ref{thm:mpo_cap_fusion_pointwise_invariance}(2) yields the
+    continuous quotient-orbit path. For~(3), isometric rotation preserves
+    normality ($S_L(A)\subseteq S_L(E A)$ by $A^j=\sum_i\overline{E_{ij}}(EA)^i$),
+    so Definition~\ref{def:mpo_cap_fusion_endpoint_embedding}(2) and
+    Theorem~\ref{thm:mpo_cap_fusion_pointwise_invariance}(3) yield
+    action-multiplicity gauge equivalence for the original endpoints. For~(4),
+    Theorem~\ref{thm:mpo_arbitrary_mixed_fusion} provides exact mixed fusion,
+    Definition~\ref{def:mpo_cap_fusion_endpoint_embedding}(3) supplies the left
+    and right embeddings, and
+    Lemma~\ref{lem:mpo_cap_fusion_three_stage_pointwise_path} upgrades the
+    three-stage canonical parent path to a pointwise normal MPS ground path.
+    For~(5), Lemma~\ref{lem:mpo_action_l_matrix_gauge_alignment} regauges
+    $(V^A_1,W^A_1)$ to achieve raw equality of action $L$-matrices,
+    Lemma~\ref{lem:mpo_cap_attachment_commutation} derives union adjoint
+    closure from scalar physical Gram matrices and normal periodic-adjoint
+    operators, and~(4) concludes the proof.
 \end{proof}
