@@ -729,7 +729,8 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
         have hvinn : 0 ≤ vi := by dsimp only [vi]; linarith only [huipos, hlogeta]
         have hcube : vi ^ 3 ≤ (vm ^ 3 / um ^ 3) * ui ^ 3 := by
           have hp := pow_le_pow_left₀ hvinn hvi_ratio 3
-          have hrew : ((vm / um) * ui) ^ 3 = (vm ^ 3 / um ^ 3) * ui ^ 3 := by ring
+          have hrew : ((vm / um) * ui) ^ 3 = (vm ^ 3 / um ^ 3) * ui ^ 3 := by
+            clear_value vm um ui; ring
           linarith only [hp, hrew]
         have hlin : vi ≤ (vm / um ^ 3) * ui ^ 3 := by
           have hsq : um ^ 2 ≤ ui ^ 2 := pow_le_pow_left₀ humpos.le hui_ge 2
@@ -738,7 +739,8 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
             nlinarith only [hsq, huipos]
           have hvm0 : 0 ≤ vm / um := by dsimp only [vm]; positivity
           have hm1 := mul_le_mul_of_nonneg_left h1 hvm0
-          have hrew : (vm / um) * (ui ^ 3 / um ^ 2) = (vm / um ^ 3) * ui ^ 3 := by ring
+          have hrew : (vm / um) * (ui ^ 3 / um ^ 2) = (vm / um ^ 3) * ui ^ 3 := by
+            clear_value vm um ui; ring
           linarith only [hvi_ratio, hm1, hrew]
         have hsum : (A + 1) * vi ^ 3 / g + etaLD * vi ≤
             ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3 * ui ^ 3 := by
