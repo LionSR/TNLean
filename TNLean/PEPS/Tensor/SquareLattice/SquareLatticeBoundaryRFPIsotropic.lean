@@ -41,15 +41,17 @@ arXiv:1606.00608, Section 4.2, lines 709--729 (`PEPSTransfer`, `FigureDavid0`,
   exact fixed-point invariance under phase-idempotence and the exact isotropic dichotomy.
 * `TNLean.PEPS.exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint` and
   `TNLean.PEPS.exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint`:
-  positive 2D `ℤ₂` vertex (toric-code) witness and sharp 2D double-line counterexample.
+  positive 2D scalar `ℤ₂` parity-vertex witness and sharp 2D double-line counterexample.
 
 **Scope restriction (isotropy and phase-idempotence dichotomy):** For an isotropic
-(`IsAxisSwapInvariantPEPS` or `IsUnitaryAxisSwapPEPS`) solution of
-`IsPEPSBoundaryRFP A U V B` whose boundary MPOs at `N = 2, 3` are nonzero,
+(`IsAxisSwapInvariantPEPS` or `IsUnitaryAxisSwapPEPS`, which requires equal bond dimensions
+`Dₕ = Dᵥ`) solution of `IsPEPSBoundaryRFP A U V B` whose boundary MPOs at `N = 2, 3` are nonzero,
 `localBoundaryMPOTensor A` yields an exact row-transfer fixed point for all `N ≥ 1`
 (arXiv:1606.00608, lines 709--724) if and only if `B = ζ P` for a unit phase `ζ` and
-a rank-one orthogonal projection `P`. Both isotropy and phase-idempotence are strictly
-necessary. Documented in `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
+a rank-one orthogonal projection `P`. Unitary-intertwined axis-swap isotropy is a sufficient
+structural hypothesis enabling the derivation of radial blocking, while phase-idempotence is
+necessary and sufficient given isotropy and nonvanishing boundary MPOs at `N = 2, 3`.
+Documented in `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
 
 ## References
 
@@ -145,9 +147,7 @@ private theorem sum_kronecker_left {ι m n : Type*} [Fintype ι]
 
 private theorem list_ofFn_prod_const_local {n : Type*} [Fintype n] [DecidableEq n]
     (N : ℕ) (M : Matrix n n ℂ) : (List.ofFn fun _ : Fin N ↦ M).prod = M ^ N := by
-  induction N with
-  | zero => simp
-  | succ N ih => rw [List.ofFn_succ, List.prod_cons, ih, pow_succ']
+  rw [List.ofFn_const, List.prod_replicate]
 
 private theorem sum_perm_blocking {α : Type*} [Fintype α] [DecidableEq α]
     (p q : α × α) (g : α → α → α → α → α → ℂ) :
@@ -723,7 +723,7 @@ private theorem fin1_isometry :
   ext i j; fin_cases i; fin_cases j
   rw [Matrix.mul_apply, Matrix.one_apply_eq]; simp [Matrix.conjTranspose_apply]
 
-/-- **Positive isotropic witness:** the 2D `ℤ₂` vertex (toric-code) PEPS tensor
+/-- **Positive isotropic witness:** the 2D scalar `ℤ₂` parity-vertex PEPS tensor
 (`d = 1`, `D = 2`, `A l r u b _ = if (l + r + u + b) % 2 = 0 then 1/2 else 0`)
 with CNOT gate `U`, `V = 1`, and rank-one projection `B = (1/2) J` satisfies
 `IsAxisSwapInvariantPEPS`, `IsPEPSBoundaryRFP`, `B² = B`, exact nonzero

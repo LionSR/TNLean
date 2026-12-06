@@ -407,8 +407,8 @@ Both sides of the dichotomy are realized by explicit two-dimensional
 $d=1,D=2$ axis-swap invariant PEPS tensors satisfying
 (\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm}):
 \begin{itemize}
-    \item \emph{Positive witness (two-dimensional $\mathbb{Z}_2$ vertex /
-          toric-code PEPS).} Take $A^0_{l,r,u,b}=\tfrac{1}{2}$ when
+    \item \emph{Positive witness (two-dimensional scalar $\mathbb{Z}_2$
+          parity-vertex PEPS).} Take $A^0_{l,r,u,b}=\tfrac{1}{2}$ when
           $l+r+u+b\equiv 0\pmod 2$ and $0$ otherwise,
           $U_{(a_1,a_2),(a'_1,a'_2)}=\delta_{a'_1,a_1+a_2\bmod 2}\delta_{a'_2,a_2}$
           (controlled-NOT gate), $V=1$, and $B=\tfrac{1}{2}J$ (all entries
@@ -467,16 +467,24 @@ $\tr(BB^\dagger)=1$ necessary and achievable by $\|B\|_{\mathrm F}^{-1}$
 rescaling. Identifying the local contraction
 (\ref{eq:cpsv16_peps_boundary_rfp_specification_local_tensor}) with an exact
 row-transfer fixed point of $\mathbb{E}_A^{(N)}$ at every circumference
-$N\geq 1$ requires two genuine additions omitted by the source diagrams at
-\cite[lines~709--724]{Cirac2016MPDO_arXiv}: directional symmetry linking
-horizontal and radial blocking (eliminating separate radial blocking and giving
-(\ref{eq:cpsv16_peps_boundary_rfp_specification_isotropic_scaling})), and
-phase-idempotence of the unit-Frobenius-norm insert $B$ (eliminating $\tr(B)=1$
-and forcing rank-one orthogonal projection structure up to phase). Both
-conditions are proved strictly necessary by the anisotropic diagonal and
-isotropic double-line counterexamples, and together they are necessary and
-sufficient for exact row-transfer fixed-point invariance at every circumference
-$N\geq 1$.
+$N\geq 1$ is not forced by horizontal blocking
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm})
+alone, as demonstrated by the anisotropic diagonal counterexample ($D_h=1,
+D_v=2$, $A=B=\operatorname{diag}(\sqrt{3}/2,1/2)$). Two structural additions
+omitted by the source diagrams at \cite[lines~709--724]{Cirac2016MPDO_arXiv}
+suffice: unitary-intertwined axis-swap isotropy (for $D_h=D_v$, linking
+horizontal and radial blocking and yielding
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_isotropic_scaling})), together
+with phase-idempotence of the unit-Frobenius-norm insert $B$ (eliminating
+$\tr(B)=1$ and forcing rank-one orthogonal projection structure up to phase).
+Given isotropy and nonvanishing boundary MPOs at $N\in\{2,3\}$,
+phase-idempotence of $B$ is necessary and sufficient for exact row-transfer
+fixed-point invariance at every $N\geq 1$ (with sharpness of the isotropic
+non-idempotent obstruction exhibited by the double-line PEPS $B=2^{-1/2}\Id$).
+Outside the isotropic class, axis-swap symmetry itself is not globally
+necessary for exact fixed points (for instance, the anisotropic $D_h=1,D_v=2$
+tensor $A=B=\operatorname{diag}(1,0)$ with $U=\Id, V=1$ satisfies horizontal
+blocking and yields an exact row-transfer fixed point at every $N\geq 1$).
 
 \bibliographystyle{alpha}
 \bibliography{references}
