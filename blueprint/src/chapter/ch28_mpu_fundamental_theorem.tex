@@ -4157,11 +4157,47 @@
 
 \begin{proof}\leanok
     \uses{thm:mpu_identity_index,thm:mpu_reduced_representative_index_invariance,thm:mpu_canonical_form_ii_stabilization_converse}
-    Each witness borders the minimal qubit identity or qubit right shift by
-    strictly upper-triangular entries that vanish from every positive-length
-    periodic trace, preserving all periodic operators and the public index.
-    Explicit low-rank factorizations and identity submatrices of the two source
-    cuts determine the stated exact values of $r$ and $\ell$.
+    For each item, the bordering entries lie strictly above the minimal block
+    and vanish from every positive-length periodic trace, so the periodic
+    operators and public index agree with the minimal canonical-form-II
+    representative:
+    \begin{enumerate}
+        \item For $D=3$ on $\mathbb C^3$, set
+              $U^{(i,j)}=\delta_{ij}E_{0,0}+\delta_{i,0}\delta_{j,0}E_{1,2}$
+              (the $m=2$, $k=1$ case of the Jordan-bordered identity below).
+              Both source cuts $M_1(U)_{(i,b),(a,j)}=U^{(i,j)}_{a,b}$ and
+              $M_2(U)_{(a,i),(j,b)}=U^{(i,j)}_{a,b}$ are partial permutation
+              matrices with exactly $3$ nonzero ones, giving
+              $(r[U],\ell[U])=(3,3)$ versus $(2,2)$ for the bond-$1$ qubit
+              identity.
+        \item For $D=3$ on $\mathbb C^3$, border the bond-$2$ qubit right shift
+              $S^{(i,j)}=E_{i,j}$ (whose source cuts satisfy
+              $r[S]=4$, $\ell[S]=1$, and index $1$) by setting
+              $U^{(i,j)}=E_{i,j}+\delta_{i,1}\delta_{j,0}E_{0,2}$ for
+              $i,j\in\{0,1\}$. Since row $2$ of every $U^{(i,j)}$ vanishes,
+              $M_1(U)$ is supported on the four columns $(a,j)\in\{0,1\}^2$
+              and restricts to $I_4$ on rows $(i,b)\in\{0,1\}^2$, so
+              $r[U]=4$; meanwhile
+              $M_2(U)_{(a,i),(j,b)}=\delta_{a,i}\delta_{b,j}
+                  +\delta_{a,0}\delta_{i,1}\delta_{j,0}\delta_{b,2}$
+              has a rank-$2$ outer-product decomposition and restricts to
+              $I_2$ on rows $\{(0,0),(0,1)\}$ and columns $\{(0,0),(0,2)\}$,
+              giving $\ell[U]=2$ and
+              $\tfrac12\log_2(4/2)=\tfrac12\neq 1$.
+        \item For $D=4$ on $\mathbb C^4$, set
+              $U^{(i,j)}=\delta_{ij}E_{0,0}
+                  +\delta_{i,0}\delta_{j,0}E_{1,2}
+                  +\delta_{i,1}\delta_{j,0}E_{1,3}$, so
+              $U^{(i_1,j_1)}U^{(i_2,j_2)}=\delta_{i_1,j_1}\delta_{i_2,j_2}E_{0,0}$
+              and every periodic trace matches the qubit identity (index $0$).
+              Here $M_1(U)$ factors through rank $3$ along columns
+              $\{(0,0),(0,1),(1,0)\}$ and restricts to $I_3$ on rows
+              $\{(0,0),(1,0),(0,2)\}$, yielding $r[U]=3$, while $M_2(U)$ is a
+              partial permutation matrix with four nonzero ones on rows
+              $\{(0,0),(0,1),(1,0),(1,1)\}$ and columns
+              $\{(0,0),(1,0),(0,2),(0,3)\}$, yielding $\ell[U]=4$ and
+              $\tfrac12\log_2(3/4)\neq 0$.
+    \end{enumerate}
 \end{proof}
 
 \begin{lemma}[Arbitrary-length nilpotent transient obstruction]
