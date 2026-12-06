@@ -2426,16 +2426,24 @@
 \begin{proof}
     \leanok
     \uses{def:mpu_canonical_form_ii}
-    Block-triangularize $W$ onto the orthogonal complement and active support
-    of its canonical-form reduction, linearly scale the strictly upper
-    off-diagonal block $s C$ ($s\in[0,1]$) to zero without altering any
-    periodic trace, and apply the strictly upper-triangular Jordan
-    conjugation $D_s=\operatorname{diag}(1,s,\dots,s^{m-1})$ to contract the
-    nilpotent complement continuously to zero. On the active simple block,
-    fundamental uniqueness yields a unitary gauge $X$ relating it to $R$;
-    connecting $X$ to $\Id$ in $U(K)$ and absorbing the residual block
-    permutation in $U(D)$ joins $W$ to $R\oplus 0_{D-K}$ inside the set of
-    tensors with identical positive-length periodic operators.
+    Proceed by strong induction on the bond dimension $D$. If $W$ is
+    irreducible, normalizing both $W$ and $R$ to canonical form~II yields
+    invertible virtual gauges $X_1,X_2\in\mathrm{GL}_D(\C)$ and fundamental
+    uniqueness supplies a unitary virtual gauge $z\in U(D)$ with
+    $z(X_1 W X_1^{-1})z^\dagger=X_2 R X_2^{-1}$. Setting
+    $G=X_2^{-1}z X_1\in\mathrm{GL}_D(\C)$ gives $G W G^{-1}=R$, and
+    connecting $G$ to $\Id$ along a continuous path in $\mathrm{GL}_D(\C)$
+    joins $W$ to $R$ without changing any periodic operator. If $W$ is
+    reducible, a nontrivial invariant orthogonal projection splits $W$ by a
+    unitary gauge into block-upper-triangular form with diagonal blocks
+    $W_1,W_2$ and off-diagonal block $C$. Linearly scaling $(1-t)C\to 0$
+    preserves all periodic operators and produces $W_1\oplus W_2$. Because
+    the transfer map of the normalized flattening of an MPU cannot have
+    nonzero eigenvalues on two orthogonal blocks simultaneously, one diagonal
+    block generates zero periodic operators at every $N\ge 1$. Linearly
+    scaling that zero-operator block to $0$ (after swapping blocks by a
+    unitary gauge if necessary) reduces to a smaller-bond MPU matching
+    $U^{(N)}(R)$, to which the induction hypothesis applies.
 \end{proof}
 
 \begin{lemma}[Strict equivalence from a symmetric MPU path and equivalence-relation properties]
