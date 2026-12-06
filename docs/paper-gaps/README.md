@@ -2325,7 +2325,9 @@ event; `UniformBandwidthLowDensity*.lean` and `UniformBandwidthLDTree*.lean`
 further lift the bandwidth-uniform universal constants (quantified before
 `η_LD > 0`) across the improving family, dimension bound, entropy area law,
 sharp MPS approximations, sampled merge tree (canonical and printed-node),
-and root-refinement Ritz output. Running time, the extra buffer level, and
+and root-refinement Ritz output; `DGMixedEntropy.lean` adds bandwidth-uniform
+mixed-state regional entropy and maximally-mixed inner-band mutual-information
+area laws. Running time, the extra buffer level, and
 identification with literal `Generate` remain open.
 
 ## ALVV: the middle bond of the efficient Chebyshev projector
@@ -2569,9 +2571,12 @@ For Arad, Kitaev, Landau and Vazirani, arXiv:1301.1162v1, Section 5:
 records the nonuniform parameter prescription in the proof of ALVV Theorem 4.9
 and the correction using independent clipping and polynomial scales. The explicit
 rank bound uses the capped gap, preserves one factor of the original ground-space
-dimension and supplies a common reference space for interval trimming. The note
-separates the actual recursive witness and its native root MPS bound from adaptive
-probability, the final filter-and-trim iteration, Ritz extraction and running time.
+dimension and supplies a common reference space for interval trimming. The note separates the actual recursive witness and its native root MPS bound
+from adaptive probability, the final filter-and-trim iteration, Ritz extraction
+and running time; `DGMixedEntropy.lean` and `DGOrthonormalMPSBasis.lean` add
+mixed-state regional entropy and maximally-mixed ground-space mutual-information
+area laws (capped and frustration-free uncapped) plus a single input-independent
+orthonormal MPS basis approximating the degenerate ground space.
 The source algorithm remains open while those further steps are unproved.
 
 ### Final error reduction for ALVV

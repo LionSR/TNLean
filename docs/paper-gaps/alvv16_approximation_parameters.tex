@@ -249,9 +249,10 @@ spectrum $\{0,2\}$, $r=4$, and exact gap $2$, showing that
 Consequently $\max\{\gamma,1\}\le2$ for every frustration-free chain, so
 doubling the universal constants removes $\max\{\gamma,1\}$ completely and
 gives the rank-independent uncapped fixed-cut, global matrix product state,
-simultaneous designated-cut and global witness, and regional von Neumann
-entropy conclusions of Theorem~4.9 for all frustration-free chains. The
-formal statements are
+simultaneous designated-cut and global witness, pure- and mixed-state regional
+von Neumann entropy, maximally mixed mutual-information, and orthonormal
+ground-space basis conclusions of Theorem~4.9 for all frustration-free chains
+(see also Section~\ref{sec:dg_mixed_and_basis}). The formal statements are
 \leanid{TNLean.MPS.AreaLaw.ALVV.eq_top_of_invariant_singleSite_place},
 \leanid{TNLean.MPS.AreaLaw.ALVV.isFrustrationFree_of_zero_mem_spectrum},
 \leanid{TNLean.MPS.AreaLaw.ALVV.gap_le_two_of_isFrustrationFree},
@@ -259,8 +260,11 @@ formal statements are
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_normalized_approximation_of_isFrustrationFree},
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_of_isFrustrationFree},
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_designated_isOpenMPS_approximation_of_isFrustrationFree},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_entropy_bound_of_isFrustrationFree},
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound_of_isFrustrationFree},
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_maximallyMixed_mutualInformation_bound_of_isFrustrationFree},
 and
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_entropy_bound_of_isFrustrationFree}.
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_of_isFrustrationFree}.
 
 When $r<q$, in particular for a unique ground state, $\max\{\gamma,1\}=1$
 and the capped estimates are the printed ones even for frustrated chains.
@@ -312,6 +316,83 @@ The cap $g=\min(\gamma,1)$ for larger supplied gaps is compared with the
 printed expression in Section~\ref{sec:large_gap}. The low-energy extension and
 the binary-tree algorithm are separate results and are not asserted here.
 
+\section{Mixed-state regional entropy, mutual information, and an orthonormal MPS basis}
+\label{sec:dg_mixed_and_basis}
+
+\paragraph{Mixed-state regional entropy and mutual information.}
+Any density matrix $\rho\ge0$ ($\operatorname{Tr}\rho=1$) supported on a
+subspace $G$ diagonalizes into a convex combination of pure states in $G$.
+Every $\delta$-viable regional subspace $S$ of dimension at most $R$ therefore
+satisfies $\operatorname{Tr}(P_S\rho_\sigma)\ge1-\delta$, whence Ky Fan's
+variational inequality yields $1-\delta\le\|\rho_\sigma\|_{(R)}$ and a spectral
+tail bound $\sum_{a\ge R}\lambda_a^\downarrow(\rho_\sigma)\le\delta$.\footnote{%
+\leanid{TNLean.MPS.AreaLaw.mixed_cut_spectral_probability},
+\leanid{TNLean.MPS.AreaLaw.vonNeumannEntropy_maximallyMixed_subspace},
+\leanid{TNLean.MPS.AreaLaw.regionMatrix_vonNeumannEntropy_union_le}, and
+\leanid{TNLean.MPS.AreaLaw.mutualInformation_cutEquiv_eq}.}
+Feeding the dyadic viable-subspace families of the degenerate ground space $G$
+into this mixed-state spectral-tail principle extends the regional entropy area
+law to every density matrix $\rho$ supported on $G$ and every interval
+$J=[p,r')$:
+\begin{align}
+    S(\rho_J) \le \log r + \frac{C}{g}\,u^3,
+    \label{eq:alvv_approximation_dg_mixed_entropy}
+\end{align}
+with a universal constant $C>0$, $g=\min\{\gamma,1\}$, and
+$u=1+\log q+\log(1/g)$, and with $g$ replaced by the uncapped gap $\gamma$
+whenever the interaction is frustration free (by
+(\ref{eq:alvv_approximation_ff_gap_bound}) in
+Section~\ref{sec:large_gap}).\footnote{%
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound} and
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound_of_isFrustrationFree}.}
+For the maximally mixed ground-space projector $\rho_G=r^{-1}P_G$ (which obeys
+$S(\rho_G)=\log r$), combining (\ref{eq:alvv_approximation_dg_mixed_entropy})
+with regional subadditivity across $J^c=[0,p)\cup[r',L)$ gives sharp
+mutual-information area laws for all prefix/suffix cuts ($A=[0,k)$, $B=[k,L)$)
+and interior-interval cuts ($J=[p,r')$, $J^c$):
+\begin{align}
+    I(A:B)_{\rho_G}
+     & = S\bigl((\rho_G)_A\bigr)+S\bigl((\rho_G)_B\bigr)-S(\rho_G)
+    \le \log r + \frac{2C}{g}\,u^3,
+    \label{eq:alvv_approximation_dg_mi_prefix}                       \\
+    I(J:J^c)_{\rho_G}
+     & = S\bigl((\rho_G)_J\bigr)+S\bigl((\rho_G)_{J^c}\bigr)-S(\rho_G)
+    \le 2\log r + \frac{3C}{g}\,u^3,
+    \label{eq:alvv_approximation_dg_mi_interval}
+\end{align}
+with exact coefficient $1$ on $\log r$ in
+(\ref{eq:alvv_approximation_dg_mi_prefix}), and with $g$ replaced by the
+uncapped gap $\gamma$ for frustration-free chains.\footnote{%
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_maximallyMixed_mutualInformation_bound}
+and
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_maximallyMixed_mutualInformation_bound_of_isFrustrationFree}.}
+
+\paragraph{A single orthonormal MPS basis for $G$.}
+The global approximation of Section~\ref{sec:global_mps} produces a separate
+approximant $\Phi$ for each input ground vector $\psi\in G$. Applying it at
+accuracy $\epsilon=\delta/(8(r+1))$ (so
+$a=16+\log(1/g)+\log(128(n+1)(r+1)/\delta)$) to each vector $b_i$ of the
+standard orthonormal basis of $G$ gives unit open-boundary matrix product
+states $\phi_1,\dots,\phi_r$ of bond dimension at most $rB$ with
+$\sum_{i=1}^r\|\phi_i-b_i\|^2\le r\epsilon/2\le\delta/16<1$. Consequently
+$F(b_i)=\phi_i$ is injective with $r$-dimensional range
+$V=\operatorname{span}\{\phi_i\}$, the subspaces $V$ and $G$ are mutually
+$\delta$-close, and every vector of $V$---in particular its standard
+orthonormal basis, chosen independently of any target vector---is an
+open-boundary matrix product state of bond dimension at most $r^2B$. The
+logarithmic bond factor $\log B$ obeys the capped bound
+(\ref{eq:alvv_approximation_global_bond}) with $a$ in place of $b$, the
+uncapped bound of Section~\ref{sec:large_gap} with factor
+$\max\{\gamma,1\}\le1+\log r/\log q$, and the rank-independent uncapped bound
+for frustration-free chains.\footnote{%
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis},
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_uncapped},
+and
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_of_isFrustrationFree}.}
+This is a mathematical basis-existence consequence of Theorem~4.9; for
+frustrated chains with $\gamma>1$ and $r\ge q$, the uncapped exponent retains
+the multiplier $\max\{\gamma,1\}$ discussed in Section~\ref{sec:large_gap},
+and the running time of the algorithm remains separate.
 
 \section*{The bounded recursive witness construction}
 
