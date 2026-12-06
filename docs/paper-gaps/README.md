@@ -547,14 +547,17 @@ Theorem:
 
 For MPDO renormalization fixed points:
 
-- `cpsv16_peps_boundary_rfp_specification.tex` records the source-faithful
-  double contraction defining the local PEPS boundary MPO tensor and the
-  missing algebraic data in the subsequent bulk-to-boundary RFP implication.
-  The local tensor and its LPDO/MPDO positivity consequences are complete. The
-  PEPS blocking spaces, transfer fixed-point choice, refinement factor, and
-  full trace-preserving completely positive maps are not specified by the
-  source diagrams, so the implication remains a missing statement rather than
-  a proof hole.
+- `cpsv16_peps_boundary_rfp_specification.tex` (resolved) records the
+  source-faithful double contraction defining the local PEPS boundary MPO
+  tensor and supplies the explicit algebraic PEPS horizontal-blocking
+  specification (`TNLean.PEPS.IsPEPSBoundaryRFP`), row-to-row transfer
+  operator (`TNLean.PEPS.IsRowTransferFixedPoint`), radial fixed-point
+  derivation, CPTP boundary coarse-graining and refinement channels, and
+  unit-Frobenius-norm insert normalization (`(B * Bᴴ).trace = 1`, proved
+  necessary for nonzero physical-trace transfer and achievable by `‖B‖_F⁻¹`
+  rescaling). Resolved in
+  `TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP.lean`, closing all
+  six previously not-ready nodes of `ch21_mpdo_rfp_peps_boundary.tex`.
 - `cpsv16_mpdo_zcl_correlation_length_boundary.tex` records the mixed-state
   observable insertion $\mathbb E_O=\sum_{i,j}O_{ji}M^{ij}$ and the
   unnormalized periodic two-point formula. Literal physical-trace
