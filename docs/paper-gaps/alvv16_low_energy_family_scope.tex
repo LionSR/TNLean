@@ -23,11 +23,12 @@ constants in that fixed-bandwidth branch may depend on this declared bandwidth.
 A companion additive-bandwidth development now establishes universal
 bandwidth-free constants $\exists A\ge100,K>0\ \forall\eta_{\rm LD}>0$ for the
 filter parameters, all-interval improving families, minimum-dimension bound,
-regional entropy area law, sharp fixed-cut, global, simultaneous and
-orthonormal-basis MPS approximations, whole-chain root refinement, and both the
-canonical and single-base printed-node sampled merge trees with high-probability
-Ritz outputs; see the bandwidth-uniform paragraph below. The explicit
-logarithmic local-dimension dependence is retained.
+pure- and mixed-state regional entropy and mutual-information area laws, sharp
+fixed-cut, global, simultaneous and orthonormal-basis MPS approximations,
+whole-chain root refinement, and both the canonical and single-base
+printed-node sampled merge trees with high-probability Ritz outputs; see the
+bandwidth-uniform paragraph below. The explicit logarithmic local-dimension
+dependence is retained.
 
 \paragraph{Geometry and buffers.}
 The common five-region intermediate construction uses
@@ -508,6 +509,32 @@ for every unit vector $\psi\in G(\eta_{\rm LD}-v)$.\footnote{\leanid{Real.exists
 \leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_regional_low_density_family},
 \leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_minimum_dimension},
 and \leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_regional_entropy}.}
+Applying the mixed-state viable-subspace Ky Fan tail bound to the same dyadic
+bandwidth-uniform families extends (\ref{eq:ld_scope_uniform_entropy}) to every
+density matrix $\rho$ supported on $G(\eta_{\rm LD}-v)$ across all positive
+local dimensions $q\ge1$ with one universal constant $K>0$ chosen before
+$\eta_{\rm LD}>0$; for $0<v\le\eta_{\rm LD}$, writing
+$r_{\rm in}=\dim G(\eta_{\rm LD}-v)$ and $r_{\rm out}=\dim G(\eta_{\rm LD})$,
+the maximally mixed inner-band projector
+$\rho_{\rm in}=r_{\rm in}^{-1}P_{G(\eta_{\rm LD}-v)}$ obeys
+$S(\rho_{\rm in})=\log r_{\rm in}$ and the prefix/suffix and interior-interval
+mutual-information area laws\footnote{\leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_mixed_regional_entropy}
+and
+\leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_maximallyMixed_mutualInformation}.}
+\begin{align}
+    S(\rho_J)
+     & \le \log r_{\rm out}
+    + K\left(\left(1+\frac{1}{v}\right)V^3+\eta_{\rm LD}V\right),
+    \label{eq:ld_scope_uniform_mixed_entropy}                             \\
+    I\bigl([0,k):[k,L)\bigr)_{\rho_{\rm in}}
+     & \le 2\log r_{\rm out}-\log r_{\rm in}
+    + 2K\left(\left(1+\frac{1}{v}\right)V^3+\eta_{\rm LD}V\right),
+    \label{eq:ld_scope_uniform_mi_prefix}                                 \\
+    I(J:J^c)_{\rho_{\rm in}}
+     & \le 3\log r_{\rm out}-\log r_{\rm in}
+    + 3K\left(\left(1+\frac{1}{v}\right)V^3+\eta_{\rm LD}V\right).
+    \label{eq:ld_scope_uniform_mi_interval}
+\end{align}
 For the independent sharp approximation scales, choosing $t=Ca+\eta_{\rm LD}$
 with a universal constant $C\ge21$ and
 $a=16+\log(1/g)+\log(c/\delta)+\log(1+\eta_{\rm LD})$ yields an integer window
@@ -624,8 +651,9 @@ $E_0+\eta_{\rm LD}-\mu+\delta$ are now proved for every sample in $S$, while
 the printed count $r=\dim G(\eta_{\rm LD})$ is refuted as false-source by the
 two-qubit obstruction recorded in the paragraph on the printed output clause.
 The bandwidth-uniform universal constants from
-(\ref{eq:ld_scope_uniform_dimension})--(\ref{eq:ld_scope_uniform_entropy}) and
-the sharp approximation theorems are now lifted into the reference bond
+(\ref{eq:ld_scope_uniform_dimension})--(\ref{eq:ld_scope_uniform_mi_interval})
+and the sharp approximation theorems are now lifted into mixed-state regional
+entropy, maximally mixed inner-band mutual information, the reference bond
 (\ref{eq:ld_scope_uniform_tree_ref}), whole-chain root refinement, and both the
 canonical ($M_0=D^6s^3$) and single-base printed-node ($D^cs\le M_0=Ds^2$)
 sampled merge trees with high-probability Ritz outputs.

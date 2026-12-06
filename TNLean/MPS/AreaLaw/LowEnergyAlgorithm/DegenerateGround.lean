@@ -11,6 +11,8 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGConstantNodeParent
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGConstantNodeTreeApproximation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGHalfScaleParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGMixedEntropy
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGOrthonormalMPSBasis
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGPrintedNodeTree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower

@@ -608,3 +608,337 @@ estimates of \cite[Theorem~4.9]{Arad2016RigorousRG}; see
     Corollary~\ref{cor:physical_dg_uncapped_designated_and_entropy} and
     doubling the universal constants yields all four bounds.
 \end{proof}
+
+\subsection{Mixed-state regional entropy and mutual information}
+\label{sec:physical_dg_mixed_entropy}
+
+A density matrix supported on a target subspace $G$ diagonalizes into a
+convex combination of pure states in $G$, so every viable regional subspace
+for $G$ controls the reduced-state spectral tails via Ky Fan's principle.
+This lifts both the gapped degenerate-ground-space and bandwidth-uniform
+low-density regional entropy area laws from pure vectors to arbitrary
+mixed states, and gives sharp mutual-information area laws for maximally
+mixed spectral projectors.
+
+\begin{lemma}[Mixed-state viable-subspace spectral tails]
+    \label{lem:mixed_cut_spectral_probability}
+    \lean{TNLean.MPS.AreaLaw.mixed_cut_spectral_probability}
+    \leanok
+    Let $c:\alpha\simeq\sigma\times\beta$ be a bijection of finite
+    configuration sets, let $T_m:\mathcal H_\alpha\simeq\mathcal H_\sigma
+        \otimes\mathcal H_\beta$ be a linear isometry whose coordinate action
+    matches $c$, let $G\subseteq\mathcal H_\alpha$ be a subspace, and let
+    $\rho\ge0$ be a trace-one operator on $\mathcal H_\alpha$ whose range lies
+    in $G$. Write $\rho_\sigma=\operatorname{Tr}_\beta(\rho\circ c^{-1})$ for
+    the reduced state and $p$ for its nonincreasing eigenvalue sequence. Then
+    $p$ is a probability distribution satisfying $S(\rho_\sigma)=H(p)$, and
+    for every $\delta$-viable subspace $S\subseteq\mathcal H_\sigma$ for
+    $T_m(G)$ with $\dim S\le R$, the Ky Fan $R$-norm and spectral tail obey
+    \begin{align}
+        1-\delta          & \le\|\rho_\sigma\|_{(R)}, &
+        \sum_{a\ge R} p_a & \le\delta.
+        \label{eq:mixed_cut_spectral_tail}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Since $\rho\ge0$ has trace one, its reduced state $\rho_\sigma\ge0$ has
+    trace one, so $p$ sums to one and $S(\rho_\sigma)=H(p)$. Let $P_S$ be the
+    orthogonal projector onto $S$ and pull $P_S\otimes\Id_\beta$ back along
+    $c$ to the projector $Q$ on $\mathcal H_\alpha$, which matches the
+    orthogonal projection onto the coordinate extension of $S$. Then
+    \begin{align}
+        \operatorname{Tr}(P_S\rho_\sigma)
+         & =\operatorname{Tr}(Q\rho)
+        =\sum_k\lambda_k\langle v_k,Qv_k\rangle,
+        \label{eq:mixed_cut_trace_eigen}
+    \end{align}
+    where $\rho=\sum_k\lambda_k\ketbra{v_k}{v_k}$ is a spectral decomposition.
+    Every eigenvector $v_k$ with $\lambda_k\ne0$ satisfies $v_k\in G$, so
+    $\delta$-viability of $S$ gives $\langle v_k,Qv_k\rangle\ge1-\delta$ and
+    (\ref{eq:mixed_cut_trace_eigen}) yields
+    $\operatorname{Tr}(P_S\rho_\sigma)\ge1-\delta$. If
+    $\dim S<|\sigma|$, Ky Fan's variational bound and monotonicity give
+    $\operatorname{Tr}(P_S\rho_\sigma)\le\|\rho_\sigma\|_{(\dim S)}
+        \le\|\rho_\sigma\|_{(R)}$; if $\dim S=|\sigma|$, then $P_S=\Id$ and
+    $\|\rho_\sigma\|_{(R)}=\operatorname{Tr}\rho_\sigma=1$. Since the tail
+    beyond $R$ equals $\operatorname{Tr}\rho_\sigma-\|\rho_\sigma\|_{(R)}$,
+    both inequalities in (\ref{eq:mixed_cut_spectral_tail}) follow.
+\end{proof}
+
+\begin{lemma}[Maximally mixed subspace entropy, regional subadditivity, and cut mutual information]
+    \label{lem:mixed_maximally_mixed_and_subadditivity}
+    \lean{TNLean.MPS.AreaLaw.vonNeumannEntropy_maximallyMixed_subspace,
+        TNLean.MPS.AreaLaw.regionMatrix_vonNeumannEntropy_union_le,
+        TNLean.MPS.AreaLaw.mutualInformation_cutEquiv_eq}
+    \leanok
+    \begin{enumerate}
+        \item For every nonzero subspace $G\subseteq\mathcal H_\alpha$ of
+              dimension $r$, the normalized orthogonal projector
+              $\rho_G=r^{-1}P_G$ is positive semidefinite with
+              $\operatorname{Tr}\rho_G=1$, range contained in $G$, and
+              \begin{align}
+                  S(\rho_G) & =\log r.
+                  \label{eq:maximally_mixed_entropy}
+              \end{align}
+        \item For every density matrix $\rho$ on a finite site system and
+              every pair of disjoint regions $R,T$,
+              \begin{align}
+                  S(\rho_{R\cup T}) & \le S(\rho_R)+S(\rho_T).
+                  \label{eq:mixed_regional_subadditivity}
+              \end{align}
+        \item For every Hermitian operator $\rho$ on a finite site system and
+              every region $A$, the bipartite quantum mutual information of
+              $\rho$ reindexed across $(A,A^c)$ equals
+              $S(\rho_A)+S(\rho_{A^c})-S(\rho)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    For (1), $P_G$ is Hermitian and idempotent with trace $r>0$, so
+    $\rho_G=r^{-1}P_G\ge0$ has trace one, range contained in $G$, and obeys
+    $\rho_G^2=r^{-1}\rho_G$. Every eigenvalue $\mu$ of $\rho_G$ therefore
+    satisfies $\mu\in\{0,r^{-1}\}$, so
+    $-\mu\log\mu=-\mu\log(r^{-1})$ for all eigenvalues, and summing yields
+    (\ref{eq:maximally_mixed_entropy}). For (2), reindexing $\rho_{R\cup T}$
+    across the disjoint-union configuration bijection identifies its two
+    partial traces with $\rho_R$ and $\rho_T$, so bipartite subadditivity
+    gives (\ref{eq:mixed_regional_subadditivity}). For (3), reindexing
+    invariance of bipartite mutual information across the cut bijection
+    identifies the left partial trace with $\rho_{A^c}$ up to the canonical
+    complement configuration bijection.
+\end{proof}
+
+\begin{theorem}[Mixed-state regional entropy area law for a degenerate ground space]
+    \label{thm:physical_dg_interval_mixed_entropy}
+    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound,
+        TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound_of_isFrustrationFree}
+    \leanok
+    \uses{lem:mixed_cut_spectral_probability,thm:physical_interval_all_accuracy_family,thm:dg_logarithmic_rank_tail_entropy,thm:dg_entropy_coefficient_bound,thm:physical_dg_ff_gap_le_two}
+    There are universal constants $C,C_{\mathrm{ff}}>0$ with the following
+    property. Let $H=\sum_{i=0}^{L-2}h_i$ satisfy the physical hypotheses of
+    Theorem~\ref{thm:physical_dg_interval_entropy_bound} with ground space $G$
+    of dimension $r$, gap $\gamma>0$, $g=\min\{\gamma,1\}$, and
+    $u=1+\log q+\log(1/g)$. For every density matrix $\rho$ whose range lies
+    in $G$ and every interval $J=[p,r')$, the reduced state $\rho_J$ satisfies
+    \begin{align}
+        S(\rho_J) & \le\log r+\frac{C}{g}u^3.
+        \label{eq:physical_dg_mixed_entropy}
+    \end{align}
+    If the interaction is frustration free, then $\rho_J$ satisfies the
+    uncapped bound
+    \begin{align}
+        S(\rho_J) & \le\log r+\frac{C_{\mathrm{ff}}}{\gamma}u^3,
+        \label{eq:physical_dg_ff_mixed_entropy}
+    \end{align}
+    with no rank-dependent multiplier.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mixed_cut_spectral_probability,thm:physical_interval_all_accuracy_family,thm:dg_logarithmic_rank_tail_entropy,thm:dg_entropy_coefficient_bound,thm:physical_dg_ff_gap_le_two}
+    Theorem~\ref{thm:physical_interval_all_accuracy_family} supplies an
+    initial viable subspace $W_0$ of dimension at most $rD_0^{24}$ and
+    improving families at count bases $m_i=q2^i$ producing
+    $(1/(2m_i))$-viable subspaces of dimension at most $rD_0^{24}D_i^2$.
+    Applying Lemma~\ref{lem:mixed_cut_spectral_probability} to the actual
+    regional cut isometry bounds the spectral tail of $\rho_J$ beyond
+    $rD_0^{24}D_i^2$ by $1/(2m_i)\le 2^{-(i+1)}$. Applying
+    Lemma~\ref{thm:dg_logarithmic_rank_tail_entropy} and
+    Lemma~\ref{thm:dg_entropy_coefficient_bound} yields
+    (\ref{eq:physical_dg_mixed_entropy}). When the interaction is frustration
+    free, Theorem~\ref{thm:physical_dg_ff_gap_le_two} gives $\gamma\le2$,
+    whence $1/g\le 2/\gamma$, establishing
+    (\ref{eq:physical_dg_ff_mixed_entropy}) with $C_{\mathrm{ff}}=2C$.
+\end{proof}
+
+\begin{corollary}[Sharp mutual-information area law for the maximally mixed ground space]
+    \label{cor:physical_dg_maximally_mixed_mi}
+    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_maximallyMixed_mutualInformation_bound,
+        TNLean.MPS.AreaLaw.exists_physical_dg_maximallyMixed_mutualInformation_bound_of_isFrustrationFree}
+    \leanok
+    \uses{lem:mixed_maximally_mixed_and_subadditivity,thm:physical_dg_interval_mixed_entropy}
+    Under the hypotheses of Theorem~\ref{thm:physical_dg_interval_mixed_entropy},
+    the maximally mixed ground-space state $\rho_G=r^{-1}P_G$ is a density
+    matrix with $S(\rho_G)=\log r$ obeying, for every prefix cut $0\le k\le L$
+    and every interval $J=[p,r')$,
+    \begin{align}
+        S\bigl((\rho_G)_{[0,k)}\bigr)+S\bigl((\rho_G)_{[k,L)}\bigr)-S(\rho_G)
+         & \le\log r+\frac{2C}{g}u^3,
+        \label{eq:physical_dg_maximally_mixed_mi_prefix} \\
+        S\bigl((\rho_G)_J\bigr)+S\bigl((\rho_G)_{J^c}\bigr)-S(\rho_G)
+         & \le2\log r+\frac{3C}{g}u^3.
+        \label{eq:physical_dg_maximally_mixed_mi_interval}
+    \end{align}
+    If the interaction is frustration free, both
+    (\ref{eq:physical_dg_maximally_mixed_mi_prefix}) and
+    (\ref{eq:physical_dg_maximally_mixed_mi_interval}) hold with $C/g$
+    replaced by the uncapped coefficient $C_{\mathrm{ff}}/\gamma$.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{lem:mixed_maximally_mixed_and_subadditivity,thm:physical_dg_interval_mixed_entropy}
+    By Lemma~\ref{lem:mixed_maximally_mixed_and_subadditivity}, $\rho_G$ is a
+    density matrix supported on $G$ with $S(\rho_G)=\log r$. Applying
+    Theorem~\ref{thm:physical_dg_interval_mixed_entropy} to $[0,k)$ and
+    $[k,L)$ and subtracting $S(\rho_G)=\log r$ cancels one factor of $\log r$,
+    giving (\ref{eq:physical_dg_maximally_mixed_mi_prefix}). For an interior
+    interval $J=[p,r')$, decomposing $J^c=[0,p)\cup[r',L)$ and applying
+    regional subadditivity (\ref{eq:mixed_regional_subadditivity}) yields
+    $S((\rho_G)_{J^c})\le S((\rho_G)_{[0,p)})+S((\rho_G)_{[r',L)})$; applying
+    Theorem~\ref{thm:physical_dg_interval_mixed_entropy} to the three
+    intervals and subtracting $S(\rho_G)=\log r$ gives
+    (\ref{eq:physical_dg_maximally_mixed_mi_interval}). The frustration-free
+    estimates follow identically from (\ref{eq:physical_dg_ff_mixed_entropy}).
+\end{proof}
+
+\begin{theorem}[Bandwidth-uniform mixed-state regional entropy and mutual information]
+    \label{thm:ld_unif_mixed_entropy_and_mi}
+    \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_mixed_regional_entropy,
+        TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_maximallyMixed_mutualInformation}
+    \leanok
+    \uses{lem:mixed_cut_spectral_probability,lem:mixed_maximally_mixed_and_subadditivity,thm:ld_unif_regional_family,lem:ld_unif_min_dim_capped,lem:ld_unif_capped_width,thm:dg_logarithmic_rank_tail_entropy}
+    There exists a universal constant $K>0$ (chosen before $\eta>0$) such that
+    for every $\eta>0$, every positive local dimension $q\ge1$, $L\in\N$,
+    $v>0$, and every positive-contraction nearest-neighbour Hamiltonian $H$,
+    setting $V=1+\log q+\log(1+1/v)+\log(1+\eta)$,
+    $r_{\mathrm{out}}=\dim G(\eta)$, and
+    $r_{\mathrm{in}}=\dim G(\eta-v)$:
+    \begin{enumerate}
+        \item Every density matrix $\rho$ whose range lies in $G(\eta-v)$ and
+              every interval $J=[p,r')$ satisfy
+              \begin{align}
+                  S(\rho_J)
+                   & \le\log r_{\mathrm{out}}
+                  +K\left(\left(1+\frac{1}{v}\right)V^3+\eta V\right).
+                  \label{eq:ld_unif_mixed_entropy}
+              \end{align}
+        \item Whenever $0<v\le\eta$, the maximally mixed inner-band state
+              $\rho_{\mathrm{in}}=r_{\mathrm{in}}^{-1}P_{G(\eta-v)}$ is a
+              density matrix with $S(\rho_{\mathrm{in}})=\log r_{\mathrm{in}}$
+              satisfying, for every prefix cut $0\le k\le L$ and every
+              interval $J=[p,r')$,
+              \begin{align}
+                  S\bigl((\rho_{\mathrm{in}})_{[0,k)}\bigr)
+                  +S\bigl((\rho_{\mathrm{in}})_{[k,L)}\bigr)
+                  -S(\rho_{\mathrm{in}})
+                   & \le2\log r_{\mathrm{out}}-\log r_{\mathrm{in}}
+                  +2K\left(\left(1+\frac{1}{v}\right)V^3+\eta V\right),
+                  \label{eq:ld_unif_maximally_mixed_mi_prefix}      \\
+                  S\bigl((\rho_{\mathrm{in}})_J\bigr)
+                  +S\bigl((\rho_{\mathrm{in}})_{J^c}\bigr)
+                  -S(\rho_{\mathrm{in}})
+                   & \le3\log r_{\mathrm{out}}-\log r_{\mathrm{in}}
+                  +3K\left(\left(1+\frac{1}{v}\right)V^3+\eta V\right).
+                  \label{eq:ld_unif_maximally_mixed_mi_interval}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mixed_cut_spectral_probability,lem:mixed_maximally_mixed_and_subadditivity,thm:ld_unif_regional_family,lem:ld_unif_min_dim_capped,lem:ld_unif_capped_width,thm:dg_logarithmic_rank_tail_entropy}
+    For $q=1$, every regional matrix has rank at most one, giving zero entropy
+    and trivial validity of (\ref{eq:ld_unif_mixed_entropy}). For $q\ge2$ and
+    $v>\eta$, $G(\eta-v)=\{0\}$ supports no trace-one operator. For $q\ge2$
+    and $0<v\le\eta$, set $b=\min\{v,\eta/2\}$, $g=\min\{b/6,1\}$, and
+    $m=q\lceil e^{100}\rceil$. Lemma~\ref{lem:ld_unif_min_dim_capped} gives a
+    $3/200$-viable space $W_0$ for $G(\eta-b/2)$, and
+    Theorem~\ref{thm:ld_unif_regional_family} at dyadic bases $m_i=m2^i$ maps
+    $W_0$ to $2^{-(i+1)}$-viable subspaces for
+    $G(\eta-b)\supseteq G(\eta-v)$ of dimension at most
+    $(\dim W_0)D_0^{24}D_i^2$. Lemma~\ref{lem:mixed_cut_spectral_probability}
+    converts these into mixed-state spectral tails for $\rho_J$, and summing
+    via Lemma~\ref{thm:dg_logarithmic_rank_tail_entropy} and
+    Lemma~\ref{lem:ld_unif_capped_width} yields
+    (\ref{eq:ld_unif_mixed_entropy}). When $0<v\le\eta$, an eigenvector at the
+    least eigenvalue lies in $G(\eta-v)\ne\{0\}$; applying part~(1) and
+    Lemma~\ref{lem:mixed_maximally_mixed_and_subadditivity} to
+    $\rho_{\mathrm{in}}$ (with regional subadditivity across
+    $J^c=[0,p)\cup[r',L)$) yields
+    (\ref{eq:ld_unif_maximally_mixed_mi_prefix}) and
+    (\ref{eq:ld_unif_maximally_mixed_mi_interval}).
+\end{proof}
+
+\subsection{A single orthonormal matrix product basis for the ground space}
+\label{sec:physical_dg_mps_basis}
+
+Applying the global matrix product state approximation to the standard
+orthonormal basis of $G$ produces a single $r$-dimensional subspace $V$ of
+open-boundary matrix product states approximating $G$ in both directions,
+yielding an orthonormal matrix product basis completely independent of any
+target ground vector.
+
+\begin{theorem}[Single orthonormal matrix product basis for a degenerate ground space]
+    \label{thm:physical_dg_orthonormal_mps_basis}
+    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis,
+        TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_uncapped,
+        TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_of_isFrustrationFree}
+    \leanok
+    \uses{thm:physical_dg_normalized_mps_approximation,thm:physical_dg_uncapped_approximation,thm:physical_dg_ff_uncapped,lem:mps_indexed_family_span}
+    There are universal constants $K,K_{\mathrm{u}},K_{\mathrm{ff}}>0$ with
+    the following property. Let $H=\sum_{i=0}^{L-2}h_i$ satisfy the physical
+    hypotheses of Theorem~\ref{thm:physical_dg_normalized_mps_approximation}
+    on a chain of $L$ sites with ground space $G$ of dimension $r$, gap
+    $\gamma>0$, $g=\min\{\gamma,1\}$, and $u=1+\log q+\log(1/g)$. For every
+    $0<\delta\le1$, put $\epsilon=\delta/(8(r+1))$ and
+    \begin{align}
+        a & =16+\log(1/g)+\log\bigl(128(L+1)(r+1)/\delta\bigr).
+        \label{eq:physical_dg_basis_scale}
+    \end{align}
+    Then there exist an integer $B\ge1$ and unit open-boundary matrix product
+    states $\phi_1,\dots,\phi_r$ of bond dimension at most $rB$ approximating
+    the standard orthonormal basis $(b_i)_{i=1}^r$ of $G$ with
+    $\|\phi_i-b_i\|^2\le\epsilon/2$ such that the linear map $F(b_i)=\phi_i$
+    is injective with $r$-dimensional range $V=\operatorname{span}\{\phi_i\}$,
+    $V$ and $G$ are $\delta$-close in both directions, and every vector of
+    $V$---in particular its standard orthonormal basis, independent of any
+    input ground vector---is an open-boundary matrix product state of bond
+    dimension at most $r^2B$, where $\log B$ satisfies:
+    \begin{enumerate}
+        \item in general (capped gap),
+              \begin{align}
+                  \log B & \le K\bigl(u^3/g+g^{-1/4}a^{3/4}u\bigr)(1+\log a);
+                  \label{eq:physical_dg_basis_bond_capped}
+              \end{align}
+        \item in general (uncapped gap), with
+              $\max\{\gamma,1\}\le1+\log r/\log q$,
+              \begin{align}
+                  \log B & \le K_{\mathrm{u}}\max\{\gamma,1\}
+                  \bigl(u^3/\gamma+\gamma^{-1/4}a^{3/4}u\bigr)(1+\log a);
+                  \label{eq:physical_dg_basis_bond_uncapped}
+              \end{align}
+        \item whenever the interaction is frustration free (uncapped gap with
+              no rank-dependent multiplier),
+              \begin{align}
+                  \log B & \le K_{\mathrm{ff}}
+                  \bigl(u^3/\gamma+\gamma^{-1/4}a^{3/4}u\bigr)(1+\log a).
+                  \label{eq:physical_dg_basis_bond_ff}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:physical_dg_normalized_mps_approximation,thm:physical_dg_uncapped_approximation,thm:physical_dg_ff_uncapped,lem:mps_indexed_family_span}
+    Set $\epsilon=\delta/(8(r+1))$, so $0<\epsilon\le1$ and
+    $16(L+1)/\epsilon=128(L+1)(r+1)/\delta$. Applying
+    Theorem~\ref{thm:physical_dg_normalized_mps_approximation},
+    Lemma~\ref{thm:physical_dg_uncapped_approximation}, or
+    Theorem~\ref{thm:physical_dg_ff_uncapped} at accuracy $\epsilon$ yields a
+    bond factor $B\ge1$ satisfying (\ref{eq:physical_dg_basis_bond_capped}),
+    (\ref{eq:physical_dg_basis_bond_uncapped}), or
+    (\ref{eq:physical_dg_basis_bond_ff}) respectively, together with unit
+    open-boundary matrix product states $\phi_i$ of bond dimension at most
+    $rB$ obeying $\|\phi_i-b_i\|^2\le\epsilon/2$ for each vector $b_i$ of the
+    standard orthonormal basis of $G$. Summing over $i=1,\dots,r$ gives
+    \begin{align}
+        \sum_{i=1}^r\|\phi_i-b_i\|^2
+         & \le\frac{r\epsilon}{2}=\frac{r\delta}{16(r+1)}
+        \le\frac{\delta}{16}<1.
+        \label{eq:physical_dg_basis_error_sum}
+    \end{align}
+    Parseval's identity and Cauchy--Schwarz therefore show that $F$ is
+    injective with $\dim V=r$ and that $V$ and $G$ are $(\delta/16)$-close,
+    hence $\delta$-close, in both directions.
+    Lemma~\ref{lem:mps_indexed_family_span} bounds the bond dimension of every
+    vector in $V=\operatorname{span}\{\phi_i\}$, and in particular of every
+    vector in its standard orthonormal basis, by $r(rB)=r^2B$.
+\end{proof}
