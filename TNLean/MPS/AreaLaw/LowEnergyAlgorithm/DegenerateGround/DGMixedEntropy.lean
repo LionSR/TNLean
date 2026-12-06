@@ -108,7 +108,7 @@ private theorem trace_mul_re_eq_sum_eigenbasis_inner
   rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
     simp [mul_comm, mul_left_comm, mul_assoc]
 
-private noncomputable abbrev actualRegionSplit
+private noncomputable def actualRegionSplit
     {V : Type*} [Fintype V] [DecidableEq V]
     (β : V → Type*) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)] (J : Finset V) :
     EuclideanSpace ℂ ((v : V) → β v) ≃ₗᵢ[ℂ]
