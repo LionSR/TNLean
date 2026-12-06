@@ -18,6 +18,12 @@ import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
 import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 import TNLean.MPS.Examples.PVBS.PVBSLocalization
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPartition
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSectorBounds
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSingleSector
 import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
 import TNLean.MPS.Examples.PVBS.PVBSOpenChainGap
 import TNLean.MPS.Examples.PVBS.PVBSPeriodicGroundSpace
@@ -46,10 +52,13 @@ for all `‖q‖ ≠ 1` with critical gaplessness on `‖q‖ = 1`, boundary loc
 right-boundary threshold corrected as a local fix), and the general `n`-species PVBS model (two-site
 orthogonal projector, `n = 1` recovery, species-number conservation, single-species dispersions and
 critical gaplessness, exact `2^n`-dimensional open ground space for `N ≥ n`, small-ring vacuum
-non-uniqueness for `2 ≤ N ≤ n`, and bound-pair refutation of the linear particle-number lower bound
-for `n ≥ 2`, `N ≥ 3`; the multi-particle uniform thermodynamic gap for `n ≥ 2` remains a recorded
-scope restriction). For the W state they prove the open-boundary
-representation and the failure of its periodic closure (arXiv:2011.12127, Appendix A,
+non-uniqueness for `2 ≤ N ≤ n`, bound-pair refutation of the linear particle-number lower bound
+for `n ≥ 2`, `N ≥ 3`, and the full multi-particle uniform open-chain spectral gap and complete
+open-chain phase-diagram dichotomy for every `n`, every admissible exchange phase `η`, and every
+`q : Fin n → ℂ` via Nachtergaele's martingale method and zero-parameter reduction; the conjectured
+exact thermodynamic gap value `min_i (‖q i‖ - 1)² / (1 + ‖q i‖²)` for `n ≥ 2` and the multi-species
+periodic uniform gap remain recorded scope restrictions). For the W state they prove the
+open-boundary representation and the failure of its periodic closure (arXiv:2011.12127, Appendix A,
 lines 2348–2362), and the bond-dimension bounds of arXiv:quant-ph/0608197, lines 2182–2225, with
 the canonical form and condition C1 as hypotheses or at lengths without small divisors.
 
