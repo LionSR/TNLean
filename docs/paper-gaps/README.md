@@ -176,8 +176,11 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
   the constants multiplying. Finally it records the scope of the physical
   entropy and local-equivalence results of Section 6: connected regular
   regions, contiguous simply connected torus regions with periods at least
-  three, and no identification with the entire parent-Hamiltonian ground
-  space; these remaining restrictions are open.
+  three, and global twisted-sector checkerboard blocking plus depth-1 ambient
+  physical parity-disentangler tiling and `w, h ≥ 2` parent ground-space /
+  projector conjugation for the Kitaev toric-code PEPS
+  (`KitaevGlobalPhysicalSupportTiling.lean`); odd fine periods and non-binary
+  regular-`G` extensions remain open.
 - `scp10_g_isometric_commuting_parent_hamiltonian.tex` (scope restriction,
   resolved) records, for Lemma 6.11 and Theorem 6.12 of arXiv:1001.3807,
   that the operator `∑ tr[AⁱAʲ(AᵏAˡ)†] |ij⟩⟨kl|` of a `G`-isometric matrix

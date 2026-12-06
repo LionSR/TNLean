@@ -11,6 +11,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.Examples.ToricCode.IsingBoundaryInteraction
 import TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking
 import TNLean.PEPS.Examples.ToricCode.KitaevGlobalCheckerboardBlocking
+import TNLean.PEPS.Examples.ToricCode.KitaevGlobalPhysicalSupportTiling
 import TNLean.PEPS.Examples.ToricCode.KitaevNativeBoundaryCNOT
 import TNLean.PEPS.Examples.ToricCode.KitaevNativeCheckerboardBlocking
 import TNLean.PEPS.Examples.ToricCode.KitaevNativeGlobalBlocking
@@ -33,10 +34,16 @@ closures with `I` or `Z` on the two seams have explicit seam-parity amplitudes a
 independent. The four-site checkerboard blocking of Kitaev's tensor is computed exactly on one
 block, on one native plaquette of the torus, and globally on the torus of doubled periods, where
 it is the network of the dual quantum-double tensor; boundary CNOTs and a physical parity
-permutation reduce a block to its color support. The factor `2` is kept rather than normalized
-(Local fix, `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`); no physical
-renormalization operation is asserted, and the span of the four closures is not identified with
-a parent-Hamiltonian ground space.
+permutation reduce a block to its color support. On every doubled-period torus `(2w) × (2h)`
+(`w, h ≥ 1`), the global twisted-sector blocking extends to all four seam twists `(g, h) ∈ ℤ₂²`,
+and the depth-1 tiled parity unitary disentangles `wh` zero-state ancillas out of the `4wh` fine
+qubits with exact norm scaling `2^{wh/2}` and pairwise orthogonal overlaps `2^{2wh+1} δ`. For
+`w, h ≥ 2`, this disentangler maps the four-dimensional fine twisted-sector span isometrically onto
+`(ker H_coarse) ⊗ ℂ |0⟩^{⊗ wh}` and conjugates the orthogonal ground-space projectors for every
+complete positive labelled plaquette parent Hamiltonian of the reduced coarse color tensor. The
+factor `2` is kept rather than normalized (Local fix,
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`); odd fine periods and non-binary groups
+remain outside this binary checkerboard reduction.
 
 ## General theorems instantiated
 
@@ -60,5 +67,10 @@ a parent-Hamiltonian ground space.
   configuration; SCP10, Corollary 6.10.
 * `TNLean.PEPS.kitaevPeriodicTilingEquiv` and `TNLean.PEPS.torusBondNetwork_one` (periodic
   checkerboard tiling and torus networks): the elementary checkerboard PEPS on the doubled-period
-  torus is the dual network on the coarse torus; SCP10, Section 7.1.
+  torus is the dual network on the coarse torus, both untwisted and across all four seam twists
+  `(g, h) ∈ ℤ₂²`; SCP10, Section 7.1.
+* `TNLean.PEPS.IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan` (parent
+  ground-space characterization): for `w, h ≥ 2`, the depth-1 parity disentangler maps the
+  four-dimensional fine twisted-sector span isometrically onto `(ker H_coarse) ⊗ ℂ |0⟩^{⊗ wh}`
+  and conjugates the ground-space orthogonal projectors; SCP10, Theorems 5.7, 5.9, and Section 7.1.
 -/

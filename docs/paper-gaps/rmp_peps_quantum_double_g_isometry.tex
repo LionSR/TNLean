@@ -1233,7 +1233,7 @@ $|\chi(k)|<d$ (covering every faithful irreducible representation on any
 non-central flux $k\notin Z(G)$). Smaller torus periods ($w<5$ or $H<4$)
 remain outside this scope.
 
-\section{The unblocked toric-code tensor}
+\section{The unblocked toric-code tensor}\label{sec:rmp_peps_unblocked_toric_code}
 The four elementary binary tensors of
 \path{eq:ex:kitaev-tens} are contracted around the actual checkerboard
 square, retaining all eight boundary legs and all four original physical
@@ -1258,23 +1258,88 @@ unitary native boundary transformation and the exact identity
     \mathsf A_v\mathsf C_v=\mathsf K_v E_v^\dagger,
 \]
 where $E_v$ is an isometric inclusion of the four retained boundary bits.
-These local tensor-map identities now have a global counterpart for the
-untwisted binary checkerboard state on a torus of even periods $2w,2h$,
-with $w,h>0$. Division into $2\times2$ squares gives a disjoint tiling
-compatible with every nearest-neighbor bond, including periodic seams.
-Reindexing all fine bonds into internal and crossing labels and then
-summing the internal labels gives the product of the actual blocked tensors.
-Every surviving crossing pair has equal labels, so the global contraction
-is exactly the color-difference PEPS on the $w\times h$ torus, with no
-extra scalar. A bijective physical regrouping preserves inner products in
-both directions and sends the complete fine state to this coarse state.
-The redundant registers eliminated in this calculation are virtual.
+These local tensor-map identities now have a complete global counterpart on
+every doubled-period torus of even periods $2w,2\ell$ ($w,\ell\ge 1$), across
+all four twisted torus sectors $(g,h)\in\mathbb{Z}_2^2$:
+\begin{enumerate}
+    \item \emph{Twisted-sector global checkerboard blocking ($w,\ell\ge 1$).}
+    Division into $2\times 2$ squares gives a disjoint tiling compatible with
+    every nearest-neighbor bond and both periodic seams. Every internal bond
+    avoids both fine seams, while both fine bonds of each seam-crossing pair
+    receive the same shift $g$ or $h$, preserving the equality constraint
+    $(b_1+g)+(b_2+g)=b_1+b_2$ in $\mathbb{Z}_2$ and shifting the retained
+    coarse color accordingly. The bijective physical regrouping unitary $B$
+    maps every fine twisted state onto the coarse color-difference closure and,
+    up to cyclic physical block reordering, onto the dual toric-code
+    quantum-double closure:
+    \begin{align}
+        B\ket{\Psi_{\mathrm{fine}}(g,h)} & =\ket{\mathcal{M}(K\mid g,h)},
+        \label{eq:rmp_peps_kitaev_global_twisted_blocking}
+    \end{align}
+    proved in \leanid{TNLean.PEPS.kitaevPeriodicTwistedBlockedCoeff_eq_colorClosure},
+    \leanid{TNLean.PEPS.kitaevPhysicalBlockingMatrix_mulVec_fineTwistedState},
+    and \leanid{TNLean.PEPS.kitaevPeriodicFineTwistedState_eq_quantumDoubleClosure}.
 
-Only identity bond matrices occur: no twisted torus sector is asserted.
-The physical map is regrouping, not an independently constructed physical
-CNOT disentangler. Odd fine periods are outside this tiling. The arbitrary
-regular-$G$ physical reduction to the same coarse tensor and neighboring
-maximally entangled pairs in Observations~6.5--6.6 remains a separate claim.
+    \item \emph{Depth-$1$ ambient physical parity-disentangler unitary,
+    ancilla separation, norm scaling, and $4$D orthogonality ($w,\ell\ge 1$).}
+    Conjugating $\bigotimes_{v\in T_C}R$ by $B$ defines the ambient depth-$1$
+    unitary $U_{\mathrm{par}}=B^\dagger R^{\otimes w\ell}B\in\mathrm{U}(\mathbb{C}^{\mathbb{Z}_2^{T_F}})$
+    (\leanid{TNLean.PEPS.kitaevGlobalPhysicalParityMatrix_mem_unitaryGroup})
+    and its coordinate-split disentanglers $U_{\mathrm{blk}},U_{\mathrm{fin}}$.
+    Applying $RK=E_PK_3$ blockwise globally disentangles $w\ell$ zero-state
+    parity ancillas out of the $4w\ell$ fine qubits onto the $3w\ell$ active
+    color-difference qubits for every $(g,h)\in\mathbb{Z}_2^2$ and every
+    coherent superposition (\leanid{TNLean.PEPS.kitaevGlobalBlockDisentangler_mulVec_fineTwistedState},
+    \leanid{TNLean.PEPS.kitaevGlobalBlockDisentangler_mulVec_fineTwistedState_sum}):
+    \begin{align}
+        U_{\mathrm{blk}}\ket{\Psi_{\mathrm{fine}}(g,h)}
+        & =\ket{\Psi_{\mathrm{red}}(g,h)}\otimes\ket{0}^{\otimes w\ell}.
+        \label{eq:rmp_peps_kitaev_global_disentangling}
+    \end{align}
+    Composing the active space with $J_G^{\otimes w\ell}$ yields
+    $J_G^{\otimes w\ell}\ket{\Psi_{\mathrm{red}}(g,h)}=2^{w\ell/2}\ket{\Psi_\Pi(g,h)}$,
+    exact Euclidean norm scaling
+    $\|\ket{\Psi_{\mathrm{fine}}(g,h)}\|_2=2^{w\ell/2}\|\ket{\Psi_\Pi(g,h)}\|_2$,
+    exact overlaps
+    \begin{align}
+        \langle\Psi_{\mathrm{fine}}(g,h),\Psi_{\mathrm{fine}}(g',h')\rangle
+        & =2^{w\ell}\langle\Psi_\Pi(g,h),\Psi_\Pi(g',h')\rangle
+        =2^{2w\ell+1}\delta_{(g,h),(g',h')},
+        \label{eq:rmp_peps_kitaev_global_overlap}
+    \end{align}
+    pairwise orthogonality, and four-dimensional linear independence across
+    all $w,\ell\ge 1$
+    (\leanid{TNLean.PEPS.norm_kitaevPeriodicFineTwistedState_eq_rpow_mul_averagingClosure},
+    \leanid{TNLean.PEPS.kitaevPeriodicFineTwistedState_dotProduct},
+    \leanid{TNLean.PEPS.linearIndependent_kitaevPeriodicFineTwistedState},
+    \leanid{TNLean.PEPS.finrank_kitaevFineTwistedSectorSpan}).
+
+    \item \emph{Parent ground-space and orthogonal projector conjugation
+    ($w,\ell\ge 2$).}
+    The reduced three-spin coarse tensor $K_3^{(8)}$ is $\mathbb{Z}_2$-isometric
+    with factor $2$ and hence $\mathbb{Z}_2$-injective
+    (\leanid{TNLean.PEPS.isGInjective_kitaevReducedColorFinTensor}). For every
+    $w,\ell\ge 2$ and every complete positive four-spin labelled plaquette
+    parent Hamiltonian $H_{\mathrm{coarse}}$ of $K_3^{(8)}$ on the
+    $w\times\ell$ coarse torus (including the canonical plaquette projector
+    Hamiltonian), $U_{\mathrm{fin}}$ maps the four-dimensional fine
+    twisted-sector span $S_{\mathrm{fine}}$ isometrically onto
+    $(\ker H_{\mathrm{coarse}})\otimes\mathbb{C}\ket{0}^{\otimes w\ell}$ and
+    unconditionally conjugates the orthogonal ground-space projectors:
+    \begin{align}
+        U_{\mathrm{fin}}Q_{\mathrm{fine}}U_{\mathrm{fin}}^\dagger
+        & =Q_{\mathrm{coarse}}\otimes\ket{0}\bra{0}^{\otimes w\ell},
+        \label{eq:rmp_peps_kitaev_global_projector_conj}
+    \end{align}
+    with the matching ambient conjugation by $U_{\mathrm{par}}$
+    (\leanid{TNLean.PEPS.map_kitaevGlobalDisentanglerFin_fineTwistedSectorSpan_eq_parentKernel_tensor_zero},
+    \leanid{TNLean.PEPS.kitaevGlobalDisentanglerFin_conj_groundProjector_of_parentKernel}).
+\end{enumerate}
+
+Odd fine periods remain outside this doubled-period checkerboard tiling. The
+arbitrary regular-$G$ physical reduction to the same coarse tensor and
+neighboring maximally entangled pairs in Observations~6.5--6.6 also remains a
+separate claim.
 
 \section{Observables of arbitrary parent ground vectors}
 Within the uniform regular native-torus setting with both periods at least
@@ -1331,7 +1396,11 @@ transformed tensor satisfies
 \end{align}
 Its initial and final support projections follow from~\eqref{eq:rmp_peps_kitaev_support_factorization}.
 This supplies the local physical implementation on the support described
-in the footnote of \cite{Schuch2010PEPS}, source lines 2772--2776. Global tiling remains separate.
+in the footnote of \cite{Schuch2010PEPS}, source lines 2772--2776. Its global
+depth-$1$ tiling on every even-period torus $(2w)\times(2\ell)$
+($w,\ell\ge 1$), together with twisted-sector norm scaling, four-dimensional
+orthogonality, and parent ground-space projector conjugation ($w,\ell\ge 2$),
+is now established in Section~\ref{sec:rmp_peps_unblocked_toric_code}.
 
 \section{Verdict and elimination plan}
 The note is a scope restriction: the review's identification of the
@@ -1364,9 +1433,21 @@ regimes (trivial flux, central/abelian phase, and non-abelian interference)
 are now formalized on $w\ge 5$, $H\ge 4$ tori both for regular $G$-isometric
 site tensors and for arbitrary finite-dimensional unitary semi-regular
 representations (arbitrary positive irreducible multiplicities with
-fourth-root weighting $\Theta$). The remaining restrictions include the
-smaller-period lattice model, the arbitrary regular-$G$ physical reduction of
-Observations~6.5--6.6, and the stated observable/region hypotheses. Link-dependent parent classification and
+fourth-root weighting $\Theta$). For the binary Kitaev checkerboard PEPS on
+every doubled-period torus $(2w)\times(2\ell)$, twisted-sector global blocking
+for all $(g,h)\in\mathbb{Z}_2^2$, the depth-$1$ ambient physical parity
+unitary $U_{\mathrm{par}}$, global ancilla disentangling onto
+$\ket{0}^{\otimes w\ell}$, exact norm scaling $2^{w\ell/2}$, closed-form
+orthogonal overlaps $2^{2w\ell+1}\delta_{(g,h),(g',h')}$, and four-dimensional
+linear independence are now formalized for all $w,\ell\ge 1$, together with
+isometric parent ground-space conjugation onto
+$(\ker H_{\mathrm{coarse}})\otimes\mathbb{C}\ket{0}^{\otimes w\ell}$ and
+orthogonal projector conjugation for all $w,\ell\ge 2$
+(\path{TNLean/PEPS/Examples/ToricCode/KitaevGlobalPhysicalSupportTiling.lean}).
+The remaining restrictions include odd fine periods for the binary
+checkerboard, the smaller-period simple-graph lattice model, the arbitrary
+regular-$G$ physical reduction of Observations~6.5--6.6, and the stated
+observable/region hypotheses. Link-dependent parent classification and
 nonuniform physical tensors are now covered as described above. For any uniform unitary
 semi-regular representation, one repeated $G$-injective tensor and periods at
 least three, the full parent kernel is identified with the actual commuting-
