@@ -19,13 +19,15 @@ Their Assumption (LD), lines 281--284, fixes a positive bandwidth $\eta$.
 The original physical construction here retains the quantifiers
 $\forall\eta_{\rm LD}>0\ \exists C_{\eta_{\rm LD}}$ before the chain,
 its local dimension, its interactions and the narrower width, so the hidden
-constants in the fixed-bandwidth branch and merge tree may depend on this
-declared bandwidth. A companion additive-bandwidth development now establishes
-universal bandwidth-free constants $\exists K>0\ \forall\eta_{\rm LD}>0$ for
-the filter parameters, all-interval improving families, minimum-dimension
-bound, regional entropy area law, and sharp fixed-cut, global, simultaneous
-and orthonormal-basis MPS approximations; see the bandwidth-uniform paragraph
-below. The explicit logarithmic local-dimension dependence is retained.
+constants in that fixed-bandwidth branch may depend on this declared bandwidth.
+A companion additive-bandwidth development now establishes universal
+bandwidth-free constants $\exists A\ge100,K>0\ \forall\eta_{\rm LD}>0$ for the
+filter parameters, all-interval improving families, minimum-dimension bound,
+regional entropy area law, sharp fixed-cut, global, simultaneous and
+orthonormal-basis MPS approximations, whole-chain root refinement, and both the
+canonical and single-base printed-node sampled merge trees with high-probability
+Ritz outputs; see the bandwidth-uniform paragraph below. The explicit
+logarithmic local-dimension dependence is retained.
 
 \paragraph{Geometry and buffers.}
 The common five-region intermediate construction uses
@@ -523,6 +525,48 @@ orthonormal MPS basis approximation of $G(\eta_{\rm LD}-v)$
 \leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_single_vector_approximation},
 \leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_mps_approximation},
 and \leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_orthonormal_mps_basis}.}
+The same universal quantifier order now lifts into the sampled merge tree and
+whole-chain root refinement for Theorem~\texttt{t:alg2}. One universal pair
+$(A,K)$ ($A\ge100$, $K>0$) quantified before $\eta_{\rm LD}>0$ simultaneously
+governs the additive-bandwidth tree window
+$\ell=\lceil Av^2/g_w+\eta_{\rm LD}\rceil$ with $g_w=\min\{w,1\}$ and
+$v=1+\log(4m)+\log(1/g_w)+\log(1+\eta_{\rm LD})$, the tree operator envelope
+($D=(4m\ell^2)^{22\ell}$ in the canonical $D^6s^3$ tree and
+$D=(4m\ell^2)^{44\ell}$ in the single-base $D^cs\le Ds^2$ printed-node tree),
+the explicit uniform tree reference bond
+\begin{align}
+    \log D_{\rm ref} &\le 2\log r
+    + E_{\rm unif}(K,L,q,r,\eta_{\rm LD},3w,10^{-4}),
+    \label{eq:ld_scope_uniform_tree_ref}
+\end{align}
+where $D_{\rm ref}=r^2\lfloor\exp E_{\rm unif}\rfloor$ and
+$E_{\rm unif}(K,L,q,r_{\rm in},\eta_{\rm LD},v,\varepsilon)=K F_{\eta_{\rm LD}}(a)$
+is evaluated at $g=\min\{\min\{v,\eta_{\rm LD}/2\}/6,1\}$ and
+$a=16+\log(1/g)+\log(1024(L+1)(r_{\rm in}+1)/\varepsilon)+\log(1+\eta_{\rm LD})$,
+the deterministic root-refinement bond
+$B_{\rm out}=M\lceil 256 D_{\rm ref,R}^2(L+1)M/(\delta')^2\rceil$ obeying
+(\ref{eq:ld_scope_refined_bond_poly})--(\ref{eq:ld_scope_refined_bond_log}),
+where $D_{\rm ref,R}=r_{\rm in}r\lfloor\exp E_{\rm ref}\rfloor$ with
+\begin{align}
+    E_{\rm ref} &= E_{\rm unif}(K,L,q,r_{\rm in},\eta_{\rm LD},\eta_{\rm LD}-x,\delta'/48),
+    \label{eq:ld_scope_uniform_ref_E} \\
+    M &= \max\bigl\{q^{4\ell_{\delta'}},
+        D_{\delta'}^{2\lceil\log_2\lceil 32/\delta'\rceil\rceil}M_0\bigr\},
+    \label{eq:ld_scope_uniform_ref_M}
+\end{align}
+and, on the Borel viability event $S$ of probability at least $1-(L-1)\beta$
+(strictly greater than $1-1/L$ at $\beta=1/L^2$ for $L\ge2$), per-sample
+literal root refinement and extraction of $\dim G(\eta_{\rm LD}-\mu)$
+orthonormal open-MPS Ritz states of bond at most $B_{\rm out}$ and energy at
+most $E_0+\eta_{\rm LD}-\mu+\delta$ under the exact-margin buffer
+$w=\mu/(3(\lceil\log_2 L\rceil+1))$ (and $\dim G(x)$ states of energy at most
+$E_0+\eta_{\rm LD}-\mu+\delta$ under the source buffer $w=\mu/(3\log L)$), for
+both $M_0=D^6s^3$ and the printed root envelope $M_0=Ds^2$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_tree_reference_bond_log_bound},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_root_refinement_orthonormal_ritz_output},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_canonical_tree_output_high_prob},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_output},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_output_high_prob}, and
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_output_source_buffer_high_prob}.}
 
 \paragraph{Remaining conclusions.}
 The long-interval construction assumes no global spectral gap and supplies
@@ -579,11 +623,14 @@ $\dim G(\eta_{\rm LD}-\mu)$ orthonormal open-MPS Ritz states of energy at most
 $E_0+\eta_{\rm LD}-\mu+\delta$ are now proved for every sample in $S$, while
 the printed count $r=\dim G(\eta_{\rm LD})$ is refuted as false-source by the
 two-qubit obstruction recorded in the paragraph on the printed output clause.
+The bandwidth-uniform universal constants from
+(\ref{eq:ld_scope_uniform_dimension})--(\ref{eq:ld_scope_uniform_entropy}) and
+the sharp approximation theorems are now lifted into the reference bond
+(\ref{eq:ld_scope_uniform_tree_ref}), whole-chain root refinement, and both the
+canonical ($M_0=D^6s^3$) and single-base printed-node ($D^cs\le M_0=Ds^2$)
+sampled merge trees with high-probability Ritz outputs.
 What remains open in this scope restriction are a running-time (or
-query-complexity) bound, lifting the bandwidth-uniform universal constants
-from (\ref{eq:ld_scope_uniform_dimension})--(\ref{eq:ld_scope_uniform_entropy})
-and the sharp approximation theorems into the sampled merge tree and root
-refinement, removal of the
+query-complexity) bound, removal of the
 extra buffer level in $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$, and
 identification of the modified tree (full leaves of length at most $4\ell$, one
 final trim per long node) with the literal \texttt{Generate} procedure and

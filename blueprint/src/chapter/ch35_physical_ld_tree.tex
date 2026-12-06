@@ -17,12 +17,14 @@ condition $\eta_1\ge2\mu/\log n$ with $w=\mu/(3\log n)$.
 The statements below are restricted as the gapped tree is: leaves are full
 blocks, every long node has one final collective trim, and no running time
 or identification with the printed algorithm is asserted. The first tree
-statements assert the existence of successful samples, whereas the final
+statements assert the existence of successful samples, whereas the subsequent
 theorems connect the randomly sampled canonical merge tree (and its
 single-base refinement attaining the printed node bound $Ds^2$) directly to
 explicit reference-bond bounds, root refinement, and orthonormal Ritz
-extraction on the Borel success event. The constant depends on the fixed
-bandwidth, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
+extraction on the Borel success event. The final results lift the leading
+constants in both trees and in whole-chain root refinement to universal
+constants chosen before the bandwidth $\eta_{\rm LD}>0$, as recorded
+in~\cite{gap:alvv16_low_energy_family_scope}.
 
 \begin{lemma}[Words of one filter between two nested spectral spaces]
     \label{lem:chebyshev_nested_word_family}
@@ -898,4 +900,290 @@ bandwidth, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     as in Theorem~\ref{thm:physical_ld_canonical_tree_output}, and
     inequality~(\ref{eq:low_density_source_buffer}) reduces the energy bound
     for $w=\mu/(3\log L)$ to $E_0+\eta_{\rm LD}-\mu+\delta$.
+\end{proof}
+
+\begin{lemma}[Bandwidth-uniform word families, reference bond, and root-refinement Ritz extraction]
+    \label{lem:ld_unif_tree_ref_and_ritz}
+    \lean{TNLean.MPS.AreaLaw.ALVV.uniformLDBasisLogBound,
+        TNLean.MPS.AreaLaw.ALVV.uniformLDRefinementGeneratorCount,
+        TNLean.MPS.AreaLaw.ALVV.uniformLDRefinedOutputBond,
+        TNLean.MPS.AreaLaw.ALVV.HasUniformLDRefinedRitzOutput,
+        TNLean.MPS.AreaLaw.ALVV.hasUniformLDRefinedRitzOutput_mono_energy,
+        TNLean.MPS.AreaLaw.ALVV.uniform_ld_refined_bond_bounds,
+        TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_tree_reference_bond_log_bound,
+        TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_word_family_and_refinement,
+        TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_root_refinement_orthonormal_ritz_output}
+    \leanok
+    \uses{lem:ld_unif_filter_params,lem:ld_unif_dyadic_residual,lem:chebyshev_nested_word_family,thm:ld_unif_mps_basis,lem:ld_explicit_reference_and_ritz_bridge,thm:interval_trimming_reference,lem:full_interval_viability,lem:full_interval_mps_span,lem:low_density_tree_algorithm_output}
+    For $K>0$, $L\ge 0$, $q\ge 1$, $r_{\rm in}\ge 0$, $\eta_{\rm LD}>0$, $v>0$,
+    and $0<\varepsilon\le 1$, set $g=\min\{\min\{v,\eta_{\rm LD}/2\}/6,1\}$,
+    $u=1+\log q+\log(1/g)+\log(1+\eta_{\rm LD})$,
+    $a=16+\log(1/g)+\log(1024(L+1)(r_{\rm in}+1)/\varepsilon)+\log(1+\eta_{\rm LD})$,
+    and
+    \begin{align}
+        E_{\rm unif}(K,L,q,r_{\rm in},\eta_{\rm LD},v,\varepsilon)
+        = K\Bigl(\frac{u^3}{g} + \eta_{\rm LD}u + g^{-1/4}a^{3/4}u\Bigr)(1+\log a).
+        \label{eq:ld_unif_basis_log_bound}
+    \end{align}
+    For any real $A$, $K>0$, $\eta_{\rm LD}>0$, $q\ge 2$, $m,M_0\ge 0$, $w>0$,
+    $x\ge 0$, $v>0$, and $0<\delta<1$, let $H=\sum_i h_i$ be a
+    nearest-neighbour chain of length $L$ and local dimension $q$ with
+    $0\le h_i\le\Id$, $r=\dim G(\eta_{\rm LD})$, $r_{\rm in}=\dim G(x)$,
+    $\rho=3x/\delta+1$,
+    $\delta'=\min\{1/2,\delta/(3((1+\rho)\|H-E_0\|+x+\delta+1))\}$,
+    $E_{\rm ref}=E_{\rm unif}(K,L,q,r_{\rm in},\eta_{\rm LD},v,\delta'/48)$,
+    $B_{\rm ref}=\lfloor\exp E_{\rm ref}\rfloor$,
+    $D_{\rm ref,R}=r_{\rm in}rB_{\rm ref}$,
+    $m_{\delta'}=m\cdot 2^{\lceil\log_{16}\lceil 1/\delta'\rceil\rceil}$,
+    $g_w=\min\{w,1\}$,
+    $v_{\delta'}=1+\log m_{\delta'}+\log(1/g_w)+\log(1+\eta_{\rm LD})$,
+    $\ell_{\delta'}=\lceil A v_{\delta'}^2/g_w + \eta_{\rm LD}\rceil$,
+    $D_{\delta'}=(m_{\delta'}\ell_{\delta'}^2)^{22\ell_{\delta'}}$,
+    $M=\max\{q^{4\ell_{\delta'}},D_{\delta'}^{2\lceil\log_2\lceil 32/\delta'\rceil\rceil}M_0\}$,
+    and $B_{\rm out}=M\lceil 256 D_{\rm ref,R}^2(L+1)M/(\delta')^2\rceil$.
+    \begin{enumerate}
+        \item Independently of any word family, one has $0<\delta'<1$,
+              $1\le B_{\rm ref}$, $\log B_{\rm ref}\le E_{\rm ref}$,
+              $1\le D_{\rm ref,R}$,
+              $\log D_{\rm ref,R}\le\log r_{\rm in}+\log r+E_{\rm ref}$,
+              $1\le B_{\rm out}$, and
+              \begin{align}
+                  B_{\rm out}      & \le \frac{257\,D_{\rm ref,R}^2(L+1)M^2}{(\delta')^2},
+                  \label{eq:ld_unif_refined_bond_poly}                                     \\
+                  \log B_{\rm out} & \le \log 257 + 2\log D_{\rm ref,R} + \log(L+1)
+                  + 2\log M + 2\log(1/\delta').
+                  \label{eq:ld_unif_refined_bond_log}
+              \end{align}
+        \item There exists a universal constant $K_1>0$, quantified before
+              $\eta_{\rm LD}>0$, such that for every $K'\ge K_1$, every
+              $\eta_{\rm LD}>0$, every positive local dimension $q\ge 1$,
+              every $L$, and every $w>0$, setting
+              $E_{\rm tree}=E_{\rm unif}(K',L,q,r,\eta_{\rm LD},3w,10^{-4})$,
+              $B_{\rm tree}=\lfloor\exp E_{\rm tree}\rfloor$, and
+              $D_{\rm ref}=r^2 B_{\rm tree}$, one has $B_{\rm tree}\ge 1$,
+              $\log B_{\rm tree}\le E_{\rm tree}$, $D_{\rm ref}\ge 1$,
+              \begin{align}
+                  \log D_{\rm ref} \le 2\log r + E_{\rm tree},
+                  \label{eq:ld_unif_tree_ref_bond}
+              \end{align}
+              and for every level $1\le K_{\rm lev}\le\lceil\log_2 L\rceil$
+              there exists a subspace $U_{\rm ref}$ that is $10^{-4}$-close to
+              $G(\eta_{\rm LD}-3wK_{\rm lev})$ in both directions and whose
+              vectors are open matrix product states of bond at most
+              $D_{\rm ref}$.
+        \item There exist universal constants $A\ge 100$ and $K_2>0$,
+              quantified before $\eta_{\rm LD}>0$, simultaneously supplying for
+              every $\eta_{\rm LD}>0$, $q\ge 2$, $m\ge q$, $w>0$, and
+              $H=\sum_i h_i$ ($0\le h_i\le\Id$):
+              \begin{enumerate}
+                  \item For every interval $0\le p\le r_0\le L$ and dyadic
+                        index $i\in\N$, with $m_i=m2^i$, $g_w=\min\{w,1\}$,
+                        $v_i=1+\log m_i+\log(1/g_w)+\log(1+\eta_{\rm LD})$,
+                        $\ell_i=\lceil A v_i^2/g_w+\eta_{\rm LD}\rceil$,
+                        $D_i=(m_i\ell_i^2)^{22\ell_i}$, and
+                        $\nu_i=(1/200)/2^{4i}$, one has $\ell_i\ge 21$,
+                        \begin{align}
+                            \log D_i \le 22\bigl(6+2\log(A+2)\bigr)
+                            \Bigl(\frac{(A+1)v_i^3}{g_w} + \eta_{\rm LD}v_i\Bigr),
+                            \label{eq:ld_unif_long_log_D}
+                        \end{align}
+                        and whenever $4\ell_i<r_0-p$, there is a fixed family
+                        of $N\le D_i^2$ operators on $[p,r_0)$ whose words of
+                        every length $a\ge 0$ carry $\delta$-viability
+                        ($\delta<1$) for a $\nu_i$-close upper target of
+                        $G(\eta)$ to $\Delta^a/(1-\delta)^2$-viability for a
+                        $\nu_i$-close lower target of $G(\eta-3w)$ with
+                        $D_i^{12}\Delta\le 10^{-5}$ for all
+                        $6w\le\eta\le\eta_{\rm LD}$.
+                  \item For every $K'\ge K_2$, $6w\le\eta\le\eta_{\rm LD}$,
+                        $M_0\ge 0$, and $0<\delta<1$, putting $x=\eta-3w$ and
+                        $v=\eta_{\rm LD}-x$, the deterministic
+                        bounds~(\ref{eq:ld_unif_refined_bond_poly})--(\ref{eq:ld_unif_refined_bond_log})
+                        hold and every whole-chain subspace $S_0$ of dimension
+                        at most $M_0$ that is $3/200$-close to $G(\eta)$ admits
+                        a refinement $R$ (equal to the full space if
+                        $L\le 4\ell_{\delta'}$, and otherwise the collective
+                        trim of a word image of $S_0$ with reference factor
+                        $1\le B\le B_{\rm ref}$ and at most $D_{\delta'}^2$
+                        operators) that is $\delta'$-close to $G(x)$ together
+                        with $r_{\rm in}$ pairwise orthonormal Ritz states
+                        $\psi_1,\dots,\psi_{r_{\rm in}}\in R$ of bond at most
+                        $B_{\rm out}$ satisfying
+                        $\langle\psi_j,H\psi_j\rangle\le E_0+x+\delta$ (and
+                        hence $\le E_0+E_{\rm off}+\delta$ whenever
+                        $x\le E_{\rm off}$).
+              \end{enumerate}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:ld_unif_filter_params,lem:ld_unif_dyadic_residual,lem:chebyshev_nested_word_family,thm:ld_unif_mps_basis,lem:ld_explicit_reference_and_ritz_bridge,thm:interval_trimming_reference,lem:full_interval_viability,lem:full_interval_mps_span,lem:low_density_tree_algorithm_output}
+    The additive-bandwidth profile~(\ref{eq:ld_unif_basis_log_bound}) is
+    nonnegative and nondecreasing in $(K,r_{\rm in},1/v)$ because
+    $\log(1+\eta_{\rm LD})\ge 0$ and $\eta_{\rm LD}>0$. Part~1 follows
+    immediately from Lemma~\ref{lem:low_density_tree_algorithm_output}
+    ($0<\delta'<1$), $\lfloor e^E\rfloor\ge 1$ with
+    $\log\lfloor e^E\rfloor\le E$, and the polynomial/logarithmic bond
+    inequality of Lemma~\ref{lem:ld_explicit_reference_and_ritz_bridge}. For
+    part~2, apply Theorem~\ref{thm:ld_unif_mps_basis} with its universal
+    constant $K_1>0$ at deficit $3wK_{\rm lev}\ge 3w$ and accuracy $10^{-4}$;
+    monotonicity of~(\ref{eq:ld_unif_basis_log_bound}) gives
+    $B_{K_{\rm lev}}\le B_{\rm tree}$ and
+    $\dim G(\eta_{\rm LD}-3wK_{\rm lev})\,r\,B_{K_{\rm lev}}\le r^2 B_{\rm tree}=D_{\rm ref}$,
+    yielding~(\ref{eq:ld_unif_tree_ref_bond}). For part~3(a), take the
+    universal constant $A\ge 100$ of Lemma~\ref{lem:ld_unif_filter_params}. On
+    any long interval $4\ell_i<r_0-p$, inward effective cuts produce a
+    five-region interior subinterval with collar at most $2\ell_i$,
+    Lemma~\ref{lem:ld_unif_dyadic_residual} scales the truncation residual by
+    $2^{-4i}$ to error $\nu_i$, the regional clipped polynomial decomposition
+    absorbs the collar into $N\le D_i^2$ operators, and
+    Lemma~\ref{lem:chebyshev_nested_word_family} yields the arbitrary-length
+    word bound with $D_i^{12}\Delta\le 10^{-5}$ and~(\ref{eq:ld_unif_long_log_D}).
+    For part~3(b), combine the same $A$ in part~3(a) at
+    $i=\lceil\log_{16}\lceil 1/\delta'\rceil\rceil$ and
+    $a=\lceil\log_2\lceil 32/\delta'\rceil\rceil$ with
+    Theorem~\ref{thm:ld_unif_mps_basis} at deficit $\eta_{\rm LD}-x$ and
+    accuracy $\delta'/48$ (giving $1\le B\le B_{\rm ref}$ and a
+    $(\delta'/48)$-close reference space). If $L\le 4\ell_{\delta'}$, take
+    $R=\mathcal H_{[0,L)}$; otherwise the word image is $(\delta'/8)$-viable
+    for $G(x)$ with dimension at most $M$, and collective trimming at
+    $\xi_R=\delta'/(16 r_{\rm in} r B\sqrt{L+1})$ yields $\delta'$-closeness
+    via Theorem~\ref{thm:interval_trimming_reference}
+    and Lemma~\ref{lem:full_interval_viability} and open-MPS bond at most
+    $B_{\rm out}$ via Lemma~\ref{lem:full_interval_mps_span} and
+    $B\le B_{\rm ref}$. Finally,
+    Lemma~\ref{lem:low_density_tree_algorithm_output} extracts $r_{\rm in}$
+    pairwise orthonormal Ritz states in $R$ of energy at most
+    $E_0+x+\delta$.
+\end{proof}
+
+\begin{theorem}[Bandwidth-uniform sampled merge tree and high-probability Ritz output]
+    \label{thm:ld_unif_tree_output}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_canonical_tree_output,
+        TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_canonical_tree_output_high_prob,
+        TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_canonical_tree_output_source_buffer_high_prob,
+        TNLean.MPS.AreaLaw.ALVV.HasUniformLDPrintedNodeTree,
+        TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_output,
+        TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_output_exact_margin,
+        TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_output_high_prob,
+        TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_output_source_buffer_high_prob}
+    \leanok
+    \uses{lem:ld_unif_tree_ref_and_ritz,lem:physical_ld_tree_probability,lem:ld_single_base_nested_node_failure,lem:low_density_source_buffer}
+    There exist universal constants $A\ge 100$ and $K>0$, quantified before
+    $\eta_{\rm LD}>0$, with the following properties for every
+    $\eta_{\rm LD}>0$, every nearest-neighbour chain $H=\sum_i h_i$ of length
+    $L$ and local dimension $q\ge 2$ with $0\le h_i\le\Id$, every $m\ge q$,
+    and every $w>0$. Put $m'=4m$, $g=\min\{w,1\}$,
+    $v=1+\log m'+\log(1/g)+\log(1+\eta_{\rm LD})$,
+    $\ell=\lceil A v^2/g+\eta_{\rm LD}\rceil$, $r=\dim G(\eta_{\rm LD})$,
+    and $D_{\rm ref}=r^2\lfloor\exp E_{\rm tree}\rfloor$
+    from~(\ref{eq:ld_unif_tree_ref_bond}) with
+    $\xi=(1000 D_{\rm ref}\sqrt{L+1})^{-1}$.
+    \begin{enumerate}
+        \item \emph{Canonical merge tree ($M_0=D^6 s^3$).} Put
+              $D=(m'\ell^2)^{22\ell}$; then $\ell\ge 21$,
+              \begin{align}
+                  \log D \le 22\bigl(6+2\log(A+2)\bigr)
+                  \Bigl(\frac{(A+1)v^3}{g} + \eta_{\rm LD}v\Bigr),
+                  \label{eq:ld_unif_canonical_log_D}
+              \end{align}
+              and every long interval ($4\ell<r_0-p$) carries a fixed operator
+              family of size $N\le D^2$. Under
+              $3w(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}$, put
+              $\eta=\eta_{\rm LD}-3w\lceil\log_2 L\rceil$ and $x=\eta-3w$.
+              For every $0<\beta<1$, with
+              $s=\lceil 4096 r(1+\log r+\log D+\log(1/\beta))\rceil$ and
+              $\lceil\log_D(D^2 s)\rceil$ rounds per merge, every node has
+              dimension at most $M_0=D^6 s^3$ for every sample and the Borel
+              viability event $S$ satisfies
+              $\mathbb P(S^{\mathrm c})\le(L-1)\beta$ and
+              $\mathbb P(S)\ge 1-(L-1)\beta$. For every $0<\delta<1$, the
+              deterministic bounds~(\ref{eq:ld_unif_refined_bond_poly})--(\ref{eq:ld_unif_refined_bond_log})
+              hold at $M_0$, and every $\omega\in S$ yields a $3/200$-close
+              root $S_0(\omega)$, a literal refinement $R(\omega)$
+              $\delta'$-close to $G(x)$, and $\dim G(x)$ pairwise orthonormal
+              open matrix product Ritz states of bond at most $B_{\rm out}$ and
+              energy at most $E_0+x+\delta$. For $L\ge 2$ and $\beta=1/L^2$,
+              \begin{align}
+                  \mathbb P(S^{\mathrm c}) < \frac{1}{L},
+                  \qquad
+                  \mathbb P(S) \ge 1-\frac{L-1}{L^2} > 1-\frac{1}{L},
+                  \label{eq:ld_unif_high_prob}
+              \end{align}
+              yielding $\dim G(\eta_{\rm LD}-\mu)$ orthonormal open matrix
+              product Ritz states of energy at most
+              $E_0+\eta_{\rm LD}-\mu+\delta$ with the exact-margin buffer
+              $w=\mu/(3(\lceil\log_2 L\rceil+1))$ (under
+              $\mu(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2 L\rceil+1)$),
+              and $\dim G(x)$ states of energy at most
+              $E_0+\eta_{\rm LD}-\mu+\delta$ with the source buffer
+              $w=\mu/(3\log L)$ (under
+              $\mu(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}\log L$).
+        \item \emph{Single-base printed-node tree ($D^c s\le Ds^2$).} Put
+              $D=(m'\ell^2)^{44\ell}$; then $\ell\ge 21$,
+              \begin{align}
+                  \log D \le 44\bigl(6+2\log(A+2)\bigr)
+                  \Bigl(\frac{(A+1)v^3}{g} + \eta_{\rm LD}v\Bigr),
+                  \label{eq:ld_unif_printed_log_D}
+              \end{align}
+              every long interval carries a fixed operator family of size
+              $N\le D$, and for every $0<\beta<1$, with
+              $s=\lceil 4096 r(1+\log r+\log D+\log(1/\beta))\rceil$ and
+              $c=\lceil\log_D s\rceil$ rounds per merge, every node obeys the
+              unconditional printed bound $D^c s\le M_0=Ds^2$ for every sample.
+              Under $3w(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}$ (and every
+              $K'\ge K$), the Borel viability event $S$ satisfies
+              $\mathbb P(S^{\mathrm c})\le(L-1)\beta$ and
+              $\mathbb P(S)\ge 1-(L-1)\beta$. Under
+              $3w(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}$, for every
+              $0<\delta<1$ the deterministic bounds~(\ref{eq:ld_unif_refined_bond_poly})--(\ref{eq:ld_unif_refined_bond_log})
+              hold at the printed root-dimension envelope $M_0=Ds^2$, and every
+              $\omega\in S$ yields a $3/200$-close root $S_0(\omega)$ and
+              $\dim G(x)$ pairwise orthonormal open matrix product Ritz states
+              of bond at most $B_{\rm out}$ (evaluated at $M_0=Ds^2$) and
+              energy at most $E_0+x+\delta$. Choosing
+              $w=\mu/(3(\lceil\log_2 L\rceil+1))$ aligns $x=\eta_{\rm LD}-\mu$
+              for arbitrary $0<\beta<1$, and specializing $\beta=1/L^2$ for
+              $L\ge 2$ yields~(\ref{eq:ld_unif_high_prob}) together with both
+              the exact-margin ($\dim G(\eta_{\rm LD}-\mu)$ states) and
+              source-buffer ($w=\mu/(3\log L)$, $\dim G(x)$ states) energy cap
+              $E_0+\eta_{\rm LD}-\mu+\delta$ at $M_0=Ds^2$.
+    \end{enumerate}
+    This lifts the fixed-bandwidth constants of
+    Theorems~\ref{thm:physical_ld_canonical_tree_output}
+    and~\ref{thm:physical_ld_printed_node_tree_output} to universal constants
+    $(A,K)$ chosen before $\eta_{\rm LD}>0$, while retaining the remaining
+    scope restrictions of~\cite{gap:alvv16_low_energy_family_scope}: exact-margin
+    output count $\dim G(\eta_{\rm LD}-\mu)$ in place of the false-source count
+    $r=\dim G(\eta_{\rm LD})$, full leaves of length at most $4\ell$, one final
+    collective trim per long node, the extra buffer level, and no running-time
+    bound or identification with the printed algorithm.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:ld_unif_tree_ref_and_ritz,lem:physical_ld_tree_probability,lem:ld_single_base_nested_node_failure,thm:physical_ld_canonical_tree_output,lem:low_density_source_buffer}
+    Let $K_1>0$ be the universal constant of part~2 of
+    Lemma~\ref{lem:ld_unif_tree_ref_and_ritz}, let $A\ge 100$ and $K_2>0$ be
+    those of part~3, and set $K=\max\{K_1,K_2\}$. Take the long-interval
+    families of part~3(a) at dyadic index $i=2$ ($m'=4m$, comparison loss
+    $\nu_2=1/51200\le 10^{-4}$). For part~1, the canonical tree union bound of
+    Lemma~\ref{lem:physical_ld_tree_probability} with reference bond
+    $D_{\rm ref}=r^2\lfloor\exp E_{\rm tree}\rfloor$
+    from~(\ref{eq:ld_unif_tree_ref_bond}) gives~(\ref{eq:ld_unif_canonical_log_D}),
+    unconditional node bound $D^6 s^3$, and
+    $\mathbb P(S^{\mathrm c})\le(L-1)\beta$; composing every $\omega\in S$ with
+    part~3(b) of Lemma~\ref{lem:ld_unif_tree_ref_and_ritz} (at the same $A$ and
+    $K$) gives~(\ref{eq:ld_unif_refined_bond_poly})--(\ref{eq:ld_unif_refined_bond_log})
+    and the orthonormal open matrix product Ritz states. For part~2, set
+    $D=(D')^2=(m'\ell^2)^{44\ell}$ where $D'=(m'\ell^2)^{22\ell}$, so
+    $\log D=2\log D'$ gives~(\ref{eq:ld_unif_printed_log_D}), $N\le(D')^2=D$,
+    and $D^6\Delta=(D')^{12}\Delta\le 10^{-5}$; running the single-base union
+    bound of Lemma~\ref{lem:ld_single_base_nested_node_failure} with $c$ rounds
+    and reference bond $D_{\rm ref}$ yields $D^c s\le M_0=Ds^2$ and
+    $\mathbb P(S^{\mathrm c})\le(L-1)\beta$, and composing with part~3(b) of
+    Lemma~\ref{lem:ld_unif_tree_ref_and_ritz} at $M_0=Ds^2$ yields the refined
+    bond bounds and Ritz output. In both parts, setting
+    $w=\mu/(3(\lceil\log_2 L\rceil+1))$ gives $x=\eta_{\rm LD}-\mu$, setting
+    $\beta=1/L^2$ for $L\ge 2$ yields~(\ref{eq:ld_unif_high_prob}) via
+    Theorem~\ref{thm:physical_ld_canonical_tree_output}, and
+    inequality~(\ref{eq:low_density_source_buffer}) reduces the energy cap for
+    $w=\mu/(3\log L)$ to $E_0+\eta_{\rm LD}-\mu+\delta$.
 \end{proof}

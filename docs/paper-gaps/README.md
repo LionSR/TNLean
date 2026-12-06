@@ -2282,15 +2282,19 @@ The computational running time remains out of scope.
 ## ALVV: low-energy family scope and low-density merge tree
 
 [`alvv16_low_energy_family_scope.tex`](alvv16_low_energy_family_scope.tex)
-(scope restriction, open) records the fixed-bandwidth long-interval
-low-energy family and low-density merge-tree scope against
+(scope restriction, open) records the low-density improving-family, area-law,
+approximation, and sampled merge-tree scope against
 Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2. Single-base
 rescaling (`D = (D')² = (4 m ℓ²)^{44 ℓ}` at dyadic index `i = 2`) in
 `LDPrintedNodeTree.lean` eliminates the cubic `(D')⁶ s³` node overhead,
 achieving the printed node bound `dim ≤ D^c s ≤ D s²` and deterministic
 refinement bond envelope `M₀ = D s²` on the `> 1 - 1/L` Borel success
-event. Running time, uniform fixed-bandwidth-free constants, the extra
-buffer level, and identification with literal `Generate` remain open.
+event; `UniformBandwidthLowDensity*.lean` and `UniformBandwidthLDTree*.lean`
+further lift the bandwidth-uniform universal constants (quantified before
+`η_LD > 0`) across the improving family, dimension bound, entropy area law,
+sharp MPS approximations, sampled merge tree (canonical and printed-node),
+and root-refinement Ritz output. Running time, the extra buffer level, and
+identification with literal `Generate` remain open.
 
 ## ALVV: the middle bond of the efficient Chebyshev projector
 
