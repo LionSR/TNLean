@@ -34,9 +34,9 @@ the active registry; git history retains their records.
   consolidating `TNLean/MPS/MPDO/` outside `CyclicActiveSector/`,
   `TNLean/MPS/Operator/PhysicalSector/`, and
   `TNLean/MPS/ParentHamiltonian/Commuting/SectorGraph/` by 94 redundant
-  markers across 36 files): 982 `**Scope restriction**` markers across 764
-  files and 670 `**Local fix**` markers across 495 files (1,652 total across
-  1,105 files; top areas: `MPS/AreaLaw` 418, `MPS/MPDO` 143, `MPS/Examples`
+  markers across 35 files): 983 `**Scope restriction**` markers across 765
+  files and 671 `**Local fix**` markers across 496 files (1,654 total across
+  1,106 files; top areas: `MPS/AreaLaw` 418, `MPS/MPDO` 143, `MPS/Examples`
   137, `MPS/ParentHamiltonian` 116, `PEPS/Injectivity` 115). Consolidate
   redundant per-declaration markers to module/definition level and eliminate
   remaining per-cluster mathematical scope restrictions.
