@@ -1029,8 +1029,13 @@ note.
   rank `4 > 3`, and faithful multi-block irreducible-form-II `D = 6` with
   rank `9 > 8` and an alternative rank-`6` root) are formalized in
   `TNLean/MPS/FundamentalTheorem/Refinement/FaithfulBlockRootObstructions.lean`,
-  while the irreducible faithful `D ≥ 4` and unrestricted singular nonunital
-  root-selection bounds remain open.
+  and the unrestricted multi-block lifting removing `hUnique3` across arbitrary
+  bond dimension `D` for all block-preserving roots with block dimensions `≤ 3`
+  (plus `(d - 1, 1)`-compressed irreducible single-block expansion for all `d ≥ 3`)
+  is formalized in
+  `TNLean/MPS/FundamentalTheorem/Refinement/MultiThreeBlockRootRank.lean`,
+  while irreducible faithful `D ≥ 4` blocks outside the `(d - 1, 1)`-compressed
+  class and unrestricted singular nonunital root-selection bounds remain open.
 - `dccsp17_orbit_phase_wraparound.tex` (local correction) records that the
   telescoping product of local phases in the proof of Theorem 4.1 fails as
   printed at the wraparound representative `k_u = q - 1`, where

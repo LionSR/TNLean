@@ -646,12 +646,73 @@ with matching sharp minimal obstructions in
                 the eight-letter target tensor $B$ is still $2$-refinable
                 (\leanid{MPSTensor.multiBlock_dim_six_supplied_root_obstruction}).
         \end{itemize}
+  \item \emph{Removal of the at-most-one-three-block restriction across
+        arbitrary bond dimension.}
+        \doclink{TNLean/MPS/FundamentalTheorem/Refinement/MultiThreeBlockRootRank}
+        eliminates the uniqueness hypothesis on three-dimensional blocks
+        completely across all bond dimensions $D$ by lifting a stronger
+        subspace-product inequality inductively over blocks:
+        \begin{itemize}
+          \item \emph{Single-block subspace-product expansion ($d\le 3$ and
+                $(d-1,1)$-compressed $d\ge 3$):} For every irreducible
+                $(d-1,1)$-compressed subspace $S_0\subseteq M_d(\mathbb C)$
+                with $d\ge 3$ (including $(3,1)$-compressed $D=4$ blocks),
+                $S_0^2$ contains an invertible matrix
+                (\leanid{Matrix.exists_isUnit_mem_sq_of_compressed_pred_one})
+                and every linear subspace $K\subseteq S_0$ satisfies
+                $\dim K\le\dim(S_0 K+K S_0)$
+                (\leanid{Matrix.finrank_le_finrank_mul_add_mul_of_compressed_pred_one}).
+                Combining this with invertible multiplication (covering $d\le 2$)
+                and an elementary rank-$1$ skew-symmetric argument for the
+                $d=3$ skew-equivalent class yields
+                $\dim K\le\dim(S_0 K+K S_0)$ for every irreducible subspace
+                $S_0\subseteq M_d(\mathbb C)$ with $d\le 3$ and every linear
+                subspace $K\subseteq S_0$
+                (\leanid{Matrix.finrank_le_finrank_mul_add_mul_of_irreducible_le_three}).
+          \item \emph{Unrestricted multi-block lifting:} Inducting on the
+                number of blocks $r$ via rank-nullity on the block-$0$
+                projection lifts the single-block expansion to any product
+                algebra $\prod_{j=1}^r M_{d_j}(\mathbb C)$
+                (\leanid{Matrix.finrank_le_finrank_mul_add_mul_pi}). Setting
+                $K=S$ and applying simultaneous block invertibility in $S^2$
+                gives $\dim S\le\dim S^2$, an invertible element in $S^2$, and
+                $\dim S\le\dim S^p$ for every $p>0$ whenever $0<d_j\le 3$ for
+                all $j$, with no bound on the number of three-dimensional
+                blocks
+                (\leanid{Matrix.finrank_le_pow_pi_of_irreducible_le_three}),
+                yielding
+                $\operatorname{rank}C_{\mathcal E_K}\le\operatorname{rank}C_{\mathcal E_K^p}$
+                for every Kraus family admitting an irreducible left-canonical
+                block decomposition with all blocks of dimension at most three
+                (\leanid{Channel.choiRank_le_pow_of_irreducible_blockDecomp_le_three}).
+          \item \emph{Faithful-power channels and Theorem~4.1 consequences
+                across arbitrary $D$:} Every channel $\mathcal F$ on
+                $M_D(\mathbb C)$ whose $p$-th power fixes a positive definite
+                matrix and which preserves an orthogonal isometric block
+                decomposition with all block dimensions at most three satisfies
+                $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$
+                (\leanid{Channel.choiRank_le_pow_of_faithful_pow_blocks_le_three}).
+                Consequently, every faithful tensor whose channel roots
+                preserve such a decomposition is $p$-refinable whenever its
+                transfer map is $p$-divisible
+                (\leanid{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_blocks_le_three}),
+                and every unit-weight multi-block periodic tensor with all
+                block dimensions at most three is $p$-refinable under any
+                block-preserving channel root
+                (\leanid{MPSTensor.isPRefinable_toTensorFromBlocks_of_blocks_le_three}).
+                In particular, at $D=6$ with partition $(3,3)$, any
+                block-preserving channel root satisfies the Choi-rank bound,
+                confirming that the block-mixing four-cycle irreducibility of
+                $\mathcal F$ in
+                \leanid{MPSTensor.multiBlock_dim_six_supplied_root_obstruction}
+                is strictly necessary for the rank drop.
+        \end{itemize}
 \end{enumerate}
 
 The remaining open frontier for singular nonunital root selection therefore
-consists strictly of irreducible channel roots at bond dimension $D\ge 4$ and
-multi-block reducible targets whose roots contain either a block of dimension
-at least four or at least two blocks of dimension three (beginning at $D\ge 6$).
+consists strictly of irreducible channel roots at bond dimension $D\ge 4$
+outside the $(d-1,1)$-compressed class and multi-block reducible targets whose
+roots contain an irreducible block of dimension at least four.
 
 \section{First-order variations at singular targets}
 
@@ -1000,20 +1061,24 @@ singular and reducible ones; all faithful qutrit targets ($D=3$), including
 singular nonunital and multi-block ones, with full unconditional Theorem~4.1
 equivalence for all single- and multi-block unit-weight periodic and
 irreducible-form-II qutrit tensors; all reducible faithful $D=4$ channel roots
-(and more generally all faithful channel roots whose irreducible block
-decomposition has every block of dimension at most three and at most one block
-of dimension three); irreducible unital targets (including singular ones in
-arbitrary dimension) and any target with a supplied unital channel root;
-commuting projected Markovian semigroups $e^{t\mathcal L}\circ\mathcal P$
-(including singular nonunital and reducible targets in arbitrary dimension);
-supplied roots with an invertible element in the length-$(p-1)$ word span; and
-supplied channel roots of excess Choi rank at most one admitting a supported
-annihilating or anticommuting Choi-face direction ($p\ge2$). In the general
-singular nonunital case, it remains open whether a channel root can always be
-chosen with Kraus rank at most $d$ for irreducible channel roots at bond
-dimension $D\ge 4$, and for multi-block reducible irreducible-form-II targets
-whose channel roots contain a block of dimension at least four or at least two
-blocks of dimension three (beginning at $D\ge 6$). Outside the proved subcases,
+and, more generally, all faithful channel roots in arbitrary bond dimension $D$
+whose irreducible block decomposition has every block of dimension at most
+three (completely removing the at-most-one-three-block restriction, including
+block-preserving roots of the sharp $D=6$ $(3,3)$ case, together with the
+invertible-square and subspace-product expansion bounds for all irreducible
+$(d-1,1)$-compressed blocks at $d\ge 3$); irreducible unital targets (including
+singular ones in arbitrary dimension) and any target with a supplied unital
+channel root; commuting projected Markovian semigroups
+$e^{t\mathcal L}\circ\mathcal P$ (including singular nonunital and reducible
+targets in arbitrary dimension); supplied roots with an invertible element in
+the length-$(p-1)$ word span; and supplied channel roots of excess Choi rank at
+most one admitting a supported annihilating or anticommuting Choi-face
+direction ($p\ge2$). In the general singular nonunital case, it remains open
+whether a channel root can always be chosen with Kraus rank at most $d$ for
+irreducible channel roots at bond dimension $D\ge 4$ outside the
+$(d-1,1)$-compressed class, and for multi-block reducible irreducible-form-II
+targets whose channel roots contain an irreducible block of dimension at least
+four. Outside the proved subcases,
 the formal development therefore proves the reverse implication from a selected
 bounded-rank root, and under the inverse canonicalization hypothesis
 (\ref{eq:dccsp17_root_kraus_rank_thm41_inverse_canonicalization}). Until a
