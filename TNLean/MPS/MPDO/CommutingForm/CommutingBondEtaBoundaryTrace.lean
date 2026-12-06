@@ -27,6 +27,13 @@ trace separates the two boundary sector sums.
 
 * arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines 1606 and
   1613--1617.
+
+**Scope restriction (rank-one trace factorization):** these declarations assume
+$\operatorname{tr}(\eta_{q,h})=a_qb_h$ explicitly. They neither prove the source replacement of a
+one-site marginal using zero correlation length nor formalize Proposition `4to2`, a Markov
+decomposition, or saturation of the area law. This restriction is documented in
+`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. Applies to `EtaRankOneTraceFactorization`,
+`etaTwoBoundaryContraction_eq_separated`, `eta_fourth_region_trace_formula`.
 -/
 
 open scoped BigOperators Kronecker Matrix
@@ -35,11 +42,6 @@ namespace Matrix
 
 /-- An explicit rank-one trace factorization of a cyclic neighboring family:
 $\operatorname{tr}(\eta_{q,h})=a_qb_h$ and $\sum_q a_qb_q=1$.
-
-**Scope restriction (rank-one trace factorization):** this structure records
-the factorization as an assumption; it does not derive it from zero
-correlation length.  This restriction is documented in
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, line 1613. -/
 structure EtaRankOneTraceFactorization {K : ℕ} (dl dr : Fin K → ℕ)
@@ -133,12 +135,6 @@ noncomputable def etaSeparatedBoundary {K : ℕ} (dl dr : Fin K → ℕ)
 \left(\sum_h b_h\operatorname{tr}_{R_h}(\eta_{h,l})\right).
 \]
 
-**Scope restriction (rank-one trace factorization):** the factorization is
-assumed.  This theorem does not derive it from zero correlation length and
-does not assert a Markov decomposition or saturation of the area law.  This
-restriction is documented in
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
 1613--1617. -/
 theorem etaTwoBoundaryContraction_eq_separated
@@ -193,13 +189,6 @@ the longer cyclic chain used at source line 1613.  It fully traces the middle
 $\eta_{q,h}$ and retains the right and left partial traces of the adjacent
 operators.  The notation at source line 1616 suppresses these two
 partial-trace symbols.
-
-**Scope restriction (rank-one trace factorization):** the theorem assumes
-$\operatorname{tr}(\eta_{q,h})=a_qb_h$ explicitly.  It neither proves the
-source replacement of a one-site marginal using zero correlation length nor
-formalizes Proposition `4to2`, a Markov decomposition, or saturation of the
-area law.  This restriction is documented in
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines 1606 and
 1613--1617. -/

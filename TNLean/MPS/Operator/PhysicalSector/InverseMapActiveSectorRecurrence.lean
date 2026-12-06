@@ -31,6 +31,16 @@ operators, without an additional recurrence hypothesis.
 - [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, Lemma C.4 (`propSN`), lines 1406--1450
 - `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`
+
+**Local fix (inactive sectors):** the ambient physical decomposition is unchanged; only right
+tensors in zero-weight sectors are set to zero. This correction is recorded in
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. Applies to
+`probability_ne_zero_of_reparameterized_neighboringOperator_ne_zero`,
+`exists_active_sectorVirtualMatrix_ne_zero`,
+`zeroWeightReparameterizedInverseMapPhysicalSectorFactorization_isRecurrentSupport`,
+`exists_rephase_zeroWeightInverseMap_posSemidef`,
+`exists_positive_inverseMapPhysicalSectorFactorization`,
+`exists_positive_physicalSectorFactorization_of_isSAL`.
 -/
 
 open scoped Matrix ComplexOrder BigOperators
@@ -73,9 +83,6 @@ The source weight is nonzero because its right tensor was set to zero when
 inactive. The target weight is nonzero because a zero target weight already
 makes the original neighboring operator vanish.
 
-**Local fix (inactive sectors):** see
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, equation `etarl`, lines 1441--1445. -/
 theorem probability_ne_zero_of_reparameterized_neighboringOperator_ne_zero
     {rho : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ}
@@ -104,11 +111,6 @@ all virtual matrices in the sector vanished, the corresponding conjugated
 middle-site MPO matrix would be zero. The closure identity would then make the
 associated diagonal entry of the three-site state vanish, contradicting the
 Hayashi block decomposition and the nonzero sector weight.
-
-**Local fix (inactive sectors):** the ambient physical decomposition is
-unchanged; only right tensors in zero-weight sectors are set to zero. This
-correction is recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, equations `formK` and `etarl`, lines
 1434--1445. -/
@@ -174,9 +176,6 @@ Indeed, every nonzero edge has positive-weight endpoints, hence each endpoint
 contains a nonzero virtual matrix. Injectivity gives spanning by all sector
 virtual matrices, and every edge therefore closes through a third sector.
 
-**Local fix (inactive sectors):** see
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
 1406--1450. -/
 theorem zeroWeightReparameterizedInverseMapPhysicalSectorFactorization_isRecurrentSupport
@@ -206,9 +205,6 @@ reciprocal sector rephasing with positive semidefinite neighboring operators.
 
 This exposes the coherent rephasing witness used both for the positive
 factorization and for the active trace-matrix primitivity theorem.
-
-**Local fix (inactive sectors):** see
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
 1406--1450. -/
@@ -247,9 +243,6 @@ Zero-weight sectors are first deactivated without changing the physical
 factorization. Their support is recurrent by the preceding theorem. Positivity
 of all cyclic sector products then yields a coherent vertex rephasing.
 
-**Local fix (inactive sectors):** see
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
 1406--1450. -/
 theorem exists_positive_inverseMapPhysicalSectorFactorization
@@ -273,9 +266,6 @@ operators.
 This is the positive local structure asserted in Lemma C.4. Zero-weight
 Hayashi sectors remain present in the physical decomposition, but their unused
 right tensors are set to zero before the coherent rephasing.
-
-**Local fix (inactive sectors):** see
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
 1406--1450. -/

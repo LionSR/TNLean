@@ -28,6 +28,18 @@ mixed transfer map because their sector-coordinate supports are disjoint.
   lines 543--555; equations `eq:basic-vectors-RFP-pure` and `eq:III_varphi`,
   source lines 570--578; and the fixed-point normal-form derivation, source
   lines 1293--1300.
+
+**Local fix (Schmidt support and normalization):** The formal loop tensors use their Schmidt
+supports and the fixed-point normalization documented in
+`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. The common physical unitary preserves the
+mixed transfer map, so disjoint loop-sector support gives the stated local orthogonality.
+Applies to `normalizedMinimalLoopCoordinateTensor`, `normalizedMinimalLoopTensor`,
+`normalizedMinimalLoopTensor_mixedMapLM_eq_zero_of_ne`,
+`transferMap_minimalLoopCoordinateTensor_comp_self`,
+`transferMap_normalizedMinimalLoopCoordinateTensor`,
+`normalizedMinimalLoopCoordinateTensor_isTransferIdempotent`,
+`normalizedMinimalLoopTensor_isTransferIdempotent`, `normalizedMinimalLoopTensor_isInjective`,
+`normalizedMinimalLoopTensor_isNormal`, `mpv_normalizedMinimalLoopTensor`.
 -/
 
 open MPTensor
@@ -144,11 +156,6 @@ theorem loopBondNorm_eq_frobeniusNorm (F : BeigiSectorGraphData A)
 /-- The minimal sector-coordinate loop tensor divided by the Euclidean norm
 of its bond vector.
 
-**Local fix (Schmidt support and normalization):** Restriction to the Schmidt
-support removes unused virtual directions, while division by the Euclidean
-norm gives the normalized fixed-point representative; see
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
-
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV, equation (13); CPSV16,
 `III_CFI_RFP` and `eq:III_isometry`, source lines 543--555,
 `eq:basic-vectors-RFP-pure` and `eq:III_varphi`, source lines 570--578, and
@@ -160,10 +167,6 @@ noncomputable def normalizedMinimalLoopCoordinateTensor
 
 /-- The physical minimal loop tensor divided by the Euclidean norm of its
 bond vector.
-
-**Local fix (Schmidt support and normalization):** This is the normalized
-representative of Beigi's product-of-pairs tensor on its Schmidt support; see
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV, equation (13); CPSV16,
 `III_CFI_RFP` and `eq:III_isometry`, source lines 543--555,
@@ -232,12 +235,7 @@ their rectangular mixed transfer map vanishes.
 
 Source: CPSV16, proof of Theorem 3.10 at line 1307; Beigi,
 J. Phys. A 45 (2012) 025306, Sections III--IV.
-
-**Local fix (Schmidt support and normalization):** The formal loop tensors use
-their Schmidt supports and the fixed-point normalization documented in
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. The common physical
-unitary preserves the mixed transfer map, so disjoint loop-sector support gives
-the stated local orthogonality. -/
+-/
 theorem normalizedMinimalLoopTensor_mixedMapLM_eq_zero_of_ne
     (F : BeigiSectorGraphData A) {l m : Loop F.edgeWeight} (hlm : l ≠ m) :
     Kraus.mixedMapLM (F.normalizedMinimalLoopTensor l)
@@ -332,11 +330,6 @@ private theorem loopSchmidtGram_trace
 /-- Squaring the transfer map of the unnormalized minimal loop tensor gives
 the same map multiplied by the squared Euclidean bond norm.
 
-**Local fix (Schmidt support and normalization):** Beigi's chosen bond vector
-is nonzero but need not have unit norm.  Thus the raw transfer map is a scalar
-multiple of an idempotent rather than necessarily idempotent itself; see
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
-
 Source context: Beigi, J. Phys. A 45 (2012) 025306, Section IV, equation (13); CPSV16,
 `III_CFI_RFP` and `eq:III_isometry`, source lines 543--555, and the
 fixed-point normal-form derivation, source lines 1293--1300.  The scalar
@@ -371,10 +364,6 @@ theorem transferMap_minimalLoopCoordinateTensor_comp_self
 /-- Euclidean normalization multiplies the rank-one transfer formula by the
 inverse squared bond norm.
 
-**Local fix (Schmidt support and normalization):** The norm is the Euclidean
-norm of the bond vector, equivalently the Frobenius norm of its coefficient
-matrix; see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
-
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV, equation (13); CPSV16,
 `III_CFI_RFP` and `eq:III_isometry`, source lines 543--555, and the
 fixed-point normal-form derivation, source lines 1293--1300. -/
@@ -400,10 +389,6 @@ theorem transferMap_normalizedMinimalLoopCoordinateTensor
 
 /-- The Euclidean-normalized minimal loop tensor in sector coordinates has an
 idempotent transfer map.
-
-**Local fix (Schmidt support and normalization):** Euclidean normalization
-removes the factor `‖φ‖₂²` from the square of the raw rank-one transfer map;
-see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV, equation (13); CPSV16,
 `III_CFI_RFP` and `eq:III_isometry`, source lines 543--555, and the
@@ -440,11 +425,6 @@ theorem normalizedMinimalLoopCoordinateTensor_isTransferIdempotent
 /-- The Euclidean-normalized physical minimal loop tensor has an idempotent
 transfer map.
 
-**Local fix (Schmidt support and normalization):** The physical unitary leaves
-the transfer map invariant, so the coordinate result passes to Beigi's
-physical coordinates; see
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
-
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV, equation (13); CPSV16,
 `III_CFI_RFP` and `eq:III_isometry`, source lines 543--555, and the
 fixed-point normal-form derivation, source lines 1293--1300. -/
@@ -464,10 +444,6 @@ theorem normalizedMinimalLoopTensor_isTransferIdempotent
 
 /-- The normalized physical loop tensor is injective on its Schmidt support.
 
-**Local fix (Schmidt support and normalization):** Multiplication by the
-nonzero inverse bond norm preserves one-site injectivity; see
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
-
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV, equation (13); CPSV16,
 `III_CFI_RFP` and `eq:III_isometry`, source lines 543--555, and the
 fixed-point normal-form derivation, source lines 1293--1300. -/
@@ -479,10 +455,6 @@ theorem normalizedMinimalLoopTensor_isInjective
 
 /-- The normalized physical loop tensor is normal on its Schmidt support.
 
-**Local fix (Schmidt support and normalization):** This follows from the
-one-site injectivity of the normalized representative; see
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
-
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV, equation (13); CPSV16,
 `III_CFI_RFP` and `eq:III_isometry`, source lines 543--555, and the
 fixed-point normal-form derivation, source lines 1293--1300. -/
@@ -493,10 +465,6 @@ theorem normalizedMinimalLoopTensor_isNormal
 
 /-- At length `N`, the periodic vector of the normalized minimal loop tensor
 is Beigi's product-of-pairs vector multiplied by `‖φ‖₂⁻ᴺ`.
-
-**Local fix (Schmidt support and normalization):** The scalar is the inverse
-Euclidean bond norm at each site; see
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV, equation (13); CPSV16,
 `III_CFI_RFP` and `eq:III_isometry`, source lines 543--555,

@@ -57,6 +57,12 @@ reflected marked chains.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Proposition 4.13, Figures 7--8, lines 1909--1919, and Appendix C.4,
   lines 2048--2057
+
+**Scope restriction (gauge-dressed corner):** These results alone do not compare the expression
+with the identity-dressed algebra-side representative. The mixed-prefix comparison that proves
+the common-target Gram identity is documented in
+`docs/paper-gaps/cpsv16_two_site_sector_unitary_gauge_gap.tex`. Applies to
+`exists_blockTwo_gauge_sector_corner`, `markedChainCoefficient_gauge_eq_reflectedAdjoint`.
 -/
 
 section
@@ -152,11 +158,6 @@ This is the gauge-dressed half of the marked sector comparison in CPSV16,
 Proposition 4.13, Figures 7--8, lines 1909--1919, applied to the two-site
 decomposition in Appendix C.4, lines 2048--2057.
 
-**Scope restriction (gauge-dressed corner):** This theorem alone does not
-construct an identity-dressed corner or prove the common-target Gram identity.
-The mixed-prefix comparison that supplies the latter is documented in
-`docs/paper-gaps/cpsv16_two_site_sector_unitary_gauge_gap.tex`.
-
 Source: arXiv:1606.00608, Proposition 4.13, lines 1909--1919, and Appendix C.4,
 lines 2048--2057. -/
 theorem exists_blockTwo_gauge_sector_corner
@@ -201,12 +202,6 @@ two-site blocking.
 This is the gauge-dressed Figure 7 identity used on one side of Figure 8 in
 CPSV16, Proposition 4.13, lines 1909--1919, for the sector matching of
 Appendix C.4, lines 2048--2057.
-
-**Scope restriction (gauge-dressed corner):** This theorem alone does not
-compare the expression with the identity-dressed algebra-side representative.
-The mixed-prefix comparison that proves the common-target Gram identity is
-documented in
-`docs/paper-gaps/cpsv16_two_site_sector_unitary_gauge_gap.tex`.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1909--1919, and Appendix C.4,
 lines 2048--2057. -/

@@ -47,6 +47,25 @@ exactly the source-defined chains of length at least two.  See
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorems 4.14 and 4.15 and Appendix C.4
+
+**Local fix (physical complement):** The retained-row derivation is extended by zero energy on
+the orthogonal physical complement, and the retained projectors are transported through the
+adjoint sitewise coisometry. This finite extension is documented in
+`docs/paper-gaps/cpsv16_topological_gibbs_physical_complement.tex`. Applies to
+`HasPhysicalTopologicalGibbsDecomposition`, `hasPhysicalTopologicalGibbsDecomposition`,
+`physicalTopologicalGibbsDecomposition_of_isRFPViaTS`,
+`physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm`.
+
+**Local fix (Figure-11 fixed-pair support):** For a fixed input pair, the active output family
+may be empty. See `docs/paper-gaps/cpsv16_figure11_per_pair_support.tex`. Applies to
+`cpsvRFPBNTFusionTensorClause`,
+`physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm`.
+
+**Local fix (Figure-11 fusion coisometry):** The retained-row fusion map is a coisometry onto
+the active output sectors and satisfies exact adjoint reconstruction; no full-space isometry is
+asserted. See `docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`. Applies to
+`cpsvRFPBNTFusionTensorClause`,
+`physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm`.
 -/
 
 section
@@ -579,12 +598,7 @@ physical MPDO exactly.
 
 Source: CPSV16, lines 1013–1016, with the local two-site convention of
 Definition 4.8, lines 831–847.
-
-**Local fix (physical complement):** The retained-row derivation is extended
-by zero energy on the orthogonal physical complement, and the retained
-projectors are transported through the adjoint sitewise coisometry. This
-finite extension is documented in
-`docs/paper-gaps/cpsv16_topological_gibbs_physical_complement.tex`. -/
+-/
 def HasPhysicalTopologicalGibbsDecomposition
     (H : BNTFusionTensorClause M) (hM : IsMPDO M) : Prop :=
   H.physicalTopologicalGibbsLocalTerm.IsHermitian ∧
@@ -634,10 +648,7 @@ decomposition on every chain of length at least two.
 
 Source: CPSV16, lines 1013–1016, with the local two-site convention of
 Definition 4.8, lines 831–847.
-
-**Local fix (physical complement):** The retained-row derivation is extended
-by zero energy on the orthogonal physical complement, as documented in
-`docs/paper-gaps/cpsv16_topological_gibbs_physical_complement.tex`. -/
+-/
 theorem hasPhysicalTopologicalGibbsDecomposition
     (H : BNTFusionTensorClause M) (hM : IsMPDO M)
     (hLI : (BNTLabelCoefficientFamily.ofChi H.chi).LengthIndependent) :
@@ -671,12 +682,7 @@ the Gibbs factor, and their weighted Gibbs sum is the physical MPDO.
 
 Source: CPSV16, lines 1013–1016, with the local two-site convention of
 Definition 4.8, lines 831–847.
-
-**Local fix (physical complement):** The retained-row derivation is extended
-by zero energy on the orthogonal physical complement, and the retained
-projectors are transported through the adjoint sitewise coisometry. This
-finite extension is documented in
-`docs/paper-gaps/cpsv16_topological_gibbs_physical_complement.tex`. -/
+-/
 theorem physicalTopologicalGibbsDecomposition_of_isRFPViaTS
     (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M)
     (hM : IsMPDO M) (hRFP : IsRFPViaTS M)
@@ -709,15 +715,7 @@ and renormalization fixed-point hypotheses.
 
 Source: CPSV16, Theorem 4.14(i),(iii), lines 972--993, and Appendix C.4,
 lines 1929--2046 of `Papers/1606.00608/MPDO-22-12-17-2.tex`.
-
-**Local fix (Figure-11 fixed-pair support):** For a fixed input pair, the active
-output family may be empty. See
-`docs/paper-gaps/cpsv16_figure11_per_pair_support.tex`.
-
-**Local fix (Figure-11 fusion coisometry):** The retained-row fusion map is a
-coisometry onto the active output sectors and satisfies exact adjoint
-reconstruction; no full-space isometry is asserted. See
-`docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`. -/
+-/
 noncomputable def cpsvRFPBNTFusionTensorClause (M : MPOTensor d D)
     (hCanonical : MPTensor.IsCanonicalForm M)
     (hM : IsMPDO M) (hRFP : IsRFPViaTS M) :
@@ -737,20 +735,7 @@ decomposition on every chain of length `N + 2`.
 Source: CPSV16, Theorem 4.14(i),(iii), lines 972--993, Theorem 4.15,
 lines 1013--1016, and Appendix C.4, lines 1929--2046 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`.
-
-**Local fix (Figure-11 fixed-pair support):** For a fixed input pair, the active
-output family may be empty. See
-`docs/paper-gaps/cpsv16_figure11_per_pair_support.tex`.
-
-**Local fix (Figure-11 fusion coisometry):** The retained-row fusion map is a
-coisometry onto the active output sectors and satisfies exact adjoint
-reconstruction; no full-space isometry is asserted. See
-`docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`.
-
-**Local fix (physical complement):** The retained energy is extended by zero
-on the orthogonal physical complement, and the retained projectors are
-transported through the adjoint sitewise coisometry. See
-`docs/paper-gaps/cpsv16_topological_gibbs_physical_complement.tex`. -/
+-/
 theorem physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm
     (M : MPOTensor d D)
     (hCanonical : MPTensor.IsCanonicalForm M)

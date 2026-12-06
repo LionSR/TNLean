@@ -30,11 +30,13 @@ the active registry; git history retains their records.
   was rejected in #4627 and retired from the open candidate list). Fix
   remaining plumbing as transport lemma packs, simp sets, and tactic
   promotion — not a Fin-generalization rewrite.
-- **D12 (scope-restriction accumulation)** — Live scan (2026-12-02, after
-  consolidating `TNLean/MPS/MPDO/CyclicActiveSector/` from 153 to 18 markers):
-  1,002 `**Scope restriction**` markers across 761 files and 739 `**Local fix**`
-  markers across 493 files (1,741 total across 1,100 files; top areas:
-  `MPS/AreaLaw` 418, `MPS/MPDO` 200, `MPS/Examples` 137,
-  `MPS/ParentHamiltonian` 132, `PEPS/Injectivity` 114). Consolidate redundant
-  per-declaration markers to module/definition level and eliminate remaining
-  per-cluster mathematical scope restrictions.
+- **D12 (scope-restriction accumulation)** — Live scan (2026-12-06, after
+  consolidating `TNLean/MPS/MPDO/` outside `CyclicActiveSector/`,
+  `TNLean/MPS/Operator/PhysicalSector/`, and
+  `TNLean/MPS/ParentHamiltonian/Commuting/SectorGraph/` by 94 redundant
+  markers across 35 files): 983 `**Scope restriction**` markers across 765
+  files and 671 `**Local fix**` markers across 496 files (1,654 total across
+  1,106 files; top areas: `MPS/AreaLaw` 418, `MPS/MPDO` 143, `MPS/Examples`
+  137, `MPS/ParentHamiltonian` 116, `PEPS/Injectivity` 115). Consolidate
+  redundant per-declaration markers to module/definition level and eliminate
+  remaining per-cluster mathematical scope restrictions.

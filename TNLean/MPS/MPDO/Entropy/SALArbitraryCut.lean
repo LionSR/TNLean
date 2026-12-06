@@ -24,6 +24,12 @@ first three regions.  The converse is stated for all admissible cuts.
   admissible cuts recover SAL.
 - `MPOTensor.isSAL_of_quantumMarkovDecomposition_tripartite_m`: quantum
   Markov decompositions at all admissible cuts recover SAL.
+
+**Local fix (endpoint):** The source writes \(m<\lfloor N/2\rfloor\) at line 1771, while its SAL
+chain and final comparison require the endpoint \(m=\lfloor N/2\rfloor\). This correction is
+documented in `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. Applies to
+`isSSAEquality_tripartite_m_of_isSAL`, `mutualInfoChain_one_eq_of_isSSAEquality_tripartite_m`,
+`isSAL_of_isSSAEquality_tripartite_m`.
 -/
 
 open scoped Matrix ComplexOrder BigOperators
@@ -39,11 +45,6 @@ three-region marginal obtained from four consecutive regions of lengths
   S_{N-1}+S_1=S_m+S_{N-m},
 \]
 which is equivalent to \(I_1=I_m\) after cancelling the full-chain entropy.
-
-**Local fix (endpoint):** The source writes \(m<\lfloor N/2\rfloor\) at
-line 1771, while its SAL chain and final comparison require the endpoint
-\(m=\lfloor N/2\rfloor\).  This correction is documented in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1760--1780. -/
 theorem isSSAEquality_tripartite_m_of_isSAL (M : MPOTensor d D)
@@ -86,10 +87,7 @@ theorem isSSAEquality_tripartite_m_of_isSAL (M : MPOTensor d D)
 
 This is the entropy rearrangement used to return to the saturated-area-law
 condition in arXiv:1606.00608, Appendix C.2, lines 1770--1780.
-
-**Local fix (endpoint):** The endpoint \(m=\lfloor N/2\rfloor\), needed in
-the final comparison, is documented in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. -/
+-/
 theorem mutualInfoChain_one_eq_of_isSSAEquality_tripartite_m
     (M : MPOTensor d D) (hMpdo : IsMPDO M) {N m : ℕ}
     (hm1 : 1 ≤ m) (hmN : m ≤ N / 2)
@@ -130,10 +128,6 @@ theorem mutualInfoChain_one_eq_of_isSSAEquality_tripartite_m
 /-- If every four-region marginal with lengths \(m-1,1,N-m-1,1\)
 attains equality in strong subadditivity, then the tensor saturates the area
 law, provided its periodic operators are positive and have nonzero trace.
-
-**Local fix (endpoint):** The comparison at \(L+1=\lfloor N/2\rfloor\)
-corrects the strict inequality printed at source line 1771, as documented in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1770--1780. -/
 theorem isSAL_of_isSSAEquality_tripartite_m (M : MPOTensor d D)

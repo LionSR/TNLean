@@ -24,6 +24,19 @@ one-site spanning conditions.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, Proposition `prop2to5`, lines 1810--1817, the closing proof
   at lines 1821--1825, and the weight commonization at lines 1646--1665
+
+**Scope restriction (supplied per-representative factorizations):** the neighboring trace
+factorizations of the absorbed representatives are assumed here. The printed route to
+Proposition `prop2to5` obtains them from saturation of the area law and zero correlation length
+through Proposition `prop2to3`, but that representativewise assertion is false under the
+complete standing hypotheses. Thus these theorems prove the conditional channel construction but
+do not prove Proposition `prop2to5`. Independently, the trace-norm counterexample excludes
+every asserted two-to-three channel under the complete standing hypotheses and therefore refutes
+the unrestricted conclusion of `prop2to5`. See
+<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf> and
+<https://sirui-lu.com/TNLean/paper-gaps/cpsv16_prop_c15_blocking_channel_false.pdf>. Applies to
+`blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_physicalSectorFactorization_of_commonWeight`,
+`blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_oneSectorFactorization_of_commonWeight`.
 -/
 
 open scoped Matrix ComplexOrder
@@ -75,19 +88,6 @@ supports.  The per-representative channels are supplied by the
 one-factorization construction of Proposition C.7 together with the
 twice-applied channel observation at lines 1821--1825.
 
-**Scope restriction (supplied per-representative factorizations):** the
-neighboring trace factorizations of the absorbed representatives are assumed
-here. The printed route to Proposition `prop2to5` obtains them from saturation
-of the area law and zero correlation length through Proposition `prop2to3`,
-but that representativewise assertion is false under the complete standing
-hypotheses. Thus this theorem proves the conditional channel construction but
-does not prove Proposition `prop2to5`. Independently, the trace-norm
-counterexample excludes every asserted two-to-three channel under the complete
-standing hypotheses and therefore refutes the unrestricted conclusion of
-`prop2to5`. See
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf> and
-<https://sirui-lu.com/TNLean/paper-gaps/cpsv16_prop_c15_blocking_channel_false.pdf>.
-
 Source: arXiv:1606.00608, Appendix C.2, Proposition `prop2to5`, lines
 1810--1817; the closing proof at lines 1821--1825; and the weight
 commonization at lines 1646--1665. -/
@@ -126,17 +126,6 @@ This is the extreme case of sector coarsening, in which all outer-pair
 labels of each representative are merged into one; the explicit
 active-spanning tensor realizes exactly this situation after merging its
 four selected sectors.
-
-**Scope restriction (supplied per-representative factorizations):** the
-single-sector factorizations are assumed here. They do not follow in general
-from saturation of the area law and zero correlation length, because the
-printed representative-factorization assertion is false under the complete
-standing hypotheses. This theorem proves only the conditional channel
-construction; the separate trace-norm counterexample excludes every asserted
-two-to-three channel under the complete standing hypotheses and refutes the
-unrestricted source conclusion. See
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf> and
-<https://sirui-lu.com/TNLean/paper-gaps/cpsv16_prop_c15_blocking_channel_false.pdf>.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `prop2to5`, lines
 1810--1817, and lines 1389--1403. -/

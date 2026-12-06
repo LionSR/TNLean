@@ -162,10 +162,6 @@ theorem NeighboringTraceFactorization.trace_normalizedThreeSiteNeighboringDensit
 /-- A density matrix used to extend the preparation on a zero-weight outer
 sector pair, where the quotient in the source formula is undefined.
 
-**Local fix (zero-weight quotient):** this completion makes the source map
-total without adding a nonzero-weight hypothesis. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
-
 Source formula: arXiv:1606.00608, Appendix C.2, lines 1527--1535. -/
 noncomputable def NeighboringTraceFactorization.inactiveThreeSiteNeighboringDensity
     (H : NeighboringTraceFactorization F) (k h : Fin F.sectorCount) :
@@ -198,9 +194,6 @@ operator on an active pair and a density matrix on a zero-weight pair.
 
 The second branch extends the source formula to a trace-preserving map where
 the quotient \((a_kb_h)^{-1}\) is undefined.
-
-**Local fix (zero-weight quotient):** documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1527--1535. -/
 noncomputable def NeighboringTraceFactorization.completedThreeSiteNeighboringDensity
@@ -245,10 +238,6 @@ theorem NeighboringTraceFactorization.completedThreeSiteNeighboringDensity_eq_no
 /-- The sectorwise map which adjoins the completed three-site neighboring
 density.
 
-**Local fix (zero-weight quotient):** the inactive branch makes the source map
-total without adding a nonzero-weight hypothesis. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, lines 1527--1535. -/
 noncomputable def NeighboringTraceFactorization.completedThreeSitePreparationMap
     {α : Type*} [Fintype α] [DecidableEq α]
@@ -260,10 +249,6 @@ noncomputable def NeighboringTraceFactorization.completedThreeSitePreparationMap
 
 /-- Adjoining the completed three-site neighboring density is
 trace-preserving and completely positive.
-
-**Local fix (zero-weight quotient):** this theorem includes the completed
-inactive branch documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1527--1535. -/
 theorem NeighboringTraceFactorization.completedThreeSitePreparationMap_isKrausCPTP
@@ -297,10 +282,6 @@ three-site neighboring density in every diagonal pair.
 
 On active pairs this is \(\mathcal T_{k,h}\) from the source; the zero-weight
 branch is its trace-preserving extension.
-
-**Local fix (zero-weight quotient):** the inactive branch makes the source map
-total without adding a nonzero-weight hypothesis. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1523--1535. -/
 noncomputable def NeighboringTraceFactorization.completedThreeSiteControlledMap

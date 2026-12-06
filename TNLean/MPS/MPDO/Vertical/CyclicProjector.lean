@@ -64,6 +64,12 @@ CPSV canonical-form hypothesis; see
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Proposition 4.13, lines 1888--1893; lines 225--230 for periodic vectors
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.6]
+
+**Local fix (noncommuting length):** the all-length inequality printed at source line 1889 is
+replaced by the existential consequence of the BNT-refined Lemma L, which is sufficient at lines
+1890--1893; see `docs/paper-gaps/cpgsv17_periodic_sector_projector.tex`. Applies to
+`hasNoPeriodicVectors_verticalTensor_of_exists_not_commute_of_displaced`,
+`hasNoPeriodicVectors_verticalTensor_of_horizontalCF`.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators Fin.NatCast
@@ -578,10 +584,6 @@ A periodic vector supplies a displaced projector invariant under one full period
 noncommuting length, full-period invariance gives commutation with the corresponding power of
 the density operator, while positivity removes that power and yields a contradiction.
 
-**Local fix (noncommuting length):** the source prints noncommutation at every length, but the
-periodic-sector contradiction only needs one length; see
-`docs/paper-gaps/cpgsv17_periodic_sector_projector.tex`.
-
 Source: arXiv:1606.00608, Proposition 4.13, lines 1888--1893. -/
 theorem hasNoPeriodicVectors_verticalTensor_of_exists_not_commute_of_displaced
     (M : MPOTensor d D) (hM : IsMPDO M)
@@ -620,11 +622,7 @@ Proposition 4.13, lines 1888--1893, only under the stronger BNT-refined
 horizontal hypothesis.  One noncommuting length is enough; the source states
 the stronger all-length inequality, but the contradiction is pointwise in the
 length.
-
-**Local fix (noncommuting length):** the all-length inequality printed at
-source line 1889 is replaced by the existential consequence of the BNT-refined
-Lemma L, which is sufficient at lines 1890--1893; see
-`docs/paper-gaps/cpgsv17_periodic_sector_projector.tex`. -/
+-/
 theorem hasNoPeriodicVectors_verticalTensor_of_horizontalCF
     (M : MPOTensor d D) (hM : IsMPDO M) (hHorizontal : IsHorizontalCF M) :
     MPSTensor.HasNoPeriodicVectors (verticalTensor M) := by

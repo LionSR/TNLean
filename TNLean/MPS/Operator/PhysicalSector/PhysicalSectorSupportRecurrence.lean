@@ -29,6 +29,11 @@ nondegeneracy and cyclicity of the matrix trace.
   nonvanishing hypotheses.
 - `neighboringOperator_reaches_of_ne_zero`: the corresponding reachability
   statement for the nonzero neighboring relation.
+
+**Local fix (triangle closure):** The explicit two-edge return replaces the blocking assertion
+in the source. See `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. Applies to
+`exists_two_edge_return_of_neighboringOperator_ne_zero_of_endpoints`,
+`exists_two_edge_return_of_neighboringOperator_ne_zero`.
 -/
 
 open scoped Matrix BigOperators
@@ -94,10 +99,7 @@ then forces both `B * C` and `C * A` to be nonzero.
 
 Source: arXiv:1606.00608, Appendix C.2, proof of Lemma `propSN`,
 lines 1451--1471.
-
-**Local fix (triangle closure):** The explicit two-edge return replaces the
-blocking assertion in the source. See
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. -/
+-/
 theorem exists_two_edge_return_of_neighboringOperator_ne_zero_of_endpoints
     (F : PhysicalSectorFactorization K)
     (hspan : Submodule.span ℂ (Set.range F.sectorVirtualMatrixFamily) = ⊤)
@@ -181,10 +183,7 @@ virtual matrix. Then every nonzero edge `k → h` has a two-edge return
 
 Source: arXiv:1606.00608, Appendix C.2, proof of Lemma `propSN`,
 lines 1451--1471.
-
-**Local fix (triangle closure):** The explicit two-edge return replaces the
-blocking assertion in the source. See
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. -/
+-/
 theorem exists_two_edge_return_of_neighboringOperator_ne_zero
     (F : PhysicalSectorFactorization K)
     (hspan : Submodule.span ℂ (Set.range F.sectorVirtualMatrixFamily) = ⊤)

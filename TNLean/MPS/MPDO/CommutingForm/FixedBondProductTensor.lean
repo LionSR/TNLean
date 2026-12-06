@@ -63,6 +63,14 @@ matrix-product representation of its products, has a normal rescaling.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, Lemma C.4 and Proposition C.8, lines 1435--1450 and
   1570--1593
+
+**Scope restriction (positive normal rescaling):** The hypothesis `hRepr` assumes that the
+positively rescaled fixed-product tensor is normal. This hypothesis is absent from Proposition
+C.8 (label: 3to4). It is false for an arbitrary supplied representation after adjoining an
+all-zero virtual summand; the source-selected bond instead uses the source tensor itself. See
+`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. Applies to
+`exists_unit_phase_power_mpo_eq_product_of_normal_smul`,
+`mpo_eq_positive_power_product_of_normal_smul`.
 -/
 
 section
@@ -194,13 +202,7 @@ Source context: arXiv:1606.00608, Appendix C.2, Proposition C.8 (label:
 3to4), lines 1570--1593, together with Corollary eqV, lines 1121--1128. The
 distinction between source-selected and arbitrary presentations is documented in
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
-
-**Scope restriction (positive normal rescaling):** The hypothesis `hRepr`
-assumes that the positively rescaled fixed-product tensor is normal. This
-hypothesis is absent from Proposition C.8 (label: 3to4). It is false for an
-arbitrary supplied representation after adjoining an all-zero virtual summand;
-the source-selected bond instead uses the source tensor itself. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+-/
 theorem exists_unit_phase_power_mpo_eq_product_of_normal_smul
     (data : CommutingForm M)
     (repr : CommutingBond.FixedProductTensorData data.toCommutingBond)
@@ -246,13 +248,7 @@ Source context: arXiv:1606.00608, Appendix C.2, Proposition C.8 (label:
 3to4), lines 1570--1593, together with Corollary eqV, lines 1121--1128. The
 arbitrary-presentation hypothesis is discussed in
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
-
-**Scope restriction (positive normal rescaling):** The hypothesis `hRepr`
-assumes that the positively rescaled fixed-product tensor is normal. This
-hypothesis is absent from Proposition C.8 (label: 3to4). It is false for an
-arbitrary supplied representation after adjoining an all-zero virtual summand;
-the source-selected bond instead uses the source tensor itself. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+-/
 theorem mpo_eq_positive_power_product_of_normal_smul
     (data : CommutingForm M)
     (repr : CommutingBond.FixedProductTensorData data.toCommutingBond)

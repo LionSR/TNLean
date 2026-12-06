@@ -19,6 +19,12 @@ consequence of saturation normalize its trace to one.
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorem 4.9 and Appendix C.2, lines 1381--1403, 1441--1450, and 1647--1782
+
+**Scope restriction (virtual bond dimension one):** This is a conditional boundary
+specialization of CPSV16 Theorem 4.9 and Appendix C.2. It does not prove the unrestricted
+absorbed-BNT representative assertion documented in
+<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>. Applies to `factorization`,
+`neighboringTraceFactorization`, `exists_physicalSectorFactorization_of_bondDim_one`.
 -/
 
 open scoped Matrix BigOperators ComplexOrder
@@ -44,11 +50,6 @@ noncomputable def sectorEquiv :
 
 /-- The direct one-sector physical factorization of a bond-dimension-one MPO
 tensor.
-
-**Scope restriction (virtual bond dimension one):** This is a boundary
-specialization of the physical-sector assertion in CPSV16 Theorem 4.9.  It
-does not establish the unrestricted all-sector statement documented in
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
 
 Source: arXiv:1606.00608, Appendix C.2, equation `AppUkU=rl`, lines
 1381--1388, and equation `etarl`, lines 1441--1450. -/
@@ -148,11 +149,6 @@ lemma neighboringOperator_trace (K : MPOTensor d 1) (hSAL : IsSAL K)
 /-- The one-sector neighboring operator has the normalized trace
 factorization $1=1\cdot1$.
 
-**Scope restriction (virtual bond dimension one):** This is a conditional
-boundary specialization of CPSV16 Theorem 4.9 and Appendix C.2.  It does not
-prove the unrestricted absorbed-BNT representative assertion documented in
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
-
 Source: arXiv:1606.00608, Theorem 4.9 and Appendix C.2, lines 1381--1403,
 1441--1450, and 1647--1782. -/
 noncomputable def neighboringTraceFactorization (K : MPOTensor d 1)
@@ -174,11 +170,6 @@ end BondOnePhysicalSectorFactorization
 
 /-- SAL and literal physical-trace idempotence imply the complete normalized
 physical-sector conclusion at virtual bond dimension one.
-
-**Scope restriction (virtual bond dimension one):** This theorem is a
-conditional boundary specialization of CPSV16 Theorem 4.9.  The unrestricted
-all-sector assertion is documented in
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
 
 Source: arXiv:1606.00608, Theorem 4.9 and Appendix C.2, lines 1381--1403,
 1441--1450, and 1647--1782. -/

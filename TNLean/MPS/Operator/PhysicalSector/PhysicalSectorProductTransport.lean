@@ -35,6 +35,18 @@ the commuting form `MPOTensor.CommutingForm`.
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, Proposition C.8, lines 1571--1593
+
+**Scope restriction (given physical-sector factorization):** Applies to
+`mpo_eq_product_physicalBond_of_three_le`, `mpo_eq_product_physicalBond`,
+`exists_positive_scalar_mpo_eq_product_physicalBond`, and `commutingForm`. Proposition `3to4`
+assumes SAL (arXiv:1606.00608, Appendix C.2, Proposition C.8, lines 1571--1593), with
+positivity of the neighboring operators obtained in the preceding Lemma `propSN`, lines
+1441--1450. Here the first three declarations take `PhysicalSectorFactorization K` as a
+hypothesis (recording only the conditional product or scalar identity, without a positivity
+hypothesis), while `commutingForm` takes both `PhysicalSectorFactorization K` and positivity of
+the neighboring operators as hypotheses. The source-faithful implication is
+`MPOTensor.nonempty_commutingForm_of_isSAL`; see
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 -/
 
 section
@@ -260,13 +272,7 @@ coordinates is the ordered product of the translated physical-sector bonds.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition C.8, lines
 1581--1593.
-
-**Scope restriction (given physical-sector factorization):** The source
-derives this factorization and positivity of the neighboring operators from
-SAL. The theorem `MPOTensor.nonempty_commutingForm_of_isSAL` supplies that
-factorization and the complete positive commuting product form from injectivity
-and SAL; the present theorem records only the conditional product identity.
-Documented in `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. -/
+-/
 private theorem mpo_eq_product_physicalBond_of_three_le
     (F : PhysicalSectorFactorization K) {N : ℕ} (hN : 3 ≤ N) :
     mpo K N =
@@ -433,13 +439,7 @@ the translated physical-sector bonds.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition C.8, lines
 1581--1593.
-
-**Scope restriction (given physical-sector factorization):** The source
-derives this factorization and positivity of the neighboring operators from
-SAL. The theorem `MPOTensor.nonempty_commutingForm_of_isSAL` supplies that
-factorization and the complete positive commuting product form from injectivity
-and SAL; the present theorem records only the conditional product identity.
-Documented in `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. -/
+-/
 theorem mpo_eq_product_physicalBond
     (F : PhysicalSectorFactorization K) {N : ℕ} (hN : 2 ≤ N) :
     mpo K N =
@@ -456,13 +456,7 @@ chosen to be exactly one.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition C.8, lines
 1581--1593.
-
-**Scope restriction (given physical-sector factorization):** The source
-derives this factorization and positivity of the neighboring operators from
-SAL. The theorem `MPOTensor.nonempty_commutingForm_of_isSAL` supplies that
-factorization and the complete positive commuting product form from injectivity
-and SAL; the present theorem records only the conditional scalar formulation.
-Documented in `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. -/
+-/
 theorem exists_positive_scalar_mpo_eq_product_physicalBond
     (F : PhysicalSectorFactorization K) {N : ℕ} (hN : 2 ≤ N) :
     ∃ c : ℝ, 0 < c ∧
@@ -493,15 +487,7 @@ at every chain length is one.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 (`3to4`), lines
 1571--1593.
-
-**Scope restriction (given physical-sector factorization):** Proposition
-`3to4` assumes SAL (arXiv:1606.00608, Appendix C.2, Proposition C.8, lines
-1571--1593); positivity of the neighboring operators is obtained in the
-preceding Lemma `propSN`, lines 1441--1450. The present declaration instead
-takes both the physical-sector factorization and this positivity as
-hypotheses. The source-faithful implication is
-`MPOTensor.nonempty_commutingForm_of_isSAL`; see
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. -/
+-/
 noncomputable def commutingForm
     (F : PhysicalSectorFactorization K)
     (hη : ∀ k h, (F.neighboringOperator k h).PosSemidef) :

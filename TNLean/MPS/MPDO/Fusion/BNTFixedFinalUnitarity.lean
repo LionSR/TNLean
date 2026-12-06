@@ -29,6 +29,11 @@ arXiv:1511.08090. No pentagon identity is asserted.
   arXiv:1511.08090, lines 247--280
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   lines 995--1010
+
+**Scope restriction (simultaneous final-label separation):** the selector hypothesis is not
+derived from the fusion-isometry family; see docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex.
+Applies to `tripleFusionComparison_finalSector_mul_conjTranspose_eq_one`,
+`conjTranspose_mul_tripleFusionComparison_finalSector_eq_one`.
 -/
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
@@ -132,10 +137,6 @@ tensors and that the positive trace-power coefficients are independent of the
 positive chain length. Then each diagonal final-sector corner of the full
 triple-fusion comparison satisfies \(C_\varepsilon C_\varepsilon^\dagger=1\).
 
-**Scope restriction (simultaneous final-label separation):** the selector
-hypothesis is not derived from the fusion-isometry family; see
-docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex.
-
 Source: arXiv:1511.08090, lines 247--277, especially the simultaneous inverse
 at line 269; arXiv:1606.00608, lines 995--1010. -/
 theorem tripleFusionComparison_finalSector_mul_conjTranspose_eq_one
@@ -179,10 +180,6 @@ every diagonal corner satisfies
 Together the two identities make the fixed-final bond-space comparison
 unitary. No identification with the orientation of the printed \(F\)-matrix,
 and no pentagon identity, is asserted.
-
-**Scope restriction (simultaneous final-label separation):** the selector
-hypothesis is not derived from the fusion-isometry family; see
-docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex.
 
 Source: arXiv:1511.08090, lines 247--277, especially the simultaneous inverse
 at line 269; arXiv:1606.00608, lines 995--1010. -/

@@ -21,6 +21,14 @@ realization at every positive length.
 * S. Beigi, *Classification of the phases of 1D spin chains with commuting
   Hamiltonians*, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation), and
   Section IV, equation (10) and the paragraph following it.
+
+**Local fix (Schmidt support):** Beigi chooses a nonzero vector in the loop edge ground space,
+but does not assume that it has full Schmidt rank in the ambient left and right factors. The
+minimal virtual space is therefore its Schmidt support. This point is recorded in
+`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. Applies to `loopSchmidtRank`,
+`LoopSchmidtFactorization`, `loopSchmidtFactorization`, `loopSchmidtRank_pos`,
+`minimalLoopCoordinateTensor`, `minimalLoopTensor`, `mpv_minimalLoopCoordinateTensor`,
+`mpv_minimalLoopTensor`.
 -/
 
 open MPTensor
@@ -35,12 +43,6 @@ variable {d D : ℕ} {A : MPSTensor d D}
 
 /-- The Schmidt rank of the bond vector carried by a positive loop.
 
-**Local fix (Schmidt support):** Beigi chooses a nonzero vector in the loop
-edge ground space, but does not assume that it has full Schmidt rank in the
-ambient left and right factors.  The minimal virtual space is therefore its
-Schmidt support.  This point is recorded in
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
-
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation), and
 Section IV, equation (10) and the paragraph following it. -/
 noncomputable def loopSchmidtRank (F : BeigiSectorGraphData A)
@@ -49,11 +51,6 @@ noncomputable def loopSchmidtRank (F : BeigiSectorGraphData A)
 
 /-- A rank factorization of the coefficient matrix of the loop bond vector
 through its Schmidt support.
-
-**Local fix (Schmidt support):** The intermediate dimension is the Schmidt
-rank rather than either ambient tensor-factor dimension.  This removes
-unused virtual directions when the chosen loop vector has deficient Schmidt
-rank; see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation), and
 Section IV, equation (10) and the paragraph following it. -/
@@ -81,10 +78,6 @@ structure LoopSchmidtFactorization (F : BeigiSectorGraphData A)
 /-- The chosen rank factorization of the loop bond vector through its
 Schmidt support.
 
-**Local fix (Schmidt support):** The factorization passes through the Schmidt
-rank rather than an ambient tensor-factor dimension; see
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
-
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation), and
 Section IV, equation (10) and the paragraph following it. -/
 noncomputable def loopSchmidtFactorization (F : BeigiSectorGraphData A)
@@ -101,10 +94,6 @@ noncomputable def loopSchmidtFactorization (F : BeigiSectorGraphData A)
 
 /-- The Schmidt support of a nonzero loop bond vector has positive
 dimension.
-
-**Local fix (Schmidt support):** Positivity follows from Beigi's nonzero loop
-bond vector after restricting to its Schmidt support; see
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation), and
 Section IV, equation (10) and the paragraph following it. -/
@@ -152,11 +141,6 @@ Its letter at a loop-sector coordinate is the outer product of the
 corresponding row of the left factor with the corresponding column of the
 right factor.  Coordinates in other sectors give zero.
 
-**Local fix (Schmidt support):** The virtual dimension is the Schmidt rank of
-the chosen bond vector, not the full left-factor dimension.  This is the
-minimal realization compatible with Beigi's product-of-pairs state; see
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
-
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation), and
 Section IV, equation (10) and the paragraph following it. -/
 noncomputable def minimalLoopCoordinateTensor (F : BeigiSectorGraphData A)
@@ -166,10 +150,6 @@ noncomputable def minimalLoopCoordinateTensor (F : BeigiSectorGraphData A)
 
 /-- Applying the spatial-decomposition unitary gives the physical loop
 tensor on the minimal Schmidt support.
-
-**Local fix (Schmidt support):** The virtual space is restricted to the
-Schmidt support as documented in
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation), and
 Section IV, equation (10) and the paragraph following it. -/
@@ -305,11 +285,6 @@ private theorem trace_evalWord_loopCoordinateTensor_eq_minimal
 /-- The periodic matrix product vector of the minimal Schmidt-support tensor
 is the cyclic product of loop bond vectors at every positive length.
 
-**Local fix (Schmidt support):** Restricting the virtual space to the Schmidt
-support leaves every positive-length periodic vector unchanged.  The role of
-this restriction is recorded in
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
-
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation), and
 Section IV, equation (10) and the paragraph following it. -/
 theorem mpv_minimalLoopCoordinateTensor (F : BeigiSectorGraphData A)
@@ -325,10 +300,6 @@ theorem mpv_minimalLoopCoordinateTensor (F : BeigiSectorGraphData A)
 
 /-- The physical tensor on the minimal Schmidt support has exactly Beigi's
 product-of-pairs state as its periodic vector at every positive chain length.
-
-**Local fix (Schmidt support):** The equality shows that removing the unused
-virtual directions does not alter the physical loop state; see
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation), and
 Section IV, equation (10) and the paragraph following it. -/

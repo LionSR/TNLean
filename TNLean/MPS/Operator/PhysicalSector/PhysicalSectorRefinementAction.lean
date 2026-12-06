@@ -44,6 +44,14 @@ last stage returns from the prepared coordinates to three physical sites.
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1510--1516 and 1522--1545
+
+**Local fix (zero-weight quotient):** the preparation density is completed on zero-weight
+outer-sector pairs. The factor produced by the first stage and the corresponding three-site
+neighboring operator both vanish there, so the completion does not change the identity.
+Documented in `docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`. Applies to
+`NeighboringTraceFactorization.completedThreeSitePreparationMap_smul`,
+`NeighboringTraceFactorization.t1Map_block_eq_kronecker`,
+`NeighboringTraceFactorization.tMap_twoSiteClosure_eq_threeSiteClosure`.
 -/
 
 section PhysicalSectorClosureBlocks
@@ -227,10 +235,6 @@ theorem NeighboringTraceFactorization.t0Map_block_eq_smul
 completed normalized three-site neighboring density gives exactly
 \(B\otimes\Omega_{k,h}\), including on zero-weight sector pairs.
 
-**Local fix (zero-weight quotient):** the inactive branch is harmless because
-both the input coefficient and \(\Omega_{k,h}\) vanish. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, lines 1523--1535. -/
 theorem NeighboringTraceFactorization.completedThreeSitePreparationMap_smul
     (H : NeighboringTraceFactorization F) (k h : Fin F.sectorCount)
@@ -262,11 +266,6 @@ theorem NeighboringTraceFactorization.completedThreeSitePreparationMap_smul
 
 /-- If a diagonal input block is \((a_kb_h)B\), then \(\mathcal T_1\)
 maps it to \(B\otimes\Omega_{k,h}\).
-
-**Local fix (zero-weight quotient):** on an inactive pair the input block and
-the target neighboring operator both vanish, independently of the chosen
-density. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1523--1535. -/
 theorem NeighboringTraceFactorization.t1Map_block_eq_kronecker
@@ -331,12 +330,6 @@ variable {d D : ℕ} {K : MPOTensor d D} {F : PhysicalSectorFactorization K}
 
 /-- The refinement channel sends the two-site physical closure to the
 three-site physical closure for every virtual boundary matrix.
-
-**Local fix (zero-weight quotient):** the preparation density is completed on
-zero-weight outer-sector pairs. The factor produced by the first stage and
-the corresponding three-site neighboring operator both vanish there, so the
-completion does not change the identity. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
 
 Source: arXiv:1606.00608, Proposition C.7, Appendix C.2, lines 1510--1516 and
 1522--1545. -/

@@ -52,6 +52,19 @@ neighboring operators are positive semidefinite.
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, Lemmas C.4--C.5, lines 1406--1497
+
+**Local fix (inactive sectors):** the physical factorization retains the zero-weight sectors;
+the trace matrix is restricted to the nonzero-weight subtype. See
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. Applies to
+`exists_rephased_inverseMap_activeSectorTraceMatrix_normalized_relations`,
+`exists_activeTraceMatrix_relations_of_isSAL_of_isSourceZCL`,
+`exists_activeTraceMatrix_relations_of_isSAL_of_literal_ZCL`.
+
+**Local fix (periodicity):** The inherited primitivity proof uses closed walks of lengths two
+and three in place of blocking periodic components. See the same paper-gap note. Applies to
+`exists_rephased_inverseMap_activeSectorTraceMatrix_normalized_relations`,
+`exists_activeTraceMatrix_relations_of_isSAL_of_isSourceZCL`,
+`exists_activeTraceMatrix_relations_of_isSAL_of_literal_ZCL`.
 -/
 
 section
@@ -172,14 +185,6 @@ rephasing for which the neighboring operators are positive semidefinite, the
 active trace matrix is primitive, and a common positive source normalization
 gives the square--cube and positive-power trace relations.
 
-**Local fix (inactive sectors):** the physical factorization retains the
-zero-weight sectors; the trace matrix is restricted to the nonzero-weight
-subtype.  See
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
-**Local fix (periodicity):** primitivity uses closed walks of lengths two and
-three in place of blocking periodic components.  See the same paper-gap note.
-
 Source: arXiv:1606.00608, Appendix C.2, Lemmas C.4--C.5 (`propSN` and
 `SALZCL`), lines 1406--1497.  No idempotence, rank-one, or semisimplicity
 conclusion is made. -/
@@ -226,13 +231,6 @@ The weights are nonnegative and sum to one.  Zero-weight sectors remain in
 the physical factorization and are omitted only from the auxiliary trace
 matrix.
 
-**Local fix (inactive sectors):** see
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
-**Local fix (periodicity):** the primitivity proof uses closed walks of lengths
-two and three in place of blocking periodic components.  See the same
-paper-gap note.
-
 Source: arXiv:1606.00608, Appendix C.2, Lemmas C.4--C.5 (`propSN` and
 `SALZCL`), lines 1406--1497.  The conclusion does not include the invalid
 rank-one inference at lines 1498--1499. -/
@@ -273,14 +271,6 @@ in the source-ZCL theorem.
 This specialization retains the square--cube relation; it does not assert
 idempotence or rank one for the active trace matrix, and hence does not by
 itself construct the two-to-four-site channels.
-
-**Local fix (inactive sectors):** Zero-weight sectors remain in the physical
-factorization and are omitted only from the auxiliary trace matrix. See
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
-**Local fix (periodicity):** The inherited primitivity proof uses closed walks
-of lengths two and three in place of blocking periodic components. See the
-same paper-gap note.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemmas C.4--C.5 (`propSN` and
 `SALZCL`), lines 1406--1497. The conclusion stops before the invalid rank-one

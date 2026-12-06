@@ -27,6 +27,13 @@ sequential fusion coisometry structurally recursive.
 ## References
 
 * arXiv:1606.00608, Theorem 4.14(iii) and lines 999--1010.
+
+**Local fix (Figure-11 fusion coisometry):** Exact reverse fusion uses the active-support
+reconstruction, with the source embedding equal to the adjoint of the retained-row coisometry.
+See `docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`. Applies to
+`sequentialFusionCoisometry_mul_fusionChainTensor_mul_conjTranspose`,
+`fusionChainTensor_eq_conjTranspose_mul_recursiveProjectorQ_mul`,
+`physTraceTransfer_fusionChainTensor_eq_conjTranspose_mul_recursiveProjectorQ_mul`.
 -/
 
 open scoped Matrix Kronecker
@@ -718,10 +725,6 @@ private theorem recursiveProjectorQ_empty
 recursive history block.
 
 Source: arXiv:1606.00608, the recursive operator and sequential circuit at lines 999--1010.
-
-**Local fix (Figure-11 fusion coisometry):** The source embedding is the adjoint of the
-retained-row coisometry used here.  See
-`docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`.
 -/
 theorem sequentialFusionCoisometry_mul_fusionChainTensor_mul_conjTranspose
     (Fam : BNTFusionCoisometryFamily Λ p) (α : Λ) :
@@ -772,10 +775,6 @@ history blocks.
 
 Source: arXiv:1606.00608, the recursive operator and sequential circuit at lines 999--1010,
 and Appendix C.4, lines 2020--2029.
-
-**Local fix (Figure-11 fusion coisometry):** Exact reverse fusion uses the active-support
-reconstruction, with the source embedding equal to the adjoint of the retained-row coisometry.
-See `docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`.
 -/
 theorem fusionChainTensor_eq_conjTranspose_mul_recursiveProjectorQ_mul
     (Fam : BNTFusionCoisometryFamily Λ p) (α : Λ) :
@@ -846,10 +845,6 @@ fused terminal transfers.
 
 Source: arXiv:1606.00608, the terminal matrices and sequential circuit at lines 999--1010,
 and Appendix C.4, lines 2020--2029.
-
-**Local fix (Figure-11 fusion coisometry):** Exact reverse fusion uses the active-support
-reconstruction, with the source embedding equal to the adjoint of the retained-row coisometry.
-See `docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`.
 -/
 theorem physTraceTransfer_fusionChainTensor_eq_conjTranspose_mul_recursiveProjectorQ_mul
     (Fam : BNTFusionCoisometryFamily Λ p) (α : Λ) (previous : List Λ) :
