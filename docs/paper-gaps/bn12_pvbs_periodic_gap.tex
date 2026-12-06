@@ -23,7 +23,8 @@ is the minimum of $(1-\lambda_i)^2/(1+\lambda_i^2)$ over species.
 The formalization now covers the full one-species model at an arbitrary
 complex parameter $q=\mu e^{\mathrm{i}\theta}$ ($\mu=|q|\ge0$,
 $\theta\in\mathbb R$) across four regimes, together with the exact general
-$n$-species model ($n\ge0$) and its complete open-chain phase diagram:
+$n$-species model ($n\ge0$) and its complete open-chain and periodic phase
+diagrams:
 \begin{enumerate}
     \item the exact finite-ring uniform spectral gap lower bound
           $c(|q|)=(|q|-1)^2/(1+|q|^2)$ for every $q\in\mathbb C$ and every
@@ -61,12 +62,24 @@ $n$-species model ($n\ge0$) and its complete open-chain phase diagram:
           with $\forall i,\,|q_i|\ne1$ (covering arbitrary mixtures of $q_i=0$,
           $0<|q_i|<1$, and $|q_i|>1$), yielding the complete $n$-species
           open-chain phase-diagram dichotomy (uniform positive gap if and only
-          if $\forall i,\,|q_i|\ne1$).
+          if $\forall i,\,|q_i|\ne1$);
+    \item the full general $n$-species periodic theory for every $n\in\mathbb N$,
+          every admissible exchange phase $\eta$, and every complex parameter
+          vector $\vec q\in\mathbb C^n$: global zero-parameter elimination
+          $H^{\mathrm{ring}}_{\vec q,\eta,N}\ge\sum_{q_i=0}\mathcal N_i$ on
+          every ring $N\ge2$, exact one-dimensional periodic vacuum uniqueness
+          $\ker H^{\mathrm{ring}}_{\vec q,\eta,N}=\mathbb C\ket{0\cdots0}$ for
+          all $N>n$ ($N\ge2$) whenever $\forall i,\,|q_i|\ne1$ (matching the
+          sharp $2\le N\le n$ obstruction), a single uniform positive periodic
+          spectral gap across all ring lengths $N\ge2$ whenever
+          $\forall i,\,|q_i|\ne1$ (covering arbitrary mixtures of $q_i=0$,
+          $0<|q_i|<1$, and $|q_i|>1$), and the complete $n$-species periodic
+          phase-diagram dichotomy (uniform or eventual positive periodic gap if
+          and only if $\forall i,\,|q_i|\ne1$).
 \end{enumerate}
-Two narrowed parts of the broader source scope remain open and keep this note
+One narrowed part of the broader source scope remains open and keeps this note
 open: the conjectured exact thermodynamic gap value
-$\min_i(1-|q_i|)^2/(1+|q_i|^2)$ for $n\ge2$, and the multi-species periodic
-uniform spectral gap for $n\ge2$.
+$\min_i(1-|q_i|)^2/(1+|q_i|^2)$ for $n\ge2$.
 
 \section{Normalization and the finite ring}
 At real hopping $\mu$, the canonical two-site parent projector is
@@ -575,6 +588,7 @@ Sections~2--3 cannot extend verbatim to $n\ge2$:
 \end{enumerate}
 
 \subsection{General \texorpdfstring{$n$}{n}-species open-chain uniform spectral gap and phase-diagram dichotomy}
+\label{subsec:bn12_multi_open_gap}
 On the open chain, the full $(n+1)^N$-dimensional multi-particle uniform
 spectral gap and complete phase-diagram dichotomy are now proved for every
 $n\in\mathbb N$, every admissible exchange phase $\eta$, and every complex
@@ -677,36 +691,139 @@ parameter vector $\vec q\in\mathbb C^n$:
               \leanid{MPSTensor.exists_pos_eventual_isGapped_pvbsMultiOpen_iff}.}
 \end{enumerate}
 
+\subsection{General \texorpdfstring{$n$}{n}-species periodic vacuum uniqueness, uniform spectral gap, and phase-diagram dichotomy}
+\label{subsec:bn12_multi_periodic_gap}
+On the periodic ring of length $N\ge2$, the full $(n+1)^N$-dimensional
+multi-particle periodic vacuum uniqueness ($N>n$), uniform positive spectral
+gap ($N\ge2$), and complete periodic phase-diagram dichotomy are now proved for
+every $n\in\mathbb N$, every admissible exchange phase $\eta$, and every
+complex parameter vector $\vec q\in\mathbb C^n$:
+\begin{enumerate}
+    \item \emph{Zero-parameter periodic elimination.}
+          Decomposing
+          $H^{\mathrm{ring}}_{\vec q,\eta,N}
+              =H^{\mathrm{open}}_{\vec q,\eta,N}+h_{N-1,0}$
+          and using the local zero-parameter action at the right endpoint
+          $x_k=k+1\bmod N$ of each cyclic bond gives the global operator lower
+          bound
+          \begin{align}
+              \operatorname{Re}\braket{v}{H^{\mathrm{ring}}_{\vec q,\eta,N}v}
+               & \ge\sum_{\sigma}
+              \bigl|\{x:\tilde q_{\sigma_x}=0\}\bigr|\,|v(\sigma)|^2,
+              \label{eq:bn12_multi_ring_zero_count}
+          \end{align}
+          so $H^{\mathrm{ring}}_{\vec q,\eta,N}\ge I$ on the entire conserved
+          subspace where at least one zero-parameter species is occupied. This
+          reduces both periodic vacuum uniqueness and periodic spectral gaps
+          (up to replacing $\gamma'$ by $\min(1,\gamma')$) directly to the
+          nonzero-parameter submodel on $m\le n$ species.
+    \item \emph{Exact periodic vacuum uniqueness for all $N>n$.}
+          Whenever $\forall i,\,|q_i|\ne1$, $N\ge2$, and $N>n$, every
+          $v\in\ker H^{\mathrm{ring}}_{\vec q,\eta,N}$ expands in the
+          orthogonal open-chain basis $v=\sum_S c_S\Psi_N(S)$ and satisfies
+          $c_S\,h_{N-1,0}\Psi_N(S)=0$ for every $S$. For nonempty $S$ with
+          $a\in S$, picking a single-occupancy configuration with $\sigma_0=a$
+          and $\sigma_{N-1}=0$ (which exists since $|S|\le n<N$) shows that
+          $(h_{N-1,0}\Psi_N(S))(\sigma)=0$ forces $|q_a|^N=1$, contradicting
+          $|q_a|\ne1$. Hence
+          \begin{align}
+              \ker H^{\mathrm{ring}}_{\vec q,\eta,N}
+               & =\mathbb C\ket{0\cdots0},
+               & \dim_{\mathbb C}\ker H^{\mathrm{ring}}_{\vec q,\eta,N}
+               & =1,
+              \label{eq:bn12_multi_ring_vacuum_unique}
+          \end{align}
+          matching the sharp small-ring obstruction $2\le N\le n$.
+    \item \emph{Uniform closing-bond energy lower bound and uniform periodic
+          spectral gap ($N\ge2$).}
+          For nonzero noncritical parameters ($\forall i,\,q_i\ne0\land|q_i|\ne1$),
+          combining the endpoint-swap identity with geometric site-swap bounds
+          on $\sigma_0=0$ (when $S_{<}\ne\varnothing$) or $\sigma_{N-1}=0$
+          (when $S_{<}=\varnothing$) yields an explicit constant
+          $\delta(\vec q)=(32(2+D(\vec q)))^{-1}\in(0,1]$ and threshold
+          $N_0\ge\max(2,n+1)$ such that
+          \begin{align}
+              \operatorname{Re}\braket{\Psi_N(S)}{h_{N-1,0}\Psi_N(S)}
+               & \ge\delta(\vec q)\,Z_N(S)
+              \qquad(\forall N\ge N_0,\ \forall S\ne\varnothing).
+              \label{eq:bn12_multi_ring_closing_lb}
+          \end{align}
+          Decomposing any $v\in(\ker H^{\mathrm{ring}}_{\vec q,\eta,N})^\perp$
+          orthogonally as $v=u+w$ with
+          $u\in\ker H^{\mathrm{open}}_{\vec q,\eta,N}\cap\ket{0\cdots0}^\perp$
+          and $w\in(\ker H^{\mathrm{open}}_{\vec q,\eta,N})^\perp$, the
+          open-chain uniform gap $\gamma_{\mathrm{open}}>0$, the closing-bond
+          bound $\|h_{N-1,0}u\|^2\ge\delta(\vec q)\|u\|^2$, and the elementary
+          projection inequality
+          $\gamma_{\mathrm{open}}\|w\|^2+(\|h_{N-1,0}u\|-\|h_{N-1,0}w\|)^2
+              \ge\frac{\gamma_{\mathrm{open}}}{2+\gamma_{\mathrm{open}}}
+              \delta(\vec q)\|v\|^2$
+          yield a uniform positive gap $\gamma_{\mathrm{tail}}>0$ for all
+          $N\ge N_0$. Taking the minimum over the finitely many smaller rings
+          $2\le N<N_0$ and applying the zero-parameter reduction yields a
+          single uniform gap $\gamma>0$ for all $N\ge2$ whenever
+          $\forall i,\,|q_i|\ne1$.
+    \item \emph{Complete periodic phase-diagram dichotomy.}
+          Combining the noncritical uniform periodic gap with single-species
+          periodic critical gaplessness yields, for every $n\in\mathbb N$,
+          every admissible $\eta$, and every $\vec q\in\mathbb C^n$,
+          \begin{align}
+              \bigl(\exists\gamma>0,\ \forall N\ge2,\
+              \operatorname{Spec}(H^{\mathrm{ring}}_{\vec q,\eta,N})
+               & \cap(0,\gamma)=\varnothing\bigr)
+              \nonumber                                                        \\
+               & \iff\forall i\in\{1,\ldots,n\},\ |q_i|\ne1,
+              \label{eq:bn12_multi_ring_dichotomy}
+          \end{align}
+          and the same equivalence holds for eventual uniform periodic gaps
+          ($N\ge N_0$).\footnote{Formal declarations:
+              \leanid{MPSTensor.posSemidef_pvbsMultiRingInteraction_hamiltonian},
+              \leanid{MPSTensor.isStarProjection_pvbsMultiRingInteraction_term},
+              \leanid{MPSTensor.pvbsMultiRingInteraction_hamiltonian_eq_open_add_closing},
+              \leanid{MPSTensor.vacuum_mem_ker_pvbsMultiRingInteraction},
+              \leanid{MPSTensor.groundSpace_pvbsMultiRingInteraction_ne_bot},
+              \leanid{MPSTensor.re_inner_pvbsMultiRingInteraction_ge_zeroParamCount},
+              \leanid{MPSTensor.re_inner_pvbsMultiRingInteraction_ge_norm_sq_of_zeroParam_support},
+              \leanid{MPSTensor.pvbsMultiRing_zeroParam_reduction},
+              \leanid{MPSTensor.norm_pvbsMultiExtPhase_eq_one},
+              \leanid{MPSTensor.norm_pvbsMultiWeight},
+              \leanid{MPSTensor.norm_pvbsMultiWeight_swap_ends},
+              \leanid{MPSTensor.noDuplicateSpecies_and_pvbsSpeciesSet_comp_swap},
+              \leanid{MPSTensor.inner_closingBond_pvbsMultiOpenGroundState_eq_zero},
+              \leanid{MPSTensor.pvbsMultiOpenGroundState_empty_eq_vacuum},
+              \leanid{MPSTensor.ker_pvbsMultiOpenInteraction_expand},
+              \leanid{MPSTensor.ker_pvbsMultiRingInteraction_eq_vacuum},
+              \leanid{MPSTensor.finrank_ker_pvbsMultiRingInteraction_eq_one},
+              \leanid{MPSTensor.exists_closingBond_lower_bound_pvbsMultiOpenGroundState},
+              \leanid{MPSTensor.exists_pos_isGapped_pvbsMultiRing_of_ne_zero},
+              \leanid{MPSTensor.exists_pos_isGapped_pvbsMultiRing},
+              \leanid{MPSTensor.exists_pos_isGapped_pvbsMultiRing_iff}, and
+              \leanid{MPSTensor.exists_pos_eventual_isGapped_pvbsMultiRing_iff}.}
+\end{enumerate}
+
 \section{Remaining open scope}
-Two narrowed parts of the Bachmann--Nachtergaele~\cite{BachmannNachtergaele2012PVBS}
-multi-species spectral analysis remain open:
+One narrowed part of the Bachmann--Nachtergaele~\cite{BachmannNachtergaele2012PVBS}
+multi-species spectral analysis remains open:
 \begin{enumerate}
     \item \emph{Exact conjectured thermodynamic gap value for $n\ge2$.}
-          The open-chain martingale proof above yields an explicit positive
-          uniform lower bound $\gamma>0$ for every noncritical parameter vector
-          $\vec q\in\mathbb C^n$ ($\forall i,\,|q_i|\ne1$), while the
-          one-particle Dirichlet spectrum (\ref{eq:bn12_multi_open_disp})
-          supplies the asymptotic upper bound
-          $\min_i(|q_i|-1)^2/(1+|q_i|^2)$. Evaluating whether the true
-          multi-particle thermodynamic gap equals the conjectured value
-          $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ for $n\ge2$ remains open.
-    \item \emph{Multi-species periodic uniform spectral gap for $n\ge2$.}
-          While the one-species periodic uniform gap is completely formalized
-          (Sections~2--3) and the general $n$-species open-chain uniform gap
-          and phase-diagram dichotomy are now completely formalized
-          (Section~6.4), proving a uniform positive spectral gap for the
-          periodic ring Hamiltonian $H^{\mathrm{ring}}_{\vec q,\eta,N}$ across
-          multi-particle sectors ($k\ge2$) for $n\ge2$ and $N>n$ when
-          $\forall i,\,|q_i|\ne1$ remains open; as shown by
-          (\ref{eq:bn12_multi_bound_pair_energy})--(\ref{eq:bn12_multi_linear_refutation}),
-          the one-species linear-in-$\mathcal N$ periodic lower bound fails for
-          $n\ge2$, so the periodic multi-species gap requires a genuinely
-          multi-species argument (such as a periodic finite-size criterion).
+          The open-chain martingale proof (Section~\ref{subsec:bn12_multi_open_gap}) and the periodic
+          open-plus-closing-bond proof (Section~\ref{subsec:bn12_multi_periodic_gap}) yield strictly positive
+          uniform lower bounds $\gamma>0$ for every noncritical parameter
+          vector $\vec q\in\mathbb C^n$ ($\forall i,\,|q_i|\ne1$) across all
+          chain and ring lengths $N\ge2$, while the one-particle periodic and
+          open-chain dispersions (\ref{eq:bn12_multi_ring_disp})--(\ref{eq:bn12_multi_open_disp})
+          supply the asymptotic upper bound $\min_i(|q_i|-1)^2/(1+|q_i|^2)$.
+          Evaluating whether the true multi-particle thermodynamic gap equals
+          the conjectured value $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ for $n\ge2$
+          remains open.
 \end{enumerate}
-The open verdict tracks these two narrowed multi-species items rather than any
-missing hypothesis in the one-species theorems or the formalized general
-$n$-species open-chain uniform gap, phase-diagram dichotomy, ground-space,
-dispersion, and obstruction results.
+The former second open item (the multi-species periodic uniform spectral gap
+and periodic phase-diagram dichotomy for $n\ge2$) is now completely resolved
+(Section~\ref{subsec:bn12_multi_periodic_gap}). The open verdict tracks solely the conjectured exact
+thermodynamic gap value for $n\ge2$, rather than any missing hypothesis in the
+one-species theorems or the formalized general $n$-species open-chain and
+periodic uniform gaps, phase-diagram dichotomies, vacuum uniqueness, ground
+spaces, dispersions, and obstruction results.
 
 \bibliographystyle{alpha}
 \bibliography{references}
