@@ -12,7 +12,7 @@ Using the exact same local block unitary `Uloc ∈ Matrix.unitaryGroup (Fin 4 �
 embedding `ι : (Fin 4 → G) ↪ (Fin 3 → P)` from `exists_localTwoByTwoAmbientUnitary`, this module
 establishes:
 1. Physical subspace tensor products (`physicalSubspaceProduct`, `finrank_physicalSubspaceProduct`)
-   and a reusable open four-valent network engine (`openNetState`, `openNetRenormUnitary`,
+   and a general open four-valent network formalism (`openNetState`, `openNetRenormUnitary`,
    `openNetEmbeddedAncilla`, `openNetRenormUnitary_blocked`, `openNet_subgroup_gram_dim`,
    `openNet_subspace_map`), imported by `RegularTwoByTwoCylinderUnitary`.
 2. Open-boundary `(2w) × (2h)` rectangle renormalization (`w, h ≥ 1`): `⨂_v Uloc` maps every
@@ -104,9 +104,9 @@ theorem finrank_physicalSubspaceProduct [Finite ι] [Finite κ]
 
 end PhysicalSubspaceProduct
 
-/-! ### Reusable open four-valent network engine -/
+/-! ### Open four-valent network formalism -/
 
-section OpenNetworkEngine
+section OpenFourValentNetwork
 variable {G P V FV E FE B FB : Type*}
 
 /-- Evaluate incident leg labels at `v` from interior bonds `η`, twists `tw`, and boundary `β`. -/
@@ -563,7 +563,7 @@ def submoduleIsometryEquiv {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerP
   ({ toLinearEquiv := U.toLinearEquiv.submoduleMap S₁
      norm_map' := fun x ↦ U.norm_map x.val } : S₁ ≃ₗᵢ[ℂ] Submodule.map U.toLinearMap S₁).trans
     (LinearIsometryEquiv.ofEq _ _ hmap)
-end OpenNetworkEngine
+end OpenFourValentNetwork
 
 /-! ### Open-boundary `(2w) × (2h)` rectangle (`w, h ≥ 1`) -/
 section OpenRectangle
