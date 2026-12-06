@@ -29,6 +29,17 @@ split-index matrix product states (SIMPS) under the combined non-on-site symmetr
   classification), and `simps_binary_phase_classification` (binary classification against
   `zeroState` and `stateTensor`).
 
+**Scope restriction (interior exact-MPS ground-path hypothesis):**
+`IsSameCombinedSymmetryPointwiseMPSPhase` and the two-way and binary classification theorems
+(`IsSameCombinedSymmetryPointwiseMPSPhase.H2π_eq`,
+`IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq`,
+`simps_isSameCombinedSymmetryPointwiseMPSPhase_iff`, and `simps_binary_phase_classification`)
+classify phases within continuous uniformly gapped MPO-symmetric nearest-neighbour Hamiltonian
+paths whose interior unique ground lines ($N \ge 2$) are represented pointwise by normal
+finite-bond MPS of uniformly bounded bond dimension (`MPOPointwiseNormalMPSGroundPath`), rather
+than unrestricted gapped paths whose interior ground states need not be exact finite-bond MPS.
+Documented in `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
+
 ## References
 * Stephen, arXiv:2404.15883, §§3.4, 6.3; Franco Rubio–Bochniak–Cirac, arXiv:2502.20257,
   line 3970.
