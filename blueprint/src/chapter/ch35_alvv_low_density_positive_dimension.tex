@@ -235,6 +235,7 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     $R\in(0,3t+4\ell]$.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{thm:independent_truncation_threshold_constant,thm:independent_truncation_filter_scale,thm:squared_chebyshev_error_le_accuracy}
     Let $C_0\ge21$ be the universal independent-truncation threshold constant
     and set $C=2C_0$. With $B=6+\eta\le6(1+\eta)$ and $\tau=\delta/B$, the
     threshold variable $u'=1+\log(1/g^2)+\log(1/\tau)$ obeys $u'\le2a$, so
@@ -301,7 +302,7 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     $\Delta/(1-\delta)^2$-viable for $T_{\mathrm{lo}}$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:ld_unif_filter_params,lem:ld_unif_dyadic_residual,lem:ld_buffered_targets_at_error}
+    \uses{lem:ld_unif_filter_params,lem:ld_unif_dyadic_residual,lem:ld_buffered_targets_at_error,thm:short_region_larger_count_base,thm:inward_effective_cuts,thm:actual_clipped_polynomial_family,thm:collar_larger_count_base,lem:chebyshev_nested_word_family}
     Take $A\ge100$ from Lemma~\ref{lem:ld_unif_filter_params}. If
     $r-p\le4\ell$, then $|J|\le4\ell$ and the short-region matrix-unit family
     at count base $m_i$, extended by zero to $D^2$ operators, acts directly on
@@ -393,7 +394,7 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:ld_unif_min_dim_capped,thm:ld_unif_regional_family,lem:ld_unif_capped_width}
+    \uses{lem:ld_unif_min_dim_capped,thm:ld_unif_regional_family,lem:ld_unif_capped_width,thm:dg_logarithmic_rank_tail_entropy}
     For $q=1$, $S(\psi_J)\le|J|\log 1=0$, and for $v>\eta$ no unit vector lies
     in $G(\eta-v)=\{0\}$. For $q\ge2$ and $v\le\eta$, let
     $b=\min\{v,\eta/2\}$, $g=\min\{b/6,1\}$ and
@@ -435,7 +436,7 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:ld_unif_min_dim_capped,lem:ld_unif_sharp_params,lem:ld_unif_sharp_log_count}
+    \uses{lem:ld_unif_min_dim_capped,lem:ld_unif_sharp_params,lem:ld_unif_sharp_log_count,thm:inward_effective_cuts}
     For $q=1$, $\phi=\psi$ has Schmidt rank at most $1$. For $q\ge2$, fix
     $W_0$ from Lemma~\ref{lem:ld_unif_min_dim_capped} at deficit $b/2$ (with
     $\log\dim W_0\le\log r_\eta+16K_c(u^3/g+\eta u)$) and select $(t,\ell)$
