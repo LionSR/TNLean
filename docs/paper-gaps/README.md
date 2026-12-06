@@ -1091,9 +1091,14 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   `m ≤ 1` left-cancellative fusion action (including all finite-group,
   Fibonacci, Ising, and Tambara–Yamagami single-block actions) and for the
   multiplicity-2 regular `Rep(S₃)` action (`SingleBlockCoupledPentagon.lean`,
-  `FusionLocalOcneanuRigidity.lean`, `RepS3LocalOcneanuRigidity.lean`),
-  alongside the remaining general `m ≥ 2` fusion-category rigidity, non-scalar
-  Gram sufficiency, and beyond-exact-MPS path frontier.
+  `FusionLocalOcneanuRigidity.lean`, `RepS3LocalOcneanuRigidity.lean`), as well
+  as general arbitrary-multiplicity ($m_a \ge 1$) local Ocneanu rigidity on the
+  Haar-cointegral locus (covering all unitarizable `L`-symbols on any fusion
+  ring with positive multiplicities) and unconditional varying-bond phase
+  classification (`FusionSingleBlockCoproduct.lean`,
+  `FusionHaarCointegral.lean`, `FusionSingleBlockOcneanuRigidity.lean`,
+  `FusionUnconditionalPhaseClassification.lean`), alongside the remaining
+  non-scalar Gram sufficiency and beyond-exact-MPS path frontier.
 - `glm23_mixed_path_parent_commutation.tex` (scope restriction, open) records
   that Section 5 takes the canonical parent along the mixed path without
   showing that it commutes with the common operators, gives an explicit

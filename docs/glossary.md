@@ -3681,9 +3681,42 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_repS3`, and
   `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_repS3`.
 - **Caveat:** general arbitrary-multiplicity ($m_a \ge 2$) fusion-category local
-  Ocneanu rigidity beyond `Rep(S₃)`, non-scalar endpoint physical Gram matrices
-  in the sufficiency theorem, and removing the interior exact-MPS ground-path
-  hypothesis remain open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+  Ocneanu rigidity is now established on the Haar-cointegral locus (covering all
+  unitarizable `L`-symbols, see the next entry); non-scalar endpoint physical
+  Gram matrices in the sufficiency theorem and removing the interior exact-MPS
+  ground-path hypothesis remain open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+
+### `IsUnitarySingleBlockLSymbol`, `IsUnitarizableSingleBlockLSymbol`, and `HasHaarCointegral`
+
+- **Declarations:** `MPSTensor.MPOSymmetry.IsUnitarySingleBlockLSymbol`,
+  `MPSTensor.MPOSymmetry.IsUnitarizableSingleBlockLSymbol`, and
+  `MPSTensor.MPOSymmetry.HasHaarCointegral`.
+- **Defined in:**
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionHaarCointegral.lean`.
+- **Meaning:**
+  - `IsUnitarySingleBlockLSymbol L` asserts that every two-operator block
+    `L a b` is unitary (`(L a b)ᴴ * L a b = 1 ∧ L a b * (L a b)ᴴ = 1`).
+  - `IsUnitarizableSingleBlockLSymbol L` asserts that `L` is `GL`-gauge
+    equivalent (`regaugeSingleBlockLSymbols G L₀`) to a unitary single-block
+    `L`-symbol `L₀`.
+  - `HasHaarCointegral L` asserts that `L` admits a two-sided block inverse `K`
+    whose block-algebra coproduct satisfies the right-partial-trace Haar
+    cointegral identity `(id ⊗ τ)(Δ_{L,K}(X)) = τ(X) • 1` for every element `X`
+    of the block algebra `SingleBlockBlockAlg m`.
+- **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#8050`); blueprint
+  Section `sec:mpo_cap_general_ocneanu_rigidity`.
+- **Sanctioned bridges:**
+  `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isUnitary`,
+  `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isUnitarizable`,
+  `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isFusionRing_pos_unitarizable`,
+  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_haarCoupledPentagonLocus`,
+  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_isFusionRing_pos_unitarizable`,
+  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixGaugeEquiv`,
+  and `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_scalarGram_of_isFusionRing`.
+- **Caveat:** non-unitarizable non-Haar solutions of the coupled pentagon,
+  non-scalar endpoint physical Gram matrices in sufficiency, and paths leaving
+  the exact-MPS ground class remain open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
 ## Exact circuits with initialized auxiliaries
 
