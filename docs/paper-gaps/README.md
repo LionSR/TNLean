@@ -1068,14 +1068,21 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   imposed, with a two-block representation of `Rep(S₃)` showing that the
   representation identity alone does not determine the list.
 - `glm23_mpo_symmetric_mps_scope.tex` (scope restriction, open) records the
-  formal scope of MPO-symmetric
-  MPS phases: arbitrary-boundary reconstruction, multiplicity `F`/`L` matrices,
-  joint gauge-equivalence upgrades of the injective phase capstone
-  (`InjectivePhaseCapstone.lean`), multi-block differentiable necessity
-  (`ActionLMatrixGaugeEquiv.lean`), joint block slice-adjoint duality
-  (`JointBlockSliceAdjoint.lean`), and the scoped block-injective phase
-  classification capstone (`BlockInjectivePhaseCapstone.lean`), alongside the
-  remaining beyond-exact-MPS / general fusion-category rigidity frontier.
+  formal scope of MPO-symmetric MPS phases: arbitrary-boundary reconstruction,
+  multiplicity `F`/`L` matrices, joint gauge-equivalence upgrades of the
+  injective phase capstone (`InjectivePhaseCapstone.lean`), multi-block
+  differentiable necessity (`ActionLMatrixGaugeEquiv.lean`), joint block
+  slice-adjoint duality (`JointBlockSliceAdjoint.lean`), the scoped
+  block-injective phase classification capstone
+  (`BlockInjectivePhaseCapstone.lean`), general fusion-category pointwise
+  exact-MPS phase invariance (`FusionPointwise*.lean`), and explicit local
+  Ocneanu rigidity of the single-block coupled pentagon locus for every
+  `m ≤ 1` left-cancellative fusion action (including all finite-group,
+  Fibonacci, Ising, and Tambara–Yamagami single-block actions) and for the
+  multiplicity-2 regular `Rep(S₃)` action (`SingleBlockCoupledPentagon.lean`,
+  `FusionLocalOcneanuRigidity.lean`, `RepS3LocalOcneanuRigidity.lean`),
+  alongside the remaining general `m ≥ 2` fusion-category rigidity, non-scalar
+  Gram sufficiency, and beyond-exact-MPS path frontier.
 - `glm23_mixed_path_parent_commutation.tex` (scope restriction, open) records
   that Section 5 takes the canonical parent along the mixed path without
   showing that it commutes with the common operators, gives an explicit

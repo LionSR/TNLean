@@ -30,6 +30,16 @@ and~\ref{thm:mpo_cap_fusion_pointwise_classification} extend varying-bond
 pointwise-normal phase invariance, quotient-orbit continuity, local-rigidity
 gauge equivalence, and constructive path sufficiency to general finite
 fusion-category symmetries with arbitrary fusion and action multiplicities.
+Finally, Theorems~\ref{thm:mpo_cap_realized_subset_coupled_pentagon},
+\ref{thm:mpo_cap_local_rigidity_le_one},
+\ref{thm:mpo_cap_le_one_phase_classification},
+and~\ref{thm:mpo_cap_reps3_single_orbit_rigidity} establish the coupled
+pentagon locus and its realization by normal exact actions, prove local Ocneanu
+rigidity and unconditional varying-bond phase invariance for all
+left-cancellative unit-multiplicity ($m\le 1$) fusion actions (including
+arbitrary twisted finite group symmetries), and prove exact single-orbit
+rigidity and unconditional varying-bond phase invariance for the non-abelian
+multiplicity-$2$ $\mathrm{Rep}(S_3)$ phase.
 
 \section{Symmetric attachment of canonical endpoint parents}
 \label{sec:mpo_cap_endpoint_attachment}
@@ -1821,4 +1831,422 @@ $N^c_{ab}$.
     Lemma~\ref{lem:mpo_cap_attachment_commutation} derives union adjoint
     closure from scalar physical Gram matrices and normal periodic-adjoint
     operators, and~(4) concludes the proof.
+\end{proof}
+
+\section{Coupled pentagon loci and local Ocneanu rigidity}
+\label{sec:mpo_cap_local_ocneanu_rigidity}
+
+This section discharges the local orbit openness hypothesis of
+Theorems~\ref{thm:mpo_cap_fusion_pointwise_invariance}
+and~\ref{thm:mpo_cap_fusion_pointwise_classification} on the algebraic coupled
+pentagon locus for two fundamental families: every finite fusion action with
+multiplicities $m_a\le 1$ whose support is left-cancellative (including all
+finite group fusion rings with arbitrary, possibly anomalous $3$-cocycles), and
+the non-abelian, non-invertible, multiplicity-$2$ single-block phase of
+$\mathrm{Rep}(S_3)$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+
+\begin{definition}[Single-block coupled pentagon locus and fusion synthesis $F$-move]
+    \label{def:mpo_cap_single_block_coupled_pentagon}
+    \lean{MPSTensor.MPOSymmetry.FusionFSymbols,
+        MPSTensor.MPOSymmetry.IsInvertibleSingleBlockLSymbol,
+        MPSTensor.MPOSymmetry.SingleBlockCoupledPentagon,
+        MPSTensor.MPOSymmetry.SingleBlockCoupledPentagonLocus,
+        MPSTensor.MPOSymmetry.SatisfiesFusionSynthesisFMove}
+    \leanok
+    \uses{def:mpo_cap_single_block_l_symbols,def:glm_boundary_fusion_f_matrix}
+    Let $N^c_{ab}\in\N$ be fusion multiplicities on $r$ simple labels and
+    $m_a\in\N$ single-block action multiplicities.
+    \begin{enumerate}
+        \item A \emph{fusion $F$-symbol family} $F$ assigns to each quadruple
+              $(a,b,c,e)$ a matrix $F^{abc}_e$ with rows indexed by
+              left-associated triples $(v,\eta,\chi')$ ($0\le\eta<N^v_{ab}$,
+              $0\le\chi'<N^e_{vc}$) and columns indexed by right-associated
+              triples $(f,\mu,\nu)$ ($0\le\mu<N^f_{bc}$, $0\le\nu<N^e_{af}$).
+        \item A single-block $L$-symbol $L\in\mathcal L(N,m)$ is
+              \emph{invertible} if each matrix block $L^{ab}$ admits a
+              two-sided matrix inverse between the sequential-action
+              multiplicity space and the fusion-then-action multiplicity space.
+        \item A single-block $L$-symbol $L\in\mathcal L(N,m)$ solves the
+              \emph{single-block coupled pentagon equation} for $F$ if for all
+              labels $a,b,c,e,f$, all action indices $i,j,k,l'$, and all
+              right-tree fusion labels $\mu<N^f_{bc}$, $\nu<N^e_{af}$,
+              \begin{equation}
+                  \label{eq:mpo_cap_single_block_coupled_pentagon}
+                  \sum_{v,n,\eta,\chi'}
+                  L^{ab}_{(i,j),(v,n,\eta)}L^{vc}_{(n,k),(e,l',\chi')}
+                  (F^{abc}_e)_{(v,\eta,\chi'),(f,\mu,\nu)}
+                  =\sum_{l} L^{bc}_{(j,k),(f,l,\mu)}L^{af}_{(i,l),(e,l',\nu)}.
+              \end{equation}
+              The \emph{coupled pentagon locus}
+              $\mathcal P(F,m)\subseteq\mathcal L(N,m)$ is the set of all
+              invertible $L\in\mathcal L(N,m)$ solving
+              (\ref{eq:mpo_cap_single_block_coupled_pentagon}).
+        \item A family of fusion synthesis maps
+              $W^F_{ab,c,\mu}:\C^{\chi_c}\to\C^{\chi_a\chi_b}$ satisfies the
+              \emph{fusion synthesis $F$-move} for $F$ if for all $a,b,c,e,f$,
+              $\mu<N^f_{bc}$, and $\nu<N^e_{af}$,
+              \begin{equation}
+                  \label{eq:mpo_cap_fusion_synthesis_fmove}
+                  \sum_{v,\eta,\chi'}
+                  \bigl((W^F_{ab,v,\eta}\otimes\Id_{\chi_c})W^F_{vc,e,\chi'}\bigr)
+                  (F^{abc}_e)_{(v,\eta,\chi'),(f,\mu,\nu)}
+                  =(\Id_{\chi_a}\otimes W^F_{bc,f,\mu})W^F_{af,e,\nu},
+              \end{equation}
+              matching the boundary fusion $F$-matrix orientation of
+              Definition~\ref{def:glm_boundary_fusion_f_matrix}~\cite[Section~3]{GarreRubio2023MPOSym}~\cite{gap:glm23_multiplicity_l_indices}.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Gauge invariance of the coupled pentagon locus]
+    \label{lem:mpo_cap_coupled_pentagon_gauge_invariance}
+    \lean{MPSTensor.MPOSymmetry.isInvertibleSingleBlockLSymbol_regauge,
+        MPSTensor.MPOSymmetry.singleBlockCoupledPentagon_regauge,
+        MPSTensor.MPOSymmetry.coupledPentagon_regauge_invariant}
+    \leanok
+    \uses{def:mpo_cap_single_block_coupled_pentagon}
+    For every fusion $F$-symbol family $F$ and every gauge family
+    $G\in\prod_a\GL_{m_a}(\C)$, the regauging action $L\mapsto G\cdot L$ of
+    Definition~\ref{def:mpo_cap_single_block_l_symbols} preserves invertibility
+    of every block $L^{ab}$ and preserves the coupled pentagon equation
+    (\ref{eq:mpo_cap_single_block_coupled_pentagon}). Consequently,
+    $\mathcal P(F,m)$ is $\GL$-invariant~\cite[Section~3]{GarreRubio2023MPOSym}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_single_block_coupled_pentagon,def:mpo_cap_single_block_l_symbols}
+    On each pair $(a,b)$, regauging acts by pre-multiplication with the
+    invertible Kronecker matrix $G_a\otimes G_b$ on sequential indices and
+    post-multiplication with the block-diagonal invertible matrix
+    $\bigoplus_{c,\mu} G_c^{-1}$ on fusion-action indices, so invertibility of
+    $L^{ab}$ is preserved. Substituting (\ref{eq:mpo_cap_fusion_l_regauge})
+    into (\ref{eq:mpo_cap_single_block_coupled_pentagon}) contracts the
+    internal $G_v^{-1}G_v=\Id_{m_v}$ on the left-hand side and
+    $G_f^{-1}G_f=\Id_{m_f}$ on the right-hand side, leaving common outer
+    factors $G_a,G_b,G_c,G_e^{-1}$ on both sides.
+\end{proof}
+
+\begin{theorem}[Coupled pentagon realization for exact single-block actions]
+    \label{thm:mpo_cap_realized_subset_coupled_pentagon}
+    \lean{MPSTensor.MPOSymmetry.isInvertibleSingleBlockLSymbol_of_exact_action,
+        MPSTensor.MPOSymmetry.satisfiesFusionSynthesisFMove_of_isNormal_separated,
+        MPSTensor.MPOSymmetry.singleBlockCoupledPentagon_of_exact_action,
+        MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon,
+        MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon_of_isNormal}
+    \leanok
+    \uses{def:mpo_cap_single_block_coupled_pentagon,def:mpo_cap_fusion_orbit_local_rigidity,def:glm_boundary_fusion_f_matrix}
+    Let $(O,V^F,W^F)$ be an exact fusing matrix product operator family with
+    multiplicities $N^c_{ab}$ and bond dimensions $\chi_a$.
+    \begin{enumerate}
+        \item For every positive-bond normal tensor $A$ with an exact
+              biorthogonal single-block action $(V^A,W^A)$ of multiplicity $m$,
+              the realized $L$-symbol $L(W^F,V^A,W^A)$ is invertible on every
+              pair $(a,b)$.
+        \item If each $O_a$ is normal of positive bond dimension $\chi_a>0$ and
+              the blocks $O_a$ are pairwise gauge-phase-inequivalent, then
+              $W^F$ satisfies the fusion synthesis $F$-move
+              (\ref{eq:mpo_cap_fusion_synthesis_fmove}) with respect to the
+              extracted boundary fusion $F$-matrix $F(V^F,W^F)$ of
+              Definition~\ref{def:glm_boundary_fusion_f_matrix}.
+        \item If $W^F$ satisfies (\ref{eq:mpo_cap_fusion_synthesis_fmove}) for
+              $F$, then for every positive-bond normal tensor $A$ with an exact
+              biorthogonal action $(V^A,W^A)$ of multiplicity $m$,
+              $L(W^F,V^A,W^A)$ solves
+              (\ref{eq:mpo_cap_single_block_coupled_pentagon}); in particular
+              $\mathcal R(O,W^F,m)\subseteq\mathcal P(F,m)$, and under the
+              hypotheses of~(2) automatically
+              $\mathcal R(O,W^F,m)\subseteq\mathcal P(F(V^F,W^F),m)$~\cite[Section~3]{GarreRubio2023MPOSym}~\cite{gap:glm23_multiplicity_l_indices}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_single_block_coupled_pentagon,def:glm_boundary_fusion_f_matrix,def:mpo_cap_fusion_orbit_local_rigidity}
+    For~(1), blocking $A$ to an injective length $L_0$ turns the exact
+    biorthogonal action and fusion decompositions into exact decompositions of
+    the blocked operator action, so the boundary action matrix inverse supplies
+    the two-sided inverse of each $L^{ab}$. For~(2), applying the blocked
+    zipper identity to the left- and right-associated triple-operator
+    intertwiners projects onto each normal block $O_e$ without cross terms by
+    pairwise gauge-phase inequivalence, identifying the expansion coefficients
+    with the trace formula of Definition~\ref{def:glm_boundary_fusion_f_matrix}.
+    For~(3), evaluating the triple-action boundary contraction of
+    $(O_a\cdot O_b\cdot O_c)\cdot A$ in two ways via the exact synthesis
+    completeness of $W^A$ and (\ref{eq:mpo_cap_fusion_synthesis_fmove}) yields
+    both sides of (\ref{eq:mpo_cap_single_block_coupled_pentagon}) on a
+    spanning basis of $M_D(\C)$ obtained by blocking the normal tensor $A$.
+    Combining~(1) and~(3) (together with~(2)) gives the two locus inclusions.
+\end{proof}
+
+\begin{definition}[Left-cancellative unit-multiplicity support]
+    \label{def:mpo_cap_left_cancellative_support}
+    \lean{MPSTensor.MPOSymmetry.IsLeftCancellativeOnSupport}
+    \leanok
+    \uses{def:mpo_cap_single_block_l_symbols}
+    A fusion multiplicity table $N^c_{ab}$ and action multiplicity vector $m$
+    are \emph{left-cancellative on support} if whenever
+    $m_a=m_{b_1}=m_{b_2}=m_c=1$ with $N^c_{ab_1}>0$ and $N^c_{ab_2}>0$, one has
+    $b_1=b_2$.
+\end{definition}
+
+\begin{lemma}[Sufficient criteria for left-cancellative support]
+    \label{lem:mpo_cap_left_cancellative_criteria}
+    \lean{MPSTensor.MPOSymmetry.isLeftCancellativeOnSupport_of_frobenius,
+        MPSTensor.MPOSymmetry.isLeftCancellativeOnSupport_of_groupFusion}
+    \leanok
+    \uses{def:mpo_cap_left_cancellative_support}
+    \begin{enumerate}
+        \item If $m$ is a fusion character
+              ($\sum_c N^c_{ab}m_c=m_a m_b$) for a fusion ring equipped with a
+              duality $a\mapsto\bar a$ satisfying Frobenius reciprocity
+              $N^c_{ab}=N^b_{\bar a c}$ and $m_{\bar a}=m_a$, then $(N,m)$ is
+              left-cancellative on support.
+        \item For any finite group $G$ with group fusion table
+              $N^c_{ab}=\delta_{c,ab}$, $(N,m)$ is left-cancellative on support
+              for every multiplicity vector $m$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_left_cancellative_support}
+    For~(1), if $b_1\ne b_2$ both satisfy $m_{b_i}=1$ and $N^c_{ab_i}\ge 1$,
+    then Frobenius reciprocity gives
+    $2\le N^{b_1}_{\bar a c}m_{b_1}+N^{b_2}_{\bar a c}m_{b_2}\le
+        \sum_b N^b_{\bar a c}m_b=m_{\bar a}m_c=1$, a contradiction. For~(2),
+    $c=ab_1=ab_2$ cancels $a$ on the left in $G$.
+\end{proof}
+
+\begin{theorem}[Local Ocneanu rigidity for unit-multiplicity coupled pentagon loci]
+    \label{thm:mpo_cap_local_rigidity_le_one}
+    \lean{MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_of_le_one,
+        MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_of_groupFusion}
+    \leanok
+    \uses{def:mpo_cap_single_block_coupled_pentagon,def:mpo_cap_left_cancellative_support,def:mpo_cap_fusion_orbit_local_rigidity}
+    Let $N^c_{ab}$ be fusion multiplicities and $m_a\le 1$ an action
+    multiplicity vector such that $(N,m)$ is left-cancellative on support
+    (in particular, any finite group fusion table with $m_a\le 1$). Then for
+    every fusion $F$-symbol family $F$ (including arbitrary twisted or
+    anomalous group $3$-cocycles $\omega$), the coupled pentagon locus
+    $\mathcal P(F,m)$ satisfies local orbit openness
+    (Definition~\ref{def:mpo_cap_fusion_orbit_local_rigidity})~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_coupled_pentagon_gauge_invariance,lem:mpo_cap_left_cancellative_criteria,def:mpo_cap_single_block_coupled_pentagon}
+    $\GL$-invariance of $\mathcal P(F,m)$ is given by
+    Lemma~\ref{lem:mpo_cap_coupled_pentagon_gauge_invariance}. Given
+    $L\in\mathcal P(F,m)$, invertibility forces
+    $\sum_c m_c N^c_{ab}=m_a m_b$; hence on the support $H=\{a\mid m_a=1\}$,
+    each pair $(a,b)\in H\times H$ has a unique product $a\star b\in H$ with
+    $N^{a\star b}_{ab}=1$, and each scalar entry $L(a,b)\in\C^\times$ is
+    nonzero. Moreover, for any $L'\in\mathcal P(F,m)$ the ratio
+    $u(a,b)=L'(a,b)/L(a,b)\in\C^\times$ cancels the shared $F$-symbol factor in
+    (\ref{eq:mpo_cap_single_block_coupled_pentagon}) on every associative
+    triple $(a,b,c)\in H^3$ and therefore obeys the ordinary $2$-cocycle
+    identity $u(a,b)u(a\star b,c)=u(b,c)u(a,b\star c)$. On the open
+    neighbourhood $U$ of $L$ defined by $\operatorname{Re}(L'(a,b)/L(a,b))>0$
+    and $|\operatorname{Im}\log(L'(a,b)/L(a,b))|<\pi/6$ for all $a,b\in H$,
+    the principal logarithm $z(a,b)=\log u(a,b)$ has coboundary with
+    exponential $1$ and imaginary part in $(-2\pi/3,2\pi/3)$, so $z$ is an
+    exact additive $2$-cocycle on $H$. Because $(N,m)$ is left-cancellative on
+    the finite set $H$, left multiplication $c\mapsto b\star c$ is a bijection
+    of $H$ for every $b\in H$. Averaging
+    $f(a)=-\frac{1}{|H|}\sum_{c\in H} z(a,c)$ therefore satisfies
+    $z(a,b)=-f(a)-f(b)+f(a\star b)$, and $G_a=\exp(-f(a))$ (for $a\in H$,
+    trivial outside $H$) yields $L'=G\cdot L$. The finite group specialization
+    follows from Lemma~\ref{lem:mpo_cap_left_cancellative_criteria}(2).
+\end{proof}
+
+\begin{definition}[Fixed-$F$ fusion pointwise exact-MPS phase equivalence]
+    \label{def:mpo_cap_fusion_pointwise_phase_with_f}
+    \lean{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF}
+    \leanok
+    \uses{def:mpo_cap_fusion_pointwise_phase,def:mpo_cap_single_block_coupled_pentagon}
+    Two endpoints $(A_0,O_0,W^{F_0})$ and $(A_1,O_1,W^{F_1})$ with fusion
+    multiplicities $N^c_{ab}$ are \emph{fixed-$F$ pointwise exact-MPS phase
+        equivalent} for a fusion $F$-symbol family $F$ if they satisfy
+    Definition~\ref{def:mpo_cap_fusion_pointwise_phase} via a common fusing
+    operator family $(O,V^F,W^F)$ whose fusion synthesis family $W^F$ satisfies
+    the fusion synthesis $F$-move (\ref{eq:mpo_cap_fusion_synthesis_fmove})
+    with respect to $F$~\cite[Section~5]{GarreRubio2023MPOSym}.
+\end{definition}
+
+\begin{theorem}[Unconditional varying-bond invariance and fixed-$F$ classification for $m\le 1$ fusion actions]
+    \label{thm:mpo_cap_le_one_phase_classification}
+    \lean{MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_endpoints_of_le_one,
+        MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_endpoints_of_le_one_of_isNormal,
+        MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_endpoints_of_groupFusion,
+        MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.toPhase,
+        MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_locallyRigid,
+        MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_le_one,
+        MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_of_scalarGram,
+        MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixGaugeEquiv_of_scalarGram}
+    \leanok
+    \uses{def:mpo_cap_fusion_pointwise_phase_with_f,thm:mpo_cap_realized_subset_coupled_pentagon,thm:mpo_cap_local_rigidity_le_one,thm:mpo_cap_fusion_pointwise_classification,def:mpo_action_l_matrix_gauge_equiv}
+    Let $N^c_{ab}$ be fusion multiplicities and $m_a\in\N$ action
+    multiplicities.
+    \begin{enumerate}
+        \item (\emph{Unconditional varying-bond invariance for $m\le 1$})
+              Suppose $m_a\le 1$ and $(N,m)$ is left-cancellative on support
+              (in particular, any finite group fusion table with $m_a\le 1$).
+              For any embedded positive-bond normal endpoints $(A_0,O_0,W^{F_0})$
+              and $(A_1,O_1,W^{F_1})$ connected by a general fusion pointwise
+              normal MPS ground path in an ambient fusing family $(O,V^F,W^F)$
+              ($\chi_a>0$) satisfying either the fusion synthesis $F$-move for
+              some $F$ or normality and pairwise gauge-phase inequivalence of
+              $O_a$, the endpoint action decompositions satisfy
+              action-multiplicity gauge equivalence
+              (Definition~\ref{def:mpo_action_l_matrix_gauge_equiv}).
+        \item (\emph{Fixed-$F$ phase necessity}) Fixed-$F$ pointwise exact-MPS
+              phase equivalence implies
+              Definition~\ref{def:mpo_cap_fusion_pointwise_phase}. Between
+              one-site injective endpoints with exact action decompositions of
+              multiplicity $m$, it implies action-multiplicity gauge
+              equivalence whenever $\mathcal P(F,m)$ satisfies local orbit
+              openness, and unconditionally whenever $m_a\le 1$ and $(N,m)$ is
+              left-cancellative on support.
+        \item (\emph{Bidirectional fixed-$F$ classification on scalar-Gram
+                  $m=1$ endpoints}) For one-site injective endpoints of
+              multiplicity $m_a=1$ with nonzero scalar physical Gram matrices,
+              normal periodic-adjoint endpoint operators of positive bond
+              dimensions, and endpoint synthesis families $W^{F_0},W^{F_1}$
+              both satisfying (\ref{eq:mpo_cap_fusion_synthesis_fmove}) for $F$,
+              action-multiplicity gauge equivalence implies fixed-$F$ pointwise
+              exact-MPS phase equivalence; if in addition $(N,m)$ is
+              left-cancellative on support, the two relations are logically
+              equivalent~\cite[Section~5]{GarreRubio2023MPOSym}~\cite[Section~II.F.2]{Schuch2011Phases}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_cap_realized_subset_coupled_pentagon,thm:mpo_cap_local_rigidity_le_one,thm:mpo_cap_fusion_pointwise_classification,def:mpo_cap_fusion_pointwise_phase_with_f,lem:mpo_cap_left_cancellative_criteria}
+    Claim~(1) substitutes
+    Theorem~\ref{thm:mpo_cap_realized_subset_coupled_pentagon}(2)--(3) and
+    Theorem~\ref{thm:mpo_cap_local_rigidity_le_one} directly into
+    Theorem~\ref{thm:mpo_cap_fusion_pointwise_classification}(3). In~(2),
+    forgetting the ambient $F$-move yields
+    Definition~\ref{def:mpo_cap_fusion_pointwise_phase}, while combining
+    one-site injectivity (which ensures normality and the unique ground line of
+    the canonical two-site parent after isometric rotation) with
+    Theorem~\ref{thm:mpo_cap_realized_subset_coupled_pentagon}(3) and
+    Theorem~\ref{thm:mpo_cap_fusion_pointwise_classification}(3) gives
+    necessity under local orbit openness and hence unconditionally for
+    left-cancellative $m\le 1$ by
+    Theorem~\ref{thm:mpo_cap_local_rigidity_le_one}. For~(3), the block-direct-sum
+    mixed fusion synthesis maps inherit (\ref{eq:mpo_cap_fusion_synthesis_fmove})
+    blockwise from $W^{F_0}$ and $W^{F_1}$, upgrading the constructive
+    three-stage witness of
+    Theorem~\ref{thm:mpo_cap_fusion_pointwise_classification}(5) to a fixed-$F$
+    witness; combining sufficiency with~(2) yields the equivalence.
+\end{proof}
+
+\begin{definition}[Exact rational $\mathrm{Rep}(S_3)$ $F$-symbols and canonical single-block $L$-symbol]
+    \label{def:mpo_cap_reps3_symbols}
+    \lean{MPSTensor.MPOSymmetry.repS3FSymbols,
+        MPSTensor.MPOSymmetry.repS3CanonicalLSymbol}
+    \leanok
+    \uses{def:mposym_su24_reps3,def:mpo_cap_single_block_coupled_pentagon}
+    On the $\mathrm{Rep}(S_3)$ fusion table of
+    Definition~\ref{def:mposym_su24_reps3} with simple labels
+    $\{0=\mathbf 1,\,1=\pi,\,2=\psi\}$ and single-block multiplicity vector
+    $m=(1,2,1)$ (the unique single-block $\Z_1$ phase with $\pi\cdot s=2s$):
+    \begin{enumerate}
+        \item $F_{\mathrm{Rep}(S_3)}$ is the exact rational fusion $F$-symbol
+              family whose $\pi\pi\pi\to\pi$ block takes values in
+              $\frac{1}{2}\Z$ (with diagonal entry
+              $(F^{\pi\pi\pi}_\pi)_{\pi,\pi}=0$ and off-diagonal entries
+              $\pm\frac{1}{2}$) and all other allowed entries lie in $\{\pm 1\}$;
+        \item $L^{\mathrm{can}}_{\mathrm{Rep}(S_3)}\in\mathcal L(N_{\mathrm{Rep}(S_3)},(1,2,1))$
+              is the canonical $\{-1,0,1\}$-valued single-block $L$-symbol with
+              identity unit blocks, $L^{\psi\psi}_{\mathbf 1}=1$,
+              $L^{\psi\pi}_\pi=L^{\pi\psi}_\pi=\operatorname{diag}(1,-1)$,
+              $L^{\pi\pi}_{\mathbf 1}=\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)$,
+              $L^{\pi\pi}_{\psi}=\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$,
+              and nonzero $\pi\pi\to\pi$ entries
+              $(L^{\pi\pi}_{\pi})_{(1,1),0}=(L^{\pi\pi}_{\pi})_{(0,0),1}=1$~\cite[Section~6]{GarreRubio2023MPOSym}.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Membership of the canonical $\mathrm{Rep}(S_3)$ $L$-symbol in the coupled pentagon locus]
+    \label{lem:mpo_cap_reps3_canonical_mem}
+    \lean{MPSTensor.MPOSymmetry.isInvertibleSingleBlockLSymbol_repS3Canonical,
+        MPSTensor.MPOSymmetry.singleBlockCoupledPentagon_repS3Canonical,
+        MPSTensor.MPOSymmetry.repS3CanonicalLSymbol_mem_coupledPentagonLocus}
+    \leanok
+    \uses{def:mpo_cap_reps3_symbols,def:mpo_cap_single_block_coupled_pentagon}
+    The canonical single-block $L$-symbol $L^{\mathrm{can}}_{\mathrm{Rep}(S_3)}$
+    is invertible on every pair $(a,b)$ and solves the single-block coupled
+    pentagon equation (\ref{eq:mpo_cap_single_block_coupled_pentagon}) for
+    $F_{\mathrm{Rep}(S_3)}$; hence
+    $L^{\mathrm{can}}_{\mathrm{Rep}(S_3)}\in\mathcal P(F_{\mathrm{Rep}(S_3)},(1,2,1))$~\cite[Section~6]{GarreRubio2023MPOSym}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_reps3_symbols,def:mpo_cap_single_block_coupled_pentagon}
+    Explicit half-integer inverse blocks $M^{ab}\in\frac{1}{2}\Z$ satisfy
+    $L^{ab}M^{ab}=\Id$ and $M^{ab}L^{ab}=\Id$ on all nine label pairs, and
+    clearing the factor of $2$ reduces
+    (\ref{eq:mpo_cap_single_block_coupled_pentagon}) on all allowed tuples
+    $(a,b,c,e,f,i,j,k,l')$ to exact integer identities verified exhaustively.
+\end{proof}
+
+\begin{theorem}[Exact single-orbit Ocneanu rigidity and varying-bond phase invariance for multiplicity-$2$ $\mathrm{Rep}(S_3)$]
+    \label{thm:mpo_cap_reps3_single_orbit_rigidity}
+    \lean{MPSTensor.MPOSymmetry.exists_singleBlockLSymbolGaugeEquiv_repS3Canonical,
+        MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_repS3,
+        MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_endpoints_repS3,
+        MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_repS3}
+    \leanok
+    \uses{lem:mpo_cap_reps3_canonical_mem,lem:mpo_cap_coupled_pentagon_gauge_invariance,thm:mpo_cap_realized_subset_coupled_pentagon,thm:mpo_cap_fusion_pointwise_classification,def:mpo_cap_fusion_pointwise_phase_with_f,thm:mpo_cap_le_one_phase_classification}
+    For the $\mathrm{Rep}(S_3)$ fusion category with $F$-symbols
+    $F_{\mathrm{Rep}(S_3)}$ and single-block multiplicities $m=(1,2,1)$:
+    \begin{enumerate}
+        \item (\emph{Exact single-orbit rigidity}) Every
+              $L\in\mathcal P(F_{\mathrm{Rep}(S_3)},(1,2,1))$ is
+              $\GL_1(\C)\times\GL_2(\C)\times\GL_1(\C)$-gauge equivalent to
+              $L^{\mathrm{can}}_{\mathrm{Rep}(S_3)}$.
+        \item (\emph{Local Ocneanu rigidity}) The coupled pentagon locus
+              $\mathcal P(F_{\mathrm{Rep}(S_3)},(1,2,1))$ consists of a single
+              gauge orbit and therefore satisfies local orbit openness
+              (Definition~\ref{def:mpo_cap_fusion_orbit_local_rigidity}) with
+              the full ambient space as open neighbourhood.
+        \item (\emph{Unconditional varying-bond phase invariance}) Along any
+              general fusion pointwise normal MPS ground path in an ambient
+              $\mathrm{Rep}(S_3)$ fusing family satisfying the fusion synthesis
+              $F$-move for $F_{\mathrm{Rep}(S_3)}$ (and in particular along any
+              fixed-$F_{\mathrm{Rep}(S_3)}$ pointwise exact-MPS phase witness
+              between one-site injective endpoints), endpoints of multiplicity
+              $m=(1,2,1)$ unconditionally satisfy action-multiplicity gauge
+              equivalence
+              (Definition~\ref{def:mpo_action_l_matrix_gauge_equiv})~\cite[Sections~3, 5, and~6]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_reps3_canonical_mem,lem:mpo_cap_coupled_pentagon_gauge_invariance,thm:mpo_cap_realized_subset_coupled_pentagon,thm:mpo_cap_fusion_pointwise_classification,thm:mpo_cap_le_one_phase_classification}
+    For~(1), let $L\in\mathcal P(F_{\mathrm{Rep}(S_3)},(1,2,1))$. Unit-sector
+    pentagon equations and invertibility force all $\mathbf 1 c\to c$ and
+    $a\mathbf 1\to a$ blocks to equal $c_{00}\Id$ with $c_{00}\ne 0$; rescaling
+    $G_{\mathbf 1}=c_{00}^{-1}$ normalizes the unit blocks to the identity, and
+    rescaling $G_\psi$ by a square root of $(L^{\psi\psi}_{\mathbf 1})^{-1}$
+    normalizes $L^{\psi\psi}_{\mathbf 1}=1$. Writing $P=L^{\psi\pi}_\pi$,
+    $Q=L^{\pi\psi}_\pi$, $B_0=L^{\pi\pi}_{\mathbf 1}$,
+    $B_2=L^{\pi\pi}_\psi$, and $T_l=(L^{\pi\pi}_\pi)_{(\cdot,\cdot),l}$, the
+    remaining coupled pentagon equations yield $P^2=Q^2=\Id_2$, $PQ=QP$,
+    $PB_0=B_2$, $B_0 Q^\top=-B_2$, and $QB_0=-B_0 P^\top$. Invertibility of
+    $L^{\pi\pi}$ prevents $B_2=\pm B_0$, so $P\ne\pm\Id_2$ and a $\GL_2(\C)$
+    gauge transformation diagonalizes $P=\operatorname{diag}(1,-1)$.
+    Commutation and $B_2\ne c B_0$ force $Q=\pm P$, and the $\psi\pi\pi$,
+    $\pi\psi\pi$, $\pi\pi\psi$ pentagon equations eliminate $Q=-P$ (which would
+    force the column $T_0=0$, contradicting invertibility of $L^{\pi\pi}$). Hence
+    $Q=P=\operatorname{diag}(1,-1)$, forcing $T_0$ to have only entry
+    $t_0=(T_0)_{11}\ne 0$, $T_1$ to have only entry $t_1=(T_1)_{00}\ne 0$, and
+    $B_0$ to be off-diagonal; the $\pi\pi\pi\to\pi$ pentagon equation then
+    forces $(B_0)_{01}=(B_0)_{10}=t_0 t_1$. Finally, choosing a cube root
+    $d_1$ of $(t_0^2 t_1)^{-1}$ and setting $d_0=d_1^2 t_0$, the diagonal
+    $\GL_2(\C)$ gauge $\operatorname{diag}(d_0,d_1)$ transforms $L$ verbatim
+    into $L^{\mathrm{can}}_{\mathrm{Rep}(S_3)}$. Claim~(2) follows directly
+    from~(1) and Lemma~\ref{lem:mpo_cap_coupled_pentagon_gauge_invariance}, and
+    claim~(3) substitutes~(2) and
+    Theorem~\ref{thm:mpo_cap_realized_subset_coupled_pentagon}(3) into
+    Theorem~\ref{thm:mpo_cap_fusion_pointwise_classification}(3) and
+    Theorem~\ref{thm:mpo_cap_le_one_phase_classification}(2).
 \end{proof}

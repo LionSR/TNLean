@@ -748,11 +748,81 @@ layers~\cite{GarreRubio2023MPOSym,Schuch2011Phases}:
     \leanid{MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhase_of_union_adjoint},
     and \leanid{MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhase_of_scalarGram},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseClassification}.}
+Local orbit openness on the algebraic coupled-pentagon locus is now discharged
+unconditionally for two key families:
+\begin{enumerate}
+    \item \textbf{Single-block coupled-pentagon locus and exact-action realization:}
+          invertibility of every two-operator block $L^{ab}$ and the single-block
+          coupled pentagon equation for fusion $F$-symbols $F$ define a
+          $\mathrm{GL}$-invariant locus containing every single-block $L$-symbol
+          realized by an exact biorthogonal action on a positive-bond normal
+          tensor whenever the ambient fusion synthesis maps satisfy the
+          fusion synthesis $F$-move for $F$ (derived automatically from
+          normality and pairwise gauge-phase inequivalence of the ambient
+          operator blocks).
+    \item \textbf{All left-cancellative $m\le 1$ fusion actions (including
+          anomalous $\mathrm{Vec}_G^\omega$):} for any finite fusion table
+          $N_{ab}^c$, action multiplicities $m_a\le 1$ with left-cancellative
+          unit-multiplicity support (automatic from Frobenius reciprocity or
+          any finite group fusion table), and arbitrary (possibly twisted or
+          anomalous) $F$-symbols $F$, complex-logarithm lifting on the open
+          half-plane neighbourhood $\operatorname{Re}(L'/L)>0$ together with
+          finite averaging over the support proves local orbit openness of the
+          coupled-pentagon locus. This discharges the rigidity hypothesis to
+          give unconditional varying-bond $L$-matrix gauge invariance along any
+          pointwise-normal MPS ground path, unconditional necessity for
+          fixed-$F$ pointwise exact-MPS phase equivalence, and a bidirectional
+          fixed-$F$ classification on $m_a=1$ scalar-Gram endpoints.
+    \item \textbf{Non-abelian multiplicity-$2$ $\mathrm{Rep}(S_3)$:} for the
+          exact rational $\mathrm{Rep}(S_3)$ $F$-symbols and the unique
+          single-block $\mathbb{Z}_1$ action $m=(1,2,1)$ ($\pi\cdot s=2s$),
+          every invertible solution of the coupled pentagon equation lies in
+          the single $\mathrm{GL}_1(\mathbb{C})\times\mathrm{GL}_2(\mathbb{C})\times\mathrm{GL}_1(\mathbb{C})$
+          orbit of the canonical $\{-1,0,1\}$-valued $L$-symbol. Consequently,
+          local orbit openness holds on the full ambient space and yields
+          unconditional varying-bond $L$-matrix gauge invariance along any
+          pointwise-normal MPS ground path (and any fixed-$F$ pointwise
+          exact-MPS phase witness) for multiplicity-$2$ $\mathrm{Rep}(S_3)$.
+\end{enumerate}%
+\footnote{
+    \leanid{MPSTensor.MPOSymmetry.FusionFSymbols},
+    \leanid{MPSTensor.MPOSymmetry.IsInvertibleSingleBlockLSymbol},
+    \leanid{MPSTensor.MPOSymmetry.SingleBlockCoupledPentagon},
+    \leanid{MPSTensor.MPOSymmetry.SingleBlockCoupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.SatisfiesFusionSynthesisFMove},
+    \leanid{MPSTensor.MPOSymmetry.coupledPentagon_regauge_invariant},
+    \leanid{MPSTensor.MPOSymmetry.isInvertibleSingleBlockLSymbol_of_exact_action},
+    \leanid{MPSTensor.MPOSymmetry.satisfiesFusionSynthesisFMove_of_isNormal_separated},
+    \leanid{MPSTensor.MPOSymmetry.singleBlockCoupledPentagon_of_exact_action},
+    \leanid{MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon},
+    and \leanid{MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon_of_isNormal},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/SingleBlockCoupledPentagon};
+    \leanid{MPSTensor.MPOSymmetry.IsLeftCancellativeOnSupport},
+    \leanid{MPSTensor.MPOSymmetry.isLeftCancellativeOnSupport_of_frobenius},
+    \leanid{MPSTensor.MPOSymmetry.isLeftCancellativeOnSupport_of_groupFusion},
+    \leanid{MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_of_le_one},
+    \leanid{MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_of_groupFusion},
+    \leanid{MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_endpoints_of_le_one},
+    \leanid{MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_endpoints_of_le_one_of_isNormal},
+    \leanid{MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_endpoints_of_groupFusion},
+    \leanid{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF},
+    \leanid{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_le_one},
+    \leanid{MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_of_scalarGram},
+    and \leanid{MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixGaugeEquiv_of_scalarGram},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionLocalOcneanuRigidity};
+    \leanid{MPSTensor.MPOSymmetry.repS3FSymbols},
+    \leanid{MPSTensor.MPOSymmetry.repS3CanonicalLSymbol},
+    \leanid{MPSTensor.MPOSymmetry.repS3CanonicalLSymbol_mem_coupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.exists_singleBlockLSymbolGaugeEquiv_repS3Canonical},
+    \leanid{MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_repS3},
+    \leanid{MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_endpoints_repS3},
+    and \leanid{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_repS3},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/RepS3LocalOcneanuRigidity}.}
 The unrestricted source-faithful symmetric path for non-scalar physical Gram
-matrices, general fusion-category Ocneanu rigidity (upgrading local orbit
-openness on coupled-pentagon loci to unconditional gauge equivalence without
-extra rigidity hypotheses), and beyond-MPS gapped Hamiltonian necessity
-(dropping pointwise bounded-bond exact-MPS ground lines) remain open.
+matrices, general arbitrary-fusion higher-multiplicity Ocneanu rigidity (beyond
+left-cancellative $m\le 1$ actions and multiplicity-$2$ $\mathrm{Rep}(S_3)$),
+and beyond-MPS gapped Hamiltonian necessity (dropping pointwise bounded-bond
+exact-MPS ground lines) remain open.
 
 For the block-injective construction for degenerate ground spaces
 (lines 1695 onwards), the exact action and fusion of the common operators,
@@ -798,17 +868,20 @@ nonunital enlarged weak-Hopf realizations
 scoped injective phase classification, unified two-way finite-group
 pointwise-normal exact-MPS phase classification~(\ref{eq:glm23_group_pointwise_iff}),
 general fusion-category varying-bond pointwise-normal multiplicity invariance,
-orbit-space path continuity, and local-rigidity gauge invariance,
-and scoped block-injective phase classification provide the formalized core of
-Sections~2--5. Keep the already proved scalar group and fusion-ring results as
-separate reusable inputs.
+orbit-space path continuity, coupled-pentagon realization, unconditional local
+Ocneanu rigidity and varying-bond phase invariance for all left-cancellative
+$m\le 1$ fusion actions (including anomalous $\mathrm{Vec}_G^\omega$) and for
+multiplicity-$2$ $\mathrm{Rep}(S_3)$, and scoped block-injective phase
+classification provide the formalized core of Sections~2--5. Keep the already
+proved scalar group and fusion-ring results as separate reusable inputs.
 
 The remaining open obligations concern non-scalar physical Gram obstructions to
 mixed-path adjoint closure and weak-Hopf realization
 (\path{docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex},
 \path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}),
-general fusion-category Ocneanu rigidity (discharging local orbit openness on
-coupled-pentagon loci for arbitrary fusion categories), beyond-MPS gapped
+general arbitrary-fusion higher-multiplicity Ocneanu rigidity (discharging
+local orbit openness on coupled-pentagon loci beyond left-cancellative $m\le 1$
+actions and multiplicity-$2$ $\mathrm{Rep}(S_3)$), beyond-MPS gapped
 Hamiltonian necessity without pointwise bounded-bond exact-MPS ground lines,
 and remaining exact examples and completeness claims in Section~6. Each retains
 its own source hypotheses and correction notes.
