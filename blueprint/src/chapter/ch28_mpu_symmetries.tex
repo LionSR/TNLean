@@ -2004,7 +2004,9 @@
     and~\ref{lem:mpu_symmetry_path_criterion_pointwise_standard_form}), and
     for complex conjugation without locus restriction when one rank is odd
     (Lemma~\ref{lem:mpu_conjugation_odd_rank_unblocked_path_criterion}), while
-    the unrestricted even-rank conjugation case remains open; see
+    for complex conjugation with both ranks even the unrestricted unblocked
+    forward direction is false
+    (Corollary~\ref{cor:mpu_conjugation_unrestricted_refutations}); see
     \cite{gap:mpu_symmetry_path_criterion_blocking}. This is
     \cite[Lemma~VI.3]{Cirac2017MPU}.
     % Source lines: paper_v2.tex 1366--1380.
@@ -2406,6 +2408,101 @@
     $\mathcal S$-invariant set.
 \end{proof}
 
+\begin{lemma}[Continuous reduction to a padded canonical-form tensor at fixed periodic operators]
+    \label{lem:mpu_same_mpo_set_pad_bond}
+    \lean{MPOTensor.IsMPU.joinedIn_sameMPOSet_padBond_of_mpo_eq}
+    \leanok
+    \discussion{7019}
+    \uses{def:mpu_canonical_form_ii}
+    Let $W$ be an MPU tensor of bond dimension $D$ and let $R$ be a
+    canonical-form tensor of bond dimension $K\le D$ on the same physical
+    alphabet such that $U^{(N)}(W)=U^{(N)}(R)$ for every $N\ge 1$. Then $W$ is
+    joined to the zero-padded tensor $R\oplus 0_{D-K}$ by a continuous path of
+    bond-dimension-$D$ tensors all generating the same periodic operators
+    $U^{(N)}(W)$ for every $N\ge 1$. See
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:mpu_canonical_form_ii}
+    Block-triangularize $W$ onto the orthogonal complement and active support
+    of its canonical-form reduction, linearly scale the strictly upper
+    off-diagonal block $s C$ ($s\in[0,1]$) to zero without altering any
+    periodic trace, and apply the strictly upper-triangular Jordan
+    conjugation $D_s=\operatorname{diag}(1,s,\dots,s^{m-1})$ to contract the
+    nilpotent complement continuously to zero. On the active simple block,
+    fundamental uniqueness yields a unitary gauge $X$ relating it to $R$;
+    connecting $X$ to $\Id$ in $U(K)$ and absorbing the residual block
+    permutation in $U(D)$ joins $W$ to $R\oplus 0_{D-K}$ inside the set of
+    tensors with identical positive-length periodic operators.
+\end{proof}
+
+\begin{lemma}[Strict equivalence from a symmetric MPU path and equivalence-relation properties]
+    \label{lem:mpu_strict_equiv_of_mpo_path}
+    \lean{MPOTensor.strictlyEquivalentUnderSymmetry_of_mpo_path,
+        MPOTensor.StrictlyEquivalentUnderSymmetry.trans_refl,
+        MPOTensor.StrictlyEquivalentUnderSymmetry.symm_refl}
+    \leanok
+    \discussion{7019}
+    \uses{def:strictly-equivalent-symmetry,lem:mpu_same_mpo_set_pad_bond}
+    Let $\mathcal S$ be a symmetry imposed at all positive chain lengths.
+    \begin{enumerate}
+        \item Suppose $W_1,W_2$ are canonical-form tensors of bond dimensions
+              $D_1,D_2$ on a finite physical alphabet, and let
+              $\gamma:[0,1]\to\mathcal M_D$ be a continuous path of
+              $\mathcal S$-invariant MPUs with
+              $U^{(N)}(\gamma(0))=U^{(N)}(W_1)$ and
+              $U^{(N)}(\gamma(1))=U^{(N)}(W_2)$ for every $N\ge 1$. Then
+              $W_1$ and $W_2$ are strictly equivalent under $\mathcal S$.
+        \item Strict equivalence under $\mathcal S$ on a fixed physical
+              alphabet is transitive and symmetric.
+    \end{enumerate}
+    See \cite{gap:mpu_symmetry_path_criterion_blocking}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpu_same_mpo_set_pad_bond}
+    Pad $W_1$, $W_2$, and $\gamma(p)$ to bond dimension $M=\max(D_1,D_2,D)$.
+    Applying Lemma~\ref{lem:mpu_same_mpo_set_pad_bond} at $p=0$ and $p=1$
+    joins the padded tensors $W_1\oplus 0_{M-D_1}$ to $\gamma(0)\oplus 0_{M-D}$
+    and $\gamma(1)\oplus 0_{M-D}$ to $W_2\oplus 0_{M-D_2}$ without changing any
+    positive-length periodic operator, hence preserving both unitarity and
+    $\mathcal S$-invariance; concatenating the three paths yields strict
+    equivalence. Transitivity pads two witnessing paths to the common maximum
+    bond dimension, concatenates them, and applies the first item; symmetry
+    reverses the path parameter $p\mapsto 1-p$.
+\end{proof}
+
+\begin{lemma}[Unconditional invariance of the conjugation case under strict equivalence]
+    \label{lem:mpu_same_case_of_strict_conjugation_equiv}
+    \lean{MPOTensor.same_case_of_strictlyEquivalentUnderSymmetry_conjugation}
+    \leanok
+    \discussion{7019}
+    \uses{corconj,def:strictly-equivalent-symmetry}
+    Let $W_1,W_2$ be conjugation-invariant tensors on pairs of sites admitting
+    two-site standard forms $(u_1,v_1)$ and $(u_2,v_2)$ of the same ranks
+    $(\ell,r)$. If $W_1$ and $W_2$ are strictly equivalent under complex
+    conjugation, then $(u_1,v_1)$ and $(u_2,v_2)$ belong to the same case
+    (both orthogonal or both symplectic) of Lemma~\ref{corconj}. See
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpu_strict_equiv_of_mpo_path,lem:mpu_symmetry_path_criterion_forward,cor:equiv-under-conjugation}
+    Replace $W_1,W_2$ by reduced canonical-form-II representatives via
+    Lemma~\ref{lem:mpu_strict_equiv_of_mpo_path}, and extract a blocked
+    continuous conjugation-invariant gate path from
+    Lemma~\ref{lem:mpu_symmetry_path_criterion_forward}. Because the
+    conjugation gauge sign $X\overline X\in\{1,-1\}$ is preserved under
+    blocking and determines the Case~I/II branch of any standard form
+    (Lemma~\ref{cor:equiv-under-conjugation}), connectedness of the Case~I/II
+    partition along continuous gate paths forces $(u_1,v_1)$ and $(u_2,v_2)$
+    into the same case.
+\end{proof}
+
 \begin{lemma}[Unblocked path criterion for conjugation when one rank is odd]
     \label{lem:mpu_conjugation_odd_rank_unblocked_path_criterion}
     \lean{MPOTensor.exists_real_gate_path_of_det_mul_eq,
@@ -2688,8 +2785,12 @@
     (Lemma~\ref{lem:mpu_conjugation_even_rank_pointwise_standard_form_iff},
     with the identity versus brickwork controlled-$Z$ obstruction in
     Corollary~\ref{cor:mpu_conjugation_id_cz_pointwise_standard_form_obstruction});
-    the unrestricted forward direction of Lemma~\ref{lem:equivalent-symmetry}
-    for complex conjugation at even ranks remains open, see
+    for unrestricted continuous conjugation-invariant paths the
+    separate-determinant obstruction is false
+    (Corollary~\ref{cor:mpu_conjugation_unrestricted_refutations}), and strict
+    conjugation equivalence is classified instead by the case and total
+    determinant $\det(u_1 v_1)=\det(u_2 v_2)$
+    (Theorem~\ref{thm:mpu_conjugation_even_rank_unrestricted}), see
     \cite{gap:mpu_symmetry_path_criterion_blocking}.
     % Source lines: paper_v2.tex 1464--1546.
 \end{theorem}
@@ -3038,6 +3139,434 @@
     values in $\{1,-1\}$, the intermediate value theorem yields a
     contradiction. Specializing to $U_2(p)=A(p)\otimes B(p)$ with $P=A(1)^\dagger$,
     $Q=B(1)^\dagger$, and $D=\Id$ gives the single-spin corollary.
+\end{proof}
+
+\begin{definition}[Diagonal bond tensors, cyclic bond regrouping, and two-site sandwiches]
+    \label{def:mpu_diag_bond_and_sandwich}
+    \lean{MPOTensor.diagBondTensor,
+        MPOTensor.twoSiteSandwich,
+        MPOTensor.shiftPair}
+    \leanok
+    \discussion{7019}
+    \uses{def:mpu_tensor_from_two_gates}
+    Fix finite alphabets $\alpha,\beta$ and positive integers $\ell,r,D,E$, and
+    write $I_m=\{0,\dots,m-1\}$ for each integer $m\ge 0$.
+    \begin{enumerate}
+        \item Given $\iota:\beta\to I_D$ and weights
+              $w:\beta\times I_D\to\mathbb C$, the diagonal bond
+              tensor $T_{\iota,w}$ of bond dimension $D$ has entries
+              $(T_{\iota,w}^{u,v})_{a,b}=w(u,b)$ when $u=v$ and
+              $a=\iota(u)$, and $0$ otherwise.
+        \item For $N\ge 1$, the cyclic regrouping bijection
+              $\tau_{\mathrm{shift}}:(\mathbb Z_N\to I_\ell\times I_r)
+                  \xrightarrow{\sim}(\mathbb Z_N\to I_r\times I_\ell)$
+              maps $\sigma_x=(a_x,b_x)$ to $((b_x,a_{x+1}))_{x\in\mathbb Z_N}$.
+        \item Given a bijection $e:I_\ell\times I_r\simeq\alpha\times\alpha$,
+              gates $u:\mathbb C^{\alpha\times\alpha}\to\mathbb C^{\ell\times r}$
+              and $v:\mathbb C^{r\times\ell}\to\mathbb C^{\alpha\times\alpha}$,
+              and a bond-dimension-$E$ tensor $Z$ on $I_\ell\times I_r$,
+              the sandwich tensor $\mathcal S_{e,u,v}(Z)$ of bond dimension
+              $|\alpha|r E$ is the MPO composition of the standard-form tensor
+              for $(e_*,v)$ with $Z$ reindexed by $e$ and right-multiplied
+              physically by $u$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Algebraic, continuity, and real-unitarity properties of diagonal and sandwich MPOs]
+    \label{lem:mpu_sandwich_and_commutator_toolkit}
+    \lean{MPOTensor.mpo_braRightMul_piKronecker,
+        MPOTensor.continuous_mulTensor,
+        MPOTensor.mpo_diagBondTensor,
+        MPOTensor.continuous_twoSiteSandwich,
+        MPOTensor.mpo_twoSiteSandwich,
+        MPOTensor.isMPU_and_isInv_twoSiteSandwich,
+        MPOTensor.piKronecker_perm_conj_diag,
+        MPOTensor.twoSiteShiftedLayer_mul_gen,
+        MPOTensor.twoSiteUnshiftedLayer_mul_gen,
+        MPOTensor.commutator_mpo_real_unitary,
+        MPOTensor.mpo_diagConj_real_unitary}
+    \leanok
+    \discussion{7019}
+    \uses{def:mpu_diag_bond_and_sandwich}
+    For every chain length $N\ge 1$:
+    \begin{enumerate}
+        \item Right physical multiplication of a tensor $T$ by a matrix $P$
+              multiplies $U^{(N)}(T)$ on the right by $P^{\otimes N}$, and MPO
+              tensor composition is continuous in both factors.
+        \item The diagonal bond tensor generates
+              \begin{align}
+                  U^{(N)}(T_{\iota,w})
+                   & =\operatorname{diag}_{\sigma\in\beta^N}
+                  \prod_{x\in\mathbb Z_N} w(\sigma_x,\iota(\sigma_{x+1})).
+                  \label{eq:mpu_diag_bond_eval}
+              \end{align}
+        \item The two-site sandwich tensor depends continuously on $(v,Z)$,
+              satisfies
+              \begin{align}
+                  U^{(N)}(\mathcal S_{e,u,v}(Z))
+                   & =V_{\mathrm{shift}}(v)\,U^{(N)}(Z)\,U_{\mathrm{unshift}}(u)
+                  \label{eq:mpu_two_site_sandwich_eval}
+              \end{align}
+              under the two-site configuration pairing whenever $v$ is unitary,
+              and defines a conjugation-invariant MPU whenever $u,v$ are real
+              unitaries and every $U^{(N)}(Z)$ ($N\ge 1$) is real and unitary.
+        \item Conjugating $\operatorname{diag}(d)$ by $P_\pi^{\otimes N}$ for
+              a permutation $\pi$ on $\beta$ gives
+              $\operatorname{diag}(\sigma\mapsto d(\pi\circ\sigma))$.
+              Replacing $v$ by $vA$ factors $(\tau_{\mathrm{shift}}^* A^{\otimes N})$
+              to the right of $V_{\mathrm{shift}}(v)$, and replacing $u$ by $Bu$
+              factors $B^{\otimes N}$ to the left of $U_{\mathrm{unshift}}(u)$.
+        \item If $U^{(N)}(A)$, $U^{(N)}(B)$, and $M$ are real and unitary,
+              then $U^{(N)}(A)M^{\otimes N}U^{(N)}(B)(M^\dagger)^{\otimes N}$
+              is real and unitary.
+        \item If $U$ is unitary with $U^\dagger\overline U=P_\pi$
+              for a permutation $\pi$ on $\beta$, every $w(p,d)$ has
+              unit modulus, and
+              $\prod_x \overline{w(\pi(\sigma_x),\iota(\pi(\sigma_{x+1})))}
+                  =\prod_x w(\sigma_x,\iota(\sigma_{x+1}))$ for all
+              $\sigma\in\beta^N$, then conjugating $T_{\iota,w}$
+              sitewise by $U$ yields a real unitary MPO equal to
+              $U^{\otimes N}U^{(N)}(T_{\iota,w})(U^{\otimes N})^\dagger$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:mpu_diag_bond_and_sandwich}
+    Transposing right physical multiplication reduces it to left physical
+    multiplication. Continuity of tensor composition follows from finite
+    polynomial entry formulas. Expanding the cyclic trace of
+    $T_{\iota,w}$ collapses the bond sum onto
+    $g_x=\iota(\sigma_x)$, giving (\ref{eq:mpu_diag_bond_eval}).
+    Composing the standard-form evaluation for $(e_*,v)$ with reindexing and
+    right physical multiplication yields (\ref{eq:mpu_two_site_sandwich_eval}),
+    from which unitarity and entrywise reality follow by closure under
+    products. Permutation conjugation and layer factor extraction hold
+    entrywise. Finally, $\overline U=U P_\pi$ transforms
+    entrywise conjugation of
+    $U^{\otimes N}\operatorname{diag}(d)(U^{\otimes N})^\dagger$ into
+    conjugation of $\operatorname{diag}(\overline d)$ by
+    $P_\pi^{\otimes N}$, establishing real unitarity under the
+    given weight symmetry.
+\end{proof}
+
+\begin{definition}[Case~I single-entry diagonal sign-flip gates]
+    \label{def:mpu_case_i_sign_flip_gates}
+    \lean{MPOTensor.caseISignFlipDiagU,
+        MPOTensor.caseISignFlipDiagV}
+    \leanok
+    \discussion{7019}
+    For integers $\ell,r$, let $D_U\in M_{\ell r}(\mathbb C)$ be the diagonal
+    matrix on $I_\ell\times I_r$ with $-1$ at
+    $(\ell-1,0)$ and $1$ elsewhere, and let $D_V\in M_{r\ell}(\mathbb C)$ be
+    the diagonal matrix on $I_r\times I_\ell$ with $-1$
+    at $(0,\ell-1)$ and $1$ elsewhere.
+\end{definition}
+
+\begin{lemma}[Case~I bond-$\ell^2$ real commutator sign-flip path]
+    \label{lem:mpu_case_i_sign_flip}
+    \lean{MPOTensor.caseISignFlipDiag_props,
+        MPOTensor.exists_caseISignFlipPath,
+        MPOTensor.caseISignFlip_strictlyEquivalent}
+    \leanok
+    \discussion{7019}
+    \uses{def:mpu_case_i_sign_flip_gates,def:mpu_diag_bond_and_sandwich,def:strictly-equivalent-symmetry}
+    Let $\ell,r>0$ with $r$ even.
+    \begin{enumerate}
+        \item $D_U$ and $D_V$ are real unitary matrices with
+              $\det(D_U)=\det(D_V)=-1$.
+        \item There exists a continuous path
+              $X:[0,1]\to\mathcal M_{\ell^2}$ of bond-dimension-$\ell^2$ real
+              unitary MPO tensors on $I_\ell\times I_r$
+              satisfying $U^{(N)}(X(0))=\Id$ and
+              \begin{align}
+                  U^{(N)}(X(1))
+                   & =\bigl(\tau_{\mathrm{shift}}^* D_V^{\otimes N}\bigr)
+                  D_U^{\otimes N}
+                  \label{eq:mpu_case_i_sign_flip_target}
+              \end{align}
+              for every $N\ge 1$.
+        \item Consequently, for any canonical-form tensors $W_1,W_2$ on pairs
+              of sites carrying real two-site standard forms $(u,v)$ and
+              $(D_U u,v D_V)$ of ranks $(\ell,r)$, $W_1$ and $W_2$ are
+              strictly equivalent under complex conjugation.
+    \end{enumerate}
+    See \cite{gap:mpu_symmetry_path_criterion_blocking}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpu_sandwich_and_commutator_toolkit,lem:mpu_strict_equiv_of_mpo_path,lem:mpu_orthogonal_gate_interpolation}
+    Real unitarity and determinant $-1$ for $D_U,D_V$ are immediate from their
+    single $-1$ diagonal entries. Define the bond-$\ell$ diagonal bond tensor
+    $T$ with index map $(a,b)\mapsto a$ and weight $-1$ when $a<\beta$ and
+    $b=0$ (and $1$ otherwise), and let
+    $M=P_{(a\mapsto a+1\bmod\ell)}\otimes\Id_r$. Since $r$ is even,
+    $\det(M)=(\operatorname{sgn}\pi)^r=1$, so
+    Lemma~\ref{lem:mpu_orthogonal_gate_interpolation} gives a continuous path
+    $\gamma_M:[0,1]\to SO(\ell r)$ from $\Id$ to $M$. Set
+    $X(t)=(T\cdot\gamma_M(t))(T\cdot\gamma_M(t)^\dagger)$. By
+    Lemma~\ref{lem:mpu_sandwich_and_commutator_toolkit}, $X(t)$ is continuous,
+    real, and unitary with $U^{(N)}(X(0))=U^{(N)}(T)^2=\Id$, and at $t=1$ the
+    mod-$2$ wraparound identity
+    \begin{align}
+        \mathbf 1_{a<\beta\wedge b=0}
+        +\mathbf 1_{(a+1)\bmod\ell<(\beta+1)\bmod\ell\wedge b=0}
+         & \equiv \mathbf 1_{a=\ell-1\wedge b=0}
+        +\mathbf 1_{\beta=\ell-1\wedge b=0} \pmod 2
+    \end{align}
+    evaluates $U^{(N)}(X(1))$ to (\ref{eq:mpu_case_i_sign_flip_target}).
+    Sandwiching $X(t)$ between $v$ and $u$ via
+    Lemma~\ref{lem:mpu_sandwich_and_commutator_toolkit} joins $W_1$ to $W_2$
+    through conjugation-invariant MPUs, giving strict equivalence by
+    Lemma~\ref{lem:mpu_strict_equiv_of_mpo_path}.
+\end{proof}
+
+\begin{definition}[Case~II symplectic intertwiner, block-swap reflections, and bond-$2$ tensor]
+    \label{def:mpu_case_ii_sign_flip_objects}
+    \lean{MPOTensor.sympR,
+        MPOTensor.caseIISwapU,
+        MPOTensor.caseIISwapV,
+        MPOTensor.caseIIW0Tensor}
+    \leanok
+    \discussion{7019}
+    \uses{cor:sympl-to-orthogonal,def:mpu_diag_bond_and_sandwich}
+    For positive even $\ell,r$, under the even-pair regrouping bijection
+    $I_\ell\times I_r\simeq
+        (I_{\ell/2}\times I_{r/2})\times(I_2\times I_2)$:
+    \begin{enumerate}
+        \item Let $R_{\ell,r}$ denote the lifted symplectic-orthogonal
+              intertwiner $\Id_{\ell r/4}\otimes R$, where
+              $R=\frac{1-i}{2}(\Id_4+i\,Y\otimes Y)$ is the matrix of
+              Lemma~\ref{cor:sympl-to-orthogonal}.
+        \item Let $S_U\in M_{\ell r}(\mathbb C)$ be the permutation matrix
+              exchanging $((0,0),(0,1))$ and $((0,0),(1,0))$ in block $(0,0)$
+              while fixing all other basis elements, and set
+              $S_V=S_{r,\ell}\in M_{r\ell}(\mathbb C)$.
+        \item Let $U_y=\frac{1}{\sqrt 2}\begin{pmatrix}1 & 1 \\ i & -i\end{pmatrix}$
+              be the $\sigma_y$-eigenbasis unitary, set
+              $U_{\mathrm{site}}=\Id_{\ell r/4}\otimes(U_y\otimes U_y)$, and
+              define the bond-$2$ tensor $W_0$ by conjugating the diagonal bond
+              tensor with index $(q,(a,b))\mapsto a$ and weights
+              $r(a,b)r(b,a')$ ($r(x,y)=-i$ if $x=y$ and $1$ if $x\neq y$)
+              sitewise by $U_{\mathrm{site}}$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Properties of the Case~II intertwiner, block swap, and bond-$2$ tensor]
+    \label{lem:mpu_case_ii_sign_flip_building_blocks}
+    \lean{MPOTensor.sympR_props,
+        MPOTensor.caseIISwapU_props,
+        MPOTensor.caseIIW0Tensor_props}
+    \leanok
+    \discussion{7019}
+    \uses{def:mpu_case_ii_sign_flip_objects,cor:sympl-to-orthogonal}
+    For positive even $\ell,r$ and every $N\ge 1$:
+    \begin{enumerate}
+        \item $R_{\ell,r}$ is unitary, satisfies
+              $\overline{R_{\ell,r}}=(J_\ell\otimes J_r)R_{\ell,r}
+                  =R_{\ell,r}(J_\ell\otimes J_r)$, and has
+              $\det(R_{\ell,r})\in\{1,-1\}$.
+        \item $S_U$ is a real self-adjoint involutive unitary of determinant
+              $-1$ commuting with both $R_{\ell,r}$ and $J_\ell\otimes J_r$.
+        \item $U^{(N)}(W_0)$ is real and unitary and satisfies
+              \begin{align}
+                  \bigl(\tau_{\mathrm{shift}}^* R_{r,\ell}^{\otimes N}\bigr)
+                  R_{\ell,r}^{\otimes N}
+                   & =U^{(N)}(W_0).
+                  \label{eq:mpu_case_ii_w0_factorization}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{cor:sympl-to-orthogonal,lem:mpu_sandwich_and_commutator_toolkit}
+    The identities for $R_{\ell,r}$ lift entrywise from the $4\times 4$
+    symplectic intertwiner $R$ (whose eigenvalues in the $U_y\otimes U_y$
+    basis are $r(a,b)$, giving $\det(R)=-1$ and hence
+    $\det(R_{\ell,r})=(-1)^{\ell r/4}\in\{1,-1\}$). Because $S_U$ acts as the
+    $2$-qubit swap inside block $(0,0)$ and as $\Id_4$ on all other blocks,
+    and the $2$-qubit swap commutes with both $R$ and $Y\otimes Y$, $S_U$ is a
+    real self-adjoint involution of determinant $-1$ commuting with $R_{\ell,r}$
+    and $J_\ell\otimes J_r$. Since $U_y^\dagger\overline{U_y}=X$ and
+    $\overline{r(\bar a,\bar b)}=-(-1)^{a+b}r(a,b)$, the cyclic sign factors
+    telescope around $\mathbb Z_N$, so
+    Lemma~\ref{lem:mpu_sandwich_and_commutator_toolkit} shows that
+    $U^{(N)}(W_0)$ is real and unitary. Diagonalizing both factors of the
+    left-hand side of (\ref{eq:mpu_case_ii_w0_factorization}) by
+    $U_{\mathrm{site}}^{\otimes N}$ and shifting the single-qubit $U_y$
+    factors by one site matches $U^{(N)}(W_0)$.
+\end{proof}
+
+\begin{lemma}[Case~II bond-$16$ real commutator sign-flip path]
+    \label{lem:mpu_case_ii_sign_flip}
+    \lean{MPOTensor.exists_caseIICommutatorPath,
+        MPOTensor.caseIISignFlip_strictlyEquivalent}
+    \leanok
+    \discussion{7019}
+    \uses{def:mpu_case_ii_sign_flip_objects,def:strictly-equivalent-symmetry,corconj}
+    Let $\ell,r>0$ be even.
+    \begin{enumerate}
+        \item There exists a continuous path $C:[0,1]\to\mathcal M_{16}$ of
+              bond-dimension-$16$ real unitary MPO tensors on
+              $I_\ell\times I_r$ satisfying
+              $U^{(N)}(C(0))=\Id$ and
+              \begin{align}
+                  U^{(N)}(C(1))
+                   & =U^{(N)}(W_0)\,S_U^{\otimes N}\,
+                  U^{(N)}(W_0)^\dagger\,S_U^{\otimes N}
+                  \label{eq:mpu_case_ii_commutator_target}
+              \end{align}
+              for every $N\ge 1$.
+        \item Consequently, for any canonical-form tensors $W_1,W_2$ on pairs
+              of sites carrying symplectic-normal-form two-site standard forms
+              $(u,v)$ and $(S_U u,v S_V)$ of ranks $(\ell,r)$, $W_1$ and $W_2$
+              are strictly equivalent under complex conjugation.
+    \end{enumerate}
+    See \cite{gap:mpu_symmetry_path_criterion_blocking}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpu_case_ii_sign_flip_building_blocks,lem:mpu_case_i_sign_flip,lem:mpu_sandwich_and_commutator_toolkit,lem:mpu_strict_equiv_of_mpo_path,lem:mpu_orthogonal_gate_interpolation,cor:sympl-to-orthogonal}
+    Let $M_1=\Id_{\ell r/4}\otimes(Z\otimes Z)\in SO(\ell r)$ and let $\pi$
+    be the involution flipping both bits $(a,b)\mapsto(\bar a,\bar b)$ in each
+    block, so that $U_{\mathrm{site}}^\dagger M_1 U_{\mathrm{site}}=P_\pi$;
+    connect $\Id$ to $M_1$ by a continuous path $\gamma_{M_1}$ in
+    $SO(\ell r)$ via Lemma~\ref{lem:mpu_orthogonal_gate_interpolation}. Let
+    $A$ be the bond-$4$ tensor obtained by conjugating the diagonal bond
+    tensor with index $\iota(p)=(a,\tilde a)\in I_2^2$
+    (where $(\tilde a,\tilde b)$ is the image of $(a,b)$ under $S_U$) and
+    fourth-root-of-unity weights $w(p,(a',\tilde a'))$ satisfying
+    $\overline{w(\pi(p),(\bar a',\bar{\tilde a'}))}=w(p,(a',\tilde a'))$ and
+    \begin{align}
+        w(p,(a',\tilde a'))\,\overline{w(\pi(p),(\bar a',\bar{\tilde a'}))}
+         & =r(b,a')\,\overline{r(\tilde b,\tilde a')}\,
+        \overline{\phi(a,\tilde a)}\,\phi(a',\tilde a')
+    \end{align}
+    with $\phi(a,s)=1$ if $a=s$ and $i$ otherwise. By
+    Lemma~\ref{lem:mpu_sandwich_and_commutator_toolkit}, $A$ and its conjugate
+    weight tensor $\overline A$ generate real unitary MPOs, so the
+    bond-dimension-$16$ commutator path
+    $C(t)=(A\cdot\gamma_{M_1}(t))(\overline A\cdot\gamma_{M_1}(t)^\dagger)$ is
+    continuous, real, and unitary, equals $\Id$ at $t=0$, and telescopes at
+    $t=1$ (since $U_{\mathrm{site}}$ commutes with $S_U$ and the $\phi$
+    factors cancel around $\mathbb Z_N$) to
+    (\ref{eq:mpu_case_ii_commutator_target}).
+
+    For the strict equivalence, factor $u=R_{\ell,r}u_T$ and
+    $v=v_T R_{r,\ell}$ with real unitaries $u_T,v_T$ by
+    Lemma~\ref{cor:sympl-to-orthogonal}, so that
+    $V_{\mathrm{shift}}(v)U_{\mathrm{unshift}}(u)
+        =V_{\mathrm{shift}}(v_T)U^{(N)}(W_0)U_{\mathrm{unshift}}(u_T)$ by
+    (\ref{eq:mpu_case_ii_w0_factorization}). Concatenate three continuous
+    conjugation-invariant sandwich paths via
+    Lemmas~\ref{lem:mpu_sandwich_and_commutator_toolkit}
+    and~\ref{lem:mpu_strict_equiv_of_mpo_path}: first insert $X(t)$ from
+    Lemma~\ref{lem:mpu_case_i_sign_flip} on the left of $W_0$ to reach
+    $V_{\mathrm{shift}}(v_T D_V)D_U^{\otimes N}U^{(N)}(W_0)U_{\mathrm{unshift}}(u_T)$;
+    second deform $(D_U,D_V)$ to $(S_U,S_V)$ inside the determinant-$-1$
+    component of the orthogonal group by
+    Lemma~\ref{lem:mpu_orthogonal_gate_interpolation}; third insert $C(t)$ on
+    the left of $S_U^{\otimes N}U^{(N)}(W_0)$ to commute $S_U^{\otimes N}$
+    past $W_0$, yielding
+    $V_{\mathrm{shift}}(v_T S_V)U^{(N)}(W_0)U_{\mathrm{unshift}}(S_U u_T)
+        =V_{\mathrm{shift}}(v S_V)U_{\mathrm{unshift}}(S_U u)$ since $S_U$ and
+    $S_V$ commute with $R_{\ell,r}$ and $R_{r,\ell}$ by
+    Lemma~\ref{lem:mpu_case_ii_sign_flip_building_blocks}.
+\end{proof}
+
+\begin{theorem}[Unrestricted strict conjugation classification for even source ranks]
+    \label{thm:mpu_conjugation_even_rank_unrestricted}
+    \lean{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq_of_even}
+    \leanok
+    \discussion{7019}
+    \uses{corconj,def:strictly-equivalent-symmetry}
+    Suppose $\ell$ and $r$ are even, and let $W_1,W_2$ be canonical-form
+    conjugation-invariant tensors on pairs of sites admitting two-site
+    standard forms $(u_1,v_1)$ and $(u_2,v_2)$ of ranks $(\ell,r)$. Then $W_1$
+    and $W_2$ are strictly equivalent under complex conjugation if and only if
+    $(u_1,v_1)$ and $(u_2,v_2)$ belong to the same case of
+    Lemma~\ref{corconj} and
+    \begin{align}
+        \det(u_1 v_1) & =\det(u_2 v_2),
+        \label{eq:mpu_conjugation_even_rank_unrestricted_det}
+    \end{align}
+    where each product $u_i v_i$ is square-indexed via the factor exchange
+    $I_\ell\times I_r\simeq I_r\times I_\ell$.
+    This supersedes the separate-determinant criterion printed in
+    Theorem~\ref{prop:conjsym-strict-equiv}; see
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    % Source context: paper_v2.tex 1480--1546.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpu_same_case_of_strict_conjugation_equiv,lem:mpu_conjugation_one_site_determinant,corconj,thm:mpu_conjugation_even_rank_if,lem:mpu_case_i_sign_flip,lem:mpu_case_ii_sign_flip,lem:mpu_strict_equiv_of_mpo_path,lem:mpu_conjugation_gate_path_determinants,thm:mpu_standard_form_canonical_representative}
+    Necessity of the same Case~I/II branch is
+    Lemma~\ref{lem:mpu_same_case_of_strict_conjugation_equiv}, and necessity
+    of (\ref{eq:mpu_conjugation_even_rank_unrestricted_det}) is
+    Lemma~\ref{lem:mpu_conjugation_one_site_determinant}. Conversely, gauge
+    both standard forms into the orthogonal (Case~I) or symplectic (Case~II)
+    normal form $(u_1',v_1')$ and $(u_2',v_2')$ by Lemma~\ref{corconj}. In
+    both cases $\det(u_i'),\det(v_i')\in\{1,-1\}$
+    (Lemma~\ref{lem:mpu_conjugation_gate_path_determinants}), and
+    $\det(u_1')\det(v_1')=\det(u_2')\det(v_2')$ by
+    (\ref{eq:mpu_conjugation_even_rank_unrestricted_det}). If
+    $\det(u_1')=\det(u_2')$, then $\det(v_1')=\det(v_2')$ and
+    Lemma~\ref{thm:mpu_conjugation_even_rank_if} gives strict equivalence. If
+    $\det(u_1')=-\det(u_2')$, then also $\det(v_1')=-\det(v_2')$; applying
+    Lemma~\ref{lem:mpu_case_i_sign_flip} in Case~I or
+    Lemma~\ref{lem:mpu_case_ii_sign_flip} in Case~II (with canonical-form
+    midpoint from Lemma~\ref{thm:mpu_standard_form_canonical_representative})
+    strictly connects $W_1$ to a tensor with flipped signs
+    $(-\det(u_1'),-\det(v_1'))=(\det(u_2'),\det(v_2'))$, and
+    Lemma~\ref{thm:mpu_conjugation_even_rank_if} together with transitivity
+    (Lemma~\ref{lem:mpu_strict_equiv_of_mpo_path}) completes the path to $W_2$.
+\end{proof}
+
+\begin{corollary}[Strict conjugation equivalence of identity and brickwork controlled-$Z$, and refutations]
+    \label{cor:mpu_conjugation_unrestricted_refutations}
+    \lean{MPOTensor.id_strictlyEquivalentUnderSymmetry_conjugation_brickworkCZ,
+        MPOTensor.not_printed_conjsym_strict_equiv,
+        MPOTensor.not_unblocked_symmetry_path_criterion_conjugation}
+    \leanok
+    \discussion{7019}
+    \uses{thm:mpu_conjugation_even_rank_unrestricted,cor:mpu_conjugation_id_cz_pointwise_standard_form_obstruction,lem:mpu_conjugation_even_rank_gate_path_iff}
+    On $\mathbb C^2\otimes\mathbb C^2$:
+    \begin{enumerate}
+        \item Any two canonical-form tensors carrying the real two-site
+              standard forms $(\Id,\Id)$ and $(\mathrm{CZ},\mathrm{CZ})$ are
+              strictly equivalent under complex conjugation.
+        \item The separate-determinant necessity
+              $\det(u_1)=\det(u_2)$ and $\det(v_1)=\det(v_2)$ printed in
+              Theorem~\ref{prop:conjsym-strict-equiv} is false for
+              unrestricted conjugation-invariant paths.
+        \item The unblocked forward direction of
+              Lemma~\ref{lem:equivalent-symmetry} fails for complex
+              conjugation: there exist canonical-form conjugation-invariant
+              tensors on $\mathbb C^2\otimes\mathbb C^2$ that are strictly
+              equivalent under complex conjugation while admitting no
+              continuous conjugation-invariant unblocked gate path joining
+              their two-site standard forms.
+    \end{enumerate}
+    See \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    % Source context: paper_v2.tex 1369--1379 and 1480--1546.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:mpu_conjugation_even_rank_unrestricted,lem:mpu_conjugation_even_rank_gate_path_iff,thm:mpu_standard_form_canonical_representative}
+    Both $(\Id,\Id)$ and $(\mathrm{CZ},\mathrm{CZ})$ are real (Case~I) with
+    $\det(\Id\cdot\Id)=1=\det(\mathrm{CZ}\cdot\mathrm{CZ})$, so
+    Theorem~\ref{thm:mpu_conjugation_even_rank_unrestricted} proves strict
+    conjugation equivalence. Constructing canonical-form representatives via
+    Lemma~\ref{thm:mpu_standard_form_canonical_representative}, the mismatch
+    $\det(\Id)=1\neq-1=\det(\mathrm{CZ})$ refutes the printed
+    separate-determinant claim, and by
+    Lemma~\ref{lem:mpu_conjugation_even_rank_gate_path_iff} rules out any
+    continuous unblocked conjugation-invariant gate path between them.
 \end{proof}
 
 \begin{lemma}[Strict conjugation equivalence for even source ranks, the ``if'' direction]

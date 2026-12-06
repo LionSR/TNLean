@@ -17,7 +17,7 @@
 \end{lemma}
 
 \begin{proof}
-    \uses{lem:mpu_conjugation_example_gate_invariants,conjphs,prop:conjsym-strict-equiv,lem:mpu_conjugation_odd_rank_two_phases,lem:mpu_conjugation_even_rank_eight_phases_pointwise_standard_form}
+    \uses{lem:mpu_conjugation_example_gate_invariants,conjphs,prop:conjsym-strict-equiv,lem:mpu_conjugation_odd_rank_two_phases,lem:mpu_conjugation_even_rank_eight_phases_pointwise_standard_form,cor:mpu_conjugation_even_rank_four_phases}
     The gates generate conjugation-invariant MPUs with the case and
     determinants recorded in
     Lemma~\ref{lem:mpu_conjugation_example_gate_invariants}. When one rank is
@@ -26,8 +26,10 @@
     the eight classes are realized, separated, and exhaustive on the
     pointwise-standard-form locus by
     Lemma~\ref{lem:mpu_conjugation_even_rank_eight_phases_pointwise_standard_form},
-    while unrestricted separation waits on the open ``only if'' direction of
-    Theorem~\ref{prop:conjsym-strict-equiv}.
+    whereas for unrestricted conjugation-invariant paths the eight classes
+    collapse to four phases by
+    Corollary~\ref{cor:mpu_conjugation_even_rank_four_phases}; see
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
 \end{proof}
 
 \begin{lemma}[The two phases under conjugation when one rank is odd]
@@ -100,6 +102,50 @@
     Lemma~\ref{lem:mpu_conjugation_gate_path_determinants}, and therefore
     matches a unique representative by
     Corollary~\ref{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv}.
+\end{proof}
+
+\begin{corollary}[The four phases under unrestricted strict conjugation equivalence at even ranks]
+    \label{cor:mpu_conjugation_even_rank_four_phases}
+    \lean{MPOTensor.conjugation_evenRank_four_phases}
+    \leanok
+    \discussion{7019}
+    \uses{thm:mpu_conjugation_even_rank_unrestricted,def:mpu_case_i_sign_flip_gates,def:mpu_case_ii_sign_flip_objects,thm:mpu_standard_form_canonical_representative}
+    Suppose $\ell$ and $r$ are positive and even, and fix an identification of
+    $\mathbb C^\ell\otimes\mathbb C^r$ with $\mathbb C^d\otimes\mathbb C^d$.
+    Then there exist four canonical-form conjugation-invariant tensors on pairs
+    of sites (two in Case~I and two in Case~II, distinguished by
+    $\det(uv)\in\{1,-1\}$) that are pairwise inequivalent under unrestricted
+    strict conjugation equivalence, and every canonical-form
+    conjugation-invariant tensor on pairs of sites admitting a two-site
+    standard form of ranks $(\ell,r)$ is strictly equivalent under conjugation
+    to a unique one of these four representatives. This refutes the
+    unrestricted eight-phase count of
+    Lemma~\ref{ex:all-phases-under-conjugation}; see
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    % Source context: paper_v2.tex 1845--1876.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:mpu_conjugation_even_rank_unrestricted,lem:mpu_case_i_sign_flip,lem:mpu_case_ii_sign_flip_building_blocks,thm:mpu_standard_form_canonical_representative,lem:mpu_conjugation_one_site_determinant,lem:mpu_strict_equiv_of_mpo_path}
+    In the fixed identification of $\mathbb C^\ell\otimes\mathbb C^r$ with
+    $\mathbb C^d\otimes\mathbb C^d$, let $(\Id,\Id)$ and $(D_U,\Id)$ supply
+    the two Case~I pairs and let $(R_{\ell,r},R_{r,\ell})$ and
+    $(S_U R_{\ell,r},R_{r,\ell})$ supply the two Case~II pairs, passing to
+    canonical-form representatives via
+    Lemma~\ref{thm:mpu_standard_form_canonical_representative}. Since
+    $\det(D_U)=\det(S_U)=-1$ and $\det(R_{\ell,r}),\det(R_{r,\ell})\in\{1,-1\}$
+    (Lemmas~\ref{lem:mpu_case_i_sign_flip}
+    and~\ref{lem:mpu_case_ii_sign_flip_building_blocks}), the four pairs
+    realize both cases and both signs $\det(uv)\in\{1,-1\}$, so
+    Theorem~\ref{thm:mpu_conjugation_even_rank_unrestricted} separates them
+    pairwise. Any other canonical-form conjugation-invariant tensor with a
+    two-site standard form of ranks $(\ell,r)$ lies in Case~I or Case~II and
+    has $\det(uv)\in\{1,-1\}$ by
+    Lemma~\ref{lem:mpu_conjugation_one_site_determinant}, hence is strictly
+    equivalent to a unique representative by
+    Theorem~\ref{thm:mpu_conjugation_even_rank_unrestricted} and transitivity
+    (Lemma~\ref{lem:mpu_strict_equiv_of_mpo_path}).
 \end{proof}
 
 \begin{lemma}[Invariants of the example gates under conjugation]
@@ -1828,10 +1874,12 @@
     Lemma~\ref{lem:mpu_shift_u1_u2_conjugation_equiv}. On the
     pointwise-standard-form locus, the exact dichotomy $d\not\equiv2\pmod4$ and
     the swap-pulled-back obstruction at $d=4k+2$ are proved in
-    Lemma~\ref{lem:mpu_shift_u1_u2_conjugation_pointwise_standard_form}. The
-    remaining unrestricted claim that $U_1^{(N)}$ and $U_2^{(N)}$ are not
-    strictly equivalent at $d=4k+2$ rests on the ``only if'' direction of
-    Theorem~\ref{prop:conjsym-strict-equiv}, which remains open; see
+    Lemma~\ref{lem:mpu_shift_u1_u2_conjugation_pointwise_standard_form}. For
+    unrestricted conjugation-invariant paths, however, the claimed separation
+    at $d=4k+2$ is false: the two-site standard forms $(\mathbb S,\Id)$ and
+    $(\Id,\mathbb S)$ are strictly equivalent under complex conjugation for
+    every $d>0$
+    (Corollary~\ref{cor:mpu_shift_u1_u2_conjugation_unrestricted}); see
     \cite{gap:mpu_symmetry_path_criterion_blocking}.
     % Source lines: paper_v2.tex 2158--2200.
 \end{lemma}
@@ -1978,6 +2026,34 @@
     Lemma~\ref{lem:mpu_conjugation_even_rank_pointwise_standard_form_iff}
     produces $p\in(0,1)$ at which $\mathbb S\cdot\gamma(p)$ leaves the
     pointwise-standard-form locus.
+\end{proof}
+
+\begin{corollary}[Unrestricted strict conjugation equivalence of $(\mathbb S,\Id)$ and $(\Id,\mathbb S)$ for all $d>0$]
+    \label{cor:mpu_shift_u1_u2_conjugation_unrestricted}
+    \lean{MPOTensor.swapStandardForm_strictlyEquivalentUnderSymmetry_conjugation}
+    \leanok
+    \discussion{7019}
+    \uses{thm:mpu_conjugation_even_rank_unrestricted,thm:mpu_conjugation_odd_rank_if}
+    Let $d>0$ and let $\mathbb S$ be the swap operator on
+    $\mathbb C^d\otimes\mathbb C^d$. Any two canonical-form tensors on pairs
+    of $d$-dimensional sites carrying the real two-site standard forms
+    $(\mathbb S,\Id)$ and $(\Id,\mathbb S)$ are strictly equivalent under
+    complex conjugation, including when $d=4k+2$. This refutes the
+    unrestricted $d=4k+2$ separation printed in
+    Lemma~\ref{prop:eqiv-U1-U2-conjugate}; see
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    % Source context: paper_v2.tex 2158--2200.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:mpu_conjugation_even_rank_unrestricted,thm:mpu_conjugation_odd_rank_if}
+    Both standard forms are real (Case~I) and satisfy
+    $\det(\mathbb S\cdot\Id)=\det(\Id\cdot\mathbb S)$. For even $d$,
+    Theorem~\ref{thm:mpu_conjugation_even_rank_unrestricted} yields strict
+    conjugation equivalence; for odd $d$,
+    Lemma~\ref{thm:mpu_conjugation_odd_rank_if} yields strict conjugation
+    equivalence.
 \end{proof}
 
 \begin{definition}[Two-species ancilla configurations]

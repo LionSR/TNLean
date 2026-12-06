@@ -8,11 +8,11 @@
 
 \title{Blocking in the Symmetry-Preserving Standard-Form Path Criterion}
 \author{}
-\date{2026-12-02}
+\date{2026-12-06}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{false-source}{resolved}
 
 \section{The printed lemma}
 
@@ -73,10 +73,13 @@ every positive-length finite-chain symmetry
 (Section~\ref{sec:general-symmetry-counterexample}). For complex conjugation
 specifically, the unrestricted unblocked forward direction \emph{holds} when
 one of the source ranks $r,\ell$ is odd
-(Section~\ref{sec:general-symmetry-counterexample}), while for complex
-conjugation with both ranks $r,\ell$ even it remains open outside the
-pointwise-standard-form locus and is equivalent to the ``only if'' direction of
-Theorem~\texttt{prop:conjsym-strict-equiv}. The distinction matters because
+(Section~\ref{sec:general-symmetry-counterexample}), whereas when both ranks
+$r,\ell$ are even the unrestricted unblocked forward direction is \emph{false},
+together with the separate-determinant necessity of
+Theorem~\texttt{prop:conjsym-strict-equiv}, the unrestricted eight-phase count
+of Example~\texttt{ex:all-phases-under-conjugation}, and the $d=4k+2$
+separation of Proposition~\texttt{prop:eqiv-U1-U2-conjugate}
+(Section~\ref{sec:even-rank-resolution}). The distinction matters because
 strict equivalence and equivalence after blocking differ in the presence of a
 symmetry, as the source notes at line~1366.
 
@@ -199,7 +202,11 @@ standard forms of the two tensors is \emph{equivalent} to equality of the
 Case~I/II branch together with $\det u_1=\det u_2$ and $\det v_1=\det v_2$.
 The remaining ``only if'' direction of Theorem~\texttt{prop:conjsym-strict-equiv}
 therefore reduces precisely to the unblocked forward direction of
-Lemma~\texttt{lem:equivalent-symmetry} for complex conjugation at even ranks.
+Lemma~\texttt{lem:equivalent-symmetry} for complex conjugation at even ranks;
+Section~\ref{sec:even-rank-resolution} constructs explicit unrestricted real
+commutator paths flipping $(\det u,\det v)\mapsto(-\det u,-\det v)$ in both
+Case~I and Case~II, refuting both claims outside the pointwise-standard-form
+locus.
 
 \section{Consequence for the conjugation classification}
 
@@ -243,17 +250,22 @@ faithfully on the standard-form chain. The ``only if'' direction of
 Theorem~\texttt{conjphs} is also formalized, by a route that does not use
 Lemma~\texttt{lem:equivalent-symmetry}: strict equivalence under conjugation
 detects $\det(uv)$ through the determinant of the MPU on one standard-form
-site (Section~\ref{sec:conjugation-consequences}). The ``only if'' direction
-of Theorem~\texttt{prop:conjsym-strict-equiv} remains open; it needs
-$\det u$ and $\det v$ separately, and the source derives it from the
-unblocked forward direction of Lemma~\texttt{lem:equivalent-symmetry}.
+site (Section~\ref{sec:conjugation-consequences}). For even source ranks, the
+printed ``only if'' direction of Theorem~\texttt{prop:conjsym-strict-equiv}
+(requiring $\det u_1=\det u_2$ and $\det v_1=\det v_2$ separately) holds on
+the pointwise-standard-form locus, but is \emph{false} for unrestricted
+continuous conjugation-invariant paths: as proved in
+Section~\ref{sec:even-rank-resolution}, unrestricted strict equivalence under
+complex conjugation at even ranks is characterized by the Case~I/II class and
+the single total determinant $\det(u_1 v_1)=\det(u_2 v_2)$, collapsing the
+eight printed phases to four.
 
 \section{The case under blocking}
 
-Corollary~\texttt{cor:equiv-under-conjugation} needs no unblocked forward
-direction, because its invariant, the case of Proposition~\texttt{corconj}, is
+Corollary~\path{cor:equiv-under-conjugation} needs no unblocked forward
+direction, because its invariant, the case of Proposition~\path{corconj}, is
 preserved by blocking. Equivalence under a symmetry already allows blocking
-(Definition~\texttt{def:equivalent-symmetry}, lines~1356--1366), so the forward
+(Definition~\path{def:equivalent-symmetry}, lines~1356--1366), so the forward
 direction after blocking is all the corollary uses, and the scope restriction
 of the previous sections does not carry over to it. The source proves only the ``if'' direction
 (lines~1556--1567) and does not state this preservation; it is the missing
@@ -262,16 +274,16 @@ argument for the ``only if'' direction.
 Let $\mathcal U$ be conjugation invariant and in canonical form~II. Then
 $\mathcal U$ and $\overline{\mathcal U}$ generate the same MPU, so
 $\overline{\mathcal U^{ij}}=X^\dagger\mathcal U^{ij}X$ for a unitary $X$
-(eq.~\texttt{eq:mps-class-gauge-trafo}, lines~1761--1782). The same $X$ is a
+(eq.~\path{eq:mps-class-gauge-trafo}, lines~1761--1782). The same $X$ is a
 conjugation gauge of every block of $\mathcal U$, as the source notes at
 line~1774, and $X\overline X=\pm1$. For any standard form $u,v$ of any block of
 $\mathcal U$, Case~I holds exactly when $X\overline X=1$ and Case~II exactly
 when $X\overline X=-1$ (the first half of
-Proposition~\texttt{prop:mps-class-eq-mpu-class-for-conjugation},
+Proposition~\path{prop:mps-class-eq-mpu-class-for-conjugation},
 lines~1791--1797). Hence the case is the same for all blocks.
 
 The ``only if'' direction then follows the source's argument for
-Theorem~\texttt{prop:conjsym-strict-equiv} (lines~1493--1505) on the blocked
+Theorem~\path{prop:conjsym-strict-equiv} (lines~1493--1505) on the blocked
 chain. Equivalence gives strict equivalence of the blocks of $k$ sites, with
 trivial ancillas since the physical dimensions agree. The blocked forward
 direction gives a continuous path of gates on longer blocks, each generating a
@@ -286,13 +298,13 @@ $x(p),y(p)$ to continuous families.
 \section{Consequences for conjugation symmetry}
 \label{sec:conjugation-consequences}
 
-Theorems~\texttt{conjphs} (lines~1406--1446) and
-\texttt{prop:conjsym-strict-equiv} (lines~1480--1546) derive their ``only if''
+Theorems~\path{conjphs} (lines~1406--1446) and
+\path{prop:conjsym-strict-equiv} (lines~1480--1546) derive their ``only if''
 directions from continuous standard-form unitaries along a symmetric path, as
 supplied by the forward direction. After the extra blocking their determinant
 invariants are trivial, so the blocked forward direction does not give them.
 
-For Theorem~\texttt{conjphs} the forward direction is not needed. An MPU is
+For Theorem~\path{conjphs} the forward direction is not needed. An MPU is
 unitary on a ring of one site even though unitarity is asked only on rings of
 at least two sites: the letters $W^{ij}$ of the double layer satisfy
 $\operatorname{tr}[(W^{ij})^N]=\delta_{ij}$ for $N\geq2$, which forces
@@ -300,18 +312,18 @@ $\operatorname{tr}W^{ij}=\delta_{ij}$. On one standard-form site the MPU has
 determinant $\varepsilon\det(uv)$, with $\varepsilon=\pm1$ the sign of the
 exchange of the two physical sites. Along a path of MPUs invariant under
 conjugation the MPU on one site is real and unitary, so its determinant is
-constant. This proves the ``only if'' direction of Theorem~\texttt{conjphs}
+constant. This proves the ``only if'' direction of Theorem~\path{conjphs}
 with the source's hypotheses, without the parity of $r$ or $\ell$
 (\leanid{MPOTensor.StrictlyEquivalentUnderSymmetry.det_mul_eq_of_conjugation},
 \leanid{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_det_mul_eq}).
 
-\section{The determinant invariants of Theorem \texttt{prop:conjsym-strict-equiv}}
+\section{The determinant invariants of Theorem \texorpdfstring{\texttt{prop:\allowbreak conjsym-\allowbreak strict-equiv}}{prop:conjsym-strict-equiv}}
 
-The ``only if'' direction of Theorem~\texttt{prop:conjsym-strict-equiv}
+The ``only if'' direction of Theorem~\path{prop:conjsym-strict-equiv}
 (lines~1493--1534) reduces to the unblocked forward direction of
-Lemma~\texttt{lem:equivalent-symmetry}. Given a continuous path of
+Lemma~\path{lem:equivalent-symmetry}. Given a continuous path of
 standard-form gates $u(p),v(p)$ whose MPUs are invariant under conjugation,
-the quantity $J(u)=\det(x)^{r/2}\det(y)^{\ell/2}\det u$, with
+the quantity $J(u)=\det(x)^{r/2}\allowbreak\det(y)^{\ell/2}\det u$, with
 $\overline uu^\dagger=x\otimes y$, is $\pm1$, independent of the choice of
 $x,y$, equal to $\det u$ after gauge fixing, and constant in $p$; the same holds
 for $v$. The determinants $\det u$ and $\det v$ are therefore invariants of
@@ -325,28 +337,29 @@ form along the path, but for $d=2$, $\ell=r=2$ and random real gates it
 equals $\det(u)\det(v)$ for $N=2$ and $1$ for $N=3,4$; it sees only
 $\det(uv)$.
 
-An open test case is the pair of real Case~I MPUs with $\ell=r=2$ given by
+The decisive test case is the pair of real Case~I MPUs with $\ell=r=2$ given by
 $u=v=\Id$, the identity, and $u=v=\mathrm{CZ}=\operatorname{diag}(1,1,1,-1)$,
 the brickwork $\prod_j\mathrm{CZ}_{j,j+1}$. Both have $\det(uv)=1$, while
 \begin{align}
     \det(\Id) & =1\neq-1=\det(\mathrm{CZ}).
     \label{eq:mpu_symmetry_path_criterion_blocking_id_cz_det}
 \end{align}
-By the pointwise-standard-form classification established in the paragraph
-``Where it is an invariant'', every continuous conjugation-invariant path
-joining them must leave the pointwise-standard-form locus at some strictly
-interior point $p\in(0,1)$ (equivalently, it cannot remain a two-layer
-brickwork circuit $V_{\mathrm{shift}}(v)\,U_{\mathrm{unshift}}(u)$ at every
-$p$).\footnote{Even-rank pointwise-standard-form classification and the
-identity versus brickwork $\mathrm{CZ}$ obstruction:
+By the pointwise-standard-form classification in the paragraph ``Where it is an
+invariant'' below, every continuous conjugation-invariant path joining them must leave the pointwise-standard-form locus at some interior
+point $p\in(0,1)$ (equivalently, it cannot remain a two-layer brickwork
+circuit $V_{\mathrm{shift}}(v)\allowbreak U_{\mathrm{unshift}}(u)$ at every
+$p$).\footnote{Even-rank pointwise-standard-form classification and
+the identity versus brickwork $\mathrm{CZ}$ obstruction:
 \leanid{MPOTensor.IsOrthogonalNormalForm},
 \leanid{MPOTensor.IsSymplecticNormalForm},
 \leanid{MPOTensor.exists_conjugation_pointwiseStandardForm_path_iff_same_case_and_det_eq_of_even},
 \leanid{MPOTensor.not_exists_conjugation_pointwiseStandardForm_path_of_ne_det},
 \leanid{MPOTensor.czGate}, and
 \leanid{MPOTensor.not_exists_conjugation_pointwiseStandardForm_path_id_cz}.}
-Whether they are strictly equivalent under conjugation through higher-range
-paths remains unknown.
+As constructed in Section~\ref{sec:even-rank-resolution}, they \emph{are}
+strictly equivalent under complex conjugation through a continuous bond-four
+real commutator path (necessarily leaving both the pointwise-standard-form and
+single-spin three-layer loci).
 
 \paragraph{A heuristic reading of $\det u$.} The following explains why the
 invariant behaves as it does; it is not a proof. In Case~I a real
@@ -447,16 +460,16 @@ obstruction is translation invariance by one standard-form site.
           Proposition~\texttt{corconj}, blind to $\det u$.
 \end{itemize}
 
-\paragraph{The open question.} A multiplicative $\mathbb Z_2$-valued function on
-all real automata invariant under translation by one standard-form site cannot
-extend $\det u$. Let $S$ shift only the first qubit of every site by one site.
-It is real, of finite range and translation invariant, and it conjugates the
-on-site layer $A$ of $\mathrm{CZ}$, with $\det u=-1$, into the inter-site layer
-$B$, with $\det u=1$; a multiplicative function into any commutative monoid
-(and in particular into $\mathbb Z_2$ or $\mathbb C^\times$) takes the same
-value on $A$ and $SAS^{-1}$.\footnote{First-qubit shift conjugation of on-site
-$\mathrm{CZ}$ into inter-site $\mathrm{CZ}$ and nonexistence of a
-multiplicative extension of $\det u$ or $\det v$:
+\paragraph{Obstruction to a multiplicative extension.} A multiplicative
+$\mathbb Z_2$-valued function on all real automata invariant under translation
+by one standard-form site cannot extend $\det u$. Let $S$ shift only the first
+qubit of every site by one site. It is real, of finite range and translation
+invariant, and it conjugates the on-site layer $A$ of $\mathrm{CZ}$, with
+$\det u=-1$, into the inter-site layer $B$, with $\det u=1$; a multiplicative
+function into any commutative monoid (and in particular into $\mathbb Z_2$ or
+$\mathbb C^\times$) takes the same value on $A$ and $SAS^{-1}$.\footnote{First-qubit
+shift conjugation of on-site $\mathrm{CZ}$ into inter-site $\mathrm{CZ}$ and
+nonexistence of a multiplicative extension of $\det u$ or $\det v$:
 \leanid{MPOTensor.firstQubitRightShiftTensor},
 \leanid{MPOTensor.mpo_firstQubitRightShiftTensor},
 \leanid{MPOTensor.isMPU_firstQubitRightShiftTensor},
@@ -465,17 +478,150 @@ multiplicative extension of $\det u$ or $\det v$:
 \leanid{MPOTensor.RealPairedQubitMPUHom},
 \leanid{MPOTensor.multiplicative_realMPU_invariant_eq_onSiteCZ_interSiteCZ},
 and
-\leanid{MPOTensor.not_exists_multiplicative_realMPU_extension_detU_or_detV}.} Since $S$ has nonzero
-index, this does not produce a path. The question is therefore whether
-$\det u$ extends to a $\mathbb Z_2$-valued function on the real automata of
-index zero, of any range, that is constant along paths and multiplicative under
-composition. If it does, the brickwork $AB$ has the value $-1$, so it is
-separated from the identity and the ``only if'' direction of
-Theorem~\texttt{prop:conjsym-strict-equiv} holds for this pair. Such an
-extension is a sufficient route to separation, not a necessary one: its
-nonexistence would not by itself produce a symmetric path between the two
-standard forms, and a counterexample to the source claim needs an actual path.
-Whether the source claim holds is undecided.
+\leanid{MPOTensor.not_exists_multiplicative_realMPU_extension_detU_or_detV}.}
+Section~\ref{sec:even-rank-resolution} resolves the remaining question in the
+negative: $\det u$ admits no path-invariant extension even on index-zero real
+automata, because the identity and brickwork $\mathrm{CZ}$ are joined by an
+explicit continuous real unitary MPO path.
+
+\section{Resolution for even-rank conjugation}
+\label{sec:even-rank-resolution}
+
+The unrestricted even-rank strict conjugation problem is completely resolved
+by combining a universal fixed-operator reduction to canonical form with
+explicit real unitary commutator paths in both Case~I and Case~II.
+
+\paragraph{Universal reduction to padded canonical form.}
+Any MPU tensor $W$ of bond dimension $D$ generating the same periodic
+operators at all $N\ge 1$ as a canonical-form tensor $R$ of bond dimension
+$K\le D$ is joined to $R\oplus 0_{D-K}$ by a continuous path of
+bond-dimension-$D$ tensors having identical positive-length periodic
+operators: block-triangularizing $W$ on the support of its canonical-form
+reduction, scaling the strictly upper off-diagonal block to zero, contracting
+the nilpotent complement to zero via strictly upper-triangular Jordan
+conjugation, and applying a unitary gauge path on the simple active block
+never alters any trace $\tr(W^{i_1 j_1}\cdots W^{i_N j_N})$ for $N\ge 1$.
+Consequently, any continuous path $\gamma:[0,1]\to\mathcal M_D$ of
+$\mathcal S$-invariant MPUs matching $U^{(N)}(W_1)$ at $p=0$ and
+$U^{(N)}(W_2)$ at $p=1$ for every $N\ge 1$ witnesses strict equivalence under
+$\mathcal S$, and strict equivalence on a fixed alphabet is transitive and
+symmetric.
+
+\paragraph{Case~I bond-$\ell^2$ real commutator sign-flip path.}
+Fix positive integers $\ell,r$ with $r$ even, and write
+$I_m=\{0,\dots,m-1\}$. Let $D_U\in O(\ell r)$ be the diagonal matrix on
+$I_\ell\times I_r$ with $-1$ at $(\ell-1,0)$ and $1$ elsewhere, and let
+$D_V\in O(r\ell)$ be the diagonal matrix on $I_r\times I_\ell$ with $-1$ at
+$(0,\ell-1)$ and $1$ elsewhere; both are real unitaries of determinant $-1$.
+Define the bond-$\ell$ real diagonal nearest-neighbor phase tensor $T$ whose
+periodic operator is
+\begin{align}
+    U^{(N)}(T)
+     & =\operatorname{diag}_{\sigma\in(I_\ell\times I_r)^N}
+    \prod_{x\in\mathbb Z_N}(-1)^{\mathbf 1_{a_x<a_{x+1}\wedge b_x=0}},
+    \label{eq:mpu_symmetry_path_criterion_blocking_case1_T}
+\end{align}
+where $\sigma_x=(a_x,b_x)$. Let $M=P_{(a\mapsto a+1\bmod\ell)}\otimes\Id_r$
+be the cyclic increment on the first factor. Because $r$ is even,
+$\det(M)=(\operatorname{sgn}\pi)^r=1$, so $M\in SO(\ell r)$ is joined to
+$\Id$ by a continuous real unitary path $\gamma_M:[0,1]\to SO(\ell r)$. The
+bond-dimension-$\ell^2$ commutator path
+\begin{align}
+    X(t) & =\bigl(T\cdot\gamma_M(t)\bigr)\bigl(T\cdot\gamma_M(t)^\dagger\bigr),
+    \qquad t\in[0,1],
+    \label{eq:mpu_symmetry_path_criterion_blocking_case1_X}
+\end{align}
+is continuous, real, and unitary at every $N\ge 1$. It satisfies
+$U^{(N)}(X(0))=U^{(N)}(T)^2=\Id$, and at $t=1$ the mod-$2$ wraparound identity
+\begin{align}
+    \mathbf 1_{a<\beta\wedge b=0}
+    +\mathbf 1_{(a+1)\bmod\ell<(\beta+1)\bmod\ell\wedge b=0}
+     & \equiv \mathbf 1_{a=\ell-1\wedge b=0}
+    +\mathbf 1_{\beta=\ell-1\wedge b=0}
+    \label{eq:mpu_symmetry_path_criterion_blocking_mod2}
+\end{align}
+modulo~$2$ evaluates $U^{(N)}(X(1))$ to
+$(\tau_{\mathrm{shift}}^* D_V^{\otimes N})D_U^{\otimes N}$. Sandwiching $X(t)$
+between the shifted layer $V_{\mathrm{shift}}(v)$ and unshifted layer
+$U_{\mathrm{unshift}}(u)$ of any real two-site standard form $(u,v)$ yields a
+continuous conjugation-invariant MPU path joining $(u,v)$ to
+$(D_U u,\allowbreak v D_V)$, flipping the individual signs
+$\det u\mapsto-\det u$ and $\det v\mapsto-\det v$. For $\ell=r=2$ this gives a
+bond-four real commutator path between $\Id$ and brickwork $\mathrm{CZ}$.
+
+\paragraph{Case~II bond-$16$ $\sigma_y$-basis commutator sign-flip path.}
+Now suppose both $\ell,r>0$ are even. Regrouping
+$I_\ell\times I_r\simeq(I_{\ell/2}\times I_{r/2})\times(I_2\times I_2)$, let
+$R_{\ell,r}=\Id_{\ell r/4}\otimes R$ lift the symplectic-orthogonal
+intertwiner $R=\frac{1-i}{2}(\Id_4+i\,Y\otimes Y)$, let $S_U\in O(\ell r)$
+(and $S_V=S_{r,\ell}\in O(r\ell)$) be the determinant-$-1$ real involution
+swapping $(0,1)\leftrightarrow(1,0)$ inside block $(0,0)$, and let
+$U_{\mathrm{site}}=\Id_{\ell r/4}\otimes(U_y\otimes U_y)$ be the
+$\sigma_y$-eigenbasis unitary ($U_y=\frac{1}{\sqrt 2}\bigl(\begin{smallmatrix}1&1\\i&-i\end{smallmatrix}\bigr)$).
+Then $S_U$ commutes with $R_{\ell,r}$, $J_\ell\otimes J_r$, and
+$U_{\mathrm{site}}$, and the product
+$(\tau_{\mathrm{shift}}^* R_{r,\ell}^{\otimes N})R_{\ell,r}^{\otimes N}$
+equals $U^{(N)}(W_0)$ for a bond-$2$ real unitary MPO tensor $W_0$ diagonal in
+the $U_{\mathrm{site}}^{\otimes N}$ basis with nearest-neighbor phases
+$r(a_x,b_x)r(b_x,a_{x+1})$ ($r(x,y)=-i$ if $x=y$ and $1$ otherwise).
+
+Take $M_1=\Id_{\ell r/4}\otimes(Z\otimes Z)\in SO(\ell r)$, which satisfies
+$U_{\mathrm{site}}^\dagger M_1 U_{\mathrm{site}}=P_\pi$ where $\pi$ flips
+both bits $(a,b)\mapsto(\bar a,\bar b)$ in every block, and join $\Id$ to
+$M_1$ by a continuous path $\gamma_{M_1}$ in $SO(\ell r)$. A bond-$4$
+diagonal phase tensor $A$ conjugated by $U_{\mathrm{site}}$ carrying index
+$(a,\tilde a)$ (with $(\tilde a,\tilde b)$ the $S_U$-image of $(a,b)$) and
+fourth-root-of-unity weights satisfying
+$\overline{w(\pi(p),(\bar a',\bar{\tilde a'}))}=w(p,(a',\tilde a'))$ and
+\begin{align}
+    w(p,(a',\tilde a'))\,
+    \overline{w(\pi(p),(\bar a',\bar{\tilde a'}))}
+     & =r(b,a')\,\overline{r(\tilde b,\tilde a')}\,
+    \overline{\phi(a,\tilde a)}\,\phi(a',\tilde a')
+    \label{eq:mpu_symmetry_path_criterion_blocking_case2_w}
+\end{align}
+($\phi(a,s)=1$ for $a=s$ and $i$ otherwise) produces a bond-$16$ continuous
+real unitary commutator path
+$C(t)=(A\cdot\gamma_{M_1}(t))(\overline A\cdot\gamma_{M_1}(t)^\dagger)$ with
+$U^{(N)}(C(0))=\Id$ and
+$U^{(N)}(C(1))=U^{(N)}(W_0)S_U^{\otimes N}U^{(N)}(W_0)^\dagger S_U^{\otimes N}$.
+Factoring any symplectic-normal-form gates as $u=R_{\ell,r}u_T$ and
+$v=v_T R_{r,\ell}$ with real unitaries $u_T,v_T$, concatenating three
+conjugation-invariant sandwich legs (inserting $X(t)$ on the left of $W_0$,
+deforming $(D_U,D_V)$ to $(S_U,S_V)$ inside the determinant-$-1$ orthogonal
+component, and inserting $C(t)$ to commute $S_U^{\otimes N}$ past $W_0$) joins
+$(u,v)$ strictly to $(S_U u, v S_V)$ under complex conjugation, again flipping
+$(\det u,\det v)\mapsto(-\det u,-\det v)$.
+
+\paragraph{Classification and refutations.}
+Combining the Case~I and Case~II sign-flip paths with unconditional
+invariance of the Case~I/II branch and $\det(uv)$ yields the complete
+unrestricted classification at even ranks: two canonical-form
+conjugation-invariant MPUs with two-site standard forms $(u_1,v_1)$ and
+$(u_2,v_2)$ of the same even ranks $(\ell,r)$ are strictly equivalent under
+complex conjugation if and only if they belong to the same case of
+Proposition~\texttt{corconj} and $\det(u_1 v_1)=\det(u_2 v_2)$. Four
+consequences follow immediately:
+\begin{enumerate}
+    \item There are exactly \emph{four} unrestricted conjugation phases at
+          even ranks (two orthogonal, two symplectic, labelled by
+          $\det(uv)\in\{1,-1\}$), refuting the unrestricted eight-phase count
+          in Example~\path{ex:all-phases-under-conjugation} (while all eight
+          phases remain distinct on the pointwise-standard-form locus).
+    \item The identity $(\Id,\Id)$ and brickwork $(\mathrm{CZ},\mathrm{CZ})$
+          on $\mathbb C^2\otimes\mathbb C^2$ are strictly equivalent under
+          complex conjugation, refuting the separate-determinant necessity
+          printed in Theorem~\path{prop:conjsym-strict-equiv}.
+    \item The same pair refutes the unblocked forward direction of
+          Lemma~\path{lem:equivalent-symmetry} for complex conjugation: they
+          are strictly equivalent under complex conjugation while admitting no
+          continuous conjugation-invariant unblocked gate path.
+    \item For every local dimension $d>0$ (including $d=4k+2$), canonical-form
+          tensors carrying the real two-site standard forms $(\mathbb S,\Id)$
+          and $(\Id,\mathbb S)$ are strictly equivalent under complex
+          conjugation, refuting the unrestricted $d=4k+2$ separation printed
+          in Proposition~\path{prop:eqiv-U1-U2-conjugate}.
+\end{enumerate}
 
 \section{Formal statements}
 
@@ -526,6 +672,45 @@ two-site blocks is
 and the exact equivalence between existence of an unblocked conjugation-invariant
 gate path and the even-rank case-and-determinant invariants is
 \leanid{MPOTensor.exists_unblocked_conjugation_gate_path_iff_same_case_and_det_eq_of_even}.
+The universal fixed-operator reduction to padded canonical form, MPO-path
+strict equivalence, equivalence-relation properties, and unconditional Case~I/II
+invariance on paired sites are
+\leanid{MPOTensor.IsMPU.joinedIn_sameMPOSet_padBond_of_mpo_eq},
+\leanid{MPOTensor.strictlyEquivalentUnderSymmetry_of_mpo_path},
+\leanid{MPOTensor.StrictlyEquivalentUnderSymmetry.trans_refl},
+\leanid{MPOTensor.StrictlyEquivalentUnderSymmetry.symm_refl}, and
+\leanid{MPOTensor.same_case_of_strictlyEquivalentUnderSymmetry_conjugation}.
+The diagonal-bond and sandwich toolkit and the Case~I bond-$\ell^2$ real
+commutator sign-flip path are
+\leanid{MPOTensor.diagBondTensor},
+\leanid{MPOTensor.twoSiteSandwich},
+\leanid{MPOTensor.mpo_twoSiteSandwich},
+\leanid{MPOTensor.isMPU_and_isInv_twoSiteSandwich},
+\leanid{MPOTensor.mpo_diagConj_real_unitary},
+\leanid{MPOTensor.caseISignFlipDiagU},
+\leanid{MPOTensor.caseISignFlipDiagV},
+\leanid{MPOTensor.exists_caseISignFlipPath}, and
+\leanid{MPOTensor.caseISignFlip_strictlyEquivalent}.
+The Case~II intertwiner, single-block swap, bond-$2$ tensor, bond-$16$
+$\sigma_y$-basis commutator path, and sign-flip equivalence are
+\leanid{MPOTensor.sympR},
+\leanid{MPOTensor.caseIISwapU},
+\leanid{MPOTensor.caseIISwapV},
+\leanid{MPOTensor.caseIIW0Tensor},
+\leanid{MPOTensor.caseIIW0Tensor_props},
+\leanid{MPOTensor.exists_caseIICommutatorPath}, and
+\leanid{MPOTensor.caseIISignFlip_strictlyEquivalent}.
+The unrestricted even-rank strict conjugation classification, four-phase
+theorem, identity versus brickwork $\mathrm{CZ}$ equivalence, refutations of
+Theorem~\texttt{prop:conjsym-strict-equiv} and the unblocked forward direction
+of Lemma~\texttt{lem:equivalent-symmetry} for conjugation, and unrestricted
+swap equivalence across all $d>0$ are
+\leanid{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq_of_even},
+\leanid{MPOTensor.conjugation_evenRank_four_phases},
+\leanid{MPOTensor.id_strictlyEquivalentUnderSymmetry_conjugation_brickworkCZ},
+\leanid{MPOTensor.not_printed_conjsym_strict_equiv},
+\leanid{MPOTensor.not_unblocked_symmetry_path_criterion_conjugation}, and
+\leanid{MPOTensor.swapStandardForm_strictlyEquivalentUnderSymmetry_conjugation}.
 
 \bibliographystyle{alpha}
 \bibliography{references}
