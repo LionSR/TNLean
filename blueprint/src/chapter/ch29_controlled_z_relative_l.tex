@@ -597,3 +597,745 @@
     applying the second claim in both orders excludes paths in either
     direction.
 \end{proof}
+
+\subsection{Commuting-gate edge unitaries and Toffoli disentangling}
+
+\begin{definition}[Bond-two commuting-gate edge matrix product unitary]
+    \label{def:mpug_edge_mpu}
+    \lean{ControlledZGauging.EdgeMPUData,
+        ControlledZGauging.edgeMPU,
+        ControlledZGauging.edgeGate2,
+        ControlledZGauging.edgeWin4Emb,
+        ControlledZGauging.edge4Op}
+    \leanok
+    \discussion{10521}
+    Following \cite[Section~6.3]{Stephen2024SIMPS}, bond-two commuting-gate
+    edge data on $\C^d$ consist of orthogonal projections
+    $Q_0,Q_1\in\MN{d}$ satisfying
+    \begin{align}
+        Q_0^\dagger = Q_0, \quad Q_1^\dagger = Q_1, \quad
+        Q_0^2 = Q_0, \quad Q_1^2 = Q_1, \quad
+        Q_0 + Q_1 = \Id, \quad Q_0 Q_1 = Q_1 Q_0 = 0,
+        \label{eq:mpug_edge_proj}
+    \end{align}
+    together with a unitary matrix $\Phi\in\MN{d}$ ($\Phi^\dagger\Phi=\Id$)
+    commuting with $Q_0$ and $Q_1$.
+    Write $\Phi^0=\Id$ and $\Phi^1=\Phi$. The associated bond-two matrix
+    product operator tensor $W$ on $\C^d$ is defined for $i,j\in\Fin{d}$ and
+    $a,b\in\{0,1\}$ by
+    \begin{align}
+        W^{(i,j)}_{a,b} & = (\Phi^a Q_b)_{i,j}.
+        \label{eq:mpug_edge_mpu_def}
+    \end{align}
+    Its two-site controlled gate on $\C^d\otimes\C^d$ is
+    \begin{align}
+        G_2 & = Q_0\otimes\Id + Q_1\otimes\Phi.
+        \label{eq:mpug_edge_gate2_def}
+    \end{align}
+    For each $k\in\{0,1,2\}$, let $\iota_k\colon\{0,1\}\hookrightarrow\{0,1,2,3\}$
+    be the consecutive-pair embedding $\iota_k(0)=k$, $\iota_k(1)=k+1$, and
+    define the four-site local operator
+    \begin{align}
+        G_4 & = (G_2)_{2,3}\,(G_2)_{1,2}\,(G_2)_{0,1}
+        \label{eq:mpug_edge_gate4_def}
+    \end{align}
+    acting on $(\C^d)^{\otimes 4}$ by placing $G_2$ along $\iota_0$,
+    $\iota_1$, and $\iota_2$.
+\end{definition}
+
+\begin{lemma}[Unitarity and local conjugation by an edge matrix product unitary]
+    \label{lem:mpug_edge_mpu_unitary}
+    \lean{ControlledZGauging.edgeMPU_apply,
+        ControlledZGauging.edgeGate2_mem_unitaryGroup,
+        ControlledZGauging.mpo_edgeMPU_eq_prod_edgeGate2,
+        ControlledZGauging.mpo_edgeMPU_mem_unitaryGroup,
+        ControlledZGauging.edge4Op_mem_unitaryGroup,
+        ControlledZGauging.mpo_edgeMPU_conj_placeAlong_two}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_edge_mpu}
+    Let $(Q_0,Q_1,\Phi)$ be bond-two commuting-gate edge data on $\C^d$ with
+    tensor $W$ and gates $G_2,G_4$.
+    \begin{enumerate}
+        \item For all $i,j\in\Fin{d}$ and $a,b\in\{0,1\}$, the tensor entry
+              satisfies (\ref{eq:mpug_edge_mpu_def}).
+        \item Both $G_2$ and $G_4$ are unitary.
+        \item For every ring size $M\ge 2$, the periodic operator $O_M(W)$
+              factors as the commuting product of nearest-neighbour gates
+              \begin{align}
+                  O_M(W) & = \prod_{k\in\Z/M\Z} (G_2)_{k,k+1},
+                  \label{eq:mpug_edge_mpu_prod}
+              \end{align}
+              and is therefore unitary.
+        \item For every ring size $M\ge 6$, every site $j\in\Z/M\Z$, and every
+              two-site operator $h$ on $\C^d\otimes\C^d$, conjugation by
+              $O_M(W)$ stays strictly inside the four-site window centered on
+              $(j,j+1)$:
+              \begin{align}
+                  O_M(W)\,h_{j,j+1}\,O_M(W)^\dagger
+                   & = \bigl(G_4\,h_{1,2}\,G_4^\dagger\bigr)_{j-1,j,j+1,j+2}.
+                  \label{eq:mpug_edge_mpu_local_conj}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Unitarity of $G_2$ follows directly from (\ref{eq:mpug_edge_proj}) and
+    $\Phi^\dagger\Phi=\Id$:
+    \begin{align}
+        G_2^\dagger G_2
+         & = Q_0^\dagger Q_0\otimes\Id + Q_0^\dagger Q_1\otimes\Phi
+        + Q_1^\dagger Q_0\otimes\Phi^\dagger + Q_1^\dagger Q_1\otimes\Phi^\dagger\Phi
+        = (Q_0 + Q_1)\otimes\Id = \Id.
+    \end{align}
+    Because $Q_0,Q_1,\Phi$ pairwise commute, any two distinct placements
+    $(G_2)_{a,a+1}$ and $(G_2)_{b,b+1}$ commute, giving unitarity of $G_4$ and
+    expanding the product $\prod_{k\in\Z/M\Z} (Q_0\otimes\Id + Q_1\otimes\Phi)_{k,k+1}$
+    over binary edge assignments $l\colon\Z/M\Z\to\{0,1\}$ as
+    \begin{align}
+        \sum_{l\colon\Z/M\Z\to\{0,1\}}
+        \bigotimes_{k\in\Z/M\Z} \bigl(\Phi^{l(k-1)} Q_{l(k)}\bigr)
+         & = O_M(W)
+    \end{align}
+    after shifting the loop index by one, which proves
+    (\ref{eq:mpug_edge_mpu_prod}) and unitarity of $O_M(W)$.
+    For (\ref{eq:mpug_edge_mpu_local_conj}) with $M\ge 6$, all gates
+    $(G_2)_{k,k+1}$ with $k\notin\{j-1,j,j+1\}$ act outside $\{j,j+1\}$ and
+    commute past $h_{j,j+1}$ to cancel against their adjoints, leaving the
+    three gates on $\{j-1,j,j+1,j+2\}$, which match the placement of $G_4$.
+\end{proof}
+
+\begin{lemma}[On-site conjugation and normality preservation under edge unitaries]
+    \label{lem:mpug_edge_mpu_onsite_normal}
+    \lean{ControlledZGauging.mpo_edgeMPU_conj_piKronecker,
+        ControlledZGauging.exists_normal_actTensor_edgeMPU}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_edge_mpu, lem:mpug_edge_mpu_unitary}
+    Let $(Q_0,Q_1,\Phi)$ be bond-two commuting-gate edge data on $\C^d$ with
+    tensor $W$.
+    \begin{enumerate}
+        \item Suppose $U,Z\in\MN{d}$ satisfy $Z^\dagger Z=\Id$,
+              $[U,Q_0]=[U,Q_1]=0$, $[Z,Q_0]=[Z,Q_1]=[Z,\Phi]=0$, and
+              $\Phi U = Z U \Phi$. Then for every $M\ge 2$,
+              \begin{align}
+                  O_M(W)\,U^{\otimes M}\,O_M(W)^\dagger & = O_M(T),
+                  \qquad T^{(i,j)}_{a,b} = (Z^a U Q_b)_{i,j}.
+                  \label{eq:mpug_edge_mpu_onsite_conj}
+              \end{align}
+        \item For every normal matrix product tensor $A$ on $\C^d$ of bond
+              dimension $D>0$, there exists a normal matrix product tensor $B$
+              on $\C^d$ of bond dimension $0<D'\le 2D$ satisfying
+              $\ket{V^{(N)}(B)}=\ket{V^{(N)}(W\cdot A)}$ for every $N\ge 1$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    For (\ref{eq:mpug_edge_mpu_onsite_conj}), commute each gate
+    $(G_2)_{k,k+1}$ past $U^{\otimes M}$ using
+    $G_2(U\otimes U)G_2^\dagger = Q_0 U\otimes U + Q_1 U\otimes ZU$; because
+    the resulting nearest-neighbour factors $(Q_0\otimes\Id+Q_1\otimes Z)_{k,k+1}$
+    commute pairwise and with $U^{\otimes M}$, expanding their product over
+    binary bond labels yields $O_M(T)$.
+
+    For normality preservation, write $C = W\cdot A$ of bond dimension $2D$,
+    and set $C_L^i\in M_{2D,D}(\C)$ and $C_R^i\in M_{D,2D}(\C)$ by
+    \begin{align}
+        (C_L^i)_{(l,\alpha),\beta} & = \bigl(\Phi^l\cdot A\bigr)^i_{\alpha,\beta}, &
+        (C_R^i)_{\alpha,(r,\beta)} & = \bigl(Q_r\cdot A\bigr)^i_{\alpha,\beta},
+    \end{align}
+    where $(M\cdot A)^i = \sum_k M_{i,k} A^k$. Let $P_L$ be an idempotent
+    projection onto $\sum_i \ran(C_L^i)$ and $P_R^\top$ onto
+    $\sum_i \ran((C_R^i)^\top)$, so that $P_L C^i = C^i = C^i P_R$ for all
+    $i$. Factoring $P_R P_L = R L$ through its rank $D'\le 2D$ gives
+    $B^i = L C^i R$ with $B^w = L C^w R$ for every nonempty word $w$, hence
+    $\ket{V^{(N)}(B)}=\ket{V^{(N)}(C)}$ for all $N\ge 1$. Using the local
+    peeling identity
+    \begin{align}
+        C_L^{i_0} X^j
+         & = \sum_{a,b} \bigl((Q_0)_{i_0,a}\delta_{j,b}
+        + (Q_1)_{i_0,a}\Phi^\dagger_{j,b}\bigr)\,C^a Y^b
+    \end{align}
+    (where $Y^b_{(m,\alpha),y}=(\Phi^m\cdot X)^b_{\alpha,y}$), induction on
+    word length shows $C_L^{i_0} A^w C_R^{i_1}\in\wordspn{|w|+2}{C}$ for every
+    word $w$. Because $A$ is normal, choosing $L_0>0$ with
+    $\wordspn{L_0}{A}=\MN{D}$ implies that $C_L^{i_0} M C_R^{i_1}\in\wordspn{L_0+2}{C}$
+    for every $M\in\MN{D}$; compressing by $L(\cdot)R$ spans all of
+    $\MN{D'}$, proving $D'>0$ and $\wordspn{L_0+2}{B}=\MN{D'}$.
+\end{proof}
+
+\begin{definition}[Three-site-blocked conjugated interaction]
+    \label{def:mpug_edge_conj3}
+    \lean{ControlledZGauging.chain3Equiv,
+        ControlledZGauging.edgeConj3}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_edge_mpu}
+    Let $d\ge 1$ and $N\ge 1$. Denote by
+    $\theta_{d,N}\colon(\Fin{N}\to\Fin{d^3})\xrightarrow{\;\sim\;}(\Fin{3N}\to\Fin{d})$
+    the three-site block-flattening bijection. For bond-two commuting-gate edge
+    data $(Q_0,Q_1,\Phi)$ on $\C^d$ with four-site gate $G_4$ and any two-site
+    interaction $h$ on $\C^d\otimes\C^d$, define the three-site-blocked
+    two-site interaction $h^{[3]}_W$ on $\C^{d^3}\otimes\C^{d^3}$ by averaging
+    the three consecutive four-site placements of $G_4 h_{1,2} G_4^\dagger$
+    inside each six-site two-block window:
+    \begin{align}
+        h^{[3]}_W
+         & = \frac{1}{3}\sum_{r=0}^{2}
+        \bigl(G_4\,h_{1,2}\,G_4^\dagger\bigr)_{r,r+1,r+2,r+3},
+        \label{eq:mpug_edge_conj3_def}
+    \end{align}
+    identified on $\C^{d^3}\otimes\C^{d^3}$ via $\theta_{d,2}$.
+\end{definition}
+
+\begin{lemma}[Properties of the three-site-blocked conjugated interaction]
+    \label{lem:mpug_edge_conj3_properties}
+    \lean{ControlledZGauging.edgeConj3_isHermitian,
+        ControlledZGauging.norm_edgeConj3_le,
+        ControlledZGauging.continuous_edgeConj3,
+        ControlledZGauging.hamiltonian_edgeConj3}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_edge_conj3, lem:mpug_edge_mpu_unitary}
+    Let $(Q_0,Q_1,\Phi)$ be bond-two commuting-gate edge data on $\C^d$ with
+    tensor $W$.
+    \begin{enumerate}
+        \item If $h$ is Hermitian, then $h^{[3]}_W$ is Hermitian.
+        \item For every two-site interaction $h$,
+              $\|h^{[3]}_W\|\le\|h\|$, and the map $h\mapsto h^{[3]}_W$ is
+              continuous.
+        \item For every ring size $N\ge 2$ and every two-site interaction $h$,
+              the periodic translation-invariant Hamiltonian of $h^{[3]}_W$ on
+              $N$ blocked sites equals
+              \begin{align}
+                  H_N\bigl(h^{[3]}_W\bigr)
+                   & = \frac{1}{3}\,
+                  \Bigl(O_{3N}(W)\,H_{3N}(h)\,O_{3N}(W)^\dagger\Bigr)
+                  \circ \theta_{d,N},
+                  \label{eq:mpug_edge_conj3_ham}
+              \end{align}
+              where the right-hand side denotes reindexing rows and columns by
+              $\theta_{d,N}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Each summand in (\ref{eq:mpug_edge_conj3_def}) is a unitary conjugation
+    of a placement of $h$, hence Hermitian when $h$ is Hermitian, linear (and
+    thus continuous) in $h$, and bounded in operator norm by $\|h\|$ because
+    $G_4$ is unitary; averaging three terms preserves the norm bound $\|h\|$.
+    For $N\ge 2$, one has $3N\ge 6$, so summing
+    (\ref{eq:mpug_edge_mpu_local_conj}) over all $3N$ bonds of the $3N$-site
+    ring and grouping each three consecutive bonds $3k+r$ ($r\in\{0,1,2\}$)
+    into the two-block window $\{3k,3k+1,\ldots,3k+5\}$ yields
+    (\ref{eq:mpug_edge_conj3_ham}).
+\end{proof}
+
+\begin{definition}[Ancilla embedding, Toffoli disentangler, and on-site action]
+    \label{def:mpug_toffoli_disentangling}
+    \lean{ControlledZGauging.blockKronFin,
+        ControlledZGauging.ancEmbed,
+        ControlledZGauging.toffoliEdgeData,
+        ControlledZGauging.toffoliMPU,
+        ControlledZGauging.onsiteZ2SqAction,
+        ControlledZGauging.onsiteZ2SqBlock}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_edge_mpu}
+    For any matrix $E\in M_{d,d_0}(\C)$ and block length $L\ge 1$, let
+    $E^{[L]}\in M_{d^L,d_0^L}(\C)$ denote the $L$-fold tensor power
+    $E^{\otimes L}$ reindexed by the canonical block bijections
+    $\Fin{d^L}\simeq(\Fin{L}\to\Fin{d})$ and
+    $\Fin{d_0^L}\simeq(\Fin{L}\to\Fin{d_0})$.
+    Identify each four-level site $\C^4\simeq\C^2\otimes\C^2$ via
+    $2x+b\leftrightarrow(x,b)$ ($x,b\in\{0,1\}$, data qubit $x$ and ancilla
+    qubit $b$), and define the ancilla-zero embedding
+    $J\colon\C^2\to\C^4$ by $J\ket{x}=\ket{x,0}$.
+    Following \cite[Section~6.3]{Stephen2024SIMPS}, let $T_{\mathrm{Tof}}$ be
+    the bond-two commuting-gate edge matrix product unitary on $\C^4$ with
+    projections $Q_0^{\mathrm{Tof}}=\ketbra{0}{0}\otimes\Id$,
+    $Q_1^{\mathrm{Tof}}=\ketbra{1}{1}\otimes\Id$, and local CNOT involution
+    $\Phi^{\mathrm{Tof}}\ket{x,b}=\ket{x,b\oplus x}$, so that its two-site
+    gate is the Toffoli gate
+    $\ket{x_0,b_0;x_1,b_1}\mapsto\ket{x_0,b_0;x_1,b_1\oplus x_0 x_1}$.
+    Define the on-site unitary representation
+    $U_{\mathrm{on}}\colon\Z_2\times\Z_2\to U(4)$ by
+    \begin{align}
+        U_{\mathrm{on}}(p,q)\ket{x,b}
+         & = (-1)^{px+qb}\ket{x,b},
+        \label{eq:mpug_onsite_z2sq_def}
+    \end{align}
+    and let $U_{\mathrm{on}}^{[L]}\colon\Z_2\times\Z_2\to U(4^L)$ be its
+    $L$-site tensor-power blocking.
+\end{definition}
+
+\begin{lemma}[Toffoli disentangling of split-index projective classes]
+    \label{lem:mpug_block_isometry_and_disentangled_rep}
+    \lean{ControlledZGauging.blockKron_isometry,
+        ControlledZGauging.tensorBlockFin_rotatePhysical,
+        ControlledZGauging.mpv_rotatePhysical_eq_piKronecker_mulVec,
+        ControlledZGauging.ancEmbed_isometry,
+        ControlledZGauging.exists_disentangled_injective_rep}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_toffoli_disentangling, def:mpug_simps_to_mps}
+    \begin{enumerate}
+        \item If $E^\dagger E=\Id$, then $(E^{[L]})^\dagger E^{[L]}=\Id$; in
+              particular $J^\dagger J=\Id$. For every matrix product tensor
+              $A$ and matrix $E$, $(E\cdot A)^{[L]}=E^{[L]}\cdot A^{[L]}$, and
+              $\ket{V^{(N)}(E\cdot A)}=E^{\otimes N}\ket{V^{(N)}(A)}$ for all
+              $N\ge 1$.
+        \item Let $S^{a,b}\in\MN{D_S}$ ($D_S>0$) be split-index symmetric under
+              a projective representation $\rho$ of $\Z_2\times\Z_2$ with
+              factor system $\omega$. Let $A$ realize
+              $\ket{V^{(N)}(A)}=\ket{\psi_{\mathrm{SI}}(S,N)}$ for all
+              $N\ge 1$, and let $B$ ($D_B>0$) satisfy
+              $\ket{V^{(N)}(B)}=\ket{V^{(N)}(T_{\mathrm{Tof}}\cdot(J\cdot A))}$
+              for all $N\ge 1$. If the $L_0$-site blocking $B^{[L_0]}$
+              ($L_0>0$) is injective, then $B^{[L_0]}$ admits an invertible
+              virtual projective representation $\rho'$ of $\Z_2\times\Z_2$
+              under the on-site action $U_{\mathrm{on}}^{[L_0]}$,
+              \begin{align}
+                  \bigl(U_{\mathrm{on}}^{[L_0]}(g)\cdot B^{[L_0]}\bigr)^y
+                   & = \rho'(g^{-1})\,(B^{[L_0]})^y\,\rho'(g^{-1})^{-1},
+                  \label{eq:mpug_disentangled_cov}
+              \end{align}
+              whose factor system $\omega'$ satisfies
+              $[\omega']=[\omega]$ in $H^2(\Z_2\times\Z_2,\C^\times)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    The first item follows from $(E^{\otimes L})^\dagger E^{\otimes L}=(E^\dagger E)^{\otimes L}$
+    and linearity of word evaluation. For the second item, define the explicit
+    bond-$2D_S$ disentangled matrix product tensor $C$ on $\C^4$ by
+    \begin{align}
+        C^{(x,b)}_{(a,\alpha),(c,\beta)}
+         & = \delta_{c,x}\,\delta_{b,ax}\,S^{a,x}_{\alpha,\beta}.
+        \label{eq:mpug_disentangled_simps_mps}
+    \end{align}
+    For every $N\ge 1$, multiplying (\ref{eq:mpug_disentangled_simps_mps})
+    around the ring sets $b_k = x_{k-1} x_k$ and yields
+    $\ket{V^{(N)}(C)} = O_N(T_{\mathrm{Tof}})\,J^{\otimes N}\ket{\psi_{\mathrm{SI}}(S,N)}
+        = \ket{V^{(N)}(B)}$, so $C^{[L_0]}$ and $B^{[L_0]}$ share all positive-length
+    periodic vectors. On $C$, the matrices
+    $X_C(p,q) = \diag(1,(-1)^p)\otimes\rho(p,q)^{-1}$ satisfy
+    $(U_{\mathrm{on}}(g)\cdot C)^y = X_C(g)\,C^y\,X_C(g)^{-1}$ by split-index
+    symmetry of $S$ (since $(-1)^{p x + q a x} = (-1)^{p(x\oplus a)}\chi_{(p,q)}(a,x)$),
+    and the same conjugation holds on $C^{[L_0]}$ under $U_{\mathrm{on}}^{[L_0]}$.
+    Because $B^{[L_0]}$ is injective and has the same periodic vectors as
+    $C^{[L_0]}$, compressing $C^{[L_0]}$ onto $B^{[L_0]}$ yields an invertible
+    virtual gauge $\rho'(g^{-1})$ satisfying (\ref{eq:mpug_disentangled_cov}),
+    and comparing the two commutator phases on the generators $(1,0)$ and
+    $(0,1)$ preserves $\chi(\omega')=\chi(\omega)$, hence $[\omega']=[\omega]$
+    by Lemma~\ref{lem:mpug_z2z2_h2_comm_phase}.
+\end{proof}
+
+\begin{definition}[Blocked Toffoli boundary and internal operators]
+    \label{def:mpug_blocked_toffoli_split}
+    \lean{ControlledZGauging.blockQ₀,
+        ControlledZGauging.blockQ₁,
+        ControlledZGauging.blockZ₀,
+        ControlledZGauging.blockΦ,
+        ControlledZGauging.blockTint,
+        ControlledZGauging.blockEdgeData}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_toffoli_disentangling}
+    Fix $L_0>0$ and write a basis element $y\in\Fin{4^{L_0}}$ as
+    $((x_0,b_0),\ldots,(x_{L_0-1},b_{L_0-1}))$ with $x_r,b_r\in\{0,1\}$.
+    Define on $\C^{4^{L_0}}$ the diagonal operators
+    \begin{align}
+        Q_0^{(L_0)}\ket{y} & = \delta_{x_{L_0-1},0}\ket{y}, &
+        Q_1^{(L_0)}\ket{y} & = \delta_{x_{L_0-1},1}\ket{y}, &
+        Z_0^{(L_0)}\ket{y} & = (-1)^{x_0}\ket{y},
+        \label{eq:mpug_block_diag_ops}
+    \end{align}
+    the left-boundary CNOT permutation
+    $\Phi^{(L_0)}$ flipping $b_0\mapsto b_0\oplus x_0$ and leaving all other
+    bits fixed, and the intra-block Toffoli permutation $T_{\mathrm{int}}^{(L_0)}$
+    mapping $b_r\mapsto b_r\oplus x_{r-1}x_r$ for every $1\le r<L_0$ while
+    fixing $b_0$ and all $x_r$. The triple $(Q_0^{(L_0)},Q_1^{(L_0)},\Phi^{(L_0)})$
+    forms bond-two commuting-gate edge data on $\C^{4^{L_0}}$ with tensor
+    $W_{\mathrm{blk}}^{(L_0)}$.
+\end{definition}
+
+\begin{lemma}[Blocked Toffoli factorization and combined-symmetry intertwining]
+    \label{lem:mpug_blocked_toffoli_relations}
+    \lean{ControlledZGauging.blockTint_isometry,
+        ControlledZGauging.block_onsite_comm_laws,
+        ControlledZGauging.mpo_toffoli_blockFin_mulVec,
+        ControlledZGauging.block_combined_intertwine_entry}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_blocked_toffoli_split, lem:mpug_edge_mpu_unitary}
+    Fix $L_0>0$ and set $E_{\mathrm{blk}}=T_{\mathrm{int}}^{(L_0)} J^{[L_0]}\in M_{4^{L_0},2^{L_0}}(\C)$.
+    \begin{enumerate}
+        \item $T_{\mathrm{int}}^{(L_0)}$ is a unitary involution, and for every
+              $g=(p,q)\in\Z_2\times\Z_2$ the operators $Q_0^{(L_0)},Q_1^{(L_0)},
+                  Z_0^{(L_0)},U_{\mathrm{on}}^{[L_0]}(g)$ pairwise commute,
+              $\Phi^{(L_0)}$ is Hermitian and commutes with $Z_0^{(L_0)}$, and
+              \begin{align}
+                  \Phi^{(L_0)}\,U_{\mathrm{on}}^{[L_0]}(g)
+                   & = (Z_0^{(L_0)})^q\,U_{\mathrm{on}}^{[L_0]}(g)\,\Phi^{(L_0)}.
+                  \label{eq:mpug_block_phi_comm}
+              \end{align}
+        \item If $B$ satisfies $\ket{V^{(M)}(B)}=\ket{V^{(M)}(T_{\mathrm{Tof}}\cdot(J\cdot A))}$
+              for every $M>0$, then for every $N\ge 2$,
+              \begin{align}
+                  O_N\bigl(W_{\mathrm{blk}}^{(L_0)}\bigr)\,\ket{V^{(N)}(B^{[L_0]})}
+                   & = \ket{V^{(N)}\bigl(E_{\mathrm{blk}}\cdot A^{[L_0]}\bigr)}.
+                  \label{eq:mpug_block_toffoli_undo}
+              \end{align}
+        \item For every $j\in\Fin{2^{L_0}}$ with bit string
+              $(x_0,\ldots,x_{L_0-1})$, the column $E_{\mathrm{blk}}\ket{j}$
+              is the single basis vector $\ket{y_0}$ with
+              $b_0=0$ and $b_r=x_{r-1}x_r$ ($1\le r<L_0$), on which
+              $U_{\mathrm{on}}^{[L_0]}(p,q)$ acts by the scalar
+              $\prod_{r=0}^{L_0-1}(-1)^{p x_r}\prod_{r=1}^{L_0-1}(-1)^{q x_{r-1}x_r}$,
+              $Q_a^{(L_0)}$ by $\delta_{x_{L_0-1},a}$, and $Z_0^{(L_0)}$ by
+              $(-1)^{x_0}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Because $T_{\mathrm{int}}^{(L_0)}$ fixes every data bit $x_r$, it is an
+    involution permutation matrix, hence unitary. The diagonal matrices
+    $Q_0^{(L_0)},Q_1^{(L_0)},Z_0^{(L_0)},U_{\mathrm{on}}^{[L_0]}(g)$ pairwise
+    commute, and flipping $b_0\mapsto b_0\oplus x_0$ multiplies the $q$-bit
+    eigenvalue $(-1)^{q b_0}$ of $U_{\mathrm{on}}^{[L_0]}(p,q)$ by
+    $(-1)^{q x_0}$, establishing (\ref{eq:mpug_block_phi_comm}).
+    Factoring the $L_0$-site blocking of $T_{\mathrm{Tof}}$ into its
+    inter-block boundary gates $W_{\mathrm{blk}}^{(L_0)}$ and intra-block gates
+    $T_{\mathrm{int}}^{(L_0)}$ gives
+    $(T_{\mathrm{Tof}})^{[L_0]} = W_{\mathrm{blk}}^{(L_0)}\,(T_{\mathrm{int}}^{(L_0)})^{\otimes N}$
+    on $N$-block rings; since $O_N(W_{\mathrm{blk}}^{(L_0)})$ is a Hermitian
+    unitary involution, multiplying on the left by $O_N(W_{\mathrm{blk}}^{(L_0)})$
+    proves (\ref{eq:mpug_block_toffoli_undo}). Evaluating $E_{\mathrm{blk}}$ on
+    basis vector $\ket{j}$ directly gives the third item.
+\end{proof}
+
+\subsection{Extended symmetry family and two-way phase classification}
+
+\begin{definition}[Isometric MPO-intertwining embedding]
+    \label{def:mpug_mpo_intertwining_embedding}
+    \lean{ControlledZGauging.IsMPOIntertwiningEmbedding}
+    \leanok
+    \discussion{10521}
+    Following \cite[Section~5]{GarreRubio2023MPOSym} and
+    \cite[Section~6.3]{Stephen2024SIMPS}, let $(F_0,\mathrm{fd}_0)$ and
+    $(F,\mathrm{fd})$ be group matrix product operator families of a group $G$
+    on $\C^{d_0}$ and $\C^d$ equipped with fusion reductions. A matrix
+    $E\in M_{d,d_0}(\C)$ is an \emph{MPO-intertwining embedding} of
+    $(F_0,\mathrm{fd}_0)$ into $(F,\mathrm{fd})$ if $E^\dagger E=\Id$,
+    $F$ and $F_0$ have identical bond dimensions $D_g$ for all $g\in G$, the
+    tensors intertwine letterwise on the image of $E$,
+    \begin{align}
+        \sum_{k=0}^{d-1} E_{k,j}\,F_g^{(i,k)}
+         & = \sum_{j'=0}^{d_0-1} E_{i,j'}\,(F_0)_g^{(j',j)}
+        \label{eq:mpug_intertwining_emb_tensor}
+    \end{align}
+    for all $g\in G$, $i\in\Fin{d}$, and $j\in\Fin{d_0}$, and their left fusion
+    reductions coincide, $F^<_{g,h} = (F_0)^<_{g,h}$, under the bond-dimension
+    identification.
+\end{definition}
+
+\begin{lemma}[Transport of normality and $L$-symbols under isometric embeddings]
+    \label{lem:mpug_mpo_intertwining_transport}
+    \lean{ControlledZGauging.isMPOIntertwiningEmbedding_isNormal,
+        ControlledZGauging.isNormal_rotatePhysical_isometry,
+        ControlledZGauging.IsMPOIntertwiningEmbedding.exists_actionData_lSymbol_eq}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_mpo_intertwining_embedding}
+    Let $E\in M_{d,d_0}(\C)$ satisfy $E^\dagger E=\Id$.
+    \begin{enumerate}
+        \item For any normal matrix product tensor $A$ on $\C^{d_0}$, the
+              isometrically embedded tensor $E\cdot A$ on $\C^d$ is normal.
+        \item If $E$ is an MPO-intertwining embedding of $(F_0,\mathrm{fd}_0)$
+              into $(F,\mathrm{fd})$, then for every $g\in G$ normality of
+              $(F_0)_g$ implies normality of $F_g$.
+        \item Under the same embedding, suppose $A$ is a normal matrix product
+              tensor of bond dimension $D>0$ fixed by $F_0$ with action
+              reductions $\mathrm{ad}_0$. Then $E\cdot A$ is fixed by $F$ and
+              admits action reductions $\mathrm{ad}$ against $\mathrm{fd}$
+              whose selected $L$-symbol agrees identically with that of $A$:
+              \begin{align}
+                  L_{E\cdot A}(g,h) & = L_A(g,h)
+                  \label{eq:mpug_intertwining_l_eq}
+              \end{align}
+              for all $g,h\in G$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Because $E^\dagger E=\Id$, multiplying $E\cdot A$ on the left by
+    $E^\dagger$ recovers every letter $A^j = \sum_i \overline{E_{i,j}}(E\cdot A)^i$
+    inside $\wordspn{1}{E\cdot A}$, hence $\wordspn{L}{A}\subseteq\wordspn{L}{E\cdot A}$
+    for every $L\ge 1$, proving normality of $E\cdot A$. Similarly, multiplying
+    (\ref{eq:mpug_intertwining_emb_tensor}) by $\overline{E_{i,i'}}$ and
+    summing over $i$ yields
+    $(F_0)_g^{(i',j)} = \sum_{i,k}\overline{E_{i,i'}}E_{k,j}\,F_g^{(i,k)}\in\wordspn{1}{F_g}$,
+    so $\wordspn{L}{(F_0)_g}\subseteq\wordspn{L}{F_g}$, proving normality of
+    $F_g$.
+    For (\ref{eq:mpug_intertwining_l_eq}), (\ref{eq:mpug_intertwining_emb_tensor})
+    implies letterwise
+    $(F_g\cdot(E\cdot A))^i = \sum_{j'} E_{i,j'}((F_0)_g\cdot A)^{j'}$, so
+    reusing the exact same action reduction matrices $(V_g,W_g)$ of
+    $\mathrm{ad}_0$ gives valid action reductions on $E\cdot A$ (hence
+    $O_N(F_g)\ket{V^{(N)}(E\cdot A)}=\ket{V^{(N)}(E\cdot A)}$). On every word
+    $w$ of length $N$ exceeding the injectivity threshold, expanding
+    $(E\cdot A)^w$ in terms of $A^v$ and using $F^<_{g,h}=(F_0)^<_{g,h}$ yields
+    the same scalar ratio between the two action trees, establishing
+    (\ref{eq:mpug_intertwining_l_eq}).
+\end{proof}
+
+\begin{definition}[Extended common-space $\Z_2\times\Z_2$ symmetry family]
+    \label{def:mpug_extended_combined_family}
+    \lean{ControlledZGauging.extOp,
+        ControlledZGauging.extEdgeData,
+        ControlledZGauging.extFamily,
+        ControlledZGauging.extFusionData}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_blocked_toffoli_split, def:mpug_controlled_z_rational_reductions}
+    Let $E_1,E_2\in M_{m,n}(\C)$ be orthogonal isometries
+    ($E_1^\dagger E_1=E_2^\dagger E_2=\Id_n$, $E_1^\dagger E_2=0$). For any
+    $X\in\MN{n}$ and scalar $c\in\C$, define the subspace extension
+    \begin{align}
+        \Ext_{E_1,E_2}(X,c)
+         & = E_1 X E_1^\dagger + E_2 X E_2^\dagger
+        + c\,(\Id_m - E_1 E_1^\dagger - E_2 E_2^\dagger) \in \MN{m}.
+        \label{eq:mpug_ext_op_def}
+    \end{align}
+    For $n=4^{L_0}$ ($L_0>0$), lifting $(Q_0^{(L_0)},Q_1^{(L_0)},\Phi^{(L_0)})$
+    by $\widetilde{Q}_0 = \Ext_{E_1,E_2}(Q_0^{(L_0)},1)$,
+    $\widetilde{Q}_1 = \Ext_{E_1,E_2}(Q_1^{(L_0)},0)$, and
+    $\widetilde{\Phi} = \Ext_{E_1,E_2}(\Phi^{(L_0)},1)$ defines bond-two
+    commuting-gate edge data on $\C^m$ with tensor $\widetilde{W}$.
+    Given an on-site unitary representation
+    $U\colon\Z_2\times\Z_2\to U(m)$ intertwining $E_1$ and $E_2$ with
+    $U_{\mathrm{on}}^{[L_0]}$ ($U(g)E_a = E_a U_{\mathrm{on}}^{[L_0]}(g)$ for
+    $a\in\{1,2\}$), define the extended $\Z_2\times\Z_2$ matrix product
+    operator family $\widetilde{F}$ on $\C^m$ with the same bond dimensions
+    $D_{(p,q)}=1+q$ as the combined controlled-$Z$ family by setting
+    $\widetilde{F}_{(p,0)} = U(p,0)$ and, for $q=1$ and $l,r\in\{0,1\}$,
+    \begin{align}
+        \bigl(\widetilde{F}_{(p,1)}^{(i,j)}\bigr)_{l,r}
+         & = \Bigl(\widetilde{Z}_0^l\,U(p,1)\,\widetilde{Q}_r\Bigr)_{i,j},
+        \qquad \widetilde{Z}_0 = \Ext_{E_1,E_2}(Z_0^{(L_0)},1).
+        \label{eq:mpug_ext_family_def}
+    \end{align}
+    Equip $\widetilde{F}$ with the same explicit fusion reduction matrices
+    $(F^<_{g,h},F^>_{g,h})$ as the combined controlled-$Z$ family
+    (Definition~\ref{def:mpug_controlled_z_rational_reductions}).
+\end{definition}
+
+\begin{lemma}[Conjugation, intertwining, and normality of the extended family]
+    \label{lem:mpug_extended_combined_family_properties}
+    \lean{ControlledZGauging.extOp_mul_emb,
+        ControlledZGauging.mpo_extFamily_eq_conj,
+        ControlledZGauging.isMPOIntertwiningEmbedding_extFamily,
+        ControlledZGauging.extFamily_isNormalRepresentation}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_extended_combined_family,
+        lem:mpug_blocked_toffoli_relations,
+        lem:mpug_edge_mpu_onsite_normal,
+        lem:mpug_mpo_intertwining_transport}
+    Under the hypotheses of Definition~\ref{def:mpug_extended_combined_family}:
+    \begin{enumerate}
+        \item For every $X\in\MN{4^{L_0}}$ and $c\in\C$,
+              $\Ext_{E_1,E_2}(X,c) E_a = E_a X$ for $a\in\{1,2\}$.
+        \item For every $N\ge 2$ and $g\in\Z_2\times\Z_2$, the periodic
+              operator of $\widetilde{F}_g$ is the conjugation of the on-site
+              action $U(g)^{\otimes N}$ by the extended edge unitary:
+              \begin{align}
+                  O_N(\widetilde{F}_g)
+                   & = O_N(\widetilde{W})\,U(g)^{\otimes N}\,O_N(\widetilde{W})^\dagger.
+                  \label{eq:mpug_ext_family_conj}
+              \end{align}
+        \item For each $a\in\{1,2\}$, the composite isometry
+              $E_a E_{\mathrm{blk}}\in M_{m,2^{L_0}}(\C)$ is an
+              MPO-intertwining embedding of the $L_0$-blocked combined
+              controlled-$Z$ family into $\widetilde{F}$.
+        \item $\widetilde{F}$ is a normal representation of $\Z_2\times\Z_2$ on
+              $\C^m$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Because $E_1,E_2$ are orthogonal isometries, the block isometry
+    $E=[E_1\;E_2]$ satisfies $E^\dagger E=\Id$, giving
+    $\Ext_{E_1,E_2}(X,c)E_a = E_a X$ and showing that
+    $X\mapsto\Ext_{E_1,E_2}(X,c)$ is a $*$-homomorphism when scalars multiply;
+    in particular it lifts all commutation and unitary relations of
+    Lemma~\ref{lem:mpug_blocked_toffoli_relations}(1) to $\widetilde{Q}_0,
+        \widetilde{Q}_1,\widetilde{\Phi},\widetilde{Z}_0,U(g)$.
+    Applying Lemma~\ref{lem:mpug_edge_mpu_onsite_normal}(1) yields
+    (\ref{eq:mpug_ext_family_conj}).
+    For the fusion reductions, the lifted relations yield
+    $F^<_{g,h} (\widetilde{F}_g\star\widetilde{F}_h) F^>_{g,h} = \widetilde{F}_{gh}$
+    and the local compression identity on every pair $(g,h)$ directly from
+    (\ref{eq:mpug_ext_family_def}).
+    For each $a\in\{1,2\}$, combining item~(1) with
+    Lemma~\ref{lem:mpug_blocked_toffoli_relations}(3) verifies the letterwise
+    intertwining condition (\ref{eq:mpug_intertwining_emb_tensor}) for
+    $E_a E_{\mathrm{blk}}$ between the $L_0$-blocked combined family and
+    $\widetilde{F}$ with identical fusion reductions.
+    Finally, normality of each $\widetilde{F}_g$ follows from
+    Lemma~\ref{lem:mpug_mpo_intertwining_transport}(2) applied to
+    $E_1 E_{\mathrm{blk}}$, while the periodic multiplicative law
+    $O_N(\widetilde{F}_g)O_N(\widetilde{F}_h)=O_N(\widetilde{F}_{gh})$ holds
+    for $N\ge 2$ by (\ref{eq:mpug_ext_family_conj}) and for $N=1$ by direct
+    evaluation of the matrix trace of (\ref{eq:mpug_ext_family_def}).
+\end{proof}
+
+\begin{definition}[Pointwise-normal exact-MPS phase equivalence under the combined symmetry]
+    \label{def:mpug_simps_pointwise_phase}
+    \lean{ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_mpo_intertwining_embedding, def:mpug_mpo_pointwise_ground_path}
+    Following \cite[Sections~3.4 and~6.3]{Stephen2024SIMPS},
+    \cite[line~3970]{FrancoRubio2025MPUGauging}, and
+    \cite[Section~5]{GarreRubio2023MPOSym}, two qubit matrix product tensors
+    $A_1,A_2$ lie in the same combined-symmetry pointwise-normal exact-MPS
+    phase if there exist a blocking length $L>0$, an ambient local dimension
+    $d\ge 1$, a normal $\Z_2\times\Z_2$ matrix product operator representation
+    $(F,\mathrm{fd})$ on $\C^d$, two MPO-intertwining embeddings
+    $E_1,E_2\in M_{d,2^L}(\C)$ of the $L$-blocked combined controlled-$Z$
+    family into $(F,\mathrm{fd})$, and a continuous, uniformly gapped
+    $F$-symmetric nearest-neighbour interaction path admitting a pointwise
+    normal bounded-bond MPS ground path
+    (Definition~\ref{def:mpug_mpo_pointwise_ground_path}) whose endpoint unique
+    ground lines ($N\ge 2$) are spanned by $E_1\cdot A_1^{[L]}$ and
+    $E_2\cdot A_2^{[L]}$.
+\end{definition}
+
+\begin{lemma}[Necessity of equal cohomology class across pointwise-normal phases]
+    \label{lem:mpug_simps_pointwise_phase_necessity}
+    \lean{ControlledZGauging.isSameCombinedSymmetryPointwiseMPSPhase_of_direct_blockFin_path,
+        ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase.H2π_eq}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_simps_pointwise_phase,
+        lem:mpug_mpo_intertwining_transport,
+        lem:mpug_l_symbol_blocking,
+        thm:mpug_mpo_pointwise_ground_path_invariance,
+        thm:mpug_simps_relative_l_bridge}
+    \begin{enumerate}
+        \item Any direct $L$-blocked combined-symmetric pointwise-normal
+              exact-MPS ground path ($L>0$) between $A_1^{[L]}$ and $A_2^{[L]}$
+              witnesses that $A_1$ and $A_2$ lie in the same combined-symmetry
+              pointwise-normal exact-MPS phase (taking $E_1=E_2=\Id_{2^L}$).
+        \item If $S_1,S_2$ ($D_1,D_2>0$) are split-index symmetric tensors with
+              factor systems $\omega_1,\omega_2$ and $A_1,A_2$ ($D_{A_1},D_{A_2}>0$)
+              are normal realizations of $\ket{\psi_{\mathrm{SI}}(S_1,N)}$ and
+              $\ket{\psi_{\mathrm{SI}}(S_2,N)}$ that lie in the same
+              combined-symmetry pointwise-normal exact-MPS phase, then
+              $[\omega_1]=[\omega_2]$ in $H^2(\Z_2\times\Z_2,\C^\times)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    The first claim takes $F$ to be the $L$-blocked combined family with
+    $E_1=E_2=\Id_{2^L}$. For the second claim, let $(L,F,\mathrm{fd},E_1,E_2,P,Q)$
+    witness phase equivalence. By Lemma~\ref{lem:mpug_simps_to_mps_state_invariance},
+    $A_1^{[L]}$ and $A_2^{[L]}$ are fixed by the $L$-blocked combined family,
+    hence admit action reductions; Lemma~\ref{lem:mpug_mpo_intertwining_transport}
+    transports normality and exact $L$-symbols to $E_1\cdot A_1^{[L]}$ and
+    $E_2\cdot A_2^{[L]}$ under $(F,\mathrm{fd})$.
+    Theorem~\ref{thm:mpug_mpo_pointwise_ground_path_invariance} then yields
+    $[L_{E_1\cdot A_1^{[L]}}/L_{E_2\cdot A_2^{[L]}}]=0$, which equals
+    $[L_{A_1}/L_{A_2}]$ by (\ref{eq:mpug_intertwining_l_eq}) and
+    Lemma~\ref{lem:mpug_l_symbol_blocking}. Applying
+    Theorem~\ref{thm:mpug_simps_relative_l_bridge}(2) concludes
+    $[\omega_1]=[\omega_2]$.
+\end{proof}
+
+\begin{theorem}[Two-way and binary pointwise-normal phase classification of split-index states]
+    \label{thm:mpug_simps_pointwise_phase_classification}
+    \lean{ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq,
+        ControlledZGauging.simps_isSameCombinedSymmetryPointwiseMPSPhase_iff,
+        ControlledZGauging.simps_binary_phase_classification}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_simps_pointwise_phase,
+        lem:mpug_simps_pointwise_phase_necessity,
+        lem:mpug_edge_mpu_onsite_normal,
+        lem:mpug_edge_conj3_properties,
+        lem:mpug_block_isometry_and_disentangled_rep,
+        lem:mpug_extended_combined_family_properties,
+        cor:uniform_injective_blocking_normal_bnt,
+        thm:spt_exact_phase_unitary_preparation,
+        thm:spt_unitary_factor_alignment,
+        def:spt_common_physical_injective_ground_path}
+    Let $S_1,S_2$ ($D_1,D_2>0$) be split-index symmetric tensors under
+    projective representations $\rho_1,\rho_2$ of $\Z_2\times\Z_2$ with factor
+    systems $\omega_1,\omega_2$, and let $A_1,A_2$ ($D_{A_1},D_{A_2}>0$) be
+    normal matrix product tensors realizing $\ket{\psi_{\mathrm{SI}}(S_1,N)}$
+    and $\ket{\psi_{\mathrm{SI}}(S_2,N)}$ for every $N\ge 1$.
+    \begin{enumerate}
+        \item $A_1$ and $A_2$ lie in the same combined-symmetry
+              pointwise-normal exact-MPS phase
+              (Definition~\ref{def:mpug_simps_pointwise_phase}) if and only if
+              $[\omega_1]=[\omega_2]$ in $H^2(\Z_2\times\Z_2,\C^\times)$.
+        \item In particular, any normal realization $A$ ($D_A>0$) of a
+              split-index symmetric tensor $S$ ($D_S>0$) with factor system
+              $\omega$ lies in the phase of the trivial product state
+              $\ket{0\cdots 0}$ if and only if $[\omega]=0$, lies in the phase
+              of the controlled-$Z$ representative $A_{\mathrm{CZ}}$ if and
+              only if $[\omega]\ne 0$, and belongs to exactly one of these two
+              phases.
+    \end{enumerate}
+    Unrestricted non-MPS interior gapped paths remain outside this path class;
+    see \cite{gap:fbc25_controlled_z_split_index_class_scope}.
+\end{theorem}
+\begin{proof}\leanok
+    Necessity is Lemma~\ref{lem:mpug_simps_pointwise_phase_necessity}(2). For
+    sufficiency, suppose $[\omega_1]=[\omega_2]$. Embed each $A_a$ into $\C^4$
+    by $J$ (preserving normality by
+    Lemma~\ref{lem:mpug_mpo_intertwining_transport}(1)) and apply the Toffoli
+    edge unitary $T_{\mathrm{Tof}}$ via
+    Lemma~\ref{lem:mpug_edge_mpu_onsite_normal}(2) to obtain normal tensors
+    $B_1,B_2$ on $\C^4$ of positive bond dimensions with
+    $\ket{V^{(N)}(B_a)}=\ket{V^{(N)}(T_{\mathrm{Tof}}\cdot(J\cdot A_a))}$.
+    By Corollary~\ref{cor:uniform_injective_blocking_normal_bnt}, choose a
+    common blocking length $L_0>0$ so that $B_1^{[L_0]}$ and $B_2^{[L_0]}$ are
+    both injective. Lemma~\ref{lem:mpug_block_isometry_and_disentangled_rep}(2)
+    equips $B_1^{[L_0]}$ and $B_2^{[L_0]}$ with invertible virtual projective
+    representations of $U_{\mathrm{on}}^{[L_0]}$ in classes $[\omega_1]=[\omega_2]$.
+    Applying Lemma~\ref{thm:spt_exact_phase_unitary_preparation} and
+    Lemma~\ref{thm:spt_unitary_factor_alignment} produces gauge-equivalent
+    injective tensors $P_1,P_2$ with unitary virtual representations sharing
+    the exact same factor system; Definition~\ref{def:spt_common_physical_injective_ground_path}
+    then yields a common on-site unitary representation
+    $U\colon\Z_2\times\Z_2\to U(m)$, orthogonal covariant isometries
+    $E_1,E_2\in M_{m,4^{L_0}}(\C)$, and a continuous uniformly gapped
+    $U$-symmetric two-site interaction path $P(\gamma)$ with exact injective
+    MPS ground path $Q(\gamma)$ joining $E_1\cdot B_1^{[L_0]}$ and
+    $E_2\cdot B_2^{[L_0]}$.
+
+    Lift the blocked boundary Toffoli data across $\ran(E_1)\oplus\ran(E_2)$
+    to obtain the extended edge unitary $\widetilde{W}$ and normal representation
+    $\widetilde{F}$ (Definition~\ref{def:mpug_extended_combined_family},
+    Lemma~\ref{lem:mpug_extended_combined_family_properties}), and conjugate
+    $P(\gamma)$ via three-site blocking
+    $P'(\gamma) = \bigl(P(\gamma)\bigr)^{[3]}_{\widetilde{W}}$
+    (Definition~\ref{def:mpug_edge_conj3}). By
+    Lemma~\ref{lem:mpug_edge_conj3_properties}, $P'(\gamma)$ is Hermitian,
+    norm-bounded by $1$, continuous, uniformly gapped with gap $\delta/3$, and
+    $\widetilde{F}^{[3]}$-symmetric by (\ref{eq:mpug_edge_conj3_ham}) and
+    (\ref{eq:mpug_ext_family_conj}). At every $\gamma\in[0,1]$, applying
+    Lemma~\ref{lem:mpug_edge_mpu_onsite_normal}(2) to the injective ground
+    representative of $Q(\gamma)$ and blocking three sites gives a normal
+    ground-line representative of bond dimension at most $2D_Q$, forming a
+    pointwise normal MPS ground path $Q'$. At the endpoints $\gamma\in\{0,1\}$,
+    Lemma~\ref{lem:mpug_extended_combined_family_properties}(1) and
+    (\ref{eq:mpug_block_toffoli_undo}) show that $O_{3N}(\widetilde{W})$
+    recovers the ground lines of $(E_a E_{\mathrm{blk}})^{[3]}\cdot (A_a^{[L_0]})^{[3]}$
+    up to the canonical $3$-by-$L_0$ coordinate permutation $\Pi_{3,L_0}$, and
+    composing the MPO-intertwining embeddings of
+    Lemma~\ref{lem:mpug_extended_combined_family_properties}(3) with three-site
+    blocking and $\Pi_{3,L_0}$ embeds the $3L_0$-blocked combined family into
+    $\widetilde{F}^{[3]}$, establishing phase equivalence.
+
+    Finally, the trivial split-index tensor $S_0^{a,b}=\delta_{a,0}\delta_{b,0}$
+    has class $0$ and realizes $\ket{0\cdots 0}$, while $S^{a,b}=X^a Z^{ab}$
+    has the unique nonzero class in $H^2(\Z_2\times\Z_2,\C^\times)\simeq\Z_2$
+    and realizes $A_{\mathrm{CZ}}$; applying item~(1) against both
+    representatives proves item~(2).
+\end{proof}

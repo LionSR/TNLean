@@ -370,17 +370,20 @@ For the MPU symmetry-defect gauging paper:
 - `fbc25_controlled_z_split_index_class_scope.tex` (scope restriction, open)
   records that for the controlled-`Z` combined `ℤ₂ × ℤ₂` MPO symmetry the
   formal development proves the general Stephen (`arXiv:2404.15883`, §6.3)
-  split-index-MPS-to-MPO `L`-symbol bridge (`ControlledZSimpsLSymbolBridge.lean`):
-  for any split-index symmetric tensor with projective cocycle $\omega$ and any
-  normal MPS realizing its states, the relative $L$-symbol cohomology class
-  against the product state equals $H^2_\pi(\omega)$, yielding blocking-invariant
-  pointwise-normal bounded-bond Hamiltonian-path obstructions between arbitrary
-  split-index symmetric states with distinct classes (including the controlled-`Z`
-  example against the trivial product state), and proves representation-independent
-  obstructions showing that the combined family is not an on-site symmetry and
-  admits no 1-site-injective, normal, or boundary-closed closed-fusion
-  embedding at any positive blocking length (`ControlledZNotOnSiteObstruction.lean`).
-  Removing the interior exact-MPS ground-state hypothesis altogether remains open.
+  split-index-MPS-to-MPO `L`-symbol bridge (`ControlledZSimpsLSymbolBridge.lean`),
+  the representation-independent non-onsite and closed-fusion obstructions at
+  every positive blocking length (`ControlledZNotOnSiteObstruction.lean`),
+  and the matching converse construction and full two-way and binary
+  pointwise-normal exact-MPS phase classification via Toffoli disentangling
+  and isometric MPO-intertwining embeddings (`ControlledZEdgeMPU.lean`,
+  `ControlledZToffoliDisentangling.lean`, `ControlledZExtendedFamily.lean`,
+  `ControlledZSimpsConversePath.lean`): normal realizations of split-index
+  symmetric tensors lie in the same combined-symmetry pointwise-normal
+  exact-MPS phase if and only if their projective cohomology classes in
+  $H^2(\mathbb{Z}_2 \times \mathbb{Z}_2, \mathbb{C}^\times)$ agree.
+  Removing the interior exact-MPS ground-state hypothesis altogether (and
+  symmetric circuits beyond the locally symmetric bounded-range class)
+  remains open.
 - `fbc25_truncated_symmetry_endpoint_unitarity_scope.tex` (resolved) records
   the initial endpoint-space scope of the all-length truncated-symmetry
   theorem and its resolution in

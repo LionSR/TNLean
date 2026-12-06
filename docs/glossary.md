@@ -4708,3 +4708,17 @@ eqs. (1)--(8)), defined in `TNLean/MPS/Examples/PVBS/PVBSMultiSpecies.lean`.
 |---|---|---|
 | `MPSTensor.IsPVBSExchangePhase η` | Skew-Hermitian unit-modulus species exchange phases: `η i i = 1`, `‖η i j‖ = 1`, and `η j i = star (η i j)` for all species `i, j : Fin n` | `arXiv:1112.4097`, Section II, eq. (1). Used to construct `pvbsMultiLocalMatrix`, `pvbsMultiOpenInteraction`, and `pvbsMultiRingInteraction`. |
 | `MPSTensor.NoDuplicateSpecies σ` | Every nonzero species `1, ..., n` occurs at most once in the chain configuration `σ : Fin N → Fin (n + 1)` | `arXiv:1112.4097`, Section II, eqs. (6)--(8). Supports the exact $2^n$-dimensional open-chain ground space `ker_pvbsMultiOpenInteraction_eq_span` for $N \ge n$. |
+
+## Controlled-$Z$ split-index MPS phase classification
+
+Predicates for isometric MPO-intertwining embeddings and pointwise-normal
+exact-MPS phase equivalence under the combined $\mathbb{Z}_2 \times \mathbb{Z}_2$
+controlled-$Z$ and on-site $Z$-parity symmetry (`arXiv:2404.15883`, §§3.4, 6.3;
+`arXiv:2502.20257`, line 3970; `arXiv:2203.12563v3`, §5), defined in
+`TNLean/MPS/Examples/ControlledZ/ControlledZExtendedFamily.lean` and
+`TNLean/MPS/Examples/ControlledZ/ControlledZSimpsConversePath.lean`.
+
+| Declaration | Mathematical meaning | Source and status |
+|---|---|---|
+| `ControlledZGauging.IsMPOIntertwiningEmbedding F₀ fd₀ F fd E` | Isometric physical embedding `E : Matrix (Fin d) (Fin d₀) ℂ` (`Eᴴ * E = 1`) intertwining two `GroupFamily` representations `(F₀, fd₀)` and `(F, fd)` letterwise on `im E` with shared virtual bond dimensions and identical left fusion reductions `fd.V` | `arXiv:2203.12563v3`, §5; `arXiv:2404.15883`, §6.3. Transports `Kraus.IsNormal`, `FixesMPV`, `ActionData`, and exact `L`-symbols without closed-fusion premises (`isMPOIntertwiningEmbedding_isNormal`, `IsMPOIntertwiningEmbedding.exists_actionData_lSymbol_eq`). |
+| `ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase A₁ A₂` | Equivalence relation between qubit MPS tensors `A₁, A₂`: for some blocking length `L > 0` and normal `ℤ₂ × ℤ₂` MPO representation `(F, fd)` on `Fin d`, two `IsMPOIntertwiningEmbedding`s `E₁, E₂` embed the `L`-blocked `combinedFamily` into `(F, fd)` and a continuous uniformly gapped `F`-symmetric nearest-neighbour interaction path admitting an `MPOPointwiseNormalMPSGroundPath` connects the unique ground lines (`N ≥ 2`) of `rotatePhysical E₁ (tensorBlockFin A₁ L)` and `rotatePhysical E₂ (tensorBlockFin A₂ L)` | `arXiv:2404.15883`, §§3.4, 6.3; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563v3`, §5. Characterized two-way by `[ω₁] = [ω₂]` in `H²(ℤ₂ × ℤ₂, ℂˣ)` (`simps_isSameCombinedSymmetryPointwiseMPSPhase_iff`, `simps_binary_phase_classification`). Scope restriction (interior exact-MPS ground-path hypothesis) recorded in `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`. |
