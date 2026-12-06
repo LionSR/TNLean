@@ -280,27 +280,29 @@ For the MPU index of arXiv:1703.09188:
   Theorem: a blocked tensor is joined through MPU tensors to the tensor built
   from its own standard-form gates, by a path of virtual gauges to canonical
   form II and an interpolation of half factors that keeps the gates fixed.
-- `mpu_symmetry_path_criterion_blocking.tex` (scope restriction, open)
+- `mpu_symmetry_path_criterion_blocking.tex` (false source, resolved)
   records that Lemma `lem:equivalent-symmetry` uses the same `U^(N)` in both
   directions, while its proof through Corollary `coruvSF` yields gates only
   after blocking `2k₀` sites. The reverse direction is formalized for every
   blocking length, including the standard-form chain; the forward direction
-  is formalized after the extra blocking. For general finite-chain symmetries
-  (even continuous, unitary-preserving actions at all positive lengths), the
-  unblocked forward direction is now formally refuted by a bond-eight
-  range-three diagonal path counterexample (`RangeThreeDiagonalPath.lean`,
-  `SymmetryPathCriterionCounterexample.lean`). For complex conjugation, the
-  unblocked forward direction holds when one rank is odd
-  (`ConjugationDeterminantInvariant.lean`), strict Case I/II invariance holds
-  unconditionally for two-site blocks (`ConjugationCaseEquivalence.lean`),
-  the pointwise-standard-form locus realizes all eight even-rank conjugation
-  phases and separates `U₁` from `U₂` iff `d % 4 = 2`, no multiplicative
-  conjugation-invariant paired-qubit MPU invariant extends `det u` or `det v`,
-  real three-layer `U₁ V U₂` circuits still cannot connect `(1, 1)` to
-  `(czGate, czGate)` (brickwork `CZ`) even when interior gates leave `HasTwoSiteStandardForm`
-  (`ConjugationRealCircuitObstruction.lean`), and the general even-rank case
-  reduces precisely to the open unblocked conjugation gate-path question
-  (`ConjugationGatePathDeterminant.lean`).
+  is formalized after the extra blocking, and unblocked when one rank is odd
+  (`ConjugationDeterminantInvariant.lean`). For general finite-chain symmetries
+  the unblocked forward direction is refuted by a bond-eight range-three
+  diagonal path (`RangeThreeDiagonalPath.lean`,
+  `SymmetryPathCriterionCounterexample.lean`). For complex conjugation at even
+  ranks, real commutator paths (`SameMPOSetReduction.lean`,
+  `ConjugationEvenRankCaseISignFlip.lean`, `ConjugationEvenRankCaseIISignFlip.lean`,
+  `ConjugationEvenRankUnrestricted.lean`) flip `(det u, det v) ↦ (-det u, -det v)`
+  in both Case I (bond `ℓ²`, connecting `Id` to brickwork `CZ` at `ℓ = r = 2`)
+  and Case II (bond 16 in the `σ_y` eigenbasis). Unrestricted strict conjugation
+  equivalence at even ranks holds iff the Case I/II branch and `det(u v)` match,
+  giving exactly four phases (two orthogonal, two symplectic) and refuting the
+  printed unrestricted eight-phase count (`ex:all-phases-under-conjugation`),
+  the separate-determinant necessity (`prop:conjsym-strict-equiv`), the
+  unblocked complex-conjugation forward path criterion (`lem:equivalent-symmetry`),
+  and the unrestricted `d = 4k + 2` separation of `(S, 1)` from `(1, S)`
+  (`prop:eqiv-U1-U2-conjugate`), while the pointwise-standard-form locus still
+  realizes all eight phases and separates `U₁` from `U₂` iff `d % 4 = 2`.
 - `mpu_conjugation_symplectic_uniqueness_transpose.tex` (local correction,
   resolved) records that the Case II uniqueness clause of Proposition
   `corconj` prints `v'' = v' (S_rᵀ ⊗ S_ℓᵀ)`, while the Fundamental Theorem gives
