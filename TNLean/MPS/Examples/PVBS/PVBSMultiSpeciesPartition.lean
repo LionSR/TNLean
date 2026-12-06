@@ -40,7 +40,7 @@ local notation "extE" => pvbsMultiExtPhase
 local notation "wt" => pvbsMultiWeight
 local notation "ψOpen" => pvbsMultiOpenGroundState
 
-/-! ### Section 1: Cross phases, tensor-product helpers, and block-splitting identities -/
+/-! ### Section 1: Cross phases, append/snoc vector identities, and block-splitting identities -/
 
 /-- Cross exchange phase factor `∏_{i ∈ A} ∏_{j ∈ B} (if j < i then η j i else 1)` arising when
 splitting a duplicate-free multi-species PVBS configuration across a cut. -/

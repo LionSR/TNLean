@@ -1405,7 +1405,7 @@ dichotomy.
     cross-exchange phase, cut coefficient, and hard-core partition function by
     \begin{align}
         \eta(A,B)
-         & =\prod_{i\in A}\prod_{\substack{j\in B     \\ i>j}}\eta_{ij},
+         & =\prod_{i\in A}\prod_{\substack{j\in B     \\ i>j}}\eta_{ji},
         \label{eq:pvbs_multi_cross_phase}             \\
         c_K(A,B)
          & =\eta(A,B)\prod_{j\in B}q_j^K,
@@ -1476,14 +1476,14 @@ dichotomy.
                    & \le\Bigl(\sum_{x=0}^{L-1}|q_a|^{2x}\Bigr)Z_L(S),
                   \label{eq:pvbs_multi_insert_le}
               \end{align}
-              and whenever $|S|<L$ the right-boundary and left-boundary lower
+              and whenever $n\le L$ the right-boundary and left-boundary lower
               bounds
               \begin{align}
-                  |q_a|^{2(L-1-n)}\,Z_L(S)
-                   & \le Z_L(S\cup\{a\})\qquad(|q_a|\ge1),
-                  \label{eq:pvbs_multi_insert_ge_right}      \\
+                  |q_a|^{2(L-n)}\,Z_L(S)
+                   & \le Z_L(S\cup\{a\})\qquad(|q_a|>1),
+                  \label{eq:pvbs_multi_insert_ge_right}  \\
                   |q_a|^{2n}\,Z_L(S)
-                   & \le Z_L(S\cup\{a\})\qquad(0<|q_a|\le1).
+                   & \le Z_L(S\cup\{a\})\qquad(|q_a|<1).
                   \label{eq:pvbs_multi_insert_ge_left}
               \end{align}
     \end{enumerate}
@@ -1505,11 +1505,13 @@ dichotomy.
     (\ref{eq:pvbs_multi_insert_le}), each configuration supporting $S\cup\{a\}$
     is obtained by placing species $a$ at a vacant site $x\in\{0,\ldots,L-1\}$
     of a configuration supporting $S$, summing over all $x$ gives an upper
-    bound. Conversely, every configuration supporting $S$ has at least one
-    vacant site among the rightmost $|S|+1\le n$ sites (giving
-    (\ref{eq:pvbs_multi_insert_ge_right}) when $|q_a|\ge1$) and among the
-    leftmost $|S|+1\le n$ sites (giving (\ref{eq:pvbs_multi_insert_ge_left})
-    when $0<|q_a|\le1$).
+    bound. Conversely, when $n\le L$ and $a\notin S$, we have $|S|<n\le L$, so
+    every configuration supporting $S$ has a rightmost vacant site $y\ge L-n$
+    (since at most $|S|\le n-1$ occupied sites lie strictly to its right,
+    yielding (\ref{eq:pvbs_multi_insert_ge_right}) for $|q_a|>1$) and a
+    leftmost vacant site $y\le n$ (since at most $|S|\le n$ occupied sites lie
+    strictly to its left, yielding (\ref{eq:pvbs_multi_insert_ge_left}) for
+    $|q_a|<1$).
 \end{proof}
 
 \begin{definition}[Multi-species decay rate and boundary scales]
