@@ -85,10 +85,10 @@
     $T_vJ_v=E_{P,v}$,
     $T_v^\dagger T_v=J_vJ_v^\dagger$,
     $T_vT_v^\dagger=E_{P,v}E_{P,v}^\dagger$.
-    This is a local physical implementation on the derived support of the
-    block. It includes seam-crossing plaquettes, but does not assert a globally
-    tiled renormalization or an alternating tensor field on an odd torus; see
-    \cite{gap:rmp_peps_quantum_double_g_isometry}.
+    This local statement treats a single plaquette, including seam-crossing
+    plaquettes; the global depth-$1$ tiling on every even-period torus is
+    established immediately below, while odd fine periods and non-binary groups
+    remain in \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -100,4 +100,327 @@
     (\ref{eq:peps_kitaev_support_factorization}). The support action and both
     Gram matrices follow by multiplying this factorization and using
     $E_{P,v}^\dagger E_{P,v}=J_v^\dagger J_v=I$.
+\end{proof}
+
+\begin{definition}[Global twisted checkerboard states and depth-$1$ parity disentangler]
+    \label{def:peps_kitaev_global_twisted_tiling}
+    \lean{TNLean.PEPS.kitaevBitShiftRep,
+        TNLean.PEPS.kitaevColorTensor,
+        TNLean.PEPS.kitaevReducedColorTensor,
+        TNLean.PEPS.kitaevBlockSplitEquiv,
+        TNLean.PEPS.kitaevColorSupportIsometryGroup,
+        TNLean.PEPS.kitaevReducedSpinsEquivFin,
+        TNLean.PEPS.kitaevReducedColorFinTensor,
+        TNLean.PEPS.kitaevPeriodicFineTwistedState,
+        TNLean.PEPS.kitaevPeriodicTwistedBlockBoundary,
+        TNLean.PEPS.kitaevPeriodicTwistedBlockedCoeff,
+        TNLean.PEPS.kitaevGlobalPhysicalParity,
+        TNLean.PEPS.kitaevGlobalPhysicalParityMatrix,
+        TNLean.PEPS.kitaevGlobalBlockSplitEquiv,
+        TNLean.PEPS.kitaevGlobalBlockDisentangler,
+        TNLean.PEPS.kitaevZeroAncillaState,
+        TNLean.PEPS.kitaevFineTwistedSectorSpan,
+        TNLean.PEPS.kitaevGlobalAncillaSplitFinEquiv,
+        TNLean.PEPS.kitaevGlobalDisentanglerFin,
+        TNLean.PEPS.kitaevZeroAncillaInclusion,
+        TNLean.PEPS.kitaevFineTwistedSectorProjector,
+        TNLean.PEPS.kitaevCoarseReducedGroundProjector,
+        TNLean.PEPS.kitaevZeroAncillaProjector}
+    \leanok
+    \uses{def:peps_kitaev_physical_support,
+        def:peps_kitaev_periodic_tiling,
+        def:peps_kitaev_periodic_block_contraction,
+        def:peps_torus_g_closure}
+    Let $G=\Z_2$ act on $\C^{\Z_2}$ by the additive-shift representation
+    $(U^{\mathrm{bit}}_g)_{x,y}=\delta_{x,g+y}$, and let $U^{\mathrm{reg}}$
+    be its regular representation. Write $K$ and $K_3$ for the four-spin and
+    three-spin color-difference site tensors indexed by virtual tuples in $G^4$,
+    write $K_3^{(8)}$ for $K_3$ after enumerating $\Z_2^3\simeq\{0,\dots,7\}$,
+    and write $J_G$ for $J=2^{-1/2}K_3^\dagger$ reindexed to $G^4$.
+
+    For integers $w,\ell\ge 1$, let $T_C=\Z_w\times\Z_\ell$ and
+    $T_F=\Z_{2w}\times\Z_{2\ell}$ be the coarse and doubled-period fine tori,
+    connected by the block bijection $T_C\times\{0,1,2,3\}\simeq T_F$ and the
+    regrouping unitary $B$. For each twist pair $(g,h)\in G^2$, define the
+    fine twisted checkerboard PEPS state $\ket{\Psi_{\mathrm{fine}}(g,h)}$ on
+    $\C^{\Z_2^{T_F}}$ by contracting the elementary checkerboard sites with
+    $U^{\mathrm{bit}}_h$ on the fine horizontal seam and $U^{\mathrm{bit}}_g$
+    on the fine vertical seam; define the twisted block contraction
+    $\mathcal{B}(g,h)$ by shifting both fine legs of every seam-crossing
+    boundary pair by $g$ (vertical seam) or $h$ (horizontal seam). Let
+    \begin{align}
+        S_{\mathrm{fine}} & =\operatorname{span}_{\C}
+        \{\ket{\Psi_{\mathrm{fine}}(g,h)}:(g,h)\in G^2\},                   \\
+        U_{\mathrm{par}}  & =B^\dagger\left(\bigotimes_{v\in T_C}R\right)B,
+        \label{eq:peps_kitaev_global_parity}
+    \end{align}
+    be the four-sector span and the ambient depth-$1$ physical parity operator
+    on $\C^{\Z_2^{T_F}}$. Splitting each four-bit block into its three active
+    spins and fourth parity bit yields the linear maps
+    $U_{\mathrm{blk}}\colon\C^{\Z_2^{T_F}}\to\C^{(\Z_2^3\times\Z_2)^{T_C}}$ and
+    $U_{\mathrm{fin}}\colon\C^{\Z_2^{T_F}}\to\C^{\{0,\dots,7\}^{T_C}\times\Z_2^{T_C}}$.
+    Let $\ket{0}^{\otimes w\ell}\in\C^{\Z_2^{T_C}}$ be the all-zero ancilla
+    vector, let $I_0\ket{\varphi}=\ket{\varphi}\otimes\ket{0}^{\otimes w\ell}$
+    be the zero-ancilla inclusion, let $P_0=\ketbra{0}{0}^{\otimes w\ell}$, and
+    set
+    \begin{align}
+        P_{\mathrm{fine}}   & =2^{-(2w\ell+1)}\sum_{(g,h)\in G^2}
+        \ketbra{\Psi_{\mathrm{fine}}(g,h)}{\Psi_{\mathrm{fine}}(g,h)},
+        \label{eq:peps_kitaev_fine_proj}                          \\
+        P_{\mathrm{coarse}} & =2^{-(2w\ell+1)}\sum_{(g,h)\in G^2}
+        \ketbra{\mathcal{M}(K_3^{(8)}\mid g,h)}{\mathcal{M}(K_3^{(8)}\mid g,h)}.
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Twisted-sector global checkerboard blocking]
+    \label{thm:peps_kitaev_global_twisted_blocking}
+    \lean{TNLean.PEPS.kitaevPeriodicFineTwistedState_one_one,
+        TNLean.PEPS.kitaevPeriodicTwistedBlockedCoeff_eq_colorClosure,
+        TNLean.PEPS.kitaevPeriodicFineTwistedState_eq_blocked,
+        TNLean.PEPS.kitaevPeriodicFineTwistedState_eq_colorClosure,
+        TNLean.PEPS.kitaevPeriodicFineTwistedState_eq_quantumDoubleClosure,
+        TNLean.PEPS.kitaevPhysicalBlockingMatrix_mulVec_fineTwistedState}
+    \leanok
+    \uses{def:peps_kitaev_global_twisted_tiling,def:peps_quantum_double_dual}
+    For all integers $w,\ell\ge 1$ and all seam twists $(g,h)\in G^2$, the
+    trivial-twist state $\ket{\Psi_{\mathrm{fine}}(1,1)}$ is the untwisted fine
+    checkerboard contraction, and the regrouping unitary $B$ maps every twisted
+    fine state onto the corresponding coarse color-difference torus closure:
+    \begin{align}
+        B\ket{\Psi_{\mathrm{fine}}(g,h)} & =\ket{\mathcal{M}(K\mid g,h)}.
+        \label{eq:peps_kitaev_twisted_blocking}
+    \end{align}
+    Under the cyclic physical spin reordering $(3,0,1,2)$ within each
+    $2\times 2$ block, $\ket{\Psi_{\mathrm{fine}}(g,h)}$ coincides identically
+    with the dual toric-code quantum-double torus closure at the same twists
+    $(g,h)$ \cite[Section~7.1]{Schuch2010PEPS}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:peps_kitaev_periodic_tiling,
+        thm:peps_kitaev_global_blocking,
+        thm:peps_kitaev_checkerboard_map_identity}
+    Under the doubled-coordinate bijection $T_C\times\{0,1,2,3\}\simeq T_F$ of
+    Lemma~\ref{thm:peps_kitaev_periodic_tiling}, every internal bond of a
+    $2\times 2$ block avoids both fine seams, while the two fine bonds crossing
+    any coarse horizontal (respectively vertical) seam edge both lie on the
+    fine horizontal (respectively vertical) seam and receive the same shift $h$
+    (respectively $g$). Reindexing fine bonds into external crossing pairs and
+    internal block loops and summing the internal variables gives
+    \begin{align}
+        \Psi_{\mathrm{fine}}(g,h)_\sigma=\mathcal{B}(g,h)_{B\sigma}.
+        \label{eq:peps_kitaev_twisted_block}
+    \end{align}
+    Because $(b_1+g)+(b_2+g)=b_1+b_2$ in $\Z_2$, twisting both fine bonds of a
+    seam-crossing pair preserves the equality constraint $b_1=b_2$ imposed by
+    the checkerboard block while shifting the retained coarse color by $g$ (or
+    $h$). Every mismatched boundary pair therefore vanishes in
+    (\ref{eq:peps_kitaev_twisted_block}), and the surviving equal-pair sum is
+    $\mathcal{M}(K\mid g,h)_{B\sigma}$, proving
+    (\ref{eq:peps_kitaev_twisted_blocking}). Applying
+    Lemma~\ref{thm:peps_kitaev_checkerboard_map_identity} at every coarse site
+    gives the dual quantum-double identification.
+\end{proof}
+
+\begin{lemma}[Depth-$1$ parity unitarity and reduced site $G$-isometry]
+    \label{lem:peps_kitaev_global_parity_unitary}
+    \lean{TNLean.PEPS.kitaevColorSupportIsometryGroup_isIsometry,
+        TNLean.PEPS.isGIsometric_kitaevReducedColorTensor,
+        TNLean.PEPS.isGIsometric_kitaevReducedColorFinTensor,
+        TNLean.PEPS.isGInjective_kitaevReducedColorFinTensor,
+        TNLean.PEPS.kitaevGlobalPhysicalParityMatrix_mem_unitaryGroup,
+        TNLean.PEPS.kitaevGlobalPhysicalParityMatrix_eq_conj_piKronecker,
+        TNLean.PEPS.kitaevGlobalBlockDisentangler_isUnitaryBetween,
+        TNLean.PEPS.kitaevGlobalDisentanglerFin_isUnitaryBetween,
+        TNLean.PEPS.kitaevZeroAncillaInclusion_isIsometry}
+    \leanok
+    \uses{def:peps_kitaev_global_twisted_tiling,def:peps_regular_averaging_site}
+    For all integers $w,\ell\ge 1$, the ambient parity operator
+    $U_{\mathrm{par}}$ is unitary on $\C^{\Z_2^{T_F}}$ and satisfies
+    (\ref{eq:peps_kitaev_global_parity}), the maps $U_{\mathrm{blk}}$ and
+    $U_{\mathrm{fin}}$ are unitary between their coordinate spaces, and $I_0$
+    and $J_G$ are isometries. Moreover,
+    \begin{align}
+        J_G K_3=\sqrt{2}\,A_0,
+        \label{eq:peps_kitaev_support_avg}
+    \end{align}
+    where $A_0$ is the regular averaging-projector site tensor for $G=\Z_2$.
+    Consequently, both $K_3$ and $K_3^{(8)}$ are $G$-isometric with local
+    factor $2$ and hence $G$-injective.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:peps_kitaev_physical_support,thm:peps_kitaev_global_physical_blocking}
+    Since $U_{\mathrm{par}}$ is the permutation matrix of the global blockwise
+    parity permutation, it is unitary and equals
+    $B^\dagger(\bigotimes_{v\in T_C}R)B$ on every basis vector; composing with
+    bijective coordinate inclusions makes $U_{\mathrm{blk}}$ and
+    $U_{\mathrm{fin}}$ unitary, while $I_0$ is an injective coordinate
+    inclusion and therefore isometric. For any virtual tuples
+    $\eta,\theta\in G^4$, the color-coordinate bijection of
+    Lemma~\ref{thm:peps_kitaev_physical_support} gives
+    $\sum_s\overline{(K_3)^s_\eta}(K_3)^s_\theta=\sum_{z\in G}\delta_{\eta,z\theta}$,
+    and since $J_G=2^{-1/2}K_3^\dagger$ while
+    $(A_0)^\eta_\theta=\frac{1}{2}\sum_{z\in G}\delta_{\eta,z\theta}$,
+    multiplying yields (\ref{eq:peps_kitaev_support_avg}). Since
+    $J_G^\dagger J_G=I$, every invariant vector $z$ satisfies
+    $J_G\mathcal{P}(K_3)z=\sqrt{2}\,z$, giving injectivity on invariants and
+    $\langle\mathcal{P}(K_3)x,\mathcal{P}(K_3)y\rangle=2\langle x,y\rangle$;
+    reindexing by $\Z_2^3\simeq\{0,\dots,7\}$ transfers $G$-isometry and
+    $G$-injectivity to $K_3^{(8)}$.
+\end{proof}
+
+\begin{theorem}[Global ancilla disentangling, norm scaling, and four-dimensional orthogonality]
+    \label{thm:peps_kitaev_global_ancilla_disentangling}
+    \lean{TNLean.PEPS.kitaevGlobalBlockDisentangler_mulVec_fineTwistedState,
+        TNLean.PEPS.kitaevGlobalBlockDisentangler_mulVec_fineTwistedState_sum,
+        TNLean.PEPS.kitaevGlobalDisentanglerFin_mulVec_fineTwistedState,
+        TNLean.PEPS.piKronecker_kitaevColorSupportIsometryGroup_mulVec_reducedColorClosure,
+        TNLean.PEPS.kitaevPeriodicFineTwistedState_dotProduct_eq_averagingClosure,
+        TNLean.PEPS.kitaevPeriodicFineTwistedState_dotProduct,
+        TNLean.PEPS.norm_kitaevPeriodicFineTwistedState_eq_rpow_mul_averagingClosure,
+        TNLean.PEPS.kitaevPeriodicFineTwistedState_orthogonal,
+        TNLean.PEPS.linearIndependent_kitaevPeriodicFineTwistedState,
+        TNLean.PEPS.finrank_kitaevFineTwistedSectorSpan}
+    \leanok
+    \uses{def:peps_kitaev_global_twisted_tiling,def:peps_regular_averaging_site}
+    Let $w,\ell\ge 1$, and write
+    $\ket{\Psi_{\mathrm{red}}(g,h)}=\ket{\mathcal{M}(K_3\mid g,h)}$ and
+    $\ket{\Psi_\Pi(g,h)}=\ket{\mathcal{M}(A_0\mid g,h)}$. For every
+    $(g,h),(g',h')\in G^2$ and every coefficient family $c\colon G^2\to\C$, the
+    depth-$1$ parity disentangler globally separates $w\ell$ zero-state ancilla
+    qubits:
+    \begin{align}
+        U_{\mathrm{blk}}\ket{\Psi_{\mathrm{fine}}(g,h)}
+         & =\ket{\Psi_{\mathrm{red}}(g,h)}\otimes\ket{0}^{\otimes w\ell},
+        \label{eq:peps_kitaev_disentangle}                                        \\
+        U_{\mathrm{blk}}\left(\sum_{(g,h)\in G^2}c_{g,h}\ket{\Psi_{\mathrm{fine}}(g,h)}\right)
+         & =\left(\sum_{(g,h)\in G^2}c_{g,h}\ket{\Psi_{\mathrm{red}}(g,h)}\right)
+        \otimes\ket{0}^{\otimes w\ell},
+        \label{eq:peps_kitaev_disentangle_sum}                                    \\
+        U_{\mathrm{fin}}\ket{\Psi_{\mathrm{fine}}(g,h)}
+         & =I_0\ket{\mathcal{M}(K_3^{(8)}\mid g,h)}.
+        \label{eq:peps_kitaev_disentangle_fin}
+    \end{align}
+    Applying $J_G^{\otimes w\ell}$ to the active space yields
+    \begin{align}
+        J_G^{\otimes w\ell}\ket{\Psi_{\mathrm{red}}(g,h)}
+         & =2^{w\ell/2}\ket{\Psi_\Pi(g,h)},
+        \label{eq:peps_kitaev_support_scale}                 \\
+        \braket{\Psi_{\mathrm{fine}}(g,h)}{\Psi_{\mathrm{fine}}(g',h')}
+         & =2^{w\ell}\braket{\Psi_\Pi(g,h)}{\Psi_\Pi(g',h')}
+        =2^{2w\ell+1}\delta_{(g,h),(g',h')},
+        \label{eq:peps_kitaev_fine_overlap}                  \\
+        \|\ket{\Psi_{\mathrm{fine}}(g,h)}\|_2
+         & =2^{w\ell/2}\|\ket{\Psi_\Pi(g,h)}\|_2.
+        \label{eq:peps_kitaev_norm_scale}
+    \end{align}
+    In particular, the four fine twisted states
+    $\{\ket{\Psi_{\mathrm{fine}}(g,h)}:(g,h)\in G^2\}$ are pairwise orthogonal
+    and linearly independent over $\C$, and $\dim_{\C}S_{\mathrm{fine}}=4$
+    for all $w,\ell\ge 1$ \cite[Theorem~5.9 and Section~7.1]{Schuch2010PEPS}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:peps_kitaev_global_twisted_blocking,
+        lem:peps_kitaev_global_parity_unitary,
+        thm:peps_torus_physical_map_contraction,
+        thm:peps_regular_torus_closure_overlap}
+    By Theorem~\ref{thm:peps_kitaev_global_twisted_blocking} and
+    Lemma~\ref{lem:peps_kitaev_global_parity_unitary}, applying
+    $R^{\otimes w\ell}$ to
+    $B\ket{\Psi_{\mathrm{fine}}(g,h)}=\ket{\mathcal{M}(K\mid g,h)}$ and
+    commuting the sitewise physical map through the torus contraction via
+    Lemma~\ref{thm:peps_torus_physical_map_contraction} yields
+    $R^{\otimes w\ell}\ket{\mathcal{M}(K\mid g,h)}=E_P^{\otimes w\ell}\ket{\Psi_{\mathrm{red}}(g,h)}$
+    from $RK=E_PK_3$. Reordering each four-bit block into active and ancilla
+    coordinates gives (\ref{eq:peps_kitaev_disentangle}),
+    (\ref{eq:peps_kitaev_disentangle_sum}) by linearity, and
+    (\ref{eq:peps_kitaev_disentangle_fin}) by composing with
+    $\Z_2^3\simeq\{0,\dots,7\}$. Similarly, commuting $J_G^{\otimes w\ell}$
+    through the coarse contraction using (\ref{eq:peps_kitaev_support_avg})
+    yields (\ref{eq:peps_kitaev_support_scale}). Unitarity of
+    $U_{\mathrm{blk}}$ and isometry of $J_G^{\otimes w\ell}$ preserve inner
+    products, giving the first equality of (\ref{eq:peps_kitaev_fine_overlap});
+    taking square roots gives (\ref{eq:peps_kitaev_norm_scale}). Applying
+    Lemma~\ref{thm:peps_regular_torus_closure_overlap} to $K_3$ (with $c=2$,
+    $|G|=2$, and $N=w\ell$) evaluates the overlap to
+    $2^{w\ell}\cdot 2^{w\ell}\cdot 2\delta_{(g,h),(g',h')}=2^{2w\ell+1}\delta_{(g,h),(g',h')}$,
+    whence orthogonality, linear independence, and
+    $\dim_{\C}S_{\mathrm{fine}}=|G|^2=4$.
+\end{proof}
+
+\begin{theorem}[Parent ground-space and projector conjugation]
+    \label{thm:peps_kitaev_global_parent_ground_space_conjugation}
+    \lean{TNLean.PEPS.kitaevFineTwistedSectorProjector_props,
+        TNLean.PEPS.kitaevGlobalDisentanglerFin_conj_fineTwistedSectorProjector,
+        TNLean.PEPS.map_kitaevGlobalDisentanglerFin_fineTwistedSectorSpan_eq_parentKernel_tensor_zero,
+        TNLean.PEPS.kitaevCoarseReducedGroundProjector_props_of_parentKernel,
+        TNLean.PEPS.kitaevGlobalDisentanglerFin_conj_groundProjector_of_parentKernel,
+        TNLean.PEPS.map_kitaevGlobalDisentanglerFin_fineTwistedSectorSpan_eq_projectorParentKernel_tensor_zero}
+    \leanok
+    \uses{def:peps_kitaev_global_twisted_tiling,def:peps_torus_labelled_plaquette_cut}
+    For all integers $w,\ell\ge 1$, $P_{\mathrm{fine}}$ is the orthogonal
+    projector onto $S_{\mathrm{fine}}$ and satisfies
+    \begin{align}
+        U_{\mathrm{fin}}P_{\mathrm{fine}}U_{\mathrm{fin}}^\dagger
+        =P_{\mathrm{coarse}}\otimes\ketbra{0}{0}^{\otimes w\ell}.
+        \label{eq:peps_kitaev_proj_conj}
+    \end{align}
+    Assume now that $w,\ell\ge 2$, and let $H_{\mathrm{coarse}}$ be any
+    complete positive four-spin labelled plaquette parent Hamiltonian for
+    $K_3^{(8)}$ on the $w\times\ell$ coarse torus (in particular, the canonical
+    plaquette projector parent Hamiltonian). Then $P_{\mathrm{coarse}}$ is the
+    unique orthogonal projector onto $\ker H_{\mathrm{coarse}}$, the depth-$1$
+    parity disentangler maps $S_{\mathrm{fine}}$ isometrically onto
+    $(\ker H_{\mathrm{coarse}})\otimes\C\ket{0}^{\otimes w\ell}$:
+    \begin{align}
+        U_{\mathrm{fin}}(S_{\mathrm{fine}})
+        =I_0(\ker H_{\mathrm{coarse}})
+        =(\ker H_{\mathrm{coarse}})\otimes\C\ket{0}^{\otimes w\ell},
+        \label{eq:peps_kitaev_kernel_conj}
+    \end{align}
+    and for any orthogonal projectors $Q_{\mathrm{fine}}$ onto
+    $S_{\mathrm{fine}}$ and $Q_{\mathrm{coarse}}$ onto $\ker H_{\mathrm{coarse}}$,
+    \begin{align}
+        U_{\mathrm{fin}}Q_{\mathrm{fine}}U_{\mathrm{fin}}^\dagger
+        =Q_{\mathrm{coarse}}\otimes\ketbra{0}{0}^{\otimes w\ell},
+        \label{eq:peps_kitaev_uncond_proj_conj}
+    \end{align}
+    with $U_{\mathrm{par}}Q_{\mathrm{fine}}U_{\mathrm{par}}^\dagger$ equal to
+    the coordinate reindexing of
+    $Q_{\mathrm{coarse}}\otimes\ketbra{0}{0}^{\otimes w\ell}$ to the fine spin
+    space \cite[Theorems~5.7, 5.9, and Section~7.1]{Schuch2010PEPS}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:peps_kitaev_global_ancilla_disentangling,
+        thm:peps_torus_labelled_parent_ground_space,
+        cor:peps_torus_labelled_projector_and_closure_iff}
+    By (\ref{eq:peps_kitaev_fine_overlap}), the four fine twisted states are
+    pairwise orthogonal with common squared norm $2^{2w\ell+1}$, so
+    $P_{\mathrm{fine}}$ is Hermitian, idempotent, and has range
+    $S_{\mathrm{fine}}$. Applying (\ref{eq:peps_kitaev_disentangle_fin}) to
+    every rank-one summand in (\ref{eq:peps_kitaev_fine_proj}) gives
+    $U_{\mathrm{fin}}P_{\mathrm{fine}}U_{\mathrm{fin}}^\dagger
+        =I_0 P_{\mathrm{coarse}} I_0^\dagger
+        =P_{\mathrm{coarse}}\otimes\ketbra{0}{0}^{\otimes w\ell}$, proving
+    (\ref{eq:peps_kitaev_proj_conj}). For $w,\ell\ge 2$, $K_3^{(8)}$ is
+    $G$-injective by Lemma~\ref{lem:peps_kitaev_global_parity_unitary} and
+    $G=\Z_2$ is abelian, so
+    Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} identifies
+    $\ker H_{\mathrm{coarse}}$ with the span of
+    $\{\ket{\mathcal{M}(K_3^{(8)}\mid g,h)}:(g,h)\in G^2\}$. Applying
+    (\ref{eq:peps_kitaev_disentangle_fin}) to the spanning generators yields
+    (\ref{eq:peps_kitaev_kernel_conj}) (and its specialization to the canonical
+    plaquette projector parent Hamiltonian via
+    Corollary~\ref{cor:peps_torus_labelled_projector_and_closure_iff}). Since
+    $U_{\mathrm{fin}}$ and $I_0$ preserve inner products, the four coarse
+    generators also have Gram matrix $2^{2w\ell+1}I$, so $P_{\mathrm{coarse}}$
+    is the unique orthogonal projector onto $\ker H_{\mathrm{coarse}}$. By
+    uniqueness of orthogonal projectors with prescribed range,
+    $Q_{\mathrm{fine}}=P_{\mathrm{fine}}$ and
+    $Q_{\mathrm{coarse}}=P_{\mathrm{coarse}}$, yielding
+    (\ref{eq:peps_kitaev_uncond_proj_conj}) and the ambient conjugation
+    identity for $U_{\mathrm{par}}$.
 \end{proof}
