@@ -24,12 +24,29 @@ Corollary~\ref{cor:mpo_mixed_multi_block_bns_weak_hopf} upgrade the dual
 boundary algebras of these active mixed-path realizations from the minimal
 integral normalization to the full Böhm--Nill--Szlachányi $C^*$-weak-Hopf
 algebra axioms, including strict non-unitality
-$\Delta_H(1_H)\neq 1_H\otimes 1_H$. This removes the simultaneous one-site
-spanning restriction recorded in~\cite{gap:glm23_mixed_weak_hopf_realization},
-following the finite-length spanning framework
-of~\cite[lines~317--345]{Cirac2016MPDO_arXiv}, the pre-bialgebra duality
-of~\cite{Molnar2022MPOAlgebrasI}, and the mixed interpolation
-of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
+$\Delta_H(1_H)\neq 1_H\otimes 1_H$. For arbitrary multi-block ($s\ge 1$)
+joint-space realizations of
+Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization},
+Definition~\ref{def:mpo_joint_word_isometry},
+Lemma~\ref{lem:mpo_joint_one_site_sector_isometry}, and
+Theorem~\ref{thm:mpo_joint_bns_weak_hopf} establish the same multi-block
+Böhm--Nill--Szlachányi axioms, eliminate the spanning-length blocked-word
+hypothesis by an inductive reduction to one-site ($L=1$) sector isometry, and
+characterize the first and second antipode axioms as exact equivalences with
+blocked-word sector row- and column-isometry.
+Theorem~\ref{thm:mpo_joint_bns_weak_hopf_bond_dim_one} discharges all
+Böhm--Nill--Szlachányi axioms unconditionally for arbitrary $s\ge 1$ in the
+bond-dimension-one permutation regime, while
+Theorem~\ref{thm:mpo_joint_bns_trace_obstruction} derives the sharp
+multiplicity-sum trace identities obstructing the unweighted
+conjugate-transpose antipode $S(X)=\sigma(X)^\dagger$ on non-invertible
+unequal-dimension module categories. This removes the simultaneous one-site
+spanning restriction recorded in~\cite{gap:glm23_mixed_weak_hopf_realization}
+and delineates the multi-block weak-Hopf boundary recorded
+in~\cite{gap:glm23_block_injective_mixed_path}, following the finite-length
+spanning framework of~\cite[lines~317--345]{Cirac2016MPDO_arXiv}, the
+pre-bialgebra duality of~\cite{Molnar2022MPOAlgebrasI}, and the mixed
+interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 
 \begin{lemma}[Generalized word counit and boundary star involution from finite-length spanning]
     \label{lem:mpo_word_counit_prebialgebra}
@@ -863,4 +880,404 @@ of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     projectors, and word-level boundary star action as in
     Theorem~\ref{thm:mpo_mixed_active_bns_weak_hopf}, so the same proof yields
     every claim.
+\end{proof}
+
+\begin{definition}[Blocked-word sector isometries on the multi-block joint physical space]
+    \label{def:mpo_joint_word_isometry}
+    \leanok
+    \discussion{10762}
+    \lean{MPSTensor.MPOSymmetry.IsJointWordRowIsometry,
+        MPSTensor.MPOSymmetry.IsJointWordColIsometry}
+    \uses{def:mpo_joint_mixed_fusion_data,def:mpo_mixed_bns_weak_hopf_predicates}
+    Let $L>0$, let $P_0,P_1$ be blockwise matrices in
+    $\bigoplus_{a=0}^{r-1}M_{\chi_a}(\C)$, and let
+    $\{T_a^{(u,v)}\}_{a=0}^{r-1}$ be a word-indexed family of
+    $\chi_a\times\chi_a$ complex matrices over the four-summand joint physical
+    alphabet
+    $\mathcal H_{\mathrm{joint}}=\C^{d_0}\oplus\bigl(\bigoplus_x\C^{D^0_x}\otimes\C^{D^1_x}\bigr)
+        \oplus\bigl(\bigoplus_x\C^{D^1_x}\otimes\C^{D^0_x}\bigr)\oplus\C^{d_1}$
+    of Definition~\ref{def:mpo_joint_mixed_fusion_data}. The family satisfies
+    \emph{joint blocked-word sector row-isometry} or \emph{joint blocked-word
+        sector column-isometry} at length $L$ if, respectively,
+    \begin{align}
+        \sum_{w}T_a^{(u,w)}(T_a^{(v,w)})^\dagger  & =\begin{cases}
+                                                         (P_{\mathrm{side}_L(u_0)})_a, & u=v\text{ and }u\text{ is joint-chain compatible}, \\
+                                                         0,                            & \text{otherwise},
+                                                     \end{cases}
+        \label{eq:mpo_joint_word_row_isometry}                                                                                                                                       \\
+        \sum_{w}(T_a^{(w,u)})^\dagger T_a^{(w,v)} & =\begin{cases}
+                                                         (P_{\mathrm{side}_R(u_{L-1})})_a, & u=v\text{ and }u\text{ is joint-chain compatible}, \\
+                                                         0,                                & \text{otherwise},
+                                                     \end{cases}
+        \label{eq:mpo_joint_word_col_isometry}
+    \end{align}
+    for every label $a\in\Fin{r}$ and all length-$L$ joint configurations
+    $u,v$.
+\end{definition}
+
+\begin{lemma}[One-site sector compatibility and inductive reduction to one-site isometry]
+    \label{lem:mpo_joint_one_site_sector_isometry}
+    \leanok
+    \discussion{10762}
+    \lean{MPSTensor.MPOSymmetry.jointMixedMPO_mul_mixedSectorProj,
+        MPSTensor.MPOSymmetry.mixedSectorProj_mul_jointMixedMPO,
+        MPSTensor.MPOSymmetry.isJointWordRowIsometry_blockOp_of_oneSite,
+        MPSTensor.MPOSymmetry.isJointWordColIsometry_blockOp_of_oneSite}
+    \uses{def:mpo_joint_word_isometry,lem:mpo_joint_mixed_mpo,def:mpo_joint_mixed_fusion_data}
+    Let $P_0,P_1$ be the endpoint sector projectors of
+    Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates}(4) for bond
+    dimensions $\chi_0,\chi_1:\Fin{r}\to\N$.
+    \begin{enumerate}
+        \item For every common multi-block operator $T^{\mathrm{joint}}_a$ of
+              Lemma~\ref{lem:mpo_joint_mixed_mpo}, every single-site physical
+              pair $(i,j)$ on $\mathcal H_{\mathrm{joint}}$, and every side
+              $b\in\{0,1\}$,
+              \begin{align}
+                  (T^{\mathrm{joint}}_a)^{i,j}(P_b)_a & =\delta_{\mathrm{side}_R(i),\,b}\,(T^{\mathrm{joint}}_a)^{i,j},
+                  \label{eq:mpo_joint_mul_sector_proj}                                                                  \\
+                  (P_b)_a(T^{\mathrm{joint}}_a)^{i,j} & =\delta_{\mathrm{side}_L(j),\,b}\,(T^{\mathrm{joint}}_a)^{i,j}.
+                  \label{eq:mpo_joint_sector_proj_mul}
+              \end{align}
+        \item Let $\{T_a\}_{a=0}^{r-1}$ be any operator family on
+              $\mathcal H_{\mathrm{joint}}$ satisfying
+              (\ref{eq:mpo_joint_mul_sector_proj}) and one-site sector
+              row-isometry
+              \begin{align}
+                  \sum_k T_a^{i,k}(T_a^{j,k})^\dagger & =\delta_{i,j}\,(P_{\mathrm{side}_L(i)})_a
+                  \label{eq:mpo_joint_one_site_row_iso}
+              \end{align}
+              for all $a,i,j$. Then the blocked family $\{T_a^{[L]}\}$
+              satisfies joint blocked-word sector
+              row-isometry~(\ref{eq:mpo_joint_word_row_isometry}) for every
+              length $L>0$.
+        \item Symmetrically, if $\{T_a\}_{a=0}^{r-1}$ satisfies
+              (\ref{eq:mpo_joint_sector_proj_mul}) and one-site sector
+              column-isometry
+              \begin{align}
+                  \sum_k (T_a^{k,i})^\dagger T_a^{k,j} & =\delta_{i,j}\,(P_{\mathrm{side}_R(i)})_a
+                  \label{eq:mpo_joint_one_site_col_iso}
+              \end{align}
+              for all $a,i,j$, then $\{T_a^{[L]}\}$ satisfies joint
+              blocked-word sector
+              column-isometry~(\ref{eq:mpo_joint_word_col_isometry}) for every
+              length $L>0$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_joint_word_isometry,lem:mpo_joint_mixed_mpo}
+    Part~(1) follows directly from the block-diagonal and off-diagonal
+    $(2\times 2)$-block support of $T^{\mathrm{joint}}_a$ across the four
+    summands of $\mathcal H_{\mathrm{joint}}$: each physical basis element $p$
+    has its rows supported on side $\mathrm{side}_L(p)$ and its columns
+    supported on side $\mathrm{side}_R(p)$.
+
+    For~(2), induct on $L\ge 1$. At $L=1$, every length-$1$ configuration is
+    vacuously joint-chain compatible, so
+    (\ref{eq:mpo_joint_one_site_row_iso}) is verbatim
+    (\ref{eq:mpo_joint_word_row_isometry}). For the step $L\to L+1$, split each
+    word $w=(w_0,w')$ into its first site and length-$L$ tail and expand
+    $T_a^{[L+1],(u,w)}=T_a^{u_0,w_0}T_a^{[L],(u',w')}$. Summing first over $w'$
+    by the induction hypothesis produces
+    $\delta_{u',v'}\mathbf{1}_{\mathrm{compat}(u')}
+        \sum_{w_0}T_a^{u_0,w_0}(P_{\mathrm{side}_L(u_1)})_a(T_a^{v_0,w_0})^\dagger$.
+    Applying (\ref{eq:mpo_joint_mul_sector_proj}) forces
+    $\mathrm{side}_R(u_0)=\mathrm{side}_L(u_1)$, which together with
+    $\mathrm{compat}(u')$ is exactly $\mathrm{compat}(u)$, and then summing
+    over $w_0$ via (\ref{eq:mpo_joint_one_site_row_iso}) yields
+    $\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}(P_{\mathrm{side}_L(u_0)})_a$.
+    Part~(3) is proved symmetrically by splitting at the last site using
+    (\ref{eq:mpo_joint_sector_proj_mul}) and
+    (\ref{eq:mpo_joint_one_site_col_iso}).
+\end{proof}
+
+\begin{theorem}[Multi-block Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms and antipode characterization]
+    \label{thm:mpo_joint_bns_weak_hopf}
+    \leanok
+    \discussion{10762}
+    \lean{MPSTensor.MPOSymmetry.JointMixedFusionData.weakUnit_comul,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.comul_one_ne_tmul,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.cstar_positivity,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.weakCounit_mul_of_completeFusion,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.weakCounit_mul_of_fusionDim_eq,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_and_integral_unconditional,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_star_involutive,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_mul_of_coproductStar,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_star_involutive_and_mul,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.first_second_antipode_iff_wordIsometry,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.thirdAntipode_of_isJointWordColIsometry,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.dualGauge_unitaryBondGauge,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_oneSiteIsometry}
+    \uses{def:mpo_joint_mixed_fusion_data,thm:mpo_joint_unital_weak_hopf_realization,def:mpo_mixed_bns_weak_hopf_predicates,def:mpo_joint_word_isometry,lem:mpo_joint_one_site_sector_isometry,lem:mpo_dual_weak_hopf_axioms,lem:mpo_dual_antipode_duality}
+    Let a multi-block joint fusion datum of
+    Definition~\ref{def:mpo_joint_mixed_fusion_data} be given for arbitrary
+    $s\ge 1$ blocks, $r\ge 1$ labels, and arbitrary physical alphabets
+    $\C^{d_0},\C^{d_1}$, with spanning length $L_*>0$, dual boundary algebra
+    $H=B^*$, pulling-through map $T$, and integral $\Omega$ from
+    Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization}.
+    \begin{enumerate}
+        \item \emph{Unconditional axioms:} $H$ satisfies both weak-unit
+              comultiplication laws
+              (\ref{eq:mpo_mb_bns_weak_unit_left})--(\ref{eq:mpo_mb_bns_weak_unit_right}),
+              strict non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$,
+              $C^*$-positivity ($f^*f=0\implies f=0$), coalgebra
+              anti-homomorphism, $\varepsilon_H\circ T=\varepsilon_H$,
+              $T(1_H)=1_H$, $(*\circ T)^2=\id_H$, cocommutativity of $\Omega$,
+              and both integral convolution laws
+              $m_H((\id_H\otimes T)\Delta_H(\Omega))=1_H$ and
+              $m_H((T\otimes\id_H)\Delta_H(\Omega))=1_H$.
+        \item \emph{Weak-counit multiplicativity:} If the endpoint fusion maps
+              are complete (in particular whenever
+              $\sum_c N_{ab}^c\chi_p(c)=\chi_p(a)\chi_p(b)$ for $p\in\{0,1\}$),
+              then $H$ satisfies both weak-counit multiplication laws
+              (\ref{eq:mpo_mb_bns_weak_counit_left})--(\ref{eq:mpo_mb_bns_weak_counit_right}).
+        \item \emph{Antipode involutivity, $*$-commutation, and algebra
+                  anti-homomorphism:} Unitary bond gauges
+              $U_a^\dagger U_a=\Id$ satisfying
+              $(T^{\mathrm{joint}}_a)^\dagger=U_a T^{\mathrm{joint}}_{\bar a}U_a^\dagger$
+              (in particular whenever the dual-pair gauges satisfy
+              $H_p^{(a)}=(G_p^{(a)})^\dagger$ and $|c_a|=1$) yield $T^2=\id_H$
+              and $T(f^*)=T(f)^*$. Whenever the boundary coproduct commutes
+              with blockwise conjugate transpose,
+              $\Delta_B(X^\dagger)=\Delta_B(X)^\dagger$ (in particular under
+              isometric endpoint fusion
+              $V_{p,ab}^{c,\mu}=(W_{p,ab}^{c,\mu})^\dagger$), $T$ is an
+              algebra anti-homomorphism.
+        \item \emph{Exact antipode-isometry characterization:} Under complete
+              endpoint fusion, the first antipode
+              axiom~(\ref{eq:mpo_mb_bns_antipode_1}) holds if and only if
+              $\{(T^{\mathrm{joint}}_a)^{[L_*]}\}$ satisfies joint blocked-word
+              sector row-isometry~(\ref{eq:mpo_joint_word_row_isometry}) at
+              $L_*$, and the second antipode
+              axiom~(\ref{eq:mpo_mb_bns_antipode_2}) holds if and only if
+              $\{(T^{\mathrm{joint}}_a)^{[L_*]}\}$ satisfies joint blocked-word
+              sector column-isometry~(\ref{eq:mpo_joint_word_col_isometry}) at
+              $L_*$. Moreover, column-isometry~(\ref{eq:mpo_joint_word_col_isometry})
+              alone implies the third antipode
+              axiom~(\ref{eq:mpo_mb_bns_antipode_3}).
+        \item \emph{Full $C^*$-weak-Hopf axioms from blocked or one-site
+                  isometry:} Combining complete isometric endpoint fusion,
+              unitary bond gauges, and either blocked-word sector
+              isometry~(\ref{eq:mpo_joint_word_row_isometry})--(\ref{eq:mpo_joint_word_col_isometry})
+              at $L_*$ or purely one-site sector
+              isometry~(\ref{eq:mpo_joint_one_site_row_iso})--(\ref{eq:mpo_joint_one_site_col_iso})
+              establishes all Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms
+              of Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates}(3)
+              for $(H,T,\Omega)$~\cite{gap:glm23_block_injective_mixed_path,gap:glm23_mixed_weak_hopf_realization}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_joint_unital_weak_hopf_realization,lem:mpo_joint_one_site_sector_isometry,lem:mpo_dual_weak_hopf_axioms,lem:mpo_dual_antipode_duality}
+    By Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization}, the blocked
+    word operators on the unit label $e_0$ are the rank-one matrix units
+    $E_{\mathrm{side}_L(u_0),\mathrm{side}_R(u_{L_*-1})}$ for compatible
+    diagonal configurations $u=v$ and zero otherwise, and the length-$L_*$ word
+    tuples span $B$. Parts~(1)--(3) and the third antipode identity in~(4)
+    therefore follow by the same dual pre-bialgebra reductions as in
+    Theorem~\ref{thm:mpo_mixed_active_bns_weak_hopf}, noting in~(3) that
+    $T(fg)=T(g)T(f)$ requires only $\Delta_B(X^\dagger)=\Delta_B(X)^\dagger$
+    (which holds automatically under isometric endpoint fusion).
+
+    For the exact equivalences in~(4), complete endpoint fusion gives
+    $\Delta_B(1_B)=P_0\otimes P_0+P_1\otimes P_1$. Dualizing via
+    Lemma~\ref{lem:mpo_dual_antipode_duality}, the first antipode axiom holds
+    if and only if $m_B\circ(\id_B\otimes S)\circ\Delta_B$ agrees on every
+    spanning word letter $T^{(u,v)}$ with the dual target counit
+    $\varepsilon_t^*$, which evaluates on $T^{(u,v)}$ to
+    $\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}P_{\mathrm{side}_L(u_0)}$; on
+    each block $a$, $(m_B\circ(\id_B\otimes S)\circ\Delta_B)(T^{(u,v)})_a
+        =\sum_w (T^{\mathrm{joint}}_a)^{[L_*],(u,w)}
+        ((T^{\mathrm{joint}}_a)^{[L_*],(v,w)})^\dagger$, yielding the exact
+    biconditional with~(\ref{eq:mpo_joint_word_row_isometry}). The second
+    antipode biconditional with~(\ref{eq:mpo_joint_word_col_isometry}) is
+    dual. Part~(5) combines (1)--(4), with the one-site reduction supplied
+    directly by Lemma~\ref{lem:mpo_joint_one_site_sector_isometry}.
+\end{proof}
+
+\begin{theorem}[Unconditional multi-block realization in the bond-dimension-one permutation regime]
+    \label{thm:mpo_joint_bns_weak_hopf_bond_dim_one}
+    \leanok
+    \discussion{10762}
+    \lean{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_N_eq_one_of_bondDim_one,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.coproduct_conjTranspose_of_bondDim_one,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.exists_unitaryBondGauge_of_bondDim_one,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.oneSiteIsometry_of_bondDim_one,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one}
+    \uses{thm:mpo_joint_bns_weak_hopf,lem:mpo_joint_one_site_sector_isometry,def:mpo_joint_mixed_fusion_data,def:glm_boundary_action_l_matrix}
+    Let a multi-block joint fusion datum of
+    Definition~\ref{def:mpo_joint_mixed_fusion_data} with arbitrary $s\ge 1$
+    blocks and $r\ge 1$ labels satisfy:
+    \begin{itemize}
+        \item unit virtual bond dimensions $\chi_0(a)=\chi_1(a)=1$ for all
+              $a\in\Fin{r}$;
+        \item unitary (one-site row-isometric) endpoint operators
+              $\sum_k T_{p,a}^{i,k}(T_{p,a}^{j,k})^\dagger=\delta_{i,j}\Id_1$
+              for $p\in\{0,1\}$ and all $a,i,j$;
+        \item isometric endpoint action maps
+              $V^A_{p,a;x,y,\mu}=(W^A_{p,a;x,y,\mu})^\dagger$ for $p\in\{0,1\}$
+              and all $a,x,y,\mu$;
+        \item permutation action multiplicities
+              $\sum_x M_{a,x,y}=1$ and $\sum_y M_{a,x,y}=1$ for all $a,x,y$.
+    \end{itemize}
+    Then:
+    \begin{enumerate}
+        \item Fusion is group-like: $\sum_{c=0}^{r-1}N_{ab}^c=1$ for all
+              $a,b\in\Fin{r}$, and endpoint fusion is automatically complete.
+        \item Cross-endpoint equality of the raw action $L$-matrices
+              ($L_0=L_1$) forces the mixed boundary coproduct to commute with
+              conjugate transpose, $\Delta_B(X^\dagger)=\Delta_B(X)^\dagger$,
+              without assuming isometric endpoint fusion maps.
+        \item There exist unitary dual bond gauges $U_a^\dagger U_a=\Id_2$
+              satisfying
+              $(T^{\mathrm{joint}}_a)^\dagger=U_a T^{\mathrm{joint}}_{\bar a}U_a^\dagger$
+              for all $a\in\Fin{r}$.
+        \item The common operator family $\{T^{\mathrm{joint}}_a\}$ satisfies
+              both one-site sector
+              row-isometry~(\ref{eq:mpo_joint_one_site_row_iso}) and one-site
+              sector column-isometry~(\ref{eq:mpo_joint_one_site_col_iso}).
+        \item All Böhm--Nill--Szlachányi $C^*$-weak-Hopf algebra axioms of
+              Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates}(3) hold
+              unconditionally for
+              $(H,T,\Omega)$~\cite{gap:glm23_block_injective_mixed_path,gap:glm23_mixed_weak_hopf_realization}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_joint_bns_weak_hopf,lem:mpo_joint_one_site_sector_isometry,def:glm_boundary_action_l_matrix}
+    For~(1), left-invertibility of the fusion analysis matrix
+    $A_{ab}S_{ab}=\Id$ on the $1$-dimensional bond space
+    $\C^{\chi_0(a)\chi_0(b)}=\C$ forces $\sum_c N_{ab}^c\le 1$, while
+    unitarity of the $d_0\times d_0$ slices of $T_{0,a}$ and $T_{0,b}$ implies
+    that their product cannot vanish, forcing $\sum_c N_{ab}^c\ge 1$. On the
+    unique channel $c_0$ with $N_{ab}^{c_0}=1$, the $1\times 1$ retract
+    identity $v_p w_p=1$ gives $w_p v_p=1$, establishing complete endpoint
+    fusion.
+
+    Each permutation $x\mapsto\pi_a(x)$ defined by $M_{a,x,\pi_a(x)}=1$
+    satisfies $D^p_{\pi_a(x)}\le D^p_x$ by left-invertibility of
+    $V^A_{p,a;x,\pi_a(x),0}$, so summing over $x\in\Fin{s}$ forces
+    $D^p_{\pi_a(x)}=D^p_x$ and hence unitarity
+    $W^A_{p,a;x,\pi_a(x),0}V^A_{p,a;x,\pi_a(x),0}=\Id_{D^p_x}$ on every active
+    action map. For~(2), using unitarity of the sequential and fusion-then-action
+    maps in the cross-pairing identity for the action $L$-matrix gives
+    $|w_p|^2=|L_{p,ab;x_0 y}|^2$ for $p\in\{0,1\}$; since $L_0=L_1$, we get
+    $|w_0|^2=|w_1|^2$ and therefore $w_0 v_1=\overline{w_1 v_0}$ on the unique
+    fusion channel $c_0$, which makes the $2\times 2$ block coproduct
+    commute with conjugate transpose.
+
+    For~(3), comparing the squared Frobenius norm of the $(0,1)$ cross block
+    of $(T^{\mathrm{joint}}_a)^\dagger=G_a T^{\mathrm{joint}}_{\bar a}H_a$
+    against $D^0_y D^1_y=D^0_{x_0}D^1_{x_0}$ forces the relative cross-sector
+    gauge scalar $\lambda_a=G_{0,a}c_a^{-1}H_{1,a}$ to satisfy
+    $|\lambda_a|^2=1$, so the diagonal matrix
+    $U_a=\mathrm{diag}(\lambda_a,1)$ is unitary and intertwines
+    $(T^{\mathrm{joint}}_a)^\dagger$ with $T^{\mathrm{joint}}_{\bar a}$.
+    Part~(4) evaluates the one-site row and column sums of
+    $T^{\mathrm{joint}}_a$ across all four physical summands using endpoint
+    unitarity, biorthogonality, $V^A=(W^A)^\dagger$, $W^A V^A=\Id$, and the
+    permutation multiplicity sums. Part~(5) assembles (1)--(4) with
+    Lemma~\ref{lem:mpo_joint_one_site_sector_isometry} and
+    Theorem~\ref{thm:mpo_joint_bns_weak_hopf}.
+\end{proof}
+
+\begin{theorem}[Multiplicity-sum trace identities and unweighted-antipode obstruction]
+    \label{thm:mpo_joint_bns_trace_obstruction}
+    \leanok
+    \discussion{10762}
+    \lean{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordRowIsometry,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_mul_D₁_eq_of_isJointWordColIsometry,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordColIsometry,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim}
+    \uses{thm:mpo_joint_bns_weak_hopf,def:mpo_joint_word_isometry,lem:mpo_joint_one_site_sector_isometry}
+    Let a multi-block joint fusion datum of
+    Definition~\ref{def:mpo_joint_mixed_fusion_data} be given with spanning
+    length $L_*>0$, fix a label $a\in\Fin{r}$, and assume isometric action maps
+    $V^A_{p,a;x,y,\mu}=(W^A_{p,a;x,y,\mu})^\dagger$ for $p\in\{0,1\}$ and all
+    $x,y,\mu$.
+    \begin{enumerate}
+        \item If $T_{1,a}$ is one-site row-isometric and
+              $\{(T^{\mathrm{joint}}_c)^{[L_*]}\}$ satisfies joint blocked-word
+              sector row-isometry~(\ref{eq:mpo_joint_word_row_isometry}), then
+              \begin{align}
+                  \sum_{x=0}^{s-1}M_{a,x,y} & =\chi_0(a)
+                  \qquad\text{for all }y\in\Fin{s}.
+                  \label{eq:mpo_joint_trace_row_obstruction}
+              \end{align}
+        \item If $T_{0,a}$ is one-site column-isometric and
+              $\{(T^{\mathrm{joint}}_c)^{[L_*]}\}$ satisfies joint blocked-word
+              sector column-isometry~(\ref{eq:mpo_joint_word_col_isometry}),
+              then $M_{a,x,y}>0\implies D^0_y=D^0_x$ and
+              \begin{align}
+                  \sum_{y=0}^{s-1}M_{a,x,y}D^1_y & =\chi_1(a)D^1_x
+                  \qquad\text{for all }x\in\Fin{s}.
+                  \label{eq:mpo_joint_trace_col_weighted}
+              \end{align}
+              If in addition $T_{1,a}$ is one-site column-isometric, then
+              $M_{a,x,y}>0\implies D^1_y=D^1_x$ as well, forcing
+              \begin{align}
+                  \sum_{y=0}^{s-1}M_{a,x,y} & =\chi_1(a)
+                  \qquad\text{for all }x\in\Fin{s}.
+                  \label{eq:mpo_joint_trace_col_obstruction}
+              \end{align}
+        \item Consequently, under complete endpoint fusion, isometric action
+              maps for label $a$, and the corresponding one-site endpoint
+              isometry hypothesis on $T_{1,a}$ (respectively on both $T_{0,a}$
+              and $T_{1,a}$), any violation
+              $\sum_x M_{a,x,y}\neq\chi_0(a)$ (respectively
+              $\sum_y M_{a,x,y}\neq\chi_1(a)$) provably refutes the
+              Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms for the
+              unweighted conjugate-transpose antipode
+              $S(X)=\sigma(X)^\dagger$~\cite{gap:glm23_block_injective_mixed_path,gap:glm23_mixed_weak_hopf_realization}.
+              In particular, on the regular module category of
+              $\mathrm{Rep}(S_3)$ ($s=3$), the two-dimensional irreducible
+              representation $\sigma$ has $\sum_x M(\sigma,x,0)=1\neq 2=\chi(\sigma)$,
+              so the unweighted antipode cannot satisfy the weak-Hopf antipode
+              axioms there.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_joint_bns_weak_hopf,lem:mpo_joint_one_site_sector_isometry}
+    For~(1), evaluate blocked-word sector
+    row-isometry~(\ref{eq:mpo_joint_word_row_isometry}) on the length-$L_*$
+    compatible word starting at a single $(0,1)$-sector basis element
+    $(y,0,0)$ and padded on the right by $L_*-1$ copies of a fixed
+    $(1,1)$-sector basis element. Iterating one-site row-isometry of $T_{1,a}$
+    together with (\ref{eq:mpo_joint_mul_sector_proj}) collapses the
+    length-$L_*$ sum to the one-site identity
+    $\sum_{w_0}(T^{\mathrm{joint}}_a)^{(y,0,0),w_0}
+        ((T^{\mathrm{joint}}_a)^{(y,0,0),w_0})^\dagger=(P_0)_a$.
+    Taking the trace of both sides and simplifying the cross-sector sum via
+    biorthogonality and $V^A_{p,a}=(W^A_{p,a})^\dagger$ yields
+    $\sum_{x}M_{a,x,y}=\tr((P_0)_a)=\chi_0(a)$.
+
+    For~(2), evaluate blocked-word sector
+    column-isometry~(\ref{eq:mpo_joint_word_col_isometry}) on length-$L_*$
+    compatible words padded on the left by $L_*-1$ copies of a fixed
+    $(0,0)$-sector basis element and ending in $(0,1)$-sector basis elements
+    $(x,k,l)$ and $(x,k,l')$. Collapsing the prefix via one-site
+    column-isometry of $T_{0,a}$ and (\ref{eq:mpo_joint_sector_proj_mul})
+    yields the one-site $(0,1)$ column-isometry identity; summing this
+    identity over $k\in\Fin{D^0_x}$ produces the matrix identity
+    \begin{align}
+        \sum_{y=0}^{s-1}D^0_y\sum_{\mu=0}^{M_{a,x,y}-1}
+        W^A_{1,a;x,y,\mu}\,V^A_{1,a;x,y,\mu}
+         & =D^0_x\,\Id_{\chi_1(a)D^1_x}.
+        \label{eq:mpo_joint_col_matrix_id}
+    \end{align}
+    Multiplying (\ref{eq:mpo_joint_col_matrix_id}) on the left by
+    $V^A_{1,a;x,y_0,\mu_0}$ and on the right by $W^A_{1,a;x,y_0,\mu_0}$ uses
+    biorthogonality to give $D^0_{y_0}\Id_{D^1_{y_0}}=D^0_x\Id_{D^1_{y_0}}$,
+    whence $D^0_{y_0}=D^0_x$ whenever $M_{a,x,y_0}>0$. Taking the trace of
+    (\ref{eq:mpo_joint_col_matrix_id}) via
+    $\tr(W^A_{1,a;x,y,\mu}V^A_{1,a;x,y,\mu})=\tr(V^A_{1,a;x,y,\mu}W^A_{1,a;x,y,\mu})=D^1_y$
+    then gives $\sum_y M_{a,x,y}D^1_y=\chi_1(a)D^1_x$. When $T_{1,a}$ is also
+    one-site column-isometric, the symmetric argument on the $(1,0)$ sector
+    shows $M_{a,x,y}>0\implies D^1_y=D^1_x$, and canceling $D^1_x>0$ yields
+    (\ref{eq:mpo_joint_trace_col_obstruction}). Part~(3) follows immediately
+    by combining~(1) and~(2) with the forward implications of
+    Theorem~\ref{thm:mpo_joint_bns_weak_hopf}(4).
 \end{proof}

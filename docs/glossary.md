@@ -3602,11 +3602,41 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_total`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_label`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_completedParent`, and
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_completedParent_gap`.
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_completedParent`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_completedParent_gap`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_oneSiteIsometry`, and
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one`.
 - **Caveat:** requires dual-block gauge / unit-channel `actionLMatrix` alignment;
   unrestricted adjoint-closure-free commutation remains open
   (`docs/paper-gaps/glm23_block_injective_mixed_path.tex`).
+
+### `MPSTensor.MPOSymmetry.IsJointWordRowIsometry` and `IsJointWordColIsometry`
+
+- **Declarations:** `MPSTensor.MPOSymmetry.IsJointWordRowIsometry` and
+  `MPSTensor.MPOSymmetry.IsJointWordColIsometry` (`: Prop`).
+- **Defined in:**
+  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfAxioms.lean`.
+- **Meaning:** Sector-resolved row- and column-isometry conditions for a joint
+  mixed-path MPO over compatible physical words: for each bond label and
+  compatible sector endpoint, the word-summed Kraus maps `∑_u O_a(u) O_a(u)†`
+  and `∑_u O_a(u)† O_a(u)` act as the identity on the compatible virtual sector.
+- **Source:** GLM23, arXiv:2203.12563v3, Section 5 and Appendix B (`#10762`);
+  blueprint `def:mpo_joint_word_isometry`,
+  `lem:mpo_joint_one_site_sector_isometry`, and
+  `thm:mpo_joint_bns_weak_hopf`.
+- **Sanctioned bridges:**
+  `MPSTensor.MPOSymmetry.isJointWordRowIsometry_blockOp_of_oneSite`,
+  `MPSTensor.MPOSymmetry.isJointWordColIsometry_blockOp_of_oneSite`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.first_second_antipode_iff_wordIsometry`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.thirdAntipode_of_isJointWordColIsometry`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim`,
+  and `MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim`.
+- **Caveat:** Under complete endpoint fusion, these predicates are equivalent to
+  the first and second BNS antipode axioms for the unweighted antipode
+  `S(X) = (σ X)†`; multiplicity-vs-bond-dimension trace identities show that
+  unweighted `S(X) = (σ X)†` is obstructed on non-uniform multiplicity actions
+  such as the regular `Rep(S₃)` module (`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
 
 ### `SingleBlockLSymbolGaugeEquiv`, `LocallyRigidSingleBlockLSymbols`, and `IsSameFusionMPOPointwiseExactMPSPhase`
 

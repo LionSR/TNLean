@@ -509,6 +509,107 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                         \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakCounit_mul_of_completeFusion},
                         and
                         \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakHopfAxioms}.}
+              \item \emph{Multi-block ($s\ge 1$) B\"ohm--Nill--Szlach\'anyi
+                        axioms, one-site reduction, bond-dimension-one
+                        realization, and trace obstruction.} The same
+                    B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf upgrade extends
+                    to the arbitrary multi-block ($s\ge 1$) joint-space
+                    realization on $\mathcal H_{\mathrm{joint}}$ of
+                    \path{glm23_block_injective_mixed_path.tex}. Three
+                    structural refinements sharpen the antipode boundary:
+                    \begin{itemize}
+                        \item \emph{Inductive one-site reduction:} Because
+                              every common operator $T^{\mathrm{joint}}_a$
+                              satisfies
+                              $(T^{\mathrm{joint}}_a)^{i,j}(P_b)_a=\delta_{\mathrm{side}_R(i),b}(T^{\mathrm{joint}}_a)^{i,j}$
+                              and
+                              $(P_b)_a(T^{\mathrm{joint}}_a)^{i,j}=\delta_{\mathrm{side}_L(j),b}(T^{\mathrm{joint}}_a)^{i,j}$,
+                              one-site ($L=1$) sector row- and column-isometry
+                              inductively imply blocked-word sector row- and
+                              column-isometry at every length $L>0$,
+                              eliminating the opaque spanning-length
+                              $L_*$ hypothesis.
+                        \item \emph{Unconditional bond-dimension-one
+                                  permutation realization:} For arbitrary
+                              $s\ge 1$ blocks with $\chi_0(a)=\chi_1(a)=1$,
+                              unitary endpoint operators, isometric action
+                              maps $V^A=(W^A)^\dagger$, and permutation
+                              multiplicities
+                              $\sum_x M_{a,x,y}=1=\sum_y M_{a,x,y}$, group-like
+                              fusion $\sum_c N_{ab}^c=1$, $*$-compatibility of
+                              the mixed coproduct (from $L_0=L_1$, without
+                              assuming isometric fusion), unitary dual bond
+                              gauges, and one-site sector row- and
+                              column-isometry all follow automatically,
+                              discharging all fifteen
+                              B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf
+                              axioms unconditionally.
+                        \item \emph{Exact antipode characterization and
+                                  multiplicity-sum trace obstruction:} Under
+                              complete endpoint fusion, the first and second
+                              B\"ohm--Nill--Szlach\'anyi antipode axioms for
+                              $S(X)=\sigma(X)^\dagger$ are \emph{equivalent}
+                              to joint blocked-word sector row- and
+                              column-isometry at $L_*$. Whenever the action
+                              maps for label $a$ are isometric
+                              ($V^A=(W^A)^\dagger$) and $T_{1,a}$ is one-site
+                              row-isometric (respectively $T_{0,a}$ and
+                              $T_{1,a}$ are one-site column-isometric), these
+                              axioms force the trace identities
+                              \begin{align}
+                                  \sum_{x=0}^{s-1} M_{a,x,y} & =\chi_0(a)\quad(\forall y), &
+                                  \sum_{y=0}^{s-1} M_{a,x,y} & =\chi_1(a)\quad(\forall x).
+                                  \label{eq:mixed_wha_trace_obstruction}
+                              \end{align}
+                              (Using only one-site column-isometry of
+                              $T_{0,a}$ already yields
+                              $M_{a,x,y}>0\implies D^0_y=D^0_x$ and
+                              $\sum_y M_{a,x,y}D^1_y=\chi_1(a)D^1_x$.)
+                              Consequently, on non-invertible
+                              unequal-dimension module categories such as
+                              $\mathrm{Rep}(S_3)$ acting on its regular module
+                              ($s=3$), where
+                              $\sum_x M(\sigma,x,0)=1\neq 2=\chi(\sigma)$, the
+                              unweighted conjugate-transpose antipode
+                              $S(X)=\sigma(X)^\dagger$ provably cannot satisfy
+                              the B\"ohm--Nill--Szlach\'anyi weak-Hopf
+                              axioms.\footnote{Formalized across
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfAxioms}
+                                  (\leanid{MPSTensor.MPOSymmetry.IsJointWordRowIsometry},
+                                  \leanid{MPSTensor.MPOSymmetry.IsJointWordColIsometry},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakUnit_comul},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.comul_one_ne_tmul},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.cstar_positivity},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakCounit_mul_of_completeFusion},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakCounit_mul_of_fusionDim_eq},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_and_integral_unconditional},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_star_involutive},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_mul_of_coproductStar},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_star_involutive_and_mul},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.first_second_antipode_iff_wordIsometry},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.thirdAntipode_of_isJointWordColIsometry},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.dualGauge_unitaryBondGauge},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms}),
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfOneSite}
+                                  (\leanid{MPSTensor.MPOSymmetry.jointMixedMPO_mul_mixedSectorProj},
+                                  \leanid{MPSTensor.MPOSymmetry.mixedSectorProj_mul_jointMixedMPO},
+                                  \leanid{MPSTensor.MPOSymmetry.isJointWordRowIsometry_blockOp_of_oneSite},
+                                  \leanid{MPSTensor.MPOSymmetry.isJointWordColIsometry_blockOp_of_oneSite},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_oneSiteIsometry}),
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfInvertible}
+                                  (\leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_N_eq_one_of_bondDim_one},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.coproduct_conjTranspose_of_bondDim_one},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.exists_unitaryBondGauge_of_bondDim_one},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.oneSiteIsometry_of_bondDim_one},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one}),
+                                  and
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfObstruction}
+                                  (\leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordRowIsometry},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_mul_D₁_eq_of_isJointWordColIsometry},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordColIsometry},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim}).}
+                    \end{itemize}
           \end{enumerate}
 \end{enumerate}
 
@@ -517,7 +618,9 @@ The unital enlarged-space realization remains impossible whenever $d_0+d_1>0$
 (Section~2), whereas the nonunital enlarged-space realization on
 $\mathbb C^{a+d_0+d_1}$, the arbitrary-multiplicity ($m(a)>0$, $m(e_0)=1$)
 active-space realization from fusion data, and its upgrade to the
-B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf algebra axioms are now formalized
+B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf algebra axioms (including the
+arbitrary multi-block $s\ge 1$ joint-space realization, one-site reduction,
+and unconditional bond-dimension-one permutation regime) are now formalized
 in Section~\ref{sec:multiplicity_and_nonunital}. Three restrictions remain
 beyond them:
 \begin{enumerate}
@@ -546,20 +649,26 @@ beyond them:
           $m\ge 2$; see
           \href{https://sirui-lu.com/TNLean/paper-gaps/glm23_mixed_operator_one_site_injectivity.pdf}
           {One-Site Injectivity of the Mixed-Path Common Operator}.
-    \item \emph{Hypotheses for weak-counit multiplicativity and full antipode
-              axioms.} While both weak-unit comultiplication laws, strict
+    \item \emph{Weighted antipode beyond the bond-dimension-one permutation
+              regime.} While both weak-unit comultiplication laws, strict
           non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$, $C^*$-positivity
-          ($f^*f=0\implies f=0$), coalgebra
-          anti-homomorphism, $T(1_H)=1_H$, $(*\circ T)^2=\mathrm{id}_H$, and
-          both integral convolution identities hold unconditionally on the
-          active mixed-path realizations, upgrading to the full
-          B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms additionally
-          assumes complete endpoint fusion (for weak-counit multiplicativity),
-          unitary bond gauges and isometric endpoint fusion (for involutivity,
-          $*$-commutation, and algebra anti-homomorphism), and blocked-word
-          sector row- and column-isometry
-          (\ref{eq:mixed_wha_word_row_iso})--(\ref{eq:mixed_wha_word_col_iso})
-          at the spanning length $L>0$ (for the three antipode axioms).
+          ($f^*f=0\implies f=0$), coalgebra anti-homomorphism, $T(1_H)=1_H$,
+          $(*\circ T)^2=\mathrm{id}_H$, and both integral convolution
+          identities hold unconditionally on both active and multi-block
+          joint-space realizations, and all fifteen B\"ohm--Nill--Szlach\'anyi
+          $C^*$-weak-Hopf axioms hold unconditionally for arbitrary $s\ge 1$
+          in the bond-dimension-one permutation regime
+          ($\chi_0=\chi_1=1$), the general multi-block realization with the
+          unweighted antipode $S(X)=\sigma(X)^\dagger$ requires complete
+          isometric endpoint fusion, unitary bond gauges, and one-site
+          ($L=1$) sector row- and column-isometry. Moreover, the trace
+          obstruction~(\ref{eq:mixed_wha_trace_obstruction}) proves that the
+          unweighted antipode $S(X)=\sigma(X)^\dagger$ cannot satisfy the
+          first and second weak-Hopf antipode axioms on non-invertible
+          unequal-dimension module categories (such as $\mathrm{Rep}(S_3)$ on
+          its regular module $s=3$); handling those categories requires a
+          nontrivially weighted antipode beyond the unweighted
+          conjugate-transpose construction.
 \end{enumerate}
 This note does not assert a counterexample to the source's
 phase-classification theorem.

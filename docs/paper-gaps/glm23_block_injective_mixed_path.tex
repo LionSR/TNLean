@@ -402,6 +402,78 @@ at $m\ge 2$.\footnote{%
     \leanid{MPSTensor.MPOSymmetry.exists_multTwo_matching_actionLMatrix_not_blockSliceAdjointM_smul},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockGramAdjoint}.}
 
+For the unblocked multi-block ($s\ge 1$) weak-Hopf realization directly on
+$\mathcal H_{\mathrm{joint}}$, the dual boundary algebra $(H,T,\Omega)$ now
+upgrades to the full B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf algebra
+axioms. Both weak-unit comultiplication laws, strict non-unitality
+$\Delta_H(1_H)\neq 1_H\otimes 1_H$, $C^*$-positivity, coalgebra
+anti-homomorphism, $\varepsilon_H\circ T=\varepsilon_H$, $T(1_H)=1_H$,
+$(*\circ T)^2=\mathrm{id}_H$, cocommutativity of $\Omega$, and both integral
+convolution identities hold unconditionally. Complete endpoint fusion yields
+both weak-counit multiplication laws; unitary bond gauges and
+$*$-compatibility of the boundary coproduct (in particular isometric endpoint
+fusion) yield $T^2=\mathrm{id}_H$, $T(f^*)=T(f)^*$, and $T(fg)=T(g)T(f)$; and
+under complete endpoint fusion, the first and second weak-Hopf antipode axioms
+are \emph{equivalent} to joint blocked-word sector row- and column-isometry at
+the spanning length $L_*$, while blocked-word column-isometry alone gives the
+third antipode axiom. By induction on the chain length $L>0$, purely one-site
+($L=1$) sector row- and column-isometry of $T^{\mathrm{joint}}_a$ imply
+blocked-word sector row- and column-isometry at every $L>0$, eliminating the
+spanning-length hypothesis. In the bond-dimension-one permutation regime
+($\chi_0(a)=\chi_1(a)=1$, unitary endpoint operators, isometric action maps
+$V^A=(W^A)^\dagger$, and $\sum_x M_{a,x,y}=1=\sum_y M_{a,x,y}$), all fifteen
+B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms hold unconditionally for
+arbitrary $s\ge 1$ blocks (with group-like fusion $\sum_c N_{ab}^c=1$,
+coproduct $*$-compatibility deduced from $L_0=L_1$, unitary dual bond gauges,
+and one-site sector isometry all proved automatically). Conversely, whenever
+the action maps for label $a$ are isometric ($V^A=(W^A)^\dagger$) and
+$T_{1,a}$ is one-site row-isometric (respectively $T_{0,a}$ and $T_{1,a}$ are
+one-site column-isometric), joint blocked-word row-isometry (respectively
+column-isometry) forces the multiplicity-sum trace constraints
+$\sum_x M_{a,x,y}=\chi_0(a)$ for all $y$ (respectively
+$M_{a,x,y}>0\implies D^0_y=D^0_x$, $\sum_y M_{a,x,y}D^1_y=\chi_1(a)D^1_x$,
+and with $T_{1,a}$ column-isometry also $\sum_y M_{a,x,y}=\chi_1(a)$ for all
+$x$). On non-invertible unequal-dimension module categories such as
+$\mathrm{Rep}(S_3)$ on its regular module ($s=3$, where
+$\sum_x M(\sigma,x,0)=1\neq 2=\chi(\sigma)$), this refutes the
+B\"ohm--Nill--Szlach\'anyi weak-Hopf axioms for the unweighted
+conjugate-transpose antipode $S(X)=\sigma(X)^\dagger$.\footnote{Formalized in
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfAxioms}
+    (\leanid{MPSTensor.MPOSymmetry.IsJointWordRowIsometry},
+    \leanid{MPSTensor.MPOSymmetry.IsJointWordColIsometry},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakUnit_comul},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.comul_one_ne_tmul},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.cstar_positivity},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakCounit_mul_of_completeFusion},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakCounit_mul_of_fusionDim_eq},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_and_integral_unconditional},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_star_involutive},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_mul_of_coproductStar},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_star_involutive_and_mul},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.first_second_antipode_iff_wordIsometry},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.thirdAntipode_of_isJointWordColIsometry},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.dualGauge_unitaryBondGauge},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms}),
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfOneSite}
+    (\leanid{MPSTensor.MPOSymmetry.jointMixedMPO_mul_mixedSectorProj},
+    \leanid{MPSTensor.MPOSymmetry.mixedSectorProj_mul_jointMixedMPO},
+    \leanid{MPSTensor.MPOSymmetry.isJointWordRowIsometry_blockOp_of_oneSite},
+    \leanid{MPSTensor.MPOSymmetry.isJointWordColIsometry_blockOp_of_oneSite},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_oneSiteIsometry}),
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfInvertible}
+    (\leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_N_eq_one_of_bondDim_one},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.coproduct_conjTranspose_of_bondDim_one},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.exists_unitaryBondGauge_of_bondDim_one},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.oneSiteIsometry_of_bondDim_one},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one}),
+    and
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfObstruction}
+    (\leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordRowIsometry},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_mul_D₁_eq_of_isJointWordColIsometry},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordColIsometry},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim}).}
+
 The one-site injectivity of the operators $T_a$ on the enlarged space is
 false already for one block, by the counterexample of
 \path{glm23_mixed_operator_one_site_injectivity.tex}. The source gives
@@ -431,13 +503,18 @@ commutation obstruction without adjoint closure
           parent Hamiltonian on $[0,1]$ and all $N\ge2$ are formalized in
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/BlockMixedEndpointGap}.
     \item \emph{Partially resolved (scoped commutation, unblocked unital and
-              enlarged nonunital weak-Hopf completion, and multiplicity-$m\ge 2$
+              enlarged nonunital weak-Hopf completion, multi-block
+              B\"ohm--Nill--Szlach\'anyi axioms, and multiplicity-$m\ge 2$
               Gram characterization):} periodic commutation under union
           adjoint closure or explicit dual-block gauge data, constructive
           derivation of dual-block gauge data from unit-channel action
           $L$-matrices with shared left-invertible multiplicity Gram matrices
           (plus the sharp $m=2$ necessity witness), unblocked unital weak-Hopf
-          realization directly on $\mathcal H_{\mathrm{joint}}$, nonunital
+          realization directly on $\mathcal H_{\mathrm{joint}}$, multi-block
+          B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms with inductive
+          one-site reduction, unconditional bond-dimension-one permutation
+          realization, and sharp multiplicity-sum trace obstruction against
+          the unweighted antipode $S(X)=\sigma(X)^\dagger$, nonunital
           enlarged-space weak-Hopf realization along arbitrary physical
           isometries (including zero-padded spectator spaces and
           polar-to-original ambient spaces recovering $h(\gamma)$ verbatim,
@@ -449,12 +526,18 @@ commutation obstruction without adjoint closure
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockSliceAdjoint},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockGramAdjoint},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfAxioms},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfOneSite},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfInvertible},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfObstruction},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf},
           and
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf}.
           Relaxing the non-scalar physical Gram, non-proportional multiplicity
-          Gram, normality, and separation premises, and treating non-unitary
-          symmetries without adjoint closure
+          Gram, normality, and separation premises, constructing a weighted
+          antipode for non-invertible unequal-dimension module categories
+          beyond the unweighted $S(X)=\sigma(X)^\dagger$ trace obstruction,
+          and treating non-unitary symmetries without adjoint closure
           (\path{glm23_mixed_path_parent_commutation.tex}), remain open.
     \item \emph{Resolved (arbitrary alphabets, polar compression, ground
               space, and closed-interval gap):} joint polar compression for

@@ -1054,8 +1054,16 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   including unconditional weak-unit comultiplication, strict non-unitality
   `Δ(1) ≠ 1 ⊗ 1`, weak-counit multiplication under complete endpoint fusion or
   fusion-dimension equality, and the third antipode axiom from blocked-word
-  column-isometry), and proves the same axioms on the canonical pair-groupoid
-  witness alongside sharp counterexamples. Non-scalar endpoint physical Gram
+  column-isometry), proves the same axioms on the canonical pair-groupoid
+  witness alongside sharp counterexamples, and extends all 15 BNS `C*`-weak-Hopf
+  axioms to multi-block (`s ≥ 1`) arbitrary-alphabet `JointMixedFusionData`
+  (`JointMixedWeakHopfAxioms.lean`), with inductive reduction from blocked
+  `spanLength` to one-site (`L = 1`) sector isometry (`JointMixedWeakHopfOneSite.lean`),
+  unconditional realization for bond-dimension-1 permutation actions
+  (`JointMixedWeakHopfInvertible.lean`), and exact antipode-vs-word-isometry
+  characterization plus trace obstructions refuting the unweighted antipode
+  `S(X) = (σ X)†` when `∑_x M_{a,x,y} ≠ χ₀(a)` or `∑_y M_{a,x,y} ≠ χ₁(a)`
+  (`JointMixedWeakHopfObstruction.lean`). Non-scalar endpoint physical Gram
   matrices remain genuinely obstructed for the literal mixed MPO.
 
 - `glm23_reps3_z3_table.tex` records that the printed action of `ψ` in the
@@ -1122,7 +1130,12 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   data (`JointMixedParentCommutation.lean`), unblocked unital
   `WeakHopfRepresentation` realization on `JointMixedPhysical`, and exact `[0, 1]`
   completed parent recovery with total/per-label commutation, exact ground space,
-  and uniform spectral gap (`JointMixedWeakHopfRealization.lean`). The unrestricted
+  and uniform spectral gap (`JointMixedWeakHopfRealization.lean`), and full
+  15-axiom BNS `C*`-weak-Hopf structure (`JointMixedWeakHopfAxioms.lean`,
+  `JointMixedWeakHopfOneSite.lean`, `JointMixedWeakHopfInvertible.lean`,
+  `JointMixedWeakHopfObstruction.lean`, including inductive one-site sector-isometry
+  reduction, unconditional bond-dimension-1 permutation realization, and trace
+  obstructions for the unweighted antipode `S(X) = (σ X)†`). The unrestricted
   adjoint-closure-free commutation statement remains open.
 - `glm23_fibonacci_module_rank_scope.tex` records that the source's claim that
   the Fibonacci algebra has only the two-block invariant subspace is
