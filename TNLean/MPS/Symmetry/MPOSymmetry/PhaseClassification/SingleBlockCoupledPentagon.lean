@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.MPOAction.BoundaryZipperBlocked
+import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 import TNLean.MPS.Operator.BoundaryActionTreeEntries
 import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseInvariance
 
 /-!
@@ -529,8 +530,15 @@ theorem satisfiesFusionSynthesisFMove_of_isNormal_separated {r d : ℕ} {χ : Fi
     SatisfiesFusionSynthesisFMove WF (fusionFMatrix VF WF) := by
   classical
   let hspec := (exists_blockOp_isMPOBlockLeftInverse O hO hχ hneO).choose_spec
+  let hFblock (a b : Fin r) : IsBiorthogonalDecomposition
+      (mulTensor ((O a).blockOp _) ((O b).blockOp _))
+      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ (O q.1).blockOp _)
+      (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2) :=
+    (hF a b).ofWords (fun I ↦ List.ofFn fun k ↦ (I.1 k, I.2 k))
+      (fun _ ↦ mt List.ofFn_eq_nil_iff.1 hspec.1.ne')
+      (fun I ↦ by rw [← MPOTensor.blockOp_mulTensor]; rfl) (fun _ _ ↦ rfl)
   let Fus := CompleteZipperFusionFamily.ofBiorthogonal hχ hspec.2.1 VF WF
-    (fun a b ↦ (hF a b).blockMPO hspec.1) hspec.2.2.choose hspec.2.2.choose_spec
+    hFblock hspec.2.2.choose hspec.2.2.choose_spec
   intro a b c e f μ ν xa xb xc z
   have hS :
       Fus.leftTripleSynthesis a b c e *
@@ -547,7 +555,7 @@ theorem satisfiesFusionSynthesisFMove_of_isNormal_separated {r d : ℕ} {χ : Fi
       Fus.inversePrintedFMatrix a b c e q ⟨f, μ, ν⟩ =
         fusionFMatrix VF WF a b c e q ⟨f, μ, ν⟩ := fun q ↦
     ofBiorthogonal_inversePrintedFMatrix_eq_fusionFMatrix VF WF hχ hspec.2.1
-      (fun a b ↦ (hF a b).blockMPO hspec.1) hspec.2.2.choose hspec.2.2.choose_spec
+      hFblock hspec.2.2.choose hspec.2.2.choose_spec
       a b c e q ⟨f, μ, ν⟩
   have hL :
       (∑ q : Fus.LeftTripleMultiplicity a b c e, ∑ z' : Fin (Fus.bondDim e),

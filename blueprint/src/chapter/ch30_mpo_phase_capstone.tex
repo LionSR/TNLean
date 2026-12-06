@@ -2150,10 +2150,18 @@ $\mathrm{Rep}(S_3)$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm2
     $m=(1,2,1)$ (the unique single-block $\Z_1$ phase with $\pi\cdot s=2s$):
     \begin{enumerate}
         \item $F_{\mathrm{Rep}(S_3)}$ is the exact rational fusion $F$-symbol
-              family whose $\pi\pi\pi\to\pi$ block takes values in
-              $\frac{1}{2}\Z$ (with diagonal entry
-              $(F^{\pi\pi\pi}_\pi)_{\pi,\pi}=0$ and off-diagonal entries
-              $\pm\frac{1}{2}$) and all other allowed entries lie in $\{\pm 1\}$;
+              family whose $\pi\pi\pi\to\pi$ block in the basis
+              $(\mathbf 1,\pi,\psi)$ is the involutive matrix
+              \begin{align}
+                  F^{\pi\pi\pi}_\pi
+                   & = \begin{pmatrix}
+                           \tfrac{1}{2} & \tfrac{1}{2}  & -\tfrac{1}{2} \\
+                           1            & 0             & 1             \\
+                           \tfrac{1}{2} & -\tfrac{1}{2} & -\tfrac{1}{2}
+                       \end{pmatrix},
+                  \label{eq:mpo_cap_reps3_f_block}
+              \end{align}
+              while all other allowed entries lie in $\{\pm 1\}$;
         \item $L^{\mathrm{can}}_{\mathrm{Rep}(S_3)}\in\mathcal L(N_{\mathrm{Rep}(S_3)},(1,2,1))$
               is the canonical $\{-1,0,1\}$-valued single-block $L$-symbol with
               identity unit blocks, $L^{\psi\psi}_{\mathbf 1}=1$,
