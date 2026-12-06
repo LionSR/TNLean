@@ -273,7 +273,8 @@ private theorem reindexPhysical_threeWaySplitEquiv_blockOp
     evalWord_append U (List.ofFn iL) (List.ofFn jL) (List.ofFn iM) (List.ofFn jM) (by simp)]
 
 /-- All blocks of length at least `D²` of an arbitrary MPU share the same
-rank-one normalized transfer map `X ↦ tr(L X) R` with `L, R ⪰ 0`. -/
+rank-one normalized transfer map `X ↦ tr(L X) R` with `L, R` positive
+semidefinite. -/
 private theorem exists_common_trace_pair_of_sq_le [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
     ∃ L R : Matrix (Fin D) (Fin D) ℂ, L.PosSemidef ∧ R.PosSemidef ∧
