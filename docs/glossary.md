@@ -1486,6 +1486,33 @@ The following notions use different transfer objects and are not interchangeable
   in `MPOTensor.IsRFPViaTS`. They encode only the one-letter virtual-gauge
   specialization of the Appendix D diagram.
 
+### `TNLean.PEPS.IsRowTransferFixedPoint` and `TNLean.PEPS.IsPEPSBoundaryRFP`
+
+- **Declarations:** `TNLean.PEPS.IsRowTransferFixedPoint A N ρ : Prop` and
+  `TNLean.PEPS.IsPEPSBoundaryRFP A U V B : Prop`.
+- **Defined in:** `TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP.lean`.
+- **Meaning:**
+  - `IsRowTransferFixedPoint A N ρ` asserts that `ρ` is a fixed point of the
+    periodic length-`N` row-to-row transfer operator `rowTransferOperator A N`
+    on `Matrix (Fin N → Fin Dv) (Fin N → Fin Dv) ℂ`.
+  - `IsPEPSBoundaryRFP A U V B` packages a unitary `U` on two virtual legs, a
+    physical isometry `V`, a trace-one normalized virtual insert `B`
+    (`(B * Bᴴ).trace = 1`), and the two-site horizontal PEPS blocking identity
+    connecting `A` to `(V · A) ⊗ B`.
+- **Source:** CPSV16, arXiv:1606.00608, lines 709--720 (`PEPSTransfer`,
+  `FigureDavid0`); resolved specification in
+  `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
+- **Sanctioned bridges:**
+  `TNLean.PEPS.isRowTransferFixedPoint_mpo_localBoundaryMPOTensor`,
+  `TNLean.PEPS.pepsBoundaryCoarseGraining_isKrausCPTP`,
+  `TNLean.PEPS.pepsBoundaryRefinement_isKrausCPTP`,
+  `TNLean.PEPS.localBoundaryMPOTensor_isRFPViaTS` (to `MPOTensor.IsRFPViaTS`),
+  `TNLean.PEPS.trace_insert_eq_one_of_isRFPViaTS`, and
+  `TNLean.PEPS.localBoundaryMPOTensor_rescaled_isRFPViaTS_of_blocking`.
+- **Caveat:** the unit-Frobenius-norm condition `(B * Bᴴ).trace = 1` is forced
+  whenever `physTraceTransfer (localBoundaryMPOTensor A) ≠ 0`, and any nonzero
+  insert `B` can be rescaled by `‖B‖_F⁻¹` via `isPEPSBoundaryRFP_rescaled_of_blocking`.
+
 ### `MPOTensor.IsPhysicalTraceIdempotent`
 
 - **Declaration:**

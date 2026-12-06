@@ -6,15 +6,15 @@
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{2em}
 
-\input{command}
+\input{./command}
 
-\title{The Missing Algebraic Specification of the PEPS Boundary-RFP Diagrams}
+\title{Algebraic Specification and Normalization of the PEPS Boundary-RFP Diagrams}
 \author{}
-\date{2026-08-31}
+\date{2026-12-06}
 
 \begin{document}
 \maketitle
-\gapnote{open-gap}{open}
+\gapnote{scope-restriction}{open}
 
 \section{Source assertion}
 
@@ -25,16 +25,15 @@ understood up to an isometry on the physical indices. The paper then draws a
 local tensor for the one-dimensional boundary state and asserts that the PEPS
 relation produces the two maps in the following diagram, ``which gives the
 desired $T$ and $S$'' of Definition~\cpsvref{RFPMixedTS}
-\cite[lines~694--729]{Cirac2016MPDO_arXiv}.
-\footnote{Source file:
+\cite[lines~694--729]{Cirac2016MPDO_arXiv}.\footnote{Source file:
     \path{Papers/1606.00608/MPDO-22-12-17-2.tex}:694--729.}
 
-Thus the paper-facing conclusion is that the boundary MPO is a
+Thus the source conclusion is that the boundary MPO tensor $E_A$ is a
 renormalization fixed point. For a virtual operator $X$, let $M_1(X)$ and
 $M_2(X)$ denote the one-site and two-site physical matrices obtained by closing
-the boundary MPO with $X$. There should be trace-preserving completely positive
-maps $\mathcal S$, from the two-site physical algebra to the one-site algebra,
-and $\mathcal T$, in the reverse direction, such that
+$E_A$ with $X$. There should be trace-preserving completely positive maps
+$\mathcal S$, from the two-site boundary algebra to the one-site algebra, and
+$\mathcal T$, in the reverse direction, such that
 \begin{align}
     \mathcal S[M_2(X)] & = M_1(X),
     \label{eq:cpsv16_peps_boundary_rfp_specification_coarse_graining} \\
@@ -42,8 +41,8 @@ and $\mathcal T$, in the reverse direction, such that
     \label{eq:cpsv16_peps_boundary_rfp_specification_refinement}
 \end{align}
 for every virtual operator $X$. The existence and channel properties of these
-maps are conclusions of the PEPS renormalization relation, not additional
-hypotheses.
+maps are conclusions derived from the PEPS renormalization relation, not
+external hypotheses.
 
 \section{Boundary data supplied by the cited constructions}
 
@@ -51,8 +50,7 @@ The boundary construction cited by the source is algebraic at the level of a
 finite cylinder. For a cylinder of circumference $N_{\mathrm v}$ and bond
 dimension $D$, the virtual boundary space has dimension $D^{N_{\mathrm v}}$.
 After blocking the left and right parts of the cylinder,
-Ref.~\cite[Equation~(10)]
-{Cirac2011Entanglement} defines the positive operators
+Ref.~\cite[Equation~(10)]{Cirac2011Entanglement} defines the positive operators
 \begin{align}
     \sigma_L
       &= \sum_{I_a}|\widehat L^{I_a})(\widehat L^{I_a}|,
@@ -68,10 +66,6 @@ range of $\sigma_L$, define the corresponding support isometry $U$, and obtain
       &= U\sqrt{\sigma_L^T}\,\sigma_R\sqrt{\sigma_L^T}\,U^\dagger.
     \label{eq:cpsv16_peps_boundary_rfp_specification_boundary_density}
 \end{align}
-Thus these equations specify the finite-cylinder transfer space, its two
-positive boundary operators, and their relation to the reduced density
-operator.
-
 For a long cylinder, Ref.~\cite[Equation~(1) and the following paragraph]
 {Schuch2013Topological} writes the boundary state as
 \begin{align}
@@ -81,25 +75,27 @@ For a long cylinder, Ref.~\cite[Equation~(1) and the following paragraph]
     \label{eq:cpsv16_peps_boundary_rfp_specification_long_cylinder}
 \end{align}
 and identifies $\sigma_L$ and $\sigma_R$ with eigenvectors of the transfer
-operator for its largest eigenvalue. The same passage emphasizes that symmetry
-and topological order can make this fixed point non-unique. These results
-specify the transfer operators and boundary density operators. They do not
-define the PEPS blocking isometry in Figure~\cpsvref{PEPS-RFP} or the two maps
-in the final renormalization diagram.
+operator for its largest eigenvalue, noting that topological order can make the
+fixed point non-unique. These constructions specify the transfer operators and
+boundary density operators, but the source diagrams omit four pieces of
+algebraic data needed to pass to the local boundary tensor and prove
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_coarse_graining})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_refinement}):
+the domain, codomain, and leg order of the virtual unitary $U$ and physical
+isometry $V$; the radial blocking condition selecting the local boundary MPO as
+a transfer fixed point; the explicit full-algebra definitions of $\mathcal S$
+and $\mathcal T$; and the unit-Frobenius-norm normalization of the unlabelled
+inserted local factor $B$.
 
-\section{The local boundary tensor}
+\section{The local boundary tensor and row-to-row transfer fixed point}
 
-Under the PEPS renormalization hypothesis introduced at source
-lines~716--720, the paper identifies the diagram at lines~721--724 with the
-tensor of the boundary theory. Independently of that identification, the same
-diagram defines an algebraic ket--bra contraction for every rank-five tensor.
-Let $d$ be the PEPS physical dimension, and let
-$D_{\mathrm h}$ and $D_{\mathrm v}$ be its horizontal and vertical virtual
-dimensions. Write $A^s_{l,r,u,b}$ for a PEPS tensor with
-$0\leq s<d$, $0\leq l,r<D_{\mathrm h}$, and
-$0\leq u,b<D_{\mathrm v}$, whose virtual legs are ordered left, right, up, and
-down. Choosing the down leg as the inward leg, the physical leg $s$ and inward
-virtual leg $b$ are contracted between the ket and bra copies:
+Let $d$ be the PEPS physical dimension, and let $D_{\mathrm h}$ and
+$D_{\mathrm v}$ be its horizontal and vertical virtual dimensions. Write
+$A^s_{l,r,u,b}$ for a homogeneous square-lattice PEPS tensor with
+$0\leq s<d$, $0\leq l,r<D_{\mathrm h}$, and $0\leq u,b<D_{\mathrm v}$, with
+virtual legs ordered left, right, up (outward), and down (inward). Contracting
+the physical index $s$ and inward vertical index $b$ between ket and bra copies
+defines the MPO tensor $E_A$ with boundary physical dimension $D_{\mathrm v}$
+and bond dimension $D_{\mathrm h}^2$:
 \begin{align}
     (E_A)^{u,u'}_{(l,l'),(r,r')}
      & =
@@ -108,74 +104,244 @@ virtual leg $b$ are contracted between the ket and bra copies:
     \overline{A^s_{l',r',u',b}}.
     \label{eq:cpsv16_peps_boundary_rfp_specification_local_tensor}
 \end{align}
-Consequently, $E_A$ has boundary physical dimension $D_{\mathrm v}$ and MPO
-bond dimension $D_{\mathrm h}^2$. The source diagram does not label the virtual
-directions, and directional names are local to each copy. After choosing
-matching inward legs in the ket and bra copies, we denote their common
-contracted coordinate by $b$ in both component functions.
+Grouping $(s,b)$ into an ancillary coordinate gives a local purification with
+purifying bond dimension $D_{\mathrm h}$, so $E_A$ is an LPDO and generates
+positive semidefinite periodic operators $\rho^{(N)}(E_A)$ at every positive
+length $N$ unconditionally.\footnote{Formal declarations:
+    \leanid{TNLean.PEPS.localBoundaryMPOTensor},
+    \leanid{TNLean.PEPS.localBoundaryMPOTensor_isLPDO}, and
+    \leanid{TNLean.PEPS.localBoundaryMPOTensor_isMPDO} in
+    \doclink{TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryMPO}.}
 
-The formal definition records this algebraic contraction for an arbitrary
-tensor. It does not formalize the source's RFP-dependent identification of the
-contraction with a boundary-theory tensor.
-\footnote{Formal declaration:
-    \leanid{TNLean.PEPS.localBoundaryMPOTensor}.}
-Moreover, grouping the contracted pair $(s,b)$ into one ancillary coordinate
-gives a local purification with purifying bond dimension $D_{\mathrm h}$.
-Thus the contraction $E_A$ is an LPDO and generates positive semidefinite
-periodic operators at every nonzero length for every $A$. This is a stronger
-algebraic positivity statement than the source needs: the paper invokes RFP to
-identify $E_A$ with the boundary theory, whereas positivity of the displayed
-Gram contraction itself needs neither a fixed point nor a channel.
-\footnote{Formal declarations:
-    \leanid{TNLean.PEPS.localBoundaryMPOTensor_isLPDO} and
-    \leanid{TNLean.PEPS.localBoundaryMPOTensor_isMPDO}.}
+To connect (\ref{eq:cpsv16_peps_boundary_rfp_specification_local_tensor}) to
+the row-to-row transfer operator of \cite[lines~709--712]{Cirac2016MPDO_arXiv},
+define the single-site ket--bra transfer matrix
+$T_A(u,b;u',b')\in\MN{D_{\mathrm h}^2}$ and the periodic $N$-site transfer
+operator $\mathbb{E}_A^{(N)}\colon\MN{D_{\mathrm v}^N}\to\MN{D_{\mathrm v}^N}$
+by
+\begin{align}
+    T_A(u,b;u',b')_{(l,l'),(r,r')}
+     & = \sum_{s=0}^{d-1} A^s_{l,r,u,b}\,\overline{A^s_{l',r',u',b'}},
+    \label{eq:cpsv16_peps_boundary_rfp_specification_transfer_matrix} \\
+    \bigl(\mathbb{E}_A^{(N)}(\rho)\bigr)_{u,u'}
+     & = \sum_{b,b'}\tr\!\left(\prod_{k=0}^{N-1}
+        T_A(u_k,b_k;u'_k,b'_k)\right)\rho_{b,b'}.
+    \label{eq:cpsv16_peps_boundary_rfp_specification_row_transfer}
+\end{align}
+Since $\sum_b T_A(u,b;u',b)=(E_A)^{u,u'}$, applying $\mathbb{E}_A^{(N)}$ to the
+identity gives $\mathbb{E}_A^{(N)}(\Id)=\rho^{(N)}(E_A)$ identically for every
+tensor $A$ and every $N\in\mathbb{N}$. If $A$ satisfies the radial two-site
+blocking relation with a horizontal unitary $W\in\MN{D_{\mathrm h}^2}$
+($W^\dagger W=\Id$), a physical isometry
+$\widetilde{V}\colon\C^d\to\C^d\otimes\C^d$
+($\widetilde{V}^\dagger\widetilde{V}=\Id$), and a local horizontal matrix
+$C\in\MN{D_{\mathrm h}}$,
+\begin{align}
+    \sum_{l'_1,l'_2,r'_1,r'_2,m}
+    W_{(l_1,l_2),(l'_1,l'_2)}A^{s_1}_{l'_1,r'_1,u,m}
+    A^{s_2}_{l'_2,r'_2,m,b}(W^\dagger)_{(r'_1,r'_2),(r_1,r_2)}
+     & = \Bigl(\sum_{s=0}^{d-1}\widetilde{V}_{(s_1,s_2),s}A^s_{l_1,r_1,u,b}\Bigr)
+    C_{l_2,r_2},
+    \label{eq:cpsv16_peps_boundary_rfp_specification_radial_blocking}
+\end{align}
+then conjugating the double-row site transfer tensor by $W\otimes\overline{W}$
+around the periodic ring yields, for every $N\in\mathbb{N}$,
+\begin{align}
+    \mathbb{E}_A^{(N)}\bigl(\rho^{(N)}(E_A)\bigr)
+     & = \lvert\tr(C^N)\rvert^2\,\rho^{(N)}(E_A).
+    \label{eq:cpsv16_peps_boundary_rfp_specification_radial_scaling}
+\end{align}
+Whenever $C^2=C$ and $\tr(C)=1$ (for instance when $C$ is a rank-one orthogonal
+projection, as in corner-double-line and toric-code fixed-point PEPS),
+$C^N=C$ for every $N\geq 1$, so $\rho^{(N)}(E_A)$ is an exact fixed point of
+$\mathbb{E}_A^{(N)}$ for every $N\geq 1$.\footnote{Formal declarations:
+    \leanid{TNLean.PEPS.localTransferMatrix},
+    \leanid{TNLean.PEPS.rowTransferOperator},
+    \leanid{TNLean.PEPS.IsRowTransferFixedPoint},
+    \leanid{TNLean.PEPS.rowTransferOperator_one_eq_mpo_localBoundaryMPOTensor},
+    \leanid{TNLean.PEPS.rowTransferOperator_mpo_localBoundaryMPOTensor_eq_smul},
+    and \leanid{TNLean.PEPS.isRowTransferFixedPoint_mpo_localBoundaryMPOTensor} in
+    \doclink{TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP}.}
 
-\section{Data absent from the diagrams}
+\section{Algebraic PEPS blocking relation and boundary channels}
 
-The source passage does not give an algebraic form of the PEPS blocking
-relation. In particular, it does not specify the domain and codomain of the
-physical isometry or the identifications between the external virtual spaces
-before and after blocking. The cited boundary constructions do specify
-Eqs.~\eqref{eq:cpsv16_peps_boundary_rfp_specification_sigma_lr}--
-\eqref{eq:cpsv16_peps_boundary_rfp_specification_long_cylinder}, but they do
-not select a normalized pair independently of cylinder boundary conditions
-when the leading transfer eigenspace is degenerate. Nor do they identify such
-a selection algebraically with the local tensor $E_A$ in
-Eq.~\eqref{eq:cpsv16_peps_boundary_rfp_specification_local_tensor}.
+The horizontal blocking diagram in Figure~\cpsvref{PEPS-RFP} is specified by a
+two-site vertical unitary $U\in\MN{D_{\mathrm v}^2}$ ($U^\dagger U=\Id$), a
+physical isometry $V\colon\C^d\to\C^d\otimes\C^d$ ($V^\dagger V=\Id$), and a
+local insert matrix $B\in\MN{D_{\mathrm v}}$ satisfying the component relation
+\begin{align}
+    \sum_{u'_1,u'_2,b'_1,b'_2,m}
+    U_{(u_1,u_2),(u'_1,u'_2)}A^{s_1}_{l,m,u'_1,b'_1}
+    A^{s_2}_{m,r,u'_2,b'_2}(U^\dagger)_{(b'_1,b'_2),(b_1,b_2)}
+     & = \Bigl(\sum_{s=0}^{d-1}V_{(s_1,s_2),s}A^s_{l,r,u_1,b_1}\Bigr)
+    B_{u_2,b_2}
+    \label{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking}
+\end{align}
+together with the unit-Frobenius-norm condition
+\begin{align}
+    \tr(BB^\dagger) & = 1.
+    \label{eq:cpsv16_peps_boundary_rfp_specification_insert_norm}
+\end{align}
+The index order $A^{s_1}_{l,m,u'_1,b'_1}A^{s_2}_{m,r,u'_2,b'_2}$ in
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking}) matches
+the left-to-right bond multiplication in the two-site closure
+$M_2(X)_{(u_1,u_2),(v_1,v_2)}=\tr((E_A)^{u_1,v_1}(E_A)^{u_2,v_2}X)$
+determined by
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_local_tensor}).
 
-The refinement part of the final diagram inserts an unlabelled local factor.
-Its space and normalization are not stated. The coarse-graining and refinement
-pictures therefore do not by themselves define linear maps on the full
-one-site and two-site boundary matrix algebras. An algebraic proof of
-Eqs.~\eqref{eq:cpsv16_peps_boundary_rfp_specification_coarse_graining} and
-\eqref{eq:cpsv16_peps_boundary_rfp_specification_refinement} must additionally
-show that the resulting maps are completely positive and trace-preserving on
-those full algebras.
+On the full boundary matrix algebras $\MN{D_{\mathrm v}^2}$ and
+$\MN{D_{\mathrm v}}$, define the coarse-graining and refinement maps by
+\begin{align}
+    \mathcal S_U(Y)
+     & = \tr_2(UYU^\dagger),
+    \label{eq:cpsv16_peps_boundary_rfp_specification_s_def} \\
+    \mathcal T_{U,B}(Z)
+     & = U^\dagger\bigl(Z\otimes(BB^\dagger)\bigr)U.
+    \label{eq:cpsv16_peps_boundary_rfp_specification_t_def}
+\end{align}
+Because $U^\dagger U=\Id$ implies $UU^\dagger=\Id$, the map $\mathcal S_U$ is
+trace-preserving and completely positive on $\MN{D_{\mathrm v}^2}$
+unconditionally (composition of isometric conjugation with $\tr_2$). Because
+$BB^\dagger\geq 0$, the map $\mathcal T_{U,B}$ is trace-preserving and
+completely positive on $\MN{D_{\mathrm v}}$ as soon as
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm}) holds
+(composition of state preparation $Z\mapsto Z\otimes(BB^\dagger)$ with unitary
+conjugation by $U^\dagger$).
 
-These are not merely missing proof steps for a stated algebraic theorem: they
-are data needed to formulate the theorem. Supplying the channel properties or
-the normalization as assumptions would yield only a conditional statement and
-would not formalize the implication asserted by the paper.
+From (\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking}),
+$U^\dagger U=\Id$, and $V^\dagger V=\Id$ alone (before invoking
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm})), contracting the
+physical legs $(s_1,s_2)$ and inward legs $(b_1,b_2)$ yields the exact two-site
+closure factorization
+\begin{align}
+    U\,M_2(X)\,U^\dagger
+     & = M_1(X)\otimes(BB^\dagger)
+    \label{eq:cpsv16_peps_boundary_rfp_specification_closure_factorization}
+\end{align}
+for every virtual matrix $X\in\MN{D_{\mathrm h}^2}$. Under
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm}), taking $\tr_2$
+of (\ref{eq:cpsv16_peps_boundary_rfp_specification_closure_factorization})
+gives $\mathcal S_U[M_2(X)]=M_1(X)$, and conjugating
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_closure_factorization}) by
+$U^\dagger$ and $U$ gives $\mathcal T_{U,B}[M_1(X)]=M_2(X)$. Thus $E_A$
+satisfies (\ref{eq:cpsv16_peps_boundary_rfp_specification_coarse_graining})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_refinement})
+and is a renormalization fixed point in the sense of
+Definition~\cpsvref{RFPMixedTS}.\footnote{Formal declarations:
+    \leanid{TNLean.PEPS.IsPEPSBoundaryRFP},
+    \leanid{TNLean.PEPS.pepsBoundaryCoarseGraining},
+    \leanid{TNLean.PEPS.pepsBoundaryCoarseGraining_isKrausCPTP},
+    \leanid{TNLean.PEPS.pepsBoundaryRefinement},
+    \leanid{TNLean.PEPS.pepsBoundaryRefinement_isKrausCPTP},
+    \leanid{TNLean.PEPS.conj_physClose2_localBoundaryMPOTensor_eq_kronecker},
+    \leanid{TNLean.PEPS.pepsBoundaryCoarseGraining_physClose2},
+    \leanid{TNLean.PEPS.pepsBoundaryRefinement_physClose1}, and
+    \leanid{TNLean.PEPS.localBoundaryMPOTensor_isRFPViaTS} in
+    \doclink{TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP}.}
 
-\section{Formal boundary}
+\section{Necessity of unit Frobenius norm and scalar rescaling}
 
-The source-faithful local contraction
-\eqref{eq:cpsv16_peps_boundary_rfp_specification_local_tensor} is complete.
-The transfer operators and finite-cylinder boundary density are specified by
-Eqs.~\eqref{eq:cpsv16_peps_boundary_rfp_specification_sigma_lr}--
-\eqref{eq:cpsv16_peps_boundary_rfp_specification_long_cylinder}, but their
-passage to the local tensor used by the renormalization diagram is not. The
-implication from the PEPS renormalization diagram to the boundary MPO
-renormalization equations therefore remains an open statement-level problem.
-A faithful completion must first give an algebraic PEPS blocking relation and
-a boundary fixed-point construction that determine the two channels, and must
-then derive their channel properties and
-Eqs.~\eqref{eq:cpsv16_peps_boundary_rfp_specification_coarse_graining}--
-\eqref{eq:cpsv16_peps_boundary_rfp_specification_refinement}. No additional
-complete-positivity, trace-preservation, fixed-point normalization, or
-extension hypothesis may be inserted into the paper-facing implication.
+The normalization (\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm})
+is not an artefact of the particular channel ansatz
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_s_def})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_t_def});
+it is forced by Definition~\cpsvref{RFPMixedTS} itself for any fixed tensor
+representative with nonzero physical-trace transfer
+$\mathcal T_{E_A}=\sum_u (E_A)^{u,u}$. Indeed, taking the trace of
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_closure_factorization}) for an
+arbitrary virtual operator $X$ gives
+$\tr(\mathcal T_{E_A}^2 X)=\tr(M_2(X))=\tr(BB^\dagger)\tr(M_1(X))=
+\tr(\tr(BB^\dagger)\mathcal T_{E_A}X)$, hence by nondegeneracy of the trace
+pairing,
+\begin{align}
+    \mathcal T_{E_A}^2
+     & = \tr(BB^\dagger)\,\mathcal T_{E_A}.
+    \label{eq:cpsv16_peps_boundary_rfp_specification_phys_trace_scaling}
+\end{align}
+On the other hand, if $E_A$ satisfies Definition~\cpsvref{RFPMixedTS} via
+\emph{any} pair of trace-preserving completely positive maps, trace
+preservation forces $\mathcal T_{E_A}^2=\mathcal T_{E_A}$. Comparing with
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_phys_trace_scaling}) yields
+$(\tr(BB^\dagger)-1)\mathcal T_{E_A}=0$, so whenever $\mathcal T_{E_A}\neq 0$,
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm}) is strictly
+necessary.
 
-This boundary is tracked in \ghissue{7371}.
+Conversely, for any solution of the unnormalized blocking equation
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking}) with
+$B\neq 0$, the Frobenius norm
+$\|B\|_{\mathrm F}=\sqrt{\operatorname{Re}\tr(BB^\dagger)}$ is strictly
+positive. Rescaling the PEPS tensor and insert matrix by $c=\|B\|_{\mathrm F}^{-1}$,
+\begin{align}
+    A' & = cA, & B' & = cB,
+    \label{eq:cpsv16_peps_boundary_rfp_specification_rescaling}
+\end{align}
+preserves (\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking})
+(both sides scale by $c^2$), achieves $\tr(B'(B')^\dagger)=1$, rescales the
+boundary tensor by the positive scalar $E_{A'}=c^2E_A$ (leaving all normalized
+boundary states invariant), and therefore produces an exact
+Definition~\cpsvref{RFPMixedTS} renormalization fixed point.\footnote{Formal
+    declarations:
+    \leanid{TNLean.PEPS.localBoundaryMPOTensor_real_smul},
+    \leanid{TNLean.PEPS.physTraceTransfer_sq_localBoundaryMPOTensor_eq_smul},
+    \leanid{TNLean.PEPS.trace_insert_eq_one_of_isRFPViaTS},
+    \leanid{TNLean.PEPS.isPEPSBoundaryRFP_rescaled_of_blocking}, and
+    \leanid{TNLean.PEPS.localBoundaryMPOTensor_rescaled_isRFPViaTS_of_blocking}
+    in \doclink{TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP}.}
+
+\section{Open scope boundary: radial fixed-point identification}
+
+The horizontal blocking relation
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm})
+completely resolves the passage from the local boundary tensor $E_A$ to the
+full-algebra channels
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_s_def})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_t_def})
+and Definition~\cpsvref{RFPMixedTS}, with
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_phys_trace_scaling})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_rescaling})
+accounting for the normalization $\tr(BB^\dagger)=1$. By contrast, the
+fixed-point theorem
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_radial_scaling}) is
+conditional on a separate radial blocking relation
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_radial_blocking}) together
+with $C^2=C$ and $\tr(C)=1$. These radial hypotheses are substantive
+restrictions that do not follow from
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm}).
+
+To see that horizontal blocking alone fails to make $\rho^{(N)}(E_A)$ a
+row-transfer fixed point (even up to scalar proportionality), take
+$d=D_{\mathrm h}=1$, $D_{\mathrm v}=2$, $U=\Id$, $V=\Id$, and
+$A^0_{0,0,u,b}=B_{u,b}$ with $B=\operatorname{diag}(\sqrt{3}/2,1/2)$. Then
+$\tr(BB^\dagger)=3/4+1/4=1$ and both sides of
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking}) equal
+$B_{u_1,b_1}B_{u_2,b_2}$. Yet at circumference $N=1$,
+\begin{align}
+    \rho^{(1)}(E_A)
+     & = \operatorname{diag}\!\left(\tfrac{3}{4},\tfrac{1}{4}\right),
+    \label{eq:cpsv16_peps_boundary_rfp_specification_counterexample_mpo} \\
+    \mathbb{E}_A^{(1)}\bigl(\rho^{(1)}(E_A)\bigr)
+     & = \operatorname{diag}\!\left(\tfrac{9}{16},\tfrac{1}{16}\right)
+     \neq c\,\rho^{(1)}(E_A)
+    \label{eq:cpsv16_peps_boundary_rfp_specification_counterexample_image}
+\end{align}
+for every $c\in\C$, because matching the $(0,0)$ and $(1,1)$ diagonal entries
+would require $c=3/4$ and $c=1/4$ simultaneously.\footnote{Formal declaration:
+    \leanid{TNLean.PEPS.exists_isPEPSBoundaryRFP_not_isRowTransferFixedPoint} in
+    \doclink{TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP}.}
+
+Consequently, the verdict remains an open \emph{scope restriction} tracked in
+\ghissue{7371}. What is formalized without extra channel assumptions is: (i)
+the unconditional identity $\mathbb{E}_A^{(N)}(\Id)=\rho^{(N)}(E_A)$, (ii) the
+conditional radial-blocking fixed-point theorem under
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_radial_blocking}) with $C^2=C$
+and $\tr(C)=1$, (iii) the full-algebra channels
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_s_def})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_t_def})
+and implication from
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_horizontal_blocking})--(\ref{eq:cpsv16_peps_boundary_rfp_specification_insert_norm})
+to Definition~\cpsvref{RFPMixedTS}, and (iv) necessity and $\|B\|_{\mathrm F}^{-1}$
+rescaling for $\tr(BB^\dagger)=1$. What remains open is deriving the
+identification of the local boundary contraction
+(\ref{eq:cpsv16_peps_boundary_rfp_specification_local_tensor}) with a
+row-transfer fixed point (as asserted at
+\cite[lines~709--724]{Cirac2016MPDO_arXiv}) directly from source-faithful
+two-dimensional PEPS renormalization hypotheses without imposing the separate
+radial blocking and trace-one idempotence assumptions.
 
 \bibliographystyle{alpha}
 \bibliography{references}
