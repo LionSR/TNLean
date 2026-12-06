@@ -3586,6 +3586,42 @@ involve no boundary.
   unrestricted adjoint-closure-free commutation remains open
   (`docs/paper-gaps/glm23_block_injective_mixed_path.tex`).
 
+### `SingleBlockLSymbolGaugeEquiv`, `LocallyRigidSingleBlockLSymbols`, and `IsSameFusionMPOPointwiseExactMPSPhase`
+
+- **Declarations:** `MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.LocallyRigidSingleBlockLSymbols`, and
+  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase`.
+- **Defined in:**
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwiseSpectralBasis.lean`,
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseInvariance.lean`, and
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseClassification.lean`.
+- **Meaning:**
+  - `SingleBlockLSymbolGaugeEquiv L₀ L₁` asserts that two single-block action
+    `L`-symbol tensors differ by a `∏ a, GL (Fin (m a)) ℂ` multiplicity gauge
+    transformation; it is equivalent to `MPOTensor.ActionLMatrixGaugeEquiv` on
+    single-block data.
+  - `LocallyRigidSingleBlockLSymbols S` asserts local orbit openness (local
+    Ocneanu rigidity) of a `GL`-invariant subset `S ⊆ SingleBlockLSymbols Nf m`.
+  - `IsSameFusionMPOPointwiseExactMPSPhase` defines general fusion-category
+    pointwise exact-MPS phase equivalence via a common fusing operator family,
+    fusion-compatible isometric `FusionEndpointEmbedding`s, and a
+    `FusionPointwiseNormalMPSGroundPath` between the embedded canonical two-site
+    parent Hamiltonians.
+- **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#8050`); blueprint
+  Section `sec:mpo_cap_fusion_pointwise_invariance`.
+- **Sanctioned bridges:**
+  `MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionMultiplicity_eq_of_zero`,
+  `MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_continuous_orbit_path`,
+  `MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_endpoints_of_locallyRigid`,
+  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase.exists_continuous_orbit_path`,
+  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhase_of_union_adjoint`, and
+  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhase_of_scalarGram`.
+- **Caveat:** general fusion-category Ocneanu rigidity (showing `LocallyRigidSingleBlockLSymbols`
+  for every fusion category without finite-closed-orbit input), non-scalar physical
+  Gram matrices in the sufficiency theorem, and removing the interior exact-MPS
+  path hypothesis remain open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+
 ## Exact circuits with initialized auxiliaries
 
 ### `QuantumCircuit.IsUnitaryDilation` on `QuantumCircuit.Geometry.portRing`
