@@ -749,8 +749,10 @@ layers~\cite{GarreRubio2023MPOSym,Schuch2011Phases}:
     and \leanid{MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhase_of_scalarGram},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseClassification}.}
 Local orbit openness on the algebraic coupled-pentagon locus is now discharged
-unconditionally across both explicit small-multiplicity families and the
-general Hopf-free Haar coupled-pentagon locus:
+unconditionally across explicit small-multiplicity families, the general
+Hopf-free Haar coupled-pentagon locus, and the full coupled-pentagon locus of
+every fusion ring (eliminating the Haar-cointegral and unitarizability
+restrictions completely):
 \begin{enumerate}
     \item \textbf{Single-block coupled-pentagon locus and exact-action realization:}
           invertibility of every two-operator block $L^{ab}$ and the single-block
@@ -812,6 +814,39 @@ general Hopf-free Haar coupled-pentagon locus:
           $m_a>0$ (under scalar physical Gram and normalized dual/unit/cap
           sufficiency data) and for $m_a=1$ scalar-Gram fusion-ring endpoints
           without an external left-cancellativity hypothesis.
+    \item \textbf{Elimination of the Haar-cointegral and unitarizability
+          restrictions on every fusion ring:} for every fusion ring
+          $(N,e,\overline{\cdot})$, arbitrary single-block multiplicities
+          $m_a\in\mathbb{N}$, arbitrary fusion $F$-symbols $F$ (no unitarity or
+          normalization), and any invertible coupled-pentagon solution
+          $L\in\mathcal P(F,m)$ (no unitarity or unitarizability), an
+          invertible $L$-symbol forces either $m\equiv 0$ (vacuous) or $m_a>0$
+          for all $a$. In the positive case, the two-sided integral $\Lambda$
+          extracts pairing blocks $C_a,B_a,B'_a$, coassociativity together with
+          Frobenius reciprocity proves every $C_a$ invertible, the zigzag
+          coupled-pentagon block gives $C_a B'_a=\gamma_a\mathrm{Id}_{m_a}$
+          ($\gamma_a\ne 0$), and $S(X)_a=C_a X_{\bar a}^{\top}C_a^{-1}$ endows
+          $(\mathcal A,\Delta_L)$ with a bijective Hopf antipode
+          ($S^2(X)_a=g_a X_a g_a^{-1}$) and coalgebra anti-homomorphism.
+          Explicit left and right cointegrals
+          $\lambda(X)=\sum_a \gamma_a^{-1}\operatorname{tr}(g_a X_a)$ and
+          $\rho=\lambda\circ S$ satisfy $\theta_{\mathrm L}(\lambda)=\mathbf 1$
+          and $\theta_{\mathrm L}(\rho)_a=\gamma_{\bar a}\gamma_a^{-1}g_a^2$;
+          finite order of the group-like modular element
+          $a_0=\theta_{\mathrm L}(\rho)$ and the Weyl unitarian trick yield
+          $\lambda(\mathbf 1)\ne 0$, unimodularity $\lambda=\rho$, and
+          $S^4=\mathrm{id}$. Finally, the Larson--Radford trace identity
+          $\operatorname{Tr}_{\mathcal A}(S^2\circ P_{\mathrm R})=D_m^{-1}\lambda(\mathbf 1)\in\mathbb{Z}$
+          forces $\lambda=D_m\tau$, proving unconditionally that every
+          $L\in\mathcal P(F,m)$ carries a Haar cointegral:
+          $\mathcal P_{\mathrm{Haar}}(F,m)=\mathcal P(F,m)$. Consequently,
+          local Ocneanu rigidity, relative orbit clopenness, varying-bond
+          phase invariance, and fixed-$F$ necessity hold unconditionally on the
+          entire coupled-pentagon locus of every fusion ring without any
+          positivity, Haar-cointegral, or unitarizability hypothesis. An
+          explicit $\mathbb{Z}_2$ witness ($m=1$, $L^{10}=2$, $L^{ab}=1$
+          otherwise) shows that non-unitarizable coupled-pentagon solutions do
+          exist and strictly require this Hopf-cointegral argument.
 \end{enumerate}%
 \footnote{
     \leanid{MPSTensor.MPOSymmetry.FusionFSymbols},
@@ -878,11 +913,35 @@ general Hopf-free Haar coupled-pentagon locus:
     \leanid{MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixGaugeEquiv},
     \leanid{MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixGaugeEquiv},
     and \leanid{MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_scalarGram_of_isFusionRing},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionUnconditionalPhaseClassification}.}
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionUnconditionalPhaseClassification};
+    \leanid{MPSTensor.MPOSymmetry.exists_singleBlockPairC_inv},
+    \leanid{MPSTensor.MPOSymmetry.exists_singleBlockZigzag_gamma},
+    \leanid{MPSTensor.MPOSymmetry.SingleBlockHopfData},
+    \leanid{MPSTensor.MPOSymmetry.SingleBlockHopfData.antipode_sq},
+    \leanid{MPSTensor.MPOSymmetry.SingleBlockHopfData.antipode_right_axiom},
+    and \leanid{MPSTensor.MPOSymmetry.SingleBlockHopfData.antipode_left_axiom},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionHopfAntipode};
+    \leanid{MPSTensor.MPOSymmetry.trace_mul_trace_pow_pred_of_pow_eq_one},
+    \leanid{MPSTensor.MPOSymmetry.SingleBlockHopfData.coprod_antipode},
+    \leanid{MPSTensor.MPOSymmetry.SingleBlockHopfData.leftCoint},
+    \leanid{MPSTensor.MPOSymmetry.SingleBlockHopfData.rightCoint},
+    \leanid{MPSTensor.MPOSymmetry.SingleBlockHopfData.thetaL_injective},
+    and \leanid{MPSTensor.MPOSymmetry.SingleBlockHopfData.leftCoint_eq_rightCoint},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionHopfDualCointegral};
+    \leanid{MPSTensor.MPOSymmetry.eq_zero_or_forall_pos_of_isFusionRing},
+    \leanid{MPSTensor.MPOSymmetry.SingleBlockHopfData.hasHaarCointegral_of_pos},
+    \leanid{MPSTensor.MPOSymmetry.hasHaarCointegral_of_isFusionRing},
+    \leanid{MPSTensor.MPOSymmetry.haarCoupledPentagonLocus_eq_coupledPentagonLocus_of_isFusionRing},
+    \leanid{MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_coupledPentagonLocus_of_isFusionRing},
+    \leanid{MPSTensor.MPOSymmetry.closure_orbit_inter_coupledPentagon_eq_of_isFusionRing},
+    \leanid{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.singleBlockLSymbolGaugeEquiv_endpoints_of_isFusionRing},
+    \leanid{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing},
+    \leanid{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_isFusionRing},
+    and \leanid{MPSTensor.MPOSymmetry.exists_nonUnitarizable_hasHaarCointegral_z2},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionHopfCointegral}.}
 The unrestricted source-faithful symmetric path for non-scalar physical Gram
-matrices, non-unitarizable non-Haar single-block coupled-pentagon solutions,
-multi-block Ocneanu rigidity, and beyond-MPS gapped Hamiltonian necessity
-(dropping pointwise bounded-bond exact-MPS ground lines) remain open.
+matrices, multi-block Ocneanu rigidity, and beyond-MPS gapped Hamiltonian
+necessity (dropping pointwise bounded-bond exact-MPS ground lines) remain open.
 
 For the block-injective construction for degenerate ground spaces
 (lines 1695 onwards), the exact action and fusion of the common operators,
@@ -931,19 +990,20 @@ general fusion-category varying-bond pointwise-normal multiplicity invariance,
 orbit-space path continuity, coupled-pentagon realization, unconditional local
 Ocneanu rigidity and varying-bond phase invariance for all left-cancellative
 $m\le 1$ fusion actions (including anomalous $\mathrm{Vec}_G^\omega$), for
-multiplicity-$2$ $\mathrm{Rep}(S_3)$, and for arbitrary fusion multiplicity
-tables and arbitrary single-block multiplicities on the Haar coupled-pentagon
-locus (yielding unconditional varying-bond phase invariance from a single
-Haar or unitarizable endpoint and bidirectional fixed-$F$ classification for
-arbitrary fusion rings with $m_a>0$), and scoped block-injective phase
-classification provide the formalized core of Sections~2--5. Keep the already
-proved scalar group and fusion-ring results as separate reusable inputs.
+multiplicity-$2$ $\mathrm{Rep}(S_3)$, for arbitrary fusion multiplicity tables
+and arbitrary single-block multiplicities on the Haar coupled-pentagon locus,
+and unconditionally across the entire coupled-pentagon locus of every fusion
+ring without Haar-cointegral or unitarizability hypotheses (via Hopf antipode
+construction, Weyl unitarian unimodularity, and Larson--Radford trace
+collapse), together with bidirectional fixed-$F$ classification for arbitrary
+fusion rings with $m_a>0$ and scoped block-injective phase classification
+provide the formalized core of Sections~2--5. Keep the already proved scalar
+group and fusion-ring results as separate reusable inputs.
 
 The remaining open obligations concern non-scalar physical Gram obstructions to
 mixed-path adjoint closure and weak-Hopf realization
 (\path{docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex},
 \path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}),
-non-unitarizable non-Haar single-block coupled-pentagon solutions and
 multi-block Ocneanu rigidity, beyond-MPS gapped Hamiltonian necessity without
 pointwise bounded-bond exact-MPS ground lines, and remaining exact examples and
 completeness claims in Section~6. Each retains its own source hypotheses and

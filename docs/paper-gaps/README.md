@@ -1114,12 +1114,16 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   multiplicity-2 regular `Rep(S₃)` action (`SingleBlockCoupledPentagon.lean`,
   `FusionLocalOcneanuRigidity.lean`, `RepS3LocalOcneanuRigidity.lean`), as well
   as general arbitrary-multiplicity ($m_a \ge 1$) local Ocneanu rigidity on the
-  Haar-cointegral locus (covering all unitarizable `L`-symbols on any fusion
-  ring with positive multiplicities) and unconditional varying-bond phase
+  entire single-block coupled-pentagon locus for any fusion ring — proving
+  `HasHaarCointegral` unconditionally without unitarity or unitarizability via
+  a self-contained Larson–Radford Hopf-algebra argument (`FusionHopfAntipode.lean`,
+  `FusionHopfDualCointegral.lean`, `FusionHopfCointegral.lean`, alongside an
+  explicit non-unitarizable `ℤ₂` witness) — and unconditional varying-bond phase
   classification (`FusionSingleBlockCoproduct.lean`,
   `FusionHaarCointegral.lean`, `FusionSingleBlockOcneanuRigidity.lean`,
   `FusionUnconditionalPhaseClassification.lean`), alongside the remaining
-  non-scalar Gram sufficiency and beyond-exact-MPS path frontier.
+  multi-block Ocneanu rigidity, non-scalar Gram sufficiency, and
+  beyond-exact-MPS path frontier.
 - `glm23_mixed_path_parent_commutation.tex` (scope restriction, open) records
   that Section 5 takes the canonical parent along the mixed path without
   showing that it commutes with the common operators, gives an explicit
