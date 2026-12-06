@@ -85,34 +85,16 @@ private theorem eq_zero_of_trace_mul_conjTranspose_re_eq_zero {n : Type*} [Finty
     ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ Complex.normSq_nonneg _).mp hi j
       (Finset.mem_univ j))
 
-private theorem pow_eq_self_of_mul_self {n : Type*} [Fintype n] [DecidableEq n]
-    {P : Matrix n n ℂ} (hP : P * P = P) {N : ℕ} (hN : 0 < N) : P ^ N = P := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp hN)
-  clear hN
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, ih, hP]
-
 private theorem exists_unit_sq_eq {c : ℂ} (hc : Complex.normSq c = 1) :
     ∃ ζ : ℂ, ‖ζ‖ = 1 ∧ ζ * ζ = c := by
-  by_cases hneg : c = -1
-  · exact ⟨Complex.I, Complex.norm_I, by rw [hneg, Complex.I_mul_I]⟩
-  · have hpos : 0 < Complex.normSq (c + 1) :=
-      Complex.normSq_pos.mpr fun h ↦ hneg (eq_neg_of_add_eq_zero_left h)
-    let r : ℝ := Real.sqrt (Complex.normSq (c + 1))
-    have hr_sq : r * r = Complex.normSq (c + 1) := Real.mul_self_sqrt hpos.le
-    have hmul : c * (starRingEnd ℂ) (c + 1) = c + 1 := by
-      rw [map_add, map_one, mul_add, mul_one, Complex.mul_conj, hc, Complex.ofReal_one, add_comm]
-    refine ⟨(c + 1) / (r : ℂ), ?_, ?_⟩
-    · have hsq : ‖(c + 1) / (r : ℂ)‖ ^ 2 = 1 := by
-        rw [← Complex.normSq_eq_norm_sq, map_div₀, Complex.normSq_ofReal, hr_sq, div_self hpos.ne']
-      nlinarith [norm_nonneg ((c + 1) / (r : ℂ))]
-    · have hden : (r : ℂ) * (r : ℂ) ≠ 0 :=
-        mul_ne_zero (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hpos).ne')
-          (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hpos).ne')
-      rw [div_mul_div_comm, div_eq_iff hden, ← Complex.ofReal_mul, hr_sq, ← Complex.mul_conj]
-      calc (c + 1) * (c + 1) = (c + 1) * (c * (starRingEnd ℂ) (c + 1)) := by rw [hmul]
-        _ = c * ((c + 1) * (starRingEnd ℂ) (c + 1)) := by ring
+  obtain ⟨ζ, hζ⟩ := IsAlgClosed.exists_pow_nat_eq c (n := 2) (by norm_num)
+  refine ⟨ζ, ?_, by rw [← sq, hζ]⟩
+  have hns : Complex.normSq ζ = 1 := by
+    have h2 : Complex.normSq ζ * Complex.normSq ζ = 1 := by
+      rw [← Complex.normSq_mul, ← sq, hζ, hc]
+    nlinarith [Complex.normSq_nonneg ζ]
+  rw [Complex.normSq_eq_norm_sq] at hns
+  nlinarith [norm_nonneg ζ]
 
 private theorem matrix_pow_conj_unitary {n : Type*} [Fintype n] [DecidableEq n]
     (U M : Matrix n n ℂ) (hU : Uᴴ * U = 1) (N : ℕ) :
@@ -214,7 +196,7 @@ theorem isHermitian_and_trace_eq_one_of_isIdempotent_of_trace_mul_conjTranspose_
       (by rw [hrank_eq, Nat.cast_one] at htr_re; linarith), add_zero]
   have hBtr_one : B.trace = 1 := by rw [hBP_eq, hBBh.supportProj_trace, hrank_eq, Nat.cast_one]
   exact ⟨by rw [hBP_eq, hPh], hBtr_one, fun N hN ↦ by
-    rw [pow_eq_self_of_mul_self hB_idem hN, hBtr_one, Complex.normSq_one]⟩
+    rw [IsIdempotentElem.pow_eq hB_idem (Nat.pos_iff_ne_zero.mp hN), hBtr_one, Complex.normSq_one]⟩
 
 /-- Phase-idempotent corollary: if `B = ζ • P` for a unit scalar `ζ` and an
 idempotent matrix `P` (`P² = P`), and `tr(B B†) = 1`, then `‖tr(B^N)‖² = 1` for
