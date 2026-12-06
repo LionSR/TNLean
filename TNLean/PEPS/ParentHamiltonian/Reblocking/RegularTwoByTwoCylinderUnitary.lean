@@ -53,7 +53,7 @@ abbrev CylBoundary (w : ℕ) := ZMod w ⊕ ZMod w
 def cylTilingEquiv (w h : ℕ) [NeZero w] : CylVertex w h × Fin 4 ≃ CylVertex (w * 2) (h * 2) :=
   ((Equiv.refl (CylVertex w h)).prodCongr kitaevCornerEquiv).trans
     ((Equiv.prodProdProdComm (ZMod w) (Fin h) (Fin 2) (Fin 2)).trans
-      ((kitaevDoubleCoordinateEquiv w).prodCongr (doubleFinEquiv h)))
+      ((kitaevDoubleCoordinateEquiv w).prodCongr (finProdFinEquiv (m := h) (n := 2))))
 
 /-- Incidence bijection for the periodic-horizontal / open-vertical `w × h` cylinder. SCP10. -/
 def cylLegEquiv (w h : ℕ) [NeZero w] [NeZero h] :
@@ -224,10 +224,6 @@ private theorem doubleCoord_sub0 (w : ℕ) [NeZero w] (x : ZMod w) :
   exact (eq_sub_of_add_eq (by simpa [kitaevPeriodicTilingEquiv, kitaevCornerEquiv,
     kitaevTiledRight, sub_add_cancel] using h.symm)).symm
 
-private theorem cylForallFinFour {Q : Fin 4 → Prop}
-    (h0 : Q 0) (h1 : Q 1) (h2 : Q 2) (h3 : Q 3) : ∀ i : Fin 4, Q i := fun i ↦ by
-  fin_cases i <;> assumption
-
 private theorem cylFineState_eq_blocked [Group G] [Fintype G] (w h : ℕ) [NeZero w] [NeZero h]
     (a : (Fin 4 → G) → P → ℂ) (g : G) (β : CylBoundary w → G × G)
     (τ : CylVertex w h → Fin 4 → P) :
@@ -235,18 +231,19 @@ private theorem cylFineState_eq_blocked [Group G] [Fintype G] (w h : ℕ) [NeZer
       openNetBlockedState (cylLegEquiv w h) (cylTwist w h g) a β τ := by
   refine openNetFine_eq_blocked_of_legs (cylLegEquiv w h) (cylLegEquiv (w * 2) (h * 2))
     (cylTilingEquiv w h) (cylFineBondEquiv w h) (cylTwist w h g) (cylTwist (w * 2) (h * 2) g)
-    a β _ τ fun η xint ⟨x, y⟩ ↦ ?_
+    a β _ τ fun η xint ⟨x, y⟩ k j ↦ ?_
   have hh := NeZero.pos h
   have hc0 : kitaevCornerEquiv 0 = (1, 1) := rfl; have hc1 : kitaevCornerEquiv 1 = (1, 0) := rfl
   have hc2 : kitaevCornerEquiv 2 = (0, 0) := rfl; have hc3 : kitaevCornerEquiv 3 = (0, 1) := rfl
-  refine cylForallFinFour ?_ ?_ ?_ ?_ <;> refine cylForallFinFour ?_ ?_ ?_ ?_
+  rcases (show k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 by fin_cases k <;> simp) with rfl | rfl | rfl | rfl <;>
+  rcases (show j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 by fin_cases j <;> simp) with rfl | rfl | rfl | rfl
   all_goals
-    simp only [twoByTwoSiteLegs, cylTilingEquiv, doubleFinEquiv, openLegConfig, cylLegEquiv,
+    simp only [twoByTwoSiteLegs, cylTilingEquiv, finProdFinEquiv, openLegConfig, cylLegEquiv,
       cylTwist, hc0, hc1, hc2, hc3, Equiv.trans_apply, Equiv.prodCongr_apply, Equiv.refl_apply,
       Equiv.prodProdProdComm_apply, Equiv.coe_fn_mk, Equiv.coe_fn_symm_mk, Prod.map_apply,
       Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.val_zero,
-      Fin.val_one, add_zero, doubleCoord_sub0, doubleCoord_sub1, kitaevDoubleCoordinateEquiv_seam,
-      true_and, false_and, zero_ne_one, ↓reduceIte]
+      Fin.val_one, doubleCoord_sub0, doubleCoord_sub1,
+      kitaevDoubleCoordinateEquiv_seam, true_and, false_and, zero_ne_one, ↓reduceIte]
     try split_ifs <;> try omega
     all_goals
       simp only [openNetBondPackEquiv, cylFineBondEquiv, cylFineBoundaryEquiv,

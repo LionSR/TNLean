@@ -550,11 +550,6 @@ theorem openNet_subspace_map [Group G] {ι κ γ : Type*} [Fintype ι] [Fintype 
         smul_smul, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hR.ne'), one_smul]]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨β, rfl⟩)
 
-/-- Binary doubling bijection `Fin n × Fin 2 ≃ Fin (n * 2)`. Source: SCP10, Obs. 6.6. -/
-def doubleFinEquiv (n : ℕ) : Fin n × Fin 2 ≃ Fin (n * 2) :=
-  ⟨fun p ↦ ⟨2 * p.1.1 + p.2.1, by omega⟩, fun k ↦ (⟨k.1 / 2, by omega⟩, ⟨k.1 % 2, by omega⟩),
-   fun ⟨_, _⟩ ↦ Prod.ext (Fin.ext (by dsimp; omega)) (Fin.ext (by dsimp; omega)),
-   fun _ ↦ Fin.ext (by dsimp; omega)⟩
 /-- Restriction of a `LinearIsometryEquiv` along an equality of mapped submodules. SCP10. -/
 def submoduleIsometryEquiv {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂]
@@ -578,7 +573,7 @@ abbrev OpenRectBoundary (w h : ℕ) := Fin w ⊕ Fin h ⊕ Fin w ⊕ Fin h
 def openRectTilingEquiv (w h : ℕ) : OpenRectVertex w h × Fin 4 ≃ OpenRectVertex (w * 2) (h * 2) :=
   ((Equiv.refl (OpenRectVertex w h)).prodCongr kitaevCornerEquiv).trans
     ((Equiv.prodProdProdComm (Fin w) (Fin h) (Fin 2) (Fin 2)).trans
-      ((doubleFinEquiv w).prodCongr (doubleFinEquiv h)))
+      ((finProdFinEquiv (m := w) (n := 2)).prodCongr (finProdFinEquiv (m := h) (n := 2))))
 
 /-- Incidence bijection for the `w × h` open rectangle (`w, h ≥ 1`). Source: SCP10, Obs. 6.6. -/
 def openRectLegEquiv (w h : ℕ) [NeZero w] [NeZero h] :
@@ -717,10 +712,6 @@ theorem openRectTwoByTwoScale_pos [Group G] [Fintype G] (w h : ℕ) (c : ℝ) (h
   mul_pos (pow_pos (Real.sqrt_pos.mpr (mul_pos (Nat.cast_pos.mpr Fintype.card_pos)
     (pow_pos hc 3))) _) (pow_pos (Real.sqrt_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)) _)
 
-private theorem forall_fin_four {Q : Fin 4 → Prop}
-    (h0 : Q 0) (h1 : Q 1) (h2 : Q 2) (h3 : Q 3) : ∀ i : Fin 4, Q i := fun i ↦ by
-  fin_cases i <;> assumption
-
 private theorem openRectFineState_eq_blocked [Group G] [Fintype G] (w h : ℕ) [NeZero w] [NeZero h]
     (a : (Fin 4 → G) → P → ℂ) (β : OpenRectBoundary w h → G × G)
     (τ : OpenRectVertex w h → Fin 4 → P) :
@@ -728,17 +719,18 @@ private theorem openRectFineState_eq_blocked [Group G] [Fintype G] (w h : ℕ) [
       openNetBlockedState (openRectLegEquiv w h) (fun _ ↦ (1 : G)) a β τ := by
   refine openNetFine_eq_blocked_of_legs (openRectLegEquiv w h)
     (openRectLegEquiv (w * 2) (h * 2)) (openRectTilingEquiv w h) (openRectFineBondEquiv w h)
-    (fun _ ↦ (1 : G)) (fun _ ↦ (1 : G)) a β _ τ fun η xint ⟨x, y⟩ ↦ ?_
+    (fun _ ↦ (1 : G)) (fun _ ↦ (1 : G)) a β _ τ fun η xint ⟨x, y⟩ k j ↦ ?_
   have hw := NeZero.pos w; have hh := NeZero.pos h
   have hc0 : kitaevCornerEquiv 0 = (1, 1) := rfl; have hc1 : kitaevCornerEquiv 1 = (1, 0) := rfl
   have hc2 : kitaevCornerEquiv 2 = (0, 0) := rfl; have hc3 : kitaevCornerEquiv 3 = (0, 1) := rfl
-  refine forall_fin_four ?_ ?_ ?_ ?_ <;> refine forall_fin_four ?_ ?_ ?_ ?_
+  rcases (show k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 by fin_cases k <;> simp) with rfl | rfl | rfl | rfl <;>
+  rcases (show j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 by fin_cases j <;> simp) with rfl | rfl | rfl | rfl
   all_goals
-    simp only [twoByTwoSiteLegs, openRectTilingEquiv, doubleFinEquiv, openLegConfig,
+    simp only [twoByTwoSiteLegs, openRectTilingEquiv, finProdFinEquiv, openLegConfig,
       openRectLegEquiv, hc0, hc1, hc2, hc3, Equiv.trans_apply, Equiv.prodCongr_apply,
       Equiv.refl_apply, Equiv.prodProdProdComm_apply, Equiv.coe_fn_mk, Equiv.coe_fn_symm_mk,
       Prod.map_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
-      Fin.val_zero, Fin.val_one, add_zero]
+      Fin.val_zero, Fin.val_one]
     split_ifs <;> try omega
     all_goals
       simp only [openNetBondPackEquiv, openRectFineBondEquiv, openRectFineBoundaryEquiv,
