@@ -44,11 +44,16 @@ The closing Section~\ref{sec:mpo_cap_general_ocneanu_rigidity} generalizes
 local Ocneanu rigidity to arbitrary fusion multiplicity tables, arbitrary
 $F$-symbols, and arbitrary single-block action multiplicities on the Haar
 coupled pentagon locus (Theorem~\ref{thm:mpo_cap_general_local_ocneanu_rigidity}),
-and combines orbit clopenness, automatic unitary gauge upgrade, and mixed-path
+combines orbit clopenness, automatic unitary gauge upgrade, and mixed-path
 constructions into unconditional varying-bond phase invariance and bidirectional
 fixed-$F$ phase classification for arbitrary fusion rings with strictly positive
 single-block multiplicities
-(Theorem~\ref{thm:mpo_cap_unconditional_fusion_classification}).
+(Theorem~\ref{thm:mpo_cap_unconditional_fusion_classification}), and finally
+removes the Haar-cointegral and unitarizability restrictions altogether for
+every fusion ring by constructing the Hopf-algebra antipode and explicit
+cointegrals on $\mathcal A$ and running the Larson--Radford trace collapse
+across the full coupled pentagon locus
+(Theorem~\ref{thm:mpo_cap_unconditional_fusion_hopf_rigidity}).
 
 \section{Symmetric attachment of canonical endpoint parents}
 \label{sec:mpo_cap_endpoint_attachment}
@@ -2347,17 +2352,24 @@ $\mathrm{Rep}(S_3)$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm2
 This section removes the multiplicity-$1$ and $\mathrm{Rep}(S_3)$ restrictions of
 Section~\ref{sec:mpo_cap_local_ocneanu_rigidity} for arbitrary fusion
 multiplicity tables $N^c_{ab}$, arbitrary fusion $F$-symbols $F$, and arbitrary
-single-block action multiplicities $m_a\in\N$. Passing directly to the
-semisimple block algebra $\mathcal A=\prod_a M_{m_a}(\C)$ with coproduct
-$\Delta_L$ avoids constructing a Hopf or weak-Hopf algebra: a six-step
+single-block action multiplicities $m_a\in\N$. Passing to the semisimple block
+algebra $\mathcal A=\prod_a M_{m_a}(\C)$ with coproduct $\Delta_L$, a six-step
 Kadison--Schwarz argument yields a Haar cointegral for every unitary (and hence
 every unitarizable) solution of the coupled pentagon equation on a fusion ring,
 a four-line contracting homotopy establishes $\ker dP_L=\operatorname{im} d\Phi_L$,
-and the strict inverse function theorem yields local Ocneanu rigidity
-(Theorem~\ref{thm:mpo_cap_general_local_ocneanu_rigidity}) and unconditional
-varying-bond phase invariance together with bidirectional fixed-$F$ phase
+and the strict inverse function theorem yields local Ocneanu rigidity on the
+Haar locus (Theorem~\ref{thm:mpo_cap_general_local_ocneanu_rigidity}) together
+with varying-bond phase invariance and bidirectional fixed-$F$ phase
 classification for arbitrary fusion rings and arbitrary strictly positive
-multiplicities (Theorem~\ref{thm:mpo_cap_unconditional_fusion_classification})~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+multiplicities (Theorem~\ref{thm:mpo_cap_unconditional_fusion_classification}).
+The concluding Hopf-algebraic development then eliminates the Haar-cointegral
+and unitarizability assumptions completely on every fusion ring: the two-sided
+integral $\Lambda$ extracts invertible pairing blocks $C_a$ and an explicit
+antipode $S$ on $(\mathcal A,\Delta_L)$, explicit left and right cointegrals
+$\lambda,\rho$ coincide by the Weyl unitarian trick, and a Larson--Radford
+trace collapse proves $\mathcal P_{\mathrm{Haar}}(F,m)=\mathcal P(F,m)$
+unconditionally for arbitrary $m$, arbitrary $F$, and arbitrary invertible
+$L\in\mathcal P(F,m)$ (Theorem~\ref{thm:mpo_cap_unconditional_fusion_hopf_rigidity})~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
 
 \begin{definition}[Single-block bialgebra coproduct and tree compositions]
     \label{def:mpo_cap_single_block_coprod}
@@ -2958,4 +2970,498 @@ multiplicities (Theorem~\ref{thm:mpo_cap_unconditional_fusion_classification})~\
     Lemma~\ref{thm:mpo_arbitrary_mixed_fusion} to a fixed-$F$ witness. Claim~(4)
     combines~(2),~(3), and Lemma~\ref{lem:mpo_cap_fusion_ring_unitary_upgrade}(2)--(3)
     with Theorem~\ref{thm:mpo_cap_le_one_phase_classification}(3).
+\end{proof}
+
+\begin{definition}[Matrix-unit basis, two-sided integral, and pairing blocks]
+    \label{def:mpo_cap_hopf_pairing_blocks}
+    \lean{MPSTensor.MPOSymmetry.SingleBlockIdx,
+        MPSTensor.MPOSymmetry.singleBlockUnit,
+        MPSTensor.MPOSymmetry.singleBlockDual,
+        MPSTensor.MPOSymmetry.singleBlockUnit_apply_eq_ite,
+        MPSTensor.MPOSymmetry.singleBlockDual_singleBlockUnit,
+        MPSTensor.MPOSymmetry.singleBlockBlockBasis,
+        MPSTensor.MPOSymmetry.singleBlockBlockBasis_apply,
+        MPSTensor.MPOSymmetry.singleBlockLinearMap_apply_eq_sum,
+        MPSTensor.MPOSymmetry.singleBlockUnitIdx,
+        MPSTensor.MPOSymmetry.singleBlockCounit,
+        MPSTensor.MPOSymmetry.singleBlockIntegral,
+        MPSTensor.MPOSymmetry.singleBlockPairC,
+        MPSTensor.MPOSymmetry.singleBlockPairB,
+        MPSTensor.MPOSymmetry.singleBlockPairB',
+        MPSTensor.MPOSymmetry.singleBlockDualCast,
+        MPSTensor.MPOSymmetry.singleBlockCoprodLM,
+        MPSTensor.MPOSymmetry.singleBlockDualCoordLM,
+        MPSTensor.MPOSymmetry.singleBlockDualCoordLM_apply}
+    \leanok
+    \uses{def:mposym_fusion_ring,def:mpo_cap_single_block_coprod}
+    Let $(N,e,\overline{\cdot})$ be a fusion ring and $m_a>0$ for all $a$ with
+    $m_e=1$. Index the standard matrix-unit basis $\{E_p\}_{p\in I_m}$ of
+    $\mathcal A=\prod_a M_{m_a}(\C)$ by $I_m=\{(a,i,j)\mid 0\le a<r,\ 0\le i,j<m_a\}$,
+    with dual coordinate functionals $\delta_p(X)=(X_a)_{ij}$, so that
+    $f(X)=\sum_{p\in I_m}\delta_p(X)\,f(E_p)$ for every $\C$-linear map $f$ on
+    $\mathcal A$. Define the counit $\varepsilon(X)=(X_e)_{0,0}$, the central
+    two-sided integral $\Lambda\in\mathcal A$ with $\Lambda_c=\delta_{c,e}\Id_{m_c}$,
+    the linear coproduct $\Delta_{L,K}:\mathcal A\to\mathcal A^{\otimes 2}$, and
+    for each simple label $a$ the $m_a\times m_{\bar a}$ pairing blocks
+    \begin{align}
+        (C_a)_{ij}  & = L^{a\bar a}_{(i,j),(e,0,0)},  &
+        (B_a)_{ij}  & = K^{a\bar a}_{(e,0,0),(i,j)},  &
+        (B'_a)_{ij} & = K^{\bar a a}_{(e,0,0),(j,i)},
+        \label{eq:mpo_cap_hopf_pairing_blocks}
+    \end{align}
+    together with the canonical index identification
+    $\operatorname{Fin}(m_a)\simeq\operatorname{Fin}(m_{\overline{\bar a}})$
+    induced by $\overline{\bar a}=a$~\cite[Section~3]{GarreRubio2023MPOSym}.
+\end{definition}
+
+\begin{lemma}[Invertibility of pairing blocks and zigzag scalar identity]
+    \label{lem:mpo_cap_pairing_inv_and_zigzag}
+    \lean{MPSTensor.MPOSymmetry.trace_eq_finrank_range_of_mul_self,
+        MPSTensor.MPOSymmetry.singleBlockCoprod_integral_apply,
+        MPSTensor.MPOSymmetry.singleBlockCoprod_mul,
+        MPSTensor.MPOSymmetry.exists_singleBlockPairC_inv,
+        MPSTensor.MPOSymmetry.exists_singleBlockZigzag_gamma}
+    \leanok
+    \uses{def:mpo_cap_hopf_pairing_blocks,def:mpo_cap_single_block_coupled_pentagon,lem:mpo_cap_single_block_coprod_props}
+    Let $(N,e,\overline{\cdot})$ be a fusion ring, $m_a>0$ with $m_e=1$ and
+    $m_{\bar a}=m_a$, $F$ arbitrary fusion $F$-symbols, and
+    $L\in\mathcal P(F,m)$ with two-sided inverse $K$.
+    \begin{enumerate}
+        \item Every complex idempotent matrix $P^2=P$ satisfies
+              $\tr(P)=\dim_{\C}\operatorname{im}(P)$.
+        \item The coproduct $\Delta_{L,K}$ is multiplicative on $\mathcal A$,
+              and on the integral $\Lambda$ it satisfies
+              \begin{align}
+                  \Delta_{L,K}(\Lambda)_{a,b;(i,j),(i',j')}
+                   & = \delta_{b,\bar a}\,(C_a)_{ij}(B_a)_{i'j'}.
+                  \label{eq:mpo_cap_coprod_integral}
+              \end{align}
+        \item Every pairing matrix $C_a\in M_{m_a\times m_{\bar a}}(\C)$ admits
+              a two-sided inverse $C_a^{-1}\in M_{m_{\bar a}\times m_a}(\C)$:
+              $C_a C_a^{-1}=\Id_{m_a}$ and $C_a^{-1} C_a=\Id_{m_{\bar a}}$.
+        \item For every label $a$, there exists a nonzero scalar
+              $\gamma_a\in\C^\times$ such that the zigzag identity
+              \begin{align}
+                  C_a B'_a
+                   & = \gamma_a \Id_{m_a}
+                  \label{eq:mpo_cap_zigzag_gamma}
+              \end{align}
+              holds.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_single_block_coprod_props}
+    Claim~(1) evaluates the trace of $P$ in a basis adapted to the direct-sum
+    decomposition $\C^n=\operatorname{im}(P)\oplus\ker(P)$. Multiplicativity of
+    $\Delta_{L,K}$ in~(2) follows from $K^{ab}L^{ab}=\Id$ and multiplicativity
+    of $D_N$; since $N^e_{ab}=\delta_{b,\bar a}$ and $m_e=1$, evaluating
+    (\ref{eq:mpo_cap_single_block_coprod}) at $\Lambda$ yields
+    (\ref{eq:mpo_cap_coprod_integral}).
+
+    For~(3), $(K^{a\bar a}L^{a\bar a})_{(e,0,0),(e,0,0)}=1$ gives
+    $\sum_{i,j}(B_a)_{ij}(C_a)_{ij}=1$, so $C_a\ne 0$ and $B_a\ne 0$; set
+    $r_a=\dim_{\C}\operatorname{im}(C_a)\in[1,m_a]$ with $r_e=1$. Fix $a,b,c$
+    and evaluate coassociativity
+    $(\Delta_{L,K}\otimes\Id)\Delta_{L,K}(\Lambda)=(\Id\otimes\Delta_{L,K})\Delta_{L,K}(\Lambda)$
+    at block $(a,b,c)$. On the right-hand side only $f=\bar a$ survives and the
+    first index enters solely through $(C_a)_{il}$, so every vector orthogonal
+    to $\operatorname{im}(C_a)$ annihilates the first index of the left-hand
+    side. On the left-hand side only $v=\bar c$ survives; selecting an index
+    $k'_0$ for which the column $n'\mapsto (B_{\bar c})_{n',k'_0}$ is nonzero,
+    any projection $Q_{\bar c}$ onto $\operatorname{im}(C_{\bar c})$ factors
+    through the slices of the left-hand side. Assembling $Q=(Q_d)_d\in\mathcal A$
+    yields an idempotent $P=\Delta_{L,K}(Q)_{ab}$ with
+    $\operatorname{im}(P)\subseteq\operatorname{im}(C_a)\otimes\C^{m_b}$.
+    By~(1) and $D_N(Q)_{ab}$,
+    \begin{align}
+        \sum_d N^d_{ab}\,r_d
+         & = \tr(P) = \dim_{\C}\operatorname{im}(P) \le r_a m_b.
+        \notag
+    \end{align}
+    Multiplying by $m_a>0$, summing over $a$, and applying Frobenius
+    reciprocity $N^d_{ab}=N^a_{d\bar b}$ together with $\sum_a N^a_{d\bar b}m_a=m_d m_{\bar b}=m_d m_b$
+    yields $\sum_d r_d m_d m_b\le\sum_a r_a m_a m_b$, forcing equality for every
+    $(a,b)$. Evaluating at $a=e$ gives $r_b=r_e m_b=m_b$, so $C_b$ is
+    invertible.
+
+    For~(4), rewrite the coupled pentagon equation
+    $L_{\mathrm L}^{a\bar a a}\mathbf F^{a\bar a a}=L_{\mathrm R}^{a\bar a a}$
+    as $(K_{\mathrm R}^{a\bar a a}L_{\mathrm L}^{a\bar a a})\mathbf F^{a\bar a a}=\Id$,
+    and evaluate at target label $a$ and tree indices $(e,0,0),(e,0,0)$. The
+    $(i,i')$-entry gives
+    \begin{align}
+        (C_a B'_a)_{ii'}\,(F^{a\bar a a}_a)_{(e,0,0),(e,0,0)}
+         & = \delta_{ii'}.
+        \notag
+    \end{align}
+    Because $C_a$ is invertible and $B'_a\ne 0$, the matrix $C_a B'_a$ is
+    nonzero, so $(F^{a\bar a a}_a)_{(e,0,0),(e,0,0)}\ne 0$ and
+    $\gamma_a=(F^{a\bar a a}_a)_{(e,0,0),(e,0,0)}^{-1}\ne 0$ satisfies
+    (\ref{eq:mpo_cap_zigzag_gamma}).
+\end{proof}
+
+\begin{definition}[Single-block Hopf antipode, dual convolution, and cointegrals]
+    \label{def:mpo_cap_single_block_hopf_data}
+    \lean{MPSTensor.MPOSymmetry.SingleBlockHopfData,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.coprodCoeff,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.pairCDual,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.pairCDualInv,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.gMat,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.gMatInv,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.antipodeLM,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.antipodeInvLM,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.convDual,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.leftCoint,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.rightCoint,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.thetaL}
+    \leanok
+    \uses{def:mpo_cap_hopf_pairing_blocks,lem:mpo_cap_pairing_inv_and_zigzag}
+    Package the data $(N,m,e,\overline{\cdot},F,L,K,C^{-1},\gamma)$ satisfying
+    the hypotheses and conclusions of Lemma~\ref{lem:mpo_cap_pairing_inv_and_zigzag}.
+    Write $c^X_{pq}=\Delta_{L,K}(X)_{a,b;(i,j),(i',j')}$ for
+    $p=(a,i,i'),q=(b,j,j')\in I_m$, and identify $C_{\bar a},C_{\bar a}^{-1}$
+    via $\overline{\bar a}=a$. Define:
+    \begin{enumerate}
+        \item The \emph{antipode} $S\in\operatorname{End}_{\C}(\mathcal A)$, the
+              \emph{squared-antipode matrix} $g_a\in M_{m_a}(\C)$ with inverse
+              $g_a^{-1}$, and the \emph{inverse antipode} $S^{-1}$ by
+              \begin{align}
+                  S(X)_a      & = C_a X_{\bar a}^\top C_a^{-1}, &
+                  g_a         & = C_a (C_{\bar a}^{-1})^\top,   &
+                  g_a^{-1}    & = C_{\bar a}^\top C_a^{-1},     &
+                  S^{-1}(X)_a & = g_a^{-1} S(X)_a g_a.
+                  \label{eq:mpo_cap_antipode_gmat}
+              \end{align}
+        \item The \emph{dual convolution product} on $\mathcal A^*$,
+              \begin{align}
+                  (f * g)(X)
+                   & = \sum_{p,q\in I_m} c^X_{pq}\,f(E_p)\,g(E_q).
+                  \label{eq:mpo_cap_conv_dual}
+              \end{align}
+        \item The \emph{explicit left and right cointegrals}
+              $\lambda,\rho\in\mathcal A^*$ and the \emph{left Fourier map}
+              $\theta_{\mathrm L}:\mathcal A^*\to\mathcal A$,
+              \begin{align}
+                  \lambda(X)
+                   & = \sum_a \gamma_a^{-1}\tr(g_a X_a),             &
+                  \rho(X)
+                   & = \sum_a \gamma_{\bar a}^{-1}\tr(g_a^{-1} X_a), &
+                  \delta_p(\theta_{\mathrm L}(f))
+                   & = \sum_{q\in I_m} c^\Lambda_{pq}\,f(E_q).
+                  \label{eq:mpo_cap_coints_thetaL}
+              \end{align}
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Antipode axioms and coalgebra anti-homomorphism]
+    \label{lem:mpo_cap_antipode_axioms_and_coalgebra}
+    \lean{MPSTensor.MPOSymmetry.SingleBlockHopfData.coprodCoeff_eq_sum,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.coprod_eq_sum_seqKron,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.coprodCoeff_counit_left,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.coprodCoeff_counit_right,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.pairCDual_mul_inv,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.pairCDualInv_mul,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.pairB'_eq_smul_Ci,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.pairB_eq_smul_pairCDualInv,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.Ci_dual_dual,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.gMat_mul_gMatInv,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.gMatInv_mul_gMat,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.trace_gMat,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.trace_gMatInv,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.gMat_unit_and_gamma_unit,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.blockAlg_cast_dual,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.antipode_dual_transpose,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.antipode_sq,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.antipode_right_axiom,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.antipode_left_axiom,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.coprodCoeff_coassoc,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.coprodCoeff_one,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.antipode_one,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.antipode_integral,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.antipodeInv_comp_antipode,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.antipode_comp_antipodeInv,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.coprod_antipode,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.convDual_assoc,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.convDual_antipode,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.convDual_antipode_sq}
+    \leanok
+    \uses{def:mpo_cap_single_block_hopf_data,lem:mpo_cap_single_block_coprod_props,lem:mpo_cap_pairing_inv_and_zigzag}
+    Under the data of Definition~\ref{def:mpo_cap_single_block_hopf_data}:
+    \begin{enumerate}
+        \item $B'_a=\gamma_a C_a^{-1}$, $B_a=\gamma_{\bar a}(C_{\bar a}^{-1})^\top$,
+              $g_a g_a^{-1}=\Id_{m_a}=g_a^{-1} g_a$,
+              $\tr(g_a)=\gamma_{\bar a}^{-1}$, $\tr(g_a^{-1})=\gamma_a^{-1}$,
+              and $g_e=\Id_{m_e}$, $\gamma_e=1$.
+        \item $S(\mathbf 1)=\mathbf 1$, $S(\Lambda)=\Lambda$,
+              $S^2(X)_a=g_a X_a g_a^{-1}$, $S^{-1}\circ S=\Id=S\circ S^{-1}$,
+              and $S$ satisfies both Hopf antipode axioms
+              \begin{align}
+                  \sum_{p,q\in I_m} c^X_{pq}\,E_p S(E_q)
+                   & = \varepsilon(X)\mathbf 1
+                  = \sum_{p,q\in I_m} c^X_{pq}\,S(E_p) E_q.
+                  \label{eq:mpo_cap_antipode_axioms}
+              \end{align}
+        \item $S$ is a coalgebra anti-homomorphism:
+              \begin{align}
+                  \Delta_{L,K}(S(X))
+                   & = \sum_{p,q\in I_m} c^X_{pq}\,S(E_q)\otimes S(E_p).
+                  \label{eq:mpo_cap_coprod_antipode}
+              \end{align}
+        \item Dual convolution (\ref{eq:mpo_cap_conv_dual}) is associative, and
+              satisfies $(f*g)\circ S=(g\circ S)*(f\circ S)$ and
+              $(f*g)\circ S^2=(f\circ S^2)*(g\circ S^2)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_pairing_inv_and_zigzag,lem:mpo_cap_single_block_coprod_props}
+    Left-multiplying (\ref{eq:mpo_cap_zigzag_gamma}) by $C_a^{-1}$ yields
+    $B'_a=\gamma_a C_a^{-1}$, and transposing at $\bar a$ gives
+    $B_a=\gamma_{\bar a}(C_{\bar a}^{-1})^\top$. Evaluating
+    $\sum_{i,j}(B_a)_{ij}(C_a)_{ij}=1$ directly computes
+    $\tr(g_a)=\gamma_{\bar a}^{-1}$ and $\tr(g_a^{-1})=\gamma_a^{-1}$; at $a=e$,
+    $m_e=1$ forces $g_e=1$ and $\gamma_e=1$. Direct substitution in
+    (\ref{eq:mpo_cap_antipode_gmat}) yields $S^2(X)_a=g_a X_a g_a^{-1}$ and
+    $S^{-1}\circ S=\Id=S\circ S^{-1}$.
+
+    For the antipode axioms (\ref{eq:mpo_cap_antipode_axioms}), rewrite
+    $\Delta_{L,K}(X)\Delta_{L,K}(\Lambda)=\varepsilon(X)\Delta_{L,K}(\Lambda)$
+    and $\Delta_{L,K}(\Lambda)\Delta_{L,K}(X)=\varepsilon(X)\Delta_{L,K}(\Lambda)$
+    entrywise at block $(a,\bar a)$ using (\ref{eq:mpo_cap_coprod_integral})
+    and invertibility of $C_a,B_a$; cancelling the common $B_a$ or $C_a$ factor
+    gives both identities in (\ref{eq:mpo_cap_antipode_axioms}).
+
+    For (\ref{eq:mpo_cap_coprod_antipode}), endow
+    $\operatorname{Hom}_{\C}(\mathcal A,\mathcal A^{\otimes 2})$ with the
+    associative convolution product induced by coassociativity of $c^X_{pq}$ and
+    multiplication in $\mathcal A^{\otimes 2}$, with unit
+    $\eta\circ\varepsilon$. By multiplicativity of $\Delta_{L,K}$ and the right
+    antipode axiom, $\Delta_{L,K}*(\Delta_{L,K}\circ S)=\eta\circ\varepsilon$;
+    by coassociativity and the left antipode axiom,
+    $((S\otimes S)\tau\Delta_{L,K})*\Delta_{L,K}=\eta\circ\varepsilon$.
+    Uniqueness of two-sided convolution inverses yields
+    (\ref{eq:mpo_cap_coprod_antipode}), and pairing (\ref{eq:mpo_cap_coprod_antipode})
+    with $f\otimes g$ yields $(f*g)\circ S=(g\circ S)*(f\circ S)$.
+\end{proof}
+
+\begin{lemma}[Fourier inversion, cointegral uniqueness, and unimodularity]
+    \label{lem:mpo_cap_cointegral_unimodularity}
+    \lean{MPSTensor.MPOSymmetry.exists_pow_eq_of_ne_zero,
+        MPSTensor.MPOSymmetry.trace_mul_trace_pow_pred_of_pow_eq_one,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.rightCoint_eq_leftCoint_comp_antipode,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.thetaL_injective,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.thetaL_leftCoint_mul,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.thetaL_leftCoint,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.thetaL_rightCoint,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.leftCoint_isLeft,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.rightCoint_isRight,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.eq_smul_leftCoint,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.eq_smul_rightCoint,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.leftCoint_eq_rightCoint}
+    \leanok
+    \uses{def:mpo_cap_single_block_hopf_data,lem:mpo_cap_antipode_axioms_and_coalgebra}
+    Under the data of Definition~\ref{def:mpo_cap_single_block_hopf_data}:
+    \begin{enumerate}
+        \item (\emph{Weyl unitarian trick}) For any complex matrix $h$ with
+              $h^k=\Id$ ($k>0$), $\operatorname{Re}(\tr(h)\tr(h^{k-1}))\ge 0$.
+        \item (\emph{Fourier inversion and modular element}) The map
+              $\theta_{\mathrm L}:\mathcal A^*\to\mathcal A$ is injective,
+              $\rho=\lambda\circ S$, and for every $Y\in\mathcal A$ and every
+              label $a$,
+              \begin{align}
+                  \sum_{q\in I_m} c^\Lambda_{pq}\,\lambda(Y E_q)
+                   & = \delta_p(S(Y)),                     &
+                  \theta_{\mathrm L}(\lambda)
+                   & = \mathbf 1,                          &
+                  \theta_{\mathrm L}(\rho)_a
+                   & = \gamma_{\bar a}\gamma_a^{-1} g_a^2.
+                  \label{eq:mpo_cap_fourier_modular}
+              \end{align}
+        \item (\emph{Left and right cointegral invariance and uniqueness}) For
+              all $f,g\in\mathcal A^*$, $f*\lambda=f(\mathbf 1)\lambda$ and
+              $\rho*g=g(\mathbf 1)\rho$. Conversely, any $\varphi,\psi\in\mathcal A^*$
+              satisfying $f*\varphi=f(\mathbf 1)\varphi$ or
+              $\psi*g=g(\mathbf 1)\psi$ for all $f,g$ obey
+              $\varphi=\varphi(\Lambda)\lambda$ and $\psi=\psi(\Lambda)\rho$.
+        \item (\emph{Unimodularity}) The left and right cointegrals coincide:
+              \begin{align}
+                  \lambda & = \rho.
+                  \label{eq:mpo_cap_unimodularity}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_antipode_axioms_and_coalgebra}
+    For~(1), $H=\sum_{t=0}^{k-1}(h^t)^\dagger h^t$ is positive definite (hence
+    invertible) and obeys $h^\dagger H h=H$, whence
+    $H h=(h^{k-1})^\dagger H$, $\tr(h)=\overline{\tr(h^{k-1})}$, and
+    $\tr(h)\tr(h^{k-1})=|\tr(h^{k-1})|^2\ge 0$.
+
+    For~(2), (\ref{eq:mpo_cap_coprod_integral}) and
+    $B_a=\gamma_{\bar a}(C_{\bar a}^{-1})^\top$ rewrite
+    $\theta_{\mathrm L}(f)_a=\gamma_{\bar a}\,C_a M_f(\bar a)(C_{\bar a}^{-1})^\top$
+    where $M_f(b)_{jj'}=f(E_{b,j,j'})$; invertibility of $C_a,C_{\bar a}$ and
+    $\gamma_{\bar a}\ne 0$ immediately make $\theta_{\mathrm L}$ injective.
+    Evaluating $M_f$ for $f(X)=\lambda(YX)$ and $f=\rho$ gives
+    (\ref{eq:mpo_cap_fourier_modular}), while reindexing by $a\mapsto\bar a$
+    and cyclicity of trace yield $\rho=\lambda\circ S$.
+
+    For~(3), applying the injective map $\theta_{\mathrm L}$ to $f*\lambda$
+    and using coassociativity of $c^\Lambda_{pq}$ together with
+    $\theta_{\mathrm L}(\lambda)=\mathbf 1$ yields
+    $\theta_{\mathrm L}(f*\lambda)=f(\mathbf 1)\mathbf 1=\theta_{\mathrm L}(f(\mathbf 1)\lambda)$,
+    hence $f*\lambda=f(\mathbf 1)\lambda$; conjugating by $S^{-1}$ via
+    Lemma~\ref{lem:mpo_cap_antipode_axioms_and_coalgebra}(4) gives
+    $\rho*g=g(\mathbf 1)\rho$. If $f*\varphi=f(\mathbf 1)\varphi$ for all $f$,
+    evaluating at $f=\delta_p$ on $\Lambda$ yields
+    $\theta_{\mathrm L}(\varphi)=\varphi(\Lambda)\mathbf 1=\theta_{\mathrm L}(\varphi(\Lambda)\lambda)$,
+    so $\varphi=\varphi(\Lambda)\lambda$; conjugating by $S^{-1}$ gives
+    uniqueness of $\rho$.
+
+    For~(4), let $a_0=\theta_{\mathrm L}(\rho)$. By associativity of $*$ and
+    uniqueness of $\rho$, $f*\rho=f(a_0)\rho$ for every $f\in\mathcal A^*$,
+    which forces $\Delta_{L,K}(a_0)=a_0\otimes a_0$ (group-like) and hence
+    $\Delta_{L,K}(a_0^k)=a_0^k\otimes a_0^k$ for all $k\in\N$. Distinct powers
+    of an invertible group-like element are linearly independent in the
+    finite-dimensional algebra $\mathcal A$, so $a_0^N=\mathbf 1$ for some
+    $N>0$. On each block $a$, (\ref{eq:mpo_cap_fourier_modular}) gives
+    $(\gamma_{\bar a}\gamma_a^{-1})^N g_a^{2N}=\Id_{m_a}$. Choosing a
+    $(2N)$-th root $\alpha\in\C^\times$ of $(\gamma_{\bar a}\gamma_a^{-1})^N$
+    and applying~(1) to $h=\alpha g_a$ (with $h^{2N}=\Id$, $h^{2N-1}=\alpha^{-1}g_a^{-1}$)
+    yields
+    \begin{align}
+        0 \le \operatorname{Re}\bigl(\tr(h)\tr(h^{2N-1})\bigr)
+         & = \operatorname{Re}(\gamma_a^{-1}\gamma_{\bar a}^{-1}).
+        \notag
+    \end{align}
+    Since $\gamma_e=1$, $\operatorname{Re}(\lambda(\mathbf 1))=\sum_a\operatorname{Re}(\gamma_a^{-1}\gamma_{\bar a}^{-1})\ge 1$,
+    so $\lambda(\mathbf 1)\ne 0$. Finally,
+    $\rho(\mathbf 1)=\lambda(S(\mathbf 1))=\lambda(\mathbf 1)$, so
+    $\lambda(\mathbf 1)\lambda=\rho*\lambda=\lambda(\mathbf 1)\rho$ implies
+    (\ref{eq:mpo_cap_unimodularity}).
+\end{proof}
+
+\begin{theorem}[Unconditional Haar cointegral, local Ocneanu rigidity, and phase invariance on every fusion ring]
+    \label{thm:mpo_cap_unconditional_fusion_hopf_rigidity}
+    \lean{MPSTensor.MPOSymmetry.eq_zero_or_forall_pos_of_isFusionRing,
+        MPSTensor.MPOSymmetry.SingleBlockHopfData.hasHaarCointegral_of_pos,
+        MPSTensor.MPOSymmetry.hasHaarCointegral_of_isFusionRing,
+        MPSTensor.MPOSymmetry.haarCoupledPentagonLocus_eq_coupledPentagonLocus_of_isFusionRing,
+        MPSTensor.MPOSymmetry.exists_open_nhds_gaugeEquiv_of_mem_coupledPentagon_of_isFusionRing,
+        MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_coupledPentagonLocus_of_isFusionRing,
+        MPSTensor.MPOSymmetry.closure_orbit_inter_coupledPentagon_eq_of_isFusionRing,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.singleBlockLSymbolGaugeEquiv_endpoints_of_isFusionRing,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_embedded_endpoints_of_isNormal_isFusionRing,
+        MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_isFusionRing,
+        MPSTensor.MPOSymmetry.exists_nonUnitarizable_hasHaarCointegral_z2}
+    \leanok
+    \uses{def:mposym_fusion_ring,def:mpo_cap_haar_cointegral_locus,def:mpo_cap_single_block_hopf_data,thm:mpo_cap_general_local_ocneanu_rigidity,thm:mpo_cap_unconditional_fusion_classification}
+    Let $(N,e,\overline{\cdot})$ be an arbitrary fusion ring, $m_a\in\N$
+    arbitrary single-block action multiplicities, and $F$ arbitrary fusion
+    $F$-symbols (with no unitarity or normalization assumptions).
+    \begin{enumerate}
+        \item (\emph{Zero-or-positive multiplicity dichotomy}) If $\mathcal L(N,m)$
+              contains an invertible $L$-symbol, then either $m_a=0$ for all $a$
+              or $m_a>0$ for all $a$.
+        \item (\emph{Unconditional Haar cointegral and locus equality}) Every
+              invertible coupled-pentagon solution $L\in\mathcal P(F,m)$
+              carries a Haar cointegral, with no unitarity or unitarizability
+              hypothesis; consequently
+              \begin{align}
+                  \mathcal P_{\mathrm{Haar}}(F,m)
+                   & = \mathcal P(F,m).
+                  \label{eq:mpo_cap_haar_eq_full_coupled_pentagon}
+              \end{align}
+        \item (\emph{Unconditional local Ocneanu rigidity and orbit clopenness})
+              The full coupled pentagon locus $\mathcal P(F,m)$ is locally rigid,
+              and for every $L_0\in\mathcal P(F,m)$, the gauge orbit
+              $\GL\cdot L_0$ is both open and closed inside $\mathcal P(F,m)$.
+        \item (\emph{Unconditional varying-bond phase invariance and fixed-$F$
+                  necessity}) Along any fusion pointwise normal MPS ground path
+              whose realized $L$-symbols lie in $\mathcal P(F,m)$ (in particular,
+              whenever $W^F$ satisfies (\ref{eq:mpo_cap_fusion_synthesis_fmove})
+              for $F$, or the ambient operators $O_a$ are normal and pairwise
+              gauge-phase-inequivalent), and for any fixed-$F$ pointwise
+              exact-MPS phase witness between one-site injective endpoints on
+              $(N,e,\overline{\cdot})$, the endpoint action $L$-matrices are
+              gauge equivalent---with no positivity, Haar-cointegral,
+              unitarizability, or local-rigidity assumption on either endpoint.
+        \item (\emph{Strict extension beyond unitarizable solutions}) On the
+              $\Z_2$ fusion ring with $m_0=m_1=1$, there exist $F$-symbols and
+              an invertible coupled-pentagon solution $L\in\mathcal P(F,m)$
+              which is not unitarizable yet carries a Haar cointegral~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_pairing_inv_and_zigzag,lem:mpo_cap_antipode_axioms_and_coalgebra,lem:mpo_cap_cointegral_unimodularity,lem:mpo_cap_fusion_ring_unitary_upgrade,lem:mpo_cap_haar_cointegral_properties,thm:mpo_cap_general_local_ocneanu_rigidity,thm:mpo_cap_unconditional_fusion_classification,thm:mpo_cap_fusion_pointwise_invariance,thm:mpo_cap_realized_subset_coupled_pentagon}
+    For~(1), if $m_{a_0}=0$, then for every $c$ choosing $b$ with
+    $N^c_{a_0 b}>0$ yields
+    $m_c N^c_{a_0 b}\le\sum_d m_d N^d_{a_0 b}=m_{a_0}m_b=0$, forcing $m_c=0$.
+
+    For~(2), if $m\equiv 0$ then the Haar identity is vacuous. Otherwise $m_a>0$
+    for all $a$, so Lemmas~\ref{lem:mpo_cap_fusion_ring_unitary_upgrade}(1) and
+    \ref{lem:mpo_cap_pairing_inv_and_zigzag} supply the Hopf data of
+    Definition~\ref{def:mpo_cap_single_block_hopf_data}. Unimodularity
+    $\lambda=\rho$ (Lemma~\ref{lem:mpo_cap_cointegral_unimodularity}(4)) and
+    (\ref{eq:mpo_cap_fourier_modular}) give
+    $g_a^2=\gamma_a\gamma_{\bar a}^{-1}\Id_{m_a}$, whence $S^4=\Id$. Choosing
+    $\beta_a\in\C^\times$ with $\beta_a^2=\gamma_a^{-1}\gamma_{\bar a}$, the
+    matrix $J_a=\beta_a g_a$ satisfies $J_a^2=\Id_{m_a}$, so
+    $q_a=\tfrac{1}{2}(\Id_{m_a}+J_a)$ is idempotent with
+    $p_a=\tr(q_a)\in[0,m_a]\cap\N$, $d_a=2p_a-m_a\in\Z$ satisfies
+    $d_a^2\le m_a^2$, $\tr(J_a)=d_a$,
+    $\gamma_a^{-1}\gamma_{\bar a}^{-1}=d_a^2$, and
+    \begin{align}
+        \lambda(\mathbf 1)
+         & = \sum_a \gamma_a^{-1}\gamma_{\bar a}^{-1} = \sum_a d_a^2 \in \Z.
+        \label{eq:mpo_cap_lambda_one_sum_sq}
+    \end{align}
+    Now form the operator $P_{\mathrm R}(X)=\operatorname{tr}_{\mathrm R}(\Delta_{L,K}(X))$
+    and $T_{\mathrm R}=S^2\circ P_{\mathrm R}$ on $\mathcal A$. Coassociativity
+    and Frobenius trace invariance (Lemma~\ref{lem:mpo_cap_haar_cointegral_properties}(1))
+    give $P_{\mathrm R}^2=P_{\mathrm R}$, while $\tau\circ S^2=\tau$ and
+    Lemma~\ref{lem:mpo_cap_antipode_axioms_and_coalgebra}(4) yield
+    $P_{\mathrm R}\circ S^2=S^2\circ P_{\mathrm R}$. Because $S^4=\Id$, the
+    operators $E_{\pm}=\tfrac{1}{2}(P_{\mathrm R}\pm T_{\mathrm R})$ are
+    idempotents with $T_{\mathrm R}=E_+-E_-$, so
+    $\operatorname{Tr}_{\mathcal A}(T_{\mathrm R})=k\in\Z$ by
+    Lemma~\ref{lem:mpo_cap_pairing_inv_and_zigzag}(1). On the other hand,
+    evaluating $\operatorname{Tr}_{\mathcal A}(T_{\mathrm R})$ in the matrix-unit
+    basis via (\ref{eq:mpo_cap_coprod_antipode}), (\ref{eq:mpo_cap_fourier_modular}),
+    coassociativity, and the left antipode axiom yields the Larson--Radford
+    trace formula
+    \begin{align}
+        \operatorname{Tr}_{\mathcal A}(T_{\mathrm R})
+         & = \tau(\Lambda)\,\lambda(\mathbf 1)
+        = D_m^{-1}\lambda(\mathbf 1).
+        \label{eq:mpo_cap_larson_radford_trace}
+    \end{align}
+    Comparing (\ref{eq:mpo_cap_lambda_one_sum_sq}) and
+    (\ref{eq:mpo_cap_larson_radford_trace}) gives
+    $D_m k=\sum_a d_a^2$ with $1=d_e^2\le\sum_a d_a^2\le\sum_a m_a^2=D_m$, which
+    forces $k=1$ and $d_a^2=m_a^2$ (hence $p_a\in\{0,m_a\}$, $J_a=\pm\Id_{m_a}$,
+    and $\gamma_a^{-1}g_a=m_a\Id_{m_a}$) for every $a$. Therefore
+    $\lambda=D_m\tau$, and left-cointegral invariance
+    $\delta_p*\lambda=\delta_p(\mathbf 1)\lambda$
+    (Lemma~\ref{lem:mpo_cap_cointegral_unimodularity}(3)) simplifies to
+    $\operatorname{tr}_{\mathrm R}(\Delta_{L,K}(X))=\tau(X)\mathbf 1$,
+    establishing (\ref{eq:mpo_cap_haar_eq_full_coupled_pentagon}).
+
+    Claims~(3) and~(4) follow immediately by substituting
+    (\ref{eq:mpo_cap_haar_eq_full_coupled_pentagon}) into
+    Theorems~\ref{thm:mpo_cap_general_local_ocneanu_rigidity},
+    \ref{thm:mpo_cap_fusion_pointwise_invariance}, and
+    \ref{thm:mpo_cap_unconditional_fusion_classification}(1)--(2).
+
+    For~(5), on $\Z_2$ with $m_0=m_1=1$ set $L^{ab}=v(a,b)$ where $v(1,0)=2$
+    and $v(a,b)=1$ otherwise, and set
+    $F^{abc}_{a+b+c}=v(b,c)v(a,b+c)(v(a,b)v(a+b,c))^{-1}$. Then
+    $L\in\mathcal P(F,m)$, so $L$ carries a Haar cointegral by~(2). Yet any
+    unitarization $L=G\cdot L_0$ with $|L_0^{ab}|=1$ would satisfy
+    $|G_0|=|G_0 G_1 G_1^{-1}L_0^{01}|=|v(0,1)|=1$ and
+    $|G_0|=|G_1 G_0 G_1^{-1}L_0^{10}|=|v(1,0)|=2$, a contradiction.
 \end{proof}
