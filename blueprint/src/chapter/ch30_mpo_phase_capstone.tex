@@ -3085,20 +3085,24 @@ $L\in\mathcal P(F,m)$ (Theorem~\ref{thm:mpo_cap_unconditional_fusion_hopf_rigidi
     $(a,b)$. Evaluating at $a=e$ gives $r_b=r_e m_b=m_b$, so $C_b$ is
     invertible.
 
-    For~(4), rewrite the coupled pentagon equation
-    $L_{\mathrm L}^{a\bar a a}\mathbf F^{a\bar a a}=L_{\mathrm R}^{a\bar a a}$
-    as $(K_{\mathrm R}^{a\bar a a}L_{\mathrm L}^{a\bar a a})\mathbf F^{a\bar a a}=\Id$,
-    and evaluate at target label $a$ and tree indices $(e,0,0),(e,0,0)$. The
-    $(i,i')$-entry gives
+    For~(4), let $b=\bar a$, and let $\alpha,\beta\in\C^\times$ be the
+    unit-leg scalars satisfying $K^{e,b}=\alpha\Id_{m_b}$ and
+    $L^{b,e}=\beta\Id_{m_b}$. Rewriting the coupled pentagon equation
+    $L_{\mathrm L}^{b a b}\mathbf F^{b a b}=L_{\mathrm R}^{b a b}$
+    as $K_{\mathrm L}^{b a b}L_{\mathrm R}^{b a b}=\mathbf F^{b a b}$ and
+    evaluating at target label $b$ and tree indices
+    $q_{\mathrm L}=(e,0,0)$, $q_{\mathrm R}=(e,0,0)$ collapses the unit sums to
     \begin{align}
-        (C_a B'_a)_{ii'}\,(F^{a\bar a a}_a)_{(e,0,0),(e,0,0)}
-         & = \delta_{ii'}.
+        \alpha\beta\,(B'_a C_a)_{j''j'}
+         & = \delta_{j''j'}\,(F^{\bar a a\bar a}_{\bar a})_{q_{\mathrm L},q_{\mathrm R}},
         \notag
     \end{align}
-    Because $C_a$ is invertible and $B'_a\ne 0$, the matrix $C_a B'_a$ is
-    nonzero, so $(F^{a\bar a a}_a)_{(e,0,0),(e,0,0)}\ne 0$ and
-    $\gamma_a=(F^{a\bar a a}_a)_{(e,0,0),(e,0,0)}^{-1}\ne 0$ satisfies
-    (\ref{eq:mpo_cap_zigzag_gamma}).
+    so $B'_a C_a=\gamma_a\Id_{m_{\bar a}}$ with
+    $\gamma_a=(\alpha\beta)^{-1}(F^{\bar a a\bar a}_{\bar a})_{q_{\mathrm L},q_{\mathrm R}}$.
+    Multiplying on the left by $C_a$ and on the right by $C_a^{-1}$ yields
+    $C_a B'_a=\gamma_a\Id_{m_a}$, and because $C_a$ is invertible while
+    $B'_a\ne 0$ (from $K^{\bar a a}L^{\bar a a}=\Id$), we have
+    $\gamma_a\ne 0$, proving (\ref{eq:mpo_cap_zigzag_gamma}).
 \end{proof}
 
 \begin{definition}[Single-block Hopf antipode, dual convolution, and cointegrals]
