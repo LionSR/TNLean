@@ -1025,6 +1025,206 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     letters, and apply the bounded-root refinement theorem.
 \end{proof}
 
+\begin{lemma}[Classification of all-singular qutrit matrix subspaces]
+    \label{lem:periodic_qutrit_all_singular_classification}
+    \lean{Matrix.allSingular_classification_fin_three}
+    \leanok
+    Let $S\subseteq M_3(\C)$ be a complex linear subspace consisting entirely
+    of singular matrices ($\det M=0$ for every $M\in S$). Then at least one of
+    the following holds:
+    \begin{enumerate}
+        \item there exists $x\in\C^3\setminus\{0\}$ with $Mx=0$ for all
+              $M\in S$;
+        \item there exists $y\in\C^3\setminus\{0\}$ with $M^{\mathsf T}y=0$
+              for all $M\in S$;
+        \item there exist subspaces $V,W\subseteq\C^3$ with $\dim V=2$ and
+              $\dim W=1$ such that $MV\subseteq W$ for all $M\in S$;
+        \item there exist invertible $P,Q\in M_3(\C)$ such that
+              $PSQ=\{K\in M_3(\C):K^{\mathsf T}=-K\}$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    If every $M\in S$ has rank at most one, fix $A\in S$ and $w\in\C^3$ with
+    $a=Aw\neq 0$. If $\range B\subseteq\C a$ for all $B\in S$, any nonzero
+    $y\in\C^3$ orthogonal to $a$ under the bilinear pairing satisfies
+    $B^{\mathsf T}y=0$ for all $B\in S$. Otherwise some $B_0\in S$ satisfies
+    $\range B_0\not\subseteq\C a$. For any $B\in S$ with
+    $\range B\not\subseteq\C a$, the rank-at-most-one condition on $A+B$
+    forces $\ker A\subseteq\ker B$; for any $C\in S$ with
+    $\range C\subseteq\C a$, the sum $B_0+C$ has range outside $\C a$, whence
+    $\ker A\subseteq\ker B_0\cap\ker(B_0+C)\subseteq\ker C$. Thus any nonzero
+    $x\in\ker A$ is a common right kernel vector of $S$.
+
+    Otherwise choose $A\in S$ of rank two and invertible $P,Q\in M_3(\C)$ with
+    $PAQ=E=\diag(1,1,0)$, and pass to $S'=PSQ$. For every $B\in S'$, expanding
+    $\det(tE+B)=0$ at $t=0,\pm 1$ gives $B_{22}=0$,
+    $v(B)^{\mathsf T}u(B)=0$, and
+    \begin{align}
+        B_{20}B_{01}B_{12}-B_{20}B_{11}B_{02}
+        -B_{21}B_{00}B_{12}+B_{21}B_{10}B_{02}=0, \notag
+    \end{align}
+    where $u(B)=(B_{02},B_{12})^{\mathsf T}$ and
+    $v(B)=(B_{20},B_{21})^{\mathsf T}$. If $u\equiv 0$ or $v\equiv 0$, then
+    $e_2$ is a common right or left kernel vector of $S'$. If
+    $\dim\range u=1$ and $v\not\equiv 0$, choosing invertible $P_2,Q_2$ acting
+    on $\C^2\oplus\C$ puts every $M\in P_2S'Q_2$ into the form
+    $M_{22}=M_{12}=M_{20}=0$, so $\det M=M_{02}M_{21}M_{10}=0$ with $M_{02}$
+    and $M_{21}$ not identically zero forces $M_{10}=0$ identically; hence
+    every $M\in P_2S'Q_2$ maps $\{x\in\C^3:x_1=0\}$ into $\C e_0$. Finally,
+    if $\dim\range u=2$, polarizing $v^{\mathsf T}u=0$ on preimages $A_0,A_1$
+    of the standard basis of $\C^2$ gives
+    $v(B)=(-\kappa B_{12},\kappa B_{02})^{\mathsf T}$ with $\kappa\neq 0$.
+    Substituting into the cubic identity gives
+    $B_{10}B_{02}^2+(B_{11}-B_{00})B_{02}B_{12}-B_{01}B_{12}^2=0$ on $S'$.
+    Normalizing $M_0=A_0-(A_0)_{00}E$ and $M_1=A_1-(A_1)_{11}E$ and testing
+    $K+sM_0+tM_1$ for $K\in\ker u$ determines $M_0,M_1$ and shows
+    $S'=\spn\{E,M_0,M_1\}$, after which an explicit invertible $P_1$ sends
+    $S'$ onto $\{K\in M_3(\C):K^{\mathsf T}=-K\}$. Pulling back along
+    $P,Q$ yields the four cases for $S$.
+\end{proof}
+
+\begin{lemma}[Square surjectivity for skew-equivalent qutrit subspaces]
+    \label{lem:periodic_qutrit_skew_square}
+    \lean{Matrix.mul_self_eq_top_of_equiv_skew_fin_three}
+    \leanok
+    If $S\subseteq M_3(\C)$ and invertible $P,Q\in M_3(\C)$ satisfy
+    $PSQ=\{K\in M_3(\C):K^{\mathsf T}=-K\}$, then $S^2=M_3(\C)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Suppose a linear functional $\varphi(X)=\tr(C_0X)$ vanishes on $S^2$. Put
+    $R=Q^{-1}P^{-1}$ and $C=Q^{-1}C_0P^{-1}$. For all skew-symmetric
+    $A,B\in M_3(\C)$, the matrices $P^{-1}AQ^{-1}$ and $P^{-1}BQ^{-1}$ lie in
+    $S$, so
+    \begin{align}
+        0=\tr\bigl(C_0(P^{-1}AQ^{-1})(P^{-1}BQ^{-1})\bigr)
+        =\tr\bigl((RBC)A\bigr). \notag
+    \end{align}
+    Testing $A=E_{ji}-E_{ij}$ shows that $RBC$ is symmetric for every
+    skew-symmetric $B$. Setting $D=C(R^{-1})^{\mathsf T}$ and multiplying on
+    the left by $R^{-1}$ and on the right by $(R^{-1})^{\mathsf T}$ yields
+    $BD+D^{\mathsf T}B=0$ for every skew-symmetric $B$. Evaluating on the
+    basis $E_{01}-E_{10}$, $E_{02}-E_{20}$, $E_{12}-E_{21}$ forces $D=0$,
+    whence $C=0$, $C_0=0$, and $\varphi=0$. Thus $S^2=M_3(\C)$.
+\end{proof}
+
+\begin{lemma}[Word-span dimension growth for irreducible qutrit subspaces]
+    \label{lem:periodic_qutrit_irreducible_word_span}
+    \lean{Matrix.finrank_le_pow_of_irreducible_fin_three}
+    \leanok
+    Let $S\subseteq M_3(\C)$ be a complex linear subspace acting irreducibly
+    on $\C^3$ (the only subspaces $W\subseteq\C^3$ with $SW\subseteq W$ are
+    $\{0\}$ and $\C^3$). Then $\dim S\le\dim S^p$ for every $p>0$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_qutrit_all_singular_classification,lem:periodic_qutrit_skew_square}
+    If $S$ contains an invertible matrix $X$, left multiplication by $X^{p-1}$
+    maps $S$ injectively into $S^p$, so $\dim S\le\dim S^p$. Otherwise every
+    matrix in $S$ is singular and
+    Lemma~\ref{lem:periodic_qutrit_all_singular_classification} applies.
+    Irreducibility excludes nonzero common right or left kernel vectors, since
+    a common right kernel is $S$-invariant and the bilinear orthogonal
+    complement of a common left kernel is an $S$-invariant hyperplane. If $S$
+    is left-right equivalent to the skew-symmetric matrices,
+    Lemma~\ref{lem:periodic_qutrit_skew_square} gives $S^2=M_3(\C)$, so
+    $\dim S\le\dim S^2$ and $\Id\in S^2$.
+
+    In the remaining $(2,1)$-compression case $SV_2\subseteq W_1$ with
+    $\dim V_2=2$ and $\dim W_1=1$, irreducibility forces $V_2\cap W_1=\{0\}$,
+    for otherwise $W_1\subseteq V_2$ would make $V_2$ a nontrivial
+    $S$-invariant subspace. Conjugating $S$ by a basis matrix adapted to
+    $V_2\oplus W_1$ yields a conjugate irreducible subspace $S_0\subseteq M_3(\C)$
+    whose elements all have vanishing upper-left $2\times 2$ block, hence
+    $\dim S_0\le 5$. Irreducibility forces both $(M_{02},M_{12})$ and
+    $(M_{20},M_{21})$ to surject onto $\C^2$ on $S_0$, supplying
+    $A_0,A_1,B_0,B_1\in S_0$ realizing the standard basis vectors in the last
+    column and last row. The four products $A_iB_j\in S_0^2$ have the four
+    standard $2\times 2$ matrix units as their upper-left blocks and are
+    therefore linearly independent, giving $\dim S_0^2\ge 4$. If
+    $\dim S_0=5$, then $S_0$ contains all five matrix units $E_{i2}$ and
+    $E_{2j}$, so $S_0^2$ contains every $E_{ij}=E_{i2}E_{2j}$ and
+    $S_0^2=M_3(\C)$; hence $\dim S_0\le\dim S_0^2$ in all cases.
+
+    Moreover $S_0^2$ contains an invertible matrix. Suppose for contradiction
+    that $\det P=0$ for every $P\in S_0^2$, and set
+    $H_0=A_0B_0+A_1B_1\in S_0^2$. Its upper-left $2\times 2$ block is the
+    identity, $(H_0)_{02}=(B_0)_{22}$, $(H_0)_{12}=(B_1)_{22}$,
+    $(H_0)_{20}=(A_0)_{22}$, and $(H_0)_{21}=(A_1)_{22}$, so $\det H_0=0$
+    forces $(H_0)_{22}=a_0b_0+a_1b_1$ where $a_i=(A_i)_{22}$ and
+    $b_j=(B_j)_{22}$. Expanding $\det(H_0+Z)+\det(-H_0+Z)-2\det Z=0$ for
+    $Z\in S_0^2$ yields the linear relation
+    \begin{align}
+        Z_{22}-a_0Z_{02}-a_1Z_{12}-b_0Z_{20}-b_1Z_{21}
+        +\sum_{i,j\in\{0,1\}}a_ib_jZ_{ij}=0. \notag
+    \end{align}
+    Evaluating at $Z=B_0A_0$, $B_0A_1$, and $B_1A_1$ gives
+    $\alpha_0\beta_0+1=0$, $\alpha_0\beta_1=0$, and $\alpha_1\beta_1+1=0$,
+    where $\alpha_i=(B_i)_{22}-a_0(B_i)_{02}-a_1(B_i)_{12}$ and
+    $\beta_j=(A_j)_{22}-b_0(A_j)_{20}-b_1(A_j)_{21}$, a contradiction.
+
+    Conjugating back gives $\dim S\le\dim S^2$ and an invertible element
+    $G\in S^2$. For odd $p=2k+1$, left multiplication by $G^k\in S^{2k}$
+    injects $S$ into $S^p$; for even $p=2k+2$, left multiplication by
+    $G^k\in S^{2k}$ injects $S^2$ into $S^p$, giving
+    $\dim S\le\dim S^2\le\dim S^p$.
+\end{proof}
+
+\begin{lemma}[Unconditional root Choi-rank bound for irreducible qutrit maps]
+    \label{lem:periodic_qutrit_root_rank}
+    \lean{Channel.choiRank_le_pow_of_irreducible_fin_three,
+        Channel.choiRank_le_pow_of_irreducible_pow_fin_three}
+    \leanok
+    Let $\mathcal F$ be a completely positive linear endomorphism of $M_3(\C)$
+    and let $p>0$. If $\mathcal F$ is irreducible, or if $\mathcal F^p$ is
+    irreducible, then
+    \begin{align}
+        \operatorname{rank}C_{\mathcal F}\le
+        \operatorname{rank}C_{\mathcal F^p}. \notag
+    \end{align}
+    Neither unitality nor invertibility of $\mathcal F^p$ is required.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_qutrit_irreducible_word_span,thm:periodic_choi_rank_kraus_span,thm:periodic_irreducible_root_constraints}
+    Choose a minimal Kraus family $K$ for $\mathcal F$, so that
+    $\mathcal F=\E_K$ and $\mathcal F^p=\E_{K^{(p)}}$. If $\mathcal F^p$ is
+    irreducible, Lemma~\ref{thm:periodic_irreducible_root_constraints} implies
+    that $K$---and hence $\mathcal F$---is irreducible. The Kraus span
+    $S=\spn\{K_i\}\subseteq M_3(\C)$ therefore acts irreducibly on $\C^3$, and
+    its $p$-th product $S^p$ is the Kraus span of $K^{(p)}$. Applying
+    Theorem~\ref{thm:periodic_choi_rank_kraus_span} and
+    Lemma~\ref{lem:periodic_qutrit_irreducible_word_span} yields
+    \begin{align}
+        \operatorname{rank}C_{\mathcal F}
+        =\dim S
+        \le\dim S^p
+        =\operatorname{rank}C_{\mathcal F^p}. \notag
+    \end{align}
+\end{proof}
+
+\begin{lemma}[Unconditional refinement for irreducible qutrit tensors]
+    \label{lem:periodic_qutrit_refinement}
+    \lean{MPSTensor.isPRefinable_of_cp_root_of_irreducible_fin_three,
+        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_irreducible_fin_three}
+    \leanok
+    \uses{def:p_refinable,def:p_divisible_channel}
+    Let $B$ have physical dimension $d$ and bond dimension three, with
+    irreducible transfer map $\E_B$, and let $p>0$. If $\E_B=\mathcal F^p$ for
+    a completely positive map $\mathcal F$ on $M_3(\C)$---and in particular if
+    $\E_B$ is $p$-divisible---then $B$ is $p$-refinable, without unitality,
+    invertibility, or root-rank assumptions.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_qutrit_root_rank,lem:periodic_refinement_from_choi_rank_bound}
+    By Lemma~\ref{lem:periodic_qutrit_root_rank},
+    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}=\operatorname{rank}C_{\E_B}$.
+    Lemma~\ref{lem:periodic_refinement_from_choi_rank_bound} then yields that
+    $B$ is $p$-refinable.
+\end{proof}
+
 \begin{lemma}[Refinement from a root bounded by the target Choi rank]
     \label{lem:periodic_refinement_from_choi_rank_bound}
     \lean{MPSTensor.isPRefinable_of_cp_root_choiRank_le_transferMap}
@@ -1432,13 +1632,17 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{proof}
 
 \begin{remark}
-    Lemmas~\ref{lem:periodic_refinement_unital_root},
+    Lemmas~\ref{lem:periodic_qubit_refinement},
+    \ref{lem:periodic_qutrit_refinement},
+    \ref{lem:periodic_refinement_unital_root},
     \ref{lem:periodic_refinement_irreducible_unital_transfer},
     \ref{lem:periodic_refinement_projected_semigroup}, and
-    \ref{lem:periodic_refinement_supported_choi_direction} establish the
-    converse of \cite[Theorem~4.1]{DeLasCuevas2017Irreducible} under explicit
-    structural hypotheses on the transfer map or on a supplied root. In the
-    opposite direction,
+    \ref{lem:periodic_refinement_supported_choi_direction}, together with
+    Theorem~\ref{thm:periodic_qutrit_thm_4_1_equivalence}, establish the
+    converse (and for irreducible qutrit targets, the full unconditional
+    equivalence) of \cite[Theorem~4.1]{DeLasCuevas2017Irreducible} across all
+    qubit targets, all irreducible qutrit targets, and explicit structural
+    classes in higher dimension. In the opposite direction,
     Lemmas~\ref{lem:periodic_anticommuting_second_order_perturbation},
     \ref{lem:periodic_multiblock_trace_rigidity_counterexample},
     \ref{lem:periodic_nilpotent_deletion_positivity_obstruction}, and
@@ -1452,8 +1656,9 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     noise decompositions, isolated- and coupled-corner perturbations, and
     positive-pencil boundary reductions are formalized in the companion
     quantum-channel blueprint~\cite{QICLean2026Blueprint}. The unrestricted
-    singular nonunital root-selection problem remains open; see
-    \cite{gap:dccsp17_root_kraus_rank_thm41}.
+    singular nonunital root-selection problem for irreducible targets of bond
+    dimension $D\ge 4$ and multi-block reducible targets of bond dimension
+    $D\ge 3$ remains open; see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{remark}
 
 \begin{remark}[Continuum-limit application]\notready
@@ -1824,4 +2029,33 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $R$ with $R^{[p]}=\bigoplus_k\mu_kC_k$. Hence
     $\E_B=\E_{\bigoplus_k\mu_kC_k}=\E_{R^{[p]}}=\E_R^p$, and $\E_R$ is a
     channel.
+\end{proof}
+
+\begin{theorem}[Unconditional Theorem~4.1 equivalence for irreducible qutrit tensors]
+    \label{thm:periodic_qutrit_thm_4_1_equivalence}
+    \lean{MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_fin_three,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_fin_three}
+    \leanok
+    \uses{def:p_divisible_channel,def:p_refinable,def:periodic_tensor,def:irreducible_form_ii_block}
+    Let $B$ be a left-canonical periodic tensor of bond dimension three---in
+    particular, any single-block irreducible-form-II tensor of bond dimension
+    three---and let $p>0$. Then $\E_B$ is $p$-divisible if and only if $B$ is
+    $p$-refinable. This establishes \cite[Theorem~4.1]{DeLasCuevas2017Irreducible}
+    unconditionally for irreducible qutrit targets without invertibility,
+    unitality, or root-rank hypotheses.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_qutrit_refinement,thm:thm_4_1_p_refinement_forward_unit_weights,lem:irreducible_form_ii_block_properties}
+    For a left-canonical periodic qutrit tensor $B$, its transfer map $\E_B$ is
+    irreducible, so Lemma~\ref{lem:periodic_qutrit_refinement} yields that
+    $p$-divisibility of $\E_B$ implies $p$-refinability of $B$. Conversely,
+    embedding $B$ as a one-block unit-weight direct sum $B_1$ and applying
+    Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights} yields a
+    left-canonical tensor $R'$ with $\E_{B_1}=\E_{R'}^p$; conjugating $R'$ back
+    by the unitary block inclusion $V$ gives a left-canonical tensor
+    $R^i=V^\dagger(R')^iV$ with $\E_B=\E_R^p$, proving $p$-divisibility of
+    $\E_B$. If $B$ is a single-block irreducible-form-II qutrit tensor,
+    Lemma~\ref{lem:irreducible_form_ii_block_properties} supplies a period $m$
+    making $B$ left-canonical periodic, reducing to the periodic statement.
 \end{proof}

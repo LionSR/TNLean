@@ -9,7 +9,7 @@
 
 \title{The Root-Channel Kraus-Rank Step in Theorem 4.1}
 \author{}
-\date{2026-04-30; revised 2026-12-02}
+\date{2026-04-30; revised 2026-12-06}
 
 \begin{document}
 \maketitle
@@ -422,12 +422,113 @@ proves the reverse implication for every tensor of bond dimension two,
 including singular and reducible targets. It assumes only $p>0$ and channel
 divisibility, with no canonical-form or root-rank hypothesis. In particular,
 it covers the full multi-block irreducible-form case at bond dimension two.
-The higher-dimensional singular case remains open.
+
+\section{Unconditional resolution for irreducible qutrit targets}
+
+For irreducible qutrit targets ($D=3$), the root-rank inequality and the full
+Theorem~4.1 equivalence now hold unconditionally, including for singular
+nonunital channels and without any invertibility, unitality, or root-rank
+hypothesis. This development is formalized in
+\path{TNLean/MPS/FundamentalTheorem/Refinement/QutritRootRank.lean}.
+
+The algebraic core is the Dieudonn\'e / Atkinson--Lloyd classification of
+all-singular subspaces of $M_3(\mathbb C)$
+(\leanid{Matrix.allSingular_classification_fin_three}): every complex linear
+subspace $S\subseteq M_3(\mathbb C)$ with $\det M=0$ for all $M\in S$ satisfies
+at least one of four alternatives:
+\begin{enumerate}
+  \item a nonzero common right kernel vector ($Mx=0$ for all $M\in S$);
+  \item a nonzero common left kernel vector ($M^{\mathsf T}y=0$ for all $M\in S$);
+  \item a $(2,1)$-compression ($MV\subseteq W$ for subspaces
+        $V,W\subseteq\mathbb C^3$ with $\dim V=2$ and $\dim W=1$); or
+  \item left-right equivalence to skew-symmetric $3\times 3$ matrices
+        ($PSQ=\{K\in M_3(\mathbb C):K^{\mathsf T}=-K\}$ for invertible
+        $P,Q\in M_3(\mathbb C)$).
+\end{enumerate}
+The proof handles rank-at-most-one subspaces directly, and otherwise normalizes
+a rank-two member to $E=\operatorname{diag}(1,1,0)$, where expanding
+$\det(tE+B)=0$ forces $B_{22}=0$, $v(B)^{\mathsf T}u(B)=0$, and a cubic
+determinant identity; the cases $\dim\operatorname{range} u\in\{0,1,2\}$
+respectively give a common kernel, a $(2,1)$-compression, or left-right
+equivalence to skew-symmetric matrices.
+
+From this classification, every complex linear subspace
+$S\subseteq M_3(\mathbb C)$ acting irreducibly on $\mathbb C^3$ satisfies
+\begin{align}
+  \dim_{\mathbb C} S &\le \dim_{\mathbb C} S^p
+  \qquad (p>0),
+  \label{eq:dccsp17_qutrit_word_span_bound}
+\end{align}
+formalized as \leanid{Matrix.finrank_le_pow_of_irreducible_fin_three}. If $S$
+contains an invertible matrix $X$, left multiplication by $X^{p-1}$ injects $S$
+into $S^p$. Otherwise every element of $S$ is singular:
+\begin{itemize}
+  \item Irreducibility eliminates common right and left kernel vectors.
+  \item In the skew-equivalent case,
+        \leanid{Matrix.mul_self_eq_top_of_equiv_skew_fin_three} shows
+        $S^2=M_3(\mathbb C)$ by dualizing a functional $\varphi(X)=\operatorname{tr}(C_0X)$
+        vanishing on $S^2$ and showing that $BD+D^{\mathsf T}B=0$ for all
+        skew-symmetric $B$ forces $D=0$. In particular $\dim S\le\dim S^2=9$
+        and $I\in S^2$.
+  \item In the $(2,1)$-compression case $SV_2\subseteq W_1$, irreducibility
+        forces $V_2\cap W_1=\{0\}$. Conjugating into a basis adapted to
+        $V_2\oplus W_1$ yields a conjugate irreducible subspace $S_0$ with
+        vanishing upper-left $2\times 2$ block, so $\dim S_0\le 5$.
+        Irreducibility forces both $(M_{02},M_{12})$ and $(M_{20},M_{21})$ to
+        surject onto $\mathbb C^2$, producing $A_0,A_1,B_0,B_1\in S_0$ whose
+        four products $A_iB_j\in S_0^2$ have linearly independent upper-left
+        $2\times 2$ blocks, giving $\dim S_0^2\ge 4$; when $\dim S_0=5$, $S_0$
+        contains all five allowed matrix units and $S_0^2=M_3(\mathbb C)$. Thus
+        $\dim S_0\le\dim S_0^2$. Moreover $S_0^2$ contains an invertible
+        matrix: if $\det P=0$ for all $P\in S_0^2$, setting
+        $H_0=A_0B_0+A_1B_1\in S_0^2$ and expanding
+        $\det(H_0+Z)+\det(-H_0+Z)-2\det Z=0$ yields a linear functional
+        vanishing on $S_0^2$ whose evaluations at $B_0A_0$, $B_0A_1$, and
+        $B_1A_1$ produce the incompatible equations $\alpha_0\beta_0+1=0$,
+        $\alpha_0\beta_1=0$, and $\alpha_1\beta_1+1=0$.
+\end{itemize}
+In both singular irreducible cases, $\dim S\le\dim S^2$ and $S^2$ contains an
+invertible matrix $G$; left multiplication by $G^k\in S^{2k}$ then injects $S$
+into $S^{2k+1}$ and $S^2$ into $S^{2k+2}$, establishing
+(\ref{eq:dccsp17_qutrit_word_span_bound}) for every $p>0$.
+
+Applying (\ref{eq:dccsp17_qutrit_word_span_bound}) to the Kraus span of a
+minimal Kraus representation yields the unconditional qutrit Choi-rank
+inequality
+\begin{align}
+  \operatorname{rank}C_{\mathcal F}
+  &\le \operatorname{rank}C_{\mathcal F^p}
+  \label{eq:dccsp17_qutrit_root_rank}
+\end{align}
+for every completely positive linear endomorphism $\mathcal F$ of
+$M_3(\mathbb C)$ and every $p>0$ whenever $\mathcal F$ is irreducible
+(\leanid{Channel.choiRank_le_pow_of_irreducible_fin_three}) or $\mathcal F^p$
+is irreducible
+(\leanid{Channel.choiRank_le_pow_of_irreducible_pow_fin_three}). Consequently:
+\begin{itemize}
+  \item Every completely positive $p$-th root of an irreducible qutrit
+        transfer map yields a $p$-refinement unconditionally
+        (\leanid{MPSTensor.isPRefinable_of_cp_root_of_irreducible_fin_three}),
+        and channel $p$-divisibility implies $p$-refinability for every qutrit
+        tensor with irreducible transfer map
+        (\leanid{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_irreducible_fin_three}).
+  \item Combining this converse with the unit-weight forward theorem
+        establishes the unconditional equivalence
+        $\text{$p$-divisibility of }\mathcal E_B \iff \text{$p$-refinability of }B$
+        for every left-canonical periodic qutrit tensor
+        (\leanid{MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_fin_three})
+        and every single-block irreducible-form-II qutrit tensor
+        (\leanid{MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_fin_three})
+        for all $p>0$.
+\end{itemize}
+Singular nonunital irreducible targets at bond dimension $D\ge 4$ and
+multi-block reducible targets at bond dimension $D\ge 3$ remain open.
 
 \section{First-order variations at singular targets}
 
-Any obstruction to bounded-root selection must have a singular target
-channel of bond dimension greater than two. In the remaining cases, a first-order argument alone is
+Any obstruction to bounded-root selection must therefore have a singular target
+channel of bond dimension at least three, and for irreducible targets must have
+bond dimension at least four. In the remaining cases, a first-order argument alone is
 insufficient. If the root has Kraus span $S$ of dimension $r$
 and the target has Kraus span $S^p$ of dimension $s$, the differential
 of the power map is
@@ -767,22 +868,25 @@ cited converse paragraph.
 
 Formalized unconditional or structural subcases now cover: invertible target
 channels in arbitrary dimension; all qubit targets ($D=2$), including
-singular and reducible ones; irreducible unital targets (including singular
-ones in arbitrary dimension) and any target with a supplied unital channel
-root; commuting projected Markovian semigroups $e^{t\mathcal L}\circ\mathcal P$
-(including singular nonunital and reducible targets in arbitrary dimension);
-supplied roots with an invertible element in the length-$(p-1)$ word span;
-and supplied channel roots of excess Choi rank at most one admitting a
-supported annihilating or anticommuting Choi-face direction ($p\ge2$). In the
-general singular nonunital case (and for multi-block irreducible form~II at
-bond dimension $D\ge3$), it remains open whether a channel root can always be
-chosen with Kraus rank at most $d$. Outside the proved subcases, the formal
+singular and reducible ones; all irreducible qutrit targets ($D=3$), including
+singular nonunital ones, with full unconditional Theorem~4.1 equivalence for
+periodic and single-block irreducible-form-II qutrit tensors; irreducible
+unital targets (including singular ones in arbitrary dimension) and any target
+with a supplied unital channel root; commuting projected Markovian semigroups
+$e^{t\mathcal L}\circ\mathcal P$ (including singular nonunital and reducible
+targets in arbitrary dimension); supplied roots with an invertible element in
+the length-$(p-1)$ word span; and supplied channel roots of excess Choi rank at
+most one admitting a supported annihilating or anticommuting Choi-face
+direction ($p\ge2$). In the general singular nonunital irreducible case at bond
+dimension $D\ge 4$, and for multi-block reducible irreducible-form-II targets
+at bond dimension $D\ge 3$, it remains open whether a channel root can always
+be chosen with Kraus rank at most $d$. Outside the proved subcases, the formal
 development therefore proves the reverse implication from a selected
 bounded-rank root, and under the inverse canonicalization hypothesis
 (\ref{eq:dccsp17_root_kraus_rank_thm41_inverse_canonicalization}). Until a
-paper-level argument resolves the unrestricted singular nonunital case, the
-reverse implication must remain conditional on this additional mathematical
-input.
+paper-level argument resolves the remaining singular nonunital irreducible
+($D\ge 4$) and multi-block reducible ($D\ge 3$) cases, the general reverse
+implication must remain conditional on this additional mathematical input.
 
 \bibliographystyle{alpha}
 \bibliography{references}
