@@ -561,10 +561,11 @@ the one-species PVBS parent Hamiltonian $H^{\mathrm{open}}_{q,N}$ has a uniform
 positive spectral gap across all particle-number sectors whenever $|q|\ne1$,
 closing the one-species open-chain multi-particle gap of
 \cite[Section~II]{BachmannNachtergaele2012PVBS}; the general multi-species
-open-chain uniform spectral gap and phase-diagram dichotomy are established in
-Subsection~\ref{sec:pvbs_multi_open_gap} below, while the exact conjectured
-thermodynamic gap value for $n\ge2$ and the multi-species periodic uniform gap
-remain open in~\cite{gap:bn12_pvbs_periodic_gap}.
+open-chain and periodic uniform spectral gaps and phase-diagram dichotomies are
+established in Subsections~\ref{sec:pvbs_multi_open_gap}
+and~\ref{sec:pvbs_multi_periodic_gap} below, while only the conjectured exact
+thermodynamic gap value for $n\ge2$ remains open
+in~\cite{gap:bn12_pvbs_periodic_gap}.
 At $q=0$ the Hamiltonian is diagonal with exact gap~$1$; for $|q|>1$ the
 two-dimensional open ground spaces yield an explicit closed-form verification
 of Nachtergaele's martingale overlap condition~\cite{Nachtergaele1996Spectral};
@@ -837,12 +838,13 @@ $\exists i,\,|q_i|=1$, the exact $2^n$-dimensional open-chain ground space
 ($N\ge n$, $\forall i,\,q_i\ne0$), and two sharp multi-species periodic
 obstructions separating $n\ge2$ from $n=1$: vacuum non-uniqueness on small
 rings $2\le N\le n$ and a bound-pair refutation of the linear-in-$\mathcal N$
-periodic lower bound on rings $N\ge3$. Subsection~\ref{sec:pvbs_multi_open_gap}
-then proves the full general $n$-species multi-particle open-chain uniform
-spectral gap and complete open-chain phase-diagram dichotomy; as recorded
-in~\cite{gap:bn12_pvbs_periodic_gap}, only the conjectured exact thermodynamic
-gap value $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ for $n\ge2$ and the multi-species
-periodic uniform spectral gap remain open.
+periodic lower bound on rings $N\ge3$. Subsections~\ref{sec:pvbs_multi_open_gap}
+and~\ref{sec:pvbs_multi_periodic_gap} then prove the full general $n$-species
+multi-particle open-chain and periodic uniform spectral gaps, exact periodic
+vacuum uniqueness for all $N>n$, and complete phase-diagram dichotomies; as
+recorded in~\cite{gap:bn12_pvbs_periodic_gap}, only the conjectured exact
+thermodynamic gap value $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ for $n\ge2$ remains
+open.
 
 \begin{definition}[Multi-species PVBS exchange phases, projector, and Hamiltonians]
     \label{def:pvbs_multi_model}
@@ -1861,4 +1863,323 @@ dichotomy.
     \end{itemize}
     Finally, part~(5) combines part~(4) with the single-species critical
     gaplessness of Theorem~\ref{thm:pvbs_multi_dispersions_and_critical}.
+\end{proof}
+
+\subsection{General Multi-Species Periodic Vacuum Uniqueness and Uniform Spectral Gap}
+\label{sec:pvbs_multi_periodic_gap}
+
+On the periodic ring of length $N\ge2$, the general $n$-species PVBS
+Hamiltonian $H^{\mathrm{ring}}_{\vec q,\eta,N}$ of
+\cite[Section~II, equations~(1)--(8)]{BachmannNachtergaele2012PVBS} avoids the
+failed linear-in-$\mathcal N$ lower bound of
+Theorem~\ref{thm:pvbs_multi_ring_bound_pair_obstruction} by combining the
+open-chain uniform gap of Theorem~\ref{thm:pvbs_multi_open_uniform_gap} with a
+uniform energy lower bound on the closing bond $(N-1,0)$ over all nonempty
+open-chain boundary states $\Psi_N(S)$. Together with global zero-parameter
+elimination on the ring, this establishes exact one-dimensional periodic vacuum
+uniqueness for every $N>n$ (matching the sharp $2\le N\le n$ obstruction of
+Theorem~\ref{thm:pvbs_multi_ring_small_degeneracy}), a single uniform positive
+periodic spectral gap across all ring lengths $N\ge2$ whenever
+$\forall i,\,|q_i|\ne1$, and the complete periodic phase-diagram dichotomy; as
+recorded in~\cite{gap:bn12_pvbs_periodic_gap}, only evaluating whether the true
+thermodynamic gap for $n\ge2$ equals the conjectured value
+$\min_i(|q_i|-1)^2/(1+|q_i|^2)$ remains open.
+
+\begin{lemma}[Periodic ring decomposition and zero-parameter elimination]
+    \label{lem:pvbs_multi_periodic_zero_param}
+    \lean{MPSTensor.posSemidef_pvbsMultiRingInteraction_hamiltonian,
+        MPSTensor.isStarProjection_pvbsMultiRingInteraction_term,
+        MPSTensor.pvbsMultiRingInteraction_hamiltonian_eq_open_add_closing,
+        MPSTensor.vacuum_mem_ker_pvbsMultiRingInteraction,
+        MPSTensor.groundSpace_pvbsMultiRingInteraction_ne_bot,
+        MPSTensor.re_inner_pvbsMultiRingInteraction_ge_zeroParamCount,
+        MPSTensor.re_inner_pvbsMultiRingInteraction_ge_norm_sq_of_zeroParam_support,
+        MPSTensor.pvbsMultiRing_zeroParam_reduction}
+    \leanok
+    \uses{def:pvbs_multi_model,lem:pvbs_multi_local_and_conservation,
+        thm:pvbs_multi_open_uniform_gap}
+    Let $n\in\mathbb N$, let $\eta$ be an admissible exchange phase matrix, let
+    $\vec q\in\mathbb C^n$, and let $N\ge2$.
+    \begin{enumerate}
+        \item The periodic Hamiltonian $H^{\mathrm{ring}}_{\vec q,\eta,N}$ is
+              positive semidefinite, every cyclic bond term $h_{k,k+1\bmod N}$
+              is an orthogonal projection, the all-vacuum state $\ket{0\cdots0}$
+              lies in $\ker H^{\mathrm{ring}}_{\vec q,\eta,N}$ (so the
+              zero-energy ground space is nontrivial), and
+              \begin{align}
+                  H^{\mathrm{ring}}_{\vec q,\eta,N}
+                   & =H^{\mathrm{open}}_{\vec q,\eta,N}+h_{N-1,0}.
+                  \label{eq:pvbs_multi_ring_open_closing}
+              \end{align}
+        \item For every vector $v\in\ell^2(\{0,\ldots,n\}^N)$,
+              \begin{align}
+                  \operatorname{Re}\braket{v}{H^{\mathrm{ring}}_{\vec q,\eta,N}v}
+                   & \ge\sum_{\sigma}
+                  \bigl|\{x\in\{0,\ldots,N-1\}:\tilde q_{\sigma_x}=0\}\bigr|\,
+                  |v(\sigma)|^2.
+                  \label{eq:pvbs_multi_ring_zero_count}
+              \end{align}
+              In particular, whenever $v$ is supported on configurations
+              containing at least one zero-parameter species,
+              $\operatorname{Re}\braket{v}{H^{\mathrm{ring}}_{\vec q,\eta,N}v}\ge\|v\|^2$.
+        \item Let $I_{\ne0}=\{i:q_i\ne0\}$ with cardinality $m\le n$ and
+              restricted nonzero parameters $(\vec q',\eta')$. On every ring
+              $N\ge2$, vacuum uniqueness
+              $\ker H^{\mathrm{ring}}_{\vec q',\eta',N}=\mathbb C\ket{0\cdots0}$
+              implies
+              $\ker H^{\mathrm{ring}}_{\vec q,\eta,N}=\mathbb C\ket{0\cdots0}$,
+              and if $H^{\mathrm{ring}}_{\vec q',\eta',N}$ is gapped above~$0$
+              with gap $\gamma'$, then $H^{\mathrm{ring}}_{\vec q,\eta,N}$ is
+              gapped above~$0$ with gap $\min(1,\gamma')$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Each periodic bond term embeds the orthogonal projection $h_{\vec q,\eta}$
+    along $(k,k+1\bmod N)$, giving self-adjoint idempotence and positive
+    semidefiniteness; isolating the closing bond $k=N-1$ yields
+    (\ref{eq:pvbs_multi_ring_open_closing}), and evaluating each bond via
+    (\ref{eq:pvbs_multi_local_step}) annihilates $\ket{0\cdots0}$.
+
+    For (\ref{eq:pvbs_multi_ring_zero_count}), fix a cyclic bond $k$ with right
+    endpoint $x_k=k+1\bmod N$ and decompose $v=v_1+v_2$ according to whether
+    $\tilde q_{\sigma_{x_k}}=0$. By Theorem~\ref{thm:pvbs_multi_open_uniform_gap}(2),
+    $h_{k,x_k}v_1=v_1$ and $\braket{v_1}{h_{k,x_k}v_2}=0$, so positive
+    semidefiniteness of $h_{k,x_k}$ yields
+    $\operatorname{Re}\braket{v}{h_{k,x_k}v}\ge\|v_1\|^2
+        =\sum_{\tilde q_{\sigma_{x_k}}=0}|v(\sigma)|^2$. Summing over all $k$
+    and reindexing by the cyclic shift bijection $k\mapsto x_k$ gives
+    (\ref{eq:pvbs_multi_ring_zero_count}). For part~(3), splitting any vector
+    $v=v_{\mathrm{Z}}+v_{\mathrm{NZ}}$ into configurations with or without a
+    zero-parameter site gives an orthogonal direct sum preserved by
+    $H^{\mathrm{ring}}_{\vec q,\eta,N}$: on the $v_{\mathrm{Z}}$ summand
+    (\ref{eq:pvbs_multi_ring_zero_count}) forces energy at least
+    $\|v_{\mathrm{Z}}\|^2$, while on the $v_{\mathrm{NZ}}$ summand
+    $H^{\mathrm{ring}}_{\vec q,\eta,N}$ acts isometrically as
+    $H^{\mathrm{ring}}_{\vec q',\eta',N}$, yielding both kernel uniqueness and
+    the gap lower bound $\min(1,\gamma')$.
+\end{proof}
+
+\begin{theorem}[Exact multi-species periodic vacuum uniqueness for $N>n$]
+    \label{thm:pvbs_multi_periodic_vacuum_unique}
+    \lean{MPSTensor.norm_pvbsMultiExtPhase_eq_one,
+        MPSTensor.norm_pvbsMultiWeight,
+        MPSTensor.norm_pvbsMultiWeight_swap_ends,
+        MPSTensor.noDuplicateSpecies_and_pvbsSpeciesSet_comp_swap,
+        MPSTensor.inner_closingBond_pvbsMultiOpenGroundState_eq_zero,
+        MPSTensor.pvbsMultiOpenGroundState_empty_eq_vacuum,
+        MPSTensor.ker_pvbsMultiOpenInteraction_expand,
+        MPSTensor.ker_pvbsMultiRingInteraction_eq_vacuum,
+        MPSTensor.finrank_ker_pvbsMultiRingInteraction_eq_one}
+    \leanok
+    \uses{def:pvbs_multi_open_ground_states,thm:pvbs_multi_open_ground_space,
+        thm:pvbs_multi_partition_identities,lem:pvbs_multi_periodic_zero_param}
+    Let $n\in\mathbb N$, let $\eta$ be an admissible exchange phase matrix, and
+    let $\vec q\in\mathbb C^n$ satisfy $|q_i|\ne1$ for every
+    $i\in\{1,\ldots,n\}$ (allowing arbitrary zero parameters). Then for every
+    ring length $N\ge2$ with $N>n$,
+    \begin{align}
+        \ker H^{\mathrm{ring}}_{\vec q,\eta,N}
+         & =\mathbb C\ket{0\cdots0},
+         & \dim_{\mathbb C}\ker H^{\mathrm{ring}}_{\vec q,\eta,N}
+         & =1.
+        \label{eq:pvbs_multi_periodic_vacuum_unique}
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    By Lemma~\ref{lem:pvbs_multi_periodic_zero_param}(3) with $m\le n<N$, it
+    suffices to assume $q_i\ne0$ for all $i$. Every
+    $v\in\ker H^{\mathrm{ring}}_{\vec q,\eta,N}$ is annihilated by every bond
+    term, hence belongs to $\ker H^{\mathrm{open}}_{\vec q,\eta,N}$ and
+    satisfies $h_{N-1,0}v=0$. By Theorem~\ref{thm:pvbs_multi_open_ground_space}
+    and the orthogonality of $\{\Psi_N(S)\}_{S\subseteq\{1,\ldots,n\}}$ with
+    $\|\Psi_N(S)\|^2=Z_N(S)>0$,
+    $v=\sum_{S}c_S\Psi_N(S)$ with $c_S=\braket{\Psi_N(S)}{v}/Z_N(S)$. Since
+    transposing sites $N-1$ and~$0$ preserves single-occupancy and the species
+    subset, the vectors $\{h_{N-1,0}\Psi_N(S)\}_S$ remain pairwise orthogonal,
+    forcing $c_S\,h_{N-1,0}\Psi_N(S)=0$ for every $S$.
+
+    For any nonempty $S\subseteq\{1,\ldots,n\}$, pick $a\in S$; because
+    $|S|\le n<N$, there exists a single-occupancy configuration $\sigma$ with
+    species set $S$, $\sigma_0=a$, and $\sigma_{N-1}=0$. Since
+    $|\tilde\eta_{ab}|=1$, the configuration weight (\ref{eq:pvbs_multi_weight})
+    has modulus $|w_{\vec q,\eta}(\sigma)|=\prod_x|\tilde q_{\sigma_x}|^x$, so
+    transposing sites $N-1$ and~$0$ satisfies
+    \begin{align}
+        |\tilde q_{\sigma_{N-1}}|^{N-1}\,
+        \bigl|w_{\vec q,\eta}(\sigma\circ\tau_{N-1,0})\bigr|
+         & =|\tilde q_{\sigma_0}|^{N-1}\,\bigl|w_{\vec q,\eta}(\sigma)\bigr|.
+        \label{eq:pvbs_multi_swap_ends}
+    \end{align}
+    Evaluating $(h_{N-1,0}\Psi_N(S))(\sigma)=0$ via
+    (\ref{eq:pvbs_multi_local_step}) gives
+    $w_{\vec q,\eta}(\sigma)=q_a\,w_{\vec q,\eta}(\sigma\circ\tau_{N-1,0})$,
+    which combined with (\ref{eq:pvbs_multi_swap_ends}) forces
+    $|q_a|^N|w_{\vec q,\eta}(\sigma)|=|w_{\vec q,\eta}(\sigma)|$. Since
+    $|w_{\vec q,\eta}(\sigma)|>0$, this yields $|q_a|^N=1$ and hence $|q_a|=1$,
+    contradicting $|q_a|\ne1$. Thus $c_S=0$ for all $S\ne\varnothing$, leaving
+    $v=c_\varnothing\Psi_N(\varnothing)=c_\varnothing\ket{0\cdots0}$.
+\end{proof}
+
+\begin{lemma}[Uniform closing-bond energy lower bound on open-chain boundary states]
+    \label{lem:pvbs_multi_closing_bond_bound}
+    \lean{MPSTensor.exists_closingBond_lower_bound_pvbsMultiOpenGroundState}
+    \leanok
+    \uses{def:pvbs_multi_partition,thm:pvbs_multi_partition_identities,
+        def:pvbs_multi_decay_scales,lem:pvbs_multi_periodic_zero_param,
+        thm:pvbs_multi_periodic_vacuum_unique}
+    Let $n\in\mathbb N$, let $\eta$ be an admissible exchange phase matrix, and
+    let $\vec q\in\mathbb C^n$ satisfy $q_i\ne0$ and $|q_i|\ne1$ for all
+    $i\in\{1,\ldots,n\}$. Set $C_0(\vec q):=2+D(\vec q)$ and
+    $\delta(\vec q):=(32C_0(\vec q))^{-1}\in(0,1]$. Then there exists
+    $N_0\ge\max(2,n+1)$ such that for every $N\ge N_0$ and every nonempty
+    subset $S\subseteq\{1,\ldots,n\}$,
+    \begin{align}
+        \operatorname{Re}\braket{\Psi_N(S)}{h_{N-1,0}\Psi_N(S)}
+         & \ge\delta(\vec q)\,Z_N(S).
+        \label{eq:pvbs_multi_closing_bond_lb}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Because $r(\vec q)<1$, choose $N_0\ge\max(2,n+1)$ so that for all
+    $N\ge N_0$, both $r(\vec q)^N\le\tfrac12$ and
+    $nB(\vec q)r(\vec q)^{2(N-1)}\le(4C_0(\vec q))^{-1}$. Since $h_{N-1,0}$ is
+    an orthogonal projection,
+    $\operatorname{Re}\braket{\Psi_N(S)}{h_{N-1,0}\Psi_N(S)}
+        =\sum_\sigma|(h_{N-1,0}\Psi_N(S))(\sigma)|^2$. Whenever a
+    single-occupancy configuration $\sigma$ with species set $S$ satisfies
+    $|\tilde q_{\sigma_0}|\le r(\vec q)|\tilde q_{\sigma_{N-1}}|$ with
+    $|\tilde q_{\sigma_{N-1}}|>0$, the endpoint-swap identity
+    (\ref{eq:pvbs_multi_swap_ends}) together with $r(\vec q)^N\le\tfrac12$
+    bounds the swap term in (\ref{eq:pvbs_multi_local_step}) by
+    $\tfrac12|\tilde q_{\sigma_{N-1}}|^2|w_{\vec q,\eta}(\sigma)|$, yielding
+    the pointwise estimate
+    \begin{align}
+        \bigl|(h_{N-1,0}\Psi_N(S))(\sigma)\bigr|^2
+         & \ge\frac{1}{16}\bigl|w_{\vec q,\eta}(\sigma)\bigr|^2.
+        \label{eq:pvbs_multi_closing_pointwise}
+    \end{align}
+    Split $S=S_{<}\cup S_{>}$ according to $|q_i|<1$ or $|q_i|>1$. By the
+    insertion lower bounds (\ref{eq:pvbs_multi_insert_ge_right}) and
+    (\ref{eq:pvbs_multi_insert_ge_left}), the bad boundary weights
+    $M_{\mathrm{bad}}^{>}$ ($\sigma_0\in S_{>}$) and $M_{\mathrm{bad}}^{<}$
+    ($\sigma_{N-1}\in S_{<}$) each satisfy
+    $\le nB(\vec q)r(\vec q)^{2(N-1)}Z_N(S)\le(4C_0(\vec q))^{-1}Z_N(S)$.
+    \begin{itemize}
+        \item If $S_{<}\ne\varnothing$, pick $a\in S_{<}$. Swapping site~$0$
+              with the unique site $x$ carrying species~$a$ on configurations
+              with $\sigma_0=0$ multiplies squared weight by $|q_a|^{2x}$;
+              summing over $x\in\{0,\ldots,N-1\}$ bounds the $\sigma_0=0$ mass
+              $M_0$ by $(1-|q_a|^2)^{-1}M_{<}\le D(\vec q)M_{<}$, where
+              $M_{<}$ is the $\sigma_0\in S_{<}$ mass. Since
+              $Z_N(S)\le M_{<}+M_0+M_{\mathrm{bad}}^{>}$ and
+              $M_{\mathrm{bad}}^{>}\le\tfrac14 Z_N(S)$, this gives
+              $M_{<}\ge\frac{3}{4C_0(\vec q)}Z_N(S)$. Subtracting
+              $M_{\mathrm{bad}}^{<}$ leaves total weight at least
+              $(2C_0(\vec q))^{-1}Z_N(S)$ on configurations with
+              $\sigma_0\in S_{<}$ and $\sigma_{N-1}\notin S_{<}$, all of which
+              satisfy $|\tilde q_{\sigma_0}|\le r(\vec q)|\tilde q_{\sigma_{N-1}}|$.
+        \item If $S_{<}=\varnothing$, then $S=S_{>}$; pick $a\in S$. Swapping
+              site $N-1$ with the unique site carrying species~$a$ on
+              configurations with $\sigma_{N-1}=0$ bounds the $\sigma_{N-1}=0$
+              mass $M_0'$ by
+              $(1-|q_a|^{-2})^{-1}M_R=(1+(|q_a|^2-1)^{-1})M_R\le(1+D(\vec q))M_R$,
+              where $M_R$ is the $\sigma_{N-1}\in S$ mass. Since
+              $Z_N(S)\le M_R+M_0'$, we get $M_R\ge C_0(\vec q)^{-1}Z_N(S)$.
+              Subtracting $M_{\mathrm{bad}}^{>}$ leaves total weight at least
+              $(2C_0(\vec q))^{-1}Z_N(S)$ on configurations with
+              $\sigma_{N-1}\in S$ and $\sigma_0=0$, again satisfying
+              $|\tilde q_{\sigma_0}|\le r(\vec q)|\tilde q_{\sigma_{N-1}}|$.
+    \end{itemize}
+    Applying (\ref{eq:pvbs_multi_closing_pointwise}) to the surviving good
+    configurations in either case gives
+    $\tfrac{1}{16}\cdot\frac{1}{2C_0(\vec q)}Z_N(S)=\delta(\vec q)Z_N(S)$.
+\end{proof}
+
+\begin{theorem}[General multi-species periodic uniform spectral gap and phase-diagram dichotomy]
+    \label{thm:pvbs_multi_periodic_uniform_gap}
+    \lean{MPSTensor.exists_pos_isGapped_pvbsMultiRing_of_ne_zero,
+        MPSTensor.exists_pos_isGapped_pvbsMultiRing,
+        MPSTensor.exists_pos_isGapped_pvbsMultiRing_iff,
+        MPSTensor.exists_pos_eventual_isGapped_pvbsMultiRing_iff}
+    \leanok
+    \uses{thm:pvbs_multi_dispersions_and_critical,
+        thm:pvbs_multi_open_uniform_gap,
+        lem:pvbs_multi_periodic_zero_param,
+        thm:pvbs_multi_periodic_vacuum_unique,
+        lem:pvbs_multi_closing_bond_bound}
+    Let $n\in\mathbb N$, let $\eta$ be an admissible exchange phase matrix, and
+    let $\vec q\in\mathbb C^n$.
+    \begin{enumerate}
+        \item (\emph{Nonzero noncritical parameters}) If
+              $\forall i,\,q_i\ne0\land|q_i|\ne1$, there exists $\gamma>0$ such
+              that $H^{\mathrm{ring}}_{\vec q,\eta,N}$ is gapped above~$0$ with
+              gap at least~$\gamma$ for every ring length $N\ge2$.
+        \item (\emph{Arbitrary noncritical parameters}) If
+              $\forall i,\,|q_i|\ne1$ (allowing arbitrary mixtures of $q_i=0$,
+              $0<|q_i|<1$, and $|q_i|>1$), there exists $\gamma>0$ such that
+              $H^{\mathrm{ring}}_{\vec q,\eta,N}$ is gapped above~$0$ with gap
+              at least~$\gamma$ for every ring length $N\ge2$.
+        \item (\emph{Complete periodic phase-diagram dichotomy}) The following
+              statements are equivalent:
+              \begin{enumerate}
+                  \item There exists $\gamma>0$ such that
+                        $H^{\mathrm{ring}}_{\vec q,\eta,N}$ is gapped above~$0$
+                        with gap at least~$\gamma$ for every $N\ge2$.
+                  \item There exist $\gamma>0$ and $N_0\in\mathbb N$ such that
+                        $H^{\mathrm{ring}}_{\vec q,\eta,N}$ is gapped above~$0$
+                        with gap at least~$\gamma$ for every
+                        $N\ge\max(2,N_0)$.
+                  \item $\forall i\in\{1,\ldots,n\},\,|q_i|\ne1$.
+              \end{enumerate}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    For part~(1), let $\gamma_{\mathrm{open}}>0$ be the open-chain uniform gap
+    of Theorem~\ref{thm:pvbs_multi_open_uniform_gap}(3) and let
+    $\delta\in(0,1]$ and $N_0\ge\max(2,n+1)$ be supplied by
+    Lemma~\ref{lem:pvbs_multi_closing_bond_bound}. Set
+    $\gamma_{\mathrm{tail}}:=\frac{\gamma_{\mathrm{open}}}{2+\gamma_{\mathrm{open}}}\delta>0$.
+    For any $N\ge N_0$ and any
+    $v\in(\ker H^{\mathrm{ring}}_{\vec q,\eta,N})^\perp$, decompose $v=u+w$
+    orthogonally with $u\in\ker H^{\mathrm{open}}_{\vec q,\eta,N}$ and
+    $w\in(\ker H^{\mathrm{open}}_{\vec q,\eta,N})^\perp$, so
+    $\|v\|^2=\|u\|^2+\|w\|^2$. Because $\ket{0\cdots0}=\Psi_N(\varnothing)$
+    lies in both kernels, $\braket{\ket{0\cdots0}}{v}=0$ and
+    $\braket{\ket{0\cdots0}}{w}=0$ imply $\braket{\ket{0\cdots0}}{u}=0$, so
+    $u=\sum_{S\ne\varnothing}c_S\Psi_N(S)$. Writing $P:=h_{N-1,0}$, pairwise
+    orthogonality of $\{\Psi_N(S)\}$ and $\{P\Psi_N(S)\}$ together with
+    (\ref{eq:pvbs_multi_closing_bond_lb}) yields
+    $\|Pu\|^2=\sum_{S\ne\varnothing}|c_S|^2\|P\Psi_N(S)\|^2
+        \ge\delta\sum_{S\ne\varnothing}|c_S|^2Z_N(S)=\delta\|u\|^2$.
+    Using (\ref{eq:pvbs_multi_ring_open_closing}), the open-chain gap gives
+    $\operatorname{Re}\braket{v}{H^{\mathrm{open}}_{\vec q,\eta,N}v}
+        =\operatorname{Re}\braket{w}{H^{\mathrm{open}}_{\vec q,\eta,N}w}
+        \ge\gamma_{\mathrm{open}}\|w\|^2$, while the orthogonal projection $P$
+    satisfies $\operatorname{Re}\braket{v}{Pv}=\|Pu+Pw\|^2\ge(\|Pu\|-\|Pw\|)^2$
+    and $\|Pw\|\le\|w\|$. Applying the elementary quadratic inequality
+    \begin{align}
+        \gamma_{\mathrm{open}}\|w\|^2+(\|Pu\|-\|Pw\|)^2
+         & \ge\frac{\gamma_{\mathrm{open}}}{2+\gamma_{\mathrm{open}}}
+        \delta\bigl(\|u\|^2+\|w\|^2\bigr)
+        =\gamma_{\mathrm{tail}}\|v\|^2
+        \label{eq:pvbs_multi_periodic_two_term}
+    \end{align}
+    (following from
+    $(2+\gamma_{\mathrm{open}})((a-b)^2+\tfrac{\gamma_{\mathrm{open}}}{2}b^2)
+        -\gamma_{\mathrm{open}}a^2=\tfrac12(2a-(2+\gamma_{\mathrm{open}})b)^2\ge0$
+    and $\delta\le1$) establishes the uniform gap $\gamma_{\mathrm{tail}}$ for
+    all $N\ge N_0$. On each of the finitely many smaller rings $2\le N<N_0$,
+    finite-dimensionality supplies a strictly positive gap $\kappa_N>0$, so
+    $\gamma:=\min\bigl(\{\gamma_{\mathrm{tail}}\}\cup\{\kappa_N:2\le N<N_0\}\bigr)>0$
+    gives a single uniform periodic gap for all $N\ge2$.
+
+    Part~(2) follows immediately from part~(1) and the zero-parameter reduction
+    of Lemma~\ref{lem:pvbs_multi_periodic_zero_param}(3) with gap
+    $\min(1,\gamma')>0$. Finally, part~(3) combines part~(2) with the periodic
+    critical gaplessness of
+    Theorem~\ref{thm:pvbs_multi_dispersions_and_critical}.
 \end{proof}

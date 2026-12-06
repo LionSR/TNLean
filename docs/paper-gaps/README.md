@@ -1276,10 +1276,16 @@ For the PVBS spectral formulas of Bachmann--Nachtergaele, arXiv:1112.4097:
   $n = 1$ recovery, individual species-number conservation, single-species
   periodic/open dispersions and critical gaplessness, the exact
   $2^n$-dimensional open-chain ground space ($N \ge n$), small-ring
-  ($2 \le N \le n$) vacuum non-uniqueness, and the bound-pair refutation of
-  $H^{\mathrm{ring}} \ge c(\|c\|)\mathcal N$ for $n \ge 2, N \ge 3$. The
-  open verdict tracks only the remaining multi-particle ($k \ge 2$) uniform
-  thermodynamic spectral gap for $n \ge 2$.
+  ($2 \le N \le n$) vacuum non-uniqueness, the bound-pair refutation of
+  $H^{\mathrm{ring}} \ge c(\|c\|)\mathcal N$ for $n \ge 2, N \ge 3$, the
+  uniform open-chain multi-particle spectral gap and complete open-chain
+  phase-diagram dichotomy (`PVBSMultiSpeciesOpenGap.lean`), and the exact
+  periodic vacuum uniqueness for all $N > n$, uniform periodic multi-particle
+  spectral gap across all $N \ge 2$, and complete periodic phase-diagram
+  dichotomy (`PVBSMultiSpeciesPeriodicBounds.lean`,
+  `PVBSMultiSpeciesPeriodicGap.lean`). The open verdict tracks only the
+  conjectured exact thermodynamic gap value
+  $\min_i (1 - |q_i|)^2 / (1 + |q_i|^2)$ for $n \ge 2$.
 
 For the one-species PVBS example of arXiv:2011.12127, Section IV.C.4:
 
