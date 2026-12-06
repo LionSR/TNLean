@@ -15,6 +15,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockRootObstructions
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.FromInvertibleWordSpan
 import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.NilpotentDeletionObstruction
 import TNLean.MPS.FundamentalTheorem.Refinement.OneSite
 import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
