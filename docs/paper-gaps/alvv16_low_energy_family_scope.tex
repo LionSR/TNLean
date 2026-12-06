@@ -6,7 +6,7 @@
 \input{command}
 \title{The scope of the buffered low-energy filter construction}
 \author{}
-\date{November 2, 2026}
+\date{December 6, 2026}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -16,12 +16,16 @@ Arad, Landau, Vazirani and Vidick,
 \cite[Theorem~t:aisgapless, lines 1027--1041]{Arad2016RigorousRG},
 construct a common improving family between two nearby low-energy targets.
 Their Assumption (LD), lines 281--284, fixes a positive bandwidth $\eta$.
-The physical construction here retains the quantifiers
+The original physical construction here retains the quantifiers
 $\forall\eta_{\rm LD}>0\ \exists C_{\eta_{\rm LD}}$ before the chain,
-its local dimension, its interactions and the narrower width.
-Thus the hidden constants may depend on this declared fixed bandwidth.
-A stronger estimate uniform in an arbitrary variable bandwidth is not
-asserted. The explicit logarithmic local-dimension dependence is retained.
+its local dimension, its interactions and the narrower width, so the hidden
+constants in the fixed-bandwidth branch and merge tree may depend on this
+declared bandwidth. A companion additive-bandwidth development now establishes
+universal bandwidth-free constants $\exists K>0\ \forall\eta_{\rm LD}>0$ for
+the filter parameters, all-interval improving families, minimum-dimension
+bound, regional entropy area law, and sharp fixed-cut, global, simultaneous
+and orthonormal-basis MPS approximations; see the bandwidth-uniform paragraph
+below. The explicit logarithmic local-dimension dependence is retained.
 
 \paragraph{Geometry and buffers.}
 The common five-region intermediate construction uses
@@ -470,6 +474,56 @@ $M_0=Ds^2$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output_high_prob}, and
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output_source_buffer_high_prob}.}
 
+\paragraph{Bandwidth-uniform universal constants.}
+The fixed-bandwidth quantifier $\forall\eta_{\rm LD}>0\ \exists K_{\eta_{\rm LD}}$
+in the improving-family, dimension, entropy and approximation theorems is now
+replaced by a single universal constant chosen before $\eta_{\rm LD}>0$.
+Placing $\eta_{\rm LD}$ additively in the window length
+$\ell=\lceil Av^2/g+\eta_{\rm LD}\rceil$ with
+$v=1+\log m+\log(1/g)+\log(1+\eta_{\rm LD})$ and a universal constant
+$A\ge100$ keeps the truncation residual
+$\xi=288e^{11/8}e^{-(\ell-\eta_{\rm LD})/8}$ and the Chebyshev tradeoff
+$D^{12}\Delta\le10^{-5}$ uniform across every $\eta_{\rm LD}>0$, while
+yielding the additive logarithmic count envelope
+$\log D\le22(6+2\log(A+2))((A+1)v^3/g+\eta_{\rm LD}v)$ with no blowup as
+$\eta_{\rm LD}\to0$ and no $\eta_{\rm LD}$ multiplier on $v^3/g$.
+At the dyadic count bases $m_i=m2^i$, the ceiling grows by at least $64i$
+(shrinking the comparison loss to $1/(200\cdot2^{4i})$) and halving $g$ still
+raises $\log D$ by a factor at most $13/6$. For every positive local dimension
+$q\ge1$, every prescribed interval $J=[p,r)$ and every deficit $v>0$, with
+$V=1+\log q+\log(1+1/v)+\log(1+\eta_{\rm LD})$, a single universal constant
+$K>0$ precedes $\eta_{\rm LD}$ in both the viable-subspace dimension bound
+and the regional entropy area law:
+\begin{align}
+    \dim W &\le \dim G(\eta_{\rm LD})
+    \exp\!\left[K\left(\left(1+\frac{1}{v}\right)V^3+\eta_{\rm LD}V\right)\right],
+    \label{eq:ld_scope_uniform_dimension}\\
+    S(\psi_J) &\le \log\dim G(\eta_{\rm LD})
+    + K\left(\left(1+\frac{1}{v}\right)V^3+\eta_{\rm LD}V\right)
+    \label{eq:ld_scope_uniform_entropy}
+\end{align}
+for every unit vector $\psi\in G(\eta_{\rm LD}-v)$.\footnote{\leanid{Real.exists_uniform_bandwidth_low_density_filter_parameters},
+\leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_regional_low_density_family},
+\leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_minimum_dimension},
+and \leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_regional_entropy}.}
+For the independent sharp approximation scales, choosing $t=Ca+\eta_{\rm LD}$
+with a universal constant $C\ge21$ and
+$a=16+\log(1/g)+\log(c/\delta)+\log(1+\eta_{\rm LD})$ yields an integer window
+obeying $\ell\le10/g+((7C)^{1/4}+2)g^{-1/4}a^{3/4}+2\eta_{\rm LD}$ (via the
+absorption $\eta_{\rm LD}^{1/4}g^{-1/4}a^{1/2}\le\eta_{\rm LD}+g^{-1/4}a^{3/4}+1/g$).
+Setting $u=1+\log q+\log(1/g)+\log(1+\eta_{\rm LD})$ and
+$F_{\eta_{\rm LD}}(x)=(u^3/g+\eta_{\rm LD}u+g^{-1/4}x^{3/4}u)(1+\log x)$,
+a single universal constant $K>0$ before $\eta_{\rm LD}$ controls the strict
+fixed-cut Schmidt rank ($c=2$), global open-boundary MPS bond dimension
+($c=64(L+1)$, $\|\Phi-\psi\|^2\le\delta/4$), simultaneous single-vector
+designated-cut and global MPS bounds ($c=128$ and $c=128(L+1)$), and
+orthonormal MPS basis approximation of $G(\eta_{\rm LD}-v)$
+($c=1024(L+1)(n+1)$) across all positive local dimensions $q\ge1$.\footnote{\leanid{Real.exists_uniform_bandwidth_sharp_approximation_parameters},
+\leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_fixed_cut_approximation},
+\leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_single_vector_approximation},
+\leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_mps_approximation},
+and \leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_orthonormal_mps_basis}.}
+
 \paragraph{Remaining conclusions.}
 The long-interval construction assumes no global spectral gap and supplies
 the actual polynomial and tensor factors of one global clipped matrix.
@@ -526,7 +580,10 @@ $E_0+\eta_{\rm LD}-\mu+\delta$ are now proved for every sample in $S$, while
 the printed count $r=\dim G(\eta_{\rm LD})$ is refuted as false-source by the
 two-qubit obstruction recorded in the paragraph on the printed output clause.
 What remains open in this scope restriction are a running-time (or
-query-complexity) bound, uniform fixed-bandwidth-free constants, removal of the
+query-complexity) bound, lifting the bandwidth-uniform universal constants
+from (\ref{eq:ld_scope_uniform_dimension})--(\ref{eq:ld_scope_uniform_entropy})
+and the sharp approximation theorems into the sampled merge tree and root
+refinement, removal of the
 extra buffer level in $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$, and
 identification of the modified tree (full leaves of length at most $4\ell$, one
 final trim per long node) with the literal \texttt{Generate} procedure and

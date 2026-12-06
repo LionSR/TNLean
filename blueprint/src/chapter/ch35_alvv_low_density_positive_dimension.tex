@@ -94,3 +94,455 @@ width and its comparison with the source variables are recorded in
     theorem constructs a bond-one MPS. The positive-band spectral space
     contains a ground eigenvector, hence $r_\eta\ge1$.
 \end{proof}
+
+\section{Bandwidth-uniform low-density bounds}
+\label{sec:ld_uniform_bandwidth}
+
+The results in the previous sections quantify $\forall\eta>0\ \exists K_\eta$,
+leaving the dependence on the low-density bandwidth $\eta$ inside the leading
+constant. Placing $\eta$ additively in the window length and clipping threshold
+replaces $K_\eta$ by a single universal constant chosen before $\eta$, the
+chain, its local dimension, its interactions, the prescribed interval, the
+energy deficit and the approximation accuracy. Throughout this section,
+$H=\sum_{i=0}^{L-2}h_i$ denotes a nearest-neighbour Hamiltonian with
+$0\le h_i\le\Id$, $\lambda_0=\min\sigma(H)$,
+$G(c)=\mathbf1_{(-\infty,\lambda_0+c]}(H)\mathcal H$, and
+$r_\eta=\dim G(\eta)$ for $\eta>0$.
+
+\begin{lemma}[Bandwidth-uniform low-density filter parameters]
+    \label{lem:ld_unif_filter_params}
+    \lean{Real.exists_uniform_bandwidth_low_density_filter_parameters}
+    \leanok
+    There exists a universal constant $A\ge100$ such that for all $\eta>0$,
+    all integers $m\ge2$ and all $w>0$, setting $g=\min\{w,1\}$,
+    \begin{align}
+        v    & =1+\log m+\log(1/g)+\log(1+\eta), &
+        \ell & =\lceil Av^2/g+\eta\rceil,        &
+        D    & =(m\ell^2)^{22\ell},
+        \label{eq:ld_unif_filter_scale}
+    \end{align}
+    one has $\ell\ge21$, $\ell\ge19+\eta$,
+    \begin{align}
+        \log D\le 22\bigl(6+2\log(A+2)\bigr)
+        \left((A+1)\frac{v^3}{g}+\eta v\right),
+        \label{eq:ld_unif_filter_log_count}
+    \end{align}
+    every $c\in[0,\eta]$ satisfies
+    $\xi=288e^{11/8}e^{-(\ell-c)/8}\le1$ and
+    $2(6+c)\xi\le\frac{1}{200}w^2$, and every $R\in(0,7\ell]$ satisfies
+    $D^{12}\cdot4\exp\bigl(-4\ell^2\sqrt{(4g/5)/R}\bigr)\le10^{-5}$.
+\end{lemma}
+\begin{proof}\leanok
+    Choose $A\ge\max\{100,\log 400000,8(\log(691200e^{11/8})+2)\}$ satisfying
+    $264(6+2\log(A+2))+1\le4\sqrt{4A/35}$ by logarithmic absorption against
+    $A^{1/2}$. Since $v\ge1$ and $g\le1$, the ceiling in
+    (\ref{eq:ld_unif_filter_scale}) obeys
+    $Av^2/g+\eta\le\ell\le(A+1)v^2/g+\eta\le(A+2)v^2(1+\eta)/g$. Taking
+    logarithms yields $\log(m\ell^2)\le(6+2\log(A+2))v$, which gives both
+    $\log D\le22\ell(6+2\log(A+2))v$ and (\ref{eq:ld_unif_filter_log_count}).
+    For $c\in[0,\eta]$, $\ell-c\ge Av\ge8(\log(691200e^{11/8})+2)v$ implies
+    $2(6+c)\xi\le12(1+\eta)\xi\le\frac{1}{200}g^2\le\frac{1}{200}w^2$ and
+    $\xi\le1$. For $0<R\le7\ell$, combining $Av^2\le g\ell$ with $R\le7\ell$
+    gives $4\ell^2\sqrt{(4g/5)/R}\ge4\ell v\sqrt{4A/35}$, so
+    $12\log D-4\ell^2\sqrt{(4g/5)/R}\le-\ell v\le-A\le-\log 400000$.
+\end{proof}
+
+\begin{lemma}[Dyadic residual decay at the additive-bandwidth scale]
+    \label{lem:ld_unif_dyadic_residual}
+    \lean{Real.uniform_bandwidth_dyadic_residual_le}
+    \leanok
+    For $A\ge100$, $v\ge1$, $0<g\le1$, $\eta>0$ and $i\in\N$,
+    \begin{align}
+        \exp\!\left(-\frac{\lceil A(v+i\log 2)^2/g+\eta\rceil-\eta}{8}\right)
+        \le\frac{1}{2^{4i}}
+        \exp\!\left(-\frac{\lceil Av^2/g+\eta\rceil-\eta}{8}\right).
+        \label{eq:ld_unif_dyadic_residual}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Using $\log 2\ge\frac12$ and $v\ge1$, one has
+    $(v+i\log 2)^2-v^2\ge i$, so $A/g\ge100$ gives
+    $Av^2/g+\eta+64i\le A(v+i\log 2)^2/g+\eta$. Pulling the integer $64i$
+    outside the ceiling yields
+    $\lceil A(v+i\log 2)^2/g+\eta\rceil\ge\lceil Av^2/g+\eta\rceil+64i$, and
+    $\log 2\le1$ gives (\ref{eq:ld_unif_dyadic_residual}).
+\end{proof}
+
+\begin{lemma}[Half-step count growth at the additive-bandwidth scale]
+    \label{lem:ld_unif_half_step}
+    \lean{Real.log_uniform_bandwidth_filter_count_half_step}
+    \leanok
+    Let $A\ge100$, $\eta>0$, $m\in\N$ with $\log m\ge100$, and
+    $0<g,h\le1$ with $g\le2h$. Set
+    $u=1+\log m+\log(1/g)+\log(1+\eta)$,
+    $v=1+\log m+\log(1/h)+\log(1+\eta)$,
+    $\ell=\lceil Au^2/g+\eta\rceil$, $\ell'=\lceil Av^2/h+\eta\rceil$,
+    $D=(m\ell^2)^{22\ell}$ and $D'=(m(\ell')^2)^{22\ell'}$. Then
+    $\log D\ge100$ and $\log D'\le\frac{13}{6}\log D$.
+\end{lemma}
+\begin{proof}\leanok
+    From $1/h\le2/g$ and $\log 2\le1$ we have $v\le u+1\le\frac{101}{100}u$
+    and $A+1\le\frac{101}{100}A$. Hence
+    $(A+1)v^2/h\le2(101/100)^3Au^2/g\le\frac{21}{10}Au^2/g$, and adding
+    $\eta\le\frac{21}{10}\eta$ gives $\ell'\le\frac{21}{10}\ell$. Since
+    $\ell,\ell'\ge100$ and $\log m\ge100$, writing
+    $B=\log m+2\log\ell\ge100$ and $B'=\log m+2\log\ell'$ yields
+    $B'\le B+2\log(21/10)\le\frac{511}{500}B$, so
+    $\log D'=22\ell' B'\le22\cdot\frac{21}{10}\cdot\frac{511}{500}\ell B
+        \le\frac{13}{6}\log D$.
+\end{proof}
+
+\begin{lemma}[Uniform conversion from capped width to deficit]
+    \label{lem:ld_unif_capped_width}
+    \lean{Real.uniform_bandwidth_capped_width_to_deficit}
+    \leanok
+    For $\eta>0$, $0<v\le\eta$ and an integer $q\ge2$, put
+    $b=\min\{v,\eta/2\}$, $g=\min\{b/6,1\}$,
+    $u=1+\log q+\log(1/g)+\log(1+\eta)$ and
+    $V=1+\log q+\log(1+1/v)+\log(1+\eta)$. Then $0<g\le1$,
+    $1/g\le12(1+1/v)$, $u\le5V$ and
+    \begin{align}
+        \frac{u^3}{g}+\eta u
+        \le 1500\left(\left(1+\frac{1}{v}\right)V^3+\eta V\right).
+        \label{eq:ld_unif_capped_conversion}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Because $v\le\eta$, one has $b\ge v/2$. If $b/6\le1$ then
+    $1/g=6/b\le12/v\le12(1+1/v)$, while if $b/6>1$ then
+    $1/g=1\le12(1+1/v)$. Taking logarithms with $\log 12\le4$ gives
+    $\log(1/g)\le4+\log(1+1/v)$ and $u\le5V$; cubing and multiplying by
+    $1/g\le12(1+1/v)$ yields (\ref{eq:ld_unif_capped_conversion}).
+\end{proof}
+
+\begin{lemma}[Bandwidth-uniform sharp approximation parameters]
+    \label{lem:ld_unif_sharp_params}
+    \lean{Real.exists_uniform_bandwidth_sharp_approximation_parameters}
+    \leanok
+    There exists a universal constant $C\ge21$ such that for all $\eta>0$,
+    $0<g\le1$ and $0<\delta\le1$, setting
+    $a=16+\log(1/g)+\log(1/\delta)+\log(1+\eta)$ and $t=Ca+\eta$, there is an
+    integer $\ell\ge1$ satisfying
+    \begin{align}
+        \ell\le\frac{10}{g}
+        +\bigl((7C)^{1/4}+2\bigr)g^{-1/4}a^{3/4}+2\eta,
+        \label{eq:ld_unif_sharp_ell}
+    \end{align}
+    $t\ge19+\eta$,
+    $\xi=288e^{11/8}e^{-(t-\eta)/8}\le1$,
+    $2(6+\eta)\xi\le\frac{\delta}{100}g^2$, and
+    $(2\exp(-2\ell^2\sqrt{g/R}))^2\le\delta/8$ for every
+    $R\in(0,3t+4\ell]$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:independent_truncation_threshold_constant,thm:independent_truncation_filter_scale,thm:squared_chebyshev_error_le_accuracy}
+    Let $C_0\ge21$ be the universal independent-truncation threshold constant
+    and set $C=2C_0$. With $B=6+\eta\le6(1+\eta)$ and $\tau=\delta/B$, the
+    threshold variable $u'=1+\log(1/g^2)+\log(1/\tau)$ obeys $u'\le2a$, so
+    $t-\eta=Ca\ge C_0u'$, giving $t\ge19+\eta$,
+    $\xi\le\tau g^2/10^6\le1$ and $2B\xi\le\frac{\delta}{100}g^2$. The
+    independent filter-scale choice produces $\ell\ge1$ with
+    $\ell\le8/g+(7ta^2/g)^{1/4}$ and $a\le\ell^2\sqrt{g/R}$ for all
+    $R\in(0,3t+4\ell]$, which yields the Chebyshev bound $\delta/8$. Using
+    $(x+y)^{1/4}\le x^{1/4}+y^{1/4}$, $7^{1/4}\le2$, and
+    \begin{align}
+        \eta^{1/4}g^{-1/4}a^{1/2}
+        =\eta^{1/4}\bigl(g^{-1/4}a^{3/4}\bigr)^{2/3}\bigl(g^{-1}\bigr)^{1/12}
+        \le\max\{\eta,g^{-1/4}a^{3/4},g^{-1}\}
+        \le\eta+g^{-1/4}a^{3/4}+g^{-1}
+        \label{eq:ld_unif_quarter_absorb}
+    \end{align}
+    gives (\ref{eq:ld_unif_sharp_ell}).
+\end{proof}
+
+\begin{lemma}[Logarithmic polynomial count at the uniform sharp window]
+    \label{lem:ld_unif_sharp_log_count}
+    \lean{Real.sharp_uniform_bandwidth_log_count}
+    \leanok
+    Let $q,\ell\ge1$ be integers and $\eta>0$, $0<g\le1$, $a\ge1$, $b\ge0$.
+    If $\ell\le10/g+bg^{-1/4}a^{3/4}+2\eta$, then with
+    $u=1+\log q+\log(1/g)+\log(1+\eta)$,
+    \begin{align}
+        \log\bigl((q\ell^2)^{22\ell}\bigr)
+        \le44\bigl(1+\log(12+b)\bigr)(12+b)
+        \left(\frac{u^3}{g}+\eta u+g^{-1/4}a^{3/4}u\right)(1+\log a).
+        \label{eq:ld_unif_sharp_log_count}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Since $1\le1/g$, $1\le a$ and $\eta\le1+\eta$, the window bound yields
+    $\ell\le(12+b)(1/g)a(1+\eta)$, so
+    $\log\ell\le\log(12+b)+\log(1/g)+\log a+\log(1+\eta)$ and
+    $\log q+2\log\ell\le2(1+\log(12+b))u(1+\log a)$. Multiplying by
+    $22\ell$ and bounding $u/g\le u^3/g$ gives
+    (\ref{eq:ld_unif_sharp_log_count}).
+\end{proof}
+
+\begin{theorem}[Bandwidth-uniform regional low-density improving family]
+    \label{thm:ld_unif_regional_family}
+    \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_regional_low_density_family}
+    \leanok
+    There exists a universal constant $A\ge100$ such that for every $\eta_{\mathrm{LD}}>0$,
+    chain length $L$, local dimension $q\ge2$, count base $m\ge q$, interval
+    endpoints $0\le p\le r\le L$, dyadic index $i\in\N$, width $w>0$ and
+    positive-contraction interaction $H$, setting $m_i=m2^i$, $g=\min\{w,1\}$,
+    $v=1+\log m_i+\log(1/g)+\log(1+\eta_{\mathrm{LD}})$,
+    $\ell=\lceil Av^2/g+\eta_{\mathrm{LD}}\rceil$,
+    $D=(m_i\ell^2)^{22\ell}$ and $\nu=\frac{1}{200\cdot2^{4i}}$, one has
+    $\ell\ge21$,
+    $\log D\le22(6+2\log(A+2))((A+1)v^3/g+\eta_{\mathrm{LD}}v)$, and on
+    $J=[p,r)$ there exists an operator family
+    $(F_j)_{j=1}^{D^2}$ on $\mathcal H_J$ with the following property: for
+    every $c\in[6w,\eta_{\mathrm{LD}}]$ there exist subspaces
+    $T_{\mathrm{lo}}\subseteq T_{\mathrm{hi}}$ and $\Delta>0$ with
+    $G(c)$ $\nu$-close to $T_{\mathrm{hi}}$, $T_{\mathrm{lo}}$ $\nu$-close to
+    $G(c-3w)$, $D^{12}\Delta\le10^{-5}$, and for every $\delta<1$ and every
+    $\delta$-viable $S$ for $T_{\mathrm{hi}}$, the image
+    $\sum_j F_j(S)$ has dimension at most $D^2\dim S$ and is
+    $\Delta/(1-\delta)^2$-viable for $T_{\mathrm{lo}}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:ld_unif_filter_params,lem:ld_unif_dyadic_residual,lem:ld_buffered_targets_at_error,thm:short_region_larger_count_base,thm:inward_effective_cuts,thm:actual_clipped_polynomial_family,thm:collar_larger_count_base,lem:chebyshev_nested_word_family}
+    Take $A\ge100$ from Lemma~\ref{lem:ld_unif_filter_params}. If
+    $r-p\le4\ell$, then $|J|\le4\ell$ and the short-region matrix-unit family
+    at count base $m_i$, extended by zero to $D^2$ operators, acts directly on
+    $T_{\mathrm{lo}}=T_{\mathrm{hi}}=G(c)$. If $r-p>4\ell$, inward effective
+    cuts produce a five-region interior subinterval of $J$ with collar at most
+    $2\ell$ sites. Lemma~\ref{lem:ld_unif_dyadic_residual} scales the
+    index-zero residual budget of Lemma~\ref{lem:ld_unif_filter_params} by
+    $2^{-4i}$ to error $\nu$, so Lemma~\ref{lem:ld_buffered_targets_at_error}
+    yields the clipped Hamiltonian $B(\ell)$ of norm at most $7\ell$ and the
+    $\nu$-close targets. The regional clipped polynomial decomposition of
+    degree $\ell^2$ absorbs the collar into $N\le D^2$ operators, and the
+    Chebyshev filter yields the viability bound with
+    $D^{12}\Delta\le10^{-5}$.
+\end{proof}
+
+\begin{lemma}[Bandwidth-uniform capped-width viable subspace]
+    \label{lem:ld_unif_min_dim_capped}
+    \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_minimum_dimension_capped}
+    \leanok
+    There exists a universal constant $K>0$ such that for all $\eta>0$,
+    $q\ge2$, $0\le p\le r\le L$, $v>0$ and positive-contraction $H$, with
+    $b=\min\{v,\eta/2\}$, $g=\min\{b/6,1\}$ and
+    $u=1+\log q+\log(1/g)+\log(1+\eta)$, there is a regional subspace
+    $W\subseteq\mathcal H_J$ on $J=[p,r)$ that is $\frac{3}{200}$-viable for
+    $G(\eta-v)$ and satisfies
+    \begin{align}
+        \dim W\le r_\eta\exp\!\left(K\left(\frac{u^3}{g}+\eta u\right)\right).
+        \label{eq:ld_unif_min_dim_capped}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:ld_unif_regional_family,lem:ld_unif_half_step}
+    Let $A\ge100$ be the universal constant of
+    Theorem~\ref{thm:ld_unif_regional_family} and choose
+    $m=q\lceil e^{100}\rceil$, so $\log m\ge100$ and
+    $\log m\le\log q+101$. Along the dyadic widths $w_j=b/(6\cdot2^j)$ and
+    nested targets $T_j=G(\eta-6w_j)$, Theorem~\ref{thm:ld_unif_regional_family}
+    at $i=0$ supplies the improving families, while
+    Lemma~\ref{lem:ld_unif_half_step} verifies $\log D_j\ge100$ and
+    $\log D_{j+1}\le\frac{13}{6}\log D_j$. Since the additive-bandwidth
+    ceiling dominates the unshifted ceiling, $D_j$ eventually exceeds
+    $\dim\mathcal H_J$. The dyadic minimum-dimension bootstrap produces
+    $W$ with $\dim W\le r_\eta D_0^3$ that is $\frac{3}{200}$-viable for
+    $G(\eta-b)\supseteq G(\eta-v)$. Bounding
+    $v_0=1+\log m+\log(1/g)+\log(1+\eta)\le102u$ in
+    (\ref{eq:ld_unif_filter_log_count}) yields (\ref{eq:ld_unif_min_dim_capped})
+    with $K=66(6+2\log(A+2))(A+1)\cdot102^3$.
+\end{proof}
+
+\begin{theorem}[Bandwidth-uniform low-density viable-subspace dimension]
+    \label{thm:ld_unif_min_dim}
+    \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_minimum_dimension}
+    \leanok
+    There exists a universal constant $K>0$ such that for all $\eta>0$, every
+    positive local dimension $q\ge1$, $0\le p\le r\le L$, $v>0$ and
+    positive-contraction $H$, setting
+    $V=1+\log q+\log(1+1/v)+\log(1+\eta)$, there is a subspace
+    $W\subseteq\mathcal H_J$ on $J=[p,r)$ that is $\frac{3}{200}$-viable for
+    $G(\eta-v)$ and satisfies
+    \begin{align}
+        \dim W\le r_\eta
+        \exp\!\left(K\left(\left(1+\frac{1}{v}\right)V^3+\eta V\right)\right).
+        \label{eq:ld_unif_min_dim}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:ld_unif_min_dim_capped,lem:ld_unif_capped_width}
+    For $q\ge2$ and $v\le\eta$, apply Lemma~\ref{lem:ld_unif_min_dim_capped}
+    and substitute (\ref{eq:ld_unif_capped_conversion}) from
+    Lemma~\ref{lem:ld_unif_capped_width}. For $q\ge2$ and $v>\eta$, one has
+    $G(\eta-v)=\{0\}$, so $W=\{0\}$ satisfies (\ref{eq:ld_unif_min_dim}). For
+    $q=1$, take $W=\mathcal H_J$, which has dimension $1\le r_\eta$ and is
+    $0$-viable for every target.
+\end{proof}
+
+\begin{theorem}[Bandwidth-uniform regional entropy area law]
+    \label{thm:ld_unif_regional_entropy}
+    \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_regional_entropy}
+    \leanok
+    There exists a universal constant $K>0$ such that for all $\eta>0$, every
+    positive local dimension $q\ge1$, $0\le p\le r\le L$, $v>0$,
+    positive-contraction $H$, and every unit vector $\psi\in G(\eta-v)$,
+    setting $V=1+\log q+\log(1+1/v)+\log(1+\eta)$, the reduced state on
+    $J=[p,r)$ obeys
+    \begin{align}
+        S(\psi_J)\le\log r_\eta
+        +K\left(\left(1+\frac{1}{v}\right)V^3+\eta V\right).
+        \label{eq:ld_unif_regional_entropy}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:ld_unif_min_dim_capped,thm:ld_unif_regional_family,lem:ld_unif_capped_width,thm:dg_logarithmic_rank_tail_entropy}
+    For $q=1$, $S(\psi_J)\le|J|\log 1=0$, and for $v>\eta$ no unit vector lies
+    in $G(\eta-v)=\{0\}$. For $q\ge2$ and $v\le\eta$, let
+    $b=\min\{v,\eta/2\}$, $g=\min\{b/6,1\}$ and
+    $u=1+\log q+\log(1/g)+\log(1+\eta)$. Apply
+    Lemma~\ref{lem:ld_unif_min_dim_capped} at deficit $b/2$; since
+    $g'=\min\{b/12,1\}\ge g/2$ gives $u'\le2u$, the resulting
+    $\frac{3}{200}$-viable space $W_0$ for $G(\eta-b/2)$ obeys
+    $\log\dim W_0\le\log r_\eta+16K_c(u^3/g+\eta u)$. At
+    $m=q\lceil e^{100}\rceil$ and dyadic index $i$, let
+    $u_i=1+\log(m2^i)+\log(1/g)$, $v_i=u_i+\log(1+\eta)$ and
+    $K_{\mathrm{eff}}=22(6+2\log(A+2))((A+1)v_0^3/g+\eta v_0)/u_0^3$.
+    Because $u_i\ge u_0\ge1$, one has $v_i/u_i\le v_0/u_0$, so
+    $v_i^3\le(v_0^3/u_0^3)u_i^3$ and $v_i\le(v_0/u_0^3)u_i^3$, hence
+    $\log D_i\le K_{\mathrm{eff}}u_i^3$. Refining $W_0$ by
+    Theorem~\ref{thm:ld_unif_regional_family} at width $b/6$ yields tail mass
+    at most $2^{-(i+1)}$ beyond rank $(\dim W_0)D_0^{24}D_i^2$. The
+    logarithmic rank-tail entropy bound gives
+    $S(\psi_J)\le\log\dim W_0+676K_{\mathrm{eff}}u_0^3+54\log 2$, where
+    $u_0^3$ cancels in $K_{\mathrm{eff}}u_0^3$. Using $v_0\le102u$ and
+    Lemma~\ref{lem:ld_unif_capped_width} yields
+    (\ref{eq:ld_unif_regional_entropy}).
+\end{proof}
+
+\begin{lemma}[Bandwidth-uniform strict fixed-cut approximation]
+    \label{lem:ld_unif_fixed_cut}
+    \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_fixed_cut_approximation}
+    \leanok
+    There exists a universal constant $K>0$ such that for all $\eta>0$, every
+    positive local dimension $q\ge1$, $0\le p\le r\le L$, $v>0$,
+    positive-contraction $H$, $0<\delta\le1$ and unit $\psi\in G(\eta-v)$,
+    setting $g=\min\{\min(v,\eta/2)/6,1\}$,
+    $u=1+\log q+\log(1/g)+\log(1+\eta)$ and
+    $a=16+\log(1/g)+\log(2/\delta)+\log(1+\eta)$, there is a unit vector
+    $\phi$ with $|\langle\phi,\psi\rangle|>1-\delta$ and
+    \begin{align}
+        \log\operatorname{SR}_{J:J^c}(\phi)\le\log r_\eta
+        +K\left(\frac{u^3}{g}+\eta u+g^{-1/4}a^{3/4}u\right)(1+\log a).
+        \label{eq:ld_unif_fixed_cut}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:ld_unif_min_dim_capped,lem:ld_unif_sharp_params,lem:ld_unif_sharp_log_count,thm:inward_effective_cuts}
+    For $q=1$, $\phi=\psi$ has Schmidt rank at most $1$. For $q\ge2$, fix
+    $W_0$ from Lemma~\ref{lem:ld_unif_min_dim_capped} at deficit $b/2$ (with
+    $\log\dim W_0\le\log r_\eta+16K_c(u^3/g+\eta u)$) and select $(t,\ell)$
+    from Lemma~\ref{lem:ld_unif_sharp_params} at accuracy $\epsilon=\delta/2$.
+    If $r-p\le4\ell$, take $\phi=\psi$, whose Schmidt rank is at most
+    $q^{|J|}\le D_1^2\le(\dim W_0)D_1^2$ for $D_1=(q\ell^2)^{22\ell}$.
+    Otherwise, inward effective cuts and the budget-parameterized sharp
+    regional family produce $N\le D_1^2$ operators improving $W_0$ to a
+    $(\epsilon/2)$-viable space for $G(\eta-v)$, yielding a unit $\phi$ with
+    $|\langle\phi,\psi\rangle|\ge1-\epsilon>1-\delta$ and
+    $\operatorname{SR}_{J:J^c}(\phi)\le(\dim W_0)D_1^2$. Bounding
+    $\log D_1$ by Lemma~\ref{lem:ld_unif_sharp_log_count} yields
+    (\ref{eq:ld_unif_fixed_cut}).
+\end{proof}
+
+\begin{theorem}[Bandwidth-uniform simultaneous designated-cut and global MPS approximation]
+    \label{thm:ld_unif_single_vector}
+    \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_single_vector_approximation}
+    \leanok
+    There exists a universal constant $K>0$ such that for all $\eta>0$, every
+    positive local dimension $q\ge1$, $L\in\N$, $v>0$, positive-contraction $H$
+    and $0<\delta\le1$, setting $g=\min\{\min(v,\eta/2)/6,1\}$,
+    $u=1+\log q+\log(1/g)+\log(1+\eta)$,
+    $a=16+\log(1/g)+\log(128/\delta)+\log(1+\eta)$,
+    $b=16+\log(1/g)+\log(128(L+1)/\delta)+\log(1+\eta)$ and
+    \begin{align}
+        F_\eta(x)=\left(\frac{u^3}{g}+\eta u+g^{-1/4}x^{3/4}u\right)(1+\log x),
+        \label{eq:ld_unif_profile}
+    \end{align}
+    there exist integers $1\le B_s\le B_g$ with $\log B_s\le KF_\eta(a)$ and
+    $\log B_g\le KF_\eta(b)$ such that for every designated cut $k_0$ and
+    every unit $\psi\in G(\eta-v)$, there is one unit vector $\Phi$ that is
+    an open-boundary MPS of bond dimension at most $r_\eta B_g$, has
+    $\operatorname{SR}_{k_0}(\Phi)\le r_\eta B_s$, and obeys
+    $|\langle\Phi,\psi\rangle|>1-\delta$ and $\|\Phi-\psi\|^2\le\delta/2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:ld_unif_fixed_cut,lem:regional_overlap_to_missing_mass,lem:designated_sequential_mass}
+    With $K_0$ from Lemma~\ref{lem:ld_unif_fixed_cut}, set
+    $B_s=\lceil\exp(K_0F_\eta(a))\rceil$ and
+    $B_g=\lceil\exp(K_0F_\eta(b))\rceil$. Since $1\le F_\eta(a)\le F_\eta(b)$,
+    one has $1\le B_s\le B_g$ and $\log B_s\le(K_0+1)F_\eta(a)$,
+    $\log B_g\le(K_0+1)F_\eta(b)$. Applying Lemma~\ref{lem:ld_unif_fixed_cut}
+    at accuracy $\delta/64$ on $[0,k_0)$ and at accuracy $\delta/(64(L+1))$ on
+    every other internal prefix, Lemma~\ref{lem:regional_overlap_to_missing_mass}
+    gives the missing marginal mass hypotheses of
+    Lemma~\ref{lem:designated_sequential_mass}, which constructs $\Phi$.
+\end{proof}
+
+\begin{theorem}[Bandwidth-uniform global open-boundary MPS approximation]
+    \label{thm:ld_unif_mps_approx}
+    \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_mps_approximation}
+    \leanok
+    There exists a universal constant $K>0$ such that for all $\eta>0$, every
+    positive local dimension $q\ge1$, $L\in\N$, $v>0$, positive-contraction $H$
+    and $0<\delta\le1$, with $g$, $u$ and $F_\eta$ as in
+    (\ref{eq:ld_unif_profile}) and
+    $b=16+\log(1/g)+\log(64(L+1)/\delta)+\log(1+\eta)$, there is an integer
+    $B\ge1$ with $\log B\le KF_\eta(b)$ such that every unit
+    $\psi\in G(\eta-v)$ admits a unit open-boundary MPS $\Phi$ of bond
+    dimension at most $r_\eta B$ satisfying
+    $|\langle\Phi,\psi\rangle|>1-\delta$ and $\|\Phi-\psi\|^2\le\delta/4$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:ld_unif_fixed_cut,lem:regional_overlap_to_missing_mass,lem:normalized_sequential_prefix_mass}
+    With $K_0$ from Lemma~\ref{lem:ld_unif_fixed_cut}, set
+    $B=\lceil\exp(K_0F_\eta(b))\rceil$, so $\log B\le(K_0+1)F_\eta(b)$. At
+    each internal prefix $[0,k)$, applying Lemma~\ref{lem:ld_unif_fixed_cut}
+    at accuracy $\delta/(32(L+1))$ (whose logarithm argument is
+    $64(L+1)/\delta$) and Lemma~\ref{lem:regional_overlap_to_missing_mass}
+    bounds the missing leading mass by $(\delta/2)/(8(L+1))$. Applying
+    Lemma~\ref{lem:normalized_sequential_prefix_mass} at accuracy $\delta/2$
+    yields $\Phi$ with $|\langle\Phi,\psi\rangle|\ge1-\delta/2>1-\delta$ and
+    $\|\Phi-\psi\|^2\le\delta/4$.
+\end{proof}
+
+\begin{theorem}[Bandwidth-uniform approximate orthonormal MPS basis]
+    \label{thm:ld_unif_mps_basis}
+    \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_orthonormal_mps_basis}
+    \leanok
+    There exists a universal constant $K>0$ such that for all $\eta>0$, every
+    positive local dimension $q\ge1$, $L\in\N$, $v>0$, positive-contraction $H$
+    and $0<\delta\le1$, putting $n=\dim G(\eta-v)$, $r=r_\eta$,
+    $\epsilon=\delta/(8(n+1))$, $g$, $u$ and $F_\eta$ as in
+    (\ref{eq:ld_unif_profile}), and
+    $a=16+\log(1/g)+\log(1024(L+1)(n+1)/\delta)+\log(1+\eta)$, there is an
+    integer $B\ge1$ with $\log B\le KF_\eta(a)$ such that the standard
+    orthonormal basis $(b_i)_{i=1}^n$ of $G(\eta-v)$ admits unit MPS
+    approximants $\phi_i$ of bond dimension at most $rB$ with
+    $\|\phi_i-b_i\|^2\le\epsilon/2$. The linear map $F(b_i)=\phi_i$ is
+    injective with range $V=\operatorname{span}\{\phi_i\}$ of dimension
+    $n\le r$, the spaces $V$ and $G(\eta-v)$ are $\delta$-close in both
+    directions, $G(\eta)$ is $\delta$-close to $V$, and every vector of $V$
+    (in particular its standard orthonormal basis) is an open-boundary MPS of
+    bond dimension at most $nrB$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:ld_unif_single_vector,lem:mps_indexed_family_span}
+    Apply Theorem~\ref{thm:ld_unif_single_vector} at accuracy
+    $\epsilon=\delta/(8(n+1))$ so that
+    $128(L+1)/\epsilon=1024(L+1)(n+1)/\delta$, yielding one bond factor $B$
+    and approximants $\phi_i$ with
+    $\sum_{i=1}^n\|\phi_i-b_i\|^2\le n\epsilon/2\le\delta/16<1$. Parseval and
+    Cauchy--Schwarz give injectivity, $\dim V=n$, and bilateral
+    $(\delta/16)$-closeness (hence $\delta$-closeness) between $V$ and
+    $G(\eta-v)$, while $G(\eta-v)\subseteq G(\eta)$ yields $\delta$-closeness
+    of $G(\eta)$ to $V$. Lemma~\ref{lem:mps_indexed_family_span} bounds the
+    bond dimension of every vector in $V$ by $nrB$.
+\end{proof}
