@@ -1224,6 +1224,112 @@ proposition should be proved by the same argument, and its path hypothesis may
 be weakened to a pointwise one. The unrestricted proposition no longer depends
 on either scoped counterpart.
 
+\section{Exact raw blocked source-rank stabilization and transient obstructions}
+
+The raw source-cut rank boundary recorded above is now resolved sharply:
+unblocked raw source ranks can disagree with canonical-form-II ranks because of
+nilpotent virtual transients, whereas blocking past the transient equalizes the
+raw and canonical-form-II source ranks unconditionally.
+
+For arbitrary finite alphabets $\alpha_L,\alpha_M,\alpha_R$ and matrix families
+$A_L\colon \alpha_L^2\to M_{D\times E}(\mathbb C)$,
+$B\colon \alpha_M^2\to M_{E\times E}(\mathbb C)$, and
+$A_R\colon \alpha_R^2\to M_{E\times D}(\mathbb C)$ forming the three-factor
+contraction $T^{((i_L,i_M,i_R),(j_L,j_M,j_R))}=A_L^{(i_L,j_L)}B^{(i_M,j_M)}A_R^{(i_R,j_R)}$
+(\leanid{MPOTensor.concat₃}), factoring the first source cut of $B$ through its
+compact singular value decomposition and applying physical adjunction give the
+universal bounds
+\begin{align}
+    r[T]    & \leq |\alpha_L|\,|\alpha_R|\,r[B],    &
+    \ell[T] & \leq |\alpha_L|\,|\alpha_R|\,\ell[B]
+    \label{eq:mpu_canonical_form_full_support_concat3}
+\end{align}
+with no unitarity or canonical-form assumption
+(\leanid{MPOTensor.rightRank_concat₃_le},
+\leanid{MPOTensor.leftRank_concat₃_le}).
+
+Now let $\mathcal U$ be an arbitrary, possibly nonminimal, MPU tensor of
+physical dimension $d>0$ and bond dimension $D\geq1$, and let $\mathcal V$ be
+any canonical-form-II representative generating the same positive-length
+periodic operators. Every block of $\mathcal U$ of length at least $m=D^2$
+shares the same rank-one normalized transfer map
+$X\mapsto\operatorname{tr}(LX)R$ with $L,R\succeq 0$. Letting $P,Q$ be the
+support projections of $L,R$ and $T=\widetilde P(P,Q)$ their reduced
+projection ($TQ=PQ$), letterwise support absorption at every $k\geq 3D^2$
+splits $k=m+k_M+m$ ($k_M=k-2m\geq m$) as
+\begin{align}
+    \mathcal U_m^{(i_L,j_L)}\mathcal U_{k_M}^{(i_M,j_M)}\mathcal U_m^{(i_R,j_R)}
+     & =\mathcal U_m^{(i_L,j_L)}\bigl(T\mathcal U_{k_M}^{(i_M,j_M)}T\bigr)
+    \mathcal U_m^{(i_R,j_R)}.
+    \label{eq:mpu_canonical_form_full_support_three_way_insertion}
+\end{align}
+Combining~(\ref{eq:mpu_canonical_form_full_support_concat3}),
+the reduced-to-hat rank identification on $\mathcal U_{k_M}$, the exact
+blocking growth of $\mathcal V$ from $k_M$ to $k$, and the lower bound
+$r[\mathcal V_k]=r[L\mathcal U_k R]\leq r[\mathcal U_k]$ (and identically for
+$\ell$) yields exact raw blocked source-rank stabilization
+(\leanid{MPOTensor.IsMPU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le}):
+\begin{align}
+    r[\mathcal U_k]    & =r[\mathcal V_k],    &
+    \ell[\mathcal U_k] & =\ell[\mathcal V_k]
+    \label{eq:mpu_canonical_form_full_support_raw_stabilization}
+\end{align}
+for all $k\geq 3D^2$. At CPSV17's own blocking length $k=D^4$, the same
+equality holds for every $D\geq 1$, covering $D=1$ directly from
+$V^{(1)}=U^{(1)}$ and $D\geq 2$ from $3D^2\leq D^4$
+(\leanid{MPOTensor.IsMPU.sourceRanks_blockOp_pow_four_eq_canonicalFormII}).
+
+Four unconditional raw-rank corollaries follow for arbitrary nonminimal MPUs:
+\begin{itemize}
+    \item \emph{Raw rank product:}
+          $r[\mathcal U_k]\ell[\mathcal U_k]=d^{2k}$ for all $k\geq 3D^2$ and
+          at $k=D^4$
+          (\leanid{MPOTensor.IsMPU.rightRank_mul_leftRank_blockOp_of_three_sq_le},
+          \leanid{MPOTensor.IsMPU.rightRank_mul_leftRank_blockOp_pow_four}).
+    \item \emph{Raw logarithmic index formula:}
+          $\operatorname{ind}(\mathcal U)=\frac{1}{2}\log_2(r[\mathcal U_k]/\ell[\mathcal U_k])$
+          for all $k\geq 3D^2$ and at $k=D^4$
+          (\leanid{MPOTensor.IsMPU.index_eq_logb_blockOp_of_three_sq_le},
+          \leanid{MPOTensor.IsMPU.index_eq_logb_blockOp_pow_four}).
+    \item \emph{Raw continuous-path constancy:} along any continuous path
+          $x\mapsto\mathcal W(x)$ of possibly nonminimal bond-$D$ MPUs, the raw
+          blocked source ranks $r[\mathcal W(x)_k]$ and $\ell[\mathcal W(x)_k]$
+          are constant for all $k\geq 3D^2$ and at $k=D^4$
+          (\leanid{MPOTensor.IsMPU.sourceRanks_blockOp_const_of_continuous},
+          \leanid{MPOTensor.IsMPU.sourceRanks_blockOp_pow_four_const_of_continuous}).
+    \item \emph{Raw composition transport:} for arbitrary bond-$D_1$ and
+          bond-$D_2$ MPUs $\mathcal U_1,\mathcal U_2$, the raw blocked source
+          ranks of $\mathcal U_1\cdot\mathcal U_2$ equal those of any
+          canonical-form-II representative for all $k\geq 3(D_1D_2)^2$ and obey
+          $d^k r[(\mathcal U_1\cdot\mathcal U_2)_k]=r[(\mathcal U_1)_k]r[(\mathcal U_2)_k]$
+          and
+          $d^k\ell[(\mathcal U_1\cdot\mathcal U_2)_k]=\ell[(\mathcal U_1)_k]\ell[(\mathcal U_2)_k]$
+          (\leanid{MPOTensor.IsMPU.sourceRanks_mulTensor_blockOp_eq_canonicalFormII},
+          \leanid{MPOTensor.IsMPU.sourceRanks_mulTensor_blockOp_eq}).
+\end{itemize}
+
+Conversely, finite-$k$ obstructions show that blocking past the nilpotent
+virtual transient is strictly necessary:
+\begin{itemize}
+    \item In bond dimension $D=3$, a nilpotent-bordered qubit identity has
+          unblocked raw ranks $(3,3)$ versus CFII $(2,2)$, and a bordered qubit
+          right shift has raw ranks $(4,2)$ versus CFII $(4,1)$ with wrong raw
+          index $\frac{1}{2}\log_2(4/2)=\frac{1}{2}\neq 1$
+          (\leanid{MPOTensor.exists_isMPU_bondThree_identity_rawRanks_ne_cfii},
+          \leanid{MPOTensor.exists_isMPU_bondThree_shift_rawIndex_ne_index},
+          \leanid{MPOTensor.exists_isMPU_bondThree_rawRanks_ne_cfii}).
+    \item In bond dimension $D=4$, an asymmetric nilpotent-bordered qubit
+          identity has raw ranks $(3,4)$ versus CFII $(2,2)$, giving a strictly
+          negative raw index $\frac{1}{2}\log_2(3/4)\neq 0$
+          (\leanid{MPOTensor.exists_isMPU_bondFour_rawIndex_ne_index}).
+    \item For every $m\geq 2$, a bond-$(m+1)$ nilpotent Jordan-chain bordered
+          qubit identity generates the qubit identity at every positive length
+          yet has raw blocked source ranks
+          $r[\mathcal U_k]=\ell[\mathcal U_k]=2^k+(m-k)\neq 2^k$ for every
+          $1\leq k\leq m-1$
+          (\leanid{MPOTensor.exists_isMPU_arbitrary_transient_rawRanks_ne_cfii}).
+\end{itemize}
+
 \section{Verdict}
 
 \textbf{Verdict: scope restriction.} The normal-tensor proposition,
@@ -1254,20 +1360,30 @@ The generic supplied-fixed-pair contractions remain available as the reusable
 step, stated for an arbitrary positive diagonal weight and an arbitrary
 stabilization exponent.
 
-What remains open is the transport of source cuts. For an arbitrary MPU
-representative the reduction produces a new tensor of possibly smaller bond
-dimension, and no theorem identifies the compact-SVD cuts, ranks, or selected
-source factors of that representative with those of the original ambient
-tensor. That transport remains in \ghissue{7012}, and the unrestricted
-representative remains in \ghissue{7127}. Downstream standard-form, the
-unreduced source-cut index formula, continuity, and symmetry results also lack
-existence or preservation theorems for selected source data under products,
-transformed comparison tensors, and continuous paths. The representative
-index and its composition additivity do not depend on those transports. For
+What remains open is the transport of selected compact-SVD source factors
+($X_i,Y_i,u,v$) across unequal bond dimensions. For raw source-cut ranks
+themselves, the boundary is now closed sharply: unblocked raw ranks can exceed
+the canonical-form-II ranks and give a wrong raw index because of nilpotent
+virtual transients (witnessed explicitly in bond dimensions $D=3$, $D=4$, and
+for arbitrary transient length $m-1$ in bond dimension $D=m+1$), whereas after
+blocking $k\geq 3D^2$ sites or CPSV17's $k=D^4$ sites (for every $D\geq 1$),
+the raw blocked source ranks equal the canonical-form-II ranks unconditionally,
+yielding the raw rank product $r_k\ell_k=d^{2k}$, the raw logarithmic index
+formula, raw continuous-path constancy, and raw composition transport. By
+contrast, no theorem identifies the selected compact-SVD source factors of an
+arbitrary unreduced ambient tensor (or of a nonminimal composition) with those
+of its reduced canonical-form-II representative. That factor-transport question
+remains in \ghissue{7012}, and the unrestricted representative remains in
+\ghissue{7127}. Downstream standard-form and symmetry results that name
+selected factors also lack preservation theorems for those chosen factors under
+nonminimal compositions and general symmetry transforms. The representative
+index, its composition additivity, and the stabilized raw blocked source ranks
+do not depend on factor transport. For
 the continuity proposition alone, a path already in canonical form II at every
 point has constant source ranks and constant index without any continuity of
 source data, and the unrestricted proposition, for paths that leave canonical
-form, is now formalized through the reduced comparison tensor.
+form, is now formalized both through the reduced comparison tensor and directly
+for the raw blocked tensors at every $k\geq 3D^2$ and at $k=D^4$.
 Chapter~28 records these requirements as explicit admissibility hypotheses
 rather than consequences of the MPU predicate. They come off in two stages,
 neither singly nor all at once. The converse of the stabilization theorem is
@@ -1281,11 +1397,12 @@ identity-ancilla attachment, and sign reversal under physical adjunction and
 physical transposition). Composition additivity of the
 representative index instead uses a reduced representative, rectangular rank
 inequalities, and rank saturation, consolidated directly into
-\path{lem:mpu_index_composition}. What remains open in this note is the
-general transport of raw source cuts and selected compact-SVD factors across
-unequal bond dimensions for an arbitrary nonminimal ambient MPU representative
-and across nonminimal compositions. The elimination plan above records the
-separate tasks.
+\path{lem:mpu_index_composition}, and the raw blocked source ranks of arbitrary
+compositions now stabilize unconditionally for all $k\geq 3(D_1D_2)^2$. What
+remains open in this note is only the transport of selected compact-SVD source
+factors across unequal bond dimensions for an arbitrary nonminimal ambient MPU
+representative and across nonminimal compositions. The elimination plan above
+records the separate tasks.
 
 The full-support irreducibility implication is formalized by
 \leanid{MPTensor.CanonicalFormData.isIrreducibleFamily_of_r_eq_one_of_fullSupport}.

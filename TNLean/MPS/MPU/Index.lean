@@ -18,6 +18,8 @@ import TNLean.MPS.MPU.Index.IdentitySourceRanks
 import TNLean.MPS.MPU.Index.Index
 import TNLean.MPS.MPU.Index.IndexContinuity
 import TNLean.MPS.MPU.Index.IndexOfCanonicalForm
+import TNLean.MPS.MPU.Index.RawBlockedSourceRanks
+import TNLean.MPS.MPU.Index.RawBlockedTransient
 import TNLean.MPS.MPU.Index.ReducedToHatTransport
 import TNLean.MPS.MPU.Index.RepresentativeIndex
 import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct

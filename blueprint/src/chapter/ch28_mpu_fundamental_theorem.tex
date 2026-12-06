@@ -3948,6 +3948,286 @@
     Lemma~\ref{prop:continuity-index}.
 \end{proof}
 
+\begin{lemma}[Three-factor concatenation source-rank bounds]
+    \label{lem:mpu_concat3_source_rank_bounds}
+    \lean{MPOTensor.concat₃,
+        MPOTensor.concat₃_apply,
+        MPOTensor.rightRank_concat₃_le,
+        MPOTensor.leftRank_concat₃_le}
+    \leanok
+    \uses{def:mpu_right_rank,def:mpu_left_rank}
+    Let $\alpha_L,\alpha_M,\alpha_R$ be finite alphabets and $D,E\in\mathbb N$.
+    Given arbitrary matrix families
+    $A_L\colon \alpha_L\times\alpha_L\to M_{D\times E}(\mathbb C)$,
+    $B\colon \alpha_M\times\alpha_M\to M_{E\times E}(\mathbb C)$, and
+    $A_R\colon \alpha_R\times\alpha_R\to M_{E\times D}(\mathbb C)$, form the
+    three-factor open contraction on $\alpha_L\times\alpha_M\times\alpha_R$ by
+    \begin{align}
+        T^{((i_L,i_M,i_R),(j_L,j_M,j_R))}
+         & =A_L^{(i_L,j_L)}B^{(i_M,j_M)}A_R^{(i_R,j_R)}.
+    \end{align}
+    Then, without any unitarity or canonical-form assumption,
+    \begin{align}
+        r[T]    & \leq |\alpha_L|\,|\alpha_R|\,r[B],    &
+        \ell[T] & \leq |\alpha_L|\,|\alpha_R|\,\ell[B].
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpu_right_rank,def:mpu_left_rank,def:mpu_weighted_source_factors}
+    Write the compact singular value decomposition of the first source cut of
+    $B$ as $M_1(B)=V^\dagger(DU)$ through $\mathbb C^{r[B]}$. Defining
+    \begin{align}
+        F_{((i_L,i_M,i_R),b),((i_L',j_R'),q)}
+         & =\delta_{i_L',i_L}\sum_{\delta}(V^\dagger)_{(i_M,\delta),q}\,
+        (A_R^{(i_R,j_R')})_{\delta,b},                                    \\
+        G_{((i_L',j_R'),q),(a,(j_L,j_M,j_R))}
+         & =\delta_{j_R',j_R}\sum_{\gamma}(A_L^{(i_L',j_L)})_{a,\gamma}\,
+        (DU)_{q,(\gamma,j_M)}
+    \end{align}
+    yields $M_1(T)=FG$ through the intermediate space
+    $(\alpha_L\times\alpha_R)\times\{1,\ldots,r[B]\}$, whence
+    $r[T]\leq |\alpha_L|\,|\alpha_R|\,r[B]$. Taking the physical adjoint
+    reverses physical pairs and conjugates entries without reversing virtual
+    matrix multiplication, giving $T^\sharp=\operatorname{concat}_3(A_L^\sharp,
+        B^\sharp,A_R^\sharp)$, so the right-rank bound applied to $T^\sharp$
+    gives $\ell[T]=r[T^\sharp]\leq |\alpha_L|\,|\alpha_R|\,r[B^\sharp]
+        =|\alpha_L|\,|\alpha_R|\,\ell[B]$.
+\end{proof}
+
+\begin{theorem}[Raw blocked source-rank stabilization]
+    \label{thm:mpu_raw_blocked_source_rank_stabilization}
+    \lean{MPOTensor.IsMPU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le,
+        MPOTensor.IsMPU.sourceRanks_blockOp_pow_four_eq_canonicalFormII}
+    \leanok
+    \uses{def:mpu,def:mpu_canonical_form_ii,def:mpdo_physical_blocking,def:mpu_right_rank,def:mpu_left_rank}
+    Let $\mathcal U$ be an arbitrary, possibly nonminimal, MPU tensor of
+    physical dimension $d>0$ and bond dimension $D\geq1$, and let $\mathcal V$
+    be any canonical-form-II tensor generating the same positive-length
+    periodic operators as $\mathcal U$. For every blocking length
+    $k\geq 3D^2$,
+    \begin{align}
+        r[\mathcal U_k]    & =r[\mathcal V_k],    &
+        \ell[\mathcal U_k] & =\ell[\mathcal V_k].
+    \end{align}
+    The same exact equality holds at the blocking length $k=D^4$ for every
+    $D\geq1$, including $D=1$.
+    % Source context: arXiv:1703.09188, Section III--IV; resolves the raw-rank
+    % boundary in docs/paper-gaps/mpu_canonical_form_full_support.tex.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:mpu_concat3_source_rank_bounds,lem:mpu_blocked_transfer_rank_one,lem:mpu_rank_one_transfer_trace_pair,lem:mpu_canonical_ranks_factor_free,thm:mpu_matrix_reduced_projection,thm:mpu_reduced_to_hat_source_ranks,thm:reduced_projection_invertible_factor,thm:mpu_source_cut_rank_blocking_saturation,lem:mpu_rectangular_reduction_source_ranks}
+    Set $m=D^2$ and $k_M=k-2m\geq m$. By
+    Lemmas~\ref{lem:mpu_blocked_transfer_rank_one}
+    and~\ref{lem:mpu_rank_one_transfer_trace_pair}, all blocks of $\mathcal U$
+    of length at least $m$ share the same rank-one normalized transfer map
+    $X\mapsto\operatorname{tr}(LX)R$ with $L,R\succeq0$. Let $P$ and $Q$ be
+    the support projections of $L$ and $R$, and let
+    $T=\widetilde P(P,Q)$ be their reduced projection, satisfying $TQ=PQ$.
+    Every letter of $\mathcal U_m$ and $\mathcal U_{k_M}$ absorbs $P$ on the
+    right and $Q$ on the left. Splitting $k=m+k_M+m$ therefore yields
+    \begin{align}
+        \mathcal U_m^{(i_L,j_L)}\mathcal U_{k_M}^{(i_M,j_M)}\mathcal U_m^{(i_R,j_R)}
+         & =\mathcal U_m^{(i_L,j_L)}(PQ)\mathcal U_{k_M}^{(i_M,j_M)}(PQ)\mathcal U_m^{(i_R,j_R)} \\
+         & =\mathcal U_m^{(i_L,j_L)}\bigl(T\mathcal U_{k_M}^{(i_M,j_M)}T\bigr)
+        \mathcal U_m^{(i_R,j_R)}.
+    \end{align}
+    By Lemma~\ref{lem:mpu_concat3_source_rank_bounds},
+    Lemma~\ref{thm:mpu_reduced_to_hat_source_ranks},
+    Lemma~\ref{lem:mpu_canonical_ranks_factor_free}, and the exact blocking
+    growth of $\mathcal V$ from $k_M$ to $k=k_M+2m$,
+    \begin{align}
+        r[\mathcal U_k]
+         & \leq d^{2m}r[T\mathcal U_{k_M}T]
+        =d^{2m}r[\mathcal V_{k_M}]=r[\mathcal V_k],
+    \end{align}
+    and identically $\ell[\mathcal U_k]\leq\ell[\mathcal V_k]$. Conversely,
+    Lemma~\ref{lem:mpu_canonical_ranks_factor_free} and
+    Lemma~\ref{lem:mpu_rectangular_reduction_source_ranks} give
+    $r[\mathcal V_k]=r[L\mathcal U_k R]\leq r[\mathcal U_k]$ and
+    $\ell[\mathcal V_k]=\ell[L\mathcal U_k R]\leq\ell[\mathcal U_k]$.
+    For $k=D^4$, if $D\geq2$ then $3D^2\leq D^4$; if $D=1$ then $\mathcal V$
+    also has bond dimension $1$ and $V^{(1)}=U^{(1)}$ implies $\mathcal V=\mathcal U$.
+\end{proof}
+
+\begin{corollary}[Unconditional raw blocked rank product and index formula]
+    \label{cor:mpu_raw_blocked_index}
+    \lean{MPOTensor.IsMPU.rightRank_mul_leftRank_blockOp_of_three_sq_le,
+        MPOTensor.IsMPU.rightRank_mul_leftRank_blockOp_pow_four,
+        MPOTensor.IsMPU.index_eq_logb_blockOp_of_three_sq_le,
+        MPOTensor.IsMPU.index_eq_logb_blockOp_pow_four}
+    \leanok
+    \uses{thm:mpu_raw_blocked_source_rank_stabilization,def:mpu_reduced_representative_index}
+    Let $\mathcal U$ be an arbitrary MPU tensor of physical dimension $d>0$ and
+    bond dimension $D\geq1$. For every $k\geq 3D^2$, as well as for $k=D^4$,
+    \begin{align}
+        r[\mathcal U_k]\,\ell[\mathcal U_k] & =d^{2k},                                                                 \\
+        \operatorname{ind}(\mathcal U)      & =\frac12\log_2\!\left(\frac{r[\mathcal U_k]}{\ell[\mathcal U_k]}\right).
+    \end{align}
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:mpu_raw_blocked_source_rank_stabilization,thm:mpu_reduced_cfii_representative,lem:mpu_canonical_ranks_factor_free,thm:mpu_reduced_representative_index_invariance,prop:mpu_admissible_index_well_defined}
+    Choose a reduced canonical-form-II representative $\mathcal V$ of
+    $\mathcal U$. Theorem~\ref{thm:mpu_raw_blocked_source_rank_stabilization}
+    identifies $r[\mathcal U_k]$ and $\ell[\mathcal U_k]$ with
+    $r[\mathcal V_k]$ and $\ell[\mathcal V_k]$, from which both identities
+    follow via Lemma~\ref{lem:mpu_canonical_ranks_factor_free} and the
+    logarithmic formula for the simple block $\mathcal V_k$.
+\end{proof}
+
+\begin{corollary}[Raw blocked source-rank constancy along continuous paths]
+    \label{cor:mpu_raw_blocked_path_const}
+    \lean{MPOTensor.IsMPU.sourceRanks_blockOp_const_of_continuous,
+        MPOTensor.IsMPU.sourceRanks_blockOp_pow_four_const_of_continuous}
+    \leanok
+    \uses{cor:mpu_raw_blocked_index,def:mpu_right_rank,def:mpu_left_rank}
+    Let $[0,1]\ni x\mapsto\mathcal W(x)$ be a continuous path of arbitrary,
+    possibly nonminimal, bond-$D$ MPU tensors of physical dimension $d>0$. For
+    every $k\geq 3D^2$, as well as for $k=D^4$, the raw blocked source ranks
+    $r[\mathcal W(x)_k]$ and $\ell[\mathcal W(x)_k]$ are constant on $[0,1]$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{cor:mpu_raw_blocked_index,lem:mpu_path_fixed_product_source_ranks,thm:mpu_common_pow_four_simple_blocking}
+    Blocking is continuous, and Corollary~\ref{cor:mpu_raw_blocked_index}
+    supplies the fixed positive product
+    $r[\mathcal W(x)_k]\ell[\mathcal W(x)_k]=d^{2k}$ at every $x\in[0,1]$.
+    Lemma~\ref{lem:mpu_path_fixed_product_source_ranks} makes both ranks
+    constant.
+\end{proof}
+
+\begin{corollary}[Raw blocked source-rank transport for compositions]
+    \label{cor:mpu_raw_blocked_composition}
+    \lean{MPOTensor.IsMPU.sourceRanks_mulTensor_blockOp_eq_canonicalFormII,
+        MPOTensor.IsMPU.sourceRanks_mulTensor_blockOp_eq}
+    \leanok
+    \uses{thm:mpu_raw_blocked_source_rank_stabilization,def:mpdo_operator_product}
+    Let $\mathcal U_1$ and $\mathcal U_2$ be arbitrary MPU tensors of common
+    physical dimension $d>0$ and bond dimensions $D_1,D_2\geq1$. For every
+    $k\geq 3(D_1D_2)^2$, the raw blocked source ranks of the composition
+    $\mathcal U_1\cdot\mathcal U_2$ equal those of any canonical-form-II
+    representative $\mathcal V$ of $\mathcal U_1\cdot\mathcal U_2$, and satisfy
+    \begin{align}
+        d^k\,r[(\mathcal U_1\cdot\mathcal U_2)_k]    & =r[(\mathcal U_1)_k]\,r[(\mathcal U_2)_k],       \\
+        d^k\,\ell[(\mathcal U_1\cdot\mathcal U_2)_k] & =\ell[(\mathcal U_1)_k]\,\ell[(\mathcal U_2)_k].
+    \end{align}
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:mpu_raw_blocked_source_rank_stabilization,cor:mpu_raw_blocked_index,lem:mpu_index_composition,thm:mpu_specified_source_index_identities}
+    The composition $\mathcal U_1\cdot\mathcal U_2$ is an MPU of bond dimension
+    $D_1D_2$, so Theorem~\ref{thm:mpu_raw_blocked_source_rank_stabilization}
+    identifies its raw $k$-site source ranks with those of $\mathcal V_k$.
+    Since $k\geq 3D_1^2,3D_2^2$, Corollary~\ref{cor:mpu_raw_blocked_index}
+    writes the indices of $\mathcal U_1$, $\mathcal U_2$, and
+    $\mathcal U_1\cdot\mathcal U_2$ as $\log_2(r_k/d^k)$. Composition
+    additivity (Lemma~\ref{lem:mpu_index_composition}) and injectivity of
+    $\log_2$ on $(0,\infty)$ give
+    $d^k r[(\mathcal U_1\cdot\mathcal U_2)_k]=r[(\mathcal U_1)_k]r[(\mathcal U_2)_k]$,
+    and multiplying by $d^k\ell[(\mathcal U_1\cdot\mathcal U_2)_k]$ using
+    $r_k\ell_k=d^{2k}$ yields the left-rank identity.
+\end{proof}
+
+\begin{lemma}[Unblocked raw source-rank and index obstructions]
+    \label{lem:mpu_unblocked_raw_rank_obstructions}
+    \lean{MPOTensor.exists_isMPU_bondThree_identity_rawRanks_ne_cfii,
+        MPOTensor.exists_isMPU_bondThree_shift_rawIndex_ne_index,
+        MPOTensor.exists_isMPU_bondThree_rawRanks_ne_cfii,
+        MPOTensor.exists_isMPU_bondFour_rawIndex_ne_index}
+    \leanok
+    \uses{def:mpu,def:mpu_canonical_form_ii,def:mpu_right_rank,def:mpu_left_rank,def:mpu_reduced_representative_index}
+    Without blocking past nilpotent virtual transients, raw source ranks and
+    the raw logarithmic index formula can fail to match the canonical-form-II
+    representative:
+    \begin{enumerate}
+        \item In bond dimension $D=3$, a nilpotent-bordered qubit identity has
+              raw ranks $(r,\ell)=(3,3)$ versus canonical-form-II ranks $(2,2)$.
+        \item In bond dimension $D=3$, an upper-triangular bordering of the
+              qubit right shift has raw ranks $(r,\ell)=(4,2)$ versus
+              canonical-form-II ranks $(4,1)$ and index $1$, giving the wrong
+              raw index $\tfrac12\log_2(4/2)=\tfrac12\neq 1$.
+        \item In bond dimension $D=4$, an asymmetric nilpotent bordering of the
+              qubit identity has raw ranks $(r,\ell)=(3,4)$ versus
+              canonical-form-II ranks $(2,2)$ and index $0$, giving the wrong
+              raw index $\tfrac12\log_2(3/4)\neq 0$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpu_identity_index,thm:mpu_reduced_representative_index_invariance,thm:mpu_canonical_form_ii_stabilization_converse}
+    For each item, the bordering entries lie strictly above the minimal block
+    and vanish from every positive-length periodic trace, so the periodic
+    operators and public index agree with the minimal canonical-form-II
+    representative:
+    \begin{enumerate}
+        \item For $D=3$ on $\mathbb C^3$, set
+              $U^{(i,j)}=\delta_{ij}E_{0,0}+\delta_{i,0}\delta_{j,0}E_{1,2}$
+              (the $m=2$, $k=1$ case of the Jordan-bordered identity below).
+              Both source cuts $M_1(U)_{(i,b),(a,j)}=U^{(i,j)}_{a,b}$ and
+              $M_2(U)_{(a,i),(j,b)}=U^{(i,j)}_{a,b}$ are partial permutation
+              matrices with exactly $3$ nonzero ones, giving
+              $(r[U],\ell[U])=(3,3)$ versus $(2,2)$ for the bond-$1$ qubit
+              identity.
+        \item For $D=3$ on $\mathbb C^3$, border the bond-$2$ qubit right shift
+              $S^{(i,j)}=E_{i,j}$ (whose source cuts satisfy
+              $r[S]=4$, $\ell[S]=1$, and index $1$) by setting
+              $U^{(i,j)}=E_{i,j}+\delta_{i,1}\delta_{j,0}E_{0,2}$ for
+              $i,j\in\{0,1\}$. Since row $2$ of every $U^{(i,j)}$ vanishes,
+              $M_1(U)$ is supported on the four columns $(a,j)\in\{0,1\}^2$
+              and restricts to $I_4$ on rows $(i,b)\in\{0,1\}^2$, so
+              $r[U]=4$; meanwhile
+              $M_2(U)_{(a,i),(j,b)}=\delta_{a,i}\delta_{b,j}
+                  +\delta_{a,0}\delta_{i,1}\delta_{j,0}\delta_{b,2}$
+              has a rank-$2$ outer-product decomposition and restricts to
+              $I_2$ on rows $\{(0,0),(0,1)\}$ and columns $\{(0,0),(0,2)\}$,
+              giving $\ell[U]=2$ and
+              $\tfrac12\log_2(4/2)=\tfrac12\neq 1$.
+        \item For $D=4$ on $\mathbb C^4$, set
+              $U^{(i,j)}=\delta_{ij}E_{0,0}
+                  +\delta_{i,0}\delta_{j,0}E_{1,2}
+                  +\delta_{i,1}\delta_{j,0}E_{1,3}$, so
+              $U^{(i_1,j_1)}U^{(i_2,j_2)}=\delta_{i_1,j_1}\delta_{i_2,j_2}E_{0,0}$
+              and every periodic trace matches the qubit identity (index $0$).
+              Here $M_1(U)$ factors through rank $3$ along columns
+              $\{(0,0),(0,1),(1,0)\}$ and restricts to $I_3$ on rows
+              $\{(0,0),(1,0),(0,2)\}$, yielding $r[U]=3$, while $M_2(U)$ is a
+              partial permutation matrix with four nonzero ones on rows
+              $\{(0,0),(0,1),(1,0),(1,1)\}$ and columns
+              $\{(0,0),(1,0),(0,2),(0,3)\}$, yielding $\ell[U]=4$ and
+              $\tfrac12\log_2(3/4)\neq 0$.
+    \end{enumerate}
+\end{proof}
+
+\begin{lemma}[Arbitrary-length nilpotent transient obstruction]
+    \label{lem:mpu_arbitrary_transient_obstruction}
+    \lean{MPOTensor.exists_isMPU_arbitrary_transient_rawRanks_ne_cfii}
+    \leanok
+    \uses{def:mpu,def:mpu_canonical_form_ii,def:mpdo_physical_blocking,def:mpu_right_rank,def:mpu_left_rank}
+    For every integer $m\geq2$, there exists a bond-$(m+1)$ qubit MPU tensor
+    $\mathcal U$ generating the same positive-length periodic operators as the
+    bond-$1$ qubit identity $\mathcal V$ such that, for every blocking length
+    $1\leq k\leq m-1$,
+    \begin{align}
+        r[\mathcal U_k]=\ell[\mathcal U_k] & =2^k+(m-k)\neq 2^k=r[\mathcal V_k]=\ell[\mathcal V_k].
+    \end{align}
+    Thus blocking past the nilpotent virtual transient is strictly necessary
+    for raw source-rank stabilization.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpu_identity_index}
+    Place the bond-$1$ qubit identity on virtual coordinate $0$ and an
+    $m\times m$ nilpotent Jordan shift $J_m$ on virtual coordinates
+    $\{1,\ldots,m\}$ at the single physical letter $(0,0)$. For every
+    $k\geq1$, the $k$-site block equals $\delta_{\sigma,\tau}E_{0,0}
+        +\delta_{\sigma,0}\delta_{\tau,0}J_m^k$, whose periodic trace is
+    $\delta_{\sigma,\tau}$ because $J_m^k$ is strictly upper triangular. Both
+    source cuts of $\mathcal U_k$ are partial permutation matrices with exactly
+    $2^k+(m-k)$ nonzero ones, whereas those of $\mathcal V_k$ have rank $2^k$.
+\end{proof}
+
 \begin{lemma}[Source ranks along a canonical-form-II path]
     \label{thm:mpu_cfii_path_source_ranks}
     \lean{MPOTensor.IsMPUCanonicalFormII.sourceRanks_blockOp_pow_four_const,

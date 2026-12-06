@@ -261,8 +261,13 @@ For the MPU index of arXiv:1703.09188:
   convention above (the Index Theorem, source-rank constancy, the local
   time-reversal and transposition criteria, and the time-reversal sign
   results) are superseded and deleted, as is the continuous-standard-form entry,
-  superseded by Corollary `coruvSF`; the conjugation, blocking-parity,
-  equivalence-necessity, MPS-class, and example entries remain restricted.
+  superseded by Corollary `coruvSF`; `RawBlockedSourceRanks.lean` and
+  `RawBlockedTransient.lean` further prove that raw blocked source ranks
+  stabilize to the canonical-form-II ranks for every nonminimal MPU at all
+  `k ≥ 3 D²` (including `k = D⁴` for every `D ≥ 1`) with sharp finite-`k`
+  transient counterexamples (`D = 3, 4` and arbitrary nilpotent `D = m + 1`);
+  the conjugation, blocking-parity, equivalence-necessity, MPS-class, and
+  example entries remain restricted.
 - `mpu_standard_form_parity_gap.tex` (false source claim, resolved) records a
   nondegenerate sign obstruction to the unblocked all-length converse printed
   in the Fundamental Theorem of MPU and clarifies the even standard-form length
