@@ -6,7 +6,7 @@
 \setlength{\emergencystretch}{2em}
 \title{PVBS Periodic, Open-Chain, and Multi-Species Spectral Gaps}
 \author{}
-\date{2026-12-02}
+\date{2026-12-06}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -23,7 +23,7 @@ is the minimum of $(1-\lambda_i)^2/(1+\lambda_i^2)$ over species.
 The formalization now covers the full one-species model at an arbitrary
 complex parameter $q=\mu e^{\mathrm{i}\theta}$ ($\mu=|q|\ge0$,
 $\theta\in\mathbb R$) across four regimes, together with the exact general
-$n$-species model ($n\ge1$):
+$n$-species model ($n\ge0$) and its complete open-chain phase diagram:
 \begin{enumerate}
     \item the exact finite-ring uniform spectral gap lower bound
           $c(|q|)=(|q|-1)^2/(1+|q|^2)$ for every $q\in\mathbb C$ and every
@@ -42,9 +42,9 @@ $n$-species model ($n\ge1$):
           open-chain thermodynamic gaplessness on the entire critical circle
           $|q|=1$, yielding the complete open-chain phase-diagram dichotomy
           (uniform positive gap if and only if $|q|\ne1$);
-    \item the exact general $n$-species PVBS model ($n\ge1$) with arbitrary
-          complex parameters $\vec q\in\mathbb C^n$ and unitary exchange phases
-          $\eta$: two-site orthogonal projector $h_{\vec q,\eta}$, exact $n=1$
+    \item the exact general $n$-species PVBS model with arbitrary complex
+          parameters $\vec q\in\mathbb C^n$ and unitary exchange phases $\eta$:
+          two-site orthogonal projector $h_{\vec q,\eta}$, exact $n=1$
           recovery, conservation of every species-number operator
           $\mathcal N_i$, exact single-species periodic Fourier and open-chain
           Dirichlet dispersions, critical gaplessness on both open chains and
@@ -53,11 +53,20 @@ $n$-species model ($n\ge1$):
           $\forall i,\,q_i\ne0$), and two sharp multi-species periodic
           obstructions separating $n\ge2$ from $n=1$ (vacuum non-uniqueness on
           small rings $2\le N\le n$ and a bound-pair refutation of the
-          linear-in-$\mathcal N$ periodic lower bound on rings $N\ge3$).
+          linear-in-$\mathcal N$ periodic lower bound on rings $N\ge3$);
+    \item the full general $n$-species multi-particle open-chain uniform
+          spectral gap across all particle-number sectors and all chain lengths
+          $N\ge2$ for every $n\in\mathbb N$, every admissible exchange phase
+          $\eta$, and every complex parameter vector $\vec q\in\mathbb C^n$
+          with $\forall i,\,|q_i|\ne1$ (covering arbitrary mixtures of $q_i=0$,
+          $0<|q_i|<1$, and $|q_i|>1$), yielding the complete $n$-species
+          open-chain phase-diagram dichotomy (uniform positive gap if and only
+          if $\forall i,\,|q_i|\ne1$).
 \end{enumerate}
-Only one part of the broader source scope remains open and keeps this note
-open: the multi-particle ($k\ge2$) uniform thermodynamic spectral gap for
-$n\ge2$.
+Two narrowed parts of the broader source scope remain open and keep this note
+open: the conjectured exact thermodynamic gap value
+$\min_i(1-|q_i|)^2/(1+|q_i|^2)$ for $n\ge2$, and the multi-species periodic
+uniform spectral gap for $n\ge2$.
 
 \section{Normalization and the finite ring}
 At real hopping $\mu$, the canonical two-site parent projector is
@@ -565,33 +574,139 @@ Sections~2--3 cannot extend verbatim to $n\ge2$:
               \leanid{MPSTensor.not_linear_number_lower_bound_pvbsMultiRing_two_species}.}
 \end{enumerate}
 
-\section{Remaining open scope}
-One narrowed part of the Bachmann--Nachtergaele~\cite{BachmannNachtergaele2012PVBS}
-spectral analysis remains open:
+\subsection{General \texorpdfstring{$n$}{n}-species open-chain uniform spectral gap and phase-diagram dichotomy}
+On the open chain, the full $(n+1)^N$-dimensional multi-particle uniform
+spectral gap and complete phase-diagram dichotomy are now proved for every
+$n\in\mathbb N$, every admissible exchange phase $\eta$, and every complex
+parameter vector $\vec q\in\mathbb C^n$:
 \begin{enumerate}
-    \item \emph{Multi-particle ($k\ge2$) uniform thermodynamic spectral gap for
-          $n\ge2$.}
-          The formalization now establishes the complete one-species ($n=1$)
-          model on both periodic rings and open chains, together with the exact
-          general $n$-species ($n\ge1$) two-site projector, species-number
-          conservation, exact single-species periodic and open dispersions,
-          critical gaplessness whenever $\exists i,\,|q_i|=1$, the exact
-          $2^n$-dimensional open-chain ground space ($N\ge n$), and the
-          periodic small-ring and bound-pair obstructions for $n\ge2$. Proving
-          a uniform positive spectral gap across multi-particle sectors
-          ($k\ge2$) for $n\ge2$ when $\forall i,\,|q_i|\ne1$ (and evaluating
-          the conjectured exact thermodynamic gap
-          $\min_i(|q_i|-1)^2/(1+|q_i|^2)$) remains open; as shown by
-          (\ref{eq:bn12_multi_bound_pair_energy})--(\ref{eq:bn12_multi_linear_refutation}),
-          the one-species periodic linear-in-$\mathcal N$ lower bound does not
-          generalize to $n\ge2$, so the multi-species multi-particle gap
-          requires a genuinely multi-species argument (such as a $2^n$-ground-space
-          martingale analysis or finite-size criterion).
+    \item \emph{Nonzero noncritical parameters ($\forall i,\,q_i\ne0\land|q_i|\ne1$).}
+          Define $r(\vec q):=\max_i\min(|q_i|,|q_i|^{-1})<1$,
+          $D(\vec q):=\sum_i||q_i|^2-1|^{-1}$, and
+          $B(\vec q):=1+\sum_i(|q_i|^{2n}+|q_i|^{-2n})$. The $2^n$ boundary
+          states $\Psi_N(S)$ satisfy exact cut-factorization identities with
+          hard-core partition functions $Z_N(S)=\|\Psi_N(S)\|^2$. For any even
+          overlap $\ell=2k\ge n$ and subsets $A\subseteq\{i:|q_i|>1\}$ and
+          $C\subseteq\{j:|q_j|<1\}$, left-right hard-core exclusion decouples
+          exponentially:
+          \begin{align}
+              0\le Z_{\ell}(A)Z_{\ell}(C)-Z_{\ell}(A\cup C)
+               & \le\bigl(2n^2D(\vec q)B(\vec q)^2\bigr)\,r(\vec q)^{\ell}\,
+              Z_{\ell}(A)Z_{\ell}(C).
+              \label{eq:bn12_multi_decouple}
+          \end{align}
+          Since the active-volume suffix projection $P_{\mathcal V_{K,\ell+1}}$
+          and martingale difference $P_{\mathcal U_{K+\ell}}-P_{\mathcal G_{K+\ell+1}}$
+          both commute with every species-number operator $\mathcal N_i$,
+          computing $\|P_{\mathcal V_{K,\ell+1}}(P_{\mathcal U_{K+\ell}}-P_{\mathcal G_{K+\ell+1}})\|$
+          reduces to an orthogonal maximum over species-multiplicity sectors
+          $\vec m\in\mathbb N^n$. Every duplicate sector $\mathbf 1_S+e_a$
+          ($a\in S$) is one-dimensional and contracts by at most
+          $C_3(\vec q)r(\vec q)^{2\ell}$ in squared norm; every
+          single-occupancy sector $\mathbf 1_S$ ($S\subseteq\{1,\ldots,n\}$)
+          contracts by the same bound once $\ell=2k\ge n$ lies past the
+          decoupling threshold, via (\ref{eq:bn12_multi_decouple}) and
+          orthogonality to $\Psi_{K+\ell+1}(S)$. Hence
+          \begin{align}
+              \bigl\|P_{\mathcal V_{K,\ell+1}}
+              \bigl(P_{\mathcal U_{K+\ell}}-P_{\mathcal G_{K+\ell+1}}\bigr)\bigr\|
+               & \le\sqrt{C_3(\vec q)}\,r(\vec q)^{\ell}
+              \label{eq:bn12_multi_c3}
+          \end{align}
+          uniformly in $K\ge1$. Choosing $\ell=2k$ so that the right-hand side
+          is strictly smaller than $(\ell+1)^{-1/2}$ and applying Nachtergaele's
+          full-range martingale estimate~\cite{Nachtergaele1996Spectral} directly
+          to the fixed-ambient nearest-neighbour filtration yields a uniform
+          gap $\gamma=(\gamma_{\mathrm{loc}}/\ell)(1-\varepsilon\sqrt{\ell+1})^2>0$
+          for every $N\ge2$.
+    \item \emph{Zero-parameter reduction and arbitrary noncritical parameters
+          ($\forall i,\,|q_i|\ne1$).}
+          When $q_b=0$, (\ref{eq:bn12_multi_local_action}) gives
+          $(h_{\vec q,\eta}v)(a,b)=v(a,b)$ for all $a$, while $q_a=0$ with
+          $q_b\ne0$ gives $(h_{\vec q,\eta}v)(a,b)=0$: zero-parameter species
+          are immobile. Restricting any nonzero $\mu$-eigenvector ($\mu\ne0$)
+          to the $H^{\mathrm{open}}_{\vec q,\eta,N}$-invariant block containing
+          a nonzero configuration $\sigma_0$ gives either a right-bulk zero
+          site (with bond energy $1$, forcing $\mu\ge1$) or a nonzero
+          $\mu$-eigenvector of the nonzero-parameter submodel on $N$ or $N-1$
+          sites (forcing $\mu\ge\gamma'$), giving uniform gap
+          $\gamma=\min(1,\gamma')>0$ for all $N\ge2$.
+    \item \emph{Complete open-chain phase-diagram dichotomy.}
+          Combining the noncritical uniform gap with single-species critical
+          gaplessness yields, for every $n\in\mathbb N$, every admissible $\eta$,
+          and every $\vec q\in\mathbb C^n$,
+          \begin{align}
+              \bigl(\exists\gamma>0,\ \forall N\ge2,\
+              \operatorname{Spec}(H^{\mathrm{open}}_{\vec q,\eta,N})
+               & \cap(0,\gamma)=\varnothing\bigr)
+              \nonumber                                                        \\
+               & \iff\forall i\in\{1,\ldots,n\},\ |q_i|\ne1,
+              \label{eq:bn12_multi_open_dichotomy}
+          \end{align}
+          and the same equivalence holds for eventual uniform gaps ($N\ge N_0$).\footnote{Formal declarations:
+              \leanid{MPSTensor.pvbsCrossPhase},
+              \leanid{MPSTensor.pvbsSplitCoeff},
+              \leanid{MPSTensor.pvbsPartitionFn},
+              \leanid{MPSTensor.pvbsMultiOpenGroundState_append_decomp},
+              \leanid{MPSTensor.pvbsMultiOpenGroundState_snoc_decomp},
+              \leanid{MPSTensor.norm_sq_pvbsMultiOpenGroundState},
+              \leanid{MPSTensor.pvbsPartitionFn_add},
+              \leanid{MPSTensor.pvbsPartitionFn_insert_le},
+              \leanid{MPSTensor.pvbsPartitionFn_insert_ge_right},
+              \leanid{MPSTensor.pvbsPartitionFn_insert_ge_left},
+              \leanid{MPSTensor.pvbsMultiDecayRate},
+              \leanid{MPSTensor.pvbsGapDenomSum},
+              \leanid{MPSTensor.pvbsBoundaryScale},
+              \leanid{MPSTensor.pvbsPartitionFn_union_decouple},
+              \leanid{MPSTensor.pvbsMultiOpenLeftGroundSpace},
+              \leanid{MPSTensor.pvbsMultiOpenTailGroundSpace},
+              \leanid{MPSTensor.pvbsMultiC3Const},
+              \leanid{MPSTensor.norm_sq_starProjection_tailGroundSpace_dup_le},
+              \leanid{MPSTensor.norm_sq_starProjection_tailGroundSpace_single_le},
+              \leanid{MPSTensor.norm_pvbsMulti_tail_comp_martingaleDifference_le},
+              \leanid{MPSTensor.exists_pvbsMulti_martingale_overlap},
+              \leanid{MPSTensor.groundSpace_pvbsMultiOpenInteraction_ne_bot},
+              \leanid{MPSTensor.pvbsMultiOpenPrefixProj},
+              \leanid{MPSTensor.pvbsMultiOpenIntervalProj},
+              \leanid{MPSTensor.pvbsMultiOpenNestedProjections},
+              \leanid{MPSTensor.exists_pos_isGapped_pvbsMultiOpen_of_ne_zero},
+              \leanid{MPSTensor.pvbsLocalStep_of_right_zero},
+              \leanid{MPSTensor.pvbsLocalStep_of_left_zero},
+              \leanid{MPSTensor.exists_pos_isGapped_pvbsMultiOpen},
+              \leanid{MPSTensor.exists_pos_isGapped_pvbsMultiOpen_iff}, and
+              \leanid{MPSTensor.exists_pos_eventual_isGapped_pvbsMultiOpen_iff}.}
 \end{enumerate}
-The open verdict tracks this narrowed multi-species multi-particle gap scope
-rather than any missing hypothesis in the one-species theorems or the
-formalized $n$-species model, ground-space, dispersion, and obstruction
-results.
+
+\section{Remaining open scope}
+Two narrowed parts of the Bachmann--Nachtergaele~\cite{BachmannNachtergaele2012PVBS}
+multi-species spectral analysis remain open:
+\begin{enumerate}
+    \item \emph{Exact conjectured thermodynamic gap value for $n\ge2$.}
+          The open-chain martingale proof above yields an explicit positive
+          uniform lower bound $\gamma>0$ for every noncritical parameter vector
+          $\vec q\in\mathbb C^n$ ($\forall i,\,|q_i|\ne1$), while the
+          one-particle Dirichlet spectrum (\ref{eq:bn12_multi_open_disp})
+          supplies the asymptotic upper bound
+          $\min_i(|q_i|-1)^2/(1+|q_i|^2)$. Evaluating whether the true
+          multi-particle thermodynamic gap equals the conjectured value
+          $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ for $n\ge2$ remains open.
+    \item \emph{Multi-species periodic uniform spectral gap for $n\ge2$.}
+          While the one-species periodic uniform gap is completely formalized
+          (Sections~2--3) and the general $n$-species open-chain uniform gap
+          and phase-diagram dichotomy are now completely formalized
+          (Section~6.4), proving a uniform positive spectral gap for the
+          periodic ring Hamiltonian $H^{\mathrm{ring}}_{\vec q,\eta,N}$ across
+          multi-particle sectors ($k\ge2$) for $n\ge2$ and $N>n$ when
+          $\forall i,\,|q_i|\ne1$ remains open; as shown by
+          (\ref{eq:bn12_multi_bound_pair_energy})--(\ref{eq:bn12_multi_linear_refutation}),
+          the one-species linear-in-$\mathcal N$ periodic lower bound fails for
+          $n\ge2$, so the periodic multi-species gap requires a genuinely
+          multi-species argument (such as a periodic finite-size criterion).
+\end{enumerate}
+The open verdict tracks these two narrowed multi-species items rather than any
+missing hypothesis in the one-species theorems or the formalized general
+$n$-species open-chain uniform gap, phase-diagram dichotomy, ground-space,
+dispersion, and obstruction results.
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -559,9 +559,12 @@ gap is established in Subsection~\ref{sec:pvbs_open_chain_gap}.
 On the full $2^N$-dimensional multi-particle Hilbert space of the open chain,
 the one-species PVBS parent Hamiltonian $H^{\mathrm{open}}_{q,N}$ has a uniform
 positive spectral gap across all particle-number sectors whenever $|q|\ne1$,
-closing the open-chain multi-particle gap of
-\cite[Section~II]{BachmannNachtergaele2012PVBS} while leaving only the
-multi-species ($n\ge2$) conjecture open in~\cite{gap:bn12_pvbs_periodic_gap}.
+closing the one-species open-chain multi-particle gap of
+\cite[Section~II]{BachmannNachtergaele2012PVBS}; the general multi-species
+open-chain uniform spectral gap and phase-diagram dichotomy are established in
+Subsection~\ref{sec:pvbs_multi_open_gap} below, while the exact conjectured
+thermodynamic gap value for $n\ge2$ and the multi-species periodic uniform gap
+remain open in~\cite{gap:bn12_pvbs_periodic_gap}.
 At $q=0$ the Hamiltonian is diagonal with exact gap~$1$; for $|q|>1$ the
 two-dimensional open ground spaces yield an explicit closed-form verification
 of Nachtergaele's martingale overlap condition~\cite{Nachtergaele1996Spectral};
@@ -834,9 +837,12 @@ $\exists i,\,|q_i|=1$, the exact $2^n$-dimensional open-chain ground space
 ($N\ge n$, $\forall i,\,q_i\ne0$), and two sharp multi-species periodic
 obstructions separating $n\ge2$ from $n=1$: vacuum non-uniqueness on small
 rings $2\le N\le n$ and a bound-pair refutation of the linear-in-$\mathcal N$
-periodic lower bound on rings $N\ge3$. As recorded
-in~\cite{gap:bn12_pvbs_periodic_gap}, only the multi-particle ($k\ge2$) uniform
-thermodynamic spectral gap for $n\ge2$ remains open.
+periodic lower bound on rings $N\ge3$. Subsection~\ref{sec:pvbs_multi_open_gap}
+then proves the full general $n$-species multi-particle open-chain uniform
+spectral gap and complete open-chain phase-diagram dichotomy; as recorded
+in~\cite{gap:bn12_pvbs_periodic_gap}, only the conjectured exact thermodynamic
+gap value $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ for $n\ge2$ and the multi-species
+periodic uniform spectral gap remain open.
 
 \begin{definition}[Multi-species PVBS exchange phases, projector, and Hamiltonians]
     \label{def:pvbs_multi_model}
@@ -1364,4 +1370,484 @@ thermodynamic spectral gap for $n\ge2$ remains open.
     $2(|c|-1)^2/(1+|c|^2)\le1$, a contradiction. Finally, since
     $\sqrt3<2\sqrt2-1$, we have $3-2\sqrt2<2-\sqrt3$, yielding the two-species
     specialization.
+\end{proof}
+
+\subsection{General Multi-Species Open-Chain Uniform Spectral Gap}
+\label{sec:pvbs_multi_open_gap}
+
+We now establish the full general $n$-species multi-particle open-chain uniform
+spectral gap and complete open-chain phase-diagram dichotomy across all
+particle-number sectors, for every $n\in\mathbb N$, every admissible exchange
+phase matrix $\eta$, and every complex parameter vector
+$\vec q=(q_1,\ldots,q_n)\in\mathbb C^n$. When every parameter is nonzero and
+noncritical ($\forall i,\,q_i\ne0\land|q_i|\ne1$), the open-chain ground states
+$\Psi_N(S)$ factorize along any chain cut with explicit cross-exchange phases
+and hard-core partition functions $Z_N(S)$. Decoupling right-localized species
+($|q_i|>1$) from left-localized species ($|q_i|<1$) yields an exponential
+sector-by-sector verification of Nachtergaele's martingale overlap
+condition~\cite{Nachtergaele1996Spectral} on the full $(n+1)^N$-dimensional
+Hilbert space. Zero-parameter species ($q_i=0$) are immobile under the local
+nearest-neighbour projector, reducing arbitrary noncritical parameter vectors
+to the nonzero case and closing the complete open-chain phase-diagram
+dichotomy.
+
+\begin{definition}[Multi-species split phases, partition function, and concatenation]
+    \label{def:pvbs_multi_partition}
+    \lean{MPSTensor.pvbsCrossPhase,
+        MPSTensor.pvbsSplitCoeff,
+        MPSTensor.pvbsPartitionFn,
+        MPSTensor.pvbsMultiAppendVec,
+        MPSTensor.pvbsMultiSnocVec}
+    \leanok
+    Fix $n\in\mathbb N$, $\vec q\in\mathbb C^n$, and an admissible exchange
+    phase matrix $\eta$. For subsets $A,B\subseteq\{1,\ldots,n\}$, length
+    $K\in\mathbb N$, and species set $S\subseteq\{1,\ldots,n\}$, define the
+    cross-exchange phase, cut coefficient, and hard-core partition function by
+    \begin{align}
+        \eta(A,B)
+         & =\prod_{i\in A}\prod_{\substack{j\in B     \\ i>j}}\eta_{ij},
+        \label{eq:pvbs_multi_cross_phase}             \\
+        c_K(A,B)
+         & =\eta(A,B)\prod_{j\in B}q_j^K,
+        \label{eq:pvbs_multi_split_coeff}             \\
+        Z_N(S)
+         & =\sum_{\substack{\sigma\in\{0,\ldots,n\}^N \\ \text{no dup.},\,\operatorname{supp}(\sigma)=S}}
+        \prod_{x=0}^{N-1}|q_{\sigma(x)}|^{2x},
+        \label{eq:pvbs_multi_partition_fn}
+    \end{align}
+    where $q_0=1$ and $\operatorname{supp}(\sigma)$ denotes the set of nonzero
+    species occurring in $\sigma$. For vectors
+    $u\in\mathcal H_K$, $v\in\mathcal H_L$, and $c\in\{0,\ldots,n\}$, write
+    $u\otimes_{\mathrm{app}}v\in\mathcal H_{K+L}$ for their block concatenation
+    and $u\otimes\ket{c}\in\mathcal H_{K+1}$ for appending the single-site
+    basis vector $\ket{c}$ at site $K$.
+\end{definition}
+
+\begin{theorem}[Block splitting, recursion, and insertion bounds for multi-species partition functions]
+    \label{thm:pvbs_multi_partition_identities}
+    \lean{MPSTensor.pvbsMultiOpenGroundState_append_decomp,
+        MPSTensor.pvbsMultiOpenGroundState_snoc_decomp,
+        MPSTensor.inner_pvbsMultiOpenGroundState_self,
+        MPSTensor.norm_sq_pvbsMultiOpenGroundState,
+        MPSTensor.pvbsPartitionFn_nonneg,
+        MPSTensor.pvbsPartitionFn_pos,
+        MPSTensor.pvbsPartitionFn_empty,
+        MPSTensor.pvbsPartitionFn_add,
+        MPSTensor.pvbsPartitionFn_succ,
+        MPSTensor.pvbsPartitionFn_le_succ,
+        MPSTensor.sum_wtSq_at_site_le,
+        MPSTensor.pvbsPartitionFn_insert_le,
+        MPSTensor.pvbsPartitionFn_insert_ge_right,
+        MPSTensor.pvbsPartitionFn_insert_ge_left}
+    \leanok
+    For every $K,L\in\mathbb N$ and $S\subseteq\{1,\ldots,n\}$:
+    \begin{enumerate}
+        \item The open-chain boundary states of
+              Definition~\ref{def:pvbs_multi_open_ground_states} satisfy the
+              block-splitting and one-site recursion identities
+              \begin{align}
+                  \Psi_{K+L}(S)
+                   & =\sum_{A\subseteq S}c_K(A,S\setminus A)\,
+                  \Psi_K(A)\otimes_{\mathrm{app}}\Psi_L(S\setminus A),
+                  \label{eq:pvbs_multi_append_decomp}          \\
+                  \Psi_{L+1}(S)
+                   & =\Psi_L(S)\otimes\ket{0}
+                  +\sum_{a\in S}c_L(S\setminus\{a\},\{a\})\,
+                  \Psi_L(S\setminus\{a\})\otimes\ket{a}.
+                  \label{eq:pvbs_multi_snoc_decomp}
+              \end{align}
+        \item $\|\Psi_N(S)\|^2=Z_N(S)\ge0$, with $Z_N(\varnothing)=1$ and
+              $Z_N(S)>0$ whenever $|S|\le N$ and $\forall i,\,q_i\ne0$.
+        \item The partition functions satisfy the exact splitting and step
+              identities
+              \begin{align}
+                  Z_{K+L}(S)
+                   & =\sum_{A\subseteq S}Z_K(A)Z_L(S\setminus A)
+                  \prod_{j\in S\setminus A}|q_j|^{2K},
+                  \label{eq:pvbs_multi_partition_add}                     \\
+                  Z_{L+1}(S)
+                   & =Z_L(S)+\sum_{a\in S}|q_a|^{2L}Z_L(S\setminus\{a\}).
+                  \label{eq:pvbs_multi_partition_succ}
+              \end{align}
+        \item For every $a\notin S$ and $L\in\mathbb N$, hard-core insertion
+              satisfies the upper bound
+              \begin{align}
+                  Z_L(S\cup\{a\})
+                   & \le\Bigl(\sum_{x=0}^{L-1}|q_a|^{2x}\Bigr)Z_L(S),
+                  \label{eq:pvbs_multi_insert_le}
+              \end{align}
+              and whenever $|S|<L$ the right-boundary and left-boundary lower
+              bounds
+              \begin{align}
+                  |q_a|^{2(L-1-n)}\,Z_L(S)
+                   & \le Z_L(S\cup\{a\})\qquad(|q_a|\ge1),
+                  \label{eq:pvbs_multi_insert_ge_right}      \\
+                  |q_a|^{2n}\,Z_L(S)
+                   & \le Z_L(S\cup\{a\})\qquad(0<|q_a|\le1).
+                  \label{eq:pvbs_multi_insert_ge_left}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:pvbs_multi_open_ground_states,def:pvbs_multi_partition}
+    Every configuration $\sigma$ without duplicate species on $\{0,\ldots,K+L-1\}$
+    splits uniquely into a prefix $\sigma_1$ on $\{0,\ldots,K-1\}$ with species
+    set $A\subseteq S$ and a suffix $\sigma_2$ on $\{0,\ldots,L-1\}$ with
+    species set $S\setminus A$. Counting inversions between $A$ and
+    $S\setminus A$ yields the cross phase $\eta(A,S\setminus A)$, and shifting
+    positions in $\sigma_2$ by $K$ contributes $\prod_{j\in S\setminus A}q_j^K$,
+    giving (\ref{eq:pvbs_multi_append_decomp}). Specializing to $L=1$ yields
+    (\ref{eq:pvbs_multi_snoc_decomp}). Since $|\eta_{ij}|=1$, summing squared
+    amplitudes over all valid configurations gives $\|\Psi_N(S)\|^2=Z_N(S)$ and
+    implies (\ref{eq:pvbs_multi_partition_add})--(\ref{eq:pvbs_multi_partition_succ})
+    by orthogonality of distinct species decompositions. For
+    (\ref{eq:pvbs_multi_insert_le}), each configuration supporting $S\cup\{a\}$
+    is obtained by placing species $a$ at a vacant site $x\in\{0,\ldots,L-1\}$
+    of a configuration supporting $S$, summing over all $x$ gives an upper
+    bound. Conversely, every configuration supporting $S$ has at least one
+    vacant site among the rightmost $|S|+1\le n$ sites (giving
+    (\ref{eq:pvbs_multi_insert_ge_right}) when $|q_a|\ge1$) and among the
+    leftmost $|S|+1\le n$ sites (giving (\ref{eq:pvbs_multi_insert_ge_left})
+    when $0<|q_a|\le1$).
+\end{proof}
+
+\begin{definition}[Multi-species decay rate and boundary scales]
+    \label{def:pvbs_multi_decay_scales}
+    \lean{MPSTensor.pvbsMultiDecayRate,
+        MPSTensor.pvbsGapDenomSum,
+        MPSTensor.pvbsBoundaryScale}
+    \leanok
+    For $\vec q\in\mathbb C^n$, define the maximal localization decay rate,
+    criticality denominator sum, and boundary-insertion scale by
+    \begin{align}
+        r(\vec q)
+         & =\max_{1\le i\le n}\min\bigl(|q_i|,|q_i|^{-1}\bigr)
+        \qquad(\text{with }r(\vec q)=0\text{ for }n=0),
+        \label{eq:pvbs_multi_decay_rate}                       \\
+        D(\vec q)
+         & =\sum_{i=1}^n\bigl||q_i|^2-1\bigr|^{-1},
+        \label{eq:pvbs_multi_denom_sum}                        \\
+        B(\vec q)
+         & =1+\sum_{i=1}^n\bigl(|q_i|^{2n}+|q_i|^{-2n}\bigr).
+        \label{eq:pvbs_multi_boundary_scale}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Left-right species decoupling of hard-core partition functions]
+    \label{thm:pvbs_multi_decoupling}
+    \lean{MPSTensor.pvbsMultiDecayRate_nonneg,
+        MPSTensor.pvbsMultiDecayRate_lt_one,
+        MPSTensor.norm_le_pvbsMultiDecayRate,
+        MPSTensor.norm_inv_le_pvbsMultiDecayRate,
+        MPSTensor.pvbsGapDenomSum_nonneg,
+        MPSTensor.pvbsBoundaryScale_pos,
+        MPSTensor.inv_sub_one_le_pvbsGapDenomSum,
+        MPSTensor.inv_one_sub_le_pvbsGapDenomSum,
+        MPSTensor.norm_pow_le_pvbsBoundaryScale,
+        MPSTensor.norm_inv_pow_le_pvbsBoundaryScale,
+        MPSTensor.geom_sum_le_of_one_lt,
+        MPSTensor.pvbsPartitionFn_union_decouple}
+    \leanok
+    Suppose $\forall i,\,q_i\ne0\land|q_i|\ne1$. Then $0\le r(\vec q)<1$,
+    $D(\vec q)\ge0$, and $B(\vec q)>0$. For every integer $k$ with
+    $2k\ge n$ and all sets $A\subseteq\{i:|q_i|>1\}$ and
+    $C\subseteq\{j:|q_j|<1\}$, the hard-core partition function on length $2k$
+    decouples exponentially:
+    \begin{align}
+        0\le Z_{2k}(A)Z_{2k}(C)-Z_{2k}(A\cup C)
+         & \le\bigl(2n^2D(\vec q)B(\vec q)^2\bigr)\,r(\vec q)^{2k}\,
+        Z_{2k}(A)Z_{2k}(C).
+        \label{eq:pvbs_multi_union_decouple}
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:pvbs_multi_decay_scales,thm:pvbs_multi_partition_identities}
+    The product $Z_{2k}(A)Z_{2k}(C)$ sums weights over pairs $(\sigma_A,\sigma_C)$
+    supporting $A$ and $C$, while $Z_{2k}(A\cup C)$ restricts to pairs with
+    disjoint supports. Every colliding pair shares at least one site
+    $x\in\{0,\ldots,2k-1\}$ occupied by some $i\in A$ and $j\in C$. Splitting
+    into $x<k$ (where $|q_i|^{2x}\le|q_i|^{2(k-1)}$ is smaller than its
+    right-boundary weight $|q_i|^{2(2k-1-n)}$ by $B(\vec q)r(\vec q)^{2k}$) and
+    $x\ge k$ (where $|q_j|^{2x}\le|q_j|^{2k}$ is smaller than its left-boundary
+    weight $|q_j|^{2n}$ by $B(\vec q)r(\vec q)^{2k}$), summing the geometric
+    series over $x$ and all $|A||C|\le n^2$ species pairs, and applying
+    (\ref{eq:pvbs_multi_insert_ge_right})--(\ref{eq:pvbs_multi_insert_ge_left})
+    yields (\ref{eq:pvbs_multi_union_decouple}).
+\end{proof}
+
+\begin{definition}[Active-volume subspaces, martingale constant, and species counts]
+    \label{def:pvbs_multi_active_subspaces}
+    \lean{MPSTensor.pvbsMultiOpenLeftGroundSpace,
+        MPSTensor.pvbsMultiOpenTailGroundSpace,
+        MPSTensor.pvbsMultiC3Const,
+        MPSTensor.pvbsMultiSingleSectorVec,
+        MPSTensor.pvbsCfgSpeciesCount}
+    \leanok
+    For $K,L,M\in\mathbb N$, let
+    \begin{align}
+        \mathcal U_M
+         & =\ker H^{\mathrm{open}}_{\vec q,\eta,[0,M)}
+        \subseteq\mathcal H_{M+1},
+        \label{eq:pvbs_multi_left_space}                 \\
+        \mathcal V_{K,L}
+         & =\ker H^{\mathrm{open}}_{\vec q,\eta,[K,K+L)}
+        \subseteq\mathcal H_{K+L},
+        \label{eq:pvbs_multi_tail_space}
+    \end{align}
+    denote the active-volume prefix and suffix ground subspaces. Set
+    $C_{>}(\vec q)=D(\vec q)B(\vec q)$,
+    $C_{\mathrm{dec}}(\vec q)=2n^2D(\vec q)B(\vec q)^2$,
+    $C_{\mathrm{err}}(\vec q)=2^nC_{>}(\vec q)+2C_{\mathrm{dec}}(\vec q)$, and
+    \begin{align}
+        C_3(\vec q)
+         & =2^nC_{>}(\vec q)+34nB(\vec q)+32C_{\mathrm{err}}(\vec q)^2
+        +16C_{\mathrm{dec}}(\vec q)^2+B(\vec q)+C_{>}(\vec q).
+        \label{eq:pvbs_multi_c3_const}
+    \end{align}
+    For any configuration $\sigma\in\{0,\ldots,n\}^N$, write
+    $\vec m(\sigma)\in\mathbb N^n$ for the vector of species multiplicities.
+    For $S\subseteq\{1,\ldots,n\}$ and amplitudes
+    $c_0\in\mathbb C$, $c\in\mathbb C^n$, define the single-occupancy sector
+    combination in $\mathcal U_M$ by
+    \begin{align}
+        v_S(c_0,c)
+         & =c_0\,\Psi_M(S)\otimes\ket{0}
+        +\sum_{a\in S}c_a\,\Psi_M(S\setminus\{a\})\otimes\ket{a}.
+        \label{eq:pvbs_multi_single_sector_vec}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Sector-by-sector active-volume martingale C3 bound and sub-threshold overlap]
+    \label{thm:pvbs_multi_sector_martingale}
+    \lean{MPSTensor.pvbsMultiC3Const_nonneg,
+        MPSTensor.mem_pvbsMultiOpenLeftGroundSpace_iff,
+        MPSTensor.mem_pvbsMultiOpenTailGroundSpace_iff,
+        MPSTensor.starProjection_tailGroundSpace_appendVec,
+        MPSTensor.starProjection_tailGroundSpace_snoc_zero,
+        MPSTensor.starProjection_tailGroundSpace_snoc_succ,
+        MPSTensor.pvbsMulti_stepGt_bound,
+        MPSTensor.pvbsMulti_stepLt_bound,
+        MPSTensor.norm_sq_starProjection_tailGroundSpace_dup_le,
+        MPSTensor.norm_sq_pvbsMultiSingleSectorVec,
+        MPSTensor.inner_groundState_pvbsMultiSingleSectorVec,
+        MPSTensor.norm_sq_starProjection_tailGroundSpace_single_eq,
+        MPSTensor.pvbsMulti_singleSector_goodIgt_le,
+        MPSTensor.norm_sq_starProjection_tailGroundSpace_single_le,
+        MPSTensor.norm_pvbsMulti_tail_comp_martingaleDifference_le,
+        MPSTensor.exists_pvbsMulti_martingale_overlap}
+    \leanok
+    Suppose $\forall i,\,q_i\ne0\land|q_i|\ne1$ and $\eta$ is an admissible
+    exchange phase matrix. Let $P_{\mathcal U_M}$, $P_{\mathcal V_{K,L}}$, and
+    $P_{\mathcal G_N}$ denote the orthogonal projections onto $\mathcal U_M$,
+    $\mathcal V_{K,L}$, and $\mathcal G_N=\ker H^{\mathrm{open}}_{\vec q,\eta,N}$.
+    \begin{enumerate}
+        \item For every $K\in\mathbb N$, $\ell\ge n$, $S\subseteq\{1,\ldots,n\}$,
+              duplicate species $a\in S$, and $c\in\mathbb C$,
+              \begin{align}
+                  \bigl\|P_{\mathcal V_{K,\ell+1}}
+                  \bigl(c\,\Psi_{K+\ell}(S)\otimes\ket{a}\bigr)\bigr\|^2
+                   & \le C_3(\vec q)\,r(\vec q)^{2\ell}\,
+                  \bigl\|c\,\Psi_{K+\ell}(S)\otimes\ket{a}\bigr\|^2.
+                  \label{eq:pvbs_multi_c3_dup}
+              \end{align}
+        \item For every $K\in\mathbb N$, even overlap $\ell=2k\ge n$ satisfying
+              $C_{\mathrm{err}}(\vec q)\,r(\vec q)^{\ell}\le\tfrac12$,
+              $S\subseteq\{1,\ldots,n\}$, and every single-occupancy vector
+              $v_S(c_0,c)\in\mathcal U_{K+\ell}$ orthogonal to
+              $\Psi_{K+\ell+1}(S)$,
+              \begin{align}
+                  \bigl\|P_{\mathcal V_{K,\ell+1}}\,v_S(c_0,c)\bigr\|^2
+                   & \le C_3(\vec q)\,r(\vec q)^{2\ell}\,
+                  \bigl\|v_S(c_0,c)\bigr\|^2.
+                  \label{eq:pvbs_multi_c3_single}
+              \end{align}
+        \item Under the same threshold hypothesis on $\ell=2k\ge n$, the
+              active-volume martingale overlap operator norm obeys the uniform
+              exponential bound
+              \begin{align}
+                  \bigl\|P_{\mathcal V_{K,\ell+1}}
+                  \bigl(P_{\mathcal U_{K+\ell}}-P_{\mathcal G_{K+\ell+1}}\bigr)\bigr\|
+                   & \le\sqrt{C_3(\vec q)}\,r(\vec q)^{\ell}
+                  \qquad(\forall K\in\mathbb N).
+                  \label{eq:pvbs_multi_c3_full}
+              \end{align}
+        \item Consequently, there exist an overlap length $\ell\ge1$ and
+              $0\le\varepsilon<(\ell+1)^{-1/2}$ such that for all $K\ge1$,
+              \begin{align}
+                  \bigl\|P_{\mathcal V_{K,\ell+1}}
+                  \bigl(P_{\mathcal U_{K+\ell}}-P_{\mathcal G_{K+\ell+1}}\bigr)\bigr\|
+                   & \le\varepsilon.
+                  \label{eq:pvbs_multi_overlap_exists}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:pvbs_multi_open_ground_space,thm:pvbs_multi_partition_identities,
+        thm:pvbs_multi_decoupling,def:pvbs_multi_active_subspaces}
+    By Theorem~\ref{thm:pvbs_multi_open_ground_space}, $\mathcal U_{K+\ell}$ is
+    orthogonally spanned by $\Psi_{K+\ell}(S)\otimes\ket{0}$ and
+    $\Psi_{K+\ell}(S)\otimes\ket{a}$ ($S\subseteq\{1,\ldots,n\}$,
+    $a\in\{1,\ldots,n\}$), and $\mathcal V_{K,\ell+1}$ acts fiberwise on the
+    last $\ell+1$ sites via orthogonal projections onto the $\Psi_{\ell+1}(B)$
+    basis states. Using (\ref{eq:pvbs_multi_append_decomp}) and
+    (\ref{eq:pvbs_multi_snoc_decomp}), the projection $P_{\mathcal V_{K,\ell+1}}$
+    evaluates explicitly on each concatenated basis vector in terms of ratios of
+    partition functions $Z_K$, $Z_\ell$, and $Z_{\ell+1}$.
+
+    In a duplicate sector $\mathbf 1_S+e_a$ ($a\in S$), species $a$ already
+    occupies the rightmost site $K+\ell$, so any suffix subset $B$ contributing
+    to $P_{\mathcal V_{K,\ell+1}}(\Psi_{K+\ell}(S)\otimes\ket{a})$ omits $a$
+    from the interior $[K,K+\ell)$ while carrying $a$ at site $K+\ell$. When
+    $|q_a|>1$, placing $a$ in the prefix $[0,K)$ costs at least a factor
+    $O(|q_a|^{-2\ell})\le O(r^{2\ell})$; when $|q_a|<1$, placing $a$ at site
+    $\ell$ of the suffix costs $|q_a|^{2\ell}\le r^{2\ell}$. Summing over
+    splits yields (\ref{eq:pvbs_multi_c3_dup}).
+
+    In a single-occupancy sector $\mathbf 1_S$, expanding
+    $\|P_{\mathcal V_{K,\ell+1}}v_S(c_0,c)\|^2$ over prefix subsets
+    $A\subseteq S$ separates bad splits (where a right-localized species lies in
+    the prefix $[0,K)$ or a left-localized species sits at the rightmost site
+    $K+\ell$, each damped by $O(r^{2\ell})$) from the unique dominant split
+    $A=S_{<}$ (all left-localized species in the prefix, all right-localized
+    species in the suffix). On the dominant split, the orthogonality condition
+    $\braket{\Psi_{K+\ell+1}(S)}{v_S(c_0,c)}=0$ together with the left-right
+    decoupling inequality (\ref{eq:pvbs_multi_union_decouple}) cancels the
+    leading term up to an error $O(C_{\mathrm{err}}(\vec q)\,r(\vec q)^{2\ell})$,
+    proving (\ref{eq:pvbs_multi_c3_single}).
+
+    Because both $P_{\mathcal V_{K,\ell+1}}$ and
+    $P_{\mathcal U_{K+\ell}}-P_{\mathcal G_{K+\ell+1}}$ preserve every
+    species-multiplicity sector $\vec m(\sigma)$, orthogonal decomposition over
+    all sectors combines (\ref{eq:pvbs_multi_c3_dup}) and
+    (\ref{eq:pvbs_multi_c3_single}) into (\ref{eq:pvbs_multi_c3_full}). Finally,
+    since $0\le r(\vec q)<1$, choosing $k$ sufficiently large makes both
+    $C_{\mathrm{err}}(\vec q)r(\vec q)^{2k}\le\tfrac12$ and
+    $(2k+1)C_3(\vec q)r(\vec q)^{4k}<1$, establishing
+    (\ref{eq:pvbs_multi_overlap_exists}) with $\ell=2k$.
+\end{proof}
+
+\begin{definition}[Fixed-ambient open-chain filtration for the multi-species PVBS model]
+    \label{def:pvbs_multi_filtration}
+    \lean{MPSTensor.pvbsMultiOpenPrefixProj,
+        MPSTensor.pvbsMultiOpenIntervalProj,
+        MPSTensor.pvbsMultiOpenNestedProjections}
+    \leanok
+    Fix $n\in\mathbb N$, $\vec q\in\mathbb C^n$, $\eta$, chain length
+    $N\in\mathbb N$, and overlap length $\ell\in\mathbb N$. For each
+    $m\in\mathbb N$, define the prefix ground-space projection $G_m$ and local
+    interval ground-space projection $Q_m$ on $\mathcal H_N$ as the orthogonal
+    projections onto the kernels of the restricted nearest-neighbour
+    Hamiltonians supported on bonds $\{i:i+2\le m\}$ and
+    $\{i:m-\ell\le i\land i+2\le m+1\}$, respectively. The family $(G_m)_{m\ge0}$
+    forms an antitone nested sequence of symmetric projections on $\mathcal H_N$.
+\end{definition}
+
+\begin{theorem}[General multi-species open-chain uniform spectral gap and phase-diagram dichotomy]
+    \label{thm:pvbs_multi_open_uniform_gap}
+    \lean{MPSTensor.groundSpace_pvbsMultiOpenInteraction_ne_bot,
+        MPSTensor.pvbsLocalStep_of_right_zero,
+        MPSTensor.pvbsLocalStep_of_left_zero,
+        MPSTensor.exists_pos_isGapped_pvbsMultiOpen_of_ne_zero,
+        MPSTensor.exists_pos_isGapped_pvbsMultiOpen,
+        MPSTensor.exists_pos_isGapped_pvbsMultiOpen_iff,
+        MPSTensor.exists_pos_eventual_isGapped_pvbsMultiOpen_iff}
+    \leanok
+    Let $n\in\mathbb N$, let $\eta$ be an admissible exchange phase matrix, and
+    let $\vec q\in\mathbb C^n$.
+    \begin{enumerate}
+        \item For every $N\in\mathbb N$, the all-vacuum state $\ket{0\cdots0}$
+              lies in $\ker H^{\mathrm{open}}_{\vec q,\eta,N}$, so the
+              zero-energy ground space is nontrivial.
+        \item Whenever $q_b=0$ ($b\in\{1,\ldots,n\}$), the local step
+              (\ref{eq:pvbs_multi_local_step}) satisfies
+              $\mathcal L_{\vec q,\eta}(a,b;x,y)=x$ for every $a$, and whenever
+              $q_a=0$ with $q_b\ne0$ (including $b=0$),
+              $\mathcal L_{\vec q,\eta}(a,b;x,y)=0$.
+        \item (\emph{Nonzero noncritical parameters}) If
+              $\forall i,\,q_i\ne0\land|q_i|\ne1$, there exists $\gamma>0$ such
+              that $H^{\mathrm{open}}_{\vec q,\eta,N}$ is gapped above~$0$ with
+              gap at least~$\gamma$ for every chain length $N\ge2$.
+        \item (\emph{Arbitrary noncritical parameters}) If
+              $\forall i,\,|q_i|\ne1$ (allowing arbitrary mixtures of $q_i=0$,
+              $0<|q_i|<1$, and $|q_i|>1$), there exists $\gamma>0$ such that
+              $H^{\mathrm{open}}_{\vec q,\eta,N}$ is gapped above~$0$ with gap
+              at least~$\gamma$ for every chain length $N\ge2$.
+        \item (\emph{Complete open-chain phase-diagram dichotomy}) The
+              following statements are equivalent:
+              \begin{enumerate}
+                  \item There exists $\gamma>0$ such that
+                        $H^{\mathrm{open}}_{\vec q,\eta,N}$ is gapped above~$0$
+                        with gap at least~$\gamma$ for every $N\ge2$.
+                  \item There exist $\gamma>0$ and $N_0\in\mathbb N$ such that
+                        $H^{\mathrm{open}}_{\vec q,\eta,N}$ is gapped above~$0$
+                        with gap at least~$\gamma$ for every $N\ge\max(2,N_0)$.
+                  \item $\forall i\in\{1,\ldots,n\},\,|q_i|\ne1$.
+              \end{enumerate}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_multi_local_and_conservation,
+        thm:pvbs_multi_dispersions_and_critical,
+        thm:pvbs_multi_sector_martingale,
+        def:pvbs_multi_filtration,
+        thm:nachtergaele_c1_c3_full_range_norm_gap}
+    Part~(1) follows immediately from evaluating every nearest-neighbour term
+    on $\ket{0\cdots0}$ via (\ref{eq:pvbs_multi_local_step}), and part~(2) is a
+    direct substitution of $q_b=0$ or $q_a=0$ into
+    (\ref{eq:pvbs_multi_local_step}).
+
+    For part~(3), Theorem~\ref{thm:pvbs_multi_sector_martingale} provides an
+    overlap $\ell\ge1$ and $0\le\varepsilon<(\ell+1)^{-1/2}$ satisfying
+    (\ref{eq:pvbs_multi_overlap_exists}) uniformly for all $K\ge1$. By
+    finite-dimensionality, the minimum nonzero eigenvalue $\gamma_{\mathrm{loc}}$
+    of $H^{\mathrm{open}}_{\vec q,\eta,W}$ over the finitely many window sizes
+    $2\le W\le\ell+1$ is strictly positive. For any $N\ge2$, each bond term of
+    $H^{\mathrm{open}}_{\vec q,\eta,N}$ appears in at most $\ell$ local windows
+    $H_{[m-\ell,m+1)}$ ($0\le m<N$), verifying C1 with constant $\ell$.
+    Conjugating by the site-splitting isometry
+    $\mathcal H_N\simeq\mathcal H_W\otimes\mathcal H_a\otimes\mathcal H_b$
+    transports the finite-window gap $\gamma_{\mathrm{loc}}$ to C2 on every
+    window and transports (\ref{eq:pvbs_multi_overlap_exists}) to C3
+    ($\|Q_m(G_m-G_{m+1})\|\le\varepsilon$) on every active step $m>\ell$ (while
+    $Q_m(G_m-G_{m+1})=0$ identically for $m\le\ell$). Disjoint-support
+    commutativity and range inclusion give $Q_kE_m=E_mQ_k$ whenever
+    $m<k-\ell$ or $k<m$. Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}
+    then yields the uniform gap
+    $\gamma=(\gamma_{\mathrm{loc}}/\ell)(1-\varepsilon\sqrt{\ell+1})^2>0$ for
+    all $N\ge2$.
+
+    For part~(4), let $I_{\ne0}=\{i:q_i\ne0\}$ with restricted parameters
+    $(\vec q',\eta')$, and let $\gamma'>0$ be the uniform gap supplied by
+    part~(3) for $(\vec q',\eta')$. Set $\gamma=\min(1,\gamma')>0$. By part~(2),
+    zero-parameter species never hop across any bond, so any configuration
+    subset $S$ closed under nearest-neighbour swaps of nonzero-parameter sites
+    defines an $H^{\mathrm{open}}_{\vec q,\eta,N}$-invariant coordinate
+    projection. Given an eigenvector $v\ne0$ with eigenvalue $\mu\ne0$, pick a
+    configuration $\sigma_0$ with $v(\sigma_0)\ne0$:
+    \begin{itemize}
+        \item If $q_{\sigma_0(k_0+1)}=0$ for some bond $k_0$, restricting $v$
+              to $\{\sigma:q_{\sigma(k_0+1)}=0\}$ produces a nonzero
+              $\mu$-eigenvector $w$ satisfying $h_{k_0}w=w$ by part~(2), whence
+              $\mu\|w\|^2=\braket{H^{\mathrm{open}}_{\vec q,\eta,N}w}{w}
+                  \ge\braket{h_{k_0}w}{w}=\|w\|^2$ and $\mu\ge1\ge\gamma$.
+        \item If $q_{\sigma_0(x)}\ne0$ for every site $x\in\{0,\ldots,N-1\}$,
+              restricting $v$ to all-nonzero-parameter configurations lifts
+              directly to a nonzero $\mu$-eigenvector of
+              $H^{\mathrm{open}}_{\vec q',\eta',N}$, giving
+              $\mu\ge\gamma'\ge\gamma$.
+        \item Otherwise $q_{\sigma_0(0)}=0$ while $q_{\sigma_0(x)}\ne0$ for all
+              $x\ge1$. Restricting $v$ to configurations fixing site~$0$ at
+              $\sigma_0(0)$ with nonzero parameters on $\{1,\ldots,N-1\}$ gives
+              a nonzero $\mu$-eigenvector $w$ annihilated by bond~$0$ (by
+              part~(2)), which lifts to a nonzero $\mu$-eigenvector of
+              $H^{\mathrm{open}}_{\vec q',\eta',N-1}$. This is impossible for
+              $N=2$ (where $H^{\mathrm{open}}_{\vec q',\eta',1}=0$) and yields
+              $\mu\ge\gamma'\ge\gamma$ for $N\ge3$.
+    \end{itemize}
+    Finally, part~(5) combines part~(4) with the single-species critical
+    gaplessness of Theorem~\ref{thm:pvbs_multi_dispersions_and_critical}.
 \end{proof}
