@@ -1933,7 +1933,7 @@ $\mathrm{Rep}(S_3)$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm2
         MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon,
         MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon_of_isNormal}
     \leanok
-    \uses{def:mpo_cap_single_block_coupled_pentagon,def:mpo_cap_fusion_orbit_local_rigidity,def:glm_boundary_fusion_f_matrix}
+    \uses{def:mpo_cap_single_block_coupled_pentagon,def:glm_boundary_fusion_f_matrix}
     Let $(O,V^F,W^F)$ be an exact fusing matrix product operator family with
     multiplicities $N^c_{ab}$ and bond dimensions $\chi_a$.
     \begin{enumerate}
@@ -1959,21 +1959,94 @@ $\mathrm{Rep}(S_3)$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm2
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{def:mpo_cap_single_block_coupled_pentagon,def:glm_boundary_fusion_f_matrix,def:mpo_cap_fusion_orbit_local_rigidity}
-    For~(1), blocking $A$ to an injective length $L_0$ turns the exact
-    biorthogonal action and fusion decompositions into exact decompositions of
-    the blocked operator action, so the boundary action matrix inverse supplies
-    the two-sided inverse of each $L^{ab}$. For~(2), applying the blocked
-    zipper identity to the left- and right-associated triple-operator
-    intertwiners projects onto each normal block $O_e$ without cross terms by
-    pairwise gauge-phase inequivalence, identifying the expansion coefficients
-    with the trace formula of Definition~\ref{def:glm_boundary_fusion_f_matrix}.
-    For~(3), evaluating the triple-action boundary contraction of
-    $(O_a\cdot O_b\cdot O_c)\cdot A$ in two ways via the exact synthesis
-    completeness of $W^A$ and (\ref{eq:mpo_cap_fusion_synthesis_fmove}) yields
-    both sides of (\ref{eq:mpo_cap_single_block_coupled_pentagon}) on a
-    spanning basis of $M_D(\C)$ obtained by blocking the normal tensor $A$.
-    Combining~(1) and~(3) (together with~(2)) gives the two locus inclusions.
+    \uses{def:mpo_cap_single_block_coupled_pentagon,def:glm_boundary_fusion_f_matrix,thm:glm_boundary_action_l_exists,thm:glm_boundary_action_l_factor,thm:mpdo_complete_zipper_printed_fmove,thm:glm_source_fusion_comparison}
+    For~(1), normality of $A$ supplies a length $L_0\ge 1$ at which the
+    length-$L_0$ word evaluations of $A$ span $M_D(\C)$, so the single-block
+    family $(A)$ has full simultaneous word span at length $L_0$.
+    Lemma~\ref{thm:glm_boundary_action_l_exists} then gives an explicit
+    inverse matrix $K^{ab}$ constructed from $(V^F,V^A,W^A)$ satisfying
+    $L^{ab}K^{ab}=\Id$ and $K^{ab}L^{ab}=\Id$ on every pair $(a,b)$.
+
+    For~(2), blocking the normal, positive-bond, pairwise
+    gauge-phase-inequivalent blocks $O_a$ to a common length $L\ge 1$ where
+    the simultaneous blocked operator map admits a left inverse yields a
+    complete zipper fusion family whose left- and right-associated
+    triple-synthesis matrices $W^{\mathrm{L}}_{abc;e},W^{\mathrm{R}}_{abc;e}$
+    satisfy $W^{\mathrm{R}}_{abc;e}(F^{\mathrm{pr}}_{abc;e}\otimes\Id_{\chi_e})
+        =W^{\mathrm{L}}_{abc;e}$ and $F^{\mathrm{pr}}_{abc;e}Q_{abc}^e=\Id$ by
+    Lemma~\ref{thm:mpdo_complete_zipper_printed_fmove}. Multiplying on the
+    right by $Q_{abc}^e\otimes\Id_{\chi_e}$ gives
+    \begin{align}
+        W^{\mathrm{L}}_{abc;e}(Q_{abc}^e\otimes\Id_{\chi_e})
+         & =W^{\mathrm{R}}_{abc;e}
+        \bigl((F^{\mathrm{pr}}_{abc;e}Q_{abc}^e)\otimes\Id_{\chi_e}\bigr)
+        =W^{\mathrm{R}}_{abc;e}.
+        \notag
+    \end{align}
+    Lemma~\ref{thm:glm_source_fusion_comparison} identifies
+    $Q_{abc}^e=F(V^F,W^F)^{abc}_e$, whose entrywise expansion is
+    (\ref{eq:mpo_cap_fusion_synthesis_fmove}).
+
+    For~(3), fix $u_0\in\{0,\dots,D-1\}$ and set
+    \begin{align}
+        T_3(x_a,x_b,x_c,w)
+         & =\sum_{t_1,t_2}(V^A_{a,i})_{u_0,(x_a,t_1)}
+        (V^A_{b,j})_{t_1,(x_b,t_2)}(V^A_{c,k})_{t_2,(x_c,w)}.
+        \notag
+    \end{align}
+    Right-multiplying the single-block analysis identity
+    (\ref{eq:glm_boundary_action_l_diagram}) of
+    Lemma~\ref{thm:glm_boundary_action_l_exists} by
+    $W^F_{ab,v,\eta}\otimes\Id_D$ and applying biorthogonality
+    $V^F_{ab,c',\mu'}W^F_{ab,v,\eta}=\delta_{c',v}\delta_{\mu',\eta}\Id_{\chi_v}$
+    cancels all cross terms and gives
+    \begin{align}
+        \sum_{x_a,x_b}\Bigl(\sum_t
+        (V^A_{a,i})_{u,(x_a,t)}(V^A_{b,j})_{t,(x_b,w)}\Bigr)
+        (W^F_{ab,v,\eta})_{(x_a,x_b),y}
+         & =\sum_n L^{ab}_{(i,j),(v,n,\eta)}(V^A_{v,n})_{u,(y,w)},
+        \notag
+    \end{align}
+    while the $(u_0,u_0)$ entry of the scalar cross-contraction identity
+    (\ref{eq:glm_boundary_action_l_factor}) of
+    Lemma~\ref{thm:glm_boundary_action_l_factor} gives
+    \begin{align}
+        \sum_{x_a,x_b,w}\Bigl(\sum_t
+            (V^A_{a,i})_{u_0,(x_a,t)}(V^A_{b,j})_{t,(x_b,w)}\Bigr)
+        \sum_z (W^F_{ab,c,\mu})_{(x_a,x_b),z}(W^A_{c,k})_{(z,w),u_0}
+         & =L^{ab}_{(i,j),(c,k,\mu)}.
+        \notag
+    \end{align}
+    Consider now the triple-action scalar contraction
+    \begin{align}
+        S
+         & =\sum_{x_a,x_b,x_c,w}T_3(x_a,x_b,x_c,w)
+        \sum_{y,z}(W^F_{bc,f,\mu})_{(x_b,x_c),y}
+        (W^F_{af,e,\nu})_{(x_a,y),z}(W^A_{e,l'})_{(z,w),u_0}.
+        \notag
+    \end{align}
+    Evaluating $S$ by substituting (\ref{eq:mpo_cap_fusion_synthesis_fmove})
+    for the $W^F$ product, contracting $(x_a,x_b)$ with the analysis
+    contraction identity above, and then contracting $(y,x_c,w,z)$ with the
+    cross-contraction identity gives
+    \begin{align}
+        S
+         & =\sum_{v,n,\eta,\chi'}L^{ab}_{(i,j),(v,n,\eta)}
+        L^{vc}_{(n,k),(e,l',\chi')}
+        (F^{abc}_e)_{(v,\eta,\chi'),(f,\mu,\nu)}.
+        \notag
+    \end{align}
+    Conversely, contracting $(x_b,x_c)$ directly in $S$ with the analysis
+    contraction identity for $(b,c)$ and then contracting $(x_a,y,w,z)$ with
+    the cross-contraction identity for $(a,f)$ gives
+    \begin{align}
+        S
+         & =\sum_l L^{bc}_{(j,k),(f,l,\mu)}L^{af}_{(i,l),(e,l',\nu)}.
+        \notag
+    \end{align}
+    Equating the two evaluations of $S$ yields
+    (\ref{eq:mpo_cap_single_block_coupled_pentagon}). Combining~(1) and~(3)
+    (together with~(2)) gives the two locus inclusions.
 \end{proof}
 
 \begin{definition}[Left-cancellative unit-multiplicity support]
@@ -2151,7 +2224,7 @@ $\mathrm{Rep}(S_3)$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm2
     \begin{enumerate}
         \item $F_{\mathrm{Rep}(S_3)}$ is the exact rational fusion $F$-symbol
               family whose $\pi\pi\pi\to\pi$ block in the basis
-              $(\mathbf 1,\pi,\psi)$ is the involutive matrix
+              $(\mathbf 1,\pi,\psi)$ is the matrix
               \begin{align}
                   F^{\pi\pi\pi}_\pi
                    & = \begin{pmatrix}
@@ -2203,7 +2276,7 @@ $\mathrm{Rep}(S_3)$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm2
         MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_endpoints_repS3,
         MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_repS3}
     \leanok
-    \uses{lem:mpo_cap_reps3_canonical_mem,lem:mpo_cap_coupled_pentagon_gauge_invariance,thm:mpo_cap_realized_subset_coupled_pentagon,thm:mpo_cap_fusion_pointwise_classification,def:mpo_cap_fusion_pointwise_phase_with_f,thm:mpo_cap_le_one_phase_classification}
+    \uses{lem:mpo_cap_reps3_canonical_mem,lem:mpo_cap_coupled_pentagon_gauge_invariance,thm:mpo_cap_realized_subset_coupled_pentagon,thm:mpo_cap_fusion_pointwise_classification,def:mpo_cap_fusion_pointwise_phase_with_f,thm:mpo_cap_le_one_phase_classification,def:mpo_cap_fusion_orbit_local_rigidity,def:mpo_action_l_matrix_gauge_equiv}
     For the $\mathrm{Rep}(S_3)$ fusion category with $F$-symbols
     $F_{\mathrm{Rep}(S_3)}$ and single-block multiplicities $m=(1,2,1)$:
     \begin{enumerate}
