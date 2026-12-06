@@ -1215,10 +1215,13 @@ $N^c_{ab}$.
         \item If $O^{(N)}\ket{V^{(N)}(A)}=m\ket{V^{(N)}(A)}$ for a nonnegative
               integer $m\in\N$ and all ring lengths $N\ge 2$, then the same
               eigenvalue equation holds for all $N\ge 1$.
-        \item If $O\cdot A$ admits an exact biorthogonal decomposition into $m$
-              copies of $A$, then the algebraic multiplicity of eigenvalue $1$
-              for the mixed transfer operator $\E_{O\cdot A,A}$ equals $m$
-              times the algebraic multiplicity of eigenvalue $1$ for $\E_A$.
+        \item If $\chi>0$, $D>0$, and
+              $O^{(N)}\ket{V^{(N)}(A)}=m\ket{V^{(N)}(A)}$ for a nonnegative
+              integer $m\in\N$ and all ring lengths $N\ge 2$, then for every
+              nonzero $z\in\C^\times$ the characteristic-polynomial root
+              multiplicity of $z$ for the mixed transfer operator
+              $\E_{O\cdot A,A}$ equals $m$ times that for $\E_A$ (in particular
+              at $z=1$).
         \item If $\chi>0$, $D>0$, the algebraic multiplicity of eigenvalue $1$
               for $\E_A$ is $1$, and
               $O^{(N)}\ket{V^{(N)}(A)}=c\ket{V^{(N)}(A)}$ for some $c\in\C$ and
@@ -1299,13 +1302,7 @@ $N^c_{ab}$.
     \lean{MPSTensor.MPOSymmetry.SingleBlockLSymbols,
         MPSTensor.MPOSymmetry.singleBlockActionLMatrix,
         MPSTensor.MPOSymmetry.regaugeSingleBlockLSymbols,
-        MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv,
-        MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv.refl,
-        MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv.trans,
-        MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv.symm,
-        MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv,
-        MPSTensor.MPOSymmetry.singleBlockActionLMatrix_regauge,
-        MPSTensor.MPOSymmetry.exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv}
+        MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv}
     \leanok
     \uses{def:glm_boundary_action_l_matrix,def:mpo_action_l_matrix_gauge_equiv}
     Fix fusion multiplicities $N^c_{ab}$ and action multiplicities $m_a$. Write
@@ -1327,13 +1324,47 @@ $N^c_{ab}$.
     \end{align}
     Two elements $L_0,L_1\in\mathcal L(N,m)$ are \emph{single-block gauge
         equivalent}, written $L_0\sim_{\GL} L_1$, if $L_0=G\cdot L_1$ for some
-    $G\in\prod_a\GL_{m_a}(\C)$. Then $\sim_{\GL}$ is an equivalence relation,
-    coincides with Definition~\ref{def:mpo_action_l_matrix_gauge_equiv} on
-    single-block data, transforms equivariantly under regauging $(V^A,W^A)$ by
-    $G$, and is preserved verbatim when replacing $A$ by any gauge-phase
-    equivalent tensor $B$ (sending $A^i\mapsto c X A^i X^{-1}$ with
-    $c\in\C^\times$, $X\in\GL_D(\C)$)~\cite[Section~3]{GarreRubio2023MPOSym}.
+    $G\in\prod_a\GL_{m_a}(\C)$~\cite[Section~3]{GarreRubio2023MPOSym}.
 \end{definition}
+
+\begin{lemma}[Properties of single-block action $L$-symbol gauge equivalence]
+    \label{lem:mpo_cap_single_block_l_symbol_props}
+    \lean{MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv.refl,
+        MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv.trans,
+        MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv.symm,
+        MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv,
+        MPSTensor.MPOSymmetry.singleBlockActionLMatrix_regauge,
+        MPSTensor.MPOSymmetry.exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv}
+    \leanok
+    \uses{def:mpo_cap_single_block_l_symbols}
+    \begin{enumerate}
+        \item The relation $\sim_{\GL}$ on $\mathcal L(N,m)$ is an equivalence
+              relation and coincides with
+              Definition~\ref{def:mpo_action_l_matrix_gauge_equiv} on
+              single-block data.
+        \item Regauging $(V^A,W^A)$ by $G\in\prod_a\GL_{m_a}(\C)$ sends
+              $L(W^F,V^A,W^A)$ to $G\cdot L(W^F,V^A,W^A)$.
+        \item Replacing $A$ by any gauge-phase equivalent tensor $B$
+              ($B^i=c X A^i X^{-1}$ with $c\in\C^\times$, $X\in\GL_D(\C)$)
+              transports exact biorthogonal action maps $(V^A,W^A)$ to exact
+              biorthogonal action maps $(V^B,W^B)$ satisfying
+              $L(W^F,V^B,W^B)=L(W^F,V^A,W^A)$ verbatim.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_single_block_l_symbols}
+    Claim~(1) follows from the group-action identities $1\cdot L=L$ and
+    $(G_1 G_2)\cdot L=G_1\cdot(G_2\cdot L)$, with the singleton block index
+    identifying (\ref{eq:mpo_cap_fusion_l_regauge}) with
+    Definition~\ref{def:mpo_action_l_matrix_gauge_equiv}. Claim~(2) expands
+    the trilinear trace definition of $L(W^F,G\cdot V^A,G^{-1}\cdot W^A)$ by
+    linearity in $V^A_{a,i}$, $V^A_{b,j}$, and $W^A_{c,k}$. For~(3), setting
+    $V^B_{a,i}=X V^A_{a,i}(\Id_{\chi_a}\otimes X^{-1})$ and
+    $W^B_{a,k}=(\Id_{\chi_a}\otimes X)W^A_{a,k}X^{-1}$ preserves
+    biorthogonality and cancels $X$ and $X^{-1}$ identically inside the trace
+    defining $L(W^F,V^B,W^B)$.
+\end{proof}
 
 \begin{lemma}[Uniqueness and sequence stability of single-block action $L$-symbols]
     \label{lem:mpo_cap_fusion_sequence_stability}
@@ -1377,13 +1408,13 @@ $N^c_{ab}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:mpo_cap_single_block_l_symbols,lem:mpo_cap_fusion_eigenvalue_multiplicity,lem:mpo_cap_fusion_semisimple_fixed_basis}
+    \uses{def:mpo_cap_single_block_l_symbols,lem:mpo_cap_single_block_l_symbol_props,lem:mpo_cap_fusion_eigenvalue_multiplicity,lem:mpo_cap_fusion_semisimple_fixed_basis}
     For~(1), single-block regauging specializes the multi-block gauge action on
     biorthogonal decompositions. For a normal tensor $A$, intertwining
     relations on long words force the two decompositions $(V^A,W^A)$ and
     $(\widetilde V^A,\widetilde W^A)$ to differ by invertible multiplicity
     matrices $G_a\in\GL_{m_a}(\C)$, and equivariance in
-    Definition~\ref{def:mpo_cap_single_block_l_symbols} gives
+    Lemma~\ref{lem:mpo_cap_single_block_l_symbol_props}(2) gives
     $L(W^F,V^A,W^A)=G\cdot L(W^F,\widetilde V^A,\widetilde W^A)$.
     For~(2), direct substitution using unitality of $C$, $\E_C^\dagger(\rho)=\rho$,
     $\Tr(\rho)=1$, and biorthogonality verifies that $W_{a,\mu}$ is fixed by
@@ -1499,8 +1530,7 @@ $N^c_{ab}$.
     \lean{MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv.setoid,
         MPSTensor.MPOSymmetry.SingleBlockLSymbolOrbit,
         MPSTensor.MPOSymmetry.RealizedSingleBlockLSymbols,
-        MPSTensor.MPOSymmetry.LocallyRigidSingleBlockLSymbols,
-        MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_of_finite_closed_orbits}
+        MPSTensor.MPOSymmetry.LocallyRigidSingleBlockLSymbols}
     \leanok
     \uses{def:mpo_cap_single_block_l_symbols}
     Let $\mathcal O(N,m)=\mathcal L(N,m)/\mathord{\sim_{\GL}}$ be the quotient
@@ -1512,10 +1542,26 @@ $N^c_{ab}$.
     A $\GL$-invariant subset $S\subseteq\mathcal L(N,m)$ satisfies \emph{local
         orbit openness} (local Ocneanu rigidity) if every $L\in S$ has an open
     neighbourhood $U\subseteq\mathcal L(N,m)$ such that every $L'\in S\cap U$
-    satisfies $L'\sim_{\GL} L$. In particular, any $\GL$-invariant subset
-    covered by finitely many orbits that are closed in $S$ satisfies local
-    orbit openness~\cite[Section~5]{GarreRubio2023MPOSym}.
+    satisfies $L'\sim_{\GL} L$~\cite[Section~5]{GarreRubio2023MPOSym}.
 \end{definition}
+
+\begin{lemma}[Finite closed orbits imply local orbit openness]
+    \label{lem:mpo_cap_fusion_locally_rigid_of_finite_closed_orbits}
+    \lean{MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_of_finite_closed_orbits}
+    \leanok
+    \uses{def:mpo_cap_fusion_orbit_local_rigidity}
+    Any $\GL$-invariant subset $S\subseteq\mathcal L(N,m)$ covered by finitely
+    many $\sim_{\GL}$-orbits each closed in $S$ satisfies local orbit openness.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_fusion_orbit_local_rigidity}
+    For any $L\in S$, the union $F$ of the finitely many other orbits
+    $[L_j]_{\GL}\subseteq S$ with $L_j\not\sim_{\GL} L$ is closed in $S$ and
+    disjoint from $L$, so $S\setminus F=[L]_{\GL}\cap S$ is open in $S$ and
+    equals $S\cap U$ for some open neighbourhood $U\subseteq\mathcal L(N,m)$
+    of $L$.
+\end{proof}
 
 \begin{theorem}[Varying-bond pointwise-normal phase invariance for general fusion symmetries]
     \label{thm:mpo_cap_fusion_pointwise_invariance}
@@ -1556,14 +1602,14 @@ $N^c_{ab}$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_cap_fusion_transfer_and_multiplicity,lem:mpo_cap_fusion_sequence_stability,def:mpo_cap_single_block_l_symbols,def:mpo_cap_fusion_orbit_local_rigidity}
+    \uses{lem:mpo_cap_fusion_transfer_and_multiplicity,lem:mpo_cap_fusion_sequence_stability,lem:mpo_cap_single_block_l_symbol_props,def:mpo_cap_fusion_orbit_local_rigidity}
     By Lemma~\ref{lem:mpo_cap_fusion_transfer_and_multiplicity}(1), there is a
     uniform non-unit transfer spectral bound $q\in(0,1)$ along $Q$, and by
     Lemma~\ref{lem:mpo_cap_fusion_transfer_and_multiplicity}(3) every interior
     representative has the same action multiplicity $m$. Normalizing the
     endpoint tensors and interior representatives to unital normal tensors
     (preserving single-block $L$-symbols by
-    Definition~\ref{def:mpo_cap_single_block_l_symbols}) produces a family
+    Lemma~\ref{lem:mpo_cap_single_block_l_symbol_props}(3)) produces a family
     $(B_t,V_t,W_t)$ of unital normal ground-line representatives of bond
     dimensions $D_t\le D_{\max}$ matching $L(W^F,V^A_0,W^A_0)$ at $t=0$ and
     $L(W^F,V^A_1,W^A_1)$ at $t=1$. Given $x_n\to t_0$, pigeonhole selects a
@@ -1589,12 +1635,9 @@ $N^c_{ab}$.
 \begin{definition}[Fusion-compatible endpoint embeddings for general fusion symmetries]
     \label{def:mpo_cap_fusion_endpoint_embedding}
     \lean{MPSTensor.MPOSymmetry.FusionEndpointEmbedding,
-        MPSTensor.MPOSymmetry.FusionEndpointEmbedding.refl,
-        MPSTensor.MPOSymmetry.FusionEndpointEmbedding.exists_exact_action_lMatrix_eq,
-        MPSTensor.MPOSymmetry.fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_left,
-        MPSTensor.MPOSymmetry.fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right}
+        MPSTensor.MPOSymmetry.FusionEndpointEmbedding.refl}
     \leanok
-    \uses{def:mpo_cap_single_block_l_symbols,def:mpo_arbitrary_mixed_operator}
+    \uses{def:mpo_cap_single_block_l_symbols}
     A \emph{fusion-compatible endpoint embedding} of $(A_0,O_0,W^{F_0})$ on
     $\C^{d_0}$ into an ambient fusing family $(O,W^F)$ on $\C^d$ consists of a
     physical isometry $E:\C^{d_0}\to\C^d$ ($E^\dagger E=\Id_{d_0}$) and
@@ -1607,12 +1650,22 @@ $N^c_{ab}$.
          & (P_a\otimes P_b)W^F_{ab,c,\mu}I_c
          & =W^{F_0}_{ab,c,\mu}.
     \end{align}
-    Then:
+    On a common physical space, $E=\Id_d$ and $P_a=I_a=\Id_{\chi_a}$ define the
+    identity embedding~\cite[Section~5]{GarreRubio2023MPOSym}.
+\end{definition}
+
+\begin{lemma}[$L$-symbol transport and mixed-operator endpoint embeddings]
+    \label{lem:mpo_cap_fusion_endpoint_embedding_props}
+    \lean{MPSTensor.MPOSymmetry.FusionEndpointEmbedding.exists_exact_action_lMatrix_eq,
+        MPSTensor.MPOSymmetry.fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_left,
+        MPSTensor.MPOSymmetry.fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right}
+    \leanok
+    \uses{def:mpo_cap_fusion_endpoint_embedding,def:mpo_arbitrary_mixed_operator}
     \begin{enumerate}
-        \item On a common physical space, $E=\Id_d$ and $P_a=I_a=\Id_{\chi_a}$
-              define the identity embedding.
-        \item Every exact biorthogonal action decomposition $(V^A_0,W^A_0)$ of
-              $O_0$ on $A_0$ transports via
+        \item Along any fusion-compatible endpoint embedding
+              $(E,P,I)$ of $(A_0,O_0,W^{F_0})$ into $(O,W^F)$, every exact
+              biorthogonal action decomposition $(V^A_0,W^A_0)$ of $O_0$ on
+              $A_0$ transports via
               $V'_{a,i}=V^A_{0,a,i}(P_a\otimes\Id_{D_0})$ and
               $W'_{a,i}=(I_a\otimes\Id_{D_0})W^A_{0,a,i}$ to an exact
               biorthogonal action decomposition of $O$ on $E A_0$ with
@@ -1623,10 +1676,21 @@ $N^c_{ab}$.
               arbitrary-alphabet mixed operator family $\widetilde O_a$
               (Definition~\ref{def:mpo_arbitrary_mixed_operator}) with block
               coordinate inclusions and mixed fusion synthesis maps form
-              fusion-compatible endpoint
-              embeddings~\cite[Section~5]{GarreRubio2023MPOSym}.
+              fusion-compatible endpoint embeddings.
     \end{enumerate}
-\end{definition}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_fusion_endpoint_embedding,def:mpo_arbitrary_mixed_operator}
+    For~(1), substituting $P_a I_a=\Id_{\chi_{0,a}}$ and
+    (\ref{eq:mpo_cap_fusion_embed_laws}) into $V'_{a,i}W'_{a,j}$,
+    $W'_{a,i}(EA_0)^p V'_{a,i}$, and the trace formula for $L(W^F,V',W')$
+    reduces every contraction directly to $(V^A_0,W^A_0)$ and $W^{F_0}$.
+    For~(2), orthogonality of the left and right physical summands projects
+    $\widetilde O_a\cdot(E_\alpha A_\alpha)$ onto block $\alpha$, yielding the
+    retraction identities (\ref{eq:mpo_cap_fusion_embed_laws}) with coordinate
+    projections and inclusions.
+\end{proof}
 
 \begin{lemma}[Pointwise-normal exact-MPS ground path for the general fusion three-stage parent path]
     \label{lem:mpo_cap_fusion_three_stage_pointwise_path}
@@ -1645,13 +1709,13 @@ $N^c_{ab}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_cap_concatenated_path,def:mpo_cap_fusion_endpoint_embedding,def:mpo_arbitrary_mixed_operator}
+    \uses{lem:mpo_cap_concatenated_path,lem:mpo_cap_fusion_endpoint_embedding_props,def:mpo_arbitrary_mixed_operator}
     On the left and right attachment stages the unique zero-energy periodic
     ground lines for $N\ge 2$ are spanned by the one-site injective (hence
     normal) embedded tensors $E_0 A_0$ (bond $D_0\le D_0+D_1$) and $E_1 A_1$
     (bond $D_1\le D_0+D_1$), whose exact biorthogonal action decompositions
     under $\widetilde T_a$ are supplied by
-    Definition~\ref{def:mpo_cap_fusion_endpoint_embedding}(2)--(3). On the open
+    Lemma~\ref{lem:mpo_cap_fusion_endpoint_embedding_props}(1)--(2). On the open
     interior $\gamma\in(0,1)$ of the middle stage, the enlarged mixed tensor
     $\widetilde A(\gamma)$ is one-site injective of bond $D_0+D_1$ and carries
     the exact mixed action decomposition of
@@ -1731,24 +1795,24 @@ $N^c_{ab}$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{def:mpo_cap_fusion_pointwise_phase,def:mpo_cap_fusion_endpoint_embedding,lem:mpo_cap_fusion_transfer_and_multiplicity,thm:mpo_cap_fusion_pointwise_invariance,thm:mpo_arbitrary_mixed_fusion,lem:mpo_cap_fusion_three_stage_pointwise_path,lem:mpo_action_l_matrix_gauge_alignment,lem:mpo_cap_attachment_commutation,thm:spt_canonical_injective_ground_path}
+    \uses{def:mpo_cap_fusion_pointwise_phase,lem:mpo_cap_fusion_endpoint_embedding_props,lem:mpo_cap_fusion_transfer_and_multiplicity,thm:mpo_cap_fusion_pointwise_invariance,thm:mpo_arbitrary_mixed_fusion,lem:mpo_cap_fusion_three_stage_pointwise_path,lem:mpo_action_l_matrix_gauge_alignment,lem:mpo_cap_attachment_commutation,thm:spt_canonical_injective_ground_path}
     For~(1) and~(2), unpack a common fusing family $(O,V^F,W^F)$, embeddings
     $(E_0,E_1)$, and pointwise path $Q$ witnessing
     Definition~\ref{def:mpo_cap_fusion_pointwise_phase}. Isometric rotation
     preserves one-site injectivity, so each $E_p A_p$ is normal and spans the
     unique zero-energy ground line of its canonical two-site parent for
-    $N\ge 2$. Definition~\ref{def:mpo_cap_fusion_endpoint_embedding}(2)
+    $N\ge 2$. Lemma~\ref{lem:mpo_cap_fusion_endpoint_embedding_props}(1)
     transports the exact action maps to $E_p A_p$ preserving single-block
     $L$-symbols verbatim; Lemma~\ref{lem:mpo_cap_fusion_transfer_and_multiplicity}(3)
     forces $m_0=m_1$ and
     Theorem~\ref{thm:mpo_cap_fusion_pointwise_invariance}(2) yields the
     continuous quotient-orbit path. For~(3), isometric rotation preserves
     normality ($S_L(A)\subseteq S_L(E A)$ by $A^j=\sum_i\overline{E_{ij}}(EA)^i$),
-    so Definition~\ref{def:mpo_cap_fusion_endpoint_embedding}(2) and
+    so Lemma~\ref{lem:mpo_cap_fusion_endpoint_embedding_props}(1) and
     Theorem~\ref{thm:mpo_cap_fusion_pointwise_invariance}(3) yield
     action-multiplicity gauge equivalence for the original endpoints. For~(4),
     Theorem~\ref{thm:mpo_arbitrary_mixed_fusion} provides exact mixed fusion,
-    Definition~\ref{def:mpo_cap_fusion_endpoint_embedding}(3) supplies the left
+    Lemma~\ref{lem:mpo_cap_fusion_endpoint_embedding_props}(2) supplies the left
     and right embeddings, and
     Lemma~\ref{lem:mpo_cap_fusion_three_stage_pointwise_path} upgrades the
     three-stage canonical parent path to a pointwise normal MPS ground path.
