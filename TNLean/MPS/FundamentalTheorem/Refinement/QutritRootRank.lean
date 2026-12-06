@@ -784,6 +784,33 @@ private theorem finrank_le_pow_of_sq_le_and_unit {S : Submodule ℂ QutritMat}
       (hPow2 k ▸ Submodule.pow_mem_pow _ (hSq ▸ hG) k) (hUnit.pow k)
     rwa [Submodule.pow_one] at hstep
 
+/-- **Irreducible qutrit square-growth and invertible-square lemma.**
+If `S ⊆ M_3(ℂ)` acts irreducibly on `ℂ³`, then `dim S ≤ dim (S * S)` and `S * S` contains an
+invertible matrix. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem exists_isUnit_mem_sq_and_finrank_le_sq_of_irreducible_fin_three
+    (S : Submodule ℂ (Matrix (Fin 3) (Fin 3) ℂ))
+    (hIrr : ∀ W : Submodule ℂ (Fin 3 → ℂ), (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :
+    Module.finrank ℂ S ≤ Module.finrank ℂ (S * S : Submodule ℂ (Matrix (Fin 3) (Fin 3) ℂ)) ∧
+      ∃ G ∈ (S * S : Submodule ℂ (Matrix (Fin 3) (Fin 3) ℂ)), IsUnit G := by
+  by_cases hUnit : ∃ X ∈ S, IsUnit X
+  · obtain ⟨X, hX, hXu⟩ := hUnit
+    have hstep := finrank_le_pow_of_unit_mem_pow (S := S) (k := 1) (m := 1) one_ne_zero
+      (by simpa using hX) hXu
+    rw [Submodule.pow_one, show (1 : ℕ) + 1 = 2 from rfl, Submodule.pow_succ, Submodule.pow_one]
+      at hstep
+    exact ⟨hstep, X * X, Submodule.mul_mem_mul hX hX, hXu.mul hXu⟩
+  · push Not at hUnit
+    rcases allSingular_classification_fin_three S (fun M hM =>
+      not_ne_iff.mp (isUnit_iff_det_ne_zero'.not.mp (hUnit M hM))) with
+      ⟨x, hx0, hx⟩ | ⟨y, hy0, hy⟩ | ⟨V₂, W₁, hV₂, hW₁, hComp⟩ | ⟨P, Q, hP, hQ, hSk⟩
+    · exact False.elim (hx0 (no_right_kernel_of_irreducible S hIrr x hx))
+    · exact False.elim (hy0 (no_left_kernel_of_irreducible S hIrr y hy))
+    · exact compression_sq_finrank_and_unit S hIrr V₂ W₁ hV₂ hW₁ hComp
+    · have hTop : S * S = ⊤ := mul_self_eq_top_of_equiv_skew_fin_three hP hQ hSk
+      exact ⟨by rw [hTop]; exact Submodule.finrank_mono le_top, 1, hTop ▸ Submodule.mem_top,
+        isUnit_one⟩
+
 /-- **Unconditional qutrit irreducible word-span inequality.**
 If `S ⊆ M_3(ℂ)` acts irreducibly on `ℂ³`, then `dim S ≤ dim S^p` for every `p > 0`.
 Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
@@ -792,23 +819,9 @@ theorem finrank_le_pow_of_irreducible_fin_three
     (S : Submodule ℂ (Matrix (Fin 3) (Fin 3) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin 3 → ℂ), (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤)
     {p : ℕ} (hp : 0 < p) :
-    Module.finrank ℂ S ≤ Module.finrank ℂ (S ^ p : Submodule ℂ (Matrix (Fin 3) (Fin 3) ℂ)) := by
-  by_cases hUnit : ∃ X ∈ S, IsUnit X
-  · obtain ⟨X, hX, hXu⟩ := hUnit
-    have hstep := finrank_le_pow_of_unit_mem_pow (S := S) (k := p - 1) (m := 1) one_ne_zero
-      (Submodule.pow_mem_pow S hX (p - 1)) (hXu.pow (p - 1))
-    rwa [Submodule.pow_one, Nat.sub_add_cancel hp] at hstep
-  · push Not at hUnit
-    rcases allSingular_classification_fin_three S (fun M hM =>
-      not_ne_iff.mp (isUnit_iff_det_ne_zero'.not.mp (hUnit M hM))) with
-      ⟨x, hx0, hx⟩ | ⟨y, hy0, hy⟩ | ⟨V₂, W₁, hV₂, hW₁, hComp⟩ | ⟨P, Q, hP, hQ, hSk⟩
-    · exact False.elim (hx0 (no_right_kernel_of_irreducible S hIrr x hx))
-    · exact False.elim (hy0 (no_left_kernel_of_irreducible S hIrr y hy))
-    · obtain ⟨h2, G, hG, hGu⟩ := compression_sq_finrank_and_unit S hIrr V₂ W₁ hV₂ hW₁ hComp
-      exact finrank_le_pow_of_sq_le_and_unit h2 hG hGu hp
-    · have hTop : S * S = ⊤ := mul_self_eq_top_of_equiv_skew_fin_three hP hQ hSk
-      exact finrank_le_pow_of_sq_le_and_unit (by rw [hTop]; exact Submodule.finrank_mono le_top)
-        (hTop ▸ Submodule.mem_top) isUnit_one hp
+    Module.finrank ℂ S ≤ Module.finrank ℂ (S ^ p : Submodule ℂ (Matrix (Fin 3) (Fin 3) ℂ)) :=
+  let ⟨h2, _, hG, hGu⟩ := exists_isUnit_mem_sq_and_finrank_le_sq_of_irreducible_fin_three S hIrr
+  finrank_le_pow_of_sq_le_and_unit h2 hG hGu hp
 
 end Matrix
 end QutritAllSingular
