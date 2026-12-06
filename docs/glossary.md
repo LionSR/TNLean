@@ -3644,6 +3644,47 @@ involve no boundary.
   Gram matrices in the sufficiency theorem, and removing the interior exact-MPS
   path hypothesis remain open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
+### `IsInvertibleSingleBlockLSymbol`, `SingleBlockCoupledPentagon`, `SatisfiesFusionSynthesisFMove`, `IsLeftCancellativeOnSupport`, and `IsSameFusionMPOPointwiseExactMPSPhaseWithF`
+
+- **Declarations:** `MPSTensor.MPOSymmetry.IsInvertibleSingleBlockLSymbol`,
+  `MPSTensor.MPOSymmetry.SingleBlockCoupledPentagon`,
+  `MPSTensor.MPOSymmetry.SatisfiesFusionSynthesisFMove`,
+  `MPSTensor.MPOSymmetry.IsLeftCancellativeOnSupport`, and
+  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF`.
+- **Defined in:**
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/SingleBlockCoupledPentagon.lean`
+  and `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionLocalOcneanuRigidity.lean`.
+- **Meaning:**
+  - `IsInvertibleSingleBlockLSymbol L` asserts that every two-operator block
+    `L a b` admits a two-sided matrix inverse between the sequential-action and
+    fusion-then-action multiplicity spaces (`L a b * M = 1 ∧ M * L a b = 1`).
+  - `SingleBlockCoupledPentagon F L` asserts the GLM23 single-block coupled
+    pentagon coherence identity linking sequential `L`-symbols to the fusion
+    `F`-symbols `F : FusionFSymbols Nf`.
+  - `SatisfiesFusionSynthesisFMove WF F` asserts that every right-associated
+    triple fusion synthesis contraction expands in the left-associated triple
+    fusion synthesis basis with coefficients `F`.
+  - `IsLeftCancellativeOnSupport Nf m` asserts left-cancellativity of positive
+    fusion multiplicities on the unit-multiplicity support `{a | m a = 1}`.
+  - `IsSameFusionMPOPointwiseExactMPSPhaseWithF` refines
+    `IsSameFusionMPOPointwiseExactMPSPhase` by requiring the common ambient
+    fusing operator family `(O, VF, WF)` along the varying-bond pointwise-normal
+    MPS ground path to satisfy `SatisfiesFusionSynthesisFMove WF F`.
+- **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#8050`); blueprint
+  Section `sec:mpo_cap_local_ocneanu_rigidity`.
+- **Sanctioned bridges:**
+  `MPSTensor.MPOSymmetry.singleBlockCoupledPentagon_of_exact_action`,
+  `MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon_of_isNormal`,
+  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_of_le_one`,
+  `MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_endpoints_of_le_one_of_isNormal`,
+  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixGaugeEquiv_of_scalarGram`,
+  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_repS3`, and
+  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_repS3`.
+- **Caveat:** general arbitrary-multiplicity ($m_a \ge 2$) fusion-category local
+  Ocneanu rigidity beyond `Rep(S₃)`, non-scalar endpoint physical Gram matrices
+  in the sufficiency theorem, and removing the interior exact-MPS ground-path
+  hypothesis remain open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+
 ## Exact circuits with initialized auxiliaries
 
 ### `QuantumCircuit.IsUnitaryDilation` on `QuantumCircuit.Geometry.portRing`
