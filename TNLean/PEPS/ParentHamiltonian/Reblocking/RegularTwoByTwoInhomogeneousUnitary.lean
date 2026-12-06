@@ -781,7 +781,10 @@ def torusCommutingClosureSubspaceHet {w h : ℕ} [NeZero w] [NeZero h] {P : Type
 /-- **Disordered-to-fixed-point ground-sector equivalence (`width, height ≥ 2`):**
 setting `b v = a₀` conjugates the commuting-closure subspace of any site-dependent regular
 `G`-isometric PEPS `a` on `(2w) × (2h)` onto `(ker H_c(a₀)) ⊗ ℂ Ω_anc` with
-`M Π_f M† = Π_c(a₀) ⊗ |Ω_anc⟩⟨Ω_anc|`. Source: SCP10, Thms. 5.7, 5.9, Obs. 6.6. -/
+`M Π_f M† = Π_c(a₀) ⊗ |Ω_anc⟩⟨Ω_anc|`.
+Generalizes SCP10 Thms. 5.7, 5.9 (stated for a single homogeneous tensor) via the per-site
+unitary equivalence of Obs. 6.6; see
+`docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`. -/
 theorem exists_regularTwoByTwoDisorderedToFixedPoint_groundSector
     (a : FV → (Fin 4 → G) → Fin d → ℂ) (ha : ∀ p, RegIso (a p))
     (a₀ : (Fin 4 → G) → Fin d → ℂ) (ha₀ : RegIso a₀)
