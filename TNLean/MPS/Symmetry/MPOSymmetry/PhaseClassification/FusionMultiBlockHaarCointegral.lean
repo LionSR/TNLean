@@ -80,7 +80,7 @@ def IsUnitaryMultiBlockLSymbol (L : MultiBlockLSymbols Nf M) : Prop :=
 def IsUnitarizableMultiBlockLSymbol (L : MultiBlockLSymbols Nf M) : Prop :=
   ∃ L₀ : MultiBlockLSymbols Nf M, IsUnitaryMultiBlockLSymbol L₀ ∧ MultiBlockLSymbolGaugeEquiv L L₀
 /-- **Multi-block Haar cointegral property:** `τ_t(1) = 1` at every block `t` and `L` admits an
-inverse `K` with `P_R(Δ̃_{L,K}(X)) = multiBlockDiagScalar (fun z ↦ τ_z(X))` for all `X`. -/
+inverse `K` with `P_R(Δ^{ext}_{L,K}(X)) = multiBlockDiagScalar (fun z ↦ τ_z(X))` for all `X`. -/
 def HasMultiBlockHaarCointegral (L : MultiBlockLSymbols Nf M) : Prop :=
   (∀ t : Fin s, multiBlockBlockTrace Nf (M := M) t 1 = 1) ∧
   ∃ K : MultiBlockLSymbolInv Nf M,
@@ -230,7 +230,7 @@ theorem multiBlockGlobalState_partialTraceRight (P : MultiBlockExtPairAlg M) :
   simp only [multiBlockGlobalState, multiBlockPairGlobalState,
     multiBlockBlockTrace_partialTraceRight]
 
-/-- **Coproduct invariance of every block trace:** `τ^{(2)}_z(Δ̃_{L,K}(X)) = τ_z(X)`. -/
+/-- **Coproduct invariance of every block trace:** `τ^{(2)}_z(Δ^{ext}_{L,K}(X)) = τ_z(X)`. -/
 theorem multiBlockPairBlockTrace_coprod {e : Fin r} {dual : Fin r → Fin r}
     (hN : IsFusionRing Nf e dual) (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}

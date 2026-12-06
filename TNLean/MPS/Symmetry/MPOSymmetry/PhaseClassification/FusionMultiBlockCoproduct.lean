@@ -137,12 +137,12 @@ def multiBlockExtLeftEmbed (X : MultiBlockExtAlg M) : MultiBlockExtPairAlg M :=
   fun b _ _ p q ↦ if ht : p.2.1 = q.2.1 then
     if p.2.2.2 = ht ▸ q.2.2.2 then X b p.2.1 ⟨p.1, p.2.2.1⟩ ⟨q.1, ht ▸ q.2.2.1⟩ else 0 else 0
 
-/-- Extended module-endomorphism coproduct `Δ̃_{L,K}(X) = L̃ * D^{ext}_N(X) * K̃`. -/
+/-- Extended module-endomorphism coproduct `Δ^{ext}_{L,K}(X) = L^{ext} * D^{ext}_N(X) * K^{ext}`. -/
 def multiBlockExtCoprod (L : MultiBlockLSymbols Nf M) (K : MultiBlockLSymbolInv Nf M)
     (X : MultiBlockExtAlg M) : MultiBlockExtPairAlg M :=
   fun b c x ↦ multiBlockExtL L b c x *ₘ multiBlockExtFusDiag Nf X b c x *ₘ multiBlockExtK K b c x
 
-/-- Left-leg extended coproduct `(Δ̃_{L,K} ⊗ id)(P)` in `MultiBlockExtTripleAlg M`. -/
+/-- Left-leg extended coproduct `(Δ^{ext}_{L,K} ⊗ id)(P)` in `MultiBlockExtTripleAlg M`. -/
 def multiBlockExtCoprodLeft (L : MultiBlockLSymbols Nf M) (K : MultiBlockLSymbolInv Nf M)
     (P : MultiBlockExtPairAlg M) : MultiBlockExtTripleAlg M :=
   fun a b c x p q ↦ ∑ v : Fin r, ∑ η : Fin (Nf a b v),
@@ -151,7 +151,7 @@ def multiBlockExtCoprodLeft (L : MultiBlockLSymbols Nf M) (K : MultiBlockLSymbol
         P v c x ⟨p.1, ⟨p.2.2.1, n, p.2.2.2.2.2⟩⟩ ⟨q.1, ⟨q.2.2.1, n', q.2.2.2.2.2⟩⟩ *
         K a b q.2.2.1 q.1 ⟨v, n', η⟩ ⟨q.2.1, q.2.2.2.1, q.2.2.2.2.1⟩
 
-/-- Right-leg extended coproduct `(id ⊗ Δ̃_{L,K})(P)` in `MultiBlockExtTripleAlg M`. -/
+/-- Right-leg extended coproduct `(id ⊗ Δ^{ext}_{L,K})(P)` in `MultiBlockExtTripleAlg M`. -/
 def multiBlockExtCoprodRight (L : MultiBlockLSymbols Nf M) (K : MultiBlockLSymbolInv Nf M)
     (P : MultiBlockExtPairAlg M) : MultiBlockExtTripleAlg M :=
   fun a b c x p q ↦ ∑ f : Fin r, ∑ μ : Fin (Nf b c f),
@@ -686,8 +686,8 @@ private theorem multiBlockExtCoprodRight_comp_eq (L : MultiBlockLSymbols Nf M)
   rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- **Coassociativity of `multiBlockExtCoprod`:**
-`(Δ̃_{L,K} ⊗ id) ∘ Δ̃_{L,K} = (id ⊗ Δ̃_{L,K}) ∘ Δ̃_{L,K}` for every invertible `L`
-solving `MultiBlockCoupledPentagon F`. -/
+`(Δ^{ext}_{L,K} ⊗ id) ∘ Δ^{ext}_{L,K} = (id ⊗ Δ^{ext}_{L,K}) ∘ Δ^{ext}_{L,K}` for every invertible
+`L` solving `MultiBlockCoupledPentagon F`. -/
 theorem multiBlockExtCoprod_coassoc {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
     {K : MultiBlockLSymbolInv Nf M}
     (hLK : ∀ a b x y, L a b x y *ₘ K a b x y = 1)
@@ -720,7 +720,8 @@ theorem multiBlockExtCoprod_coassoc {F : FusionFSymbols Nf} {L : MultiBlockLSymb
 /-- **Automatic left counit at the fusion unit `e`:** for any fusion unit `e` satisfying
 `M e x y = if x = y then 1 else 0` and any invertible `L` solving `MultiBlockCoupledPentagon F`,
 evaluating at `(e, e, c)` yields `lam : Fin s → ℂ` (`∀ z, lam z ≠ 0`) such that
-`Δ̃_{L,K}(X)_{e,c,x;(z,z,ie,k),(z',z',ie',k')} = lam z * (lam z')⁻¹ * X_{c,x;(z,k),(z',k')}`. -/
+`Δ^{ext}_{L,K}(X)_{e,c,x;(z,z,ie,k),(z',z',ie',k')} = lam z * (lam z')⁻¹ * X_{c,x;(z,k),(z',k')}`.
+-/
 theorem multiBlockExtCoprod_counit_left {e : Fin r}
     (hunit : IsFusionUnit Nf e) (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
