@@ -175,20 +175,20 @@ theorem exists_uniform_bandwidth_regional_low_density_family :
           Real.exp (-((⌈A * v0 ^ 2 / g + etaLD⌉₊ : ℝ) - etaLD) / 8) / (2 : ℝ) ^ (4 * i) := by
         simpa only [ell, hvshift] using
           Real.uniform_bandwidth_dyadic_residual_le hA100 hv0 hg hg1 hLD i
-      calc
-        2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) * Real.exp (-((ell : ℝ) - etaLD) / 8)) =
-            (2 * (6 + etaLD) * (288 * Real.exp (11 / 8))) *
-              Real.exp (-((ell : ℝ) - etaLD) / 8) := by ring
-        _ ≤ (2 * (6 + etaLD) * (288 * Real.exp (11 / 8))) *
-              (Real.exp (-((⌈A * v0 ^ 2 / g + etaLD⌉₊ : ℝ) - etaLD) / 8) /
-                (2 : ℝ) ^ (4 * i)) :=
-          mul_le_mul_of_nonneg_left hexp (by positivity)
-        _ = (2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) *
-              Real.exp (-((⌈A * v0 ^ 2 / g + etaLD⌉₊ : ℝ) - etaLD) / 8))) /
-            (2 : ℝ) ^ (4 * i) := by ring
-        _ ≤ ((1 / 200 : ℝ) * w ^ 2) / (2 : ℝ) ^ (4 * i) :=
-          div_le_div_of_nonneg_right hsmall0 (by positivity)
-        _ = nu * w ^ 2 := by dsimp only [nu]; ring
+      have h1 := mul_le_mul_of_nonneg_left hexp
+        (by positivity : 0 ≤ 2 * (6 + etaLD) * (288 * Real.exp (11 / 8)))
+      have h2 := div_le_div_of_nonneg_right hsmall0 (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ (4 * i))
+      have h3 : 2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) * Real.exp (-((ell : ℝ) - etaLD) / 8))
+          = (2 * (6 + etaLD) * (288 * Real.exp (11 / 8))) * Real.exp (-((ell : ℝ) - etaLD) / 8) :=
+        by ring
+      have h4 : (2 * (6 + etaLD) * (288 * Real.exp (11 / 8))) *
+          (Real.exp (-((⌈A * v0 ^ 2 / g + etaLD⌉₊ : ℝ) - etaLD) / 8) / (2 : ℝ) ^ (4 * i)) =
+          (2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) *
+            Real.exp (-((⌈A * v0 ^ 2 / g + etaLD⌉₊ : ℝ) - etaLD) / 8))) / (2 : ℝ) ^ (4 * i) :=
+        by simp only [div_eq_mul_inv]; ring
+      have h5 : ((1 / 200 : ℝ) * w ^ 2) / (2 : ℝ) ^ (4 * i) = nu * w ^ 2 := by
+        dsimp only [nu]; simp only [div_eq_mul_inv]; ring
+      linarith only [h1, h2, h3, h4, h5]
     let a := max p ell - ell
     let b := min r (L - ell) - ell - 1
     obtain ⟨_ha, _hb, hab, hbL, _hpp, _hpq, _hqq, _hlen,
@@ -202,16 +202,8 @@ theorem exists_uniform_bandwidth_regional_low_density_family :
     have htargetData :=
       exists_five_region_low_energy_targets_of_residual_budget_at_error
         L q a b ell etaLD w nu hw hnu hcut hxi1 hsmall hq hell1 hab hbL Φ h0 h1
-    refine htargetData.elim fun e hd ↦ hd.elim fun E0 hd ↦ hd.elim fun _x hd ↦
-      hd.elim fun z hd ↦ hd.elim fun hO hd ↦ hd.elim fun hClip hd ↦ ?_
-    have hcenter := hd.2.2.2.1
-    have hzunit := hd.2.2.2.2.1
-    have hz := hd.2.2.2.2.2.1
-    have hE0low := hd.2.2.2.2.2.2.1
-    have hE0 := hd.2.2.2.2.2.2.2.1
-    have hE04 := hd.2.2.2.2.2.2.2.2.1
-    have hnorm := hd.2.2.2.2.2.2.2.2.2.1
-    have htargets := hd.2.2.2.2.2.2.2.2.2.2
+    rcases htargetData with ⟨e, E0, _x, z, hO, hClip, _, _, _, hcenter, hzunit, hz,
+      hE0low, hE0, hE04, hnorm, htargets⟩
     obtain ⟨_hminimum, hidentity⟩ :=
       hRaw.spectralSpanLE_centered_ground_of_eq hO (∑ j, e j) E0 z hcenter hzunit hz hE0low
     have hdegree : 1 ≤ ell ^ 2 := hell1.trans (Nat.le_self_pow (by decide) ell)
@@ -290,6 +282,24 @@ theorem exists_uniform_bandwidth_regional_low_density_family :
 end UniformRegionalFamily
 
 section UniformMinimumDimension
+
+private lemma uniform_bandwidth_scaled_cubic_linear_le
+    {A etaLD g u x : ℝ} (hA100 : 100 ≤ A) (hLD : 0 < etaLD) (hg : 0 < g)
+    (hu1 : 1 ≤ u) (hx0 : 0 ≤ x) (hxle : x ≤ 102 * u) :
+    (A + 1) * x ^ 3 / g + etaLD * x ≤
+      (A + 1) * 102 ^ 3 * (u ^ 3 / g + etaLD * u) := by
+  have hA1 : 0 ≤ A + 1 := by linarith only [hA100]
+  have hcube : x ^ 3 ≤ (102 * u) ^ 3 := pow_le_pow_left₀ hx0 hxle 3
+  have h1 : (A + 1) * x ^ 3 / g ≤ (A + 1) * 102 ^ 3 * (u ^ 3 / g) := by
+    have hm1 := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hcube hA1) hg.le
+    have hrew : (A + 1) * (102 * u) ^ 3 / g = (A + 1) * 102 ^ 3 * (u ^ 3 / g) := by ring
+    linarith only [hm1, hrew]
+  have h2 : etaLD * x ≤ (A + 1) * 102 ^ 3 * (etaLD * u) := by
+    have hmul := mul_le_mul_of_nonneg_left hxle hLD.le
+    have hfac : (102 : ℝ) ≤ (A + 1) * 102 ^ 3 := by nlinarith only [hA100]
+    have hmul2 := mul_le_mul_of_nonneg_right hfac (mul_nonneg hLD.le (zero_le_one.trans hu1))
+    linarith only [hmul, hmul2]
+  linarith only [h1, h2]
 
 set_option maxHeartbeats 800000 in
 -- The bootstrap retains dependent finite configuration coordinates across dyadic scales.
@@ -388,35 +398,31 @@ lemma exists_uniform_bandwidth_low_density_minimum_dimension_capped :
       Real.log_nonneg ((one_le_div (hgj j)).mpr (min_le_right _ _))
     have hellle : ⌈A * (1 + Real.log (m : ℝ) + Real.log (1 / gj j)) ^ 2 / gj j⌉₊ ≤ ell j := by
       apply Nat.ceil_le_ceil
-      have h1 : 1 + Real.log (m : ℝ) + Real.log (1 / gj j) ≤ vj j := by
-        dsimp only [vj]; linarith only [hlogeta]
-      have hsq := pow_le_pow_left₀ (by linarith only [hlogm, hlgj]) h1 2
+      have hsq := pow_le_pow_left₀ (by linarith only [hlogm, hlgj])
+        (show 1 + Real.log (m : ℝ) + Real.log (1 / gj j) ≤ vj j by
+          dsimp only [vj]; linarith only [hlogeta]) 2
       have hdiv := div_le_div_of_nonneg_right
         (mul_le_mul_of_nonneg_left hsq (by linarith only [hA100] : 0 ≤ A)) (hgj j).le
       linarith only [hdiv, hLD]
     have hellpos : 1 ≤ ell j := by
       have hvj1 : 1 ≤ vj j := by dsimp only [vj]; linarith only [hlogm, hlgj, hlogeta]
-      have hv2g : 1 ≤ vj j ^ 2 / gj j :=
-        (le_div_iff₀ (hgj j)).mpr
-          (by linarith only [one_le_pow₀ (n := 2) hvj1, min_le_right (w j) 1])
+      have hv2g : 1 ≤ vj j ^ 2 / gj j := (le_div_iff₀ (hgj j)).mpr
+        (by linarith only [one_le_pow₀ (n := 2) hvj1, min_le_right (w j) 1])
       have h1 : (1 : ℝ) ≤ (ell j : ℝ) := by
-        have hceil : A * vj j ^ 2 / gj j + etaLD ≤ (ell j : ℝ) := Nat.le_ceil _
+        have hceil : A * (vj j ^ 2 / gj j) + etaLD ≤ (ell j : ℝ) := by
+          rw [← mul_div_assoc]; exact Nat.le_ceil _
         have hmul : A ≤ A * (vj j ^ 2 / gj j) := by
           simpa only [mul_one] using
             mul_le_mul_of_nonneg_left hv2g (by linarith only [hA100] : 0 ≤ A)
-        have hrew : A * (vj j ^ 2 / gj j) = A * vj j ^ 2 / gj j := by ring
-        linarith only [hA100, hLD, hceil, hmul, hrew]
+        linarith only [hA100, hLD, hceil, hmul]
       exact_mod_cast h1
     have hDle : ((m * ⌈A * (1 + Real.log (m : ℝ) + Real.log (1 / gj j)) ^ 2 / gj j⌉₊ ^ 2) ^
-        (22 * ⌈A * (1 + Real.log (m : ℝ) + Real.log (1 / gj j)) ^ 2 / gj j⌉₊)) ≤ D j := by
-      have hbase : m * ⌈A * (1 + Real.log (m : ℝ) + Real.log (1 / gj j)) ^ 2 / gj j⌉₊ ^ 2 ≤
-          m * ell j ^ 2 := Nat.mul_le_mul_left m (Nat.pow_le_pow_left hellle 2)
-      have h1 : 1 ≤ m * ell j ^ 2 := Nat.mul_pos (by omega) (pow_pos hellpos 2)
-      exact (Nat.pow_le_pow_left hbase _).trans
-        (Nat.pow_le_pow_right h1 (Nat.mul_le_mul_left 22 hellle))
-    refine ⟨j, (hD0.trans hDle).trans ?_⟩
-    exact (Nat.le_self_pow (by decide : 3 ≠ 0) (D j)).trans
-      (by simpa only [one_mul] using Nat.mul_le_mul_right (D j ^ 3) hrho)
+        (22 * ⌈A * (1 + Real.log (m : ℝ) + Real.log (1 / gj j)) ^ 2 / gj j⌉₊)) ≤ D j :=
+      (Nat.pow_le_pow_left (Nat.mul_le_mul_left m (Nat.pow_le_pow_left hellle 2)) _).trans
+        (Nat.pow_le_pow_right (Nat.mul_pos (by omega) (pow_pos hellpos 2))
+          (Nat.mul_le_mul_left 22 hellle))
+    refine ⟨j, (hD0.trans hDle).trans ((Nat.le_self_pow (by decide : 3 ≠ 0) (D j)).trans ?_)⟩
+    simpa only [one_mul] using Nat.mul_le_mul_right (D j ^ 3) hrho
   have hrun : ∃ W : Submodule ℂ EM,
       Module.finrank ℂ W ≤ rho * D 0 ^ 3 ∧ Submodule.IsViable (F := EE) (3 / 200) W (T 0) := by
     apply Submodule.exists_isViable_finrank_le_of_dyadic_families T D rho
@@ -464,19 +470,9 @@ lemma exists_uniform_bandwidth_low_density_minimum_dimension_capped :
   have hbudget : Real.log ((D 0 : ℝ) ^ 3) ≤ K * (u ^ 3 / g + etaLD * u) := by
     rw [Real.log_pow]
     norm_num only [Nat.cast_ofNat]
-    have hcube : vj 0 ^ 3 ≤ (102 * u) ^ 3 := pow_le_pow_left₀ hv0nn hv0le 3
-    have h1 : (A + 1) * vj 0 ^ 3 / g ≤ (A + 1) * 102 ^ 3 * (u ^ 3 / g) := by
-      have hm1 := div_le_div_of_nonneg_right
-        (mul_le_mul_of_nonneg_left hcube (by linarith only [hA100] : 0 ≤ A + 1)) hg.le
-      have hrew : (A + 1) * (102 * u) ^ 3 / g = (A + 1) * 102 ^ 3 * (u ^ 3 / g) := by ring
-      linarith only [hm1, hrew]
-    have h2 : etaLD * vj 0 ≤ (A + 1) * 102 ^ 3 * (etaLD * u) := by
-      have hmul := mul_le_mul_of_nonneg_left hv0le hLD.le
-      have hfac : (102 : ℝ) ≤ (A + 1) * 102 ^ 3 := by nlinarith only [hA100]
-      have hmul2 := mul_le_mul_of_nonneg_right hfac (mul_nonneg hLD.le (zero_le_one.trans hu1))
-      linarith only [hmul, hmul2]
+    have hscaled := uniform_bandwidth_scaled_cubic_linear_le hA100 hLD hg hu1 hv0nn hv0le
     dsimp only [K]
-    nlinarith only [hlogD0, h1, h2, hcA]
+    nlinarith only [hlogD0, hscaled, hcA]
   have hdimR : (Module.finrank ℂ W : ℝ) ≤ (rho : ℝ) * (D 0 : ℝ) ^ 3 := by exact_mod_cast hdimNat
   have hDexp : (D 0 : ℝ) ^ 3 ≤ Real.exp (K * (u ^ 3 / g + etaLD * u)) := by
     rw [← Real.exp_log (pow_pos hD0pos 3)]
@@ -566,8 +562,216 @@ end UniformMinimumDimension
 
 section UniformRegionalEntropy
 
-set_option maxHeartbeats 800000 in
--- The regional entropy proof retains actual interval tensor coordinates.
+private lemma uniform_bandwidth_dyadic_nu_and_final (i : ℕ) :
+    let nu : ℝ := (1 / 200 : ℝ) / 2 ^ (4 * i)
+    nu ≤ 1 / 200 ∧
+      2 * (1 / (8 * (2 : ℝ) ^ i) + nu) ≤ 1 / (2 : ℝ) ^ (i + 1) ∧
+      (1 : ℝ) / 2 ^ (i + 1) < 1 := by
+  intro nu
+  have hx : (0 : ℝ) < 2 ^ i := pow_pos (by norm_num) i
+  have hpow1 : (1 : ℝ) ≤ 2 ^ i := one_le_pow₀ (by norm_num)
+  have hnu : nu ≤ 1 / (200 * (2 : ℝ) ^ i) := by
+    have h1 := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 1 / 200) hx
+      (pow_le_pow_right₀ (by norm_num) (by omega : i ≤ 4 * i))
+    have h2 : (1 / 200 : ℝ) / 2 ^ i = 1 / (200 * (2 : ℝ) ^ i) := by
+      simp only [div_eq_mul_inv, _root_.mul_inv_rev]; ring
+    dsimp only [nu]; linarith only [h1, h2]
+  have hnuSmall : nu ≤ 1 / 200 :=
+    hnu.trans ((div_le_iff₀ (by positivity)).mpr (by linarith only [hpow1]))
+  have hfinal : 2 * (1 / (8 * (2 : ℝ) ^ i) + nu) ≤ 1 / (2 : ℝ) ^ (i + 1) := by
+    have h1 : 2 * (1 / (8 * (2 : ℝ) ^ i) + 1 / (200 * (2 : ℝ) ^ i)) =
+        (13 / 50 : ℝ) * ((2 : ℝ) ^ i)⁻¹ := by
+      simp only [div_eq_mul_inv, _root_.mul_inv_rev]; ring
+    have h2 : (13 / 50 : ℝ) * ((2 : ℝ) ^ i)⁻¹ ≤ (1 / 2 : ℝ) * ((2 : ℝ) ^ i)⁻¹ :=
+      mul_le_mul_of_nonneg_right (by norm_num) (inv_nonneg.mpr hx.le)
+    have h3 : (1 / 2 : ℝ) * ((2 : ℝ) ^ i)⁻¹ = 1 / (2 : ℝ) ^ (i + 1) := by
+      rw [pow_succ]; simp only [div_eq_mul_inv, _root_.mul_inv_rev]; ring
+    linarith only [hnu, h1, h2, h3]
+  have hlt : (1 : ℝ) / 2 ^ (i + 1) < 1 :=
+    (div_lt_one (by positivity)).mpr (by rw [pow_succ]; nlinarith only [hpow1])
+  exact ⟨hnuSmall, hfinal, hlt⟩
+
+private lemma uniform_bandwidth_dyadic_viability_step
+    {EM EE : Type*} [NormedAddCommGroup EM] [InnerProductSpace ℂ EM] [FiniteDimensional ℂ EM]
+    [NormedAddCommGroup EE] [InnerProductSpace ℂ EE] [FiniteDimensional ℂ EE]
+    {i D : ℕ} {Delta : ℝ}
+    {S : Submodule ℂ EM} {Tup Tlo Thi Ttarget : Submodule ℂ (EM ⊗[ℂ] EE)}
+    {Fops : Fin (D ^ 2) → EM →L[ℂ] EM}
+    (htwoD : 2 ^ i ≤ D)
+    (hS : Submodule.IsViable (F := EE) (3 / 200) S Tup)
+    (hupper : Submodule.IsCloseTo ((1 / 200 : ℝ) / 2 ^ (4 * i)) Tup Thi)
+    (hlower : Submodule.IsCloseTo ((1 / 200 : ℝ) / 2 ^ (4 * i)) Tlo Ttarget)
+    (hbudget : (D : ℝ) ^ 12 * Delta ≤ 1 / 100000)
+    (himprove : ∀ (S : Submodule ℂ EM) (delta : ℝ),
+      Submodule.IsViable (F := EE) delta S Thi → delta < 1 →
+      let grow := ⨆ j : Fin (D ^ 2), S.map (Fops j).toLinearMap
+      Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
+        Submodule.IsViable (F := EE) (Delta / (1 - delta) ^ 2) grow Tlo) :
+    let grow := ⨆ j : Fin (D ^ 2), S.map (Fops j).toLinearMap
+    Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
+      Submodule.IsViable (F := EE) (1 / (2 : ℝ) ^ (i + 1)) grow Ttarget := by
+  obtain ⟨hnuSmall, hfinal, _⟩ := uniform_bandwidth_dyadic_nu_and_final i
+  have hsum1 : 2 * ((3 / 200 : ℝ) + (1 / 200 : ℝ) / 2 ^ (4 * i)) ≤ 1 / 25 := by
+    linarith only [hnuSmall]
+  have hstart : Submodule.IsViable (F := EE) (1 / 25) S Thi :=
+    (Submodule.IsCloseTo.trans hS hupper (by norm_num)).of_le hsum1
+  obtain ⟨hdim, hrawV⟩ := himprove S (1 / 25) hstart (by norm_num)
+  have hshrink : Delta / (1 - (1 / 25 : ℝ)) ^ 2 ≤ 1 / (8 * (2 : ℝ) ^ i) := by
+    have hb' : (D : ℝ) ^ 12 * Delta ≤ 0.00001 := by
+      simpa only [show (0.00001 : ℝ) = 1 / 100000 by norm_num] using hbudget
+    simpa only [Nat.cast_pow, Nat.cast_ofNat, show (0.04 : ℝ) = 1 / 25 by norm_num] using
+      Submodule.improving_error_le_inverse_scale (2 ^ i) D Delta
+        (Nat.one_le_pow i 2 (by decide)) htwoD hb'
+  exact ⟨hdim,
+    (Submodule.IsCloseTo.trans (hrawV.of_le hshrink) hlower (by positivity)).of_le hfinal⟩
+
+private lemma uniform_bandwidth_initial_log_dim_le
+    {Kc etaLD b rW0 rG : ℝ} {q : ℕ}
+    (hKc : 0 < Kc) (hLD : 0 < etaLD) (hb : 0 < b) (hbcap : b ≤ etaLD / 2)
+    (hq : 2 ≤ q) (hrW0 : 0 < rW0) (hrG : 0 < rG) :
+    let g := min (b / 6) 1
+    let u := 1 + Real.log (q : ℝ) + Real.log (1 / g) + Real.log (1 + etaLD)
+    let g' := min (min (b / 2) (etaLD / 2) / 6) 1
+    let u' := 1 + Real.log (q : ℝ) + Real.log (1 / g') + Real.log (1 + etaLD)
+    rW0 ≤ rG * Real.exp (Kc * (u' ^ 3 / g' + etaLD * u')) →
+    Real.log rW0 ≤ Real.log rG + 16 * Kc * (u ^ 3 / g + etaLD * u) := by
+  intro g u g' u' hWdim
+  have hg : 0 < g := lt_min (by positivity) zero_lt_one
+  have hg1 : g ≤ 1 := min_le_right _ _
+  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
+  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr hg1)
+  have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
+  have hu1 : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg, hlogeta]
+  have hminb2 : min (b / 2) (etaLD / 2) = b / 2 := min_eq_left (by linarith only [hbcap, hb])
+  have hg'eq : g' = min (b / 12) 1 := by
+    dsimp only [g']; rw [hminb2, show b / 2 / 6 = b / 12 by ring]
+  have hg'pos : 0 < g' := by rw [hg'eq]; exact lt_min (by positivity) zero_lt_one
+  have hg'ge : g / 2 ≤ g' := by
+    rw [hg'eq]; dsimp only [g]
+    rcases le_total (b / 12) 1 with h12 | h12
+    · rw [min_eq_left h12]; linarith only [min_le_left (b / 6) (1 : ℝ)]
+    · rw [min_eq_right h12]; linarith only [min_le_right (b / 6) (1 : ℝ)]
+  have hinvg' : 1 / g' ≤ 2 / g := (div_le_div_iff₀ hg'pos hg).mpr (by linarith only [hg'ge])
+  have hlog2 : Real.log 2 ≤ 1 := by
+    linarith only [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  have hu'le : u' ≤ 2 * u := by
+    have hl := Real.log_le_log (by positivity : 0 < 1 / g') hinvg'
+    rw [show (2 : ℝ) / g = 2 * (1 / g) by ring, Real.log_mul (by norm_num) (by positivity)] at hl
+    dsimp only [u', u]; linarith only [hl, hlog2, hlogq, hlogg, hlogeta]
+  have h := Real.log_le_log hrW0 hWdim
+  rw [Real.log_mul hrG.ne' (Real.exp_ne_zero _), Real.log_exp] at h
+  have hu'nn : 0 ≤ u' := by
+    have hlg' : 0 ≤ Real.log (1 / g') :=
+      Real.log_nonneg ((one_le_div hg'pos).mpr (by rw [hg'eq]; exact min_le_right _ _))
+    dsimp only [u']; linarith only [hlogq, hlg', hlogeta]
+  have hterm1 : u' ^ 3 / g' ≤ 16 * (u ^ 3 / g) := by
+    have h1 := mul_le_mul (pow_le_pow_left₀ hu'nn hu'le 3) hinvg' (by positivity) (by positivity)
+    have h2 : u' ^ 3 / g' = u' ^ 3 * (1 / g') := div_eq_mul_one_div _ _
+    have h3 : (2 * u) ^ 3 * (2 / g) = 16 * (u ^ 3 / g) := by simp only [div_eq_mul_inv]; ring
+    linarith only [h1, h2, h3]
+  have hterm2 : etaLD * u' ≤ 16 * (etaLD * u) := by
+    have hmul := mul_le_mul_of_nonneg_left hu'le hLD.le
+    nlinarith only [hmul, mul_nonneg hLD.le (zero_le_one.trans hu1)]
+  nlinarith only [h, hterm1, hterm2, hKc]
+
+private lemma uniform_bandwidth_log_count_le_Keff_cube
+    {A cA etaLD g D : ℝ} {m i : ℕ}
+    (hA100 : 100 ≤ A) (hcA : 0 < cA) (hLD : 0 < etaLD) (hg : 0 < g) (hg1 : g ≤ 1)
+    (hm : 2 ≤ m) (hlogm : 100 ≤ Real.log (m : ℝ)) :
+    let um := 1 + Real.log (m : ℝ) + Real.log (1 / g)
+    let vm := um + Real.log (1 + etaLD)
+    let ui := 1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g)
+    let vi := ui + Real.log (1 + etaLD)
+    Real.log D ≤ 22 * cA * ((A + 1) * vi ^ 3 / g + etaLD * vi) →
+    Real.log D ≤ (22 * cA * ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3) * ui ^ 3 := by
+  intro um vm ui vi hraw
+  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr hg1)
+  have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
+  have hum1 : 1 ≤ um := by dsimp only [um]; linarith only [hlogm, hlogg]
+  have humpos : 0 < um := zero_lt_one.trans_le hum1
+  have hui_ge : um ≤ ui := by
+    have hmpos : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
+    have hpow : (m : ℝ) ≤ ((m * 2 ^ i : ℕ) : ℝ) := by
+      exact_mod_cast Nat.le_mul_of_pos_right m (pow_pos (by decide) i)
+    have hl := Real.log_le_log hmpos hpow
+    dsimp only [um, ui]; linarith only [hl]
+  have huipos : 0 < ui := humpos.trans_le hui_ge
+  have hvile : vi * um ≤ vm * ui := by dsimp only [vi, vm]; nlinarith only [hlogeta, hui_ge]
+  have hvi_ratio : vi ≤ (vm / um) * ui := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ humpos]; linarith only [hvile]
+  have hvinn : 0 ≤ vi := by dsimp only [vi]; linarith only [huipos, hlogeta]
+  have hvm0 : 0 ≤ vm / um := by dsimp only [vm]; positivity
+  clear_value um vm ui vi
+  have hcube : vi ^ 3 ≤ (vm ^ 3 / um ^ 3) * ui ^ 3 := by
+    have hp := pow_le_pow_left₀ hvinn hvi_ratio 3
+    have hrew : ((vm / um) * ui) ^ 3 = (vm ^ 3 / um ^ 3) * ui ^ 3 := by rw [mul_pow, div_pow]
+    linarith only [hp, hrew]
+  have hlin : vi ≤ (vm / um ^ 3) * ui ^ 3 := by
+    have hsq : um ^ 2 ≤ ui ^ 2 := pow_le_pow_left₀ humpos.le hui_ge 2
+    have h1 : ui ≤ ui ^ 3 / um ^ 2 :=
+      (le_div_iff₀ (pow_pos humpos 2)).mpr (by nlinarith only [hsq, huipos])
+    have hm1 := mul_le_mul_of_nonneg_left h1 hvm0
+    have hrew : (vm / um) * (ui ^ 3 / um ^ 2) = (vm / um ^ 3) * ui ^ 3 := by
+      rw [div_mul_div_comm, ← pow_succ', div_mul_eq_mul_div]
+    linarith only [hvi_ratio, hm1, hrew]
+  have hsum : (A + 1) * vi ^ 3 / g + etaLD * vi ≤
+      ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3 * ui ^ 3 := by
+    have h1 := div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hcube (by linarith only [hA100] : 0 ≤ A + 1)) hg.le
+    have h2 := mul_le_mul_of_nonneg_left hlin hLD.le
+    have hrew : (A + 1) * ((vm ^ 3 / um ^ 3) * ui ^ 3) / g + etaLD * ((vm / um ^ 3) * ui ^ 3) =
+        ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3 * ui ^ 3 := by
+      simp only [div_eq_mul_inv]; ring
+    linarith only [h1, h2, hrew]
+  have hstep := mul_le_mul_of_nonneg_left hsum (by positivity : 0 ≤ 22 * cA)
+  rw [← mul_assoc, ← mul_div_assoc (22 * cA)] at hstep
+  exact hraw.trans hstep
+
+private lemma uniform_bandwidth_entropy_combine_capped
+    {A Kc cA etaLD v um S rW0 rG : ℝ} {q : ℕ}
+    (hA100 : 100 ≤ A) (hKc : 0 < Kc) (hcA : 0 < cA) (hLD : 0 < etaLD)
+    (hv : 0 < v) (hveta : v ≤ etaLD) (hq2 : 2 ≤ q) (hum1 : 1 ≤ um) :
+    let b := min v (etaLD / 2)
+    let g := min (b / 6) 1
+    let u := 1 + Real.log (q : ℝ) + Real.log (1 / g) + Real.log (1 + etaLD)
+    let vm := um + Real.log (1 + etaLD)
+    let Kcap : ℝ := 16 * Kc + 14872 * cA * (A + 1) * 102 ^ 3 + 54
+    let V := 1 + Real.log (q : ℝ) + Real.log (1 + 1 / v) + Real.log (1 + etaLD)
+    vm ≤ 102 * u →
+    Real.log rW0 ≤ Real.log rG + 16 * Kc * (u ^ 3 / g + etaLD * u) →
+    S ≤ Real.log rW0 +
+      676 * (22 * cA * ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3) * um ^ 3 +
+      54 * Real.log 2 →
+    S ≤ Real.log rG + 1500 * Kcap * ((1 + 1 / v) * V ^ 3 + etaLD * V) := by
+  intro b g u vm Kcap V hvmle hlogW0 hraw
+  have hbpos : 0 < b := lt_min hv (by positivity)
+  have hgpos : 0 < g := lt_min (by positivity) zero_lt_one
+  have hg1 : g ≤ 1 := min_le_right _ _
+  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
+  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hgpos).mpr hg1)
+  have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
+  have hu1 : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg, hlogeta]
+  have hvmnn : 0 ≤ vm := by dsimp only [vm]; linarith only [hum1, hlogeta]
+  have humpos : 0 < um := zero_lt_one.trans_le hum1
+  have hcancel : 676 * (22 * cA * ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3) * um ^ 3 =
+      14872 * cA * ((A + 1) * vm ^ 3 / g + etaLD * vm) := by
+    rw [mul_assoc, div_mul_cancel₀ _ (pow_ne_zero 3 humpos.ne')]; ring
+  have hvmterm := uniform_bandwidth_scaled_cubic_linear_le hA100 hLD hgpos hu1 hvmnn hvmle
+  have hlog2 : Real.log 2 ≤ 1 := by
+    linarith only [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  have h54 : 54 * Real.log 2 ≤ 54 * (u ^ 3 / g + etaLD * u) := by
+    have hu3 : 1 ≤ u ^ 3 := one_le_pow₀ hu1
+    have h1 : 1 ≤ u ^ 3 / g := (le_div_iff₀ hgpos).mpr (by linarith only [hu3, hg1])
+    have h2 : 0 ≤ etaLD * u := mul_nonneg hLD.le (zero_le_one.trans hu1)
+    linarith only [hlog2, h1, h2]
+  have hcA14872 : 0 ≤ 14872 * cA := by positivity
+  have hmul := mul_le_mul_of_nonneg_left hvmterm hcA14872
+  have hKcap : 0 < Kcap := by dsimp only [Kcap]; positivity
+  have hconv := (Real.uniform_bandwidth_capped_width_to_deficit hLD hv hveta hq2).2.2.2.2
+  have hfinal := mul_le_mul_of_nonneg_left hconv hKcap.le
+  dsimp only [Kcap] at hfinal ⊢
+  linarith only [hraw, hcancel, hlogW0, hmul, h54, hfinal]
+
 /-- Bandwidth-uniform regional entropy area law in every positive local dimension.
 One universal constant `K`, quantified before `etaLD > 0`, controls the entropy of every unit
 vector in `G (etaLD - v)` on every prescribed interval `J`, with coefficient exactly one on
@@ -627,71 +831,21 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
       have hG {a c : ℝ} (hac : a ≤ c) : G a ≤ G c :=
         Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues
           (by linarith only [hac])
-      obtain ⟨W0, hWdim, hW0⟩ := hcapped etaLD hLD L q p r (b / 2) hq2 hpr hrL (by positivity)
-        Φ h0 h1
+      have hb2pos : 0 < b / 2 := by positivity
+      obtain ⟨W0, hWdim, hW0⟩ := hcapped etaLD hLD L q p r (b / 2) hq2 hpr hrL hb2pos Φ h0 h1
       have hψupper : ψ ∈ G (etaLD - b / 2) := hG (by linarith only [hbv, hb]) hψG
       have hupperne : (G (etaLD - b / 2)).map Tm.toLinearEquiv.toLinearMap ≠ ⊥ := by
-        apply (Submodule.ne_bot_iff _).mpr
-        refine ⟨Tm ψ, ⟨ψ, hψupper, rfl⟩, ?_⟩
-        intro hz
+        refine (Submodule.ne_bot_iff _).mpr ⟨Tm ψ, ⟨ψ, hψupper, rfl⟩, fun hz ↦ ?_⟩
         have hn : ‖Tm ψ‖ = 1 := by simpa only [LinearIsometryEquiv.norm_map] using hψ
         rw [hz, norm_zero] at hn; norm_num at hn
-      have hr0 : 1 ≤ Module.finrank ℂ W0 :=
-        Submodule.one_le_finrank_iff.mpr
-          (Submodule.isViable_ne_bot_of_target_ne_bot hW0 (by norm_num) hupperne)
-      have hGne : G etaLD ≠ ⊥ := by
-        apply (Submodule.ne_bot_iff _).mpr
-        refine ⟨ψ, hG (by linarith only [hv]) hψG, ?_⟩
-        intro hz; rw [hz, norm_zero] at hψ; norm_num at hψ
-      have hr0R : (0 : ℝ) < Module.finrank ℂ W0 := by
-        exact_mod_cast (by omega : 0 < Module.finrank ℂ W0)
+      have hr0 : 1 ≤ Module.finrank ℂ W0 := Submodule.one_le_finrank_iff.mpr
+        (Submodule.isViable_ne_bot_of_target_ne_bot hW0 (by norm_num) hupperne)
+      have hGne : G etaLD ≠ ⊥ := (Submodule.ne_bot_iff _).mpr
+        ⟨ψ, hG (by linarith only [hv]) hψG, fun hz ↦ by rw [hz, norm_zero] at hψ; norm_num at hψ⟩
+      have hr0R : (0 : ℝ) < Module.finrank ℂ W0 := Nat.cast_pos.mpr (by omega)
       have hrR : (0 : ℝ) < Module.finrank ℂ (G etaLD) := by
         exact_mod_cast (Submodule.one_le_finrank_iff.mpr hGne)
-      have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-      have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr hg1)
-      have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
-      have hu1 : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg, hlogeta]
-      let g' := min (min (b / 2) (etaLD / 2) / 6) 1
-      let u' := 1 + Real.log (q : ℝ) + Real.log (1 / g') + Real.log (1 + etaLD)
-      have hminb2 : min (b / 2) (etaLD / 2) = b / 2 := min_eq_left (by linarith only [hbcap, hb])
-      have hg'eq : g' = min (b / 12) 1 := by
-        dsimp only [g']; rw [hminb2, show b / 2 / 6 = b / 12 by ring]
-      have hg'pos : 0 < g' := by rw [hg'eq]; exact lt_min (by positivity) zero_lt_one
-      have hg'ge : g / 2 ≤ g' := by
-        rw [hg'eq]; dsimp only [g]
-        rcases le_total (b / 12) 1 with h12 | h12
-        · rw [min_eq_left h12]; linarith only [min_le_left (b / 6) (1 : ℝ)]
-        · rw [min_eq_right h12]; linarith only [min_le_right (b / 6) (1 : ℝ)]
-      have hinvg' : 1 / g' ≤ 2 / g :=
-        (div_le_div_iff₀ hg'pos hg).mpr (by linarith only [hg'ge])
-      have hlog2 : Real.log 2 ≤ 1 := by
-        linarith only [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-      have hu'le : u' ≤ 2 * u := by
-        have hl := Real.log_le_log (by positivity : 0 < 1 / g') hinvg'
-        rw [show (2 : ℝ) / g = 2 * (1 / g) by ring,
-          Real.log_mul (by norm_num) (by positivity)] at hl
-        dsimp only [u', u]; linarith only [hl, hlog2, hlogq, hlogg, hlogeta]
-      have hlogW0 : Real.log (Module.finrank ℂ W0 : ℝ) ≤
-          Real.log (Module.finrank ℂ (G etaLD) : ℝ) +
-            16 * Kc * (u ^ 3 / g + etaLD * u) := by
-        have h := Real.log_le_log hr0R hWdim
-        rw [Real.log_mul hrR.ne' (Real.exp_ne_zero _), Real.log_exp] at h
-        have hu'nn : 0 ≤ u' := by
-          have hlg' : 0 ≤ Real.log (1 / g') :=
-            Real.log_nonneg ((one_le_div hg'pos).mpr (by rw [hg'eq]; exact min_le_right _ _))
-          dsimp only [u']; linarith only [hlogq, hlg', hlogeta]
-        have hcube : u' ^ 3 ≤ (2 * u) ^ 3 := pow_le_pow_left₀ hu'nn hu'le 3
-        have hterm1 : u' ^ 3 / g' ≤ 16 * (u ^ 3 / g) := by
-          calc
-            u' ^ 3 / g' = u' ^ 3 * (1 / g') := by ring
-            _ ≤ (2 * u) ^ 3 * (2 / g) := mul_le_mul hcube hinvg' (by positivity) (by positivity)
-            _ = 16 * (u ^ 3 / g) := by ring
-        have hterm2 : etaLD * u' ≤ 16 * (etaLD * u) := by
-          have := mul_le_mul_of_nonneg_left hu'le hLD.le
-          nlinarith only [this, mul_nonneg hLD.le (zero_le_one.trans hu1)]
-        change Real.log (Module.finrank ℂ W0 : ℝ) ≤
-          Real.log (Module.finrank ℂ (G etaLD) : ℝ) + Kc * (u' ^ 3 / g' + etaLD * u') at h
-        nlinarith only [h, hterm1, hterm2, hKc]
+      have hlogW0 := uniform_bandwidth_initial_log_dim_le hKc hLD hb hbcap hq2 hr0R hrR hWdim
       obtain ⟨hqm, hm, hlogm, hlogmup⟩ := Real.regularized_filter_count_base_bounds q hq2
       let ellD : ℕ → ℕ := fun i ↦
         ⌈A * (1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g) +
@@ -699,65 +853,27 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
       let D : ℕ → ℕ := fun i ↦ ((m * 2 ^ i) * ellD i ^ 2) ^ (22 * ellD i)
       let um := 1 + Real.log (m : ℝ) + Real.log (1 / g)
       let vm := um + Real.log (1 + etaLD)
+      have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
+      have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr hg1)
+      have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
       have hum1 : 1 ≤ um := by dsimp only [um]; linarith only [hlogm, hlogg]
-      have humpos : 0 < um := zero_lt_one.trans_le hum1
+      have hvmle : vm ≤ 102 * u := by
+        dsimp only [vm, um, u]; linarith only [hlogmup, hlogq, hlogg, hlogeta]
       let Keff : ℝ := 22 * cA * ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3
       have hKeff : 0 ≤ Keff := by
         have hvm0 : 0 ≤ vm := by dsimp only [vm]; linarith only [hum1, hlogeta]
         dsimp only [Keff]; positivity
-      have hellD (i : ℕ) : 21 ≤ ellD i :=
-        (hfamily etaLD hLD L q m p r i (b / 6) hq2 hqm hpr hrL hw Φ h0 h1).1
-      have hD (i : ℕ) : 1 ≤ D i := by
-        have hell1 : 1 ≤ ellD i := (by decide : 1 ≤ 21).trans (hellD i)
-        have hmi : 1 ≤ m * 2 ^ i := Nat.mul_pos (by omega) (pow_pos (by decide) i)
-        exact Nat.one_le_pow _ _ (Nat.mul_pos hmi (pow_pos hell1 2))
-      have hlogD (i : ℕ) : Real.log (D i : ℝ) ≤
+      have hcounts (i : ℕ) : 1 ≤ D i ∧ 2 ^ i ≤ D i ∧ Real.log (D i : ℝ) ≤
           Keff * (1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g)) ^ 3 := by
-        have hraw := (hfamily etaLD hLD L q m p r i (b / 6) hq2 hqm hpr hrL hw Φ h0 h1).2.1
-        let ui := 1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g)
-        let vi := ui + Real.log (1 + etaLD)
-        have hui_ge : um ≤ ui := by
-          have hmpos : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
-          have hpow : (m : ℝ) ≤ ((m * 2 ^ i : ℕ) : ℝ) := by
-            exact_mod_cast Nat.le_mul_of_pos_right m (pow_pos (by decide) i)
-          have hl := Real.log_le_log hmpos hpow
-          dsimp only [um, ui]; linarith only [hl]
-        have huipos : 0 < ui := humpos.trans_le hui_ge
-        have hvile : vi * um ≤ vm * ui := by dsimp only [vi, vm]; nlinarith only [hlogeta, hui_ge]
-        have hvi_ratio : vi ≤ (vm / um) * ui := by
-          rw [div_mul_eq_mul_div, le_div_iff₀ humpos]; linarith only [hvile]
-        have hvinn : 0 ≤ vi := by dsimp only [vi]; linarith only [huipos, hlogeta]
-        have hcube : vi ^ 3 ≤ (vm ^ 3 / um ^ 3) * ui ^ 3 := by
-          have hp := pow_le_pow_left₀ hvinn hvi_ratio 3
-          have hrew : ((vm / um) * ui) ^ 3 = (vm ^ 3 / um ^ 3) * ui ^ 3 := by
-            clear_value vm um ui; ring
-          linarith only [hp, hrew]
-        have hlin : vi ≤ (vm / um ^ 3) * ui ^ 3 := by
-          have hsq : um ^ 2 ≤ ui ^ 2 := pow_le_pow_left₀ humpos.le hui_ge 2
-          have h1 : ui ≤ ui ^ 3 / um ^ 2 := by
-            rw [le_div_iff₀ (pow_pos humpos 2)]
-            nlinarith only [hsq, huipos]
-          have hvm0 : 0 ≤ vm / um := by dsimp only [vm]; positivity
-          have hm1 := mul_le_mul_of_nonneg_left h1 hvm0
-          have hrew : (vm / um) * (ui ^ 3 / um ^ 2) = (vm / um ^ 3) * ui ^ 3 := by
-            clear_value vm um ui; ring
-          linarith only [hvi_ratio, hm1, hrew]
-        have hsum : (A + 1) * vi ^ 3 / g + etaLD * vi ≤
-            ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3 * ui ^ 3 := by
-          have h1 : (A + 1) * vi ^ 3 / g ≤ (A + 1) * ((vm ^ 3 / um ^ 3) * ui ^ 3) / g :=
-            div_le_div_of_nonneg_right
-              (mul_le_mul_of_nonneg_left hcube (by linarith only [hA100] : 0 ≤ A + 1)) hg.le
-          have h2 : etaLD * vi ≤ etaLD * ((vm / um ^ 3) * ui ^ 3) :=
-            mul_le_mul_of_nonneg_left hlin hLD.le
-          have hrew : (A + 1) * ((vm ^ 3 / um ^ 3) * ui ^ 3) / g +
-              etaLD * ((vm / um ^ 3) * ui ^ 3) =
-              ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3 * ui ^ 3 := by ring
-          linarith only [h1, h2, hrew]
-        calc
-          Real.log (D i : ℝ) ≤ 22 * cA * ((A + 1) * vi ^ 3 / g + etaLD * vi) := hraw
-          _ ≤ 22 * cA * (((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3 * ui ^ 3) :=
-            mul_le_mul_of_nonneg_left hsum (by positivity)
-          _ = Keff * ui ^ 3 := by dsimp only [Keff]; ring
+        obtain ⟨hell, hlog, _⟩ :=
+          hfamily etaLD hLD L q m p r i (b / 6) hq2 hqm hpr hrL hw Φ h0 h1
+        have hell1 : 1 ≤ ellD i := (by decide : 1 ≤ 21).trans hell
+        have h1 : 2 ^ i ≤ m * 2 ^ i := by
+          simpa only [mul_comm] using Nat.le_mul_of_pos_right (2 ^ i) (by omega : 0 < m)
+        have htwoD : 2 ^ i ≤ D i := (h1.trans (Nat.le_mul_of_pos_right _ (pow_pos hell1 2))).trans
+          (Nat.le_self_pow (by omega : 22 * ellD i ≠ 0) _)
+        exact ⟨(Nat.one_le_pow i 2 (by decide)).trans htwoD, htwoD,
+          uniform_bandwidth_log_count_le_Keff_cube hA100 hcA hLD hg hg1 hm hlogm hlog⟩
       obtain ⟨hp, hsum, hentropy, htailOfViable⟩ :=
         Submodule.unit_cut_spectral_probability Tm (G (etaLD - v)) ψ hψG hψ
       let coord :=
@@ -772,120 +888,35 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
         obtain ⟨_hell, _hlog, Fops, hF⟩ :=
           hfamily etaLD hLD L q m p r i (b / 6) hq2 hqm hpr hrL hw Φ h0 h1
         have hbuffer : 6 * (b / 6) ≤ etaLD - b / 2 := by linarith only [hbcap, hb]
+        have hsub : etaLD - b / 2 ≤ etaLD := by linarith only [hb]
         obtain ⟨Tlo, Thi, Delta, _hle, hupper, hlower, _hDelta, hbudget, himprove⟩ :=
-          hF (etaLD - b / 2) hbuffer (by linarith only [hb])
-        let nu := (1 / 200 : ℝ) / 2 ^ (4 * i)
-        have hx : (0 : ℝ) < 2 ^ i := pow_pos (by norm_num) i
-        have hnu : nu ≤ 1 / (200 * (2 : ℝ) ^ i) := by
-          dsimp only [nu]
-          calc
-            (1 / 200 : ℝ) / 2 ^ (4 * i) ≤ (1 / 200 : ℝ) / 2 ^ i :=
-              div_le_div_of_nonneg_left (by norm_num) hx
-                (pow_le_pow_right₀ (by norm_num) (by omega))
-            _ = 1 / (200 * (2 : ℝ) ^ i) := by ring
-        have hnuSmall : nu ≤ 1 / 200 := by
-          have hpow1 : (1 : ℝ) ≤ 2 ^ i := one_le_pow₀ (by norm_num)
-          exact hnu.trans ((div_le_iff₀ (by positivity)).mpr (by linarith only [hpow1]))
+          hF (etaLD - b / 2) hbuffer hsub
         have hupperMap := (Submodule.isCloseTo_map_iff Tm).mpr hupper
-        have hlowerMap : Submodule.IsCloseTo nu (Tlo.map Tm.toLinearEquiv.toLinearMap)
-            ((G (etaLD - b)).map Tm.toLinearEquiv.toLinearMap) := by
-          apply (Submodule.isCloseTo_map_iff Tm).mpr
-          simpa only [G, show minEigenvalue hRaw + (etaLD - b / 2) - 3 * (b / 6) =
-            minEigenvalue hRaw + (etaLD - b) by ring] using hlower
-        have hstart : Submodule.IsViable (F := EE) (1 / 25) W0
-            (Thi.map Tm.toLinearEquiv.toLinearMap) :=
-          (Submodule.IsCloseTo.trans hW0 hupperMap (by norm_num)).of_le
-            (by linarith only [hnuSmall])
-        obtain ⟨hdim, hrawV⟩ := himprove W0 (1 / 25) hstart (by norm_num)
-        have htwoD : 2 ^ i ≤ D i := by
-          have hell1 : 1 ≤ ellD i := (by decide : 1 ≤ 21).trans (hellD i)
-          have h1 : 2 ^ i ≤ m * 2 ^ i := by
-            simpa only [mul_comm] using Nat.le_mul_of_pos_right (2 ^ i) (by omega : 0 < m)
-          have h2 : m * 2 ^ i ≤ (m * 2 ^ i) * ellD i ^ 2 :=
-            Nat.le_mul_of_pos_right _ (pow_pos hell1 2)
-          exact (h1.trans h2).trans (Nat.le_self_pow (by omega : 22 * ellD i ≠ 0) _)
-        have hshrink : Delta / (1 - (1 / 25 : ℝ)) ^ 2 ≤ 1 / (8 * (2 : ℝ) ^ i) := by
-          have hb' : (D i : ℝ) ^ 12 * Delta ≤ 0.00001 := by
-            simpa only [show (0.00001 : ℝ) = 1 / 100000 by norm_num] using hbudget
-          simpa only [Nat.cast_pow, Nat.cast_ofNat, show (0.04 : ℝ) = 1 / 25 by norm_num] using
-            Submodule.improving_error_le_inverse_scale (2 ^ i) (D i) Delta
-              (Nat.one_le_pow i 2 (by decide)) htwoD hb'
-        have hfinal : 2 * (1 / (8 * (2 : ℝ) ^ i) + nu) ≤ 1 / (2 : ℝ) ^ (i + 1) := by
-          calc
-            _ ≤ 2 * (1 / (8 * (2 : ℝ) ^ i) + 1 / (200 * (2 : ℝ) ^ i)) := by linarith only [hnu]
-            _ = (13 / 50 : ℝ) * ((2 : ℝ) ^ i)⁻¹ := by
-              simp only [div_eq_mul_inv, _root_.mul_inv_rev]; ring
-            _ ≤ (1 / 2 : ℝ) * ((2 : ℝ) ^ i)⁻¹ :=
-              mul_le_mul_of_nonneg_right (by norm_num) (inv_nonneg.mpr hx.le)
-            _ = 1 / (2 : ℝ) ^ (i + 1) := by
-              rw [pow_succ]; simp only [div_eq_mul_inv, _root_.mul_inv_rev]; ring
-        have hVb : Submodule.IsViable (F := EE) (1 / (2 : ℝ) ^ (i + 1))
-            (⨆ j : Fin (D i ^ 2), W0.map (Fops j).toLinearMap)
+        have hshift : minEigenvalue hRaw + (etaLD - b / 2) - 3 * (b / 6) =
+            minEigenvalue hRaw + (etaLD - b) := by ring
+        have hlowerMap : Submodule.IsCloseTo ((1 / 200 : ℝ) / 2 ^ (4 * i))
+            (Tlo.map Tm.toLinearEquiv.toLinearMap)
             ((G (etaLD - b)).map Tm.toLinearEquiv.toLinearMap) :=
-          (Submodule.IsCloseTo.trans (hrawV.of_le hshrink) hlowerMap (by positivity)).of_le hfinal
-        have hVinner : Submodule.IsViable (F := EE) (1 / (2 : ℝ) ^ (i + 1))
-            (⨆ j : Fin (D i ^ 2), W0.map (Fops j).toLinearMap)
-            ((G (etaLD - v)).map Tm.toLinearEquiv.toLinearMap) :=
-          hVb.of_target_le (Submodule.map_mono (hG (by linarith only [hbv])))
+          (Submodule.isCloseTo_map_iff Tm).mpr (by simpa only [G, hshift] using hlower)
+        obtain ⟨hdim, hVb⟩ := uniform_bandwidth_dyadic_viability_step (hcounts i).2.1
+          hW0 hupperMap hlowerMap hbudget himprove
+        have hle : etaLD - v ≤ etaLD - b := by linarith only [hbv]
+        have hVinner := hVb.of_target_le (Submodule.map_mono (hG hle))
         have hdim' : Module.finrank ℂ ↥(⨆ j : Fin (D i ^ 2), W0.map (Fops j).toLinearMap) ≤
             Module.finrank ℂ W0 * D 0 ^ 24 * D i ^ 2 := by
-          calc
-            _ ≤ D i ^ 2 * Module.finrank ℂ W0 := hdim
-            _ = Module.finrank ℂ W0 * D i ^ 2 := Nat.mul_comm _ _
-            _ ≤ _ := by
-              have hp24 : 1 ≤ D 0 ^ 24 := Nat.one_le_pow 24 (D 0) (hD 0)
-              simpa only [mul_one] using
-                Nat.mul_le_mul_right (D i ^ 2) (Nat.mul_le_mul_left (Module.finrank ℂ W0) hp24)
-        have hdelta : (1 : ℝ) / 2 ^ (i + 1) < 1 := by
-          apply (div_lt_one (by positivity)).mpr
-          have hp1 : (1 : ℝ) ≤ 2 ^ i := one_le_pow₀ (by norm_num)
-          rw [pow_succ]; nlinarith only [hp1]
-        exact htailOfViable _ _ _ hdelta hdim' hVinner
+          have hp24 : 1 ≤ D 0 ^ 24 := Nat.one_le_pow 24 (D 0) (hcounts 0).1
+          have hstep : Module.finrank ℂ W0 ≤ Module.finrank ℂ W0 * D 0 ^ 24 := by
+            simpa only [mul_one] using Nat.mul_le_mul_left (Module.finrank ℂ W0) hp24
+          exact (hdim.trans_eq (Nat.mul_comm _ _)).trans (Nat.mul_le_mul_right (D i ^ 2) hstep)
+        exact htailOfViable _ _ _ (uniform_bandwidth_dyadic_nu_and_final i).2.2 hdim' hVinner
       have hraw := Entropy.probabilityEntropy_le_of_logarithmic_rank_tail_bounds
-        m (Module.finrank ℂ W0) g Keff D hm hr0 hg hg1 hKeff hD hlogD probability hp hsum htail
+        m (Module.finrank ℂ W0) g Keff D hm hr0 hg hg1 hKeff
+        (fun i ↦ (hcounts i).1) (fun i ↦ (hcounts i).2.2) probability hp hsum htail
       have hactual := (Submodule.actualRegionSplit_marginal_and_entropy
         (n := fun _ : Fin L ↦ q) J ψ).2
-      have hEnt : ManyBody.regionEntropy ψ J ≤
-          Real.log (Module.finrank ℂ W0 : ℝ) +
-            14872 * cA * ((A + 1) * vm ^ 3 / g + etaLD * vm) + 54 * Real.log 2 := by
-        rw [← hactual, hentropy]
-        have hcancel : 676 * Keff * um ^ 3 =
-            14872 * cA * ((A + 1) * vm ^ 3 / g + etaLD * vm) := by
-          dsimp only [Keff]
-          rw [mul_assoc, div_mul_cancel₀ _ (pow_ne_zero 3 humpos.ne')]
-          ring
-        linarith only [hraw, hcancel]
-      have hvmle : vm ≤ 102 * u := by
-        dsimp only [vm, um, u]; linarith only [hlogmup, hlogq, hlogg, hlogeta]
-      have hvmnn : 0 ≤ vm := by dsimp only [vm, um]; linarith only [hlogm, hlogg, hlogeta]
-      have hvmterm : (A + 1) * vm ^ 3 / g + etaLD * vm ≤
-          (A + 1) * 102 ^ 3 * (u ^ 3 / g + etaLD * u) := by
-        have hcube : vm ^ 3 ≤ (102 * u) ^ 3 := pow_le_pow_left₀ hvmnn hvmle 3
-        have h1 : (A + 1) * vm ^ 3 / g ≤ (A + 1) * 102 ^ 3 * (u ^ 3 / g) := by
-          have hm1 := div_le_div_of_nonneg_right
-            (mul_le_mul_of_nonneg_left hcube (by linarith only [hA100] : 0 ≤ A + 1)) hg.le
-          have hrew : (A + 1) * (102 * u) ^ 3 / g = (A + 1) * 102 ^ 3 * (u ^ 3 / g) := by ring
-          linarith only [hm1, hrew]
-        have h2 : etaLD * vm ≤ (A + 1) * 102 ^ 3 * (etaLD * u) := by
-          have hmul := mul_le_mul_of_nonneg_left hvmle hLD.le
-          have hfac : (102 : ℝ) ≤ (A + 1) * 102 ^ 3 := by nlinarith only [hA100]
-          have hmul2 := mul_le_mul_of_nonneg_right hfac (mul_nonneg hLD.le (zero_le_one.trans hu1))
-          linarith only [hmul, hmul2]
-        linarith only [h1, h2]
-      have h54 : 54 * Real.log 2 ≤ 54 * (u ^ 3 / g + etaLD * u) := by
-        have h1 : 1 ≤ u ^ 3 / g := (le_div_iff₀ hg).mpr (by
-          have hu3 : 1 ≤ u ^ 3 := one_le_pow₀ hu1
-          linarith only [hu3, hg1])
-        have h2 : 0 ≤ etaLD * u := mul_nonneg hLD.le (zero_le_one.trans hu1)
-        linarith only [hlog2, h1, h2]
-      have hcapBound : ManyBody.regionEntropy ψ J ≤
-          Real.log (Module.finrank ℂ (G etaLD) : ℝ) + Kcap * (u ^ 3 / g + etaLD * u) := by
-        dsimp only [Kcap]
-        have hmul := mul_le_mul_of_nonneg_left hvmterm (by positivity : 0 ≤ 14872 * cA)
-        linarith only [hEnt, hlogW0, hmul, h54]
-      have hconv := (Real.uniform_bandwidth_capped_width_to_deficit hLD hv hveta hq2).2.2.2.2
-      have hfinal := mul_le_mul_of_nonneg_left hconv hKcap.le
-      linarith only [hcapBound, hfinal]
+      rw [← hactual, hentropy]
+      exact uniform_bandwidth_entropy_combine_capped hA100 hKc hcA hLD hv hveta hq2 hum1
+        hvmle hlogW0 hraw
     · have hzero : G (etaLD - v) = ⊥ := by
         apply Submodule.span_eq_bot.mpr
         rintro _ ⟨i, hi, rfl⟩
