@@ -2902,7 +2902,7 @@ on the local dimensions of the site-dependent tensors.  The
 per-bond-dimension generality would replace the matrix algebra by
 rectangular matrix spaces with dimensions varying around the chain, and
 with it every spanning, trace-pairing and Skolem--Noether ingredient of
-the route; it remains a follow-up.  With this, of the two items recorded
+the route; it remained a follow-up (since closed in the section below).  With this, of the two items recorded
 as open at the end of the previous section, the site-dependent form of
 Lemma~5 is formalized up to the uniform-dimension restriction, and the
 $2L+1$ strengthening for two-dimensional tensor networks (the corollary at
@@ -3016,12 +3016,67 @@ convention ($D_f>0$, recorded in
           hypothesis.
 \end{enumerate}
 
-This note remains open solely for the remaining items documented above: the
-unproven cross-bond-pushing step of the $2L+1$ two-dimensional corollary
-(\path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex}), the uniform-dimension
-scope restriction on site-dependent Lemma~5, open-rectangle boundary blockings
-without periodicity, and the disconnected-graph counterexample blocking the
-unrestricted connectivity-free reading of
+\section*{Closure of the uniform-dimension restriction on site-dependent Lemma 5}
+
+The uniform physical- and bond-dimension scope restriction on the site-dependent
+overlapping-window route (Lemma~5 and the closed-chain Theorem
+\path{thm:1d_normal_alt} at $n \ge 2L+1$ of Ref.~\cite{Molnar2018NormalPEPS})
+is now closed across two modules under
+\path{TNLean/PEPS/FundamentalTheorem/Cycle/}, requiring only the standing
+positivity convention $D_A(k), D_B(k) > 0$ and deriving $D_A(k) = D_B(k)$
+unconditionally:
+
+\begin{enumerate}
+    \item \path{TNLean/PEPS/FundamentalTheorem/Cycle/VaryingChainOverlapWindow.lean}
+          (blueprint \path{def:varying_chain_arc_window_injective},
+          \path{lem:varying_isWindowInjective_arc_span},
+          \path{lem:varying_exists_bondOperator_of_intertwine_span_rect},
+          \path{lem:varying_overlapWindow_exists_bondOperator}):
+          introduces varying-dimension periodic chains \leanid{VaryingChainTensor}
+          with site-dependent physical dimensions $d_k$ and bond dimensions
+          $D_k$, arc products \leanid{VaryingChainTensor.arcEval}, full-cycle
+          products \leanid{VaryingChainTensor.cycleEval}, state coefficients
+          \leanid{VaryingChainTensor.coeff}, and window injectivity
+          \leanid{VaryingChainTensor.IsWindowInjective}. Induction on
+          $m \ge L$ via rectangular trace nondegeneracy proves
+          \leanid{VaryingChainTensor.IsWindowInjective.arc_span} and
+          \leanid{VaryingChainTensor.IsWindowInjective.cycleEval_span}. For
+          spanning rectangular families $W_1, W_2$ with positive outer
+          dimensions, \leanid{VaryingChainTensor.exists_bondOperator_of_intertwine_span_rect}
+          extracts the unique square bond operator $X$ from
+          $F(a)W_2(b)=W_1(a)G(b)$ by expanding the matrix units $E_{\beta,0}$
+          in $W_2$; combined with complement-arc spanning at length
+          $n-L-1 \ge L$, this yields the varying-dimension form of Lemma~5,
+          \leanid{VaryingChainTensor.overlapWindow_exists_bondOperator}.
+    \item \path{TNLean/PEPS/FundamentalTheorem/Cycle/VaryingChainOverlapCapstone.lean}
+          (blueprint \path{lem:varying_exists_insertionAlgEquiv_and_bondDim_eq},
+          \path{thm:fundamentalTheorem_varyingNormalMPSChain_of_overlap}):
+          constructs rectangular arc transfers
+          \leanid{VaryingChainTensor.exists_arcTransport} and unital
+          $\mathbb{C}$-algebra isomorphisms
+          $\varphi_k : M_{D_A(k)}(\mathbb{C}) \xrightarrow{\sim} M_{D_B(k)}(\mathbb{C})$
+          at every bond $k$ (\leanid{VaryingChainTensor.exists_insertionAlgEquiv}),
+          deriving unconditional bond-dimension equality $D_A(k)=D_B(k)$ from
+          vector-space dimension comparison
+          (\leanid{VaryingChainTensor.bondDim_eq_of_sameState} via
+          \leanid{Matrix.matrixAlgEquiv_fin_eq}). Reindexing along
+          $D_A(k)=D_B(k)$, applying Skolem--Noether
+          (\leanid{Matrix.skolemNoether_matrix}) at each bond, extracting
+          window covariance via rectangular intertwining and scalar commutant
+          (\leanid{Matrix.isScalar_of_commute_span_eq_top}), stripping single
+          sites to $B_k^i = \mu_k Z_k A_k^i Z_{k+1}^{-1}$, proving
+          $\prod_k \mu_k = 1$, and absorbing all $\mu_k$ proves the
+          varying-dimension capstone
+          \leanid{TNLean.PEPS.fundamentalTheorem_varyingNormalMPSChain_of_overlap},
+          together with its uniform-dimension specialization
+          \leanid{TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_varying}.
+\end{enumerate}
+
+This note remains open solely for the three remaining items documented above:
+the unproven cross-bond-pushing step of the $2L+1$ two-dimensional corollary
+(\path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex}), open-rectangle boundary
+blockings without periodicity, and the disconnected-graph counterexample
+blocking the unrestricted connectivity-free reading of
 \path{thm:fundamentalTheorem_normalPEPS}
 (\path{docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex}).
 

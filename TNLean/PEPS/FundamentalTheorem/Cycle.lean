@@ -17,3 +17,5 @@ import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSConstantDescription
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSOverlapCapstone
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleShiftBondUniformity
+import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapCapstone
+import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapWindow
