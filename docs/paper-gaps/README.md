@@ -1121,9 +1121,16 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   explicit non-unitarizable `ℤ₂` witness) — and unconditional varying-bond phase
   classification (`FusionSingleBlockCoproduct.lean`,
   `FusionHaarCointegral.lean`, `FusionSingleBlockOcneanuRigidity.lean`,
-  `FusionUnconditionalPhaseClassification.lean`), alongside the remaining
-  multi-block Ocneanu rigidity, non-scalar Gram sufficiency, and
-  beyond-exact-MPS path frontier.
+  `FusionUnconditionalPhaseClassification.lean`), as well as multi-block
+  ($s \ge 1$) coupled-pentagon realization, extended module-endomorphism
+  coproduct, automatic-NIM-eigenvector Haar cointegral, coboundary-rescaled
+  unitary gauge upgrade, local Ocneanu rigidity, relative orbit clopenness, and
+  regauged-subsequence/continuous path gauge invariance on the multi-block Haar
+  locus (`MultiBlockCoupledPentagon.lean`, `FusionMultiBlockCoproduct.lean`,
+  `FusionMultiBlockHaarCointegral.lean`, `FusionMultiBlockOcneanuRigidity.lean`),
+  alongside the remaining off-Haar multi-block / multi-block varying-bond
+  pointwise exact-MPS path, non-scalar Gram sufficiency, and beyond-exact-MPS
+  path frontier.
 - `glm23_mixed_path_parent_commutation.tex` (scope restriction, open) records
   that Section 5 takes the canonical parent along the mixed path without
   showing that it commutes with the common operators, gives an explicit

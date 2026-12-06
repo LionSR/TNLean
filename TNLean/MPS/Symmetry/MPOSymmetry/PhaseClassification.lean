@@ -16,6 +16,9 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHopfAntipode
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHopfCointegral
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHopfDualCointegral
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionLocalOcneanuRigidity
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoproduct
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockOcneanuRigidity
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseClassification
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseInvariance
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSequenceStability
@@ -26,5 +29,6 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionUnconditionalPh
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOPointwisePhaseClassification
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseCapstone
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.RepS3LocalOcneanuRigidity
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon

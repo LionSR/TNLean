@@ -7,7 +7,7 @@
 \input{./command}
 \title{Matrix Product Operator Symmetric States:\newline Formalized Layers and Remaining Scope}
 \author{}
-\date{2026-12-06}
+\date{2026-12-07}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -847,6 +847,36 @@ restrictions completely):
           explicit $\mathbb{Z}_2$ witness ($m=1$, $L^{10}=2$, $L^{ab}=1$
           otherwise) shows that non-unitarizable coupled-pentagon solutions do
           exist and strictly require this Hopf-cointegral argument.
+    \item \textbf{Multi-block ($s\ge 1$) coupled pentagon, Haar cointegral, and
+          local Ocneanu rigidity:} for arbitrary fusion multiplicities
+          $N^c_{ab}\in\mathbb{N}$, arbitrary fusion $F$-symbols $F$, and
+          arbitrary multi-block NIM-representation multiplicities
+          $M_{a,x}^y\in\mathbb{N}$ ($x,y\in\{0,\dots,s-1\}$), exact biorthogonal
+          multi-block actions on positive-bond normal state blocks with a
+          simultaneous product-algebra word span (in particular, one-site
+          injective pairwise gauge-phase-inequivalent blocks) realize points of
+          the multi-block coupled-pentagon locus $\mathcal P(F,M)$. Lifting to
+          the extended module-endomorphism algebra
+          $\widetilde{\mathcal A}_M=\prod_{f,x}\operatorname{End}(\bigoplus_z\mathbb{C}^{M_{f,x}^z})$
+          handles the intermediate-block off-diagonal couplings ($z\ne z'$) of
+          the linearized $2$-cocycle, while the canonical vector
+          $v_t=\sum_{c,x}d_c M_{c,x}^t>0$ (for positive fusion-ring weights
+          $d_c>0$ with $\sum_c N^c_{ab}d_c=d_a d_b$ and $\sum_b M_{b,x}^y>0$)
+          furnishes an automatic positive eigenvector of every action matrix
+          $M_a$ without assuming indecomposability or transpose duality. A
+          six-step Kadison--Schwarz argument proves the multi-block Haar
+          cointegral for every unitary and unitarizable solution, establishes
+          $\mathrm{GL}$-invariance and relative closedness of the Haar locus
+          $\mathcal P_{\mathrm{Haar}}(F,M)\subseteq\mathcal P(F,M)$, and
+          upgrades general $\mathrm{GL}$-gauge equivalence between unitary
+          solutions to unitary gauge equivalence by coboundary rescaling
+          $U_{a,x,y}=(\sqrt{r_x}/\sqrt{r_y})G_{a,x,y}$. Linearizing yields a
+          four-line contracting homotopy
+          $\ker dP_L=\operatorname{im} d\Phi_L$, so the strict inverse function
+          theorem proves multi-block local Ocneanu rigidity, relative
+          clopenness of every Haar gauge orbit inside $\mathcal P(F,M)$, and
+          endpoint general and unitary gauge invariance along regauged-subsequence
+          and continuous paths starting in $\mathcal P_{\mathrm{Haar}}(F,M)$.
 \end{enumerate}%
 \footnote{
     \leanid{MPSTensor.MPOSymmetry.FusionFSymbols},
@@ -938,10 +968,40 @@ restrictions completely):
     \leanid{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing},
     \leanid{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_isFusionRing},
     and \leanid{MPSTensor.MPOSymmetry.exists_nonUnitarizable_hasHaarCointegral_z2},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionHopfCointegral}.}
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionHopfCointegral};
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockCoupledPentagon},
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockCoupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockLSymbolGaugeEquiv},
+    \leanid{MPSTensor.MPOSymmetry.UnitaryMultiBlockLSymbolGaugeEquiv},
+    \leanid{MPSTensor.MPOSymmetry.LocallyRigidMultiBlockLSymbols},
+    and \leanid{MPSTensor.MPOSymmetry.actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_isNormal_mpo},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockCoupledPentagon};
+    \leanid{MPSTensor.MPOSymmetry.multiBlockExtCoprod},
+    \leanid{MPSTensor.MPOSymmetry.multiBlockExtCoprod_coassoc},
+    and \leanid{MPSTensor.MPOSymmetry.multiBlockExtCoprod_counit_left},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockCoproduct};
+    \leanid{MPSTensor.MPOSymmetry.IsUnitaryMultiBlockLSymbol},
+    \leanid{MPSTensor.MPOSymmetry.IsUnitarizableMultiBlockLSymbol},
+    \leanid{MPSTensor.MPOSymmetry.HasMultiBlockHaarCointegral},
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockHaarCoupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_of_isUnitary},
+    \leanid{MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_of_isUnitarizable},
+    \leanid{MPSTensor.MPOSymmetry.closure_multiBlockHaarCoupledPentagonLocus_inter_coupledPentagon},
+    \leanid{MPSTensor.MPOSymmetry.unitaryMultiBlockLSymbolGaugeEquiv_iff_multiBlockLSymbolGaugeEquiv_of_isUnitary},
+    and \leanid{MPSTensor.MPOSymmetry.unitaryActionLMatrixGaugeEquiv_iff_actionLMatrixGaugeEquiv_of_isUnitary},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockHaarCointegral};
+    \leanid{MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv},
+    \leanid{MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_haarCoupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_haar},
+    \leanid{MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path},
+    \leanid{MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path},
+    and \leanid{MPSTensor.MPOSymmetry.unitaryActionLMatrixGaugeEquiv_endpoints_of_continuous_path_of_isUnitary},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockOcneanuRigidity}.}
 The unrestricted source-faithful symmetric path for non-scalar physical Gram
-matrices, multi-block Ocneanu rigidity, and beyond-MPS gapped Hamiltonian
-necessity (dropping pointwise bounded-bond exact-MPS ground lines) remain open.
+matrices, off-Haar multi-block local Ocneanu rigidity and multi-block
+varying-bond pointwise exact-MPS ground paths, and beyond-MPS gapped
+Hamiltonian necessity (dropping pointwise bounded-bond exact-MPS ground lines)
+remain open.
 
 For the block-injective construction for degenerate ground spaces
 (lines 1695 onwards), the exact action and fusion of the common operators,
@@ -995,19 +1055,24 @@ and arbitrary single-block multiplicities on the Haar coupled-pentagon locus,
 and unconditionally across the entire coupled-pentagon locus of every fusion
 ring without Haar-cointegral or unitarizability hypotheses (via Hopf antipode
 construction, Weyl unitarian unimodularity, and Larson--Radford trace
-collapse), together with bidirectional fixed-$F$ classification for arbitrary
-fusion rings with $m_a>0$ and scoped block-injective phase classification
-provide the formalized core of Sections~2--5. Keep the already proved scalar
-group and fusion-ring results as separate reusable inputs.
+collapse), together with multi-block ($s\ge 1$) coupled-pentagon realization,
+extended module-endomorphism coproduct, Haar cointegral, automatic unitary
+gauge upgrade, local Ocneanu rigidity, orbit clopenness, and continuous/subsequence
+path gauge invariance on the multi-block Haar locus, bidirectional fixed-$F$
+classification for arbitrary fusion rings with $m_a>0$, and scoped
+block-injective phase classification provide the formalized core of
+Sections~2--5. Keep the already proved scalar group and fusion-ring results as
+separate reusable inputs.
 
 The remaining open obligations concern non-scalar physical Gram obstructions to
 mixed-path adjoint closure and weak-Hopf realization
 (\path{docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex},
 \path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}),
-multi-block Ocneanu rigidity, beyond-MPS gapped Hamiltonian necessity without
-pointwise bounded-bond exact-MPS ground lines, and remaining exact examples and
-completeness claims in Section~6. Each retains its own source hypotheses and
-correction notes.
+off-Haar multi-block local Ocneanu rigidity and multi-block varying-bond
+pointwise exact-MPS ground paths, beyond-MPS gapped Hamiltonian necessity
+without pointwise bounded-bond exact-MPS ground lines, and remaining exact
+examples and completeness claims in Section~6. Each retains its own source
+hypotheses and correction notes.
 
 \bibliographystyle{alpha}
 \bibliography{references}

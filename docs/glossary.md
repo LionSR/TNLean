@@ -3750,14 +3750,83 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isUnitary`,
   `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isUnitarizable`,
   `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isFusionRing_pos_unitarizable`,
+  `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_haarCoupledPentagonLocus`,
-  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_isFusionRing_pos_unitarizable`,
+  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_coupledPentagonLocus_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixGaugeEquiv`,
   `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixGaugeEquiv`,
   and `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_scalarGram_of_isFusionRing`.
-- **Caveat:** non-unitarizable non-Haar solutions of the coupled pentagon,
-  non-scalar endpoint physical Gram matrices in sufficiency, and paths leaving
-  the exact-MPS ground class remain open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+- **Caveat:** on any fusion ring, `hasHaarCointegral_of_isFusionRing` proves
+  `HasHaarCointegral` unconditionally for every invertible single-block
+  coupled-pentagon solution (even non-unitarizable ones); non-scalar endpoint
+  physical Gram matrices in sufficiency and paths leaving the exact-MPS ground
+  class remain open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+
+### `IsInvertibleMultiBlockLSymbol`, `MultiBlockCoupledPentagon`, `MultiBlockLSymbolGaugeEquiv`, `UnitaryMultiBlockLSymbolGaugeEquiv`, `LocallyRigidMultiBlockLSymbols`, `IsUnitaryMultiBlockLSymbol`, `IsUnitarizableMultiBlockLSymbol`, and `HasMultiBlockHaarCointegral`
+
+- **Declarations:**
+  `MPSTensor.MPOSymmetry.IsInvertibleMultiBlockLSymbol`,
+  `MPSTensor.MPOSymmetry.MultiBlockCoupledPentagon`,
+  `MPSTensor.MPOSymmetry.MultiBlockLSymbolGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.UnitaryMultiBlockLSymbolGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.LocallyRigidMultiBlockLSymbols`,
+  `MPSTensor.MPOSymmetry.IsUnitaryMultiBlockLSymbol`,
+  `MPSTensor.MPOSymmetry.IsUnitarizableMultiBlockLSymbol`, and
+  `MPSTensor.MPOSymmetry.HasMultiBlockHaarCointegral` (with companion locus sets
+  `MPSTensor.MPOSymmetry.MultiBlockCoupledPentagonLocus` and
+  `MPSTensor.MPOSymmetry.MultiBlockHaarCoupledPentagonLocus`).
+- **Defined in:**
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockCoupledPentagon.lean`
+  and `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockHaarCointegral.lean`.
+- **Meaning:**
+  - `IsInvertibleMultiBlockLSymbol L` asserts that for every `(a, b, x, y)`, the
+    multi-block action `L`-matrix block `L a b x y` admits a two-sided matrix
+    inverse between the sequential-action and fusion-then-action multiplicity
+    spaces.
+  - `MultiBlockCoupledPentagon F L` asserts the multi-block ($s \ge 1$) GLM23
+    coupled pentagon coherence identity linking sequential `L`-symbols to the
+    fusion `F`-symbols `F : FusionFSymbols Nf` across all intermediate blocks
+    `z, w : Fin s`; `MultiBlockCoupledPentagonLocus F M` is the locus of
+    invertible solutions.
+  - `MultiBlockLSymbolGaugeEquiv L₀ L₁` (resp.
+    `UnitaryMultiBlockLSymbolGaugeEquiv L₀ L₁`) asserts that `L₀ = G · L₁` for
+    an invertible (resp. unitary) multi-block multiplicity gauge family
+    `G : ∀ a x y, Matrix (Fin (M a x y)) (Fin (M a x y)) ℂ`.
+  - `LocallyRigidMultiBlockLSymbols S` asserts that `S` is `GL`-gauge invariant
+    and every `L ∈ S` has an open neighbourhood `U` whose intersection with `S`
+    lies inside the `GL`-orbit of `L`.
+  - `IsUnitaryMultiBlockLSymbol L` asserts that every block `L a b x y` is
+    unitary, and `IsUnitarizableMultiBlockLSymbol L` asserts that `L` is
+    `GL`-gauge equivalent to a unitary multi-block `L`-symbol.
+  - `HasMultiBlockHaarCointegral Nf M d L` asserts that `L` admits a two-sided
+    inverse `K` whose extended module-endomorphism coproduct
+    `multiBlockExtCoprod` satisfies the right-partial-trace Haar cointegral
+    identity `P_R(Δ̃_{L,K}(X)) = ι(τ_*(X) • 1)` for every `X` in the extended
+    algebra `MultiBlockExtAlg M`; `MultiBlockHaarCoupledPentagonLocus F M d`
+    carves out the Haar coupled-pentagon locus.
+- **Source:** GLM23, arXiv:2203.12563v3, Sections 3 and 5 (`#11240`, `#8050`);
+  blueprint Section `sec:mpo_cap_multi_block_ocneanu_rigidity`.
+- **Sanctioned bridges:**
+  `MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.unitaryMultiBlockLSymbolGaugeEquiv_iff_unitaryActionLMatrixGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_isNormal_mpo`,
+  `MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_of_isUnitary`,
+  `MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_of_isUnitarizable`,
+  `MPSTensor.MPOSymmetry.unitaryMultiBlockLSymbolGaugeEquiv_iff_multiBlockLSymbolGaugeEquiv_of_isUnitary`,
+  `MPSTensor.MPOSymmetry.unitaryActionLMatrixGaugeEquiv_iff_actionLMatrixGaugeEquiv_of_isUnitary`,
+  `MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_haarCoupledPentagonLocus`,
+  `MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_haar`,
+  `MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path`,
+  `MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path`, and
+  `MPSTensor.MPOSymmetry.unitaryActionLMatrixGaugeEquiv_endpoints_of_continuous_path_of_isUnitary`.
+- **Caveat:** establishes multi-block local Ocneanu rigidity, relative orbit
+  clopenness inside the full coupled-pentagon locus, automatic unitary gauge
+  upgrade, and path gauge invariance on the multi-block Haar locus (covering all
+  unitary and unitarizable multi-block `L`-symbols on arbitrary fusion rings
+  without assuming indecomposability or transpose duality); non-Haar multi-block
+  solutions and varying-bond multi-block pointwise exact-MPS ground paths remain
+  open (`#11240`, `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
 ## Exact circuits with initialized auxiliaries
 
