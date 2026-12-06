@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFP
 
 /-!
@@ -826,23 +827,16 @@ theorem exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
       IsRowTransferFixedPoint A 2 (MPOTensor.mpo (localBoundaryMPOTensor A) 2) ∧
       (∀ N : ℕ, N ≠ 2 →
         ¬ IsRowTransferFixedPoint A N (MPOTensor.mpo (localBoundaryMPOTensor A) N)) := by
-  let c : ℝ := (Real.sqrt 2)⁻¹
-  let cC : ℂ := (c : ℂ)
-  have hc_sq_real : c * c = (1 / 2 : ℝ) := by
-    dsimp [c]; rw [← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2), one_div]
-  have hc_sq : cC * cC = (1 / 2 : ℂ) := by
-    simpa [cC, Complex.ofReal_mul] using congrArg ((↑) : ℝ → ℂ) hc_sq_real
   let A : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 1 → ℂ :=
-    fun l r u b _ ↦ if l = r ∧ u = b then cC else 0
+    fun l r u b _ ↦ if l = r ∧ u = b then Complex.invSqrtTwo else 0
   let U : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ := 1
   let V : Matrix (Fin 1 × Fin 1) (Fin 1) ℂ := Matrix.of fun _ _ ↦ 1
-  let B : Matrix (Fin 2) (Fin 2) ℂ := cC • (1 : Matrix (Fin 2) (Fin 2) ℂ)
+  let B : Matrix (Fin 2) (Fin 2) ℂ := Complex.invSqrtTwo • (1 : Matrix (Fin 2) (Fin 2) ℂ)
   have hswap : IsAxisSwapInvariantPEPS A := fun l r u b _ ↦ by simp [A, and_comm]
   have hB_tr : (B * Bᴴ).trace = 1 := by
-    simp only [B, cC, Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Complex.star_def,
-      Complex.conj_ofReal, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul,
-      show (c : ℂ) * (c : ℂ) = 1 / 2 from hc_sq, Matrix.trace_smul, Matrix.trace_one,
-      Fintype.card_fin, smul_eq_mul]; norm_num
+    simp only [B, Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Complex.star_invSqrtTwo,
+      Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul, Complex.invSqrtTwo_mul_self,
+      Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]; norm_num
   have hblock : ∀ (l r u₁ u₂ b₁ b₂ : Fin 2) (s₁ s₂ : Fin 1),
       ∑ u'₁, ∑ u'₂, ∑ b'₁, ∑ b'₂, ∑ m,
           U (u₁, u₂) (u'₁, u'₂) * A l m u'₁ b'₁ s₁ * A m r u'₂ b'₂ s₂ *
@@ -870,13 +864,15 @@ theorem exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
         (2 : ℂ) ^ (2 - (N : ℤ)) • MPOTensor.mpo (localBoundaryMPOTensor A) N := by
     rw [hswap.rowTransferOperator_mpo_localBoundaryMPOTensor_eq_smul hRFP N]
     congr 1
-    have htr : (B ^ N).trace = ((2 * c ^ N : ℝ) : ℂ) := by
-      rw [show B ^ N = (cC ^ N) • (1 : Matrix (Fin 2) (Fin 2) ℂ) by dsimp [B]; rw [smul_pow,
-        one_pow], Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
-      dsimp [cC]; push_cast; ring
+    have htr : (B ^ N).trace = 2 * Complex.invSqrtTwo ^ N := by
+      rw [show B ^ N = (Complex.invSqrtTwo ^ N) • (1 : Matrix (Fin 2) (Fin 2) ℂ) by
+          dsimp [B]; rw [smul_pow, one_pow],
+        Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
+      push_cast; ring
     have hns : Complex.normSq ((B ^ N).trace) = (4 : ℝ) * (1 / 2 : ℝ) ^ N := by
-      rw [htr, Complex.normSq_ofReal,
-        show (2 * c ^ N) * (2 * c ^ N) = 4 * (c * c) ^ N by rw [mul_pow]; ring, hc_sq_real]
+      rw [htr, map_mul, map_pow, Complex.normSq_eq_norm_sq Complex.invSqrtTwo,
+        Complex.norm_invSqrtTwo_sq]
+      norm_num
     rw [hns, zpow_sub₀ (by norm_num : (2 : ℂ) ≠ 0), zpow_natCast]
     push_cast; rw [div_eq_mul_inv, one_mul, inv_pow, ← div_eq_mul_inv]; norm_num
   have hE0 : localBoundaryMPOTensor A (0, 0) =
@@ -889,7 +885,7 @@ theorem exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
       Fin.default_eq_zero, Finset.sum_singleton, Fin.sum_univ_two, A, and_true,
       show (0 : Fin 2) ≠ 1 by decide, and_false, ↓reduceIte]
     by_cases h1 : l = r <;> by_cases h2 : l' = r' <;>
-      simp [h1, h2, cC, Complex.conj_ofReal, show (c : ℂ) * (c : ℂ) = 1 / 2 from hc_sq]
+      simp [h1, h2, Complex.invSqrtTwo_mul_self, one_div]
   have hmpo_ne (N : ℕ) : MPOTensor.mpo (localBoundaryMPOTensor A) N ≠ 0 := by
     intro h0
     have hdiag := congrFun (congrFun h0 (fun _ ↦ 0)) (fun _ ↦ 0)
