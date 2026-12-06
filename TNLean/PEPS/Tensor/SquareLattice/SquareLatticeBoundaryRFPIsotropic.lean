@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Analysis.Projection.PosSemidefSupport
 import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFP
 
@@ -126,16 +127,6 @@ private theorem trace_pow_conj_unitary {n : Type*} [Fintype n] [DecidableEq n]
     (U M : Matrix n n ℂ) (hU : Uᴴ * U = 1) (N : ℕ) :
     ((U * M * Uᴴ) ^ N).trace = (M ^ N).trace := by
   rw [matrix_pow_conj_unitary U M hU N, Matrix.trace_mul_cycle, hU, Matrix.one_mul]
-
-private theorem sum_comm_2_2 {α₁ α₂ β₁ β₂ M : Type*}
-    [Fintype α₁] [Fintype α₂] [Fintype β₁] [Fintype β₂] [AddCommMonoid M]
-    (f : α₁ → α₂ → β₁ → β₂ → M) :
-    (∑ a₁, ∑ a₂, ∑ b₁, ∑ b₂, f a₁ a₂ b₁ b₂) =
-      ∑ b₁, ∑ b₂, ∑ a₁, ∑ a₂, f a₁ a₂ b₁ b₂ := by
-  rw [← Fintype.sum_prod_type' (f := fun a₁ a₂ ↦ ∑ b₁, ∑ b₂, f a₁ a₂ b₁ b₂)]
-  simp_rw [← Fintype.sum_prod_type' (f := fun b₁ b₂ ↦ f _ _ b₁ b₂)]
-  rw [Finset.sum_comm, Fintype.sum_prod_type]
-  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ Fintype.sum_prod_type _
 
 private theorem sum_kronecker_right {ι m n : Type*} [Fintype ι]
     (P : ι → Matrix m m ℂ) (Q : Matrix n n ℂ) : (∑ i, P i) ⊗ₖ Q = ∑ i, P i ⊗ₖ Q := by
@@ -486,7 +477,8 @@ theorem IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP
     simp only [horizMatrix, vertMatrix, Matrix.of_apply, Matrix.sum_apply, Matrix.smul_apply,
       smul_eq_mul, Matrix.mul_apply]
     rw [hswap.axisSwap l r u b s]; simp_rw [Finset.sum_mul, Finset.mul_sum]
-    rw [sum_comm_2_2 fun l' r' u' b' ↦ Q l l' * A u' b' l' r' s * Qᴴ r' r * Qᴴ u u' * Q b' b]
+    rw [Fintype.sum_last_two_first_four
+      fun l' r' u' b' ↦ Q l l' * A u' b' l' r' s * Qᴴ r' r * Qᴴ u u' * Q b' b]
     refine Finset.sum_congr rfl fun u' _ ↦ Finset.sum_congr rfl fun b' _ ↦ ?_
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
@@ -497,7 +489,7 @@ theorem IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP
     simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.sum_apply,
       Matrix.kroneckerMap_apply, vertMatrix, Matrix.of_apply, Matrix.smul_apply, smul_eq_mul]
     rw [← hRFP.blocking u' b' a₁ a₂ c₁ c₂ s₁ s₂]; simp only [Finset.sum_mul, Finset.mul_sum]
-    rw [sum_comm_2_2 fun a'₁ a'₂ c'₁ c'₂ ↦ ∑ m', U (a₁, a₂) (a'₁, a'₂) *
+    rw [Fintype.sum_last_two_first_four fun a'₁ a'₂ c'₁ c'₂ ↦ ∑ m', U (a₁, a₂) (a'₁, a'₂) *
       A u' m' a'₁ c'₁ s₁ * A m' b' a'₂ c'₂ s₂ * Uᴴ (c'₁, c'₂) (c₁, c₂)]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
@@ -578,7 +570,7 @@ theorem IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP
   simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.sum_apply, Matrix.kroneckerMap_apply,
     horizMatrix, Matrix.of_apply, Matrix.smul_apply, smul_eq_mul] at hentry
   rw [← hentry]; simp only [Finset.sum_mul, Finset.mul_sum]
-  rw [sum_comm_2_2 fun l'₁ l'₂ r'₁ r'₂ ↦ ∑ m, W (l₁, l₂) (l'₁, l'₂) *
+  rw [Fintype.sum_last_two_first_four fun l'₁ l'₂ r'₁ r'₂ ↦ ∑ m, W (l₁, l₂) (l'₁, l'₂) *
     A l'₁ r'₁ u m s₁ * A l'₂ r'₂ m b s₂ * Wᴴ (r'₁, r'₂) (r₁, r₂)]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
     Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
