@@ -7,6 +7,7 @@ import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
 import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRealization
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
 
 /-!
 # Polar-to-original ambient nonunital weak-Hopf realization for multi-block `jointMixedMPO`
@@ -50,170 +51,6 @@ open MPOTensor.PhysicalSectorFactorization (changePhysicalBasis)
 noncomputable section
 
 namespace MPSTensor.MPOSymmetry
-
-section PolarLiftHelpers
-
-private theorem polar_starProjection_map_piKronecker_isometry {d m : ℕ}
-    (E : Matrix (Fin m) (Fin d) ℂ) (hE : Eᴴ * E = 1) (N : ℕ)
-    (S : Submodule ℂ (EuclideanSpace ℂ (Cfg d N))) :
-    (S.map (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ E))).starProjection =
-      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ E)).toContinuousLinearMap.comp
-        (S.starProjection.comp
-          (Matrix.toEuclideanLin
-            (Matrix.piKronecker fun _ : Fin N ↦ E)).adjoint.toContinuousLinearMap) := by
-  let T := Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ E)
-  have hT : T.adjoint ∘ₗ T = LinearMap.id := by
-    simpa only [T, ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint,
-      Matrix.toEuclideanLin, Matrix.toLpLin_mul_same, Matrix.toLpLin_one] using
-      congrArg Matrix.toEuclideanLin (show (Matrix.piKronecker fun _ : Fin N ↦ E)ᴴ *
-        Matrix.piKronecker (fun _ : Fin N ↦ E) = 1 from Matrix.IsIsometry.piKronecker fun _ ↦ hE)
-  have hinner (x y : EuclideanSpace ℂ (Cfg d N)) : inner ℂ (T x) (T y) = inner ℂ x y := by
-    rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply, hT, LinearMap.id_apply]
-  let I := T.isometryOfInner hinner
-  have hproj := I.starProjection_map_eq_comp_adjoint S
-  apply ContinuousLinearMap.ext
-  intro x
-  simpa only [T, I, LinearMap.isometryOfInner_toLinearMap, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.coe_coe, LinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap'] using
-    LinearMap.congr_fun hproj x
-
-private theorem polar_changePhysicalBasis_ne_tensor_of_lt
-    {H : Type*} [Ring H] [Algebra ℂ H] [Coalgebra ℂ H] [StarRing H] [StarModule ℂ H]
-    {d_act d_enl D : ℕ} (J : Matrix (Fin d_enl) (Fin d_act) ℂ) (hJ : Jᴴ * J = 1)
-    (hlt : d_act < d_enl) (T : MPOTensor d_act D) (W : WeakHopfRepresentation H d_enl D) :
-    changePhysicalBasis J T ≠ W.tensor := by
-  have hProj : J * Jᴴ ≠ 1 := by
-    intro hP
-    have htr : Matrix.trace (J * Jᴴ) = Matrix.trace (Jᴴ * J) := Matrix.trace_mul_comm J Jᴴ
-    rw [hP, hJ] at htr
-    have hcard : (d_enl : ℂ) = (d_act : ℂ) := by simpa [Matrix.trace] using htr
-    have heq : d_enl = d_act := Nat.cast_injective hcard
-    omega
-  intro he
-  let P : Matrix (Fin d_enl) (Fin d_enl) ℂ := 1 - J * Jᴴ
-  have hPne : P ≠ 0 := sub_ne_zero.mpr (Ne.symm hProj)
-  have ⟨p₀, q₀, hpq⟩ : ∃ p₀ q₀, P p₀ q₀ ≠ 0 := by
-    by_contra hall; push Not at hall
-    exact hPne (Matrix.ext hall)
-  let v : Fin d_enl → ℂ := fun p ↦ P p q₀
-  have hJv : Jᴴ *ᵥ v = 0 := by
-    ext a
-    have hJP : Jᴴ * P = 0 := by
-      simp only [P, Matrix.mul_sub, Matrix.mul_one, ← Matrix.mul_assoc, hJ, Matrix.one_mul,
-        sub_self]
-    simpa only [v, Matrix.mulVec, dotProduct, Matrix.mul_apply, Matrix.zero_apply,
-      Pi.zero_apply] using congrFun (congrFun hJP a) q₀
-  have hsum_zero : ∑ q : Fin d_enl, v q • changePhysicalBasis J T (p₀, q) = 0 := by
-    ext β α
-    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply,
-      changePhysicalBasis]
-    have hmv : ((J * MPOTensor.physicalSlice T β α * Jᴴ) *ᵥ v) p₀ = 0 := by
-      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hJv, Matrix.mulVec_zero,
-        Matrix.mulVec_zero, Pi.zero_apply]
-    simpa only [Matrix.mulVec, dotProduct, mul_comm] using hmv
-  have hvirt :
-      W.virt (∑ q : Fin d_enl, v q • MPOTensor.dualCoefficient W.phys.toLinearMap p₀ q) =
-        W.virt 0 := by
-    rw [map_sum, map_zero]
-    simp_rw [map_smul]
-    have hterm : ∀ q : Fin d_enl,
-        W.virt (MPOTensor.dualCoefficient W.phys.toLinearMap p₀ q) = W.tensor (p₀, q) :=
-      fun _ ↦ rfl
-    simp_rw [hterm, ← he]
-    exact hsum_zero
-  have hcoeff :
-      ∑ q : Fin d_enl, v q • MPOTensor.dualCoefficient W.phys.toLinearMap p₀ q = 0 :=
-    W.virt_injective hvirt
-  let ev : WithConv (H →ₗ[ℂ] ℂ) →ₗ[ℂ] ℂ :=
-    { toFun := fun f ↦ f.ofConv (1 : H)
-      map_add' := fun _ _ ↦ rfl
-      map_smul' := fun _ _ ↦ rfl }
-  have heval := congrArg ev hcoeff
-  rw [map_sum, map_zero] at heval
-  simp_rw [map_smul, smul_eq_mul] at heval
-  have hev_dc (q : Fin d_enl) :
-      ev (MPOTensor.dualCoefficient W.phys.toLinearMap p₀ q) = W.phys 1 p₀ q := rfl
-  simp_rw [hev_dc, map_one, Matrix.one_apply, mul_ite, mul_one, mul_zero] at heval
-  rw [Finset.sum_eq_single p₀ (fun _ _ h ↦ by simp [Ne.symm h])
-    (fun hm ↦ (hm (Finset.mem_univ _)).elim)] at heval
-  exact hpq (by simpa [v] using heval)
-
-private theorem polar_mpo_changePhysicalBasis {d m χ : ℕ}
-    (E : Matrix (Fin m) (Fin d) ℂ) (T : MPOTensor d χ) (N : ℕ) :
-    mpo (changePhysicalBasis E T) N =
-      singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ E) (mpo T N) := by
-  simpa only [MPOTensor.mpoWithBoundary_one] using
-    (by simp only [MPOTensor.mpoWithBoundary_eq_physCloseN,
-      MPOTensor.singleKrausMap_piKronecker_physCloseN] :
-      mpoWithBoundary (changePhysicalBasis E T) 1 N =
-        singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ E) (mpoWithBoundary T 1 N))
-
-private theorem polar_commute_hamiltonian_isometricInteractionExtension_mpo {d m χ N : ℕ}
-    (E : Matrix (Fin m) (Fin d) ℂ) (hE : Eᴴ * E = 1)
-    {A : ChainOperator d 2} (hA : A.PosSemidef) (T : MPOTensor d χ) (hN : 2 ≤ N)
-    (hcomm : haveI : NeZero N := ⟨by omega⟩;
-      Commute (translationInvariant N A).hamiltonian (mpo T N)) :
-    haveI : NeZero N := ⟨by omega⟩;
-    Commute (translationInvariant N (isometricInteractionExtension E A)).hamiltonian
-      (mpo (changePhysicalBasis E T) N) := by
-  have : NeZero N := ⟨by omega⟩
-  set EN := Matrix.piKronecker fun _ : Fin N ↦ E
-  have hHact_herm : (translationInvariant N A).hamiltonian.IsHermitian :=
-    (posSemidef_hamiltonian_translationInvariant hA).isHermitian
-  have hHenl_herm :
-      (translationInvariant N (isometricInteractionExtension E A)).hamiltonian.IsHermitian :=
-    (posSemidef_hamiltonian_translationInvariant
-      (isometricInteractionExtension_posSemidef E hE hA)).isHermitian
-  have hint :
-      (translationInvariant N (isometricInteractionExtension E A)).hamiltonian * EN =
-        EN * (translationInvariant N A).hamiltonian :=
-    hamiltonian_translationInvariant_isometricInteractionExtension_intertwiner
-      E hE A hA.isHermitian hN
-  have hintAdj : ENᴴ * (translationInvariant N (isometricInteractionExtension E A)).hamiltonian =
-      (translationInvariant N A).hamiltonian * ENᴴ := by
-    have h := congrArg Matrix.conjTranspose hint
-    simpa only [Matrix.conjTranspose_mul, hHenl_herm.eq, hHact_herm.eq] using h
-  rw [polar_mpo_changePhysicalBasis, Commute, SemiconjBy]
-  simp only [singleKrausMap_apply]
-  calc (translationInvariant N (isometricInteractionExtension E A)).hamiltonian *
-          (EN * mpo T N * ENᴴ)
-      = ((translationInvariant N (isometricInteractionExtension E A)).hamiltonian * EN) *
-          mpo T N * ENᴴ := by simp only [Matrix.mul_assoc]
-    _ = EN * ((translationInvariant N A).hamiltonian * mpo T N) * ENᴴ := by
-          rw [hint]; simp only [Matrix.mul_assoc]
-    _ = EN * (mpo T N * (translationInvariant N A).hamiltonian) * ENᴴ := by rw [hcomm.eq]
-    _ = EN * mpo T N * ((translationInvariant N A).hamiltonian * ENᴴ) := by
-          simp only [Matrix.mul_assoc]
-    _ = (EN * mpo T N * ENᴴ) *
-          (translationInvariant N (isometricInteractionExtension E A)).hamiltonian := by
-          rw [← hintAdj]; simp only [Matrix.mul_assoc]
-
-private theorem polar_blockPeriodicMpvMapES_rotatePhysical {s d m : ℕ} {D : Fin s → ℕ}
-    (E : Matrix (Fin m) (Fin d) ℂ) (B : ∀ x : Fin s, MPSTensor d (D x)) (N : ℕ)
-    (c : EuclideanSpace ℂ (Fin s)) :
-    blockPeriodicMpvMapES (fun x ↦ rotatePhysical E (B x)) N c =
-      Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ E)
-        (blockPeriodicMpvMapES B N c) := by
-  have hsum (F : ∀ x : Fin s, MPSTensor m (D x)) :
-      blockPeriodicMpvMapES F N c =
-        ∑ x : Fin s, c x • (WithLp.toLp 2 (mpv (N := N) (F x)) : EuclideanSpace ℂ (Cfg m N)) := by
-    apply PiLp.ext; intro σ; simp [blockPeriodicMpvMapES_apply]
-  have hsumB :
-      blockPeriodicMpvMapES B N c =
-        ∑ x : Fin s, c x • (WithLp.toLp 2 (mpv (N := N) (B x)) : EuclideanSpace ℂ (Cfg d N)) := by
-    apply PiLp.ext; intro σ; simp [blockPeriodicMpvMapES_apply]
-  rw [hsum, hsumB, map_sum]
-  refine Finset.sum_congr rfl fun x _ ↦ ?_
-  rw [map_smul, toEuclideanLin_piKronecker_mpv_rotatePhysical]
-
-private theorem polar_toNonunital_averageMatrix_eq {H : Type*} [Ring H] [Algebra ℂ H]
-    [Coalgebra ℂ H] [StarRing H] [StarModule ℂ H] {d' D' : ℕ}
-    (W : WeakHopfRepresentation H d' D') (n : ℕ) (P : ChainOperator d' n) :
-    W.toNonunital.averageMatrix n P = W.averageMatrix n P := by
-  let 𝓡 := Coalgebra.Repr.arbitrary ℂ W.integral
-  rw [W.toNonunital.averageMatrix_eq_sum 𝓡, W.averageMatrix_eq_sum 𝓡]; rfl
-
-end PolarLiftHelpers
 
 section JointPolarEnlargedInclusion
 
@@ -419,7 +256,7 @@ theorem isometricInteractionExtension_jointPolarEnlargedInclusion_parentInteract
   apply LinearMap.ext
   intro x
   have hproj := congrArg (fun f ↦ f x)
-    (polar_starProjection_map_piKronecker_isometry J hJ 2
+    (starProjection_map_piKronecker_isometry J hJ 2
       (blockInsertedBoundaryMap
         (jointMixedEndpointBase (jointPolarPosTensor A₀) (jointPolarPosTensor A₁)) W 2).range)
   simpa only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.comp_apply,
@@ -666,7 +503,7 @@ theorem JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_tensor_ne_unital
     rw [jointMixedPhysicalDim_eq, jointMixedPhysicalDim_eq]; omega
   rw [JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep,
     D.weakHopfRepresentation.isometricLift_tensor]
-  exact polar_changePhysicalBasis_ne_tensor_of_lt _
+  exact WeakHopfRepresentation.changePhysicalBasis_ne_tensor_of_lt _
     (jointPolarEnlargedInclusion_isometry A₀ A₁ hSpan₀ hSpan₁) hdim_lt
     D.weakHopfRepresentation.tensor W
 
@@ -716,27 +553,13 @@ theorem JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary {r : ℕ}
     funext x
     rw [hA₀, hA₁]
     exact rotatePhysical_jointPolarEnlargedInclusion_interpolation A₀ A₁ γ x
-  have hAvg (γ : ℝ) (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
-      D.weakHopfRepresentation.toNonunital.averageMatrix 2
-          (1 - jointMixedEndpointParentInteraction D.A₀ D.A₁ γ) =
-        1 - jointMixedEndpointParentInteraction D.A₀ D.A₁ γ := by
-    set A := D.weakHopfRepresentation.averageMatrix 2
-      (jointMixedEndpointParentInteraction D.A₀ D.A₁ γ)
-    set Q := D.weakHopfRepresentation.rep 2 1
-    set H := jointMixedEndpointParentInteraction D.A₀ D.A₁ γ
-    have h : A + (1 - Q) = H := D.completedParent_eq hγ
-    rw [D.weakHopfRepresentation.toNonunital.averageMatrix_sub,
-      D.weakHopfRepresentation.toNonunital.averageMatrix_one two_pos,
-      polar_toNonunital_averageMatrix_eq, WeakHopfRepresentation.toNonunital_rep]
-    change Q - A = 1 - H
-    rw [← h]; abel
   have hComp (γ : ℝ) (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
       (D.weakHopfRepresentation.isometricLift J hJ).completedParentMatrix 2
           (jointMixedEndpointParentInteraction A₀ A₁ γ) =
         jointMixedEndpointParentInteraction A₀ A₁ γ := by
     rw [← hParent γ]
     exact D.weakHopfRepresentation.isometricLift_completedParentMatrix_eq_self J hJ two_pos
-      (hAvg γ hγ)
+      (D.active_averageMatrix_support_eq hγ)
   have hKer (γ : unitInterval) (N : ℕ) (hN : 2 ≤ N) :
       haveI : NeZero N := ⟨by omega⟩;
       LinearMap.ker (Matrix.toEuclideanLin (translationInvariant N
@@ -748,27 +571,18 @@ theorem JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary {r : ℕ}
       isometricInteractionExtension_ker_eq_map_of_posSemidef J hJ
         (posSemidef_jointMixedEndpointParentInteraction D.A₀ D.A₁ γ) hN,
       ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction D.A₀ D.A₁
-        D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁ γ hN, ← hInterp γ]
-    have hcomp :
-        (blockPeriodicMpvMapES
-            (fun x ↦ rotatePhysical J (jointMixedEndpointInterpolation D.A₀ D.A₁ γ x))
-            N).toLinearMap =
-          (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ J)).comp
-            (blockPeriodicMpvMapES (jointMixedEndpointInterpolation D.A₀ D.A₁ γ) N).toLinearMap :=
-      LinearMap.ext fun c ↦ polar_blockPeriodicMpvMapES_rotatePhysical J _ N c
-    change (LinearMap.range (blockPeriodicMpvMapES _ N).toLinearMap).map _ =
-      LinearMap.range (blockPeriodicMpvMapES _ N).toLinearMap
-    rw [hcomp, LinearMap.range_comp]
+        D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁ γ hN, ← hInterp γ,
+      range_blockPeriodicMpvMapES_rotatePhysical]
   refine ⟨hComp, fun γ hγ N hN ↦ ?_, fun γ hγ a N hN ↦ ?_, hKer, ?_⟩
   · have : NeZero N := ⟨by omega⟩
     rw [hComp γ hγ, ← hParent γ, D.weakHopfRepresentation.isometricLift_tensor J hJ]
-    exact polar_commute_hamiltonian_isometricInteractionExtension_mpo J hJ
+    exact commute_hamiltonian_isometricInteractionExtension_mpo_changePhysicalBasis J hJ
       (posSemidef_jointMixedEndpointParentInteraction D.A₀ D.A₁ γ) _ hN
       (by simpa only [D.completedParent_eq hγ] using
         D.hamiltonian_completedParent_commute_total hγ hN)
   · have : NeZero N := ⟨by omega⟩
     rw [hComp γ hγ, ← hParent γ]
-    exact polar_commute_hamiltonian_isometricInteractionExtension_mpo J hJ
+    exact commute_hamiltonian_isometricInteractionExtension_mpo_changePhysicalBasis J hJ
       (posSemidef_jointMixedEndpointParentInteraction D.A₀ D.A₁ γ) _ hN
       (by simpa only [D.completedParent_eq hγ] using
         D.hamiltonian_completedParent_commute_label hγ hN a)
