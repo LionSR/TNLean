@@ -2031,19 +2031,20 @@ $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ remains open.
         thm:pvbs_multi_periodic_vacuum_unique}
     Let $n\in\mathbb N$, let $\eta$ be an admissible exchange phase matrix, and
     let $\vec q\in\mathbb C^n$ satisfy $q_i\ne0$ and $|q_i|\ne1$ for all
-    $i\in\{1,\ldots,n\}$. Set $C_0(\vec q):=2+D(\vec q)$ and
-    $\delta(\vec q):=(32C_0(\vec q))^{-1}\in(0,1]$. Then there exists
+    $i\in\{1,\ldots,n\}$. Then there exist $\delta\in(0,1]$ and
     $N_0\ge\max(2,n+1)$ such that for every $N\ge N_0$ and every nonempty
     subset $S\subseteq\{1,\ldots,n\}$,
     \begin{align}
         \operatorname{Re}\braket{\Psi_N(S)}{h_{N-1,0}\Psi_N(S)}
-         & \ge\delta(\vec q)\,Z_N(S).
+         & \ge\delta\,Z_N(S).
         \label{eq:pvbs_multi_closing_bond_lb}
     \end{align}
 \end{lemma}
 \begin{proof}
     \leanok
-    Because $r(\vec q)<1$, choose $N_0\ge\max(2,n+1)$ so that for all
+    Set $C_0(\vec q):=2+D(\vec q)$ and
+    $\delta:=(32C_0(\vec q))^{-1}\in(0,1]$. Because $r(\vec q)<1$, choose
+    $N_0\ge\max(2,n+1)$ so that for all
     $N\ge N_0$, both $r(\vec q)^N\le\tfrac12$ and
     $nB(\vec q)r(\vec q)^{2(N-1)}\le(4C_0(\vec q))^{-1}$. Since $h_{N-1,0}$ is
     an orthogonal projection,
@@ -2095,7 +2096,7 @@ $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ remains open.
     \end{itemize}
     Applying (\ref{eq:pvbs_multi_closing_pointwise}) to the surviving good
     configurations in either case gives
-    $\tfrac{1}{16}\cdot\frac{1}{2C_0(\vec q)}Z_N(S)=\delta(\vec q)Z_N(S)$.
+    $\tfrac{1}{16}\cdot\frac{1}{2C_0(\vec q)}Z_N(S)=\delta\,Z_N(S)$.
 \end{proof}
 
 \begin{theorem}[General multi-species periodic uniform spectral gap and phase-diagram dichotomy]
