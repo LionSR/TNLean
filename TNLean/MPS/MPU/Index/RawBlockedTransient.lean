@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.MPU.Index.IdentityIndex
 import TNLean.MPS.MPU.Index.RepresentativeIndex
 import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
@@ -463,13 +464,7 @@ private noncomputable def qubitShiftCanonicalFormII : IsMPUCanonicalFormII qubit
     rw [hflat, MPSTensor.transferMap_smul, hTraw]
     simp only [map_inv₀, Complex.conj_ofReal, smul_smul, ρ]
     have hinv : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = ((1 / 2 : ℝ) : ℂ) := by
-      have hsq : (Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ) = 2 := by
-        exact_mod_cast Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)
-      have hne : (Real.sqrt 2 : ℂ) ≠ 0 := by
-        exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
-      push_cast
-      field_simp [hne]
-      linear_combination -hsq
+      simpa [one_div] using Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two
     rw [hinv, mul_comm]
   have hE : transferMatrix (Kraus.transferMap (normalizedFlattening qubitShift)) ^ 1 =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin 2) (Fin 2) ℂ).vec := by
