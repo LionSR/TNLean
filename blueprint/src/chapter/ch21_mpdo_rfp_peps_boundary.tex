@@ -180,15 +180,18 @@ $D_{\mathrm v}$.
     \end{align}
     In particular, whenever $C^2=C$ and $\tr(C)=1$, the boundary operator
     $\rho^{(N)}(E_A)$ is an exact fixed point of $\mathbb{E}_A^{(N)}$ for
-    every $N\geq 1$. This is a conditional result: the radial blocking
-    relation~(\ref{eq:peps_radial_blocking}) and the trace-one idempotence of
-    $C$ are separate hypotheses not implied by
-    Definition~\ref{def:peps_rfp_relation}
+    every $N\geq 1$. The radial blocking
+    relation~(\ref{eq:peps_radial_blocking}) does not follow from
+    Definition~\ref{def:peps_rfp_relation} alone
     (Theorem~\ref{thm:peps_horizontal_blocking_not_row_transfer_fixed_point}),
-    and deriving the boundary fixed-point identification of
-    \cite[lines~709--724]{Cirac2016MPDO_arXiv} from bulk PEPS
-    renormalization hypotheses without imposing radial blocking separately
-    remains open \cite{gap:cpsv16_peps_boundary_rfp_specification}.
+    but is derived without external radial hypotheses under axis-swap or
+    unitary-intertwined axis-swap symmetry
+    (Lemma~\ref{lem:peps_isotropic_radial_blocking}), where exact fixed-point
+    invariance for all $N\geq 1$ is completely characterized by
+    phase-idempotence of $B$
+    (Theorem~\ref{thm:peps_isotropic_row_transfer_dichotomy} and
+    Theorem~\ref{thm:peps_isotropic_double_line_counterexample})
+    \cite{gap:cpsv16_peps_boundary_rfp_specification}.
 \end{lemma}
 
 \begin{proof}
@@ -503,4 +506,295 @@ $D_{\mathrm v}$.
     $c\in\C$, comparing the $(0,0)$ and $(1,1)$ entries gives $9/16=(3/4)c$
     and $1/16=(1/4)c$, whence $9/16=3/16$, a contradiction. Setting $c=1$
     rules out $\mathbb{E}_A^{(1)}(\rho^{(1)}(E_A))=\rho^{(1)}(E_A)$.
+\end{proof}
+
+\begin{lemma}[Unit-Frobenius-norm idempotents and unit-modulus trace powers]
+    \label{lem:peps_unit_frobenius_idempotent_rigidity}
+    \lean{TNLean.PEPS.isHermitian_and_trace_eq_one_of_isIdempotent_of_trace_mul_conjTranspose_eq_one,
+        TNLean.PEPS.normSq_trace_pow_eq_one_of_phase_idempotent_of_trace_mul_conjTranspose_eq_one,
+        TNLean.PEPS.exists_phase_rankOne_orthogonalProjection_of_normSq_trace_pow_eq_one,
+        TNLean.PEPS.forall_normSq_trace_pow_eq_one_iff_phase_idempotent}
+    \leanok
+    Let $B\in\MN{D}$ satisfy $\tr(BB^\dagger)=1$.
+    \begin{enumerate}
+        \item If $B^2=B$, then $B^\dagger=B$, $\tr(B)=1$, and
+              $\lvert\tr(B^N)\rvert^2=1$ for every $N>0$.
+        \item If $B=\zeta P$ for some $\zeta\in\C$ with $\lvert\zeta\rvert=1$
+              and an idempotent $P\in\MN{D}$ ($P^2=P$), then
+              $\lvert\tr(B^N)\rvert^2=1$ for every $N>0$.
+        \item Conversely, if
+              $\lvert\tr(B^2)\rvert^2=\lvert\tr(B^3)\rvert^2=1$, then there
+              exist $\zeta\in\C$ with $\lvert\zeta\rvert=1$ and a rank-one
+              orthogonal projection $P\in\MN{D}$ ($P^\dagger=P$, $P^2=P$,
+              $\tr(P)=1$) such that $B=\zeta P$.
+        \item Consequently, $\lvert\tr(B^N)\rvert^2=1$ for every $N>0$ if and
+              only if $B=\zeta P$ for a unit scalar $\zeta$ and an idempotent
+              $P$ \cite{gap:cpsv16_peps_boundary_rfp_specification}.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    For~(1), let $P$ be the orthogonal support projection of $BB^\dagger$, so
+    $P^\dagger=P$, $P^2=P$, $\tr(P)=\rank(BB^\dagger)$, $PB=B$, and
+    $P=(BB^\dagger)W$ for some $W\in\MN{D}$. Using $B^2=B$ gives
+    $BP=B(BB^\dagger W)=(BB^\dagger)W=P$. Setting $R=PB(\Id-P)$ yields
+    $B=P+R$ with $RP^\dagger=0$ and $PR^\dagger=0$, hence
+    $BB^\dagger=P+RR^\dagger$. Taking real parts of the trace gives
+    $1=\rank(BB^\dagger)+\re\tr(RR^\dagger)$ with $\re\tr(RR^\dagger)\geq 0$.
+    If $\rank(BB^\dagger)=0$, then $\tr(PP^\dagger)=\tr(P)=0$ forces $P=0$
+    and $B=PB=0$, contradicting $\tr(BB^\dagger)=1$. Hence
+    $\rank(BB^\dagger)=1$ and $\re\tr(RR^\dagger)=0$, which forces $R=0$ and
+    $B=P$. Thus $B^\dagger=B$, $\tr(B)=1$, and $B^N=B$ for all $N>0$.
+
+    For~(2), $\lvert\zeta\rvert=1$ implies
+    $\tr(PP^\dagger)=\tr(BB^\dagger)=1$, so~(1) yields
+    $\lvert\tr(P^N)\rvert^2=1$ and
+    $\lvert\tr(B^N)\rvert^2=\lvert\zeta\rvert^{2N}\lvert\tr(P^N)\rvert^2=1$.
+
+    For~(3), put $c=\tr(B^2)$ (so $\lvert c\rvert^2=1$) and
+    $M=B-cB^\dagger$. Expanding
+    $\tr(MM^\dagger)=\tr(BB^\dagger)-\bar c\tr(B^2)-c\tr((B^\dagger)^2)
+        +\lvert c\rvert^2\tr(B^\dagger B)=1-1-1+1=0$ forces $B=cB^\dagger$.
+    Choose $\zeta\in\C$ with $\lvert\zeta\rvert=1$ and $\zeta^2=c$ (taking
+    $\zeta=i$ when $c=-1$ and $\zeta=(c+1)/\lvert c+1\rvert$ otherwise), and
+    set $H=\bar\zeta B$. Then $H^\dagger=H$, $B=\zeta H$,
+    $\tr(H^2)=\tr(BB^\dagger)=1$, and
+    $\lvert\tr(H^3)\rvert^2=\lvert\tr(B^3)\rvert^2=1$. Diagonalizing
+    $H=U\diag(\lambda)U^\dagger$ gives $\sum_j\lambda_j^2=1$ and
+    $\lvert\sum_j\lambda_j^3\rvert=1$. Each eigenvalue satisfies
+    $\lvert\lambda_j\rvert\leq 1$, so $\lvert\lambda_j\rvert^3\leq\lambda_j^2$
+    and
+    $1=\lvert\sum_j\lambda_j^3\rvert\leq\sum_j\lvert\lambda_j\rvert^3
+        \leq\sum_j\lambda_j^2=1$,
+    forcing $\sum_j(\lambda_j^2-\lvert\lambda_j\rvert^3)=0$ and hence
+    $\lvert\lambda_j\rvert\in\{0,1\}$ for every $j$. Because
+    $\sum_j\lambda_j^2=1$, a unique index $j_0$ has
+    $\lvert\lambda_{j_0}\rvert=1$ while $\lambda_j=0$ for $j\neq j_0$. Setting
+    $\zeta'=\lambda_{j_0}\zeta$ and
+    $P=\lambda_{j_0}H=U\diag(\delta_{\cdot,j_0})U^\dagger$ gives
+    $\lvert\zeta'\rvert=1$, $P^\dagger=P$, $P^2=P$, $\tr(P)=1$, and
+    $B=\zeta' P$.
+
+    Part~(4) follows immediately from~(2) and~(3) applied at $N=2,3$.
+\end{proof}
+
+\begin{definition}[Axis-swap and unitary-intertwined axis-swap symmetry]
+    \label{def:peps_axis_swap_symmetry}
+    \lean{TNLean.PEPS.IsAxisSwapInvariantPEPS,
+        TNLean.PEPS.IsUnitaryAxisSwapPEPS}
+    \leanok
+    Let $A^s_{l,r,u,b}$ be a homogeneous square-lattice PEPS tensor with
+    equal horizontal and vertical bond dimensions $D_{\mathrm h}=D_{\mathrm v}=D$
+    and physical dimension $d$.
+    \begin{enumerate}
+        \item The tensor $A$ is \emph{axis-swap invariant} if
+              $A^s_{u,b,l,r}=A^s_{l,r,u,b}$ for all $0\leq l,r,u,b<D$ and
+              $0\leq s<d$.
+        \item Given $Q\in\MN{D}$, the tensor $A$ has
+              \emph{unitary-intertwined axis-swap symmetry} with $Q$ if
+              $Q^\dagger Q=\Id$ and
+              \begin{align}
+                  A^s_{l,r,u,b}
+                   & =\sum_{l',r',u',b'=0}^{D-1}
+                  Q_{l,l'}A^s_{u',b',l',r'}(Q^\dagger)_{r',r}
+                  (Q^\dagger)_{u,u'}Q_{b',b}
+                  \label{eq:peps_unitary_axis_swap}
+              \end{align}
+              for all $0\leq l,r,u,b<D$ and $0\leq s<d$
+              \cite{gap:cpsv16_peps_boundary_rfp_specification}.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Derived radial blocking and eigenvalue law under axis-swap symmetry]
+    \label{lem:peps_isotropic_radial_blocking}
+    \lean{TNLean.PEPS.IsAxisSwapInvariantPEPS.isUnitaryAxisSwapPEPS,
+        TNLean.PEPS.IsAxisSwapInvariantPEPS.radialBlocking_of_isPEPSBoundaryRFP,
+        TNLean.PEPS.IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP,
+        TNLean.PEPS.IsAxisSwapInvariantPEPS.rowTransferOperator_mpo_localBoundaryMPOTensor_eq_smul,
+        TNLean.PEPS.IsUnitaryAxisSwapPEPS.rowTransferOperator_mpo_localBoundaryMPOTensor_eq_smul}
+    \leanok
+    \uses{def:peps_axis_swap_symmetry,def:peps_rfp_relation,def:peps_transfer_fixed_point,def:peps_local_boundary_tensor,def:mpo_family}
+    Suppose $A^s_{l,r,u,b}$ has bond dimension $D$ on both axes and satisfies
+    Definition~\ref{def:peps_rfp_relation} with $(U,V,B)$.
+    \begin{enumerate}
+        \item If $A$ is axis-swap invariant, then $A$ satisfies
+              unitary-intertwined axis-swap symmetry with $Q=\Id$ and obeys
+              the radial blocking relation~(\ref{eq:peps_radial_blocking})
+              with $(W,\widetilde{V},C)=(U,V,B)$ directly.
+        \item If $A$ satisfies unitary-intertwined axis-swap symmetry with
+              unitary $Q\in\MN{D}$, then
+              $W=(Q\otimes Q)U(Q^\dagger\otimes Q^\dagger)$ satisfies
+              $W^\dagger W=\Id$ and $A$ obeys the radial blocking
+              relation~(\ref{eq:peps_radial_blocking}) with $(W,V,C)$, where
+              $C=QBQ^\dagger$.
+        \item Under either symmetry, for every $N\in\N$,
+              \begin{align}
+                  \mathbb{E}_A^{(N)}\bigl(\rho^{(N)}(E_A)\bigr)
+                   & =\lvert\tr(B^N)\rvert^2\,\rho^{(N)}(E_A).
+                  \label{eq:peps_isotropic_eigenvalue_law}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:peps_axis_swap_symmetry,def:peps_rfp_relation,lem:peps_row_transfer_local_boundary_fixed_point}
+    For~(1), setting $Q=\Id$ in~(\ref{eq:peps_unitary_axis_swap}) collapses
+    the four sums to $A^s_{u,b,l,r}=A^s_{l,r,u,b}$, and swapping the horizontal
+    and vertical pairs in~(\ref{eq:peps_horizontal_blocking}) yields
+    (\ref{eq:peps_radial_blocking}) with $(W,\widetilde{V},C)=(U,V,B)$.
+
+    For~(2), define the horizontal and vertical matrix slices
+    $(M_{u,b}^s)_{l,r}=A^s_{l,r,u,b}$ and $(N_{l,r}^s)_{u,b}=A^s_{l,r,u,b}$.
+    Equation~(\ref{eq:peps_unitary_axis_swap}) reads
+    $M_{u,b}^s=\sum_{u',b'}(Q^\dagger)_{u,u'}Q_{b',b}\,Q N_{u',b'}^s Q^\dagger$.
+    Summing $M_{u,m}^{s_1}\otimes M_{m,b}^{s_2}$ over $m$ and contracting
+    $\sum_m Q_{m',m}(Q^\dagger)_{m,m''}=\delta_{m',m''}$ yields
+    $(Q\otimes Q)\bigl(\sum_{u',b'}(Q^\dagger)_{u,u'}Q_{b',b}
+        \sum_{m'}N_{u',m'}^{s_1}\otimes N_{m',b'}^{s_2}\bigr)
+        (Q^\dagger\otimes Q^\dagger)$. Conjugating by the unitary
+    $W=(Q\otimes Q)U(Q^\dagger\otimes Q^\dagger)$ cancels
+    $(Q^\dagger\otimes Q^\dagger)(Q\otimes Q)=\Id$, applies
+    (\ref{eq:peps_horizontal_blocking}) in the matrix form
+    $U(\sum_{m'}N_{u',m'}^{s_1}\otimes N_{m',b'}^{s_2})U^\dagger
+        =(\sum_s V_{(s_1,s_2),s}N_{u',b'}^s)\otimes B$, and conjugates back by
+    $Q\otimes Q$ to give
+    $(\sum_s V_{(s_1,s_2),s}M_{u,b}^s)\otimes(QBQ^\dagger)$. Reading off the
+    $((l_1,l_2),(r_1,r_2))$ entry gives~(\ref{eq:peps_radial_blocking}) with
+    $C=QBQ^\dagger$.
+
+    For~(3), apply Lemma~\ref{lem:peps_row_transfer_local_boundary_fixed_point}
+    with the derived radial blocking data and use
+    $\tr((QBQ^\dagger)^N)=\tr(QB^NQ^\dagger)=\tr(B^N)$ to obtain
+    (\ref{eq:peps_isotropic_eigenvalue_law}).
+\end{proof}
+
+\begin{theorem}[Isotropic PEPS row-transfer fixed points and exact dichotomy]
+    \label{thm:peps_isotropic_row_transfer_dichotomy}
+    \lean{TNLean.PEPS.IsUnitaryAxisSwapPEPS.isRowTransferFixedPoint_of_phase_idempotent,
+        TNLean.PEPS.IsAxisSwapInvariantPEPS.isRowTransferFixedPoint_of_phase_idempotent,
+        TNLean.PEPS.IsAxisSwapInvariantPEPS.isRowTransferFixedPoint_of_isIdempotent,
+        TNLean.PEPS.IsUnitaryAxisSwapPEPS.isRowTransferFixedPoint_iff_phase_idempotent,
+        TNLean.PEPS.IsAxisSwapInvariantPEPS.isRowTransferFixedPoint_iff_phase_idempotent}
+    \leanok
+    \uses{def:peps_axis_swap_symmetry,def:peps_rfp_relation,def:peps_transfer_fixed_point,def:peps_local_boundary_tensor,def:mpo_family,def:is_rfp_via_ts}
+    Suppose $A^s_{l,r,u,b}$ has bond dimension $D$ on both axes, satisfies
+    unitary-intertwined axis-swap symmetry
+    (Definition~\ref{def:peps_axis_swap_symmetry}, in particular axis-swap
+    invariance), and satisfies Definition~\ref{def:peps_rfp_relation} with
+    $(U,V,B)$.
+    \begin{enumerate}
+        \item If $B$ is phase-idempotent ($B=\zeta P$ with
+              $\lvert\zeta\rvert=1$ and $P^2=P$, in particular if $B^2=B$),
+              then $\rho^{(N)}(E_A)$ is an exact row-transfer fixed point of
+              $\mathbb{E}_A^{(N)}$ for every $N>0$ and $E_A$ satisfies
+              Definition~\ref{def:is_rfp_via_ts}.
+        \item Assuming $\rho^{(2)}(E_A)\neq 0$ and $\rho^{(3)}(E_A)\neq 0$,
+              the boundary operator $\rho^{(N)}(E_A)$ is an exact row-transfer
+              fixed point of $\mathbb{E}_A^{(N)}$ for every $N>0$ if and only
+              if there exist $\zeta\in\C$ with $\lvert\zeta\rvert=1$ and a
+              rank-one orthogonal projection $P\in\MN{D}$ ($P^\dagger=P$,
+              $P^2=P$, $\tr(P)=1$) such that $B=\zeta P$
+              \cite{gap:cpsv16_peps_boundary_rfp_specification}.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:peps_unit_frobenius_idempotent_rigidity,lem:peps_isotropic_radial_blocking,thm:peps_rfp_implies_boundary_rfp}
+    For~(1), Lemma~\ref{lem:peps_unit_frobenius_idempotent_rigidity}(2) gives
+    $\lvert\tr(B^N)\rvert^2=1$ for every $N>0$ from $\tr(BB^\dagger)=1$ and
+    phase-idempotence. Substituting into
+    (\ref{eq:peps_isotropic_eigenvalue_law}) of
+    Lemma~\ref{lem:peps_isotropic_radial_blocking} shows
+    $\mathbb{E}_A^{(N)}(\rho^{(N)}(E_A))=\rho^{(N)}(E_A)$, while
+    Lemma~\ref{thm:peps_rfp_implies_boundary_rfp} gives
+    Definition~\ref{def:is_rfp_via_ts}. The idempotent case takes $\zeta=1$.
+
+    For~(2), sufficiency is~(1). Conversely, if
+    $\mathbb{E}_A^{(N)}(\rho^{(N)}(E_A))=\rho^{(N)}(E_A)$ for every $N>0$,
+    comparing with~(\ref{eq:peps_isotropic_eigenvalue_law}) yields
+    $(\lvert\tr(B^N)\rvert^2-1)\rho^{(N)}(E_A)=0$, so nonvanishing at
+    $N=2,3$ forces $\lvert\tr(B^2)\rvert^2=\lvert\tr(B^3)\rvert^2=1$.
+    Lemma~\ref{lem:peps_unit_frobenius_idempotent_rigidity}(3) then produces
+    $\zeta$ and the rank-one orthogonal projection $P$ with $B=\zeta P$.
+\end{proof}
+
+\begin{lemma}[Positive isotropic witness from the two-dimensional $\Z_2$ vertex PEPS]
+    \label{lem:peps_isotropic_toric_code_witness}
+    \lean{TNLean.PEPS.exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint}
+    \leanok
+    \uses{def:peps_axis_swap_symmetry,def:peps_rfp_relation,def:peps_transfer_fixed_point,def:peps_local_boundary_tensor,def:mpo_family,def:is_rfp_via_ts}
+    There exist an axis-swap invariant PEPS tensor $A$ with $d=1$ and $D=2$,
+    unitary $U\in\MN{4}$, isometry $V\colon\C\to\C\otimes\C$, and idempotent
+    insert $B\in\MN{2}$ ($B^2=B$) satisfying
+    Definition~\ref{def:peps_rfp_relation} such that for every $N>0$ the
+    boundary operator $\rho^{(N)}(E_A)$ is nonzero and satisfies
+    $\mathbb{E}_A^{(N)}(\rho^{(N)}(E_A))=\rho^{(N)}(E_A)$, and $E_A$
+    satisfies Definition~\ref{def:is_rfp_via_ts}
+    \cite{gap:cpsv16_peps_boundary_rfp_specification}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_isotropic_row_transfer_dichotomy,thm:peps_local_boundary_tensor_formula,def:peps_axis_swap_symmetry,def:peps_rfp_relation}
+    Set $d=1$, $D=2$, $A^0_{l,r,u,b}=\tfrac{1}{2}$ when
+    $l+r+u+b\equiv 0\pmod 2$ and $0$ otherwise,
+    $U_{(a_1,a_2),(a'_1,a'_2)}=\delta_{a'_1,a_1+a_2\bmod 2}\delta_{a'_2,a_2}$,
+    $V=1$, and $B_{u,b}=\tfrac{1}{2}$ for all $u,b\in\{0,1\}$. Axis-swap
+    invariance follows from commutativity of addition, $U^\dagger U=\Id$ by
+    direct check, $B^2=B$, and $\tr(BB^\dagger)=1$. Collapsing $U$ and
+    $U^\dagger$ turns the left-hand side of~(\ref{eq:peps_horizontal_blocking})
+    into $\sum_{m=0}^1 A^0_{l,m,u_1+u_2,b_1+b_2}A^0_{m,r,u_2,b_2}$, where the
+    unique index $m=l+u_1+u_2+b_1+b_2\bmod 2$ yields
+    $\tfrac{1}{2}A^0_{l,r,u_1,b_1}=A^0_{l,r,u_1,b_1}B_{u_2,b_2}$.
+    Theorem~\ref{thm:peps_isotropic_row_transfer_dichotomy}(1) therefore
+    establishes exact row-transfer fixed points for every $N>0$ and
+    Definition~\ref{def:is_rfp_via_ts}. Evaluating the $(0,0)$ slice gives
+    $((E_A)^{0,0})_{(l,l'),(r,r')}=\tfrac{1}{4}\delta_{l+l'\bmod 2,\,r+r'\bmod 2}$,
+    which obeys $((E_A)^{0,0})^2=\tfrac{1}{2}(E_A)^{0,0}$ and
+    $\tr((E_A)^{0,0})=1$; hence $(\rho^{(N)}(E_A))_{0^N,0^N}=2^{-(N-1)}\neq 0$,
+    proving $\rho^{(N)}(E_A)\neq 0$ for every $N>0$.
+\end{proof}
+
+\begin{theorem}[Sharp isotropic failure without phase-idempotence]
+    \label{thm:peps_isotropic_double_line_counterexample}
+    \lean{TNLean.PEPS.exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint}
+    \leanok
+    \uses{def:peps_axis_swap_symmetry,def:peps_rfp_relation,def:peps_transfer_fixed_point,def:peps_local_boundary_tensor,def:mpo_family,def:is_rfp_via_ts}
+    There exist an axis-swap invariant PEPS tensor $A$ with $d=1$ and $D=2$,
+    unitary $U\in\MN{4}$, isometry $V\colon\C\to\C\otimes\C$, and insert
+    $B\in\MN{2}$ satisfying Definition~\ref{def:peps_rfp_relation} (so $E_A$
+    satisfies Definition~\ref{def:is_rfp_via_ts}) such that for every $N\in\N$,
+    \begin{align}
+        \mathbb{E}_A^{(N)}\bigl(\rho^{(N)}(E_A)\bigr)
+         & =2^{2-N}\,\rho^{(N)}(E_A).
+        \label{eq:peps_isotropic_double_line_scaling}
+    \end{align}
+    Consequently, $\rho^{(2)}(E_A)$ is an exact fixed point of
+    $\mathbb{E}_A^{(2)}$, while $\rho^{(N)}(E_A)$ is not a row-transfer fixed
+    point of $\mathbb{E}_A^{(N)}$ for any $N\neq 2$
+    \cite{gap:cpsv16_peps_boundary_rfp_specification}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:peps_isotropic_radial_blocking,thm:peps_rfp_implies_boundary_rfp,thm:peps_local_boundary_tensor_formula,def:peps_axis_swap_symmetry,def:peps_rfp_relation}
+    Set $d=1$, $D=2$, $A^0_{l,r,u,b}=2^{-1/2}\delta_{l,r}\delta_{u,b}$,
+    $U=\Id$, $V=1$, and $B=2^{-1/2}\Id$. Then $A$ is axis-swap invariant,
+    $\tr(BB^\dagger)=2\cdot\tfrac{1}{2}=1$, and both sides of
+    (\ref{eq:peps_horizontal_blocking}) equal
+    $\tfrac{1}{2}\delta_{l,r}\delta_{u_1,b_1}\delta_{u_2,b_2}$, so $(A,U,V,B)$
+    satisfies Definition~\ref{def:peps_rfp_relation} and $E_A$ satisfies
+    Definition~\ref{def:is_rfp_via_ts} by
+    Lemma~\ref{thm:peps_rfp_implies_boundary_rfp}. Since
+    $\tr(B^N)=2\cdot 2^{-N/2}$,
+    Lemma~\ref{lem:peps_isotropic_radial_blocking} gives
+    $\lvert\tr(B^N)\rvert^2=4\cdot 2^{-N}=2^{2-N}$ and
+    (\ref{eq:peps_isotropic_double_line_scaling}). At $N=2$ the eigenvalue is
+    $1$. In addition, $(E_A)^{0,0}=\tfrac{1}{2}\Id_4$ gives
+    $(\rho^{(N)}(E_A))_{0^N,0^N}=4\cdot 2^{-N}\neq 0$, so
+    $\rho^{(N)}(E_A)\neq 0$; hence fixed-point equality at $N$ forces
+    $2^{2-N}=1$, so $2^N=2^2$ and $N=2$.
 \end{proof}
