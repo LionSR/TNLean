@@ -18,6 +18,12 @@ derivatives, 4-line contracting homotopy (`ker dP = range dΦ`), local orbit ope
 orbit clopenness in `MultiBlockCoupledPentagonLocus F`, regauged-subsequence / continuous-path
 invariance, and unitary endpoint gauge upgrade.
 Source: GLM23, `arXiv:2203.12563v3`, §3 (lines 517–605) & §5; ENO05, Thm. 2.28.
+
+**Scope restriction (multi-block Haar-cointegral locus):** The local rigidity, orbit
+clopenness, and path-invariance theorems in this module require membership in
+`MultiBlockHaarCoupledPentagonLocus` (covering all unitary and unitarizable multi-block
+solutions); off-Haar multi-block solutions remain open. Documented in
+`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 -/
 
 set_option relaxedAutoImplicit false

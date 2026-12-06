@@ -595,17 +595,29 @@ invariance along regauged-subsequence and continuous paths
     \end{align}
     and summing $d_c\sum_x M_{c,x}^t v_x=d_c^2 v_t$ over $c$ gives
     $\sum_{c,x}\omega(c,x,t)M_{c,x}^t=1$, proving (\ref{eq:mpo_cap_mb_eigenvector}).
-    For (\ref{eq:mpo_cap_mb_trace_invariance}), trace cyclicity of
-    $\widetilde\Delta_{L,K}(Z)_{bc,x}$ at fixed final block $z$ produces
-    $\sum_{f,\mu}N^f_{bc}\sum_l Z_{f,x;(z,l),(z,l)}$, and the weight identity
+    For (\ref{eq:mpo_cap_mb_trace_invariance}), the intermediate factor $v_t$
+    cancels pointwise,
     \begin{align}
-        \sum_{b,t}\omega(b,t,z)\omega(c,x,t)
-         & = \frac{d_c v_x}{D_{\mathcal C}^2 v_z}\sum_b d_b\sum_t M_{b,t}^z\frac{v_t}{v_t}
-        \quad\text{with}\quad
-        \sum_{b,c} d_b d_c N^f_{bc} = D_{\mathcal C} d_f
+        \omega(b,t,z)\,\omega(c,x,t)
+         & = \frac{d_b v_t}{D_{\mathcal C} v_z}\cdot\frac{d_c v_x}{D_{\mathcal C} v_t}
+        = \frac{d_b d_c v_x}{D_{\mathcal C}^2 v_z},
         \notag
     \end{align}
-    collapses $\tau_z^{(2)}(\widetilde\Delta_{L,K}(Z))$ to $\tau_z(Z)$.
+    independently of $t$. Pulling this $t$-independent factor outside the
+    $(t,j,k)$-trace sum, trace cyclicity of $\widetilde\Delta_{L,K}(Z)_{bc,x}$
+    at fixed final block $z$ evaluates the inner sum to
+    $\sum_f N^f_{bc}\sum_l Z_{f,x;(z,l),(z,l)}$. Applying
+    $\sum_{b,c} d_b d_c N^f_{bc} = \sum_b d_b^2 d_f = D_{\mathcal C} d_f$
+    (from Frobenius reciprocity $N^f_{bc}=N^c_{\bar b f}$ and
+    $\sum_c N^c_{\bar b f} d_c = d_{\bar b} d_f = d_b d_f$) then collapses
+    \begin{align}
+        \tau_z^{(2)}(\widetilde\Delta_{L,K}(Z))
+         & = \sum_{b,c,x}\frac{d_b d_c v_x}{D_{\mathcal C}^2 v_z}
+        \sum_f N^f_{bc}\sum_l Z_{f,x;(z,l),(z,l)}
+        = \sum_{f,x}\frac{d_f v_x}{D_{\mathcal C} v_z}\sum_l Z_{f,x;(z,l),(z,l)}
+        = \tau_z(Z).
+        \notag
+    \end{align}
     Faithfulness of $\Phi^{(2)}$ follows by expanding
     $(P^\dagger P)_{bc,x;(z,t,j,k),(z,t,j,k)}=\sum_{z',t',j',k'}|P_{bc,x;(z',t',j',k'),(z,t,j,k)}|^2$
     with strictly positive coefficients $v_z^2\omega(b,t,z)\omega(c,x,t)>0$.
