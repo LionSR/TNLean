@@ -13,15 +13,19 @@ import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedLSymbol
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedPhaseObstruction
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
+import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
+import TNLean.MPS.Examples.ControlledZ.ControlledZExtendedFamily
 import TNLean.MPS.Examples.ControlledZ.ControlledZGauging
 import TNLean.MPS.Examples.ControlledZ.ControlledZNotOnSiteObstruction
 import TNLean.MPS.Examples.ControlledZ.ControlledZPathObstruction
 import TNLean.MPS.Examples.ControlledZ.ControlledZPhaseSeparation
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
+import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsConversePath
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsEndpoints
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbolBridge
 import TNLean.MPS.Examples.ControlledZ.ControlledZSymmetricCircuit
+import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
 
 /-!
 # Controlled-Z matrix product unitaries

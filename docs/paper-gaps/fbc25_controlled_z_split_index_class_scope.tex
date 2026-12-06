@@ -9,7 +9,7 @@
 
 \title{The Combined Symmetry-Protected Phase of the Controlled-$Z$ Example}
 \author{}
-\date{2026-11-03, revised 2026-12-02}
+\date{2026-11-03, revised 2026-12-06}
 
 \begin{document}
 \maketitle
@@ -360,6 +360,89 @@ in either direction whenever $[\omega]\ne 0$).\footnote{Formal declarations:
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOPointwiseGroundPathClass},
     and \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZSimpsLSymbolBridge}.}
 
+The matching converse construction and full two-way phase classification within
+the pointwise-normal exact-MPS class are now formalized as well, implementing
+the physical-space embedding route of Ref.~\cite[Section~6.3]{Stephen2024SIMPS}
+and Ref.~\cite[Section~5]{GarreRubio2023MPOSym}. Two qubit matrix product
+tensors $A_1,A_2$ are defined to lie in the same combined-symmetry
+pointwise-normal exact-MPS phase when, for some blocking length $L>0$ and some
+normal $\mathbb{Z}_2\times\mathbb{Z}_2$ matrix product operator representation
+$(F,\mathrm{fd})$ on an ambient site space $\C^d$, there exist two isometric
+MPO-intertwining embeddings $E_1,E_2\in M_{d,2^L}(\C)$ of the $L$-blocked
+combined controlled-$Z$ family into $(F,\mathrm{fd})$ (preserving bond
+dimensions, intertwining tensors letterwise on the image of $E_a$, and sharing
+the left fusion reductions) together with a continuous, uniformly gapped
+$F$-symmetric nearest-neighbour interaction path admitting a pointwise normal
+bounded-bond MPS ground path ($N\ge 2$) whose endpoint unique ground lines are
+spanned by $E_1\cdot A_1^{[L]}$ and $E_2\cdot A_2^{[L]}$. Direct $L$-blocked
+paths on the qubit chain are included as the case $E_1=E_2=\Id_{2^L}$, and
+isometric MPO-intertwining embeddings preserve normality and exact $L$-symbols
+without any closed-fusion premise, so necessity still forces
+$[\omega_1]=[\omega_2]$ in $H^2(\mathbb{Z}_2\times\mathbb{Z}_2,\C^\times)$.
+
+Conversely, given any two normal realizations $A_1,A_2$ of split-index
+symmetric tensors $S_1,S_2$ with $[\omega_1]=[\omega_2]$, adjoining a
+$\ket{0}$ ancilla per qubit and applying the depth-one bond-two commuting-gate
+Toffoli matrix product unitary $T_{\mathrm{Tof}}$ on $\C^4$ disentangles the
+combined symmetry into the on-site action
+$U_{\mathrm{on}}(p,q)\ket{x,b}=(-1)^{px+qb}\ket{x,b}$ while preserving
+normality (up to bond dimension $2D$ via subspace compression). Blocking both
+disentangled normal tensors to a common injectivity length $L_0>0$ yields
+invertible virtual projective representations of $U_{\mathrm{on}}^{[L_0]}$ in
+the exact classes $[\omega_1]=[\omega_2]$. Unitary covariant preparation,
+factor-system alignment, and the common-space on-site exact-MPS converse path
+of Ref.~\cite[Section~II.F.2]{Schuch2011Phases} supply an ambient site space
+$\C^m$, a unitary on-site representation $U$ of $\mathbb{Z}_2\times\mathbb{Z}_2$,
+orthogonal covariant isometries $E_1,E_2\in M_{m,4^{L_0}}(\C)$, and a
+continuous uniformly gapped $U$-symmetric two-site interaction path $P(\gamma)$
+with exact injective MPS ground lines connecting $E_1\cdot B_1^{[L_0]}$ to
+$E_2\cdot B_2^{[L_0]}$. Extending the $L_0$-blocked boundary Toffoli edge
+operators across $\operatorname{ran}(E_1)\oplus\operatorname{ran}(E_2)$ defines
+a bond-two commuting-gate edge unitary $\widetilde{W}$ and an extended normal
+representation $\widetilde{F}$ satisfying
+$O_N(\widetilde{F}_g)=O_N(\widetilde{W})U(g)^{\otimes N}O_N(\widetilde{W})^\dagger$
+for $N\ge 2$, into which both $E_a T_{\mathrm{int}}^{(L_0)} J^{[L_0]}$ embed
+the $L_0$-blocked combined family. Three-site-blocked conjugation of
+$P(\gamma)$ by $\widetilde{W}$ preserves Hermiticity, norm bound, continuity,
+and uniform gap ($\delta/3$), carries $\widetilde{F}^{[3]}$-symmetry and
+pointwise normal bounded-bond MPS ground lines throughout $[0,1]$, and recovers
+the $3L_0$-blocked ground lines of $A_1$ and $A_2$ at the endpoints. This
+establishes the two-way classification: normal realizations $A_1,A_2$ of
+split-index symmetric tensors $S_1,S_2$ lie in the same combined-symmetry
+pointwise-normal exact-MPS phase if and only if $[\omega_1]=[\omega_2]$, and in
+particular every normal realization $A$ of a split-index symmetric tensor $S$
+lies in the trivial $\ket{0\cdots0}$ phase if and only if $[\omega]=0$, in the
+controlled-$Z$ representative phase if and only if $[\omega]\ne 0$, and in
+exactly one of the two.\footnote{Formal declarations:
+    \leanid{ControlledZGauging.EdgeMPUData},
+    \leanid{ControlledZGauging.edgeMPU},
+    \leanid{ControlledZGauging.mpo_edgeMPU_mem_unitaryGroup},
+    \leanid{ControlledZGauging.mpo_edgeMPU_conj_piKronecker},
+    \leanid{ControlledZGauging.exists_normal_actTensor_edgeMPU},
+    \leanid{ControlledZGauging.edgeConj3},
+    \leanid{ControlledZGauging.hamiltonian_edgeConj3},
+    \leanid{ControlledZGauging.toffoliMPU},
+    \leanid{ControlledZGauging.onsiteZ2SqBlock},
+    \leanid{ControlledZGauging.exists_disentangled_injective_rep},
+    \leanid{ControlledZGauging.mpo_toffoli_blockFin_mulVec},
+    \leanid{ControlledZGauging.IsMPOIntertwiningEmbedding},
+    \leanid{ControlledZGauging.extFamily},
+    \leanid{ControlledZGauging.extFusionData},
+    \leanid{ControlledZGauging.mpo_extFamily_eq_conj},
+    \leanid{ControlledZGauging.isMPOIntertwiningEmbedding_extFamily},
+    \leanid{ControlledZGauging.extFamily_isNormalRepresentation},
+    \leanid{ControlledZGauging.IsMPOIntertwiningEmbedding.exists_actionData_lSymbol_eq},
+    \leanid{ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase},
+    \leanid{ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase.H2π_eq},
+    \leanid{ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq},
+    \leanid{ControlledZGauging.simps_isSameCombinedSymmetryPointwiseMPSPhase_iff},
+    and
+    \leanid{ControlledZGauging.simps_binary_phase_classification},
+    in \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZEdgeMPU},
+    \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZToffoliDisentangling},
+    \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZExtendedFamily},
+    and \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZSimpsConversePath}.}
+
 What remains unformalized is removing the interior exact-MPS ground-state
 hypothesis altogether (treating arbitrary uniformly gapped symmetric
 Hamiltonian paths whose interior ground states need not be exact finite-bond
@@ -370,7 +453,9 @@ is now resolved both for on-site and for MPO symmetries) as well as symmetric
 unitary circuits outside the locally symmetric bounded-range class. The general
 split-index-to-$L$-symbol bridge of Ref.~\cite[Section~6.3]{Stephen2024SIMPS},
 the resulting arbitrary-SIMPS pointwise-normal bounded-bond Hamiltonian-path
-obstructions, and the locally symmetric bounded-range circuit obstructions of
+obstructions and full two-way and binary phase classification via Toffoli
+disentangling and isometric MPO-intertwining embeddings, and the locally
+symmetric bounded-range circuit obstructions of
 Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} are all proved, whereas
 unrestricted non-MPS gapped paths remain open.
 
@@ -385,9 +470,10 @@ closed-fusion realization and any arbitrary-boundary closed injective block sum
 on the qubit chain or any $L$-site blocking),
 the general split-index to $L$-symbol bridge of
 Ref.~\cite[Section~6.3]{Stephen2024SIMPS}, the pointwise-normal bounded-bond
-MPO-symmetric exact MPS ground-path invariance and blocking-invariant
-obstructions for arbitrary normal realizations of split-index symmetric states
-(with no continuous ambient tensor family and no $N=1$ hypotheses), and the
+MPO-symmetric exact MPS ground-path invariance, blocking-invariant
+obstructions, and full two-way and binary phase classification for arbitrary
+normal realizations of split-index symmetric states (with no continuous ambient
+tensor family and no $N=1$ hypotheses), and the
 locally symmetric bounded-range finite-depth circuit classification and
 obstructions of Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} are now
 formalized. The
