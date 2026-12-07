@@ -564,9 +564,10 @@ closing the one-species open-chain multi-particle gap of
 open-chain and periodic uniform spectral gaps and phase-diagram dichotomies are
 established in Subsections~\ref{sec:pvbs_multi_open_gap}
 and~\ref{sec:pvbs_multi_periodic_gap} below; Subsection~\ref{sec:pvbs_multi_open_edge_refutation}
-refutes the conjectured open-chain exact gap value for every $n\ge2$, leaving
-only the periodic-ring exact thermodynamic gap value open
-in~\cite{gap:bn12_pvbs_periodic_gap}.
+refutes the conjectured open-chain exact gap value for every $n\ge2$, while
+Subsection~\ref{sec:pvbs_multi_periodic_exact_gap} establishes the exact
+periodic-ring thermodynamic gap value for every $n\ge1$ together with its sharp
+$N=n+1$ finite-ring obstruction, completing~\cite{gap:bn12_pvbs_periodic_gap}.
 At $q=0$ the Hamiltonian is diagonal with exact gap~$1$; for $|q|>1$ the
 two-dimensional open ground spaces yield an explicit closed-form verification
 of Nachtergaele's martingale overlap condition~\cite{Nachtergaele1996Spectral};
@@ -845,8 +846,10 @@ multi-particle open-chain and periodic uniform spectral gaps, exact periodic
 vacuum uniqueness for all $N>n$, and complete phase-diagram dichotomies;
 Subsection~\ref{sec:pvbs_multi_open_edge_refutation} refutes the conjectured
 open-chain exact gap value $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ for every $n\ge2$,
-leaving only the periodic-ring exact thermodynamic gap value open
-in~\cite{gap:bn12_pvbs_periodic_gap}.
+while Subsection~\ref{sec:pvbs_multi_periodic_exact_gap} proves that the exact
+periodic-ring thermodynamic gap equals this single-particle minimum for every
+$n\ge1$ (alongside a sharp $N=n+1$ zero-vacuum obstruction for $n\ge3$),
+resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{definition}[Multi-species PVBS exchange phases, projector, and Hamiltonians]
     \label{def:pvbs_multi_model}
@@ -1885,9 +1888,10 @@ periodic spectral gap across all ring lengths $N\ge2$ whenever
 $\forall i,\,|q_i|\ne1$, and the complete periodic phase-diagram dichotomy; while
 Subsection~\ref{sec:pvbs_multi_open_edge_refutation} refutes the conjectured
 exact gap value $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ on the open chain for every
-$n\ge2$, evaluating whether the periodic-ring thermodynamic gap for $n\ge2$
-equals that single-particle minimum remains open
-in~\cite{gap:bn12_pvbs_periodic_gap}.
+$n\ge2$, Subsection~\ref{sec:pvbs_multi_periodic_exact_gap} proves that this
+conjectured value holds exactly as the periodic-ring thermodynamic spectral gap
+for every $n\ge1$ (with a sharp $N=n+1$ finite-ring obstruction for $n\ge3$),
+resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{lemma}[Periodic ring decomposition and zero-parameter elimination]
     \label{lem:pvbs_multi_periodic_zero_param}
@@ -2522,4 +2526,350 @@ approaches~$1$.
     $r=\min(\tfrac14,\varepsilon/4)$ gives both
     (\ref{eq:pvbs_multi_gap_collapse_conj}) and
     $1-\cos(\pi/(n+1))+r^2/(1+r^2)<\varepsilon$.
+\end{proof}
+
+\subsection{Exact Multi-Species Periodic-Ring Thermodynamic Spectral Gap and Sharp \texorpdfstring{$N=n+1$}{N = n + 1} Obstruction}
+\label{sec:pvbs_multi_periodic_exact_gap}
+
+In contrast to the open chain (Subsection~\ref{sec:pvbs_multi_open_edge_refutation}),
+on the periodic ring Bachmann and
+Nachtergaele's~\cite[Section~II, following equation~(8)]{BachmannNachtergaele2012PVBS}
+conjectured thermodynamic spectral gap
+$\min_i(1-|q_i|)^2/(1+|q_i|^2)$ holds \emph{exactly} for every species count
+$n\ge1$, every admissible exchange phase matrix $\eta$, and every noncritical
+parameter vector $\vec q\in\mathbb C^n$ ($\forall i,\,|q_i|\ne1$). On all
+configurations containing at least one vacuum site and at least one occupied
+site, a pair-projector Cauchy--Schwarz lower bound combined with cyclic binary
+transition counting yields the exact lower bound
+$\min_i(1-|q_i|)^2/(1+|q_i|^2)$ already for every ring length $N\ge2$. On the
+remaining zero-vacuum sector, chopping long rings $N\ge m(n+1)$ into $m$
+disjoint contiguous $(n+1)$-site blocks pushes the energy above $1$ once
+$m\gamma_{\mathrm{open}}\ge1$. Conversely, an exact zero-vacuum periodic ring
+spin wave at length $N=n+1$ with eigenvalue $2(1-\cos(\pi/(n+1)))$ shows that
+the length threshold $N\ge N_0(\vec q)$ is genuinely necessary for every
+$n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
+
+\begin{definition}[Conjectured multi-species gap and maximum contraction modulus]
+    \label{def:pvbs_multi_conjectured_gap}
+    \lean{MPSTensor.pvbsMultiDecayMod,
+        MPSTensor.pvbsMultiConjecturedGap}
+    \leanok
+    \uses{def:pvbs_multi_model}
+    For $n\ge1$ and $\vec q\in\mathbb C^n$, define the maximum effective
+    contraction modulus (with the convention $0^{-1}=0$) and the conjectured
+    multi-species thermodynamic gap by
+    \begin{align}
+        \lambda(\vec q)
+         & :=\max_{1\le i\le n}\min\bigl(|q_i|,|q_i|^{-1}\bigr),
+        \label{eq:pvbs_multi_decay_mod}                          \\
+        \Delta_{\mathrm{conj}}(\vec q)
+         & :=\min_{1\le i\le n}\frac{(1-|q_i|)^2}{1+|q_i|^2}.
+        \label{eq:pvbs_multi_conjectured_gap}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Properties of the conjectured multi-species gap]
+    \label{lem:pvbs_multi_conjectured_gap_props}
+    \lean{MPSTensor.pvbsMultiDecayMod_nonneg,
+        MPSTensor.pvbsMultiDecayMod_le_one,
+        MPSTensor.pvbsMultiDecayMod_lt_one,
+        MPSTensor.pvbsMultiConjecturedGap_eq_decayMod,
+        MPSTensor.pvbsMultiConjecturedGap_pos,
+        MPSTensor.pvbsMultiConjecturedGap_le_one,
+        MPSTensor.pvbsMultiConjecturedGap_le_species,
+        MPSTensor.exists_species_eq_pvbsMultiConjecturedGap}
+    \leanok
+    \uses{def:pvbs_multi_conjectured_gap}
+    For every $n\ge1$ and $\vec q\in\mathbb C^n$:
+    \begin{enumerate}
+        \item $0\le\lambda(\vec q)\le1$, and $\lambda(\vec q)<1$ whenever
+              $|q_i|\ne1$ for all $i\in\{1,\ldots,n\}$.
+        \item $\Delta_{\mathrm{conj}}(\vec q)=(1-\lambda(\vec q))^2/(1+\lambda(\vec q)^2)\le1$,
+              with $\Delta_{\mathrm{conj}}(\vec q)>0$ whenever $|q_i|\ne1$ for
+              all $i$.
+        \item $\Delta_{\mathrm{conj}}(\vec q)\le(1-|q_i|)^2/(1+|q_i|^2)$ for
+              every $i\in\{1,\ldots,n\}$, and some species $i_0\in\{1,\ldots,n\}$
+              attains equality.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:pvbs_multi_conjectured_gap}
+    For every $r\ge0$, $\min(r,r^{-1})\in[0,1]$, with strict inequality
+    $\min(r,r^{-1})<1$ whenever $r\ne1$ (including $r=0$, where $0^{-1}=0$).
+    Taking the finite maximum over $i\in\{1,\ldots,n\}$ gives part~(1). Since
+    $r\mapsto(1-r)^2/(1+r^2)$ satisfies $(1-r^{-1})^2/(1+r^{-2})=(1-r)^2/(1+r^2)$
+    for $r>0$ and
+    $(1-r)^2/(1+r^2)-(1-s)^2/(1+s^2)=2(s-r)(1-rs)/((1+r^2)(1+s^2))\ge0$ for
+    $0\le r\le s\le1$, the minimum over $i$ is attained at the maximum value
+    $\lambda(\vec q)\in[0,1]$, yielding
+    $\Delta_{\mathrm{conj}}(\vec q)=(1-\lambda(\vec q))^2/(1+\lambda(\vec q)^2)\in[0,1]$,
+    strictly positive when $\lambda(\vec q)<1$. Part~(3) is immediate from the
+    finite minimum over $\{1,\ldots,n\}$.
+\end{proof}
+
+\begin{lemma}[Binary-partition cluster-interface bound and zero-vacuum block-chopping bound]
+    \label{lem:pvbs_multi_pair_and_cyclic_bounds}
+    \lean{MPSTensor.pvbsPair_cauchySchwarz_le,
+        MPSTensor.card_cyclic_false_true_eq_true_false,
+        MPSTensor.one_le_card_cyclic_false_true,
+        MPSTensor.re_inner_pvbsMultiRing_ge_conjectured_of_hasVac_nonVac,
+        MPSTensor.re_inner_pvbsMultiRing_ge_mul_open_of_zeroVac}
+    \leanok
+    \uses{def:pvbs_multi_conjectured_gap,lem:pvbs_multi_conjectured_gap_props,
+        lem:pvbs_multi_periodic_zero_param,lem:pvbs_multi_open_dup_orth_and_reversal}
+    Let $n\ge1$, let $\eta$ be an admissible exchange phase matrix, and let
+    $\vec q\in\mathbb C^n$.
+    \begin{enumerate}
+        \item (\emph{Pair-projector Cauchy--Schwarz inequality}) For every
+              $0\le\lambda<1$, every $z\in\mathbb C$ with $|z|\le\lambda$, and
+              all $x,y\in\mathbb C$,
+              \begin{align}
+                  \frac{1-\lambda}{1+\lambda^2}\,|x|^2
+                  -\frac{\lambda(1-\lambda)}{1+\lambda^2}\,|y|^2
+                   & \le\frac{|x-zy|^2}{1+|z|^2}.
+                  \label{eq:pvbs_multi_pair_cs}
+              \end{align}
+        \item (\emph{Cyclic binary transitions}) For any $N\ge1$ and any
+              Boolean ring word $f:\mathbb Z/N\mathbb Z\to\{0,1\}$, the counts
+              of $0\to1$ and $1\to0$ cyclic transitions coincide, and both are
+              at least~$1$ whenever $f$ takes both values $0$ and~$1$.
+        \item (\emph{Exact vacuum-containing lower bound for all $N\ge2$}) If
+              $\forall i,\,|q_i|\ne1$, then for every ring length $N\ge2$ and
+              every vector $v\in\ell^2(\{0,\ldots,n\}^N)$ satisfying
+              $v(0\cdots0)=0$ and vanishing on all zero-vacuum configurations,
+              \begin{align}
+                  \Delta_{\mathrm{conj}}(\vec q)\,\|v\|^2
+                   & \le\operatorname{Re}\braket{v}{H^{\mathrm{ring}}_{\vec q,\eta,N}v}.
+                  \label{eq:pvbs_multi_hasvac_lb}
+              \end{align}
+        \item (\emph{Zero-vacuum block-chopping lower bound}) If
+              $H^{\mathrm{open}}_{\vec q,\eta,n+1}$ is gapped above~$0$ with
+              gap $\gamma_{\mathrm{open}}$, then for every $m\ge1$, every
+              $N\ge m(n+1)$, and every vector $v$ supported exclusively on
+              zero-vacuum configurations,
+              \begin{align}
+                  m\,\gamma_{\mathrm{open}}\,\|v\|^2
+                   & \le\operatorname{Re}\braket{v}{H^{\mathrm{ring}}_{\vec q,\eta,N}v}.
+                  \label{eq:pvbs_multi_zerovac_chop}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    For (\ref{eq:pvbs_multi_pair_cs}), set $r=|z|\le\lambda$. When $\lambda=0$,
+    $z=0$ and both sides equal $|x|^2$. When $\lambda>0$, put
+    $A=(1-\lambda)/(1+\lambda^2)$, $B=\lambda A$,
+    $c_1=1-(1+r^2)A$, and $c_2=r^2+(1+r^2)B$. Then
+    $(1+\lambda^2)c_1=\lambda(1+r^2)+(\lambda^2-r^2)>0$ and
+    $(1+\lambda^2)^2(c_1c_2-r^2)=(1-\lambda^2)(\lambda^2-r^2)(1+r^2)\ge0$, so
+    $c_1(c_1|x|^2-2\operatorname{Re}(\bar xzy)+c_2|y|^2)
+        =|c_1x-zy|^2+(c_1c_2-r^2)|y|^2\ge0$, which rearranges to
+    (\ref{eq:pvbs_multi_pair_cs}).
+
+    For part~(2), telescoping
+    $\sum_{k}(f(k+1)-f(k))=0$ on $\mathbb Z/N\mathbb Z$ equates the $0\to1$ and
+    $1\to0$ counts, and stepping forward cyclically from a $0$-site to a
+    $1$-site locates at least one $0\to1$ transition.
+
+    For (\ref{eq:pvbs_multi_hasvac_lb}), because every bond term $h_{k,k+1}$ is
+    an orthogonal projection,
+    $\operatorname{Re}\braket{v}{h_{k,k+1}v}=\sum_\sigma|(h_{k,k+1}v)(\sigma)|^2$,
+    and each unordered pair $\{\sigma,\sigma\circ\tau_{k,k+1}\}$ with
+    $\sigma_k=a\ne b=\sigma_{k+1}$ and $|\tilde q_a|>0$ contributes
+    $|\tilde q_av(\sigma)-\tilde\eta_{ba}\tilde q_bv(\sigma\circ\tau_{k,k+1})|^2
+        /(|\tilde q_a|^2+|\tilde q_b|^2)$.
+    For any binary label partition $p:\{0,\ldots,n\}\to\{0,1\}$ satisfying
+    $|\tilde q_a|>0$ and $|\tilde q_b|\le\lambda|\tilde q_a|$ whenever
+    $p(a)=0$ and $p(b)=1$, keeping only transitions between $p=0$ and $p=1$,
+    applying (\ref{eq:pvbs_multi_pair_cs}) with
+    $z=\tilde\eta_{ba}\tilde q_b/\tilde q_a$, and summing over $k$ yields
+    $\operatorname{Re}\braket{v}{H^{\mathrm{ring}}_{\vec q,\eta,N}v}
+        \ge(A-B)\sum_\sigma K_{0\to1}(p\circ\sigma)|v(\sigma)|^2
+        =\Delta_{\mathrm{conj}}(\vec q)\sum_\sigma K_{0\to1}(p\circ\sigma)|v(\sigma)|^2$
+    by part~(2). Splitting $v=v_1+v_2$ orthogonally along the swap-invariant
+    predicate ``$\sigma$ contains a site with $|\tilde q_{\sigma_x}|<1$'', the
+    partition $p_1(a)=\mathbf 1_{|\tilde q_a|<1}$ bounds $v_1$ and the
+    partition $p_2(a)=\mathbf 1_{|\tilde q_a|\le1}$ bounds $v_2$, giving
+    (\ref{eq:pvbs_multi_hasvac_lb}).
+
+    For (\ref{eq:pvbs_multi_zerovac_chop}), drop all inter-block bonds by
+    positive semidefiniteness, keeping the $m$ disjoint contiguous
+    $(n+1)$-site blocks $[b(n+1),(b+1)(n+1))$ ($0\le b<m$). On each block,
+    slicing $v$ over the exterior configuration produces vectors on $n+1$ sites
+    supported exclusively on zero-vacuum configurations. By the pigeonhole
+    principle, every zero-vacuum configuration on $n+1$ sites carries a
+    duplicate nonzero species, so every slice lies in
+    $(\ker H^{\mathrm{open}}_{\vec q,\eta,n+1})^\perp$ by
+    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}(1). Each block
+    therefore contributes at least $\gamma_{\mathrm{open}}\|v\|^2$, and summing
+    over $0\le b<m$ yields (\ref{eq:pvbs_multi_zerovac_chop}).
+\end{proof}
+
+\begin{theorem}[Exact multi-species periodic-ring thermodynamic spectral gap]
+    \label{thm:pvbs_multi_periodic_exact_gap}
+    \lean{MPSTensor.exists_threshold_isGapped_pvbsMultiRing_conjectured,
+        MPSTensor.pvbsMultiRing_gap_le_periodicMinDispersion,
+        MPSTensor.pvbsMultiRing_gap_le_species_cos,
+        MPSTensor.pvbsMultiRing_eventual_gap_le_conjectured,
+        MPSTensor.pvbsMultiRing_thermodynamic_gap_exact,
+        MPSTensor.pvbsMultiRing_gap_le_of_resonance,
+        MPSTensor.pvbsMultiRing_gap_exact_of_resonance}
+    \leanok
+    \uses{def:pvbs_periodic_fourier_dispersion,thm:pvbs_complex_periodic_exactness,
+        thm:pvbs_multi_dispersions_and_critical,thm:pvbs_multi_open_uniform_gap,
+        def:pvbs_multi_conjectured_gap,lem:pvbs_multi_conjectured_gap_props,
+        lem:pvbs_multi_periodic_zero_param,lem:pvbs_multi_pair_and_cyclic_bounds}
+    Let $n\ge1$, let $\eta$ be an admissible exchange phase matrix, and let
+    $\vec q\in\mathbb C^n$ satisfy $|q_i|\ne1$ for every
+    $i\in\{1,\ldots,n\}$.
+    \begin{enumerate}
+        \item (\emph{Exact conjectured lower bound above threshold}) There
+              exists $N_0\ge n+1$ such that for every ring length $N\ge N_0$,
+              $H^{\mathrm{ring}}_{\vec q,\eta,N}$ is gapped above~$0$ with gap
+              at least $\Delta_{\mathrm{conj}}(\vec q)$.
+        \item (\emph{Finite-ring and asymptotic upper bounds}) For every
+              $N\ge2$ and every $i\in\{1,\ldots,n\}$, any spectral gap $\gamma$
+              of $H^{\mathrm{ring}}_{\vec q,\eta,N}$ obeys
+              \begin{align}
+                  \gamma
+                   & \le\min_{0\le m<N}\varepsilon_N(|q_i|,\arg q_i;m)
+                  \le1-\frac{2|q_i|}{1+|q_i|^2}\cos\!\left(\frac{\pi}{N}\right).
+                  \label{eq:pvbs_multi_ring_upper_cos}
+              \end{align}
+              Consequently, any eventual uniform periodic gap $\gamma$
+              satisfies $\gamma\le\Delta_{\mathrm{conj}}(\vec q)$.
+        \item (\emph{Exact thermodynamic spectral gap}) For every
+              $\varepsilon>0$, there exists $N_1\ge n+1$ such that for every
+              ring length $N\ge N_1$, $H^{\mathrm{ring}}_{\vec q,\eta,N}$ is
+              gapped above~$0$ with gap $\Delta_{\mathrm{conj}}(\vec q)$ and
+              fails to be gapped above~$0$ with gap
+              $\Delta_{\mathrm{conj}}(\vec q)+\varepsilon$.
+        \item (\emph{Exact finite-ring attainment under phase resonance}) There
+              exists $N_0\ge n+1$ such that for every $N\ge N_0$ admitting a
+              minimizing species $i_0$ with $q_{i_0}=0$ or
+              $(q_{i_0}/|q_{i_0}|)^N=1$, the exact finite-ring spectral gap of
+              $H^{\mathrm{ring}}_{\vec q,\eta,N}$ equals
+              $\Delta_{\mathrm{conj}}(\vec q)$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    By Theorem~\ref{thm:pvbs_multi_open_uniform_gap}(4),
+    $H^{\mathrm{open}}_{\vec q,\eta,n+1}$ has a positive spectral gap
+    $\gamma_{\mathrm{open}}>0$. Choose
+    $m:=\max(1,\lceil1/\gamma_{\mathrm{open}}\rceil)$ and set $N_0:=m(n+1)$, so
+    $m\gamma_{\mathrm{open}}\ge1\ge\Delta_{\mathrm{conj}}(\vec q)$. For any
+    $N\ge N_0$ and $v\in(\ker H^{\mathrm{ring}}_{\vec q,\eta,N})^\perp$,
+    orthogonality to $\ket{0\cdots0}$ gives $v(0\cdots0)=0$. Splitting
+    $v=v_{\mathrm{vac}}+v_0$ orthogonally along the swap-invariant predicate
+    ``$\sigma$ contains a vacuum site'' and applying
+    (\ref{eq:pvbs_multi_hasvac_lb}) to $v_{\mathrm{vac}}$ and
+    (\ref{eq:pvbs_multi_zerovac_chop}) to $v_0$ yields
+    $\operatorname{Re}\braket{v}{H^{\mathrm{ring}}_{\vec q,\eta,N}v}
+        \ge\Delta_{\mathrm{conj}}(\vec q)(\|v_{\mathrm{vac}}\|^2+\|v_0\|^2)
+        =\Delta_{\mathrm{conj}}(\vec q)\|v\|^2$, proving part~(1).
+
+    For part~(2), Theorem~\ref{thm:pvbs_multi_dispersions_and_critical} shows
+    that every one-particle Fourier mode in species~$i$ is a nonzero
+    eigenvector of $H^{\mathrm{ring}}_{\vec q,\eta,N}$ with strictly positive
+    eigenvalue $\varepsilon_N(|q_i|,\arg q_i;m)$, yielding
+    (\ref{eq:pvbs_multi_ring_upper_cos}) via
+    Theorem~\ref{thm:pvbs_complex_periodic_exactness}. Choosing a minimizing
+    species $i_0$ and letting $N\to\infty$ gives the eventual upper bound and
+    part~(3). Under $q_{i_0}=0$ or $(q_{i_0}/|q_{i_0}|)^N=1$, some Fourier mode
+    attains $\Delta_{\mathrm{conj}}(\vec q)$ exactly at finite~$N$, proving
+    part~(4).
+\end{proof}
+
+\begin{definition}[Cyclic pair-separation sine profile and zero-vacuum ring spin wave]
+    \label{def:pvbs_multi_ring_spin_wave}
+    \lean{MPSTensor.pvbsRingPairSin,
+        MPSTensor.pvbsMultiRingSpinWave}
+    \leanok
+    \uses{def:pvbs_multi_model}
+    For $N\ge1$ and $u,v\in\{0,\ldots,N-1\}$, define the symmetric cyclic
+    pair-separation sine profile
+    \begin{align}
+        g_N(u,v)
+         & :=\sin\!\left(\frac{\pi\bigl((v-u)\bmod N\bigr)}{N}\right).
+        \label{eq:pvbs_multi_ring_pair_sin}
+    \end{align}
+    For $n\ge2$, let $\mathcal R_n$ be the set of zero-vacuum configurations on
+    $N=n+1$ sites in which species~$1$ occurs at exactly two sites
+    $\{x(\sigma),y(\sigma)\}$ and each species $k\in\{2,\ldots,n\}$ occurs
+    once. Define the zero-vacuum periodic ring spin wave
+    \begin{align}
+        \Psi^{\mathrm{ring}}_n
+         & :=\sum_{\sigma\in\mathcal R_n}
+        g_{n+1}\bigl(x(\sigma),y(\sigma)\bigr)\ket{\sigma}.
+        \label{eq:pvbs_multi_ring_spin_wave}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Sharp $N=n+1$ zero-vacuum periodic ring obstruction]
+    \label{thm:pvbs_multi_periodic_succ_obstruction}
+    \lean{MPSTensor.pvbsMultiRingSpinWave_ne_zero,
+        MPSTensor.toEuclideanLin_pvbsMultiRing_spinWave_exact_eigenvector,
+        MPSTensor.pvbsMultiRingSpinWave_mem_orthogonal_ker,
+        MPSTensor.not_isGapped_pvbsMultiRing_succ_of_gt_ringSpinWave,
+        MPSTensor.not_isGapped_pvbsMultiRing_succ_conjectured,
+        MPSTensor.exists_not_isGapped_pvbsMultiRing_succ_conjectured,
+        MPSTensor.exists_pvbsMultiRing_succ_gap_collapse_near_one}
+    \leanok
+    \uses{def:pvbs_multi_conjectured_gap,lem:pvbs_multi_conjectured_gap_props,
+        def:pvbs_multi_ring_spin_wave,lem:pvbs_multi_local_and_conservation,
+        lem:pvbs_multi_periodic_zero_param}
+    Let $n\ge2$ and let $c\in\mathbb C\setminus\{0\}$, with uniform parameters
+    $\vec q=(c,\ldots,c)$ and bosonic exchange phases $\eta\equiv1$.
+    \begin{enumerate}
+        \item The vector $\Psi^{\mathrm{ring}}_n$ is nonzero, belongs to
+              $(\ker H^{\mathrm{ring}}_{\vec q,1,n+1})^\perp$, and is an exact
+              eigenvector of $H^{\mathrm{ring}}_{\vec q,1,n+1}$:
+              \begin{align}
+                  H^{\mathrm{ring}}_{\vec q,1,n+1}\Psi^{\mathrm{ring}}_n
+                   & =2\left(1-\cos\!\left(\frac{\pi}{n+1}\right)\right)
+                  \Psi^{\mathrm{ring}}_n.
+                  \label{eq:pvbs_multi_ring_spin_wave_eig}
+              \end{align}
+        \item Consequently, $H^{\mathrm{ring}}_{\vec q,1,n+1}$ is not gapped
+              above~$0$ with any $\gamma>2(1-\cos(\pi/(n+1)))$. Whenever
+              $2(1-\cos(\pi/(n+1)))<(1-|c|)^2/(1+|c|^2)$, the ring of length
+              $N=n+1$ fails to be gapped with
+              $\Delta_{\mathrm{conj}}(\vec q)$.
+        \item (\emph{Necessity of the threshold $N_0(\vec q)$ for every
+                  $n\ge3$}) For every $n\ge3$, there exists $r\in(0,1)$ (explicitly
+              $r=\tfrac{1}{10}$) such that $H^{\mathrm{ring}}_{(r,\ldots,r),1,n+1}$
+              fails to be gapped with
+              $\Delta_{\mathrm{conj}}(r,\ldots,r)=(1-r)^2/(1+r^2)$.
+        \item (\emph{Finite-ring zero-vacuum gap collapse at $N=n+1$}) For
+              every $\varepsilon>0$, there exist $n\ge3$ and $r\in(0,1)$ such
+              that $1-\varepsilon<(1-r)^2/(1+r^2)$ while
+              $H^{\mathrm{ring}}_{(r,\ldots,r),1,n+1}$ fails to have spectral
+              gap $\varepsilon$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    Placing species~$1$ at sites $0$ and $n$ and species $k\in\{2,\ldots,n\}$
+    at site $k-1$ gives a configuration in $\mathcal R_n$ with amplitude
+    $g_{n+1}(0,n)=\sin(\pi n/(n+1))>0$, so $\Psi^{\mathrm{ring}}_n\ne0$. On
+    uniform nonzero $\vec q=(c,\ldots,c)$ with $\eta\equiv1$, every cyclic bond
+    $(s,s+1\bmod(n+1))$ acts on distinct nonzero labels as
+    $\frac{1}{2}(I-\tau_{s,s+1})$ and on adjacent duplicates $(1,1)$ as~$I$.
+    Because $\mathcal R_n$ is invariant under every transposition and
+    $g_{n+1}(u,v)=g_{n+1}(v,u)$ vanishes at $u=v$, decomposing each cyclic
+    bond indicator into the four single-particle hops of $u$ and $v$ and
+    applying the discrete sine Laplacian identity
+    $g_{n+1}(u+1,v)+g_{n+1}(u-1,v)=2\cos(\pi/(n+1))\,g_{n+1}(u,v)$ ($u\ne v$)
+    yields (\ref{eq:pvbs_multi_ring_spin_wave_eig}).
+
+    Since $2(1-\cos(\pi/(n+1)))>0$ and $H^{\mathrm{ring}}_{\vec q,1,n+1}$ is
+    Hermitian, $\Psi^{\mathrm{ring}}_n$ is orthogonal to
+    $\ker H^{\mathrm{ring}}_{\vec q,1,n+1}$, giving part~(2). For $n\ge3$,
+    $\cos(\pi/(n+1))\ge\cos(\pi/4)=\sqrt2/2>7/10$, whence
+    $2(1-\cos(\pi/(n+1)))<3/5<81/101=(1-\tfrac{1}{10})^2/(1+\tfrac{1}{100})$,
+    proving part~(3). Finally, letting $n\ge3$ satisfy
+    $2(1-\cos(\pi/(n+1)))<\varepsilon$ and setting
+    $r=\min(\tfrac14,\varepsilon/4)$ gives part~(4).
 \end{proof}

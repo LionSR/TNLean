@@ -1339,13 +1339,13 @@ For the group matrix product operators of arXiv:2203.12563:
 
 For the PVBS spectral formulas of Bachmann--Nachtergaele, arXiv:1112.4097:
 
-- `bn12_pvbs_periodic_gap.tex` records the PVBS spectral-gap formalization for
-  arbitrary complex hopping parameters: in the one-species model
-  ($q = \mu e^{i\theta}$), the exact finite-ring occupation decomposition and
-  uniform lower bound $(\mu - 1)^2 / (1 + \mu^2)$ for all $N \ge 2$, the
-  exact periodic one-particle Fourier dispersion and critical gaplessness, the
-  complete open-chain one-particle Dirichlet spectrum and exact gap
-  $1 - \frac{2\mu}{1+\mu^2}\cos(\pi/N)$, and the uniform open-chain
+- `bn12_pvbs_periodic_gap.tex` (scope restriction, resolved) records the PVBS
+  spectral-gap formalization for arbitrary complex hopping parameters: in the
+  one-species model ($q = \mu e^{i\theta}$), the exact finite-ring occupation
+  decomposition and uniform lower bound $(\mu - 1)^2 / (1 + \mu^2)$ for all
+  $N \ge 2$, the exact periodic one-particle Fourier dispersion and critical
+  gaplessness, the complete open-chain one-particle Dirichlet spectrum and exact
+  gap $1 - \frac{2\mu}{1+\mu^2}\cos(\pi/N)$, and the uniform open-chain
   multi-particle spectral gap (`PVBSOpenChainGap.lean`); and for the general
   $n$-species model (`PVBSMultiSpecies.lean`), the two-site projector and
   $n = 1$ recovery, individual species-number conservation, single-species
@@ -1354,17 +1354,20 @@ For the PVBS spectral formulas of Bachmann--Nachtergaele, arXiv:1112.4097:
   ($2 \le N \le n$) vacuum non-uniqueness, the bound-pair refutation of
   $H^{\mathrm{ring}} \ge c(\|c\|)\mathcal N$ for $n \ge 2, N \ge 3$, the
   uniform open-chain multi-particle spectral gap and complete open-chain
-  phase-diagram dichotomy (`PVBSMultiSpeciesOpenGap.lean`), and the exact
-  periodic vacuum uniqueness for all $N > n$, uniform periodic multi-particle
-  spectral gap across all $N \ge 2$, and complete periodic phase-diagram
-  dichotomy (`PVBSMultiSpeciesPeriodicBounds.lean`,
-  `PVBSMultiSpeciesPeriodicGap.lean`), and the refutation of the conjectured
-  open-chain exact thermodynamic gap $\min_i (1 - |q_i|)^2 / (1 + |q_i|^2)$
-  for all $n \ge 2$ via 3-term edge-triplet and general $n$-species Neumann
-  spin-wave bound states (`PVBSMultiSpeciesEdgeGapBound.lean`,
-  `PVBSMultiSpeciesEdgeSpinWave.lean`). The open verdict tracks only whether
-  the periodic-ring exact thermodynamic gap value equals
-  $\min_i (1 - |q_i|)^2 / (1 + |q_i|^2)$ for $n \ge 2$.
+  phase-diagram dichotomy (`PVBSMultiSpeciesOpenGap.lean`), the exact periodic
+  vacuum uniqueness for all $N > n$, uniform periodic multi-particle spectral
+  gap across all $N \ge 2$, and complete periodic phase-diagram dichotomy
+  (`PVBSMultiSpeciesPeriodicBounds.lean`, `PVBSMultiSpeciesPeriodicGap.lean`),
+  the refutation of the conjectured open-chain exact thermodynamic gap
+  $\min_i (1 - |q_i|)^2 / (1 + |q_i|^2)$ for all $n \ge 2$ via 3-term
+  edge-triplet and general $n$-species Neumann spin-wave bound states
+  (`PVBSMultiSpeciesEdgeGapBound.lean`, `PVBSMultiSpeciesEdgeSpinWave.lean`),
+  and the proof that the conjectured exact thermodynamic gap holds on the
+  periodic ring for all $n \ge 1$ above a threshold $N \ge N_0(\vec q)$ (with
+  finite-ring resonance attainment), together with the sharp $N = n + 1$
+  zero-vacuum periodic ring spin-wave obstruction for all $n \ge 3$
+  (`PVBSMultiSpeciesPeriodicExactGap.lean`,
+  `PVBSMultiSpeciesPeriodicObstruction.lean`).
 
 For the one-species PVBS example of arXiv:2011.12127, Section IV.C.4:
 
