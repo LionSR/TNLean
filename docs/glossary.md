@@ -3865,8 +3865,53 @@ involve no boundary.
   upgrade, and path gauge invariance on the multi-block Haar locus (covering all
   unitary and unitarizable multi-block `L`-symbols on arbitrary fusion rings
   without assuming indecomposability or transpose duality); non-Haar multi-block
-  solutions and varying-bond multi-block pointwise exact-MPS ground paths remain
-  open (`#11240`, `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+  solutions and the final multi-block varying-bond phase-invariance assembly
+  remain open (`#11240`, `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+
+### `IsMultiBlockGroundSpace`, `MultiBlockLSymbolPermGaugeEquiv`, `UnitaryMultiBlockLSymbolPermGaugeEquiv`, `ActionLMatrixPermGaugeEquiv`, and `UnitaryActionLMatrixPermGaugeEquiv`
+
+- **Declarations:**
+  `MPSTensor.MPOSymmetry.IsMultiBlockGroundSpace`,
+  `MPSTensor.MPOSymmetry.MultiBlockLSymbolPermGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.UnitaryMultiBlockLSymbolPermGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.ActionLMatrixPermGaugeEquiv`, and
+  `MPSTensor.MPOSymmetry.UnitaryActionLMatrixPermGaugeEquiv`.
+- **Defined in:**
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockDegenerateTransferBound.lean`
+  and `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockBlockPermutation.lean`.
+- **Meaning:**
+  - `IsMultiBlockGroundSpace h A` asserts that for every ring length `N ≥ 2`,
+    there exists a real ground-state energy `E₀` in the spectrum of the
+    translation-invariant periodic Hamiltonian `hamiltonian h N` minimizing real
+    parts whose ground eigenspace equals the linear span of the periodic matrix
+    product state vectors `blockPeriodicMpvMapES A N`.
+  - `MultiBlockLSymbolPermGaugeEquiv L₀ L₁` (resp.
+    `UnitaryMultiBlockLSymbolPermGaugeEquiv L₀ L₁`) asserts that there exist a
+    block permutation `σ : Equiv.Perm (Fin s)` and a multiplicity transport
+    equality `hM : M₀ = permuteMultiplicity σ M₁` such that `hM ▸ L₀` is
+    `GL`-gauge equivalent (resp. unitarily gauge equivalent) to
+    `permuteMultiBlockLSymbols σ L₁`.
+  - `ActionLMatrixPermGaugeEquiv` (resp. `UnitaryActionLMatrixPermGaugeEquiv`)
+    is the corresponding block-permutation-plus-gauge equivalence relation for
+    concrete `(WF, VA, WA)` action `L`-matrix families.
+- **Source:** GLM23, arXiv:2203.12563v3, Section 5, and SPGC11, Section II.F and
+  Appendix C (`#11240`, `#8050`); blueprint Section
+  `sec:mpo_cap_multi_block_pointwise_stability`.
+- **Sanctioned bridges:**
+  `MPSTensor.MPOSymmetry.isMultiBlockGroundSpace_of_samePositiveMpvRay`,
+  `MPSTensor.MPOSymmetry.exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path`,
+  `MPSTensor.MPOSymmetry.injective_limit_block_matching_of_uniform_gap`,
+  `MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_iff_actionLMatrixPermGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.unitaryMultiBlockLSymbolPermGaugeEquiv_iff_unitaryActionLMatrixPermGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.exists_regauged_tendsto_multiBlockActionLMatrix`, and
+  `MPSTensor.MPOSymmetry.exists_perm_regauged_tendsto_multiBlockActionLMatrix_of_uniform_gap`.
+- **Caveat:** proves uniform non-unit transfer contraction, anti-translation-invariant
+  domain-wall block non-collision, multiplicity and phase locking, and entrywise
+  convergence of regauged multi-block action `L`-matrices along any uniformly
+  gapped multi-block sequence; combining this sequence-stability engine with
+  multi-block local Ocneanu rigidity and block-injective fusion endpoint
+  embeddings into full multi-block varying-bond phase classification is tracked
+  in `#11240` (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
 ## Exact circuits with initialized auxiliaries
 
