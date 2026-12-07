@@ -2552,8 +2552,25 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 \begin{definition}[Conjectured multi-species gap and maximum contraction modulus]
     \label{def:pvbs_multi_conjectured_gap}
     \lean{MPSTensor.pvbsMultiDecayMod,
-        MPSTensor.pvbsMultiConjecturedGap,
-        MPSTensor.pvbsMultiDecayMod_nonneg,
+        MPSTensor.pvbsMultiConjecturedGap}
+    \leanok
+    \uses{def:pvbs_multi_model}
+    For $n\ge1$ and $\vec q\in\mathbb C^n$, define the maximum effective
+    contraction modulus (with the convention $0^{-1}=0$) and the conjectured
+    multi-species thermodynamic gap by
+    \begin{align}
+        \lambda(\vec q)
+         & :=\max_{1\le i\le n}\min\bigl(|q_i|,|q_i|^{-1}\bigr),
+        \label{eq:pvbs_multi_decay_mod}                          \\
+        \Delta_{\mathrm{conj}}(\vec q)
+         & :=\min_{1\le i\le n}\frac{(1-|q_i|)^2}{1+|q_i|^2}.
+        \label{eq:pvbs_multi_conjectured_gap}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Properties of the conjectured multi-species gap]
+    \label{lem:pvbs_multi_conjectured_gap_props}
+    \lean{MPSTensor.pvbsMultiDecayMod_nonneg,
         MPSTensor.pvbsMultiDecayMod_le_one,
         MPSTensor.pvbsMultiDecayMod_lt_one,
         MPSTensor.pvbsMultiConjecturedGap_eq_decayMod,
@@ -2562,25 +2579,34 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
         MPSTensor.pvbsMultiConjecturedGap_le_species,
         MPSTensor.exists_species_eq_pvbsMultiConjecturedGap}
     \leanok
-    \uses{def:pvbs_multi_model}
-    For $n\ge1$ and $\vec q\in\mathbb C^n$, define the maximum effective
-    contraction modulus (with the convention $0^{-1}=0$) and the conjectured
-    multi-species thermodynamic gap by
-    \begin{align}
-        \lambda(\vec q)
-         & :=\max_{1\le i\le n}\min\bigl(|q_i|,|q_i|^{-1}\bigr)\in[0,1],
-        \label{eq:pvbs_multi_decay_mod}                                  \\
-        \Delta_{\mathrm{conj}}(\vec q)
-         & :=\min_{1\le i\le n}\frac{(1-|q_i|)^2}{1+|q_i|^2}\in[0,1].
-        \label{eq:pvbs_multi_conjectured_gap}
-    \end{align}
-    Because $r\mapsto(1-r)^2/(1+r^2)$ is invariant under $r\mapsto r^{-1}$
-    ($r>0$) and decreasing on $[0,1]$, one has
-    $\Delta_{\mathrm{conj}}(\vec q)=(1-\lambda(\vec q))^2/(1+\lambda(\vec q)^2)$
-    for every $\vec q\in\mathbb C^n$; whenever $\forall i,\,|q_i|\ne1$,
-    $\lambda(\vec q)<1$ and $\Delta_{\mathrm{conj}}(\vec q)>0$, and some
-    species $i_0\in\{1,\ldots,n\}$ attains $\Delta_{\mathrm{conj}}(\vec q)$.
-\end{definition}
+    \uses{def:pvbs_multi_conjectured_gap}
+    For every $n\ge1$ and $\vec q\in\mathbb C^n$:
+    \begin{enumerate}
+        \item $0\le\lambda(\vec q)\le1$, and $\lambda(\vec q)<1$ whenever
+              $|q_i|\ne1$ for all $i\in\{1,\ldots,n\}$.
+        \item $\Delta_{\mathrm{conj}}(\vec q)=(1-\lambda(\vec q))^2/(1+\lambda(\vec q)^2)\le1$,
+              with $\Delta_{\mathrm{conj}}(\vec q)>0$ whenever $|q_i|\ne1$ for
+              all $i$.
+        \item $\Delta_{\mathrm{conj}}(\vec q)\le(1-|q_i|)^2/(1+|q_i|^2)$ for
+              every $i\in\{1,\ldots,n\}$, and some species $i_0\in\{1,\ldots,n\}$
+              attains equality.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:pvbs_multi_conjectured_gap}
+    For every $r\ge0$, $\min(r,r^{-1})\in[0,1]$, with strict inequality
+    $\min(r,r^{-1})<1$ whenever $r\ne1$ (including $r=0$, where $0^{-1}=0$).
+    Taking the finite maximum over $i\in\{1,\ldots,n\}$ gives part~(1). Since
+    $r\mapsto(1-r)^2/(1+r^2)$ satisfies $(1-r^{-1})^2/(1+r^{-2})=(1-r)^2/(1+r^2)$
+    for $r>0$ and
+    $(1-r)^2/(1+r^2)-(1-s)^2/(1+s^2)=2(s-r)(1-rs)/((1+r^2)(1+s^2))\ge0$ for
+    $0\le r\le s\le1$, the minimum over $i$ is attained at the maximum value
+    $\lambda(\vec q)\in[0,1]$, yielding
+    $\Delta_{\mathrm{conj}}(\vec q)=(1-\lambda(\vec q))^2/(1+\lambda(\vec q)^2)\in[0,1]$,
+    strictly positive when $\lambda(\vec q)<1$. Part~(3) is immediate from the
+    finite minimum over $\{1,\ldots,n\}$.
+\end{proof}
 
 \begin{lemma}[Binary-partition cluster-interface bound and zero-vacuum block-chopping bound]
     \label{lem:pvbs_multi_pair_and_cyclic_bounds}
@@ -2590,8 +2616,8 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
         MPSTensor.re_inner_pvbsMultiRing_ge_conjectured_of_hasVac_nonVac,
         MPSTensor.re_inner_pvbsMultiRing_ge_mul_open_of_zeroVac}
     \leanok
-    \uses{def:pvbs_multi_conjectured_gap,lem:pvbs_multi_periodic_zero_param,
-        lem:pvbs_multi_open_dup_orth_and_reversal,thm:pvbs_multi_open_uniform_gap}
+    \uses{def:pvbs_multi_conjectured_gap,lem:pvbs_multi_conjectured_gap_props,
+        lem:pvbs_multi_periodic_zero_param,lem:pvbs_multi_open_dup_orth_and_reversal}
     Let $n\ge1$, let $\eta$ be an admissible exchange phase matrix, and let
     $\vec q\in\mathbb C^n$.
     \begin{enumerate}
@@ -2692,6 +2718,7 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     \leanok
     \uses{def:pvbs_periodic_fourier_dispersion,thm:pvbs_complex_periodic_exactness,
         thm:pvbs_multi_dispersions_and_critical,thm:pvbs_multi_open_uniform_gap,
+        def:pvbs_multi_conjectured_gap,lem:pvbs_multi_conjectured_gap_props,
         lem:pvbs_multi_periodic_zero_param,lem:pvbs_multi_pair_and_cyclic_bounds}
     Let $n\ge1$, let $\eta$ be an admissible exchange phase matrix, and let
     $\vec q\in\mathbb C^n$ satisfy $|q_i|\ne1$ for every
