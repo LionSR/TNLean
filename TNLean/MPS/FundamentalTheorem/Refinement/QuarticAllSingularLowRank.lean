@@ -24,7 +24,7 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 2. Explicit `4 × 4` row-3 cofactor determinant expansion (`det_fin_four_row3`) and the
    four block identities extracted from `det(t • diag(1, 1, 1, 0) + B) = 0`.
 3. Rank-`≤ 1` `M_4(ℂ)` dichotomy (`allSingular_rank_le_one_fin_four`), 3-vector cross product
-   (`cross3`), and `3 + 1` block-diagonal embedding (`blockDiag31`).
+   (`cross3`), and `3 + 1` block-diagonal embedding (`blockDiag31One`).
 4. Left-right diagonal normal forms `diag(1, 1, 0, 0)` and `diag(1, 1, 1, 0)`, and `3 × 3`
    minor rank criteria on `M_4(ℂ)`.
 5. The master rank-3 invertible-square lemma (`exists_isUnit_mem_sq_of_rank_three_mul`).
@@ -432,25 +432,25 @@ def cross3 (a b : Fin 3 → ℂ) : Fin 3 → ℂ :=
   ![a 1 * b 2 - a 2 * b 1, a 2 * b 0 - a 0 * b 2, a 0 * b 1 - a 1 * b 0]
 
 /-- Embeds a `3 × 3` matrix `T` into `M_4(ℂ)` as `diag(T, 1)`. -/
-def blockDiag31 (T : Matrix (Fin 3) (Fin 3) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
+def blockDiag31One (T : Matrix (Fin 3) (Fin 3) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
   Matrix.of ![![T 0 0, T 0 1, T 0 2, 0],
     ![T 1 0, T 1 1, T 1 2, 0],
     ![T 2 0, T 2 1, T 2 2, 0],
     ![0, 0, 0, 1]]
 
-/-- `blockDiag31` is multiplicative: `diag(A, 1) * diag(B, 1) = diag(A * B, 1)`. -/
-theorem blockDiag31_mul (A B : Matrix (Fin 3) (Fin 3) ℂ) :
-    blockDiag31 A * blockDiag31 B = blockDiag31 (A * B) := by
+/-- `blockDiag31One` is multiplicative: `diag(A, 1) * diag(B, 1) = diag(A * B, 1)`. -/
+theorem blockDiag31One_mul (A B : Matrix (Fin 3) (Fin 3) ℂ) :
+    blockDiag31One A * blockDiag31One B = blockDiag31One (A * B) := by
   ext i j; simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [blockDiag31, Matrix.mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [blockDiag31One, Matrix.mul_apply, Fin.sum_univ_three]
 
-/-- `blockDiag31 1 = 1`. -/
-theorem blockDiag31_one : blockDiag31 (1 : Matrix (Fin 3) (Fin 3) ℂ) = 1 := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [blockDiag31]
+/-- `blockDiag31One 1 = 1`. -/
+theorem blockDiag31One_one : blockDiag31One (1 : Matrix (Fin 3) (Fin 3) ℂ) = 1 := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [blockDiag31One]
 
-/-- Conjugating `diag(1, 1, 1, 0)` by `blockDiag31 T` fixes `diag(1, 1, 1, 0)`. -/
-theorem blockDiag31_conj_diag1110 {T Tinv : Matrix (Fin 3) (Fin 3) ℂ} (hTiT : Tinv * T = 1) :
-    blockDiag31 Tinv * Matrix.diagonal ![1, 1, 1, 0] * blockDiag31 T =
+/-- Conjugating `diag(1, 1, 1, 0)` by `blockDiag31One T` fixes `diag(1, 1, 1, 0)`. -/
+theorem blockDiag31One_conj_diag1110 {T Tinv : Matrix (Fin 3) (Fin 3) ℂ} (hTiT : Tinv * T = 1) :
+    blockDiag31One Tinv * Matrix.diagonal ![1, 1, 1, 0] * blockDiag31One T =
       Matrix.diagonal ![1, 1, 1, 0] := by
   ext i j
   have hEntry (a b : Fin 3) :
@@ -458,7 +458,7 @@ theorem blockDiag31_conj_diag1110 {T Tinv : Matrix (Fin 3) (Fin 3) ℂ} (hTiT : 
     have h := congrFun (congrFun hTiT a) b
     simpa [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three] using h
   simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [blockDiag31, hEntry]
+  fin_cases i <;> fin_cases j <;> simp [blockDiag31One, hEntry]
 
 /-- If a `3 × 3` submatrix of `M ∈ M_4(ℂ)` has nonzero determinant, then `rank M ≥ 3`. -/
 theorem finrank_range_ge_three_of_submatrix_det_ne_zero {M : Matrix (Fin 4) (Fin 4) ℂ}

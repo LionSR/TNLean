@@ -591,28 +591,28 @@ theorem allSingular_rank_three_dim_u_eq_three_fin_four
       fin_cases j <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, h30, h31, h32, hm33]
     exact (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h0 3)
   obtain ⟨T3, ⟨⟨T3, T3inv, hTTi, hTiT⟩, rfl⟩, hTKT⟩ := exists_congruence_skew_three hKskew hKne
-  let P0 : Mat4 := blockDiag31 T3inv; let Q0 : Mat4 := blockDiag31 T3
-  have hP0u : IsUnit P0 := ⟨⟨P0, Q0, by rw [blockDiag31_mul, hTiT, blockDiag31_one],
-    by rw [blockDiag31_mul, hTTi, blockDiag31_one]⟩, rfl⟩
-  have hQ0u : IsUnit Q0 := ⟨⟨Q0, P0, by rw [blockDiag31_mul, hTTi, blockDiag31_one],
-    by rw [blockDiag31_mul, hTiT, blockDiag31_one]⟩, rfl⟩
+  let P0 : Mat4 := blockDiag31One T3inv; let Q0 : Mat4 := blockDiag31One T3
+  have hP0u : IsUnit P0 := ⟨⟨P0, Q0, by rw [blockDiag31One_mul, hTiT, blockDiag31One_one],
+    by rw [blockDiag31One_mul, hTTi, blockDiag31One_one]⟩, rfl⟩
+  have hQ0u : IsUnit Q0 := ⟨⟨Q0, P0, by rw [blockDiag31One_mul, hTTi, blockDiag31One_one],
+    by rw [blockDiag31One_mul, hTiT, blockDiag31One_one]⟩, rfl⟩
   let S1 : Submodule ℂ Mat4 := S.map ((LinearMap.mulRight ℂ Q0).comp (LinearMap.mulLeft ℂ P0))
   suffices hS1 : IsRowBorderedSkewThree S1 ∨ IsKoszulSubspace S1 from
     hS1.elim (Or.inl ∘ IsRowBorderedSkewThree.of_mul_left_right hP0u hQ0u)
       (Or.inr ∘ IsKoszulSubspace.of_mul_left_right hP0u hQ0u)
   have hES1 : Matrix.diagonal ![1, 1, 1, 0] ∈ S1 :=
-    ⟨Matrix.diagonal ![1, 1, 1, 0], hE, blockDiag31_conj_diag1110 hTiT⟩
+    ⟨Matrix.diagonal ![1, 1, 1, 0], hE, blockDiag31One_conj_diag1110 hTiT⟩
   have hDet1 (M : Mat4) (hM : M ∈ S1) : M.det = 0 := by
     obtain ⟨M₀, hM₀, rfl⟩ := hM; simp [Matrix.det_mul, hDet M₀ hM₀]
   have huConj (M : Mat4) : u3LM (P0 * M * Q0) = T3inv *ᵥ u3LM M := by
     ext i; change (P0 * M * Q0) i.castSucc 3 = (T3inv *ᵥ fun k : Fin 3 => M k.castSucc 3) i
     simp only [Matrix.mul_apply, Fin.sum_univ_four]
-    fin_cases i <;> simp [P0, Q0, blockDiag31, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    fin_cases i <;> simp [P0, Q0, blockDiag31One, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
   have hvConj (M : Mat4) : v3LM (P0 * M * Q0) = T3ᵀ *ᵥ v3LM M := by
     ext j; change (P0 * M * Q0) 3 j.castSucc = (T3ᵀ *ᵥ fun k : Fin 3 => M 3 k.castSucc) j
     simp only [Matrix.mul_apply, Fin.sum_univ_four]
     fin_cases j <;>
-      (simp [P0, Q0, blockDiag31, Matrix.mulVec, dotProduct, Fin.sum_univ_three]; ring)
+      (simp [P0, Q0, blockDiag31One, Matrix.mulVec, dotProduct, Fin.sum_univ_three]; ring)
   have hvForm1 (M : Mat4) (hM : M ∈ S1) :
       M 3 0 = -M 1 3 ∧ M 3 1 = M 0 3 ∧ M 3 2 = 0 ∧ M 3 3 = 0 := by
     obtain ⟨M₀, hM₀, rfl⟩ := hM
@@ -623,7 +623,7 @@ theorem allSingular_rank_three_dim_u_eq_three_fin_four
         Matrix.mul_assoc, Matrix.mul_assoc, hTTi, Matrix.mul_one]
     have hm33 : (P0 * M₀ * Q0) 3 3 = 0 := by
       simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp [P0, Q0, blockDiag31, (hIds M₀ hM₀).1]
+      simp [P0, Q0, blockDiag31One, (hIds M₀ hM₀).1]
     have h0 : (P0 * M₀ * Q0) 3 0 = -(P0 * M₀ * Q0) 1 3 := by
       have h : (P0 * M₀ * Q0) 3 0 =
           (Matrix.of ![![0, -1, 0], ![1, 0, 0], ![0, 0, 0]] *ᵥ
