@@ -2800,9 +2800,11 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
         \item If $S$ contains no rank-$3$ element, then every matrix in $S$ has rank at most $2$.
               Moreover, every nonzero skew-symmetric $K\in M_3(\C)$ is congruent via an
               invertible $T\in M_3(\C)$ to $\begin{pmatrix}0&-1&0\\1&0&0\\0&0&0\end{pmatrix}$,
-              and any cubic identity $c(x)s(x)^2+(d(x)-a(x))s(x)t(x)-b(x)t(x)^2=0$ on dualized
-              coordinates forces $c,b,d-a$ to vanish on $\ker s\cap\ker t$ with skew-compatible
-              coefficients on the dual vectors.
+              and if linear functionals $a,b,c,d,s,t\colon V\to\C$ on a complex vector space $V$
+              satisfy $c(x)s(x)^2+(d(x)-a(x))s(x)t(x)-b(x)t(x)^2=0$ for all $x\in V$, and
+              $M_0,M_1\in V$ satisfy $s(M_0)=1$, $t(M_0)=a(M_0)=0$ and $s(M_1)=0$,
+              $t(M_1)=1$, $d(M_1)=0$, then $c(M_0)=b(M_1)=0$, $c(M_1)+d(M_0)=0$,
+              $a(M_1)+b(M_0)=0$, and $c=b=d-a=0$ on $\ker s\cap\ker t$.
         \item Suppose $\operatorname{diag}(1,1,1,0)\in S$, and write $u(M)=(M_{0,3},M_{1,3},M_{2,3})$
               and $v(M)=(M_{3,0},M_{3,1},M_{3,2})$.
               \begin{itemize}
@@ -2928,6 +2930,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     \leanok
     \uses{def:periodic_word_expand_and_has_word_expansion,def:periodic_quartic_bordered_skew_and_koszul}
     On $M_4(\C)$, define the linear maps $v(M)=(M_{2,0},M_{2,1})\in\C^2$,
+    $q(M)=(M_{0,2},M_{1,2},M_{2,2},M_{3,2})\in\C^4$ (with $s_q=\dim q(S)$ for $S\subseteq M_4(\C)$),
     $p(M)=(M_{i,3})_{0\le i<4}\in\C^4$, $f(M)=M_{3,2}\in\C$, and
     $\pi_L(Z)=(Z_{i,j})_{0\le i<4,\,0\le j<2}\in M_{4\times 2}(\C)$.
     \begin{enumerate}
@@ -2942,8 +2945,8 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
               $K\subseteq S$ satisfies $\dim K\le\dim(SK+KS)$. Moreover, $S^2$ contains an
               invertible matrix whenever either $S$ has trivial common left kernel, a rank-$3$
               element, and $\dim\{(M_{0,2},M_{1,2},M_{3,2}):M\in S\}\ge 2$, or
-              $M_{0,2}=M_{1,2}=0$ identically with $(M_{2,2},M_{3,2})$ and $(M_{3,2},M_{3,3})$
-              both spanning $\C^2$. In the $s_q=1$ normal form (where additionally
+              $M_{0,2}=M_{1,2}=0$ identically with $(M_{0,3},M_{1,3})$, $(M_{2,2},M_{3,2})$, and
+              $(M_{3,2},M_{3,3})$ all spanning $\C^2$. In the $s_q=1$ normal form (where additionally
               $M_{0,2}=M_{1,2}=M_{2,2}=0$ identically and $(M_{0,3},M_{1,3})$ surjects onto
               $\C^2$), $S^3$ contains an invertible matrix and every $K\subseteq S$ satisfies
               $\dim K\le\dim W_m(S,K)$ for $m\in\{2,3\}$, so $S$ is word-expanding.
@@ -3023,7 +3026,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_quartic_all_singular_classification,lem:periodic_quartic_branch_word_expansion,lem:periodic_single_block_subspace_product_expansion,lem:periodic_block_lifting_word_span,lem:periodic_qutrit_irreducible_word_span}
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_quartic_all_singular_classification,lem:periodic_quartic_branch_word_expansion,lem:periodic_single_block_subspace_product_expansion,lem:periodic_block_lifting_word_span,lem:periodic_qutrit_irreducible_word_span}
     For~(1), write any $p>0$ as $p=kq+m$ with $1\le m\le q$. Left multiplication by the
     invertible element $G^k\in S^{kq}$ injects $W_m(S,K)$ into
     $S^{kq}W_m(S,K)\subseteq W_p(S,K)$, giving $\dim K\le\dim W_m(S,K)\le\dim W_p(S,K)$.
@@ -3052,8 +3055,9 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
               $q(M)=(M_{0,2},M_{1,2},M_{2,2},M_{3,2})$ and $s_q=\dim q(S)$. Either $S^2$
               contains an invertible matrix (giving $q=2$), namely when
               $\dim\{(M_{0,2},M_{1,2},M_{3,2}):M\in S\}\ge 2$ or, after shearing to
-              $M_{0,2}=M_{1,2}=0$, when both $(M_{2,2},M_{3,2})$ and $(M_{3,2},M_{3,3})$
-              have $2$-dimensional range; or else, possibly after transposing and swapping
+              $M_{0,2}=M_{1,2}=0$ (where absence of a nonzero common left kernel forces
+              $(M_{0,3},M_{1,3})$ to surject onto $\C^2$), when both $(M_{2,2},M_{3,2})$ and
+              $(M_{3,2},M_{3,3})$ have $2$-dimensional range; or else, possibly after transposing and swapping
               coordinates $2\leftrightarrow 3$, a shear reduces $S$ to the $s_q=1$ normal
               form where column~$2$ is $1$-dimensional with $M_{0,2}=M_{1,2}=M_{2,2}=0$
               (leaving $M_{3,2}$ as its sole nonzero entry), while $v(M)=(M_{2,0},M_{2,1})$
@@ -3117,7 +3121,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_quartic_word_expansion}
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_quartic_word_expansion}
     For~(1), fix $p>0$ and induct on $r$. For $r=0$ the product algebra is zero and the
     bound is trivial. For $r+1$ blocks, let $\pi_0$ project onto block~$0$, let
     $\pi_{\mathrm{tail}}$ project onto the remaining $r$ blocks, and put
@@ -3145,7 +3149,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{proof}
 
 \begin{lemma}[Projection invariance, power fixed points, and unitary irreducibility]
-    \label{lem:periodic_root_channel_invariance_helpers}
+    \label{lem:periodic_root_channel_invariance}
     \lean{Channel.lower_eq_zero_of_proj_invariant,
         Channel.fixedPoint_pow_of_fixedPoint,
         Channel.isIrreducibleFamily_of_single_isometry}
@@ -3206,7 +3210,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_multiblock_word_expansion_lifting,lem:periodic_faithful_complete_reducibility,thm:periodic_choi_rank_kraus_span,thm:periodic_irreducible_root_constraints,lem:periodic_root_channel_invariance_helpers}
+    \uses{lem:periodic_multiblock_word_expansion_lifting,lem:periodic_faithful_complete_reducibility,thm:periodic_choi_rank_kraus_span,thm:periodic_irreducible_root_constraints,lem:periodic_root_channel_invariance}
     For~(1), represent $\mathcal F=\E_K$ with Kraus operators $K_i\in M_4(\C)$ and let
     $S=\spn_{\C}\{K_i\}$. If $\mathcal F^p$ is irreducible then $\mathcal F$ is
     irreducible by Theorem~\ref{thm:periodic_irreducible_root_constraints}, so $S$ is
@@ -3221,7 +3225,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $\operatorname{rank}C_{\E_K}\le\operatorname{rank}C_{\E_K^p}$.
 
     For~(3), pick a minimal left-canonical Kraus family $K$ for $\mathcal F$. By
-    Lemma~\ref{lem:periodic_root_channel_invariance_helpers}(1),
+    Lemma~\ref{lem:periodic_root_channel_invariance}(1),
     $(\Id-P_k)\E_K(P_k)(\Id-P_k)=0$ implies $K_i P_k=P_k K_i P_k$; summing over
     $l\in\{0,\ldots,r-1\}$ with orthogonality and completeness $\sum_l P_l=\Id$ gives
     \begin{align}
@@ -3240,12 +3244,12 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $V_k^\dagger W_\alpha\neq 0$ force $\ker(V_k^\dagger W_\alpha)=\{0\}$, hence
     $c_\alpha\le d_k\le 4$, and part~(2) concludes.
 
-    For~(4) and~(5), Lemma~\ref{lem:periodic_root_channel_invariance_helpers}(2) lifts a
+    For~(4) and~(5), Lemma~\ref{lem:periodic_root_channel_invariance}(2) lifts a
     fixed point of $\mathcal F$ to $\mathcal F^p$, and
     Lemma~\ref{lem:periodic_faithful_complete_reducibility} decomposes $\mathcal F$ into
     irreducible blocks of positive dimensions summing to $D$. When $D=4$, every summand
     satisfies $d_k\le 4$. When $D=5$ and $\mathcal F$ is not irreducible,
-    Lemma~\ref{lem:periodic_root_channel_invariance_helpers}(3) rules out a single block of
+    Lemma~\ref{lem:periodic_root_channel_invariance}(3) rules out a single block of
     dimension $5$, so every summand satisfies $d_k\le 4$. In both cases part~(2) gives
     $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
 \end{proof}
