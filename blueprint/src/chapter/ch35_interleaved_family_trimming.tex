@@ -1341,7 +1341,8 @@ extraction.
     \label{lem:alvv_sample_once_scalar_bounds}
     \lean{Real.interleaved_single_base_sample_and_accuracy_bounds,
         Real.interleaved_single_base_threshold_width_bounds,
-        Real.interleaved_single_base_filter_tradeoff}
+        Real.interleaved_single_base_filter_tradeoff,
+        Real.interleaved_single_base_tree_radius_le}
     \leanok
     Let $r \ge 1$ and $D \ge 4$ be integers and let $\beta \in (0, 1]$. Put
     \begin{align}
@@ -1385,6 +1386,12 @@ extraction.
         \left(2\exp\!\left(-2\ell^2\sqrt{\frac{4g/5}{R}}\right)\right)^2 \le \Delta.
         \label{eq:ch35_so_chebyshev}
     \end{align}
+    Finally, for any integers $L \ge 0$, $D_{\mathrm{ref}} \ge 1$, and real $a > 0$,
+    \begin{align}
+        \frac{1}{1000\, D_{\mathrm{ref}}\lceil 1/a \rceil \sqrt{L + 1}}
+         & \le \frac{a}{256\, D_{\mathrm{ref}}\sqrt{L + 1}}.
+        \label{eq:ch35_so_radius_dom_scalar}
+    \end{align}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:interleaved_filter_scale_count,lem:interleaved_actual_suppression,thm:independent_truncation_filter_exponent}
@@ -1409,6 +1416,7 @@ extraction.
     Lemma~\ref{lem:interleaved_actual_suppression} at $D_{\mathrm{inner}}$ gives
     $D_{\mathrm{inner}}^{12}(2\exp(-2\ell^2\sqrt{(4g/5)/R}))^2 \le 1/200000$, which
     is~(\ref{eq:ch35_so_chebyshev}) since $D^6 = D_{\mathrm{inner}}^{12}$.
+    Finally, $a\lceil 1/a \rceil \ge 1$ and $256 \le 1000$ directly imply~(\ref{eq:ch35_so_radius_dom_scalar}).
 \end{proof}
 
 \begin{lemma}[Universal single-base physical scalar parameters]
@@ -1567,7 +1575,8 @@ extraction.
 
 \begin{theorem}[Physical sample-once interleaved $D s^2$ tree with $(L-1)\beta$ failure bound]
     \label{thm:alvv_sample_once_ds2_tree_failure}
-    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le}
+    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le_with_words,
+        TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le}
     \leanok
     \uses{def:alvv_sample_once_tree_objects}
     There exist universal constants $C_{\mathrm{tail}}, C \ge 21$ and $K_{\mathrm{ref}} > 0$
@@ -1590,7 +1599,11 @@ extraction.
     \end{align}
     an $r$-dimensional reference subspace $U_{\mathrm{ref}}$ of open MPS of bond at most
     $r^2 B_{\mathrm{ref}}$, and for every long interval $J$ of length greater than $4\ell$
-    a physical family $F_J$ of $N_J \le D$ operators such that, with
+    a calibrated target space $T_J$ of dimension $r$ mutually $\tau$-close to $G$ (and
+    mutually $4\tau$-close to $U_{\mathrm{ref}}$) together with a physical family $F_J$ of
+    $N_J \le D$ operators certifying that every $\delta$-viable subspace $S$ for $T_J$ with
+    $\delta < 1$ grows in $p$ ordered rounds to dimension at most $D^p \dim S$ and viability
+    error $\Delta^p / (1 - \delta)^2$ for $T_J$, such that, with
     \begin{align}
         \xi_{\max} & = \frac{a}{256\, r^2 B_{\mathrm{ref}} \sqrt{L + 1}} > 0,
         \label{eq:ch35_so_xi_max}
@@ -1722,11 +1735,11 @@ extraction.
     in~\cite{gap:alvv16_approximation_parameters}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:alvv_sample_once_ds2_tree_failure,lem:physical_dg_automatic_refinement,lem:full_interval_viability,lem:physical_dg_native_root_filter_trim,lem:full_interval_trim_native_mps}
+    \uses{thm:alvv_sample_once_ds2_tree_failure,lem:alvv_sample_once_scalar_bounds,lem:physical_dg_automatic_refinement,lem:full_interval_viability,lem:physical_dg_native_root_filter_trim,lem:full_interval_trim_native_mps}
     Apply Theorem~\ref{thm:alvv_sample_once_ds2_tree_failure} to construct the tree
     parameters, $B_{\mathrm{tree}}$, and physical families $(N_J, F_J)$ independently of
-    $\eta$ and the Haar choices. Because $a \lceil 1/a \rceil \ge 1$, the coarse radius
-    bound satisfies
+    $\eta$ and the Haar choices. By~(\ref{eq:ch35_so_radius_dom_scalar}) of
+    Lemma~\ref{lem:alvv_sample_once_scalar_bounds}, the coarse radius bound satisfies
     \begin{align}
         \frac{1}{1000\, D_{\mathrm{tree}}\sqrt{L + 1}}
          & \le \frac{a}{256\, D_{\mathrm{ref}}\sqrt{L + 1}} = \xi_{\max}.
@@ -1746,4 +1759,304 @@ extraction.
     of $S_0$ into the open-MPS bond $B_{\mathrm{out}}$ on $W_0$. Finally,
     Lemma~\ref{lem:physical_dg_automatic_refinement} applied directly to $S_0$ with count $M$
     produces all conclusions for $S$, $W$, and $R$.
+\end{proof}
+
+\subsection{Uniform polynomial bond, recursive energy estimation, and printed final refinement}
+\label{sec:alvv_sample_once_output}
+
+We next combine the sample-once interleaved $D s^2$ tree with uniform polynomial bond
+scaling (including the universal $C_{\deg} U_0^{10}/g^2$ control on both degree and
+logarithmic prefactor), simultaneous recursive regional energy estimation using the same
+node families, and the literal printed iteration count for $\delta$-closeness in final
+refinement.
+
+\begin{lemma}[Uniform polynomial bond for the single-base sample-once output]
+    \label{lem:alvv_sample_once_scalar_polynomial_bound}
+    \lean{Real.exists_interleaved_single_base_output_polynomial_bound_with_constants}
+    \leanok
+    Fix universal constants $C_{\mathrm{scale}} \ge 21$ and
+    $K_{\mathrm{tree}}, K_{\mathrm{final}} > 0$. There exists a universal constant
+    $C_{\deg} > 0$ such that for every nonnegative integer $q$ and every $\gamma > 0$,
+    putting $g = \min\{\gamma, 1\}$, $m = \max\{q, 50\}$, and
+    $U_0 = 1 + \log m + \log(1/g)$, there exist $C > 0$ and
+    $k_{\mathrm{poly}} \in \mathbb{N}$ obeying
+    \begin{align}
+        \log\max\{C, 1\}  & \le C_{\deg}\frac{U_0^{10}}{g^2}, &
+        k_{\mathrm{poly}} & \le C_{\deg}\frac{U_0^{10}}{g^2}
+        \label{eq:ch35_so_univ_deg_prefactor}
+    \end{align}
+    with the following property. For every chain length $L$, ground multiplicity $r \ge 1$,
+    integers $D \ge 4$, $s \ge 2$, and $M \in \mathbb{N}$ with $M \le D s^2$, spectral width
+    $A$ obeying $\gamma \le A \le L + 1$, and failure parameter $\beta \in (0, 1)$, suppose
+    $\log D$ obeys~(\ref{eq:ch35_so_logD}) (with $C_{\mathrm{scale}}$ in place of $C$, and
+    $w, v$ defined by~(\ref{eq:ch35_so_w_A}) and~(\ref{eq:ch35_so_ell_t_Delta})) and
+    $s \le 4097\, r(\log D + w)$.
+    Set $Z_0 = (L + 1)(r + 1)$ and $Z_{0,\beta} = Z_0 (2 + \sqrt{1/\beta})$. Then
+    \begin{align}
+        \max\{D, s, M\} & \le C\, Z_{0,\beta}^{k_{\mathrm{poly}}},
+        \label{eq:ch35_so_dsm_poly_beta}
+    \end{align}
+    and whenever $(L + 1)^{-2} \le \beta$ the exact factor drops out:
+    \begin{align}
+        \max\{D, s, M\} & \le C\, Z_0^{k_{\mathrm{poly}}}.
+        \label{eq:ch35_so_dsm_poly_regA}
+    \end{align}
+    With $a = 3/(32 D^2 s^3)$, $\tau = a^2 / 2^{20}$, $c = \gamma / A$,
+    $u = 1 + \log q + \log(1/g)$, and
+    $b_{\mathrm{tree}} = 16 + \log(1/g) + \log(32\, r(L + 1)/\tau)$, for any tree reference
+    bound $B_{\mathrm{tree}} \ge 1$ obeying~(\ref{eq:ch35_so_log_Bref}) with $K_{\mathrm{tree}}$
+    and $b_{\mathrm{tree}}$ in place of $K_{\mathrm{ref}}$ and $b_{\mathrm{ref}}$, any
+    accuracy $\eta > 0$, any target $\rho_{\mathrm{target}} \in [\eta\gamma/(2A + \eta\gamma), 1]$,
+    and any final reference bound $B_{\mathrm{final}} \ge 1$ obeying~(\ref{eq:ch35_so_log_Bref})
+    with $K_{\mathrm{final}}$ and
+    $b_{\mathrm{final}} = 16 + \log(1/g) + \log(32\, r(L + 1)/\varepsilon_{\mathrm{final}})$
+    (where $\varepsilon_{\mathrm{final}} = c^2 \rho_{\mathrm{target}} / 32768$), setting
+    $D_{\mathrm{common}} = \max\{r^2 B_{\mathrm{tree}}\lceil 1/a \rceil,\, r^2 B_{\mathrm{final}}\}$,
+    $N_{\mathrm{final}} = \lceil 100 D^{12}/(c\,\rho_{\mathrm{target}}) \rceil$, and
+    $B_{\mathrm{out}} = 10^6 (D_{\mathrm{common}} N_{\mathrm{final}})^2 (L + 1) M^2$, we have
+    \begin{align}
+        B_{\mathrm{out}} & \le C\bigl(Z_0 (1 + \eta^{-1})(2 + \sqrt{1/\beta})\bigr)^{k_{\mathrm{poly}}},
+        \label{eq:ch35_so_bout_poly_beta}
+    \end{align}
+    and whenever $(L + 1)^{-2} \le \beta$,
+    \begin{align}
+        B_{\mathrm{out}} & \le C\bigl(Z_0 (1 + \eta^{-1})\bigr)^{k_{\mathrm{poly}}}.
+        \label{eq:ch35_so_bout_poly_regA}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Set $L_{\mathrm{eff}} = \max\{L, \lceil \sqrt{1/\beta} \rceil\}$. Because
+    $(L_{\mathrm{eff}} + 1)^{-2} \le \beta$, we have
+    $w \le 1 + \log r + 2\log(L_{\mathrm{eff}} + 1)$ and
+    $L_{\mathrm{eff}} + 1 \le (L + 1)(2 + \sqrt{1/\beta})$, while under
+    $(L + 1)^{-2} \le \beta$ the unaugmented length $L$ already satisfies
+    $w \le 1 + \log r + 2\log(L + 1)$. Absorbing $v$ into $U_0 + 17$ gives
+    $\log D \le K_D w$ with $K_D \le C_K U_0^7 / g$, which yields polynomial bounds
+    $D \le e^{K_D} Z_{0,\mathrm{eff}}^{\lceil 2K_D \rceil}$,
+    $s \le 8194(K_D + 1) Z_{0,\mathrm{eff}}^2$, and
+    $M \le D s^2 \le C_{\mathrm{dsm}} Z_{0,\mathrm{eff}}^{\lceil 2K_D \rceil + 4}$ with
+    $C_{\mathrm{dsm}} = e^{K_D}(8194(K_D + 1))^2$ and
+    $Z_{0,\mathrm{eff}} = (L_{\mathrm{eff}} + 1)(r + 1)$. Comparing the sample-once
+    quantities $a = 3/(32 D^2 s^3)$, $\rho_{\mathrm{target}} \ge \eta\gamma/(2A + \eta\gamma)$,
+    and $M \le D s^2$ monotonically against the larger coarse profile ($a_{\mathrm{old}} =
+        3/(32 D^{12} s^5) \le a$, $M \le D^6 s^3$, and larger logarithmic arguments
+    $b_{\mathrm{tree}}, b_{\mathrm{final}}$) produces a prefactor $C_0 > 0$ and degree
+    $k_{\mathrm{poly}} \ge \lceil 2 K_D \rceil + 4$ for $B_{\mathrm{out}}$. Setting
+    $C = \max\{C_0, C_{\mathrm{dsm}}\}$ simultaneously yields~(\ref{eq:ch35_so_dsm_poly_beta})--(\ref{eq:ch35_so_bout_poly_regA})
+    and preserves the universal logarithmic prefactor and degree bounds~(\ref{eq:ch35_so_univ_deg_prefactor}).
+\end{proof}
+
+\begin{lemma}[Same-family recursive regional energy estimation on the sample-once tree]
+    \label{lem:alvv_sample_once_root_energy}
+    \lean{TNLean.MPS.AreaLaw.sampleOnce_soft_regional_filter_precision_bounds,
+        TNLean.MPS.AreaLaw.exists_sampleOnce_root_energy_of_calibrated_words}
+    \leanok
+    \uses{def:alvv_sample_once_tree_objects,def:soft_word_energy_update,def:balanced_regional_energy_assignment}
+    Let $D_{\mathrm{inner}} \ge 2$ and $s \ge 1$ be integers, and set
+    $D = D_{\mathrm{inner}}^2$, $a = 3/(32 D^2 s^3)$, $\tau = a^2 / 2^{20}$, and
+    $\Delta = (200000\, D^6)^{-1}$. Then
+    \begin{align}
+        0 < \tau                       & \le \frac{1}{1024(D_{\mathrm{inner}} + 1)}, &
+        0 < \frac{\Delta}{(1 - 1/4)^2} & \le \frac{1}{100(D_{\mathrm{inner}} + 1)}.
+        \label{eq:ch35_so_energy_precision}
+    \end{align}
+    Consequently, on any chain of local dimension $q > 0$ with $0 \le \Phi_i \le I$, ground
+    energy $\mu$ and gap $\gamma > 0$, $\ell \ge 21$,
+    $D_{\mathrm{inner}} = (\max\{q, 50\}\ell^2)^{22\ell}$, and long-interval targets $T_J$
+    with $\dim T_J = \dim G$ and families $F_J$ satisfying the $\tau$-closeness and
+    ordered-word viability bounds of Theorem~\ref{thm:alvv_sample_once_ds2_tree_failure},
+    every product-Haar choice in the joint viability event $\mathcal{G}$ carries a single
+    simultaneous scalar assignment $e : \mathbb{N} \times \mathbb{N} \to \mathbb{R}$ such that:
+    \begin{enumerate}
+        \item $e(0, L)$ is a one-sided regional lower energy estimate of width $49/16$ for
+              $[0, L)$, and of width $0$ if $L \le 4\ell$;
+        \item on every long interval $J = [l, r)$ in the balanced merge list with midpoint
+              $\mathrm{mid} = l + \lfloor(r - l)/2\rfloor$, $e(l, r)$ has width $49/16$,
+              any short child has exact width $0$, and $e(l, r)$ is realized from the child
+              estimates $e(l, \mathrm{mid})$, $e(\mathrm{mid}, r)$ and the actual sample-once
+              child spaces by the literal raw soft-compression update of the same family $F_J$
+              on collars of width $\ell$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:soft_word_node_energy_update,lem:balanced_root_regional_energy_assignment,lem:balanced_interval_merge_closure}
+    Since $D_{\mathrm{inner}} \ge 2$ and $s \ge 1$, we have
+    $D^2 s^3 = D_{\mathrm{inner}}^4 s^3 \ge D_{\mathrm{inner}}$ and
+    $D^6 = D_{\mathrm{inner}}^{12} \ge D_{\mathrm{inner}}$, which directly verify both
+    inequalities in~(\ref{eq:ch35_so_energy_precision}). From $\ell \ge 21$, we also have
+    $50\ell^2 \le D_{\mathrm{inner}}$; for every product-Haar choice in $\mathcal{G}$,
+    Lemma~\ref{lem:balanced_interval_merge_closure} ensures that every child of a listed long
+    node is either a short leaf (whose full local space is $3/200$-viable) or itself listed
+    in the balanced merge list (hence $3/200$-viable by membership in $\mathcal{G}$).
+    Applying Lemma~\ref{lem:soft_word_node_energy_update}
+    under~(\ref{eq:ch35_so_energy_precision}) at each listed long node with the one-word
+    case ($p = 1$) of the viability certificate supplies the node energy update, and
+    Lemma~\ref{lem:balanced_root_regional_energy_assignment} assembles the single recursive
+    assignment $e$ over the whole tree.
+\end{proof}
+
+\begin{theorem}[Unified sample-once $D s^2$ output with polynomial bond and energy]
+    \label{thm:alvv_sample_once_unified_output}
+    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy,
+        TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_ritz_polynomial_bound_with_constants}
+    \leanok
+    \uses{def:alvv_sample_once_tree_objects,def:soft_word_energy_update,def:balanced_regional_energy_assignment}
+    There exist universal constants $C_{\mathrm{tail}}, C_{\mathrm{scale}} \ge 21$ and
+    $K_{\mathrm{tree}}, K_{\mathrm{final}}, C_{\deg} > 0$ such that for every local
+    dimension $q$ and every gap $\gamma > 0$, setting $g = \min\{\gamma, 1\}$ and
+    $U_0 = 1 + \log\max\{q, 50\} + \log(1/g)$, there exist $C > 0$ and
+    $k_{\mathrm{poly}} \in \mathbb{N}$ satisfying~(\ref{eq:ch35_so_univ_deg_prefactor})
+    with the following property. Under the physical hypotheses of
+    Theorem~\ref{thm:alvv_sample_once_ds2_tree_ritz} for any $\beta \in (0, 1)$, let
+    $Z_0 = (L + 1)(r + 1)$ and $Z_{0,\beta} = Z_0(2 + \sqrt{1/\beta})$, and retain
+    $B_{\mathrm{tree}}, D_{\mathrm{ref}}, \xi_{\max}, D_{\mathrm{tree}}$ from
+    Theorem~\ref{thm:alvv_sample_once_ds2_tree_ritz}. Then the single-base
+    parameters $\ell, D, s, k, M$ obey $M = D^k s \le D s^2$ together with the uniform
+    polynomial bounds~(\ref{eq:ch35_so_dsm_poly_beta}) and (whenever $(L + 1)^{-2} \le \beta$)
+    (\ref{eq:ch35_so_dsm_poly_regA}), and the physical tree families $(N_J, F_J)$ with
+    $N_J \le D$ are constructed before every $\eta > 0$ and all Haar choices. For every
+    $\eta > 0$, putting $Z = Z_0(1 + \eta^{-1})$ and $Z_\beta = Z(2 + \sqrt{1/\beta})$, with
+    $\rho, n, B_{\mathrm{final}}, D_{\mathrm{common}}, N_{\mathrm{final}}$ as in
+    Theorem~\ref{thm:alvv_sample_once_ds2_tree_ritz}, the common radius $\xi$
+    of~(\ref{eq:ch35_so_common_xi}) satisfies $0 < \xi \le \xi_{\max}$, the output bond
+    $B_{\mathrm{out}} = 10^6 (D_{\mathrm{common}} N_{\mathrm{final}})^2 (L + 1) M^2$ satisfies
+    both
+    \begin{align}
+        B_{\mathrm{out}}                                 & \le C\, Z_\beta^{k_{\mathrm{poly}}}, &
+        (L + 1)^{-2} \le \beta \implies B_{\mathrm{out}} & \le C\, Z^{k_{\mathrm{poly}}},
+        \label{eq:ch35_so_unified_bout}
+    \end{align}
+    the unconditional $M \le D s^2$ node profile and both Borel bounds
+    $\mathbb{P}(\mathcal{G}^c) \le (L - 1)\beta$ and
+    $\mathbb{P}(\mathcal{G}) \ge 1 - (L - 1)\beta$ of~(\ref{eq:ch35_so_tree_failure}) hold at
+    $\xi$, and every product-Haar choice in $\mathcal{G}$ simultaneously carries:
+    \begin{enumerate}
+        \item a recursive same-family regional energy assignment $e$ satisfying all
+              conclusions of Lemma~\ref{lem:alvv_sample_once_root_energy};
+        \item a $3/200$-close native root $W_0$ of all-span open-MPS bond at most
+              $B_{\mathrm{out}}$;
+        \item the $n$-step literal raw-filter-and-trim iterate $S$ ($\dim S \le M \le D s^2$)
+              whose native image $W$ is $\rho$-close to $G$ and whose $r$-dimensional Ritz
+              subspace $R \le W$ is mutually $\eta/2$-close to $G$ with all-span open-MPS
+              bond at most $B_{\mathrm{out}}$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:alvv_sample_once_ds2_tree_failure,lem:alvv_sample_once_scalar_bounds,lem:physical_dg_automatic_refinement,lem:alvv_sample_once_scalar_polynomial_bound,lem:alvv_sample_once_root_energy,lem:full_interval_viability,lem:physical_dg_native_root_filter_trim,lem:full_interval_trim_native_mps}
+    Combine Theorem~\ref{thm:alvv_sample_once_ds2_tree_failure} (retaining the calibrated
+    targets $T_J$ and ordered-word viability certificates),
+    Lemma~\ref{lem:physical_dg_automatic_refinement}, and
+    Lemma~\ref{lem:alvv_sample_once_scalar_polynomial_bound}. Since $0 \le \Phi_i \le I$
+    on the $L - 1$ bonds and $\mu \ge 0$, we have $\gamma \le \|H\| - \mu \le L + 1$, so
+    Lemma~\ref{lem:alvv_sample_once_scalar_polynomial_bound} yields
+    (\ref{eq:ch35_so_dsm_poly_beta}), (\ref{eq:ch35_so_dsm_poly_regA}), and
+    (\ref{eq:ch35_so_unified_bout}) at $\rho_{\mathrm{target}} = \rho$. By
+    (\ref{eq:ch35_so_radius_dom_scalar}) of Lemma~\ref{lem:alvv_sample_once_scalar_bounds},
+    the common radius satisfies $0 < \xi \le \xi_{\max}$, so
+    Theorem~\ref{thm:alvv_sample_once_ds2_tree_failure} supplies both the unconditional
+    $M$-profile and the Borel event $\mathcal{G}$ at $\xi$. On each choice in $\mathcal{G}$,
+    Lemma~\ref{lem:alvv_sample_once_root_energy} builds the recursive energy assignment from
+    the same families $F_J$, Lemma~\ref{lem:full_interval_viability} converts root viability
+    into $3/200$-closeness of $W_0$ to $G$, Lemma~\ref{lem:physical_dg_native_root_filter_trim}
+    gives $A > 0$ and $0 < c \le 1$ (so $D_{\mathrm{common}} N_{\mathrm{final}} \ge 1$),
+    Lemma~\ref{lem:full_interval_trim_native_mps} turns the recorded-generator rank profile
+    of $S_0$ into the all-span open-MPS bond $B_{\mathrm{out}}$ on $W_0$, and
+    Lemma~\ref{lem:physical_dg_automatic_refinement} applied directly to $S_0$ with count $M$
+    produces the refined iterate $S$, its $\rho$-close native image $W$, and the mutually
+    $\eta/2$-close $r$-dimensional Ritz subspace $R \le W$ of open-MPS bond at most
+    $B_{\mathrm{out}}$.
+\end{proof}
+
+\begin{corollary}[Flagship high-probability sample-once $D s^2$ output at $\beta = 1/L^2$]
+    \label{cor:alvv_sample_once_unified_high_prob}
+    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy_high_prob}
+    \leanok
+    \uses{def:alvv_sample_once_tree_objects,def:soft_word_energy_update,def:balanced_regional_energy_assignment}
+    In Theorem~\ref{thm:alvv_sample_once_unified_output}, if $L \ge 2$ and $\beta = 1/L^2$,
+    then $(L + 1)^{-2} \le \beta$, so the exact polynomial bounds
+    \begin{align}
+        \max\{D, s, M\}  & \le C\bigl((L + 1)(r + 1)\bigr)^{k_{\mathrm{poly}}},               &
+        B_{\mathrm{out}} & \le C\bigl((L + 1)(r + 1)(1 + \eta^{-1})\bigr)^{k_{\mathrm{poly}}}
+        \label{eq:ch35_so_high_prob_poly}
+    \end{align}
+    hold with universal constants obeying~(\ref{eq:ch35_so_univ_deg_prefactor}), the Borel
+    joint success event $\mathcal{G}$ obeys $\mathbb{P}(\mathcal{G}^c) < 1/L$ and
+    $\mathbb{P}(\mathcal{G}) > 1 - 1/L$, and every choice in $\mathcal{G}$ simultaneously
+    carries the recursive same-family energy assignment, the $3/200$-close native root, and
+    the mutually $\eta/2$-close $r$-dimensional Ritz subspace of open-MPS bond at most
+    $B_{\mathrm{out}}$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:alvv_sample_once_unified_output,thm:physical_ld_canonical_tree_output}
+    Since $L \ge 2$, we have $0 < 1/L^2 < 1$ and $(L + 1)^{-2} \le 1/L^2$. Instantiating
+    Theorem~\ref{thm:alvv_sample_once_unified_output} at $\beta = 1/L^2$ immediately gives
+    (\ref{eq:ch35_so_high_prob_poly}), and
+    Theorem~\ref{thm:physical_ld_canonical_tree_output} upgrades
+    $\mathbb{P}(\mathcal{G}^c) \le (L - 1)/L^2$ to strict $> 1 - 1/L$ success probability.
+\end{proof}
+
+\begin{theorem}[Printed final-refinement iteration count on the sample-once $D s^2$ tree]
+    \label{thm:alvv_sample_once_printed_step_closeness}
+    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_printed_step_closeness}
+    \leanok
+    \uses{def:alvv_sample_once_tree_objects}
+    Under the universal constants, polynomial pair $(C, k_{\mathrm{poly}})$
+    obeying~(\ref{eq:ch35_so_univ_deg_prefactor}), physical hypotheses, and tree families
+    $(N_J, F_J)$ ($N_J \le D$) of Theorem~\ref{thm:alvv_sample_once_unified_output} for any
+    $\beta \in (0, 1)$, retaining $B_{\mathrm{tree}}, D_{\mathrm{ref}}, D_{\mathrm{tree}},
+        \xi_{\max}$ from Theorem~\ref{thm:alvv_sample_once_ds2_tree_ritz}, fix any target
+    closeness $\delta \in (0, 1/2]$ and set
+    \begin{align}
+        n_{\mathrm{printed}}
+         & = \left\lfloor \frac{10\|H\|}{\gamma}\log\frac{1}{\delta} \right\rfloor, &
+        \varepsilon_{\mathrm{final}}
+         & = \frac{c^2 \delta}{32768},                                              &
+        N_{\mathrm{final}}
+         & = \left\lceil \frac{100 D^{12}}{c\delta} \right\rceil,
+        \label{eq:ch35_so_printed_params}
+    \end{align}
+    with $c = \gamma/(\|H\| - \mu)$. Then there exists an integer $B_{\mathrm{final}} \ge 1$
+    obeying~(\ref{eq:ch35_so_log_Bref}) at $K_{\mathrm{final}}$ and
+    $b_{\mathrm{final}} = 16 + \log(1/g) + \log(32\, r(L + 1)/\varepsilon_{\mathrm{final}})$
+    such that, with $D_{\mathrm{common}} = \max\{D_{\mathrm{tree}}, r^2 B_{\mathrm{final}}\}$,
+    $\xi = (1000\, D_{\mathrm{common}} N_{\mathrm{final}} \sqrt{L + 1})^{-1}$, and
+    $B_{\mathrm{out}} = 10^6 (D_{\mathrm{common}} N_{\mathrm{final}})^2 (L + 1) M^2$, we have
+    $0 < \xi \le \xi_{\max}$, the unconditional $M \le D s^2$ tree profile and both Borel
+    bounds $\mathbb{P}(\mathcal{G}^c) \le (L - 1)\beta$ and
+    $\mathbb{P}(\mathcal{G}) \ge 1 - (L - 1)\beta$ of~(\ref{eq:ch35_so_tree_failure}) hold at
+    $\xi$,
+    \begin{align}
+        B_{\mathrm{out}}
+         & \le C\bigl((L + 1)(r + 1)(1 + \delta^{-1})(2 + \sqrt{1/\beta})\bigr)^{k_{\mathrm{poly}}},
+        \label{eq:ch35_so_printed_bout_beta}
+    \end{align}
+    and $B_{\mathrm{out}} \le C((L + 1)(r + 1)(1 + \delta^{-1}))^{k_{\mathrm{poly}}}$ whenever
+    $(L + 1)^{-2} \le \beta$. For every product-Haar choice in $\mathcal{G}$, letting
+    $S$ be the $n_{\mathrm{printed}}$-step literal raw-filter-and-trim iterate of the root
+    $S_0$ under $K_{\mathrm{raw}} = I - \|H\|^{-1} H$ at radius $\xi$ and $W$ its native
+    full-chain image, we have $n_{\mathrm{printed}} > 0$, $\dim S \le M \le D s^2$, $W$ is
+    $\delta$-close to $G$ (equivalently $S$ is $\delta$-viable for $G$), and every vector of
+    $W$ is an open MPS of bond at most $B_{\mathrm{out}}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:alvv_sample_once_ds2_tree_failure,lem:alvv_sample_once_scalar_bounds,thm:physical_dg_mps_reference_subspace,lem:alvv_sample_once_scalar_polynomial_bound,lem:physical_dg_native_root_filter_trim,lem:physical_dg_printed_refinement_steps,lem:full_interval_viability,lem:full_interval_filter_trim_iterates,lem:full_interval_trim_native_mps}
+    Apply Theorem~\ref{thm:alvv_sample_once_ds2_tree_failure} to construct the tree
+    parameters and families $(N_J, F_J)$, and apply
+    Lemma~\ref{thm:physical_dg_mps_reference_subspace} at
+    $\varepsilon_{\mathrm{final}} = c^2\delta/32768 \le c^2\delta/1024$ to obtain
+    $B_{\mathrm{final}}$ and the open-MPS ground-space reference $U_{\mathrm{final}}$.
+    Because $\delta\gamma/(2A + \delta\gamma) \le \delta \le 1$,
+    Lemma~\ref{lem:alvv_sample_once_scalar_polynomial_bound} instantiated at
+    $\eta = \rho_{\mathrm{target}} = \delta$ gives~(\ref{eq:ch35_so_printed_bout_beta}) and
+    its $(L + 1)^{-2} \le \beta$ refinement. By~(\ref{eq:ch35_so_radius_dom_scalar}) of
+    Lemma~\ref{lem:alvv_sample_once_scalar_bounds}, the common radius $\xi$ satisfies both
+    $\xi \le \xi_{\max}$ and the trimming budget
+    $\xi\sqrt{(L - 1)b^2} \le c\delta/48$ ($b = r^2 B_{\mathrm{final}}$). By
+    Lemma~\ref{lem:physical_dg_printed_refinement_steps}, the printed count
+    $n_{\mathrm{printed}}$ is strictly positive and obeys
+    $n_{\mathrm{printed}} \ge (4/c)\log(1/\delta)$, so the $n_{\mathrm{printed}}$-step
+    iterate of each root $S_0$ on $\mathcal{G}$ has native image $W$ that is $\delta$-close
+    to $G$, dimension $\dim S \le \dim S_0 \le M$, and recorded-generator rank profile giving
+    the open-MPS bond $B_{\mathrm{out}}$ via Lemma~\ref{lem:full_interval_trim_native_mps}.
+    Full-interval viability follows from Lemma~\ref{lem:full_interval_viability}.
 \end{proof}

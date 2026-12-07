@@ -8,24 +8,30 @@ It supports the separate energy-estimation image in
 
 \begin{lemma}[A regional energy estimate from the same word family]
     \label{lem:soft_same_word_compressed_energy}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_native_soft_word_compressed_energy_estimate}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_native_soft_word_compressed_energy_estimate_of_precision,
+        TNLean.MPS.AreaLaw.ALVV.exists_native_soft_word_compressed_energy_estimate}
     \leanok
     Let $H=\sum_i h_i$ be a chain with positive local dimension,
     $0\le h_i\le I$ and the designated nearest-neighbour supports.
     Write $G$ for its full ground space. Fix $l\le u\le v\le r\le L$
     with $u-l,r-v\le2\ell$, and integers
-    $\ell\ge21$, $D\ge2$, $s\ge1$, $50\ell^2\le D$. Put
+    $\ell\ge21$, $D\ge2$ with $50\ell^2\le D$. Let $\tau,\ell_{\mathrm{loss}}>0$
+    obey $\tau\le [1024(D+1)]^{-1}$ and $\ell_{\mathrm{loss}}\le [100(D+1)]^{-1}$;
+    in particular, for every integer $s\ge1$, the choice
     \begin{align}
-        a      & =\frac{3}{32D^{12}s^5},  &
-        \tau   & =\frac{a^2}{2^{20}},     &
-        \Delta & =\frac{1}{200000D^{12}}.
+        a                    & =\frac{3}{32D^{12}s^5},  &
+        \tau                 & =\frac{a^2}{2^{20}},     &
+        \Delta               & =\frac{1}{200000D^{12}}, &
+        \ell_{\mathrm{loss}} & =\frac{\Delta}{(3/4)^2}
+        \label{eq:soft_word_precision_special}
     \end{align}
+    satisfies both bounds.
     Let $T$ be a specified full-chain space of dimension $\dim G$,
     with $G$ $\tau$-close to $T$. Let $F_1,\ldots,F_N$ be a specified
     family on the native Hilbert space of $[l,r)$. Assume that it satisfies the following
     bounds: for every $1/4$-viable $S$ for $T$, the actual one-word
     image $\sum_iF_iS$ has dimension at most $D^2\dim S$ and is
-    $\Delta/(3/4)^2$-viable for that same $T$. All viability statements
+    $\ell_{\mathrm{loss}}$-viable for that same $T$. All viability statements
     use the canonical regional tensor coordinates and retain the full
     environment.
 
@@ -61,9 +67,11 @@ It supports the separate energy-estimation image in
     \uses{lem:native_soft_parent_energy,thm:actual_adjacent_interval_merge}
     The actual central replacement gives $C=R-e_{\rm s}I\ge0$ with
     norm at most $A=768(1+\log12)+4\ell+14$, and energy at most
-    $2+\rho$ on $G$. The scalar estimates give $A+1\le D$,
-    $\tau\le1/[1024(D+1)]$, and
-    $\Delta/(3/4)^2\le1/[100(D+1)]$.
+    $2+\rho$ on $G$. The scalar estimate gives $A+1\le D$, and the
+    assumed bounds $\tau\le[1024(D+1)]^{-1}$ and
+    $\ell_{\mathrm{loss}}\le[100(D+1)]^{-1}$ apply directly (and are
+    verified for~(\ref{eq:soft_word_precision_special}) at every
+    $s\ge1$).
 
     The child merge is $3/100$-viable for $G$. Transport through the
     $\tau$-comparison makes it $1/4$-viable for the same $T$.
@@ -117,7 +125,8 @@ is asserted; see \cite{gap:alvv16_soft_regional_energy_centering}.
 
 \begin{lemma}[A one-sided node energy update]
     \label{lem:soft_word_node_energy_update}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_soft_word_node_energy_update}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_soft_word_node_energy_update_of_precision,
+        TNLean.MPS.AreaLaw.ALVV.exists_soft_word_node_energy_update}
     \leanok
     Retain the physical hypotheses, parameters, specified target and its
     own family from Lemma~\ref{lem:soft_same_word_compressed_energy}.

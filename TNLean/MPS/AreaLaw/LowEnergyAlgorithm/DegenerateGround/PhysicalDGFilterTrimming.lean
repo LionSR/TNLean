@@ -46,8 +46,10 @@ trimmed spanning vectors.
 
 This supports ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1634–1640,
 and its final refinement argument, lines 1809–1817. Physical reference
-selection and Ritz extraction are separate applications. No printed
-iteration count or algorithmic running time is asserted here.
+selection and Ritz extraction are separate applications; the printed
+iteration count `⌊10 * ‖H‖ / gamma * log (1 / delta)⌋₊` is verified for
+target closeness `delta ∈ (0, 1 / 2]` (`printed_final_refinement_steps_ge`),
+and no algorithmic running time is asserted here.
 
 **Local fix (normalized gain):** The raw operation is compared with its
 nonzero normalized multiple as in `docs/paper-gaps/alvv16_final_filter_gain.tex`.
@@ -357,6 +359,109 @@ open scoped InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
 
+/-- Any positive step count at least `(4 / c) * log (1 / rho)` of actual
+raw-filter-and-trim steps reaches the requested projection error `rho`.
+Auxiliary to ALVV, arXiv:1602.08828v2, proof of `t:alg1`, lines 1809–1817. -/
+theorem physical_dg_filterTrimIterate_of_log_bound_isCloseTo
+    {L q : ℕ} (Φ : ManyBody.BondInteraction L q)
+    (h0 : ∀ i, 0 ≤ Φ.term i) (mu nu gamma : ℝ) (hgamma : 0 < gamma) :
+    let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
+    let hH : H.IsHermitian :=
+      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+    mu ∈ spectrum ℝ H → nu ∈ spectrum ℝ H → mu < nu →
+    (∀ z ∈ spectrum ℝ H, z = mu ∨ mu + gamma ≤ z) →
+    let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
+    let M := ‖H‖
+    let K := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) (1 - M⁻¹ • H)
+    let c := gamma / (M - mu)
+    ∀ (D : ℕ), 1 ≤ D →
+    ∀ (U : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
+      (epsilon rho xi delta0 : ℝ),
+    0 ≤ epsilon → 0 < rho → rho ≤ 1 → 0 < xi → 0 ≤ delta0 → delta0 ≤ 1 / 2 →
+    Submodule.IsCloseTo epsilon G U → Submodule.IsCloseTo epsilon U G →
+    (∀ v ∈ U, IsOpenMPS L q D (fun x ↦ v x)) →
+    epsilon ≤ c ^ 2 * rho / 1024 →
+    xi * Real.sqrt (((L - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ)) ≤ c * rho / 48 →
+    ∀ (S : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))),
+    Submodule.IsCloseTo delta0 (nativeFullIntervalSpace L q S) G →
+    ∀ n : ℕ, 0 < n → 4 / c * Real.log (1 / rho) ≤ (n : ℝ) →
+      Submodule.IsCloseTo rho
+        (nativeFullIntervalSpace L q (fullIntervalFilterTrimIterate L q K xi S n)) G ∧
+      Module.finrank ℂ (fullIntervalFilterTrimIterate L q K xi S n) ≤ Module.finrank ℂ S ∧
+      IsIntervalSpanWithRankBound L q 0 L (Module.finrank ℂ S) xi
+        (fullIntervalFilterTrimIterate L q K xi S n) := by
+  intro H hH hmu hnu hmunu hgap G M K c D hD U epsilon rho xi delta0
+    hepsilon hrho hrho1 hxi hdelta0 hdelta0half hGU hUG hU hepsilonBudget hxiBudget S hS n hn0 hnlog
+  obtain ⟨_hM, _hden, hc, hc1, _hfix, _hKGo, _hhigh⟩ :=
+    physical_dg_normalized_ground_filter_spec Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap
+  change 0 < c at hc
+  change c ≤ 1 at hc1
+  let u : ℕ → ℝ := Nat.rec delta0 (fun _ d ↦ (1 - c / 4) * d + c * rho / 8)
+  have hstep : ∀ k, u k ≤ 1 / 2 → u (k + 1) ≤ (1 - c / 4) * u k + c * rho / 8 :=
+    fun _ _ ↦ le_rfl
+  have hstable := Real.filter_trim_iterate_le hc hc1 hrho.le hrho1 u hdelta0half hstep
+  have hu0 : ∀ k, 0 ≤ u k := by
+    intro k
+    induction k with
+    | zero => exact hdelta0
+    | succ k ih => exact add_nonneg (mul_nonneg (by linarith) ih) (by positivity)
+  have hall : ∀ k, Submodule.IsCloseTo (u k)
+      (nativeFullIntervalSpace L q (fullIntervalFilterTrimIterate L q K xi S k)) G := by
+    intro k
+    induction k with
+    | zero => exact hS
+    | succ k ih =>
+      exact isCloseTo_nativeFullIntervalSpace_filterTrimStep_of_physical_dg
+        Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap D hD U epsilon rho xi (u k)
+        hepsilon hxi (hu0 k) (hstable.1 k) hGU hUG hU hepsilonBudget hxiBudget _ ih
+  have hterminal : u n ≤ rho :=
+    Real.filter_trim_iterate_le_of_log_bound hc hc1 hrho hrho1 u hdelta0half hstep n hnlog
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn0.ne'
+  exact ⟨(hall (m + 1)).of_le hterminal,
+    finrank_fullIntervalFilterTrimIterate_le K xi S _,
+    isIntervalSpanWithRankBound_fullIntervalFilterTrimIterate_succ hxi K S le_rfl m⟩
+
+/-- The literal printed final-refinement iteration count
+`⌊10 * M / gamma * Real.log (1 / delta)⌋₊` is positive and dominates
+`(4 / c) * Real.log (1 / delta)` with `c = gamma / (M - mu)` whenever
+`0 < delta ≤ 1 / 2`, `0 < gamma`, `0 ≤ mu`, and `gamma ≤ M - mu`.
+Supporting ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1634–1640, and
+proof of `t:alg1`, lines 1809–1817. -/
+theorem printed_final_refinement_steps_ge
+    (M mu gamma delta : ℝ)
+    (hdelta0 : 0 < delta) (hdelta : delta ≤ 1 / 2)
+    (hgamma : 0 < gamma) (hmu : 0 ≤ mu) (hgammaA : gamma ≤ M - mu) :
+    let c := gamma / (M - mu)
+    let n := ⌊10 * M / gamma * Real.log (1 / delta)⌋₊
+    0 < n ∧ 4 / c * Real.log (1 / delta) ≤ (n : ℝ) := by
+  intro c n
+  have hA0 : 0 < M - mu := hgamma.trans_le hgammaA
+  have hlog2 : (1 / 2 : ℝ) ≤ Real.log 2 := by
+    have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 1 / 2)
+    rw [one_div, Real.log_inv] at h
+    linarith only [h]
+  have hlogDelta : (1 / 2 : ℝ) ≤ Real.log (1 / delta) := by
+    have h2 : (2 : ℝ) ≤ 1 / delta := (le_div_iff₀ hdelta0).mpr (by linarith only [hdelta])
+    exact hlog2.trans (Real.log_le_log (by norm_num) h2)
+  have hratioA : 1 ≤ (M - mu) / gamma := (one_le_div hgamma).mpr hgammaA
+  have hratioM : (M - mu) / gamma ≤ M / gamma :=
+    div_le_div_of_nonneg_right (by linarith only [hmu]) hgamma.le
+  have hratio1 : 1 ≤ M / gamma := hratioA.trans hratioM
+  have hx : 10 * M / gamma * Real.log (1 / delta) = 10 * (M / gamma) * Real.log (1 / delta) := by
+    ring
+  have hfloorPos : 1 ≤ 10 * M / gamma * Real.log (1 / delta) := by
+    rw [hx]
+    nlinarith only [hratio1, hlogDelta]
+  have hnPos : 0 < n := Nat.floor_pos.mpr hfloorPos
+  have h4c : 4 / c = 4 * ((M - mu) / gamma) := by
+    dsimp only [c]
+    field_simp [hgamma.ne', hA0.ne']
+  have hgapLog : 4 / c * Real.log (1 / delta) + 1 ≤ 10 * M / gamma * Real.log (1 / delta) := by
+    rw [h4c, hx]
+    nlinarith only [hratioA, hratioM, hlogDelta]
+  have hsub := Nat.sub_one_lt_floor (10 * M / gamma * Real.log (1 / delta))
+  exact ⟨hnPos, by linarith only [hgapLog, hsub]⟩
+
 /-- An explicit logarithmic number of actual raw-filter-and-trim steps reaches
 the requested projection error. The common reference and threshold precede
 the initial candidate. The iteration count is expressed in terms of that
@@ -393,34 +498,10 @@ theorem physical_dg_filterTrimIterate_ceil_log_isCloseTo
         (fullIntervalFilterTrimIterate L q K xi S n) := by
   intro H hH hmu hnu hmunu hgap G M K c D hD U epsilon rho xi delta0
     hepsilon hrho hrho1 hxi hdelta0 hdelta0half hGU hUG hU hepsilonBudget hxiBudget S hS n
-  obtain ⟨_hM, _hden, hc, hc1, _hfix, _hKGo, _hhigh⟩ :=
-    physical_dg_normalized_ground_filter_spec Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap
-  change 0 < c at hc
-  change c ≤ 1 at hc1
-  let u : ℕ → ℝ := Nat.rec delta0 (fun _ d ↦ (1 - c / 4) * d + c * rho / 8)
-  have hstep : ∀ n, u n ≤ 1 / 2 → u (n + 1) ≤ (1 - c / 4) * u n + c * rho / 8 :=
-    fun _ _ ↦ le_rfl
-  have hstable := Real.filter_trim_iterate_le hc hc1 hrho.le hrho1 u hdelta0half hstep
-  have hu0 : ∀ n, 0 ≤ u n := by
-    intro n
-    induction n with
-    | zero => exact hdelta0
-    | succ n ih =>
-      exact add_nonneg (mul_nonneg (by linarith) ih) (by positivity)
-  have hall : ∀ n, Submodule.IsCloseTo (u n)
-      (nativeFullIntervalSpace L q (fullIntervalFilterTrimIterate L q K xi S n)) G := by
-    intro n
-    induction n with
-    | zero => exact hS
-    | succ n ih =>
-      exact isCloseTo_nativeFullIntervalSpace_filterTrimStep_of_physical_dg
-        Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap D hD U epsilon rho xi (u n)
-        hepsilon hxi (hu0 n) (hstable.1 n) hGU hUG hU hepsilonBudget hxiBudget _ ih
-  have hterminal : u n ≤ rho :=
-    Real.filter_trim_iterate_ceil_log_le hc hc1 hrho hrho1 u hdelta0half hstep
-  exact ⟨Nat.succ_pos _, (hall n).of_le hterminal,
-    finrank_fullIntervalFilterTrimIterate_le K xi S _,
-    isIntervalSpanWithRankBound_fullIntervalFilterTrimIterate_succ hxi K S le_rfl _⟩
+  exact ⟨Nat.succ_pos _, physical_dg_filterTrimIterate_of_log_bound_isCloseTo Φ h0 mu nu gamma
+    hgamma hmu hnu hmunu hgap D hD U epsilon rho xi delta0 hepsilon hrho hrho1 hxi hdelta0
+    hdelta0half hGU hUG hU hepsilonBudget hxiBudget S hS n (Nat.succ_pos _)
+    ((Nat.le_ceil _).trans (by dsimp only [n, c, M, H]; push_cast; linarith))⟩
 
 /-- A positive finite number of actual raw-filter-and-trim steps reaches
 the requested error for the original full ground space. The one common

@@ -401,9 +401,22 @@ private theorem physical_dg_sampleOnce_fixed_child_failure
       Submodule.IsCloseTo (4 * tau) T Uref ∧ Submodule.IsCloseTo (4 * tau) Uref T)
     (p endR : ℕ) (hpr : p ≤ endR) (hrL : endR ≤ L) (hlong : 4 * ell < endR - p) :
     let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
-    ∃ (N : ℕ) (F : Fin N → EuclideanSpace ℂ (interval L p endR → Fin q) →L[ℂ]
-      EuclideanSpace ℂ (interval L p endR → Fin q)),
-      N ≤ D ∧ ∀ xi : ℝ, 0 < xi → xi ≤ xiMax →
+    ∃ (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (N : ℕ)
+      (F : Fin N → EuclideanSpace ℂ (interval L p endR → Fin q) →L[ℂ]
+        EuclideanSpace ℂ (interval L p endR → Fin q)),
+      N ≤ D ∧ Module.finrank ℂ T = rG ∧
+      Submodule.IsCloseTo tau T G ∧ Submodule.IsCloseTo tau G T ∧
+      Submodule.IsCloseTo (4 * tau) T Uref ∧ Submodule.IsCloseTo (4 * tau) Uref T ∧
+      (∀ (power : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ (interval L p endR → Fin q))) (delta : ℝ),
+        Submodule.IsViable delta S (T.map (Entropy.regionTensorCoordinates q
+          (interval L p endR)).toLinearEquiv.toLinearMap) → delta < 1 →
+        let grow := ⨆ w : Fin power → Fin N,
+          S.map ((List.ofFn (fun j ↦ F (w j))).prod : _ →ₗ[ℂ] _)
+        Module.finrank ℂ grow ≤ D ^ power * Module.finrank ℂ S ∧
+          Submodule.IsViable (Delta ^ power / (1 - delta) ^ 2) grow
+            (T.map (Entropy.regionTensorCoordinates q
+              (interval L p endR)).toLinearEquiv.toLinearMap)) ∧
+      ∀ xi : ℝ, 0 < xi → xi ≤ xiMax →
       ∀ (mid : ℕ) (hpm : p ≤ mid) (hmr : mid ≤ endR)
         (S1 : Submodule ℂ (EuclideanSpace ℂ (interval L p mid → Fin q)))
         (S2 : Submodule ℂ (EuclideanSpace ℂ (interval L mid endR → Fin q))),
@@ -424,7 +437,7 @@ private theorem physical_dg_sampleOnce_fixed_child_failure
   rcases hfilter with ⟨heps1, htail, hcheb⟩
   rcases hscale with ⟨hD2, hrG, hs2, hbeta, hbeta1, hsEq, hk1, hBk, hMle, hDelta0, hDelta,
     ha0, haLe, htau0, htauSmall, htauRef, hDref, hxiMaxEq⟩
-  obtain ⟨T, N, F, hNraw, hTG, hGT, hdimT, Kphys, Rop, hdec, hKT, hKTo, hlow, hhigh, _⟩ :=
+  obtain ⟨T, N, F, hNraw, hTG, hGT, hdimT, Kphys, Rop, hdec, hKT, hKTo, hlow, hhigh, hwords⟩ :=
     exists_independent_long_middle_actual_dg_filter_family m q ell t g (200 * tau) Delta
       hq2 hqm hell ht hg hg1 (by positivity) heps1 htail hcheb
       L p endR hpr hrL hlong Φ h0 h1 mu hmu hgapg
@@ -433,7 +446,10 @@ private theorem physical_dg_sampleOnce_fixed_child_failure
   have hA := isCloseTo_prodExt_iSup_map_of_tensor_decomposition_sharp (interval L p endR) hDelta0
     T F Rop Kphys hdec (by rw [Entropy.regionTensorCoordinates_eq_exteriorFirst]; rfl)
     hKT hKTo hlow hhigh
-  refine ⟨N, F, hDEq ▸ hNraw, ?_⟩
+  refine ⟨T, N, F, hDEq ▸ hNraw, hdimT.trans hrGeq.symm, hTG, hGT, hTU, hUT, ?_, ?_⟩
+  · intro power S delta hS hdelta1
+    rw [Entropy.regionTensorCoordinates_eq_exteriorFirst] at hS ⊢
+    exact hDEq ▸ hwords power S delta hS hdelta1
   intro xi hxi hxiMax mid hpm hmr S1 S2 hS1 hS2 hd1 hd2
   let split := Entropy.regionConfigurationSplit q (interval L p endR)
   let e := (Fintype.equivFin (interval L p endR → Fin q)).symm
@@ -487,13 +503,150 @@ private theorem physical_dg_sampleOnce_fixed_child_failure
   intro U hbad hGood
   exact hbad ((Entropy.isCloseTo_prodExt_region_iff_isViable (interval L p endR) _ G).mp hGood.2)
 
+/-- **Multi-level physical sample-once interleaved `D s²` merge tree retaining clipped targets and
+ordered-word viability certificates.** Same construction as
+`exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le`, also exposing on every
+long interval `J` its clipped target `T J` (mutually `tau`-close to `G`, mutually `4 * tau`-close
+to `Uref`) and the ordered-word viability certificate of `F J` at error
+`Delta = (1 / 200000) / D ^ 6`. Supporting ALVV, arXiv:1602.08828v2, Figure `fig:merge-prime`,
+lines 1664–1673, Figure `fig:algo1`, line 1631, and Theorem `t:alg1`, lines 1777–1817. -/
+theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le_with_words :
+    ∃ Ctail C Kref : ℝ, 21 ≤ Ctail ∧ 21 ≤ C ∧ 0 < Kref ∧ ∀ (L q : ℕ)
+      (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1)
+      (mu nu gamma : ℝ), 0 < gamma →
+    let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
+    let hH : H.IsHermitian :=
+      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+    mu ∈ spectrum ℝ H → nu ∈ spectrum ℝ H → mu < nu →
+    (∀ z ∈ spectrum ℝ H, z = mu ∨ mu + gamma ≤ z) → ∀ beta : ℝ, 0 < beta → beta < 1 →
+    let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
+    let rG := Module.finrank ℂ G; let g := min gamma 1; let m := max q 50
+    let w := 1 + Real.log (rG : ℝ) + Real.log (1 / beta)
+    let v := 1 + Real.log (m : ℝ) + Real.log (1 / g) + Real.log (1 + w)
+    let ell := Nat.ceil (C * (v ^ 6 / g + Real.sqrt w * v ^ 3 / Real.sqrt g))
+    let D := ((m * ell ^ 2) ^ (22 * ell)) ^ 2; let s := Entropy.uniformMergeSampleSize D rG beta
+    let k := Nat.clog D s; let M := D ^ k * s
+    let a := 3 / (32 * (D : ℝ) ^ 2 * (s : ℝ) ^ 3); let tau := a ^ 2 / 1048576
+    let Delta := (1 / 200000 : ℝ) / (D : ℝ) ^ 6
+    (21 ≤ ell ∧ 4 ≤ D ∧ 2 ≤ s ∧ (s : ℝ) ≤ 4097 * (rG : ℝ) * (Real.log (D : ℝ) + w) ∧
+      1 ≤ k ∧ M ≤ D * s ^ 2 ∧ 0 < a ∧ a ≤ 1 / 100 ∧
+      Real.log (D : ℝ) ≤ 44 * (C + 1) * (14 + 2 * Real.log (C + 1)) *
+        (v ^ 7 / g + Real.sqrt w * v ^ 4 / Real.sqrt g)) ∧
+    let u := 1 + Real.log (q : ℝ) + Real.log (1 / g)
+    let bref := 16 + Real.log (1 / g) + Real.log (32 * (rG : ℝ) * ((L : ℝ) + 1) / tau)
+    ∃ Bref : ℕ, 1 ≤ Bref ∧ Real.log (Bref : ℝ) ≤
+      Kref * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * bref ^ (3 / 4 : ℝ) * u) *
+        (1 + Real.log bref) ∧
+    ∃ Uref : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)), Module.finrank ℂ Uref = rG ∧
+      (∀ z ∈ Uref, IsOpenMPS L q (rG ^ 2 * Bref) (fun x ↦ z x)) ∧
+    let xiMax := a / (256 * ((rG ^ 2 * Bref : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1))
+    0 < xiMax ∧ ∃ hwidth : 1 ≤ 4 * ell,
+      ∃ (T : LongIntervalIndex L (4 * ell) → Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
+        (N : LongIntervalIndex L (4 * ell) → ℕ)
+        (F : ∀ J : LongIntervalIndex L (4 * ell),
+          Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
+            EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)),
+      (∀ J, N J ≤ D) ∧
+      (∀ J, Module.finrank ℂ (T J) = rG ∧
+        Submodule.IsCloseTo tau (T J) G ∧ Submodule.IsCloseTo tau G (T J) ∧
+        Submodule.IsCloseTo (4 * tau) (T J) Uref ∧ Submodule.IsCloseTo (4 * tau) Uref (T J) ∧
+        ∀ (power : ℕ)
+          (S : Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))) (delta : ℝ),
+          Submodule.IsViable delta S ((T J).map (Entropy.regionTensorCoordinates q
+            (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap) → delta < 1 →
+          let grow := ⨆ w : Fin power → Fin (N J),
+            S.map ((List.ofFn (fun j ↦ F J (w j))).prod : _ →ₗ[ℂ] _)
+          Module.finrank ℂ grow ≤ D ^ power * Module.finrank ℂ S ∧
+            Submodule.IsViable (Delta ^ power / (1 - delta) ^ 2) grow
+              ((T J).map (Entropy.regionTensorCoordinates q
+                (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap)) ∧
+      ∀ xi : ℝ, 0 < xi → xi ≤ xiMax →
+      (∀ (seed : IntervalSamplingChoices L q) (p r : ℕ), p ≤ r → r ≤ L →
+        let S := balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
+          (4 * ell) hwidth p r
+        Module.finrank ℂ S ≤ M ∧ IsIntervalSpanWithRankBound L q p r M xi S) ∧
+      let Good := canonicalSampleOnceTreeGood hwidth N F k s xi G (3 / 200)
+      MeasurableSet Good ∧
+        intervalSamplingMeasure L q Goodᶜ ≤ ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta ∧
+        1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta ≤ intervalSamplingMeasure L q Good := by
+  classical
+  obtain ⟨Ctail, C, hCtail, hC, hparams⟩ :=
+    Real.exists_interleaved_single_base_physical_scalar_parameters
+  obtain ⟨Kref, hKref, hreference⟩ := exists_physical_dg_common_reference_for_clipped_targets
+  refine ⟨Ctail, C, Kref, hCtail, hC, hKref, ?_⟩
+  intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap beta hbeta hbeta1
+    G rG g m w v ell D s k M a tau Delta
+  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
+    (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
+  have hq2 : 2 ≤ q := hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
+  have hg : 0 < g := lt_min hgamma (by norm_num); have hg1 : g ≤ 1 := min_le_right gamma 1
+  obtain ⟨hell, _, hD4, hs2, hsUpper, hk1, hBk, _, hMle, ha, haSmall, haLe, htau, htauSmall,
+    htauRef, _, heps1, ht21, htail, _, hDeltaLe, hlogD, hleafAll, hfilter⟩ :=
+    hparams m rG g beta (Nat.le_max_right q 50) hrG hg hg1 hbeta hbeta1.le
+  change 21 ≤ ell at hell; change 4 ≤ D at hD4; change 2 ≤ s at hs2
+  change 1 ≤ k at hk1; change M ≤ D * s ^ 2 at hMle
+  refine ⟨⟨hell, hD4, hs2, hsUpper, hk1, hMle, ha, haSmall, hlogD⟩, ?_⟩
+  intro u bref
+  obtain ⟨Bref, hBref, hlogBref, Uref, hdimUref, _, _, hUMPS, _, htargets⟩ :=
+    hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap a ha (haSmall.trans (by norm_num))
+  refine ⟨Bref, hBref, hlogBref, Uref, hdimUref, hUMPS, ?_⟩
+  intro xiMax
+  have hDref : 1 ≤ rG ^ 2 * Bref := by
+    simpa only [one_mul] using Nat.mul_le_mul (Nat.one_le_pow 2 rG hrG) hBref
+  have hDref0 : (0 : ℝ) < (rG ^ 2 * Bref : ℕ) := by exact_mod_cast (Nat.zero_lt_one.trans_le hDref)
+  have hwidth : 1 ≤ 4 * ell := (by decide : 1 ≤ 4 * 21).trans (Nat.mul_le_mul_left 4 hell)
+  refine ⟨by dsimp only [xiMax]; positivity, hwidth, ?_⟩
+  have hgapg : ∀ z ∈ spectrum ℝ H, z = mu ∨ mu + g ≤ z := fun z hz ↦
+    (hgap z hz).imp_right fun hge ↦ by dsimp only [g]; linarith only [min_le_left gamma 1, hge]
+  have hfamilies := fun J : LongIntervalIndex L (4 * ell) ↦
+    physical_dg_sampleOnce_fixed_child_failure (D := D) (s := s) (k := k) (Dref := rG ^ 2 * Bref)
+      (a := a) (tau := tau) (t := Ctail * (1 + Real.log (1 / g) + Real.log (1 / tau)))
+      (Delta := Delta) (xiMax := xiMax)
+      Φ h0 h1 mu hmu hgapg hq2 (Nat.le_max_left q 50) ((by decide : 1 ≤ 21).trans hell) ht21
+      hg hg1 ⟨heps1, htail, hfilter⟩ rfl
+      ⟨(by decide : 2 ≤ 4).trans hD4, hrG, hs2, hbeta, hbeta1.le, rfl, hk1, hBk, hMle,
+        by positivity, hDeltaLe, ha, haLe, htau, htauSmall, htauRef, hDref, rfl⟩
+      hH Uref hUMPS rfl htargets J.val.1 J.val.2 J.property.1 J.property.2.1 J.property.2.2
+  choose T N F hN hTdim hTG hGT hTU hUT hWords hFixed using hfamilies
+  clear hparams hreference
+  refine ⟨T, N, F, hN, fun J ↦ ⟨hTdim J, hTG J, hGT J, hTU J, hUT J, hWords J⟩, ?_⟩
+  intro xi hxi hxiMax
+  have hxi1 : xi ≤ 1 := by
+    have hden : 1 ≤ 256 * ((rG ^ 2 * Bref : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1) :=
+      one_le_mul_of_one_le_of_one_le
+        (one_le_mul_of_one_le_of_one_le (by norm_num) (by exact_mod_cast hDref))
+        (Real.one_le_sqrt.mpr (by linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]))
+    exact hxiMax.trans ((div_le_one (lt_of_lt_of_le zero_lt_one hden)).mpr
+      (haSmall.trans ((by norm_num : (1 / 100 : ℝ) ≤ 1).trans hden)))
+  have hleaf : q ^ (4 * ell) ≤ M :=
+    (hleafAll q (Nat.le_max_left q 50)).1.trans (hleafAll q (Nat.le_max_left q 50)).2
+  have hprofile := canonicalSampleOnceTree_profile hwidth ((by decide : 1 ≤ 2).trans hq2)
+    hk1 N F hN hxi hxi1 hleaf
+  refine ⟨hprofile, ?_⟩
+  intro Good
+  have hGood : MeasurableSet Good :=
+    measurableSet_canonicalSampleOnceTreeGood hwidth N F k s xi G (3 / 200)
+  have hCompl : intervalSamplingMeasure L q Goodᶜ ≤
+      ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta := by
+    have hroot := pi_independentIntervalTree_joint_failure_le
+      (Ω := fun J ↦ Matrix.rankUnitaryProduct (Fintype.card (interval L J.1.val J.2.val → Fin q)))
+      (fun J W v ↦ canonicalSampleOnceIntervalParent L q J.val.1 J.val.2 (F J) k s xi W v)
+      (fun J W hW ↦ measurable_projectionMatrix_canonicalSampleOnceIntervalParent
+        (F J) k s xi W hW) hwidth
+      (fun J ↦ Matrix.rankUnitaryHaar (Fintype.card (interval L J.1.val J.2.val → Fin q)))
+      G (3 / 200) (by norm_num) (ENNReal.ofReal beta) 0 L (Nat.zero_le L) le_rfl (by
+        intro p' r' hp'r' hr'L hlong seed mid hpm hmr J left right hleft hright
+        exact hFixed J xi hxi hxiMax mid hpm hmr left right hleft hright
+          (hprofile seed p' mid hpm (hmr.trans hr'L)).1 (hprofile seed mid r' hmr hr'L).1)
+    simpa only [Good, canonicalSampleOnceTreeGood, Set.compl_ofPred, Nat.sub_zero,
+      intervalSamplingMeasure, canonicalSampleOnceOperation] using hroot
+  exact ⟨hGood, hCompl,
+    ALVV.one_sub_le_probMeasure_of_compl_le (intervalSamplingMeasure L q) hGood hCompl⟩
+
 /-- **Multi-level physical sample-once interleaved `D s²` merge tree with `(L - 1) β` Borel failure
-bound.** For any nearest-neighbour chain satisfying Assumption (DG) and any `beta ∈ (0, 1)`,
-constructs `D = (m * ell ^ 2) ^ (44 * ell)`, `s = uniformMergeSampleSize D rG beta`,
-`k = Nat.clog D s`, `M = D ^ k * s ≤ D * s ^ 2`, common MPS reference `Uref`, and physical families
-(`N J ≤ D`). For every `xi ∈ (0, xiMax]`, every seed and interval unconditionally satisfy
-`finrank ≤ M` and `IsIntervalSpanWithRankBound L q p r M xi`, and the Borel joint viability event
-`Good` fails with probability at most `(L - 1) * beta`. Supporting ALVV, arXiv:1602.08828v2,
+bound.** Specializes
+`exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le_with_words` by hiding the
+per-interval clipped targets and ordered-word certificates. Supporting ALVV, arXiv:1602.08828v2,
 Figure `fig:merge-prime`, lines 1664–1673, and Theorem `t:alg1`, lines 1777–1817. -/
 theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le :
     ∃ Ctail C Kref : ℝ, 21 ≤ Ctail ∧ 21 ≤ C ∧ 0 < Kref ∧ ∀ (L q : ℕ)
@@ -527,8 +680,8 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le :
     0 < xiMax ∧ ∃ hwidth : 1 ≤ 4 * ell, ∃ (N : LongIntervalIndex L (4 * ell) → ℕ)
       (F : ∀ J : LongIntervalIndex L (4 * ell),
         Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
-          EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)),
-      (∀ J, N J ≤ D) ∧ ∀ xi : ℝ, 0 < xi → xi ≤ xiMax →
+          EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)), (∀ J, N J ≤ D) ∧
+      ∀ xi : ℝ, 0 < xi → xi ≤ xiMax →
       (∀ (seed : IntervalSamplingChoices L q) (p r : ℕ), p ≤ r → r ≤ L →
         let S := balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
           (4 * ell) hwidth p r
@@ -537,79 +690,13 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le :
       MeasurableSet Good ∧
         intervalSamplingMeasure L q Goodᶜ ≤ ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta ∧
         1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta ≤ intervalSamplingMeasure L q Good := by
-  classical
-  obtain ⟨Ctail, C, hCtail, hC, hparams⟩ :=
-    Real.exists_interleaved_single_base_physical_scalar_parameters
-  obtain ⟨Kref, hKref, hreference⟩ := exists_physical_dg_common_reference_for_clipped_targets
+  obtain ⟨Ctail, C, Kref, hCtail, hC, hKref, htree⟩ :=
+    exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le_with_words
   refine ⟨Ctail, C, Kref, hCtail, hC, hKref, ?_⟩
-  intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap beta hbeta hbeta1
-    G rG g m w v ell D s k M a tau
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
-    (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
-  have hq2 : 2 ≤ q := hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
-  have hg : 0 < g := lt_min hgamma (by norm_num); have hg1 : g ≤ 1 := min_le_right gamma 1
-  obtain ⟨hell, _, hD4, hs2, hsUpper, hk1, hBk, _, hMle, ha, haSmall, haLe, htau, htauSmall,
-    htauRef, _, heps1, ht21, htail, _, hDeltaLe, hlogD, hleafAll, hfilter⟩ :=
-    hparams m rG g beta (Nat.le_max_right q 50) hrG hg hg1 hbeta hbeta1.le
-  change 21 ≤ ell at hell; change 4 ≤ D at hD4; change 2 ≤ s at hs2
-  change 1 ≤ k at hk1; change M ≤ D * s ^ 2 at hMle
-  refine ⟨⟨hell, hD4, hs2, hsUpper, hk1, hMle, ha, haSmall, hlogD⟩, ?_⟩
-  intro u bref
-  obtain ⟨Bref, hBref, hlogBref, Uref, hdimUref, _, _, hUMPS, _, htargets⟩ :=
-    hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap a ha (haSmall.trans (by norm_num))
-  refine ⟨Bref, hBref, hlogBref, Uref, hdimUref, hUMPS, ?_⟩
-  intro xiMax
-  have hDref : 1 ≤ rG ^ 2 * Bref := by
-    simpa only [one_mul] using Nat.mul_le_mul (Nat.one_le_pow 2 rG hrG) hBref
-  have hDref0 : (0 : ℝ) < (rG ^ 2 * Bref : ℕ) := by exact_mod_cast (Nat.zero_lt_one.trans_le hDref)
-  have hwidth : 1 ≤ 4 * ell := (by decide : 1 ≤ 4 * 21).trans (Nat.mul_le_mul_left 4 hell)
-  refine ⟨by dsimp only [xiMax]; positivity, hwidth, ?_⟩
-  have hgapg : ∀ z ∈ spectrum ℝ H, z = mu ∨ mu + g ≤ z := fun z hz ↦
-    (hgap z hz).imp_right fun hge ↦ by dsimp only [g]; linarith only [min_le_left gamma 1, hge]
-  have hfamilies := fun J : LongIntervalIndex L (4 * ell) ↦
-    physical_dg_sampleOnce_fixed_child_failure (D := D) (s := s) (k := k) (Dref := rG ^ 2 * Bref)
-      (a := a) (tau := tau) (t := Ctail * (1 + Real.log (1 / g) + Real.log (1 / tau)))
-      (Delta := (1 / 200000 : ℝ) / (D : ℝ) ^ 6) (xiMax := xiMax)
-      Φ h0 h1 mu hmu hgapg hq2 (Nat.le_max_left q 50) ((by decide : 1 ≤ 21).trans hell) ht21
-      hg hg1 ⟨heps1, htail, hfilter⟩ rfl
-      ⟨(by decide : 2 ≤ 4).trans hD4, hrG, hs2, hbeta, hbeta1.le, rfl, hk1, hBk, hMle,
-        by positivity, hDeltaLe, ha, haLe, htau, htauSmall, htauRef, hDref, rfl⟩
-      hH Uref hUMPS rfl htargets J.val.1 J.val.2 J.property.1 J.property.2.1 J.property.2.2
-  choose N F hN hFixed using hfamilies
-  clear hparams hreference
-  refine ⟨N, F, hN, ?_⟩
-  intro xi hxi hxiMax
-  have hxi1 : xi ≤ 1 := by
-    have hden : 1 ≤ 256 * ((rG ^ 2 * Bref : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1) :=
-      one_le_mul_of_one_le_of_one_le
-        (one_le_mul_of_one_le_of_one_le (by norm_num) (by exact_mod_cast hDref))
-        (Real.one_le_sqrt.mpr (by linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]))
-    exact hxiMax.trans ((div_le_one (lt_of_lt_of_le zero_lt_one hden)).mpr
-      (haSmall.trans ((by norm_num : (1 / 100 : ℝ) ≤ 1).trans hden)))
-  have hleaf : q ^ (4 * ell) ≤ M :=
-    (hleafAll q (Nat.le_max_left q 50)).1.trans (hleafAll q (Nat.le_max_left q 50)).2
-  have hprofile := canonicalSampleOnceTree_profile hwidth ((by decide : 1 ≤ 2).trans hq2)
-    hk1 N F hN hxi hxi1 hleaf
-  refine ⟨hprofile, ?_⟩
-  intro Good
-  have hGood : MeasurableSet Good :=
-    measurableSet_canonicalSampleOnceTreeGood hwidth N F k s xi G (3 / 200)
-  have hCompl : intervalSamplingMeasure L q Goodᶜ ≤
-      ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta := by
-    have hroot := pi_independentIntervalTree_joint_failure_le
-      (Ω := fun J ↦ Matrix.rankUnitaryProduct (Fintype.card (interval L J.1.val J.2.val → Fin q)))
-      (fun J W v ↦ canonicalSampleOnceIntervalParent L q J.val.1 J.val.2 (F J) k s xi W v)
-      (fun J W hW ↦ measurable_projectionMatrix_canonicalSampleOnceIntervalParent
-        (F J) k s xi W hW) hwidth
-      (fun J ↦ Matrix.rankUnitaryHaar (Fintype.card (interval L J.1.val J.2.val → Fin q)))
-      G (3 / 200) (by norm_num) (ENNReal.ofReal beta) 0 L (Nat.zero_le L) le_rfl (by
-        intro p' r' hp'r' hr'L hlong seed mid hpm hmr J left right hleft hright
-        exact hFixed J xi hxi hxiMax mid hpm hmr left right hleft hright
-          (hprofile seed p' mid hpm (hmr.trans hr'L)).1 (hprofile seed mid r' hmr hr'L).1)
-    simpa only [Good, canonicalSampleOnceTreeGood, Set.compl_ofPred, Nat.sub_zero,
-      intervalSamplingMeasure, canonicalSampleOnceOperation] using hroot
-  exact ⟨hGood, hCompl,
-    ALVV.one_sub_le_probMeasure_of_compl_le (intervalSamplingMeasure L q) hGood hCompl⟩
+  intro L q Φ h0 h1 mu nu gamma hgamma _ _ hmu hnu hmunu hgap beta hbeta hbeta1
+  obtain ⟨hSc, Bref, hBref, hlogBref, Uref, hdimUref, hUMPS, hxiMax, hwidth, _, N, F, hN, _,
+    hxiAll⟩ := htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap beta hbeta hbeta1
+  exact ⟨hSc, Bref, hBref, hlogBref, Uref, hdimUref, hUMPS, hxiMax, hwidth, N, F, hN, hxiAll⟩
 
 /-- **High-probability corollary at `beta = 1 / L ^ 2` (`L ≥ 2`).** Specializes
 `exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le` to `beta = 1 / L ^ 2`,
@@ -767,34 +854,15 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz :
   have hDref : 1 ≤ rG ^ 2 * Btree := by
     simpa only [one_mul] using Nat.mul_le_mul (Nat.one_le_pow 2 rG hrG) hBtree
   have hNtree : 1 ≤ Nat.ceil (1 / a) := Nat.one_le_ceil_iff.mpr (one_div_pos.mpr ha)
-  have hDtree : 1 ≤ Dtree := by
-    simpa only [Dtree, one_mul] using Nat.mul_le_mul hDref hNtree
+  have hDtree : 1 ≤ Dtree := by simpa only [Dtree, one_mul] using Nat.mul_le_mul hDref hNtree
   have hD1 : 1 ≤ D := (by decide : 1 ≤ 4).trans hD4
-  have hradius : 1 / (1000 * (Dtree : ℝ) * Real.sqrt ((L : ℝ) + 1)) ≤
-      a / (256 * ((rG ^ 2 * Btree : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1)) := by
-    have hDref0 : (0 : ℝ) < (rG ^ 2 * Btree : ℕ) :=
-      by exact_mod_cast (Nat.zero_lt_one.trans_le hDref)
-    have hroot : 0 < Real.sqrt ((L : ℝ) + 1) :=
-      Real.sqrt_pos.mpr (add_pos_of_nonneg_of_pos (Nat.cast_nonneg L) zero_lt_one)
-    have haN : 1 ≤ a * (Nat.ceil (1 / a) : ℝ) := by
-      have hb := (div_le_iff₀ ha).mp (Nat.le_ceil (1 / a)); nlinarith only [hb]
-    have hNtree0 : (0 : ℝ) < Nat.ceil (1 / a) :=
-      by exact_mod_cast (Nat.zero_lt_one.trans_le hNtree)
-    have hDtreeCast : (Dtree : ℝ) = ((rG ^ 2 * Btree : ℕ) : ℝ) * (Nat.ceil (1 / a) : ℝ) := by
-      dsimp only [Dtree]; exact Nat.cast_mul _ _
-    have hDR : 0 < ((rG ^ 2 * Btree : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1) := mul_pos hDref0 hroot
-    rw [hDtreeCast]
-    apply (div_le_div_iff₀ (mul_pos (mul_pos (by norm_num) (mul_pos hDref0 hNtree0)) hroot)
-      (mul_pos (mul_pos (by norm_num) hDref0) hroot)).mpr
-    have hb := mul_le_mul_of_nonneg_right haN hDR.le
-    nlinarith only [hb, hDR.le]
   obtain ⟨Bfinal, hBfinal, hlogBfinal, hfinal⟩ :=
     hauto L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap Dtree D hDtree hD1 eta heta
   refine ⟨Bfinal, hBfinal, hlogBfinal, ?_⟩
   intro b Dcommon Nfinal xi
   obtain ⟨_, _, _, _, _, hxi, hxiCoarse, _, hterminal⟩ := hfinal
   have hxiTree : xi ≤ a / (256 * ((rG ^ 2 * Btree : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1)) :=
-    hxiCoarse.trans hradius
+    hxiCoarse.trans (Real.interleaved_single_base_tree_radius_le hDref ha)
   obtain ⟨hprofile, hGood, hCompl, hSucc⟩ := hxiAll xi hxi hxiTree
   refine ⟨hxi, hxiTree, hprofile, hGood, hCompl, hSucc, ?_⟩
   intro seed hseed S0 W0
@@ -802,19 +870,17 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz :
   have hcloseRoot : Submodule.IsCloseTo (3 / 200 : ℝ) W0 G :=
     (isViable_fullInterval_iff_isCloseTo S0 G).mp hseed.1
   have hDN : 1 ≤ Dcommon * Nfinal := by
-    have hDc : 1 ≤ Dcommon := hDtree.trans (Nat.le_max_left Dtree b)
     have hNf : 1 ≤ Nfinal := by
       obtain ⟨_, hA, hc, hc1, _⟩ :=
         physical_dg_normalized_ground_filter_spec Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap
-      have hrho : 0 < rho :=
+      have hrho :=
         (Real.viable_refinement_error_parameters hgamma ((div_le_one hA).mp hc1) heta).2.2.1
-      have hD0 : (0 : ℝ) < D := by exact_mod_cast (Nat.zero_lt_one.trans_le hD1)
-      exact Nat.one_le_ceil_iff.mpr
-        (div_pos (mul_pos (by norm_num) (pow_pos hD0 12)) (mul_pos hc hrho))
-    simpa only [one_mul] using Nat.mul_le_mul hDc hNf
+      have hD0 : (0 : ℝ) < D := by exact_mod_cast Nat.zero_lt_one.trans_le hD1
+      exact Nat.one_le_ceil_iff.mpr (by positivity)
+    simpa only [one_mul] using Nat.mul_le_mul (hDtree.trans (Nat.le_max_left Dtree b)) hNf
   refine ⟨hcloseRoot, fun z hz ↦
-      isOpenMPS_of_mem_nativeFullIntervalSpace_of_trimming_rank_bound hDN hrootProfile.2 hz, ?_⟩
-  apply hterminal M S0 hrootProfile.1 hcloseRoot
+      isOpenMPS_of_mem_nativeFullIntervalSpace_of_trimming_rank_bound hDN hrootProfile.2 hz,
+    hterminal M S0 hrootProfile.1 hcloseRoot⟩
 
 end PhysicalSampleOnceRitz
 

@@ -223,17 +223,16 @@ def HasSoftWordNodeEnergyUpdate {L q N l k u v r : ℕ} (hq : 0 < q)
               (p1 + p2 - eLeft - eRight - 2) p
 
 /-- Fixed spaces and their own word-family certificate yield a one-sided
-node energy update. Child errors of width 49/16 give a parent-sum error at
-most 57/8, hence a valid middle center after subtracting the two actual collar
-minima and two. The returned update is the actual raw compressed minimum
-minus three, not an independently chosen minimum or family. Corrected
-auxiliary to ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, line 1631,
+node energy update under explicit target and one-word viability precision bounds.
+Corrected auxiliary to ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, line 1631,
 and the energy estimate at line 1807. -/
-theorem exists_soft_word_node_energy_update
-    {L q l u v r ell D s N : ℕ}
+theorem exists_soft_word_node_energy_update_of_precision
+    {L q l u v r ell D N : ℕ} {tau loss : ℝ}
     (hq : 0 < q) (hlu : l ≤ u) (huv : u ≤ v) (hvr : v ≤ r) (hrL : r ≤ L)
     (hleft : u - l ≤ 2 * ell) (hright : r - v ≤ 2 * ell)
-    (hell : 21 ≤ ell) (hD : 2 ≤ D) (hcount : 50 * ell ^ 2 ≤ D) (hsample : 1 ≤ s)
+    (hell : 21 ≤ ell) (hD : 2 ≤ D) (hcount : 50 * ell ^ 2 ≤ D)
+    (htau0 : 0 < tau) (htau : tau ≤ 1 / (1024 * ((D : ℝ) + 1)))
+    (hloss0 : 0 < loss) (hloss : loss ≤ 1 / (100 * ((D : ℝ) + 1)))
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
     (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
@@ -246,10 +245,6 @@ theorem exists_soft_word_node_energy_update
     let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH)
     let J := interval L l r
     let coords := Entropy.regionTensorCoordinates q J
-    let a := 3 / (32 * (D : ℝ) ^ 12 * (s : ℝ) ^ 5)
-    let tau := a ^ 2 / 1048576
-    let Delta := 1 / (200000 * (D : ℝ) ^ 12)
-    let loss := Delta / (1 - (1 / 4 : ℝ)) ^ 2
     Module.finrank ℂ T = Module.finrank ℂ G → Submodule.IsCloseTo tau G T →
     (∀ S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q)),
       Submodule.IsViable (1 / 4 : ℝ) S (T.map coords.toLinearEquiv.toLinearMap) →
@@ -268,13 +263,12 @@ theorem exists_soft_word_node_energy_update
           (interval L k r)).toLinearEquiv.toLinearMap) →
       HasSoftWordNodeEnergyUpdate (u := u) (v := v) hq hlk hkr Φ F S1 S2 := by
   classical
-  intro config H hH G J coords a tau Delta loss hdimT hGT hword
-    k hlk hkr S1 S2 hS1 hS2
+  intro config H hH G J coords hdimT hGT hword k hlk hkr S1 S2 hS1 hS2
   let : Nonempty (Fin L → Fin q) := config
   obtain ⟨hrho0, hrho, eP, eM, xP, xM, hxP, hPxP, hPmin,
     hxM, hMxM, hMmin, hsoft⟩ :=
-    exists_native_soft_word_compressed_energy_estimate hq hlu huv hvr hrL
-      hleft hright hell hD hcount hsample Φ h0 h1 T F hdimT hGT hword
+    exists_native_soft_word_compressed_energy_estimate_of_precision hq hlu huv hvr hrL
+      hleft hright hell hD hcount htau0 htau hloss0 hloss Φ h0 h1 T F hdimT hGT hword
   obtain ⟨eLeft, eMiddle, eRight, eParent, xLeft, xMiddle, xRight, xParent,
     hxLeft, hLeft, hLeftMin, hxMiddle, hMiddle, hMiddleMin,
     hxRight, hRight, hRightMin, hxParent, hParent, hParentMin,
@@ -318,6 +312,55 @@ theorem exists_soft_word_node_energy_update
   · refine ⟨eP, xP, hxP, hPxP, hPmin, ?_, hpupper⟩
     linarith only [hplower, hrho]
   · exact ⟨hKraw, n, b, energy, hdim, heigen, hanti, rfl⟩
+
+/-- Fixed spaces and their own word-family certificate yield a one-sided
+node energy update. Child errors of width 49/16 give a parent-sum error at
+most 57/8, hence a valid middle center after subtracting the two actual collar
+minima and two. The returned update is the actual raw compressed minimum
+minus three, not an independently chosen minimum or family. Corrected
+auxiliary to ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, line 1631,
+and the energy estimate at line 1807. -/
+theorem exists_soft_word_node_energy_update
+    {L q l u v r ell D s N : ℕ}
+    (hq : 0 < q) (hlu : l ≤ u) (huv : u ≤ v) (hvr : v ≤ r) (hrL : r ≤ L)
+    (hleft : u - l ≤ 2 * ell) (hright : r - v ≤ 2 * ell)
+    (hell : 21 ≤ ell) (hD : 2 ≤ D) (hcount : 50 * ell ^ 2 ≤ D) (hsample : 1 ≤ s)
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
+    (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
+    (F : Fin N → EuclideanSpace ℂ (interval L l r → Fin q) →L[ℂ]
+      EuclideanSpace ℂ (interval L l r → Fin q)) :
+    let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
+    let H := Φ.hamiltonian
+    let hH : H.IsHermitian :=
+      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+    let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH)
+    let J := interval L l r
+    let coords := Entropy.regionTensorCoordinates q J
+    let a := 3 / (32 * (D : ℝ) ^ 12 * (s : ℝ) ^ 5)
+    let tau := a ^ 2 / 1048576
+    let Delta := 1 / (200000 * (D : ℝ) ^ 12)
+    let loss := Delta / (1 - (1 / 4 : ℝ)) ^ 2
+    Module.finrank ℂ T = Module.finrank ℂ G → Submodule.IsCloseTo tau G T →
+    (∀ S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q)),
+      Submodule.IsViable (1 / 4 : ℝ) S (T.map coords.toLinearEquiv.toLinearMap) →
+      let grow : Submodule ℂ (EuclideanSpace ℂ (J → Fin q)) := ⨆ w : Fin 1 → Fin N,
+        S.map ((List.ofFn (fun j ↦ F (w j))).prod : _ →ₗ[ℂ] _)
+      Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
+        Submodule.IsViable loss grow (T.map coords.toLinearEquiv.toLinearMap)) →
+    ∀ (k : ℕ) (hlk : l ≤ k) (hkr : k ≤ r)
+      (S1 : Submodule ℂ (EuclideanSpace ℂ (interval L l k → Fin q)))
+      (S2 : Submodule ℂ (EuclideanSpace ℂ (interval L k r → Fin q))),
+      Submodule.IsViable (3 / 200 : ℝ) S1
+        (G.map (Entropy.regionTensorCoordinates q (interval L l k)).toLinearEquiv.toLinearMap) →
+      Submodule.IsViable (3 / 200 : ℝ) S2
+        (G.map (Entropy.regionTensorCoordinates q (interval L k r)).toLinearEquiv.toLinearMap) →
+      HasSoftWordNodeEnergyUpdate (u := u) (v := v) hq hlk hkr Φ F S1 S2 := by
+  intro _ _ _ _ _ _ _ _ _ _ hdimT hGT hword k hlk hkr S1 S2 hS1 hS2
+  obtain ⟨htau0, htau, hloss0, hloss⟩ :=
+    Real.soft_regional_filter_precision_bounds D s hD hsample
+  exact exists_soft_word_node_energy_update_of_precision
+    hq hlu huv hvr hrL hleft hright hell hD hcount htau0 htau hloss0 hloss
+    Φ h0 h1 T F hdimT hGT hword k hlk hkr S1 S2 hS1 hS2
 
 end TNLean.MPS.AreaLaw.ALVV
 

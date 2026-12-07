@@ -986,16 +986,101 @@ the ground space $G$; moreover, every vector of both the initial native root
 and the Ritz subspace is an open MPS of explicit bond at most
 $10^6(D_{\mathrm{common}} N_{\mathrm{final}})^2(L + 1)M^2$.\footnote{\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz}.}
 
+This same sample-once $D s^2$ tree simultaneously carries three
+further quantitative properties. First, for fixed local dimension $q$ and
+gap $\gamma > 0$ with $g = \min\{\gamma, 1\}$ and
+$U_0 = 1 + \log\max\{q, 50\} + \log(1/g)$, there exist a universal constant
+$C_{\deg} > 0$ and a pair $(C, k_{\mathrm{poly}})$ obeying
+\begin{align}
+    \log\max\{C, 1\} & \le C_{\deg}\frac{U_0^{10}}{g^2}, &
+    k_{\mathrm{poly}} & \le C_{\deg}\frac{U_0^{10}}{g^2}
+    \label{eq:alvv16_approximation_parameters_sample_once_deg}
+\end{align}
+such that, setting $Z_0 = (L + 1)(r + 1)$ and $Z = Z_0(1 + \eta^{-1})$, the
+parameters $D, s, M$ and the all-span open-MPS bond $B_{\mathrm{out}}$ obey
+\begin{align}
+    \max\{D, s, M\}  & \le C\bigl(Z_0(2 + \sqrt{1/\beta})\bigr)^{k_{\mathrm{poly}}}, &
+    B_{\mathrm{out}} & \le C\bigl(Z(2 + \sqrt{1/\beta})\bigr)^{k_{\mathrm{poly}}}
+    \label{eq:alvv16_approximation_parameters_sample_once_poly_beta}
+\end{align}
+for every $\beta \in (0, 1)$, while whenever $(L + 1)^{-2} \le \beta$ (in
+particular at $\beta = 1/L^2$ for $L \ge 2$, which gives strict overall success
+probability greater than $1 - 1/L$), the $\beta$-factor drops out completely:
+\begin{align}
+    \max\{D, s, M\}  & \le C\,Z_0^{k_{\mathrm{poly}}}, &
+    B_{\mathrm{out}} & \le C\,Z^{k_{\mathrm{poly}}}.
+    \label{eq:alvv16_approximation_parameters_sample_once_poly_regA}
+\end{align}
+Second, the sample-once scalars
+(\ref{eq:alvv16_approximation_parameters_sample_once_scalars}) satisfy
+$\tau \le [1024(D_{\mathrm{inner}} + 1)]^{-1}$ and
+$\Delta / (3/4)^2 \le [100(D_{\mathrm{inner}} + 1)]^{-1}$, so every successful
+product-Haar choice simultaneously carries a single recursive regional lower
+energy assignment of width $49/16$ at $[0, L)$ with exact attained minima on
+short leaves and literal raw soft-compression updates from the same physical
+families $F_J$ on every listed long node.\footnote{Unified output, compact
+polynomial bound, and high-probability specialization:
+\leanid{Real.exists_interleaved_single_base_output_polynomial_bound_with_constants},
+\leanid{TNLean.MPS.AreaLaw.sampleOnce_soft_regional_filter_precision_bounds},
+\leanid{TNLean.MPS.AreaLaw.exists_sampleOnce_root_energy_of_calibrated_words},
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy},
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_ritz_polynomial_bound_with_constants},
+and
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy_high_prob}.}
+
+Third, for any target closeness $\delta \in (0, 1/2]$, the literal printed
+final-refinement step count
+\begin{align}
+    n_{\mathrm{printed}}
+     & = \left\lfloor \frac{10\|H\|}{\gamma}\log\frac{1}{\delta} \right\rfloor
+    \label{eq:alvv16_approximation_parameters_printed_steps}
+\end{align}
+is strictly positive and satisfies
+$n_{\mathrm{printed}} \ge (4/c)\log(1/\delta)$, so running
+$n_{\mathrm{printed}}$ steps of $K_{\mathrm{raw}} = I - \|H\|^{-1} H$ and
+collective trimming on the root of every successful sample-once tree reaches
+$\delta$-closeness and $\delta$-viability to $G$ with $\dim S \le M \le D s^2$
+and uniform polynomial open-MPS bond obeying
+(\ref{eq:alvv16_approximation_parameters_sample_once_poly_beta})--(\ref{eq:alvv16_approximation_parameters_sample_once_poly_regA})
+at $\eta = \delta$.\footnote{\leanid{TNLean.MPS.AreaLaw.physical_dg_filterTrimIterate_of_log_bound_isCloseTo},
+\leanid{TNLean.MPS.AreaLaw.printed_final_refinement_steps_ge}, and
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_printed_step_closeness}.}
+In contrast, extracting an $r$-dimensional Ritz subspace mutually
+$\eta/2$-close to $G$ cannot be deduced from $\delta$-closeness (meaning
+$\|(I - P_W)x\|^2 \le \delta\|x\|^2$ for every $x \in G$, where $P_W$ is the
+orthogonal projection onto $W$) at $\delta = \eta$ alone. On $\mathbb{C}^3$
+with orthonormal basis $\{|0\rangle, |1\rangle, |2\rangle\}$, take
+$H = \operatorname{diag}(0, \gamma, L)$ ($0 < \gamma < L$), ground energy
+$\mu = 0$, and ground space $G = \operatorname{span}\{|0\rangle\}$ ($r = 1$).
+For any $\delta \in (0, 1)$, put
+$v = \sqrt{1 - \delta}\,|0\rangle + \sqrt{\delta}\,|2\rangle$ and consider the
+two-dimensional subspace $W = \operatorname{span}\{v, |1\rangle\}$. The pair
+$\{v, |1\rangle\}$ is orthonormal, $P_W|0\rangle = \sqrt{1 - \delta}\,v$ gives
+$\|(I - P_W)|0\rangle\|^2 = \delta$ so $W$ is exactly $\delta$-close to $G$,
+and in the basis $\{v, |1\rangle\}$ the orthogonal compression is
+$H|_W = \operatorname{diag}(\delta L, \gamma)$. Whenever $\delta > \gamma/L$
+(in particular at $\delta = \eta$ for any $\eta \in (\gamma/L, 1/2]$), we have
+$\delta L > \gamma$, so the unique lowest one-dimensional Ritz subspace of
+$H|_W$ is $R = \operatorname{span}\{|1\rangle\} \perp G$, whose mutual
+closeness error to $G$ is $1 > \eta/2$; simultaneously, the projected unit
+vector $v \in P_W G$ has energy excess $\langle v, H v\rangle - \mu = \delta L$,
+so guaranteeing the variational energy-excess bound $\eta\gamma/2$ on $P_W G$
+requires $\delta \le \eta\gamma/(2L)$. Thus final Ritz extraction at mutual
+error $\eta/2$ genuinely requires target closeness
+$\rho = \eta\gamma/(2A + \eta\gamma)$ as
+in~(\ref{eq:alvv_approximation_refinement_accuracy_parameters}) (see also
+\href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_final_filter_gain.pdf}{the final-filter note}).
+
 The remaining scope restrictions are therefore: full block leaves of length at
 most $4\ell$, physical families generated from the hard-clipped Hamiltonian
 rather than the soft-truncated Generate procedure, the capped gap
 $g = \min\{\gamma, 1\}$, dependence of the single-base window $\ell$ on $\beta$
 through $w = 1 + \log r + \log(1/\beta)$ (in particular $\log L$ scaling when
-$\beta = 1/L^2$), the separate energy-estimation procedure, the printed
-final-refinement iteration count in terms of $\eta$, uniform polynomial bound
-packaging of the form $C Z^k$ (with $Z = (L + 1)(r + 1)(1 + \eta^{-1})$ as in
-the preceding section), and the absence of a running-time bound or Ritz-basis
-measurability statement.
+$\beta = 1/L^2$), the downward bias by three in the one-sided regional energy
+update, the target-closeness distinction between $\delta$-closeness at
+(\ref{eq:alvv16_approximation_parameters_printed_steps}) and Ritz extraction at
+$\rho = \eta\gamma/(2A + \eta\gamma)$, and the absence of a running-time bound
+or Ritz-basis measurability statement.
 
 \bibliography{references}
 \end{document}

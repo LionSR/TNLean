@@ -546,15 +546,16 @@ open scoped BigOperators TensorProduct InnerProductSpace ComplexOrder MatrixOrde
 namespace TNLean.MPS.AreaLaw.ALVV
 
 /-- The actual raw compressed minimum on the specified family's one-word
-child image yields a one-sided parent estimate. The soft operator and its
-minimum are constructed from the original bonds. The target/family certificate,
-count bounds and one-sided estimated middle center are explicit inputs. Auxiliary to ALVV,
-arXiv:1602.08828v2, Figure `fig:algo1`, line 1631, and line 1807. -/
-theorem exists_native_soft_word_compressed_energy_estimate
-    {L q l u v r ell D s N : ℕ}
+child image yields a one-sided parent estimate under explicit target and
+one-word viability precision bounds. Auxiliary to ALVV, arXiv:1602.08828v2,
+Figure `fig:algo1`, line 1631, and line 1807. -/
+theorem exists_native_soft_word_compressed_energy_estimate_of_precision
+    {L q l u v r ell D N : ℕ} {tau loss : ℝ}
     (hq : 0 < q) (hlu : l ≤ u) (huv : u ≤ v) (hvr : v ≤ r) (hrL : r ≤ L)
     (hleft : u - l ≤ 2 * ell) (hright : r - v ≤ 2 * ell)
-    (hell : 21 ≤ ell) (hD : 2 ≤ D) (hcount : 50 * ell ^ 2 ≤ D) (hsample : 1 ≤ s)
+    (hell : 21 ≤ ell) (hD : 2 ≤ D) (hcount : 50 * ell ^ 2 ≤ D)
+    (htau0 : 0 < tau) (htau : tau ≤ 1 / (1024 * ((D : ℝ) + 1)))
+    (hloss0 : 0 < loss) (hloss : loss ≤ 1 / (100 * ((D : ℝ) + 1)))
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
     (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
@@ -567,10 +568,6 @@ theorem exists_native_soft_word_compressed_energy_estimate
     let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH)
     let J := interval L l r
     let coords := Entropy.regionTensorCoordinates q J
-    let a := 3 / (32 * (D : ℝ) ^ 12 * (s : ℝ) ^ 5)
-    let tau := a ^ 2 / 1048576
-    let Delta := 1 / (200000 * (D : ℝ) ^ 12)
-    let loss := Delta / (1 - (1 / 4 : ℝ)) ^ 2
     let rho := 32 * Real.exp (-(((384 : ℝ) - 48) / 8)) +
       (768 / (12 : ℝ)) * (384 / (768 : ℝ)) ^ 12
     Module.finrank ℂ T = Module.finrank ℂ G → Submodule.IsCloseTo tau G T →
@@ -628,11 +625,8 @@ theorem exists_native_soft_word_compressed_energy_estimate
                 eP - 3 - rho ≤ energy (Fin.last n) - 3 ∧
                 energy (Fin.last n) - 3 ≤ eP := by
   classical
-  intro config H hH G J coords a tau Delta loss rho hdimT hGT hword
-    P M sigma0 y0 native
+  intro config H hH G J coords rho hdimT hGT hword P M sigma0 y0 native
   let : Nonempty (Fin L → Fin q) := config
-  obtain ⟨htau0, htau, hloss0, hloss⟩ :=
-    Real.soft_regional_filter_precision_bounds D s hD hsample
   have hnorm := Real.soft_regional_fixed_norm_bound ell D hell hcount
   obtain ⟨hrho0, hrho⟩ := Real.soft_regional_fixed_residual_lt
   have htauSmall : tau ≤ 1 / 100 := by
@@ -764,6 +758,87 @@ theorem exists_native_soft_word_compressed_energy_estimate
     hlower, hupper, ?_, ?_⟩
   · linarith only [hlower, hShift]
   · linarith only [hupper, hSoftLE]
+
+/-- The actual raw compressed minimum on the specified family's one-word
+child image yields a one-sided parent estimate. The soft operator and its
+minimum are constructed from the original bonds. The target/family certificate,
+count bounds and one-sided estimated middle center are explicit inputs. Auxiliary to ALVV,
+arXiv:1602.08828v2, Figure `fig:algo1`, line 1631, and line 1807. -/
+theorem exists_native_soft_word_compressed_energy_estimate
+    {L q l u v r ell D s N : ℕ}
+    (hq : 0 < q) (hlu : l ≤ u) (huv : u ≤ v) (hvr : v ≤ r) (hrL : r ≤ L)
+    (hleft : u - l ≤ 2 * ell) (hright : r - v ≤ 2 * ell)
+    (hell : 21 ≤ ell) (hD : 2 ≤ D) (hcount : 50 * ell ^ 2 ≤ D) (hsample : 1 ≤ s)
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
+    (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
+    (F : Fin N → EuclideanSpace ℂ (interval L l r → Fin q) →L[ℂ]
+      EuclideanSpace ℂ (interval L l r → Fin q)) :
+    let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
+    let H := Φ.hamiltonian
+    let hH : H.IsHermitian :=
+      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+    let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH)
+    let J := interval L l r
+    let coords := Entropy.regionTensorCoordinates q J
+    let a := 3 / (32 * (D : ℝ) ^ 12 * (s : ℝ) ^ 5)
+    let tau := a ^ 2 / 1048576
+    let Delta := 1 / (200000 * (D : ℝ) ^ 12)
+    let loss := Delta / (1 - (1 / 4 : ℝ)) ^ 2
+    let rho := 32 * Real.exp (-(((384 : ℝ) - 48) / 8)) +
+      (768 / (12 : ℝ)) * (384 / (768 : ℝ)) ^ 12
+    Module.finrank ℂ T = Module.finrank ℂ G → Submodule.IsCloseTo tau G T →
+    (∀ S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q)),
+      Submodule.IsViable (1 / 4 : ℝ) S (T.map coords.toLinearEquiv.toLinearMap) →
+      let grow : Submodule ℂ (EuclideanSpace ℂ (J → Fin q)) := ⨆ w : Fin 1 → Fin N,
+        S.map ((List.ofFn (fun j ↦ F (w j))).prod : _ →ₗ[ℂ] _)
+      Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
+        Submodule.IsViable loss grow (T.map coords.toLinearEquiv.toLinearMap)) →
+    let P := ∑ i ∈ Finset.univ.filter
+      (fun i : Fin (L - 1) ↦ l ≤ i.val ∧ i.val + 1 < r), Φ.term i
+    let M := ∑ i ∈ Finset.univ.filter
+      (fun i : Fin (L - 1) ↦ u ≤ i.val ∧ i.val + 1 < v), Φ.term i
+    let sigma0 : Fin L → Fin q := fun _ ↦ ⟨0, hq⟩
+    let y0 := ((ManyBody.cutEquiv (fun _ ↦ Fin q) J) sigma0).2
+    let native := fun x : J → Fin q ↦ (ManyBody.cutEquiv (fun _ ↦ Fin q) J).symm (x, y0)
+    0 ≤ rho ∧ rho < 1 / 16 ∧
+    ∃ (eP eM : ℝ) (xP xM : (Fin L → Fin q) → ℂ),
+      star xP ⬝ᵥ xP = 1 ∧ P *ᵥ xP = (eP : ℂ) • xP ∧ (P - (eP : ℂ) • 1).PosSemidef ∧
+      star xM ⬝ᵥ xM = 1 ∧ M *ᵥ xM = (eM : ℂ) • xM ∧ (M - (eM : ℂ) • 1).PosSemidef ∧
+      ∀ p : ℝ, eM - 10 ≤ p → p ≤ eM →
+        let R := P - M + (p : ℂ) • 1 + cfc (Real.softTruncation 768 12) (M - (p : ℂ) • 1)
+        let Kraw := R.submatrix native native
+        Kraw.IsHermitian ∧ ∃ (eSoft : ℝ) (w : (Fin L → Fin q) → ℂ),
+          R = ManyBody.place (X := fun _ ↦ Fin q) J Kraw ∧
+          star w ⬝ᵥ w = 1 ∧ R *ᵥ w = (eSoft : ℂ) • w ∧ (Kraw - (eSoft : ℂ) • 1).PosSemidef ∧
+          eSoft ≤ eP ∧ eP - eSoft ≤ rho ∧
+          ∀ (k : ℕ) (hlk : l ≤ k) (hkr : k ≤ r)
+            (S1 : Submodule ℂ (EuclideanSpace ℂ (interval L l k → Fin q)))
+            (S2 : Submodule ℂ (EuclideanSpace ℂ (interval L k r → Fin q))),
+            Submodule.IsViable (3 / 200 : ℝ) S1
+              (G.map (Entropy.regionTensorCoordinates q
+                (interval L l k)).toLinearEquiv.toLinearMap) →
+            Submodule.IsViable (3 / 200 : ℝ) S2
+              (G.map (Entropy.regionTensorCoordinates q
+                (interval L k r)).toLinearEquiv.toLinearMap) →
+            let W : Submodule ℂ (EuclideanSpace ℂ (J → Fin q)) :=
+              adjacentIntervalMerge L q l k r hlk hkr S1 S2
+            let V : Submodule ℂ (EuclideanSpace ℂ (J → Fin q)) := ⨆ word : Fin 1 → Fin N,
+              W.map ((List.ofFn (fun j ↦ F (word j))).prod : _ →ₗ[ℂ] _)
+            Module.finrank ℂ V ≤ D ^ 2 * Module.finrank ℂ W ∧
+              ∃ (n : ℕ) (b : OrthonormalBasis (Fin (n + 1)) ℂ V) (energy : Fin (n + 1) → ℝ),
+                Module.finrank ℂ V = n + 1 ∧
+                (∀ j, V.orthogonalCompression
+                  (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) Kraw).toLinearMap
+                    (b j) = (energy j : ℂ) • b j) ∧
+                Antitone energy ∧ eSoft ≤ energy (Fin.last n) ∧
+                energy (Fin.last n) ≤ eSoft + 3 ∧
+                eP - 3 - rho ≤ energy (Fin.last n) - 3 ∧ energy (Fin.last n) - 3 ≤ eP := by
+  intro _ _ _ _ _ _ _ _ _ _ _ hdimT hGT hword
+  obtain ⟨htau0, htau, hloss0, hloss⟩ :=
+    Real.soft_regional_filter_precision_bounds D s hD hsample
+  exact exists_native_soft_word_compressed_energy_estimate_of_precision
+    hq hlu huv hvr hrL hleft hright hell hD hcount htau0 htau hloss0 hloss
+    Φ h0 h1 T F hdimT hGT hword
 
 end TNLean.MPS.AreaLaw.ALVV
 
