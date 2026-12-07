@@ -53,123 +53,13 @@ for arbitrary, possibly nonminimal, matrix product unitaries:
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
 
-open scoped Matrix Kronecker BigOperators ComplexOrder
-open Matrix
+open scoped Matrix Kronecker ComplexOrder
 
 namespace MPOTensor
 
-/-! ### Unitarity transfer and gate-gauge composition helpers -/
+/-! ### Unitarity transfer and gate-gauge composition -/
 
-section Helpers
-
-private theorem unitaryGroup_mul_conjTranspose {r : ℕ}
-    (U : Matrix.unitaryGroup (Fin r) ℂ) :
-    (U : Matrix (Fin r) (Fin r) ℂ) * (U : Matrix (Fin r) (Fin r) ℂ)ᴴ = 1 := by
-  simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp U.2
-
-private theorem unitaryGroup_conjTranspose_mul {r : ℕ}
-    (U : Matrix.unitaryGroup (Fin r) ℂ) :
-    (U : Matrix (Fin r) (Fin r) ℂ)ᴴ * (U : Matrix (Fin r) (Fin r) ℂ) = 1 := by
-  simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp U.2
-
-private theorem kronecker_unitary_mul_conjTranspose {a b : ℕ}
-    (U : Matrix.unitaryGroup (Fin a) ℂ) (V : Matrix.unitaryGroup (Fin b) ℂ) :
-    ((U : Matrix (Fin a) (Fin a) ℂ) ⊗ₖ (V : Matrix (Fin b) (Fin b) ℂ)) *
-      ((U : Matrix (Fin a) (Fin a) ℂ) ⊗ₖ (V : Matrix (Fin b) (Fin b) ℂ))ᴴ = 1 := by
-  rw [Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
-    unitaryGroup_mul_conjTranspose, unitaryGroup_mul_conjTranspose, Matrix.one_kronecker_one]
-
-private theorem kronecker_unitary_conjTranspose_mul {a b : ℕ}
-    (U : Matrix.unitaryGroup (Fin a) ℂ) (V : Matrix.unitaryGroup (Fin b) ℂ) :
-    ((U : Matrix (Fin a) (Fin a) ℂ) ⊗ₖ (V : Matrix (Fin b) (Fin b) ℂ))ᴴ *
-      ((U : Matrix (Fin a) (Fin a) ℂ) ⊗ₖ (V : Matrix (Fin b) (Fin b) ℂ)) = 1 := by
-  rw [Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
-    unitaryGroup_conjTranspose_mul, unitaryGroup_conjTranspose_mul, Matrix.one_kronecker_one]
-
-private theorem isUnitaryBetween_of_reindex_eq_left_mul
-    {ι₁ ι₂ κ : Type*} [Fintype ι₁] [Fintype ι₂] [Fintype κ]
-    [DecidableEq ι₁] [DecidableEq ι₂] [DecidableEq κ]
-    (e : ι₁ ≃ ι₂) (A : Matrix ι₁ κ ℂ) (B : Matrix ι₂ κ ℂ) (W : Matrix ι₂ ι₂ ℂ)
-    (hW₁ : Wᴴ * W = 1) (hW₂ : W * Wᴴ = 1) (hB : B.IsUnitaryBetween)
-    (heq : Matrix.reindex e (Equiv.refl κ) A = W * B) :
-    A.IsUnitaryBetween := by
-  let C : Matrix ι₂ κ ℂ := Matrix.reindex e (Equiv.refl κ) A
-  have hre : C.IsUnitaryBetween := by
-    change (Matrix.reindex e (Equiv.refl κ) A).IsUnitaryBetween
-    rw [heq]
-    constructor
-    · change (W * B)ᴴ * (W * B) = 1
-      calc
-        (W * B)ᴴ * (W * B) = Bᴴ * (Wᴴ * W) * B := by
-          rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
-        _ = Bᴴ * B := by rw [hW₁, Matrix.mul_one]
-        _ = 1 := hB.1
-    · change (W * B) * (W * B)ᴴ = 1
-      calc
-        (W * B) * (W * B)ᴴ = W * (B * Bᴴ) * Wᴴ := by
-          rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
-        _ = W * Wᴴ := by rw [hB.2, Matrix.mul_one]
-        _ = 1 := hW₂
-  have hA : A = Matrix.reindex e.symm (Equiv.refl κ) C := by
-    ext i k; simp [C, Matrix.reindex_apply]
-  constructor
-  · change Aᴴ * A = 1
-    rw [hA, Matrix.conjTranspose_reindex]
-    change Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl κ) e.symm Cᴴ *
-        Matrix.reindexLinearEquiv ℂ ℂ e.symm (Equiv.refl κ) C = 1
-    rw [Matrix.reindexLinearEquiv_mul, hre.1, Matrix.reindexLinearEquiv_one]
-  · change A * Aᴴ = 1
-    rw [hA, Matrix.conjTranspose_reindex]
-    change Matrix.reindexLinearEquiv ℂ ℂ e.symm (Equiv.refl κ) C *
-        Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl κ) e.symm Cᴴ = 1
-    rw [Matrix.reindexLinearEquiv_mul, hre.2, Matrix.reindexLinearEquiv_one]
-
-private theorem isUnitaryBetween_of_reindex_eq_right_mul
-    {ι κ₁ κ₂ : Type*} [Fintype ι] [Fintype κ₁] [Fintype κ₂]
-    [DecidableEq ι] [DecidableEq κ₁] [DecidableEq κ₂]
-    (e : κ₁ ≃ κ₂) (A : Matrix ι κ₁ ℂ) (B : Matrix ι κ₂ ℂ) (W : Matrix κ₂ κ₂ ℂ)
-    (hW₁ : Wᴴ * W = 1) (hW₂ : W * Wᴴ = 1) (hB : B.IsUnitaryBetween)
-    (heq : Matrix.reindex (Equiv.refl ι) e A = B * W) :
-    A.IsUnitaryBetween := by
-  let C : Matrix ι κ₂ ℂ := Matrix.reindex (Equiv.refl ι) e A
-  have hre : C.IsUnitaryBetween := by
-    change (Matrix.reindex (Equiv.refl ι) e A).IsUnitaryBetween
-    rw [heq]
-    constructor
-    · change (B * W)ᴴ * (B * W) = 1
-      calc
-        (B * W)ᴴ * (B * W) = Wᴴ * (Bᴴ * B) * W := by
-          rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
-        _ = Wᴴ * W := by rw [hB.1, Matrix.mul_one]
-        _ = 1 := hW₁
-    · change (B * W) * (B * W)ᴴ = 1
-      calc
-        (B * W) * (B * W)ᴴ = B * (W * Wᴴ) * Bᴴ := by
-          rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
-        _ = B * Bᴴ := by rw [hW₂, Matrix.mul_one]
-        _ = 1 := hB.2
-  have hA : A = Matrix.reindex (Equiv.refl ι) e.symm C := by
-    ext i k; simp [C, Matrix.reindex_apply]
-  constructor
-  · change Aᴴ * A = 1
-    rw [hA, Matrix.conjTranspose_reindex]
-    change Matrix.reindexLinearEquiv ℂ ℂ e.symm (Equiv.refl ι) Cᴴ *
-        Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl ι) e.symm C = 1
-    rw [Matrix.reindexLinearEquiv_mul, hre.1, Matrix.reindexLinearEquiv_one]
-  · change A * Aᴴ = 1
-    rw [hA, Matrix.conjTranspose_reindex]
-    change Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl ι) e.symm C *
-        Matrix.reindexLinearEquiv ℂ ℂ e.symm (Equiv.refl ι) Cᴴ = 1
-    rw [Matrix.reindexLinearEquiv_mul, hre.2, Matrix.reindexLinearEquiv_one]
-
-private def reindexUnitary {a b : ℕ} (e : Fin a ≃ Fin b)
-    (U : Matrix.unitaryGroup (Fin a) ℂ) : Matrix.unitaryGroup (Fin b) ℂ :=
-  ⟨Matrix.reindex e e (U : Matrix (Fin a) (Fin a) ℂ), by
-    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_reindex]
-    change Matrix.reindexLinearEquiv ℂ ℂ e e (U : Matrix (Fin a) (Fin a) ℂ) *
-      Matrix.reindexLinearEquiv ℂ ℂ e e (U : Matrix (Fin a) (Fin a) ℂ)ᴴ = 1
-    rw [Matrix.reindexLinearEquiv_mul, unitaryGroup_mul_conjTranspose U,
-      Matrix.reindexLinearEquiv_one]⟩
+section UnitarityTransfer
 
 private theorem compose_twoSided_gate_transport
     {β : Type*} [Fintype β] [DecidableEq β] {D₁ D₂ E : ℕ}
@@ -192,21 +82,29 @@ private theorem compose_twoSided_gate_transport
             (x : Matrix (Fin ℓ[W₂]) (Fin ℓ[W₂]) ℂ)ᴴ) := by
   let er : Fin r[W₁] ≃ Fin r[W₂] := tr₁.er.trans tr₂.er.symm
   let el : Fin ℓ[W₁] ≃ Fin ℓ[W₂] := tr₁.el.trans tr₂.el.symm
-  let x : Matrix.unitaryGroup (Fin ℓ[W₂]) ℂ := reindexUnitary tr₂.el.symm (tr₂.W₂ * tr₁.W₂⁻¹)
-  let y : Matrix.unitaryGroup (Fin r[W₂]) ℂ := reindexUnitary tr₂.er.symm (tr₂.W₁ * tr₁.W₁⁻¹)
+  let x : Matrix.unitaryGroup (Fin ℓ[W₂]) ℂ :=
+    ⟨Matrix.reindex tr₂.el.symm tr₂.el.symm
+        ((tr₂.W₂ * tr₁.W₂⁻¹ : Matrix.unitaryGroup (Fin ℓ[V]) ℂ) :
+          Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ),
+      Matrix.reindex_mem_unitaryGroup tr₂.el.symm _ (tr₂.W₂ * tr₁.W₂⁻¹).2⟩
+  let y : Matrix.unitaryGroup (Fin r[W₂]) ℂ :=
+    ⟨Matrix.reindex tr₂.er.symm tr₂.er.symm
+        ((tr₂.W₁ * tr₁.W₁⁻¹ : Matrix.unitaryGroup (Fin r[V]) ℂ) :
+          Matrix (Fin r[V]) (Fin r[V]) ℂ),
+      Matrix.reindex_mem_unitaryGroup tr₂.er.symm _ (tr₂.W₁ * tr₁.W₁⁻¹).2⟩
   have huV : SourceFactors.sourceU V SV =
       ((tr₁.W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᴴ ⊗ₖ
         (tr₁.W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ)ᴴ) *
         Matrix.reindex (Equiv.prodCongr tr₁.el tr₁.er) (Equiv.refl _) F₁.sourceU := by
     rw [tr₁.sourceU_eq, ← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul,
-      unitaryGroup_conjTranspose_mul, unitaryGroup_conjTranspose_mul,
+      Matrix.conjTranspose_mul_unitary, Matrix.conjTranspose_mul_unitary,
       Matrix.one_kronecker_one, Matrix.one_mul]
   have hvV : SourceFactors.sourceV V SV =
       Matrix.reindex (Equiv.refl _) (Equiv.prodCongr tr₁.er tr₁.el) F₁.sourceV *
         ((tr₁.W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ) ⊗ₖ
           (tr₁.W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)) := by
     rw [tr₁.sourceV_eq, Matrix.mul_assoc, ← Matrix.mul_kronecker_mul,
-      unitaryGroup_conjTranspose_mul, unitaryGroup_conjTranspose_mul,
+      Matrix.conjTranspose_mul_unitary, Matrix.conjTranspose_mul_unitary,
       Matrix.one_kronecker_one, Matrix.mul_one]
   refine ⟨er, el, x, y, ?_, ?_⟩
   · have hu2 : Matrix.reindex (Equiv.prodCongr tr₂.el tr₂.er) (Equiv.refl _) F₂.sourceU =
@@ -225,7 +123,7 @@ private theorem compose_twoSided_gate_transport
     rw [h]
     simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
       Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.prodCongr_symm, Equiv.prodCongr_apply,
-      Prod.map_apply, Equiv.refl_symm, Equiv.refl_apply, x, y, reindexUnitary]
+      Prod.map_apply, Equiv.refl_symm, Equiv.refl_apply, x, y]
     refine (Fintype.sum_equiv tr₂.el _ _ fun l' => Fintype.sum_equiv tr₂.er _ _ fun q' => ?_).symm
     simp [el, er]
   · have hv2 : Matrix.reindex (Equiv.refl _) (Equiv.prodCongr tr₂.er tr₂.el) F₂.sourceV =
@@ -244,12 +142,11 @@ private theorem compose_twoSided_gate_transport
     rw [h]
     simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
       Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.prodCongr_symm, Equiv.prodCongr_apply,
-      Prod.map_apply, Equiv.refl_symm, Equiv.refl_apply, Matrix.conjTranspose_apply,
-      x, y, reindexUnitary]
+      Prod.map_apply, Equiv.refl_symm, Equiv.refl_apply, Matrix.conjTranspose_apply, x, y]
     refine (Fintype.sum_equiv tr₂.er _ _ fun q' => Fintype.sum_equiv tr₂.el _ _ fun l' => ?_).symm
     simp [el, er]
 
-end Helpers
+end UnitarityTransfer
 
 /-! ### Unitarity transfer from `TwoSidedSourceFactorTransport` -/
 
@@ -263,12 +160,17 @@ theorem TwoSidedSourceFactorTransport.sourceU_isUnitaryBetween
     {SV : SourceFactors V ρ}
     (tr : TwoSidedSourceFactorTransport F Q SV)
     (huV : (SourceFactors.sourceU V SV).IsUnitaryBetween) :
-    F.sourceU.IsUnitaryBetween :=
-  isUnitaryBetween_of_reindex_eq_left_mul (Equiv.prodCongr tr.el tr.er)
-    F.sourceU (SourceFactors.sourceU V SV)
-    ((tr.W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) ⊗ₖ (tr.W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ))
-    (kronecker_unitary_conjTranspose_mul tr.W₂ tr.W₁)
-    (kronecker_unitary_mul_conjTranspose tr.W₂ tr.W₁) huV tr.sourceU_eq
+    F.sourceU.IsUnitaryBetween := by
+  have hW : ((tr.W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) ⊗ₖ
+      (tr.W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ)).IsUnitaryBetween :=
+    (Matrix.isUnitaryBetween_coe_unitaryGroup tr.W₂).kronecker _ _
+      (Matrix.isUnitaryBetween_coe_unitaryGroup tr.W₁)
+  have hre : (Matrix.reindex (Equiv.prodCongr tr.el tr.er) (Equiv.refl _)
+      F.sourceU).IsUnitaryBetween := tr.sourceU_eq ▸ hW.mul _ _ huV
+  simpa only [Matrix.reindex_apply, Matrix.submatrix_submatrix, Equiv.symm_symm,
+    Equiv.symm_comp_self, Equiv.refl_symm, Equiv.coe_refl, Function.id_comp,
+    Matrix.submatrix_id_id] using
+    hre.reindex _ (Equiv.prodCongr tr.el tr.er).symm (Equiv.refl _)
 
 /-- If `tr` transports raw two-sided source factors onto canonical factors whose gate `v`
 is unitary, then the raw two-sided gate `F.sourceV` is strictly unitary. -/
@@ -281,24 +183,16 @@ theorem TwoSidedSourceFactorTransport.sourceV_isUnitaryBetween
     (tr : TwoSidedSourceFactorTransport F Q SV)
     (hvV : (SourceFactors.sourceV V SV).IsUnitaryBetween) :
     F.sourceV.IsUnitaryBetween := by
-  have h1 : (((tr.W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ)ᴴ ⊗ₖ
-      (tr.W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᴴ)ᴴ *
-      ((tr.W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ)ᴴ ⊗ₖ
-        (tr.W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᴴ)) = 1 := by
-    rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_conjTranspose,
-      Matrix.conjTranspose_conjTranspose, ← Matrix.mul_kronecker_mul,
-      unitaryGroup_mul_conjTranspose, unitaryGroup_mul_conjTranspose, Matrix.one_kronecker_one]
-  have h2 : (((tr.W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ)ᴴ ⊗ₖ
-      (tr.W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᴴ) *
-      ((tr.W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ)ᴴ ⊗ₖ
-        (tr.W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᴴ)ᴴ) = 1 := by
-    rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_conjTranspose,
-      Matrix.conjTranspose_conjTranspose, ← Matrix.mul_kronecker_mul,
-      unitaryGroup_conjTranspose_mul, unitaryGroup_conjTranspose_mul, Matrix.one_kronecker_one]
-  exact isUnitaryBetween_of_reindex_eq_right_mul (Equiv.prodCongr tr.er tr.el)
-    F.sourceV (SourceFactors.sourceV V SV)
-    ((tr.W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ)ᴴ ⊗ₖ (tr.W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᴴ)
-    h1 h2 hvV tr.sourceV_eq
+  have hW : ((tr.W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ)ᴴ ⊗ₖ
+      (tr.W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᴴ).IsUnitaryBetween :=
+    (Matrix.isUnitaryBetween_star_coe_unitaryGroup tr.W₁).kronecker _ _
+      (Matrix.isUnitaryBetween_star_coe_unitaryGroup tr.W₂)
+  have hre : (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr tr.er tr.el)
+      F.sourceV).IsUnitaryBetween := tr.sourceV_eq ▸ hvV.mul _ _ hW
+  simpa only [Matrix.reindex_apply, Matrix.submatrix_submatrix, Equiv.symm_symm,
+    Equiv.symm_comp_self, Equiv.refl_symm, Equiv.coe_refl, Function.id_comp,
+    Matrix.submatrix_id_id] using
+    hre.reindex _ (Equiv.refl _) (Equiv.prodCongr tr.er tr.el).symm
 
 /-! ### Unconditional gate unitarity and raw two-site standard form -/
 

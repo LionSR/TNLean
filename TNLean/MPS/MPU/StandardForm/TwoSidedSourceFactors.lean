@@ -51,8 +51,7 @@ and their contracted gates $u = Y_2 \mathbin{-} Y_1$, $v = X_1 \mathbin{-} X_2$:
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
 
-open scoped Matrix Kronecker BigOperators ComplexOrder
-open Matrix
+open scoped Matrix Kronecker BigOperators ComplexOrder MatrixOrder
 
 namespace MPOTensor
 
@@ -421,33 +420,22 @@ private theorem cfc_congr_matrix {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℂ}
     hA.cfc f = hB.cfc f := by
   subst h; rfl
 
-private theorem cfc_real_sqrt_one {n : ℕ} :
-    (Matrix.isHermitian_one (n := Fin n) (α := ℂ)).cfc Real.sqrt = 1 := by
+/-- For any Hermitian matrix equal to the identity, its functional-calculus square root is `1`. -/
+theorem cfc_real_sqrt_eq_one {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
+    (hA : A.IsHermitian) (h : A = 1) :
+    hA.cfc Real.sqrt = 1 := by
+  subst h
   rw [← (Matrix.isHermitian_one (n := Fin n) (α := ℂ)).cfc_eq]
   simp [Real.sqrt_one]
 
-private theorem supportInvSqrt_one {n : ℕ} :
-    (Matrix.PosSemidef.one (n := Fin n) (R := ℂ)).supportInvSqrt = 1 := by
-  have h := (Matrix.PosDef.one (n := Fin n) (R := ℂ)).posSemidef.supportInvSqrt_mul_cfc_sqrt
-  rw [cfc_real_sqrt_one, Matrix.mul_one, Matrix.PosDef.one.supportProj_eq_one] at h
-  exact h
-
-private theorem cfc_real_sqrt_smul {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
-    (hA : A.PosDef) {c : ℝ} (hc : 0 < c) :
-    (hA.smul hc).isHermitian.cfc Real.sqrt = Real.sqrt c • hA.isHermitian.cfc Real.sqrt := by
-  rw [← (hA.smul hc).isHermitian.cfc_eq, ← hA.isHermitian.cfc_eq]
-  have hcomp : cfc Real.sqrt (c • A) = cfc (fun x : ℝ => Real.sqrt (c * x)) A := by
-    simpa [smul_eq_mul] using (cfc_comp_smul (p := IsSelfAdjoint) c (Real.sqrt : ℝ → ℝ) A
-      (hf := (A.finite_real_spectrum.image (fun x : ℝ => c • x)).continuousOn _)
-      (ha := hA.isHermitian.isSelfAdjoint)).symm
-  rw [hcomp]
-  have hcongr : cfc (fun x : ℝ => Real.sqrt (c * x)) A =
-      cfc (fun x : ℝ => Real.sqrt c • Real.sqrt x) A := by
-    apply cfc_congr
-    intro x _
-    simp [Real.sqrt_mul hc.le, smul_eq_mul]
-  rw [hcongr, cfc_smul (p := IsSelfAdjoint) (Real.sqrt c) (Real.sqrt : ℝ → ℝ) A
-    (hf := A.finite_real_spectrum.continuousOn _)]
+/-- For any positive-definite matrix equal to the identity, its support inverse square root
+is `1`. -/
+theorem supportInvSqrt_eq_one {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
+    (hA : A.PosDef) (h : A = 1) :
+    hA.posSemidef.supportInvSqrt = 1 := by
+  have hmul := hA.posSemidef.supportInvSqrt_mul_cfc_sqrt
+  rw [cfc_real_sqrt_eq_one hA.isHermitian h, Matrix.mul_one, hA.supportProj_eq_one] at hmul
+  exact hmul
 
 /-- **Exact reduction to the one-sided construction.** When $L = I$ and $R^{\mathsf T} = R$
 (in particular for any diagonal positive-definite canonical-form-II weight $R = \rho$),
@@ -475,10 +463,9 @@ theorem twoSidedSourceFactorsOf_one_eq_sourceFactorsOf
       (sourceGramOf_posDef S₁ hR).isHermitian.cfc Real.sqrt :=
     cfc_congr_matrix hG₁.isHermitian (sourceGramOf_posDef S₁ hR).isHermitian Real.sqrt hG₁eq
   have hinv₂ : hG₂.posSemidef.supportInvSqrt = 1 :=
-    (supportInvSqrt_congr hG₂.posSemidef Matrix.PosSemidef.one hG₂eq).trans supportInvSqrt_one
+    supportInvSqrt_eq_one hG₂ hG₂eq
   have hsqrt₂ : hG₂.isHermitian.cfc Real.sqrt = 1 :=
-    (cfc_congr_matrix hG₂.isHermitian Matrix.isHermitian_one Real.sqrt hG₂eq).trans
-      cfc_real_sqrt_one
+    cfc_real_sqrt_eq_one hG₂.isHermitian hG₂eq
   have hX₁ : (twoSidedSourceFactorsOf S₁ S₂ 1 R hG₁ hG₂).X₁ = (sourceFactorsOf S₁ S₂ R hR).X₁ := by
     change S₁.Vᴴ * hG₁.posSemidef.supportInvSqrt =
       S₁.Vᴴ * (sourceGramOf_posDef S₁ hR).posSemidef.supportInvSqrt
@@ -526,13 +513,20 @@ theorem twoSidedSourceFactorsOf_smul_gates
   have hG₂eq : twoSidedSourceGram₂Of S₂ (c⁻¹ • L) = c⁻¹ • twoSidedSourceGram₂Of S₂ L := by
     simp [twoSidedSourceGram₂Of, leftSourceWeight, Matrix.smul_kronecker,
       Matrix.mul_smul, Matrix.smul_mul]
+  have hsqrt_smul : ∀ {m : ℕ} {A B : Matrix (Fin m) (Fin m) ℂ}
+      (hA : A.PosDef) (hB : B.PosDef) {t : ℝ} (ht : 0 < t), B = t • A →
+      hB.isHermitian.cfc Real.sqrt = Real.sqrt t • hA.isHermitian.cfc Real.sqrt := by
+    intro m A B hA hB t ht hEq
+    subst hEq
+    rw [← hB.isHermitian.cfc_eq, ← hA.isHermitian.cfc_eq, ← cfcₙ_eq_cfc, ← cfcₙ_eq_cfc,
+      ← CFC.sqrt_eq_real_sqrt _ hB.posSemidef.nonneg,
+      ← CFC.sqrt_eq_real_sqrt _ hA.posSemidef.nonneg]
+    exact hA.posSemidef.sqrt_smul ht.le
   have hsqrt₁ : hG₁'.isHermitian.cfc Real.sqrt = Real.sqrt c • hG₁.isHermitian.cfc Real.sqrt :=
-    (cfc_congr_matrix hG₁'.isHermitian (hG₁.smul hc).isHermitian Real.sqrt hG₁eq).trans
-      (cfc_real_sqrt_smul hG₁ hc)
+    hsqrt_smul hG₁ hG₁' hc hG₁eq
   have hsqrt₂ : hG₂'.isHermitian.cfc Real.sqrt =
       Real.sqrt c⁻¹ • hG₂.isHermitian.cfc Real.sqrt :=
-    (cfc_congr_matrix hG₂'.isHermitian (hG₂.smul (inv_pos.mpr hc)).isHermitian
-      Real.sqrt hG₂eq).trans (cfc_real_sqrt_smul hG₂ (inv_pos.mpr hc))
+    hsqrt_smul hG₂ hG₂' (inv_pos.mpr hc) hG₂eq
   have hinv₁ : hG₁'.posSemidef.supportInvSqrt =
       (Real.sqrt c)⁻¹ • hG₁.posSemidef.supportInvSqrt :=
     (supportInvSqrt_congr hG₁'.posSemidef (hG₁.posSemidef.smul hc.le) hG₁eq).trans

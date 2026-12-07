@@ -58,7 +58,6 @@ $$
 -/
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
-open Matrix
 
 namespace MPOTensor
 
@@ -109,25 +108,11 @@ structure TwoSidedSourceFactorTransport
     SourceFactors.sourceV V SV *
       ((W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ)ᴴ ⊗ₖ (W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᴴ)
 
-/-! ### Internal linear-algebra helpers -/
+/-! ### Weighted factor comparison and reduced-projection cancellation -/
 
-section Helpers
+section WeightedFactorComparison
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
-
-private theorem unitaryGroup_mul_conjTranspose {r : ℕ}
-    (U : Matrix.unitaryGroup (Fin r) ℂ) :
-    (U : Matrix (Fin r) (Fin r) ℂ) * (U : Matrix (Fin r) (Fin r) ℂ)ᴴ = 1 := by
-  simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp U.2
-
-private def reindexUnitary {a b : ℕ} (e : Fin a ≃ Fin b)
-    (U : Matrix.unitaryGroup (Fin a) ℂ) : Matrix.unitaryGroup (Fin b) ℂ :=
-  ⟨Matrix.reindex e e (U : Matrix (Fin a) (Fin a) ℂ), by
-    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_reindex]
-    change Matrix.reindexLinearEquiv ℂ ℂ e e (U : Matrix (Fin a) (Fin a) ℂ) *
-      Matrix.reindexLinearEquiv ℂ ℂ e e (U : Matrix (Fin a) (Fin a) ℂ)ᴴ = 1
-    rw [Matrix.reindexLinearEquiv_mul, unitaryGroup_mul_conjTranspose U,
-      Matrix.reindexLinearEquiv_one]⟩
 
 private theorem reindex_mul_right {ι : Type*} {a b : ℕ} (e : Fin a ≃ Fin b)
     (A : Matrix ι (Fin a) ℂ) (M : Matrix (Fin a) (Fin a) ℂ) :
@@ -154,34 +139,6 @@ private theorem reindex_conjTranspose_mul_weighted {ι : Type*} [Fintype ι] {a 
       Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl ι) (Equiv.refl ι) W *
       Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl ι) e X = _
   rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul]; rfl
-
-private theorem reindex_kronecker_mul_left {κ : Type*} {a b c d : ℕ}
-    (e₁ : Fin a ≃ Fin c) (e₂ : Fin b ≃ Fin d)
-    (M₁ : Matrix (Fin a) (Fin a) ℂ) (M₂ : Matrix (Fin b) (Fin b) ℂ)
-    (A : Matrix (Fin a × Fin b) κ ℂ) :
-    Matrix.reindex (Equiv.prodCongr e₁ e₂) (Equiv.refl κ) ((M₁ ⊗ₖ M₂) * A) =
-      (Matrix.reindex e₁ e₁ M₁ ⊗ₖ Matrix.reindex e₂ e₂ M₂) *
-        Matrix.reindex (Equiv.prodCongr e₁ e₂) (Equiv.refl κ) A := by
-  ext ⟨i, j⟩ k
-  simp only [Matrix.reindex_apply, Matrix.mul_apply, Fintype.sum_prod_type,
-    Matrix.kroneckerMap_apply, Matrix.submatrix_apply, Equiv.prodCongr_symm,
-    Equiv.prodCongr_apply, Prod.map_apply, Equiv.refl_symm, Equiv.refl_apply]
-  refine Fintype.sum_equiv e₁ _ _ fun i' => Fintype.sum_equiv e₂ _ _ fun j' => ?_
-  simp
-
-private theorem reindex_mul_kronecker_right {ι : Type*} {a b c d : ℕ}
-    (e₁ : Fin a ≃ Fin c) (e₂ : Fin b ≃ Fin d)
-    (A : Matrix ι (Fin a × Fin b) ℂ)
-    (M₁ : Matrix (Fin a) (Fin a) ℂ) (M₂ : Matrix (Fin b) (Fin b) ℂ) :
-    Matrix.reindex (Equiv.refl ι) (Equiv.prodCongr e₁ e₂) (A * (M₁ ⊗ₖ M₂)) =
-      Matrix.reindex (Equiv.refl ι) (Equiv.prodCongr e₁ e₂) A *
-        (Matrix.reindex e₁ e₁ M₁ ⊗ₖ Matrix.reindex e₂ e₂ M₂) := by
-  ext k ⟨i, j⟩
-  simp only [Matrix.reindex_apply, Matrix.mul_apply, Fintype.sum_prod_type,
-    Matrix.kroneckerMap_apply, Matrix.submatrix_apply, Equiv.prodCongr_symm,
-    Equiv.prodCongr_apply, Prod.map_apply, Equiv.refl_symm, Equiv.refl_apply]
-  refine Fintype.sum_equiv e₁ _ _ fun i' => Fintype.sum_equiv e₂ _ _ fun j' => ?_
-  simp
 
 /-- **Weighted-isometry factor comparison.** If $X_1 Y_1 = X_2 Y_2$,
 $X_1^\dagger W X_1 = I = X_2^\dagger W X_2$, and $Y_2 Z_2 = I$, then $U = Y_1 Z_2$ is
@@ -372,71 +329,7 @@ private theorem contract_X_cancel_reducedProjection {D m r ℓ : ℕ}
       simpa [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.one_apply] using
         congrArg (fun M => M (d, j₂) l) hX₂Q)
 
-private theorem sourceV_eq_of_factor_gauges {β : Type*} [Fintype β] [DecidableEq β] {m : ℕ}
-    {B V : MPTensor (β × β) (Fin m)} {ρB ρV : Matrix (Fin m) (Fin m) ℂ}
-    (SB : SourceFactors B ρB) (SV : SourceFactors V ρV)
-    (z : Matrix.unitaryGroup (Fin m) ℂ)
-    (er : Fin r[B] ≃ Fin r[V]) (el : Fin ℓ[B] ≃ Fin ℓ[V])
-    (W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ) (W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)
-    (hX₁ : SV.X₁ = Matrix.reindex (Equiv.refl _) er
-      (((1 : Matrix β β ℂ) ⊗ₖ (star (z : Matrix (Fin m) (Fin m) ℂ))ᵀ) * SB.X₁) * W₁)
-    (hX₂ : SV.X₂ = Matrix.reindex (Equiv.refl _) el
-      (((z : Matrix (Fin m) (Fin m) ℂ) ⊗ₖ (1 : Matrix β β ℂ)) * SB.X₂) * W₂) :
-    SourceFactors.sourceV V SV =
-      Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el) (SourceFactors.sourceV B SB) *
-        (W₁ ⊗ₖ W₂) := by
-  ext ⟨j₁, j₂⟩ ⟨q, l⟩
-  let M₁ : Matrix (β × Fin m) (Fin r[B]) ℂ :=
-    ((1 : Matrix β β ℂ) ⊗ₖ (star (z : Matrix (Fin m) (Fin m) ℂ))ᵀ) * SB.X₁
-  let M₂ : Matrix (Fin m × β) (Fin ℓ[B]) ℂ :=
-    ((z : Matrix (Fin m) (Fin m) ℂ) ⊗ₖ (1 : Matrix β β ℂ)) * SB.X₂
-  have hcancel : ∀ q' l',
-      (∑ a : Fin m, M₁ (j₁, a) (er.symm q') * M₂ (a, j₂) (el.symm l')) =
-      ∑ a : Fin m, SB.X₁ (j₁, a) (er.symm q') * SB.X₂ (a, j₂) (el.symm l') := fun q' l' => by
-    let A : Matrix (Fin 1) (Fin m) ℂ := fun _ β' => SB.X₁ (j₁, β') (er.symm q')
-    let C : Matrix (Fin m) (Fin 1) ℂ := fun β' _ => SB.X₂ (β', j₂) (el.symm l')
-    have h1 : ∀ a : Fin m, M₁ (j₁, a) (er.symm q') =
-        (A * (z : Matrix (Fin m) (Fin m) ℂ)ᴴ) 0 a := fun a => by
-      dsimp only [M₁]
-      rw [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.mul_apply]
-      simpa [Matrix.kroneckerMap_apply, Matrix.one_apply, Matrix.transpose_apply,
-        Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply, A] using
-        Finset.sum_congr rfl fun x _ =>
-          mul_comm ((starRingEnd ℂ) ((z : Matrix (Fin m) (Fin m) ℂ) a x))
-            (SB.X₁ (j₁, x) (er.symm q'))
-    have h2 : ∀ a : Fin m, M₂ (a, j₂) (el.symm l') =
-        ((z : Matrix (Fin m) (Fin m) ℂ) * C) a 0 := fun a => by
-      dsimp only [M₂]
-      rw [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.mul_apply]
-      simp [Matrix.kroneckerMap_apply, Matrix.one_apply, C]
-    simp_rw [h1, h2]
-    have hAC : ((A * (z : Matrix (Fin m) (Fin m) ℂ)ᴴ) *
-        ((z : Matrix (Fin m) (Fin m) ℂ) * C)) 0 0 = (A * C) 0 0 := by
-      rw [Matrix.mul_unitary_adjoint_mul_cancel]
-    rw [Matrix.mul_apply, Matrix.mul_apply] at hAC
-    exact hAC
-  have hX₁_app : ∀ a : Fin m,
-      SV.X₁ (j₁, a) q = ∑ q' : Fin r[V], M₁ (j₁, a) (er.symm q') * W₁ q' q := fun a => by
-    rw [hX₁, Matrix.mul_apply]; rfl
-  have hX₂_app : ∀ a : Fin m,
-      SV.X₂ (a, j₂) l = ∑ l' : Fin ℓ[V], M₂ (a, j₂) (el.symm l') * W₂ l' l := fun a => by
-    rw [hX₂, Matrix.mul_apply]; rfl
-  rw [SourceFactors.sourceV_apply, Matrix.mul_apply, Fintype.sum_prod_type]
-  simp_rw [hX₁_app, hX₂_app, Finset.sum_mul, Finset.mul_sum]
-  conv_lhs =>
-    rw [Finset.sum_comm]
-    enter [2, q']
-    rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun q' _ => Finset.sum_congr rfl fun l' _ => ?_
-  have hrhs :
-      (Matrix.reindex (Equiv.refl (β × β)) (Equiv.prodCongr er el) (SourceFactors.sourceV B SB))
-          (j₁, j₂) (q', l') * (W₁ ⊗ₖ W₂) (q', l') (q, l) =
-      (∑ a : Fin m, SB.X₁ (j₁, a) (er.symm q') * SB.X₂ (a, j₂) (el.symm l')) *
-        (W₁ q' q * W₂ l' l) := rfl
-  rw [hrhs, ← hcancel q' l', Finset.sum_mul]
-  exact Finset.sum_congr rfl fun a _ => by ring
-
-end Helpers
+end WeightedFactorComparison
 
 /-! ### Composition with virtual unitary gauges -/
 
@@ -485,8 +378,12 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
   have hVY₂ : SV.Y₂ = star (W₂V : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) *
       Matrix.reindex elBV (Equiv.refl _)
         (SB.Y₂ * ((1 : Matrix β β ℂ) ⊗ₖ star (z : Matrix (Fin m) (Fin m) ℂ))) := hSpec.2.2.2
-  let W₁ : Matrix.unitaryGroup (Fin r[V]) ℂ := reindexUnitary erBV tr.W₁ * W₁V
-  let W₂ : Matrix.unitaryGroup (Fin ℓ[V]) ℂ := reindexUnitary elBV tr.W₂ * W₂V
+  let W₁ : Matrix.unitaryGroup (Fin r[V]) ℂ :=
+    ⟨Matrix.reindex erBV erBV (tr.W₁ : Matrix (Fin r[B]) (Fin r[B]) ℂ),
+      Matrix.reindex_mem_unitaryGroup erBV _ tr.W₁.2⟩ * W₁V
+  let W₂ : Matrix.unitaryGroup (Fin ℓ[V]) ℂ :=
+    ⟨Matrix.reindex elBV elBV (tr.W₂ : Matrix (Fin ℓ[B]) (Fin ℓ[B]) ℂ),
+      Matrix.reindex_mem_unitaryGroup elBV _ tr.W₂.2⟩ * W₂V
   let Lf : Matrix (Fin m) (Fin D) ℂ := (z : Matrix (Fin m) (Fin m) ℂ) * tr.Lf
   let Rt : Matrix (Fin D) (Fin m) ℂ := tr.Rt * (z : Matrix (Fin m) (Fin m) ℂ)ᴴ
   let er : Fin r[W] ≃ Fin r[V] := tr.er.trans erBV
@@ -507,10 +404,11 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
     have hSV₁ : Matrix.reindex (Equiv.refl _) erBV
         (((1 : Matrix β β ℂ) ⊗ₖ (star (z : Matrix (Fin m) (Fin m) ℂ))ᵀ) * SB.X₁) =
         SV.X₁ * (W₁V : Matrix (Fin r[V]) (Fin r[V]) ℂ)ᴴ := by
-      rw [hVX₁, Matrix.mul_assoc, unitaryGroup_mul_conjTranspose, Matrix.mul_one]
+      rw [hVX₁, Matrix.mul_assoc, ← Matrix.star_eq_conjTranspose,
+        Matrix.mem_unitaryGroup_iff.mp W₁V.2, Matrix.mul_one]
     rw [hstep, tr.X₁_eq, ← Matrix.mul_assoc, reindex_mul_right, hSV₁, Matrix.mul_assoc,
       ← Matrix.conjTranspose_reindex]
-    simp [W₁, reindexUnitary, Matrix.conjTranspose_mul]
+    simp [W₁, Matrix.conjTranspose_mul]
   have hY₁ : Matrix.reindex er (Equiv.refl _) (F.Y₁ * ((Lf * Q)ᵀ ⊗ₖ (1 : Matrix β β ℂ))) =
       (W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ) * SV.Y₁ := by
     have hLfT : F.Y₁ * ((Lf * Q)ᵀ ⊗ₖ (1 : Matrix β β ℂ)) =
@@ -548,10 +446,11 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
     have hSV₂ : Matrix.reindex (Equiv.refl _) elBV
         (((z : Matrix (Fin m) (Fin m) ℂ) ⊗ₖ (1 : Matrix β β ℂ)) * SB.X₂) =
         SV.X₂ * (W₂V : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᴴ := by
-      rw [hVX₂, Matrix.mul_assoc, unitaryGroup_mul_conjTranspose, Matrix.mul_one]
+      rw [hVX₂, Matrix.mul_assoc, ← Matrix.star_eq_conjTranspose,
+        Matrix.mem_unitaryGroup_iff.mp W₂V.2, Matrix.mul_one]
     rw [hstep, tr.X₂_eq, ← Matrix.mul_assoc, reindex_mul_right, hSV₂, Matrix.mul_assoc,
       ← Matrix.conjTranspose_reindex]
-    simp [W₂, reindexUnitary, Matrix.conjTranspose_mul]
+    simp [W₂, Matrix.conjTranspose_mul]
   have hY₂ : Matrix.reindex el (Equiv.refl _) (F.Y₂ * ((1 : Matrix β β ℂ) ⊗ₖ Rt)) =
       (W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) * SV.Y₂ := by
     have hRt : F.Y₂ * ((1 : Matrix β β ℂ) ⊗ₖ Rt) =
@@ -572,7 +471,7 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
     rw [hstep, tr.Y₂_eq, Matrix.mul_assoc, reindex_mul_left, hSY₂, ← Matrix.mul_assoc]
     rfl
   have huBV := SourceFactors.sourceU_eq_of_factor_gauges SB SV z erBV elBV W₁V W₂V hVY₁ hVY₂
-  have hvBV := sourceV_eq_of_factor_gauges SB SV z erBV elBV W₁V W₂V hVX₁ hVX₂
+  have hvBV := SourceFactors.sourceV_eq_of_factor_gauges SB SV z erBV elBV W₁V W₂V hVX₁ hVX₂
   have hu : Matrix.reindex (Equiv.prodCongr el er) (Equiv.refl _) F.sourceU =
       ((W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) ⊗ₖ (W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ)) *
         SourceFactors.sourceU V SV := by
@@ -580,13 +479,13 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
         (SourceFactors.sourceU B SB) =
         ((W₂V : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) ⊗ₖ (W₁V : Matrix (Fin r[V]) (Fin r[V]) ℂ)) *
           SourceFactors.sourceU V SV := by
-      rw [huBV, ← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, Matrix.star_eq_conjTranspose,
-        Matrix.star_eq_conjTranspose, unitaryGroup_mul_conjTranspose,
-        unitaryGroup_mul_conjTranspose, Matrix.one_kronecker_one, Matrix.one_mul]
+      rw [huBV, ← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul,
+        Matrix.mem_unitaryGroup_iff.mp W₂V.2, Matrix.mem_unitaryGroup_iff.mp W₁V.2,
+        Matrix.one_kronecker_one, Matrix.one_mul]
     have hstep : Matrix.reindex (Equiv.prodCongr el er) (Equiv.refl _) F.sourceU =
         Matrix.reindex (Equiv.prodCongr elBV erBV) (Equiv.refl _)
           (Matrix.reindex (Equiv.prodCongr tr.el tr.er) (Equiv.refl _) F.sourceU) := rfl
-    rw [hstep, tr.sourceU_eq, reindex_kronecker_mul_left, huB_re, ← Matrix.mul_assoc,
+    rw [hstep, tr.sourceU_eq, Matrix.reindex_kronecker_mul, huB_re, ← Matrix.mul_assoc,
       ← Matrix.mul_kronecker_mul]
     rfl
   have hv : Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el) F.sourceV =
@@ -596,14 +495,16 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
         (SourceFactors.sourceV B SB) =
         SourceFactors.sourceV V SV *
           ((W₁V : Matrix (Fin r[V]) (Fin r[V]) ℂ)ᴴ ⊗ₖ (W₂V : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᴴ) := by
-      rw [hvBV, Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, unitaryGroup_mul_conjTranspose,
-        unitaryGroup_mul_conjTranspose, Matrix.one_kronecker_one, Matrix.mul_one]
+      rw [hvBV, Matrix.mul_assoc, ← Matrix.mul_kronecker_mul,
+        ← Matrix.star_eq_conjTranspose, ← Matrix.star_eq_conjTranspose,
+        Matrix.mem_unitaryGroup_iff.mp W₁V.2, Matrix.mem_unitaryGroup_iff.mp W₂V.2,
+        Matrix.one_kronecker_one, Matrix.mul_one]
     have hstep : Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el) F.sourceV =
         Matrix.reindex (Equiv.refl _) (Equiv.prodCongr erBV elBV)
           (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr tr.er tr.el) F.sourceV) := rfl
-    rw [hstep, tr.sourceV_eq, reindex_mul_kronecker_right, hvB_re, Matrix.mul_assoc,
+    rw [hstep, tr.sourceV_eq, Matrix.reindex_mul_kronecker, hvB_re, Matrix.mul_assoc,
       ← Matrix.mul_kronecker_mul, ← Matrix.conjTranspose_reindex, ← Matrix.conjTranspose_reindex]
-    simp [W₁, W₂, reindexUnitary, Matrix.conjTranspose_mul]
+    simp [W₁, W₂, Matrix.conjTranspose_mul]
   exact {
     Lf := Lf
     Rt := Rt
@@ -622,7 +523,7 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
     sourceV_eq := hv
   }
 
-/-! ### Stage 1 (raw to reduced CFII) and Stage 2 (transport to arbitrary CFII) -/
+/-! ### Transport to reduced and arbitrary canonical-form-II representatives -/
 
 section CoreTransport
 

@@ -130,17 +130,23 @@ The normalization factor in $X_1$ is $G^{-1/2}$, not $G$.
 
 Existence of the inverse square root requires only that
 $V_1W_\rho V_1^\dagger$ be positive definite. It does not force $\rho$ to be
-positive definite on the full ambient bond space. The current TNLean
-source-factor construction assumes ambient positive definiteness, and full
-support supplies this stronger condition
+positive definite on the full ambient bond space. The original one-sided
+source-factor construction for tensors in canonical form~II assumes ambient
+positive definiteness, and full support supplies that stronger condition
 \cite[Section~III, source-factor construction]{Cirac2017MPU}. The same factors
 define the operators $u$ and $v$ in Lemma~III.7 and Theorem~III.8 of
 Ref.~\cite{Cirac2017MPU}.
 % Source lines: paper_v2.tex 479--505 and 532--601.
 
-Ambient positive definiteness is therefore a restriction of the current formal
-construction. It is not a consequence of invertibility of the compressed
-source metric or of the bare MPU predicate.
+Ambient positive definiteness is therefore a property of that one-sided
+canonical-form construction, not a consequence of invertibility of the
+compressed source metric or of the bare MPU predicate. The two-sided
+$(L,R)$-weighted construction of
+Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport}
+removes ambient invertibility on raw blocked tensors by relying only on
+compressed Gram positivity, while the obstruction proved there shows that
+normalizing the second cut by $L$ is unavoidable on nonminimal tensors even
+when $R>0$.
 
 Let $(\Phi\rvert)=\operatorname{vec}(\mathbf{1}_D)^{\mathsf T}$ be the
 vectorized identity bra. The supported formal route has two bond-dimension
@@ -233,9 +239,13 @@ datum supplies $J>0$, a positive trace-one matrix $\rho$, and
     \label{eq:mpu_canonical_form_full_support_supplied_stabilization}
 \end{align}
 The source-$u$ theorem additionally assumes that $\rho$ is diagonal, as in the
-source's canonical-form-II coordinates. Supplying these same-tensor diagonal
-source data is part of the construction tracked by \ghissue{7012}; the later
-unrestricted representative remains tracked by \ghissue{7127}. The admissible
+source's canonical-form-II coordinates. Supplying those same-tensor diagonal
+source data and constructing the canonical-form-II and unrestricted raw
+two-sided standard forms (originally tracked by \ghissue{7012} and
+\ghissue{7127}) are now resolved by the bundled canonical-form-II presentation
+and the two-sided raw blocked construction of
+Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport}.
+The admissible
 source-isometry and simple-tensor equivalence nodes cite Lemma~III.7 and
 Theorem~III.8 of Ref.~\cite{Cirac2017MPU} directly. Both retain the source
 factors of $\mathcal U$.
@@ -793,10 +803,12 @@ dimension-bounded full-support representative is constructed by
 \ghissue{7065} and the two theorems identified above. This closes
 representative existence but does not transport selected compact-SVD factors
 between unequal bond spaces. The supplied-fixed-pair source-$u$ network from
-\ghissue{5982} and the source-$v$ conclusion are formalized. The admissible
-source-unitary and standard-form construction remains tracked by
-\ghissue{7012}, while \ghissue{7127} owns the later unrestricted standard-form
-representative.
+\ghissue{5982} and the source-$v$ conclusion are formalized. The
+canonical-form-II source-unitary and standard-form construction originally
+tracked by \ghissue{7012} is formalized under the standing presentation, and
+the unrestricted raw blocked two-sided standard-form and factor/gate transport
+construction originally tracked by \ghissue{7127} is now formalized in
+Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport}.
 
 Issue~\ghissue{6139} treats tensor products, composition, and conjugate,
 adjoint, transposed, and other transformed comparison tensors. It removes the
@@ -861,9 +873,15 @@ conjugation and transposition preservation:
 \leanid{MPOTensor.IsMPUCanonicalFormII.physicalTransposeTensor},
 \leanid{MPOTensor.IsMPUCanonicalFormII.rho_mapStar}, and
 \leanid{MPOTensor.IsMPUCanonicalFormII.rho_physicalTransposeTensor}.}
-General symmetry transforms and composition source-factor statements retain
-distinct obligations under \ghissue{6139}. Representative-index composition
-additivity is treated by rectangular reduction and rank saturation instead.
+Raw blocked source-factor, gate, and two-site standard-form transport for
+nonminimal compositions is now proved via two-sided $(L,R)$-weighted
+normalization in
+Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport},
+while representative-index composition additivity uses rectangular reduction
+and rank saturation. Bundled preservation also covers positive identity
+ancillas and physical output-leg unitary multiplication
+(\leanid{MPOTensor.IsMPUCanonicalFormII.ketLeftMul}); symmetry-specific
+blocking, ancilla, and unblocked-path questions live in their separate notes.
 
 Before the supplied-pair converse and the preservation constructors, the
 recorded census contained sixteen declarations mentioning the bundled
@@ -1162,10 +1180,14 @@ three canonical-form-II index entries (\path{def:mpu_admissible_index},
 now cover positive blocking, physical adjunction, entrywise conjugation,
 physical transposition, independent tensor products, positive physical
 identity-ancilla attachment, and physical output-leg unitary multiplication.
-General symmetry transforms and claims about selected factors of a composition
-retain distinct construction obligations; representative-index composition
-additivity does not. No entry of Chapter~28 now carries the admissible path
-datum.
+Raw blocked source-factor, gate, and two-site standard-form transport for
+nonminimal compositions is now proved via two-sided $(L,R)$-weighted
+normalization in
+Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport},
+while representative-index composition additivity uses rectangular reduction
+and rank saturation; symmetry-specific blocking, ancilla, and unblocked-path
+questions live in their separate notes. No entry of Chapter~28 now carries the
+admissible path datum.
 
 \section{Continuous paths of canonical representatives}
 
@@ -1333,6 +1355,7 @@ virtual transient is strictly necessary:
 \end{itemize}
 
 \subsection{One-sided unweighted obstruction and unconditional two-sided raw source-factor transport}
+\label{subsec:mpu_canonical_form_full_support_two_sided_transport}
 
 Stabilization of the raw blocked source ranks~(\ref{eq:mpu_canonical_form_full_support_raw_stabilization})
 does not by itself make the literal one-sided source factors ($X_1$ weighted by
@@ -1369,10 +1392,11 @@ the resulting one-sided gates $u$ and $v$ satisfy
     v v^\dagger & \neq c I_{4^k},
     \label{eq:mpu_canonical_form_full_support_unweighted_obstruction}
 \end{align}
-because the unweighted left factor $X_2=V_2^\dagger$ assigns norm $1/\sqrt{2}$
-to the zero-leading rows on virtual coordinate $0$ and produces distinct
-diagonal entries ($1$ versus $1/2$ in $u^\dagger u$, and $1$ versus $2$ in
-$v v^\dagger$).\footnote{Formal declarations:
+because $G_1=V_1(I\otimes R)V_1^\dagger=I$ while on the second cut the
+unweighted factors $Y_2=D_2 U_2$ and $X_2=V_2^\dagger$ place factors of
+$\sqrt{2}$ and $1/\sqrt{2}$ on zero-leading rows at virtual coordinate $0$,
+producing distinct diagonal entries ($2$ versus $1$ in $u^\dagger u$, and
+$1/2$ versus $1$ in $v v^\dagger$).\footnote{Formal declarations:
 \leanid{MPOTensor.exists_isMPU_posDef_rightFixed_unweighted_sourceGates_not_proportional_unitary},
 \leanid{MPOTensor.exists_isMPU_posDef_rightFixed_selected_unweighted_gates_not_unitary_of_three_sq_le},
 and
@@ -1424,7 +1448,7 @@ $(X_2^{(L)})^\dagger(L\otimes I_{d^k})X_2^{(L)}=I_\ell$, together with both
 open-chain two-letter factorizations of $(\mathcal U_k)^{[2]}$. When $L=I_D$
 and $R^{\mathsf T}=R>0$, one has $G_2=I_\ell$ and
 (\ref{eq:mpu_canonical_form_full_support_two_sided_factors}) coincides
-literally with the one-sided construction; moreover, the contracted gates
+literally with the one-sided construction. The contracted gates
 $u^{(L,R)}(\mathcal U_k)$ and $v^{(L,R)}(\mathcal U_k)$ are strictly invariant
 under positive trace-pair rescaling $(L,R)\mapsto(c^{-1}L,cR)$ ($c>0$) and
 transform by rank-space unitaries under changes of compact SVD.\footnote{Formal

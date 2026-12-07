@@ -258,6 +258,32 @@ theorem SourceFactors.sourceU_eq_of_factor_gauges
       Matrix.reindex (Equiv.prodCongr el er) (Equiv.refl _) (SourceFactors.sourceU U S) :=
   rawU_selected_factor_gauge z er el S.Y₁ S.Y₂ T.Y₁ T.Y₂ W₁ W₂ hY₁ hY₂
 
+/-- The gate $v$ of transported source factors, with the rank unitaries kept explicit: if
+$X_1(V)=(I_d\otimes(z^\dagger)^T)X_1(U)W_1$ and $X_2(V)=(z\otimes I_d)X_2(U)W_2$,
+after the rank identifications $e_r$, $e_\ell$, then $v_V=v_U(W_1\otimes W_2)$.
+The input and output factors need not be the library's selected decompositions.
+
+Source: arXiv:1703.09188, `FundamentalMPU`, equation `SFvv`, lines 624–648, with the factors of
+lines 479–502. -/
+theorem SourceFactors.sourceV_eq_of_factor_gauges
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U V : MPTensor (α × α) (Fin D)}
+    {ρU ρV : Matrix (Fin D) (Fin D) ℂ}
+    (S : SourceFactors U ρU) (T : SourceFactors V ρV)
+    (z : Matrix.unitaryGroup (Fin D) ℂ)
+    (er : Fin r[U] ≃ Fin r[V]) (el : Fin ℓ[U] ≃ Fin ℓ[V])
+    (W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ) (W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)
+    (hX₁ : T.X₁ = Matrix.reindex (Equiv.refl _) er
+      (((1 : Matrix α α ℂ) ⊗ₖ
+        (star (z : Matrix (Fin D) (Fin D) ℂ)).transpose) * S.X₁) * W₁)
+    (hX₂ : T.X₂ = Matrix.reindex (Equiv.refl _) el
+      (((z : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ
+        (1 : Matrix α α ℂ)) * S.X₂) * W₂) :
+    SourceFactors.sourceV V T =
+      Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el) (SourceFactors.sourceV U S) *
+        (W₁ ⊗ₖ W₂) :=
+  rawV_selected_factor_gauge z er el S.X₁ S.X₂ T.X₁ T.X₂ W₁ W₂ hX₁ hX₂
+
 /-- Contract the four supplied source-factor relations to the literal gate
 relations. The input and output factors need not be the library's selected
 decompositions. Source: arXiv:1703.09188, `FundamentalMPU`, equations

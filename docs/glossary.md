@@ -126,30 +126,52 @@ so a renamed or deleted declaration must be updated here in the same change.
   $G_1 = V_1 (I_d \otimes R^{\mathsf T}) V_1^\dagger$ and
   $G_2 = V_2 (L \otimes I_d) V_2^\dagger$, requiring only compressed Gram
   positivity (not ambient `L.PosDef` or `R.PosDef`).
-  `TwoSidedSourceFactorTransport` packages rectangular virtual reductions
+  `MPOTensor.ReducedCFIIReduction` bundles the compression of a raw blocked
+  tensor `W` along the reduced projection $T = \widetilde P(P, Q) = R_t L_f$ of
+  a positive semidefinite trace pair `(L, R)` into a simple canonical-form-II
+  tensor $B^{(i, j)} = L_f W^{(i, j)} R_t$ of bond dimension `m` with right
+  fixed point $\rho_B$, recording letterwise support absorption $W P = W$ and
+  $Q W = W$, equality of positive-length periodic operators and source ranks,
+  and the exact metric and cancellation identities
+  $P R P = R_t \rho_B R_t^\dagger$, $Q L Q = (L_f Q)^\dagger (L_f Q)$, and
+  $R_t (L_f Q) = P Q$.
+  `MPOTensor.TwoSidedSourceFactorTransport` is a generic structure parameterized
+  by arbitrary bond dimensions `D, E : ℕ`, raw two-sided factors `F`, a virtual
+  matrix `Q`, and arbitrary target one-sided factors `SV : SourceFactors V ρ`;
+  it packages rectangular virtual reductions
   $L_f \in M_{E \times D}(\mathbb{C})$, $R_t \in M_{D \times E}(\mathbb{C})$
   with $V = L_f W R_t$, rank bijections $e_r, e_\ell$, and unitaries
   $W_1 \in \mathrm{U}(r)$, $W_2 \in \mathrm{U}(\ell)$ transporting all four
-  raw two-sided factors and both raw gates directly onto the canonical-form-II
-  factors and gates across potentially unequal bond dimensions $E \le D$.
+  raw two-sided factors and both raw gates onto `SV`. When constructed by the
+  canonical-form-II transport theorems below for a canonical-form-II
+  representative `V` of an MPU `U`, the bond-dimension bound $E \le D$ follows
+  from equality of positive-length periodic operators.
 - **Source:** arXiv:1703.09188, Section III--IV; resolves
   `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 - **Sanctioned bridges:**
-  `MPOTensor.IsMPU.twoSidedSourceGrams_blockOp_posDef_of_three_sq_le` and
-  `_pow_four` prove compressed Gram positivity unconditionally;
+  `MPOTensor.IsMPU.twoSidedSourceGrams_blockOp_posDef_of_three_sq_le`
+  ($k \ge 3 D^2$) and
+  `MPOTensor.IsMPU.twoSidedSourceGrams_blockOp_posDef_pow_four` ($k = D^4$)
+  prove compressed Gram positivity unconditionally;
   `MPOTensor.IsMPU.exists_twoSided_raw_sourceFactor_transport_to_canonicalFormII_of_three_sq_le`
-  and `_pow_four` construct `TwoSidedSourceFactorTransport` onto any
-  canonical-form-II representative;
+  ($k \ge 3 D^2$) and
+  `MPOTensor.IsMPU.exists_twoSided_raw_sourceFactor_transport_to_canonicalFormII_pow_four`
+  ($k = D^4$) construct `MPOTensor.TwoSidedSourceFactorTransport` onto any
+  canonical-form-II representative `V` of `U` (deriving $E \le D$);
   `MPOTensor.IsMPU.exists_twoSided_sourceGate_unitary_gauges_of_mpo_eq_of_three_sq_le`
-  and `_pow_four` intertwine raw two-sided gates across arbitrary MPUs of
-  unequal bond dimensions; and
+  ($k \ge \max(3 D_1^2, 3 D_2^2)$) and
+  `MPOTensor.IsMPU.exists_twoSided_sourceGate_unitary_gauges_of_mpo_eq_pow_four`
+  ($k = (\max(D_1, D_2))^4$) intertwine raw two-sided gates across arbitrary
+  MPUs of unequal bond dimensions; and
   `MPOTensor.IsMPU.exists_twoSided_mulTensor_sourceFactor_transport_of_three_sq_le`
-  and `_pow_four` (`RawBlockedStandardFormTransport.lean`) transport factors,
-  gates, and two-site standard forms for nonminimal compositions.
+  ($k \ge 3 (D_1 D_2)^2$) and
+  `MPOTensor.IsMPU.exists_twoSided_mulTensor_sourceFactor_transport_pow_four`
+  ($k = (D_1 D_2)^4$) (`RawBlockedStandardFormTransport.lean`) transport
+  factors, gates, and two-site standard forms for nonminimal compositions.
 - **Caveat:** When $L = I_D$ and $R^{\mathsf T} = R > 0$, the two-sided
-  construction reduces literally to `sourceFactorsOf`
-  (`twoSidedSourceFactorsOf_one_eq_sourceFactorsOf`). On nonminimal MPUs with
-  singular $L$, omitting the $L$-weighting fails even when $R > 0$
+  construction reduces literally to `MPOTensor.sourceFactorsOf`
+  (`MPOTensor.twoSidedSourceFactorsOf_one_eq_sourceFactorsOf`). On nonminimal
+  MPUs with singular $L$, omitting the $L$-weighting fails even when $R > 0$
   (`RawBlockedUnweightedObstruction.lean`).
 
 ## Symmetry-preserving matrix product unitary equivalence

@@ -1286,7 +1286,8 @@
     \lean{MPOTensor.IsMPUCanonicalFormII.exists_half_factor_gauges_of_mpo_eq,
         MPOTensor.TwoSiteStandardFormData.eq_virtualSandwich_of_half_factor_gauges,
         MPOTensor.TwoSiteStandardFormData.mpo_eq_of_half_factor_gauges,
-        MPOTensor.SourceFactors.sourceU_eq_of_factor_gauges}
+        MPOTensor.SourceFactors.sourceU_eq_of_factor_gauges,
+        MPOTensor.SourceFactors.sourceV_eq_of_factor_gauges}
     \leanok
     \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpu_source_uv,def:mpu_supplied_two_site_standard_form,thm:mpu_fundamental_letters}
     Let $\mathcal U$ and $\mathcal V$ be simple tensors in canonical form II,
@@ -4241,7 +4242,7 @@
         MPOTensor.twoSidedSourceFactorsOf,
         MPOTensor.twoSidedSourceFactors}
     \leanok
-    \uses{def:mpu_source_matrix_one,def:mpu_source_matrix_two,def:mpu_source_weight,def:mpu_source_svd_data,def:mpu_source_uv}
+    \uses{def:mpu_source_matrix_one,def:mpu_source_matrix_two,def:mpu_source_weight,def:mpu_source_svd_data}
     Let $\mathcal U$ be an MPO tensor of physical dimension $d$ and bond
     dimension $D$, with source ranks $r=r[\mathcal U]$ and
     $\ell=\ell[\mathcal U]$, and let $L,R\in M_D(\mathbb C)$. Equip the first
@@ -4254,21 +4255,21 @@
     $Y_2\in M_{\ell\times(dD)}(\mathbb C)$, and
     $Z_2\in M_{(dD)\times\ell}(\mathbb C)$ satisfying
     \begin{align}
-        M_1(\mathcal U)                  & =X_1Y_1, &
-        M_2(\mathcal U)                  & =X_2Y_2,   \\
-        X_1^\dagger(I_d\otimes R^{\mathsf T})X_1 & =I_r, &
-        X_2^\dagger(L\otimes I_d)X_2     & =I_\ell,   \\
-        Y_1 Z_1                          & =I_r,    &
-        Y_2 Z_2                          & =I_\ell.
+        M_1(\mathcal U)                          & =X_1Y_1, &
+        M_2(\mathcal U)                          & =X_2Y_2,   \\
+        X_1^\dagger(I_d\otimes R^{\mathsf T})X_1 & =I_r,    &
+        X_2^\dagger(L\otimes I_d)X_2             & =I_\ell,   \\
+        Y_1 Z_1                                  & =I_r,    &
+        Y_2 Z_2                                  & =I_\ell.
     \end{align}
     Its associated two-sided source gates
     $u^{(L,R)}\in M_{(\ell r)\times d^2}(\mathbb C)$ and
     $v^{(L,R)}\in M_{d^2\times(r\ell)}(\mathbb C)$ are the virtual contractions
     \begin{align}
         u^{(L,R)}_{(\beta,\alpha),(j_1,j_2)}
-         & =\sum_{\gamma=1}^{D}(Y_2)_{\beta,(j_1,\gamma)}(Y_1)_{\alpha,(\gamma,j_2)}, \\
+         & =\sum_{\gamma=0}^{D-1}(Y_2)_{\beta,(j_1,\gamma)}(Y_1)_{\alpha,(\gamma,j_2)}, \\
         v^{(L,R)}_{(i_1,i_2),(\alpha,\beta)}
-         & =\sum_{\gamma=1}^{D}(X_1)_{(i_1,\gamma),\alpha}(X_2)_{(\gamma,i_2),\beta}.
+         & =\sum_{\gamma=0}^{D-1}(X_1)_{(i_1,\gamma),\alpha}(X_2)_{(\gamma,i_2),\beta}.
     \end{align}
     Given compact SVDs $M_1(\mathcal U)=V_1^\dagger D_1 U_1$ and
     $M_2(\mathcal U)=V_2^\dagger D_2 U_2$, form the compressed Gram matrices
@@ -4278,11 +4279,11 @@
     \end{align}
     Whenever $G_1>0$ and $G_2>0$ are strictly positive definite, setting
     \begin{align}
-        X_1 & =V_1^\dagger G_1^{-1/2}, &
-        Y_1 & =G_1^{1/2}D_1 U_1,       &
-        Z_1 & =U_1^\dagger D_1^{-1}G_1^{-1/2}, \\
-        X_2 & =V_2^\dagger G_2^{-1/2}, &
-        Y_2 & =G_2^{1/2}D_2 U_2,       &
+        X_1 & =V_1^\dagger G_1^{-1/2},         &
+        Y_1 & =G_1^{1/2}D_1 U_1,               &
+        Z_1 & =U_1^\dagger D_1^{-1}G_1^{-1/2},   \\
+        X_2 & =V_2^\dagger G_2^{-1/2},         &
+        Y_2 & =G_2^{1/2}D_2 U_2,               &
         Z_2 & =U_2^\dagger D_2^{-1}G_2^{-1/2}
     \end{align}
     produces a two-sided $(L,R)$-weighted source factorization of $\mathcal U$.
@@ -4295,31 +4296,51 @@
         MPOTensor.TwoSidedSourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁,
         MPOTensor.TwoSidedSourceFactors.blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂,
         MPOTensor.TwoSidedSourceFactors.toTwoSiteStandardFormData,
+        MPOTensor.cfc_real_sqrt_eq_one,
+        MPOTensor.supportInvSqrt_eq_one,
         MPOTensor.twoSidedSourceFactorsOf_one_eq_sourceFactorsOf,
         MPOTensor.twoSidedSourceFactorsOf_smul_gates,
         MPOTensor.twoSidedSourceFactorsOf_gates_change_svd}
     \leanok
-    \uses{def:mpu_two_sided_source_factors,def:mpu_supplied_two_site_standard_form}
-    Let $\mathcal U$ be an MPO tensor of physical dimension $d>0$ and bond
-    dimension $D>0$, let $L,R\in M_D(\mathbb C)$ be positive semidefinite, and
-    let $M_1(\mathcal U)=V_1^\dagger D_1 U_1$ and
-    $M_2(\mathcal U)=V_2^\dagger D_2 U_2$ be compact SVDs.
+    \uses{def:mpu_two_sided_source_factors,def:mpu_supplied_two_site_standard_form,def:mpu_weighted_source_factors,def:mpu_source_uv}
+    Let $\mathcal U$ be an MPO tensor of physical dimension $d$ and bond
+    dimension $D$, let $L,R\in M_D(\mathbb C)$, and let
+    $M_1(\mathcal U)=V_1^\dagger D_1 U_1$ and
+    $M_2(\mathcal U)=V_2^\dagger D_2 U_2$ be compact SVDs with compressed Gram
+    matrices $G_1=V_1(I_d\otimes R^{\mathsf T})V_1^\dagger$ and
+    $G_2=V_2(L\otimes I_d)V_2^\dagger$.
     \begin{enumerate}
-        \item If $r[L\mathcal U R]=r[\mathcal U]$, then
-              $G_1=V_1(I_d\otimes R^{\mathsf T})V_1^\dagger>0$; if
-              $\ell[L\mathcal U R]=\ell[\mathcal U]$, then
-              $G_2=V_2(L\otimes I_d)V_2^\dagger>0$. Neither conclusion requires
-              ambient invertibility of $L$ or $R$.
-        \item Every two-sided $(L,R)$-weighted source factorization satisfies
-              both open-chain two-letter factorizations of $\mathcal U^{[2]}$,
-              and whenever both gates $u^{(L,R)}$ and $v^{(L,R)}$ are unitary,
-              it furnishes a two-site standard form of $\mathcal U^{[2]}$.
-        \item When $L=I_D$ and $R^{\mathsf T}=R>0$, the two-sided compact-SVD
-              factors and gates coincide with the one-sided $R$-normalized
-              source factors and gates.
-        \item For every scalar $c>0$, rescaling $(L,R)\mapsto(c^{-1}L,cR)$
-              leaves both gates $u^{(L,R)}$ and $v^{(L,R)}$ strictly invariant.
-        \item Changing the compact SVDs transforms the two-sided gates by
+        \item If $R\succeq 0$ and $r[L\mathcal U R]=r[\mathcal U]$, then
+              $G_1>0$; if $L\succeq 0$ and
+              $\ell[L\mathcal U R]=\ell[\mathcal U]$, then $G_2>0$. Neither
+              conclusion requires ambient invertibility of $L$ or $R$.
+        \item Every two-sided $(L,R)$-weighted source factorization
+              $(X_1,Y_1,Z_1,X_2,Y_2,Z_2)$ of $\mathcal U$ satisfies both
+              open-chain two-letter factorizations of $\mathcal U^{[2]}$,
+              \begin{align}
+                  \bigl(\mathcal U^{[2]}\bigr)^{(\sigma,\tau)}_{a,c}
+                   & =\sum_{\beta,\alpha}(X_2)_{(a,\sigma_0),\beta}\,
+                  u^{(L,R)}_{(\beta,\alpha),(\tau_0,\tau_1)}\,
+                  (X_1)_{(\sigma_1,c),\alpha},                        \\
+                  \bigl(\mathcal U^{[2]}\bigr)^{(\sigma,\tau)}_{a,c}
+                   & =\sum_{\alpha,\beta}
+                  v^{(L,R)}_{(\sigma_0,\sigma_1),(\alpha,\beta)}\,
+                  (Y_1)_{\alpha,(a,\tau_0)}\,(Y_2)_{\beta,(\tau_1,c)},
+              \end{align}
+              and whenever $d>0$, $D>0$, and both gates $u^{(L,R)}$ and
+              $v^{(L,R)}$ are unitary, it furnishes a two-site standard form of
+              $\mathcal U^{[2]}$.
+        \item When $L=I_D$, $R^{\mathsf T}=R>0$, $G_1>0$, and $G_2>0$, the
+              two-sided compact-SVD factors and gates coincide with the
+              one-sided $R$-normalized source factors and gates.
+        \item Whenever $G_1>0$ and $G_2>0$, for every scalar $c>0$ (so the
+              rescaled Gram matrices for $(c^{-1}L,cR)$ are likewise positive
+              definite), rescaling $(L,R)\mapsto(c^{-1}L,cR)$ leaves both gates
+              $u^{(L,R)}$ and $v^{(L,R)}$ strictly invariant.
+        \item Whenever $G_1>0$ and $G_2>0$, replacing the compact SVDs by any
+              second pair of compact SVDs of $M_1(\mathcal U)$ and
+              $M_2(\mathcal U)$ with positive-definite compressed Gram matrices
+              $G_1'>0$ and $G_2'>0$ transforms the two-sided gates by
               $u'=(W_2\otimes W_1)u$ and
               $v'=v(W_1^\dagger\otimes W_2^\dagger)$ for unitaries
               $W_1\in\mathrm U(r)$ and $W_2\in\mathrm U(\ell)$.
@@ -4327,21 +4348,27 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpu_virtual_sandwich_blocking}
-    Since $M_1(L\mathcal U R)=(I_d\otimes R^{\mathsf T})V_1^\dagger D_1
-    U_1(L^{\mathsf T}\otimes I_d)$, equality of ranks forces
+    \uses{thm:mpu_virtual_sandwich_source_cuts,lem:mpu_raw_cut_two_letter_contraction,thm:mpu_source_factors_change_of_svd}
+    By Lemma~\ref{thm:mpu_virtual_sandwich_source_cuts},
+    $M_1(L\mathcal U R)=(I_d\otimes R^{\mathsf T})V_1^\dagger D_1
+        U_1(L^{\mathsf T}\otimes I_d)$, so equality of ranks forces
     $(I_d\otimes R^{\mathsf T})V_1^\dagger$ to have full column rank $r$. For
     any $x\in\mathbb C^r$, $x^\dagger G_1 x=0$ implies
     $(I_d\otimes R^{\mathsf T})V_1^\dagger x=0$ by positive semidefiniteness of
     $I_d\otimes R^{\mathsf T}$, hence $x=0$; the argument for $G_2$ is
-    identical. The two open-chain factorizations follow by contracting the
-    matrix-product identities $M_1(\mathcal U)=X_1Y_1$ and
-    $M_2(\mathcal U)=X_2Y_2$, and unitarity of both gates directly verifies the
-    two-site standard-form axioms. When $L=I_D$, $G_2=V_2V_2^\dagger=I_\ell$,
-    recovering the one-sided construction. Under $(L,R)\mapsto(c^{-1}L,cR)$,
-    the factors $c^{\pm1/2}$ cancel pairwise in both gate contractions. Any two
-    compact SVDs of a cut differ by a unitary on the rank space, which
-    conjugates $G_i^{\pm1/2}$ by the same unitary.
+    identical. The first open-chain factorization follows from
+    Lemma~\ref{lem:mpu_raw_cut_two_letter_contraction} and the second by
+    contracting $M_1(\mathcal U)=X_1Y_1$ and $M_2(\mathcal U)=X_2Y_2$ in the
+    opposite order; when $d>0$, $D>0$, and both gates are unitary, these
+    identities directly verify the two-site standard-form axioms. When
+    $L=I_D$ and $R^{\mathsf T}=R>0$, one has $G_2=V_2V_2^\dagger=I_\ell$ (so
+    $G_2^{\pm 1/2}=I_\ell$) while $R^{\mathsf T}=R$ identifies $G_1$ with the
+    one-sided Gram matrix $V_1(I_d\otimes R)V_1^\dagger$, recovering the
+    one-sided construction. Under $(L,R)\mapsto(c^{-1}L,cR)$ ($c>0$), the
+    factors $c^{\pm 1/2}$ cancel pairwise in both gate contractions. By
+    Lemma~\ref{thm:mpu_source_factors_change_of_svd}, any two compact SVDs of a
+    cut differ by a unitary on the rank space, which conjugates $G_i^{\pm 1/2}$
+    by the same unitary.
 \end{proof}
 
 \begin{lemma}[One-sided unweighted raw source-gate obstruction]
@@ -4351,13 +4378,13 @@
         MPOTensor.exists_isMPU_posDef_rightFixed_selected_unweighted_gates_not_unitary_pow_four}
     \leanok
     \uses{def:mpu,def:mpdo_physical_blocking,def:mpu_source_uv,def:mpu_right_rank,def:mpu_left_rank}
-    There exists a bond-$2$ qubit MPU tensor $\mathcal A$ generating the
-    identity family $I_{2^N}$ ($N\ge 1$) such that, for every blocking length
-    $k\ge 1$, the normalized transfer map of $\mathcal A_k$ takes the
-    stabilized rank-one form $X\mapsto\operatorname{tr}(LX)R$ with singular
-    $L=\operatorname{diag}(1,0)\succeq 0$ and strictly positive-definite right
-    fixed point $R=\bigl(\begin{smallmatrix}1 & 1/2 \\ 1/2 & 1/2\end{smallmatrix}\bigr)>0$,
-    and the raw source ranks already equal $r[\mathcal A_k]=\ell[\mathcal A_k]=2^k$.
+    There exist a bond-$2$ qubit MPU tensor $\mathcal A$ generating the
+    identity family $I_{2^N}$ ($N\ge 1$), a positive semidefinite matrix
+    $L\in M_2(\mathbb C)$ that is not positive definite, and a strictly
+    positive-definite matrix $R\in M_2(\mathbb C)$ ($R>0$) such that, for every
+    blocking length $k\ge 1$, the normalized transfer map of $\mathcal A_k$
+    takes the stabilized rank-one form $X\mapsto\operatorname{tr}(LX)R$ and the
+    raw source ranks already equal $r[\mathcal A_k]=\ell[\mathcal A_k]=2^k$.
     Nevertheless, for every $k\ge 1$ (in particular for every $k\ge 3\cdot 2^2$
     and at $k=2^4$), every choice of compact SVDs of $M_1(\mathcal A_k)$ and
     $M_2(\mathcal A_k)$, and every scalar $c\in\mathbb C$, the literal
@@ -4370,19 +4397,28 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Take $\mathcal A^{(i,j)}=\bigl(\begin{smallmatrix}\delta_{i,j} & 0 \\ \delta_{i,0}\delta_{j,0} & 0\end{smallmatrix}\bigr)$.
+    \uses{thm:mpu_identity_index,thm:mpu_source_factors_change_of_svd}
+    Take
+    $\mathcal A^{(i,j)}=\bigl(\begin{smallmatrix}\delta_{i,j} & 0 \\ \delta_{i,0}\delta_{j,0} & 0\end{smallmatrix}\bigr)$,
+    the singular matrix $L=\operatorname{diag}(1,0)\succeq 0$, and the strictly
+    positive-definite matrix
+    $R=\bigl(\begin{smallmatrix}1 & 1/2 \\ 1/2 & 1/2\end{smallmatrix}\bigr)>0$.
     Induction on $k\ge 1$ gives
     $\mathcal A_k^{(\sigma,\tau)}=\bigl(\begin{smallmatrix}\delta_{\sigma,\tau} & 0 \\ \delta_{\sigma_0,0}\delta_{\tau_0,0}\delta_{\sigma_{>0},\tau_{>0}} & 0\end{smallmatrix}\bigr)$,
-    whose periodic trace is $\delta_{\sigma,\tau}$ and whose normalized
-    transfer map is $X\mapsto X_{0,0}R$ for every $k\ge 1$. Explicit compact
-    SVDs of $M_1(\mathcal A_k)$ and $M_2(\mathcal A_k)$ show that
-    $r[\mathcal A_k]=\ell[\mathcal A_k]=2^k$ while the unweighted left factor
-    $X_2=V_2^\dagger$ assigns norm $1/\sqrt{2}$ to the zero-leading rows on
-    virtual coordinate $0$, yielding distinct diagonal entries in $u^\dagger u$
-    and $v v^\dagger$ (namely $1$ versus $1/2$ and $1$ versus $2$,
-    respectively). Because changing the compact SVDs only multiplies $u$ on the
-    left and $v$ on the right by unitaries, $u^\dagger u$ and $v v^\dagger$ are
-    independent of the SVD choice.
+    whose periodic trace is $\delta_{\sigma,\tau}$ (identifying its periodic
+    operators with those of the bond-one identity tensor of
+    Lemma~\ref{thm:mpu_identity_index}) and whose normalized transfer map is
+    $X\mapsto X_{0,0}R=\operatorname{tr}(LX)R$ for every $k\ge 1$. Explicit
+    compact SVDs of $M_1(\mathcal A_k)$ and $M_2(\mathcal A_k)$ show that
+    $r[\mathcal A_k]=\ell[\mathcal A_k]=2^k$ and
+    $G_1=V_1(I\otimes R)V_1^\dagger=I$, while on the second cut the unweighted
+    factors $Y_2=D_2 U_2$ and $X_2=V_2^\dagger$ place factors of $\sqrt{2}$ and
+    $1/\sqrt{2}$ on zero-leading rows at virtual coordinate $0$, yielding
+    distinct diagonal entries $2$ versus $1$ in $u^\dagger u$ and $1/2$ versus
+    $1$ in $v v^\dagger$. By Lemma~\ref{thm:mpu_source_factors_change_of_svd},
+    changing the compact SVDs only multiplies $u$ on the left and $v$ on the
+    right by unitaries, so $u^\dagger u$ and $v v^\dagger$ are independent of
+    the SVD choice.
 \end{proof}
 
 \begin{lemma}[Stabilized trace pair, compressed Gram positivity, and reduced canonical-form-II extraction]
@@ -4414,30 +4450,58 @@
               $T=\widetilde P(P,Q)=R_t L_f$ (where $P,Q$ are the support
               projections of $L,R$) yields a simple canonical-form-II tensor
               $B^{(\sigma,\tau)}=L_f\mathcal U_k^{(\sigma,\tau)}R_t$ of bond
-              dimension $m\le D$ generating the same positive-length periodic
-              operators as $\mathcal U_k$, with $r[B]=r[\mathcal U_k]$,
+              dimension $m$, with positive-definite diagonal right fixed point
+              $\rho_B$, generating the same positive-length periodic operators
+              as $\mathcal U_k$, with letterwise support absorption
+              $\mathcal U_k^{(\sigma,\tau)}P=\mathcal U_k^{(\sigma,\tau)}$ and
+              $Q\mathcal U_k^{(\sigma,\tau)}=\mathcal U_k^{(\sigma,\tau)}$,
+              source ranks $r[B]=r[\mathcal U_k]$ and
               $\ell[B]=\ell[\mathcal U_k]$, and
               \begin{align}
-                  PRP         & =R_t\rho_B R_t^\dagger, &
-                  QLQ         & =(L_f Q)^\dagger(L_f Q), &
-                  R_t(L_f Q)  & =PQ.
+                  PRP        & =R_t\rho_B R_t^\dagger,  &
+                  QLQ        & =(L_f Q)^\dagger(L_f Q), &
+                  R_t(L_f Q) & =PQ.
               \end{align}
     \end{enumerate}
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:mpu_blocked_transfer_rank_one,lem:mpu_rank_one_transfer_trace_pair,thm:mpu_raw_blocked_source_rank_stabilization,lem:mpu_canonical_ranks_factor_free,lem:mpu_two_sided_source_factor_properties,thm:mpu_matrix_reduced_projection,lem:mpu_support_compression_posdef,lem:mpu_posdef_congruence_diagonal,lem:mpu_rank_one_transfer_canonical_form,thm:mpu_reduced_to_hat_source_ranks,thm:mpu_common_pow_four_simple_blocking}
+    \uses{lem:mpu_blocked_transfer_rank_one,lem:mpu_rank_one_transfer_trace_pair,thm:mpu_reduced_cfii_representative,thm:mpu_raw_blocked_source_rank_stabilization,lem:mpu_canonical_ranks_factor_free,lem:mpu_two_sided_source_factor_properties,thm:mpu_matrix_reduced_projection,thm:mpu_reduced_representative,lem:mpu_posdef_congruence_diagonal,lem:mpu_rank_one_transfer_canonical_form,thm:mpu_canonical_form_ii_stabilization_converse,thm:reduced_projection_invertible_factor,lem:mpu_rectangular_reduction_source_ranks,thm:mpu_reduced_to_hat_source_ranks,thm:mpu_cfii_index_periodic_comparison,thm:mpu_canonical_form_ii_positive_blocking,ThmFund1}
     Clause~(1) combines Lemma~\ref{lem:mpu_blocked_transfer_rank_one} and
     Lemma~\ref{lem:mpu_rank_one_transfer_trace_pair}. Clause~(2) combines
+    Lemma~\ref{thm:mpu_reduced_cfii_representative},
     Theorem~\ref{thm:mpu_raw_blocked_source_rank_stabilization},
     Lemma~\ref{lem:mpu_canonical_ranks_factor_free}, and
     Lemma~\ref{lem:mpu_two_sided_source_factor_properties}. For Clause~(3),
-    support compression along $T=JJ^\dagger$ produces positive-definite
-    $J^\dagger LJ, J^\dagger RJ>0$; simultaneous congruence diagonalizes them
-    via $S^\dagger S=J^\dagger LJ$ and $\rho_B=S(J^\dagger RJ)S^\dagger$, and
-    setting $L_f=SJ^\dagger$, $R_t=JS^{-1}$ gives $R_t L_f=T$, hence
-    $R_t\rho_B R_t^\dagger=TRT=PRP$, $(L_f Q)^\dagger(L_f Q)=QTLTQ=QLQ$, and
-    $R_t(L_f Q)=TQ=PQ$ by Theorem~\ref{thm:mpu_matrix_reduced_projection}.
+    Lemma~\ref{lem:mpu_rank_one_transfer_trace_pair} gives letterwise support
+    absorption $\mathcal U_k P=\mathcal U_k$ and $Q\mathcal U_k=\mathcal U_k$.
+    Choose an isometry $J\in M_{D\times m}(\mathbb C)$ ($J^\dagger J=I_m$) with
+    $JJ^\dagger=T$. By Lemma~\ref{thm:mpu_reduced_representative},
+    $J^\dagger LJ>0$ and $J^\dagger RJ>0$; simultaneous congruence
+    (Lemma~\ref{lem:mpu_posdef_congruence_diagonal}) gives invertible $S$ with
+    $S^\dagger S=J^\dagger LJ$ and positive-definite diagonal
+    $\rho_B=S(J^\dagger RJ)S^\dagger$. Setting $L_f=SJ^\dagger$ and
+    $R_t=JS^{-1}$ yields $R_t L_f=T$, so
+    Lemma~\ref{lem:mpu_rank_one_transfer_canonical_form} and
+    Lemma~\ref{thm:mpu_reduced_representative} give periodic-operator equality
+    $\operatorname{MPO}_N(B)=\operatorname{MPO}_N(\mathcal U_k)$ ($N>0$), and
+    $B$ has normalized transfer map $X\mapsto\operatorname{tr}(X)\rho_B$, hence
+    canonical form II with fixed point $\rho_B$ by
+    Lemma~\ref{thm:mpu_canonical_form_ii_stabilization_converse}. Mutual
+    rectangular compression between $B$ and $T\mathcal U_k T$
+    (Lemma~\ref{lem:mpu_rectangular_reduction_source_ranks}), combined with
+    Lemma~\ref{thm:reduced_projection_invertible_factor} and
+    Lemma~\ref{thm:mpu_reduced_to_hat_source_ranks}, gives
+    $r[B]=r[\mathcal U_k]$ and $\ell[B]=\ell[\mathcal U_k]$. Comparing $B$ with
+    the $k$-site block of a reduced canonical-form-II representative of
+    $\mathcal U$ via Lemma~\ref{thm:mpu_reduced_cfii_representative},
+    Lemma~\ref{thm:mpu_canonical_form_ii_positive_blocking},
+    Lemma~\ref{thm:mpu_cfii_index_periodic_comparison}, and
+    Lemma~\ref{lem:mpu_canonical_ranks_factor_free} yields
+    $r[B]\ell[B]=d^{2k}$, hence simplicity of $B$ by Theorem~\ref{ThmFund1}.
+    Finally, $R_t\rho_B R_t^\dagger=TRT=PRP$,
+    $(L_f Q)^\dagger(L_f Q)=QTLTQ=QLQ$, and $R_t(L_f Q)=TQ=PQ$ by
+    Lemma~\ref{thm:mpu_matrix_reduced_projection}.
 \end{proof}
 
 \begin{theorem}[Unconditional two-sided raw blocked source-factor and gate transport]
@@ -4450,11 +4514,11 @@
     \uses{def:mpu,def:mpu_canonical_form_ii,def:mpu_two_sided_source_factors,lem:mpu_raw_blocked_reduced_cfii_and_grams}
     Let $\mathcal U$ be an arbitrary (possibly nonminimal) MPU tensor of
     physical dimension $d>0$ and bond dimension $D\ge 1$, let $\mathcal V$ be
-    any canonical-form-II representative of $\mathcal U$ of bond dimension
-    $E\le D$ generating the same positive-length periodic operators as
-    $\mathcal U$, and let $k\ge 3D^2$ or $k=D^4$. Let $L,R\succeq 0$ represent
-    the normalized transfer map of $\mathcal U_k$, let $Q$ be the support
-    projection of $R$, and let $F=(X_1,Y_1,X_2,Y_2)$ be the two-sided
+    any canonical-form-II representative of $\mathcal U$ of bond dimension $E$
+    generating the same positive-length periodic operators as $\mathcal U$
+    (necessarily $E\le D$), and let $k\ge 3D^2$ or $k=D^4$. Let $L,R\succeq 0$
+    represent the normalized transfer map of $\mathcal U_k$, let $Q$ be the
+    support projection of $R$, and let $F=(X_1,Y_1,X_2,Y_2)$ be the two-sided
     $(L,R)$-weighted raw source factors of $\mathcal U_k$ built from any
     compact SVDs of $M_1(\mathcal U_k)$ and $M_2(\mathcal U_k)$. Then there
     exist rectangular reduction maps $L_f\in M_{E\times D}(\mathbb C)$ and
@@ -4469,7 +4533,7 @@
         \operatorname{reindex}_{e_r}\!\bigl((I\otimes R_t^{\mathsf T})X_1\bigr)
          & =X_1(\mathcal V_k)W_1^\dagger, &
         \operatorname{reindex}_{e_r}\!\bigl(Y_1((L_f Q)^{\mathsf T}\otimes I)\bigr)
-         & =W_1 Y_1(\mathcal V_k),        \\
+         & =W_1 Y_1(\mathcal V_k),          \\
         \operatorname{reindex}_{e_\ell}\!\bigl(((L_f Q)\otimes I)X_2\bigr)
          & =X_2(\mathcal V_k)W_2^\dagger, &
         \operatorname{reindex}_{e_\ell}\!\bigl(Y_2(I\otimes R_t)\bigr)
@@ -4479,31 +4543,41 @@
     of $\mathcal V_k$,
     \begin{align}
         \operatorname{reindex}_{e_\ell\times e_r}\!\bigl(u^{(L,R)}(\mathcal U_k)\bigr)
-         & =(W_2\otimes W_1)\,u(\mathcal V_k), \\
+         & =(W_2\otimes W_1)\,u(\mathcal V_k),                 \\
         \operatorname{reindex}_{e_r\times e_\ell}\!\bigl(v^{(L,R)}(\mathcal U_k)\bigr)
          & =v(\mathcal V_k)\,(W_1^\dagger\otimes W_2^\dagger).
     \end{align}
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:mpu_raw_blocked_reduced_cfii_and_grams,thm:mpu_cfii_equal_periodic_virtual_unitary,thm:mpu_source_factors_virtual_unitary_gauge,thm:mpu_source_gates_virtual_unitary_gauge}
-    First extract the simple canonical-form-II tensor $B=L_f\mathcal U_k R_t$
-    of Lemma~\ref{lem:mpu_raw_blocked_reduced_cfii_and_grams}. Because
-    $\mathcal U_k P=\mathcal U_k$ and $Q\mathcal U_k=\mathcal U_k$, the raw
-    factors absorb the corresponding support projections, and the metric
-    identities $PRP=R_t\rho_B R_t^\dagger$ and $QLQ=(L_f Q)^\dagger(L_f Q)$
-    turn the compressed raw factors into a weighted-isometric factorization of
-    $M_1(B)$ and $M_2(B)$ matching the selected canonical factors of $B$ up to
-    unitaries $W_{1,B},W_{2,B}$. In both gate contractions the intermediate
-    product $R_t(L_f Q)=PQ$ is absorbed by $P$ and $Q$ on the raw factors,
-    identifying the raw gates with those of $B$ up to $W_{2,B}\otimes W_{1,B}$
-    and $W_{1,B}^\dagger\otimes W_{2,B}^\dagger$. Finally, by
-    Theorem~\ref{thm:mpu_cfii_equal_periodic_virtual_unitary}, $\mathcal V_k$
-    is virtually unitarily equivalent to $B$, and composing with the
+    \uses{lem:mpu_raw_blocked_reduced_cfii_and_grams,thm:mpu_virtual_sandwich_source_cuts,lem:mpu_rectangular_reduction_source_ranks,thm:mpu_canonical_form_ii_positive_blocking,lem:mpu_canonical_ranks_factor_free,thm:mpu_bounded_simple_blocking,thm:mpu_cfii_equal_periodic_virtual_unitary,thm:mpu_source_factors_virtual_unitary_gauge,thm:mpu_fundamental_half_factors}
+    Let $P$ be the orthogonal support projection of $L$, and extract the simple
+    canonical-form-II tensor $B=L_f\mathcal U_k R_t$ of
+    Lemma~\ref{lem:mpu_raw_blocked_reduced_cfii_and_grams}. Because
+    $\mathcal U_k P=\mathcal U_k$ and $Q\mathcal U_k=\mathcal U_k$,
+    Lemma~\ref{thm:mpu_virtual_sandwich_source_cuts} implies that the raw
+    factors absorb $P$ and $Q$ on their virtual legs. Since $\rho_B$ is
+    diagonal (hence $\rho_B^{\mathsf T}=\rho_B$), taking the transpose of
+    $PRP=R_t\rho_B R_t^\dagger$ yields
+    $(R_t^{\mathsf T})^\dagger\rho_B R_t^{\mathsf T}=P^{\mathsf T}R^{\mathsf T}P^{\mathsf T}$;
+    together with $QLQ=(L_f Q)^\dagger(L_f Q)$ and
+    Lemma~\ref{lem:mpu_rectangular_reduction_source_ranks}, the compressed raw
+    factors form weighted-isometric factorizations of $M_1(B)$ and $M_2(B)$
+    matching the selected canonical factors of $B$ up to unitaries
+    $W_{1,B},W_{2,B}$. In both gate contractions the intermediate product
+    $R_t(L_f Q)=PQ$ is absorbed by $P$ and $Q$ on the raw factors, identifying
+    the raw gates with those of $B$ up to $W_{2,B}\otimes W_{1,B}$ and
+    $W_{1,B}^\dagger\otimes W_{2,B}^\dagger$. Finally,
+    Lemma~\ref{lem:mpu_canonical_ranks_factor_free} gives $E\le D$, so
+    $\mathcal V_k$ is in canonical form II and simple by
+    Lemma~\ref{thm:mpu_canonical_form_ii_positive_blocking} and
+    Theorem~\ref{thm:mpu_bounded_simple_blocking}; by
+    Lemma~\ref{thm:mpu_cfii_equal_periodic_virtual_unitary}, $\mathcal V_k$ is
+    virtually unitarily equivalent to $B$, and composing with the
     selected-factor virtual unitary gauge of
-    Theorem~\ref{thm:mpu_source_factors_virtual_unitary_gauge} and
-    Theorem~\ref{thm:mpu_source_gates_virtual_unitary_gauge} transports the
-    relation directly onto $\mathcal V_k$.
+    Lemma~\ref{thm:mpu_source_factors_virtual_unitary_gauge} and the
+    gate-factor contractions of Lemma~\ref{thm:mpu_fundamental_half_factors}
+    transports the relation directly onto $\mathcal V_k$.
 \end{proof}
 
 \begin{theorem}[Unconditional raw two-site standard form, cross-bond gate transport, and composition transport]
@@ -4524,27 +4598,30 @@
     nonminimal) MPU tensors of positive physical dimension $d$ and bond
     dimensions $D,D_1,D_2\ge 1$.
     \begin{enumerate}
-        \item For every $k\ge 3D^2$ and at $k=D^4$, every PSD trace pair
-              $(L,R)$ for $\mathcal U_k$ and every compact-SVD choice produce
-              strictly unitary raw two-sided gates $u^{(L,R)}(\mathcal U_k)$
-              and $v^{(L,R)}(\mathcal U_k)$ that furnish a literal two-site
-              standard form of $(\mathcal U_k)^{[2]}$.
+        \item For every $k\ge 3D^2$ and at $k=D^4$, every positive semidefinite
+              trace pair $(L,R)$ for $\mathcal U_k$ and every compact-SVD
+              choice produce strictly unitary raw two-sided gates
+              $u^{(L,R)}(\mathcal U_k)$ and $v^{(L,R)}(\mathcal U_k)$ that
+              furnish a literal two-site standard form of
+              $(\mathcal U_k)^{[2]}$.
         \item If $\mathcal U_1$ and $\mathcal U_2$ generate the same
               positive-length periodic operators, then for every
               $k\ge\max(3D_1^2,3D_2^2)$ and at $k=(\max(D_1,D_2))^4$, any two
-              choices of PSD trace pairs and compact SVDs yield rank bijections
-              $e_r,e_\ell$ and unitaries $x,y$ intertwining the raw two-sided
-              gates across unequal bond dimensions:
+              choices of positive semidefinite trace pairs and compact SVDs,
+              with resulting raw two-sided gates $(u_1,v_1)$ for
+              $\mathcal U_{1,k}$ and $(u_2,v_2)$ for $\mathcal U_{2,k}$, yield
+              rank bijections $e_r,e_\ell$ and unitaries $x,y$ intertwining the
+              raw two-sided gates across unequal bond dimensions:
               \begin{align}
-                  u_2 & =(x\otimes y)\,\operatorname{reindex}_{e_\ell\times e_r}(u_1), &
+                  u_2 & =(x\otimes y)\,\operatorname{reindex}_{e_\ell\times e_r}(u_1),                 &
                   v_2 & =\operatorname{reindex}_{e_r\times e_\ell}(v_1)\,(y^\dagger\otimes x^\dagger).
               \end{align}
         \item For the nonminimal composition $\mathcal U_1\cdot\mathcal U_2$ of
               bond dimension $D_1D_2$ and any canonical-form-II representative
               $\mathcal V$ of $\mathcal U_1\cdot\mathcal U_2$, at every
-              $k\ge 3(D_1D_2)^2$ and at $k=(D_1D_2)^4$, there exists a PSD
-              trace pair $(L,R)$ whose two-sided raw source factors both
-              furnish a literal two-site standard form of
+              $k\ge 3(D_1D_2)^2$ and at $k=(D_1D_2)^4$, there exists a positive
+              semidefinite trace pair $(L,R)$ whose two-sided raw source
+              factors both furnish a literal two-site standard form of
               $((\mathcal U_1\cdot\mathcal U_2)_k)^{[2]}$ and transport
               unitarily onto the selected canonical-form-II factors and gates
               of $\mathcal V_k$.
@@ -4552,20 +4629,28 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:mpu_raw_blocked_two_sided_source_factor_transport,lem:mpu_two_sided_source_factor_properties,thm:mpu_reduced_representative,ThmFund1}
-    Since $\mathcal V_k$ is simple, its canonical gates $u(\mathcal V_k)$ and
-    $v(\mathcal V_k)$ are unitary by Theorem~\ref{ThmFund1}, so left/right
-    multiplication by the unitary Kronecker gauges in
+    \uses{thm:mpu_raw_blocked_two_sided_source_factor_transport,lem:mpu_two_sided_source_factor_properties,lem:mpu_raw_blocked_reduced_cfii_and_grams,thm:mpu_reduced_cfii_representative,thm:mpu_canonical_form_ii_positive_blocking,thm:mpu_bounded_simple_blocking,ThmFund1,thm:mpu_composition}
+    Let $\mathcal V$ be a reduced canonical-form-II representative of
+    $\mathcal U$ (Lemma~\ref{thm:mpu_reduced_cfii_representative}). Since
+    $\mathcal V_k$ is in canonical form II and simple
+    (Lemma~\ref{thm:mpu_canonical_form_ii_positive_blocking} and
+    Theorem~\ref{thm:mpu_bounded_simple_blocking}), its canonical gates
+    $u(\mathcal V_k)$ and $v(\mathcal V_k)$ are unitary by
+    Theorem~\ref{ThmFund1}, so left/right multiplication by the unitary
+    Kronecker gauges in
     Theorem~\ref{thm:mpu_raw_blocked_two_sided_source_factor_transport}
     transfers unitarity directly to $u^{(L,R)}(\mathcal U_k)$ and
-    $v^{(L,R)}(\mathcal U_k)$; Lemma~\ref{lem:mpu_two_sided_source_factor_properties}
-    then yields the literal two-site standard form. Clause~(2) compares both
-    $\mathcal U_{1,k}$ and $\mathcal U_{2,k}$ to a common canonical-form-II
-    representative $\mathcal V_k$ via
+    $v^{(L,R)}(\mathcal U_k)$;
+    Lemma~\ref{lem:mpu_raw_blocked_reduced_cfii_and_grams} and
+    Lemma~\ref{lem:mpu_two_sided_source_factor_properties} then yield the
+    literal two-site standard form. Clause~(2) compares both $\mathcal U_{1,k}$
+    and $\mathcal U_{2,k}$ to a common reduced canonical-form-II representative
+    $\mathcal V_k$ via
     Theorem~\ref{thm:mpu_raw_blocked_two_sided_source_factor_transport} and
     composes the two unitary gate gauges. Clause~(3) applies Clause~(1) and
     Theorem~\ref{thm:mpu_raw_blocked_two_sided_source_factor_transport} to the
-    MPU tensor $\mathcal U_1\cdot\mathcal U_2$ of bond dimension $D_1D_2$.
+    MPU tensor $\mathcal U_1\cdot\mathcal U_2$ of bond dimension $D_1D_2$
+    (Lemma~\ref{thm:mpu_composition}).
 \end{proof}
 
 \begin{lemma}[Source ranks along a canonical-form-II path]

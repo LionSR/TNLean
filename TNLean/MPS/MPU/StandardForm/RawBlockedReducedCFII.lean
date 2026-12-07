@@ -53,8 +53,7 @@ module establishes two foundational ingredients for raw two-sided source-factor 
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
 
-open scoped Matrix Kronecker BigOperators ComplexOrder
-open Matrix
+open scoped Matrix ComplexOrder
 
 namespace MPOTensor
 

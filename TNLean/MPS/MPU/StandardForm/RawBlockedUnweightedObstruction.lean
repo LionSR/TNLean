@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.MPU.Index.IdentityIndex
 import TNLean.MPS.MPU.Simple.SourceFactorChoice
+import TNLean.MPS.MPU.StandardForm.TwoSidedSourceFactors
 import TNLean.MPS.Transfer.Scaling
 
 /-!
@@ -54,7 +55,6 @@ scalar multiple of the identity, even if $R > 0$ and the raw source ranks have s
 -/
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
-open Matrix
 
 namespace MPOTensor
 
@@ -525,21 +525,10 @@ private theorem explicit_unweighted_grams (n : ℕ) :
           (hm ▸ T : SourceCutSVD (sourceCutM₁ U) m).Vᴴ = 1 := by
       intro m hm T hT; subst hm; exact hT
     exact hGeq hr (explicitSVD₁ n) hG₁'
-  have hcfc : (sourceGramOf_posDef S₁ witnessRightFixed_posDef).isHermitian.cfc Real.sqrt = 1 := by
-    have h1 : (Matrix.isHermitian_one (n := Fin r[U]) (α := ℂ)).cfc Real.sqrt = 1 := by
-      rw [← (Matrix.isHermitian_one (n := Fin r[U]) (α := ℂ)).cfc_eq]
-      simp [Real.sqrt_one]
-    have hcongr : ∀ {A B : Matrix (Fin r[U]) (Fin r[U]) ℂ}
-        (hA : A.IsHermitian) (hB : B.IsHermitian),
-        A = B → hA.cfc Real.sqrt = hB.cfc Real.sqrt := by
-      intro A B hA hB h; subst h; rfl
-    exact (hcongr _ Matrix.isHermitian_one hG₁).trans h1
-  have hinv : (sourceGramOf_posDef S₁ witnessRightFixed_posDef).posSemidef.supportInvSqrt = 1 := by
-    have h :=
-      (sourceGramOf_posDef S₁ witnessRightFixed_posDef).posSemidef.supportInvSqrt_mul_cfc_sqrt
-    rw [hcfc, Matrix.mul_one,
-      (sourceGramOf_posDef S₁ witnessRightFixed_posDef).supportProj_eq_one] at h
-    exact h
+  have hcfc : (sourceGramOf_posDef S₁ witnessRightFixed_posDef).isHermitian.cfc Real.sqrt = 1 :=
+    cfc_real_sqrt_eq_one (sourceGramOf_posDef S₁ witnessRightFixed_posDef).isHermitian hG₁
+  have hinv : (sourceGramOf_posDef S₁ witnessRightFixed_posDef).posSemidef.supportInvSqrt = 1 :=
+    supportInvSqrt_eq_one (sourceGramOf_posDef S₁ witnessRightFixed_posDef) hG₁
   have huEntry : ∀ (q₂ q₁ : Fin (2 ^ (n + 1))) (τ₁ τ₂ : Fin (n + 1) → Fin 2),
       SourceFactors.sourceU U (sourceFactorsOf S₁ S₂ witnessRightFixed witnessRightFixed_posDef)
           (el q₂, er q₁) (τ₁, τ₂) =
