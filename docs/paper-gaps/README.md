@@ -1123,7 +1123,7 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   periodic spectral gap (`JointWeightedMixedPathGap.lean`), and recovers the
   ambient-completed weighted weak-Hopf parent interaction with total and
   per-label periodic commutation, exact ground space, uniform `[0, 1]` gap, and
-  end-to-end `Rep(S₃)` regular-module instantiation
+  complete `Rep(S₃)` regular-module instantiation
   (`JointWeightedWeakHopfParent.lean`). Non-scalar endpoint physical Gram matrices
   remain genuinely obstructed for the literal mixed MPO.
 

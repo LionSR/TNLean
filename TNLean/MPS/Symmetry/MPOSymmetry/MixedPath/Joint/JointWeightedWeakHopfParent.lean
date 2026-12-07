@@ -11,7 +11,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRepS3
 
 Establishes the complete symmetry-protected parent-Hamiltonian theory for the weighted multi-block
 weak-Hopf realization `WeightedJointMixedFusionData` (GLM23, Section 5 and Appendix B), and
-instantiates it end-to-end on the non-invertible unequal-bond regular module of `Rep(S₃)`
+instantiates it directly on the non-invertible unequal-bond regular module of `Rep(S₃)`
 (`D = (1, 2, 1)`, `w = (1, 2, 1)`), where no unweighted realization exists:
 
 1. **Weighted MPO action biorthogonality:** contracting
@@ -32,16 +32,15 @@ instantiates it end-to-end on the non-invertible unequal-bond regular module of 
    exact ground space, and a uniform `[0, 1]` spectral gap on unequal bond dimensions `(1, 2, 1)`.
 
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5 (lines 1584–1777) and
-Appendix B (lines 2463–2466); Böhm–Nill–Szlachányi, J. Algebra 221 (1999), Defs. 2.1, 3.1.
+Appendix B (lines 2463–2466); Böhm–Nill–Szlachányi, J. Algebra 221 (1999), Definitions 2.1 and 3.1.
 -/
 
 set_option maxSynthPendingDepth 3
 
-open scoped Matrix BigOperators Kronecker ComplexOrder
+open scoped Matrix ComplexOrder
 open ManyBody MPTensor
-open MPSTensor (WordTupleSpanTop parentInteraction)
 open MPOTensor (CompleteZipperFusionFamily PreBialgebraDual WeakHopfRepresentation ChainOperator
-  mpoWithBoundary mpo actTensor IsBoundaryCompatible physicalAdjointTensor
+  mpoWithBoundary mpo actTensor IsBoundaryCompatible
   parentInteraction_matrix_commute_mpoWithBoundary_of_forall_isBoundaryCompatible_dep)
 open MPOTensor.CompleteZipperFusionFamily.WordBoundaryPreBialgebra (toBoundarySpaceAlgEquiv)
 
@@ -53,18 +52,12 @@ section WeightedActionAndBoundary
 
 variable {d₀ d₁ r s : ℕ} {D₀ D₁ : Fin s → ℕ}
 
-private abbrev jDimW (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) := jointMixedPhysicalDim d₀ d₁ D₀ D₁
-
-private abbrev weightRatio (w : Fin s → ℝ) (p q : Fin (jDimW d₀ d₁ D₀ D₁)) : ℂ :=
-  ((Real.sqrt (jointPhysWeight w ((Fintype.equivFin _).symm q) /
-    jointPhysWeight w ((Fintype.equivFin _).symm p)) : ℝ) : ℂ)
-
-private theorem weightRatio_mul_invSqrt {w : Fin s → ℝ} (hw : ∀ x, 0 < w x)
-    (p q : Fin (jDimW d₀ d₁ D₀ D₁)) :
-    weightRatio w p q * jointPhysInvSqrtWeight w q = jointPhysInvSqrtWeight w p := by
+private theorem jointWeightScale_mul_invSqrt {w : Fin s → ℝ} (hw : ∀ x, 0 < w x)
+    (p q : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
+    jointWeightScale w p q * jointPhysInvSqrtWeight w q = jointPhysInvSqrtWeight w p := by
   have hp := jointPhysWeight_pos hw ((Fintype.equivFin _).symm p)
   have hq := jointPhysWeight_pos hw ((Fintype.equivFin _).symm q)
-  simp only [weightRatio, jointPhysInvSqrtWeight, ← Complex.ofReal_mul]
+  simp only [jointWeightScale, jointPhysInvSqrtWeight, ← Complex.ofReal_mul]
   congr 1
   rw [Real.sqrt_div hq.le]
   have hsq : Real.sqrt (jointPhysWeight w ((Fintype.equivFin _).symm q)) ≠ 0 :=
@@ -73,29 +66,29 @@ private theorem weightRatio_mul_invSqrt {w : Fin s → ℝ} (hw : ∀ x, 0 < w x
 
 private theorem isBiorthogonalDecomposition_actTensor_weighted {χ : ℕ} {D : Fin s → ℕ}
     {M : Fin s → Fin s → ℕ} {w : Fin s → ℝ} (hw : ∀ x, 0 < w x)
-    (T : MPOTensor (jDimW d₀ d₁ D₀ D₁) χ)
-    (B : ∀ x : Fin s, MPSTensor (jDimW d₀ d₁ D₀ D₁) (D x))
+    (T : MPOTensor (jointMixedPhysicalDim d₀ d₁ D₀ D₁) χ)
+    (B : ∀ x : Fin s, MPSTensor (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (D x))
     (V : ∀ x y, Fin (M x y) → Matrix (Fin (D y)) (Fin (χ * D x)) ℂ)
     (W : ∀ x y, Fin (M x y) → Matrix (Fin (χ * D x)) (Fin (D y)) ℂ) (x : Fin s)
     (h : IsBiorthogonalDecomposition (actTensor T (B x))
       (fun q : (y : Fin s) × Fin (M x y) ↦ B q.1)
       (fun q ↦ V x q.1 q.2) (fun q ↦ W x q.1 q.2)) :
     IsBiorthogonalDecomposition
-      (actTensor (fun pq ↦ weightRatio (d₀ := d₀) (d₁ := d₁) (D₀ := D₀) (D₁ := D₁) w pq.1 pq.2 •
-        T pq) (fun p ↦ jointPhysInvSqrtWeight w p • B x p))
+      (actTensor (fun pq ↦ jointWeightScale (d₀ := d₀) (d₁ := d₁) (D₀ := D₀) (D₁ := D₁)
+        w pq.1 pq.2 • T pq) (fun p ↦ jointPhysInvSqrtWeight w p • B x p))
       (fun q : (y : Fin s) × Fin (M x y) ↦ fun p ↦ jointPhysInvSqrtWeight w p • B q.1 p)
       (fun q ↦ V x q.1 q.2) (fun q ↦ W x q.1 q.2) where
   retract := h.retract
   orthogonal := h.orthogonal
   letter p := by
-    have hact : actTensor (fun pq ↦ weightRatio w pq.1 pq.2 • T pq)
+    have hact : actTensor (fun pq ↦ jointWeightScale w pq.1 pq.2 • T pq)
         (fun q ↦ jointPhysInvSqrtWeight w q • B x q) p =
         jointPhysInvSqrtWeight w p • actTensor T (B x) p := by
       ext u v
       simp only [actTensor, Matrix.sum_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
         Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
       refine Finset.sum_congr rfl fun q _ ↦ ?_
-      rw [← weightRatio_mul_invSqrt hw p q]; ring
+      rw [← jointWeightScale_mul_invSqrt hw p q]; ring
     rw [hact, h.letter p, Finset.smul_sum]
     exact Finset.sum_congr rfl fun q _ ↦ by
       simp only [Matrix.mul_smul, Matrix.smul_mul]
@@ -166,7 +159,7 @@ private theorem hamiltonian_weightedParent_commute_mpo_of_union {ι : Type*} {χ
     (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
     (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1)
     (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x)
-    (T : ∀ a : ι, MPOTensor (jDimW d₀ d₁ D₀ D₁) (χ a))
+    (T : ∀ a : ι, MPOTensor (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (χ a))
     (hcompat : ∀ t ∈ Set.Ioo (0 : ℝ) 1, ∀ a : ι, IsBoundaryCompatible (T a)
       (toTensorFromBlocks (μ := fun _ ↦ 1) (weightedJointMixedEndpointInterpolation w A₀ A₁ t)))
     (hstar : ∀ a (X : Matrix (Fin (χ a)) (Fin (χ a)) ℂ),
@@ -209,7 +202,7 @@ variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} (W : WeightedJointMix
 `jointMixedMPO`. Source: GLM23, Section 5. -/
 theorem weakHopfRepresentation_tensor :
     W.weakHopfRepresentation.tensor = fun pq ↦
-      weightRatio (d₀ := d₀) (d₁ := d₁) (D₀ := D₀) (D₁ := D₁) W.w pq.1 pq.2 •
+      jointWeightScale (d₀ := d₀) (d₁ := d₁) (D₀ := D₀) (D₁ := D₁) W.w pq.1 pq.2 •
         jointMixedMPO (MPOTensor.blockSum W.O₀) (MPOTensor.blockSum W.O₁)
           (jointBlockSumAnalysis W.VA₀) (jointBlockSumAnalysis W.VA₁)
           (jointBlockSumSynthesis W.WA₀) (jointBlockSumSynthesis W.WA₁) pq := by
@@ -224,7 +217,7 @@ theorem weakHopfRepresentation_tensor :
   refine h1.trans <| funext fun pq ↦ ?_
   have hre : Matrix.reindex (mixedBlockSumEquiv W.χ₀ W.χ₁) (mixedBlockSumEquiv W.χ₀ W.χ₁)
       (Matrix.blockDiagonal' fun a ↦ W.weightedMPO a pq) =
-      weightRatio W.w pq.1 pq.2 •
+      jointWeightScale W.w pq.1 pq.2 •
         Matrix.reindex (mixedBlockSumEquiv W.χ₀ W.χ₁) (mixedBlockSumEquiv W.χ₀ W.χ₁)
           (Matrix.blockDiagonal' fun a ↦ W.unweightedMPO a pq) := by
     ext i j
@@ -237,7 +230,7 @@ theorem weakHopfRepresentation_tensor :
     · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hab, Matrix.blockDiagonal'_apply_ne _ _ _ hab,
         mul_zero]
   rw [hre]
-  exact congrArg (weightRatio W.w pq.1 pq.2 • ·)
+  exact congrArg (jointWeightScale W.w pq.1 pq.2 • ·)
     (congrFun (reindex_blockDiagonal_jointMixedMPO W.O₀ W.O₁ W.VA₀ W.VA₁ W.WA₀ W.WA₁) pq)
 
 /-- `W.weakHopfRepresentation.tensor` is arbitrary-boundary compatible with the weighted block-sum
@@ -266,19 +259,10 @@ theorem isBoundaryCompatible_weakHopfRepresentation (γ : ℝ) :
         (isBiorthogonalDecomposition_actTensor_blockSum_joint W.VA₀ W.WA₀ W.O₀ W.A₀ W.hA₀ x)
         (isBiorthogonalDecomposition_actTensor_blockSum_joint W.VA₁ W.WA₁ W.O₁ W.A₁ W.hA₁ x) γ))
 
-private theorem tracePairing_counitWitness_blockOp {n : ℕ} (hn : 0 < n)
-    (u v : Fin n → Fin (jDimW d₀ d₁ D₀ D₁)) :
-    W.blockedFusionFamily.tracePairing W.counitWitness
-        (fun c ↦ (W.weightedMPO c).blockOp n (u, v)) =
-      if u = v ∧ IsJointChainCompatible d₀ d₁ D₀ D₁ u then 1 else 0 := by
-  rw [CompleteZipperFusionFamily.tracePairing_apply,
-    Fintype.sum_eq_single W.unit fun _ h ↦ by simp [counitWitness, h]]
-  simp only [counitWitness, ↓reduceIte, W.weightedMPO_unit_blockOp hn u v]
-  split_ifs <;> simp [Matrix.trace_mul_single]
-
 /-- `W.weakHopfRepresentation.rep 2 1` is the diagonal projection onto `IsJointChainCompatible`.
 Source: GLM23, Section 5 and Appendix B. -/
-theorem weakHopfRepresentation_rep_two_one (σ τ : Fin 2 → Fin (jDimW d₀ d₁ D₀ D₁)) :
+theorem weakHopfRepresentation_rep_two_one
+    (σ τ : Fin 2 → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
     W.weakHopfRepresentation.rep 2 1 σ τ =
       if σ = τ ∧ IsJointChainCompatible d₀ d₁ D₀ D₁ σ then 1 else 0 := by
   let eB := toBoundarySpaceAlgEquiv (Fus := W.blockedFusionFamily)
@@ -287,7 +271,7 @@ theorem weakHopfRepresentation_rep_two_one (σ τ : Fin 2 → Fin (jDimW d₀ d�
   have hdc (i k) : MPOTensor.dualCoefficient W.weakHopfRepresentation.phys.toLinearMap i k =
       PreBialgebraDual.evalAlgEquiv W.boundaryStar (eB.symm fun c ↦ W.weightedMPO c (i, k)) :=
     WithConv.ext <| LinearMap.ext fun _ ↦ rfl
-  rw [← W.tracePairing_counitWitness_blockOp (by decide : 0 < 2) σ τ]
+  rw [← W.counitWitness_blockOp (by decide : 0 < 2) σ τ]
   simp only [WeakHopfRepresentation.rep, MPOTensor.weakHopfRep_apply, MPOTensor.weakHopfCoeff,
     List.ofFn_succ, Fin.isValue, Fin.succ_zero_eq_one, List.ofFn_zero, List.prod_cons,
     List.prod_nil, mul_one, hdc, ← map_mul]
@@ -299,7 +283,7 @@ theorem weakHopfRepresentation_rep_two_one (σ τ : Fin 2 → Fin (jDimW d₀ d�
 /-- `W.weakHopfRepresentation.rep 2 1` fixes every two-site ground-space vector of the weighted
 block-sum interpolating path for all `γ : ℝ`. Source: GLM23, Appendix B. -/
 theorem weakHopfRepresentation_rep_two_one_fixes_groundSpace (γ : ℝ)
-    {v : (Fin 2 → Fin (jDimW d₀ d₁ D₀ D₁)) → ℂ} (hv : v ∈ MPSTensor.groundSpace
+    {v : (Fin 2 → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) → ℂ} (hv : v ∈ MPSTensor.groundSpace
       (toTensorFromBlocks (μ := fun _ ↦ 1)
         (weightedJointMixedEndpointInterpolation W.w W.A₀ W.A₁ γ)) 2) :
     W.weakHopfRepresentation.rep 2 1 *ᵥ v = v := by
@@ -314,7 +298,7 @@ theorem weakHopfRepresentation_rep_two_one_fixes_groundSpace (γ : ℝ)
     hσ fun ⟨t, ht⟩ ↦ by
       have ht0 : t = 0 := by omega
       subst ht0; exact he
-  have hside (x : Fin s) (p : Fin (jDimW d₀ d₁ D₀ D₁)) (u v : Fin (D₀ x + D₁ x))
+  have hside (x : Fin s) (p : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) (u v : Fin (D₀ x + D₁ x))
       (h : weightedJointMixedEndpointInterpolation W.w W.A₀ W.A₁ γ x p u v ≠ 0) :
       (finSumFinEquiv.symm u).isRight = jointPhysLeftSide ((Fintype.equivFin _).symm p) ∧
       (finSumFinEquiv.symm v).isRight = jointPhysRightSide ((Fintype.equivFin _).symm p) := by
@@ -343,7 +327,7 @@ theorem weakHopfRepresentation_rep_two_one_fixes_groundSpace (γ : ℝ)
 
 /-- Ambient-completed weak-Hopf averaged two-site parent interaction for
 `WeightedJointMixedFusionData`. Source: GLM23, Section 5 and Appendix B (lines 2463–2466). -/
-def completedParent (γ : ℝ) : ChainOperator (jDimW d₀ d₁ D₀ D₁) 2 :=
+def completedParent (γ : ℝ) : ChainOperator (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2 :=
   W.weakHopfRepresentation.averageMatrix 2
     (weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁ γ) +
     (1 - W.weakHopfRepresentation.rep 2 1)
@@ -361,7 +345,8 @@ theorem completedParent_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
     apply Matrix.toEuclideanLin.injective
     let A := toTensorFromBlocks (μ := fun _ ↦ 1)
       (weightedJointMixedEndpointInterpolation W.w W.A₀ W.A₁ t)
-    let e := WithLp.linearEquiv 2 ℂ (MPSTensor.NSiteSpace (Fin (jDimW d₀ d₁ D₀ D₁)) 2)
+    let e := WithLp.linearEquiv 2 ℂ
+      (MPSTensor.NSiteSpace (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) 2)
     let S := (MPSTensor.groundSpace A 2).map e.symm.toLinearMap
     let P := S.starProjection.toLinearMap; let 𝓡 := Coalgebra.Repr.arbitrary ℂ R.integral
     have hQ : Matrix.toEuclideanLin (R.rep 2 1) * P = P := LinearMap.ext fun ψ ↦ e.injective <| by
@@ -383,7 +368,8 @@ theorem completedParent_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
       LinearEquiv.apply_symm_apply, map_add, map_sub,
       weightedJointMixedEndpointParentInteraction_eq_toMatrix'_parentInteraction W.A₀ W.A₁ W.w ht,
       toEuclideanLin_toMatrix'_parentInteraction, Submodule.starProjection_orthogonal',
-      show Matrix.toEuclideanLin (1 : ChainOperator (jDimW d₀ d₁ D₀ D₁) 2) = 1 from by ext; simp]
+      show Matrix.toEuclideanLin (1 : ChainOperator (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) = 1 from
+        by ext; simp]
     change R.weakHopfAverage 2 (1 - P) + (1 - Matrix.toEuclideanLin (R.rep 2 1)) = 1 - P
     rw [R.weakHopfAverage_sub, R.weakHopfAverage_one (by decide), havgP]; abel
   rw [← closure_Ioo (zero_ne_one' ℝ)] at hγ
@@ -515,11 +501,11 @@ theorem repS3Regular_completedParent_commute_and_groundSpace (γ : unitInterval)
     fun a ↦ repS3RegularWeightedData.hamiltonian_completedParent_commute_label γ.property hN a,
     repS3RegularWeightedData.ker_hamiltonian_completedParent γ hN⟩
 
-/-- **End-to-end unequal-bond `Rep(S₃)` regular-module realization (`D = (1, 2, 1)`):**
+/-- **Complete unequal-bond `Rep(S₃)` regular-module realization (`D = (1, 2, 1)`):**
 all 15 Böhm–Nill–Szlachányi C\*-weak-Hopf axioms hold on `repS3RegularWeightedData`, no unweighted
 `JointMixedFusionData` extends `repS3RegularFusionBase`, and the completed weak-Hopf parent
 Hamiltonian admits a single uniform spectral gap `δ > 0` across all `γ ∈ [0, 1]` and all `N ≥ 2`.
-Source: Böhm–Nill–Szlachányi Defs. 2.1, 3.1; GLM23, Section 5 and Appendix B. -/
+Source: Böhm–Nill–Szlachányi, Definitions 2.1 and 3.1; GLM23, Section 5 and Appendix B. -/
 theorem repS3Regular_completedParent_uniform_gap_and_bns :
     IsBNSWeakHopfData repS3RegularWeightedData.boundaryStar
       repS3RegularWeightedData.weakHopfRepresentation.pullThrough

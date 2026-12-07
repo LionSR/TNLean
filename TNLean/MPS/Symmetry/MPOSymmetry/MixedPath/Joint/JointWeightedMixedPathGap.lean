@@ -33,7 +33,7 @@ set_option maxSynthPendingDepth 3
 
 open MPTensor ManyBody ManyBody.Interaction
 
-open scoped Matrix BigOperators Topology ComplexOrder MatrixOrder InnerProductSpace
+open scoped BigOperators Topology ComplexOrder
 
 namespace MPSTensor.MPOSymmetry
 
@@ -124,6 +124,7 @@ def jointWeightScaleCLM (L : ℕ) :
       map_add' := fun u v ↦ by apply PiLp.ext; intro σ; simp [mul_add]
       map_smul' := fun c v ↦ by apply PiLp.ext; intro σ; simp; ring }
 
+/-- Pointwise evaluation of the diagonal physical weight-scaling operator `jointWeightScaleCLM`. -/
 @[simp] theorem jointWeightScaleCLM_apply (L : ℕ)
     (v : EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) L))
     (σ : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) L) :
@@ -160,10 +161,6 @@ private theorem insertedEvalWord_smul {d D : ℕ} (c : Fin d → ℂ) (B : MPSTe
       funext fun j ↦ Matrix.mul_smul W (c j) (B j)
     rw [hmul, evalWord_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
 
-private theorem list_ofFn_map_prod {α : Type*} [CommMonoid α] {d L : ℕ}
-    (c : Fin d → α) (σ : Cfg d L) : ((List.ofFn σ).map c).prod = ∏ t : Fin L, c (σ t) := by
-  rw [List.map_ofFn, List.prod_ofFn]; rfl
-
 private theorem mpv_weighted_factor (w : Fin s → ℝ)
     (A₀ : (x : Fin s) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin s) → MPSTensor d₁ (D₁ x))
     (γ : ℝ) (x : Fin s) {N : ℕ} (σ : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) N) :
@@ -174,10 +171,11 @@ private theorem mpv_weighted_factor (w : Fin s → ℝ)
   change Matrix.trace (Kraus.evalWord
     (fun p ↦ jointPhysInvSqrtWeight w p • jointMixedEndpointInterpolation A₀ A₁ γ x p)
     (List.ofFn σ)) = _
-  rw [evalWord_smul, list_ofFn_map_prod, Matrix.trace_smul, smul_eq_mul]
+  rw [evalWord_smul, List.map_ofFn, List.prod_ofFn, Matrix.trace_smul, smul_eq_mul]; rfl
 
 /-- **`S_w^{\otimes L}` factorization of `blockInsertedBoundaryMap`:** the weighted inserted
-boundary map factors through `jointWeightScaleCLM w L`. Source: GLM23, Section 5. -/
+boundary map factors through `jointWeightScaleCLM w L`. Source: GLM23, arXiv:2203.12563v3,
+Section 5. -/
 theorem blockInsertedBoundaryMap_weightedJointMixedEndpointBase (w : Fin s → ℝ)
     (A₀ : (x : Fin s) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin s) → MPSTensor d₁ (D₁ x))
     (W : (x : Fin s) → Matrix (Fin (D₀ x + D₁ x)) (Fin (D₀ x + D₁ x)) ℂ) (L : ℕ) :
@@ -197,7 +195,8 @@ theorem blockInsertedBoundaryMap_weightedJointMixedEndpointBase (w : Fin s → �
   change Matrix.trace (insertedEvalWord
       (fun p ↦ jointPhysInvSqrtWeight w p • jointMixedEndpointBase A₀ A₁ x p) (W x) (List.ofFn σ) *
       blockBoundaryEquiv v x) = _
-  rw [insertedEvalWord_smul, list_ofFn_map_prod, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
+  rw [insertedEvalWord_smul, List.map_ofFn, List.prod_ofFn, Matrix.smul_mul, Matrix.trace_smul,
+    smul_eq_mul]; rfl
 
 /-- **`S_w^{\otimes N}` factorization of `blockPeriodicMpvMapES`:** for every `γ : ℝ` and `N : ℕ`,
 the weighted periodic block MPS map equals `jointWeightScaleCLM w N` composed with the unweighted
@@ -395,16 +394,6 @@ private def endpointBondScale (side : Bool) (w : Fin s → ℝ) (x : Fin s) :
   Matrix.diagonal fun i ↦ if (finSumFinEquiv.symm i).isRight = side then 1
     else (((Real.sqrt (w x))⁻¹ : ℝ) : ℂ)
 
-private theorem isUnit_diagonal_of_ne_zero {n : ℕ} {f : Fin n → ℂ} (hf : ∀ i, f i ≠ 0) :
-    IsUnit (Matrix.diagonal f) :=
-  ⟨⟨Matrix.diagonal f, Matrix.diagonal (fun i ↦ (f i)⁻¹),
-    by rw [Matrix.diagonal_mul_diagonal]; ext i j; by_cases h : i = j
-       · subst h; simp [hf]
-       · simp [h],
-    by rw [Matrix.diagonal_mul_diagonal]; ext i j; by_cases h : i = j
-       · subst h; simp [hf]
-       · simp [h]⟩, rfl⟩
-
 private theorem jointPhysInvSqrtWeight_of_base_ne_zero (w : Fin s → ℝ)
     (A₀ : (x : Fin s) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin s) → MPSTensor d₁ (D₁ x))
     (x : Fin s) (p : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) (i j : Fin (D₀ x) ⊕ Fin (D₁ x))
@@ -467,12 +456,14 @@ theorem range_blockInsertedBoundaryMap_weightedJointMixedEndpoint_endpoints {w :
     rw [endpointBondScale, bondInterpolationMatrix, Matrix.diagonal_mul_diagonal]
     congr 1; funext i; obtain ⟨i, rfl⟩ := finSumFinEquiv.surjective i
     by_cases h : i.isRight = side <;> simp [hM, h]
-  · intro x; refine isUnit_diagonal_of_ne_zero fun i ↦ ?_
+  · intro x
+    refine Matrix.isUnit_diagonal.mpr (Pi.isUnit_iff.mpr fun i ↦ isUnit_iff_ne_zero.mpr ?_)
     split_ifs
     · exact one_ne_zero
     · exact Complex.ofReal_ne_zero.mpr (inv_ne_zero (Real.sqrt_pos.mpr (hw x)).ne')
 
-/-- **Verbatim endpoint parent equality at `γ = 0`:** `h_w(0) = h(0)`. Source: GLM23, §5. -/
+/-- **Verbatim endpoint parent equality at `γ = 0`:** `h_w(0) = h(0)`.
+Source: GLM23, arXiv:2203.12563v3, Section 5. -/
 theorem weightedJointMixedEndpointParentInteraction_zero {w : Fin s → ℝ} (hw : ∀ x, 0 < w x) :
     weightedJointMixedEndpointParentInteraction w A₀ A₁ 0 =
       jointMixedEndpointParentInteraction A₀ A₁ 0 :=
@@ -482,7 +473,8 @@ theorem weightedJointMixedEndpointParentInteraction_zero {w : Fin s → ℝ} (hw
       range_blockInsertedBoundaryMap_weightedJointMixedEndpoint_endpoints
         A₀ A₁ hw (.inl rfl) le_rfl]
 
-/-- **Verbatim endpoint parent equality at `γ = 1`:** `h_w(1) = h(1)`. Source: GLM23, §5. -/
+/-- **Verbatim endpoint parent equality at `γ = 1`:** `h_w(1) = h(1)`.
+Source: GLM23, arXiv:2203.12563v3, Section 5. -/
 theorem weightedJointMixedEndpointParentInteraction_one {w : Fin s → ℝ} (hw : ∀ x, 0 < w x) :
     weightedJointMixedEndpointParentInteraction w A₀ A₁ 1 =
       jointMixedEndpointParentInteraction A₀ A₁ 1 :=
@@ -607,11 +599,6 @@ section GroundSpaceAndUniformGap
 variable {w : Fin s → ℝ}
 variable (A₀ : (x : Fin s) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin s) → MPSTensor d₁ (D₁ x))
 
-private theorem mem_Ioo_of_not_endpoint_w {γ : unitInterval}
-    (hend : ¬((γ : ℝ) = 0 ∨ (γ : ℝ) = 1)) : (γ : ℝ) ∈ Set.Ioo (0 : ℝ) 1 :=
-  ⟨lt_of_le_of_ne γ.property.1 (fun h ↦ hend (Or.inl h.symm)),
-    lt_of_le_of_ne γ.property.2 (fun h ↦ hend (Or.inr h))⟩
-
 /-- Injectivity of `blockPeriodicMpvMapES` for the weighted joint mixed path on `[0, 1]` and
 every ring length `N ≥ 1`. Source: GLM23, arXiv:2203.12563v3, Section 5, lines 1695–1777. -/
 theorem blockPeriodicMpvMapES_weightedJointMixedEndpointInterpolation_injective (hw : ∀ x, 0 < w x)
@@ -667,7 +654,7 @@ theorem ker_hamiltonian_translationInvariant_weightedJointMixedEndpointParentInt
     · rw [h1, weightedJointMixedEndpointParentInteraction_one A₀ A₁ hw]
       exact jointMixedEndpoint_periodic_groundSpace_endpoints_eq_actual A₀ A₁ h₀ h₁ hD₀ hD₁
         1 (.inr rfl) hN
-  · have hIoo := mem_Ioo_of_not_endpoint_w hend
+  · have hIoo := jointMixed_mem_Ioo_of_not_endpoint hend
     rw [weightedJointMixedEndpointParentInteraction_eq_toMatrix'_parentInteraction A₀ A₁ w hIoo]
     by_cases hd : jointMixedPhysicalDim d₀ d₁ D₀ D₁ = 0
     · ext v; have hv0 : v = 0 := PiLp.ext fun σ ↦ Fin.elim0 (hd ▸ σ ⟨0, by omega⟩)
@@ -714,7 +701,7 @@ private theorem exists_strict_weightedJointMixedEndpoint_open_window (hw : ∀ x
     have hnum : 1 < (m : ℝ) * η := lt_of_lt_of_le (by simpa [nsmul_eq_mul] using hn)
       (mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : n ≤ m)) hη.le)
     exact ⟨m, by omega, η, hnum, hgap γ hend (m + 1) (by omega)⟩
-  · have hIoo := mem_Ioo_of_not_endpoint_w hend
+  · have hIoo := jointMixed_mem_Ioo_of_not_endpoint hend
     have : ∀ x, NeZero (D₀ x + D₁ x) := fun x ↦ ⟨by have := hD₀ x; omega⟩
     let x₀ : Fin s := ⟨0, hs⟩
     let q : JointMixedPhysical d₀ d₁ D₀ D₁ := .inr (.inl ⟨x₀, ⟨0, hD₀ x₀⟩, ⟨0, hD₁ x₀⟩⟩)
@@ -773,7 +760,7 @@ private theorem eventually_weightedJointMixedEndpoint_periodic_long_gap (hw : �
   filter_upwards [hnear] with γ hOpen; intro N _ hN
   by_cases hend : (γ : ℝ) = 0 ∨ (γ : ℝ) = 1
   · exact ManyBody.forall_hasEigenvalue_mono (min_le_right δK δE) (hEndpoint γ hend N (by omega))
-  · have hIoo := mem_Ioo_of_not_endpoint_w hend
+  · have hIoo := jointMixed_mem_Ioo_of_not_endpoint hend
     have hKnabe :=
       (hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap
         (toTensorFromBlocks (μ := fun _ ↦ 1)
