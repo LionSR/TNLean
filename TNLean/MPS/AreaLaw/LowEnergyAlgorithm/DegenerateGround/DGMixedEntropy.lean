@@ -34,7 +34,7 @@ maximally-mixed mutual-information area laws (capped and frustration-free uncapp
 bandwidth-uniform low-density mixed-state entropy and mutual-information area laws with one
 universal constant `K > 0` quantified before `etaLD > 0`.
 
-Supporting ALVV, arXiv:1602.08828v2, Theorems 4.9 (`thm:al-dg`, lines 1048–1099) and 4.10
+Supporting ALVV, arXiv:1602.08828v2, Theorems 4.9 (`thm:al-dg`, lines 1048–1099) and 4.11
 (`thm:al-ld`, lines 1096–1105).
 
 **Local fix (ground-space cutoff):** Closed spectral cutoffs are retained; see
