@@ -3730,8 +3730,10 @@ involve no boundary.
   (with `.weakHopfRepresentation` and `.completedParent`).
 - **Defined in:**
   `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization.lean`,
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeighted.lean`, and
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedWeakHopfParent.lean`.
+  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeighted.lean`,
+  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedWeakHopfParent.lean`,
+  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedNonunitalEnlargedWeakHopf.lean`, and
+  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedPolarEnlargedWeakHopf.lean`.
 - **Meaning:** `IsJointChainCompatible` holds for a length-`L` physical word on
   `JointMixedPhysical d₀ d₁ D₀ D₁` when consecutive site labels have matching right/left
   Boolean sector indicators; `JointMixedFusionData` and its positively block-weighted
@@ -3739,12 +3741,18 @@ involve no boundary.
   arbitrary-alphabet joint mixed-path fusion data yielding an unblocked unital
   `WeakHopfRepresentation` and exact `[0, 1]` completed parent Hamiltonian recovery
   (with verbatim unweighted endpoint parent agreement, total and per-label periodic
-  commutation, exact periodic ground space, and a uniform `[0, 1]` spectral gap).
+  commutation, exact periodic ground space, and a uniform `[0, 1]` spectral gap),
+  together with nonunital enlarged-space isometric, zero-padded spectator, and
+  polar-to-original ambient lifts bypassing the strict-enlargement unital obstruction.
 - **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#10762`, `#8050`); blueprint
   `def:mpo_joint_mixed_fusion_data`, `thm:mpo_joint_unital_weak_hopf_realization`,
   `thm:mpo_joint_completed_parent_recovery`, `def:mpo_joint_weighted_fusion_data`,
   `lem:mpo_joint_weighted_mixed_path_gap`, `thm:mpo_joint_weighted_completed_parent`,
-  and `cor:mpo_joint_rep_s3_regular_completed_parent`.
+  `cor:mpo_joint_rep_s3_regular_completed_parent`,
+  `thm:mpo_joint_weighted_enlarged_nonunital_wha`,
+  `cor:mpo_joint_weighted_padded_nonunital_wha`,
+  `thm:mpo_joint_weighted_polar_enlarged_nonunital_wha`, and
+  `cor:mpo_joint_rep_s3_regular_enlarged_nonunital_wha`.
 - **Sanctioned bridges:** `MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrix`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_total`,
@@ -3761,8 +3769,17 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_completedParent_commute_total`,
   `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_completedParent_commute_label`,
   `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ker_hamiltonian_completedParent`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_completedParent_gap`, and
-  `MPSTensor.MPOSymmetry.repS3Regular_completedParent_uniform_gap_and_bns`.
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_completedParent_gap`,
+  `MPSTensor.MPOSymmetry.repS3Regular_completedParent_uniform_gap_and_bns`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_enlargedWeightedCompletedParent_gap`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofJointPolar`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary`,
+  `MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_uniform_gap_and_obstruction`, and
+  `MPSTensor.MPOSymmetry.repS3Regular_paddedCompletedParent_summary`.
 - **Caveat:** requires dual-block gauge / unit-channel `actionLMatrix` alignment;
   unrestricted adjoint-closure-free commutation remains open
   (`docs/paper-gaps/glm23_block_injective_mixed_path.tex`,

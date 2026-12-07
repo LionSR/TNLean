@@ -568,6 +568,73 @@ at all.\footnote{Formalized in
     \leanid{MPSTensor.MPOSymmetry.not_isPeriodicAdjointFamily_of_nonAdjointClosed_unitary_mpo},
     \leanid{MPSTensor.MPOSymmetry.exists_isPeriodicAdjointFamily_of_unitary_bondDim_one}).}
 
+In the physically weighted setting, rescaling the mixed endpoint tensors by
+$s_w(p)=w_p^{-1/2}$ ($w_p=1$ on $00$/$11$ letters and $w_p=w_x$ on $01$/$10$
+letters of block $x$) yields a continuous extended two-site parent interaction
+$h_w(\gamma)$ with verbatim unweighted endpoint recovery ($h_w(0)=h(0)$ and
+$h_w(1)=h(1)$), a uniform $[0,1]$ periodic spectral gap, and an
+ambient-completed weighted weak-Hopf parent interaction recovering $h_w(\gamma)$
+verbatim on $[0,1]$ with total and per-label periodic commutation. Lifting this
+weighted realization along any physical isometry
+$J:\mathcal H_{\mathrm{joint}}\to\mathbb C^{d_{\mathrm{enl}}}$
+($J^\dagger J=\Id$) produces a nonunital weak-Hopf representation $W_{w,J}$ on
+$\mathbb C^{d_{\mathrm{enl}}}$ with unit action $\phi_{W_{w,J}}(1)=JJ^\dagger$,
+verbatim $[0,1]$ completed parent recovery
+$E^{W_{w,J}}_2(h^{\mathrm{enl}}_w(\gamma))+(\Id-\rho^{W_{w,J}}_2(1))=h^{\mathrm{enl}}_w(\gamma)$
+(where
+$h^{\mathrm{enl}}_w(\gamma)=\Id-J^{\otimes 2}(\Id-h_w(\gamma))(J^{\otimes 2})^\dagger$)
+and lifted unweighted endpoint parents at $\gamma=0,1$, continuity on
+$\mathbb R$, positive semidefiniteness on $[0,1]$, total and per-label periodic
+commutation on every ring $N\ge 2$, exact constant-dimension $s$ periodic ground
+space with continuous ground-space projection, uniform $[0,1]$ spectral gap
+$0<\delta\le 1$, and strict-enlargement unital obstruction whenever
+$JJ^\dagger\ne\Id$ (in particular $d_{\mathrm{joint}}<d_{\mathrm{enl}}$).
+This specializes both to zero-padded spectator inclusions
+$J_{e_0,e_1}:\mathcal H_{\mathrm{joint}}\to\mathcal H_{\mathrm{joint}}\oplus\mathbb C^{e_0}\oplus\mathbb C^{e_1}$
+(unital obstruction whenever $e_0>0$ or $e_1>0$) and to the polar-to-original
+ambient inclusion
+$J_{\mathrm{pol}}=F_0\oplus\Id\oplus\Id\oplus F_1:\mathcal H_{\mathrm{joint}}(d_0^{\mathrm{pol}},d_1^{\mathrm{pol}})\to\mathcal H_{\mathrm{joint}}(d_0,d_1)$
+(where $d_p^{\mathrm{pol}}=\sum_{x=0}^{s-1}(D^p_x)^2$ and $F_p$ are the joint
+polar isometries): because $J_{\mathrm{pol}}$ preserves physical weights on
+every nonzero entry, it commutes with $\sqrt{w_q/w_p}$, recovers $h_w(\gamma)$
+verbatim on $[0,1]$ and $h(0),h(1)$ at $\gamma=0,1$ directly on the full
+original-alphabet space while requiring normality and left separation only on
+polar-compressed endpoint operators, and exhibits strict unital obstruction
+whenever $d_0^{\mathrm{pol}}<d_0$ or $d_1^{\mathrm{pol}}<d_1$. Instantiating
+arbitrary isometric lifting and zero-padded spectator enlargement on the
+unequal-dimension $\mathrm{Rep}(S_3)$ regular module ($r=s=3$, $D=(1,2,1)$,
+$w=(1,2,1)$, $d_{\mathrm{joint}}=24$) combines all fifteen
+B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms and nonexistence of any
+unweighted realization with strict-enlargement unital obstruction and a uniform
+$[0,1]$ spectral gap $0<\delta\le 1$.\footnote{Formalized in
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedNonunitalEnlargedWeakHopf}
+    (\leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_zero},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_one},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_enlargedWeightedCompletedParent_commute_total},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_enlargedWeightedCompletedParent_commute_label},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ker_hamiltonian_enlargedWeightedCompletedParent},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_enlargedWeightedCompletedParent_gap},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep_tensor_ne_unital},
+    \leanid{MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_eq_and_endpoints},
+    \leanid{MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_commute_and_groundSpace},
+    \leanid{MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_uniform_gap_and_obstruction},
+    and
+    \leanid{MPSTensor.MPOSymmetry.repS3Regular_paddedCompletedParent_summary})
+    and
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedPolarEnlargedWeakHopf}
+    (\leanid{MPSTensor.MPOSymmetry.isometricInteractionExtension_jointPolarEnlargedInclusion_weightedParentInteraction},
+    \leanid{MPSTensor.MPOSymmetry.changePhysicalBasis_jointPolarEnlargedInclusion_weightedMPO},
+    \leanid{MPSTensor.MPOSymmetry.WeightedDualBlockEndpointGaugeData.jointPolar},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofJointPolar},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_tensor_ne_unital},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary},
+    and
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofJointPolar_polarEnlarged_tensor}).}
+
 The one-site injectivity of the operators $T_a$ on the enlarged space is
 false already for one block, by the counterexample of
 \path{glm23_mixed_operator_one_site_injectivity.tex}. The source gives
@@ -651,8 +718,17 @@ commutation obstruction without adjoint closure
           parents ($h_w(0)=h(0)$, $h_w(1)=h(1)$) and a uniform $[0,1]$ periodic
           spectral gap, recovers the ambient-completed weighted weak-Hopf
           parent interaction verbatim on $[0,1]$ with total and per-label
-          periodic commutation, and instantiates the complete gapped symmetric
-          path on the unequal-dimension regular module of $\mathrm{Rep}(S_3)$.
+          periodic commutation, lifts along arbitrary physical isometries,
+          zero-padded spectator inclusions, and polar-to-original ambient
+          inclusions to nonunital weak-Hopf realizations with strict-enlargement
+          unital obstruction and uniform $[0,1]$ spectral gap $0<\delta\le 1$,
+          and instantiates the complete active and enlarged gapped symmetric
+          paths on the unequal-dimension regular module of
+          $\mathrm{Rep}(S_3)$.\footnote{Enlarged weighted realizations are
+              formalized in
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedNonunitalEnlargedWeakHopf}
+              and
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedPolarEnlargedWeakHopf}.}
           Automatic derivation of weighted Frobenius reciprocity, combinatorial
           Perron--Frobenius block weights $w_t=\sum_{c,x}d_c M_{c,x,t}$, fusion
           and action Gram-square-root whitening, automatic periodic adjoint

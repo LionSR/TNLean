@@ -954,6 +954,100 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                                   \leanid{MPSTensor.MPOSymmetry.repS3Regular_completedParent_commute_and_groundSpace},
                                   and
                                   \leanid{MPSTensor.MPOSymmetry.repS3Regular_completedParent_uniform_gap_and_bns}).}
+                        \item \emph{Nonunital enlarged-space weighted weak-Hopf
+                                  realization (arbitrary isometry, zero-padded
+                                  spectator, polar-to-original ambient lift,
+                                  and enlarged $\mathrm{Rep}(S_3)$ regular
+                                  module):} for any weighted multi-block joint
+                              fusion datum on $\mathcal H_{\mathrm{joint}}$ (of
+                              dimension $d_{\mathrm{joint}}$) with positive
+                              block weights $w$ and any physical isometry
+                              $J:\mathcal H_{\mathrm{joint}}\to\mathbb C^{d_{\mathrm{enl}}}$
+                              ($J^\dagger J=I$), isometric lifting produces a
+                              nonunital weak-Hopf representation $W_{w,J}$ on
+                              $\mathbb C^{d_{\mathrm{enl}}}$ with unit action
+                              $\phi_{W_{w,J}}(1)=JJ^\dagger$, exact lifted
+                              block-sum operator tensor, central selector
+                              recovery of every lifted weighted label
+                              $T^{\mathrm{enl}}_{w,a}=J T_{w,a} J^\dagger$,
+                              exact weighted block action and fusion algebra,
+                              verbatim $[0,1]$ completed parent recovery
+                              $E^{W_{w,J}}_2(h^{\mathrm{enl}}_w(\gamma))+(I-\rho^{W_{w,J}}_2(1))=h^{\mathrm{enl}}_w(\gamma)$
+                              (with $h^{\mathrm{enl}}_w(\gamma)=I-J^{\otimes 2}(I-h_w(\gamma))(J^{\otimes 2})^\dagger$)
+                              and lifted unweighted endpoint parents at
+                              $\gamma=0,1$, continuity on $\mathbb R$, positive
+                              semidefiniteness on $[0,1]$, total and per-label
+                              periodic commutation on every ring $N\ge 2$,
+                              exact constant-dimension $s$ periodic ground
+                              space with continuous ground-space projection,
+                              uniform $[0,1]$ spectral gap $0<\delta\le 1$, and
+                              strict-enlargement unital obstruction whenever
+                              $JJ^\dagger\ne I$ (in particular
+                              $d_{\mathrm{joint}}<d_{\mathrm{enl}}$).
+                              Specializing $J$ to the zero-padded spectator
+                              inclusion
+                              $J_{e_0,e_1}:\mathcal H_{\mathrm{joint}}\to\mathcal H_{\mathrm{joint}}\oplus\mathbb C^{e_0}\oplus\mathbb C^{e_1}$
+                              yields the weighted spectator realization
+                              (obstructed from unitality whenever $e_0>0$ or
+                              $e_1>0$). For arbitrary-alphabet simultaneously
+                              one-site spanning endpoints $(A_0,A_1)$ on
+                              $(\mathbb C^{d_0},\mathbb C^{d_1})$ with joint
+                              polar isometries
+                              $F_p:\mathbb C^{d_p^{\mathrm{pol}}}\to\mathbb C^{d_p}$
+                              ($d_p^{\mathrm{pol}}=\sum_{x=0}^{s-1}(D^p_x)^2$),
+                              polar compression preserves weighted dual-block
+                              gauge data and requires normality and left
+                              separation only on the polar-compressed endpoint
+                              operators; because
+                              $J_{\mathrm{pol}}=F_0\oplus I\oplus I\oplus F_1$
+                              preserves the physical weight $w_p$ on every
+                              nonzero entry, it commutes with $\sqrt{w_q/w_p}$
+                              and lifts the polar-compressed weighted
+                              realization onto the full original-alphabet space
+                              $\mathcal H_{\mathrm{joint}}(d_0,d_1)$,
+                              recovering $h_w(\gamma)$ verbatim on $[0,1]$ and
+                              $h(0),h(1)$ at $\gamma=0,1$, with strict unital
+                              obstruction whenever $d_0^{\mathrm{pol}}<d_0$ or
+                              $d_1^{\mathrm{pol}}<d_1$. Instantiating both
+                              arbitrary isometric lifting and zero-padded
+                              spectator enlargement on the unequal-dimension
+                              $\mathrm{Rep}(S_3)$ regular module ($r=s=3$,
+                              $D=(1,2,1)$, $w=(1,2,1)$,
+                              $d_{\mathrm{joint}}=24$) combines all fifteen
+                              B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf
+                              axioms and nonexistence of any unweighted
+                              realization with strict-enlargement unital
+                              obstruction and a uniform $[0,1]$ spectral gap
+                              $0<\delta\le 1$.\footnote{Formalized across
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedNonunitalEnlargedWeakHopf}
+                                  (\leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital_of_lt},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_zero},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_one},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_enlargedWeightedCompletedParent_commute_total},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_enlargedWeightedCompletedParent_commute_label},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ker_hamiltonian_enlargedWeightedCompletedParent},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_enlargedWeightedCompletedParent_gap},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep_tensor_ne_unital},
+                                  \leanid{MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_eq_and_endpoints},
+                                  \leanid{MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_commute_and_groundSpace},
+                                  \leanid{MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_uniform_gap_and_obstruction},
+                                  and
+                                  \leanid{MPSTensor.MPOSymmetry.repS3Regular_paddedCompletedParent_summary})
+                                  and
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedPolarEnlargedWeakHopf}
+                                  (\leanid{MPSTensor.MPOSymmetry.isometricInteractionExtension_jointPolarEnlargedInclusion_weightedParentInteraction},
+                                  \leanid{MPSTensor.MPOSymmetry.changePhysicalBasis_jointPolarEnlargedInclusion_weightedMPO},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedDualBlockEndpointGaugeData.jointPolar},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofJointPolar},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_tensor_ne_unital},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary},
+                                  and
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofJointPolar_polarEnlarged_tensor}).}
                     \end{itemize}
           \end{enumerate}
 \end{enumerate}
@@ -975,10 +1069,13 @@ row-unitarity redundancy, periodic-adjoint premises, or raw operator unitarity
 adjoint-closure obstructions, and the physically weighted joint mixed parent
 path with verbatim unweighted endpoint recovery, uniform $[0,1]$ periodic gap,
 ambient-completed weighted weak-Hopf parent interaction (commuting with both
-the total weak-Hopf operator and every individual label operator), and its
-complete instantiation on the unequal-dimension $\mathrm{Rep}(S_3)$ regular
-module are now formalized in Section~\ref{sec:multiplicity_and_nonunital}. Two
-genuine obstructed boundaries remain beyond them:
+the total weak-Hopf operator and every individual label operator), its
+nonunital enlarged-space lifts along arbitrary physical isometries, zero-padded
+spectator inclusions, and polar-to-original ambient inclusions, and its
+complete active and enlarged instantiations on the unequal-dimension
+$\mathrm{Rep}(S_3)$ regular module are now formalized in
+Section~\ref{sec:multiplicity_and_nonunital}. Two genuine obstructed
+boundaries remain beyond them:
 \begin{enumerate}
     \item \emph{Non-scalar endpoint physical Gram matrices.} Deriving
           cross-sector slice adjoints from periodic endpoint adjoint duality
