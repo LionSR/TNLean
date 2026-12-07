@@ -58,4 +58,6 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonisometricWeakHopf
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarEnlargedWeakHopf
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarSupport
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedMixedPathGap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedSliceAdjoint
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent

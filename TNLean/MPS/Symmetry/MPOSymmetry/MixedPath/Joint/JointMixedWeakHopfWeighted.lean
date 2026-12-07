@@ -56,7 +56,9 @@ variable {d₀ d₁ s : ℕ} {D₀ D₁ : Fin s → ℕ} {w : Fin s → ℝ}
 
 private abbrev jDim (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) := jointMixedPhysicalDim d₀ d₁ D₀ D₁
 
-private abbrev jointWeightScale (w : Fin s → ℝ) (p q : Fin (jDim d₀ d₁ D₀ D₁)) : ℂ :=
+/-- Diagonal physical rescaling factor `√(w(q) / w(p))` for `weightedJointMixedMPO`.
+Source: GLM23, arXiv:2203.12563v3, Section 5. -/
+abbrev jointWeightScale (w : Fin s → ℝ) (p q : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) : ℂ :=
   ((Real.sqrt (jointPhysWeight w ((Fintype.equivFin _).symm q) /
     jointPhysWeight w ((Fintype.equivFin _).symm p)) : ℝ) : ℂ)
 
@@ -478,7 +480,9 @@ theorem weightedMPO_unit_blockOp {L : ℕ} (hL : 0 < L)
               simp [S, hR, hL'] at e' ⊢, h2.2⟩⟩) _
       all_goals simp
 
-private theorem counitWitness_blockOp {n : ℕ} (hn : 0 < n) (u v : Fin n → Fin (jDim d₀ d₁ D₀ D₁)) :
+/-- Trace pairing with `W.counitWitness` on any positive-length `blockOp` word. -/
+theorem counitWitness_blockOp {n : ℕ} (hn : 0 < n)
+    (u v : Fin n → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
     W.blockedFusionFamily.tracePairing W.counitWitness
         (fun c ↦ (W.weightedMPO c).blockOp n (u, v)) =
       if u = v ∧ IsJointChainCompatible d₀ d₁ D₀ D₁ u then 1 else 0 := by

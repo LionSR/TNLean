@@ -5,7 +5,7 @@
 \input{./command}
 \title{Weak-Hopf Averaging of the Mixed Path on its Active Physical Space}
 \author{}
-\date{2026-12-02}
+\date{2026-12-07}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -871,6 +871,89 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                                   \leanid{MPSTensor.MPOSymmetry.nonAdjointClosedUnitaryMPO},
                                   \leanid{MPSTensor.MPOSymmetry.not_isPeriodicAdjointFamily_of_nonAdjointClosed_unitary_mpo},
                                   \leanid{MPSTensor.MPOSymmetry.exists_isPeriodicAdjointFamily_of_unitary_bondDim_one}).}
+                        \item \emph{Physically weighted joint mixed path,
+                                  uniform $[0,1]$ gap, completed weak-Hopf
+                                  parent recovery, and complete
+                                  $\mathrm{Rep}(S_3)$ instantiation:} Rescaling
+                              the joint mixed endpoint base and interpolating
+                              tensors by $s_w(p)=w_p^{-1/2}$ ($1$ on $00$/$11$,
+                              $w_x^{-1/2}$ on $01_x$/$10_x$) factors both the
+                              weighted $L$-site inserted boundary map
+                              $\Gamma'_{w,L}(\gamma)$ (from the unweighted
+                              inserted boundary map $\Gamma'_L(\gamma)$) and
+                              the periodic block state map through the
+                              invertible diagonal operator $S_w^{\otimes L}$,
+                              preserving simultaneous spanning, constant
+                              boundary rank, continuity of the weighted
+                              extended two-site parent
+                              $h_w(\gamma)=I-P_{\operatorname{range}\Gamma'_{w,2}(\gamma)}$
+                              on $\mathbb R$, and canonical parent agreement on
+                              $(0,1)$. At both endpoints $\gamma\in\{0,1\}$,
+                              invertible virtual bond scalings
+                              $R_x^{(0)}=\mathrm{diag}(I_{D^0_x},w_x^{-1/2}I_{D^1_x})$
+                              and
+                              $R_x^{(1)}=\mathrm{diag}(w_x^{-1/2}I_{D^0_x},I_{D^1_x})$
+                              intertwine every length-$L\ge 2$ inserted word
+                              and establish literal equality
+                              $\operatorname{range}\Gamma'_{w,L}(\gamma)=\operatorname{range}\Gamma'_L(\gamma)$,
+                              hence $h_w(0)=h(0)$ and $h_w(1)=h(1)$ (where
+                              $h(\gamma)=I-P_{\operatorname{range}\Gamma'_2(\gamma)}$
+                              is the unweighted extended two-site parent
+                              interaction) and verbatim endpoint state and
+                              spectral-gap transfer, which combines with
+                              interior Knabe windows and compactness of $[0,1]$
+                              to yield a uniform periodic gap $\delta>0$ across
+                              all $\gamma\in[0,1]$ and $N\ge 2$. Contracting
+                              $(T_{w,a})^{p,q}=\sqrt{w_q/w_p}(T^{\mathrm{joint}}_a)^{p,q}$
+                              with $s_w(q)$ yields $s_w(p)$, preserving exact
+                              action biorthogonality with unchanged
+                              intertwiners and lifting to boundary
+                              compatibility for both each label $T_{w,a}$ and
+                              the block-sum weighted weak-Hopf representation
+                              $W_w$ (with two-site represented coproduct
+                              $\Phi_{w,2}$ and weak-Hopf averaging map
+                              $\mathcal E_{w,2}$). The two-site unit projection
+                              $Q_{w,2}=\Phi_{w,2}(1)$ is the diagonal
+                              chain-compatibility projector fixing the two-site
+                              ground space, so the ambient-completed weak-Hopf
+                              parent
+                              $\widetilde h_w(\gamma)=\mathcal E_{w,2}(h_w(\gamma))+(I-Q_{w,2})$
+                              recovers $h_w(\gamma)$ verbatim on $[0,1]$ (and
+                              $h(0),h(1)$ at $\gamma=0,1$), commutes on every
+                              periodic ring $N\ge 2$ with both the total
+                              weak-Hopf operator and every individual label
+                              $T_{w,a}$, has the exact periodic block ground
+                              space, and carries a uniform $[0,1]$ spectral
+                              gap; instantiating directly on the
+                              $\mathrm{Rep}(S_3)$ regular module ($D=(1,2,1)$,
+                              $w=(1,2,1)$) discharges the complete gapped
+                              weak-Hopf-symmetric path in an unequal-dimension
+                              regime where no unweighted realization exists.\footnote{Formalized across
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedMixedPathGap}
+                                  (\leanid{MPSTensor.MPOSymmetry.jointPhysInvSqrtWeight},
+                                  \leanid{MPSTensor.MPOSymmetry.weightedJointMixedEndpointBase},
+                                  \leanid{MPSTensor.MPOSymmetry.weightedJointMixedEndpointInterpolation},
+                                  \leanid{MPSTensor.MPOSymmetry.weightedJointMixedEndpointParentInteraction},
+                                  \leanid{MPSTensor.MPOSymmetry.blockInsertedBoundaryMap_weightedJointMixedEndpointBase},
+                                  \leanid{MPSTensor.MPOSymmetry.weightedJointMixedEndpointParentInteraction_zero},
+                                  \leanid{MPSTensor.MPOSymmetry.weightedJointMixedEndpointParentInteraction_one},
+                                  \leanid{MPSTensor.MPOSymmetry.ker_hamiltonian_translationInvariant_weightedJointMixedEndpointParentInteraction},
+                                  \leanid{MPSTensor.MPOSymmetry.exists_uniform_weightedJointMixedEndpointParentInteraction_gap})
+                                  and
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedWeakHopfParent}
+                                  (\leanid{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_weightedJointMixedMPO_action},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation_tensor},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.isBoundaryCompatible_weakHopfRepresentation},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent_eq},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_completedParent_commute_total},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_completedParent_commute_label},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ker_hamiltonian_completedParent},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_completedParent_gap},
+                                  \leanid{MPSTensor.MPOSymmetry.repS3Regular_completedParent_eq_and_endpoints},
+                                  \leanid{MPSTensor.MPOSymmetry.repS3Regular_completedParent_commute_and_groundSpace},
+                                  and
+                                  \leanid{MPSTensor.MPOSymmetry.repS3Regular_completedParent_uniform_gap_and_bns}).}
                     \end{itemize}
           \end{enumerate}
 \end{enumerate}
@@ -888,10 +971,14 @@ Perron--Frobenius weights from gauge-equivalent action $L$-matrices (with
 whitened fusion matching or coboundary-scaled fusion Gram matrices, or literal
 $L_0=L_1$ under isometric action maps) without isometric fusion maps,
 row-unitarity redundancy, periodic-adjoint premises, or raw operator unitarity
-(up to virtual-bond gauge transport), and the sharp non-unitarity and
-adjoint-closure obstructions are now formalized in
-Section~\ref{sec:multiplicity_and_nonunital}. Two genuine obstructed boundaries
-remain beyond them:
+(up to virtual-bond gauge transport), the sharp non-unitarity and
+adjoint-closure obstructions, and the physically weighted joint mixed parent
+path with verbatim unweighted endpoint recovery, uniform $[0,1]$ periodic gap,
+ambient-completed weighted weak-Hopf parent interaction (commuting with both
+the total weak-Hopf operator and every individual label operator), and its
+complete instantiation on the unequal-dimension $\mathrm{Rep}(S_3)$ regular
+module are now formalized in Section~\ref{sec:multiplicity_and_nonunital}. Two
+genuine obstructed boundaries remain beyond them:
 \begin{enumerate}
     \item \emph{Non-scalar endpoint physical Gram matrices.} Deriving
           cross-sector slice adjoints from periodic endpoint adjoint duality

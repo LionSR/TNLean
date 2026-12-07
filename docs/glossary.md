@@ -3722,21 +3722,29 @@ involve no boundary.
   the interior exact-MPS hypothesis altogether remains open (documented in
   `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`).
 
-### `MPSTensor.MPOSymmetry.IsJointChainCompatible` and `JointMixedFusionData`
+### `MPSTensor.MPOSymmetry.IsJointChainCompatible`, `JointMixedFusionData`, and `WeightedJointMixedFusionData`
 
-- **Declarations:** `MPSTensor.MPOSymmetry.IsJointChainCompatible d₀ d₁ D₀ D₁ u : Prop`
-  and `MPSTensor.MPOSymmetry.JointMixedFusionData` (with `.weakHopfRepresentation` and
-  `.completedParent`).
+- **Declarations:** `MPSTensor.MPOSymmetry.IsJointChainCompatible d₀ d₁ D₀ D₁ u : Prop`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData` (with `.weakHopfRepresentation` and
+  `.completedParent`), and `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData`
+  (with `.weakHopfRepresentation` and `.completedParent`).
 - **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization.lean`.
+  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization.lean`,
+  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeighted.lean`, and
+  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedWeakHopfParent.lean`.
 - **Meaning:** `IsJointChainCompatible` holds for a length-`L` physical word on
   `JointMixedPhysical d₀ d₁ D₀ D₁` when consecutive site labels have matching right/left
-  Boolean sector indicators; `JointMixedFusionData` packages multi-block (`s ≥ 1`)
+  Boolean sector indicators; `JointMixedFusionData` and its positively block-weighted
+  counterpart `WeightedJointMixedFusionData` package multi-block (`s ≥ 1`)
   arbitrary-alphabet joint mixed-path fusion data yielding an unblocked unital
-  `WeakHopfRepresentation` and exact `[0, 1]` completed parent Hamiltonian recovery.
+  `WeakHopfRepresentation` and exact `[0, 1]` completed parent Hamiltonian recovery
+  (with verbatim unweighted endpoint parent agreement, total and per-label periodic
+  commutation, exact periodic ground space, and a uniform `[0, 1]` spectral gap).
 - **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#10762`, `#8050`); blueprint
   `def:mpo_joint_mixed_fusion_data`, `thm:mpo_joint_unital_weak_hopf_realization`,
-  and `thm:mpo_joint_completed_parent_recovery`.
+  `thm:mpo_joint_completed_parent_recovery`, `def:mpo_joint_weighted_fusion_data`,
+  `lem:mpo_joint_weighted_mixed_path_gap`, `thm:mpo_joint_weighted_completed_parent`,
+  and `cor:mpo_joint_rep_s3_regular_completed_parent`.
 - **Sanctioned bridges:** `MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrix`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_total`,
@@ -3744,11 +3752,21 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_completedParent`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_completedParent_gap`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_oneSiteIsometry`, and
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one`.
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_oneSiteIsometry`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one`,
+  `MPSTensor.MPOSymmetry.weightedJointMixedEndpointParentInteraction`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent_eq`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_completedParent_commute_total`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_completedParent_commute_label`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ker_hamiltonian_completedParent`,
+  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_completedParent_gap`, and
+  `MPSTensor.MPOSymmetry.repS3Regular_completedParent_uniform_gap_and_bns`.
 - **Caveat:** requires dual-block gauge / unit-channel `actionLMatrix` alignment;
   unrestricted adjoint-closure-free commutation remains open
-  (`docs/paper-gaps/glm23_block_injective_mixed_path.tex`).
+  (`docs/paper-gaps/glm23_block_injective_mixed_path.tex`,
+  `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
 
 ### `MPSTensor.MPOSymmetry.IsJointWordRowIsometry` and `IsJointWordColIsometry`
 

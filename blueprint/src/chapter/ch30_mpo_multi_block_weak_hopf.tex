@@ -80,7 +80,15 @@ transport), while Definition~\ref{def:mpo_endpoint_obstruction_witnesses} and
 Theorem~\ref{thm:mpo_endpoint_nonunitary_and_adjoint_obstructions} establish
 sharp non-unitarity and non-adjoint-closure obstructions alongside a positive
 bond-dimension-one multiplicative-closure theorem without fusion-ring
-hypotheses. This removes the simultaneous one-site spanning, hand-supplied
+hypotheses. Finally, Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap},
+Theorem~\ref{thm:mpo_joint_weighted_completed_parent}, and
+Corollary~\ref{cor:mpo_joint_rep_s3_regular_completed_parent} construct the
+physically weighted joint mixed path, prove verbatim endpoint parent equality
+and a uniform closed-interval periodic spectral gap on $[0,1]$, recover the
+ambient-completed weak-Hopf parent interaction with total and per-label
+periodic symmetry commutation, and instantiate the complete gapped symmetric
+path on the unequal-dimension regular module of $\mathrm{Rep}(S_3)$.
+This removes the simultaneous one-site spanning, hand-supplied
 weighted-reciprocity, isometric-fusion, and virtual-gauge non-unitarity
 restrictions recorded in~\cite{gap:glm23_mixed_weak_hopf_realization} and
 delineates the multi-block weak-Hopf boundary recorded
@@ -1445,6 +1453,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     \leanok
     \discussion{11245}
     \lean{MPSTensor.MPOSymmetry.jointPhysWeight,
+        MPSTensor.MPOSymmetry.jointWeightScale,
         MPSTensor.MPOSymmetry.weightedJointMixedMPO,
         MPSTensor.MPOSymmetry.WeightedDualBlockEndpointGaugeData,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData,
@@ -1522,6 +1531,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weightedMPO_mul_mixedSectorProj,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.mixedSectorProj_mul_weightedMPO,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weightedMPO_unit_blockOp,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.counitWitness_blockOp,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.counitWitness_word_left,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.counitWitness_word_right,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.counitWitness_singleLetter,
@@ -2735,4 +2745,346 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     with $\mu(a,\bar a)=e$ gives $U_{\bar a}=U_a^\dagger$. Injectivity of $U$
     forces $\overline{\bar a}=a$, and conjugating by the $1\times 1$ identity
     gauge establishes periodic adjoint duality.
+\end{proof}
+
+\begin{lemma}[Physically weighted joint mixed path, endpoint parent equality, and uniform gap]
+    \label{lem:mpo_joint_weighted_mixed_path_gap}
+    \leanok
+    \discussion{10762}
+    \lean{MPSTensor.MPOSymmetry.jointPhysInvSqrtWeight,
+        MPSTensor.MPOSymmetry.jointPhysInvSqrtWeight_ne_zero,
+        MPSTensor.MPOSymmetry.jointPhysInvSqrtWeight_one,
+        MPSTensor.MPOSymmetry.weightedJointMixedEndpointBase,
+        MPSTensor.MPOSymmetry.weightedJointMixedEndpointInterpolation,
+        MPSTensor.MPOSymmetry.weightedJointMixedEndpointInterpolation_eq_base_mul,
+        MPSTensor.MPOSymmetry.weightedJointMixedEndpointParentInteraction,
+        MPSTensor.MPOSymmetry.toEuclideanLin_weightedJointMixedEndpointParentInteraction,
+        MPSTensor.MPOSymmetry.posSemidef_weightedJointMixedEndpointParentInteraction,
+        MPSTensor.MPOSymmetry.jointWeightScaleCLM,
+        MPSTensor.MPOSymmetry.jointWeightScaleCLM_apply,
+        MPSTensor.MPOSymmetry.jointWeightScaleCLM_injective,
+        MPSTensor.MPOSymmetry.blockInsertedBoundaryMap_weightedJointMixedEndpointBase,
+        MPSTensor.MPOSymmetry.blockPeriodicMpvMapES_weightedJointMixedEndpointInterpolation,
+        MPSTensor.MPOSymmetry.wordTupleSpanTop_weightedJointMixedEndpointBase,
+        MPSTensor.MPOSymmetry.wordTupleSpanTop_weightedJointMixedEndpointInterpolation,
+        MPSTensor.MPOSymmetry.continuous_weightedJointMixedEndpointInterpolation,
+        MPSTensor.MPOSymmetry.weightedJointMixedEndpoint_blockInsertedBoundaryMap_injective,
+        MPSTensor.MPOSymmetry.finrank_weightedJointMixedEndpoint_extendedBoundarySupport,
+        MPSTensor.MPOSymmetry.continuous_weightedJointMixedEndpointParentInteraction,
+        MPSTensor.MPOSymmetry.weightedJointMixedEndpointParentInteraction_eq_toMatrix'_parentInteraction,
+        MPSTensor.MPOSymmetry.range_blockInsertedBoundaryMap_weightedJointMixedEndpoint_endpoints,
+        MPSTensor.MPOSymmetry.weightedJointMixedEndpointParentInteraction_zero,
+        MPSTensor.MPOSymmetry.weightedJointMixedEndpointParentInteraction_one,
+        MPSTensor.MPOSymmetry.mpv_weightedJointMixedEndpointInterpolation_zero,
+        MPSTensor.MPOSymmetry.mpv_weightedJointMixedEndpointInterpolation_one,
+        MPSTensor.MPOSymmetry.exists_uniform_weightedJointMixedEndpoint_open_endpoints_gap,
+        MPSTensor.MPOSymmetry.exists_uniform_weightedJointMixedEndpoint_periodic_endpoints_gap,
+        MPSTensor.MPOSymmetry.blockPeriodicMpvMapES_weightedJointMixedEndpointInterpolation_injective,
+        MPSTensor.MPOSymmetry.linearIndependent_mpv_weightedJointMixedEndpointInterpolation,
+        MPSTensor.MPOSymmetry.ker_hamiltonian_translationInvariant_weightedJointMixedEndpointParentInteraction,
+        MPSTensor.MPOSymmetry.continuous_weightedJointMixedEndpointParentInteraction_groundSpace_starProjection,
+        MPSTensor.MPOSymmetry.exists_uniform_weightedJointMixedEndpointParentInteraction_gap}
+    \uses{def:mpo_joint_weighted_fusion_data,def:mpo_joint_mixed_family,def:mpo_joint_mixed_support,def:blockwise_product_word_span,def:parent_interaction}
+    Let $(A^0_x)_{x=0}^{s-1}$ and $(A^1_x)_{x=0}^{s-1}$ be simultaneously
+    one-site spanning endpoint families with positive block dimensions
+    $D^0_x,D^1_x>0$, and let $w:\Fin{s}\to(0,\infty)$ be positive block
+    weights with physical weights $w_p>0$ from
+    Definition~\ref{def:mpo_joint_weighted_fusion_data}(1). Recall from
+    Definition~\ref{def:mpo_joint_mixed_family} the unweighted mixed base
+    family $(C_x^p)_{x=0}^{s-1}$, the bond interpolation matrices
+    $W_x(\gamma)=(1-\gamma)\Id_{D^0_x}\oplus\gamma\Id_{D^1_x}$, and the
+    unweighted interpolating family $A_x^p(\gamma)=C_x^p W_x(\gamma)$, and
+    recall from Definition~\ref{def:mpo_joint_mixed_support} the unweighted
+    $L$-site inserted boundary map $\Gamma'_L(\gamma)$ of $(C_x,W_x(\gamma))$
+    and the unweighted continuous extended two-site parent interaction
+    $h(\gamma)=\Id-P_{\operatorname{range}\Gamma'_2(\gamma)}$. Set
+    $s_w(p)=w_p^{-1/2}>0$ ($s_w(p)=1$ on the $00$ and $11$ sectors and
+    $s_w(p)=w_x^{-1/2}$ on the $01_x$ and $10_x$ cross-sectors), and define
+    the physically rescaled base family, interpolating family, continuous
+    extended two-site parent interaction, and $L$-site diagonal scaling
+    operator by
+    \begin{align}
+        C_{w,x}^p                     & =s_w(p)\,C_x^p, \qquad
+        A_{w,x}^p(\gamma) =s_w(p)\,A_x^p(\gamma)=C_{w,x}^p W_x(\gamma),
+        \label{eq:mpo_joint_weighted_path_def}                                                    \\
+        h_w(\gamma)                   & =\Id-P_{\operatorname{range}\Gamma'_{w,2}(\gamma)},
+        \label{eq:mpo_joint_weighted_parent_def}                                                  \\
+        (S_w^{\otimes L}\psi)(\sigma) & =\Bigl(\prod_{t=0}^{L-1} s_w(\sigma_t)\Bigr)\psi(\sigma),
+        \label{eq:mpo_joint_weighted_scale_def}
+    \end{align}
+    where $\Gamma'_{w,L}(\gamma)$ is the $L$-site inserted boundary map of
+    $(C_{w,x},W_x(\gamma))$. For any $s$-block family $F=(F_x)_{x=0}^{s-1}$ on
+    $\mathcal H_{\mathrm{joint}}$ and length $L\ge 0$, write
+    $V^{(L)}(F):\C^s\to\mathcal H_{\mathrm{joint}}^{\otimes L}$,
+    $c\mapsto\sum_{x=0}^{s-1} c_x\ket{V^{(L)}(F_x)}$, for its periodic
+    block-state map; for any two-site interaction $h$ on
+    $\mathcal H_{\mathrm{joint}}^{\otimes 2}$ and ring length $N\ge 2$, write
+    $H_N(h)$ for its $N$-site periodic translation-invariant Hamiltonian. Then:
+    \begin{enumerate}
+        \item (\emph{$S_w^{\otimes L}$ factorization and continuity}) For
+              every $L\ge 0$ and $\gamma\in\R$,
+              $\Gamma'_{w,L}(\gamma)=S_w^{\otimes L}\Gamma'_L(\gamma)$ and
+              $V^{(L)}(A_w(\gamma))=S_w^{\otimes L}V^{(L)}(A(\gamma))$ with
+              $S_w^{\otimes L}$ injective. The family $C_w$ spans
+              simultaneously at one site, $A_w(\gamma)$ spans simultaneously
+              at one site for every $\gamma\in(0,1)$, $\Gamma'_{w,L}(\gamma)$
+              is injective of constant rank $\sum_x(D^0_x+D^1_x)^2$ for every
+              $L>0$ and $\gamma\in\R$, $h_w(\gamma)$ is positive semidefinite
+              and continuous on $\R$, and for every $\gamma\in(0,1)$,
+              $h_w(\gamma)$ equals the canonical two-site parent interaction
+              of $\bigoplus_{x=0}^{s-1} A_{w,x}(\gamma)$.
+        \item (\emph{Verbatim endpoint parent and state equality}) For every
+              $L\ge 2$ and $\gamma\in\{0,1\}$,
+              $\operatorname{range}\Gamma'_{w,L}(\gamma)=\operatorname{range}\Gamma'_L(\gamma)$.
+              In particular,
+              \begin{align}
+                  h_w(0) & =h(0), &
+                  h_w(1) & =h(1),
+                  \label{eq:mpo_joint_weighted_endpoint_eq}
+              \end{align}
+              the periodic states coincide verbatim with the unweighted
+              endpoints $\ket{V^{(N)}(A_{w,x}(\gamma))}=\ket{V^{(N)}(A_x(\gamma))}$
+              for every $N>0$ and $\gamma\in\{0,1\}$, and $h_w(0),h_w(1)$
+              inherit uniform positive open-chain ($N\ge W\ge 3$) and periodic
+              ($N\ge 2$) spectral gaps.
+        \item (\emph{Closed-interval ground space and uniform periodic gap})
+              For every $\gamma\in[0,1]$ and $N\ge 1$, the periodic block
+              states $\{\ket{V^{(N)}(A_{w,x}(\gamma))}\}_{x=0}^{s-1}$ are
+              linearly independent; for every $\gamma\in[0,1]$ and $N\ge 2$,
+              $\ker H_N(h_w(\gamma))=\operatorname{span}\{\ket{V^{(N)}(A_{w,x}(\gamma))}\}$
+              with continuous ground-space projection on $[0,1]$; and there
+              exists $\delta>0$ such that every nonzero eigenvalue of
+              $H_N(h_w(\gamma))$ is at least $\delta$ for all $\gamma\in[0,1]$
+              and all $N\ge 2$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_mixed_path_gap,lem:mpo_joint_open_endpoint_gap,thm:mpo_joint_both_periodic_endpoints,thm:mpo_joint_one_site_span,thm:mpo_joint_mixed_span,thm:mpo_joint_mixed_interior_support,thm:mpo_joint_inserted_injective,thm:mpo_joint_inserted_open_kernel,thm:mpo_joint_periodic_gap,thm:mpo_joint_endpoint_swap_periodic,thm:continuous_injective_range_projector,thm:mpo_mixed_interior,thm:spt_normalized_bond_interpolation,thm:block_sum_local_ground_space,thm:block_ground_space_continuity,thm:block_strict_knabe_window_simultaneous_injectivity,thm:mpo_mixed_open_gap_continuity,thm:parent_hamiltonian_gap_from_open_knabe_block,lem:compact_uniform_pos_nat_bounds}
+    For~(1), scaling each letter $C_x^p$ by the nonzero scalar $s_w(p)$ pulls
+    out $\prod_{t=0}^{L-1} s_w(\sigma_t)$ from both inserted and ordinary word
+    products, giving the $S_w^{\otimes L}$ factorizations and preserving
+    simultaneous one-site spanning of $C_w$ and of $A_w(\gamma)$ on $(0,1)$.
+    Applying Lemmas~\ref{thm:mpo_joint_inserted_injective},
+    \ref{thm:continuous_injective_range_projector},
+    and~\ref{thm:mpo_joint_mixed_interior_support} to $C_w$ yields constant
+    boundary rank, continuity of $\gamma\mapsto h_w(\gamma)$ on $\R$, and
+    agreement with the canonical two-site parent interaction on $(0,1)$.
+
+    For~(2), set $R_x^{(0)}=\mathrm{diag}(\Id_{D^0_x},w_x^{-1/2}\Id_{D^1_x})$
+    at $\gamma=0$ and
+    $R_x^{(1)}=\mathrm{diag}(w_x^{-1/2}\Id_{D^0_x},\Id_{D^1_x})$ at $\gamma=1$.
+    Each $R_x^{(\gamma)}$ is invertible and obeys
+    $R_x^{(\gamma)}W_x(\gamma)=W_x(\gamma)$,
+    $C_{w,x}^p W_x(\gamma)=R_x^{(\gamma)} C_x^p W_x(\gamma)$, and
+    $W_x(\gamma) C_{w,x}^p=W_x(\gamma) C_x^p R_x^{(\gamma)}$ for every letter
+    $p$, because any nonzero entry $(C_x^p)_{i,j}$ has $s_w(p)=1$ when $i,j$
+    lie in the same endpoint summand and $s_w(p)=w_x^{-1/2}$ when they lie in
+    opposite summands, while $W_x(\gamma)$ projects onto one summand. For any
+    word $\sigma=(\sigma_0,\dots,\sigma_{L-1})$ of length $L\ge 2$, write
+    $E_{w,x}(\sigma)=C_{w,x}^{\sigma_0}W_x(\gamma)\cdots W_x(\gamma)C_{w,x}^{\sigma_{L-1}}$
+    and $E_x(\sigma)=C_x^{\sigma_0}W_x(\gamma)\cdots W_x(\gamma)C_x^{\sigma_{L-1}}$
+    for the weighted and unweighted inserted word products. By induction on
+    $L\ge 2$, every inserted word obeys
+    $E_{w,x}(\sigma)=R_x^{(\gamma)} E_x(\sigma) R_x^{(\gamma)}$; trace
+    cyclicity converts this on boundary tuples
+    $(X_x)_{x=0}^{s-1}\in\prod_{x=0}^{s-1}\MN{D^0_x+D^1_x}$ to the bijective
+    boundary transformation $X_x\mapsto R_x^{(\gamma)} X_x R_x^{(\gamma)}$,
+    proving
+    $\operatorname{range}\Gamma'_{w,L}(\gamma)=\operatorname{range}\Gamma'_L(\gamma)$
+    and hence~(\ref{eq:mpo_joint_weighted_endpoint_eq}). At $\gamma=0$ (and
+    symmetrically at $\gamma=1$ via physical sector exchange,
+    Lemma~\ref{thm:mpo_joint_endpoint_swap_periodic}), the unweighted periodic
+    vector vanishes outside the $00$ (respectively $11$) sector, where
+    $s_w\equiv 1$, yielding verbatim equality of periodic vectors; endpoint
+    gaps then follow directly from
+    Lemmas~\ref{lem:mpo_joint_open_endpoint_gap}
+    and~\ref{thm:mpo_joint_both_periodic_endpoints}.
+
+    For~(3), injectivity of $S_w^{\otimes N}$ transports linear independence
+    from Lemma~\ref{lem:mpo_joint_mixed_path_gap}(2). The periodic ground space
+    agrees with $\operatorname{span}\{\ket{V^{(N)}(A_{w,x}(\gamma))}\}$ at
+    $\gamma\in\{0,1\}$ by~(2) and on $(0,1)$ by simultaneous one-site spanning,
+    giving continuous ground-space projection on $[0,1]$ by
+    Lemma~\ref{thm:block_ground_space_continuity}. When $s=0$, $C_w=C$ reduces
+    the gap to Lemma~\ref{lem:mpo_joint_mixed_path_gap}(4); when $s>0$, strict
+    open-chain windows at $\gamma\in\{0,1\}$ (from~(2)) and on $(0,1)$ (from
+    Lemma~\ref{thm:block_strict_knabe_window_simultaneous_injectivity}) combine
+    with open-kernel continuity (Lemma~\ref{thm:mpo_joint_inserted_open_kernel}),
+    the Knabe criterion
+    (Lemma~\ref{thm:parent_hamiltonian_gap_from_open_knabe_block}), endpoint
+    periodic gaps, and compactness of $[0,1]$
+    (Lemma~\ref{lem:compact_uniform_pos_nat_bounds}) to yield a single uniform
+    periodic gap $\delta>0$ for all $\gamma\in[0,1]$ and all $N\ge 2$.
+\end{proof}
+
+\begin{theorem}[Weighted weak-Hopf completed parent recovery, symmetry commutation, and uniform gap]
+    \label{thm:mpo_joint_weighted_completed_parent}
+    \leanok
+    \discussion{10762}
+    \lean{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_weightedJointMixedMPO_action,
+        MPSTensor.MPOSymmetry.isBoundaryCompatible_weightedJointMixedMPO_interpolation,
+        MPSTensor.MPOSymmetry.conjTranspose_mpoWithBoundary_weightedJointMixedMPO_of_gauge,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation_tensor,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.isBoundaryCompatible_weakHopfRepresentation,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation_rep_two_one,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation_rep_two_one_fixes_groundSpace,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent_eq,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent_zero,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent_one,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.continuous_completedParent,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent_posSemidef,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_completedParent_commute_total,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_completedParent_commute_label,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ker_hamiltonian_completedParent,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_completedParent_gap}
+    \uses{def:mpo_joint_weighted_fusion_data,def:mpo_joint_mixed_fusion_data,lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_weighted_mixed_path_gap,def:glm_wha_average,def:mpo_mixed_wha_completion,def:glm_boundary_closedness}
+    Let a weighted multi-block joint fusion datum of
+    Definition~\ref{def:mpo_joint_weighted_fusion_data} be given with positive
+    weights $w:\Fin{s}\to(0,\infty)$, weighted operators $\{T_{w,a}\}_{a=0}^{r-1}$,
+    unblocked weak-Hopf representation $W_w$ with two-site unit projection
+    $Q_{w,2}=\Phi_{w,2}(1)$ and averaging map $\mathcal E_{w,2}$
+    (Definition~\ref{def:glm_wha_average}), and weighted continuous extended
+    two-site parent interaction $h_w(\gamma)$ from
+    Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}. Define the
+    ambient-completed weak-Hopf parent interaction on
+    $\mathcal H_{\mathrm{joint}}^{\otimes 2}$ by
+    \begin{align}
+        \widetilde h_w(\gamma)
+         & =\mathcal E_{w,2}\bigl(h_w(\gamma)\bigr)+(\Id-Q_{w,2}).
+        \label{eq:mpo_joint_weighted_completed_parent_def}
+    \end{align}
+    Then:
+    \begin{enumerate}
+        \item (\emph{Weighted action biorthogonality, boundary compatibility,
+                  and adjoint transport}) For every $a\in\Fin{r}$, $x\in\Fin{s}$,
+              and $\gamma\in\R$, $T_{w,a}$ acts on $A_{w,x}(\gamma)$ by an
+              exact biorthogonal decomposition with the unchanged direct-sum
+              intertwiners. The operator tensor of $W_w$ equals the diagonally
+              weighted block-sum common operator,
+              $(W_w)^{p,q}=\sqrt{w_q/w_p}\,(T^{\mathrm{joint}}_{\bigoplus_a O_{0,a},\bigoplus_a O_{1,a}})^{p,q}$,
+              and both $T_{w,a}$ and $W_w$ are arbitrary-boundary compatible
+              with $\bigoplus_{x=0}^{s-1} A_{w,x}(\gamma)$. In addition, with
+              $G_a=\mathrm{diag}(G_{0,a},c_a G_{1,a})$ and
+              $H_a=\mathrm{diag}(H_{0,a},c_a^{-1}H_{1,a})$ from
+              Lemma~\ref{lem:mpo_joint_weighted_prebialgebra}(3), each weighted
+              dual-endpoint gauge transports $(O^{(N)}_{T_{w,a},X})^\dagger$ to
+              $O^{(N)}_{T_{w,\bar a}, H_a\overline X G_a}$ for every boundary
+              matrix $X$ and every $N\ge 0$.
+        \item (\emph{Two-site unit projection}) $Q_{w,2}$ is the diagonal
+              orthogonal projection onto joint-chain-compatible configurations,
+              $(Q_{w,2})_{\sigma,\tau}=\delta_{\sigma,\tau}\mathbf{1}_{\mathrm{compat}(\sigma)}$,
+              and fixes every vector in the two-site ground space of
+              $\bigoplus_{x=0}^{s-1} A_{w,x}(\gamma)$ for all $\gamma\in\R$.
+        \item (\emph{Exact completed parent recovery and endpoint agreement})
+              For every $\gamma\in[0,1]$,
+              \begin{align}
+                  \widetilde h_w(\gamma) & =h_w(\gamma),
+                  \label{eq:mpo_joint_weighted_completed_parent_eq}
+              \end{align}
+              with verbatim unweighted endpoint recovery
+              $\widetilde h_w(0)=h(0)$ and $\widetilde h_w(1)=h(1)$; the map
+              $\gamma\mapsto\widetilde h_w(\gamma)$ is continuous on $\R$ and
+              positive semidefinite on $[0,1]$.
+        \item (\emph{Periodic symmetry commutation, ground space, and uniform
+                  gap}) For every $\gamma\in[0,1]$ and every ring length
+              $N\ge 2$, the periodic Hamiltonian $\widetilde H_{w,N}(\gamma)$
+              of $\widetilde h_w(\gamma)$ commutes with both the total
+              block-sum weak-Hopf operator $O^{(N)}_{W_w}$ and every individual
+              label operator $O^{(N)}_{T_{w,a}}$ ($a\in\Fin{r}$), has exact
+              kernel
+              $\ker\widetilde H_{w,N}(\gamma)=\operatorname{span}\{\ket{V^{(N)}(A_{w,x}(\gamma))}\}_{x=0}^{s-1}$,
+              and admits a uniform spectral gap $\delta>0$ above ground energy
+              $0$ independent of $\gamma\in[0,1]$ and
+              $N\ge 2$~\cite{gap:glm23_mixed_weak_hopf_realization,gap:glm23_block_injective_mixed_path}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_joint_weighted_fusion_data,lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_weighted_mixed_path_gap,lem:mpo_joint_mixed_mpo,lem:mpo_joint_block_sum_and_spanning,lem:mpo_cap_joint_boundary_compat,lem:mpo_word_counit_prebialgebra,thm:mpo_word_span_weak_hopf_realization,lem:mpo_mixed_endpoint_gauge_adjoint,thm:glm_boundary_physical_adjoint,thm:glm_boundary_similarity,thm:glm_boundary_parent_local,thm:glm_boundary_parent_local_family,thm:glm_boundary_embed_commutation,lem:mpo_mixed_wha_completion,thm:glm_wha_parent_average,thm:glm_wha_integral_normalization}
+    For~(1), contracting $(T_{w,a})^{p,q}=\sqrt{w_q/w_p}\,(T^{\mathrm{joint}}_a)^{p,q}$
+    with $s_w(q)=w_q^{-1/2}$ uses $\sqrt{w_q/w_p}\,w_q^{-1/2}=w_p^{-1/2}=s_w(p)$,
+    factoring $s_w(p)$ out of the unweighted action decomposition
+    (Lemma~\ref{lem:mpo_joint_mixed_mpo}) without altering the intertwiners.
+    Because $\sqrt{w_q/w_p}$ is independent of the label $a$,
+    Theorem~\ref{thm:mpo_word_span_weak_hopf_realization} and
+    Lemma~\ref{lem:mpo_joint_block_sum_and_spanning} identify the tensor of
+    $W_w$ with the diagonally weighted block-sum common operator, so
+    Lemma~\ref{lem:mpo_cap_joint_boundary_compat} lifts both individual and
+    block-sum decompositions to arbitrary-boundary compatibility. Conjugating
+    the physical-adjoint identity of
+    Lemma~\ref{lem:mpo_joint_weighted_prebialgebra}(3) across $N$ sites yields
+    the adjoint boundary transport formula.
+
+    For~(2), evaluating the two-site dual coefficient product at the unit
+    functional via Lemma~\ref{lem:mpo_joint_weighted_prebialgebra}(4) at $L=2$
+    gives $(Q_{w,2})_{\sigma,\tau}=\delta_{\sigma,\tau}\mathbf{1}_{\mathrm{compat}(\sigma)}$;
+    every two-site word of $A_{w,x}(\gamma)$ vanishes when adjacent physical
+    sectors mismatch, so $Q_{w,2}$ fixes the entire two-site ground space.
+
+    For~(3), let $P_\gamma$ denote the orthogonal projection onto the two-site
+    ground space of $\bigoplus_{x=0}^{s-1} A_{w,x}(\gamma)$. On $(0,1)$, we
+    have $h_w(\gamma)=\Id-P_\gamma$ by
+    Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}(1); boundary
+    compatibility of $W_w$ and adjoint closure of its boundary range give
+    commutation of $P_\gamma$ with every pulling-through operator, while
+    $Q_{w,2}P_\gamma=P_\gamma$ from~(2) and integral normalization
+    (Lemma~\ref{thm:glm_wha_integral_normalization}) give
+    $\mathcal E_{w,2}(P_\gamma)=P_\gamma$ and $\mathcal E_{w,2}(\Id)=Q_{w,2}$,
+    so $\widetilde h_w(\gamma)=\Id-P_\gamma=h_w(\gamma)$. Density of $(0,1)$
+    in $[0,1]$ and continuity of $\mathcal E_{w,2}$ and $h_w$ extend
+    (\ref{eq:mpo_joint_weighted_completed_parent_eq}) to $[0,1]$, while
+    (\ref{eq:mpo_joint_weighted_endpoint_eq}) yields
+    $\widetilde h_w(0)=h(0)$ and $\widetilde h_w(1)=h(1)$.
+
+    For~(4), local two-site commutation on $(0,1)$ follows from boundary
+    compatibility and two-site adjoint closure (from $W_w$ for the total
+    operator and from~(1) for each label $a$), extends to $[0,1]$ by
+    continuity, and sums around any ring of length $N\ge 2$. Exact ground
+    space, nonemptiness of the kernel (via linear independence in
+    Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}(3) and existence of a
+    block $x_0$ from the unit action), and the uniform spectral gap follow
+    directly from (\ref{eq:mpo_joint_weighted_completed_parent_eq}) and
+    Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}(3).
+\end{proof}
+
+\begin{corollary}[Complete weighted weak-Hopf parent path on the {$\mathrm{Rep}(S_3)$} regular module]
+    \label{cor:mpo_joint_rep_s3_regular_completed_parent}
+    \leanok
+    \discussion{10762}
+    \lean{MPSTensor.MPOSymmetry.repS3Regular_completedParent_eq_and_endpoints,
+        MPSTensor.MPOSymmetry.repS3Regular_completedParent_commute_and_groundSpace,
+        MPSTensor.MPOSymmetry.repS3Regular_completedParent_uniform_gap_and_bns}
+    \uses{def:mpo_joint_rep_s3_regular_data,def:mpo_mixed_bns_weak_hopf_predicates,def:mpo_joint_mixed_fusion_data,thm:mpo_joint_weighted_completed_parent}
+    On the non-invertible unequal-dimension regular module of
+    $\mathrm{Rep}(S_3)$ ($r=s=3$, $D=(1,2,1)$, $w=(1,2,1)$) of
+    Definition~\ref{def:mpo_joint_rep_s3_regular_data}, where no unweighted
+    multi-block joint fusion datum extends the same base fusion datum:
+    \begin{enumerate}
+        \item All Böhm--Nill--Szlachányi $C^*$-weak-Hopf algebra axioms hold
+              on the weighted realization, and the ambient-completed weak-Hopf
+              parent interaction $\widetilde h_w(\gamma)$ equals $h_w(\gamma)$
+              on $[0,1]$, coincides verbatim with the unweighted endpoint
+              parents at $\gamma=0$ and $\gamma=1$, is continuous on $\R$, and
+              is positive semidefinite on $[0,1]$.
+        \item For every $\gamma\in[0,1]$ and every ring length $N\ge 2$, the
+              periodic Hamiltonian $\widetilde H_{w,N}(\gamma)$ of
+              $\widetilde h_w(\gamma)$ commutes with both the total block-sum
+              weak-Hopf operator and every individual $\mathrm{Rep}(S_3)$ label
+              operator $O^{(N)}_{T_{w,a}}$ ($a\in\Fin{3}$), has exact kernel
+              equal to the periodic weighted block matrix product state ground
+              space, and admits a uniform spectral gap $\delta>0$ above ground
+              energy $0$ independent of $\gamma\in[0,1]$ and
+              $N\ge 2$~\cite{gap:glm23_mixed_weak_hopf_realization,gap:glm23_block_injective_mixed_path}.
+    \end{enumerate}
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_joint_rep_s3_regular_bns,thm:mpo_joint_weighted_completed_parent}
+    Direct instantiation of
+    Theorem~\ref{thm:mpo_joint_weighted_completed_parent} on the weighted
+    $\mathrm{Rep}(S_3)$ regular-module datum of
+    Definition~\ref{def:mpo_joint_rep_s3_regular_data}, combined with
+    Theorem~\ref{thm:mpo_joint_rep_s3_regular_bns}.
 \end{proof}
