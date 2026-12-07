@@ -10,7 +10,7 @@ import QICLean.Kraus.ChoiRankSpan
 import QICLean.Kraus.IrreducibleAction
 import QICLean.Kraus.WordSpan
 import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
-import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
 import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 import TNLean.MPS.Tensor.DirectSum.BlockAssembly
@@ -18,7 +18,7 @@ import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 /-!
 # Multi-three-block faithful root-rank lifting across arbitrary bond dimension
 
-Removes `hUnique3` of `FaithfulBlockRootRank` across arbitrary `D` for arXiv:1708.00029, Thm. 4.1,
+Proves unrestricted `d_j ≤ 3` block-lifting across arbitrary `D` for arXiv:1708.00029, Thm. 4.1,
 lines 715--818: single-block expansion (`d ≤ 3` and `(d - 1, 1)`-compressed `d ≥ 3`),
 unrestricted multi-block lifting (`∀ j, 0 < dim j ≤ 3`), and channel / Thm. 4.1 consequences
 across arbitrary bond dimension `D` (including the sharp `D = 6` `(3, 3)` case).

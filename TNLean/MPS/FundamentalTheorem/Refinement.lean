@@ -11,6 +11,7 @@ Authors: TNLean contributors
 import TNLean.MPS.FundamentalTheorem.Refinement.CyclicResetAlternativeRoot
 import TNLean.MPS.FundamentalTheorem.Refinement.Defs
 import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
+import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockRootObstructions
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.FromInvertibleWordSpan
