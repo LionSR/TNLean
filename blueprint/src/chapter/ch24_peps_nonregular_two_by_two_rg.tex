@@ -103,7 +103,7 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     $\sum_{x\in G}c_x(L_G(x)\otimes I_r)=0$, evaluating the $((g,0),(1,0))$
     matrix entry gives $c_g=0$ for every $g\in G$; hence the matrices
     $\{L_G(x)\otimes I_r\}_{x\in G}$ are linearly independent, so
-    Theorem~\ref{thm:peps_semiregular_group_algebra} implies that
+    Lemma~\ref{thm:peps_semiregular_group_algebra} implies that
     $L_G^{\oplus r}$ is semi-regular.
 \end{proof}
 
@@ -115,7 +115,7 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.not_tensorSelf_equiv_tensorTrivial_of_faithful_not_dvd,
         TNLean.PEPS.not_tensorSelf_equiv_tensorTrivial_minimalSemiRegular_of_not_comm}
     \leanok
-    \uses{def:peps_mult_reg_rep,thm:peps_smallest_semiregular_strict_dimension}
+    \uses{def:peps_mult_reg_rep}
     Let $G$ be a finite group and let $\rho$ be a finite-dimensional complex
     representation of $G$ on $V$ with $n=\dim_{\C} V>0$. For every $m\in\N$,
     letting $\Id_m$ denote the $m$-dimensional trivial representation of $G$ on
@@ -150,10 +150,10 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         \item Consequently, no faithful representation with $|G|\nmid\dim_{\C} V$
               satisfies $\rho\otimes\rho\cong\rho\otimes\Id_m$ for any $m\in\N$.
               In particular, for every non-abelian finite group $G$, there exist
-              unitary irreducible representations $\{D_i\}_{i=1}^K$ of positive
+              unitary irreducible representations $\{D_i\}_{i=0}^{K-1}$ of positive
               dimensions $d_i>0$ whose multiplicity-one direct sum
-              $U_{\min}=\bigoplus_{i=1}^K D_i$ is faithful and semi-regular of
-              dimension $0<\sum_{i=1}^K d_i<|G|$ and fails
+              $U_{\min}=\bigoplus_{i=0}^{K-1} D_i$ is faithful and semi-regular of
+              dimension $0<\sum_{i=0}^{K-1} d_i<|G|$ and fails
               $U_{\min}\otimes U_{\min}\cong U_{\min}\otimes\Id_m$ for every
               $m\in\N$.
     \end{enumerate}
@@ -179,8 +179,8 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     the divisibility obstruction in (3). For non-abelian $G$,
     Lemma~\ref{thm:peps_smallest_semiregular_strict_dimension} provides a
     faithful unitary minimal semi-regular representation
-    $U_{\min}=\bigoplus_{i=1}^K D_i$ with $0<\sum_{i=1}^K d_i<|G|$, so
-    $|G|\nmid\sum_{i=1}^K d_i$ and (3) follows.
+    $U_{\min}=\bigoplus_{i=0}^{K-1} D_i$ with $0<\sum_{i=0}^{K-1} d_i<|G|$, so
+    $|G|\nmid\sum_{i=0}^{K-1} d_i$ and (3) follows.
 \end{proof}
 
 \subsection{Depth-1 ambient unitary two-by-two RG for multiplicity-$r$ regular fixed points}
@@ -371,7 +371,7 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_openRect,
         TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_cylinder}
     \leanok
-    \uses{def:peps_mult_reg_rep,lem:peps_mult_reg_local_unitary,def:peps_mult_reg_open_net,lem:peps_mult_reg_torus_coords,def:peps_open_rect_ambient_unitary,def:peps_cyl_ambient_unitary,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
+    \uses{def:peps_mult_reg_rep,def:peps_mult_reg_open_net,lem:peps_mult_reg_torus_coords,def:peps_open_rect_ambient_unitary,def:peps_cyl_ambient_unitary,def:peps_torus_labelled_network_plaquette}
     Let $G$ be a finite group, $r\ge1$, $A$ a four-leg $L_G^{\oplus r}$-isometric
     tensor on a finite physical space $P$, and $w,h\ge1$. There exist $c>0$, a
     surplus embedding $\iota:(G\times\{0,\dots,r-1\})^4\hookrightarrow P^3$,
@@ -461,7 +461,7 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.torusBondLiftMatrix,
         TNLean.PEPS.torusBondLiftMatrix_closure_transport}
     \leanok
-    \uses{def:peps_theta_weighted_averaging_site,def:peps_torus_g_closure,thm:peps_semiregular_matrix_blocks,thm:peps_semiregular_block_fourier,thm:peps_semiregular_graph_bond_transport,lem:peps_physical_coherent_transport}
+    \uses{def:peps_theta_weighted_averaging_site,def:peps_torus_g_closure}
     Let $G$ be a finite group, $U:G\to\mathrm{U}(X)$ a finite-dimensional
     unitary semi-regular representation, and $w,h\ge1$. Regrouping the
     physical half-legs of the $w\times h$ torus by oriented bonds
@@ -641,9 +641,9 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     \leanok
     \uses{thm:peps_virtual_rg_character_rigidity,thm:peps_semireg_two_by_two_rg}
     For every non-abelian finite group $G$, there exist unitary irreducible
-    representations $\{D_i\}_{i=1}^K$ of positive dimensions $d_i>0$ whose
-    multiplicity-one direct sum $U_{\min}=\bigoplus_{i=1}^K D_i$ has dimension
-    $0<\sum_{i=1}^K d_i<|G|$, is faithful and semi-regular, fails
+    representations $\{D_i\}_{i=0}^{K-1}$ of positive dimensions $d_i>0$ whose
+    multiplicity-one direct sum $U_{\min}=\bigoplus_{i=0}^{K-1} D_i$ has dimension
+    $0<\sum_{i=0}^{K-1} d_i<|G|$, is faithful and semi-regular, fails
     $U_{\min}\otimes U_{\min}\cong U_{\min}\otimes\Id_m$ for every $m\in\N$,
     and yet its $\Theta$-weighted PEPS admits, for every $w,h\ge1$, the exact
     three-layer constant-depth local two-by-two renormalization contraction
