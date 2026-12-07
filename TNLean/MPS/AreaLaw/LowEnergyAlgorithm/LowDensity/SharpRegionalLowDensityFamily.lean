@@ -60,6 +60,21 @@ explicit. Boundary and short regions require the subsequent interval argument; s
 
 open Matrix
 
+private theorem replace_tail10 {P₁ P₂ P₃ P₄ P₅ P₆ P₇ P₈ P₉ P₁₀ R₁ R₂ : Prop}
+    (h : P₁ ∧ P₂ ∧ P₃ ∧ P₄ ∧ P₅ ∧ P₆ ∧ P₇ ∧ P₈ ∧ P₉ ∧ P₁₀ ∧ R₁)
+    (hr : P₈ → P₉ → P₁₀ → R₁ → R₂) :
+    P₁ ∧ P₂ ∧ P₃ ∧ P₄ ∧ P₅ ∧ P₆ ∧ P₇ ∧ P₈ ∧ P₉ ∧ P₁₀ ∧ R₂ :=
+  let ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, r1⟩ := h
+  ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, hr h8 h9 h10 r1⟩
+
+private theorem insert_two_before_tail10 {P₁ P₂ P₃ P₄ P₅ P₆ P₇ P₈ P₉ P₁₀ Q₁ Q₂ R : Prop}
+    (h : P₁ ∧ P₂ ∧ P₃ ∧ P₄ ∧ P₅ ∧ P₆ ∧ P₇ ∧ P₈ ∧ P₉ ∧ P₁₀ ∧ R)
+    (hq : P₄ → P₅ → P₆ → P₇ → Q₁ ∧ Q₂) :
+    P₁ ∧ P₂ ∧ P₃ ∧ P₄ ∧ P₅ ∧ P₆ ∧ P₇ ∧ P₈ ∧ P₉ ∧ P₁₀ ∧ Q₁ ∧ Q₂ ∧ R :=
+  let ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, r⟩ := h
+  let ⟨q1, q2⟩ := hq h4 h5 h6 h7
+  ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, q1, q2, r⟩
+
 
 /-- Normalize the difference of the two cutoffs before specializing the
 operator to its physical clipping formula. This is the nested Chebyshev
@@ -99,12 +114,10 @@ theorem exists_nested_polynomial_with_recorded_gap
           Module.finrank ℂ grow ≤ N * Module.finrank ℂ S ∧
             Submodule.IsViable (F := EuclideanSpace ℂ e) (Delta / (1 - delta) ^ 2)
               grow (lower.map Tm.toLinearEquiv.toLinearMap) := by
-  intro lower higher Delta
-  have hresult := Matrix.exists_chebyshev_nested_viability_of_polynomial_family
+  subst hgap
+  exact Matrix.exists_chebyshev_nested_viability_of_polynomial_family
     (degree := degree) B hB hB.eigenvectorBasis hB.eigenvalues
     hB.toEuclideanCLM_eigenvectorBasis W Tm hdecomp eta0 eta1 upper hsep hend hnorm
-  rw [hgap] at hresult
-  exact hresult
 
 /-- The actual regional polynomial construction under explicit numerical
 comparison and filter budgets. This auxiliary constructs every physical and
@@ -159,7 +172,8 @@ theorem exists_sharp_regional_family_of_scalar_budgets
         let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
           (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
           (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-        ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ), N ≤ D ^ 2 ∧
+        ∃ (N : ℕ) (W : Fin N → Matrix (ManyBody.RegionConfig beta J)
+            (ManyBody.RegionConfig beta J) ℂ), N ≤ D ^ 2 ∧
           ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
           (E0 + eta - 2 * w)
@@ -174,40 +188,40 @@ theorem exists_sharp_regional_family_of_scalar_budgets
           (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta - 3 * w)) ∧
         Delta ≤ epsilon / 8 ∧
           ∃ p : Polynomial ℝ, p.natDegree = ell ^ 2 ∧ p.eval (E0 + eta - 2 * w) = 1 ∧
-            ∃ M : Fin N → Matrix ({v // v ∉ J} → Fin q) ({v // v ∉ J} → Fin q) ℂ,
+            ∃ M : Fin N → Matrix (ManyBody.ComplConfig beta J)
+                (ManyBody.ComplConfig beta J) ℂ,
               Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
                   Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
                     (Polynomial.aeval (B t e K) (p.map (algebraMap ℝ ℂ))) ∘L
                   Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
                 ∑ j, TensorProduct.mapL
-                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W j))
-                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := {v // v ∉ J} → Fin q) (M j)) ∧
-              ∀ (S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q))) (delta : ℝ),
-                Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) delta S
+                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.RegionConfig beta J) (W j))
+                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.ComplConfig beta J) (M j)) ∧
+              ∀ (S : Submodule ℂ (EuclideanSpace ℂ (ManyBody.RegionConfig beta J))) (delta : ℝ),
+                Submodule.IsViable (F := EuclideanSpace ℂ (ManyBody.ComplConfig beta J)) delta S
                   (higher.map Tm.toLinearEquiv.toLinearMap) → delta < 1 →
                 let grow := ⨆ j : Fin N, S.map
-                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W j)).toLinearMap
+                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.RegionConfig beta J)
+                    (W j)).toLinearMap
                 Module.finrank ℂ grow ≤ N * Module.finrank ℂ S ∧
-                  Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q))
+                  Submodule.IsViable (F := EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
                     (Delta / (1 - delta) ^ 2) grow (lower.map Tm.toLinearEquiv.toLinearMap) := by
-  classical
   intro L q m a b hq hqm D nu hab hbL Jtarget hcollar Φ h0 h1 k A Cross Y K B
-  obtain ⟨e, E0, x, z, hO, hC, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
-    hE0, hE04, hnorm, htargets⟩ :=
+  have htargetData :=
     exists_five_region_independent_low_energy_targets_of_residual_budget_at_error
       L q a b ell t etaLD w nu ht0 hw (by dsimp only [nu]; positivity)
       ht hxi1 hsmall hq hell hab hbL Φ h0 h1
-  change (B t e ∅).IsHermitian at hO
-  change (B t e K).IsHermitian at hC
-  change ‖B t e K‖ ≤ 3 * t + 4 * (ell : ℝ) at hnorm
-  refine ⟨e, E0, x, z, hO, hC, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
-    hE0, hE04, hnorm, ?_⟩
+  refine htargetData.elim fun e hd ↦ hd.elim fun E0 hd ↦ hd.elim fun x hd ↦
+    hd.elim fun z hd ↦ hd.elim fun hO hd ↦ hd.elim fun hC hd ↦
+      ⟨e, E0, x, z, hO, hC, replace_tail10 hd fun hE0 hE04 hnorm htargets ↦ ?_⟩
   intro J beta tau U Phi Tm
   have hdegree : 1 ≤ ell ^ 2 := hell.trans (Nat.le_self_pow (by decide) ell)
-  have :=
+  have hfam :=
     exists_actual_regional_clipped_polynomial_family_fin
       L q a b ell (ell ^ 2) hell hq hdegree hab hbL Φ e t J
-  obtain ⟨N, W, hNraw, hdecomp⟩ := this
+  refine hfam.elim fun N hd ↦ hd.elim fun W hd ↦ ?_
+  have hNraw := hd.1
+  have hdecomp := hd.2
   have hN : N ≤ D ^ 2 := by
     apply hNraw.trans
     simpa only [Nat.mul_add] using
@@ -218,8 +232,10 @@ theorem exists_sharp_regional_family_of_scalar_budgets
         hq hqm hell hcollar le_rfl
   refine ⟨N, W, hN, ?_⟩
   intro eta hbuffer hetaLD lower higher Delta
-  have := htargets eta hbuffer hetaLD
-  obtain ⟨hnest, hupperClose, hlowerClose⟩ := this
+  have htargetsEta := htargets eta hbuffer hetaLD
+  have hnest := htargetsEta.1
+  have hupperClose := htargetsEta.2.1
+  have hlowerClose := htargetsEta.2.2
   have hupper : E0 + eta - w ≤ 3 * t + 4 * (ell : ℝ) := by
     linarith only [hE04, ht, hetaLD, hw, ht0,
       (Nat.cast_nonneg ell : (0 : ℝ) ≤ ell)]
@@ -228,11 +244,14 @@ theorem exists_sharp_regional_family_of_scalar_budgets
   have hRup : (3 * t + 4 * (ell : ℝ)) - (E0 + eta - 2 * w) ≤
       3 * t + 4 * (ell : ℝ) := by linarith only [hE0, hbuffer, hw]
   have hpolynomial := exists_nested_polynomial_with_recorded_gap
+    (m := ManyBody.RegionConfig beta J) (e := ManyBody.ComplConfig beta J)
     (degree := ell ^ 2) (B t e K) hC W Tm
-    (fun Q hQ ↦ (hdecomp Q hQ).imp fun M hM ↦ by
-      -- The two tensor coordinates agree after reducible unfolding only.
-      have hconj := hM.2
-      with_reducible exact hconj)
+    (fun Q hQ ↦ (hdecomp Q hQ).imp fun M hM ↦
+      Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
+        (Z := Fin L → Fin q)
+        (X := ManyBody.ComplConfig beta J)
+        (Y := ManyBody.RegionConfig beta J) (ι := Fin N)
+        tau M W (Polynomial.aeval (B t e K) Q) hM.1)
     (E0 + eta - 2 * w) (E0 + eta - w) (3 * t + 4 * (ell : ℝ)) w
     (by ring) (by linarith only [hw]) hupper hnorm
   refine ⟨hnest, hupperClose, hlowerClose, ?_, hpolynomial⟩
@@ -317,7 +336,8 @@ theorem exists_fixed_bandwidth_sharp_regional_low_energy_family
         let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
           (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
           (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-        ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ), N ≤ D ^ 2 ∧
+        ∃ (N : ℕ) (W : Fin N → Matrix (ManyBody.RegionConfig beta J)
+            (ManyBody.RegionConfig beta J) ℂ), N ≤ D ^ 2 ∧
           ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
           (E0 + eta - 2 * w)
@@ -332,36 +352,38 @@ theorem exists_fixed_bandwidth_sharp_regional_low_energy_family
           (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta - 3 * w)) ∧
         Delta ≤ epsilon / 8 ∧
           ∃ p : Polynomial ℝ, p.natDegree = ell ^ 2 ∧ p.eval (E0 + eta - 2 * w) = 1 ∧
-            ∃ M : Fin N → Matrix ({v // v ∉ J} → Fin q) ({v // v ∉ J} → Fin q) ℂ,
+            ∃ M : Fin N → Matrix (ManyBody.ComplConfig beta J)
+                (ManyBody.ComplConfig beta J) ℂ,
               Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
                   Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
                     (Polynomial.aeval (B t e K) (p.map (algebraMap ℝ ℂ))) ∘L
                   Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
                 ∑ j, TensorProduct.mapL
-                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W j))
-                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := {v // v ∉ J} → Fin q) (M j)) ∧
-              ∀ (S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q))) (delta : ℝ),
-                Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) delta S
+                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.RegionConfig beta J) (W j))
+                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.ComplConfig beta J) (M j)) ∧
+              ∀ (S : Submodule ℂ (EuclideanSpace ℂ (ManyBody.RegionConfig beta J))) (delta : ℝ),
+                Submodule.IsViable (F := EuclideanSpace ℂ (ManyBody.ComplConfig beta J)) delta S
                   (higher.map Tm.toLinearEquiv.toLinearMap) → delta < 1 →
                 let grow := ⨆ j : Fin N, S.map
-                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W j)).toLinearMap
+                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.RegionConfig beta J)
+                    (W j)).toLinearMap
                 Module.finrank ℂ grow ≤ N * Module.finrank ℂ S ∧
-                  Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q))
+                  Submodule.IsViable (F := EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
                     (Delta / (1 - delta) ^ 2) grow (lower.map Tm.toLinearEquiv.toLinearMap) := by
-  classical
-  have := Real.exists_sharp_low_density_scalar_parameters etaLD hLD
-  refine this.elim fun C hspec ↦ hspec.elim fun hC hspec ↦ ?_
-  have hscalar := hspec
-  refine ⟨C, hC, ?_⟩
+  have htop := Real.exists_sharp_low_density_scalar_parameters etaLD hLD
+  refine htop.elim fun C hspec ↦ ⟨C, hspec.1, ?_⟩
   intro w epsilon hw hepsilon hepsilon1 g u t
   have hg : 0 < g := lt_min hw zero_lt_one
   have hg1 : g ≤ 1 := min_le_right _ _
   have hgw : g ≤ w := min_le_left _ _
-  have :=
-    hscalar g epsilon hg hg1 hepsilon hepsilon1
-  refine this.elim fun ell hspec ↦ hspec.elim fun hell hspec ↦ hspec.elim fun hbound hspec ↦
-    hspec.elim fun ht hspec ↦ hspec.elim fun hxi1 hspec ↦ hspec.elim fun hsmallg hspec ↦ ?_
-  have hfilter := hspec
+  have hsc := hspec.2 g epsilon hg hg1 hepsilon hepsilon1
+  refine hsc.elim fun ell hs ↦ ?_
+  have hell := hs.1
+  have hbound := hs.2.1
+  have ht := hs.2.2.1
+  have hxi1 := hs.2.2.2.1
+  have hsmallg := hs.2.2.2.2.1
+  have hfilter := hs.2.2.2.2.2
   have hsmall : 2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) *
       Real.exp (-(t - etaLD) / 8)) ≤ (epsilon / 100) * w ^ 2 :=
     hsmallg.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hg.le hgw 2)
@@ -375,20 +397,11 @@ theorem exists_fixed_bandwidth_sharp_regional_low_energy_family
     exists_sharp_regional_family_of_scalar_budgets ell t etaLD w epsilon g
       hell hw hepsilon hgw ht0 ht hxi1 hsmall hfilter
       L q m a b hq hqm hab hbL Jtarget hcollar Φ h0 h1
-  refine hspec.elim fun e hspec ↦ hspec.elim fun E0 hspec ↦ hspec.elim fun x hspec ↦
-    hspec.elim fun z hspec ↦ hspec.elim fun hO hspec ↦ hspec.elim fun hC hspec ↦
-    hspec.elim fun hxunit hspec ↦ hspec.elim fun hx hspec ↦ hspec.elim fun hlo hspec ↦
-    hspec.elim fun hcenter hspec ↦ hspec.elim fun hzunit hspec ↦ hspec.elim fun hz hspec ↦
-    hspec.elim fun hE0low hspec ↦ hspec.elim fun hE0 hspec ↦ hspec.elim fun hE04 hspec ↦
-    hspec.elim fun hnorm hspec ↦ ?_
-  have hfamilies := hspec
-  have :=
-    hRaw.spectralSpanLE_centered_ground_of_eq hO (∑ j, e j) E0 z
-      hcenter hzunit hz hE0low
-  refine this.elim fun hminimum hspec ↦ ?_
-  have hidentity := hspec
-  exact ⟨e, E0, x, z, hO, hC, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
-    hE0, hE04, hnorm, hminimum, hidentity, hfamilies⟩
+  exact hspec.elim fun e hd ↦ hd.elim fun E0 hd ↦ hd.elim fun x hd ↦
+    hd.elim fun z hd ↦ hd.elim fun hO hd ↦ hd.elim fun hC hd ↦
+      ⟨e, E0, x, z, hO, hC, insert_two_before_tail10 hd fun hcenter hzunit hz hE0low ↦
+        hRaw.spectralSpanLE_centered_ground_of_eq hO (∑ j, e j) E0 z
+          hcenter hzunit hz hE0low⟩
 
 end SharpRegionalLowDensityFamily
 

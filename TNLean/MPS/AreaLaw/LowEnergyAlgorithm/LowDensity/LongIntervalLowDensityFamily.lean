@@ -66,8 +66,32 @@ namespace TNLean.MPS.AreaLaw
 
 open Matrix
 
-set_option maxHeartbeats 800000 in
--- The actual regional tensor decompositions have dependent finite configuration types.
+private theorem with_tail10_ground {P₁ P₂ P₃ P₄ P₅ P₆ P₇ P₈ P₉ P₁₀ R Q : Prop}
+    (h : P₁ ∧ P₂ ∧ P₃ ∧ P₄ ∧ P₅ ∧ P₆ ∧ P₇ ∧ P₈ ∧ P₉ ∧ P₁₀ ∧ R)
+    (k : P₄ → P₅ → P₆ → P₇ → R → Q) : Q :=
+  let ⟨_, _, _, h4, h5, h6, h7, _, _, _, hr⟩ := h
+  k h4 h5 h6 h7 hr
+
+private theorem with_tail4 {P₁ P₂ P₃ P₄ R Q : Prop}
+    (h : P₁ ∧ P₂ ∧ P₃ ∧ P₄ ∧ R) (k : P₁ → P₂ → P₃ → P₄ → R → Q) : Q :=
+  let ⟨h1, h2, h3, h4, hr⟩ := h
+  k h1 h2 h3 h4 hr
+
+private theorem replace_tail5 {P₁ P₂ P₃ P₄ P₅ R₁ R₂ : Prop}
+    (h : P₁ ∧ P₂ ∧ P₃ ∧ P₄ ∧ P₅ ∧ R₁) (k : R₁ → R₂) :
+    P₁ ∧ P₂ ∧ P₃ ∧ P₄ ∧ P₅ ∧ R₂ :=
+  let ⟨h1, h2, h3, h4, h5, hr⟩ := h
+  ⟨h1, h2, h3, h4, h5, k hr⟩
+
+private theorem with_tail5_ref {P₁ P₂ P₃ P₄ P₅ R Q : Prop}
+    (h : P₁ ∧ P₂ ∧ P₃ ∧ P₄ ∧ P₅ ∧ R) (k : P₂ → P₃ → P₅ → R → Q) : Q :=
+  let ⟨_, h2, h3, _, h5, hr⟩ := h
+  k h2 h3 h5 hr
+
+private theorem cast_dyadic_zero {m : ℕ} {P : ℕ → ℝ → Prop}
+    (h : P (m * 2 ^ 0) ((1 / 200 : ℝ) / 2 ^ (4 * 0))) : P m (1 / 200) := by
+  simpa only [Nat.pow_zero, Nat.mul_one, Nat.mul_zero, pow_zero, div_one] using h
+
 /-- A fixed-bandwidth low-energy family on every sufficiently long prescribed
 interval, including intervals touching the chain boundary. The inward cuts
 and collar cardinality are constructed, and the same actual global clipped
@@ -107,8 +131,8 @@ theorem exists_fixed_bandwidth_long_interval_dyadic_low_energy_word_family
       let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
         (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
         (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-      let EM := EuclideanSpace ℂ (J → Fin q)
-      let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
+      let EM := EuclideanSpace ℂ (ManyBody.RegionConfig beta J)
+      let EE := EuclideanSpace ℂ (ManyBody.ComplConfig beta J)
       ∃ (N : ℕ) (F : Fin N → EM →L[ℂ] EM), N ≤ D ^ 2 ∧
         ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
@@ -128,37 +152,40 @@ theorem exists_fixed_bandwidth_long_interval_dyadic_low_energy_word_family
             Module.finrank ℂ grow ≤ N ^ a * Module.finrank ℂ S ∧
               Submodule.IsViable (F := EE) (Delta ^ a / (1 - delta) ^ 2)
                 grow (Tlo.map Tm.toLinearEquiv.toLinearMap):= by
-  classical
-  obtain ⟨C, hC, hCeta, hregional⟩ :=
-    exists_fixed_bandwidth_regional_dyadic_low_energy_word_family etaLD hLD
-  refine ⟨C, hC, hCeta, ?_⟩
+  refine (exists_fixed_bandwidth_regional_dyadic_low_energy_word_family etaLD hLD).elim
+    fun C hCs ↦ ⟨C, hCs.1, hCs.2.1, ?_⟩
+  have hregional := hCs.2.2
   intro L q m p r i w hq hqm hpr hrL hw mi g u ell D nu Φ h0 h1 config H hRaw
   let : Nonempty (Fin L → Fin q) := config
-  obtain ⟨hell, hlogD, _⟩ := hregional L q m 0 0 i w hq hqm hw
-  refine ⟨hell, hlogD, ?_⟩
+  have hreg0 := hregional L q m 0 0 i w hq hqm hw
+  have hell := hreg0.1
+  refine ⟨hell, hreg0.2.1, ?_⟩
   intro hlong J beta tau U Phi Tm EM EE
   have hell1 : 1 ≤ ell := (by decide : 1 ≤ 21).trans hell
   let a := max p ell - ell
   let b := min r (L - ell) - ell - 1
-  obtain ⟨_ha, _hb, hab, hbL, _hpp, _hpq, _hqq, _hlen,
-    _hleft, _hright, _htotal, hsub, hcollar⟩ :=
-    inward_effective_cuts L ell p r hell1 hpr hrL hlong
+  have hcuts := inward_effective_cuts L ell p r hell1 hpr hrL hlong
+  have hab := hcuts.2.2.1
+  have hbL := hcuts.2.2.2.1
+  have hsub := hcuts.2.2.2.2.2.2.2.2.2.2.2.1
+  have hcollar := hcuts.2.2.2.2.2.2.2.2.2.2.2.2
   have hcost :
       (interval L (a + ell) (b + ell + 1) \ J).card +
         (J \ interval L (a + ell) (b + ell + 1)).card ≤ 2 * ell := by
     have hsub' : interval L (a + ell) (b + ell + 1) ⊆ J := hsub
     rw [Finset.sdiff_eq_empty_iff_subset.mpr hsub', Finset.card_empty, zero_add]
     exact hcollar
-  obtain ⟨_, _, hphysical⟩ := hregional L q m a b i w hq hqm hw
-  obtain ⟨e, E0, _x, z, hO, hClip, _hxunit, _hx, _hlo, hcenter, hzunit, hz, hE0low,
-    _hE0, _hE04, _hnorm, hfamilies⟩ := hphysical hab hbL J hcost Φ h0 h1
-  obtain ⟨_hminimum, hidentity⟩ :=
-    hRaw.spectralSpanLE_centered_ground_of_eq hO (∑ j, e j) E0 z
-      hcenter hzunit hz hE0low
-  obtain ⟨N, W, hN, hfilters⟩ := hfamilies
-  let F : Fin N → EM →L[ℂ] EM := fun i ↦
-    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W i)
-  refine ⟨N, F, hN, ?_⟩
+  have hphys := (hregional L q m a b i w hq hqm hw).2.2 hab hbL J hcost Φ h0 h1
+  refine hphys.elim fun e hd ↦ hd.elim fun E0 hd ↦ hd.elim fun _x hd ↦
+    hd.elim fun z hd ↦ hd.elim fun hO hd ↦ hd.elim fun hClip hd ↦
+      with_tail10_ground hd fun hcenter hzunit hz hE0low hfamilies ↦ ?_
+  have hidentity :=
+    (hRaw.spectralSpanLE_centered_ground_of_eq hO (∑ j, e j) E0 z
+      hcenter hzunit hz hE0low).2
+  refine hfamilies.elim fun N hd ↦ hd.elim fun W hd ↦ ?_
+  let F : Fin N → EM →L[ℂ] EM := fun j ↦
+    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.RegionConfig beta J) (W j)
+  refine ⟨N, F, hd.1, ?_⟩
   intro eta hbuffer hetaLD
   let lower := Submodule.spectralSpanLE hClip.eigenvectorBasis hClip.eigenvalues
     (E0 + eta - 2 * w)
@@ -166,18 +193,21 @@ theorem exists_fixed_bandwidth_long_interval_dyadic_low_energy_word_family
     (E0 + eta - w)
   let Delta := (2 * Real.exp (-2 * ((ell ^ 2 : ℕ) : ℝ) *
     Real.sqrt (w / (7 * (ell : ℝ) - (E0 + eta - 2 * w))))) ^ 2
-  obtain ⟨hnest, hupper, hlower, htrade, _poly, _hdegree, _hp0, _M, _hM, himprove⟩ :=
-    hfilters eta hbuffer hetaLD
   have hidentityLower :
       Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta - 3 * w) =
         Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
-          (minEigenvalue hRaw + eta - 3 * w) := by
-    simpa only [add_sub_assoc] using hidentity (eta - 3 * w)
-  refine ⟨lower, higher, Delta, hnest, ?_, ?_, by dsimp only [Delta]; positivity, htrade, ?_⟩
-  · simpa only [hidentity eta] using hupper
-  · simpa only [hidentityLower] using hlower
-  · intro a S delta hS hdelta
-    exact himprove a S delta hS hdelta
+          (minEigenvalue hRaw + eta - 3 * w) :=
+    (congrArg (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues)
+      (add_sub_assoc E0 eta (3 * w))).trans
+      ((hidentity (eta - 3 * w)).trans
+        (congrArg (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues)
+          (add_sub_assoc (minEigenvalue hRaw) eta (3 * w)).symm))
+  exact with_tail4 (hd.2 eta hbuffer hetaLD) fun hnest hupper hlower htrade hpoly ↦
+    hpoly.elim fun _poly hp ↦ hp.2.2.elim fun _M hM ↦
+      ⟨lower, higher, Delta, hnest,
+        Eq.mp (congrArg (fun T ↦ Submodule.IsCloseTo nu T higher) (hidentity eta)) hupper,
+        Eq.mp (congrArg (Submodule.IsCloseTo nu lower) hidentityLower) hlower,
+        by dsimp only [Delta]; positivity, htrade, hM.2⟩
 
 /-- A fixed-bandwidth low-energy family on every sufficiently long prescribed
 interval, including intervals touching the chain boundary. The inward cuts
@@ -214,8 +244,8 @@ theorem exists_fixed_bandwidth_long_interval_dyadic_low_energy_family
       let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
         (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
         (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-      let EM := EuclideanSpace ℂ (J → Fin q)
-      let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
+      let EM := EuclideanSpace ℂ (ManyBody.RegionConfig beta J)
+      let EE := EuclideanSpace ℂ (ManyBody.ComplConfig beta J)
       ∃ A : Fin (D ^ 2) → EM →L[ℂ] EM,
         ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
@@ -234,30 +264,27 @@ theorem exists_fixed_bandwidth_long_interval_dyadic_low_energy_family
             Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
               Submodule.IsViable (F := EE) (Delta / (1 - delta) ^ 2)
                 grow (Tlo.map Tm.toLinearEquiv.toLinearMap) := by
-  classical
-  obtain ⟨C, hC, hCeta, hword⟩ :=
-    exists_fixed_bandwidth_long_interval_dyadic_low_energy_word_family etaLD hLD
-  refine ⟨C, hC, hCeta, ?_⟩
+  refine (exists_fixed_bandwidth_long_interval_dyadic_low_energy_word_family etaLD hLD).elim
+    fun C hCs ↦ ⟨C, hCs.1, hCs.2.1, ?_⟩
   intro L q m p r i w hq hqm hpr hrL hw mi g u ell D nu Φ h0 h1 config H hRaw
   let : Nonempty (Fin L → Fin q) := config
-  obtain ⟨hell, hlogD, hrest⟩ := hword L q m p r i w hq hqm hpr hrL hw Φ h0 h1
-  refine ⟨hell, hlogD, ?_⟩
+  have hwd := hCs.2.2 L q m p r i w hq hqm hpr hrL hw Φ h0 h1
+  refine ⟨hwd.1, hwd.2.1, ?_⟩
   intro hlong J beta tau U Phi Tm EM EE
-  obtain ⟨N, F, hN, hfamily⟩ := hrest hlong
-  have hcard : Fintype.card (Fin N) ≤ D ^ 2 := by simpa only [Fintype.card_fin] using hN
-  obtain ⟨_f, A, _hA, _hzero, hspan⟩ :=
-    Submodule.exists_clm_family_extension_of_card_le hcard F
+  refine (hwd.2.2 hlong).elim fun N hd ↦ hd.elim fun F hd ↦ ?_
+  have hcard : Fintype.card (Fin N) ≤ D ^ 2 := by simpa only [Fintype.card_fin] using hd.1
+  refine (Submodule.exists_clm_family_extension_of_card_le hcard F).elim fun _f hfe ↦
+    hfe.elim fun A hA ↦ ?_
+  have hspan := hA.2.2
   refine ⟨A, fun eta hbuffer hetaLD ↦ ?_⟩
-  obtain ⟨Tlo, Thi, Delta, hnest, hupper, hlower, hDelta, htrade, hwords⟩ :=
-    hfamily eta hbuffer hetaLD
-  refine ⟨Tlo, Thi, Delta, hnest, hupper, hlower, hDelta, htrade, fun S delta hS hdelta ↦ ?_⟩
-  obtain ⟨_hdim, hviable⟩ := hwords 1 S delta hS hdelta
+  refine (hd.2 eta hbuffer hetaLD).elim fun Tlo ht ↦ ht.elim fun Thi ht ↦
+    ht.elim fun Delta ht ↦
+      ⟨Tlo, Thi, Delta, replace_tail5 ht fun hwords S delta hS hdelta ↦ ?_⟩
+  have hviable := (hwords 1 S delta hS hdelta).2
   rw [Submodule.iSup_map_ofFn_prod_fin_one F S, pow_one] at hviable
-  refine ⟨?_, ?_⟩
-  · simpa only [Fintype.card_fin] using
-      Submodule.finrank_iSup_map_le_card_mul S (fun i ↦ (A i).toLinearMap)
-  · rw [hspan S]
-    exact hviable
+  refine ⟨?_, (hspan S).symm ▸ hviable⟩
+  simpa only [Fintype.card_fin] using
+    Submodule.finrank_iSup_map_le_card_mul S (fun i ↦ (A i).toLinearMap)
 
 end TNLean.MPS.AreaLaw
 
@@ -273,8 +300,6 @@ namespace TNLean.MPS.AreaLaw
 
 open Matrix
 
-set_option maxHeartbeats 800000 in
--- The actual regional tensor decompositions have dependent finite configuration types.
 /-- A fixed-bandwidth low-energy family on every sufficiently long prescribed
 interval, including intervals touching the chain boundary. The inward cuts
 and collar cardinality are constructed, and the same actual global clipped
@@ -308,8 +333,8 @@ theorem exists_fixed_bandwidth_long_interval_low_energy_family
       let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
         (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
         (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-      let EM := EuclideanSpace ℂ (J → Fin q)
-      let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
+      let EM := EuclideanSpace ℂ (ManyBody.RegionConfig beta J)
+      let EE := EuclideanSpace ℂ (ManyBody.ComplConfig beta J)
       ∃ A : Fin (D ^ 2) → EM →L[ℂ] EM,
         ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
@@ -328,14 +353,54 @@ theorem exists_fixed_bandwidth_long_interval_low_energy_family
             Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
               Submodule.IsViable (F := EE) (Delta / (1 - delta) ^ 2)
                 grow (Tlo.map Tm.toLinearEquiv.toLinearMap) := by
-  obtain ⟨C, hC, hCeta, hlong⟩ :=
-    exists_fixed_bandwidth_long_interval_dyadic_low_energy_family etaLD hLD
-  refine ⟨C, hC, hCeta, ?_⟩
+  refine (exists_fixed_bandwidth_long_interval_dyadic_low_energy_family etaLD hLD).elim
+    fun C hCs ↦ ⟨C, hCs.1, hCs.2.1, ?_⟩
   intro L q m p r w hq hqm hpr hrL hw
-  have h := hlong L q m p r 0 w hq hqm hpr hrL hw
-  rw [show m * 2 ^ (0 : ℕ) = m by simp] at h
-  rw [show (1 / 200 : ℝ) / 2 ^ (4 * (0 : ℕ)) = 1 / 200 by norm_num] at h
-  exact h
+  exact cast_dyadic_zero
+    (P := fun mi nu ↦
+      let g := min w 1
+      let u := 1 + Real.log (mi : ℝ) + Real.log (1 / g)
+      let ell : ℕ := ⌈C * u ^ 2 / g⌉₊
+      let D := (mi * ell ^ 2) ^ (22 * ell)
+      ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i), (∀ i, Φ.term i ≤ 1) →
+      let _ : Nonempty (Fin L → Fin q) :=
+        ⟨fun _ ↦ ⟨0, lt_of_lt_of_le (by decide : 0 < 2) hq⟩⟩
+      let H := Φ.hamiltonian
+      let hRaw : H.IsHermitian :=
+        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+      21 ≤ ell ∧
+      Real.log (D : ℝ) ≤ 22 * (C + 1) * (6 + 2 * Real.log (C + 1)) / g * u ^ 3 ∧
+      ∀ _hlong : 4 * ell < r - p,
+      let J := interval L p r
+      let beta := fun _ : Fin L ↦ Fin q
+      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
+      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
+      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
+        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
+      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
+        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
+        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+      let EM := EuclideanSpace ℂ (ManyBody.RegionConfig beta J)
+      let EE := EuclideanSpace ℂ (ManyBody.ComplConfig beta J)
+      ∃ A : Fin (D ^ 2) → EM →L[ℂ] EM,
+        ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
+        ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
+          Tlo ≤ Thi ∧
+          Submodule.IsCloseTo nu
+            (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
+              (minEigenvalue hRaw + eta)) Thi ∧
+          Submodule.IsCloseTo nu Tlo
+            (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
+              (minEigenvalue hRaw + eta - 3 * w)) ∧
+          0 < Delta ∧ (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 ∧
+          ∀ (S : Submodule ℂ EM) (delta : ℝ),
+            Submodule.IsViable (F := EE) delta S (Thi.map Tm.toLinearEquiv.toLinearMap) →
+            delta < 1 →
+            let grow := ⨆ i : Fin (D ^ 2), S.map (A i).toLinearMap
+            Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
+              Submodule.IsViable (F := EE) (Delta / (1 - delta) ^ 2)
+                grow (Tlo.map Tm.toLinearEquiv.toLinearMap))
+    (hCs.2.2 L q m p r 0 w hq hqm hpr hrL hw)
 
 end TNLean.MPS.AreaLaw
 
@@ -373,8 +438,6 @@ namespace TNLean.MPS.AreaLaw
 
 open Matrix
 
-set_option maxHeartbeats 800000 in
--- The long and short cases share dependent physical configuration coordinates.
 /-- An actual improving family on every prescribed interval, for all buffered
 cutoffs within a fixed bandwidth. The constant precedes every physical datum;
 the same family is chosen before every cutoff and viable subspace. Inward
@@ -410,8 +473,8 @@ theorem exists_fixed_bandwidth_interval_dyadic_low_energy_family
       let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
         (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
         (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-      let EM := EuclideanSpace ℂ (J → Fin q)
-      let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
+      let EM := EuclideanSpace ℂ (ManyBody.RegionConfig beta J)
+      let EE := EuclideanSpace ℂ (ManyBody.ComplConfig beta J)
       ∃ A : Fin (D ^ 2) → EM →L[ℂ] EM,
         ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
@@ -430,25 +493,23 @@ theorem exists_fixed_bandwidth_interval_dyadic_low_energy_family
             Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
               Submodule.IsViable (F := EE) (Delta / (1 - delta) ^ 2)
                 grow (Tlo.map Tm.toLinearEquiv.toLinearMap) := by
-  classical
-  obtain ⟨C, hC, hCeta, hlong⟩ :=
-    exists_fixed_bandwidth_long_interval_dyadic_low_energy_family etaLD hLD
-  refine ⟨C, hC, hCeta, ?_⟩
+  refine (exists_fixed_bandwidth_long_interval_dyadic_low_energy_family etaLD hLD).elim
+    fun C hCs ↦ ⟨C, hCs.1, hCs.2.1, ?_⟩
   intro L q m p r i w hq hqm hpr hrL hw mi g u ell D nu
   have hmmi : m ≤ mi := Nat.le_mul_of_pos_right m (pow_pos (by decide) i)
   have hqmi : q ≤ mi := hqm.trans hmmi
   have hnu : 0 ≤ nu := by dsimp only [nu]; positivity
   intro Φ h0 h1 config H hRaw
   let : Nonempty (Fin L → Fin q) := config
-  obtain ⟨hell, hlogD, hfamily⟩ := hlong L q m p r i w hq hqm hpr hrL hw Φ h0 h1
-  refine ⟨hell, hlogD, ?_⟩
+  have hlg := hCs.2.2 L q m p r i w hq hqm hpr hrL hw Φ h0 h1
+  have hell := hlg.1
+  refine ⟨hell, hlg.2.1, ?_⟩
   intro J beta tau U Phi Tm EM EE
   by_cases hshort : r - p ≤ 4 * ell
   · have hJ : J.card ≤ 4 * ell := (card_interval_le (L := L) p r).trans hshort
-    obtain ⟨A, Delta, hDelta, htrade, himprove⟩ :=
-      exists_short_actual_region_improving_family_of_count_base (F := EE)
-        L q mi ell J hq hqmi ((by decide : 1 ≤ 21).trans hell) hJ
-    refine ⟨A, ?_⟩
+    refine (exists_short_actual_region_improving_family_of_count_base (F := EE)
+      L q mi ell J hq hqmi ((by decide : 1 ≤ 21).trans hell) hJ).elim fun A hs ↦
+        hs.elim fun Delta hs ↦ ⟨A, ?_⟩
     intro eta _hbuffer _hetaLD
     let Gup := Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
       (minEigenvalue hRaw + eta)
@@ -458,16 +519,12 @@ theorem exists_fixed_bandwidth_interval_dyadic_low_energy_family
       (Set.image_mono (fun _ hi ↦ hi.trans
         (show minEigenvalue hRaw + eta - 3 * w ≤ minEigenvalue hRaw + eta by
           linarith only [hw])))
-    have hGG : Submodule.IsCloseTo nu Gup Gup :=
-      Submodule.isCloseTo_of_le hnu le_rfl
-    have hGL : Submodule.IsCloseTo nu Gup Glow :=
-      Submodule.isCloseTo_of_le hnu hle
-    refine ⟨Gup, Gup, Delta, le_rfl, hGG, hGL, hDelta, htrade, ?_⟩
-    intro S delta hS hdelta
-    refine ⟨?_, himprove (Gup.map Tm.toLinearEquiv.toLinearMap) S delta hS hdelta⟩
+    refine ⟨Gup, Gup, Delta, le_rfl, Submodule.isCloseTo_of_le hnu le_rfl,
+      Submodule.isCloseTo_of_le hnu hle, hs.1, hs.2.1, fun S delta hS hdelta ↦ ?_⟩
+    refine ⟨?_, hs.2.2 (Gup.map Tm.toLinearEquiv.toLinearMap) S delta hS hdelta⟩
     simpa only [Fintype.card_fin] using
       Submodule.finrank_iSup_map_le_card_mul S (fun i ↦ (A i).toLinearMap)
-  · exact hfamily (Nat.lt_of_not_ge hshort)
+  · exact hlg.2.2 (Nat.lt_of_not_ge hshort)
 
 end TNLean.MPS.AreaLaw
 
@@ -504,8 +561,6 @@ namespace TNLean.MPS.AreaLaw
 
 open Matrix
 
-set_option maxHeartbeats 800000 in
--- The long and short cases share dependent physical configuration coordinates.
 /-- An actual improving family on every prescribed interval, for all buffered
 cutoffs within a fixed bandwidth. The constant precedes every physical datum;
 the same family is chosen before every cutoff and viable subspace. Inward
@@ -539,8 +594,8 @@ theorem exists_fixed_bandwidth_interval_low_energy_family
       let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
         (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
         (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-      let EM := EuclideanSpace ℂ (J → Fin q)
-      let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
+      let EM := EuclideanSpace ℂ (ManyBody.RegionConfig beta J)
+      let EE := EuclideanSpace ℂ (ManyBody.ComplConfig beta J)
       ∃ A : Fin (D ^ 2) → EM →L[ℂ] EM,
         ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
@@ -559,14 +614,53 @@ theorem exists_fixed_bandwidth_interval_low_energy_family
             Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
               Submodule.IsViable (F := EE) (Delta / (1 - delta) ^ 2)
                 grow (Tlo.map Tm.toLinearEquiv.toLinearMap) := by
-  obtain ⟨C, hC, hCeta, hfamily⟩ :=
-    exists_fixed_bandwidth_interval_dyadic_low_energy_family etaLD hLD
-  refine ⟨C, hC, hCeta, ?_⟩
+  refine (exists_fixed_bandwidth_interval_dyadic_low_energy_family etaLD hLD).elim
+    fun C hCs ↦ ⟨C, hCs.1, hCs.2.1, ?_⟩
   intro L q m p r w hq hqm hpr hrL hw
-  have h := hfamily L q m p r 0 w hq hqm hpr hrL hw
-  rw [show m * 2 ^ (0 : ℕ) = m by simp] at h
-  rw [show (1 / 200 : ℝ) / 2 ^ (4 * (0 : ℕ)) = 1 / 200 by norm_num] at h
-  exact h
+  exact cast_dyadic_zero
+    (P := fun mi nu ↦
+      let g := min w 1
+      let u := 1 + Real.log (mi : ℝ) + Real.log (1 / g)
+      let ell : ℕ := ⌈C * u ^ 2 / g⌉₊
+      let D := (mi * ell ^ 2) ^ (22 * ell)
+      ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i), (∀ i, Φ.term i ≤ 1) →
+      let _ : Nonempty (Fin L → Fin q) :=
+        ⟨fun _ ↦ ⟨0, lt_of_lt_of_le (by decide : 0 < 2) hq⟩⟩
+      let H := Φ.hamiltonian
+      let hRaw : H.IsHermitian :=
+        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+      21 ≤ ell ∧
+      Real.log (D : ℝ) ≤ 22 * (C + 1) * (6 + 2 * Real.log (C + 1)) / g * u ^ 3 ∧
+      let J := interval L p r
+      let beta := fun _ : Fin L ↦ Fin q
+      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
+      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
+      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
+        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
+      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
+        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
+        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+      let EM := EuclideanSpace ℂ (ManyBody.RegionConfig beta J)
+      let EE := EuclideanSpace ℂ (ManyBody.ComplConfig beta J)
+      ∃ A : Fin (D ^ 2) → EM →L[ℂ] EM,
+        ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
+        ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
+          Tlo ≤ Thi ∧
+          Submodule.IsCloseTo nu
+            (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
+              (minEigenvalue hRaw + eta)) Thi ∧
+          Submodule.IsCloseTo nu Tlo
+            (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
+              (minEigenvalue hRaw + eta - 3 * w)) ∧
+          0 < Delta ∧ (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 ∧
+          ∀ (S : Submodule ℂ EM) (delta : ℝ),
+            Submodule.IsViable (F := EE) delta S (Thi.map Tm.toLinearEquiv.toLinearMap) →
+            delta < 1 →
+            let grow := ⨆ i : Fin (D ^ 2), S.map (A i).toLinearMap
+            Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
+              Submodule.IsViable (F := EE) (Delta / (1 - delta) ^ 2)
+                grow (Tlo.map Tm.toLinearEquiv.toLinearMap))
+    (hCs.2.2 L q m p r 0 w hq hqm hpr hrL hw)
 
 end TNLean.MPS.AreaLaw
 
@@ -631,8 +725,8 @@ theorem exists_fixed_bandwidth_interval_low_energy_dyadic_refinement
       let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
         (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
         (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-      let EM := EuclideanSpace ℂ (J → Fin q)
-      let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
+      let EM := EuclideanSpace ℂ (ManyBody.RegionConfig beta J)
+      let EE := EuclideanSpace ℂ (ManyBody.ComplConfig beta J)
       let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
       ∃ A : Fin (D ^ 2) → EM →L[ℂ] EM,
@@ -644,17 +738,17 @@ theorem exists_fixed_bandwidth_interval_low_energy_dyadic_refinement
           Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
             Submodule.IsViable (F := EE) (1 / (2 : ℝ) ^ (i + 1))
               grow ((G (eta - 3 * w)).map Tm.toLinearEquiv.toLinearMap) := by
-  classical
-  obtain ⟨C, hC, hCeta, hfamily⟩ :=
-    exists_fixed_bandwidth_interval_dyadic_low_energy_family etaLD hLD
-  refine ⟨C, hC, hCeta, ?_⟩
+  refine (exists_fixed_bandwidth_interval_dyadic_low_energy_family etaLD hLD).elim
+    fun C hCs ↦ ⟨C, hCs.1, hCs.2.1, ?_⟩
   intro L q m p r i w hq hqm hpr hrL hw mi g u ell D
   let nu := (1 / 200 : ℝ) / 2 ^ (4 * i)
   intro Φ h0 h1 config H hRaw
   let : Nonempty (Fin L → Fin q) := config
-  obtain ⟨hell, hlogD, A, hA⟩ := hfamily L q m p r i w hq hqm hpr hrL hw Φ h0 h1
-  refine ⟨hell, hlogD, ?_⟩
+  have hfm := hCs.2.2 L q m p r i w hq hqm hpr hrL hw Φ h0 h1
+  have hell := hfm.1
+  refine ⟨hell, hfm.2.1, ?_⟩
   intro J beta tau U Phi Tm EM EE G
+  refine hfm.2.2.elim fun A hA ↦ ?_
   have hell1 : 1 ≤ ell := (by decide : 1 ≤ 21).trans hell
   have hmiD : mi ≤ D := by
     have hfirst : mi ≤ mi * ell ^ 2 :=
@@ -679,17 +773,19 @@ theorem exists_fixed_bandwidth_interval_low_energy_dyadic_refinement
     exact hnu.trans ((div_le_iff₀ (by positivity)).mpr (by linarith only [hpow1]))
   refine ⟨A, ?_⟩
   intro eta hbuffer heta S hS
-  obtain ⟨Tlo, Thi, Delta, _hsub, hupper, hlower, _hDelta, hbudget, himprove⟩ :=
-    hA eta hbuffer heta
+  refine (hA eta hbuffer heta).elim fun Tlo ht ↦ ht.elim fun Thi ht ↦
+    ht.elim fun Delta ht ↦ with_tail5_ref ht fun hupper hlower hbudget himprove ↦ ?_
   have hupperMap := (Submodule.isCloseTo_map_iff Tm).mpr hupper
-  have hlowerCanonical : Submodule.IsCloseTo nu Tlo (G (eta - 3 * w)) := by
-    simpa only [G, add_sub_assoc] using hlower
+  have hlowerCanonical : Submodule.IsCloseTo nu Tlo (G (eta - 3 * w)) :=
+    Eq.mp (congrArg (fun c ↦ Submodule.IsCloseTo nu Tlo
+      (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues c))
+      (add_sub_assoc (minEigenvalue hRaw) eta (3 * w))) hlower
   have hlowerMap := (Submodule.isCloseTo_map_iff Tm).mpr hlowerCanonical
   have hstart : Submodule.IsViable (F := EE) (1 / 25) S
       (Thi.map Tm.toLinearEquiv.toLinearMap) :=
     (Submodule.IsCloseTo.trans hS hupperMap (by norm_num)).of_le
       (by linarith only [hnuSmall])
-  obtain ⟨hdim, hraw⟩ := himprove S (1 / 25) hstart (by norm_num)
+  have hstep := himprove S (1 / 25) hstart (by norm_num)
   have hshrink : Delta / (1 - (1 / 25 : ℝ)) ^ 2 ≤
       1 / (8 * (2 : ℝ) ^ i) := by
     have hb : (D : ℝ) ^ 12 * Delta ≤ 0.00001 := by
@@ -698,7 +794,7 @@ theorem exists_fixed_bandwidth_interval_low_energy_dyadic_refinement
       show (0.04 : ℝ) = 1 / 25 by norm_num] using
       Submodule.improving_error_le_inverse_scale (2 ^ i) D Delta
         (Nat.one_le_pow i 2 (by decide)) htwoD hb
-  have himproved := hraw.of_le hshrink
+  have himproved := hstep.2.of_le hshrink
   have hfinal : 2 * (1 / (8 * (2 : ℝ) ^ i) + nu) ≤
       1 / (2 : ℝ) ^ (i + 1) := by
     calc
@@ -714,7 +810,7 @@ theorem exists_fixed_bandwidth_interval_low_energy_dyadic_refinement
         rw [pow_succ]
         simp only [div_eq_mul_inv, _root_.mul_inv_rev]
         ring
-  exact ⟨hdim, (Submodule.IsCloseTo.trans himproved hlowerMap (by positivity)).of_le hfinal⟩
+  exact ⟨hstep.1, (Submodule.IsCloseTo.trans himproved hlowerMap (by positivity)).of_le hfinal⟩
 
 end TNLean.MPS.AreaLaw
 
