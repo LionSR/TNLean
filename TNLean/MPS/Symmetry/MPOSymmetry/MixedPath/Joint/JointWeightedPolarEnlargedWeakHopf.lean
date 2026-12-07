@@ -39,8 +39,14 @@ unital weighted weak-Hopf representation back onto the **full original-alphabet*
    uniform `[0, 1]` spectral gap `0 < δ ≤ 1` for all `N ≥ 2`.
 
 **Scope restriction (weighted dual-block gauge, compressed normality, and left separation):**
-documented in `docs/paper-gaps/glm23_block_injective_mixed_path.tex` and
-`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
+constructing compressed `WeightedJointMixedFusionData` via
+`WeightedJointMixedFusionData.ofJointPolar` requires positive block weights,
+`WeightedDualBlockEndpointGaugeData`, positive block bond dimensions `D₀ x, D₁ x > 0` and left
+operator bond dimensions `χ₀ a > 0`, nonvanishing per-label action multiplicities
+(`∀ a, ∃ x y, 0 < M a x y`), and normality plus pairwise left-endpoint gauge-phase separation on
+the polar-compressed operators `jointPolarSupportMPO A_p (O_p a)`
+(`docs/paper-gaps/glm23_block_injective_mixed_path.tex`,
+`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
 
 Source: Garre-Rubio--Lootens--Molnár, `arXiv:2203.12563v3`, Section 5 (`REsubmission.tex`,
 lines 1584--1586 and 1695--1777) and Appendix B (lines 2463--2466).
@@ -49,8 +55,7 @@ lines 1584--1586 and 1695--1777) and Appendix B (lines 2463--2466).
 set_option maxSynthPendingDepth 3
 
 open scoped Matrix
-open ManyBody ManyBody.Interaction MPTensor
-open MPSTensor (WordTupleSpanTop BlocksNotGaugePhaseEquiv)
+open ManyBody ManyBody.Interaction
 open MPOTensor (PreBialgebraDual WeakHopfRepresentation NonunitalWeakHopfRepresentation
   mpo mulTensor actTensor actionLMatrix)
 open MPOTensor.PhysicalSectorFactorization (changePhysicalBasis)

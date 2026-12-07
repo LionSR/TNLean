@@ -575,7 +575,8 @@ $h_w(\gamma)$ with verbatim unweighted endpoint recovery ($h_w(0)=h(0)$ and
 $h_w(1)=h(1)$), a uniform $[0,1]$ periodic spectral gap, and an
 ambient-completed weighted weak-Hopf parent interaction recovering $h_w(\gamma)$
 verbatim on $[0,1]$ with total and per-label periodic commutation. Lifting this
-weighted realization along any physical isometry
+weighted realization from $\mathcal H_{\mathrm{joint}}$ (of dimension
+$d_{\mathrm{joint}}$) along any physical isometry
 $J:\mathcal H_{\mathrm{joint}}\to\mathbb C^{d_{\mathrm{enl}}}$
 ($J^\dagger J=\Id$) produces a nonunital weak-Hopf representation $W_{w,J}$ on
 $\mathbb C^{d_{\mathrm{enl}}}$ with unit action $\phi_{W_{w,J}}(1)=JJ^\dagger$,
@@ -591,6 +592,7 @@ $0<\delta\le 1$, and strict-enlargement unital obstruction whenever
 $JJ^\dagger\ne\Id$ (in particular $d_{\mathrm{joint}}<d_{\mathrm{enl}}$).
 This specializes both to zero-padded spectator inclusions
 $J_{e_0,e_1}:\mathcal H_{\mathrm{joint}}\to\mathcal H_{\mathrm{joint}}\oplus\mathbb C^{e_0}\oplus\mathbb C^{e_1}$
+for spectator dimensions $e_0,e_1\in\mathbb N$
 (unital obstruction whenever $e_0>0$ or $e_1>0$) and to the polar-to-original
 ambient inclusion
 $J_{\mathrm{pol}}=F_0\oplus\Id\oplus\Id\oplus F_1:\mathcal H_{\mathrm{joint}}(d_0^{\mathrm{pol}},d_1^{\mathrm{pol}})\to\mathcal H_{\mathrm{joint}}(d_0,d_1)$
@@ -609,6 +611,8 @@ unweighted realization with strict-enlargement unital obstruction and a uniform
 $[0,1]$ spectral gap $0<\delta\le 1$.\footnote{Formalized in
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedNonunitalEnlargedWeakHopf}
     (\leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital_of_lt},
     \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq},
     \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_zero},
     \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_one},

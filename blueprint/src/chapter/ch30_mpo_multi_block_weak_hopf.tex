@@ -80,14 +80,25 @@ transport), while Definition~\ref{def:mpo_endpoint_obstruction_witnesses} and
 Theorem~\ref{thm:mpo_endpoint_nonunitary_and_adjoint_obstructions} establish
 sharp non-unitarity and non-adjoint-closure obstructions alongside a positive
 bond-dimension-one multiplicative-closure theorem without fusion-ring
-hypotheses. Finally, Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap},
+hypotheses. Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap},
 Theorem~\ref{thm:mpo_joint_weighted_completed_parent}, and
 Corollary~\ref{cor:mpo_joint_rep_s3_regular_completed_parent} construct the
 physically weighted joint mixed path, prove verbatim endpoint parent equality
 and a uniform closed-interval periodic spectral gap on $[0,1]$, recover the
 ambient-completed weak-Hopf parent interaction with total and per-label
 periodic symmetry commutation, and instantiate the complete gapped symmetric
-path on the unequal-dimension regular module of $\mathrm{Rep}(S_3)$.
+path on the unequal-dimension regular module of $\mathrm{Rep}(S_3)$. Finally,
+Theorem~\ref{thm:mpo_joint_weighted_enlarged_nonunital_wha},
+Corollary~\ref{cor:mpo_joint_weighted_padded_nonunital_wha},
+Theorem~\ref{thm:mpo_joint_weighted_polar_enlarged_nonunital_wha}, and
+Corollary~\ref{cor:mpo_joint_rep_s3_regular_enlarged_nonunital_wha} lift this
+weighted weak-Hopf realization along any physical isometry—including
+zero-padded spectator inclusions and polar-to-original ambient inclusions—to
+enlarged-space nonunital weak-Hopf representations preserving verbatim
+completed parent recovery, periodic commutation, constant-dimension ground
+spaces, and uniform $[0,1]$ spectral gaps while establishing strict-enlargement
+unital obstructions, and instantiate the enlarged construction on the regular
+module of $\mathrm{Rep}(S_3)$.
 This removes the simultaneous one-site spanning, hand-supplied
 weighted-reciprocity, isometric-fusion, and virtual-gauge non-unitarity
 restrictions recorded in~\cite{gap:glm23_mixed_weak_hopf_realization} and
@@ -3122,7 +3133,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.finrank_ker_hamiltonian_enlargedWeightedCompletedParent,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.continuous_ker_hamiltonian_enlargedWeightedCompletedParent_starProjection,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_enlargedWeightedCompletedParent_gap}
-    \uses{def:mpo_joint_weighted_fusion_data,def:mpo_nonunital_wha_representation,thm:mpo_nonunital_wha_isometric_lift,lem:mpo_joint_weighted_mixed_path_gap,thm:mpo_joint_weighted_completed_parent}
+    \uses{def:mpo_joint_weighted_fusion_data,def:mpo_nonunital_wha_representation,thm:mpo_nonunital_wha_isometric_lift,lem:mpo_joint_weighted_mixed_path_gap}
     Let a weighted multi-block joint fusion datum of
     Definition~\ref{def:mpo_joint_weighted_fusion_data} be given with positive
     block weights $w:\Fin{s}\to(0,\infty)$, fusion multiplicities $N_{a,b}^c$,
@@ -3153,8 +3164,9 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
               for all $n\ge 0$, and $\rho^{W_{w,J}}_2(1)$ fixes every vector in
               the two-site ground space of
               $\bigoplus_{x=0}^{s-1} A^{\mathrm{enl}}_{w,x}(\gamma)$ for all
-              $\gamma\in\R$. The operator tensor $T_{W_{w,J}}$ equals
-              $J T_{W_w} J^\dagger$ verbatim, each central boundary selector
+              $\gamma\in\R$. The operator tensor satisfies
+              $T_{W_{w,J}} = J T_{W_w} J^\dagger = J(\sqrt{w_q/w_p}\,T^{\mathrm{joint}}_{\bigoplus_a O_{0,a},\,\bigoplus_a O_{1,a}})J^\dagger$
+              verbatim, each central boundary selector
               $P_a$ extracts
               $O^{(N)}_{T_{W_{w,J}},P_a}=O^{(N)}_{T^{\mathrm{enl}}_{w,a}}$ with
               $O^{(N)}_{T_{W_{w,J}}}=\sum_{a=0}^{r-1} O^{(N)}_{T^{\mathrm{enl}}_{w,a}}$
@@ -3204,14 +3216,14 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_nonunital_wha_isometric_lift,lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_weighted_mixed_path_gap,thm:mpo_joint_weighted_completed_parent,lem:mpo_joint_isometric_obstruction_and_transport,thm:mpo_isometry_inactive_bound,thm:mpo_isometry_positive_kernel,thm:mpo_isometry_positive_gap,thm:continuous_injective_range_projector}
+    \uses{thm:mpo_nonunital_wha_isometric_lift,lem:mpo_nonunital_wha_properties,thm:mpo_enlarged_nonunital_wha,lem:mpo_mixed_wha_completion,lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_weighted_mixed_path_gap,thm:mpo_joint_weighted_completed_parent,lem:mpo_joint_isometric_obstruction_and_transport,thm:spt_physical_embedding_boundary,lem:mpo_joint_block_sum_and_spanning,lem:mpo_mixed_block_sum_assembly,thm:mpo_physical_basis_action,thm:glm_boundary_periodic_expansions,thm:mpug_action_tensor_periodic,thm:block_ground_space_continuity,thm:mpo_isometry_inactive_bound,thm:mpo_isometry_positive_kernel,thm:mpo_isometry_positive_gap,thm:continuous_injective_range_projector}
     Part~(1) combines Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift},
     Theorem~\ref{thm:mpo_joint_weighted_completed_parent}(1)--(2), and
     Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(1)--(2), with
     the central orthogonal projectors satisfying $\sum_{a=0}^{r-1} P_a=\Id$.
     Part~(2) transports the weighted action decomposition of
     Theorem~\ref{thm:mpo_joint_weighted_completed_parent}(1) and weighted
-    fusion decomposition of Lemma~\ref{lem:mpo_joint_weighted_prebialgebra}(1)
+    fusion decomposition of Lemma~\ref{lem:mpo_joint_weighted_prebialgebra}(2)
     through the isometry $J$ using $J^\dagger J=\Id$.
 
     For~(3), Theorem~\ref{thm:mpo_joint_weighted_completed_parent}(3) gives
@@ -3260,7 +3272,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_paddedWeightedCompletedParent_commute_label,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ker_hamiltonian_paddedWeightedCompletedParent,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_paddedWeightedCompletedParent_gap}
-    \uses{def:mpo_joint_weighted_fusion_data,thm:mpo_joint_weighted_enlarged_nonunital_wha}
+    \uses{def:mpo_joint_weighted_fusion_data,def:spt_common_physical_endpoints,thm:mpo_joint_weighted_enlarged_nonunital_wha}
     For any spectator dimensions $e_0,e_1\in\N$, specializing
     Theorem~\ref{thm:mpo_joint_weighted_enlarged_nonunital_wha} to the
     canonical zero-padded spectator inclusion
@@ -3275,11 +3287,12 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_joint_weighted_enlarged_nonunital_wha,lem:mpo_joint_isometric_obstruction_and_transport}
+    \uses{thm:mpo_joint_weighted_enlarged_nonunital_wha,thm:spt_common_physical_endpoints}
     Apply Theorem~\ref{thm:mpo_joint_weighted_enlarged_nonunital_wha} to the
-    isometry $J=J_{e_0,e_1}$. Whenever $e_0>0$ or $e_1>0$, we have
+    isometry $J=J_{e_0,e_1}$ (Theorem~\ref{thm:spt_common_physical_endpoints}).
+    Whenever $e_0>0$ or $e_1>0$, we have
     $d_{\mathrm{joint}}<(d_{\mathrm{joint}}+e_0)+e_1$, so
-    Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(1) rules out
+    Theorem~\ref{thm:mpo_joint_weighted_enlarged_nonunital_wha}(1) rules out
     any unital realization.
 \end{proof}
 
@@ -3301,8 +3314,9 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofJointPolar_polarEnlarged_tensor}
     \uses{lem:mpo_joint_polar_support,def:mpo_joint_weighted_fusion_data,def:mpo_nonunital_wha_representation,thm:mpo_joint_polar_enlarged_nonunital_wha,lem:mpo_joint_weighted_mixed_path_gap}
     Let $(A_0,A_1)$ be arbitrary-alphabet simultaneously one-site spanning
-    endpoint block families on $(\C^{d_0},\C^{d_1})$ with block bond dimensions
-    $(D^0_x,D^1_x)_{x=0}^{s-1}$, positive block weights $w:\Fin{s}\to(0,\infty)$,
+    endpoint block families on $(\C^{d_0},\C^{d_1})$ with positive block bond
+    dimensions $D^0_x,D^1_x>0$ ($x\in\Fin{s}$), positive block weights
+    $w:\Fin{s}\to(0,\infty)$,
     joint polar isometries $F_p:\C^{d_p^{\mathrm{pol}}}\to\C^{d_p}$
     ($d_p^{\mathrm{pol}}=\sum_{x=0}^{s-1}(D^p_x)^2$,
     Lemma~\ref{lem:mpo_joint_polar_support}), and block-diagonal polar
@@ -3325,11 +3339,14 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
               $J_{\mathrm{pol}}$ commutes with the diagonal weight scaling
               $\sqrt{w_q/w_p}$.
         \item (\emph{Polar compression of weighted fusion data}) Given endpoint
-              operators $(O^0_a,O^1_a)_{a=0}^{r-1}$ with exact fusion and
-              action biorthogonal decompositions, matching action $L$-matrices,
-              unit-label data, weighted dual-block gauge data
-              (Definition~\ref{def:mpo_joint_weighted_fusion_data}), and
-              normality plus left gauge-phase separation on the
+              operators $(O^0_a,O^1_a)_{a=0}^{r-1}$ of bond dimensions
+              $(\chi^0_a,\chi^1_a)_{a=0}^{r-1}$ with positive left bond
+              dimensions $\chi^0_a>0$, exact fusion and action biorthogonal
+              decompositions with nonvanishing per-label action multiplicities
+              ($\forall a\in\Fin{r}\,\exists x,y\in\Fin{s},\,M_{a,x,y}>0$),
+              matching action $L$-matrices, unit-label data, weighted dual-block
+              gauge data (Definition~\ref{def:mpo_joint_weighted_fusion_data}),
+              and normality plus left gauge-phase separation on the
               polar-compressed operators $F_p^\dagger O^p_a F_p$, polar
               compression preserves the weighted dual-block gauge data and
               produces weighted multi-block fusion data
@@ -3360,7 +3377,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_joint_polar_support,thm:mpo_joint_polar_enlarged_nonunital_wha,thm:mpo_joint_weighted_enlarged_nonunital_wha,lem:mpo_joint_weighted_mixed_path_gap,lem:mpo_joint_isometric_obstruction_and_transport}
+    \uses{lem:mpo_joint_polar_support,thm:mpo_joint_polar_enlarged_nonunital_wha,thm:mpo_joint_weighted_enlarged_nonunital_wha,lem:mpo_joint_weighted_mixed_path_gap,lem:mpo_joint_isometric_obstruction_and_transport,thm:mpo_arbitrary_hermitian_gauge_adjoint_closure,lem:mpo_mixed_endpoint_gauge_adjoint,def:mpo_joint_mixed_family}
     Direct entrywise evaluation verifies that coisometric physical conjugation
     fixes the identity tensor and that physical conjugation commutes with block
     sums. Because $J_{\mathrm{pol}}=F_0\oplus\Id\oplus\Id\oplus F_1$ maps the
@@ -3369,9 +3386,12 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     $w_x$), every nonzero entry $(J_{\mathrm{pol}})_{p,q}\ne 0$ satisfies
     $w_p=w_q$. Combining this with
     Theorem~\ref{thm:mpo_joint_polar_enlarged_nonunital_wha}(1) transports the
-    weighted base family and interpolation verbatim, gives
-    $\operatorname{ran}\Phi^{(2)}_{w,\mathrm{amb}}(\gamma)
-        =J_{\mathrm{pol}}^{\otimes 2}\operatorname{ran}\Phi^{(2)}_{w,\mathrm{pol}}(\gamma)$
+    weighted base family and interpolation verbatim, shows that the ambient and
+    polar-compressed two-site weighted inserted boundary maps
+    $\Gamma'_{w,2}(\gamma)$ and $\Gamma'^{\,\mathrm{pol}}_{w,2}(\gamma)$ from
+    Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap} satisfy
+    $\operatorname{range}\Gamma'_{w,2}(\gamma)
+        =J_{\mathrm{pol}}^{\otimes 2}\operatorname{range}\Gamma'^{\,\mathrm{pol}}_{w,2}(\gamma)$
     (hence isometric extension recovers $h_w(\gamma)$ verbatim on $\R$ via
     Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(3)), and
     shows that conjugation by $J_{\mathrm{pol}}$ commutes with
@@ -3387,8 +3407,13 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     (\ref{eq:mpo_joint_weighted_endpoint_eq}) and
     Theorem~\ref{thm:mpo_joint_polar_enlarged_nonunital_wha}(2) yields the
     tensor identity, parent recovery, endpoint agreement, commutation, ground
-    space, uniform gap, and unital obstruction whenever
-    $d_0^{\mathrm{pol}}<d_0$ or $d_1^{\mathrm{pol}}<d_1$.
+    space, and uniform gap; simultaneous one-site spanning implies
+    $d_p^{\mathrm{pol}}\le d_p$ for $p\in\{0,1\}$, so
+    $d_0^{\mathrm{pol}}<d_0$ or $d_1^{\mathrm{pol}}<d_1$ forces strict
+    enlargement
+    $\dim\mathcal H_{\mathrm{joint}}(d_0^{\mathrm{pol}},d_1^{\mathrm{pol}})<\dim\mathcal H_{\mathrm{joint}}(d_0,d_1)$
+    and hence the unital obstruction of
+    Theorem~\ref{thm:mpo_joint_weighted_enlarged_nonunital_wha}(1).
 \end{proof}
 
 \begin{corollary}[Enlarged nonunital weak-Hopf realization on the {$\mathrm{Rep}(S_3)$} regular module]

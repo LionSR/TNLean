@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.NonunitalEnlargedWeakHopf
 
 /-!
 # Nonunital enlarged-space weak-Hopf realization for weighted multi-block `jointMixedMPO`
@@ -82,15 +83,6 @@ theorem active_averageMatrix_support_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : �
     W.weakHopfRepresentation.toNonunital.averageMatrix 2
         (1 - weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁ γ) =
       1 - weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁ γ := by
-  let 𝓡 := Coalgebra.Repr.arbitrary ℂ W.weakHopfRepresentation.integral
-  have havg :
-      W.weakHopfRepresentation.toNonunital.averageMatrix 2
-          (weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁ γ) =
-        W.weakHopfRepresentation.averageMatrix 2
-          (weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁ γ) := by
-    rw [W.weakHopfRepresentation.toNonunital.averageMatrix_eq_sum 𝓡,
-      W.weakHopfRepresentation.averageMatrix_eq_sum 𝓡]
-    rfl
   set A := W.weakHopfRepresentation.averageMatrix 2
     (weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁ γ)
   set Q := W.weakHopfRepresentation.rep 2 1
@@ -98,7 +90,8 @@ theorem active_averageMatrix_support_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : �
   have h : A + (1 - Q) = H := W.completedParent_eq hγ
   rw [W.weakHopfRepresentation.toNonunital.averageMatrix_sub,
     W.weakHopfRepresentation.toNonunital.averageMatrix_one two_pos,
-    havg, WeakHopfRepresentation.toNonunital_rep]
+    W.weakHopfRepresentation.toNonunital_averageMatrix_eq,
+    WeakHopfRepresentation.toNonunital_rep]
   change Q - A = 1 - H
   rw [← h]; abel
 
@@ -658,6 +651,8 @@ end WeightedJointMixedFusionData
 
 /-! ### Concrete unequal-bond `Rep(S₃)` regular-module enlarged instantiation -/
 
+universe u
+
 section RepS3EnlargedInstantiation
 
 variable {d_enl : ℕ}
@@ -745,7 +740,7 @@ theorem repS3Regular_enlargedCompletedParent_uniform_gap_and_obstruction
       IsGapped (translationInvariant N
         ((repS3RegularWeightedData.enlargedNonunitalWeakHopfRep J hJ).completedParentMatrix 2
           (repS3RegularWeightedData.enlargedWeightedParentInteraction J γ))).hamiltonian 0 δ) ∧
-    (J * Jᴴ ≠ 1 → ∀ {H' : Type} [Ring H'] [Algebra ℂ H'] [Coalgebra ℂ H'] [StarRing H']
+    (J * Jᴴ ≠ 1 → ∀ {H' : Type u} [Ring H'] [Algebra ℂ H'] [Coalgebra ℂ H'] [StarRing H']
       [StarModule ℂ H']
       (U : WeakHopfRepresentation H' d_enl
         ((∑ a, repS3RegularWeightedData.χ₀ a) + (∑ a, repS3RegularWeightedData.χ₁ a))),
@@ -782,12 +777,22 @@ theorem repS3Regular_paddedCompletedParent_summary (e₀ e₁ : ℕ) :
           (Wp.completedParentMatrix 2
             (repS3RegularWeightedData.enlargedWeightedParentInteraction J γ))).hamiltonian
         (mpo (repS3RegularWeightedData.enlargedWeightedMPO J a) N)) ∧
+    (∀ (γ : unitInterval) (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
+      LinearMap.ker (Matrix.toEuclideanLin (translationInvariant N
+          (Wp.completedParentMatrix 2
+            (repS3RegularWeightedData.enlargedWeightedParentInteraction J γ))).hamiltonian) =
+        (blockPeriodicMpvMapES
+          (repS3RegularWeightedData.enlargedWeightedInterpolation J γ) N).range ∧
+      Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin (translationInvariant N
+          (Wp.completedParentMatrix 2
+            (repS3RegularWeightedData.enlargedWeightedParentInteraction J γ))).hamiltonian)) =
+        3) ∧
     (∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ ∀ γ : unitInterval, ∀ (N : ℕ) (hN : 2 ≤ N),
       haveI : NeZero N := ⟨by omega⟩;
       IsGapped (translationInvariant N
         (Wp.completedParentMatrix 2
           (repS3RegularWeightedData.enlargedWeightedParentInteraction J γ))).hamiltonian 0 δ) ∧
-    (0 < e₀ ∨ 0 < e₁ → ∀ {H' : Type} [Ring H'] [Algebra ℂ H'] [Coalgebra ℂ H'] [StarRing H']
+    (0 < e₀ ∨ 0 < e₁ → ∀ {H' : Type u} [Ring H'] [Algebra ℂ H'] [Coalgebra ℂ H'] [StarRing H']
       [StarModule ℂ H']
       (U : WeakHopfRepresentation H' ((jointMixedPhysicalDim 6 6 repS3Dim repS3Dim + e₀) + e₁)
         ((∑ a, repS3RegularWeightedData.χ₀ a) + (∑ a, repS3RegularWeightedData.χ₁ a))),
@@ -800,6 +805,10 @@ theorem repS3Regular_paddedCompletedParent_summary (e₀ e₁ : ℕ) :
         e₀ e₁ hγ hN,
       fun a ↦ repS3RegularWeightedData.hamiltonian_paddedWeightedCompletedParent_commute_label
         e₀ e₁ hγ hN a⟩,
+   fun γ _ hN ↦
+     ⟨repS3RegularWeightedData.ker_hamiltonian_paddedWeightedCompletedParent e₀ e₁ γ hN,
+      repS3RegularWeightedData.finrank_ker_hamiltonian_enlargedWeightedCompletedParent
+        _ (commonFixedPointInclusion_isometry ..) γ hN⟩,
    repS3RegularWeightedData.exists_uniform_paddedWeightedCompletedParent_gap e₀ e₁,
    fun he _ _ _ _ _ _ U ↦
      repS3RegularWeightedData.paddedNonunitalWeakHopfRep_tensor_ne_unital e₀ e₁ he U⟩
