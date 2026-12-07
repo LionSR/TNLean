@@ -513,12 +513,35 @@ at all.\footnote{Formalized in
     \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity},
     \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.oneSiteIsometry_of_weightedFrobeniusReciprocity},
     \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity}),
-    and
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRepS3}
-    (\leanid{MPSTensor.MPOSymmetry.repS3RegularFusionBase},
+    (\leanid{MPSTensor.MPOSymmetry.repS3Irrep_isBlockScalarPhysicalGram},
+    \leanid{MPSTensor.MPOSymmetry.repS3RegularFusionBase},
+    \leanid{MPSTensor.MPOSymmetry.repS3RegularFrobeniusReciprocity},
     \leanid{MPSTensor.MPOSymmetry.repS3RegularWeightedData},
     \leanid{MPSTensor.MPOSymmetry.repS3Regular_isBNSWeakHopfData},
-    \leanid{MPSTensor.MPOSymmetry.not_exists_jointMixedFusionData_repS3Regular}).}
+    \leanid{MPSTensor.MPOSymmetry.not_exists_jointMixedFusionData_repS3Regular}),
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockActionGram}
+    (\leanid{MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram},
+    \leanid{MPSTensor.MPOSymmetry.actionGram_and_complete_of_blockScalarGram},
+    \leanid{MPSTensor.MPOSymmetry.fusion_complete_of_unitary}),
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedSliceAdjoint}
+    (\leanid{MPSTensor.MPOSymmetry.weightedSliceAdjointM},
+    \leanid{MPSTensor.MPOSymmetry.weightedSliceAdjointM_frob},
+    \leanid{MPSTensor.MPOSymmetry.weightedSliceAdjointM_conjTranspose_mul},
+    \leanid{MPSTensor.MPOSymmetry.weightedSliceAdjointM_mul_conjTranspose}),
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedDerivation}
+    (\leanid{MPSTensor.MPOSymmetry.exists_unitaryBondGauge_of_isPeriodicAdjointFamily},
+    \leanid{MPSTensor.MPOSymmetry.exists_unitFusionCap_eq_smul_conjTranspose},
+    \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofPosLeftEigenvector},
+    \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofBlockScalarGram},
+    \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofPeriodicAdjoint},
+    \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofFusionRingPeriodicAdjoint},
+    \leanid{MPSTensor.MPOSymmetry.isBNSWeakHopfData_ofFusionRingPeriodicAdjoint}),
+    and
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionWeightedWeakHopfRealization}
+    (\leanid{MPSTensor.MPOSymmetry.orthonormalizeBlockAction},
+    \leanid{MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_isometric},
+    \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_actionLMatrixGaugeEquiv}).}
 
 The one-site injectivity of the operators $T_a$ on the enlarged space is
 false already for one block, by the counterexample of
@@ -583,16 +606,25 @@ commutation obstruction without adjoint closure
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfObstruction},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeighted},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedAxioms},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockActionGram},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedSliceAdjoint},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedDerivation},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRepS3},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf},
           and
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf}.
-          Relaxing the non-scalar physical Gram, non-proportional multiplicity
-          Gram, normality, and separation premises, deriving positive block
-          weights and weighted Frobenius reciprocity automatically from raw
-          $L$-matrix data, and treating non-unitary symmetries without adjoint
-          closure (\path{glm23_mixed_path_parent_commutation.tex}), remain
-          open.
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionWeightedWeakHopfRealization}.
+          Automatic derivation of weighted Frobenius reciprocity, combinatorial
+          Perron--Frobenius block weights $w_t=\sum_{c,x}d_c M_{c,x,t}$, action
+          orthonormalization, and unitary alignment from raw
+          \leanid{MPOTensor.ActionLMatrixGaugeEquiv} data is now resolved under
+          block-scalar endpoint physical Gram matrices, unitary normal
+          periodic-adjoint endpoint operators, and isometric fusion maps
+          (\ghissue{11255}). Relaxing the non-scalar physical Gram, non-unitary
+          endpoint operator, non-isometric fusion, non-proportional
+          multiplicity Gram (in the unweighted path), normality, and separation
+          premises, and treating non-unitary symmetries without adjoint closure
+          (\path{glm23_mixed_path_parent_commutation.tex}), remain open.
     \item \emph{Resolved (arbitrary alphabets, polar compression, ground
               space, and closed-interval gap):} joint polar compression for
           arbitrary alphabets under simultaneous one-site spanning, exact block

@@ -1091,11 +1091,20 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   `C*`-weak-Hopf antipode `S_w(T^{(p,q)}) = (w(p)/w(q)) (T^{(q,p)})†` via
   diagonal physical-letter rescaling (`JointMixedWeakHopfWeighted.lean`),
   deriving all 15 BNS axioms automatically from weighted unitary Frobenius
-  reciprocity (`JointMixedWeakHopfWeightedAxioms.lean`) and realizing the
-  complete BNS `C*`-weak-Hopf algebra on the concrete `Rep(S₃)` regular module
-  while proving impossibility of unweighted `JointMixedFusionData` on the same
-  representation (`JointMixedWeakHopfRepS3.lean`). Non-scalar endpoint physical
-  Gram matrices remain genuinely obstructed for the literal mixed MPO.
+  reciprocity (`JointMixedWeakHopfWeightedAxioms.lean`), derives all weighted
+  Frobenius reciprocity data, completeness, unitary bond gauges, unit fusion
+  caps, unitary slice-adjoint intertwiners, and combinatorial Perron–Frobenius
+  weights `w_t = ∑_{c,x} d_c M_{c,x,t}` automatically from block-scalar endpoint
+  physical Gram matrices and periodic adjoint duality of unitary normal MPOs
+  (`JointBlockActionGram.lean`, `JointWeightedSliceAdjoint.lean`,
+  `JointMixedWeakHopfWeightedDerivation.lean`), removes both pre-isometric
+  action maps and literal `L₀ = L₁` equality via Gram-square-root whitening and
+  the multi-block Haar cointegral unitary gauge upgrade
+  (`FusionWeightedWeakHopfRealization.lean`), and instantiates the general
+  constructor on the concrete `Rep(S₃)` regular module while proving
+  impossibility of unweighted `JointMixedFusionData` on the same representation
+  (`JointMixedWeakHopfRepS3.lean`). Non-scalar endpoint physical Gram matrices
+  remain genuinely obstructed for the literal mixed MPO.
 
 - `glm23_reps3_z3_table.tex` records that the printed action of `ψ` in the
   `ℤ₃` phase of `Rep(S₃)` fails the representation identity, and that the
@@ -1182,7 +1191,13 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   `JointMixedWeakHopfOneSite.lean`, `JointMixedWeakHopfInvertible.lean`,
   `JointMixedWeakHopfObstruction.lean`, including inductive one-site sector-isometry
   reduction, unconditional bond-dimension-1 permutation realization, and trace
-  obstructions for the unweighted antipode `S(X) = (σ X)†`). The unrestricted
+  obstructions for the unweighted antipode `S(X) = (σ X)†`), weighted BNS
+  `C*`-weak-Hopf antipode and automatic derivation of weighted Frobenius
+  reciprocity and Perron–Frobenius weights from raw gauge-equivalent `L`-matrices
+  under block-scalar physical Gram and unitary normal periodic-adjoint MPOs
+  (`JointMixedWeakHopfWeighted*.lean`, `JointBlockActionGram.lean`,
+  `JointWeightedSliceAdjoint.lean`, `JointMixedWeakHopfRepS3.lean`,
+  `FusionWeightedWeakHopfRealization.lean`). The unrestricted
   adjoint-closure-free commutation statement remains open.
 - `glm23_fibonacci_module_rank_scope.tex` records that the source's claim that
   the Fibonacci algebra has only the two-block invariant subspace is

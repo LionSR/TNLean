@@ -52,13 +52,27 @@ weights on the same boundary pre-bialgebra,
 Definition~\ref{def:mpo_joint_weighted_frobenius_reciprocity} and
 Theorem~\ref{thm:mpo_joint_weighted_bns_weak_hopf} discharge all
 Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms from weighted unitary
-Frobenius reciprocity via Lemma~\ref{lem:mpo_joint_word_core_bns}, and
-Definition~\ref{def:mpo_joint_rep_s3_regular_data} with
-Theorem~\ref{thm:mpo_joint_rep_s3_regular_bns} instantiate all axioms on the
-regular module of $\mathrm{Rep}(S_3)$ while proving that no unweighted
-realization exists on the same fusion base. This removes the simultaneous
-one-site spanning restriction recorded in~\cite{gap:glm23_mixed_weak_hopf_realization}
-and delineates the multi-block weak-Hopf boundary recorded
+Frobenius reciprocity via Lemma~\ref{lem:mpo_joint_word_core_bns}.
+Definition~\ref{def:mpo_block_scalar_physical_gram},
+Theorem~\ref{thm:mpo_action_gram_complete_block_scalar},
+Lemmas~\ref{lem:mpo_weighted_slice_adjoint_unitary}
+and~\ref{lem:mpo_unitary_gauge_and_cap_of_periodic_adjoint}, and
+Theorem~\ref{thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint}
+derive all weighted Frobenius reciprocity data—including completeness, unitary
+bond gauges, unit fusion caps, unitary slice-adjoint intertwiners, unit-modulus
+endpoint phases, equal endpoint bond dimensions, and combinatorial
+Perron--Frobenius weights—automatically from block-scalar endpoint physical
+Gram matrices and periodic physical adjoint duality of unitary normal
+operators. Theorem~\ref{thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv}
+removes both pre-isometric action maps and literal $L$-matrix equality via
+Gram-square-root whitening and the multi-block Haar cointegral unitary gauge
+upgrade, and Definition~\ref{def:mpo_joint_rep_s3_regular_data} with
+Theorem~\ref{thm:mpo_joint_rep_s3_regular_bns} instantiate this general
+derivation on the regular module of $\mathrm{Rep}(S_3)$ while proving that no
+unweighted realization exists on the same fusion base. This removes the
+simultaneous one-site spanning and hand-supplied weighted-reciprocity
+restrictions recorded in~\cite{gap:glm23_mixed_weak_hopf_realization} and
+delineates the multi-block weak-Hopf boundary recorded
 in~\cite{gap:glm23_block_injective_mixed_path}, following the finite-length
 spanning framework of~\cite[lines~317--345]{Cirac2016MPDO_arXiv}, the
 pre-bialgebra duality of~\cite{Molnar2022MPOAlgebrasI}, and the mixed
@@ -1681,6 +1695,408 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     Lemma~\ref{lem:mpo_joint_weighted_prebialgebra}.
 \end{proof}
 
+\begin{definition}[Block-scalar physical Gram and action multiplicity Gram matrix]
+    \label{def:mpo_block_scalar_physical_gram}
+    \leanok
+    \discussion{11255}
+    \lean{MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram,
+        MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.wordTupleSpanTop_one,
+        MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.isInjective,
+        MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.isNormal,
+        MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.alphabet_pos,
+        MPSTensor.MPOSymmetry.blockActionGramMatrix}
+    \uses{def:blockwise_product_word_span,def:normal_tensor}
+    Let $\{A_x\}_{x=0}^{s-1}$ be a multi-block matrix product state tensor
+    family on a finite physical alphabet of size $d$ with block bond dimensions
+    $D_x$, and let $\gamma:\Fin{s}\to\R$.
+    \begin{enumerate}
+        \item The family $\{A_x\}$ has a \emph{block-scalar physical Gram
+                  matrix} with scale $\gamma$ if $\gamma_x>0$ for all
+              $x\in\Fin{s}$ and
+              \begin{align}
+                  \sum_{i=0}^{d-1}\overline{(A_x^i)_{a,b}}\,(A_y^i)_{u,v}
+                   & =\delta_{x,y}\,\delta_{a,u}\,\delta_{b,v}\,\gamma_x
+                  \label{eq:mpo_block_scalar_gram}
+              \end{align}
+              for all $x,y\in\Fin{s}$, $a,b\in\Fin{D_x}$, and
+              $u,v\in\Fin{D_y}$. Any such family automatically spans
+              $\bigoplus_{x=0}^{s-1} M_{D_x}(\C)$ simultaneously at length~$1$,
+              has every block $A_x$ one-site injective and normal, and forces
+              $d>0$ whenever some $D_x>0$.
+        \item For action synthesis maps
+              $W_{x,y,\mu}\in M_{(\chi D_x)\times D_y}(\C)$
+              ($\mu\in\Fin{M_{x,y}}$), the \emph{action multiplicity Gram
+                  matrix} $G_{x,y}\in M_{M_{x,y}}(\C)$ is defined by
+              \begin{align}
+                  (G_{x,y})_{\mu,\nu}
+                   & =\frac{1}{D_y}\tr\!\bigl(W_{x,y,\mu}^\dagger W_{x,y,\nu}\bigr).
+                  \label{eq:mpo_action_gram_matrix}
+              \end{align}
+    \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Action Gram positivity, inversion, and automatic completeness]
+    \label{thm:mpo_action_gram_complete_block_scalar}
+    \leanok
+    \discussion{11255}
+    \lean{MPSTensor.MPOSymmetry.actionGram_and_complete_of_blockScalarGram,
+        MPSTensor.MPOSymmetry.fusion_complete_of_unitary}
+    \uses{def:mpo_block_scalar_physical_gram}
+    \begin{enumerate}
+        \item Let $\{A_x\}_{x=0}^{s-1}$ have positive bond dimensions $D_x>0$
+              and block-scalar physical Gram scale $\gamma$. Let $O$ be a
+              column-unitary operator tensor
+              ($\sum_k (O^{k,i})^\dagger O^{k,j}=\delta_{i,j}\Id_\chi$) with
+              exact biorthogonal action decompositions
+              $O\cdot A_x=\sum_{y,\mu} W_{x,y,\mu} A_y V_{x,y,\mu}$ (without
+              assuming $V=W^\dagger$). Then for all $x,y,y_1,y_2\in\Fin{s}$ and
+              multiplicity indices:
+              \begin{itemize}
+                  \item $\gamma_y D_y=\gamma_x D_x$ whenever $M_{x,y}>0$;
+                  \item the action multiplicity Gram matrix $G_{x,y}$ is
+                        positive definite;
+                  \item $W_{x,y,\mu_1}^\dagger W_{x,y,\mu_2}=(G_{x,y})_{\mu_1,\mu_2}\Id_{D_y}$,
+                        and $W_{x,y_1,\mu_1}^\dagger W_{x,y_2,\mu_2}=0$ for
+                        $y_1\neq y_2$;
+                  \item $V_{x,y,\mu}=\sum_\nu (G_{x,y}^{-1})_{\mu,\nu}\,W_{x,y,\nu}^\dagger$;
+                  \item action completeness holds:
+                        $\sum_{y,\mu} W_{x,y,\mu} V_{x,y,\mu}=\Id_{\chi D_x}$.
+              \end{itemize}
+        \item If $d>0$ and $\{O_a\}_{a=0}^{r-1}$ are column-unitary operator
+              tensors with exact biorthogonal isometric fusion decompositions
+              $V^F_{ab;c,\mu}=(W^F_{ab;c,\mu})^\dagger$, then fusion
+              completeness holds:
+              $\sum_{c,\mu} W^F_{ab;c,\mu} V^F_{ab;c,\mu}=\Id_{\chi_a\chi_b}$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_block_scalar_physical_gram}
+    For~(1), column unitarity of $O$ and (\ref{eq:mpo_block_scalar_gram}) give
+    $\sum_i (O\cdot A_x)^i{}^{\dagger}(O\cdot A_x)^i=\gamma_x D_x\,\Id_{\chi D_x}$.
+    Substituting the biorthogonal action decomposition and evaluating
+    $\sum_i (A_{y_1}^i)^\dagger B A_{y_2}^i=\delta_{y_1,y_2}\gamma_{y_1}\tr(B)\Id$
+    yields
+    $\gamma_x D_x\Id=\sum_{y,\mu_1,\mu_2}\gamma_y D_y (G_{x,y})_{\mu_1,\mu_2}
+        V_{x,y,\mu_1}^\dagger V_{x,y,\mu_2}$.
+    Sandwiching by $W_{x,y_1,\nu_1}^\dagger$ and $W_{x,y_2,\nu_2}$ isolates
+    the single term $(\nu_1,\nu_2)$ for $y_1=y_2$ and gives $0$ for
+    $y_1\neq y_2$. Taking traces when $M_{x,y}>0$ forces $\gamma_y D_y=\gamma_x D_x$
+    (since $W_{x,y,\nu}\neq 0$ implies $\tr(W_{x,y,\nu}^\dagger W_{x,y,\nu})>0$),
+    yielding $W_{x,y,\mu_1}^\dagger W_{x,y,\mu_2}=(G_{x,y})_{\mu_1,\mu_2}\Id_{D_y}$.
+    Positive definiteness of $G_{x,y}$ follows from linear independence of
+    $\{W_{x,y,\mu}\}_\mu$ (witnessed by $V_{x,y,\nu}$), and multiplying the
+    master identity by $W_{x,y,\mu}$ gives $W_{x,y,\mu}^\dagger=\sum_\nu
+        (G_{x,y})_{\mu,\nu}V_{x,y,\nu}$, whence inversion and completeness follow.
+    For~(2), fixing any $i_0\in\Fin{d}$, column unitarity of $O_a$ and $O_b$
+    gives $\sum_k (O_a O_b)^{k,i_0}{}^{\dagger}(O_a O_b)^{k,i_0}=\Id$, while
+    substituting the isometric fusion decomposition reduces the same sum to
+    $\sum_{c,\mu}W^F_{ab;c,\mu}V^F_{ab;c,\mu}$.
+\end{proof}
+
+\begin{lemma}[Weighted slice-adjoint reciprocity and two-sided unitarity]
+    \label{lem:mpo_weighted_slice_adjoint_unitary}
+    \leanok
+    \discussion{11255}
+    \lean{MPSTensor.MPOSymmetry.weightedSliceAdjointM,
+        MPSTensor.MPOSymmetry.weightedSliceAdjointM_frob,
+        MPSTensor.MPOSymmetry.weightedSliceAdjointM_conjTranspose_mul,
+        MPSTensor.MPOSymmetry.weightedSliceAdjointM_mul_conjTranspose,
+        MPSTensor.MPOSymmetry.card_action_dual_eq_of_blockScalarGram}
+    \uses{def:mpo_block_scalar_physical_gram,thm:mpo_action_gram_complete_block_scalar,lem:mpo_cap_joint_slice_adjoint}
+    Let $\{A_x\}_{x=0}^{s-1}$ have positive bond dimensions $D_x>0$ and
+    block-scalar physical Gram scale $\gamma$. Let $T,T'$ be column-unitary
+    operator tensors intertwined by a unitary bond gauge $U$ via
+    $T^{\dagger_{\mathrm{phys}}}=U T' U^\dagger$, with exact biorthogonal
+    action decompositions $(V,W)$ and $(V',W')$ of multiplicities $M$ and $M'$.
+    Define the weighted slice-adjoint matrix
+    \begin{align}
+        M^{\mathrm{wt}}_{y,x}
+         & =\sqrt{\frac{D_x}{D_y}}\,M^{\mathrm{slice}}_{y,x}(U^\dagger,W,V')
+        \in M_{M_{y,x}\times M'_{x,y}}(\C).
+        \label{eq:mpo_weighted_slice_adjoint_def}
+    \end{align}
+    \begin{enumerate}
+        \item For all $y,x,\mu,\alpha,r,k$, the weighted Frobenius reciprocity
+              identity~(\ref{eq:mpo_joint_weighted_frob}) holds with block
+              weights $w_x=D_x$ and multiplicity matrix $M^{\mathrm{wt}}_{y,x}$
+              without assuming $D_x=D_y$.
+        \item If both action decompositions are isometric ($V=W^\dagger$ and
+              $V'=(W')^\dagger$), then $M^{\mathrm{wt}}_{y,x}$ is two-sided
+              unitary ($(M^{\mathrm{wt}}_{y,x})^\dagger M^{\mathrm{wt}}_{y,x}=\Id$
+              and $M^{\mathrm{wt}}_{y,x}(M^{\mathrm{wt}}_{y,x})^\dagger=\Id$),
+              and in particular the action multiplicities satisfy automatic
+              duality $M_{y,x}=M'_{x,y}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_action_gram_complete_block_scalar,lem:mpo_cap_joint_slice_adjoint}
+    Comparing the two evaluations of
+    $\sum_j\overline{(T\cdot A_y)^j_{(\alpha,k),(\beta,l)}}(A_x^j)_{u,v}$ via
+    (\ref{eq:mpo_block_scalar_gram}) and using $\gamma_y/\gamma_x=D_x/D_y$ from
+    Theorem~\ref{thm:mpo_action_gram_complete_block_scalar}(1) on nonempty
+    transitions (and $0=0$ when both multiplicities vanish) yields the
+    weighted slice-adjoint sum identity
+    $\sum_\mu\overline{W_{y,x,\mu;(\alpha,k),u}V_{y,x,\mu;v,(\beta,l)}}
+        =(D_x/D_y)\sum_\nu(UW'_{x,y,\nu})_{(\alpha,u),k}(V'_{x,y,\nu}U^\dagger)_{l,(\beta,v)}$.
+    Contracting against $\overline{W_{y,x,\mu_0;(\beta,l),v}}$ and using
+    biorthogonality proves~(1). Substituting the same weighted sum identity into
+    $(M^{\mathrm{wt}}_{y,x})^\dagger M^{\mathrm{wt}}_{y,x}$ under isometric
+    actions gives column isometry; applying the symmetric identity to
+    $(T',T,U^T)$ shows $M^{\mathrm{wt}}_{x,y}(U^T,W',V)=(M^{\mathrm{wt}}_{y,x})^T$,
+    yielding row isometry and equality of dimensions
+    $M_{y,x}=\tr(\Id_{M_{y,x}})=\tr(\Id_{M'_{x,y}})=M'_{x,y}$.
+\end{proof}
+
+\begin{lemma}[Automatic unitary bond gauges and unit-channel fusion caps]
+    \label{lem:mpo_unitary_gauge_and_cap_of_periodic_adjoint}
+    \leanok
+    \discussion{11255}
+    \lean{MPSTensor.MPOSymmetry.exists_unitaryBondGauge_of_isPeriodicAdjointFamily,
+        MPSTensor.MPOSymmetry.exists_unitFusionCap_eq_smul_conjTranspose}
+    \uses{thm:glm_normal_adjoint_gauge}
+    Let $\{O_a\}_{a=0}^{r-1}$ be normal operator tensors of positive bond
+    dimensions $\chi_a>0$ on a physical alphabet of size $d$.
+    \begin{enumerate}
+        \item If $\{O_a\}$ is row- and column-unitary and forms a periodic
+              adjoint family for an involution $a\mapsto\bar a$, then for every
+              $a\in\Fin{r}$ there exists a unitary bond gauge
+              $U_a\in M_{\chi_a\times\chi_{\bar a}}(\C)$
+              ($U_a U_a^\dagger=\Id$, $U_a^\dagger U_a=\Id$) such that
+              $O_a^{\dagger_{\mathrm{phys}}}=U_a O_{\bar a} U_a^\dagger$.
+        \item If $\{O_a\}$ is column-unitary with a unit block $e\in\Fin{r}$
+              ($\chi_e=1$, $O_e^{i,j}=\delta_{i,j}\Id_1$), $U$ is a unitary
+              bond gauge intertwining $O_a^{\dagger_{\mathrm{phys}}}=U O_b U^\dagger$,
+              and $k_e\in\Fin{N_{a,b}^e}$ is an isometric unit fusion channel
+              ($V^F_{a,b;e,k_e}=(W^F_{a,b;e,k_e})^\dagger$), then there exists
+              $\kappa\in\C$ with $|\kappa|^2\chi_a=1$ such that
+              \begin{align}
+                  (W^F_{a,b;e,k_e})_{(\beta,\beta'),u} & =\kappa\,(U^\dagger)_{\beta',\beta}
+                  \label{eq:mpo_unit_fusion_cap_align}
+              \end{align}
+              for all $\beta\in\Fin{\chi_a}$, $\beta'\in\Fin{\chi_b}$, and
+              $u\in\Fin{\chi_e}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:glm_normal_adjoint_gauge}
+    For~(1), Lemma~\ref{thm:glm_normal_adjoint_gauge} provides mutually inverse
+    gauges $V,W$ with $O_a^{\dagger_{\mathrm{phys}}}=W O_{\bar a} V$. Setting
+    $H=W^\dagger W$ and $B_{i,j}=O_{\bar a}^{i,j}$, row and column unitarity
+    of $O_a$ and $O_{\bar a}$ evaluate all four terms of
+    $\sum_{i,j}\tr([B_{i,j},H]^\dagger[B_{i,j},H])$ to $d\tr(H^2)$, so the sum
+    vanishes and $H$ commutes with every $O_{\bar a}^{i,j}$. Normality of
+    $O_{\bar a}$ forces $H=r\Id$ with $r>0$, so $U_a=r^{-1/2}W$ is unitary.
+    For~(2), rewriting the intertwining relation
+    $(O_a O_b)W^F_{a,b;e,k_e}=W^F_{a,b;e,k_e}O_e$ in matrix form for
+    $K_{\beta,\beta'}=(W^F_{a,b;e,k_e})_{(\beta,\beta'),0}$ and setting
+    $M=K U^T$ gives $\sum_k O_a^{i,k} M (O_a^{j,k})^\dagger=\delta_{i,j}M$.
+    Column unitarity of $O_a$ then implies that $M^\dagger$ commutes with every
+    $O_a^{j,l}$, so normality of $O_a$ forces $M=\kappa\Id$ and hence
+    $K=\kappa\overline{U}$, i.e., (\ref{eq:mpo_unit_fusion_cap_align}). Isometry
+    of $W^F_{a,b;e,k_e}$ evaluates $|\kappa|^2\tr(U U^\dagger)=|\kappa|^2\chi_a=1$.
+\end{proof}
+
+\begin{theorem}[Automatic derivation of weighted Frobenius reciprocity and BNS weak-Hopf axioms]
+    \label{thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint}
+    \leanok
+    \discussion{11255}
+    \lean{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.χ₀_eq_χ₁,
+        MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofPosLeftEigenvector,
+        MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofBlockScalarGram,
+        MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofPeriodicAdjoint,
+        MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofFusionRingPeriodicAdjoint,
+        MPSTensor.MPOSymmetry.isBNSWeakHopfData_ofFusionRingPeriodicAdjoint}
+    \uses{def:mpo_joint_weighted_frobenius_reciprocity,thm:mpo_joint_weighted_bns_weak_hopf,thm:mpo_action_gram_complete_block_scalar,lem:mpo_weighted_slice_adjoint_unitary,lem:mpo_unitary_gauge_and_cap_of_periodic_adjoint,def:mposym_fusion_ring}
+    Let a base multi-block fusion datum of
+    Definition~\ref{def:mpo_joint_mixed_fusion_data} be given.
+    \begin{enumerate}
+        \item Every weighted unitary Frobenius reciprocity structure on the base
+              datum forces equal endpoint operator bond dimensions
+              $\chi_0(a)=\chi_1(a)$ for all $a\in\Fin{r}$.
+        \item (\emph{Weight transport}) Given a weighted unitary Frobenius
+              reciprocity structure with positive weights $w_0$, any other
+              positive common left eigenvector $w:\Fin{s}\to(0,\infty)$ of the
+              action matrices ($\sum_x M_{a,x,y}w_x=\chi_0(a)w_y$) satisfies
+              $w_x/w_y=(w_0)_x/(w_0)_y$ whenever $M_{a,y,x}>0$ (without assuming
+              irreducibility of $\{M_a\}$), and therefore yields a weighted
+              unitary Frobenius reciprocity structure with weights $w$ and the
+              same gauges and multiplicity intertwiners.
+        \item Suppose both endpoint operator families $\{O_{0,a}\},\{O_{1,a}\}$
+              are row- and column-unitary, all endpoint fusion and action maps
+              are isometric, and both endpoint state families
+              $\{A_{0,x}\},\{A_{1,x}\}$ have block-scalar physical Gram
+              matrices. Then:
+              \begin{itemize}
+                  \item given unitary bond gauges $U_{p,a}$ intertwining
+                        $O_{p,a}^{\dagger_{\mathrm{phys}}}=U_{p,a}O_{p,\bar a}U_{p,a}^\dagger$
+                        and unit fusion channels $k_e(a)\in\Fin{N_{a,\bar a}^{e_0}}$,
+                        there is a constructive weighted unitary Frobenius
+                        reciprocity structure with weights $w_x=D_0(x)$;
+                  \item if instead $\{O_{0,a}\}$ and $\{O_{1,a}\}$ are periodic
+                        adjoint families for the involution $a\mapsto\bar a$,
+                        the unitary gauges $U_{p,a}$ are derived automatically;
+                  \item when $(N,e_0,\overline{\cdot})$ is a fusion
+                        ring, the channels $k_e(a)$ and involution are supplied
+                        automatically, yielding a constructive weighted unitary
+                        Frobenius reciprocity structure for the purely
+                        combinatorial Perron--Frobenius weights
+                        \begin{align}
+                            w_t & =\sum_{c=0}^{r-1}\sum_{x=0}^{s-1} d_c\,M_{c,x,t}
+                            \label{eq:mpo_pf_nim_weights}
+                        \end{align}
+                        together with all Böhm--Nill--Szlachányi $C^*$-weak-Hopf
+                        algebra axioms of
+                        Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates}(3)~\cite{gap:glm23_mixed_weak_hopf_realization,gap:glm23_block_injective_mixed_path}.
+              \end{itemize}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_joint_weighted_bns_weak_hopf,thm:mpo_action_gram_complete_block_scalar,lem:mpo_weighted_slice_adjoint_unitary,lem:mpo_unitary_gauge_and_cap_of_periodic_adjoint,def:mposym_fusion_ring}
+    For~(1), contracting
+    (\ref{eq:mpo_joint_weighted_pf_left})--(\ref{eq:mpo_joint_weighted_pf_right})
+    against $w$ yields
+    $\chi_0(a)\sum_y w_y^2=\sum_{x,y}M_{a,x,y}w_x w_y=\chi_1(a)\sum_x w_x^2$,
+    and $\sum_x w_x^2>0$ gives $\chi_0(a)=\chi_1(a)$. For~(2), using
+    $M_{a,x,y}=M_{\bar a,y,x}$ and the common left eigenvalue equations for
+    $u=w_0$ and $v=w$, the Dirichlet energy
+    $\sum_{x,y}M_{a,x,y}u_x u_y(v_x/u_x-v_y/u_y)^2$ expands to
+    $2\chi_0(a)\sum_x v_x^2-2\sum_x v_x(\chi_0(a)v_x)=0$; nonnegativity of
+    every summand forces $v_x/u_x=v_y/u_y$ whenever $M_{a,x,y}>0$, so
+    $v_x/v_y=u_x/u_y$ on every nonempty transition.
+
+    For~(3), Theorem~\ref{thm:mpo_action_gram_complete_block_scalar} supplies
+    endpoint fusion and action completeness, and
+    Lemma~\ref{lem:mpo_weighted_slice_adjoint_unitary} yields two-sided unitary
+    matrices $M_{p,a,y,x}=M^{\mathrm{wt}}_{p;y,x}$ satisfying
+    (\ref{eq:mpo_joint_weighted_frob}) with weights $D_p$ and duality
+    $M_{a,y,x}=M_{\bar a,x,y}$. Lemma~\ref{lem:mpo_unitary_gauge_and_cap_of_periodic_adjoint}(2)
+    produces cap scalars $\kappa_{p,a}$ with $|\kappa_{p,a}|^2\chi_p(a)=1$.
+    Equating the unit-channel action $L$-matrices $L_0=L_1$ via
+    Lemma~\ref{lem:mpo_cap_joint_slice_adjoint} gives
+    $\kappa_{1,a}\sqrt{D_1(y)/D_1(x)}\,M_{1,a,y,x}
+        =\kappa_{0,a}\sqrt{D_0(y)/D_0(x)}\,M_{0,a,y,x}$.
+    Taking squared Frobenius norms and using unitarity of $M_{p,a,y,x}$ forces
+    $|\kappa_{1,a}|^2 D_1(y)/D_1(x)=|\kappa_{0,a}|^2 D_0(y)/D_0(x)$ whenever
+    $M_{a,y,x}>0$. Combining the left eigenvalue equations for $D_0$ and $D_1$
+    with the Dirichlet-energy identity forces $D_1(x)/D_1(y)=D_0(x)/D_0(y)$ on
+    every nonempty transition, $|\kappa_{1,a}|=|\kappa_{0,a}|$ (hence
+    $\chi_0(a)=\chi_1(a)$), and $M_{1,a,y,x}=c_a M_{0,a,y,x}$ with unit-modulus
+    phase $c_a=\kappa_{0,a}\kappa_{1,a}^{-1}$. Periodic adjoint duality
+    supplies $U_{p,a}$ via
+    Lemma~\ref{lem:mpo_unitary_gauge_and_cap_of_periodic_adjoint}(1) (with
+    $\chi_1(a)>0$ derived from the unit fusion retraction). Finally, under a
+    fusion ring structure, the Perron--Frobenius dimensions satisfy
+    $d_a=\chi_0(a)$, so (\ref{eq:mpo_pf_nim_weights}) defines a positive common
+    left eigenvector of $\{M_a\}$; applying~(2) and
+    Theorem~\ref{thm:mpo_joint_weighted_bns_weak_hopf}(3) finishes the proof.
+\end{proof}
+
+\begin{theorem}[Raw-data weighted $C^*$-weak-Hopf realization from gauge-equivalent action $L$-matrices]
+    \label{thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv}
+    \leanok
+    \discussion{11255}
+    \lean{MPSTensor.MPOSymmetry.actionWhiteningGauge,
+        MPSTensor.MPOSymmetry.orthonormalizeBlockAction,
+        MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_isometric,
+        MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_actionLMatrixGaugeEquiv}
+    \uses{thm:mpo_action_gram_complete_block_scalar,thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint,def:mpo_action_l_matrix_gauge_equiv,thm:mpo_cap_multi_block_realization,thm:mpo_cap_multi_block_haar_cointegral}
+    \begin{enumerate}
+        \item (\emph{Action Gram-square-root whitening}) Let $\{A_x\}_{x=0}^{s-1}$
+              have positive bond dimensions $D_x>0$ and block-scalar physical
+              Gram matrix, and let $\{O_a\}$ be column-unitary with exact
+              biorthogonal action decompositions $(V^A,W^A)$ satisfying the
+              unit-block action conventions at $e_0$ ($\chi_{e_0}=1$,
+              $M_{e_0,x,y}=\delta_{x,y}$). Regauging $(V^A,W^A)$ by the
+              positive-definite multiplicity gauge $G_{a,x,y}=H_{a,x,y}^{1/2}$
+              (with inverse $H_{a,x,y}^{-1/2}$, where
+              $H_{a,x,y}=G_{x,y}(W^A_a)$ is the action Gram matrix) produces an
+              isometric action decomposition $(V^{A\prime},W^{A\prime})$
+              ($V^{A\prime}=(W^{A\prime})^\dagger$) preserving exact
+              biorthogonal decompositions, the unit-block action conventions,
+              and action $L$-matrix gauge equivalence.
+        \item (\emph{Automatic unitarity of isometric $L$-matrices}) Whenever
+              exact biorthogonal fusion and action decompositions on positive-bond
+              normal state blocks with a simultaneous positive word span are
+              both isometric ($V^F=(W^F)^\dagger$, $V^A=(W^A)^\dagger$), every
+              multi-block action $L$-matrix $L^{a,b}_{x,y}$ is two-sided unitary.
+        \item (\emph{Full raw-data weak-Hopf realization}) Suppose two endpoint
+              families $(O_0,A_0,V^F_0,W^F_0,V^A_0,W^A_0)$ and
+              $(O_1,A_1,V^F_1,W^F_1,V^A_1,W^A_1)$ satisfy:
+              \begin{itemize}
+                  \item positive bond dimensions $D_p(x)>0$, $\chi_0(a)>0$, and
+                        nonempty action $\exists x,y,\,M_{a,x,y}>0$;
+                  \item fusion-ring multiplicities $(N,e_0,\overline{\cdot})$
+                        with unit-block conventions and matching unit fusion
+                        scalars $W^F_{0;e_0,e_0,e_0}=W^F_{1;e_0,e_0,e_0}$;
+                  \item row- and column-unitary normal endpoint operators
+                        $\{O_{0,a}\},\{O_{1,a}\}$ forming periodic adjoint
+                        families, with pairwise gauge-phase separation on
+                        $\{O_{0,a}\}$;
+                  \item isometric endpoint fusion maps
+                        $V^F_p=(W^F_p)^\dagger$, arbitrary (not necessarily
+                        isometric) exact biorthogonal action maps $(V^A_p,W^A_p)$,
+                        block-scalar endpoint physical Gram matrices on
+                        $\{A_{0,x}\},\{A_{1,x}\}$, and action $L$-matrix gauge
+                        equivalence
+                        $L(W^F_0,V^A_0,W^A_0)\sim_{\GL} L(W^F_1,V^A_1,W^A_1)$.
+              \end{itemize}
+              Then there exist gauge-equivalent isometric action maps
+              $(V^{A\prime}_0,W^{A\prime}_0)$ and
+              $(V^{A\prime}_1,W^{A\prime}_1)$ preserving all action
+              decompositions and unit-block conventions, satisfying literal
+              $L$-matrix equality
+              $L(W^F_0,V^{A\prime}_0,W^{A\prime}_0)
+                  =L(W^F_1,V^{A\prime}_1,W^{A\prime}_1)$, carrying a
+              constructive weighted unitary Frobenius reciprocity structure for
+              the Perron--Frobenius weights~(\ref{eq:mpo_pf_nim_weights}), and
+              satisfying all Böhm--Nill--Szlachányi $C^*$-weak-Hopf algebra
+              axioms~\cite{gap:glm23_mixed_weak_hopf_realization,gap:glm23_block_injective_mixed_path}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_action_gram_complete_block_scalar,thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint,thm:mpo_cap_multi_block_realization,thm:mpo_cap_multi_block_haar_cointegral}
+    For~(1), Theorem~\ref{thm:mpo_action_gram_complete_block_scalar}(1) shows
+    that $H_{a,x,y}$ is positive definite and $V^A_{a,x,y,\mu}=\sum_\nu
+        (H_{a,x,y}^{-1})_{\mu,\nu}(W^A_{a,x,y,\nu})^\dagger$. Letting
+    $S=H_{a,x,y}^{1/2}$ and $S^{-1}=H_{a,x,y}^{-1/2}$ (both Hermitian), the
+    regauged maps satisfy
+    $V^{A\prime}_\mu=\sum_\nu (S H^{-1})_{\mu,\nu}(W^A_\nu)^\dagger
+        =\sum_\nu (S^{-1})_{\mu,\nu}(W^A_\nu)^\dagger
+        =\sum_\nu\overline{(S^{-1})_{\nu,\mu}}(W^A_\nu)^\dagger=(W^{A\prime}_\mu)^\dagger$.
+    At $a=e_0$, $x=y$, the unit-block conventions give $H_{e_0,x,x}=I_1$, so
+    $S=S^{-1}=I_1$ and the unit-block action maps are unchanged.
+
+    For~(2), since Kronecker products with identity matrices and the bond
+    associator permutation matrix commute with conjugate transposition,
+    isometry of $(V^F,W^F)$ and $(V^A,W^A)$ implies
+    $(L^{a,b}_{x,y})^\dagger = (L^{\mathrm{inv}})^{a,b}_{x,y}$, so two-sided
+    unitarity follows directly from invertibility of the action $L$-matrix.
+
+    For~(3), applying~(1) to both endpoints produces isometric action maps
+    $(V^{A\prime}_0,W^{A\prime}_0)$ and $(V^{A\prime}_1,W^{A\prime}_1)$ whose
+    action $L$-matrices $L'_0,L'_1$ are unitary by~(2) and $\GL$-gauge
+    equivalent by transitivity. By
+    Theorem~\ref{thm:mpo_cap_multi_block_realization}, $L'_0$ solves the
+    multi-block coupled pentagon equation for the fusion $F$-matrix of
+    $(V^F_0,W^F_0)$, so
+    Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral} yields the
+    multi-block Haar cointegral for $L'_0$ and upgrades the $\GL$-gauge
+    equivalence $L'_1\sim_{\GL}L'_0$ to a unitary gauge family $U_{a,x,y}$.
+    Evaluating the unitary gauge law at $(e_0,e_0,e_0;x,x,x)$ gives
+    $W^F_{1;e_0,e_0,e_0}=U_{e_0,x,x}W^F_{0;e_0,e_0,e_0}$; since the unit fusion
+    scalar is nonzero (by isometry) and matches across endpoints,
+    $U_{e_0,x,x}=I_1$. Regauging $(V^{A\prime}_1,W^{A\prime}_1)$ by $U^{-1}$
+    preserves exact decompositions, isometry, and the unit-block conventions
+    while achieving literal $L$-matrix equality. Applying
+    Theorem~\ref{thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint}(3)
+    concludes the proof.
+\end{proof}
+
 \begin{definition}[Regular-module fusion and Clebsch--Gordan data for $\mathrm{Rep}(S_3)$]
     \label{def:mpo_joint_rep_s3_regular_data}
     \leanok
@@ -1688,13 +2104,14 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     \lean{MPSTensor.MPOSymmetry.repS3Dim,
         MPSTensor.MPOSymmetry.repS3Weight,
         MPSTensor.MPOSymmetry.repS3Irrep,
+        MPSTensor.MPOSymmetry.repS3Irrep_isBlockScalarPhysicalGram,
         MPSTensor.MPOSymmetry.repS3MPO,
         MPSTensor.MPOSymmetry.repS3Mult,
         MPSTensor.MPOSymmetry.repS3CG,
         MPSTensor.MPOSymmetry.repS3RegularFusionBase,
         MPSTensor.MPOSymmetry.repS3RegularFrobeniusReciprocity,
         MPSTensor.MPOSymmetry.repS3RegularWeightedData}
-    \uses{def:mpo_joint_mixed_fusion_data,def:mpo_joint_weighted_frobenius_reciprocity}
+    \uses{def:mpo_joint_mixed_fusion_data,def:mpo_joint_weighted_frobenius_reciprocity,def:mpo_block_scalar_physical_gram,thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint}
     Let $r=s=3$, $d_0=d_1=6$, bond dimensions $d=(1,2,1)$ for the three simple
     objects $(1,\sigma,\varepsilon)$ of $\mathrm{Rep}(S_3)$, and positive
     Frobenius--Perron block weights $w=(1,2,1)$. Let $\omega=-\tfrac12+i\tfrac{\sqrt3}{2}$
@@ -1717,10 +2134,11 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     $W_{1,1}^2=(0,\tfrac{1}{\sqrt2},-\tfrac{1}{\sqrt2},0)^T$, and
     $W_{1,1}^1=\bigl(\begin{smallmatrix}0 & 1 \\ 0 & 0 \\ 0 & 0 \\ 1 & 0\end{smallmatrix}\bigr)$,
     with $V_{a,b}^c=(W_{a,b}^c)^\dagger$, identical left and right endpoints,
-    self-dual involution $\bar a=a$, unit $e_0=0$, bond gauges
-    $U_0=U_2=I_1$, $U_1=\sigma_x$, and unit reciprocity intertwiners
-    $M_{0,a,y,x}=M_{1,a,y,x}=1$ ($c_a=1$). These assemble the base fusion
-    datum, weighted unitary Frobenius reciprocity structure, and weighted
+    self-dual involution $\bar a=a$, unit $e_0=0$, and unitary bond gauges
+    $U_0=U_2=I_1$, $U_1=\sigma_x$. Schur orthogonality establishes the
+    block-scalar physical Gram property with $\gamma_x=6/d_x$, from which
+    Theorem~\ref{thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint}(3)
+    derives the weighted unitary Frobenius reciprocity structure and weighted
     multi-block realization on the regular module of $\mathrm{Rep}(S_3)$.
 \end{definition}
 
@@ -1746,18 +2164,21 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_joint_weighted_bns_weak_hopf,lem:mpo_joint_cross_trace_and_antipode_unique}
+    \uses{thm:mpo_joint_weighted_bns_weak_hopf,thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint,lem:mpo_joint_cross_trace_and_antipode_unique}
     Schur orthogonality
     $\sum_{g=0}^5 \tfrac{d_x}{6}\overline{\rho_x(g)_{i,j}}\,\rho_y(g)_{k,l}
         =\delta_{x,y}\delta_{i,k}\delta_{j,l}$
-    establishes simultaneous one-site spanning of $\{\rho_x\}$ and one-site
-    injectivity (hence normality) of each $O_a$; evaluating $O_0$ and $O_2$ at
-    $(0,0)$ and $(3,3)$ separates the two $1$-dimensional blocks up to gauge
-    and phase; direct verification confirms unitary intertwining
-    $(\rho_a(g)\otimes\rho_b(g))W_{a,b}^c=W_{a,b}^c\rho_c(g)$, completeness
-    $\sum_c W_{a,b}^c(W_{a,b}^c)^\dagger=\Id$, and weighted Frobenius
-    reciprocity~(\ref{eq:mpo_joint_weighted_frob}) with all signs $+1$.
-    Part~(1) then follows directly from
+    establishes the block-scalar physical Gram property with $\gamma_x=6/d_x$,
+    simultaneous one-site spanning of $\{\rho_x\}$, and one-site injectivity
+    (hence normality) of each $O_a$; evaluating $O_0$ and $O_2$ at $(0,0)$ and
+    $(3,3)$ separates the two $1$-dimensional blocks up to gauge and phase;
+    direct verification confirms unitary intertwining
+    $(\rho_a(g)\otimes\rho_b(g))W_{a,b}^c=W_{a,b}^c\rho_c(g)$ and conjugation
+    by $U_a$. Applying
+    Theorem~\ref{thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint}(3)
+    automatically supplies completeness, weighted unitary Frobenius
+    reciprocity~(\ref{eq:mpo_joint_weighted_frob}), and unit-modulus phase
+    alignment, so part~(1) follows from
     Theorem~\ref{thm:mpo_joint_weighted_bns_weak_hopf}(3). For~(2), applying
     (\ref{eq:mpo_joint_cross_trace_constraint}) of
     Lemma~\ref{lem:mpo_joint_cross_trace_and_antipode_unique}(1) at
