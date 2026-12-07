@@ -33,11 +33,12 @@ Specifically, one universal pair `(A, K)` preceding `etaLD > 0` governs:
 `dim G(η_LD - μ)` states (line 1880). `β` and `s` parametrize sampling; `β = 1 / L²` gives
 `> 1 - 1 / L`.
 
-**Scope restriction (modified tree, extra buffer level, running time):** the tree retains full
-leaves (`≤ 4 ℓ`), one final collective trim per long node, `q ≥ 2`, the extra buffer level
-`3 w (⌈log₂ L⌉ + 2) ≤ η_LD` (or `+ 1` without root refinement), and asserts no running-time bound
-or identification with the printed `Generate` procedure; the fixed-bandwidth dependence of the
-leading constants is eliminated here. See `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and
+**Scope restriction (modified tree and running time):** the tree retains full
+leaves (`≤ 4 ℓ`), one final collective trim per long node, `q ≥ 2`, and asserts no running-time
+bound or identification with the printed `Generate` procedure; both the fixed-bandwidth dependence
+of the leading constants and the extra buffer level (`3 w ⌈log₂ L⌉ ≤ η_LD` for the tree,
+`3 w (⌈log₂ L⌉ + 1) ≤ η_LD` with root refinement, and `0 < μ ≤ η_LD` for exact-margin output) are
+eliminated here. See `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
@@ -84,18 +85,18 @@ private theorem tree_xi_le_one {L Dref : ℕ} (hDref : 1 ≤ Dref) :
   exact (div_le_iff₀ (by positivity)).mpr (by linarith only [hprod])
 
 private theorem tree_level_window_bounds {etaLD w : ℝ} {Klev L : ℕ} (hw : 0 < w)
-    (hdepth : 3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD) (hKL : Klev + 1 ≤ Nat.clog 2 L) :
-    6 * w ≤ etaLD - 3 * w * Klev ∧ etaLD - 3 * w * Klev ≤ etaLD := by
+    (hdepth : 3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD) (hKL : Klev + 1 ≤ Nat.clog 2 L) :
+    3 * w ≤ etaLD - 3 * w * Klev ∧ etaLD - 3 * w * Klev ≤ etaLD := by
   have h1 : 3 * w * ((Klev : ℝ) + 1) ≤ 3 * w * (Nat.clog 2 L : ℝ) :=
     mul_le_mul_of_nonneg_left (by exact_mod_cast hKL) (by positivity)
   have h2 : 0 ≤ 3 * w * (Klev : ℝ) := by positivity
-  exact ⟨by linarith only [hdepth, h1, hw], by linarith only [h2]⟩
+  exact ⟨by linarith only [hdepth, h1], by linarith only [h2]⟩
 
 private theorem tree_root_window_bounds {etaLD w : ℝ} {L : ℕ} (hw : 0 < w)
-    (hdepth2 : 3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD) :
-    6 * w ≤ etaLD - 3 * w * Nat.clog 2 L ∧ etaLD - 3 * w * Nat.clog 2 L ≤ etaLD := by
+    (hdepth1 : 3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD) :
+    3 * w ≤ etaLD - 3 * w * Nat.clog 2 L ∧ etaLD - 3 * w * Nat.clog 2 L ≤ etaLD := by
   have h0 : 0 ≤ 3 * w * (Nat.clog 2 L : ℝ) := by positivity
-  exact ⟨by linarith only [hdepth2], by linarith only [h0]⟩
+  exact ⟨by linarith only [hdepth1], by linarith only [h0]⟩
 
 private theorem inv_sq_lt_one_of_two_le {L : ℕ} (hL : 2 ≤ L) :
     1 / (L : ℝ) ^ 2 < 1 := by
@@ -120,7 +121,7 @@ theorem exists_uniform_bandwidth_ld_canonical_tree_output :
     ∃ A K : ℝ, 100 ≤ A ∧ 0 < K ∧
       ∀ (etaLD : ℝ), 0 < etaLD →
       ∀ (L q m : ℕ) (w : ℝ) (hq : 2 ≤ q), q ≤ m → 0 < w →
-      3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD →
+      3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
       ∀ (Φ : ManyBody.BondInteraction L q)
         (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1),
       let mi := 4 * m
@@ -298,7 +299,7 @@ theorem exists_uniform_bandwidth_ld_canonical_tree_output :
     fun δ hδ hδ1 ↦ ?_⟩
   obtain ⟨hbufferEta, hetaLe⟩ := tree_root_window_bounds hw hdepth2
   have hBounds := uniform_ld_refined_bond_bounds (A := A) (m := m) (count := count) (w := w)
-    (x := x) (v := etaLD - x) hK hLD hq (by dsimp only [x]; linarith only [hbufferEta, hw])
+    (x := x) (v := etaLD - x) hK hLD hq (by dsimp only [x]; linarith only [hbufferEta])
     (by dsimp only [x]; linarith only [hetaLe, hw]) hδ h0
   refine ⟨hBounds.2.2.2.2.2.2.2.1, hBounds.2.2.2.2.2.2.2.2, fun U hU ↦ ?_⟩
   have hS0close := (isViable_fullInterval_iff_isCloseTo _ (G eta)).mp
@@ -315,8 +316,7 @@ Theorem 6.3 (`t:alg2`), lines 1869–1878. -/
 theorem exists_uniform_bandwidth_ld_canonical_tree_output_high_prob :
     ∃ A K : ℝ, 100 ≤ A ∧ 0 < K ∧
       ∀ (etaLD : ℝ), 0 < etaLD →
-      ∀ (L q m : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), q ≤ m → 0 < μ →
-      μ * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD * ((Nat.clog 2 L : ℝ) + 1) →
+      ∀ (L q m : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), q ≤ m → 0 < μ → μ ≤ etaLD →
       let w : ℝ := μ / (3 * ((Nat.clog 2 L : ℝ) + 1))
       ∀ (Φ : ManyBody.BondInteraction L q)
         (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1),
@@ -373,17 +373,12 @@ theorem exists_uniform_bandwidth_ld_canonical_tree_output_high_prob :
   refine ⟨A, K, hA100, hK, ?_⟩
   intro etaLD hLD L q m μ hL hq hqm hμ hμLD w Φ h0 h1
   have hK1 : (0 : ℝ) < (Nat.clog 2 L : ℝ) + 1 := by positivity
-  have hwin : etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w = etaLD - μ := by
-    have : 3 * w * ((Nat.clog 2 L : ℝ) + 1) = μ := by dsimp only [w]; field_simp [hK1.ne']
-    linarith only [this]
+  have hw_eq : 3 * w * ((Nat.clog 2 L : ℝ) + 1) = μ := by dsimp only [w]; field_simp [hK1.ne']
+  have hwin : etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w = etaLD - μ := by linarith only [hw_eq]
   have hv_eq : etaLD - (etaLD - μ) = μ := by ring
-  have hdepth2 : 3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD := by
-    rw [show 3 * w * ((Nat.clog 2 L : ℝ) + 2) =
-        μ * ((Nat.clog 2 L : ℝ) + 2) / ((Nat.clog 2 L : ℝ) + 1) by
-      dsimp only [w]; field_simp [hK1.ne'], div_le_iff₀ hK1]
-    exact hμLD
+  have hdepth1 : 3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD := by linarith only [hw_eq, hμLD]
   obtain ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, hbeta⟩ :=
-    hout etaLD hLD L q m w hq hqm (by dsimp only [w]; positivity) hdepth2 Φ h0 h1
+    hout etaLD hLD L q m w hq hqm (by dsimp only [w]; positivity) hdepth1 Φ h0 h1
   have hb0 : 0 < 1 / (L : ℝ) ^ 2 := by positivity
   obtain ⟨hs, hfin, hMeas, hCompl, _, hOut⟩ :=
     hbeta (1 / (L : ℝ) ^ 2) hb0 (inv_sq_lt_one_of_two_le hL)
@@ -404,7 +399,7 @@ theorem exists_uniform_bandwidth_ld_canonical_tree_output_source_buffer_high_pro
     ∃ A K : ℝ, 100 ≤ A ∧ 0 < K ∧
       ∀ (etaLD : ℝ), 0 < etaLD →
       ∀ (L q m : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), q ≤ m → 0 < μ →
-      μ * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD * Real.log L →
+      μ * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD * Real.log L →
       let w : ℝ := μ / (3 * Real.log L)
       ∀ (Φ : ManyBody.BondInteraction L q)
         (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1),
@@ -462,13 +457,13 @@ theorem exists_uniform_bandwidth_ld_canonical_tree_output_source_buffer_high_pro
   refine ⟨A, K, hA100, hK, ?_⟩
   intro etaLD hLD L q m μ hL hq hqm hμ hμLD w Φ h0 h1
   have hlogL : 0 < Real.log L := Real.log_pos (by exact_mod_cast (by omega : 1 < L))
-  have hdepth2 : 3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD := by
-    rw [show 3 * w * ((Nat.clog 2 L : ℝ) + 2) =
-        μ * ((Nat.clog 2 L : ℝ) + 2) / Real.log L by dsimp only [w]; field_simp [hlogL.ne'],
+  have hdepth1 : 3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD := by
+    rw [show 3 * w * ((Nat.clog 2 L : ℝ) + 1) =
+        μ * ((Nat.clog 2 L : ℝ) + 1) / Real.log L by dsimp only [w]; field_simp [hlogL.ne'],
       div_le_iff₀ hlogL]
     exact hμLD
   obtain ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, hbeta⟩ :=
-    hout etaLD hLD L q m w hq hqm (by dsimp only [w]; positivity) hdepth2 Φ h0 h1
+    hout etaLD hLD L q m w hq hqm (by dsimp only [w]; positivity) hdepth1 Φ h0 h1
   have hb0 : 0 < 1 / (L : ℝ) ^ 2 := by positivity
   obtain ⟨hs, hfin, hMeas, hCompl, _, hOut⟩ :=
     hbeta (1 / (L : ℝ) ^ 2) hb0 (inv_sq_lt_one_of_two_le hL)
@@ -546,8 +541,8 @@ def HasUniformLDPrintedNodeTree {L q : ℕ} (A K : ℝ) (m : ℕ) (etaLD w : ℝ
 /-- **Bandwidth-uniform `D s²`-bounded merge tree and Borel-event Ritz output.** One universal
 pair `(A, K)` (`100 ≤ A`, `0 < K`), quantified before `etaLD > 0`, supplies both:
 - the `D s²`-bounded canonical merge tree (`HasUniformLDPrintedNodeTree`) with explicit uniform
-  reference bond under `3 w (⌈log₂ L⌉ + 1) ≤ etaLD` (for every `K' ≥ K`);
-- under `3 w (⌈log₂ L⌉ + 2) ≤ etaLD`, deterministic refined bond bounds on `Bout` at the printed
+  reference bond under `3 w ⌈log₂ L⌉ ≤ etaLD` (for every `K' ≥ K`);
+- under `3 w (⌈log₂ L⌉ + 1) ≤ etaLD`, deterministic refined bond bounds on `Bout` at the printed
   node envelope `M₀ = D s²` and, for every `U ∈ Good`, root closeness and
   `HasUniformLDRefinedRitzOutput` at `x = etaLD - 3 w (⌈log₂ L⌉ + 1)`.
 
@@ -559,13 +554,13 @@ theorem exists_uniform_bandwidth_ld_printed_node_tree_output :
       (∀ (K' : ℝ), K ≤ K' →
         ∀ (etaLD : ℝ), 0 < etaLD →
         ∀ (L q m : ℕ) (w : ℝ) (hq : 2 ≤ q), q ≤ m → 0 < w →
-        3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
+        3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD →
         ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
           (∀ i, Φ.term i ≤ 1) →
         HasUniformLDPrintedNodeTree A K' m etaLD w Φ h0 hq (fun _ _ _ _ _ _ _ ↦ True)) ∧
       (∀ (etaLD : ℝ), 0 < etaLD →
         ∀ (L q m : ℕ) (w : ℝ) (hq : 2 ≤ q), q ≤ m → 0 < w →
-        3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD →
+        3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
         ∀ (Φ : ManyBody.BondInteraction L q)
           (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1),
         let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
@@ -603,7 +598,7 @@ theorem exists_uniform_bandwidth_ld_printed_node_tree_output :
       ∀ (K' : ℝ), K ≤ K' →
       ∀ (etaLD : ℝ), 0 < etaLD →
       ∀ (L q m : ℕ) (w : ℝ) (hq : 2 ≤ q), q ≤ m → 0 < w →
-      3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
+      3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD →
       ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
         (∀ i, Φ.term i ≤ 1) →
       HasUniformLDPrintedNodeTree A K' m etaLD w Φ h0 hq (fun _ _ _ _ _ _ _ ↦ True) := by
@@ -732,7 +727,7 @@ theorem exists_uniform_bandwidth_ld_printed_node_tree_output :
   obtain ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, _⟩ := hbeta beta h0b h1b
   refine ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, fun δ hδ hδ1 ↦ ?_⟩
   obtain ⟨hbufferEta, hetaLe⟩ := tree_root_window_bounds hw hdepth2
-  have hx0 : 0 ≤ x := by dsimp only [x]; linarith only [hbufferEta, hw]
+  have hx0 : 0 ≤ x := by dsimp only [x]; linarith only [hbufferEta]
   have hv0 : 0 < etaLD - x := by dsimp only [x]; linarith only [hetaLe, hw]
   refine ⟨(uniform_ld_refined_bond_bounds (A := A) (m := m) (w := w)
       (x := x) (v := etaLD - x) hK hLD hq hx0 hv0 hδ h0).2.2.2.2.2.2.2.1,
@@ -752,8 +747,7 @@ Theorem 6.3 (`t:alg2`), lines 1869–1878. -/
 theorem exists_uniform_bandwidth_ld_printed_node_tree_output_exact_margin :
     ∃ A K : ℝ, 100 ≤ A ∧ 0 < K ∧
       ∀ (etaLD : ℝ), 0 < etaLD →
-      ∀ (L q m : ℕ) (μ : ℝ) (hq : 2 ≤ q), q ≤ m → 0 < μ →
-      μ * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD * ((Nat.clog 2 L : ℝ) + 1) →
+      ∀ (L q m : ℕ) (μ : ℝ) (hq : 2 ≤ q), q ≤ m → 0 < μ → μ ≤ etaLD →
       let w : ℝ := μ / (3 * ((Nat.clog 2 L : ℝ) + 1))
       ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
         (∀ i, Φ.term i ≤ 1) →
@@ -767,17 +761,12 @@ theorem exists_uniform_bandwidth_ld_printed_node_tree_output_exact_margin :
   refine ⟨A, K, hA100, hK, ?_⟩
   intro etaLD hLD L q m μ hq hqm hμ hμLD w Φ h0 h1
   have hK1 : (0 : ℝ) < (Nat.clog 2 L : ℝ) + 1 := by positivity
-  have hwin : etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w = etaLD - μ := by
-    have : 3 * w * ((Nat.clog 2 L : ℝ) + 1) = μ := by dsimp only [w]; field_simp [hK1.ne']
-    linarith only [this]
+  have hw_eq : 3 * w * ((Nat.clog 2 L : ℝ) + 1) = μ := by dsimp only [w]; field_simp [hK1.ne']
+  have hwin : etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w = etaLD - μ := by linarith only [hw_eq]
   have hv_eq : etaLD - (etaLD - μ) = μ := by ring
-  have hdepth2 : 3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD := by
-    rw [show 3 * w * ((Nat.clog 2 L : ℝ) + 2) =
-        μ * ((Nat.clog 2 L : ℝ) + 2) / ((Nat.clog 2 L : ℝ) + 1) by
-      dsimp only [w]; field_simp [hK1.ne'], div_le_iff₀ hK1]
-    exact hμLD
+  have hdepth1 : 3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD := by linarith only [hw_eq, hμLD]
   obtain ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, hbeta⟩ :=
-    hout etaLD hLD L q m w hq hqm (by dsimp only [w]; positivity) hdepth2 Φ h0 h1
+    hout etaLD hLD L q m w hq hqm (by dsimp only [w]; positivity) hdepth1 Φ h0 h1
   refine ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, fun beta h0b h1b ↦ ?_⟩
   obtain ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, hOut⟩ := hbeta beta h0b h1b
   refine ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, fun δ hδ hδ1 U hU ↦ ?_⟩
@@ -793,8 +782,7 @@ arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`), lines 1869–1878. -/
 theorem exists_uniform_bandwidth_ld_printed_node_tree_output_high_prob :
     ∃ A K : ℝ, 100 ≤ A ∧ 0 < K ∧
       ∀ (etaLD : ℝ), 0 < etaLD →
-      ∀ (L q m : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), q ≤ m → 0 < μ →
-      μ * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD * ((Nat.clog 2 L : ℝ) + 1) →
+      ∀ (L q m : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), q ≤ m → 0 < μ → μ ≤ etaLD →
       let w : ℝ := μ / (3 * ((Nat.clog 2 L : ℝ) + 1))
       ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
         (∀ i, Φ.term i ≤ 1) →
@@ -834,7 +822,7 @@ theorem exists_uniform_bandwidth_ld_printed_node_tree_output_source_buffer_high_
     ∃ A K : ℝ, 100 ≤ A ∧ 0 < K ∧
       ∀ (etaLD : ℝ), 0 < etaLD →
       ∀ (L q m : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), q ≤ m → 0 < μ →
-      μ * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD * Real.log L →
+      μ * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD * Real.log L →
       let w : ℝ := μ / (3 * Real.log L)
       ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
         (∀ i, Φ.term i ≤ 1) →
@@ -855,13 +843,13 @@ theorem exists_uniform_bandwidth_ld_printed_node_tree_output_source_buffer_high_
   refine ⟨A, K, hA100, hK, ?_⟩
   intro etaLD hLD L q m μ hL hq hqm hμ hμLD w Φ h0 h1 x
   have hlogL : 0 < Real.log L := Real.log_pos (by exact_mod_cast (by omega : 1 < L))
-  have hdepth2 : 3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD := by
-    rw [show 3 * w * ((Nat.clog 2 L : ℝ) + 2) =
-        μ * ((Nat.clog 2 L : ℝ) + 2) / Real.log L by dsimp only [w]; field_simp [hlogL.ne'],
+  have hdepth1 : 3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD := by
+    rw [show 3 * w * ((Nat.clog 2 L : ℝ) + 1) =
+        μ * ((Nat.clog 2 L : ℝ) + 1) / Real.log L by dsimp only [w]; field_simp [hlogL.ne'],
       div_le_iff₀ hlogL]
     exact hμLD
   obtain ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, hbeta⟩ :=
-    hout etaLD hLD L q m w hq hqm (by dsimp only [w]; positivity) hdepth2 Φ h0 h1
+    hout etaLD hLD L q m w hq hqm (by dsimp only [w]; positivity) hdepth1 Φ h0 h1
   refine ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, fun beta h0b h1b ↦ ?_⟩
   obtain ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, hOut⟩ := hbeta beta h0b h1b
   refine ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, fun hbeq ↦ ?_⟩

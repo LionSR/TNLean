@@ -2402,7 +2402,11 @@ further lift the bandwidth-uniform universal constants (quantified before
 sharp MPS approximations, sampled merge tree (canonical and printed-node),
 and root-refinement Ritz output; `DGMixedEntropy.lean` adds bandwidth-uniform
 mixed-state regional entropy and maximally-mixed inner-band mutual-information
-area laws. Running time, the extra buffer level, and
+area laws. The extra buffer level has been eliminated across the full family,
+tree, and output pipeline (`3w ≤ η`, tree depth `3w⌈log₂ L⌉ ≤ η_LD`, exact
+margin `0 < μ ≤ η_LD`), and `RawChebyshevRootRefinement.lean` adds
+single-operator whole-chain raw Chebyshev root refinement with zero clipping
+error and no `Dδ^(2 aδ)` generator blowup (`M = M₀ = D s²`). Running time and
 identification with literal `Generate` remain open.
 
 ## ALVV: the middle bond of the efficient Chebyshev projector

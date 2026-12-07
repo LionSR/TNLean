@@ -96,7 +96,7 @@ theorem exists_uniform_bandwidth_regional_low_density_family :
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({x // x ∉ J} → Fin q)
       ∃ F : Fin (D ^ 2) → EM →L[ℂ] EM,
-        ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+        ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
           Tlo ≤ Thi ∧
           Submodule.IsCloseTo nu
@@ -887,7 +887,7 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
               1 / (2 : ℝ) ^ (i + 1) := by
         obtain ⟨_hell, _hlog, Fops, hF⟩ :=
           hfamily etaLD hLD L q m p r i (b / 6) hq2 hqm hpr hrL hw Φ h0 h1
-        have hbuffer : 6 * (b / 6) ≤ etaLD - b / 2 := by linarith only [hbcap, hb]
+        have hbuffer : 3 * (b / 6) ≤ etaLD - b / 2 := by linarith only [hbcap, hb]
         have hsub : etaLD - b / 2 ≤ etaLD := by linarith only [hb]
         obtain ⟨Tlo, Thi, Delta, _hle, hupper, hlower, _hDelta, hbudget, himprove⟩ :=
           hF (etaLD - b / 2) hbuffer hsub

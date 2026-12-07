@@ -26,7 +26,7 @@ at lines 927–1005. Its explicit numerical budget is to be discharged by the
 accuracy-dependent scalar choice.
 
 **Scope restriction (interior windows):** The five-region fit conditions and
-buffer `6*w ≤ eta` are explicit; see
+buffer `3*w ≤ eta` are explicit; see
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 
 ## Buffered physical low-energy targets at one clipping scale
@@ -43,7 +43,7 @@ The fixed-bandwidth scalar theorem discharges its explicit residual budget.
 There is no assumption on a global spectral gap.
 
 **Scope restriction (interior windows):** The five-region fit conditions
-and the buffer `6*w ≤ eta` are explicit. Extending the construction to
+and the buffer `3*w ≤ eta` are explicit. Extending the construction to
 all intervals is separate; see
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
@@ -119,7 +119,7 @@ theorem exists_five_region_independent_low_energy_targets_of_residual_budget_at_
       star z ⬝ᵥ z = 1 ∧ B t e ∅ *ᵥ z = (E0 : ℂ) • z ∧
       (B t e ∅ - (E0 : ℂ) • 1).PosSemidef ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧
       ‖B t e K‖ ≤ 3 * t + 4 * (ell : ℝ) ∧
-      ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+      ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
       let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
         (E0 + eta - 2 * w)
       let higher := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
@@ -153,17 +153,17 @@ theorem exists_five_region_independent_low_energy_targets_of_residual_budget_at_
         ((hpos T).isHermitian.eigenvalues j : ℂ) •
           (hpos T).isHermitian.eigenvectorBasis j :=
     (hpos T).isHermitian.toEuclideanCLM_eigenvectorBasis j
-  have hresBound (T : Finset (Fin 5)) (c : ℝ) (hc : 0 < c) (hce : c ≤ etaLD) :
+  have hresBound (T : Finset (Fin 5)) (c : ℝ) (hc : 0 ≤ c) (hce : c ≤ etaLD) :
       ‖(Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
           (B t e ∅ - B t e K)).domRestrict
         (Submodule.spectralSpanLE (hpos T).isHermitian.eigenvectorBasis
           (hpos T).isHermitian.eigenvalues (E0 + c))‖ ≤
         (288 * Real.exp (11 / 8)) * Real.exp (-(t - etaLD) / 8) :=
-    (hres T c hc.le (by linarith only [hcut, hce])
+    (hres T c hc (by linarith only [hcut, hce])
       (hpos T).isHermitian.eigenvectorBasis (hpos T).isHermitian.eigenvalues (heigen T)).trans
       (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith only [hce]))
         (by positivity))
-  have hpert (T : Finset (Fin 5)) (c : ℝ) (hc : 0 < c) (hce : c ≤ etaLD)
+  have hpert (T : Finset (Fin 5)) (c : ℝ) (hc : 0 ≤ c) (hce : c ≤ etaLD)
       (v : EuclideanSpace ℂ (Fin L → Fin q))
       (hv : v ∈ Submodule.spectralSpanLE (hpos T).isHermitian.eigenvectorBasis
         (hpos T).isHermitian.eigenvalues (E0 + c)) :
@@ -177,7 +177,7 @@ theorem exists_five_region_independent_low_energy_targets_of_residual_budget_at_
           (Submodule.spectralSpanLE (hpos T).isHermitian.eigenvectorBasis
             (hpos T).isHermitian.eigenvalues (E0 + c))).le_of_opNorm_le
               (hresBound T c hc hce) ⟨v, hv⟩
-  have hclose (c : ℝ) (hc : 0 < c) (hce : c ≤ etaLD) :
+  have hclose (c : ℝ) (hc : 0 ≤ c) (hce : c ≤ etaLD) :
       Submodule.IsCloseTo delta
           (Submodule.spectralSpanLE (hpos K).isHermitian.eigenvectorBasis
             (hpos K).isHermitian.eigenvalues (E0 + c + w))
@@ -193,22 +193,35 @@ theorem exists_five_region_independent_low_energy_targets_of_residual_budget_at_
     have hsmallc : 2 * (6 + c) * xi ≤ delta * w ^ 2 :=
       (mul_le_mul_of_nonneg_right (by linarith only [hce]) hxi.le).trans hsmall
     have hbudget := five_region_spectral_window_budget E0 c xi w delta hE0 hE04
-      hc.le hxi hxi1 hw.le hdelta hsmallc
+      hc hxi hxi1 hw.le hdelta hsmallc
+    obtain ⟨m, hm0, hmc, hbm⟩ : ∃ m : ℝ, m ≤ 0 ∧ m < E0 + c ∧
+        (⌈((E0 + c) - m) / (2 * xi)⌉₊ : ℝ) * (xi + xi) ^ 2 ≤
+          delta * (E0 + c + w - (E0 + c) + xi) ^ 2 := by
+      rcases lt_or_eq_of_le (add_nonneg hE0 hc) with hEpos | hEzero
+      · exact ⟨0, le_rfl, hEpos, by simpa only [sub_zero, add_sub_cancel_left] using hbudget⟩
+      · refine ⟨-(2 * xi), by linarith only [hxi], by linarith only [hEzero, hxi], ?_⟩
+        have hdiv : ((E0 + c) - -(2 * xi)) / (2 * xi) = 1 := by
+          rw [← hEzero, zero_sub, neg_neg, div_self (by positivity)]
+        rw [hdiv, Nat.ceil_one, Nat.cast_one, one_mul, add_sub_cancel_left]
+        calc
+          (xi + xi) ^ 2 = 4 * xi ^ 2 := by ring
+          _ ≤ 2 * (6 + c) * xi := by
+            nlinarith only [hxi, hxi1, hc, mul_nonneg hxi.le (sub_nonneg.mpr hxi1)]
+          _ ≤ delta * w ^ 2 := hsmallc
+          _ ≤ delta * (w + xi) ^ 2 := by gcongr; linarith only [hxi]
     refine ⟨Submodule.isCloseTo_spectralSpanLE_of_perturbation
       (hpos ∅).isHermitian.eigenvectorBasis (hpos K).isHermitian.eigenvectorBasis
       (hpos ∅).isHermitian.eigenvalues (hpos K).isHermitian.eigenvalues
       (heigen ∅) (heigen K) (hpert ∅ c hc hce) hxi
-      (fun j _ ↦ (hpos ∅).eigenvalues_nonneg j) (by linarith only [hE0, hc])
-      (by linarith only [hw])
-      (by simpa only [sub_zero, add_sub_cancel_left] using hbudget), ?_⟩
+      (fun j _ ↦ hm0.trans ((hpos ∅).eigenvalues_nonneg j)) hmc
+      (by linarith only [hw]) hbm, ?_⟩
     exact Submodule.isCloseTo_spectralSpanLE_of_perturbation
       (hpos K).isHermitian.eigenvectorBasis (hpos ∅).isHermitian.eigenvectorBasis
       (hpos K).isHermitian.eigenvalues (hpos ∅).isHermitian.eigenvalues
       (heigen K) (heigen ∅)
       (fun v hv ↦ (norm_sub_rev _ _).trans_le (hpert K c hc hce v hv)) hxi
-      (fun j _ ↦ (hpos K).eigenvalues_nonneg j) (by linarith only [hE0, hc])
-      (by linarith only [hw])
-      (by simpa only [sub_zero, add_sub_cancel_left] using hbudget)
+      (fun j _ ↦ hm0.trans ((hpos K).eigenvalues_nonneg j)) hmc
+      (by linarith only [hw]) hbm
   have hupperClose : Submodule.IsCloseTo delta
       (Submodule.spectralSpanLE (hpos ∅).isHermitian.eigenvectorBasis
         (hpos ∅).isHermitian.eigenvalues (E0 + eta)) higher := by
@@ -222,7 +235,7 @@ theorem exists_five_region_independent_low_energy_targets_of_residual_budget_at_
     simpa only [lower,
       show E0 + (eta - 3 * w) = E0 + eta - 3 * w by ring,
       show E0 + eta - 3 * w + w = E0 + eta - 2 * w by ring] using
-      (hclose (eta - 3 * w) (by linarith only [hbuffer, hw]) (by linarith only [hw, hetaLD])).1
+      (hclose (eta - 3 * w) (by linarith only [hbuffer]) (by linarith only [hw, hetaLD])).1
   have hnest : lower ≤ higher := Submodule.spectralSpanLE_mono_cutoff
     (hpos K).isHermitian.eigenvectorBasis (hpos K).isHermitian.eigenvalues
     (by linarith only [hw])
@@ -281,7 +294,7 @@ theorem exists_five_region_low_energy_targets_of_residual_budget_at_error
       star z ⬝ᵥ z = 1 ∧ B (ell : ℝ) e ∅ *ᵥ z = (E0 : ℂ) • z ∧
       (B (ell : ℝ) e ∅ - (E0 : ℂ) • 1).PosSemidef ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧
       ‖B (ell : ℝ) e K‖ ≤ 7 * (ell : ℝ) ∧
-      ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+      ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
       let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
         (E0 + eta - 2 * w)
       let higher := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
@@ -339,7 +352,7 @@ theorem exists_five_region_low_energy_targets_of_residual_budget
       star z ⬝ᵥ z = 1 ∧ B (ell : ℝ) e ∅ *ᵥ z = (E0 : ℂ) • z ∧
       (B (ell : ℝ) e ∅ - (E0 : ℂ) • 1).PosSemidef ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧
       ‖B (ell : ℝ) e K‖ ≤ 7 * (ell : ℝ) ∧
-      ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+      ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
       let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
         (E0 + eta - 2 * w)
       let higher := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues

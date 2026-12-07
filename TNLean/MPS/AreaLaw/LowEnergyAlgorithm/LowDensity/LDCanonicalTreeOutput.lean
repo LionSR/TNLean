@@ -31,7 +31,7 @@ This module closes the reference-bond and Borel-event tree-to-output gaps betwee
 
 **Scope restriction (modified tree, fixed bandwidth, running time):** full leaves (`≤ 4 ℓ`),
 one final trim per long node, fixed-bandwidth constants, `q ≥ 2`,
-`3 w (⌈log₂ L⌉ + 2) ≤ η_LD`, and no running-time bound or identification with the printed
+`3 w (⌈log₂ L⌉ + 1) ≤ η_LD`, and no running-time bound or identification with the printed
 algorithm. See `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
@@ -407,7 +407,7 @@ private theorem hasLDRefinedRitzOutput_mono_energy {L q m count : ℕ}
   exact ⟨R, ψ, h1, h2, h3, h4, h5, h6, fun i ↦ (h7 i).trans (by linarith only [hE])⟩
 
 /-- **Deterministic root-refinement and Ritz-extraction bridge.** Given any whole-chain subspace
-`S0` of dimension at most `count` that is `3/200`-close to `G(eta)` (`6 w ≤ eta ≤ etaLD`) and
+`S0` of dimension at most `count` that is `3/200`-close to `G(eta)` (`3 w ≤ eta ≤ etaLD`) and
 `0 < δ < 1`, `exists_physical_ld_root_refinement` at `ldOutputAccuracy` followed by
 `Matrix.exists_orthonormal_ritz_energy_le` establishes `HasLDRefinedBondBounds` and
 `HasLDRefinedRitzOutput` with energy cap `E₀ + (eta - 3 w) + δ`. ALVV, arXiv:1602.08828v2,
@@ -423,7 +423,7 @@ theorem exists_ld_root_refinement_orthonormal_ritz_output (etaLD : ℝ) (hLD : 0
         (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
       let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
-      ∀ (eta : ℝ), 6 * w ≤ eta → eta ≤ etaLD →
+      ∀ (eta : ℝ), 3 * w ≤ eta → eta ≤ etaLD →
       ∀ (count : ℕ) (δ : ℝ), 0 < δ → δ < 1 →
       let x := eta - 3 * w
       HasLDRefinedBondBounds Cr K' m count etaLD w x (etaLD - x) δ h0 hq ∧
@@ -436,7 +436,7 @@ theorem exists_ld_root_refinement_orthonormal_ritz_output (etaLD : ℝ) (hLD : 0
   refine ⟨Cr, K, hCr, hCreta, hK, ?_⟩
   intro K' hKK' L q m w hq hqm hw Φ h0 h1 config hRaw G eta hbuffer hetaLD count δ hδ _hδ1 x
   let : Nonempty (Fin L → Fin q) := config
-  have hx : 0 ≤ x := by dsimp only [x]; linarith only [hbuffer, hw]
+  have hx : 0 ≤ x := by dsimp only [x]; linarith only [hbuffer]
   set rG : ℕ := Module.finrank ℂ (G etaLD); set rInner : ℕ := Module.finrank ℂ (G x)
   set A0 : ℝ := ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
     (Φ.hamiltonian - (minEigenvalue hRaw : ℂ) • 1)‖
@@ -592,7 +592,7 @@ private theorem high_prob_of_tree_output {L q m : ℕ} {C Cr K etaLD w x v Eoff 
   exact ⟨hComplLt, hSuccGe, hSuccLt, hRealLt, hP _ _ _ _ _ _ _ hOut⟩
 
 /-- **Probabilistic low-density canonical merge tree with explicit reference bounds and
-Borel-event Ritz output.** Under `3 w (⌈log₂ L⌉ + 2) ≤ etaLD`, the canonical tree satisfies
+Borel-event Ritz output.** Under `3 w (⌈log₂ L⌉ + 1) ≤ etaLD`, the canonical tree satisfies
 `HasLDCanonicalTreeWithExplicitRef` with `HasLDRefinedBondBounds` and, for every `U ∈ Good` and
 `0 < δ < 1`, root closeness to `G(etaLD - 3 w ⌈log₂ L⌉)` and `HasLDRefinedRitzOutput` at
 `x = etaLD - 3 w (⌈log₂ L⌉ + 1)` with energy cap `E₀ + x + δ`. ALVV, arXiv:1602.08828v2,
@@ -600,7 +600,7 @@ Theorem 6.3 (`t:alg2`), lines 1869–1878. -/
 theorem exists_physical_ld_canonical_tree_output (etaLD : ℝ) (hLD : 0 < etaLD) :
     ∃ C Cr K : ℝ, 100 ≤ C ∧ 19 + etaLD ≤ C ∧ 100 ≤ Cr ∧ 0 < K ∧
       ∀ (L q m : ℕ) (w : ℝ) (hq : 2 ≤ q), q ≤ m → 0 < w →
-      3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD →
+      3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
       ∀ (Φ : ManyBody.BondInteraction L q)
         (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1),
       let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
@@ -682,7 +682,7 @@ theorem exists_physical_ld_canonical_tree_output (etaLD : ℝ) (hLD : 0 < etaLD)
     have hKL' : Klev + 1 ≤ Nat.clog 2 L := by
       have := Nat.clog_mono_right 2 (show r - p ≤ L by omega); omega
     let etaJ := etaLD - 3 * w * Klev
-    have hbuffer : 6 * w ≤ etaJ := by
+    have hbuffer : 3 * w ≤ etaJ := by
       have : ((Klev : ℝ) + 1) ≤ Nat.clog 2 L := by exact_mod_cast hKL'
       dsimp only [etaJ]; nlinarith only [hdepth2, this, hw]
     have hetaLD : etaJ ≤ etaLD := by
@@ -752,8 +752,7 @@ With `w = μ / (3 (⌈log₂ L⌉ + 1))`, every `U ∈ Good` (`μ(Good) ≥ 1 - 
 `E₀ + (etaLD - μ) + δ`. ALVV, arXiv:1602.08828v2, `t:alg2`, lines 1869–1878. -/
 theorem exists_physical_ld_canonical_tree_output_exact_margin (etaLD : ℝ) (hLD : 0 < etaLD) :
     ∃ C Cr K : ℝ, 100 ≤ C ∧ 19 + etaLD ≤ C ∧ 100 ≤ Cr ∧ 0 < K ∧
-      ∀ (L q m : ℕ) (μ : ℝ) (hq : 2 ≤ q), q ≤ m → 0 < μ →
-      μ * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD * ((Nat.clog 2 L : ℝ) + 1) →
+      ∀ (L q m : ℕ) (μ : ℝ) (hq : 2 ≤ q), q ≤ m → 0 < μ → μ ≤ etaLD →
       let w : ℝ := μ / (3 * ((Nat.clog 2 L : ℝ) + 1))
       ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
         (∀ i, Φ.term i ≤ 1) →
@@ -769,17 +768,12 @@ theorem exists_physical_ld_canonical_tree_output_exact_margin (etaLD : ℝ) (hLD
   refine ⟨C, Cr, K, hC, hCeta, hCr, hK, ?_⟩
   intro L q m μ hq hqm hμ hμLD w Φ h0 h1
   have hK1 : (0 : ℝ) < (Nat.clog 2 L : ℝ) + 1 := by positivity
-  have hwin : etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w = etaLD - μ := by
-    have : 3 * w * ((Nat.clog 2 L : ℝ) + 1) = μ := by dsimp only [w]; field_simp [hK1.ne']
-    linarith only [this]
+  have hw_eq : 3 * w * ((Nat.clog 2 L : ℝ) + 1) = μ := by dsimp only [w]; field_simp [hK1.ne']
+  have hwin : etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w = etaLD - μ := by linarith only [hw_eq]
   have hv_eq : etaLD - (etaLD - μ) = μ := by ring
-  have hdepth2 : 3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD := by
-    rw [show 3 * w * ((Nat.clog 2 L : ℝ) + 2) =
-        μ * ((Nat.clog 2 L : ℝ) + 2) / ((Nat.clog 2 L : ℝ) + 1) by
-      dsimp only [w]; field_simp [hK1.ne'], div_le_iff₀ hK1]
-    exact hμLD
+  have hdepth1 : 3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD := by linarith only [hw_eq, hμLD]
   obtain ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, hbeta⟩ :=
-    hout L q m w hq hqm (by dsimp only [w]; positivity) hdepth2 Φ h0 h1
+    hout L q m w hq hqm (by dsimp only [w]; positivity) hdepth1 Φ h0 h1
   refine ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, fun beta h0b h1b ↦ ?_⟩
   obtain ⟨hs, hfin, hMeas, hCompl, hSucc, hOut⟩ := hbeta beta h0b h1b
   refine ⟨hs, hfin, hMeas, hCompl, hSucc, fun δ hδ hδ1 ↦ ?_⟩
@@ -793,8 +787,7 @@ orthonormal open-MPS Ritz vectors of energy `≤ E₀ + (etaLD - μ) + δ` (meas
 ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`), lines 1869–1878. -/
 theorem exists_physical_ld_canonical_tree_output_high_prob (etaLD : ℝ) (hLD : 0 < etaLD) :
     ∃ C Cr K : ℝ, 100 ≤ C ∧ 19 + etaLD ≤ C ∧ 100 ≤ Cr ∧ 0 < K ∧
-      ∀ (L q m : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), q ≤ m → 0 < μ →
-      μ * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD * ((Nat.clog 2 L : ℝ) + 1) →
+      ∀ (L q m : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), q ≤ m → 0 < μ → μ ≤ etaLD →
       let w : ℝ := μ / (3 * ((Nat.clog 2 L : ℝ) + 1))
       ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
         (∀ i, Φ.term i ≤ 1) →
@@ -814,7 +807,7 @@ theorem exists_physical_ld_canonical_tree_output_source_buffer_high_prob
     (etaLD : ℝ) (hLD : 0 < etaLD) :
     ∃ C Cr K : ℝ, 100 ≤ C ∧ 19 + etaLD ≤ C ∧ 100 ≤ Cr ∧ 0 < K ∧
       ∀ (L q m : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), q ≤ m → 0 < μ →
-      μ * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD * Real.log L →
+      μ * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD * Real.log L →
       let w : ℝ := μ / (3 * Real.log L)
       ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
         (∀ i, Φ.term i ≤ 1) →
@@ -825,13 +818,13 @@ theorem exists_physical_ld_canonical_tree_output_source_buffer_high_prob
   refine ⟨C, Cr, K, hC, hCeta, hCr, hK, ?_⟩
   intro L q m μ hL hq hqm hμ hμLD w Φ h0 h1 x
   have hlogL : 0 < Real.log L := Real.log_pos (by exact_mod_cast (by omega : 1 < L))
-  have hdepth2 : 3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD := by
-    rw [show 3 * w * ((Nat.clog 2 L : ℝ) + 2) =
-        μ * ((Nat.clog 2 L : ℝ) + 2) / Real.log L by dsimp only [w]; field_simp [hlogL.ne'],
+  have hdepth1 : 3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD := by
+    rw [show 3 * w * ((Nat.clog 2 L : ℝ) + 1) =
+        μ * ((Nat.clog 2 L : ℝ) + 1) / Real.log L by dsimp only [w]; field_simp [hlogL.ne'],
       div_le_iff₀ hlogL]
     exact hμLD
   exact high_prob_of_tree_output hL (hout L q m w hq hqm (by dsimp only [w]; positivity)
-    hdepth2 Φ h0 h1) (fun _ _ _ _ _ _ _ hOut δ hδ hδ1 ↦
+    hdepth1 Φ h0 h1) (fun _ _ _ _ _ _ _ hOut δ hδ hδ1 ↦
       let ⟨hBounds, hGood⟩ := hOut δ hδ hδ1
       ⟨hBounds, fun U hU ↦ hasLDRefinedRitzOutput_mono_energy (hGood U hU).2 (by
         have hbuf := source_buffer_le_window_shortening hL hμ.le

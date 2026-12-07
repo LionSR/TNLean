@@ -23,8 +23,10 @@ single-base refinement attaining the printed node bound $Ds^2$) directly to
 explicit reference-bond bounds, root refinement, and orthonormal Ritz
 extraction on the Borel success event. The final results lift the leading
 constants in both trees and in whole-chain root refinement to universal
-constants chosen before the bandwidth $\eta_{\rm LD}>0$, as recorded
-in~\cite{gap:alvv16_low_energy_family_scope}.
+constants chosen before the bandwidth $\eta_{\rm LD}>0$, eliminate the extra
+buffer level across the tree and refinement stages, and supply a whole-chain
+single-operator raw Chebyshev root refinement with zero clipping error and no
+generator blowup, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
 
 \begin{lemma}[Words of one filter between two nested spectral spaces]
     \label{lem:chebyshev_nested_word_family}
@@ -153,7 +155,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     eigenvectors of energy at most $E_0+\eta$, and put
     $r=\dim G(\eta_{\rm LD})$. Then $\ell\ge21$, and on every long interval
     there is a family of at most $D^2$ operators, chosen before the tree.
-    If $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$, there is a reference
+    If $3w\lceil\log_2L\rceil\le\eta_{\rm LD}$, there is a reference
     bond $D_{\rm ref}\ge1$ with the following property. Put
     $\xi=(1000D_{\rm ref}\sqrt{L+1})^{-1}$, and for $0<\beta<1$ put
     $A=1+\log r+\log D+\log(1/\beta)$, $s=\lceil4096rA\rceil$ and
@@ -180,7 +182,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     $T(p,r)=G(\eta_{\rm LD}-3w\lceil\log_2(r-p)\rceil)$ and the midpoint
     condition. At a long node of level $K+1$, both children have level at
     most $K$, so they are viable for $G(\eta)$ with $\eta=\eta_{\rm LD}-3wK$,
-    and $6w\le\eta\le\eta_{\rm LD}$. The upper target of the family has
+    and $3w\le\eta\le\eta_{\rm LD}$. The upper target of the family has
     dimension at most $\dim G(\eta)\le r$. By
     Lemma~\ref{lem:sampled_parent_two_windows} the sampled word image is
     $1/400$-viable for $G(\eta-3w)=T(p,r)$, and the trim against the
@@ -243,7 +245,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     Fix $\eta_{\rm LD}>0$, and let $C$ be the constant of
     Lemma~\ref{lem:dyadic_long_interval_low_energy_word_family} and $K$ that
     of Theorem~\ref{thm:low_energy_orthonormal_mps_basis}. Let
-    $6w\le\eta\le\eta_{\rm LD}$, and let $S_0$ be a space on the whole chain of dimension at
+    $3w\le\eta\le\eta_{\rm LD}$, and let $S_0$ be a space on the whole chain of dimension at
     most $M_0$ that is $3/200$-close to $G(\eta)$. For $0<\delta\le1$ put
     $i=\lceil\log_{16}\lceil1/\delta\rceil\rceil$ and
     $a=\lceil\log_2\lceil32/\delta\rceil\rceil$, and let $\ell_i$ and $D_i$ be
@@ -284,7 +286,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     \uses{lem:physical_ld_sampled_interval_tree,lem:physical_ld_root_refinement}
     In the setting of Lemma~\ref{lem:physical_ld_sampled_interval_tree}, take
     the failure parameter $\beta=1/2$ and the node bound $M_0=D^6s^3$, and
-    suppose $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$. Then for every
+    suppose $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$. Then for every
     $0<\delta\le1$ there is a space on the whole chain that is $\delta$-close
     to $G(\eta_{\rm LD}-3w\lceil\log_2L\rceil-3w)$ and consists of matrix
     product states of the bond dimension of
@@ -294,7 +296,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     \uses{lem:physical_ld_sampled_interval_tree,lem:physical_ld_root_refinement}
     Apply Lemma~\ref{lem:physical_ld_root_refinement} to the root of the tree,
     with $\eta=\eta_{\rm LD}-3w\lceil\log_2L\rceil$; the hypothesis gives
-    $6w\le\eta$.
+    $3w\le\eta$.
 \end{proof}
 
 \begin{lemma}[Extracting a window from a close space]
@@ -333,7 +335,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     \leanok
     \uses{lem:physical_ld_sampled_interval_tree,lem:physical_ld_root_refinement,lem:window_extraction}
     In the setting of Lemma~\ref{lem:physical_ld_sampled_interval_tree},
-    suppose $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$ and put
+    suppose $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$ and put
     $\eta=\eta_{\rm LD}-3w\lceil\log_2L\rceil$. For every failure parameter,
     the tree of that lemma has a root $S_0$, and for every $0<\delta<1$ the
     refinement $R$ of $S_0$ of Lemma~\ref{lem:physical_ld_root_refinement},
@@ -366,7 +368,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     \leanok
     \uses{lem:low_density_tree_algorithm}
     In the setting of Lemma~\ref{lem:low_density_tree_algorithm}, with
-    $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$ and
+    $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$ and
     $x=\eta_{\rm LD}-3w(\lceil\log_2L\rceil+1)$, for every $0<\delta<1$ there
     are an accuracy $0<\delta'<1$ and a refinement $R$ of the root, either the
     whole space or the trim of a word image of the root, such that $R$ is
@@ -422,8 +424,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     \uses{lem:low_density_tree_algorithm_output}
     In the setting of Lemma~\ref{lem:low_density_tree_algorithm_output}:
     \begin{enumerate}
-        \item For every $\mu>0$ with
-              $\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2L\rceil+1)$
+        \item For every $0<\mu\le\eta_{\rm LD}$
               and every $0<\delta<1$, choosing
               $w=\mu/(3(\lceil\log_2L\rceil+1))$ aligns the shortened window
               exactly with $\eta_{\rm LD}-\mu$, yielding
@@ -497,7 +498,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
               $D_{\rm ref}$.
         \item There are $C_r\ge\max\{100,19+\eta_{\rm LD}\}$ and $K_2>0$
               depending only on $\eta_{\rm LD}$ such that for every
-              $K'\ge K_2$, $6w\le\eta\le\eta_{\rm LD}$, $M_0\ge0$, and
+              $K'\ge K_2$, $3w\le\eta\le\eta_{\rm LD}$, $M_0\ge0$, and
               $0<\delta<1$, setting $x=\eta-3w$, $r_{\rm in}=\dim G(x)$,
               $\rho=3x/\delta+1$,
               $\delta'=\min\{1/2,\delta/(3((1+\rho)\|H-E_0\|+x+\delta+1))\}$,
@@ -574,7 +575,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     following properties for every nearest-neighbour chain $H=\sum_ih_i$ of
     length $L$ and local dimension $q\ge2$ with $0\le h_i\le\Id$, every
     $m\ge q$, and every $w>0$ satisfying
-    $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$. Put $r=\dim G(\eta_{\rm LD})$,
+    $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$. Put $r=\dim G(\eta_{\rm LD})$,
     $\eta=\eta_{\rm LD}-3w\lceil\log_2L\rceil$, and
     $x=\eta-3w=\eta_{\rm LD}-3w(\lceil\log_2L\rceil+1)$.
     \begin{enumerate}
@@ -606,8 +607,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
                   \langle\psi_j(\omega),H\psi_j(\omega)\rangle \le E_0 + x + \delta.
                   \label{eq:ld_canonical_tree_ritz_energy}
               \end{align}
-        \item For every $\mu>0$ with
-              $\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2L\rceil+1)$,
+        \item For every $0<\mu\le\eta_{\rm LD}$,
               choosing $w=\mu/(3(\lceil\log_2L\rceil+1))$ gives
               $x=\eta_{\rm LD}-\mu$, so on $S$ every sample yields
               $\dim G(\eta_{\rm LD}-\mu)$ orthonormal open matrix product Ritz
@@ -621,12 +621,12 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
                   \label{eq:ld_canonical_tree_high_prob}
               \end{align}
               With $w=\mu/(3(\lceil\log_2L\rceil+1))$ and
-              $\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2L\rceil+1)$,
+              $0<\mu\le\eta_{\rm LD}$,
               every sample $\omega\in S$ yields $\dim G(\eta_{\rm LD}-\mu)$
               orthonormal open matrix product Ritz states of energy at most
               $E_0+\eta_{\rm LD}-\mu+\delta$. With the source buffer
               $w=\mu/(3\log L)$ and
-              $\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}\log L$, every sample
+              $\mu(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}\log L$, every sample
               $\omega\in S$ yields $\dim G(x)$ orthonormal open matrix product
               Ritz states of energy at most $E_0+\eta_{\rm LD}-\mu+\delta$.
     \end{enumerate}
@@ -786,7 +786,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     merge tree with $c$ rounds per merge and trimming threshold
     $\xi=(1000 D_{\rm ref}\sqrt{L+1})^{-1}$.
     \begin{enumerate}
-        \item Under $3w(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}$, for every
+        \item Under $3w\lceil\log_2 L\rceil\le\eta_{\rm LD}$, for every
               $K'\ge K$ the reference bond satisfies~(\ref{eq:ld_tree_ref_bond_log}),
               every node of the canonical tree has dimension at most
               $M\le M_0=Ds^2$ for every choice of coordinates (covering all
@@ -800,7 +800,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
                   \mathbb P(S)             & \ge 1-(L-1)\beta.
                   \label{eq:ld_printed_borel_prob}
               \end{align}
-        \item Under $3w(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}$, put
+        \item Under $3w(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}$, put
               $\eta=\eta_{\rm LD}-3w\lceil\log_2 L\rceil$ and
               $x=\eta-3w=\eta_{\rm LD}-3w(\lceil\log_2 L\rceil+1)$. For every
               $0<\delta<1$, the deterministic refinement bond
@@ -817,8 +817,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
                   \langle\psi_j(\omega),H\psi_j(\omega)\rangle \le E_0 + x + \delta.
                   \label{eq:ld_printed_ritz_energy}
               \end{align}
-        \item For every $\mu>0$ with
-              $\mu(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2 L\rceil+1)$,
+        \item For every $0<\mu\le\eta_{\rm LD}$,
               choosing $w=\mu/(3(\lceil\log_2 L\rceil+1))$ aligns
               $x=\eta_{\rm LD}-\mu$, yielding $\dim G(\eta_{\rm LD}-\mu)$
               orthonormal open matrix product Ritz states of bond at most
@@ -837,7 +836,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
               $\dim G(x)$ orthonormal open matrix product Ritz states of energy
               at most $E_0+\eta_{\rm LD}-\mu+\delta$ with the source buffer
               $w=\mu/(3\log L)$ under
-              $\mu(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}\log L$.
+              $\mu(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}\log L$.
     \end{enumerate}
     This eliminates the cubic $D^6 s^3$ node-dimension overhead of
     Theorem~\ref{thm:physical_ld_canonical_tree_output} while retaining the
@@ -994,8 +993,8 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
                         $G(\eta)$ to $\Delta^a/(1-\delta)^2$-viability for a
                         $\nu_i$-close lower target of $G(\eta-3w)$ with
                         $D_i^{12}\Delta\le 10^{-5}$ for all
-                        $6w\le\eta\le\eta_{\rm LD}$.
-                  \item For every $K'\ge K_2$, $6w\le\eta\le\eta_{\rm LD}$,
+                        $3w\le\eta\le\eta_{\rm LD}$.
+                  \item For every $K'\ge K_2$, $3w\le\eta\le\eta_{\rm LD}$,
                         $M_0\ge 0$, and $0<\delta<1$, putting $x=\eta-3w$ and
                         $v=\eta_{\rm LD}-x$, the deterministic
                         bounds~(\ref{eq:ld_unif_refined_bond_poly})--(\ref{eq:ld_unif_refined_bond_log})
@@ -1088,7 +1087,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
               \end{align}
               and every long interval ($4\ell<r_0-p$) carries a fixed operator
               family of size $N\le D^2$. Under
-              $3w(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}$, put
+              $3w(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}$, put
               $\eta=\eta_{\rm LD}-3w\lceil\log_2 L\rceil$ and $x=\eta-3w$.
               For every $0<\beta<1$, with
               $s=\lceil 4096 r(1+\log r+\log D+\log(1/\beta))\rceil$ and
@@ -1113,11 +1112,11 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
               product Ritz states of energy at most
               $E_0+\eta_{\rm LD}-\mu+\delta$ with the exact-margin buffer
               $w=\mu/(3(\lceil\log_2 L\rceil+1))$ (under
-              $\mu(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2 L\rceil+1)$),
+              $0<\mu\le\eta_{\rm LD}$),
               and $\dim G(x)$ states of energy at most
               $E_0+\eta_{\rm LD}-\mu+\delta$ with the source buffer
               $w=\mu/(3\log L)$ (under
-              $\mu(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}\log L$).
+              $\mu(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}\log L$).
         \item \emph{Single-base printed-node tree ($D^c s\le Ds^2$).} Put
               $D=(m'\ell^2)^{44\ell}$; then $\ell\ge 21$,
               \begin{align}
@@ -1130,11 +1129,11 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
               $s=\lceil 4096 r(1+\log r+\log D+\log(1/\beta))\rceil$ and
               $c=\lceil\log_D s\rceil$ rounds per merge, every node obeys the
               unconditional printed bound $D^c s\le M_0=Ds^2$ for every sample.
-              Under $3w(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}$ (and every
+              Under $3w\lceil\log_2 L\rceil\le\eta_{\rm LD}$ (and every
               $K'\ge K$), the Borel viability event $S$ satisfies
               $\mathbb P(S^{\mathrm c})\le(L-1)\beta$ and
               $\mathbb P(S)\ge 1-(L-1)\beta$. Under
-              $3w(\lceil\log_2 L\rceil+2)\le\eta_{\rm LD}$, for every
+              $3w(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}$, for every
               $0<\delta<1$ the deterministic bounds~(\ref{eq:ld_unif_refined_bond_poly})--(\ref{eq:ld_unif_refined_bond_log})
               hold at the printed root-dimension envelope $M_0=Ds^2$, and every
               $\omega\in S$ yields a $3/200$-close root $S_0(\omega)$ and
@@ -1155,7 +1154,7 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     scope restrictions of~\cite{gap:alvv16_low_energy_family_scope}: exact-margin
     output count $\dim G(\eta_{\rm LD}-\mu)$ in place of the false-source count
     $r=\dim G(\eta_{\rm LD})$, full leaves of length at most $4\ell$, one final
-    collective trim per long node, the extra buffer level, and no running-time
+    collective trim per long node, and no running-time
     bound or identification with the printed algorithm.
 \end{theorem}
 \begin{proof}\leanok
@@ -1186,4 +1185,193 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     Theorem~\ref{thm:physical_ld_canonical_tree_output}, and
     inequality~(\ref{eq:low_density_source_buffer}) reduces the energy cap for
     $w=\mu/(3\log L)$ to $E_0+\eta_{\rm LD}-\mu+\delta$.
+\end{proof}
+
+\begin{lemma}[Single-operator raw Chebyshev root refinement with zero generator blowup]
+    \label{lem:ld_raw_chebyshev_root_refinement}
+    \lean{TNLean.MPS.AreaLaw.ALVV.rawChebyshevRootDegree,
+        TNLean.MPS.AreaLaw.ALVV.rawChebyshevRefinedOutputBond,
+        TNLean.MPS.AreaLaw.ALVV.HasRawChebyshevRefinedRitzOutput,
+        TNLean.MPS.AreaLaw.ALVV.rawChebyshev_single_operator_root_closeness,
+        TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_output}
+    \leanok
+    \uses{thm:ld_unif_mps_basis,lem:ld_explicit_reference_and_ritz_bridge,thm:interval_trimming_reference,lem:full_interval_viability,lem:full_interval_mps_span,lem:low_density_tree_algorithm_output}
+    Let $H=\sum_{i=0}^{L-2}h_i$ be a nearest-neighbour chain of length $L$ and
+    positive local dimension $q\ge 1$ with $0\le h_i\le\Id$, ground energy
+    $E_0=\min\sigma(H)$, and spectral spaces
+    $G(c)=\mathbf 1_{(-\infty,E_0+c]}(H)\mathcal H$.
+    \begin{enumerate}
+        \item For any $c_0<c_1$, any $\delta>0$, and any whole-chain subspace
+              $S_0$ that is $3/200$-close to $G(c_1)$, define the explicit
+              Chebyshev degree
+              \begin{align}
+                  n(L,c_0,c_1,\delta)
+                  = \left\lceil\frac{\log(64/\delta)}{4}
+                  \sqrt{\frac{\max\{c_1,L\}-c_0}{c_1-c_0}}\right\rceil.
+                  \label{eq:ld_raw_cheby_degree}
+              \end{align}
+              Then there exists a real polynomial $p$ of degree
+              $n(L,c_0,c_1,\delta)$ with $p(E_0+c_0)=1$ such that the
+              single-operator image $S_{\rm filt}=p(H)(S_0)$ obeys
+              $\dim S_{\rm filt}\le\dim S_0$ and is $(\delta/8)$-close to
+              $G(c_0)$, with zero clipping error.
+        \item There exists a universal constant $K>0$, quantified before
+              $\eta_{\rm LD}>0$, such that for every $K'\ge K$, every
+              $\eta_{\rm LD}>0$, every $L\ge 0$ and $q\ge 1$, every
+              $0\le c_0<c_1\le\eta_{\rm LD}$, every integer $M_0\ge 1$, and
+              every $0<\delta<1$, putting $r=\dim G(\eta_{\rm LD})$,
+              $r_{\rm in}=\dim G(c_0)$, $\rho=3c_0/\delta+1$,
+              $\delta'=\min\{1/2,\delta/(3((1+\rho)\|H-E_0\|+c_0+\delta+1))\}$,
+              $E_{\rm ref}=E_{\rm unif}(K',L,q,r_{\rm in},\eta_{\rm LD},\eta_{\rm LD}-c_0,\delta'/48)$
+              from~(\ref{eq:ld_unif_basis_log_bound}),
+              $B_{\rm ref}=\lfloor\exp E_{\rm ref}\rfloor$,
+              $D_{\rm ref,R}=r_{\rm in}rB_{\rm ref}$, and
+              $B_{\rm out}=M_0\lceil 256 D_{\rm ref,R}^2(L+1)M_0/(\delta')^2\rceil$,
+              one has $0<\delta'<1$, $1\le B_{\rm ref}$,
+              $\log B_{\rm ref}\le E_{\rm ref}$, $1\le D_{\rm ref,R}$,
+              $\log D_{\rm ref,R}\le\log r_{\rm in}+\log r+E_{\rm ref}$,
+              $1\le B_{\rm out}$, and
+              \begin{align}
+                  B_{\rm out}      & \le \frac{257\,D_{\rm ref,R}^2(L+1)M_0^2}{(\delta')^2},
+                  \label{eq:ld_raw_cheby_bond_poly}                                          \\
+                  \log B_{\rm out} & \le \log 257 + 2\log D_{\rm ref,R} + \log(L+1)
+                  + 2\log M_0 + 2\log(1/\delta').
+                  \label{eq:ld_raw_cheby_bond_log}
+              \end{align}
+              Moreover, for every whole-chain subspace $S_0$ with
+              $\dim S_0\le M_0$ that is $3/200$-close to $G(c_1)$, there exist
+              a real polynomial $p$ of degree $n(L,c_0,c_1,\delta')$ with
+              $p(E_0+c_0)=1$, an integer $1\le B\le B_{\rm ref}$, a collective
+              trim $R$ of $p(H)(S_0)$ at threshold
+              $\xi_R=\delta'/(16 r_{\rm in}rB\sqrt{L+1})$ satisfying
+              $\dim R\le M_0$ and $\delta'$-closeness to $G(c_0)$, and $r_{\rm in}$
+              pairwise orthonormal Ritz vectors
+              $\psi_1,\dots,\psi_{r_{\rm in}}\in R$ of $H$ compressed to $R$
+              such that every vector of $R$ (hence each $\psi_j$) is an open
+              matrix product state of sample-independent bond at most
+              $B_{\rm out}$ and satisfies
+              $\langle\psi_j,H\psi_j\rangle\le E_0+c_0+\delta$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:ld_unif_mps_basis,lem:ld_explicit_reference_and_ritz_bridge,thm:interval_trimming_reference,lem:full_interval_viability,lem:full_interval_mps_span,lem:low_density_tree_algorithm_output}
+    Since $0\le h_i\le\Id$ for each of the $L-1$ bonds, every eigenvalue of $H$
+    lies in $[0,L-1]$, hence $E_0\ge 0$ and $\sigma(H)\subseteq[E_0,u]$ where
+    $u=E_0+\max\{c_1,L\}\ge E_0+c_1$. On the full chain the exterior is empty,
+    so the Chebyshev spectral projector of degree $n=n(L,c_0,c_1,\delta)$
+    between $a=E_0+c_0$ and $b=E_0+c_1$ yields a real polynomial $p$ of degree
+    $n$ with $p(a)=1$ such that $K=p(H)$ leaves $G(c_0)$ and $G(c_1)^\perp$
+    invariant, satisfies $\|Kt\|\ge\|t\|$ on $G(c_0)$, and contracts
+    $G(c_1)^\perp$ with squared factor
+    \begin{align}
+        \Delta = 4\exp\!\left(-4n\sqrt{\frac{c_1-c_0}{\max\{c_1,L\}-c_0}}\right)
+        \le \frac{\delta}{16}.
+        \label{eq:ld_raw_cheby_suppression}
+    \end{align}
+    Nested error reduction for the single operator $K$ gives
+    $\dim K(S_0)\le\dim S_0$ and closeness of $K(S_0)$ to $G(c_0)$ at error
+    $\Delta/(1-3/200)^2\le\delta/8$, establishing part~1 with zero clipping
+    error. For part~2, let $K>0$ be the universal constant of
+    Theorem~\ref{thm:ld_unif_mps_basis}. The deterministic accuracy and bond
+    bounds~(\ref{eq:ld_raw_cheby_bond_poly})--(\ref{eq:ld_raw_cheby_bond_log})
+    follow from Lemma~\ref{lem:low_density_tree_algorithm_output} and
+    Lemma~\ref{lem:ld_explicit_reference_and_ritz_bridge}. Applying part~1 at
+    accuracy $\delta'$ gives $S_{\rm filt}=p(H)(S_0)$ with
+    $\dim S_{\rm filt}\le M_0$ and $(\delta'/8)$-closeness to $G(c_0)$;
+    Theorem~\ref{thm:ld_unif_mps_basis} at deficit $\eta_{\rm LD}-c_0$ and
+    accuracy $\delta'/48$ provides $1\le B\le B_{\rm ref}$ and a
+    $(\delta'/48)$-close open matrix product reference subspace of bond
+    $r_{\rm in}rB$. Trimming $S_{\rm filt}$ at $\xi_R$ via
+    Theorem~\ref{thm:interval_trimming_reference} yields $\dim R\le M_0$,
+    $\delta'$-closeness to $G(c_0)$ (since
+    $4(\delta'/8)+6(\delta'/48)+\delta'/4<\delta'$), and open matrix product
+    bond at most $B_{\rm out}$ via Lemma~\ref{lem:full_interval_mps_span}.
+    Finally, Lemma~\ref{lem:low_density_tree_algorithm_output} extracts
+    $r_{\rm in}$ pairwise orthonormal Ritz vectors in $R$ of energy at most
+    $E_0+c_0+\delta$.
+\end{proof}
+
+\begin{theorem}[Bandwidth-uniform printed-node merge tree with raw Chebyshev root refinement]
+    \label{thm:ld_unif_printed_tree_raw_chebyshev}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_output,
+        TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_high_prob,
+        TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob}
+    \leanok
+    \uses{thm:ld_unif_tree_output,lem:ld_raw_chebyshev_root_refinement,lem:low_density_source_buffer,thm:physical_ld_canonical_tree_output}
+    There exist universal constants $A\ge 100$ and $K>0$, quantified before
+    $\eta_{\rm LD}>0$, such that for every $\eta_{\rm LD}>0$, every
+    nearest-neighbour chain $H=\sum_i h_i$ of length $L$ and local dimension
+    $q\ge 2$ with $0\le h_i\le\Id$, every $m\ge q$, and every $w>0$ satisfying
+    the sharp tree depth condition $3w\lceil\log_2 L\rceil\le\eta_{\rm LD}$,
+    putting $\eta=\eta_{\rm LD}-3w\lceil\log_2 L\rceil$ and choosing any target
+    cutoff $0\le c_0<\eta$, the bandwidth-uniform single-base printed-node
+    merge tree of Theorem~\ref{thm:ld_unif_tree_output}
+    ($D=(4m\ell^2)^{44\ell}$, $c=\lceil\log_D s\rceil$, unconditional node
+    bound $D^c s\le M_0=Ds^2$, Borel viability event $S$ with
+    $\mathbb P(S^{\mathrm c})\le(L-1)\beta$ and
+    $\mathbb P(S)\ge 1-(L-1)\beta$) satisfies the following.
+    \begin{enumerate}
+        \item For every $0<\delta<1$, the sample-independent single-operator
+              raw Chebyshev bond
+              bounds~(\ref{eq:ld_raw_cheby_bond_poly})--(\ref{eq:ld_raw_cheby_bond_log})
+              hold at generator count $M_0=Ds^2$ (with no
+              $D_{\delta'}^{2a_{\delta'}}$ generator blowup and no short-chain
+              fallback), and for every sample $\omega\in S$ the root
+              $S_0(\omega)$ is $3/200$-close to $G(\eta)$ and admits a
+              single-operator raw Chebyshev refinement $R(\omega)$ of dimension
+              at most $M_0$ that is $\delta'$-close to $G(c_0)$ together with
+              $\dim G(c_0)$ pairwise orthonormal open matrix product Ritz
+              states of bond at most $B_{\rm out}$ and energy at most
+              $E_0+c_0+\delta$.
+        \item For $L\ge 2$ and $\beta=1/L^2$, one has
+              $\mathbb P(S^{\mathrm c})<1/L$ and
+              $\mathbb P(S)\ge 1-(L-1)/L^2>1-1/L$, and for every $0<\delta<1$
+              and every $\omega\in S$:
+              \begin{enumerate}
+                  \item for every $0<\mu\le\eta_{\rm LD}$, setting
+                        $w=\mu/(3(\lceil\log_2 L\rceil+1))$ and
+                        $c_0=\eta_{\rm LD}-\mu$ yields
+                        $\dim G(\eta_{\rm LD}-\mu)$ orthonormal open matrix
+                        product Ritz states of bond at most $B_{\rm out}$ (at
+                        $M_0=Ds^2$) and energy at most
+                        $E_0+\eta_{\rm LD}-\mu+\delta$;
+                  \item for every $\mu>0$ with
+                        $\mu(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}\log L$,
+                        setting $w=\mu/(3\log L)$ and $x=\eta-3w$ yields
+                        $\dim G(x)$ orthonormal open matrix product Ritz states
+                        of bond at most $B_{\rm out}$ (at $M_0=Ds^2$) and
+                        energy at most $E_0+\eta_{\rm LD}-\mu+\delta$.
+              \end{enumerate}
+    \end{enumerate}
+    This eliminates the extra buffer level, clipping error, short-chain
+    refinement fallback, and quasi-polynomial $D_{\delta'}^{2a_{\delta'}}$
+    generator blowup in whole-chain root refinement while retaining the
+    remaining scope restrictions of~\cite{gap:alvv16_low_energy_family_scope}:
+    exact-margin state count $\dim G(\eta_{\rm LD}-\mu)$ in place of the
+    false-source count $r=\dim G(\eta_{\rm LD})$, full leaves of length at
+    most $4\ell$, one final collective trim per long node, $q\ge 2$ in the
+    merge tree, and no running-time bound or identification with the printed
+    algorithm.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:ld_unif_tree_output,lem:ld_raw_chebyshev_root_refinement,lem:low_density_source_buffer,thm:physical_ld_canonical_tree_output}
+    Combine the bandwidth-uniform printed-node merge tree of
+    Theorem~\ref{thm:ld_unif_tree_output} (with universal constants
+    $A\ge 100$ and $K_{\rm tree}>0$) and Lemma~\ref{lem:ld_raw_chebyshev_root_refinement}
+    (with universal constant $K_{\rm ref}>0$) by setting
+    $K=\max\{K_{\rm tree},K_{\rm ref}\}$. Because $D\ge 1$ and $s\ge 1$, the
+    root generator count $M_0=Ds^2$ obeys $M_0\ge 1$; for every $\omega\in S$,
+    the root $S_0(\omega)$ is $3/200$-close to $G(\eta)$ with
+    $\dim S_0(\omega)\le M_0$, so part~2 of
+    Lemma~\ref{lem:ld_raw_chebyshev_root_refinement} directly yields part~1.
+    For part~2(a), $w=\mu/(3(\lceil\log_2 L\rceil+1))$ gives
+    $3w(\lceil\log_2 L\rceil+1)=\mu\le\eta_{\rm LD}$, so
+    $3w\lceil\log_2 L\rceil<\eta_{\rm LD}$ and
+    $0\le\eta_{\rm LD}-\mu<\eta_{\rm LD}-3w\lceil\log_2 L\rceil=\eta$. For
+    part~2(b), $\mu(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}\log L$ gives
+    $3w(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}$, so $0\le x<\eta$, and
+    inequality~(\ref{eq:low_density_source_buffer}) lowers the energy bound
+    $E_0+x+\delta$ to $E_0+\eta_{\rm LD}-\mu+\delta$. In both specializations,
+    $\beta=1/L^2$ ($L\ge 2$) yields $\mathbb P(S)>1-1/L$ via
+    Theorem~\ref{thm:physical_ld_canonical_tree_output}.
 \end{proof}

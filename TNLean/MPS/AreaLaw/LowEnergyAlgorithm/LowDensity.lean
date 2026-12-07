@@ -21,6 +21,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.PhysicalLDTreeNode
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.PhysicalLDTreeRefinement
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.PhysicalLowDensitySharpApproximation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.PositiveDimensionLowDensityApproximation
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.RawChebyshevRootRefinement
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.RegionalLowDensityFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpRegionalLowDensityFamily

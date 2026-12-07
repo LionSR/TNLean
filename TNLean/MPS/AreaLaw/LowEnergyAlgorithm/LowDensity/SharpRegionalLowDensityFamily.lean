@@ -160,7 +160,7 @@ theorem exists_sharp_regional_family_of_scalar_budgets
           (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
           (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
         ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ), N ≤ D ^ 2 ∧
-          ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+          ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
           (E0 + eta - 2 * w)
         let higher := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
@@ -318,7 +318,7 @@ theorem exists_fixed_bandwidth_sharp_regional_low_energy_family
           (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
           (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
         ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ), N ≤ D ^ 2 ∧
-          ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+          ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
           (E0 + eta - 2 * w)
         let higher := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues

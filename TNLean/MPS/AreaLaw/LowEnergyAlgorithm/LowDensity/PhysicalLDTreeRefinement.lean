@@ -77,7 +77,7 @@ set_option maxHeartbeats 1600000 in
 -- The refinement combines the dependent coordinates of the whole-chain family,
 -- the word image, the reference and the trim.
 /-- A whole-chain space that is `3/200`-close to the original window `G(η)`,
-with `6w ≤ η ≤ etaLD`, is refined for every `0 < δ ≤ 1` to a space `R` that
+with `3w ≤ η ≤ etaLD`, is refined for every `0 < δ ≤ 1` to a space `R` that
 is `δ`-close to `G(η - 3w)`. Either the chain has at most `4 * ell` sites
 and `R` is the whole local space, or `R` is the collective trim at the
 threshold `xi` of the image of the given space under the words of length
@@ -99,7 +99,7 @@ theorem exists_physical_ld_root_refinement (etaLD : ℝ) (hLD : 0 < etaLD) :
         (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
       let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
-      ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+      ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
       ∀ (count : ℕ) (S0 : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))),
       Submodule.IsCloseTo (3 / 200 : ℝ) (nativeFullIntervalSpace L q S0) (G eta) →
       Module.finrank ℂ S0 ≤ count →
@@ -175,7 +175,7 @@ theorem exists_physical_ld_root_refinement (etaLD : ℝ) (hLD : 0 < etaLD) :
   refine ⟨B, hB, hlogB, ?_⟩
   intro Dref xi M
   have hrInner : 1 ≤ rInner :=
-    Submodule.one_le_finrank_iff.mpr (hGne (by linarith only [hbuffer, hw]))
+    Submodule.one_le_finrank_iff.mpr (hGne (by linarith only [hbuffer]))
   have hrOuter : 1 ≤ rOuter := Submodule.one_le_finrank_iff.mpr (hGne hLD.le)
   have hDref : 1 ≤ Dref := by
     dsimp only [Dref]
@@ -334,7 +334,7 @@ set_option maxHeartbeats 800000 in
 /-- The root of the low-density sampled tree, at the failure parameter `1/2`,
 refines for every `0 < δ ≤ 1` to a space on the whole chain that is `δ`-close
 to the window `etaLD - 3w · clog₂ L - 3w` and consists of matrix product states
-of the displayed bond dimension, provided `3w (clog₂ L + 2) ≤ etaLD`. The count
+of the displayed bond dimension, provided `3w (clog₂ L + 1) ≤ etaLD`. The count
 `count` is the node bound of the tree, and the reference factor `B` has the
 logarithmic bound of the low-energy basis theorem. ALVV, arXiv:1602.08828v2,
 Theorem `t:alg2`, lines 1869–1878, in the `δ`-viability form of Theorem
@@ -360,7 +360,7 @@ theorem exists_physical_ld_tree_refined_approximation (etaLD : ℝ) (hLD : 0 < e
       let st : ℕ := Nat.ceil (4096 * (rG : ℝ) * At)
       let count : ℕ := Dt ^ 6 * st ^ 3
       let eta := etaLD - 3 * w * Nat.clog 2 L
-      3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD →
+      3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
       ∀ delta : ℝ, 0 < delta → delta ≤ 1 →
       let i := Nat.clog 16 ⌈1 / delta⌉₊
       let mi := m * 2 ^ i

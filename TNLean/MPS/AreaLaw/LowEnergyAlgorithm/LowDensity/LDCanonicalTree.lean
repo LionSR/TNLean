@@ -254,7 +254,7 @@ theorem exists_physical_ld_canonical_tree_failure_le (etaLD : ℝ) (hLD : 0 < et
           Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
             EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)),
         (∀ J, N J ≤ D ^ 2) ∧
-        (3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
+        (3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD →
         ∃ Dref : ℕ, 1 ≤ Dref ∧
         let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
         ∀ beta : ℝ, 0 < beta → beta < 1 →
@@ -373,7 +373,7 @@ theorem exists_physical_ld_canonical_tree_failure_le (etaLD : ℝ) (hLD : 0 < et
     rw [hK] at this
     exact_mod_cast this
   let eta := etaLD - 3 * w * K
-  have hbuffer : 6 * w ≤ eta := by
+  have hbuffer : 3 * w ≤ eta := by
     dsimp only [eta]
     nlinarith only [hdepth, hKL, hw]
   have hetaLD : eta ≤ etaLD := by

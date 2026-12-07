@@ -183,7 +183,7 @@ theorem exists_fixed_bandwidth_normalized_low_energy_approximation_of_independen
       hregional L q q a c hq le_rfl hac hcL J hcost Φ h0 h1
     obtain ⟨N, W, hN, hfilters⟩ := hfamilies
     let eta1 := etaLD - b / 2
-    have hbuffer : 6 * (b / 6) ≤ eta1 := by dsimp only [eta1]; linarith only [hbcap, hb]
+    have hbuffer : 3 * (b / 6) ≤ eta1 := by dsimp only [eta1]; linarith only [hbcap, hb]
     obtain ⟨_hnest, hupper, hlower, hDelta, _poly, _hdegree, _hp0,
       _M, _hM, himprove⟩ := hfilters eta1 hbuffer (by dsimp only [eta1]; linarith only [hb])
     let Tlo := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues

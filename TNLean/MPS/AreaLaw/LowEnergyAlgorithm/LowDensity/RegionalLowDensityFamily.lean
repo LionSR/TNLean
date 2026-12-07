@@ -22,8 +22,8 @@ on that fixed bandwidth is retained explicitly in the chosen constant.
 This is not the subsequent low-density minimal-dimension argument.
 
 **Scope restriction (interior windows):** The stated five-region geometry
-is retained. The buffer `6*w ≤ eta` is the source lower-cutoff condition
-after `w = mu/(3*log n)`. Boundary and short intervals remain separate;
+is retained. The buffer `3*w ≤ eta` matches the nonnegativity of the lower
+cutoff `eta - 3*w`. Boundary and short intervals remain separate;
 see `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 
 It also contains the following results.
@@ -100,7 +100,7 @@ theorem exists_fixed_bandwidth_five_region_regional_low_energy_family
         (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
         (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
       ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ), N ≤ D ^ 2 ∧
-        ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+        ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
       let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
         (E0 + eta - 2 * w)
       let higher := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
@@ -159,8 +159,8 @@ on that fixed bandwidth is retained explicitly in the chosen constant.
 This is not the subsequent low-density minimal-dimension argument.
 
 **Scope restriction (interior windows):** The stated five-region geometry
-is retained. The buffer `6*w ≤ eta` is the source lower-cutoff condition
-after `w = mu/(3*log n)`. Boundary and short intervals remain separate;
+is retained. The buffer `3*w ≤ eta` matches the nonnegativity of the lower
+cutoff `eta - 3*w`. Boundary and short intervals remain separate;
 see `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
@@ -221,7 +221,7 @@ theorem exists_fixed_bandwidth_five_region_low_energy_family
         (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
         (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
       ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ), N ≤ D ^ 2 ∧
-        ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+        ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
       let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
         (E0 + eta - 2 * w)
       let higher := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
@@ -284,7 +284,7 @@ positive-semidefinite lower bound. No gap or simple-spectrum assumption is
 made.
 
 **Scope restriction (interior windows):** The fixed-bandwidth and interior
-five-region scope is unchanged. The buffer `6*w ≤ eta` is explicit;
+five-region scope is unchanged. The buffer `3*w ≤ eta` is explicit;
 see `docs/paper-gaps/alvv16_low_energy_family_scope.tex`. Extension to a
 fixed arbitrary physical interval as the scale grows remains separate.
 -/
@@ -354,7 +354,7 @@ theorem exists_fixed_bandwidth_five_region_canonical_low_energy_family
         (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
         (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
       ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ), N ≤ D ^ 2 ∧
-        ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+        ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
       let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
         (E0 + eta - 2 * w)
       let higher := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues

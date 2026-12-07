@@ -110,7 +110,7 @@ theorem exists_fixed_bandwidth_long_interval_dyadic_low_energy_word_family
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
       ∃ (N : ℕ) (F : Fin N → EM →L[ℂ] EM), N ≤ D ^ 2 ∧
-        ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+        ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
           Tlo ≤ Thi ∧
           Submodule.IsCloseTo nu
@@ -217,7 +217,7 @@ theorem exists_fixed_bandwidth_long_interval_dyadic_low_energy_family
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
       ∃ A : Fin (D ^ 2) → EM →L[ℂ] EM,
-        ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+        ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
           Tlo ≤ Thi ∧
           Submodule.IsCloseTo nu
@@ -311,7 +311,7 @@ theorem exists_fixed_bandwidth_long_interval_low_energy_family
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
       ∃ A : Fin (D ^ 2) → EM →L[ℂ] EM,
-        ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+        ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
           Tlo ≤ Thi ∧
           Submodule.IsCloseTo (1 / 200)
@@ -413,7 +413,7 @@ theorem exists_fixed_bandwidth_interval_dyadic_low_energy_family
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
       ∃ A : Fin (D ^ 2) → EM →L[ℂ] EM,
-        ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+        ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
           Tlo ≤ Thi ∧
           Submodule.IsCloseTo nu
@@ -542,7 +542,7 @@ theorem exists_fixed_bandwidth_interval_low_energy_family
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
       ∃ A : Fin (D ^ 2) → EM →L[ℂ] EM,
-        ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+        ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
           Tlo ≤ Thi ∧
           Submodule.IsCloseTo (1 / 200)
@@ -636,7 +636,7 @@ theorem exists_fixed_bandwidth_interval_low_energy_dyadic_refinement
       let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
       ∃ A : Fin (D ^ 2) → EM →L[ℂ] EM,
-        ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+        ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         ∀ S : Submodule ℂ EM,
           Submodule.IsViable (F := EE) (3 / 200) S
             ((G eta).map Tm.toLinearEquiv.toLinearMap) →

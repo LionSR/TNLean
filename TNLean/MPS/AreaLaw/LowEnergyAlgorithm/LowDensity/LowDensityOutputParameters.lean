@@ -108,10 +108,10 @@ against the source, whose text is not in the repository; no hypothesis is drawn
 from a paraphrase of it. See `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 
 **Local fix (buffer and levels):** The buffer `w` is free, subject to
-`3w (clog₂ L + 2) ≤ etaLD`. With the source's buffer `w = μ / (3 log n)` this
-holds once `μ` is at most a fixed fraction of `etaLD` (`log 2 / 4` for the
-natural logarithm, `1/4` for the binary one), a constant factor stricter than
-a nonempty shortened window. See
+`3w (clog₂ L + 1) ≤ etaLD`, matching the exact nonnegativity of the shortened
+window `etaLD - 3w (clog₂ L + 1)`. With the exact-margin buffer
+`w = μ / (3 (clog₂ L + 1))` this reduces to `0 < μ ≤ etaLD`; with the source's
+buffer `w = μ / (3 log n)` it reads `μ (clog₂ L + 1) ≤ etaLD · log L`. See
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
@@ -126,7 +126,7 @@ open Matrix
 /-- The merge-tree algorithm for a low-density spectrum, as an existence
 statement. The original nearest-neighbour Hamiltonian determines one
 low-density family on every long interval. For a buffer `w` with
-`3w (clog₂ L + 2) ≤ etaLD` there is a reference bond and, for every failure
+`3w (clog₂ L + 1) ≤ etaLD` there is a reference bond and, for every failure
 parameter, an actual sampled tree whose nodes are viable for the windows of
 their levels. For every `0 < δ < 1`, the refinement `R` of its root is
 `δ`-close to the window `G(η - 3w)`, its vectors are matrix product states,
@@ -163,7 +163,7 @@ theorem exists_low_density_tree_algorithm (etaLD : ℝ) (hLD : 0 < etaLD) :
           Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
             EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)),
         (∀ J, N J ≤ D ^ 2) ∧
-        (3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
+        (3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD →
         ∃ Dref : ℕ, 1 ≤ Dref ∧
         let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
         ∀ beta : ℝ, 0 < beta → beta < 1 →
@@ -200,7 +200,7 @@ theorem exists_low_density_tree_algorithm (etaLD : ℝ) (hLD : 0 < etaLD) :
             (G (etaLD - 3 * w * Nat.clog 2 L)) ∧
           (∀ v ∈ S0, IsOpenMPS L q (1000000 * Dref ^ 2 * (L + 1) * count ^ 2)
             (fullIntervalRead L q v)) ∧
-          (3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD →
+          (3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
           let eta := etaLD - 3 * w * Nat.clog 2 L
           ∀ delta : ℝ, 0 < delta → delta < 1 →
           let iδ := Nat.clog 16 ⌈1 / delta⌉₊
@@ -267,7 +267,7 @@ theorem exists_low_density_tree_algorithm (etaLD : ℝ) (hLD : 0 < etaLD) :
         (G (etaLD - 3 * w * Nat.clog 2 L)) ∧
       (∀ v ∈ S0, IsOpenMPS L q (1000000 * Dref ^ 2 * (L + 1) * count ^ 2)
         (fullIntervalRead L q v)) ∧
-      (3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD →
+      (3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
       let eta := etaLD - 3 * w * Nat.clog 2 L
       ∀ delta : ℝ, 0 < delta → delta < 1 →
       let iδ := Nat.clog 16 ⌈1 / delta⌉₊
@@ -323,15 +323,15 @@ theorem exists_low_density_tree_algorithm (etaLD : ℝ) (hLD : 0 < etaLD) :
       refine ⟨hroot, hrootMPS, fun hdepth ↦ ?_⟩
       intro eta delta hdelta hdelta1
       have hK0 : (0 : ℝ) ≤ Nat.clog 2 L := Nat.cast_nonneg _
-      have heta6 : 6 * w ≤ eta := by dsimp only [eta]; nlinarith only [hdepth, hw, hK0]
+      have heta3 : 3 * w ≤ eta := by dsimp only [eta]; nlinarith only [hdepth, hw, hK0]
       have hetaLD : eta ≤ etaLD := by dsimp only [eta]; nlinarith only [hw, hK0]
       obtain ⟨B, hB, hlogB, R, hdesc, hclose, _hspan, hRMPS⟩ :=
-        hrefine L q m w hq hqm hw Φ h0 h1 eta heta6 hetaLD count S0 hroot hdim delta hdelta
+        hrefine L q m w hq hqm hw Φ h0 h1 eta heta3 hetaLD count S0 hroot hdim delta hdelta
           hdelta1.le
       refine ⟨B, hB, hlogB, R, hdesc, ?_⟩
       intro Rn Gw V Rz A0
       obtain ⟨hVR, hVdim, hVG, hGV, hRzR, hRzdim, henergy⟩ :=
-        Matrix.window_extraction_of_isCloseTo hRaw (c := eta - 3 * w) (by linarith only [heta6, hw])
+        Matrix.window_extraction_of_isCloseTo hRaw (c := eta - 3 * w) (by linarith only [heta3])
           hdelta.le hdelta1 Rn hclose
       refine ⟨hclose, ?_, hVR, hVdim, hVG, hGV, hRzR, hRzdim, henergy⟩
       rintro _ ⟨x, hx, rfl⟩
@@ -378,7 +378,7 @@ The states are an orthonormal basis of the Ritz space of the refinement, not eig
 remark also says. **Scope restriction (sampling and tree structure):** as in
 `LowDensityTreeAlgorithm`, the samples are asserted to exist rather than drawn with a success
 probability, the tree has full leaves and one final trim per node, the buffer satisfies
-`3w (⌈log₂ L⌉ + 2) ≤ η_LD`, and no running time is asserted. See
+`3w (⌈log₂ L⌉ + 1) ≤ η_LD`, and no running time is asserted. See
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
@@ -392,7 +392,7 @@ open TNLean.MPS.AreaLaw Matrix
 
 /-- **Theorem 6.3: the output of the low-density algorithm, as an existence statement.** With
 the families, the reference bond and the sampled tree of `exists_low_density_tree_algorithm`,
-and a buffer with `3w (⌈log₂ L⌉ + 2) ≤ η_LD`, for every `0 < δ < 1` there are a refinement
+and a buffer with `3w (⌈log₂ L⌉ + 1) ≤ η_LD`, for every `0 < δ < 1` there are a refinement
 accuracy `0 < δ' < 1` and a refinement `R` of the root (the whole space, or the collective trim
 of a word image of the root) that is `δ'`-close to the window `G(η - 3w)`,
 `η = η_LD - 3w ⌈log₂ L⌉`, together with `dim G(η - 3w)` orthonormal vectors of the Ritz space of
@@ -427,7 +427,7 @@ theorem exists_low_density_tree_algorithm_output (etaLD : ℝ) (hLD : 0 < etaLD)
           Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
             EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)),
         (∀ J, N J ≤ D ^ 2) ∧
-        (3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
+        (3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD →
         ∃ Dref : ℕ, 1 ≤ Dref ∧
         let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
         ∀ beta : ℝ, 0 < beta → beta < 1 →
@@ -464,7 +464,7 @@ theorem exists_low_density_tree_algorithm_output (etaLD : ℝ) (hLD : 0 < etaLD)
             (G (etaLD - 3 * w * Nat.clog 2 L)) ∧
           (∀ v ∈ S0, IsOpenMPS L q (1000000 * Dref ^ 2 * (L + 1) * count ^ 2)
             (fullIntervalRead L q v)) ∧
-          (3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD →
+          (3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
           let eta := etaLD - 3 * w * Nat.clog 2 L
           ∀ δ : ℝ, 0 < δ → δ < 1 →
           ∃ (delta : ℝ) (R : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))) (bond : ℕ)
@@ -503,7 +503,7 @@ theorem exists_low_density_tree_algorithm_output (etaLD : ℝ) (hLD : 0 < etaLD)
         (G (etaLD - 3 * w * Nat.clog 2 L)) ∧
       (∀ v ∈ S0, IsOpenMPS L q (1000000 * Dref ^ 2 * (L + 1) * count ^ 2)
         (fullIntervalRead L q v)) ∧
-      (3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD →
+      (3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
       let eta := etaLD - 3 * w * Nat.clog 2 L
       ∀ δ : ℝ, 0 < δ → δ < 1 →
       ∃ (delta : ℝ) (R : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))) (bond : ℕ)
@@ -533,14 +533,14 @@ theorem exists_low_density_tree_algorithm_output (etaLD : ℝ) (hLD : 0 < etaLD)
       refine ⟨hroot, hrootMPS, fun hdepth ↦ ?_⟩
       intro eta δ hδ hδ1
       have hK0 : (0 : ℝ) ≤ Nat.clog 2 L := Nat.cast_nonneg _
-      have heta6 : 6 * w ≤ eta := by dsimp only [eta]; nlinarith only [hdepth, hw, hK0]
+      have heta3 : 3 * w ≤ eta := by dsimp only [eta]; nlinarith only [hdepth, hw, hK0]
       have hetaLD : eta ≤ etaLD := by dsimp only [eta]; nlinarith only [hw, hK0]
-      have hx : 0 ≤ eta - 3 * w := by linarith only [heta6, hw]
+      have hx : 0 ≤ eta - 3 * w := by linarith only [heta3]
       obtain ⟨-, hd0, hd1, -⟩ := low_density_output_accuracy hx
         (norm_nonneg (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
           (H - (minEigenvalue hRaw : ℂ) • 1))) hδ
       obtain ⟨B, -, -, R, hdesc, hclose, -, hRMPS⟩ :=
-        hrefine L q m w hq hqm hw Φ h0 h1 eta heta6 hetaLD count S0 hroot hdim _ hd0 hd1.le
+        hrefine L q m w hq hqm hw Φ h0 h1 eta heta3 hetaLD count S0 hroot hdim _ hd0 hd1.le
       obtain ⟨bond, hRMPS⟩ : ∃ bond : ℕ, ∀ v ∈ R, IsOpenMPS L q bond (fullIntervalRead L q v) :=
         ⟨_, hRMPS⟩
       obtain ⟨ψ, hψ, hψmem, hψE⟩ :=
@@ -564,8 +564,7 @@ matrix product states in the Ritz space of the root refinement, each of energy a
 remark after Theorem `t:alg2`, ALVV, arXiv:1602.08828v2, line 1880. -/
 theorem exists_low_density_tree_algorithm_output_exact_margin (etaLD : ℝ) (hLD : 0 < etaLD) :
     ∃ C Cr K : ℝ, 100 ≤ C ∧ 19 + etaLD ≤ C ∧ 100 ≤ Cr ∧ 0 < K ∧
-      ∀ (L q m : ℕ) (μ : ℝ) (hq : 2 ≤ q), q ≤ m → 0 < μ →
-      μ * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD * ((Nat.clog 2 L : ℝ) + 1) →
+      ∀ (L q m : ℕ) (μ : ℝ) (hq : 2 ≤ q), q ≤ m → 0 < μ → μ ≤ etaLD →
       let w : ℝ := μ / (3 * ((Nat.clog 2 L : ℝ) + 1))
       let mi := 4 * m
       let g := min w 1
@@ -659,24 +658,19 @@ theorem exists_low_density_tree_algorithm_output_exact_margin (etaLD : ℝ) (hLD
   have hw_eq : 3 * w * ((Nat.clog 2 L : ℝ) + 1) = μ := by
     dsimp only [w]
     field_simp [hK1.ne']
-  have hdepth2 : 3 * w * ((Nat.clog 2 L : ℝ) + 2) ≤ etaLD := by
-    have hmul : 3 * w * ((Nat.clog 2 L : ℝ) + 2) =
-        μ * ((Nat.clog 2 L : ℝ) + 2) / ((Nat.clog 2 L : ℝ) + 1) := by
-      dsimp only [w]
-      field_simp [hK1.ne']
-    rw [hmul, div_le_iff₀ hK1]
-    exact hμLD
   have hdepth1 : 3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD := by
-    nlinarith only [hdepth2, hw]
+    linarith only [hw_eq, hμLD]
+  have hdepth0 : 3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD := by
+    nlinarith only [hdepth1, hw]
   obtain ⟨hell, hlogD, N, F, hN, htree⟩ := hout L q m w hq hqm hw Φ h0 h1
-  obtain ⟨Dref, hDref, hbeta⟩ := htree hdepth1
+  obtain ⟨Dref, hDref, hbeta⟩ := htree hdepth0
   refine ⟨hell, hlogD, N, F, hN, Dref, hDref, fun beta hbeta0 hbeta1 ↦ ?_⟩
   obtain ⟨hs, op, hlit, hnodes, hroot, hrootMPS, hfin⟩ := hbeta beta hbeta0 hbeta1
   refine ⟨hs, op, hlit, hnodes, hroot, hrootMPS, fun δ hδ hδ1 ↦ ?_⟩
   have hwin : etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w = etaLD - μ := by
     linarith only [hw_eq]
   obtain ⟨delta, R, bond, ψ, hd0, hd1, hdesc, hclose, hψ, hψmem, hψMPS, hψE⟩ :=
-    hfin hdepth2 δ hδ hδ1
+    hfin hdepth1 δ hδ hδ1
   have hGeq : G (etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w) = G (etaLD - μ) := congrArg G hwin
   have hdimEq : Module.finrank ℂ (G (etaLD - μ)) =
       Module.finrank ℂ (G (etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w)) :=

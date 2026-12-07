@@ -36,12 +36,12 @@ exact-margin Ritz extraction produces `dim G(x)` orthonormal open-MPS states rat
 false-source full-window count `dim G(η_LD)` refuted by
 `exists_chain_no_orthonormal_full_window_energy_le`.
 
-**Scope restriction (modified refinement, extra buffer level, running time):** whole-chain root
+**Scope restriction (modified refinement and running time):** whole-chain root
 refinement retains the full-space short-chain branch (`L ≤ 4 ℓ_δ`), one collective trim on the
-long-chain branch, nontrivial local dimension `q ≥ 2`, the extra buffer level (`6 w ≤ η`, giving
-`3 w (⌈log₂ L⌉ + 2) ≤ η_LD` at the tree root), and asserts no running-time bound or identification
-with the printed `Generate` procedure; the fixed-bandwidth dependence of the leading constants is
-eliminated here. See `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and
+long-chain branch, nontrivial local dimension `q ≥ 2`, and asserts no running-time bound or
+identification with the printed `Generate` procedure; both the fixed-bandwidth dependence of the
+leading constants and the extra buffer level (`3 w ≤ η`, giving `3 w (⌈log₂ L⌉ + 1) ≤ η_LD` at the
+tree root) are eliminated here. See `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
@@ -420,7 +420,7 @@ private theorem uniform_long_interval_word_family :
     let EM := EuclideanSpace ℂ (J → Fin q)
     let EE := EuclideanSpace ℂ ({x // x ∉ J} → Fin q)
     ∃ (N : ℕ) (F : Fin N → EM →L[ℂ] EM), N ≤ D ^ 2 ∧
-      ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+      ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
       ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
         Tlo ≤ Thi ∧
         Submodule.IsCloseTo nu
@@ -591,7 +591,7 @@ private theorem uniform_root_refinement_ritz :
         (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
       let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
-      ∀ (eta : ℝ), 6 * w ≤ eta → eta ≤ etaLD →
+      ∀ (eta : ℝ), 3 * w ≤ eta → eta ≤ etaLD →
       ∀ (count : ℕ) (δ : ℝ), 0 < δ → δ < 1 →
       let x := eta - 3 * w
       ∀ (S0 : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))),
@@ -605,7 +605,7 @@ private theorem uniform_root_refinement_ritz :
   intro K' hKK' etaLD hLD L q m w hq hqm hw Φ h0 h1 config hRaw G eta hbuffer hetaLD count δ
     hδ _hδ1 x S0 hS0 hdim0
   let : Nonempty (Fin L → Fin q) := config
-  have hx : 0 ≤ x := by dsimp only [x]; linarith only [hbuffer, hw]
+  have hx : 0 ≤ x := by dsimp only [x]; linarith only [hbuffer]
   have hv_pos : 0 < etaLD - x := by dsimp only [x]; linarith only [hetaLD, hw]
   let rG := Module.finrank ℂ (G etaLD)
   let rInner := Module.finrank ℂ (G x)
@@ -779,7 +779,7 @@ private theorem uniform_root_refinement_ritz :
 pair `(A, K)` (`100 ≤ A`, `0 < K`), quantified before `etaLD > 0`, simultaneously supplies:
 1. long-interval dyadic word families of arbitrary word length `a` with additive-bandwidth scale
    `ell = ⌈A * v² / g + etaLD⌉₊`;
-2. for every `K' ≥ K`, `etaLD > 0`, `6 w ≤ eta ≤ etaLD`, and `0 < δ < 1`, literal root refinement
+2. for every `K' ≥ K`, `etaLD > 0`, `3 w ≤ eta ≤ etaLD`, and `0 < δ < 1`, literal root refinement
    and orthonormal open-MPS Ritz extraction (`HasUniformLDRefinedRitzOutput`) with the same `A`.
 
 ALVV, arXiv:1602.08828v2, Theorems `t:aisgapless` (lines 1027–1041) and `t:alg2`
@@ -817,7 +817,7 @@ theorem exists_uniform_bandwidth_ld_word_family_and_refinement :
         let EM := EuclideanSpace ℂ (J → Fin q)
         let EE := EuclideanSpace ℂ ({x // x ∉ J} → Fin q)
         ∃ (N : ℕ) (F : Fin N → EM →L[ℂ] EM), N ≤ D ^ 2 ∧
-          ∀ eta : ℝ, 6 * w ≤ eta → eta ≤ etaLD →
+          ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
           ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
             Tlo ≤ Thi ∧
             Submodule.IsCloseTo nu
@@ -845,7 +845,7 @@ theorem exists_uniform_bandwidth_ld_word_family_and_refinement :
           (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
         let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
           hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
-        ∀ (eta : ℝ), 6 * w ≤ eta → eta ≤ etaLD →
+        ∀ (eta : ℝ), 3 * w ≤ eta → eta ≤ etaLD →
         ∀ (count : ℕ) (δ : ℝ), 0 < δ → δ < 1 →
         let x := eta - 3 * w
         ∀ (S0 : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))),
@@ -859,7 +859,7 @@ theorem exists_uniform_bandwidth_ld_word_family_and_refinement :
 
 /-- **Bandwidth-uniform deterministic root-refinement bond bounds and Ritz extraction.** One
 universal pair `(A, K)` (`100 ≤ A`, `0 < K`), quantified before `etaLD > 0`, supplies for every
-`K' ≥ K`, every `etaLD > 0`, every `6 w ≤ eta ≤ etaLD`, and every `0 < δ < 1` both the
+`K' ≥ K`, every `etaLD > 0`, every `3 w ≤ eta ≤ etaLD`, and every `0 < δ < 1` both the
 sample-independent refined bond bounds on `DrefR` and `Bout` and `HasUniformLDRefinedRitzOutput`
 from any `3/200`-close whole-chain subspace `S0` of dimension at most `count`. Bandwidth-uniform
 lifting of `exists_ld_root_refinement_orthonormal_ritz_output` for ALVV, arXiv:1602.08828v2,
@@ -876,7 +876,7 @@ theorem exists_uniform_bandwidth_ld_root_refinement_orthonormal_ritz_output :
         (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
       let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
-      ∀ (eta : ℝ), 6 * w ≤ eta → eta ≤ etaLD →
+      ∀ (eta : ℝ), 3 * w ≤ eta → eta ≤ etaLD →
       ∀ (count : ℕ) (δ : ℝ), 0 < δ → δ < 1 →
       let x := eta - 3 * w
       let rG := Module.finrank ℂ (G etaLD)
@@ -903,7 +903,7 @@ theorem exists_uniform_bandwidth_ld_root_refinement_orthonormal_ritz_output :
   intro K' hKK' etaLD hLD L q m w hq hqm hw Φ h0 h1 _ _ _ eta hbuffer hetaLD count δ hδ hδ1
     _ _ _ _ _ _ _ _ _
   exact ⟨uniform_ld_refined_bond_bounds (A := A) (m := m) (count := count) (w := w)
-      (lt_of_lt_of_le hK hKK') hLD hq (by linarith only [hbuffer, hw])
+      (lt_of_lt_of_le hK hKK') hLD hq (by linarith only [hbuffer])
       (by linarith only [hetaLD, hw]) hδ h0,
     href K' hKK' etaLD hLD L q m w hq hqm hw Φ h0 h1 eta hbuffer hetaLD count δ hδ hδ1⟩
 

@@ -144,7 +144,7 @@ theorem exists_fixed_bandwidth_interval_low_energy_viable_subspace
     intro j
     obtain ⟨_hell, _hlogD, A, hA⟩ :=
       hfamily L q m p r (w j) hq hqm hpr hrL (hw j) Φ h0 h1
-    have hbuffer : 6 * w j ≤ etaLD - 3 * w j := by
+    have hbuffer : 3 * w j ≤ etaLD - 3 * w j := by
       linarith only [hwcap j, hLD]
     have heta : etaLD - 3 * w j ≤ etaLD := by linarith only [hw j]
     obtain ⟨Tlo, Thi, Delta, _hle, hupper, hlower, hDelta, htrade, himprove⟩ :=
