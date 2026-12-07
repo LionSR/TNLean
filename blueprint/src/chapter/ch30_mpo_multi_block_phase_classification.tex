@@ -51,16 +51,18 @@ fusion rings.
               $M,\widetilde{M}$, then $M=\widetilde{M}$ and the resulting
               action $L$-matrices are $\GL$-gauge equivalent:
               $L(W^F,V^A,W^A)\sim_{\GL}L(W^F,\widetilde{V}^A,\widetilde{W}^A)$.
-        \item If two families $A_0,A_1$ of individually normal, pairwise
-              gauge-phase-inequivalent tensors of positive bond dimensions
+        \item If $A_0$ is a family of individually normal, pairwise
+              gauge-phase-inequivalent tensors of positive bond dimensions and
+              $A_1$ is a family of individually normal, unital, pairwise
+              gauge-phase-inequivalent tensors of positive bond dimensions that
               generate the same multi-block periodic ground space of a two-site
               interaction $h$ and carry exact biorthogonal $O$-action
               decompositions $(V^{A_0},W^{A_0})$ and $(V^{A_1},W^{A_1})$ of
               multiplicities $M_0,M_1$, then their action $L$-matrices are
               block-permutation and $\GL$-gauge equivalent:
               \begin{align}
-                  L(W^F,V^{A_0},W^{A_0})
-                   & \sim_{S_s,\GL} L(W^F,V^{A_1},W^{A_1}).
+                  L(W^F,V^{A_1},W^{A_1})
+                   & \sim_{S_s,\GL} L(W^F,V^{A_0},W^{A_0}).
                   \label{eq:mpo_mb_same_gs_equiv}
               \end{align}
         \item If $L_0\in\mathcal L(N,M_0)$ and $L_1\in\mathcal L(N,M_1)$ are
@@ -91,16 +93,21 @@ fusion rings.
     $H_{a,x,y}G_{a,x,y}=\Id$, forcing $M=\widetilde{M}$ and
     $L(W^F,V^A,W^A)=G\cdot L(W^F,\widetilde{V}^A,\widetilde{W}^A)$.
 
-    For~(3), pass $A_0$ and $A_1$ to unital normal gauges $B_0$ and $B_1$
-    (preserving both the periodic ground space and the action $L$-matrices).
-    Comparing the large-ring Gram matrices
-    $\braket{V^{(N)}(B_{0,x})}{V^{(N)}(B_{1,y})}$ produces a unique block
-    permutation $\sigma\in S_s$ such that each $B_{0,x}$ is gauge-phase
-    equivalent to $B_{1,\sigma(x)}$ (with matching bond dimension
-    $D_{0,x}=D_{1,\sigma(x)}$). Conjugating the action decomposition of $B_1$
-    along the block gauges and phase factors produces an exact action
-    decomposition on $B_0$ whose $L$-matrices equal the $\sigma$-permuted
-    $L$-matrices of $B_1$; applying~(2) gives~(\ref{eq:mpo_mb_same_gs_equiv}).
+    For~(3), pass $A_0$ to a unital normal gauge $A_0^{\mathrm u}$ (preserving
+    both the periodic ground space and pairwise gauge-phase inequivalence).
+    Comparing the large-ring Gram matrices of $A_0^{\mathrm u}$ and the unital
+    family $A_1$ produces a unique block permutation $\sigma\in S_s$ such that
+    each $A_{1,x}$ is gauge-phase equivalent to $A_{0,\sigma(x)}$ (with
+    matching bond dimension $D_{1,x}=D_{0,\sigma(x)}$ and nonzero scalar
+    $\gamma_x$). Comparing the periodic MPO action on
+    $\ket{V^{(N)}(A_{1,x})}=\gamma_x^N\ket{V^{(N)}(A_{0,\sigma(x)})}$ at
+    large $N$ and $N+1$ yields
+    $M_{1,a,x}^y=M_{0,a,\sigma(x)}^{\sigma(y)}$ and locks $\gamma_x=\gamma_y$
+    whenever $M_{0,a,\sigma(x)}^{\sigma(y)}>0$. Transporting the exact action
+    decomposition of $A_0$ along the block gauges and locked scalars produces
+    an exact action decomposition on $A_1$ whose $L$-matrices equal the
+    $\sigma$-permuted $L$-matrices of $A_0$; applying~(2)
+    gives~(\ref{eq:mpo_mb_same_gs_equiv}).
 
     For~(4), one direction is immediate since unitary gauges are invertible.
     Conversely, if $L_1\sim_{S_s,\GL}L_0$, let $\sigma\in S_s$ witness
