@@ -475,3 +475,16 @@ theorem hasWordExpansion_of_compressed_pred_one {d : ℕ} (hd : 3 ≤ d)
     exact finrank_le_finrank_mul_add_mul_of_compressed_pred_one hd S₀ hIrr V W hV hW hComp hKS
 
 end Matrix
+
+namespace Kraus
+
+/-- The length-`n` word span of a Kraus family `K` equals the `n`-th submodule power of its
+one-step Kraus span `Kraus.wordSpan K 1`. Source context: arXiv:1708.00029, Theorem 4.1;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem wordSpan_eq_pow_one {ι : Type*} {D : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) :
+    ∀ n : ℕ, Kraus.wordSpan K n = (Kraus.wordSpan K 1) ^ n
+  | 0 => by rw [pow_zero, Kraus.wordSpan_zero, Submodule.one_eq_span]
+  | n + 1 => by rw [Kraus.wordSpan_succ, pow_succ, wordSpan_eq_pow_one K n]
+
+end Kraus

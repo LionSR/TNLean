@@ -27,7 +27,7 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
    subspace `S ≤ M_d(ℂ)` with `dim S ≤ 4` satisfies `HasWordExpansion S`.
 5. `Matrix.mul_self_eq_top_of_equiv_skew`, `Matrix.finrank_le_mul_of_le_equiv_skew_of_rank_pred`,
    and `Matrix.hasWordExpansion_of_equiv_skew` (`d ≥ 3`): square surjectivity, rank-`(d - 1)`
-   left-multiplication injectivity, and full `HasWordExpansion` for `P * Skew_d(ℂ) * Q`.
+   left-multiplication injectivity, and full `HasWordExpansion` for `P⁻¹ * Skew_d(ℂ) * Q⁻¹`.
 
 **Scope restriction (low-dimensional and skew-symmetric word expansion):** Establishes arbitrary-`d`
 `HasWordExpansion` for irreducible subspaces of dimension `≤ 4` and left-right `Skew_d(ℂ)`
@@ -36,7 +36,7 @@ subspaces (`d ≥ 3`) for arXiv:1708.00029, Theorem 4.1; see
 -/
 
 open Module (finrank)
-open Submodule (finrank_mono mem_map mem_map_of_mem mul_mem_mul mem_sup_left mem_sup_right)
+open Submodule (finrank_mono mem_map mul_mem_mul mem_sup_left mem_sup_right)
 open LinearMap (ker range mem_ker)
 open scoped Matrix BigOperators
 
@@ -554,23 +554,6 @@ theorem hasWordExpansion_of_irreducible_finrank_le_four {d : ℕ}
 
 /-! ## Section 4: Arbitrary-dimension skew-symmetric word expansion (`d ≥ 3`) -/
 
-private theorem eq_sum_single_gen {d : ℕ} (X : Matrix (Fin d) (Fin d) ℂ) :
-    X = ∑ i : Fin d, ∑ j : Fin d, X i j • Matrix.single i j (1 : ℂ) := by
-  ext a b; simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.single_apply, smul_eq_mul]
-  rw [Finset.sum_eq_single a (fun _ _ hia => Finset.sum_eq_zero fun _ _ => by simp [hia])
-      (fun h => absurd (Finset.mem_univ a) h),
-    Finset.sum_eq_single b (fun _ _ hjb => by simp [hjb]) (fun h => absurd (Finset.mem_univ b) h)]
-  simp
-
-private theorem trace_mul_single_gen {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) (i j : Fin d) :
-    (M * Matrix.single j i (1 : ℂ)).trace = M i j := by
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.single_apply]
-  rw [Finset.sum_eq_single i (fun _ _ hki => Finset.sum_eq_zero fun _ _ => by simp [hki.symm])
-      (fun h => absurd (Finset.mem_univ i) h),
-    Finset.sum_eq_single j (fun _ _ hlj => by simp [hlj.symm])
-      (fun h => absurd (Finset.mem_univ j) h)]
-  simp
-
 /-- **Arbitrary-dimension skew-symmetric square surjectivity (`d ≥ 3`).**
 If `S ≤ M_d(ℂ)` (`d ≥ 3`) is left-right equivalent to `Skew_d(ℂ)`, then `S * S = ⊤`.
 Source context: arXiv:1708.00029, Theorem 4.1;
@@ -585,8 +568,10 @@ theorem mul_self_eq_top_of_equiv_skew {d : ℕ} (hd : 3 ≤ d)
   obtain ⟨φ, hφne, hKer⟩ := (S * S).exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hne)
   let C₀ : Matrix (Fin d) (Fin d) ℂ := Matrix.of fun i j => φ (Matrix.single j i 1)
   have hφeq (X : Matrix (Fin d) (Fin d) ℂ) : φ X = (C₀ * X).trace := by
-    conv_lhs => rw [eq_sum_single_gen X]
-    simp only [map_sum, map_smul, smul_eq_mul, Matrix.trace, Matrix.diag, Matrix.mul_apply,
+    conv_lhs => rw [Matrix.matrix_eq_sum_single X]
+    have hsmul (i j : Fin d) : Matrix.single i j (X i j) = X i j • Matrix.single i j (1 : ℂ) := by
+      ext a b; simp [Matrix.single_apply]
+    simp only [hsmul, map_sum, map_smul, smul_eq_mul, Matrix.trace, Matrix.diag, Matrix.mul_apply,
       C₀, Matrix.of_apply]; rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => mul_comm _ _
   have hSkewSingle (a b : Fin d) : (Matrix.single a b (1 : ℂ) - Matrix.single b a 1)ᵀ =
@@ -615,7 +600,8 @@ theorem mul_self_eq_top_of_equiv_skew {d : ℕ} (hd : 3 ≤ d)
                 (C₀ * Pinv * A) * (Qinv * Pinv * B * Qinv) by simp [Matrix.mul_assoc],
               Matrix.trace_mul_comm]; simp [R, C, Matrix.mul_assoc],
         show ((R * B * C) * A).trace = (R * B * C) i j - (R * B * C) j i by
-          rw [Matrix.mul_sub, Matrix.trace_sub, trace_mul_single_gen, trace_mul_single_gen]] at h0
+          rw [Matrix.mul_sub, Matrix.trace_sub, Matrix.trace_mul_single, Matrix.trace_mul_single]
+          simp] at h0
       simpa [Matrix.transpose_apply] using (sub_eq_zero.mp h0).symm
     simp only [Matrix.transpose_mul, hB, Matrix.mul_neg, Matrix.neg_mul, ← Matrix.mul_assoc] at hs
     have h1 := congrArg (fun M => Ri * M * Riᵀ) hs
@@ -668,23 +654,9 @@ theorem mul_self_eq_top_of_equiv_skew {d : ℕ} (hd : 3 ≤ d)
       Matrix.mul_one, Matrix.mul_zero, Matrix.zero_mul] using congrArg (fun M => Q * M * P) hC0
   exact hφne <| LinearMap.ext fun X => by rw [hφeq X, hC₀0, Matrix.zero_mul, Matrix.trace_zero]; rfl
 
-private theorem finrank_range_mul_units {d : ℕ} {P Q A : Matrix (Fin d) (Fin d) ℂ}
-    (hP : IsUnit P) (hQ : IsUnit Q) :
-    finrank ℂ (range (P * A * Q).mulVecLin) = finrank ℂ (range A.mulVecLin) := by
-  obtain ⟨⟨P, Pinv, _, hPiP⟩, rfl⟩ := hP; obtain ⟨⟨Q, Qinv, hQQi, _⟩, rfl⟩ := hQ
-  have hinjP : Function.Injective P.mulVecLin := fun _ _ h => by
-    simpa [Matrix.mulVec_mulVec, hPiP] using congrArg (Pinv *ᵥ ·) h
-  have hRng : range (P * A * Q).mulVecLin = (range A.mulVecLin).map P.mulVecLin := by
-    ext y; constructor
-    · rintro ⟨v, rfl⟩
-      exact ⟨A *ᵥ (Q *ᵥ v), ⟨Q *ᵥ v, rfl⟩, by simp [Matrix.mulVec_mulVec, Matrix.mul_assoc]⟩
-    · rintro ⟨_, ⟨v, rfl⟩, rfl⟩
-      exact ⟨Qinv *ᵥ v, by simp [Matrix.mulVec_mulVec, Matrix.mul_assoc, hQQi]⟩
-  rw [hRng, (Submodule.equivMapOfInjective _ hinjP _).symm.finrank_eq]
-
 /-- **Rank-`(d - 1)` left-multiplication expansion for skew-equivalent subspaces.**
-If `S ≤ P⁻¹ * Skew_d(ℂ) * Q⁻¹` contains a matrix `A` of rank `d - 1`, then left multiplication by
-`A` is injective on `S`, hence `dim K ≤ dim (S * K)` for every `K ≤ S`. Source context:
+If `S ≤ P⁻¹ * Skew_d(ℂ) * Q⁻¹` contains a matrix `A` of rank `d - 1`, then `dim K ≤ dim (S * K)`
+for every `K ≤ S` (via left-multiplication injectivity of `A` on `K`). Source context:
 arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem finrank_le_mul_of_le_equiv_skew_of_rank_pred {d : ℕ}
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
@@ -696,8 +668,11 @@ theorem finrank_le_mul_of_le_equiv_skew_of_rank_pred {d : ℕ}
     finrank ℂ K ≤ finrank ℂ (S * K : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) := by
   by_cases hd0 : d = 0
   · subst hd0; simp [Module.finrank_zero_of_subsingleton]
-  have hXrank : finrank ℂ (range (P * A * Q).mulVecLin) = d - 1 :=
-    (finrank_range_mul_units hP hQ).trans hRank
+  have hXrank : finrank ℂ (range (P * A * Q).mulVecLin) = d - 1 := by
+    change (P * A * Q).rank = d - 1
+    rw [Matrix.rank_mul_eq_left_of_isUnit_det Q (P * A) ((Matrix.isUnit_iff_isUnit_det Q).mp hQ),
+      Matrix.rank_mul_eq_right_of_isUnit_det P A ((Matrix.isUnit_iff_isUnit_det P).mp hP)]
+    exact hRank
   obtain ⟨⟨P, Pinv, hPPi, hPiP⟩, rfl⟩ := hP; obtain ⟨⟨Q, Qinv, hQQi, hQiQ⟩, rfl⟩ := hQ
   let X := P * A * Q
   have hKerDim : finrank ℂ (ker X.mulVecLin) = 1 := by
@@ -831,10 +806,15 @@ theorem hasWordExpansion_of_equiv_skew {d : ℕ} (hd : 3 ≤ d)
           dsimp [ilast] at heq; omega
         simp [skewPairMat, h1, h2]
     have hArank : finrank ℂ (range A.mulVecLin) = d - 1 := by
-      rw [← finrank_range_mul_units hP hQ, hPAQ]
+      have hEq : (P * A * Q).rank = A.rank := by
+        rw [Matrix.rank_mul_eq_left_of_isUnit_det Q (P * A)
+            ((Matrix.isUnit_iff_isUnit_det Q).mp hQ),
+          Matrix.rank_mul_eq_right_of_isUnit_det P A ((Matrix.isUnit_iff_isUnit_det P).mp hP)]
+      change A.rank = d - 1; rw [← hEq, hPAQ]
       have hr := LinearMap.finrank_range_add_finrank_ker (skewPairMat d).mulVecLin
       rw [hKerEq, finrank_span_singleton fun h => (one_ne_zero : (1 : ℂ) ≠ 0)
-        (by simpa using congrFun h ilast), Module.finrank_fin_fun] at hr; omega
+        (by simpa using congrFun h ilast), Module.finrank_fin_fun] at hr
+      change finrank ℂ (range (skewPairMat d).mulVecLin) = d - 1; omega
     refine hasWordExpansion_of_unit_mem_pow (q := 2) (by norm_num)
       (by rw [pow_two, mul_self_eq_top_of_equiv_skew hd hP hQ hSkew]; exact Submodule.mem_top)
       isUnit_one fun m hm hle K hKS => ?_

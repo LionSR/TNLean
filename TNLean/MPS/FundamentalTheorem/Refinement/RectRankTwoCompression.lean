@@ -260,16 +260,6 @@ theorem submatrix_three_det_eq_zero_of_rank_le_two_rect {m n : ℕ} {M : Matrix 
 
 /-! ## Section 3: Rectangular rank-`≤ 2` `(n - 1, 1)`-compression (`m ≥ 3`, `n ≥ 4`) -/
 
-private theorem eq_zero_of_lin_mul_lin_eq_zero {V : Type*} [AddCommGroup V] [Module ℂ V]
-    (f g : V →ₗ[ℂ] ℂ) (hf : ∃ x, f x ≠ 0) (hZ : ∀ v, f v * g v = 0) : ∀ v, g v = 0 := by
-  obtain ⟨x, hx⟩ := hf; have hgx : g x = 0 := (mul_eq_zero.mp (hZ x)).resolve_left hx; intro v
-  by_cases hfv : f v ≠ 0
-  · exact (mul_eq_zero.mp (hZ v)).resolve_left hfv
-  · push Not at hfv
-    have hgxv : g (x + v) = 0 :=
-      (mul_eq_zero.mp (hZ (x + v))).resolve_left (by simp [map_add, hfv, hx])
-    simpa [map_add, hgx] using hgxv
-
 private theorem finrank_range_le_one_of_two_rows_minor_zero {k : ℕ}
     {M : Matrix (Fin 2) (Fin k) ℂ}
     (hMin : ∀ j₁ j₂ : Fin k, M 0 j₁ * M 1 j₂ - M 0 j₂ * M 1 j₁ = 0) :
@@ -535,13 +525,14 @@ private theorem rank_le_two_diag11_rect_factor {m n : ℕ} (hm : 3 ≤ m) (hn : 
       ⟨⟨fun M => vBlk M.1 i 0 * a 0 + vBlk M.1 i 1 * a 1, fun _ _ => by simp; ring⟩,
         fun _ _ => by simp; ring⟩
     obtain ⟨B₁, hB₁, hp₁⟩ := hp0nz
-    exact eq_zero_of_lin_mul_lin_eq_zero fp fv ⟨⟨B₁, hB₁⟩, hp₁⟩ (fun M => by
+    exact mul_three_lin_force_third fp fp fv (fun M => by
       have hvu := (hYVU M.1 M.2 (a := ⟨2 + i.1, by omega⟩) (b := ⟨2, by omega⟩)
         (by dsimp; omega) (by dsimp; omega)).2
       rw [show M.1 r0 ⟨2, by omega⟩ = a 0 * fp M from hUfact M.1 M.2 0 ⟨0, by omega⟩,
         show M.1 r1 ⟨2, by omega⟩ = a 1 * fp M from hUfact M.1 M.2 1 ⟨0, by omega⟩] at hvu
-      change fp M * (M.1 ⟨2 + i.1, by omega⟩ c0 * a 0 + M.1 ⟨2 + i.1, by omega⟩ c1 * a 1) = 0
-      linear_combination hvu) ⟨B, hB⟩
+      change fp M * fp M *
+        (M.1 ⟨2 + i.1, by omega⟩ c0 * a 0 + M.1 ⟨2 + i.1, by omega⟩ c1 * a 1) = 0
+      linear_combination fp M * hvu) ⟨⟨B₁, hB₁⟩, hp₁⟩ ⟨⟨B₁, hB₁⟩, hp₁⟩ ⟨B, hB⟩
   have hVfact (B : Matrix (Fin m) (Fin n) ℂ) (hB : B ∈ S') (i : Fin (m - 2)) (c : Fin 2) :
       vBlk B i c = (vBlk B *ᵥ ![-s 1, s 0]) i * (![-a 1, a 0] : Fin 2 → ℂ) c := by
     have hdot := hVa B hB i

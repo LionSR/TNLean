@@ -323,6 +323,26 @@ end BlockLiftingRootRank
 
 namespace MPSTensor
 
+/-- Every left-canonical periodic tensor fixes a positive-definite matrix.
+Source context: arXiv:1708.00029, Section 2.1 and Theorem 4.1. -/
+theorem exists_posDef_fixedPoint_of_isPeriodic {d D m : ℕ} (B : MPSTensor d D)
+    (hPer : IsPeriodic m B) :
+    ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosDef ∧ Kraus.transferMap B ρ = ρ := by
+  obtain ⟨U, hFormII, _, _, _⟩ := hPer.exists_unitary_isIrreducibleFormIIBlock
+  obtain ⟨Λ, hΛpd, _, _, hΛfix⟩ := hFormII.exists_diag_fixedPoint
+  let Um : Matrix (Fin D) (Fin D) ℂ := U
+  have hUUh : Um * Umᴴ = 1 := Unitary.mul_star_self_of_mem U.2
+  have hPD : (Um * Λ * Umᴴ).PosDef :=
+    hΛpd.mul_mul_conjTranspose_same (B := Um) fun x y hxy => by
+      have h := congrArg (· ᵥ* Umᴴ) hxy
+      rwa [Matrix.vecMul_vecMul, Matrix.vecMul_vecMul, hUUh, Matrix.vecMul_one,
+        Matrix.vecMul_one] at h
+  refine ⟨Um * Λ * Umᴴ, hPD, ?_⟩
+  have hconj : Kraus.transferMap (fun i => Umᴴ * B i * Um) Λ =
+      Umᴴ * Kraus.transferMap B (Um * Λ * Umᴴ) * Um := transferMap_unitaryConj B U Λ
+  simpa only [Matrix.mul_assoc, ← Matrix.mul_assoc Um Umᴴ, hUUh, Matrix.one_mul,
+    Matrix.mul_one] using congrArg (fun M => Um * M * Umᴴ) (hconj.symm.trans hΛfix)
+
 /-- Every unit-weight direct sum of left-canonical periodic blocks fixes a positive-definite
 block-diagonal state (in arbitrary total bond dimension). Source context: arXiv:1708.00029,
 Section 2.1 and Theorem 4.1. -/
@@ -333,23 +353,7 @@ theorem exists_posDef_fixedPoint_toTensorFromBlocks_of_isPeriodic
     ∃ ρ : Matrix (Fin (∑ k, dim k)) (Fin (∑ k, dim k)) ℂ,
       ρ.PosDef ∧ Kraus.transferMap (toTensorFromBlocks μ B) ρ = ρ := by
   classical
-  have hEach (k : Fin r) : ∃ ρk : Matrix (Fin (dim k)) (Fin (dim k)) ℂ,
-      ρk.PosDef ∧ Kraus.transferMap (B k) ρk = ρk := by
-    obtain ⟨U, hFormII, _, _, _⟩ := (hPer k).exists_unitary_isIrreducibleFormIIBlock
-    obtain ⟨Λ, hΛpd, _, _, hΛfix⟩ := hFormII.exists_diag_fixedPoint
-    let Um : Matrix (Fin (dim k)) (Fin (dim k)) ℂ := U
-    have hUUh : Um * Umᴴ = 1 := Unitary.mul_star_self_of_mem U.2
-    have hPD : (Um * Λ * Umᴴ).PosDef :=
-      hΛpd.mul_mul_conjTranspose_same (B := Um) fun x y hxy => by
-        have h := congrArg (· ᵥ* Umᴴ) hxy
-        rwa [Matrix.vecMul_vecMul, Matrix.vecMul_vecMul, hUUh, Matrix.vecMul_one,
-          Matrix.vecMul_one] at h
-    refine ⟨Um * Λ * Umᴴ, hPD, ?_⟩
-    have hconj : Kraus.transferMap (fun i => Umᴴ * B k i * Um) Λ =
-        Umᴴ * Kraus.transferMap (B k) (Um * Λ * Umᴴ) * Um := transferMap_unitaryConj (B k) U Λ
-    simpa only [Matrix.mul_assoc, ← Matrix.mul_assoc Um Umᴴ, hUUh, Matrix.one_mul,
-      Matrix.mul_one] using congrArg (fun M => Um * M * Umᴴ) (hconj.symm.trans hΛfix)
-  choose ρk hρkPD hρkFix using hEach
+  choose ρk hρkPD hρkFix using fun k => exists_posDef_fixedPoint_of_isPeriodic (B k) (hPer k)
   let J (k : Fin r) := blockInclusion dim k
   let ρ : Matrix (Fin (∑ k, dim k)) (Fin (∑ k, dim k)) ℂ := ∑ k, J k * ρk k * (J k)ᴴ
   refine ⟨ρ, Matrix.PosDef.of_dotProduct_mulVec_pos ?_ fun x hx => ?_, ?_⟩

@@ -1057,7 +1057,7 @@ note.
   `TNLean/MPS/FundamentalTheorem/Refinement/FaithfulBlockRootObstructions.lean`,
   and the unrestricted multi-block lifting removing `hUnique3` across arbitrary
   bond dimension `D` for all block-preserving roots with block dimensions `≤ 3`
-  (plus `(d - 1, 1)`-compressed irreducible single-block expansion for all `d ≥ 3`)
+  (plus `(m - 1, 1)`-compressed irreducible single-block expansion for all `m ≥ 3`)
   is formalized in
   `TNLean/MPS/FundamentalTheorem/Refinement/MultiThreeBlockRootRank.lean`, and
   the complete `M_4(ℂ)` all-singular classification, linearized word expansion
@@ -1066,17 +1066,19 @@ note.
   multi-four-block lifting, and reducible faithful `D = 5` root-rank theorems
   are formalized across
   `TNLean/MPS/FundamentalTheorem/Refinement/Quartic*.lean` (culminating in
-  `QuarticRootRank.lean`), and the arbitrary-dimension rectangular rank-`≤ 2`
-  `(n - 1, 1)`-compression, universal `dim S ≤ 4` and skew-symmetric (`d ≥ 3`)
-  word expansion, arbitrary-`D` faithful `choiRank ≤ 4` / target
-  `choiRank ≤ 3` root-rank bounds, and unconditional single- and multi-block
-  qubit/qutrit (`d ≤ 3`) Theorem 4.1 equivalence across all bond dimensions
-  `D ∈ ℕ` are formalized in
+  `QuarticRootRank.lean`), and the arbitrary-dimension rectangular
+  matrix-rank-`≤ 2` `(n - 1, 1)`-compression, universal `dim S ≤ 4` and full
+  left-right skew-symmetric (`S = P⁻¹ Skew_m(ℂ) Q⁻¹`, `m ≥ 3`) word expansion,
+  arbitrary-`D` faithful `choiRank ≤ 4` / target `choiRank ≤ 3` / irreducible
+  matrix-rank-`≤ 2` operator-span root-rank bounds, and unconditional single-
+  and multi-block qubit/qutrit (`d ≤ 3`) Theorem 4.1 equivalence across all
+  bond dimensions `D ∈ ℕ` are formalized in
   `TNLean/MPS/FundamentalTheorem/Refinement/RectRankTwoCompression.lean`,
   `LowDimWordExpansion.lean`, and `LowRankRootRank.lean`, while targets of
-  physical dimension `d ≥ 4` with irreducible faithful `D ≥ 5` root blocks
-  outside the `(d - 1, 1)`-compressed, rank-`≤ 2`, dimension-`≤ 4`, and
-  skew-symmetric classes remain open.
+  physical dimension `d ≥ 4` with irreducible faithful root blocks of dimension
+  `m ≥ 5` (in particular single-block `D ≥ 5`) outside the
+  `(m - 1, 1)`-compressed, matrix-rank-`≤ 2` operator-span, dimension-`≤ 4`, and
+  full left-right skew-symmetric classes remain open.
 - `dccsp17_orbit_phase_wraparound.tex` (local correction) records that the
   telescoping product of local phases in the proof of Theorem 4.1 fails as
   printed at the wraparound representative `k_u = q - 1`, where

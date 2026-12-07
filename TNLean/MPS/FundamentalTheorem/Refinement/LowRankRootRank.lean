@@ -9,16 +9,14 @@ import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 /-!
 # Low-rank arbitrary-dimension channel root-rank bounds and unconditional qubit/qutrit Theorem 4.1
 
-Combines arbitrary-dimension word expansion for low-dimensional and rank-`≤ 2` irreducible matrix
-subspaces (`LowDimWordExpansion`, `RectRankTwoCompression`) with multi-block lifting
-(`Matrix.finrank_le_wordExpand_pi`) to establish arbitrary-bond-dimension root-rank bounds and the
-unconditional qubit/qutrit (`d ≤ 3`) Theorem 4.1 equivalence for
-de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818:
+Combines arbitrary-dimension word expansion for low-dimensional and matrix-rank-`≤ 2` irreducible
+matrix subspaces (`LowDimWordExpansion`, `RectRankTwoCompression`) with the unified multi-block
+word-expansion lift (`Channel.choiRank_le_pow_of_blockDecomp_hasWordExpansion` in
+`QuarticRootRank`) to establish arbitrary-bond-dimension root-rank bounds and the unconditional
+qubit/qutrit (`d ≤ 3`) Theorem 4.1 equivalence for de las Cuevas--Cirac--Schuch--Pérez-García,
+arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
-1. **Unified multi-block lift (`Channel.choiRank_le_pow_of_blockDecomp_hasWordExpansion`)**:
-   lifts blockwise `Matrix.HasWordExpansion` across arbitrarily many orthogonal irreducible blocks
-   in arbitrary bond dimension `D`.
-2. **Low-rank faithful channel inequalities (arbitrary `D ∈ ℕ`, `p > 0`)**:
+1. **Low-rank faithful channel inequalities (arbitrary `D ∈ ℕ`, `p > 0`)**:
    - `Channel.choiRank_le_pow_of_faithful_pow_choiRank_le_four` /
      `Channel.choiRank_le_pow_of_faithful_choiRank_le_four`: every faithful (or faithful-power)
      channel `F` with `choiRank F ≤ 4` satisfies `choiRank F ≤ choiRank (F ^ p)`.
@@ -26,10 +24,10 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
      `Channel.choiRank_le_pow_of_faithful_target_choiRank_le_three`: every faithful (or
      faithful-power) channel `F` whose power satisfies `choiRank (F ^ p) ≤ 3` obeys
      `choiRank F ≤ choiRank (F ^ p)`.
-   - `Channel.choiRank_le_pow_of_irreducible_krausRank_le_two`: every irreducible Kraus family
-     whose operator span consists of rank-`≤ 2` matrices satisfies
+   - `Channel.choiRank_le_pow_of_irreducible_wordSpan_rank_le_two`: every irreducible Kraus family
+     whose operator span consists of matrices of rank at most `2` satisfies
      `choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p)` in arbitrary bond dimension `D`.
-3. **Unconditional Theorem 4.1 for all qubit (`d ≤ 2`) and qutrit (`d ≤ 3`) MPS tensors across all
+2. **Unconditional Theorem 4.1 for all qubit (`d ≤ 2`) and qutrit (`d ≤ 3`) MPS tensors across all
    bond dimensions `D ∈ ℕ`**:
    - Faithful converse for target Choi rank `≤ 3` and physical dimension `d ≤ 3`.
    - Full `IsPDivisibleChannel ↔ IsPRefinable` equivalence for all single-block periodic and
@@ -38,10 +36,10 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 
 **Scope restriction (low Choi rank / physical dimension `d ≤ 3` across arbitrary bond dimension):**
 Resolves all qubit and qutrit (`d ≤ 3`) faithful targets across every bond dimension `D ∈ ℕ`
-(single- and multi-block), all faithful channels of Choi rank `≤ 4`, and all irreducible rank-`≤ 2`
-Kraus families across every `D ∈ ℕ`. General singular nonunital roots with target physical
-dimension `d ≥ 4` and bond dimension `D ≥ 5` remain open; see
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
+(single- and multi-block), all faithful channels of Choi rank `≤ 4`, and all irreducible Kraus
+families whose operator spans consist of matrices of rank at most `2` across every `D ∈ ℕ`.
+General singular nonunital roots with target physical dimension `d ≥ 4` and bond dimension `D ≥ 5`
+remain open; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
 open Module (finrank)
@@ -53,73 +51,12 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace Channel
 
-private theorem wordSpan_eq_pow_one {ι : Type*} {D : ℕ}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) :
-    ∀ n : ℕ, Kraus.wordSpan K n = (Kraus.wordSpan K 1) ^ n
-  | 0 => by rw [pow_zero, Kraus.wordSpan_zero, Submodule.one_eq_span]
-  | n + 1 => by rw [Kraus.wordSpan_succ, pow_succ, wordSpan_eq_pow_one K n]
-
 private theorem isIrreducible_wordSpan_one {ι : Type*} {D : ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (hIrr : Kraus.IsIrreducibleFamily K) :
     ∀ W : Submodule ℂ (Fin D → ℂ),
       (∀ M ∈ Kraus.wordSpan K 1, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤ := fun W hW =>
   Kraus.isIrreducibleAction_of_isIrreducibleFamily K hIrr W fun i v hv =>
     hW (K i) (by rw [Kraus.wordSpan_one]; exact Submodule.subset_span ⟨i, rfl⟩) v hv
-
-/-- **Unified arbitrary-`D` multi-block word-expansion lift.**
-For any Kraus family `K` decomposing orthogonally into blocks whose Kraus spans each satisfy
-`Matrix.HasWordExpansion`, `choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p)` holds for
-every `p > 0` across arbitrary bond dimension `D`. Source context: arXiv:1708.00029, Theorem 4.1,
-lines 812--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem choiRank_le_pow_of_blockDecomp_hasWordExpansion
-    {ι : Type*} [Fintype ι] {D r : ℕ} {dim : Fin r → ℕ}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (blocks : (k : Fin r) → MPTensor ι (Fin (dim k)))
-    (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
-    (hWE : ∀ k, Matrix.HasWordExpansion (Kraus.wordSpan (blocks k) 1))
-    (hiso : ∀ k, (V k)ᴴ * V k = 1) (hsum : ∑ k, V k * (V k)ᴴ = 1)
-    (horth : ∀ k l, k ≠ l → (V k)ᴴ * V l = 0)
-    (hint : ∀ k i, K i * V k = V k * blocks k i) {p : ℕ} (hp : 0 < p) :
-    choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p) := by
-  let emb : (∀ k : Fin r, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) →ₐ[ℂ]
-      Matrix (Fin D) (Fin D) ℂ :=
-    { toFun := fun X => ∑ k : Fin r, V k * X k * (V k)ᴴ, map_one' := by simpa using hsum
-      map_mul' := fun X Y => by
-        rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun k _ => ?_
-        rw [Finset.mul_sum, Finset.sum_eq_single k (fun l _ h => by
-          simp only [Matrix.mul_assoc]; rw [← Matrix.mul_assoc (V k)ᴴ (V l), horth k l h.symm]
-          simp) (fun h => absurd (Finset.mem_univ k) h)]
-        simp only [Pi.mul_apply, Matrix.mul_assoc]
-        rw [← Matrix.mul_assoc (V k)ᴴ (V k), hiso k, Matrix.one_mul]
-      map_zero' := by simp
-      map_add' := fun _ _ => by simp [Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib]
-      commutes' := fun _ => by simp [Algebra.algebraMap_eq_smul_one, ← Finset.smul_sum, hsum] }
-  have hembInj : Function.Injective emb := fun X Y hXY => funext fun k => by
-    have hcomp (Z) : (V k)ᴴ * emb Z * V k = Z k := by
-      simp only [emb, AlgHom.coe_mk, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk,
-        Matrix.mul_sum, Matrix.sum_mul]
-      rw [Finset.sum_eq_single k (fun l _ h => by simp [← Matrix.mul_assoc, horth k l h.symm])
-        (fun h => absurd (Finset.mem_univ k) h), ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-        hiso k, Matrix.one_mul, Matrix.mul_assoc, hiso k, Matrix.mul_one]
-    simpa only [hcomp] using congrArg (fun M => (V k)ᴴ * M * V k) hXY
-  let S : Submodule ℂ (∀ k : Fin r, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) :=
-    Submodule.span ℂ (Set.range fun i k => blocks k i)
-  have hMapOne : S.map emb.toLinearMap = Kraus.wordSpan K 1 := by
-    rw [Kraus.wordSpan_one, Submodule.map_span, ← Set.range_comp]; congr 1; congr 1; funext i
-    change ∑ k : Fin r, V k * blocks k i * (V k)ᴴ = K i
-    rw [Finset.sum_congr rfl fun k _ => by rw [← hint k i, Matrix.mul_assoc],
-      ← Matrix.mul_sum, hsum, mul_one]
-  have hProj (k) : S.map (Pi.evalAlgHom ℂ _ k).toLinearMap = Kraus.wordSpan (blocks k) 1 := by
-    rw [Kraus.wordSpan_one, Submodule.map_span, ← Set.range_comp]; rfl
-  have hFin : finrank ℂ S ≤ finrank ℂ
-      (S ^ p : Submodule ℂ (∀ k : Fin r, Matrix (Fin (dim k)) (Fin (dim k)) ℂ)) := by
-    rw [← Matrix.wordExpand_self_eq_pow S hp]
-    exact Matrix.finrank_le_wordExpand_pi S (fun k => by rw [hProj k]; exact hWE k) hp le_rfl
-  rw [choiRank_mapLM_eq_finrank_wordSpan_one, ← Kraus.transferMap_block K p,
-    choiRank_mapLM_eq_finrank_wordSpan_one, Kraus.wordSpan_block_one, wordSpan_eq_pow_one K p,
-    ← hMapOne, ← Submodule.map_pow S emb p,
-    (Submodule.equivMapOfInjective emb.toLinearMap hembInj S).symm.finrank_eq,
-    (Submodule.equivMapOfInjective emb.toLinearMap hembInj (S ^ p)).symm.finrank_eq]
-  exact hFin
 
 /-- **Arbitrary-`D` faithful-power channel root-rank bound for `choiRank F ≤ 4`.**
 Every channel `F` on `M_D(ℂ)` (`D ∈ ℕ`) with `choiRank F ≤ 4` whose `p`-th power (`p > 0`) fixes a
@@ -218,7 +155,7 @@ theorem choiRank_le_pow_of_faithful_pow_target_choiRank_le_three {D p : ℕ}
       K hTP hp hρ (by rwa [hMap])
   have hPowFin : finrank ℂ ((Kraus.wordSpan K 1) ^ p : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) ≤
       3 := by
-    rw [← wordSpan_eq_pow_one K p, ← Kraus.wordSpan_block_one,
+    rw [← Kraus.wordSpan_eq_pow_one K p, ← Kraus.wordSpan_block_one,
       ← choiRank_mapLM_eq_finrank_wordSpan_one]
     change choiRank (Kraus.transferMap (Kraus.block K p)) ≤ 3
     rw [Kraus.transferMap_block, hMap]
@@ -248,12 +185,12 @@ theorem choiRank_le_pow_of_faithful_target_choiRank_le_three {D p : ℕ}
   choiRank_le_pow_of_faithful_pow_target_choiRank_le_three hF hp hρ
     (fixedPoint_pow_of_fixedPoint hFix p) hTarget
 
-/-- **Arbitrary-`D` irreducible rank-`≤ 2` Kraus-span root-rank bound.**
+/-- **Arbitrary-`D` irreducible matrix-rank-`≤ 2` operator-span root-rank bound.**
 Every irreducible finite Kraus family `K` on `M_D(ℂ)` (`D ∈ ℕ`) whose operator span consists of
 matrices of rank at most `2` satisfies `choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p)`
 for all `p > 0`. Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem choiRank_le_pow_of_irreducible_krausRank_le_two
+theorem choiRank_le_pow_of_irreducible_wordSpan_rank_le_two
     {ι : Type*} [Fintype ι] {D p : ℕ} (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (hIrr : Kraus.IsIrreducibleFamily K)
     (hRank : ∀ M ∈ Kraus.wordSpan K 1, finrank ℂ (LinearMap.range M.mulVecLin) ≤ 2)
@@ -266,7 +203,7 @@ theorem choiRank_le_pow_of_irreducible_krausRank_le_two
     _ ≤ finrank ℂ ((Kraus.wordSpan K 1) ^ p : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) := by
         rw [← Matrix.wordExpand_self_eq_pow _ hp]; exact hWE p hp _ le_rfl
     _ = choiRank ((Kraus.mapLM K) ^ p) := by
-        rw [← wordSpan_eq_pow_one K p, ← Kraus.wordSpan_block_one,
+        rw [← Kraus.wordSpan_eq_pow_one K p, ← Kraus.wordSpan_block_one,
           ← choiRank_mapLM_eq_finrank_wordSpan_one]
         exact congrArg choiRank (Kraus.transferMap_block K p)
 
@@ -275,24 +212,6 @@ end Channel
 /-! ## Section 2: Unconditional qubit/qutrit (`d ≤ 3`) Theorem 4.1 across all bond dimensions -/
 
 namespace MPSTensor
-
-private theorem exists_posDef_fixedPoint_of_isPeriodic {d D m : ℕ} (B : MPSTensor d D)
-    (hPer : IsPeriodic m B) :
-    ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosDef ∧ Kraus.transferMap B ρ = ρ := by
-  obtain ⟨U, hFormII, _, _, _⟩ := hPer.exists_unitary_isIrreducibleFormIIBlock
-  obtain ⟨Λ, hΛpd, _, _, hΛfix⟩ := hFormII.exists_diag_fixedPoint
-  let Um : Matrix (Fin D) (Fin D) ℂ := U
-  have hUUh : Um * Umᴴ = 1 := Unitary.mul_star_self_of_mem U.2
-  have hPD : (Um * Λ * Umᴴ).PosDef :=
-    hΛpd.mul_mul_conjTranspose_same (B := Um) fun x y hxy => by
-      have h := congrArg (· ᵥ* Umᴴ) hxy
-      rwa [Matrix.vecMul_vecMul, Matrix.vecMul_vecMul, hUUh, Matrix.vecMul_one,
-        Matrix.vecMul_one] at h
-  refine ⟨Um * Λ * Umᴴ, hPD, ?_⟩
-  have hconj : Kraus.transferMap (fun i => Umᴴ * B i * Um) Λ =
-      Umᴴ * Kraus.transferMap B (Um * Λ * Umᴴ) * Um := transferMap_unitaryConj B U Λ
-  simpa only [Matrix.mul_assoc, ← Matrix.mul_assoc Um Umᴴ, hUUh, Matrix.one_mul,
-    Matrix.mul_one] using congrArg (fun M => Um * M * Umᴴ) (hconj.symm.trans hΛfix)
 
 /-- **Unconditional Theorem 4.1 converse for faithful tensors with transfer Choi rank `≤ 3`
 (arbitrary `D`).** Channel `p`-divisibility implies `p`-refinability for every faithful tensor
