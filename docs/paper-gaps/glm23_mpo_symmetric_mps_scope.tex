@@ -1124,6 +1124,42 @@ invariance.\footnote{
     \leanid{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_yangLeeLSymbols},
     and \leanid{MPSTensor.MPOSymmetry.exists_offHaar_rigid_multiBlockLSymbol_of_isFusionRing},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockOffHaarYangLeeRigidity}.}
+
+Using the physically weighted joint mixed weak-Hopf parent path, this
+bidirectional fixed-$F$ multi-block phase classification extends to arbitrary
+fusion rings $(N,e,\mathrm{dual})$, arbitrary block counts $s\ge 1$, and
+arbitrary unequal block bond dimensions $D_0,D_1:\{0,\dots,s-1\}\to\mathbb N_{>0}$:
+for endpoint $s$-block families satisfying block-scalar physical Gram
+identities $\sum_i(A_{p,x}^i)^\dagger A_{p,x}^i=\gamma_{p,x}I_{D_{p,x}}$
+($\gamma_{p,x}>0$, $p\in\{0,1\}$) and virtual-bond-unitarizable normal
+pairwise gauge-phase-inequivalent MPO families with identity unit channels
+($\chi_{p,e}=1$, $O_{p,e}^{(i,j)}=\delta_{ij}I_1$) and coboundary-proportional
+gauge-transported fusion Gram matrices (automatic with no fusion-Gram
+hypothesis when the gauge-transported fusion maps are isometric), the
+multi-block Haar cointegral is derived automatically without assuming unitary
+$L$-symbols or isometric action intertwiners, and fixed-$F$ multi-block phase
+equivalence is equivalent to block-permutation $\mathrm{GL}$-gauge equivalence
+of the action $L$-matrices. This removes the equal-bond
+($M_{p,a,x}^y>0\implies D_{p,y}=D_{p,x}$), joint-scalar-Gram, raw-MPO-unitarity,
+isometric-action, explicit dual-channel gauge, periodic-adjoint, unit-channel
+cap, and raw action-multiplicity assumptions. Instantiating this theorem on the
+$\mathrm{Rep}(S_3)$ regular module yields a concrete unequal-bond fixed-$F$
+phase classification for block bond dimensions $D=(1,2,1)$, strictly outside
+the equal-bond theorem.\footnote{
+    \leanid{MPSTensor.MPOSymmetry.weightedJointMixedCanonicalParentAttachmentPath},
+    \leanid{MPSTensor.MPOSymmetry.exists_multiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_weightedJointMixedFusionData},
+    \leanid{MPSTensor.MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF.of_virtualBondGauge_coboundaryScale},
+    \leanid{MPSTensor.MPOSymmetry.exists_actionMultiplicity_pos_of_blockScalarGram},
+    and \leanid{MPSTensor.MPOSymmetry.exists_unitNormalized_blockAction},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockWeightedCanonicalParentPath};
+    \leanid{MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_of_fusionMultGauge},
+    \leanid{MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_of_virtualGauge_unitary_blockScalarGram},
+    \leanid{MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_blockScalarGram},
+    \leanid{MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_blockScalarGram},
+    \leanid{MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_isometricFusion},
+    \leanid{MPSTensor.MPOSymmetry.repS3Regular_not_equalBond},
+    and \leanid{MPSTensor.MPOSymmetry.repS3Regular_isSamePhase_iff_actionLMatrixPermGaugeEquiv},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockUnequalBondPhaseClassification}.}
 The unrestricted source-faithful symmetric path for non-scalar physical Gram
 matrices, degenerate coupled-pentagon solutions where a canonical block global
 dimension vanishes ($\lambda_t(L)=0$), and beyond-MPS gapped Hamiltonian
@@ -1187,7 +1223,10 @@ gauge upgrade, local Ocneanu rigidity, orbit clopenness, and continuous/subseque
 path gauge invariance on the multi-block Haar locus, degenerate-ground-space uniform transfer contraction, domain-wall block
 non-collision, multi-block regauged action $L$-matrix sequence stability,
 unconditional multi-block varying-bond phase invariance, bidirectional
-fixed-$F$ multi-block phase classification, the sharp Yang--Lee Fibonacci
+fixed-$F$ multi-block phase classification (both equal-bond and arbitrary
+unequal-bond via the physically weighted weak-Hopf canonical parent path,
+together with the concrete unequal-bond $\mathrm{Rep}(S_3)$ regular-module
+fixed-$F$ corollary for $D=(1,2,1)$), the sharp Yang--Lee Fibonacci
 non-Haar boundary witness, and the off-Haar canonical matrix cointegral theory
 (automatic multi-block Frobenius reciprocity, continuous $\mathrm{GL}$-covariant
 canonical matrix cointegral, nonzero-global-dimension local Ocneanu rigidity,

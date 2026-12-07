@@ -4162,27 +4162,38 @@ involve no boundary.
     `MultiBlockFusionPointwiseNormalMPSGroundPath` joining the canonical
     two-site parent interactions of the embedded endpoint block families.
 - **Source:** GLM23, arXiv:2203.12563v3, Sections 3 and 5 (`#11240`, `#8050`);
-  blueprint Section `sec:mpo_cap_multi_block_phase_classification`.
+  blueprint Sections `sec:mpo_cap_multi_block_phase_classification` and
+  `sec:mpo_cap_unequal_bond_phase_classification`.
 - **Sanctioned bridges:**
   `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral`,
   `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_unitarizable`,
   `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.unitaryActionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_isUnitary`,
   `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixPermGaugeEquiv`,
   `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixPermGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.exists_multiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_weightedJointMixedFusionData`,
+  `MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_of_virtualGauge_unitary_blockScalarGram`,
+  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_blockScalarGram`,
+  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_isometricFusion`,
+  `MPSTensor.MPOSymmetry.repS3Regular_isSamePhase_iff_actionLMatrixPermGaugeEquiv`,
   and `MPSTensor.MPOSymmetry.exists_not_hasMultiBlockHaarCointegral_of_isFusionRing`.
 - **Caveat:** establishes unconditional varying-bond multi-block phase
   invariance from a single Haar-cointegral endpoint (in particular, any
   unitarizable or unitary fusion-ring endpoint with identity unit-channel
   action `M₀ e x y = if x = y then 1 else 0`) and bidirectional fixed-`F`
-  phase classification for fusion rings with unitary endpoint action
-  `L`-matrices under simultaneous one-site spanning, joint scalar physical Gram
-  matrices, invertible dual-channel MPO adjoint similarities,
-  dimension-preserving active transitions, proportional-to-adjoint action maps,
-  and normalized unit-channel cap data; the Yang--Lee Fibonacci witness
-  `yangLeeLSymbols` shows that there exists an invertible coupled-pentagon
-  solution over a fusion ring carrying no multi-block Haar cointegral (while
-  `MultiBlockOffHaarYangLeeRigidity.lean` proves that `yangLeeLSymbols`
-  nonetheless satisfies `HasNonzeroMultiBlockGlobalDim` with
+  phase classification across arbitrary fusion rings, arbitrary `s ≥ 1`, and
+  arbitrary unequal block bond dimensions `D₀, D₁ : Fin s → ℕ` under
+  block-scalar physical Gram matrices and virtual-bond-unitarizable normal
+  endpoint MPOs with identity unit channels and coboundary-proportional
+  gauge-transported fusion Gram matrices (automatic with no fusion-Gram
+  assumption for isometric fusion maps, including the concrete unequal-bond
+  `Rep(S₃)` regular-module corollary at `D = (1, 2, 1)`), deriving the
+  multi-block Haar cointegral and weighted three-stage canonical parent path
+  without equal-bond, joint-scalar-Gram, raw-MPO-unitarity, isometric-action,
+  explicit dual-gauge, or periodic-adjoint assumptions; the Yang--Lee Fibonacci
+  witness `yangLeeLSymbols` shows that there exists an invertible
+  coupled-pentagon solution over a fusion ring carrying no multi-block Haar
+  cointegral (while `MultiBlockOffHaarYangLeeRigidity.lean` proves that
+  `yangLeeLSymbols` nonetheless satisfies `HasNonzeroMultiBlockGlobalDim` with
   `λ_0 = λ_1 = (5 - √5)/2 ≠ 0` and therefore enjoys local Ocneanu rigidity,
   full `GL`-orbit clopenness, and unconditional varying-bond phase invariance),
   and beyond-MPS gapped Hamiltonian necessity without pointwise bounded-bond
