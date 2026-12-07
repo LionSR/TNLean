@@ -3699,3 +3699,338 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     Lemma~\ref{lem:irreducible_form_ii_block_properties} supplies a period for each block,
     reducing to the periodic statements.
 \end{proof}
+
+\begin{lemma}[Rectangular and square rank-at-most-three compression]
+    \label{lem:periodic_rect_rank_three_compression}
+    \lean{Matrix.submatrix_four_det_eq_zero_of_rank_le_three_rect,
+        Matrix.compressed_transpose_rect,
+        Matrix.rank_le_three_compressed_rect,
+        Matrix.allSingular_rank_le_three_compressed_codim_two_or_transpose}
+    \leanok
+    \begin{enumerate}
+        \item Every $4\times 4$ minor of a rectangular matrix $M\in M_{m\times n}(\C)$ of
+              rank at most $3$ vanishes.
+        \item \emph{Rectangular transpose compression duality:} If a linear subspace
+              $S\subseteq M_{m\times n}(\C)$ is $(a,b)$-compressed---meaning there exist
+              subspaces $V\subseteq\C^n$ of dimension $a$ and $W\subseteq\C^m$ of dimension
+              $b$ such that $M(V)\subseteq W$ for all $M\in S$---then its transpose subspace
+              $S^T\subseteq M_{n\times m}(\C)$ is $(m-b,n-a)$-compressed.
+        \item \emph{Rectangular rank-$\le 3$ compression:} Let $m\ge 5$ and $n\ge 5$, and
+              let $S\subseteq M_{m\times n}(\C)$ be a linear subspace with trivial common
+              right kernel and trivial common left kernel whose elements all have rank at
+              most $3$. Then $S$ is either $(n-2,1)$-compressed or $(n-1,2)$-compressed.
+        \item \emph{Square rank-$\le 3$ compression:} For every $d\ge 5$, every linear
+              subspace $S\subseteq M_d(\C)$ with trivial common right and left kernels whose
+              elements all have rank at most $3$ is either $(d-2,1)$-compressed or its
+              transpose $S^T$ is $(d-2,1)$-compressed.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_rect_rank_two_compression,lem:periodic_quartic_algebraic_preliminaries}
+    For~(1), a nonzero $4\times 4$ minor would produce four linearly independent columns in
+    $\operatorname{im} M$, contradicting $\operatorname{rank} M\le 3$. For~(2), taking the
+    bilinear dot-product annihilators $W^\perp\subseteq\C^m$ and $V^\perp\subseteq\C^n$
+    gives $\dim W^\perp=m-b$ and $\dim V^\perp=n-a$ by
+    Lemma~\ref{lem:periodic_word_expansion_invariances}(4), with
+    $M^T(W^\perp)\subseteq V^\perp$ for all $M\in S$.
+
+    For~(3), if every element of $S$ has rank at most $2$, then
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) yields $(n-1,1)$-compression and
+    hence $(n-2,1)$-compression by passing to a codimension-$1$ subspace of $V$. Otherwise
+    normalize a rank-$3$ element of $S$ to $E_3=\operatorname{diag}(I_3,0)$ via
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) and block-partition each
+    $B\in S'$ after the first three rows and columns as
+    \begin{align}
+        B = \begin{pmatrix} X(B) & U(B) \\ V(B) & Y(B) \end{pmatrix}. \notag
+    \end{align}
+    Expanding the $4\times 4$ minors of $tE_3+B$ in $t$ yields $Y(B)=0$, $V(B)U(B)=0$, and
+    $V(B)X(B)U(B)=0$ identically on $S'$. Because $m-3\ge 2$ and $n-3\ge 2$, the $4\times 4$
+    minors of $B$ supported on two top and two bottom rows and columns factor as products of
+    $2\times 2$ minors of $U(B)$ and $V(B)$; polynomial cancellation
+    (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1)) forces either
+    $\operatorname{rank} U(B)\le 1$ for all $B\in S'$ or $\operatorname{rank} V(B)\le 1$
+    for all $B\in S'$. By part~(2) it suffices to treat $\operatorname{rank} U\le 1$.
+    Applying Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) to $U(S')$ with trivial
+    right kernel places the columns of $U$ inside a common line $\C a\subseteq\C^3$.
+    Conjugating the top-left $3\times 3$ block puts $a=e_0$, so $U(B)=e_0 p(B)^T$ with
+    $p_0\not\equiv 0$, and $V(B)U(B)=0$ together with $V(B)X(B)U(B)=0$ force
+    $V(B)_{\cdot,0}=0$ and $V(B)X(B)e_0=0$. The $4\times 4$ minor on rows
+    $(0,r,3+i_1,3+i_2)$ ($r\in\{1,2\}$) and columns $(0,1,2,3)$ factors as
+    $-p_0(B)X(B)_{r,0}\det V(B)_{\{i_1,i_2\},\{1,2\}}=0$. If some $2\times 2$ minor of
+    $V_{\cdot,\{1,2\}}$ does not vanish identically, then $X_{1,0}\equiv X_{2,0}\equiv 0$,
+    giving $(n-2,1)$-compression on $\{v : v_1=v_2=0\}\to\C e_0$. Otherwise
+    $\operatorname{rank} V_{\cdot,\{1,2\}}\le 1$ on $S'$; trivial left kernel and
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) yield a common right kernel vector
+    in $\spn_{\C}\{e_1,e_2\}$, which a $2\times 2$ conjugation places at $e_1$, so
+    $V_{\cdot,1}\equiv 0$ and $V_{i_0,2}\not\equiv 0$ for some $i_0$. Then
+    $V(B)X(B)e_0=0$ gives $X_{2,0}\equiv 0$, and the $4\times 4$ minor on rows
+    $(0,1,2,3+i_0)$ and columns $(0,1,2,3)$ reduces to
+    $-p_0(B)V_{i_0,2}(B)X_{1,0}(B)X_{2,1}(B)=0$, yielding either $X_{1,0}\equiv 0$
+    ($(n-2,1)$-compression) or $X_{2,1}\equiv 0$ ($(n-1,2)$-compression on
+    $\{v : v_2=0\}\to\spn_{\C}\{e_0,e_1\}$).
+
+    For~(4), apply part~(3) with $m=n=d$ and convert $(d-1,2)$-compression of $S$ to
+    $(d-2,1)$-compression of $S^T$ via part~(2).
+\end{proof}
+
+\begin{lemma}[Codimension-two compressed normal form, step-two expansion, and general-dimension expansion]
+    \label{lem:periodic_codim_two_compressed_expansion}
+    \lean{Matrix.CodimTwoStd,
+        Matrix.exists_conj_codimTwoStd_of_compressed,
+        Matrix.finrank_le_mul_add_mul_of_codimTwoStd,
+        Matrix.finrank_le_mul_add_mul_of_compressed_codimTwo,
+        Matrix.exists_isUnit_smul_add_of_block_upper_equiv,
+        Matrix.exists_isUnit_mem_sq_of_codimTwoStd_dim_ahat_ge,
+        Matrix.hasWordExpansion_of_codimTwoStd_dim_ahat_ge,
+        Matrix.exists_conj_dim_ahat_one_std,
+        Matrix.finrank_le_wordExpand_three_of_codimTwoStd_a_zero,
+        Matrix.exists_isUnit_mem_cube_of_codimTwoStd_dim_ahat_one,
+        Matrix.hasWordExpansion_of_codimTwoStd_dim_ahat_one}
+    \leanok
+    \uses{def:periodic_word_expand_and_has_word_expansion}
+    Let $m\ge 2$ and let $S\subseteq M_{m+2}(\C)$ be an irreducible linear subspace.
+    \begin{enumerate}
+        \item \emph{Standard normal form:} If $S$ is $(m,1)$-compressed via $V\subseteq\C^{m+2}$
+              ($\dim V=m$) and $W\subseteq\C^{m+2}$ ($\dim W=1$), then $W\not\subseteq V$,
+              and $S$ is conjugate to a subspace $S'$ whose elements take the block form
+              \begin{align}
+                  M = \begin{pmatrix}
+                          0_{m\times m} & a(M) & b(M) \\
+                          v(M)^T        & c(M) & d(M) \\
+                          0_{1\times m} & f(M) & g(M)
+                      \end{pmatrix} \notag
+              \end{align}
+              with $v(S')=\C^m$, $f\not\equiv 0$, and trivial common right and left kernels
+              (in particular, $a(S')+b(S')=\C^m$). Write
+              $\hat a(M)=(a(M),f(M))\in\C^{m+1}$.
+        \item \emph{Step-two expansion:} Every subspace $S'$ in this standard form (and hence
+              every irreducible $(m,1)$-compressed subspace $S$) satisfies
+              $\dim K\le\dim(S'K+KS')$ for every linear subspace $K\subseteq S'$.
+        \item \emph{High-rank $\hat a$ ($m\ge 3$):} If $m\ge 3$ and
+              $\dim\hat a(S')\in\{m,m+1\}$, then $S'^2$ contains an invertible matrix and
+              $S'$ is word-expanding.
+        \item \emph{Rank-one $\hat a$ ($m\ge 3$):} If $m\ge 3$ and $\dim\hat a(S')=1$, then
+              $S'$ is conjugate to a standard form with $a\equiv 0$ and $b(S')=\C^m$
+              satisfying $\dim K\le\dim W_3(S',K)$ for all $K\subseteq S'$, $S'^3$ contains
+              an invertible matrix whenever $\dim S'\ge 5$, and $S'$ is word-expanding.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_quartic_word_expansion,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_rect_rank_two_compression,lem:periodic_single_block_subspace_product_expansion}
+    For~(1), if $W\subseteq V$ then $V$ would be a proper nonzero $S$-invariant subspace,
+    contradicting irreducibility. Choosing a basis of $V$, a generator of $W$, and a
+    complementary vector produces the block form; irreducibility is preserved under similarity
+    and forces $v(S')=\C^m$, $f\not\equiv 0$, and trivial common right and left kernels
+    (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)), whence $a(S')+b(S')=\C^m$.
+
+    For~(2), decomposing $K$ along $\ker v$ and using $v(S')=\C^m$ with the top-left product
+    formula $(M_1 M_2)_{\mathrm{TL}}=a(M_1)v(M_2)^T$ plus the bottom-left and top-right
+    blocks yields $\dim K\le\dim(S'K+KS')$ via the coordinate projection bounds on
+    $K\cap\ker v$, and similarity invariance
+    (Lemma~\ref{lem:periodic_word_expansion_invariances}(2)) pulls this back to arbitrary
+    irreducible $(m,1)$-compressed subspaces.
+
+    For~(3), when $\dim\hat a(S')=m$, a shear and a similarity inside $\C^m$ (preserving
+    irreducibility and word expansion by
+    Lemma~\ref{lem:periodic_word_expansion_invariances}(2)--(3)) normalize $a_0\equiv 0$,
+    $(a_1,\ldots,a_{m-1},f)(S')=\C^m$, and (by trivial left kernel) $b_0\not\equiv 0$.
+    Splitting on whether $\dim(f,g)(S')=2$ or $1$ (in which case a shear sets $g\equiv 0$),
+    explicit basis combinations in $S'^2$ together with block-upper and single-row
+    determinant perturbations via complex polynomial nonvanishing
+    (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1)) produce an invertible
+    matrix in $S'^2$. When $\dim\hat a(S')=m+1$, $(a,f)(S')=\C^{m+1}$: if
+    $\dim(f,g)(S')=2$ then a determinant perturbation yields an invertible element of
+    $S'^2$ directly; otherwise a shear sets $g\equiv 0$. If $b\equiv 0$, then $S'$ is
+    $(m+1,1)$-compressed on $\{x : x_m=0\}\to\C e_m$, so
+    Lemma~\ref{lem:periodic_single_block_subspace_product_expansion} directly yields an
+    invertible matrix in $S'^2$. If $b\not\equiv 0$, a further shear sets $d(V_j)=0$ on
+    elements $\{V_j\}_{j=0}^{m-1}\subseteq S'$ with $v(V_j)=e_j$; choosing $A_f\in S'$ with
+    $a(A_f)=0$ and $f(A_f)=1$ (using $(a,f)(S')=\C^{m+1}$), the proof splits on whether there
+    exists $M_b\in S'\cap\ker f$ with $b(M_b)\neq 0$ (splitting further on whether
+    $v(\ker f)\perp b(S')$ and whether $d\equiv 0$) versus $b(M)=f(M)b(A_f)$ on $S'$
+    (splitting on $d(A_f)\neq 0$ versus $d(A_f)=0$), in every case producing an invertible
+    matrix in $S'^2$ via Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1).
+    Combined with part~(2) and Lemma~\ref{lem:periodic_quartic_word_expansion}(1) at $q=2$,
+    $S'$ is word-expanding.
+
+    For~(4), if $\dim S'\le 4$ then
+    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3) already establishes word
+    expansion. For the normal form, shearing $W\oplus\C e_{m+1}$ sets $a\equiv 0$ and
+    $c(M_f)=0$ for some $M_f\in S'$ with $f(M_f)=1$, forcing $b(S')=\C^m$. For step-three
+    expansion, projecting $(M_1 M_2 M_3)_{\mathrm{TL}}=b(M_1)f(M_2)v(M_3)^T$ bounds $K$
+    outside $K_{00}=K\cap\ker v\cap\ker b\cap\ker f$, while $\dim K_{00}\le 3$ is covered by
+    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(1)--(2). When
+    $\dim S'\ge 5$, taking $Y_1=\sum_i A_i M_f B_i\in S'^3$ (with $b(A_i)=v(B_i)=e_i$) and a
+    left elimination operator $L$ clearing the bottom rows of $Y_1$ reduces $S'^3$
+    invertibility via Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1) to finding
+    a nonsingular $2\times 2$ bottom-right block, achieved using $m\ge 3$ and
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1). Parts~(2), step-three expansion,
+    similarity invariance (Lemma~\ref{lem:periodic_word_expansion_invariances}(2)), and
+    Lemma~\ref{lem:periodic_quartic_word_expansion}(1) at $q=3$ conclude.
+\end{proof}
+
+\begin{lemma}[Quintic codimension-two compressed and rank-at-most-three word expansion]
+    \label{lem:periodic_quintic_compressed_and_rank_three_word_expansion}
+    \lean{Matrix.QuinticDimTwoStd,
+        Matrix.exists_conj_quintic_dim_ahat_two_std,
+        Matrix.finrank_le_wordExpand_three_of_quinticDimTwoStd,
+        Matrix.q23Perm,
+        Matrix.q23Perm_inr0,
+        Matrix.q23Perm_inr1,
+        Matrix.q23Perm_inr2,
+        Matrix.exists_isUnit_mem_cube_of_quinticDimTwoStd,
+        Matrix.hasWordExpansion_of_codimTwoStd_dim_ahat_two_fin_five,
+        Matrix.hasWordExpansion_of_compressed_three_one,
+        Matrix.hasWordExpansion_of_compressed_four_two,
+        Matrix.hasWordExpansion_of_irreducible_rank_le_three_fin_five,
+        Matrix.hasWordExpansion_of_irreducible_rank_le_three_le_five,
+        Matrix.hasWordExpansion_of_irreducible_fin_five_frontier}
+    \leanok
+    \uses{def:periodic_word_expand_and_has_word_expansion,lem:periodic_codim_two_compressed_expansion}
+    \begin{enumerate}
+        \item \emph{Dimension-$2$ $\hat a$ in $M_5(\C)$:} Every irreducible subspace
+              $S\subseteq M_5(\C)$ in the standard $(3,1)$-compressed form of
+              Lemma~\ref{lem:periodic_codim_two_compressed_expansion}(1) with
+              $\dim\hat a(S)=2$ is conjugate to a normalized form with
+              $a_1\equiv a_2\equiv 0$, $(a_0,f)(S)=\C^2$, and $(b_1,b_2)(S)=\C^2$, obeys
+              $\dim K\le\dim W_3(S,K)$ for every $K\subseteq S$, contains an invertible
+              matrix in $S^3$ whenever $\dim S\ge 5$, and is word-expanding.
+        \item \emph{Quintic $(3,1)$- and $(4,2)$-compressed expansion:} Every irreducible
+              subspace $S\subseteq M_5(\C)$ that is $(3,1)$-compressed or
+              $(4,2)$-compressed is word-expanding.
+        \item \emph{Rank-$\le 3$ expansion for $d\le 5$ and unified $M_5(\C)$ frontier:}
+              For every $d\le 5$, every irreducible subspace $S\subseteq M_d(\C)$ whose
+              elements all have rank at most $3$ is word-expanding. In particular, an
+              irreducible subspace $S\subseteq M_5(\C)$ is word-expanding whenever it
+              contains an invertible matrix, has dimension at most $4$, consists of matrices
+              of rank at most $3$, is $(4,1)$-, $(3,1)$-, or $(4,2)$-compressed, or is
+              left-right equivalent to $\mathrm{Skew}_5(\C)$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_quartic_word_expansion,lem:periodic_qutrit_all_singular_classification,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_rect_rank_three_compression,lem:periodic_quartic_algebraic_preliminaries}
+    For~(1), if $\dim S\le 4$ then
+    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3) already establishes word
+    expansion, so assume $\dim S\ge 5$. Conjugating within $\C^3$ and shearing $e_3,e_4$
+    yields $a_1\equiv a_2\equiv 0$, $(a_0,f)(S)=\C^2$, $(b_1,b_2)(S)=\C^2$, and $M_f\in S$
+    with $a_0(M_f)=c(M_f)=0$ and $f(M_f)=1$. Writing $q(M)=Me_3$ for column~$3$,
+    $p(M)=Me_4=(b_0(M),b_1(M),b_2(M),d(M),g(M))^T$ for the full last column, and
+    $W_K=\spn_{\C}\{M_1 q(M_2):(M_1,M_2)\in(K\times S)\cup(S\times K)\}\subseteq\C^5$
+    (so $p(K)\subseteq W_K$ via $M q(M_f)=p(M)$), step-three
+    expansion follows by projecting $W_3(S,K)$ onto the first three columns via
+    $(M_1 M_2 M_3)_{\cdot,\{0,1,2\}}=(M_1 q(M_2))v(M_3)^T$ and bounding the residual kernel
+    $K\cap\ker v\cap\ker p$ (on which only the three coordinates $(a_0,c,f)$ can be nonzero,
+    giving dimension at most $3$, and at most $2$ when $\dim W_K\le 1$ because then
+    $f|_K\equiv 0$) via Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(2). For
+    $S^3$ invertibility, choose $A_1,A_2\in S$ with $(b_1,b_2)(A_1)=(1,0)$ and
+    $(b_1,b_2)(A_2)=(0,1)$, and $B_1,B_2\in S$ with $v(B_1)=e_1$ and $v(B_2)=e_2$.
+    Reordering the basis as $(e_1,e_2\mid e_0,e_3,e_4)$, taking
+    $Y_1=A_1 M_f B_1+A_2 M_f B_2\in S^3$ together with a left elimination operator $L$
+    killing the bottom-left $3\times 2$ block of $L Y_1$, and writing
+    $\mathrm{BL}(Z)=(LZ)_{2,1}$ for the bottom-left $3\times 2$ block map in this ordering
+    reduces invertibility in $S^3$ (via block-upper linear-pencil perturbation and
+    Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1)) to producing an invertible
+    matrix in the $3\times 3$ bottom-right subspace $\mathcal B$ of
+    $L(S^3\cap\ker\mathrm{BL})$. Assuming $\mathcal B$ is all-singular,
+    Lemma~\ref{lem:periodic_qutrit_all_singular_classification} splits $\mathcal B$ into
+    four branches---a nonzero common right kernel, a nonzero common left kernel, a
+    $(2,1)$-compression, or left-right equivalence to $\mathrm{Skew}_3(\C)$---each of which
+    leads to a contradiction with $\dim S\ge 5$, $v(S)=\C^3$, $(a_0,f)(S)=\C^2$, and
+    $(b_1,b_2)(S)=\C^2$. Combining $S^3$ invertibility with step-two expansion
+    (Lemma~\ref{lem:periodic_codim_two_compressed_expansion}(2)), step-three expansion, and
+    Lemma~\ref{lem:periodic_quartic_word_expansion}(1) at $q=3$ establishes word expansion.
+
+    For~(2), conjugating a $(3,1)$-compressed irreducible subspace $S\subseteq M_5(\C)$ into
+    standard form via Lemma~\ref{lem:periodic_codim_two_compressed_expansion}(1) gives
+    $\dim\hat a(S')\in\{1,2,3,4\}$, covered by
+    Lemma~\ref{lem:periodic_codim_two_compressed_expansion}(4), part~(1), and
+    Lemma~\ref{lem:periodic_codim_two_compressed_expansion}(3); $(4,2)$-compression follows
+    by transpose duality (Lemma~\ref{lem:periodic_rect_rank_three_compression}(2),
+    Lemma~\ref{lem:periodic_word_expansion_invariances}(3), and
+    Lemma~\ref{lem:periodic_quartic_word_expansion}(2)).
+
+    For~(3), at $d=5$ an irreducible rank-$\le 3$ subspace has trivial left and right
+    kernels (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)), hence is
+    $(3,1)$-compressed or has $(3,1)$-compressed transpose by
+    Lemma~\ref{lem:periodic_rect_rank_three_compression}(4), so part~(2) and transpose
+    duality conclude; dimensions $d\le 4$ are unconditional by
+    Lemma~\ref{lem:periodic_quartic_word_expansion}(5). The unified $M_5(\C)$ frontier
+    collects Lemma~\ref{lem:periodic_word_expansion_invariances}(2),
+    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3)--(4),
+    Lemma~\ref{lem:periodic_quartic_word_expansion}(3), part~(2), and the rank-$\le 3$
+    bound.
+\end{proof}
+
+\begin{theorem}[Quintic rank-at-most-three and compressed root-channel bounds and refinement equivalence]
+    \label{thm:periodic_quintic_rank_three_root_rank}
+    \lean{Channel.choiRank_le_pow_of_irreducible_rank_le_three_fin_five,
+        Channel.choiRank_le_pow_of_irreducible_compressed_three_one,
+        Channel.choiRank_le_pow_of_irreducible_compressed_four_two,
+        Channel.choiRank_le_pow_of_faithful_pow_rank_le_three_fin_five,
+        Channel.choiRank_le_pow_of_faithful_pow_compressed_three_one,
+        Channel.choiRank_le_pow_of_faithful_pow_compressed_four_two,
+        Channel.choiRank_le_pow_of_irreducible_blockDecomp_le_five_rank_le_three,
+        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_irreducible_rank_le_three_fin_five,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_irreducible_rank_le_three_fin_five,
+        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_irreducible_compressed_three_one,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_irreducible_compressed_three_one,
+        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_irreducible_compressed_four_two,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_irreducible_compressed_four_two}
+    \leanok
+    \uses{def:p_divisible_channel,def:p_refinable,def:periodic_tensor}
+    Let $p>0$.
+    \begin{enumerate}
+        \item \emph{Irreducible quintic Choi-rank bounds:} Let $K$ be an irreducible finite
+              Kraus family on $M_5(\C)$ whose linear operator span $S$ satisfies any of:
+              every matrix in $S$ has rank at most $3$; $S$ is $(3,1)$-compressed; or $S$ is
+              $(4,2)$-compressed. Then
+              $\operatorname{rank}C_{\E_K}\le\operatorname{rank}C_{\E_K^p}$.
+        \item \emph{Faithful-power quintic Choi-rank bounds:} If $\E_K$ is a channel on
+              $M_5(\C)$ whose $p$-th power fixes a positive definite matrix and whose
+              operator span $S$ satisfies any of the three conditions in part~(1), then
+              $\operatorname{rank}C_{\E_K}\le\operatorname{rank}C_{\E_K^p}$ without assuming
+              irreducibility of $\E_K$.
+        \item \emph{Multi-block lifting:} Let $K$ be a finite Kraus family on $\MD$
+              decomposing orthogonally into irreducible blocks of dimensions $d_k\le 5$ such
+              that every dimension-$5$ block has operator span consisting of matrices of rank
+              at most $3$. Then
+              $\operatorname{rank}C_{\E_K}\le\operatorname{rank}C_{\E_K^p}$.
+        \item \emph{Quintic refinement converse and periodic equivalence:} Let $B$ be a
+              tensor of bond dimension $5$ whose transfer map $\E_B$ is irreducible (resp.\
+              let $B$ be left-canonical and periodic). If every channel $p$-th root of
+              $\E_B$ has a minimal Kraus span satisfying one of the three conditions of
+              part~(1)---all matrices of rank at most $3$, $(3,1)$-compression, or
+              $(4,2)$-compression---then $p$-divisibility of $\E_B$ implies (resp.\ is
+              equivalent to) $p$-refinability of $B$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_quintic_compressed_and_rank_three_word_expansion,lem:periodic_quartic_word_expansion,lem:periodic_quartic_and_reducible_quintic_root_rank,thm:periodic_choi_rank_kraus_span,lem:periodic_word_expansion_invariances,lem:periodic_refinement_from_choi_rank_bound,thm:periodic_irreducible_root_constraints,thm:thm_4_1_p_refinement_forward_unit_weights}
+    For~(1), Lemma~\ref{lem:periodic_quintic_compressed_and_rank_three_word_expansion}(2)--(3)
+    yields word expansion of the operator span $S$ of $K$, so
+    $\dim S\le\dim W_p(S,S)=\dim S^p$, and Lemma~\ref{thm:periodic_choi_rank_kraus_span}
+    with Lemma~\ref{lem:periodic_word_expansion_invariances}(5) gives
+    $\operatorname{rank}C_{\E_K}\le\operatorname{rank}C_{\E_K^p}$.
+
+    For~(2), if $\E_K$ is irreducible then part~(1) applies; otherwise $\E_K$ is reducible
+    with faithful $p$-th power and
+    Lemma~\ref{lem:periodic_quartic_and_reducible_quintic_root_rank}(5) concludes.
+
+    For~(3), every block of dimension at most $4$ is word-expanding by
+    Lemma~\ref{lem:periodic_quartic_word_expansion}(5) and every rank-$\le 3$ block of
+    dimension $5$ is word-expanding by
+    Lemma~\ref{lem:periodic_quintic_compressed_and_rank_three_word_expansion}(3);
+    Lemma~\ref{lem:periodic_quartic_and_reducible_quintic_root_rank}(2) lifts blockwise word
+    expansion to $\operatorname{rank}C_{\E_K}\le\operatorname{rank}C_{\E_K^p}$.
+
+    For~(4), any channel root $\mathcal F=\E_K$ with $\mathcal F^p=\E_B$ is irreducible by
+    Lemma~\ref{thm:periodic_irreducible_root_constraints}, so part~(1) gives
+    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\E_B}$, and
+    Lemma~\ref{lem:periodic_refinement_from_choi_rank_bound} yields $p$-refinability of $B$.
+    For periodic $B$, Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights} supplies
+    the converse direction.
+\end{proof}
