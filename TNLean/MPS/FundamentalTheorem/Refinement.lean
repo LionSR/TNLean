@@ -8,6 +8,15 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.FundamentalTheorem.Refinement
 
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedHighAhat
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFull
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFullA
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatM
 import TNLean.MPS.FundamentalTheorem.Refinement.CyclicResetAlternativeRoot
 import TNLean.MPS.FundamentalTheorem.Refinement.Defs
 import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
@@ -36,7 +45,13 @@ import TNLean.MPS.FundamentalTheorem.Refinement.QuarticKoszulExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticSkewExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoLeftComp
+import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoRightKer
+import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoStepThree
+import TNLean.MPS.FundamentalTheorem.Refinement.QuinticRankThreeRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
 import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement

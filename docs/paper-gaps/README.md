@@ -1074,11 +1074,20 @@ note.
   and multi-block qubit/qutrit (`d ≤ 3`) Theorem 4.1 equivalence across all
   bond dimensions `D ∈ ℕ` are formalized in
   `TNLean/MPS/FundamentalTheorem/Refinement/RectRankTwoCompression.lean`,
-  `LowDimWordExpansion.lean`, and `LowRankRootRank.lean`, while targets of
-  physical dimension `d ≥ 4` with irreducible faithful root blocks of dimension
-  `m ≥ 5` (in particular single-block `D ≥ 5`) outside the
-  `(m - 1, 1)`-compressed, matrix-rank-`≤ 2` operator-span, dimension-`≤ 4`, and
-  full left-right skew-symmetric classes remain open.
+  `LowDimWordExpansion.lean`, and `LowRankRootRank.lean`, and the
+  general-dimension rectangular/square matrix-rank-`≤ 3` compression (`m, n ≥ 5`),
+  codimension-two `(d - 2, 1)`-compressed normal form, step-two expansion, and
+  `dim â ∈ {1, d - 2, d - 1}` word expansion (`d ≥ 5`), plus full quintic (`D = 5`)
+  `(3, 1)`-compressed, `(4, 2)`-compressed, and matrix-rank-`≤ 3` word expansion,
+  Choi-rank bounds, multi-block lifts, and MPS Theorem 4.1 converses/equivalences
+  are formalized across
+  `TNLean/MPS/FundamentalTheorem/Refinement/RectRankThreeCompression.lean`,
+  `CodimTwo*.lean`, `QuinticDimTwo*.lean`, `QuinticCompressedExpansion.lean`,
+  and `QuinticRankThreeRootRank.lean`, while targets of physical dimension
+  `d ≥ 4` with irreducible faithful root blocks of dimension `D = 5` (Choi rank
+  `≥ 5`, singular containing a rank-`4` matrix outside `(4, 1)`-, `(3, 1)`-,
+  `(4, 2)`-compressed, and skew-equivalent classes) or `D ≥ 6` outside the proved
+  general-`D` classes remain open.
 - `dccsp17_orbit_phase_wraparound.tex` (local correction) records that the
   telescoping product of local phases in the proof of Theorem 4.1 fails as
   printed at the wraparound representative `k_u = q - 1`, where
