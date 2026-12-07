@@ -98,7 +98,9 @@ def cylFineBoundaryEquiv (w : ℕ) [NeZero w] : CylBoundary w × Fin 2 ≃ CylBo
   left_inv := fun ⟨b, k⟩ ↦ by rcases b with x | x <;> simp
   right_inv b := by rcases b with x | x <;> simp
 
-private def cylFineBondEquiv (w h : ℕ) [NeZero w] :
+/-- Decomposition of fine interior cylinder bonds into paired coarse interior bonds plus the four
+internal bonds of each `2 × 2` block. Source: SCP10, Observation 6.6. -/
+def cylFineBondEquiv (w h : ℕ) [NeZero w] :
     (CylInteriorBond w h × Fin 2) ⊕ (CylVertex w h × Fin 4) ≃ CylInteriorBond (w * 2) (h * 2) where
   toFun
     | Sum.inl (Sum.inl (x, y), k) =>
@@ -210,14 +212,18 @@ theorem cylTwoByTwoScale_pos [Group G] [Fintype G] (w h : ℕ) (c : ℝ) (hc : 0
   mul_pos (pow_pos (Real.sqrt_pos.mpr (mul_pos (Nat.cast_pos.mpr Fintype.card_pos)
     (pow_pos hc 3))) _) (pow_pos (Real.sqrt_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)) _)
 
-private theorem doubleCoord_sub1 (w : ℕ) [NeZero w] (x : ZMod w) :
+/-- Subtracting `1` from the upper half of a doubled periodic coordinate yields its lower half.
+Source: SCP10, Observation 6.6. -/
+theorem doubleCoord_sub1 (w : ℕ) [NeZero w] (x : ZMod w) :
     kitaevDoubleCoordinateEquiv w (x, 1) - 1 = kitaevDoubleCoordinateEquiv w (x, 0) := by
   have h := congrArg Prod.fst (kitaevPeriodicTilingEquiv_right (width := w) (height := 1)
     ((x, 0), 2))
   exact (eq_sub_of_add_eq (by simpa [kitaevPeriodicTilingEquiv, kitaevCornerEquiv,
     kitaevTiledRight] using h.symm)).symm
 
-private theorem doubleCoord_sub0 (w : ℕ) [NeZero w] (x : ZMod w) :
+/-- Subtracting `1` from the lower half of a doubled periodic coordinate steps to the previous
+upper half. Source: SCP10, Observation 6.6. -/
+theorem doubleCoord_sub0 (w : ℕ) [NeZero w] (x : ZMod w) :
     kitaevDoubleCoordinateEquiv w (x, 0) - 1 = kitaevDoubleCoordinateEquiv w (x - 1, 1) := by
   have h := congrArg Prod.fst (kitaevPeriodicTilingEquiv_right (width := w) (height := 1)
     ((x - 1, 0), 1))

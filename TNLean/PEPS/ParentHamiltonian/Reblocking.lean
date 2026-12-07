@@ -8,6 +8,9 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.PEPS.ParentHamiltonian.Reblocking
 
+import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoGeometries
+import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
+import TNLean.PEPS.ParentHamiltonian.Reblocking.NonRegularTwoByTwoRigidity
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularGraphInsertedSurplus
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularGraphSurplusSite
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
@@ -26,5 +29,7 @@ import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoOriginalTensor
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoPhysicalBlocking
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoPlaquetteNoGo
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoTwistedTensor
+import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoRenormalization
 import TNLean.PEPS.ParentHamiltonian.Reblocking.TorusInsertedGraphNetwork
 import TNLean.PEPS.ParentHamiltonian.Reblocking.TorusInsertedRegularBundles

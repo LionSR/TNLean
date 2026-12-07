@@ -474,15 +474,119 @@ every homogeneous fixed-point tensor $a_0$:
               \leanid{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum}.}
 \end{enumerate}
 
+\section{Nonregular representations, character rigidity, and semi-regular RG}
+The nonregular-representation scope restriction recorded in earlier revisions
+of this note has now been completely resolved in three complementary parts
+matching the footnote to \cite[Observation~6.6]{Schuch2010PEPS} and
+\cite[Section~7]{Schuch2010PEPS}:
+\begin{enumerate}
+    \item \emph{Exact virtual fixed-point classification (character rigidity):}
+          for any finite group $G$, any finite-dimensional complex
+          representation $\rho$ of $G$ on $V$ of dimension $n=\dim_{\C}V>0$,
+          and any $m\in\mathbb{N}$ (writing $\Id_m$ for the $m$-dimensional trivial
+          representation of $G$ on $\C^m$),
+          \begin{align}
+              \rho\otimes\rho \cong \rho\otimes\Id_m
+                  & \iff m=n\ \text{and}\ \exists r\ge 1,\ n = r\,[G:N], \notag\\
+                  & \qquad \rho \cong \operatorname{Infl}_{G/N}^G(L_{G/N})^{\oplus r},
+              \label{eq:scp10_two_by_two_char_rigidity}
+          \end{align}
+          where $N=\ker\rho\trianglelefteq G$; for unitary matrix
+          representations this equivalence is realized by a unitary
+          intertwiner. In particular, a faithful representation satisfies
+          $\rho\otimes\rho\cong\rho\otimes\Id_m$ if and only if
+          $\rho\cong L_G^{\oplus r}$ ($r\ge 1$), so every faithful
+          representation with $|G|\nmid\dim_{\C} V$---including the minimal
+          unitary semi-regular representation $U_{\min}=\bigoplus_{i=1}^K D_i$
+          built from unitary irreducible representations $\{D_i\}_{i=1}^K$ of
+          positive dimensions $d_i>0$ for any non-abelian finite group $G$,
+          which satisfies $0<\sum_{i=1}^K d_i<|G|$---cannot be a depth-1
+          regular fixed point.\footnote{Character rigidity and no-go declarations:
+              \leanid{TNLean.PEPS.nonempty_equiv_iff_character_eq_general},
+              \leanid{TNLean.PEPS.exists_unitary_intertwiner_iff_trace_eq},
+              \leanid{TNLean.PEPS.character_eq_finrank_iff},
+              \leanid{TNLean.PEPS.tensorSelf_equiv_tensorTrivial_iff},
+              \leanid{TNLean.PEPS.unitary_tensorSelf_equiv_tensorTrivial_iff},
+              \leanid{TNLean.PEPS.tensorSelf_equiv_tensorTrivial_iff_of_faithful},
+              \leanid{TNLean.PEPS.not_tensorSelf_equiv_tensorTrivial_of_faithful_not_dvd},
+              and
+              \leanid{TNLean.PEPS.not_tensorSelf_equiv_tensorTrivial_minimalSemiRegular_of_not_comm}.}
+    \item \emph{Depth-1 ambient unitary RG for all faithful fixed points
+          $L_G^{\oplus r}$ ($r\ge 1$):} for every $L_G^{\oplus r}$-isometric
+          four-leg tensor $A$ on a finite physical space $P$, the invariant
+          dimension bound $|G|^3 r^4\le|P|$ unconditionally implies the surplus
+          embedding bound $|G|^4 r^4\le(|G|^3 r^4)^3\le|P|^3$. The resulting
+          geometry-independent local unitary $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$
+          extracts $(r|G|)$-dimensional Bell pairs on every coarse bond and
+          establishes exact depth-1 ambient unitary $2\times 2$ renormalization
+          across all positive periods $w,h\ge 1$ on periodic tori, open
+          rectangles, and horizontally twisted cylinders, together with exact
+          parent ground-space and orthogonal-projector conjugation on tori for
+          all $w,h\ge 2$.\footnote{Multiplicity-$r$ regular RG declarations:
+              \leanid{TNLean.PEPS.IsGIsometric.card_multRegSurplus_le_ancilla},
+              \leanid{TNLean.PEPS.exists_localMultRegTwoByTwoAmbientUnitary},
+              \leanid{TNLean.PEPS.multRegOpenNet_renorm},
+              \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_torus},
+              \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_parentGroundSpace},
+              \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_openRect},
+              and
+              \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_cylinder}.}
+    \item \emph{Exact three-layer constant-depth local RG for arbitrary unitary
+          semi-regular PEPS:} for every finite group $G$ and every
+          finite-dimensional unitary semi-regular representation
+          $U:G\to\mathrm{U}(X)$ with fourth-root site weight $\Theta$
+          (\cite[Section~7]{Schuch2010PEPS}), composing the all-period bondwise
+          partial isometries $L_f,L_c$ with the depth-1 regular ambient unitary
+          $M_{\mathrm{reg}}$ yields a closure-independent three-layer local
+          contraction $M_{w,h}=(L_c^\dagger\otimes I_{\mathrm{anc}})
+          M_{\mathrm{reg}} L_f$ ($\|M_{w,h}\|\le 1$, $\|M_{w,h}^\dagger\|\le 1$)
+          and unit Bell ancilla $\ket{\Omega}$ ($\|\Omega\|=1$) satisfying, for
+          every $w,h\ge 1$ and every twist pair $(g,h')\in G^2$ with exact
+          closed-form scale $R_{w,h}=(\sqrt{|G|})^{3wh}$,
+          \begin{align}
+              M_{w,h}\ket{\Psi_f^U(g,h')}
+                  & = R_{w,h}\,\ket{\Psi_c^U(g,h')}\otimes\ket{\Omega},
+              \label{eq:scp10_two_by_two_semireg_fwd}\\
+              M_{w,h}^\dagger\bigl(\ket{\Psi_c^U(g,h')}\otimes\ket{\Omega}\bigr)
+                  & = R_{w,h}^{-1}\,\ket{\Psi_f^U(g,h')},
+              \label{eq:scp10_two_by_two_semireg_inv}
+          \end{align}
+          alongside normalized transport, coherent superpositions, exact
+          inner-product preservation on the closure span, and, for all
+          $w,h\ge 2$ and any complete positive four-spin labelled plaquette
+          parent Hamiltonians $H_f,H_c$ with orthogonal ground-space projectors
+          $P_f,P_c$ onto $\ker H_f,\ker H_c$, exact parent ground-space
+          conjugation and two-sided orthogonal-projector conjugation by the
+          reindexed three-layer contraction $M$:
+          $M P_f M^\dagger = P_c\otimes\ketbra{\Omega}{\Omega}$ and
+          $M^\dagger(P_c\otimes\ketbra{\Omega}{\Omega})M = P_f$. Combining
+          (\ref{eq:scp10_two_by_two_char_rigidity}) with
+          (\ref{eq:scp10_two_by_two_semireg_fwd})--(\ref{eq:scp10_two_by_two_semireg_inv})
+          establishes the sharp non-abelian dichotomy: $U_{\min}$ fails the
+          virtual fixed-point splitting for every $m$ yet admits exact
+          three-layer constant-depth local $2\times 2$
+          renormalization.\footnote{Semi-regular $2\times 2$ RG declarations:
+              \leanid{TNLean.PEPS.exists_semiRegularSingleBondPartialIsometry},
+              \leanid{TNLean.PEPS.torusBondLiftMatrix_closure_transport},
+              \leanid{TNLean.PEPS.semiRegularTwoByTwoRenormMatrix},
+              \leanid{TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_torus},
+              \leanid{TNLean.PEPS.twoSided_projector_conj_of_mutual_isometry},
+              \leanid{TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_parentGroundSpace},
+              \leanid{TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_plaquetteProjectorGroundSpace},
+              and
+              \leanid{TNLean.PEPS.exists_nonAbelian_minimalSemiRegular_rgDichotomy}.}
+\end{enumerate}
+
 \section{Exact remaining scope}
 The coarse-period restriction ($w,h\ge 3$), the ambient-space unitary extension
 restriction, the open-boundary rectangle and twisted-cylinder
-boundary-condition restriction, the homogeneous-tensor restriction, and the
-excited-spectrum parent-Hamiltonian restriction recorded in earlier revisions
-of this note have all been completely resolved: the full ambient depth-1
-blockwise unitary renormalization holds on the entire fine physical space for
-arbitrary site-dependent fine and coarse regular $G$-isometric tensors across
-all $w,h\ge 1$ on periodic tori
+boundary-condition restriction, the homogeneous-tensor restriction, the
+excited-spectrum parent-Hamiltonian restriction, and the
+nonregular-representation restriction recorded in earlier revisions of this
+note have all been completely resolved: the full ambient depth-1 blockwise
+unitary renormalization holds on the entire fine physical space for arbitrary
+site-dependent fine and coarse regular $G$-isometric tensors across all
+$w,h\ge 1$ on periodic tori
 (\ref{eq:scp10_two_by_two_ambient_unnorm_fwd})--(\ref{eq:scp10_two_by_two_ambient_norm_inv}),
 open rectangles
 (\ref{eq:scp10_two_by_two_open_rect_fwd})--(\ref{eq:scp10_two_by_two_open_rect_subspace}),
@@ -491,18 +595,26 @@ and untwisted or horizontally twisted cylinders
 including period~$1$ and period~$2$, conjugates any disordered regular
 $G$-isometric commuting-closure sector onto any homogeneous fixed-point parent
 ground space for all $w,h\ge 2$ (\ref{eq:scp10_two_by_two_disordered_proj}),
-and yields exact full-spectrum operator conjugation
+yields exact full-spectrum operator conjugation
 (\ref{eq:scp10_two_by_two_reblocked_full_spec}) for the reblocked local parent
 Hamiltonian alongside sharp no-go theorems for literal canonical
-plaquette-projector conjugation and exact depth-0 disorder removal.
+plaquette-projector conjugation and exact depth-0 disorder removal, classifies
+all exact virtual fixed points via (\ref{eq:scp10_two_by_two_char_rigidity}),
+realizes depth-1 ambient unitary renormalization for all faithful fixed points
+$L_G^{\oplus r}$ across all geometries, and establishes exact three-layer
+constant-depth local renormalization
+(\ref{eq:scp10_two_by_two_semireg_fwd})--(\ref{eq:scp10_two_by_two_semireg_inv})
+and two-sided parent-projector conjugation for arbitrary unitary semi-regular
+PEPS.
 
 The torus theorem recorded here has identity bonds; its companion proves the
 corresponding uniform all-period ($w,h\ge 1$) ambient unitary map for all
 native torus closures and coherent linear combinations (both homogeneous and
 site-dependent), together with exact parent ground-space, orthogonal-projector,
-and full excited-spectrum conjugation for all $w,h\ge 2$ and full
-twisted-cylinder boundary-image factorization for all $w,h\ge 1$.\footnote{Companion
-    uniform closure and parent-Hamiltonian note:
+and full excited-spectrum conjugation for all $w,h\ge 2$, full
+twisted-cylinder boundary-image factorization for all $w,h\ge 1$, and the
+corresponding nonregular multiplicity-$r$ and semi-regular
+extensions.\footnote{Companion uniform closure and parent-Hamiltonian note:
     \path{scp10_twisted_two_by_two_regular_fixed_point.tex}, formalized in
     \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_twisted}
     (all $w,h\ge 1$),
@@ -520,13 +632,17 @@ twisted-cylinder boundary-image factorization for all $w,h\ge 1$.\footnote{Compa
     (all $w,h\ge 2$),
     \leanid{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum}
     (all $w,h\ge 2$),
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_torus},
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_parentGroundSpace},
+    \leanid{TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_torus},
+    \leanid{TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_parentGroundSpace},
     \leanid{TNLean.PEPS.exists_regularTwoByTwoMultigraphTwistedTensorIsometry}
     (all $w,h\ge 1$), and
     \leanid{TNLean.PEPS.exists_regularTwoByTwoTwistedTensorIsometry}
     ($w,h\ge 3$).}
-The sole remaining scope restrictions relative to the unrestricted formulation
-of \cite[Observation~6.6]{Schuch2010PEPS} keep this note open: nonregular
-representations and approximate renormalization schemes remain outside scope.
+The sole remaining qualification relative to the speculative outlook remark
+following \cite[Observation~6.6]{Schuch2010PEPS} keeps this note open:
+approximate renormalization schemes remain outside scope.
 
 \bibliographystyle{alpha}
 \bibliography{references}

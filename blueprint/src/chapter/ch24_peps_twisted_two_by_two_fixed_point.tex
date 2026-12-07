@@ -376,6 +376,7 @@ projector conjugation for all $w,h\ge2$.
 \begin{lemma}[Unitarity of the depth-1 torus map and norm of the ancilla Bell state]%
     \label{lem:peps_two_by_two_ambient_torus_unitary_props}
     \lean{TNLean.PEPS.twoByTwoAmbientTorusMatrix_mem_unitaryGroup,
+        TNLean.PEPS.toEuclideanLin_conjTranspose_of_isometryEquiv,
         TNLean.PEPS.twoByTwoRenormMatrix_isUnitaryBetween,
         TNLean.PEPS.twoByTwoRenormUnitary_apply,
         TNLean.PEPS.norm_twoByTwoEmbeddedBellState}
@@ -383,10 +384,11 @@ projector conjugation for all $w,h\ge2$.
     \uses{def:peps_two_by_two_ambient_torus_unitary}
     In Definition~\ref{def:peps_two_by_two_ambient_torus_unitary},
     $U_{\mathrm{tor}}^\dagger U_{\mathrm{tor}}=I$,
-    $U_{\mathrm{tor}}U_{\mathrm{tor}}^\dagger=I$,
-    $M^\dagger M=I$, $MM^\dagger=I$, $U_{\mathrm{ren}}$ acts coordinatewise by
-    the Kronecker product $\bigotimes_v U_{\mathrm{loc}}$ on grouped blocks, and
-    $\|\ket{\Omega_{\mathrm{anc}}}\|=1$.
+    $U_{\mathrm{tor}}U_{\mathrm{tor}}^\dagger=I$, for any unitary equivalence
+    represented by a matrix $M$ the conjugate transpose $M^\dagger$ represents
+    its inverse, $M^\dagger M=I$, $MM^\dagger=I$, $U_{\mathrm{ren}}$ acts
+    coordinatewise by the Kronecker product $\bigotimes_v U_{\mathrm{loc}}$ on
+    grouped blocks, and $\|\ket{\Omega_{\mathrm{anc}}}\|=1$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_two_by_two_ambient_torus_unitary}
@@ -688,6 +690,7 @@ projector conjugation for all $w,h\ge2$.
         TNLean.PEPS.openRectTilingEquiv,
         TNLean.PEPS.openRectLegEquiv,
         TNLean.PEPS.openRectFineBoundaryEquiv,
+        TNLean.PEPS.openRectFineBondEquiv,
         TNLean.PEPS.openRectRegularState,
         TNLean.PEPS.openRectFineState,
         TNLean.PEPS.openRectTwoByTwoAmbientMatrix,
@@ -703,7 +706,9 @@ projector conjugation for all $w,h\ge2$.
     $2wh-w-h$ interior bonds, and $2(w+h)$ open boundary legs
     $B_{w,h}^{\mathrm{open}}$ (top, right, bottom, left). Doubling both
     coordinates yields the four-site tiling bijection from $w\times h$ blocks
-    onto the $(2w)\times(2h)$ rectangle and the pairing bijection
+    onto the $(2w)\times(2h)$ rectangle, the fine interior-bond packing
+    bijection decomposing the fine interior bonds into paired coarse interior
+    bonds and four internal bonds per block, and the pairing bijection
     $B_{w,h}^{\mathrm{open}}\times\{0,1\}\simeq B_{2w,2h}^{\mathrm{open}}$
     matching the four-leg block orientation (left-to-right on top/bottom,
     top-to-bottom on right/left). This defines the coarse state
@@ -823,6 +828,7 @@ projector conjugation for all $w,h\ge2$.
         TNLean.PEPS.cylTilingEquiv,
         TNLean.PEPS.cylLegEquiv,
         TNLean.PEPS.cylFineBoundaryEquiv,
+        TNLean.PEPS.cylFineBondEquiv,
         TNLean.PEPS.cylRegularState,
         TNLean.PEPS.cylFineState,
         TNLean.PEPS.cylTwoByTwoAmbientMatrix,
@@ -840,7 +846,8 @@ projector conjugation for all $w,h\ge2$.
     open vertical bonds), and $2w$ open top/bottom boundary legs
     $B_w^{\mathrm{cyl}}=\mathbb Z_w\sqcup\mathbb Z_w$. Combining periodic
     horizontal doubling on $\mathbb Z_w$ with binary vertical doubling yields
-    the four-site cylinder tiling and boundary-pairing bijections, the coarse
+    the four-site cylinder tiling, fine interior-bond packing, and
+    boundary-pairing bijections, the coarse
     and fine twisted-cylinder regular states $\ket{\Psi_c^{\mathrm{cyl}}(g,\beta_1)}$
     and $\ket{\Psi_f^{\mathrm{cyl}}(g,\beta)}$, the twisted boundary-to-bulk
     image $\operatorname{Im}(\Psi^{\mathrm{cyl}}(g))$, the twist-independent
@@ -858,6 +865,8 @@ projector conjugation for all $w,h\ge2$.
         TNLean.PEPS.inner_cylEmbeddedAncillaState,
         TNLean.PEPS.orthonormal_cylEmbeddedAncillaState,
         TNLean.PEPS.cylTwoByTwoScale_pos,
+        TNLean.PEPS.doubleCoord_sub1,
+        TNLean.PEPS.doubleCoord_sub0,
         TNLean.PEPS.cylTwoByTwoRenormUnitary_state,
         TNLean.PEPS.finrank_cylBoundaryImage_mul_centralizer,
         TNLean.PEPS.finrank_cylBoundaryImage_one}
@@ -867,8 +876,10 @@ projector conjugation for all $w,h\ge2$.
     $U_{\mathrm{amb}}^{\mathrm{cyl}}$ is unitary,
     $\braket{\Omega^{\mathrm{cyl}}(\delta_1)}{\Omega^{\mathrm{cyl}}(\delta_2)}
         =\delta_{\delta_1,\delta_2}$ so $\{\ket{\Omega^{\mathrm{cyl}}(\delta)}\}$
-    is a twist-independent orthonormal family of cardinality $|G|^{2w}$, and
-    $R_{w,h}^{\mathrm{cyl}}(c)>0$. Whenever
+    is a twist-independent orthonormal family of cardinality $|G|^{2w}$,
+    $R_{w,h}^{\mathrm{cyl}}(c)>0$, and subtracting $1$ in $\mathbb Z_{2w}$ maps
+    the upper half $(x,1)$ of a doubled periodic coordinate to $(x,0)$ and the
+    lower half $(x,0)$ to $(x-1,1)$. Whenever
     $U_{\mathrm{loc}}T_B=\sqrt{|G|c^3}\,T_C^{\mathrm{emb}}$, every horizontal
     twist $g\in G$ and fine boundary configuration
     $\beta:B_w^{\mathrm{cyl}}\to G^2$ with
@@ -974,9 +985,13 @@ Theorems~\ref{thm:peps_two_by_two_ambient_unitary_closures},
 ambient-space unitary extension restriction and the open-boundary rectangle
 and twisted-cylinder boundary-condition restrictions across all $w,h\ge1$
 (with exact parent ground-space and ground-space projector conjugation on
-tori for all $w,h\ge2$). The remaining qualifications relative to unrestricted
-\cite[Observation~6.6]{Schuch2010PEPS} (nonregular representations,
-approximate renormalization schemes, and full excited-spectrum
-parent-Hamiltonian operator equality) are recorded in
-\cite{gap:scp10_twisted_two_by_two_regular_fixed_point}.
+tori for all $w,h\ge2$). Section~\ref{sec:peps_nonregular_two_by_two_rg} further treats nonregular
+representations via character rigidity of exact virtual fixed points
+(Theorem~\ref{thm:peps_virtual_rg_character_rigidity}), depth-1 ambient
+unitary renormalization for all multiplicity-$r$ regular representations
+(Theorem~\ref{thm:peps_mult_reg_two_by_two_geometries}), and exact three-layer
+constant-depth local renormalization for arbitrary unitary semi-regular
+representations (Theorem~\ref{thm:peps_semireg_two_by_two_rg}); approximate
+renormalization schemes are not treated here (see
+\cite{gap:scp10_twisted_two_by_two_regular_fixed_point}).
 % Remaining-scope note: docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex.
