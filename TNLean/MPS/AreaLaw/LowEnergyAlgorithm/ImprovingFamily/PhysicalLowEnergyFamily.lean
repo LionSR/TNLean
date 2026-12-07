@@ -45,6 +45,10 @@ long-interval branches) concern the absolute value of the polynomial without
 asserting positivity of the unsquared polynomial. See the companion notes
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf and
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf.
+Applies to `exists_five_region_physical_low_energy_filter_family`,
+`exists_five_region_low_energy_family_on_larger_region`,
+`exists_physical_low_energy_interval_family`,
+`exists_physical_original_low_energy_interval_family`.
 
 It also contains the following results.
 

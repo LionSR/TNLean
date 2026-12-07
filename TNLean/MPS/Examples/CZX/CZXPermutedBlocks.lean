@@ -30,7 +30,7 @@ and `-|+̂⟩` printed there, these do not give reductions: for `|0⟩^{⊗ N}` 
 side. The left vectors used here are `⟨1|` and `-⟨0|`, for which both decompositions hold.
 The conclusion `L_0 / L_1 = -1` of line 1335 is unchanged. Documented in
 `docs/paper-gaps/gs24_czx_action_left_vectors.tex`. Applies to `czxActV`,
-`isReduction_gen`, `isReduction_one`, `czxBlockActionData`.
+`czxBlockActionData`.
 
 ## Main definitions
 

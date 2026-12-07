@@ -48,8 +48,8 @@ multiplicities is proved for equal blocks only. Documented in
 `docs/paper-gaps/mswc24_measurement_preparation_scope.tex`. Applies to
 `exists_isOneRoundConversion_le_log_repeatedBlockSum`.
 
-**Local fix (corrected fixed-point state):** The state prepared is the corrected state of
-`TNLean.MPS.Preparation.RepeatedBlockSum`, not the state of eq. (S7), which fails for blocks of
+**Local fix (corrected fixed-point state):** The state prepared is the corrected state
+`V^{⊗M} ∑ⱼ αⱼ L_j^{⊗M} |Ω_j⟩`, not the state of eq. (S7), which fails for blocks of
 multiplicity `m_j ≥ 2`. Documented in `docs/paper-gaps/mswc24_repeated_block_corrected_state.tex`.
 Applies to `copyApproxVector_eq_sum`, `sum_norm_sq_copyApproxVector`,
 `exists_isOneRoundConversion_copyApproxVector`,

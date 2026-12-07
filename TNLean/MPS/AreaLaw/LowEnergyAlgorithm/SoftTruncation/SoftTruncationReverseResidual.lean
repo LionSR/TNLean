@@ -19,7 +19,9 @@ residual or spectral gap. This is a corrected auxiliary to ALVV, arXiv:1602.0882
 
 **Scope restriction (attained energy centers):** the regional centers are constructed exact
 minimum energies. Uniformity over every estimated center in the source's interval of width ten
-is a separate step, recorded in `docs/paper-gaps/alvv16_soft_regional_residuals.tex`.
+is a separate step, recorded in `docs/paper-gaps/alvv16_soft_regional_residuals.tex`. Applies to
+`exists_single_region_original_soft_truncation_residual`,
+`exists_single_region_soft_truncation_residuals`.
 
 **Local fix (cutoff and residual):** the original-side hard cutoff is at least the low-energy
 width plus seven, and the additional soft error is `(t / m) * (T / t) ^ m`; in
@@ -27,7 +29,9 @@ width plus seven, and the additional soft error is `(t / m) * (T / t) ^ m`; in
 scale and threshold conditions (`2 * (eta + 8) ≤ t` and `2 * (eta + 8) ≤ T`). No printed uniform
 energy estimate, efficient filter, or running-time conclusion is asserted. See
 `docs/paper-gaps/alvv16_cluster_approximation.tex` and
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf.
+https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf. Applies to
+`exists_single_region_original_soft_truncation_residual`,
+`exists_single_region_soft_truncation_residuals`.
 
 It also contains the following results.
 

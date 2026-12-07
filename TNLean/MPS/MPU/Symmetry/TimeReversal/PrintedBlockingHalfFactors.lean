@@ -17,7 +17,15 @@ arbitrary-blocking representatives, lines 1689--1698.
 **Scope restriction (square supplied gates):** The supplied-form applications
 start with both intermediate spaces equal to the original spin space.
 Reduction from a general rectangular standard form is separate; see
-`docs/paper-gaps/mpu_printed_blocking_square_scope.tex`.
+`docs/paper-gaps/mpu_printed_blocking_square_scope.tex`. Applies to
+`printedBlockedInputGate`, `printedBlockedOutputGate`,
+`printedBlockedHalfLeft`, `printedBlockedHalfRight`,
+`printedBlockedGates_isUnitaryBetween`, `printedBlockedOutputGate_apply`,
+`TwoSiteStandardFormData.printedBlocked_output_contraction`,
+`TwoSiteStandardFormData.printedBlocked_input_contraction`,
+`TwoSiteStandardFormData.printedBlock`,
+`TwoSiteStandardFormData.printedBlocking_trace_eq_intrinsic`,
+`TwoSiteStandardFormData.printed_blocking_trace_parity`.
 
 It also contains the following results.
 

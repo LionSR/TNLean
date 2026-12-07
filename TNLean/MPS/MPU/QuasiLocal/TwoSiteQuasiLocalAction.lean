@@ -20,9 +20,9 @@ lines 2292--2306.
 
 **Scope restriction (supplied standard form):** A positive supplied block
 length and its two-site standard form remain inputs, and the propagation
-radius is expressed in that supplied block length. These results cover the
-derived forward endomorphism; an inverse automorphism, surjectivity, the
-bare-MPU standard-form construction, and the source bond-dimension radius
+radius is expressed in that supplied block length. All ten public declarations
+cover the derived forward endomorphism; an inverse automorphism, surjectivity,
+the bare-MPU standard-form construction, and the source bond-dimension radius
 bound remain separate. See
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 

@@ -25,13 +25,17 @@ by the physical caller. The complete constructed circuit retains its derived
 stage support and the three-party bound of the prescribed participant table.
 
 **Scope restriction (contiguous chains):** The sites are Fin L. See
-`docs/paper-gaps/tnlean_one_dimensional_connected_domain_scope.tex`.
+`docs/paper-gaps/tnlean_one_dimensional_connected_domain_scope.tex`. Applies to
+`exists_preparation_of_local_circuits`, `exists_preparation_of_gappedGroundState`,
+`preparationConstruction`, `exists_uniform_preparation_family`.
 
 **Local fix (retired auxiliary registers):** Main registers alone form the
 physical blocks; every auxiliary copy-site label remains private at its actual
 retired owner, including parties with scalar physical output. Their reference
 is a product by original copy label, not by final party. See
-`docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
+`docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`. Applies to
+`exists_preparation_of_local_circuits`, `exists_preparation_of_gappedGroundState`,
+`preparationConstruction`, `exists_uniform_preparation_family`.
 
 Source: the one-dimensional note, Part II, logarithmic width at lines 245–250,
 Construction `con:sweep` at lines 330–342, Proposition `prop:sweep` and proof
