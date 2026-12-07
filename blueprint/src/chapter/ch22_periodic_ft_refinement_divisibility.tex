@@ -3225,16 +3225,20 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     \uses{def:periodic_word_expand_and_has_word_expansion,lem:periodic_word_expansion_invariances,lem:periodic_quartic_word_expansion,lem:periodic_multiblock_word_expansion_lifting,lem:periodic_faithful_complete_reducibility,thm:periodic_choi_rank_kraus_span,thm:periodic_irreducible_root_constraints,lem:periodic_root_channel_invariance}
     For~(1), represent $\mathcal F=\E_K$ with Kraus operators $K_i\in M_4(\C)$ and let
     $S=\spn_{\C}\{K_i\}$. If $\mathcal F^p$ is irreducible then $\mathcal F$ is
-    irreducible by Theorem~\ref{thm:periodic_irreducible_root_constraints}, so $S$ is
+    irreducible by Lemma~\ref{thm:periodic_irreducible_root_constraints}, so $S$ is
     irreducible, and Lemma~\ref{lem:periodic_multiblock_word_expansion_lifting} together with
     Lemma~\ref{thm:periodic_choi_rank_kraus_span} and
     Lemma~\ref{lem:periodic_word_expansion_invariances}(5) gives
     $\operatorname{rank}C_{\mathcal F}=\dim S\le\dim S^p=\operatorname{rank}C_{\mathcal F^p}$.
 
-    For~(2), the orthogonal block embedding $\Phi(X)=\sum_k V_k X_k V_k^\dagger$ is an
-    injective $\C$-algebra homomorphism from $\prod_k M_{d_k}(\C)$ into $\MD$, so
-    Lemma~\ref{lem:periodic_multiblock_word_expansion_lifting}(1) at $K=S$ together with
-    Lemma~\ref{thm:periodic_choi_rank_kraus_span} and
+    For~(2), let $V_k$ be orthogonal isometries intertwining $K_i V_k=V_k B_k^i$ on
+    blocks $B_k$ of dimensions $d_k$ whose operator spans are word-expanding, and let
+    $S=\spn_{\C}\{(B_k^i)_k\}\subseteq\prod_k M_{d_k}(\C)$. The orthogonal block
+    embedding $\Phi(X)=\sum_k V_k X_k V_k^\dagger$ is an injective $\C$-algebra
+    homomorphism from $\prod_k M_{d_k}(\C)$ into $\MD$ mapping $S$ onto
+    $\spn_{\C}\{K_i\}$, so applying
+    Lemma~\ref{lem:periodic_multiblock_word_expansion_lifting}(1) to the full subspace
+    $S$ together with Lemma~\ref{thm:periodic_choi_rank_kraus_span} and
     Lemma~\ref{lem:periodic_word_expansion_invariances}(5) yields
     $\operatorname{rank}C_{\E_K}=\dim S\le\dim S^p=\operatorname{rank}C_{\E_K^p}$.
     Specializing via Lemma~\ref{lem:periodic_quartic_word_expansion}(5) covers irreducible
@@ -3621,7 +3625,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 
     For~(2), Lemma~\ref{lem:periodic_root_channel_invariance}(2) again reduces a fixed
     point of $\mathcal F$ to one of $\mathcal F^p$. Decomposing a minimal left-canonical
-    Kraus family $K$ for $\mathcal F$ via
+    Kraus family $K$ for $\mathcal F$ (with operator span $S=\spn_{\C}\{K_i\}$) via
     Lemma~\ref{lem:periodic_faithful_complete_reducibility} yields orthogonal isometries
     $V_k$ ($V_k^\dagger V_k=\Id$) and irreducible blocks $B_k$ with $K_i V_k=V_k B_k^i$
     and operator spans $S_k$. By induction on word length, every $Y\in S_k^p$ admits

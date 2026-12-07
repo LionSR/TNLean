@@ -851,7 +851,7 @@ five; Section~\ref{sec:dccsp17_low_rank_qutrit_resolution} further removes all
 bond-dimension restrictions for targets of transfer-map Choi rank at most three
 (covering every qubit and qutrit physical dimension $d\le 3$), faithful channel
 roots of Choi rank at most four, irreducible matrix-rank-$\le 2$ operator-span
-classes, and full left-right skew-symmetric blocks ($m\ge 3$).
+classes, and full left-right skew-symmetric blocks of dimension $m\ge 3$.
 
 \section{First-order variations at singular targets}
 
@@ -1200,7 +1200,7 @@ $D\in\mathbb N$:\footnote{Formalized across
   \item \emph{Rectangular matrix-rank-$\le 2$ $(n-1,1)$-compression and
     arbitrary-dimension matrix-rank-$\le 2$ word expansion.} Every linear
     subspace of complex linear maps between finite-dimensional vector spaces
-    whose elements all have rank at most $1$ either maps into a common
+    $U$ and $W$ whose elements all have rank at most $1$ either maps into a common
     one-dimensional line or annihilates a subspace of dimension
     $\max(\dim U - 1, 0)$ (taking $\{0\}$ when $\dim U = 0$); the same dichotomy
     holds for rectangular matrix subspaces in $M_{p\times q}(\mathbb C)$.\footnote{Formal
@@ -1236,17 +1236,18 @@ $D\in\mathbb N$:\footnote{Formalized across
     \leanid{Matrix.mul_pow_ne_zero_of_irreducible} in
     \doclink{TNLean/MPS/FundamentalTheorem/Refinement/LowDimWordExpansion}.}
     Consequently, for every irreducible subspace $S\subseteq M_m(\mathbb C)$
-    ($m\ge 2$), $\dim K\ge 2$ implies $\dim W_p(S,K)\ge 2$ and $\dim K\ge 3$
-    implies $\dim W_p(S,K)\ge 3$ for every $p>0$.\footnote{Formal declarations:
+    ($m\ge 2$), every subspace $K\subseteq M_m(\mathbb C)$, and every $p>0$,
+    $\dim K\ge 2$ implies $\dim W_p(S,K)\ge 2$ and $\dim K\ge 3$ implies
+    $\dim W_p(S,K)\ge 3$.\footnote{Formal declarations:
     \leanid{Matrix.two_le_finrank_mul_add_mul_of_irreducible},
     \leanid{Matrix.two_le_finrank_wordExpand_of_irreducible},
     \leanid{Matrix.three_le_finrank_mul_add_mul_of_irreducible}, and
     \leanid{Matrix.three_le_finrank_wordExpand_of_irreducible} in
     \doclink{TNLean/MPS/FundamentalTheorem/Refinement/LowDimWordExpansion}.}
-    Applying rectangular rank-$\le 2$ compression at $m_{\mathrm{rect}}=3$ and
-    $n_{\mathrm{rect}}\ge 4$ to left multiplication from $S^q$ to $S^{q+1}$ at a
-    minimal counterexample proves that every irreducible subspace
-    $S\subseteq M_m(\mathbb C)$ ($m\in\mathbb N$) with $\dim S\ge 4$ satisfies
+    For every irreducible subspace $S\subseteq M_m(\mathbb C)$ ($m\in\mathbb N$)
+    with $\dim S\ge 4$, applying rectangular rank-$\le 2$ compression at
+    $m_{\mathrm{rect}}=3$ and $n_{\mathrm{rect}}\ge 4$ to left multiplication
+    from $S^q$ to $S^{q+1}$ at a minimal counterexample $q+1\ge 2$ proves that
     $\dim S^p\ge 4$ for every $p>0$; therefore every irreducible subspace
     $S\subseteq M_m(\mathbb C)$ with $\dim S\le 4$ is word-expanding in
     arbitrary matrix size $m\in\mathbb N$.\footnote{Formal declarations:
