@@ -449,10 +449,18 @@ together with disordered-to-fixed-point ground-sector conjugation.
     \end{enumerate}
 \end{definition}
 
-\begin{lemma}[Unitarity, nonvanishing closures, and inhomogeneous boundary-image dimensions]%
+\begin{lemma}[Unitarity, matrix factorization, nonvanishing closures, and inhomogeneous boundary-image dimensions]%
     \label{lem:peps_two_by_two_inhomogeneous_props}
     \lean{TNLean.PEPS.twoByTwoDepthOneAmbientMatrix_mem_unitaryGroup,
         TNLean.PEPS.twoByTwoDepthOneRenormMatrix_isUnitaryBetween,
+        TNLean.PEPS.twoByTwoDepthOneRenormMatrix_apply,
+        TNLean.PEPS.twoByTwoDepthOneRenormMatrix_conj_one,
+        TNLean.PEPS.twoByTwoDepthOneSplitEquiv,
+        TNLean.PEPS.onSiteUnitary,
+        TNLean.PEPS.conjLocalBlockUnitary,
+        TNLean.PEPS.exists_singleSiteGramUnitary,
+        TNLean.PEPS.depthOne_het_step,
+        TNLean.PEPS.onSiteUnitary_torusGClosureHet,
         TNLean.PEPS.twoByTwoInhomogeneousScale_pos,
         TNLean.PEPS.torusGClosureHet_ne_zero,
         TNLean.PEPS.finrank_openRectBoundaryImageHet,
@@ -463,6 +471,13 @@ together with disordered-to-fixed-point ground-sector conjugation.
     $U_{\mathrm{amb}}^{\mathrm{het}}\in\mathrm{U}(P^{V_f})$,
     $(M^{\mathrm{het}})^\dagger M^{\mathrm{het}}=I$,
     $M^{\mathrm{het}}(M^{\mathrm{het}})^\dagger=I$, and $R_k(c,d)>0$.
+    Entrywise, $M^{\mathrm{het}}$ evaluates as the product over coarse
+    sites $v\in V$ of the local block entries
+    $U_{\mathrm{loc}}(v)_{(\sigma_c(v),\sigma_{\mathrm{anc}}(v)),\,\tau\circ\mathrm{tile}(v,\cdot)}$.
+    When $U_{\mathrm{loc}}(v)=(I\otimes I_{P^3})\,U_{\mathrm{hom}}
+        \bigl(\bigotimes_{i=0}^3 W_{a,\mathrm{tile}(v,i)}\bigr)$ has trivial
+    coarse factors, $M^{\mathrm{het}}$ factors globally as
+    $M^{\mathrm{het}}=M^{\mathrm{hom}}\bigl(\bigotimes_{p\in V_f}W_{a,p}\bigr)$.
     Whenever every site tensor $a_v$ is regular $G$-isometric and $w,h\ge1$:
     \begin{enumerate}
         \item every native torus closure satisfies $\ket{\Psi(a;g,h)}\neq0$;
@@ -722,7 +737,7 @@ finite-range parent Hamiltonian of support size at most $16$.
     \end{align}
     For any finite index sets and any unitary $M$ satisfying
     $M H_f M^\dagger = H_c\otimes I + I\otimes H_{\mathrm{anc}}$ with
-    $H_f\ge0$, $H_f\ket{0}_f=0$, $H_c\ket{0}_c=0$, and
+    $H_f\ge0$, $H_c\ge0$, $H_f\ket{0}_f=0$, $H_c\ket{0}_c=0$, and
     $\ker H_c=\C\ket{0}_c$, one has $H_{\mathrm{anc}}\ge0$ and a unit vector
     $\ket{\Omega}$ satisfying $M\ket{0}_f=\ket{0}_c\otimes\ket{\Omega}$ and
     $H_{\mathrm{anc}}\ket{\Omega}=0$.
