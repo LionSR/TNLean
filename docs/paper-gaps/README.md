@@ -1744,13 +1744,23 @@ its homogeneous ambient physical-space unitary renormalization equivalence
 (`RegularTwoByTwoAmbientUnitary.lean`), the site-dependent / inhomogeneous
 depth-1 ambient unitary renormalization across closed tori, open rectangles,
 and horizontally twisted cylinders (`RegularTwoByTwoInhomogeneousUnitary.lean`),
-and the full excited-spectrum parent-Hamiltonian operator analysis — sharp
+the full excited-spectrum parent-Hamiltonian operator analysis — sharp
 canonical plaquette-projector no-go theorems (`RegularTwoByTwoPlaquetteNoGo.lean`),
 exact depth-0 disorder removal (`RegularTwoByTwoDisorderRemoval.lean`), local
 commuting-projector ancilla Hamiltonian (`RegularTwoByTwoAncillaHamiltonian.lean`),
 and reblocked local finite-range parent-Hamiltonian conjugation
-(`RegularTwoByTwoExcitedSpectrum.lean`), leaving only nonregular
-representations and approximate renormalization schemes.
+(`RegularTwoByTwoExcitedSpectrum.lean`) — and the full nonregular-representation
+resolution: character rigidity classifying exact virtual fixed points as
+$\operatorname{Infl}_{G/N}^G(L_{G/N})^{\oplus r}$ with non-abelian minimal
+semi-regular no-go (`NonRegularTwoByTwoRigidity.lean`), depth-1 ambient unitary
+RG for all faithful fixed points $L_G^{\oplus r}$ across tori, parent ground
+spaces, open rectangles, and twisted cylinders (`MultiplicityRegularTwoByTwoUnitary.lean`,
+`MultiplicityRegularTwoByTwoGeometries.lean`), and exact three-layer
+constant-depth local $2\times 2$ RG with exact scale $(\sqrt{|G|})^{3wh}$,
+two-sided parent-projector conjugation, and non-abelian dichotomy for arbitrary
+unitary semi-regular $\Theta$-weighted PEPS (`SemiRegularTwoByTwoRenormalization.lean`,
+`SemiRegularTwoByTwoGroundSpace.lean`), leaving only approximate
+renormalization schemes.
 
 ### SCP10: coherent twisted regular fixed point
 
@@ -1762,11 +1772,17 @@ exact parent ground-space and orthogonal-projector conjugation for $w,h\ge 2$
 (`RegularTwoByTwoAmbientUnitary.lean`), the full site-dependent / inhomogeneous
 depth-1 ambient unitary renormalization across closed twisted tori, open
 rectangles, horizontally twisted cylinders, and disordered-to-fixed-point
-ground-sector equivalence (`RegularTwoByTwoInhomogeneousUnitary.lean`), and the
+ground-sector equivalence (`RegularTwoByTwoInhomogeneousUnitary.lean`), the
 excited-spectrum parent-Hamiltonian resolution (`RegularTwoByTwoPlaquetteNoGo.lean`,
 `RegularTwoByTwoDisorderRemoval.lean`, `RegularTwoByTwoAncillaHamiltonian.lean`,
-`RegularTwoByTwoExcitedSpectrum.lean`), leaving only nonregular representations
-and approximate schemes.
+`RegularTwoByTwoExcitedSpectrum.lean`), and the complete nonregular-representation
+resolution — character rigidity and non-abelian no-go (`NonRegularTwoByTwoRigidity.lean`),
+all-geometry multiplicity-$r$ regular depth-1 ambient unitary RG
+(`MultiplicityRegularTwoByTwoUnitary.lean`, `MultiplicityRegularTwoByTwoGeometries.lean`),
+and arbitrary unitary semi-regular three-layer constant-depth local $2\times 2$
+RG with exact scale $(\sqrt{|G|})^{3wh}$ and two-sided parent-projector
+conjugation (`SemiRegularTwoByTwoRenormalization.lean`,
+`SemiRegularTwoByTwoGroundSpace.lean`), leaving only approximate schemes.
 
 ### SCP10: dual flux-string deformation and vacuum reduced density
 

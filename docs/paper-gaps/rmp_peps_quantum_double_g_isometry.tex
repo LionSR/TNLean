@@ -1445,13 +1445,28 @@ $(\ker H_{\mathrm{coarse}})\otimes\mathbb{C}\ket{0}^{\otimes w\ell}$ and
 orthogonal projector conjugation for all $w,\ell\ge 2$
 (\path{TNLean/PEPS/Examples/ToricCode/KitaevGlobalPhysicalSupportTiling.lean}).
 The remaining restrictions include odd fine periods for the binary
-checkerboard, the smaller-period simple-graph lattice model, the arbitrary
-regular-$G$ physical reduction of Observations~6.5--6.6, and the stated
-observable/region hypotheses. Link-dependent parent classification and
-nonuniform physical tensors are now covered as described above. For any uniform unitary
-semi-regular representation, one repeated $G$-injective tensor and periods at
-least three, the full parent kernel is identified with the actual commuting-
-closure span. These and the other source results are tracked in issue~\#8271.
+checkerboard, the smaller-period simple-graph lattice model, approximate
+renormalization schemes, and the stated observable/region hypotheses. The
+arbitrary regular-$G$, multiplicity-$r$ regular ($L_G^{\oplus r}$), and
+arbitrary unitary semi-regular $\Theta$-weighted $2\times 2$ physical
+renormalization reductions of \cite[Observations~6.5--6.6 and~\S 7]{Schuch2010PEPS}
+(together with the character rigidity classification of exact virtual fixed
+points and exact parent ground-space and two-sided projector conjugation) are
+now established and tracked in the dedicated fixed-point notes.\footnote{Dedicated
+    $2\times 2$ renormalization notes:
+    \path{scp10_two_by_two_regular_fixed_point.tex} and
+    \path{scp10_twisted_two_by_two_regular_fixed_point.tex}, including
+    \leanid{TNLean.PEPS.tensorSelf_equiv_tensorTrivial_iff},
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_torus},
+    \leanid{TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_torus},
+    \leanid{TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_parentGroundSpace},
+    and
+    \leanid{TNLean.PEPS.exists_nonAbelian_minimalSemiRegular_rgDichotomy}.}
+Link-dependent parent classification and nonuniform physical tensors are now
+covered as described above. For any uniform unitary semi-regular representation,
+one repeated $G$-injective tensor and periods at least three, the full parent
+kernel is identified with the actual commuting-closure span. These and the other
+source results are tracked in issue~\#8271.
 
 \bibliographystyle{alpha}
 \bibliography{references}
