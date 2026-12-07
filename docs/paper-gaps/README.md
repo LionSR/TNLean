@@ -253,21 +253,29 @@ For the MPU index of arXiv:1703.09188:
   arbitrary standard forms of the blocked tensors, through the intrinsic trace
   of the blocked periodic operators instead of the source's unwinding of its
   explicit blocked gates.
-- `mpu_canonical_form_full_support.tex` (scope restriction, partly superseded)
+- `mpu_canonical_form_full_support.tex` (scope restriction, resolved)
   records that the reduced canonical-form-II representative must be
-  constructed rather than inferred from bare canonical form, and the
-  reduced full-support data assumed by the admissible Chapter 28 entries.
-  Entries whose source-labelled counterparts are proved under the canonical
-  convention above (the Index Theorem, source-rank constancy, the local
-  time-reversal and transposition criteria, and the time-reversal sign
-  results) are superseded and deleted, as is the continuous-standard-form entry,
-  superseded by Corollary `coruvSF`; `RawBlockedSourceRanks.lean` and
-  `RawBlockedTransient.lean` further prove that raw blocked source ranks
-  stabilize to the canonical-form-II ranks for every nonminimal MPU at all
-  `k ≥ 3 D²` (including `k = D⁴` for every `D ≥ 1`) with sharp finite-`k`
-  transient counterexamples (`D = 3, 4` and arbitrary nilpotent `D = m + 1`);
-  the conjugation, blocking-parity, equivalence-necessity, MPS-class, and
-  example entries remain restricted.
+  constructed rather than inferred from bare canonical form, and resolves the
+  full raw-tensor boundary at both the rank level and the source-factor/gate
+  level. Entries whose source-labelled counterparts are proved under the
+  canonical convention (the Index Theorem, source-rank constancy, the local
+  time-reversal and transposition criteria, the time-reversal sign results,
+  and `coruvSF`) are superseded and deleted. `RawBlockedSourceRanks.lean` and
+  `RawBlockedTransient.lean` prove that raw blocked source ranks stabilize to
+  the canonical-form-II ranks for every nonminimal MPU at all `k ≥ 3 D²`
+  (including `k = D⁴` for every `D ≥ 1`) with sharp finite-`k` transient
+  counterexamples (`D = 3, 4` and arbitrary nilpotent `D = m + 1`).
+  `RawBlockedUnweightedObstruction.lean` shows sharply that one-sided
+  `L`-unweighted source gates fail to be proportional to unitaries even when
+  `R > 0` and raw ranks are stabilized (bond-2 bordered identity, all `k ≥ 1`),
+  whereas `TwoSidedSourceFactors.lean`, `RawBlockedReducedCFII.lean`,
+  `RawBlockedSourceFactorTransport.lean`, and
+  `RawBlockedStandardFormTransport.lean` establish unconditional two-sided
+  `(L, R)`-weighted raw blocked source-factor and gate transport across
+  unequal bond dimensions onto any canonical-form-II representative, raw gate
+  unitarity and literal two-site standard forms, cross-bond gate transport,
+  and full factor/gate/standard-form transport for nonminimal compositions at
+  all `k ≥ 3 D²` and at `k = D⁴`.
 - `mpu_standard_form_parity_gap.tex` (false source claim, resolved) records a
   nondegenerate sign obstruction to the unblocked all-length converse printed
   in the Fundamental Theorem of MPU and clarifies the even standard-form length
