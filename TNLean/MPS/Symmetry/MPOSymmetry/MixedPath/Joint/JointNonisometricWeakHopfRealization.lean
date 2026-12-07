@@ -33,7 +33,7 @@ set_option relaxedAutoImplicit false
 set_option maxSynthPendingDepth 3
 set_option linter.mathlibStandardSet true
 
-open scoped Matrix BigOperators Kronecker ComplexOrder
+open scoped Matrix BigOperators ComplexOrder
 open MPTensor
 open MPSTensor (BlocksNotGaugePhaseEquiv)
 open MPOTensor (actTensor mulTensor actionLMatrix ActionLMatrixGaugeEquiv)

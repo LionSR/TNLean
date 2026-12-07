@@ -3687,17 +3687,14 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.isBNSWeakHopfData_ofFusionRingPeriodicAdjoint`,
   `MPSTensor.MPOSymmetry.orthonormalizeBlockAction`,
   `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_actionLMatrixGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.orthonormalizeFusion`,
-  `MPSTensor.MPOSymmetry.exists_unitaryBondGauge_of_fusionRing_unitary`,
   `MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_nonisometric`,
   `MPSTensor.MPOSymmetry.fusionGramMatrix_eq_actionLMatrix_gram`,
   `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_whitened_actionLMatrixGaugeEquiv`,
   `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion_and_action`,
   `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion`,
   `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_virtualGauge_unitary`,
+  `MPSTensor.MPOSymmetry.projectorState_isBlockScalarPhysicalGram`,
   `MPSTensor.MPOSymmetry.not_isBNSWeakHopfData_of_projector_mpo`,
-  `MPSTensor.MPOSymmetry.not_isPeriodicAdjointFamily_of_nonunitaryZ2FamilyMPO`,
-  `MPSTensor.MPOSymmetry.exists_isPeriodicAdjointFamily_of_unitary_bondDim_one`,
   and `MPSTensor.MPOSymmetry.repS3Irrep_isBlockScalarPhysicalGram`.
 - **Caveat:** Requires the physical Gram matrix of the endpoint MPS blocks to be
   blockwise scalar (`γ x • 1` on each block with orthogonal distinct blocks) and

@@ -24,7 +24,7 @@ bond-dimension-1 closure theorem without `IsFusionRing`:
   `nonunitaryZ2FamilyMPO_fusion_and_action`,
   `not_isPeriodicAdjointFamily_of_nonunitaryZ2FamilyMPO`):
   `O(0) = I₂`, `O(1) = [[1, 1], [0, -1]]` satisfies `IsFusionRing` (`ℤ₂`),
-  `IsBlockScalarPhysicalGram`, normality, distinctness, and complete isometric fusion and action,
+  `IsBlockScalarPhysicalGram`, normality, distinctness, and isometric fusion and action,
   yet fails both virtual-gauge unitarity and `IsPeriodicAdjointFamily` for every `dual`.
 * **Non-fusion-closed unitary obstruction** (`nonAdjointClosedUnitaryMPO`,
   `not_isPeriodicAdjointFamily_of_nonAdjointClosed_unitary_mpo`): `O(0) = I₂`, `O(1) = diag(1, i)`
@@ -45,10 +45,10 @@ set_option relaxedAutoImplicit false
 set_option maxSynthPendingDepth 3
 set_option linter.mathlibStandardSet true
 
-open scoped Matrix BigOperators Kronecker TensorProduct ComplexOrder
+open scoped Matrix BigOperators Kronecker TensorProduct
 open MPTensor
 open MPSTensor (BlocksNotGaugePhaseEquiv)
-open MPOTensor (actTensor mulTensor physicalAdjointTensor actionLMatrix
+open MPOTensor (actTensor mulTensor physicalAdjointTensor
   PreBialgebraBoundaryStar PreBialgebraDual CompleteZipperFusionFamily)
 open MPOTensor.CompleteZipperFusionFamily.WordBoundaryPreBialgebra (letter
   toBoundarySpaceAlgEquiv toBoundarySpaceAlgEquiv_letter comul_letter counit_apply)
@@ -70,6 +70,15 @@ private theorem isNormal_bondOne_of_eq_one {α : Type*} {A : MPTensor α (Fin 1)
   rw [fin1_eq_zero u, fin1_eq_zero v, fin1_eq_zero p, fin1_eq_zero q, hi₀,
     Matrix.single_apply_same]
 
+private theorem conj_bondOne_apply (X : GL (Fin 1) ℂ) (M : Matrix (Fin 1) (Fin 1) ℂ) :
+    X.val * M * X⁻¹.val = M := by
+  ext u v; rw [fin1_eq_zero u, fin1_eq_zero v]
+  have hmul : X.val 0 0 * X⁻¹.val 0 0 = 1 := by
+    simpa [Matrix.mul_apply] using congrFun (congrFun X.mul_inv 0) 0
+  simp only [Matrix.mul_apply, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
+  calc X.val 0 0 * M 0 0 * X⁻¹.val 0 0 = (X.val 0 0 * X⁻¹.val 0 0) * M 0 0 := by ring
+    _ = M 0 0 := by rw [hmul, one_mul]
+
 private theorem not_virtualGauge_colUnitary_bondOne {d : ℕ} (O : MPOTensor d 1)
     (i₀ : Fin d) (hne : ∑ k : Fin d, star (O (k, i₀) 0 0) * O (k, i₀) 0 0 ≠ 1) :
     ¬ ∃ X : GL (Fin 1) ℂ, ∀ i j : Fin d,
@@ -77,13 +86,7 @@ private theorem not_virtualGauge_colUnitary_bondOne {d : ℕ} (O : MPOTensor d 1
         if i = j then 1 else 0 := by
   rintro ⟨X, hX⟩
   have hXeq (ij : Fin d × Fin d) : virtualBondGaugeMPO X O ij = O ij := by
-    ext u v; rw [fin1_eq_zero u, fin1_eq_zero v]
-    have hmul : X⁻¹.val 0 0 * X.val 0 0 = 1 := by
-      simpa [Matrix.mul_apply] using congrFun (congrFun X.inv_mul 0) 0
-    simp only [virtualBondGaugeMPO, Matrix.mul_apply, Finset.univ_unique, Fin.default_eq_zero,
-      Finset.sum_singleton]
-    calc X⁻¹.val 0 0 * O ij 0 0 * X.val 0 0 = (X⁻¹.val 0 0 * X.val 0 0) * O ij 0 0 := by ring
-      _ = O ij 0 0 := by rw [hmul, one_mul]
+    simpa [virtualBondGaugeMPO] using conj_bondOne_apply X⁻¹ (O ij)
   have h0 := congrFun (congrFun (hX i₀ i₀) 0) 0
   simp only [hXeq, Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, ↓reduceIte,
@@ -224,17 +227,9 @@ def projectorFusionBase : JointMixedFusionBase 2 1 2 2 (fun _ ↦ 1) (fun _ ↦ 
     rw [fin1_eq_zero r', fin1_eq_zero k, fin1_eq_zero α]; rfl
   hDistinct₀ := fun a b hab _ hGP ↦ by
     obtain ⟨X, ζ, _, hζ⟩ := hGP
-    have hXeq (ij : Fin 2 × Fin 2) (c : Fin 2) :
-        (X.val * projectorMPO c ij * X⁻¹.val) 0 0 = projectorMPO c ij 0 0 := by
-      have hmul : X.val 0 0 * X⁻¹.val 0 0 = 1 := by
-        simpa [Matrix.mul_apply] using congrFun (congrFun X.mul_inv 0) 0
-      simp only [Matrix.mul_apply, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
-      calc X.val 0 0 * projectorMPO c ij 0 0 * X⁻¹.val 0 0
-          = (X.val 0 0 * X⁻¹.val 0 0) * projectorMPO c ij 0 0 := by ring
-        _ = projectorMPO c ij 0 0 := by rw [hmul, one_mul]
     have h00 := congrFun (congrFun (hζ (0, 0)) 0) 0
     have h11 := congrFun (congrFun (hζ (1, 1)) 0) 0
-    simp only [cast_eq, Matrix.smul_apply, smul_eq_mul, hXeq] at h00 h11
+    simp only [cast_eq, conj_bondOne_apply, Matrix.smul_apply, smul_eq_mul] at h00 h11
     fin_cases a <;> fin_cases b
     · exact hab rfl
     · have h0 : (1 : ℂ) = ζ := by simpa [projectorMPO] using h00
@@ -502,7 +497,7 @@ def nonunitaryZ2FamilyMPO (a : Fin 2) : MPOTensor 2 1 := fun ⟨i, j⟩ _ _ ↦
 def z2FusionN (a b c : Fin 2) : ℕ := if a + b = c then 1 else 0
 
 /-- `nonunitaryZ2FamilyMPO` satisfies `IsFusionRing z2FusionN 0 id`, normality, distinctness, and
-complete isometric fusion and action on `projectorState` (with `IsBlockScalarPhysicalGram`). -/
+isometric fusion and action on `projectorState` (with `IsBlockScalarPhysicalGram`). -/
 theorem nonunitaryZ2FamilyMPO_fusion_and_action :
     MPOTensor.IsFusionRing z2FusionN 0 id ∧
     (∀ a, Kraus.IsNormal (nonunitaryZ2FamilyMPO a)) ∧
@@ -522,17 +517,9 @@ theorem nonunitaryZ2FamilyMPO_fusion_and_action :
   · intro a
     exact isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [nonunitaryZ2FamilyMPO])
   · intro a b hab _ ⟨X, ζ, _, hζ⟩
-    have hXeq (ij : Fin 2 × Fin 2) (c : Fin 2) :
-        (X.val * nonunitaryZ2FamilyMPO c ij * X⁻¹.val) 0 0 = nonunitaryZ2FamilyMPO c ij 0 0 := by
-      have hmul : X.val 0 0 * X⁻¹.val 0 0 = 1 := by
-        simpa [Matrix.mul_apply] using congrFun (congrFun X.mul_inv 0) 0
-      simp only [Matrix.mul_apply, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
-      calc X.val 0 0 * nonunitaryZ2FamilyMPO c ij 0 0 * X⁻¹.val 0 0
-          = (X.val 0 0 * X⁻¹.val 0 0) * nonunitaryZ2FamilyMPO c ij 0 0 := by ring
-        _ = nonunitaryZ2FamilyMPO c ij 0 0 := by rw [hmul, one_mul]
     have h00 := congrFun (congrFun (hζ (0, 0)) 0) 0
     have h11 := congrFun (congrFun (hζ (1, 1)) 0) 0
-    simp only [cast_eq, Matrix.smul_apply, smul_eq_mul, hXeq] at h00 h11
+    simp only [cast_eq, conj_bondOne_apply, Matrix.smul_apply, smul_eq_mul] at h00 h11
     fin_cases a <;> fin_cases b
     · exact hab rfl
     · have h0 : (1 : ℂ) = ζ := by simpa [nonunitaryZ2FamilyMPO] using h00
@@ -604,7 +591,7 @@ def nonAdjointClosedUnitaryMPO (a : Fin 2) : MPOTensor 2 1 := fun ⟨i, j⟩ _ _
   if a = 0 then (if i = j then 1 else 0)
   else if i = 0 ∧ j = 0 then 1 else if i = 1 ∧ j = 1 then Complex.I else 0
 
-/-- `nonAdjointClosedUnitaryMPO` is column- and row-unitary, normal, and pairwise distinct, yet
+/-- `nonAdjointClosedUnitaryMPO` is column-unitary, normal, and pairwise distinct, yet
 admits NO `dual : Fin 2 → Fin 2` satisfying `IsPeriodicAdjointFamily`. -/
 theorem not_isPeriodicAdjointFamily_of_nonAdjointClosed_unitary_mpo :
     (∀ a i j, ∑ k, (nonAdjointClosedUnitaryMPO a (k, i))ᴴ *
@@ -621,18 +608,9 @@ theorem not_isPeriodicAdjointFamily_of_nonAdjointClosed_unitary_mpo :
     fin_cases a <;> fin_cases i <;> fin_cases j <;>
       simp [nonAdjointClosedUnitaryMPO]
   · intro a b hab _ ⟨X, ζ, _, hζ⟩
-    have hXeq (ij : Fin 2 × Fin 2) (c : Fin 2) :
-        (X.val * nonAdjointClosedUnitaryMPO c ij * X⁻¹.val) 0 0 =
-          nonAdjointClosedUnitaryMPO c ij 0 0 := by
-      have hmul : X.val 0 0 * X⁻¹.val 0 0 = 1 := by
-        simpa [Matrix.mul_apply] using congrFun (congrFun X.mul_inv 0) 0
-      simp only [Matrix.mul_apply, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
-      calc X.val 0 0 * nonAdjointClosedUnitaryMPO c ij 0 0 * X⁻¹.val 0 0
-          = (X.val 0 0 * X⁻¹.val 0 0) * nonAdjointClosedUnitaryMPO c ij 0 0 := by ring
-        _ = nonAdjointClosedUnitaryMPO c ij 0 0 := by rw [hmul, one_mul]
     have h00 := congrFun (congrFun (hζ (0, 0)) 0) 0
     have h11 := congrFun (congrFun (hζ (1, 1)) 0) 0
-    simp only [cast_eq, Matrix.smul_apply, smul_eq_mul, hXeq] at h00 h11
+    simp only [cast_eq, conj_bondOne_apply, Matrix.smul_apply, smul_eq_mul] at h00 h11
     fin_cases a <;> fin_cases b
     · exact hab rfl
     · have h0 : (1 : ℂ) = ζ := by simpa [nonAdjointClosedUnitaryMPO] using h00

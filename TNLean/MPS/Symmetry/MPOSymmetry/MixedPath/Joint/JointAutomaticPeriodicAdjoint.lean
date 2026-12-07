@@ -35,7 +35,7 @@ set_option linter.mathlibStandardSet true
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open MPTensor
-open MPSTensor (WordTupleSpanTop BlocksNotGaugePhaseEquiv)
+open MPSTensor (BlocksNotGaugePhaseEquiv)
 open MPOTensor (actTensor mulTensor physicalAdjointTensor actionLMatrix
   kronId idKron mulTensorAssocMatrix mulTensorAssocInvMatrix
   fusionThenActionSynthesis sequentialActionAnalysis)
@@ -400,47 +400,23 @@ theorem fusionGramMatrix_eq_actionLMatrix_gram
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       simp only [Matrix.sum_mul, Matrix.mul_sum]
-    have hid_mul (z : Fin s) (j : Fin (M b x z)) :
-        idKron (χ a) (WA b x z j) * idKron (χ a) (VA b x z j) =
-          idKron (χ a) (WA b x z j * VA b x z j) := by
-      ext p q; obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
-      obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-      rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-      simp only [idKron, Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.kroneckerMap_apply,
-        Matrix.one_apply, Matrix.mul_apply]
-      rw [Finset.sum_eq_single u₁ (fun _ _ hne ↦ by simp [Ne.symm hne]) (by simp)]
-      by_cases h : u₁ = v₁ <;> simp [h]
     have hid_sum : ∑ z : Fin s, ∑ j : Fin (M b x z),
         idKron (χ a) (WA b x z j * VA b x z j) =
         idKron (χ a) (∑ z : Fin s, ∑ j : Fin (M b x z), WA b x z j * VA b x z j) := by
       ext p q; obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
       obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
       simp [idKron, Matrix.sum_apply, Finset.mul_sum]
-    have hid1 : idKron (χ a) (1 : Matrix (Fin (χ b * D x)) (Fin (χ b * D x)) ℂ) = 1 := by
-      ext p q; obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
-      obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-      by_cases h1 : u₁ = v₁ <;> by_cases h2 : u₂ = v₂ <;>
-        simp [idKron, Matrix.one_apply, h1, h2]
     rw [h1]
     simp_rw [hCompA a, Matrix.mul_one, Matrix.mul_assoc, ← Matrix.mul_assoc (idKron (χ a) _),
-      hid_mul, ← Matrix.mul_assoc P]
+      MPOTensor.idKron_mul, ← Matrix.mul_assoc P]
     simp_rw [← Matrix.sum_mul, ← Matrix.mul_sum]
-    rw [hid_sum, hCompA b x, hid1, Matrix.mul_one]
+    rw [hid_sum, hCompA b x, MPOTensor.idKron_one, Matrix.mul_one]
     exact MPOTensor.mulTensorAssocMatrix_mul_invMatrix (χ a) (χ b) (D x)
   let F1 : Matrix (Fin (χ a * χ b * D x)) (Fin (D y)) ℂ :=
     fusionThenActionSynthesis WF WA a b x ⟨⟨c, μ₁⟩, ⟨y, k⟩⟩
   let F2 : Matrix (Fin (χ a * χ b * D x)) (Fin (D y)) ℂ :=
     fusionThenActionSynthesis WF WA a b x ⟨⟨c, μ₂⟩, ⟨y, k⟩⟩
   have hLHS : F1ᴴ * F2 = fusionGramMatrix WF a b c μ₁ μ₂ • 1 := by
-    have hkron_mul : kronId (WF a b c μ₁)ᴴ (D x) * kronId (WF a b c μ₂) (D x) =
-        kronId ((WF a b c μ₁)ᴴ * WF a b c μ₂) (D x) := by
-      ext p q; obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
-      obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-      rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-      simp only [kronId, Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.kroneckerMap_apply,
-        Matrix.one_apply, Matrix.mul_apply]
-      rw [Finset.sum_comm, Finset.sum_eq_single u₂ (fun _ _ hne ↦ by simp [Ne.symm hne]) (by simp)]
-      by_cases h : u₂ = v₂ <;> simp [h]
     have hkron_smul (z : ℂ) :
         kronId (z • (1 : Matrix (Fin (χ c)) (Fin (χ c)) ℂ)) (D x) =
           z • (1 : Matrix (Fin (χ c * D x)) (Fin (χ c * D x)) ℂ) := by
@@ -454,7 +430,7 @@ theorem fusionGramMatrix_eq_actionLMatrix_gram
               Matrix.mul_assoc]
       _ = (WA c x y k)ᴴ * (fusionGramMatrix WF a b c μ₁ μ₂ •
             (1 : Matrix (Fin (χ c * D x)) (Fin (χ c * D x)) ℂ)) * WA c x y k := by
-            rw [hkron_mul, hGrF.2.1 a b c μ₁ μ₂, hkron_smul]
+            rw [MPOTensor.kronId_mul, hGrF.2.1 a b c μ₁ μ₂, hkron_smul]
       _ = fusionGramMatrix WF a b c μ₁ μ₂ • ((WA c x y k)ᴴ * WA c x y k) := by
             simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one]
       _ = fusionGramMatrix WF a b c μ₁ μ₂ • 1 := by

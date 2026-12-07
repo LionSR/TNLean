@@ -42,7 +42,7 @@ set_option relaxedAutoImplicit false
 set_option maxSynthPendingDepth 3
 set_option linter.mathlibStandardSet true
 
-open scoped Matrix BigOperators Kronecker ComplexOrder
+open scoped Matrix BigOperators Kronecker
 open MPTensor
 open MPSTensor (BlocksNotGaugePhaseEquiv)
 open MPOTensor (actTensor mulTensor actionLMatrix kronId idKron
@@ -81,52 +81,12 @@ private theorem kronMat_one {m n : ℕ} :
   obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
   by_cases h1 : u₁ = v₁ <;> by_cases h2 : u₂ = v₂ <;> simp [kronMat, Matrix.one_apply, h1, h2]
 
-private theorem kronId_mul {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℂ)
-    (B : Matrix (Fin n) (Fin k) ℂ) (l : ℕ) :
-    kronId A l * kronId B l = kronId (A * B) l := by
+private theorem kronId_smul_one {m n : ℕ} (z : ℂ) :
+    kronId (z • (1 : Matrix (Fin m) (Fin m) ℂ)) n = z • 1 := by
   ext p q
   obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
   obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-  simp only [kronId, Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, Matrix.mul_apply]
-  rw [Finset.sum_comm, Finset.sum_eq_single u₂ (fun _ _ hne ↦ by simp [Ne.symm hne]) (by simp)]
-  by_cases h : u₂ = v₂ <;> simp [h]
-
-private theorem kronId_one (m l : ℕ) :
-    kronId (1 : Matrix (Fin m) (Fin m) ℂ) l = 1 := by
-  ext p q
-  obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
-  obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-  by_cases h1 : u₁ = v₁ <;> by_cases h2 : u₂ = v₂ <;> simp [kronId, Matrix.one_apply, h1, h2]
-
-private theorem idKron_mul {m n k : ℕ} (l : ℕ) (A : Matrix (Fin m) (Fin n) ℂ)
-    (B : Matrix (Fin n) (Fin k) ℂ) :
-    idKron l A * idKron l B = idKron l (A * B) := by
-  ext p q
-  obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
-  obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-  simp only [idKron, Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, Matrix.mul_apply]
-  rw [Finset.sum_eq_single u₁ (fun _ _ hne ↦ by simp [Ne.symm hne]) (by simp)]
-  by_cases h : u₁ = v₁ <;> simp [h]
-
-private theorem kronId_idKron_comm {m n k : ℕ} (A : Matrix (Fin m) (Fin m) ℂ)
-    (B : Matrix (Fin n) (Fin k) ℂ) :
-    kronId A n * idKron m B = idKron m B * kronId A k := by
-  ext p q
-  obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
-  obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-  rw [Matrix.mul_apply, Matrix.mul_apply, ← finProdFinEquiv.sum_comp, ← finProdFinEquiv.sum_comp,
-    Fintype.sum_prod_type, Fintype.sum_prod_type]
-  simp only [kronId, idKron, Matrix.submatrix_apply, Equiv.symm_apply_apply,
-    Matrix.kroneckerMap_apply, Matrix.one_apply]
-  rw [Finset.sum_comm, Finset.sum_eq_single u₂ (fun _ _ hne ↦ by simp [Ne.symm hne]) (by simp),
-    Finset.sum_eq_single v₁ (fun _ _ hne ↦ by simp [hne]) (by simp),
-    Finset.sum_eq_single u₁ (fun _ _ hne ↦ by simp [Ne.symm hne]) (by simp),
-    Finset.sum_eq_single v₂ (fun _ _ hne ↦ by simp [hne]) (by simp)]
-  simp [mul_comm]
+  by_cases h1 : u₁ = v₁ <;> by_cases h2 : u₂ = v₂ <;> simp [kronId, h1, h2]
 
 private theorem kronId_idKron_assocInv {m n l : ℕ} (A : Matrix (Fin m) (Fin m) ℂ)
     (B : Matrix (Fin n) (Fin n) ℂ) :
@@ -310,13 +270,13 @@ theorem isBiorthogonalDecomposition_virtualBondGaugeAction
       (fun q ↦ virtualBondGaugeActionSynthesis X WA a x q.1 q.2) where
   retract q := by
     simp only [virtualBondGaugeActionAnalysis, virtualBondGaugeActionSynthesis, Matrix.mul_assoc,
-      ← Matrix.mul_assoc (kronId (X a).val (D x)), kronId_mul, Units.mul_inv, kronId_one,
-      Matrix.one_mul]
+      ← Matrix.mul_assoc (kronId (X a).val (D x)), MPOTensor.kronId_mul, Units.mul_inv,
+      MPOTensor.kronId_one, Matrix.one_mul]
     exact (hA a x).retract q
   orthogonal q₁ q₂ hq := by
     simp only [virtualBondGaugeActionAnalysis, virtualBondGaugeActionSynthesis, Matrix.mul_assoc,
-      ← Matrix.mul_assoc (kronId (X a).val (D x)), kronId_mul, Units.mul_inv, kronId_one,
-      Matrix.one_mul]
+      ← Matrix.mul_assoc (kronId (X a).val (D x)), MPOTensor.kronId_mul, Units.mul_inv,
+      MPOTensor.kronId_one, Matrix.one_mul]
     exact (hA a x).orthogonal q₁ q₂ hq
   letter i := by
     have hact : actTensor (virtualBondGaugeMPO (X a) (O a)) (A x) i =
@@ -354,7 +314,7 @@ theorem actionLMatrix_virtualBondGauge
     simp only [sequentialActionAnalysis, virtualBondGaugeActionAnalysis]
     have hid : idKron (χ a) (VA b x z j * kronId (X b).val (D x)) =
         idKron (χ a) (VA b x z j) * idKron (χ a) (kronId (X b).val (D x)) :=
-      (idKron_mul (χ a) (VA b x z j) (kronId (X b).val (D x))).symm
+      (MPOTensor.idKron_mul (χ a) (VA b x z j) (kronId (X b).val (D x))).symm
     rw [hid]
     calc VA a z y i * kronId (X a).val (D z) *
           (idKron (χ a) (VA b x z j) * idKron (χ a) (kronId (X b).val (D x))) *
@@ -364,7 +324,7 @@ theorem actionLMatrix_virtualBondGauge
             mulTensorAssocInvMatrix (χ a) (χ b) (D x) := by simp only [Matrix.mul_assoc]
       _ = VA a z y i * (idKron (χ a) (VA b x z j) * kronId (X a).val (χ b * D x)) *
             idKron (χ a) (kronId (X b).val (D x)) *
-            mulTensorAssocInvMatrix (χ a) (χ b) (D x) := by rw [kronId_idKron_comm]
+            mulTensorAssocInvMatrix (χ a) (χ b) (D x) := by rw [MPOTensor.kronId_mul_idKron]
       _ = VA a z y i * idKron (χ a) (VA b x z j) *
             (kronId (X a).val (χ b * D x) * idKron (χ a) (kronId (X b).val (D x)) *
               mulTensorAssocInvMatrix (χ a) (χ b) (D x)) := by simp only [Matrix.mul_assoc]
@@ -377,9 +337,9 @@ theorem actionLMatrix_virtualBondGauge
       kronId (kronMat (X a)⁻¹.val (X b)⁻¹.val) (D x) *
         fusionThenActionSynthesis WF WA a b x ⟨⟨c, μ⟩, ⟨y, k⟩⟩ := by
     simp only [fusionThenActionSynthesis, virtualBondGaugeFusionSynthesis,
-      virtualBondGaugeActionSynthesis, ← kronId_mul, Matrix.mul_assoc]
+      virtualBondGaugeActionSynthesis, ← MPOTensor.kronId_mul, Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (kronId (X c).val (D x)) (kronId (X c)⁻¹.val (D x)),
-      kronId_mul, Units.mul_inv, kronId_one, Matrix.one_mul]
+      MPOTensor.kronId_mul, Units.mul_inv, MPOTensor.kronId_one, Matrix.one_mul]
   change (D y : ℂ)⁻¹ * Matrix.trace
       (sequentialActionAnalysis (virtualBondGaugeActionAnalysis X VA) a b x ⟨⟨z, j⟩, ⟨y, i⟩⟩ *
         fusionThenActionSynthesis (virtualBondGaugeFusionSynthesis X WF)
@@ -388,7 +348,8 @@ theorem actionLMatrix_virtualBondGauge
       (sequentialActionAnalysis VA a b x ⟨⟨z, j⟩, ⟨y, i⟩⟩ *
         fusionThenActionSynthesis WF WA a b x ⟨⟨c, μ⟩, ⟨y, k⟩⟩)
   rw [hSeq, hFus, Matrix.mul_assoc, ← Matrix.mul_assoc (kronId (kronMat (X a).val (X b).val) (D x)),
-    kronId_mul, kronMat_mul, Units.mul_inv, Units.mul_inv, kronMat_one, kronId_one, Matrix.one_mul]
+    MPOTensor.kronId_mul, kronMat_mul, Units.mul_inv, Units.mul_inv, kronMat_one,
+    MPOTensor.kronId_one, Matrix.one_mul]
 
 /-- **Automatic periodic physical adjoint closure for non-unitary MPOs virtually gauge-equivalent
 to column-unitary MPOs.** Source: GLM23, Section 5 and Appendix A. -/
@@ -619,44 +580,32 @@ theorem exists_weightedBNSWeakHopf_of_virtualGauge_unitary
     intro x μ r' k α
     have h1 : VA₀u unit x x μ = z₀⁻¹ • (VA₀ unit x x μ * kronId (X₀ unit).val (D₀ x)) := by
       simp [VA₀u, blockMultGaugeAnalysis, G₀u, Matrix.one_apply, virtualBondGaugeActionAnalysis]
-    have hkron : kronId (X₀ unit).val (D₀ x) = z₀ • 1 := by
-      rw [hX₀_u]; ext p q; obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
-      obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-      by_cases h1 : u₁ = v₁ <;> by_cases h2 : u₂ = v₂ <;> simp [kronId, h1, h2]
-    rw [h1, hkron, Matrix.mul_smul, Matrix.mul_one, smul_smul, inv_mul_cancel₀ hz₀, one_smul]
+    rw [h1, hX₀_u, kronId_smul_one, Matrix.mul_smul, Matrix.mul_one, smul_smul,
+      inv_mul_cancel₀ hz₀, one_smul]
     exact hVA₀_unit x μ r' k α
   have hWA₀u_unit : ∀ x μ α k r',
       WA₀u unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0 := by
     intro x μ α k r'
     have h1 : WA₀u unit x x μ = z₀ • (kronId (X₀ unit)⁻¹.val (D₀ x) * WA₀ unit x x μ) := by
       simp [WA₀u, blockMultGaugeSynthesis, G₀u, Matrix.one_apply, virtualBondGaugeActionSynthesis]
-    have hkron : kronId (X₀ unit)⁻¹.val (D₀ x) = z₀⁻¹ • 1 := by
-      rw [hX₀i_u]; ext p q; obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
-      obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-      by_cases h1 : u₁ = v₁ <;> by_cases h2 : u₂ = v₂ <;> simp [kronId, h1, h2]
-    rw [h1, hkron, Matrix.smul_mul, Matrix.one_mul, smul_smul, mul_inv_cancel₀ hz₀, one_smul]
+    rw [h1, hX₀i_u, kronId_smul_one, Matrix.smul_mul, Matrix.one_mul, smul_smul,
+      mul_inv_cancel₀ hz₀, one_smul]
     exact hWA₀_unit x μ α k r'
   have hVA₁u_unit : ∀ x μ r' k α,
       VA₁u unit x x μ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0 := by
     intro x μ r' k α
     have h1 : VA₁u unit x x μ = z₁⁻¹ • (VA₁ unit x x μ * kronId (X₁ unit).val (D₁ x)) := by
       simp [VA₁u, blockMultGaugeAnalysis, G₁u, Matrix.one_apply, virtualBondGaugeActionAnalysis]
-    have hkron : kronId (X₁ unit).val (D₁ x) = z₁ • 1 := by
-      rw [hX₁_u]; ext p q; obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
-      obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-      by_cases h1 : u₁ = v₁ <;> by_cases h2 : u₂ = v₂ <;> simp [kronId, h1, h2]
-    rw [h1, hkron, Matrix.mul_smul, Matrix.mul_one, smul_smul, inv_mul_cancel₀ hz₁, one_smul]
+    rw [h1, hX₁_u, kronId_smul_one, Matrix.mul_smul, Matrix.mul_one, smul_smul,
+      inv_mul_cancel₀ hz₁, one_smul]
     exact hVA₁_unit x μ r' k α
   have hWA₁u_unit : ∀ x μ α k r',
       WA₁u unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0 := by
     intro x μ α k r'
     have h1 : WA₁u unit x x μ = z₁ • (kronId (X₁ unit)⁻¹.val (D₁ x) * WA₁ unit x x μ) := by
       simp [WA₁u, blockMultGaugeSynthesis, G₁u, Matrix.one_apply, virtualBondGaugeActionSynthesis]
-    have hkron : kronId (X₁ unit)⁻¹.val (D₁ x) = z₁⁻¹ • 1 := by
-      rw [hX₁i_u]; ext p q; obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
-      obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-      by_cases h1 : u₁ = v₁ <;> by_cases h2 : u₂ = v₂ <;> simp [kronId, h1, h2]
-    rw [h1, hkron, Matrix.smul_mul, Matrix.one_mul, smul_smul, mul_inv_cancel₀ hz₁, one_smul]
+    rw [h1, hX₁i_u, kronId_smul_one, Matrix.smul_mul, Matrix.one_mul, smul_smul,
+      mul_inv_cancel₀ hz₁, one_smul]
     exact hWA₁_unit x μ α k r'
   have hEq'' : ActionLMatrixGaugeEquiv
       (orthonormalizeFusionWF hd₀ hDim₀
