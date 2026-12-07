@@ -7,7 +7,7 @@
 \input{./command}
 \title{Matrix Product Operator Symmetric States:\newline Formalized Layers and Remaining Scope}
 \author{}
-\date{2026-12-07}
+\date{2026-12-08}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -1124,6 +1124,81 @@ invariance.\footnote{
     \leanid{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_yangLeeLSymbols},
     and \leanid{MPSTensor.MPOSymmetry.exists_offHaar_rigid_multiBlockLSymbol_of_isFusionRing},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockOffHaarYangLeeRigidity}.}
+This remaining nonvanishing global-dimension hypothesis ($\lambda_t(L)\ne 0$)
+is now completely eliminated across the entire coupled-pentagon locus
+$\mathcal P(F,M)$ of every fusion ring $(N,e,\overline{\cdot})$ with identity
+unit-channel action $M_{e,x}^y=\delta_{x,y}$ and arbitrary fusion $F$-symbols
+$F$ (without unitarity, normalization, or pentagon assumptions): evaluating the
+coupled pentagon at $(e,e,a)$, $(a,e,e)$, and $(a,\bar a,a)$ yields nonzero
+unit-channel scalars $\lambda_x$ and zigzag constants $\gamma_a\in\mathbb C^\times$
+($\gamma_e=1$) such that the pivotal matrices
+$G_{a,x,y}=(\lambda_y/\lambda_x)C_{a,y,x}{(C_{\bar a,x,y}^{-1})}^{\mathsf T}$
+satisfy $\widetilde U_{a,x,t}(L)=\gamma_a^{-1}G_{a,x,t}$,
+$\sum_x\tr(G_{a,x,t})=\gamma_{\bar a}^{-1}$, and the $t$-independent formula
+$\lambda_t(L)=\sum_a \gamma_a^{-1}\gamma_{\bar a}^{-1}$. Lifting $L$ to the
+full multi-block weak-Hopf algebra
+$\mathcal H=\prod_a\mathrm{End}(\bigoplus_{x,y}\mathbb C^{M_{a,x}^y})$ with
+multiplicative coassociative coproduct $\Delta_{\mathcal H}$ and antipode $S$
+(satisfying $S^2(X)=gXg^{-1}$, the left and right weak-Hopf antipode axioms,
+and the coalgebra anti-homomorphism identity
+$\Delta_{\mathcal H}\circ S=\tau\circ(S\otimes S)\circ\Delta_{\mathcal H}$)
+produces a bijective Fourier transform sending the left cointegral to the
+modular group-like blocks $A_{a,x,y}=\gamma_{\bar a}\gamma_a^{-1}G_{a,x,y}^2$.
+Chaining the coupled pentagon three times produces the triple-$F$ double-dual
+intertwiner $\Phi_{a,b}^c$ intertwining $\bigoplus_c G_{c,w,x}\otimes\Phi_{a,b}^c$
+with $\bigoplus_z(G_{a,z,x}\otimes G_{b,w,z})$, whose square compares with
+$\Delta_{\mathcal H}(A)$ to give
+${(\Phi_{a,b}^c)}^2=(\theta_a\theta_b/\theta_c)I$
+($\theta_a=\gamma_a\gamma_{\bar a}^{-1}$). Rescaling by conjugate-inverse square
+roots $\beta_a$ yields an involution $\widehat\Phi_{a,b}^c$ with integer
+trace $\widetilde N_{ab}^c\in\mathbb Z$ obeying
+$\widetilde N_{ab}^c=\widetilde N_{\bar a c}^b$ (via cyclic trace invariance
+and Schur-lemma block diagonalization of the antipode intertwiner); the
+resulting character equation $\sum_c\widetilde N_{ab}^c d_c=d_a d_b$ for
+$d_a=\beta_a\gamma_{\bar a}^{-1}$ ($d_e=1$, $d_{\bar a}=d_a$) forces
+$d_a\in\mathbb R$ by a Rayleigh quotient, proving the finite-dimensional matrix
+realization of Etingof--Nikshych--Ostrik Theorem~2.3:
+$\lambda_t(L)=\sum_a d_a^2\in\mathbb R_{\ge 1}$ for every $t$. Consequently
+$\mathcal P_{\lambda\ne 0}(F,M)=\mathcal P(F,M)$, upgrading multi-block
+first-order rigidity, local Ocneanu rigidity, full $\mathrm{GL}$-orbit
+clopenness, and varying-bond fixed-$F$ multi-block phase invariance to
+unconditional theorems across the entire coupled-pentagon locus of every fusion
+ring.\footnote{
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData},
+    \leanid{MPSTensor.MPOSymmetry.exists_multiBlockWeakHopfData},
+    and \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.canonicalMultiBlockGlobalDim_eq_sum_gamma},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockZigzag};
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfAlg},
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_mul},
+    and \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprodCoeff_coassoc},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockWeakHopfCoproduct};
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode},
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_sq},
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_right_axiom},
+    and \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_left_axiom},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockWeakHopfAntipode};
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_antipode},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockCoalgebraAntipode};
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.modularGroupLike_coprod},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockModularGroupLike};
+    \leanid{MPSTensor.MPOSymmetry.doubleDualPhi},
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pivotal_coprod_eq},
+    and \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.doubleDualPhi_sq},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockDoubleDual};
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_intertwiner_comm},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockAntipodeIntertwiner};
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.trace_doubleDualPhi_dual_inv},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockDoubleDualDuality};
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.exists_real_signed_fusion_dims},
+    \leanid{MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_eq_of_isFusionRing},
+    \leanid{MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_real_ge_one},
+    and \leanid{MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_isFusionRing},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockGlobalDimPos};
+    \leanid{MPSTensor.MPOSymmetry.multiBlockNonzeroDimCoupledPentagonLocus_eq_coupledPentagonLocus_of_isFusionRing},
+    \leanid{MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_coupledPentagonLocus_of_isFusionRing},
+    \leanid{MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_isFusionRing},
+    and \leanid{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockUnconditionalRigidity}.}
 
 Using the physically weighted joint mixed weak-Hopf parent path, this
 bidirectional fixed-$F$ multi-block phase classification extends to arbitrary
@@ -1162,9 +1237,10 @@ the equal-bond theorem.\footnote{
     and \leanid{MPSTensor.MPOSymmetry.repS3Regular_isSamePhase_iff_actionLMatrixPermGaugeEquiv},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockUnequalBondPhaseClassification}.}
 The unrestricted source-faithful symmetric path for non-scalar physical Gram
-matrices, degenerate coupled-pentagon solutions where a canonical block global
-dimension vanishes ($\lambda_t(L)=0$), and beyond-MPS gapped Hamiltonian
-necessity (dropping pointwise bounded-bond exact-MPS ground lines) remain open.
+matrices and beyond-MPS gapped Hamiltonian necessity (dropping pointwise
+bounded-bond exact-MPS ground lines) remain open; the vanishing canonical
+block global dimension obligation ($\lambda_t(L)=0$) is now completely closed
+by the finite-dimensional ENO Theorem~2.3 positivity proof above.
 
 For the block-injective construction for degenerate ground spaces
 (lines 1695 onwards), the exact action and fusion of the common operators,
@@ -1232,7 +1308,12 @@ non-Haar boundary witness, and the off-Haar canonical matrix cointegral theory
 (automatic multi-block Frobenius reciprocity, continuous $\mathrm{GL}$-covariant
 canonical matrix cointegral, nonzero-global-dimension local Ocneanu rigidity,
 full orbit clopenness, varying-bond phase invariance upgrade, and Yang--Lee
-Fibonacci rigidity and phase invariance), together with bidirectional fixed-$F$
+Fibonacci rigidity and phase invariance), and the multi-block weak-Hopf global
+dimension positivity theorem ($\lambda_t(L)=\sum_a d_a^2\in\mathbb R_{\ge 1}$,
+closing the $\lambda_t(L)=0$ obligation and upgrading multi-block local Ocneanu
+rigidity, full $\mathrm{GL}$-orbit clopenness, and varying-bond fixed-$F$ phase
+invariance unconditionally across the entire coupled-pentagon locus of every
+fusion ring), together with bidirectional fixed-$F$
 classification for arbitrary fusion rings with $m_a>0$ and scoped
 block-injective phase classification provide the formalized core of
 Sections~2--5. Keep the already proved scalar group and fusion-ring results as
@@ -1242,8 +1323,6 @@ The remaining open obligations concern non-scalar physical Gram obstructions to
 mixed-path adjoint closure and weak-Hopf realization
 (\path{docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex},
 \path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}),
-degenerate coupled-pentagon solutions with vanishing canonical block global
-dimension ($\lambda_t(L)=0$),
 beyond-MPS gapped Hamiltonian necessity without pointwise bounded-bond exact-MPS
 ground lines, and remaining exact examples and completeness claims in Section~6. Each retains its own source
 hypotheses and correction notes.

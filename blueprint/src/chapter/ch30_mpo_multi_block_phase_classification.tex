@@ -13,7 +13,11 @@ multi-block ground-state path starting from a single Haar-cointegral,
 unitarizable, or unitary endpoint, and
 Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim} upgrades this
 necessity off the Haar locus to any fusion-ring endpoint with nonvanishing
-canonical block global dimensions $\lambda_t\ne 0$.
+canonical block global dimensions $\lambda_t\ne 0$, and
+Corollary~\ref{cor:mpo_mb_pointwise_phase_invariance_unconditional} combines
+this with global dimension positivity
+(Theorem~\ref{thm:mpo_cap_multi_block_global_dim_pos}) to remove the
+$\lambda_t\ne 0$ endpoint assumption completely on every fusion ring.
 Theorem~\ref{thm:mpo_mb_unconditional_phase_classification} combines isometric
 multi-block endpoint embeddings, a three-stage canonical parent path on the
 joint mixed physical space (avoiding polar support compression), and unitary
@@ -363,6 +367,40 @@ and unconditional varying-bond phase invariance.
     Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2), transfers
     $\lambda_t\ne 0$ from $L(W^F,V^{A_0},W^{A_0})$ to $L(0)$ via~(1), and
     applies~(2).
+\end{proof}
+
+\begin{corollary}[Unconditional multi-block varying-bond phase invariance for every fusion ring]
+    \label{cor:mpo_mb_pointwise_phase_invariance_unconditional}
+    \lean{MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path_of_isFusionRing,
+        MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing}
+    \leanok
+    \uses{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim,thm:mpo_cap_multi_block_global_dim_pos}
+    Let $(N,e,\overline{\cdot})$ be an arbitrary fusion ring and let $F$ be
+    arbitrary fusion $F$-symbols.
+    \begin{enumerate}
+        \item (\emph{Unconditional varying-multiplicity path invariance}) Along
+              any family $L(\gamma)\in\mathcal P(F,M(\gamma))$ ($\gamma\in[0,1]$)
+              satisfying the permuted regauged-subsequence convergence property
+              of Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(3) with
+              $M(0)_{e,x}^y=\delta_{x,y}$, one has $L(1)\sim_{S_s,\GL}L(0)$.
+        \item (\emph{Unconditional varying-bond fixed-$F$ phase invariance})
+              Under the hypotheses of
+              Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance} for a fusing
+              MPO family with fusion ring $(N,e,\overline{\cdot})$ and
+              $M_{0,e,x}^y=\delta_{x,y}$, one has
+              $L(W^F,V^{A_0},W^{A_0})\sim_{S_s,\GL}L(W^F,V^{A_1},W^{A_1})$---with
+              no unitarity, unitarizability, Haar-cointegral, or
+              nonzero-global-dimension assumption on either endpoint~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+    \end{enumerate}
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim,thm:mpo_cap_multi_block_global_dim_pos,thm:mpo_cap_multi_block_realization}
+    Theorem~\ref{thm:mpo_cap_multi_block_global_dim_pos}(1) automatically
+    supplies $\lambda_t\ne 0$ for all $t\in\Fin{s}$ at the $\gamma=0$ endpoint
+    (using Theorem~\ref{thm:mpo_cap_multi_block_realization}(3) to place
+    $L(W^F,V^{A_0},W^{A_0})\in\mathcal P(F,M_0)$ in claim~(2)), reducing both
+    claims to Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim}(2)--(3).
 \end{proof}
 
 \subsection{Multi-block endpoint embeddings and three-stage canonical parent path}

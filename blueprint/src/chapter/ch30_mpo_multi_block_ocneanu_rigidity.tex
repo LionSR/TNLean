@@ -36,6 +36,16 @@ continuous $\GL$-covariant canonical matrix cointegral
 Ocneanu rigidity, full orbit clopenness, and path gauge invariance whenever all
 canonical block global dimensions are nonzero
 (Theorem~\ref{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}).
+Subsection~\ref{subsec:mpo_cap_multi_block_global_dim_pos} finally constructs
+the multi-block weak-Hopf algebra, antipode, modular group-like element, and
+triple-$F$ double-dual intertwiner $\Phi_{a,b}^c$ to prove positivity of the
+canonical global dimension $\lambda_t(L)=\sum_a d_a^2\in\R_{\ge 1}$ (a
+finite-dimensional matrix realization of Etingof--Nikshych--Ostrik's global
+dimension positivity theorem), collapsing $\mathcal P_{\lambda\ne 0}(F,M)=\mathcal P(F,M)$
+and establishing unconditional multi-block local Ocneanu rigidity, full
+$\GL$-orbit clopenness, and path gauge invariance across the entire coupled
+pentagon locus of every fusion ring
+(Theorem~\ref{thm:mpo_cap_multi_block_global_dim_pos}).
 
 \subsection{Multi-block coupled pentagon, Haar cointegral, and local rigidity}
 \label{subsec:mpo_cap_multi_block_haar_rigidity}
@@ -1314,4 +1324,519 @@ homotopy and full orbit clopenness inside the coupled-pentagon locus.
     Claim~(4) runs the connectedness argument on $[0,1]$ using~(1) for openness
     and~(2) for sequential closedness of
     $\{t\in[0,1]\mid \gamma(t)\sim_{\GL}\gamma(0)\}$.
+\end{proof}
+
+\subsection{Global dimension positivity and unconditional multi-block Ocneanu rigidity}
+\label{subsec:mpo_cap_multi_block_global_dim_pos}
+
+This subsection eliminates the nonvanishing global-dimension assumption
+$\lambda_t(L)\ne 0$ across the entire coupled pentagon locus $\mathcal P(F,M)$
+of every fusion ring with identity unit-channel action $M_{e,x}^y=\delta_{x,y}$,
+with no unitarity, normalization, or pentagon assumption on the fusion
+$F$-symbols $F$. Constructing the multi-block weak-Hopf algebra $\mathcal H$,
+its antipode $S$, its modular group-like element $A$, and the triple-$F$
+double-dual intertwiner $\Phi_{a,b}^c$ yields real signed fusion dimensions
+$d_a\in\R$ with $d_e=1$, $d_{\bar a}=d_a$, and $\lambda_t(L)=\sum_a d_a^2\ge 1$
+for every block $t\in\Fin{s}$, proving unconditional multi-block local Ocneanu
+rigidity and full $\GL$-orbit clopenness
+(Theorem~\ref{thm:mpo_cap_multi_block_global_dim_pos}).
+
+\begin{definition}[Multi-block weak-Hopf algebra, coproduct, and antipode data]
+    \label{def:mpo_cap_multi_block_weak_hopf}
+    \lean{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.mem_locus,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pairCDual,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pairCDualInv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pairBDual,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pivotalMat,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pivotalMatInv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfIdx,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfAlg,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfPairAlg,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfBasisIdx,
+        MPSTensor.MPOSymmetry.mbWeakHopfUnit,
+        MPSTensor.MPOSymmetry.mbWeakHopfDual,
+        MPSTensor.MPOSymmetry.mbWeakHopfKron,
+        MPSTensor.MPOSymmetry.mbWeakHopfBlockProj,
+        MPSTensor.MPOSymmetry.mbWeakHopfSrcProj,
+        MPSTensor.MPOSymmetry.mbWeakHopfTgtProj,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprodCoeff,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.counitLeftCoeff,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.counitRightCoeff,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.counitLeft,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.counitRight,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pivotalElem,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pivotalElemInv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipodeInv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipodeSwapCoprod}
+    \leanok
+    \uses{def:mpo_cap_multi_block_canonical_cointegral,def:mpo_cap_multi_block_coupled_pentagon,def:mposym_fusion_ring}
+    Let $(N,e,\overline{\cdot})$ be a fusion ring with $M_{e,x}^y=\delta_{x,y}$,
+    $t_0\in\Fin{s}$, $F$ arbitrary fusion $F$-symbols, and $L\in\mathcal P(F,M)$
+    with two-sided inverse $K$.
+    \begin{enumerate}
+        \item Define the \emph{multi-block weak-Hopf algebra}
+              \begin{align}
+                  \mathcal H
+                   & = \prod_{a\in\Fin{r}}
+                  \End\Bigl(\bigoplus_{x,y\in\Fin{s}}\C^{M_{a,x}^y}\Bigr),
+                  \label{eq:mpo_cap_mb_wh_alg}
+              \end{align}
+              with matrix-unit basis $\{E_p\}$, block projections $P_{x\to y}$
+              selecting $(x,y)$-transition blocks, source projections
+              $P_x^{\mathrm s}=\sum_y P_{x\to y}$, target projections
+              $P_y^{\mathrm t}=\sum_x P_{x\to y}$, and two-leg Kronecker pairing
+              $U\otimes V\in\mathcal H^{\otimes 2}$.
+        \item Given unit-channel scalars $\lambda_x\in\C^\times$
+              ($L^{e,e}_{xx}=\lambda_x I_1$), $c_{\mathrm L}(a),c_{\mathrm R}(a)\in\C^\times$
+              with $L^{e,a}_{xy}=\lambda_y c_{\mathrm L}(a)I$ and
+              $L^{a,e}_{xy}=\lambda_x c_{\mathrm R}(a)I$, inverse pairing blocks
+              $C_{a,x,y}^{-1}$ and $B_{a,x,y}^{-1}$, and zigzag constants
+              $\gamma_a\in\C^\times$ ($\gamma_e=1$) satisfying
+              $C_{a,y,x}(B_{\bar a,x,y})^{\mathsf T}=\lambda_x\lambda_y^{-1}\gamma_a I$,
+              define the \emph{pivotal matrices}
+              \begin{align}
+                  G_{a,x,y}
+                   & = \frac{\lambda_y}{\lambda_x}\,
+                  C_{a,y,x}\bigl((C_{\bar a,x,y})^{-1}\bigr)^{\mathsf T}
+                  \in \GL_{M_{a,x}^y}(\C),
+                  \label{eq:mpo_cap_mb_pivotal_mat}
+              \end{align}
+              with inverse $G_{a,x,y}^{-1}=\frac{\lambda_x}{\lambda_y}(C_{\bar a,x,y})^{\mathsf T}C_{a,y,x}^{-1}$,
+              and assemble the block-diagonal pivotal element $g\in\mathcal H$
+              with $(a;x,y)$-block $G_{a,x,y}$.
+        \item Define the \emph{weak-Hopf coproduct}
+              $\Delta_{\mathcal H}:\mathcal H\to\mathcal H^{\otimes 2}$ by
+              \begin{align}
+                  \Delta_{\mathcal H}(X)_{a,b;((z_1,y_1,i_1),(x_1,w_1,j_1)),((z_2,y_2,i_2),(x_2,w_2,j_2))}
+                   & = \delta_{z_1,w_1}\delta_{z_2,w_2}
+                  \sum_{c,\mu,l_1,l_2}
+                  L^{ab}_{x_1 y_1}((z_1,i_1,j_1),(c,l_1,\mu))
+                  \notag                                             \\
+                   & \qquad\cdot X_{c;(x_1,y_1,l_1),(x_2,y_2,l_2)}\,
+                  K^{ab}_{x_2 y_2}((c,l_2,\mu),(z_2,i_2,j_2)),
+                  \label{eq:mpo_cap_mb_wh_coprod}
+              \end{align}
+              with matrix-unit coefficients $c^X_{p,q}$ so that
+              $\Delta_{\mathcal H}(X)=\sum_{p,q}c^X_{p,q}\,E_p\otimes E_q$, left
+              and right counits $\varepsilon_{\mathrm L},\varepsilon_{\mathrm R}:\mathcal H\to\mathcal H$,
+              and the \emph{antipode} $S:\mathcal H\to\mathcal H$ by
+              \begin{align}
+                  S(X)_{a;(x_1,y_1,i_1),(x_2,y_2,i_2)}
+                   & = \frac{\lambda_{y_1}}{\lambda_{y_2}}
+                  \Bigl(C_{a,y_1,x_1}\,(X_{\bar a;(y_2,x_2),(y_1,x_1)})^{\mathsf T}\,
+                  C_{a,y_2,x_2}^{-1}\Bigr)_{i_1,i_2}.
+                  \label{eq:mpo_cap_mb_wh_antipode}
+              \end{align}
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Multi-block zigzag constants, weak-Hopf axioms, and coalgebra anti-homomorphism]
+    \label{lem:mpo_cap_multi_block_weak_hopf_antipode}
+    \lean{MPSTensor.MPOSymmetry.exists_multiBlockMult_pos_of_isFusionRing,
+        MPSTensor.MPOSymmetry.exists_multiBlockUnitScalars,
+        MPSTensor.MPOSymmetry.exists_multiBlockZigzag_gamma,
+        MPSTensor.MPOSymmetry.exists_multiBlockWeakHopfData,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pairCDual_mul_inv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pairCDualInv_mul,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pairBDual_eq_smul_Ci_transpose,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pairB_eq_smul_pairCDualInv_transpose,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pivotalMat_mul_inv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pivotalMatInv_mul,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.canonicalMultiBlockCointegralWeight_eq_pivotalMat,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.sum_trace_pivotalMat,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.canonicalMultiBlockGlobalDim_eq_sum_gamma,
+        MPSTensor.MPOSymmetry.mbWeakHopfUnit_apply,
+        MPSTensor.MPOSymmetry.mbWeakHopfKron_mul,
+        MPSTensor.MPOSymmetry.mbWeakHopfAlg_eq_sum_unit,
+        MPSTensor.MPOSymmetry.sum_mbWeakHopfSrcProj,
+        MPSTensor.MPOSymmetry.sum_mbWeakHopfTgtProj,
+        MPSTensor.MPOSymmetry.mbWeakHopfSrcProj_mul_self,
+        MPSTensor.MPOSymmetry.mbWeakHopfTgtProj_mul_self,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_eq_sum_kron,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_add,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_smul,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprodCoeff_eq_sum,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_mul,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_one,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprodCoeff_coassoc,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_counit_left,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_counit_right,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_zero,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_add,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_smul,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_sum,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_one,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_mul,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pivotalElem_mul_inv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pivotalElemInv_mul,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_sq,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pivotalMat_dual_conj,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pivotalMatInv_dual_conj,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_pivotalElem,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_pivotalElemInv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipodeInv_antipode,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_antipodeInv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_blockProj,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_srcProj,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_tgtProj,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_right_axiom,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_left_axiom,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_zero,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_smul_apply,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_sum,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_srcProj,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_tgtProj,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_counitLeft,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_counitRight,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_antipode}
+    \leanok
+    \uses{def:mpo_cap_multi_block_weak_hopf,thm:mpo_cap_multi_block_frobenius_reciprocity,thm:mpo_cap_multi_block_canonical_cointegral}
+    Let $(N,e,\overline{\cdot})$ be a fusion ring with $M_{e,x}^y=\delta_{x,y}$,
+    $t_0\in\Fin{s}$, $F$ arbitrary fusion $F$-symbols, and $L\in\mathcal P(F,M)$.
+    \begin{enumerate}
+        \item (\emph{Unit scalars, zigzag constants, and block-independent
+                  global dimension}) For every $a\in\Fin{r}$ and $t\in\Fin{s}$
+              there exists $z\in\Fin{s}$ with $M_{a,z}^t>0$. The coupled
+              pentagon at $(e,e,a)$, $(a,e,e)$, and $(a,\bar a,a)$ produces
+              weak-Hopf data as in Definition~\ref{def:mpo_cap_multi_block_weak_hopf}
+              with $\widetilde U_{a,x,t}(L)=\gamma_a^{-1}G_{a,x,t}$,
+              $\sum_x\tr(G_{a,x,t})=\gamma_{\bar a}^{-1}$, and the
+              $t$-independent formula
+              \begin{align}
+                  \lambda_t(L)
+                   & = \sum_{a\in\Fin{r}} \gamma_a^{-1}\gamma_{\bar a}^{-1}.
+                  \label{eq:mpo_cap_mb_global_dim_gamma}
+              \end{align}
+        \item (\emph{Weak-Hopf algebra and antipode axioms}) The coproduct
+              $\Delta_{\mathcal H}$ is multiplicative, coassociative, and
+              counital with $\Delta_{\mathcal H}(\mathbf 1)=\sum_z P_z^{\mathrm s}\otimes P_z^{\mathrm t}$.
+              The antipode $S$ is an invertible algebra anti-homomorphism
+              satisfying $S^2(X)=g X g^{-1}$, $S(g)=g^{-1}$,
+              $S(P_x^{\mathrm s})=P_x^{\mathrm t}$,
+              $S(P_x^{\mathrm t})=P_x^{\mathrm s}$, and the left and right
+              weak-Hopf antipode axioms
+              $\sum_{p,q}c^X_{p,q}S(E_p)E_q=\varepsilon_{\mathrm R}(X)$ and
+              $\sum_{p,q}c^X_{p,q}E_p S(E_q)=\varepsilon_{\mathrm L}(X)$.
+        \item (\emph{Coalgebra anti-homomorphism}) For every $X\in\mathcal H$,
+              \begin{align}
+                  \Delta_{\mathcal H}(S(X))
+                   & = \sum_{p,q} c^X_{p,q}\, S(E_q)\otimes S(E_p).
+                  \label{eq:mpo_cap_mb_coprod_antipode}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_cap_multi_block_frobenius_reciprocity,thm:mpo_cap_multi_block_canonical_cointegral,lem:mpo_cap_multi_block_coprod_props}
+    For~(1), the NIM-rep law (\ref{eq:mpo_cap_mb_nim_law}) at $(a,\bar a;t,t)$
+    gives $\sum_z M_{a,z}^t M_{\bar a,t}^z\ge M_{e,t}^t N^e_{a\bar a}=1$,
+    providing an active transition $M_{a,z}^t>0$. Evaluating the coupled
+    pentagon (\ref{eq:mpo_cap_mb_coupled_pentagon}) at $(e,e,a)$ and $(a,e,e)$
+    gives $L^{e,a}_{xy}=\lambda_y c_{\mathrm L}(a)I$ and
+    $L^{a,e}_{xy}=\lambda_x c_{\mathrm R}(a)I$ with $\lambda_x=L^{e,e}_{xx}\ne 0$.
+    Evaluating (\ref{eq:mpo_cap_mb_coupled_pentagon}) at $(a,\bar a,a)$ on
+    $v=e,f=e$ gives $C_{a,y,x}(B_{\bar a,x,y})^{\mathsf T}=\lambda_x\lambda_y^{-1}\gamma_a I$
+    with $\gamma_a=(F^{a,\bar a,a}_a)_{(e,\mu_a,0),(e,\mu_{\bar a},0)}\,c_{\mathrm R}(a)c_{\mathrm L}(a)^{-1}\ne 0$
+    independent of $(x,y)$ and $\gamma_e=1$. Substituting
+    $B_{\bar a,x,y}=\lambda_x\lambda_y^{-1}\gamma_a(C_{a,y,x}^{-1})^{\mathsf T}$
+    into $\widetilde U_{a,x,t}(L)=((B_{\bar a,x,t}C_{\bar a,x,t})^{\mathsf T})^{-1}$
+    yields $\widetilde U_{a,x,t}(L)=\gamma_a^{-1}G_{a,x,t}$; comparing the
+    diagonal of $P_{\mathrm R}^{\widetilde U(L)}(\widetilde\Delta_{L,K}(\Lambda))=\mathbf 1$
+    yields $\sum_x\tr(G_{a,x,t})=\gamma_{\bar a}^{-1}$, and summing over $a$
+    gives (\ref{eq:mpo_cap_mb_global_dim_gamma}).
+
+    For~(2), multiplicativity and coassociativity of $\Delta_{\mathcal H}$
+    follow from $K^{ab}_{xy}L^{ab}_{xy}=\Id$ and the coupled pentagon
+    (\ref{eq:mpo_cap_mb_coupled_pentagon}), while unit-channel evaluation gives
+    $\varepsilon_{\mathrm L}$ and $\varepsilon_{\mathrm R}$. Factoring $S$ via
+    blockwise matrix conjugation by $\lambda_y C_{a,y,x}$ and transpose gives
+    anti-multiplicativity, $S^2(X)=g X g^{-1}$, and $S(g)=g^{-1}$. Contracting
+    $L^{ab}_{xy}$ and $K^{ab}_{xy}$ with $C_{a,y,x}$ on the left and right
+    using the zigzag relation gives the two weak-Hopf antipode axioms.
+    For~(3), convolution associativity on $\operatorname{Hom}(\mathcal H,\mathcal H^{\otimes 2})$
+    between $\Delta_{\mathcal H}\circ S$, $\Delta_{\mathcal H}$, and the
+    swapped map $\tau\circ(S\otimes S)\circ\Delta_{\mathcal H}$ collapses both
+    sides to the same projection onto $\Delta_{\mathcal H}(\mathbf 1)$ via the
+    left and right counit formulas on $P_x^{\mathrm s}$ and $P_x^{\mathrm t}$,
+    establishing (\ref{eq:mpo_cap_mb_coprod_antipode}).
+\end{proof}
+
+\begin{lemma}[Dual convolution, two-sided integral, and modular group-like element]
+    \label{lem:mpo_cap_multi_block_modular_grouplike}
+    \lean{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.dualConv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.dualConv_assoc,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.dualConv_comp_antipode,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.rightCoint,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.leftCoint,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.leftCoint_eq_trace_pivotalMatInv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.dualConv_rightCoint,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.leftCoint_dualConv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.weakHopfIntegral,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_weakHopfIntegral,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.leftCoint_weakHopfIntegral,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.thetaR,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.thetaRInv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.thetaR_thetaRInv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.thetaR_dualConv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.modularBlock,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.thetaR_leftCoint,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.dualConv_leftCoint,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_modularBlock,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.modularGroupLike_coprod}
+    \leanok
+    \uses{def:mpo_cap_multi_block_weak_hopf,lem:mpo_cap_multi_block_weak_hopf_antipode}
+    Under the hypotheses of Lemma~\ref{lem:mpo_cap_multi_block_weak_hopf_antipode},
+    equip $\mathcal H^*$ with the convolution product
+    $(f*g)(X)=\sum_{p,q}c^X_{p,q}f(E_p)g(E_q)$, define the right and left
+    cointegrals $\rho_{u,t}(X)=\sum_c\tr(\widetilde U_{c,u,t}(L)\,X_{c;(u,t),(u,t)})$
+    and $\lambda_{u,t}(X)=\rho_{u,t}(S(X))$, define the unit-channel two-sided
+    integral $(\Lambda_e)_{a;(x_1,y_1),(x_2,y_2)}=\delta_{a,e}\delta_{x_1,y_1}\delta_{x_2,y_2}\lambda_{x_1}\lambda_{x_2}^{-1}$,
+    and define the modular blocks
+    \begin{align}
+        A_{a,x,y}
+         & = \gamma_{\bar a}\gamma_a^{-1}\,G_{a,x,y}^2
+        \in \GL_{M_{a,x}^y}(\C).
+        \label{eq:mpo_cap_mb_modular_block}
+    \end{align}
+    \begin{enumerate}
+        \item (\emph{Cointegral identities and Fourier bijection}) The dual
+              convolution is associative, satisfies
+              $(f*g)\circ S=(g\circ S)*(f\circ S)$, and obeys
+              $f*\rho_{u,t}=\sum_z f(P_{t\to z})\,\rho_{u,z}$ and
+              $\lambda_{u,z}*g=\sum_x g(P_{x\to u})\,\lambda_{x,z}$. The
+              Fourier map $\theta_{\mathrm R}:\mathcal H^*\to\mathcal H$
+              defined by $\theta_{\mathrm R}(f)=\sum_{p,q}c^{\Lambda_e}_{p,q}f(E_q)E_p$
+              is bijective, intertwines convolution via
+              $\theta_{\mathrm R}(f*g)=\sum_{p,q}c^{\theta_{\mathrm R}(g)}_{p,q}f(E_q)E_p$,
+              and evaluates on cointegrals as
+              $\theta_{\mathrm R}(\rho_{u,t})=P_{t\to u}$ and
+              $\theta_{\mathrm R}(\lambda_{t,u})=A_{\bullet,u,t}$ (supported on
+              the $(u,t)$-transition blocks).
+        \item (\emph{Modular group-like coproduct law}) For all
+              $a,b\in\Fin{r}$ and $w,x\in\Fin{s}$,
+              \begin{align}
+                  L^{ab}_{wx}\Bigl(\bigoplus_{c,\mu} A_{c,w,x}\Bigr)K^{ab}_{wx}
+                   & = \bigoplus_z \bigl(A_{a,z,x}\otimes A_{b,w,z}\bigr).
+                  \label{eq:mpo_cap_mb_modular_grouplike}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_multi_block_weak_hopf_antipode,thm:mpo_cap_multi_block_canonical_cointegral}
+    Associativity of dual convolution follows from coassociativity of
+    $\Delta_{\mathcal H}$, and $(f*g)\circ S=(g\circ S)*(f\circ S)$ follows
+    directly from (\ref{eq:mpo_cap_mb_coprod_antipode}). Rewriting
+    (\ref{eq:mpo_cap_mb_canonical_cointegral}) in terms of $\rho_{u,t}$ gives
+    $f*\rho_{u,t}=\sum_z f(P_{t\to z})\rho_{u,z}$; composing with $S$ and using
+    $S(P_{t\to z})=P_{z\to t}$ gives the mirror left-cointegral law
+    $\lambda_{u,z}*g=\sum_x g(P_{x\to u})\lambda_{x,z}$, with explicit trace
+    representation $\lambda_{u,t}(X)=\sum_c\gamma_{\bar c}^{-1}\tr(G_{c,t,u}^{-1}X_{c;(t,u),(t,u)})$.
+
+    Evaluating $\Delta_{\mathcal H}(\Lambda_e)$ via the pairing blocks $C$ and
+    $B$ gives an explicit two-sided inverse $\theta_{\mathrm R}^{-1}$ and
+    yields $\theta_{\mathrm R}(\rho_{u,t})=P_{t\to u}$ and
+    $\theta_{\mathrm R}(\lambda_{t,u})=A_{\bullet,u,t}$. Applying
+    $\theta_{\mathrm R}$ to $(f*\lambda_{u,z})$ and comparing with
+    $\lambda_{u,z}*g$ using associativity of convolution produces
+    $f*\lambda_{t,u}=\sum_x f(A_{\bullet,u,x})\lambda_{t,x}$. Applying
+    $\theta_{\mathrm R}$ again to $(f*g)*\lambda_{t,u}=f*(g*\lambda_{t,u})$
+    forces $\Delta_{\mathcal H}(A_{\bullet,x,t})$ to split block-diagonally as
+    $\bigoplus_z(A_{a,z,x}\otimes A_{b,w,z})$, which unpacks to
+    (\ref{eq:mpo_cap_mb_modular_grouplike}).
+\end{proof}
+
+\begin{lemma}[Double-dual intertwiner, spectral involution, and duality trace identities]
+    \label{lem:mpo_cap_multi_block_double_dual_phi}
+    \lean{MPSTensor.MPOSymmetry.tripleDualCast,
+        MPSTensor.MPOSymmetry.cyclicFMat,
+        MPSTensor.MPOSymmetry.doubleDualPhi,
+        MPSTensor.MPOSymmetry.trace_doubleDualPhi_cyclic,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.seqPivotalMat,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.fusPivotalPhiMat,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.pivotal_coprod_eq,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.doubleDualPhi_sq,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.doubleDualPhiInv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.doubleDualPhi_mul_inv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.doubleDualPhiInv_mul,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.seqAntipodeConj,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.seqAntipodeConjInv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.seqAntipodeConj_mul_inv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.seqAntipodeConjInv_mul,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.fusPairC,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.fusPairCi,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.fusPairC_mul_inv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.fusPairCi_mul,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipodeZL,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipodeZR,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipodeIntertwiner,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_intertwiner_comm,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipodeIntertwinerInv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipodeIntertwiner_mul_inv,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipodeIntertwinerInv_mul,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.trace_doubleDualPhi_dual_inv}
+    \leanok
+    \uses{def:mpo_cap_multi_block_weak_hopf,lem:mpo_cap_multi_block_modular_grouplike}
+    Let $(N,e,\overline{\cdot})$ be a fusion ring with $M_{e,x}^y=\delta_{x,y}$,
+    $F$ arbitrary fusion $F$-symbols, and $L\in\mathcal P(F,M)$ with inverse $K$
+    and weak-Hopf data as in Definition~\ref{def:mpo_cap_multi_block_weak_hopf}.
+    Define the single cyclic $F$-matrix
+    $(T_{a,b,c})_{\eta,\mu}=(F^{a,b,\bar c}_e)_{(c,\eta,0),(\bar a,\mu,0)}$
+    and the triple-$F$ \emph{double-dual intertwiner}
+    \begin{align}
+        \Phi_{a,b}^c
+         & = T_{a,b,c}\,T_{b,\bar c,\bar a}\,T_{\bar c,a,\bar b}
+        \in M_{N^c_{ab}}(\C).
+        \label{eq:mpo_cap_mb_double_dual_phi}
+    \end{align}
+    \begin{enumerate}
+        \item (\emph{Pivotal coproduct intertwining}) For all $a,b\in\Fin{r}$
+              and $w,x\in\Fin{s}$,
+              \begin{align}
+                  L^{ab}_{wx}\Bigl(\bigoplus_c G_{c,w,x}\otimes\Phi_{a,b}^c\Bigr)K^{ab}_{wx}
+                   & = \bigoplus_z \bigl(G_{a,z,x}\otimes G_{b,w,z}\bigr).
+                  \label{eq:mpo_cap_mb_pivotal_coprod}
+              \end{align}
+        \item (\emph{Spectral involution}) With $\theta_a=\gamma_a\gamma_{\bar a}^{-1}$,
+              every $\Phi_{a,b}^c$ is invertible and satisfies
+              \begin{align}
+                  (\Phi_{a,b}^c)^2
+                   & = \frac{\theta_a\theta_b}{\theta_c}\,I_{N^c_{ab}}.
+                  \label{eq:mpo_cap_mb_phi_sq}
+              \end{align}
+        \item (\emph{Cyclic and duality trace identities}) For all $a,b,c\in\Fin{r}$,
+              \begin{align}
+                  \tr(\Phi_{a,b}^c)
+                   & = \tr(\Phi_{b,\bar c}^{\bar a}),                       &
+                  \tr(\Phi_{a,b}^c)
+                   & = \tr\bigl((\Phi_{\bar b,\bar a}^{\bar c})^{-1}\bigr).
+                  \label{eq:mpo_cap_mb_phi_traces}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_multi_block_weak_hopf_antipode,lem:mpo_cap_multi_block_modular_grouplike}
+    Evaluating the coupled pentagon (\ref{eq:mpo_cap_mb_coupled_pentagon}) at
+    $(a,b,\bar c;e)$ expresses $L^{b,\bar c}$ in terms of $L^{a,b}$ conjugated
+    by $C$ and $T_{a,b,c}$; chaining this cyclic step three times at
+    $(a,b,\bar c)$, $(b,\bar c,a)$, and $(\bar c,a,b)$ reproduces $L^{a,b}$
+    intertwining $G_{c,w,x}\otimes\Phi_{a,b}^c$ with
+    $G_{a,z,x}\otimes G_{b,w,z}$, proving (\ref{eq:mpo_cap_mb_pivotal_coprod}).
+
+    Squaring (\ref{eq:mpo_cap_mb_pivotal_coprod}) and comparing with the
+    modular group-like identity (\ref{eq:mpo_cap_mb_modular_grouplike}) at an
+    active block $(w,t_0)$ with $M_{c,w}^{t_0}>0$ (where $G_{c,w,t_0}^2\ne 0$ by
+    invertibility of $G_{c,w,t_0}$) cancels a nonzero entry of $G_{c,w,t_0}^2$
+    and yields (\ref{eq:mpo_cap_mb_phi_sq}), giving explicit inverse
+    $(\Phi_{a,b}^c)^{-1}=(\theta_c\theta_a^{-1}\theta_b^{-1})\Phi_{a,b}^c$.
+
+    The first identity of (\ref{eq:mpo_cap_mb_phi_traces}) is immediate from
+    trace cyclicity $\tr(T_1(T_2 T_3))=\tr(T_2(T_3 T_1))$. For the second,
+    evaluating the coalgebra anti-homomorphism (\ref{eq:mpo_cap_mb_coprod_antipode})
+    on arbitrary block-supported endomorphisms $Z$ shows that the invertible
+    antipode intertwiner $W$ built from $C$, $K^{ab}_{xy}$, and
+    $(K^{\bar b,\bar a}_{yx})^{\mathsf T}$ commutes with all multiplicity-space
+    endomorphisms on $M_{\bar c,y}^x$. By Schur's lemma, $W$ is block-diagonal
+    in $c\leftrightarrow\bar c$ and acts as $\Id_{M_{\bar c,y}^x}\otimes D_{a,b}^c$
+    for an invertible $D_{a,b}^c$. Conjugating (\ref{eq:mpo_cap_mb_pivotal_coprod})
+    by $W$ and cancelling a nonzero entry of $(G_{\bar c,y,x}^{-1})^{\mathsf T}$
+    (at an active $x$ with $M_{c,x}^{t_0}>0$) yields
+    $(D_{a,b}^c)^{-1}\Phi_{a,b}^c D_{a,b}^c=((\Phi_{\bar b,\bar a}^{\bar c})^{-1})^{\mathsf T}$,
+    whose trace gives the second identity of (\ref{eq:mpo_cap_mb_phi_traces}).
+\end{proof}
+
+\begin{theorem}[Positivity of multi-block canonical global dimension and unconditional Ocneanu rigidity]
+    \label{thm:mpo_cap_multi_block_global_dim_pos}
+    \lean{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.exists_real_signed_fusion_dims,
+        MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_eq_of_isFusionRing,
+        MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_real_ge_one,
+        MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_isFusionRing,
+        MPSTensor.MPOSymmetry.multiBlockNonzeroDimCoupledPentagonLocus_eq_coupledPentagonLocus_of_isFusionRing,
+        MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_isFusionRing,
+        MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing,
+        MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_coupledPentagonLocus_of_isFusionRing,
+        MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_isFusionRing,
+        MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_isFusionRing,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path_of_isFusionRing,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path_of_isFusionRing}
+    \leanok
+    \uses{def:mpo_cap_multi_block_nonzero_global_dim,def:mpo_cap_multi_block_coupled_pentagon,def:mposym_fusion_ring}
+    Let $(N,e,\overline{\cdot})$ be an arbitrary fusion ring, let $M$ be any
+    multiplicity table satisfying $M_{e,x}^y=\delta_{x,y}$, and let $F$ be
+    arbitrary fusion $F$-symbols (with no unitarity, normalization, or pentagon
+    assumption).
+    \begin{enumerate}
+        \item (\emph{Positivity and block-independence of canonical global
+                  dimension}) For every $L\in\mathcal P(F,M)$ and every
+              $t\in\Fin{s}$, there exist real numbers $d_a\in\R$ ($a\in\Fin{r}$)
+              with $d_e=1$ and $d_{\bar a}=d_a$ such that
+              \begin{align}
+                  \lambda_t(L)
+                   & = \sum_{a\in\Fin{r}} d_a^2 \in \R_{\ge 1}.
+                  \label{eq:mpo_cap_mb_global_dim_pos}
+              \end{align}
+              In particular, $\lambda_{t_1}(L)=\lambda_{t_2}(L)$ for all
+              $t_1,t_2\in\Fin{s}$, $\lambda_t(L)\ne 0$ automatically, and
+              \begin{align}
+                  \mathcal P_{\lambda\ne 0}(F,M)
+                   & = \mathcal P(F,M).
+                  \label{eq:mpo_cap_mb_nonzero_locus_eq_full}
+              \end{align}
+        \item (\emph{Unconditional multi-block Ocneanu rigidity and full
+                  $\GL$-orbit clopenness}) At every $L\in\mathcal P(F,M)$,
+              $\ker(dP_L)=\operatorname{im}(d\Phi_L)$, $L$ admits an open
+              neighbourhood $U\subseteq\mathcal L(N,M)$ with
+              $U\cap\mathcal P(F,M)\subseteq\GL\cdot L$, the full coupled
+              pentagon locus $\mathcal P(F,M)$ is locally rigid, and every
+              $\GL$-orbit is clopen in $\mathcal P(F,M)$.
+        \item (\emph{Unconditional path gauge invariance}) Along any path
+              $\gamma:[0,1]\to\mathcal P(F,M)$ satisfying regauged-subsequence
+              convergence (in particular, any continuous path),
+              $\gamma(1)\sim_{\GL}\gamma(0)$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_multi_block_weak_hopf_antipode,lem:mpo_cap_multi_block_double_dual_phi,lem:mpo_cap_multi_block_canonical_homotopy,thm:mpo_cap_multi_block_canonical_ocneanu_rigidity,lem:mpo_cap_pairing_inv_and_zigzag}
+    For~(1), fix $t\in\Fin{s}$ and apply
+    Lemma~\ref{lem:mpo_cap_multi_block_weak_hopf_antipode}(1) with $t_0=t$.
+    Choose square roots $\beta_a\in\C^\times$ of $\gamma_{\bar a}\gamma_a^{-1}$
+    such that $\beta_e=1$ and $\beta_{\bar a}=\beta_a^{-1}$ (taking $\beta_a=1$
+    when $\bar a=a$ and fixing one choice on each conjugate pair
+    $\{a,\bar a\}$). Define the rescaled double-dual intertwiner
+    $\widehat\Phi_{a,b}^c=\beta_a\beta_b\beta_c^{-1}\Phi_{a,b}^c$. By
+    (\ref{eq:mpo_cap_mb_phi_sq}), $(\widehat\Phi_{a,b}^c)^2=I_{N^c_{ab}}$, so
+    $Q=\frac{1}{2}(I+\widehat\Phi_{a,b}^c)$ is idempotent and its trace equals
+    the integer rank of its image; consequently
+    $\widetilde N^c_{ab}=\tr(\widehat\Phi_{a,b}^c)=2\tr(Q)-N^c_{ab}\in\Z$.
+    Combining (\ref{eq:mpo_cap_mb_phi_traces}) with $\beta_{\bar x}=\beta_x^{-1}$
+    yields $\widetilde N^c_{ab}=\widetilde N^{\bar a}_{b\bar c}=\widetilde N^{\bar c}_{\bar b\bar a}$,
+    hence the transpose symmetry $\widetilde N^c_{ab}=\widetilde N^b_{\bar a c}$.
+
+    Set $d_a=\beta_a\gamma_{\bar a}^{-1}\in\C$. Then $d_e=1$, $d_{\bar a}=d_a$,
+    and $d_a^2=\gamma_a^{-1}\gamma_{\bar a}^{-1}$. Taking traces in
+    (\ref{eq:mpo_cap_mb_pivotal_coprod}) at $x=t_0$, summing over
+    $w\in\Fin{s}$, applying $\sum_w\tr(G_{f,w,z})=\gamma_{\bar f}^{-1}$, and
+    multiplying by $\beta_a\beta_b$ gives the signed fusion character equation
+    \begin{align}
+        \sum_{c\in\Fin{r}} \widetilde N^c_{ab}\,d_c
+         & = d_a d_b.
+        \label{eq:mpo_cap_mb_signed_char}
+    \end{align}
+    Put $S=\sum_b |d_b|^2\ge |d_e|^2=1>0$. Evaluating
+    $\sum_{b,c}\overline{d_b}\,\widetilde N^c_{ab}\,d_c$ first over $c$ via
+    (\ref{eq:mpo_cap_mb_signed_char}) yields $d_a S$, while evaluating first
+    over $b$ using $\widetilde N^c_{ab}=\widetilde N^b_{\bar a c}\in\Z$ and
+    $d_{\bar a}=d_a$ yields $\overline{d_a}\,S$. Cancelling $S\ne 0$ gives
+    $d_a\in\R$, and substituting $d_a^2=\gamma_a^{-1}\gamma_{\bar a}^{-1}$ into
+    (\ref{eq:mpo_cap_mb_global_dim_gamma}) yields
+    (\ref{eq:mpo_cap_mb_global_dim_pos}) and
+    (\ref{eq:mpo_cap_mb_nonzero_locus_eq_full}). Claims~(2) and~(3) follow
+    immediately by combining (\ref{eq:mpo_cap_mb_nonzero_locus_eq_full}) with
+    Lemma~\ref{lem:mpo_cap_multi_block_canonical_homotopy}(3) and
+    Theorem~\ref{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}.
 \end{proof}
