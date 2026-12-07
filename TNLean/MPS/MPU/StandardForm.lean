@@ -16,6 +16,10 @@ import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremHalfFactors
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremLetters
+import TNLean.MPS.MPU.StandardForm.RawBlockedReducedCFII
+import TNLean.MPS.MPU.StandardForm.RawBlockedSourceFactorTransport
+import TNLean.MPS.MPU.StandardForm.RawBlockedStandardFormTransport
+import TNLean.MPS.MPU.StandardForm.RawBlockedUnweightedObstruction
 import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
 import TNLean.MPS.MPU.StandardForm.SimpleCanonicalRepresentative
 import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
@@ -28,6 +32,7 @@ import TNLean.MPS.MPU.StandardForm.StandardFormPathGateDims
 import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
 import TNLean.MPS.MPU.StandardForm.SuppliedHalfFactorMinimality
 import TNLean.MPS.MPU.StandardForm.SuppliedTwoBlockStandardForm
+import TNLean.MPS.MPU.StandardForm.TwoSidedSourceFactors
 import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord

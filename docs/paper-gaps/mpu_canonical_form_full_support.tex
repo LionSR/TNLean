@@ -5,10 +5,10 @@
 \input{command}
 \title{Full Support in MPU Normality and Theorem III.8}
 \author{}
-\date{2026-09-03}
+\date{2026-12-07}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source statement and surrounding convention}
 
@@ -130,17 +130,23 @@ The normalization factor in $X_1$ is $G^{-1/2}$, not $G$.
 
 Existence of the inverse square root requires only that
 $V_1W_\rho V_1^\dagger$ be positive definite. It does not force $\rho$ to be
-positive definite on the full ambient bond space. The current TNLean
-source-factor construction assumes ambient positive definiteness, and full
-support supplies this stronger condition
+positive definite on the full ambient bond space. The original one-sided
+source-factor construction for tensors in canonical form~II assumes ambient
+positive definiteness, and full support supplies that stronger condition
 \cite[Section~III, source-factor construction]{Cirac2017MPU}. The same factors
 define the operators $u$ and $v$ in Lemma~III.7 and Theorem~III.8 of
 Ref.~\cite{Cirac2017MPU}.
 % Source lines: paper_v2.tex 479--505 and 532--601.
 
-Ambient positive definiteness is therefore a restriction of the current formal
-construction. It is not a consequence of invertibility of the compressed
-source metric or of the bare MPU predicate.
+Ambient positive definiteness is therefore a property of that one-sided
+canonical-form construction, not a consequence of invertibility of the
+compressed source metric or of the bare MPU predicate. The two-sided
+$(L,R)$-weighted construction of
+Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport}
+removes ambient invertibility on raw blocked tensors by relying only on
+compressed Gram positivity, while the obstruction proved there shows that
+normalizing the second cut by $L$ is unavoidable on nonminimal tensors even
+when $R>0$.
 
 Let $(\Phi\rvert)=\operatorname{vec}(\mathbf{1}_D)^{\mathsf T}$ be the
 vectorized identity bra. The supported formal route has two bond-dimension
@@ -233,9 +239,13 @@ datum supplies $J>0$, a positive trace-one matrix $\rho$, and
     \label{eq:mpu_canonical_form_full_support_supplied_stabilization}
 \end{align}
 The source-$u$ theorem additionally assumes that $\rho$ is diagonal, as in the
-source's canonical-form-II coordinates. Supplying these same-tensor diagonal
-source data is part of the construction tracked by \ghissue{7012}; the later
-unrestricted representative remains tracked by \ghissue{7127}. The admissible
+source's canonical-form-II coordinates. Supplying those same-tensor diagonal
+source data and constructing the canonical-form-II and unrestricted raw
+two-sided standard forms (originally tracked by \ghissue{7012} and
+\ghissue{7127}) are now resolved by the bundled canonical-form-II presentation
+and the two-sided raw blocked construction of
+Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport}.
+The admissible
 source-isometry and simple-tensor equivalence nodes cite Lemma~III.7 and
 Theorem~III.8 of Ref.~\cite{Cirac2017MPU} directly. Both retain the source
 factors of $\mathcal U$.
@@ -793,10 +803,12 @@ dimension-bounded full-support representative is constructed by
 \ghissue{7065} and the two theorems identified above. This closes
 representative existence but does not transport selected compact-SVD factors
 between unequal bond spaces. The supplied-fixed-pair source-$u$ network from
-\ghissue{5982} and the source-$v$ conclusion are formalized. The admissible
-source-unitary and standard-form construction remains tracked by
-\ghissue{7012}, while \ghissue{7127} owns the later unrestricted standard-form
-representative.
+\ghissue{5982} and the source-$v$ conclusion are formalized. The
+canonical-form-II source-unitary and standard-form construction originally
+tracked by \ghissue{7012} is formalized under the standing presentation, and
+the unrestricted raw blocked two-sided standard-form and factor/gate transport
+construction originally tracked by \ghissue{7127} is now formalized in
+Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport}.
 
 Issue~\ghissue{6139} treats tensor products, composition, and conjugate,
 adjoint, transposed, and other transformed comparison tensors. It removes the
@@ -861,9 +873,17 @@ conjugation and transposition preservation:
 \leanid{MPOTensor.IsMPUCanonicalFormII.physicalTransposeTensor},
 \leanid{MPOTensor.IsMPUCanonicalFormII.rho_mapStar}, and
 \leanid{MPOTensor.IsMPUCanonicalFormII.rho_physicalTransposeTensor}.}
-General symmetry transforms and composition source-factor statements retain
-distinct obligations under \ghissue{6139}. Representative-index composition
-additivity is treated by rectangular reduction and rank saturation instead.
+Raw blocked source-factor, gate, and two-site standard-form transport for
+nonminimal compositions is now proved via two-sided $(L,R)$-weighted
+normalization in
+Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport},
+while representative-index composition additivity uses rectangular reduction
+and rank saturation. Bundled preservation also covers positive identity
+ancillas and physical output-leg unitary multiplication;\footnote{Bundled
+ancilla and physical output-leg unitary preservation:
+\leanid{MPOTensor.IsMPUCanonicalFormII.tensorPhysicalId} and
+\leanid{MPOTensor.IsMPUCanonicalFormII.ketLeftMul}.} symmetry-specific
+blocking, ancilla, and unblocked-path questions live in their separate notes.
 
 Before the supplied-pair converse and the preservation constructors, the
 recorded census contained sixteen declarations mentioning the bundled
@@ -914,8 +934,10 @@ below. Its generic source-$u$ lemma is retained, and the three duplicate
 entries have been removed. The second concerns the twelve entries whose
 restricted tensor is derived from $\mathcal U$. Positive blocking, physical
 adjunction, entrywise complex conjugation, physical transposition, and
-independent tensor products now preserve the presentation; nonminimal
-composition and raw source-cut transport across reduction remain open.
+independent tensor products preserve the presentation, and two-sided
+$(L,R)$-weighted raw blocked source-factor and gate transport across unequal
+bond dimensions and nonminimal compositions is now established below (together
+with the sharp obstruction showing why bare one-sided unweighted factors fail).
 
 \begin{itemize}
     \item The proved converse of the stabilization theorem, namely
@@ -1160,10 +1182,14 @@ three canonical-form-II index entries (\path{def:mpu_admissible_index},
 now cover positive blocking, physical adjunction, entrywise conjugation,
 physical transposition, independent tensor products, positive physical
 identity-ancilla attachment, and physical output-leg unitary multiplication.
-General symmetry transforms and claims about selected factors of a composition
-retain distinct construction obligations; representative-index composition
-additivity does not. No entry of Chapter~28 now carries the admissible path
-datum.
+Raw blocked source-factor, gate, and two-site standard-form transport for
+nonminimal compositions is now proved via two-sided $(L,R)$-weighted
+normalization in
+Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport},
+while representative-index composition additivity uses rectangular reduction
+and rank saturation; symmetry-specific blocking, ancilla, and unblocked-path
+questions live in their separate notes. No entry of Chapter~28 now carries the
+admissible path datum.
 
 \section{Continuous paths of canonical representatives}
 
@@ -1330,91 +1356,258 @@ virtual transient is strictly necessary:
           (\leanid{MPOTensor.exists_isMPU_arbitrary_transient_rawRanks_ne_cfii}).
 \end{itemize}
 
+\subsection{One-sided unweighted obstruction and unconditional two-sided raw source-factor transport}
+\label{subsec:mpu_canonical_form_full_support_two_sided_transport}
+
+Stabilization of the raw blocked source ranks~(\ref{eq:mpu_canonical_form_full_support_raw_stabilization})
+does not by itself make the literal one-sided source factors ($X_1$ weighted by
+$I\otimes R^{\mathsf T}$, $X_2=V_2^\dagger$ unweighted) yield unitary gates on
+a nonminimal ambient representative, even when the right fixed point $R$ is
+strictly positive definite. Consider the bond-$2$ qubit tensor
+\begin{align}
+    \mathcal A^{(i,j)}
+     & =\begin{pmatrix}\delta_{i,j} & 0 \\ \delta_{i,0}\delta_{j,0} & 0\end{pmatrix}
+    \qquad (i,j\in\{0,1\}).
+    \label{eq:mpu_canonical_form_full_support_unweighted_witness}
+\end{align}
+For every $N\geq 1$, the periodic contraction of
+(\ref{eq:mpu_canonical_form_full_support_unweighted_witness}) equals the
+identity $I_{2^N}$, and for every blocking length $k\geq 1$ the normalized
+transfer map of $\mathcal A_k$ already takes the rank-one form
+$X\mapsto\tr(LX)R$ with singular left fixed point
+$L=\operatorname{diag}(1,0)\succeq 0$ and strictly positive-definite right
+fixed point
+\begin{align}
+    R & =\begin{pmatrix}1 & 1/2 \\ 1/2 & 1/2\end{pmatrix}>0,
+    \label{eq:mpu_canonical_form_full_support_unweighted_witness_R}
+\end{align}
+while the raw source ranks already equal their canonical-form-II values
+$r[\mathcal A_k]=\ell[\mathcal A_k]=2^k$. Because $R>0$ in
+(\ref{eq:mpu_canonical_form_full_support_unweighted_witness_R}), the one-sided
+$R$-normalized, $L$-unweighted compact-SVD source factors are everywhere
+defined on $\mathcal A_k$. Nevertheless, for every $k\geq 1$ (in particular
+for every $k\geq 3\cdot 2^2$ and at $k=2^4$), every choice of compact SVDs of
+$M_1(\mathcal A_k)$ and $M_2(\mathcal A_k)$, and every scalar $c\in\mathbb C$,
+the resulting one-sided gates $u$ and $v$ satisfy
+\begin{align}
+    u^\dagger u & \neq c I_{4^k}, &
+    v v^\dagger & \neq c I_{4^k},
+    \label{eq:mpu_canonical_form_full_support_unweighted_obstruction}
+\end{align}
+because $G_1=V_1(I\otimes R)V_1^\dagger=I$ while on the second cut the
+unweighted factors $Y_2=D_2 U_2$ and $X_2=V_2^\dagger$ place factors of
+$\sqrt{2}$ and $1/\sqrt{2}$ on zero-leading rows at virtual coordinate $0$,
+producing distinct diagonal entries ($2$ versus $1$ in $u^\dagger u$, and
+$1/2$ versus $1$ in $v v^\dagger$).\footnote{Formal declarations:
+\leanid{MPOTensor.exists_isMPU_posDef_rightFixed_unweighted_sourceGates_not_proportional_unitary},
+\leanid{MPOTensor.exists_isMPU_posDef_rightFixed_selected_unweighted_gates_not_unitary_of_three_sq_le},
+and
+\leanid{MPOTensor.exists_isMPU_posDef_rightFixed_selected_unweighted_gates_not_unitary_pow_four}
+in \doclink{TNLean/MPS/MPU/StandardForm/RawBlockedUnweightedObstruction}.}
+Thus normalizing the second source cut by the left fixed point $L$ is strictly
+necessary whenever $L\neq I_D$.
+
+To transport source factors and gates unconditionally from an arbitrary
+nonminimal MPU $\mathcal U$ of bond dimension $D\geq 1$ and positive physical
+dimension $d$, let $k\geq 3D^2$ or $k=D^4$, let $L,R\succeq 0$ represent the
+stabilized rank-one normalized transfer map $X\mapsto\tr(LX)R$ of
+$\mathcal U_k$, and fix arbitrary compact SVDs
+$M_1(\mathcal U_k)=V_1^\dagger D_1 U_1$ and
+$M_2(\mathcal U_k)=V_2^\dagger D_2 U_2$. Because
+$M_1(L\mathcal U_k R)=(I_{d^k}\otimes R^{\mathsf T})V_1^\dagger D_1 U_1(L^{\mathsf T}\otimes I_{d^k})$
+and
+$M_2(L\mathcal U_k R)=(L\otimes I_{d^k})V_2^\dagger D_2 U_2(I_{d^k}\otimes R)$,
+the raw rank stabilization~(\ref{eq:mpu_canonical_form_full_support_raw_stabilization})
+forces both $(I_{d^k}\otimes R^{\mathsf T})V_1^\dagger$ and
+$(L\otimes I_{d^k})V_2^\dagger$ to have full column rank. Consequently, both
+compressed Gram matrices
+\begin{align}
+    G_1 & =V_1(I_{d^k}\otimes R^{\mathsf T})V_1^\dagger>0, &
+    G_2 & =V_2(L\otimes I_{d^k})V_2^\dagger>0
+    \label{eq:mpu_canonical_form_full_support_compressed_grams}
+\end{align}
+are strictly positive definite without requiring ambient invertibility of $L$
+or $R$.\footnote{Formal declarations:
+\leanid{MPOTensor.twoSidedSourceGram₁Of_posDef} and
+\leanid{MPOTensor.twoSidedSourceGram₂Of_posDef} in
+\doclink{TNLean/MPS/MPU/StandardForm/TwoSidedSourceFactors}, together with
+\leanid{MPOTensor.IsMPU.exists_posSemidef_trace_pair_blockOp_of_sq_le},
+\leanid{MPOTensor.IsMPU.twoSidedSourceGrams_blockOp_posDef_of_three_sq_le}, and
+\leanid{MPOTensor.IsMPU.twoSidedSourceGrams_blockOp_posDef_pow_four} in
+\doclink{TNLean/MPS/MPU/StandardForm/RawBlockedReducedCFII}.}
+The two-sided $(L,R)$-weighted raw source factors
+\begin{align}
+    X_1^{(R)} & =V_1^\dagger G_1^{-1/2}, &
+    Y_1^{(R)} & =G_1^{1/2}D_1 U_1,       &
+    X_2^{(L)} & =V_2^\dagger G_2^{-1/2}, &
+    Y_2^{(L)} & =G_2^{1/2}D_2 U_2
+    \label{eq:mpu_canonical_form_full_support_two_sided_factors}
+\end{align}
+satisfy $M_1(\mathcal U_k)=X_1^{(R)}Y_1^{(R)}$,
+$M_2(\mathcal U_k)=X_2^{(L)}Y_2^{(L)}$,
+$(X_1^{(R)})^\dagger(I_{d^k}\otimes R^{\mathsf T})X_1^{(R)}=I_r$, and
+$(X_2^{(L)})^\dagger(L\otimes I_{d^k})X_2^{(L)}=I_\ell$, together with both
+open-chain two-letter factorizations of $(\mathcal U_k)^{[2]}$. When $L=I_D$
+and $R^{\mathsf T}=R>0$, one has $G_2=I_\ell$ and
+(\ref{eq:mpu_canonical_form_full_support_two_sided_factors}) coincides
+literally with the one-sided construction. The contracted gates
+$u^{(L,R)}(\mathcal U_k)$ and $v^{(L,R)}(\mathcal U_k)$ are strictly invariant
+under positive trace-pair rescaling $(L,R)\mapsto(c^{-1}L,cR)$ ($c>0$) and
+transform by rank-space unitaries under changes of compact SVD.\footnote{Formal
+declarations: \leanid{MPOTensor.TwoSidedSourceFactors},
+\leanid{MPOTensor.twoSidedSourceFactorsOf},
+\leanid{MPOTensor.twoSidedSourceFactors},
+\leanid{MPOTensor.twoSidedSourceFactorsOf_one_eq_sourceFactorsOf},
+\leanid{MPOTensor.twoSidedSourceFactorsOf_smul_gates}, and
+\leanid{MPOTensor.twoSidedSourceFactorsOf_gates_change_svd} in
+\doclink{TNLean/MPS/MPU/StandardForm/TwoSidedSourceFactors}.}
+
+Let $P,Q$ be the orthogonal support projections of $L,R$, and factor the
+reduced projection $T=\widetilde P(P,Q)=R_t L_f$ via a support isometry
+$T=JJ^\dagger$ and simultaneous congruence diagonalizing
+$(J^\dagger L J, J^\dagger R J)$ to $(I_m,\rho_B)$, with $L_f=SJ^\dagger$ and
+$R_t=JS^{-1}$. The compressed tensor
+$B^{(\sigma,\tau)}=L_f\mathcal U_k^{(\sigma,\tau)}R_t$ is simple and in
+canonical form II with right fixed point $\rho_B$, shares the source ranks and
+positive-length periodic operators of $\mathcal U_k$, and satisfies the exact
+metric and cancellation identities
+\begin{align}
+    PRP        & =R_t\rho_B R_t^\dagger, &
+    QLQ        & =(L_f Q)^\dagger(L_f Q), &
+    R_t(L_f Q) & =PQ.
+    \label{eq:mpu_canonical_form_full_support_metric_identities}
+\end{align}
+Because $\mathcal U_k P=\mathcal U_k$ and $Q\mathcal U_k=\mathcal U_k$, the raw
+factors~(\ref{eq:mpu_canonical_form_full_support_two_sided_factors}) absorb $P$
+and $Q$ on their virtual legs. By
+(\ref{eq:mpu_canonical_form_full_support_metric_identities}), the compressed
+factors $(I\otimes R_t^{\mathsf T})X_1^{(R)}$,
+$Y_1^{(R)}((L_f Q)^{\mathsf T}\otimes I)$, $((L_f Q)\otimes I)X_2^{(L)}$, and
+$Y_2^{(L)}(I\otimes R_t)$ form weighted-isometric factorizations of $M_1(B)$
+and $M_2(B)$ matching the selected canonical-form-II factors of $B$ up to
+rank-space unitaries $W_{1,B}\in\mathrm U(r)$ and $W_{2,B}\in\mathrm U(\ell)$.
+In both raw gate contractions, the intermediate factor $R_t(L_f Q)=PQ$ is
+absorbed identically by $P$ and $Q$. Composing with the virtual unitary gauge
+relating $B$ to an arbitrary canonical-form-II representative $\mathcal V_k$ of
+bond dimension $E\leq D$ yields rectangular maps
+$L_f\in M_{E\times D}(\mathbb C)$, $R_t\in M_{D\times E}(\mathbb C)$ with
+$\mathcal V_k=L_f\mathcal U_k R_t$, rank bijections $e_r,e_\ell$, and unitaries
+$W_1\in\mathrm U(r)$, $W_2\in\mathrm U(\ell)$ transporting all four factors and
+both gates directly:
+\begin{align}
+    \operatorname{reindex}_{e_\ell\times e_r}\!\bigl(u^{(L,R)}(\mathcal U_k)\bigr)
+     & =(W_2\otimes W_1)\,u(\mathcal V_k),
+    \label{eq:mpu_canonical_form_full_support_raw_u_transport} \\
+    \operatorname{reindex}_{e_r\times e_\ell}\!\bigl(v^{(L,R)}(\mathcal U_k)\bigr)
+     & =v(\mathcal V_k)\,(W_1^\dagger\otimes W_2^\dagger).
+    \label{eq:mpu_canonical_form_full_support_raw_v_transport}
+\end{align}
+Three unconditional consequences follow directly from
+(\ref{eq:mpu_canonical_form_full_support_raw_u_transport})--(\ref{eq:mpu_canonical_form_full_support_raw_v_transport}):\footnote{Formal
+declarations: \leanid{MPOTensor.ReducedCFIIReduction} and
+\leanid{MPOTensor.IsMPU.exists_reducedCFIIReduction_of_trace_pair} in
+\doclink{TNLean/MPS/MPU/StandardForm/RawBlockedReducedCFII};
+\leanid{MPOTensor.TwoSidedSourceFactorTransport},
+\leanid{MPOTensor.TwoSidedSourceFactorTransport.compVirtualUnitary},
+\leanid{MPOTensor.IsMPU.exists_twoSided_raw_sourceFactor_transport_to_canonicalFormII_of_three_sq_le},
+and
+\leanid{MPOTensor.IsMPU.exists_twoSided_raw_sourceFactor_transport_to_canonicalFormII_pow_four}
+in \doclink{TNLean/MPS/MPU/StandardForm/RawBlockedSourceFactorTransport}; and
+\leanid{MPOTensor.IsMPU.twoSided_sourceGates_blockOp_isUnitary_of_three_sq_le},
+\leanid{MPOTensor.IsMPU.twoSided_sourceGates_blockOp_isUnitary_pow_four},
+\leanid{MPOTensor.IsMPU.exists_raw_twoSided_twoSiteStandardFormData_of_three_sq_le},
+\leanid{MPOTensor.IsMPU.exists_raw_twoSided_twoSiteStandardFormData_pow_four},
+\leanid{MPOTensor.IsMPU.exists_twoSided_sourceGate_unitary_gauges_of_mpo_eq_of_three_sq_le},
+\leanid{MPOTensor.IsMPU.exists_twoSided_sourceGate_unitary_gauges_of_mpo_eq_pow_four},
+\leanid{MPOTensor.IsMPU.exists_twoSided_mulTensor_sourceFactor_transport_of_three_sq_le},
+and
+\leanid{MPOTensor.IsMPU.exists_twoSided_mulTensor_sourceFactor_transport_pow_four}
+in \doclink{TNLean/MPS/MPU/StandardForm/RawBlockedStandardFormTransport}.}
+\begin{itemize}
+    \item \emph{Unconditional raw gate unitarity and two-site standard form:}
+          for every arbitrary MPU $\mathcal U$ and every $k\geq 3D^2$ or
+          $k=D^4$, both raw two-sided gates $u^{(L,R)}(\mathcal U_k)$ and
+          $v^{(L,R)}(\mathcal U_k)$ are strictly unitary and furnish a literal
+          two-site standard form of $(\mathcal U_k)^{[2]}$.
+    \item \emph{Cross-bond unitary gate transport across unequal bond
+          dimensions:} any two arbitrary (possibly nonminimal) MPUs
+          $\mathcal U_1$ (bond dimension $D_1$) and $\mathcal U_2$ (bond
+          dimension $D_2$) generating the same positive-length periodic
+          operators have unitarily intertwined raw two-sided gates at every
+          $k\geq\max(3D_1^2,3D_2^2)$ and at $k=(\max(D_1,D_2))^4$.
+    \item \emph{Nonminimal composition transport:} for arbitrary MPUs
+          $\mathcal U_1,\mathcal U_2$ and any canonical-form-II representative
+          $\mathcal V$ of $\mathcal U_1\cdot\mathcal U_2$, at every
+          $k\geq 3(D_1D_2)^2$ and at $k=(D_1D_2)^4$ the raw two-sided factors
+          of $(\mathcal U_1\cdot\mathcal U_2)_k$ simultaneously furnish a
+          literal two-site standard form of
+          $((\mathcal U_1\cdot\mathcal U_2)_k)^{[2]}$ and transport unitarily
+          onto the selected canonical-form-II factors and gates of
+          $\mathcal V_k$.
+\end{itemize}
+
 \section{Verdict}
 
-\textbf{Verdict: scope restriction.} The normal-tensor proposition,
+\textbf{Verdict: scope restriction (resolved).} The normal-tensor proposition,
 source-isometry lemma, and Theorem~III.8 of Ref.~\cite{Cirac2017MPU} concern
 the intended reduced canonical-form-II representative with the ambient zero
 complement removed. The normal-tensor proposition does not state this reduction
 as a hypothesis, and literal canonical-form membership alone does not imply it.
 
 A source-faithful formalization must therefore construct the reduced
-representative. If a theorem retains named source cuts, the formalization must
-also justify the corresponding source constructions separately. The
-representative reduction is now formalized for every positive bond dimension
-and preserves the positive-length periodic operator family. Statements about a
-tensor already in canonical form II take the bundled presentation, which is the
-source's own standing hypothesis. Statements that would start from an arbitrary
-ambient MPU still need an identification of source factors across potentially
-unequal bond dimensions, which has not been proved.
+representative and, when working directly on an unreduced ambient tensor, use
+the two-sided $(L,R)$-weighted normalization once blocked past the nilpotent
+virtual transient. The representative reduction is formalized for every
+positive bond dimension and preserves the positive-length periodic operator
+family. Statements about a tensor already in canonical form II take the bundled
+presentation, which is the source's own standing hypothesis. Within
+Theorem~III.8 itself, the complete source-$u$ contraction and the complete
+source-$v$ equivalence are formalized under that standing presentation, with
+the ambient positive diagonal weight and the stabilized rank-one transfer power
+$E^{J}=\lvert\rho)(\Phi\rvert$ at $J=\max(D^2-1,1)$ derived rather than
+supplied.
 
-Within Theorem~III.8 itself, the complete source-$u$ contraction and the
-complete source-$v$ equivalence are formalized. Both are stated for a tensor
-satisfying the bundled canonical-form-II presentation, which is exactly the
-hypothesis the source states once before Lemma~III.7 and never repeats. The
-ambient positive diagonal weight and the stabilized rank-one transfer power
-$E^{J}=\lvert\rho)(\Phi\rvert$ at the positive exponent $J=\max(D^2-1,1)$ are
-consequences of that presentation rather than supplied data, so
-\texttt{lemuisometry} and \texttt{ThmFund1} carry the source's hypothesis set.
-The generic supplied-fixed-pair contractions remain available as the reusable
-step, stated for an arbitrary positive diagonal weight and an arbitrary
-stabilization exponent.
+The full boundary for arbitrary nonminimal ambient MPUs is now closed at both
+the rank level and the source-factor/gate level:
+\begin{itemize}
+    \item \emph{Necessity of blocking and two-sided weighting:} unblocked raw
+          ranks can exceed the canonical-form-II ranks and yield a wrong raw
+          index due to nilpotent virtual transients (witnessed in $D=3$, $D=4$,
+          and for arbitrary transient length $m-1$ in $D=m+1$). Even after
+          blocking past all transients and even when $R>0$ is strictly positive
+          definite, the bond-$2$ witness~(\ref{eq:mpu_canonical_form_full_support_unweighted_witness})
+          proves~(\ref{eq:mpu_canonical_form_full_support_unweighted_obstruction}):
+          bare one-sided $L$-unweighted source gates are not even proportional
+          to unitaries.
+    \item \emph{Unconditional stabilization and transport:} after blocking
+          $k\geq 3D^2$ sites or $k=D^4$ sites (for every $D\geq 1$), the raw
+          blocked source ranks equal the canonical-form-II ranks
+          unconditionally~(\ref{eq:mpu_canonical_form_full_support_raw_stabilization}),
+          yielding the raw rank product $r_k\ell_k=d^{2k}$, the raw logarithmic
+          index formula, raw continuous-path constancy, and raw composition
+          rank transport; both compressed Gram matrices~(\ref{eq:mpu_canonical_form_full_support_compressed_grams})
+          are strictly positive definite without ambient invertibility; and all
+          four two-sided $(L,R)$-weighted raw source factors and both gates
+          transport unitarily across unequal bond dimensions onto any
+          canonical-form-II representative via
+          (\ref{eq:mpu_canonical_form_full_support_raw_u_transport})--(\ref{eq:mpu_canonical_form_full_support_raw_v_transport}),
+          yielding unconditional gate unitarity, a literal raw two-site
+          standard form, cross-bond gate transport across arbitrary nonminimal
+          MPUs, and full factor, gate, and standard-form transport for
+          nonminimal compositions.
+\end{itemize}
+The remaining symmetry-specific questions (blocking parity and unblocked path
+obstructions) live in their own separate notes rather than in this
+full-support scope restriction.
 
-What remains open is the transport of selected compact-SVD source factors
-($X_i,Y_i,u,v$) across unequal bond dimensions. For raw source-cut ranks
-themselves, the boundary is now closed sharply: unblocked raw ranks can exceed
-the canonical-form-II ranks and give a wrong raw index because of nilpotent
-virtual transients (witnessed explicitly in bond dimensions $D=3$, $D=4$, and
-for arbitrary transient length $m-1$ in bond dimension $D=m+1$), whereas after
-blocking $k\geq 3D^2$ sites or CPSV17's $k=D^4$ sites (for every $D\geq 1$),
-the raw blocked source ranks equal the canonical-form-II ranks unconditionally,
-yielding the raw rank product $r_k\ell_k=d^{2k}$, the raw logarithmic index
-formula, raw continuous-path constancy, and raw composition transport. By
-contrast, no theorem identifies the selected compact-SVD source factors of an
-arbitrary unreduced ambient tensor (or of a nonminimal composition) with those
-of its reduced canonical-form-II representative. That factor-transport question
-remains in \ghissue{7012}, and the unrestricted representative remains in
-\ghissue{7127}. Downstream standard-form and symmetry results that name
-selected factors also lack preservation theorems for those chosen factors under
-nonminimal compositions and general symmetry transforms. The representative
-index, its composition additivity, and the stabilized raw blocked source ranks
-do not depend on factor transport. For
-the continuity proposition alone, a path already in canonical form II at every
-point has constant source ranks and constant index without any continuity of
-source data, and the unrestricted proposition, for paths that leave canonical
-form, is now formalized both through the reduced comparison tensor and directly
-for the raw blocked tensors at every $k\geq 3D^2$ and at $k=D^4$.
-Chapter~28 records these requirements as explicit admissibility hypotheses
-rather than consequences of the MPU predicate. They come off in two stages,
-neither singly nor all at once. The converse of the stabilization theorem is
-proved, and the three same-tensor duplicates have been consolidated with
-their formerly obstructing citations. Bundled canonical-form-II preservation is
-now proved for positive physical blocking, physical adjunction, entrywise
-complex conjugation, physical transposition, independent tensor products,
-positive physical identity-ancilla attachment, and physical output-leg unitary
-multiplication (with index invariance under blocking, conjugation, and
-identity-ancilla attachment, and sign reversal under physical adjunction and
-physical transposition). Composition additivity of the
-representative index instead uses a reduced representative, rectangular rank
-inequalities, and rank saturation, consolidated directly into
-\path{lem:mpu_index_composition}, and the raw blocked source ranks of arbitrary
-compositions now stabilize unconditionally for all $k\geq 3(D_1D_2)^2$. What
-remains open in this note is only the transport of selected compact-SVD source
-factors across unequal bond dimensions for an arbitrary nonminimal ambient MPU
-representative and across nonminimal compositions. The elimination plan above
-records the separate tasks.
-
-The full-support irreducibility implication is formalized by
-\leanid{MPTensor.CanonicalFormData.isIrreducibleFamily_of_r_eq_one_of_fullSupport}.
-The shifted normalized transfer traces give the spectral-radius and primitivity
-conclusions, which are combined with full support in
-\leanid{MPOTensor.IsMPU.isNormalTensor_normalizedFlattening_of_cpsv}.
-The formalization deliberately does not use bare
-\leanid{MPOTensor.IsMPU} to infer normality or an ambient positive-definite
-fixed point for the original, potentially nonminimal representative. Instead,
-it uses
-\leanid{MPOTensor.IsMPU.exists_reduced_cfii_representative} to construct the
-reduced representative.
+The full-support irreducibility implication is formalized using the shifted
+normalized transfer traces to establish the spectral-radius and primitivity
+conclusions, combined with full support to avoid inferring ambient normality or
+an ambient positive-definite fixed point from bare periodic unitarity
+alone.\footnote{Formal declarations:
+\leanid{MPTensor.CanonicalFormData.isIrreducibleFamily_of_r_eq_one_of_fullSupport},
+\leanid{MPOTensor.IsMPU.isNormalTensor_normalizedFlattening_of_cpsv}, and
+\leanid{MPOTensor.IsMPU.exists_reduced_cfii_representative}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}
