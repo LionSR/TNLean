@@ -1071,16 +1071,103 @@ $\rho = \eta\gamma/(2A + \eta\gamma)$ as
 in~(\ref{eq:alvv_approximation_refinement_accuracy_parameters}) (see also
 \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_final_filter_gain.pdf}{the final-filter note}).
 
-The remaining scope restrictions are therefore: full block leaves of length at
-most $4\ell$, physical families generated from the hard-clipped Hamiltonian
-rather than the soft-truncated Generate procedure, the capped gap
-$g = \min\{\gamma, 1\}$, dependence of the single-base window $\ell$ on $\beta$
-through $w = 1 + \log r + \log(1/\beta)$ (in particular $\log L$ scaling when
-$\beta = 1/L^2$), the downward bias by three in the one-sided regional energy
-update, the target-closeness distinction between $\delta$-closeness at
+The remaining scope restrictions of the non-query hard-clipped tree above are
+therefore: full block leaves of length at most $4\ell$, physical families
+generated from the hard-clipped Hamiltonian rather than the soft-truncated
+Generate procedure, the capped gap $g = \min\{\gamma, 1\}$, dependence of the
+single-base window $\ell$ on $\beta$ through $w = 1 + \log r + \log(1/\beta)$
+(in particular $\log L$ scaling when $\beta = 1/L^2$), the downward bias by
+three in the one-sided regional energy update, the target-closeness distinction
+between $\delta$-closeness at
 (\ref{eq:alvv16_approximation_parameters_printed_steps}) and Ritz extraction at
-$\rho = \eta\gamma/(2A + \eta\gamma)$, and the absence of a running-time bound
-or Ritz-basis measurability statement.
+$\rho = \eta\gamma/(2A + \eta\gamma)$, and the absence of a Ritz-basis
+measurability statement.
+
+\section{Polynomial $n^{\widetilde O(\gamma^{-2})}$ query complexity via iterated factor-$D$ macro-rounds}
+\label{sec:dg_factor_d_query_cost}
+
+\paragraph{Local fix (fourth-order soft-truncation vs.\ sample-once interleaved trimming at lines 1801--1805).}
+In the declared query-cost model of
+\href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_cost_model.pdf}{the ALVV cost-model note},
+the fourth-order soft-truncated \textsc{Generate} family at fixed local
+dimension $q \ge 2$ and gap $\gamma > 0$ (buffer $w = \min\{1, \gamma/4\}$,
+bandwidth $\eta_{\mathrm{LD}} = 3w < \gamma$) has length-independent family
+cardinality $D = D(q,\gamma)$ and polynomial open-MPO bond dimension
+$B_{\mathrm{op}} \le C_B (L + 2)^{P_B}$ with
+$P_B = \lceil 110\ell^2\log q\rceil = \widetilde O(\gamma^{-2})$. Combining
+this family directly with the sample-once merge node of
+\cite[Theorem~6.1 (\texttt{t:alg1}), lines~1801--1805]{Arad2016RigorousRG}
+encounters an obstruction under polynomial degeneracy $r_G \le C_r(L+1)^{p_r}$:
+because the sampling size $s = \Theta(r_G \log L)$ grows with $L$ while $D$ is
+constant in $L$, the word length $c = \lceil \log_D s\rceil$ grows as
+$\Theta(\log L)$. Applying all length-$c$ words without intermediate trimming
+inflates the MPO bond to
+$B_{\mathrm{op}}^c = (L+2)^{\Theta(P_B \log L)}$, which is quasipolynomial
+rather than polynomial in $L$. Conversely, sampling once from a merged space
+of dimension $D^2 s^2$ yields initial overlap only $\alpha \ge 3/(32 D^2 s^2)$,
+so applying a single length-$1$ step of the soft family leaves viability error
+$\Delta / \alpha^2 = \Theta(\Delta D^4 s^4) \gg 1$ once $s \gg D$, preventing
+collective trimming after step~$1$ from preserving viability before all $c$
+rounds have completed.
+
+The formalization repairs this at the merge-node level without losing the
+$n^{\widetilde O(\gamma^{-2})}$ polynomial degree by replacing the sample-once
+node with $R = c + 1$ sequential factor-$D$ sample--improve--trim macro-rounds
+using \emph{length-$1$ words only}.\footnote{Implemented in
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/FactorDMacroStep},
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/DGAffineFilterRefinement},
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeProgram},
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeProgramSpec},
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeParameterEnvelopes},
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeNodeCostBounds},
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCostBounds},
+and \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost}.}
+Specifically, with sub-failure budget $\beta' = \beta/(L + r_G + 10)$,
+$s = \lceil 4096 r_G(1 + \log r_G + \log D + \log(1/\beta'))\rceil$,
+$c = \lceil \log_D s\rceil$, decreasing sample schedule $s_j = D^{c-j} s$, and
+input caps $Q_j = D^2 s_j$ ($0 \le j \le c$):
+\begin{enumerate}
+    \item Each macro-round $j$ reduces dimension by at most a factor $D^2$
+          (independent of $L$), so one independent Haar sample of size $s_j$
+          preserves overlap $\alpha \ge 3/(32 D^2)$ outside probability
+          $\exp(-s_j/64) \le \beta'$.
+    \item Applying \emph{length-$1$} words of the fourth-order soft
+          \textsc{Generate} family multiplies vector MPS bonds by only
+          $B_{\mathrm{op}}^1 = O((L+2)^{P_B})$ and contracts viability error to
+          $\Delta / \alpha^2 \le (1024/9) D^4 \Delta < 1/3000$ relative to
+          $T_{\mathrm{lo}}$ (hence $< 1/400$ relative to $G$), after which
+          collective trimming restores $3/200$-viability with dimension at most
+          $D s_j \le Q_{j+1}$.
+    \item After $R = c + 1$ rounds the node dimension drops to $D s$ with total
+          node failure probability at most $(c+1)\beta' \le \beta$.
+    \item At the root, Step~3 runs $\tau = O(L \log(L/(\delta\gamma)))$
+          iterations of the constant-bond ($q^2 + 2$) exact affine filter
+          $K = I - A^{-1}H$ ($c_0 = 0$, $c_1 = \gamma/2$, amplification
+          $M_{\mathrm{amp}} = 1$) interleaved with collective trimming, followed
+          by compressed Ritz extraction.
+\end{enumerate}
+For every fixed $q \ge 2$, $\gamma > 0$, and polynomial bounds
+$r_G \le C_r(L+1)^{p_r}$ and $1/\delta \le C_\delta(L+1)^{p_\delta}$, this
+yields a deterministic query program family whose output MPS bond obeys
+$B_{\mathrm{out}} \le C_{\mathrm{out}}(L+2)^{6 p_r + 2 p_\delta + 12}$ and
+whose declared query cost obeys
+$C_{\mathrm{dg}} \le C_{\mathrm{cost}}(L+2)^{P_{\mathrm{cost}}}$ with
+\begin{align}
+    P_{\mathrm{cost}}
+    \le 7 \times 10^{29}\Bigl((1 + 4/\gamma)^2 \log q \cdot S^4
+        + p_r + p_\delta + 1\Bigr)
+    \label{eq:alvv16_dg_poly_cost_degree}
+\end{align}
+unconditionally for every valid oracle and every multi-round Haar coordinate,
+while outputting $r_G$ orthonormal open-MPS Ritz vectors mutually
+$\delta/2$-close to $G$ with energy at most $E_0 + \delta$ on a Borel event of
+probability strictly greater than
+$1 - 1/L$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost}
+and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_honest_success_poly_cost}
+in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost}.}
+The declared polynomial query-cost scope (exact arithmetic, valid oracles,
+multi-round Haar coordinates as input law) is recorded in
+\href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_cost_model.pdf}{the ALVV cost-model note}.
 
 \bibliography{references}
 \end{document}

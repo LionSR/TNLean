@@ -25,14 +25,15 @@ running time: the frustration-free family has bond dimension independent of
 the chain length, and no energy estimates are carried along the tree.
 
 \paragraph{What is formalized.}
-TNLean has no model of computation, so only the existence content is
-formalized. The hypotheses of the source are imposed exactly: positive
-contractive nearest-neighbour terms, a nonzero vector $\Gamma$ with
-$H\Gamma=0$, every vector of the kernel a multiple of $\Gamma$, and every
-other spectral value at least $\gamma$. Such a chain satisfies
-Assumption~(DG) with ground energy $0$ and ground-space dimension $1$; the
-closed spectral span at energy $0$ is the line $\mathbb C\Gamma$. Three
-results use this.
+The hypotheses of the source are imposed exactly: positive contractive
+nearest-neighbour terms, a nonzero vector $\Gamma$ with $H\Gamma=0$, every
+vector of the kernel a multiple of $\Gamma$, and every other spectral value at
+least $\gamma$. Such a chain satisfies Assumption~(DG) with ground energy $0$
+and ground-space dimension $1$; the closed spectral span at energy $0$ is the
+line $\mathbb C\Gamma$. Four results use this (the first three are pure
+existence theorems; the fourth formalizes the algorithm and its polynomial
+cost in the declared query-cost model of
+\href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_cost_model.pdf}{the ALVV cost-model note}).
 \begin{enumerate}
     \item The physical resampling tree of the degenerate-gap case and its
           refinement: on an event of failure probability at most $(L+1)^{-2}$,
@@ -242,7 +243,37 @@ The remaining differences from the source are:
           the space has dimension one, $H$ has no positive spectral value, and the
           refinement of the root does not apply; this excludes only the trivial
           case in which $\mathbb C\Gamma$ is the whole space;
-    \item no running time is asserted.
+    \item no bit-level Turing-machine running time or fast-matrix-multiplication
+          bound $O(n^{1+o(1)}M(n))$ is asserted. In the declared polynomial
+          query-cost model of
+          \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_cost_model.pdf}{the ALVV cost-model note},
+          the deterministic query program powered by the half-scale
+          frustration-free \textsc{Generate} operation is now formalized with
+          unconditional MPS/MPO bond certification for every valid oracle and
+          universal $(q,\gamma)$-independent polynomial
+          degrees.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ffMergeTree_bond_and_cost_le_rpow},
+              \leanid{TNLean.MPS.AreaLaw.ALVV.ffAlgorithmCostBound_le_poly},
+              \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost},
+              and
+              \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_honest_success_poly_cost}
+              in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFTreeMergeCostBounds},
+              \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFTreeCostBounds},
+              and \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFTreeCost}.}
+          Specifically, at $\beta=1/L^2$ ($L\ge 2$) and $1/\delta\le C_\delta(L+1)^{p_\delta}$,
+          for every $\varepsilon>0$ the merge-tree bond dimension is
+          $O((L+2)^{1+\varepsilon})$ and the merge-tree declared cost is
+          $O((L+2)^{5+\varepsilon})$ (using textbook $O(Lqb^3)$ collective
+          trimming SVD costs), while Step~3 affine filter-and-trim refinement
+          ($\tau=\Theta(L\log(L/\delta))$ steps) yields output MPS bond
+          $B_{\mathrm{out}}\le C_{\mathrm{out}}(L+2)^{2p_\delta+6}$ and total
+          declared query cost at most $C_{\mathrm{cost}}(L+2)^{6p_\delta+18}$,
+          returning a unit open-MPS $z$ with overlap $|\langle z,\Gamma\rangle|\ge 1-\delta$,
+          mutual $\delta/2$-closeness to $\mathbb C\Gamma$, and energy at most
+          $\delta$ on a Borel event of probability strictly greater than $1-1/L$.
+          The gap between these textbook polynomial degrees and the source's
+          $O(n^{1+o(1)}M(n))$ reflects both the declared $O(b^3)$ SVD cost
+          model and the conservative Step~3 trimming radius
+          $\xi_R=\zeta/(D_{\mathrm{ref,1}}\sqrt{L+1})$ at $\tau=\Theta(L\log(L/\delta))$.
 \end{enumerate}
 The conclusions are mathematically correct as stated, and narrower than the
 source in the items listed. The factor $\mathcal D$ in the odd case is confined
@@ -275,11 +306,13 @@ instance-specific or global analyses; Theorem~\texttt{t:unique} of
 item~3 above), rather than an $L$-independent output MPS bond bound. The
 probabilistic version of the third result is proved both for arbitrary
 per-merge failure $\beta$ and explicitly at $\beta=1/L^2$ (overall failure
-$\le 1/L$), and the odd-round factor-$\mathcal D$ node-bound overhead
-($\mathcal D^2s^2$ vs.\ $\mathcal Ds^2$) is now eliminated via the half-scale
-frustration-free family above; the computational-complexity model (running
-time), the block-leaf/single-trim scope restrictions, and the $L$-dependence of
-the output MPS bond dimension remain open.
+$\le 1/L$), the odd-round factor-$\mathcal D$ node-bound overhead
+($\mathcal D^2s^2$ vs.\ $\mathcal Ds^2$) is eliminated via the half-scale
+frustration-free family above, and the universal $(q,\gamma)$-independent
+polynomial query-cost bound is now formalized in the declared query-cost model
+(item~4 above). The bit-level Turing-machine cost and $O(n^{1+o(1)}M(n))$
+exponent refinement, the block-leaf/single-trim scope restrictions, and the
+$L$-dependence of the output MPS bond dimension remain open.
 
 \bibliographystyle{unsrt}
 \bibliography{references}
