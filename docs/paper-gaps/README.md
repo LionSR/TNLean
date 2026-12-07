@@ -183,7 +183,12 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
   parent classification directly on `ManyBody.Config Phys` for all `w, h ≥ 2`
   without zero-padding, unitarity, or `G`-isometry, and the exact odd-period
   Kitaev checkerboard bipartiteness no-go (`TorusLabelledNonuniformParent.lean`);
-  period-1 self-loop incidence and non-binary regular-`G` reductions remain open.
+  period-1 self-loop incidence, approximate renormalization schemes, and the
+  stated observable/region hypotheses remain open (while arbitrary regular-`G`,
+  multiplicity-`r` regular, and unitary semi-regular `2 × 2` physical
+  renormalization reductions are established in
+  `scp10_two_by_two_regular_fixed_point.tex` and
+  `scp10_twisted_two_by_two_regular_fixed_point.tex`).
 - `scp10_g_isometric_commuting_parent_hamiltonian.tex` (scope restriction,
   resolved) records, for Lemma 6.11 and Theorem 6.12 of arXiv:1001.3807,
   that the operator `∑ tr[AⁱAʲ(AᵏAˡ)†] |ij⟩⟨kl|` of a `G`-isometric matrix

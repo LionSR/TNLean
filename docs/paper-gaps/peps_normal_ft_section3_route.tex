@@ -11,7 +11,7 @@
 
 \title{Normal PEPS Fundamental Theorem: Section 3 Route}
 \author{}
-\date{2026-05-06}
+\date{2026-12-07}
 
 \begin{document}
 \maketitle
@@ -2231,10 +2231,11 @@ multiplicativity (\path{regionEdgeTransfer_mul}), and hence the per-edge gauge
 (\path{exists_regionEdgeGauge_of_coherentFrames}), for two coherent frames sharing
 the three regions, the bond dimensions, and the single distinguished crossing edge.
 The block-level step $V=W$ and the forward multiplicativity --- the genuine remaining
-obligation above --- are thereby closed modulo review, conditional only on the
-coherent coarse blocking frames the source's edge geometry supplies. What remains for
-the general theorem is constructing those frames at every edge from the source's
-finite-lattice blocking, the geometry obligation recorded earlier in this note.
+obligation above --- are thereby closed, conditional only on the coherent coarse
+blocking frames the source's edge geometry supplies (which are constructed on the
+torus in the next section). What remained at that stage for the general theorem was
+constructing those frames at every edge from the source's finite-lattice blocking,
+the geometry obligation recorded earlier in this note.
 
 \section*{Closure on the torus: the unconditional theorem}
 
@@ -2446,8 +2447,9 @@ cycle mirroring the torus one (\path{TNLean/PEPS/Graph/Torus/TorusTranslation.le
 the development's translation-invariant setting remains the torus
 (\path{fundamentalTheorem_normalTorusPEPS_unconditional}).  The
 strengthening of the corollary to $n\geq 2L+1$ announced by the source
-(line 1623, proved in its Section \path{normal_alt}) is likewise not
-formalized.
+(line 1623, proved in its Section \path{normal_alt}) is likewise outside this
+direct $n\geq 3L$ cycle instantiation, and is delivered via the
+overlapping-window sections below.
 
 \section*{The matrix-level closed-chain corollary}
 

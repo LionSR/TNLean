@@ -258,7 +258,7 @@ toric-code tiling of \cite[Section~7.1]{Schuch2010PEPS} requires both periods
 to be even.
 % Scope: labelled-bond torus with periods w, h >= 2 for the parent
 % classification, w, h >= 1 for closures and checkerboard bipartiteness.
-% Source: Papers/1001.3807/paper_v3.tex:1421--1621, 2718--2827.
+% Source: Papers/1001.3807/paper_v3.tex:1424--1621, 2718--2827.
 
 \begin{definition}[Nonuniform labelled-bond torus closures]%
     \label{def:peps_labelled_dependent_closure}
@@ -288,18 +288,19 @@ to be even.
         TNLean.PEPS.linearIndependent_torusLabelledDependentClosureClass,
         TNLean.PEPS.finrank_torusLabelledDependentCommutingClosureSpan}
     \leanok
-    \uses{def:peps_labelled_dependent_closure,def:peps_pair_conjugacy,def:peps_dependent_bond_coefficient}
+    \uses{def:peps_labelled_dependent_closure,def:peps_pair_conjugacy,def:peps_semiregular,def:peps_g_injective,def:peps_dependent_incident_action}
     Let $w,h\geq1$ and let $G$ be finite. If every local tensor $A_v$ is
     $G$-invariant, then
     $\zeta_A^{\mathrm{lab}}(xgx^{-1},xhx^{-1})=\zeta_A^{\mathrm{lab}}(g,h)$
     for all $x,g,h\in G$, so $\zeta_A^{\mathrm{lab}}(C)$ is well-defined on
-    every simultaneous-conjugacy class $C=[(g,h)]$. If moreover every $Y_v$ is
-    finite, every $U_e$ is semi-regular, and every $A_v$ is $G$-injective, then
-    the class-labelled vectors $(\zeta_A^{\mathrm{lab}}(C))_C$ are linearly
+    every simultaneous-conjugacy class $C=[(g,h)]$. If in addition every $Y_v$
+    is finite, every $U_e$ is semi-regular, and every $A_v$ is $G$-injective,
+    then the class-labelled vectors $(\zeta_A^{\mathrm{lab}}(C))_C$ are linearly
     independent and $\dim\mathcal Z_A^{\mathrm{lab}}=K$, the number of
     simultaneous-conjugacy classes of commuting pairs in $G\times G$.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{def:peps_dependent_bond_coefficient,thm:peps_nonuniform_inserted_region,thm:peps_dependent_common_inverse,thm:peps_dependent_canonical_bond_sum,thm:peps_torus_nonseam_connectivity,thm:peps_torus_projector_extraction,thm:peps_dependent_physical_contraction,thm:peps_dependent_averaging_injective}
     Constant vertex gauge $r_v=x$ proves conjugacy invariance via local
     $G$-invariance. Applying site-dependent $G$-injective left inverses maps
     $\zeta_A^{\mathrm{lab}}(C)$ to the canonical averaging-site closure
@@ -325,11 +326,13 @@ to be even.
     the labelled-bond torus ($w,h\geq1$) with internal bond set $B_q$, let
     $\partial^{\mathrm{end}}R_q$ be the set of bond endpoints incident to
     $R_q$ whose bond lies outside $B_q$ (keeping both endpoints of a wraparound
-    bond distinct when $w=2$ or $h=2$). For each boundary configuration
+    bond distinct when $w=2$ or $h=2$), and write $e(p)\in E_{\mathrm{lab}}$
+    for the bond carrying an endpoint $p$. For each boundary configuration
     $\theta\in\prod_{p\in\partial^{\mathrm{end}}R_q}D_{e(p)}$ and internal
     configuration $\xi\in\prod_{e\in B_q}D_e$, assembling the incident indices
-    at each $v\in R_q$ and summing over $\xi$ defines the open four-site
-    contraction weight on $\prod_{v\in R_q}Y_v$, whose span is the local
+    at each $v\in R_q$ and summing over $\xi$ defines the open plaquette
+    contraction weight on $\prod_{v\in R_q}Y_v$ (involving four distinct sites
+    and four internal bonds whenever $w,h\geq2$), whose span is the local
     plaquette ground space $\mathcal S_{A,q}^{\mathrm{lab}}$. When every $Y_v$
     is finite, a local plaquette parent on $R_q$ is a positive semidefinite
     operator $P_q$ on $\mathbb C^{\prod_{v\in R_q}Y_v}$ with
@@ -342,7 +345,7 @@ to be even.
     \lean{TNLean.PEPS.isTorusLabelledDependentPlaquetteParent_projector,
         TNLean.PEPS.torusLabelledDependentCommutingClosureSpan_le_parentKernel}
     \leanok
-    \uses{def:peps_labelled_dependent_plaquette_parent,def:peps_labelled_dependent_closure,thm:peps_labelled_closure_gauge,thm:peps_labelled_closure_support}
+    \uses{def:peps_labelled_dependent_plaquette_parent,def:peps_labelled_dependent_closure,def:peps_dependent_incident_action}
     For all $w,h\geq1$ and finite $Y_v$, the orthogonal projector
     $P^{\perp}_{A,q}$ is a valid local plaquette parent on $R_q$. When
     $w,h\geq2$, $G$ is finite, every $A_v$ is locally $G$-invariant, and
@@ -352,6 +355,7 @@ to be even.
     $\mathcal Z_A^{\mathrm{lab}}\subseteq\ker H$.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{thm:peps_labelled_closure_gauge,thm:peps_labelled_closure_support,thm:peps_nonuniform_inserted_region}
     Self-adjoint idempotence gives positivity of $P^{\perp}_{A,q}$ and
     $(\mathcal S_{A,q}^{\mathrm{lab}})^{\perp\perp}=\mathcal S_{A,q}^{\mathrm{lab}}$.
     For any commuting pair $(g,h)$ and plaquette $q=(x,y)$, shifting the
@@ -369,7 +373,7 @@ to be even.
         TNLean.PEPS.torusLabelledDependentPlaquetteHamiltonian_commutingClosure_iff,
         TNLean.PEPS.ker_and_finrank_torusLabelledDependentPlaquetteProjector}
     \leanok
-    \uses{lem:peps_labelled_dependent_closure_class,lem:peps_labelled_dependent_plaquette_projector,thm:peps_lifted_canonical_intersection,thm:peps_dependent_cut_expansion,thm:peps_labelled_flat_classification,lem:peps_torus_labelled_parent_spanning,thm:peps_pair_centralizer_count}
+    \uses{def:peps_labelled_dependent_closure,def:peps_labelled_dependent_plaquette_parent,def:peps_semiregular,def:peps_g_injective,def:peps_pair_conjugacy,def:peps_dependent_incident_action}
     Let $w,h\geq2$, let $G$ be finite, let every labelled bond $e$ carry a
     finite virtual alphabet $D_e$ with semi-regular representation $U_e$, let
     every site $v$ carry a finite physical alphabet $Y_v$ and a $G$-injective
@@ -377,8 +381,12 @@ to be even.
     positive four-spin labelled plaquette parents with total Hamiltonian
     $H=\sum_{q\in\Lambda}P_q^{\mathrm{ext}}$ on
     $\mathbb C^{\prod_{v\in\Lambda}Y_v}$ (in particular, $P_q=P^{\perp}_{A,q}$).
-    Then, in agreement with \cite[Theorems~5.5, 5.7, and~5.9]{Schuch2010PEPS},
-    for all $g,h\in G$,
+    Write $K$ for the number of simultaneous-conjugacy classes of commuting
+    pairs in $G\times G$, $\mathrm{Conj}(H')$ for the set of conjugacy classes
+    of a group $H'$, $g_C\in C$ for a chosen representative of
+    $C\in\mathrm{Conj}(G)$, and $C_G(g_C)=\{k\in G:kg_C=g_Ck\}$ for its
+    centralizer in $G$. Then, in agreement with
+    \cite[Theorems~5.5, 5.7, and~5.9]{Schuch2010PEPS}, for all $g,h\in G$,
     \begin{align}
         \ker H
          & =\mathcal Z_A^{\mathrm{lab}},
@@ -392,24 +400,43 @@ to be even.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
+    \uses{lem:peps_labelled_dependent_closure_class,lem:peps_labelled_dependent_plaquette_projector,thm:peps_lifted_canonical_intersection,thm:peps_dependent_cut_expansion,thm:peps_labelled_flat_classification,lem:peps_torus_labelled_parent_spanning,thm:peps_pair_centralizer_count,thm:peps_dependent_uncut_coefficients,thm:peps_semiregular_alphabet_nonempty,thm:peps_dependent_average_projection,thm:peps_dependent_vertex_gauge,thm:peps_dependent_physical_contraction,thm:peps_dependent_common_inverse,thm:peps_bond_flat_transport}
     By Lemma~\ref{lem:peps_labelled_dependent_plaquette_projector},
     $\mathcal Z_A^{\mathrm{lab}}\subseteq\ker H$. Conversely, positivity of
     every $P_q^{\mathrm{ext}}$ forces every $\Psi\in\ker H$ to have all
-    exterior slices on each $R_q$ in $\mathcal S_{A,q}^{\mathrm{lab}}$; fixing
-    a reference index on exterior cut endpoints embeds $\Psi$ into the
-    lifted-cut space of $(R_q,E_{\mathrm{lab}}\setminus B_q)$ for every $q$.
-    Lemma~\ref{thm:peps_lifted_canonical_intersection} pulls $\Psi$ back to an
+    exterior slices on each $R_q$ in $\mathcal S_{A,q}^{\mathrm{lab}}$;
+    choosing a reference index in each nonempty virtual alphabet $D_e$
+    (Lemma~\ref{thm:peps_semiregular_alphabet_nonempty}) embeds $\Psi$ into
+    the lifted-cut space of $(R_q,E_{\mathrm{lab}}\setminus B_q)$ for every
+    $q$. Lemma~\ref{thm:peps_lifted_canonical_intersection} yields an
     averaging-site vector $\chi$ in the intersection of all plaquette cut
-    spaces, Lemma~\ref{thm:peps_dependent_cut_expansion} expands $\chi$ into
-    represented bond products whose non-flat coefficients vanish by local
-    plaquette gaugeability, and
-    Theorem~\ref{thm:peps_labelled_flat_classification} reduces every flat
-    summand to a commuting closure $\zeta_A^{\mathrm{lab}}(g,h)$, establishing
-    (\ref{eq:peps_labelled_dependent_kernel}).
+    spaces satisfying $\Psi=(\bigotimes_vT_v)\chi$ and $P\chi=\chi$, where
+    $P=\bigotimes_vP_v$ is the averaging projector. Applying $P$ to the
+    expansion of Lemma~\ref{thm:peps_dependent_cut_expansion} gives
+    \begin{align}
+        \chi
+         & =\sum_{p:E_{\mathrm{lab}}\to G}c_p(\chi)\,PB(p),
+        \label{eq:peps_labelled_dependent_expansion}
+    \end{align}
+    where $B(p)$ is the represented bond-entry product. For every non-flat
+    $p$, Lemma~\ref{thm:peps_dependent_uncut_coefficients} and
+    Lemma~\ref{lem:peps_torus_labelled_parent_spanning} force
+    $c_p(\chi)=0$. For every flat $p$,
+    Lemma~\ref{thm:peps_labelled_flat_classification} provides a vertex
+    gauge relating $p$ to a commuting closure $(g_p,h_p)$, so
+    $PB(p)=\zeta_{A^0}^{\mathrm{lab}}(g_p,h_p)$ and therefore
+    $\Psi=(\bigotimes_vT_v)\chi=\sum_{p\text{ flat}}c_p(\chi)\,\zeta_A^{\mathrm{lab}}(g_p,h_p)\in\mathcal Z_A^{\mathrm{lab}}$,
+    establishing (\ref{eq:peps_labelled_dependent_kernel}).
     Lemma~\ref{lem:peps_labelled_dependent_closure_class} and
     Lemma~\ref{thm:peps_pair_centralizer_count} yield
-    (\ref{eq:peps_labelled_dependent_dimension}), and linear independence of
-    all pair-conjugacy classes yields (\ref{eq:peps_labelled_dependent_iff}).
+    (\ref{eq:peps_labelled_dependent_dimension}). Finally, for
+    (\ref{eq:peps_labelled_dependent_iff}), if
+    $H\,\zeta_A^{\mathrm{lab}}(g,h)=0$ then
+    $\zeta_A^{\mathrm{lab}}([(g,h)])\in\mathcal Z_A^{\mathrm{lab}}=\operatorname{span}\{\zeta_A^{\mathrm{lab}}(C):C\text{ commuting}\}$,
+    so linear independence of all pair-conjugacy classes in
+    Lemma~\ref{lem:peps_labelled_dependent_closure_class} forces $[(g,h)]$
+    to be a commuting class and hence $gh=hg$; the converse is
+    Lemma~\ref{lem:peps_labelled_dependent_plaquette_projector}.
 \end{proof}
 
 \begin{definition}[Checkerboard two-coloring of the periodic square torus]%
@@ -447,6 +474,7 @@ to be even.
     versus $\{1,3\}$ of \cite[Section~7.1]{Schuch2010PEPS}.
 \end{theorem}
 \begin{proof}\leanok
+    \uses{thm:peps_kitaev_periodic_tiling}
     When $2\mid w$ and $2\mid h$, stepping by $+1$ in $\mathbb Z_w$ or
     $\mathbb Z_h$ flips the parity of the canonical representative, so the
     parity coloring is proper. Conversely, walking $w$ steps along the
@@ -455,6 +483,6 @@ to be even.
     $2\mid w$ and $2\mid h$. For $w,h\geq2$, adjacency in the simple torus
     graph coincides with sharing a labelled bond. On $(2w)\times(2h)$, the
     doubled coordinates $(2x+a,2y+b)$ with $a,b\in\{0,1\}$ have sum congruent
-    modulo~$2$ to $a+b$, which is even precisely at corners $0=(0,0)$ and
-    $2=(1,1)$.
+    modulo~$2$ to $a+b$, which is even precisely at corners $0=(1,1)$ and
+    $2=(0,0)$.
 \end{proof}

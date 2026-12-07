@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
+import TNLean.PEPS.ParentHamiltonian.Torus.NativeTorusClosureMembership
 import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
 import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
 import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
@@ -24,7 +25,7 @@ ground-state criterion. Also proves the exact odd-period Kitaev checkerboard bip
 (a proper two-coloring of the torus exists iff both `width` and `height` are even).
 
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Theorems 5.5, 5.7, and 5.9
-(`Papers/1001.3807/paper_v3.tex`, lines 1421–1621) and Section 7.1 (lines 2718–2827).
+(`Papers/1001.3807/paper_v3.tex`, lines 1424–1621) and Section 7.1 (lines 2718–2827).
 -/
 
 noncomputable section
@@ -51,7 +52,7 @@ local notation "tTail" => torusLabelledBondTail (width := width) (height := heig
 local notation "tHead" => torusLabelledBondHead (width := width) (height := height)
 
 /-- Nonuniform labelled-bond torus closure on `TorusLabelledBond width height` (`w, h ≥ 1`).
-Source: SCP10, Definition 5.6, lines 1421–1525. -/
+Source: SCP10, Definition 5.6, lines 1515–1525. -/
 def torusLabelledDependentClosure (g h : G) : ManyBody.Config Phys → ℂ :=
   network tTail tHead D A (fun e ↦ U e (torusLabelledClosure g h e))
 
@@ -59,19 +60,6 @@ def torusLabelledDependentClosure (g h : G) : ManyBody.Config Phys → ℂ :=
 def torusLabelledDependentCommutingClosureSpan : Submodule ℂ (ManyBody.Config Phys → ℂ) :=
   Submodule.span ℂ (Set.range fun p : {p : G × G // Commute p.1 p.2} ↦
     torusLabelledDependentClosure D U A p.1.1 p.1.2)
-
-private theorem network_vertexGauge_of_localInvariant [Finite G]
-    (hA : ∀ v g, localSiteMap tTail tHead D A v ∘ₗ
-      incidentRepresentation tTail tHead D U v g = localSiteMap tTail tHead D A v)
-    (p : TB → G) (r : TV → G) :
-    network tTail tHead D A (fun e ↦ U e (r (tHead e) * p e * (r (tTail e))⁻¹)) =
-      network tTail tHead D A (fun e ↦ U e (p e)) := by
-  let _ := Fintype.ofFinite G
-  let F := fun v ↦ LinearMap.toMatrix' (localSiteMap tTail tHead D A v)
-  rw [← physicalMap_recover_representationAveragingSite tTail tHead D _ A hA,
-    ← physicalMap_network, ← physicalMap_network]
-  exact congrArg (Matrix.piKronecker F).mulVecLin
-    (funext fun σ ↦ network_averagingSite_vertexGauge tTail tHead D U p r σ)
 
 omit [NeZero width] [NeZero height] in
 private theorem torusLabelledClosure_conjugate (x g h : G) (e : TB) :
@@ -101,7 +89,7 @@ theorem torusLabelledDependentClosure_conjugate [Finite G]
     torusLabelledDependentClosure D U A (x * g * x⁻¹) (x * h * x⁻¹) =
       torusLabelledDependentClosure D U A g h := by
   unfold torusLabelledDependentClosure; simp_rw [torusLabelledClosure_conjugate]
-  exact network_vertexGauge_of_localInvariant D U A hA (torusLabelledClosure g h) (fun _ ↦ x)
+  exact network_vertexGauge_of_invariant tTail tHead D U A hA (torusLabelledClosure g h) (fun _ ↦ x)
 
 /-- Nonuniform labelled-bond torus closure indexed by `PairConjugacyClass G`. SCP10, Def. 5.8. -/
 def torusLabelledDependentClosureClass [Finite G]
@@ -221,7 +209,8 @@ abbrev TorusLabelledPlaquetteBoundaryEndpoint (q : TV) :=
 abbrev TorusLabelledPlaquetteBoundaryConfig (q : TV) :=
   (p : TorusLabelledPlaquetteBoundaryEndpoint (width := width) (height := height) q) → D p.1.1
 
-/-- Virtual configurations on the four internal labelled bonds of plaquette `q`. -/
+/-- Virtual configurations on the internal labelled bonds of plaquette `q` (four distinct
+bonds when `width, height ≥ 2`). -/
 abbrev TorusLabelledPlaquetteInternalConfig (q : TV) :=
   (e : {e : TB // e ∈ PB q}) → D e.1
 
@@ -282,8 +271,9 @@ def torusLabelledDependentPlaquetteLocalConfig (q : TV) (θ : PBdy q)
     (v : {v : TV // v ∈ PR q}) : LocalConfig tTail tHead D v.1 :=
   fun p ↦ if h : p.1.1 ∈ PB q then x ⟨p.1.1, h⟩ else θ ⟨p.1, p.2.symm ▸ v.2, h⟩
 
-/-- Open four-site plaquette contraction on `TorusLabelledBond width height` with bond-dependent
-`D`, site-dependent `Phys`, and site tensors `A`. Source: SCP10, Section 5 and Theorem 5.7. -/
+/-- Open plaquette contraction on `TorusLabelledBond width height` (a four-site plaquette when
+`width, height ≥ 2`) with bond-dependent `D`, site-dependent `Phys`, and site tensors `A`.
+Source: SCP10, Section 5 and Theorem 5.7. -/
 def torusLabelledDependentPlaquetteOpenWeight
     (A : (v : TV) → LocalConfig tTail tHead D v → Phys v → ℂ) (q : TV) (θ : PBdy q)
     (σ : ManyBody.RegionConfig Phys (PR q)) : ℂ :=
@@ -291,13 +281,15 @@ def torusLabelledDependentPlaquetteOpenWeight
     ∏ v : {v : TV // v ∈ PR q},
       A v.1 (torusLabelledDependentPlaquetteLocalConfig D q θ x v) (σ v)
 
-/-- Local four-site plaquette ground space on `TorusLabelledBond width height`. SCP10, Thm. 5.7. -/
+/-- Local plaquette ground space on `TorusLabelledBond width height` (four distinct sites when
+`width, height ≥ 2`). SCP10, Thm. 5.7. -/
 def torusLabelledDependentPlaquetteGroundSpace
     (A : (v : TV) → LocalConfig tTail tHead D v → Phys v → ℂ) (q : TV) :
     Submodule ℂ (ManyBody.RegionConfig Phys (PR q) → ℂ) :=
   Submodule.span ℂ (Set.range (torusLabelledDependentPlaquetteOpenWeight D A q))
 
-/-- Positive semidefinite local four-spin parent interaction on plaquette `q` with kernel
+/-- Positive semidefinite local plaquette parent interaction on plaquette `q` (a four-spin
+interaction when `width, height ≥ 2`) with kernel
 `torusLabelledDependentPlaquetteGroundSpace D A q`. Source: SCP10, Section 5 and Theorem 5.7. -/
 def IsTorusLabelledDependentPlaquetteParent [∀ v, Fintype (Phys v)]
     (A : (v : TV) → LocalConfig tTail tHead D v → Phys v → ℂ) (q : TV)
@@ -341,22 +333,10 @@ private theorem place_dep_mulVec_cutEquiv [∀ v, Fintype (Phys v)] [∀ v, Deci
     (σ : ManyBody.RegionConfig Phys (PR q)) (τ : ManyBody.ComplConfig Phys (PR q)) :
     (ManyBody.place (X := Phys) (PR q) P *ᵥ Ψ) ((ManyBody.cutEquiv Phys (PR q)).symm (σ, τ)) =
       (P *ᵥ fun ν ↦ Ψ ((ManyBody.cutEquiv Phys (PR q)).symm (ν, τ))) σ := by
-  classical
-  simp only [Matrix.mulVec, dotProduct]
-  rw [← (ManyBody.cutEquiv Phys (PR q)).symm.sum_comp, Fintype.sum_prod_type]
-  have hEq (ν : ManyBody.RegionConfig Phys (PR q)) (τ' : ManyBody.ComplConfig Phys (PR q)) :
-      ManyBody.place (X := Phys) (PR q) P ((ManyBody.cutEquiv Phys (PR q)).symm (σ, τ))
-        ((ManyBody.cutEquiv Phys (PR q)).symm (ν, τ')) = if τ = τ' then P σ ν else 0 := by
-    rw [ManyBody.place_apply]
-    have hiff : (∀ v ∉ PR q, (ManyBody.cutEquiv Phys (PR q)).symm (σ, τ) v =
-        (ManyBody.cutEquiv Phys (PR q)).symm (ν, τ') v) ↔ τ = τ' :=
-      ⟨fun h ↦ funext fun v ↦ by
-          simpa only [ManyBody.cutEquiv_symm_apply_not_mem _ _ v.2] using h v.1 v.2,
-       fun h v hv ↦ by subst h; simp only [ManyBody.cutEquiv_symm_apply_not_mem _ _ hv]⟩
-    rw [if_congr hiff rfl rfl]; split_ifs
-    · congr 1 <;> funext v <;> exact ManyBody.cutEquiv_symm_apply_mem _ _ v.2
-    · rfl
-  simp only [hEq, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+  rw [ManyBody.place_mulVec_apply]
+  simp only [Equiv.apply_symm_apply, Matrix.mulVec, dotProduct]
+  exact Finset.sum_congr rfl fun ν _ ↦ by
+    congr 2; funext v; exact ManyBody.cutEquiv_symm_apply_mem σ τ v.2
 
 private theorem place_depPlaquetteParent_mulVec_eq_zero_iff
     [∀ v, Fintype (Phys v)] [∀ v, DecidableEq (Phys v)]
@@ -405,12 +385,9 @@ private theorem sum_int_identity_collapse [∀ e, DecidableEq (D e)] (q : TV)
     (∑ ξ, (∏ e : PInt q, (1 : Matrix (D e.1) (D e.1) ℂ) (ξ e).1 (ξ e).2) * f ξ) =
       ∑ x : TorusLabelledPlaquetteInternalConfig (width := width) (height := height) D q,
         f (fun e ↦ (x e, x e)) := by
-  classical
-  let ePair := Equiv.arrowProdEquivProdArrow (PInt q) (fun e ↦ D e.1) (fun e ↦ D e.1)
-  rw [← ePair.symm.sum_comp, Fintype.sum_prod_type]
-  simp only [ePair, Equiv.arrowProdEquivProdArrow, Equiv.coe_fn_symm_mk, Matrix.one_apply,
-    Fintype.prod_boole, ← funext_iff, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
-    Finset.mem_univ, ↓reduceIte]
+  rw [← (endpointPairEquiv (fun e : PInt q ↦ D e.1)).sum_comp]
+  exact sum_identityWeight_mul (fun e : PInt q ↦ D e.1)
+    (fun β ↦ f (endpointPairEquiv (fun e : PInt q ↦ D e.1) β))
 
 private theorem prod_split_finset {α : Type*} [Fintype α] [DecidableEq α] (s : Finset α)
     (f : α → ℂ) :
@@ -595,7 +572,8 @@ theorem torusLabelledDependentCommutingClosureSpan_le_parentKernel
   rw [ManyBody.Interaction.ofPlace_term, place_depPlaquetteParent_mulVec_eq_zero_iff D A q (hP q)]
   intro τ; obtain ⟨r, hr⟩ := exists_torusLabelledClosureGauge g h hgh q.1 q.2
   unfold torusLabelledDependentClosure
-  rw [← network_vertexGauge_of_localInvariant D U A hA (torusLabelledClosure g h) r]; simp_rw [hr]
+  rw [← network_vertexGauge_of_invariant tTail tHead D U A hA (torusLabelledClosure g h) r]
+  simp_rw [hr]
   refine network_slice_mem_depPlaquetteGroundSpace_of_internal_eq_one D A _ q (fun e he ↦ ?_) τ
   rw [torusLabelledClosureAt_eq_one_of_not_mem g h q.1 q.2 e
     (plaquetteBonds_not_mem_own_seamCut q he), map_one]
@@ -680,6 +658,7 @@ theorem finrank_ker_torusLabelledDependentPlaquetteParent
   rw [ker_torusLabelledDependentPlaquetteParent_eq_commutingClosureSpan D U A P hU hA hP]
   exact finrank_torusLabelledDependentCommutingClosureSpan D U A hU hA
 
+omit [Finite G] in
 /-- Centralizer-sum form of the nonuniform labelled-bond parent ground-space dimension (`w, h ≥ 2`).
 Source: SCP10, Theorem 5.9, lines 1582–1621. -/
 theorem finrank_ker_torusLabelledDependentPlaquetteParent_eq_sum_card_centralizer [Fintype G]
@@ -696,7 +675,8 @@ theorem finrank_ker_torusLabelledDependentPlaquetteParent_eq_sum_card_centralize
 
 /-- **Nonuniform ground-state criterion without `G`-isometry (`width, height ≥ 2`):**
 the total positive plaquette parent Hamiltonian annihilates
-`torusLabelledDependentClosure D U A g h` if and only if `Commute g h`. SCP10, Thm. 5.5. -/
+`torusLabelledDependentClosure D U A g h` if and only if `Commute g h`.
+Source: SCP10, Theorems 5.5, 5.7, and 5.9. -/
 theorem torusLabelledDependentPlaquetteHamiltonian_commutingClosure_iff
     (hU : ∀ e, Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp (U e)))
     (hA : ∀ v, IsGInjective (incidentRepresentation tTail tHead D U v)
