@@ -25,9 +25,16 @@ or approximating-gap assumption is made. The zero-range case uses exact commutin
 filters; the positive-range case uses the proved metric localization estimate.
 
 **Local fix (periodic hierarchy):** the norm deficiency uses the corrected recurrence
-and the closing edge has one further spectral window. See
+(measured against the original ground vector in the unique-ground-state theorem) and the
+closing edge has one further spectral window. See
 `docs/paper-gaps/hastings05_hierarchical_projection.tex` and
-`docs/paper-gaps/hastings05_hierarchical_energy.tex`.
+`docs/paper-gaps/hastings05_hierarchical_energy.tex`. Applies to
+`exists_periodicPhysicalHierarchy`, `exists_periodicPhysicalHierarchy_of_isGapped`.
+
+**Scope restriction (unique ground state):** The degenerate-ground-space basis
+construction is separate; see
+https://sirui-lu.com/QICLean/paper-gaps/hastings05_two_dim_ground_basis.pdf. Applies to
+`exists_periodicPhysicalHierarchy_of_isGapped`.
 
 Source: Hastings, arXiv:cond-mat/0508554v3, lines 169–190, 285–374 and 609–743.
 
@@ -264,15 +271,6 @@ parameters; the spectral-window centres use expectations in the specified
 ground vector. No ground-vector-free algorithm or running time is asserted.
 This supplies the one-ground-state case of Hastings,
 arXiv:cond-mat/0508554v3, lines 375–387 and 609–743.
-
-**Scope restriction (unique ground state):** The degenerate-ground-space
-basis construction is separate; see
-https://sirui-lu.com/QICLean/paper-gaps/hastings05_two_dim_ground_basis.pdf.
-
-**Local fix (periodic hierarchy):** the norm deficiency is measured against
-the original ground vector, and a further window controls the closing edge.
-See `docs/paper-gaps/hastings05_hierarchical_projection.tex` and
-`docs/paper-gaps/hastings05_hierarchical_energy.tex`.
 -/
 
 open Matrix QuantumCircuit ManyBody GaussianFilter

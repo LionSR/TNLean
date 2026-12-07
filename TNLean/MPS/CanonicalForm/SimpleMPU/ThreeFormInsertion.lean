@@ -20,6 +20,12 @@ the contractions `simple1` and `simple2` of arXiv:1703.09188, Proposition
 * `MPOTensor.mul_eq_mul_projector_mul_of_mem_threeFormSubmodule`
 * `MPOTensor.trace_mul_projector_eq_zero_of_mem_threeFormSubmodule`
 * `MPOTensor.IsMPU.blockTensor_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec`
+
+**Local fix (nil-matrix length):** The second blocking uses \(D^2\), replacing the
+unsupported strict intermediate bound; see
+<https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>. Applies to
+`IsMPU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec`,
+`IsMPU.blockOp_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec`.
 -/
 
 open scoped Matrix BigOperators
@@ -173,10 +179,7 @@ theorem trace_mul_projector_eq_zero_of_mem_threeFormSubmodule
 rank-one projector becomes MPU-simple after the corrected second operator blocking of
 exact length \(D^2\).
 
-Source: arXiv:1703.09188, Proposition III.3(ii), lines 405--427.
-
-**Local fix (nil-matrix length):** the second blocking uses \(D^2\), replacing the
-unsupported strict intermediate bound; see <https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>. -/
+Source: arXiv:1703.09188, Proposition III.3(ii), lines 405--427. -/
 theorem IsMPU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec
     [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
@@ -250,10 +253,7 @@ theorem IsMPU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec
 /-- A first-block MPU with supplied normalized rank-one fixed witnesses becomes
 MPU-simple after the corrected second operator blocking of exact length \(D^2\).
 
-Source: arXiv:1703.09188, Proposition III.3(ii), lines 405--427.
-
-**Local fix (nil-matrix length):** the second blocking uses \(D^2\), replacing the
-unsupported strict intermediate bound; see <https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>. -/
+Source: arXiv:1703.09188, Proposition III.3(ii), lines 405--427. -/
 theorem IsMPU.blockOp_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec
     [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)

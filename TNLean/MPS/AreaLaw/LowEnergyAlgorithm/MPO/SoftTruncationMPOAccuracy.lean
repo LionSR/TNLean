@@ -21,31 +21,11 @@ dominating every heat-time base. Taking scale at least three times the positive 
 required heat time in the strict small-time regime. Supporting a corrected ALVV, arXiv:1602.08828v2,
 `lem:exp-approx-eff`, lines 1262–1268.
 
-**Local fix (cutoff and normalization):** this is the corrected interaction-label construction, not
-the printed physical-support estimate or a computational runtime result; see
-`docs/paper-gaps/alvv16_cluster_approximation.tex`.
-
-**Scope restriction (scale at least three times the order):** ALVV `lem:exp-approx-eff`, lines
-1262–1268, allows any scale with `t′ < (ln 2/2) t`; `softHeat_base_bounds` and
-`exists_softTruncation_mpo_of_accuracy` take `t ≥ 3m`, a sub-case of that range, while
-`exists_softTruncation_mpo_of_accuracy_of_base` carries no such restriction. See
-`docs/paper-gaps/alvv16_cluster_approximation.tex`.
-
 ## The actual soft-truncated Hamiltonian as an approximated operator chain
 
 The selected regional terms are masked from the original nearest-neighbour family. The exterior sum
 and scalar are represented exactly, and added to the directly constructed heat sum. Supporting a
 corrected ALVV, arXiv:1602.08828v2, `lem:exp-approx-eff`, lines 1262–1268.
-
-**Local fix (cutoff and normalization):** this is the corrected interaction-label construction, with
-the original local terms and scalar shift kept separate. It asserts no computational running time;
-see `docs/paper-gaps/alvv16_cluster_approximation.tex`.
-
-**Scope restriction (scale at least three times the order):** ALVV `lem:exp-approx-eff`, lines
-1262–1268, allows any scale with `t′ < (ln 2/2) t`;
-`exists_softTruncatedHamiltonian_mpo_of_accuracy` takes `t ≥ 3m`, a sub-case of that range, while
-`exists_softTruncatedHamiltonian_mpo_of_accuracy_of_base` carries no such restriction. See
-`docs/paper-gaps/alvv16_cluster_approximation.tex`.
 
 ## A finite family of actual regional soft replacements
 
@@ -56,19 +36,41 @@ be zero. An arbitrary real scalar shift is represented exactly.
 This is an operator-representation auxiliary to ALVV, arXiv:1602.08828v2,
 `t:aisefficient` and `t:aisgaplessefficient`, lines 1373–1392 and 1435–1442.
 
-**Local fix (cluster estimate and parameters):** the construction uses the corrected
-interaction-label estimate and independent scale at least three times order. It does not
-assert multi-region spectral comparisons, GEN or a running-time bound; see
-`docs/paper-gaps/alvv16_cluster_approximation.tex`.
-
 ## An actual MPO for selected regional soft replacements
 
 Only the selected regional sums are replaced. Reindexing the selected finite set preserves
 the same actual matrix and makes the represented bond depend on the number of replacements.
 This operator-construction auxiliary supports ALVV, arXiv:1602.08828v2,
-`t:aisefficient`, lines 1373–1392. It uses the corrected cluster construction and retains
-independent scale at least three times order; no efficient-GEN or running-time bound follows.
-See `docs/paper-gaps/alvv16_cluster_approximation.tex`.
+`t:aisefficient`, lines 1373–1392.
+
+**Local fix (interaction-label cluster estimate):** These MPO constructions use the corrected
+interaction-label cluster estimate (with original local terms and scalar shifts kept separate
+where applicable) rather than the printed physical-support estimate, and assert no multi-region
+original-Hamiltonian comparison, final GEN bounds, or computational running time; see
+`docs/paper-gaps/alvv16_cluster_approximation.tex`. Applies to
+`exists_softTruncation_mpo_of_accuracy_of_base`, `exists_softTruncation_mpo_of_accuracy`,
+`exists_softTruncatedHamiltonian_mpo_of_accuracy_of_base`,
+`exists_softTruncatedHamiltonian_mpo_of_accuracy`,
+`exists_regional_softTruncations_hermitian_mpo_of_accuracy`,
+`exists_selected_regional_softTruncations_hermitian_mpo_of_accuracy`,
+`exists_regional_softTruncations_mpo_buffered_spectral_comparison`,
+`exists_interval_physical_soft_closeness_and_mpo`.
+
+**Local fix (exponential-moment residual):** The physical spectral-window comparison uses the
+corrected exponential-moment residual at scale `t = 3m` rather than the false printed uniform
+energy estimate; see `docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex`. Applies to
+`exists_interval_physical_soft_closeness_and_mpo`.
+
+**Scope restriction (scale at least three times the order):** ALVV `lem:exp-approx-eff`, lines
+1262–1268, allows any scale with `t′ < (ln 2/2) t`. `softHeat_base_bounds`,
+`exists_softTruncation_mpo_of_accuracy`, `exists_softTruncatedHamiltonian_mpo_of_accuracy`,
+`exists_regional_softTruncations_hermitian_mpo_of_accuracy`,
+`exists_selected_regional_softTruncations_hermitian_mpo_of_accuracy`, and
+`exists_regional_softTruncations_mpo_buffered_spectral_comparison` take `t ≥ 3m`, and
+`exists_interval_physical_soft_closeness_and_mpo` takes `t = 3m`, while
+`exists_softTruncation_mpo_of_accuracy_of_base` and
+`exists_softTruncatedHamiltonian_mpo_of_accuracy_of_base` carry no such restriction. See
+`docs/paper-gaps/alvv16_cluster_approximation.tex`.
 
 It also contains the following results.
 
@@ -436,12 +438,6 @@ One Hermitian matrix product operator is constructed before every energy cutoff 
 Its global operator-norm approximation gives both directed low-energy comparisons, with
 no assumption on the intervening spectrum. This is an auxiliary for ALVV,
 arXiv:1602.08828v2, `t:aisefficient` and `t:aisgaplessefficient`, lines 1412–1420 and 1446–1457.
-
-**Local fix (cluster estimate and parameters):** the representation uses the corrected
-interaction-label cluster estimate and independent scale at least three times order.
-The comparison concerns the actual regional soft sum and its represented approximant;
-it does not establish the paper's final GEN bounds or its comparison with the original
-Hamiltonian. See `docs/paper-gaps/alvv16_cluster_approximation.tex`.
 -/
 
 open Matrix Finset
@@ -509,16 +505,6 @@ The order is chosen before every physical Hamiltonian. The actual soft replaceme
 proved spectral-window comparisons and constructed operator tensors at any requested norm
 accuracy, with a logarithmic cluster order. Supporting the corrected moment and label routes to
 ALVV, arXiv:1602.08828v2, `lem:exp-approx` and `lem:exp-approx-eff`, lines 1195–1268.
-
-**Local fix (parameters and corrected estimates):** scale is three times order. The proof uses
-the corrected exponential-moment residual and interaction-label cluster estimate. Neither
-false printed estimate nor a computational running time is asserted; see
-`docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex` and
-`docs/paper-gaps/alvv16_cluster_approximation.tex`.
-
-**Scope restriction (scale three times the order):** ALVV `lem:exp-approx-eff`, lines
-1262–1268, allows any scale with `t′ < (ln 2/2) t`; this module takes `t = 3m`, a sub-case of
-that range. See `docs/paper-gaps/alvv16_cluster_approximation.tex`.
 -/
 
 open Matrix

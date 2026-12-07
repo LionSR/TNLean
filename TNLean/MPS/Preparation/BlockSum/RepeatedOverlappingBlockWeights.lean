@@ -34,13 +34,18 @@ The overlaps `zⱼ = ⟨Ω_j|φ_M(L_jᴴ P)⟩` are estimated relative to the we
 (`exists_norm_mpvOverlap_sub_ite_le`). Hence `∑ⱼ conj(βⱼ) zⱼ = b (1 + O(y e^{O(y)}))`, and the
 factor `min(1, b)^{-1/2}` of the absolute estimate disappears.
 
-**Local fix (corrected fixed-point state):** the approximating state is the corrected state
+**Local fix (corrected fixed-point state):** The approximating state is the corrected state
 `V^{⊗M} ∑ⱼ αⱼ L_j^{⊗M} |Ω_j⟩`, not the state of eq. (S7), which fails for `m_j ≥ 2`. Documented
-in `docs/paper-gaps/mswc24_repeated_block_corrected_state.tex`.
+in `docs/paper-gaps/mswc24_repeated_block_corrected_state.tex`. Applies to
+`sum_star_copyApproxVector_mul_mpv`, `sum_norm_sq_copyApproxVector_le`,
+`exists_approximationError_le_repeatedOverlappingBlockSum`,
+`exists_approximationError_le_mul_repeatedOverlappingBlockSum`.
 
-**Local fix (rate of the overlapping blocks):** the rate `e^{-γ q/ξ_diag}` of the source is
+**Local fix (rate of the overlapping blocks):** The rate `e^{-γ q/ξ_diag}` of the source is
 replaced by `e^{-γ q/ξ}` with `ξ ≥ max(ξ_diag, ξ_off-diag)`. Documented in
-`docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
+`docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`. Applies to
+`exists_approximationError_le_repeatedOverlappingBlockSum`,
+`exists_approximationError_le_mul_repeatedOverlappingBlockSum`.
 
 ## Main declarations
 
@@ -87,10 +92,6 @@ of the corrected state with the target is `∑ⱼ conj(αⱼ) zⱼ` with `zⱼ =
 approximating state can only increase the overlap. The error bound itself is
 `MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum`
 (`TNLean.MPS.Preparation.RepeatedOverlappingBlockWeights`).
-
-**Local fix (corrected fixed-point state):** the approximating state is the corrected state
-`V^{⊗M} ∑ⱼ αⱼ L_j^{⊗M} |Ω_j⟩`, not the state of eq. (S7), which fails for `m_j ≥ 2`. Documented
-in `docs/paper-gaps/mswc24_repeated_block_corrected_state.tex`.
 
 ### Main declarations
 

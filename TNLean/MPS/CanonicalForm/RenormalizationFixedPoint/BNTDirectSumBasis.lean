@@ -14,6 +14,13 @@ import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 This file proves that the multiplicity-one unit-weight direct-sum representative
 of a BNT canonical form is in literal CPSV canonical form and that its distinct
 blocks form a basis of normal tensors.
+
+**Scope restriction (multiplicity-one unit weights):** These statements cover
+the direct sum of the distinct basis tensors with one unit-weight copy each;
+repeated copies and raw sector weights of arXiv:1606.00608, eq. `II_CF1`,
+remain outside this scope. See
+`docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. Applies to
+`isCanonicalForm_basisDirectSum`, `isBasisOfNormalTensors_basisDirectSum`.
 -/
 
 open MPTensor
@@ -39,12 +46,7 @@ variable {P : SectorDecomposition (Fin d)}
 is in literal CPSV canonical form.
 
 Each basis tensor is normal because it is irreducible and left-canonical, and
-its retained coordinates are exactly the ambient direct-sum coordinates.
-
-**Scope restriction (multiplicity-one unit weights):** the statement covers
-one unit-weight copy of each distinct basis tensor. It does not reconstruct the
-raw weighted repeated-copy tensor of arXiv:1606.00608, eq. `II_CF1`; see
-`docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
+its retained coordinates are exactly the ambient direct-sum coordinates. -/
 theorem isCanonicalForm_basisDirectSum
     (hCF : IsLeftCanonicalBNTPresentation P) :
     IsCanonicalForm (directSumTensor P.basis) := by
@@ -66,12 +68,7 @@ families; and the eventual linear independence of the basis MPV states is part
 of the canonical form. This is the basis-of-normal-tensors relation of
 arXiv:1606.00608, lines 271--274, at the explicit multiplicity-one unit-weight
 representative $A=\bigoplus_j A_j$ used in the proof of Theorem
-`thm:main-MPS`, lines 534--541.
-
-**Scope restriction (multiplicity-one unit weights):** the statement covers
-the direct sum of the distinct basis tensors with one unit-weight copy each.
-Repeated copies and raw sector weights remain outside this statement; see
-docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex. -/
+`thm:main-MPS`, lines 534--541. -/
 theorem isBasisOfNormalTensors_basisDirectSum
     (hCF : IsLeftCanonicalBNTPresentation P) :
     IsBasisOfNormalTensors (directSumTensor P.basis)

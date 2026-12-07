@@ -20,7 +20,9 @@ Lemma `lem:blocking-arbitrary`.
 
 **Local fix (powered roots):** The printed root set omits the exponent p.
 The correct peripheral roots satisfy z^(m/gcd(m,p)) = 1; see
-`docs/paper-gaps/dccsp17_blocking_peripheral_roots.tex`.
+`docs/paper-gaps/dccsp17_blocking_peripheral_roots.tex`. Applies to
+`IsPeriodic.peripheral_block`, `IsPeriodic.peripheral_compressed_block`,
+`IsPeriodic.peripheral_compressed_stepOrbit_eq`.
 
 ## Main results
 
@@ -156,9 +158,6 @@ section Eigenvalues
 The cyclic projections produce eigenvectors for all roots of unity of order
 m/gcd(m,p), as in arXiv:1708.00029, Lemma 6. Irreducibility and eigenvalue
 multiplicities are separate from this equality of spectral sets.
-
-**Local fix (powered roots):** The peripheral root order is m/gcd(m,p), correcting
-the omitted exponent in the paper; see `docs/paper-gaps/dccsp17_blocking_peripheral_roots.tex`.
 
 ### Main results
 

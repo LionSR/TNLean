@@ -53,6 +53,22 @@ from the cited argument and is false without further hypotheses.
   purification paragraph and equation (4).
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Proposition `PropILILp1` and Appendix C, line 1319.
+
+**Scope restriction (local purification and purifying bond dimension):** None of
+these theorems asserts that an arbitrary positive MPDO admits a local purification,
+nor proves the unrestricted bound in the MPO bond dimension `D` asserted in
+arXiv:1606.00608, Proposition 4.5. Specifically,
+`mutualInfoChain_le_of_bipartitioned_channel_image` assumes an explicit
+bipartitioned local-channel-image identity from a pure MPS of bond dimension `D'`,
+`mutualInfoChain_le_of_lpdoWitness` assumes an explicit local-purification witness
+and bounds the mutual information in its purifying bond dimension `D'`, and
+`IsLPDO.exists_forall_bipartitionedNormalizedMPO_eq_blockAncillaryTrace` and
+`IsLPDO.exists_mutualInfoChain_le_purifyingBond` remain restricted to `IsLPDO` and
+are existential in the purifying bond dimension `D'`. See
+<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf>.
+Applies to `IsLPDO.exists_forall_bipartitionedNormalizedMPO_eq_blockAncillaryTrace`,
+`mutualInfoChain_le_of_bipartitioned_channel_image`,
+`mutualInfoChain_le_of_lpdoWitness`, `IsLPDO.exists_mutualInfoChain_le_purifyingBond`.
 -/
 
 open scoped Matrix ComplexOrder Kronecker
@@ -270,13 +286,7 @@ finite-chain operator is obtained by ancillary traces across every cut.
 
 This is the cut-uniform form of the finite-chain channel identity in the
 mixed-PEPS purification argument preceding equation (4) of arXiv:0704.3906,
-using the local purification of arXiv:1606.00608, Section 4.3.
-
-**Scope restriction:** the conclusion remains restricted to LPDOs and exposes
-the purifying bond dimension. It is not the unrestricted finite-chain estimate
-in the MPO bond dimension asserted for every positive MPDO in arXiv:1606.00608,
-Proposition 4.5; see
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf>. -/
+using the local purification of arXiv:1606.00608, Section 4.3. -/
 theorem IsLPDO.exists_forall_bipartitionedNormalizedMPO_eq_blockAncillaryTrace
     {M : MPOTensor d D} (hLPDO : IsLPDO M) :
     ∃ (dK D' : ℕ)
@@ -302,13 +312,7 @@ dimension of `A`.
 
 This is the finite-chain estimate proved by the mixed-PEPS purification
 argument leading to equation (4) of arXiv:0704.3906, and cited at
-arXiv:1606.00608, Appendix C, line 1319.
-
-**Scope restriction:** the channel-image identity is an explicit hypothesis.
-For a locally purified tensor it must be derived by tracing the ancillary
-physical indices on the two blocks. An arbitrary positive MPO need not possess
-such a purification; see
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf>. -/
+arXiv:1606.00608, Appendix C, line 1319. -/
 theorem mutualInfoChain_le_of_bipartitioned_channel_image
     (M : MPOTensor d D) (A : MPSTensor dP D') (N L : ℕ) (hL : L ≤ N)
     (S : Matrix (Fin (dP ^ L)) (Fin (dP ^ L)) ℂ →ₗ[ℂ]
@@ -351,13 +355,7 @@ dimension of the purifying MPS.
 
 This is the locally purifiable specialization of the mixed-PEPS argument
 leading to equation (4) of arXiv:0704.3906. The local tensor identity is the
-purification equation `eq:MPDO-Puri-1` of arXiv:1606.00608 (line 751).
-
-**Scope restriction:** this theorem assumes an explicit local-purification
-representation; it does not assert that an arbitrary positive matrix product
-operator has a local purification. The bound is in the purifying bond dimension
-`D'`, not the MPO bond dimension `D`; see
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf>. -/
+purification equation `eq:MPDO-Puri-1` of arXiv:1606.00608 (line 751). -/
 theorem mutualInfoChain_le_of_lpdoWitness
     {dK D' : ℕ} (M : MPOTensor d D)
     (A : Fin d → Fin dK → Matrix (Fin D') (Fin D') ℂ)
@@ -384,13 +382,7 @@ dimension controls the finite-chain mutual information.
 
 The witness is precisely the local purification of arXiv:1606.00608,
 Section 4.3, and the estimate is the mixed-PEPS channel bound leading to
-equation (4) of arXiv:0704.3906.
-
-**Scope restriction:** the conclusion is existential in the purifying bond
-dimension and remains restricted to LPDOs. It is not the unrestricted bound in
-the MPO bond dimension asserted for arbitrary MPDOs in Proposition 4.5 of
-arXiv:1606.00608; see
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf>. -/
+equation (4) of arXiv:0704.3906. -/
 theorem IsLPDO.exists_mutualInfoChain_le_purifyingBond
     {M : MPOTensor d D} (hLPDO : IsLPDO M)
     (N L : ℕ) (hN : 0 < N) (hL : L ≤ N)

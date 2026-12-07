@@ -40,6 +40,12 @@ agree blockwise up to a permutation, dimension equality, and gauge-phase equival
 3. Dimension match: if `dimA i ≠ dimB j`, overlap → 0 by `mpvOverlap_tendsto_zero_of_dim_ne`.
 4. Gauge-phase equivalence: contrapositive of `mpvOverlap_tendsto_zero`.
 5. Injectivity of the assignment (hence permutation) from B-off-diagonal orthogonality.
+
+**Local fix (eventual span equality):** The source comparison holds only on a finite tail.
+Accordingly, these results assume eventual span equality rather than equality at every length;
+see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. Applies to
+`exists_perm_dimEq_gaugePhaseEquiv_of_overlapOrtho`,
+`exists_eq_numBlocks_and_equiv_gaugePhase_of_overlapOrtho`.
 -/
 
 open MPTensor
@@ -73,11 +79,6 @@ private lemma tendsto_mpvInner_one_of_overlap_one
 Two finite families of primitive blocks whose MPV overlaps are asymptotically orthonormal
 and which eventually span the same MPV subspace must agree blockwise up to a permutation,
 dimension equality, and gauge-phase equivalence.
-
-**Local fix (eventual span equality):** The source comparison holds only on a
-finite tail.  Accordingly, this result assumes eventual span equality rather
-than equality at every length.  See
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 
 Source context: CPSV16, arXiv:1606.00608, lines 522--525 and 1305--1307.
 -/
@@ -418,11 +419,6 @@ Two BNT-like families with possibly different numbers of blocks `gA`, `gB`
 that are injective, normalised, asymptotically orthonormal, and eventually span
 the same MPV subspace must have `gA = gB` and agree blockwise up to a
 permutation, dimension equality, and gauge-phase equivalence.
-
-**Local fix (eventual span equality):** The source comparison holds only on a
-finite tail.  Accordingly, this result assumes eventual span equality rather
-than equality at every length.  See
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 
 Source context: CPSV16, arXiv:1606.00608, lines 522--525 and 1305--1307.
 -/

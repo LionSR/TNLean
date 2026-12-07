@@ -19,6 +19,11 @@ Lemma `lemuisometry` (lines 553--556).
 The staggered paper-$u$ network of Figure `II_uUnitary.png` (lines 536--556) is
 contracted in `SourceUCompleteNetwork`; the blocked shapes below are its
 inputs, not that identity itself.
+
+**Local fix (nil-matrix length):** The second blocking uses \(D^2\); see
+<https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>. Applies to
+`IsMPU.blockOp_mul_sq_simple_contractions_of_transfer_power`,
+`IsMPUCanonicalFormII.forced_block_simple_contractions`.
 -/
 
 open scoped Matrix BigOperators ComplexOrder
@@ -77,10 +82,7 @@ exact simple contractions obtained from the supplied fixed matrix and the
 identity left vector.
 
 Source: arXiv:1703.09188, equations `Erightleft`, `simple1`, and `simple2`,
-lines 397--427.
-
-**Local fix (nil-matrix length):** the second blocking uses \(D^2\); see
-<https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>. -/
+lines 397--427. -/
 theorem IsMPU.blockOp_mul_sq_simple_contractions_of_transfer_power
     [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρtrace : Matrix.trace ρ = 1)
@@ -142,10 +144,7 @@ are the fields of the convention, so they are no longer restated here.
 
 Source: arXiv:1703.09188, Section III.A, lines 397--427. The forced simple
 block is subsequently used in Lemma III.7, lines 550--556; Theorem III.8 uses
-that lemma at lines 589 and 592.
-
-**Local fix (nil-matrix length):** the second blocking uses \(D^2\); see
-<https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>. -/
+that lemma at lines 589 and 592. -/
 theorem IsMPUCanonicalFormII.forced_block_simple_contractions
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) :
     let J := max (D * D - 1) 1

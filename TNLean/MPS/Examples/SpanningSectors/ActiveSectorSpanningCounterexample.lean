@@ -49,6 +49,14 @@ settle the general absorbed-representative assertion documented in
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1406--1499
+
+**Scope restriction (one explicit tensor):** These constructions and theorem prove
+only that the selected four-sector inverse-map factorization is nonminimal for this
+tensor. They neither supply a coarsening result for arbitrary physical-sector
+factorizations nor settle the general factorization assertion documented in
+<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>. Applies to
+`oneSectorFactorization`, `oneSectorNeighboringTraceFactorization`,
+`exists_oneSector_neighboringTraceFactorization`.
 -/
 
 open scoped Matrix BigOperators ComplexOrder
@@ -272,11 +280,6 @@ equation `AppUkU=rl`, lines 1381--1388. -/
 parity of the physical index controls the left Pauli \(Z\), while division by
 two controls the right Pauli \(Z\).
 
-**Scope restriction (one explicit tensor):** This construction proves only
-that the selected four-sector inverse-map factorization is nonminimal for this
-tensor.  It does not settle the general factorization assertion documented in
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
-
 Derived from the physical-sector identity in arXiv:1606.00608, Appendix C.2,
 equation `AppUkU=rl`, lines 1381--1388. -/
 noncomputable def oneSectorFactorization : PhysicalSectorFactorization tensor where
@@ -368,11 +371,6 @@ lemma oneSector_neighboringOperator_trace
 /-- Positivity and the trace factorization \(1=1\cdot1\) for the one-sector
 physical factorization.
 
-**Scope restriction (one explicit tensor):** This construction proves only
-that the selected four-sector inverse-map factorization is nonminimal for this
-tensor.  It does not settle the general factorization assertion documented in
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
-
 Derived from the neighboring-trace identities in arXiv:1606.00608,
 Appendix C.2, lines 1389--1403. -/
 noncomputable def oneSectorNeighboringTraceFactorization :
@@ -392,12 +390,6 @@ noncomputable def oneSectorNeighboringTraceFactorization :
 /-- The explicit counterexample tensor admits a one-sector physical
 factorization whose neighboring operator is positive semidefinite and whose
 trace factors with normalized product.
-
-**Scope restriction (one explicit tensor):** This theorem proves only that the
-selected four-sector inverse-map factorization is nonminimal for this tensor.
-It neither supplies a coarsening result for arbitrary physical-sector
-factorizations nor settles the general assertion documented in
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
 
 Derived from the physical-sector and neighboring-trace identities in
 arXiv:1606.00608, Appendix C.2, equations `AppUkU=rl` and `etarl`, lines

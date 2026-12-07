@@ -51,11 +51,17 @@ that the replaced chain has norm `O(1)`; its untruncated windows give norm up to
 is the bound used here, with the printed choice of `ℓ`, of order `γ⁻¹ log² d` up to logarithmic
 factors. The proof at line 1606 states bond dimension `O(d^k)`; the argument gives
 `(d² + 4)^{k+1}`, which still has the theorem's form `2^{Õ(γ⁻² log⁵ d)}`. See
-`docs/paper-gaps/alvv16_ff_truncated_norm.tex`.
+`docs/paper-gaps/alvv16_ff_truncated_norm.tex`. The bond-dimension bound applies to
+`operatorSchmidtRank_aeval_threeRegion_cut_le`,
+`operatorSchmidtRank_aeval_threeRegion_region_le`, `exists_long_frustrationFree_family`,
+`exists_frustrationFree_improving_family_words`, `exists_frustrationFree_improving_family`, and
+the replaced-chain norm bound applies to the last three.
 
 **Local fix (viability boundary):** As for Theorem `t:ais`, the improvement is stated for
 viability error `δ < 1`, where `Δ / (1 - δ)²` is defined; see
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
+https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf. Applies to
+`exists_long_frustrationFree_family`, `exists_frustrationFree_improving_family_words`,
+`exists_frustrationFree_improving_family`.
 -/
 
 open ManyBody (card_interval_le interval interval_mono mem_interval)
@@ -807,11 +813,7 @@ chains of zero ground energy, which are exactly the frustration-free ones. The t
 assumed to be projectors: each is replaced by its range projection, as at line 1457. The formula
 uses
 `d = max (q, 2)` so that it is meaningful for every local dimension; for `q ≥ 2` it is `q`.
-The running-time clause is not formalized.
-
-**Local fix (viability boundary):** the improvement is stated for `δ < 1`, where
-`Δ / (1 - δ)²` is defined; see
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf. -/
+The running-time clause is not formalized. -/
 theorem exists_frustrationFree_improving_family :
     ∃ A : ℝ, 1 ≤ A ∧
       ∀ (L q p r : ℕ), p ≤ r → r ≤ L →

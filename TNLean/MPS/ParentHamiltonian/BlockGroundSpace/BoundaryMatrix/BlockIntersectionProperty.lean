@@ -38,6 +38,17 @@ which is the form compatible with the normalization
 \(\sum_\rho A^j_\rho(A^j_\rho)^\dagger=I\). The source line omits this adjoint;
 the correction is recorded in
 `docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`.
+
+**Local fix (missing adjoint):** The printed definition
+\(E^j=\sum_k C^j_k A^j_k\) (arXiv:quant-ph/0608197, line 1449) omits the
+adjoint required by the right-canonical identity
+\(\sum_k A^j_k A^{j\dagger}_k=I\). These declarations use the adjoint-corrected
+matrix \(E^j=\sum_k C^j_k A^{j\dagger}_k\); see
+`docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex` and
+`docs/paper-gaps/pgvwc07_common_identity_coefficients.tex`. Applies to
+`pgvwc07_complementary_word_boundary_identities_of_trace_decomposition`,
+`pgvwc07_mem_iSup_groundSpace_of_trace_decomposition`,
+`pgvwc07_complementary_word_cde_identities_of_trace_decomposition`.
 -/
 
 section
@@ -229,13 +240,7 @@ such that
   (X_jA^j_\beta)A^j_\rho=A^j_\beta E_{j,\rho}.
 \]
 This is the word-valued form of arXiv:quant-ph/0608197, Theorem 12,
-proof lines 1446--1451.
-
-**Local fix (adjoint correction):** The source line writes
-\(E^j=\sum_k C^j_kA^j_k\), while the normalization step uses
-\(\sum_k A^j_kA^{j\dagger}_k=I\). The local identity uses the adjointed
-matrix \(E^j=\sum_k C^j_kA^{j\dagger}_k\), as recorded in
-`docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
+proof lines 1446--1451. -/
 theorem pgvwc07_complementary_word_boundary_identities_of_trace_decomposition
     {r : ℕ} {dim : Fin r → ℕ}
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
@@ -290,13 +295,7 @@ imply
   \psi\in \bigvee_j G_{n+2}(A^j).
 \]
 This is the local membership step in
-Theorem 12 of arXiv:quant-ph/0608197, proof lines 1446--1452.
-
-**Local fix (missing adjoint):** The printed definition
-\(E^j=\sum_a C_a^jA_a^j\) at line 1449 omits the adjoint required by the
-right-canonical identity used in the calculation. Here
-\(E^j=\sum_a C_a^jA_a^{j\dagger}\). See
-`docs/paper-gaps/pgvwc07_common_identity_coefficients.tex`. -/
+Theorem 12 of arXiv:quant-ph/0608197, proof lines 1446--1452. -/
 theorem pgvwc07_mem_iSup_groundSpace_of_trace_decomposition
     {r : ℕ} {dim : Fin r → ℕ}
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
@@ -693,13 +692,7 @@ such that
 This is the word-valued form of arXiv:quant-ph/0608197, Theorem 12, proof
 lines 1446--1451. The source notation is \(C^j_{i_1}\) and
 \(D^j_{i_{m+1}}\); the parameters \(\beta\) and \(\rho\) are the local word
-coordinates used here to state the same identity for an opened cyclic interval.
-
-**Local fix (adjoint correction):** The source line writes
-\(E^j=\sum_k C^j_kA^j_k\), while the normalization step uses
-\(\sum_k A^j_kA^{j\dagger}_k=I\). The local identity uses the adjointed
-matrix \(E^j=\sum_k C^j_kA^{j\dagger}_k\), as recorded in
-`docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
+coordinates used here to state the same identity for an opened cyclic interval. -/
 theorem pgvwc07_complementary_word_cde_identities_of_trace_decomposition
     {r : ℕ} {dim : Fin r → ℕ}
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))

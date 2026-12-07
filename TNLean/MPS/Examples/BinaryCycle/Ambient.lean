@@ -16,9 +16,11 @@ label $k$ is sent to the two-qubit basis vector $|k,k\rangle$, indexed by
 congruence of the binary model, so its supported entries and trace are
 transported exactly.
 
-**Local fix (support embedding):** the effective physical dimension $2$ is not
-identified with the ambient physical dimension $4$. It is included as the span
-of $|0,0\rangle$ and $|1,1\rangle$.
+**Local fix (support embedding):** The effective physical dimension $2$ is not
+identified with the ambient physical dimension $4$; it is included as the span
+of $|0,0\rangle$ and $|1,1\rangle$ (a support inclusion, not an equivalence
+between physical dimensions $2$ and $4$). See
+`docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
 
 **Scope restriction:** CPSV16, Example 4.11, lines 907--924 is cited only for
 the four operators $\eta_{k,h}$ and their two-qubit site interpretation. The
@@ -108,9 +110,6 @@ theorem inclusion_isometry : inclusionᴴ * inclusion = 1 := by
 
 /-- The source-facing ambient tensor, obtained by isometrically including the
 binary support model in the two-qubit one-site space.
-
-**Local fix (support embedding):** this is a support inclusion, not an equivalence between the
-physical dimensions $2$ and $4$.
 
 Source for the local $\eta_{k,h}$ family: arXiv:1606.00608, Example 4.11,
 lines 907--924. The embedding is the project derivation documented in

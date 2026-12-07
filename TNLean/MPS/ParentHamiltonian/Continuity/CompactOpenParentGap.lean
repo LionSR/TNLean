@@ -33,10 +33,10 @@ is a derivation recorded in
 `docs/paper-gaps/knabe88_finite_range_coefficient.tex`.
 
 **Scope restriction (sufficient interaction range):** The supplied-span
-assertion assumes \(R\geq S+1\), and the normal-block consequence uses a
-sufficient dimension bound. The unrestricted shorter-range assertion and
-its counterexample are recorded in
-`docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
+theorems assume \(R\geq S+1\), and the normal-block consequences use a
+sufficient dimension bound; none restricts the source definition of a parent
+interaction. The unrestricted shorter-range assertion and its counterexample
+are recorded in `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
 
 It also contains the following results.
 
@@ -200,13 +200,6 @@ Source: arXiv:1010.3732, Appendix A, lines 2475--2580, for compactness and
 positive interactions; arXiv:2011.12127, lines 2170--2172, for local positive
 comparison; Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2 and Section 6,
 for the open-chain gap.
-
-**Scope restriction (sufficient interaction range):** The supplied-span theorem
-assumes \(R\geq S+1\), and the normal-block corollary assumes the sufficient
-dimension bound. Neither assertion restricts the source definition of a
-parent interaction. The unrestricted shorter-range assertion and its
-counterexample are recorded in
-`docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
 -/
 
 /-- Continuous positive parent interactions for a compact family of several

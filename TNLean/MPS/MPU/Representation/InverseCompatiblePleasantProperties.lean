@@ -57,13 +57,20 @@ symmetry $U^L$ of `eq:truncsym` has total length $L=n+2$ and endpoint sites
 $a,b$.  The product $U^LU^\infty$ acts trivially on $p$ and outputs endpoint
 legs at $a$ and $b$, so the complementary truncated symmetry has bulk $q$ and
 the same two endpoint sites, traversed from $b$ to $a$: its total length is
-$m+2$, two more than the printed $\infty-L$
-(`docs/paper-gaps/fbc25_complementary_truncation_shared_endpoints.tex`).
-**Local fix (complementary length):** the equation is stated with this
-complementary truncated symmetry
-(`MPOTensor.SourceFactors.complementaryTruncatedSymmetry`); the leg of $U^L$ at
-$a$ (dimension $d_l$) is matched with the leg of the complement at $a$
-(dimension $d_r$) along the proved equality $d_l=d_r$.
+$m+2$, two more than the printed $\infty-L$.
+
+**Local fix (complementary length):** The equation `eq:UUU` is stated with
+this complementary truncated symmetry
+(`MPOTensor.SourceFactors.complementaryTruncatedSymmetry`), which shares its
+two endpoint sites $a,b$ with $U^L$ and therefore has total length $m+2$
+rather than the printed $\infty-L=m$; the leg of $U^L$ at $a$ (dimension
+$d_l$) is matched with the leg of the complement at $a$ (dimension $d_r$)
+along the proved equality $d_l=d_r$. See
+`docs/paper-gaps/fbc25_complementary_truncation_shared_endpoints.tex`.
+Applies to `complementaryTruncatedSymmetry`,
+`inverseCompatibleSourceFactors_truncatedSymmetry_mul_groupedMPO`,
+`exists_inverseCompatible_pleasantProperties`,
+`IsRepresentation.exists_inverseCompatible_pleasantProperties_of_inv_eq`.
 
 ## Main definitions
 
@@ -235,11 +242,6 @@ whole ring, is $\sigma$ times the complementary truncated symmetry, the
 identity on $p$ and the truncated symmetry on the sites $(b,q,a)$.  Here
 $\mathcal U=\mathcal U^\dagger$ up to the gauge, so $U^\infty_{g^{-1}}=U^\infty_g$.
 
-**Local fix (complementary length):** the complementary truncated symmetry
-shares the endpoint sites $a,b$ with $U^{n+2}$, so its total length is $m+2$,
-not the printed $\infty-L=m$
-(`docs/paper-gaps/fbc25_complementary_truncation_shared_endpoints.tex`).
-
 The proof is the contraction the source leaves to the reader: the periodic
 operator factors through the two arcs
 (`MPOTensor.inverseCompatibleGroupedMPO_eq_wordB_mul_complementaryArc`), and the
@@ -335,10 +337,7 @@ equality $d_r=d_l$.  Moreover the truncated symmetries of these factors satisfy
 The adjoint-simplicity premise of the source is derived from canonical form II.
 The right dressing is written $T^T\otimes I_d$ because the first source cut
 carries its column index in (virtual, physical) order; see
-`docs/paper-gaps/mpu_source_cut_orientation.tex`.  **Local fix (complementary
-length):** the complementary truncated symmetry of `eq:UUU` shares its two
-endpoint sites with $U^L$
-(`docs/paper-gaps/fbc25_complementary_truncation_shared_endpoints.tex`). -/
+`docs/paper-gaps/mpu_source_cut_orientation.tex`. -/
 theorem exists_inverseCompatible_pleasantProperties (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) (σ : ℂ) (hσ : (T : Matrix (Fin D) (Fin D) ℂ) *
       (T : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) = σ • 1) :
@@ -365,9 +364,7 @@ the chosen dagger-inverse gauge $T_g$ and sign $\sigma_g$ of `eq:defT` and
 `eq:modif_XY` and `eq:UUU`.
 
 Simplicity is part of the representation; simplicity of the adjoint is derived
-from canonical form II.  **Local fix (complementary length):** as in
-`MPOTensor.exists_inverseCompatible_pleasantProperties`
-(`docs/paper-gaps/fbc25_complementary_truncation_shared_endpoints.tex`). -/
+from canonical form II. -/
 theorem IsRepresentation.exists_inverseCompatible_pleasantProperties_of_inv_eq
     {G : Type*} [Group G] {d : ℕ} (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,

@@ -28,16 +28,21 @@ The spectral buffers and five-region geometry are explicit. No low-density
 bootstrap, efficient central tensor representation or merge-tree conclusion
 is asserted. The false soft-cluster estimate is not used.
 
-**Scope restriction (buffers and geometry):** The physical existence result
-uses `3*w < eta` and the stated interior five-region geometry. The source
-hypothesis at line 1027 gives `eta₁ ≥ 6*w` after the substitution
-`w = mu/(3*log n)` for integers `n ≥ 2`. The substitution, finite short
-chains and boundary regions are treated in `LowEnergyIntervalFamily`;
-see `docs/paper-gaps/alvv16_low_energy_family_buffers.tex`.
+**Scope restriction (buffers, geometry, and finite-chain scale):** The
+five-region theorems (`exists_five_region_physical_low_energy_filter_family`
+and `exists_five_region_low_energy_family_on_larger_region`) use the strict
+spectral buffer `3 * w < eta`, `q ≥ 2`, and the interior five-region geometry.
+The interval theorems (`exists_physical_low_energy_interval_family` and
+`exists_physical_original_low_energy_interval_family`) state the source-scale
+substitution `w = mu / (3 * log L)` for `L ≥ 2` and `q ≥ 2` at a fixed
+positive upper bandwidth, retaining the explicit capped count and both
+original-window comparison losses. See
+`docs/paper-gaps/alvv16_low_energy_family_buffers.tex`.
 
-**Local fix (closed cutoffs and filter sign):** The spectral estimates use
-closed cutoffs; positivity of the unsquared Chebyshev filter is not claimed.
-See the companion notes
+**Local fix (closed cutoffs and filter sign):** All spectral cutoffs are
+closed, and the Chebyshev filter estimates (on the five-region and
+long-interval branches) concern the absolute value of the polynomial without
+asserting positivity of the unsquared polynomial. See the companion notes
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf and
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf.
 
@@ -201,17 +206,6 @@ in the count `(q * ell ^ 2) ^ (22 * ell)`. The same clipped Hamiltonian
 supplies both physical spectral comparisons and the improving family,
 chosen before every viable subspace. This supports ALVV,
 arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1027–1041.
-
-**Scope restriction (five-region buffers):** The core geometry and the
-strict spectral buffer `3 * w < eta` are explicit. This is an auxiliary
-regional result, not the low-density bootstrap or the unrestricted source
-theorem. See `docs/paper-gaps/alvv16_low_energy_family_buffers.tex`.
-
-**Local fix (closed cutoffs and filter sign):** All spectral cutoffs are
-closed, and the filter estimates concern the absolute value of the
-Chebyshev polynomial. See
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf and
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf.
 -/
 
 open ManyBody (interval)
@@ -353,17 +347,6 @@ Theorem `t:aisgapless`, lines 1027–1041.
 The finite-length statement uses `L ≥ 2` and local dimension `q ≥ 2`.
 The low-density bootstrap, sampled-tree construction and efficient central
 tensor representation are separate.
-
-**Scope restriction (finite chain and local dimension):** The source-scale
-substitution is stated for `L ≥ 2` and `q ≥ 2`, at a fixed positive upper
-bandwidth. The explicit capped count and both original-window comparison
-losses are retained; see `docs/paper-gaps/alvv16_low_energy_family_buffers.tex`.
-
-**Local fix (closed cutoffs and filter sign):** All spectral cutoffs are
-closed. The long-interval branch uses absolute-value Chebyshev estimates,
-without asserting positivity of the unsquared polynomial. See
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf and
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf.
 -/
 
 open ManyBody (card_interval_le interval)

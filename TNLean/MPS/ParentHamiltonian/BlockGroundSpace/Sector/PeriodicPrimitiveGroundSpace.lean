@@ -27,10 +27,14 @@ Lemma lem:blocking-arbitrary, lines 434--451; Nachtergaele,
 arXiv:cond-mat/9410110, equations (3.1)--(3.2b), lines 1394--1435,
 and the support spaces of Section 3, lines 1504--1538.
 
-**Local fix (powered roots):** The compressed peripheral period is
-\(m/\gcd(m,p)\), as recorded in
-docs/paper-gaps/dccsp17_blocking_peripheral_roots.tex. Under \(m\mid p\)
-this corrected period is one.
+**Local fix (powered roots):** The period-removing compression uses the
+corrected compressed peripheral period \(m/\gcd(m,p)\) (which equals one under
+\(m\mid p\)); see `docs/paper-gaps/dccsp17_blocking_peripheral_roots.tex`.
+Applies to `IsPeriodic.exists_hasComplementaryFixedPointGap_groundSpaceDecomposition_of_dvd`,
+`IsPeriodic.exists_hasComplementaryFixedPointGap_groundSpaceDecomposition`,
+`IsPeriodic.exists_cyclic_primitive_sector_resolution`,
+`IsPeriodic.exists_inequivalent_primitive_groundStatePresentation_of_dvd`,
+`IsPeriodic.exists_inequivalent_primitive_groundStatePresentation`.
 
 ## Primitive sectors with their cyclic support projections
 
@@ -236,10 +240,6 @@ Source: DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary,
 lines 434--451; CPSV16, arXiv:1606.00608, Proposition prop:char-BNT
 and Theorem thm1; Nachtergaele, arXiv:cond-mat/9410110,
 Section 3 and Lemma disjoint.
-
-**Local fix (powered roots):** The period-removing compression uses the
-corrected peripheral period documented in
-docs/paper-gaps/dccsp17_blocking_peripheral_roots.tex.
 -/
 
 open scoped ComplexOrder

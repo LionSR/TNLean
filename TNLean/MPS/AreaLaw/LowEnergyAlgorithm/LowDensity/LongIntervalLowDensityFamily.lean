@@ -26,6 +26,10 @@ lines 1027–1041. The fixed bandwidth is explicit. This long-interval
 result retains `4*ell < r-p`; short intervals are treated by actual
 configuration matrix units in the subsequent interval theorem.
 
+**Scope restriction (nontrivial local dimension):** All six public
+theorems retain `q ≥ 2`. The scalar local space is a separate elementary
+case; see `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
+
 It also contains the following results.
 
 * `TNLean.MPS.AreaLaw.exists_fixed_bandwidth_interval_dyadic_low_energy_family`: dyadic low-energy
@@ -424,10 +428,6 @@ arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1027–1041, with the fixed
 bandwidth of Assumption (LD), lines 281–284. No spectral gap or supplied
 operator, residual, rank or probability premise is imposed. The subsequent
 strict low-density dimension argument is separate.
-
-**Scope restriction (nontrivial local dimension):** The statement retains
-`q ≥ 2`. The scalar local space is a separate elementary case;
-see `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
 open ManyBody (card_interval_le interval)
@@ -547,10 +547,6 @@ arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1027–1041, with the fixed
 bandwidth of Assumption (LD), lines 281–284. No spectral gap or supplied
 operator, residual, rank or probability premise is imposed. The subsequent
 strict low-density dimension argument is separate.
-
-**Scope restriction (nontrivial local dimension):** The statement retains
-`q ≥ 2`. The scalar local space is a separate elementary case;
-see `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
 open ManyBody (interval)
@@ -680,9 +676,6 @@ under a clipped polynomial is asserted.
 This is an auxiliary to ALVV, arXiv:1602.08828v2, the entropy argument for
 Theorem `thm:al-ld`, lines 1096–1105, using the improving-family construction
 at lines 1027–1041. The bandwidth is fixed as in Assumption (LD), lines 281–284.
-
-**Scope restriction (nontrivial local dimension):** The theorem retains
-`q ≥ 2`; see `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
 open ManyBody (interval)

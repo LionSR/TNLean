@@ -24,16 +24,29 @@ This supports ALVV, arXiv:1602.08828v2, `l:rs`, lines 530–558,
 Figure `fig:merge-prime`, lines 1668–1670, and lines 1797–1805.
 No jointly measurable adaptive tree or running-time claim is made.
 
-**Scope restriction (long intervals and capped gap):** The intervals have
-length greater than `4 * ell`, with quantitative dependence on `min gamma 1`.
-See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
+**Scope restriction (long intervals, block leaves, fixed failure scale, and capped gap):**
+All four theorems retain `min gamma 1`, the fixed failure target `(L + 1)^(-2)`,
+and the hard-clipped Hamiltonian family (no adaptive joint probability,
+energy-estimation invariant, final spectral extraction, or running time is
+asserted). The node theorems
+(`exists_physical_dg_interleaved_interval_node_event_with_word_powers`,
+`exists_physical_dg_interleaved_interval_node_event`) treat long parent
+intervals of length greater than `4 * ell`, while the tree theorems
+(`exists_physical_dg_interleaved_interval_tree_with_word_powers`,
+`exists_physical_dg_interleaved_interval_tree`) use full-space leaves of length
+at most `4 * ell`. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 
 **Local fix (assignment and integer rounds):** Each round acts on its current
-space, with the larger integer stopping count documented in the same note.
+space, with the larger integer stopping count documented in
+`docs/paper-gaps/alvv16_approximation_parameters.tex`.
 
-**Local fix (complex sphere net count):** The fixed-input failure event uses
+**Local fix (complex sphere net count):** The fixed-input failure events use
 the corrected net radius and exponent described at
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_random_sampling_net_count.pdf.
+Applies to `exists_physical_dg_interleaved_interval_node_event_with_word_powers`,
+`exists_physical_dg_interleaved_interval_node_event`,
+`exists_physical_dg_interleaved_interval_tree_with_word_powers`,
+`exists_physical_dg_interleaved_interval_tree`.
 
 The family is polynomial in the actual hard-clipped Hamiltonian. Retaining its
 word bounds does not identify it with the soft family in the printed Generate
@@ -382,16 +395,6 @@ every interval. The chosen unitary and literal operation are recorded.
 
 This supports ALVV, arXiv:1602.08828v2, Figure `fig:merge-prime`,
 lines 1668–1670, and the degenerate-ground-space induction, lines 1797–1805.
-
-**Scope restriction (block leaves, fixed failure scale and capped gap):**
-Leaves are full spaces of length at most `4 * ell`, the nominal sample size
-uses the fixed target `(L+1)^(-2)`, and quantitative dependence retains
-`min gamma 1`. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
-No adaptive joint probability, energy-estimation invariant, final spectral
-extraction or running time is asserted.
-
-**Local fix (assignment and integer rounds):** Each round acts on the
-current space, with the larger integer count documented in the same note.
 
 The family is polynomial in the actual hard-clipped Hamiltonian. Retaining its
 word bounds does not identify it with the soft family in the printed Generate

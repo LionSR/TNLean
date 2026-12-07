@@ -29,7 +29,8 @@ and `-|+̂⟩` printed there, these do not give reductions: for `|0⟩^{⊗ N}` 
 `2`, and the three-site decomposition drawn at lines 1249--1301 has vanishing right-hand
 side. The left vectors used here are `⟨1|` and `-⟨0|`, for which both decompositions hold.
 The conclusion `L_0 / L_1 = -1` of line 1335 is unchanged. Documented in
-`docs/paper-gaps/gs24_czx_action_left_vectors.tex`.
+`docs/paper-gaps/gs24_czx_action_left_vectors.tex`. Applies to `czxActV`,
+`isReduction_gen`, `isReduction_one`, `czxBlockActionData`.
 
 ## Main definitions
 
@@ -106,11 +107,7 @@ theorem actTensor_czxDecoratedTensor_ghzSectorTensor (s i : Fin 2) :
 
 /-- The left action tensors: the trivial identification of `isReduction_actTensor_idTensor` for
 the identity, `⟨1|` on `|0⟩^{⊗ N}` and `-⟨0|` on
-`|1⟩^{⊗ N}` for the generator.
-
-**Local fix (printed left action vectors):** arXiv:2405.00439, lines 1272 and 1300, print
-`⟨+̂|` for both states; see the module docstring and
-`docs/paper-gaps/gs24_czx_action_left_vectors.tex`. -/
+`|1⟩^{⊗ N}` for the generator. -/
 def czxActV : (a s : Fin 2) → Matrix (Fin 1) (Fin (czxLabelBondDim a * 1)) ℂ
   | ⟨0, _⟩, _ => (finCongr (one_mul 1)).symm.toPEquiv.toMatrix
   | ⟨1, _⟩, ⟨0, _⟩ => !![0, 1]

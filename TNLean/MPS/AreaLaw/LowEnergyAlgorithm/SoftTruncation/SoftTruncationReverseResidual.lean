@@ -17,11 +17,17 @@ boundary. The reverse estimate uses a derived high-energy floor, not an assumed 
 residual or spectral gap. This is a corrected auxiliary to ALVV, arXiv:1602.08828v2,
 `lem:exp-approx`, lines 1195–1255. Independent scale and order are retained.
 
-**Scope restriction (attained energy centers):** the centers are constructed exact regional
-minimum energies. Uniformity over every estimated center in the source's interval of width
-ten is a separate step, recorded in `docs/paper-gaps/alvv16_soft_regional_residuals.tex`.
-The corrected reverse estimate retains its explicit scale and threshold conditions and
-does not assert the printed uniform energy estimate or the full efficient-filter theorem.
+**Scope restriction (attained energy centers):** the regional centers are constructed exact
+minimum energies. Uniformity over every estimated center in the source's interval of width ten
+is a separate step, recorded in `docs/paper-gaps/alvv16_soft_regional_residuals.tex`.
+
+**Local fix (cutoff and residual):** the original-side hard cutoff is at least the low-energy
+width plus seven, and the additional soft error is `(t / m) * (T / t) ^ m`; in
+`exists_single_region_soft_truncation_residuals`, the reverse estimate also retains its explicit
+scale and threshold conditions (`2 * (eta + 8) ≤ t` and `2 * (eta + 8) ≤ T`). No printed uniform
+energy estimate, efficient filter, or running-time conclusion is asserted. See
+`docs/paper-gaps/alvv16_cluster_approximation.tex` and
+https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf.
 
 It also contains the following results.
 
@@ -46,17 +52,6 @@ space, one centered regional soft replacement has a residual controlled by the d
 physical hard tail and the explicit independent-scale polynomial remainder.
 This is a one-direction auxiliary for ALVV, arXiv:1602.08828v2, `lem:exp-approx`,
 lines 1195–1255, and `t:aisefficient`, lines 1373–1420.
-
-**Scope restriction (attained energy centers):** the regional centers are constructed exact
-minimum energies. The result does not treat every estimated center allowed by the source's
-interval of width ten; see `docs/paper-gaps/alvv16_soft_regional_residuals.tex`.
-
-**Local fix (cutoff and residual):** the hard cutoff is at least the original low-energy
-width plus seven, and the additional soft error is `(t/m)*(T/t)^m`. No printed uniform
-energy estimate, reverse soft-to-original comparison, efficient filter or running-time
-conclusion is asserted. The source-error records remain in
-`docs/paper-gaps/alvv16_cluster_approximation.tex` and
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf.
 -/
 
 open Classical in

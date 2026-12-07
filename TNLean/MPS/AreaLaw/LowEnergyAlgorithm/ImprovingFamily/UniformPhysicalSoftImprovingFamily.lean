@@ -19,12 +19,14 @@ spectral target and actual Chebyshev filter, including every ordered power.
 
 This is a corrected auxiliary to ALVV, arXiv:1602.08828v2,
 `prop:Cheby-AGSP-eff` and `t:aisefficient`, lines 1309–1333 and 1373–1420.
-**Scope restriction (numerical budgets and geometry):** the statement uses
-explicit scalar residual budgets and the natural two-window geometry. It does
-not assert the printed fourth-order choice, an adaptive sampling algorithm or
+**Scope restriction (numerical budgets and geometry):** these theorems use
+explicit scalar residual budgets and the natural two-window geometry. They do
+not assert the printed fourth-order choice, an adaptive sampling algorithm, or
 a running-time estimate. The corrected cluster selector and soft residuals
 remain those in `docs/paper-gaps/alvv16_cluster_approximation.tex` and
-`docs/paper-gaps/alvv16_soft_regional_residuals.tex`.
+`docs/paper-gaps/alvv16_soft_regional_residuals.tex`. Applies to
+`exists_uniform_physical_soft_improving_family`,
+`exists_uniform_physical_soft_filter_family`.
 
 The filter has minimum gain one on its low cluster; positivity or identity
 on the whole low band is not asserted. The closed spectral convention and
@@ -443,16 +445,6 @@ The original physical construction is used once. Its native tensors and
 closing matrices remain private witnesses, while its actual approximant,
 own spectral target and filter are retained. This auxiliary supports ALVV,
 arXiv:1602.08828v2, Proposition 5.7, lines 1311–1420.
-
-**Scope restriction (numerical budgets and geometry):** this auxiliary retains
-explicit scalar residual budgets and the natural two-window geometry. It
-asserts neither the printed fourth-order choice nor an adaptive algorithm or
-running-time bound. The corrected cluster and residual conventions remain
-those in `docs/paper-gaps/alvv16_cluster_approximation.tex` and
-`docs/paper-gaps/alvv16_soft_regional_residuals.tex`. The closed spectral
-convention and the unsquared filter are documented at:
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf
 -/
 
 namespace TNLean.MPS.AreaLaw.ALVV

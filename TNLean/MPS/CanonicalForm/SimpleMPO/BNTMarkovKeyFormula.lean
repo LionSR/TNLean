@@ -19,6 +19,13 @@ The comparison is the entrywise form of the principal identity in
 arXiv:1606.00608, Appendix C.2, lines 1719--1732.  The Markov weight remains
 explicit; no nonvanishing, positivity, saturated-area-law, zero-correlation-
 length, or sector-ownership hypothesis enters the identity.
+
+**Local fix (tail index):** The closing entry is $R_s(\beta_3,\alpha_1)$, as
+forced by the matrix-unit trace identity. This corrects the orientation of the
+single-sector display at arXiv:1606.00608, lines 1422--1438; see
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. Applies to
+`isMPOBlockLeftInverse_bnt_markov_key_formula`,
+`isMPOBlockLeftInverse_bnt_markov_offdiagonal`.
 -/
 
 open scoped Matrix BigOperators
@@ -183,12 +190,6 @@ The Markov side vanishes unless the two middle-space indices belong to the
 same Markov sector.  The basis-of-normal-tensors side vanishes unless the two
 inverse tensors select the same normal sector.
 
-**Local fix (tail index):** the closing entry is
-$R_s(\beta_3,\alpha_1)$, as forced by the matrix-unit trace identity.  This is
-the corrected orientation of the single-sector display at lines 1422--1438,
-recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, lines 1719--1732. -/
 theorem isMPOBlockLeftInverse_bnt_markov_key_formula
     {K : (s : Fin g) → MPOTensor d (dim s)}
@@ -234,12 +235,6 @@ theorem isMPOBlockLeftInverse_bnt_markov_key_formula
 /-- Distinct Markov sectors give a zero block of every physical slice in a
 fixed basis-of-normal-tensors sector, once the nonzero closing entry selected
 in the source is fixed.
-
-**Local fix (tail index):** the nonzero closing entry is
-$R_s(\beta_3,\alpha_1)$, as forced by the matrix-unit trace identity.  This is
-the corrected orientation of the single-sector display at lines 1422--1438,
-recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, equation `Qks`, lines 1730--1735. -/
 theorem isMPOBlockLeftInverse_bnt_markov_offdiagonal

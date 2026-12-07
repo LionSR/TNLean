@@ -197,10 +197,6 @@ This is the five-region analytical construction supporting ALVV,
 arXiv:1602.08828v2, Corollary 4.6 (`c:goodagsphardtrunc`) and the proof of
 Theorem 4.9 (`thm:al-dg`, source line 1080). Polynomial operator families and
 approximating vectors still require a separate construction at these parameters.
-
-**Local fix (parameter choice):** The independent scales replace the printed
-prescription that fails to provide uniform accuracy in the gap; see
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
 open ManyBody (interval)

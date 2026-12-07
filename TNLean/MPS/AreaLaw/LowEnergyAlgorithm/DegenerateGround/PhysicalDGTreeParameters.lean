@@ -23,14 +23,18 @@ The actual parent families are chosen before every sampling size and child
 space, and all recursive spaces remain viable for the original full ground
 space.
 
-**Scope restriction (block leaves, one final trim and capped gap):** This
-is the recursive witness construction with full local spaces at leaves of
-length at most `4 * ell`, one final trim at each long node, and
-`g = min gamma 1`. The distinction from the printed algorithm is recorded
-in `docs/paper-gaps/alvv16_approximation_parameters.tex`. No adaptive joint
-probability, energy-estimation invariant, final spectral extraction or
-running time is asserted. Rank bounds concern the recorded generators,
-not every vector in their span.
+**Scope restriction (block leaves, one final trim, capped gap, and recursive witness):**
+All five theorems construct recursive witnesses with full local spaces at leaves
+of length at most `4 * ell`, one final collective trim after the word images at
+each long node, and `g = min gamma 1` (no measurable dependence on earlier
+choices, adaptive joint success probability, energy-estimation invariant,
+low-density construction, final spectral extraction, or running time is
+asserted). In `exists_physical_dg_recursive_interval_spaces_of_le_radius` and
+`exists_physical_dg_recursive_interval_spaces`, independent scalar tail and
+filter conditions remain explicit. Rank bounds in the first four theorems
+concern the recorded generators, whereas `exists_physical_dg_interval_tree_mps`
+bounds every vector in the root space with the extra count factor. See
+`docs/paper-gaps/alvv16_approximation_parameters.tex`.
 
 It also contains the following results.
 
@@ -58,15 +62,6 @@ fixed-input Haar success events select literal sampled-word images and
 collective trims. A balanced recursion then gives viable spaces for the
 same original full ground space, with explicit recorded-generator counts
 and internal-cut ranks.
-
-**Scope restriction (block leaves, one final trim and capped gap):** The
-leaf width is `4 * ell`; long nodes use one final collective trim after the
-word images. Independent scalar tail/filter conditions and `min gamma 1`
-remain explicit, as documented in
-`docs/paper-gaps/alvv16_approximation_parameters.tex`. This is a recursive
-witness theorem, not the unrestricted printed algorithm or its runtime.
-No measurable dependence on earlier choices, joint adaptive success bound,
-low-density construction or final spectral extraction is asserted.
 -/
 
 /-- Construct actual recursively selected interval spaces from the original
@@ -542,13 +537,6 @@ representations after identifying the full interval with the chain. Every
 vector in their span then has bond dimension at most the recorded count
 times the generator bound. The actual recursive space and its viability
 are retained; no independent area-law approximation is substituted.
-
-**Scope restriction (the recursive witness, not final spectral extraction):**
-The capped gap, block leaves and one final trim are those of the automatic
-parameter theorem, documented in
-`docs/paper-gaps/alvv16_approximation_parameters.tex`. The bound for the
-entire root space has the extra count factor. No adaptive joint success
-probability, final spectral extraction or running time is asserted.
 -/
 
 /-- Every vector in the actual recursively selected root space, read in

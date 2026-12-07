@@ -26,13 +26,17 @@ where that dimension is constant, a fixed physical coefficient section yields
 continuous associative multiplication coordinates and pointwise normalized
 multiplicative linear equivalences with the matrix algebra.
 
-**Scope restriction (constant minimal dimension):** The family theorem assumes
-that the square of the pointwise minimal bond dimension has a fixed value.
-Neither the minimal tensors nor their scalar normalizations are required to
-be continuous. This is a finite-data reconstruction consequence relevant to
-arXiv:1010.3732, Section II.F.2, lines 953–993, rather than the varying-dimension
-phase converse. Continuous unital realization through changes of rank remains
-separate; see `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
+**Scope restriction (constant minimal dimension):** These family theorems assume
+that the pointwise minimal bond dimension has a constant positive value (so its
+square is fixed). Neither the minimal tensors nor their scalar normalizations
+are required to be continuous. These are finite-data reconstruction results for
+arXiv:1010.3732, Section II.F.2, lines 953--993; they do not infer constant
+minimal dimension from a physical gap or construct continuous canonical data
+through changes of dimension. See
+`docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`. Applies to
+`TNLean.MPS.CanonicalForm.exists_local_continuous_traceQuotientAlgebra`,
+`TNLean.MPS.CanonicalForm.exists_local_continuous_traceQuotientUnit`,
+`TNLean.MPS.CanonicalForm.exists_local_continuous_traceQuotientPrimitive`.
 
 The raw trace form is complex bilinear. Its positive Hermitian coordinate
 Gram matrix is used only to invert the chosen section.
@@ -132,12 +136,6 @@ The pointwise matrix-algebra identifications give two-sided units. Near a base
 point, left multiplication by its unit stays invertible; applying its inverse
 to the base unit recovers the nearby units continuously. No continuous choice
 of a minimal tensor, normalization scalar, or algebra identification is used.
-
-**Scope restriction (constant minimal dimension):** This is an auxiliary
-finite-dimensional construction for arXiv:1010.3732,
-Section II.F.2, lines 953–993. It does not infer constant minimal dimension from
-a physical gap or construct a continuous realization at a change of dimension;
-see `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
 
 set_option relaxedAutoImplicit false
@@ -310,12 +308,6 @@ unit then recovers a continuous element of the quotient algebra.
 
 The corresponding principal left ideals have locally constant dimension. No
 continuous choice of a minimal tensor or matrix-algebra identification is assumed.
-**Scope restriction (constant minimal dimension):** This is an auxiliary
-construction for arXiv:1010.3732, Section II.F.2, lines 953–993. The pointwise
-injective representatives have constant positive bond dimension. A physical gap
-can coexist with a change of minimal dimension; constructing compatible
-continuous canonical data through that change remains separate. See
-`docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
 
 set_option relaxedAutoImplicit false

@@ -28,6 +28,14 @@ not used in this implication.
 
 Source: arXiv:1606.00608, Appendix C, lines 1333--1341.  See
 `docs/paper-gaps/cpsv16_rfp_sal_data_processing.tex`.
+
+**Scope restriction (conditional entropic helpers):** These Appendix C helpers
+carry an explicit nonzero-trace hypothesis `(mpo M N).trace ≠ 0` (and, in
+`mutualInformation_bipartition_eq_of_local_transfers`, explicit local channel
+maps `S, T`), rather than asserting Proposition `propsimple` directly; see
+`docs/paper-gaps/cpsv16_rfp_sal_data_processing.tex`. Applies to
+`mutualInformation_bipartition_eq_of_local_transfers`,
+`mutualInformation_bipartition_eq_of_isRFPViaTS`.
 -/
 
 open scoped Matrix ComplexOrder
@@ -262,11 +270,7 @@ equations above.  The only normalization hypothesis is the nonzero trace of
 the `N`-site operator.  The displayed decomposition makes `N` positive, so no
 empty-chain condition is used.
 
-Source: arXiv:1606.00608, Appendix C, lines 1333--1341.
-
-**Scope restriction:** This is the conditional entropic helper documented in
-`docs/paper-gaps/cpsv16_rfp_sal_data_processing.tex`, not Proposition
-`propsimple`. -/
+Source: arXiv:1606.00608, Appendix C, lines 1333--1341. -/
 theorem mutualInformation_bipartition_eq_of_local_transfers
     (M : MPOTensor d D) (N a b : ℕ)
     (hIn : N = (a + 1) + (b + 2)) (hOut : N = (a + 2) + (b + 1))
@@ -338,11 +342,7 @@ BNT-refined horizontal form, the MPDO condition, and the
 renormalization maps; source simplicity is not used in this implication.
 
 Source: arXiv:1606.00608, Definition 4.1 and Appendix C,
-lines 1333--1341.
-
-**Scope restriction:** The explicit nonzero-trace hypothesis is confined to
-this helper and is not added to the source proposition; see
-`docs/paper-gaps/cpsv16_rfp_sal_data_processing.tex`. -/
+lines 1333--1341. -/
 theorem mutualInformation_bipartition_eq_of_isRFPViaTS
     (M : MPOTensor d D) (hRFP : IsRFPViaTS M) (N a b : ℕ)
     (hIn : N = (a + 1) + (b + 2)) (hOut : N = (a + 2) + (b + 1))

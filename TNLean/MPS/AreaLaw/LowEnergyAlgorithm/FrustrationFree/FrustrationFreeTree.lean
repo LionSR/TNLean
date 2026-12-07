@@ -39,26 +39,55 @@ explicit failure bound `≤ 1 / L`
 
 **Local fix (rounding of the number of rounds):** the source takes `k = ⌈log_D s⌉ / 2` rounds,
 which need not be an integer, and obtains the node bound `D s²`. The formalization takes the least
-integer `k` with `D^{2k} ≥ s` and proves `count = D^{2k} s ≤ D² s²`. When `⌈log_D s⌉` is even this
-`k` is the source's and `count ≤ D s²`, the source's bound; otherwise the bound is up to a factor
-`D` weaker than the source's, and no integer number of rounds attains the source's bound there
-together with the condition `s ≤ D^{2k}` of the error estimate, unless `s` is a power of `D`
-(`merge_rounds_lt_of_odd`). See `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`.
+integer `k = ⌈⌈log_D s⌉ / 2⌉` with `D^{2k} ≥ s` and proves `count = D^{2k} s ≤ D² s²`. When
+`⌈log_D s⌉` is even this `k` is the source's and `count ≤ D s²`, the source's bound; otherwise the
+bound is up to a factor `D` weaker than the source's, and no integer number of rounds attains the
+source's bound there together with the condition `s ≤ D^{2k}` of the error estimate, unless `s` is
+a power of `D` (`merge_rounds_lt_of_odd`). See
+`docs/paper-gaps/alvv16_unique_ground_state_tree.tex`. Applies to
+`exists_unique_ground_state_tree_ritz_approximation`,
+`exists_unique_ground_state_canonical_tree_ritz_approximation`,
+`exists_unique_ground_state_canonical_tree_ritz_approximation_inv_length`.
 
 **Local fix (norm of the replaced chain and bond dimension):** the improving family is that of
 Theorem `t:aisff`, whose proof (line 1599) states that the replaced chain has norm `O(1)`. Its
 untruncated windows give norm up to `4ℓ + 6`, which is the bound used, with the printed choice of
 `ℓ`. The proof (line 1606) states bond dimension `O(d^k)`; the argument gives `(d² + 4)^{k+1}`,
-which still has the theorem's form. See `docs/paper-gaps/alvv16_ff_truncated_norm.tex`.
+which still has the theorem's form. See `docs/paper-gaps/alvv16_ff_truncated_norm.tex`. Applies to
+`exists_unique_ground_state_tree_ritz_approximation`,
+`exists_unique_ground_state_canonical_tree_ritz_approximation`,
+`exists_unique_ground_state_canonical_tree_ritz_approximation_inv_length`.
 
 **Local fix (viability boundary):** the improvement `Δ^k / (1 - δ)²` is stated for viability
 error `δ < 1`, where it is defined; see
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
+https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf. Applies to
+`exists_unique_ground_state_tree_ritz_approximation`,
+`exists_unique_ground_state_canonical_tree_ritz_approximation`,
+`exists_unique_ground_state_canonical_tree_ritz_approximation_inv_length`.
 
-**Scope restriction (tree witness):** the tree is a recursive witness, with no sampling
-probability; the bond dimension of the output grows with `L`, through the trimming threshold;
-and the chain has at least one site and local dimension at least two. See
-`docs/paper-gaps/alvv16_unique_ground_state_tree.tex`.
+**Local fix (sampling parametrization):** in the maintainer's reading of the arXiv v2 text, §6.2,
+Theorem 6.1 (`t:alg1`) and its proof state overall success probability at least `1 - 1/n`, derived
+by a union bound from a per-merge failure probability at most `1/n²`; Theorem 6.2 (`t:unique`)
+states success at least `1 - 1/n`. The bound `(L - 1) β` is that union bound for an arbitrary
+per-merge failure `β`; the parameter `β` and the sampling envelope
+`s = ⌈4096 (1 + log D + log (1/β))⌉` are a sufficient parametrization chosen by the formalization,
+not the source's formula. For `L ≥ 2`, the choice `β = 1/L²` is the source's per-merge bound and
+gives overall failure `(L - 1)/L² < 1/L`; for `L ≤ 1` the tree is a single short leaf and the bound
+is `0`. The identification of this tree with the source's algorithm, its output and its running time
+is not proved. See `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`. Applies to
+`exists_unique_ground_state_canonical_tree_ritz_approximation`,
+`exists_unique_ground_state_canonical_tree_ritz_approximation_inv_length`.
+
+**Scope restriction (block leaves, one final trim, and tree witness):** leaves are full blocks of
+length at most `4 ℓ`; each long node applies one collective trim after its `k` rounds; the bond
+dimension of the output grows with `L`, through the trimming threshold; and the chain has local
+dimension at least two and at least one site (at least two sites in
+`exists_unique_ground_state_canonical_tree_ritz_approximation_inv_length`). In
+`exists_unique_ground_state_tree_ritz_approximation`, the tree is a recursive witness with no
+sampling probability. See `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`. Applies to
+`exists_unique_ground_state_tree_ritz_approximation`,
+`exists_unique_ground_state_canonical_tree_ritz_approximation`,
+`exists_unique_ground_state_canonical_tree_ritz_approximation_inv_length`.
 
 It also contains the following results.
 
@@ -387,28 +416,6 @@ states mutually `η/2`-close to `ℂ Γ`. Here `s = ⌈4096 (1 + log D + log (1/
 neither `D` nor `count` depends on `L`; at a fixed whole-tree failure probability, such as
 `β = 1/L²`, `s` and `count` grow like `log L`, so no uniform constant node dimension follows at that
 confidence.
-
-**Local fix (sampling parametrization):** in the maintainer's reading of the arXiv v2 text, §6.2,
-Theorem 6.1 (`t:alg1`) and its proof state overall success probability at least `1 - 1/n`, derived
-by a union bound from a per-merge failure probability at most `1/n²`; Theorem 6.2 (`t:unique`)
-states success at least `1 - 1/n`. The bound `(L - 1) β` is that union bound for an arbitrary
-per-merge failure `β`; the parameter `β` and the sampling envelope
-`s = ⌈4096 (1 + log D + log (1/β))⌉` are a sufficient parametrization chosen by the formalization,
-not the source's formula. For `L ≥ 2`, the choice `β = 1/L²` is the source's per-merge bound and
-gives overall failure `(L - 1)/L² < 1/L`; for `L ≤ 1` the tree is a single short leaf and the bound
-is `0`. The identification of this tree with the source's algorithm, its output and its running time
-is not proved. See `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`.
-
-**Local fix (rounding of the number of rounds):** `k = ⌈⌈log_D s⌉ / 2⌉`, as in
-`FrustrationFreeTree`; see `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`. The local fixes
-of the frustration-free family recorded in `FrustrationFreeTree` (the norm of the replaced chain
-and bond dimension, `docs/paper-gaps/alvv16_ff_truncated_norm.tex`, and the viability boundary)
-apply unchanged.
-
-**Scope restriction (block leaves and one final trim):** leaves are full blocks of length at most
-`4 ℓ`; each long node applies one collective trim after its `k` rounds; the bond dimension of the
-output grows with `L`, through the trimming threshold; and the chain has at least one site and
-local dimension at least two. See `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`.
 -/
 
 open scoped BigOperators TensorProduct ComplexOrder MatrixOrder Matrix.Norms.L2Operator ENNReal

@@ -23,9 +23,6 @@ The labels are the actual middle interactions and the two exterior operators. At
 chosen middle edge every other term lies on one side of the cut. The weighted-frequency
 rank bound is derived from these supports, with the exact residual-frequency count.
 
-**Local fix (count):** The corrected commuting-gap binomial coefficient is recorded at
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
-
 Source: AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`), lines 604--662. The left
 exterior may include the first window site; this weakens the support hypothesis and
 includes the printed support convention. No positivity, Hermiticity or gap is needed
@@ -39,10 +36,6 @@ costs at most `q ^ (2 * d)` in operator Schmidt rank. Applied to the actual wind
 coefficient family, this gives its rank at the central cut without selecting a new
 operator or assuming a representation there.
 
-**Local fix (count):** The inherited fixed-frequency estimate uses the corrected
-commuting-gap binomial coefficient recorded at
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
-
 Source: AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`), lines 651--654.
 The low-frequency partition and the final optimized polynomial estimate are separate.
 
@@ -53,8 +46,6 @@ without assuming that a selected coefficient family has an optional-letter prese
 The latter presentation follows by renaming words and inserting the distinguished count.
 
 Source: AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`), lines 626--662.
-**Local fix (count):** The corrected commuting-gap count is documented in
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
 
 ## The actual low-frequency decomposition at the central AKLV cut
 
@@ -64,8 +55,6 @@ fixed-frequency bound and transported to the central cut. The same selected oper
 is retained throughout; no suitable marker or coefficient-rank estimate is assumed.
 
 Source: AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`), lines 604--662.
-**Local fix (count):** The commuting-gap binomial coefficient uses the correction at
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
 The subsequent binomial estimates and optimization are separate results.
 
 ## Regrouping an AKLV window around the same central cut
@@ -83,12 +72,20 @@ The actual power decomposition is bounded uniformly over all degrees up to a pre
 cutoff. Expansion into powers then gives the same estimate for arbitrary complex
 polynomials, with one additional factor for the number of degrees.
 
-**Local fix (count):** The commuting-gap coefficient uses the correction at
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
-
 Source: AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`), lines 598--663.
 The restriction on the window width is explicit here; the unrestricted central-cut
 statement follows by regrouping the actual interactions into a shorter window.
+
+**Local fix (count):** The fixed-frequency, power, and polynomial rank estimates use the
+corrected commuting-gap binomial coefficient and exponent-tuple `+1` factor recorded at
+https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
+Applies to `operatorSchmidtRank_one_marker_of_chain_supports_le`,
+`operatorSchmidtRank_aklv_window_one_marker_le`,
+`operatorSchmidtRank_aklv_window_one_marker_target_le`,
+`operatorSchmidtRank_aklv_full_frequency_slice_target_le`,
+`exists_aklv_low_frequency_power_decomposition`,
+`operatorSchmidtRank_aklv_power_le_sum`,
+`operatorSchmidtRank_aklv_polynomial_of_width_le`.
 
 It also contains the following results.
 
@@ -106,9 +103,6 @@ operator is supported on one side. The left and right tensor factors are derived
 these supports, and the actual ordered-word coefficient family obeys the corrected
 interpolation and commuting-gap rank bound. No tensor decomposition or coefficient-rank
 estimate is supplied as a hypothesis.
-
-**Local fix (count):** The exponent-tuple factor retains the additional `+1` recorded at
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
 
 Source: AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`), source lines 626--662.
 This is the fixed-frequency estimate at its distinguished cut. Partition into low

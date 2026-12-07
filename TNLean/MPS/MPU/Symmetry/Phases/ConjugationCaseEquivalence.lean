@@ -22,12 +22,17 @@ constant along that path (`MPOTensor.isConjugationCase_const_of_path`), and it i
 the same on every block as on the original tensor, since it is the sign of one
 conjugation gauge (`MPOTensor.TwoSiteStandardFormData.isConjugationCase_iff_sign`).
 
-**Local fix (missing argument):** the source proves only the "if" direction
-(lines 1556--1567). The "only if" direction combines the "only if" argument of
-Theorem `prop:conjsym-strict-equiv` (lines 1493--1532) with the invariance of the
-case under blocking, which the source does not state; the latter follows from
-the sign of the conjugation gauge (lines 1761--1797). See
-`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
+**Local fix (missing argument):** The source proves only the "if" direction of
+Corollary `cor:equiv-under-conjugation` (lines 1556--1567). The "only if"
+direction combines the "only if" argument of Theorem `prop:conjsym-strict-equiv`
+(lines 1493--1532) with the invariance of the case under blocking, which the
+source does not state; the latter follows from the sign of the conjugation gauge
+(lines 1761--1797). See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
+Applies to `isConjugationCaseI_iff_of_blockOp`,
+`same_case_of_equivalentUnderSymmetry_conjugation`,
+`same_case_of_strictlyEquivalentUnderSymmetry_blockOp_two_conjugation`,
+`equivalentUnderSymmetry_conjugation_iff_same_case`,
+`equivalentUnderSymmetry_conjugation_iff_mps_sign`.
 
 ## The MPS sign labels the phases under conjugation
 
@@ -284,10 +289,6 @@ standing conventions recorded at `equivalentUnderSymmetry_conjugation_iff_same_c
 No parity hypothesis is needed: if `ℓ` or `r` is odd, both standard forms are in
 Case I, both signs are `1`, and the MPUs are equivalent by
 `equivalentUnderSymmetry_conjugation_of_odd`.
-
-**Local fix (missing argument):** the "only if" direction of
-Corollary `cor:equiv-under-conjugation` is used; see
-`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 
 Source: arXiv:1703.09188, Proposition `prop:mps-class-eq-mpu-class-for-conjugation`,
 lines 1791--1805, with eq. `eq:mps-class-gauge-trafo` (lines 1761--1782). -/

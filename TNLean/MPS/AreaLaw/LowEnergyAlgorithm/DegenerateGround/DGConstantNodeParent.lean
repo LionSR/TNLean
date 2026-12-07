@@ -22,9 +22,13 @@ the original ground space. This is the node step of Theorem `t:alg1`, lines 1777
 source's number of rounds.
 
 **Scope restriction (one long parent, one final trim and capped gap):** one parent of length
-greater than `4 ℓ`, one collective trim after the `k` rounds, explicit scalar tail and filter
-conditions and `min γ 1`; the event is for fixed children. See
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
+greater than `4 ℓ`, with the collective trim applied once after the `k` rounds rather than after
+each round, explicit scalar tail and filter conditions, and `min γ 1` in place of `γ`; the event
+and failure bound are for fixed children. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
+Applies to `exists_physical_dg_sampled_interval_node_event_of_base`,
+`exists_physical_dg_sampled_interval_node_event_of_power`,
+`exists_physical_dg_canonical_interval_node_failure_of_base`,
+`exists_physical_dg_canonical_interval_node_failure_of_power`.
 
 It also contains the following results.
 
@@ -63,11 +67,6 @@ proves, for one long parent and every number of rounds `k ≥ 1` with `s ≤ D^{
 sampled word image followed by one collective trim is `3/200`-viable for the original ground space
 on a measurable Haar event with the failure probability of Lemma `l:rs`. The earlier node event
 takes the larger power `⌈log_D (D² s)⌉` and the children of dimension `D⁶ s³`.
-
-**Scope restriction (one long parent, one final trim and capped gap):** one parent of length
-greater than `4 ℓ`, with the trim applied once after the `k` rounds rather than after each round,
-explicit scalar tail and filter conditions, and `min γ 1` in place of `γ`; the event is for fixed
-children. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
 open TNLean.MPS.AreaLaw
@@ -441,11 +440,6 @@ fixed children, the Haar measure of the set of rank-independent coordinates on w
 the canonical range sample under all words of length `k` fails to be viable for the original ground
 space. The bound is the failure probability of Lemma `l:rs`. The companion event for a sample drawn
 from the unitary group of the merged dimension is in `DGConstantNodeEvent`.
-
-**Scope restriction (one long parent, one final trim and capped gap):** one parent of length
-greater than `4 ℓ`, with the trim applied once after the `k` rounds rather than after each round,
-explicit scalar tail and filter conditions, and `min γ 1` in place of `γ`; the bound is for fixed
-children. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
 open TNLean.MPS.AreaLaw
@@ -658,11 +652,6 @@ trim fails to be `3/200`-viable for the original ground space on a set of rank-i
 coordinates of measure at most the failure probability of Lemma `l:rs`. This is the fixed-child
 estimate that the independent-tree failure bound composes along the tree of Theorem `t:alg1`,
 lines 1777–1818.
-
-**Scope restriction (one long parent, one final trim and capped gap):** one parent of length
-greater than `4 ℓ`, one collective trim after the `k` rounds, explicit scalar tail and filter
-conditions and `min γ 1`; the bound is for fixed children. See
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
 open TNLean.MPS.AreaLaw

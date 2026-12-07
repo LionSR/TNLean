@@ -30,13 +30,18 @@ Theorem `thm:Ht` and the choice of the truncated filter after that theorem.
 
 **Scope restriction (window width):** Windows contain at least six
 interactions. The support and aggregate energy-shift conventions are those in
-`docs/paper-gaps/aklv13_two_block_robustness.tex`.
+`docs/paper-gaps/aklv13_two_block_robustness.tex`. Applies to
+`exists_aklv_logarithmic_clipped_chebyshev_filter`,
+`exists_aklv_clipped_chebyshev_filter`.
 
 **Local fix (count):** The polynomial rank estimate uses the corrected word
 count recorded at
 https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
 The robustness comparison uses the corrected spectral-window estimate at
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf.
+Applies to `exists_aklv_logarithmic_clipped_chebyshev_filter`,
+`exists_aklv_clipped_chebyshev_filter`, `exists_aklv_physical_favorable_filter`,
+`exists_aklv_physical_product_initialization`.
 
 ## A favorable filter for the actual clipped AKLV Hamiltonian
 
@@ -50,11 +55,19 @@ from the original interactions.
 Source: AKLV, arXiv:1301.1162v1, Section 6.1, the construction following
 Theorem `thm:Ht` and the initial step in Lemma `l:5`, lines 1016--1024.
 
-**Scope restriction (available window):** The scalar window must fit in the
-chain. The construction has width at least twenty-one, hence respects the
-six-interaction restriction and conventions in
+**Scope restriction (available window):** The uniformly selected scalar window
+must fit in the chain. Its width is at least twenty-one, hence respects the
+six-interaction restriction and normalization and support conventions in
 `docs/paper-gaps/aklv13_two_block_robustness.tex`. Small boundary regions and
-the subsequent varying-target sequence remain separate.
+the subsequent varying-target sequence remain separate. Applies to
+`exists_aklv_physical_favorable_filter`,
+`exists_aklv_physical_product_initialization`.
+
+**Local fix (initial product overlap):** Source line 1023 prints the overlap
+inequality in the opposite direction and names the original target. Here
+Lemma 2.2 is applied to the clipped target fixed by the constructed filter;
+see `docs/paper-gaps/aklv13_two_block_robustness.tex`. Applies to
+`exists_aklv_physical_product_initialization`.
 
 It also contains the following results.
 
@@ -377,16 +390,6 @@ vector of controlled cut rank close to both targets.
 
 Source: AKLV, arXiv:1301.1162v1, Section 6.1, the initial step in Lemma `l:5`,
 lines 1016--1024, using Lemma 2.2 for the clipped target.
-
-**Scope restriction (available window):** The uniformly selected window must
-fit in the chain. Its width is at least twenty-one and uses the normalization
-and support conventions of `docs/paper-gaps/aklv13_two_block_robustness.tex`.
-The later changing-target sequence and finite boundary cases remain separate.
-
-**Local fix (initial product overlap):** Source line 1023 prints the overlap
-inequality in the opposite direction and names the original target. Here
-Lemma 2.2 is applied to the clipped target fixed by the constructed filter;
-see `docs/paper-gaps/aklv13_two_block_robustness.tex`.
 -/
 
 open ManyBody (interval)
