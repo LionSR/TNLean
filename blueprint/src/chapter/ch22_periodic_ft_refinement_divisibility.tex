@@ -4034,3 +4034,297 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     For periodic $B$, Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights} supplies
     the converse direction.
 \end{proof}
+
+\begin{definition}[Row-bordered rectangular skew-symmetric subspaces]
+    \label{def:periodic_row_bordered_skew_three_rect}
+    \lean{Matrix.IsRowBorderedSkewThreeRect}
+    \leanok
+    A linear subspace $L\subseteq M_{4\times n}(\C)$ is called \emph{row-bordered
+        $\mathrm{Skew}_3(\C)$} if $n\ge 3$ and there exist invertible matrices
+    $P\in\mathrm{GL}_4(\C)$ and $Q\in\mathrm{GL}_n(\C)$ such that every $M\in L$
+    transforms to $N=PMQ$ satisfying:
+    \begin{enumerate}
+        \item $N_{ij}=0$ for all $1\le i\le 3$ and $3\le j<n$;
+        \item $N_{1,0}=N_{3,2}$, $N_{2,0}=-N_{3,1}$, $N_{1,1}=N_{2,2}$, and
+              $N_{1,2}=N_{2,1}=N_{3,0}=0$;
+        \item the linear map $M\mapsto (N_{3,1},N_{3,2},N_{1,1})$ from $L$ to $\C^3$ is
+              surjective.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Classification of $4\times n$ kernel-free rank-at-most-three matrix subspaces]
+    \label{lem:periodic_rect_rank_three_four_by_ge_five_classification}
+    \lean{Matrix.IsRowBorderedSkewThreeRect.of_mul_left_right,
+        Matrix.skew_three_colSpan_eq_top_of_finrank_ge_two,
+        Matrix.diag3_block_identities_four_rect,
+        Matrix.skew_intertwine_pair_eq_smul_one,
+        Matrix.finrank_range_le_one_of_two_minor,
+        Matrix.rank_le_three_four_by_ge_five_dim_v_one,
+        Matrix.rank_le_three_four_by_ge_five_dim_v_two,
+        Matrix.rank_le_three_four_by_ge_five_dim_v_three_false,
+        Matrix.rank_le_three_four_by_ge_five_classification}
+    \leanok
+    \uses{def:periodic_row_bordered_skew_three_rect}
+    Let $n\ge 5$.
+    \begin{enumerate}
+        \item \emph{Left-right invariance and two-plane column surjectivity:} The row-bordered
+              $\mathrm{Skew}_3(\C)$ property is preserved under invertible left-right
+              equivalences $M\mapsto P_0 M Q_0$. Moreover, for any subspace $H\subseteq\C^3$
+              with $\dim H\ge 2$, the column vectors
+              $(x_1,-x_0,0)^T$, $(x_2,0,x_0)^T$, and $(0,x_2,x_1)^T$ for $x\in H$ span all
+              of $\C^3$.
+        \item \emph{Skew-symmetric intertwining rigidity:} If $X\in M_3(\C)$ satisfies
+              $XK_1=K_1 X^T$ and $XK_2=K_2 X^T$ for two linearly independent skew-symmetric
+              matrices $K_1,K_2\in\mathrm{Skew}_3(\C)$, then $X=\lambda I_3$ for some
+              $\lambda\in\C$.
+        \item \emph{Four-branch classification:} Every kernel-free complex linear subspace
+              $L\subseteq M_{4\times n}(\C)$ ($n\ge 5$) with $\dim L\ge 5$ whose elements
+              all have rank at most $3$ satisfies at least one of:
+              \begin{enumerate}
+                  \item $L$ is $(n-1,1)$-compressed;
+                  \item $L$ is $(n-2,1)$-compressed;
+                  \item $L$ is $(n-1,2)$-compressed;
+                  \item $L$ is row-bordered $\mathrm{Skew}_3(\C)$.
+              \end{enumerate}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_quartic_algebraic_preliminaries,lem:periodic_rect_rank_two_compression,lem:periodic_quartic_word_expansion}
+    For~(1), left-right invariance follows by composing $(P,Q)$ with $(P_0,Q_0)$. For
+    two-plane column surjectivity, any nonzero linear functional
+    $\alpha=(\alpha_0,\alpha_1,\alpha_2)^T$ annihilating all three column vectors for every
+    $x\in H$ satisfies $\alpha_0 x_1=\alpha_1 x_0$, $\alpha_0 x_2=-\alpha_2 x_0$, and
+    $\alpha_1 x_2=-\alpha_2 x_1$, forcing $H\subseteq\C(\alpha_0,\alpha_1,-\alpha_2)^T$ and
+    contradicting $\dim H\ge 2$.
+
+    For~(2), writing $a(K)=(K_{2,1},K_{0,2},K_{1,0})^T$ for the axial vector of a
+    $3\times 3$ skew-symmetric matrix $K$, the identity $XK=KX^T$ implies that $X^T a(K)$
+    lies in $\ker K=\C a(K)$. Applying this to $K_1$, $K_2$, and $K_1+K_2$ forces a common
+    eigenvalue $\lambda\in\C$, so $Y=X-\lambda I_3$ satisfies $Y^T a(K_1)=Y^T a(K_2)=0$,
+    hence $Y=u w^T$ with $u=a(K_1)\times a(K_2)\neq 0$. Skew-symmetry of $YK_1$ and $YK_2$
+    then forces $K_1 w=K_2 w=0$, whence $w\in\C a(K_1)\cap\C a(K_2)=\{0\}$ and
+    $X=\lambda I_3$.
+
+    For~(3), if every element of $L$ has rank at most $2$, then
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) yields $(n-1,1)$-compression.
+    Otherwise pick $A\in L$ of rank $3$ and reduce $A$ by an invertible left-right
+    equivalence to $E_3=\mathrm{diag}(1,1,1,0)\in L$. Expanding
+    $\det(tE_3+B)=0$ on columns $\{0,1,2,b\}$ ($b\ge 3$) via
+    Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(2) gives $B_{3,b}=0$,
+    $v(B)\cdot u_b(B)=0$, and $v(B)X(B)u_b(B)=0$, where $v(B)=(B_{3,0},B_{3,1},B_{3,2})$ and
+    $u_b(B)=(B_{0,b},B_{1,b},B_{2,b})^T$. Trivial left kernel forces
+    $1\le\dim v(L)\le 3$.
+    \begin{itemize}
+        \item \emph{Case $\dim v(L)=1$:} Conjugating the top-left $3\times 3$ block sets
+              $v(B)=(B_{3,0},0,0)$, forcing $B_{0,b}=0$ for all $b\ge 3$. If the
+              $2\times(n-3)$ block $(B_{i,b})_{i\in\{1,2\},\,b\ge 3}$ attains rank $2$,
+              vanishing $4\times 4$ minors via
+              Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1) force
+              $B_{0,1}=B_{0,2}=0$, giving $(n-1,2)$-compression. Otherwise every such block
+              has vanishing $2\times 2$ minors, hence rank at most $1$; by
+              Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) and trivial right kernel
+              it has a common $1$-dimensional image, which a $3\times 3$ similarity fixing
+              $e_0$ aligns to $e_1$. Then $B_{0,b}=B_{2,b}=0$ ($b\ge 3$), the cubic
+              identity forces $B_{0,1}=0$, and the $\{0,1,2,3\}$ minor gives
+              $B_{0,2}B_{2,1}=0$, yielding either $(n-1,2)$- or $(n-2,1)$-compression.
+        \item \emph{Case $\dim v(L)=2$:} Choosing a $3\times 3$ similarity via the
+              dot-product annihilator
+              (Lemma~\ref{lem:periodic_quartic_word_expansion}) sets $v(B)=(0,v_1,v_2)$
+              with $(v_1,v_2)$ surjective onto $\C^2$. For every $b\ge 3$,
+              $v_1 u_{1,b}+v_2 u_{2,b}=0$ forces $(u_{1,b},u_{2,b})=\lambda_b(v_2,-v_1)$;
+              column operations on columns $b\ge 3$ kill $\lambda_b=0$ for all $b\ge 4$.
+              Since $n\ge 5$, column $4$ has $u_{0,4}\not\equiv 0$ by trivial right kernel,
+              and $4\times 4$ minors on $\{0,1,2,4\}$ force
+              $(X_{1,0},X_{2,0})=\mu(v_2,-v_1)$. If $\lambda_3=\mu=0$, rows $\{1,2,3\}$
+              vanish outside columns $\{1,2\}$, giving $(n-2,1)$-compression. Otherwise
+              normalizing $\mu\neq 0$ (swapping columns $0$ and $3$ if needed) and expanding
+              the cubic identity on column $4$ yields
+              $v_2^2 X_{2,1}-v_1^2 X_{1,2}+v_1 v_2(X_{1,1}-X_{2,2})=0$; the cubic skew
+              syzygy (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}) then
+              parametrizes the $2\times 2$ block as $X_{1,1}=c+p_2 v_1$, $X_{1,2}=p_2 v_2$,
+              $X_{2,1}=q_1 v_1$, $X_{2,2}=c+q_1 v_2$, and elementary row and column
+              operations transform $L$ into row-bordered $\mathrm{Skew}_3(\C)$ form with
+              $(v_1,v_2,c)$ surjective because $c(E_3)=1$.
+        \item \emph{Case $\dim v(L)=3$:} Polarizing $v\cdot u_b=0$ yields skew-symmetric
+              matrices $K_b\in\mathrm{Skew}_3(\C)$ with $u_b(B)=K_b v(B)^T$ for all
+              $b\ge 3$. Since $n\ge 5$ and $L$ has trivial right kernel, $K_3$ and $K_4$
+              are linearly independent. For every $Z\in\ker v$, subtracting the cubic
+              identities for $M+Z$ and $M$ shows $w^T X(Z) K_b w=0$ for all $w\in\C^3$, so
+              $X(Z) K_b=K_b X(Z)^T$ for $b\in\{3,4\}$. Part~(2) gives $X(Z)=\lambda I_3$
+              and hence $Z=\lambda E_3$, so $\dim L=3+\dim\ker v\le 4$, contradicting
+              $\dim L\ge 5$. \qedhere
+    \end{itemize}
+\end{proof}
+
+\begin{lemma}[Arbitrary-dimension power lower bound at dimension five]
+    \label{lem:periodic_dim_five_power_bound}
+    \lean{Matrix.isIrreducible_transpose,
+        Matrix.pow_map_transpose,
+        Matrix.elim_comp_pred_two_of_pow_four,
+        Matrix.exists_rank_one_left_subspace_of_pow_four,
+        Matrix.exists_skew_three_col_proj_of_pow_four,
+        Matrix.five_le_finrank_pow_of_irreducible}
+    \leanok
+    \uses{lem:periodic_rect_rank_three_four_by_ge_five_classification,lem:periodic_low_dim_and_skew_word_expansion}
+    \begin{enumerate}
+        \item \emph{Transpose invariance:} For any matrix subspace $S\subseteq M_d(\C)$,
+              irreducibility of $S$ implies irreducibility of $S^T=\{X^T : X\in S\}$, and
+              $(S^T)^k=(S^k)^T$ for every $k\in\N$.
+        \item \emph{Universal dimension-five power bound:} For every $d\in\N$, every
+              irreducible complex matrix subspace $S\subseteq M_d(\C)$ with $\dim S\ge 5$,
+              and every $p>0$,
+              \begin{align}
+                  \dim(S^p) \ge 5. \notag
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_quartic_word_expansion,lem:periodic_rect_rank_two_compression}
+    For~(1), if $W\subseteq\C^d$ is $S^T$-invariant then its dot-product annihilator
+    $W^\perp$ is $S$-invariant, so irreducibility of $S$ and $\dim W^\perp+\dim W=d$
+    force $W\in\{\{0\},\C^d\}$; the power identity $(S^T)^k=(S^k)^T$ follows by induction
+    from $(AB)^T=B^T A^T$.
+
+    For~(2), suppose for contradiction that $\dim(S^p)<5$ for some $p>0$, and let $p_0\ge 2$
+    be minimal with $\dim(S^{p_0})<5$. Put $q=p_0-1\ge 1$, $M=S^q$ ($n=\dim M\ge 5$), and
+    $T=S^{q+1}$. By Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3),
+    $\dim(S^k)\ge 4$ for every $k>0$, so $\dim T=4$ and $\dim(S^{q+2})\ge 4$. Representing
+    left multiplication $\Phi:S\to M_{4\times n}(\C)$ from $M$ to $T$ in bases of $M$ and
+    $T$, irreducibility (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)) ensures
+    that $\Phi$ is injective (so $\dim\Phi(S)=\dim S\ge 5$), that $\Phi(S)$ has trivial
+    left and right kernels, and that every matrix in $\Phi(S)$ has rank at most $3$
+    (since surjectivity of $Y\mapsto XY$ from $M$ to $T$ together with a nonzero kernel
+    element $Y_0\in M$ would yield $S^{q+2}\subseteq X\cdot T$ with a nonzero kernel
+    element $Y_0 W\in T$, giving $4\le\dim(S^{q+2})\le 3$). By part~(1), the transposed
+    subspace $S^T$ satisfies the same hypotheses.
+
+    Applying Lemma~\ref{lem:periodic_rect_rank_three_four_by_ge_five_classification}(3) to
+    $\Phi(S)$ splits into four branches:
+    \begin{itemize}
+        \item \emph{$(n-1,1)$- and $(n-2,1)$-compression ($S\cdot V\subseteq\C C$ with
+                  $V\subseteq M$, $\dim V\ge 3$, $C\neq 0$):} For any $X\in S$ with
+              $CX\neq 0$, right multiplication $Y\mapsto YX$ is injective on $V$ (if
+              $YX=0$ then $ZY\in\C C$ forces $ZY=0$ for all $Z\in S$, hence $Y=0$).
+              Choose $X_0\in S$ with $CX_0\neq 0$. If $\dim V\ge 4$, then $VX_0=T$, whence
+              $S^{q+2}=ST=(SV)X_0\subseteq\C(CX_0)$ and $4\le 1$, contradiction. If
+              $\dim V=3$, put $U=VS\subseteq T$, so $\dim U\in\{3,4\}$. If $\dim U=4$ then
+              $U=T$, while $\dim S\ge 5>3=\dim V$ yields $X_1\in S\setminus\{0\}$ with
+              $X_1 V=0$ and hence $X_1 T=X_1 VS=0$, contradicting irreducibility. If
+              $\dim U=3$, then for every $X\in S$ with $CX\neq 0$ we have
+              $U=VX\subseteq MX$ and $\dim(MX)\le 3$ (from the rank-$\le 3$ property of
+              $S^T$), forcing $MX=U$; writing $X=(X_0+X)-X_0$ when $CX=0$ gives
+              $MX\subseteq U$ for all $X\in S$, so $T=MS\subseteq U$ and $4\le 3$,
+              contradiction.
+        \item \emph{$(n-1,2)$-compression ($S\cdot V\subseteq W$ with $\dim V=n-1$ and
+                  $\dim W=2$):} For each $X\in S$, right multiplication $V\to T$ cannot be
+              injective (else $VX=T$ and $S^{q+2}=ST=(SV)X\subseteq WX$, contradicting
+              $4\le 2$), so there exists $Y_0\in V\setminus\{0\}$ with $Y_0 X=0$; choosing
+              $Z\in S$ with $ZY_0\neq 0$ gives $ZY_0\in W\cap\ker(\cdot X)$ and hence
+              $\dim(WX)\le 1$. By Lemma~\ref{lem:periodic_rect_rank_two_compression}(1)
+              and irreducibility, $WS\subseteq\C D$ for some $D\neq 0$. Thus
+              $S_0=\{X\in S : WX=0\}$ has $\dim S_0\ge\dim S-2\ge 3$ and obeys
+              $V S_0=0$. If $S^{q-1}S_0\subseteq V$, picking $Y_1\in M\setminus V$ makes
+              $X\mapsto Y_1 X$ injective on $S_0$ with image in
+              $M S_0=S(S^{q-1}S_0)\subseteq SV\subseteq W$, contradicting $3\le 2$.
+              Otherwise pick $B\in S^{q-1}$ and $X_0\in S_0$ with
+              $Y_*=BX_0\in M\setminus V$; then $M=V\oplus\C Y_*$, and for every $Z\in S$
+              writing $ZB=v+cY_*$ gives $ZY_*=(ZB)X_0=c(Y_* X_0)$, whence
+              $T=SM\subseteq W+\C(Y_* X_0)$ and $4\le 3$, contradiction.
+        \item \emph{Row-bordered $\mathrm{Skew}_3(\C)$ on both $S$ and $S^T$:} Since the
+              first three branches are impossible for both $S$ and $S^T$, both $\Phi_S(S)$
+              and $\Phi_{S^T}(S^T)$ are row-bordered $\mathrm{Skew}_3(\C)$. From
+              $\Phi_S(S)$, setting the three coordinate functionals $(N_{3,1},N_{3,2},N_{1,1})$
+              to zero yields a subspace $S_1\subseteq S$ with $\dim S_1\ge 2$ and a
+              nonzero $C_0\in T$ such that $S_1 M\subseteq\C C_0$. Pick
+              $X_1\in S_1\setminus\{0\}$; then $X_1 M=\C C_0$,
+              $V_1=M\cap\ker(X_1\cdot)$ has dimension $n-1$, and
+              $V_1 S\subseteq W_1:=T\cap\ker(X_1\cdot)$ with
+              $\dim W_1=4-\dim(X_1 T)\le 4-\dim(C_0 S)$. If $\dim(C_0 S)\ge 2$, then
+              enlarging $W_1$ to a $2$-dimensional subspace of $T$ produces an
+              $(n-1,2)$-compression for $S^T$, contradicting the branch above. Hence
+              $C_0 S=\C D_0$ is $1$-dimensional ($D_0\neq 0$). Letting
+              $S_0=\{Z\in S : C_0 Z=0\}$ ($\dim S_0\ge\dim S-1$) and picking two linearly
+              independent elements $X_1,X_2\in S_1$, the two functionals
+              $t\mapsto(X_1 t,X_2 t)\in(\C D_0)^2$ on $T$ are linearly independent by
+              irreducibility and annihilate $M S_0$, forcing $\dim(M S_0)\le 4-2=2$.
+              Conversely, the row-bordered $\mathrm{Skew}_3(\C)$ normal form of
+              $\Phi_{S^T}(S^T)$ supplies a surjective linear map
+              $\psi:S\to\C^3$ and a linear projection $\pi:T\to\C^3$ realizing
+              all three skew columns on $M\cdot Z$ for every $Z\in S$. Since
+              $\dim S_0\ge\dim S-1$, the image $H=\psi(S_0)\subseteq\C^3$ has
+              $\dim H\ge 2$, so
+              Lemma~\ref{lem:periodic_rect_rank_three_four_by_ge_five_classification}(1)
+              gives $\pi(M S_0)=\C^3$, forcing $3\le\dim(M S_0)\le 2$, contradiction.
+              \qedhere
+    \end{itemize}
+\end{proof}
+
+\begin{theorem}[Arbitrary-bond-dimension ququart root-channel bounds and unconditional refinement equivalence]
+    \label{thm:periodic_ququart_physdim_refinement_equivalence}
+    \lean{Channel.choiRank_le_pow_of_faithful_pow_target_choiRank_le_four,
+        Channel.choiRank_le_pow_of_faithful_target_choiRank_le_four,
+        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_faithful_of_choiRank_le_four,
+        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_faithful_of_physDim_le_four,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_physDim_le_four,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_of_physDim_le_four,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_physDim_le_four,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_isIrreducibleFormIIBlock_of_physDim_le_four}
+    \leanok
+    \uses{def:p_divisible_channel,def:p_refinable,def:periodic_tensor,def:irreducible_form_ii_block,def:block_diagonal_tensor}
+    Let $D,p\in\N$ with $p>0$.
+    \begin{enumerate}
+        \item \emph{Faithful channels whose $p$-th power has Choi rank at most four:}
+              Every channel $\mathcal F$ on $\MD$ such that $\mathcal F$ or $\mathcal F^p$
+              fixes a positive definite matrix and $\operatorname{rank}C_{\mathcal F^p}\le 4$
+              satisfies $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
+        \item \emph{Faithful ququart converse:} Let $B$ be a tensor on $\MD$ whose transfer
+              map $\E_B$ fixes a positive definite matrix and is $p$-divisible. If
+              $\operatorname{rank}C_{\E_B}\le 4$---in particular, for every tensor of
+              physical dimension $d\le 4$---then $B$ is $p$-refinable.
+        \item \emph{Single-block periodic and irreducible-form-II ququart equivalence:} If
+              $B$ is a left-canonical periodic tensor or a single-block irreducible-form-II
+              tensor of physical dimension $d\le 4$ and arbitrary bond dimension $D$, then
+              $\E_B$ is $p$-divisible if and only if $B$ is $p$-refinable.
+        \item \emph{Multi-block periodic and irreducible-form-II ququart equivalence:} If
+              $B=\bigoplus_{k=0}^{r-1}\mu_k B_k$ is a unit-weight ($|\mu_k|=1$) direct sum
+              of arbitrarily many left-canonical periodic tensors---or of
+              irreducible-form-II blocks---of physical dimension $d\le 4$ and arbitrary bond
+              dimensions $D_0,\ldots,D_{r-1}\in\N$, then $\E_B$ is $p$-divisible if and only
+              if $B$ is $p$-refinable.
+    \end{enumerate}
+    This upgrades~\cite[Theorem~4.1]{DeLasCuevas2017Irreducible} from qubit/qutrit
+    ($d\le 3$) to all ququart ($d\le 4$) single- and multi-block periodic and
+    irreducible-form-II matrix product states unconditionally across every bond dimension
+    $D\in\N$, without invertibility, unitality, or root-rank hypotheses.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_dim_five_power_bound,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_faithful_complete_reducibility,thm:periodic_choi_rank_kraus_span,lem:periodic_word_expansion_invariances,lem:periodic_root_channel_invariance,lem:periodic_quartic_and_reducible_quintic_root_rank,lem:periodic_refinement_from_choi_rank_bound,lem:periodic_block_sum_posdef_fixed_point,thm:thm_4_1_p_refinement_forward_unit_weights,lem:irreducible_form_ii_block_properties}
+    For~(1), Lemma~\ref{lem:periodic_root_channel_invariance}(2) reduces a fixed point of
+    $\mathcal F$ to one of $\mathcal F^p$. Decomposing a minimal left-canonical Kraus
+    family $K$ for $\mathcal F$ (with operator span $S$) via
+    Lemma~\ref{lem:periodic_faithful_complete_reducibility} yields orthogonal isometries
+    $V_k$ and irreducible blocks $B_k$ with operator spans $S_k$ obeying
+    $S_k^p\subseteq V_k^\dagger S^p V_k$, so
+    $\dim S_k^p\le\dim S^p=\operatorname{rank}C_{\mathcal F^p}\le 4$ by
+    Lemma~\ref{thm:periodic_choi_rank_kraus_span} and
+    Lemma~\ref{lem:periodic_word_expansion_invariances}(5). Contraposition of
+    Lemma~\ref{lem:periodic_dim_five_power_bound}(2) forces $\dim S_k\le 4$ for every block
+    $k$, whence every $S_k$ is word-expanding by
+    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3), and
+    Lemma~\ref{lem:periodic_quartic_and_reducible_quintic_root_rank}(2) gives
+    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
+
+    For~(2), any tensor of physical dimension $d\le 4$ has
+    $\operatorname{rank}C_{\E_B}\le d\le 4$; applying part~(1) to any channel $p$-th root
+    $\mathcal F$ with $\mathcal F^p=\E_B$ and invoking
+    Lemma~\ref{lem:periodic_refinement_from_choi_rank_bound} yields $p$-refinability of $B$.
+
+    For~(3) and~(4), Lemma~\ref{lem:periodic_block_sum_posdef_fixed_point} supplies a
+    positive definite fixed point in the forward direction, reducing to part~(2); the
+    backward direction is Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights}, and
+    Lemma~\ref{lem:irreducible_form_ii_block_properties} reduces irreducible-form-II blocks
+    to periodic ones.
+\end{proof}

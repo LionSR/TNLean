@@ -847,10 +847,11 @@ At this stage of the bond-dimension analysis, the open frontier for singular
 nonunital root selection narrows to irreducible channel roots at bond dimension
 $D\ge 5$ outside the $(D-1,1)$-compressed class and multi-block reducible
 targets whose channel roots contain an irreducible block of dimension at least
-five; Section~\ref{sec:dccsp17_low_rank_qutrit_resolution} further removes all
-bond-dimension restrictions for targets of transfer-map Choi rank at most three
-(covering every qubit and qutrit physical dimension $d\le 3$), faithful channel
-roots of Choi rank at most four, irreducible matrix-rank-$\le 2$ operator-span
+five; Sections~\ref{sec:dccsp17_low_rank_qutrit_resolution}
+and~\ref{sec:dccsp17_ququart_resolution} further remove all bond-dimension
+restrictions for targets of transfer-map Choi rank at most four (covering every
+qubit, qutrit, and ququart physical dimension $d\le 4$), faithful channel roots
+of Choi rank at most four, irreducible matrix-rank-$\le 2$ operator-span
 classes, and full left-right skew-symmetric blocks of dimension $m\ge 3$.
 
 \section{First-order variations at singular targets}
@@ -1413,6 +1414,103 @@ and \doclink{TNLean/MPS/FundamentalTheorem/Refinement/QuinticRankThreeRootRank}.
     in \doclink{TNLean/MPS/FundamentalTheorem/Refinement/QuinticRankThreeRootRank}.}
 \end{enumerate}
 
+\section{Arbitrary-bond-dimension ququart ($d\le 4$) resolution}
+\label{sec:dccsp17_ququart_resolution}
+
+The arbitrary-bond-dimension low-rank framework of
+Section~\ref{sec:dccsp17_low_rank_qutrit_resolution} now extends from
+qutrit targets ($d\le 3$) to all ququart targets ($d\le 4$) across every bond
+dimension $D\in\mathbb N$ by establishing the next universal power lower bound
+$\dim S\ge 5\implies\dim(S^p)\ge 5$ for irreducible matrix subspaces in
+arbitrary dimension.
+
+\begin{enumerate}
+  \item \emph{Classification of $4\times n$ ($n\ge 5$) kernel-free
+    rank-$\le 3$ matrix subspaces.} For every $n\ge 5$, every kernel-free
+    complex linear subspace $L\subseteq M_{4\times n}(\mathbb C)$ with
+    $\dim L\ge 5$ whose elements all have rank at most $3$ is
+    $(n-1,1)$-compressed, $(n-2,1)$-compressed, $(n-1,2)$-compressed, or
+    row-bordered $\mathrm{Skew}_3(\mathbb C)$
+    (\leanid{Matrix.IsRowBorderedSkewThreeRect}): after left-right reduction of
+    a rank-$3$ element to $\mathrm{diag}(1,1,1,0)$, the border row
+    $v:L\to\mathbb C^3$ has $\dim v(L)\in\{1,2,3\}$. Dimension~$1$ yields
+    $(n-1,2)$- or $(n-2,1)$-compression
+    (\leanid{Matrix.rank_le_three_four_by_ge_five_dim_v_one}); dimension~$2$
+    yields $(n-2,1)$-compression or row-bordered $\mathrm{Skew}_3(\mathbb C)$
+    via the cubic skew syzygy
+    (\leanid{Matrix.rank_le_three_four_by_ge_five_dim_v_two}); and dimension~$3$
+    is eliminated by $3\times 3$ skew-symmetric intertwining rigidity
+    (\leanid{Matrix.skew_intertwine_pair_eq_smul_one},
+    \leanid{Matrix.rank_le_three_four_by_ge_five_dim_v_three_false}).\footnote{Formalized
+    as \leanid{Matrix.rank_le_three_four_by_ge_five_classification} across
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/RowBorderedSkewRect},
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/RectRankThreeSkewBranch},
+    and
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/RectRankThreeFourByGeFive}.}
+  \item \emph{Universal dimension-five power lower bound in arbitrary matrix
+    dimension.} Every irreducible complex matrix subspace
+    $S\subseteq M_d(\mathbb C)$ ($d\in\mathbb N$) with $\dim S\ge 5$ satisfies
+    \begin{align}
+      \dim(S^p)\ge 5
+      \qquad\text{for every }p>0.
+      \label{eq:dccsp17_dim_five_power_bound}
+    \end{align}
+    At a minimal counterexample $M=S^q$ ($\dim M=n\ge 5$), $T=S^{q+1}$
+    ($\dim T=4$), the left-multiplication map $\Phi:S\to M_{4\times n}(\mathbb C)$
+    is injective, kernel-free, and of rank at most $3$ (using
+    $\dim(S^{q+2})\ge 4$ from
+    \leanid{Matrix.four_le_finrank_pow_of_irreducible}), and the same holds for
+    the transposed subspace $S^T$ (\leanid{Matrix.isIrreducible_transpose},
+    \leanid{Matrix.pow_map_transpose}). All three compression branches
+    $(n-1,1)$, $(n-2,1)$, and $(n-1,2)$ are eliminated
+    (\leanid{Matrix.elim_comp_pred_two_of_pow_four}), forcing both $S$ and $S^T$
+    into the row-bordered $\mathrm{Skew}_3(\mathbb C)$ branch. From $S$, a
+    $2$-dimensional subspace $S_1\subseteq S$ maps $M$ into a line
+    $\mathbb C C_0$ (\leanid{Matrix.exists_rank_one_left_subspace_of_pow_four});
+    non-compression of $S^T$ forces $\dim(C_0 S)=1$, so
+    $S_0=\{Z\in S : C_0 Z=0\}$ has codimension at most $1$ and satisfies
+    $\dim(MS_0)\le 2$. Conversely, the row-bordered $\mathrm{Skew}_3(\mathbb C)$
+    normal form of $S^T$ (\leanid{Matrix.exists_skew_three_col_proj_of_pow_four})
+    together with two-plane column surjectivity
+    (\leanid{Matrix.skew_three_colSpan_eq_top_of_finrank_ge_two}) forces
+    $\dim(MS_0)\ge 3$, contradiction.\footnote{Formalized as
+    \leanid{Matrix.five_le_finrank_pow_of_irreducible} across
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/DimFiveSkewReduction} and
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/QuquartRootRank}.}
+  \item \emph{Arbitrary-bond-dimension target Choi-rank $\le 4$ root bounds and
+    unconditional ququart ($d\le 4$) Theorem~4.1 equivalence.} Whenever a
+    channel $\mathcal F$ on $M_D(\mathbb C)$ ($D\in\mathbb N$) has a faithful
+    $p$-th power ($p>0$) with $\operatorname{rank}C_{\mathcal F^p}\le 4$, every
+    irreducible block $S_k$ in the orthogonal complete-reducibility
+    decomposition of a minimal Kraus representation of $\mathcal F$ satisfies
+    $\dim(S_k^p)\le\dim(S^p)\le 4$, so contraposition of
+    (\ref{eq:dccsp17_dim_five_power_bound}) forces $\dim S_k\le 4$. Every
+    block $S_k$ is therefore word-expanding by
+    \leanid{Matrix.hasWordExpansion_of_irreducible_finrank_le_four}, and
+    multi-block lifting gives
+    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.\footnote{Formalized
+    as
+    \leanid{Channel.choiRank_le_pow_of_faithful_pow_target_choiRank_le_four}
+    and \leanid{Channel.choiRank_le_pow_of_faithful_target_choiRank_le_four} in
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/QuquartRootRank}.}
+    Since every matrix product tensor of physical dimension $d\le 4$ has
+    transfer-map Choi rank at most $4$, channel $p$-divisibility implies
+    $p$-refinability for every faithful tensor of transfer Choi rank at most
+    $4$ (in particular every faithful ququart tensor), yielding the full
+    unconditional Theorem~4.1 equivalence for all single- and multi-block
+    unit-weight periodic and irreducible-form-II ququart ($d\le 4$) matrix
+    product states across every bond dimension $D\in\mathbb N$.\footnote{Formalized
+    as
+    \leanid{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_faithful_of_choiRank_le_four},
+    \leanid{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_faithful_of_physDim_le_four},
+    \leanid{MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_physDim_le_four},
+    \leanid{MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_of_physDim_le_four},
+    \leanid{MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_physDim_le_four},
+    and
+    \leanid{MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_isIrreducibleFormIIBlock_of_physDim_le_four}
+    in \doclink{TNLean/MPS/FundamentalTheorem/Refinement/QuquartRootRank}.}
+\end{enumerate}
+
 \section{Conclusion}
 
 The formal reverse theorem has an additional hypothesis relative to
@@ -1426,26 +1524,27 @@ cited converse paragraph.
 
 Formalized unconditional or structural subcases now cover: invertible target
 channels in arbitrary dimension; all faithful targets of transfer-map Choi rank
-at most three---and in particular all single- and multi-block unit-weight
-periodic and irreducible-form-II qubit ($d\le 2$) and qutrit ($d\le 3$) matrix
-product states across arbitrary bond dimension $D\in\mathbb N$; all faithful
-channels of Choi rank at most four and all irreducible Kraus families whose
-operator spans consist of matrices of rank at most two across arbitrary bond
-dimension $D\in\mathbb N$; all qubit bond-dimension targets ($D=2$), including
-singular and reducible ones; all faithful qutrit bond-dimension targets ($D=3$)
-and all faithful and irreducible quartic targets ($D=4$), including singular
-nonunital and multi-block ones, with full unconditional Theorem~4.1 equivalence
-for all single- and multi-block unit-weight periodic and irreducible-form-II
-tensors of bond dimension $D\in\{3,4\}$; all reducible faithful $D=5$ channel
-roots, all irreducible and faithful-power $D=5$ channel roots whose operator
-spans consist of matrices of rank at most three or are $(3,1)$- or
-$(4,2)$-compressed, and all faithful channel roots in arbitrary bond dimension
-$D$ whose orthogonal block decomposition has every block of dimension at most
-four or of dimension five with operator-span rank at most three (together with
-arbitrary-dimension word expansion for all irreducible $(D-1,1)$-compressed
-blocks ($D\ge 3$), $(D-2,1)$-compressed blocks with $\dim\hat a\in\{1,D-2,D-1\}$
-($D\ge 5$), matrix-rank-$\le 2$ operator-span blocks, dimension-$\le 4$
-blocks, and full left-right skew-symmetric blocks
+at most four---and in particular all single- and multi-block unit-weight
+periodic and irreducible-form-II qubit ($d\le 2$), qutrit ($d\le 3$), and
+ququart ($d\le 4$) matrix product states across arbitrary bond dimension
+$D\in\mathbb N$; all faithful channels of Choi rank at most four and all
+irreducible Kraus families whose operator spans consist of matrices of rank at
+most two across arbitrary bond dimension $D\in\mathbb N$; all qubit
+bond-dimension targets ($D=2$), including singular and reducible ones; all
+faithful qutrit bond-dimension targets ($D=3$) and all faithful and irreducible
+quartic targets ($D=4$), including singular nonunital and multi-block ones,
+with full unconditional Theorem~4.1 equivalence for all single- and multi-block
+unit-weight periodic and irreducible-form-II tensors of bond dimension
+$D\in\{3,4\}$; all reducible faithful $D=5$ channel roots, all irreducible and
+faithful-power $D=5$ channel roots whose operator spans consist of matrices of
+rank at most three or are $(3,1)$- or $(4,2)$-compressed, and all faithful
+channel roots in arbitrary bond dimension $D$ whose orthogonal block
+decomposition has every block of dimension at most four or of dimension five
+with operator-span rank at most three (together with arbitrary-dimension word
+expansion for all irreducible $(D-1,1)$-compressed blocks ($D\ge 3$),
+$(D-2,1)$-compressed blocks with $\dim\hat a\in\{1,D-2,D-1\}$ ($D\ge 5$),
+matrix-rank-$\le 2$ operator-span blocks, dimension-$\le 4$ blocks, and full
+left-right skew-symmetric blocks
 $S=P^{-1}\mathrm{Skew}_D(\mathbb C)Q^{-1}$ at $D\ge 3$); irreducible unital
 targets (including singular ones in arbitrary dimension) and any target with a
 supplied unital channel root; commuting projected Markovian semigroups
@@ -1455,8 +1554,8 @@ the length-$(p-1)$ word span; and supplied channel roots of excess Choi rank at
 most one admitting a supported annihilating or anticommuting Choi-face
 direction ($p\ge2$). In the general singular nonunital case, it remains open
 whether a channel root can always be chosen with Kraus rank at most $d$ for
-targets of physical dimension $d\ge 4$ (and transfer-map Choi rank at least
-four) admitting irreducible channel roots of bond dimension $D=5$ of Choi rank
+targets of physical dimension $d\ge 5$ (and transfer-map Choi rank at least
+five) admitting irreducible channel roots of bond dimension $D=5$ of Choi rank
 at least five whose singular operator span contains a rank-$4$ matrix outside
 the $(4,1)$-, $(3,1)$-, $(4,2)$-compressed, and skew-equivalent classes, or
 irreducible roots of bond dimension $D\ge 6$ outside the proved general-$D$
@@ -1466,7 +1565,7 @@ subcases, the formal development therefore proves the reverse implication from
 a selected bounded-rank root, and under the inverse canonicalization hypothesis
 (\ref{eq:dccsp17_root_kraus_rank_thm41_inverse_canonicalization}). Until a
 paper-level argument resolves the remaining irreducible ($D\ge 5$, rank-$4$
-singular at $D=5$, $d\ge 4$) and higher-block reducible cases, the general
+singular at $D=5$, $d\ge 5$) and higher-block reducible cases, the general
 reverse implication must remain conditional on this additional mathematical
 input.
 
