@@ -7,7 +7,7 @@
 \input{command}
 \title{Uniform native-closure regular PEPS renormalization}
 \author{}
-\date{2026-12-06}
+\date{2026-12-07}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -449,36 +449,118 @@ the per-site physical unitary equivalence of Observation~6.6
     and the $w,h\ge2$ disordered-to-fixed-point ground-sector capstone
     \leanid{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_groundSector}.}
 
+\section{Excited-spectrum parent-Hamiltonian operator analysis}
+The excited-spectrum parent-Hamiltonian question
+$M H_f M^\dagger = H_c\otimes I + I\otimes H_{\mathrm{anc}}$ left open in
+earlier revisions has now been settled sharply in both directions for all
+$w,h\ge2$.
+
+First, literal operator equality for the canonical $I-\Pi_{2\times2}$
+plaquette-projector parent Hamiltonians of \cite[Section~5]{Schuch2010PEPS} is
+false even for the trivial group $G=\{1\}$ and the regular $G$-isometric
+product-state tensor $a_{\mathrm{triv}}(\eta,s)=\delta_{s,0}$:
+\begin{itemize}
+    \item \emph{Arbitrary-unitary obstruction ($w=h=2$, all $d\ge3$):} no
+          unitary $M$ of any circuit depth and no $H_{\mathrm{anc}}$ satisfies
+          $M H_f^{\mathrm{plaq}} M^\dagger
+          = H_c^{\mathrm{plaq}}\otimes I + I\otimes H_{\mathrm{anc}}$, because
+          $\dim\ker(H_c^{\mathrm{plaq}}-4I)=d^4-1>16(d-1)
+          =\dim\ker(H_f^{\mathrm{plaq}}-4I)$.
+    \item \emph{Universal depth-1 obstruction (all $w,h\ge2$, all $d\ge2$):} no
+          site-dependent blockwise unitary family
+          $U_{\mathrm{loc}}(v)\in\mathrm{U}(\C^{d^4})$ and no $H_{\mathrm{anc}}$
+          satisfies
+          $M H_f^{\mathrm{plaq}} M^\dagger
+          = H_c^{\mathrm{plaq}}\otimes I + I\otimes H_{\mathrm{anc}}$.
+\end{itemize}
+
+Second, three exact positive operator-level theorems hold for all $w,h\ge2$,
+every finite group $G$, every disordered regular $G$-isometric PEPS $a$, and
+every homogeneous fixed-point tensor $a_0$:
+\begin{enumerate}
+    \item \emph{Exact depth-0 disorder removal:} a depth-0 tensor product of
+          on-site unitaries $W_f=\bigotimes_v W_v$ conjugates the heterogeneous
+          literal $2\times2$ plaquette parent Hamiltonian $H^{\mathrm{plaq}}(a)$
+          term-by-term and globally onto $H^{\mathrm{plaq}}(a_0)$, preserving
+          exact characteristic polynomials and complex spectra and establishing
+          $H^{\mathrm{plaq}}(a)\ge0$, frustration-freeness, and
+          $\ker H^{\mathrm{plaq}}(a)=\mathcal G(a)$.
+    \item \emph{Local commuting-projector ancilla Hamiltonian:} on coarse sites
+          $\mathbb Z_w\times\mathbb Z_h$ ($w,h\ge1$), the interaction
+          $\Phi_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$ placing $1$-site
+          embedding projectors $I-E_v E_v^\dagger$ and $(\le2)$-site Bell
+          projectors $E_{D_e}P_e^{\mathrm{Bell}}E_{D_e}^\dagger$ consists of
+          pairwise commuting orthogonal projectors with
+          $H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)\ge0$, frustration-freeness,
+          $\ker H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)
+          =\C\ket{\Omega_{\mathrm{anc}}(\iota)}$, and uniform unit spectral gap
+          $I-\ketbra{\Omega_{\mathrm{anc}}(\iota)}{\Omega_{\mathrm{anc}}(\iota)}
+          \le H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$.
+    \item \emph{Reblocked local finite-range parent Hamiltonian:} pulling
+          $H_c(a_0)\otimes I+I\otimes H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$
+          back through $M^{\mathrm{het}}$ produces a genuine local
+          interaction $\Phi_f^{\mathrm{ren}}(a)$ on $(2w)\times(2h)$ with all
+          support cardinalities at most~$16$ ($4\times4$ fine super-plaquettes,
+          $2\times2$ blocks, and $4\times2$/$2\times4$ block pairs) satisfying
+          \begin{align}
+              M^{\mathrm{het}} H_f^{\mathrm{ren}}(a) (M^{\mathrm{het}})^\dagger
+                  & = H_c(a_0)\otimes I + I\otimes H_{\mathrm{anc}}^{\mathrm{loc}}(\iota),
+              \label{eq:scp10_twisted_reblocked_full_spec}
+          \end{align}
+          positivity, frustration-freeness, exact common ground space
+          $\ker H_f^{\mathrm{ren}}(a)=\mathcal G_f=\ker H_f^{\mathrm{plaq}}(a)$,
+          exact characteristic-polynomial equality and Minkowski-sum complex
+          spectrum, uniform spectral-gap inheritance
+          $H_c(a_0)\ge\gamma(I-\Pi_c)\implies
+          H_f^{\mathrm{ren}}(a)\ge\min(\gamma,1)(I-\Pi_f)$, and finite-size
+          two-sided Loewner equivalence
+          $\kappa H_f^{\mathrm{ren}}(a)\le H_f^{\mathrm{plaq}}(a)
+          \le C H_f^{\mathrm{ren}}(a)$ ($\kappa,C>0$).\footnote{Excited-spectrum
+              declarations: canonical plaquette no-go theorems
+              \leanid{TNLean.PEPS.not_exists_unitary_conj_plaquetteProjector_two_by_two}
+              and
+              \leanid{TNLean.PEPS.not_exists_depthOne_conj_plaquetteProjector};
+              exact depth-0 disorder removal
+              \leanid{TNLean.PEPS.exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet};
+              local commuting-projector ancilla Hamiltonian
+              \leanid{TNLean.PEPS.twoByTwoLocalAncillaHamiltonian},
+              \leanid{TNLean.PEPS.commute_twoByTwoLocalAncillaInteraction_term},
+              \leanid{TNLean.PEPS.twoByTwoGlobalAncillaProjector_le_localAncillaHamiltonian},
+              and
+              \leanid{TNLean.PEPS.ker_twoByTwoLocalAncillaHamiltonian};
+              depth-1 support lifting and reblocked local parent Hamiltonian
+              \leanid{TNLean.PEPS.mem_supportedOperators_fineBlockLift},
+              \leanid{TNLean.PEPS.card_twoByTwoReblockedParentSupport_le_sixteen},
+              \leanid{TNLean.PEPS.twoByTwoReblockedParentHamiltonian_conj},
+              \leanid{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla},
+              and
+              \leanid{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum}.}
+\end{enumerate}
+
 \section{Remaining restrictions}
 This note's earlier coarse-period restriction ($w,h\ge 3$), its ambient-space
 unitary extension restriction, its open-boundary rectangle and twisted-cylinder
-boundary-condition restriction, and its homogeneous-tensor restriction have all
-been \emph{completely eliminated}: uniform twisted and coherent-superposition
-renormalization holds via a full depth-1 ambient physical unitary on the entire
-fine physical space for arbitrary site-dependent fine and coarse regular
-$G$-isometric tensors across all $w,h\ge 1$ on periodic tori
-(\ref{eq:scp10_twisted_het_torus}), open rectangles
+boundary-condition restriction, its homogeneous-tensor restriction, and its
+excited-spectrum parent-Hamiltonian restriction have all been \emph{completely
+resolved}: uniform twisted and coherent-superposition renormalization holds via
+a full depth-1 ambient physical unitary on the entire fine physical space for
+arbitrary site-dependent fine and coarse regular $G$-isometric tensors across
+all $w,h\ge 1$ on periodic tori (\ref{eq:scp10_twisted_het_torus}), open
+rectangles
 (\ref{eq:scp10_twisted_open_rect_fwd})--(\ref{eq:scp10_twisted_open_rect_subspace}),
 and horizontally twisted cylinders
 (\ref{eq:scp10_twisted_cyl_fwd})--(\ref{eq:scp10_twisted_cyl_centralizer}),
-and exact parent ground-space, conjugated-kernel, and ground-space projector
+while on tori ($w,h\ge 2$) exact ground-space and orthogonal-projector
 conjugation
 (\ref{eq:scp10_twisted_ambient_gs})--(\ref{eq:scp10_twisted_ambient_proj}) and
-(\ref{eq:scp10_twisted_disordered_gs}) hold on tori for all $w,h\ge 2$.
+(\ref{eq:scp10_twisted_disordered_gs}) are complemented by sharp canonical
+plaquette-projector no-go theorems, exact depth-0 disorder removal, and exact
+full-spectrum operator conjugation (\ref{eq:scp10_twisted_reblocked_full_spec})
+for the reblocked local finite-range parent Hamiltonian.
 
-The following qualifications to the unrestricted formulation of
-\cite[Observation~6.6]{Schuch2010PEPS} remain outside this theorem and keep
-this note open:
-\begin{itemize}
-    \item nonregular virtual representations and approximate renormalization
-          schemes remain outside scope; and
-    \item full excited-spectrum parent-Hamiltonian operator equality
-          $M H_f M^\dagger = H_c\otimes I + I\otimes H_{\mathrm{Bell}}$ (as
-          distinct from exact ground-space, conjugated-kernel, and ground-space
-          projector conjugation
-          (\ref{eq:scp10_twisted_ambient_gs})--(\ref{eq:scp10_twisted_ambient_proj}),
-          which are proved for all $w,h\ge 2$) is not asserted.
-\end{itemize}
+The sole remaining qualifications to the unrestricted formulation of
+\cite[Observation~6.6]{Schuch2010PEPS} keep this note open: nonregular virtual
+representations and approximate renormalization schemes remain outside scope.
 
 \bibliographystyle{alpha}
 \bibliography{references}

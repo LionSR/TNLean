@@ -13,7 +13,10 @@ import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularGraphSurplusSite
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphSurplusSite
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoAmbientUnitary
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoAncillaHamiltonian
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoCylinderUnitary
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoDisorderRemoval
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoExcitedSpectrum
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoGraphCoordinates
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoInhomogeneousUnitary
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoMultigraphFixedPoint
@@ -21,6 +24,7 @@ import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoOpenBoundaryUnitary
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoOriginalTensor
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoPhysicalBlocking
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoPlaquetteNoGo
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoTwistedTensor
 import TNLean.PEPS.ParentHamiltonian.Reblocking.TorusInsertedGraphNetwork
 import TNLean.PEPS.ParentHamiltonian.Reblocking.TorusInsertedRegularBundles

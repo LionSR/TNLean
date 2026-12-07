@@ -26,8 +26,9 @@ Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Definition 5
 and 5.9, Observations 6.5–6.6, `Papers/1001.3807/paper_v3.tex`, lines 1515–1621, 1818–1915.
 **Scope restriction (native periodic regular fixed point):** homogeneous regular finite-group
 tensors on periodic tori; ambient physical-space unitary extension and exact ground-space and
-projector conjugation are proved, while open boundary conditions, nonregular or approximate
-schemes, and excited-spectrum operator renormalization remain outside scope. See
+projector conjugation are proved here (open-boundary, site-dependent, and excited-spectrum
+operator renormalization are proved in companion reblocking developments), leaving only nonregular
+representations and approximate schemes outside scope. See
 `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
