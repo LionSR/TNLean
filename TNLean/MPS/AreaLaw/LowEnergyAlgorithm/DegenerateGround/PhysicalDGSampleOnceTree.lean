@@ -46,12 +46,12 @@ identification is asserted. See `docs/paper-gaps/alvv16_approximation_parameters
 
 open ManyBody (interval)
 open MeasureTheory
-open scoped BigOperators ENNReal InnerProductSpace TensorProduct
+open scoped BigOperators ENNReal TensorProduct
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
 
-section IntervalSampleOnceBridge
+section IntervalSampleOnceOperations
 
 private theorem map_range_projectionMatrix_reindex_interval {σ : Type*} [Fintype σ]
     [DecidableEq σ] {d : ℕ} (e : Fin d ≃ σ) (W : Submodule ℂ (EuclideanSpace ℂ σ)) :
@@ -259,9 +259,9 @@ theorem canonicalSampleOnceTree_profile {L q width D k s : ℕ}
     rw [dite_eq_left hbL, dite_eq_left hlong]
   rw [hop]; exact canonicalSampleOnceIntervalParent_profile (hN J) hk (F J) hxi _ _
 
-end IntervalSampleOnceBridge
+end IntervalSampleOnceOperations
 
-section RegionalMergePrimeBridge
+section RegionalMergePrimeStep
 
 private theorem subregionCut_interval_mono (L p : ℕ) (J : Finset (Fin L)) :
     Monotone (fun j : ℕ ↦ Entropy.subregionCut J (interval L p (p + j + 1))) := fun _ _ hj _ hv ↦
@@ -278,7 +278,7 @@ private theorem schmidtRank_cutEnvVector_region_eq_interval {L q Dref p endR : �
       (Entropy.subregionCut J (interval L p (p + j + 1))) t)) ≤ Dref ^ 2 := by
   subst hJ; exact schmidtRank_cutEnvVector_interval_reference_le hDref hUref p endR ht j hj
 
-/-- Adaptive binary sample-once `fig:merge-prime` bridge on adjacent chain intervals
+/-- Adaptive binary sample-once merge step on adjacent chain intervals
 `interval L p mid` and `interval L mid endR`, directly instantiating QICLean's
 `Entropy.prod_binary_failure_canonicalRegionalMergePrime_half_scale` from a physical
 tensor-decomposed filter `K = ∑ i, F i ⊗ Rop i` and open-MPS reference `Uref`.
@@ -371,7 +371,7 @@ theorem prod_binary_failure_physical_dg_sampleOnce_step
     μ ν hD hr hbeta hbeta1 hTdim' V1 V2 hV1Meas hV2Meas hp1 hp2
     hsEq hkEq hN' hDelta htauRef hbudget hdim1 hdim2
 
-end RegionalMergePrimeBridge
+end RegionalMergePrimeStep
 
 section PhysicalSampleOnceTree
 

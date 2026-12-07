@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterSuppression
 import QICLean.ManyBody.Subspace.Sampling.SampleOnceMergePrime
 
 /-!
@@ -27,53 +28,6 @@ for every `k = Nat.clog D s ≥ 1` and every `beta ∈ (0, 1]`. See
 -/
 
 namespace Real
-
-private theorem log_800000_le : log (800000 : ℝ) ≤ 20 := by
-  have hlog2 : log 2 ≤ 1 := by
-    have h := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
-    linarith
-  calc
-    log (800000 : ℝ) ≤ log ((2 : ℝ) ^ 20) := log_le_log (by norm_num) (by norm_num)
-    _ = 20 * log 2 := log_pow 2 20
-    _ ≤ 20 := by linarith only [hlog2]
-
-private theorem single_base_fourth_power_bound (T0 g e B w t P : ℝ)
-    (hT0 : 0 ≤ T0) (hg : 0 ≤ g) (he : 0 ≤ e) (hB : 0 ≤ B) (hw : 0 ≤ w)
-    (hP : 0 ≤ P) (hwidth : t ≤ T0 * (e * B + w)) (hdegree : P ≤ 72 * e * B)
-    (hfirst : 100000 * T0 * B ^ 3 ≤ g * e)
-    (hsecond : 100000 * T0 * w * B ^ 2 ≤ g * e ^ 2) :
-    7 * t * P ^ 2 ≤ (4 * g / 5) * e ^ 4 := by
-  have hPsq := pow_le_pow_left₀ hP hdegree 2
-  have hproduct := mul_le_mul hwidth hPsq (sq_nonneg P) (by positivity)
-  have hbound : 7 * t * P ^ 2 ≤ 36288 * T0 * (e ^ 3 * B ^ 3 + w * e ^ 2 * B ^ 2) := by
-    calc
-      7 * t * P ^ 2 = 7 * (t * P ^ 2) := by ring
-      _ ≤ 7 * (T0 * (e * B + w) * (72 * e * B) ^ 2) :=
-        mul_le_mul_of_nonneg_left hproduct (by norm_num)
-      _ = 36288 * T0 * (e ^ 3 * B ^ 3 + w * e ^ 2 * B ^ 2) := by ring
-  have hfirstMul := mul_le_mul_of_nonneg_right hfirst (pow_nonneg he 3)
-  have hsecondMul := mul_le_mul_of_nonneg_right hsecond (sq_nonneg e)
-  have hsum : 100000 * T0 * (e ^ 3 * B ^ 3 + w * e ^ 2 * B ^ 2) ≤ 2 * g * e ^ 4 := by
-    nlinarith only [hfirstMul, hsecondMul]
-  nlinarith only [hbound, hsum, mul_nonneg hg (pow_nonneg he 4)]
-
-private theorem single_base_chebyshev_tradeoff (Dinner : ℕ) (x : ℝ)
-    (hD : 0 < (Dinner : ℝ)) (hx : 3 * log (Dinner : ℝ) + log 800000 / 4 ≤ x) :
-    (Dinner : ℝ) ^ 12 * (2 * exp (-2 * x)) ^ 2 ≤ 1 / 200000 := by
-  have hproduct : 0 < (Dinner : ℝ) ^ 12 * (2 * exp (-2 * x)) ^ 2 := by positivity
-  apply (log_le_log_iff hproduct (by norm_num : (0 : ℝ) < 1 / 200000)).mp
-  rw [log_mul (pow_ne_zero 12 hD.ne')
-      (pow_ne_zero 2 (mul_ne_zero (by norm_num) (exp_ne_zero _))),
-    log_pow, log_pow,
-    log_mul (by norm_num : (2 : ℝ) ≠ 0) (exp_ne_zero _), log_exp,
-    log_div (by norm_num : (1 : ℝ) ≠ 0) (by norm_num : (200000 : ℝ) ≠ 0), log_one]
-  have hconstant : log (800000 : ℝ) = 2 * log 2 + log 200000 := by
-    calc
-      log (800000 : ℝ) = log ((2 : ℝ) ^ 2 * 200000) := by norm_num
-      _ = log ((2 : ℝ) ^ 2) + log 200000 := log_mul (by norm_num) (by norm_num)
-      _ = 2 * log 2 + log 200000 := by rw [log_pow]; norm_num
-  norm_num only [Nat.cast_ofNat]
-  nlinarith only [hx, hconstant]
 
 /-- Uniform sample size, single-base round count `k = Nat.clog D s`, node bound
 `M = D ^ k * s ≤ D * s ^ 2`, overlap scale `a = 3 / (32 * D ^ 2 * s ^ 3)`, and
@@ -278,7 +232,7 @@ theorem interleaved_single_base_threshold_width_bounds
     mul_le_mul hCtail hinner (by linarith only [hlogDinner0]) hC0
   have ht21 : 21 ≤ t := by nlinarith only [htlower, hlogDinner0]
   have htPower : 3 * log (Dinner : ℝ) + log 800000 / 4 ≤ t := by
-    nlinarith only [htlower, hlogDinner0, log_800000_le]
+    nlinarith only [htlower, hlogDinner0, log_filter_margin_le]
   have hEB : 1 ≤ (ell : ℝ) * B := one_le_mul_of_one_le_of_one_le (by linarith only [hellR]) hB
   have hinnerUp : 1 + log (1 / g) + log (1 / tau) ≤ 4000 * ((ell : ℝ) * B + w) := by
     nlinarith only [htauHi, hsLog, hgapLog, hlogDEq, hEB, hw]
@@ -338,14 +292,14 @@ theorem interleaved_single_base_filter_tradeoff
   have hEB : 1 ≤ (ell : ℝ) * B := one_le_mul_of_one_le_of_one_le hE1 hB
   have hdegree : P ≤ 72 * (ell : ℝ) * B := by
     dsimp only [P]
-    nlinarith only [hlogDinnerEq, hEB, log_800000_le]
+    nlinarith only [hlogDinnerEq, hEB, log_filter_margin_le]
   have hK : 1 ≤ 100000 * T0 := by dsimp only [T0]; linarith only [hCtail]
   obtain ⟨hfirst, hsecond⟩ := interleaved_filter_scale_dominates_width
     (100000 * T0) C m g w hK hC habsorb hm hg hg1 hw
   change 100000 * T0 * B ^ 3 ≤ g * (ell : ℝ) at hfirst
   change 100000 * T0 * w * B ^ 2 ≤ g * (ell : ℝ) ^ 2 at hsecond
   have hT0 : 0 ≤ T0 := by dsimp only [T0]; linarith only [hCtail]
-  have hfourth := single_base_fourth_power_bound T0 g ell B w t P
+  have hfourth := interleaved_fourth_power_bound T0 g ell B w t P
     hT0 hg.le hE0 (by linarith only [hB]) (by linarith only [hw]) hP0 htWidth hdegree
     hfirst hsecond
   have hbase : 7 ≤ (ell : ℝ) * (4 * g / 5) := by
@@ -364,7 +318,7 @@ theorem interleaved_single_base_filter_tradeoff
   intro R hR hRwidth
   have hexponent := independent_truncation_filter_exponent (ell : ℝ) t (4 * g / 5) P R
     hE0 hP0 htPower hbase hfourth hR hRwidth
-  have hproduct := single_base_chebyshev_tradeoff Dinner
+  have hproduct := chebyshev_squared_count_tradeoff Dinner
     ((ell : ℝ) ^ 2 * sqrt ((4 * g / 5) / R)) hDinner0 hexponent
   apply (le_div_iff₀ (pow_pos hD0 6)).mpr
   rw [mul_comm, hDpow]

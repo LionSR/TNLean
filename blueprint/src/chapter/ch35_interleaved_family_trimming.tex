@@ -186,8 +186,11 @@ root then yields the literal refinement and polynomial MPS Ritz conclusion.
 
 \begin{lemma}[Independent clipping and suppression at the same count]
     \label{lem:interleaved_actual_suppression}
-    \lean{Real.interleaved_threshold_width_bounds,
+    \lean{Real.log_filter_margin_le,
+        Real.interleaved_threshold_width_bounds,
         Real.interleaved_actual_threshold_width_bounds,
+        Real.interleaved_fourth_power_bound,
+        Real.chebyshev_squared_count_tradeoff,
         Real.interleaved_actual_filter_tradeoff,
         Real.exists_interleaved_physical_scalar_parameters}
     \leanok
@@ -216,6 +219,12 @@ root then yields the literal refinement and polynomial MPS Ritz conclusion.
     The numerical width estimate uses only $\log D=22\ell B$,
     $1+\log(1/g)\le\ell B$ and $\log s\le13(\log D+w)$;
     the stated ceilings derive each of these conditions.
+    In addition, $\log 800000\le20$; any nonnegative reals
+    $T_0,g,e,B,w,t,P$ satisfying $t\le T_0(eB+w)$, $P\le72eB$,
+    $10^5T_0B^3\le ge$, and $10^5T_0wB^2\le ge^2$ obey
+    $7tP^2\le(4g/5)e^4$; and any integer $D\ge1$ and real
+    $x\ge3\log D+\frac14\log800000$ obey
+    $D^{12}(2e^{-2x})^2\le1/200000$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:interleaved_filter_scale_count,lem:interleaved_sample_accuracy}
@@ -1354,7 +1363,7 @@ extraction.
         \label{eq:ch35_so_log_tau}
     \end{align}
 
-    If $m \ge 50$, $g \in (0, 1]$, and $C_{\mathrm{tail}}, C \ge 21$, define
+    If $m \ge 50$ is an integer, $g \in (0, 1]$, and $C_{\mathrm{tail}}, C \ge 21$, define
     \begin{align}
         v                  & = 1 + \log m + \log(1/g) + \log(1 + w),                        \\
         \ell               & = \left\lceil C\left(\frac{v^6}{g}
@@ -1378,7 +1387,7 @@ extraction.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:interleaved_filter_scale_count}
+    \uses{lem:interleaved_filter_scale_count,lem:interleaved_actual_suppression,thm:independent_truncation_filter_exponent}
     From $r \ge 1$ and $\beta \in (0, 1]$ we get $w \ge 1$ and $A \ge \log 4 + 1 \ge 2$.
     Rounding the uniform sample size gives $2 \le s \le 4097\, r\, A$, and elementary
     logarithm bounds yield $\log s \le 13 A$. The integer ceiling logarithm $k = \lceil \log_D s \rceil$
@@ -1388,13 +1397,16 @@ extraction.
 
     With $D = D_{\mathrm{inner}}^2$, Lemma~\ref{lem:interleaved_filter_scale_count} yields
     $\ell \ge 21$, $B \ge 1$, $\log D = 44\ell B$, and $1 + \log(1/g) \le v \le \ell B$.
-    Combining~(\ref{eq:ch35_so_log_tau}) with $\log s \le 13(\log D + w)$ gives both the
-    lower bound $3\log D_{\mathrm{inner}} + (\log 800000)/4 \le t$ and the upper bound
+    Combining~(\ref{eq:ch35_so_log_tau}) with $\log s \le 13(\log D + w)$ and
+    $\log 800000 \le 20$ from Lemma~\ref{lem:interleaved_actual_suppression} gives both
+    the lower bound $3\log D_{\mathrm{inner}} + (\log 800000)/4 \le t$ and the upper bound
     $t \le 4000\, C_{\mathrm{tail}}(\ell B + w)$. Under the logarithmic absorption
-    inequality on $C$, Lemma~\ref{lem:interleaved_filter_scale_count} implies
+    inequality on $C$, Lemma~\ref{lem:interleaved_filter_scale_count} and
+    Lemma~\ref{lem:interleaved_actual_suppression} imply
     $7 t P^2 \le (4g/5)\ell^4$ for $P = 3\log D_{\mathrm{inner}} + (\log 800000)/4 \le 72\ell B$,
-    so the independent-truncation exponent bound yields
-    $\ell^2\sqrt{(4g/5)/R} \ge P$ on $(0, 3t + 4\ell]$, and exponentiating gives
+    so Lemma~\ref{thm:independent_truncation_filter_exponent} yields
+    $\ell^2\sqrt{(4g/5)/R} \ge P$ on $(0, 3t + 4\ell]$, and applying
+    Lemma~\ref{lem:interleaved_actual_suppression} at $D_{\mathrm{inner}}$ gives
     $D_{\mathrm{inner}}^{12}(2\exp(-2\ell^2\sqrt{(4g/5)/R}))^2 \le 1/200000$, which
     is~(\ref{eq:ch35_so_chebyshev}) since $D^6 = D_{\mathrm{inner}}^{12}$.
 \end{proof}
@@ -1403,12 +1415,16 @@ extraction.
     \label{lem:alvv_sample_once_scalar_parameters}
     \lean{Real.exists_interleaved_single_base_physical_scalar_parameters}
     \leanok
+    \uses{lem:alvv_sample_once_scalar_bounds}
     There exist universal constants $C_{\mathrm{tail}}, C \ge 21$ such that for all integers
     $m \ge 50$, $r \ge 1$, and all reals $g, \beta \in (0, 1]$, the parameters
     $w, v, \ell, D_{\mathrm{inner}}, D, s, k, M, a, \tau, t, \Delta$
     of~(\ref{eq:ch35_so_w_A})--(\ref{eq:ch35_so_ell_t_Delta}) together with
-    $\varepsilon = 200\tau$ satisfy all conclusions of
-    Lemma~\ref{lem:alvv_sample_once_scalar_bounds}, the physical truncation tail bound
+    $\varepsilon = 200\tau$ satisfy $\ell \ge 21$, $D_{\mathrm{inner}} \ge 2$, $D \ge 4$,
+    $2 \le s \le 4097\, r(\log D + w)$, $1 \le k$, $s \le D^k \le D s$,
+    $M \le D s^2$, $0 < a \le 1/100$, $a \le 3 / (32 D^{2k} s)$,
+    $0 < \tau \le 1/10000$, $4\tau \le a^2 / 16384$, $0 < \varepsilon \le 1$,
+    $t \ge 21$, $D^6\Delta = 1/200000 \le 1/100000$, the physical truncation tail bound
     \begin{align}
         288\, e^{11/8} \exp\!\left(-\frac{t - g}{8}\right) \le \frac{\varepsilon g}{10^6},
         \label{eq:ch35_so_tail}
@@ -1419,7 +1435,9 @@ extraction.
         \left(\frac{v^7}{g} + \frac{\sqrt{w}\, v^4}{\sqrt{g}}\right),
         \label{eq:ch35_so_logD}
     \end{align}
-    and the leaf domination $q^{4\ell} \le D \le M$ for every integer $q \le m$.
+    the leaf domination $q^{4\ell} \le D \le M$ for every nonnegative integer $q \le m$,
+    and the Chebyshev filter bound~(\ref{eq:ch35_so_chebyshev}) for every
+    $R \in (0, 3t + 4\ell]$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:independent_truncation_threshold_constant,lem:interleaved_filter_scale_count,lem:alvv_sample_once_scalar_bounds}
@@ -1441,14 +1459,17 @@ extraction.
         TNLean.MPS.AreaLaw.canonicalSampleOnceOperation,
         TNLean.MPS.AreaLaw.canonicalSampleOnceTreeGood}
     \leanok
+    \uses{def:balanced_interval_spaces,def:balanced_interval_merge_list,def:interval_sampling_choices,def:independent_interval_operation}
     Fix a chain of length $L$ with local dimension $q$, an interval $[p, r)$, an operator
     family $F = \{F_i\}_{i=0}^{N-1}$ on the interval Hilbert space, integers $k, s \ge 0$, and
-    a trimming threshold $\xi > 0$. For an interval subspace $W$ and a rank-independent
+    a trimming threshold $\xi \in \mathbb{R}$. For an interval subspace $W$ and a rank-independent
     Haar unitary tuple $U$, let $P$ be the orthogonal projection of $W$ reindexed to
-    $\mathbb{C}^{d_{[p,r)}}$, sample $s$ columns of $P$ via $U$, transfer the sampled span
-    back to the interval space to obtain $S_0$, and apply $k$ rounds of family image and
-    collective trimming across the $r - p - 1$ internal cuts of $[p, r)$. This defines the
-    canonical sample-once parent on $[p, r)$.
+    $\mathbb{C}^{d_{[p,r)}}$, rotate the canonical orthonormal basis of $\operatorname{range}(P)$
+    by the rank-$(\operatorname{rank} P)$ unitary coordinate of $U$, take the span of its first
+    $\min(s, \operatorname{rank} P)$ vectors, transfer it back to the interval space to obtain
+    $S_0$, and apply $k$ rounds of family image and collective trimming across the
+    $\max\{r - p - 1, 0\}$ internal cuts of $[p, r)$. This defines the canonical sample-once
+    parent on $[p, r)$.
 
     Given leaf width $w \ge 1$ and families $(N_J, F_J)$ on all long intervals
     $J = [a, b)$ with $b - a > w$, applying the canonical sample-once parent to the
@@ -1488,15 +1509,18 @@ extraction.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:full_short_interval_dimension_rank_bounds}
+    \uses{lem:independent_interval_tree_sections,thm:balanced_interval_merge_bounds,lem:balanced_interval_invariant,lem:full_short_interval_dimension_rank_bounds}
     Reindexing the orthogonal projection is continuous, so composing with joint Borel
     measurability of the canonical sample-once interleaved trim yields (1). For (2), the
-    initial sampled space $S_0$ has dimension at most $s$, so $k \ge 1$ rounds of family
-    application and collective trimming multiply the dimension by at most $N^k \le D^k$ and
-    supply recorded generators obeying the weighted cutwise Schmidt-rank bound. Part~(3)
-    combines joint measurability along the balanced tree with Borel measurability of
-    viability and takes the finite intersection over the root and listed internal nodes.
-    Part~(4) follows by tree induction using
+    initial sampled space $S_0$ satisfies $\dim S_0 \le s$, so $k \ge 1$ rounds of family
+    application and collective trimming obey $N^k \dim S_0 \le D^k s$ and supply at most
+    $D^k s$ recorded spanning vectors $v$ whose internal-cut Schmidt ranks satisfy
+    $\xi^2 \operatorname{SR}(v) \le D^k s$. Part~(3) combines joint measurability along
+    the balanced tree from Lemma~\ref{lem:independent_interval_tree_sections} with Borel
+    measurability of viability, using Lemma~\ref{thm:balanced_interval_merge_bounds} for
+    the endpoint bounds on listed internal nodes, and takes the finite intersection over
+    the root and listed internal nodes. Part~(4) follows by tree induction via
+    Lemma~\ref{lem:balanced_interval_invariant}, using
     Lemma~\ref{lem:full_short_interval_dimension_rank_bounds} on short leaves and (2) on
     every long parent.
 \end{proof}
@@ -1505,7 +1529,7 @@ extraction.
     \label{lem:alvv_sample_once_binary_step}
     \lean{TNLean.MPS.AreaLaw.prod_binary_failure_physical_dg_sampleOnce_step}
     \leanok
-    Let $0 \le p \le m \le r \le L$, $A = [p, m)$, $B = [m, r)$, and $J = A \cup B$. Let
+    Let $0 \le p \le m \le r$, $A = [p, m)$, $B = [m, r)$, and $J = A \cup B$. Let
     $D \ge 2$, $r_0 \ge 1$, $D_{\mathrm{ref}} \ge 1$, $\beta \in (0, 1]$,
     $s = \lceil 4096\, r_0 (1 + \log r_0 + \log D + \log(1/\beta)) \rceil$, and
     $k = \lceil \log_D s \rceil$. Suppose $N \le D$, $\Delta \ge 0$,
@@ -1531,12 +1555,14 @@ extraction.
     it fails $3/200$-viability for $G$ with probability at most $p_1 + p_2 + \beta$.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:alvv-interval-reference-weighted}
     Converting between viability and product-extension closeness on $J$ turns the sharp
     normalized contraction of $K = \sum_i F_i \otimes R_i$ into the one-step odds-ratio
     error map $\delta \mapsto \Delta\delta/(1 - \delta + \Delta\delta)$ for $F$. Since
-    $J = [p, r)$, the open-MPS bound on $U_{\mathrm{ref}}$ gives cut-environment Schmidt
-    rank at most $D_{\mathrm{ref}}^2$ across every internal cut of $J$. The regional
-    sample-once binary merge theorem then applies verbatim under~(\ref{eq:ch35_so_binary_budgets}).
+    $J = [p, r)$, Lemma~\ref{lem:alvv-interval-reference-weighted} turns the open-MPS
+    bound on $U_{\mathrm{ref}}$ into a cut-environment Schmidt-rank bound of at most
+    $D_{\mathrm{ref}}^2$ across every internal cut of $J$. The regional sample-once
+    binary merge theorem then applies verbatim under~(\ref{eq:ch35_so_binary_budgets}).
 \end{proof}
 
 \begin{theorem}[Physical sample-once interleaved $D s^2$ tree with $(L-1)\beta$ failure bound]
@@ -1571,7 +1597,7 @@ extraction.
     \end{align}
     every $\xi \in (0, \xi_{\max}]$ satisfies:
     \begin{enumerate}
-        \item For every product Haar choice and every interval $[p, r) \subseteq [0, L)$, the
+        \item For every product Haar choice and every interval $[p, r') \subseteq [0, L)$, the
               balanced-tree space $S$ obeys $\dim S \le M \le D s^2$ and admits at most $M$
               recorded spanning vectors of internal-cut Schmidt rank at most $M/\xi^2$.
         \item The joint $3/200$-viability event $\mathcal{G}$ of
@@ -1583,28 +1609,32 @@ extraction.
                   \label{eq:ch35_so_tree_failure}
               \end{align}
     \end{enumerate}
-    This realizes the sample-once interleaved structure of~\cite[Figure~\texttt{fig:merge-prime}
-        and Theorem~\texttt{t:alg1}]{Arad2016RigorousRG} with the local fixes and scope
+    This realizes the sample-once interleaved structure of~\cite[Section~6.1
+        and Theorem~6.1]{Arad2016RigorousRG} with the local fixes and scope
     restrictions documented in~\cite{gap:alvv16_approximation_parameters,
         gap:alvv16_bootstrap_constants,gap:alvv16_random_sampling_net_count,
         gap:alvv16_trimming_constant}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:alvv_sample_once_scalar_parameters,lem:interleaved_common_clipped_reference,lem:independent_physical_dg_word_family,lem:alvv_sample_once_tree_measurable_profile,lem:independent_interval_parent_probability,thm:physical_ld_canonical_tree_output}
+    \uses{lem:alvv_sample_once_scalar_parameters,lem:interleaved_common_clipped_reference,lem:independent_physical_dg_word_family,thm:actual_adjacent_interval_merge,lem:alvv-interval-reference-weighted,lem:alvv_sample_once_tree_measurable_profile,lem:independent_interval_parent_probability,thm:physical_ld_canonical_tree_output}
     Choose $C_{\mathrm{tail}}, C$ from Lemma~\ref{lem:alvv_sample_once_scalar_parameters} and
     $K_{\mathrm{ref}}$ from Lemma~\ref{lem:interleaved_common_clipped_reference}. Applying
     Lemma~\ref{lem:interleaved_common_clipped_reference} at scale $a$ produces $B_{\mathrm{ref}}$
     satisfying~(\ref{eq:ch35_so_log_Bref}) and a common open-MPS reference $U_{\mathrm{ref}}$
     that is mutually $4\tau$-close to every target mutually $\tau$-close to $G$. On each long
-    interval $J$ of length greater than $4\ell$,
+    interval $J = [p, r')$ of length greater than $4\ell$,
     Lemma~\ref{lem:independent_physical_dg_word_family} with $\varepsilon = 200\tau$ constructs
     a hard-clipped target $T_J$ (mutually $\tau$-close to $G$) and a physical family $F_J$ of
     size $N_J \le D_{\mathrm{inner}}^2 = D$ whose tensor-decomposed filter contracts $T_J^\perp$
-    by $\Delta$. For any fixed $3/200$-viable children of dimension at most $M$, the merged
-    projection has rank at most $M^2 \le D^2 s^4 \le D^{12} s^6$, and the trimming radius
-    $\xi \le \xi_{\max}$ meets the reference budget across all $r - p - 1 \le L + 1$ internal
-    cuts; thus the uniform single-base Haar sample-once estimate bounds the fixed-child parent
-    failure probability by $\beta$.
+    by $\Delta$. For any fixed $3/200$-viable children of dimension at most $M$, merging them
+    via Lemma~\ref{thm:actual_adjacent_interval_merge} gives $3/100$-viability for $G$, hence
+    $(3/100 + \tau) \le 1/4$-closeness to $T_J$ since $\tau \le 1/10000$. The merged
+    projection has rank at most $M^2 \le D^2 s^4 \le D^{12} s^6$,
+    Lemma~\ref{lem:alvv-interval-reference-weighted} bounds the cut-environment Schmidt rank of
+    $U_{\mathrm{ref}}$ across each internal cut of $J$ by $(r^2 B_{\mathrm{ref}})^2$, and the
+    trimming radius $\xi \le \xi_{\max}$ meets the reference budget across all
+    $r' - p - 1 \le L + 1$ internal cuts; thus the uniform single-base Haar sample-once
+    estimate bounds the fixed-child parent failure probability by $\beta$.
 
     Unconditional node profiles follow from
     Lemma~\ref{lem:alvv_sample_once_tree_measurable_profile} since $q^{4\ell} \le D \le M$,
@@ -1647,10 +1677,13 @@ extraction.
     There exist universal constants $C_{\mathrm{tail}}, C \ge 21$ and
     $K_{\mathrm{tree}}, K_{\mathrm{final}} > 0$ such that under the hypotheses of
     Theorem~\ref{thm:alvv_sample_once_ds2_tree_failure} for any $\beta \in (0, 1)$,
-    the physical parameters $\ell, D, s, k, M, a, \tau$, tree reference bound
-    $B_{\mathrm{tree}}$ with $D_{\mathrm{ref}} = r^2 B_{\mathrm{tree}}$ and
+    the physical parameters $\ell, D, s, k, M, a, \tau$ satisfy $\ell \ge 21$, $D \ge 4$,
+    $s \ge 2$, $k \ge 1$, and $M \le D s^2$, and there exist an integer
+    $B_{\mathrm{tree}} \ge 1$ obeying~(\ref{eq:ch35_so_log_Bref}) with $K_{\mathrm{tree}}$
+    and $b_{\mathrm{ref}}$, together with $D_{\mathrm{ref}} = r^2 B_{\mathrm{tree}}$,
+    $\xi_{\max} = a / (256\, D_{\mathrm{ref}} \sqrt{L + 1}) > 0$,
     $D_{\mathrm{tree}} = D_{\mathrm{ref}} \lceil 1/a \rceil$, and long-interval physical
-    families $(N_J, F_J)$ with $N_J \le D$ are constructed before every requested accuracy
+    families $(N_J, F_J)$ with $N_J \le D$, all constructed before every requested accuracy
     $\eta > 0$ and all Haar choices. Put $A = \|H\| - \mu$, $c = \gamma / A$, and
     $K_{\mathrm{raw}} = I - \|H\|^{-1} H$. For every $\eta > 0$, define
     \begin{align}
@@ -1689,7 +1722,7 @@ extraction.
     in~\cite{gap:alvv16_approximation_parameters}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:alvv_sample_once_ds2_tree_failure,lem:physical_dg_automatic_refinement}
+    \uses{thm:alvv_sample_once_ds2_tree_failure,lem:physical_dg_automatic_refinement,lem:full_interval_viability,lem:physical_dg_native_root_filter_trim,lem:full_interval_trim_native_mps}
     Apply Theorem~\ref{thm:alvv_sample_once_ds2_tree_failure} to construct the tree
     parameters, $B_{\mathrm{tree}}$, and physical families $(N_J, F_J)$ independently of
     $\eta$ and the Haar choices. Because $a \lceil 1/a \rceil \ge 1$, the coarse radius
@@ -1705,8 +1738,12 @@ extraction.
     (\ref{eq:ch35_so_radius_dom}) gives $0 < \xi \le \xi_{\max}$, so
     Theorem~\ref{thm:alvv_sample_once_ds2_tree_failure} supplies both the unconditional
     $M$-profile and the Borel event $\mathcal{G}$ at this same $\xi$. For each choice in
-    $\mathcal{G}$, viability of $S_0$ at $[0, L)$ is equivalent to $3/200$-closeness of
-    $W_0$ to $G$, its recorded-generator rank bound yields the open-MPS bond $B_{\mathrm{out}}$
-    on $W_0$, and Lemma~\ref{lem:physical_dg_automatic_refinement} applied directly to $S_0$
-    with count $M$ produces all conclusions for $S$, $W$, and $R$.
+    $\mathcal{G}$, viability of $S_0$ at $[0, L)$ is equivalent via
+    Lemma~\ref{lem:full_interval_viability} to $3/200$-closeness of $W_0$ to $G$. Since
+    Lemma~\ref{lem:physical_dg_native_root_filter_trim} gives $A > 0$ and $0 < c \le 1$,
+    we have $\rho > 0$ and $D_{\mathrm{common}} N_{\mathrm{final}} \ge 1$, so
+    Lemma~\ref{lem:full_interval_trim_native_mps} turns the recorded-generator rank bound
+    of $S_0$ into the open-MPS bond $B_{\mathrm{out}}$ on $W_0$. Finally,
+    Lemma~\ref{lem:physical_dg_automatic_refinement} applied directly to $S_0$ with count $M$
+    produces all conclusions for $S$, $W$, and $R$.
 \end{proof}
