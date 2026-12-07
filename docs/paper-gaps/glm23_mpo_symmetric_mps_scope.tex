@@ -1030,11 +1030,56 @@ to the $\sigma$-permuted limit action $L$-matrices.\footnote{
     \leanid{MPSTensor.MPOSymmetry.exists_regauged_tendsto_multiBlockActionLMatrix}
     and \leanid{MPSTensor.MPOSymmetry.exists_perm_regauged_tendsto_multiBlockActionLMatrix_of_uniform_gap},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockPointwiseSequenceStability}.}
+Combining this pointwise sequence-stability theorem with multi-block local
+Ocneanu rigidity and isometric multi-block fusion endpoint embeddings yields
+unconditional varying-bond multi-block phase invariance from a single
+Haar-cointegral endpoint (in particular, any unitarizable or unitary
+fusion-ring endpoint with identity unit-channel action
+$M_{0,e,x}^y=\delta_{xy}$) and the bidirectional fixed-$F$ varying-bond
+multi-block phase classification for fusion rings with unitary endpoint action
+$L$-matrices under simultaneous one-site spanning, joint scalar physical Gram
+matrices, invertible dual-channel MPO adjoint similarities,
+dimension-preserving active transitions, proportional-to-adjoint action maps,
+and normalized unit-channel cap data (via max-ratio periodic-adjoint
+unitalization and a three-stage piecewise-linear canonical parent path directly
+on the joint mixed physical space, without polar compression). An explicit
+Fibonacci Yang--Lee coupled-pentagon solution ($s=2$, golden ratio
+$\varphi=(1+\sqrt{5})/2$) witnesses that there exists an invertible
+coupled-pentagon solution over a fusion ring carrying no multi-block Haar
+cointegral, so---unlike the single-block Hopf-algebra collapse---the multi-block
+Haar-cointegral locus is a strict subset of the invertible coupled-pentagon
+locus even for regular modules over fusion rings.\footnote{
+    \leanid{MPSTensor.MPOSymmetry.actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockSameGroundSpaceInvariance};
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath},
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral},
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_unitarizable},
+    and \leanid{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.unitaryActionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_isUnitary},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockPointwisePhaseInvariance};
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockFusionEndpointEmbedding},
+    \leanid{MPSTensor.MPOSymmetry.multiBlockFusionEndpointEmbedding_jointMixedMPO_left},
+    and \leanid{MPSTensor.MPOSymmetry.multiBlockFusionEndpointEmbedding_jointMixedMPO_right},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockFusionEndpointEmbedding};
+    \leanid{MPSTensor.MPOSymmetry.exists_unital_normal_exact_action_of_periodicAdjoint},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockPeriodicAdjointUnitalization};
+    \leanid{MPSTensor.MPOSymmetry.jointMixedCanonicalParentAttachmentPath},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockMixedCanonicalParentPath};
+    \leanid{MPSTensor.MPOSymmetry.exists_dualBlockEndpointGaugeData_of_unitaryActionLMatrixGaugeEquiv},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockDualGaugeReduction};
+    \leanid{MPSTensor.MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF},
+    \leanid{MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixPermGaugeEquiv},
+    and \leanid{MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixPermGaugeEquiv},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockUnconditionalPhaseClassification};
+    \leanid{MPSTensor.MPOSymmetry.yangLeeLSymbols},
+    \leanid{MPSTensor.MPOSymmetry.yangLeeLSymbols_mem_coupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.not_hasMultiBlockHaarCointegral_yangLeeLSymbols},
+    and \leanid{MPSTensor.MPOSymmetry.exists_not_hasMultiBlockHaarCointegral_of_isFusionRing},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockNonHaarYangLeeCounterexample}.}
 The unrestricted source-faithful symmetric path for non-scalar physical Gram
-matrices, off-Haar multi-block local Ocneanu rigidity, final assembly of
-multi-block varying-bond pointwise exact-MPS phase invariance and endpoint
-embeddings, and beyond-MPS gapped Hamiltonian necessity (dropping pointwise
-bounded-bond exact-MPS ground lines) remain open.
+matrices, off-Haar multi-block local Ocneanu rigidity (where the Yang--Lee
+Fibonacci example shows Haar cointegrals do not exist in general), and
+beyond-MPS gapped Hamiltonian necessity (dropping pointwise bounded-bond
+exact-MPS ground lines) remain open.
 
 For the block-injective construction for degenerate ground spaces
 (lines 1695 onwards), the exact action and fusion of the common operators,
@@ -1091,10 +1136,12 @@ construction, Weyl unitarian unimodularity, and Larson--Radford trace
 collapse), together with multi-block ($s\ge 1$) coupled-pentagon realization,
 extended module-endomorphism coproduct, Haar cointegral, automatic unitary
 gauge upgrade, local Ocneanu rigidity, orbit clopenness, and continuous/subsequence
-path gauge invariance on the multi-block Haar locus, degenerate-ground-space
-uniform transfer contraction, domain-wall block non-collision, and multi-block
-regauged action $L$-matrix sequence stability, bidirectional fixed-$F$
-classification for arbitrary fusion rings with $m_a>0$, and scoped
+path gauge invariance on the multi-block Haar locus, degenerate-ground-space uniform transfer contraction, domain-wall block
+non-collision, multi-block regauged action $L$-matrix sequence stability,
+unconditional multi-block varying-bond phase invariance, bidirectional
+fixed-$F$ multi-block phase classification, and the sharp Yang--Lee Fibonacci
+non-Haar boundary witness, together with bidirectional fixed-$F$
+classification for arbitrary fusion rings with $m_a>0$ and scoped
 block-injective phase classification provide the formalized core of
 Sections~2--5. Keep the already proved scalar group and fusion-ring results as
 separate reusable inputs.
@@ -1103,8 +1150,8 @@ The remaining open obligations concern non-scalar physical Gram obstructions to
 mixed-path adjoint closure and weak-Hopf realization
 (\path{docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex},
 \path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}),
-off-Haar multi-block local Ocneanu rigidity and final assembly of multi-block
-varying-bond pointwise exact-MPS phase invariance and endpoint embeddings,
+off-Haar multi-block local Ocneanu rigidity (beyond the Haar locus shown
+strict by the Yang--Lee Fibonacci solution),
 beyond-MPS gapped Hamiltonian necessity without pointwise bounded-bond exact-MPS
 ground lines, and remaining exact examples and completeness claims in Section~6. Each retains its own source
 hypotheses and correction notes.

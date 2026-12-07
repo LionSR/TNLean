@@ -1,0 +1,995 @@
+\section{Multi-block varying-bond phase classification and non-Haar boundary}
+\label{sec:mpo_cap_multi_block_phase_classification}
+
+This section closes the multi-block extension of the fixed-$F$ varying-bond
+matrix product operator (MPO) phase classification program for arbitrary block
+counts $s\ge 1$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite[Section~II.F]{Schuch2011Phases}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance} couples the
+permuted-regauged subsequence convergence of
+Section~\ref{sec:mpo_cap_multi_block_pointwise_stability} with the multi-block
+local Ocneanu rigidity of Section~\ref{sec:mpo_cap_multi_block_ocneanu_rigidity}
+to establish unconditional varying-bond necessity along any pointwise-normal
+multi-block ground-state path starting from a single Haar-cointegral,
+unitarizable, or unitary endpoint.
+Theorem~\ref{thm:mpo_mb_unconditional_phase_classification} combines isometric
+multi-block endpoint embeddings, a three-stage canonical parent path on the
+joint mixed physical space (avoiding polar support compression), and unitary
+dual-gauge reduction to prove complete bidirectional ($\Leftrightarrow$)
+fixed-$F$ multi-block phase classification for arbitrary fusion rings and
+arbitrary $s\ge 1$, both for unitary and general $\GL$ block-permutation gauge
+equivalence.
+Finally, Theorem~\ref{thm:mpo_mb_yang_lee_non_haar_boundary} constructs the
+non-unitary Yang--Lee Fibonacci coupled-pentagon solution and exhibits an
+explicit sign obstruction proving that the Haar-cointegral locus is a strict
+subset of the invertible coupled-pentagon locus even for regular modules over
+fusion rings.
+
+\subsection{Same-ground-space invariance and varying-bond pointwise phase necessity}
+\label{subsec:mpo_mb_phase_invariance}
+
+\begin{lemma}[Same-ground-space action $L$-matrix invariance and permuted unitary gauge upgrade]
+    \label{lem:mpo_mb_same_ground_space_invariance}
+    \lean{MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_of_isNormal_blocks,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_of_same_blocks,
+        MPSTensor.MPOSymmetry.actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace,
+        MPSTensor.MPOSymmetry.unitaryMultiBlockLSymbolPermGaugeEquiv_iff_multiBlockLSymbolPermGaugeEquiv_of_isUnitary}
+    \leanok
+    \uses{def:mpo_mb_ground_space,def:mpo_mb_block_permutation,def:mpo_cap_multi_block_haar_cointegral}
+    Let $\{O_a\}_{a\in\Fin{r}}$ be a fusing MPO family of bond dimensions
+    $\chi_a\in\N$ with exact fusion tensors $(V^F,W^F)$ of multiplicities
+    $N^c_{ab}$.
+    \begin{enumerate}
+        \item If $A=\{A_x\}_{x\in\Fin{s}}$ is a family of individually normal,
+              pairwise gauge-phase-inequivalent tensors of positive bond
+              dimensions $D_x>0$, then there exists an integer $L\ge 1$ such
+              that the $L$-letter word tuples of $A$ span
+              $\prod_{x\in\Fin{s}}\MN{D_x}$.
+        \item If two exact biorthogonal action decompositions $(V^A,W^A)$ and
+              $(\widetilde{V}^A,\widetilde{W}^A)$ of $O$ act on the same family
+              $A$ of individually normal, pairwise gauge-phase-inequivalent
+              tensors of positive bond dimensions with a common multiplicity
+              table $M$, then the resulting action $L$-matrices are $\GL$-gauge
+              equivalent:
+              $L(W^F,V^A,W^A)\sim_{\GL}L(W^F,\widetilde{V}^A,\widetilde{W}^A)$.
+        \item If $A_0$ is a family of individually normal, pairwise
+              gauge-phase-inequivalent tensors of positive bond dimensions and
+              $A_1$ is a family of individually normal, unital, pairwise
+              gauge-phase-inequivalent tensors of positive bond dimensions that
+              generate the same multi-block periodic ground space of a two-site
+              interaction $h$ and carry exact biorthogonal $O$-action
+              decompositions $(V^{A_0},W^{A_0})$ and $(V^{A_1},W^{A_1})$ of
+              multiplicities $M_0,M_1$, then their action $L$-matrices are
+              block-permutation and $\GL$-gauge equivalent:
+              \begin{align}
+                  L(W^F,V^{A_1},W^{A_1})
+                   & \sim_{S_s,\GL} L(W^F,V^{A_0},W^{A_0}).
+                  \label{eq:mpo_mb_same_gs_equiv}
+              \end{align}
+        \item If $L_0\in\mathcal L(N,M_0)$ and $L_1\in\mathcal L(N,M_1)$ are
+              both unitary multi-block $L$-symbols and $L_0$ admits a
+              multi-block Haar cointegral, then
+              $L_1\sim_{S_s,\mathrm U}L_0$ if and only if
+              $L_1\sim_{S_s,\GL}L_0$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mpdo_complete_zipper_of_compression_blocked,thm:glm_boundary_multiplicity_gauge,thm:glm_boundary_action_l_factor,lem:mpo_mb_degenerate_gaussian_bound,lem:mpo_mb_limit_block_matching,lem:mpo_mb_block_permutation_props,thm:mpo_cap_multi_block_haar_cointegral}
+    For~(1), pass each normal block $A_x$ to its unital normal gauge
+    $A_x^{\mathrm u}=c_x X_x A_x X_x^{-1}$ ($c_x\ne 0$, $X_x\in\GL_{D_x}(\C)$),
+    preserving normality, spectral radius $1$, and pairwise gauge-phase
+    inequivalence. Invoking
+    Lemma~\ref{thm:mpdo_complete_zipper_of_compression_blocked} yields a
+    positive length $L\ge 1$ at which the $L$-letter word tuples of
+    $A^{\mathrm u}$ span $\prod_{x\in\Fin{s}}\MN{D_x}$, and pulling back along
+    the linear automorphism $(Z_x)_x\mapsto(c_x^{-L}X_x^{-1}Z_x X_x)_x$ yields
+    simultaneous length-$L$ spanning for $A$.
+
+    For~(2), apply~(1) to obtain a simultaneous spanning length $L\ge 1$. For
+    each $(a,x,y,z)$ and $\mu\in\Fin{M_{a,x}^y}$, $\nu\in\Fin{M_{a,x}^z}$,
+    biorthogonal cross-intertwining gives single-letter intertwining between
+    $A_y$ and $A_z$ for both $V^A_{a,x,y,\mu}\widetilde{W}^A_{a,x,z,\nu}$ and
+    $\widetilde{V}^A_{a,x,y,\mu}W^A_{a,x,z,\nu}$. For $y=z$, single-letter
+    commutation and normality of $A_y$ force
+    $V^A_{a,x,y,\mu}\widetilde{W}^A_{a,x,y,\nu}=C_{a,x,y;\mu\nu}\Id_{D_y}$ and
+    $\widetilde{V}^A_{a,x,y,\mu}W^A_{a,x,y,\nu}=\widetilde{C}_{a,x,y;\mu\nu}\Id_{D_y}$
+    with normalized-trace scalars $C_{a,x,y},\widetilde{C}_{a,x,y}$; for
+    $y\ne z$, simultaneous length-$L$ spanning annihilates rectangular
+    intertwiners, so both overlaps vanish. Evaluating
+    $V^A_{a,x,y,\mu}E_{O_a\cdot A_x}(w)W^A_{a,x,y,\nu}$ on a nonzero word $w$ of
+    $A_y$ via the second decomposition yields
+    $C_{a,x,y}\widetilde{C}_{a,x,y}=\Id_{M_{a,x}^y}$, hence
+    $\widetilde{C}_{a,x,y}C_{a,x,y}=\Id_{M_{a,x}^y}$ on square matrices.
+    Expanding $V^A$ and $W^A$ along words via $C$ and $\widetilde{C}$ and
+    evaluating the sequential-versus-fusion cross-product on a nonzero word of
+    $A_y$ gives $L(W^F,V^A,W^A)=C\cdot L(W^F,\widetilde{V}^A,\widetilde{W}^A)$.
+
+    For~(3), pass $A_0$ to a unital normal gauge $A_0^{\mathrm u}$ (preserving
+    both the periodic ground space and pairwise gauge-phase inequivalence).
+    Comparing the large-ring Gram matrices of $A_0^{\mathrm u}$ and the unital
+    family $A_1$ produces a block permutation $\sigma\in S_s$ such that
+    each $A_{1,x}$ is gauge-phase equivalent to $A_{0,\sigma(x)}$ (with
+    matching bond dimension $D_{1,x}=D_{0,\sigma(x)}$ and nonzero scalar
+    $\gamma_x$). Comparing the periodic MPO action on
+    $\ket{V^{(N)}(A_{1,x})}=\gamma_x^N\ket{V^{(N)}(A_{0,\sigma(x)})}$ at
+    large $N$ and $N+1$ yields
+    $M_{1,a,x}^y=M_{0,a,\sigma(x)}^{\sigma(y)}$ and locks $\gamma_x=\gamma_y$
+    whenever $M_{0,a,\sigma(x)}^{\sigma(y)}>0$. Transporting the exact action
+    decomposition of $A_0$ along the block gauges and locked scalars produces
+    an exact action decomposition on $A_1$ whose $L$-matrices equal the
+    $\sigma$-permuted $L$-matrices of $A_0$; applying~(2)
+    gives~(\ref{eq:mpo_mb_same_gs_equiv}).
+
+    For~(4), one direction is immediate since unitary gauges are invertible.
+    Conversely, if $L_1\sim_{S_s,\GL}L_0$, let $\sigma\in S_s$ witness
+    $M_1=\sigma^*M_0$ and $L_1\sim_{\GL}\sigma^*L_0$. By
+    Lemma~\ref{lem:mpo_mb_block_permutation_props}, $\sigma^*L_0$ inherits
+    unitarity and the multi-block Haar cointegral from $L_0$, so
+    Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral} upgrades the $\GL$
+    gauge to a unitary gauge, giving $L_1\sim_{S_s,\mathrm U}L_0$.
+\end{proof}
+
+\begin{definition}[Pointwise-normal multi-block MPS ground-state path]
+    \label{def:mpo_mb_pointwise_ground_path}
+    \lean{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath}
+    \leanok
+    \uses{def:mpo_mb_ground_space,def:mpo_cap_fusion_pointwise_ground_path}
+    Let $O=\{O_a\}_{a\in\Fin{r}}$ be a family of MPO tensors on $\C^d$ and let
+    $P$ be a uniformly gapped $O$-symmetric continuous path of Hermitian
+    two-site interactions $h(\gamma)$ ($\gamma\in[0,1]$) with $\|h(\gamma)\|\le 1$
+    joining $h_0$ to $h_1$. A \emph{pointwise-normal $s$-block MPS ground-state
+        realization} of $P$ consists of a uniform bond-dimension ceiling
+    $D_{\max}\ge 1$ such that at every $\gamma\in[0,1]$ there exist bond
+    dimensions $0<D(\gamma)_x\le D_{\max}$, a family $A(\gamma)$ of
+    individually normal, unital, pairwise gauge-phase-inequivalent tensors
+    generating the multi-block periodic ground space of $h(\gamma)$, and
+    multiplicities $M(\gamma)$ with exact biorthogonal $O$-action
+    decompositions $(V^A(\gamma),W^A(\gamma))$ on $A(\gamma)$.
+\end{definition}
+
+\begin{lemma}[Uniform transfer bound, permuted-regauged subsequence extraction, and clopenness on ${[0,1]}$]
+    \label{lem:mpo_mb_pointwise_subseq_and_clopenness}
+    \lean{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.exists_uniform_unital_transfer_bound,
+        MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged_tendsto,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path}
+    \leanok
+    \uses{def:mpo_mb_pointwise_ground_path,def:mpo_cap_multi_block_coupled_pentagon,def:mpo_cap_multi_block_haar_cointegral,def:mpo_mb_block_permutation}
+    \begin{enumerate}
+        \item Along any pointwise-normal $s$-block MPS ground-state realization
+              of $P$, there exists a uniform contraction rate $q\in(0,1)$ such
+              that for every $\gamma\in[0,1]$ and every unital normal pairwise
+              gauge-phase-inequivalent positive-bond $s$-block family generating
+              the multi-block periodic ground space of $h(\gamma)$, every
+              non-unit transfer eigenvalue of every block has modulus at most
+              $q$.
+        \item Suppose $O$ carries exact fusion data $(V^F,W^F)$ with bond
+              dimensions $\chi_a>0$. Then the pointwise realization yields a
+              family of multiplicity tables $M(\gamma)$ and action $L$-symbols
+              $L(\gamma)\in\mathcal L(N,M(\gamma))$ ($\gamma\in[0,1]$) such
+              that: (i)~whenever $W^F$ satisfies the fusion $F$-move for $F$,
+              $L(\gamma)\in\mathcal P(F,M(\gamma))$ for all $\gamma\in[0,1]$;
+              (ii)~any other normal pairwise-inequivalent generating family of
+              positive bond dimensions at $\gamma$ with exact $O$-action has
+              $L$-symbols equivalent to $L(\gamma)$ under $\sim_{S_s,\GL}$; and
+              (iii)~for every
+              convergent sequence $x_n\to t_0$ in $[0,1]$, there exist a
+              strictly increasing subsequence $\rho$, a block permutation
+              $\sigma\in S_s$ with $M(x_{\rho(n)})=\sigma^*M(t_0)$, and
+              invertible gauges $G_n$ such that
+              \begin{align}
+                  \lim_{n\to\infty} G_n\cdot L(x_{\rho(n)})
+                   & = \sigma^*L(t_0).
+                  \label{eq:mpo_mb_subseq_tendsto}
+              \end{align}
+        \item Let $F$ be fusion $F$-symbols and let
+              $\gamma\mapsto(M(\gamma),L(\gamma))$ be any family on $[0,1]$
+              satisfying $L(\gamma)\in\mathcal P(F,M(\gamma))$ for all
+              $\gamma\in[0,1]$ together with the permuted-regauged subsequence
+              property~(\ref{eq:mpo_mb_subseq_tendsto}). If $L(0)$ admits a
+              multi-block Haar cointegral, then $L(1)\sim_{S_s,\GL}L(0)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_mb_uniform_transfer_bound,thm:mpo_mb_pointwise_sequence_stability,lem:mpo_mb_same_ground_space_invariance,thm:mpo_cap_multi_block_realization,lem:mpo_mb_block_permutation_props,lem:mpo_cap_multi_block_gauge_invariance,thm:mpo_cap_multi_block_local_ocneanu_rigidity}
+    Claim~(1) applies Theorem~\ref{thm:mpo_mb_uniform_transfer_bound} directly
+    to the pointwise unital normal blocks along $[0,1]$.
+
+    For~(2), choose a witness family at each $\gamma\in[0,1]$ and define
+    $M(\gamma)$ and $L(\gamma)=L(W^F,V^A(\gamma),W^A(\gamma))$. Part~(i)
+    follows from Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(1) and
+    Theorem~\ref{thm:mpo_cap_multi_block_realization}, and part~(ii) follows
+    from Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(3). For~(iii),
+    given $x_n\to t_0$ in $[0,1]$, surjectivity of the stacked action analysis
+    map bounds $M(x_n)_{a,u}^v\le \chi_a D(x_n)_u\le \chi_a D_{\max}$, so the
+    pair $(D(x_n),M(x_n))$ takes finitely many values and a first strictly
+    increasing subsequence $\varphi$ fixes $(D(x_{\varphi(n)}),M(x_{\varphi(n)}))=(k,M')$.
+    Choosing faithful stationary density matrices $\sigma_n$ for the unital
+    normal block families $B_n$ along $\varphi$, compactness of the product of
+    unital tensors and density matrices extracts a further strictly increasing
+    subsequence $\psi$ along which $B_{\psi(n)}\to b$ and $\sigma_{\psi(n)}\to\tau$
+    with stationary limit $\mathcal E_{b_u}^*(\tau_u)=\tau_u$. Using the
+    uniform contraction bound of~(1) and continuity of $h$,
+    Theorem~\ref{thm:mpo_mb_pointwise_sequence_stability} applied directly to
+    $\rho=\varphi\circ\psi$ produces a block permutation $\sigma\in S_s$ with
+    $M(x_{\rho(n)})=\sigma^*M(t_0)$ and invertible gauges $G_n$
+    satisfying~(\ref{eq:mpo_mb_subseq_tendsto}).
+
+    For~(3), consider $C=\{t\in[0,1]\mid L(t)\sim_{S_s,\GL}L(0)\}$. To see
+    that $C$ is open, take $t_0\in C$ and a sequence $x_n\to t_0$. Extracting
+    $(\rho,\sigma,G_n)$ with $G_n\cdot L(x_{\rho(n)})\to\sigma^*L(t_0)$,
+    Lemma~\ref{lem:mpo_mb_block_permutation_props} ensures that
+    $\sigma^*L(t_0)$ inherits membership in the Haar coupled-pentagon locus
+    from $L(0)$. By Theorem~\ref{thm:mpo_cap_multi_block_local_ocneanu_rigidity},
+    eventually $G_n\cdot L(x_{\rho(n)})\sim_{\GL}\sigma^*L(t_0)$, whence
+    $x_{\rho(n)}\in C$. To see that $C$ is closed, take $x_n\in C$ with
+    $x_n\to t_0$. Passing first to a subsequence with constant permutation
+    $\sigma_1$ witnessing $L(x_n)\sim_{\sigma_1,\GL}L(0)$ and then applying
+    (\ref{eq:mpo_mb_subseq_tendsto}) yields $\sigma_2$ and $G_n$ with
+    $G_n\cdot L(x_{\rho(n)})\to\sigma_2^*L(t_0)$. Every term lies in the
+    $\GL$-orbit of $\sigma_1^*L(0)$, so $\sigma_2^*L(t_0)$ lies in
+    $\overline{\mathcal O_{\GL}(\sigma_1^*L(0))}\cap\mathcal P(F,\sigma_2^*M(t_0))$.
+    By orbit closedness in Theorem~\ref{thm:mpo_cap_multi_block_local_ocneanu_rigidity},
+    $\sigma_2^*L(t_0)\sim_{\GL}\sigma_1^*L(0)$, so $t_0\in C$. Connectedness of
+    $[0,1]$ and $0\in C$ give $1\in C$.
+\end{proof}
+
+\begin{theorem}[Unconditional multi-block varying-bond phase invariance from a single Haar endpoint]
+    \label{thm:mpo_mb_pointwise_phase_invariance}
+    \lean{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral,
+        MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_unitarizable,
+        MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.unitaryActionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_isUnitary}
+    \leanok
+    \uses{def:mpo_mb_pointwise_ground_path,def:mpo_cap_multi_block_haar_cointegral,def:mpo_mb_block_permutation}
+    Let $O=\{O_a\}_{a\in\Fin{r}}$ be a fusing MPO family of bond dimensions
+    $\chi_a>0$ with fusion tensors $(V^F,W^F)$ satisfying the fusion $F$-move
+    for $F$, and let $P$ be an $O$-symmetric gapped path from $h_0$ to $h_1$
+    admitting a pointwise-normal $s$-block MPS ground-state realization. Let
+    $A_0,A_1$ be families of individually normal, pairwise
+    gauge-phase-inequivalent tensors of positive bond dimensions generating the
+    multi-block ground spaces of $h_0$ and $h_1$, with exact biorthogonal
+    $O$-action decompositions $(V^{A_0},W^{A_0})$ and $(V^{A_1},W^{A_1})$.
+    \begin{enumerate}
+        \item If $L(W^F,V^{A_0},W^{A_0})$ admits a multi-block Haar cointegral,
+              then $L(W^F,V^{A_0},W^{A_0})\sim_{S_s,\GL}L(W^F,V^{A_1},W^{A_1})$.
+        \item If $(N,e,\mathrm{dual})$ is a fusion ring, $M_{0,e,x}^y=\delta_{xy}$,
+              and $L(W^F,V^{A_0},W^{A_0})$ is unitarizable, then
+              $L(W^F,V^{A_0},W^{A_0})\sim_{S_s,\GL}L(W^F,V^{A_1},W^{A_1})$.
+        \item Under the fusion-ring and identity-unit-channel hypotheses of~(2),
+              if both endpoint $L$-matrices are unitary, then
+              $L(W^F,V^{A_0},W^{A_0})\sim_{S_s,\mathrm U}L(W^F,V^{A_1},W^{A_1})$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_mb_pointwise_subseq_and_clopenness,lem:mpo_mb_same_ground_space_invariance,lem:mpo_mb_block_permutation_props,thm:mpo_cap_multi_block_realization,thm:mpo_cap_multi_block_haar_cointegral}
+    For~(1), apply Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2) to
+    extract $(M(\gamma),L(\gamma))$ on $[0,1]$. By ground-space matching at
+    $\gamma=0,1$, $L(0)\sim_{S_s,\GL}L(W^F,V^{A_0},W^{A_0})$ and
+    $L(1)\sim_{S_s,\GL}L(W^F,V^{A_1},W^{A_1})$, so $L(0)$ inherits the
+    multi-block Haar cointegral via
+    Lemma~\ref{lem:mpo_mb_block_permutation_props}. Applying
+    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(3) yields
+    $L(1)\sim_{S_s,\GL}L(0)$, and transitivity gives the endpoint equivalence.
+
+    For~(2), Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(1) and
+    Theorem~\ref{thm:mpo_cap_multi_block_realization} show that
+    $L(W^F,V^{A_0},W^{A_0})$ solves the multi-block coupled pentagon equation
+    for $F$, so Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral} provides
+    a multi-block Haar cointegral and reduces~(2) to~(1).
+
+    For~(3), unitarity yields a multi-block Haar cointegral by
+    Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral}, claim~(1) yields
+    $\GL$ permutation-gauge equivalence, and
+    Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(4) upgrades it to
+    unitary permutation-gauge equivalence.
+\end{proof}
+
+\subsection{Multi-block endpoint embeddings and three-stage canonical parent path}
+\label{subsec:mpo_mb_endpoint_embedding_and_path}
+
+\begin{definition}[Isometric multi-block fusion endpoint embedding and joint mixed physical embeddings]
+    \label{def:mpo_mb_fusion_endpoint_embedding}
+    \lean{MPSTensor.MPOSymmetry.MultiBlockFusionEndpointEmbedding,
+        MPSTensor.MPOSymmetry.jointMixedPhysicalEmbeddingLeft,
+        MPSTensor.MPOSymmetry.jointMixedPhysicalEmbeddingRight}
+    \leanok
+    \uses{def:mpo_cap_fusion_endpoint_embedding}
+    \begin{enumerate}
+        \item Let $A_0=\{A_{0,x}\}_{x\in\Fin{s}}$ be an $s$-block MPS family on
+              $\C^{d_0}$ with bond dimensions $D_{0,x}$, let $(O_0,W^{F_0})$ be
+              an endpoint MPO fusion family on $\C^{d_0}$ of bond dimensions
+              $\chi_{0,a}$, and let $(O,W^F)$ be an ambient MPO fusion family on
+              $\C^d$ of bond dimensions $\chi_a$. A \emph{multi-block fusion
+                  endpoint embedding} along a matrix $E\in M_{d\times d_0}(\C)$
+              consists of virtual projections $P_a\in M_{\chi_{0,a}\times\chi_a}(\C)$
+              and inclusions $I_a\in M_{\chi_a\times\chi_{0,a}}(\C)$ such that
+              $E^\dagger E=\Id_{d_0}$, $P_a I_a=\Id_{\chi_{0,a}}$,
+              \begin{align}
+                  (O_a\cdot(E\cdot A_{0,x}))^{(i)}
+                   & = (I_a\otimes\Id_{D_{0,x}})\,
+                  (E\cdot(O_{0,a}\cdot A_{0,x}))^{(i)}\,(P_a\otimes\Id_{D_{0,x}}),
+                  \label{eq:mpo_mb_emb_act}
+              \end{align}
+              and $(P_a\otimes P_b)\,W^F_{a,b,c,\mu}\,I_c=W^{F_0}_{a,b,c,\mu}$
+              for all $a,b,c,\mu,x,i$.
+        \item On the joint mixed physical space of dimension
+              $d_{\mathrm{mix}}=d_0+d_1+2\sum_{x\in\Fin{s}}D_{0,x}D_{1,x}$,
+              the \emph{left} and \emph{right physical coordinate embeddings}
+              $E_L\in M_{d_{\mathrm{mix}}\times d_0}(\C)$ and
+              $E_R\in M_{d_{\mathrm{mix}}\times d_1}(\C)$ are the coordinate
+              inclusion matrices inserting the $d_0$-sector and $d_1$-sector
+              into the corresponding summands of $\C^{d_{\mathrm{mix}}}$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Action-$L$ preservation and direct joint mixed MPO endpoint embeddings]
+    \label{lem:mpo_mb_fusion_endpoint_embedding_props}
+    \lean{MPSTensor.MPOSymmetry.MultiBlockFusionEndpointEmbedding.refl,
+        MPSTensor.MPOSymmetry.MultiBlockFusionEndpointEmbedding.exists_exact_action_lMatrix_eq,
+        MPSTensor.MPOSymmetry.rotatePhysical_jointMixedPhysicalEmbeddingLeft_eq,
+        MPSTensor.MPOSymmetry.rotatePhysical_jointMixedPhysicalEmbeddingRight_eq_swap,
+        MPSTensor.MPOSymmetry.multiBlockFusionEndpointEmbedding_jointMixedMPO_left,
+        MPSTensor.MPOSymmetry.multiBlockFusionEndpointEmbedding_jointMixedMPO_right,
+        MPSTensor.MPOSymmetry.satisfiesFusionSynthesisFMove_mixedEndpointMPOFusionSynthesis}
+    \leanok
+    \uses{def:mpo_mb_fusion_endpoint_embedding}
+    \begin{enumerate}
+        \item Every multi-block endpoint admits the identity embedding along
+              $E=\Id_{d_0}$ with $P_a=I_a=\Id_{\chi_{0,a}}$.
+        \item Given a multi-block fusion endpoint embedding along $E$ and any
+              exact biorthogonal action decomposition $(V^{A_0},W^{A_0})$ of
+              $O_0$ on $A_0$, conjugating by $P_a\otimes\Id$ and
+              $I_a\otimes\Id$ produces an exact biorthogonal action
+              decomposition $(V^A,W^A)$ of $O$ on $E\cdot A_0$ with identical
+              action $L$-matrices: $L(W^F,V^A,W^A)=L(W^{F_0},V^{A_0},W^{A_0})$.
+        \item The left embedding satisfies $E_L\cdot A_{0,x}=A_{0,x}^{\mathrm{left}}$
+              and the right embedding satisfies $(E_R\cdot A_{1,x})^{(p)}
+                  =(A_{1,x}^{\mathrm{left}})^{(\tau_{\mathrm{swap}}(p))}$,
+              where $\tau_{\mathrm{swap}}$ exchanges the $(0,1)$ physical
+              summands of the joint mixed space.
+        \item For the direct-sum joint mixed MPO family $J_a$ (bond dimensions
+              $\chi_{0,a}+\chi_{1,a}$) and direct-sum fusion synthesis tensors
+              $W^{F_0}\oplus W^{F_1}$, both $E_L$ and $E_R$ carry exact
+              multi-block fusion endpoint embeddings into $(J,W^{F_0}\oplus W^{F_1})$
+              via the block-coordinate projections and inclusions. If
+              $W^{F_0}$ and $W^{F_1}$ both satisfy the fusion $F$-move for $F$,
+              then so does $W^{F_0}\oplus W^{F_1}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_mb_fusion_endpoint_embedding}
+    Claim~(1) is immediate from the defining equations. For~(2), define
+    $V^A_{a,x,y,\mu}=V^{A_0}_{a,x,y,\mu}(P_a\otimes\Id_{D_{0,x}})$ and
+    $W^A_{a,x,y,\mu}=(I_a\otimes\Id_{D_{0,x}})W^{A_0}_{a,x,y,\mu}$. Using
+    $P_a I_a=\Id$ gives the retraction and orthogonality equations directly,
+    substituting~(\ref{eq:mpo_mb_emb_act}) gives the exact letter
+    decomposition, and applying $(P_a\otimes P_b)W^F I_c=W^{F_0}$ inside the
+    trace formula shows $L(W^F,V^A,W^A)=L(W^{F_0},V^{A_0},W^{A_0})$ entrywise.
+
+    Claim~(3) follows by evaluating the coordinate inclusions entrywise on the
+    sum decomposition of $\C^{d_{\mathrm{mix}}}$. For~(4), the virtual block
+    inclusions and projections into $\C^{\chi_{0,a}}\oplus\C^{\chi_{1,a}}$
+    restrict the diagonal blocks of $J_a$ on the $d_0$- and $d_1$-sectors to
+    $O_{0,a}$ and $O_{1,a}$ while annihilating all cross terms, and restrict
+    $W^{F_0}\oplus W^{F_1}$ to $W^{F_0}$ and $W^{F_1}$. Expanding the fusion
+    $F$-move on the block sum $\C^{\chi_{0,a}}\oplus\C^{\chi_{1,a}}$
+    decouples the two summands identically.
+\end{proof}
+
+\begin{lemma}[Block-reindexing transport for spanning, action, parent interaction, Gram, and embeddings]
+    \label{lem:mpo_mb_block_reindexing_transport}
+    \lean{MPSTensor.MPOSymmetry.wordTupleSpanTop_reindexBlocks,
+        MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_reindexBlocks,
+        MPSTensor.MPOSymmetry.parentInteraction_toTensorFromBlocks_reindexBlocks,
+        MPSTensor.MPOSymmetry.jointScalarGram_reindexBlocks,
+        MPSTensor.MPOSymmetry.multiBlockFusionEndpointEmbedding_reindexBlocks}
+    \leanok
+    \uses{def:mpo_mb_fusion_endpoint_embedding}
+    Let $\sigma\in S_s$ be any block permutation and write
+    $(A\circ\sigma)_x=A_{\sigma(x)}$.
+    \begin{enumerate}
+        \item Simultaneous word-tuple spanning at any length $L$ transports
+              from $A$ to $A\circ\sigma$.
+        \item Exact biorthogonal MPO action decompositions transport from $A$
+              with multiplicities $M$ to $A\circ\sigma$ with permuted
+              multiplicities $\sigma^*M$.
+        \item The unweighted canonical $R$-site parent interaction satisfies
+              $h_{\mathrm{par}}(\bigoplus_{x}A_{\sigma(x)},R)
+                  =h_{\mathrm{par}}(\bigoplus_{x}A_x,R)$.
+        \item The joint scalar physical Gram condition
+              $M_{\mathrm{phys}}(A)^\dagger M_{\mathrm{phys}}(A)=\lambda\Id$ is
+              preserved by $A\mapsto A\circ\sigma$.
+        \item Every multi-block fusion endpoint embedding of $A\circ\sigma$
+              along $E$ pulls back directly to a multi-block fusion endpoint
+              embedding of $A$ along the same $E$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_mb_fusion_endpoint_embedding}
+    Claim~(1) pulls back any target tuple in $\prod_x\MN{D_{\sigma(x)}}$ via
+    the coordinate permutation linear map $Z\mapsto(Z_{\sigma(x)})_x$.
+    Claim~(2) reindexes the finite sum over $y\in\Fin{s}$ along $\sigma$.
+    Claim~(3) uses the decomposition of the $R$-site ground space of a direct
+    sum into the join $\bigvee_x\mathcal G_R(A_x)$, which is invariant under
+    reindexing the join by $\sigma$. Claim~(4) checks each Gram entry directly
+    using injectivity of $\sigma$, and claim~(5) evaluates~(\ref{eq:mpo_mb_emb_act})
+    at $\sigma^{-1}(x)$.
+\end{proof}
+
+\begin{lemma}[Periodic-adjoint unitalization and reversal and concatenation of symmetric gapped paths]
+    \label{lem:mpo_mb_periodic_adjoint_unitalization}
+    \lean{MPSTensor.MPOSymmetry.exists_unital_normal_exact_action_of_periodicAdjoint,
+        MPSTensor.MPOSymmetry.blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one,
+        MPSTensor.MPOSymmetry.FusionMPOSymmetricGappedPath.reverse,
+        MPSTensor.MPOSymmetry.FusionMPOSymmetricGappedPath.trans,
+        MPSTensor.MPOSymmetry.FusionMPOSymmetricGappedPath.trans_mem}
+    \leanok
+    \uses{def:blocks_not_gauge_phase_equiv}
+    \begin{enumerate}
+        \item Let $C=\{C_x\}_{x\in\Fin{s}}$ be individually normal, pairwise
+              gauge-phase-inequivalent tensors of positive bond dimensions
+              carrying exact biorthogonal action decompositions $(V^C,W^C)$ of
+              multiplicities $M$ for an MPO family $O=\{O_a\}_{a\in\Fin{r}}$
+              with periodic adjoints $O_a^{(N)\dagger}=O_{\bar a}^{(N)}$
+              ($N\ge 2$) and support duality
+              $M_{a,x}^y>0\implies M_{\bar a,y}^x>0$. Then there exist unital
+              normal pairwise-inequivalent tensors $B=\{B_x\}_{x\in\Fin{s}}$ in
+              the same positive periodic MPS rays as $C$ and exact biorthogonal
+              action decompositions $(V^B,W^B)$ of $O$ on $B$ with the same
+              multiplicities $M$.
+        \item Simultaneous one-site spanning of $A$ with positive bond
+              dimensions implies pairwise gauge-phase inequivalence of the
+              blocks of $A$.
+        \item Reversal $\gamma\mapsto h(1-\gamma)$ and piecewise concatenation
+              of two $O$-symmetric uniformly gapped continuous paths
+              $h_0\to h_1$ and $h_1\to h_2$ produce $O$-symmetric uniformly
+              gapped continuous paths $h_1\to h_0$ and $h_0\to h_2$, and every
+              interaction along a concatenated path equals an interaction from
+              either the first or the second constituent path.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:blocks_not_gauge_phase_equiv,lem:mpo_mb_limit_block_matching}
+    For~(1), conjugate and rescale each normal block $C_x$ into its unital
+    normal gauge $B_x^{(i)}=\rho_x^{-1} X_x C_x^{(i)} X_x^{-1}$ with
+    $\rho_x>0$. For every $N\ge 2$, the Gram matrix
+    $G^{(N)}_{yz}=\braket{V^{(N)}(B_y)}{V^{(N)}(B_z)}$ converges to $\Id_s$,
+    while exact $O$-action yields
+    $O_a^{(N)}\ket{V^{(N)}(B_x)}=\sum_z T^{(N)}_{a,zx}\ket{V^{(N)}(B_z)}$ with
+    $T^{(N)}_{a,zx}=M_{a,x}^z(\rho_z/\rho_x)^N$. Periodic adjoint symmetry
+    forces
+    \begin{align}
+        G^{(N)} T^{(N)}_a & = \bigl(T^{(N)}_{\bar a}\bigr)^\dagger G^{(N)}.
+        \label{eq:mpo_mb_gram_adjoint_lock}
+    \end{align}
+    If $\rho_x<\rho_z$ for some $(a,x,z)$ with $M_{a,x}^z>0$, pick
+    $(a_0,x_0,z_0)$ maximizing $\lambda=\rho_{z_0}/\rho_{x_0}>1$ over the
+    finite support $\{(a,x,z)\mid M_{a,x}^z>0\}$. Multiplying the $(z_0,x_0)$
+    entry of~(\ref{eq:mpo_mb_gram_adjoint_lock}) by $\lambda^{-N}$ sends the
+    left-hand side to $M_{a_0,x_0}^{z_0}\ge 1$ while every summand on the
+    right-hand side tends to $0$ (at $w=x_0$ the decay ratio is
+    $\lambda^{-2}<1$, and for $w\ne x_0$ maximality bounds the ratio by $1$
+    while $G^{(N)}_{wx_0}\to 0$), a contradiction. Thus
+    $M_{a,x}^z>0\implies\rho_z\le\rho_x$; combining this with support duality
+    forces $\rho_x=\rho_z$ along every active transition. Conjugating
+    $(V^C,W^C)$ by $X_x$ then produces exact biorthogonal action decompositions
+    $(V^B,W^B)$ on $B$.
+
+    Claim~(2) follows directly from simultaneous spanning separating distinct
+    blocks. Claim~(3) checks endpoint values, Hermiticity, unit norm bound,
+    continuity on $[0,1]$, minimum of the two positive spectral gaps, and
+    periodic MPO commutation directly on the reparameterized intervals
+    $[0,1/2]$ and $[1/2,1]$.
+\end{proof}
+
+\begin{definition}[Linear canonical-parent endpoint attachment]
+    \label{def:mpo_mb_joint_mixed_attachment}
+    \lean{MPSTensor.MPOSymmetry.jointMixedEndpointAttachment}
+    \leanok
+    \uses{def:mpo_mb_fusion_endpoint_embedding}
+    Given endpoint $s$-block families $A_0,A_1$, the \emph{left} and
+    \emph{right linear canonical-parent endpoint attachments} on $[0,1]$ are
+    the two-site interactions on $\C^{d_{\mathrm{mix}}}$ defined by
+    \begin{align}
+        h^{\mathrm{att}}_{L}(t)
+         & = (1-t)\,h_{\mathrm{ext}}(0)
+        + t\,h_{\mathrm{par}}\Bigl(\bigoplus_{x}E_L\cdot A_{0,x},2\Bigr),
+        \label{eq:mpo_mb_att_left}      \\
+        h^{\mathrm{att}}_{R}(t)
+         & = (1-t)\,h_{\mathrm{ext}}(1)
+        + t\,h_{\mathrm{par}}\Bigl(\bigoplus_{x}E_R\cdot A_{1,x},2\Bigr),
+        \label{eq:mpo_mb_att_right}
+    \end{align}
+    where $h_{\mathrm{ext}}(\gamma)$ is the extended joint mixed parent
+    interaction at $\gamma\in[0,1]$.
+\end{definition}
+
+\begin{lemma}[Three-stage canonical parent path and pointwise unital-normal realization on the joint mixed space]
+    \label{lem:mpo_mb_three_stage_canonical_parent_path}
+    \lean{MPSTensor.MPOSymmetry.jointMixedCanonicalParentAttachmentPath,
+        MPSTensor.MPOSymmetry.jointMixedCanonicalParentAttachmentPath_toMultiBlockPointwise}
+    \leanok
+    \uses{def:mpo_mb_joint_mixed_attachment,def:mpo_mb_pointwise_ground_path,lem:mpo_cap_joint_dual_gauge}
+    Let $s\ge 1$ and let $A_0,A_1$ be simultaneously one-site spanning
+    $s$-block families of positive bond dimensions carrying exact biorthogonal
+    action decompositions $(V^{A_0},W^{A_0})$ and $(V^{A_1},W^{A_1})$ of common
+    multiplicities $M$ for $(O_0,O_1)$, together with dual-channel endpoint
+    gauge data along $\mathrm{dual}:\Fin{r}\to\Fin{r}$.
+    \begin{enumerate}
+        \item Reversing $h^{\mathrm{att}}_L$, concatenating with the continuous
+              extended joint mixed parent path $h_{\mathrm{ext}}$ on $[0,1]$,
+              and concatenating with $h^{\mathrm{att}}_R$ constructs a
+              $J$-symmetric uniformly gapped continuous path on $[0,1]$ joining
+              the literal canonical two-site parent interaction of
+              $\bigoplus_x E_L\cdot A_{0,x}$ to that of
+              $\bigoplus_x E_R\cdot A_{1,x}$.
+        \item If in addition $\mathrm{dual}$ is bijective, this three-stage
+              canonical parent path admits a pointwise-normal $s$-block MPS
+              ground-state realization of bond-dimension ceiling
+              $D_{\max}=\max\bigl(1,\max_x(D_{0,x}+D_{1,x})\bigr)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_mb_joint_mixed_attachment,lem:mpo_mb_fusion_endpoint_embedding_props,lem:mpo_mb_periodic_adjoint_unitalization,lem:mpo_joint_mixed_path_gap,lem:mpo_cap_joint_dual_gauge,lem:mpo_joint_mixed_mpo,lem:mpo_cap_block_symmetric_path_properties,lem:mpo_mb_degenerate_gaussian_bound}
+    For~(1), along $h^{\mathrm{att}}_L(t)$ ($t\in[0,1]$), the local operator
+    comparison $h_{\mathrm{ext}}(0)\le h_{\mathrm{par}}(\bigoplus_x E_L\cdot A_{0,x},2)$
+    together with the periodic phase-penalty comparison yields
+    $H_N(h_{\mathrm{ext}}(0))\le H_N(h^{\mathrm{att}}_L(t))\le 3 H_N(h_{\mathrm{ext}}(0))$
+    for all $N\ge 2$. Therefore $H_N(h^{\mathrm{att}}_L(t))$ has the exact same
+    $s$-dimensional periodic kernel as $H_N(h_{\mathrm{ext}}(0))$ (which equals
+    the periodic MPS span of $E_L\cdot A_0$) and inherits the uniform spectral
+    gap of $h_{\mathrm{ext}}(0)$. Periodic commutation with $J_a^{(N)}$ holds
+    on $h_{\mathrm{ext}}(0)$ by dual-gauge symmetry and on the canonical parent
+    interaction via boundary compatibility from the exact $J$-action on
+    $E_L\cdot A_0$ (Lemma~\ref{lem:mpo_mb_fusion_endpoint_embedding_props}(4)).
+    Conjugating the left attachment for $(A_1,A_0)$ by the physical swap
+    unitary $\tau_{\mathrm{swap}}$ establishes the identical bounds, kernel,
+    uniform gap, and $J$-commutation for $h^{\mathrm{att}}_R(t)$. Gluing the
+    three stages with Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(3)
+    yields the desired path.
+
+    For~(2), injectivity of the dual-gauge intertwiners gives
+    $M_{\mathrm{dual}(b),u}^v\le M_{b,v}^u$ for all $b,u,v$; summing over all
+    $(b,u,v)$ using bijectivity of $\mathrm{dual}$ forces equality
+    $M_{\mathrm{dual}(a),x}^y=M_{a,y}^x$, hence support duality. By the
+    dual-gauge boundary identity at $X=\Id$, $J_a^{(N)\dagger}=J_{\mathrm{dual}(a)}^{(N)}$
+    for all $N\ge 2$. On each of the three path stages (using $E_L\cdot A_0$ on
+    the left attachment and $\gamma=0$, the joint interpolation tensor of bond
+    dimensions $D_{0,x}+D_{1,x}$ for $\gamma\in(0,1)$, and $E_R\cdot A_1$ on
+    $\gamma=1$ and the right attachment), simultaneous one-site spanning gives
+    normality and pairwise gauge-phase inequivalence
+    (Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(2)), so
+    Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(1) produces a unital
+    normal pointwise witness of bond dimension at most $D_{\max}$ with exact
+    $J$-action and the identical multi-block periodic ground space.
+\end{proof}
+
+\subsection{Bidirectional varying-bond multi-block phase classification}
+\label{subsec:mpo_mb_bidirectional_classification}
+
+\begin{lemma}[Unit-channel multiplicity, isometric parent ground spaces, and unitary dual-gauge reduction]
+    \label{lem:mpo_mb_dual_gauge_reduction}
+    \lean{MPSTensor.MPOSymmetry.multiBlock_unit_mult_eq_one_and_offdiag_zero,
+        MPSTensor.MPOSymmetry.isMultiBlockGroundSpace_parent_rotatePhysical_isometry,
+        MPSTensor.MPOSymmetry.exists_dualBlockEndpointGaugeData_of_unitaryActionLMatrixGaugeEquiv}
+    \leanok
+    \uses{def:mpo_mb_ground_space,lem:mpo_cap_joint_dual_gauge,lem:mpo_cap_joint_slice_adjoint,def:mpo_action_l_matrix_gauge_equiv}
+    \begin{enumerate}
+        \item If a bond-dimension-$1$ MPO tensor ($\chi=1$) acts via an exact
+              biorthogonal decomposition of multiplicities $M$ on positive-bond
+              blocks $A_x$ ($D_x>0$) and every block admits at least one
+              diagonal action channel $M_x^x\ge 1$, then $M_x^x=1$ and
+              $M_x^y=0$ for all $y\ne x$.
+        \item If $s\ge 1$, $D_x>0$, $A$ spans $\prod_x\MN{D_x}$ at length $1$,
+              and $E^\dagger E=\Id_{d_0}$, then $E\cdot A$ generates the exact
+              multi-block periodic ground space of its canonical two-site
+              parent interaction $h_{\mathrm{par}}(\bigoplus_x E\cdot A_x,2)$
+              on every ring $N\ge 2$.
+        \item Suppose $s\ge 1$, $A_0,A_1$ have positive bond dimensions
+              $D_{0,x},D_{1,x}>0$, and endpoint families
+              $(A_0,O_0,W^{F_0},V^{A_0},W^{A_0})$ and
+              $(A_1,O_1,W^{F_1},V^{A_1},W^{A_1})$ carry exact biorthogonal
+              action decompositions of common multiplicities $M$ satisfying
+              $L(W^{F_0},V^{A_0},W^{A_0})\sim_{\mathrm U}L(W^{F_1},V^{A_1},W^{A_1})$.
+              Suppose further that:
+              $M_{\mathrm{phys}}(A_p)^\dagger M_{\mathrm{phys}}(A_p)=\lambda_p\Id$
+              with nonzero scalar Gram parameters $\lambda_0,\lambda_1\ne 0$;
+              there exist $\mathrm{dual}:\Fin{r}\to\Fin{r}$ and $e\in\Fin{r}$
+              with $\mathrm{dual}(e)=e$, $\chi_{0,e}=\chi_{1,e}=1$, diagonal
+              unit-channel action indices $m_e(x)\in\Fin{M_{e,x}^x}$
+              ($M_{e,x}^x\ge 1$), and fusion cap indices
+              $k_e(a)\in\Fin{N^e_{a,\mathrm{dual}(a)}}$
+              ($N^e_{a,\mathrm{dual}(a)}\ge 1$); the MPO families obey
+              invertible dual-channel adjoint similarities
+              $O_{p,a}^\dagger = G_{p,a}O_{p,\mathrm{dual}(a)}H_{p,a}$ with
+              $G_{p,a}H_{p,a}=H_{p,a}G_{p,a}=\Id$; active transitions preserve
+              bond dimension ($M_{a,x}^y>0\implies D_{p,y}=D_{p,x}$); and
+              nonzero proportionality constants $\rho_{p,a},\kappa_{p,a}\ne 0$
+              realize the proportional-to-adjoint action relation
+              $(V^{A_p}_{a,y,x,\mu})_{r',(\beta,l)}
+                  =\rho_{p,a}\overline{(W^{A_p}_{a,y,x,\mu})_{(\beta,l),r'}}$,
+              the identity unit-channel synthesis
+              $(W^{A_p}_{e,x,x,m_e(x)})_{(u,k),r'}=\delta_{k,r'}$, and the
+              fusion-cap identity
+              $(W^{F_p}_{a,\mathrm{dual}(a),e,k_e(a)})_{(\beta,\beta'),u}
+                  =\kappa_{p,a}(H_{p,a})_{\beta'\beta}$ (as in
+              Lemma~\ref{lem:mpo_cap_joint_slice_adjoint}(3)).
+              Then there exist unitarily regauged exact action maps
+              $(\widetilde{V}^{A_1},\widetilde{W}^{A_1})$ on $A_1$ with
+              $L(W^{F_0},V^{A_0},W^{A_0})=L(W^{F_1},\widetilde{V}^{A_1},\widetilde{W}^{A_1})$
+              verbatim together with dual-channel endpoint gauge data on every
+              channel $a\in\Fin{r}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_mb_ground_space,lem:mpo_cap_joint_slice_adjoint,lem:mpo_action_l_matrix_gauge_alignment,thm:block_ground_space_continuity}
+    For~(1), surjectivity of the stacked analysis map from
+    $\C^{1\cdot D_x}$ onto $\bigoplus_{y,\mu}\C^{D_y}$ gives
+    $\sum_y M_x^y D_y\le D_x$; separating the $y=x$ term and using
+    $M_x^x\ge 1$ and $D_y>0$ forces $M_x^x=1$ and $M_x^y=0$ for $y\ne x$.
+
+    For~(2), left-invertibility $E^\dagger E=\Id$ preserves simultaneous
+    one-site spanning for $E\cdot A$, so the kernel of the periodic parent
+    Hamiltonian at every ring length $N\ge 2$ equals the range of the injective
+    periodic MPS map of $E\cdot A$, which is nonzero because $s\ge 1$; since
+    the parent Hamiltonian is positive semidefinite, $0$ is its ground energy.
+
+    For~(3), regauge $(V^{A_1},W^{A_1})$ by the unitary family $U$ witnessing
+    $L_0\sim_{\mathrm U}L_1$ to obtain $(\widetilde{V}^{A_1},\widetilde{W}^{A_1})$
+    preserving the proportional-to-adjoint action relation and matching $L_0$
+    entrywise. By~(1), each unit-channel unitary $U_{e,x,x}$ is a single scalar
+    phase $u_e(x)\in\mathrm{U}(1)$. Using $u_e(x)^2\overline{u_e(x)}=u_e(x)$
+    and evaluating the $(e,\mathrm{dual}(e),x,x)$ entry of the matched action
+    $L$-matrix via Lemma~\ref{lem:mpo_cap_joint_slice_adjoint}(3) yields
+    \begin{align}
+        u_e(x)\,(\rho_{1,e}\kappa_{1,e})\bigl(\rho_{1,e}(H_{1,e})_{0,0}\bigr)
+         & = (\rho_{0,e}\kappa_{0,e})\bigl(\rho_{0,e}(H_{0,e})_{0,0}\bigr),
+        \label{eq:mpo_mb_ue_const}
+    \end{align}
+    where $(H_{1,e})_{0,0}\ne 0$ from $G_{1,e}H_{1,e}=\Id_1$ and the right-hand
+    side is independent of $x$, forcing $u_e(x)=u_e$ to be constant across all
+    blocks $x\in\Fin{s}$. Evaluating the $(a,\mathrm{dual}(a),x,x)$ entry at
+    intermediate block $y$ via Lemma~\ref{lem:mpo_cap_joint_slice_adjoint}(3)
+    then yields
+    \begin{align}
+        \overline{u_e}\,\rho_{1,a}\kappa_{1,a}\,M_{1;y,x}
+         & = \rho_{0,a}\kappa_{0,a}\,M_{0;y,x},
+        \label{eq:mpo_mb_slice_prop}
+    \end{align}
+    giving $M_{1;y,x}=c_a M_{0;y,x}$ with
+    $c_a=(\overline{u_e}\,\rho_{1,a}\kappa_{1,a})^{-1}\rho_{0,a}\kappa_{0,a}\ne 0$
+    independent of $(x,y)$, which under joint scalar physical Gram yields the
+    dual-channel endpoint gauge data via
+    Lemma~\ref{lem:mpo_cap_joint_slice_adjoint}(2).
+\end{proof}
+
+\begin{definition}[Fixed-$F$ multi-block varying-bond pointwise exact-MPS phase equivalence]
+    \label{def:mpo_mb_fixed_f_phase_equiv}
+    \lean{MPSTensor.MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF}
+    \leanok
+    \uses{def:mpo_mb_pointwise_ground_path,def:mpo_mb_fusion_endpoint_embedding,def:mpo_cap_fusion_pointwise_phase_with_f}
+    Fix fusion $F$-symbols $F$ for $N^c_{ab}$. Two $s$-block MPS families
+    $A_0,A_1$ with endpoint MPO fusion families $(O_0,W^{F_0})$ and
+    $(O_1,W^{F_1})$ lie in the \emph{same fixed-$F$ multi-block pointwise
+        exact-MPS phase} if there exist a common physical dimension $d$, an
+    ambient fusing MPO family $(O,V^F,W^F)$ of positive bond dimensions
+    $\chi_a>0$ with $W^F$ satisfying the fusion $F$-move for $F$, isometric
+    multi-block fusion endpoint embeddings of $(A_0,O_0,W^{F_0})$ and
+    $(A_1,O_1,W^{F_1})$ into $(O,W^F)$ along $E_0,E_1$, and an $O$-symmetric
+    uniformly gapped continuous path joining
+    $h_{\mathrm{par}}(\bigoplus_x E_0\cdot A_{0,x},2)$ to
+    $h_{\mathrm{par}}(\bigoplus_x E_1\cdot A_{1,x},2)$ that admits a
+    pointwise-normal $s$-block MPS ground-state realization~\cite[Section~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+\end{definition}
+
+\begin{lemma}[Right-endpoint block-permutation invariance and unconditional fixed-$F$ necessity]
+    \label{lem:mpo_mb_embedded_invariance_and_necessity}
+    \lean{MPSTensor.MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF.of_reindex_right,
+        MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_embedded_endpoints_of_hasMultiBlockHaarCointegral,
+        MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing_unitarizable,
+        MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.unitaryActionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing_isUnitary,
+        MPSTensor.MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixPermGaugeEquiv_of_hasMultiBlockHaarCointegral,
+        MPSTensor.MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixPermGaugeEquiv_of_isFusionRing_unitarizable,
+        MPSTensor.MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF.unitaryActionLMatrixPermGaugeEquiv_of_isFusionRing_isUnitary}
+    \leanok
+    \uses{def:mpo_mb_fixed_f_phase_equiv,def:mpo_mb_pointwise_ground_path,def:mpo_mb_fusion_endpoint_embedding,def:mpo_cap_multi_block_haar_cointegral,def:mpo_mb_block_permutation,def:mposym_fusion_ring}
+    \begin{enumerate}
+        \item Fixed-$F$ multi-block phase equivalence is invariant under
+              reindexing the right-endpoint blocks $A_1\mapsto A_1\circ\sigma$
+              by any $\sigma\in S_s$.
+        \item Let $(O,V^F,W^F)$ be an ambient fusing MPO family of positive
+              bond dimensions $\chi_a>0$ with exact biorthogonal fusion and
+              $W^F$ satisfying the fusion $F$-move for $F$. Let $A_0,A_1$ be
+              families of individually normal, pairwise gauge-phase-inequivalent
+              tensors of positive bond dimensions $D_{0,x},D_{1,x}>0$ carrying
+              exact biorthogonal action decompositions $(V^{A_0},W^{A_0})$ and
+              $(V^{A_1},W^{A_1})$ for $(O_0,O_1)$, embedded into $(O,W^F)$ via
+              multi-block fusion endpoint embeddings along isometries
+              $E_0,E_1$. Along any pointwise-normal $s$-block MPS ground-state
+              path joining $h_0$ to $h_1$ whose multi-block periodic ground
+              spaces are generated by $E_0\cdot A_0$ and $E_1\cdot A_1$, the
+              endpoint action $L$-matrices satisfy
+              $L(W^{F_0},V^{A_0},W^{A_0})\sim_{S_s,\GL}L(W^{F_1},V^{A_1},W^{A_1})$
+              whenever $L(W^{F_0},V^{A_0},W^{A_0})$ carries a multi-block Haar
+              cointegral, or whenever $(N,e,\mathrm{dual})$ is a fusion ring
+              with $M_{0,e,x}^y=\delta_{xy}$ and $L(W^{F_0},V^{A_0},W^{A_0})$
+              is unitarizable; when $(N,e,\mathrm{dual})$ is a fusion ring with
+              $M_{0,e,x}^y=\delta_{xy}$ and both endpoint $L$-matrices are
+              unitary, the equivalence upgrades to
+              $L(W^{F_0},V^{A_0},W^{A_0})\sim_{S_s,\mathrm U}L(W^{F_1},V^{A_1},W^{A_1})$.
+        \item Consequently, for any $s\ge 1$ and simultaneously one-site
+              spanning positive-bond endpoint families $A_0,A_1$ carrying exact
+              biorthogonal action decompositions $(V^{A_0},W^{A_0})$ and
+              $(V^{A_1},W^{A_1})$ for $(O_0,O_1)$, fixed-$F$ multi-block phase
+              equivalence implies
+              $L(W^{F_0},V^{A_0},W^{A_0})\sim_{S_s,\GL}L(W^{F_1},V^{A_1},W^{A_1})$
+              whenever $L(W^{F_0},V^{A_0},W^{A_0})$ carries a multi-block Haar
+              cointegral, or whenever $(N,e,\mathrm{dual})$ is a fusion ring
+              with $M_{0,e,x}^y=\delta_{xy}$ and $L(W^{F_0},V^{A_0},W^{A_0})$
+              is unitarizable; when $(N,e,\mathrm{dual})$ is a fusion ring with
+              $M_{0,e,x}^y=\delta_{xy}$ and both endpoint $L$-matrices are
+              unitary, it implies
+              $L(W^{F_0},V^{A_0},W^{A_0})\sim_{S_s,\mathrm U}L(W^{F_1},V^{A_1},W^{A_1})$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_mb_block_reindexing_transport,lem:mpo_mb_fusion_endpoint_embedding_props,thm:mpo_mb_pointwise_phase_invariance,lem:mpo_mb_periodic_adjoint_unitalization,lem:mpo_mb_dual_gauge_reduction,lem:mpo_mb_block_permutation_props}
+    Claim~(1) rewrites the right canonical two-site parent interaction via
+    Lemma~\ref{lem:mpo_mb_block_reindexing_transport}(3) and pulls back the
+    right endpoint embedding via
+    Lemma~\ref{lem:mpo_mb_block_reindexing_transport}(5).
+
+    For~(2), an isometry $E$ ($E^\dagger E=\Id$) preserves normality and
+    pairwise gauge-phase inequivalence of blocks via the left-inverse recovery
+    formula $B^{(j)}=\sum_i\overline{E_{ij}}(E\cdot B)^{(i)}$, while
+    Lemma~\ref{lem:mpo_mb_fusion_endpoint_embedding_props}(2) transports exact
+    action decompositions to $(O,E\cdot A_0)$ and $(O,E\cdot A_1)$ without
+    changing the action $L$-matrices. Applying
+    Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance} yields all three
+    embedded statements.
+
+    For~(3), simultaneous one-site spanning implies individual block
+    injectivity (hence normality), pairwise gauge-phase inequivalence
+    (Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(2)), and exact
+    multi-block ground-space generation of the embedded canonical two-site
+    parent interactions (Lemma~\ref{lem:mpo_mb_dual_gauge_reduction}(2)),
+    discharging all hypotheses of~(2).
+\end{proof}
+
+\begin{theorem}[Bidirectional varying-bond fixed-$F$ multi-block phase classification]
+    \label{thm:mpo_mb_unconditional_phase_classification}
+    \lean{MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_dualBlockGauge,
+        MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_unitaryPermGauge,
+        MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixPermGaugeEquiv,
+        MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixPermGaugeEquiv}
+    \leanok
+    \uses{def:mpo_mb_fixed_f_phase_equiv,def:mpo_mb_block_permutation,lem:mpo_cap_joint_dual_gauge,lem:mpo_cap_joint_slice_adjoint,def:mposym_fusion_ring}
+    Let $s\ge 1$ and let $A_0,A_1$ be simultaneously one-site spanning
+    $s$-block MPS families of positive bond dimensions $D_{0,x},D_{1,x}>0$
+    carrying exact biorthogonal action decompositions $(V^{A_0},W^{A_0})$ and
+    $(V^{A_1},W^{A_1})$ for fusing MPO families $(O_0,V^{F_0},W^{F_0})$ and
+    $(O_1,V^{F_1},W^{F_1})$ with $\chi_{0,a}>0$ and both $W^{F_0},W^{F_1}$
+    satisfying the fusion $F$-move for $F$.
+    \begin{enumerate}
+        \item \emph{Sufficiency from dual-channel endpoint gauge data:} if
+              $M_0=M_1$, $L(W^{F_0},V^{A_0},W^{A_0})=L(W^{F_1},V^{A_1},W^{A_1})$,
+              and dual-channel endpoint gauge data hold for a bijection
+              $\mathrm{dual}:\Fin{r}\to\Fin{r}$, then $(A_0,O_0,W^{F_0})$ and
+              $(A_1,O_1,W^{F_1})$ lie in the same fixed-$F$ multi-block
+              pointwise exact-MPS phase.
+        \item \emph{Sufficiency from unitary permutation-gauge equivalence:}
+              under the common hypotheses above, suppose further that
+              $A_0,A_1$ satisfy joint scalar physical Gram identities
+              $M_{\mathrm{phys}}(A_p)^\dagger M_{\mathrm{phys}}(A_p)=\lambda_p\Id$
+              with nonzero parameters $\lambda_0,\lambda_1\ne 0$; there exist a
+              bijection $\mathrm{dual}:\Fin{r}\to\Fin{r}$ and $e\in\Fin{r}$
+              with $\mathrm{dual}(e)=e$, $\chi_{0,e}=\chi_{1,e}=1$, diagonal
+              unit-channel action indices $m_{p,e}(x)\in\Fin{M_{p,e,x}^x}$
+              ($M_{p,e,x}^x\ge 1$), and fusion cap indices
+              $k_e(a)\in\Fin{N^e_{a,\mathrm{dual}(a)}}$
+              ($N^e_{a,\mathrm{dual}(a)}\ge 1$); the MPO families obey
+              invertible dual-channel adjoint similarities
+              $O_{p,a}^\dagger = G_{p,a}O_{p,\mathrm{dual}(a)}H_{p,a}$ with
+              $G_{p,a}H_{p,a}=H_{p,a}G_{p,a}=\Id$; active transitions preserve
+              bond dimension ($M_{p,a,x}^y>0\implies D_{p,y}=D_{p,x}$); and
+              nonzero proportionality constants $\rho_{p,a},\kappa_{p,a}\ne 0$
+              realize proportional-to-adjoint action maps
+              $(V^{A_p}_{a,y,x,\mu})_{r',(\beta,l)}
+                  =\rho_{p,a}\overline{(W^{A_p}_{a,y,x,\mu})_{(\beta,l),r'}}$,
+              identity unit-channel synthesis
+              $(W^{A_p}_{e,x,x,m_{p,e}(x)})_{(u,k),r'}=\delta_{k,r'}$, and
+              fusion-cap identities
+              $(W^{F_p}_{a,\mathrm{dual}(a),e,k_e(a)})_{(\beta,\beta'),u}
+                  =\kappa_{p,a}(H_{p,a})_{\beta'\beta}$ (as in
+              Lemma~\ref{lem:mpo_cap_joint_slice_adjoint}(3)). Then
+              $L(W^{F_0},V^{A_0},W^{A_0})\sim_{S_s,\mathrm U}L(W^{F_1},V^{A_1},W^{A_1})$
+              implies fixed-$F$ multi-block phase equivalence.
+        \item \emph{Complete bidirectional classification for fusion rings:}
+              under the common hypotheses above and the endpoint hypotheses
+              of~(2) (with $\mathrm{dual}(e)=e$ and bijectivity of
+              $\mathrm{dual}$ omitted as separate assumptions because they are
+              supplied by the fusion-ring axioms), if $(N,e,\mathrm{dual})$ is
+              a fusion ring and both endpoint action $L$-matrices are unitary,
+              then the following are equivalent:
+              \begin{align}
+                  (A_0,O_0,W^{F_0}) \sim_{\mathrm{phase},F} (A_1,O_1,W^{F_1})
+                   & \iff L(W^{F_0},V^{A_0},W^{A_0})\sim_{S_s,\mathrm U}
+                  L(W^{F_1},V^{A_1},W^{A_1})                             \\
+                   & \iff L(W^{F_0},V^{A_0},W^{A_0})\sim_{S_s,\GL}
+                  L(W^{F_1},V^{A_1},W^{A_1}).
+                  \label{eq:mpo_mb_bidirectional_iff}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_mb_fusion_endpoint_embedding_props,lem:mpo_mb_block_reindexing_transport,lem:mpo_mb_three_stage_canonical_parent_path,lem:mpo_mb_dual_gauge_reduction,lem:mpo_mb_embedded_invariance_and_necessity,lem:mpo_mb_same_ground_space_invariance,lem:mpo_joint_mixed_mpo,lem:mpo_mb_block_permutation_props,thm:mpo_cap_multi_block_realization,thm:mpo_cap_multi_block_haar_cointegral}
+    For~(1), assemble the direct-sum joint mixed MPO family $J$ with fusion
+    tensors $V^{F_0}\oplus V^{F_1}$ and $W^{F_0}\oplus W^{F_1}$ on
+    $\C^{d_{\mathrm{mix}}}$. Equal raw action $L$-matrices give exact
+    biorthogonal fusion of $J$,
+    Lemma~\ref{lem:mpo_mb_fusion_endpoint_embedding_props}(4) supplies the
+    fixed-$F$ move and isometric endpoint embeddings along $E_L,E_R$, and
+    Lemma~\ref{lem:mpo_mb_three_stage_canonical_parent_path} supplies the
+    three-stage canonical parent path and its pointwise-normal $s$-block
+    realization.
+
+    For~(2), let $\sigma\in S_s$ witness $M_0=\sigma^*M_1$ and
+    $L(W^{F_0},V^{A_0},W^{A_0})\sim_{\mathrm U}L(W^{F_1},V^{A_1}\circ\sigma,W^{A_1}\circ\sigma)$.
+    Reindex $A_1$ along $\sigma$ using
+    Lemma~\ref{lem:mpo_mb_block_reindexing_transport}(1)--(4); unit-channel
+    multiplicity $M_{1,e,\sigma(x)}^{\sigma(x)}=1$
+    (Lemma~\ref{lem:mpo_mb_dual_gauge_reduction}(1)) identifies the unique
+    diagonal unit-channel indices. Applying
+    Lemma~\ref{lem:mpo_mb_dual_gauge_reduction}(3) yields unitarily regauged
+    action maps on $A_1\circ\sigma$ with equal raw action $L$-matrices and
+    dual-channel endpoint gauge data. Claim~(1) gives fixed-$F$ phase
+    equivalence between $A_0$ and $A_1\circ\sigma$, and
+    Lemma~\ref{lem:mpo_mb_embedded_invariance_and_necessity}(1) pulls back the
+    right-endpoint reindexing to $A_1$.
+
+    For~(3), Lemma~\ref{lem:mpo_mb_dual_gauge_reduction}(1) automatically
+    forces $M_{0,e,x}^y=\delta_{xy}$, while the fusion ring axioms give
+    $\mathrm{dual}(e)=e$ and bijectivity of $\mathrm{dual}$. Necessity of
+    $\sim_{S_s,\mathrm U}$ follows from
+    Lemma~\ref{lem:mpo_mb_embedded_invariance_and_necessity}(3), sufficiency
+    follows from~(2), and equivalence between $\sim_{S_s,\mathrm U}$ and
+    $\sim_{S_s,\GL}$ follows from
+    Theorem~\ref{thm:mpo_cap_multi_block_realization},
+    Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral}, and
+    Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(4).
+\end{proof}
+
+\subsection{Yang--Lee Fibonacci non-Haar boundary counterexample}
+\label{subsec:mpo_mb_yang_lee_non_haar}
+
+\begin{definition}[Fibonacci fusion table and Yang--Lee coupled-pentagon data]
+    \label{def:mpo_mb_yang_lee_data}
+    \lean{MPSTensor.MPOSymmetry.fibonacciFusionTable,
+        MPSTensor.MPOSymmetry.yangLeeGoldenRatio,
+        MPSTensor.MPOSymmetry.yangLeeFSymbols,
+        MPSTensor.MPOSymmetry.yangLeeLSymbols,
+        MPSTensor.MPOSymmetry.yangLeeLSymbolsInv}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coupled_pentagon,def:mpo_cap_multi_block_coprod}
+    \begin{enumerate}
+        \item The \emph{rank-$2$ Fibonacci fusion table} $N^{\mathrm{Fib}}$ on
+              $\Fin{2}$ ($0=\mathbf{1}$, $1=\tau$) is given by
+              $N^{\mathrm{Fib}}_{0,b,c}=\delta_{bc}$,
+              $N^{\mathrm{Fib}}_{1,0,c}=\delta_{c,1}$, and
+              $N^{\mathrm{Fib}}_{1,1,0}=N^{\mathrm{Fib}}_{1,1,1}=1$
+              ($\tau\times\tau=\mathbf{1}+\tau$).
+        \item Let $\varphi=(1+\sqrt{5})/2>0$ denote the golden ratio
+              ($\varphi^2=\varphi+1$, so $\psi^{-1}=-\varphi$ for the Galois
+              conjugate $\psi=(1-\sqrt{5})/2$). Define the coefficient matrix
+              $C(a,b,c,d;u,v)\in\Z[\varphi]\subset\C$ by
+              \begin{align}
+                  C(a,b,c,d;u,v)
+                   & = \begin{cases}
+                           \begin{pmatrix}
+                          -\varphi & 1       \\
+                          -\varphi & \varphi
+                      \end{pmatrix}_{u,v} & \text{if }(a,b,c,d)=(1,1,1,1), \\
+                           1                     & \text{otherwise.}
+                       \end{cases}
+                  \label{eq:mpo_mb_yl_matrix}
+              \end{align}
+              The \emph{Yang--Lee fusion $F$-symbols} $F^{\mathrm{YL}}$,
+              \emph{regular-module multi-block $L$-symbols}
+              $L^{\mathrm{YL}}\in\mathcal L(N^{\mathrm{Fib}},N^{\mathrm{Fib}})$,
+              and companion inverse family $K^{\mathrm{YL}}$ on the swapped
+              index spaces are defined entrywise by evaluating~(\ref{eq:mpo_mb_yl_matrix})
+              on the intermediate label coordinates.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Fusion ring axioms and coupled-pentagon membership of the Yang--Lee solution]
+    \label{lem:mpo_mb_yang_lee_coupled_pentagon}
+    \lean{MPSTensor.MPOSymmetry.isFusionRing_fibonacciFusionTable,
+        MPSTensor.MPOSymmetry.isInvertibleMultiBlockLSymbol_yangLeeLSymbols,
+        MPSTensor.MPOSymmetry.multiBlockCoupledPentagon_yangLeeLSymbols,
+        MPSTensor.MPOSymmetry.yangLeeLSymbols_mem_coupledPentagonLocus}
+    \leanok
+    \uses{def:mpo_mb_yang_lee_data,def:mpo_cap_multi_block_coupled_pentagon}
+    \begin{enumerate}
+        \item $(N^{\mathrm{Fib}},0,\id)$ is a self-dual rank-$2$ fusion ring.
+        \item Every block matrix of $L^{\mathrm{YL}}$ is invertible with
+              two-sided inverse $K^{\mathrm{YL}}$, and
+              $(F^{\mathrm{YL}},L^{\mathrm{YL}})$ satisfies the multi-block
+              coupled pentagon equation~(\ref{eq:mpo_cap_mb_coupled_pentagon})
+              across all $2^9$ admissible index tuples; hence
+              $L^{\mathrm{YL}}\in\mathcal P(F^{\mathrm{YL}},N^{\mathrm{Fib}})$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_mb_yang_lee_data}
+    Every fusion multiplicity satisfies $N^{\mathrm{Fib}}_{u,v,t}\le 1$, so all
+    multiplicity indices collapse to singletons. Working in the ring
+    $\Z[\varphi]\cong\Z^2$ with multiplication
+    $(m_1,n_1)\cdot(m_2,n_2)=(m_1 m_2+n_1 n_2,m_1 n_2+n_1 m_2+n_1 n_2)$
+    (compatible with $\varphi^2=\varphi+1$), the fusion-ring axioms, the
+    two-sided inverse identities
+    $L^{\mathrm{YL}}K^{\mathrm{YL}}=\Id$ and
+    $K^{\mathrm{YL}}L^{\mathrm{YL}}=\Id$, and all $2^9$ coupled-pentagon
+    equations are checked finitely and mapped into $\C$ via
+    $(m,n)\mapsto m+n\varphi$.
+\end{proof}
+
+\begin{theorem}[Strictness of the multi-block Haar-cointegral boundary for fusion rings]
+    \label{thm:mpo_mb_yang_lee_non_haar_boundary}
+    \lean{MPSTensor.MPOSymmetry.not_positiveWeighted_haarCointegral_yangLeeLSymbols,
+        MPSTensor.MPOSymmetry.not_hasMultiBlockHaarCointegral_yangLeeLSymbols,
+        MPSTensor.MPOSymmetry.not_isUnitarizableMultiBlockLSymbol_yangLeeLSymbols,
+        MPSTensor.MPOSymmetry.exists_not_hasMultiBlockHaarCointegral_of_isFusionRing}
+    \leanok
+    \uses{lem:mpo_mb_yang_lee_coupled_pentagon,def:mpo_cap_multi_block_haar_cointegral}
+    \begin{enumerate}
+        \item For every strictly positive weight table
+              $w:\Fin{2}^3\to(0,\infty)$, the right partial trace of the
+              extended coproduct $\Delta_{L^{\mathrm{YL}},K^{\mathrm{YL}}}$
+              fails the Haar-cointegral identity on the extended algebra
+              $\widetilde{\mathcal A}(N^{\mathrm{Fib}})$.
+        \item In particular, $L^{\mathrm{YL}}\in\mathcal P(F^{\mathrm{YL}},N^{\mathrm{Fib}})$
+              admits neither a multi-block Haar cointegral nor a unitarization.
+        \item Therefore, there exists a fusion ring $(N,e,\mathrm{dual})$ and
+              an invertible solution $L\in\mathcal P(F,M)$ of the multi-block
+              coupled pentagon equation that lies outside both the
+              Haar-cointegral locus and the unitarizable locus~\cite[Section~3]{GarreRubio2023MPOSym}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_mb_yang_lee_coupled_pentagon,def:mpo_cap_multi_block_haar_cointegral,thm:mpo_cap_multi_block_haar_cointegral,lem:mpo_cap_multi_block_nim_trace}
+    Consider the probe element $X\in\widetilde{\mathcal A}(N^{\mathrm{Fib}})$
+    supported solely at $(f,x,p_1,q_1)=(1,1,1,1)$ with entry $1$. Direct
+    evaluation of the right partial trace of
+    $\Delta_{L^{\mathrm{YL}},K^{\mathrm{YL}}}(X)$ at $(b,t,p_1,q_1)=(1,0,1,1)$
+    collapses to the single summand $(c,x,y,e)=(1,1,1,1)$, yielding
+    \begin{align}
+        \sum_{c,x,k} w(c,x,0)\,
+        \bigl(\Delta_{L^{\mathrm{YL}},K^{\mathrm{YL}}}(X)\bigr)_{1,c,x;(1,0,0,k),(1,0,0,k)}
+         & = w(1,1,0)\,(-\varphi)\cdot 1\cdot 1
+        = -\varphi\,w(1,1,0),
+        \label{eq:mpo_mb_yl_lhs}
+    \end{align}
+    whereas the corresponding diagonal scalar trace evaluates to
+    $\sum_{f,x,l} w(f,x,1)\,X_{f,x;(1,l),(1,l)}=w(1,1,1)$. Taking real parts
+    gives $-\varphi\,w(1,1,0)=w(1,1,1)$, contradicting $-\varphi\,w(1,1,0)<0<w(1,1,1)$
+    since $\varphi>0$ and $w>0$. This proves~(1).
+
+    For~(2), specializing~(1) to the canonical multi-block Haar weights
+    $w(c,x,t)>0$ refutes the multi-block Haar-cointegral property of
+    $L^{\mathrm{YL}}$; Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral}
+    then rules out unitarizability because $N^{\mathrm{Fib}}_{0,x,y}=\delta_{xy}$
+    and $L^{\mathrm{YL}}$ solves the coupled pentagon equation. Claim~(3) is
+    witnessed directly by $(N^{\mathrm{Fib}},N^{\mathrm{Fib}},0,\id,
+        F^{\mathrm{YL}},L^{\mathrm{YL}})$.
+\end{proof}

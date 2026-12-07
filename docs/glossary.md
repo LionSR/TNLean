@@ -3908,10 +3908,62 @@ involve no boundary.
 - **Caveat:** proves uniform non-unit transfer contraction, anti-translation-invariant
   domain-wall block non-collision, multiplicity and phase locking, and entrywise
   convergence of regauged multi-block action `L`-matrices along any uniformly
-  gapped multi-block sequence; combining this sequence-stability engine with
-  multi-block local Ocneanu rigidity and block-injective fusion endpoint
-  embeddings into full multi-block varying-bond phase classification is tracked
-  in `#11240` (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+  gapped multi-block sequence; combined with multi-block local Ocneanu rigidity
+  and `MultiBlockFusionEndpointEmbedding` into the varying-bond multi-block phase
+  classification below (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+
+### `MultiBlockFusionPointwiseNormalMPSGroundPath`, `MultiBlockFusionEndpointEmbedding`, and `IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF`
+
+- **Declarations:**
+  `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath`,
+  `MPSTensor.MPOSymmetry.MultiBlockFusionEndpointEmbedding`, and
+  `MPSTensor.MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF`.
+- **Defined in:**
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockPointwisePhaseInvariance.lean`,
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockFusionEndpointEmbedding.lean`,
+  and `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockUnconditionalPhaseClassification.lean`.
+- **Meaning:**
+  - `MultiBlockFusionPointwiseNormalMPSGroundPath s P` is a pointwise-normal,
+    unital, pairwise gauge-phase-inequivalent `s`-block MPS realization of a
+    `FusionMPOSymmetricGappedPath` `P` with a uniform bond-dimension ceiling
+    `D_max ≥ 1` and exact biorthogonal MPO action decompositions at each point
+    of `[0, 1]`.
+  - `MultiBlockFusionEndpointEmbedding` packages an isometric physical embedding
+    `E` (`Eᴴ * E = 1`) together with virtual retractions `P_a * I_a = 1`
+    intertwining an endpoint MPO fusion family `(O₀, WF₀)` and `s`-block MPS
+    family `A₀` into an ambient `(O, WF)` while preserving `actionLMatrix`
+    verbatim.
+  - `IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF` is the fixed-`F`
+    varying-bond multi-block pointwise exact-MPS phase equivalence relation:
+    there exist an ambient MPO fusion family with the same `F`-symbols,
+    isometric multi-block endpoint embeddings into it, and a
+    `MultiBlockFusionPointwiseNormalMPSGroundPath` joining the canonical
+    two-site parent interactions of the embedded endpoint block families.
+- **Source:** GLM23, arXiv:2203.12563v3, Sections 3 and 5 (`#11240`, `#8050`);
+  blueprint Section `sec:mpo_cap_multi_block_phase_classification`.
+- **Sanctioned bridges:**
+  `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral`,
+  `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_unitarizable`,
+  `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.unitaryActionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_isUnitary`,
+  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixPermGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixPermGaugeEquiv`,
+  and `MPSTensor.MPOSymmetry.exists_not_hasMultiBlockHaarCointegral_of_isFusionRing`.
+- **Caveat:** establishes unconditional varying-bond multi-block phase
+  invariance from a single Haar-cointegral endpoint (in particular, any
+  unitarizable or unitary fusion-ring endpoint with identity unit-channel
+  action `M₀ e x y = if x = y then 1 else 0`) and bidirectional fixed-`F`
+  phase classification for fusion rings with unitary endpoint action
+  `L`-matrices under simultaneous one-site spanning, joint scalar physical Gram
+  matrices, invertible dual-channel MPO adjoint similarities,
+  dimension-preserving active transitions, proportional-to-adjoint action maps,
+  and normalized unit-channel cap data; the Yang--Lee Fibonacci witness
+  `yangLeeLSymbols` shows that there exists an invertible coupled-pentagon
+  solution over a fusion ring carrying no multi-block Haar cointegral (so the
+  multi-block Haar-cointegral locus is a strict subset of the invertible
+  coupled-pentagon locus even for regular modules over fusion rings), and
+  beyond-MPS gapped Hamiltonian necessity without pointwise bounded-bond
+  exact-MPS ground lines remains open
+  (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
 ## Exact circuits with initialized auxiliaries
 
