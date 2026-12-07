@@ -1336,8 +1336,21 @@ all four twisted torus sectors $(g,h)\in\mathbb{Z}_2^2$:
     \leanid{TNLean.PEPS.kitaevGlobalDisentanglerFin_conj_groundProjector_of_parentKernel}).
 \end{enumerate}
 
-Odd fine periods remain outside this doubled-period checkerboard tiling. The
-arbitrary regular-$G$ physical reduction to the same coarse tensor and
+Odd fine periods are excluded structurally rather than by a technical
+artifact: a periodic square torus $\mathbb{Z}_w\times\mathbb{Z}_h$ admits a
+proper checkerboard two-coloring (both on the labelled-bond torus for all
+$w,h\ge 1$ and on the simple torus graph for all $w,h\ge 2$) if and only if
+both $w$ and $h$ are even; whenever either period is odd, no bipartite
+sublattice decomposition exists, whereas on every doubled-period torus
+$(2w)\times(2\ell)$ the canonical parity coloring coincides with the Kitaev
+sublattice assignment into corners $\{0,2\}$ versus $\{1,3\}$.\footnote{Formal
+    declarations in
+    \doclink{TNLean/PEPS/ParentHamiltonian/Torus/Labelled/TorusLabelledNonuniformParent}:
+    \leanid{TNLean.PEPS.exists_torusLabelledCheckerboardColoring_iff},
+    \leanid{TNLean.PEPS.not_exists_torusLabelledCheckerboardColoring_of_odd},
+    \leanid{TNLean.PEPS.exists_torusGraph_twoColoring_iff}, and
+    \leanid{TNLean.PEPS.torusLabelledCheckerboardColoring_kitaevPeriodicTilingEquiv}.}
+The arbitrary regular-$G$ physical reduction to the same coarse tensor and
 neighboring maximally entangled pairs in Observations~6.5--6.6 also remains a
 separate claim.
 
@@ -1378,9 +1391,29 @@ is the explicit original-closure-span equivalence, with dimension given by
 \leanid{TNLean.PEPS.finrank_ker_nonuniformTorusPlaquetteParentHamiltonian}.
 The proof derives a coherent bond expansion, flatness and seam holonomies
 from microscopic parent membership. It does not assume a four-cut or
-closure expansion. Periods one and two still need a labelled incidence
-model with parallel bonds or loops; that exceptional geometry is not
-covered by a simple-graph theorem.
+closure expansion. Periods $w,h\ge 2$ (including $2\times 2$, $2\times h$,
+and $w\times 2$, where wraparound bonds form parallel pairs) are now covered
+natively in the labelled-bond incidence model directly on the dependent
+product Hilbert space $\mathbb{C}^{\prod_{v} Y_v}$ without physical
+zero-padding, unitarity, or $G$-isometry: for bond-dependent semi-regular
+representations $U_e$, independent finite physical spaces $Y_v$,
+site-dependent $G$-injective tensors $A_v$, and any complete family of
+positive four-spin labelled plaquette parent interactions $P_q$ (in
+particular the canonical orthogonal projectors), the total parent kernel
+equals the commuting closure span, its dimension equals the
+simultaneous-conjugacy class count
+$K=\sum_{C\in\mathrm{Conj}(G)}|\mathrm{Conj}(C_G(g_C))|$ of commuting pairs,
+and a closure vector $\zeta_A(g,h)$ is annihilated by the parent Hamiltonian
+if and only if $gh=hg$.\footnote{Formal declarations in
+    \doclink{TNLean/PEPS/ParentHamiltonian/Torus/Labelled/TorusLabelledNonuniformParent}:
+    \leanid{TNLean.PEPS.ker_torusLabelledDependentPlaquetteParent_eq_commutingClosureSpan},
+    \leanid{TNLean.PEPS.finrank_ker_torusLabelledDependentPlaquetteParent},
+    \leanid{TNLean.PEPS.finrank_ker_torusLabelledDependentPlaquetteParent_eq_sum_card_centralizer},
+    \leanid{TNLean.PEPS.torusLabelledDependentPlaquetteHamiltonian_commutingClosure_iff},
+    and
+    \leanid{TNLean.PEPS.ker_and_finrank_torusLabelledDependentPlaquetteProjector}.}
+Only period~$1$ (self-loop incidence) remains outside the four-site
+plaquette parent model.
 
 For the binary Kitaev checkerboard tensor (four colors on one translated
 four-site block) the local physical support reduction is also derived; it is
@@ -1444,10 +1477,15 @@ isometric parent ground-space conjugation onto
 $(\ker H_{\mathrm{coarse}})\otimes\mathbb{C}\ket{0}^{\otimes w\ell}$ and
 orthogonal projector conjugation for all $w,\ell\ge 2$
 (\path{TNLean/PEPS/Examples/ToricCode/KitaevGlobalPhysicalSupportTiling.lean}).
-The remaining restrictions include odd fine periods for the binary
-checkerboard, the smaller-period simple-graph lattice model, approximate
-renormalization schemes, and the stated observable/region hypotheses. The
-arbitrary regular-$G$, multiplicity-$r$ regular ($L_G^{\oplus r}$), and
+Link-dependent parent classification and nonuniform physical tensors are
+now covered directly on the dependent product space for all labelled-bond
+tori with $w,h\ge 2$ (removing the $w,h\ge 3$ simple-graph restriction and
+physical zero-padding), and odd fine periods for the binary Kitaev
+checkerboard are formally excluded by the exact torus bipartiteness
+criterion (a proper two-coloring exists if and only if both periods are
+even).\footnote{Formalized in
+    \doclink{TNLean/PEPS/ParentHamiltonian/Torus/Labelled/TorusLabelledNonuniformParent}.}
+The arbitrary regular-$G$, multiplicity-$r$ regular ($L_G^{\oplus r}$), and
 arbitrary unitary semi-regular $\Theta$-weighted $2\times 2$ physical
 renormalization reductions of \cite[Observations~6.5--6.6 and Section~7]{Schuch2010PEPS}
 (together with the character rigidity classification of exact virtual fixed
@@ -1462,11 +1500,12 @@ now established and tracked in the dedicated fixed-point notes.\footnote{Dedicat
     \leanid{TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_parentGroundSpace},
     and
     \leanid{TNLean.PEPS.exists_nonAbelian_minimalSemiRegular_rgDichotomy}.}
-Link-dependent parent classification and nonuniform physical tensors are now
-covered as described above. For any uniform unitary semi-regular representation,
-one repeated $G$-injective tensor and periods at least three, the full parent
-kernel is identified with the actual commuting-closure span. These and the other
-source results are tracked in issue~\#8271.
+The remaining restrictions include period-$1$ self-loop incidence, approximate
+renormalization schemes, and the stated observable/region hypotheses. For any
+uniform unitary semi-regular representation, one repeated $G$-injective tensor
+and periods at least three, the full parent kernel is identified with the actual
+commuting-closure span. These and the other source results are tracked in
+issue~\#8271.
 
 \bibliographystyle{alpha}
 \bibliography{references}
