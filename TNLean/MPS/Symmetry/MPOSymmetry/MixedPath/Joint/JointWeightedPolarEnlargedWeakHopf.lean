@@ -1,0 +1,589 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarEnlargedWeakHopf
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedNonunitalEnlargedWeakHopf
+
+/-!
+# Polar-to-original ambient weighted nonunital weak-Hopf realization for `jointMixedMPO`
+
+Compresses arbitrary-alphabet simultaneously one-site spanning endpoint families `(A₀, A₁)`,
+endpoint MPO algebras `(O₀, O₁)`, positive block weights `w : Fin s → ℝ`, and weighted dual-block
+gauge data via `JointPolarSupport` into `WeightedJointMixedFusionData` on the minimal support space
+`JointMixedPhysical (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁`, and lifts the resulting
+unital weighted weak-Hopf representation back onto the **full original-alphabet** multi-block space
+`JointMixedPhysical d₀ d₁ D₀ D₁` along the block-diagonal polar isometry
+`jointPolarEnlargedInclusion A₀ A₁ = F₀ ⊕ 1 ⊕ 1 ⊕ F₁`:
+
+1. **Weight compatibility of `jointPolarEnlargedInclusion`:** `jointPolarEnlargedInclusion A₀ A₁`
+   preserves `jointPhysWeight w` on all nonzero entries, so it commutes identically with
+   `jointPhysInvSqrtWeight w` and `jointWeightScale w`. Rotating the polar-compressed weighted base
+   family and interpolation recovers `weightedJointMixedEndpointBase w A₀ A₁` and
+   `weightedJointMixedEndpointInterpolation w A₀ A₁ γ` verbatim, extending the polar-compressed
+   weighted parent interaction recovers `weightedJointMixedEndpointParentInteraction w A₀ A₁ γ`
+   verbatim on all of `ℝ`, and lifting weighted `jointMixedMPO` produces the weighted support-
+   projected `jointMixedMPO` verbatim.
+2. **Compressed-normality weighted constructor (`WeightedJointMixedFusionData.ofJointPolar`):**
+   compresses `WeightedDualBlockEndpointGaugeData` via `.jointPolar` and requires normality and
+   pairwise left gauge-phase separation only on `jointPolarSupportMPO A_p (O_p a)` rather than on
+   the full ambient alphabets `ℂ^{d₀}, ℂ^{d₁}`.
+3. **Ambient weighted nonunital weak-Hopf realization (`polarEnlargedNonunitalWeakHopfRep`):**
+   bypasses the unital obstruction whenever `jointPhysicalDim D₀ < d₀ ∨ jointPhysicalDim D₁ < d₁`,
+   recovers the original-alphabet weighted parent interaction
+   `weightedJointMixedEndpointParentInteraction w A₀ A₁ γ` verbatim across `[0, 1]` and the
+   original-alphabet unweighted endpoint parents at `γ = 0, 1`, commutes periodically with both the
+   total weak-Hopf MPO and every individual lifted weighted label, preserves the exact ambient
+   periodic ground space of `weightedJointMixedEndpointInterpolation w A₀ A₁ γ`, and admits a
+   uniform `[0, 1]` spectral gap `0 < δ ≤ 1` for all `N ≥ 2`.
+
+**Scope restriction (weighted dual-block gauge, compressed normality, and left separation):**
+constructing compressed `WeightedJointMixedFusionData` via
+`WeightedJointMixedFusionData.ofJointPolar` requires positive block weights,
+`WeightedDualBlockEndpointGaugeData`, positive block bond dimensions `D₀ x, D₁ x > 0` and left
+operator bond dimensions `χ₀ a > 0`, nonvanishing per-label action multiplicities
+(`∀ a, ∃ x y, 0 < M a x y`), and normality plus pairwise left-endpoint gauge-phase separation on
+the polar-compressed operators `jointPolarSupportMPO A_p (O_p a)`
+(`docs/paper-gaps/glm23_block_injective_mixed_path.tex`,
+`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
+
+Source: Garre-Rubio--Lootens--Molnár, `arXiv:2203.12563v3`, Section 5 (`REsubmission.tex`,
+lines 1584--1586 and 1695--1777) and Appendix B (lines 2463--2466).
+-/
+
+set_option maxSynthPendingDepth 3
+
+open scoped Matrix
+open ManyBody ManyBody.Interaction
+open MPOTensor (PreBialgebraDual WeakHopfRepresentation NonunitalWeakHopfRepresentation
+  mpo mulTensor actTensor actionLMatrix)
+open MPOTensor.PhysicalSectorFactorization (changePhysicalBasis)
+
+noncomputable section
+
+namespace MPSTensor.MPOSymmetry
+
+section WeightedPolarEnlargement
+
+variable {d₀ d₁ s : ℕ} {D₀ D₁ : Fin s → ℕ}
+
+/-- A coisometric physical basis change (`E * Eᴴ = 1`) preserves the identity MPO tensor
+`O (i, j) = δ_{i,j} 1`. -/
+theorem changePhysicalBasis_diag_one {m d χ : ℕ} (E : Matrix (Fin m) (Fin d) ℂ)
+    (hE : E * Eᴴ = 1) {O : MPOTensor d χ}
+    (hO : ∀ i j, O (i, j) = if i = j then 1 else 0) (i j : Fin m) :
+    changePhysicalBasis E O (i, j) = if i = j then 1 else 0 := by
+  ext α β
+  simp only [changePhysicalBasis, MPOTensor.physicalSlice, Matrix.mul_apply,
+    Matrix.conjTranspose_apply]
+  have hslice (k l : Fin d) :
+      O (k, l) α β = (if k = l then 1 else 0) * (if α = β then 1 else 0) := by
+    rw [hO k l]; by_cases h : k = l <;> simp [h, Matrix.one_apply]
+  simp_rw [hslice]
+  have hinner (k : Fin d) :
+      ∑ l : Fin d, E i l * ((if l = k then (1 : ℂ) else 0) * (if α = β then 1 else 0)) =
+        E i k * (if α = β then 1 else 0) := by
+    rw [Finset.sum_eq_single k (fun _ _ h ↦ by simp [h]) (fun hm ↦ (hm (Finset.mem_univ _)).elim)]
+    simp
+  simp_rw [hinner]
+  have hmul : ∑ k : Fin d, E i k * (if α = β then 1 else 0) * star (E j k) =
+      (E * Eᴴ) i j * (if α = β then 1 else 0) := by
+    rw [Matrix.mul_apply, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun k _ ↦ by rw [Matrix.conjTranspose_apply]; ring
+  rw [hmul, hE, Matrix.one_apply]
+  by_cases h : i = j <;> simp [h, Matrix.one_apply]
+
+/-- Physical basis change commutes with `MPOTensor.blockSum`. -/
+theorem changePhysicalBasis_blockSum {r m d : ℕ} {χ : Fin r → ℕ}
+    (E : Matrix (Fin m) (Fin d) ℂ) (O : ∀ a : Fin r, MPOTensor d (χ a)) :
+    changePhysicalBasis E (MPOTensor.blockSum O) =
+      MPOTensor.blockSum (fun a ↦ changePhysicalBasis E (O a)) := by
+  funext ⟨i, j⟩; ext u v
+  obtain ⟨⟨a, α⟩, rfl⟩ := finSigmaFinEquiv.surjective u
+  obtain ⟨⟨b, β⟩, rfl⟩ := finSigmaFinEquiv.surjective v
+  simp only [changePhysicalBasis, MPOTensor.physicalSlice, MPOTensor.blockSum, Matrix.mul_apply,
+    Matrix.conjTranspose_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
+    Equiv.symm_apply_apply, Matrix.blockDiagonal'_apply]
+  by_cases hab : a = b
+  · subst hab; simp
+  · simp [hab]
+
+private theorem jointPhysWeight_eq_of_jointPolarEnlargedInclusion_ne_zero (w : Fin s → ℝ)
+    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
+    {p : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)}
+    {q : Fin (jointMixedPhysicalDim (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁)}
+    (h : jointPolarEnlargedInclusion A₀ A₁ p q ≠ 0) :
+    jointPhysWeight w ((Fintype.equivFin _).symm p) =
+      jointPhysWeight w ((Fintype.equivFin _).symm q) := by
+  obtain ⟨p, rfl⟩ := (Fintype.equivFin _).surjective p
+  obtain ⟨q, rfl⟩ := (Fintype.equivFin _).surjective q
+  rw [jointPolarEnlargedInclusion_equivFin] at h
+  simp only [Equiv.symm_apply_apply]
+  rcases p with _ | p₀₁ | p₁₀ | _ <;> rcases q with _ | q₀₁ | q₁₀ | _
+  all_goals first | rfl | exact (h rfl).elim | (simp only [ne_eq, ite_eq_right_iff,
+    one_ne_zero, imp_false, Classical.not_not] at h; subst h; rfl)
+
+/-- Rotating the polar-compressed weighted base family by `jointPolarEnlargedInclusion A₀ A₁`
+recovers the original-alphabet weighted base family verbatim. -/
+theorem rotatePhysical_jointPolarEnlargedInclusion_weightedBase (w : Fin s → ℝ)
+    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x)) (x : Fin s) :
+    rotatePhysical (jointPolarEnlargedInclusion A₀ A₁)
+        (weightedJointMixedEndpointBase w (jointPolarPosTensor A₀) (jointPolarPosTensor A₁) x) =
+      weightedJointMixedEndpointBase w A₀ A₁ x := by
+  funext p
+  rw [rotatePhysical_apply, weightedJointMixedEndpointBase,
+    ← rotatePhysical_jointPolarEnlargedInclusion_base A₀ A₁ x, rotatePhysical_apply,
+    Finset.smul_sum]
+  refine Finset.sum_congr rfl fun q _ ↦ ?_
+  simp only [weightedJointMixedEndpointBase, smul_smul]
+  by_cases h : jointPolarEnlargedInclusion A₀ A₁ p q = 0
+  · simp [h]
+  · rw [jointPhysInvSqrtWeight, jointPhysInvSqrtWeight,
+      jointPhysWeight_eq_of_jointPolarEnlargedInclusion_ne_zero w A₀ A₁ h, mul_comm]
+
+/-- Rotating the polar-compressed weighted interpolation by `jointPolarEnlargedInclusion A₀ A₁`
+recovers the original-alphabet weighted interpolation verbatim for all `γ : ℝ`. -/
+theorem rotatePhysical_jointPolarEnlargedInclusion_weightedInterpolation (w : Fin s → ℝ)
+    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
+    (γ : ℝ) (x : Fin s) :
+    rotatePhysical (jointPolarEnlargedInclusion A₀ A₁)
+        (weightedJointMixedEndpointInterpolation w (jointPolarPosTensor A₀)
+          (jointPolarPosTensor A₁) γ x) =
+      weightedJointMixedEndpointInterpolation w A₀ A₁ γ x := by
+  funext p
+  rw [rotatePhysical_apply, weightedJointMixedEndpointInterpolation_eq_base_mul,
+    ← rotatePhysical_jointPolarEnlargedInclusion_weightedBase w A₀ A₁ x, rotatePhysical_apply,
+    Matrix.sum_mul]
+  refine Finset.sum_congr rfl fun q _ ↦ ?_
+  rw [weightedJointMixedEndpointInterpolation_eq_base_mul, Matrix.smul_mul]
+
+/-- **Exact ambient weighted parent-interaction recovery on all of `ℝ`:** extending the
+polar-compressed weighted parent interaction along `jointPolarEnlargedInclusion A₀ A₁` yields the
+original-alphabet `weightedJointMixedEndpointParentInteraction w A₀ A₁ γ` verbatim for every
+`γ : ℝ`. Source: GLM23, Section 5, lines 1584--1586 and 1695--1777. -/
+theorem isometricInteractionExtension_jointPolarEnlargedInclusion_weightedParentInteraction
+    (w : Fin s → ℝ)
+    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
+    (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1) (γ : ℝ) :
+    isometricInteractionExtension (jointPolarEnlargedInclusion A₀ A₁)
+        (weightedJointMixedEndpointParentInteraction w (jointPolarPosTensor A₀)
+          (jointPolarPosTensor A₁) γ) =
+      weightedJointMixedEndpointParentInteraction w A₀ A₁ γ := by
+  let J := jointPolarEnlargedInclusion A₀ A₁
+  have hJ : Jᴴ * J = 1 := jointPolarEnlargedInclusion_isometry A₀ A₁ hSpan₀ hSpan₁
+  let J2 := Matrix.piKronecker fun _ : Fin 2 ↦ J
+  let B : ∀ x : Fin s, Matrix (Fin (D₀ x + D₁ x)) (Fin (D₀ x + D₁ x)) ℂ :=
+    fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ
+  have hmap :
+      (blockInsertedBoundaryMap (weightedJointMixedEndpointBase w A₀ A₁) B 2).toLinearMap =
+        (Matrix.toEuclideanLin J2).comp
+          (blockInsertedBoundaryMap
+            (weightedJointMixedEndpointBase w (jointPolarPosTensor A₀) (jointPolarPosTensor A₁))
+            B 2).toLinearMap := by
+    ext v σ
+    change (blockInsertedGroundSpaceMap (weightedJointMixedEndpointBase w A₀ A₁) B 2
+        (blockBoundaryEquiv v)) σ =
+      (J2 *ᵥ blockInsertedGroundSpaceMap
+        (weightedJointMixedEndpointBase w (jointPolarPosTensor A₀) (jointPolarPosTensor A₁)) B 2
+        (blockBoundaryEquiv v)) σ
+    simp only [blockInsertedGroundSpaceMap_apply, Finset.sum_apply, insertedGroundSpaceMap_apply,
+      Matrix.mulVec, dotProduct, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [← rotatePhysical_jointPolarEnlargedInclusion_weightedBase w A₀ A₁ x]
+    simp only [insertedEvalWord, List.ofFn_succ, Fin.isValue, Fin.succ_zero_eq_one, List.ofFn_zero,
+      Kraus.evalWord, Matrix.mul_one, rotatePhysical_apply, Matrix.sum_mul, Matrix.mul_sum,
+      Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
+    simp_rw [Finset.mul_sum]
+    rw [Finset.sum_comm,
+      ← (finTwoArrowEquiv
+        (Fin (jointMixedPhysicalDim (jointPhysicalDim D₀) (jointPhysicalDim D₁)
+          D₀ D₁))).symm.sum_comp,
+      Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun k₀ _ ↦ Finset.sum_congr rfl fun k₁ _ ↦ ?_
+    simp only [J2, Matrix.piKronecker_apply, Fin.prod_univ_two, finTwoArrowEquiv_symm_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Matrix.mul_assoc]
+    ring
+  have hrange :
+      (blockInsertedBoundaryMap (weightedJointMixedEndpointBase w A₀ A₁) B 2).range =
+        (blockInsertedBoundaryMap
+          (weightedJointMixedEndpointBase w (jointPolarPosTensor A₀) (jointPolarPosTensor A₁))
+          B 2).range.map (Matrix.toEuclideanLin J2) := by
+    rw [hmap, LinearMap.range_comp]
+  apply Matrix.toEuclideanLin.injective
+  rw [toEuclideanLin_weightedJointMixedEndpointParentInteraction, hrange,
+    isometricInteractionExtension, singleKrausMap_apply,
+    show Matrix.toEuclideanLin (1 - J2 * (1 - weightedJointMixedEndpointParentInteraction w
+      (jointPolarPosTensor A₀) (jointPolarPosTensor A₁) γ) * J2ᴴ) =
+      1 - (Matrix.toEuclideanLin J2) ∘ₗ
+        (1 - Matrix.toEuclideanLin (weightedJointMixedEndpointParentInteraction w
+          (jointPolarPosTensor A₀) (jointPolarPosTensor A₁) γ)) ∘ₗ
+        (Matrix.toEuclideanLin J2).adjoint by
+      simp only [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, Matrix.toEuclideanLin,
+        map_sub, Matrix.toLpLin_mul_same, Matrix.toLpLin_one, Module.End.one_eq_id,
+        LinearMap.comp_assoc],
+    toEuclideanLin_weightedJointMixedEndpointParentInteraction,
+    ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_sub]
+  apply LinearMap.ext; intro x
+  have hproj := congrArg (fun f ↦ f x)
+    (starProjection_map_piKronecker_isometry J hJ 2
+      (blockInsertedBoundaryMap
+        (weightedJointMixedEndpointBase w (jointPolarPosTensor A₀) (jointPolarPosTensor A₁))
+        B 2).range)
+  simpa only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.comp_apply,
+    ContinuousLinearMap.coe_coe, one_apply_eq_self, ContinuousLinearMap.comp_apply,
+    LinearMap.coe_toContinuousLinearMap', sub_sub_cancel] using congrArg (x - ·) hproj.symm
+
+/-- `changePhysicalBasis (jointPolarEnlargedInclusion A₀ A₁)` commutes identically with the
+diagonal physical weight scaling `jointWeightScale w`. -/
+theorem changePhysicalBasis_jointPolarEnlargedInclusion_weightedMPO {χ : ℕ} (w : Fin s → ℝ)
+    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
+    (T : MPOTensor (jointMixedPhysicalDim (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁) χ) :
+    changePhysicalBasis (jointPolarEnlargedInclusion A₀ A₁)
+        (fun pq ↦ jointWeightScale w pq.1 pq.2 • T pq) =
+      fun ij ↦ jointWeightScale w ij.1 ij.2 •
+        changePhysicalBasis (jointPolarEnlargedInclusion A₀ A₁) T ij := by
+  funext ⟨i, j⟩; ext α β
+  simp only [changePhysicalBasis, MPOTensor.physicalSlice, Matrix.mul_apply,
+    Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun p _ ↦ ?_
+  by_cases hp : jointPolarEnlargedInclusion A₀ A₁ i p = 0
+  · simp [hp]
+  · by_cases hq : jointPolarEnlargedInclusion A₀ A₁ j q = 0
+    · simp [hq]
+    · rw [jointWeightScale, jointWeightScale,
+        jointPhysWeight_eq_of_jointPolarEnlargedInclusion_ne_zero w A₀ A₁ hp,
+        jointPhysWeight_eq_of_jointPolarEnlargedInclusion_ne_zero w A₀ A₁ hq]
+      ring
+
+/-- Joint polar compression preserves `WeightedDualBlockEndpointGaugeData` automatically, since
+`jointPolarSupportMPO` is a physical basis change commuting with virtual bond similarities. -/
+def WeightedDualBlockEndpointGaugeData.jointPolar {χ₀ χ₀' χ₁ χ₁' : ℕ}
+    {M M' : Fin s → Fin s → ℕ} {w : Fin s → ℝ}
+    {T₀ : MPOTensor d₀ χ₀} {T₀' : MPOTensor d₀ χ₀'}
+    {T₁ : MPOTensor d₁ χ₁} {T₁' : MPOTensor d₁ χ₁'}
+    {V₀ : ∀ x y, Fin (M x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ * D₀ x)) ℂ}
+    {V₀' : ∀ x y, Fin (M' x y) → Matrix (Fin (D₀ y)) (Fin (χ₀' * D₀ x)) ℂ}
+    {V₁ : ∀ x y, Fin (M x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ * D₁ x)) ℂ}
+    {V₁' : ∀ x y, Fin (M' x y) → Matrix (Fin (D₁ y)) (Fin (χ₁' * D₁ x)) ℂ}
+    {W₀ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₀ * D₀ x)) (Fin (D₀ y)) ℂ}
+    {W₀' : ∀ x y, Fin (M' x y) → Matrix (Fin (χ₀' * D₀ x)) (Fin (D₀ y)) ℂ}
+    {W₁ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₁ * D₁ x)) (Fin (D₁ y)) ℂ}
+    {W₁' : ∀ x y, Fin (M' x y) → Matrix (Fin (χ₁' * D₁ x)) (Fin (D₁ y)) ℂ}
+    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
+    (g : WeightedDualBlockEndpointGaugeData w T₀ T₀' T₁ T₁' V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁') :
+    WeightedDualBlockEndpointGaugeData w
+      (jointPolarSupportMPO A₀ T₀) (jointPolarSupportMPO A₀ T₀')
+      (jointPolarSupportMPO A₁ T₁) (jointPolarSupportMPO A₁ T₁')
+      V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁' where
+  G₀ := g.G₀; H₀ := g.H₀; G₁ := g.G₁; H₁ := g.H₁
+  M₀ := g.M₀; N₀ := g.N₀; M₁ := g.M₁; N₁ := g.N₁
+  c := g.c; hc := g.hc
+  hGH₀ := g.hGH₀; hHG₀ := g.hHG₀; hGH₁ := g.hGH₁; hHG₁ := g.hHG₁
+  hT₀ i j := by
+    rw [jointPolarSupportMPO, jointPolarSupportMPO,
+      MPOTensor.physicalAdjointTensor_changePhysicalBasis]
+    exact MPOTensor.changePhysicalBasis_conj_bond _ g.G₀ g.H₀ g.hT₀ i j
+  hT₁ i j := by
+    rw [jointPolarSupportMPO, jointPolarSupportMPO,
+      MPOTensor.physicalAdjointTensor_changePhysicalBasis]
+    exact MPOTensor.changePhysicalBasis_conj_bond _ g.G₁ g.H₁ g.hT₁ i j
+  hW₀ := g.hW₀; hW₁ := g.hW₁; hV₀ := g.hV₀; hV₁ := g.hV₁
+  hMN₀₁ := g.hMN₀₁; hMN₁₀ := g.hMN₁₀
+
+/-- **Joint polar compression of arbitrary-alphabet weighted fusion data into
+`WeightedJointMixedFusionData`.** Compresses arbitrary-alphabet endpoint families `(A₀, A₁)` and
+operators `(O₀, O₁)` onto
+`JointMixedPhysical (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁`, requiring normality and
+left gauge-phase separation only on the polar-compressed endpoint operators `jointPolarSupportMPO`.
+Source: GLM23, `arXiv:2203.12563v3`, Section 5, lines 1584--1586 and 1695--1777. -/
+def WeightedJointMixedFusionData.ofJointPolar {r : ℕ}
+    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
+    (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1)
+    (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x)
+    (χ₀ χ₁ : Fin r → ℕ) (hDim₀ : ∀ a, 0 < χ₀ a)
+    (O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a))
+    (O₁ : ∀ a : Fin r, MPOTensor d₁ (χ₁ a))
+    (hNormPol₀ : ∀ a, Kraus.IsNormal (jointPolarSupportMPO A₀ (O₀ a)))
+    (hNormPol₁ : ∀ a, Kraus.IsNormal (jointPolarSupportMPO A₁ (O₁ a)))
+    (N : Fin r → Fin r → Fin r → ℕ) (M : Fin r → Fin s → Fin s → ℕ)
+    (hM_pos : ∀ a, ∃ x y, 0 < M a x y)
+    (VF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ c)) (Fin (χ₀ a * χ₀ b)) ℂ)
+    (WF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
+    (VF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ c)) (Fin (χ₁ a * χ₁ b)) ℂ)
+    (WF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ)
+    (VA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ a * D₀ x)) ℂ)
+    (WA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₀ a * D₀ x)) (Fin (D₀ y)) ℂ)
+    (VA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ a * D₁ x)) ℂ)
+    (WA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₁ a * D₁ x)) (Fin (D₁ y)) ℂ)
+    (hF₀ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₀ a) (O₀ b))
+      (fun q : Σ c, Fin (N a b c) ↦ O₀ q.1)
+      (fun q ↦ VF₀ a b q.1 q.2) (fun q ↦ WF₀ a b q.1 q.2))
+    (hF₁ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₁ a) (O₁ b))
+      (fun q : Σ c, Fin (N a b c) ↦ O₁ q.1)
+      (fun q ↦ VF₁ a b q.1 q.2) (fun q ↦ WF₁ a b q.1 q.2))
+    (hA₀ : ∀ a x, IsBiorthogonalDecomposition (actTensor (O₀ a) (A₀ x))
+      (fun q : Σ y, Fin (M a x y) ↦ A₀ q.1)
+      (fun q ↦ VA₀ a x q.1 q.2) (fun q ↦ WA₀ a x q.1 q.2))
+    (hA₁ : ∀ a x, IsBiorthogonalDecomposition (actTensor (O₁ a) (A₁ x))
+      (fun q : Σ y, Fin (M a x y) ↦ A₁ q.1)
+      (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
+    (hL : ∀ a b x y,
+      actionLMatrix WF₀ VA₀ WA₀ a b x y = actionLMatrix WF₁ VA₁ WA₁ a b x y)
+    (dual : Fin r → Fin r) (unit : Fin r)
+    (hχ₀_unit : χ₀ unit = 1) (hχ₁_unit : χ₁ unit = 1)
+    (hO₀_unit : ∀ i j : Fin d₀, O₀ unit (i, j) = if i = j then 1 else 0)
+    (hO₁_unit : ∀ i j : Fin d₁, O₁ unit (i, j) = if i = j then 1 else 0)
+    (hM_unit : ∀ x y : Fin s, M unit x y = if x = y then 1 else 0)
+    (hVA₀_unit : ∀ x μ r' k α,
+      VA₀ unit x x μ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0)
+    (hWA₀_unit : ∀ x μ α k r',
+      WA₀ unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0)
+    (hVA₁_unit : ∀ x μ r' k α,
+      VA₁ unit x x μ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0)
+    (hWA₁_unit : ∀ x μ α k r',
+      WA₁ unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0)
+    (hDistinctPol₀ : BlocksNotGaugePhaseEquiv (fun a ↦ jointPolarSupportMPO A₀ (O₀ a)))
+    (w : Fin s → ℝ) (hw : ∀ x, 0 < w x)
+    (dualGauge : ∀ a, WeightedDualBlockEndpointGaugeData w (O₀ a) (O₀ (dual a)) (O₁ a)
+      (O₁ (dual a)) (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a))
+      (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a))) :
+    WeightedJointMixedFusionData r s (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁ where
+  A₀ := jointPolarPosTensor A₀
+  A₁ := jointPolarPosTensor A₁
+  hSpan₀ := wordTupleSpanTop_jointPolarPosTensor A₀ hSpan₀
+  hSpan₁ := wordTupleSpanTop_jointPolarPosTensor A₁ hSpan₁
+  hD₀ := hD₀; hD₁ := hD₁; χ₀ := χ₀; χ₁ := χ₁; hDim₀ := hDim₀
+  O₀ := fun a ↦ jointPolarSupportMPO A₀ (O₀ a)
+  O₁ := fun a ↦ jointPolarSupportMPO A₁ (O₁ a)
+  hNorm₀ := hNormPol₀; hNorm₁ := hNormPol₁; N := N; M := M; hM_pos := hM_pos
+  VF₀ := VF₀; WF₀ := WF₀; VF₁ := VF₁; WF₁ := WF₁
+  VA₀ := VA₀; WA₀ := WA₀; VA₁ := VA₁; WA₁ := WA₁
+  hF₀ := fun a b ↦
+    IsBiorthogonalDecomposition.mulTensor_jointPolarSupportMPO hSpan₀ (hF₀ a b) (hA₀ b)
+  hF₁ := fun a b ↦
+    IsBiorthogonalDecomposition.mulTensor_jointPolarSupportMPO hSpan₁ (hF₁ a b) (hA₁ b)
+  hA₀ := fun a x ↦ isBiorthogonalDecomposition_actTensor_jointPolarSupportMPO hSpan₀ (hA₀ a) x
+  hA₁ := fun a x ↦ isBiorthogonalDecomposition_actTensor_jointPolarSupportMPO hSpan₁ (hA₁ a) x
+  hL := hL; dual := dual; unit := unit; hχ₀_unit := hχ₀_unit; hχ₁_unit := hχ₁_unit
+  hO₀_unit := changePhysicalBasis_diag_one (jointPolarIsoMatrix A₀)ᴴ
+    (by rw [Matrix.conjTranspose_conjTranspose]
+        exact isIsometry_jointPolarIsoMatrix_of_wordTupleSpanTop A₀ hSpan₀)
+    hO₀_unit
+  hO₁_unit := changePhysicalBasis_diag_one (jointPolarIsoMatrix A₁)ᴴ
+    (by rw [Matrix.conjTranspose_conjTranspose]
+        exact isIsometry_jointPolarIsoMatrix_of_wordTupleSpanTop A₁ hSpan₁)
+    hO₁_unit
+  hM_unit := hM_unit
+  hVA₀_unit := hVA₀_unit; hWA₀_unit := hWA₀_unit
+  hVA₁_unit := hVA₁_unit; hWA₁_unit := hWA₁_unit
+  hDistinct₀ := hDistinctPol₀
+  w := w; hw := hw
+  dualGauge := fun a ↦ (dualGauge a).jointPolar A₀ A₁
+
+/-- **Polar-to-original ambient weighted nonunital weak-Hopf realization** on the full
+arbitrary-alphabet space `JointMixedPhysical d₀ d₁ D₀ D₁`: lifts a polar-compressed
+`WeightedJointMixedFusionData` along `jointPolarEnlargedInclusion A₀ A₁`. -/
+def WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep {r : ℕ}
+    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
+    (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1)
+    (W : WeightedJointMixedFusionData r s (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁) :
+    NonunitalWeakHopfRepresentation (PreBialgebraDual W.boundaryStar)
+      (jointMixedPhysicalDim d₀ d₁ D₀ D₁) ((∑ a, W.χ₀ a) + (∑ a, W.χ₁ a)) :=
+  W.enlargedNonunitalWeakHopfRep (jointPolarEnlargedInclusion A₀ A₁)
+    (jointPolarEnlargedInclusion_isometry A₀ A₁ hSpan₀ hSpan₁)
+
+/-- Whenever either original endpoint alphabet strictly exceeds its joint polar support dimension
+(`jointPhysicalDim D₀ < d₀ ∨ jointPhysicalDim D₁ < d₁`), no unital `WeakHopfRepresentation` on
+`JointMixedPhysical d₀ d₁ D₀ D₁` can realize `polarEnlargedNonunitalWeakHopfRep.tensor`. -/
+theorem WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_tensor_ne_unital
+    {r : ℕ} {H' : Type*} [Ring H'] [Algebra ℂ H'] [Coalgebra ℂ H'] [StarRing H'] [StarModule ℂ H']
+    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
+    (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1)
+    (W : WeightedJointMixedFusionData r s (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁)
+    (hlt : jointPhysicalDim D₀ < d₀ ∨ jointPhysicalDim D₁ < d₁)
+    (U : WeakHopfRepresentation H' (jointMixedPhysicalDim d₀ d₁ D₀ D₁)
+      ((∑ a, W.χ₀ a) + (∑ a, W.χ₁ a))) :
+    (W.polarEnlargedNonunitalWeakHopfRep A₀ A₁ hSpan₀ hSpan₁).tensor ≠ U.tensor := by
+  have hle₀ : jointPhysicalDim D₀ ≤ d₀ := by
+    have hcard := LinearMap.finrank_le_finrank_of_injective
+      (f := Matrix.toLin' (jointPhysicalMatrix A₀))
+      (fun u v huv ↦ injective_mulVec_jointPhysicalMatrix_of_wordTupleSpanTop A₀ hSpan₀
+        (by simpa only [Matrix.toLin'_apply] using huv))
+    simpa [Module.finrank_pi_fintype, Fintype.card_fin] using hcard
+  have hle₁ : jointPhysicalDim D₁ ≤ d₁ := by
+    have hcard := LinearMap.finrank_le_finrank_of_injective
+      (f := Matrix.toLin' (jointPhysicalMatrix A₁))
+      (fun u v huv ↦ injective_mulVec_jointPhysicalMatrix_of_wordTupleSpanTop A₁ hSpan₁
+        (by simpa only [Matrix.toLin'_apply] using huv))
+    simpa [Module.finrank_pi_fintype, Fintype.card_fin] using hcard
+  have hdim_lt :
+      jointMixedPhysicalDim (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁ <
+        jointMixedPhysicalDim d₀ d₁ D₀ D₁ := by
+    rw [jointMixedPhysicalDim_eq, jointMixedPhysicalDim_eq]; omega
+  exact W.enlargedNonunitalWeakHopfRep_tensor_ne_unital_of_lt _
+    (jointPolarEnlargedInclusion_isometry A₀ A₁ hSpan₀ hSpan₁) hdim_lt U
+
+/-- **Ambient weighted polar-lifted completed parent recovery, endpoint unweighted agreement, total
+and per-label commutation, exact ground space, and uniform gap** directly on
+`JointMixedPhysical d₀ d₁ D₀ D₁`. Source: GLM23, Section 5 and Appendix B. -/
+theorem WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary {r : ℕ}
+    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
+    (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1)
+    (W : WeightedJointMixedFusionData r s (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁)
+    (hA₀ : W.A₀ = jointPolarPosTensor A₀) (hA₁ : W.A₁ = jointPolarPosTensor A₁) :
+    let Wp := W.polarEnlargedNonunitalWeakHopfRep A₀ A₁ hSpan₀ hSpan₁
+    (∀ γ ∈ Set.Icc (0 : ℝ) 1,
+      Wp.completedParentMatrix 2 (weightedJointMixedEndpointParentInteraction W.w A₀ A₁ γ) =
+        weightedJointMixedEndpointParentInteraction W.w A₀ A₁ γ) ∧
+    Wp.completedParentMatrix 2 (weightedJointMixedEndpointParentInteraction W.w A₀ A₁ 0) =
+      jointMixedEndpointParentInteraction A₀ A₁ 0 ∧
+    Wp.completedParentMatrix 2 (weightedJointMixedEndpointParentInteraction W.w A₀ A₁ 1) =
+      jointMixedEndpointParentInteraction A₀ A₁ 1 ∧
+    (∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (N : ℕ) (hN : 2 ≤ N),
+      haveI : NeZero N := ⟨by omega⟩;
+      Commute (translationInvariant N
+          (Wp.completedParentMatrix 2
+            (weightedJointMixedEndpointParentInteraction W.w A₀ A₁ γ))).hamiltonian
+        (mpo Wp.tensor N)) ∧
+    (∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (a : Fin r) (N : ℕ) (hN : 2 ≤ N),
+      haveI : NeZero N := ⟨by omega⟩;
+      Commute (translationInvariant N
+          (Wp.completedParentMatrix 2
+            (weightedJointMixedEndpointParentInteraction W.w A₀ A₁ γ))).hamiltonian
+        (mpo (W.enlargedWeightedMPO (jointPolarEnlargedInclusion A₀ A₁) a) N)) ∧
+    (∀ (γ : unitInterval) (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
+      LinearMap.ker (Matrix.toEuclideanLin (translationInvariant N
+          (Wp.completedParentMatrix 2
+            (weightedJointMixedEndpointParentInteraction W.w A₀ A₁ γ))).hamiltonian) =
+        (blockPeriodicMpvMapES
+          (weightedJointMixedEndpointInterpolation W.w A₀ A₁ γ) N).range) ∧
+    (∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ ∀ (γ : unitInterval) (N : ℕ) (hN : 2 ≤ N),
+      haveI : NeZero N := ⟨by omega⟩;
+      IsGapped (translationInvariant N
+        (Wp.completedParentMatrix 2
+          (weightedJointMixedEndpointParentInteraction W.w A₀ A₁ γ))).hamiltonian 0 δ) := by
+  dsimp only [WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep]
+  let J := jointPolarEnlargedInclusion A₀ A₁
+  have hJ := jointPolarEnlargedInclusion_isometry A₀ A₁ hSpan₀ hSpan₁
+  have hParent (γ : ℝ) :
+      W.enlargedWeightedParentInteraction J γ =
+        weightedJointMixedEndpointParentInteraction W.w A₀ A₁ γ := by
+    rw [WeightedJointMixedFusionData.enlargedWeightedParentInteraction, hA₀, hA₁]
+    exact isometricInteractionExtension_jointPolarEnlargedInclusion_weightedParentInteraction
+      W.w A₀ A₁ hSpan₀ hSpan₁ γ
+  have hInterp (γ : ℝ) :
+      W.enlargedWeightedInterpolation J γ =
+        weightedJointMixedEndpointInterpolation W.w A₀ A₁ γ := by
+    funext x
+    rw [WeightedJointMixedFusionData.enlargedWeightedInterpolation, hA₀, hA₁]
+    exact rotatePhysical_jointPolarEnlargedInclusion_weightedInterpolation W.w A₀ A₁ γ x
+  refine ⟨fun γ hγ ↦ ?_, ?_, ?_, fun γ hγ N hN ↦ ?_, fun γ hγ a N hN ↦ ?_,
+    fun γ N hN ↦ ?_, ?_⟩
+  · rw [← hParent γ]; exact W.enlargedNonunitalWeakHopfRep_completedParent_eq J hJ hγ
+  · rw [← hParent 0,
+      W.enlargedNonunitalWeakHopfRep_completedParent_eq J hJ ⟨le_rfl, zero_le_one⟩,
+      hParent 0, weightedJointMixedEndpointParentInteraction_zero A₀ A₁ W.hw]
+  · rw [← hParent 1,
+      W.enlargedNonunitalWeakHopfRep_completedParent_eq J hJ ⟨zero_le_one, le_rfl⟩,
+      hParent 1, weightedJointMixedEndpointParentInteraction_one A₀ A₁ W.hw]
+  · rw [← hParent γ]
+    exact W.hamiltonian_enlargedWeightedCompletedParent_commute_total J hJ hγ hN
+  · rw [← hParent γ]
+    exact W.hamiltonian_enlargedWeightedCompletedParent_commute_label J hJ hγ hN a
+  · rw [← hParent γ, ← hInterp γ]
+    exact W.ker_hamiltonian_enlargedWeightedCompletedParent J hJ γ hN
+  · obtain ⟨δ, hδ, hδ1, hGap⟩ := W.exists_uniform_enlargedWeightedCompletedParent_gap J hJ
+    exact ⟨δ, hδ, hδ1, fun γ N hN ↦ by rw [← hParent γ]; exact hGap γ N hN⟩
+
+/-- Weighted support-projected `jointMixedMPO` tensor identity for `ofJointPolar` lifted back onto
+the full original-alphabet space `JointMixedPhysical d₀ d₁ D₀ D₁`. -/
+theorem WeightedJointMixedFusionData.ofJointPolar_polarEnlarged_tensor {r : ℕ}
+    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
+    (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1)
+    (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x)
+    (χ₀ χ₁ : Fin r → ℕ) (hDim₀ : ∀ a, 0 < χ₀ a)
+    (O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a))
+    (O₁ : ∀ a : Fin r, MPOTensor d₁ (χ₁ a))
+    (hNormPol₀ : ∀ a, Kraus.IsNormal (jointPolarSupportMPO A₀ (O₀ a)))
+    (hNormPol₁ : ∀ a, Kraus.IsNormal (jointPolarSupportMPO A₁ (O₁ a)))
+    (N : Fin r → Fin r → Fin r → ℕ) (M : Fin r → Fin s → Fin s → ℕ)
+    (hM_pos : ∀ a, ∃ x y, 0 < M a x y)
+    (VF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ c)) (Fin (χ₀ a * χ₀ b)) ℂ)
+    (WF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
+    (VF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ c)) (Fin (χ₁ a * χ₁ b)) ℂ)
+    (WF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ)
+    (VA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ a * D₀ x)) ℂ)
+    (WA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₀ a * D₀ x)) (Fin (D₀ y)) ℂ)
+    (VA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ a * D₁ x)) ℂ)
+    (WA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₁ a * D₁ x)) (Fin (D₁ y)) ℂ)
+    (hF₀ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₀ a) (O₀ b))
+      (fun q : Σ c, Fin (N a b c) ↦ O₀ q.1)
+      (fun q ↦ VF₀ a b q.1 q.2) (fun q ↦ WF₀ a b q.1 q.2))
+    (hF₁ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₁ a) (O₁ b))
+      (fun q : Σ c, Fin (N a b c) ↦ O₁ q.1)
+      (fun q ↦ VF₁ a b q.1 q.2) (fun q ↦ WF₁ a b q.1 q.2))
+    (hA₀ : ∀ a x, IsBiorthogonalDecomposition (actTensor (O₀ a) (A₀ x))
+      (fun q : Σ y, Fin (M a x y) ↦ A₀ q.1)
+      (fun q ↦ VA₀ a x q.1 q.2) (fun q ↦ WA₀ a x q.1 q.2))
+    (hA₁ : ∀ a x, IsBiorthogonalDecomposition (actTensor (O₁ a) (A₁ x))
+      (fun q : Σ y, Fin (M a x y) ↦ A₁ q.1)
+      (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
+    (hL : ∀ a b x y,
+      actionLMatrix WF₀ VA₀ WA₀ a b x y = actionLMatrix WF₁ VA₁ WA₁ a b x y)
+    (dual : Fin r → Fin r) (unit : Fin r)
+    (hχ₀_unit : χ₀ unit = 1) (hχ₁_unit : χ₁ unit = 1)
+    (hO₀_unit : ∀ i j : Fin d₀, O₀ unit (i, j) = if i = j then 1 else 0)
+    (hO₁_unit : ∀ i j : Fin d₁, O₁ unit (i, j) = if i = j then 1 else 0)
+    (hM_unit : ∀ x y : Fin s, M unit x y = if x = y then 1 else 0)
+    (hVA₀_unit : ∀ x μ r' k α,
+      VA₀ unit x x μ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0)
+    (hWA₀_unit : ∀ x μ α k r',
+      WA₀ unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0)
+    (hVA₁_unit : ∀ x μ r' k α,
+      VA₁ unit x x μ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0)
+    (hWA₁_unit : ∀ x μ α k r',
+      WA₁ unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0)
+    (hDistinctPol₀ : BlocksNotGaugePhaseEquiv (fun a ↦ jointPolarSupportMPO A₀ (O₀ a)))
+    (w : Fin s → ℝ) (hw : ∀ x, 0 < w x)
+    (dualGauge : ∀ a, WeightedDualBlockEndpointGaugeData w (O₀ a) (O₀ (dual a)) (O₁ a)
+      (O₁ (dual a)) (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a))
+      (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a))) :
+    ((WeightedJointMixedFusionData.ofJointPolar A₀ A₁ hSpan₀ hSpan₁ hD₀ hD₁ χ₀ χ₁ hDim₀ O₀ O₁
+      hNormPol₀ hNormPol₁ N M hM_pos VF₀ WF₀ VF₁ WF₁ VA₀ WA₀ VA₁ WA₁ hF₀ hF₁ hA₀ hA₁ hL dual unit
+      hχ₀_unit hχ₁_unit hO₀_unit hO₁_unit hM_unit hVA₀_unit hWA₀_unit hVA₁_unit hWA₁_unit
+      hDistinctPol₀ w hw dualGauge).polarEnlargedNonunitalWeakHopfRep A₀ A₁ hSpan₀ hSpan₁).tensor =
+      fun pq ↦
+        jointWeightScale (d₀ := d₀) (d₁ := d₁) (D₀ := D₀) (D₁ := D₁) w pq.1 pq.2 •
+          jointMixedMPO
+            (changePhysicalBasis (jointPolarIsoMatrix A₀ * (jointPolarIsoMatrix A₀)ᴴ)
+              (MPOTensor.blockSum O₀))
+            (changePhysicalBasis (jointPolarIsoMatrix A₁ * (jointPolarIsoMatrix A₁)ᴴ)
+              (MPOTensor.blockSum O₁))
+            (jointBlockSumAnalysis VA₀) (jointBlockSumAnalysis VA₁)
+            (jointBlockSumSynthesis WA₀) (jointBlockSumSynthesis WA₁) pq := by
+  let W := WeightedJointMixedFusionData.ofJointPolar A₀ A₁ hSpan₀ hSpan₁ hD₀ hD₁ χ₀ χ₁ hDim₀ O₀ O₁
+    hNormPol₀ hNormPol₁ N M hM_pos VF₀ WF₀ VF₁ WF₁ VA₀ WA₀ VA₁ WA₁ hF₀ hF₁ hA₀ hA₁ hL dual unit
+    hχ₀_unit hχ₁_unit hO₀_unit hO₁_unit hM_unit hVA₀_unit hWA₀_unit hVA₁_unit hWA₁_unit
+    hDistinctPol₀ w hw dualGauge
+  rw [WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep,
+    W.enlargedNonunitalWeakHopfRep_tensor]
+  change changePhysicalBasis (jointPolarEnlargedInclusion A₀ A₁) (fun pq ↦
+    jointWeightScale w pq.1 pq.2 •
+      jointMixedMPO (MPOTensor.blockSum fun a ↦ jointPolarSupportMPO A₀ (O₀ a))
+        (MPOTensor.blockSum fun a ↦ jointPolarSupportMPO A₁ (O₁ a))
+        (jointBlockSumAnalysis VA₀) (jointBlockSumAnalysis VA₁)
+        (jointBlockSumSynthesis WA₀) (jointBlockSumSynthesis WA₁) pq) = _
+  rw [changePhysicalBasis_jointPolarEnlargedInclusion_weightedMPO w A₀ A₁,
+    show (MPOTensor.blockSum fun a ↦ jointPolarSupportMPO A₀ (O₀ a)) =
+      jointPolarSupportMPO A₀ (MPOTensor.blockSum O₀) from
+        (changePhysicalBasis_blockSum (jointPolarIsoMatrix A₀)ᴴ O₀).symm,
+    show (MPOTensor.blockSum fun a ↦ jointPolarSupportMPO A₁ (O₁ a)) =
+      jointPolarSupportMPO A₁ (MPOTensor.blockSum O₁) from
+        (changePhysicalBasis_blockSum (jointPolarIsoMatrix A₁)ᴴ O₁).symm,
+    changePhysicalBasis_jointPolarEnlargedInclusion_jointMixedMPO A₀ A₁]
+
+end WeightedPolarEnlargement
+
+end MPSTensor.MPOSymmetry
