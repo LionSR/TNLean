@@ -1096,6 +1096,62 @@ out.
   Theorems 5.7 and 5.9 to all `w, h ≥ 2` and semi-regular representations under `IsGInjective`
   alone, without unitarity or `G`-isometry).
 
+#### `TNLean.PEPS.IsTorusLabelledDependentPlaquetteParent`
+
+- **Declaration:** `TNLean.PEPS.IsTorusLabelledDependentPlaquetteParent D A q P : Prop`, for
+  link-dependent virtual alphabets `D`, site-dependent physical alphabets `Phys`, nonuniform
+  site tensors `A : (v : TorusVertex width height) → LocalConfig ... D v → Phys v → ℂ`,
+  plaquette `q : TorusVertex width height`, and operator `P` on the dependent regional
+  configuration space `ManyBody.RegionConfig Phys (torusLabelledPlaquetteRegion q)`.
+- **Defined in:** `TNLean/PEPS/ParentHamiltonian/Torus/Labelled/TorusLabelledNonuniformParent.lean`.
+- **Meaning:** `P` is positive semidefinite and its kernel equals the local labelled-bond
+  plaquette ground space `torusLabelledDependentPlaquetteGroundSpace D A q`, spanned by
+  contracting `A` over the internal labelled bonds of `q` with identity bond weights over every
+  open perimeter assignment. Unlike the uniform predicate `IsTorusLabelledPlaquetteParent`
+  (which assumes one shared virtual alphabet, one shared physical alphabet, and one repeated
+  four-leg tensor `a`), this predicate operates directly on `ManyBody.Config Phys` with
+  link-dependent virtual dimensions/representations and site-dependent tensors/physical spaces
+  without physical zero-padding.
+- **Source:** Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Section 5 and Theorems 5.5, 5.7,
+  and 5.9 (`Papers/1001.3807/paper_v3.tex`, lines 1424–1621), lifted from simple-graph
+  `w, h ≥ 3` tori to parallel-bond labelled tori for all `w, h ≥ 2`.
+- **Sanctioned bridges:** `TNLean.PEPS.isTorusLabelledDependentPlaquetteParent_projector`
+  (canonical orthogonal projector onto `(torusLabelledDependentPlaquetteGroundSpace D A q)ᗮ`),
+  `TNLean.PEPS.torusLabelledDependentCommutingClosureSpan_le_parentKernel`,
+  `TNLean.PEPS.ker_torusLabelledDependentPlaquetteParent_eq_commutingClosureSpan`,
+  `TNLean.PEPS.finrank_ker_torusLabelledDependentPlaquetteParent`,
+  `TNLean.PEPS.finrank_ker_torusLabelledDependentPlaquetteParent_eq_sum_card_centralizer`,
+  `TNLean.PEPS.torusLabelledDependentPlaquetteHamiltonian_commutingClosure_iff`, and
+  `TNLean.PEPS.ker_and_finrank_torusLabelledDependentPlaquetteProjector`.
+- **Scope:** The definition accepts any positive periods (`[NeZero width] [NeZero height]`),
+  while the parent-kernel classification theorems require `2 ≤ width` and `2 ≤ height` (with
+  period-1 self-loop incidence remaining outside scope, as recorded in
+  `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`).
+
+#### `TNLean.PEPS.IsTorusLabelledCheckerboardColoring`
+
+- **Declaration:** `TNLean.PEPS.IsTorusLabelledCheckerboardColoring c : Prop`, for a vertex
+  coloring `c : TorusVertex width height → Bool`.
+- **Defined in:** `TNLean/PEPS/ParentHamiltonian/Torus/Labelled/TorusLabelledNonuniformParent.lean`.
+- **Meaning:** Every labelled bond `e : TorusLabelledBond width height` connects endpoints of
+  opposite color (`c (torusLabelledBondTail e) ≠ c (torusLabelledBondHead e)`), i.e. a proper
+  two-coloring (bipartition) of the labelled torus multigraph.
+- **Source:** Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Section 7.1 (binary Kitaev
+  checkerboard sublattice partition, `Papers/1001.3807/paper_v3.tex`), formalizing the parity
+  obstruction recorded in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+- **Sanctioned bridges:** `TNLean.PEPS.torusLabelledCheckerboardColoring` (canonical parity
+  coloring on even-by-even tori), `TNLean.PEPS.isTorusLabelledCheckerboardColoring_parity`,
+  `TNLean.PEPS.exists_torusLabelledCheckerboardColoring_iff` (existence holds iff
+  `Even width ∧ Even height`), `TNLean.PEPS.not_exists_torusLabelledCheckerboardColoring_of_odd`,
+  `TNLean.PEPS.exists_torusGraph_twoColoring_iff` (equivalence with proper two-colorings of the
+  simple torus graph `torusGraph`), and
+  `TNLean.PEPS.torusLabelledCheckerboardColoring_kitaevPeriodicTilingEquiv` (identification with
+  the Kitaev sublattice partition on `(2 * width) × (2 * height)`).
+- **Scope:** The biconditional `exists_torusLabelledCheckerboardColoring_iff` and odd-period
+  obstruction require positive periods (`[NeZero width] [NeZero height]`), and the simple-graph
+  equivalence `exists_torusGraph_twoColoring_iff` requires `2 ≤ width` and `2 ≤ height` (since
+  period `1` has self-loops on the labelled multigraph that are absent from `torusGraph`).
+
 #### `TNLean.PEPS.IsToricCodeBondCompatible`
 
 - **Declaration:** `IsToricCodeBondCompatible σ`.
