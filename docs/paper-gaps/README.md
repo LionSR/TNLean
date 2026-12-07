@@ -2509,8 +2509,32 @@ whole-chain raw Chebyshev root refinement with zero clipping error and no
 the hard-clipped node families in the `D s²`-bounded merge tree by literal
 fourth-order soft-truncated open-MPO families (`m = 4, t = 3ℓ, k = ℓ²`) with
 explicit `e^{\tilde O((log³ L / μ²) log q)}` bond certificates chosen before
-admissible bulk estimates. Running time and the remaining modified-tree
-structural differences remain open.
+admissible bulk estimates. The companion query-program development recorded in
+[`alvv16_cost_model.tex`](alvv16_cost_model.tex) proves simultaneous
+`> 1 - 1/L` orthonormal open-MPS Ritz accuracy, MPS/MPO bond certification at
+every query, and quasipolynomial `exp(C * (log(L + 2))³ * (log(log(L + 2) + 2))⁵)`
+declared query cost for every valid oracle using the exact two-local affine
+Step 3 filter-and-trim loop `K = I - H / A`. Bit-level running time and the
+remaining modified-tree structural differences remain open.
+
+## ALVV: declared query-cost model for the low-density algorithm
+
+[`alvv16_cost_model.tex`](alvv16_cost_model.tex) (scope restriction, open)
+documents the CSLib `FreeM` query-program, valid-oracle, and declared
+polynomial query-cost model formalizing the $2^{\mathrm{polylog}(L)}$
+running-time statement of Theorem 6.3 (`t:alg2`) of Arad, Landau, Vazirani and
+Vidick, arXiv:1602.08828v2 (lines 1869–1878, Figure `fig:algo1`), lifting the
+LVV13 `QueryProgram/` architecture into `LowEnergyAlgorithm/QueryProgram/`.
+Each of the eight tensor-network primitives (`leafSpace`, `generateMPOFamily`,
+`mergeSubspaces`, `sampleSubspace`, `applyWordFamily`, `collectiveTrim`,
+`applyAffineFilter`, `ritzExtract`) carries an explicit textbook polynomial
+cost in its dimension and MPS/MPO bond budgets, `ForallQueries o IsBondBounded`
+certifies both MPS vector bonds and fourth-order soft `Generate` / affine
+filter MPO operator bonds at every query, and Step 3 uses the constant-bond
+(`≤ q² + 2`) exact two-local affine filter `K = I - H / A` interleaved with
+collective trimming. Declared polynomial costs, valid-oracle abstraction, Haar
+sampling as an input measure, exact arithmetic, and the inherited modified-tree
+scope restrictions remain open.
 
 ## ALVV: the middle bond of the efficient Chebyshev projector
 

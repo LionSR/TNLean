@@ -8,9 +8,12 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity
 
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimConvergence
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimCore
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.DyadicRegionalLowDensityWordFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDCanonicalTree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDCanonicalTreeOutput
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDPrintedNodeTree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LongIntervalLowDensityFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityEntropy

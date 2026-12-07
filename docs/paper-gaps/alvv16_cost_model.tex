@@ -1,0 +1,159 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\input{command}
+
+% Fallbacks keep this note compilable when a different command.tex is found first.
+\providecommand{\leanid}[1]{\textsf{\detokenize{#1}}}
+\providecommand{\gapnote}[2]{\par\noindent\textbf{Verdict:} #1 (#2).\par}
+
+\title{The Cost Model of the Running Time in Arad, Landau, Vazirani and Vidick}
+\author{}
+\date{2026-12-07}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{The source statement}
+
+Theorem~6.3 (\path{t:alg2}) of Arad, Landau, Vazirani and
+Vidick~\cite{Arad2016RigorousRG} (arXiv:1602.08828v2,
+\path{local_alg_arxiv_v2.tex}, lines~1869--1878, Figure~\path{fig:algo1},
+lines~1620--1645, and Figure~\path{fig:merge-prime}) asserts that under
+Assumption~(LD) the low-density algorithm $\mathrm{LOW}(H,\delta,(\eta,\mu))$
+returns, with probability at least $1-1/n$, an orthonormal family of low-energy
+matrix product states in time $2^{\mathrm{polylog}(n)}$. As in the companion
+polynomial-time ground-state algorithm of Landau, Vazirani and
+Vidick~\cite{Landau2015Polynomial}, the paper does not formalize a Turing
+machine or floating-point rounding analysis: each tensor-network linear-algebra
+primitive (initializing short leaves, constructing the fourth-order
+soft-truncated \textsc{Generate} matrix product operator family, tensor-merging
+adjacent interval subspaces, sampling a random subspace, applying words of
+matrix product operators, collective trimming, applying the constant-bond
+affine filter $I-H/A$, and compressed Ritz diagonalization) is counted as one
+polynomial-time step in the declared dimensions and bond budgets.
+
+\section{What is formalized}
+
+The low-density algorithm is written as a deterministic query program over a
+query type\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ALVVQuery},
+    \leanid{TNLean.MPS.AreaLaw.ALVV.ALVVProgram},
+    \leanid{TNLean.MPS.AreaLaw.ALVV.ALVVQuery.honestOracle},
+    and \leanid{TNLean.MPS.AreaLaw.ALVV.ALVVQuery.queryCost} in
+    \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/ALVVQuery}.}
+parametrized by the Haar sampling coordinates on every long interval of the
+balanced merge tree, with one query constructor for each of the eight
+tensor-network primitives above: short-leaf initialization, fourth-order
+soft-truncated \textsc{Generate} matrix product operator construction,
+adjacent-interval tensor merging, Haar subspace sampling, application of all
+length-$c$ words in an interval matrix product operator family, collective
+interval trimming, application of the exact two-local affine filter $K=I-H/A$
+(open matrix product operator bond at most $q^2+2$, zero clipping error), and
+compressed Ritz extraction on the full chain.
+
+Step~3 of the algorithm matches the iterated filter-and-trim loop of
+Figure~\path{fig:algo1} (lines~1634--1638) using the exact two-local affine
+filter $K=I-H/A$ with $A=2(L+\eta_{\mathrm{LD}}+1)$ and $\tau=O((A/(c_1-c_0))
+\log(4/\delta'))$ steps interleaved with collective trimming.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.isOpenMPS_affineFilterMatrix}
+    in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/LowDensity/AffineFilterTrimCore},
+    \leanid{TNLean.MPS.AreaLaw.ALVV.isCloseTo_fullIntervalFilterTrimIterate_affine}
+    in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/LowDensity/AffineFilterTrimConvergence},
+    and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_affine_filter_trim_root_refinement_orthonormal_ritz_output}
+    in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/LowDensity/LDFilterTrimRefinement}.}
+Because $K$ has constant open matrix product operator bond at most $q^2+2$ at
+every iteration and the trim leakage into $G(c_0)$ amplifies by at most
+$\exp(2c_0\tau/A)=2^{O(\log^2 L/\mu)}$, choosing the Step~3 trimming radius
+smaller by that quasipolynomial factor keeps every intermediate and output
+matrix product state bond within $2^{\mathrm{polylog}(L)}$, avoiding the
+untrimmed $\Theta(\sqrt{L\log L}\,\log(L/\delta))$-degree raw Chebyshev
+polynomial of the non-query refinement route.
+
+Every query carries explicit dimension and bond budgets and is charged one unit
+plus a textbook polynomial in $(L,q,d,b,D_{\max},B_{\mathrm{op}})$. Along every
+run of the program under any \emph{valid}
+oracle,\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsBondBounded},
+    \leanid{TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsValidOracle},
+    and \leanid{TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_ldAlgorithmProgram_of_valid}
+    in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/ALVVQuery} and
+    \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/LDTreeProgram}.}
+every query is certified to be bond-bounded: every input subspace consists of
+open matrix product states of bond at most the declared vector bond budget, and
+every matrix product operator family (fourth-order soft \textsc{Generate} at
+every long merge node and $I-H/A$ at every Step~3 iteration) satisfies the
+declared open matrix product operator bond budget. Because the soft
+\textsc{Generate} cardinality grows at least as $2^{72\ell}$ while the sampling
+size $s$ grows polynomially in $r_G\le C_r(L+1)^{p_r}$ and logarithmically in
+$D$ and $L$, the word-length power $c=\lceil\log_D s\rceil$ is bounded by a
+constant independent of $L$,\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.clog_softLDGenerateCount_s_le}
+    in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/LDTreeBasisEnvelopes}.}
+so $B_{\mathrm{op}}^c$ remains quasipolynomial without interleaved trimming
+within a single node.
+
+At fixed local dimension $q\ge 2$, energy bandwidth $\eta_{\mathrm{LD}}>0$,
+margin $0<\mu\le\eta_{\mathrm{LD}}$, polynomial low-density bound
+$\dim G(\eta_{\mathrm{LD}})\le C_r(L+1)^{p_r}$, and polynomial inverse
+precision $1/\delta\le C_\delta(L+1)^{p_\delta}$, a single constant $C>0$
+independent of $(L,\Phi,\delta,o)$ supplies, for every $L\ge 2$, a
+deterministic oracle-independent query program family whose output matrix
+product state bond and total declared query cost are unconditionally at most
+$\exp(C\,(\log(L+2))^3\,(\log(\log(L+2)+2))^5)$ for every valid oracle $o$ and
+every Haar sample $U$, while on a Borel event of probability strictly greater
+than $1-1/L$ the program returns $\dim G(\eta_{\mathrm{LD}}-\mu)$ (and, on the
+source-buffer schedule $w=\mu/(3\log L)$, $\dim G(x)$) pairwise orthonormal
+open matrix product Ritz states of energy at most
+$E_0+\eta_{\mathrm{LD}}-\mu+\delta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost},
+    \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost},
+    and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_honest_success_quasipoly_cost}
+    in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/LDTreeCost}.}
+
+\section{The restriction}
+
+Four aspects are declared or scoped rather than derived at the bit level.
+
+\begin{enumerate}
+\item \emph{Declared polynomial costs.} Each query is charged a declared
+    polynomial cost in its dimension and MPS/MPO bond budgets in exact
+    arithmetic. No Turing-machine or circuit implementation of the eight
+    subroutines is verified; the source makes the same high-level cost count.
+\item \emph{Valid oracles.} Correctness and bond certification hold for every
+    valid oracle: one that performs the deterministic linear-algebra primitives
+    exactly, returns any admissible fourth-order soft-truncated
+    \textsc{Generate} matrix product operator family respecting the certified
+    cardinality and open-MPO bond bounds, and returns any orthonormal basis of
+    the compressed Ritz subspace on the full chain. The honest oracle is valid.
+    The declared cost bound holds unconditionally for every oracle because the
+    program fixes all loop bounds and budgets deterministically from
+    $(L,q,r_G,\eta_{\mathrm{LD}},w,c_0,c_1,\delta)$.
+\item \emph{Sampling as input law.} As in the sampled route
+    of~\cite{Landau2015Polynomial}, the Haar random unitaries on the long
+    intervals of the merge tree are passed as a deterministic coordinate input
+    drawn from the product Haar probability measure rather than generated by a
+    pseudorandom bit-stream inside the query monad.
+\item \emph{Exact arithmetic and inherited tree scope.} Bit complexity and
+    floating-point rounding error are outside the model, as they are outside
+    the paper. The modified merge-tree conventions recorded in the low-energy
+    family scope and efficient low-density projector notes (full leaves of
+    length at most $4\ell$, one final collective trim per long node, one-sided
+    lower-estimate convention $e_j-10\le p_j\le e_j$, exact-margin state count
+    $\dim G(\eta_{\mathrm{LD}}-\mu)$ in place of the false-source full-window
+    count $\dim G(\eta_{\mathrm{LD}})$, and $q\ge 2$) are inherited.
+\end{enumerate}
+
+\section{Elimination plan}
+
+The declared polynomial query-cost model matches the level of abstraction of
+the source's running-time claim and mirrors the companion model
+for~\cite{Landau2015Polynomial}; it is not expected to be replaced by a bit-level
+numerical-analysis formalization. The remaining structural differences between
+the formalized merge tree and the printed description are tracked in the
+companion low-energy family scope note.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

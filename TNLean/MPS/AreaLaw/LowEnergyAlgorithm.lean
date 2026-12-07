@@ -18,6 +18,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.PhysicalDGCanonicalEnergyApproximation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.PhysicalDGSampleOnceOutput
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation
