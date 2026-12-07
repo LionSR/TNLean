@@ -3821,7 +3821,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     \uses{lem:periodic_word_expansion_invariances,lem:periodic_quartic_word_expansion,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_rect_rank_two_compression,lem:periodic_single_block_subspace_product_expansion}
     For~(1), if $W\subseteq V$ then $V$ would be a proper nonzero $S$-invariant subspace,
     contradicting irreducibility. Choosing a basis of $V$, a generator of $W$, and a
-    complementary vector produces the block form; irreducibility preserves under similarity
+    complementary vector produces the block form; irreducibility is preserved under similarity
     and forces $v(S')=\C^m$, $f\not\equiv 0$, and trivial common right and left kernels
     (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)), whence $a(S')+b(S')=\C^m$.
 
@@ -3845,8 +3845,9 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $S'^2$ directly; otherwise a shear sets $g\equiv 0$. If $b\equiv 0$, then $S'$ is
     $(m+1,1)$-compressed on $\{x : x_m=0\}\to\C e_m$, so
     Lemma~\ref{lem:periodic_single_block_subspace_product_expansion} directly yields an
-    invertible matrix in $S'^2$. If $b\not\equiv 0$, a further shear sets $d(V_j)=0$ on a
-    basis $\{V_j\}_{j=0}^{m-1}$ with $v(V_j)=e_j$, and the proof splits on whether there
+    invertible matrix in $S'^2$. If $b\not\equiv 0$, a further shear sets $d(V_j)=0$ on
+    elements $\{V_j\}_{j=0}^{m-1}\subseteq S'$ with $v(V_j)=e_j$; choosing $A_f\in S'$ with
+    $a(A_f)=0$ and $f(A_f)=1$ (using $(a,f)(S')=\C^{m+1}$), the proof splits on whether there
     exists $M_b\in S'\cap\ker f$ with $b(M_b)\neq 0$ (splitting further on whether
     $v(\ker f)\perp b(S')$ and whether $d\equiv 0$) versus $b(M)=f(M)b(A_f)$ on $S'$
     (splitting on $d(A_f)\neq 0$ versus $d(A_f)=0$), in every case producing an invertible
@@ -3860,7 +3861,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $c(M_f)=0$ for some $M_f\in S'$ with $f(M_f)=1$, forcing $b(S')=\C^m$. For step-three
     expansion, projecting $(M_1 M_2 M_3)_{\mathrm{TL}}=b(M_1)f(M_2)v(M_3)^T$ bounds $K$
     outside $K_{00}=K\cap\ker v\cap\ker b\cap\ker f$, while $\dim K_{00}\le 3$ is covered by
-    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(2) and non-annihilation. When
+    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(1)--(2). When
     $\dim S'\ge 5$, taking $Y_1=\sum_i A_i M_f B_i\in S'^3$ (with $b(A_i)=v(B_i)=e_i$) and a
     left elimination operator $L$ clearing the bottom rows of $Y_1$ reduces $S'^3$
     invertibility via Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1) to finding
@@ -3915,8 +3916,10 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3) already establishes word
     expansion, so assume $\dim S\ge 5$. Conjugating within $\C^3$ and shearing $e_3,e_4$
     yields $a_1\equiv a_2\equiv 0$, $(a_0,f)(S)=\C^2$, $(b_1,b_2)(S)=\C^2$, and $M_f\in S$
-    with $a_0(M_f)=c(M_f)=0$ and $f(M_f)=1$. Writing $q(M)=Me_3$ for column~$3$ and
-    $p(M)=Me_4=(b_0(M),b_1(M),b_2(M),d(M),g(M))^T$ for the full last column, step-three
+    with $a_0(M_f)=c(M_f)=0$ and $f(M_f)=1$. Writing $q(M)=Me_3$ for column~$3$,
+    $p(M)=Me_4=(b_0(M),b_1(M),b_2(M),d(M),g(M))^T$ for the full last column, and
+    $W_K=\spn_{\C}\{M_1 q(M_2):(M_1,M_2)\in(K\times S)\cup(S\times K)\}\subseteq\C^5$
+    (so $p(K)\subseteq W_K$ via $M q(M_f)=p(M)$), step-three
     expansion follows by projecting $W_3(S,K)$ onto the first three columns via
     $(M_1 M_2 M_3)_{\cdot,\{0,1,2\}}=(M_1 q(M_2))v(M_3)^T$ and bounding the residual kernel
     $K\cap\ker v\cap\ker p$ (on which only the three coordinates $(a_0,c,f)$ can be nonzero,
