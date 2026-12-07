@@ -115,7 +115,6 @@ private theorem mixedSectorProj_jointUnit {r : ℕ} {χ₀ χ₁ : Fin r → ℕ
   cases b <;> rcases x with _ | _ <;> rcases y with _ | _ <;>
     simp [show ∀ i : Fin (χ₀ u), i = ⟨0, hχ₀ ▸ Nat.zero_lt_one⟩ from fun _ ↦ Fin.ext (by omega),
       show ∀ i : Fin (χ₁ u), i = ⟨0, hχ₁ ▸ Nat.zero_lt_one⟩ from fun _ ↦ Fin.ext (by omega)]
-
 private theorem jointUnitSideBond_injective {m n : ℕ} (hm : m = 1) (hn : n = 1) :
     Function.Injective (jointUnitSideBond hm hn) := fun b₁ b₂ h ↦ by
   have h' := finSumFinEquiv.injective h; cases b₁ <;> cases b₂ <;> simp at h' ⊢
@@ -181,7 +180,8 @@ variable {r : ℕ} {χ₀ χ₁ : Fin r → ℕ} {N : Fin r → Fin r → Fin r 
   {WF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
   {VF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ c)) (Fin (χ₁ a * χ₁ b)) ℂ}
   {WF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
-private theorem biorthogonal_coproduct_sectorProj'
+/-- Mixed-endpoint biorthogonal coproduct maps `P_b` to `P_b ⊗ P_b` under complete fusion. -/
+theorem biorthogonal_coproduct_sectorProj
     (hComp₀ : ∀ a b, ∑ c, ∑ μ, WF₀ a b c μ * VF₀ a b c μ = 1)
     (hComp₁ : ∀ a b, ∑ c, ∑ μ, WF₁ a b c μ * VF₁ a b c μ = 1) (b : Bool) (a b' : Fin r) :
     biorthogonalSynthesis (D := fun c ↦ χ₀ c + χ₁ c)
@@ -250,7 +250,8 @@ private theorem biorthogonal_coproduct_sectorProj'
   · by_cases hx : x = x' <;> by_cases hy : y = y' <;>
       simpa [hx, hy, Matrix.sum_apply, Matrix.one_apply, finProdFinEquiv.injective.eq_iff] using
         congrFun (congrFun (hComp₁ a b') (finProdFinEquiv (x, y))) (finProdFinEquiv (x', y'))
-private theorem isometricFusion_of_biorthogonal'
+/-- Isometric endpoint fusion maps assemble into `analysis = synthesisᴴ`. -/
+theorem isometricFusion_of_biorthogonal
     (hIsoF₀ : ∀ a b c μ, VF₀ a b c μ = (WF₀ a b c μ)ᴴ)
     (hIsoF₁ : ∀ a b c μ, VF₁ a b c μ = (WF₁ a b c μ)ᴴ) (a b : Fin r) :
     biorthogonalAnalysis (D := fun c ↦ χ₀ c + χ₁ c)
@@ -265,8 +266,8 @@ private theorem isometricFusion_of_biorthogonal'
     rcases (mixedEndpointActedEquiv _ _ _ _).symm (finProdFinEquiv x) with ⟨_ | _, _ | _⟩ <;>
     simp [hIsoF₀, hIsoF₁, Matrix.conjTranspose_apply]
 end BiorthogonalCoproduct
-
-private theorem blockOp_unitaryGauge' {r d L : ℕ} {D : Fin r → ℕ} {dual : Fin r → Fin r}
+/-- Lift one-site unitary physical-adjoint bond gauge covariance to length-`L` blocked words. -/
+theorem blockOp_unitaryGauge {r d L : ℕ} {D : Fin r → ℕ} {dual : Fin r → Fin r}
     {M : ∀ a : Fin r, MPOTensor d (D a)}
     (U : ∀ a, Matrix (Fin (D a)) (Fin (D (dual a))) ℂ) (hU : ∀ a, (U a)ᴴ * U a = 1)
     (hAdj : ∀ a i k, physicalAdjointTensor (M a) (i, k) = U a * M (dual a) (i, k) * (U a)ᴴ)
@@ -287,7 +288,9 @@ private theorem blockOp_unitaryGauge' {r d L : ℕ} {D : Fin r → ℕ} {dual : 
     simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (((U c)ᴴ).map (starRingEnd ℂ)), hU', Matrix.one_mul]
 
-private structure JointWordCore {r s d₀ d₁ L : ℕ} {D₀ D₁ : Fin s → ℕ}
+/-- Abstract word-boundary core on `JointMixedPhysical` packaging unit-block matrix units,
+endpoint sector projectors, counit trace witness, and word-swapping boundary star. -/
+structure JointWordCore {r s d₀ d₁ L : ℕ} {D₀ D₁ : Fin s → ℕ}
     (Fus : CompleteZipperFusionFamily (Fin r) (Fin L → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)))
     (ε : Fus.BoundarySpace →ₗ[ℂ] ℂ)
     (hε_l : ∀ u v, (∑ w, ε (Fus.letter u w) • Fus.letter w v) = Fus.letter u v)
@@ -320,7 +323,8 @@ variable {Fus : CompleteZipperFusionFamily (Fin r)
   {hε_l : ∀ u v, (∑ w, ε (Fus.letter u w) • Fus.letter w v) = Fus.letter u v}
   {hε_r : ∀ u v, (∑ w, ε (Fus.letter w v) • Fus.letter u w) = Fus.letter u v}
   {σ : PreBialgebraBoundaryStar (Fus.WordBoundaryPreBialgebra ε hε_l hε_r)}
-private def jointWordIntegral (C : JointWordCore Fus ε hε_l hε_r σ) : PreBialgebraDual σ :=
+/-- Unit-block trace integral `Ω(X) = tr(X C.unit)` on `PreBialgebraDual σ`. -/
+def JointWordCore.integral (C : JointWordCore Fus ε hε_l hε_r σ) : PreBialgebraDual σ :=
   ⟨WithConv.toConv
     { toFun := fun X ↦ (toBoundarySpaceAlgEquiv X C.unit).trace
       map_add' := fun _ _ ↦ by simp [Matrix.trace_add]
@@ -431,7 +435,7 @@ private theorem jcore_cstar_positivity (C : JointWordCore Fus ε hε_l hε_r σ)
   exact PreBialgebraDual.ext <| LinearMap.congr_fun <| LinearMap.ext_on_range span_letter_eq_top
     fun ⟨u, v⟩ ↦ hlet u v
 private theorem jcore_antipode_unconditional (C : JointWordCore Fus ε hε_l hε_r σ) :
-    let T := dualMapOfEnd σ (Fus.wordBoundaryAntipodeLike σ); let Ω := jointWordIntegral C
+    let T := dualMapOfEnd σ (Fus.wordBoundaryAntipodeLike σ); let Ω := C.integral
     (∀ f, Coalgebra.comul (R := ℂ) (T f) =
       TensorProduct.comm ℂ _ _ (TensorProduct.map T T (Coalgebra.comul (R := ℂ) f))) ∧
     (∀ f, Coalgebra.counit (R := ℂ) (T f) = Coalgebra.counit (R := ℂ) f) ∧
@@ -693,35 +697,45 @@ private theorem jcore_thirdAntipode (C : JointWordCore Fus ε hε_l hε_r σ)
     · simp only [hu, and_false, ↓reduceIte, Matrix.zero_mul, Finset.sum_const_zero]
       rw [eq_zero_of_sum_conjTranspose_mul_eq_zero' (B := fun w ↦ Fus.tensor a (w, u))
         (by rw [hColL a u u]; simp [hu]) v, Matrix.conjTranspose_zero]) f
-
+/-- Assemble all 15 Böhm--Nill--Szlachányi C\*-weak-Hopf axioms on `JointWordCore`. -/
+theorem JointWordCore.isBNSWeakHopfData (C : JointWordCore Fus ε hε_l hε_r σ)
+    {dual : Fin r → Fin r} (U : ∀ c, Matrix (Fin (Fus.bondDim c)) (Fin (Fus.bondDim (dual c))) ℂ)
+    (hWordU : ∀ c u v, (U c).map (starRingEnd ℂ) *
+      (Fus.tensor (dual c) (u, v)).map (starRingEnd ℂ) * ((U c)ᴴ).map (starRingEnd ℂ) =
+      Fus.tensor c (v, u))
+    (hCop : ∀ b a b', Fus.coproduct (C.P b) a b' = C.P b a ⊗ₖ C.P b b')
+    (hCopStar : ∀ (X : Fus.BoundarySpace) a b,
+      Fus.coproduct (fun c ↦ (X c)ᴴ) a b = (Fus.coproduct X a b)ᴴ)
+    (hRow : IsJointWordRowIsometry C.hL C.P Fus.tensor)
+    (hCol : IsJointWordColIsometry C.hL C.P Fus.tensor) :
+    IsBNSWeakHopfData σ (dualMapOfEnd σ (Fus.wordBoundaryAntipodeLike σ)) C.integral :=
+  let hU := jcore_antipode_unconditional C; let hG := jcore_antipode_unitaryGauge C U hWordU
+  let hFS := jcore_first_second_antipode_iff C hCop
+  ⟨jcore_weakUnit_comul C, jcore_weakCounit_mul C hCop, jcore_comul_one_ne_tmul C,
+    jcore_cstar_positivity C, jcore_antipode_mul_of_coproductStar C hCopStar, hU.2.2.1, hU.1,
+    hU.2.1, hG.1, hG.2, hFS.1.2 hRow, hFS.2.2 hCol, jcore_thirdAntipode C hCol,
+    hU.2.2.2.2.2.1, hU.2.2.2.2.2.2⟩
 end JointWordCoreProofs
-
 /-! ### Böhm–Nill–Szlachányi weak-Hopf axioms for `JointMixedFusionData` -/
-
 namespace JointMixedFusionData
-variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
-variable (D : JointMixedFusionData r s d₀ d₁ D₀ D₁)
-
+variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} (D : JointMixedFusionData r s d₀ d₁ D₀ D₁)
 private theorem jointMPO_unit_blockOp {L : ℕ} (hL : 0 < L)
     (u v : Fin L → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
     (D.jointMPO D.unit).blockOp L (u, v) =
       if u = v ∧ IsJointChainCompatible d₀ d₁ D₀ D₁ u then Matrix.single
         (jointUnitSideBond D.hχ₀_unit D.hχ₁_unit
           (jointPhysLeftSide ((Fintype.equivFin _).symm (u ⟨0, hL⟩))))
-        (jointUnitSideBond D.hχ₀_unit D.hχ₁_unit
-          (jointPhysRightSide
-            ((Fintype.equivFin _).symm (u ⟨L - 1, Nat.sub_lt hL Nat.one_pos⟩)))) 1 else 0 := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
-  exact D.jointMPO_unit_blockOp_succ k u v
-
+        (jointUnitSideBond D.hχ₀_unit D.hχ₁_unit (jointPhysRightSide
+          ((Fintype.equivFin _).symm (u ⟨L - 1, Nat.sub_lt hL Nat.one_pos⟩)))) 1 else 0 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'; exact D.jointMPO_unit_blockOp_succ k u v
 private def wordCore : JointWordCore D.blockedFusionFamily
     (D.blockedFusionFamily.tracePairing D.counitWitness)
     D.counitWitness_word_left D.counitWitness_word_right D.boundaryStar :=
   { hL := D.spanLength_pos, unit := D.unit, sideBond := jointUnitSideBond D.hχ₀_unit D.hχ₁_unit
     hSideInj := jointUnitSideBond_injective D.hχ₀_unit D.hχ₁_unit, P := mixedSectorProj D.χ₀ D.χ₁
     hP_add := (mixedSectorProj_props' _ _).1, hP_mul := (mixedSectorProj_props' _ _).2.1
-    hP_star := (mixedSectorProj_props' _ _).2.2, hP_unit := mixedSectorProj_jointUnit D.hχ₀_unit
-      D.hχ₁_unit
+    hP_star := (mixedSectorProj_props' _ _).2.2
+    hP_unit := mixedSectorProj_jointUnit D.hχ₀_unit D.hχ₁_unit
     hε_eq := tracePairing_unit_allOnes' D.blockedFusionFamily D.unit D.counitWitness fun _ ↦ rfl
     hUnitLetter := D.jointMPO_unit_blockOp D.spanLength_pos
     hσ_word := boundaryStarOfWordGauge_wordLetter _ _ _ _ _ _ _ _ _ _ _ _ _ _ }
@@ -741,7 +755,7 @@ theorem weakCounit_mul_of_completeFusion
     (hComp₁ : ∀ a b, ∑ c, ∑ μ, D.WF₁ a b c μ * D.VF₁ a b c μ = 1) :
     IsWeakCounitMul D.boundaryStar :=
   jcore_weakCounit_mul D.wordCore fun b a b' ↦
-    biorthogonal_coproduct_sectorProj' hComp₀ hComp₁ b a b'
+    biorthogonal_coproduct_sectorProj hComp₀ hComp₁ b a b'
 /-- Both weak-counit multiplication laws when endpoint fusion dimensions match. -/
 theorem weakCounit_mul_of_fusionDim_eq
     (hCard₀ : ∀ a b, ∑ c, D.N a b c * D.χ₀ c = D.χ₀ a * D.χ₀ b)
@@ -770,7 +784,7 @@ theorem pullThrough_star_involutive
     let T := D.weakHopfRepresentation.pullThrough
     (∀ f, T (T f) = f) ∧ (∀ f, T (star f) = star (T f)) :=
   jcore_antipode_unitaryGauge D.wordCore (dual := D.dual) U
-    (fun c u v ↦ blockOp_unitaryGauge' U hUnit hAdjU D.spanLength_pos c u v)
+    (fun c u v ↦ blockOp_unitaryGauge U hUnit hAdjU D.spanLength_pos c u v)
 /-- Algebra anti-homomorphism of `T` whenever the boundary coproduct commutes with `ᴴ`. -/
 theorem pullThrough_mul_of_coproductStar
     (hCopStar : ∀ (X : D.blockedFusionFamily.BoundarySpace) a b,
@@ -786,7 +800,7 @@ private theorem coproductStar_of_isometricFusion
     (X : D.blockedFusionFamily.BoundarySpace) (a b : Fin r) :
     D.blockedFusionFamily.coproduct (fun c ↦ (X c)ᴴ) a b =
       (D.blockedFusionFamily.coproduct X a b)ᴴ := by
-  have hIso := isometricFusion_of_biorthogonal' hIsoF₀ hIsoF₁ a b
+  have hIso := isometricFusion_of_biorthogonal hIsoF₀ hIsoF₁ a b
   rw [CompleteZipperFusionFamily.coproduct_apply, CompleteZipperFusionFamily.coproduct_apply,
     show D.blockedFusionFamily.fusionAnalysis a b = (D.blockedFusionFamily.fusionSynthesis a b)ᴴ
       from hIso,
@@ -827,7 +841,7 @@ theorem first_second_antipode_iff_wordIsometry
       IsJointWordColIsometry D.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
         (fun a ↦ (D.jointMPO a).blockOp D.spanLength)) :=
   jcore_first_second_antipode_iff D.wordCore fun b a b' ↦
-    biorthogonal_coproduct_sectorProj' hComp₀ hComp₁ b a b'
+    biorthogonal_coproduct_sectorProj hComp₀ hComp₁ b a b'
 /-- Third Böhm--Nill--Szlachányi antipode axiom from blocked-word sector column-isometry alone. -/
 theorem thirdAntipode_of_isJointWordColIsometry
     (hCol : IsJointWordColIsometry D.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
@@ -877,14 +891,9 @@ theorem weakHopfAxioms
       (fun a ↦ (D.jointMPO a).blockOp D.spanLength)) :
     IsBNSWeakHopfData D.boundaryStar D.weakHopfRepresentation.pullThrough
       D.weakHopfRepresentation.integral :=
-  let hU := D.pullThrough_and_integral_unconditional
-  let hSM := D.pullThrough_star_involutive_and_mul U hUnit hAdjU hIsoF₀ hIsoF₁
-  let hFS := D.first_second_antipode_iff_wordIsometry hComp₀ hComp₁
-  ⟨D.weakUnit_comul, D.weakCounit_mul_of_completeFusion hComp₀ hComp₁, D.comul_one_ne_tmul,
-    D.cstar_positivity, hSM.2.2, hU.2.2.1, hU.1, hU.2.1, hSM.1, hSM.2.1, hFS.1.2 hRow,
-    hFS.2.2 hCol, D.thirdAntipode_of_isJointWordColIsometry hCol, hU.2.2.2.2.2.1,
-    hU.2.2.2.2.2.2⟩
-
+  D.wordCore.isBNSWeakHopfData (dual := D.dual) U
+    (fun c u v ↦ blockOp_unitaryGauge U hUnit hAdjU D.spanLength_pos c u v)
+    (fun b a b' ↦ biorthogonal_coproduct_sectorProj hComp₀ hComp₁ b a b')
+    (D.coproductStar_of_isometricFusion hIsoF₀ hIsoF₁) hRow hCol
 end JointMixedFusionData
-
 end MPSTensor.MPOSymmetry

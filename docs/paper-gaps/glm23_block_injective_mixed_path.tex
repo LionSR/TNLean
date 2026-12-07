@@ -437,10 +437,36 @@ $x$). On non-invertible unequal-dimension module categories such as
 $\mathrm{Rep}(S_3)$ on its regular module ($s=3$, where
 $\sum_x M(\sigma,x,0)=1\neq 2=\chi(\sigma)$), this refutes the
 B\"ohm--Nill--Szlach\'anyi weak-Hopf axioms for the unweighted
-conjugate-transpose antipode $S(X)=\sigma(X)^\dagger$.\footnote{Formalized in
+conjugate-transpose antipode $S(X)=\sigma(X)^\dagger$; in fact, gauge
+invariance of the cross-sector trace already imposes the unconditional
+identity $M_{a,y,x}D^0_x D^1_x=M_{\bar a,x,y}D^0_y D^1_y$ on any unweighted
+realization, and the antipode of any weak bialgebra is unique
+(B\"ohm--Nill--Szlach\'anyi Proposition~2.10). Introducing positive block
+weights $w:\{0,\dots,s-1\}\to(0,\infty)$ (taking $w_p=1$ on $00$/$11$ letters
+and $w_p=w_x$ on $01$/$10$ letters of block $x$) and rescaling the common
+operator to $T_{w,a}^{(p,q)}=\sqrt{w_q/w_p}\,T_a^{(p,q)}$ preserves the exact
+same boundary pre-bialgebra $(B,m_B,1_B,\Delta_B,\varepsilon_B)$, exact
+fusion biorthogonality, normality, block separation, and finite-length
+spanning, while inducing the weighted involution
+$\sigma_w(T^{(p,q)})=(w_p/w_q)\,T^{(q,p)}$ and antipode
+$S_w(T^{(p,q)})=(w_p/w_q)\,(T^{(q,p)})^\dagger$. Under weighted unitary
+Frobenius reciprocity (unitary endpoint operators, complete isometric endpoint
+fusion and action decompositions, and weighted reciprocity intertwiners with
+$M_{1,a,y,x}=c_a M_{0,a,y,x}$, $|c_a|=1$), the weighted Perron--Frobenius
+identities $\sum_x M_{a,x,y}w_x=\chi_0(a)w_y$ and
+$\sum_y M_{a,x,y}w_y=\chi_1(a)w_x$ hold, one-site sector row- and
+column-isometry follow identically, and all fifteen
+B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms are discharged
+unconditionally. Instantiating this construction on the regular module of
+$\mathrm{Rep}(S_3)$ ($r=s=3$, $d=(1,2,1)$, $|S_3|=6$, $w=(1,2,1)$) realizes
+all fifteen axioms on a non-invertible unequal-dimension module category
+where no unweighted \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData} exists
+at all.\footnote{Formalized in
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfAxioms}
     (\leanid{MPSTensor.MPOSymmetry.IsJointWordRowIsometry},
     \leanid{MPSTensor.MPOSymmetry.IsJointWordColIsometry},
+    \leanid{MPSTensor.MPOSymmetry.JointWordCore},
+    \leanid{MPSTensor.MPOSymmetry.JointWordCore.isBNSWeakHopfData},
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakUnit_comul},
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.comul_one_ne_tmul},
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.cstar_positivity},
@@ -466,13 +492,33 @@ conjugate-transpose antipode $S(X)=\sigma(X)^\dagger$.\footnote{Formalized in
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.exists_unitaryBondGauge_of_bondDim_one},
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.oneSiteIsometry_of_bondDim_one},
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one}),
-    and
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfObstruction}
     (\leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordRowIsometry},
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_mul_D₁_eq_of_isJointWordColIsometry},
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordColIsometry},
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim}).}
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.mul_D₀_D₁_eq_of_dualGauge},
+    \leanid{MPOTensor.PreBialgebraDual.antipode_unique}),
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeighted}
+    (\leanid{MPSTensor.MPOSymmetry.weightedJointMixedMPO},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.boundaryStar_unweightedLetter},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.boundaryAntipode_unweightedLetter},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation}),
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedAxioms}
+    (\leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity},
+    \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.sum_M_mul_weight_left},
+    \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.sum_M_mul_weight_right},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.oneSiteIsometry_of_weightedFrobeniusReciprocity},
+    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity}),
+    and
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRepS3}
+    (\leanid{MPSTensor.MPOSymmetry.repS3RegularFusionBase},
+    \leanid{MPSTensor.MPOSymmetry.repS3RegularWeightedData},
+    \leanid{MPSTensor.MPOSymmetry.repS3Regular_isBNSWeakHopfData},
+    \leanid{MPSTensor.MPOSymmetry.not_exists_jointMixedFusionData_repS3Regular}).}
 
 The one-site injectivity of the operators $T_a$ on the enlarged space is
 false already for one block, by the counterexample of
@@ -513,10 +559,15 @@ commutation obstruction without adjoint closure
           realization directly on $\mathcal H_{\mathrm{joint}}$, multi-block
           B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms with inductive
           one-site reduction, unconditional bond-dimension-one permutation
-          realization, and sharp multiplicity-sum trace obstruction against
-          the unweighted antipode $S(X)=\sigma(X)^\dagger$, nonunital
-          enlarged-space weak-Hopf realization along arbitrary physical
-          isometries (including zero-padded spectator spaces and
+          realization, sharp multiplicity-sum and unconditional cross-sector
+          trace obstructions against the unweighted antipode
+          $S(X)=\sigma(X)^\dagger$ (plus antipode uniqueness), weighted
+          B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf antipode realization from
+          weighted unitary Frobenius reciprocity together with the concrete
+          $\mathrm{Rep}(S_3)$ regular-module realization and sharp
+          non-existence of any unweighted realization on the same base,
+          nonunital enlarged-space weak-Hopf realization along arbitrary
+          physical isometries (including zero-padded spectator spaces and
           polar-to-original ambient spaces recovering $h(\gamma)$ verbatim,
           together with the general unital obstruction), and exact
           closed-interval completed parent recovery with total and per-label
@@ -530,15 +581,18 @@ commutation obstruction without adjoint closure
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfOneSite},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfInvertible},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfObstruction},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeighted},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedAxioms},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRepS3},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf},
           and
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf}.
           Relaxing the non-scalar physical Gram, non-proportional multiplicity
-          Gram, normality, and separation premises, constructing a weighted
-          antipode for non-invertible unequal-dimension module categories
-          beyond the unweighted $S(X)=\sigma(X)^\dagger$ trace obstruction,
-          and treating non-unitary symmetries without adjoint closure
-          (\path{glm23_mixed_path_parent_commutation.tex}), remain open.
+          Gram, normality, and separation premises, deriving positive block
+          weights and weighted Frobenius reciprocity automatically from raw
+          $L$-matrix data, and treating non-unitary symmetries without adjoint
+          closure (\path{glm23_mixed_path_parent_commutation.tex}), remain
+          open.
     \item \emph{Resolved (arbitrary alphabets, polar compression, ground
               space, and closed-interval gap):} joint polar compression for
           arbitrary alphabets under simultaneous one-site spanning, exact block
