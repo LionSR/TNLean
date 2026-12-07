@@ -843,11 +843,15 @@ and \doclink{TNLean/MPS/FundamentalTheorem/Refinement/QuarticRootRank}.}
         \end{itemize}
 \end{enumerate}
 
-The remaining open frontier for singular nonunital root selection therefore
-consists strictly of irreducible channel roots at bond dimension $D\ge 5$
-outside the $(d-1,1)$-compressed class, and multi-block
-reducible targets whose channel roots contain an irreducible block of dimension
-at least five.
+At this stage of the bond-dimension analysis, the open frontier for singular
+nonunital root selection narrows to irreducible channel roots at bond dimension
+$D\ge 5$ outside the $(D-1,1)$-compressed class and multi-block reducible
+targets whose channel roots contain an irreducible block of dimension at least
+five; Section~\ref{sec:dccsp17_low_rank_qutrit_resolution} further removes all
+bond-dimension restrictions for targets of transfer-map Choi rank at most three
+(covering every qubit and qutrit physical dimension $d\le 3$), faithful channel
+roots of Choi rank at most four, irreducible matrix-rank-$\le 2$ operator-span
+classes, and full left-right skew-symmetric blocks of dimension $m\ge 3$.
 
 \section{First-order variations at singular targets}
 
@@ -1179,6 +1183,131 @@ a direction from an arbitrary divisible singular nonunital channel---or
 deciding whether bounded-root selection holds unconditionally under
 irreducible form~II---remains open.
 
+\section{Arbitrary-bond-dimension low-rank resolution and unconditional qubit/qutrit equivalence}
+\label{sec:dccsp17_low_rank_qutrit_resolution}
+
+Dimension-independent word-expansion bounds remove all bond-dimension
+restrictions for low-rank faithful channel roots, irreducible matrix-rank-$\le 2$
+operator-span classes, full left-right skew-symmetric subspaces, and all qubit
+($d\le 2$) and qutrit ($d\le 3$) target tensors across arbitrary bond dimension
+$D\in\mathbb N$:\footnote{Formalized across
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/RectRankTwoCompression},
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/LowDimWordExpansion},
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/QuarticRootRank}, and
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/LowRankRootRank}.}
+
+\begin{enumerate}
+  \item \emph{Rectangular matrix-rank-$\le 2$ $(n-1,1)$-compression and
+    arbitrary-dimension matrix-rank-$\le 2$ word expansion.} Every linear
+    subspace of complex linear maps between finite-dimensional vector spaces
+    $U$ and $W$ whose elements all have rank at most $1$ either maps into a common
+    one-dimensional line or annihilates a subspace of dimension
+    $\max(\dim U - 1, 0)$ (taking $\{0\}$ when $\dim U = 0$); the same dichotomy
+    holds for rectangular matrix subspaces in $M_{p\times q}(\mathbb C)$.\footnote{Formal
+    declarations: \leanid{Matrix.rank_le_one_dichotomy_linearMap} and
+    \leanid{Matrix.rank_le_one_dichotomy_rect} in
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/RectRankTwoCompression}.}
+    Combining left-right diagonal normalization of rank-$r$ rectangular matrices
+    with the vanishing of all $3\times 3$ minors of rank-$\le 2$ matrices proves
+    that every linear subspace $S\subseteq M_{m\times n}(\mathbb C)$ with
+    $m\ge 3$ and $n\ge 4$ having trivial common right and left kernels whose
+    elements all have rank at most $2$ is $(n-1,1)$-compressed.\footnote{Formal
+    declarations: \leanid{Matrix.exists_units_mul_eq_diag_rect},
+    \leanid{Matrix.exists_units_mul_eq_diag11_rect},
+    \leanid{Matrix.submatrix_three_det_eq_zero_of_rank_le_two_rect}, and
+    \leanid{Matrix.rank_le_two_compressed_pred_one_rect} in
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/RectRankTwoCompression}.}
+    Specializing to square matrices $m=n\ge 4$ yields $(m-1,1)$-compression of
+    every kernel-free rank-$\le 2$ subspace of $M_m(\mathbb C)$, and hence
+    establishes word expansion for every irreducible subspace
+    $S\subseteq M_m(\mathbb C)$ ($m\in\mathbb N$) whose elements all have matrix
+    rank at most $2$.\footnote{Formal declarations:
+    \leanid{Matrix.allSingular_rank_le_two_compressed_pred_one} and
+    \leanid{Matrix.hasWordExpansion_of_irreducible_rank_le_two} in
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/RectRankTwoCompression}.}
+  \item \emph{Universal low-dimensional word expansion and arbitrary-dimension
+    full left-right skew-symmetric expansion.} In any unital associative
+    $\mathbb C$-algebra, linearized word expansion obeys the recursion
+    $W_{p+1}(S,K)=S\,W_p(S,K)+W_p(S,K)\,S$ for all $p>0$, and irreducibility of
+    $S\subseteq M_m(\mathbb C)$ ($m\ge 2$) implies that no nonzero matrix is
+    annihilated on the left or right by $S^n$ for any $n\in\mathbb N$.\footnote{Formal
+    declarations: \leanid{Matrix.wordExpand_succ},
+    \leanid{Matrix.pow_mul_ne_zero_of_irreducible}, and
+    \leanid{Matrix.mul_pow_ne_zero_of_irreducible} in
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/LowDimWordExpansion}.}
+    Consequently, for every irreducible subspace $S\subseteq M_m(\mathbb C)$
+    ($m\ge 2$), every subspace $K\subseteq M_m(\mathbb C)$, and every $p>0$,
+    $\dim K\ge 2$ implies $\dim W_p(S,K)\ge 2$ and $\dim K\ge 3$ implies
+    $\dim W_p(S,K)\ge 3$.\footnote{Formal declarations:
+    \leanid{Matrix.two_le_finrank_mul_add_mul_of_irreducible},
+    \leanid{Matrix.two_le_finrank_wordExpand_of_irreducible},
+    \leanid{Matrix.three_le_finrank_mul_add_mul_of_irreducible}, and
+    \leanid{Matrix.three_le_finrank_wordExpand_of_irreducible} in
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/LowDimWordExpansion}.}
+    For every irreducible subspace $S\subseteq M_m(\mathbb C)$ ($m\in\mathbb N$)
+    with $\dim S\ge 4$, applying rectangular rank-$\le 2$ compression at
+    $m_{\mathrm{rect}}=3$ and $n_{\mathrm{rect}}\ge 4$ to left multiplication
+    from $S^q$ to $S^{q+1}$ at a minimal counterexample $q+1\ge 2$ proves that
+    $\dim S^p\ge 4$ for every $p>0$; therefore every irreducible subspace
+    $S\subseteq M_m(\mathbb C)$ with $\dim S\le 4$ is word-expanding in
+    arbitrary matrix size $m\in\mathbb N$.\footnote{Formal declarations:
+    \leanid{Matrix.four_le_finrank_pow_of_irreducible} and
+    \leanid{Matrix.hasWordExpansion_of_irreducible_finrank_le_four} in
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/LowDimWordExpansion}.}
+    Independently, for invertible $P,Q\in M_m(\mathbb C)$: when $m\ge 3$, every
+    full left-right skew-symmetric subspace
+    $S=P^{-1}\mathrm{Skew}_m(\mathbb C)Q^{-1}$ satisfies $S^2=M_m(\mathbb C)$
+    and is word-expanding; and for every $m\in\mathbb N$, any subspace
+    $S\subseteq P^{-1}\mathrm{Skew}_m(\mathbb C)Q^{-1}$ containing a matrix $A$
+    of rank $m-1$ satisfies $\dim K\le\dim(SK)$ for every $K\subseteq S$ via
+    left-multiplication injectivity of $A$ on $K$.\footnote{Formal declarations:
+    \leanid{Matrix.mul_self_eq_top_of_equiv_skew},
+    \leanid{Matrix.finrank_le_mul_of_le_equiv_skew_of_rank_pred}, and
+    \leanid{Matrix.hasWordExpansion_of_equiv_skew} in
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/LowDimWordExpansion}.}
+  \item \emph{Arbitrary-bond-dimension low-rank Choi bounds and unconditional
+    qubit/qutrit Theorem~4.1 equivalence.} Whenever a finite Kraus family $K$ on
+    $M_D(\mathbb C)$ decomposes orthogonally via isometries into blocks whose
+    operator spans are word-expanding, lifting blockwise word expansion yields
+    $\operatorname{rank}C_{\mathcal E_K}\le\operatorname{rank}C_{\mathcal E_K^p}$
+    for all $p>0$ across arbitrary bond dimension $D\in\mathbb N$.\footnote{Formal
+    declaration: \leanid{Channel.choiRank_le_pow_of_blockDecomp_hasWordExpansion}
+    in \doclink{TNLean/MPS/FundamentalTheorem/Refinement/QuarticRootRank}.}
+    Combining faithful complete reducibility with the dimension-$\le 4$
+    word-expansion and dimension-$4$ power bounds yields
+    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$
+    in arbitrary bond dimension $D\in\mathbb N$ whenever $\mathcal F$ or
+    $\mathcal F^p$ fixes a positive definite matrix and either
+    $\operatorname{rank}C_{\mathcal F}\le 4$ or
+    $\operatorname{rank}C_{\mathcal F^p}\le 3$; independently, every irreducible
+    finite Kraus family $K$ on $M_D(\mathbb C)$ whose linear operator span
+    consists of matrices of rank at most $2$ satisfies
+    $\operatorname{rank}C_{\mathcal E_K}\le\operatorname{rank}C_{\mathcal E_K^p}$
+    for all $p>0$.\footnote{Formal declarations:
+    \leanid{Channel.choiRank_le_pow_of_faithful_pow_choiRank_le_four},
+    \leanid{Channel.choiRank_le_pow_of_faithful_choiRank_le_four},
+    \leanid{Channel.choiRank_le_pow_of_faithful_pow_target_choiRank_le_three},
+    \leanid{Channel.choiRank_le_pow_of_faithful_target_choiRank_le_three}, and
+    \leanid{Channel.choiRank_le_pow_of_irreducible_wordSpan_rank_le_two} in
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/LowRankRootRank}.}
+    Since every matrix product tensor of physical dimension $d\le 3$ has
+    transfer-map Choi rank at most $3$, channel $p$-divisibility implies
+    $p$-refinability for every faithful tensor of transfer-map Choi rank at most
+    $3$ (in particular every faithful qubit or qutrit tensor), establishing
+    Theorem~4.1 unconditionally for all single- and multi-block unit-weight
+    periodic and irreducible-form-II qubit ($d\le 2$) and qutrit ($d\le 3$)
+    matrix product states across every bond dimension $D\in\mathbb N$.\footnote{Formal
+    declarations:
+    \leanid{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_faithful_of_choiRank_le_three},
+    \leanid{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_faithful_of_physDim_le_three},
+    \leanid{MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_physDim_le_three},
+    \leanid{MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_of_physDim_le_three},
+    \leanid{MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_physDim_le_three},
+    and
+    \leanid{MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_isIrreducibleFormIIBlock_of_physDim_le_three}
+    in \doclink{TNLean/MPS/FundamentalTheorem/Refinement/LowRankRootRank}.}
+\end{enumerate}
+
 \section{Conclusion}
 
 The formal reverse theorem has an additional hypothesis relative to
@@ -1191,33 +1320,47 @@ absent from the source definition of $p$-divisibility and is not proved in the
 cited converse paragraph.
 
 Formalized unconditional or structural subcases now cover: invertible target
-channels in arbitrary dimension; all qubit targets ($D=2$), including
-singular and reducible ones; all faithful qutrit targets ($D=3$) and all
-faithful and irreducible quartic targets ($D=4$), including singular nonunital
-and multi-block ones, with full unconditional Theorem~4.1 equivalence for all
-single- and multi-block unit-weight periodic and irreducible-form-II tensors of
-bond dimension $D\in\{3,4\}$; all reducible faithful $D=5$ channel roots and,
-more generally, all faithful channel roots in arbitrary bond dimension $D$
-whose orthogonal block decomposition has every block of dimension at most four
-(with arbitrarily many blocks of dimensions three and four, together with word
-expansion for all irreducible $(d-1,1)$-compressed blocks at
-$d\ge 3$); irreducible unital targets (including singular ones in arbitrary
-dimension) and any target with a supplied unital channel root; commuting
-projected Markovian semigroups $e^{t\mathcal L}\circ\mathcal P$ (including
-singular nonunital and reducible targets in arbitrary dimension); supplied
-roots with an invertible element in the length-$(p-1)$ word span; and supplied
-channel roots of excess Choi rank at most one admitting a supported
-annihilating or anticommuting Choi-face direction ($p\ge2$). In the general
-singular nonunital case, it remains open whether a channel root can always be
-chosen with Kraus rank at most $d$ for irreducible channel roots at bond
-dimension $D\ge 5$ outside the $(d-1,1)$-compressed class, and
-for multi-block reducible irreducible-form-II targets whose channel roots
-contain an irreducible block of dimension at least five. Outside the proved
-subcases, the formal development therefore proves the reverse implication from
-a selected bounded-rank root, and under the inverse canonicalization hypothesis
+channels in arbitrary dimension; all faithful targets of transfer-map Choi rank
+at most three---and in particular all single- and multi-block unit-weight
+periodic and irreducible-form-II qubit ($d\le 2$) and qutrit ($d\le 3$) matrix
+product states across arbitrary bond dimension $D\in\mathbb N$; all faithful
+channels of Choi rank at most four and all irreducible Kraus families whose
+operator spans consist of matrices of rank at most two across arbitrary bond
+dimension $D\in\mathbb N$; all qubit bond-dimension targets ($D=2$), including
+singular and reducible ones; all faithful qutrit bond-dimension targets ($D=3$)
+and all faithful and irreducible quartic targets ($D=4$), including singular
+nonunital and multi-block ones, with full unconditional Theorem~4.1 equivalence
+for all single- and multi-block unit-weight periodic and irreducible-form-II
+tensors of bond dimension $D\in\{3,4\}$; all reducible faithful $D=5$ channel
+roots and all faithful channel roots in arbitrary bond dimension $D$ whose
+orthogonal block decomposition has every block of dimension at most four (with
+arbitrarily many blocks of dimensions three and four, together with
+arbitrary-dimension word expansion for all irreducible $(m-1,1)$-compressed
+blocks ($m\ge 3$), matrix-rank-$\le 2$ operator-span blocks, dimension-$\le 4$
+blocks, and full left-right skew-symmetric blocks
+$S=P^{-1}\mathrm{Skew}_m(\mathbb C)Q^{-1}$ at $m\ge 3$); irreducible unital
+targets (including singular ones in arbitrary dimension) and any target with a
+supplied unital channel root; commuting projected Markovian semigroups
+$e^{t\mathcal L}\circ\mathcal P$ (including singular nonunital and reducible
+targets in arbitrary dimension); supplied roots with an invertible element in
+the length-$(p-1)$ word span; and supplied channel roots of excess Choi rank at
+most one admitting a supported annihilating or anticommuting Choi-face
+direction ($p\ge2$). In the general singular nonunital case, it remains open
+whether a channel root can always be chosen with Kraus rank at most $d$ for
+targets of physical dimension $d\ge 4$ (and transfer-map Choi rank at least
+four) admitting irreducible channel roots of bond dimension $D\ge 5$ outside
+the $(D-1,1)$-compressed, matrix-rank-$\le 2$ operator-span, dimension-$\le 4$,
+and full left-right skew-symmetric ($S=P^{-1}\mathrm{Skew}_D(\mathbb C)Q^{-1}$)
+classes, or multi-block reducible irreducible-form-II targets whose channel
+roots contain such an irreducible block of dimension $m\ge 5$ outside the
+$(m-1,1)$-compressed, matrix-rank-$\le 2$ operator-span, dimension-$\le 4$, and
+full left-right skew-symmetric classes. Outside the
+proved subcases, the formal development therefore proves the reverse
+implication from a selected bounded-rank root, and under the inverse
+canonicalization hypothesis
 (\ref{eq:dccsp17_root_kraus_rank_thm41_inverse_canonicalization}). Until a
-paper-level argument resolves the remaining irreducible ($D\ge 5$) and
-higher-block reducible cases, the general reverse implication must remain
+paper-level argument resolves the remaining irreducible ($D\ge 5$, $d\ge 4$)
+and higher-block reducible cases, the general reverse implication must remain
 conditional on this additional mathematical input.
 
 \bibliographystyle{alpha}

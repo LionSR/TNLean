@@ -162,13 +162,10 @@ theorem choiRank_le_pow_of_irreducible_fin_four {F : Module.End ℂ (Matrix (Fin
   have hMap : Kraus.mapLM K = F := LinearMap.ext fun X => (hK X).symm
   have hAct := Kraus.isIrreducibleAction_of_isIrreducibleFamily K
     (Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM K (hMap.symm ▸ hIrr))
-  have hWordPow : ∀ n, Kraus.wordSpan K n = (Kraus.wordSpan K 1) ^ n := Nat.rec
-    (by rw [Submodule.pow_zero, Kraus.wordSpan_zero, Submodule.one_eq_span])
-    (fun _ ih => by rw [Kraus.wordSpan_succ, Submodule.pow_succ, ih])
   calc choiRank F = choiRank (Kraus.mapLM K) := congrArg choiRank hMap.symm
     _ = finrank ℂ (Kraus.wordSpan K 1) := choiRank_mapLM_eq_finrank_wordSpan_one K
     _ ≤ finrank ℂ (Kraus.wordSpan K p) := by
-        rw [hWordPow p]
+        rw [Kraus.wordSpan_eq_pow_one K p]
         exact Matrix.finrank_le_pow_of_irreducible_fin_four (Kraus.wordSpan K 1) (fun W hW =>
           hAct W fun i v hv => hW (K i)
             (by rw [Kraus.wordSpan_one]; exact Submodule.subset_span ⟨i, rfl⟩) v hv) hp
@@ -193,16 +190,16 @@ theorem choiRank_le_pow_of_irreducible_pow_fin_four {F : Module.End ℂ (Matrix 
       (MPSTensor.isIrreducibleFamily_of_block K p
         (Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _ (hPow.symm ▸ hIrrPow)))) hp
 
-/-- **Unrestricted multi-four-block channel Choi-rank lift.**
-For any Kraus family `K` decomposing orthogonally into irreducible blocks of dimensions `≤ 4`
-across arbitrary bond dimension `D`, `choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p)`
-for all `p > 0`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem choiRank_le_pow_of_irreducible_blockDecomp_le_four
+/-- **Unified arbitrary-`D` multi-block word-expansion lift.**
+For any Kraus family `K` decomposing orthogonally into blocks whose Kraus spans each satisfy
+`Matrix.HasWordExpansion`, `choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p)` holds for
+every `p > 0` across arbitrary bond dimension `D`. Source context: arXiv:1708.00029, Theorem 4.1,
+lines 812--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem choiRank_le_pow_of_blockDecomp_hasWordExpansion
     {ι : Type*} [Fintype ι] {D r : ℕ} {dim : Fin r → ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (blocks : (k : Fin r) → MPTensor ι (Fin (dim k)))
     (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
-    (hle4 : ∀ k, dim k ≤ 4) (hirr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
+    (hWE : ∀ k, Matrix.HasWordExpansion (Kraus.wordSpan (blocks k) 1))
     (hiso : ∀ k, (V k)ᴴ * V k = 1) (hsum : ∑ k, V k * (V k)ᴴ = 1)
     (horth : ∀ k l, k ≠ l → (V k)ᴴ * V l = 0)
     (hint : ∀ k i, K i * V k = V k * blocks k i) {p : ℕ} (hp : 0 < p) :
@@ -235,21 +232,38 @@ theorem choiRank_le_pow_of_irreducible_blockDecomp_le_four
     change ∑ k : Fin r, V k * blocks k i * (V k)ᴴ = K i
     rw [Finset.sum_congr rfl fun k _ => by rw [← hint k i, Matrix.mul_assoc],
       ← Matrix.mul_sum, hsum, mul_one]
-  have hWordPow : ∀ n, Kraus.wordSpan K n = (Kraus.wordSpan K 1) ^ n := Nat.rec
-    (by rw [Submodule.pow_zero, Kraus.wordSpan_zero, Submodule.one_eq_span])
-    (fun _ ih => by rw [Kraus.wordSpan_succ, Submodule.pow_succ, ih])
   have hProj (k) : S.map (Pi.evalAlgHom ℂ _ k).toLinearMap = Kraus.wordSpan (blocks k) 1 := by
     rw [Kraus.wordSpan_one, Submodule.map_span, ← Set.range_comp]; rfl
-  have hFin := Matrix.finrank_le_pow_pi_of_irreducible_le_four hle4 S (fun k W hW =>
-    Kraus.isIrreducibleAction_of_isIrreducibleFamily (blocks k) (hirr k) W fun i v hv =>
-      hW (blocks k i) (by rw [hProj k, Kraus.wordSpan_one]
-                          exact Submodule.subset_span ⟨i, rfl⟩) v hv) hp
+  have hFin : finrank ℂ S ≤ finrank ℂ
+      (S ^ p : Submodule ℂ (∀ k : Fin r, Matrix (Fin (dim k)) (Fin (dim k)) ℂ)) := by
+    rw [← Matrix.wordExpand_self_eq_pow S hp]
+    exact Matrix.finrank_le_wordExpand_pi S (fun k => by rw [hProj k]; exact hWE k) hp le_rfl
   rw [choiRank_mapLM_eq_finrank_wordSpan_one, ← Kraus.transferMap_block K p,
-    choiRank_mapLM_eq_finrank_wordSpan_one, Kraus.wordSpan_block_one, hWordPow p, ← hMapOne,
-    ← Submodule.map_pow S emb p,
+    choiRank_mapLM_eq_finrank_wordSpan_one, Kraus.wordSpan_block_one, Kraus.wordSpan_eq_pow_one K p,
+    ← hMapOne, ← Submodule.map_pow S emb p,
     (Submodule.equivMapOfInjective emb.toLinearMap hembInj S).symm.finrank_eq,
     (Submodule.equivMapOfInjective emb.toLinearMap hembInj (S ^ p)).symm.finrank_eq]
   exact hFin
+
+/-- **Unrestricted multi-four-block channel Choi-rank lift.**
+For any Kraus family `K` decomposing orthogonally into irreducible blocks of dimensions `≤ 4`
+across arbitrary bond dimension `D`, `choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p)`
+for all `p > 0`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem choiRank_le_pow_of_irreducible_blockDecomp_le_four
+    {ι : Type*} [Fintype ι] {D r : ℕ} {dim : Fin r → ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (blocks : (k : Fin r) → MPTensor ι (Fin (dim k)))
+    (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
+    (hle4 : ∀ k, dim k ≤ 4) (hirr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
+    (hiso : ∀ k, (V k)ᴴ * V k = 1) (hsum : ∑ k, V k * (V k)ᴴ = 1)
+    (horth : ∀ k l, k ≠ l → (V k)ᴴ * V l = 0)
+    (hint : ∀ k i, K i * V k = V k * blocks k i) {p : ℕ} (hp : 0 < p) :
+    choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p) :=
+  choiRank_le_pow_of_blockDecomp_hasWordExpansion K blocks V (fun k =>
+    Matrix.hasWordExpansion_of_irreducible_le_four (hle4 k) _ fun W hW =>
+      Kraus.isIrreducibleAction_of_isIrreducibleFamily (blocks k) (hirr k) W fun i v hv =>
+        hW (blocks k i) (by rw [Kraus.wordSpan_one]; exact Submodule.subset_span ⟨i, rfl⟩) v hv)
+    hiso hsum horth hint hp
 
 /-- **Faithful-power channel root-rank inequality for block dimensions `≤ 4` (arbitrary `D`).**
 Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
