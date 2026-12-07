@@ -11,11 +11,11 @@
 
 \title{Normal PEPS Fundamental Theorem: Section 3 Route}
 \author{}
-\date{2026-05-06}
+\date{2026-12-07}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source argument}
 
@@ -347,7 +347,12 @@ periodic Theorem~\path{3}.
     and
     \leanid{TNLean.PEPS.exists_rectangularInjectivity_not_boundaryBlockingData}.}
 
-Verdict: this note records an open gap with a scope restriction. The earlier
+Verdict: this scope restriction is resolved. All Section~3 and
+overlapping-window (\path{normal_alt}) results of
+Ref.~\cite{Molnar2018NormalPEPS} are now formalized under the standing nonzero
+virtual-space convention and, on arbitrary graphs, the connectivity hypothesis
+proved necessary in
+\path{docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex}. The earlier
 vocabulary gap for contiguous rectangular blocks is closed. The earlier
 coordinate rectangular-injectivity structure is also present, and the
 indexed finite-region geometry of Lemma \path{injective_union} is formalized
@@ -385,9 +390,13 @@ abstract obstruction are tracked by \ghissue{7531}.
 \section{Remaining mathematical obligations}
 
 The normal PEPS theorem cannot be obtained by citing the injective theorem
-alone. The lists below are the authoritative record for the square-lattice
-normal blocking route. Lean docstrings and blueprint entries should point here
-rather than repeat this status in full.
+alone. The lists below record the obligation breakdown for the square-lattice
+normal blocking route; every obligation listed below for Section~3 and Section
+\path{normal_alt} of Ref.~\cite{Molnar2018NormalPEPS} has since been discharged
+in the later closure sections of this note and in
+\path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex}. Lean docstrings and
+blueprint entries should point here rather than repeat this derivation record
+in full.
 
 The following part of the formalization is already present.
 \begin{itemize}
@@ -2149,15 +2158,17 @@ layer to named proof nodes.\footnote{Chapter~13a writes the diagrams as native
 
 The normal PEPS route is separated from the injective PEPS route in the
 blueprint and in the GitHub issue tree. The tensor-level proof of Lemma
-\path{injective_union} is now complete for positive bond dimensions, in both the
+\path{injective_union} is complete for positive bond dimensions, in both the
 disjoint and the overlapping case; the region-injectivity vocabulary, the
 four-region decomposition, and the abstract contraction-chain criterion that
-supported it are present. The next genuine mathematical steps are the
-source-faithful local and rotated $T$-injectivity argument and the every-edge
-finite-geometry construction. After these normal blocking hypotheses are proved,
-the downstream proof should reuse the injective edge-insertion route rather than
-duplicate it. The translationally invariant gauge absorption and the scalar
-condition remain the final steps of the normal theorem.
+supported it are present. As recorded in the closure sections below, the
+source-faithful edge-complement cover, the every-edge finite-geometry blocking
+via coherent three-site coarse frames, the translation-covariant gauge
+absorption with the scalar condition $\lambda^{nm}=1$ at the source sizes
+$n,m\ge 7$, the varying-dimension site-dependent $n\ge 2L+1$ closed-chain
+corollary, and the two-dimensional $n\ge 2L+1$, $m\ge 2K+1$ torus corollary
+(\path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex}) have all since been
+discharged.
 
 \section{The vertex-frame obstruction and the block-frame route}
 
@@ -2220,10 +2231,11 @@ multiplicativity (\path{regionEdgeTransfer_mul}), and hence the per-edge gauge
 (\path{exists_regionEdgeGauge_of_coherentFrames}), for two coherent frames sharing
 the three regions, the bond dimensions, and the single distinguished crossing edge.
 The block-level step $V=W$ and the forward multiplicativity --- the genuine remaining
-obligation above --- are thereby closed modulo review, conditional only on the
-coherent coarse blocking frames the source's edge geometry supplies. What remains for
-the general theorem is constructing those frames at every edge from the source's
-finite-lattice blocking, the geometry obligation recorded earlier in this note.
+obligation above --- are thereby closed, conditional only on the coherent coarse
+blocking frames the source's edge geometry supplies (which are constructed on the
+torus in the next section). What remained at that stage for the general theorem was
+constructing those frames at every edge from the source's finite-lattice blocking,
+the geometry obligation recorded earlier in this note.
 
 \section*{Closure on the torus: the unconditional theorem}
 
@@ -2435,8 +2447,9 @@ cycle mirroring the torus one (\path{TNLean/PEPS/Graph/Torus/TorusTranslation.le
 the development's translation-invariant setting remains the torus
 (\path{fundamentalTheorem_normalTorusPEPS_unconditional}).  The
 strengthening of the corollary to $n\geq 2L+1$ announced by the source
-(line 1623, proved in its Section \path{normal_alt}) is likewise not
-formalized.
+(line 1623, proved in its Section \path{normal_alt}) is likewise outside this
+direct $n\geq 3L$ cycle instantiation, and is delivered via the
+overlapping-window sections below.
 
 \section*{The matrix-level closed-chain corollary}
 
@@ -2816,9 +2829,10 @@ translation-invariant single-gauge uniqueness clause of
 the source corollary needs no system size and was already delivered by
 \leanid{TNLean.PEPS.fundamentalTheorem_normalMPS_translationInvariant_gauge_unique}.
 With this, every numbered claim of the source's Section \path{normal_alt}
-for matrix-product states is formalized for one site-independent tensor.
-The $2L+1$ strengthening for two-dimensional tensor networks (the corollary
-at lines 2297--2318) remains open.
+for matrix-product states is formalized for one site-independent tensor;
+the two-dimensional $2L+1$ strengthening (the corollary at lines 2297--2318)
+is likewise now proved in full (see below and
+\path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex}).
 
 \section*{The site-dependent form of Lemma 5}
 
@@ -2894,73 +2908,40 @@ translation-invariant route, not reindexing; everything else in the
 site-dependent development is the source's argument with arcs in place of
 word products.
 
-One scope restriction remains, marked in the sources:
-all sites share one physical dimension $d$ and all bonds one bond
-dimension $D$, the dimensions of the chain vocabulary of
-\path{TNLean/MPS/Tensor/Chain/Defs.lean}, while the source poses no restriction
-on the local dimensions of the site-dependent tensors.  The
-per-bond-dimension generality would replace the matrix algebra by
-rectangular matrix spaces with dimensions varying around the chain, and
-with it every spanning, trace-pairing and Skolem--Noether ingredient of
-the route; it remained a follow-up (since closed in the section below).  With this, of the two items recorded
-as open at the end of the previous section, the site-dependent form of
-Lemma~5 is formalized up to the uniform-dimension restriction, and the
+The uniform-dimension restriction on the site-dependent chain vocabulary
+has since been removed in the varying-dimension capstone below, and the
 $2L+1$ strengthening for two-dimensional tensor networks (the corollary at
-lines 2297--2318) remains open.
+lines 2297--2318) is now proved in full in the dedicated note
+\path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex}.
 
 \section*{The $2L+1$ strengthening for two-dimensional tensor networks}
 
 The corollary at lines 2297--2318 of Ref.~\cite{Molnar2018NormalPEPS} ---
-the torus theorem with one
-rectangle shape $L \times K$ assumed injective and the sizes
-$n \geq 2L+1$, $m \geq 2K+1$ --- is the last open item of the section,
-and the source gives only a proof sketch for it. The sketch is now
-scoped in the dedicated note
-\path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex}: the filled-in
-derivation runs a chain of $L+K$ overlapping $L \times K$ windows around
-each edge (sliding across the edge, then turning the corner), compares
-consecutive windows by inverting the complement of their union --- the
-only step where the sizes enter --- and ends on the diagonally offset
-pair of end windows, whose only joining edge is the reference edge
-itself, so the extracted bond operator is single-edge by the same
-single-crossing geometry the landed witness engine consumes. No
-research-level gap hides in the sketch; in particular no row-coherence
-question arises, because the argument never runs the one-dimensional
-theorem row by row. The landed three-block witness production cannot be
-reused at the corollary's sizes: at $5 \times 5$ with $L = K = 2$ the
-host block of the natural single-crossing pair contains a vertex lying
-in no $2\times2$ square inside the host, so host injectivity is not
-derivable, and the window chain is unavoidable. The note records the
-layer plan; the geometry layer is the first installment, and the
-corollary itself remains unformalized.
-
-The investigation has since reached its definitive endpoint, which
-supersedes the optimistic reading above (``no research-level gap hides in
-the sketch''). The dedicated note now carries a consolidated account. Its
-findings: the geometry and state-equality layers are fully formalized at
-the corollary's minimal size, ending in the open-boundary end-pair equality
-\leanid{TNLean.PEPS.staircasePair_insert_eq_open}, which never inverts the
-non-injective complement of the end pair. The development is gated on a
-single input, the forward-transfer multiplicativity at the reference edge
---- the cross-bond pushing of one virtual operation across the window chain.
-That input is the one step the source's sketch asserts by analogy to
-Lemma~5 rather than derives, and the analogy fails dimensionally: Lemma~5's
-closing read-off relies on a one-dimensional window product being a square
-matrix on its bond, whereas a two-dimensional $L \times K$ window touches
-the reference edge with one endpoint and gives a vector family, never a
-square-matrix span. Every route to the missing input is machine-checked
-impossible at the minimal size --- single-vertex injectivity (normality is
-weaker, not stronger), the one-dimensional port (non-square window), the
-end-pair coarse frame (third region not injective), the per-bond coarse
-frame
-(\leanid{TNLean.PEPS.horizontalStaircasePair_ne_arcRectangle}), and the
-row-and-column reduction
-(\leanid{TNLean.PEPS.RowColumnReductionObstruction.rowCutGaugeFactorizes_false});
-the corollary's translation invariance removes only the interior-bond
-rescaling sub-obstruction. The corollary therefore remains unformalized and
-unclaimed, closeable only by a new idea evading these impossibilities or by
-the source supplying the cross-bond-pushing argument its sketch only
-asserts.
+the torus theorem with one rectangle shape $L \times K$ assumed injective and
+system sizes $n \geq 2L+1$, $m \geq 2K+1$ --- is now proved in full and
+documented in the dedicated resolved note
+\path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex}. An earlier phase of the
+audit ruled out several auxiliary shortcuts that do not work at the minimal
+size: single-vertex injectivity (normality is weaker, not stronger),
+different-bond cross-bond pushing on a multi-bond perimeter, an end-pair
+three-region coarse frame, and row-and-column reduction.\footnote{Ruled-out
+    auxiliary obstructions:
+    \leanid{TNLean.PEPS.horizontalStaircasePair_ne_arcRectangle} and
+    \leanid{TNLean.PEPS.RowColumnReductionObstruction.rowCutGaugeFactorizes_false};
+    end-pair open-boundary identity:
+    \leanid{TNLean.PEPS.staircasePair_insert_eq_open}.} Those obstructions do
+not affect the paper's actual fixed-edge staircase argument: keeping one
+highlighted edge fixed across the $L+K$ overlapping $L \times K$ windows
+represents a single virtual operation on every window without cross-bond
+pushing, partial-state equality transfers the common-state family to the
+second tensor, adjoining corner regions recovers the unique cross-tensor
+virtual operation and algebra isomorphism, bond-dimension equality eliminates
+all non-boundary multiplicities, and the back-half assembly establishes
+existence, scalar normalization $\lambda^{nm}=1$, and gauge uniqueness up to
+scalars for all positive window lengths $L,K>0$.\footnote{Formal capstone:
+    \leanid{TNLean.PEPS.fundamentalTheorem_normalTorusArcWindowPEPS}
+    (see \path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex}, status
+    \path{resolved}).}
 
 \section*{Closure of the four Section 3 square-lattice and union nodes}
 
@@ -3072,13 +3053,32 @@ unconditionally:
           \leanid{TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_varying}.
 \end{enumerate}
 
-This note remains open solely for the three remaining items documented above:
-the unproven cross-bond-pushing step of the $2L+1$ two-dimensional corollary
-(\path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex}), open-rectangle boundary
-blockings without periodicity, and the disconnected-graph counterexample
-blocking the unrestricted connectivity-free reading of
-\path{thm:fundamentalTheorem_normalPEPS}
-(\path{docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex}).
+\section*{Final status}
+
+Every Section~3 and overlapping-window (\path{normal_alt}) result of
+Ref.~\cite{Molnar2018NormalPEPS} tracked by this note is now resolved under
+the standing nonzero virtual-space convention and, on arbitrary graphs, the
+connectivity hypothesis proved strictly necessary in
+\path{docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex}:
+\begin{enumerate}
+    \item The $2L+1$ two-dimensional overlapping-window corollary
+          ($n\ge 2L+1$, $m\ge 2K+1$, $L,K>0$) is proved in full in
+          \path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex} (\path{resolved}),
+          closing the last open proof obligation of Section~\path{normal_alt}.
+    \item The connectivity-free reading of the arbitrary-graph normal
+          Fundamental Theorem is refuted by an explicit disconnected-graph
+          counterexample in
+          \path{docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex}
+          (\path{false-source}, \path{resolved}), so connectivity is a
+          necessary correction rather than a removable restriction.
+    \item Open-rectangle boundary blockings without periodicity lie outside
+          the cited periodic Theorem~3 (whose periodic square-lattice form is
+          complete at $n,m\ge 7$) and are refuted under the abstract
+          region-injectivity axioms alone by the seven-site countermodel
+          recorded above (tracked separately as an extension in
+          \ghissue{7531}).
+\end{enumerate}
+Accordingly, this scope-restriction note is \path{resolved}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

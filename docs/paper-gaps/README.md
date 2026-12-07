@@ -176,11 +176,19 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
   the constants multiplying. Finally it records the scope of the physical
   entropy and local-equivalence results of Section 6: connected regular
   regions, contiguous simply connected torus regions with periods at least
-  three, and global twisted-sector checkerboard blocking plus depth-1 ambient
+  three, global twisted-sector checkerboard blocking plus depth-1 ambient
   physical parity-disentangler tiling and `w, h ≥ 2` parent ground-space /
   projector conjugation for the Kitaev toric-code PEPS
-  (`KitaevGlobalPhysicalSupportTiling.lean`); odd fine periods and non-binary
-  regular-`G` extensions remain open.
+  (`KitaevGlobalPhysicalSupportTiling.lean`), full nonuniform labelled-bond
+  parent classification directly on `ManyBody.Config Phys` for all `w, h ≥ 2`
+  without zero-padding, unitarity, or `G`-isometry, and the exact odd-period
+  Kitaev checkerboard bipartiteness no-go (`TorusLabelledNonuniformParent.lean`);
+  period-1 self-loop incidence, approximate renormalization schemes, and the
+  stated observable/region hypotheses remain open (while arbitrary regular-`G`,
+  multiplicity-`r` regular, and unitary semi-regular `2 × 2` physical
+  renormalization reductions are established in
+  `scp10_two_by_two_regular_fixed_point.tex` and
+  `scp10_twisted_two_by_two_regular_fixed_point.tex`).
 - `scp10_g_isometric_commuting_parent_hamiltonian.tex` (scope restriction,
   resolved) records, for Lemma 6.11 and Theorem 6.12 of arXiv:1001.3807,
   that the operator `∑ tr[AⁱAʲ(AᵏAˡ)†] |ij⟩⟨kl|` of a `G`-isometric matrix
@@ -555,9 +563,19 @@ obligation. The unreferenced strict-modulus removal record was deleted because
 its useful content is already preserved in the non-dominant projection and
 two-layer refinement notes.
 
-For the translation-invariant MPS application of the normal-PEPS Fundamental
-Theorem:
+For the normal-PEPS Fundamental Theorem of arXiv:1804.04964:
 
+- `peps_normal_ft_section3_route.tex` (scope restriction, resolved) records
+  the Section 3 normal-PEPS blocking route and overlapping-window corollaries
+  of arXiv:1804.04964: Lemma `injective_union` for positive bond dimensions,
+  the periodic `n, m ≥ 7` square-lattice Theorem 3 with translation-covariant
+  gauge absorption and `λ^(nm) = 1`, the varying-dimension site-dependent
+  `n ≥ 2L + 1` Lemma 5 capstone, and the `n ≥ 2L + 1`, `m ≥ 2K + 1`
+  two-dimensional overlapping-window corollary (`peps_normal_ft_2d_overlap.tex`,
+  resolved), with the arbitrary-graph connectivity correction proved necessary
+  in `peps_gaugeConsistency_connectivity_gap.tex` (resolved) and non-periodic
+  open-rectangle boundary blockings recorded outside the periodic Theorem 3
+  via the seven-site abstract countermodel.
 - `peps_cyclic_mps_two_site_bond_uniformity.tex` is the resolved false-source
   record for the unqualified cyclic-shift corollary of arXiv:1804.04964. The
   standard row and column tensors with virtual dimensions (1) and (2) are
