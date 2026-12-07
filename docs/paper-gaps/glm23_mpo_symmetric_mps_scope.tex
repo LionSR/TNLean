@@ -997,11 +997,44 @@ restrictions completely):
     \leanid{MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path},
     and \leanid{MPSTensor.MPOSymmetry.unitaryActionLMatrixGaugeEquiv_endpoints_of_continuous_path_of_isUnitary},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockOcneanuRigidity}.}
+For degenerate $s$-block normal periodic ground spaces along uniformly gapped
+Hamiltonian paths, the analytic stability foundations required for
+varying-bond multi-block phase invariance are also formalized: the degenerate
+Gaussian negative-frequency Hastings--Koma correlation bound and uniform
+non-unit transfer contraction across the path, ground-energy continuity and
+limit-block matching, anti-translation-invariant domain-wall block
+non-collision (upgrading limit matching to a permutation $\sigma\in S_s$),
+block-permutation-plus-gauge equivalences, ground-space multiplicity and phase
+locking, and entrywise convergence of regauged multi-block action $L$-matrices
+to the $\sigma$-permuted limit action $L$-matrices.\footnote{
+    \leanid{MPSTensor.MPOSymmetry.IsMultiBlockGroundSpace},
+    \leanid{MPSTensor.MPOSymmetry.exists_degenerate_gaussianNegativeFrequency_ground_bound},
+    and \leanid{MPSTensor.MPOSymmetry.exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockDegenerateTransferBound};
+    \leanid{MPSTensor.MPOSymmetry.continuousOn_groundEnergy_of_isMultiBlockGroundSpace},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockSpectralContinuity};
+    \leanid{MPSTensor.MPOSymmetry.exists_limit_block_match_of_groundSpace},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockLimitBlockMatching};
+    \leanid{MPSTensor.MPOSymmetry.domainWall_collision_contradiction}
+    and \leanid{MPSTensor.MPOSymmetry.injective_limit_block_matching_of_uniform_gap},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockDomainWallMatching};
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockLSymbolPermGaugeEquiv},
+    \leanid{MPSTensor.MPOSymmetry.UnitaryMultiBlockLSymbolPermGaugeEquiv},
+    \leanid{MPSTensor.MPOSymmetry.ActionLMatrixPermGaugeEquiv},
+    and \leanid{MPSTensor.MPOSymmetry.UnitaryActionLMatrixPermGaugeEquiv},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockBlockPermutation};
+    \leanid{MPSTensor.MPOSymmetry.multiplicity_eq_and_phase_locked_of_groundSpace_limit},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockMultiplicityLocking};
+    \leanid{MPSTensor.MPOSymmetry.exists_regauged_multiBlockActionBasis_tendsto},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockActionBasisConvergence};
+    \leanid{MPSTensor.MPOSymmetry.exists_regauged_tendsto_multiBlockActionLMatrix}
+    and \leanid{MPSTensor.MPOSymmetry.exists_perm_regauged_tendsto_multiBlockActionLMatrix_of_uniform_gap},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockPointwiseSequenceStability}.}
 The unrestricted source-faithful symmetric path for non-scalar physical Gram
-matrices, off-Haar multi-block local Ocneanu rigidity and multi-block
-varying-bond pointwise exact-MPS ground paths, and beyond-MPS gapped
-Hamiltonian necessity (dropping pointwise bounded-bond exact-MPS ground lines)
-remain open.
+matrices, off-Haar multi-block local Ocneanu rigidity, final assembly of
+multi-block varying-bond pointwise exact-MPS phase invariance and endpoint
+embeddings, and beyond-MPS gapped Hamiltonian necessity (dropping pointwise
+bounded-bond exact-MPS ground lines) remain open.
 
 For the block-injective construction for degenerate ground spaces
 (lines 1695 onwards), the exact action and fusion of the common operators,
@@ -1058,7 +1091,9 @@ construction, Weyl unitarian unimodularity, and Larson--Radford trace
 collapse), together with multi-block ($s\ge 1$) coupled-pentagon realization,
 extended module-endomorphism coproduct, Haar cointegral, automatic unitary
 gauge upgrade, local Ocneanu rigidity, orbit clopenness, and continuous/subsequence
-path gauge invariance on the multi-block Haar locus, bidirectional fixed-$F$
+path gauge invariance on the multi-block Haar locus, degenerate-ground-space
+uniform transfer contraction, domain-wall block non-collision, and multi-block
+regauged action $L$-matrix sequence stability, bidirectional fixed-$F$
 classification for arbitrary fusion rings with $m_a>0$, and scoped
 block-injective phase classification provide the formalized core of
 Sections~2--5. Keep the already proved scalar group and fusion-ring results as
@@ -1068,10 +1103,10 @@ The remaining open obligations concern non-scalar physical Gram obstructions to
 mixed-path adjoint closure and weak-Hopf realization
 (\path{docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex},
 \path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}),
-off-Haar multi-block local Ocneanu rigidity and multi-block varying-bond
-pointwise exact-MPS ground paths, beyond-MPS gapped Hamiltonian necessity
-without pointwise bounded-bond exact-MPS ground lines, and remaining exact
-examples and completeness claims in Section~6. Each retains its own source
+off-Haar multi-block local Ocneanu rigidity and final assembly of multi-block
+varying-bond pointwise exact-MPS phase invariance and endpoint embeddings,
+beyond-MPS gapped Hamiltonian necessity without pointwise bounded-bond exact-MPS
+ground lines, and remaining exact examples and completeness claims in Section~6. Each retains its own source
 hypotheses and correction notes.
 
 \bibliographystyle{alpha}
