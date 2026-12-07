@@ -654,6 +654,58 @@ $\mu(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}\log L$.\footnote{\leanid{TNLean.MPS.
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_high_prob}, and
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob}.}
 
+\paragraph{Soft-truncated fourth-order MPO node families in the merge tree.}
+The hard-clipped improving families in the $Ds^2$-bounded low-density merge
+tree are now replaced by literal fourth-order soft-truncated matrix product
+operator families ($m=4$, $t=3\ell$, $k=\ell^2$) chosen before the admissible
+regional bulk estimates $e_j-10\le p_j\le e_j$. Tightening the fourth-order
+calibration denominators by a factor of $50$ (setting
+$\ell_{\mathrm{tree}}=\lceil 10^{12}(\eta_{\max}+3)^2S^2/\min\{w,1\}\rceil$,
+$B_{\mathrm{res}}=g^2/(10^8(8\eta_{\max}+24))$,
+$h=g^2/(5\cdot 10^4(8\eta+24))$, and
+$\xi=\min\{1,g^4/(4\cdot 10^6(M_{\mathrm{soft}}+8))\}$) lowers each window
+and perturbation loss to $1/50000$, yielding $1/10000$ two-sided closeness on
+the raw Hamiltonian bands $G(\eta)$ and $G(\eta-3w)$ while preserving
+$\log D_c\le 581\ell_{\mathrm{tree}}S$, strict contraction
+$D^6\Delta=D_c^{12}\Delta<10^{-5}$ at single-base count $D=D_c^2$, and the
+open matrix product operator bond certificate
+$(D_0+2)^k\le\exp(11\ell_{\mathrm{tree}}^2(10\log(L+2)+101S)\log q)$.
+Inward effective cuts and common collar transport extend the core family to
+every prescribed long interval $[p,r)$ ($r-p>4\ell_{\mathrm{tree}}$) at count
+$N_J\le D_c^2=D$ with the exact same open bond $(D_0+2)^k$, and taking $a$-th
+powers of the Chebyshev projector gives multi-round word-power viability
+improvement across all $a\in\mathbb N$. Plugging these families into the
+single-base canonical merge tree ($c=\lceil\log_D s\rceil$, unconditional node
+dimension at most $D^c s\le M_0=Ds^2$, uniform reference bond
+$D_{\rm ref}=r^2\lfloor\exp E_{\rm unif}\rfloor$) and composing with
+single-operator whole-chain raw Chebyshev root refinement delivers, at
+$\beta=1/L^2$ ($L\ge2$), a Borel success event $S$ of probability strictly
+greater than $1-1/L$ together with sharp fourth-order asymptotics
+$D\le\exp(C_D(\log(L+2)/\mu)S^3)$,
+$M_{\mathrm{soft}}+\xi_{\mathrm{soft}}\le C_M(\log(L+2)/\mu)S^2$, and
+$(D_0+2)^k\le\exp(C_B(\log^3(L+2)/\mu^2)\log q\cdot S^5)$ for both the
+exact-margin buffer $w=\mu/(3(\lceil\log_2L\rceil+1))$ ($0<\mu\le\eta_{\rm LD}$)
+and the source buffer $w=\mu/(3\log L)$
+($\mu(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}\log L$).\footnote{Defined and
+proved in
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/SoftLDTreeCalibration},
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/SoftLDTreeAsymptotics},
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/SoftLDTreeFamily},
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/LowDensity/SoftLDPrintedNodeTree},
+and
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/LowDensity/SoftLDPrintedNodeTreeOutput}:
+\leanid{TNLean.MPS.AreaLaw.ALVV.softLDTree_scalar_calibration},
+\leanid{TNLean.MPS.AreaLaw.ALVV.softLDTree_cluster_order_and_bond},
+\leanid{TNLean.MPS.AreaLaw.ALVV.soft_low_density_chebyshev_word_power_viability},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_long_interval_fourthOrder_soft_ld_word_family},
+\leanid{TNLean.MPS.AreaLaw.ALVV.softLDTree_shrinking_asymptotics},
+\leanid{TNLean.MPS.AreaLaw.ALVV.HasSoftLDPrintedNodeTree},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_failure_le},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_output},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob},
+and
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob}.}
+
 \paragraph{Remaining conclusions.}
 The long-interval construction assumes no global spectral gap and supplies
 the actual polynomial and tensor factors of one global clipped matrix.
@@ -728,10 +780,13 @@ eliminates clipping error, the short-chain refinement fallback, and the
 quasi-polynomial $D_{\delta'}^{2\lceil\log_2\lceil 32/\delta'\rceil\rceil}$
 generator blowup.
 What remains open in this scope restriction are a running-time (or
-query-complexity) bound and
-identification of the modified tree (full leaves of length at most $4\ell$, one
-final trim per long node) with the literal \texttt{Generate} procedure and
-printed algorithm. Closed spectral
+query-complexity) bound and the remaining structural differences between the
+modified merge tree (full leaves of length at most $4\ell$, one final
+collective trim per long node, one-sided lower-estimate convention
+$e_j-10\le p_j\le e_j$, and exact-margin state count $\dim G(\eta_{\rm LD}-\mu)$)
+and the printed algorithm; the hard-clipped node families have now been
+replaced by explicit fourth-order soft-truncated matrix product operator
+families with sharp $e^{\tilde O((\log^3 L)/\mu^2)}$ open bond certificates. Closed spectral
 cutoffs and the absence of a positivity claim for the Chebyshev polynomial
 follow the companion spectral-projector and positivity notes.
 

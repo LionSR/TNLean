@@ -2471,10 +2471,16 @@ source's fourth-order soft truncation (`t' = 4`), the sharp asymptotic bounds
 `D ≤ exp(Õ((log n / μ) log³ q))`, `(D₀ + 2)^k ≤ exp(Õ(log³ n))`, and
 `‖Ĝ‖ = Õ(log n / μ)`, the removal of the lower band bound `3w ≤ η`, strict
 contraction `D¹²Δ < 10⁻⁵`, and the unrestricted regional energy bound
-`|ê_soft - e_P| < 1/2`. The literal restricted-to-`T̃_-` energy clause
-`|ε_M - ε̃_M| < 1/2` is refuted on a four-qubit gapped frustrated chain and
-replaced by the sharp ground-space bound `ε_M - ρ ≤ Re ⟨g, H̃_M g⟩ ≤ ε_M + 2 + ρ`.
-The computational running time remains out of scope.
+`|ê_soft - e_P| < 1/2`. `SoftLDTreeCalibration.lean`, `SoftLDTreeAsymptotics.lean`, `SoftLDTreeFamily.lean`,
+`SoftLDPrintedNodeTree.lean`, and `SoftLDPrintedNodeTreeOutput.lean` further
+tighten the fourth-order window closeness to `1/10000`, lift the family to
+prescribed long intervals with multi-round word-power improvement and the same
+open-boundary MPO bond `(D₀ + 2)^k`, and plug it directly into the `D s²`-bounded
+low-density merge tree with raw Chebyshev root refinement. The literal
+restricted-to-`T̃_-` energy clause `|ε_M - ε̃_M| < 1/2` is refuted on a four-qubit
+gapped frustrated chain and replaced by the sharp ground-space bound
+`ε_M - ρ ≤ Re ⟨g, H̃_M g⟩ ≤ ε_M + 2 + ρ`. The computational running time remains
+out of scope.
 
 ## ALVV: low-energy family scope and low-density merge tree
 
@@ -2494,10 +2500,16 @@ and root-refinement Ritz output; `DGMixedEntropy.lean` adds bandwidth-uniform
 mixed-state regional entropy and maximally-mixed inner-band mutual-information
 area laws. The extra buffer level has been eliminated across the full family,
 tree, and output construction (`3w ≤ η`, tree depth `3w⌈log₂ L⌉ ≤ η_LD`, exact
-margin `0 < μ ≤ η_LD`), and `RawChebyshevRootRefinement.lean` adds
-single-operator whole-chain raw Chebyshev root refinement with zero clipping
-error and no `Dδ^(2 ⌈log₂ ⌈32 / δ'⌉⌉)` generator blowup (`M = M₀ = D s²`). Running time and
-identification with literal `Generate` remain open.
+margin `0 < μ ≤ η_LD`), `RawChebyshevRootRefinement.lean` adds single-operator
+whole-chain raw Chebyshev root refinement with zero clipping error and no
+`Dδ^(2 ⌈log₂ ⌈32 / δ'⌉⌉)` generator blowup (`M = M₀ = D s²`), and
+`SoftLDTreeCalibration.lean`, `SoftLDTreeAsymptotics.lean`, `SoftLDTreeFamily.lean`,
+`SoftLDPrintedNodeTree.lean`, and `SoftLDPrintedNodeTreeOutput.lean` replace
+the hard-clipped node families in the `D s²`-bounded merge tree by literal
+fourth-order soft-truncated open-MPO families (`m = 4, t = 3ℓ, k = ℓ²`) with
+explicit `2^{Õ(log³ L / μ²)}` bond certificates chosen before admissible bulk
+estimates. Running time and the remaining modified-tree structural differences
+remain open.
 
 ## ALVV: the middle bond of the efficient Chebyshev projector
 

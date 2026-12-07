@@ -1400,3 +1400,126 @@ generator blowup, as recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     $\beta=1/L^2$ ($L\ge 2$) yields $\mathbb P(S)>1-1/L$ via
     Theorem~\ref{thm:physical_ld_canonical_tree_output}.
 \end{proof}
+
+\begin{theorem}[Soft-truncated printed-node merge tree with raw Chebyshev root refinement]
+    \label{thm:soft_ld_printed_node_tree}
+    \lean{TNLean.MPS.AreaLaw.ALVV.HasSoftLDPrintedNodeTree,
+        TNLean.MPS.AreaLaw.ALVV.HasSoftLDPrintedNodeTree.mono,
+        TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_failure_le,
+        TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_output,
+        TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob,
+        TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob}
+    \leanok
+    \uses{thm:soft_ld_tree_word_family,lem:ld_unif_tree_ref_and_ritz,lem:ld_raw_chebyshev_root_refinement}
+    There exists a universal constant $K>0$, quantified before
+    $\eta_{\rm LD}>0$, such that for every $\eta_{\rm LD}>0$, every
+    nearest-neighbour chain $H=\sum_{i=0}^{L-2}h_i$ of length $L\ge 0$ and
+    local dimension $q\ge 2$ with $0\le h_i\le\Id$, and every $w>0$ obeying
+    $3w\lceil\log_2 L\rceil\le\eta_{\rm LD}$, letting
+    $\ell=\ell_{\mathrm{tree}}(q,w,\eta_{\rm LD})$, $D=D_c^2$,
+    $M_{\mathrm{soft}}$, $\xi_{\mathrm{soft}}$, and $(D_0+2)^k$ be the
+    fourth-order parameters of Lemma~\ref{lem:soft_ld_tree_calibration},
+    $r=\dim G(\eta_{\rm LD})$, and
+    $D_{\rm ref}=r^2\lfloor\exp E_{\rm unif}(K',L,q,r,\eta_{\rm LD},3w,10^{-4})\rfloor$
+    from Lemma~\ref{lem:ld_unif_tree_ref_and_ritz}, the following hold.
+    \begin{enumerate}
+        \item \emph{Soft-truncated $Ds^2$-bounded merge tree.} For every
+              $K'\ge K$, there exist families of $N_J\le D$ matrices $W_{J,i}$
+              on every long node $J=[p,r)$ ($r-p>4\ell$), each an open matrix
+              product operator of bond $(D_0+2)^k$ obeying
+              (\ref{eq:ch35_soft_ld_tree_bond}) at $N=L$, chosen before every
+              admissible bulk estimate $e_j-10\le p_j\le e_j$ and satisfying
+              the window, strict contraction ($D^6\Delta<10^{-5}$), and
+              multi-round word-power viability conclusions of
+              Theorem~\ref{thm:soft_ld_tree_word_family} for every
+              $0\le\eta\le\eta_{\rm LD}$. For every $0<\beta<1$, running
+              $c=\lceil\log_D s\rceil$ rounds of the canonical sampled merge
+              tree with sample size
+              $s=\lceil 4096\,r(1+\log r+\log D+\log(1/\beta))\rceil$ and
+              trimming radius $\xi=1/(1000 D_{\rm ref}\sqrt{L+1})$ yields
+              unconditional node dimension at most $D^c s\le M_0=Ds^2$ and a
+              Borel viability event $S$ with
+              $\mathbb P(S^{\mathrm c})\le(L-1)\beta$ and
+              $\mathbb P(S)\ge 1-(L-1)\beta$.
+        \item \emph{Single-operator raw Chebyshev root refinement.} Putting
+              $\eta=\eta_{\rm LD}-3w\lceil\log_2 L\rceil$, for every target
+              cutoff $0\le c_0<\eta$, every $0<\beta<1$, and every
+              $0<\delta<1$, the sample-independent bond
+              bounds~(\ref{eq:ld_raw_cheby_bond_poly})--(\ref{eq:ld_raw_cheby_bond_log})
+              hold at generator count $M_0=Ds^2$, and for every sample
+              $\omega\in S$ the root $S_0(\omega)$ is $3/200$-close to
+              $G(\eta)$ and admits a single-operator raw Chebyshev refinement
+              $R(\omega)$ of dimension at most $M_0$ ($\delta'$-close to
+              $G(c_0)$) together with $\dim G(c_0)$ pairwise orthonormal open
+              matrix product Ritz states of bond at most $B_{\rm out}$ and
+              energy at most $E_0+c_0+\delta$.
+        \item \emph{High-probability outputs with sharp fourth-order asymptotics.}
+              For every $\eta_{\rm LD}>0$, there exist constants
+              $C_D,C_B,C_M>0$ depending only on $\eta_{\rm LD}$ such that for
+              every $L\ge 2$ and $q\ge 2$ at $\beta=1/L^2$, the sharp bounds
+              (\ref{eq:ch35_soft_ld_tree_asymptotics}) on $D$,
+              $M_{\mathrm{soft}}+\xi_{\mathrm{soft}}$, and the open matrix
+              product operator node bond $(D_0+2)^k$ hold together with a Borel
+              event $S$ obeying $\mathbb P(S^{\mathrm c})<1/L$ and
+              $\mathbb P(S)\ge 1-(L-1)/L^2>1-1/L$ on which every sample
+              $\omega\in S$ yields, for every $0<\delta<1$:
+              \begin{enumerate}
+                  \item for every $0<\mu\le\eta_{\rm LD}$ at exact-margin
+                        buffer $w=\mu/(3(\lceil\log_2 L\rceil+1))$, an
+                        orthonormal family of $\dim G(\eta_{\rm LD}-\mu)$ open
+                        matrix product Ritz states of bond at most $B_{\rm out}$
+                        (at $M_0=Ds^2$) and energy at most
+                        $E_0+\eta_{\rm LD}-\mu+\delta$;
+                  \item for every $\mu>0$ with
+                        $\mu(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}\log L$ at
+                        source buffer $w=\mu/(3\log L)$, an orthonormal family
+                        of $\dim G(x)$ ($x=\eta_{\rm LD}-3w(\lceil\log_2 L\rceil+1)$)
+                        open matrix product Ritz states of bond at most
+                        $B_{\rm out}$ (at $M_0=Ds^2$) and energy at most
+                        $E_0+\eta_{\rm LD}-\mu+\delta$.
+              \end{enumerate}
+    \end{enumerate}
+    This replaces the hard-clipped node families of
+    Theorem~\ref{thm:ld_unif_printed_tree_raw_chebyshev} by explicit
+    fourth-order soft-truncated matrix product operator families with sharp
+    $e^{\tilde O((\log^3 L)/\mu^2)}$ open bond certificates while retaining the
+    remaining scope restrictions
+    of~\cite{gap:alvv16_low_energy_family_scope,gap:alvv16_efficient_low_density_agsp}:
+    exact-margin state count $\dim G(\eta_{\rm LD}-\mu)$, full leaves of length
+    at most $4\ell$, one final collective trim per long node, $q\ge 2$, the
+    one-sided lower-estimate convention $e_j-10\le p_j\le e_j$, and no
+    running-time or query-complexity bound.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:soft_ld_tree_word_family,lem:ld_unif_tree_ref_and_ritz,lem:ld_single_base_nested_node_failure,thm:precenter_collar_count,thm:interval_trimming_reference,lem:ld_raw_chebyshev_root_refinement,lem:low_density_source_buffer,thm:physical_ld_canonical_tree_output}
+    For part~1, apply Theorem~\ref{thm:soft_ld_tree_word_family}(2) on every
+    long interval $J=[p,r)$ ($r-p>4\ell$) to obtain the open matrix product
+    operator family $W_J$ of size $N_J\le D=D_c^2$ and open bond $(D_0+2)^k$
+    before every admissible bulk estimate $p$. By
+    Lemma~\ref{thm:precenter_collar_count}, $q^{4\ell}\le q^{8\ell}\le D_c\le D\le D^cs$,
+    so every leaf has dimension at most $D^cs\le M_0=Ds^2$. At each long node
+    $[p,r)$ of level $K_{\rm lev}+1=\lceil\log_2(r-p)\rceil$, instantiating the
+    pre-center certificate at the attained regional minima $p=e$ and energy
+    $\eta_J=\eta_{\rm LD}-3wK_{\rm lev}\in[3w,\eta_{\rm LD}]$ supplies
+    $1/10000$-close windows $T_{\rm lo}\subseteq T_{\rm hi}$, strict
+    contraction $D^6\Delta<10^{-5}$, and multi-round word-power improvement.
+    Applying Lemma~\ref{lem:ld_single_base_nested_node_failure} with base $D$
+    and $c=\lceil\log_D s\rceil$ rounds gives
+    $2((1024/9)\cdot 10^{-5}+1/10000)<1/400$, and trimming against the uniform
+    open matrix product reference space of
+    Lemma~\ref{lem:ld_unif_tree_ref_and_ritz} via
+    Lemma~\ref{thm:interval_trimming_reference} restores $3/200$-viability with
+    joint failure at most $(L-1)\beta$. For part~2, set
+    $K=\max\{K_{\rm tree},K_{\rm ref}\}$ and transfer the root closeness and
+    root dimension bound $\dim S_0(\omega)\le M_0$ through monotonicity of the
+    post-tree clause into Lemma~\ref{lem:ld_raw_chebyshev_root_refinement}(2).
+    For part~3, for every $L\ge 2$, $\lceil\log_2 L\rceil+1\le 4\log(L+2)$ and
+    $\log L\le\lceil\log_2 L\rceil+1$ imply both
+    $w\ge\mu/(12\log(L+2))$ and $\mu\le\eta_{\rm LD}$ in both buffer regimes,
+    so Theorem~\ref{thm:soft_ld_tree_word_family}(3) delivers the sharp
+    asymptotics (\ref{eq:ch35_soft_ld_tree_asymptotics}). Specializing part~2
+    at $\beta=1/L^2$ gives $\mathbb P(S)>1-1/L$ by
+    Theorem~\ref{thm:physical_ld_canonical_tree_output}, and
+    Lemma~\ref{lem:low_density_source_buffer} lowers the source-buffer energy
+    cap to $E_0+\eta_{\rm LD}-\mu+\delta$.
+\end{proof}
