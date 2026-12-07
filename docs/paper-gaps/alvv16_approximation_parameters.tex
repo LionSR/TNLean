@@ -909,5 +909,93 @@ identify that family with the printed soft-truncated Generate procedure,
 assert measurability of a chosen Ritz basis, or prove a running-time bound.
 The separate energy procedure is not supplied by the Ritz conclusion.
 
+\section{Sample-once interleaved \texorpdfstring{$D s^2$}{D s\^{}2} tree at arbitrary per-merge failure}
+
+The preceding interleaved canonical tree carries node bound $D^6 s^3$ and
+hard-codes per-merge failure $(L+1)^{-2}$, while the separate one-final-trim
+construction reaches node bound $D s^2$ with arbitrary per-merge failure
+$\beta\in(0,1)$ without interleaving collective trimming into every round.
+The single-base sample-once construction closes this gap between the two
+hierarchies.
+
+With $g = \min\{\gamma, 1\}$, $m = \max\{q, 50\}$, $r = \dim G$, universal
+constants $C_{\mathrm{tail}}, C \ge 21$, and any per-merge failure parameter
+$\beta \in (0, 1]$, set
+\begin{align}
+    w                  & = 1 + \log r + \log(1/\beta),                              &
+    v                  & = 1 + \log m + \log(1/g) + \log(1 + w),                    \notag \\
+    \ell               & = \left\lceil C\left(\frac{v^6}{g}
+        + \frac{\sqrt{w}\,v^3}{\sqrt{g}}\right)\right\rceil,                        &
+    D_{\mathrm{inner}} & = (m\ell^2)^{22\ell},                                      \notag \\
+    D                  & = D_{\mathrm{inner}}^2 = (m\ell^2)^{44\ell},               &
+    s                  & = \bigl\lceil 4096\,r(\log D + w)\bigr\rceil,              \notag \\
+    k                  & = \lceil\log_D s\rceil,                                    &
+    M                  & = D^k s,                                                   \notag \\
+    a                  & = \frac{3}{32 D^2 s^3},                                    &
+    \tau               & = \frac{a^2}{1048576},                                     \notag \\
+    t                  & = C_{\mathrm{tail}}\bigl(1 + \log(1/g) + \log(1/\tau)\bigr), &
+    \Delta             & = \frac{1}{200000\,D^6},
+    \label{eq:alvv16_approximation_parameters_sample_once_scalars}
+\end{align}
+and $\varepsilon = 200\tau$. Then $\ell \ge 21$, $D_{\mathrm{inner}} \ge 2$,
+$D \ge 4$, $s \ge 2$, $k \ge 1$, $M \le D s^2$,
+$a \le 3/(32 D^{2k} s)$, $4\tau \le a^2 / 16384$, $D^6\Delta = 1/200000 \le 10^{-5}$,
+leaf domination $q^{4\ell}\le D\le M$ holds for every nonnegative integer $q \le m$,
+and both the physical truncation-tail bound and the squared Chebyshev filter
+suppression bound hold uniformly for every
+$\beta\in(0,1]$.\footnote{\leanid{Real.exists_interleaved_single_base_physical_scalar_parameters}.}
+
+At every long interval $J$ of length greater than $4\ell$, the hard-clipped
+physical filter family has size $N_J \le D_{\mathrm{inner}}^2 = D$, and one
+rank-independent Haar sample of dimension $\min(s, \dim W)$ from the merged
+subspace $W$ followed by $k$ interleaved rounds of family application and
+collective trimming at threshold $\xi > 0$ yields unconditional dimension at
+most $M = D^k s \le D s^2$ and at most $M$ recorded spanning vectors $\psi$
+obeying the internal-cut Schmidt-rank bound $\operatorname{SR}(\psi) \le M/\xi^2$
+(equivalently $\xi^2 \operatorname{SR}(\psi) \le M$) for every seed and every
+interval. The adaptive binary regional step is instantiated on adjacent
+intervals $[p, k')$ and $[k', r')$ under the product measure with failure
+increment at most $\beta$.\footnote{\leanid{TNLean.MPS.AreaLaw.prod_binary_failure_physical_dg_sampleOnce_step}.}
+Across the full balanced product-Haar tree for any $\beta \in (0, 1)$, the
+joint $3/200$-viability event at $[0, L)$ and every listed internal interval is
+Borel and fails with probability at most $(L - 1)\beta$, with the unconditional
+$M \le D s^2$ dimension and $M/\xi^2$ cutwise Schmidt-rank profile at every
+seed and interval.\footnote{\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le}.}
+Specializing to $\beta = 1/L^2$ for $L \ge 2$ yields strict overall success
+probability greater than $1 - 1/L$.\footnote{\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_high_prob}.}
+
+For any requested accuracy $\eta > 0$, let $A = \|H\| - \mu$, $c = \gamma / A$,
+and $\rho = \eta\gamma / (2A + \eta\gamma)$ as
+in~(\ref{eq:alvv_approximation_refinement_accuracy_parameters}). Let
+$B_{\mathrm{tree}} \ge 1$ be the tree open-MPS reference bound, set
+$D_{\mathrm{tree}} = r^2 B_{\mathrm{tree}}\lceil 1/a\rceil$, let
+$b = r^2 B_{\mathrm{final}}$ be the final-refinement open-MPS reference bound
+at accuracy $\varepsilon_{\mathrm{final}} = c^2\rho/32768$, and put
+\begin{align}
+    D_{\mathrm{common}} & = \max\{D_{\mathrm{tree}}, b\}, &
+    N_{\mathrm{final}}  & = \left\lceil\frac{100 D^{12}}{c\rho}\right\rceil, &
+    \xi                 & = \frac{1}{1000\,D_{\mathrm{common}} N_{\mathrm{final}}\sqrt{L + 1}}.
+    \label{eq:alvv16_approximation_parameters_sample_once_final_scales}
+\end{align}
+Composing the same physical families and this common trimming radius $\xi$ with
+$n = \lceil (4/c)\log(1/\rho)\rceil + 1$ steps of literal final
+raw-filter-and-trim refinement on every successful seed maps the root space
+$S_0$ to a terminal refined full-interval subspace $S$ with $\dim S \le M \le D s^2$,
+whose compressed $r$-dimensional Ritz subspace is mutually $\eta/2$-close to
+the ground space $G$; moreover, every vector of both the initial native root
+and the Ritz subspace is an open MPS of explicit bond at most
+$10^6(D_{\mathrm{common}} N_{\mathrm{final}})^2(L + 1)M^2$.\footnote{\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz}.}
+
+The remaining scope restrictions are therefore: full block leaves of length at
+most $4\ell$, physical families generated from the hard-clipped Hamiltonian
+rather than the soft-truncated Generate procedure, the capped gap
+$g = \min\{\gamma, 1\}$, dependence of the single-base window $\ell$ on $\beta$
+through $w = 1 + \log r + \log(1/\beta)$ (in particular $\log L$ scaling when
+$\beta = 1/L^2$), the separate energy-estimation procedure, the printed
+final-refinement iteration count in terms of $\eta$, uniform polynomial bound
+packaging of the form $C Z^k$ (with $Z = (L + 1)(r + 1)(1 + \eta^{-1})$ as in
+the preceding section), and the absence of a running-time bound or Ritz-basis
+measurability statement.
+
 \bibliography{references}
 \end{document}

@@ -19,7 +19,7 @@ namespace Real
 
 /-- A numerical logarithmic margin reserves a factor two in the count
 tradeoff. Scalar auxiliary for ALVV, arXiv:1602.08828v2, lines 1010–1024. -/
-private theorem log_filter_margin_le : log (800000 : ℝ) ≤ 20 := by
+theorem log_filter_margin_le : log (800000 : ℝ) ≤ 20 := by
   have hlog2 : log 2 ≤ 1 := by
     have h := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
     linarith
@@ -148,7 +148,7 @@ theorem interleaved_actual_threshold_width_bounds
 /-- The two derived scale inequalities give the actual fourth-power
 Chebyshev budget. This is scalar algebra supporting ALVV,
 arXiv:1602.08828v2, lines 1010–1024 and 1797–1805. -/
-private theorem interleaved_fourth_power_bound (T0 g e B w t P : ℝ)
+theorem interleaved_fourth_power_bound (T0 g e B w t P : ℝ)
     (hT0 : 0 ≤ T0) (hg : 0 ≤ g) (he : 0 ≤ e) (hB : 0 ≤ B) (hw : 0 ≤ w)
     (hP : 0 ≤ P) (hwidth : t ≤ T0 * (e * B + w)) (hdegree : P ≤ 72 * e * B)
     (hfirst : 100000 * T0 * B ^ 3 ≤ g * e)
@@ -171,7 +171,7 @@ private theorem interleaved_fourth_power_bound (T0 g e B w t P : ℝ)
 /-- Logarithmic suppression of the squared Chebyshev envelope controls
 its product with the actual natural count. Scalar auxiliary to ALVV,
 arXiv:1602.08828v2, Theorem `t:ais`, lines 1010–1024. -/
-private theorem chebyshev_squared_count_tradeoff (D : ℕ) (x : ℝ)
+theorem chebyshev_squared_count_tradeoff (D : ℕ) (x : ℝ)
     (hD : 0 < (D : ℝ)) (hx : 3 * log (D : ℝ) + log 800000 / 4 ≤ x) :
     (D : ℝ) ^ 12 * (2 * exp (-2 * x)) ^ 2 ≤ 1 / 200000 := by
   have hproduct : 0 < (D : ℝ) ^ 12 * (2 * exp (-2 * x)) ^ 2 := by positivity
