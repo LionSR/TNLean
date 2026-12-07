@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Cslib.Algorithms.Lean.Query.Bounds
+import Cslib.Algorithms.Lean.Query.FreeM
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.IntervalMPSBounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
 import QICLean.Spectral.Eigenvalue.RitzCompression
@@ -41,8 +41,8 @@ floating-point rounding are outside the model, as in ALVV. See
 -/
 
 open ManyBody (interval)
-open Cslib Matrix
-open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder
+open Cslib
+open scoped MatrixOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -179,48 +179,6 @@ noncomputable def ALVVQuery.honestOracle : {ι : Type} → ALVVQuery L q ι → 
       S.map (fullIntervalFilter L q (Matrix.toEuclideanCLM (𝕜 := ℂ) Kmat)).toLinearMap
   | _, .ritzExtract _ _ k H hH R =>
       honestRitzExtract k H hH R
-
-@[simp]
-theorem ALVVQuery.honestOracle_leafSpace (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (width : ℕ) :
-    honestOracle (ALVVQuery.leafSpace (L := L) (q := q) p r hpr hrL width) = ⊤ := rfl
-
-@[simp]
-theorem ALVVQuery.honestOracle_mergeSubspaces (p k r : ℕ) (hpk : p ≤ k) (hkr : k ≤ r)
-    (hrL : r ≤ L) (d1 d2 b1 b2 : ℕ)
-    (S1 : Submodule ℂ (EuclideanSpace ℂ (interval L p k → Fin q)))
-    (S2 : Submodule ℂ (EuclideanSpace ℂ (interval L k r → Fin q))) :
-    honestOracle (ALVVQuery.mergeSubspaces p k r hpk hkr hrL d1 d2 b1 b2 S1 S2) =
-      adjacentIntervalMerge L q p k r hpk hkr S1 S2 := rfl
-
-@[simp]
-theorem ALVVQuery.honestOracle_sampleSubspace (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (d b s : ℕ)
-    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
-    (u : Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q))) :
-    honestOracle (ALVVQuery.sampleSubspace p r hpr hrL d b s W u) =
-      canonicalIntervalRangeSample L q p r s W u := rfl
-
-@[simp]
-theorem ALVVQuery.honestOracle_applyWordFamily (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L)
-    (Nmax Bop power d b n : ℕ)
-    (W : Fin n → Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ)
-    (S : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q))) :
-    honestOracle (ALVVQuery.applyWordFamily p r hpr hrL Nmax Bop power d b n W S) =
-      ⨆ i, S.map (wordFamily (fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (W j)) power i).toLinearMap :=
-  rfl
-
-@[simp]
-theorem ALVVQuery.honestOracle_collectiveTrim (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L)
-    (d b : ℕ) (xi : ℝ) (V : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q))) :
-    honestOracle (ALVVQuery.collectiveTrim p r hpr hrL d b xi V) =
-      intervalTrimSubspace L q p r xi
-        (fun i ↦ ((stdOrthonormalBasis ℂ V) i : EuclideanSpace ℂ (interval L p r → Fin q))) := rfl
-
-@[simp]
-theorem ALVVQuery.honestOracle_applyAffineFilter (Bop d b : ℕ)
-    (Kmat : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (S : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))) :
-    honestOracle (ALVVQuery.applyAffineFilter Bop d b Kmat S) =
-      S.map (fullIntervalFilter L q (Matrix.toEuclideanCLM (𝕜 := ℂ) Kmat)).toLinearMap := rfl
 
 end QueryType
 

@@ -20,7 +20,7 @@ per-step leakage budget `ξ_R √((L - 1) Dref²) + √ε ≤ 2 * ldAffinePerSte
 -/
 
 open ManyBody (interval)
-open scoped BigOperators ComplexOrder MatrixOrder InnerProductSpace Matrix.Norms.L2Operator
+open scoped MatrixOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

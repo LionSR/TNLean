@@ -45,13 +45,13 @@ Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, Theorem `t:aisgaplesseffic
 -/
 
 open Cslib Matrix
-open scoped MatrixOrder ENNReal
+open scoped MatrixOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
 open TNLean.MPS.AreaLaw
 
-section ScheduleHelpers
+section ScheduleBounds
 
 private lemma clog_add_one_le_four_log_add_two_cost {L : ℕ} (hL : 2 ≤ L) :
     (Nat.clog 2 L : ℝ) + 1 ≤ 4 * Real.log ((L : ℝ) + 2) := by
@@ -68,11 +68,7 @@ private lemma clog_add_one_le_four_log_add_two_cost {L : ℕ} (hL : 2 ≤ L) :
   have hlog2 : (1 / 2 : ℝ) < Real.log 2 := by linarith only [Real.log_two_gt_d9]
   have hpred : ((Nat.clog 2 L - 1 : ℕ) : ℝ) ≤ 2 * Real.log ((L : ℝ) + 2) := by
     nlinarith only [hlog_pow, hlog2, Nat.cast_nonneg (α := ℝ) (Nat.clog 2 L - 1)]
-  have hLL1 : (1 : ℝ) ≤ Real.log ((L : ℝ) + 2) := by
-    have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
-    rw [← Real.log_exp 1]
-    exact Real.log_le_log (Real.exp_pos 1)
-      ((by linarith only [Real.exp_one_lt_d9] : Real.exp 1 ≤ 4).trans h4)
+  have hLL1 : (1 : ℝ) ≤ Real.log ((L : ℝ) + 2) := one_le_log_add_two hL
   have hcast : (Nat.clog 2 L : ℝ) = ((Nat.clog 2 L - 1 : ℕ) : ℝ) + 1 := by
     exact_mod_cast (Nat.sub_add_cancel hclog1).symm
   linarith only [hcast, hpred, hLL1]
@@ -93,7 +89,7 @@ private lemma inv_sq_bounds {L : ℕ} (hL : 2 ≤ L) :
     exact_mod_cast (show 1 < L ^ 2 by nlinarith)
   exact ⟨by positivity, (div_lt_one (by positivity)).mpr hL2⟩
 
-end ScheduleHelpers
+end ScheduleBounds
 
 section HeadlineTheorems
 
@@ -233,7 +229,8 @@ low density `dim G(etaLD) ≤ C_r (L + 1)^{p_r}`, and polynomial inverse precisi
 deterministic oracle-independent query program family `prog` and certified bond
 `Bout ≤ exp(C * LL³ * (log(LL + 2))⁵)` with unconditional MPS/MPO bond certification,
 unconditional quasipolynomial declared query cost, and `> 1 - 1 / L` orthonormal open-MPS Ritz
-accuracy of energy `≤ E₀ + (etaLD - μ) + δ` for **every valid oracle `o`**.
+output of state count `dim G(x)` (`x = etaLD - 3 * (μ / (3 log L)) * (⌈log₂ L⌉ + 1) ≤ etaLD - μ`)
+and energy `≤ E₀ + (etaLD - μ) + δ` for **every valid oracle `o`**.
 
 ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, Theorem `t:aisgaplessefficient`, and Theorem 6.3
 (`t:alg2`, lines 1869–1878). -/
@@ -317,15 +314,7 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
     rw [h1, div_le_div_iff₀ (by norm_num) hlogL]
     have hlog_clog := log_le_clog_cost hL
     nlinarith only [hμ, hlog_clog, hlogL]
-  have hx_le_target : x ≤ etaLD - μ := by
-    have h1 : 3 * w * ((Nat.clog 2 L : ℝ) + 1) =
-        μ * ((Nat.clog 2 L : ℝ) + 1) / Real.log (L : ℝ) := by
-      dsimp only [w]; field_simp [hlogL.ne']
-    have h2 : μ ≤ μ * ((Nat.clog 2 L : ℝ) + 1) / Real.log (L : ℝ) := by
-      rw [le_div_iff₀ hlogL]
-      have hlog_clog := log_le_clog_cost hL
-      nlinarith only [hμ, hlog_clog]
-    dsimp only [x]; linarith only [h1, h2]
+  have hwin := shortened_window_le_source_window hL hμ.le etaLD (minEigenvalue hRaw) δ
   obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
   obtain ⟨hwidth, _, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 x hx_nn
     hx_lt (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ hδ1
@@ -356,7 +345,11 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
   refine ⟨hBond, hCount, fun U ↦ ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans hCost_le,
     Good, hMeas, hComplLt, hGoodGt, hRealGt, fun U hU ↦ ?_⟩
   obtain ⟨horth, hmps, henergy⟩ := hGood U hU
-  exact ⟨horth, hmps, fun i ↦ (henergy i).trans (by linarith only [hx_le_target])⟩
+  exact ⟨horth, hmps, fun i ↦ (henergy i).trans (by
+    have hxeq : minEigenvalue hRaw + x + δ =
+        minEigenvalue hRaw + ((etaLD - 3 * w * (Nat.clog 2 L : ℝ)) - 3 * w) + δ := by
+      dsimp only [x, w]; ring
+    linarith only [hwin, hxeq])⟩
 
 /-- **Honest-oracle specialization of `exists_ldAlgorithmProgram_success_quasipoly_cost`.** -/
 theorem exists_ldAlgorithmProgram_honest_success_quasipoly_cost

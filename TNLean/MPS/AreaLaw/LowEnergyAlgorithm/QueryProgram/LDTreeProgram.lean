@@ -34,13 +34,15 @@ For **every** valid oracle `o` (`ALVVQuery.IsValidOracle o`) and **every** Haar 
 3. `cost_ldAlgorithmProgram_le` proves `FreeM.cost o ALVVQuery.queryCost ≤ ldAlgorithmCostBound`
    unconditionally for every oracle `o` and every `U`.
 
-**Scope restriction (cost model):** declared polynomial query costs follow
-`docs/paper-gaps/alvv16_cost_model.tex`.
+**Scope restriction (cost model):** the cost bounds (`ldMergeNodeCost`, `ldAlgorithmCostBound`,
+`cost_ldMergeTreeProgram_le`, `cost_ldFilterTrimLoopProgram_eq`, and `cost_ldAlgorithmProgram_le`)
+charge declared textbook polynomial query costs in exact arithmetic rather than a bit-level
+running time or floating-point implementation; see `docs/paper-gaps/alvv16_cost_model.tex`.
 -/
 
 open ManyBody (interval)
-open Cslib Matrix
-open scoped BigOperators ComplexOrder MatrixOrder InnerProductSpace
+open Cslib
+open scoped MatrixOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

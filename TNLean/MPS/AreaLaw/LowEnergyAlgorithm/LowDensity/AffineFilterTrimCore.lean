@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # Core spectral and trimming estimates for the 2-local affine filter
 
-This module supplies the three core ingredients for the Step 3 affine filter-and-trim root
+This module supplies the four core ingredients for the Step 3 affine filter-and-trim root
 refinement of ALVV, arXiv:1602.08828v2, Figure `fig:algo1` (lines 1634–1640):
 
 1. `isOpenMPS_affineFilterMatrix`: the exact 2-local affine filter `1 - A⁻¹ • H` of any
@@ -26,7 +25,7 @@ refinement of ALVV, arXiv:1602.08828v2, Figure `fig:algo1` (lines 1634–1640):
 -/
 
 open ManyBody (interval mem_interval)
-open scoped BigOperators ComplexOrder MatrixOrder InnerProductSpace Matrix.Norms.L2Operator
+open scoped BigOperators ComplexOrder MatrixOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

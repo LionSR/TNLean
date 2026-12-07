@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeParameterEnvelopes
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
 
 /-!
@@ -29,60 +29,6 @@ namespace TNLean.MPS.AreaLaw.ALVV
 
 open TNLean.MPS.AreaLaw
 
-section Step3Helpers
-
-private lemma one_le_log_add_two_s3 {L : ℕ} (hL : 2 ≤ L) :
-    (1 : ℝ) ≤ Real.log ((L : ℝ) + 2) := by
-  have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
-  have he4 : Real.exp 1 ≤ 4 := by linarith only [Real.exp_one_lt_d9]
-  calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
-    _ ≤ Real.log ((L : ℝ) + 2) := Real.log_le_log (Real.exp_pos 1) (he4.trans h4)
-
-private lemma one_le_log_log_add_two_s3 {L : ℕ} (hL : 2 ≤ L) :
-    (1 : ℝ) ≤ Real.log (Real.log ((L : ℝ) + 2) + 2) := by
-  have hLL := one_le_log_add_two_s3 hL
-  have he3 : Real.exp 1 ≤ 3 := by linarith only [Real.exp_one_lt_d9]
-  calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
-    _ ≤ Real.log (Real.log ((L : ℝ) + 2) + 2) :=
-        Real.log_le_log (Real.exp_pos 1) (by linarith only [he3, hLL])
-
-private lemma add_le_exp_s3 {a b c1 c2 Q : ℝ} (hQ : 1 ≤ Q)
-    (ha : a ≤ Real.exp (c1 * Q)) (hb : b ≤ Real.exp (c2 * Q)) :
-    a + b ≤ Real.exp ((1 + max c1 c2) * Q) := by
-  have h1 : a ≤ Real.exp (max c1 c2 * Q) :=
-    ha.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith)))
-  have h2 : b ≤ Real.exp (max c1 c2 * Q) :=
-    hb.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith)))
-  have h2e : (2 : ℝ) ≤ Real.exp Q :=
-    (by linarith only [Real.exp_one_gt_d9] : (2 : ℝ) ≤ Real.exp 1).trans (Real.exp_le_exp.mpr hQ)
-  calc a + b ≤ 2 * Real.exp (max c1 c2 * Q) := by linarith only [h1, h2]
-    _ ≤ Real.exp Q * Real.exp (max c1 c2 * Q) :=
-        mul_le_mul_of_nonneg_right h2e (Real.exp_pos _).le
-    _ = Real.exp ((1 + max c1 c2) * Q) := by rw [← Real.exp_add]; congr 1; ring
-
-private lemma mul_le_exp_s3 {a b c1 c2 Q : ℝ} (hb0 : 0 ≤ b)
-    (ha : a ≤ Real.exp (c1 * Q)) (hb : b ≤ Real.exp (c2 * Q)) :
-    a * b ≤ Real.exp ((c1 + c2) * Q) := by
-  calc a * b ≤ Real.exp (c1 * Q) * Real.exp (c2 * Q) :=
-        mul_le_mul ha hb hb0 (Real.exp_pos _).le
-    _ = Real.exp ((c1 + c2) * Q) := by rw [← Real.exp_add]; congr 1; ring
-
-private lemma pow_le_exp_s3 {a c Q : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ Real.exp (c * Q)) (k : ℕ) :
-    a ^ k ≤ Real.exp (((k : ℝ) * c) * Q) := by
-  calc a ^ k ≤ (Real.exp (c * Q)) ^ k := pow_le_pow_left₀ ha0 ha k
-    _ = Real.exp (((k : ℝ) * c) * Q) := by rw [← Real.exp_nat_mul]; congr 1; ring
-
-private lemma ceil_le_exp_s3 {x c Q : ℝ} (hx : 0 ≤ x) (hc : 0 ≤ c) (hQ : 1 ≤ Q)
-    (h : x ≤ Real.exp (c * Q)) :
-    ((Nat.ceil x : ℕ) : ℝ) ≤ Real.exp ((1 + c) * Q) := by
-  have h1 : ((Nat.ceil x : ℕ) : ℝ) ≤ x + 1 := (Nat.ceil_lt_add_one hx).le
-  have h2 : (1 : ℝ) ≤ Real.exp (0 * Q) := by simp
-  have h3 := add_le_exp_s3 hQ h h2
-  rw [max_eq_left hc] at h3
-  exact h1.trans h3
-
-end Step3Helpers
-
 section Step3Bounds
 
 /-- **Polynomial inverse-accuracy envelope for `ldOutputAccuracy`.** Under
@@ -97,7 +43,7 @@ theorem ldOutputAccuracy_inv_le_exp {L p_δ : ℕ} {etaLD c₀ δ C_δ : ℝ}
     let delta' := ldOutputAccuracy c₀ (L : ℝ) δ
     1 / delta' ≤ Real.exp (cDelta * LL) ∧ Real.log (4 / delta') ≤ (2 + cDelta) * LL := by
   intro LL cDelta delta'
-  have hLL1 : 1 ≤ LL := one_le_log_add_two_s3 hL
+  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
   have hlogLD2_nn : 0 ≤ Real.log (etaLD + 2) := Real.log_nonneg (by linarith only [hLD])
   have hcCδ_nn : 0 ≤ Real.log C_δ := Real.log_nonneg hCδ
   have h1δ : 1 / δ ≤ C_δ * ((L : ℝ) + 2) ^ p_δ :=
@@ -194,7 +140,7 @@ theorem ldAffineRefinementSteps_and_amp_le_exp {L : ℕ} {etaLD μ c₀ c₁ del
     (ldAffineRefinementSteps L etaLD c₀ c₁ delta' : ℝ) ≤ Real.exp (cTau * LL) ∧
       ldAffineAmplificationBound L etaLD c₀ c₁ delta' ≤ Real.exp (cAmp * LL ^ 2) := by
   intro LL M8 cTau cAmp
-  have hLL1 : 1 ≤ LL := one_le_log_add_two_s3 hL
+  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
   have hM8_ge1 : 1 ≤ M8 := le_max_left _ _
   have hlogLD2_nn : 0 ≤ Real.log (etaLD + 2) := Real.log_nonneg (by linarith only [hLD])
   have hlog4nn : 0 ≤ Real.log (4 / delta') :=
@@ -358,8 +304,8 @@ theorem ldTree_step3_parameters_le_quasipoly {K' etaLD μ C_r C_δ cCnt : ℝ} {
   refine ⟨cBout, by dsimp only [cBout]; linarith only [hcCnt, hcXiR_nn], ?_⟩
   intro L rG count c₀ c₁ δ hL _hrG1 hrG hcount_exp hc₀ hc₀₁ hc₁ hsep htop hδ hδ1 hδ_hi
     LL Q delta' τ Bout
-  have hLL1 : 1 ≤ LL := one_le_log_add_two_s3 hL
-  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_log_add_two_s3 hL
+  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
+  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_log_add_two hL
   have hLL_le_LL2 : LL ≤ LL ^ 2 := by nlinarith only [hLL1]
   have hLL2_le_LL3 : LL ^ 2 ≤ LL ^ 3 := by nlinarith only [hLL1, hLL_le_LL2]
   have hQ1 : 1 ≤ Q := by
@@ -461,8 +407,8 @@ theorem ldTree_step3_parameters_le_quasipoly {K' etaLD μ C_r C_δ cCnt : ℝ} {
         ((⌊Real.exp (uniformLDBasisLogBound K' L q rG etaLD (etaLD - c₁) (ζ ^ 2))⌋₊ :
           ℕ) : ℝ) := by dsimp only [Dref1, ldAffineRefinementRefBond]; push_cast; rfl
     rw [hcast]
-    have h := mul_le_exp_s3 (Nat.cast_nonneg _)
-      (pow_le_exp_s3 (Nat.cast_nonneg rG) hrG_exp 2) hfl
+    have h := mul_le_exp_of_le_exp (Nat.cast_nonneg _)
+      (pow_le_exp_of_le_exp (Nat.cast_nonneg rG) hrG_exp 2) hfl
     refine h.trans (Real.exp_le_exp.mpr ?_); dsimp only [cDref1]; rw [Nat.cast_ofNat]
   set xiR := ldAffineRefinementTrimRadius K' L q rG etaLD c₀ c₁ delta'
   have hinvXiR_exp : 1 / xiR ≤ Real.exp (cXiR * Q) := by
@@ -474,22 +420,23 @@ theorem ldTree_step3_parameters_le_quasipoly {K' etaLD μ C_r C_δ cCnt : ℝ} {
       rw [one_div_div]; ring]
     have hinvζQ : 1 / ζ ≤ Real.exp (cZeta * Q) :=
       hinvZeta_exp.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hLL2_le_Q hcZeta_nn))
-    have h := mul_le_exp_s3 (Real.sqrt_nonneg _)
-      (mul_le_exp_s3 (Nat.cast_nonneg _) hinvζQ hDref1_exp) hsq
+    have h := mul_le_exp_of_le_exp (Real.sqrt_nonneg _)
+      (mul_le_exp_of_le_exp (Nat.cast_nonneg _) hinvζQ hDref1_exp) hsq
     refine h.trans (Real.exp_le_exp.mpr ?_); dsimp only [cXiR]; exact le_rfl
   have hBout_exp : (Bout : ℝ) ≤ Real.exp (cBout * Q) := by
     have hxiR_nn : 0 ≤ xiR := by dsimp only [xiR, ldAffineRefinementTrimRadius]; positivity
     have hdiv : (count : ℝ) / xiR ^ 2 ≤ Real.exp ((cCnt + 2 * cXiR) * Q) := by
       rw [div_eq_mul_one_div, ← one_div_pow]
-      have h := mul_le_exp_s3 (sq_nonneg _) hcount_exp
-        (pow_le_exp_s3 (div_nonneg zero_le_one hxiR_nn) hinvXiR_exp 2)
+      have h := mul_le_exp_of_le_exp (sq_nonneg _) hcount_exp
+        (pow_le_exp_of_le_exp (div_nonneg zero_le_one hxiR_nn) hinvXiR_exp 2)
       refine h.trans (Real.exp_le_exp.mpr ?_); rw [Nat.cast_ofNat]
     have hceil : ((⌈(count : ℝ) / xiR ^ 2⌉₊ : ℕ) : ℝ) ≤ Real.exp ((1 + cCnt + 2 * cXiR) * Q) := by
-      have h := ceil_le_exp_s3 (by positivity) (by positivity) hQ1 hdiv
+      have h := ceil_le_exp_of_le_exp (by positivity) (by positivity) hQ1 hdiv
       refine h.trans (Real.exp_le_exp.mpr ?_); rw [add_assoc]
     dsimp only [Bout, ldAffineRefinementOutputBond]
     rw [Nat.cast_mul]
-    refine (mul_le_exp_s3 (Nat.cast_nonneg _) hcount_exp hceil).trans (Real.exp_le_exp.mpr ?_)
+    refine (mul_le_exp_of_le_exp (Nat.cast_nonneg _) hcount_exp hceil).trans
+      (Real.exp_le_exp.mpr ?_)
     dsimp only [cBout]; linarith only []
   have htau_Q : (τ : ℝ) ≤ Real.exp (cBout * Q) := by
     refine htau_exp.trans (Real.exp_le_exp.mpr ?_)

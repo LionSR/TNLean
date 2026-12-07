@@ -37,7 +37,7 @@ Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, `fig:merge-prime`, Theorem
 
 open ManyBody (interval)
 open Cslib Matrix MeasureTheory
-open scoped BigOperators ENNReal ComplexOrder MatrixOrder InnerProductSpace
+open scoped ENNReal MatrixOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

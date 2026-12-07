@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ALVVQuery
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
 
 /-!
@@ -31,32 +30,72 @@ namespace TNLean.MPS.AreaLaw.ALVV
 
 open TNLean.MPS.AreaLaw
 
-section BasisEnvelopeHelpers
+section ElementaryLogExpBounds
 
-private lemma one_le_log_add_two_be {L : ℕ} (hL : 2 ≤ L) :
+/-- For `L ≥ 2`, `1 ≤ log (L + 2)`. -/
+theorem one_le_log_add_two {L : ℕ} (hL : 2 ≤ L) :
     (1 : ℝ) ≤ Real.log ((L : ℝ) + 2) := by
   have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
   rw [← Real.log_exp 1]
   exact Real.log_le_log (Real.exp_pos 1)
     ((by linarith only [Real.exp_one_lt_d9] : Real.exp 1 ≤ 4).trans h4)
 
-private lemma one_le_log_log_add_two_be {L : ℕ} (hL : 2 ≤ L) :
+/-- For `L ≥ 2`, `1 ≤ log (log (L + 2) + 2)`. -/
+theorem one_le_log_log_add_two {L : ℕ} (hL : 2 ≤ L) :
     (1 : ℝ) ≤ Real.log (Real.log ((L : ℝ) + 2) + 2) := by
-  have hLL := one_le_log_add_two_be hL
+  have hLL := one_le_log_add_two hL
   rw [← Real.log_exp 1]
   exact Real.log_le_log (Real.exp_pos 1) (by linarith only [Real.exp_one_lt_d9, hLL])
 
-private lemma half_log_add_two_le_log_be {L : ℕ} (hL : 2 ≤ L) :
+/-- Adding two exponential envelopes adds at most `1` to the larger exponent coefficient when
+`1 ≤ Q`. -/
+theorem add_le_exp_of_le_exp {a b c1 c2 Q : ℝ} (hQ : 1 ≤ Q)
+    (ha : a ≤ Real.exp (c1 * Q)) (hb : b ≤ Real.exp (c2 * Q)) :
+    a + b ≤ Real.exp ((1 + max c1 c2) * Q) := by
+  have h1 : a ≤ Real.exp (max c1 c2 * Q) :=
+    ha.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith)))
+  have h2 : b ≤ Real.exp (max c1 c2 * Q) :=
+    hb.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith)))
+  have h2e : (2 : ℝ) ≤ Real.exp Q :=
+    (by linarith only [Real.exp_one_gt_d9] : (2 : ℝ) ≤ Real.exp 1).trans (Real.exp_le_exp.mpr hQ)
+  calc a + b ≤ 2 * Real.exp (max c1 c2 * Q) := by linarith only [h1, h2]
+    _ ≤ Real.exp Q * Real.exp (max c1 c2 * Q) :=
+        mul_le_mul_of_nonneg_right h2e (Real.exp_pos _).le
+    _ = Real.exp ((1 + max c1 c2) * Q) := by rw [← Real.exp_add]; congr 1; ring
+
+/-- Multiplying two exponential envelopes adds their exponent coefficients. -/
+theorem mul_le_exp_of_le_exp {a b c1 c2 Q : ℝ} (hb0 : 0 ≤ b)
+    (ha : a ≤ Real.exp (c1 * Q)) (hb : b ≤ Real.exp (c2 * Q)) :
+    a * b ≤ Real.exp ((c1 + c2) * Q) := by
+  calc a * b ≤ Real.exp (c1 * Q) * Real.exp (c2 * Q) :=
+        mul_le_mul ha hb hb0 (Real.exp_pos _).le
+    _ = Real.exp ((c1 + c2) * Q) := by rw [← Real.exp_add]; congr 1; ring
+
+/-- Raising an exponential envelope to a natural power multiplies its exponent coefficient. -/
+theorem pow_le_exp_of_le_exp {a c Q : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ Real.exp (c * Q)) (k : ℕ) :
+    a ^ k ≤ Real.exp (((k : ℝ) * c) * Q) := by
+  calc a ^ k ≤ (Real.exp (c * Q)) ^ k := pow_le_pow_left₀ ha0 ha k
+    _ = Real.exp (((k : ℝ) * c) * Q) := by rw [← Real.exp_nat_mul]; congr 1; ring
+
+/-- Taking `Nat.ceil` of a nonnegative exponential envelope increases the exponent coefficient by at
+most `1` when `0 ≤ c` and `1 ≤ Q`. -/
+theorem ceil_le_exp_of_le_exp {x c Q : ℝ} (hx : 0 ≤ x) (hc : 0 ≤ c) (hQ : 1 ≤ Q)
+    (h : x ≤ Real.exp (c * Q)) :
+    ((Nat.ceil x : ℕ) : ℝ) ≤ Real.exp ((1 + c) * Q) := by
+  have h1 : ((Nat.ceil x : ℕ) : ℝ) ≤ x + 1 := (Nat.ceil_lt_add_one hx).le
+  have h2 : (1 : ℝ) ≤ Real.exp (0 * Q) := by simp
+  have h3 := add_le_exp_of_le_exp hQ h h2
+  rw [max_eq_left hc] at h3
+  exact h1.trans h3
+
+private lemma half_log_add_two_le_log {L : ℕ} (hL : 2 ≤ L) :
     Real.log ((L : ℝ) + 2) / 2 ≤ Real.log (L : ℝ) := by
   have hsq : (L : ℝ) + 2 ≤ (L : ℝ) ^ 2 := by
     exact_mod_cast (show L + 2 ≤ L ^ 2 by nlinarith only [hL])
   have hlog := Real.log_le_log (by positivity) hsq
   rw [Real.log_pow] at hlog; push_cast at hlog; linarith only [hlog]
 
-private lemma log_le_self_of_pos_be {x : ℝ} (hx : 0 < x) : Real.log x ≤ x := by
-  have := Real.log_le_sub_one_of_pos hx; linarith only [this]
-
-private lemma rpow_quarter_three_quarters_le_add_be {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+private lemma rpow_quarter_three_quarters_le_add {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     x ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ) ≤ x + y := by
   have hm : 0 ≤ max x y := le_trans hx (le_max_left x y)
   calc x ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ)
@@ -70,7 +109,7 @@ private lemma rpow_quarter_three_quarters_le_add_be {x y : ℝ} (hx : 0 ≤ x) (
         · rw [← Real.rpow_add (lt_of_le_of_ne hm (Ne.symm h0))]; norm_num
     _ ≤ x + y := max_le (by linarith only [hy]) (by linarith only [hx])
 
-end BasisEnvelopeHelpers
+end ElementaryLogExpBounds
 
 section BasisEnvelopes
 
@@ -92,9 +131,9 @@ theorem clog_softLDGenerateCount_s_le {L q rG : ℕ} {etaLD μ w C_r : ℝ} {p_r
       Nat.ceil ((12 + 2 * Real.log C_r + 2 * (p_r : ℝ)) * (μ / 54) + 2) := by
   intro D s
   let LL := Real.log ((L : ℝ) + 2)
-  have hLL1 : 1 ≤ LL := one_le_log_add_two_be hL
+  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
   have hlogL_pos : 0 < Real.log (L : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < L))
-  have hlogL_lo : LL / 2 ≤ Real.log (L : ℝ) := half_log_add_two_le_log_be hL
+  have hlogL_lo : LL / 2 ≤ Real.log (L : ℝ) := half_log_add_two_le_log hL
   let ell := softLDTreeEll q w etaLD
   obtain ⟨_, _, _, hS20, hell100, _, _, _, _, _, _, _, _, _, _, _, _⟩ :=
     softLDTree_scalar_calibration hq hw hLD.le
@@ -175,7 +214,7 @@ theorem clog_softLDGenerateCount_s_le {L q rG : ℕ} {etaLD μ w C_r : ℝ} {p_r
     have h1 := Real.log_le_log hs_pos hs_le
     rw [Real.log_mul (by positivity) hApos.ne',
       Real.log_mul (by norm_num) (by positivity)] at h1
-    have h2 := log_le_self_of_pos_be hApos
+    have h2 := Real.log_le_self hApos.le
     have hCr_nn : 0 ≤ Real.log C_r := Real.log_nonneg hCr
     have h3 : (10 + 2 * Real.log C_r) * 1 ≤ (10 + 2 * Real.log C_r) * LL :=
       mul_le_mul_of_nonneg_left hLL1 (by linarith only [hCr_nn])
@@ -237,8 +276,8 @@ theorem uniformLDBasisLogBound_le_quasipoly {K' etaLD C_r A_v A_e : ℝ} {q p_r 
   let C : ℝ := K' * (C_u ^ 3 * C_g + etaLD * C_u + (C_g + C_a) * C_u) * C_la
   refine ⟨C, by positivity, ?_⟩
   intro L rInner v eps hL hv heps heps1 hrInner hv_lo heps_lo LL
-  have hLL1 : 1 ≤ LL := one_le_log_add_two_be hL
-  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_log_add_two_be hL
+  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
+  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_log_add_two hL
   have hLL_le_sq : LL ≤ LL ^ 2 := by nlinarith only [hLL1]
   have hlogLL_le : Real.log LL ≤ Real.log (LL + 2) :=
     Real.log_le_log (by linarith only [hLL1]) (by linarith only [])
@@ -363,7 +402,7 @@ theorem uniformLDBasisLogBound_le_quasipoly {K' etaLD C_r A_v A_e : ℝ} {q p_r 
     have hmix : (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) ≤ (C_g + C_a) * LL ^ 2 := by
       calc (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ)
           ≤ 1 / g + a :=
-            rpow_quarter_three_quarters_le_add_be (by positivity) (by linarith only [ha_ge1])
+            rpow_quarter_three_quarters_le_add (by positivity) (by linarith only [ha_ge1])
         _ ≤ C_g * LL + C_a * LL ^ 2 := add_le_add hinvg_le ha_le
         _ ≤ C_g * LL ^ 2 + C_a * LL ^ 2 := by nlinarith only [hLL_le_sq, hCg1]
         _ = (C_g + C_a) * LL ^ 2 := by ring
@@ -398,8 +437,8 @@ theorem fourthOrderLogScale_le_mul_log_log {L q : ℕ} {etaLD μ w : ℝ}
     let cS : ℝ := Real.log (q : ℝ) + Real.log (1 + 12 / μ) + Real.log (etaLD + 3) + 21
     fourthOrderLogScale q (min w 1) etaLD ≤ cS * Real.log (LL + 2) := by
   intro LL cS
-  have hLL1 : 1 ≤ LL := one_le_log_add_two_be hL
-  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_log_add_two_be hL
+  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
+  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_log_add_two hL
   have hlogq_nn : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
   set g := min w 1
   have hg_pos : 0 < g := lt_min hw zero_lt_one

@@ -26,34 +26,6 @@ namespace TNLean.MPS.AreaLaw.ALVV
 
 open TNLean.MPS.AreaLaw
 
-section ParameterHelpers
-
-private lemma one_le_log_add_two_pe {L : ℕ} (hL : 2 ≤ L) :
-    (1 : ℝ) ≤ Real.log ((L : ℝ) + 2) := by
-  have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
-  rw [← Real.log_exp 1]
-  exact Real.log_le_log (Real.exp_pos 1)
-    ((by linarith only [Real.exp_one_lt_d9] : Real.exp 1 ≤ 4).trans h4)
-
-private lemma one_le_log_log_add_two_pe {L : ℕ} (hL : 2 ≤ L) :
-    (1 : ℝ) ≤ Real.log (Real.log ((L : ℝ) + 2) + 2) := by
-  have hLL := one_le_log_add_two_pe hL
-  rw [← Real.log_exp 1]
-  exact Real.log_le_log (Real.exp_pos 1) (by linarith only [Real.exp_one_lt_d9, hLL])
-
-private lemma mul_le_exp_pe {a b c1 c2 Q : ℝ} (hb0 : 0 ≤ b)
-    (ha : a ≤ Real.exp (c1 * Q)) (hb : b ≤ Real.exp (c2 * Q)) :
-    a * b ≤ Real.exp ((c1 + c2) * Q) := by
-  calc a * b ≤ Real.exp (c1 * Q) * Real.exp (c2 * Q) := mul_le_mul ha hb hb0 (Real.exp_pos _).le
-    _ = Real.exp ((c1 + c2) * Q) := by rw [← Real.exp_add]; congr 1; ring
-
-private lemma pow_le_exp_pe {a c Q : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ Real.exp (c * Q)) (k : ℕ) :
-    a ^ k ≤ Real.exp (((k : ℝ) * c) * Q) := by
-  calc a ^ k ≤ (Real.exp (c * Q)) ^ k := pow_le_pow_left₀ ha0 ha k
-    _ = Real.exp (((k : ℝ) * c) * Q) := by rw [← Real.exp_nat_mul]; congr 1; ring
-
-end ParameterHelpers
-
 section SoftGenerateAndSamplingEnvelopes
 
 /-- The short-leaf Hilbert space dimension `q ^ (4 * ell)` is bounded by the soft-`Generate`
@@ -142,8 +114,8 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
     (by linarith only [le_trans hcBop_nn (le_max_left cBop ((P : ℝ) * cBop))]) (le_max_left _ _)
   refine ⟨C, hCpos, ?_⟩
   intro L rG w hL hrG1 hrG hw hw_lo hw_hi LL Q width D Bop s power count
-  have hLL1 : 1 ≤ LL := one_le_log_add_two_pe hL
-  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_log_add_two_pe hL
+  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
+  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_log_add_two hL
   have hLL_le_LL2 : LL ≤ LL ^ 2 := by nlinarith only [hLL1]
   have hLL2_le_LL3 : LL ^ 2 ≤ LL ^ 3 := by nlinarith only [hLL1, hLL_le_LL2]
   have hQ1 : 1 ≤ Q := by
@@ -194,7 +166,7 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
     have h1 : ((Bop ^ power : ℕ) : ℝ) ≤ (Bop : ℝ) ^ P := by
       simpa only [Nat.cast_pow] using
         (Nat.cast_le (α := ℝ)).mpr (Nat.pow_le_pow_right hBop1 hpower_le)
-    exact h1.trans (pow_le_exp_pe (Nat.cast_nonneg Bop) hBop_exp P)
+    exact h1.trans (pow_le_exp_of_le_exp (Nat.cast_nonneg Bop) hBop_exp P)
   clear hBop_as
   have hrG_exp : (rG : ℝ) ≤ Real.exp (cR * Q) := by
     have h1 : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
@@ -235,8 +207,8 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
       have h1 : 1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2)) ≤
           (3 + cR + cD) * Q := by nlinarith only [hlogrG, hlogD_le, hlogB, hQ1]
       exact h1.trans (by linarith only [Real.add_one_le_exp ((3 + cR + cD) * Q)])
-    have hprod := mul_le_exp_pe hApos.le
-      (mul_le_exp_pe (Nat.cast_nonneg rG) h4097 hrG_exp) hAexp
+    have hprod := mul_le_exp_of_le_exp hApos.le
+      (mul_le_exp_of_le_exp (Nat.cast_nonneg rG) h4097 hrG_exp) hAexp
     refine hs_le_real.trans (hprod.trans (Real.exp_le_exp.mpr ?_))
     dsimp only [cSs]; nlinarith only [hQ1]
   have hs2 : 2 ≤ s := by
@@ -250,8 +222,8 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
       dsimp only [count, power]
       simpa only [Nat.cast_mul, Nat.cast_pow] using
         (Nat.cast_le (α := ℝ)).mpr (softLDGenerate_count_pow_s_le hD2 hs2)
-    have hmul := mul_le_exp_pe (sq_nonneg _) hD_exp
-      (pow_le_exp_pe (Nat.cast_nonneg s) hs_exp 2)
+    have hmul := mul_le_exp_of_le_exp (sq_nonneg _) hD_exp
+      (pow_le_exp_of_le_exp (Nat.cast_nonneg s) hs_exp 2)
     refine hcast.trans (hmul.trans (Real.exp_le_exp.mpr ?_))
     dsimp only [cCnt]; rw [Nat.cast_ofNat]
   have hmono : ∀ {x c : ℝ}, x ≤ Real.exp (c * Q) → c ≤ C → x ≤ Real.exp (C * Q) := fun hx hc ↦

@@ -31,11 +31,11 @@ low-density merge-tree and Step 3 refinement algorithm (ALVV, arXiv:1602.08828v2
 -/
 
 open ManyBody (interval mem_interval cutMatrix)
-open scoped BigOperators TensorProduct InnerProductSpace
+open scoped BigOperators TensorProduct
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
-open TNLean.MPS.AreaLaw Matrix
+open TNLean.MPS.AreaLaw
 
 section IntervalDefinitions
 
@@ -95,7 +95,7 @@ private lemma intervalReadVec_toEuclideanCLM {L q p r : ℕ} (hpr : p ≤ r) (hr
   let e : (Fin (r - p) → Fin q) ≃ (interval L p r → Fin q) :=
     Equiv.piCongrLeft' (fun _ ↦ Fin q) (intervalShiftOrderIso hpr hrL).toEquiv
   ext x
-  change (M *ᵥ v.ofLp) (e x) = (M.submatrix e e *ᵥ (v.ofLp ∘ e)) x
+  change Matrix.mulVec M v.ofLp (e x) = Matrix.mulVec (M.submatrix e e) (v.ofLp ∘ e) x
   simp only [Matrix.mulVec, dotProduct, Matrix.submatrix_apply, Function.comp_apply]
   exact (Equiv.sum_comp e (fun y ↦ M (e x) y * v.ofLp y)).symm
 
@@ -498,7 +498,7 @@ theorem IsIntervalOpenMPO.apply_openMPS {L q p r B b : ℕ} {hpr : p ≤ r} {hrL
   exact hres
 
 /-- Every vector in the image of a subspace `S` (dim `≤ d`, MPS bond `≤ b`) under all words of
-length `power` in `n` interval open-MPOs of bond `≤ B` (`1 ≤ B`) has open-MPS bond at most
+length `power` in `n` interval open-MPOs of bond `≤ B` has open-MPS bond at most
 `n ^ power * d * (B ^ power * b)`. Supporting ALVV, arXiv:1602.08828v2, Lemma `l:er` and
 Theorem `t:alg2`. -/
 theorem isIntervalOpenMPS_iSup_wordFamily {L q p r n B power d b : ℕ}
@@ -524,7 +524,8 @@ theorem isIntervalOpenMPS_iSup_wordFamily {L q p r n B power d b : ℕ}
       | cons a tl ih =>
         simp only [List.map_cons, List.prod_cons, ih]
         ext v x
-        change ((W a) *ᵥ (((tl.map W).prod) *ᵥ v.ofLp)) x = (((W a) * (tl.map W).prod) *ᵥ v.ofLp) x
+        change Matrix.mulVec (W a) (Matrix.mulVec (tl.map W).prod v.ofLp) x =
+          Matrix.mulVec (W a * (tl.map W).prod) v.ofLp x
         rw [Matrix.mulVec_mulVec]
     simpa only [wordFamily, wordMat, List.map_ofFn, Function.comp_def] using
       hlist (List.ofFn (fun j : Fin power ↦ (finFunctionFinEquiv.symm u) j))
@@ -565,7 +566,7 @@ theorem isIntervalOpenMPS_iSup_wordFamily {L q p r n B power d b : ℕ}
 
 end MPOAndWordFamily
 
-section FullIntervalBridge
+section FullIntervalOpenMPS
 
 /-- On the full chain `[0, L)`, `IsIntervalOpenMPS` is equivalent to `IsOpenMPS` of
 `fullIntervalRead`. -/
@@ -607,6 +608,6 @@ theorem isIntervalOpenMPS_fullIntervalFilter {L q B b : ℕ}
   exact IsOpenMPS.toEuclideanLin (ψ := fullIntervalEquiv L q v) (by simpa [hv_eq] using hv)
     Kmat hKcut
 
-end FullIntervalBridge
+end FullIntervalOpenMPS
 
 end TNLean.MPS.AreaLaw.ALVV
