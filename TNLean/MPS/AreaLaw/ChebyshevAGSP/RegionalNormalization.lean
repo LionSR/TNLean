@@ -22,6 +22,9 @@ zero vector; neither regional positivity nor a common vector is an input.
 by that minimum divided by the number of middle-core bonds on each bond.
 The printed denominator has one bond too few; see
 `https://sirui-lu.com/QICLean/paper-gaps/aklv13_robustness_constants.pdf`.
+Applies to `exists_regional_minimum_shifts`,
+`normalizedCutBlocks_posSemidef_of_core_shifts`,
+`exists_normalized_chain_data`, `original_chain_robustness`.
 
 Source: AKLV, arXiv:1301.1162v1, Section 6.1, normalization preceding
 Theorem 6.1.
@@ -265,9 +268,6 @@ The regional shifts, their positivity, and the normalized energy range
 are derived from the original nearest-neighbour positive contractions.
 Only the original ground eigenvector and gap are spectral inputs.
 The cutoff uses the universal upper bound six for the shifted energy.
-
-**Local fix:** Normalization uses the corrected middle-core shift described
-in `https://sirui-lu.com/QICLean/paper-gaps/aklv13_robustness_constants.pdf`.
 
 Source: AKLV, arXiv:1301.1162v1, Section 6.1 and Theorem 6.1.
 -/

@@ -24,7 +24,10 @@ This is not the subsequent low-density minimal-dimension argument.
 **Scope restriction (interior windows):** The stated five-region geometry
 is retained. The buffer `3*w ≤ eta` matches the nonnegativity of the lower
 cutoff `eta - 3*w`. Boundary and short intervals remain separate;
-see `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
+see `docs/paper-gaps/alvv16_low_energy_family_scope.tex`. Applies to
+`exists_fixed_bandwidth_five_region_regional_low_energy_family`,
+`exists_fixed_bandwidth_five_region_low_energy_family`,
+`exists_fixed_bandwidth_five_region_canonical_low_energy_family`.
 
 It also contains the following results.
 
@@ -251,11 +254,6 @@ arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1027–1041.
 Assumption (LD), lines 281–284, declares the bandwidth fixed. Dependence
 on that fixed bandwidth is retained explicitly in the chosen constant.
 This is not the subsequent low-density minimal-dimension argument.
-
-**Scope restriction (interior windows):** The stated five-region geometry
-is retained. The buffer `3*w ≤ eta` matches the nonnegativity of the lower
-cutoff `eta - 3*w`. Boundary and short intervals remain separate;
-see `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
 open Matrix
@@ -376,11 +374,6 @@ This supports ALVV, arXiv:1602.08828v2, Theorem `t:aisgapless`, lines
 The minimum is derived from the constructed normalized ground vector and
 positive-semidefinite lower bound. No gap or simple-spectrum assumption is
 made.
-
-**Scope restriction (interior windows):** The fixed-bandwidth and interior
-five-region scope is unchanged. The buffer `3*w ≤ eta` is explicit;
-see `docs/paper-gaps/alvv16_low_energy_family_scope.tex`. Extension to a
-fixed arbitrary physical interval as the scale grows remains separate.
 -/
 
 open Matrix

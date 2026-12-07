@@ -21,14 +21,18 @@ of its internal intervals except on a set of measure at most
 Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1777–1817.
 
 **Scope restriction (block leaves, fixed failure scale and capped gap):**
-The leaves have at most four window lengths; the estimate retains
-min(gamma,1), the hard-clipped family and the fixed scale (L+1)^(-2).
-Only descendants of the specified full-chain root are asserted viable.
-Runtime and the soft-Hamiltonian energy procedure are separate results.
-See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
+The leaves have at most four window lengths, the failure scale is
+`(L + 1)^(-2)`, and the quantitative dependence retains `min gamma 1` with the
+actual hard-clipped Hamiltonian family. In
+`exists_physical_dg_canonical_tree_joint_probability`, only descendants of the
+specified full-chain root are asserted viable;
+`exists_physical_dg_canonical_interval_sampling_data` treats one-step sampling
+data without asserting joint tree probability. Runtime and the soft-Hamiltonian
+energy procedure are separate results. See
+`docs/paper-gaps/alvv16_approximation_parameters.tex`.
 
-**Local fix (assignment and integer rounds):** The construction uses the
-current-space assignment and larger integer round count documented in
+**Local fix (assignment and integer rounds):** Both theorems use the literal
+current-space iteration and larger integer round count documented in
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 
 It also contains the following results.
@@ -51,17 +55,6 @@ children and global seeds. The same data give unconditional dimensions and
 recorded ranks for every space of the existing balanced recursion and the
 true local failure bound. Source: ALVV, arXiv:1602.08828v2,
 Figure `fig:algo1`, lines 1777–1817.
-
-**Scope restriction (block leaves, fixed failure scale and capped gap):**
-The width is four window lengths, the failure scale is (L+1)^(-2), and
-the quantitative dependence retains min(gamma,1). The family acts through
-the actual hard-clipped Hamiltonian. See
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
-
-**Local fix (assignment and integer rounds):** Every parent uses the
-literal current-space iteration and larger integer round count documented
-in `docs/paper-gaps/alvv16_approximation_parameters.tex`. Joint tree
-probability and runtime remain separate assertions.
 -/
 
 open scoped TensorProduct ComplexOrder MatrixOrder Matrix.Norms.L2Operator

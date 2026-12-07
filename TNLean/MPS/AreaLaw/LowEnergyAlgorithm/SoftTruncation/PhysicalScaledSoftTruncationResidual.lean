@@ -17,27 +17,12 @@ operator on the whole original low-energy window. The scalar remainder is
 factored through an exponential of the same regional operator. No moment or
 residual estimate is assumed in the physical theorem.
 
-**Local fix (corrected residual comparison):** The scale is positive and at
-most four times the positive order. This is a corrected auxiliary to ALVV,
-arXiv:1602.08828v2, `def:soft-trunc` and `lem:exp-approx`, lines 1175–1255,
-rather than the printed first uniform energy estimate or the reverse
-spectral comparison. See
-`docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex`.
-
 ## The physical soft-truncation residual on the soft spectral window
 
 The actual soft Hamiltonian is compared with a hard truncation only in matrix
 order. The resulting high-projection coercivity controls an exponential moment
 on its own low-energy space. The scalar remainder then bounds the difference
 from the original Hamiltonian on that same space.
-
-**Local fix (corrected residual comparison):** The scale is
-positive and at most four times the positive order. The explicit reverse cutoff condition
-is retained with correction `(t / 2) * (1 / 2) ^ m`.
-This is a corrected auxiliary to ALVV, arXiv:1602.08828v2, `def:soft-trunc`
-and `lem:exp-approx`, lines 1178–1255. It does not assert the printed first
-uniform energy estimate or a spectral-subspace comparison. See
-`docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex`.
 
 ## Two residuals with the same regional and ground energies
 
@@ -46,13 +31,6 @@ regional minima. Equality follows from their normalized ground witnesses;
 the corresponding centered original ground energies then agree as well.
 Thus both estimates apply to one literal soft Hamiltonian, with its own
 actual eigenbasis and ground energy.
-
-**Local fix (corrected residual comparison):** The positive scale
-is at most four times the positive order. This is a
-corrected auxiliary to ALVV, arXiv:1602.08828v2, `def:soft-trunc` and
-`lem:exp-approx`, lines 1178–1255. The reverse estimate retains its explicit
-scale condition. The false printed uniform energy estimate is discussed in
-`docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex`.
 
 ## Directed physical soft spectral comparisons at prescribed accuracy
 
@@ -61,26 +39,25 @@ two residuals, with their common regional minima, control the displacement
 of the actual ground energies and both enlarged spectral windows. Neither
 a residual estimate nor a spectral comparison is supplied as a hypothesis.
 
-**Local fix (corrected residual comparison):** The scale is three times the order.
-This is a corrected auxiliary to ALVV, arXiv:1602.08828v2, `def:soft-trunc` and
-`lem:exp-approx`, lines 1178–1255. The bandwidth and enlargement are positive;
-the source's printed first uniform energy estimate and its gap prescription
-are not asserted. See
-`docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex`.
+**Local fix (corrected residual comparison):** These theorems are corrected
+auxiliaries to ALVV, arXiv:1602.08828v2, `def:soft-trunc` and `lem:exp-approx`,
+lines 1175–1255, rather than the false printed uniform energy estimate or the
+source's gap prescription. `exists_interval_physical_scaled_soft_truncation_residual`,
+`exists_interval_physical_scaled_soft_reverse_residual`, and
+`exists_interval_physical_scaled_soft_residuals` take positive scale `t ≤ 4 * m`
+(with the explicit reverse cutoff condition and correction `(t / 2) * (1 / 2) ^ m`
+in the reverse-residual statements);
+`exists_interval_physical_scaled_soft_low_energy_closeness` takes `t = 3 * m`
+with positive bandwidth and enlargement; and the equal-scale theorems below
+take `t = m`. See `docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex`.
 
-## Two residuals with the same regional and ground energies
-
-The original-window and soft-window constructions have the same attained
-regional minima. Equality follows from their normalized ground witnesses;
-the corresponding centered original ground energies then agree as well.
-Thus both estimates apply to one literal soft Hamiltonian, with its own
-actual eigenbasis and ground energy.
-
-**Scope restriction (one interval and equal scale and order):** This is a
-corrected auxiliary to ALVV, arXiv:1602.08828v2, `def:soft-trunc` and
-`lem:exp-approx`, lines 1178–1255. The reverse estimate retains its explicit
-scale condition. The false printed uniform energy estimate is discussed in
-`docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex`.
+**Scope restriction (one interval and equal scale and order):** These equal-scale
+auxiliaries (`t = m`) retain the explicit reverse scale condition (in
+`exists_interval_physical_soft_residuals`) and positive bandwidth and enlargement
+(in `exists_interval_physical_soft_low_energy_closeness`). See
+`docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex`. Applies to
+`exists_interval_physical_soft_residuals`,
+`exists_interval_physical_soft_low_energy_closeness`.
 
 It also contains the following results.
 
@@ -656,13 +633,6 @@ One logarithmic order is chosen before all chain and Hamiltonian data. The
 two residuals, with their common regional minima, control the displacement
 of the actual ground energies and both enlarged spectral windows. Neither
 a residual estimate nor a spectral comparison is supplied as a hypothesis.
-
-**Scope restriction (one interval and equal scale and order):** This is a
-corrected auxiliary to ALVV, arXiv:1602.08828v2, `def:soft-trunc` and
-`lem:exp-approx`, lines 1178–1255. The bandwidth and enlargement are positive;
-the source's printed first uniform energy estimate and its gap prescription
-are not asserted. See
-`docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex`.
 -/
 
 open ManyBody (interval)

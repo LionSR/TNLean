@@ -23,16 +23,16 @@ larger than one half extends to a unit chain vector in the viable span, with ene
 Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, equation `eq:conv`,
 lines 472–476, and Lemma `l:leading`, lines 493–505, using Lemma `l:within`, lines 509–515.
 
-**Scope restriction (nontrivial chains and bond bound):** The theorem assumes `0 < L` and
-`2 ≤ q`, as recorded in `docs/paper-gaps/lvv13_nontrivial_chain.tex`, and uses the library
+**Scope restriction (nontrivial chains and bond bound):** Both theorems assume `0 < L` and
+`2 ≤ q`, as recorded in `docs/paper-gaps/lvv13_nontrivial_chain.tex`, and use the library
 bound `constantCutBond q 1 1 Δ c`. Its dependence on dimension and gap is documented in
-`docs/paper-gaps/lvv13_constant_bond.tex`; the source's quantitative AKLV bound remains
-separate.
+`docs/paper-gaps/lvv13_constant_bond.tex`; the source's quantitative AKLV dependence
+`exp(O(Δ⁻¹ log³ q log(1/c)))` remains separate.
 
-The theorem concerns any boundary point within the convex program's tolerance of the actual
-boundary state, which includes the closest net element of Lemma `l:leading` (lines 493–495).
-The net and its cardinality bound (Claim `c:2`) remain an open gap, recorded in
-`docs/paper-gaps/lvv13_leading_net_point.tex`.
+The leading-vector theorem concerns any boundary point within the convex program's tolerance
+of the actual boundary state, which includes the closest net element of Lemma `l:leading`
+(lines 493–495). The net and its cardinality bound (Claim `c:2`) remain an open gap, recorded
+in `docs/paper-gaps/lvv13_leading_net_point.tex`.
 
 It also contains the following results.
 
@@ -56,11 +56,6 @@ state, whose left factor remains in the span of the viable set.
 
 This is an auxiliary version of Landau, Vazirani and Vidick, arXiv:1307.5143v1,
 `References/1307.5143/algo53.tex`, Lemma `l:within`, lines 509–515.
-
-**Scope restriction (nontrivial chains and bond bound):** The result assumes `0 < L` and
-`2 ≤ q` and uses `constantCutBond q 1 1 Δ c` from this library's area law. The source's
-quantitative dependence `exp(O(Δ⁻¹ log³ q log(1/c)))` is not established here. See
-`docs/paper-gaps/lvv13_nontrivial_chain.tex` and `docs/paper-gaps/lvv13_constant_bond.tex`.
 -/
 
 open scoped Matrix.Norms.L2Operator

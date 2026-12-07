@@ -30,6 +30,14 @@ The proof assembles the following ingredients:
 * an explicit normalized matrix-unit Kraus family for `fixedPointProj ρ`,
   followed by `kraus_rectangular_freedom'` to extract the physical-index
   isometry family
+
+**Local fix (square-root diagonal):** The source displayed equation `III_NT_RFP`
+(arXiv:1606.00608, line 1278) writes $A^i = X\Lambda U^i X^{-1}$ without a square root
+alongside the unit isometry condition on $U$ (lines 1281--1283). Against the reference
+tensor $\widehat{A} = \sqrt{\Lambda}\cdot(\text{matrix unit})$ (line 1300), a unit $U$
+forces the square-root dressing $\sqrt{\Lambda}$ in the decomposition; see
+`docs/paper-gaps/cpsv16_rfp_isometry_scope.tex`. Applies to `IsIsometryCanonicalForm`,
+`isIsometryCanonicalForm_of_rfp_nt`.
 -/
 
 open MPTensor
@@ -490,17 +498,6 @@ The square root appears because the source reference tensor is
 is imposed on \(\Lambda\) itself, equivalently on the diagonal fixed point
 \(\rho = \operatorname{diag}\Lambda\) of the transfer map.
 
-**Local fix (square-root diagonal):** The source's displayed equation
-III_NT_RFP (arXiv:1606.00608, line 1278) writes \(A^i = X\Lambda U^iX^{-1}\) with
-the diagonal \(\Lambda\) itself (no square root) alongside the unit isometry
-condition on \(U\) (lines 1281--1283). That literal pairing is inconsistent:
-against the reference tensor \(\widehat A = \sqrt\Lambda\cdot(\text{matrix
-unit})\) (line 1300) the residual \(\Lambda^{-1}\widehat A\) has pair-index sum
-\(\delta/\Lambda_\alpha\), not \(\delta\), so a unit \(U\) forces the square-root
-dressing \(\sqrt\Lambda\) in the decomposition. This \(\Lambda\to\sqrt\Lambda\)
-change is a local correction of the source display, mathematically correct as
-stated; it is documented in `docs/paper-gaps/cpsv16_rfp_isometry_scope.tex`.
-
 This records the diagonal j = j' case of the source isometry condition. The
 cross-block \(\delta_{j,j'}\) orthogonality between distinct normal-tensor blocks
 is a separate condition, recorded in
@@ -553,13 +550,7 @@ normalized diagonal fixed point of the transfer map; trace-normalization is then
 the trace identity \(\sum_k \rho_{k,k} = \operatorname{tr}\rho\). The square-root
 dressing \(\sqrt\Lambda\) matches the source reference tensor
 \(\widehat A = \sqrt\Lambda\cdot(\text{matrix unit})\) (arXiv:1606.00608,
-line 1300) and keeps \(U\) a genuine unit isometry.
-
-**Local fix (square-root diagonal):** the source display III_NT_RFP
-(line 1278) writes \(A^i = X\Lambda U^i X^{-1}\) without the square root; the
-\(\Lambda\to\sqrt\Lambda\) correction is documented in the predicate
-`IsIsometryCanonicalForm` and in
-`docs/paper-gaps/cpsv16_rfp_isometry_scope.tex`. -/
+line 1300) and keeps \(U\) a genuine unit isometry. -/
 theorem isIsometryCanonicalForm_of_rfp_nt (A : MPSTensor d D) [NeZero D]
     (hNT : Kraus.IsNormal A) (hRFP : IsTransferIdempotent A)
     (hLeft : ∑ i : Fin d, (A i)ᴴ * A i = 1) :

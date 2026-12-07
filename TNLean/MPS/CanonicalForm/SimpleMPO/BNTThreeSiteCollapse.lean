@@ -48,6 +48,13 @@ inverts every sector of the family.
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Appendix C.2, lines 1415--1438, 1666--1676, and 1719--1732.
+
+**Local fix (tail index):** The closing entry is $R_s(\beta_3,\alpha_1)$, as
+forced by the matrix-unit trace identity. This corrects the orientation of the
+single-sector display at arXiv:1606.00608, lines 1422--1438; see
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. Applies to
+`isMPOBlockLeftInverse_outer_inverse_threeSite_collapse`,
+`exists_isMPOBlockLeftInverse_outer_inverse_threeSite_collapse`.
 -/
 
 open scoped Matrix BigOperators
@@ -99,12 +106,6 @@ $s$, the contraction is
 \]
 Thus the middle slice has virtual indices $(\beta_1,\alpha_3)$ and the closing
 entry has indices $(\beta_3,\alpha_1)$.
-
-**Local fix (tail index):** the closing entry is
-$R_s(\beta_3,\alpha_1)$, as forced by the matrix-unit trace identity.  This is
-the corrected orientation of the single-sector display at lines 1422--1438,
-recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 This is the sector-family form of the Case I contraction at lines 1415--1438,
 used with the basis-of-normal-tensors inverse from lines 1666--1676 in the
@@ -220,10 +221,6 @@ theorem isMPOBlockLeftInverse_outer_inverse_threeSite_collapse
 /-- A one-letter simultaneous word span supplies inverse tensors whose two
 outer contractions of every three-site family closure leave the selected
 middle slice and closing entry.
-
-**Local fix (tail index):** the closing entry has the corrected orientation
-$R_s(\beta_3,\alpha_1)$ documented in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 The corrected orientation comes from the Case I display at lines 1422--1438;
 the family inverse is constructed at lines 1666--1676 and used in Case II at

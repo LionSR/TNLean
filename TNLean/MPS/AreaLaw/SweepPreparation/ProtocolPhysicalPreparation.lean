@@ -25,12 +25,17 @@ by the physical caller. The complete constructed circuit retains its derived
 stage support and the three-party bound of the prescribed participant table.
 
 **Scope restriction (contiguous chains):** The sites are Fin L. See
-`docs/paper-gaps/tnlean_one_dimensional_connected_domain_scope.tex`.
+`docs/paper-gaps/tnlean_one_dimensional_connected_domain_scope.tex`. Applies to
+`exists_preparation_of_local_circuits`, `exists_preparation_of_gappedGroundState`,
+`preparationConstruction`, `exists_uniform_preparation_family`.
 
 **Local fix (retired auxiliary registers):** Main registers alone form the
-physical blocks; auxiliary copies remain private at their actual retained
-owners. Their reference is a product by original copy, not by final party.
-See `docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
+physical blocks; every auxiliary copy-site label remains private at its actual
+retired owner, including parties with scalar physical output. Their reference
+is a product by original copy label, not by final party. See
+`docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`. Applies to
+`exists_preparation_of_local_circuits`, `exists_preparation_of_gappedGroundState`,
+`preparationConstruction`, `exists_uniform_preparation_family`.
 
 Source: the one-dimensional note, Part II, logarithmic width at lines 245–250,
 Construction `con:sweep` at lines 330–342, Proposition `prop:sweep` and proof
@@ -74,12 +79,6 @@ Source: the one-dimensional note, Part II, Construction `con:sweep` and
 Proposition `prop:sweep`, lines 330–384, and Theorem B with its routing
 argument, lines 575–603.
 This is a conditional intermediate result, not the full sweep proposition.
-
-**Local fix (terminal auxiliary registers):** Only main registers form the
-physical blocks. Every auxiliary copy-site label remains private at its actual
-retired owner, including parties with scalar physical output. The auxiliary
-reference is a product by original copy label, not by party. See
-`docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 -/
 
 noncomputable section
@@ -490,13 +489,6 @@ product input is the reference vector of the initial sheets.
 They give the existing distributed constructions without changing the circuit
 or the standard physical and private readout. The target vector is precisely
 the original ground vector in the main-register block coordinates.
-
-**Scope restriction (contiguous chains):** The sites are Fin L. See
-`docs/paper-gaps/tnlean_one_dimensional_connected_domain_scope.tex`.
-
-**Local fix (retired auxiliary registers):** Only main registers form physical
-blocks; all auxiliary copies remain private at their actual owners. See
-`docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 
 Source: the one-dimensional note, Part II, `prop:sweep`, lines 350–396 and
 579–585, and the proof of Theorem B, lines 587–615; polynomial-PEPS

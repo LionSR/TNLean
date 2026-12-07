@@ -40,6 +40,30 @@ This is the inactive-sector correction recorded in
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Appendix C.2, equations `QkKjs` and `Pis`, lines 1698--1737.
+
+**Local fix (inactive sectors):** The source removes zero blocks where
+$Q_k\sigma^{(N)}_3Q_k=0$ before equations `QkKjs` and `Pis`. These declarations
+retain the ambient Hayashi decomposition and restrict to positive-weight sectors
+$p_k\ne 0$ (excluding zero-weight Markov summands and resolving the positive-weight
+support); see `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
+Applies to `exists_bntMarkovBlockNonzero_of_probability_ne_zero`,
+`bntMarkovBlockNonzero_eq_of_probability_ne_zero`,
+`existsUnique_bntMarkovBlockNonzero_of_probability_ne_zero`, `bntSectorLabel`,
+`bntMarkovBlockNonzero_bntSectorLabel`, `bntMarkovBlockNonzero_iff_eq_bntSectorLabel`,
+`bntSectorProjection`, `bntSectorProjection_isOrthogonal`,
+`bntSectorProjection_mul_eq_zero`, `activeMarkovProjection`, `sum_bntSectorProjection`.
+
+**Scope restriction (closing matrices):** These generic algebraic declarations assume
+explicitly that every closing matrix $R_s$ is nonzero. For the normalized three-site
+reduced state used by the source, this condition follows from simplicity, SAL, and
+the common-weight construction by
+`MPOTensor.reducedBlockState_four_threeSiteFamilyClosure_nonzero_closing`; see
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. Applies to
+`bntMarkovBlockNonzero_eq_of_probability_ne_zero`,
+`existsUnique_bntMarkovBlockNonzero_of_probability_ne_zero`, `bntSectorLabel`,
+`bntMarkovBlockNonzero_bntSectorLabel`, `bntMarkovBlockNonzero_iff_eq_bntSectorLabel`,
+`bntSectorProjection`, `bntSectorProjection_isOrthogonal`,
+`bntSectorProjection_mul_eq_zero`, `sum_bntSectorProjection`.
 -/
 
 open scoped Matrix BigOperators
@@ -141,11 +165,6 @@ The conclusion is the existence part of equation `QkKjs`.  It follows
 directly from the three-site family closure and the trace-one left and right
 states in the Hayashi decomposition.
 
-**Local fix (inactive sectors):** the source removes summands for which
-$Q_k\sigma^{(N)}_3Q_k=0$.  The formal statement instead retains the ambient
-decomposition and restricts to $p_k\ne0$, as recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, equation `QkKjs`, lines 1733--1737. -/
 theorem exists_bntMarkovBlockNonzero_of_probability_ne_zero
     {K : (s : Fin g) → MPOTensor d (dim s)}
@@ -201,14 +220,6 @@ same-sector instance of the principal identity supplies a nonzero left
 factor; a mixed normal-sector instance forces the right factor of the second
 sector to vanish; a final same-sector instance contradicts its nonzero
 block.
-
-**Scope restriction (closing matrices):** this generic algebraic statement
-assumes explicitly that every closing matrix $R_s$ is nonzero.  For the
-normalized three-site reduced state used by the source, this condition follows
-from simplicity, SAL, and the common-weight construction by
-`MPOTensor.reducedBlockState_four_threeSiteFamilyClosure_nonzero_closing`.
-The generic scope restriction is documented in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, equation `QkKjs`, lines 1733--1737. -/
 theorem bntMarkovBlockNonzero_eq_of_probability_ne_zero
@@ -278,13 +289,6 @@ theorem bntMarkovBlockNonzero_eq_of_probability_ne_zero
 positive-weight quantum-Markov sector has a unique normal-sector label with a
 nonzero diagonal block.
 
-**Scope restriction (closing matrices):** see
-`bntMarkovBlockNonzero_eq_of_probability_ne_zero`.  The source construction
-discharges this hypothesis through
-`MPOTensor.reducedBlockState_four_threeSiteFamilyClosure_nonzero_closing`.
-The generic scope restriction is documented in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, equation `QkKjs`, lines 1733--1737. -/
 theorem existsUnique_bntMarkovBlockNonzero_of_probability_ne_zero
     {K : (s : Fin g) → MPOTensor d (dim s)}
@@ -304,10 +308,6 @@ theorem existsUnique_bntMarkovBlockNonzero_of_probability_ne_zero
 /-- The normal-sector label $j_k$ assigned to a positive-weight
 quantum-Markov sector by equation `QkKjs`.
 
-**Scope restriction (closing matrices):** the definition uses the conditional
-uniqueness theorem above; see
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, equation `QkKjs`, lines 1733--1737. -/
 noncomputable def bntSectorLabel
     {K : (s : Fin g) → MPOTensor d (dim s)}
@@ -323,8 +323,6 @@ noncomputable def bntSectorLabel
       hC hρ hη hR k k.property).exists
 
 /-- The block selected by $j_k$ is nonzero.
-
-**Scope restriction (closing matrices):** see `bntSectorLabel`.
 
 Source: arXiv:1606.00608, Appendix C.2, equation `QkKjs`, lines 1733--1737. -/
 theorem bntMarkovBlockNonzero_bntSectorLabel
@@ -344,8 +342,6 @@ theorem bntMarkovBlockNonzero_bntSectorLabel
 
 /-- The label $j_k$ is characterized by nonvanishing of the corresponding
 diagonal block.
-
-**Scope restriction (closing matrices):** see `bntSectorLabel`.
 
 Source: arXiv:1606.00608, Appendix C.2, equation `QkKjs`, lines 1733--1737. -/
 theorem bntMarkovBlockNonzero_iff_eq_bntSectorLabel
@@ -372,11 +368,7 @@ theorem bntMarkovBlockNonzero_iff_eq_bntSectorLabel
   P_s=\sum_{k:\,j_k=s}Q_k
 \]
 formed from the positive-weight quantum-Markov sectors assigned to normal
-sector $s$.
-
-**Scope restriction (closing matrices):** this definition uses the
-conditional label $j_k$ above.  Zero-weight Markov summands do not occur in
-the sum.
+sector $s$. Zero-weight Markov summands do not occur in the sum.
 
 Source: arXiv:1606.00608, Appendix C.2, equation `Pis`, lines 1733--1737. -/
 noncomputable def bntSectorProjection
@@ -394,8 +386,6 @@ noncomputable def bntSectorProjection
     else 0
 
 /-- Each $P_s$ is an orthogonal projection.
-
-**Scope restriction (closing matrices):** see `bntSectorProjection`.
 
 Source: arXiv:1606.00608, Appendix C.2, equation `Pis`, lines 1733--1737. -/
 theorem bntSectorProjection_isOrthogonal
@@ -424,8 +414,6 @@ theorem bntSectorProjection_isOrthogonal
 
 /-- Projectors belonging to distinct normal-sector labels are mutually
 orthogonal.
-
-**Scope restriction (closing matrices):** see `bntSectorProjection`.
 
 Source: arXiv:1606.00608, Appendix C.2, equation `Pis`, lines 1733--1737. -/
 theorem bntSectorProjection_mul_eq_zero
@@ -459,10 +447,6 @@ theorem bntSectorProjection_mul_eq_zero
 /-- The projector onto the positive-weight part of the quantum-Markov
 decomposition.
 
-**Local fix (inactive sectors):** the source removes zero blocks before
-equations `QkKjs` and `Pis`; the retained ambient decomposition is therefore
-resolved only on the positive-weight support.
-
 Source: arXiv:1606.00608, Appendix C.2, lines 1698--1707 and 1733--1737. -/
 noncomputable def activeMarkovProjection
     {ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ}
@@ -470,10 +454,6 @@ noncomputable def activeMarkovProjection
   ∑ k : {k : Fin hη.m // hη.p k ≠ 0}, hη.sectorProjection k
 
 /-- The $P_s$ resolve the positive-weight quantum-Markov support.
-
-**Scope restriction (closing matrices):** see `bntSectorProjection`.
-
-**Local fix (inactive sectors):** see `activeMarkovProjection`.
 
 Source: arXiv:1606.00608, Appendix C.2, equation `Pis`, lines 1733--1737. -/
 theorem sum_bntSectorProjection

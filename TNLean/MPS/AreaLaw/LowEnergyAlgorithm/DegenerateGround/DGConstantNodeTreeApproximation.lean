@@ -19,19 +19,37 @@ extraction on the root of the tree of `exists_physical_dg_constant_node_tree`, w
 dimension at most `D^{2k} s ≤ D² s²`, independent of the chain length.
 
 **Local fix (rounding of the number of rounds):** the source, line 1797, takes
-`k = ⌈log_D s⌉ / 2`, not an integer when `⌈log_D s⌉` is odd; the least integer `k` with
-`D^{2k} ≥ s` gives the node bound `D² s²`, up to a factor `D` above the source's `D s²` in that
-case. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
+`k = ⌈log_D s⌉ / 2`, which is not an integer when `⌈log_D s⌉` is odd. The formalization takes the
+least integer `k = ⌈⌈log_D s⌉ / 2⌉` with `D^{2k} ≥ s` and proves `count ≤ D² s²`, which is the
+source's `D s²` when `⌈log_D s⌉` is even and up to a factor `D` weaker otherwise; in that case no
+integer number of rounds satisfies both `D^{2k} ≤ D s` and the condition `s ≤ D^{2k}` of the merge
+error estimate, unless `s` is a power of `D`. See
+`docs/paper-gaps/alvv16_approximation_parameters.tex`.
 
 **Local fix (normalized gain):** the final iteration count is explicit in the projection target
 `ρ`, which controls the Ritz energy; it is not the count printed in the source. See
-`docs/paper-gaps/alvv16_final_filter_gain.tex`.
+`docs/paper-gaps/alvv16_final_filter_gain.tex`. Applies to
+`exists_physical_dg_constant_node_tree_ritz_approximation`.
 
-**Scope restriction (tree witness, block leaves, one final trim and capped gap):** the tree is a
-recursive witness, with no joint sampling probability; leaves are full blocks of length at most
-`4 ℓ`; each long node applies one collective trim after its `k` rounds; the parameters use
-`min γ 1`; and the bond dimension of the output grows with `L` through the trimming threshold.
-See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
+**Local fix (sampling parametrization):** in the maintainer's reading of the arXiv v2 text, §6.2,
+Theorem 6.1 (`t:alg1`) and its proof state overall success probability at least `1 - 1/n`, derived
+by a union bound from a per-merge failure probability at most `1/n²`. The bound `(L - 1) β` is that
+union bound for an arbitrary per-merge failure `β`; the parameter `β` and the sampling envelope
+`s = ⌈4096 r (1 + log r + log D + log (1/β))⌉` are a sufficient parametrization chosen by the
+formalization, not the source's formula. For `L ≥ 2`, the choice `β = 1/L²` is the source's
+per-merge bound and gives overall failure `(L - 1)/L² < 1/L`; for `L ≤ 1` the tree is a single short
+leaf and the bound is `0`. The identification of this tree with the source's algorithm, its output
+and its running time is not proved. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
+Applies to `exists_physical_dg_canonical_constant_node_tree_failure_le`.
+
+**Scope restriction (block leaves, one final trim, capped gap, and tree witness):** all three
+theorems use full-block leaves of length at most `4 ℓ`, one collective trim after the `k` rounds at
+each long node, and `g = min γ 1`. In `exists_physical_dg_constant_node_tree` and
+`exists_physical_dg_constant_node_tree_ritz_approximation`, the tree is a recursive witness with no
+joint sampling probability (and in `exists_physical_dg_constant_node_tree_ritz_approximation`, the
+bond dimension of the output grows with `L` through the trimming threshold). In
+`exists_physical_dg_canonical_constant_node_tree_failure_le`, only the root and its internal nodes
+are asserted viable. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 
 It also contains the following results.
 
@@ -62,18 +80,6 @@ the merge uses `k = ⌈⌈log_D s⌉ / 2⌉` rounds, the least `k` with `D^{2k} 
 `3/200`-viable space for the original ground space of dimension at most `count = D^{2k} s ≤ D² s²`;
 neither `D` nor `s` depends on `L`. The earlier tree of the degenerate-gap case used
 `⌈log_D (D² s)⌉` rounds and the node bound `D⁶ s³`.
-
-**Local fix (rounding of the number of rounds):** the source, line 1797, takes
-`k = ⌈log_D s⌉ / 2`, which is not an integer when `⌈log_D s⌉` is odd. The formalization takes the
-least integer `k` with `D^{2k} ≥ s` and proves `count ≤ D² s²`, which is the source's `D s²`
-when `⌈log_D s⌉` is even and up to a factor `D` weaker otherwise; in that case no integer number
-of rounds satisfies both `D^{2k} ≤ D s` and the condition `s ≤ D^{2k}` of the merge error
-estimate, unless `s` is a power of `D`. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
-
-**Scope restriction (tree witness, block leaves, one final trim and capped gap):** the tree is a
-recursive witness, with no joint sampling probability; leaves are full blocks of length at most
-`4 ℓ`; each long node applies one collective trim after its `k` rounds; and the parameters use
-`g = min γ 1`. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
 open Matrix
@@ -451,24 +457,6 @@ every coordinate, including failures.
 
 The composition is a union bound over the `L - 1` internal nodes of the per-node failure of
 Lemma `l:rs`, which is at most `β` for this sampling size.
-
-**Local fix (sampling parametrization):** in the maintainer's reading of the arXiv v2 text, §6.2,
-Theorem 6.1 (`t:alg1`) and its proof state overall success probability at least `1 - 1/n`, derived
-by a union bound from a per-merge failure probability at most `1/n²`. The bound `(L - 1) β` is that
-union bound for an arbitrary per-merge failure `β`; the parameter `β` and the sampling envelope
-`s = ⌈4096 r (1 + log r + log D + log (1/β))⌉` are a sufficient parametrization chosen by the
-formalization, not the source's formula. For `L ≥ 2`, the choice `β = 1/L²` is the source's
-per-merge bound and gives overall failure `(L - 1)/L² < 1/L`; for `L ≤ 1` the tree is a single short
-leaf and the bound is `0`. The identification of this tree with the source's algorithm, its output
-and its running time is not proved. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
-
-**Local fix (rounding of the number of rounds):** `k = ⌈⌈log_D s⌉ / 2⌉`, as in
-`DGConstantNodeTree`; see `docs/paper-gaps/alvv16_approximation_parameters.tex`.
-
-**Scope restriction (block leaves, one final trim and capped gap):** leaves are full blocks of
-length at most `4 ℓ`; each long node applies one collective trim after its `k` rounds; the
-parameters use `g = min γ 1`; and only the root and its internal nodes are asserted viable. See
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
 open Matrix

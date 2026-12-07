@@ -32,9 +32,12 @@ size-trimming step.
 `48 L r(L)`, from the corrected overlap-loss estimate recorded at
 <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.
 
-**Scope restriction (library bond constants):** The size bound uses the library constant-cut
-bond and corrected matrix-net exponent, as documented in
-`docs/paper-gaps/lvv13_constant_bond.tex`. The sharper AKLV dependence is not asserted here.
+**Scope restriction (library bond constants and positive cuts):** All five theorems assume
+`0 < L` and `2 ≤ q` and use the library constant-cut bond (`lvvReferenceBond` /
+`constantCutBond`); `exists_size_bond_trimmed_family_polynomial` and
+`exists_rational_size_bond_trimmed_family` also use the corrected matrix-net exponent, and
+`exists_rational_size_bond_trimmed_family` further requires a positive cut (`n + 1 ≤ L`).
+The sharper AKLV dependence is not asserted; see `docs/paper-gaps/lvv13_constant_bond.tex`.
 
 Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, Claim `c:2`, lines
 520–527, and Claim `c:trim`, lines 549–559. The reference supplied by Lemma `l:mpsapprox`,
@@ -191,13 +194,6 @@ dimension absorbs the rationalization error and preserves `1 / 2`-viability.
 This is an auxiliary finite-precision form of Landau, Vazirani and Vidick,
 arXiv:1307.5143v1, `algo53.tex`, Claim `c:trim`, lines 549–559. It records
 existence and coordinate-height bounds, rather than an arithmetic running time.
-
-**Local fix (trimming radius):** The quadratic radius is the correction recorded at
-<https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.
-
-**Scope restriction (positive cuts and library bond constants):** The cut has
-positive length and the local dimension is at least two. The constant-cut bond
-and matrix-net bounds are those recorded in `docs/paper-gaps/lvv13_constant_bond.tex`.
 -/
 
 /-- Size trimming followed by independent Schmidt trimming admits rational tensor

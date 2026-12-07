@@ -30,13 +30,13 @@ the active registry; git history retains their records.
   was rejected in #4627 and retired from the open candidate list). Fix
   remaining plumbing as transport lemma packs, simp sets, and tactic
   promotion — not a Fin-generalization rewrite.
-- **D12 (scope-restriction accumulation)** — Live scan (2026-12-06, after
-  consolidating `TNLean/MPS/MPDO/` outside `CyclicActiveSector/`,
-  `TNLean/MPS/Operator/PhysicalSector/`, and
-  `TNLean/MPS/ParentHamiltonian/Commuting/SectorGraph/` by 94 redundant
-  markers across 35 files): 983 `**Scope restriction**` markers across 765
-  files and 671 `**Local fix**` markers across 496 files (1,654 total across
-  1,106 files; top areas: `MPS/AreaLaw` 418, `MPS/MPDO` 143, `MPS/Examples`
-  137, `MPS/ParentHamiltonian` 116, `PEPS/Injectivity` 115). Consolidate
-  redundant per-declaration markers to module/definition level and eliminate
-  remaining per-cluster mathematical scope restrictions.
+- **D12 (scope-restriction accumulation)** — Live scan (2026-12-07, after
+  consolidating 135 redundant markers across 67 files in `MPS/AreaLaw/`
+  (outside `QueryProgram/`), `MPS/CanonicalForm/`, `MPS/Examples/`, `MPS/MPU/`,
+  `MPS/ParentHamiltonian/`, `MPS/Preparation/`, and `MPS/MPDO/`): 981
+  `**Scope restriction**` markers across 840 files and 627 `**Local fix**`
+  markers across 510 files (1,608 total across 1,185 files; top areas:
+  `MPS/AreaLaw` 377, `MPS/MPDO` 139, `MPS/Examples` 124, `PEPS/Injectivity`
+  115, `MPS/Symmetry` 110, `MPS/ParentHamiltonian` 108). Consolidate redundant
+  per-declaration markers to module/definition level and eliminate remaining
+  per-cluster mathematical scope restrictions.

@@ -35,6 +35,17 @@ equation and are not covered.
 
 * [Perez-Garcia--Verstraete--Wolf--Cirac 2007], Theorem 12 and the
   direct-sum lemma used there.
+
+**Scope restriction (PGVWC07 parent-Hamiltonian conclusion):** These
+`_of_dualFixedPoint` results establish only the intermediate fixed-length tuple
+span, propagated tuple span, block-space independence, and one-step
+restriction-intersection identity; they do not establish the global-cut or
+parent-Hamiltonian kernel conclusions. The remaining conclusion is documented in
+`docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. Applies to
+`wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_dualFixedPoint`,
+`wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint`,
+`groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint`,
+`pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint`.
 -/
 
 open MPTensor
@@ -195,12 +206,7 @@ source representatives.
 Source: PGVWC07, arXiv:quant-ph/0608197, direct-sum proof lines 1346--1421.
 The positive dual datum used for the prepared gauge is supplied by the canonical
 normalization theorem at lines 742--763. These line numbers refer to
-`Papers/quant-ph_0608197/MPSarchive.tex` in this repository.
-
-**Scope restriction (PGVWC07 parent-Hamiltonian conclusion):** This result
-establishes only the fixed-length tuple span; it does not establish the global-cut
-or parent-Hamiltonian kernel conclusions. The remaining conclusion is documented
-in `docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
+`Papers/quant-ph_0608197/MPSarchive.tex` in this repository. -/
 theorem wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
@@ -309,12 +315,7 @@ Source: PGVWC07, arXiv:quant-ph/0608197, direct-sum proof lines 1346--1421
 and unital propagation lines 893--898. The positive dual datum used for the
 prepared gauge is supplied by the canonical normalization theorem at lines
 742--763. These line numbers refer to
-`Papers/quant-ph_0608197/MPSarchive.tex` in this repository.
-
-**Scope restriction (PGVWC07 parent-Hamiltonian conclusion):** This result
-establishes only the propagated tuple span; it does not establish the global-cut
-or parent-Hamiltonian kernel conclusions. The remaining conclusion is documented
-in `docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
+`Papers/quant-ph_0608197/MPSarchive.tex` in this repository. -/
 theorem wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
@@ -397,13 +398,7 @@ internal direct sum throughout the sharp source range.
 Source: PGVWC07, arXiv:quant-ph/0608197, direct-sum proof lines 1346--1421.
 The positive dual datum used to reach the prepared canonical gauge is supplied
 by the canonical normalization theorem at lines 742--763. These line numbers
-refer to `Papers/quant-ph_0608197/MPSarchive.tex` in this repository.
-
-**Scope restriction (PGVWC07 parent-Hamiltonian conclusion):** This result
-establishes only independence of the block local spaces; it does not establish
-the global-cut or parent-Hamiltonian kernel conclusions. The remaining
-conclusion is documented in
-`docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
+refer to `Papers/quant-ph_0608197/MPSarchive.tex` in this repository. -/
 theorem groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
@@ -495,13 +490,7 @@ left-canonical hypothesis on the source representatives.
 Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 12, proof lines 1424--1456.
 The positive dual datum used to reach the prepared canonical gauge is supplied
 by the canonical normalization theorem at lines 742--763. These line numbers
-refer to `Papers/quant-ph_0608197/MPSarchive.tex` in this repository.
-
-**Scope restriction (PGVWC07 parent-Hamiltonian conclusion):** This result
-establishes only the one-step restriction-intersection identity; it does not
-establish the global-cut or parent-Hamiltonian kernel conclusions. The remaining
-conclusion is documented in
-`docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
+refer to `Papers/quant-ph_0608197/MPSarchive.tex` in this repository. -/
 theorem
     pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]

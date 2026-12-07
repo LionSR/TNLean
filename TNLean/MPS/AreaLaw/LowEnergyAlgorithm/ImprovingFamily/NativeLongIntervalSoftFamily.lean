@@ -19,11 +19,12 @@ coordinates, and its single-step image is the literal sum of the native
 operator images. Supporting ALVV, arXiv:1602.08828v2, Lemma l:er and
 Proposition 5.7, lines 597–622 and 1311–1420.
 
-**Scope restriction (numerical budgets and long intervals):** the public
-theorem `exists_uniform_native_long_interval_soft_improving_family` retains
-the explicit residual budgets and the parent length condition of
-the physical long-interval construction. No printed fourth-order parameter
-choice, adaptive success statement or running-time bound is asserted.
+**Scope restriction (numerical budgets and long intervals):** both public
+theorems (`exists_uniform_long_interval_soft_improving_family` and
+`exists_uniform_native_long_interval_soft_improving_family`) retain explicit
+scalar residual budgets and assume the prescribed parent interval has length
+greater than four window widths. They assert neither the printed fourth-order
+parameter choice nor an adaptive sampling algorithm or running-time bound.
 The corrected residual and cluster conventions remain those in
 `docs/paper-gaps/alvv16_soft_regional_residuals.tex` and
 `docs/paper-gaps/alvv16_cluster_approximation.tex`. The closed spectral
@@ -54,17 +55,6 @@ The same global filter is then represented on the parent interval;
 no viability assertion is transported between different tensor splits.
 This is an explicit-budget auxiliary for ALVV, arXiv:1602.08828v2,
 Proposition 5.7 and the efficient family, lines 1311–1420.
-
-**Scope restriction (numerical budgets and long intervals):** the statement
-retains explicit scalar residual budgets and assumes the prescribed parent
-interval has length greater than four window widths. It asserts neither the
-printed fourth-order parameter choice nor an adaptive algorithm or running
-time. The corrected cluster and residual conventions remain those in
-`docs/paper-gaps/alvv16_cluster_approximation.tex` and
-`docs/paper-gaps/alvv16_soft_regional_residuals.tex`. The closed spectral
-convention and unsquared filter remain those of the natural construction:
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf
 -/
 
 /-- Unpack one proved old-filter existence in abstract finite spaces,

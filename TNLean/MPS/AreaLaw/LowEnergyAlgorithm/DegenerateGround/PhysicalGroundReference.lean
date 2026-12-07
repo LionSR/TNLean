@@ -22,8 +22,25 @@ space is the whole space and is its own exact reference.
 This is an auxiliary to ALVV, arXiv:1602.08828v2, proof of `t:alg1`, lines 1801–1805.
 No reference is taken from a sampled tree or its output.
 
-**Scope restriction (gap dependence):** The quantitative profile uses the clipped
-gap `min gamma 1`; see `docs/paper-gaps/alvv16_approximation_parameters.tex`.
+**Scope restriction (gap dependence):** The quantitative physical reference
+bounds use the clipped gap `min gamma 1`; comparison with the printed
+inverse-gap rate is established for `0 < gamma ≤ 1`. No physical cutoff
+calibration or adaptive probability is asserted here. See
+`docs/paper-gaps/alvv16_approximation_parameters.tex`. Applies to
+`exists_physical_dg_isOpenMPS_reference_subspace`,
+`exists_physical_ground_isOpenMPS_reference_subspace`,
+`exists_physical_dg_common_reference_for_clipped_targets`,
+`exists_physical_dg_collective_trimming_bound`,
+`exists_physical_ground_reference_polynomial`,
+`exists_physical_ground_reference_trimming_profile`.
+
+**Local fix (trimming constant):** The collective trimming estimates use the
+proved trimming loss `2 * xi * sqrt (m * b)` (and the corrected weighted
+reference loss) rather than the printed constant in Lemma `lem:trimming`. See
+<https://sirui-lu.com/QICLean/paper-gaps/alvv16_trimming_constant.pdf>.
+Applies to `isCloseTo_leftSupportSubmodule_chainTrimSubspace_of_reference`,
+`exists_physical_dg_collective_trimming_bound`,
+`exists_physical_ground_reference_trimming_profile`.
 
 It also contains the following results.
 
@@ -55,11 +72,6 @@ bound `r^2*B`. This supplies the reference-space step in ALVV,
 arXiv:1602.08828v2, proof of `t:alg1`, lines 1801–1805.
 The viable-space merge construction is a separate result. The sharp
 coefficient-one entropy theorem concerns the original ground space.
-
-**Scope restriction (gap dependence):** The quantitative bound uses
-`min gamma 1`; comparison with the printed inverse-gap rate is established
-for `0 < gamma ≤ 1`. See
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder
@@ -266,10 +278,6 @@ This supports ALVV, arXiv:1602.08828v2, Figure `fig:merge-prime`,
 lines 1668–1670, and the reference argument, lines 1801–1805.
 The actual clipped targets must still be constructed with the stated
 accuracy by the physical truncation estimate.
-
-**Scope restriction (reference gap dependence):** The reference rank bound
-uses `min gamma 1`; see `docs/paper-gaps/alvv16_approximation_parameters.tex`.
-No physical cutoff calibration or adaptive probability is asserted here.
 -/
 
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -349,16 +357,6 @@ arXiv:1602.08828v2, proof of `t:alg1`, lines 1801–1805, explicit.
 The reference space is constructed from the physical Hamiltonian before
 the block and viable space are chosen. No sampled merge-tree induction
 is asserted.
-
-**Local fix (trimming constant):** The bound uses the proved collective
-trimming loss `2*xi*sqrt(m*b)` rather than the printed constant in
-Lemma `lem:trimming`. See the companion paper-gap note
-<https://sirui-lu.com/QICLean/paper-gaps/alvv16_trimming_constant.pdf>.
-
-**Scope restriction (gap dependence):** The physical reference bound uses
-`min gamma 1`; comparison with the printed inverse-gap rate is established
-for `0 < gamma ≤ 1`. See
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder

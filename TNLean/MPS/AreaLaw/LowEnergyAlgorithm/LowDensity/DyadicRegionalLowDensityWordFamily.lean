@@ -24,8 +24,12 @@ lines 1027–1041, with the repeated filter of Theorem `t:alg1`,
 lines 1777–1817, used by Theorem `t:alg2`, lines 1869–1878.
 
 **Scope restriction (interior windows):** The stated five-region geometry
-is retained, as in the general construction; see
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
+is retained. The buffer `3 * w ≤ eta` matches the nonnegativity of the lower
+cutoff `eta - 3 * w`. Boundary and short intervals remain separate; see
+`docs/paper-gaps/alvv16_low_energy_family_scope.tex`. Applies to
+`exists_fixed_bandwidth_regional_dyadic_low_energy_family_of_clause`,
+`exists_fixed_bandwidth_regional_dyadic_low_energy_word_family`,
+`exists_fixed_bandwidth_regional_dyadic_low_energy_family`.
 
 It also contains the following results.
 
@@ -222,11 +226,6 @@ arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1027–1041.
 Assumption (LD), lines 281–284, declares the bandwidth fixed. Dependence
 on that fixed bandwidth is retained explicitly in the chosen constant.
 This is not the subsequent low-density minimal-dimension argument.
-
-**Scope restriction (interior windows):** The stated five-region geometry
-is retained. The buffer `3*w ≤ eta` matches the nonnegativity of the lower
-cutoff `eta - 3*w`. Boundary and short intervals remain separate;
-see `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
 open Matrix
@@ -621,10 +620,6 @@ the operators themselves in place of their words of length one.
 
 This is the buffered five-region construction supporting ALVV,
 arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1027–1041.
-
-**Scope restriction (interior windows):** The stated five-region geometry
-is retained, as in the word-family theorem; see
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
 open Matrix

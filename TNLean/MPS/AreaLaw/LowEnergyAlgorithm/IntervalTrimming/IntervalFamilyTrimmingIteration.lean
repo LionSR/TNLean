@@ -170,9 +170,6 @@ This supports ALVV, arXiv:1602.08828v2, Figure `fig:merge-prime`,
 lines 1668–1670, and the reference argument, lines 1801–1805.
 It neither chooses physical cutoff parameters nor asserts an adaptive
 sampling probability.
-
-**Local fix (recursive assignment):** Each round uses its current space;
-see `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
 /-- Explicit quadratic reference and linear threshold budgets control all

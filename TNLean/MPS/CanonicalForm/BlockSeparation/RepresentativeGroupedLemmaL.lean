@@ -24,6 +24,15 @@ with the bounded nonvanishing power-sum lemma.  It therefore follows the
 argument of arXiv:1606.00608, Appendix C.3, Lemma L, lines 1835--1858, while
 keeping the still-unformalized canonical-form-to-finite-span implication as an
 explicit hypothesis.
+
+**Scope restriction (finite representative span):** The source obtains the eventual
+word-tuple span property from block injectivity of a minimal basis of normal tensors.
+Deriving `EventuallyRepresentativeWordTupleSpan P` from the abstract `SectorDecomposition`
+structure or the full canonical-form hypotheses remains open, so it is stated explicitly;
+see `docs/paper-gaps/cpgsv17_bicf_block_separation.tex`. Applies to
+`EventuallyRepresentativeWordTupleSpan`,
+`insertedTensor_basis_eq_of_firstSiteActionAgree`,
+`insertedTensor_basis_eq_of_sameMPV₂Pos_firstSiteActionAgree`.
 -/
 
 open MPTensor
@@ -44,13 +53,7 @@ def RepresentativeWordTupleSpanAt {α : Type*} (P : SectorDecomposition α) (L :
   WordTupleSpanTop P.basis L
 
 /-- Representative word tuples span the full product algebra at every
-sufficiently large length.
-
-**Scope restriction (finite representative span):** the source obtains this
-property from block injectivity of a minimal basis of normal tensors.  That
-implication is not yet available from the abstract `SectorDecomposition`
-structure and is therefore stated explicitly.  See
-`docs/paper-gaps/cpgsv17_bicf_block_separation.tex`. -/
+sufficiently large length. -/
 def EventuallyRepresentativeWordTupleSpan {α : Type*} (P : SectorDecomposition α) : Prop :=
   ∃ L₀ : ℕ, ∀ L ≥ L₀, P.RepresentativeWordTupleSpanAt L
 
@@ -166,13 +169,6 @@ weights `(P.weight j q)^(L₀+1)`.  It supplies a positive `r` such that the
 coefficient at `N = (L₀+1)r` is nonzero.  Since `N-1 ≥ L₀`, the
 representative word tuples at the required tail length separate the grouped
 insertion difference.
-
-**Scope restriction (finite representative span):** the only hypothesis not
-contained in the abstract sector decomposition is
-`EventuallyRepresentativeWordTupleSpan P`.  It is the finite word-span input
-supplied by the source's block-injectivity proposition for a minimal basis of
-normal tensors; deriving it from the full canonical-form hypotheses remains
-open.  See `docs/paper-gaps/cpgsv17_bicf_block_separation.tex`.
 
 Source: arXiv:1606.00608, Appendix C.3, Lemma L, lines 1835--1858. -/
 theorem insertedTensor_basis_eq_of_firstSiteActionAgree

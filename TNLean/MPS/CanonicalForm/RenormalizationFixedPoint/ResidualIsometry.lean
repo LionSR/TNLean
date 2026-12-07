@@ -55,6 +55,16 @@ the block-level vanishing transfers to the residual operator; reading the
 $(\alpha,\alpha')$ entry of the operator applied to the matrix unit
 `Matrix.single β β' 1` recovers the entrywise sum.  The within-block diagonal
 $j = j'$ case is already `IsIsometryCanonicalForm`.
+
+**Scope restriction (multiplicity-one canonical form):** The source canonical form
+$A^i = \bigoplus_{j} \bigoplus_{q} \mu_{j,q} X_{j,q} \Lambda_j U^i_j X_{j,q}^{-1}$
+allows each normal tensor to repeat with a multiplicity $r_j$ and a unit-modulus
+phase $\mu_{j,q}$. These declarations cover the distinct-blocks (multiplicity-one,
+phase-one) case, where the direct sum carries one copy of each block; see
+`docs/paper-gaps/cpsv16_rfp_isometry_scope.tex`. Applies to
+`isTransferIdempotent_directSumTensor_of_isIsometryCanonicalForm`,
+`isTransferIdempotent_directSumTensor_iff`, `isTransferIdempotent_basisDirectSum_iff`,
+`exists_residualIsometryFamily_of_isTransferIdempotent_basisDirectSum`.
 -/
 
 open MPTensor
@@ -381,13 +391,7 @@ diagonal content is `IsIsometryCanonicalForm`.
 The direct-sum transfer map is block diagonal as a superoperator: its $(j,j')$
 bond block acts as `Kraus.mixedMapLM (B j) (B j')` on the $(j,j')$ block of the
 argument.  The diagonal blocks are idempotent (per-block renormalization fixed
-point) and the off-diagonal blocks vanish, so the whole map is idempotent.
-
-**Scope restriction (multiplicity-one canonical form):** the source's canonical
-form allows each normal tensor to repeat with a multiplicity and a
-phase; this is the distinct-blocks (multiplicity-one, phase-one) case, where the
-direct sum carries one copy of each block.  Recorded in the paper-gap note
-docs/paper-gaps/cpsv16_rfp_isometry_scope.tex. -/
+point) and the off-diagonal blocks vanish, so the whole map is idempotent. -/
 theorem isTransferIdempotent_directSumTensor_of_isIsometryCanonicalForm
     (B : (k : Fin r) → MPSTensor d (dim k))
     (hCF : ∀ k, IsIsometryCanonicalForm (B k))
@@ -431,14 +435,7 @@ block is a renormalization fixed point by
 `isTransferIdempotent_block_of_isTransferIdempotent_directSum`, hence
 in isometry canonical form by `isIsometryCanonicalForm_of_rfp_nt` — with the
 cross-block vanishing `isBNTLocallyOrthogonal_of_isTransferIdempotent_directSum`.  The backward
-direction is `isTransferIdempotent_directSumTensor_of_isIsometryCanonicalForm`.
-
-**Scope restriction (multiplicity-one canonical form):** the source canonical
-form $A^i = \bigoplus_{j} \bigoplus_{q} \mu_{j,q} X_{j,q} \Lambda_j U^i_j
-X_{j,q}^{-1}$ allows each normal tensor to repeat with a multiplicity $r_j$ and a
-unit-modulus phase $\mu_{j,q}$; this is the distinct-blocks (multiplicity-one,
-phase-one) case, where the direct sum carries one copy of each block.  Recorded
-in the paper-gap note docs/paper-gaps/cpsv16_rfp_isometry_scope.tex. -/
+direction is `isTransferIdempotent_directSumTensor_of_isIsometryCanonicalForm`. -/
 theorem isTransferIdempotent_directSumTensor_iff [∀ k, NeZero (dim k)]
     (B : (k : Fin r) → MPSTensor d (dim k))
     (hnormal : ∀ k, Kraus.IsNormal (B k))

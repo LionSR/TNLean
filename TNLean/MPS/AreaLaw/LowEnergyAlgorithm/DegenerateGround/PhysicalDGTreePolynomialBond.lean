@@ -17,11 +17,14 @@ independent approximation theorem. This supports ALVV, arXiv:1602.08828v2, `t:al
 lines 1777–1817.
 
 **Scope restriction (modified tree, capped gap and witness existence):** the leaves are full
-blocks of length at most four times the chosen scale and every long node has one final
-collective trim. The capped gap and the constructed-witness scope of the parent theorem
-are retained. No adaptive probability, source energy-estimation invariant or running time
-is asserted. See `docs/paper-gaps/alvv16_approximation_parameters.tex` and
-`docs/paper-gaps/alvv16_final_filter_gain.tex`.
+blocks of length at most `4 * ell`, each long node has one final collective trim, and the
+reference bound uses `min gamma 1`. These theorems construct recursive witnesses; they do not
+assert adaptive sampling probability, the source energy-estimation invariant, or running time.
+See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
+
+**Local fix (normalized gain):** the final iteration count is explicit in the internal projection
+target `rho`, which is chosen to control the Ritz energy; it is not identified with the count
+printed in the source. See `docs/paper-gaps/alvv16_final_filter_gain.tex`.
 
 It also contains the following results.
 
@@ -46,18 +49,6 @@ original ground-space dimension and one MPS bound for the entire output.
 This supports ALVV, arXiv:1602.08828v2, `t:alg1`, lines 1777–1817.
 No initial or final viable-space witness, reference, operator family or
 trial energy is supplied as a hypothesis.
-
-**Scope restriction (modified tree, capped gap and witness existence):**
-The leaves are full blocks of length at most `4 * ell`, each long node has
-one final collective trim, and the reference bound uses `min gamma 1`.
-This constructs recursive witnesses; it does not assert adaptive sampling
-probability, the source energy-estimation invariant or running time.
-See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
-
-**Local fix (normalized gain):** The final iteration count is explicit in
-the internal projection target `rho`, which is chosen to control the Ritz
-energy. It is not identified with the count printed in the source.
-See `docs/paper-gaps/alvv16_final_filter_gain.tex`.
 -/
 
 open scoped InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator

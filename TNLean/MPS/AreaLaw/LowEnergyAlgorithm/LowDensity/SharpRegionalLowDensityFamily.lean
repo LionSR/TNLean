@@ -28,6 +28,8 @@ there is no spectral gap or supplied operator family, rank or residual.
 **Scope restriction (interior geometry):** The five-region fit and collar
 bound are explicit. Boundary and short regions require the subsequent
 interval argument; see `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
+Applies to `exists_sharp_regional_family_of_scalar_budgets`,
+`exists_fixed_bandwidth_sharp_regional_low_energy_family`.
 
 It also contains the following results.
 
@@ -52,10 +54,6 @@ regional tensor decomposition and a recorded gap between its two cutoffs. These
 are the constructions behind `TNLean.MPS.AreaLaw.SharpRegionalLowDensityFamily`.
 
 This supports ALVV, arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1027–1041.
-
-**Scope restriction (interior geometry):** The five-region fit and collar bound are
-explicit. Boundary and short regions require the subsequent interval argument; see
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
 open Matrix

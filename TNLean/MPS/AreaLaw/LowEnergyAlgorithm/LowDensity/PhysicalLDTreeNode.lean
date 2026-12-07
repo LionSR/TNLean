@@ -28,9 +28,18 @@ and references are hypotheses, so that the tree in
 This is the merge step of ALVV, arXiv:1602.08828v2, Theorem `t:alg1`,
 lines 1777–1817, as used by Theorem `t:alg2`, lines 1869–1878.
 
-**Scope restriction (one final trim):** The node applies one collective trim after its
-sampled word image, as in the gapped tree; see
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
+**Scope restriction (modified tree, one final trim, and fixed bandwidth):**
+All three public theorems apply one collective trim after the sampled word
+image at each long node, as in the gapped tree. In
+`exists_physical_ld_sampled_interval_tree_of_clause` and
+`exists_physical_ld_sampled_interval_tree`, the leaves are full blocks of
+length at most `4 * ell`, the existence of successful samples is asserted
+rather than a success probability or running time, the trimming threshold and
+root bond bound depend on an existential reference bond `Dref`, the hidden
+constant depends on the fixed bandwidth `etaLD`, the local dimension satisfies
+`q ≥ 2`, and no final refinement of the root is asserted. See
+`docs/paper-gaps/alvv16_approximation_parameters.tex` and
+`docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 
 It also contains the following results.
 
@@ -279,17 +288,6 @@ lines 1869–1878, run as Theorem `t:alg1`, lines 1777–1817, with the
 families of Theorem `t:aisgapless`, lines 1027–1041, under Assumption (LD),
 lines 281–284. The condition `3w · clog₂ L ≤ etaLD` ensures that every node's
 lower window `etaLD - 3w · clog₂ (r - p)` remains nonnegative.
-
-**Scope restriction (modified tree and fixed bandwidth):** As in the
-gapped tree, the leaves are full blocks of length at most `4 * ell`, each
-long node has one final collective trim, and the theorem asserts the
-existence of successful samples rather than a success probability or a
-running time. The trimming threshold and the bond bound of the root
-depend on an existential reference bond `Dref`, and the hidden constant
-depends on the fixed bandwidth `etaLD`; the local dimension satisfies
-`q ≥ 2`. No final refinement of the root is asserted. See
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex` and
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
 open MeasureTheory
@@ -538,11 +536,6 @@ the window shortened by `3w · clog₂ L` and consists of matrix product states.
 This is the instance of the general tree theorem with that conclusion.
 
 This supports ALVV, arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878.
-
-**Scope restriction (modified tree and fixed bandwidth):** The tree has full
-leaves and one final trim per node, and the existence of successful samples is
-asserted rather than a success probability; see
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
 namespace TNLean.MPS.AreaLaw

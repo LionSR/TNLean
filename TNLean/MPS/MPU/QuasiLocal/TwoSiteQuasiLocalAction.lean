@@ -19,9 +19,11 @@ Source: arXiv:1703.09188, Appendix norm completion and finite conjugation,
 lines 2292--2306.
 
 **Scope restriction (supplied standard form):** A positive supplied block
-length and its two-site standard form remain inputs. This is the derived
-forward endomorphism; an inverse, surjectivity, the bare-MPU standard-form
-construction and the source bond-dimension radius remain separate. See
+length and its two-site standard form remain inputs, and the propagation
+radius is expressed in that supplied block length. All ten public declarations
+cover the derived forward endomorphism; an inverse automorphism, surjectivity,
+the bare-MPU standard-form construction, and the source bond-dimension radius
+bound remain separate. See
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 
 It also contains the following results.
@@ -153,12 +155,6 @@ finite tensor generation, rather than imposed as a field.
 
 Source: arXiv:1703.09188, Appendix finite support and finite conjugation,
 lines 2298--2306.
-
-**Scope restriction (supplied standard form):** The radius is expressed
-in the supplied positive block length. Its source bond-dimension bound,
-the bare-MPU standard-form construction and the inverse automorphism
-remain separate. See
-`docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 -/
 
 namespace SpinChain

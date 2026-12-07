@@ -28,10 +28,17 @@ arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS". A nonzer
 needed when interpreting its normalization as a physical unit vector. It is not silently
 inferred from a bound that only guarantees nonvanishing for sufficiently long rings.
 
-**Scope restriction (ordered mixing):** the quantitative ordered-product bounds and common
+**Scope restriction (ordered mixing):** The quantitative ordered-product bounds and common
 faithful reference state are additional hypotheses, not consequences of the source's
-qualitative finite-correlation definition. See
-`docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
+qualitative finite-correlation definition; see
+`docs/paper-gaps/mswc24_inhomogeneous_scope.tex`. Applies to
+`exists_norm_polarPos_sub_le_transferMatrix`,
+`exists_norm_trace_prod_polarPos_sub_one_le`, `exists_abs_norm_chainState_sq_sub_one_le`,
+`exists_one_sub_norm_inner_chainPosState_le`,
+`exists_isPairApproximable_of_ordered_mixing`,
+`exists_isPreparedInDepth_inhomogeneous_le_min_of_ordered_mixing`,
+`exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing`,
+`exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_ordered_mixing`.
 
 It also contains the following results.
 
@@ -83,11 +90,6 @@ reference state, before the physical dimensions, tensors, and number of blocks a
 These are quantitative sufficient conditions for the pair approximation used in
 arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS". They are not deduced
 from individual sitewise spectral gaps or from qualitative convergence of the pair error.
-
-**Scope restriction (ordered mixing):** the quantitative ordered-product bounds and common
-faithful reference state are additional hypotheses, not consequences of the source's
-qualitative finite-correlation definition. See
-`docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
 
 ### References
 
@@ -609,11 +611,6 @@ handles scales longer than the ring.
 This is a quantitative sufficient condition for arXiv:2307.01696, paragraph "Inhomogeneous
 short-range correlated MPS". The paper's qualitative finite-correlation definition alone
 does not supply the ordered mixing hypothesis.
-
-**Scope restriction (ordered mixing):** the quantitative ordered-product bounds and common
-faithful reference state are additional hypotheses, not consequences of the source's
-qualitative finite-correlation definition. See
-`docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
 
 ### References
 

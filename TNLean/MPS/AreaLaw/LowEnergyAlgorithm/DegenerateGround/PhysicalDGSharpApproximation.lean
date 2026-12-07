@@ -24,12 +24,20 @@ of ALVV, arXiv:1602.08828v2, Theorem 4.9, source lines 1048–1085.
 
 **Local fix (parameter choice):** Independent scales replace the printed
 nonuniform prescription; see `docs/paper-gaps/alvv16_approximation_parameters.tex`.
+Applies to `exists_physical_dg_normalized_approximation_of_independent_scales`,
+`exists_physical_dg_interval_normalized_approximation`,
+`exists_physical_dg_normalized_isOpenMPS_approximation`,
+`exists_physical_dg_designated_isOpenMPS_approximation`.
 
-**Scope restriction (gap dependence):** The bound uses `min gamma 1`.
+**Scope restriction (gap dependence):** The bounds use `min gamma 1`.
 For `0 < gamma ≤ 1` this is the printed quantitative dependence; for larger
 gaps it costs the factor `max gamma 1 ≤ 1 + log r / log q` in the exponent,
 as proved in `TNLean.MPS.AreaLaw.ALVV.LargeGapComparison` and recorded in
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
+`docs/paper-gaps/alvv16_approximation_parameters.tex`. Applies to
+`exists_physical_dg_normalized_approximation_of_independent_scales`,
+`exists_physical_dg_interval_normalized_approximation`,
+`exists_physical_dg_normalized_isOpenMPS_approximation`,
+`exists_physical_dg_designated_isOpenMPS_approximation`.
 
 The distinct spectral values express Assumption (DG) of the source,
 lines 275–279, which requires a second smallest eigenvalue.
@@ -54,15 +62,6 @@ truncation and polynomial scales. The approximating vectors are normalized
 in the original Hilbert space, and their Schmidt ranks have the full original
 ground-space dimension as a linear factor. This supports the fixed-cut
 conclusion of ALVV, arXiv:1602.08828v2, Theorem 4.9, source lines 1048–1085.
-
-**Local fix (parameter choice):** The printed prescription is replaced by
-independent scales as documented in
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
-
-**Scope restriction (gap dependence):** The bound uses `min gamma 1`.
-Comparison with the printed quantitative dependence is established for
-`0 < gamma ≤ 1`; the larger-gap comparison remains as recorded in
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
 
 The distinct spectral values express Assumption (DG) of the source,
 lines 275–279, which requires a second smallest eigenvalue.
@@ -352,15 +351,6 @@ original marginals. The output vector is the single sequential truncation
 onto their leading eigenspaces, followed by normalization. This supports the
 global matrix product state conclusion of ALVV, arXiv:1602.08828v2,
 Theorem 4.9, source lines 1080–1086.
-
-**Local fix (parameter choice):** The independent scales are documented in
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
-
-**Scope restriction (gap dependence):** The bound uses `min gamma 1`.
-For `0 < gamma ≤ 1` this is the printed quantitative dependence; for larger
-gaps it costs the factor `max gamma 1 ≤ 1 + log r / log q` in the exponent,
-as proved in `TNLean.MPS.AreaLaw.ALVV.LargeGapComparison` and recorded in
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
 
 The distinct spectral values express Assumption (DG) of the source,
 lines 275–279, which requires a second smallest eigenvalue.

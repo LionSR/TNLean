@@ -35,19 +35,25 @@ chain length, by
 `MPSPreparation.exists_isOneRoundConversion_le_log_of_mpvState_ne_zero`,
 which prepares a different approximating state.
 
-**Scope restriction (orthogonal blocks):** both results take, at the block length `q`, the
-orthogonality `B_jᴴ B_{j'} = 0` of the `q`-site states of distinct blocks, which the source does
-not assume. Documented in `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
+**Scope restriction (orthogonal blocks):** All six declarations in this module — both fixed-point
+preparation theorems (with and without a given encoding of the labels) and the repeated-block-sum
+results — take the orthogonality `B_jᴴ B_{j'} = 0` of the blocked states of distinct blocks,
+which the source does not assume; the block unitary implements the isometry of the blocked direct
+sum only under it. Documented in `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
 
-**Scope restriction (block length dividing the chain length):** the depth bound
+**Scope restriction (block length dividing the chain length):** The depth bound
 `O(log(N/ε))` is proved for block lengths `q` dividing `N`, the `N/q` equal blocks of eq. (10);
 the source lets the last block be larger. The error bound for orthogonal blocks with
 multiplicities is proved for equal blocks only. Documented in
-`docs/paper-gaps/mswc24_measurement_preparation_scope.tex`.
+`docs/paper-gaps/mswc24_measurement_preparation_scope.tex`. Applies to
+`exists_isOneRoundConversion_le_log_repeatedBlockSum`.
 
-**Local fix (corrected fixed-point state):** the state prepared is the corrected state of
-`TNLean.MPS.Preparation.RepeatedBlockSum`, not the state of eq. (S7), which fails for blocks of
+**Local fix (corrected fixed-point state):** The state prepared is the corrected state
+`V^{⊗M} ∑ⱼ αⱼ L_j^{⊗M} |Ω_j⟩`, not the state of eq. (S7), which fails for blocks of
 multiplicity `m_j ≥ 2`. Documented in `docs/paper-gaps/mswc24_repeated_block_corrected_state.tex`.
+Applies to `copyApproxVector_eq_sum`, `sum_norm_sq_copyApproxVector`,
+`exists_isOneRoundConversion_copyApproxVector`,
+`exists_isOneRoundConversion_le_log_repeatedBlockSum`.
 
 ## Main declarations
 
@@ -101,12 +107,6 @@ depth `O(L)` for blocks of lengths at most `L`:
   placed on the bond indices of block `j` (the isometry `W` of the source);
 * on every block, one unitary implementing all the isometries `V_{j,k}` at once
   (`MPSPreparation.exists_blockSumUnitary`), of depth `O(L)`.
-
-**Scope restriction (orthogonal blocks):** both preparation theorems of this file, with and
-without a given encoding of the labels, take the orthogonality `B_jᴴ B_{j'} = 0` of the blocked
-states of distinct tensors, which the source does not assume; the block unitary implements the
-isometry of the blocked direct sum only under it. Documented in
-`docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
 
 ### Main declarations
 

@@ -23,11 +23,16 @@ exactly one logarithm of the original full-band dimension. The remaining
 accuracy dependence has power three quarters of the logarithmic accuracy,
 as in ALVV, arXiv:1602.08828v2, Theorem `thm:al-ld`, lines 1096–1105.
 
-**Scope restriction (physical intervals and fixed bandwidth):** The theorem
-retains `q ≥ 2` and a coefficient for each fixed positive bandwidth. See
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex`. The capped width is
-explicit; comparison with the source variable uses its stated range
-`0 < v ≤ etaLD`. No original-band gap or invariance is assumed.
+**Scope restriction (physical intervals and fixed bandwidth):** All four
+theorems retain a coefficient for each fixed positive bandwidth `etaLD`
+(with no original-band gap or invariance assumed). The first three theorems
+(`exists_fixed_bandwidth_normalized_low_energy_approximation_of_independent_scales`,
+`exists_fixed_bandwidth_interval_low_energy_normalized_approximation`,
+`exists_fixed_bandwidth_low_energy_normalized_isOpenMPS_approximation`) retain
+`q ≥ 2`, while `exists_fixed_bandwidth_low_energy_strict_isOpenMPS_approximation`
+assumes `0 < q`. In the last three theorems the effective width is capped
+explicitly, and comparison with the source variable uses its stated range
+`0 < v ≤ etaLD`. See `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 
 It also contains the following results.
 
@@ -55,10 +60,6 @@ rank. No gap or invariance of an original low-energy band is assumed.
 This supports ALVV, arXiv:1602.08828v2, the fixed-cut approximation in
 Theorem `thm:al-ld`, lines 1096–1105. The sharper logarithmic rank estimate
 and global sequential MPS construction are separate consequences.
-
-**Scope restriction (physical intervals and fixed bandwidth):** The theorem
-retains `q ≥ 2` and one coefficient for each fixed bandwidth. See
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
 open ManyBody (card_interval_le interval)
@@ -428,11 +429,6 @@ dimension is one.
 
 This supports ALVV, arXiv:1602.08828v2, Theorem `thm:al-ld`, lines 1096–1105.
 No spectral gap or invariance of an original band is assumed.
-
-**Scope restriction (physical intervals and fixed bandwidth):** The theorem
-retains `q ≥ 2` and a coefficient for each fixed positive bandwidth. See
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex`. The effective width is
-capped explicitly; the source comparison uses `0 < v ≤ etaLD`.
 -/
 
 open ManyBody (interval)

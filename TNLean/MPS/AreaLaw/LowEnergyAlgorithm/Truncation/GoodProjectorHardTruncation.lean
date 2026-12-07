@@ -56,6 +56,10 @@ not assumed, and the ground space may be degenerate.
   https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
 * Two-window form needs `a + 2ℓ ≤ b` and `b + 2ℓ ≤ L − 1`, so both windows consist of `2ℓ`
   bonds of the chain.
+* Applies to `exists_three_bulk_hard_truncation_spectral_comparison` (cutoff, residual, closed
+  spectral conditions, two-window form), `exists_two_window_chebyshev_projector_degree_sq`
+  (contraction, two-cut rank, closed spectral conditions, slope near `η₀`, filter sign,
+  two-window form), and `exists_three_bulk_hard_truncation_good_projector` (all of the above).
 
 It also contains the following results.
 
@@ -458,13 +462,6 @@ Every upper window `η₁ > η₀` is covered, as in the source. For `η₁ ≤ 
 of `Ht`, the polynomial is the Chebyshev projector of `GoodProjectorHardTruncation`; above it no
 eigenvalue of `Ht` reaches `η₁`, the contraction condition is vacuous, and the polynomial is
 `(η₀ + 1 - x)^{ℓ²}`, with the same two-cut rank bound.
-
-**Local fix (explicit constants, cutoff, spectral conditions):** the constants, the cutoff
-`19 + η ≤ t` of the spectral comparison, the closed spectral conditions and the slope near `η₀`
-are those of `GoodProjectorHardTruncation`, which records them. The cutoff corrects the printed
-condition `t > η`, under which the truncated-side estimate is false; see
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf and
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
 -/
 
 noncomputable section

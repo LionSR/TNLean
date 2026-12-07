@@ -45,6 +45,23 @@ still passes through the normalization-sensitive rank-one step of Lemma C.5.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Definition 4.1, lines 645--659; Theorem 4.9, lines 851--893; and the
   proposed implication at lines 1810--1825.
+
+**Scope restriction (bare predicate, no canonical form):** Definition 4.1 assumes
+that the tensor is in canonical form. The raw tensor here does not satisfy the global
+unit-weight canonical normalization, while the Lean predicate `IsRFPViaTS` records
+only the two channel equations; thus these theorems are not instances of Definition
+4.1 for the raw representative. Documented in
+<https://sirui-lu.com/QICLean/paper-gaps/cpsv16_zcl_canonical_form_normalization.pdf>.
+Applies to `tensor_isRFPViaTS`, `blockTwo_tensor_isRFPViaTS`,
+`blockTwo_tensor_isRFPViaTS_and_pairwise_trace_obstruction`.
+
+**Scope restriction (selected four-sector factorization):** These obstructions
+exclude only the inverse-map-selected four-sector decomposition; they do not exclude
+mixing or coarsening those labels, nor a different physical-sector factorization.
+Documented in <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
+Applies to `not_exists_pairwise_fourSite_coarsening`,
+`not_exists_pairwise_fourSite_refinement`,
+`blockTwo_tensor_isRFPViaTS_and_pairwise_trace_obstruction`.
 -/
 
 open scoped Matrix BigOperators ComplexOrder
@@ -247,14 +264,6 @@ map sends a sector to consecutive sector pairs with the neighboring transition
 weights, while the coarse-graining map returns each pair to its represented
 sector.
 
-**Scope restriction (bare predicate, no canonical form):** Definition 4.1
-assumes that the tensor is in canonical form. The raw tensor here does not
-satisfy the global unit-weight canonical normalization, while the Lean
-predicate `IsRFPViaTS` records only the two channel equations. Thus this
-theorem is not an instance of Definition 4.1 for the raw representative.
-Documented in
-<https://sirui-lu.com/QICLean/paper-gaps/cpsv16_zcl_canonical_form_normalization.pdf>.
-
 This is a classification of this explicit tensor, not a proof of the general implication
 from saturation of the area law and zero correlation length in Theorem 4.9.
 
@@ -268,12 +277,6 @@ theorem tensor_isRFPViaTS : IsRFPViaTS tensor :=
 /-- The two-site physical blocking of the explicit four-sector tensor satisfies
 the bare `IsRFPViaTS` equations. Its maps are obtained by applying the one-site
 coarse-graining and refinement maps twice and passing to blocked coordinates.
-
-**Scope restriction (bare predicate, no canonical form):** This theorem
-inherits the scope restriction of `tensor_isRFPViaTS`. It proves the two channel
-equations after blocking, but does not supply the canonical-form hypothesis of
-Definition 4.1. Documented in
-<https://sirui-lu.com/QICLean/paper-gaps/cpsv16_zcl_canonical_form_normalization.pdf>.
 
 This proves the bare channel equations for this witness only; it does not prove
 the universal implication from the hypotheses of Theorem 4.9.
@@ -340,11 +343,6 @@ lemma factorization_neighboringTraceMatrix_ne_pow_three :
 operator to the two-site neighboring operator while retaining each pair of
 outer labels `k,h` in the selected four-sector factorization.
 
-**Scope restriction (selected four-sector factorization):** this excludes
-only the inverse-map-selected four-sector decomposition.  It does not exclude
-mixing or coarsening those labels, nor a different physical-sector
-factorization.  Documented in <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
-
 Derived from the sector-controlled, twice-iterated maps in
 arXiv:1606.00608, Appendix C.2, lines 1522--1555 and 1821--1825. -/
 theorem not_exists_pairwise_fourSite_coarsening :
@@ -367,11 +365,6 @@ theorem not_exists_pairwise_fourSite_coarsening :
 /-- No trace-preserving family can refine the two-site neighboring operator
 to the four-site neighboring operator while retaining each pair of outer
 labels `k,h` in the selected four-sector factorization.
-
-**Scope restriction (selected four-sector factorization):** this excludes
-only the inverse-map-selected four-sector decomposition.  It does not exclude
-mixing or coarsening those labels, nor a different physical-sector
-factorization.  Documented in <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
 
 Derived from the sector-controlled, twice-iterated maps in
 arXiv:1606.00608, Appendix C.2, lines 1522--1555 and 1821--1825. -/
@@ -400,10 +393,6 @@ concretely, `coarseningMap` merges `(i,j)` to `pairLabel (i,j)`.
 This does not contradict the pair-preserving obstructions above: the bare
 `IsRFPViaTS` equations do not require a channel to retain each outer-sector
 pair of a chosen nonminimal decomposition.
-
-**Scope restriction (bare predicate and selected decomposition):** documented
-in <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_zcl_canonical_form_normalization.pdf> and
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
 
 Source comparison: arXiv:1606.00608, Definition 4.1, lines 645--659, and the
 sector-projected construction at Appendix C.2, lines 1810--1825. -/

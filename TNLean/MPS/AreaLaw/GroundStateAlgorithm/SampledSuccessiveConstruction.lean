@@ -29,14 +29,32 @@ normalization.
 **Local fix (trimming and normalization):** The independent trimmings use the
 quadratic radius documented at
 <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.
-The error-reduction correction is recorded in
-`docs/paper-gaps/lvv13_error_reduction_witness_norm.tex`.
+The error-reduction and sampled normalization correction is recorded in
+`docs/paper-gaps/lvv13_error_reduction_witness_norm.tex`. Applies to
+`exists_sampled_viable_successor_polynomial_explicit_energy_degree`,
+`exists_sampled_viable_successor_polynomial`,
+`exists_sampled_successive_viable_sets_polynomial_explicit_energy_degree`,
+`exists_sampled_successive_viable_sets_polynomial_total_cardinality`,
+`exists_sampled_successive_viable_sets_polynomial`,
+`exists_sampled_groundState_openMPS_polynomial_explicit_energy_degree`,
+`exists_sampled_groundState_openMPS_polynomial`,
+`exists_rational_sampled_viable_successor_polynomial`,
+`exists_rational_sampled_successive_viable_sets_polynomial`.
 
 **Scope restriction (quantitative constants):** The library constant-cut bond and
-net exponent are those recorded in `docs/paper-gaps/lvv13_constant_bond.tex`.
+corrected net exponent are those recorded in `docs/paper-gaps/lvv13_constant_bond.tex`.
 Ground-energy dependence is retained as in `docs/paper-gaps/lvv13_runtime_ground_energy.tex`.
 These are existence statements; they assert neither a running time nor the sharper
-printed dependence of the polynomial degree on the gap.
+printed dependence of the polynomial degree on the gap. Applies to
+`exists_sampled_viable_successor_polynomial_explicit_energy_degree`,
+`exists_sampled_viable_successor_polynomial`,
+`exists_sampled_successive_viable_sets_polynomial_explicit_energy_degree`,
+`exists_sampled_successive_viable_sets_polynomial_total_cardinality`,
+`exists_sampled_successive_viable_sets_polynomial`,
+`exists_sampled_groundState_openMPS_polynomial_explicit_energy_degree`,
+`exists_sampled_groundState_openMPS_polynomial`,
+`exists_rational_sampled_viable_successor_polynomial`,
+`exists_rational_sampled_successive_viable_sets_polynomial`.
 
 Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`,
 Claims `c:ext`, `c:2`, `c:trim`, `c:errorreduction`, lines 379–592, and
@@ -470,16 +488,6 @@ no arithmetic running time.
 
 Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`,
 Claims `c:ext`, `c:2`, `c:trim`, `c:errorreduction`, lines 379–592.
-
-**Local fix (trimming and normalization):** The quadratic trimming radius
-is documented at <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.
-The sampled normalization correction is recorded in
-`docs/paper-gaps/lvv13_error_reduction_witness_norm.tex`.
-
-**Scope restriction (quantitative constants):** The library constant-cut
-bond and corrected net exponent are those of `docs/paper-gaps/lvv13_constant_bond.tex`.
-The ground-energy dependence is recorded in
-`docs/paper-gaps/lvv13_runtime_ground_energy.tex`.
 -/
 
 open scoped InnerProductSpace ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator

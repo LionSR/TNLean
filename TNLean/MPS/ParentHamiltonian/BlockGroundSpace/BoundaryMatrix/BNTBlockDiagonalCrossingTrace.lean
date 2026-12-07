@@ -20,6 +20,13 @@ The paper writes the two decompositions with \(C^j_{i_1}\) and
 \(D^j_{i_{m+1}}\). Below, \(\beta\) and \(w\) are the two pieces of the
 local word after opening the cut, while \(\rho\) is the complementary outside
 word on the sites not lying in the local interval.
+
+**Scope restriction (boundary representation):** The block-diagonal boundary
+representation of \(\psi\) is a hypothesis in these results. Removing this
+remaining input is documented in
+`docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. Applies to
+`blockDiagonal_boundary_crossing_trace_decomposition_of_boundary`,
+`blockDiagonal_boundary_crossing_trace_decompositions_of_boundary`.
 -/
 
 open MPTensor
@@ -216,12 +223,7 @@ the block-diagonal boundary conditions in arXiv:2011.12127, Section IV.C,
 lines 2126--2128. It records only the fixed wrapped-tail length \(N-i\)
 provided by the local cyclic-window constraint; the separate middle-word trace
 theorem keeps the common product-spanning length \(m\) as an explicit
-hypothesis.
-
-**Scope restriction (boundary representation):** The block-diagonal boundary
-representation of \(\psi\) is a hypothesis here. Removing this remaining input
-is documented in
-`docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
+hypothesis. -/
 theorem blockDiagonal_boundary_crossing_trace_decomposition_of_boundary [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
@@ -314,12 +316,7 @@ This is the family form of the explicit-boundary trace-decomposition step in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1436--1451, specialized to
 the block-diagonal boundary conditions in arXiv:2011.12127, Section IV.C,
 lines 2126--2128. It is still a fixed wrapped-tail statement; it does not
-replace the separate common product-spanning length hypothesis.
-
-**Scope restriction (boundary representation):** The block-diagonal boundary
-representation of \(\psi\) is a hypothesis here. Removing this remaining
-hypothesis is documented in
-`docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
+replace the separate common product-spanning length hypothesis. -/
 theorem blockDiagonal_boundary_crossing_trace_decompositions_of_boundary [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))

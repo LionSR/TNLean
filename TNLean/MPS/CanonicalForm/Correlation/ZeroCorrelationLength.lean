@@ -33,6 +33,22 @@ Transfer-map idempotence (`IsTransferIdempotent`) implies `IsVirtualCID` and
 `IsPositiveGapPhysicalCID`. The source BNT predicate is stated, but its
 equivalence with transfer idempotence remains open and is tracked in
 `docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`.
+
+**Scope restriction (positive complementary gaps):** arXiv:1606.00608, Definitions 3.3 and 3.6,
+quantify over all disjoint physical regions, including adjacent regions where a complementary
+transfer power is $\mathbb{E}^0 = 1$. These declarations exclude zero gaps because transfer
+idempotence $\mathbb{E}^2 = \mathbb{E}$ does not identify $\mathbb{E}^0$ with $\mathbb{E}$;
+see `docs/paper-gaps/cpsv16_pure_zcl_adjacent_gap_cid_scope.tex` and
+`docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. Applies to
+`IsPositiveGapPhysicalCID`, `isPositiveGapPhysicalCID_of_isTransferIdempotent`,
+`IsPositiveGapBNTZCL`.
+
+**Scope restriction (virtual insertions):** `IsVirtualCID` is a virtual-insertion surrogate
+quantifying over arbitrary virtual bond matrices (and is vacuous when no positive-definite
+fixed point exists), rather than physical block observables as in arXiv:1606.00608,
+Definitions 3.3 and 3.6 and lines 498--502. The missing physical-realization step (lines
+1250--1258) is recorded in `docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`.
+Applies to `IsVirtualCID`, `IsBNTZCL`, `isVirtualCID_implies_isTransferIdempotent`.
 -/
 
 open scoped Matrix ComplexOrder
@@ -86,14 +102,7 @@ their sum, and hence the chain length, remains fixed.
 
 The definition permits observables on blocks of arbitrary positive finite
 lengths and does not replace physical observables by arbitrary virtual bond
-matrices.
-
-**Scope restriction (arXiv:1606.00608, Definition 3.3):** the source quantifies
-over all disjoint regions, including adjacent regions.  Here both complementary
-gaps are required to be positive. If a gap is zero, the transfer formula
-contains $\mathbb{E}^0=1$, which does not follow from
-$\mathbb{E}^2=\mathbb{E}$. See
-`docs/paper-gaps/cpsv16_pure_zcl_adjacent_gap_cid_scope.tex`. -/
+matrices. -/
 def IsPositiveGapPhysicalCID (A : MPSTensor d D) : Prop :=
   ∀ (L₁ L₂ : ℕ)
     (O₁ : Matrix (Fin L₁ → Fin d) (Fin L₁ → Fin d) ℂ)
@@ -119,13 +128,7 @@ for all virtual bond matrices.
 For every positive definite right fixed point `ρR` of the transfer map, the
 connected correlator
 $C(X,Y;n) = \langle X_0 Y_n \rangle - \langle X \rangle \langle Y \rangle$ is
-the same for all separations $n \geq 1$ and all bond matrices `X`, `Y`.
-
-**Scope restriction:** this is a virtual-insertion surrogate, not Definition
-3.3 of the source.  It is also vacuous when no positive definite fixed point
-exists.  It is retained for the existing virtual converse theorem; the
-positive-gap physical predicate is `IsPositiveGapPhysicalCID` above.  See
-`docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
+the same for all separations $n \geq 1$ and all bond matrices `X`, `Y`. -/
 def IsVirtualCID (A : MPSTensor d D) : Prop :=
   ∀ (ρR : Matrix (Fin D) (Fin D) ℂ),
     ρR.PosDef → Kraus.transferMap A ρR = ρR →
@@ -139,11 +142,7 @@ This is the positive-gap part of the forward implication at
 arXiv:1606.00608, lines 498--502. The relation
 $\mathbb E_A^n=\mathbb E_A$ for $n\geq 1$ shows the reason directly:
 substitution in the two-observable formula makes the expectation independent
-of both positive gap sizes.
-
-**Scope restriction:** adjacent regions are not covered because idempotence
-does not identify $\mathbb{E}^0$ with $\mathbb{E}$.  This is recorded in
-`docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
+of both positive gap sizes. -/
 theorem isPositiveGapPhysicalCID_of_isTransferIdempotent
     (A : MPSTensor d D) (hRFP : IsTransferIdempotent A) :
     IsPositiveGapPhysicalCID A := by
@@ -182,12 +181,7 @@ def IsPhysicalBNTZCL (A : MPSTensor d D)
 
 /-- BNT-level virtual-insertion zero correlation length: `blocks` is a basis of
 normal tensors for `A`, the virtual correlator is independent of distance, and
-the mixed-sector local-orthogonality equations hold.
-
-**Scope restriction (arXiv:1606.00608, Definition 3.6):** `IsVirtualCID` is the
-virtual-insertion surrogate, rather than the source predicate on all disjoint
-physical regions.  Thus this definition is not the source ZCL definition.  See
-`docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
+the mixed-sector local-orthogonality equations hold. -/
 def IsBNTZCL (A : MPSTensor d D)
     (blocks : (j : Fin g) → MPSTensor d (dim j)) : Prop :=
   IsBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
@@ -196,15 +190,7 @@ def IsBNTZCL (A : MPSTensor d D)
 /-- Positive-gap BNT zero correlation length: a BNT family satisfies the
 mixed-sector local-orthogonality equations, while physical block-observable
 correlations are independent of the separation whenever both complementary
-gaps are positive.
-
-**Scope restriction (arXiv:1606.00608, Definition 3.6):** the source permits
-arbitrary disjoint regions, including adjacent regions for which a
-complementary transfer power is $\mathbb{E}^0$.  This predicate excludes those
-cases.
-It is therefore a positive-gap consequence of transfer idempotence, not the
-source ZCL predicate.  See
-`docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
+gaps are positive. -/
 def IsPositiveGapBNTZCL (A : MPSTensor d D)
     (blocks : (j : Fin g) → MPSTensor d (dim j)) : Prop :=
   IsBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
@@ -251,13 +237,7 @@ virtual-insertion correlator implies that the transfer map is idempotent.
 The proof uses trace nondegeneracy: `IsVirtualCID` forces
 $\operatorname{tr}(Y\, E^n(X \rho_R))$ to be constant in $n$ for all $X,Y$,
 so $E^n(X \rho_R)$ is constant. Since $\rho_R$ is positive definite and hence
-invertible, $X \rho_R$ ranges over all matrices, giving $E^2 = E$.
-
-**Scope restriction (virtual insertions):** `IsVirtualCID` quantifies over arbitrary
-virtual bond matrices, rather than the physical block observables in
-arXiv:1606.00608, Definition 3.3 and the theorem at lines 498--502. The missing
-physical-realization step from lines 1250--1258 is recorded in
-`docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
+invertible, $X \rho_R$ ranges over all matrices, giving $E^2 = E$. -/
 theorem isVirtualCID_implies_isTransferIdempotent
     (A : MPSTensor d D)
     (ρR : Matrix (Fin D) (Fin D) ℂ)
