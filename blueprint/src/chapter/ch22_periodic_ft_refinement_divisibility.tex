@@ -1305,13 +1305,11 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $V_k$ into the required unitary $U$.
 \end{proof}
 
-\begin{lemma}[General block-lifting word-span root-rank bound]
+\begin{lemma}[Small-block invertibility and $d_j\le 2$ word-span lifting]
     \label{lem:periodic_block_lifting_word_span}
     \lean{Matrix.exists_isUnit_mem_of_irreducible_le_two,
         Matrix.exists_mem_forall_isUnit_pi,
-        Matrix.finrank_le_pow_pi_of_irreducible_le_two,
-        Matrix.finrank_le_pow_pi_of_irreducible_at_most_one_three,
-        Channel.choiRank_le_pow_of_irreducible_blockDecomp_at_most_one_three}
+        Matrix.finrank_le_pow_pi_of_irreducible_le_two}
     \leanok
     Let $S\subseteq\prod_{j=1}^r M_{d_j}(\C)$ be a complex linear subspace
     whose block projections $S_j=\pi_j(S)\subseteq M_{d_j}(\C)$ are nonzero
@@ -1325,20 +1323,10 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
               $j\in I$.
         \item If $d_j\le 2$ for every $j$, then $S$ contains an invertible
               element and $\dim S\le\dim S^p$ for every $p>0$.
-        \item If $d_j\le 3$ for every $j$ and at most one block has $d_j=3$,
-              then $\dim S\le\dim S^2$, the square $S^2$ contains an invertible
-              element, and $\dim S\le\dim S^p$ for every $p>0$.
     \end{enumerate}
-    Consequently, if a Kraus family $K$ on $\C^D$ admits an orthogonal
-    isometric decomposition $K^i V_k=V_k B_k^i$ ($\sum_k V_kV_k^\dagger=\Id$)
-    into irreducible left-canonical blocks of positive dimensions $d_k\le 3$
-    with at most one block of dimension three, then
-    $\operatorname{rank}C_{\E_K}\le\operatorname{rank}C_{\E_K^p}$ for every
-    $p>0$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_qutrit_irreducible_word_span,thm:periodic_choi_rank_kraus_span}
     For (1), $d=1$ is immediate from nonzeroness. For $d=2$, suppose every
     $M\in S$ satisfies $\det M=0$; pick a nonzero $A\in S$, a nonzero kernel
     vector $x$ with $Ax=0$, and a vector $w$ with $a=Aw\neq 0$. For any
@@ -1363,34 +1351,6 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     Part~(3) combines (1) and (2) on $I=\{1,\ldots,r\}$ to produce an
     invertible $M\in S$; left multiplication by $M^{p-1}\in S^{p-1}$ injects
     $S$ into $S^p$.
-
-    For (4), if a unique block $j_0$ has $d_{j_0}=3$, parts (1) and (2) supply
-    $M\in S$ invertible on every $j\neq j_0$, while
-    Lemma~\ref{lem:periodic_qutrit_irreducible_word_span} gives
-    $\dim S_{j_0}\le\dim S_{j_0}^2$ and an invertible $G_0\in S_{j_0}^2$.
-    Left multiplication by $M$ injects $\ker(\pi_{j_0}|_S)$ into
-    $\ker(\pi_{j_0}|_{S^2})$ because elements of $\ker\pi_{j_0}$ vanish on
-    block~$j_0$ and $M$ is invertible on all remaining blocks; rank-nullity on
-    $\pi_{j_0}$ therefore yields
-    \begin{align}
-        \dim S
-        =\dim S_{j_0}+\dim\ker(\pi_{j_0}|_S)
-        \le\dim S_{j_0}^2+\dim\ker(\pi_{j_0}|_{S^2})
-        =\dim S^2. \notag
-    \end{align}
-    Lifting $G_0$ to $Y\in S^2$ and applying (2) in $S^2$ to $Y$ (invertible on
-    block~$j_0$) and $M^2$ (invertible on all $j\neq j_0$) produces an
-    invertible $G\in S^2$. Left multiplication by $G^k\in S^{2k}$ then injects
-    $S$ into $S^{2k+1}$ and $S^2$ into $S^{2k+2}$, giving $\dim S\le\dim S^p$
-    for every $p>0$.
-
-    Finally, the injective algebra homomorphism
-    $\Phi(X)=\sum_k V_k X_k V_k^\dagger$ maps the span
-    $S=\spn\{(B_k^i)_k\}\subseteq\prod_k M_{d_k}(\C)$ onto the length-$1$ word
-    span of $K$ and $S^p$ onto its length-$p$ word span, while each $S_k$ is
-    nonzero by left-canonicity and irreducible by hypothesis. Applying (4) and
-    Theorem~\ref{thm:periodic_choi_rank_kraus_span} gives
-    $\operatorname{rank}C_{\E_K}=\dim S\le\dim S^p=\operatorname{rank}C_{\E_K^p}$.
 \end{proof}
 
 \begin{lemma}[Root Choi-rank bounds for faithful qutrit and reducible faithful quartic channels]
@@ -1424,17 +1384,17 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_faithful_complete_reducibility,lem:periodic_block_lifting_word_span,lem:periodic_refinement_from_choi_rank_bound}
+    \uses{lem:periodic_faithful_complete_reducibility,lem:periodic_unrestricted_multi_three_block_lifting,lem:periodic_refinement_from_choi_rank_bound}
     Choose a minimal left-canonical Kraus family $K$ for $\mathcal F$ and apply
     Lemma~\ref{lem:periodic_faithful_complete_reducibility} to obtain
     irreducible left-canonical blocks of positive dimensions summing to $D$.
     For $D=3$, every positive partition is $(3)$, $(2,1)$, or $(1,1,1)$, so
-    every block has $d_k\le 3$ and at most one block has $d_k=3$. For $D=4$
+    every block has $d_k\le 3$. For $D=4$
     with $\mathcal F$ reducible, the decomposition must have $r\ge 2$ blocks
     (since a single isometric block would make $\mathcal F$ irreducible), so
     the partition is $(3,1)$, $(2,2)$, $(2,1,1)$, or $(1,1,1,1)$, again with
-    every $d_k\le 3$ and at most one block of dimension three. In both cases
-    Lemma~\ref{lem:periodic_block_lifting_word_span} gives
+    every $d_k\le 3$. In both cases
+    Lemma~\ref{lem:periodic_unrestricted_multi_three_block_lifting} gives
     $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$,
     and Lemma~\ref{lem:periodic_refinement_from_choi_rank_bound} concludes
     $p$-refinability of $B$.

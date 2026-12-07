@@ -527,7 +527,10 @@ is irreducible
 \section{Faithful block-lifting root-rank bounds, multi-block qutrit resolution, reducible $D=4$ roots, and sharp obstructions}
 
 The irreducible qutrit analysis lifts to arbitrary faithful block-decomposed
-channels in \doclink{TNLean/MPS/FundamentalTheorem/Refinement/FaithfulBlockRootRank},
+channels across
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/FaithfulBlockDecomp},
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/MultiThreeBlockRootRank}, and
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/FaithfulBlockRootRank},
 with matching sharp minimal obstructions in
 \doclink{TNLean/MPS/FundamentalTheorem/Refinement/FaithfulBlockRootObstructions}.
 
@@ -545,7 +548,7 @@ with matching sharp minimal obstructions in
         irreducible left-canonical blocks $B_k$
         (\leanid{MPSTensor.exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_posDef_fixedPoint},
         \leanid{MPSTensor.exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_pow_posDef_fixedPoint}).
-  \item \emph{General block-lifting word-span theorem.}
+  \item \emph{Small-block invertibility and $d_j\le 2$ lifting.}
         Let $S\subseteq\prod_{j=1}^r M_{d_j}(\mathbb C)$ have nonzero
         irreducible block projections $S_j=\pi_j(S)$. Every nonzero irreducible
         subspace of $M_d(\mathbb C)$ with $d\in\{1,2\}$ contains an invertible
@@ -555,35 +558,24 @@ with matching sharp minimal obstructions in
         block invertibility on any subset $I\subseteq\{1,\ldots,r\}$ follows by
         univariate polynomial nonvanishing of
         $P(t)=\prod_{j\in I}\det((1-t)A_j+tB_j)$ over $\mathbb C$
-        (\leanid{Matrix.exists_mem_forall_isUnit_pi}). Consequently:
-        \begin{itemize}
-          \item When every $d_j\le 2$, $S$ contains an invertible element and
-                $\dim S\le\dim S^p$ for all $p>0$
-                (\leanid{Matrix.finrank_le_pow_pi_of_irreducible_le_two}).
-          \item When every $d_j\le 3$ and at most one block has $d_{j_0}=3$,
-                combining an element $M\in S$ invertible on all $j\neq j_0$
-                with the irreducible qutrit square bound
-                (\leanid{Matrix.exists_isUnit_mem_sq_and_finrank_le_sq_of_irreducible_fin_three})
-                on $S_{j_0}$ injects $\ker(\pi_{j_0}|_S)$ into
-                $\ker(\pi_{j_0}|_{S^2})$ via left multiplication by $M$, giving
-                $\dim S\le\dim S^2$ by rank-nullity; combining a lift of an
-                invertible $G_0\in S_{j_0}^2$ with $M^2$ via polynomial
-                nonvanishing produces an invertible $G\in S^2$, yielding
-                $\dim S\le\dim S^p$ for every $p>0$
-                (\leanid{Matrix.finrank_le_pow_pi_of_irreducible_at_most_one_three}).
-        \end{itemize}
-        Embedding $\prod_k M_{d_k}(\mathbb C)$ into $M_D(\mathbb C)$ via
-        $X\mapsto\sum_k V_k X_k V_k^\dagger$ yields
-        $\operatorname{rank}C_{\mathcal E_K}\le\operatorname{rank}C_{\mathcal E_K^p}$
-        for every Kraus family admitting such an irreducible left-canonical
-        block decomposition
-        (\leanid{Channel.choiRank_le_pow_of_irreducible_blockDecomp_at_most_one_three}).
+        (\leanid{Matrix.exists_mem_forall_isUnit_pi}). When every $d_j\le 2$,
+        $S$ therefore contains an invertible element and
+        $\dim S\le\dim S^p$ for all $p>0$
+        (\leanid{Matrix.finrank_le_pow_pi_of_irreducible_le_two}); for general
+        $d_j\le 3$ (with arbitrarily many blocks of dimension three), the
+        unrestricted multi-block lifting recorded below
+        (\leanid{Matrix.finrank_le_pow_pi_of_irreducible_le_three},
+        \leanid{Channel.choiRank_le_pow_of_irreducible_blockDecomp_le_three})
+        yields $\operatorname{rank}C_{\mathcal E_K}\le\operatorname{rank}C_{\mathcal E_K^p}$
+        directly.
   \item \emph{Full unconditional multi-block $D=3$ Theorem~4.1 equivalence and
         reducible faithful $D=4$ roots.}
         Every positive integer partition of $3$---namely $(3)$, $(2,1)$, and
         $(1,1,1)$---and every multi-part partition of $4$---namely $(3,1)$,
-        $(2,2)$, $(2,1,1)$, and $(1,1,1,1)$---has all parts at most three and
-        at most one part equal to three. Hence:
+        $(2,2)$, $(2,1,1)$, and $(1,1,1,1)$---has all parts at most three, so
+        applying
+        \leanid{Channel.choiRank_le_pow_of_irreducible_blockDecomp_le_three}
+        directly yields:
         \begin{itemize}
           \item Every faithful qutrit channel (or qutrit channel with a
                 faithful $p$-th power) satisfies
