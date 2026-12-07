@@ -572,14 +572,16 @@ $L$-matrices.
               for every $a\in\N$.
         \item Along a sequence $(h_n,B_n)$ of uniformly gapped ($\Delta>0$)
               unital normal multi-block ground spaces with uniform non-unit
-              transfer bound $q<1$ and $h_n\to h_0$, no two distinct blocks
-              $x_1\ne x_2$ whose sequences $(B_{n,x_j},\sigma_{n,x_j})$
-              converge to $(b_j,\tau_j)$ can have gauge-phase-equivalent
-              stationary support compressions $C_1,C_2$.
+              transfer bound $q<1$ and $h_n\to h_0$, no two blocks
+              $x_1,x_2\in\Fin{s}$ such that $B_{n,x_1}$ and $B_{n,x_2}$ are
+              not gauge-phase equivalent for every $n$ and
+              $(B_{n,x_j},\sigma_{n,x_j})\to(b_j,\tau_j)$ can have
+              gauge-phase-equivalent stationary support compressions $C_1,C_2$.
         \item Consequently, under the hypotheses of
               Lemma~\ref{lem:mpo_mb_limit_block_matching}(3) together with a
-              uniform spectral gap $\Delta>0$ along $h_n$, the limit matching
-              map upgrades to a bijection $\sigma\in S_s$ such that
+              uniform spectral gap $\Delta>0$ along $h_n$ and pairwise
+              gauge-phase inequivalence of each family $B_n$, the limit
+              matching map upgrades to a bijection $\sigma\in S_s$ such that
               $E_x=D_{0,\sigma(x)}$ and
               $C_x^i=\omega_x\,U_x A_{0,\sigma(x)}^i U_x^\dagger$ with
               $|\omega_x|=1$ and $U_x\in U(D_{0,\sigma(x)})$ for all
@@ -863,7 +865,13 @@ $L$-matrices.
         MPSTensor.MPOSymmetry.exists_regauged_multiBlockActionBasis_tendsto}
     \leanok
     \uses{def:mpo_mb_block_permutation,lem:mpo_cap_fusion_sequence_stability}
-    Under the hypotheses of Lemma~\ref{lem:mpo_mb_multiplicity_phase_locking}(2)--(4):
+    Let $O=\{O_a\}_{a\in\Fin{r}}$ be a matrix product operator family, let
+    $B_{n,x}\to b_x$ be a convergent sequence of unital normal
+    pairwise-inequivalent multi-block families carrying exact biorthogonal
+    actions $(V^A_n,W^A_n)$ of constant multiplicity $M'$, and assume the
+    limit-block and phase-locking hypotheses of
+    Lemma~\ref{lem:mpo_mb_multiplicity_phase_locking}(3)--(4) with transported
+    exact action $(V^C,W^C)$ on the support compressions $C_x^i=K_x^\dagger b_x^i K_x$.
     \begin{enumerate}
         \item Every synthesis intertwiner $W^A_{n,a,x,y,\mu}$ is a fixed point
               of the mixed transfer map $\E_{O_a\cdot B_{n,x},B_{n,y}}$, and
