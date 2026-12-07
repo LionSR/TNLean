@@ -26,6 +26,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSpectr
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionSingleBlockCoproduct
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionSingleBlockOcneanuRigidity
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionUnconditionalPhaseClassification
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionWeightedWeakHopfRealization
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOPointwisePhaseClassification
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseCapstone

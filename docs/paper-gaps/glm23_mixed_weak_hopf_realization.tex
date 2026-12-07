@@ -683,11 +683,83 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                                   \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity}),
                                   and
                                   \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRepS3}
-                                  (\leanid{MPSTensor.MPOSymmetry.repS3RegularFusionBase},
+                                  (\leanid{MPSTensor.MPOSymmetry.repS3Irrep_isBlockScalarPhysicalGram},
+                                  \leanid{MPSTensor.MPOSymmetry.repS3RegularFusionBase},
                                   \leanid{MPSTensor.MPOSymmetry.repS3RegularFrobeniusReciprocity},
                                   \leanid{MPSTensor.MPOSymmetry.repS3RegularWeightedData},
                                   \leanid{MPSTensor.MPOSymmetry.repS3Regular_isBNSWeakHopfData},
                                   \leanid{MPSTensor.MPOSymmetry.not_exists_jointMixedFusionData_repS3Regular}).}
+                        \item \emph{Automatic derivation of weighted Frobenius
+                                  reciprocity and raw-data gauge-equivalent
+                                  realization:} Under blockwise scalar endpoint
+                              physical Gram matrices
+                              $\sum_i\overline{(A_x^i)_{a,b}}(A_y^i)_{u,v}
+                              =\delta_{x,y}\delta_{a,u}\delta_{b,v}\gamma_x$
+                              ($\gamma_x>0$), row- and column-unitary normal
+                              endpoint operators with periodic physical adjoint
+                              duality, isometric fusion maps, and a fusion ring
+                              structure $(N,e_0,\overline{\cdot})$, every field
+                              of
+                              \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity}
+                              is derived automatically without hand-supplied
+                              weights, gauges, reciprocity intertwiners, or
+                              phase factors: column-unitary action Gram analysis
+                              yields positive-definite multiplicity Gram
+                              matrices, explicit $V=G^{-1}W^\dagger$ inversion,
+                              and endpoint completeness; a four-term commutator
+                              trace upgrades periodic adjoint gauges to unitary
+                              gauges $U_{p,a}$ and aligns the unit fusion cap
+                              $(W^F_{p;a,\bar a,e_0})_{(\beta,\beta'),0}
+                              =\kappa_{p,a}(U_{p,a}^\dagger)_{\beta',\beta}$;
+                              weighted slice-adjoint matrices
+                              $M^{\mathrm{wt}}_{p;y,x}=\sqrt{D_p(x)/D_p(y)}\,
+                              M^{\mathrm{slice}}_{y,x}(U_{p,a}^\dagger,W_p,V'_p)$
+                              are automatically two-sided unitary and force
+                              $M_{a,y,x}=M_{\bar a,x,y}$, $\chi_0=\chi_1$, and
+                              $M_{1,a,y,x}=c_a M_{0,a,y,x}$ ($|c_a|=1$); and a
+                              Dirichlet-energy transport transports the weights
+                              from $D_0$ to the purely combinatorial
+                              Perron--Frobenius NIM-rep eigenvector
+                              $w_t=\sum_{c,x}d_c M_{c,x,t}$ without assuming
+                              irreducibility. Moreover, Gram-square-root
+                              whitening
+                              ($G_{a,x,y}=H_{a,x,y}^{1/2}$) orthonormalizes
+                              arbitrary raw exact biorthogonal action maps,
+                              forces two-sided unitarity of the resulting
+                              action $L$-matrices, and combines with the
+                              multi-block Haar cointegral unitary gauge upgrade
+                              to drop both isometric action maps and
+                              literal $L_0=L_1$ equality (requiring only
+                              \leanid{MPOTensor.ActionLMatrixGaugeEquiv} and
+                              matching unit fusion scalars). The concrete
+                              $\mathrm{Rep}(S_3)$ regular-module reciprocity
+                              structure is recovered directly from this general
+                              constructor via Schur orthogonality.\footnote{Formalized across
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockActionGram}
+                                  (\leanid{MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram},
+                                  \leanid{MPSTensor.MPOSymmetry.blockActionGramMatrix},
+                                  \leanid{MPSTensor.MPOSymmetry.actionGram_and_complete_of_blockScalarGram},
+                                  \leanid{MPSTensor.MPOSymmetry.fusion_complete_of_unitary}),
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedSliceAdjoint}
+                                  (\leanid{MPSTensor.MPOSymmetry.weightedSliceAdjointM},
+                                  \leanid{MPSTensor.MPOSymmetry.weightedSliceAdjointM_frob},
+                                  \leanid{MPSTensor.MPOSymmetry.weightedSliceAdjointM_conjTranspose_mul},
+                                  \leanid{MPSTensor.MPOSymmetry.weightedSliceAdjointM_mul_conjTranspose},
+                                  \leanid{MPSTensor.MPOSymmetry.card_action_dual_eq_of_blockScalarGram}),
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedDerivation}
+                                  (\leanid{MPSTensor.MPOSymmetry.exists_unitaryBondGauge_of_isPeriodicAdjointFamily},
+                                  \leanid{MPSTensor.MPOSymmetry.exists_unitFusionCap_eq_smul_conjTranspose},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofPosLeftEigenvector},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofBlockScalarGram},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofPeriodicAdjoint},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofFusionRingPeriodicAdjoint},
+                                  \leanid{MPSTensor.MPOSymmetry.isBNSWeakHopfData_ofFusionRingPeriodicAdjoint}),
+                                  and
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionWeightedWeakHopfRealization}
+                                  (\leanid{MPSTensor.MPOSymmetry.actionWhiteningGauge},
+                                  \leanid{MPSTensor.MPOSymmetry.orthonormalizeBlockAction},
+                                  \leanid{MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_isometric},
+                                  \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_actionLMatrixGaugeEquiv}).}
                     \end{itemize}
           \end{enumerate}
 \end{enumerate}
@@ -696,16 +768,20 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
 The unital enlarged-space realization remains impossible whenever $d_0+d_1>0$
 (Section~2), whereas the nonunital enlarged-space realization on
 $\mathbb C^{a+d_0+d_1}$, the arbitrary-multiplicity ($m(a)>0$, $m(e_0)=1$)
-active-space realization from fusion data, and its upgrade to the
+active-space realization from fusion data, its upgrade to the
 B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf algebra axioms (including the
 arbitrary multi-block $s\ge 1$ joint-space realization, one-site reduction,
-and unconditional bond-dimension-one permutation regime) are now formalized
-in Section~\ref{sec:multiplicity_and_nonunital}. Three restrictions remain
-beyond them:
+and unconditional bond-dimension-one permutation regime), and the automatic
+derivation of weighted Frobenius reciprocity data and combinatorial
+Perron--Frobenius weights from raw gauge-equivalent action $L$-matrices under
+block-scalar endpoint physical Gram matrices, unitary normal periodic-adjoint
+endpoint operators, and isometric fusion maps are now formalized in
+Section~\ref{sec:multiplicity_and_nonunital}. Three restrictions remain beyond
+them:
 \begin{enumerate}
     \item \emph{Non-scalar endpoint physical Gram matrices.} Deriving
           cross-sector slice adjoints from periodic endpoint adjoint duality
-          uses the scalar physical Gram identity; see
+          uses the scalar (or block-scalar) physical Gram identity; see
           \href{https://sirui-lu.com/TNLean/paper-gaps/glm23_mixed_endpoint_adjoint.pdf}
           {Adjoint Closure of the Mixed-Path Common Operator}. Moreover, on
           the nine-dimensional active physical space alone, the unitary-endpoint
@@ -728,19 +804,18 @@ beyond them:
           $m\ge 2$; see
           \href{https://sirui-lu.com/TNLean/paper-gaps/glm23_mixed_operator_one_site_injectivity.pdf}
           {One-Site Injectivity of the Mixed-Path Common Operator}.
-    \item \emph{Derivation of weighted Frobenius reciprocity from raw $L$-matrix
-              data alone.} With the weighted antipode
-          $S_w(T^{(p,q)})=(w_p/w_q)(T^{(q,p)})^\dagger$ and the concrete
-          $\mathrm{Rep}(S_3)$ regular-module realization formalized above,
-          the weighted B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms now
-          cover non-invertible unequal-dimension module categories beyond the
-          bond-dimension-one permutation regime whenever weighted unitary
-          Frobenius reciprocity data are supplied. What remains open in this
-          direction is deriving the positive block weights $w_x$ and weighted
-          Frobenius reciprocity matrices $M_{p,a,y,x}$ automatically from raw
-          fusion-category and action $L$-matrix data alone (without assuming
-          unitary endpoint operators, isometric fusion/action maps, and
-          explicit weighted reciprocity witnesses).
+    \item \emph{Non-unitary endpoint operators and non-isometric fusion maps.}
+          For row- and column-unitary normal endpoint operators with periodic
+          adjoint duality, isometric fusion maps, and block-scalar endpoint
+          physical Gram matrices, the weighted Frobenius reciprocity structure,
+          Perron--Frobenius block weights $w_t=\sum_{c,x}d_c M_{c,x,t}$, action
+          orthonormalization, and unitary $L$-matrix alignment are now derived
+          automatically from raw \leanid{MPOTensor.ActionLMatrixGaugeEquiv}
+          data alone (closing \ghissue{11255}). What remains open in this
+          direction is relaxing row/column unitarity or periodic adjoint
+          duality of the endpoint operators, or relaxing isometric endpoint
+          fusion maps $V^F=(W^F)^\dagger$ (in addition to the genuinely
+          obstructed non-scalar physical Gram case in item~1).
 \end{enumerate}
 This note does not assert a counterexample to the source's
 phase-classification theorem.

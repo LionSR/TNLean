@@ -3649,6 +3649,46 @@ involve no boundary.
   unweighted `S(X) = (σ X)†` is obstructed on non-uniform multiplicity actions
   such as the regular `Rep(S₃)` module (`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
 
+### `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram`
+
+- **Declarations:** `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram` (`: Prop`).
+- **Defined in:**
+  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockActionGram.lean`.
+- **Meaning:** Blockwise positive scalar physical Gram condition on a multi-block
+  MPS family `A : ∀ x : Fin s, MPSTensor d (D x)` with positive real constants
+  `γ : Fin s → ℝ`: `∀ x, 0 < γ x` and
+  `∑ i, star (A x i a b) * A y i u v = δ_{x,y} δ_{a,u} δ_{b,v} γ x`. This allows
+  unequal block bond dimensions `D x` and block-dependent Gram scales `γ x`
+  (such as `γ x = |G| / d_x` on `Rep(S₃)`), strictly generalizing the uniform
+  `jointPhysicalMatrix` scalar Gram hypothesis `Mᴴ M = λ 1`.
+- **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#11255`); blueprint
+  `def:mpo_block_scalar_physical_gram`,
+  `thm:mpo_action_gram_complete_block_scalar`,
+  `thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint`, and
+  `thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv`.
+- **Sanctioned bridges:**
+  `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.wordTupleSpanTop_one`,
+  `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.isInjective`,
+  `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.isNormal`,
+  `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.alphabet_pos`,
+  `MPSTensor.MPOSymmetry.actionGram_and_complete_of_blockScalarGram`,
+  `MPSTensor.MPOSymmetry.weightedSliceAdjointM_frob`,
+  `MPSTensor.MPOSymmetry.weightedSliceAdjointM_conjTranspose_mul`,
+  `MPSTensor.MPOSymmetry.weightedSliceAdjointM_mul_conjTranspose`,
+  `MPSTensor.MPOSymmetry.card_action_dual_eq_of_blockScalarGram`,
+  `MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofBlockScalarGram`,
+  `MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofPeriodicAdjoint`,
+  `MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofFusionRingPeriodicAdjoint`,
+  `MPSTensor.MPOSymmetry.isBNSWeakHopfData_ofFusionRingPeriodicAdjoint`,
+  `MPSTensor.MPOSymmetry.orthonormalizeBlockAction`,
+  `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_actionLMatrixGaugeEquiv`,
+  and `MPSTensor.MPOSymmetry.repS3Irrep_isBlockScalarPhysicalGram`.
+- **Caveat:** Requires the physical Gram matrix of the endpoint MPS blocks to be
+  blockwise scalar (`γ x • 1` on each block with orthogonal distinct blocks);
+  non-scalar endpoint physical Gram matrices and non-unitary or non-periodic-adjoint
+  MPO symmetries remain outside this bridge
+  (`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
+
 ### `SingleBlockLSymbolGaugeEquiv`, `LocallyRigidSingleBlockLSymbols`, and `IsSameFusionMPOPointwiseExactMPSPhase`
 
 - **Declarations:** `MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv`,

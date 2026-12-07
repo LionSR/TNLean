@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfObstruction
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedAxioms
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
 
 /-!
 # Weighted C*-weak-Hopf realization on the `Rep(S₃)` regular module
@@ -17,8 +17,10 @@ weights `w = (1, 2, 1)`), and proves the sharp separation against the unweighted
 
 * `repS3RegularFusionBase`: `JointMixedFusionBase 3 3 6 6 repS3Dim repS3Dim` built from monomial
   unitary irreps of `S₃` and real Clebsch--Gordan isometries.
+* `repS3Irrep_isBlockScalarPhysicalGram`: Schur orthogonality gives
+  `IsBlockScalarPhysicalGram repS3Irrep (fun x ↦ 6 / (repS3Dim x : ℝ))`.
 * `repS3RegularFrobeniusReciprocity`: `WeightedFrobeniusReciprocity repS3RegularFusionBase
-  repS3Weight` with all reciprocity signs equal to `+1`.
+  repS3Weight`, derived directly from `WeightedFrobeniusReciprocity.ofBlockScalarGram`.
 * `repS3Regular_isBNSWeakHopfData`: all 15 BNS C\*-weak-Hopf axioms hold on the regular module of
   `Rep(S₃)` via `WeightedJointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity`.
 * `not_exists_jointMixedFusionData_repS3Regular`: no unweighted `JointMixedFusionData` extends
@@ -91,12 +93,6 @@ private theorem omega3_pow6 : omega3 ^ 6 = 1 := by
 private theorem invSqrtTwo_mul_add_self :
     Complex.invSqrtTwo * Complex.invSqrtTwo + Complex.invSqrtTwo * Complex.invSqrtTwo = 1 := by
   rw [Complex.invSqrtTwo_mul_self]; norm_num
-
-private theorem invSqrtTwo_def' : Complex.invSqrt 2 = ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ := rfl
-
-private theorem sqrt_two_mul_invSqrtTwo' :
-    ((Real.sqrt 2 : ℝ) : ℂ) * Complex.invSqrtTwo = 1 :=
-  Complex.sqrt_mul_invSqrt two_pos
 
 private theorem sum_fin_2x1 {α : Type*} [AddCommMonoid α] (f : Fin (2 * 1) → α) :
     ∑ x, f x = f 0 + f 1 := Fin.sum_univ_two f
@@ -652,48 +648,21 @@ private theorem repS3_action_decomp (a x : Fin 3) :
       rw [Finset.sum_eq_single g (fun k _ hkg ↦ by simp [Ne.symm hkg]) (by simp)]; simp
     rw [hact, repS3Irrep_kronecker_decomp]
 
-private theorem repS3CG_weighted_frobenius (a y x : Fin 3) (μ : Fin (repS3Mult a y x))
-    (α : Fin (repS3Dim a)) (r' : Fin (repS3Dim y)) (k : Fin (repS3Dim x)) :
-    star (repS3CG a y x μ (finProdFinEquiv (α, r')) k) =
-      ((Real.sqrt (repS3Weight x / repS3Weight y) : ℝ) : ℂ) *
-        ∑ ν : Fin (repS3Mult a x y), (1 : ℂ) *
-          ∑ α' : Fin (repS3Dim a), repS3Gauge a α α' *
-            repS3CG a x y ν (finProdFinEquiv (α', k)) r' := by
-  match a, y, x with
-  | 0, 0, 0 | 0, 2, 2 | 2, 0, 2 | 2, 2, 0 =>
-    fin_cases α; fin_cases r'; fin_cases k
-    simp only [fp_mk]; simp [repS3Weight, repS3CG, repS3Gauge, Matrix.one_apply]
-  | 0, 1, 1 =>
-    fin_cases α; fin_cases r' <;> fin_cases k <;>
-      (simp only [fp_mk]; simp [repS3Weight, repS3CG, repS3Gauge, Matrix.one_apply])
-  | 1, 0, 1 =>
-    fin_cases α <;> fin_cases r' <;> fin_cases k <;>
-      (simp only [Fin.sum_univ_one, Fin.sum_univ_two, fp_mk];
-        simp [repS3Weight, repS3Dim, repS3CG, repS3Gauge, anti2, Matrix.one_apply,
-          sqrt_two_mul_invSqrtTwo'])
-  | 1, 1, 0 =>
-    fin_cases α <;> fin_cases r' <;> fin_cases k <;>
-      (simp only [Fin.sum_univ_two, fp_mk];
-        simp [repS3Weight, repS3Dim, repS3CG, repS3Gauge, anti2, Matrix.one_apply, invSqrtTwo_def'])
-  | 1, 1, 1 =>
-    fin_cases α <;> fin_cases r' <;> fin_cases k <;>
-      (simp only [Fin.sum_univ_one, Fin.sum_univ_two, fp_mk];
-        simp [repS3Weight, repS3Dim, repS3CG, repS3Gauge, anti2])
-  | 1, 1, 2 =>
-    fin_cases α <;> fin_cases r' <;> fin_cases k <;>
-      (simp only [Fin.sum_univ_two, fp_mk];
-        simp [repS3Weight, repS3Dim, repS3CG, repS3Gauge, anti2, invSqrtTwo_def'])
-  | 1, 2, 1 =>
-    fin_cases α <;> fin_cases r' <;> fin_cases k <;>
-      (simp only [Fin.sum_univ_one, Fin.sum_univ_two, fp_mk];
-        simp [repS3Weight, repS3Dim, repS3CG, repS3Gauge, anti2, sqrt_two_mul_invSqrtTwo'])
-  | 2, 1, 1 =>
-    fin_cases α; fin_cases r' <;> fin_cases k <;>
-      (simp only [Fin.sum_univ_one, fp_mk];
-        simp [repS3Weight, repS3CG, repS3Gauge, Matrix.one_apply])
-  | 0, 0, 1 | 0, 0, 2 | 0, 1, 0 | 0, 1, 2 | 0, 2, 0 | 0, 2, 1
-  | 1, 0, 0 | 1, 0, 2 | 1, 2, 0 | 1, 2, 2
-  | 2, 0, 0 | 2, 0, 1 | 2, 1, 0 | 2, 1, 2 | 2, 2, 1 | 2, 2, 2 => exact μ.elim0
+/-- Schur orthogonality of the three irreducible representations of `S₃` gives a block-scalar
+physical Gram matrix with constants `γ x = 6 / d_x`. Source: GLM23, Section 5. -/
+theorem repS3Irrep_isBlockScalarPhysicalGram :
+    IsBlockScalarPhysicalGram repS3Irrep (fun x ↦ 6 / (repS3Dim x : ℝ)) := by
+  refine ⟨fun x ↦ by fin_cases x <;> norm_num [repS3Dim], fun x y a b u v ↦ ?_⟩
+  have h := congrArg (((6 : ℂ) / (repS3Dim x : ℂ)) * ·) (repS3Irrep_schur_entry x y a b u v)
+  have hdx : (repS3Dim x : ℂ) ≠ 0 := by fin_cases x <;> norm_num [repS3Dim]
+  have hL : (6 : ℂ) / (repS3Dim x : ℂ) *
+      ∑ g : Fin 6, ((repS3Dim x : ℂ) / 6 * star (repS3Irrep x g a b)) * repS3Irrep y g u v =
+      ∑ g : Fin 6, star (repS3Irrep x g a b) * repS3Irrep y g u v := by
+    rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun g _ ↦ ?_; field_simp [hdx]
+  rw [hL] at h; rw [h]
+  by_cases hxy : x = y
+  · subst hxy; by_cases hab : a = u ∧ b = v <;> simp [hab]
+  · simp [hxy]
 
 end ClebschGordanProperties
 
@@ -762,84 +731,48 @@ def repS3RegularFusionBase : JointMixedFusionBase 3 3 6 6 repS3Dim repS3Dim wher
         (simp only [fp_mk]; simp [repS3CG, Matrix.one_apply])
   hDistinct₀ := repS3MPO_blocksNotGaugePhaseEquiv
 
+private theorem repS3MPO_row (a : Fin 3) (i j : Fin 6) :
+    ∑ k, repS3MPO a (i, k) * (repS3MPO a (j, k))ᴴ = if i = j then 1 else 0 := by
+  rw [Finset.sum_eq_single i (fun k _ hki ↦ by simp [repS3MPO, Ne.symm hki]) (by simp)]
+  by_cases hij : i = j
+  · subst hij; simpa [repS3MPO] using (repS3Irrep_unitary a i).1
+  · simp [repS3MPO, hij, Ne.symm hij]
+
+private theorem repS3MPO_col (a : Fin 3) (i j : Fin 6) :
+    ∑ k, (repS3MPO a (k, i))ᴴ * repS3MPO a (k, j) = if i = j then 1 else 0 := by
+  rw [Finset.sum_eq_single i (fun k _ hki ↦ by simp [repS3MPO, hki]) (by simp)]
+  by_cases hij : i = j
+  · subst hij; simpa [repS3MPO] using (repS3Irrep_unitary a i).2
+  · simp [repS3MPO, hij]
+
+private theorem repS3MPO_adjoint (a : Fin 3) (i j : Fin 6) :
+    physicalAdjointTensor (repS3MPO a) (i, j) =
+      repS3Gauge a * repS3MPO a (i, j) * (repS3Gauge a)ᴴ := by
+  by_cases hij : i = j
+  · subst hij
+    simpa only [repS3MPO, ↓reduceIte] using
+      (show physicalAdjointTensor (repS3MPO a) (i, i) =
+          (repS3Irrep a i).map (starRingEnd ℂ) by
+        ext u v; simp [physicalAdjointTensor, repS3MPO]).trans (repS3Irrep_conj_eq a i)
+  · ext u v; simp [physicalAdjointTensor, repS3MPO, hij, Ne.symm hij]
+
+private theorem repS3Weight_eq_dim : (fun x : Fin 3 ↦ (repS3Dim x : ℝ)) = repS3Weight := by
+  funext x; fin_cases x <;> norm_num [repS3Weight, repS3Dim]
+
 /-- Weighted unitary Frobenius reciprocity on `repS3RegularFusionBase` with Frobenius--Perron
-weights `repS3Weight = (1, 2, 1)`. Source: BNS Def. 2.1; GLM23, Section 5. -/
+weights `repS3Weight = (1, 2, 1)`, derived automatically from
+`WeightedFrobeniusReciprocity.ofBlockScalarGram`. Source: BNS Def. 2.1; GLM23, Section 5. -/
 def repS3RegularFrobeniusReciprocity :
-    WeightedFrobeniusReciprocity repS3RegularFusionBase repS3Weight where
-  hw := fun x ↦ by fin_cases x <;> norm_num [repS3Weight]
-  hO₀_row := fun a i j ↦ by
-    change ∑ k, repS3MPO a (i, k) * (repS3MPO a (j, k))ᴴ = if i = j then 1 else 0
-    rw [Finset.sum_eq_single i (fun k _ hki ↦ by simp [repS3MPO, Ne.symm hki]) (by simp)]
-    by_cases hij : i = j
-    · subst hij; simpa [repS3MPO] using (repS3Irrep_unitary a i).1
-    · simp [repS3MPO, hij, Ne.symm hij]
-  hO₀_col := fun a i j ↦ by
-    change ∑ k, (repS3MPO a (k, i))ᴴ * repS3MPO a (k, j) = if i = j then 1 else 0
-    rw [Finset.sum_eq_single i (fun k _ hki ↦ by simp [repS3MPO, hki]) (by simp)]
-    by_cases hij : i = j
-    · subst hij; simpa [repS3MPO] using (repS3Irrep_unitary a i).2
-    · simp [repS3MPO, hij]
-  hO₁_row := fun a i j ↦ by
-    change ∑ k, repS3MPO a (i, k) * (repS3MPO a (j, k))ᴴ = if i = j then 1 else 0
-    rw [Finset.sum_eq_single i (fun k _ hki ↦ by simp [repS3MPO, Ne.symm hki]) (by simp)]
-    by_cases hij : i = j
-    · subst hij; simpa [repS3MPO] using (repS3Irrep_unitary a i).1
-    · simp [repS3MPO, hij, Ne.symm hij]
-  hO₁_col := fun a i j ↦ by
-    change ∑ k, (repS3MPO a (k, i))ᴴ * repS3MPO a (k, j) = if i = j then 1 else 0
-    rw [Finset.sum_eq_single i (fun k _ hki ↦ by simp [repS3MPO, hki]) (by simp)]
-    by_cases hij : i = j
-    · subst hij; simpa [repS3MPO] using (repS3Irrep_unitary a i).2
-    · simp [repS3MPO, hij]
-  hCompF₀ := repS3CG_complete
-  hCompF₁ := repS3CG_complete
-  hIsoF₀ := fun _ _ _ _ ↦ rfl
-  hIsoF₁ := fun _ _ _ _ ↦ rfl
-  hCompA₀ := repS3CG_complete
-  hCompA₁ := repS3CG_complete
-  hIsoA₀ := fun _ _ _ _ ↦ rfl
-  hIsoA₁ := fun _ _ _ _ ↦ rfl
-  U₀ := repS3Gauge
-  U₁ := repS3Gauge
-  hU₀_mul := fun a ↦ (repS3Gauge_unitary a).1
-  hU₀_hmul := fun a ↦ (repS3Gauge_unitary a).2
-  hU₁_mul := fun a ↦ (repS3Gauge_unitary a).1
-  hU₁_hmul := fun a ↦ (repS3Gauge_unitary a).2
-  hT₀ := fun a i j ↦ by
-    change physicalAdjointTensor (repS3MPO a) (i, j) =
-      repS3Gauge a * repS3MPO a (i, j) * (repS3Gauge a)ᴴ
-    by_cases hij : i = j
-    · subst hij
-      simpa only [repS3MPO, ↓reduceIte] using
-        (show physicalAdjointTensor (repS3MPO a) (i, i) =
-            (repS3Irrep a i).map (starRingEnd ℂ) by
-          ext u v; simp [physicalAdjointTensor, repS3MPO]).trans (repS3Irrep_conj_eq a i)
-    · ext u v; simp [physicalAdjointTensor, repS3MPO, hij, Ne.symm hij]
-  hT₁ := fun a i j ↦ by
-    change physicalAdjointTensor (repS3MPO a) (i, j) =
-      repS3Gauge a * repS3MPO a (i, j) * (repS3Gauge a)ᴴ
-    by_cases hij : i = j
-    · subst hij
-      simpa only [repS3MPO, ↓reduceIte] using
-        (show physicalAdjointTensor (repS3MPO a) (i, i) =
-            (repS3Irrep a i).map (starRingEnd ℂ) by
-          ext u v; simp [physicalAdjointTensor, repS3MPO]).trans (repS3Irrep_conj_eq a i)
-    · ext u v; simp [physicalAdjointTensor, repS3MPO, hij, Ne.symm hij]
-  M₀ := fun _ _ _ ↦ Matrix.of fun _ _ ↦ 1
-  M₁ := fun _ _ _ ↦ Matrix.of fun _ _ ↦ 1
-  hM₀_mul := fun a y x ↦ by
-    ext μ ν; rw [Matrix.mul_apply]
-    fin_cases a <;> fin_cases y <;> fin_cases x <;>
-      first | exact μ.elim0 | (fin_cases μ; fin_cases ν; simp; rfl)
-  hM₀_hmul := fun a y x ↦ by
-    ext μ ν; rw [Matrix.mul_apply]
-    fin_cases a <;> fin_cases y <;> fin_cases x <;>
-      first | exact μ.elim0 | (fin_cases μ; fin_cases ν; simp; rfl)
-  c := fun _ ↦ 1
-  hc_unit := fun _ ↦ by simp
-  hM₁_eq := fun _ _ _ ↦ by ext μ ν; simp
-  hFrob₀ := repS3CG_weighted_frobenius
-  hFrob₁ := repS3CG_weighted_frobenius
+    WeightedFrobeniusReciprocity repS3RegularFusionBase repS3Weight :=
+  repS3Weight_eq_dim ▸ WeightedFrobeniusReciprocity.ofBlockScalarGram repS3RegularFusionBase
+    (fun a ↦ ⟨0, by fin_cases a <;> decide⟩)
+    repS3MPO_row repS3MPO_col repS3MPO_row repS3MPO_col
+    (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ ↦ rfl)
+    repS3Irrep_isBlockScalarPhysicalGram repS3Irrep_isBlockScalarPhysicalGram
+    repS3Gauge repS3Gauge
+    (fun a ↦ (repS3Gauge_unitary a).1) (fun a ↦ (repS3Gauge_unitary a).2)
+    (fun a ↦ (repS3Gauge_unitary a).1) (fun a ↦ (repS3Gauge_unitary a).2)
+    repS3MPO_adjoint repS3MPO_adjoint
 
 /-- Weighted multi-block weak-Hopf realization data on the `Rep(S₃)` regular module.
 Source: Böhm--Nill--Szlachányi Defs. 2.1, 3.1; GLM23, Section 5. -/
