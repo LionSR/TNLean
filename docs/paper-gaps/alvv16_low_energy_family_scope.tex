@@ -783,10 +783,14 @@ whole-chain raw Chebyshev root refinement
 eliminates clipping error, the short-chain refinement fallback, and the
 quasi-polynomial $D_{\delta'}^{2\lceil\log_2\lceil 32/\delta'\rceil\rceil}$
 generator blowup.
-What remains open in this scope restriction are a running-time (or
-query-complexity) bound and the remaining structural differences between the
-modified merge tree (full leaves of length at most $4\ell$, one final
-collective trim per long node, one-sided lower-estimate convention
+What remains open in this scope restriction are bit-level numerical running
+time (a formal quasipolynomial $2^{\mathrm{polylog}(L)}$ declared query-cost
+and MPS/MPO bond-certification theorem for every valid oracle, using the exact
+two-local affine filter-and-trim Step~3 loop $K=I-H/A$ of
+Figure~\texttt{fig:algo1}, is now proved in the companion declared query-cost
+model~\cite{gap:alvv16_cost_model}) and the remaining structural differences
+between the modified merge tree (full leaves of length at most $4\ell$, one
+final collective trim per long node, one-sided lower-estimate convention
 $e_j-10\le p_j\le e_j$, and exact-margin state count $\dim G(\eta_{\rm LD}-\mu)$)
 and the printed algorithm; the hard-clipped node families have now been
 replaced by explicit fourth-order soft-truncated matrix product operator
