@@ -449,10 +449,18 @@ together with disordered-to-fixed-point ground-sector conjugation.
     \end{enumerate}
 \end{definition}
 
-\begin{lemma}[Unitarity, nonvanishing closures, and inhomogeneous boundary-image dimensions]%
+\begin{lemma}[Unitarity, matrix factorization, nonvanishing closures, and inhomogeneous boundary-image dimensions]%
     \label{lem:peps_two_by_two_inhomogeneous_props}
     \lean{TNLean.PEPS.twoByTwoDepthOneAmbientMatrix_mem_unitaryGroup,
         TNLean.PEPS.twoByTwoDepthOneRenormMatrix_isUnitaryBetween,
+        TNLean.PEPS.twoByTwoDepthOneRenormMatrix_apply,
+        TNLean.PEPS.twoByTwoDepthOneRenormMatrix_conj_one,
+        TNLean.PEPS.twoByTwoDepthOneSplitEquiv,
+        TNLean.PEPS.onSiteUnitary,
+        TNLean.PEPS.conjLocalBlockUnitary,
+        TNLean.PEPS.exists_singleSiteGramUnitary,
+        TNLean.PEPS.depthOne_het_step,
+        TNLean.PEPS.onSiteUnitary_torusGClosureHet,
         TNLean.PEPS.twoByTwoInhomogeneousScale_pos,
         TNLean.PEPS.torusGClosureHet_ne_zero,
         TNLean.PEPS.finrank_openRectBoundaryImageHet,
@@ -463,6 +471,14 @@ together with disordered-to-fixed-point ground-sector conjugation.
     $U_{\mathrm{amb}}^{\mathrm{het}}\in\mathrm{U}(P^{V_f})$,
     $(M^{\mathrm{het}})^\dagger M^{\mathrm{het}}=I$,
     $M^{\mathrm{het}}(M^{\mathrm{het}})^\dagger=I$, and $R_k(c,d)>0$.
+    Entrywise, $M^{\mathrm{het}}$ evaluates as the product over coarse
+    sites $v\in V$ of the local block entries
+    $U_{\mathrm{loc}}(v)_{(\sigma_c(v),\sigma_{\mathrm{anc}}(v)),\,\tau\circ\mathrm{tile}(v,\cdot)}$.
+    When $U_{\mathrm{loc}}(v)=(I\otimes I_{P^3})\,U_0
+        \bigl(\bigotimes_{i=0}^3 W_{a,\mathrm{tile}(v,i)}\bigr)$ has trivial
+    coarse factors, $M^{\mathrm{het}}$ factors globally as
+    $M^{\mathrm{het}}=M_0\bigl(\bigotimes_{p\in V_f}W_{a,p}\bigr)$, where $M_0$
+    is the uniform depth-$1$ matrix built from $U_0$.
     Whenever every site tensor $a_v$ is regular $G$-isometric and $w,h\ge1$:
     \begin{enumerate}
         \item every native torus closure satisfies $\ket{\Psi(a;g,h)}\neq0$;
@@ -686,10 +702,502 @@ together with disordered-to-fixed-point ground-sector conjugation.
 \end{proof}
 
 Theorems~\ref{thm:peps_two_by_two_inhomogeneous_ambient_unitary} and
-\ref{thm:peps_two_by_two_disordered_to_fixed_point_ground_sector} eliminate the
-homogeneous-tensor restriction alongside the coarse-period, ambient-unitary,
-and boundary-condition restrictions. The remaining qualifications to
-\cite[Observation~6.6]{Schuch2010PEPS} (nonregular representations, approximate
-renormalization schemes, and full excited-spectrum parent-Hamiltonian operator
-equality) are recorded in \cite{gap:scp10_two_by_two_regular_fixed_point} and
+\ref{thm:peps_two_by_two_disordered_to_fixed_point_ground_sector} establish
+exact ground-sector and orthogonal-projector conjugation across all
+site-dependent regular $G$-isometric tensors. Turning to the full excited
+spectrum of parent Hamiltonians, literal operator conjugation of the canonical
+four-spin plaquette-projector Hamiltonians fails in general, whereas exact
+depth-0 disorder removal on the fine plaquette parent Hamiltonian and exact
+depth-1 full-spectrum conjugation onto $H_c(a_0)\otimes I+I\otimes H_{\mathrm{anc}}^{\mathrm{loc}}$
+hold for a local commuting-projector ancilla Hamiltonian and a reblocked
+finite-range parent Hamiltonian of support size at most $16$.
+
+\begin{lemma}[Trivial-group plaquette-energy witness and ancilla positivity]%
+    \label{lem:peps_two_by_two_plaquette_nogo_witness}
+    \lean{TNLean.PEPS.trivialProductTensor,
+        TNLean.PEPS.isGIsometric_trivialProductTensor,
+        TNLean.PEPS.plaquetteEnergy,
+        TNLean.PEPS.torusLabelledPlaquetteProjector_trivialProduct,
+        TNLean.PEPS.hamiltonian_trivialProduct_eq_diagonal,
+        TNLean.PEPS.exists_ancillaGroundState_of_unitary_conj_tensorSum}
+    \leanok
+    \uses{def:peps_two_by_two_inhomogeneous_unitary,thm:peps_torus_labelled_parent_ground_space}
+    For the trivial group $G=\{1\}$ and any $d\ge1$, the product-state tensor
+    $a_{\mathrm{triv}}(\eta,s)=\delta_{s,0}$ is regular $G$-isometric. On any
+    torus with periods $w,h\ge2$, each canonical $2\times2$ plaquette projector
+    equals $\operatorname{diag}(1-\delta_{\sigma,0})$, and the canonical
+    plaquette-projector parent Hamiltonian equals
+    \begin{align}
+        H^{\mathrm{plaq}}(a_{\mathrm{triv}})
+         & = \operatorname{diag}\bigl(\sigma\mapsto E(\sigma)\bigr),
+         &
+        E(\sigma)
+         & = \#\bigl\{q\in\mathbb Z_w\times\mathbb Z_h :
+        \exists p\in P_q,\;\sigma(p)\neq0\bigr\}.
+        \label{eq:peps_plaquette_nogo_diag}
+    \end{align}
+    For any finite index sets and any unitary $M$ satisfying
+    $M H_f M^\dagger = H_c\otimes I + I\otimes H_{\mathrm{anc}}$ with
+    $H_f\ge0$, $H_c\ge0$, $H_f\ket{0}_f=0$, $H_c\ket{0}_c=0$, and
+    $\ker H_c=\C\ket{0}_c$, one has $H_{\mathrm{anc}}\ge0$ and a unit vector
+    $\ket{\Omega}$ satisfying $M\ket{0}_f=\ket{0}_c\otimes\ket{\Omega}$ and
+    $H_{\mathrm{anc}}\ket{\Omega}=0$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Since $|G|=1$, the local Gram sum evaluates directly to $\delta_{\eta,\theta}$,
+    giving regular $G$-isometry of $a_{\mathrm{triv}}$. Every four-site open
+    plaquette contraction equals the basis indicator at the all-zero
+    configuration $\sigma=0$, so the orthogonal projector onto the orthogonal
+    complement of its span is $\operatorname{diag}(1-\delta_{\sigma,0})$.
+    Summing the placed projectors over all plaquettes $q\in\mathbb Z_w\times\mathbb Z_h$
+    yields (\ref{eq:peps_plaquette_nogo_diag}). For the ancilla-positivity
+    statement, evaluating $\bra{0}_c\otimes\bra{x}(M H_f M^\dagger)\ket{0}_c\otimes\ket{x}
+        =\bra{x}H_{\mathrm{anc}}\ket{x}$ proves $H_{\mathrm{anc}}\ge0$. Applying
+    $M H_f M^\dagger\ket{0_f'}=0$ to $\ket{0_f'}=M\ket{0}_f$ with
+    $H_c\otimes I\ge0$ and $I\otimes H_{\mathrm{anc}}\ge0$ forces both
+    $(H_c\otimes I)\ket{0_f'}=0$ and $(I\otimes H_{\mathrm{anc}})\ket{0_f'}=0$;
+    because $\ker H_c=\C\ket{0}_c$ and $\|M\ket{0}_f\|=1$, this produces a unit
+    vector $\ket{\Omega}$ with $M\ket{0}_f=\ket{0}_c\otimes\ket{\Omega}$ and
+    $H_{\mathrm{anc}}\ket{\Omega}=0$.
+\end{proof}
+
+\begin{theorem}[Impossibility of canonical plaquette-projector operator equality]%
+    \label{thm:peps_two_by_two_plaquette_nogo}
+    \lean{TNLean.PEPS.not_exists_unitary_conj_plaquetteProjector_two_by_two,
+        TNLean.PEPS.not_exists_depthOne_conj_plaquetteProjector}
+    \leanok
+    \uses{lem:peps_two_by_two_plaquette_nogo_witness,def:peps_two_by_two_inhomogeneous_unitary}
+    Let $G=\{1\}$ and take the canonical $2\times2$ plaquette-projector parent
+    Hamiltonians $H_f^{\mathrm{plaq}}$ on $(2w)\times(2h)$ and
+    $H_c^{\mathrm{plaq}}$ on $w\times h$ for $a_{\mathrm{triv}}$ with physical
+    dimension $d$:
+    \begin{enumerate}
+        \item \emph{Arbitrary-unitary obstruction ($w=h=2$, all $d\ge3$):} there
+              exists no unitary matrix $M$ of any circuit depth and no ancilla
+              matrix $H_{\mathrm{anc}}$ such that
+              \begin{align}
+                  M H_f^{\mathrm{plaq}} M^\dagger
+                   & = H_c^{\mathrm{plaq}}\otimes I + I\otimes H_{\mathrm{anc}}.
+                  \label{eq:peps_plaquette_nogo_eq}
+              \end{align}
+        \item \emph{Universal depth-1 obstruction (all $w,h\ge2$, all $d\ge2$):}
+              for every site-dependent blockwise unitary family
+              $U_{\mathrm{loc}}(v)\in\mathrm{U}(\C^{d^4})$ and every ancilla
+              matrix $H_{\mathrm{anc}}$, the depth-1 renormalization matrix $M$
+              built from $\bigotimes_{v\in\mathbb Z_w\times\mathbb Z_h}U_{\mathrm{loc}}(v)$
+              never satisfies (\ref{eq:peps_plaquette_nogo_eq}).
+    \end{enumerate}
+    Thus the literal operator equality (\ref{eq:peps_plaquette_nogo_eq}) for
+    the canonical $I-\Pi_{2\times2}$ plaquette projectors of
+    \cite[Section~5]{Schuch2010PEPS} fails both globally and at depth~1.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_two_by_two_plaquette_nogo_witness}
+    Assume (\ref{eq:peps_plaquette_nogo_eq}). By
+    Lemma~\ref{lem:peps_two_by_two_plaquette_nogo_witness}, both
+    $H_f^{\mathrm{plaq}}$ and $H_c^{\mathrm{plaq}}$ are diagonal with entries
+    $E_f(\tau)$ and $E_c(\sigma)$, $H_{\mathrm{anc}}\ge0$, and there is a unit
+    vector $\ket{\Omega}$ with $M\ket{0}_f=\ket{0}_c\otimes\ket{\Omega}$ and
+    $H_{\mathrm{anc}}\ket{\Omega}=0$.
+
+    For part~(1) ($w=h=2$, $d\ge3$), every nonzero configuration
+    $\sigma\neq0$ on the $2\times2$ torus covers all four plaquettes, so
+    $E_c(\sigma)=4$ and $\dim\ker(H_c^{\mathrm{plaq}}-4I)=d^4-1$. Because
+    $\ket{\sigma}\otimes\ket{\Omega}\in\ker(H_c^{\mathrm{plaq}}\otimes I
+        +I\otimes H_{\mathrm{anc}}-4I)$ for all $\sigma\neq0$, unitary similarity
+    gives $d^4-1\le\dim\ker(H_f^{\mathrm{plaq}}-4I)$. On the $4\times4$ fine
+    torus, however, every configuration with at least two nonzero sites hits at
+    least five distinct $2\times2$ plaquettes, so $E_f(\tau)=4$ holds solely for
+    weight-1 configurations, giving
+    $\dim\ker(H_f^{\mathrm{plaq}}-4I)=16(d-1)<d^4-1$ for every $d\ge3$, a
+    contradiction.
+
+    For part~(2) ($w,h\ge2$, $d\ge2$), the product structure of the depth-1
+    matrix $M$ together with $M\ket{0}_f=\ket{0}_c\otimes\ket{\Omega}$ forces
+    $U_{\mathrm{loc}}(v)\ket{0000}=\ket{0}\otimes\ket{\omega_v}$ with
+    $\|\ket{\omega_v}\|=1$ at every coarse site $v$. Setting
+    $\ket{\phi_v}=U_{\mathrm{loc}}(v)^\dagger(\ket{1}\otimes\ket{\omega_v})$,
+    evaluating (\ref{eq:peps_plaquette_nogo_eq}) on the single-site coarse
+    excitation $\ket{e_v}\otimes\ket{\Omega}$ (which has $E_c(e_v)=4$) forces
+    $\ket{\phi_v}$ to be supported strictly on single-site excitations inside
+    block $v$ (configurations $\tau$ of Hamming weight~1). Next evaluate
+    (\ref{eq:peps_plaquette_nogo_eq}) on the horizontally adjacent two-site
+    excitation $\ket{e_{u,u+\hat x}}\otimes\ket{\Omega}$. When $w=2$, one has
+    $E_c(e_{u,u+\hat x})=4$ while every weight-1 pair across distinct blocks
+    hits at least $5$ fine plaquettes, an immediate contradiction. When
+    $w\ge3$, one has $E_c(e_{u,u+\hat x})=6$, and a pair of fine single-site
+    excitations in blocks $u$ and $u+\hat x$ hits at most $6$ fine plaquettes
+    only when the excitation in block $u$ lies in the right column $\{0,1\}$;
+    applying the same argument to $(u-\hat x,u)$ forces the support of the
+    nonzero unit vector $\ket{\phi_u}$ into the disjoint left column $\{2,3\}$,
+    a contradiction.
+\end{proof}
+
+\begin{definition}[Heterogeneous canonical plaquette parent Hamiltonian]%
+    \label{def:peps_two_by_two_plaquette_het}
+    \lean{TNLean.PEPS.torusLabelledPlaquetteOpenWeightHet,
+        TNLean.PEPS.torusLabelledPlaquetteGroundSpaceHet,
+        TNLean.PEPS.torusLabelledPlaquetteProjectorHet,
+        TNLean.PEPS.torusLabelledPlaquetteInteractionHet,
+        TNLean.PEPS.torusLabelledPlaquetteHamiltonianHet}
+    \leanok
+    \uses{def:peps_two_by_two_inhomogeneous_unitary}
+    For $w,h\ge2$, a finite group $G$, $d\in\mathbb N$, and a site-dependent
+    family $a=(a_v)_{v\in\mathbb Z_w\times\mathbb Z_h}$ of four-leg tensors
+    $a_v:G^4\to\C^d$, the open four-site contraction at plaquette
+    $q\in\mathbb Z_w\times\mathbb Z_h$ with eight boundary virtual labels
+    $\theta\in G^8$ defines the local plaquette ground space
+    $\mathcal S_q(a)\subseteq(\C^d)^{\otimes P_q}$ and the orthogonal projector
+    $P_q^{\mathrm{plaq}}(a)$ onto $\mathcal S_q(a)^\perp$. Acting by
+    $P_q^{\mathrm{plaq}}(a)$ on the four-site plaquette region $P_q$ and as
+    the identity on its complement yields the heterogeneous canonical plaquette
+    interaction $\Phi^{\mathrm{plaq}}(a)$ and Hamiltonian
+    $H^{\mathrm{plaq}}(a)=\sum_{q\in\mathbb Z_w\times\mathbb Z_h}
+        P_q^{\mathrm{plaq}}(a)\otimes I_{P_q^c}$.
+\end{definition}
+
+\begin{lemma}[Spectral, Minkowski-sum, gap, and Loewner comparison identities]%
+    \label{lem:peps_two_by_two_spectral_helpers}
+    \lean{TNLean.PEPS.charpoly_conj_of_isUnitaryBetween,
+        TNLean.PEPS.spectrum_conj_of_isUnitaryBetween,
+        TNLean.PEPS.spectrum_kronecker_tensorSum_of_isHermitian,
+        TNLean.PEPS.exists_pos_smul_le_of_posSemidef_of_ker_eq,
+        TNLean.PEPS.spectralGap_kronecker_tensorSum}
+    \leanok
+    On finite-dimensional complex matrix spaces:
+    \begin{enumerate}
+        \item Every unitary matrix $M$ ($M^\dagger M=I$, $M M^\dagger=I$)
+              preserves characteristic polynomials and complex spectra under
+              conjugation: $\chi_{M A M^\dagger}=\chi_A$ and
+              $\operatorname{spec}_{\C}(M A M^\dagger)=\operatorname{spec}_{\C}(A)$.
+        \item For Hermitian matrices $A,B$, the spectrum of the Kronecker sum
+              $A\otimes I+I\otimes B$ equals the Minkowski sum
+              $\operatorname{spec}_{\C}(A)+\operatorname{spec}_{\C}(B)$.
+        \item Any two positive semidefinite matrices $A,B$ with $\ker A=\ker B$
+              are Loewner-equivalent: there exist $\kappa,C>0$ with
+              $\kappa A\le B\le C A$.
+        \item If $H_c\ge0$ and $H_{\mathrm{anc}}\ge0$ satisfy
+              $H_c\ge\gamma(I-\Pi_c)$ and $H_{\mathrm{anc}}\ge\delta(I-P_\Omega)$
+              for orthogonal projectors $\Pi_c,P_\Omega$, then
+              \begin{align}
+                  H_c\otimes I + I\otimes H_{\mathrm{anc}}
+                   & \ge \min(\gamma,\delta)\,\bigl(I-\Pi_c\otimes P_\Omega\bigr).
+                  \label{eq:peps_kronecker_gap}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    Part~(1) follows from linear equivalence of $A$ and $M A M^\dagger$ and
+    the ring-automorphism conjugation $X\mapsto M X M^\dagger$ on matrix
+    algebras. Part~(2) follows by diagonalizing $A=U D_A U^\dagger$ and
+    $B=V D_B V^\dagger$ via the spectral theorem so that
+    $(U\otimes V)^\dagger(A\otimes I+I\otimes B)(U\otimes V)$ is diagonal with
+    entries $\lambda_i+\mu_j$. Part~(3) restricts $A$ and $B$ to their common
+    orthogonal complement $(\ker A)^\perp$ and extracts the positive minimum
+    and maximum nonzero eigenvalues from the spectral theorem. Part~(4) follows
+    from the identity
+    $(I-\Pi_c)\otimes I + I\otimes(I-P_\Omega)
+        = (I-\Pi_c\otimes P_\Omega) + (I-\Pi_c)\otimes(I-P_\Omega)$
+    together with $(I-\Pi_c)\otimes(I-P_\Omega)\ge0$ when $\min(\gamma,\delta)\ge0$,
+    and directly from positivity of $H_c\otimes I+I\otimes H_{\mathrm{anc}}$
+    and $I-\Pi_c\otimes P_\Omega$ when $\min(\gamma,\delta)<0$.
+\end{proof}
+
+\begin{theorem}[Exact depth-0 disorder removal on canonical plaquette parent Hamiltonians]%
+    \label{thm:peps_two_by_two_disorder_removal}
+    \lean{TNLean.PEPS.exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet}
+    \leanok
+    \uses{def:peps_two_by_two_plaquette_het,lem:peps_two_by_two_spectral_helpers,def:peps_two_by_two_inhomogeneous_unitary,thm:peps_torus_labelled_parent_ground_space}
+    Let $w,h\ge2$, $G$ be a finite group, $d\in\mathbb N$, $a_v:G^4\to\C^d$ an
+    arbitrary site-dependent family of regular $G$-isometric tensors on
+    $\mathbb Z_w\times\mathbb Z_h$, and $a_0:G^4\to\C^d$ any homogeneous
+    regular $G$-isometric fixed-point tensor. There exist on-site unitaries
+    $W_v\in\mathrm{U}(\C^d)$ whose depth-0 tensor product
+    $W_f=\bigotimes_{v\in\mathbb Z_w\times\mathbb Z_h}W_v$ conjugates every
+    plaquette term and the full canonical plaquette parent Hamiltonian onto
+    those of $a_0$:
+    \begin{align}
+        W_f\bigl(P_q^{\mathrm{plaq}}(a)\otimes I_{P_q^c}\bigr)W_f^\dagger
+         & = P_q^{\mathrm{plaq}}(a_0)\otimes I_{P_q^c},
+         &
+        W_f\,H^{\mathrm{plaq}}(a)\,W_f^\dagger
+         & = H^{\mathrm{plaq}}(a_0),
+        \label{eq:peps_disorder_removal}
+    \end{align}
+    yielding $\chi_{H^{\mathrm{plaq}}(a)}=\chi_{H^{\mathrm{plaq}}(a_0)}$,
+    $\operatorname{spec}_{\C}(H^{\mathrm{plaq}}(a))
+        =\operatorname{spec}_{\C}(H^{\mathrm{plaq}}(a_0))$,
+    $H^{\mathrm{plaq}}(a)\ge0$, frustration-freeness of
+    $\Phi^{\mathrm{plaq}}(a)$, and
+    $\ker H^{\mathrm{plaq}}(a)=\mathcal G(a)$. This makes exact the
+    per-site unitary equivalence of \cite[Observation~6.6]{Schuch2010PEPS} at
+    the level of literal $2\times2$ plaquette parent Hamiltonians.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_two_by_two_inhomogeneous_props,lem:peps_two_by_two_spectral_helpers,thm:peps_torus_labelled_parent_ground_space}
+    Local regular $G$-isometry gives constants $c_v>0$ and $c_0>0$ and
+    single-site polar-Gram unitaries $W_v\in\mathrm{U}(\C^d)$ with
+    $W_v a_v(\eta)=\sqrt{c_v/c_0}\,a_0(\eta)$. On each plaquette $P_q$, the
+    four-site product $W_q=\bigotimes_{v\in P_q}W_v$ scales every open
+    plaquette contraction vector by the positive constant
+    $r_q=\prod_{v\in P_q}\sqrt{c_v/c_0}>0$, mapping $\mathcal S_q(a)$ onto
+    $\mathcal S_q(a_0)$ and therefore conjugating $P_q^{\mathrm{plaq}}(a)$ onto
+    $P_q^{\mathrm{plaq}}(a_0)$. Lifting via the Kronecker-placement
+    intertwining identity gives the term-by-term and full Hamiltonian
+    identities (\ref{eq:peps_disorder_removal}). Lemma~\ref{lem:peps_two_by_two_spectral_helpers}
+    yields equality of characteristic polynomials and complex spectra;
+    positivity of each orthogonal projector gives $H^{\mathrm{plaq}}(a)\ge0$;
+    Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} identifies
+    $\ker H^{\mathrm{plaq}}(a_0)=\mathcal G(a_0)\neq\{0\}$, and pulling back
+    along $W_f$ establishes $\ker H^{\mathrm{plaq}}(a)=\mathcal G(a)$ and
+    frustration-freeness.
+\end{proof}
+
+\begin{definition}[Local commuting-projector and global ancilla Hamiltonians]%
+    \label{def:peps_two_by_two_ancilla_hamiltonian}
+    \lean{TNLean.PEPS.twoByTwoRegionAncillaEmbed,
+        TNLean.PEPS.twoByTwoLocalAncillaSupport,
+        TNLean.PEPS.twoByTwoBondBellProjector,
+        TNLean.PEPS.twoByTwoLocalAncillaTerm,
+        TNLean.PEPS.twoByTwoLocalAncillaInteraction,
+        TNLean.PEPS.twoByTwoLocalAncillaHamiltonian,
+        TNLean.PEPS.twoByTwoGlobalAncillaProjector}
+    \leanok
+    \uses{def:peps_two_by_two_inhomogeneous_unitary}
+    For $w,h\ge1$, a finite group $G$, a finite alphabet $P$, and an injection
+    $\iota:G^4\hookrightarrow P^3$, let $E_v:\C^{G^4}\to\C^{P^3}$ denote the
+    single-site isometric embedding induced by $\iota$ at coarse vertex
+    $v\in\mathbb Z_w\times\mathbb Z_h$, and let $E_D=\bigotimes_{v\in D}E_v$
+    for $D\subseteq\mathbb Z_w\times\mathbb Z_h$. On each coarse bond $e$ with
+    endpoint set $D_e\subseteq\mathbb Z_w\times\mathbb Z_h$ ($|D_e|\le2$), let
+    $P_e^{\mathrm{Bell}}$ denote the orthogonal projector on $\C^{(G^4)^{D_e}}$
+    penalizing the orthogonal complement of the maximally entangled pair along
+    bond $e$. The local ancilla interaction
+    $\Phi_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$ on $\mathbb Z_w\times\mathbb Z_h$
+    acts by the $1$-site projector $I-E_v E_v^\dagger$ at each vertex $v$ and
+    the $(\le2)$-site projector $E_{D_e}P_e^{\mathrm{Bell}}E_{D_e}^\dagger$ on
+    each bond support $D_e$, with Hamiltonian
+    \begin{align}
+        H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)
+         & = \sum_{v\in\mathbb Z_w\times\mathbb Z_h}
+        \bigl(I-E_v E_v^\dagger\bigr)\otimes I_{\{v\}^c}
+        + \sum_{e\in\mathcal E(\mathcal T_{w,h})}
+        \bigl(E_{D_e}P_e^{\mathrm{Bell}}E_{D_e}^\dagger\bigr)\otimes I_{D_e^c},
+        \label{eq:peps_local_ancilla_ham}
+    \end{align}
+    alongside the global ancilla projector
+    $H_{\mathrm{anc}}^{\mathrm{proj}}(\iota)
+        =I-\ketbra{\Omega_{\mathrm{anc}}(\iota)}{\Omega_{\mathrm{anc}}(\iota)}$.
+\end{definition}
+
+\begin{lemma}[Commuting-projector structure and unit spectral gap of the ancilla Hamiltonian]%
+    \label{lem:peps_two_by_two_ancilla_hamiltonian_props}
+    \lean{TNLean.PEPS.card_twoByTwoLocalAncillaSupport_le_two,
+        TNLean.PEPS.isStarProjection_twoByTwoLocalAncillaInteraction_term,
+        TNLean.PEPS.commute_twoByTwoLocalAncillaInteraction_term,
+        TNLean.PEPS.posSemidef_twoByTwoLocalAncillaHamiltonian,
+        TNLean.PEPS.twoByTwoGlobalAncillaProjector_le_localAncillaHamiltonian,
+        TNLean.PEPS.twoByTwoLocalAncillaInteraction_term_mulVec_bell,
+        TNLean.PEPS.isFrustrationFree_twoByTwoLocalAncillaInteraction,
+        TNLean.PEPS.posSemidef_and_ker_twoByTwoGlobalAncillaProjector,
+        TNLean.PEPS.ker_twoByTwoLocalAncillaHamiltonian}
+    \leanok
+    \uses{def:peps_two_by_two_ancilla_hamiltonian}
+    Every term of $\Phi_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$ has support
+    cardinality at most~$2$, is an orthogonal projector, annihilates
+    $\ket{\Omega_{\mathrm{anc}}(\iota)}$, and commutes with every other term.
+    Consequently $H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)\ge0$,
+    $\Phi_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$ is frustration-free,
+    \begin{align}
+        H_{\mathrm{anc}}^{\mathrm{proj}}(\iota)
+         & \le H_{\mathrm{anc}}^{\mathrm{loc}}(\iota),
+         &
+        \ker H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)
+         & = \ker H_{\mathrm{anc}}^{\mathrm{proj}}(\iota)
+        = \C\ket{\Omega_{\mathrm{anc}}(\iota)},
+        \label{eq:peps_ancilla_unit_gap}
+    \end{align}
+    so $H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$ has uniform spectral gap at
+    least~$1$ independent of $w,h\ge1$ and $G$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Orthogonal projection of each vertex term $I-E_v E_v^\dagger$ and each bond
+    term $E_{D_e}P_e^{\mathrm{Bell}}E_{D_e}^\dagger$ follows from
+    $E_D^\dagger E_D=I$ and idempotence and self-adjointness of
+    $P_e^{\mathrm{Bell}}$. Vertex terms commute pairwise because they act on
+    disjoint sites; a vertex term at $v$ annihilates a bond term on $D_e$
+    whenever $v\in D_e$ via $(I-E_v E_v^\dagger)E_v=0$ and commutes trivially
+    when $v\notin D_e$; two distinct bond terms $e\neq e'$ act on disjoint
+    leg slots inside the virtual space $\C^{(G^4)^{D_e\cup D_{e'}}}$ and
+    therefore commute after conjugation by the isometric embedding
+    $E_{D_e\cup D_{e'}}$. Expanding the product of complementary projectors
+    $\prod_v(I-P_v^{\mathrm{vert}})\prod_e(I-P_e^{\mathrm{bond}})$ yields
+    $\ketbra{\Omega_{\mathrm{anc}}(\iota)}{\Omega_{\mathrm{anc}}(\iota)}$, so
+    the commuting-projector telescoping identity gives the uniform unit-gap
+    Loewner bound $H_{\mathrm{anc}}^{\mathrm{proj}}(\iota)\le
+        H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$. Positivity, annihilation of
+    $\ket{\Omega_{\mathrm{anc}}(\iota)}$, frustration-freeness, and the kernel
+    equality (\ref{eq:peps_ancilla_unit_gap}) follow immediately.
+\end{proof}
+
+\begin{lemma}[Depth-1 support lifting and reblocked local parent Hamiltonian]%
+    \label{lem:peps_two_by_two_reblocked_parent}
+    \lean{TNLean.PEPS.fineBlockLift,
+        TNLean.PEPS.card_fineBlockLift,
+        TNLean.PEPS.mem_supportedOperators_fineBlockLift,
+        TNLean.PEPS.mem_supportedOperators_fineBlockLift_left,
+        TNLean.PEPS.mem_supportedOperators_fineBlockLift_right,
+        TNLean.PEPS.twoByTwoReblockedParentSupport,
+        TNLean.PEPS.card_twoByTwoReblockedParentSupport_le_sixteen,
+        TNLean.PEPS.twoByTwoReblockedParentInteraction,
+        TNLean.PEPS.twoByTwoReblockedParentHamiltonian,
+        TNLean.PEPS.twoByTwoReblockedParentHamiltonian_conj}
+    \leanok
+    \uses{def:peps_two_by_two_inhomogeneous_unitary,def:peps_two_by_two_ancilla_hamiltonian}
+    For any $2\times2$ tiling $\tau:V\times\{0,1,2,3\}\xrightarrow{\sim}FV$
+    and any coarse region $D\subseteq V$, the fine preimage
+    $\widetilde D=\tau(D\times\{0,1,2,3\})$ has cardinality $4|D|$. For any
+    blockwise unitary family $U_{\mathrm{loc}}:V\to\mathrm{U}(\C^{P^4})$ with
+    depth-1 matrix $M$, whenever $A$ and $B$ are supported on $D$, the pullback
+    $M^\dagger(A\otimes B)M$ is supported on $\widetilde D$ (so both
+    $M^\dagger(A\otimes I)M$ and $M^\dagger(I\otimes B)M$ are supported on
+    $\widetilde D$). On the $(2w)\times(2h)$ torus ($w,h\ge2$), pulling back
+    each coarse plaquette term $(P_{c,q}\otimes I_{P_q^c})\otimes I$ (onto a
+    $4\times4$ fine super-plaquette of $16$ sites) and each term of
+    $I\otimes\Phi_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$ (onto a $2\times2$
+    block of $4$ sites or a pair of blocks of at most $8$ sites) defines a
+    local finite-range interaction $\Phi_f^{\mathrm{ren}}$ with every support
+    cardinality at most~$16$, whose Hamiltonian $H_f^{\mathrm{ren}}$ obeys the
+    exact operator identity
+    \begin{align}
+        M H_f^{\mathrm{ren}} M^\dagger
+         & = H_c\otimes I + I\otimes H_{\mathrm{anc}}^{\mathrm{loc}}(\iota).
+        \label{eq:peps_reblocked_conj}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_two_by_two_ancilla_hamiltonian_props}
+    Writing $A=A_D\otimes I_{D^c}$ and $B=B_D\otimes I_{D^c}$ and expanding the
+    matrix entries of $M^\dagger(A\otimes B)M$ via the block-product entry
+    formula for $M$, every site $v\notin D$ sums over all four output indices
+    of $U_{\mathrm{loc}}(v)^\dagger U_{\mathrm{loc}}(v)=I$ and collapses to a
+    Kronecker delta forcing the fine configurations to agree outside
+    $\widetilde D$, while the remaining sum depends only on the fine indices
+    inside $\widetilde D$. Thus $M^\dagger(A\otimes B)M$ is supported on
+    $\widetilde D$. Applying the left and right specializations to each coarse
+    plaquette support ($4\cdot4=16$) and each ancilla support ($\le4\cdot2=8$)
+    gives $\Phi_f^{\mathrm{ren}}$ with all supports of cardinality at most~$16$;
+    linearity and $M M^\dagger=I$ yield (\ref{eq:peps_reblocked_conj}).
+\end{proof}
+
+\begin{theorem}[Full-spectrum disordered-to-fixed-point operator conjugation]%
+    \label{thm:peps_two_by_two_excited_spectrum}
+    \lean{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla,
+        TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum}
+    \leanok
+    \uses{thm:peps_two_by_two_disordered_to_fixed_point_ground_sector,thm:peps_two_by_two_disorder_removal,lem:peps_two_by_two_ancilla_hamiltonian_props,lem:peps_two_by_two_reblocked_parent,lem:peps_two_by_two_spectral_helpers}
+    Let $w,h\ge2$, $G$ be a finite group, $d\in\mathbb N$, $a_p:G^4\to\C^d$ an
+    arbitrary site-dependent (disordered) family of regular $G$-isometric
+    tensors on $(2w)\times(2h)$, $a_0:G^4\to\C^d$ any homogeneous regular
+    $G$-isometric fixed-point tensor, and $H_c(a_0)$ any complete positive
+    four-spin labelled plaquette parent Hamiltonian on $w\times h$. Write
+    $H_f^{\mathrm{plaq}}(a)$ for the heterogeneous canonical $2\times2$
+    plaquette parent Hamiltonian on $(2w)\times(2h)$, $\mathcal G_f=\mathcal G(a)$
+    and $\mathcal G_c=\ker H_c(a_0)$ for the fine and coarse ground spaces, and
+    $\Pi_f,\Pi_c$ for their orthogonal projectors. There exist an ancilla
+    injection $\iota:G^4\hookrightarrow\{0,\dots,d-1\}^3$ and blockwise
+    unitaries $U_{\mathrm{loc}}(v)\in\mathrm{U}(\C^{d^4})$
+    whose depth-1 unitary matrix $M^{\mathrm{het}}$ and reblocked local parent
+    interaction $\Phi_f^{\mathrm{ren}}(a)$ (with Hamiltonian
+    $H_f^{\mathrm{ren}}(a)$) satisfy:
+    \begin{enumerate}
+        \item Exact full-spectrum operator conjugation
+              \begin{align}
+                  M^{\mathrm{het}} H_f^{\mathrm{ren}}(a) (M^{\mathrm{het}})^\dagger
+                   & = H_c(a_0)\otimes I + I\otimes H_{\mathrm{anc}}^{\mathrm{loc}}(\iota).
+                  \label{eq:peps_excited_spectrum_conj}
+              \end{align}
+        \item Finite-range locality (every interaction term has support
+              cardinality at most~$16$), positivity $H_f^{\mathrm{ren}}(a)\ge0$,
+              frustration-freeness of $\Phi_f^{\mathrm{ren}}(a)$, and exact
+              common ground space
+              $\ker H_f^{\mathrm{ren}}(a)=\mathcal G_f=\ker H_f^{\mathrm{plaq}}(a)$.
+        \item Exact equality of characteristic polynomials and Minkowski-sum
+              complex spectrum:
+              \begin{align}
+                  \chi_{H_f^{\mathrm{ren}}(a)}
+                   & = \chi_{H_c(a_0)\otimes I+I\otimes H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)},
+                   &
+                  \operatorname{spec}_{\C}\bigl(H_f^{\mathrm{ren}}(a)\bigr)
+                   & = \operatorname{spec}_{\C}\bigl(H_c(a_0)\bigr)
+                  + \operatorname{spec}_{\C}\bigl(H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)\bigr).
+                  \label{eq:peps_excited_spectrum_spec}
+              \end{align}
+        \item Uniform spectral-gap inheritance: whenever
+              $H_c(a_0)\ge\gamma(I-\Pi_c)$, one has
+              $H_f^{\mathrm{ren}}(a)\ge\min(\gamma,1)(I-\Pi_f)$.
+        \item Finite-size two-sided Loewner comparison: there exist
+              $\kappa,C>0$ with
+              \begin{align}
+                  \kappa\,H_f^{\mathrm{ren}}(a)
+                   & \le H_f^{\mathrm{plaq}}(a)
+                  \le C\,H_f^{\mathrm{ren}}(a).
+                  \label{eq:peps_excited_spectrum_loewner}
+              \end{align}
+    \end{enumerate}
+    The parametric version proves statements~(1), positivity, common kernel,
+    (3), gap inheritance $\min(\gamma,\delta)$, and~(5) for any positive
+    semidefinite ancilla Hamiltonian $H_{\mathrm{anc}}(\iota)$ satisfying
+    $\ker H_{\mathrm{anc}}(\iota)=\C\ket{\Omega_{\mathrm{anc}}(\iota)}$
+    (covering both $H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$ and
+    $H_{\mathrm{anc}}^{\mathrm{proj}}(\iota)$). This resolves the
+    excited-spectrum parent-Hamiltonian counterpart of
+    \cite[Section~5 and Observations~6.5--6.6]{Schuch2010PEPS}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_two_by_two_disordered_to_fixed_point_ground_sector,thm:peps_two_by_two_disorder_removal,lem:peps_two_by_two_ancilla_hamiltonian_props,lem:peps_two_by_two_reblocked_parent,lem:peps_two_by_two_spectral_helpers}
+    Take $\iota$ and $U_{\mathrm{loc}}$ from
+    Theorem~\ref{thm:peps_two_by_two_disordered_to_fixed_point_ground_sector},
+    giving $U_{\mathrm{ren}}^{\mathrm{het}}(\mathcal G_f)
+        =\mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}(\iota)}$ and
+    $M^{\mathrm{het}}\Pi_f(M^{\mathrm{het}})^\dagger
+        =\Pi_c\otimes\ketbra{\Omega_{\mathrm{anc}}(\iota)}{\Omega_{\mathrm{anc}}(\iota)}$.
+    For any positive semidefinite $H_{\mathrm{anc}}(\iota)$ with
+    $\ker H_{\mathrm{anc}}(\iota)=\C\ket{\Omega_{\mathrm{anc}}(\iota)}$,
+    positivity of $H_c(a_0)\otimes I$ and $I\otimes H_{\mathrm{anc}}(\iota)$
+    forces $\ker(H_c(a_0)\otimes I+I\otimes H_{\mathrm{anc}}(\iota))
+        =\mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}(\iota)}$. Pulling back
+    along $M^{\mathrm{het}}$ yields $\ker H_f^{\mathrm{ren}}(a)=\mathcal G_f$,
+    which agrees with $\ker H_f^{\mathrm{plaq}}(a)$ by
+    Theorem~\ref{thm:peps_two_by_two_disorder_removal}. Applying
+    Lemma~\ref{lem:peps_two_by_two_spectral_helpers} yields
+    (\ref{eq:peps_excited_spectrum_spec}), the gap lower bound
+    $\min(\gamma,\delta)(I-\Pi_f)\le H_f^{\mathrm{ren}}(a)$ via the projector
+    conjugation identity, and the two-sided Loewner comparison
+    (\ref{eq:peps_excited_spectrum_loewner}). Specializing to
+    $H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$ using
+    Lemmas~\ref{lem:peps_two_by_two_ancilla_hamiltonian_props} and
+    \ref{lem:peps_two_by_two_reblocked_parent} supplies exact operator equality
+    (\ref{eq:peps_excited_spectrum_conj}), locality ($\le16$), termwise
+    positivity, frustration-freeness (since
+    $\dim\mathcal G_f\ge1$), and the unit ancilla gap $\delta=1$.
+\end{proof}
+
+Theorems~\ref{thm:peps_two_by_two_inhomogeneous_ambient_unitary},
+\ref{thm:peps_two_by_two_disordered_to_fixed_point_ground_sector},
+\ref{thm:peps_two_by_two_plaquette_nogo},
+\ref{thm:peps_two_by_two_disorder_removal}, and
+\ref{thm:peps_two_by_two_excited_spectrum} eliminate the coarse-period,
+ambient-unitary, boundary-condition, homogeneous-tensor, and excited-spectrum
+parent-Hamiltonian restrictions. The only remaining qualifications to
+\cite[Observation~6.6]{Schuch2010PEPS} (nonregular representations and
+approximate renormalization schemes) are recorded in
+\cite{gap:scp10_two_by_two_regular_fixed_point} and
 \cite{gap:scp10_twisted_two_by_two_regular_fixed_point}.

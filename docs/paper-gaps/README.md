@@ -1703,10 +1703,16 @@ For SCP10, arXiv:1001.3807:
 records the proved normalized original-tensor reblocking on untwisted coarse
 tori for all positive periods $w,h\ge 1$ (`RegularTwoByTwoMultigraphFixedPoint.lean`),
 its homogeneous ambient physical-space unitary renormalization equivalence
-(`RegularTwoByTwoAmbientUnitary.lean`), and the site-dependent / inhomogeneous
+(`RegularTwoByTwoAmbientUnitary.lean`), the site-dependent / inhomogeneous
 depth-1 ambient unitary renormalization across closed tori, open rectangles,
 and horizontally twisted cylinders (`RegularTwoByTwoInhomogeneousUnitary.lean`),
-leaving only nonregular/approximate renormalization schemes.
+and the full excited-spectrum parent-Hamiltonian operator analysis — sharp
+canonical plaquette-projector no-go theorems (`RegularTwoByTwoPlaquetteNoGo.lean`),
+exact depth-0 disorder removal (`RegularTwoByTwoDisorderRemoval.lean`), local
+commuting-projector ancilla Hamiltonian (`RegularTwoByTwoAncillaHamiltonian.lean`),
+and reblocked local finite-range parent-Hamiltonian conjugation
+(`RegularTwoByTwoExcitedSpectrum.lean`), leaving only nonregular
+representations and approximate renormalization schemes.
 
 ### SCP10: coherent twisted regular fixed point
 
@@ -1715,12 +1721,14 @@ records the single block-local map for every native closure and coherent
 sum across all positive coarse periods $w,h\ge 1$ (`RegularTwoByTwoMultigraphFixedPoint.lean`),
 its homogeneous ambient physical-space unitary renormalization equivalence and
 exact parent ground-space and orthogonal-projector conjugation for $w,h\ge 2$
-(`RegularTwoByTwoAmbientUnitary.lean`), and the full site-dependent / inhomogeneous
+(`RegularTwoByTwoAmbientUnitary.lean`), the full site-dependent / inhomogeneous
 depth-1 ambient unitary renormalization across closed twisted tori, open
 rectangles, horizontally twisted cylinders, and disordered-to-fixed-point
-ground-sector equivalence (`RegularTwoByTwoInhomogeneousUnitary.lean`), leaving
-only nonregular/approximate schemes and excited-spectrum parent-Hamiltonian
-operator equality.
+ground-sector equivalence (`RegularTwoByTwoInhomogeneousUnitary.lean`), and the
+excited-spectrum parent-Hamiltonian resolution (`RegularTwoByTwoPlaquetteNoGo.lean`,
+`RegularTwoByTwoDisorderRemoval.lean`, `RegularTwoByTwoAncillaHamiltonian.lean`,
+`RegularTwoByTwoExcitedSpectrum.lean`), leaving only nonregular representations
+and approximate schemes.
 
 ### SCP10: dual flux-string deformation and vacuum reduced density
 
