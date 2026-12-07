@@ -191,6 +191,38 @@ five calibrated specializations of it:
           proves the unrestricted regional energy bound
           $|\widehat e_{\mathrm{soft}}-e_P|<1/2$ for every Hermitian operator within
           $\xi$ of the fourth-order soft-truncated regional Hamiltonian.
+    \item \emph{Tightened $1/10000$ merge-tree calibration and prescribed long-interval
+          MPO word families.} Tightening the fourth-order calibration denominators by a
+          factor of $50$ (with $\ell_{\mathrm{tree}}=\lceil 10^{12}(\eta_{\max}+3)^2S^2/g\rceil$,
+          $g=\min\{w,1\}$, $m=4$, $t=3\ell_{\mathrm{tree}}$, $k=\ell_{\mathrm{tree}}^2$)
+          lowers the two-sided window comparison loss to $1/10000$ on the raw
+          Hamiltonian bands $G(\eta)$ and $G(\eta-3w)$ while preserving strict
+          contraction $D_{\mathrm{single}}^6\Delta=D_c^{12}\Delta<10^{-5}$ at
+          single-base count $D_{\mathrm{single}}=D_c^2$. Extending the core family to
+          any prescribed long interval $[p,r)$ ($r-p>4\ell_{\mathrm{tree}}$) via inward
+          effective cuts and common collar transport retains the exact open matrix
+          product operator bond $(D_0+2)^k\le\exp(11\ell_{\mathrm{tree}}^2(10\log(L+2)+101S)\log q)$,
+          supplies multi-round word-power viability improvement across all $a\in\mathbb N$,
+          and supplies the node families of the $Ds^2$-bounded low-density
+          canonical merge tree and single-operator raw Chebyshev root
+          refinement to deliver $>1-1/L$ orthonormal open-MPS Ritz extraction
+          with sharp $e^{\tilde O((\log^3 L/\mu^2)\log q)}$ node-operator bond
+          certificates.\footnote{Formalized in
+          \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/SoftLDTreeCalibration},
+          \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/SoftLDTreeAsymptotics},
+          \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/SoftLDTreeFamily},
+          \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/LowDensity/SoftLDPrintedNodeTree},
+          and
+          \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/LowDensity/SoftLDPrintedNodeTreeOutput}:
+          \leanid{TNLean.MPS.AreaLaw.ALVV.softLDTree_scalar_calibration},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.softLDTree_cluster_order_and_bond},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.soft_low_density_chebyshev_word_power_viability},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_long_interval_fourthOrder_soft_ld_word_family},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.softLDTree_shrinking_asymptotics},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_failure_le},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob},
+          and
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob}.}
 \end{itemize}
 
 \section{Refutation of the literal restricted-to-$\tilde T_-$ energy clause}
