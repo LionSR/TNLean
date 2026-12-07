@@ -590,7 +590,13 @@ and unconditional varying-bond phase invariance.
 
 \begin{lemma}[Three-stage canonical parent path and pointwise unital-normal realization on the joint mixed space]
     \label{lem:mpo_mb_three_stage_canonical_parent_path}
-    \lean{MPSTensor.MPOSymmetry.jointMixedCanonicalParentAttachmentPath,
+    \lean{MPSTensor.MPOSymmetry.isMultiBlockGroundSpace_of_posSemidef_ker,
+        MPSTensor.MPOSymmetry.dual_mult_eq_of_transpose_mul_smul_one,
+        MPSTensor.MPOSymmetry.hamiltonian_parentInteraction_toTensorFromBlocks_commute_mpo_of_biorthogonal,
+        MPSTensor.MPOSymmetry.jointMixedEndpointAttachmentLeftPath,
+        MPSTensor.MPOSymmetry.jointMixedEndpointAttachmentRightPath,
+        MPSTensor.MPOSymmetry.jointMixedThreeStageAttachmentPath_toMultiBlockPointwise,
+        MPSTensor.MPOSymmetry.jointMixedCanonicalParentAttachmentPath,
         MPSTensor.MPOSymmetry.jointMixedCanonicalParentAttachmentPath_toMultiBlockPointwise}
     \leanok
     \uses{def:mpo_mb_joint_mixed_attachment,def:mpo_mb_pointwise_ground_path,lem:mpo_cap_joint_dual_gauge}
@@ -600,7 +606,37 @@ and unconditional varying-bond phase invariance.
     multiplicities $M$ for $(O_0,O_1)$, together with dual-channel endpoint
     gauge data along $\mathrm{dual}:\Fin{r}\to\Fin{r}$.
     \begin{enumerate}
-        \item Reversing $h^{\mathrm{att}}_L$, concatenating with the continuous
+        \item For any positive-semidefinite two-site interaction whose periodic
+              kernel on every ring $N\ge 2$ equals the periodic MPS span of an
+              $s$-block family and has dimension $\dim_{\C}\ker H_N=s$ (with
+              $s\ge 1$), that family generates the exact multi-block ground
+              space; for any MPO family $\{J_a\}$ whose union of two-site
+              boundary operator ranges $\{J_a^{(2)}(X)\}$ is $\dagger$-closed
+              and which admits an exact biorthogonal action on an $s$-block
+              family $\{B_x\}$, every $J_a^{(N)}$ commutes periodically
+              ($N\ge 2$) with the canonical two-site parent Hamiltonian of
+              $\bigoplus_x B_x$; for any MPO family $\{K_a\}$ commuting
+              periodically ($N\ge 2$) with $h_{\mathrm{ext}}(0)$ and
+              $h_{\mathrm{par}}(\bigoplus_x E_L\cdot A_{0,x},2)$ (respectively
+              with $h_{\mathrm{ext}}(1)$ and
+              $h_{\mathrm{par}}(\bigoplus_x E_R\cdot A_{1,x},2)$), the linear
+              attachment $h^{\mathrm{att}}_L$ (respectively
+              $h^{\mathrm{att}}_R$) is a $K$-symmetric uniformly gapped path;
+              and any $K$-symmetric gapped path whose interactions on $[0,1]$
+              consist of left/right attachments and interior interactions with
+              simultaneously one-site spanning exact $K$-covariant $s$-block
+              ground spaces of bond dimensions $D_{0,x}+D_{1,x}$ lifts to a
+              pointwise-normal $s$-block ground-state path whenever
+              $K_a^{(N)\dagger}=K_{\mathrm{dual}(a)}^{(N)}$ ($N\ge 2$), $K$
+              acts biorthogonally on $E_L\cdot A_0$ and $E_R\cdot A_1$, and
+              $M$ has support-dual multiplicities
+              $M_{a,x}^y>0\implies M_{\mathrm{dual}(a),y}^x>0$ (in particular,
+              whenever $\mathrm{dual}$ is bijective and matrix pairs satisfy
+              $P_{a,y,x}^T Q_{a,y,x}=\kappa_{a,y,x}\Id$ with
+              $\kappa_{a,y,x}\neq 0$, forcing
+              $M_{\mathrm{dual}(a),x}^y=M_{a,y}^x$).
+        \item Specializing to the unweighted joint mixed MPO family $J$,
+              reversing $h^{\mathrm{att}}_L$, concatenating with the continuous
               extended joint mixed parent path $h_{\mathrm{ext}}$ on $[0,1]$,
               and concatenating with $h^{\mathrm{att}}_R$ constructs a
               $J$-symmetric uniformly gapped continuous path on $[0,1]$ joining
@@ -615,38 +651,49 @@ and unconditional varying-bond phase invariance.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:mpo_mb_joint_mixed_attachment,lem:mpo_mb_fusion_endpoint_embedding_props,lem:mpo_mb_periodic_adjoint_unitalization,lem:mpo_joint_mixed_path_gap,lem:mpo_cap_joint_dual_gauge,lem:mpo_joint_mixed_mpo,lem:mpo_cap_block_symmetric_path_properties,lem:mpo_mb_degenerate_gaussian_bound}
-    For~(1), along $h^{\mathrm{att}}_L(t)$ ($t\in[0,1]$), the local operator
-    comparison $h_{\mathrm{ext}}(0)\le h_{\mathrm{par}}(\bigoplus_x E_L\cdot A_{0,x},2)$
+    \uses{lem:mpo_mb_fusion_endpoint_embedding_props,lem:mpo_mb_periodic_adjoint_unitalization,lem:mpo_joint_mixed_path_gap,lem:mpo_joint_mixed_mpo,lem:mpo_cap_block_symmetric_path_properties,lem:mpo_mb_degenerate_gaussian_bound,lem:mpo_cap_joint_boundary_compat,thm:glm_boundary_parent_local_family,thm:glm_boundary_embed_commutation}
+    For~(1), positivity of a two-site interaction implies that its periodic
+    Hamiltonian is positive semidefinite, and $\dim_{\C}\ker H_N=s\ge 1$
+    ensures $\ker H_N\neq\{0\}$ so its minimum eigenvalue is $0$; hence any
+    $s$-block family spanning its kernel realizes the exact multi-block ground
+    space. Exact biorthogonal MPO action on the blocks implies boundary
+    compatibility with the direct-sum tensor
+    (Lemma~\ref{lem:mpo_cap_joint_boundary_compat}), which together with
+    $\dagger$-closure of the two-site boundary operator family yields local
+    commutation (Lemma~\ref{thm:glm_boundary_parent_local_family}) and hence
+    periodic commutation with the canonical two-site parent Hamiltonian
+    (Lemma~\ref{thm:glm_boundary_embed_commutation}). Along
+    $h^{\mathrm{att}}_L(t)$ ($t\in[0,1]$), the local operator comparison
+    $h_{\mathrm{ext}}(0)\le h_{\mathrm{par}}(\bigoplus_x E_L\cdot A_{0,x},2)$
     together with the periodic phase-penalty comparison yields
     $H_N(h_{\mathrm{ext}}(0))\le H_N(h^{\mathrm{att}}_L(t))\le 3 H_N(h_{\mathrm{ext}}(0))$
     for all $N\ge 2$. Therefore $H_N(h^{\mathrm{att}}_L(t))$ has the exact same
     $s$-dimensional periodic kernel as $H_N(h_{\mathrm{ext}}(0))$ (which equals
     the periodic MPS span of $E_L\cdot A_0$) and inherits the uniform spectral
-    gap of $h_{\mathrm{ext}}(0)$. Periodic commutation with $J_a^{(N)}$ holds
-    on $h_{\mathrm{ext}}(0)$ by dual-gauge symmetry and on the canonical parent
-    interaction via boundary compatibility from the exact $J$-action on
-    $E_L\cdot A_0$ (Lemma~\ref{lem:mpo_mb_fusion_endpoint_embedding_props}(4)).
-    Conjugating the left attachment for $(A_1,A_0)$ by the physical swap
-    unitary $\tau_{\mathrm{swap}}$ establishes the identical bounds, kernel,
-    uniform gap, and $J$-commutation for $h^{\mathrm{att}}_R(t)$. Gluing the
-    three stages with Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(3)
-    yields the desired path.
+    gap of $h_{\mathrm{ext}}(0)$, while periodic commutation with $K$ at both
+    endpoints extends linearly to all $t\in[0,1]$. Conjugating the left
+    attachment for $(A_1,A_0)$ by the physical swap unitary
+    $\tau_{\mathrm{swap}}$ establishes the identical bounds, kernel, and
+    uniform gap for $h^{\mathrm{att}}_R(t)$. Injectivity of $Q_{b,v,u}$ from
+    $P_{b,v,u}^T Q_{b,v,u}=\kappa_{b,v,u}\Id$ ($\kappa_{b,v,u}\neq 0$) gives
+    $M_{\mathrm{dual}(b),u}^v\le M_{b,v}^u$, and summing over all $(b,u,v)$
+    using bijectivity of $\mathrm{dual}$ forces equality
+    $M_{\mathrm{dual}(a),x}^y=M_{a,y}^x$, hence support duality; on each stage
+    simultaneous one-site spanning gives normality and pairwise gauge-phase
+    inequivalence (Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(2)),
+    so Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(1) produces a
+    unital normal pointwise witness of bond dimension at most $D_{\max}$.
 
-    For~(2), injectivity of the dual-gauge intertwiners gives
-    $M_{\mathrm{dual}(b),u}^v\le M_{b,v}^u$ for all $b,u,v$; summing over all
-    $(b,u,v)$ using bijectivity of $\mathrm{dual}$ forces equality
-    $M_{\mathrm{dual}(a),x}^y=M_{a,y}^x$, hence support duality. By the
-    dual-gauge boundary identity at $X=\Id$, $J_a^{(N)\dagger}=J_{\mathrm{dual}(a)}^{(N)}$
-    for all $N\ge 2$. On each of the three path stages (using $E_L\cdot A_0$ on
-    the left attachment and $\gamma=0$, the joint interpolation tensor of bond
-    dimensions $D_{0,x}+D_{1,x}$ for $\gamma\in(0,1)$, and $E_R\cdot A_1$ on
-    $\gamma=1$ and the right attachment), simultaneous one-site spanning gives
-    normality and pairwise gauge-phase inequivalence
-    (Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(2)), so
-    Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(1) produces a unital
-    normal pointwise witness of bond dimension at most $D_{\max}$ with exact
-    $J$-action and the identical multi-block periodic ground space.
+    Claims~(2) and~(3) specialize~(1) to the unweighted joint mixed MPO family
+    $J$, where dual-gauge symmetry gives periodic commutation on
+    $h_{\mathrm{ext}}(0)$, $h_{\mathrm{ext}}(1)$, and $h_{\mathrm{ext}}(\gamma)$,
+    the exact $J$-action on $E_L\cdot A_0$ and $E_R\cdot A_1$
+    (Lemma~\ref{lem:mpo_mb_fusion_endpoint_embedding_props}(4)) gives periodic
+    commutation on the canonical endpoint parent interactions, gluing the three
+    stages with Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(3) yields
+    the continuous path, and the dual-gauge boundary identity at $X=\Id$
+    supplies $J_a^{(N)\dagger}=J_{\mathrm{dual}(a)}^{(N)}$ and support
+    duality.
 \end{proof}
 
 \subsection{Bidirectional varying-bond multi-block phase classification}
