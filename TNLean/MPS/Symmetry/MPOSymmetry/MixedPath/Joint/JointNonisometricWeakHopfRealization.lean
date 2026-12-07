@@ -23,6 +23,18 @@ multi-block weighted Böhm--Nill--Szlachányi `C*`-weak-Hopf realization:
   matrices, so fusion Gram whitening leaves `B.VA₀, B.WA₀, B.VA₁, B.WA₁`, `B.hL`, and
   `weightedJointMixedMPO` verbatim unchanged while yielding all 15 BNS `C*`-weak-Hopf axioms.
 
+## Scope Restriction
+**Scope restriction (block-scalar endpoint physical Gram matrices and fusion-whitening
+compatibility):** While this module eliminates isometric fusion (`VF = WFᴴ`), isometric action
+(`VA = WAᴴ`), row-unitarity redundancy, and the separate periodic-adjoint hypothesis from the
+weighted BNS `C*`-weak-Hopf realizations, the three realization theorems here still require
+column-unitary normal endpoint MPOs with a fusion-ring unit channel, block-scalar endpoint
+physical Gram matrices (`IsBlockScalarPhysicalGram`), and two-endpoint fusion-whitening
+compatibility (either `ActionLMatrixGaugeEquiv` on the Gram-whitened fusion maps with matching
+unit fusion scalars, raw `ActionLMatrixGaugeEquiv` under coboundary-aligned fusion Gram matrices
+`H₁ = (κ_a κ_b / κ_c)² H₀`, or literal `L₀ = L₁` under isometric action maps). Documented in
+`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
+
 ## References
 * Böhm--Nill--Szlachányi, J. Algebra 221 (1999), 385--438, Definitions 2.1 and 3.1.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Sections 3 and 5 (`REsubmission.tex`,

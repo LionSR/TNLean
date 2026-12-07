@@ -32,6 +32,16 @@ arbitrary invertible virtual-bond gauge transformations `O a (i, j) ↦ (X a)⁻
   `C*`-weak-Hopf axioms without assuming `hO_col`, `hO_row`, `hIsoF`, `hIsoA`, or
   `IsPeriodicAdjointFamily` on the raw endpoint tensors.
 
+## Scope Restriction
+**Scope restriction (virtual-bond unitarizability, block-scalar endpoint physical Gram matrices,
+and fusion-whitening compatibility):** While `exists_weightedBNSWeakHopf_of_virtualGauge_unitary`
+eliminates raw operator unitarity, isometric fusion (`VF = WFᴴ`), isometric action (`VA = WAᴴ`),
+and the separate periodic-adjoint hypothesis on the supplied endpoint tensors, it still requires
+normal endpoint MPOs that are virtual-bond gauge equivalent to column-unitary MPOs with a
+fusion-ring unit channel, block-scalar endpoint physical Gram matrices
+(`IsBlockScalarPhysicalGram`), and coboundary-aligned fusion Gram compatibility after gauge
+transport. Documented in `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
+
 ## References
 * Böhm--Nill--Szlachányi, J. Algebra 221 (1999), 385--438, Definitions 2.1 and 3.1.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Sections 3 and 5 (`REsubmission.tex`,
