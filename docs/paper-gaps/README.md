@@ -1198,8 +1198,16 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   endpoint embeddings and three-stage canonical parent paths, and an explicit
   Yang–Lee Fibonacci witness showing strictness of the multi-block Haar boundary
   (`MultiBlockSameGroundSpaceInvariance.lean` through
-  `MultiBlockNonHaarYangLeeCounterexample.lean`), alongside the remaining
-  off-Haar multi-block rigidity, non-scalar Gram sufficiency, and
+  `MultiBlockNonHaarYangLeeCounterexample.lean`), and the off-Haar multi-block
+  canonical matrix cointegral theory — automatic multi-block Frobenius
+  reciprocity, continuous `GL`-covariant matrix cointegral, nonzero-global-dim
+  local Ocneanu rigidity, full orbit clopenness, varying-bond phase invariance,
+  and unconditional Yang–Lee Fibonacci off-Haar rigidity and phase invariance
+  (`FusionMultiBlockFrobeniusReciprocity.lean`,
+  `FusionMultiBlockFrobeniusCointegral.lean`,
+  `FusionMultiBlockCanonicalRigidity.lean`,
+  `MultiBlockOffHaarYangLeeRigidity.lean`), alongside the remaining vanishing
+  canonical global-dimension (`λ_t(L) = 0`), non-scalar Gram sufficiency, and
   beyond-exact-MPS path frontier.
 - `glm23_mixed_path_parent_commutation.tex` (scope restriction, open) records
   that Section 5 takes the canonical parent along the mixed path without

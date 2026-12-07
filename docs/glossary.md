@@ -4026,9 +4026,69 @@ involve no boundary.
   clopenness inside the full coupled-pentagon locus, automatic unitary gauge
   upgrade, and path gauge invariance on the multi-block Haar locus (covering all
   unitary and unitarizable multi-block `L`-symbols on arbitrary fusion rings
-  without assuming indecomposability or transpose duality); non-Haar multi-block
-  solutions and the final multi-block varying-bond phase-invariance assembly
-  remain open (`#11240`, `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+  without assuming indecomposability or transpose duality); off-Haar local
+  Ocneanu rigidity and orbit clopenness under `HasNonzeroMultiBlockGlobalDim`
+  are established in `FusionMultiBlockCanonicalRigidity.lean` (see below), and
+  varying-bond multi-block phase invariance is established in
+  `MultiBlockPointwisePhaseInvariance.lean` and
+  `FusionMultiBlockCanonicalRigidity.lean`
+  (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+
+### `HasNonzeroMultiBlockGlobalDim` and `MultiBlockNonzeroDimCoupledPentagonLocus`
+
+- **Declarations:**
+  `MPSTensor.MPOSymmetry.HasNonzeroMultiBlockGlobalDim` (with companion locus
+  `MPSTensor.MPOSymmetry.MultiBlockNonzeroDimCoupledPentagonLocus`).
+- **Defined in:**
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockCanonicalRigidity.lean`.
+- **Meaning:**
+  - For a fusion ring `hN : IsFusionRing Nf e dual` and identity-channel
+    multiplicities `hMe : ∀ x y, M e x y = if x = y then 1 else 0`, every
+    invertible coupled-pentagon solution `L ∈ MultiBlockCoupledPentagonLocus F`
+    automatically satisfies multi-block Frobenius reciprocity
+    `M (dual b) x w = M b w x` and invertibility of the pairing blocks
+    `C_{a,x,z}` and `B_{a,x,z}`, inducing the continuous, `GL`-covariant
+    unnormalized canonical matrix cointegral weight
+    `canonicalMultiBlockCointegralWeight hN hMe L c x t = ((B_{c*,x,t} C_{c*,x,t})ᵀ)⁻¹`
+    and its continuous `GL`-invariant block global dimension
+    `canonicalMultiBlockGlobalDim hN hMe L t = ∑_{c,x} Tr(\widetilde U_{c,x,t}(L))`.
+  - `HasNonzeroMultiBlockGlobalDim hN hMe L` asserts that
+    `canonicalMultiBlockGlobalDim hN hMe L t ≠ 0` for every MPS block
+    `t : Fin s`.
+  - `MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F` is the subset of
+    `MultiBlockCoupledPentagonLocus F` where `HasNonzeroMultiBlockGlobalDim`
+    holds.
+- **Source:** GLM23, arXiv:2203.12563v3, Sections 3 and 5; Etingof–Nikshych–Ostrik
+  2005, Theorem 2.28 (`#8050`); blueprint Section
+  `sec:mpo_cap_multi_block_ocneanu_rigidity`.
+- **Sanctioned bridges:**
+  `MPSTensor.MPOSymmetry.isTransposeDual_of_mem_multiBlockCoupledPentagonLocus`,
+  `MPSTensor.MPOSymmetry.canonicalMultiBlockCointegralWeight_regauge`,
+  `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_regauge`,
+  `MPSTensor.MPOSymmetry.continuousOn_canonicalMultiBlockGlobalDim`,
+  `MPSTensor.MPOSymmetry.multiBlockMatPartialTraceRight_coprod_canonical`,
+  `MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_nonzeroDim`,
+  `MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim`,
+  `MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_nonzeroDimCoupledPentagonLocus`,
+  `MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim`,
+  `MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_nonzeroDim`,
+  `MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_isUnitary`,
+  `MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_isUnitarizable`,
+  `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_nonzeroDim`,
+  `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_yangLeeLSymbols`,
+  `MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_yangLeeLSymbols`,
+  `MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_yangLeeLSymbols`,
+  `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_yangLeeLSymbols`,
+  and `MPSTensor.MPOSymmetry.exists_offHaar_rigid_multiBlockLSymbol_of_isFusionRing`.
+- **Caveat:** strictly generalizes the multi-block Haar-cointegral and
+  unitarizable loci to non-unitary off-Haar fusion categories (witnessed by
+  `yangLeeLSymbols`, which has `λ_0 = λ_1 = (5 - √5)/2 ≠ 0` despite admitting
+  no Haar cointegral or unitarization), yielding local Ocneanu rigidity, full
+  `GL`-orbit clopenness inside `MultiBlockCoupledPentagonLocus F`, and
+  unconditional varying-bond phase invariance without positivity, unitarity, or
+  connectedness assumptions; only the degenerate locus where some canonical block
+  global dimension vanishes (`λ_t(L) = 0`) remains outside this theorem
+  (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
 ### `IsMultiBlockGroundSpace`, `MultiBlockLSymbolPermGaugeEquiv`, `UnitaryMultiBlockLSymbolPermGaugeEquiv`, `ActionLMatrixPermGaugeEquiv`, and `UnitaryActionLMatrixPermGaugeEquiv`
 
@@ -4120,10 +4180,12 @@ involve no boundary.
   dimension-preserving active transitions, proportional-to-adjoint action maps,
   and normalized unit-channel cap data; the Yang--Lee Fibonacci witness
   `yangLeeLSymbols` shows that there exists an invertible coupled-pentagon
-  solution over a fusion ring carrying no multi-block Haar cointegral (so the
-  multi-block Haar-cointegral locus is a strict subset of the invertible
-  coupled-pentagon locus even for regular modules over fusion rings), and
-  beyond-MPS gapped Hamiltonian necessity without pointwise bounded-bond
+  solution over a fusion ring carrying no multi-block Haar cointegral (while
+  `MultiBlockOffHaarYangLeeRigidity.lean` proves that `yangLeeLSymbols`
+  nonetheless satisfies `HasNonzeroMultiBlockGlobalDim` with
+  `λ_0 = λ_1 = (5 - √5)/2 ≠ 0` and therefore enjoys local Ocneanu rigidity,
+  full `GL`-orbit clopenness, and unconditional varying-bond phase invariance),
+  and beyond-MPS gapped Hamiltonian necessity without pointwise bounded-bond
   exact-MPS ground lines remains open
   (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
