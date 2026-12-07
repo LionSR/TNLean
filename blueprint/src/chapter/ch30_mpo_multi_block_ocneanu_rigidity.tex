@@ -1,0 +1,909 @@
+\section{Multi-block coupled pentagon, Haar cointegral, and local Ocneanu rigidity}
+\label{sec:mpo_cap_multi_block_ocneanu_rigidity}
+
+This section extends the Hopf-free coupled-pentagon, Haar-cointegral, and local
+Ocneanu rigidity theory of Section~\ref{sec:mpo_cap_general_ocneanu_rigidity}
+from single-block actions ($s=1$) to arbitrary multi-block actions ($s\ge 1$)
+with fusion multiplicities $N^c_{ab}\in\N$ and nonnegative integer matrix
+representation multiplicities $M_{a,x}^y\in\N$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+Exact biorthogonal multi-block actions on normal blocks with simultaneous word
+span realize solutions of the multi-block coupled pentagon equation
+(Theorem~\ref{thm:mpo_cap_multi_block_realization}). Lifting to the extended
+module-endomorphism algebra $\widetilde{\mathcal A}=\prod_{f,x}\End(\bigoplus_z\C^{M_{f,x}^z})$
+accommodates the intermediate-block off-diagonal couplings $z\ne z'$ of the
+linearized $2$-cocycle, while the canonical vector
+$v_t=\sum_{c,x}d_c M_{c,x}^t>0$ supplies an automatic positive eigenvector of
+every action matrix $M_a$ without assuming indecomposability or transpose
+duality. A six-step Kadison--Schwarz argument then proves the multi-block Haar
+cointegral for every unitary and unitarizable solution, establishes
+$\GL$-invariance and relative closedness of the Haar locus, and upgrades
+general $\GL$-gauge equivalence between unitary solutions to unitary gauge
+equivalence by coboundary rescaling
+(Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral}). Linearization yields a
+four-line contracting homotopy $\ker(dP_L)=\operatorname{im}(d\Phi_L)$, and the
+strict inverse function theorem gives multi-block local Ocneanu rigidity, orbit
+clopenness inside the full coupled pentagon locus, and endpoint gauge
+invariance along regauged-subsequence and continuous paths
+(Theorem~\ref{thm:mpo_cap_multi_block_local_ocneanu_rigidity}).
+
+\begin{definition}[Multi-block $L$-symbols, coupled pentagon locus, gauge equivalence, and local rigidity]
+    \label{def:mpo_cap_multi_block_coupled_pentagon}
+    \lean{MPSTensor.MPOSymmetry.MultiBlockLSymbols,
+        MPSTensor.MPOSymmetry.IsInvertibleMultiBlockLSymbol,
+        MPSTensor.MPOSymmetry.MultiBlockCoupledPentagon,
+        MPSTensor.MPOSymmetry.MultiBlockCoupledPentagonLocus,
+        MPSTensor.MPOSymmetry.regaugeMultiBlockLSymbols,
+        MPSTensor.MPOSymmetry.MultiBlockLSymbolGaugeEquiv,
+        MPSTensor.MPOSymmetry.UnitaryMultiBlockLSymbolGaugeEquiv,
+        MPSTensor.MPOSymmetry.LocallyRigidMultiBlockLSymbols,
+        MPSTensor.MPOSymmetry.MultiBlockLSymbolOrbit}
+    \leanok
+    \uses{def:glm_boundary_action_l_matrix,def:mpo_cap_single_block_coupled_pentagon}
+    Let $N^c_{ab}\in\N$ ($a,b,c\in\Fin{r}$) be fusion multiplicities and let
+    $M_{a,x}^y\in\N$ ($a\in\Fin{r}$, $x,y\in\Fin{s}$) be multi-block action
+    multiplicities. Write $I_{\mathrm{seq}}(a,b,x,y)=\{(z,i,j)\mid z\in\Fin{s},\,i\in\Fin{M_{a,z}^y},\,j\in\Fin{M_{b,x}^z}\}$
+    and $I_{\mathrm{fus}}(a,b,x,y)=\{(c,k,\mu)\mid c\in\Fin{r},\,k\in\Fin{M_{c,x}^y},\,\mu\in\Fin{N^c_{ab}}\}$.
+    \begin{enumerate}
+        \item The ambient finite-dimensional complex vector space of
+              \emph{multi-block action $L$-symbols} is
+              \begin{align}
+                  \mathcal L(N,M)
+                   & = \prod_{a,b\in\Fin{r}}\prod_{x,y\in\Fin{s}}
+                  M_{I_{\mathrm{seq}}(a,b,x,y)\times I_{\mathrm{fus}}(a,b,x,y)}(\C).
+                  \label{eq:mpo_cap_mb_l_space}
+              \end{align}
+              An element $L\in\mathcal L(N,M)$ is \emph{invertible} if every
+              block matrix $L^{ab}_{xy}$ admits a two-sided matrix inverse
+              $K^{ab}_{xy}$ with $L^{ab}_{xy}K^{ab}_{xy}=\Id$ and
+              $K^{ab}_{xy}L^{ab}_{xy}=\Id$.
+        \item Given fusion $F$-symbols $F$, a family $L\in\mathcal L(N,M)$
+              solves the \emph{multi-block coupled pentagon equation} for $F$
+              if for all $a,b,c,e,f\in\Fin{r}$, all $x,y,z,w\in\Fin{s}$, all
+              $i\in\Fin{M_{a,z}^y}$, $j\in\Fin{M_{b,w}^z}$, $k\in\Fin{M_{c,x}^w}$,
+              $l'\in\Fin{M_{e,x}^y}$, and all $\mu\in\Fin{N^f_{bc}}$,
+              $\nu\in\Fin{N^e_{af}}$,
+              \begin{align}
+                  \sum_{v,n,\eta,\chi'}
+                  L^{ab}_{wy,(z,i,j),(v,n,\eta)}\,L^{vc}_{xy,(w,n,k),(e,l',\chi')}\,
+                  (F^{abc}_e)_{(v,\eta,\chi'),(f,\mu,\nu)}
+                   & = \sum_{l} L^{bc}_{xz,(w,j,k),(f,l,\mu)}\,L^{af}_{xy,(z,i,l),(e,l',\nu)}.
+                  \label{eq:mpo_cap_mb_coupled_pentagon}
+              \end{align}
+              The \emph{multi-block coupled pentagon locus} is
+              $\mathcal P(F,M)=\{L\in\mathcal L(N,M)\mid L\text{ is invertible and solves }(\ref{eq:mpo_cap_mb_coupled_pentagon})\}$.
+        \item A gauge family $G\in\prod_{a,x,y}\GL_{M_{a,x}^y}(\C)$ acts on
+              $L\in\mathcal L(N,M)$ by
+              \begin{align}
+                  (G\cdot L)^{ab}_{xy,(z,i,j),(c,k,\mu)}
+                   & = \sum_{i',j',k'} (G_{a,z,y})_{i,i'}\,(G_{b,x,z})_{j,j'}\,
+                  (G_{c,x,y}^{-1})_{k',k}\,L^{ab}_{xy,(z,i',j'),(c,k',\mu)}.
+                  \label{eq:mpo_cap_mb_regauge}
+              \end{align}
+              Two families $L_0,L_1\in\mathcal L(N,M)$ are \emph{gauge
+                  equivalent}, written $L_0\sim_{\GL} L_1$, if $L_0=G\cdot L_1$
+              for some $G\in\prod_{a,x,y}\GL_{M_{a,x}^y}(\C)$, and
+              \emph{unitarily gauge equivalent}, written $L_0\sim_{\mathrm U} L_1$,
+              when every $G_{a,x,y}$ is unitary. The \emph{gauge orbit space}
+              is the quotient $\mathcal L(N,M)/\mathord{\sim_{\GL}}$.
+        \item A subset $S\subseteq\mathcal L(N,M)$ is \emph{locally rigid}
+              (satisfies local orbit openness) if $S$ is $\GL$-invariant and
+              every $L\in S$ admits an open neighbourhood
+              $U\subseteq\mathcal L(N,M)$ such that every $L'\in S\cap U$
+              satisfies $L'\sim_{\GL} L$~\cite[Section~3]{GarreRubio2023MPOSym}.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Multi-block gauge group action, equivalence relations, and coupled pentagon invariance]
+    \label{lem:mpo_cap_multi_block_gauge_invariance}
+    \lean{MPSTensor.MPOSymmetry.regaugeMultiBlockLSymbols_one,
+        MPSTensor.MPOSymmetry.regaugeMultiBlockLSymbols_mul,
+        MPSTensor.MPOSymmetry.MultiBlockLSymbolGaugeEquiv.refl,
+        MPSTensor.MPOSymmetry.MultiBlockLSymbolGaugeEquiv.trans,
+        MPSTensor.MPOSymmetry.MultiBlockLSymbolGaugeEquiv.symm,
+        MPSTensor.MPOSymmetry.MultiBlockLSymbolGaugeEquiv.setoid,
+        MPSTensor.MPOSymmetry.UnitaryMultiBlockLSymbolGaugeEquiv.toMultiBlockLSymbolGaugeEquiv,
+        MPSTensor.MPOSymmetry.UnitaryMultiBlockLSymbolGaugeEquiv.refl,
+        MPSTensor.MPOSymmetry.UnitaryMultiBlockLSymbolGaugeEquiv.trans,
+        MPSTensor.MPOSymmetry.UnitaryMultiBlockLSymbolGaugeEquiv.symm,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv,
+        MPSTensor.MPOSymmetry.unitaryMultiBlockLSymbolGaugeEquiv_iff_unitaryActionLMatrixGaugeEquiv,
+        MPSTensor.MPOSymmetry.isInvertibleMultiBlockLSymbol_regauge,
+        MPSTensor.MPOSymmetry.multiBlockCoupledPentagon_regauge,
+        MPSTensor.MPOSymmetry.multiBlockCoupledPentagon_regauge_invariant}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coupled_pentagon,def:mpo_action_l_matrix_gauge_equiv}
+    Let $F$ be fusion $F$-symbols for $N^c_{ab}$ and $M_{a,x}^y\in\N$.
+    \begin{enumerate}
+        \item The map $(G,L)\mapsto G\cdot L$ of (\ref{eq:mpo_cap_mb_regauge})
+              satisfies $\Id\cdot L=L$ and $(G_1 G_2)\cdot L=G_1\cdot(G_2\cdot L)$.
+              Hence $\sim_{\GL}$ and $\sim_{\mathrm U}$ are equivalence
+              relations on $\mathcal L(N,M)$ with $\sim_{\mathrm U}$ refining
+              $\sim_{\GL}$, and on action $L$-matrix families they coincide
+              with general and unitary action $L$-matrix gauge equivalence
+              (Definition~\ref{def:mpo_action_l_matrix_gauge_equiv}).
+        \item For every $G\in\prod_{a,x,y}\GL_{M_{a,x}^y}(\C)$ and
+              $L\in\mathcal L(N,M)$, regauging preserves invertibility of every
+              block $L^{ab}_{xy}$ and preserves (\ref{eq:mpo_cap_mb_coupled_pentagon}).
+              In particular, $\mathcal P(F,M)$ is $\GL$-invariant.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coupled_pentagon,def:mpo_action_l_matrix_gauge_equiv}
+    Evaluating (\ref{eq:mpo_cap_mb_regauge}) at $G_{a,x,y}=\Id$ collapses each
+    sum to the diagonal term, while substituting $G_2\cdot L$ into
+    $G_1\cdot(G_2\cdot L)$ uses $(G_1 G_2)^{-1}=G_2^{-1}G_1^{-1}$ and matrix
+    multiplication on the three summed indices $i',j',k'$. Reflexivity,
+    symmetry, and transitivity follow from the group laws in $\GL_{M_{a,x}^y}(\C)$
+    and $U(M_{a,x}^y)$, and (\ref{eq:mpo_cap_mb_regauge}) matches
+    (\ref{eq:mpo_action_l_matrix_gauge_equiv}) entrywise. If $K^{ab}_{xy}$ is a
+    two-sided inverse of $L^{ab}_{xy}$, then
+    \begin{align}
+        \widetilde K^{ab}_{xy,(c,k,\mu),(z,i,j)}
+         & = \sum_{i',j',k'} (G_{c,x,y})_{k,k'}\,(G_{a,z,y}^{-1})_{i',i}\,
+        (G_{b,x,z}^{-1})_{j',j}\,K^{ab}_{xy,(c,k',\mu),(z,i',j')}
+        \notag
+    \end{align}
+    satisfies $(G\cdot L)^{ab}_{xy}\widetilde K^{ab}_{xy}=\Id$ and
+    $\widetilde K^{ab}_{xy}(G\cdot L)^{ab}_{xy}=\Id$ by cancelling adjacent
+    $G^{-1}G$ and $GG^{-1}$ factors. Substituting (\ref{eq:mpo_cap_mb_regauge})
+    into (\ref{eq:mpo_cap_mb_coupled_pentagon}) contracts the internal
+    $G_{v,w,y}^{-1}G_{v,w,y}=\Id$ on the left and $G_{f,x,z}^{-1}G_{f,x,z}=\Id$
+    on the right, leaving the common outer factors
+    $(G_{a,z,y})_{i,i'}(G_{b,w,z})_{j,j'}(G_{c,x,w})_{k,k'}(G_{e,x,y}^{-1})_{l'',l'}$
+    on both sides.
+\end{proof}
+
+\begin{theorem}[Multi-block coupled pentagon realization from exact MPO actions]
+    \label{thm:mpo_cap_multi_block_realization}
+    \lean{MPSTensor.MPOSymmetry.isInvertibleMultiBlockLSymbol_of_exact_action,
+        MPSTensor.MPOSymmetry.multiBlockCoupledPentagon_of_exact_action,
+        MPSTensor.MPOSymmetry.actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action,
+        MPSTensor.MPOSymmetry.actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_isInjective,
+        MPSTensor.MPOSymmetry.actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_isNormal_mpo}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coupled_pentagon,def:glm_boundary_action_l_matrix,def:glm_boundary_fusion_f_matrix,def:mpo_cap_single_block_coupled_pentagon,def:blockwise_product_word_span,def:blocks_not_gauge_phase_equiv}
+    Let $(O,V^F,W^F)$ be an exact biorthogonal fusing matrix product operator
+    family with fusion multiplicities $N^c_{ab}$ and bond dimensions $\chi_a$,
+    and let $\{A_x\}_{x\in\Fin{s}}$ be positive-bond ($D_x>0$) normal matrix
+    product state blocks admitting exact biorthogonal multi-block action maps
+    $(V^A,W^A)$ of multiplicities $M_{a,x}^y$.
+    \begin{enumerate}
+        \item If $\{A_x\}$ admits a simultaneous product-algebra word span at
+              some length $L_{\mathrm{len}}>0$
+              (Definition~\ref{def:blockwise_product_word_span}), then the
+              realized multi-block action $L$-matrix $L(W^F,V^A,W^A)$ is
+              invertible on every $(a,b,x,y)$.
+        \item If in addition $W^F$ satisfies the fusion synthesis $F$-move
+              (\ref{eq:mpo_cap_fusion_synthesis_fmove}) for $F$, then
+              $L(W^F,V^A,W^A)$ solves (\ref{eq:mpo_cap_mb_coupled_pentagon})
+              and hence belongs to $\mathcal P(F,M)$.
+        \item In particular, $L(W^F,V^A,W^A)\in\mathcal P(F,M)$ holds whenever
+              each $A_x$ is one-site injective and the blocks $A_x$ are
+              pairwise gauge-phase-inequivalent; and whenever each $O_a$ is
+              normal of positive bond dimension $\chi_a>0$ and the blocks $O_a$
+              are pairwise gauge-phase-inequivalent,
+              $L(W^F,V^A,W^A)\in\mathcal P(F(V^F,W^F),M)$ automatically~\cite[Section~3]{GarreRubio2023MPOSym}~\cite{gap:glm23_multiplicity_l_indices}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:glm_boundary_action_l_exists,thm:glm_boundary_action_l_factor,thm:glm_boundary_spanning,thm:mpo_cap_realized_subset_coupled_pentagon}
+    Claim~(1) applies Lemma~\ref{thm:glm_boundary_action_l_exists} directly to
+    obtain $K^{ab}_{xy}$ as the two-sided inverse of $L^{ab}_{xy}$. For~(2),
+    fix $u_0\in\Fin{D_y}$ (nonempty since $D_y>0$) and evaluate the scalar
+    contraction
+    \begin{align}
+        S
+         & = \sum_{x_a,x_b,x_c,u}
+        \Bigl(\sum_{t_1,t_2}(V^A_{a,z,y,i})_{u_0,(x_a,t_1)}
+            (V^A_{b,w,z,j})_{t_1,(x_b,t_2)}(V^A_{c,x,w,k})_{t_2,(x_c,u)}\Bigr)
+        \notag                    \\
+         & \qquad\cdot
+        \sum_{z_e,y_f} (W^F_{bc,f,\mu})_{(x_b,x_c),y_f}\,
+        (W^F_{af,e,\nu})_{(x_a,y_f),z_e}\,(W^A_{e,x,y,l'})_{(z_e,u),u_0}
+        \notag
+    \end{align}
+    in two ways. First, substituting the fusion synthesis $F$-move
+    (\ref{eq:mpo_cap_fusion_synthesis_fmove}) replaces the synthesis factor by
+    a sum over $(v,\eta,\chi')$ with coefficient
+    $(F^{abc}_e)_{(v,\eta,\chi'),(f,\mu,\nu)}$. Contracting the two-step
+    analysis map $V^A_{a,z,y,i}V^A_{b,w,z,j}$ against $W^F_{ab,v,\eta}\otimes\Id_{D_w}$
+    via Lemma~\ref{thm:glm_boundary_action_l_exists} and biorthogonality of
+    $(V^F,W^F)$ yields $\sum_n L^{ab}_{wy,(z,i,j),(v,n,\eta)}V^A_{v,w,y,n}$,
+    and Lemma~\ref{thm:glm_boundary_action_l_factor} collapses the remaining
+    contraction to $L^{vc}_{xy,(w,n,k),(e,l',\chi')}$, giving the left-hand
+    side of (\ref{eq:mpo_cap_mb_coupled_pentagon}). Second, contracting
+    $V^A_{b,w,z,j}V^A_{c,x,w,k}$ against $W^F_{bc,f,\mu}\otimes\Id_{D_x}$ first
+    and applying Lemma~\ref{thm:glm_boundary_action_l_factor} to the outer
+    contraction evaluates $S$ to the right-hand side of
+    (\ref{eq:mpo_cap_mb_coupled_pentagon}). The two specializations in~(3)
+    combine~(2) with Lemma~\ref{thm:glm_boundary_spanning} and
+    Theorem~\ref{thm:mpo_cap_realized_subset_coupled_pentagon}(2).
+\end{proof}
+
+\begin{definition}[Extended module-endomorphism algebras, coproduct, and tree compositions]
+    \label{def:mpo_cap_multi_block_coprod}
+    \lean{MPSTensor.MPOSymmetry.MultiBlockBlockAlg,
+        MPSTensor.MPOSymmetry.MultiBlockExtIdx,
+        MPSTensor.MPOSymmetry.MultiBlockExtAlg,
+        MPSTensor.MPOSymmetry.MultiBlockExtSeqIdx,
+        MPSTensor.MPOSymmetry.MultiBlockExtFusIdx,
+        MPSTensor.MPOSymmetry.MultiBlockExtPairAlg,
+        MPSTensor.MPOSymmetry.MultiBlockTripleSeqIdx,
+        MPSTensor.MPOSymmetry.MultiBlockExtTripleIdx,
+        MPSTensor.MPOSymmetry.MultiBlockExtTripleAlg,
+        MPSTensor.MPOSymmetry.MultiBlockLeftTree,
+        MPSTensor.MPOSymmetry.MultiBlockRightTree,
+        MPSTensor.MPOSymmetry.MultiBlockLSymbolInv,
+        MPSTensor.MPOSymmetry.multiBlockExtEmbed,
+        MPSTensor.MPOSymmetry.multiBlockFusDiag,
+        MPSTensor.MPOSymmetry.multiBlockSeqGauge,
+        MPSTensor.MPOSymmetry.multiBlockExtSeqGauge,
+        MPSTensor.MPOSymmetry.multiBlockExtL,
+        MPSTensor.MPOSymmetry.multiBlockExtK,
+        MPSTensor.MPOSymmetry.multiBlockExtFusDiag,
+        MPSTensor.MPOSymmetry.multiBlockExtLeftEmbed,
+        MPSTensor.MPOSymmetry.multiBlockExtCoprod,
+        MPSTensor.MPOSymmetry.multiBlockExtCoprodLeft,
+        MPSTensor.MPOSymmetry.multiBlockExtCoprodRight,
+        MPSTensor.MPOSymmetry.multiBlockLeftCompose,
+        MPSTensor.MPOSymmetry.multiBlockLeftComposeInv,
+        MPSTensor.MPOSymmetry.multiBlockRightCompose,
+        MPSTensor.MPOSymmetry.multiBlockRightComposeInv,
+        MPSTensor.MPOSymmetry.multiBlockFBlock}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coupled_pentagon}
+    Fix fusion multiplicities $N^c_{ab}$ and action multiplicities $M_{a,x}^y$.
+    \begin{enumerate}
+        \item Define the \emph{gauge block algebra}
+              $\mathcal A_M=\prod_{a,x,y} M_{M_{a,x}^y}(\C)$, the
+              \emph{extended module-endomorphism algebra}
+              \begin{align}
+                  \widetilde{\mathcal A}_M
+                   & = \prod_{f\in\Fin{r}}\prod_{x\in\Fin{s}}
+                  M_{\{(z,l)\mid l\in\Fin{M_{f,x}^z}\}}(\C),
+                  \label{eq:mpo_cap_mb_ext_alg}
+              \end{align}
+              and the two-leg and three-leg extended algebras
+              $\widetilde{\mathcal A}_M^{(2)}$ and $\widetilde{\mathcal A}_M^{(3)}$
+              indexed respectively by
+              $\{(z,t,j,k)\mid j\in\Fin{M_{b,t}^z},\,k\in\Fin{M_{c,x}^t}\}$ and
+              $\{(y,z,w,i,j,k)\mid i\in\Fin{M_{a,z}^y},\,j\in\Fin{M_{b,w}^z},\,k\in\Fin{M_{c,x}^w}\}$.
+              Embed $\mathcal A_M\hookrightarrow\widetilde{\mathcal A}_M$
+              block-diagonally in the final block index $z$ as
+              $\iota(g)_{f,x;(z,l),(z',l')}=\delta_{z,z'}(g_{f,x,z})_{l,l'}$.
+        \item For $g,X,Y\in\mathcal A_M$, define the block-diagonal fusion and
+              sequential actions
+              $D_N(g)_{ab,xy}=\bigoplus_{c,\mu}g_{c,x,y}$ and
+              $S(X,Y)_{ab,xy}=\bigoplus_z(X_{a,z,y}\otimes Y_{b,x,z})$, with
+              final-block-diagonal lifting $\widetilde S(X,Y)\in\widetilde{\mathcal A}_M^{(2)}$.
+              For $Z\in\widetilde{\mathcal A}_M$, define its fusion-diagonal
+              action $\widetilde D_N(Z)_{bc,x}$ acting by $Z_{f,x;(z,l),(z',l')}$
+              on pairs sharing $(f,\mu)$, and its left-leg embedding
+              $(Z\otimes\mathbf 1)_{bc,x;(z,t,j,k),(z',t',j',k')}
+                  =\delta_{t,t'}\delta_{k,k'}Z_{b,t;(z,j),(z',j')}$.
+        \item Given $L\in\mathcal L(N,M)$ and a candidate inverse family $K$,
+              assemble $\widetilde L_{bc,x}=\bigoplus_z L^{bc}_{xz}$ and
+              $\widetilde K_{bc,x}=\bigoplus_z K^{bc}_{xz}$ across final blocks
+              $z\in\Fin{s}$, and define the \emph{extended coproduct}
+              $\widetilde\Delta_{L,K}:\widetilde{\mathcal A}_M\to\widetilde{\mathcal A}_M^{(2)}$
+              by
+              \begin{align}
+                  \widetilde\Delta_{L,K}(Z)_{bc,x}
+                   & = \widetilde L_{bc,x}\,\widetilde D_N(Z)_{bc,x}\,\widetilde K_{bc,x},
+                  \label{eq:mpo_cap_mb_ext_coprod}
+              \end{align}
+              together with its left and right three-leg extensions
+              $(\widetilde\Delta_{L,K}\otimes\Id)(P)$ and
+              $(\Id\otimes\widetilde\Delta_{L,K})(P)$ in $\widetilde{\mathcal A}_M^{(3)}$
+              acting by conjugation with $L^{ab}_{wy},K^{ab}_{w'y'}$ and
+              $L^{bc}_{xz},K^{bc}_{xz'}$ on the first and second pairs of
+              operator legs respectively.
+        \item For each $(a,b,c,x,y)$, define the \emph{left and right tree
+                  compositions} $L_{\mathrm L}^{abc,xy}$ and
+              $L_{\mathrm R}^{abc,xy}$ (and candidate inverses
+              $K_{\mathrm L}^{abc,xy}$, $K_{\mathrm R}^{abc,xy}$) between
+              triple sequential indices $(z,w,i,j,k)$ and left- or right-tree
+              indices $(e,l',v,\eta,\chi')$ and $(e,l',f,\mu,\nu)$ by
+              \begin{align}
+                  (L_{\mathrm L}^{abc,xy})_{(z,w,i,j,k),(e,l',v,\eta,\chi')}
+                   & = \sum_n L^{ab}_{wy,(z,i,j),(v,n,\eta)}L^{vc}_{xy,(w,n,k),(e,l',\chi')}, &
+                  (L_{\mathrm R}^{abc,xy})_{(z,w,i,j,k),(e,l',f,\mu,\nu)}
+                   & = \sum_l L^{bc}_{xz,(w,j,k),(f,l,\mu)}L^{af}_{xy,(z,i,l),(e,l',\nu)},
+                  \label{eq:mpo_cap_mb_tree_compositions}
+              \end{align}
+              and let $\mathbf F^{abc,xy}=\bigoplus_e(\Id_{M_{e,x}^y}\otimes F^{abc}_e)$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[NIM-rep dimension law, coassociativity, automatic left counit, and regauging of the extended coproduct]
+    \label{lem:mpo_cap_multi_block_coprod_props}
+    \lean{MPSTensor.MPOSymmetry.card_multiBlockFusionAction_eq_seq_of_isInvertible,
+        MPSTensor.MPOSymmetry.multiBlockExtEmbed_one,
+        MPSTensor.MPOSymmetry.multiBlockExtEmbed_mul,
+        MPSTensor.MPOSymmetry.multiBlockExtEmbed_conjTranspose,
+        MPSTensor.MPOSymmetry.multiBlockFusDiag_one,
+        MPSTensor.MPOSymmetry.multiBlockFusDiag_mul,
+        MPSTensor.MPOSymmetry.multiBlockFusDiag_conjTranspose,
+        MPSTensor.MPOSymmetry.multiBlockSeqGauge_one,
+        MPSTensor.MPOSymmetry.multiBlockSeqGauge_mul,
+        MPSTensor.MPOSymmetry.multiBlockSeqGauge_conjTranspose,
+        MPSTensor.MPOSymmetry.multiBlockExtSeqGauge_one,
+        MPSTensor.MPOSymmetry.multiBlockExtSeqGauge_mul,
+        MPSTensor.MPOSymmetry.multiBlockExtL_mul_extK,
+        MPSTensor.MPOSymmetry.multiBlockExtK_mul_extL,
+        MPSTensor.MPOSymmetry.multiBlockExtL_conjTranspose,
+        MPSTensor.MPOSymmetry.multiBlockExtFusDiag_one,
+        MPSTensor.MPOSymmetry.multiBlockExtFusDiag_mul,
+        MPSTensor.MPOSymmetry.multiBlockExtFusDiag_conjTranspose,
+        MPSTensor.MPOSymmetry.multiBlockExtLeftEmbed_one,
+        MPSTensor.MPOSymmetry.multiBlockExtLeftEmbed_mul,
+        MPSTensor.MPOSymmetry.multiBlockExtLeftEmbed_conjTranspose,
+        MPSTensor.MPOSymmetry.multiBlockExtCoprod_apply,
+        MPSTensor.MPOSymmetry.multiBlockExtCoprod_one,
+        MPSTensor.MPOSymmetry.multiBlockExtCoprod_mul,
+        MPSTensor.MPOSymmetry.multiBlockExtCoprod_conjTranspose,
+        MPSTensor.MPOSymmetry.multiBlockCoupledPentagon_iff_leftCompose_mul_fBlock,
+        MPSTensor.MPOSymmetry.multiBlockLeftCompose_inv_mul,
+        MPSTensor.MPOSymmetry.multiBlockRightCompose_mul_inv,
+        MPSTensor.MPOSymmetry.multiBlockExtCoprod_coassoc,
+        MPSTensor.MPOSymmetry.multiBlockExtCoprod_counit_left,
+        MPSTensor.MPOSymmetry.regaugeMultiBlockLSymbols_eq_gauge_mul_diag,
+        MPSTensor.MPOSymmetry.multiBlockExtL_regauge,
+        MPSTensor.MPOSymmetry.multiBlockExtCoprod_embed,
+        MPSTensor.MPOSymmetry.multiBlockExtK_regauge}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coprod,def:mpo_cap_multi_block_coupled_pentagon,def:mposym_fusion_ring}
+    Let $L\in\mathcal L(N,M)$ and let $F$ be fusion $F$-symbols.
+    \begin{enumerate}
+        \item (\emph{NIM-rep relation and homomorphisms}) If $L$ is invertible,
+              then the action matrices $M_a=(M_{a,x}^y)$ satisfy the
+              nonnegative integer matrix representation law
+              \begin{align}
+                  \sum_{c} N^c_{ab}\,M_{c,x}^y
+                   & = \sum_{z} M_{a,z}^y\,M_{b,x}^z
+                  \label{eq:mpo_cap_mb_nim_law}
+              \end{align}
+              for all $a,b,x,y$. The maps $\iota$, $D_N$, $\widetilde D_N$,
+              and $Z\mapsto Z\otimes\mathbf 1$ are unital $*$-homomorphisms,
+              while the bilinear sequential pairing $S$ satisfies
+              $S(\mathbf 1,\mathbf 1)=\mathbf 1$,
+              $S(X_1 X_2,Y_1 Y_2)=S(X_1,Y_1)S(X_2,Y_2)$, and
+              $S(X,Y)^\dagger=S(X^\dagger,Y^\dagger)$ (and its extended
+              counterpart $\widetilde S$ satisfies
+              $\widetilde S(\mathbf 1,\mathbf 1)=\mathbf 1$ and
+              $\widetilde S(X_1 X_2,Y_1 Y_2)=\widetilde S(X_1,Y_1)\widetilde S(X_2,Y_2)$);
+              for $G\in\prod_{a,x,y}\GL_{M_{a,x}^y}(\C)$,
+              $(G\cdot L)^{ab}_{xy}=S(G,G)_{ab,xy}L^{ab}_{xy}D_N(G^{-1})_{ab,xy}$
+              and $\widetilde{(G\cdot L)}_{bc,x}=\widetilde S(G,G)_{bc,x}\widetilde L_{bc,x}\widetilde D_N(\iota(G^{-1}))_{bc,x}$,
+              with the dual formula for $\widetilde K$.
+        \item (\emph{Coassociativity of $\widetilde\Delta_{L,K}$}) The multi-block
+              coupled pentagon (\ref{eq:mpo_cap_mb_coupled_pentagon}) is
+              equivalent to $L_{\mathrm L}^{abc,xy}\mathbf F^{abc,xy}=L_{\mathrm R}^{abc,xy}$
+              for all $a,b,c,x,y$. When $L\in\mathcal P(F,M)$ with two-sided
+              inverse $K$, $\widetilde\Delta_{L,K}$ is a unital algebra
+              homomorphism (a $*$-homomorphism when $K=L^\dagger$), satisfies
+              $K_{\mathrm L}^{abc,xy}L_{\mathrm L}^{abc,xy}=\Id$ and
+              $L_{\mathrm R}^{abc,xy}K_{\mathrm R}^{abc,xy}=\Id$, restricts on
+              $\iota(\mathcal A_M)$ to block-diagonal conjugation
+              $\bigoplus_z L^{bc}_{xz}D_N(g)_{bc,xz}K^{bc}_{xz}$, and is
+              coassociative:
+              \begin{align}
+                  (\widetilde\Delta_{L,K}\otimes\Id)\bigl(\widetilde\Delta_{L,K}(Z)\bigr)
+                   & = (\Id\otimes\widetilde\Delta_{L,K})\bigl(\widetilde\Delta_{L,K}(Z)\bigr)
+                  \label{eq:mpo_cap_mb_coassoc}
+              \end{align}
+              for all $Z\in\widetilde{\mathcal A}_M$.
+        \item (\emph{Automatic left counit at the fusion unit}) Suppose $e$ is
+              a fusion unit ($N^c_{ea}=\delta_{ac}=N^c_{ae}$) with
+              $M_{e,x}^y=\delta_{x,y}$. For every $L\in\mathcal P(F,M)$ with
+              inverse $K$, there exist nonzero scalars $\lambda_z\in\C^\times$
+              ($z\in\Fin{s}$) such that for all $Z\in\widetilde{\mathcal A}_M$,
+              $c\in\Fin{r}$, $x,z,z'\in\Fin{s}$, $i_e\in\Fin{M_{e,z}^z}$,
+              $i_e'\in\Fin{M_{e,z'}^{z'}}$, $k\in\Fin{M_{c,x}^z}$,
+              $k'\in\Fin{M_{c,x}^{z'}}$,
+              \begin{align}
+                  \widetilde\Delta_{L,K}(Z)_{ec,x;(z,z,i_e,k),(z',z',i_e',k')}
+                   & = \lambda_z\lambda_{z'}^{-1}\,Z_{c,x;(z,k),(z',k')}.
+                  \label{eq:mpo_cap_mb_counit_left}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coprod,def:mpo_cap_multi_block_coupled_pentagon}
+    Invertibility of $L^{ab}_{xy}$ identifies the dimensions of its row and
+    column spaces, proving (\ref{eq:mpo_cap_mb_nim_law}). Entrywise comparison
+    yields the unital $*$-homomorphism and bilinear sequential-pairing
+    identities, the matrix regauging formulas, and
+    the equivalence between (\ref{eq:mpo_cap_mb_coupled_pentagon}) and
+    $L_{\mathrm L}^{abc,xy}\mathbf F^{abc,xy}=L_{\mathrm R}^{abc,xy}$.
+    Assembling the tree compositions block-diagonally over $y\in\Fin{s}$ as
+    $\widetilde L_{\mathrm L},\widetilde L_{\mathrm R},\widetilde K_{\mathrm L},\widetilde K_{\mathrm R},\widetilde{\mathbf F}$,
+    both sides of (\ref{eq:mpo_cap_mb_coassoc}) reduce to
+    $\widetilde L_{\mathrm L}\widetilde D_{\mathrm L}(Z)\widetilde K_{\mathrm L}$
+    and $\widetilde L_{\mathrm R}\widetilde D_{\mathrm R}(Z)\widetilde K_{\mathrm R}$;
+    since $\widetilde{\mathbf F}$ acts trivially on the action index $l'$ and
+    final block $y$,
+    $\widetilde D_{\mathrm L}(Z)\widetilde{\mathbf F}=\widetilde{\mathbf F}\widetilde D_{\mathrm R}(Z)$,
+    so $\widetilde L_{\mathrm L}\widetilde{\mathbf F}=\widetilde L_{\mathrm R}$
+    and $\widetilde K_{\mathrm L}\widetilde L_{\mathrm L}=\Id$,
+    $\widetilde L_{\mathrm R}\widetilde K_{\mathrm R}=\Id$ imply
+    (\ref{eq:mpo_cap_mb_coassoc}). For (\ref{eq:mpo_cap_mb_counit_left}),
+    invertibility of the $1\times 1$ block $L^{ee}_{zz}$ gives
+    $\lambda_z=L^{ee}_{zz,(z,0,0),(e,0,0)}\ne 0$. Evaluating
+    (\ref{eq:mpo_cap_mb_coupled_pentagon}) at $(e,e,c)$ with $M_{e,u}^v=\delta_{u,v}$
+    yields
+    \begin{align}
+        \bigl(\lambda_z (F^{eec}_c)_{00}\bigr)\,E_{c,x,z}
+         & = E_{c,x,z}^2,
+        \notag
+    \end{align}
+    where $E_{c,x,z}\in\GL_{M_{c,x}^z}(\C)$ is the matrix block of $L^{ec}_{xz}$
+    at intermediate block $z$. Multiplying by $E_{c,x,z}^{-1}$ yields
+    $E_{c,x,z}=\lambda_z(F^{eec}_c)_{00}\Id$ and
+    $E_{c,x,z'}^{-1}=\lambda_{z'}^{-1}(F^{eec}_c)_{00}^{-1}\Id$; the common
+    nonzero factor $(F^{eec}_c)_{00}$ cancels in
+    $\widetilde\Delta_{L,K}(Z)_{ec,x}$, giving (\ref{eq:mpo_cap_mb_counit_left}).
+\end{proof}
+
+\begin{definition}[Automatic NIM-rep eigenvector, weighted partial traces, unitarity, and multi-block Haar locus]
+    \label{def:mpo_cap_multi_block_haar_cointegral}
+    \lean{MPSTensor.MPOSymmetry.fusionGlobalDimSq,
+        MPSTensor.MPOSymmetry.multiBlockNimVec,
+        MPSTensor.MPOSymmetry.multiBlockWeight,
+        MPSTensor.MPOSymmetry.multiBlockPartialTraceRight,
+        MPSTensor.MPOSymmetry.multiBlockTriplePartialTraceRight,
+        MPSTensor.MPOSymmetry.multiBlockBlockTrace,
+        MPSTensor.MPOSymmetry.multiBlockPairBlockTrace,
+        MPSTensor.MPOSymmetry.multiBlockGlobalState,
+        MPSTensor.MPOSymmetry.multiBlockPairGlobalState,
+        MPSTensor.MPOSymmetry.multiBlockDiagScalar,
+        MPSTensor.MPOSymmetry.IsUnitaryMultiBlockLSymbol,
+        MPSTensor.MPOSymmetry.IsUnitarizableMultiBlockLSymbol,
+        MPSTensor.MPOSymmetry.HasMultiBlockHaarCointegral,
+        MPSTensor.MPOSymmetry.MultiBlockHaarCoupledPentagonLocus}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coprod,def:mposym_pf_dimension}
+    Let $d_c$ denote the Perron--Frobenius dimension of label $c\in\Fin{r}$ for
+    fusion multiplicities $N^c_{ab}$, and set $D_{\mathcal C}=\sum_{c} d_c^2$.
+    \begin{enumerate}
+        \item Define the \emph{canonical NIM-rep vector} $v\in\R^s$ and
+              \emph{partial-trace weights} $\omega(c,x,t)\in\R$ by
+              \begin{align}
+                  v_t
+                   & = \sum_{c\in\Fin{r}}\sum_{x\in\Fin{s}} d_c\,M_{c,x}^t, &
+                  \omega(c,x,t)
+                   & = \frac{d_c\,v_x}{D_{\mathcal C}\,v_t}.
+                  \label{eq:mpo_cap_mb_nim_weights}
+              \end{align}
+        \item Define the \emph{right partial traces}
+              $P_{\mathrm R}:\widetilde{\mathcal A}_M^{(2)}\to\widetilde{\mathcal A}_M$
+              and $P_{\mathrm R}^{(3)}:\widetilde{\mathcal A}_M^{(3)}\to\widetilde{\mathcal A}_M^{(2)}$,
+              the \emph{block-indexed traces} $\tau_z:\widetilde{\mathcal A}_M\to\C$
+              and $\tau_z^{(2)}:\widetilde{\mathcal A}_M^{(2)}\to\C$, and the
+              \emph{global states} $\Phi:\widetilde{\mathcal A}_M\to\C$ and
+              $\Phi^{(2)}:\widetilde{\mathcal A}_M^{(2)}\to\C$ by
+              \begin{align}
+                  P_{\mathrm R}(P)_{b,t;(z,j),(z',j')}
+                   & = \sum_{c,x}\omega(c,x,t)\sum_{k} P_{bc,x;(z,t,j,k),(z',t,j',k)},
+                  \label{eq:mpo_cap_mb_partial_trace}                                    \\
+                  P_{\mathrm R}^{(3)}(T)_{ab,x;(y,z,i,j),(y',z',i',j')}
+                   & = \sum_{c,w}\omega(c,w,x)\sum_{k}
+                  T_{abc,w;(y,z,x,i,j,k),(y',z',x,i',j',k)},
+                  \notag                                                                 \\
+                  \tau_z(Z)
+                   & = \sum_{f,x}\omega(f,x,z)\sum_{l} Z_{f,x;(z,l),(z,l)},            &
+                  \tau_z^{(2)}(P)
+                   & = \tau_z\bigl(P_{\mathrm R}(P)\bigr),
+                  \label{eq:mpo_cap_mb_block_trace}                                      \\
+                  \Phi(Z)
+                   & = \Bigl(\sum_w v_w^2\Bigr)^{-1}\sum_z v_z^2\,\tau_z(Z),           &
+                  \Phi^{(2)}(P)
+                   & = \Bigl(\sum_w v_w^2\Bigr)^{-1}\sum_z v_z^2\,\tau_z^{(2)}(P).
+                  \label{eq:mpo_cap_mb_global_state}
+              \end{align}
+              For $c:\Fin{s}\to\C$, write $\diag_{\mathrm{blk}}(c)\in\widetilde{\mathcal A}_M$
+              for the diagonal element acting as $c_z\Id$ on final block $z$.
+        \item A family $L\in\mathcal L(N,M)$ is \emph{unitary} if
+              $(L^{ab}_{xy})^\dagger L^{ab}_{xy}=\Id$ and
+              $L^{ab}_{xy}(L^{ab}_{xy})^\dagger=\Id$ for all $a,b,x,y$, and
+              \emph{unitarizable} if $L\sim_{\GL} L_0$ for some unitary
+              $L_0\in\mathcal L(N,M)$.
+        \item A family $L\in\mathcal L(N,M)$ \emph{carries a multi-block Haar
+                  cointegral} if $\tau_t(\mathbf 1)=1$ for every $t\in\Fin{s}$
+              and $L$ admits a two-sided inverse $K$ such that
+              \begin{align}
+                  P_{\mathrm R}\bigl(\widetilde\Delta_{L,K}(Z)\bigr)
+                   & = \diag_{\mathrm{blk}}\bigl(z\mapsto\tau_z(Z)\bigr)
+                  \label{eq:mpo_cap_mb_haar_cointegral}
+              \end{align}
+              for all $Z\in\widetilde{\mathcal A}_M$. The \emph{multi-block
+                  Haar coupled pentagon locus} is
+              $\mathcal P_{\mathrm{Haar}}(F,M)=\{L\in\mathcal P(F,M)\mid L\text{ carries a multi-block Haar cointegral}\}$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Automatic positive NIM-rep eigenvector, trace invariance, and faithful global state]
+    \label{lem:mpo_cap_multi_block_nim_trace}
+    \lean{MPSTensor.MPOSymmetry.multiBlockLSymbolInv_unique,
+        MPSTensor.MPOSymmetry.isInvertibleMultiBlockLSymbol_of_isUnitary,
+        MPSTensor.MPOSymmetry.HasMultiBlockHaarCointegral.partialTraceRight_coprod,
+        MPSTensor.MPOSymmetry.fusionGlobalDimSq_pos,
+        MPSTensor.MPOSymmetry.multiBlockNimVec_nonneg,
+        MPSTensor.MPOSymmetry.multiBlockWeight_nonneg,
+        MPSTensor.MPOSymmetry.multiBlockNimVec_pos,
+        MPSTensor.MPOSymmetry.multiBlockWeight_pos,
+        MPSTensor.MPOSymmetry.multiBlockNimVec_eigenvector,
+        MPSTensor.MPOSymmetry.sum_multiBlockWeight_mul_eq_one,
+        MPSTensor.MPOSymmetry.multiBlockBlockTrace_one,
+        MPSTensor.MPOSymmetry.multiBlockBlockTrace_partialTraceRight,
+        MPSTensor.MPOSymmetry.multiBlockGlobalState_partialTraceRight,
+        MPSTensor.MPOSymmetry.multiBlockPairBlockTrace_coprod,
+        MPSTensor.MPOSymmetry.multiBlockPairGlobalState_faithful,
+        MPSTensor.MPOSymmetry.multiBlockTriplePartialTraceRight_coprodLeft,
+        MPSTensor.MPOSymmetry.multiBlockPartialTraceRight_triplePartialTraceRight_coprodRight}
+    \leanok
+    \uses{def:mpo_cap_multi_block_haar_cointegral,def:mposym_fusion_ring}
+    Let $(N,e,\overline{\cdot})$ be a fusion ring with $M_{e,x}^y=\delta_{x,y}$
+    and suppose $\mathcal L(N,M)$ admits an invertible element $L$ with
+    two-sided inverse $K$.
+    \begin{enumerate}
+        \item (\emph{Uniqueness of inverse and positivity}) Two-sided inverses
+              in $\mathcal L(N,M)$ are unique, every unitary $L$ is invertible,
+              and $D_{\mathcal C}>0$, $v_t\ge 1>0$, $\omega(c,x,t)>0$ for all
+              $c,x,t$.
+        \item (\emph{Automatic eigenvector and normalization}) Without assuming
+              indecomposability of $M$ or $M_{\bar a}=M_a^T$, the canonical
+              vector $v$ satisfies
+              \begin{align}
+                  \sum_{x} M_{a,x}^t\,v_x
+                   & = d_a\,v_t, &
+                  \sum_{c,x}\omega(c,x,t)\,M_{c,x}^t
+                   & = 1
+                  \label{eq:mpo_cap_mb_eigenvector}
+              \end{align}
+              for every $a,t$, whence $\tau_t(\mathbf 1)=1$.
+        \item (\emph{Trace invariance, faithfulness, and partial-trace intertwining})
+              For every $Z\in\widetilde{\mathcal A}_M$ and
+              $P\in\widetilde{\mathcal A}_M^{(2)}$,
+              $\tau_z(P_{\mathrm R}(P))=\tau_z^{(2)}(P)$,
+              $\Phi(P_{\mathrm R}(P))=\Phi^{(2)}(P)$, and
+              \begin{align}
+                  \tau_z^{(2)}\bigl(\widetilde\Delta_{L,K}(Z)\bigr)
+                   & = \tau_z(Z),  &
+                  \Phi^{(2)}(P^\dagger P)=0
+                   & \implies P=0.
+                  \label{eq:mpo_cap_mb_trace_invariance}
+              \end{align}
+              In addition, the three-leg right partial trace satisfies
+              $P_{\mathrm R}^{(3)}((\widetilde\Delta_{L,K}\otimes\Id)(P))
+                  =\widetilde\Delta_{L,K}(P_{\mathrm R}(P))$ and
+              $P_{\mathrm R}(P_{\mathrm R}^{(3)}((\Id\otimes\widetilde\Delta_{L,K})(P)))
+                  =P_{\mathrm R}(P)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_multi_block_haar_cointegral,lem:mpo_cap_multi_block_coprod_props,thm:mposym_fusion_ring_regular,thm:mposym_pf_eigenvector}
+    Since $d_c>0$ for all $c$ (Lemma~\ref{thm:mposym_fusion_ring_regular}) and
+    $d_e=1$, the summand $(e,t)$ gives $v_t\ge d_e M_{e,t}^t=1>0$, so
+    $D_{\mathcal C}>0$ and $\omega(c,x,t)>0$. Applying the NIM-rep law
+    (\ref{eq:mpo_cap_mb_nim_law}), Frobenius reciprocity $N^f_{ac}=N^c_{\bar a f}$,
+    and $\sum_c d_c N^c_{\bar a f}=d_{\bar a}d_f=d_a d_f$
+    (Theorem~\ref{thm:mposym_pf_eigenvector}) yields
+    \begin{align}
+        \sum_x M_{a,x}^t v_x
+         & = \sum_{c,y} d_c \sum_x M_{a,x}^t M_{c,y}^x
+        = \sum_{c,f,y} d_c N^f_{ac} M_{f,y}^t
+        = \sum_{f,y} d_a d_f M_{f,y}^t
+        = d_a v_t,
+        \notag
+    \end{align}
+    and summing $d_c\sum_x M_{c,x}^t v_x=d_c^2 v_t$ over $c$ gives
+    $\sum_{c,x}\omega(c,x,t)M_{c,x}^t=1$, proving (\ref{eq:mpo_cap_mb_eigenvector}).
+    For (\ref{eq:mpo_cap_mb_trace_invariance}), the intermediate factor $v_t$
+    cancels pointwise,
+    \begin{align}
+        \omega(b,t,z)\,\omega(c,x,t)
+         & = \frac{d_b v_t}{D_{\mathcal C} v_z}\cdot\frac{d_c v_x}{D_{\mathcal C} v_t}
+        = \frac{d_b d_c v_x}{D_{\mathcal C}^2 v_z},
+        \notag
+    \end{align}
+    independently of $t$. Pulling this $t$-independent factor outside the
+    $(t,j,k)$-trace sum, trace cyclicity of $\widetilde\Delta_{L,K}(Z)_{bc,x}$
+    at fixed final block $z$ evaluates the inner sum to
+    $\sum_f N^f_{bc}\sum_l Z_{f,x;(z,l),(z,l)}$. Applying
+    $\sum_{b,c} d_b d_c N^f_{bc} = \sum_b d_b^2 d_f = D_{\mathcal C} d_f$
+    (from Frobenius reciprocity $N^f_{bc}=N^c_{\bar b f}$ and
+    $\sum_c N^c_{\bar b f} d_c = d_{\bar b} d_f = d_b d_f$) then collapses
+    \begin{align}
+        \tau_z^{(2)}(\widetilde\Delta_{L,K}(Z))
+         & = \sum_{b,c,x}\frac{d_b d_c v_x}{D_{\mathcal C}^2 v_z}
+        \sum_f N^f_{bc}\sum_l Z_{f,x;(z,l),(z,l)}
+        = \sum_{f,x}\frac{d_f v_x}{D_{\mathcal C} v_z}\sum_l Z_{f,x;(z,l),(z,l)}
+        = \tau_z(Z).
+        \notag
+    \end{align}
+    Faithfulness of $\Phi^{(2)}$ follows by expanding
+    $(P^\dagger P)_{bc,x;(z,t,j,k),(z,t,j,k)}=\sum_{z',t',j',k'}|P_{bc,x;(z',t',j',k'),(z,t,j,k)}|^2$
+    with strictly positive coefficients $v_z^2\omega(b,t,z)\omega(c,x,t)>0$.
+    The first three-leg intertwining identity commutes the $k$-trace past the
+    left-leg conjugation by $L^{ab},K^{ab}$, and the second applies trace
+    invariance (\ref{eq:mpo_cap_mb_trace_invariance}) to the $(b,c)$ fiber.
+\end{proof}
+
+\begin{theorem}[Multi-block Kadison--Schwarz Haar cointegral, gauge invariance, closedness, and unitary gauge upgrade]
+    \label{thm:mpo_cap_multi_block_haar_cointegral}
+    \lean{MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_of_isUnitary,
+        MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_regauge,
+        MPSTensor.MPOSymmetry.multiBlockHaarCoupledPentagon_regauge_invariant,
+        MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_of_isUnitarizable,
+        MPSTensor.MPOSymmetry.closure_multiBlockHaarCoupledPentagonLocus_inter_coupledPentagon,
+        MPSTensor.MPOSymmetry.exists_unitaryGauge_of_isUnitary_of_hasMultiBlockHaarCointegral,
+        MPSTensor.MPOSymmetry.unitaryMultiBlockLSymbolGaugeEquiv_iff_multiBlockLSymbolGaugeEquiv_of_isUnitary,
+        MPSTensor.MPOSymmetry.unitaryActionLMatrixGaugeEquiv_iff_actionLMatrixGaugeEquiv_of_isUnitary}
+    \leanok
+    \uses{def:mpo_cap_multi_block_haar_cointegral,def:mpo_action_l_matrix_gauge_equiv,def:mposym_fusion_ring}
+    Let $F$ be fusion $F$-symbols for $N^c_{ab}$ and let $M_{a,x}^y\in\N$.
+    \begin{enumerate}
+        \item (\emph{Unitary and unitarizable inclusion}) If $(N,e,\overline{\cdot})$
+              is a fusion ring and $M_{e,x}^y=\delta_{x,y}$, then every unitary
+              (and hence every unitarizable) solution $L\in\mathcal P(F,M)$
+              belongs to $\mathcal P_{\mathrm{Haar}}(F,M)$.
+        \item (\emph{Gauge invariance and relative closedness}) For arbitrary
+              $(N,M,F)$, $\mathcal P_{\mathrm{Haar}}(F,M)$ is $\GL$-invariant
+              under $L\mapsto G\cdot L$, and relatively closed inside the full
+              coupled pentagon locus:
+              \begin{align}
+                  \overline{\mathcal P_{\mathrm{Haar}}(F,M)}\cap\mathcal P(F,M)
+                   & = \mathcal P_{\mathrm{Haar}}(F,M).
+                  \label{eq:mpo_cap_mb_haar_closed}
+              \end{align}
+        \item (\emph{Automatic coboundary-rescaled unitary gauge upgrade})
+              Suppose $L_0,L_1\in\mathcal L(N,M)$ are both unitary and $L_0$
+              carries a multi-block Haar cointegral. Then $L_1\sim_{\GL} L_0$
+              if and only if $L_1\sim_{\mathrm U} L_0$; in particular,
+              general and unitary action $L$-matrix gauge equivalence coincide
+              for unitary realized families.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_multi_block_coprod_props,lem:mpo_cap_multi_block_nim_trace,lem:mpo_cap_multi_block_gauge_invariance}
+    For~(1), if $L\in\mathcal P(F,M)$ is unitary, then $K=L^\dagger$ makes
+    $\widetilde\Delta_L=\widetilde\Delta_{L,L^\dagger}$ a unital
+    $*$-homomorphism. Put $E(X)=P_{\mathrm R}(\widetilde\Delta_L(X))$ and
+    $Z=E(X)$. By coassociativity (\ref{eq:mpo_cap_mb_coassoc}) and the
+    three-leg intertwining identities of
+    Lemma~\ref{lem:mpo_cap_multi_block_nim_trace}(3),
+    $E(Z)=P_{\mathrm R}(\widetilde\Delta_L(P_{\mathrm R}(\widetilde\Delta_L(X))))
+        =P_{\mathrm R}(P_{\mathrm R}^{(3)}((\Id\otimes\widetilde\Delta_L)(\widetilde\Delta_L(X))))
+        =E(X)=Z$. Set $D=\widetilde\Delta_L(Z)-Z\otimes\mathbf 1\in\widetilde{\mathcal A}_M^{(2)}$.
+    Using $\Phi^{(2)}(\widetilde\Delta_L(Z^\dagger Z))=\Phi(Z^\dagger Z)$ and
+    $\Phi^{(2)}((Z^\dagger\otimes\mathbf 1)\widetilde\Delta_L(Z))=\Phi(Z^\dagger E(Z))=\Phi(Z^\dagger Z)$,
+    expanding $\Phi^{(2)}(D^\dagger D)$ gives
+    \begin{align}
+        \Phi^{(2)}(D^\dagger D)
+         & = \Phi(Z^\dagger Z)-\Phi(Z^\dagger Z)-\Phi(Z^\dagger Z)+\Phi(Z^\dagger Z) = 0.
+        \notag
+    \end{align}
+    Faithfulness of $\Phi^{(2)}$ (Lemma~\ref{lem:mpo_cap_multi_block_nim_trace}(3))
+    forces $\widetilde\Delta_L(Z)=Z\otimes\mathbf 1$. Evaluating at $(e,c)$ via
+    the automatic left counit (\ref{eq:mpo_cap_mb_counit_left}) yields
+    \begin{align}
+        \lambda_z\lambda_{z'}^{-1}\,Z_{c,x;(z,k),(z',k')}
+         & = \delta_{z,z'}\delta_{k,k'}\,Z_{e,z;(z,0),(z,0)},
+        \notag
+    \end{align}
+    so $Z=\diag_{\mathrm{blk}}(z\mapsto\alpha_z)$ with
+    $\alpha_z=Z_{e,z;(z,0),(z,0)}$. Applying $\tau_z$ and using
+    $\tau_z(\mathbf 1)=1$ and (\ref{eq:mpo_cap_mb_trace_invariance}) fixes
+    $\alpha_z=\tau_z(Z)=\tau_z(X)$, proving (\ref{eq:mpo_cap_mb_haar_cointegral}).
+
+    For~(2), regauging $L\mapsto G\cdot L$ conjugates
+    $\widetilde\Delta_{G\cdot L,G\cdot K}(X)$ to
+    $\widetilde S(G,G)\widetilde\Delta_{L,K}(\iota(G)^{-1}X\iota(G))\widetilde S(G,G)^{-1}$;
+    trace cyclicity on the right-leg block $G_{c,x,t}$ cancels $G_{c,x,t}$
+    against $G_{c,x,t}^{-1}$ inside $P_{\mathrm R}$, while
+    $\tau_z(\iota(G)^{-1}X\iota(G))=\tau_z(X)$, establishing
+    $\GL$-invariance (and hence unitarizable inclusion). Continuity of matrix
+    inversion on invertible matrices yields continuity of
+    $L\mapsto P_{\mathrm R}(\widetilde\Delta_{L,L^{-1}}(X))$ at every
+    $L\in\mathcal P(F,M)$, giving (\ref{eq:mpo_cap_mb_haar_closed}).
+
+    For~(3), write $L_1=G\cdot L_0$ and set $H_{a,x,y}=G_{a,x,y}^\dagger G_{a,x,y}$.
+    Expanding $(L_1^{ab}_{xy})^\dagger L_1^{ab}_{xy}=\Id$ via
+    Lemma~\ref{lem:mpo_cap_multi_block_coprod_props}(1) and conjugating by
+    $L_0^{ab}_{xy}D_N(G)_{ab,xy}^\dagger$ and $D_N(G)_{ab,xy}(L_0^{ab}_{xy})^\dagger$
+    gives $\widetilde S(H,H)=\widetilde\Delta_{L_0,L_0^\dagger}(\iota(H))$.
+    Applying $P_{\mathrm R}$ and (\ref{eq:mpo_cap_mb_haar_cointegral}) yields
+    \begin{align}
+        r_t\,H_{b,t,z}
+         & = r_z\,\Id_{M_{b,t}^z}, &
+        r_t
+         & = \tau_t(\iota(H))
+        = \sum_{f,x}\omega(f,x,t)\sum_{l,l'}|(G_{f,x,t})_{l',l}|^2 > 0,
+        \label{eq:mpo_cap_mb_coboundary_rescale}
+    \end{align}
+    where $r_t>0$ because $\tau_t(\mathbf 1)=1$ forces some weight
+    $\omega(f,x,t)M_{f,x}^t>0$ with invertible $G_{f,x,t}\ne 0$. Setting
+    $\rho_t=\sqrt{r_t}>0$ and $U_{a,x,y}=(\rho_x/\rho_y)G_{a,x,y}$ makes
+    $U_{a,x,y}^\dagger U_{a,x,y}=(r_x/r_y)H_{a,x,y}=\Id$ by
+    (\ref{eq:mpo_cap_mb_coboundary_rescale}), while the scalar prefactors
+    $(\rho_z/\rho_y)(\rho_x/\rho_z)(\rho_y/\rho_x)=1$ telescope identically
+    in (\ref{eq:mpo_cap_mb_regauge}), so $U\cdot L_0=G\cdot L_0=L_1$.
+\end{proof}
+
+\begin{lemma}[Multi-block coupled-pentagon linearization and four-line contracting homotopy]
+    \label{lem:mpo_cap_multi_block_linearization}
+    \lean{MPSTensor.MPOSymmetry.MultiBlockPentagonSpace,
+        MPSTensor.MPOSymmetry.multiBlockExpGL,
+        MPSTensor.MPOSymmetry.multiBlockOrbitMap,
+        MPSTensor.MPOSymmetry.multiBlockCoupledPentagonResidual,
+        MPSTensor.MPOSymmetry.multiBlockOrbitDeriv,
+        MPSTensor.MPOSymmetry.multiBlockCoupledPentagonDeriv,
+        MPSTensor.MPOSymmetry.multiBlockOrbitMap_zero,
+        MPSTensor.MPOSymmetry.multiBlockCoupledPentagonResidual_eq_zero_iff,
+        MPSTensor.MPOSymmetry.hasStrictFDerivAt_multiBlockOrbitMap,
+        MPSTensor.MPOSymmetry.hasStrictFDerivAt_multiBlockCoupledPentagonResidual,
+        MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv}
+    \leanok
+    \uses{def:mpo_cap_multi_block_haar_cointegral,def:mpo_cap_multi_block_coprod}
+    Fix fusion $F$-symbols $F$ and $L\in\mathcal L(N,M)$. Define the
+    exponential gauge orbit map $\Phi_L:\mathcal A_M\to\mathcal L(N,M)$ by
+    $\Phi_L(X)=\exp(X)\cdot L$ and the quadratic coupled-pentagon residual map
+    $P:\mathcal L(N,M)\to\prod_{a,b,c,x,y}M_{\mathrm{seq},\mathrm R}(a,b,c,x,y)$
+    by $P(L')^{abc,xy}=(L')_{\mathrm L}^{abc,xy}\mathbf F^{abc,xy}-(L')_{\mathrm R}^{abc,xy}$.
+    \begin{enumerate}
+        \item $\Phi_L(0)=L$, and $P(L')=0$ if and only if $L'$ solves
+              (\ref{eq:mpo_cap_mb_coupled_pentagon}).
+        \item $\Phi_L$ is strictly Fr\'echet differentiable at $0$ with
+              derivative
+              $(d\Phi_L(g))^{ab}_{xy}=(S(g,\mathbf 1)+S(\mathbf 1,g))_{ab,xy}L^{ab}_{xy}
+                  -L^{ab}_{xy}D_N(g)_{ab,xy}$, and $P$ is strictly Fr\'echet
+              differentiable at every $L$ with derivative $dP_L$ given by the
+              Leibniz expansion of
+              $L_{\mathrm L}\mathbf F-L_{\mathrm R}$.
+        \item (\emph{Multi-block contracting homotopy}) For every
+              $L\in\mathcal P_{\mathrm{Haar}}(F,M)$,
+              \begin{align}
+                  \ker(dP_L)
+                   & = \operatorname{im}(d\Phi_L).
+                  \label{eq:mpo_cap_mb_ker_eq_range}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_multi_block_coprod_props,lem:mpo_cap_multi_block_nim_trace,lem:mpo_cap_multi_block_gauge_invariance}
+    Strict differentiability of $\Phi_L$ at $0$ follows from strict
+    differentiability of $\exp$ and $X\mapsto\exp(-X)$ on each block
+    $M_{M_{a,x}^y}(\C)$ together with Lemma~\ref{lem:mpo_cap_multi_block_coprod_props}(1);
+    strict differentiability of $P$ follows from bilinearity of its finite
+    coordinate sums. Since $P(\Phi_L(X))=0$ identically by
+    Lemma~\ref{lem:mpo_cap_multi_block_gauge_invariance}(2), the chain rule at
+    $X=0$ yields $\operatorname{im}(d\Phi_L)\subseteq\ker(dP_L)$.
+
+    Conversely, let $\delta L\in\ker(dP_L)$ and let $K$ be the two-sided inverse
+    of $L\in\mathcal P_{\mathrm{Haar}}(F,M)$. Define
+    $\Psi\in\widetilde{\mathcal A}_M^{(2)}$ block-diagonally in the final block
+    $y$ by $\Psi_{ab,x;(y,p),(y',q)}=\delta_{y,y'}((\delta L)^{ab}_{xy}K^{ab}_{xy})_{p,q}$.
+    Right-multiplying $dP_L(\delta L)=0$ by $K_{\mathrm R}^{abc,xy}$ and using
+    $L_{\mathrm L}^{abc,xy}\mathbf F^{abc,xy}=L_{\mathrm R}^{abc,xy}$ yields
+    the extended $2$-cocycle identity in $\widetilde{\mathcal A}_M^{(3)}$:
+    \begin{align}
+        \Psi\otimes\mathbf 1+(\widetilde\Delta_{L,K}\otimes\Id)(\Psi)
+         & = \mathbf 1\otimes\Psi+(\Id\otimes\widetilde\Delta_{L,K})(\Psi).
+        \label{eq:mpo_cap_mb_infinitesimal_cocycle}
+    \end{align}
+    Set $g_{\mathrm{ext}}=P_{\mathrm R}(\Psi)\in\widetilde{\mathcal A}_M$;
+    because $\Psi$ is diagonal in $y$, $g_{\mathrm{ext}}=\iota(g)$ for
+    $g\in\mathcal A_M$. Applying $P_{\mathrm R}^{(3)}$ to
+    (\ref{eq:mpo_cap_mb_infinitesimal_cocycle}) evaluates the four terms via
+    $\tau_x(\mathbf 1)=1$, Lemma~\ref{lem:mpo_cap_multi_block_nim_trace}(3),
+    and the Haar cointegral (\ref{eq:mpo_cap_mb_haar_cointegral}) applied to
+    the $(a,f)$ slice of $\Psi$, yielding
+    \begin{align}
+        \Psi+\widetilde\Delta_{L,K}(\iota(g))
+         & = \widetilde S(\mathbf 1,g)+\widetilde S(g,\mathbf 1).
+        \notag
+    \end{align}
+    Evaluating on final block $y$ and right-multiplying by $L^{ab}_{xy}$ gives
+    $(\delta L)^{ab}_{xy}=\Psi_{ab,xy}L^{ab}_{xy}=(S(g,\mathbf 1)+S(\mathbf 1,g))_{ab,xy}L^{ab}_{xy}
+        -L^{ab}_{xy}D_N(g)_{ab,xy}=(d\Phi_L(g))^{ab}_{xy}$, proving
+    (\ref{eq:mpo_cap_mb_ker_eq_range}).
+\end{proof}
+
+\begin{theorem}[Multi-block local Ocneanu rigidity, orbit clopenness, and path gauge invariance]
+    \label{thm:mpo_cap_multi_block_local_ocneanu_rigidity}
+    \lean{MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_mem_haarCoupledPentagon,
+        MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_haarCoupledPentagonLocus,
+        MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_haar,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path,
+        MPSTensor.MPOSymmetry.unitaryMultiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path_of_isUnitary,
+        MPSTensor.MPOSymmetry.unitaryMultiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path_of_isUnitary,
+        MPSTensor.MPOSymmetry.unitaryActionLMatrixGaugeEquiv_endpoints_of_continuous_path_of_isUnitary}
+    \leanok
+    \uses{def:mpo_cap_multi_block_haar_cointegral,def:mpo_cap_multi_block_coupled_pentagon,def:mpo_action_l_matrix_gauge_equiv}
+    Let $N^c_{ab}$ be arbitrary fusion multiplicities, $F$ arbitrary fusion
+    $F$-symbols, and $M_{a,x}^y\in\N$ arbitrary multi-block action
+    multiplicities.
+    \begin{enumerate}
+        \item (\emph{Local orbit openness in $\mathcal P(F,M)$}) Every
+              $L\in\mathcal P_{\mathrm{Haar}}(F,M)$ admits an open
+              neighbourhood $U\subseteq\mathcal L(N,M)$ such that
+              \begin{align}
+                  U\cap\mathcal P(F,M)
+                   & \subseteq \GL\cdot L.
+                  \label{eq:mpo_cap_mb_local_rigidity}
+              \end{align}
+              In particular, $\mathcal P_{\mathrm{Haar}}(F,M)$ is locally
+              rigid (Definition~\ref{def:mpo_cap_multi_block_coupled_pentagon}(4)).
+        \item (\emph{Orbit clopenness in $\mathcal P(F,M)$}) For every
+              $L_0\in\mathcal P_{\mathrm{Haar}}(F,M)$, its $\GL$-orbit is
+              relatively closed inside the full coupled pentagon locus:
+              \begin{align}
+                  \overline{\GL\cdot L_0}\cap\mathcal P(F,M)
+                   & = \GL\cdot L_0.
+                  \label{eq:mpo_cap_mb_orbit_closed}
+              \end{align}
+        \item (\emph{Regauged-subsequence and continuous path invariance}) Let
+              $\gamma:[0,1]\to\mathcal P(F,M)$ satisfy
+              $\gamma(0)\in\mathcal P_{\mathrm{Haar}}(F,M)$ and suppose every
+              convergent sequence $x_n\to t_0$ in $[0,1]$ admits a strictly
+              increasing subsequence $\rho$ and gauges $G_n$ with
+              $G_n\cdot\gamma(x_{\rho(n)})\to\gamma(t_0)$ (in particular, if
+              $\gamma$ is continuous). Then $\gamma(1)\sim_{\GL}\gamma(0)$. If
+              in addition $\gamma(0)$ and $\gamma(1)$ are unitary, then
+              $\gamma(1)\sim_{\mathrm U}\gamma(0)$; consequently, any
+              continuous path in $\mathcal P(F,M)$ connecting two unitary
+              realized action $L$-matrix families whose initial point carries a
+              multi-block Haar cointegral implies unitary action $L$-matrix
+              gauge equivalence between the endpoints~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_multi_block_linearization,thm:mpo_cap_multi_block_haar_cointegral,lem:mpo_cap_multi_block_gauge_invariance}
+    For~(1), choose complements $A_0$ of $\ker(d\Phi_L)$ in $\mathcal A_M$, $W$
+    of $\ker(dP_L)=\operatorname{im}(d\Phi_L)$ in $\mathcal L(N,M)$, and a
+    projection $\pi$ onto $\operatorname{im}(dP_L)$. Set
+    $\Theta(a,w)=\Phi_L(a)+w$ and $R(a,w)=(a,\pi(P(\Theta(a,w))))$. By
+    Lemma~\ref{lem:mpo_cap_multi_block_linearization}, $d\Theta_{(0,0)}$ and
+    $dR_{(0,0)}$ are linear isomorphisms, so the strict inverse function
+    theorem yields an open box $V_A\times V_W\ni(0,0)$ on which $\Theta$ is an
+    open embedding and $R$ is injective. Setting $U=\Theta(V_A\times V_W)$, any
+    $L'=\Theta(a,w)\in U$ with $P(L')=0$ satisfies
+    \begin{align}
+        R(a,w)
+         & = \bigl(a,\pi(P(L'))\bigr) = (a,0) = R(a,0),
+        \notag
+    \end{align}
+    forcing $w=0$ and $L'=\exp(a)\cdot L$, proving (\ref{eq:mpo_cap_mb_local_rigidity}).
+
+    For~(2), any $L\in\overline{\GL\cdot L_0}\cap\mathcal P(F,M)$ lies in
+    $\mathcal P_{\mathrm{Haar}}(F,M)$ by relative closedness
+    (\ref{eq:mpo_cap_mb_haar_closed}) and $\GL$-invariance of
+    $\mathcal P_{\mathrm{Haar}}(F,M)$
+    (Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral}(2)); applying~(1) at
+    $L$ gives an open neighbourhood $U\ni L$ meeting $\GL\cdot L_0$ inside
+    $\GL\cdot L$, so $L\in\GL\cdot L_0$.
+
+    For~(3), consider $C=\{t\in[0,1]\mid \gamma(t)\sim_{\GL}\gamma(0)\}$. For
+    $t_0\in C$, $\gamma(t_0)\in\mathcal P_{\mathrm{Haar}}(F,M)$ by
+    $\GL$-invariance, so~(1) provides an open neighbourhood $U\ni\gamma(t_0)$
+    with $U\cap\mathcal P(F,M)\subseteq\GL\cdot\gamma(t_0)$; if $C$ were not a
+    neighbourhood of $t_0$, a sequence $x_n\to t_0$ outside $C$ would yield a
+    regauged subsequence $G_n\cdot\gamma(x_{\rho(n)})\in U\cap\mathcal P(F,M)$,
+    forcing $x_{\rho(n)}\in C$, a contradiction. Thus $C$ is open. Sequential
+    closedness follows directly from (\ref{eq:mpo_cap_mb_orbit_closed}): if
+    $x_n\in C$ converges to $t_0$, then $G_n\cdot\gamma(x_{\rho(n)})\in\GL\cdot\gamma(0)$
+    converges to $\gamma(t_0)\in\mathcal P(F,M)$, placing $t_0\in C$. Since
+    $[0,1]$ is connected and $0\in C$, $C=[0,1]$, giving
+    $\gamma(1)\sim_{\GL}\gamma(0)$. The unitary endpoint conclusions follow
+    immediately from Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral}(3)
+    and Lemma~\ref{lem:mpo_cap_multi_block_gauge_invariance}(1).
+\end{proof}
