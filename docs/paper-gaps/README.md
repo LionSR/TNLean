@@ -1118,7 +1118,13 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   (`FusionWeightedWeakHopfRealization.lean`), and instantiates the general
   constructor on the concrete `Rep(S₃)` regular module while proving
   impossibility of unweighted `JointMixedFusionData` on the same representation
-  (`JointMixedWeakHopfRepS3.lean`). Non-scalar endpoint physical Gram matrices
+  (`JointMixedWeakHopfRepS3.lean`), constructs the physically rescaled weighted
+  joint mixed path with verbatim endpoint parent equality and a uniform `[0, 1]`
+  periodic spectral gap (`JointWeightedMixedPathGap.lean`), and recovers the
+  ambient-completed weighted weak-Hopf parent interaction with total and
+  per-label periodic commutation, exact ground space, uniform `[0, 1]` gap, and
+  end-to-end `Rep(S₃)` regular-module instantiation
+  (`JointWeightedWeakHopfParent.lean`). Non-scalar endpoint physical Gram matrices
   remain genuinely obstructed for the literal mixed MPO.
 
 - `glm23_reps3_z3_table.tex` records that the printed action of `ψ` in the
