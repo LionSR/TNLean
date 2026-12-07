@@ -69,8 +69,19 @@ Gram-square-root whitening and the multi-block Haar cointegral unitary gauge
 upgrade, and Definition~\ref{def:mpo_joint_rep_s3_regular_data} with
 Theorem~\ref{thm:mpo_joint_rep_s3_regular_bns} instantiate this general
 derivation on the regular module of $\mathrm{Rep}(S_3)$ while proving that no
-unweighted realization exists on the same fusion base. This removes the
-simultaneous one-site spanning and hand-supplied weighted-reciprocity
+unweighted realization exists on the same fusion base.
+Lemmas~\ref{lem:mpo_fusion_gram_whitening},
+\ref{lem:mpo_automatic_periodic_adjoint_and_noniso_l},
+and~\ref{lem:mpo_virtual_bond_gauge_transport} together with
+Theorem~\ref{thm:mpo_weighted_bns_nonisometric_and_virtual_gauge} eliminate
+isometric fusion maps, row-unitarity redundancy, explicit periodic-adjoint
+premises, and raw operator unitarity (via virtual-bond unitary gauge
+transport), while Definition~\ref{def:mpo_endpoint_obstruction_witnesses} and
+Theorem~\ref{thm:mpo_endpoint_nonunitary_and_adjoint_obstructions} establish
+sharp non-unitarity and non-adjoint-closure obstructions alongside a positive
+bond-dimension-one multiplicative-closure theorem without fusion-ring
+hypotheses. This removes the simultaneous one-site spanning, hand-supplied
+weighted-reciprocity, isometric-fusion, and virtual-gauge non-unitarity
 restrictions recorded in~\cite{gap:glm23_mixed_weak_hopf_realization} and
 delineates the multi-block weak-Hopf boundary recorded
 in~\cite{gap:glm23_block_injective_mixed_path}, following the finite-length
@@ -1705,7 +1716,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.isNormal,
         MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.alphabet_pos,
         MPSTensor.MPOSymmetry.blockActionGramMatrix}
-    \uses{def:blockwise_product_word_span,def:normal_tensor}
+    \uses{def:blockwise_product_word_span,def:normal}
     Let $\{A_x\}_{x=0}^{s-1}$ be a multi-block matrix product state tensor
     family on a finite physical alphabet of size $d$ with block bond dimensions
     $D_x$, and let $\gamma:\Fin{s}\to\R$.
@@ -2185,4 +2196,543 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     $(a,x,y)=(1,0,1)$ with $M_{1,1,0}=1$, $d_0=1$, and $d_1=2$ yields
     $1\cdot 1\cdot 1 = M_{\bar 1,0,1}\cdot 2\cdot 2$, which has no integer
     solution.
+\end{proof}
+
+\begin{lemma}[Row-column unitarity equivalence, fusion Gram positivity, and fusion Gram whitening]
+    \label{lem:mpo_fusion_gram_whitening}
+    \leanok
+    \discussion{11260}
+    \lean{MPSTensor.MPOSymmetry.rowUnitary_iff_colUnitary,
+        MPSTensor.MPOSymmetry.conjTranspose_mul_commute_of_doubleSum,
+        MPSTensor.MPOSymmetry.fusion_complete_of_colUnitary,
+        MPSTensor.MPOSymmetry.fusionGramMatrix,
+        MPSTensor.MPOSymmetry.fusionGram_and_inversion_of_unitary,
+        MPSTensor.MPOSymmetry.fusionMultGaugeAnalysis,
+        MPSTensor.MPOSymmetry.fusionMultGaugeSynthesis,
+        MPSTensor.MPOSymmetry.IsBiorthogonalDecomposition.fusionMultGauge,
+        MPSTensor.MPOSymmetry.actionLMatrix_fusionRegauge,
+        MPSTensor.MPOSymmetry.fusionWhiteningGauge,
+        MPSTensor.MPOSymmetry.orthonormalizeFusionVF,
+        MPSTensor.MPOSymmetry.orthonormalizeFusionWF,
+        MPSTensor.MPOSymmetry.orthonormalizeFusion}
+    \uses{def:normal,def:blocks_not_gauge_phase_equiv,def:glm_boundary_decomposition,def:glm_boundary_action_l_matrix}
+    Let $\{O_a\}_{a=0}^{r-1}$ be operator tensors of physical dimension $d$ and
+    bond dimensions $\chi_a$.
+    \begin{enumerate}
+        \item For any single operator tensor $O$ of physical dimension $d$ and
+              bond dimension $\chi$, row unitarity
+              ($\sum_k O^{i,k}(O^{j,k})^\dagger=\delta_{i,j}\Id_\chi$) is
+              equivalent to column unitarity
+              ($\sum_k (O^{k,i})^\dagger O^{k,j}=\delta_{i,j}\Id_\chi$). For
+              any finite matrix families $\{M_p\}$ and $\{B_p\}$ satisfying
+              $\sum_p M_p^\dagger M_p=c\Id$, $\sum_p B_p^\dagger B_p=c\Id$, and
+              $\sum_p B_p B_p^\dagger=c\Id$, every intertwiner $S$ with
+              $S B_p=M_p S$ for all $p$ satisfies
+              $(S^\dagger S)B_p=B_p(S^\dagger S)$ for all $p$.
+        \item If $d>0$, every $O_a$ is column-unitary, and $(V^F,W^F)$ are
+              exact biorthogonal fusion decompositions
+              $O_a O_b=\sum_{c,\mu} W^F_{ab;c,\mu} O_c V^F_{ab;c,\mu}$ (without
+              assuming isometry $V^F=(W^F)^\dagger$), then fusion completeness
+              holds:
+              \begin{align}
+                  \sum_{c=0}^{r-1}\sum_{\mu=0}^{N_{a,b}^c-1}
+                  W^F_{ab;c,\mu} V^F_{ab;c,\mu} & =\Id_{\chi_a\chi_b}.
+                  \label{eq:mpo_noniso_fusion_complete}
+              \end{align}
+        \item Define the \emph{fusion multiplicity Gram matrix}
+              $H^F_{a,b,c}\in M_{N_{a,b}^c}(\C)$ by
+              \begin{align}
+                  (H^F_{a,b,c})_{\mu,\nu}
+                   & =\frac{1}{\chi_c}\tr\!\bigl(
+                  (W^F_{ab;c,\mu})^\dagger W^F_{ab;c,\nu}\bigr).
+                  \label{eq:mpo_fusion_gram_matrix}
+              \end{align}
+              Under the hypotheses of~(2), if in addition $\chi_a>0$, every
+              $O_a$ is normal, and $\{O_a\}$ is pairwise gauge-phase separated,
+              then $H^F_{a,b,c}$ is positive definite,
+              $(W^F_{ab;c,\mu_1})^\dagger W^F_{ab;c,\mu_2}
+                  =(H^F_{a,b,c})_{\mu_1,\mu_2}\Id_{\chi_c}$, cross-block products
+              $(W^F_{ab;c_1,\mu_1})^\dagger W^F_{ab;c_2,\mu_2}$ vanish for
+              $c_1\neq c_2$,
+              $V^F_{ab;c,\mu}=\sum_\nu((H^F_{a,b,c})^{-1})_{\mu,\nu}
+                  (W^F_{ab;c,\nu})^\dagger$, and
+              (\ref{eq:mpo_noniso_fusion_complete}) holds.
+        \item Regauging $(V^F,W^F)$ by any invertible fusion multiplicity gauge
+              $F_{a,b,c}\in\GL_{N_{a,b}^c}(\C)$ via
+              $V^{F\prime}_{ab;c,\mu}=\sum_\nu (F_{a,b,c})_{\mu,\nu} V^F_{ab;c,\nu}$
+              and
+              $W^{F\prime}_{ab;c,\mu}=\sum_\nu (F_{a,b,c}^{-1})_{\nu,\mu} W^F_{ab;c,\nu}$
+              preserves exact biorthogonal fusion decompositions and transforms
+              every action $L$-matrix by right multiplication by $F_{a,b,c}^{-1}$
+              on the fusion multiplicity index. Under the hypotheses of~(3),
+              taking the positive-definite whitening gauge
+              $F_{a,b,c}=(H^F_{a,b,c})^{1/2}$ produces isometric fusion maps
+              $V^{F\prime}_{ab;c,\mu}=(W^{F\prime}_{ab;c,\mu})^\dagger$ that
+              preserve exact biorthogonal fusion decompositions.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:normal_tensor_gram_rigidity,thm:glm_boundary_multiplicity_gauge,thm:mpdo_complete_zipper_of_compression_blocked}
+    For~(1), assembling the block matrix $\mathcal O_{(i,\alpha),(j,\beta)}=(O^{i,j})_{\alpha,\beta}$
+    turns row and column unitarity into $\mathcal O\mathcal O^\dagger=\Id$ and
+    $\mathcal O^\dagger\mathcal O=\Id$, which are equivalent on finite-dimensional
+    square matrices. For the commutator identity, expanding
+    $\sum_p\tr([S^\dagger S,B_p]^\dagger[S^\dagger S,B_p])$ evaluates all four
+    trace terms to $c\tr((S^\dagger S)^2)$, so every commutator $[S^\dagger S,B_p]$
+    vanishes.
+
+    For~(2), set $Q=\Id-\sum_{c,\mu}W^F_{ab;c,\mu}V^F_{ab;c,\mu}$. Biorthogonality
+    and exact reconstruction give $(O_a O_b)^{k,i_0}Q=0$ for every $k\in\Fin{d}$
+    and a fixed $i_0\in\Fin{d}$; multiplying on the left by
+    $((O_a O_b)^{k,i_0})^\dagger$ and summing over $k$ yields $Q=0$ by column
+    unitarity of $O_a O_b$.
+
+    For~(3), applying~(1) to $M_{i,j}=(O_a O_b)^{i,j}$, the full direct sum
+    $B_{i,j}=\bigoplus_{c,\mu} O_c^{i,j}$, and the full block intertwiner
+    $S=[W^F_{ab;c,\mu}]_{c,\mu}$ gives $(S^\dagger S)B_{i,j}=B_{i,j}(S^\dagger S)$
+    for all $i,j$; reading off the $((c_1,\mu_1),(c_2,\mu_2))$ block shows that
+    $X=(W^F_{ab;c_1,\mu_1})^\dagger W^F_{ab;c_2,\mu_2}$ intertwines
+    $X O_{c_2}^{i,j}=O_{c_1}^{i,j}X$. Normality and pairwise gauge-phase
+    separation (via Lemmas~\ref{thm:normal_tensor_gram_rigidity},
+    \ref{thm:glm_boundary_multiplicity_gauge}, and
+    \ref{thm:mpdo_complete_zipper_of_compression_blocked}) force $X=0$ when
+    $c_1\neq c_2$ and $X=(H^F_{a,b,c})_{\mu_1,\mu_2}\Id_{\chi_c}$ when
+    $c_1=c_2=c$ (evaluating the scalar via the normalized trace). Linear
+    independence of $\{W^F_{ab;c,\mu}\}_\mu$ (witnessed by $V^F_{ab;c,\nu}$)
+    yields positive definiteness of $H^F_{a,b,c}$, and multiplying
+    (\ref{eq:mpo_noniso_fusion_complete}) on the left by
+    $(W^F_{ab;c,\mu})^\dagger$ yields
+    $(W^F_{ab;c,\mu})^\dagger=\sum_\nu (H^F_{a,b,c})_{\mu,\nu}V^F_{ab;c,\nu}$,
+    giving the explicit inverse formula for $V^F$.
+
+    For~(4), biorthogonality and reconstruction under $F_{a,b,c}$ follow from
+    $F_{a,b,c}F_{a,b,c}^{-1}=\Id$ and $F_{a,b,c}^{-1}F_{a,b,c}=\Id$, while
+    linearity of $L(W^F,V^A,W^A)$ in $W^F$ gives the right-multiplication rule.
+    For $F_{a,b,c}=(H^F_{a,b,c})^{1/2}$ (with Hermitian positive-definite inverse
+    $F_{a,b,c}^{-1}=(H^F_{a,b,c})^{-1/2}$), substituting the inversion formula
+    from~(3) gives
+    $V^{F\prime}_{ab;c,\mu}=\sum_\nu((H^F_{a,b,c})^{-1/2})_{\mu,\nu}
+        (W^F_{ab;c,\nu})^\dagger=(W^{F\prime}_{ab;c,\mu})^\dagger$.
+\end{proof}
+
+\begin{lemma}[Automatic periodic adjoint duality, non-isometric $L$-matrix unitarity, and fusion-Gram extraction]
+    \label{lem:mpo_automatic_periodic_adjoint_and_noniso_l}
+    \leanok
+    \discussion{11260}
+    \lean{MPSTensor.MPOSymmetry.exists_unitaryBondGauge_of_fusionRing_unitary,
+        MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_nonisometric,
+        MPSTensor.MPOSymmetry.fusionGramMatrix_eq_actionLMatrix_gram,
+        MPSTensor.MPOSymmetry.supportWhitening_smul_sq}
+    \uses{def:normal,def:glm_periodic_adjoint_family,def:mpo_block_scalar_physical_gram,lem:mpo_fusion_gram_whitening,thm:mpo_action_gram_complete_block_scalar,thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv}
+    \begin{enumerate}
+        \item Let $\{O_a\}_{a=0}^{r-1}$ be normal column-unitary operator
+              tensors with a unit block $e_0\in\Fin{r}$ ($\chi_{e_0}=1$,
+              $O_{e_0}^{i,j}=\delta_{i,j}\Id_1$), an involution
+              $a\mapsto\bar a$, exact biorthogonal fusion decompositions
+              $(V^F,W^F)$, and a unit fusion channel
+              $k_e(a)\in\Fin{N_{a,\bar a}^{e_0}}$ for every $a\in\Fin{r}$. Then
+              for every $a\in\Fin{r}$ there exists a unitary bond gauge $U_a$
+              with $O_a^{\dagger_{\mathrm{phys}}}=U_a O_{\bar a} U_a^\dagger$,
+              and $\{O_a\}$ is automatically a periodic adjoint family for
+              $a\mapsto\bar a$.
+        \item Let $d>0$, $\chi_a>0$, $D_x>0$, let $\{O_a\}$ be normal pairwise
+              gauge-phase-separated column-unitary operator tensors, let
+              $\{A_x\}$ have block-scalar physical Gram scale $\gamma$, and let
+              $(V^F,W^F)$ and $(V^A,W^A)$ be arbitrary (not necessarily
+              isometric) exact biorthogonal fusion and action decompositions
+              satisfying the unit-block action conventions at $e_0$. Then
+              whitening $(V^F,W^F)$ via
+              Lemma~\ref{lem:mpo_fusion_gram_whitening}(4) and $(V^A,W^A)$ via
+              Theorem~\ref{thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv}(1)
+              produces isometric fusion maps, isometric action maps, and
+              two-sided unitary multi-block action $L$-matrices.
+        \item Under the same hypotheses as~(2) (without requiring the
+              unit-block action conventions) with isometric action maps
+              $V^A=(W^A)^\dagger$ and arbitrary (non-isometric) exact
+              biorthogonal fusion maps $(V^F,W^F)$, the fusion multiplicity
+              Gram matrix~(\ref{eq:mpo_fusion_gram_matrix}) is recovered
+              directly from the action $L$-matrix Gram product:
+              \begin{align}
+                  (H^F_{a,b,c})_{\mu_1,\mu_2}
+                   & =\bigl((L^{a,b}_{x,y})^\dagger L^{a,b}_{x,y}\bigr)_{(c,k,\mu_1),(c,k,\mu_2)}
+                  \label{eq:mpo_fusion_gram_from_l_gram}
+              \end{align}
+              for all $a,b,c,x,y$, $k\in\Fin{M_{c,x,y}}$, and
+              $\mu_1,\mu_2\in\Fin{N_{a,b}^c}$. For positive-definite matrices
+              $H_0,H_1$ and $t>0$, $H_1=t^2 H_0$ implies
+              $H_1^{-1/2}=t^{-1}H_0^{-1/2}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_fusion_gram_whitening,thm:mpo_action_gram_complete_block_scalar,thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv,thm:normal_tensor_gram_rigidity,thm:glm_boundary_action_l_factor,thm:glm_boundary_multiplicity_gauge,lem:asymex_ising_fusion_similarity}
+    For~(1), the unit fusion synthesis vector
+    $K_{\beta,\beta'}=(W^F_{a,\bar a;e_0,k_e(a)})_{(\beta,\beta'),0}$ is nonzero
+    (by the retraction $V^F_{a,\bar a;e_0,k_e(a)}W^F_{a,\bar a;e_0,k_e(a)}=\Id_1$)
+    and intertwines $\sum_k O_a^{i,k}K(O_{\bar a}^{k,j})^T=\delta_{i,j}K$.
+    Multiplying on the left by $(O_a^{i,l})^\dagger$ and summing over $i$ via
+    column unitarity of $O_a$ gives
+    $K(O_{\bar a}^{l,j})^T=(O_a^{j,l})^\dagger K$; taking transposes yields
+    $O_{\bar a}^{l,j}K^T=K^T\overline{O_a^{j,l}}=K^T(O_a^{\dagger_{\mathrm{phys}}})^{l,j}$.
+    Applying Lemma~\ref{lem:mpo_fusion_gram_whitening}(1) (both row-column
+    unitarity equivalence and the double-sum commutator identity) to $S=K^T$
+    shows that $X=(K^T)^\dagger K^T=\overline{K K^\dagger}$ commutes with every
+    $(O_a^{\dagger_{\mathrm{phys}}})^{l,j}$, so $\overline{X}$ commutes with
+    every $O_a^{j,l}$; normality of $O_a$ forces $X=r\Id_{\chi_a}$ for a scalar
+    $r>0$ (using $K\neq 0$). Thus $V=r^{-1/2}K^T$ satisfies
+    $V^\dagger V=\Id_{\chi_a}$, giving $\chi_a\le\chi_{\bar a}$; applying the
+    same bound to $\bar a$ via the involution $\overline{\bar a}=a$ forces
+    $\chi_a=\chi_{\bar a}$ and hence $V V^\dagger=\Id_{\chi_{\bar a}}$. Setting
+    $U_a=V^\dagger=r^{-1/2}\overline{K}$ yields a unitary gauge satisfying
+    $O_a^{\dagger_{\mathrm{phys}}}=U_a O_{\bar a}U_a^\dagger$, and taking
+    periodic traces proves periodic adjoint duality.
+
+    For~(2), combining Lemma~\ref{lem:mpo_fusion_gram_whitening}(4) with
+    Theorem~\ref{thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv}(1)--(2)
+    produces isometric fusion and action maps and hence unitary action
+    $L$-matrices. For~(3), let
+    $F_r=(W^F_{ab;c,\mu_r}\otimes\Id_{D_x})W^A_{c,x,y,k}$ for $r\in\{1,2\}$. On
+    the one hand, Lemma~\ref{lem:mpo_fusion_gram_whitening}(3) and the isometry
+    $(W^A_{c,x,y,k})^\dagger W^A_{c,x,y,k}=\Id_{D_y}$ compute
+    $F_1^\dagger F_2=(W^A_{c,x,y,k})^\dagger(((W^F_{ab;c,\mu_1})^\dagger
+        W^F_{ab;c,\mu_2})\otimes\Id_{D_x})W^A_{c,x,y,k}
+        =(H^F_{a,b,c})_{\mu_1,\mu_2}\Id_{D_y}$. On the other hand, action
+    completeness from
+    Theorem~\ref{thm:mpo_action_gram_complete_block_scalar}(1) and isometry
+    $V^A=(W^A)^\dagger$ yield sequential-action completeness
+    $\sum_{y',p}S_{y',p}^\dagger S_{y',p}=\Id$ (for the sequential action
+    analysis maps $S_{y',p}$). Inserting this resolution of the identity gives
+    $F_1^\dagger F_2=\sum_{y',p}(S_{y',p}F_1)^\dagger(S_{y',p}F_2)$, where
+    every term with $y'\neq y$ vanishes by simultaneous one-site spanning of
+    $\{A_x\}$ (Lemma~\ref{thm:glm_boundary_multiplicity_gauge}) and each $y'=y$
+    factor satisfies $S_{y,p}F_r=(L^{a,b}_{x,y})_{p,(c,k,\mu_r)}\Id_{D_y}$
+    (Lemma~\ref{thm:glm_boundary_action_l_factor}), yielding
+    $F_1^\dagger F_2=((L^{a,b}_{x,y})^\dagger L^{a,b}_{x,y})_{(c,k,\mu_1),(c,k,\mu_2)}
+        \Id_{D_y}$. Comparing the $(0,0)$ entries (using $D_y>0$)
+    proves~(\ref{eq:mpo_fusion_gram_from_l_gram}). For the scaling identity on
+    positive-definite matrices $H_0,H_1$ with $H_1=t^2 H_0$ ($t>0$), both
+    $A=H_1^{-1/2}$ and $B=t^{-1}H_0^{-1/2}$ are positive definite and satisfy
+    $A^2=H_1^{-1}=t^{-2}H_0^{-1}=B^2$. Setting $C=A-B=C^\dagger$ yields
+    $AC+CB=A^2-B^2=0$, hence $\tr(C^\dagger AC)+\tr(C^\dagger BC)=\tr(C(AC+CB))=0$;
+    positive definiteness of $A$ and $B$ on each column of $C$ forces $C=0$, so
+    $H_1^{-1/2}=t^{-1}H_0^{-1/2}$.
+\end{proof}
+
+\begin{lemma}[Virtual-bond gauge transport of operator tensors, decompositions, and action $L$-matrices]
+    \label{lem:mpo_virtual_bond_gauge_transport}
+    \leanok
+    \discussion{11260}
+    \lean{MPSTensor.MPOSymmetry.virtualBondGaugeMPO,
+        MPSTensor.MPOSymmetry.mpo_virtualBondGaugeMPO,
+        MPSTensor.MPOSymmetry.isNormal_virtualBondGaugeMPO,
+        MPSTensor.MPOSymmetry.blocksNotGaugePhaseEquiv_virtualBondGaugeMPO,
+        MPSTensor.MPOSymmetry.isPeriodicAdjointFamily_virtualBondGaugeMPO,
+        MPSTensor.MPOSymmetry.virtualBondGaugeFusionAnalysis,
+        MPSTensor.MPOSymmetry.virtualBondGaugeFusionSynthesis,
+        MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_virtualBondGaugeFusion,
+        MPSTensor.MPOSymmetry.virtualBondGaugeActionAnalysis,
+        MPSTensor.MPOSymmetry.virtualBondGaugeActionSynthesis,
+        MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_virtualBondGaugeAction,
+        MPSTensor.MPOSymmetry.actionLMatrix_virtualBondGauge,
+        MPSTensor.MPOSymmetry.exists_isPeriodicAdjointFamily_of_virtualGauge_unitary}
+    \uses{lem:mpo_automatic_periodic_adjoint_and_noniso_l,def:normal,def:blocks_not_gauge_phase_equiv,def:glm_periodic_adjoint_family,def:glm_boundary_decomposition,def:glm_boundary_action_l_matrix}
+    For an operator tensor $O$ of bond dimension $\chi$ and an invertible
+    virtual-bond gauge $X\in\GL_\chi(\C)$, define the conjugated operator
+    tensor $(\mathrm{Ad}_X O)^{i,j}=X^{-1}O^{i,j}X$.
+    \begin{enumerate}
+        \item Conjugation leaves the periodic matrix product operator
+              invariant at every length $L\ge 0$,
+              $O^{(L)}_{\mathrm{Ad}_X O}=O^{(L)}_O$, preserves
+              normality of each block, preserves pairwise gauge-phase
+              separation of any family $\{O_a\}$, and preserves periodic
+              adjoint duality: $\{\mathrm{Ad}_{X_a}O_a\}$ is a periodic adjoint
+              family for $a\mapsto\bar a$ if and only if $\{O_a\}$ is.
+        \item For any invertible virtual-bond gauge family
+              $X_a\in\GL_{\chi_a}(\C)$, the transported fusion and action maps
+              \begin{align}
+                  V^{F,X}_{ab;c,\mu}  & =X_c^{-1}V^F_{ab;c,\mu}(X_a\otimes X_b),      &
+                  W^{F,X}_{ab;c,\mu}  & =(X_a^{-1}\otimes X_b^{-1})W^F_{ab;c,\mu}X_c,   \\
+                  V^{A,X}_{a;x,y,\mu} & =V^A_{a;x,y,\mu}(X_a\otimes\Id_{D_x}),        &
+                  W^{A,X}_{a;x,y,\mu} & =(X_a^{-1}\otimes\Id_{D_x})W^A_{a;x,y,\mu}
+                  \label{eq:mpo_virtual_gauge_transport}
+              \end{align}
+              preserve exact biorthogonal fusion and action decompositions and
+              leave every multi-block action $L$-matrix verbatim unchanged:
+              $L(W^{F,X},V^{A,X},W^{A,X})=L(W^F,V^A,W^A)$.
+        \item If $\{O_a\}$ is normal with a unit block $e_0$, exact
+              biorthogonal fusion decompositions $(V^F,W^F)$, unit fusion
+              channels $k_e(a)\in\Fin{N_{a,\bar a}^{e_0}}$ for an involution
+              $a\mapsto\bar a$, and virtual-bond gauges $X_a\in\GL_{\chi_a}(\C)$
+              making every $\mathrm{Ad}_{X_a}O_a$ column-unitary, then $\{O_a\}$
+              is itself a periodic adjoint family for $a\mapsto\bar a$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_automatic_periodic_adjoint_and_noniso_l,thm:gauge_invariance_normal,lem:gauge_phase_equiv_transport_same_dimension,lem:asymex_ising_fusion_similarity}
+    For~(1), word evaluation conjugates by $X^{-1}(\cdot)X$, so cyclicity of
+    the trace preserves $O^{(L)}_O$ for every $L\ge 0$ (and hence
+    periodic adjoint duality); similarity preserves both the matrix algebra
+    span at every length (hence normality) and gauge-phase equivalence classes.
+    For~(2), $(X_a\otimes X_b)(X_a^{-1}\otimes X_b^{-1})=\Id$ and
+    $(X_a\otimes\Id_{D_x})(X_a^{-1}\otimes\Id_{D_x})=\Id$ cancel pairwise in
+    biorthogonality, fusion and action reconstruction, and the three-factor
+    contraction defining $L(W^F,V^A,W^A)$. For~(3), transporting $(V^F,W^F)$
+    via~(2) and applying
+    Lemma~\ref{lem:mpo_automatic_periodic_adjoint_and_noniso_l}(1) yields
+    periodic adjoint duality for $\{\mathrm{Ad}_{X_a}O_a\}$, which transfers
+    back to $\{O_a\}$ by~(1).
+\end{proof}
+
+\begin{theorem}[Weighted $C^*$-weak-Hopf realization without isometric fusion, periodic-adjoint hypotheses, or raw operator unitarity]
+    \label{thm:mpo_weighted_bns_nonisometric_and_virtual_gauge}
+    \leanok
+    \discussion{11260}
+    \lean{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_whitened_actionLMatrixGaugeEquiv,
+        MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion_and_action,
+        MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion,
+        MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_virtualGauge_unitary}
+    \uses{lem:mpo_fusion_gram_whitening,lem:mpo_automatic_periodic_adjoint_and_noniso_l,lem:mpo_virtual_bond_gauge_transport,thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv,def:mpo_block_scalar_physical_gram,def:mpo_joint_mixed_fusion_data,def:mpo_joint_weighted_fusion_data,def:mpo_mixed_bns_weak_hopf_predicates,def:mpo_action_l_matrix_gauge_equiv,def:mposym_fusion_ring}
+    Let two endpoint families $(O_0,A_0,V^F_0,W^F_0,V^A_0,W^A_0)$ and
+    $(O_1,A_1,V^F_1,W^F_1,V^A_1,W^A_1)$ have positive bond dimensions
+    $D_p(x)>0$, $\chi_p(a)>0$, normal pairwise gauge-phase-separated operator
+    blocks $\{O_{0,a}\},\{O_{1,a}\}$, fusion-ring multiplicities
+    $(N,e_0,\overline{\cdot})$ with unit-block conventions
+    ($\chi_p(e_0)=1$, $O_{p,e_0}^{i,j}=\delta_{i,j}\Id_1$,
+    $M_{e_0,x,y}=\delta_{x,y}$, and canonical unit-block action maps),
+    nonvanishing per-label action ($\exists x,y,\,M_{a,x,y}>0$), exact
+    biorthogonal fusion and action decompositions, and block-scalar endpoint
+    physical Gram matrices on $\{A_{0,x}\},\{A_{1,x}\}$. Neither row unitarity
+    nor periodic adjoint duality of $\{O_{p,a}\}$ is assumed.
+    \begin{enumerate}
+        \item (\emph{Whitened fusion $L$-matrix gauge equivalence}) If
+              $d_0,d_1>0$, both $\{O_{0,a}\}$ and $\{O_{1,a}\}$ are
+              column-unitary, and the fusion-whitened maps $(V^{F\prime}_p,W^{F\prime}_p)$
+              of Lemma~\ref{lem:mpo_fusion_gram_whitening}(4) have matching
+              unit fusion scalars and satisfy
+              $L(W^{F\prime}_0,V^A_0,W^A_0)\sim_{\GL}L(W^{F\prime}_1,V^A_1,W^A_1)$,
+              then there exist isometric action maps $(V^{A\prime}_p,W^{A\prime}_p)$
+              preserving all action decompositions and unit-block conventions
+              with $L(W^{F\prime}_0,V^{A\prime}_0,W^{A\prime}_0)
+                  =L(W^{F\prime}_1,V^{A\prime}_1,W^{A\prime}_1)$, carrying a
+              constructive weighted unitary Frobenius reciprocity structure for
+              the Perron--Frobenius weights~(\ref{eq:mpo_pf_nim_weights}) and
+              satisfying all Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms.
+        \item (\emph{Raw non-isometric fusion and action with coboundary-scaled
+                  fusion Gram}) If $\{O_{0,a}\}$ and $\{O_{1,a}\}$ are
+              column-unitary, the raw action $L$-matrices satisfy
+              $L(W^F_0,V^A_0,W^A_0)\sim_{\GL}L(W^F_1,V^A_1,W^A_1)$, and there
+              exist positive scalars $\kappa:\Fin{r}\to(0,\infty)$ with
+              $H^F_{1;a,b,c}=(\kappa_a\kappa_b/\kappa_c)^2 H^F_{0;a,b,c}$ for
+              all $a,b,c$ and $W^F_{1;e_0,e_0,e_0}=\kappa_{e_0}W^F_{0;e_0,e_0,e_0}$,
+              then whitening both fusion and action maps yields isometric
+              fusion and action maps with literal $L$-matrix equality,
+              constructive weighted unitary Frobenius reciprocity
+              for~(\ref{eq:mpo_pf_nim_weights}), and all
+              Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms.
+        \item (\emph{Base fusion datum with arbitrary non-isometric fusion}) On
+              any base multi-block fusion datum of
+              Definition~\ref{def:mpo_joint_mixed_fusion_data} with
+              $\chi_1(a)>0$, pairwise gauge-phase-separated $\{O_{1,a}\}$,
+              fusion-ring multiplicities, column-unitary $\{O_{0,a}\},\{O_{1,a}\}$,
+              isometric action maps $V^A_p=(W^A_p)^\dagger$, and block-scalar
+              physical Gram states (with arbitrary non-isometric fusion maps
+              $(V^F_p,W^F_p)$), literal $L$-matrix equality automatically
+              forces $H^F_{0;a,b,c}=H^F_{1;a,b,c}$; fusion whitening therefore
+              produces isometric fusion maps preserving the action maps,
+              literal $L$-matrix equality, and the weighted common operator
+              $T_{w,a}$ verbatim, together with weighted unitary Frobenius
+              reciprocity for~(\ref{eq:mpo_pf_nim_weights}) and all
+              Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms.
+        \item (\emph{Virtual-bond unitary gauge rescue}) If $d_0,d_1>0$ and
+              $\{O_{0,a}\},\{O_{1,a}\}$ are arbitrary (not necessarily unitary)
+              normal operator tensors admitting virtual-bond gauges
+              $X_{p,a}\in\GL_{\chi_p(a)}(\C)$ such that
+              $O'_{p,a}=\mathrm{Ad}_{X_{p,a}}O_{p,a}$ is column-unitary and the
+              fusion-whitened transported maps have matching unit fusion
+              scalars and $\GL$-gauge-equivalent transported action
+              $L$-matrices, then
+              $O^{(L)}_{O'_{p,a}}=O^{(L)}_{O_{p,a}}$ for all $a,L$,
+              both original families $\{O_{0,a}\}$ and $\{O_{1,a}\}$ are
+              periodic adjoint families, and the transported operators carry
+              isometric fusion and action maps with literal $L$-matrix
+              equality, constructive weighted unitary Frobenius reciprocity
+              for~(\ref{eq:mpo_pf_nim_weights}), and all
+              Böhm--Nill--Szlachányi $C^*$-weak-Hopf
+              axioms~\cite{gap:glm23_mixed_weak_hopf_realization,gap:glm23_block_injective_mixed_path}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_block_scalar_physical_gram,lem:mpo_fusion_gram_whitening,lem:mpo_automatic_periodic_adjoint_and_noniso_l,lem:mpo_virtual_bond_gauge_transport,thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv,thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint,lem:mpo_action_l_matrix_gauge_alignment}
+    For~(1), Lemma~\ref{lem:mpo_fusion_gram_whitening}(1) upgrades column
+    unitarity to row unitarity,
+    Lemma~\ref{lem:mpo_automatic_periodic_adjoint_and_noniso_l}(1) derives
+    periodic adjoint duality for both $\{O_{0,a}\}$ and $\{O_{1,a}\}$ from the
+    fusion-ring unit channels $k_e(a)\in\Fin{N_{a,\bar a}^{e_0}}$, and
+    Lemma~\ref{lem:mpo_fusion_gram_whitening}(4) produces isometric fusion maps
+    $(V^{F\prime}_p,W^{F\prime}_p)$. Applying
+    Theorem~\ref{thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv}(3) discharges
+    all claims.
+
+    For~(2), positivity of $d_0,d_1$ follows from
+    Definition~\ref{def:mpo_block_scalar_physical_gram}(1). By
+    Lemma~\ref{lem:mpo_automatic_periodic_adjoint_and_noniso_l}(3),
+    $H^F_{1;a,b,c}=(\kappa_a\kappa_b/\kappa_c)^2 H^F_{0;a,b,c}$ gives
+    $(H^F_{1;a,b,c})^{-1/2}=(\kappa_a\kappa_b/\kappa_c)^{-1}(H^F_{0;a,b,c})^{-1/2}$,
+    which matches the whitened unit fusion scalars and absorbs the coboundary
+    ratio $\kappa_a\kappa_b/\kappa_c$ into the action gauge
+    $G'_{a,x,y}=\kappa_a G_{a,x,y}$ via
+    Lemma~\ref{lem:mpo_fusion_gram_whitening}(4); part~(1) then applies.
+
+    For~(3), for any $(a,b,c)$ choosing $x,y,k$ with $M_{c,x,y}>0$ and applying
+    (\ref{eq:mpo_fusion_gram_from_l_gram}) of
+    Lemma~\ref{lem:mpo_automatic_periodic_adjoint_and_noniso_l}(3) to both
+    endpoints equates $H^F_{0;a,b,c}=H^F_{1;a,b,c}$ from $L_0=L_1$. Both
+    endpoints therefore share the same fusion whitening gauge $F_{a,b,c}$, so
+    Lemma~\ref{lem:mpo_fusion_gram_whitening}(4) preserves $L_0=L_1$ without
+    altering $(V^A_p,W^A_p)$ or the weighted common operator $T_{w,a}$, and
+    Theorem~\ref{thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint}(3)
+    with Lemma~\ref{lem:mpo_automatic_periodic_adjoint_and_noniso_l}(1)
+    concludes the proof.
+
+    For~(4), Lemma~\ref{lem:mpo_virtual_bond_gauge_transport}(1)--(3)
+    preserves $O^{(L)}_{O_{p,a}}$, normality, separation, exact
+    decompositions, and periodic adjoint duality of $\{O_{0,a}\},\{O_{1,a}\}$.
+    Since $\chi_p(e_0)=1$, the unit-block gauge $X_{p,e_0}$ acts as a nonzero
+    scalar $z_p\Id_1$; applying the scalar action multiplicity gauge
+    $z_p^{-1}\Id$ on $a=e_0$ restores the canonical unit-block action
+    conventions while preserving $\GL$-gauge equivalence of the whitened
+    transported action $L$-matrices, reducing~(4) to~(1).
+\end{proof}
+
+\begin{definition}[Non-unitary and non-adjoint-closed endpoint obstruction witnesses]
+    \label{def:mpo_endpoint_obstruction_witnesses}
+    \leanok
+    \discussion{11260}
+    \lean{MPSTensor.MPOSymmetry.projectorMPO,
+        MPSTensor.MPOSymmetry.projectorState,
+        MPSTensor.MPOSymmetry.projectorFusionN,
+        MPSTensor.MPOSymmetry.projectorState_isBlockScalarPhysicalGram,
+        MPSTensor.MPOSymmetry.projectorMPO_isPeriodicAdjointFamily,
+        MPSTensor.MPOSymmetry.projectorFusionBase,
+        MPSTensor.MPOSymmetry.projectorWeightedData,
+        MPSTensor.MPOSymmetry.nonunitaryZ2FamilyMPO,
+        MPSTensor.MPOSymmetry.z2FusionN,
+        MPSTensor.MPOSymmetry.nonAdjointClosedUnitaryMPO}
+    \uses{def:mpo_block_scalar_physical_gram,def:mpo_joint_mixed_fusion_data,def:mpo_joint_weighted_fusion_data}
+    On physical dimension $d=2$ and bond dimensions $\chi=(1,1)$ ($r=2$), let
+    $A_0$ be the single-block ($s=1$, $D_0=1$) matrix product state tensor with
+    $A_0^0=(1)$ and $A_0^1=(0)$, which satisfies the block-scalar physical Gram
+    property~(\ref{eq:mpo_block_scalar_gram}) with $\gamma_0=1$. Define three
+    two-block operator tensor families $\{O_a\}_{a=0}^1$:
+    \begin{enumerate}
+        \item (\emph{Hermitian projector witness}) $O_0=I_2$ and
+              $O_1=\mathrm{diag}(1,0)$, with semigroup fusion multiplicities
+              $N_{0,0}^0=1$ and $N_{a,b}^1=1$ whenever $(a,b)\neq(0,0)$ (all
+              other entries $0$), and action multiplicities $M_{a,0,0}=1$. Both
+              operators are Hermitian, so $\{O_a\}$ is a periodic adjoint
+              family for $a\mapsto a$; taking identical left and right
+              endpoints with trivial isometric fusion and action maps gives a
+              base multi-block fusion datum and, for every positive block
+              weight $w_0>0$, a weighted multi-block fusion datum of
+              Definition~\ref{def:mpo_joint_weighted_fusion_data}.
+        \item (\emph{Physically non-unitary $\mathbb{Z}_2$ witness})
+              $O_0=I_2$ and $O_1=\bigl(\begin{smallmatrix}1 & 1 \\ 0 & -1\end{smallmatrix}\bigr)$,
+              with $\mathbb{Z}_2$ fusion multiplicities
+              $N_{a,b}^c=\delta_{a+b\bmod 2,\,c}$.
+        \item (\emph{Non-adjoint-closed unitary witness}) $O_0=I_2$ and
+              $O_1=\mathrm{diag}(1,i)$.
+    \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Sharp non-unitarity and adjoint-closure obstructions and the $\chi\equiv 1$ dichotomy]
+    \label{thm:mpo_endpoint_nonunitary_and_adjoint_obstructions}
+    \leanok
+    \discussion{11260}
+    \lean{MPSTensor.MPOSymmetry.projectorMPO_not_virtualGauge_colUnitary,
+        MPSTensor.MPOSymmetry.not_isBNSWeakHopfData_of_projector_mpo,
+        MPSTensor.MPOSymmetry.nonunitaryZ2FamilyMPO_fusion_and_action,
+        MPSTensor.MPOSymmetry.not_isPeriodicAdjointFamily_of_nonunitaryZ2FamilyMPO,
+        MPSTensor.MPOSymmetry.not_isPeriodicAdjointFamily_of_nonAdjointClosed_unitary_mpo,
+        MPSTensor.MPOSymmetry.exists_isPeriodicAdjointFamily_of_unitary_bondDim_one}
+    \uses{def:mpo_endpoint_obstruction_witnesses,lem:mpo_virtual_bond_gauge_transport,def:mpo_mixed_bns_weak_hopf_predicates,def:mposym_fusion_ring}
+    \begin{enumerate}
+        \item (\emph{Hermitian projector obstruction}) On the projector witness
+              of Definition~\ref{def:mpo_endpoint_obstruction_witnesses}(1),
+              $O_1$ is not virtually gauge-equivalent to any column-unitary
+              operator tensor, and for every positive weight $w_0>0$, every
+              linear map $T$ on the dual boundary algebra, and every integral
+              candidate $\Omega$, the weighted boundary pre-bialgebra fails the
+              Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms of
+              Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates}(3)~\cite{gap:glm23_mixed_weak_hopf_realization,gap:glm23_block_injective_mixed_path}.
+        \item (\emph{Physically non-unitary $\mathbb{Z}_2$ obstruction}) On the
+              non-unitary $\mathbb{Z}_2$ witness of
+              Definition~\ref{def:mpo_endpoint_obstruction_witnesses}(2), the
+              multiplicities form a fusion ring with unit $0$ and involution
+              $a\mapsto a$, both blocks are normal and pairwise gauge-phase
+              separated, and both fusion and action on $A_0$ admit exact
+              isometric biorthogonal decompositions; yet $O_1$ is not virtually
+              gauge-equivalent to any column-unitary operator tensor, and
+              $\{O_a\}$ admits no involution or map $a\mapsto\bar a$ making it
+              a periodic adjoint family.
+        \item (\emph{Non-fusion-closed unitary obstruction}) On the unitary
+              witness of
+              Definition~\ref{def:mpo_endpoint_obstruction_witnesses}(3), both
+              blocks are column-unitary, normal, and pairwise gauge-phase
+              separated, yet $\{O_a\}$ admits no map $a\mapsto\bar a$ making it
+              a periodic adjoint family.
+        \item (\emph{Bond-dimension-one multiplicative-closure rescue}) Let
+              $d>0$ and let $\{O_a\}_{a=0}^{r-1}$ be column-unitary pairwise
+              gauge-phase-separated operator tensors of bond dimension
+              $\chi_a=1$ admitting exact biorthogonal fusion decompositions
+              $(V^F,W^F)$ (without assuming a fusion ring, unit block, or
+              isometric fusion maps). Then there exists an involution
+              $a\mapsto\bar a$ such that $\{O_a\}$ is a periodic adjoint
+              family.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_endpoint_obstruction_witnesses,lem:mpo_fusion_gram_whitening,lem:mpo_dual_antipode_duality,lem:mpo_joint_word_core_bns,lem:mpo_joint_weighted_prebialgebra,lem:asymex_ising_fusion_similarity}
+    At bond dimension $\chi=1$, virtual-bond conjugation acts trivially
+    ($X^{-1}O^{i,j}X=O^{i,j}$), so evaluating
+    $\sum_k |O_1^{k,1}|^2$ gives $0\neq 1$ for the projector witness and
+    $2\neq 1$ for the non-unitary $\mathbb{Z}_2$ witness, refuting virtual-gauge
+    column unitarity in~(1) and~(2).
+
+    For the weak-Hopf obstruction in~(1), suppose $(T,\Omega)$ satisfied the
+    Böhm--Nill--Szlachányi axioms on the dual boundary pre-bialgebra of the
+    projector witness. By finite-dimensional double duality, $T=S^*$ for a
+    linear map $S$ on the boundary algebra obeying the first antipode axiom
+    $m\circ(\Id\otimes S)\circ\Delta=\varepsilon_t$. Evaluating on the
+    boundary letter $e_{u,u}$ for the constant word $u=(1,\dots,1)$ in the
+    $00$-sector, every $1$-block factor $O_1(1,j)=0$ forces
+    $(e_{u,v})_1=0$ for all $v$, so the left-hand side vanishes in block~$1$,
+    whereas the target counit evaluates to the nonzero $00$-sector projector
+    $(\varepsilon_t(e_{u,u}))_1=E_{00}\neq 0$, a contradiction.
+
+    For~(2), direct matrix verification establishes the $\mathbb{Z}_2$ fusion
+    ring, normality, pairwise gauge-phase separation, and isometric fusion and
+    action; at length $L=1$, $(O_1^\dagger)_{1,0}=1$, whereas neither $O_0$ nor
+    $O_1$ has nonzero $(1,0)$-entry, ruling out every map $a\mapsto\bar a$.
+    Similarly in~(3), column unitarity, normality, and separation hold directly,
+    while $(O_1^\dagger)_{1,1}=-i$ matches neither $(O_0)_{1,1}=1$ nor
+    $(O_1)_{1,1}=i$.
+
+    For~(4), at $\chi_a=1$ each $O_a$ is a $d\times d$ unitary matrix
+    $U_a\in U(d)$ ($U_a^\dagger U_a=\Id_d$), and pairwise gauge-phase
+    separation makes $a\mapsto U_a$ injective. Taking the trace of fusion
+    completeness~(\ref{eq:mpo_noniso_fusion_complete}) from
+    Lemma~\ref{lem:mpo_fusion_gram_whitening}(2) and using biorthogonality
+    yields $\sum_c N_{a,b}^c=1$, so for every $a,b$ there is a unique channel
+    $c=\mu(a,b)$ with $N_{a,b}^c=1$; exact fusion reconstruction and the
+    $1\times 1$ retraction $V^F_{ab;c,0}W^F_{ab;c,0}=1$ give
+    $U_a U_b=U_{\mu(a,b)}$. Unitarity of $U_a$ and injectivity of $U$ make
+    $b\mapsto\mu(a,b)$ injective on the finite set $\Fin{r}$, hence surjective.
+    Choosing $e$ with $\mu(a,e)=a$ gives $U_e=\Id_d$, and choosing $\bar a$
+    with $\mu(a,\bar a)=e$ gives $U_{\bar a}=U_a^\dagger$. Injectivity of $U$
+    forces $\overline{\bar a}=a$, and conjugating by the $1\times 1$ identity
+    gauge establishes periodic adjoint duality.
 \end{proof}
