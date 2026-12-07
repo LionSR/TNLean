@@ -27,10 +27,9 @@ every complex parameter vector `q : Fin n → ℂ`:
    critical gaplessness theorem `not_exists_pos_uniform_gap_pvbsMultiRing_of_exists_norm_eq_one` to
    characterize both all-`N ≥ 2` and eventual uniform periodic spectral gaps by `∀ i, ‖q i‖ ≠ 1`.
 
-**Scope restriction (conjectured exact thermodynamic gap value for `n ≥ 2`):** this module
-establishes a strictly positive uniform periodic spectral gap across all `N ≥ 2` and the complete
-phase-diagram dichotomy; evaluating whether the thermodynamic gap coincides with the conjectured
-single-particle minimum `min_i (‖q i‖ - 1)² / (1 + ‖q i‖²)` for `n ≥ 2` remains open. See
+The exact periodic-ring thermodynamic gap value `min_i (1 - ‖q i‖)² / (1 + ‖q i‖²)` for all
+`n ≥ 1` and its sharp `N = n + 1` zero-vacuum obstruction are established in
+`PVBSMultiSpeciesPeriodicExactGap` and `PVBSMultiSpeciesPeriodicObstruction`, resolving
 `docs/paper-gaps/bn12_pvbs_periodic_gap.tex`.
 
 ## References

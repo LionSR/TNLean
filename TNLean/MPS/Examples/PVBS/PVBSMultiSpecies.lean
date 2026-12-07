@@ -13,11 +13,11 @@ Formalizes the `n`-species PVBS model of Bachmann and Nachtergaele (`arXiv:1112.
 `𝒩_i` conservation, single-species periodic/open dispersions and critical gaplessness, exact `2^n`
 open-chain ground space (`N ≥ n`, `∀ i, q i ≠ 0`), and multi-species periodic obstructions.
 
-**Scope restriction (conjectured exact periodic gap value for `n ≥ 2`):** on the open chain the
-conjectured exact thermodynamic gap `min_i (‖q i‖ - 1)² / (1 + ‖q i‖²)` is refuted for all `n ≥ 2`
-by duplicate-species edge bound states; only whether the periodic-ring exact thermodynamic gap value
-for `n ≥ 2` equals this single-particle minimum remains open. See
-`docs/paper-gaps/bn12_pvbs_periodic_gap.tex`.
+The full multi-species open-chain and periodic spectral-gap analysis — including the open-chain
+refutation of the conjectured gap (`PVBSMultiSpeciesEdgeGapBound`, `PVBSMultiSpeciesEdgeSpinWave`)
+and the exact periodic-ring thermodynamic gap (`PVBSMultiSpeciesPeriodicExactGap`) with its sharp
+`N = n + 1` zero-vacuum obstruction (`PVBSMultiSpeciesPeriodicObstruction`) — is recorded in the
+resolved note `docs/paper-gaps/bn12_pvbs_periodic_gap.tex`.
 -/
 
 open scoped Matrix InnerProductSpace ComplexOrder Topology

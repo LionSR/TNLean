@@ -25,7 +25,9 @@ import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPartition
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicExactGap
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicGap
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicObstruction
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSectorBounds
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSingleSector
 import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
