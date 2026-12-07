@@ -169,4 +169,36 @@ theorem intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le
   intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le_of_bound (B := D ^ 2)
     hwidth hq N F hN hxi0 hxi1 hleaf (by rwa [← pow_mul]) T hdelta beta hnode
 
+/-- Both halves of an interval of length `n ≥ 2` strictly decrease `Nat.clog 2`.
+Supporting ALVV, arXiv:1602.08828v2, merge geometry, lines 1662–1677. -/
+theorem clog_two_half_add_one_le {n : ℕ} (hn : 2 ≤ n) :
+    Nat.clog 2 (n / 2) + 1 ≤ Nat.clog 2 n ∧ Nat.clog 2 (n - n / 2) + 1 ≤ Nat.clog 2 n := by
+  have hrec := Nat.clog_of_two_le (by norm_num : 1 < 2) hn
+  exact ⟨by rw [hrec]; exact Nat.add_le_add_right (Nat.clog_mono_right 2 (by omega)) 1,
+    by rw [hrec, show n - n / 2 = (n + 2 - 1) / 2 by omega]⟩
+
+/-- Monotonicity of the sampling failure envelope in the target dimension exponent.
+Supporting ALVV, arXiv:1602.08828v2, Lemma `l:rs`, lines 530–558. -/
+theorem samplingFailureBound_mono_dim {Q s a b : ℕ} (hab : a ≤ b) :
+    (if Q ≤ s then (0 : ℝ) else
+      (1 + 2 / Real.sqrt ((1 - (1 / 4 : ℝ)) * (s : ℝ) / (8 * (Q : ℝ)))) ^ (2 * a) *
+        (Q : ℝ) * Real.exp (-(s / 16 : ℝ))) ≤
+    (if Q ≤ s then (0 : ℝ) else
+      (1 + 2 / Real.sqrt ((1 - (1 / 4 : ℝ)) * (s : ℝ) / (8 * (Q : ℝ)))) ^ (2 * b) *
+        (Q : ℝ) * Real.exp (-(s / 16 : ℝ))) := by
+  split_ifs
+  · exact le_rfl
+  · exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (pow_le_pow_right₀
+      (le_add_of_nonneg_right (by positivity)) (by omega)) (Nat.cast_nonneg _))
+      (Real.exp_pos _).le
+
+/-- The canonical merge-tree trimming radius `1 / (1000 D_ref √(L + 1))` is at most `1` whenever
+`1 ≤ D_ref`. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878. -/
+theorem treeTrimRadius_le_one {L Dref : ℕ} (hDref : 1 ≤ Dref) :
+    1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1)) ≤ 1 := by
+  have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) L]
+  have hprod := one_le_mul_of_one_le_of_one_le
+    (by exact_mod_cast hDref : (1 : ℝ) ≤ Dref) (Real.one_le_sqrt.mpr hL1)
+  exact (div_le_iff₀ (by positivity)).mpr (by linarith only [hprod])
+
 end TNLean.MPS.AreaLaw.ALVV

@@ -2475,8 +2475,9 @@ contraction `D¹²Δ < 10⁻⁵`, and the unrestricted regional energy bound
 `SoftLDPrintedNodeTree.lean`, and `SoftLDPrintedNodeTreeOutput.lean` further
 tighten the fourth-order window closeness to `1/10000`, lift the family to
 prescribed long intervals with multi-round word-power improvement and the same
-open-boundary MPO bond `(D₀ + 2)^k`, and plug it directly into the `D s²`-bounded
-low-density merge tree with raw Chebyshev root refinement. The literal
+open-boundary MPO bond `(D₀ + 2)^k ≤ exp(Õ((log³ L / μ²) log q))`, and supply
+the node families of the `D s²`-bounded low-density merge tree with raw
+Chebyshev root refinement. The literal
 restricted-to-`T̃_-` energy clause `|ε_M - ε̃_M| < 1/2` is refuted on a four-qubit
 gapped frustrated chain and replaced by the sharp ground-space bound
 `ε_M - ρ ≤ Re ⟨g, H̃_M g⟩ ≤ ε_M + 2 + ρ`. The computational running time remains
@@ -2507,9 +2508,9 @@ whole-chain raw Chebyshev root refinement with zero clipping error and no
 `SoftLDPrintedNodeTree.lean`, and `SoftLDPrintedNodeTreeOutput.lean` replace
 the hard-clipped node families in the `D s²`-bounded merge tree by literal
 fourth-order soft-truncated open-MPO families (`m = 4, t = 3ℓ, k = ℓ²`) with
-explicit `2^{Õ(log³ L / μ²)}` bond certificates chosen before admissible bulk
-estimates. Running time and the remaining modified-tree structural differences
-remain open.
+explicit `e^{\tilde O((log³ L / μ²) log q)}` bond certificates chosen before
+admissible bulk estimates. Running time and the remaining modified-tree
+structural differences remain open.
 
 ## ALVV: the middle bond of the efficient Chebyshev projector
 

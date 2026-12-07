@@ -30,26 +30,27 @@ Theorem `thm:Cheby-AGSP` (lines 789–853), and Theorem 6.3 (`t:alg2`, lines 186
 yields `dim G(etaLD - μ)` states (line 1880), rather than the false-source full-window count
 `dim G(etaLD)` refuted by `exists_chain_no_orthonormal_full_window_energy_le`; `β` and `s`
 parametrize sampling (`β = 1 / L²` gives `> 1 - 1 / L`); soft-truncation centers satisfy the
-one-sided lower-estimate convention `e_j - 10 ≤ pc_j ≤ e_j`.
+one-sided lower-estimate convention `e_j - 10 ≤ pc_j ≤ e_j`. See
+`docs/paper-gaps/alvv16_low_energy_family_scope.tex` and
+`docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`.
 
 **Scope restriction (modified tree and running time):** the tree retains full leaves (`≤ 4 ℓ`),
 one final collective trim per long node, `q ≥ 2`, and asserts no running-time or query-complexity
 bound; every long node carries explicit open-boundary soft-truncated MPO families with sharp
-`2^{Õ(log³ L / μ²)}` member bond certificates. See
+`e^{\tilde O((log³ L / μ²) log q)}` member bond certificates. See
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex`,
 `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`, and
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
 open ManyBody (interval)
-open MeasureTheory
 open scoped MatrixOrder ENNReal
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
 open TNLean.MPS.AreaLaw Matrix
 
-section OutputHelpers
+section BufferScheduleBounds
 
 private theorem clog_add_one_le_four_log_add_two {L : ℕ} (hL : 2 ≤ L) :
     (Nat.clog 2 L : ℝ) + 1 ≤ 4 * Real.log ((L : ℝ) + 2) := by
@@ -86,17 +87,7 @@ private theorem log_le_clog_add_one {L : ℕ} (hL : 2 ≤ L) :
   have hnn : (0 : ℝ) ≤ (Nat.clog 2 L : ℝ) := Nat.cast_nonneg _
   nlinarith only [hlog, hlog2, hnn]
 
-private theorem hasRawChebyshevRefinedRitzOutput_mono_energy {L q count : ℕ}
-    {K etaLD c₀ c₁ v E1 E2 δ : ℝ} {Φ : ManyBody.BondInteraction L q}
-    {h0 : ∀ i, 0 ≤ Φ.term i} {hq : 0 < q}
-    {S0 : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))}
-    (h : HasRawChebyshevRefinedRitzOutput K count etaLD c₀ c₁ v E1 δ h0 hq S0) (hE : E1 ≤ E2) :
-    HasRawChebyshevRefinedRitzOutput K count etaLD c₀ c₁ v E2 δ h0 hq S0 := by
-  obtain ⟨p, B, R, ψ, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := h
-  exact ⟨p, B, R, ψ, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11,
-    fun i ↦ (h12 i).trans (by linarith only [hE])⟩
-
-end OutputHelpers
+end BufferScheduleBounds
 
 section SoftLDPrintedNodeTreeOutput
 
@@ -169,7 +160,7 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob :
       ∀ (L q : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), 0 < μ → μ ≤ etaLD →
       let w : ℝ := μ / (3 * ((Nat.clog 2 L : ℝ) + 1))
       let g := min w 1
-      let S := softLDTreeLogScale q g etaLD
+      let S := fourthOrderLogScale q g etaLD
       let ell := softLDTreeEll q w etaLD
       let m : ℕ := 4
       let t := 3 * (ell : ℝ)
@@ -248,7 +239,7 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob :
       μ * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD * Real.log L →
       let w : ℝ := μ / (3 * Real.log L)
       let g := min w 1
-      let S := softLDTreeLogScale q g etaLD
+      let S := fourthOrderLogScale q g etaLD
       let ell := softLDTreeEll q w etaLD
       let m : ℕ := 4
       let t := 3 * (ell : ℝ)

@@ -796,18 +796,17 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
     (\ref{eq:ch35_sharp_restricted_energy_bounds}).
 \end{proof}
 
-\begin{lemma}[Tightened fourth-order soft calibration for the merge tree]
-    \label{lem:soft_ld_tree_calibration}
-    \lean{TNLean.MPS.AreaLaw.ALVV.softLDTreeLogScale,
-        TNLean.MPS.AreaLaw.ALVV.softLDTreeEll,
-        TNLean.MPS.AreaLaw.ALVV.softLDTree_scalar_calibration,
-        TNLean.MPS.AreaLaw.ALVV.softLDTree_cluster_order_and_bond,
-        TNLean.MPS.AreaLaw.ALVV.soft_window_loss_tight_le,
-        TNLean.MPS.AreaLaw.ALVV.softWindowPerturbationLoss_tight_le}
+\begin{definition}[Tightened merge-tree soft scale and long-interval word-family certificate]
+    \label{def:soft_ld_tree_scale}
+    \lean{TNLean.MPS.AreaLaw.ALVV.softLDTreeEll,
+        TNLean.MPS.AreaLaw.ALVV.IsSoftLDLongIntervalWordFamily}
     \leanok
-    \uses{lem:soft_low_density_window_closeness}
-    Let $q\ge 2$, $w>0$, and $\eta_{\max}\ge 0$. Put $g=\min\{w,1\}$,
-    $S=\log(q/g)+\log(\eta_{\max}+3)+20$, and
+    \uses{def:fourth_order_sharp_soft_scale}
+    For local dimension $q\ge 2$, buffer width $w>0$, and declared band ceiling
+    $\eta_{\max}\ge 0$, put $g=\min\{w,1\}$ and
+    $S=S(q,g,\eta_{\max})=\log(q/g)+\log(\eta_{\max}+3)+20$ from
+    Definition~\ref{def:fourth_order_sharp_soft_scale}, and define the
+    tightened fourth-order collar length
     \begin{align}
         \ell_{\mathrm{tree}}(q,w,\eta_{\max})
          & =\Bigl\lceil\frac{10^{12}(\eta_{\max}+3)^2 S^2}{g}\Bigr\rceil.
@@ -815,10 +814,56 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
     \end{align}
     Set $m=4$, $t=3\ell_{\mathrm{tree}}$, $k=\ell_{\mathrm{tree}}^2$,
     $D_c=(4k+1)(qk)^{36\ell_{\mathrm{tree}}+4\lfloor k/\ell_{\mathrm{tree}}\rfloor}$,
+    $D_{\mathrm{single}}=D_c^2$,
     $M_{\mathrm{soft}}=3t(1+\log 4)+4\ell_{\mathrm{tree}}+34$,
-    $B_{\mathrm{res}}=g^2/(10^8(8\eta_{\max}+24))$,
-    $T=2(\eta_{\max}+44)+8\log(192/B_{\mathrm{res}})$, and
-    $\xi=\min\{1,g^4/(4\cdot 10^6(M_{\mathrm{soft}}+8))\}$. Then:
+    $\xi=\min\{1,g^4/(4\cdot 10^6(M_{\mathrm{soft}}+8))\}$, and, for chain
+    length $L$, cluster order
+    $o=\max\{1,\lceil(\log\max\{1,(L-1)^2\}-\log\log(1+\xi/(32t)))/(-\log(2(e^{1/3}-1)))\rceil\}$
+    and open matrix product operator member bond $(D_0+2)^k$ with
+    $D_0=10\,o^2q^o$. Given a
+    nearest-neighbour interaction $0\le h_i\le\Id$ on $L$ qudits with raw
+    Hamiltonian $H$ (least eigenvalue $E_0$ and spectral subspaces
+    $G(u)=\mathbf 1_{(-\infty,E_0+u]}(H)\mathcal H$) and an interval
+    $J=[p_0,r_0)\subseteq[0,L)$, a finite family $W=(W_i)_{i=1}^n$ of operators
+    on $J$ satisfies the long-interval fourth-order soft word-family
+    certificate if there exist five-region cuts with attained regional minima
+    $e_j$ such that for every admissible bulk estimate
+    $e_j-10\le p_j\le e_j$ ($j\in\{0,2,4\}$) there exists a Hermitian soft
+    approximant $\widehat G$ obeying
+    $\|G_{\mathrm{soft}}-\widehat G\|\le\xi$ (where $G_{\mathrm{soft}}$ is the
+    exact three-bulk soft Hamiltonian) and
+    $\|\widehat G\|\le M_{\mathrm{soft}}+\xi\le 31\ell_{\mathrm{tree}}$, and
+    for every $0\le\eta\le\eta_{\max}$ there exist
+    $T_{\mathrm{lo}}\subseteq T_{\mathrm{hi}}$ and $\Delta\ge 0$ such that
+    $G(\eta)$ is $1/10000$-close to $T_{\mathrm{hi}}$, $T_{\mathrm{lo}}$ is
+    $1/10000$-close to $G(\eta-3w)$, $D_{\mathrm{single}}^6\Delta<10^{-5}$, and
+    for every $a\in\N$ the length-$a$ ordered words in $W$ map every
+    $\delta$-viable subspace $V$ for $T_{\mathrm{hi}}$ ($\delta<1$) into a
+    subspace of dimension at most $n^a\dim V$ that is
+    $\Delta^a/(1-\delta)^2$-viable for $T_{\mathrm{lo}}$.
+\end{definition}
+
+\begin{lemma}[Tightened fourth-order soft calibration for the merge tree]
+    \label{lem:soft_ld_tree_calibration}
+    \lean{TNLean.MPS.AreaLaw.ALVV.log_le_three_mul_of_le_pow_twenty,
+        TNLean.MPS.AreaLaw.ALVV.neg_log_clusterBase_ge,
+        TNLean.MPS.AreaLaw.ALVV.log_q_mul_softLDTreeEll_le,
+        TNLean.MPS.AreaLaw.ALVV.log_Dc_le_of_log_q_mul_ell_le,
+        TNLean.MPS.AreaLaw.ALVV.softLDTree_scalar_calibration,
+        TNLean.MPS.AreaLaw.ALVV.softLDTree_cluster_order_and_bond,
+        TNLean.MPS.AreaLaw.ALVV.softLDTree_parameter_summary,
+        TNLean.MPS.AreaLaw.ALVV.soft_window_loss_tight_le,
+        TNLean.MPS.AreaLaw.ALVV.softWindowPerturbationLoss_tight_le,
+        TNLean.MPS.AreaLaw.ALVV.softLDTree_window_scalar_bounds}
+    \leanok
+    \uses{def:soft_ld_tree_scale,lem:soft_low_density_window_closeness}
+    Let $q\ge 2$, $w>0$, and $\eta_{\max}\ge 0$, and keep $g=\min\{w,1\}$,
+    $S=S(q,g,\eta_{\max})$, $\ell_{\mathrm{tree}}$, $m=4$,
+    $t=3\ell_{\mathrm{tree}}$, $k=\ell_{\mathrm{tree}}^2$, $D_c$,
+    $D_{\mathrm{single}}=D_c^2$, $M_{\mathrm{soft}}$, and $\xi$ from
+    Definition~\ref{def:soft_ld_tree_scale}. Put
+    $B_{\mathrm{res}}=g^2/(10^8(8\eta_{\max}+24))$ and
+    $T=2(\eta_{\max}+44)+8\log(192/B_{\mathrm{res}})$. Then:
     \begin{enumerate}
         \item $100\le\ell_{\mathrm{tree}}$,
               $10^{12}(\eta_{\max}+3)^2S^2/g\le\ell_{\mathrm{tree}}\le
@@ -826,11 +871,20 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
               $\eta_{\max}+34\le M_{\mathrm{soft}}\le 30\ell_{\mathrm{tree}}$,
               $0<\xi=g^4/(4\cdot 10^6(M_{\mathrm{soft}}+8))\le 1$,
               $2(\eta_{\max}+44)\le\min\{t,T\}$,
-              $\log D_c\le 581\ell_{\mathrm{tree}}S$, every residual scale with
-              $0\le C\le 4$ and $V\le 2(\eta_{\max}+44)$ is at most
-              $B_{\mathrm{res}}$, and for every $-32\le c_0\le\eta_{\max}+4$
-              and $c_1-c_0\ge g/2$ the Chebyshev factor obeys the strict bound
-              $D_c^{12}\Delta<10^{-5}$.
+              $\log(q\ell_{\mathrm{tree}})\le 7S$,
+              $\log D_c\le 581\ell_{\mathrm{tree}}S$,
+              $D_{\mathrm{single}}\le\exp(1162\ell_{\mathrm{tree}}S)$,
+              for every $0\le C\le 4$ and $V\le 2(\eta_{\max}+44)$ the
+              residual obeys
+              \begin{align}
+                  3\Bigl(8Ce^{-(T-V)/8}+\frac{t}{4}\Bigl(\frac{T}{t}\Bigr)^4\Bigr)
+                   & \le B_{\mathrm{res}},
+                  \label{eq:ch35_soft_ld_tree_res}
+              \end{align}
+              and for every $-32\le c_0\le\eta_{\max}+4$ and $c_1-c_0\ge g/2$
+              the Chebyshev factor
+              $\Delta=\bigl(2e^{-2k\sqrt{(c_1-c_0)/(M_{\mathrm{soft}}+\xi-c_0)}}\bigr)^2$
+              obeys the strict bound $D_c^{12}\Delta<10^{-5}$.
         \item For every $N\in\N$, the logarithmic cluster order $o$ and open
               member bond $(D_0+2)^k$ with $D_0=10\,o^2q^o$ satisfy
               $o\le 10\log(N+2)+101S$ and
@@ -839,29 +893,38 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
                    & \le\exp\bigl(11\ell_{\mathrm{tree}}^2(10\log(N+2)+101S)\log q\bigr).
                   \label{eq:ch35_soft_ld_tree_bond}
               \end{align}
-        \item With resolution $h=g^2/(5\cdot 10^4(8\eta+24))$, every
-              $0\le\eta'\le\eta$ and $0\le\rho\le h$ give windowed loss
+        \item For every $\eta\ge 0$, with resolution
+              $h=g^2/(5\cdot 10^4(8\eta+24))$, every $0\le\eta'\le\eta$ and
+              $0\le\rho\le h$ give windowed loss
               $\lceil(\eta'+h)/(2h)\rceil(\rho+h)^2/(w/2+h)^2\le 1/50000$; for
               every $M\ge\eta_{\max}+34$, $R\le M+2$, $|c|\le\eta_{\max}+34$,
               and $0<\xi\le\min\{1,g^4/(4\cdot 10^6(M+8))\}$, the perturbation
               loss of Lemma~\ref{lem:soft_low_density_window_closeness} obeys
-              $\delta_R(c)\le 1/50000$.
+              $\delta_R(c)\le 1/50000$. In particular, for every
+              $3w\le\eta\le\eta_{\max}$ and $R\le M_{\mathrm{soft}}+2$, the
+              windowed losses, perturbation losses, cutoff separation
+              $c_0<c_1\le M_{\mathrm{soft}}+\xi$, and strict contraction
+              $D_{\mathrm{single}}^6\Delta<10^{-5}$ hold simultaneously.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:soft_low_density_window_closeness}
     Increasing the prefactor of $\ell_{\mathrm{tree}}$ from $10^{10}$ to
-    $10^{12}$ preserves $\log(q\ell_{\mathrm{tree}})\le 7S$ and
-    $\log D_c\le 581\ell_{\mathrm{tree}}S$, while shrinking the fourth-order
-    remainder $T^4/(36\ell_{\mathrm{tree}}^3)$ by $10^6$ so it lies below
-    $B_{\mathrm{res}}/2$ with $T\le 14(\eta_{\max}+3)S$. Since
-    $g\ell_{\mathrm{tree}}\ge(10^6S)^2$, the Chebyshev exponent dominates
-    $12\log D_c+\log(4\cdot 10^5)+12$, giving $D_c^{12}\Delta<e^{-12}<10^{-5}$.
+    $10^{12}$ preserves $\log(q\ell_{\mathrm{tree}})\le 7S$ (via $20\le e^3$)
+    and $\log D_c\le 581\ell_{\mathrm{tree}}S$, while shrinking the
+    fourth-order remainder $T^4/(36\ell_{\mathrm{tree}}^3)$ by $10^6$ so it
+    lies below $B_{\mathrm{res}}/2$ with $T\le 14(\eta_{\max}+3)S$,
+    establishing~(\ref{eq:ch35_soft_ld_tree_res}). Since
+    $g\ell_{\mathrm{tree}}\ge(10^6S)^2$, the Chebyshev exponent
+    $4k\sqrt{(c_1-c_0)/(M_{\mathrm{soft}}+\xi-c_0)}$ dominates
+    $12\log D_c+\log 4+12$, giving $D_c^{12}\Delta\le e^{-12}<10^{-5}$.
     The cluster-order denominator satisfies $-\log(2(e^{1/3}-1))\ge 1/5$, and
     bounding $-\log\log(1+\xi/(96\ell_{\mathrm{tree}}))\le 20S$ yields
     $o\le 10\log(N+2)+101S$ and~(\ref{eq:ch35_soft_ld_tree_bond}). The
     $50$-fold smaller denominators in $h$ and $\xi$ lower both the windowed
-    loss and $\delta_R(c)$ from $1/1000$ to $1/50000$.
+    loss and $\delta_R(c)$ from $1/1000$ to $1/50000$, and combining these
+    bounds at $c_1=\mu_0+\eta-w$ and $c_0=\mu_0+\eta-2w+\rho_1$ gives the
+    simultaneous window and contraction inequalities for
+    $3w\le\eta\le\eta_{\max}$.
 \end{proof}
 
 \begin{theorem}[Long-interval fourth-order soft word family and merge-tree asymptotics]
@@ -871,7 +934,7 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
         TNLean.MPS.AreaLaw.ALVV.exists_long_interval_fourthOrder_soft_ld_word_family,
         TNLean.MPS.AreaLaw.ALVV.softLDTree_shrinking_asymptotics}
     \leanok
-    \uses{lem:soft_ld_tree_calibration,lem:soft_low_density_polynomial_core}
+    \uses{def:soft_ld_tree_scale}
     \begin{enumerate}
         \item \emph{Multi-round nested word-power viability.} Let $\widehat G$
               be Hermitian with $\|\widehat G\|\le M$, and suppose every
@@ -880,14 +943,14 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
               $c_0<c_1\le M$ and
               $\Delta=(2e^{-2k\sqrt{(c_1-c_0)/(M-c_0)}})^2$, for every word
               length $a\in\N$, the span of all images of a $\delta$-viable
-              subspace $S$ for $\widehat G_{\le c_1}$ ($\delta<1$) under
+              subspace $V$ for $\widehat G_{\le c_1}$ ($\delta<1$) under
               ordered products of $a$ members of $W$ has dimension at most
-              $n^a\dim S$ and is $\Delta^a/(1-\delta)^2$-viable for
+              $n^a\dim V$ and is $\Delta^a/(1-\delta)^2$-viable for
               $\widehat G_{\le c_0}$.
         \item \emph{Prescribed long-interval soft family.} Let $q\ge 2$, $w>0$,
               $\eta_{\max}\ge 0$, and keep $\ell=\ell_{\mathrm{tree}}(q,w,\eta_{\max})$,
               $D_c$, $D_{\mathrm{single}}=D_c^2$, $M_{\mathrm{soft}}$, $\xi$,
-              and $(D_0+2)^k$ from Lemma~\ref{lem:soft_ld_tree_calibration}.
+              and $(D_0+2)^k$ from Definition~\ref{def:soft_ld_tree_scale}.
               For every nearest-neighbour interaction $0\le h_i\le 1$ on $L$
               qudits and every long interval $J=[p_0,r_0)\subseteq[0,L)$ with
               $r_0-p_0>4\ell$, there exist five-region cuts with attained
@@ -896,8 +959,9 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
               open matrix product operator of bond $(D_0+2)^k$ obeying
               (\ref{eq:ch35_soft_ld_tree_bond}) at $N=L$, chosen before every
               admissible bulk estimate $e_j-10\le p_j\le e_j$ ($j\in\{0,2,4\}$)
-              and every $0\le\eta\le\eta_{\max}$. For each admissible $p$, the
-              soft approximant $\widehat G$ satisfies
+              and every $0\le\eta\le\eta_{\max}$. For each admissible $p$, with
+              $G_{\mathrm{soft}}$ denoting the exact three-bulk soft
+              Hamiltonian, the soft approximant $\widehat G$ satisfies
               $\|G_{\mathrm{soft}}-\widehat G\|\le\xi$ and
               $\|\widehat G\|\le M_{\mathrm{soft}}+\xi\le 31\ell$, and for
               every $0\le\eta\le\eta_{\max}$ there exist
@@ -907,8 +971,8 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
               $G(u)$ denotes the spectral subspace of the raw Hamiltonian below
               $E_0+u$), $D_{\mathrm{single}}^6\Delta<10^{-5}$, and for every
               $a\in\N$ the length-$a$ words in $W$ map every $\delta$-viable
-              subspace for $T_{\mathrm{hi}}$ ($\delta<1$) into a subspace of
-              dimension at most $n^a\dim S$ that is
+              subspace $V$ for $T_{\mathrm{hi}}$ ($\delta<1$) into a subspace of
+              dimension at most $n^a\dim V$ that is
               $\Delta^a/(1-\delta)^2$-viable for $T_{\mathrm{lo}}$.
         \item \emph{Shrinking-buffer merge-tree asymptotics.} For every
               $\eta_{\max}\ge 0$, there exist constants $C_D,C_B,C_M>0$
@@ -946,7 +1010,8 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
     word-power improvement; when $\eta<3w$, $G(\eta-3w)=\{0\}$ and taking
     $T_{\mathrm{lo}}=\{0\}$, $T_{\mathrm{hi}}=G(\eta)$, $\Delta=0$ discharges
     every clause. For part~3, $w\ge\mu/(12\log(L+2))$ and $\mu\le\eta_{\max}$
-    give $g^{-1}\le(\eta_{\max}+12)\log(L+2)/\mu$, hence
+    give $g^{-1}\le(\eta_{\max}+12)\log(L+2)/\mu$, hence with
+    $K=2\cdot 10^{12}(\eta_{\max}+3)^2(\eta_{\max}+12)$ one has
     $\ell\le K(\log(L+2)/\mu)S^2$, and substituting into
     Lemma~\ref{lem:soft_ld_tree_calibration}(1),(2) yields
     (\ref{eq:ch35_soft_ld_tree_asymptotics}).

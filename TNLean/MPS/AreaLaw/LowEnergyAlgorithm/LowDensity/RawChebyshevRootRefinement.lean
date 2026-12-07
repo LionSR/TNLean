@@ -115,7 +115,9 @@ def HasRawChebyshevRefinedRitzOutput {L q : ℕ} (K : ℝ) (count : ℕ)
     ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
       minEigenvalue hRaw + Eoff + δ
 
-private theorem hasRawChebyshevRefinedRitzOutput_mono_energy {L q count : ℕ}
+/-- Monotonicity of the energy ceiling in `HasRawChebyshevRefinedRitzOutput`. Auxiliary to ALVV,
+arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`), lines 1869–1878. -/
+theorem hasRawChebyshevRefinedRitzOutput_mono_energy {L q count : ℕ}
     {K etaLD c₀ c₁ v E1 E2 δ : ℝ} {Φ : ManyBody.BondInteraction L q}
     {h0 : ∀ i, 0 ≤ Φ.term i} {hq : 0 < q}
     {S0 : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))}
