@@ -8,9 +8,12 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint
 
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointAutomaticPeriodicAdjoint
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockActionGram
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockGramAdjoint
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockSliceAdjoint
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointEndpointUnitaryGaugeTransport
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointFusionGramWhitening
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedIntersection
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedOpenKernel
@@ -42,6 +45,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutati
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGroundSpace
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfAxioms
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfEndpointObstructions
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfInvertible
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfObstruction
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfOneSite
@@ -50,6 +54,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRepS3
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeighted
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedAxioms
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonisometricWeakHopfRealization
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarEnlargedWeakHopf
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarSupport

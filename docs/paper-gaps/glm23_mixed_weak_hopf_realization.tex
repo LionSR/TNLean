@@ -760,6 +760,110 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                                   \leanid{MPSTensor.MPOSymmetry.orthonormalizeBlockAction},
                                   \leanid{MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_isometric},
                                   \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_actionLMatrixGaugeEquiv}).}
+                        \item \emph{Elimination of isometric fusion, row-unitarity,
+                                  periodic-adjoint, and raw operator-unitarity
+                                  premises, and sharp non-unitarity
+                                  obstructions:} For column-unitary normal
+                              pairwise gauge-phase-separated endpoint operators,
+                              row unitarity is equivalent to column unitarity,
+                              fusion completeness holds without isometric fusion
+                              maps, and a four-term double-sum commutator
+                              identity shows that the fusion multiplicity Gram
+                              matrix $(H^F_{a,b,c})_{\mu,\nu}
+                              =\chi_c^{-1}\mathrm{tr}((W^F_{ab;c,\mu})^\dagger
+                              W^F_{ab;c,\nu})$ is positive definite and inverts
+                              $V^F_{ab;c,\mu} = \sum_\nu
+                              (H^F_{a,b,c})^{-1}_{\mu,\nu}
+                              (W^F_{ab;c,\nu})^\dagger$. Whitening by
+                              $(H^F_{a,b,c})^{1/2}$ produces isometric fusion
+                              maps and transforms $L$-matrices by right
+                              multiplication by $(H^F_{a,b,c})^{-1/2}$; under a
+                              fusion ring, the unit fusion channels
+                              $k_e(a)\in N_{a,\bar a}^{e_0}$ automatically
+                              supply unitary bond gauges and periodic adjoint
+                              duality without imposing
+                              \leanid{MPOTensor.IsPeriodicAdjointFamily} or row
+                              unitarity. Simultaneous fusion and action
+                              whitening makes every multi-block $L$-matrix
+                              unitary, recovers $H^F_{a,b,c}$ directly from
+                              $(L^{a,b}_{x,y})^\dagger L^{a,b}_{x,y}$ when
+                              action maps are isometric (so literal $L_0=L_1$
+                              preserves the action maps and weighted common
+                              operator verbatim while eliminating non-isometric
+                              fusion), and derives weighted Frobenius
+                              reciprocity and all fifteen
+                              B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms
+                              under either whitened $L$-matrix gauge
+                              equivalence or raw $L$-matrix gauge equivalence
+                              with coboundary-scaled fusion Gram matrices
+                              $H^F_{1;a,b,c}=(\kappa_a\kappa_b/\kappa_c)^2
+                              H^F_{0;a,b,c}$. Virtual-bond gauge transport
+                              $O_a\mapsto X_a^{-1}O_a X_a$ leaves every
+                              periodic operator $\mathrm{mpo}(O_a,L)$,
+                              normality, separation, periodic adjoint duality,
+                              and action $L$-matrix invariant, rescuing any raw
+                              non-unitary endpoint operator family that is
+                              virtually gauge-equivalent to a column-unitary
+                              family. Conversely, three bond-dimension-one
+                              witnesses on $d=2$ prove that physical unitarity
+                              up to virtual-bond gauge and multiplicative
+                              closure are sharp: the Hermitian projector family
+                              $\{I_2,\mathrm{diag}(1,0)\}$ satisfies normality,
+                              separation, periodic adjoint duality, block-scalar
+                              physical Gram, complete isometric fusion and
+                              action, and weighted dual-endpoint gauges for
+                              every positive weight $w_0>0$, yet admits no
+                              \leanid{MPSTensor.MPOSymmetry.IsBNSWeakHopfData}
+                              for any positive weight $w_0$, antipode $T$, or
+                              integral $\Omega$; the physically non-unitary
+                              $\mathbb Z_2$ fusion-ring family
+                              $\{I_2,\bigl(\begin{smallmatrix}1 & 1 \\ 0 & -1\end{smallmatrix}\bigr)\}$
+                              satisfies fusion-ring closure, block-scalar
+                              physical Gram, and isometric fusion and action
+                              while admitting no periodic adjoint duality; and
+                              $\{I_2,\mathrm{diag}(1,i)\}$ is unitary, normal,
+                              and separated without periodic adjoint duality,
+                              whereas at $\chi\equiv 1$ column unitarity plus
+                              raw exact fusion automatically implies an
+                              involutive periodic adjoint duality without any
+                              fusion-ring premise.\footnote{Formalized across
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointFusionGramWhitening}
+                                  (\leanid{MPSTensor.MPOSymmetry.rowUnitary_iff_colUnitary},
+                                  \leanid{MPSTensor.MPOSymmetry.conjTranspose_mul_commute_of_doubleSum},
+                                  \leanid{MPSTensor.MPOSymmetry.fusion_complete_of_colUnitary},
+                                  \leanid{MPSTensor.MPOSymmetry.fusionGramMatrix},
+                                  \leanid{MPSTensor.MPOSymmetry.fusionGram_and_inversion_of_unitary},
+                                  \leanid{MPSTensor.MPOSymmetry.actionLMatrix_fusionRegauge},
+                                  \leanid{MPSTensor.MPOSymmetry.fusionWhiteningGauge},
+                                  \leanid{MPSTensor.MPOSymmetry.orthonormalizeFusionVF},
+                                  \leanid{MPSTensor.MPOSymmetry.orthonormalizeFusionWF},
+                                  \leanid{MPSTensor.MPOSymmetry.orthonormalizeFusion}),
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointAutomaticPeriodicAdjoint}
+                                  (\leanid{MPSTensor.MPOSymmetry.exists_unitaryBondGauge_of_fusionRing_unitary},
+                                  \leanid{MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_nonisometric},
+                                  \leanid{MPSTensor.MPOSymmetry.fusionGramMatrix_eq_actionLMatrix_gram},
+                                  \leanid{MPSTensor.MPOSymmetry.supportWhitening_smul_sq}),
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonisometricWeakHopfRealization}
+                                  (\leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_whitened_actionLMatrixGaugeEquiv},
+                                  \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion_and_action},
+                                  \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion}),
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointEndpointUnitaryGaugeTransport}
+                                  (\leanid{MPSTensor.MPOSymmetry.virtualBondGaugeMPO},
+                                  \leanid{MPSTensor.MPOSymmetry.mpo_virtualBondGaugeMPO},
+                                  \leanid{MPSTensor.MPOSymmetry.actionLMatrix_virtualBondGauge},
+                                  \leanid{MPSTensor.MPOSymmetry.exists_isPeriodicAdjointFamily_of_virtualGauge_unitary},
+                                  \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_virtualGauge_unitary}),
+                                  and
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfEndpointObstructions}
+                                  (\leanid{MPSTensor.MPOSymmetry.projectorMPO},
+                                  \leanid{MPSTensor.MPOSymmetry.projectorMPO_not_virtualGauge_colUnitary},
+                                  \leanid{MPSTensor.MPOSymmetry.not_isBNSWeakHopfData_of_projector_mpo},
+                                  \leanid{MPSTensor.MPOSymmetry.nonunitaryZ2FamilyMPO},
+                                  \leanid{MPSTensor.MPOSymmetry.nonunitaryZ2FamilyMPO_fusion_and_action},
+                                  \leanid{MPSTensor.MPOSymmetry.not_isPeriodicAdjointFamily_of_nonunitaryZ2FamilyMPO},
+                                  \leanid{MPSTensor.MPOSymmetry.nonAdjointClosedUnitaryMPO},
+                                  \leanid{MPSTensor.MPOSymmetry.not_isPeriodicAdjointFamily_of_nonAdjointClosed_unitary_mpo},
+                                  \leanid{MPSTensor.MPOSymmetry.exists_isPeriodicAdjointFamily_of_unitary_bondDim_one}).}
                     \end{itemize}
           \end{enumerate}
 \end{enumerate}
@@ -771,13 +875,14 @@ $\mathbb C^{a+d_0+d_1}$, the arbitrary-multiplicity ($m(a)>0$, $m(e_0)=1$)
 active-space realization from fusion data, its upgrade to the
 B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf algebra axioms (including the
 arbitrary multi-block $s\ge 1$ joint-space realization, one-site reduction,
-and unconditional bond-dimension-one permutation regime), and the automatic
+and unconditional bond-dimension-one permutation regime), the automatic
 derivation of weighted Frobenius reciprocity data and combinatorial
-Perron--Frobenius weights from raw gauge-equivalent action $L$-matrices under
-block-scalar endpoint physical Gram matrices, unitary normal periodic-adjoint
-endpoint operators, and isometric fusion maps are now formalized in
-Section~\ref{sec:multiplicity_and_nonunital}. Three restrictions remain beyond
-them:
+Perron--Frobenius weights from raw gauge-equivalent action $L$-matrices without
+isometric fusion maps, row-unitarity redundancy, periodic-adjoint premises, or
+raw operator unitarity (up to virtual-bond gauge transport), and the sharp
+non-unitarity and adjoint-closure obstructions are now formalized in
+Section~\ref{sec:multiplicity_and_nonunital}. Two genuine obstructed boundaries
+remain beyond them:
 \begin{enumerate}
     \item \emph{Non-scalar endpoint physical Gram matrices.} Deriving
           cross-sector slice adjoints from periodic endpoint adjoint duality
@@ -795,27 +900,29 @@ them:
               \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_exists_weakHopfRepresentation_mixedMPO}
               and
               \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_exists_weakHopfRepresentation_activeMixedZ2}.}
-    \item \emph{Higher-multiplicity slice-adjoint derivation and one-site
-              injectivity.} While the active and nonunital enlarged weak-Hopf
-          realizations now accommodate arbitrary $m(a)>0$ with $m(e_0)=1$,
-          deriving dual-endpoint gauge data for $m(a)\ge 2$ uses proportional-to-adjoint
-          action maps and unit-channel fusion-cap alignment, and one-site
-          injectivity of the active mixed operator still fails in general for
-          $m\ge 2$; see
+    \item \emph{Higher-multiplicity unweighted slice-adjoint derivation,
+              one-site injectivity, and genuinely physically non-unitary
+              endpoint operators.} While the active and nonunital enlarged
+          weak-Hopf realizations accommodate arbitrary $m(a)>0$ with
+          $m(e_0)=1$, deriving unweighted dual-endpoint gauge data for
+          $m(a)\ge 2$ uses proportional-to-adjoint action maps and unit-channel
+          fusion-cap alignment, and one-site injectivity of the active mixed
+          operator fails in general for $m\ge 2$; see
           \href{https://sirui-lu.com/TNLean/paper-gaps/glm23_mixed_operator_one_site_injectivity.pdf}
-          {One-Site Injectivity of the Mixed-Path Common Operator}.
-    \item \emph{Non-unitary endpoint operators and non-isometric fusion maps.}
-          For row- and column-unitary normal endpoint operators with periodic
-          adjoint duality, isometric fusion maps, and block-scalar endpoint
-          physical Gram matrices, the weighted Frobenius reciprocity structure,
-          Perron--Frobenius block weights $w_t=\sum_{c,x}d_c M_{c,x,t}$, action
-          orthonormalization, and unitary $L$-matrix alignment are now derived
-          automatically from raw \leanid{MPOTensor.ActionLMatrixGaugeEquiv}
-          data alone (closing \ghissue{11255}). What remains open in this
-          direction is relaxing row/column unitarity or periodic adjoint
-          duality of the endpoint operators, or relaxing isometric endpoint
-          fusion maps $V^F=(W^F)^\dagger$ (in addition to the genuinely
-          obstructed non-scalar physical Gram case in item~1).
+          {One-Site Injectivity of the Mixed-Path Common Operator}. For
+          weighted $C^*$-weak-Hopf realizations under block-scalar physical
+          Gram matrices and fusion-ring multiplicities, isometric fusion maps,
+          row unitarity, explicit periodic-adjoint duality, and raw operator
+          unitarity (when virtually gauge-equivalent to a column-unitary family)
+          are now completely eliminated (closing \ghissue{11255} and
+          \ghissue{11260}). Beyond virtual-gauge unitarity, genuinely
+          physically non-unitary endpoint operators (such as
+          \leanid{MPSTensor.MPOSymmetry.projectorMPO} and
+          \leanid{MPSTensor.MPOSymmetry.nonunitaryZ2FamilyMPO}) and
+          non-fusion-closed unitary operators
+          (\leanid{MPSTensor.MPOSymmetry.nonAdjointClosedUnitaryMPO}) are
+          provably obstructed against B\"ohm--Nill--Szlach\'anyi
+          $C^*$-weak-Hopf realization or periodic adjoint duality.
 \end{enumerate}
 This note does not assert a counterexample to the source's
 phase-classification theorem.
