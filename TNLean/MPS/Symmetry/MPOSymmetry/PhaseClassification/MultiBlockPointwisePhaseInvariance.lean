@@ -33,8 +33,10 @@ endpoint:
 **Scope restriction (multi-block Haar-cointegral endpoint and exact-MPS ground spaces):**
 Necessity applies to varying-bond pointwise-normal exact-MPS ground paths whose `t = 0` endpoint
 carries `HasMultiBlockHaarCointegral` (automatically discharged for any unitarizable fusion-ring
-action with identity unit channel); off-Haar multi-block solutions and beyond-MPS gapped paths
-remain open. See `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+action with identity unit channel); off-Haar solutions with nonvanishing canonical global
+dimension (`HasNonzeroMultiBlockGlobalDim`) are established in
+`FusionMultiBlockCanonicalRigidity.lean`, while degenerate `λ_t(L) = 0` solutions and beyond-MPS
+gapped paths remain open. See `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1240–1331,
 1551–1650); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2.
@@ -352,18 +354,27 @@ private theorem hasMultiBlockHaarCointegral_of_permGaugeEquiv {r s : ℕ}
   dsimp only at hG; rw [hG]
   exact hasMultiBlockHaarCointegral_regauge G (hasMultiBlockHaarCointegral_permute σ hH)
 
-/-- **Block-permutation-plus-`GL` path invariance on `[0, 1]`:** along any family `L t` in
-`MultiBlockCoupledPentagonLocus F` with varying multiplicity tables `M t` and `t = 0` carrying
-`HasMultiBlockHaarCointegral`, if every convergent parameter sequence has a subsequence whose
-regauged `L`-symbols converge to a block permutation of the limit, then the endpoints satisfy
+/-- **Abstract clopen-orbit varying-multiplicity path invariance on `[0, 1]`:** along any family
+`L t ∈ MultiBlockCoupledPentagonLocus F` with varying multiplicity tables `M t`, if every
+coupled-pentagon solution equivalent to `L 0` under `MultiBlockLSymbolPermGaugeEquiv` is locally
+rigid in `MultiBlockCoupledPentagonLocus F` and every block-permuted `GL`-orbit of `L 0` is closed
+inside `MultiBlockCoupledPentagonLocus F`, then permuted regauged-subsequence convergence implies
 `MultiBlockLSymbolPermGaugeEquiv (L 1) (L 0)`.
 Source: GLM23, `arXiv:2203.12563v3`, §§3 & 5; ENO05, Thm. 2.28. -/
-theorem multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path
+theorem multiBlockLSymbolPermGaugeEquiv_endpoints_of_localRigidity_and_orbitClosed
     {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {F : FusionFSymbols Nf}
     (M : unitInterval → Fin r → Fin s → Fin s → ℕ)
     (L : ∀ t : unitInterval, MultiBlockLSymbols Nf (M t))
     (hMem : ∀ t : unitInterval, L t ∈ MultiBlockCoupledPentagonLocus F)
-    (hHaar₀ : HasMultiBlockHaarCointegral (L 0))
+    (hOpen : ∀ {M' : Fin r → Fin s → Fin s → ℕ} (L' : MultiBlockLSymbols Nf M'),
+      L' ∈ MultiBlockCoupledPentagonLocus F → MultiBlockLSymbolPermGaugeEquiv L' (L 0) →
+      ∃ U : Set (MultiBlockLSymbols Nf M'), IsOpen U ∧ L' ∈ U ∧
+        ∀ L'' ∈ U, MultiBlockCoupledPentagon F L'' → MultiBlockLSymbolGaugeEquiv L'' L')
+    (hClosed : ∀ (τ : Equiv.Perm (Fin s))
+      (L' : MultiBlockLSymbols Nf (permuteMultiplicity τ (M 0))),
+      L' ∈ closure { X | MultiBlockLSymbolGaugeEquiv X (permuteMultiBlockLSymbols τ (L 0)) } →
+      L' ∈ MultiBlockCoupledPentagonLocus F →
+      MultiBlockLSymbolGaugeEquiv L' (permuteMultiBlockLSymbols τ (L 0)))
     (hSeq : ∀ (t₀ : unitInterval) (x : ℕ → unitInterval), Tendsto x atTop (𝓝 t₀) →
       ∃ (ρ : ℕ → ℕ) (σ : Equiv.Perm (Fin s))
         (hM : ∀ n, M (x (ρ n)) = permuteMultiplicity σ (M t₀))
@@ -386,17 +397,13 @@ theorem multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequen
     rintro _ _ rfl L₁ G L₂ hG
     exact ⟨Equiv.refl _, rfl, (MultiBlockLSymbolGaugeEquiv.symm ⟨G, rfl⟩).trans hG⟩
   have hCopen : IsOpen C := isOpen_iff_mem_nhds.mpr fun t₀ ht₀ ↦ by
-    have hHaar_t₀ : HasMultiBlockHaarCointegral (L t₀) :=
-      hasMultiBlockHaarCointegral_of_permGaugeEquiv ht₀ hHaar₀
     by_contra hNot
     obtain ⟨x, hx, hBad⟩ := exists_seq_forall_of_frequently (not_eventually.mp hNot)
     obtain ⟨ρ, σ, hM, G, _, hTend⟩ := hSeq t₀ x hx
-    have hHaarσ : permuteMultiBlockLSymbols σ (L t₀) ∈ MultiBlockHaarCoupledPentagonLocus F :=
-      ⟨⟨isInvertibleMultiBlockLSymbol_permute σ (hMem t₀).1,
-        multiBlockCoupledPentagon_permute σ (hMem t₀).2⟩,
-       hasMultiBlockHaarCointegral_permute σ hHaar_t₀⟩
-    obtain ⟨U, hUopen, hLU, hUsub⟩ :=
-      exists_open_nhds_multiBlockGaugeEquiv_of_mem_haarCoupledPentagon hHaarσ
+    obtain ⟨U, hUopen, hLU, hUsub⟩ := hOpen (permuteMultiBlockLSymbols σ (L t₀))
+      ⟨isInvertibleMultiBlockLSymbol_permute σ (hMem t₀).1,
+       multiBlockCoupledPentagon_permute σ (hMem t₀).2⟩
+      ((hPermEq σ (L t₀)).trans ht₀)
     obtain ⟨n, hn⟩ := (hTend.eventually (hUopen.mem_nhds hLU)).exists
     have hPent_n : MultiBlockCoupledPentagon F
         (hM n ▸ regaugeMultiBlockLSymbols (G n) (L (x (ρ n)))) := by
@@ -421,14 +428,15 @@ theorem multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequen
     have hStep : ∀ {Ma Mb : Fin r → Fin s → Fin s → ℕ} (hMab : Ma = Mb)
         (La : MultiBlockLSymbols Nf Ma) (Lb : MultiBlockLSymbols Nf Mb)
         (seq : ℕ → MultiBlockLSymbols Nf Ma),
-        La ∈ MultiBlockCoupledPentagonLocus F → Lb ∈ MultiBlockHaarCoupledPentagonLocus F →
+        La ∈ MultiBlockCoupledPentagonLocus F →
+        (∀ X : MultiBlockLSymbols Nf Mb,
+          X ∈ closure { Y | MultiBlockLSymbolGaugeEquiv Y Lb } →
+          X ∈ MultiBlockCoupledPentagonLocus F → MultiBlockLSymbolGaugeEquiv X Lb) →
         Tendsto seq atTop (𝓝 La) →
         (∀ n, MultiBlockLSymbolGaugeEquiv (hMab ▸ seq n) Lb) →
         MultiBlockLSymbolPermGaugeEquiv La Lb := by
-      rintro _ _ rfl La Lb seq hLa hLb hT hOrb
-      refine ⟨Equiv.refl _, rfl, ?_⟩
-      exact (closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_haar hLb).subset
-        ⟨mem_closure_of_tendsto hT (Eventually.of_forall hOrb), hLa⟩
+      rintro _ _ rfl La Lb seq hLa hCl hT hOrb
+      exact ⟨Equiv.refl _, rfl, hCl La (mem_closure_of_tendsto hT (Eventually.of_forall hOrb)) hLa⟩
     have hOrb : ∀ n, MultiBlockLSymbolGaugeEquiv
         (hMeq ▸ (hM₂ (ψ n) ▸ regaugeMultiBlockLSymbols (G₂ (ψ n)) (L (x (ρ (ψ n))))))
         (permuteMultiBlockLSymbols τ (L 0)) := fun n ↦ by
@@ -458,13 +466,39 @@ theorem multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequen
         (fun n ↦ hM₂ (ψ n) ▸ regaugeMultiBlockLSymbols (G₂ (ψ n)) (L (x (ρ (ψ n)))))
         ⟨isInvertibleMultiBlockLSymbol_permute σ₂ (hMem t₀).1,
           multiBlockCoupledPentagon_permute σ₂ (hMem t₀).2⟩
-        ⟨⟨isInvertibleMultiBlockLSymbol_permute τ (hMem 0).1,
-          multiBlockCoupledPentagon_permute τ (hMem 0).2⟩,
-         hasMultiBlockHaarCointegral_permute τ hHaar₀⟩
-        (hTend₂.comp hψ.tendsto_atTop) hOrb
+        (hClosed τ) (hTend₂.comp hψ.tendsto_atTop) hOrb
     exact ((hPermEq σ₂ (L t₀)).symm.trans hPermTo0).trans (hPermEq τ (L 0))
   have hUniv := IsClopen.eq_univ ⟨hCclosed, hCopen⟩ ⟨0, MultiBlockLSymbolPermGaugeEquiv.refl _⟩
   exact (show (1 : unitInterval) ∈ C from hUniv.symm ▸ trivial)
+
+/-- **Block-permutation-plus-`GL` path invariance on `[0, 1]`:** along any family `L t` in
+`MultiBlockCoupledPentagonLocus F` with varying multiplicity tables `M t` and `t = 0` carrying
+`HasMultiBlockHaarCointegral`, if every convergent parameter sequence has a subsequence whose
+regauged `L`-symbols converge to a block permutation of the limit, then the endpoints satisfy
+`MultiBlockLSymbolPermGaugeEquiv (L 1) (L 0)`.
+Source: GLM23, `arXiv:2203.12563v3`, §§3 & 5; ENO05, Thm. 2.28. -/
+theorem multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path
+    {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {F : FusionFSymbols Nf}
+    (M : unitInterval → Fin r → Fin s → Fin s → ℕ)
+    (L : ∀ t : unitInterval, MultiBlockLSymbols Nf (M t))
+    (hMem : ∀ t : unitInterval, L t ∈ MultiBlockCoupledPentagonLocus F)
+    (hHaar₀ : HasMultiBlockHaarCointegral (L 0))
+    (hSeq : ∀ (t₀ : unitInterval) (x : ℕ → unitInterval), Tendsto x atTop (𝓝 t₀) →
+      ∃ (ρ : ℕ → ℕ) (σ : Equiv.Perm (Fin s))
+        (hM : ∀ n, M (x (ρ n)) = permuteMultiplicity σ (M t₀))
+        (G : ∀ n, ∀ a u v, GL (Fin (M (x (ρ n)) a u v)) ℂ),
+        StrictMono ρ ∧
+        Tendsto (fun n ↦ hM n ▸ regaugeMultiBlockLSymbols (G n) (L (x (ρ n))))
+          atTop (𝓝 (permuteMultiBlockLSymbols σ (L t₀)))) :
+    MultiBlockLSymbolPermGaugeEquiv (L 1) (L 0) :=
+  multiBlockLSymbolPermGaugeEquiv_endpoints_of_localRigidity_and_orbitClosed M L hMem
+    (fun _ hL' hEq ↦ exists_open_nhds_multiBlockGaugeEquiv_of_mem_haarCoupledPentagon
+      ⟨hL', hasMultiBlockHaarCointegral_of_permGaugeEquiv hEq hHaar₀⟩)
+    (fun τ _ hCl hL' ↦ (closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_haar
+      ⟨⟨isInvertibleMultiBlockLSymbol_permute τ (hMem 0).1,
+        multiBlockCoupledPentagon_permute τ (hMem 0).2⟩,
+       hasMultiBlockHaarCointegral_permute τ hHaar₀⟩).subset ⟨hCl, hL'⟩)
+    hSeq
 
 end SubsequenceAndClopenness
 

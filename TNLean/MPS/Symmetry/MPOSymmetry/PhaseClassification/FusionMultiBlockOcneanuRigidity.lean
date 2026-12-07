@@ -22,7 +22,9 @@ Source: GLM23, `arXiv:2203.12563v3`, §3 (lines 517–605) & §5; ENO05, Thm. 2.
 **Scope restriction (multi-block Haar-cointegral locus):** The local rigidity, orbit
 clopenness, and path-invariance theorems in this module require membership in
 `MultiBlockHaarCoupledPentagonLocus` (covering all unitary and unitarizable multi-block
-solutions); off-Haar multi-block solutions remain open. Documented in
+solutions); off-Haar solutions with nonvanishing canonical global dimension
+(`HasNonzeroMultiBlockGlobalDim`) are established in `FusionMultiBlockCanonicalRigidity.lean`,
+leaving only degenerate vanishing-dimension (`λ_t(L) = 0`) solutions open. Documented in
 `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 -/
 

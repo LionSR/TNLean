@@ -36,7 +36,7 @@ set_option maxSynthPendingDepth 3
 set_option linter.mathlibStandardSet true
 
 noncomputable section
-open Filter Topology MPOTensor MPSTensor MPTensor
+open MPOTensor
 open scoped BigOperators Matrix
 namespace MPSTensor.MPOSymmetry
 
@@ -46,35 +46,6 @@ local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
 section CanonicalCointegralProperties
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
   {M : Fin r → Fin s → Fin s → ℕ} {e : Fin r} {dual : Fin r → Fin r}
-
-private theorem sum_single_fc {α : Type*} [Fintype α] (a : α) (f : α → ℂ)
-    (h : ∀ b, b ≠ a → f b = 0) : (∑ b, f b) = f a :=
-  Finset.sum_eq_single a (fun b _ hb ↦ h b hb) (by simp)
-
-private theorem sum_pull_dep3_fc {κ α : Type*} {β γ : α → Type*}
-    [Fintype κ] [Fintype α] [∀ a, Fintype (β a)] [∀ a, Fintype (γ a)]
-    (f : κ → (a : α) → β a → γ a → ℂ) :
-    (∑ k, ∑ a, ∑ b, ∑ c, f k a b c) = ∑ a, ∑ b, ∑ c, ∑ k, f k a b c :=
-  Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
-    (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm))
-
-private theorem sum_pull_dep4_fc {κ α : Type*} {β γ δ : α → Type*}
-    [Fintype κ] [Fintype α] [∀ a, Fintype (β a)] [∀ a, Fintype (γ a)]
-    [∀ a, Fintype (δ a)] (f : κ → (a : α) → β a → γ a → δ a → ℂ) :
-    (∑ k, ∑ a, ∑ b, ∑ c, ∑ d, f k a b c d) =
-      ∑ a, ∑ b, ∑ c, ∑ d, ∑ k, f k a b c d :=
-  Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ sum_pull_dep3_fc _)
-
-private theorem contAt_sum_fc {α ι : Type*} [TopologicalSpace α] {t : Finset ι}
-    {f : ι → α → ℂ} {x : α} (hf : ∀ i ∈ t, ContinuousAt (f i) x) :
-    ContinuousAt (fun y ↦ ∑ i ∈ t, f i y) x := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => simpa using continuousAt_const
-  | @insert i t hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (hf i (Finset.mem_insert_self i t)).add
-      (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
 
 /-- Exact `GL`-covariance of `canonicalMultiBlockCointegralWeight` with zero scalar anomaly:
 `\widetilde U_{c,x,t}(G · L) = G_{c,x,t} * \widetilde U_{c,x,t}(L) * G_{c,x,t}⁻¹`. -/
@@ -115,7 +86,8 @@ theorem canonicalMultiBlockCointegralWeight_regauge (hN : IsFusionRing Nf e dual
       Fin.ext (by have := l.isLt; have h1 : M e x x = 1 := (by simp [hMe]); omega)
     have hge_mul : GM e x x ie ie * Gi e x x ie ie = 1 := by
       have h1 := congrFun (congrFun (Units.mul_inv (G e x x)) ie) ie
-      rw [Matrix.mul_apply, sum_single_fc ie _ fun l hl ↦ absurd (hie l) hl] at h1
+      rw [Matrix.mul_apply, Finset.sum_eq_single ie (fun l _ hl ↦ absurd (hie l) hl) (by simp)]
+        at h1
       simpa [GM, Gi] using h1
     have hCreg : multiBlockPairC hN hMe (regaugeMultiBlockLSymbols G L) a x t =
         (Gi e x x ie ie) •
@@ -124,7 +96,7 @@ theorem canonicalMultiBlockCointegralWeight_regauge (hN : IsFusionRing Nf e dual
         smul_eq_mul, Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
       conv_lhs =>
         arg 2; ext i'; arg 2; ext j'
-        rw [sum_single_fc ie _ fun l hl ↦ absurd (hie l) hl]
+        rw [Finset.sum_eq_single ie (fun l _ hl ↦ absurd (hie l) hl) (by simp)]
       rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
         by dsimp only [GM, Gi, ie]; ring
     have hBreg : multiBlockPairB hN hMe K' a x t =
@@ -132,20 +104,20 @@ theorem canonicalMultiBlockCointegralWeight_regauge (hN : IsFusionRing Nf e dual
           ((Gi (dual a) x t)ᵀ *ₘ multiBlockPairB hN hMe K a x t *ₘ Gi a t x) := by
       ext j i; simp only [multiBlockPairB, K', Matrix.mul_apply, multiBlockFusDiag,
         multiBlockSeqGauge, Fintype.sum_sigma, Fintype.sum_prod_type]
-      rw [sum_single_fc t _ fun z hz ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun _ _ ↦ by simp [hz]]
+      rw [Finset.sum_eq_single t (fun z _ hz ↦ Finset.sum_eq_zero fun _ _ ↦
+        Finset.sum_eq_zero fun _ _ ↦ by simp [hz]) (by simp)]
       simp only [↓reduceDIte, Matrix.smul_apply, smul_eq_mul]
       have hinner : ∀ (i' : Fin (M a t x)) (j' : Fin (M (dual a) x t)),
           (∑ c', ∑ k', ∑ μ', (if hc : e = c' then
               if ⟨0, by rw [hN.apply_unit]; simp⟩ = hc ▸ μ' then GM e x x ie (hc ▸ k') else 0
             else 0) * K a (dual a) x x ⟨c', k', μ'⟩ ⟨t, i', j'⟩) =
           GM e x x ie ie * multiBlockPairB hN hMe K a x t j' i' := fun i' j' ↦ by
-        rw [sum_single_fc e _ fun c' hc ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm hc]]
+        rw [Finset.sum_eq_single e (fun c' _ hc ↦ Finset.sum_eq_zero fun _ _ ↦
+          Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm hc]) (by simp)]
         simp only [↓reduceDIte]
-        rw [sum_single_fc ie _ fun k' hk ↦ absurd (hie k') hk,
-          sum_single_fc (⟨0, by rw [hN.apply_unit]; simp⟩ : Fin (Nf a (dual a) e)) _
-            fun μ' hμ' ↦ by simp [Ne.symm hμ']]
+        rw [Finset.sum_eq_single ie (fun k' _ hk ↦ absurd (hie k') hk) (by simp),
+          Finset.sum_eq_single (⟨0, by rw [hN.apply_unit]; simp⟩ : Fin (Nf a (dual a) e))
+            (fun μ' _ hμ' ↦ by simp [Ne.symm hμ']) (by simp)]
         simp only [↓reduceIte]; rfl
       calc _ = ∑ i', ∑ j', GM e x x ie ie * multiBlockPairB hN hMe K a x t j' i' *
               (Gi a t x i' i * Gi (dual a) x t j' j) :=
@@ -200,19 +172,6 @@ theorem canonicalMultiBlockGlobalDim_regauge (hN : IsFusionRing Nf e dual)
     rw [canonicalMultiBlockCointegralWeight_regauge hN hMe hL G c x t, Matrix.trace_mul_cycle,
       Units.inv_mul (G c x t), Matrix.one_mul]
 
-private theorem continuousAt_matrix_inv_entry_fc {α ι : Type*} [TopologicalSpace α]
-    [Fintype ι] [DecidableEq ι] {A : α → Matrix ι ι ℂ} {x : α}
-    (hA : ContinuousAt A x) (hdet : (A x).det ≠ 0) (i j : ι) :
-    ContinuousAt (fun y ↦ (A y)⁻¹ i j) x := by
-  have hEq : (fun y ↦ (A y)⁻¹ i j) = fun y ↦ (A y).det⁻¹ * (A y).adjugate i j :=
-    funext fun y ↦ by simp [Matrix.inv_def, Ring.inverse_eq_inv']
-  rw [hEq]
-  refine (((continuous_id.matrix_det.continuousAt).comp hA).inv₀ hdet).mul ?_
-  have hadj : Continuous (fun B : Matrix ι ι ℂ ↦ B.adjugate i j) := by
-    simp only [Matrix.adjugate_apply]
-    exact (continuous_id.matrix_updateRow j continuous_const).matrix_det
-  exact hadj.continuousAt.comp hA
-
 /-- Continuity of `canonicalMultiBlockInv` at every invertible `L`. -/
 theorem continuousAt_canonicalMultiBlockInv {L : MultiBlockLSymbols Nf M}
     (hInv : IsInvertibleMultiBlockLSymbol L) (a b : Fin r) (x y : Fin s)
@@ -242,7 +201,11 @@ theorem continuousAt_canonicalMultiBlockInv {L : MultiBlockLSymbols Nf M}
   have hEq : (fun L' : MultiBlockLSymbols Nf M ↦ canonicalMultiBlockInv L' a b x y p q) =
       fun L' ↦ (toSq L')⁻¹ (eqv p) q := funext fun L' ↦ by
     simp only [canonicalMultiBlockInv, hcard, ↓reduceDIte]; rfl
-  rw [hEq]; exact continuousAt_matrix_inv_entry_fc htoSq.continuousAt hdet_ne (eqv p) q
+  rw [hEq]
+  exact continuousAt_pi.mp (continuousAt_pi.mp
+    ((continuousAt_matrix_inv _ (by
+      simpa only [Ring.inverse_eq_inv'] using continuousAt_inv₀ hdet_ne)).comp
+      htoSq.continuousAt) (eqv p)) q
 
 /-- Continuity of `canonicalMultiBlockCointegralWeight` at every
 `L ∈ MultiBlockCoupledPentagonLocus F`. -/
@@ -254,13 +217,13 @@ theorem continuousAt_canonicalMultiBlockCointegralWeight (hN : IsFusionRing Nf e
   have hGcont : ContinuousAt (fun L' ↦ canonicalMultiBlockGram hN hMe L' c x t) L :=
     continuousAt_pi.mpr fun j₁ ↦ continuousAt_pi.mpr fun j₂ ↦ by
       simp only [canonicalMultiBlockGram, Matrix.mul_apply, multiBlockPairB, multiBlockPairC]
-      exact contAt_sum_fc fun i _ ↦
+      exact tendsto_finsetSum _ fun i _ ↦
         (continuousAt_canonicalMultiBlockInv hL.1 (dual c) (dual (dual c)) x x _ _).mul
           (show Continuous (fun L' : MultiBlockLSymbols Nf M ↦
             L' (dual c) (dual (dual c)) x x _ _) by fun_prop).continuousAt
-  exact continuousAt_pi.mpr fun i ↦ continuousAt_pi.mpr fun j ↦
-    continuousAt_matrix_inv_entry_fc hGcont
-      (canonicalMultiBlockGram_det_ne_zero hN hMe hL c x t) i j
+  exact (continuousAt_matrix_inv _ (by
+    simpa only [Ring.inverse_eq_inv'] using
+      continuousAt_inv₀ (canonicalMultiBlockGram_det_ne_zero hN hMe hL c x t))).comp hGcont
 
 /-- Continuity of `canonicalMultiBlockGlobalDim` at every
 `L ∈ MultiBlockCoupledPentagonLocus F`. -/
@@ -270,7 +233,7 @@ theorem continuousAt_canonicalMultiBlockGlobalDim (hN : IsFusionRing Nf e dual)
     (hL : L ∈ MultiBlockCoupledPentagonLocus F) (t : Fin s) :
     ContinuousAt (fun L' ↦ canonicalMultiBlockGlobalDim hN hMe L' t) L := by
   simp only [canonicalMultiBlockGlobalDim, Matrix.trace, Matrix.diag_apply]
-  exact contAt_sum_fc fun c _ ↦ contAt_sum_fc fun x _ ↦ contAt_sum_fc fun i _ ↦
+  exact tendsto_finsetSum _ fun c _ ↦ tendsto_finsetSum _ fun x _ ↦ tendsto_finsetSum _ fun i _ ↦
     continuousAt_pi.mp (continuousAt_pi.mp
       (continuousAt_canonicalMultiBlockCointegralWeight hN hMe hL c x t) i) i
 
@@ -287,14 +250,21 @@ theorem multiBlockMatTriplePartialTraceRight_coprodLeft (U : MultiBlockBlockAlg 
     (L : MultiBlockLSymbols Nf M) (K : MultiBlockLSymbolInv Nf M) (P : MultiBlockExtPairAlg M) :
     multiBlockMatTriplePartialTraceRight U (multiBlockExtCoprodLeft L K P) =
       multiBlockExtCoprod L K (multiBlockMatPartialTraceRight U P) := by
+  have hpull4 : ∀ {κ α : Type} {β γ δ : α → Type} [Fintype κ] [Fintype α]
+      [∀ a, Fintype (β a)] [∀ a, Fintype (γ a)] [∀ a, Fintype (δ a)]
+      (f : κ → (a : α) → β a → γ a → δ a → ℂ),
+      (∑ k, ∑ a, ∑ b, ∑ c, ∑ d, f k a b c d) = ∑ a, ∑ b, ∑ c, ∑ d, ∑ k, f k a b c d :=
+    fun _ ↦ Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
+      (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
+        (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm)))
   funext a b x; ext ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩
   rw [multiBlockExtCoprod_apply]
   simp only [multiBlockMatTriplePartialTraceRight, multiBlockExtCoprodLeft,
     multiBlockMatPartialTraceRight]
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-    (Finset.sum_congr rfl fun _ _ ↦ sum_pull_dep4_fc _).trans (sum_pull_dep4_fc _)]
-  rw [Finset.sum_congr rfl fun _ _ ↦ sum_pull_dep4_fc _, sum_pull_dep4_fc]
+    (Finset.sum_congr rfl fun _ _ ↦ hpull4 _).trans (hpull4 _)]
+  rw [Finset.sum_congr rfl fun _ _ ↦ hpull4 _, hpull4]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
     Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
       simp only [Finset.sum_mul]
@@ -314,13 +284,13 @@ theorem multiBlockMatPartialTraceRight_coprod_integral_canonical (hN : IsFusionR
     ⟨fun a b u v ↦ ⟨K a b u v, hLK a b u v, hKL a b u v⟩, hPent⟩
   funext a t; ext ⟨z₁, i₁⟩ ⟨z₂, i₂⟩
   simp only [multiBlockMatPartialTraceRight, Pi.one_apply, Matrix.one_apply]
-  rw [sum_single_fc (dual a) _ fun c hc ↦ Finset.sum_eq_zero fun _ _ ↦
+  rw [Finset.sum_eq_single (dual a) (fun c _ hc ↦ Finset.sum_eq_zero fun _ _ ↦
     Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-      rw [multiBlockExtCoprod_integral_apply hN hMe L K]; simp [hc]]
+      rw [multiBlockExtCoprod_integral_apply hN hMe L K]; simp [hc]) (by simp)]
   rcases eq_or_ne z₁ z₂ with rfl | hz
-  · rw [sum_single_fc z₁ _ fun x hx ↦ Finset.sum_eq_zero fun _ _ ↦
+  · rw [Finset.sum_eq_single z₁ (fun x _ hx ↦ Finset.sum_eq_zero fun _ _ ↦
       Finset.sum_eq_zero fun _ _ ↦ by
-        rw [multiBlockExtCoprod_integral_apply hN hMe L K]; simp [Ne.symm hx]]
+        rw [multiBlockExtCoprod_integral_apply hN hMe L K]; simp [Ne.symm hx]) (by simp)]
     obtain ⟨Ci, hCCi, _⟩ := exists_multiBlockPairC_inv hN hMe hL a z₁ t
     obtain ⟨Bi, hBBi, hBiB⟩ := exists_multiBlockPairB_inv hN hMe hLK hKL hPent a z₁ t
     calc _ = (multiBlockPairC hN hMe L a z₁ t *ₘ
@@ -398,11 +368,12 @@ theorem multiBlockMatPartialTraceRight_coprod_canonical (hN : IsFusionRing Nf e 
                     L b c y z₁ ⟨x, j₁, k₁⟩ ⟨dual a, u₁, μ⟩ *
                       K b c y z₂ ⟨dual a, u₂, μ⟩ ⟨x, j₂, k₂⟩) *
                 multiBlockPairB hN hMe K a y z₂ u₂ i₂ := Finset.sum_congr rfl fun c _ ↦ by
-              rw [sum_single_fc y _ fun w hw ↦ Finset.sum_eq_zero fun _ _ ↦
+              rw [Finset.sum_eq_single y (fun w _ hw ↦ Finset.sum_eq_zero fun _ _ ↦
                 Finset.sum_eq_zero fun _ _ ↦ mul_eq_zero_of_right _ (Finset.sum_eq_zero fun _ _ ↦
                   Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
                     Finset.sum_eq_zero fun _ _ ↦ by
-                      rw [multiBlockExtCoprod_integral_apply hN hMe L K]; simp [Ne.symm hw])]
+                      rw [multiBlockExtCoprod_integral_apply hN hMe L K]; simp [Ne.symm hw]))
+                (by simp)]
               have hfa : ∀ k₁ k₂,
                   (∑ f, ∑ μ, ∑ u₁, ∑ u₂, L b c y z₁ ⟨x, j₁, k₁⟩ ⟨f, u₁, μ⟩ *
                     multiBlockExtCoprod L K (multiBlockIntegral e M) a f y
@@ -412,9 +383,9 @@ theorem multiBlockMatPartialTraceRight_coprod_canonical (hN : IsFusionRing Nf e 
                     (∑ μ, L b c y z₁ ⟨x, j₁, k₁⟩ ⟨dual a, u₁, μ⟩ *
                       K b c y z₂ ⟨dual a, u₂, μ⟩ ⟨x, j₂, k₂⟩) *
                     multiBlockPairB hN hMe K a y z₂ u₂ i₂ := fun k₁ k₂ ↦ by
-                rw [sum_single_fc (dual a) _ fun f hf ↦ Finset.sum_eq_zero fun _ _ ↦
+                rw [Finset.sum_eq_single (dual a) (fun f _ hf ↦ Finset.sum_eq_zero fun _ _ ↦
                   Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-                    rw [multiBlockExtCoprod_integral_apply hN hMe L K]; simp [hf]]
+                    rw [multiBlockExtCoprod_integral_apply hN hMe L K]; simp [hf]) (by simp)]
                 rw [Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm, Finset.sum_comm]
                 refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
                   (Finset.sum_congr rfl fun _ _ ↦ by
@@ -477,6 +448,11 @@ theorem multiBlockMatPartialTraceRight_coprod_canonical (hN : IsFusionRing Nf e 
           (∑ c, ∑ k₁ : Fin (M c y x), ∑ k₂ : Fin (M c y x), U c y x k₂ k₁ *
             ∑ μ : Fin (Nf b c f), L b c y z₁ ⟨x, j₁, k₁⟩ ⟨f, l₁, μ⟩ *
               K b c y z₂ ⟨f, l₂, μ⟩ ⟨x, j₂, k₂⟩) := by
+    have hpull3 : ∀ {κ α : Type} {β γ : α → Type} [Fintype κ] [Fintype α]
+        [∀ a, Fintype (β a)] [∀ a, Fintype (γ a)] (f : κ → (a : α) → β a → γ a → ℂ),
+        (∑ k, ∑ a, ∑ b, ∑ c, f k a b c) = ∑ a, ∑ b, ∑ c, ∑ k, f k a b c :=
+      fun _ ↦ Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
+        (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm))
     have hpull : ∀ (c : Fin r) (y : Fin s),
         (∑ k₁ : Fin (M c y x), ∑ k₂ : Fin (M c y x), U c y x k₂ k₁ *
           ∑ f, ∑ μ, ∑ l₁ : Fin (M f y z₁), ∑ l₂ : Fin (M f y z₂),
@@ -490,12 +466,12 @@ theorem multiBlockMatPartialTraceRight_coprod_canonical (hN : IsFusionRing Nf e 
       rw [Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
         Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦
           Finset.sum_comm)]
-      rw [Finset.sum_congr rfl fun _ _ ↦ sum_pull_dep3_fc _, sum_pull_dep3_fc]
+      rw [Finset.sum_congr rfl fun _ _ ↦ hpull3 _, hpull3]
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
         Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
           Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
     simp_rw [hpull]
-    rw [Finset.sum_comm, Finset.sum_congr rfl fun _ _ ↦ sum_pull_dep3_fc _, Finset.sum_comm]
+    rw [Finset.sum_comm, Finset.sum_congr rfl fun _ _ ↦ hpull3 _, Finset.sum_comm]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ (Finset.mul_sum _ _ _).symm
   rw [hLHS]
@@ -532,7 +508,7 @@ theorem canonicalMultiBlockGlobalDim_eq_of_pos (hN : IsFusionRing Nf e dual)
       Matrix.one_apply, Matrix.trace, Matrix.diag_apply]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun k₁ _ ↦ by
-        rw [sum_single_fc k₁ _ fun _ hk ↦ by simp [Ne.symm hk]]; simp
+        rw [Finset.sum_eq_single k₁ (fun _ _ hk ↦ by simp [Ne.symm hk]) (by simp)]; simp
   have hRHS : multiBlockDiagScalar (fun u ↦
         multiBlockMatBlockTrace (canonicalMultiBlockCointegralWeight hN hMe L) u 1)
         b t ⟨z, j₀⟩ ⟨z, j₀⟩ =
@@ -541,7 +517,7 @@ theorem canonicalMultiBlockGlobalDim_eq_of_pos (hN : IsFusionRing Nf e dual)
       Pi.one_apply, Matrix.one_apply, Matrix.trace, Matrix.diag_apply, ↓reduceDIte, ↓reduceIte]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun l₁ _ ↦ by
-        rw [sum_single_fc l₁ _ fun _ hl ↦ by simp [Ne.symm hl]]; simp
+        rw [Finset.sum_eq_single l₁ (fun _ _ hl ↦ by simp [Ne.symm hl]) (by simp)]; simp
   exact hLHS.symm.trans (h.trans hRHS)
 end CanonicalCointegralProperties
 end MPSTensor.MPOSymmetry

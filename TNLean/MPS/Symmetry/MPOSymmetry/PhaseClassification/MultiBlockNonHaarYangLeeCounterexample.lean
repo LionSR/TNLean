@@ -71,12 +71,14 @@ theorem isFusionRing_fibonacciFusionTable :
 Yang–Lee conjugate `ψ = (1 - √5) / 2`). -/
 def yangLeeGoldenRatio : ℝ := (1 + Real.sqrt 5) / 2
 
-private theorem yangLeeGoldenRatio_pos : 0 < yangLeeGoldenRatio := by
+/-- `yangLeeGoldenRatio` is strictly positive (`φ = (1 + √5) / 2 > 0`). -/
+theorem yangLeeGoldenRatio_pos : 0 < yangLeeGoldenRatio := by
   unfold yangLeeGoldenRatio
   have h5 : (0 : ℝ) < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
   linarith
 
-private theorem yangLeeGoldenRatio_sq :
+/-- The golden ratio satisfies `φ² = φ + 1` in `ℂ`. -/
+theorem yangLeeGoldenRatio_sq :
     (yangLeeGoldenRatio : ℂ) ^ 2 = (yangLeeGoldenRatio : ℂ) + 1 := by
   have hreal : yangLeeGoldenRatio ^ 2 = yangLeeGoldenRatio + 1 := by
     unfold yangLeeGoldenRatio
@@ -111,11 +113,12 @@ private theorem ylEval_ite (P : Prop) [Decidable P] (p : ℤ × ℤ) :
     (if P then ylEval p else 0) = ylEval (if P then p else (0, 0)) := by
   split_ifs <;> simp [ylEval]
 
-private theorem fib_le_one (u v t : Fin 2) : fibonacciFusionTable u v t ≤ 1 := by
+/-- Every Fibonacci fusion multiplicity is at most `1`. -/
+theorem fibonacciFusionTable_le_one (u v t : Fin 2) : fibonacciFusionTable u v t ≤ 1 := by
   revert u v t; decide
 
 private theorem fib_sub {u v t : Fin 2} (p₁ p₂ : Fin (fibonacciFusionTable u v t)) : p₁ = p₂ :=
-  Fin.ext (by have := fib_le_one u v t; omega)
+  Fin.ext (by have := fibonacciFusionTable_le_one u v t; omega)
 
 /-- Non-unitary Yang–Lee Fibonacci fusion `F`-symbols (`F^{τ,τ,τ}_τ = !![-φ, 1; -φ, φ]`). -/
 def yangLeeFSymbols : FusionFSymbols fibonacciFusionTable :=

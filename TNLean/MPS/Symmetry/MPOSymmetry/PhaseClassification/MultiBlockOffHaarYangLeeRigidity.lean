@@ -33,32 +33,13 @@ set_option maxSynthPendingDepth 3
 set_option linter.mathlibStandardSet true
 
 noncomputable section
-open Filter Topology MPOTensor MPSTensor MPTensor
-open scoped BigOperators Matrix
+open MPOTensor
 namespace MPSTensor.MPOSymmetry
 
 section YangLeeOffHaarRigidity
 
 private theorem hMe_fibonacci :
     ∀ x y : Fin 2, fibonacciFusionTable 0 x y = if x = y then 1 else 0 := by decide
-
-private theorem fib_sub_yl {u v t : Fin 2} (p₁ p₂ : Fin (fibonacciFusionTable u v t)) : p₁ = p₂ :=
-  Fin.ext (by have h : fibonacciFusionTable u v t ≤ 1 := (by revert u v t; decide); omega)
-
-private theorem yangLeeGoldenRatio_sq_c :
-    (yangLeeGoldenRatio : ℂ) ^ 2 = (yangLeeGoldenRatio : ℂ) + 1 := by
-  have hreal : yangLeeGoldenRatio ^ 2 = yangLeeGoldenRatio + 1 := by
-    unfold yangLeeGoldenRatio
-    have hsq : Real.sqrt 5 ^ 2 = (5 : ℝ) := Real.sq_sqrt (by norm_num)
-    nlinarith
-  exact_mod_cast hreal
-
-private theorem yangLeeGoldenRatio_ne_zero_c : (yangLeeGoldenRatio : ℂ) ≠ 0 := by
-  have hpos : 0 < yangLeeGoldenRatio := by
-    unfold yangLeeGoldenRatio
-    have h5 : (0 : ℝ) < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
-    linarith
-  exact Complex.ofReal_ne_zero.mpr hpos.ne'
 
 private theorem trace_inv_one_by_one_yl {m : ℕ} (hm : m = 1) (A : Matrix (Fin m) (Fin m) ℂ)
     (v : ℂ) (hv : v ≠ 0) (hA : ∀ i j, A i j = v) : (A⁻¹).trace = v⁻¹ := by
@@ -76,8 +57,11 @@ theorem canonicalMultiBlockGlobalDim_yangLeeLSymbols
       (((5 - Real.sqrt 5) / 2 : ℝ) : ℂ) := by
   have hinv : canonicalMultiBlockInv yangLeeLSymbols = yangLeeLSymbolsInv :=
     canonicalMultiBlockInv_eq yangLeeLSymbols_mul_inv yangLeeLSymbolsInv_mul
-  have hphi := yangLeeGoldenRatio_sq_c
-  have hphi_ne := yangLeeGoldenRatio_ne_zero_c
+  have hsub : ∀ {u v w : Fin 2} (p₁ p₂ : Fin (fibonacciFusionTable u v w)), p₁ = p₂ :=
+    fun {u v w} p₁ p₂ ↦ Fin.ext (by have := fibonacciFusionTable_le_one u v w; omega)
+  have hphi := yangLeeGoldenRatio_sq
+  have hphi_ne : (yangLeeGoldenRatio : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr yangLeeGoldenRatio_pos.ne'
   have h3phi : (3 : ℂ) - (yangLeeGoldenRatio : ℂ) = (((5 - Real.sqrt 5) / 2 : ℝ) : ℂ) := by
     push_cast [yangLeeGoldenRatio]; ring
   have hGval : ∀ (c x u : Fin 2) (hc : fibonacciFusionTable c x u = 1)
@@ -88,34 +72,25 @@ theorem canonicalMultiBlockGlobalDim_yangLeeLSymbols
       (canonicalMultiBlockCointegralWeight isFusionRing_fibonacciFusionTable hMe
         yangLeeLSymbols c x u).trace = w⁻¹ := fun c x u hc w hw hG ↦
     trace_inv_one_by_one_yl hc _ w hw hG
-  have hU000 : (canonicalMultiBlockCointegralWeight isFusionRing_fibonacciFusionTable hMe
-      yangLeeLSymbols 0 0 0).trace = 1 := by
-    refine (hGval 0 0 0 (by decide) 1 one_ne_zero fun i j ↦ ?_).trans (by norm_num)
+  have hU_one : ∀ (c x u : Fin 2), fibonacciFusionTable c x u = 1 → ¬ (c = 1 ∧ x = 1) →
+      (canonicalMultiBlockCointegralWeight isFusionRing_fibonacciFusionTable hMe
+        yangLeeLSymbols c x u).trace = 1 := fun c x u hc hne ↦ by
+    refine (hGval c x u hc 1 one_ne_zero fun i j ↦ ?_).trans (by norm_num)
     simp only [canonicalMultiBlockGram, hinv, Matrix.mul_apply, multiBlockPairB, multiBlockPairC,
       yangLeeLSymbols_apply, yangLeeLSymbolsInv_apply]
-    rw [Finset.sum_eq_single ⟨0, by decide⟩ (fun k _ hk ↦ (hk (fib_sub_yl k _)).elim) (by simp)]
-    simp
-  have hU011 : (canonicalMultiBlockCointegralWeight isFusionRing_fibonacciFusionTable hMe
-      yangLeeLSymbols 0 1 1).trace = 1 := by
-    refine (hGval 0 1 1 (by decide) 1 one_ne_zero fun i j ↦ ?_).trans (by norm_num)
-    simp only [canonicalMultiBlockGram, hinv, Matrix.mul_apply, multiBlockPairB, multiBlockPairC,
-      yangLeeLSymbols_apply, yangLeeLSymbolsInv_apply]
-    rw [Finset.sum_eq_single ⟨0, by decide⟩ (fun k _ hk ↦ (hk (fib_sub_yl k _)).elim) (by simp)]
-    simp
-  have hU101 : (canonicalMultiBlockCointegralWeight isFusionRing_fibonacciFusionTable hMe
-      yangLeeLSymbols 1 0 1).trace = 1 := by
-    refine (hGval 1 0 1 (by decide) 1 one_ne_zero fun i j ↦ ?_).trans (by norm_num)
-    simp only [canonicalMultiBlockGram, hinv, Matrix.mul_apply, multiBlockPairB, multiBlockPairC,
-      yangLeeLSymbols_apply, yangLeeLSymbolsInv_apply]
-    rw [Finset.sum_eq_single ⟨0, by decide⟩ (fun k _ hk ↦ (hk (fib_sub_yl k _)).elim) (by simp)]
-    simp
+    have hcu : fibonacciFusionTable c u x = 1 := by
+      have hsym : ∀ a b w : Fin 2, fibonacciFusionTable a b w = fibonacciFusionTable a w b := by
+        decide
+      rw [hsym]; exact hc
+    rw [Finset.sum_eq_single ⟨0, by dsimp; omega⟩ (fun k _ hk ↦ (hk (hsub k _)).elim) (by simp)]
+    simp [hne]
   have hU110 : (canonicalMultiBlockCointegralWeight isFusionRing_fibonacciFusionTable hMe
       yangLeeLSymbols 1 1 0).trace = 2 - (yangLeeGoldenRatio : ℂ) := by
     have htr := hGval 1 1 0 (by decide) ((yangLeeGoldenRatio : ℂ) ^ 2) (pow_ne_zero 2 hphi_ne)
       fun i j ↦ by
         simp only [canonicalMultiBlockGram, hinv, Matrix.mul_apply, multiBlockPairB,
           multiBlockPairC, yangLeeLSymbols_apply, yangLeeLSymbolsInv_apply]
-        rw [Finset.sum_eq_single ⟨0, by decide⟩ (fun k _ hk ↦ (hk (fib_sub_yl k _)).elim) (by simp)]
+        rw [Finset.sum_eq_single ⟨0, by decide⟩ (fun k _ hk ↦ (hk (hsub k _)).elim) (by simp)]
         simp; ring
     rw [htr]; apply inv_eq_of_mul_eq_one_right
     linear_combination (2 - (yangLeeGoldenRatio : ℂ)) * hphi - hphi
@@ -125,7 +100,7 @@ theorem canonicalMultiBlockGlobalDim_yangLeeLSymbols
       fun i j ↦ by
         simp only [canonicalMultiBlockGram, hinv, Matrix.mul_apply, multiBlockPairB,
           multiBlockPairC, yangLeeLSymbols_apply, yangLeeLSymbolsInv_apply]
-        rw [Finset.sum_eq_single ⟨0, by decide⟩ (fun k _ hk ↦ (hk (fib_sub_yl k _)).elim) (by simp)]
+        rw [Finset.sum_eq_single ⟨0, by decide⟩ (fun k _ hk ↦ (hk (hsub k _)).elim) (by simp)]
         simp
     rw [htr]; apply inv_eq_of_mul_eq_one_right
     linear_combination hphi
@@ -137,8 +112,10 @@ theorem canonicalMultiBlockGlobalDim_yangLeeLSymbols
   unfold canonicalMultiBlockGlobalDim
   rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
   fin_cases t <;> simp only [Fin.zero_eta, Fin.mk_one]
-  · rw [hU000, hU110, hZero 0 1 0 (by decide), hZero 1 0 0 (by decide), ← h3phi]; ring
-  · rw [hU011, hU101, hU111, hZero 0 0 1 (by decide), ← h3phi]; ring
+  · rw [hU_one 0 0 0 (by decide) (by decide), hU110, hZero 0 1 0 (by decide),
+      hZero 1 0 0 (by decide), ← h3phi]; ring
+  · rw [hU_one 0 1 1 (by decide) (by decide), hU_one 1 0 1 (by decide) (by decide), hU111,
+      hZero 0 0 1 (by decide), ← h3phi]; ring
 
 /-- `yangLeeLSymbols` satisfies `HasNonzeroMultiBlockGlobalDim` despite lying strictly outside
 `HasMultiBlockHaarCointegral` and `IsUnitarizableMultiBlockLSymbol`. -/

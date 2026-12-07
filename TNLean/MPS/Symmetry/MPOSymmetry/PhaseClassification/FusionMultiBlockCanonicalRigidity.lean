@@ -32,6 +32,12 @@ off-Haar coupled-pentagon solutions:
    and `actionLMatrixPermGaugeEquiv_endpoints_of_nonzeroDim`: unconditional varying-bond fixed-`F`
    phase invariance from a single nonzero-global-dimension endpoint.
 
+**Scope restriction (nonvanishing canonical global dimension):** The off-Haar local Ocneanu
+rigidity, full `GL`-orbit clopenness, and varying-bond phase-invariance results in this module
+retain the endpoint hypothesis `HasNonzeroMultiBlockGlobalDim` (`∀ t, λ_t(L) ≠ 0`, excluding
+degenerate coupled-pentagon solutions with vanishing canonical block global dimension, as well as
+beyond-MPS gapped paths). Documented in `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1240–1331,
 1551–1650); Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
 -/
@@ -41,7 +47,7 @@ set_option maxSynthPendingDepth 3
 set_option linter.mathlibStandardSet true
 
 noncomputable section
-open Filter Topology MPOTensor MPSTensor MPTensor
+open Filter Topology MPOTensor
 open scoped BigOperators Matrix
 namespace MPSTensor.MPOSymmetry
 
@@ -205,9 +211,11 @@ theorem multiBlockMatBlockTrace_normalized_one (hN : IsFusionRing Nf e dual)
   rw [htr, inv_mul_cancel₀ (hDim t)]
 
 /-- **Normalized canonical matrix cointegral identity:** for every
-`L ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F` with inverse `K` (no connectedness,
-positivity, or Haar assumption),
-`P_R^{W(L)}(Δ^{ext}_{L,K}(X)) = multiBlockDiagScalar (z ↦ λ_z^{W(L)}(X))`. -/
+`L ∈ MultiBlockCoupledPentagonLocus F` with inverse `K` (no connectedness, positivity, or Haar
+assumption),
+`P_R^{W(L)}(Δ^{ext}_{L,K}(X)) = multiBlockDiagScalar (z ↦ λ_z^{W(L)}(X))`. On
+`MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F` (`∀ t, λ_t(L) ≠ 0`), `W(L)` is additionally
+unit-normalized (`multiBlockMatBlockTrace_normalized_one`). -/
 theorem multiBlockMatPartialTraceRight_coprod_normalized (hN : IsFusionRing Nf e dual)
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
@@ -458,19 +466,22 @@ theorem hasNonzeroMultiBlockGlobalDim_of_isUnitary (hN : IsFusionRing Nf e dual)
   have hBC : ∀ a x t, multiBlockPairB hN hMe K a x t = (multiBlockPairC hN hMe L a x t)ᴴ :=
     fun _ _ _ ↦ rfl
   intro t
+  have htr_of_inv : ∀ (a : Fin r) (x : Fin s)
+      (Ci : Matrix (Fin (M (dual a) x t)) (Fin (M a t x)) ℂ),
+      multiBlockPairC hN hMe L a x t *ₘ Ci = 1 →
+      Ci *ₘ multiBlockPairC hN hMe L a x t = 1 →
+      (canonicalMultiBlockCointegralWeight hN hMe L (dual a) x t).trace =
+        ∑ j, ∑ i, Ci j i * star (Ci j i) := fun a x Ci hCCi hCiC ↦ by
+    have hBBi : multiBlockPairB hN hMe K a x t *ₘ Ciᴴ = 1 := by
+      rw [hBC, ← Matrix.conjTranspose_mul, hCiC, Matrix.conjTranspose_one]
+    rw [← Matrix.trace_transpose,
+      canonicalMultiBlockCointegralWeight_dual_transpose hN hMe hLK hKL hPent a x t hCCi hBBi]
+    simp [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
   have hterm_nonneg : ∀ (a : Fin r) (x : Fin s),
       0 ≤ ((canonicalMultiBlockCointegralWeight hN hMe L (dual a) x t).trace).re := by
     intro a x
     obtain ⟨Ci, hCCi, hCiC⟩ := exists_multiBlockPairC_inv hN hMe hL a x t
-    have hBBi : multiBlockPairB hN hMe K a x t *ₘ Ciᴴ = 1 := by
-      rw [hBC, ← Matrix.conjTranspose_mul, hCiC, Matrix.conjTranspose_one]
-    have hUT := canonicalMultiBlockCointegralWeight_dual_transpose hN hMe hLK hKL hPent
-      a x t hCCi hBBi
-    have htr : (canonicalMultiBlockCointegralWeight hN hMe L (dual a) x t).trace =
-        ∑ j, ∑ i, Ci j i * star (Ci j i) := by
-      rw [← Matrix.trace_transpose, hUT]
-      simp [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
-    rw [htr, Complex.re_sum]
+    rw [htr_of_inv a x Ci hCCi hCiC, Complex.re_sum]
     refine Finset.sum_nonneg fun j _ ↦ ?_
     rw [Complex.re_sum]
     refine Finset.sum_nonneg fun i _ ↦ ?_
@@ -478,14 +489,7 @@ theorem hasNonzeroMultiBlockGlobalDim_of_isUnitary (hN : IsFusionRing Nf e dual)
     exact Complex.normSq_nonneg _
   have he_pos : 0 < ((canonicalMultiBlockCointegralWeight hN hMe L (dual e) t t).trace).re := by
     obtain ⟨Ci, hCCi, hCiC⟩ := exists_multiBlockPairC_inv hN hMe hL e t t
-    have hBBi : multiBlockPairB hN hMe K e t t *ₘ Ciᴴ = 1 := by
-      rw [hBC, ← Matrix.conjTranspose_mul, hCiC, Matrix.conjTranspose_one]
-    have hUT := canonicalMultiBlockCointegralWeight_dual_transpose hN hMe hLK hKL hPent
-      e t t hCCi hBBi
-    have htr : (canonicalMultiBlockCointegralWeight hN hMe L (dual e) t t).trace =
-        ∑ j, ∑ i, Ci j i * star (Ci j i) := by
-      rw [← Matrix.trace_transpose, hUT]
-      simp [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
+    have htr := htr_of_inv e t Ci hCCi hCiC
     have hMett : M e t t = 1 := by simp [hMe]
     have hMdett : M (dual e) t t = 1 := by
       rw [isTransposeDual_of_mem_multiBlockCoupledPentagonLocus hN hMe hL e t t, hMett]
@@ -612,105 +616,19 @@ theorem
         StrictMono ρ ∧
         Tendsto (fun n ↦ hM n ▸ regaugeMultiBlockLSymbols (G n) (L (x (ρ n))))
           atTop (𝓝 (permuteMultiBlockLSymbols σ (L t₀)))) :
-    MultiBlockLSymbolPermGaugeEquiv (L 1) (L 0) := by
-  classical
-  let C : Set unitInterval := { t | MultiBlockLSymbolPermGaugeEquiv (L t) (L 0) }
-  have hPermEq : ∀ {M' : Fin r → Fin s → Fin s → ℕ} (σ : Equiv.Perm (Fin s))
-      (L' : MultiBlockLSymbols Nf M'),
-      MultiBlockLSymbolPermGaugeEquiv (permuteMultiBlockLSymbols σ L') L' :=
-    fun σ L' ↦ ⟨σ, rfl, MultiBlockLSymbolGaugeEquiv.refl _⟩
-  have hCastStep : ∀ {M₁ M₂ : Fin r → Fin s → Fin s → ℕ} (hM : M₁ = M₂)
-      (L₁ : MultiBlockLSymbols Nf M₁) (G : ∀ a u v, GL (Fin (M₁ a u v)) ℂ)
-      (L₂ : MultiBlockLSymbols Nf M₂),
-      MultiBlockLSymbolGaugeEquiv (hM ▸ regaugeMultiBlockLSymbols G L₁) L₂ →
-      MultiBlockLSymbolPermGaugeEquiv L₁ L₂ := by
-    rintro _ _ rfl L₁ G L₂ hG
-    exact ⟨Equiv.refl _, rfl, (MultiBlockLSymbolGaugeEquiv.symm ⟨G, rfl⟩).trans hG⟩
-  have hCopen : IsOpen C := isOpen_iff_mem_nhds.mpr fun t₀ ht₀ ↦ by
-    obtain ⟨hMe_t₀, hDim_t₀⟩ :=
-      hasNonzeroMultiBlockGlobalDim_of_permGaugeEquiv hN hMe₀ (hMem 0) ht₀ hDim₀
-    by_contra hNot
-    obtain ⟨x, hx, hBad⟩ := exists_seq_forall_of_frequently (not_eventually.mp hNot)
-    obtain ⟨ρ, σ, hM, G, _, hTend⟩ := hSeq t₀ x hx
-    have hMemσ : permuteMultiBlockLSymbols σ (L t₀) ∈
-        MultiBlockNonzeroDimCoupledPentagonLocus hN (permuteMultiplicity_unit hMe_t₀ σ) F :=
-      ⟨⟨isInvertibleMultiBlockLSymbol_permute σ (hMem t₀).1,
-        multiBlockCoupledPentagon_permute σ (hMem t₀).2⟩,
-       hasNonzeroMultiBlockGlobalDim_permute hN hMe_t₀ (hMem t₀).1 σ hDim_t₀⟩
-    obtain ⟨U, hUopen, hLU, hUsub⟩ :=
-      exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim hN (permuteMultiplicity_unit hMe_t₀ σ)
-        hMemσ
-    obtain ⟨n, hn⟩ := (hTend.eventually (hUopen.mem_nhds hLU)).exists
-    have hPent_n : MultiBlockCoupledPentagon F
-        (hM n ▸ regaugeMultiBlockLSymbols (G n) (L (x (ρ n)))) := by
-      have haux : ∀ {M₁ M₂ : Fin r → Fin s → Fin s → ℕ} (h : M₁ = M₂)
-          (X : MultiBlockLSymbols Nf M₁),
-          MultiBlockCoupledPentagon F X → MultiBlockCoupledPentagon F (h ▸ X) := by
-        rintro _ _ rfl _ hP; exact hP
-      exact haux (hM n) _ (multiBlockCoupledPentagon_regauge F (G n) (hMem (x (ρ n))).2)
-    have hEq_n : MultiBlockLSymbolPermGaugeEquiv (L (x (ρ n))) (L t₀) :=
-      (hCastStep (hM n) (L (x (ρ n))) (G n) _ (hUsub _ hn hPent_n)).trans (hPermEq σ (L t₀))
-    exact hBad (ρ n) (hEq_n.trans ht₀)
-  have hCclosed : IsClosed C := isSeqClosed_iff_isClosed.mp fun x t₀ hxC hx ↦ by
-    obtain ⟨ρ, σ₂, hM₂, G₂, _, hTend₂⟩ := hSeq t₀ x hx
-    choose σ₁ hM₁ hG₁ using fun n ↦ hxC (ρ n)
-    obtain ⟨τ, hInf⟩ := Finite.exists_infinite_fiber σ₁
-    have hInf' : {n | σ₁ n = τ}.Infinite := Set.infinite_coe_iff.mp hInf
-    let ψ : ℕ → ℕ := Nat.nth (fun n ↦ σ₁ n = τ)
-    have hψ : StrictMono ψ := Nat.nth_strictMono hInf'
-    have hστ : ∀ n, σ₁ (ψ n) = τ := fun n ↦ Nat.nth_mem_of_infinite hInf' n
-    have hMeq : permuteMultiplicity σ₂ (M t₀) = permuteMultiplicity τ (M 0) :=
-      (hM₂ (ψ 0)).symm.trans ((hM₁ (ψ 0)).trans (by rw [hστ 0]))
-    have hStep : ∀ {Ma Mb : Fin r → Fin s → Fin s → ℕ} (hMab : Ma = Mb)
-        (hMeb : ∀ u v : Fin s, Mb e u v = if u = v then 1 else 0)
-        (La : MultiBlockLSymbols Nf Ma) (Lb : MultiBlockLSymbols Nf Mb)
-        (seq : ℕ → MultiBlockLSymbols Nf Ma),
-        La ∈ MultiBlockCoupledPentagonLocus F →
-        Lb ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMeb F →
-        Tendsto seq atTop (𝓝 La) →
-        (∀ n, MultiBlockLSymbolGaugeEquiv (hMab ▸ seq n) Lb) →
-        MultiBlockLSymbolPermGaugeEquiv La Lb := by
-      rintro _ _ rfl hMeb La Lb seq hLa hLb hT hOrb
-      refine ⟨Equiv.refl _, rfl, ?_⟩
-      exact (closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim hN hMeb hLb).subset
-        ⟨mem_closure_of_tendsto hT (Eventually.of_forall hOrb), hLa⟩
-    have hOrb : ∀ n, MultiBlockLSymbolGaugeEquiv
-        (hMeq ▸ (hM₂ (ψ n) ▸ regaugeMultiBlockLSymbols (G₂ (ψ n)) (L (x (ρ (ψ n))))))
-        (permuteMultiBlockLSymbols τ (L 0)) := fun n ↦ by
-      have haux : ∀ {M₁ M₂ M₃ : Fin r → Fin s → Fin s → ℕ}
-          (h12 : M₁ = M₂) (h23 : M₂ = M₃) (h13 : M₁ = M₃)
-          (L₁ : MultiBlockLSymbols Nf M₁) (G : ∀ a u v, GL (Fin (M₁ a u v)) ℂ)
-          (L₃ : MultiBlockLSymbols Nf M₃),
-          MultiBlockLSymbolGaugeEquiv (h13 ▸ L₁) L₃ →
-          MultiBlockLSymbolGaugeEquiv (h23 ▸ (h12 ▸ regaugeMultiBlockLSymbols G L₁)) L₃ := by
-        rintro _ _ _ rfl rfl _ L₁ G L₃ hOrb'
-        exact MultiBlockLSymbolGaugeEquiv.trans ⟨G, rfl⟩ hOrb'
-      have h13 : M (x (ρ (ψ n))) = permuteMultiplicity τ (M 0) :=
-        (hM₁ (ψ n)).trans (by rw [hστ n])
-      have hGτ : MultiBlockLSymbolGaugeEquiv (h13 ▸ L (x (ρ (ψ n))))
-          (permuteMultiBlockLSymbols τ (L 0)) := by
-        have haux2 : ∀ {τ' : Equiv.Perm (Fin s)} (hτ' : τ' = τ)
-            (h1 : M (x (ρ (ψ n))) = permuteMultiplicity τ' (M 0)),
-            MultiBlockLSymbolGaugeEquiv (h1 ▸ L (x (ρ (ψ n))))
-              (permuteMultiBlockLSymbols τ' (L 0)) →
-            MultiBlockLSymbolGaugeEquiv ((h1.trans (by rw [hτ'])) ▸ L (x (ρ (ψ n))))
-              (permuteMultiBlockLSymbols τ (L 0)) := by rintro _ rfl _ h'; exact h'
-        exact haux2 (hστ n) (hM₁ (ψ n)) (hG₁ (ψ n))
-      exact haux (hM₂ (ψ n)) hMeq h13 (L (x (ρ (ψ n)))) (G₂ (ψ n)) _ hGτ
-    have hPermTo0 : MultiBlockLSymbolPermGaugeEquiv (permuteMultiBlockLSymbols σ₂ (L t₀))
-        (permuteMultiBlockLSymbols τ (L 0)) :=
-      hStep hMeq (permuteMultiplicity_unit hMe₀ τ)
-        (permuteMultiBlockLSymbols σ₂ (L t₀)) (permuteMultiBlockLSymbols τ (L 0))
-        (fun n ↦ hM₂ (ψ n) ▸ regaugeMultiBlockLSymbols (G₂ (ψ n)) (L (x (ρ (ψ n)))))
-        ⟨isInvertibleMultiBlockLSymbol_permute σ₂ (hMem t₀).1,
-          multiBlockCoupledPentagon_permute σ₂ (hMem t₀).2⟩
+    MultiBlockLSymbolPermGaugeEquiv (L 1) (L 0) :=
+  multiBlockLSymbolPermGaugeEquiv_endpoints_of_localRigidity_and_orbitClosed M L hMem
+    (fun _ hL' hEq ↦
+      let ⟨hMe', hDim'⟩ :=
+        hasNonzeroMultiBlockGlobalDim_of_permGaugeEquiv hN hMe₀ (hMem 0) hEq hDim₀
+      exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim hN hMe' ⟨hL', hDim'⟩)
+    (fun τ _ hCl hL' ↦
+      (closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim hN
+        (permuteMultiplicity_unit hMe₀ τ)
         ⟨⟨isInvertibleMultiBlockLSymbol_permute τ (hMem 0).1,
           multiBlockCoupledPentagon_permute τ (hMem 0).2⟩,
-         hasNonzeroMultiBlockGlobalDim_permute hN hMe₀ (hMem 0).1 τ hDim₀⟩
-        (hTend₂.comp hψ.tendsto_atTop) hOrb
-    exact ((hPermEq σ₂ (L t₀)).symm.trans hPermTo0).trans (hPermEq τ (L 0))
-  have hUniv := IsClopen.eq_univ ⟨hCclosed, hCopen⟩ ⟨0, MultiBlockLSymbolPermGaugeEquiv.refl _⟩
-  exact (show (1 : unitInterval) ∈ C from hUniv.symm ▸ trivial)
+         hasNonzeroMultiBlockGlobalDim_permute hN hMe₀ (hMem 0).1 τ hDim₀⟩).subset ⟨hCl, hL'⟩)
+    hSeq
 
 /-- **Unconditional off-Haar varying-bond multi-block phase invariance from ONE
 nonzero-global-dimension endpoint (fixed `F`):** along any

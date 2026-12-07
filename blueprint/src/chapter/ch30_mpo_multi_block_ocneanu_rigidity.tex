@@ -25,6 +25,20 @@ strict inverse function theorem gives multi-block local Ocneanu rigidity, orbit
 clopenness inside the full coupled pentagon locus, and endpoint gauge
 invariance along regauged-subsequence and continuous paths
 (Theorem~\ref{thm:mpo_cap_multi_block_local_ocneanu_rigidity}).
+Subsection~\ref{subsec:mpo_cap_multi_block_off_haar} then removes the
+unitarity, positivity, and Haar-cointegral hypotheses on any fusion ring with
+identity unit-channel action $M_{e,x}^y=\delta_{x,y}$: coassociativity on the
+unit-channel integral forces automatic multi-block Frobenius reciprocity and
+invertibility of every pairing block
+(Theorem~\ref{thm:mpo_cap_multi_block_frobenius_reciprocity}), yielding a
+continuous $\GL$-covariant canonical matrix cointegral
+(Theorem~\ref{thm:mpo_cap_multi_block_canonical_cointegral}) and off-Haar local
+Ocneanu rigidity, full orbit clopenness, and path gauge invariance whenever all
+canonical block global dimensions are nonzero
+(Theorem~\ref{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}).
+
+\subsection{Multi-block coupled pentagon, Haar cointegral, and local rigidity}
+\label{subsec:mpo_cap_multi_block_haar_rigidity}
 
 \begin{definition}[Multi-block $L$-symbols, coupled pentagon locus, gauge equivalence, and local rigidity]
     \label{def:mpo_cap_multi_block_coupled_pentagon}
@@ -947,7 +961,7 @@ homotopy and full orbit clopenness inside the coupled-pentagon locus.
     \begin{enumerate}
         \item The \emph{unit-channel integral} $\Lambda\in\widetilde{\mathcal A}_M$
               is supported as the identity matrix at $f=e$ and $0$ otherwise.
-        \item For $L\in\mathcal L(N,M)$ and $K\in\mathcal K(N,M)$, the
+        \item For $L\in\mathcal L(N,M)$ and a candidate inverse family $K$, the
               \emph{left and right pairing blocks} are the
               $M_{a,z}^x\times M_{\bar a,x}^z$ and
               $M_{\bar a,x}^z\times M_{a,z}^x$ matrices
@@ -1036,7 +1050,7 @@ homotopy and full orbit clopenness inside the coupled-pentagon locus.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_cap_multi_block_coprod_props,lem:mpo_cap_multi_block_nim_trace,thm:mposym_pf_eigenvector}
+    \uses{lem:mpo_cap_multi_block_coprod_props,lem:mpo_cap_multi_block_nim_trace,lem:mposym_fusion_ring_frobenius,lem:mposym_pf_dim_hom,thm:mposym_fusion_ring_regular}
     Identity $K(L)=K$ follows from uniqueness of matrix inverses after
     identifying the equal-cardinality index sets
     $I_{\mathrm{fus}}(a,b,x,y)$ and $I_{\mathrm{seq}}(a,b,x,y)$, and the
@@ -1093,7 +1107,7 @@ homotopy and full orbit clopenness inside the coupled-pentagon locus.
         MPSTensor.MPOSymmetry.multiBlockMatPartialTraceRight_coprod_canonical,
         MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_eq_of_pos}
     \leanok
-    \uses{def:mpo_cap_multi_block_canonical_cointegral,def:mpo_cap_multi_block_coupled_pentagon}
+    \uses{def:mpo_cap_multi_block_canonical_cointegral,def:mpo_cap_multi_block_coupled_pentagon,def:mpo_cap_multi_block_haar_cointegral}
     Let $(N,e,\overline{\cdot})$ be a fusion ring with $M_{e,x}^y=\delta_{x,y}$,
     let $F$ be fusion $F$-symbols, and let $L\in\mathcal P(F,M)$ have inverse
     $K$.
@@ -1112,8 +1126,13 @@ homotopy and full orbit clopenness inside the coupled-pentagon locus.
               $L'\mapsto\lambda_t(L')$ are continuous at every
               $L\in\mathcal P(F,M)$; in particular, $\lambda_t$ is continuous on
               $\mathcal P(F,M)$.
-        \item (\emph{Unnormalized canonical matrix cointegral identity}) For
-              every $X\in\widetilde{\mathcal A}_M$,
+        \item (\emph{Three-leg intertwining and unnormalized canonical matrix
+                  cointegral identity}) For every block-matrix family
+              $U\in\mathcal A_M$ and $P\in\widetilde{\mathcal A}_M^{(2)}$,
+              $P_{\mathrm R}^{(3),U}((\widetilde\Delta_{L,K}\otimes\Id)(P))
+                  =\widetilde\Delta_{L,K}(P_{\mathrm R}^U(P))$. Moreover,
+              $P_{\mathrm R}^{\widetilde U(L)}(\widetilde\Delta_{L,K}(\Lambda))=\mathbf 1$,
+              and for every $X\in\widetilde{\mathcal A}_M$,
               \begin{align}
                   P_{\mathrm R}^{\widetilde U(L)}(\widetilde\Delta_{L,K}(X))
                    & = \diag_{\mathrm{blk}}\!\bigl(z\mapsto\lambda_z^{\widetilde U(L)}(X)\bigr).
@@ -1125,7 +1144,7 @@ homotopy and full orbit clopenness inside the coupled-pentagon locus.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_cap_multi_block_frobenius_reciprocity,lem:mpo_cap_multi_block_coprod_props,lem:mpo_cap_multi_block_gauge_invariance}
+    \uses{thm:mpo_cap_multi_block_frobenius_reciprocity,lem:mpo_cap_multi_block_coprod_props}
     For~(1), regauging $L\mapsto G\cdot L$ transforms the pairing blocks by
     $C_{a,x,t}(G\cdot L)=(G_{e,x,x}^{-1})_{0,0}\,G_{a,t,x}\,C_{a,x,t}(L)\,G_{\bar a,x,t}^{\mathsf T}$
     and
@@ -1211,7 +1230,7 @@ homotopy and full orbit clopenness inside the coupled-pentagon locus.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_cap_multi_block_canonical_cointegral,lem:mpo_cap_multi_block_linearization,lem:mpo_cap_multi_block_gauge_invariance}
+    \uses{thm:mpo_cap_multi_block_canonical_cointegral,lem:mpo_cap_multi_block_linearization,lem:mpo_cap_multi_block_gauge_invariance,lem:mpo_cap_multi_block_coprod_props}
     $\GL$-invariance follows from (\ref{eq:mpo_cap_mb_weight_regauge}) and
     Lemma~\ref{lem:mpo_cap_multi_block_gauge_invariance}(2), and
     $\lambda_t^{W(L)}(\mathbf 1)=\lambda_t(L)^{-1}\lambda_t(L)=1$. For the
@@ -1269,7 +1288,7 @@ homotopy and full orbit clopenness inside the coupled-pentagon locus.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_cap_multi_block_canonical_homotopy,thm:mpo_cap_multi_block_canonical_cointegral,thm:mpo_cap_multi_block_local_ocneanu_rigidity,thm:mpo_cap_multi_block_frobenius_reciprocity}
+    \uses{lem:mpo_cap_multi_block_canonical_homotopy,thm:mpo_cap_multi_block_canonical_cointegral,thm:mpo_cap_multi_block_local_ocneanu_rigidity,thm:mpo_cap_multi_block_frobenius_reciprocity,lem:mpo_cap_multi_block_gauge_invariance,lem:mpo_cap_multi_block_nim_trace}
     Claim~(1) combines Lemma~\ref{lem:mpo_cap_multi_block_canonical_homotopy}(3)
     with the abstract strict-IFT orbit openness step of
     Theorem~\ref{thm:mpo_cap_multi_block_local_ocneanu_rigidity}. For~(2), let

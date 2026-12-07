@@ -4029,7 +4029,7 @@ involve no boundary.
   without assuming indecomposability or transpose duality); off-Haar local
   Ocneanu rigidity and orbit clopenness under `HasNonzeroMultiBlockGlobalDim`
   are established in `FusionMultiBlockCanonicalRigidity.lean` (see below), and
-  varying-bond multi-block phase invariance is assembled in
+  varying-bond multi-block phase invariance is established in
   `MultiBlockPointwisePhaseInvariance.lean` and
   `FusionMultiBlockCanonicalRigidity.lean`
   (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
