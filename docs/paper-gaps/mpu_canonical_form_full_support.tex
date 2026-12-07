@@ -879,8 +879,10 @@ normalization in
 Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport},
 while representative-index composition additivity uses rectangular reduction
 and rank saturation. Bundled preservation also covers positive identity
-ancillas and physical output-leg unitary multiplication
-(\leanid{MPOTensor.IsMPUCanonicalFormII.ketLeftMul}); symmetry-specific
+ancillas and physical output-leg unitary multiplication;\footnote{Bundled
+ancilla and physical output-leg unitary preservation:
+\leanid{MPOTensor.IsMPUCanonicalFormII.tensorPhysicalId} and
+\leanid{MPOTensor.IsMPUCanonicalFormII.ketLeftMul}.} symmetry-specific
 blocking, ancilla, and unblocked-path questions live in their separate notes.
 
 Before the supplied-pair converse and the preservation constructors, the
