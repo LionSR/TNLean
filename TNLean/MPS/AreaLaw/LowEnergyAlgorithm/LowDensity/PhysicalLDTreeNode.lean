@@ -93,14 +93,14 @@ theorem physical_ld_tree_node {L q width D rG s Dref : ℕ} {etaLD w xi : ℝ}
     (hGmono : ∀ {a b : ℝ}, a ≤ b → G a ≤ G b)
     (hGne : ∀ {eta : ℝ}, 0 ≤ eta → G eta ≠ ⊥)
     (hrG : Module.finrank ℂ (G etaLD) ≤ rG)
-    (hwidth : 1 ≤ width) (hw : 0 < w) (hdepth : 3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD)
+    (hwidth : 1 ≤ width) (hw : 0 < w) (hdepth : 3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD)
     (hD : 2 ≤ D) (hs : 1 ≤ s)
     (N : LongIntervalIndex L width → ℕ)
     (F : ∀ J : LongIntervalIndex L width,
       Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
         EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
     (hN : ∀ J, N J ≤ D ^ 2)
-    (hwords : ∀ (J : LongIntervalIndex L width) (eta : ℝ), 6 * w ≤ eta → eta ≤ etaLD →
+    (hwords : ∀ (J : LongIntervalIndex L width) (eta : ℝ), 3 * w ≤ eta → eta ≤ etaLD →
       ∃ (Tlo Thi : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
         Submodule.IsCloseTo (1 / 51200) (G eta) Thi ∧
         Submodule.IsCloseTo (1 / 51200) Tlo (G (eta - 3 * w)) ∧
@@ -163,7 +163,7 @@ theorem physical_ld_tree_node {L q width D rG s Dref : ℕ} {etaLD w xi : ℝ}
     rw [hK] at hlev
     exact_mod_cast hlev
   let eta := etaLD - 3 * w * K
-  have hbuffer : 6 * w ≤ eta := by
+  have hbuffer : 3 * w ≤ eta := by
     dsimp only [eta]
     nlinarith only [hdepth, hKL, hw]
   have hetaLD : eta ≤ etaLD := by
@@ -277,8 +277,8 @@ of matrix product states.
 This is the existence content of ALVV, arXiv:1602.08828v2, Theorem `t:alg2`,
 lines 1869–1878, run as Theorem `t:alg1`, lines 1777–1817, with the
 families of Theorem `t:aisgapless`, lines 1027–1041, under Assumption (LD),
-lines 281–284. The source buffer `w = μ / (3 log n)` and condition
-`η₁ ≥ 2μ / log n` correspond to the hypothesis `3w (clog₂ L + 1) ≤ etaLD`.
+lines 281–284. The condition `3w · clog₂ L ≤ etaLD` ensures that every node's
+lower window `etaLD - 3w · clog₂ (r - p)` remains nonnegative.
 
 **Scope restriction (modified tree and fixed bandwidth):** As in the
 gapped tree, the leaves are full blocks of length at most `4 * ell`, each
@@ -301,7 +301,7 @@ open Matrix
 /-- The original nearest-neighbour Hamiltonian determines, on every long
 interval, one low-density family of at most `D ^ 2` operators, chosen before
 the tree, the window and the sampling size. For a buffer `w` with
-`3w (clog₂ L + 1) ≤ etaLD` there is one reference bond `Dref` and, for every
+`3w · clog₂ L ≤ etaLD` there is one reference bond `Dref` and, for every
 failure parameter `beta`, an actual balanced tree whose long nodes are
 literal sampled word images followed by collective trims at the threshold
 `xi`. Every node `[p, r)` is `3/200`-viable for the original window
@@ -362,7 +362,7 @@ theorem exists_physical_ld_sampled_interval_tree_of_clause (etaLD : ℝ) (hLD : 
           Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
             EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)),
         (∀ J, N J ≤ D ^ 2) ∧
-        (3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
+        (3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD →
         ∃ Dref : ℕ, 1 ≤ Dref ∧
         let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
         ∀ beta : ℝ, 0 < beta → beta < 1 →
@@ -552,7 +552,7 @@ open Matrix
 /-- The original nearest-neighbour Hamiltonian determines, on every long
 interval, one low-density family of at most `D ^ 2` operators, chosen before
 the tree, the window and the sampling size. For a buffer `w` with
-`3w (clog₂ L + 1) ≤ etaLD` there is one reference bond `Dref` and, for every
+`3w · clog₂ L ≤ etaLD` there is one reference bond `Dref` and, for every
 failure parameter `beta`, an actual balanced tree whose long nodes are
 literal sampled word images followed by collective trims at the threshold
 `xi`. Every node `[p, r)` is `3/200`-viable for the original window
@@ -591,7 +591,7 @@ theorem exists_physical_ld_sampled_interval_tree (etaLD : ℝ) (hLD : 0 < etaLD)
           Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
             EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)),
         (∀ J, N J ≤ D ^ 2) ∧
-        (3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD →
+        (3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD →
         ∃ Dref : ℕ, 1 ≤ Dref ∧
         let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
         ∀ beta : ℝ, 0 < beta → beta < 1 →

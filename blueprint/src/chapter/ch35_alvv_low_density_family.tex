@@ -36,7 +36,7 @@ $F(c)=\mathbf1_{(-\infty,E_0+c]}(B)\mathcal H$.
     $\xi\le1$ and $2(6+\eta_{\rm LD})\xi\le\nu w^2$.
     The actual original regional minima and centered ground energy can
     be chosen with $0\le E_0\le4$ and $\|B_t\|\le3t+4\ell$.
-    For every $6w\le\eta\le\eta_{\rm LD}$, put
+    For every $3w\le\eta\le\eta_{\rm LD}$, put
     $F_t(c)=\mathbf1_{(-\infty,E_0+c]}(B_t)\mathcal H$,
     $T_-=F_t(\eta-2w)$ and $T_+=F_t(\eta-w)$.
     Then $T_-\subseteq T_+$, $G(\eta)$ is $\nu$-close to $T_+$,
@@ -47,15 +47,19 @@ $F(c)=\mathbf1_{(-\infty,E_0+c]}(B)\mathcal H$.
     The independent-threshold three-bulk residual is bounded by $\xi$
     on every current low-energy space of bandwidth at most
     $\eta_{\rm LD}$. Every partially clipped centered sum is positive.
-    For each positive $c\le\eta_{\rm LD}$,
+    For each $0\le c\le\eta_{\rm LD}$, when $E_0+c>0$ taking lower
+    eigenvalue bound $m=0$ gives
     \begin{align}
         \left\lceil\frac{E_0+c}{2\xi}\right\rceil(2\xi)^2
         \le 2(E_0+c)\xi+4\xi^2
-        \le2(6+c)\xi\le\nu w^2\le\nu(w+\xi)^2.
+        \le2(6+c)\xi\le\nu w^2\le\nu(w+\xi)^2,
         \label{eq:ld_family_window_budget}
     \end{align}
+    while when $E_0+c=0$ taking $m=-2\xi$ gives
+    $\lceil(E_0+c-m)/(2\xi)\rceil(2\xi)^2=4\xi^2\le2(6+c)\xi\le\nu(w+\xi)^2$.
     Apply the comparison in both directions at $c=\eta-w$ and
-    $c=\eta-3w$. The buffer ensures that both cutoffs are positive.
+    $c=\eta-3w$. The buffer $3w\le\eta\le\eta_{\rm LD}$ ensures that
+    both cutoffs satisfy $0\le c\le\eta_{\rm LD}$.
     The original regional normalization and the independent clipping
     retain the norm ceiling $3t+4\ell$.
 \end{proof}
@@ -71,7 +75,7 @@ $F(c)=\mathbf1_{(-\infty,E_0+c]}(B)\mathcal H$.
     The original regional minima, common regional ground vector and
     centered ground vector can be chosen so that $0\le E_0\le4$,
     $\|B\|\le7\ell$, and the following hold for every
-    $6w\le\eta\le\eta_{\rm LD}$. Set
+    $3w\le\eta\le\eta_{\rm LD}$. Set
     $T_-=F(\eta-2w)$ and $T_+=F(\eta-w)$.
     Then $T_-\subseteq T_+$, $G(\eta)$ is $\nu$-close to $T_+$,
     and $T_-$ is $\nu$-close to $G(\eta-3w)$.
@@ -119,7 +123,7 @@ $F(c)=\mathbf1_{(-\infty,E_0+c]}(B)\mathcal H$.
     (\ref{eq:ld_family_clipping}), there is a family
     $W_1,\ldots,W_N$ on $J=[a+\ell,b+\ell+1)$, with $N\le D^2$,
     chosen before every cutoff $\eta$ and every subspace $S$.
-    For each $6w\le\eta\le\eta_{\rm LD}$ the two comparisons of
+    For each $3w\le\eta\le\eta_{\rm LD}$ the two comparisons of
     Lemma~\ref{lem:ld_buffered_targets} hold. There is a real polynomial
     $p$ of degree exactly $\ell^2$, with $p(E_0+\eta-2w)=1$, and matrices
     $M_i$ on $J^c$ such that, in the physical tensor coordinates,
@@ -206,7 +210,7 @@ $G(c)=\mathbf1_{(-\infty,\lambda_0+c]}(H)\mathcal H$.
     Then $\ell\ge21$, the bound (\ref{eq:ld_family_log_count}) holds,
     and there is a family $A_0,\ldots,A_{D^2-1}$ acting on $\mathcal H_J$,
     chosen before every cutoff and every viable subspace, with the
-    following property. For every $6w\le\eta\le\eta_{\rm LD}$ there are
+    following property. For every $3w\le\eta\le\eta_{\rm LD}$ there are
     $T_-\subseteq T_+\subseteq\mathcal H$ and $\Delta>0$ such that
     $G(\eta)$ is $1/200$-close to $T_+$, $T_-$ is $1/200$-close to
     $G(\eta-3w)$, and $D^{12}\Delta\le10^{-5}$.
@@ -251,7 +255,7 @@ $G(c)=\mathbf1_{(-\infty,\lambda_0+c]}(H)\mathcal H$.
     $|J\mathbin{\triangle} J_0|\le2\ell_i$, there is a family of
     $N\le D_i^2$ operators on $\mathcal H_J$, chosen before every cutoff
     and viable subspace, with the following property.
-    For $6w\le\eta\le\eta_{\rm LD}$, take
+    For $3w\le\eta\le\eta_{\rm LD}$, take
     $T_-=F_i(\eta-2w)$ and $T_+=F_i(\eta-w)$.
     Then $T_-\subseteq T_+$, $G_i(\eta)$ is $\nu_i$-close to $T_+$,
     and $T_-$ is $\nu_i$-close to $G_i(\eta-3w)$.
@@ -365,7 +369,7 @@ $G(c)=\mathbf1_{(-\infty,\lambda_0+c]}(H)\mathcal H$.
     \end{align*}
     There are operators $A_0,\ldots,A_{D_i^2-1}$ on $\mathcal H_J$,
     chosen before the buffered cutoff and the viable source space.
-    For each $6w\le\eta\le\eta_{\rm LD}$ there are
+    For each $3w\le\eta\le\eta_{\rm LD}$ there are
     $T_-\subseteq T_+$ and $\Delta_i>0$ such that $G(\eta)$ is
     $\nu_i$-close to $T_+$, $T_-$ is $\nu_i$-close to
     $G(\eta-3w)$, and $D_i^{12}\Delta_i\le10^{-5}$.

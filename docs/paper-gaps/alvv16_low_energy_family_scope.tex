@@ -6,7 +6,7 @@
 \input{command}
 \title{The scope of the buffered low-energy filter construction}
 \author{}
-\date{December 6, 2026}
+\date{December 7, 2026}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -25,9 +25,11 @@ bandwidth-free constants $\exists A\ge100,K>0\ \forall\eta_{\rm LD}>0$ for the
 filter parameters, all-interval improving families, minimum-dimension bound,
 pure- and mixed-state regional entropy and mutual-information area laws, sharp
 fixed-cut, global, simultaneous and orthonormal-basis MPS approximations,
-whole-chain root refinement, and both the canonical and single-base
-printed-node sampled merge trees with high-probability Ritz outputs; see the
-bandwidth-uniform paragraph below. The explicit logarithmic local-dimension
+whole-chain root refinement (including single-operator raw Chebyshev root
+refinement with zero clipping error and no generator blowup), and both the
+canonical and single-base printed-node sampled merge trees with
+high-probability Ritz outputs under the sharp buffer condition with no extra
+buffer level; see the bandwidth-uniform and raw Chebyshev paragraphs below. The explicit logarithmic local-dimension
 dependence is retained.
 
 \paragraph{Geometry and buffers.}
@@ -50,10 +52,12 @@ bound gives zero entropy and every cut matrix has rank at most one; the
 original unit vector is its own exact bond-one approximation. This
 algebraic branch also covers the empty chain. It changes no physical
 construction for $q\ge2$ and is not a counterexample to the source.
-The buffered cutoffs satisfy $6w\le\eta_1\le\eta_{\rm LD}$.
-The source condition $\eta_1\ge2\mu/\log n$ gives exactly this condition
-under $w=\mu/(3\log n)$ for $n\ge2$. The lower original cutoff is then
-$\eta_1-3w=\eta_1-\mu/\log n$, as in the source.
+The buffered cutoffs satisfy $3w\le\eta_1\le\eta_{\rm LD}$ (allowing
+$c=\eta_1-3w=0$ in the perturbation comparison by taking lower eigenvalue
+bound $m=-2\xi$ when $E_0+c=0$, eliminating the extra buffer level previously
+required by $6w\le\eta_1\le\eta_{\rm LD}$). Under $w=\mu/(3\log n)$ for
+$n\ge2$, this requires only $\eta_1\ge\mu/\log n$, and the lower original
+cutoff is $\eta_1-3w=\eta_1-\mu/\log n$, as in the source.
 
 \paragraph{One degree and one count envelope.}
 The clipping threshold is $t=\ell$, where
@@ -171,9 +175,9 @@ no hypothesis beyond the source is added. The sampled tree of the gapped
 case is then run with these word families. The level of $[p,r)$ is
 $\lceil\log_2(r-p)\rceil$, and a node of level $K+1$ uses the window
 $\eta=\eta_{\rm LD}-3wK$; its midpoint children have level at most $K$.
-The source condition $\eta_1\ge2\mu/\log n$ with $w=\mu/(3\log n)$
-corresponds to the hypothesis $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$,
-which gives $6w\le\eta\le\eta_{\rm LD}$ at every node. The index $i=2$
+Because each filter step requires only $3w\le\eta\le\eta_{\rm LD}$, the
+tree depth hypothesis is $3w\lceil\log_2L\rceil\le\eta_{\rm LD}$,
+which gives $3w\le\eta\le\eta_{\rm LD}$ at every internal node. The index $i=2$
 makes each comparison loss $1/51200\le10^{-4}$, the same accuracy as the
 gapped sampled node. The upper target has dimension at most
 $r=\dim G(\eta_{\rm LD})$, which sets the sample size $s$, and every node
@@ -192,7 +196,7 @@ bound on $D_{\rm ref}$ is asserted, and no final refinement of the root.
 \paragraph{Refinement of the root.}
 The conclusion of Theorem~t:alg1, lines 1779--1781, is that the output is
 $\delta$-viable for its target, and Theorem~t:alg2 is its analogue. A space
-on the whole chain that is $3/200$-close to $G(\eta)$, with $6w\le\eta$, is
+on the whole chain that is $3/200$-close to $G(\eta)$, with $3w\le\eta$, is
 refined for every $0<\delta\le1$ by one more application of the
 low-density words on the whole chain, at the index $i$ with
 $16^i\ge\lceil1/\delta\rceil$ (comparison loss at most $\delta/200$) and of
@@ -202,10 +206,12 @@ $G(\eta-3w)$. The output is $\delta$-close to $G(\eta-3w)$ and consists of
 matrix product states with bond at most $M\lceil256D_{\rm ref}^2(L+1)M/
 \delta^2\rceil$, where $M=\max\{q^{4\ell_i},D_i^{2a}M_0\}$ and $M_0$ is the
 dimension bound of the given space. Applied to the root of the tree this
-needs $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$, one level more than the
-tree. The factor $D_i^{2a}$ grows quasi-polynomially in $1/\delta$, because
-the comparison loss decreases only through the enlarged count base; no
-polynomial dependence on $1/\delta$ is asserted. No Ritz extraction or
+needs $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$, matching the total
+shrinkage of the tree plus one refinement step with no extra buffer level.
+In this clipped word-family route, the factor $D_i^{2a}$ grows
+quasi-polynomially in $1/\delta$, because the comparison loss decreases only
+through the enlarged count base; this blowup is eliminated by the whole-chain
+single-operator raw Chebyshev refinement recorded below. No Ritz extraction or
 energy estimate is used. Only the $\delta$-viability form of the conclusion
 is formalized here; the printed output clause of Theorem~t:alg2 is discussed
 in the paragraph on it below.
@@ -216,7 +222,7 @@ the three stages above, each applied to the output of the previous one. The
 sampled tree runs with the low-density words on every long interval; its
 root $S_0$ is $3/200$-close to $G(\eta)$, $\eta=\eta_{\rm LD}-3w\lceil\log_2
 L\rceil$, and has dimension at most $D^6s^3$. Under
-$3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$, for every $0<\delta<1$ the
+$3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$, for every $0<\delta<1$ the
 refinement $R$ of $S_0$ is $\delta$-close to $G(\eta-3w)$ and consists of
 matrix product states. Inside $R$, the projection of $G(\eta-3w)$ has the
 dimension of the window and is $\delta$-close to it in both directions; this
@@ -228,16 +234,17 @@ $E_0+((1+1/\rho)(\eta-3w)+(1+\rho)\|H-E_0\|\delta)/(1-\delta)$ for every
 $\rho>0$. \emph{The buffer.} The source takes $w=\mu/(3\log n)$ on a chain of $n=L\ge2$
 sites, so that the window shrinks by $3w=\mu/\log n$ per level. The balanced
 tree here has $\lceil\log_2L\rceil$ levels and the refinement uses one more,
-so the condition used is $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$. With the
-source's buffer it reads $\mu(\lceil\log_2n\rceil+2)/\log n\le\eta_{\rm LD}$.
+so the condition used is $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$ (with no
+extra buffer level). With the exact-margin buffer
+$w=\mu/(3(\lceil\log_2L\rceil+1))$, this simplifies directly to the sharp
+condition $0<\mu\le\eta_{\rm LD}$. With the source's buffer
+$w=\mu/(3\log n)$ it reads $\mu(\lceil\log_2n\rceil+1)/\log n\le\eta_{\rm LD}$.
 Since $\lceil\log_2n\rceil<\log_2n+1$ and $\log n\ge\log2$, it holds whenever
-$\mu\le(\log2/4)\,\eta_{\rm LD}$ if $\log$ is the natural logarithm, and
-whenever $\mu\le\eta_{\rm LD}/4$ if it is the binary one; the base is not
+$\mu\le(\log2/3)\,\eta_{\rm LD}$ if $\log$ is the natural logarithm, and
+whenever $\mu\le\eta_{\rm LD}/3$ if it is the binary one; the base is not
 recorded in the repository. The total shrinkage $3w(\lceil\log_2L\rceil+1)$ is
-then at most a constant multiple of $\mu$, as in the source. This is a
-\emph{local fix}: the condition on $\mu$ is stricter than requiring only that
-the shortened window be nonempty, by a constant factor coming from the binary
-level count and the two extra levels.
+then at most a constant multiple of $\mu$, as in the source, and equals $\mu$
+identically under the exact-margin buffer.
 The Ritz space is not claimed to be close to the window, since the
 window need not have a gap at its edge, and (LD) supplies none. No
 hypothesis is drawn from the printed output clause; the formal statement is
@@ -281,8 +288,7 @@ for $L\ge2$ and $\mu\ge0$, since
 $\log L\le\lceil\log_2L\rceil\log2\le\lceil\log_2L\rceil+1$. The
 bound~\eqref{eq:ld_scope_output_energy} is therefore at most the printed
 $E_0+\eta-\mu+\delta$. Choosing the exact-margin buffer
-$w=\mu/(3(\lceil\log_2L\rceil+1))$ (valid whenever
-$\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2L\rceil+1)$) gives
+$w=\mu/(3(\lceil\log_2L\rceil+1))$ (valid for every $0<\mu\le\eta_{\rm LD}$) gives
 $x=\eta_{\rm LD}-\mu$ identically and outputs $\dim G(\eta_{\rm LD}-\mu)$
 orthonormal matrix product states of energy at most
 $E_0+\eta_{\rm LD}-\mu+\delta$, matching the subspace
@@ -348,7 +354,7 @@ probability $s$ grows like $\log L$, so the node bound is uniform in $L$
 only for fixed $\beta$.
 
 \paragraph{Reference-bond bounds and Borel-event Ritz output.}
-Under the depth condition $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$, the
+Under the depth condition $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$, the
 previously unquantified tree reference bond and the gap between the Borel
 viability event and root Ritz output are now closed. Setting
 $E(K,L,q,r_{\rm in},\eta_{\rm LD},v,\varepsilon)=K(u^3/g+g^{-1/4}a^{3/4}u)(1+\log a)$
@@ -396,7 +402,7 @@ satisfying
     \label{eq:ld_scope_borel_ritz_energy}
 \end{align}
 With the exact-margin buffer $w=\mu/(3(\lceil\log_2L\rceil+1))$ (under
-$\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2L\rceil+1)$), one has
+$0<\mu\le\eta_{\rm LD}$), one has
 $x=\eta_{\rm LD}-\mu$, yielding $\dim G(\eta_{\rm LD}-\mu)$ orthonormal
 open-MPS Ritz states of energy at most $E_0+\eta_{\rm LD}-\mu+\delta$ for
 every $\omega\in S$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output_exact_margin}.}
@@ -411,7 +417,7 @@ threshold
 both for the exact-margin buffer (giving $\dim G(\eta_{\rm LD}-\mu)$
 orthonormal open-MPS Ritz states of energy at most
 $E_0+\eta_{\rm LD}-\mu+\delta$) and for the source buffer $w=\mu/(3\log L)$
-under $\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}\log L$ (giving $\dim G(x)$
+under $\mu(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}\log L$ (giving $\dim G(x)$
 orthonormal open-MPS Ritz states of energy at most
 $E_0+\eta_{\rm LD}-\mu+\delta$).\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output_high_prob}
 and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output_source_buffer_high_prob}.}
@@ -456,12 +462,12 @@ $2((1024/9)\cdot10^{-5}+1/51200)<1/400$, and collective trimming against the
 level reference space of explicit bond $D_{\rm ref}=r^2\lfloor\exp E_{\rm tree}\rfloor$
 from~(\ref{eq:ld_scope_tree_ref_bond}) gives $3/200$-viability. Because
 $Q\le D^{12}s^6$, the sampling failure envelope still beats $e^{-s/64}\le\beta$;
-hence under $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$ the Borel viability
+hence under $3w\lceil\log_2L\rceil\le\eta_{\rm LD}$ the Borel viability
 event $S$ obeys $\mathbb P(S^{\mathrm c})\le(L-1)\beta$ and
 $\mathbb P(S)\ge1-(L-1)\beta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base},
 \leanid{TNLean.MPS.AreaLaw.ALVV.ld_printed_node_round_bounds}, and
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_printed_node_tree_failure_le}.}
-Under $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$, composing this
+Under $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$, composing this
 $Ds^2$-bounded tree with the root-refinement and Ritz-extraction bridge lowers
 the deterministic root-dimension envelope in~(\ref{eq:ld_scope_refined_bond_poly})--(\ref{eq:ld_scope_refined_bond_log})
 from $M_0=(D')^6s^3$ to $M_0=Ds^2$. At $\beta=1/L^2$ ($L\ge2$), the strict
@@ -595,6 +601,59 @@ both $M_0=D^6s^3$ and the printed root envelope $M_0=Ds^2$.\footnote{\leanid{TNL
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_output_high_prob}, and
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_output_source_buffer_high_prob}.}
 
+\paragraph{Whole-chain raw Chebyshev root refinement with zero generator blowup.}
+On the full chain $[0,L)$, the exterior is empty, so five-region clipping is
+unnecessary to refine a root subspace $S_0$ from $G(c_1)$ to $G(c_0)$
+($0\le c_0<c_1\le\eta_{\rm LD}$). Because $0\le h_i\le\Id$ for each of the
+$\max\{L-1,0\}$ bonds, every eigenvalue of $H$ lies in
+$[0,\max\{L-1,0\}]\subseteq[0,L]$, giving $E_0\ge0$ and
+$\sigma(H)\subseteq[E_0,E_0+\max\{c_1,L\}]$. Applying a single raw Chebyshev
+polynomial $T=p(H)$ ($N=1$) of explicit degree
+\begin{align}
+    n(L,c_0,c_1,\delta)
+    = \max\!\left\{0,\left\lceil\frac{\log(64/\delta)}{4}
+    \sqrt{\frac{\max\{c_1,L\}-c_0}{c_1-c_0}}\right\rceil\right\}
+    \label{eq:ld_scope_raw_cheby_degree}
+\end{align}
+directly maps any $3/200$-close subspace $S_0$ for $G(c_1)$ to
+$S_{\rm filt}=p(H)(S_0)$ obeying $\dim S_{\rm filt}\le\dim S_0$ and
+$(\delta/8)$-closeness to $G(c_0)$ with zero clipping error ($\nu=0$) across
+every positive local dimension $q\ge1$. For any integer $M_0\ge1$ with
+$\dim S_0\le M_0$, applying $p(H)$ at degree $n(L,c_0,c_1,\delta')$ and
+trimming collectively against a bandwidth-uniform open-MPS reference subspace
+evaluated at $c_0$ (deficit $\eta_{\rm LD}-c_0$, accuracy $\delta'/48$, bond
+bound $D_{\rm ref,R}$) yields a refined space $R$ of dimension at most $M_0$
+that is $\delta'$-close to $G(c_0)$, together with $\dim G(c_0)$ pairwise
+orthonormal open-MPS Ritz states of energy at most $E_0+c_0+\delta$ and
+sample-independent bond
+\begin{align}
+    B_{\rm out} = M_0\left\lceil
+    \frac{256\,D_{\rm ref,R}^2(L+1)M_0}{(\delta')^2}\right\rceil
+    \le \frac{257\,D_{\rm ref,R}^2(L+1)M_0^2}{(\delta')^2},
+    \label{eq:ld_scope_raw_cheby_bond}
+\end{align}
+eliminating both the quasi-polynomial
+$D_{\delta'}^{2\lceil\log_2\lceil 32/\delta'\rceil\rceil}$ generator
+blowup~(\ref{eq:ld_scope_uniform_ref_M}) and the short-chain
+$L\le4\ell_{\delta'}$ fallback. Composing this single-operator refinement with
+the bandwidth-uniform $Ds^2$-bounded printed-node merge tree yields one
+universal pair $(A,K)$ before $\eta_{\rm LD}>0$ and, under the sharp tree
+condition $3w\lceil\log_2L\rceil\le\eta_{\rm LD}$ and any target
+$0\le c_0<\eta_{\rm LD}-3w\lceil\log_2L\rceil$, a Borel event $S$ of
+probability at least $1-(L-1)\beta$ ($>1-1/L$ at $\beta=1/L^2$, $L\ge2$) on
+which every sample produces $\dim G(c_0)$ orthonormal open-MPS Ritz states of
+bond at most~(\ref{eq:ld_scope_raw_cheby_bond}) evaluated directly at the
+printed root envelope $M_0=Ds^2$. Specializing to
+$w=\mu/(3(\lceil\log_2L\rceil+1))$ gives $\dim G(\eta_{\rm LD}-\mu)$ states of
+energy at most $E_0+\eta_{\rm LD}-\mu+\delta$ for every $0<\mu\le\eta_{\rm LD}$,
+and specializing to $w=\mu/(3\log L)$ gives $\dim G(x)$ states of energy at
+most $E_0+\eta_{\rm LD}-\mu+\delta$ whenever
+$\mu(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}\log L$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.rawChebyshev_single_operator_root_closeness},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_output},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_output},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_high_prob}, and
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob}.}
+
 \paragraph{Remaining conclusions.}
 The long-interval construction assumes no global spectral gap and supplies
 the actual polynomial and tensor factors of one global clipped matrix.
@@ -656,10 +715,20 @@ and the sharp approximation theorems are now lifted into mixed-state regional
 entropy, maximally mixed inner-band mutual information, the reference bond
 (\ref{eq:ld_scope_uniform_tree_ref}), whole-chain root refinement, and both the
 canonical ($M_0=D^6s^3$) and single-base printed-node ($D^cs\le M_0=Ds^2$)
-sampled merge trees with high-probability Ritz outputs.
+sampled merge trees with high-probability Ritz outputs. The extra buffer level
+has been eliminated across the filter, merge-tree, and root-refinement
+construction (buffered cutoffs $3w\le\eta$, tree depth
+$3w\lceil\log_2L\rceil\le\eta_{\rm LD}$, root refinement
+$3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$, exact-margin output for every
+$0<\mu\le\eta_{\rm LD}$, and source-buffer output under
+$\mu(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}\log L$), and single-operator
+whole-chain raw Chebyshev root refinement
+(\ref{eq:ld_scope_raw_cheby_degree})--(\ref{eq:ld_scope_raw_cheby_bond})
+eliminates clipping error, the short-chain refinement fallback, and the
+quasi-polynomial $D_{\delta'}^{2\lceil\log_2\lceil 32/\delta'\rceil\rceil}$
+generator blowup.
 What remains open in this scope restriction are a running-time (or
-query-complexity) bound, removal of the
-extra buffer level in $3w(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}$, and
+query-complexity) bound and
 identification of the modified tree (full leaves of length at most $4\ell$, one
 final trim per long node) with the literal \texttt{Generate} procedure and
 printed algorithm. Closed spectral

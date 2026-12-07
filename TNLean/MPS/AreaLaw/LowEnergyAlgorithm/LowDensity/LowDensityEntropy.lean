@@ -256,7 +256,7 @@ theorem exists_fixed_bandwidth_interval_low_energy_entropy_bound_capped
           1 / (2 : ℝ) ^ (i + 1) := by
     obtain ⟨_hell, _hlog, A, hA⟩ :=
       hrefine L q m p r i (b / 6) hq hqm hpr hrL hw Φ h0 h1
-    have hbuffer : 6 * (b / 6) ≤ etaLD - b / 2 := by linarith only [hbcap, hb]
+    have hbuffer : 3 * (b / 6) ≤ etaLD - b / 2 := by linarith only [hbcap, hb]
     obtain ⟨hdim, hV⟩ := hA (etaLD - b / 2) hbuffer (by linarith only [hb]) W0 hW0
     have hVraw : Submodule.IsViable (F := EE) (1 / (2 : ℝ) ^ (i + 1))
         (⨆ j : Fin (D i ^ 2), W0.map (A j).toLinearMap)
