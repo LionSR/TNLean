@@ -1343,8 +1343,12 @@ For the PVBS spectral formulas of Bachmann--Nachtergaele, arXiv:1112.4097:
   periodic vacuum uniqueness for all $N > n$, uniform periodic multi-particle
   spectral gap across all $N \ge 2$, and complete periodic phase-diagram
   dichotomy (`PVBSMultiSpeciesPeriodicBounds.lean`,
-  `PVBSMultiSpeciesPeriodicGap.lean`). The open verdict tracks only the
-  conjectured exact thermodynamic gap value
+  `PVBSMultiSpeciesPeriodicGap.lean`), and the refutation of the conjectured
+  open-chain exact thermodynamic gap $\min_i (1 - |q_i|)^2 / (1 + |q_i|^2)$
+  for all $n \ge 2$ via 3-term edge-triplet and general $n$-species Neumann
+  spin-wave bound states (`PVBSMultiSpeciesEdgeGapBound.lean`,
+  `PVBSMultiSpeciesEdgeSpinWave.lean`). The open verdict tracks only whether
+  the periodic-ring exact thermodynamic gap value equals
   $\min_i (1 - |q_i|)^2 / (1 + |q_i|^2)$ for $n \ge 2$.
 
 For the one-species PVBS example of arXiv:2011.12127, Section IV.C.4:

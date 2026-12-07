@@ -19,6 +19,8 @@ import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 import TNLean.MPS.Examples.PVBS.PVBSLocalization
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeSpinWave
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPartition
