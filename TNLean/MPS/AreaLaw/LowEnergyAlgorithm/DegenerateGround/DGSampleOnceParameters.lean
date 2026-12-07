@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Analysis.Parameter.InterleavedOutputPolynomialBound
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterSuppression
 import QICLean.ManyBody.Subspace.Sampling.SampleOnceMergePrime
@@ -417,5 +418,431 @@ theorem exists_interleaved_single_base_physical_scalar_parameters :
     ha, ha1, haLe, htau, htauSmall, htauRef,
     mul_pos (by norm_num : (0 : ℝ) < 200) htau, heps1, ht21, htailEpsilon,
     hDeltaEq, hDeltaLe, hlogD, hleaf, hfilter⟩
+
+private theorem effective_length_for_failure (L : ℕ) {beta : ℝ} (hbeta : 0 < beta) :
+    let Leff := max L (Nat.ceil (sqrt (1 / beta)))
+    L ≤ Leff ∧ 1 / beta ≤ ((Leff : ℝ) + 1) ^ 2 ∧
+      (Leff : ℝ) + 1 ≤ ((L : ℝ) + 1) * (2 + sqrt (1 / beta)) := by
+  intro Leff
+  have hLLeff : L ≤ Leff := le_max_left _ _
+  have hsq : sqrt (1 / beta) ≤ (Leff : ℝ) :=
+    (Nat.le_ceil _).trans (by exact_mod_cast le_max_right L _)
+  have hbetaLeff : 1 / beta ≤ ((Leff : ℝ) + 1) ^ 2 := by
+    calc
+      1 / beta = sqrt (1 / beta) ^ 2 := (sq_sqrt (by positivity)).symm
+      _ ≤ (Leff : ℝ) ^ 2 := pow_le_pow_left₀ (sqrt_nonneg _) hsq 2
+      _ ≤ ((Leff : ℝ) + 1) ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg _) (by linarith) 2
+  have hLeffUpper : (Leff : ℝ) + 1 ≤ ((L : ℝ) + 1) * (2 + sqrt (1 / beta)) := by
+    have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by linarith [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]
+    have h2sq : (1 : ℝ) ≤ 2 + sqrt (1 / beta) := by linarith [sqrt_nonneg (1 / beta)]
+    have hcast : (Leff : ℝ) = max (L : ℝ) (Nat.ceil (sqrt (1 / beta)) : ℝ) := Nat.cast_max _ _
+    rw [hcast]
+    rcases le_total (L : ℝ) (Nat.ceil (sqrt (1 / beta)) : ℝ) with h | h
+    · rw [max_eq_right h]
+      have hceil := (Nat.ceil_lt_add_one (sqrt_nonneg (1 / beta))).le
+      exact (by linarith only [hceil] : _ ≤ 2 + sqrt (1 / beta)).trans
+        (le_mul_of_one_le_left (by positivity) hL1)
+    · rw [max_eq_left h]
+      exact le_mul_of_one_le_right (by positivity) h2sq
+  exact ⟨hLLeff, hbetaLeff, hLeffUpper⟩
+
+private theorem sampleOnce_dsm_polynomial_bounds
+    {KD C0 Cdsm : ℝ} {kPoly Leff r D s M : ℕ} {beta : ℝ}
+    (hKD : 0 ≤ KD) (hC0 : 0 < C0) (hCdsmEq : Cdsm = exp KD * (8194 * (KD + 1)) ^ 2)
+    (hp4k : Nat.ceil (2 * KD) + 4 ≤ kPoly)
+    (hr : 1 ≤ r) (hD4 : 4 ≤ D) (hs2 : 2 ≤ s) (hMle : M ≤ D * s ^ 2)
+    (hbeta : 0 < beta) (hbetaLeff : 1 / beta ≤ ((Leff : ℝ) + 1) ^ 2)
+    (hlogD : log (D : ℝ) ≤ KD * (1 + log (r : ℝ) + log (1 / beta)))
+    (hsUpper : (s : ℝ) ≤ 4097 * (r : ℝ) * (log (D : ℝ) + (1 + log (r : ℝ) + log (1 / beta)))) :
+    let C := max C0 Cdsm
+    let Z0 := ((Leff : ℝ) + 1) * ((r : ℝ) + 1)
+    log (D : ℝ) ≤ KD * (1 + log (r : ℝ) + 2 * log ((Leff : ℝ) + 1)) ∧
+    (s : ℝ) ≤ 4097 * (r : ℝ) * (log (D : ℝ) + (1 + log (r : ℝ) + 2 * log ((Leff : ℝ) + 1))) ∧
+    (D : ℝ) ≤ C * Z0 ^ kPoly ∧ (s : ℝ) ≤ C * Z0 ^ kPoly ∧ (M : ℝ) ≤ C * Z0 ^ kPoly := by
+  intro C Z0
+  have hC : 0 < C := lt_max_of_lt_left hC0
+  have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
+  have hLeff1 : (1 : ℝ) ≤ (Leff : ℝ) + 1 := by linarith [(Nat.cast_nonneg Leff : (0 : ℝ) ≤ Leff)]
+  have hww' : 1 + log (r : ℝ) + log (1 / beta) ≤ 1 + log (r : ℝ) + 2 * log ((Leff : ℝ) + 1) := by
+    have h1 := log_le_log (one_div_pos.mpr hbeta) hbetaLeff
+    rw [log_pow, Nat.cast_ofNat] at h1
+    linarith only [h1]
+  have hlogD_w' := hlogD.trans (mul_le_mul_of_nonneg_left hww' hKD)
+  have hsUpper_w' := hsUpper.trans
+    (mul_le_mul_of_nonneg_left (add_le_add le_rfl hww') (by positivity))
+  have hZ0 : 1 ≤ Z0 := one_le_mul_of_one_le_of_one_le hLeff1 (by linarith only [hrR])
+  have hrlZ0 : (r : ℝ) * ((Leff : ℝ) + 1) ≤ Z0 := by
+    dsimp only [Z0]; rw [mul_comm]
+    exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+  obtain ⟨hDpoly, hSpoly⟩ := interleaved_count_sample_polynomial_bounds KD hKD D s (by omega)
+    (r : ℝ) ((Leff : ℝ) + 1) Z0 hrR hLeff1 hrlZ0 hlogD_w' hsUpper_w'
+  have hCdsm0 : 0 ≤ Cdsm := hCdsmEq ▸ by positivity
+  have hDbound : (D : ℝ) ≤ C * Z0 ^ kPoly := by
+    have h1 : exp KD ≤ Cdsm := hCdsmEq ▸ le_mul_of_one_le_right (exp_pos KD).le
+      (one_le_pow₀ (by linarith only [hKD] : (1 : ℝ) ≤ 8194 * (KD + 1)))
+    exact hDpoly.trans ((mul_le_mul h1 (pow_le_pow_right₀ hZ0 (by omega))
+      (by positivity) hCdsm0).trans
+      (mul_le_mul_of_nonneg_right (le_max_right C0 Cdsm) (by positivity)))
+  have hSbound : (s : ℝ) ≤ C * Z0 ^ kPoly := by
+    have h1 : 8194 * (KD + 1) ≤ Cdsm := hCdsmEq ▸
+      (by nlinarith only [hKD] : 8194 * (KD + 1) ≤ (8194 * (KD + 1)) ^ 2).trans
+        (le_mul_of_one_le_left (by positivity) (one_le_exp_iff.mpr hKD))
+    exact hSpoly.trans ((mul_le_mul h1 (pow_le_pow_right₀ hZ0 (by omega))
+      (by positivity) hCdsm0).trans
+      (mul_le_mul_of_nonneg_right (le_max_right C0 Cdsm) (by positivity)))
+  have hMbound : (M : ℝ) ≤ C * Z0 ^ kPoly := by
+    have hMR : (M : ℝ) ≤ (D : ℝ) * (s : ℝ) ^ 2 := by exact_mod_cast hMle
+    calc
+      (M : ℝ) ≤ (exp KD * Z0 ^ Nat.ceil (2 * KD)) * (8194 * (KD + 1) * Z0 ^ 2) ^ 2 :=
+        hMR.trans (mul_le_mul hDpoly (pow_le_pow_left₀ (Nat.cast_nonneg s) hSpoly 2)
+          (by positivity) (by positivity))
+      _ = Cdsm * Z0 ^ (Nat.ceil (2 * KD) + 4) := by
+        rw [hCdsmEq, mul_pow (8194 * (KD + 1)), ← pow_mul Z0, pow_add Z0]; ring
+      _ ≤ C * Z0 ^ kPoly := mul_le_mul (le_max_right C0 Cdsm)
+        (pow_le_pow_right₀ hZ0 hp4k) (by positivity) hC.le
+  exact ⟨hlogD_w', hsUpper_w', hDbound, hSbound, hMbound⟩
+
+private theorem sampleOnce_ref_profile_mono {g u K0 x y : ℝ}
+    (hg : 0 < g) (hu : 0 ≤ u) (hK0 : 0 ≤ K0) (hx : 1 ≤ x) (hxy : x ≤ y) :
+    K0 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u) * (1 + log x) ≤
+    K0 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ) * u) * (1 + log y) := by
+  have hy : 0 ≤ y := by linarith only [hx, hxy]
+  have hpow : x ^ (3 / 4 : ℝ) ≤ y ^ (3 / 4 : ℝ) :=
+    rpow_le_rpow (by linarith only [hx]) hxy (by norm_num)
+  have hlog : log x ≤ log y := log_le_log (by linarith only [hx]) hxy
+  have hlogx : 0 ≤ log x := log_nonneg hx
+  have hfac : 0 ≤ K0 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ) * u) := by positivity
+  gcongr
+
+private theorem nat_bout_mono {k c1 c2 n1 n2 l1 l2 m1 m2 : ℕ}
+    (hc : c1 ≤ c2) (hn : n1 ≤ n2) (hl : l1 ≤ l2) (hm : m1 ≤ m2) :
+    ((k * (c1 * n1) ^ 2 * l1 * m1 ^ 2 : ℕ) : ℝ) ≤
+      ((k * (c2 * n2) ^ 2 * l2 * m2 ^ 2 : ℕ) : ℝ) := by
+  exact Nat.cast_le.mpr (by gcongr)
+
+private theorem sampleOnce_log_max_bound
+    {gamma g u U0 K KD CK C0 Cdegree Ccoeff : ℝ}
+    (hgamma : 0 < gamma) (hg : 0 < g) (hg1 : g ≤ 1) (hgGamma : g ≤ gamma)
+    (hu : 0 ≤ u) (hU0 : 1 ≤ U0) (huU : u ≤ U0) (hloggU : log (1 / g) ≤ U0)
+    (hK : 0 ≤ K) (hKD : 0 ≤ KD) (hCK : 0 ≤ CK) (hcount : KD ≤ CK * U0 ^ 7 / g)
+    (hCcoeff : Ccoeff = 70000000 * (K + 1) * (CK + 4))
+    (hlogC0 : log (max C0 1) ≤ 10000000 * (K + 1) *
+      (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1) *
+      (1 + KD + log (1 / g) + log (1 + 1 / gamma))) :
+    let Cdsm := exp KD * (8194 * (KD + 1)) ^ 2
+    log (max (max C0 Cdsm) 1) ≤ max Cdegree Ccoeff * U0 ^ 10 / g ^ 2 := by
+  intro Cdsm
+  have hgInv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
+  have hCdsm1 : 1 ≤ Cdsm := one_le_mul_of_one_le_of_one_le (one_le_exp_iff.mpr hKD)
+    (one_le_pow₀ (by linarith only [hKD] : (1 : ℝ) ≤ 8194 * (KD + 1)))
+  have hlogCdsm : log Cdsm ≤ 10000000 * (K + 1) *
+      (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1) *
+      (1 + KD + log (1 / g) + log (1 + 1 / gamma)) := by
+    have hlogS : log (8194 * (KD + 1)) ≤ 8194 + KD := by
+      rw [log_mul (by norm_num) (by positivity)]
+      linarith [log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 8194),
+        log_le_sub_one_of_pos (by positivity : 0 < KD + 1)]
+    have hraw : log Cdsm ≤ 16388 + 3 * KD := by
+      dsimp only [Cdsm]
+      rw [log_mul (exp_pos KD).ne' (by positivity), log_exp, log_pow]
+      norm_num only [Nat.cast_ofNat]; linarith only [hlogS]
+    have hfac1 : 1 ≤ u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1 := by
+      have : 0 ≤ u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u := by positivity
+      linarith only [this]
+    have hfac2 : 1 + KD ≤ 1 + KD + log (1 / g) + log (1 + 1 / gamma) := by
+      have h1 : 0 ≤ log (1 / g) := log_nonneg hgInv
+      have h2 : 0 ≤ log (1 + 1 / gamma) := log_nonneg (by linarith [one_div_pos.mpr hgamma])
+      linarith only [h1, h2]
+    have hA : 10000000 * (1 : ℝ) ≤ 10000000 * (K + 1) *
+        (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1) := by nlinarith only [hK, hfac1]
+    nlinarith only [hraw, hA, hfac2, hKD]
+  have hmaxEq : max (max C0 Cdsm) 1 = max (max C0 1) Cdsm := by
+    rw [max_assoc, max_eq_left hCdsm1, max_assoc, max_eq_right hCdsm1]
+  have hle1 : log (max (max C0 Cdsm) 1) ≤ 10000000 * (K + 1) *
+      (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1) *
+      (1 + KD + log (1 / g) + log (1 + 1 / gamma)) := by
+    rw [hmaxEq]
+    rcases le_total (max C0 1) Cdsm with h | h
+    · rw [max_eq_right h]; exact hlogCdsm
+    · rw [max_eq_left h]; exact hlogC0
+  exact hle1.trans ((interleaved_log_coefficient_bound_le U0 u gamma g K KD CK
+    hU0 hu huU hg hg1 hgGamma hloggU hK hKD hCK hcount).trans (by
+    rw [← hCcoeff]
+    apply div_le_div_of_nonneg_right _ (sq_nonneg g)
+    exact mul_le_mul_of_nonneg_right (le_max_right Cdegree Ccoeff) (by positivity)))
+
+private theorem exists_sampleOnce_effective_length_polynomial_bounds
+    (Cscale Ktree Kfinal : ℝ) (hCscale : 21 ≤ Cscale) (hKtree : 0 < Ktree) (hKfinal : 0 < Kfinal) :
+    ∃ Cdeg : ℝ, 0 < Cdeg ∧ ∀ (q : ℕ) (gamma : ℝ), 0 < gamma →
+    ∃ C : ℝ, 0 < C ∧
+      log (max C 1) ≤ Cdeg *
+        (1 + log (max q 50 : ℕ) + log (1 / min gamma 1)) ^ 10 / (min gamma 1) ^ 2 ∧
+    ∃ kPoly : ℕ, (kPoly : ℝ) ≤ Cdeg *
+        (1 + log (max q 50 : ℕ) + log (1 / min gamma 1)) ^ 10 / (min gamma 1) ^ 2 ∧
+      ∀ (L Leff r D s M : ℕ) (A beta : ℝ),
+        L ≤ Leff → 1 ≤ r → 4 ≤ D → 2 ≤ s → M ≤ D * s ^ 2 →
+        gamma ≤ A → A ≤ (L : ℝ) + 1 → 0 < beta → beta < 1 →
+        1 / beta ≤ ((Leff : ℝ) + 1) ^ 2 →
+        let g := min gamma 1; let m := max q 50
+        let w := 1 + log (r : ℝ) + log (1 / beta)
+        let v := 1 + log (m : ℝ) + log (1 / g) + log (1 + w)
+        log (D : ℝ) ≤ 44 * (Cscale + 1) * (14 + 2 * log (Cscale + 1)) *
+          (v ^ 7 / g + sqrt w * v ^ 4 / sqrt g) →
+        (s : ℝ) ≤ 4097 * (r : ℝ) * (log (D : ℝ) + w) →
+        let Z0 := ((Leff : ℝ) + 1) * ((r : ℝ) + 1)
+        ((D : ℝ) ≤ C * Z0 ^ kPoly ∧ (s : ℝ) ≤ C * Z0 ^ kPoly ∧ (M : ℝ) ≤ C * Z0 ^ kPoly) ∧
+        let a := 3 / (32 * (D : ℝ) ^ 2 * (s : ℝ) ^ 3); let tau := a ^ 2 / 1048576
+        let c := gamma / A; let u := 1 + log (q : ℝ) + log (1 / g)
+        let btree := 16 + log (1 / g) + log (32 * (r : ℝ) * ((L : ℝ) + 1) / tau)
+        ∀ (Btree : ℕ), 1 ≤ Btree →
+          log (Btree : ℝ) ≤ Ktree *
+            (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * btree ^ (3 / 4 : ℝ) * u) * (1 + log btree) →
+        ∀ (eta rhoTarget : ℝ), 0 < eta → eta * gamma / (2 * A + eta * gamma) ≤ rhoTarget →
+          rhoTarget ≤ 1 →
+          let epsilonFinal := c ^ 2 * rhoTarget / 32768
+          let bfinal := 16 + log (1 / g) + log (32 * (r : ℝ) * ((L : ℝ) + 1) / epsilonFinal)
+          ∀ (Bfinal : ℕ), 1 ≤ Bfinal →
+            log (Bfinal : ℝ) ≤ Kfinal *
+              (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * bfinal ^ (3 / 4 : ℝ) * u) * (1 + log bfinal) →
+          let Dcommon := max (r ^ 2 * Btree * Nat.ceil (1 / a)) (r ^ 2 * Bfinal)
+          let Nfinal := Nat.ceil (100 * (D : ℝ) ^ 12 / (c * rhoTarget))
+          let Bout : ℕ := 1000000 * (Dcommon * Nfinal) ^ 2 * (L + 1) * M ^ 2
+          (Bout : ℝ) ≤ C * (Z0 * (1 + 1 / eta)) ^ kPoly := by
+  let Alog := 44 * (Cscale + 1) * (14 + 2 * log (Cscale + 1))
+  let CK := Alog * (18 ^ 7 + 18 ^ 4)
+  let K := max Ktree Kfinal
+  let Cdegree := 10 * (24 * (2 * CK + 1) + 21) * (6 * K + 1) + 60 * (2 * CK + 1) + 43
+  let Ccoeff := 70000000 * (K + 1) * (CK + 4)
+  have hlogC : 0 ≤ log (Cscale + 1) := log_nonneg (by linarith only [hCscale])
+  have hAlog : 0 ≤ Alog := by dsimp only [Alog]; positivity
+  have hCK : 0 ≤ CK := by dsimp only [CK]; positivity
+  have hK : 0 ≤ K := hKtree.le.trans (le_max_left Ktree Kfinal)
+  have hCdegree : 0 < Cdegree := by dsimp only [Cdegree]; positivity
+  refine ⟨max Cdegree Ccoeff, hCdegree.trans_le (le_max_left _ _), ?_⟩
+  intro q gamma hgamma
+  let g := min gamma 1; let m := max q 50
+  let u := 1 + log (q : ℝ) + log (1 / g)
+  let U0 := 1 + log (m : ℝ) + log (1 / g)
+  let KD := Alog * ((U0 + 17) ^ 7 / g + (U0 + 17) ^ 4 / sqrt g)
+  have hg : 0 < g := lt_min hgamma (by norm_num)
+  have hg1 : g ≤ 1 := min_le_right gamma 1
+  have hgInv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
+  have hu : 0 ≤ u := by dsimp only [u]; linarith [log_natCast_nonneg q, log_nonneg hgInv]
+  have hU0 : 1 ≤ U0 := by dsimp only [U0]; linarith [log_natCast_nonneg m, log_nonneg hgInv]
+  have hKD : 0 ≤ KD := by dsimp only [KD]; positivity
+  have huU : u ≤ U0 := by
+    have hqm : log (q : ℝ) ≤ log (m : ℝ) := by
+      by_cases hq : q = 0
+      · simpa only [hq, Nat.cast_zero, log_zero] using log_natCast_nonneg m
+      · exact log_le_log (by exact_mod_cast Nat.pos_of_ne_zero hq)
+          (by exact_mod_cast Nat.le_max_left q 50)
+    dsimp only [u, U0]; linarith only [hqm]
+  have hcount : KD ≤ CK * U0 ^ 7 / g := interleaved_count_coefficient_le Alog U0 g hAlog hU0 hg hg1
+  obtain ⟨C0, hC0, hlogC0, kPoly, hkPoly, hpoly⟩ :=
+    exists_interleaved_output_polynomial_bound_with_constants
+      gamma g u Ktree Kfinal KD hgamma hg hg1 hu hKtree.le hKfinal.le hKD
+  let Cdsm := exp KD * (8194 * (KD + 1)) ^ 2
+  let C := max C0 Cdsm
+  have hC : 0 < C := lt_max_of_lt_left hC0
+  have hloggU : log (1 / g) ≤ U0 := by dsimp only [U0]; linarith [log_natCast_nonneg m]
+  have hlogMaxC : log (max C 1) ≤ max Cdegree Ccoeff * U0 ^ 10 / g ^ 2 :=
+    sampleOnce_log_max_bound hgamma hg hg1 (min_le_left gamma 1) hu hU0 huU hloggU
+      hK hKD hCK hcount rfl hlogC0
+  have hkBound : (kPoly : ℝ) ≤ max Cdegree Ccoeff * U0 ^ 10 / g ^ 2 := by
+    rw [hkPoly]
+    exact (interleaved_output_polynomial_degree_le U0 u g K KD CK hU0 hu huU hg hg1
+      hK hKD hCK hcount).trans (by
+      apply div_le_div_of_nonneg_right _ (sq_nonneg g)
+      exact mul_le_mul_of_nonneg_right (le_max_left Cdegree Ccoeff) (by positivity))
+  have hp4k : Nat.ceil (2 * KD) + 4 ≤ kPoly := by
+    rw [hkPoly]; dsimp only [interleavedOutputPolynomialDegree]; omega
+  refine ⟨C, hC, hlogMaxC, kPoly, hkBound, ?_⟩
+  clear hlogMaxC hkBound hcount hlogC0 hloggU hCdegree hCK hK hlogC huU hkPoly
+  intro L Leff r D s M A beta hLLeff hr hD4 hs2 hMle hgammaA hAL hbeta hbeta1 hbetaLeff
+    _ _ w v hlogD hsUpper Z0
+  have hw : 1 ≤ w := by
+    dsimp only [w]
+    linarith [log_natCast_nonneg r, log_nonneg ((one_le_div hbeta).mpr hbeta1.le)]
+  have hlogD_w : log (D : ℝ) ≤ KD * w :=
+    interleaved_log_bound_le_linear Alog g U0 w (log (D : ℝ)) hAlog hg hU0 hw hlogD
+  obtain ⟨hlogD_w', hsUpper_w', hDbound, hSbound, hMbound⟩ := sampleOnce_dsm_polynomial_bounds
+    hKD hC0 rfl hp4k hr hD4 hs2 hMle hbeta hbetaLeff hlogD_w hsUpper
+  refine ⟨⟨hDbound, hSbound, hMbound⟩, ?_⟩
+  intro a tau c _ btree Btree hBtree hlogBtree eta rhoTarget heta hrhoGe hrho1
+    epsilonFinal bfinal Bfinal hBfinal hlogBfinal Dcommon Nfinal Bout
+  let aOld := 3 / (32 * (D : ℝ) ^ 12 * (s : ℝ) ^ 5)
+  let tauOld := aOld ^ 2 / 1048576
+  let rhoOld := eta * gamma / (2 * A + eta * gamma)
+  let epsOld := c ^ 2 * rhoOld / 32768
+  let btreeOld := 16 + log (1 / g) + log (32 * (r : ℝ) * ((Leff : ℝ) + 1) / tauOld)
+  let brefOld := 16 + log (1 / g) + log (32 * (r : ℝ) * ((Leff : ℝ) + 1) / epsOld)
+  have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
+  have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by linarith [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]
+  have hLLeffR : (L : ℝ) + 1 ≤ (Leff : ℝ) + 1 := by
+    have : (L : ℝ) ≤ (Leff : ℝ) := by exact_mod_cast hLLeff
+    linarith only [this]
+  have hDR : (4 : ℝ) ≤ D := by exact_mod_cast hD4
+  have hsR : (2 : ℝ) ≤ s := by exact_mod_cast hs2
+  have haOld0 : 0 < aOld := by dsimp only [aOld]; positivity
+  have ha0 : 0 < a := by dsimp only [a]; positivity
+  have htau0 : 0 < tau := by dsimp only [tau]; positivity
+  have htauOld0 : 0 < tauOld := by dsimp only [tauOld]; positivity
+  have hmonoPow : (D : ℝ) ^ 2 * (s : ℝ) ^ 3 ≤ (D : ℝ) ^ 12 * (s : ℝ) ^ 5 :=
+    mul_le_mul (pow_le_pow_right₀ (by linarith only [hDR]) (by decide))
+      (pow_le_pow_right₀ (by linarith only [hsR]) (by decide)) (by positivity) (by positivity)
+  have haOldLe : aOld ≤ a :=
+    div_le_div_of_nonneg_left (by norm_num) (by positivity) (by linarith only [hmonoPow])
+  have htauOldLe : tauOld ≤ tau :=
+    div_le_div_of_nonneg_right (pow_le_pow_left₀ haOld0.le haOldLe 2) (by norm_num)
+  have hA0 : 0 < A := hgamma.trans_le hgammaA
+  have hc0 : 0 < c := div_pos hgamma hA0
+  have hc1 : c ≤ 1 := (div_le_one hA0).mpr hgammaA
+  have hrhoOld0 : 0 < rhoOld := div_pos (mul_pos heta hgamma) (by positivity)
+  have hrhoTarget0 : 0 < rhoTarget := hrhoOld0.trans_le hrhoGe
+  have hepsOld0 : 0 < epsOld := by dsimp only [epsOld]; positivity
+  have hepsTarget0 : 0 < epsilonFinal := by dsimp only [epsilonFinal]; positivity
+  have hepsOldLe : epsOld ≤ epsilonFinal :=
+    div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hrhoGe (sq_nonneg c)) (by norm_num)
+  have htauLe1 : tau ≤ 1 := by
+    have hDs : (1 : ℝ) ≤ (D : ℝ) ^ 2 * (s : ℝ) ^ 3 :=
+      one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith only [hDR]))
+        (one_le_pow₀ (by linarith only [hsR]))
+    have ha1 : a ≤ 1 := (div_le_one (by positivity)).mpr (by linarith only [hDs])
+    dsimp only [tau]; nlinarith only [ha0, ha1]
+  have hepsTargetLe1 : epsilonFinal ≤ 1 := by
+    have hc2 : c ^ 2 ≤ 1 := by nlinarith only [hc0, hc1]
+    dsimp only [epsilonFinal]; nlinarith only [hc2, hrhoTarget0, hrho1]
+  have hbtree1 : 1 ≤ btree := by
+    have harg : 1 ≤ 32 * (r : ℝ) * ((L : ℝ) + 1) / tau := (one_le_div htau0).mpr (by
+      have : (1 : ℝ) ≤ (r : ℝ) * ((L : ℝ) + 1) := one_le_mul_of_one_le_of_one_le hrR hL1
+      linarith only [htauLe1, this])
+    dsimp only [btree]; linarith [log_nonneg hgInv, log_nonneg harg]
+  have hbfinal1 : 1 ≤ bfinal := by
+    have harg : 1 ≤ 32 * (r : ℝ) * ((L : ℝ) + 1) / epsilonFinal := (one_le_div hepsTarget0).mpr (by
+      have : (1 : ℝ) ≤ (r : ℝ) * ((L : ℝ) + 1) := one_le_mul_of_one_le_of_one_le hrR hL1
+      linarith only [hepsTargetLe1, this])
+    dsimp only [bfinal]; linarith [log_nonneg hgInv, log_nonneg harg]
+  have hbtreeLe : btree ≤ btreeOld := by
+    dsimp only [btree, btreeOld]
+    have hdiv : 32 * (r : ℝ) * ((L : ℝ) + 1) / tau ≤ 32 * (r : ℝ) * ((Leff : ℝ) + 1) / tauOld :=
+      div_le_div₀ (by positivity) (by gcongr) htauOld0 htauOldLe
+    linarith [log_le_log (by positivity) hdiv]
+  have hbfinalLe : bfinal ≤ brefOld := by
+    dsimp only [bfinal, brefOld]
+    have hdiv : 32 * (r : ℝ) * ((L : ℝ) + 1) / epsilonFinal ≤
+        32 * (r : ℝ) * ((Leff : ℝ) + 1) / epsOld :=
+      div_le_div₀ (by positivity) (by gcongr) hepsOld0 hepsOldLe
+    linarith [log_le_log (by positivity) hdiv]
+  have hboundOld := hpoly Leff r D s A eta hr (by omega) (by omega) hgammaA (hAL.trans hLLeffR)
+    heta hlogD_w' hsUpper_w' Btree Bfinal hBtree hBfinal
+    (hlogBtree.trans (sampleOnce_ref_profile_mono hg hu hKtree.le hbtree1 hbtreeLe))
+    (hlogBfinal.trans (sampleOnce_ref_profile_mono hg hu hKfinal.le hbfinal1 hbfinalLe))
+  have hcommonLe : Dcommon ≤ max (r ^ 2 * Btree * Nat.ceil (1 / aOld)) (r ^ 2 * Bfinal) :=
+    max_le_max_right _
+      (Nat.mul_le_mul_left _ (Nat.ceil_mono (one_div_le_one_div_of_le haOld0 haOldLe)))
+  have hNfinalLe : Nfinal ≤ Nat.ceil (100 * (D : ℝ) ^ 12 / (c * rhoOld)) :=
+    Nat.ceil_mono (div_le_div_of_nonneg_left (by positivity) (mul_pos hc0 hrhoOld0)
+      (mul_le_mul_of_nonneg_left hrhoGe hc0.le))
+  have hMcount : M ≤ D ^ 6 * s ^ 3 := hMle.trans (Nat.mul_le_mul
+    (Nat.le_self_pow (by decide : 6 ≠ 0) D) (Nat.pow_le_pow_right (by omega) (by decide)))
+  have hBoutLe : (Bout : ℝ) ≤ ((1000000 *
+      (max (r ^ 2 * Btree * Nat.ceil (1 / aOld)) (r ^ 2 * Bfinal) *
+        Nat.ceil (100 * (D : ℝ) ^ 12 / (c * rhoOld))) ^ 2 * (Leff + 1) *
+      (D ^ 6 * s ^ 3) ^ 2 : ℕ) : ℝ) :=
+    nat_bout_mono hcommonLe hNfinalLe (Nat.add_le_add_right hLLeff 1) hMcount
+  exact (hBoutLe.trans hboundOld).trans
+    (mul_le_mul_of_nonneg_right (le_max_left C0 Cdsm) (by positivity))
+
+/-- Uniform polynomial bounds on the single-base sample-once parameters `(D, s, M)` and final
+output bond `1000000 * (Dcommon * Nfinal) ^ 2 * (L + 1) * M ^ 2`, with universal
+`Cdeg * (1 + log (max q 50) + log (1 / min gamma 1)) ^ 10 / (min gamma 1) ^ 2` control on both
+`log (max C 1)` and `kPoly`. Covers both arbitrary `beta ∈ (0, 1)` (with factor
+`2 + sqrt (1 / beta)`) and Regime A (`(L + 1)⁻¹ ^ 2 ≤ beta`, without any `beta` factor), and
+applies to any target projection accuracy `rhoTarget ∈ [eta * gamma / (2 * A + eta * gamma), 1]`.
+Supporting ALVV, arXiv:1602.08828v2, Figure `fig:merge-prime`, lines 1664–1673, and Theorem
+`t:alg1`, lines 1777–1817. -/
+theorem exists_interleaved_single_base_output_polynomial_bound_with_constants
+    (Cscale Ktree Kfinal : ℝ) (hCscale : 21 ≤ Cscale) (hKtree : 0 < Ktree) (hKfinal : 0 < Kfinal) :
+    ∃ Cdeg : ℝ, 0 < Cdeg ∧ ∀ (q : ℕ) (gamma : ℝ), 0 < gamma →
+    ∃ C : ℝ, 0 < C ∧
+      log (max C 1) ≤ Cdeg *
+        (1 + log (max q 50 : ℕ) + log (1 / min gamma 1)) ^ 10 / (min gamma 1) ^ 2 ∧
+    ∃ kPoly : ℕ, (kPoly : ℝ) ≤ Cdeg *
+        (1 + log (max q 50 : ℕ) + log (1 / min gamma 1)) ^ 10 / (min gamma 1) ^ 2 ∧
+      ∀ (L r D s M : ℕ) (A beta : ℝ),
+        1 ≤ r → 4 ≤ D → 2 ≤ s → M ≤ D * s ^ 2 →
+        gamma ≤ A → A ≤ (L : ℝ) + 1 → 0 < beta → beta < 1 →
+        let g := min gamma 1; let m := max q 50
+        let w := 1 + log (r : ℝ) + log (1 / beta)
+        let v := 1 + log (m : ℝ) + log (1 / g) + log (1 + w)
+        log (D : ℝ) ≤ 44 * (Cscale + 1) * (14 + 2 * log (Cscale + 1)) *
+          (v ^ 7 / g + sqrt w * v ^ 4 / sqrt g) →
+        (s : ℝ) ≤ 4097 * (r : ℝ) * (log (D : ℝ) + w) →
+        let Z0 := ((L : ℝ) + 1) * ((r : ℝ) + 1)
+        let Z0beta := Z0 * (2 + sqrt (1 / beta))
+        ((D : ℝ) ≤ C * Z0beta ^ kPoly ∧ (s : ℝ) ≤ C * Z0beta ^ kPoly ∧
+          (M : ℝ) ≤ C * Z0beta ^ kPoly) ∧
+        (((L : ℝ) + 1)⁻¹ ^ 2 ≤ beta →
+          (D : ℝ) ≤ C * Z0 ^ kPoly ∧ (s : ℝ) ≤ C * Z0 ^ kPoly ∧ (M : ℝ) ≤ C * Z0 ^ kPoly) ∧
+        let a := 3 / (32 * (D : ℝ) ^ 2 * (s : ℝ) ^ 3); let tau := a ^ 2 / 1048576
+        let c := gamma / A; let u := 1 + log (q : ℝ) + log (1 / g)
+        let btree := 16 + log (1 / g) + log (32 * (r : ℝ) * ((L : ℝ) + 1) / tau)
+        ∀ (Btree : ℕ), 1 ≤ Btree →
+          log (Btree : ℝ) ≤ Ktree *
+            (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * btree ^ (3 / 4 : ℝ) * u) * (1 + log btree) →
+        ∀ (eta rhoTarget : ℝ), 0 < eta → eta * gamma / (2 * A + eta * gamma) ≤ rhoTarget →
+          rhoTarget ≤ 1 →
+          let epsilonFinal := c ^ 2 * rhoTarget / 32768
+          let bfinal := 16 + log (1 / g) + log (32 * (r : ℝ) * ((L : ℝ) + 1) / epsilonFinal)
+          ∀ (Bfinal : ℕ), 1 ≤ Bfinal →
+            log (Bfinal : ℝ) ≤ Kfinal *
+              (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * bfinal ^ (3 / 4 : ℝ) * u) * (1 + log bfinal) →
+          let Dcommon := max (r ^ 2 * Btree * Nat.ceil (1 / a)) (r ^ 2 * Bfinal)
+          let Nfinal := Nat.ceil (100 * (D : ℝ) ^ 12 / (c * rhoTarget))
+          let Bout : ℕ := 1000000 * (Dcommon * Nfinal) ^ 2 * (L + 1) * M ^ 2
+          (Bout : ℝ) ≤ C * (Z0 * (1 + 1 / eta) * (2 + sqrt (1 / beta))) ^ kPoly ∧
+          (((L : ℝ) + 1)⁻¹ ^ 2 ≤ beta → (Bout : ℝ) ≤ C * (Z0 * (1 + 1 / eta)) ^ kPoly) := by
+  obtain ⟨Cdeg, hCdeg, hmain⟩ :=
+    exists_sampleOnce_effective_length_polynomial_bounds Cscale Ktree Kfinal hCscale hKtree hKfinal
+  refine ⟨Cdeg, hCdeg, ?_⟩
+  intro q gamma hgamma
+  obtain ⟨C, hC, hlogC, kPoly, hkPoly, hEff⟩ := hmain q gamma hgamma
+  refine ⟨C, hC, hlogC, kPoly, hkPoly, ?_⟩
+  intro L r D s M A beta hr hD4 hs2 hMle hgammaA hAL hbeta hbeta1 _ _ _ _ hlogD hsUpper Z0 Z0beta
+  obtain ⟨hLLeff, hbetaLeff, hLeffUpper⟩ := effective_length_for_failure L hbeta
+  obtain ⟨⟨hDleff, hSleff, hMleff⟩, hBoutLeff⟩ :=
+    hEff L (max L (Nat.ceil (sqrt (1 / beta)))) r D s M A beta hLLeff hr hD4 hs2 hMle hgammaA hAL
+      hbeta hbeta1 hbetaLeff hlogD hsUpper
+  have hRegA (hreg : ((L : ℝ) + 1)⁻¹ ^ 2 ≤ beta) :=
+    hEff L L r D s M A beta le_rfl hr hD4 hs2 hMle hgammaA hAL hbeta hbeta1
+      (by
+        rw [one_div]
+        have hpos : 0 < ((L : ℝ) + 1)⁻¹ ^ 2 := by positivity
+        simpa only [inv_pow, inv_inv] using inv_anti₀ hpos hreg)
+      hlogD hsUpper
+  have hZ0Le : (((max L (Nat.ceil (sqrt (1 / beta))) : ℕ) : ℝ) + 1) * ((r : ℝ) + 1) ≤ Z0beta := by
+    calc
+      (((max L (Nat.ceil (sqrt (1 / beta))) : ℕ) : ℝ) + 1) * ((r : ℝ) + 1) ≤
+          ((L : ℝ) + 1) * (2 + sqrt (1 / beta)) * ((r : ℝ) + 1) :=
+        mul_le_mul_of_nonneg_right hLeffUpper (by positivity)
+      _ = ((L : ℝ) + 1) * ((r : ℝ) + 1) * (2 + sqrt (1 / beta)) := mul_right_comm _ _ _
+  have hpowZ0 : ((((max L (Nat.ceil (sqrt (1 / beta))) : ℕ) : ℝ) + 1) * ((r : ℝ) + 1)) ^ kPoly ≤
+      Z0beta ^ kPoly := pow_le_pow_left₀ (by positivity) hZ0Le kPoly
+  refine ⟨⟨hDleff.trans (mul_le_mul_of_nonneg_left hpowZ0 hC.le),
+    hSleff.trans (mul_le_mul_of_nonneg_left hpowZ0 hC.le),
+    hMleff.trans (mul_le_mul_of_nonneg_left hpowZ0 hC.le)⟩, fun hreg ↦ (hRegA hreg).1, ?_⟩
+  intro _ _ _ _ _ Btree hBtree hlogBtree eta rhoTarget heta hrhoGe hrho1
+    _ _ Bfinal hBfinal hlogBfinal _ _ _
+  have hZetaLe : (((max L (Nat.ceil (sqrt (1 / beta))) : ℕ) : ℝ) + 1) * ((r : ℝ) + 1) *
+      (1 + 1 / eta) ≤ Z0 * (1 + 1 / eta) * (2 + sqrt (1 / beta)) := by
+    calc
+      (((max L (Nat.ceil (sqrt (1 / beta))) : ℕ) : ℝ) + 1) * ((r : ℝ) + 1) * (1 + 1 / eta) ≤
+          Z0beta * (1 + 1 / eta) := mul_le_mul_of_nonneg_right hZ0Le (by positivity)
+      _ = Z0 * (1 + 1 / eta) * (2 + sqrt (1 / beta)) := mul_right_comm _ _ _
+  exact ⟨(hBoutLeff Btree hBtree hlogBtree eta rhoTarget heta hrhoGe hrho1
+      Bfinal hBfinal hlogBfinal).trans
+      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hZetaLe kPoly) hC.le),
+    fun hreg ↦ (hRegA hreg).2 Btree hBtree hlogBtree eta rhoTarget heta hrhoGe hrho1
+      Bfinal hBfinal hlogBfinal⟩
 
 end Real

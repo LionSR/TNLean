@@ -1305,6 +1305,53 @@ recursive root remains a separate step.
 \end{proof}
 
 
+\begin{lemma}[Arbitrary logarithmic step count and printed final refinement]
+    \label{lem:physical_dg_printed_refinement_steps}
+    \lean{TNLean.MPS.AreaLaw.physical_dg_filterTrimIterate_of_log_bound_isCloseTo,
+        TNLean.MPS.AreaLaw.printed_final_refinement_steps_ge}
+    \leanok
+    Retain the physical hypotheses, raw filter, reference, threshold, and
+    $\delta_0$-close initial candidate ($0\le\delta_0\le\tfrac12$) of
+    Lemma~\ref{lem:physical_dg_finite_filter_trim}.
+    \begin{enumerate}
+        \item For every positive integer $n$ obeying
+              \begin{align}
+                  n & \ge \frac{4}{c}\log\frac{1}{\rho},
+                  \label{eq:physical_dg_log_step_bound}
+              \end{align}
+              the $n$-th raw-filter-and-trim iterate is $\rho$-close to the
+              original ground space $G$, and its dimension and recorded
+              generators satisfy Lemma~\ref{lem:full_interval_filter_trim_iterates}.
+        \item If $0<\delta\le\tfrac12$, $\gamma>0$, $\mu\ge0$, and
+              $\gamma\le\|H\|-\mu$, then the printed step count
+              \begin{align}
+                  n_{\mathrm{printed}}
+                   & = \left\lfloor \frac{10\|H\|}{\gamma}\log\frac{1}{\delta}
+                  \right\rfloor
+                  \label{eq:physical_dg_printed_step_count}
+              \end{align}
+              satisfies $n_{\mathrm{printed}}>0$ and
+              $n_{\mathrm{printed}}\ge(4/c)\log(1/\delta)$, where
+              $c=\gamma/(\|H\|-\mu)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:physical_dg_native_root_filter_trim,lem:full_interval_filter_trim_iterates}
+    The upper recurrence $u_{n+1}=(1-c/4)u_n+c\rho/8$ with $u_0=\delta_0\le 1/2$
+    satisfies $u_n\le e^{-cn/4}/2+\rho/2\le\rho$ whenever
+    (\ref{eq:physical_dg_log_step_bound}) holds, and positivity of $n$ gives the
+    recorded-generator rank bound of
+    Lemma~\ref{lem:full_interval_filter_trim_iterates}. For the printed count,
+    since $\mu\ge0$ and $\gamma\le\|H\|-\mu$, we have
+    $1\le c^{-1}=(\|H\|-\mu)/\gamma\le\|H\|/\gamma$. Because $\delta\le1/2$,
+    we have $\log(1/\delta)\ge\log 2\ge 1/2$, whence
+    $(4/c)\log(1/\delta)+1\le (6\|H\|/\gamma)\log(1/\delta)
+        \le(10\|H\|/\gamma)\log(1/\delta)$. Taking the floor gives both
+    $n_{\mathrm{printed}}\ge 1$ and
+    $n_{\mathrm{printed}}\ge(4/c)\log(1/\delta)$.
+\end{proof}
+
+
 \begin{lemma}[One physical family for every smaller common threshold]
     \label{lem:physical_dg_interval_tree_common_radius}
     \lean{TNLean.MPS.AreaLaw.exists_physical_dg_sampled_interval_node_event_of_le_radius,

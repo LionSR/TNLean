@@ -188,8 +188,51 @@ give a subspace of dimension $r=\dim G$, mutually $\eta/2$-close to $G$,
 consisting of matrix product states of bond dimension polynomial in $L$,
 $\dim G$, and $1/\eta$. The formal statement is
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_soft_tree_refined_ritz_approximation}.
-The printed round count, the identification with literal soft Generate, and any
-running-time claim remain open.
+
+\paragraph{Printed iteration count and sharp Ritz-closeness obstruction.}
+For any target closeness $\delta\in(0,1/2]$, $\mu\ge 0$, and
+$0<\gamma\le\|H\|-\mu$, put $c=\gamma/(\|H\|-\mu)$. Since
+$1\le c^{-1}\le\|H\|/\gamma$ and $\log(1/\delta)\ge\log 2\ge 1/2$, the printed
+final-refinement count
+\begin{align}
+    n_{\mathrm{printed}}
+     & =\left\lfloor\frac{10\|H\|}{\gamma}\log\frac{1}{\delta}\right\rfloor
+    \label{eq:alvv16_ffg_printed_steps}
+\end{align}
+satisfies $n_{\mathrm{printed}}>0$ and
+$n_{\mathrm{printed}}\ge(4/c)\log(1/\delta)$. Consequently, running
+$n_{\mathrm{printed}}$ literal raw-filter-and-trim steps on the root of every
+successful sample-once $D s^2$ tree reaches $\delta$-closeness and
+$\delta$-viability to $G$ with terminal dimension at most $M\le D s^2$ and
+uniform polynomial all-span open-MPS bond.\footnote{Formal declarations:
+\leanid{TNLean.MPS.AreaLaw.physical_dg_filterTrimIterate_of_log_bound_isCloseTo},
+\leanid{TNLean.MPS.AreaLaw.printed_final_refinement_steps_ge}, and
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_printed_step_closeness}.}
+
+However, $\delta$-closeness of a candidate subspace $W$ to $G$ at
+$\delta=\eta$ does not suffice for extracting a Ritz subspace at mutual error
+$\eta/2$. Consider the three-dimensional Hamiltonian and one-dimensional
+candidate subspace
+\begin{align}
+    H & =\operatorname{diag}(0,\gamma,L), &
+    W & =\operatorname{span}\bigl\{\sqrt{1-\delta}\,|0\rangle
+        +\sqrt{\delta}\,|2\rangle\bigr\},
+    \label{eq:alvv16_ffg_ritz_obstruction}
+\end{align}
+with ground space $G=\operatorname{span}\{|0\rangle\}$ ($r=1$) and spectral
+gap $\gamma\in(0,L)$. The subspace $W$ is $\delta$-close to $G$, yet its unique
+unit vector $v=\sqrt{1-\delta}\,|0\rangle+\sqrt{\delta}\,|2\rangle$ has energy
+\begin{align}
+    \langle v,Hv\rangle & =\delta L,
+    \label{eq:alvv16_ffg_ritz_energy}
+\end{align}
+which exceeds $\eta\gamma/2$ whenever $\delta>\eta\gamma/(2L)$. Thus the
+variational Ritz extraction at mutual error $\eta/2$ genuinely requires
+closeness $\rho=\eta\gamma/(2A+\eta\gamma)$ (with $A=\|H\|-\mu$) rather than
+$\delta=\eta$, which is why the Ritz-output theorems use
+$n=\lceil(4/c)\log(1/\rho)\rceil+1$ while~(\ref{eq:alvv16_ffg_printed_steps})
+gives $\delta$-closeness for every $\delta\in(0,1/2]$. Identification with
+literal soft Generate and any running-time claim remain open.
 
 \bibliographystyle{unsrt}
 \bibliography{references}
