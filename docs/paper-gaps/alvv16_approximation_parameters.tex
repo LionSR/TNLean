@@ -986,7 +986,7 @@ the ground space $G$; moreover, every vector of both the initial native root
 and the Ritz subspace is an open MPS of explicit bond at most
 $10^6(D_{\mathrm{common}} N_{\mathrm{final}})^2(L + 1)M^2$.\footnote{\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz}.}
 
-Moreover, this same sample-once $D s^2$ tree simultaneously carries three
+This same sample-once $D s^2$ tree simultaneously carries three
 further quantitative properties. First, for fixed local dimension $q$ and
 gap $\gamma > 0$ with $g = \min\{\gamma, 1\}$ and
 $U_0 = 1 + \log\max\{q, 50\} + \log(1/g)$, there exist a universal constant
@@ -1046,16 +1046,30 @@ at $\eta = \delta$.\footnote{\leanid{TNLean.MPS.AreaLaw.physical_dg_filterTrimIt
 \leanid{TNLean.MPS.AreaLaw.printed_final_refinement_steps_ge}, and
 \leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_printed_step_closeness}.}
 In contrast, extracting an $r$-dimensional Ritz subspace mutually
-$\eta/2$-close to $G$ cannot be deduced from $\delta$-closeness at
-$\delta = \eta$ alone: for $H = \operatorname{diag}(0, \gamma, L)$ and
-$W = \operatorname{span}\{\sqrt{1 - \delta}|0\rangle + \sqrt{\delta}|2\rangle\}$,
-the space $W$ is $\delta$-close to $G = \operatorname{span}\{|0\rangle\}$, yet
-its unique unit vector has energy $\delta L$, which exceeds $\eta\gamma/2$
-whenever $\delta > \eta\gamma/(2L)$. Thus final Ritz extraction at mutual
+$\eta/2$-close to $G$ cannot be deduced from $\delta$-closeness (meaning
+$\|(I - P_W)x\|^2 \le \delta\|x\|^2$ for every $x \in G$, where $P_W$ is the
+orthogonal projection onto $W$) at $\delta = \eta$ alone. On $\mathbb{C}^3$
+with orthonormal basis $\{|0\rangle, |1\rangle, |2\rangle\}$, take
+$H = \operatorname{diag}(0, \gamma, L)$ ($0 < \gamma < L$), ground energy
+$\mu = 0$, and ground space $G = \operatorname{span}\{|0\rangle\}$ ($r = 1$).
+For any $\delta \in (0, 1)$, put
+$v = \sqrt{1 - \delta}\,|0\rangle + \sqrt{\delta}\,|2\rangle$ and consider the
+two-dimensional subspace $W = \operatorname{span}\{v, |1\rangle\}$. The pair
+$\{v, |1\rangle\}$ is orthonormal, $P_W|0\rangle = \sqrt{1 - \delta}\,v$ gives
+$\|(I - P_W)|0\rangle\|^2 = \delta$ so $W$ is exactly $\delta$-close to $G$,
+and in the basis $\{v, |1\rangle\}$ the orthogonal compression is
+$H|_W = \operatorname{diag}(\delta L, \gamma)$. Whenever $\delta > \gamma/L$
+(in particular at $\delta = \eta$ for any $\eta \in (\gamma/L, 1/2]$), we have
+$\delta L > \gamma$, so the unique lowest one-dimensional Ritz subspace of
+$H|_W$ is $R = \operatorname{span}\{|1\rangle\} \perp G$, whose mutual
+closeness error to $G$ is $1 > \eta/2$; simultaneously, the projected unit
+vector $v \in P_W G$ has energy excess $\langle v, H v\rangle - \mu = \delta L$,
+so guaranteeing the variational energy-excess bound $\eta\gamma/2$ on $P_W G$
+requires $\delta \le \eta\gamma/(2L)$. Thus final Ritz extraction at mutual
 error $\eta/2$ genuinely requires target closeness
 $\rho = \eta\gamma/(2A + \eta\gamma)$ as
 in~(\ref{eq:alvv_approximation_refinement_accuracy_parameters}) (see also
-\texttt{alvv16\_final\_filter\_gain.tex}).
+\href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_final_filter_gain.pdf}{the final-filter note}).
 
 The remaining scope restrictions are therefore: full block leaves of length at
 most $4\ell$, physical families generated from the hard-clipped Hamiltonian

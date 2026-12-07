@@ -190,8 +190,8 @@ $\dim G$, and $1/\eta$. The formal statement is
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_soft_tree_refined_ritz_approximation}.
 
 \paragraph{Printed iteration count and sharp Ritz-closeness obstruction.}
-For any target closeness $\delta\in(0,1/2]$, $\mu\ge 0$, and
-$0<\gamma\le\|H\|-\mu$, put $c=\gamma/(\|H\|-\mu)$. Since
+For any target closeness $\delta\in(0,1/2]$, ground energy $E_0\ge 0$, and
+$0<\gamma\le\|H\|-E_0$, put $A=\|H\|-E_0$ and $c=\gamma/A$. Since
 $1\le c^{-1}\le\|H\|/\gamma$ and $\log(1/\delta)\ge\log 2\ge 1/2$, the printed
 final-refinement count
 \begin{align}
@@ -209,30 +209,44 @@ uniform polynomial all-span open-MPS bond.\footnote{Formal declarations:
 \leanid{TNLean.MPS.AreaLaw.printed_final_refinement_steps_ge}, and
 \leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_printed_step_closeness}.}
 
-However, $\delta$-closeness of a candidate subspace $W$ to $G$ at
-$\delta=\eta$ does not suffice for extracting a Ritz subspace at mutual error
-$\eta/2$. Consider the three-dimensional Hamiltonian and one-dimensional
-candidate subspace
+However, $\delta$-closeness of a candidate subspace $W$ to $G$ (meaning
+$\|(I-P_W)x\|^2\le\delta\|x\|^2$ for every $x\in G$) at $\delta=\eta$ does not
+suffice for extracting an $r$-dimensional Ritz subspace at mutual error
+$\eta/2$. On $\mathbb{C}^3$ with orthonormal basis
+$\{|0\rangle,|1\rangle,|2\rangle\}$, take $\gamma\in(0,L)$, $\delta\in(0,1)$,
+and the Hamiltonian and two-dimensional candidate subspace
 \begin{align}
     H & =\operatorname{diag}(0,\gamma,L), &
-    W & =\operatorname{span}\bigl\{\sqrt{1-\delta}\,|0\rangle
-        +\sqrt{\delta}\,|2\rangle\bigr\},
+    v & =\sqrt{1-\delta}\,|0\rangle+\sqrt{\delta}\,|2\rangle, &
+    W & =\operatorname{span}\{v,|1\rangle\},
     \label{eq:alvv16_ffg_ritz_obstruction}
 \end{align}
-with ground space $G=\operatorname{span}\{|0\rangle\}$ ($r=1$) and spectral
-gap $\gamma\in(0,L)$. The subspace $W$ is $\delta$-close to $G$, yet its unique
-unit vector $v=\sqrt{1-\delta}\,|0\rangle+\sqrt{\delta}\,|2\rangle$ has energy
+with ground energy $E_0=0$, ground space $G=\operatorname{span}\{|0\rangle\}$
+($r=1$), and spectral gap $\gamma$. The pair $\{v,|1\rangle\}$ is an
+orthonormal basis of $W$ ($\dim W=2$), and $P_W|0\rangle=\sqrt{1-\delta}\,v$
+satisfies $\|(I-P_W)|0\rangle\|^2=\delta$, so $W$ is exactly $\delta$-close to
+$G$. In the orthonormal basis $\{v,|1\rangle\}$, the orthogonal compression of
+$H$ to $W$ is diagonal with matrix
 \begin{align}
-    \langle v,Hv\rangle & =\delta L,
+    H|_W & =\operatorname{diag}(\langle v,Hv\rangle,\gamma)
+          =\operatorname{diag}(\delta L,\gamma).
     \label{eq:alvv16_ffg_ritz_energy}
 \end{align}
-which exceeds $\eta\gamma/2$ whenever $\delta>\eta\gamma/(2L)$. Thus the
-variational Ritz extraction at mutual error $\eta/2$ genuinely requires
-closeness $\rho=\eta\gamma/(2A+\eta\gamma)$ (with $A=\|H\|-\mu$) rather than
-$\delta=\eta$, which is why the Ritz-output theorems use
-$n=\lceil(4/c)\log(1/\rho)\rceil+1$ while~(\ref{eq:alvv16_ffg_printed_steps})
-gives $\delta$-closeness for every $\delta\in(0,1/2]$. Identification with
-literal soft Generate and any running-time claim remain open.
+Consequently, whenever $\delta>\gamma/L$ (in particular at $\delta=\eta$ for
+any $\eta\in(\gamma/L,1/2]$), we have $\delta L>\gamma$, so the unique lowest
+one-dimensional Ritz subspace of $H|_W$ is $R=\operatorname{span}\{|1\rangle\}$,
+which is orthogonal to $G$ and therefore has mutual closeness error $1>\eta/2$.
+Simultaneously, the projected ground unit vector $v\in P_W G$ has energy excess
+$\langle v,Hv\rangle-E_0=\delta L$, which already shows that guaranteeing the
+variational energy-excess bound $\langle v,Hv\rangle-E_0\le\eta\gamma/2$ on
+$P_W G$ requires $\delta\le\eta\gamma/(2L)$. Thus variational Ritz extraction
+at mutual error $\eta/2$ genuinely requires closeness
+$\rho=\eta\gamma/(2A+\eta\gamma)$ (with $A=\|H\|-E_0$, giving
+$A\rho/(1-\rho)=\eta\gamma/2$) rather than $\delta=\eta$, which is why the
+Ritz-output theorems use $n=\lceil(4/c)\log(1/\rho)\rceil+1$
+while~(\ref{eq:alvv16_ffg_printed_steps}) gives $\delta$-closeness for every
+$\delta\in(0,1/2]$. Identification with literal soft Generate and any
+running-time claim remain open.
 
 \bibliographystyle{unsrt}
 \bibliography{references}

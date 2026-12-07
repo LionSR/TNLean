@@ -419,6 +419,25 @@ theorem exists_interleaved_single_base_physical_scalar_parameters :
     mul_pos (by norm_num : (0 : ℝ) < 200) htau, heps1, ht21, htailEpsilon,
     hDeltaEq, hDeltaLe, hlogD, hleaf, hfilter⟩
 
+/-- For any chain length `L`, reference bound `Dref ≥ 1`, and overlap scale `a > 0`,
+the coarse final-refinement radius `1 / (1000 * (Dref * ⌈1 / a⌉₊) * √(L + 1))` is bounded
+by the tree radius cap `a / (256 * Dref * √(L + 1))`. Supporting ALVV, arXiv:1602.08828v2,
+`eq:algo-xi-dg`, lines 1800–1805. -/
+theorem interleaved_single_base_tree_radius_le {L Dref : ℕ} {a : ℝ}
+    (hDref : 1 ≤ Dref) (ha : 0 < a) :
+    1 / (1000 * ((Dref * Nat.ceil (1 / a) : ℕ) : ℝ) * sqrt ((L : ℝ) + 1)) ≤
+      a / (256 * (Dref : ℝ) * sqrt ((L : ℝ) + 1)) := by
+  have hNtree : 1 ≤ Nat.ceil (1 / a) := Nat.one_le_ceil_iff.mpr (one_div_pos.mpr ha)
+  have hDref0 : (0 : ℝ) < Dref := by exact_mod_cast Nat.zero_lt_one.trans_le hDref
+  have hNtree0 : (0 : ℝ) < Nat.ceil (1 / a) := by exact_mod_cast Nat.zero_lt_one.trans_le hNtree
+  have hroot : 0 < sqrt ((L : ℝ) + 1) := sqrt_pos.mpr (by positivity)
+  have haN : 1 ≤ a * (Nat.ceil (1 / a) : ℝ) := by
+    have hb := (div_le_iff₀ ha).mp (Nat.le_ceil (1 / a)); nlinarith only [hb]
+  have hDR : 0 < (Dref : ℝ) * sqrt ((L : ℝ) + 1) := mul_pos hDref0 hroot
+  rw [Nat.cast_mul]
+  apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
+  nlinarith only [mul_le_mul_of_nonneg_right haN hDR.le, hDR.le]
+
 private theorem effective_length_for_failure (L : ℕ) {beta : ℝ} (hbeta : 0 < beta) :
     let Leff := max L (Nat.ceil (sqrt (1 / beta)))
     L ≤ Leff ∧ 1 / beta ≤ ((Leff : ℝ) + 1) ^ 2 ∧
@@ -757,8 +776,9 @@ private theorem exists_sampleOnce_effective_length_polynomial_bounds
 output bond `1000000 * (Dcommon * Nfinal) ^ 2 * (L + 1) * M ^ 2`, with universal
 `Cdeg * (1 + log (max q 50) + log (1 / min gamma 1)) ^ 10 / (min gamma 1) ^ 2` control on both
 `log (max C 1)` and `kPoly`. Covers both arbitrary `beta ∈ (0, 1)` (with factor
-`2 + sqrt (1 / beta)`) and Regime A (`(L + 1)⁻¹ ^ 2 ≤ beta`, without any `beta` factor), and
-applies to any target projection accuracy `rhoTarget ∈ [eta * gamma / (2 * A + eta * gamma), 1]`.
+`2 + sqrt (1 / beta)`) and the inverse-square failure regime (`(L + 1)⁻¹ ^ 2 ≤ beta`, without
+any `beta` factor), and applies to any target projection accuracy
+`rhoTarget ∈ [eta * gamma / (2 * A + eta * gamma), 1]`.
 Supporting ALVV, arXiv:1602.08828v2, Figure `fig:merge-prime`, lines 1664–1673, and Theorem
 `t:alg1`, lines 1777–1817. -/
 theorem exists_interleaved_single_base_output_polynomial_bound_with_constants

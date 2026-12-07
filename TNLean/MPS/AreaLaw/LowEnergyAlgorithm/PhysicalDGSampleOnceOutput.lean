@@ -55,8 +55,7 @@ selection is asserted. See `docs/paper-gaps/alvv16_approximation_parameters.tex`
 -/
 
 open ManyBody (interval)
-open MeasureTheory
-open scoped BigOperators ENNReal InnerProductSpace TensorProduct
+open scoped ENNReal
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
@@ -233,20 +232,6 @@ theorem exists_sampleOnce_root_energy_of_calibrated_words {L q ell Dinner s k : 
 end SampleOnceEnergy
 
 section SampleOnceUnifiedOutput
-
-private theorem sampleOnce_tree_radius_dom {L Dref : ℕ} {a : ℝ} (hDref : 1 ≤ Dref) (ha : 0 < a) :
-    1 / (1000 * ((Dref * Nat.ceil (1 / a) : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1)) ≤
-      a / (256 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1)) := by
-  have hNtree : 1 ≤ Nat.ceil (1 / a) := Nat.one_le_ceil_iff.mpr (one_div_pos.mpr ha)
-  have hDref0 : (0 : ℝ) < Dref := by exact_mod_cast Nat.zero_lt_one.trans_le hDref
-  have hNtree0 : (0 : ℝ) < Nat.ceil (1 / a) := by exact_mod_cast Nat.zero_lt_one.trans_le hNtree
-  have hroot : 0 < Real.sqrt ((L : ℝ) + 1) := Real.sqrt_pos.mpr (by positivity)
-  have haN : 1 ≤ a * (Nat.ceil (1 / a) : ℝ) := by
-    have hb := (div_le_iff₀ ha).mp (Nat.le_ceil (1 / a)); nlinarith only [hb]
-  have hDR : 0 < (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1) := mul_pos hDref0 hroot
-  rw [Nat.cast_mul]
-  apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
-  nlinarith only [mul_le_mul_of_nonneg_right haN hDR.le, hDR.le]
 
 private theorem bondInteraction_norm_sub_mu_le {L q : ℕ} (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
@@ -427,7 +412,8 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   refine ⟨Bfinal, hBfinal, hlogBfinal, ?_⟩
   intro b Dcommon Nfinal xi
   obtain ⟨_, _, _, _, _, hxi, hxiCoarse, _, hterminal⟩ := hfinal
-  have hxiTree : xi ≤ xiMax := hxiCoarse.trans (sampleOnce_tree_radius_dom hDref ha)
+  have hxiTree : xi ≤ xiMax :=
+    hxiCoarse.trans (Real.interleaved_single_base_tree_radius_le hDref ha)
   obtain ⟨hprofile, hGood, hCompl, hSucc⟩ := hxiAll xi hxi hxiTree
   refine ⟨hxi, hxiTree, hprofile, ?_⟩
   intro Good Bout Z Zbeta
@@ -456,10 +442,13 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   exact ⟨hE, hcloseRoot, hMPS0, hterm⟩
 
 /-- **Compact uniform polynomial bound for the sample-once interleaved `D s²` Ritz output.**
-Extracts the uniform polynomial parameter bounds (`D, s, M`) and all-span open-MPS bond `Bout`
+Packages the uniform polynomial parameter bounds (`D, s, M`) and all-span open-MPS bond `Bout`
 with universal `C_deg * (1 + log (max q 50) + log (1 / min gamma 1)) ^ 10 / (min gamma 1) ^ 2`
-control on both `log (max C 1)` and `k_poly`, together with the Borel `(L - 1) * beta` failure
-bound and per-sample `r`-dimensional Ritz extraction mutually `eta / 2`-close to `G`.
+control on both `log (max C 1)` and `k_poly`, and existentially quantifies a Borel event `Good`
+with failure probability at most `(L - 1) * beta` together with a per-sample `r`-dimensional
+open-MPS subspace `R` mutually `eta / 2`-close to `G` (extracted from the canonical sample-once
+tree and its per-sample Ritz subspace in
+`exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy`).
 Supporting ALVV, arXiv:1602.08828v2, Figure `fig:merge-prime`, lines 1664–1673, and Theorem
 `t:alg1`, lines 1777–1817. -/
 theorem exists_physical_dg_sampleOnce_ritz_polynomial_bound_with_constants :
@@ -803,7 +792,8 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
   obtain ⟨_, hDN, hxi, hxiCoarse, hxiBudget, _⟩ :=
     Real.viable_refinement_radius_parameters (L := L) hrG hrb hDtree hD1
       (mul_pos hc hdelta0) hcdelta
-  have hxiTree : xi ≤ xiMax := hxiCoarse.trans (sampleOnce_tree_radius_dom hDref ha)
+  have hxiTree : xi ≤ xiMax :=
+    hxiCoarse.trans (Real.interleaved_single_base_tree_radius_le hDref ha)
   obtain ⟨hprofile, hGood, hCompl, hSucc⟩ := hxiAll xi hxi hxiTree
   refine ⟨hxi, hxiTree, hprofile, ?_⟩
   intro Good Bout Z Zbeta

@@ -46,8 +46,10 @@ trimmed spanning vectors.
 
 This supports ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1634–1640,
 and its final refinement argument, lines 1809–1817. Physical reference
-selection and Ritz extraction are separate applications. No printed
-iteration count or algorithmic running time is asserted here.
+selection and Ritz extraction are separate applications; the printed
+iteration count `⌊10 * ‖H‖ / gamma * log (1 / delta)⌋₊` is verified for
+target closeness `delta ∈ (0, 1 / 2]` (`printed_final_refinement_steps_ge`),
+and no algorithmic running time is asserted here.
 
 **Local fix (normalized gain):** The raw operation is compared with its
 nonzero normalized multiple as in `docs/paper-gaps/alvv16_final_filter_gain.tex`.

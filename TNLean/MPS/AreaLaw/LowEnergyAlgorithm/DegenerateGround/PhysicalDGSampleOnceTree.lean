@@ -856,25 +856,13 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz :
   have hNtree : 1 ≤ Nat.ceil (1 / a) := Nat.one_le_ceil_iff.mpr (one_div_pos.mpr ha)
   have hDtree : 1 ≤ Dtree := by simpa only [Dtree, one_mul] using Nat.mul_le_mul hDref hNtree
   have hD1 : 1 ≤ D := (by decide : 1 ≤ 4).trans hD4
-  have hradius : 1 / (1000 * (Dtree : ℝ) * Real.sqrt ((L : ℝ) + 1)) ≤
-      a / (256 * ((rG ^ 2 * Btree : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1)) := by
-    have hDref0 : (0 : ℝ) < (rG ^ 2 * Btree : ℕ) := by exact_mod_cast Nat.zero_lt_one.trans_le hDref
-    have hroot : 0 < Real.sqrt ((L : ℝ) + 1) := Real.sqrt_pos.mpr (by positivity)
-    have haN : 1 ≤ a * (Nat.ceil (1 / a) : ℝ) := by
-      have hb := (div_le_iff₀ ha).mp (Nat.le_ceil (1 / a)); nlinarith only [hb]
-    have hNtree0 : (0 : ℝ) < Nat.ceil (1 / a) := by exact_mod_cast Nat.zero_lt_one.trans_le hNtree
-    have hDR : 0 < ((rG ^ 2 * Btree : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1) := mul_pos hDref0 hroot
-    rw [show (Dtree : ℝ) = ((rG ^ 2 * Btree : ℕ) : ℝ) * (Nat.ceil (1 / a) : ℝ) from
-      Nat.cast_mul _ _]
-    apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
-    nlinarith only [mul_le_mul_of_nonneg_right haN hDR.le, hDR.le]
   obtain ⟨Bfinal, hBfinal, hlogBfinal, hfinal⟩ :=
     hauto L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap Dtree D hDtree hD1 eta heta
   refine ⟨Bfinal, hBfinal, hlogBfinal, ?_⟩
   intro b Dcommon Nfinal xi
   obtain ⟨_, _, _, _, _, hxi, hxiCoarse, _, hterminal⟩ := hfinal
   have hxiTree : xi ≤ a / (256 * ((rG ^ 2 * Btree : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1)) :=
-    hxiCoarse.trans hradius
+    hxiCoarse.trans (Real.interleaved_single_base_tree_radius_le hDref ha)
   obtain ⟨hprofile, hGood, hCompl, hSucc⟩ := hxiAll xi hxi hxiTree
   refine ⟨hxi, hxiTree, hprofile, hGood, hCompl, hSucc, ?_⟩
   intro seed hseed S0 W0
