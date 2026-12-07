@@ -1066,9 +1066,17 @@ note.
   multi-four-block lifting, and reducible faithful `D = 5` root-rank theorems
   are formalized across
   `TNLean/MPS/FundamentalTheorem/Refinement/Quartic*.lean` (culminating in
-  `QuarticRootRank.lean`), while irreducible faithful `D ≥ 5` blocks outside
-  the `(d - 1, 1)`-compressed class and unrestricted singular nonunital
-  root-selection bounds remain open.
+  `QuarticRootRank.lean`), and the arbitrary-dimension rectangular rank-`≤ 2`
+  `(n - 1, 1)`-compression, universal `dim S ≤ 4` and skew-symmetric (`d ≥ 3`)
+  word expansion, arbitrary-`D` faithful `choiRank ≤ 4` / target
+  `choiRank ≤ 3` root-rank bounds, and unconditional single- and multi-block
+  qubit/qutrit (`d ≤ 3`) Theorem 4.1 equivalence across all bond dimensions
+  `D ∈ ℕ` are formalized in
+  `TNLean/MPS/FundamentalTheorem/Refinement/RectRankTwoCompression.lean`,
+  `LowDimWordExpansion.lean`, and `LowRankRootRank.lean`, while targets of
+  physical dimension `d ≥ 4` with irreducible faithful `D ≥ 5` root blocks
+  outside the `(d - 1, 1)`-compressed, rank-`≤ 2`, dimension-`≤ 4`, and
+  skew-symmetric classes remain open.
 - `dccsp17_orbit_phase_wraparound.tex` (local correction) records that the
   telescoping product of local phases in the proof of Theorem 4.1 fails as
   printed at the wraparound representative `k_u = q - 1`, where

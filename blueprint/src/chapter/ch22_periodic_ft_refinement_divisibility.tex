@@ -3339,3 +3339,332 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     Lemma~\ref{lem:periodic_refinement_from_choi_rank_bound} to the coordinate block
     inclusions.
 \end{proof}
+
+\begin{lemma}[Rectangular rank-at-most-two compression and rank-two word expansion]
+    \label{lem:periodic_rect_rank_two_compression}
+    \lean{Matrix.rank_le_one_dichotomy_linearMap,
+        Matrix.rank_le_one_dichotomy_rect,
+        Matrix.exists_units_mul_eq_diag_rect,
+        Matrix.exists_units_mul_eq_diag11_rect,
+        Matrix.submatrix_three_det_eq_zero_of_rank_le_two_rect,
+        Matrix.rank_le_two_compressed_pred_one_rect,
+        Matrix.allSingular_rank_le_two_compressed_pred_one,
+        Matrix.hasWordExpansion_of_irreducible_rank_le_two}
+    \leanok
+    \uses{def:periodic_word_expand_and_has_word_expansion}
+    \begin{enumerate}
+        \item \emph{Rank-$\le 1$ dichotomy:} Let $U,W$ be finite-dimensional complex vector
+              spaces, and let $S\subseteq\operatorname{Hom}_{\C}(U,W)$ be a linear subspace
+              whose elements all have rank at most $1$. Then either there exists a nonzero
+              vector $a\in W$ such that $\operatorname{im} f\subseteq\C a$ for all $f\in S$,
+              or there exists a subspace $V\subseteq U$ of dimension $\dim U-1$ such that
+              $f(v)=0$ for all $f\in S$ and $v\in V$. In particular, the same dichotomy
+              holds for any subspace $S\subseteq M_{p\times q}(\C)$ ($p,q\in\N$) of
+              rank-$\le 1$ matrices.
+        \item \emph{Left-right normal form and $3\times 3$ minors:} Every matrix
+              $A\in M_{m\times n}(\C)$ of rank $r$ satisfies
+              $PAQ=\operatorname{diag}(I_r,0)$ for invertible matrices $P\in M_m(\C)$ and
+              $Q\in M_n(\C)$ (in particular, $\operatorname{diag}(1,1,0,\ldots)$ when $r=2$).
+              Every $3\times 3$ minor of a rank-$\le 2$ rectangular matrix
+              $M\in M_{m\times n}(\C)$ vanishes.
+        \item \emph{Rectangular and square $(n-1,1)$-compression:} Let $m\ge 3$ and
+              $n\ge 4$, and let $S\subseteq M_{m\times n}(\C)$ be a linear subspace with
+              trivial common right kernel and trivial common left kernel whose elements all
+              have rank at most $2$. Then $S$ is $(n-1,1)$-compressed: there exist subspaces
+              $V\subseteq\C^n$ with $\dim V=n-1$ and $W\subseteq\C^m$ with $\dim W=1$ such
+              that $M(V)\subseteq W$ for all $M\in S$. Setting $m=n=d\ge 4$ yields the
+              square $(d-1,1)$-compression of every kernel-free rank-$\le 2$ subspace of
+              $M_d(\C)$.
+        \item \emph{Arbitrary-dimension rank-$\le 2$ word expansion:} For every $d\in\N$,
+              every irreducible subspace $S\subseteq M_d(\C)$ whose elements all have rank
+              at most $2$ is word-expanding.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_quartic_word_expansion}
+    For~(1), if $S=\{0\}$ choose any hyperplane of $U$ (or $\{0\}$ when $\dim U=0$).
+    Otherwise choose $A\in S$ and $w\in U$ with $a=Aw\neq 0$. If not every $B\in S$ maps
+    into $\C a$, pick $B_0\in S$ with $\operatorname{im} B_0\not\subseteq\C a$. Whenever
+    $B\in S$ satisfies $\operatorname{im} B\not\subseteq\C a$ and $x\in\ker A$, comparing
+    the rank-$\le 1$ images of $B$ and $A+B$ on $x$ and $w$ forces $Bx=0$, so
+    $\ker A\subseteq\ker B$; for any $C\in S$ with $\operatorname{im} C\subseteq\C a$,
+    applying this to $B_0$ and $B_0+C$ gives $\ker A\subseteq\ker C$ as well, yielding
+    $V=\ker A$ of dimension $\dim U-1$. The matrix form follows via the identification
+    $M_{p\times q}(\C)\cong\operatorname{Hom}_{\C}(\C^q,\C^p)$.
+
+    For~(2), choosing complementary bases for $\ker A$ in $\C^n$ and for
+    $\operatorname{im} A$ in $\C^m$ produces invertible $P,Q$ with
+    $PAQ=\operatorname{diag}(I_r,0)$, and a nonzero $3\times 3$ minor of $M$ would yield
+    three linearly independent columns in $\operatorname{im} M$, contradicting
+    $\operatorname{rank} M\le 2$.
+
+    For~(3), part~(1) and kernel-freeness force $S$ to contain a rank-$2$ matrix $A$.
+    Applying part~(2) replaces $S$ by a left-right equivalent subspace $S'$ containing
+    $E_2=\operatorname{diag}(1,1,0,\ldots)$ while preserving rank bounds and trivial
+    kernels. Partitioning each $B\in S'$ after the first two rows and columns as
+    \begin{align}
+        B = \begin{pmatrix} X(B) & U(B) \\ V(B) & Y(B) \end{pmatrix}, \notag
+    \end{align}
+    evaluating the $3\times 3$ minor on rows $(0,1,a)$ and columns $(0,1,b)$ ($a,b\ge 2$)
+    at $B$, $E_2+B$, and $-E_2+B$ yields $Y(B)=0$ and $V(B)U(B)=0$. Trivial left and right
+    kernels then imply that row~$0$ of $V$ is not identically zero and that $U(S')$ has
+    trivial common right kernel in $\C^{n-2}$. For any columns $j_1,j_2$ of $U$ and any
+    nonzero entry $(0,c)$ of $V$, the $3\times 3$ minor on rows $(0,1,2)$ and columns
+    $(c,2+j_1,2+j_2)$ factors as $V_{0,c}(B)\det U(B)_{\{0,1\},\{j_1,j_2\}}=0$, so
+    Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1) forces
+    $\operatorname{rank} U(B)\le 1$ for every $B\in S'$. Part~(1) applied to
+    $U(S')\subseteq M_{2\times(n-2)}(\C)$ with $n-2\ge 2$ and trivial right kernel yields
+    nonzero $a\in\C^2$ and $s\in\C^2$ with $s^T a=1$ such that $U(B)=a\,p(B)^T$ where
+    $p(B)=U(B)^T s$. Since $p_0\not\equiv 0$, $V(B)U(B)=0$ gives $V(B)a=0$, hence
+    $V(B)=q(B)(-a_1,a_0)$ where $q(B)=V(B)(-s_1,s_0)^T$ and $q_0\not\equiv 0$.
+    Conjugating the top-left $2\times 2$ block by the invertible matrix
+    $T_2=\begin{pmatrix} s_0 & s_1 \\ -a_1 & a_0 \end{pmatrix}$ sends $U$ into row~$0$ and
+    $V$ into column~$1$. The $3\times 3$ minor on rows $(0,1,2)$ and columns $(0,1,2)$ then
+    reduces to $p_0(B)q_0(B)M_{1,0}(B)=0$, so
+    Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1) forces $M_{1,0}\equiv 0$.
+    Consequently the hyperplane $\{v\in\C^n : v_1=0\}$ maps into $\C e_0$, and pulling
+    back through the left-right equivalences gives the desired $(n-1,1)$-compression.
+
+    For~(4), if $d\le 3$ then Lemma~\ref{lem:periodic_quartic_word_expansion}(3) applies;
+    if $d\ge 4$, irreducibility yields trivial right and left kernels by
+    Lemma~\ref{lem:periodic_word_expansion_invariances}(3), part~(3) provides
+    $(d-1,1)$-compression, and Lemma~\ref{lem:periodic_quartic_word_expansion}(3)
+    concludes.
+\end{proof}
+
+\begin{lemma}[Universal low-dimensional word expansion and arbitrary-dimension skew-symmetric expansion]
+    \label{lem:periodic_low_dim_and_skew_word_expansion}
+    \lean{Matrix.wordExpand_succ,
+        Matrix.pow_mul_ne_zero_of_irreducible,
+        Matrix.mul_pow_ne_zero_of_irreducible,
+        Matrix.two_le_finrank_mul_add_mul_of_irreducible,
+        Matrix.two_le_finrank_wordExpand_of_irreducible,
+        Matrix.three_le_finrank_mul_add_mul_of_irreducible,
+        Matrix.three_le_finrank_wordExpand_of_irreducible,
+        Matrix.four_le_finrank_pow_of_irreducible,
+        Matrix.hasWordExpansion_of_irreducible_finrank_le_four,
+        Matrix.mul_self_eq_top_of_equiv_skew,
+        Matrix.finrank_le_mul_of_le_equiv_skew_of_rank_pred,
+        Matrix.hasWordExpansion_of_equiv_skew}
+    \leanok
+    \uses{def:periodic_word_expand_and_has_word_expansion}
+    Let $d\in\N$ and let $S\subseteq M_d(\C)$ be a linear subspace.
+    \begin{enumerate}
+        \item \emph{Recursive expansion and non-annihilation:} For any unital associative
+              $\C$-algebra $A$, linear subspaces $S,K\subseteq A$, and $p>0$,
+              \begin{align}
+                  W_{p+1}(S,K) = S\,W_p(S,K) + W_p(S,K)\,S. \notag
+              \end{align}
+              If $d\ge 2$ and $S\subseteq M_d(\C)$ is irreducible, then for every $n\in\N$
+              and every nonzero $A\in M_d(\C)$ there exist $X,Y\in S^n$ such that
+              $XA\neq 0$ and $AY\neq 0$.
+        \item \emph{Universal lower bounds at dimensions two and three:} If $d\ge 2$ and
+              $S\subseteq M_d(\C)$ is irreducible, then every subspace $M\subseteq M_d(\C)$
+              with $\dim M\ge 2$ (resp.\ $\dim M\ge 3$) satisfies
+              $\dim(SM+MS)\ge 2$ (resp.\ $\dim(SM+MS)\ge 3$). Consequently, for every
+              subspace $K\subseteq M_d(\C)$ and every $p>0$, $\dim K\ge 2$ implies
+              $\dim W_p(S,K)\ge 2$ and $\dim K\ge 3$ implies $\dim W_p(S,K)\ge 3$.
+        \item \emph{Universal power bound at dimension four and low-dimensional word
+                  expansion:} For every $d\in\N$, if $S\subseteq M_d(\C)$ is irreducible and
+              $\dim S\ge 4$, then $\dim S^p\ge 4$ for every $p>0$. Consequently, every
+              irreducible subspace $S\subseteq M_d(\C)$ with $\dim S\le 4$ is
+              word-expanding.
+        \item \emph{Arbitrary-dimension skew-symmetric word expansion:} Let $d\ge 3$, let
+              $P,Q\in M_d(\C)$ be invertible, and let $S\subseteq M_d(\C)$ be a linear
+              subspace.
+              \begin{itemize}
+                  \item If $S=P^{-1}\mathrm{Skew}_d(\C)Q^{-1}$, then $S^2=M_d(\C)$ and
+                        $S$ is word-expanding.
+                  \item If $S\subseteq P^{-1}\mathrm{Skew}_d(\C)Q^{-1}$ contains a matrix
+                        $A$ of rank $d-1$, then left multiplication by $A$ is injective on
+                        $S$, so $\dim K\le\dim(SK)$ for every subspace $K\subseteq S$.
+              \end{itemize}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:periodic_word_expand_and_has_word_expansion,lem:periodic_word_expansion_invariances,lem:periodic_quartic_word_expansion,lem:periodic_rect_rank_two_compression}
+    For~(1), splitting the index $b\in\{0,\ldots,p\}$ in~(\ref{eq:periodic_word_expand})
+    into $b=0$ and $b=a+1$ gives $W_{p+1}(S,K)=S\,W_p(S,K)+W_p(S,K)\,S$. Non-annihilation
+    follows by induction on $n$ from trivial right and left kernels
+    (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)).
+
+    For~(2), set $T=SM+MS$. If $\dim M\ge 2$ and $\dim T<2$, part~(1) forces $T=\C C$ for
+    some nonzero $C$, and picking $X_2\in S$ with $CX_2\neq 0$ produces a nonzero
+    $Y_0\in M$ with $Y_0 X_2=0$ by rank-nullity; choosing $X_1\in S$ with $X_1 Y_0\neq 0$
+    gives $X_1 Y_0=cC$ ($c\neq 0$), contradicting $cCX_2=X_1(Y_0 X_2)=0$. If
+    $\dim M\ge 3$ and $\dim T=2$, for every $X\in S$ the map $Y\mapsto YX$ from $M$ to $T$
+    has a nonzero kernel element $Y$, and picking $Z\in S$ with $ZY\neq 0$ places
+    $ZY\in T$ in the kernel of right multiplication by $X$ on $T$, so right multiplication
+    by $X$ on $T$ has rank at most $1$. Applying
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) (ruling out a common kernel via
+    part~(1)) yields nonzero $D_R\in M_d(\C)$ with $TS\subseteq\C D_R$, and symmetrically
+    nonzero $D_L\in M_d(\C)$ with $ST\subseteq\C D_L$. Picking $X_2\in S$ with
+    $D_L X_2\neq 0$, rank-nullity on $C\mapsto CX_2\in\C D_R$ yields nonzero $C_0\in T$
+    with $C_0 X_2=0$; choosing $X_1\in S$ with $X_1 C_0=c D_L\neq 0$ contradicts
+    $c D_L X_2=X_1(C_0 X_2)=0$. Induction on $p$ via part~(1) gives the $W_p(S,K)$ bounds.
+
+    For~(3), $\dim S\ge 4$ forces $d\ge 2$. Suppose by contradiction that $\dim S^p<4$ for
+    some $p>0$, and choose the minimal such $p_0\ge 2$; write $q=p_0-1$, $M=S^q$
+    ($n=\dim M\ge 4$), and $T=S^{q+1}$ ($\dim T=3$ by part~(2)). Expressing left
+    multiplication $Y\mapsto XY$ from $M$ to $T$ in bases yields a linear family
+    $\Phi(S)\subseteq M_{3\times n}(\C)$ with trivial right kernel (by part~(1)) and
+    trivial left kernel (since $SM=T$). No $\Phi(X)$ can have rank $3$, for surjectivity
+    $XM=T$ with $n\ge 4$ produces a nonzero $Y_0\in M$ with $XY_0=0$; picking $W\in S$ with
+    $Y_0 W\neq 0$ puts $Y_0 W\in T\cap\ker(Z\mapsto XZ)$, while
+    $S^{q+2}=TS=(XM)S=X(MS)=XT$ then has dimension at most $2$ by
+    Lemma~\ref{lem:periodic_word_expansion_invariances}(1), contradicting part~(2).
+    Hence every matrix in $\Phi(S)$ has rank at most $2$, so
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) yields a hyperplane
+    $V\subseteq M$ ($\dim V=n-1\ge 3$) and a nonzero $C\in T$ with $SV\subseteq\C C$.
+    Choosing a linear functional $\eta$ with $\eta(C)=1$, the evaluation map
+    $X\mapsto(\eta(X b_i))_{i=0}^{n-2}$ on a basis $\{b_i\}$ of $V$ is surjective by
+    part~(1), giving dual elements $X_a\in S$ with $X_a b_i=\delta_{ai}C$. Picking
+    $X_\star\in S$ with $CX_\star\neq 0$, right multiplication $Y\mapsto YX_\star$ from
+    $V$ to $T$ is injective (since $YX_\star=0$ forces
+    $0=X_a(YX_\star)=c_a CX_\star$ for every coordinate $c_a$ of $Y$) and hence surjective
+    because $\dim V\ge 3=\dim T$. Therefore $S^{q+2}=ST=S(VX_\star)\subseteq\C(CX_\star)$
+    has dimension at most $1$, contradicting part~(2). Finally, for an irreducible subspace
+    $S$ with $\dim S\le 4$, if $d\le 3$ then
+    Lemma~\ref{lem:periodic_quartic_word_expansion}(3) applies; if $d\ge 4$, every
+    $K\subseteq S$ has $\dim K\in\{0,1,2,3,4\}$, handled respectively trivially, by
+    part~(1), by part~(2), and at $\dim K=\dim S=4$ by $W_p(S,S)=S^p$ and the dimension-$4$
+    power bound.
+
+    For~(4), to prove $S^2=M_d(\C)$, suppose a linear functional $\varphi(X)=\tr(C_0 X)$
+    vanishes on $S^2$, put $R=Q^{-1}P^{-1}$, $C=Q^{-1}C_0 P^{-1}$, and $D=C(R^{-1})^T$.
+    Vanishing of $\varphi$ on $(P^{-1}AQ^{-1})(P^{-1}BQ^{-1})$ for skew-symmetric $A,B$
+    forces $RBC$ to be symmetric, hence $BD+D^T B=0$ for all $B\in\mathrm{Skew}_d(\C)$.
+    Testing $B=E_{ab}-E_{ba}$ over distinct triples of indices in $\{0,\ldots,d-1\}$
+    (available since $d\ge 3$) yields $D=0$, so $C_0=0$ and $\varphi=0$. For the
+    rank-$(d-1)$ injectivity statement, put $X=PAQ$ (of rank $d-1$, with $1$-dimensional
+    kernel $\C v$) and $R=Q^{-1}P^{-1}$; if $A(Y_1-Y_2)=0$ for $Y_1,Y_2\in S$, then
+    $B=P(Y_1-Y_2)Q$ is skew-symmetric and satisfies $X(RB)=0$, so every column of $RB$
+    lies in $\C v$ and $B_{rc}=\lambda_c((PQ)v)_r$ has rank at most $1$. Since a
+    skew-symmetric matrix has zero diagonal, $B_{ij}^2=-B_{ij}B_{ji}=-B_{ii}B_{jj}=0$,
+    forcing $B=0$ and $Y_1=Y_2$. To conclude word expansion of
+    $S=P^{-1}\mathrm{Skew}_d(\C)Q^{-1}$, let $J_d\in\mathrm{Skew}_d(\C)$ be the standard
+    block-diagonal pairing matrix of $\lfloor d/2\rfloor$ copies of
+    $\begin{pmatrix}0&1\\-1&0\end{pmatrix}$. When $d$ is even, $J_d$ is invertible and
+    Lemma~\ref{lem:periodic_word_expansion_invariances}(2) applies; when $d$ is odd,
+    $J_d$ has rank $d-1$, $S^2=M_d(\C)$ contains $\Id$, and the rank-$(d-1)$ bound
+    together with Lemma~\ref{lem:periodic_quartic_word_expansion}(1) at $q=2$ establishes
+    word expansion.
+\end{proof}
+
+\begin{lemma}[Arbitrary-bond-dimension low-rank root-channel Choi-rank bounds]
+    \label{lem:periodic_low_rank_root_channel_bounds}
+    \lean{Channel.choiRank_le_pow_of_blockDecomp_hasWordExpansion,
+        Channel.choiRank_le_pow_of_faithful_pow_choiRank_le_four,
+        Channel.choiRank_le_pow_of_faithful_choiRank_le_four,
+        Channel.choiRank_le_pow_of_faithful_pow_target_choiRank_le_three,
+        Channel.choiRank_le_pow_of_faithful_target_choiRank_le_three,
+        Channel.choiRank_le_pow_of_irreducible_krausRank_le_two}
+    \leanok
+    \uses{def:periodic_word_expand_and_has_word_expansion}
+    Let $D,p\in\N$ with $p>0$.
+    \begin{enumerate}
+        \item \emph{Unified word-expanding block lift:} If a finite Kraus family $K$ on
+              $\MD$ admits an orthogonal isometric block decomposition into blocks whose
+              operator spans are word-expanding, then
+              $\operatorname{rank}C_{\E_K}\le\operatorname{rank}C_{\E_K^p}$.
+        \item \emph{Faithful channels of Choi rank at most four:} Every channel
+              $\mathcal F$ on $\MD$ such that $\mathcal F$ or $\mathcal F^p$ fixes a
+              positive definite matrix and $\operatorname{rank}C_{\mathcal F}\le 4$
+              satisfies $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
+        \item \emph{Faithful channels whose $p$-th power has Choi rank at most three:}
+              Every channel $\mathcal F$ on $\MD$ such that $\mathcal F$ or $\mathcal F^p$
+              fixes a positive definite matrix and
+              $\operatorname{rank}C_{\mathcal F^p}\le 3$ satisfies
+              $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
+        \item \emph{Irreducible rank-$\le 2$ Kraus families:} Every irreducible finite
+              Kraus family $K$ on $\MD$ whose linear operator span consists of matrices of
+              rank at most $2$ satisfies
+              $\operatorname{rank}C_{\E_K}\le\operatorname{rank}C_{\E_K^p}$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:periodic_word_expand_and_has_word_expansion,lem:periodic_multiblock_word_expansion_lifting,lem:periodic_faithful_complete_reducibility,thm:periodic_choi_rank_kraus_span,lem:periodic_root_channel_invariance,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_rect_rank_two_compression}
+    For~(1), the orthogonal block embedding $\Phi(X)=\sum_k V_k X_k V_k^\dagger$ is an
+    injective $\C$-algebra homomorphism from $\prod_k M_{d_k}(\C)$ into $\MD$, so
+    Lemma~\ref{lem:periodic_multiblock_word_expansion_lifting}(1) at $K=S$ and
+    Theorem~\ref{thm:periodic_choi_rank_kraus_span} give
+    $\operatorname{rank}C_{\E_K}=\dim S\le\dim S^p=\operatorname{rank}C_{\E_K^p}$.
+
+    For~(2), Lemma~\ref{lem:periodic_root_channel_invariance}(2) reduces a fixed point of
+    $\mathcal F$ to one of $\mathcal F^p$. Representing $\mathcal F=\E_K$ with a minimal
+    left-canonical Kraus family and applying
+    Lemma~\ref{lem:periodic_faithful_complete_reducibility} decomposes $K$ orthogonally
+    into irreducible blocks $B_k$ whose operator spans $S_k$ are linear images of the
+    total Kraus span $S$. Since $\dim S=\operatorname{rank}C_{\mathcal F}\le 4$, each
+    block satisfies $\dim S_k\le 4$, hence is word-expanding by
+    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3), and part~(1) concludes.
+
+    For~(3), decompose a minimal left-canonical Kraus family $K$ for $\mathcal F$ via
+    Lemma~\ref{lem:periodic_faithful_complete_reducibility} into irreducible blocks $B_k$
+    with operator spans $S_k$. Because $K_i V_k=V_k B_k^i$ intertwines products of length
+    $p$, $S_k^p$ is a linear image of $S^p$, so
+    $\dim S_k^p\le\dim S^p=\operatorname{rank}C_{\mathcal F^p}\le 3$ by
+    Theorem~\ref{thm:periodic_choi_rank_kraus_span}. Contraposition of
+    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3) forces $\dim S_k\le 3$
+    for every block $k$, hence every $S_k$ is word-expanding by
+    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3), and part~(1) yields
+    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
+
+    For~(4), Lemma~\ref{lem:periodic_rect_rank_two_compression}(4) shows that the operator
+    span $S$ of $K$ is word-expanding, so $\dim S\le\dim W_p(S,S)=\dim S^p$, and
+    Theorem~\ref{thm:periodic_choi_rank_kraus_span} concludes.
+\end{proof}
+
+\begin{theorem}[Unconditional refinement equivalence for qubit and qutrit tensors across arbitrary bond dimension]
+    \label{thm:periodic_qutrit_physdim_refinement_equivalence}
+    \lean{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_faithful_of_choiRank_le_three,
+        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_faithful_of_physDim_le_three,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_physDim_le_three,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_of_physDim_le_three,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_physDim_le_three,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_isIrreducibleFormIIBlock_of_physDim_le_three}
+    \leanok
+    \uses{def:p_divisible_channel,def:p_refinable,def:periodic_tensor,def:irreducible_form_ii_block,def:block_diagonal_tensor}
+    Let $D,p\in\N$ with $p>0$.
+    \begin{enumerate}
+        \item Let $B$ be a tensor on $\MD$ whose transfer map $\E_B$ fixes a positive
+              definite matrix and is $p$-divisible. If
+              $\operatorname{rank}C_{\E_B}\le 3$---in particular, for every qubit or qutrit
+              tensor ($d\le 3$)---then $B$ is $p$-refinable.
+        \item If $B$ is a left-canonical periodic tensor or a single-block
+              irreducible-form-II tensor of physical dimension $d\le 3$ and arbitrary bond
+              dimension $D$, then $\E_B$ is $p$-divisible if and only if $B$ is
+              $p$-refinable.
+        \item If $B=\bigoplus_{k=0}^{r-1}\mu_k B_k$ is a unit-weight ($|\mu_k|=1$) direct
+              sum of arbitrarily many left-canonical periodic tensors---or of
+              irreducible-form-II blocks---of physical dimension $d\le 3$ and arbitrary
+              bond dimensions $D_0,\ldots,D_{r-1}\in\N$, then $\E_B$ is $p$-divisible if
+              and only if $B$ is $p$-refinable.
+    \end{enumerate}
+    This establishes~\cite[Theorem~4.1]{DeLasCuevas2017Irreducible} unconditionally for
+    all qubit ($d\le 2$) and qutrit ($d\le 3$) single- and multi-block periodic and
+    irreducible-form-II matrix product states across all bond dimensions $D\in\N$, without
+    invertibility, unitality, or root-rank hypotheses.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_low_rank_root_channel_bounds,lem:periodic_refinement_from_choi_rank_bound,lem:periodic_block_sum_posdef_fixed_point,thm:thm_4_1_p_refinement_forward_unit_weights,lem:irreducible_form_ii_block_properties}
+    For~(1), if $B$ has physical dimension $d\le 3$ then
+    $\operatorname{rank}C_{\E_B}\le d\le 3$. For any channel $p$-th root $\mathcal F$
+    with $\mathcal F^p=\E_B$, Lemma~\ref{lem:periodic_low_rank_root_channel_bounds}(3)
+    yields $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\E_B}$, and
+    Lemma~\ref{lem:periodic_refinement_from_choi_rank_bound} constructs a $p$-refinement of
+    $B$.
+
+    For~(2) and~(3), the forward implication is
+    Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights} (embedding a single block
+    as a one-block direct sum in~(2)). In the converse direction, every left-canonical
+    periodic block and every unit-weight periodic block sum admits a positive definite
+    fixed point by Lemma~\ref{lem:periodic_block_sum_posdef_fixed_point}, so part~(1)
+    yields $p$-refinability. When the blocks are given in irreducible form~II,
+    Lemma~\ref{lem:irreducible_form_ii_block_properties} supplies a period for each block,
+    reducing to the periodic statements.
+\end{proof}
