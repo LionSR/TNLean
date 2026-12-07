@@ -161,7 +161,7 @@ lemma q23_elim_left_ker {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
         obtain ⟨M, hM, rfl⟩ := hQ.std.v_surj y; exact mem_map_of_mem hM
       rw [hEq, finrank_top, Module.finrank_fin_fun ℂ]
     rw [hBot, finrank_bot] at h2; omega
-  · -- `η 1 ≠ 0`: `c(Ma) ≠ 0`, `c = c(Ma) a0`, `η̃ᵀ B₁ A₁ B₀` kills `f(B₀)`, `η̃ᵀ B₀ B₀ B₀` kills
+  · -- `η 1 ≠ 0`: `c(Ma) ≠ 0`, `c = c(Ma) a0`, `η'ᵀ B₁ A₁ B₀` kills `f(B₀)`, `η'ᵀ B₀ B₀ B₀` kills
     -- `a0(B₀)`, contradicting `v0(B₀) = 1`.
     have hcMa : Ma 3 3 ≠ 0 := fun hc0 => by
       have h := hPair2 B₀ Ma hB0S hMaS
