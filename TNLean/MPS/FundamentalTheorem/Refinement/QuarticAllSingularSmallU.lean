@@ -552,11 +552,11 @@ theorem allSingular_rank_three_dim_u_eq_one_fin_four
     IsRowBorderedSkewThree S := by
   obtain ⟨u₀, hu₀0, ⟨B₀, hB₀S, hB₀u⟩, hUprop⟩ := hU1
   obtain ⟨T3, ⟨⟨T3, T3inv, hTTi, hTiT⟩, rfl⟩, hT3c0⟩ := exists_unit_col0_fin_three hu₀0
-  let P0 : Mat4 := blockDiag31 T3inv; let Q0 : Mat4 := blockDiag31 T3
-  have hP0u : IsUnit P0 := ⟨⟨P0, Q0, by rw [blockDiag31_mul, hTiT, blockDiag31_one],
-    by rw [blockDiag31_mul, hTTi, blockDiag31_one]⟩, rfl⟩
-  have hQ0u : IsUnit Q0 := ⟨⟨Q0, P0, by rw [blockDiag31_mul, hTTi, blockDiag31_one],
-    by rw [blockDiag31_mul, hTiT, blockDiag31_one]⟩, rfl⟩
+  let P0 : Mat4 := blockDiag31One T3inv; let Q0 : Mat4 := blockDiag31One T3
+  have hP0u : IsUnit P0 := ⟨⟨P0, Q0, by rw [blockDiag31One_mul, hTiT, blockDiag31One_one],
+    by rw [blockDiag31One_mul, hTTi, blockDiag31One_one]⟩, rfl⟩
+  have hQ0u : IsUnit Q0 := ⟨⟨Q0, P0, by rw [blockDiag31One_mul, hTTi, blockDiag31One_one],
+    by rw [blockDiag31One_mul, hTiT, blockDiag31One_one]⟩, rfl⟩
   let S1 : Submodule ℂ Mat4 := S.map ((LinearMap.mulRight ℂ Q0).comp (LinearMap.mulLeft ℂ P0))
   suffices hS1 :
       (∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
@@ -569,7 +569,7 @@ theorem allSingular_rank_three_dim_u_eq_one_fin_four
     · exact Or.inr (Or.inl (compressed_two_one_transpose_of_mul_left_right hP0u hQ0u h))
     · exact Or.inr (Or.inr (h.of_mul_left_right hP0u hQ0u))
   have hES1 : Matrix.diagonal ![1, 1, 1, 0] ∈ S1 :=
-    ⟨Matrix.diagonal ![1, 1, 1, 0], hE, blockDiag31_conj_diag1110 hTiT⟩
+    ⟨Matrix.diagonal ![1, 1, 1, 0], hE, blockDiag31One_conj_diag1110 hTiT⟩
   have hDet1 (M : Mat4) (hM : M ∈ S1) : M.det = 0 := by
     obtain ⟨B, hBS, rfl⟩ := hM; simp [Matrix.det_mul, hDet B hBS]
   have hIds1 (M : Mat4) (hM : M ∈ S1) :=
@@ -578,7 +578,7 @@ theorem allSingular_rank_three_dim_u_eq_one_fin_four
       (P0 * B * Q0) i.castSucc 3 = (T3inv *ᵥ fun k : Fin 3 => B k.castSucc 3) i := by
     simp only [Matrix.mul_apply, Fin.sum_univ_four]
     fin_cases i <;>
-      simp [P0, Q0, blockDiag31, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+      simp [P0, Q0, blockDiag31One, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
   have hu12 (M : Mat4) (hM : M ∈ S1) : M 1 3 = 0 ∧ M 2 3 = 0 ∧ M 3 3 = 0 := by
     obtain ⟨B, hBS, rfl⟩ := hM
     simp only [LinearMap.comp_apply, LinearMap.mulRight_apply, LinearMap.mulLeft_apply]
@@ -642,12 +642,12 @@ theorem allSingular_rank_three_dim_u_eq_one_fin_four
         have h1 := congrArg (P0ᵀ *ᵥ ·) (hy (P0 * M * Q0) ⟨M, hM, rfl⟩)
         rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.mulVec_mulVec, Matrix.mulVec_zero,
           ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.transpose_mul,
-          show Q0 * P0 = 1 by rw [blockDiag31_mul, hTTi, blockDiag31_one],
+          show Q0 * P0 = 1 by rw [blockDiag31One_mul, hTTi, blockDiag31One_one],
           Matrix.transpose_one, Matrix.one_mul, ← Matrix.mulVec_mulVec] at h1
         exact h1
       have h2 := congrArg (Q0ᵀ *ᵥ ·) hPy
       simpa [Matrix.mulVec_mulVec, ← Matrix.transpose_mul,
-        show P0 * Q0 = 1 by rw [blockDiag31_mul, hTiT, blockDiag31_one]] using h2
+        show P0 * Q0 = 1 by rw [blockDiag31One_mul, hTiT, blockDiag31One_one]] using h2
     have h0 := hNoL1 ![0, 0, 0, 1] fun M hM => funext fun j => by
       have hv0 : vTilde M = 0 := (Submodule.mem_bot (R := ℂ)).mp (hbot ▸ ⟨M, hM, rfl⟩)
       have h31 : M 3 1 = 0 := congrFun hv0 0; have h32 : M 3 2 = 0 := congrFun hv0 1
