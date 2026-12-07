@@ -23,17 +23,10 @@ of the `d = 5`, `dim â(S) = 2` cubic invertibility proof; see
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem mul_mem_mul)
-open LinearMap (ker range mem_ker)
-open scoped Matrix BigOperators
+open LinearMap (ker mem_ker)
+open scoped Matrix
 
 namespace Matrix
-
-private lemma mulVec_single_one_apply {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (j i : Fin n) :
-    (M *ᵥ Pi.single j 1) i = M i j := by simp
-
-private lemma q23Perm_inr0 : q23Perm (Sum.inr 0) = 0 := rfl
-private lemma q23Perm_inr1 : q23Perm (Sum.inr 1) = 3 := rfl
-private lemma q23Perm_inr2 : q23Perm (Sum.inr 2) = 4 := rfl
 
 /-- Eliminates a nonzero common left kernel `η` of the bottom-right `3 × 3` block subspace `Bsub`
 in the `d = 5`, `dim â(S) = 2` cubic invertibility proof. -/
@@ -78,21 +71,20 @@ lemma q23_elim_left_ker {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
     have hCol0 (r : Fin 5) :
         (L * (M₁ * M₂ * B₀)) r 0 = ((L * M₁) *ᵥ (M₂ *ᵥ Pi.single 3 1)) r := by
       have hB0c0 : B₀ *ᵥ Pi.single 0 1 = Pi.single 3 1 := funext fun k => by
-        fin_cases k <;> simp [mulVec_single_one_apply,
+        fin_cases k <;> simp [
           hQ.zero_TL hB0S (i := 0) (j := 0) (by decide) (by decide),
           hQ.zero_TL hB0S (i := 1) (j := 0) (by decide) (by decide),
           hQ.zero_TL hB0S (i := 2) (j := 0) (by decide) (by decide),
           hB0v0, hQ.zero_BL hB0S (j := 0) (by decide)]
-      calc (L * (M₁ * M₂ * B₀)) r 0 = ((L * (M₁ * M₂ * B₀)) *ᵥ Pi.single 0 1) r :=
-            (mulVec_single_one_apply _ 0 r).symm
+      calc (L * (M₁ * M₂ * B₀)) r 0 = ((L * (M₁ * M₂ * B₀)) *ᵥ Pi.single 0 1) r := by simp
         _ = ((L * M₁) *ᵥ (M₂ *ᵥ (B₀ *ᵥ Pi.single 0 1))) r := by
             simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
         _ = ((L * M₁) *ᵥ (M₂ *ᵥ Pi.single 3 1)) r := by rw [hB0c0]
     change η 0 * (L * (M₁ * M₂ * B₀)) 0 0 + η 1 * (L * (M₁ * M₂ * B₀)) 3 0 +
       η 2 * (L * (M₁ * M₂ * B₀)) 4 0 = 0 at h0
     rw [hCol0 0, hCol0 3, hCol0 4, hDotVec M₁ h1] at h0
-    simp only [mulVec_single_one_apply, hQ.a1_zero M₂ h2, hQ.a2_zero M₂ h2, mul_zero,
-      add_zero] at h0
+    simp only [Matrix.mulVec_single_one, Matrix.col_apply, hQ.a1_zero M₂ h2, hQ.a2_zero M₂ h2,
+      mul_zero, add_zero] at h0
     linear_combination h0
   have hCol4Zero (M₁ : Matrix (Fin 5) (Fin 5) ℂ) (h1 : M₁ ∈ S) :
       η 0 * (M₁ 0 4 - r0 0 * M₁ 1 4 - r0 1 * M₁ 2 4) +
@@ -129,10 +121,9 @@ lemma q23_elim_left_ker {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
         have hCol (r : Fin 5) :
             (L * (M₁ * M₂ * M₃)) r (q23Perm (Sum.inr j)) =
             ((L * M₁) *ᵥ ((M₂ * M₃) *ᵥ Pi.single (q23Perm (Sum.inr j)) 1)) r := by
-          rw [← mulVec_single_one_apply (L * (M₁ * M₂ * M₃))]
-          simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+          rw [mulVec_mulVec, mulVec_single_one, col_apply]; simp only [Matrix.mul_assoc]
         rw [hCol 0, hCol 3, hCol 4, hDotVec M₁ hM1S, hCol4Zero M₁ hM1S, hη1] at h0
-        simpa [hM1val, mulVec_single_one_apply] using h0
+        simpa [hM1val] using h0
       have hCol3 (M₃ : Matrix (Fin 5) (Fin 5) ℂ) (h3 : M₃ ∈ S) :
           M₂ 3 0 * M₃ 0 3 + M₂ 3 4 * M₃ 4 3 = 0 := by
         have h := hRow3 M₃ h3 1
@@ -194,14 +185,13 @@ lemma q23_elim_left_ker {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
       have h0 := hDot _ (hKv12 (B₁ * A₁) (sq S ▸ mul_mem_mul hB1S hA1S) B₀ hB0S hB0v1 hB0v2) 1
       have hCol (r : Fin 5) :
           (L * (B₁ * A₁ * B₀)) r 3 = ((L * B₁) *ᵥ ((A₁ * B₀) *ᵥ Pi.single 3 1)) r := by
-        rw [← mulVec_single_one_apply (L * (B₁ * A₁ * B₀))]
-        simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+        rw [mulVec_mulVec, mulVec_single_one, col_apply]; simp only [Matrix.mul_assoc]
       change η 0 * (L * (B₁ * A₁ * B₀)) 0 3 + η 1 * (L * (B₁ * A₁ * B₀)) 3 3 +
         η 2 * (L * (B₁ * A₁ * B₀)) 4 3 = 0 at h0
       rw [hCol 0, hCol 3, hCol 4, hDotVec B₁ hB1S, hCol4Zero B₁ hB1S, hLin B₁ hB1S,
         hB1v0, hB1v1, hB1v2] at h0
       have hAB1 : ((A₁ * B₀) *ᵥ Pi.single 3 1) 1 = B₀ 4 3 := by
-        simp [mulVec_single_one_apply, Matrix.mul_apply, Fin.sum_univ_five,
+        simp [Matrix.mul_apply, Fin.sum_univ_five,
           hQ.zero_TL hA1S (i := 1) (j := 0) (by decide) (by decide),
           hQ.zero_TL hA1S (i := 1) (j := 1) (by decide) (by decide),
           hQ.zero_TL hA1S (i := 1) (j := 2) (by decide) (by decide), hQ.a1_zero A₁ hA1S, hA1b1]
@@ -211,19 +201,18 @@ lemma q23_elim_left_ker {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
       have h0 := hDot _ (hKv12 (B₀ * B₀) (sq S ▸ mul_mem_mul hB0S hB0S) B₀ hB0S hB0v1 hB0v2) 1
       have hCol (r : Fin 5) :
           (L * (B₀ * B₀ * B₀)) r 3 = ((L * B₀) *ᵥ ((B₀ * B₀) *ᵥ Pi.single 3 1)) r := by
-        rw [← mulVec_single_one_apply (L * (B₀ * B₀ * B₀))]
-        simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+        rw [mulVec_mulVec, mulVec_single_one, col_apply]; simp only [Matrix.mul_assoc]
       change η 0 * (L * (B₀ * B₀ * B₀)) 0 3 + η 1 * (L * (B₀ * B₀ * B₀)) 3 3 +
         η 2 * (L * (B₀ * B₀ * B₀)) 4 3 = 0 at h0
       rw [hCol 0, hCol 3, hCol 4, hDotVec B₀ hB0S, hCol4Zero B₀ hB0S, hLin B₀ hB0S,
         hB0v0, hB0v1, hB0v2] at h0
       have hBB0 : ((B₀ * B₀) *ᵥ Pi.single 3 1) 0 = B₀ 0 3 * B₀ 3 3 := by
-        simp [mulVec_single_one_apply, Matrix.mul_apply, Fin.sum_univ_five,
+        simp [Matrix.mul_apply, Fin.sum_univ_five,
           hQ.zero_TL hB0S (i := 0) (j := 0) (by decide) (by decide),
           hQ.zero_TL hB0S (i := 0) (j := 1) (by decide) (by decide),
           hQ.zero_TL hB0S (i := 0) (j := 2) (by decide) (by decide), hB0f]
       have hBB3 : ((B₀ * B₀) *ᵥ Pi.single 3 1) 3 = B₀ 0 3 + B₀ 3 3 * B₀ 3 3 := by
-        simp [mulVec_single_one_apply, Matrix.mul_apply, Fin.sum_univ_five,
+        simp [Matrix.mul_apply, Fin.sum_univ_five,
           hB0v0, hB0v1, hB0v2, hB0f]
       rw [hBB0, hBB3] at h0
       have hProd : -(η 1 * (Ma 3 3)⁻¹) * B₀ 0 3 = 0 := by
@@ -285,12 +274,12 @@ lemma q23_elim_21_comp_e0_mem {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
     by_contra hne
     have hMfMa : uVec Mf Ma 0 = 0 ∧ uVec Mf Ma 2 = Ma 3 3 := by
       have h := q23_LM_mulVec hQ r0 r3 r4 hMfS (Ma *ᵥ Pi.single 3 1)
-      exact ⟨by dsimp [uVec]; rw [h.1]; simp [mulVec_single_one_apply, hMf0, hMaf],
-        by dsimp [uVec]; rw [h.2.2]; simp [mulVec_single_one_apply, hMff, hMaf]⟩
+      exact ⟨by dsimp [uVec]; rw [h.1]; simp [hMf0, hMaf],
+        by dsimp [uVec]; rw [h.2.2]; simp [hMff, hMaf]⟩
     have hMaMa : uVec Ma Ma 0 = Ma 3 3 ∧ uVec Ma Ma 2 = 0 := by
       have h := q23_LM_mulVec hQ r0 r3 r4 hMaS (Ma *ᵥ Pi.single 3 1)
-      exact ⟨by dsimp [uVec]; rw [h.1]; simp [mulVec_single_one_apply, hMa0, hMaf],
-        by dsimp [uVec]; rw [h.2.2]; simp [mulVec_single_one_apply, hMaf]⟩
+      exact ⟨by dsimp [uVec]; rw [h.1]; simp [hMa0, hMaf],
+        by dsimp [uVec]; rw [h.2.2]; simp [hMaf]⟩
     have hLI : LinearIndependent ℂ ![uVec Mf Ma, uVec Ma Ma] := by
       rw [Fintype.linearIndependent_iff]; intro c hc
       have h0 : c 1 * Ma 3 3 = 0 := by
@@ -312,11 +301,10 @@ lemma q23_elim_21_comp_e0_mem {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
   have hB0Ma : uVec B₀ Ma = Pi.single 1 1 := funext fun i => by
     have h := q23_LM_mulVec hQ r0 r3 r4 hB0S (Ma *ᵥ Pi.single 3 1)
     fin_cases i
-    · dsimp [uVec]; rw [h.1]; simp [mulVec_single_one_apply, hcMa, hMaf]
+    · dsimp [uVec]; rw [h.1]; simp [hcMa, hMaf]
     · dsimp [uVec]; rw [h.2.1]
-      simp [mulVec_single_one_apply, hB0v0, hMa0, hQ.a1_zero Ma hMaS, hQ.a2_zero Ma hMaS,
-        hcMa, hMaf]
-    · dsimp [uVec]; rw [h.2.2]; simp [mulVec_single_one_apply, hcMa, hMaf]
+      simp [hB0v0, hMa0, hQ.a1_zero Ma hMaS, hQ.a2_zero Ma hMaS, hcMa, hMaf]
+    · dsimp [uVec]; rw [h.2.2]; simp [hcMa, hMaf]
   have hW1eq : W₁ = Submodule.span ℂ {(Pi.single 1 1 : Fin 3 → ℂ)} := by
     have he1Ne : (Pi.single 1 1 : Fin 3 → ℂ) ≠ 0 :=
       fun h => (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h 1)
@@ -331,18 +319,18 @@ lemma q23_elim_21_comp_e0_mem {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
     have h := (hW1_02 _ (huMem M₁ Mf h1 hMfS)).1
     have hm := (q23_LM_mulVec hQ r0 r3 r4 h1 (Mf *ᵥ Pi.single 3 1)).1
     dsimp [uVec] at h; rw [hm] at h
-    simpa [mulVec_single_one_apply, hMfc, hMff] using h
+    simpa [hMfc, hMff] using h
   have hgt0 (M₁ : Matrix (Fin 5) (Fin 5) ℂ) (h1 : M₁ ∈ S) :
       M₁ 4 4 - r4 0 * M₁ 1 4 - r4 1 * M₁ 2 4 = 0 := by
     have h := (hW1_02 _ (huMem M₁ Mf h1 hMfS)).2
     have hm := (q23_LM_mulVec hQ r0 r3 r4 h1 (Mf *ᵥ Pi.single 3 1)).2.2
     dsimp [uVec] at h; rw [hm] at h
-    simpa [mulVec_single_one_apply, hMfc, hMff] using h
+    simpa [hMfc, hMff] using h
   have hc0 (M₂ : Matrix (Fin 5) (Fin 5) ℂ) (h2 : M₂ ∈ S) : M₂ 3 3 = 0 := by
     have h := (hW1_02 _ (huMem Ma M₂ hMaS h2)).1
     have hm := (q23_LM_mulVec hQ r0 r3 r4 hMaS (M₂ *ᵥ Pi.single 3 1)).1
     dsimp [uVec] at h; rw [hm] at h
-    simpa [mulVec_single_one_apply, hMa0, hbt0 Ma hMaS] using h
+    simpa [hMa0, hbt0 Ma hMaS] using h
   have hV2ker : 1 ≤ finrank ℂ (V₂ ⊓ ker (LinearMap.proj (R := ℂ) (φ := fun _ : Fin 3 => ℂ) 0) :
       Submodule ℂ _) := by
     have h := finrank_le_inf_ker_add_one V₂ (LinearMap.proj 0); omega
@@ -373,18 +361,17 @@ lemma q23_elim_21_comp_e0_mem {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
     have hu0 (i : Fin 3) : (L * (M₁ * M₂)) (q23Perm (Sum.inr i)) 3 = 0 := by
       have hEq : (L * (M₁ * M₂)) (q23Perm (Sum.inr i)) 3 =
           ((L * M₁) *ᵥ (M₂ *ᵥ Pi.single 3 1)) (q23Perm (Sum.inr i)) := by
-        rw [← mulVec_single_one_apply (L * (M₁ * M₂))]
-        simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+        rw [mulVec_mulVec, mulVec_single_one, col_apply]; simp only [Matrix.mul_assoc]
       rw [hEq]
       have h := q23_LM_mulVec hQ r0 r3 r4 hM1S (M₂ *ᵥ Pi.single 3 1)
       fin_cases i
       · change ((L * M₁) *ᵥ (M₂ *ᵥ Pi.single 3 1)) 0 = 0
-        rw [h.1]; simp [mulVec_single_one_apply, hc0 M₂ h2, hbt0 M₁ hM1S]
+        rw [h.1]; simp [hc0 M₂ h2, hbt0 M₁ hM1S]
       · change ((L * M₁) *ᵥ (M₂ *ᵥ Pi.single 3 1)) 3 = 0
-        rw [h.2.1]; simpa [mulVec_single_one_apply, hQ.a1_zero M₂ h2, hQ.a2_zero M₂ h2,
+        rw [h.2.1]; simpa [hQ.a1_zero M₂ h2, hQ.a2_zero M₂ h2,
           hc0 M₂ h2, ψ] using mem_ker.mp hM1ψ
       · change ((L * M₁) *ᵥ (M₂ *ᵥ Pi.single 3 1)) 4 = 0
-        rw [h.2.2]; simp [mulVec_single_one_apply, hc0 M₂ h2, hgt0 M₁ hM1S]
+        rw [h.2.2]; simp [hc0 M₂ h2, hgt0 M₁ hM1S]
     have hW := hW1_02 _ (hComp _ (hU0 (M₁ * M₂) (sq S ▸ mul_mem_mul hM1S h2) hu0 M₃ h3) x hxV2)
     rw [q23BrLM_mulVec] at hW
     have hEq : (L * (M₁ * M₂ * M₃)) *ᵥ q23Iota3 x = (L * M₁) *ᵥ ((M₂ * M₃) *ᵥ q23Iota3 x) := by
@@ -522,14 +509,14 @@ lemma q23_elim_21_comp {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
     have hm := q23_LM_mulVec hQ r0 r3 r4 hM1S ((M₂ * M₃) *ᵥ Pi.single (q23Perm (Sum.inr j)) 1)
     have hE0 : q23BrLM r0 r3 r4 (M₁ * M₂ * M₃) 0 j =
         ((L * M₁) *ᵥ ((M₂ * M₃) *ᵥ Pi.single (q23Perm (Sum.inr j)) 1)) 0 := by
-      rw [q23BrLM_entry, q23Perm_inr0, ← mulVec_single_one_apply (L * (M₁ * M₂ * M₃))]
-      simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+      rw [q23BrLM_entry, q23Perm_inr0]
+      rw [mulVec_mulVec, mulVec_single_one, col_apply]; simp only [Matrix.mul_assoc, L]
     have hE2 : q23BrLM r0 r3 r4 (M₁ * M₂ * M₃) 2 j =
         ((L * M₁) *ᵥ ((M₂ * M₃) *ᵥ Pi.single (q23Perm (Sum.inr j)) 1)) 4 := by
-      rw [q23BrLM_entry, q23Perm_inr2, ← mulVec_single_one_apply (L * (M₁ * M₂ * M₃))]
-      simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+      rw [q23BrLM_entry, q23Perm_inr2]
+      rw [mulVec_mulVec, mulVec_single_one, col_apply]; simp only [Matrix.mul_assoc, L]
     rw [hE0, hE2, hm.1, hm.2.2] at h0
-    simp only [mulVec_single_one_apply] at h0
+    simp only [Matrix.mulVec_single_one, Matrix.col_apply] at h0
     dsimp only [lam]
     linear_combination h0 - ((M₂ * M₃) 3 (q23Perm (Sum.inr j))) * hM1val
   let a0LM : Matrix (Fin 5) (Fin 5) ℂ →ₗ[ℂ] ℂ :=
@@ -553,7 +540,7 @@ lemma q23_elim_21_comp {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
         rw [Matrix.mul_apply, Finset.sum_eq_zero fun l _ => by rw [hM2c3 l, mul_zero], mul_zero]
     have hC0 (M₃ : Matrix (Fin 5) (Fin 5) ℂ) (h3 : M₃ ∈ S) :
         q23BrLM r0 r3 r4 (M₁ * M₂ * M₃) *ᵥ Pi.single 0 1 = 0 := funext fun i => by
-      rw [mulVec_single_one_apply, q23BrLM_entry, q23Perm_inr0]
+      rw [Matrix.mulVec_single_one, Matrix.col_apply, q23BrLM_entry, q23Perm_inr0]
       change (L * (M₁ * M₂ * M₃)) (q23Perm (Sum.inr i)) 0 = 0
       rw [← Matrix.mul_assoc, Matrix.mul_apply, Fin.sum_univ_five]
       simp [hQ.zero_TL h3 (i := 0) (j := 0) (by decide) (by decide),
@@ -600,7 +587,7 @@ lemma q23_elim_21_comp {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
   have hBdot (M₂ : Matrix (Fin 5) (Fin 5) ℂ) (h2 : M₂ ∈ S) :
       M₂ 3 0 * M₃ 0 4 + M₂ 3 1 * M₃ 1 4 + M₂ 3 2 * M₃ 2 4 = 0 := by
     have hC0 : q23BrLM r0 r3 r4 (M₁ * M₂ * M₃) *ᵥ Pi.single 0 1 = 0 := funext fun i => by
-      rw [mulVec_single_one_apply, q23BrLM_entry, q23Perm_inr0]
+      rw [Matrix.mulVec_single_one, Matrix.col_apply, q23BrLM_entry, q23Perm_inr0]
       change (L * (M₁ * M₂ * M₃)) (q23Perm (Sum.inr i)) 0 = 0
       rw [← Matrix.mul_assoc, Matrix.mul_apply]; exact Finset.sum_eq_zero fun k _ => by
         fin_cases k <;> simp [hQ.zero_TL hM3S (i := 0) (j := 0) (by decide) (by decide),
@@ -609,7 +596,7 @@ lemma q23_elim_21_comp {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
           hM3v0, hQ.zero_BL hM3S (j := 0) (by decide)]
     have h := hZeta M₂ M₃ (hKv12 (M₁ * M₂) (sq S ▸ mul_mem_mul hM1S h2) M₃ hM3S hM3v1 hM3v2)
       hC0 2
-    simpa [q23Perm_inr2, Matrix.mul_apply, Fin.sum_univ_five, hM3d0, hM3g0,
+    simpa [Matrix.mul_apply, Fin.sum_univ_five, hM3d0, hM3g0,
       hQ.zero_BL h2 (j := 0) (by decide), hQ.zero_BL h2 (j := 1) (by decide),
       hQ.zero_BL h2 (j := 2) (by decide)] using h
   have hb0 : M₃ 0 4 = 0 := by
@@ -619,6 +606,5 @@ lemma q23_elim_21_comp {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
   have hb2 : M₃ 2 4 = 0 := by
     have h := hBdot B₂ hB2S; rw [hB2v0, hB2v1, hB2v2] at h; simpa using h
   exact hM3ne (hQ.zero_of_coords hM3S hM3a hb0 hb1 hb2 hM3v0 hM3v1 hM3v2 hM3c hM3d0 hM3f hM3g0)
-
 
 end Matrix

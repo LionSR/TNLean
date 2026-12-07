@@ -344,7 +344,8 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_fg_two {m : ℕ} (hm : 3 ≤ m)
     exact ⟨Z, hZS, (Matrix.isUnit_iff_isUnit_det Z).mpr (isUnit_iff_ne_zero.mpr fun h0 =>
       hLZdet (by rw [Matrix.det_mul, h0, mul_zero]))⟩
 
-/-- Shared `g ≡ 0` helper when `Nd ∈ S ∩ ker v` has `d(Nd) = 1` and `v(Mv) ⬝ᵥ b(A k) = 0`. -/
+/-- Shared `g ≡ 0` square-invertibility lemma when `Nd ∈ S ∩ ker v` has `d(Nd) = 1` and
+`v(Mv) ⬝ᵥ b(A k) = 0`. -/
 theorem exists_isUnit_mem_sq_of_kerV_d_one_and_vb_zero {m : ℕ}
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)} (hStd : CodimTwoStd S)
     (hg0 : ∀ M ∈ S, c2gLM m M = 0)

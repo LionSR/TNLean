@@ -21,9 +21,8 @@ Theorem 4.1, lines 715--818.
    `CodimTwoStd` subspace `S ≤ M_5(ℂ)` with `dim â(S) = 2` into `QuinticDimTwoStd`.
 3. `Matrix.finrank_le_wordExpand_three_of_quinticDimTwoStd`: step-3 expansion
    `dim K ≤ dim (wordExpand S K 3)` for every `K ≤ S`.
-4. `Matrix.q23Perm`, `Matrix.q23LeftOp`, and
-   `Matrix.exists_isUnit_smul_add_of_block_upper_equiv`: reordered `(e_1, e_2 | e_0, e_3, e_4)`
-   permutation, left row gauge, and equiv-parameterized block-upper pencil invertibility.
+4. `Matrix.q23Perm`, `Matrix.q23Perm_inr0`, `Matrix.q23Perm_inr1`, `Matrix.q23Perm_inr2`, and
+   `Matrix.q23LeftOp`: reordered `(e_1, e_2 | e_0, e_3, e_4)` permutation and left row gauge.
 
 **Scope restriction (quintic dimension-2 `â` step-3 expansion):** Supplies the normal form,
 step-3 expansion, and `(2 + 3)` block gauge for `d = 5`, `m = 3`, `dim â(S) = 2`; see
@@ -32,8 +31,8 @@ step-3 expansion, and `(2 + 3)` block gauge for `d = 5`, `m = 3`, `dim â(S) = 2
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem mul_mem_mul)
-open LinearMap (ker range mem_ker)
-open scoped Matrix BigOperators
+open LinearMap (ker mem_ker)
+open scoped Matrix
 
 namespace Matrix
 
@@ -671,6 +670,10 @@ def q23Perm : Fin 2 ⊕ Fin 3 ≃ Fin 5 where
   left_inv x := by rcases x with i | i <;> fin_cases i <;> rfl
   right_inv k := by fin_cases k <;> rfl
 
+@[simp] lemma q23Perm_inr0 : q23Perm (Sum.inr 0) = 0 := rfl
+@[simp] lemma q23Perm_inr1 : q23Perm (Sum.inr 1) = 3 := rfl
+@[simp] lemma q23Perm_inr2 : q23Perm (Sum.inr 2) = 4 := rfl
+
 /-- Unitriangular left row gauge on `M_5(ℂ)` subtracting `r0 k • row (k+1)` from row `0`,
 `r3 k • row (k+1)` from row `3`, and `r4 k • row (k+1)` from row `4`. -/
 noncomputable def q23LeftOp (r0 r3 r4 : Fin 2 → ℂ) : Matrix (Fin 5) (Fin 5) ℂ :=
@@ -687,44 +690,5 @@ lemma q23LeftOp_mul_apply (r0 r3 r4 : Fin 2 → ℂ) (Z : Matrix (Fin 5) (Fin 5)
     (q23LeftOp r0 r3 r4 * Z) 4 j = Z 4 j - r4 0 * Z 1 j - r4 1 * Z 2 j := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
     (simp [q23LeftOp, q23Perm, Matrix.mul_apply, Fin.sum_univ_five]; try ring)
-
-/-- Equiv-parameterized block-upper linear-pencil invertibility on `Fin n`: if `L * Z₀` and
-`L * Z₁` have vanishing bottom-left block in the `(Fin k ⊕ Fin r ≃ Fin n)` basis, `(L * Z₀)₁₁`
-is a unit, and `(L * Z₁)₂₂` is a unit, then `t • Z₀ + Z₁` is a unit for some `t : ℂ`. -/
-theorem exists_isUnit_smul_add_of_block_upper_equiv {k r n : ℕ}
-    (e : Fin k ⊕ Fin r ≃ Fin n) {L Z₀ Z₁ : Matrix (Fin n) (Fin n) ℂ}
-    (hBot0 : ((L * Z₀).submatrix e e).toBlocks₂₁ = 0)
-    (hBot1 : ((L * Z₁).submatrix e e).toBlocks₂₁ = 0)
-    (hTL0 : IsUnit ((L * Z₀).submatrix e e).toBlocks₁₁)
-    (hBR1 : IsUnit ((L * Z₁).submatrix e e).toBlocks₂₂) :
-    ∃ t : ℂ, IsUnit (t • Z₀ + Z₁) := by
-  let B₀ := (L * Z₀).submatrix e e
-  let B₁ := (L * Z₁).submatrix e e
-  let p₁ := polyDetLinear B₀.toBlocks₁₁ B₁.toBlocks₁₁
-  let p₂ := polyDetLinear B₀.toBlocks₂₂ B₁.toBlocks₂₂
-  obtain ⟨t, ht⟩ := exists_forall_eval_ne_zero Finset.univ ![p₁, p₂] (fun i _ => by
-    fin_cases i
-    · exact polyDetLinear_ne_zero_of_isUnit_left hTL0 _
-    · exact polyDetLinear_ne_zero_of_isUnit_right _ hBR1)
-  have hDet : (L * (t • Z₀ + Z₁)).det ≠ 0 := by
-    rw [← Matrix.det_submatrix_equiv_self e]
-    have hEq : (L * (t • Z₀ + Z₁)).submatrix e e =
-        Matrix.fromBlocks (t • B₀.toBlocks₁₁ + B₁.toBlocks₁₁)
-          (t • B₀.toBlocks₁₂ + B₁.toBlocks₁₂) 0 (t • B₀.toBlocks₂₂ + B₁.toBlocks₂₂) := by
-      ext x y; rcases x with i | i <;> rcases y with j | j <;>
-        simp only [Matrix.submatrix_apply, Matrix.mul_add, Matrix.mul_smul, Matrix.add_apply,
-          Matrix.smul_apply, Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
-          Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, B₀, B₁,
-          Matrix.toBlocks₁₁, Matrix.toBlocks₁₂, Matrix.toBlocks₂₂, Matrix.of_apply]
-      have h0 : B₀.toBlocks₂₁ i j = 0 := congrFun (congrFun hBot0 i) j
-      have h1 : B₁.toBlocks₂₁ i j = 0 := congrFun (congrFun hBot1 i) j
-      simp only [B₀, B₁, Matrix.toBlocks₂₁, Matrix.of_apply, Matrix.submatrix_apply] at h0 h1
-      rw [h0, h1]; simp
-    rw [hEq, Matrix.det_fromBlocks_zero₂₁]
-    exact mul_ne_zero (by simpa [p₁, polyDetLinear_eval] using ht 0 (Finset.mem_univ 0))
-      (by simpa [p₂, polyDetLinear_eval] using ht 1 (Finset.mem_univ 1))
-  rw [Matrix.det_mul] at hDet
-  exact ⟨t, (Matrix.isUnit_iff_isUnit_det _).mpr
-    (isUnit_iff_ne_zero.mpr (right_ne_zero_of_mul hDet))⟩
 
 end Matrix

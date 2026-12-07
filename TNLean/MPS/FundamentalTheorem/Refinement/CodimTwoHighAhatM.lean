@@ -26,7 +26,7 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem mul_mem_mul)
-open LinearMap (ker range mem_ker)
+open LinearMap (ker mem_ker)
 open scoped Matrix BigOperators Polynomial
 
 namespace Matrix

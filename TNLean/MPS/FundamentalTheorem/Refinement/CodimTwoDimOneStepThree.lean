@@ -32,7 +32,7 @@ expansion, and triple-product block identities for `dim â(S) = 1` (`m ≥ 3`); 
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem mul_mem_mul)
-open LinearMap (ker range mem_ker)
+open LinearMap (ker mem_ker)
 open scoped Matrix BigOperators
 
 namespace Matrix

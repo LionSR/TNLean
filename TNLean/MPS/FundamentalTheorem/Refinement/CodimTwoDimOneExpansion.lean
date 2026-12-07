@@ -34,27 +34,6 @@ open scoped Matrix BigOperators
 
 namespace Matrix
 
-/-- For `m ≥ 3`, surjectivity of `v : S → ℂᵐ` ensures a matrix in `S ⊓ ker φ ⊓ ker ψ` with some
-nonzero `v`-coordinate. -/
-private lemma c2_exists_v_ne_zero_in_ker_two {m : ℕ} (hm : 3 ≤ m)
-    {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
-    (hvSurj : ∀ y : Fin m → ℂ, ∃ M ∈ S, c2vLM m M = y)
-    (φ ψ : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ →ₗ[ℂ] ℂ) :
-    ∃ M ∈ S, φ M = 0 ∧ ψ M = 0 ∧ ∃ k : Fin m, c2vLM m M k ≠ 0 := by
-  have hTop : finrank ℂ (S.map (c2vLM m)) = m := by
-    have hEq : S.map (c2vLM m) = ⊤ := eq_top_iff.mpr fun y _ => by
-      obtain ⟨M, hM, rfl⟩ := hvSurj y; exact mem_map_of_mem hM
-    rw [hEq, finrank_top, Module.finrank_fin_fun ℂ]
-  have h1 := finrank_map_le_inf_ker_add_one S (c2vLM m) φ
-  have h2 := finrank_map_le_inf_ker_add_one (S ⊓ ker φ) (c2vLM m) ψ
-  have hPos : 1 ≤ finrank ℂ ((S ⊓ ker φ ⊓ ker ψ).map (c2vLM m)) := by omega
-  obtain ⟨y, hyMem, hyNe⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
-    (p := (S ⊓ ker φ ⊓ ker ψ).map (c2vLM m)) (fun hb => by rw [hb, finrank_bot] at hPos; omega)
-  obtain ⟨M, ⟨⟨hMS, hMφ⟩, hMψ⟩, rfl⟩ := mem_map.mp hyMem
-  obtain ⟨k, hk⟩ : ∃ k : Fin m, c2vLM m M k ≠ 0 := by
-    by_contra h; push Not at h; exact hyNe (funext h)
-  exact ⟨M, hMS, mem_ker.mp hMφ, mem_ker.mp hMψ, k, hk⟩
-
 /-- **`S^3` invertibility for `a ≡ 0` codimension-2 subspaces (`m ≥ 3`, `dim S ≥ 5`)**:
 produces an invertible element in `S^3`. Source context: arXiv:1708.00029, Theorem 4.1;
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
@@ -168,7 +147,7 @@ theorem exists_isUnit_mem_cube_of_codimTwoStd_a_zero {m : ℕ} (hm : 3 ≤ m)
     · simp [brLM, Matrix.toBlocks₂₂, hW, hE]
     · simp [brLM, Matrix.toBlocks₂₂, hE]
   have hScf : ∃ M₂₀ ∈ S, c2cLM m M₂₀ = 0 ∧ c2fLM m M₂₀ = 0 ∧ ∃ k : Fin m, c2vLM m M₂₀ k ≠ 0 :=
-    c2_exists_v_ne_zero_in_ker_two hm hStd.v_surj (c2cLM m) (c2fLM m)
+    exists_v_ne_zero_in_ker_two hm hStd.v_surj (c2cLM m) (c2fLM m)
   have hDimBcf : m - 2 ≤ finrank ℂ ((S ⊓ ker (c2cLM m) ⊓ ker (c2fLM m)).map (c2bLM m)) := by
     have h1 := finrank_map_le_inf_ker_add_one S (c2bLM m) (c2cLM m)
     have h2 := finrank_map_le_inf_ker_add_one (S ⊓ ker (c2cLM m)) (c2bLM m) (c2fLM m)
@@ -547,16 +526,8 @@ theorem exists_isUnit_mem_cube_of_codimTwoStd_dim_ahat_one {m : ℕ} (hm : 3 ≤
   obtain ⟨G', hG'S3, hG'u⟩ :=
     exists_isUnit_mem_cube_of_codimTwoStd_a_zero hm hStd' ha0' hbSurj' hA0S hA0f hA0c hDim5'
   have hPowMap : (S' ^ 3 : Submodule ℂ _) = (S ^ 3).map c.toAlgHom.toLinearMap := by
-    have hMul (A B : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)) :
-        A.map c.toAlgHom.toLinearMap * B.map c.toAlgHom.toLinearMap =
-          (A * B).map c.toAlgHom.toLinearMap :=
-      le_antisymm (Submodule.mul_le.mpr (by
-        rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-        exact ⟨a * b, mul_mem_mul ha hb, map_mul c a b⟩))
-        (Submodule.map_le_iff_le_comap.mpr (Submodule.mul_le.mpr fun a ha b hb => by
-          change c (a * b) ∈ A.map c.toAlgHom.toLinearMap * B.map c.toAlgHom.toLinearMap
-          rw [map_mul]; exact mul_mem_mul (mem_map_of_mem ha) (mem_map_of_mem hb)))
-    rw [pow_succ, sq, pow_succ, sq, hMul, hMul]
+    rw [pow_succ, sq, pow_succ, sq, ← Submodule.map_mul _ _ c.toAlgHom,
+      ← Submodule.map_mul _ _ c.toAlgHom]
   obtain ⟨G, hGS3, rfl⟩ := mem_map.mp (hPowMap ▸ hG'S3)
   exact ⟨G, hGS3, by simpa using hG'u.map c.symm.toRingHom⟩
 

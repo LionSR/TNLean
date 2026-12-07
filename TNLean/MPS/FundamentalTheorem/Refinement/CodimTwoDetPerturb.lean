@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
@@ -17,8 +17,9 @@ Theorem 4.1, lines 715--818:
 
 1. `Matrix.polyDetLinear` and `Matrix.exists_isUnit_smul_add_of_isUnit`: polynomial determinant of
    linear pencils `t • A + B`.
-2. `Matrix.exists_isUnit_smul_add_of_block_upper`: block-upper-triangular linear-pencil
-   invertibility on `Fin (k + r)`.
+2. `Matrix.exists_isUnit_smul_add_of_block_upper_equiv` and
+   `Matrix.exists_isUnit_smul_add_of_block_upper`: block-upper-triangular linear-pencil
+   invertibility on `Fin n` (via `Fin k ⊕ Fin r ≃ Fin n`) and `Fin (k + r)`.
 3. `Matrix.exists_isUnit_smul_add_of_topLeft_unit_botRow_zero`: corank-1 block perturbation on
    `M_{n+1}(ℂ)`.
 4. `Matrix.det_poly_ne_zero_of_diag_deg_two`: degree-dominance criterion on `M_{m+1}(ℂ[X])`.
@@ -27,8 +28,10 @@ Theorem 4.1, lines 715--818:
 6. `Matrix.c2LeftRowOp` and `Matrix.c2LeftRowOp_mul_prod`: unitriangular left row gauge and its
    exact block action on products `M * N` in `CodimTwoStd`.
 
-**Scope restriction (codimension-2 determinant perturbation lemmas):** Shared matrix-perturbation
-lemmas for the codimension-2 compressed branches (`m ≥ 3`, `d ≥ 5`); see
+**Scope restriction (codimension-2 row gauge and `m ≥ 3` kernel witness):**
+`Matrix.exists_v_ne_zero_in_ker_two` (`m ≥ 3`) and the `CodimTwoStd`-specialized row-gauge
+declarations (`Matrix.c2LeftRowOp`, `Matrix.c2LeftRowOp_mul_prod`) serve the codimension-2
+compressed branches (while the determinant-perturbation lemmas apply in arbitrary dimension); see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
@@ -96,6 +99,39 @@ lemma linPolyC_ne_zero_left {a : ℂ} (ha : a ≠ 0) (b : ℂ) : linPolyC a b �
 lemma linPolyC_ne_zero_right (a : ℂ) {b : ℂ} (hb : b ≠ 0) : linPolyC a b ≠ 0 := fun h =>
   hb (by simpa [linPolyC] using congrArg (fun p : ℂ[X] => p.coeff 1) h)
 
+/-- Equiv-parameterized block-upper linear-pencil invertibility on `Fin n`: if `L * Z₀` and
+`L * Z₁` have vanishing bottom-left block in the `(Fin k ⊕ Fin r ≃ Fin n)` basis, `(L * Z₀)₁₁`
+is a unit, and `(L * Z₁)₂₂` is a unit, then `t • Z₀ + Z₁` is a unit for some `t : ℂ`. -/
+theorem exists_isUnit_smul_add_of_block_upper_equiv {k r n : ℕ}
+    (e : Fin k ⊕ Fin r ≃ Fin n) {L Z₀ Z₁ : Matrix (Fin n) (Fin n) ℂ}
+    (hBot0 : ((L * Z₀).submatrix e e).toBlocks₂₁ = 0)
+    (hBot1 : ((L * Z₁).submatrix e e).toBlocks₂₁ = 0)
+    (hTL0 : IsUnit ((L * Z₀).submatrix e e).toBlocks₁₁)
+    (hBR1 : IsUnit ((L * Z₁).submatrix e e).toBlocks₂₂) :
+    ∃ t : ℂ, IsUnit (t • Z₀ + Z₁) := by
+  let B₀ := (L * Z₀).submatrix e e
+  let B₁ := (L * Z₁).submatrix e e
+  let p₁ := polyDetLinear B₀.toBlocks₁₁ B₁.toBlocks₁₁
+  let p₂ := polyDetLinear B₀.toBlocks₂₂ B₁.toBlocks₂₂
+  obtain ⟨t, ht⟩ := exists_forall_eval_ne_zero Finset.univ ![p₁, p₂] (fun i _ => by
+    fin_cases i
+    · exact polyDetLinear_ne_zero_of_isUnit_left hTL0 _
+    · exact polyDetLinear_ne_zero_of_isUnit_right _ hBR1)
+  have hDet : (L * (t • Z₀ + Z₁)).det ≠ 0 := by
+    rw [← Matrix.det_submatrix_equiv_self e]
+    have hEq : (L * (t • Z₀ + Z₁)).submatrix e e =
+        Matrix.fromBlocks (t • B₀.toBlocks₁₁ + B₁.toBlocks₁₁)
+          (t • B₀.toBlocks₁₂ + B₁.toBlocks₁₂) 0 (t • B₀.toBlocks₂₂ + B₁.toBlocks₂₂) := by
+      have hSub : (L * (t • Z₀ + Z₁)).submatrix e e = t • B₀ + B₁ := by
+        ext i j; simp [B₀, B₁, Matrix.mul_add]
+      conv_lhs => rw [hSub, ← Matrix.fromBlocks_toBlocks B₀, ← Matrix.fromBlocks_toBlocks B₁]
+      rw [Matrix.fromBlocks_smul, Matrix.fromBlocks_add, hBot0, hBot1, smul_zero, add_zero]
+    rw [hEq, Matrix.det_fromBlocks_zero₂₁]
+    exact mul_ne_zero (by simpa [p₁, polyDetLinear_eval] using ht 0 (Finset.mem_univ 0))
+      (by simpa [p₂, polyDetLinear_eval] using ht 1 (Finset.mem_univ 1))
+  refine ⟨t, (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr fun h0 => hDet ?_)⟩
+  rw [Matrix.det_mul, h0, mul_zero]
+
 /-- Block-upper-triangular linear-pencil invertibility on `Fin (k + r)`: if `L * Z₀` and `L * Z₁`
 have vanishing bottom-left `r × k` block, `(L * Z₀)₁₁` is a unit, and `(L * Z₁)₂₂` is a unit, then
 `t • Z₀ + Z₁` is a unit for some `t : ℂ`. -/
@@ -105,29 +141,8 @@ theorem exists_isUnit_smul_add_of_block_upper {k r : ℕ}
     (hBot1 : ((L * Z₁).submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₁ = 0)
     (hTL0 : IsUnit ((L * Z₀).submatrix finSumFinEquiv finSumFinEquiv).toBlocks₁₁)
     (hBR1 : IsUnit ((L * Z₁).submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₂) :
-    ∃ t : ℂ, IsUnit (t • Z₀ + Z₁) := by
-  let B₀ := (L * Z₀).submatrix finSumFinEquiv finSumFinEquiv
-  let B₁ := (L * Z₁).submatrix finSumFinEquiv finSumFinEquiv
-  let p₁ := polyDetLinear B₀.toBlocks₁₁ B₁.toBlocks₁₁
-  let p₂ := polyDetLinear B₀.toBlocks₂₂ B₁.toBlocks₂₂
-  obtain ⟨t, ht⟩ := exists_forall_eval_ne_zero Finset.univ ![p₁, p₂] (fun i _ => by
-    fin_cases i
-    · exact polyDetLinear_ne_zero_of_isUnit_left hTL0 _
-    · exact polyDetLinear_ne_zero_of_isUnit_right _ hBR1)
-  have hDet : (L * (t • Z₀ + Z₁)).det ≠ 0 := by
-    rw [← Matrix.det_submatrix_equiv_self finSumFinEquiv]
-    have hEq : (L * (t • Z₀ + Z₁)).submatrix finSumFinEquiv finSumFinEquiv =
-        Matrix.fromBlocks (t • B₀.toBlocks₁₁ + B₁.toBlocks₁₁)
-          (t • B₀.toBlocks₁₂ + B₁.toBlocks₁₂) 0 (t • B₀.toBlocks₂₂ + B₁.toBlocks₂₂) := by
-      have hSub : (L * (t • Z₀ + Z₁)).submatrix finSumFinEquiv finSumFinEquiv = t • B₀ + B₁ := by
-        ext i j; simp [B₀, B₁, Matrix.mul_add]
-      conv_lhs => rw [hSub, ← Matrix.fromBlocks_toBlocks B₀, ← Matrix.fromBlocks_toBlocks B₁]
-      rw [Matrix.fromBlocks_smul, Matrix.fromBlocks_add, hBot0, hBot1, smul_zero, add_zero]
-    rw [hEq, Matrix.det_fromBlocks_zero₂₁]
-    exact mul_ne_zero (by simpa [p₁, polyDetLinear_eval] using ht 0 (Finset.mem_univ 0))
-      (by simpa [p₂, polyDetLinear_eval] using ht 1 (Finset.mem_univ 1))
-  refine ⟨t, (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr fun h0 => hDet ?_)⟩
-  rw [Matrix.det_mul, h0, mul_zero]
+    ∃ t : ℂ, IsUnit (t • Z₀ + Z₁) :=
+  exists_isUnit_smul_add_of_block_upper_equiv finSumFinEquiv hBot0 hBot1 hTL0 hBR1
 
 /-- Corank-1 block perturbation lemma on `M_{n+1}(ℂ)`: if row `Fin.last n` of `M₀` vanishes, its
 top-left `n × n` submatrix is invertible, `x₀` is the unique right-kernel vector with last entry

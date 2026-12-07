@@ -1335,31 +1335,32 @@ and \doclink{TNLean/MPS/FundamentalTheorem/Refinement/QuinticRankThreeRootRank}.
     $m\ge 5$ and $n\ge 5$, every linear subspace $S\subseteq M_{m\times n}(\mathbb C)$
     with trivial common right and left kernels whose elements all have matrix
     rank at most $3$ is either $(n-2,1)$-compressed or $(n-1,2)$-compressed.
-    In the square case $m=n=d\ge 5$, transpose compression duality converts
-    $(d-1,2)$-compression of $S$ into $(d-2,1)$-compression of $S^T$, so every
-    kernel-free rank-$\le 3$ subspace of $M_d(\mathbb C)$ is either
-    $(d-2,1)$-compressed or has $(d-2,1)$-compressed transpose.\footnote{Formal
+    In the square case $m=n=D\ge 5$, transpose compression duality converts
+    $(D-1,2)$-compression of $S$ into $(D-2,1)$-compression of $S^T$, so every
+    kernel-free rank-$\le 3$ subspace of $M_D(\mathbb C)$ is either
+    $(D-2,1)$-compressed or has $(D-2,1)$-compressed transpose.\footnote{Formal
     declarations: \leanid{Matrix.submatrix_four_det_eq_zero_of_rank_le_three_rect},
     \leanid{Matrix.compressed_transpose_rect},
     \leanid{Matrix.rank_le_three_compressed_rect}, and
     \leanid{Matrix.allSingular_rank_le_three_compressed_codim_two_or_transpose} in
     \doclink{TNLean/MPS/FundamentalTheorem/Refinement/RectRankThreeCompression}.}
-  \item \emph{General-dimension $(m,1)$-compressed normal form, step-two
-    expansion, and boundary $\dim\hat a(S)$ branches.} Every irreducible
-    $(m,1)$-compressed subspace $S\subseteq M_{m+2}(\mathbb C)$ ($m\ge 2$) is
-    conjugate to a standard block form with top-left block $0_{m\times m}$,
-    surjective bottom-left vector $v(S)=\mathbb C^m$, nonzero bottom-middle
-    functional $f$, and $\dim K\le\dim(SK+KS)$ for every subspace
+  \item \emph{General-dimension $(D-2,1)$-compressed normal form, step-two
+    expansion, and boundary $\dim\hat a(S)$ branches.} For every $D\ge 4$,
+    writing $m=D-2\ge 2$, every irreducible $(m,1)$-compressed subspace
+    $S\subseteq M_D(\mathbb C)$ is conjugate to a standard block form with
+    top-left block $0_{m\times m}$, surjective bottom-left vector
+    $v(S)=\mathbb C^m$, nonzero bottom-middle functional $f$, trivial common
+    right and left kernels, and $\dim K\le\dim(SK+KS)$ for every subspace
     $K\subseteq S$.\footnote{Formal declarations: \leanid{Matrix.CodimTwoStd} and
     \leanid{Matrix.exists_conj_codimTwoStd_of_compressed} in
     \doclink{TNLean/MPS/FundamentalTheorem/Refinement/CodimTwoCompressedNormForm},
     and \leanid{Matrix.finrank_le_mul_add_mul_of_codimTwoStd} in
     \doclink{TNLean/MPS/FundamentalTheorem/Refinement/CodimTwoCompressedStepTwo}.}
-    For all $m\ge 3$ ($d=m+2\ge 5$), writing $\hat a=(a,f)\in\mathbb C^{m+1}$,
-    the extreme cases $\dim\hat a(S)\in\{m,m+1\}$ (yielding either an invertible
-    element of $S^2$ or $(m+1,1)$-compression) and $\dim\hat a(S)=1$ (yielding
-    step-three expansion and an invertible element of $S^3$) are both
-    word-expanding across every dimension $d\ge 5$.\footnote{Formal declarations:
+    For all $D\ge 5$ ($m=D-2\ge 3$), writing $\hat a=(a,f)\in\mathbb C^{m+1}$,
+    the extreme cases $\dim\hat a(S)\in\{m,m+1\}$ (unconditionally yielding an
+    invertible element of $S^2$) and $\dim\hat a(S)=1$ (yielding step-three
+    expansion and, whenever $\dim S\ge 5$, an invertible element of $S^3$) are
+    both word-expanding across every dimension $D\ge 5$.\footnote{Formal declarations:
     \leanid{Matrix.exists_isUnit_mem_sq_of_codimTwoStd_dim_ahat_ge} and
     \leanid{Matrix.hasWordExpansion_of_codimTwoStd_dim_ahat_ge} in
     \doclink{TNLean/MPS/FundamentalTheorem/Refinement/CodimTwoCompressedHighAhat},
@@ -1367,7 +1368,7 @@ and \doclink{TNLean/MPS/FundamentalTheorem/Refinement/QuinticRankThreeRootRank}.
     \leanid{Matrix.hasWordExpansion_of_codimTwoStd_dim_ahat_one} in
     \doclink{TNLean/MPS/FundamentalTheorem/Refinement/CodimTwoDimOneExpansion}.}
   \item \emph{Quintic $(3,1)$-compressed, $(4,2)$-compressed, and rank-$\le 3$
-    word expansion and root-rank bounds.} At $d=5$ ($m=3$), the remaining
+    word expansion and root-rank bounds.} At $D=5$ ($m=3$), the remaining
     codimension-two branch $\dim\hat a(S)=2$ (assuming $\dim S\ge 5$) satisfies
     step-three expansion and produces an invertible matrix in $S^3$ by reducing
     to a $3\times 3$ bottom-right block subspace and eliminating all four
@@ -1387,7 +1388,7 @@ and \doclink{TNLean/MPS/FundamentalTheorem/Refinement/QuinticRankThreeRootRank}.
     \leanid{Matrix.hasWordExpansion_of_compressed_four_two} in
     \doclink{TNLean/MPS/FundamentalTheorem/Refinement/QuinticCompressedExpansion}.}
     Combining this with square rank-$\le 3$ compression yields full word
-    expansion for every irreducible subspace of $M_d(\mathbb C)$ ($d\le 5$)
+    expansion for every irreducible subspace of $M_D(\mathbb C)$ ($D\le 5$)
     whose elements all have rank at most $3$, together with the corresponding
     irreducible, faithful-power (without assuming root irreducibility), and
     arbitrary-$D$ multi-block Choi-rank bounds and quintic MPS Theorem~4.1
@@ -1441,11 +1442,11 @@ spans consist of matrices of rank at most three or are $(3,1)$- or
 $(4,2)$-compressed, and all faithful channel roots in arbitrary bond dimension
 $D$ whose orthogonal block decomposition has every block of dimension at most
 four or of dimension five with operator-span rank at most three (together with
-arbitrary-dimension word expansion for all irreducible $(m-1,1)$-compressed
-blocks ($m\ge 3$), $(m-2,1)$-compressed blocks with $\dim\hat a\in\{1,m-2,m-1\}$
-($m\ge 5$), matrix-rank-$\le 2$ operator-span blocks, dimension-$\le 4$
+arbitrary-dimension word expansion for all irreducible $(D-1,1)$-compressed
+blocks ($D\ge 3$), $(D-2,1)$-compressed blocks with $\dim\hat a\in\{1,D-2,D-1\}$
+($D\ge 5$), matrix-rank-$\le 2$ operator-span blocks, dimension-$\le 4$
 blocks, and full left-right skew-symmetric blocks
-$S=P^{-1}\mathrm{Skew}_m(\mathbb C)Q^{-1}$ at $m\ge 3$); irreducible unital
+$S=P^{-1}\mathrm{Skew}_D(\mathbb C)Q^{-1}$ at $D\ge 3$); irreducible unital
 targets (including singular ones in arbitrary dimension) and any target with a
 supplied unital channel root; commuting projected Markovian semigroups
 $e^{t\mathcal L}\circ\mathcal P$ (including singular nonunital and reducible

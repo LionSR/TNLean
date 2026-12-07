@@ -29,8 +29,7 @@ subspaces with `m ≥ 3` (`d ≥ 5`) and `m ≤ dim â(S)`; see
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem mul_mem_mul)
-open LinearMap (ker range mem_ker)
-open scoped Matrix BigOperators Polynomial
+open scoped Matrix BigOperators
 
 namespace Matrix
 

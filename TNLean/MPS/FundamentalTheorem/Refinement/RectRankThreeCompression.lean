@@ -23,8 +23,9 @@ arXiv:1708.00029, Theorem 4.1, lines 715--818:
    kernel-free subspace `S ≤ M_d(ℂ)` whose elements all have rank at most `3` is either
    `(d - 2, 1)`-compressed or its transpose is `(d - 2, 1)`-compressed.
 
-**Scope restriction (rectangular and square rank-`≤ 3` compression for `m, n ≥ 5`):** Supplies the
-rank-`≤ 3` compression reduction feeding the `D = 5` rank-`≤ 3` Theorem 4.1 development; see
+**Scope restriction (`m, n ≥ 5` rank-`≤ 3` compression):** Applies to
+`rank_le_three_compressed_rect` and `allSingular_rank_le_three_compressed_codim_two_or_transpose`
+(minors and transpose duality hold for all `m, n`); see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
@@ -37,11 +38,11 @@ namespace Matrix
 
 /-! ## Section 1: `4 × 4` minors, polynomial cancellation, and transpose compression duality -/
 
-private abbrev CompRect {m n : ℕ} (S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)) (a b : ℕ) : Prop :=
+private def CompRect {m n : ℕ} (S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)) (a b : ℕ) : Prop :=
   ∃ (V : Submodule ℂ (Fin n → ℂ)) (W : Submodule ℂ (Fin m → ℂ)),
     finrank ℂ V = a ∧ finrank ℂ W = b ∧ ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W
 
-private abbrev diag3Mat (m n : ℕ) : Matrix (Fin m) (Fin n) ℂ :=
+private def diag3Mat (m n : ℕ) : Matrix (Fin m) (Fin n) ℂ :=
   Matrix.of fun i j => if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 3 then (1 : ℂ) else 0
 
 private def lrMap {m n : ℕ} (P : Matrix (Fin m) (Fin m) ℂ) (Q : Matrix (Fin n) (Fin n) ℂ) :
@@ -195,7 +196,7 @@ private theorem compressed_codim_two_of_blocks {m n : ℕ} (hm : 5 ≤ m) (hn : 
       [rw [hU12 M hM (Or.inl h1) h, zero_mul]; rw [hU12 M hM (Or.inr h2) h, zero_mul];
        rw [hY M hM h3 h, zero_mul]]
 
-/-! ## Section 2: `3 + (d - 3)` block-diagonal conjugation and basis helpers -/
+/-! ## Section 2: `3 + (d - 3)` block-diagonal conjugation and basis normalizations -/
 
 private def blockDiag3Id {d : ℕ} (hd : 3 ≤ d) (T : Matrix (Fin 3) (Fin 3) ℂ) :
     Matrix (Fin d) (Fin d) ℂ :=
