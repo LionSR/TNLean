@@ -40,8 +40,24 @@ bond-dimension-one permutation regime, while
 Theorem~\ref{thm:mpo_joint_bns_trace_obstruction} derives the sharp
 multiplicity-sum trace identities obstructing the unweighted
 conjugate-transpose antipode $S(X)=\sigma(X)^\dagger$ on non-invertible
-unequal-dimension module categories. This removes the simultaneous one-site
-spanning restriction recorded in~\cite{gap:glm23_mixed_weak_hopf_realization}
+unequal-dimension module categories, and
+Lemma~\ref{lem:mpo_joint_cross_trace_and_antipode_unique} adds both the
+unconditional cross-sector trace identity $M_{a,y,x}D^0_x D^1_x =
+    M_{\bar a,x,y}D^0_y D^1_y$ and uniqueness of the weak-Hopf antipode. To
+construct the weighted $C^*$-weak-Hopf antipode on non-invertible
+unequal-dimension module categories,
+Definition~\ref{def:mpo_joint_weighted_fusion_data} and
+Lemma~\ref{lem:mpo_joint_weighted_prebialgebra} introduce positive block
+weights on the same boundary pre-bialgebra,
+Definition~\ref{def:mpo_joint_weighted_frobenius_reciprocity} and
+Theorem~\ref{thm:mpo_joint_weighted_bns_weak_hopf} discharge all
+Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms from weighted unitary
+Frobenius reciprocity via Lemma~\ref{lem:mpo_joint_word_core_bns}, and
+Definition~\ref{def:mpo_joint_rep_s3_regular_data} with
+Theorem~\ref{thm:mpo_joint_rep_s3_regular_bns} instantiate all axioms on the
+regular module of $\mathrm{Rep}(S_3)$ while proving that no unweighted
+realization exists on the same fusion base. This removes the simultaneous
+one-site spanning restriction recorded in~\cite{gap:glm23_mixed_weak_hopf_realization}
 and delineates the multi-block weak-Hopf boundary recorded
 in~\cite{gap:glm23_block_injective_mixed_path}, following the finite-length
 spanning framework of~\cite[lines~317--345]{Cirac2016MPDO_arXiv}, the
@@ -1280,4 +1296,472 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     (\ref{eq:mpo_joint_trace_col_obstruction}). Part~(3) follows immediately
     by combining~(1) and~(2) with the forward implications of
     Theorem~\ref{thm:mpo_joint_bns_weak_hopf}(4).
+\end{proof}
+
+\begin{lemma}[Word-level pre-bialgebra core for Böhm--Nill--Szlachányi axioms]
+    \label{lem:mpo_joint_word_core_bns}
+    \leanok
+    \discussion{11245}
+    \lean{MPSTensor.MPOSymmetry.biorthogonal_coproduct_sectorProj,
+        MPSTensor.MPOSymmetry.isometricFusion_of_biorthogonal,
+        MPSTensor.MPOSymmetry.blockOp_unitaryGauge,
+        MPSTensor.MPOSymmetry.JointWordCore,
+        MPSTensor.MPOSymmetry.JointWordCore.integral,
+        MPSTensor.MPOSymmetry.JointWordCore.isBNSWeakHopfData}
+    \uses{def:mpo_mixed_bns_weak_hopf_predicates,def:mpo_joint_word_isometry,lem:mpo_dual_weak_hopf_axioms,lem:mpo_dual_antipode_duality}
+    Let $\{T_a\}_{a=0}^{r-1}$ be a length-$L$ ($L>0$) blocked complete zipper
+    fusion family over the joint physical alphabet $\mathcal H_{\mathrm{joint}}$
+    with unit label $e_0$, counit $\varepsilon_B(X)=\tr(J X_{e_0})$ satisfying
+    the word-counit identities, boundary star involution $\sigma$ obeying
+    $\sigma(T^{(u,v)})=T^{(v,u)}$, and self-adjoint orthogonal sector
+    projectors $P_0,P_1\in B$ with $P_0+P_1=1_B$, $P_b P_{b'}=\delta_{b,b'}P_b$,
+    and $(P_b)_{e_0}=E_{\mathrm{bond}(b),\mathrm{bond}(b)}$ such that
+    $T_{e_0}^{(u,v)}=\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}
+        E_{\mathrm{bond}(\mathrm{side}_L(u_0)),\mathrm{bond}(\mathrm{side}_R(u_{L-1}))}$.
+    \begin{enumerate}
+        \item Complete biorthogonal endpoint fusion implies
+              $\Delta_B(P_b)=P_b\otimes P_b$ for $b\in\{0,1\}$, isometric
+              endpoint fusion $V_{p,ab}^{c,\mu}=(W_{p,ab}^{c,\mu})^\dagger$
+              implies $V_{ab}=W_{ab}^\dagger$ on the mixed fusion maps, and
+              one-site unitary bond gauges $U_a^\dagger U_a=\Id$ intertwining
+              $T_a^{\dagger_{\mathrm{phys}}}=U_a T_{\bar a} U_a^\dagger$
+              propagate to length-$L$ words
+              $(T_a^{[L],(v,u)})^{\mathrm{conj}}=U_a T_{\bar a}^{[L],(u,v)} U_a^\dagger$.
+        \item Setting $\Omega(X)=\tr(X_{e_0})$ and $T=S^*$ with
+              $S(X)=\sigma(X)^\dagger$, if $\{T_a^{[L]}\}$ admits unitary
+              word gauges, satisfies $\Delta_B(P_b)=P_b\otimes P_b$ and
+              $\Delta_B(X^\dagger)=\Delta_B(X)^\dagger$, and obeys both joint
+              blocked-word sector row- and
+              column-isometry~(\ref{eq:mpo_joint_word_row_isometry})--(\ref{eq:mpo_joint_word_col_isometry}),
+              then $(H,T,\Omega)$ satisfies all Böhm--Nill--Szlachányi
+              $C^*$-weak-Hopf algebra axioms of
+              Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates}(3).
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_dual_weak_hopf_axioms,lem:mpo_dual_antipode_duality}
+    In~(1), direct blockwise expansion of $W_{ab}(P_b\otimes P_b)V_{ab}$
+    reduces to completeness $\sum_{c,\mu}W_{p,ab}^{c,\mu}V_{p,ab}^{c,\mu}=\Id$
+    on sector $p$, giving $\Delta_B(P_b)=P_b\otimes P_b$; isometric endpoint
+    fusion gives $V_{ab}=W_{ab}^\dagger$ entrywise; and induction on $L$
+    inserts $U_a^\dagger U_a=\Id$ between adjacent one-site factors to yield
+    $(T_a^{[L],(v,u)})^{\mathrm{conj}}=U_a T_{\bar a}^{[L],(u,v)} U_a^\dagger$.
+    In~(2), the unit-block matrix-unit formula gives the rank-one trace
+    factorization $\tr(JXE_{\alpha\beta})\tr(JE_{\alpha\beta}Z)=\tr(JXE_{\alpha\beta}Z)$
+    and $\varepsilon_B(P_0)=\varepsilon_B(P_1)=1$, yielding weak-unit
+    comultiplication, $\Delta_H(1_H)\neq 1_H\otimes 1_H$, $C^*$-positivity,
+    and all integral laws; $\Delta_B(P_b)=P_b\otimes P_b$ yields
+    $\Delta_B(1_B)=P_0\otimes P_0+P_1\otimes P_1$ and weak-counit
+    multiplicativity; unitary word gauges and
+    $\Delta_B(X^\dagger)=\Delta_B(X)^\dagger$ yield $T^2=\id_H$,
+    $T(f^*)=T(f)^*$, and $T(fg)=T(g)T(f)$; and
+    (\ref{eq:mpo_joint_word_row_isometry})--(\ref{eq:mpo_joint_word_col_isometry})
+    yield all three antipode axioms via Lemma~\ref{lem:mpo_dual_antipode_duality}.
+\end{proof}
+
+\begin{lemma}[Cross-sector trace constraint and uniqueness of the weak-Hopf antipode]
+    \label{lem:mpo_joint_cross_trace_and_antipode_unique}
+    \leanok
+    \discussion{11245}
+    \lean{MPSTensor.MPOSymmetry.JointMixedFusionData.mul_D₀_D₁_eq_of_dualGauge,
+        MPOTensor.PreBialgebraDual.antipode_unique}
+    \uses{def:mpo_joint_mixed_fusion_data,def:mpo_prebialgebra_dual,def:mpo_mixed_bns_weak_hopf_predicates}
+    \begin{enumerate}
+        \item For any unweighted multi-block joint fusion datum of
+              Definition~\ref{def:mpo_joint_mixed_fusion_data}, every label
+              $a\in\Fin{r}$ and all blocks $x,y\in\Fin{s}$ satisfy
+              \begin{align}
+                  M_{a,y,x}\,D^0_x D^1_x & =M_{\bar a,x,y}\,D^0_y D^1_y.
+                  \label{eq:mpo_joint_cross_trace_constraint}
+              \end{align}
+        \item Let $H=B^*$ be the dual pre-bialgebra of a finite-dimensional
+              pre-bialgebra $B$ with boundary star involution $\sigma$, and let
+              $S,S':H\to H$ be two $\C$-linear maps satisfying all three
+              weak-Hopf antipode
+              axioms~(\ref{eq:mpo_mb_bns_antipode_1})--(\ref{eq:mpo_mb_bns_antipode_3}).
+              Then $S=S'$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_joint_mixed_mpo}
+    For~(1), define the cross-sector trace functional
+    \begin{align}
+        \Phi(T,x,y)
+         & =\sum_{r,s,k,l}\tr\!\bigl(
+        T^{01(y,r,s),\,01(x,k,l)}\,
+        T^{10(y,s,r),\,10(x,l,k)}\bigr).
+        \label{eq:mpo_joint_cross_trace_def}
+    \end{align}
+    Gauge invariance of the trace under
+    $(T^{\mathrm{joint}}_a)^{\dagger_{\mathrm{phys}}}=G_a T^{\mathrm{joint}}_{\bar a}H_a$
+    with $H_a G_a=\Id$ gives
+    $\Phi((T^{\mathrm{joint}}_a)^{\dagger_{\mathrm{phys}}},x,y)
+        =\Phi(T^{\mathrm{joint}}_{\bar a},x,y)$, while swapping indices and
+    taking conjugates yields
+    $\Phi((T^{\mathrm{joint}}_a)^{\dagger_{\mathrm{phys}}},x,y)
+        =\overline{\Phi(T^{\mathrm{joint}}_a,y,x)}$. On the other hand,
+    evaluating (\ref{eq:mpo_joint_cross_trace_def}) via biorthogonality of the
+    action maps $V^A_{p,a;x,y,\nu}W^A_{p,a;x,y,\mu}=\delta_{\mu,\nu}\Id_{D^p_y}$
+    gives $\Phi(T^{\mathrm{joint}}_a,x,y)=M_{a,x,y}D^0_y D^1_y$, and equating
+    the two sides yields (\ref{eq:mpo_joint_cross_trace_constraint}).
+
+    For~(2), denote the convolution product on $\mathrm{End}_{\C}(H)$ by
+    $F\star G = m_H\circ(F\otimes G)\circ\Delta_H$. Coassociativity of
+    $\Delta_H$ and associativity of $m_H$ make $\star$ associative, so the
+    three antipode axioms for $S$ and $S'$ yield
+    $S=S\star(\id_H\star S)=S\star(\id_H\star S')=(S\star\id_H)\star S'
+        =(S'\star\id_H)\star S'=S'$.
+\end{proof}
+
+\begin{definition}[Weighted multi-block joint operator and weighted dual-endpoint gauge]
+    \label{def:mpo_joint_weighted_fusion_data}
+    \leanok
+    \discussion{11245}
+    \lean{MPSTensor.MPOSymmetry.jointPhysWeight,
+        MPSTensor.MPOSymmetry.weightedJointMixedMPO,
+        MPSTensor.MPOSymmetry.WeightedDualBlockEndpointGaugeData,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weightedMPO,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.unweightedMPO,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.spanLength,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.blockedFusionFamily,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.counitWitness,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.boundaryStar,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation}
+    \uses{def:mpo_joint_mixed_fusion_data,lem:mpo_joint_mixed_mpo,lem:mpo_word_counit_prebialgebra,thm:mpo_word_span_weak_hopf_realization}
+    Let a base multi-block fusion datum of
+    Definition~\ref{def:mpo_joint_mixed_fusion_data} and positive block weights
+    $w:\Fin{s}\to(0,\infty)$ be given.
+    \begin{enumerate}
+        \item The \emph{physical weight} $w_p\in(0,\infty)$ on
+              $\mathcal H_{\mathrm{joint}}$ assigns $w_p=1$ to every basis
+              element in the $00$ and $11$ summands and $w_p=w_x$ to every
+              basis element of block $x\in\Fin{s}$ in the $01$ and $10$
+              summands. The \emph{weighted common operator} for label
+              $a\in\Fin{r}$ is the diagonal physical rescaling
+              \begin{align}
+                  (T_{w,a})^{p,q} & =\sqrt{\frac{w_q}{w_p}}\,(T^{\mathrm{joint}}_a)^{p,q}.
+                  \label{eq:mpo_joint_weighted_mpo_def}
+              \end{align}
+        \item A \emph{weighted dual-endpoint gauge} for label $a$ and dual
+              label $\bar a$ consists of invertible endpoint bond matrices
+              $G_{p,a},H_{p,a}$ ($G_{p,a}H_{p,a}=\Id$, $H_{p,a}G_{p,a}=\Id$), a
+              nonzero coupling scalar $c_a\in\C^\times$ intertwining
+              $O_{p,a}^{\dagger_{\mathrm{phys}}}=G_{p,a}O_{p,\bar a}H_{p,a}$,
+              and cross-sector equations weighted by $w_x/w_y$:
+              \begin{align}
+                  \sum_\mu \overline{(W^A_{0,a;y,x,\mu})_{(\alpha,r),k}\,
+                      (V^A_{1,a;y,x,\mu})_{s,(\beta,l)}}
+                   & =c_a^{-1}\frac{w_x}{w_y}\sum_{\alpha',\beta',\nu}
+                  (G_{0,a})_{\alpha,\alpha'}(H_{1,a})_{\beta',\beta}\,
+                  (W^A_{0,\bar a;x,y,\nu})_{(\alpha',k),r}
+                  (V^A_{1,\bar a;x,y,\nu})_{l,(\beta',s)},
+                  \label{eq:mpo_joint_weighted_gauge_01}               \\
+                  \sum_\mu \overline{(W^A_{1,a;y,x,\mu})_{(\beta,s),l}\,
+                      (V^A_{0,a;y,x,\mu})_{r,(\alpha,k)}}
+                   & =c_a\frac{w_x}{w_y}\sum_{\alpha',\beta',\nu}
+                  (G_{1,a})_{\beta,\beta'}(H_{0,a})_{\alpha',\alpha}\,
+                  (W^A_{1,\bar a;x,y,\nu})_{(\beta',l),s}
+                  (V^A_{0,\bar a;x,y,\nu})_{k,(\alpha',r)}.
+                  \label{eq:mpo_joint_weighted_gauge_10}
+              \end{align}
+        \item A \emph{weighted multi-block joint fusion datum} augments the
+              base multi-block fusion datum with positive weights $w$ and
+              weighted dual-endpoint gauges for every $a\in\Fin{r}$. Its
+              chosen spanning length $L_*>0$, blocked zipper fusion family
+              $\mathcal F_w$, unit-block all-ones counit witness $Y_w$,
+              weighted boundary star involution $\sigma_w$, and unblocked
+              weak-Hopf representation $W_w$ are defined on $\{T_{w,a}\}$ in
+              the same manner as in
+              Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization}.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Preservation of the boundary pre-bialgebra and weighted antipode action]
+    \label{lem:mpo_joint_weighted_prebialgebra}
+    \leanok
+    \discussion{11245}
+    \lean{MPSTensor.MPOSymmetry.jointPhysWeight_pos,
+        MPSTensor.MPOSymmetry.weightedJointMixedMPO_one,
+        MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_weightedJointMixedMPO_fusion,
+        MPSTensor.MPOSymmetry.isNormal_weightedJointMixedMPO,
+        MPSTensor.MPOSymmetry.blocksNotGaugePhaseEquiv_weightedJointMixedMPO,
+        MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_weightedJointMixedMPO,
+        MPSTensor.MPOSymmetry.physicalAdjointTensor_weightedJointMixedMPO_of_gauge,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weightedMPO_fusion,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_positive_wordTupleSpanTop,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.spanLength_pos,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.wordTupleSpanTop,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weightedMPO_mul_mixedSectorProj,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.mixedSectorProj_mul_weightedMPO,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weightedMPO_unit_blockOp,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.counitWitness_word_left,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.counitWitness_word_right,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.counitWitness_singleLetter,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.unitBlock_wordRowOrthonormal,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.boundaryStar_unweightedLetter,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.boundaryAntipode_unweightedLetter}
+    \uses{def:mpo_joint_weighted_fusion_data,lem:mpo_joint_mixed_mpo,lem:mpo_joint_one_site_sector_isometry,thm:mpo_joint_unital_weak_hopf_realization}
+    For any weighted multi-block joint fusion datum of
+    Definition~\ref{def:mpo_joint_weighted_fusion_data}:
+    \begin{enumerate}
+        \item Every physical weight satisfies $w_p>0$, and at $w\equiv 1$ we
+              have $T_{1,a}=T^{\mathrm{joint}}_a$.
+        \item The rescaled family $\{T_{w,a}\}$ satisfies exact biorthogonal
+              fusion with the unchanged fusion maps $(V_{ab},W_{ab})$, is
+              blockwise normal and pairwise gauge-phase distinct, and admits a
+              positive finite simultaneous word-spanning length $L_*>0$.
+        \item Each weighted dual-endpoint gauge induces the one-site bond
+              intertwiner
+              $T_{w,a}^{\dagger_{\mathrm{phys}}}=G_a T_{w,\bar a} H_a$ for
+              $G_a=\mathrm{diag}(G_{0,a},c_a G_{1,a})$ and
+              $H_a=\mathrm{diag}(H_{0,a},c_a^{-1}H_{1,a})$.
+        \item The family $\{T_{w,a}\}$ satisfies the one-site sector projector
+              relations~(\ref{eq:mpo_joint_mul_sector_proj})--(\ref{eq:mpo_joint_sector_proj_mul}),
+              the unit-block word formula
+              $(T_{w,e_0})^{[L],(u,v)}=\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}
+                  E_{\mathrm{bond}(\mathrm{side}_L(u_0)),\mathrm{bond}(\mathrm{side}_R(u_{L-1}))}$,
+              both generalized word-counit contractions, single-letter counit
+              evaluation $\varepsilon_B(T_{w}^{(p,q)})=\delta_{p,q}$, and
+              unit-block word row-orthonormality.
+        \item On the unchanged boundary pre-bialgebra letters
+              $(T^{\mathrm{joint}})^{(p,q)}$, the weighted boundary star
+              involution $\sigma_w$ and boundary antipode
+              $S_w(X)=\sigma_w(X)^\dagger$ act as
+              \begin{align}
+                  \sigma_w\bigl((T^{\mathrm{joint}})^{(p,q)}\bigr)
+                   & =\frac{w_p}{w_q}\,(T^{\mathrm{joint}})^{(q,p)},
+                  \label{eq:mpo_joint_weighted_star_letter}                              \\
+                  S_w\bigl((T^{\mathrm{joint}})^{(p,q)}\bigr)
+                   & =\frac{w_p}{w_q}\,\bigl((T^{\mathrm{joint}})^{(q,p)}\bigr)^\dagger.
+                  \label{eq:mpo_joint_weighted_antipode_letter}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_joint_weighted_fusion_data,lem:mpo_joint_mixed_mpo,thm:mpo_joint_unital_weak_hopf_realization}
+    Positivity $w_p>0$ and $T_{1,a}=T^{\mathrm{joint}}_a$ are immediate from
+    (\ref{eq:mpo_joint_weighted_mpo_def}). In the operator product,
+    $\sqrt{w_k/w_p}\sqrt{w_q/w_k}=\sqrt{w_q/w_p}$ cancels the intermediate
+    weight identically, so
+    $(T_{w,a}T_{w,b})^{p,q}=\sqrt{w_q/w_p}(T^{\mathrm{joint}}_a T^{\mathrm{joint}}_b)^{p,q}$
+    inherits the exact same biorthogonal fusion decomposition; similarly,
+    every length-$L$ word is rescaled by the nonzero product
+    $\prod_{t=0}^{L-1}\sqrt{w_{v_t}/w_{u_t}}$, preserving normality,
+    gauge-phase separation, and finite-length spanning. In~(3), multiplying
+    (\ref{eq:mpo_joint_weighted_gauge_01})--(\ref{eq:mpo_joint_weighted_gauge_10})
+    by $\sqrt{w_y/w_x}$ produces
+    $\sqrt{w_y/w_x}\,(w_x/w_y)=\sqrt{w_x/w_y}$, matching the physical adjoint
+    of (\ref{eq:mpo_joint_weighted_mpo_def}). Part~(4) follows because
+    diagonal rescaling preserves sector support and evaluates to
+    $\sqrt{w_x/w_x}=1$ on diagonal unit-block letters. For~(5), conjugate
+    linearity of $\sigma_w$ and $\sigma_w(T_w^{(p,q)})=T_w^{(q,p)}$ give
+    $\sigma_w((T^{\mathrm{joint}})^{(p,q)})
+        =\sqrt{w_p/w_q}\,\sigma_w(T_w^{(p,q)})
+        =\sqrt{w_p/w_q}\sqrt{w_p/w_q}\,(T^{\mathrm{joint}})^{(q,p)}
+        =(w_p/w_q)(T^{\mathrm{joint}})^{(q,p)}$, and taking conjugate
+    transposes yields (\ref{eq:mpo_joint_weighted_antipode_letter}).
+\end{proof}
+
+\begin{definition}[Weighted unitary Frobenius reciprocity data]
+    \label{def:mpo_joint_weighted_frobenius_reciprocity}
+    \leanok
+    \discussion{11245}
+    \lean{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity}
+    \uses{def:mpo_joint_mixed_fusion_data,def:mpo_joint_weighted_fusion_data}
+    Let a base multi-block fusion datum of
+    Definition~\ref{def:mpo_joint_mixed_fusion_data} and weights
+    $w:\Fin{s}\to\R$ be given. A \emph{weighted unitary Frobenius reciprocity
+        structure} consists of:
+    \begin{enumerate}
+        \item positivity $w_x>0$ for all $x\in\Fin{s}$;
+        \item one-site row- and column-unitary endpoint operators $O_{p,a}$
+              ($p\in\{0,1\}$);
+        \item complete isometric endpoint fusion and action decompositions
+              $V^F_{p,ab}=(W^F_{p,ab})^\dagger$,
+              $\sum_{c,\mu}W^F_{p,ab}^{c,\mu}V^F_{p,ab}^{c,\mu}=\Id$,
+              $V^A_{p,a}=(W^A_{p,a})^\dagger$, and
+              $\sum_{y,\mu}W^A_{p,a;x,y,\mu}V^A_{p,a;x,y,\mu}=\Id$;
+        \item unitary endpoint bond gauges $U_{p,a}$
+              ($U_{p,a}U_{p,a}^\dagger=\Id$, $U_{p,a}^\dagger U_{p,a}=\Id$)
+              intertwining
+              $O_{p,a}^{\dagger_{\mathrm{phys}}}=U_{p,a}O_{p,\bar a}U_{p,a}^\dagger$;
+        \item unitary multiplicity intertwiners
+              $M_{0,a,y,x},M_{1,a,y,x}\in M_{M_{a,y,x}\times M_{\bar a,x,y}}(\C)$
+              and unit-modulus scalars $c_a\in\C$ ($|c_a|^2=1$) obeying
+              $M_{1,a,y,x}=c_a M_{0,a,y,x}$ and the weighted Frobenius
+              reciprocity equations
+              \begin{align}
+                  \overline{(W^A_{p,a;y,x,\mu})_{(\alpha,r),k}}
+                   & =\sqrt{\frac{w_x}{w_y}}\sum_{\nu=0}^{M_{\bar a,x,y}-1}
+                  (M_{p,a,y,x})_{\mu,\nu}\sum_{\alpha'=0}^{\chi_p(\bar a)-1}
+                  (U_{p,a})_{\alpha,\alpha'}\,
+                  (W^A_{p,\bar a;x,y,\nu})_{(\alpha',k),r}
+                  \label{eq:mpo_joint_weighted_frob}
+              \end{align}
+              for $p\in\{0,1\}$ and all $a,y,x,\mu,\alpha,r,k$.
+    \end{enumerate}
+    Contracting (\ref{eq:mpo_joint_weighted_frob}) across $p=0$ and $p=1$ via
+    $M_{0,a,y,x}^\dagger M_{0,a,y,x}=\Id$ and $M_{1,a,y,x}=c_a M_{0,a,y,x}$
+    defines the associated weighted multi-block joint fusion datum of
+    Definition~\ref{def:mpo_joint_weighted_fusion_data}.
+\end{definition}
+
+\begin{theorem}[Weighted Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms from weighted Frobenius reciprocity]
+    \label{thm:mpo_joint_weighted_bns_weak_hopf}
+    \leanok
+    \discussion{11245}
+    \lean{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.sum_M_mul_weight_left,
+        MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.sum_M_mul_weight_right,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.oneSiteIsometry_of_weightedFrobeniusReciprocity,
+        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity}
+    \uses{def:mpo_joint_weighted_frobenius_reciprocity,def:mpo_mixed_bns_weak_hopf_predicates,lem:mpo_joint_one_site_sector_isometry,lem:mpo_joint_word_core_bns}
+    Let a weighted unitary Frobenius reciprocity structure of
+    Definition~\ref{def:mpo_joint_weighted_frobenius_reciprocity} be given on a
+    base multi-block fusion datum with positive weights $w:\Fin{s}\to(0,\infty)$,
+    and let $W_w$ be its associated weighted multi-block weak-Hopf realization.
+    \begin{enumerate}
+        \item For every label $a\in\Fin{r}$ and all blocks $x,y\in\Fin{s}$, the
+              action multiplicities satisfy the weighted Perron--Frobenius
+              eigenvalue equations
+              \begin{align}
+                  \sum_{x=0}^{s-1}M_{a,x,y}\,w_x & =\chi_0(a)\,w_y,
+                  \label{eq:mpo_joint_weighted_pf_left}             \\
+                  \sum_{y=0}^{s-1}M_{a,x,y}\,w_y & =\chi_1(a)\,w_x.
+                  \label{eq:mpo_joint_weighted_pf_right}
+              \end{align}
+        \item The weighted common operator family $\{T_{w,a}\}$ satisfies both
+              one-site sector
+              row-isometry~(\ref{eq:mpo_joint_one_site_row_iso}) and one-site
+              sector column-isometry~(\ref{eq:mpo_joint_one_site_col_iso}).
+        \item The dual boundary algebra $(H_w,T_w,\Omega_w)$ of $W_w$ satisfies
+              all Böhm--Nill--Szlachányi $C^*$-weak-Hopf algebra axioms of
+              Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates}(3)~\cite{gap:glm23_block_injective_mixed_path,gap:glm23_mixed_weak_hopf_realization}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_joint_weighted_frobenius_reciprocity,lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_one_site_sector_isometry,lem:mpo_joint_word_core_bns}
+    Taking squared norms of (\ref{eq:mpo_joint_weighted_frob}) and using
+    unitarity of $M_{p,a,y,x}$ and $U_{p,a}$ gives
+    \begin{align}
+        \sum_{\mu,\alpha,r,k}\bigl|(W^A_{p,a;y,x,\mu})_{(\alpha,r),k}\bigr|^2
+         & =\frac{w_x}{w_y}\sum_{\nu,\alpha',k,r}
+        \bigl|(W^A_{p,\bar a;x,y,\nu})_{(\alpha',k),r}\bigr|^2,
+        \label{eq:mpo_joint_weighted_norm_sq}
+    \end{align}
+    while isometry $(W^A)^\dagger W^A=\Id$ evaluates the left-hand side to
+    $M_{a,y,x}D^p_x$ and completeness $\sum_{y,\mu}W^A(W^A)^\dagger=\Id$
+    evaluates $\sum_x M_{\bar a,y,x}D^p_x=\chi_p(\bar a)D^p_y$. Dividing by
+    $D^p_x D^p_y>0$ and summing over $x$ (respectively $y$) yields
+    (\ref{eq:mpo_joint_weighted_pf_left})--(\ref{eq:mpo_joint_weighted_pf_right}).
+
+    For~(2), on the $00$ and $11$ sectors one-site row- and column-isometry
+    reduce directly to one-site unitarity of $O_{0,a}$ and $O_{1,a}$. On the
+    $01$ sector, substituting (\ref{eq:mpo_joint_weighted_frob}) for $p=0$ and
+    using $V^A_{1,a}=(W^A_{1,a})^\dagger$, unitarity of $M_{0,a,y,x}$, and
+    completeness of $W^A_{1,a}$ collapses the row sum to
+    \begin{align}
+        \sum_{x,k,l}\frac{w_x}{w_y}\,(T^{\mathrm{joint}}_a)^{01(y,r,s),01(x,k,l)}
+        \bigl((T^{\mathrm{joint}}_a)^{01(y',r',s'),01(x,k,l)}\bigr)^\dagger
+         & =\delta_{(y,r,s),(y',r',s')}\,(P_0)_a,
+    \end{align}
+    because the factor $w_x/w_y$ from (\ref{eq:mpo_joint_weighted_mpo_def})
+    cancels the factor $w_y/w_x$ from applying (\ref{eq:mpo_joint_weighted_frob})
+    twice; the $10$ sector is symmetric, and column-isometry follows from
+    row-isometry via the unitary bond gauge
+    $U_a=\mathrm{diag}(U_{0,a},c_a U_{1,a})$ and the sector-swap involution
+    $01(x,k,l)\leftrightarrow 10(x,l,k)$. Part~(3) lifts~(2) to length $L_*$
+    by Lemma~\ref{lem:mpo_joint_one_site_sector_isometry} and applies
+    Lemma~\ref{lem:mpo_joint_word_core_bns} together with
+    Lemma~\ref{lem:mpo_joint_weighted_prebialgebra}.
+\end{proof}
+
+\begin{definition}[Regular-module fusion and Clebsch--Gordan data for $\mathrm{Rep}(S_3)$]
+    \label{def:mpo_joint_rep_s3_regular_data}
+    \leanok
+    \discussion{11245}
+    \lean{MPSTensor.MPOSymmetry.repS3Dim,
+        MPSTensor.MPOSymmetry.repS3Weight,
+        MPSTensor.MPOSymmetry.repS3Irrep,
+        MPSTensor.MPOSymmetry.repS3MPO,
+        MPSTensor.MPOSymmetry.repS3Mult,
+        MPSTensor.MPOSymmetry.repS3CG,
+        MPSTensor.MPOSymmetry.repS3RegularFusionBase,
+        MPSTensor.MPOSymmetry.repS3RegularFrobeniusReciprocity,
+        MPSTensor.MPOSymmetry.repS3RegularWeightedData}
+    \uses{def:mpo_joint_mixed_fusion_data,def:mpo_joint_weighted_frobenius_reciprocity}
+    Let $r=s=3$, $d_0=d_1=6$, bond dimensions $d=(1,2,1)$ for the three simple
+    objects $(1,\sigma,\varepsilon)$ of $\mathrm{Rep}(S_3)$, and positive
+    Frobenius--Perron block weights $w=(1,2,1)$. Let $\omega=-\tfrac12+i\tfrac{\sqrt3}{2}$
+    and define the monomial unitary irreducible representations
+    $\rho_a:\Fin{6}\to M_{d_a}(\C)$ of $S_3=\{e,r,r^2,s,rs,r^2 s\}$ by
+    $\rho_0(g)=1$, $\rho_2(g)=1$ for $g<3$ and $-1$ for $g\ge 3$, and
+    \begin{align}
+        \rho_1(0) & =\begin{pmatrix}1 & 0 \\ 0 & 1\end{pmatrix},             &
+        \rho_1(1) & =\begin{pmatrix}\omega & 0 \\ 0 & \omega^2\end{pmatrix}, &
+        \rho_1(2) & =\begin{pmatrix}\omega^2 & 0 \\ 0 & \omega\end{pmatrix},   \\
+        \rho_1(3) & =\begin{pmatrix}0 & 1 \\ 1 & 0\end{pmatrix},             &
+        \rho_1(4) & =\begin{pmatrix}0 & \omega \\ \omega^2 & 0\end{pmatrix}, &
+        \rho_1(5) & =\begin{pmatrix}0 & \omega^2 \\ \omega & 0\end{pmatrix}.
+    \end{align}
+    Set $O_a^{i,j}=\delta_{i,j}\rho_a(i)$, fusion and action multiplicities
+    $N_{a,b}^c=M_{a,b,c}\in\{0,1\}$ from $\sigma\otimes\sigma\simeq 1\oplus\sigma\oplus\varepsilon$,
+    and real Clebsch--Gordan isometries $W_{a,b}^c$ with $W_{1,2}^1=\mathrm{diag}(-1,1)$,
+    $W_{2,1}^1=\mathrm{diag}(1,-1)$,
+    $W_{1,1}^0=(0,\tfrac{1}{\sqrt2},\tfrac{1}{\sqrt2},0)^T$,
+    $W_{1,1}^2=(0,\tfrac{1}{\sqrt2},-\tfrac{1}{\sqrt2},0)^T$, and
+    $W_{1,1}^1=\bigl(\begin{smallmatrix}0 & 1 \\ 0 & 0 \\ 0 & 0 \\ 1 & 0\end{smallmatrix}\bigr)$,
+    with $V_{a,b}^c=(W_{a,b}^c)^\dagger$, identical left and right endpoints,
+    self-dual involution $\bar a=a$, unit $e_0=0$, bond gauges
+    $U_0=U_2=I_1$, $U_1=\sigma_x$, and unit reciprocity intertwiners
+    $M_{0,a,y,x}=M_{1,a,y,x}=1$ ($c_a=1$). These assemble the base fusion
+    datum, weighted unitary Frobenius reciprocity structure, and weighted
+    multi-block realization on the regular module of $\mathrm{Rep}(S_3)$.
+\end{definition}
+
+\begin{theorem}[Weighted $C^*$-weak-Hopf realization and unweighted obstruction on $\mathrm{Rep}(S_3)$]
+    \label{thm:mpo_joint_rep_s3_regular_bns}
+    \leanok
+    \discussion{11245}
+    \lean{MPSTensor.MPOSymmetry.repS3Regular_isBNSWeakHopfData,
+        MPSTensor.MPOSymmetry.not_exists_jointMixedFusionData_repS3Regular}
+    \uses{def:mpo_joint_rep_s3_regular_data,def:mpo_mixed_bns_weak_hopf_predicates,def:mpo_joint_mixed_fusion_data}
+    On the regular module of $\mathrm{Rep}(S_3)$ with base fusion datum and
+    Frobenius--Perron weights $w=(1,2,1)$ from
+    Definition~\ref{def:mpo_joint_rep_s3_regular_data}:
+    \begin{enumerate}
+        \item The weighted realization satisfies all Böhm--Nill--Szlachányi
+              $C^*$-weak-Hopf algebra axioms of
+              Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates}(3)~\cite{gap:glm23_block_injective_mixed_path,gap:glm23_mixed_weak_hopf_realization}.
+        \item No unweighted multi-block joint fusion datum of
+              Definition~\ref{def:mpo_joint_mixed_fusion_data} extends the same
+              base fusion datum, regardless of the choice of dual involution or
+              endpoint gauge data.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_joint_weighted_bns_weak_hopf,lem:mpo_joint_cross_trace_and_antipode_unique}
+    Schur orthogonality
+    $\sum_{g=0}^5 \tfrac{d_x}{6}\overline{\rho_x(g)_{i,j}}\,\rho_y(g)_{k,l}
+        =\delta_{x,y}\delta_{i,k}\delta_{j,l}$
+    establishes simultaneous one-site spanning of $\{\rho_x\}$ and one-site
+    injectivity (hence normality) of each $O_a$; evaluating $O_0$ and $O_2$ at
+    $(0,0)$ and $(3,3)$ separates the two $1$-dimensional blocks up to gauge
+    and phase; direct verification confirms unitary intertwining
+    $(\rho_a(g)\otimes\rho_b(g))W_{a,b}^c=W_{a,b}^c\rho_c(g)$, completeness
+    $\sum_c W_{a,b}^c(W_{a,b}^c)^\dagger=\Id$, and weighted Frobenius
+    reciprocity~(\ref{eq:mpo_joint_weighted_frob}) with all signs $+1$.
+    Part~(1) then follows directly from
+    Theorem~\ref{thm:mpo_joint_weighted_bns_weak_hopf}(3). For~(2), applying
+    (\ref{eq:mpo_joint_cross_trace_constraint}) of
+    Lemma~\ref{lem:mpo_joint_cross_trace_and_antipode_unique}(1) at
+    $(a,x,y)=(1,0,1)$ with $M_{1,1,0}=1$, $d_0=1$, and $d_1=2$ yields
+    $1\cdot 1\cdot 1 = M_{\bar 1,0,1}\cdot 2\cdot 2$, which has no integer
+    solution.
 \end{proof}

@@ -1087,8 +1087,15 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   (`JointMixedWeakHopfInvertible.lean`), and exact antipode-vs-word-isometry
   characterization plus trace obstructions refuting the unweighted antipode
   `S(X) = (σ X)†` when `∑_x M_{a,x,y} ≠ χ₀(a)` or `∑_y M_{a,x,y} ≠ χ₁(a)`
-  (`JointMixedWeakHopfObstruction.lean`). Non-scalar endpoint physical Gram
-  matrices remain genuinely obstructed for the literal mixed MPO.
+  (`JointMixedWeakHopfObstruction.lean`), and constructs the weighted BNS
+  `C*`-weak-Hopf antipode `S_w(T^{(p,q)}) = (w(p)/w(q)) (T^{(q,p)})†` via
+  diagonal physical-letter rescaling (`JointMixedWeakHopfWeighted.lean`),
+  deriving all 15 BNS axioms automatically from weighted unitary Frobenius
+  reciprocity (`JointMixedWeakHopfWeightedAxioms.lean`) and realizing the
+  complete BNS `C*`-weak-Hopf algebra on the concrete `Rep(S₃)` regular module
+  while proving impossibility of unweighted `JointMixedFusionData` on the same
+  representation (`JointMixedWeakHopfRepS3.lean`). Non-scalar endpoint physical
+  Gram matrices remain genuinely obstructed for the literal mixed MPO.
 
 - `glm23_reps3_z3_table.tex` records that the printed action of `ψ` in the
   `ℤ₃` phase of `Rep(S₃)` fails the representation identity, and that the

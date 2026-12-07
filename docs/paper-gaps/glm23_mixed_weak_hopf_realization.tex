@@ -608,7 +608,86 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                                   \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_mul_D₁_eq_of_isJointWordColIsometry},
                                   \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordColIsometry},
                                   \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim},
-                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim}).}
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim},
+                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.mul_D₀_D₁_eq_of_dualGauge},
+                                  and
+                                  \leanid{MPOTensor.PreBialgebraDual.antipode_unique}).}
+                        \item \emph{Weighted B\"ohm--Nill--Szlach\'anyi
+                                  $C^*$-weak-Hopf antipode and $\mathrm{Rep}(S_3)$
+                                  regular-module realization:} Even without
+                              assuming one-site isometry, gauge invariance of
+                              the cross-sector trace forces the unconditional
+                              obstruction
+                              $M_{a,y,x}D^0_x D^1_x=M_{\bar a,x,y}D^0_y D^1_y$
+                              on any unweighted multi-block realization, and
+                              the weak-Hopf antipode on a given weak bialgebra
+                              is unique (B\"ohm--Nill--Szlach\'anyi
+                              Proposition~2.10). Introducing positive block
+                              weights $w:\{0,\dots,s-1\}\to(0,\infty)$ (with
+                              physical weight $w_p=1$ on $00$/$11$ letters and
+                              $w_p=w_x$ on $01$/$10$ letters of block $x$) and
+                              diagonally rescaling the common operator by
+                              $T_{w,a}^{(p,q)}=\sqrt{w_q/w_p}\,T_a^{(p,q)}$
+                              cancels $\sqrt{w_k}\sqrt{w_k}^{-1}=1$ in fusion
+                              and therefore preserves the exact same boundary
+                              pre-bialgebra $(B,m_B,1_B,\Delta_B,\varepsilon_B)$,
+                              exact fusion biorthogonality, normality, block
+                              separation, and finite-length spanning. On that
+                              unchanged pre-bialgebra, weighted dual-endpoint
+                              gauges induce the weighted boundary involution
+                              $\sigma_w(T^{(p,q)})=(w_p/w_q)\,T^{(q,p)}$ and
+                              antipode
+                              $S_w(T^{(p,q)})=(w_p/w_q)\,(T^{(q,p)})^\dagger$.
+                              Under weighted unitary Frobenius reciprocity
+                              $\overline{W_p(a,y,x,\mu)_{(\alpha,r),k}}
+                              =\sqrt{w_x/w_y}\sum_\nu (M_{p,a,y,x})_{\mu,\nu}
+                              \sum_{\alpha'}(U_{p,a})_{\alpha,\alpha'}
+                              W_p(\bar a,x,y,\nu)_{(\alpha',k),r}$ with unitary
+                              endpoint operators, complete isometric endpoint
+                              fusion and action decompositions, and
+                              $M_{1,a,y,x}=c_a M_{0,a,y,x}$ ($|c_a|=1$), the
+                              weighted Perron--Frobenius identities
+                              $\sum_x M_{a,x,y}w_x=\chi_0(a)w_y$ and
+                              $\sum_y M_{a,x,y}w_y=\chi_1(a)w_x$ hold, one-site
+                              sector row- and column-isometry follow by exact
+                              weight cancellation, and all fifteen
+                              B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf
+                              axioms hold unconditionally. Instantiating this
+                              construction on the regular module of
+                              $\mathrm{Rep}(S_3)$ ($r=s=3$, $d=(1,2,1)$,
+                              $|S_3|=6$, $w=(1,2,1)$) discharges all fifteen
+                              axioms on a non-invertible unequal-dimension
+                              module category where no unweighted
+                              \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData}
+                              exists at all
+                              (since $1\cdot 1\cdot 1=4\,M_{\bar\sigma,0,1}$ is
+                              impossible).\footnote{Formalized across
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfAxioms}
+                                  (\leanid{MPSTensor.MPOSymmetry.JointWordCore},
+                                  \leanid{MPSTensor.MPOSymmetry.JointWordCore.isBNSWeakHopfData}),
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeighted}
+                                  (\leanid{MPSTensor.MPOSymmetry.jointPhysWeight},
+                                  \leanid{MPSTensor.MPOSymmetry.weightedJointMixedMPO},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedDualBlockEndpointGaugeData},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.boundaryStar},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.boundaryStar_unweightedLetter},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.boundaryAntipode_unweightedLetter},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation}),
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedAxioms}
+                                  (\leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.sum_M_mul_weight_left},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.sum_M_mul_weight_right},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.oneSiteIsometry_of_weightedFrobeniusReciprocity},
+                                  \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity}),
+                                  and
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRepS3}
+                                  (\leanid{MPSTensor.MPOSymmetry.repS3RegularFusionBase},
+                                  \leanid{MPSTensor.MPOSymmetry.repS3RegularFrobeniusReciprocity},
+                                  \leanid{MPSTensor.MPOSymmetry.repS3RegularWeightedData},
+                                  \leanid{MPSTensor.MPOSymmetry.repS3Regular_isBNSWeakHopfData},
+                                  \leanid{MPSTensor.MPOSymmetry.not_exists_jointMixedFusionData_repS3Regular}).}
                     \end{itemize}
           \end{enumerate}
 \end{enumerate}
@@ -649,26 +728,19 @@ beyond them:
           $m\ge 2$; see
           \href{https://sirui-lu.com/TNLean/paper-gaps/glm23_mixed_operator_one_site_injectivity.pdf}
           {One-Site Injectivity of the Mixed-Path Common Operator}.
-    \item \emph{Weighted antipode beyond the bond-dimension-one permutation
-              regime.} While both weak-unit comultiplication laws, strict
-          non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$, $C^*$-positivity
-          ($f^*f=0\implies f=0$), coalgebra anti-homomorphism, $T(1_H)=1_H$,
-          $(*\circ T)^2=\mathrm{id}_H$, and both integral convolution
-          identities hold unconditionally on both active and multi-block
-          joint-space realizations, and all fifteen B\"ohm--Nill--Szlach\'anyi
-          $C^*$-weak-Hopf axioms hold unconditionally for arbitrary $s\ge 1$
-          in the bond-dimension-one permutation regime
-          ($\chi_0=\chi_1=1$), the general multi-block realization with the
-          unweighted antipode $S(X)=\sigma(X)^\dagger$ requires complete
-          isometric endpoint fusion, unitary bond gauges, and one-site
-          ($L=1$) sector row- and column-isometry. Moreover, the trace
-          obstruction~(\ref{eq:mixed_wha_trace_obstruction}) proves that the
-          unweighted antipode $S(X)=\sigma(X)^\dagger$ cannot satisfy the
-          first and second weak-Hopf antipode axioms on non-invertible
-          unequal-dimension module categories (such as $\mathrm{Rep}(S_3)$ on
-          its regular module $s=3$); handling those categories requires a
-          nontrivially weighted antipode beyond the unweighted
-          conjugate-transpose construction.
+    \item \emph{Derivation of weighted Frobenius reciprocity from raw $L$-matrix
+              data alone.} With the weighted antipode
+          $S_w(T^{(p,q)})=(w_p/w_q)(T^{(q,p)})^\dagger$ and the concrete
+          $\mathrm{Rep}(S_3)$ regular-module realization formalized above,
+          the weighted B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms now
+          cover non-invertible unequal-dimension module categories beyond the
+          bond-dimension-one permutation regime whenever weighted unitary
+          Frobenius reciprocity data are supplied. What remains open in this
+          direction is deriving the positive block weights $w_x$ and weighted
+          Frobenius reciprocity matrices $M_{p,a,y,x}$ automatically from raw
+          fusion-category and action $L$-matrix data alone (without assuming
+          unitary endpoint operators, isometric fusion/action maps, and
+          explicit weighted reciprocity witnesses).
 \end{enumerate}
 This note does not assert a counterexample to the source's
 phase-classification theorem.
