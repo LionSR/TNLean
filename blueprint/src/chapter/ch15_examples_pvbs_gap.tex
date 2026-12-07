@@ -563,8 +563,9 @@ closing the one-species open-chain multi-particle gap of
 \cite[Section~II]{BachmannNachtergaele2012PVBS}; the general multi-species
 open-chain and periodic uniform spectral gaps and phase-diagram dichotomies are
 established in Subsections~\ref{sec:pvbs_multi_open_gap}
-and~\ref{sec:pvbs_multi_periodic_gap} below, while only the conjectured exact
-thermodynamic gap value for $n\ge2$ remains open
+and~\ref{sec:pvbs_multi_periodic_gap} below; Subsection~\ref{sec:pvbs_multi_open_edge_refutation}
+refutes the conjectured open-chain exact gap value for every $n\ge2$, leaving
+only the periodic-ring exact thermodynamic gap value open
 in~\cite{gap:bn12_pvbs_periodic_gap}.
 At $q=0$ the Hamiltonian is diagonal with exact gap~$1$; for $|q|>1$ the
 two-dimensional open ground spaces yield an explicit closed-form verification
@@ -841,10 +842,11 @@ rings $2\le N\le n$ and a bound-pair refutation of the linear-in-$\mathcal N$
 periodic lower bound on rings $N\ge3$. Subsections~\ref{sec:pvbs_multi_open_gap}
 and~\ref{sec:pvbs_multi_periodic_gap} then prove the full general $n$-species
 multi-particle open-chain and periodic uniform spectral gaps, exact periodic
-vacuum uniqueness for all $N>n$, and complete phase-diagram dichotomies; as
-recorded in~\cite{gap:bn12_pvbs_periodic_gap}, only the conjectured exact
-thermodynamic gap value $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ for $n\ge2$ remains
-open.
+vacuum uniqueness for all $N>n$, and complete phase-diagram dichotomies;
+Subsection~\ref{sec:pvbs_multi_open_edge_refutation} refutes the conjectured
+open-chain exact gap value $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ for every $n\ge2$,
+leaving only the periodic-ring exact thermodynamic gap value open
+in~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{definition}[Multi-species PVBS exchange phases, projector, and Hamiltonians]
     \label{def:pvbs_multi_model}
@@ -1880,10 +1882,12 @@ elimination on the ring, this establishes exact one-dimensional periodic vacuum
 uniqueness for every $N>n$ (matching the sharp $2\le N\le n$ obstruction of
 Theorem~\ref{thm:pvbs_multi_ring_small_degeneracy}), a single uniform positive
 periodic spectral gap across all ring lengths $N\ge2$ whenever
-$\forall i,\,|q_i|\ne1$, and the complete periodic phase-diagram dichotomy; as
-recorded in~\cite{gap:bn12_pvbs_periodic_gap}, only evaluating whether the true
-thermodynamic gap for $n\ge2$ equals the conjectured value
-$\min_i(|q_i|-1)^2/(1+|q_i|^2)$ remains open.
+$\forall i,\,|q_i|\ne1$, and the complete periodic phase-diagram dichotomy; while
+Subsection~\ref{sec:pvbs_multi_open_edge_refutation} refutes the conjectured
+exact gap value $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ on the open chain for every
+$n\ge2$, evaluating whether the periodic-ring thermodynamic gap for $n\ge2$
+equals that single-particle minimum remains open
+in~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{lemma}[Periodic ring decomposition and zero-parameter elimination]
     \label{lem:pvbs_multi_periodic_zero_param}
@@ -2183,4 +2187,339 @@ $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ remains open.
     $\min(1,\gamma')>0$. Finally, part~(3) combines part~(2) with the periodic
     critical gaplessness of
     Theorem~\ref{thm:pvbs_multi_dispersions_and_critical}.
+\end{proof}
+
+\subsection{Open-Chain Multi-Species Edge Bound States and Refutation of the Conjectured Gap}
+\label{sec:pvbs_multi_open_edge_refutation}
+
+Bachmann and Nachtergaele~\cite[Section~II, following equation~(8)]{BachmannNachtergaele2012PVBS}
+conjectured that the exact thermodynamic spectral gap of the $n$-species PVBS
+model equals the one-particle minimum $\min_i(1-|q_i|)^2/(1+|q_i|^2)$. As
+recorded in~\cite{gap:bn12_pvbs_periodic_gap}, this subsection refutes that
+conjecture on the open chain for every $n\ge2$, every admissible exchange phase
+matrix $\eta$, and every chain length $N\ge3$: duplicate-species edge bound
+states are automatically orthogonal to the entire open-chain ground space and
+lie strictly below the conjectured gap value, driving the true open-chain gap
+arbitrarily close to~$0$ as $n\to\infty$ even while the conjectured gap
+approaches~$1$.
+
+\begin{lemma}[Duplicate-species orthogonality and multi-species site-reversal duality]
+    \label{lem:pvbs_multi_open_dup_orth_and_reversal}
+    \lean{MPSTensor.pvbsMultiOpen_ker_apply_eq_zero_of_not_noDuplicateSpecies,
+        MPSTensor.mem_orthogonal_ker_pvbsMultiOpen_of_support_not_noDuplicateSpecies,
+        MPSTensor.not_isGapped_pvbsMultiOpen_of_rayleigh_lt,
+        MPSTensor.isPVBSExchangePhase_transpose,
+        MPSTensor.pvbsMultiSiteReverseEquiv,
+        MPSTensor.pvbsMultiSiteReverseEquiv_conj_hamiltonian,
+        MPSTensor.isGapped_pvbsMultiOpen_inv_iff}
+    \leanok
+    \uses{def:pvbs_multi_model,def:pvbs_multi_open_ground_states}
+    Let $n\in\mathbb N$, let $\eta$ be an admissible exchange phase matrix, and
+    let $\vec q\in\mathbb C^n$.
+    \begin{enumerate}
+        \item For every $N\in\mathbb N$, every vector
+              $v\in\ker H^{\mathrm{open}}_{\vec q,\eta,N}$ vanishes on every
+              configuration $\sigma$ containing a duplicate nonzero species.
+              Consequently, any vector supported exclusively on
+              duplicate-species configurations belongs to
+              $(\ker H^{\mathrm{open}}_{\vec q,\eta,N})^\perp$, and if such a
+              vector satisfies
+              $\operatorname{Re}\braket{v}{H^{\mathrm{open}}_{\vec q,\eta,N}v}<\gamma\|v\|^2$,
+              then $H^{\mathrm{open}}_{\vec q,\eta,N}$ is not gapped above~$0$
+              with gap~$\gamma$.
+        \item The transposed matrix $\eta^\top$ ($\eta^\top_{ij}=\eta_{ji}$) is
+              an admissible exchange phase matrix. Let $U_{\mathrm{rev}}$ be the
+              unitary site-reversal involution
+              $(U_{\mathrm{rev}}v)(\sigma)=v(\sigma\circ\mathrm{rev})$ on
+              $\ell^2(\{0,\ldots,n\}^N)$. Whenever $q_i\ne0$ for all $i$,
+              \begin{align}
+                  U_{\mathrm{rev}}H^{\mathrm{open}}_{\vec q,\eta,N}
+                  U_{\mathrm{rev}}^{-1}
+                   & =H^{\mathrm{open}}_{\vec q^{-1},\eta^\top,N}
+                  \label{eq:pvbs_multi_open_site_reversal}
+              \end{align}
+              for every $N\in\mathbb N$, so $H^{\mathrm{open}}_{\vec q,\eta,N}$
+              and $H^{\mathrm{open}}_{\vec q^{-1},\eta^\top,N}$ have identical
+              spectral gaps above~$0$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_multi_local_and_conservation}
+    Let $v\in\ker H^{\mathrm{open}}_{\vec q,\eta,N}$, so every nearest-neighbour
+    term $h_{k,k+1}$ annihilates~$v$, and let $\sigma$ satisfy
+    $\sigma(a)=\sigma(b)\ne0$ for some $a<b$. If some site $z\ge1$ has
+    $\tilde q_{\sigma(z)}=0$, then bond $(z-1,z)$ acts as the identity on
+    $\sigma$ and forces $v(\sigma)=0$. Otherwise every site in $\{a,\ldots,b\}$
+    has nonzero extended parameter; induction on $b-a-1$ transports the
+    rightmost duplicate left via the zero-step exchange relation
+    $\tilde q_{\sigma(k)}v(\sigma)
+        =\tilde\eta_{\sigma(k+1),\sigma(k)}\tilde q_{\sigma(k+1)}
+        v(\sigma\circ\tau_{k,k+1})$
+    until the two equal nonzero labels become adjacent, where the local term
+    acts as the identity and forces $v(\sigma)=0$. Orthogonality follows
+    termwise, and the quadratic-form characterization of positive-semidefinite
+    gaps gives the variational refutation criterion.
+
+    For part~(2), swapping the two sites in (\ref{eq:pvbs_multi_local_step})
+    and clearing $|\tilde q_a|^{-2}$ and $|\tilde q_b|^{-2}$ verifies
+    $\mathcal L_{\vec q,\eta}(b,a;x,y)
+        =\mathcal L_{\vec q^{-1},\eta^\top}(a,b;x,y)$
+    for all labels with $\tilde q_a,\tilde q_b\ne0$. Reindexing the open-chain
+    bond sum by $i\mapsto N-2-i$ yields
+    (\ref{eq:pvbs_multi_open_site_reversal}), and unitary intertwining preserves
+    all spectral gaps.
+\end{proof}
+
+\begin{definition}[Three-term multi-species edge triplet trial states]
+    \label{def:pvbs_multi_edge_triplet}
+    \lean{MPSTensor.pvbsEdgeTripletCfg,
+        MPSTensor.pvbsEdgeTripletPhase,
+        MPSTensor.pvbsMultiLeftEdgeTriplet,
+        MPSTensor.pvbsMultiRightEdgeTriplet}
+    \leanok
+    \uses{def:pvbs_multi_model,lem:pvbs_multi_open_dup_orth_and_reversal}
+    For $N\ge3$, species $a,b,c\in\{1,\ldots,n\}$, parameters
+    $\vec q\in\mathbb C^n$, and exchange phases $\eta$, let $\ket{a,b,c,0\cdots0}$
+    denote the basis vector placing $(a,b,c)$ at sites $(0,1,2)$ and vacuum~$0$
+    at all sites $x\ge3$, and define the unit-modulus exchange phase
+    \begin{align}
+        u_{a,b}
+         & =\eta_{ab}\,\frac{q_a/|q_a|}{q_b/|q_b|}.
+        \label{eq:pvbs_multi_edge_triplet_phase}
+    \end{align}
+    Define the left-edge triplet state on $N\ge3$ sites by
+    \begin{align}
+        \Psi^{\mathrm{L}}_{a,b}
+         & =2\ket{a,b,a,0\cdots0}
+        +u_{a,b}\ket{b,a,a,0\cdots0}
+        +\overline{u_{a,b}}\ket{a,a,b,0\cdots0},
+        \label{eq:pvbs_multi_edge_triplet_left}
+    \end{align}
+    and define the right-edge triplet state
+    $\Psi^{\mathrm{R}}_{a,b}
+        :=U_{\mathrm{rev}}\Psi^{\mathrm{L}}_{a,b}(\vec q^{-1},\eta^\top)$.
+\end{definition}
+
+\begin{theorem}[Edge-triplet Rayleigh bounds and open-chain gap conjecture refutation]
+    \label{thm:pvbs_multi_open_edge_triplet_refutation}
+    \lean{MPSTensor.pvbsMultiRightEdgeTriplet_eq,
+        MPSTensor.norm_sq_pvbsMultiLeftEdgeTriplet,
+        MPSTensor.norm_sq_pvbsMultiRightEdgeTriplet,
+        MPSTensor.pvbsMultiLeftEdgeTriplet_mem_orthogonal_ker,
+        MPSTensor.pvbsMultiRightEdgeTriplet_mem_orthogonal_ker,
+        MPSTensor.re_inner_pvbsMultiOpen_leftEdgeTriplet_three,
+        MPSTensor.re_inner_pvbsMultiOpen_leftEdgeTriplet_of_four_le,
+        MPSTensor.re_inner_pvbsMultiOpen_leftEdgeTriplet_le,
+        MPSTensor.re_inner_pvbsMultiOpen_leftEdgeTriplet_le_of_norm_eq,
+        MPSTensor.re_inner_pvbsMultiOpen_rightEdgeTriplet_of_four_le,
+        MPSTensor.re_inner_pvbsMultiOpen_rightEdgeTriplet_le,
+        MPSTensor.re_inner_pvbsMultiOpen_rightEdgeTriplet_le_of_norm_eq,
+        MPSTensor.not_isGapped_pvbsMultiOpen_of_leftEdgeTriplet_lt,
+        MPSTensor.not_isGapped_pvbsMultiOpen_of_rightEdgeTriplet_lt,
+        MPSTensor.not_isGapped_pvbsMultiOpen_of_norm_eq_left,
+        MPSTensor.not_isGapped_pvbsMultiOpen_of_norm_eq_right,
+        MPSTensor.not_isGapped_pvbsMultiOpen_conjectured_left,
+        MPSTensor.not_isGapped_pvbsMultiOpen_conjectured_right}
+    \leanok
+    \uses{def:pvbs_multi_edge_triplet}
+    Let $n\ge2$, let $\eta$ be an admissible exchange phase matrix, let
+    $\vec q\in\mathbb C^n$, and let $a\ne b$ satisfy $q_a,q_b\ne0$. Write
+    $r_a=|q_a|$ and $r_b=|q_b|$.
+    \begin{enumerate}
+        \item For every $N\ge3$, both $\Psi^{\mathrm{L}}_{a,b}$ and
+              $\Psi^{\mathrm{R}}_{a,b}$ have squared norm~$6$ and lie in
+              $(\ker H^{\mathrm{open}}_{\vec q,\eta,N})^\perp$, with
+              $\Psi^{\mathrm{R}}_{a,b}
+                  =2\ket{0\cdots0,a,b,a}
+                  +u_{a,b}\ket{0\cdots0,b,a,a}
+                  +\overline{u_{a,b}}\ket{0\cdots0,a,a,b}$.
+        \item At $N=3$,
+              $\operatorname{Re}\braket{\Psi^{\mathrm{L}}_{a,b}}
+                  {H^{\mathrm{open}}_{\vec q,\eta,3}\Psi^{\mathrm{L}}_{a,b}}
+                  =7-\frac{8r_ar_b}{r_a^2+r_b^2}$,
+              and for every $N\ge4$,
+              \begin{align}
+                  \frac{\operatorname{Re}\braket{\Psi^{\mathrm{L}}_{a,b}}
+                      {H^{\mathrm{open}}_{\vec q,\eta,N}\Psi^{\mathrm{L}}_{a,b}}}
+                  {\|\Psi^{\mathrm{L}}_{a,b}\|^2}
+                   & =\frac{7}{6}-\frac{4r_ar_b}{3(r_a^2+r_b^2)}
+                  +\frac{5}{6}\frac{r_a^2}{1+r_a^2}
+                  +\frac{1}{6}\frac{r_b^2}{1+r_b^2},
+                  \label{eq:pvbs_multi_edge_triplet_left_rayleigh} \\
+                  \frac{\operatorname{Re}\braket{\Psi^{\mathrm{R}}_{a,b}}
+                      {H^{\mathrm{open}}_{\vec q,\eta,N}\Psi^{\mathrm{R}}_{a,b}}}
+                  {\|\Psi^{\mathrm{R}}_{a,b}\|^2}
+                   & =\frac{7}{6}-\frac{4r_ar_b}{3(r_a^2+r_b^2)}
+                  +\frac{5}{6}\frac{1}{1+r_a^2}
+                  +\frac{1}{6}\frac{1}{1+r_b^2}.
+                  \label{eq:pvbs_multi_edge_triplet_right_rayleigh}
+              \end{align}
+              Both right-hand sides bound the corresponding Rayleigh quotients
+              from above for every $N\ge3$, and therefore refute any proposed
+              open-chain spectral gap $\gamma$ strictly exceeding either value.
+        \item Whenever $r_a=r_b=r>0$, for every $N\ge3$ the open-chain
+              Hamiltonian $H^{\mathrm{open}}_{\vec q,\eta,N}$ cannot have
+              spectral gap $\gamma$ for any $\gamma>\frac{1}{2}+\frac{r^2}{1+r^2}$
+              or $\gamma>\frac{1}{2}+\frac{1}{1+r^2}$. In particular, if
+              $|q_i|=r$ for all $i$ and either $0<r<\sqrt5-2$ or $r>\sqrt5+2$,
+              then for every $N\ge3$, $H^{\mathrm{open}}_{\vec q,\eta,N}$ fails
+              to have the conjectured spectral gap $(1-r)^2/(1+r^2)$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_multi_open_dup_orth_and_reversal,lem:pvbs_multi_local_and_conservation}
+    Because $a\ne b$ and $|u_{a,b}|=1$, the three basis terms in
+    (\ref{eq:pvbs_multi_edge_triplet_left}) are distinct and carry species~$a$
+    twice, giving $\|\Psi^{\mathrm{L}}_{a,b}\|^2=2^2+1+1=6$ and orthogonality to
+    $\ker H^{\mathrm{open}}_{\vec q,\eta,N}$ by
+    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}(1). Conjugation by
+    $U_{\mathrm{rev}}$ sends $u_{a,b}(\vec q^{-1},\eta^\top)=\overline{u_{a,b}}$
+    and yields the explicit expansion, squared norm, and orthogonality of
+    $\Psi^{\mathrm{R}}_{a,b}$.
+
+    By (\ref{eq:pvbs_multi_edge_triplet_phase}),
+    $\eta_{ba}\overline{q_a}q_b u_{a,b}=r_ar_b$ and
+    $\eta_{ab}\overline{q_b}q_a\overline{u_{a,b}}=r_ar_b$. Evaluating
+    (\ref{eq:pvbs_multi_local_step}) on bonds $(0,1)$ and $(1,2)$ yields
+    $\frac{4r_a^2+r_b^2-4r_ar_b}{r_a^2+r_b^2}+1$ and
+    $\frac{r_a^2+4r_b^2-4r_ar_b}{r_a^2+r_b^2}+1$, summing to
+    $7-8r_ar_b/(r_a^2+r_b^2)$. For $N\ge4$, bond $(2,3)$ swaps sites $2$ and~$3$
+    out of the support and contributes diagonal energy
+    $5r_a^2/(1+r_a^2)+r_b^2/(1+r_b^2)$, while all bonds $k\ge3$ act on
+    $\ket{0,0}$ and vanish, giving
+    (\ref{eq:pvbs_multi_edge_triplet_left_rayleigh}). Site reversal on
+    nonzero-parameter configurations equates the right-edge energy to the
+    left-edge energy at $(\vec q^{-1},\eta^\top)$, yielding
+    (\ref{eq:pvbs_multi_edge_triplet_right_rayleigh}). Setting $r_a=r_b=r$
+    simplifies the internal term to $\frac{1}{2}$, and
+    $\frac{1}{2}+\frac{r^2}{1+r^2}<\frac{(1-r)^2}{1+r^2}$ is equivalent to
+    $r^2+4r-1<0$, i.e., $0<r<\sqrt5-2$, while
+    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}(2) maps $r>\sqrt5+2$
+    to $0<r^{-1}<\sqrt5-2$.
+\end{proof}
+
+\begin{definition}[Discrete Neumann profile, unit gauge phase, and edge spin-wave state]
+    \label{def:pvbs_multi_edge_spin_wave}
+    \lean{MPSTensor.pvbsNeumannCos,
+        MPSTensor.pvbsMultiUnitWeight,
+        MPSTensor.pvbsMultiLeftEdgeSpinWave}
+    \leanok
+    \uses{def:pvbs_multi_model,def:pvbs_multi_open_ground_states}
+    For $n\ge2$, $j\in\mathbb Z$, $N\ge n+1$, parameters $\vec q\in\mathbb C^n$,
+    and exchange phases $\eta$, define the discrete Neumann cosine profile and
+    unit-modulus gauge weight by
+    \begin{align}
+        f_n(j)
+         & =\cos\!\left(\frac{\pi(j+\tfrac12)}{n+1}\right),
+        \label{eq:pvbs_multi_neumann_cos}                   \\
+        U_{\vec q,\eta}(\sigma)
+         & =w_{\hat q,\eta}(\sigma),
+         & \hat q_i
+         & =\frac{q_i}{|q_i|}.
+        \label{eq:pvbs_multi_unit_weight}
+    \end{align}
+    Let $\mathcal S_{n,N}$ be the set of configurations $\sigma$ vanishing on
+    all sites $s\ge n+1$ in which species~$1$ occurs at exactly two sites
+    $x(\sigma)<y(\sigma)\le n$ and every species $k\in\{2,\ldots,n\}$ occurs at
+    exactly one site. Define the $n$-species left-edge Neumann spin-wave state
+    \begin{align}
+        \Psi^{\mathrm{sw}}_{\vec q,\eta,N}
+         & =\sum_{\sigma\in\mathcal S_{n,N}}
+        \bigl(f_n(x(\sigma))-f_n(y(\sigma))\bigr)\,
+        U_{\vec q,\eta}(\sigma)\ket{\sigma}.
+        \label{eq:pvbs_multi_edge_spin_wave}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Exact Neumann spin-wave edge energy and asymptotic open-chain gap collapse]
+    \label{thm:pvbs_multi_open_spin_wave_collapse}
+    \lean{MPSTensor.pvbsMultiLeftEdgeSpinWave_ne_zero,
+        MPSTensor.pvbsMultiLeftEdgeSpinWave_mem_orthogonal_ker,
+        MPSTensor.toEuclideanLin_pvbsMultiOpen_leftEdgeSpinWave_exact_eigenvector,
+        MPSTensor.re_inner_pvbsMultiOpen_leftEdgeSpinWave_eq_succ,
+        MPSTensor.re_inner_pvbsMultiOpen_leftEdgeSpinWave_of_add_two_le,
+        MPSTensor.re_inner_pvbsMultiOpen_leftEdgeSpinWave_le,
+        MPSTensor.not_isGapped_pvbsMultiOpen_leftEdgeSpinWave,
+        MPSTensor.not_isGapped_pvbsMultiOpen_rightEdgeSpinWave,
+        MPSTensor.exists_pvbsMultiOpen_gap_collapse_near_one}
+    \leanok
+    \uses{def:pvbs_multi_edge_spin_wave}
+    Let $n\ge2$, let $\eta$ be an admissible exchange phase matrix, and let
+    $\vec q\in\mathbb C^n$ have uniform modulus $|q_i|=r>0$ for all $i$.
+    \begin{enumerate}
+        \item For every $N\ge n+1$, the state $\Psi^{\mathrm{sw}}_{\vec q,\eta,N}$
+              is nonzero and belongs to
+              $(\ker H^{\mathrm{open}}_{\vec q,\eta,N})^\perp$.
+        \item At $N=n+1$, $\Psi^{\mathrm{sw}}_{\vec q,\eta,n+1}$ is an exact
+              eigenvector of $H^{\mathrm{open}}_{\vec q,\eta,n+1}$ with
+              eigenvalue $1-\cos(\pi/(n+1))$. For every $N\ge n+2$,
+              \begin{align}
+                  \frac{\operatorname{Re}\braket{\Psi^{\mathrm{sw}}_{\vec q,\eta,N}}
+                      {H^{\mathrm{open}}_{\vec q,\eta,N}\Psi^{\mathrm{sw}}_{\vec q,\eta,N}}}
+                  {\|\Psi^{\mathrm{sw}}_{\vec q,\eta,N}\|^2}
+                   & =1-\cos\!\left(\frac{\pi}{n+1}\right)+\frac{r^2}{1+r^2}.
+                  \label{eq:pvbs_multi_spin_wave_rayleigh}
+              \end{align}
+              Consequently, for every $N\ge n+1$, $H^{\mathrm{open}}_{\vec q,\eta,N}$
+              is not gapped with any
+              $\gamma>1-\cos(\pi/(n+1))+r^2/(1+r^2)$, and by site reversal is
+              not gapped with any $\gamma>1-\cos(\pi/(n+1))+1/(1+r^2)$.
+        \item (\emph{Asymptotic open-chain gap collapse}) For every
+              $\varepsilon>0$, there exist $n\ge2$ and $r\in(0,1)$ such that
+              \begin{align}
+                  1-\varepsilon & <\frac{(1-r)^2}{1+r^2},
+                  \label{eq:pvbs_multi_gap_collapse_conj}
+              \end{align}
+              while for every $\vec q\in\mathbb C^n$ with $\forall i,\,|q_i|=r$,
+              every admissible $\eta$, and every open chain length $N\ge n+1$,
+              $H^{\mathrm{open}}_{\vec q,\eta,N}$ fails to have spectral gap
+              $\varepsilon$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_multi_open_dup_orth_and_reversal,lem:pvbs_multi_local_and_conservation}
+    Every $\sigma\in\mathcal S_{n,N}$ carries species~$1$ twice and therefore
+    has no nonzero overlap with $\ker H^{\mathrm{open}}_{\vec q,\eta,N}$ by
+    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}(1). Placing species~$1$
+    at sites $0$ and $n$ and species $k\in\{2,\ldots,n\}$ at site $k-1$ yields a
+    configuration $\sigma_0\in\mathcal S_{n,N}$ with
+    $f_n(0)-f_n(n)=2\cos(\pi/(2(n+1)))>0$ and $|U_{\vec q,\eta}(\sigma_0)|=1$,
+    proving $\Psi^{\mathrm{sw}}_{\vec q,\eta,N}\ne0$.
+
+    By cardinality counting on $\{0,\ldots,n\}$, every $\sigma\in\mathcal S_{n,N}$
+    is strictly nonvacuum on $\{0,\ldots,n\}$, and $\mathcal S_{n,N}$ is
+    invariant under every adjacent swap $\tau_{s,s+1}$ ($0\le s<n$). Because
+    $U_{\vec q,\eta}=w_{\hat q,\eta}$ satisfies the adjacent-swap identity
+    $\hat q_{\sigma_s}U(\sigma)=\tilde\eta_{\sigma_{s+1},\sigma_s}\hat q_{\sigma_{s+1}}U(\sigma\circ\tau_{s,s+1})$
+    and $|q_i|=r$, (\ref{eq:pvbs_multi_local_step}) reduces on distinct nonzero
+    adjacent labels to
+    $(h_{s,s+1}\Psi^{\mathrm{sw}})(\sigma)
+        =\tfrac12\bigl(A(\sigma)-A(\sigma\circ\tau_{s,s+1})\bigr)U(\sigma)$,
+    where $A(\sigma)=f_n(x(\sigma))-f_n(y(\sigma))$, and on the unique adjacent
+    duplicate pair $(x,y)=(s,s+1)$ gives $A(\sigma)U(\sigma)$, which coincides
+    with the same formula
+    $\tfrac12\bigl[(f_n(x)-f_n(\tau_{s,s+1}x))-(f_n(y)-f_n(\tau_{s,s+1}y))\bigr]U(\sigma)$.
+    Summing over $0\le s<n$ and using the Neumann boundary reflections
+    $f_n(-1)=f_n(0)$, $f_n(n+1)=f_n(n)$ together with
+    $2f_n(j)-f_n(j-1)-f_n(j+1)=2(1-\cos(\pi/(n+1)))f_n(j)$ yields
+    \begin{align}
+        \sum_{s=0}^{n-1}(h_{s,s+1}\Psi^{\mathrm{sw}}_{\vec q,\eta,N})(\sigma)
+         & =\left(1-\cos\!\left(\frac{\pi}{n+1}\right)\right)
+        \Psi^{\mathrm{sw}}_{\vec q,\eta,N}(\sigma)
+        \label{eq:pvbs_multi_spin_wave_internal}
+    \end{align}
+    for all $\sigma$. At $N=n+1$ this is the entire Hamiltonian. For $N\ge n+2$,
+    bond $(n,n+1)$ maps $\mathcal S_{n,N}$ outside itself (placing a nonzero
+    species at site $n+1$) and acts diagonally on $\mathcal S_{n,N}$ with weight
+    $r^2/(1+r^2)$, while all bonds $k\ge n+1$ act on $\ket{0,0}$ and vanish,
+    establishing (\ref{eq:pvbs_multi_spin_wave_rayleigh}). Applying
+    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal} gives both left- and
+    right-edge gap upper bounds. Finally, for any $\varepsilon>0$, choosing
+    $n\ge2$ large enough that $1-\cos(\pi/(n+1))<\varepsilon/2$ and setting
+    $r=\min(\tfrac14,\varepsilon/4)$ gives both
+    (\ref{eq:pvbs_multi_gap_collapse_conj}) and
+    $1-\cos(\pi/(n+1))+r^2/(1+r^2)<\varepsilon$.
 \end{proof}

@@ -6,7 +6,7 @@
 \setlength{\emergencystretch}{2em}
 \title{PVBS Periodic, Open-Chain, and Multi-Species Spectral Gaps}
 \author{}
-\date{2026-12-06}
+\date{2026-12-07}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -75,11 +75,27 @@ diagrams:
           $\forall i,\,|q_i|\ne1$ (covering arbitrary mixtures of $q_i=0$,
           $0<|q_i|<1$, and $|q_i|>1$), and the complete $n$-species periodic
           phase-diagram dichotomy (uniform or eventual positive periodic gap if
-          and only if $\forall i,\,|q_i|\ne1$).
+          and only if $\forall i,\,|q_i|\ne1$);
+    \item the refutation of the Bachmann--Nachtergaele conjectured exact
+          thermodynamic gap $\min_i(1-|q_i|)^2/(1+|q_i|^2)$ on the open chain
+          for every $n\ge2$, every admissible exchange phase $\eta$, and every
+          open chain length $N\ge3$: duplicate-species orthogonality to
+          $\ker H^{\mathrm{open}}_{\vec q,\eta,N}$, multi-species spatial
+          reversal duality
+          $U_{\mathrm{rev}}H^{\mathrm{open}}_{\vec q,\eta,N}U_{\mathrm{rev}}^{-1}
+              =H^{\mathrm{open}}_{\vec q^{-1},\eta^\top,N}$, explicit three-term
+          left- and right-edge triplet bound states refuting the conjectured
+          open-chain gap on $0<r<\sqrt5-2$, $r>\sqrt5+2$, and an open set of
+          unequal moduli, and general $n$-species Neumann spin-wave edge bound
+          states ($N\ge n+1$) showing asymptotic gap collapse to $0$ even while
+          the conjectured gap approaches~$1$.
 \end{enumerate}
 One narrowed part of the broader source scope remains open and keeps this note
-open: the conjectured exact thermodynamic gap value
-$\min_i(1-|q_i|)^2/(1+|q_i|^2)$ for $n\ge2$.
+open: whether the \emph{periodic-ring} exact thermodynamic gap value for
+$n\ge2$ equals the conjectured single-particle minimum
+$\min_i(1-|q_i|)^2/(1+|q_i|^2)$ (the corresponding open-chain conjecture is now
+refuted for every $n\ge2$ in
+Section~\ref{subsec:bn12_multi_open_edge_refutation}).
 
 \section{Normalization and the finite ring}
 At real hopping $\mu$, the canonical two-site parent projector is
@@ -801,29 +817,210 @@ complex parameter vector $\vec q\in\mathbb C^n$:
               \leanid{MPSTensor.exists_pos_eventual_isGapped_pvbsMultiRing_iff}.}
 \end{enumerate}
 
+\subsection{Refutation of the conjectured open-chain gap and asymptotic gap collapse for \texorpdfstring{$n\ge2$}{n >= 2}}
+\label{subsec:bn12_multi_open_edge_refutation}
+On the open chain, Bachmann and
+Nachtergaele's~\cite[Section~II, following eq.~(8)]{BachmannNachtergaele2012PVBS}
+conjecture that the exact thermodynamic spectral gap equals the one-particle
+minimum $\min_i(1-|q_i|)^2/(1+|q_i|^2)$ is \emph{false for every $n\ge2$},
+every admissible exchange phase matrix $\eta$, and every open chain length
+$N\ge3$. The mechanism is a family of multi-species edge bound states in
+conserved species-number sectors with one duplicated species ($\mathcal N_a=2$),
+which are automatically orthogonal to the entire open-chain ground space:
+\begin{enumerate}
+    \item \emph{Duplicate-species orthogonality and spatial reversal duality.}
+          For arbitrary $\vec q\in\mathbb C^n$, admissible $\eta$, and any
+          $N\in\mathbb N$, every vector $v\in\ker H^{\mathrm{open}}_{\vec q,\eta,N}$
+          vanishes on every configuration $\sigma$ having two distinct sites
+          $x\ne y$ with $\sigma_x=\sigma_y\ne0$ (if some site $z\ge1$ has
+          $\tilde q_{\sigma_z}=0$, bond $(z-1,z)$ forces $v(\sigma)=0$;
+          otherwise the exchange relation transports the rightmost duplicate
+          left until it is adjacent to its twin, where the local projector acts
+          as the identity). Consequently, every vector supported on
+          duplicate-species configurations lies in
+          $(\ker H^{\mathrm{open}}_{\vec q,\eta,N})^\perp$. Furthermore, the
+          unitary site-reversal involution
+          $(U_{\mathrm{rev}}v)(\sigma)=v(\sigma\circ\mathrm{rev})$ conjugates
+          the open-chain Hamiltonian at any nonzero $\vec q$ by
+          \begin{align}
+              U_{\mathrm{rev}}H^{\mathrm{open}}_{\vec q,\eta,N}
+              U_{\mathrm{rev}}^{-1}
+               & =H^{\mathrm{open}}_{\vec q^{-1},\eta^\top,N},
+              \label{eq:bn12_multi_open_site_rev}
+          \end{align}
+          where $\eta^\top_{ij}=\eta_{ji}=\overline{\eta_{ij}}$ is again
+          admissible, identifying all open-chain spectral gaps of
+          $(\vec q,\eta)$ and $(\vec q^{-1},\eta^\top)$ and mapping left-edge
+          trial states to right-edge trial states.
+    \item \emph{Three-term edge triplets ($N\ge3$) and refutation of the
+          conjectured open-chain gap.}
+          For distinct species $a\ne b$ with $q_a,q_b\ne0$, write $r_a=|q_a|$,
+          $r_b=|q_b|$, and define the unit-modulus phase
+          $u_{a,b}:=\eta_{ab}(q_a/r_a)/(q_b/r_b)$. For every $N\ge3$, the
+          left-edge triplet
+          \begin{align}
+              \Psi^{\mathrm{L}}_{a,b}
+               & =2\ket{a,b,a,0\cdots0}
+              +u_{a,b}\ket{b,a,a,0\cdots0}
+              +\overline{u_{a,b}}\ket{a,a,b,0\cdots0}
+              \label{eq:bn12_multi_edge_triplet_left}
+          \end{align}
+          and its site-reversed dual
+          $\Psi^{\mathrm{R}}_{a,b}
+              :=U_{\mathrm{rev}}\Psi^{\mathrm{L}}_{a,b}(\vec q^{-1},\eta^\top)
+              =2\ket{0\cdots0,a,b,a}
+              +u_{a,b}\ket{0\cdots0,b,a,a}
+              +\overline{u_{a,b}}\ket{0\cdots0,a,a,b}$
+          each satisfy $\|\Psi\|^2=6$ and lie in
+          $(\ker H^{\mathrm{open}}_{\vec q,\eta,N})^\perp$. At $N=3$,
+          $\operatorname{Re}\braket{\Psi^{\mathrm{L}}_{a,b}}
+              {H^{\mathrm{open}}_{\vec q,\eta,3}\Psi^{\mathrm{L}}_{a,b}}
+              =7-8r_ar_b/(r_a^2+r_b^2)$, while for every $N\ge4$ bond $(2,3)$
+          adds diagonal energy $5r_a^2/(1+r_a^2)+r_b^2/(1+r_b^2)$, yielding the
+          exact Rayleigh quotients
+          \begin{align}
+              \frac{\operatorname{Re}\braket{\Psi^{\mathrm{L}}_{a,b}}
+                  {H^{\mathrm{open}}_{\vec q,\eta,N}\Psi^{\mathrm{L}}_{a,b}}}
+              {\|\Psi^{\mathrm{L}}_{a,b}\|^2}
+               & =\frac{7}{6}-\frac{4r_ar_b}{3(r_a^2+r_b^2)}
+              +\frac{5}{6}\frac{r_a^2}{1+r_a^2}
+              +\frac{1}{6}\frac{r_b^2}{1+r_b^2},
+              \label{eq:bn12_multi_edge_triplet_left_E} \\
+              \frac{\operatorname{Re}\braket{\Psi^{\mathrm{R}}_{a,b}}
+                  {H^{\mathrm{open}}_{\vec q,\eta,N}\Psi^{\mathrm{R}}_{a,b}}}
+              {\|\Psi^{\mathrm{R}}_{a,b}\|^2}
+               & =\frac{7}{6}-\frac{4r_ar_b}{3(r_a^2+r_b^2)}
+              +\frac{5}{6}\frac{1}{1+r_a^2}
+              +\frac{1}{6}\frac{1}{1+r_b^2},
+              \label{eq:bn12_multi_edge_triplet_right_E}
+          \end{align}
+          both of which also upper-bound the $N=3$ Rayleigh quotients.
+          Whenever $r_a=r_b=r>0$, (\ref{eq:bn12_multi_edge_triplet_left_E}) and
+          (\ref{eq:bn12_multi_edge_triplet_right_E}) simplify to
+          $\frac{1}{2}+\frac{r^2}{1+r^2}$ and $\frac{1}{2}+\frac{1}{1+r^2}$.
+          Hence for every $n\ge2$, every admissible $\eta$, every
+          uniform-modulus $\vec q$ with $|q_i|=r$ satisfying $0<r<\sqrt5-2$ or
+          $r>\sqrt5+2$, and every open chain length $N\ge3$, the open-chain
+          Hamiltonian $H^{\mathrm{open}}_{\vec q,\eta,N}$ fails to be gapped
+          with the conjectured gap $(1-r)^2/(1+r^2)$; moreover,
+          (\ref{eq:bn12_multi_edge_triplet_left_E})--(\ref{eq:bn12_multi_edge_triplet_right_E})
+          give open-set unequal-modulus refutations whenever either right-hand
+          side falls strictly below $\min_i(1-|q_i|)^2/(1+|q_i|^2)$.
+    \item \emph{General $n$-species Neumann spin-wave edge states ($N\ge n+1$)
+          and asymptotic gap collapse.}
+          For $n\ge2$, admissible $\eta$, uniform modulus $|q_i|=r>0$, and
+          $N\ge n+1$, let $\mathcal S_{n,N}$ be the set of configurations
+          vanishing on sites $s\ge n+1$ in which species~$1$ occurs at exactly
+          two sites $x(\sigma)<y(\sigma)\le n$ and each species
+          $k\in\{2,\ldots,n\}$ occurs once. Setting
+          $f_n(j):=\cos(\pi(j+\tfrac12)/(n+1))$ and
+          $U_{\vec q,\eta}(\sigma):=w_{\hat q,\eta}(\sigma)$ with
+          $\hat q_i:=q_i/|q_i|$, the state
+          \begin{align}
+              \Psi^{\mathrm{sw}}_{\vec q,\eta,N}
+               & =\sum_{\sigma\in\mathcal S_{n,N}}
+              \bigl(f_n(x(\sigma))-f_n(y(\sigma))\bigr)\,
+              U_{\vec q,\eta}(\sigma)\ket{\sigma}
+              \label{eq:bn12_multi_spin_wave}
+          \end{align}
+          is nonzero and lies in
+          $(\ker H^{\mathrm{open}}_{\vec q,\eta,N})^\perp$. At $N=n+1$ it is an
+          exact eigenvector of $H^{\mathrm{open}}_{\vec q,\eta,n+1}$ with
+          eigenvalue $1-\cos(\pi/(n+1))$, while for every $N\ge n+2$ bond
+          $(n,n+1)$ adds exact diagonal energy $r^2/(1+r^2)$:
+          \begin{align}
+              \frac{\operatorname{Re}\braket{\Psi^{\mathrm{sw}}_{\vec q,\eta,N}}
+                  {H^{\mathrm{open}}_{\vec q,\eta,N}
+                      \Psi^{\mathrm{sw}}_{\vec q,\eta,N}}}
+              {\|\Psi^{\mathrm{sw}}_{\vec q,\eta,N}\|^2}
+               & =1-\cos\!\left(\frac{\pi}{n+1}\right)+\frac{r^2}{1+r^2}.
+              \label{eq:bn12_multi_spin_wave_energy}
+          \end{align}
+          Combined with site reversal (\ref{eq:bn12_multi_open_site_rev}), for
+          every $N\ge n+1$ no gap $\gamma$ can exceed
+          $1-\cos(\pi/(n+1))+\min(r^2,1)/(1+r^2)$. Taking $n\to\infty$ and
+          $r\to0^+$ proves asymptotic open-chain gap collapse: for every
+          $\varepsilon>0$, there exist $n\ge2$ and $r\in(0,1)$ such that
+          \begin{align}
+              1-\varepsilon & <\frac{(1-r)^2}{1+r^2},
+              \label{eq:bn12_multi_gap_collapse}
+          \end{align}
+          yet for every $\vec q\in\mathbb C^n$ with $\forall i,\,|q_i|=r$,
+          every admissible $\eta$, and every open chain length $N\ge n+1$,
+          $H^{\mathrm{open}}_{\vec q,\eta,N}$ fails to have spectral gap
+          $\varepsilon$.\footnote{Formal declarations:
+              \leanid{MPSTensor.pvbsMultiOpen_ker_apply_eq_zero_of_not_noDuplicateSpecies},
+              \leanid{MPSTensor.mem_orthogonal_ker_pvbsMultiOpen_of_support_not_noDuplicateSpecies},
+              \leanid{MPSTensor.not_isGapped_pvbsMultiOpen_of_rayleigh_lt},
+              \leanid{MPSTensor.isPVBSExchangePhase_transpose},
+              \leanid{MPSTensor.pvbsMultiSiteReverseEquiv},
+              \leanid{MPSTensor.pvbsMultiSiteReverseEquiv_conj_hamiltonian},
+              \leanid{MPSTensor.isGapped_pvbsMultiOpen_inv_iff},
+              \leanid{MPSTensor.pvbsEdgeTripletCfg},
+              \leanid{MPSTensor.pvbsEdgeTripletPhase},
+              \leanid{MPSTensor.pvbsMultiLeftEdgeTriplet},
+              \leanid{MPSTensor.pvbsMultiRightEdgeTriplet},
+              \leanid{MPSTensor.pvbsMultiRightEdgeTriplet_eq},
+              \leanid{MPSTensor.norm_sq_pvbsMultiLeftEdgeTriplet},
+              \leanid{MPSTensor.norm_sq_pvbsMultiRightEdgeTriplet},
+              \leanid{MPSTensor.pvbsMultiLeftEdgeTriplet_mem_orthogonal_ker},
+              \leanid{MPSTensor.pvbsMultiRightEdgeTriplet_mem_orthogonal_ker},
+              \leanid{MPSTensor.re_inner_pvbsMultiOpen_leftEdgeTriplet_three},
+              \leanid{MPSTensor.re_inner_pvbsMultiOpen_leftEdgeTriplet_of_four_le},
+              \leanid{MPSTensor.re_inner_pvbsMultiOpen_leftEdgeTriplet_le},
+              \leanid{MPSTensor.re_inner_pvbsMultiOpen_leftEdgeTriplet_le_of_norm_eq},
+              \leanid{MPSTensor.re_inner_pvbsMultiOpen_rightEdgeTriplet_of_four_le},
+              \leanid{MPSTensor.re_inner_pvbsMultiOpen_rightEdgeTriplet_le},
+              \leanid{MPSTensor.re_inner_pvbsMultiOpen_rightEdgeTriplet_le_of_norm_eq},
+              \leanid{MPSTensor.not_isGapped_pvbsMultiOpen_of_leftEdgeTriplet_lt},
+              \leanid{MPSTensor.not_isGapped_pvbsMultiOpen_of_rightEdgeTriplet_lt},
+              \leanid{MPSTensor.not_isGapped_pvbsMultiOpen_of_norm_eq_left},
+              \leanid{MPSTensor.not_isGapped_pvbsMultiOpen_of_norm_eq_right},
+              \leanid{MPSTensor.not_isGapped_pvbsMultiOpen_conjectured_left},
+              \leanid{MPSTensor.not_isGapped_pvbsMultiOpen_conjectured_right},
+              \leanid{MPSTensor.pvbsNeumannCos},
+              \leanid{MPSTensor.pvbsMultiUnitWeight},
+              \leanid{MPSTensor.pvbsMultiLeftEdgeSpinWave},
+              \leanid{MPSTensor.pvbsMultiLeftEdgeSpinWave_ne_zero},
+              \leanid{MPSTensor.pvbsMultiLeftEdgeSpinWave_mem_orthogonal_ker},
+              \leanid{MPSTensor.toEuclideanLin_pvbsMultiOpen_leftEdgeSpinWave_exact_eigenvector},
+              \leanid{MPSTensor.re_inner_pvbsMultiOpen_leftEdgeSpinWave_eq_succ},
+              \leanid{MPSTensor.re_inner_pvbsMultiOpen_leftEdgeSpinWave_of_add_two_le},
+              \leanid{MPSTensor.re_inner_pvbsMultiOpen_leftEdgeSpinWave_le},
+              \leanid{MPSTensor.not_isGapped_pvbsMultiOpen_leftEdgeSpinWave},
+              \leanid{MPSTensor.not_isGapped_pvbsMultiOpen_rightEdgeSpinWave}, and
+              \leanid{MPSTensor.exists_pvbsMultiOpen_gap_collapse_near_one}.}
+\end{enumerate}
+
 \section{Remaining open scope}
 One narrowed part of the Bachmann--Nachtergaele~\cite{BachmannNachtergaele2012PVBS}
 multi-species spectral analysis remains open:
 \begin{enumerate}
-    \item \emph{Exact conjectured thermodynamic gap value for $n\ge2$.}
-          The open-chain martingale proof (Section~\ref{subsec:bn12_multi_open_gap}) and the periodic
-          open-plus-closing-bond proof (Section~\ref{subsec:bn12_multi_periodic_gap}) yield strictly positive
-          uniform lower bounds $\gamma>0$ for every noncritical parameter
-          vector $\vec q\in\mathbb C^n$ ($\forall i,\,|q_i|\ne1$) across all
-          chain and ring lengths $N\ge2$, while the one-particle periodic and
-          open-chain dispersions (\ref{eq:bn12_multi_ring_disp})--(\ref{eq:bn12_multi_open_disp})
-          supply the asymptotic upper bound $\min_i(|q_i|-1)^2/(1+|q_i|^2)$.
-          Evaluating whether the true multi-particle thermodynamic gap equals
-          the conjectured value $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ for $n\ge2$
-          remains open.
+    \item \emph{Exact periodic-ring thermodynamic gap value for $n\ge2$.}
+          On the open chain, Section~\ref{subsec:bn12_multi_open_edge_refutation}
+          refutes the conjectured exact gap $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ for
+          every $n\ge2$ and shows that duplicate-species edge bound states drive
+          the open-chain gap arbitrarily close to~$0$ as $n\to\infty$ even when
+          the conjectured gap approaches~$1$. On the periodic ring, the
+          open-plus-closing-bond proof
+          (Section~\ref{subsec:bn12_multi_periodic_gap}) yields a strictly
+          positive uniform lower bound $\gamma>0$ for every noncritical
+          $\vec q\in\mathbb C^n$ ($\forall i,\,|q_i|\ne1$) across all $N\ge2$,
+          while the periodic one-particle dispersion
+          (\ref{eq:bn12_multi_ring_disp}) supplies the asymptotic upper bound
+          $\min_i(|q_i|-1)^2/(1+|q_i|^2)$. Evaluating whether the true
+          \emph{periodic-ring} multi-particle thermodynamic gap equals
+          $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ for $n\ge2$ remains open.
 \end{enumerate}
-The former second open item (the multi-species periodic uniform spectral gap
-and periodic phase-diagram dichotomy for $n\ge2$) is now completely resolved
-(Section~\ref{subsec:bn12_multi_periodic_gap}). The open verdict tracks solely the conjectured exact
-thermodynamic gap value for $n\ge2$, rather than any missing hypothesis in the
-one-species theorems or the formalized general $n$-species open-chain and
-periodic uniform gaps, phase-diagram dichotomies, vacuum uniqueness, ground
-spaces, dispersions, and obstruction results.
+The open-chain exact-gap conjecture is now refuted
+(Section~\ref{subsec:bn12_multi_open_edge_refutation}), and the former
+multi-species periodic uniform spectral gap and phase-diagram dichotomy item is
+completely resolved (Section~\ref{subsec:bn12_multi_periodic_gap}). The open
+verdict tracks solely the conjectured exact periodic-ring thermodynamic gap
+value for $n\ge2$, rather than any missing hypothesis in the one-species
+theorems or the formalized general $n$-species open-chain and periodic uniform
+gaps, phase-diagram dichotomies, vacuum uniqueness, ground spaces, dispersions,
+obstructions, and open-chain edge-bound-state refutations.
 
 \bibliographystyle{alpha}
 \bibliography{references}
