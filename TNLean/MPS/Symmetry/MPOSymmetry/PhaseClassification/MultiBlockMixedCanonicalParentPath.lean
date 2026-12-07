@@ -37,8 +37,8 @@ set_option linter.mathlibStandardSet true
 
 noncomputable section
 
-open Filter Topology ManyBody ManyBody.Interaction MPOTensor MPSTensor MPTensor
-open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker InnerProductSpace
+open ManyBody ManyBody.Interaction MPOTensor MPSTensor MPTensor
+open scoped BigOperators Matrix ComplexOrder MatrixOrder InnerProductSpace
 open scoped Matrix.Norms.L2Operator
 
 namespace MPSTensor.MPOSymmetry
@@ -84,26 +84,6 @@ private theorem mb_hamiltonian_translationInvariant_add {d N : ℕ} [NeZero N]
       (translationInvariant N h₁).hamiltonian + (translationInvariant N h₂).hamiltonian := by
   simp only [ManyBody.Interaction.hamiltonian, translationInvariant_term_add,
     Finset.sum_add_distrib]
-
-private theorem mb_parentInteraction_norm_le_one {d D : ℕ} (A : MPSTensor d D) :
-    ‖LinearMap.toMatrix' (parentInteraction A 2)‖ ≤ 1 := by
-  have hle : LinearMap.toMatrix' (parentInteraction A 2) ≤ 1 := by
-    rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff]
-    have hone : Matrix.toEuclideanLin (1 : MPOTensor.ChainOperator d 2) = 1 := by ext v σ; simp
-    rw [hone, toEuclideanLin_toMatrix'_parentInteraction, Submodule.starProjection_orthogonal',
-      ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one]
-    change (1 - (1 - ((groundSpace A 2).map _).starProjection.toLinearMap)).IsPositive
-    rw [sub_sub_cancel]; exact (Submodule.isSymmetricProjection_starProjection _).isPositive
-  have h1 : ‖(1 : MPOTensor.ChainOperator d 2)‖ ≤ 1 := by
-    by_cases hne : Nonempty (Cfg d 2)
-    · have : Nontrivial (MPOTensor.ChainOperator d 2) :=
-        ⟨1, 0, fun h ↦ by simpa using congrFun (congrFun h hne.some) hne.some⟩
-      simp
-    · have : Subsingleton (MPOTensor.ChainOperator d 2) :=
-        ⟨fun _ _ ↦ Matrix.ext fun i _ ↦ (hne ⟨i⟩).elim⟩
-      rw [Subsingleton.elim (1 : _) 0, norm_zero]; exact zero_le_one
-  exact (CStarAlgebra.norm_le_norm_of_le_of_nonneg hle
-    (posSemidef_toMatrix'_parentInteraction A 2).nonneg).trans h1
 
 private theorem mb_mpv_jointMixed_zero_eq_left {d₀ d₁ s : ℕ} {D₀ D₁ : Fin s → ℕ}
     (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
@@ -433,7 +413,7 @@ def jointMixedCanonicalParentAttachmentPath {r s d₀ d₁ : ℕ} {D₀ D₁ : F
                 Real.norm_of_nonneg (sub_nonneg.mpr ht.2), Real.norm_of_nonneg ht.1]
               exact add_le_add (mul_le_mul_of_nonneg_left
                 (jointMixedEndpointParentInteraction_norm_le_one A₀ A₁ 0) (sub_nonneg.mpr ht.2))
-                (mul_le_mul_of_nonneg_left (mb_parentInteraction_norm_le_one _) ht.1)
+                (mul_le_mul_of_nonneg_left (parentInteraction_toMatrix'_norm_le_one _ 2) ht.1)
           _ = 1 := by ring
       continuous := by
         change ContinuousOn (fun t : ℝ ↦
@@ -536,7 +516,7 @@ def jointMixedCanonicalParentAttachmentPath {r s d₀ d₁ : ℕ} {D₀ D₁ : F
                 Real.norm_of_nonneg (sub_nonneg.mpr ht.2), Real.norm_of_nonneg ht.1]
               exact add_le_add (mul_le_mul_of_nonneg_left
                 (jointMixedEndpointParentInteraction_norm_le_one A₀ A₁ 1) (sub_nonneg.mpr ht.2))
-                (mul_le_mul_of_nonneg_left (mb_parentInteraction_norm_le_one _) ht.1)
+                (mul_le_mul_of_nonneg_left (parentInteraction_toMatrix'_norm_le_one _ 2) ht.1)
           _ = 1 := by ring
       continuous := by
         change ContinuousOn (fun t : ℝ ↦
@@ -618,7 +598,7 @@ def jointMixedCanonicalParentAttachmentPath {r s d₀ d₁ : ℕ} {D₀ D₁ : F
 
 /-- **Pointwise unital-normal multi-block realization of
 `jointMixedCanonicalParentAttachmentPath`:**
-assuming `Function.Bijective dual`, packages the three-stage canonical parent path as a
+assuming `Function.Bijective dual`, realizes the three-stage canonical parent path as a
 `MultiBlockFusionPointwiseNormalMPSGroundPath s` of bond-dimension bound
 `max 1 (Finset.univ.sup fun x ↦ D₀ x + D₁ x)`.
 Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331, 1690–1777). -/

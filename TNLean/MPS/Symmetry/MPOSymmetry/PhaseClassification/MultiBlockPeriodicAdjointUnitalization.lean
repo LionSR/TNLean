@@ -7,9 +7,9 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePh
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockWordSpanNormalization
 
 /-!
-# Periodic-adjoint unitalization and path combinators for multi-block MPO paths
+# Periodic-adjoint unitalization and reversal and concatenation of symmetric gapped paths
 
-Provides two building blocks for constructive multi-block phase classification:
+Provides three building blocks for constructive multi-block phase classification:
 
 1. **Periodic-adjoint unitalization (`exists_unital_normal_exact_action_of_periodicAdjoint`):**
    if a finite MPO family `O` satisfies `(mpo (O a) N)ᴴ = mpo (O (dual a)) N` (`N ≥ 2`) with
@@ -19,9 +19,10 @@ Provides two building blocks for constructive multi-block phase classification:
    `B` preserves `SamePositiveMpvRay`, `BlocksNotGaugePhaseEquiv`, and exact biorthogonal action.
 2. **Block separation from one-site spanning (`blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one`):**
    simultaneous one-site spanning with positive bond dimensions implies `BlocksNotGaugePhaseEquiv`.
-3. **Path combinators (`FusionMPOSymmetricGappedPath.reverse`, `FusionMPOSymmetricGappedPath.trans`,
-   `FusionMPOSymmetricGappedPath.trans_mem`):** reversal and concatenation of
-   `FusionMPOSymmetricGappedPath`.
+3. **Reversal and concatenation of symmetric gapped paths**
+   (`FusionMPOSymmetricGappedPath.reverse`, `FusionMPOSymmetricGappedPath.trans`,
+   `FusionMPOSymmetricGappedPath.trans_mem`): reverses and concatenates
+   `FusionMPOSymmetricGappedPath`s.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331,
 1690–1777).
@@ -33,9 +34,8 @@ set_option linter.mathlibStandardSet true
 
 noncomputable section
 
-open Filter Topology ManyBody ManyBody.Interaction MPOTensor MPSTensor MPTensor
-open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker InnerProductSpace
-open scoped Matrix.Norms.L2Operator
+open Filter Topology MPOTensor MPSTensor MPTensor
+open scoped BigOperators Matrix InnerProductSpace
 
 namespace MPSTensor.MPOSymmetry
 
@@ -48,13 +48,9 @@ private theorem mb_exists_unital_normal_pos {d D : ℕ} [NeZero D] {A : MPSTenso
       (∀ i, B i = ((ρ⁻¹ : ℝ) : ℂ) •
         ((X : Matrix _ _ ℂ) * A i * ((X⁻¹ : GL (Fin D) ℂ) : Matrix _ _ ℂ))) ∧
       SamePositiveMpvRay A B := by
-  have hLetter : ∃ i, A i ≠ 0 := by
-    by_contra! hZero; rcases hA with ⟨L, hL, hInj⟩
-    obtain ⟨s, hs⟩ := exists_evalWord_ne_zero_of_isNBlkInjective (NeZero.ne D) hInj
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
-    exact hs (by simp [List.ofFn_succ, Kraus.evalWord_cons, hZero])
   obtain ⟨B, r, _, _, hr, _, hBU, X, hX⟩ :=
-    exists_unital_data_of_irreducible A (isIrreducibleFamily_of_isNormal A hA) hLetter
+    exists_unital_data_of_irreducible A (isIrreducibleFamily_of_isNormal A hA)
+      (exists_apply_ne_zero_of_isNormal hA)
   let ρ : ℝ := Real.sqrt r
   have hρ : 0 < ρ := Real.sqrt_pos.mpr hr
   have hc : ((ρ⁻¹ : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (inv_ne_zero hρ.ne')
@@ -63,37 +59,6 @@ private theorem mb_exists_unital_normal_pos {d D : ℕ} [NeZero D] {A : MPSTenso
     fun i ↦ by simpa only [ρ, Matrix.mul_smul, Matrix.smul_mul] using hX i
   exact ⟨B, X, ρ, isNormal_of_gaugeEquiv ((isNormal_smul_iff hc A).2 hA) ⟨X, hX⟩, hBU, hρ, hEq,
     samePositiveMpvRay_of_smul_gaugeEquiv _ hc ⟨X, hX⟩⟩
-
-private theorem mb_gaugePhaseEquiv_symm_aux {d D : ℕ} {A B : MPSTensor d D}
-    (h : GaugePhaseEquiv A B) : GaugePhaseEquiv B A := by
-  obtain ⟨X, c, hc, hX⟩ := h
-  let Xm : Matrix (Fin D) (Fin D) ℂ := X.val
-  let Xi : Matrix (Fin D) (Fin D) ℂ := (X⁻¹ : GL (Fin D) ℂ).val
-  have hXinv : Xi * Xm = 1 := Units.inv_mul X
-  refine ⟨X⁻¹, c⁻¹, inv_ne_zero hc, fun i ↦ ?_⟩
-  have h1 := congrArg (fun Z ↦ c⁻¹ • (Xi * Z * Xm)) (hX i)
-  have hL : c⁻¹ • (Xi * (c • (Xm * A i * Xi)) * Xm) = A i := by
-    simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ hc, one_smul,
-      Matrix.mul_assoc, ← Matrix.mul_assoc Xi Xm, hXinv, Matrix.one_mul, Matrix.mul_one]
-  exact hL.symm.trans h1.symm
-
-private theorem mb_mpv_conj_smul {d D : ℕ} {A B : MPSTensor d D}
-    (X : GL (Fin D) ℂ) (c : ℂ) (hRel : ∀ i, B i = c • (X.val * A i * ((X⁻¹ : GL _ ℂ).val)))
-    (N : ℕ) (s₀ : Fin N → Fin d) : mpv B s₀ = c ^ N * mpv A s₀ := by
-  have hXinv : ((X⁻¹ : GL _ ℂ).val) * X.val = 1 := Units.inv_mul X
-  have hXmul : X.val * ((X⁻¹ : GL _ ℂ).val) = 1 := Units.mul_inv X
-  have heval : ∀ w : List (Fin d),
-      Kraus.evalWord B w = c ^ w.length • (X.val * Kraus.evalWord A w * ((X⁻¹ : GL _ ℂ).val)) :=
-    fun w ↦ by
-      induction w with
-      | nil => simp only [Kraus.evalWord_nil, List.length_nil, pow_zero, one_smul, Matrix.mul_one,
-          hXmul]
-      | cons a tl ih =>
-        rw [Kraus.evalWord_cons, Kraus.evalWord_cons, hRel a, ih, List.length_cons, pow_succ]
-        simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.mul_assoc,
-          ← Matrix.mul_assoc ((X⁻¹ : GL _ ℂ).val) X.val, hXinv, Matrix.one_mul]
-  rw [mpv, coeff, mpv, coeff, heval, List.length_ofFn, Matrix.trace_smul, smul_eq_mul,
-    Matrix.trace_mul_cycle, hXinv, Matrix.one_mul]
 
 /-- **Periodic-adjoint unitalization preserving exact multi-block action:** if a finite MPO family
 `O` satisfies `(mpo (O a) N)ᴴ = mpo (O (dual a)) N` (`N ≥ 2`) with
@@ -135,7 +100,7 @@ theorem exists_unital_normal_exact_action_of_periodicAdjoint {d r s : ℕ} {χ :
     exact gaugePhaseEquiv_trans_same_dim
       (hcast hdim (C x) (B x) ⟨X x, ((ρ x)⁻¹ : ℂ), hcx, fun i ↦ by simpa using hBeq x i⟩)
       (gaugePhaseEquiv_trans_same_dim hGP
-        (mb_gaugePhaseEquiv_symm_aux ⟨X y, ((ρ y)⁻¹ : ℂ), hcy, fun i ↦ by simpa using hBeq y i⟩))
+        (gaugePhaseEquiv_symm_same_dim ⟨X y, ((ρ y)⁻¹ : ℂ), hcy, fun i ↦ by simpa using hBeq y i⟩))
   let G : ℕ → Matrix (Fin s) (Fin s) ℂ :=
     fun N ↦ Matrix.of fun y z ↦ ⟪mpvState (B y) N, mpvState (B z) N⟫_ℂ
   have hG : ∀ y z, Tendsto (fun N ↦ G N y z) atTop
@@ -160,26 +125,18 @@ theorem exists_unital_normal_exact_action_of_periodicAdjoint {d r s : ℕ} {χ :
           RCLike.inner_apply]
         exact Finset.sum_congr rfl fun _ _ ↦ by rw [Complex.star_def, mul_comm]
   have hmpvB : ∀ x N s₀, mpv (B x) s₀ = ((ρ x : ℂ)⁻¹) ^ N * mpv (C x) s₀ := fun x N s₀ ↦ by
-    simpa only [Complex.ofReal_inv] using mb_mpv_conj_smul (X x) ((ρ x)⁻¹ : ℝ) (hBeq x) N s₀
+    rw [show B x = fun i ↦ ((ρ x : ℂ)⁻¹) • ((X x).val * C x i * ((X x)⁻¹ : GL _ ℂ).val) from
+      funext fun i ↦ by simpa only [Complex.ofReal_inv] using hBeq x i,
+      mpv_smul, (GaugeEquiv.sameMPV (⟨X x, fun _ ↦ rfl⟩ : GaugeEquiv (C x) _)) N s₀]
   let T : Fin r → ℕ → Matrix (Fin s) (Fin s) ℂ :=
     fun a N ↦ Matrix.of fun z x ↦ (M a x z : ℂ) * (((ρ z / ρ x : ℝ) : ℂ) ^ N)
   have hMpoB : ∀ a x (N : ℕ), 1 ≤ N →
       Matrix.toEuclideanLin (mpo (O a) N) (mpvState (B x) N) =
         ∑ z : Fin s, T a N z x • mpvState (B z) N := fun a x N hN ↦ by
     apply PiLp.ext; intro s₀
-    have hne : List.ofFn s₀ ≠ [] := by rw [Ne, List.ofFn_eq_nil_iff]; omega
     have hactC : (mpo (O a) N *ᵥ fun t ↦ mpv (C x) t) s₀ =
-        ∑ z : Fin s, (M a x z : ℂ) * mpv (C z) s₀ := by
-      rw [congrFun (mpo_mulVec_mpv (O a) (C x) N) s₀]
-      simp only [mpv, coeff, (hAct a x).evalWord _ hne, Matrix.trace_sum, Fintype.sum_sigma]
-      refine Finset.sum_congr rfl fun z _ ↦ ?_
-      calc ∑ μ : Fin (M a x z), Matrix.trace (WC a x z μ * Kraus.evalWord (C z) (List.ofFn s₀) *
-              VC a x z μ)
-          = ∑ _μ : Fin (M a x z), Matrix.trace (Kraus.evalWord (C z) (List.ofFn s₀)) :=
-            Finset.sum_congr rfl fun μ _ ↦ by
-              rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, (hAct a x).retract ⟨z, μ⟩,
-                Matrix.one_mul]
-        _ = (M a x z : ℂ) * Matrix.trace (Kraus.evalWord (C z) (List.ofFn s₀)) := by simp
+        ∑ z : Fin s, (M a x z : ℂ) * mpv (C z) s₀ :=
+      congrFun (isMPOSymmetricFamily_of_biorthogonalDecompositions VC WC hAct a x N hN) s₀
     change (mpo (O a) N *ᵥ fun t ↦ mpv (B x) t) s₀ =
       (∑ z : Fin s, T a N z x • mpvState (B z) N) s₀
     have hscaled : (mpo (O a) N *ᵥ fun t ↦ mpv (B x) t) s₀ =
@@ -357,7 +314,7 @@ end PeriodicAdjointUnitalization
 
 /-! ### Reversal and concatenation of `FusionMPOSymmetricGappedPath` -/
 
-section PathCombinators
+section PathReversalAndConcatenation
 
 /-- Reversing a `FusionMPOSymmetricGappedPath` exchanges its endpoints while preserving the uniform
 gap, norm bound, continuity, and periodic MPO symmetry. -/
@@ -419,8 +376,6 @@ theorem FusionMPOSymmetricGappedPath.trans_mem {r d : ℕ} {χ : Fin r → ℕ}
     rw [← Path.trans_range, ← Path.extend_range]; exact Set.mem_range_self γ
   exact h.imp (fun ⟨t, ht⟩ ↦ ⟨t, t.property, ht.symm⟩) (fun ⟨t, ht⟩ ↦ ⟨t, t.property, ht.symm⟩)
 
-end PathCombinators
-
-/-! ### Three-stage canonical parent path on `JointMixedPhysical` -/
+end PathReversalAndConcatenation
 
 end MPSTensor.MPOSymmetry

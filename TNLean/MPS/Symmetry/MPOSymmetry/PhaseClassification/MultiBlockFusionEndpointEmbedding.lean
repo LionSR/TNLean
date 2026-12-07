@@ -43,8 +43,8 @@ set_option linter.mathlibStandardSet true
 
 noncomputable section
 
-open ManyBody MPOTensor MPSTensor MPTensor
-open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
+open MPOTensor MPSTensor MPTensor
+open scoped BigOperators Matrix
 
 namespace MPSTensor.MPOSymmetry
 

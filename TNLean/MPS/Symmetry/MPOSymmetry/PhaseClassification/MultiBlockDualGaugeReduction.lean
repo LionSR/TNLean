@@ -9,7 +9,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.BlockInjectivePhaseCa
 /-!
 # Unit-channel multiplicity, isometric parent ground spaces, and unitary dual-gauge reduction
 
-Provides the three bridge results supporting `MultiBlockUnconditionalPhaseClassification`:
+Provides the three intermediate results supporting `MultiBlockUnconditionalPhaseClassification`:
 
 1. `multiBlock_unit_mult_eq_one_and_offdiag_zero`: for a bond-dimension-1 unit MPO channel
    (`χ = 1`) admitting a diagonal action index `m_e x : Fin (M x x)` on every block `x`, the
@@ -33,7 +33,7 @@ set_option linter.mathlibStandardSet true
 noncomputable section
 
 open ManyBody ManyBody.Interaction MPOTensor MPSTensor MPTensor
-open scoped BigOperators Matrix ComplexOrder MatrixOrder
+open scoped BigOperators Matrix ComplexOrder
 
 namespace MPSTensor.MPOSymmetry
 

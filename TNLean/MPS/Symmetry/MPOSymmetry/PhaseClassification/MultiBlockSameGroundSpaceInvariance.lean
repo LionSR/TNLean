@@ -9,7 +9,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwiseSe
 /-!
 # Same-ground-space invariance and Schur uniqueness of multi-block `actionLMatrix`
 
-Supplies the static multi-block uniqueness bridges used by varying-bond pointwise-normal phase
+Supplies the static multi-block uniqueness results used by varying-bond pointwise-normal phase
 invariance (`MultiBlockPointwisePhaseInvariance`) and multi-block phase classification:
 
 1. `exists_positive_wordTupleSpanTop_of_isNormal_blocks`: any family of individually normal,
@@ -35,8 +35,8 @@ set_option linter.mathlibStandardSet true
 
 noncomputable section
 
-open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
-open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker InnerProductSpace
+open Filter Topology MPOTensor MPSTensor MPTensor
+open scoped BigOperators Matrix Kronecker InnerProductSpace
 
 namespace MPSTensor.MPOSymmetry
 
@@ -50,32 +50,15 @@ private theorem mb_exists_unital_normal_of_normal {d D : ℕ} [NeZero D] {A : MP
       Kraus.IsNormal B ∧ Kraus.IsUnital B ∧ c ≠ 0 ∧
       (∀ i, B i = c • ((X : Matrix _ _ ℂ) * A i * ((X⁻¹ : GL (Fin D) ℂ) : Matrix _ _ ℂ))) ∧
       SamePositiveMpvRay A B := by
-  have hLetter : ∃ i, A i ≠ 0 := by
-    by_contra! hZero; rcases hA with ⟨L, hL, hInj⟩
-    obtain ⟨s, hs⟩ := exists_evalWord_ne_zero_of_isNBlkInjective (NeZero.ne D) hInj
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
-    exact hs (by simp [List.ofFn_succ, Kraus.evalWord_cons, hZero])
   obtain ⟨B, r, _, _, hr, _, hBU, X, hX⟩ :=
-    exists_unital_data_of_irreducible A (isIrreducibleFamily_of_isNormal A hA) hLetter
+    exists_unital_data_of_irreducible A (isIrreducibleFamily_of_isNormal A hA)
+      (exists_apply_ne_zero_of_isNormal hA)
   let c : ℂ := ((Real.sqrt r)⁻¹ : ℝ)
   have hc : c ≠ 0 := Complex.ofReal_ne_zero.mpr (inv_ne_zero (Real.sqrt_pos.mpr hr).ne')
   have hEq : ∀ i, B i = c • ((X : Matrix _ _ ℂ) * A i * ((X⁻¹ : GL _ ℂ) : Matrix _ _ ℂ)) :=
     fun i ↦ by simpa only [c, Matrix.mul_smul, Matrix.smul_mul] using hX i
   exact ⟨B, X, c, isNormal_of_gaugeEquiv ((isNormal_smul_iff hc A).2 hA) ⟨X, hX⟩, hBU, hc, hEq,
     samePositiveMpvRay_of_smul_gaugeEquiv c hc ⟨X, hX⟩⟩
-
-private theorem mb_gaugePhaseEquiv_symm {d D : ℕ} {A B : MPSTensor d D}
-    (h : GaugePhaseEquiv A B) : GaugePhaseEquiv B A := by
-  obtain ⟨X, c, hc, hX⟩ := h
-  let Xm : Matrix (Fin D) (Fin D) ℂ := X.val
-  let Xi : Matrix (Fin D) (Fin D) ℂ := (X⁻¹ : GL (Fin D) ℂ).val
-  have hXinv : Xi * Xm = 1 := Units.inv_mul X
-  refine ⟨X⁻¹, c⁻¹, inv_ne_zero hc, fun i ↦ ?_⟩
-  have h1 := congrArg (fun Z ↦ c⁻¹ • (Xi * Z * Xm)) (hX i)
-  have hL : c⁻¹ • (Xi * (c • (Xm * A i * Xi)) * Xm) = A i := by
-    simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ hc, one_smul,
-      Matrix.mul_assoc, ← Matrix.mul_assoc Xi Xm, hXinv, Matrix.one_mul, Matrix.mul_one]
-  exact hL.symm.trans h1.symm
 
 private theorem mb_mpvOverlap_tendsto_zero_unital {d D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂]
     {A : MPSTensor d D₁} {B : MPSTensor d D₂}
@@ -150,15 +133,8 @@ private theorem mb_evalWord_conj_smul {d D : ℕ} {A B : MPSTensor d D}
     (X : GL (Fin D) ℂ) (c : ℂ) (hRel : ∀ i, B i = c • (X.val * A i * ((X⁻¹ : GL _ ℂ).val)))
     (w : List (Fin d)) :
     Kraus.evalWord B w = c ^ w.length • (X.val * Kraus.evalWord A w * ((X⁻¹ : GL _ ℂ).val)) := by
-  have hXinv : ((X⁻¹ : GL _ ℂ).val) * X.val = 1 := Units.inv_mul X
-  have hXmul : X.val * ((X⁻¹ : GL _ ℂ).val) = 1 := Units.mul_inv X
-  induction w with
-  | nil => simp only [Kraus.evalWord_nil, List.length_nil, pow_zero, one_smul, Matrix.mul_one,
-      hXmul]
-  | cons a tl ih =>
-    rw [Kraus.evalWord_cons, Kraus.evalWord_cons, hRel a, ih, List.length_cons, pow_succ]
-    simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.mul_assoc,
-      ← Matrix.mul_assoc ((X⁻¹ : GL _ ℂ).val) X.val, hXinv, Matrix.one_mul]
+  rw [show B = fun i ↦ c • (X.val * A i * ((X⁻¹ : GL _ ℂ).val)) from funext hRel,
+    Kraus.evalWord_smul, evalWord_gauge X (fun _ ↦ rfl)]
 
 private theorem mb_eq_inv_dim_trace_smul_one_of_commute {d D : ℕ} {A : MPSTensor d D}
     (hA : Kraus.IsNormal A) (hD : 0 < D) (S : Matrix (Fin D) (Fin D) ℂ)
@@ -187,7 +163,8 @@ theorem exists_positive_wordTupleSpanTop_of_isNormal_blocks {d s : ℕ} {D : Fin
         GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) X)
           (cast (congrArg (MPSTensor d) h) Y) := by rintro n₁ _ rfl X Y h; exact h
     exact gaugePhaseEquiv_trans_same_dim (hcast hdim (B x) (Bu x) ⟨Xu x, cu x, hcu x, hBuEq x⟩)
-      (gaugePhaseEquiv_trans_same_dim hGP (mb_gaugePhaseEquiv_symm ⟨Xu y, cu y, hcu y, hBuEq y⟩))
+      (gaugePhaseEquiv_trans_same_dim hGP
+        (gaugePhaseEquiv_symm_same_dim ⟨Xu y, cu y, hcu y, hBuEq y⟩))
   obtain ⟨Lspan, hLspanPos, hSpanBu⟩ :=
     MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hBuNT hD hBuSep
   refine ⟨Lspan, hLspanPos, ?_⟩
@@ -483,29 +460,6 @@ end SameBlockUniqueness
 
 section SameGroundSpace
 
-private theorem mb_mpo_mulVec_mpv_of_exact_action {d r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
-    {M : Fin r → Fin s → Fin s → ℕ} {O : ∀ a : Fin r, MPOTensor d (χ a)}
-    {A : ∀ x : Fin s, MPSTensor d (D x)}
-    {VA : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ}
-    {WA : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ}
-    (hAct : ∀ a x, IsBiorthogonalDecomposition (actTensor (O a) (A x))
-      (fun q : (y : Fin s) × Fin (M a x y) ↦ A q.1)
-      (fun q ↦ VA a x q.1 q.2) (fun q ↦ WA a x q.1 q.2))
-    (a : Fin r) (x : Fin s) {N : ℕ} (hN : 0 < N) :
-    mpo (O a) N *ᵥ (fun s₀ : Fin N → Fin d ↦ mpv (A x) s₀) =
-      ∑ y : Fin s, (M a x y : ℂ) • fun s₀ : Fin N → Fin d ↦ mpv (A y) s₀ := by
-  ext s₀; rw [congrFun (mpo_mulVec_mpv (O a) (A x) N) s₀]
-  have hne : List.ofFn s₀ ≠ [] := by rw [Ne, List.ofFn_eq_nil_iff]; omega
-  simp only [mpv, coeff, (hAct a x).evalWord _ hne, Matrix.trace_sum, Fintype.sum_sigma,
-    Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-  refine Finset.sum_congr rfl fun y _ ↦ ?_
-  calc ∑ μ : Fin (M a x y), Matrix.trace (WA a x y μ * Kraus.evalWord (A y) (List.ofFn s₀) *
-          VA a x y μ)
-      = ∑ _μ : Fin (M a x y), Matrix.trace (Kraus.evalWord (A y) (List.ofFn s₀)) :=
-        Finset.sum_congr rfl fun μ _ ↦ by
-          rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, (hAct a x).retract ⟨y, μ⟩, Matrix.one_mul]
-    _ = (M a x y : ℂ) * Matrix.trace (Kraus.evalWord (A y) (List.ofFn s₀)) := by simp
-
 private theorem mb_exists_exact_action_lMatrix_eq_permute_of_gl_phase_locked
     {r s d : ℕ} {χ : Fin r → ℕ} {D₀ D₁ : Fin s → ℕ}
     {Nf : Fin r → Fin r → Fin r → ℕ} {M₀ : Fin r → Fin s → Fin s → ℕ}
@@ -650,7 +604,8 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
         GaugePhaseEquiv (cast (congrArg (MPSTensor d) h') X)
           (cast (congrArg (MPSTensor d) h') Y) := by rintro _ _ rfl _ _ h'; exact h'
     exact gaugePhaseEquiv_trans_same_dim (hcast hdim (A x) (Au x) ⟨Xu x, cu x, hcu x, hAuEq x⟩)
-      (gaugePhaseEquiv_trans_same_dim hGP (mb_gaugePhaseEquiv_symm ⟨Xu y, cu y, hcu y, hAuEq y⟩))
+      (gaugePhaseEquiv_trans_same_dim hGP
+        (gaugePhaseEquiv_symm_same_dim ⟨Xu y, cu y, hcu y, hAuEq y⟩))
   have hRangeEq : ∀ (N : ℕ), 2 ≤ N →
       (blockPeriodicMpvMapES B N).range = (blockPeriodicMpvMapES Au N).range := fun N hN ↦ by
     have : NeZero N := ⟨by omega⟩
@@ -683,7 +638,7 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
           have hsym : ∀ {n₁ n₂ : ℕ} (h' : n₁ = n₂) (X : MPSTensor d n₁) (Y : MPSTensor d n₂),
               GaugePhaseEquiv (cast (congrArg (MPSTensor d) h') X) Y →
               GaugePhaseEquiv (cast (congrArg (MPSTensor d) h'.symm) Y) X := by
-            rintro _ _ rfl _ _ h'; exact mb_gaugePhaseEquiv_symm h'
+            rintro _ _ rfl _ _ h'; exact gaugePhaseEquiv_symm_same_dim h'
           exact hsym hdim (Au y) (B x) hGP)
     let coeff : ℕ → Fin s → ℂ := fun N ↦ (GA N)⁻¹ *ᵥ fun z ↦ ⟪mpvState (Au z) N, mpvState (B x) N⟫_ℂ
     have hcoeff0 : ∀ y, Tendsto (fun N ↦ coeff N y) atTop (𝓝 0) := fun y ↦ by
@@ -728,7 +683,7 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
           GaugePhaseEquiv (cast (congrArg (MPSTensor d) hb) X₂) Y →
           GaugePhaseEquiv (cast (congrArg (MPSTensor d) (ha.trans hb.symm)) X₁) X₂ := by
         rintro _ _ _ rfl rfl _ _ _ p1 p2
-        exact gaugePhaseEquiv_trans_same_dim p1 (mb_gaugePhaseEquiv_symm p2)
+        exact gaugePhaseEquiv_trans_same_dim p1 (gaugePhaseEquiv_symm_same_dim p2)
       exact hcast h1 h2 (B x₁) (B x₂) (Au y₁) g1 g2
     exact hBSep x₁ x₂ hne ((hdim x₁).trans (congrArg D₀ hfx |>.trans (hdim x₂).symm))
       (hcomp hfx (hdim x₁) (hdim x₂) (hGP x₁) (hGP x₂))
@@ -737,7 +692,7 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
   have hRelA : ∀ x : Fin s, ∃ (γ : ℂ) (X : GL (Fin (D₀ (σ x))) ℂ), γ ≠ 0 ∧
       ∀ i, cast (congrArg (MPSTensor d) (hdim' x)) (B x) i =
         γ • ((X : Matrix _ _ ℂ) * A (σ x) i * ((X⁻¹ : GL _ ℂ) : Matrix _ _ ℂ)) := fun x ↦ by
-    obtain ⟨Z, ω, hω, hZ⟩ := mb_gaugePhaseEquiv_symm (hGP x)
+    obtain ⟨Z, ω, hω, hZ⟩ := gaugePhaseEquiv_symm_same_dim (hGP x)
     refine ⟨ω * cu (f x), Z * Xu (f x), mul_ne_zero hω (hcu (f x)), fun i ↦ ?_⟩
     change cast (congrArg (MPSTensor d) (hdim x)) (B x) i =
       (ω * cu (f x)) • ((Z * Xu (f x)).val * A (f x) i * (((Z * Xu (f x))⁻¹ : GL _ ℂ).val))
@@ -761,8 +716,8 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
   have hCoeffEq : ∀ a x y, ∀ᶠ N : ℕ in atTop,
       (M₁ a x y : ℂ) = (M₀ a (σ x) (σ y) : ℂ) * (γ x / γ y) ^ N := fun a x y ↦ by
     filter_upwards [eventually_ge_atTop 1, hGB_det.eventually_ne one_ne_zero] with N hN hdet
-    have hL1 := mb_mpo_mulVec_mpv_of_exact_action hActB a x hN
-    have hL0 := mb_mpo_mulVec_mpv_of_exact_action hActA a (σ x) hN
+    have hL1 := isMPOSymmetricFamily_of_biorthogonalDecompositions VB WB hActB a x N hN
+    have hL0 := isMPOSymmetricFamily_of_biorthogonalDecompositions VA WA hActA a (σ x) N hN
     have hEqVec : ∑ u : Fin s, ((M₁ a x u : ℂ) - (M₀ a (σ x) (σ u) : ℂ) * (γ x / γ u) ^ N) •
         mpvState (B u) N = 0 := by
       apply PiLp.ext; intro s₀
@@ -772,7 +727,7 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
         simp only [Matrix.mulVec, dotProduct, hmpvRel x N, Finset.mul_sum]
         exact Finset.sum_congr rfl fun t _ ↦ by ring
       rw [hscaled, h0] at h1
-      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum] at h1
+      simp only [Finset.mul_sum] at h1
       rw [← Equiv.sum_comp σ (fun z ↦ (γ x) ^ N * ((M₀ a (σ x) z : ℂ) * mpv (A z) s₀))] at h1
       have hterm : ∀ u : Fin s,
           (γ x) ^ N * ((M₀ a (σ x) (σ u) : ℂ) * mpv (A (σ u)) s₀) =

@@ -3949,14 +3949,21 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixPermGaugeEquiv`,
   and `MPSTensor.MPOSymmetry.exists_not_hasMultiBlockHaarCointegral_of_isFusionRing`.
 - **Caveat:** establishes unconditional varying-bond multi-block phase
-  invariance from a single Haar-cointegral (in particular, unitarizable or
-  unitary fusion-ring) endpoint and bidirectional fixed-`F` phase classification
-  under joint scalar physical Gram matrices, periodic-adjoint closure, and
-  dimension-preserving active transitions; the Yang--Lee Fibonacci witness
-  `yangLeeLSymbols` proves that `HasMultiBlockHaarCointegral` fails strictly for
-  non-unitarizable multi-block fusion-ring solutions, and beyond-MPS gapped
-  Hamiltonian necessity without pointwise bounded-bond exact-MPS ground lines
-  remains open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+  invariance from a single Haar-cointegral endpoint (in particular, any
+  unitarizable or unitary fusion-ring endpoint with identity unit-channel
+  action `M₀ e x y = if x = y then 1 else 0`) and bidirectional fixed-`F`
+  phase classification for fusion rings with unitary endpoint action
+  `L`-matrices under simultaneous one-site spanning, joint scalar physical Gram
+  matrices, invertible dual-channel MPO adjoint similarities,
+  dimension-preserving active transitions, proportional-to-adjoint action maps,
+  and normalized unit-channel cap data; the Yang--Lee Fibonacci witness
+  `yangLeeLSymbols` shows that there exists an invertible coupled-pentagon
+  solution over a fusion ring carrying no multi-block Haar cointegral (so the
+  multi-block Haar-cointegral locus is a strict subset of the invertible
+  coupled-pentagon locus even for regular modules over fusion rings), and
+  beyond-MPS gapped Hamiltonian necessity without pointwise bounded-bond
+  exact-MPS ground lines remains open
+  (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
 ## Exact circuits with initialized auxiliaries
 

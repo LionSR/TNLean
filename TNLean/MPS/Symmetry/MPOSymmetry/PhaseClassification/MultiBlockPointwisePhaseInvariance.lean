@@ -9,7 +9,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSameGroundS
 /-!
 # Multi-block varying-bond pointwise-normal phase invariance
 
-Wires multi-block regauged sequence stability (`MultiBlockPointwiseSequenceStability`) and
+Combines multi-block regauged sequence stability (`MultiBlockPointwiseSequenceStability`) and
 same-ground-space invariance (`MultiBlockSameGroundSpaceInvariance`) into multi-block local
 Ocneanu rigidity (`FusionMultiBlockOcneanuRigidity`) and block-permutation algebra
 (`MultiBlockBlockPermutation`) to prove unconditional varying-bond phase invariance for arbitrary
@@ -46,8 +46,8 @@ set_option linter.mathlibStandardSet true
 
 noncomputable section
 
-open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
-open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
+open Filter Topology MPOTensor MPSTensor MPTensor
+open scoped BigOperators Matrix ComplexOrder
 
 namespace MPSTensor.MPOSymmetry
 
@@ -311,7 +311,6 @@ theorem MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged
         (fun n u ↦ ⟨(hσPD n u).posSemidef, hσTr n u⟩) hσFix
     choose E K hK hSupport using fun u : Fin s ↦
       (hτMem u).1.isOrthogonalProjection_supportProj.exists_range_isometry
-    let C : ∀ u : Fin s, MPSTensor d (E u) := fun u i ↦ (K u)ᴴ * b u i * K u
     have hhLim : Tendsto (fun n ↦ P.interaction (x (φ (ψ n)))) atTop (𝓝 (P.interaction t₀)) :=
       (P.continuous.continuousWithinAt t₀.property).tendsto.comp
         (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
