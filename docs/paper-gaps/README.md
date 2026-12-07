@@ -1144,9 +1144,14 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   regauged-subsequence/continuous path gauge invariance on the multi-block Haar
   locus (`MultiBlockCoupledPentagon.lean`, `FusionMultiBlockCoproduct.lean`,
   `FusionMultiBlockHaarCointegral.lean`, `FusionMultiBlockOcneanuRigidity.lean`),
-  alongside the remaining off-Haar multi-block / multi-block varying-bond
-  pointwise exact-MPS path, non-scalar Gram sufficiency, and beyond-exact-MPS
-  path frontier.
+  unconditional varying-bond multi-block pointwise exact-MPS phase invariance,
+  bidirectional fixed-`F` multi-block phase classification via isometric
+  endpoint embeddings and three-stage canonical parent paths, and an explicit
+  Yang–Lee Fibonacci witness showing strictness of the multi-block Haar boundary
+  (`MultiBlockSameGroundSpaceInvariance.lean` through
+  `MultiBlockNonHaarYangLeeCounterexample.lean`), alongside the remaining
+  off-Haar multi-block rigidity, non-scalar Gram sufficiency, and
+  beyond-exact-MPS path frontier.
 - `glm23_mixed_path_parent_commutation.tex` (scope restriction, open) records
   that Section 5 takes the canonical parent along the mixed path without
   showing that it commutes with the common operators, gives an explicit
