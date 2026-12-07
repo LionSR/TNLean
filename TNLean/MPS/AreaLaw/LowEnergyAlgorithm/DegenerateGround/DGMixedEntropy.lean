@@ -3,16 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.KyFanNorm
-import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Entropy.VonNeumann.Bipartite
-import QICLean.Entropy.StrongSubadditivity.Basic
 import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
-import QICLean.ManyBody.Sites.RegionMatrix
+import QICLean.ManyBody.Entropy.MixedRegionEntropy
 import QICLean.ManyBody.Sites.Lattice.Chain
 import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
 import QICLean.Analysis.Parameter.LowDensityCountParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
@@ -26,11 +21,10 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensi
 Every density matrix supported on `G` diagonalizes into a convex combination of pure states in `G`.
 Any `δ`-viable regional subspace `S` of dimension at most `R` captures at least `1 - δ` of the
 reduced trace mass, whence Ky Fan's principle bounds the spectral tail beyond `R` by `δ`.
-We establish the general spectral-tail theorem (`mixed_cut_spectral_probability`), maximally mixed
-subspace entropy (`vonNeumannEntropy_maximallyMixed_subspace`), regional subadditivity and cut
-mutual-information identity (`regionMatrix_vonNeumannEntropy_union_le`,
-`mutualInformation_cutEquiv_eq`), degenerate ground-space mixed-state regional entropy and sharp
-maximally-mixed mutual-information area laws (capped and frustration-free uncapped), and
+Combining the general QICLean mixed-state spectral-tail, maximally-mixed subspace entropy, and
+regional subadditivity theorems (`QICLean.ManyBody.Entropy.MixedRegionEntropy`) with the physical
+dyadic viable-subspace families yields degenerate ground-space mixed-state regional entropy and
+sharp maximally-mixed mutual-information area laws (capped and frustration-free uncapped), and
 bandwidth-uniform low-density mixed-state entropy and mutual-information area laws with one
 universal constant `K > 0` quantified before `etaLD > 0`.
 
@@ -52,61 +46,12 @@ namespace TNLean.MPS.AreaLaw
 
 section MixedViableSpectralTail
 
-private lemma trace_re_starProjectionMatrix
-    {α : Type*} [Fintype α] [DecidableEq α] (S : Submodule ℂ (EuclideanSpace ℂ α)) :
-    S.starProjectionMatrix.trace.re = (Module.finrank ℂ S : ℝ) := by
-  have hP := S.isStarProjection_starProjectionMatrix
-  rw [← Matrix.IsHermitian.rank_eq_trace_re_of_idem hP.isSelfAdjoint hP.isIdempotentElem.eq,
-    Matrix.rank_eq_finrank_range_toLin _ (EuclideanSpace.basisFun α ℂ).toBasis
-      (EuclideanSpace.basisFun α ℂ).toBasis, ← Matrix.toEuclideanLin_eq_toLin_orthonormal,
-    Submodule.toEuclideanLin_starProjectionMatrix, Submodule.range_starProjection]
-
 private lemma ne_bot_of_trace_one_range_le {α : Type*} [Fintype α] [DecidableEq α]
     {ρ : Matrix α α ℂ} {G : Submodule ℂ (EuclideanSpace ℂ α)} (hρ1 : ρ.trace = 1)
     (hsupp : LinearMap.range (Matrix.toEuclideanLin ρ) ≤ G) : G ≠ ⊥ := fun hbot ↦ by
   have hρ0 : ρ = 0 := Matrix.toEuclideanLin.injective (by
     rw [map_zero]; exact LinearMap.ext fun x ↦ (Submodule.mem_bot ℂ).mp (hbot ▸ hsupp ⟨x, rfl⟩))
   rw [hρ0, Matrix.trace_zero] at hρ1; exact zero_ne_one hρ1
-
-private theorem toEuclideanLin_starProjectionMatrix_kronecker_one
-    {σ β : Type*} [Fintype σ] [Fintype β] [DecidableEq σ] [DecidableEq β]
-    (S : Submodule ℂ (EuclideanSpace ℂ σ)) :
-    Matrix.toEuclideanLin (S.starProjectionMatrix ⊗ₖ (1 : Matrix β β ℂ)) =
-      (Submodule.prodExt S β).starProjection.toLinearMap := by
-  refine LinearMap.ext fun w ↦ ?_
-  set u := Matrix.toEuclideanLin (S.starProjectionMatrix ⊗ₖ (1 : Matrix β β ℂ)) w
-  have hslice (b : β) : (WithLp.toLp 2 fun a ↦ u (a, b) : EuclideanSpace ℂ σ) =
-      S.starProjection (WithLp.toLp 2 fun a ↦ w (a, b)) := by
-    ext a
-    calc ((S.starProjectionMatrix ⊗ₖ (1 : Matrix β β ℂ)) *ᵥ WithLp.ofLp w) (a, b)
-        = (S.starProjectionMatrix *ᵥ (fun a' ↦ w (a', b))) a := by
-          simp [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
-            Matrix.one_apply]
-      _ = (S.starProjection (WithLp.toLp 2 fun a' ↦ w (a', b))) a :=
-          congrArg (fun x : EuclideanSpace ℂ σ ↦ x a) (LinearMap.congr_fun
-            (Submodule.toEuclideanLin_starProjectionMatrix S) (WithLp.toLp 2 fun a' ↦ w (a', b)))
-  refine ((Submodule.prodExt S β).eq_starProjection_of_mem_of_inner_eq_zero
-    (fun b ↦ by rw [hslice b]; exact S.starProjection_apply_mem _) fun z hz ↦ ?_).symm
-  rw [PiLp.inner_apply, Fintype.sum_prod_type_right]; refine Finset.sum_eq_zero fun b _ ↦ ?_
-  calc ∑ a : σ, ⟪(w - u) (a, b), z (a, b)⟫_ℂ
-      = ⟪(WithLp.toLp 2 fun a ↦ w (a, b)) - S.starProjection (WithLp.toLp 2 fun a ↦ w (a, b)),
-          (WithLp.toLp 2 fun a ↦ z (a, b) : EuclideanSpace ℂ σ)⟫_ℂ := by
-        rw [PiLp.inner_apply]; refine Finset.sum_congr rfl fun a _ ↦ ?_
-        simp [← congrArg (fun x : EuclideanSpace ℂ σ ↦ x a) (hslice b)]
-    _ = 0 := S.starProjection_inner_eq_zero _ _ (hz b)
-
-private theorem trace_mul_re_eq_sum_eigenbasis_inner
-    {α : Type*} [Fintype α] [DecidableEq α] {ρ Q : Matrix α α ℂ} (hρ : ρ.IsHermitian) :
-    (Q * ρ).trace.re = ∑ k : α,
-      (⟪hρ.eigenvectorBasis k, Matrix.toEuclideanLin Q (hρ.eigenvectorBasis k)⟫_ℂ).re *
-        hρ.eigenvalues k := by
-  rw [hρ.trace_mul_re_eq_sum_eigenbasis Q]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_; congr 2; rw [PiLp.inner_apply]
-  simp only [Matrix.mul_apply, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply,
-    Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, hρ.eigenvectorUnitary_apply,
-    Finset.sum_mul, RCLike.inner_apply]
-  rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
-    simp [mul_comm, mul_left_comm, mul_assoc]
 
 private noncomputable def actualRegionSplit
     {V : Type*} [Fintype V] [DecidableEq V]
@@ -133,237 +78,6 @@ private theorem actualRegionSplit_symm_eq
     (EuclideanSpace ℂ γ) (EuclideanSpace ℂ σ) (Submodule.euclideanTensorEquiv γ σ _)) = _
   rw [Submodule.euclideanTensorEquiv_symm_comm]; ext ⟨a, b⟩; rfl
 
-/-- **Mixed-state viable-subspace Ky Fan and spectral-tail bound.**
-For any density matrix `ρ` supported on `G`, every `δ`-viable regional subspace `S` of dimension
-at most `R` captures at least `1 - δ` of the reduced trace mass, bounding the leading
-`R`-eigenvalue sum below by `1 - δ` and the tail beyond `R` above by `δ`.
-Supporting ALVV, arXiv:1602.08828v2, proof of `thm:al-dg`, lines 1080–1099, and Wolf Lemma 3.1. -/
-theorem mixed_cut_spectral_probability
-    {α σ β : Type*} [Fintype α] [Fintype σ] [Fintype β]
-    [DecidableEq α] [DecidableEq σ] [DecidableEq β]
-    (c : α ≃ σ × β)
-    (Tm : EuclideanSpace ℂ α ≃ₗᵢ[ℂ] (EuclideanSpace ℂ σ ⊗[ℂ] EuclideanSpace ℂ β))
-    (hTm : ∀ ψ, (Submodule.euclideanTensorEquiv σ β).symm (Tm ψ) =
-      LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ c ψ)
-    (G : Submodule ℂ (EuclideanSpace ℂ α))
-    {ρ : Matrix α α ℂ} (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1)
-    (hsupp : LinearMap.range (Matrix.toEuclideanLin ρ) ≤ G) :
-    let ρσ := Matrix.partialTraceRight (ρ.submatrix c.symm c.symm)
-    let hρσ : ρσ.PosSemidef := (hρ.submatrix c.symm).partialTraceRight
-    let p := hρσ.isHermitian.eigenvalues₀
-    (∀ a, 0 ≤ p a) ∧ (∑ a, p a = 1) ∧
-      vonNeumannEntropy ρσ hρσ.isHermitian = Entropy.probabilityEntropy p ∧
-      ∀ (δ : ℝ) (S : Submodule ℂ (EuclideanSpace ℂ σ)) (R : ℕ),
-        Module.finrank ℂ S ≤ R →
-        Submodule.IsViable δ S (G.map Tm.toLinearEquiv.toLinearMap) →
-        1 - δ ≤ hρσ.isHermitian.kyFanNorm R ∧
-        (∑ a ∈ Finset.univ.filter
-          (fun a : Fin (Fintype.card σ) ↦ R ≤ a.val), p a) ≤ δ := by
-  intro ρσ hρσ p
-  have hρσ1 : ρσ.trace = 1 := by
-    dsimp only [ρσ]; rw [Matrix.trace_partialTraceRight, Matrix.trace_submatrix_equiv, hρ1]
-  have hdesc (a : Fin (Fintype.card σ)) : hρσ.isHermitian.descEigenvalue a.val = p a := by
-    simp only [Matrix.IsHermitian.descEigenvalue, dite_eq_left a.isLt, p]
-  refine ⟨fun a ↦ by rw [← hdesc a]; exact hρσ.descEigenvalue_nonneg a.val, ?_,
-    vonNeumannEntropy_eq_probabilityEntropy_eigenvalues₀ hρσ.isHermitian, ?_⟩
-  · simp_rw [← hdesc]; rw [Fin.sum_univ_eq_sum_range, hρσ.isHermitian.sum_descEigenvalue_card]
-    exact posSemidef_trace_one_eigenvalues_sum_one hρσ hρσ1
-  intro δ S R hSR hV
-  let eCut : EuclideanSpace ℂ α ≃ₗᵢ[ℂ] EuclideanSpace ℂ (σ × β) :=
-    LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ c
-  have hTmEq : Tm = eCut.trans (Submodule.euclideanTensorEquiv σ β) := by
-    ext ψ; simpa only [LinearIsometryEquiv.apply_symm_apply, LinearIsometryEquiv.trans_apply]
-      using congrArg (Submodule.euclideanTensorEquiv σ β) (hTm ψ)
-  have hClose : Submodule.IsCloseTo δ (Submodule.prodExt S β)
-      (G.map eCut.toLinearEquiv.toLinearMap) :=
-    (Submodule.isCloseTo_prodExt_iff_isViable S _).mpr
-      (by rwa [show (G.map eCut.toLinearEquiv.toLinearMap).map
-        (Submodule.euclideanTensorEquiv σ β).toLinearEquiv.toLinearMap =
-        G.map Tm.toLinearEquiv.toLinearMap by ext z; simp [hTmEq]])
-  let P : Matrix σ σ ℂ := S.starProjectionMatrix
-  let Q : Matrix α α ℂ := (P ⊗ₖ (1 : Matrix β β ℂ)).submatrix c c
-  have htraceEq : (P * ρσ).trace = (Q * ρ).trace := by
-    rw [Matrix.trace_mul_comm P ρσ]; dsimp only [ρσ]; rw [Matrix.trace_partialTraceRight_mul]
-    rw [← (show Q.submatrix c.symm c.symm = P ⊗ₖ (1 : Matrix β β ℂ) by simp [Q]),
-      Matrix.submatrix_mul_equiv, Matrix.trace_submatrix_equiv, Matrix.trace_mul_comm]
-  have hinnerRe (v : EuclideanSpace ℂ α) :
-      (⟪v, Matrix.toEuclideanLin Q v⟫_ℂ).re =
-        ‖(Submodule.prodExt S β).starProjection (eCut v)‖ ^ 2 := by
-    have hQapply : eCut (Matrix.toEuclideanLin Q v) =
-        (Submodule.prodExt S β).starProjection (eCut v) := by
-      rw [← show Matrix.toEuclideanLin (P ⊗ₖ (1 : Matrix β β ℂ)) (eCut v) =
-        (Submodule.prodExt S β).starProjection (eCut v) from
-        LinearMap.congr_fun (toEuclideanLin_starProjectionMatrix_kronecker_one S) (eCut v)]
-      ext ⟨a, b⟩; change (Q *ᵥ WithLp.ofLp v) (c.symm (a, b)) =
-        ((P ⊗ₖ (1 : Matrix β β ℂ)) *ᵥ WithLp.ofLp (eCut v)) (a, b)
-      simp only [Q, Matrix.mulVec, dotProduct, Matrix.submatrix_apply, Equiv.apply_symm_apply]
-      exact (Equiv.sum_comp c.symm fun x ↦ (P ⊗ₖ (1 : Matrix β β ℂ)) (a, b) (c x) * v x).symm.trans
-        (Finset.sum_congr rfl fun x _ ↦ by simp [eCut])
-    rw [← eCut.inner_map_map, hQapply, ← Complex.conj_re, inner_conj_symm]
-    simpa only [RCLike.re_to_complex, Submodule.norm_coe, Submodule.starProjection_apply] using
-      (Submodule.prodExt S β).re_inner_starProjection_eq_normSq (eCut v)
-  have htraceLower : 1 - δ ≤ (P * ρσ).trace.re := by
-    rw [htraceEq, trace_mul_re_eq_sum_eigenbasis_inner hρ.isHermitian]
-    calc 1 - δ = ∑ k : α, (1 - δ) * hρ.isHermitian.eigenvalues k := by
-          rw [← Finset.mul_sum, posSemidef_trace_one_eigenvalues_sum_one hρ hρ1, mul_one]
-      _ ≤ _ := Finset.sum_le_sum fun k _ ↦ by
-        rw [hinnerRe]; by_cases hk0 : hρ.isHermitian.eigenvalues k = 0
-        · simp [hk0]
-        · have hvG : hρ.isHermitian.eigenvectorBasis k ∈ G := by
-            have heig : Matrix.toEuclideanLin ρ (hρ.isHermitian.eigenvectorBasis k) =
-                (hρ.isHermitian.eigenvalues k : ℂ) • hρ.isHermitian.eigenvectorBasis k := by
-              ext i; simpa [Matrix.toLpLin_apply, Complex.real_smul] using
-                congrFun (hρ.isHermitian.mulVec_eigenvectorBasis k) i
-            simpa only [smul_smul, inv_mul_cancel₀ (by exact_mod_cast hk0 :
-              (hρ.isHermitian.eigenvalues k : ℂ) ≠ 0), one_smul] using
-              G.smul_mem ((hρ.isHermitian.eigenvalues k : ℂ)⁻¹)
-                (hsupp ⟨hρ.isHermitian.eigenvectorBasis k, heig⟩)
-          have hproj := Submodule.isCloseTo_iff.mp hClose
-            (eCut (hρ.isHermitian.eigenvectorBasis k)) ⟨_, hvG, rfl⟩
-          rw [eCut.norm_map, hρ.isHermitian.eigenvectorBasis.orthonormal.1 k, one_pow,
-            mul_one] at hproj
-          exact mul_le_mul_of_nonneg_right hproj (hρ.eigenvalues_nonneg k)
-  have hmass : 1 - δ ≤ hρσ.isHermitian.kyFanNorm R := htraceLower.trans (by
-    by_cases hlt : Module.finrank ℂ S < Fintype.card σ
-    · have hPstar := S.isStarProjection_starProjectionMatrix
-      exact (hρσ.isHermitian.trace_mul_re_le_kyFanNorm hlt hPstar.isSelfAdjoint
-        hPstar.isIdempotentElem.eq (trace_re_starProjectionMatrix S)).trans
-        (hρσ.kyFanNorm_mono hSR)
-    · have hcardLe : Fintype.card σ ≤ Module.finrank ℂ S := le_of_not_gt hlt
-      have hStop : S = ⊤ := Submodule.eq_top_of_finrank_eq (le_antisymm
-        (by simpa [finrank_euclideanSpace] using Submodule.finrank_le S)
-        (by simpa [finrank_euclideanSpace] using hcardLe))
-      have hP1 : P = 1 := Matrix.toEuclideanLin.injective (by
-        rw [Submodule.toEuclideanLin_starProjectionMatrix, hStop, Submodule.starProjection_top,
-          Matrix.toLpLin_one]; rfl)
-      rw [hP1, Matrix.one_mul,
-        hρσ.isHermitian.kyFanNorm_eq_trace_re_of_card_le (hcardLe.trans hSR)])
-  refine ⟨hmass, ?_⟩
-  change (∑ a ∈ Finset.univ.filter (fun a : Fin (Fintype.card σ) ↦ R ≤ a.val),
-    hρσ.isHermitian.eigenvalues₀ a) ≤ δ
-  rw [hρσ.isHermitian.sum_eigenvalues₀_filter_le, hρσ1]
-  simpa only [Complex.one_re] using (sub_le_comm.mp hmass)
-
-/-- **Maximally mixed state on a nonzero subspace.**
-For any nonzero subspace `G ⊆ ℂ^α`, the normalized projector `ρ_G = (dim G)⁻¹ • P_G` is positive
-semidefinite with trace `1`, range in `G`, and exact von Neumann entropy `log (dim G)`. -/
-theorem vonNeumannEntropy_maximallyMixed_subspace
-    {α : Type*} [Fintype α] [DecidableEq α]
-    (G : Submodule ℂ (EuclideanSpace ℂ α)) (hG : G ≠ ⊥) :
-    let r := Module.finrank ℂ G
-    let ρG : Matrix α α ℂ := ((r : ℂ)⁻¹) • G.starProjectionMatrix
-    ∃ hρG : ρG.PosSemidef, ρG.trace = 1 ∧
-      LinearMap.range (Matrix.toEuclideanLin ρG) ≤ G ∧
-      vonNeumannEntropy ρG hρG.isHermitian = Real.log (r : ℝ) := by
-  intro r ρG
-  have hr : 0 < r := Nat.lt_of_lt_of_le Nat.zero_lt_one (Submodule.one_le_finrank_iff.mpr hG)
-  have hPstar := G.isStarProjection_starProjectionMatrix
-  have hPh : G.starProjectionMatrix.IsHermitian := hPstar.isSelfAdjoint
-  have hPi : G.starProjectionMatrix * G.starProjectionMatrix = G.starProjectionMatrix :=
-    hPstar.isIdempotentElem.eq
-  have hρGpos : ρG.PosSemidef := (show G.starProjectionMatrix.PosSemidef by
-    rw [← (show G.starProjectionMatrix * G.starProjectionMatrixᴴ = G.starProjectionMatrix by
-      rw [hPh.eq, hPi])]; exact Matrix.posSemidef_self_mul_conjTranspose _).smul (by positivity)
-  have hρG1 : ρG.trace = 1 := by
-    have hPtr : G.starProjectionMatrix.trace = (r : ℂ) := Complex.ext
-      (by simpa [r] using trace_re_starProjectionMatrix G) (by
-        have him : star G.starProjectionMatrix.trace = G.starProjectionMatrix.trace := by
-          rw [← Matrix.trace_conjTranspose, hPh.eq]
-        simp only [Complex.star_def, Complex.conj_eq_iff_im] at him; simpa using him)
-    dsimp only [ρG]
-    rw [Matrix.trace_smul, smul_eq_mul, hPtr, inv_mul_cancel₀ (by exact_mod_cast hr.ne')]
-  have hsupp : LinearMap.range (Matrix.toEuclideanLin ρG) ≤ G := by
-    rintro _ ⟨x, rfl⟩; change Matrix.toEuclideanLin (((r : ℂ)⁻¹) • G.starProjectionMatrix) x ∈ G
-    rw [map_smul, LinearMap.smul_apply, Submodule.toEuclideanLin_starProjectionMatrix]
-    exact G.smul_mem _ (G.starProjection_apply_mem x)
-  have heig (k : α) :
-      hρGpos.isHermitian.eigenvalues k = 0 ∨ hρGpos.isHermitian.eigenvalues k = (r : ℝ)⁻¹ := by
-    let v := (hρGpos.isHermitian.eigenvectorBasis k).ofLp; let μ := hρGpos.isHermitian.eigenvalues k
-    have hv : ρG *ᵥ v = (μ : ℂ) • v := by
-      simpa [v, μ, Complex.real_smul] using hρGpos.isHermitian.mulVec_eigenvectorBasis k
-    have hsq : ρG * ρG = ((r : ℂ)⁻¹) • ρG := by
-      dsimp only [ρG]; rw [Matrix.smul_mul, Matrix.mul_smul, hPi]
-    have heq : ((μ * μ : ℝ) : ℂ) • v = (((r : ℝ)⁻¹ * μ : ℝ) : ℂ) • v := by
-      calc ((μ * μ : ℝ) : ℂ) • v = (ρG * ρG) *ᵥ v := by
-            rw [← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul, hv, smul_smul, Complex.ofReal_mul]
-        _ = (((r : ℂ)⁻¹) • ρG) *ᵥ v := by rw [hsq]
-        _ = (((r : ℝ)⁻¹ * μ : ℝ) : ℂ) • v := by
-            rw [Matrix.smul_mulVec, hv, smul_smul]; congr 1; push_cast; rfl
-    have hreal : μ * μ = (r : ℝ)⁻¹ * μ := Complex.ofReal_inj.mp (smul_left_injective ℂ (fun h0 ↦
-      hρGpos.isHermitian.eigenvectorBasis.orthonormal.ne_zero k (WithLp.ofLp_injective 2 h0)) heq)
-    exact (mul_eq_zero.mp (show μ * (μ - (r : ℝ)⁻¹) = 0 by linarith only [hreal])).imp_right
-      sub_eq_zero.mp
-  refine ⟨hρGpos, hρG1, hsupp, ?_⟩; rw [vonNeumannEntropy]
-  simp_rw [fun k ↦ (heig k).elim (fun h0 ↦ by simp [h0] :
-      _ → Real.negMulLog (hρGpos.isHermitian.eigenvalues k) =
-        -(hρGpos.isHermitian.eigenvalues k) * Real.log ((r : ℝ)⁻¹))
-    (fun h1 ↦ by rw [h1, Real.negMulLog]), ← Finset.sum_mul, Finset.sum_neg_distrib]
-  rw [posSemidef_trace_one_eigenvalues_sum_one hρGpos hρG1, Real.log_inv]; ring
-
-/-- **Mixed-state regional subadditivity.**
-For any density matrix `ρ` and any two disjoint regions `R, T`, `S(ρ_{R ∪ T}) ≤ S(ρ_R) + S(ρ_T)`. -/
-theorem regionMatrix_vonNeumannEntropy_union_le
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (β : V → Type*) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    {ρ : Matrix ((v : V) → β v) ((v : V) → β v) ℂ}
-    (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (R T : Finset V) (hRT : Disjoint R T) :
-    vonNeumannEntropy (ManyBody.regionMatrix ρ (R ∪ T))
-        (ManyBody.regionMatrix_posSemidef β hρ (R ∪ T)).isHermitian ≤
-      vonNeumannEntropy (ManyBody.regionMatrix ρ R)
-          (ManyBody.regionMatrix_posSemidef β hρ R).isHermitian +
-        vonNeumannEntropy (ManyBody.regionMatrix ρ T)
-          (ManyBody.regionMatrix_posSemidef β hρ T).isHermitian := by
-  let e := (ManyBody.regionUnionEquiv (β := β) hRT).symm
-  have hsub := Entropy.subadditivity _ ((ManyBody.regionMatrix_posSemidef β hρ (R ∪ T)).submatrix e)
-    (by rw [Matrix.trace_submatrix_equiv, ManyBody.trace_regionMatrix, hρ1])
-  rw [vonNeumannEntropy_congr (ManyBody.partialTraceRight_regionMatrix_union β ρ R T hRT) _
-      (ManyBody.regionMatrix_posSemidef β hρ R).isHermitian,
-    vonNeumannEntropy_congr (ManyBody.partialTraceLeft_regionMatrix_union β ρ R T hRT) _
-      (ManyBody.regionMatrix_posSemidef β hρ T).isHermitian] at hsub
-  rwa [vonNeumannEntropy_submatrix_equiv e _
-    (ManyBody.regionMatrix_posSemidef β hρ (R ∪ T)).isHermitian] at hsub
-
-/-- **Cut-bipartition mutual information identity.**
-For any Hermitian matrix `ρ` and any region `A`, the bipartite quantum mutual information of `ρ`
-reindexed across `(A, Aᶜ)` equals `S(ρ_A) + S(ρ_{Aᶜ}) - S(ρ)`. -/
-theorem mutualInformation_cutEquiv_eq
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (β : V → Type*) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (ρ : Matrix ((v : V) → β v) ((v : V) → β v) ℂ) (hρ : ρ.IsHermitian) (A : Finset V) :
-    let eA := (Fintype.equivFin (ManyBody.RegionConfig β A)).symm
-    let eB := (Fintype.equivFin (ManyBody.ComplConfig β A)).symm
-    let e := (eA.prodCongr eB).trans (ManyBody.cutEquiv β A).symm
-    _root_.mutualInformation (ρ.submatrix e e) (hρ.submatrix e) =
-      vonNeumannEntropy (ManyBody.regionMatrix ρ A)
-          (Matrix.partialTraceRight_isHermitian (hρ.submatrix (ManyBody.cutEquiv β A).symm)) +
-        vonNeumannEntropy (ManyBody.regionMatrix ρ Aᶜ)
-          (Matrix.partialTraceRight_isHermitian (hρ.submatrix (ManyBody.cutEquiv β Aᶜ).symm)) -
-        vonNeumannEntropy ρ hρ := by
-  intro eA eB e
-  let ω := ρ.submatrix (ManyBody.cutEquiv β A).symm (ManyBody.cutEquiv β A).symm
-  have hω : ω.IsHermitian := hρ.submatrix (ManyBody.cutEquiv β A).symm
-  have hmi := Entropy.mutualInformation_submatrix_prod_equiv eA eB ω hω
-  rw [vonNeumannEntropy_submatrix_equiv (ManyBody.cutEquiv β A).symm ρ hρ] at hmi
-  have hcomplMat : ManyBody.regionMatrix ρ Aᶜ = (Matrix.partialTraceLeft ω).reindex
-      (ManyBody.complementEquiv β A) (ManyBody.complementEquiv β A) := by
-    let f := (ManyBody.complementEquiv β Aᶜ).trans (ManyBody.configurationCongr β (compl_compl A))
-    have hcut (x : ManyBody.RegionConfig β Aᶜ) (c : ManyBody.ComplConfig β Aᶜ) :
-        (ManyBody.cutEquiv β Aᶜ).symm (x, c) =
-          (ManyBody.cutEquiv β A).symm (f c, (ManyBody.complementEquiv β A).symm x) := by
-      funext v; by_cases hv : v ∈ A
-      · rw [ManyBody.cutEquiv_symm_apply_not_mem _ _ (Finset.notMem_compl.mpr hv),
-          ManyBody.cutEquiv_symm_apply_mem _ _ hv]
-        simp [f, ManyBody.configurationCongr_apply, ManyBody.complementEquiv]
-      · rw [ManyBody.cutEquiv_symm_apply_mem _ _ (Finset.mem_compl.mpr hv),
-          ManyBody.cutEquiv_symm_apply_not_mem _ _ hv]; rfl
-    ext a b; simp only [Matrix.reindex_apply, Matrix.submatrix_apply, ManyBody.regionMatrix_apply,
-      Matrix.partialTraceLeft_apply, ω, hcut]
-    exact f.sum_comp fun c ↦ ρ ((ManyBody.cutEquiv β A).symm (c, _))
-      ((ManyBody.cutEquiv β A).symm (c, _))
-  rwa [← (vonNeumannEntropy_congr (hcomplMat.trans (Matrix.reindex_apply _ _ _)) _
-      ((Matrix.isHermitian_submatrix_equiv _).mpr (Matrix.partialTraceLeft_isHermitian hω))).trans
-      (vonNeumannEntropy_submatrix_equiv _ _ _)] at hmi
-
 private theorem maximallyMixed_mutualInformation_of_interval_bound {L q : ℕ}
     (G : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (hG : G ≠ ⊥) (M : ℝ)
     (hInt : ∀ (ρ : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (hρ : ρ.PosSemidef), ρ.trace = 1 →
@@ -380,7 +94,13 @@ private theorem maximallyMixed_mutualInformation_of_interval_bound {L q : ℕ}
           vonNeumannEntropy ρG hρG.isHermitian ≤ 2 * M - Real.log (r : ℝ)) ∧
       (∀ p r' : ℕ, p ≤ r' → r' ≤ L → S (interval L p r') + S (interval L p r')ᶜ -
           vonNeumannEntropy ρG hρG.isHermitian ≤ 3 * M - Real.log (r : ℝ)) := by
-  intro r ρG; obtain ⟨hρG, hρG1, hsupp, hentG⟩ := vonNeumannEntropy_maximallyMixed_subspace G hG
+  intro r ρG
+  have hρG : ρG.PosSemidef := G.maximallyMixedState_posSemidef
+  have hρG1 : ρG.trace = 1 := G.trace_maximallyMixedState hG
+  have hsupp : LinearMap.range (Matrix.toEuclideanLin ρG) ≤ G :=
+    (G.range_toEuclideanLin_maximallyMixedState hG).le
+  have hentG : vonNeumannEntropy ρG hρG.isHermitian = Real.log (r : ℝ) :=
+    G.vonNeumannEntropy_maximallyMixedState hG
   refine ⟨hρG, hρG1, hentG, ?_, ?_⟩
   · intro k hkL; rw [hentG]
     linarith only [hInt ρG hρG hρG1 hsupp 0 k (Nat.zero_le k) hkL,
@@ -389,17 +109,13 @@ private theorem maximallyMixed_mutualInformation_of_interval_bound {L q : ℕ}
     have hcomplEq : (interval L p r')ᶜ = interval L 0 p ∪ interval L r' L := by
       ext i; simp only [Finset.mem_compl, Finset.mem_union, ManyBody.mem_interval]
       have := i.isLt; omega
-    have hcongr := (vonNeumannEntropy_congr
-      (ManyBody.regionMatrix_congr_region (fun _ : Fin L ↦ Fin q) ρG hcomplEq).symm
-      (ManyBody.regionMatrix_posSemidef (fun _ ↦ Fin q) hρG (interval L p r')ᶜ).isHermitian
-      ((ManyBody.regionMatrix_posSemidef (fun _ ↦ Fin q) hρG _).isHermitian.submatrix _)).trans
-      (vonNeumannEntropy_submatrix_equiv _ _
-        (ManyBody.regionMatrix_posSemidef (fun _ ↦ Fin q) hρG _).isHermitian)
+    have hcongr := ManyBody.regionMatrix_vonNeumannEntropy_congr_region
+      (fun _ : Fin L ↦ Fin q) hρG.isHermitian hcomplEq
     dsimp only; rw [hcongr, hentG]
     linarith only [hInt ρG hρG hρG1 hsupp p r' hpr hrL,
       hInt ρG hρG hρG1 hsupp 0 p (Nat.zero_le p) (hpr.trans hrL),
       hInt ρG hρG hρG1 hsupp r' L hrL le_rfl,
-      regionMatrix_vonNeumannEntropy_union_le (fun _ : Fin L ↦ Fin q) hρG hρG1
+      ManyBody.regionMatrix_vonNeumannEntropy_union_le (fun _ : Fin L ↦ Fin q) hρG hρG1
         (interval L 0 p) (interval L r' L)
         (Finset.disjoint_left.mpr fun i hp hr ↦ by rw [ManyBody.mem_interval] at hp hr; omega)]
 end MixedViableSpectralTail
@@ -451,7 +167,7 @@ theorem exists_physical_dg_interval_mixed_entropy_bound :
   let D : ℕ → ℕ := fun i ↦ let m := q * 2 ^ i; let ui := 1 + Real.log (m : ℝ) + Real.log (1 / g)
     (m * ⌈A * ui ^ 2 / g⌉₊ ^ 2) ^ (22 * ⌈A * ui ^ 2 / g⌉₊)
   have hqm (i : ℕ) : q ≤ q * 2 ^ i := Nat.le_mul_of_pos_right q (pow_pos (by decide) i)
-  obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := mixed_cut_spectral_probability
+  obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
     (ManyBody.cutEquiv beta J) Tm (actualRegionSplit_symm_eq beta J) G hρ hρ1 hsupp
   let hρJ := ManyBody.regionMatrix_posSemidef beta hρ J
   have htail (i : ℕ) (_ : i < Fintype.card (ManyBody.RegionConfig beta J)) :
@@ -785,7 +501,7 @@ theorem exists_uniform_bandwidth_low_density_mixed_regional_entropy :
             2))).trans (Nat.le_self_pow (by omega : 22 * ellD i ≠ 0) _)
         exact ⟨(Nat.one_le_pow i 2 (by decide)).trans htwoD, htwoD,
           ld_mixed_log_count_le_Keff_cube hA100 hcA hLD hg hg1 hm hlogm hlog⟩
-      obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := mixed_cut_spectral_probability
+      obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
         (ManyBody.cutEquiv beta J) Tm (actualRegionSplit_symm_eq beta J)
         (G (etaLD - v)) hρ hρ1 hsupp
       let hρJ := ManyBody.regionMatrix_posSemidef beta hρ J

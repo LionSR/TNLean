@@ -622,7 +622,7 @@ mixed spectral projectors.
 
 \begin{lemma}[Mixed-state viable-subspace spectral tails]
     \label{lem:mixed_cut_spectral_probability}
-    \lean{TNLean.MPS.AreaLaw.mixed_cut_spectral_probability}
+    \lean{Submodule.mixed_cut_spectral_probability}
     \leanok
     Let $c:\alpha\simeq\sigma\times\beta$ be a bijection of finite
     configuration sets, let $T_m:\mathcal H_\alpha\simeq\mathcal H_\sigma
@@ -668,9 +668,13 @@ mixed spectral projectors.
 
 \begin{lemma}[Maximally mixed subspace entropy, regional subadditivity, and cut mutual information]
     \label{lem:mixed_maximally_mixed_and_subadditivity}
-    \lean{TNLean.MPS.AreaLaw.vonNeumannEntropy_maximallyMixed_subspace,
-        TNLean.MPS.AreaLaw.regionMatrix_vonNeumannEntropy_union_le,
-        TNLean.MPS.AreaLaw.mutualInformation_cutEquiv_eq}
+    \lean{Submodule.maximallyMixedState,
+        Submodule.maximallyMixedState_posSemidef,
+        Submodule.trace_maximallyMixedState,
+        Submodule.range_toEuclideanLin_maximallyMixedState,
+        Submodule.vonNeumannEntropy_maximallyMixedState,
+        ManyBody.regionMatrix_vonNeumannEntropy_union_le,
+        ManyBody.mutualInformation_cutEquiv_eq}
     \leanok
     \begin{enumerate}
         \item For every nonzero subspace $G\subseteq\mathcal H_\alpha$ of
