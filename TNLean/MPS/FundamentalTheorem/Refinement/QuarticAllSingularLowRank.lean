@@ -22,10 +22,11 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 
 1. Univariate polynomial nonvanishing and cancellation lemmas over `ℂ`.
 2. Explicit `4 × 4` row-3 cofactor determinant expansion (`det_fin_four_row3`) and the
-   four identities (I1)--(I4) extracted from `det(t • diag(1, 1, 1, 0) + B) = 0`.
-3. All-singular `M_2(ℂ)` dichotomy (`allSingular_fin_two_kernel_or_range`) and rank-`≤ 1`
-   `M_4(ℂ)` dichotomy (`allSingular_rank_le_one_fin_four`).
-4. Left-right diagonal normal forms `diag(1, 1, 0, 0)` and `diag(1, 1, 1, 0)` on `M_4(ℂ)`.
+   four block identities extracted from `det(t • diag(1, 1, 1, 0) + B) = 0`.
+3. Rank-`≤ 1` `M_4(ℂ)` dichotomy (`allSingular_rank_le_one_fin_four`), 3-vector cross product
+   (`cross3`), and `3 + 1` block-diagonal embedding (`blockDiag31`).
+4. Left-right diagonal normal forms `diag(1, 1, 0, 0)` and `diag(1, 1, 1, 0)`, and `3 × 3`
+   minor rank criteria on `M_4(ℂ)`.
 5. The master rank-3 invertible-square lemma (`exists_isUnit_mem_sq_of_rank_three_mul`).
 
 **Scope restriction (algebraic `M_4(ℂ)` foundation):** Provides the polynomial, low-rank,
@@ -34,7 +35,7 @@ roots for arXiv:1708.00029, Theorem 4.1; see `docs/paper-gaps/dccsp17_root_kraus
 -/
 
 open Module (finrank)
-open scoped Matrix BigOperators Pointwise
+open scoped Matrix BigOperators
 
 namespace Matrix
 
@@ -185,7 +186,7 @@ theorem det_fin_four_row3 (M : Matrix (Fin 4) (Fin 4) ℂ) :
   simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succAbove]
   norm_num [Fin.lt_def]; ring
 
-/-- If `det(t • diag(1, 1, 1, 0) + B) = 0` for `t ∈ {-1, 0, 1, 2}`, then writing `B` in `3 + 1`
+/-- If `det(t • diag(1, 1, 1, 0) + B) = 0` for all `t ∈ ℂ`, then writing `B` in `3 + 1`
 blocks `(X, u; vᵀ, c)` yields the four identities `c = 0`, `vᵀ u = 0`, `vᵀ X u = 0`, and
 `vᵀ X² u = 0`. -/
 theorem det_add_diag1110_identities (B : Matrix (Fin 4) (Fin 4) ℂ)
@@ -426,6 +427,61 @@ theorem exists_submatrix_three_det_ne_zero_of_rank_three {M : Matrix (Fin 4) (Fi
     simp [Matrix.updateRow_apply]
   exact one_ne_zero (h1.symm.trans (congrFun (congrFun hEadj0 3) 3))
 
+/-- The standard complex cross product on `ℂ³`. -/
+def cross3 (a b : Fin 3 → ℂ) : Fin 3 → ℂ :=
+  ![a 1 * b 2 - a 2 * b 1, a 2 * b 0 - a 0 * b 2, a 0 * b 1 - a 1 * b 0]
+
+/-- Embeds a `3 × 3` matrix `T` into `M_4(ℂ)` as `diag(T, 1)`. -/
+def blockDiag31 (T : Matrix (Fin 3) (Fin 3) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
+  Matrix.of ![![T 0 0, T 0 1, T 0 2, 0],
+    ![T 1 0, T 1 1, T 1 2, 0],
+    ![T 2 0, T 2 1, T 2 2, 0],
+    ![0, 0, 0, 1]]
+
+/-- `blockDiag31` is multiplicative: `diag(A, 1) * diag(B, 1) = diag(A * B, 1)`. -/
+theorem blockDiag31_mul (A B : Matrix (Fin 3) (Fin 3) ℂ) :
+    blockDiag31 A * blockDiag31 B = blockDiag31 (A * B) := by
+  ext i j; simp only [Matrix.mul_apply, Fin.sum_univ_four]
+  fin_cases i <;> fin_cases j <;> simp [blockDiag31, Matrix.mul_apply, Fin.sum_univ_three]
+
+/-- `blockDiag31 1 = 1`. -/
+theorem blockDiag31_one : blockDiag31 (1 : Matrix (Fin 3) (Fin 3) ℂ) = 1 := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [blockDiag31]
+
+/-- Conjugating `diag(1, 1, 1, 0)` by `blockDiag31 T` fixes `diag(1, 1, 1, 0)`. -/
+theorem blockDiag31_conj_diag1110 {T Tinv : Matrix (Fin 3) (Fin 3) ℂ} (hTiT : Tinv * T = 1) :
+    blockDiag31 Tinv * Matrix.diagonal ![1, 1, 1, 0] * blockDiag31 T =
+      Matrix.diagonal ![1, 1, 1, 0] := by
+  ext i j
+  have hEntry (a b : Fin 3) :
+      Tinv a 0 * T 0 b + Tinv a 1 * T 1 b + Tinv a 2 * T 2 b = if a = b then 1 else 0 := by
+    have h := congrFun (congrFun hTiT a) b
+    simpa [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three] using h
+  simp only [Matrix.mul_apply, Fin.sum_univ_four]
+  fin_cases i <;> fin_cases j <;> simp [blockDiag31, hEntry]
+
+/-- If a `3 × 3` submatrix of `M ∈ M_4(ℂ)` has nonzero determinant, then `rank M ≥ 3`. -/
+theorem finrank_range_ge_three_of_submatrix_det_ne_zero {M : Matrix (Fin 4) (Fin 4) ℂ}
+    {r c : Fin 3 → Fin 4} (hdet : (M.submatrix r c).det ≠ 0) :
+    3 ≤ finrank ℂ (LinearMap.range M.mulVecLin) := by
+  let pr : Vec4 →ₗ[ℂ] (Fin 3 → ℂ) := ⟨⟨fun v i => v (r i), fun _ _ => rfl⟩, fun _ _ => rfl⟩
+  have hTop : (LinearMap.range M.mulVecLin).map pr = ⊤ := eq_top_iff.mpr fun v _ => by
+    obtain ⟨⟨B, Bi, hBBi, _⟩, hBeq⟩ :=
+      (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hdet)
+    have hB : B = M.submatrix r c := hBeq
+    let z : Fin 3 → ℂ := Bi *ᵥ v
+    refine ⟨M *ᵥ (∑ j : Fin 3, z j • Pi.single (c j) 1), ⟨_, rfl⟩, funext fun i => ?_⟩
+    change (M *ᵥ (∑ j : Fin 3, z j • Pi.single (c j) 1)) (r i) = v i
+    rw [Matrix.mulVec_sum]
+    have hEq' : (∑ j : Fin 3, (M *ᵥ (z j • Pi.single (c j) (1 : ℂ)))) (r i) = (B *ᵥ z) i := by
+      simp only [Finset.sum_apply, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul,
+        Matrix.mulVec_single_one, Matrix.mulVec, dotProduct]
+      exact Finset.sum_congr rfl fun j _ => by rw [hB]; simp [Matrix.submatrix_apply, mul_comm]
+    rw [hEq', show B *ᵥ z = v by simp [z, Matrix.mulVec_mulVec, hBBi]]
+  have h3 : 3 = finrank ℂ ((LinearMap.range M.mulVecLin).map pr) := by
+    rw [hTop, finrank_top, Module.finrank_fin_fun]
+  exact h3.le.trans (Submodule.finrank_map_le _ _)
+
 /-! ## Master rank-3 invertible-square lemma -/
 
 /-- **Master rank-3 invertible-square lemma on `M_4(ℂ)`.**
@@ -485,13 +541,6 @@ theorem exists_isUnit_mem_sq_of_rank_three_mul
     have hPQ : t • E + M = P * (t • (A * X) + B * Y) * Q := by
       rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, hEq]
     rw [hPQ, Matrix.det_mul, Matrix.det_mul, hs, mul_zero, zero_mul]
-  have hm1 := hDet (-1); have h0 := hDet 0; have h1 := hDet 1; have h2 := hDet 2
-  rw [det_fin_four_row3] at hm1 h0 h1 h2
-  simp only [E, Matrix.add_apply, Matrix.smul_apply, Matrix.diagonal_apply, smul_eq_mul,
-    Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Fin.reduceEq, ↓reduceIte,
-    zero_add, mul_zero, mul_one] at hm1 h0 h1 h2
-  have h6 : (6 : ℂ) * M 3 3 = 0 := by linear_combination h2 - 3 * h1 + 3 * h0 - hm1
-  exact hM33 ((mul_eq_zero.mp h6).resolve_left (by norm_num))
+  exact hM33 (det_add_diag1110_identities M hDet).1
 
 end Matrix

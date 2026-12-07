@@ -10,7 +10,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 /-!
 # Word expansion for `D = 4` four-dimensional Koszul subspaces
 
-Proves `Matrix.HasWordExpansion` for Class III (4-dimensional Koszul subspaces in `M_4(ℂ)`) feeding
+Proves `Matrix.HasWordExpansion` for 4-dimensional Koszul subspaces in `M_4(ℂ)`, feeding
 the unconditional `D = 4` and multi-4-block Theorem 4.1 proofs for
 de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
@@ -19,11 +19,11 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 2. `Matrix.finrank_le_mul_of_isKoszulSubspace`: every subspace `K ≤ S` satisfies
    `dim K ≤ dim (S * K)` (hence `dim K ≤ dim (S * K + K * S)`).
 3. `Matrix.exists_isUnit_mem_sq_of_isKoszulSubspace`: `S * S` contains an invertible matrix via
-   the Master Rank-3 Invertible-Square Lemma.
+   the master rank-3 invertible-square lemma.
 4. `Matrix.hasWordExpansion_of_isKoszulSubspace`: full `q = 2` `HasWordExpansion` for every
    irreducible non-`(3, 1)`-compressed 4-dimensional Koszul subspace.
 
-**Scope restriction (Class III `D = 4` word expansion):** Handles the 4-dimensional Koszul branch
+**Scope restriction (Koszul `D = 4` word expansion):** Handles the 4-dimensional Koszul branch
 of the `M_4(ℂ)` all-singular classification; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
@@ -31,23 +31,12 @@ of the `M_4(ℂ)` all-singular classification; see
 open Module (finrank)
 open Submodule (finrank_mono mul_mem_mul)
 open LinearMap (ker range mem_ker)
-open scoped Matrix BigOperators Pointwise
+open scoped Matrix BigOperators
 
 namespace Matrix
 
 private abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℂ
 private abbrev Vec4 := Fin 4 → ℂ
-private abbrev Vec3 := Fin 3 → ℂ
-
-private theorem finrank_map_add_finrank_inf_ker' {V W : Type*} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] (f : V →ₗ[ℂ] W)
-    (M : Submodule ℂ V) :
-    finrank ℂ (M.map f) + finrank ℂ (M ⊓ ker f : Submodule ℂ V) = finrank ℂ M := by
-  have hEq : (ker (f.comp M.subtype)).map M.subtype = M ⊓ ker f := by
-    ext x; simp [mem_ker, Submodule.mem_inf]; tauto
-  rw [← hEq, Submodule.finrank_map_subtype_eq,
-    ← show range (f.comp M.subtype) = M.map f by rw [LinearMap.range_comp, M.range_subtype]]
-  exact LinearMap.finrank_range_add_finrank_ker _
 
 private theorem mul_le_mul_left' {S A B : Submodule ℂ Mat4} (h : A ≤ B) : S * A ≤ S * B :=
   Submodule.mul_le.mpr fun _ hm _ ha => mul_mem_mul hm (h ha)
@@ -92,27 +81,6 @@ private theorem mul_span_singleton_mulVec_eq_zero {S : Submodule ℂ Mat4} {A : 
     change (X * (c • A)) *ᵥ v = 0
     rw [← Matrix.mulVec_mulVec, Matrix.smul_mulVec, hv, smul_zero, Matrix.mulVec_zero]
   exact hle hZ
-
-private theorem finrank_range_ge_three_of_submatrix_det_ne_zero {M : Mat4}
-    {r c : Fin 3 → Fin 4} (hdet : (M.submatrix r c).det ≠ 0) :
-    3 ≤ finrank ℂ (range M.mulVecLin) := by
-  let pr : Vec4 →ₗ[ℂ] Vec3 := ⟨⟨fun v i => v (r i), fun _ _ => rfl⟩, fun _ _ => rfl⟩
-  have hTop : (range M.mulVecLin).map pr = ⊤ := eq_top_iff.mpr fun v _ => by
-    obtain ⟨⟨B, Bi, hBBi, _⟩, hBeq⟩ :=
-      (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hdet)
-    have hB : B = M.submatrix r c := hBeq
-    let z : Vec3 := Bi *ᵥ v
-    refine ⟨M *ᵥ (∑ j : Fin 3, z j • Pi.single (c j) 1), ⟨_, rfl⟩, funext fun i => ?_⟩
-    change (M *ᵥ (∑ j : Fin 3, z j • Pi.single (c j) 1)) (r i) = v i
-    rw [Matrix.mulVec_sum]
-    have hEq' : (∑ j : Fin 3, (M *ᵥ (z j • Pi.single (c j) (1 : ℂ)))) (r i) = (B *ᵥ z) i := by
-      simp only [Finset.sum_apply, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul,
-        Matrix.mulVec_single_one, Matrix.mulVec, dotProduct]
-      exact Finset.sum_congr rfl fun j _ => by rw [hB]; simp [Matrix.submatrix_apply, mul_comm]
-    rw [hEq', show B *ᵥ z = v by simp [z, Matrix.mulVec_mulVec, hBBi]]
-  have h3 : 3 = finrank ℂ ((range M.mulVecLin).map pr) := by
-    rw [hTop, finrank_top, Module.finrank_fin_fun]
-  exact h3.le.trans (Submodule.finrank_map_le _ _)
 
 private theorem koszul_skew {S : Submodule ℂ Mat4} (φ : Vec4 ≃ₗ[ℂ] S)
     (hφ : ∀ v : Vec4, (φ v : Mat4) *ᵥ v = 0) (u v : Vec4) :
@@ -610,7 +578,7 @@ theorem exists_isUnit_mem_sq_of_isKoszulSubspace
       · exfalso; refine hwNotV₀ (by
           have := V₀.smul_mem c⁻¹ hv0; rwa [smul_smul, inv_mul_cancel₀ hc, one_smul] at this)
     rw [Matrix.mulVecLin_mul, LinearMap.range_comp]
-    have hrn := finrank_map_add_finrank_inf_ker' A.mulVecLin V₀
+    have hrn := Submodule.finrank_map_add_finrank_inf_ker A.mulVecLin V₀
     change finrank ℂ V₀ = 3 at hx₀3
     rw [hDisj, finrank_bot, add_zero, hx₀3] at hrn; exact hrn
   obtain ⟨y₀, hy₀0, hy₀A⟩ : ∃ y₀ : Vec4, y₀ ≠ 0 ∧ Aᵀ *ᵥ y₀ = 0 := by
@@ -670,7 +638,7 @@ theorem exists_isUnit_mem_sq_of_isKoszulSubspace
     (by rw [Matrix.transpose_mul, ← Matrix.mulVec_mulVec, hy₀A, Matrix.mulVec_zero])
     (by rw [← Matrix.mulVec_mulVec, hφ x, Matrix.mulVec_zero]) hPair
 
-/-- **Class III (`IsKoszulSubspace`) word expansion**: every irreducible, non-`(3, 1)`-compressed
+/-- **Koszul (`IsKoszulSubspace`) word expansion**: every irreducible, non-`(3, 1)`-compressed
 4-dimensional Koszul subspace `S ⊆ M_4(ℂ)` satisfies `HasWordExpansion S`. -/
 theorem hasWordExpansion_of_isKoszulSubspace
     (S : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ))

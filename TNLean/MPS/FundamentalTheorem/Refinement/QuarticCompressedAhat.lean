@@ -15,20 +15,20 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 1. `Matrix.rank_three_iff_of_compressed_two_one_std`: exact rank-3 characterization for a
    normalized `(2, 1)`-compressed matrix in terms of its bottom row `v` and cross product
    `ahat × bhat`.
-2. `Matrix.exists_isUnit_mem_sq_of_compressed_dim_ahat_ge_two_std`: Part I.2a invertible-square
-   theorem when `dim ahat(S) ≥ 2` via the Master Rank-3 Invertible-Square Lemma.
+2. `Matrix.exists_isUnit_mem_sq_of_compressed_dim_ahat_ge_two_std`: invertible-square theorem
+   when `dim ahat(S) ≥ 2` via the master rank-3 invertible-square lemma.
 3. `Matrix.exists_isUnit_mem_sq_of_compressed_cf_fg_two_std`: invertible-square theorem for the
-   `a ≡ 0`, `dim range(c, f) = 2`, `dim range(f, g) = 2` branch of Part I.2b.
+   `a ≡ 0`, `dim range(c, f) = 2`, `dim range(f, g) = 2` branch.
 
-**Scope restriction (Class I invertible-square branches):** Supplies the `q = 2` invertibility
-steps for `(2, 1)`-compressed subspaces in `M_4(ℂ)`; see
+**Scope restriction (`(2, 1)`-compressed invertible-square branches):** Supplies the `q = 2`
+invertibility steps for `(2, 1)`-compressed subspaces in `M_4(ℂ)`; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
 open Module (finrank)
 open Submodule (finrank_mono mul_mem_mul)
 open LinearMap (ker range mem_ker)
-open scoped Matrix BigOperators Pointwise
+open scoped Matrix
 
 namespace Matrix
 
@@ -39,8 +39,6 @@ private abbrev Vec2 := Fin 2 → ℂ
 
 private def ahat (M : Mat4) : Vec3 := ![M 0 2, M 1 2, M 3 2]
 private def bhat (M : Mat4) : Vec3 := ![M 0 3, M 1 3, M 3 3]
-private def cross3 (u v : Vec3) : Vec3 :=
-  ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
 private def nVec (M : Mat4) : Vec3 := cross3 (ahat M) (bhat M)
 private def x0Vec (M : Mat4) : Vec4 := ![-M 2 1, M 2 0, 0, 0]
 private def y0Vec (M : Mat4) : Vec4 := ![nVec M 0, nVec M 1, 0, nVec M 2]
@@ -78,26 +76,6 @@ private theorem rank_three_of_v_ne_zero_of_n_ne_zero {M : Mat4}
         (Submodule.finrank_eq_zero.mp h0 ▸ mem_ker.mpr (mulVec_x0Vec h21)))
     omega
   have hGe3 : 3 ≤ finrank ℂ (range M.mulVecLin) := by
-    have hSub (r c : Fin 3 → Fin 4) (hdet : (M.submatrix r c).det ≠ 0) :
-        3 ≤ finrank ℂ (range M.mulVecLin) := by
-      let π : Vec4 →ₗ[ℂ] Vec3 :=
-        ⟨⟨fun x i => x (r i), fun _ _ => rfl⟩, fun _ _ => rfl⟩
-      have hTop : (range M.mulVecLin).map π = ⊤ := eq_top_iff.mpr fun w _ => by
-        obtain ⟨⟨N, Ninv, hNNi, _⟩, hNeq⟩ :=
-          (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hdet)
-        have hN : N = M.submatrix r c := hNeq; subst hN
-        let u := Ninv *ᵥ w
-        let x : Vec4 := ∑ j : Fin 3, u j • Pi.single (c j) 1
-        refine ⟨M *ᵥ x, ⟨x, rfl⟩, funext fun i => ?_⟩
-        have h1 : π (M *ᵥ x) i = (M.submatrix r c *ᵥ u) i := by
-          simp only [π, LinearMap.coe_mk, AddHom.coe_mk, x, Matrix.mulVec_sum, Matrix.mulVec_smul,
-            Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Matrix.mulVec_single_one,
-            Matrix.mulVec, dotProduct, Matrix.submatrix_apply]
-          exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-        rw [h1, Matrix.mulVec_mulVec, hNNi, Matrix.one_mulVec]
-      calc 3 = finrank ℂ ((range M.mulVecLin).map π) := by
-            rw [hTop, finrank_top, Module.finrank_fin_fun]
-        _ ≤ finrank ℂ (range M.mulVecLin) := Submodule.finrank_map_le _ _
     obtain ⟨c0, hc0⟩ : ∃ c0 : Fin 2, M 2 c0.castSucc.castSucc ≠ 0 := by
       rcases hv with h | h
       · exact ⟨0, h⟩
@@ -117,15 +95,15 @@ private theorem rank_three_of_v_ne_zero_of_n_ne_zero {M : Mat4}
       · exact h21.2.2.2.1
       · exact h21.2.2.2.2.2
     rcases hn with h0 | h1 | h2
-    · refine hSub ![1, 3, 2] c ?_
+    · refine finrank_range_ge_three_of_submatrix_det_ne_zero (r := ![1, 3, 2]) (c := c) ?_
       rw [hdetForm 1 3 (hZero 1 (Or.inr (Or.inl rfl))) (hZero 3 (Or.inr (Or.inr rfl)))]
       refine mul_ne_zero hc0 fun h => h0 ?_
       simp [nVec, cross3, ahat, bhat]; linear_combination h
-    · refine hSub ![0, 3, 2] c ?_
+    · refine finrank_range_ge_three_of_submatrix_det_ne_zero (r := ![0, 3, 2]) (c := c) ?_
       rw [hdetForm 0 3 (hZero 0 (Or.inl rfl)) (hZero 3 (Or.inr (Or.inr rfl)))]
       refine mul_ne_zero hc0 fun h => h1 ?_
       simp [nVec, cross3, ahat, bhat]; linear_combination -h
-    · refine hSub ![0, 1, 2] c ?_
+    · refine finrank_range_ge_three_of_submatrix_det_ne_zero (r := ![0, 1, 2]) (c := c) ?_
       rw [hdetForm 0 1 (hZero 0 (Or.inl rfl)) (hZero 1 (Or.inr (Or.inl rfl)))]
       refine mul_ne_zero hc0 fun h => h2 ?_
       simp [nVec, cross3, ahat, bhat]; linear_combination h
@@ -329,7 +307,7 @@ private lemma nVecPoly_ne_zero_of_right {A B : Mat4} {k : Fin 3} (h : nVec B k �
        Finset.Nat.sum_antidiagonal_succ, Polynomial.coeff_C, Polynomial.coeff_X] at he ⊢;
      linear_combination he)
 
-/-- **Part I.2a (`S * S` invertibility when `dim â(S) ≥ 2`)**: for every normalized
+/-- **`S * S` invertibility when `dim â(S) ≥ 2`**: for every normalized
 `(2, 1)`-compressed subspace `S ≤ M_4(ℂ)` with `v(S) = ℂ²`, `f(S) = ℂ`, trivial common left
 kernel, a rank-3 matrix, and `dim â(S) ≥ 2` (witnessed by `M ∈ S` with `f(M) = 0` and `a(M) ≠ 0`),
 `S * S` contains an invertible matrix. -/
@@ -566,8 +544,8 @@ private theorem det_offdiag_two_two (Z : Mat4)
   rw [det_fin_four_row3]
   simp only [htl.1, htl.2.1, htl.2.2.1, htl.2.2.2]; ring
 
-/-- **Part I.2b (`S * S` invertibility when `a ≡ 0`, `dim range(c, f) = 2`,
-`dim range(f, g) = 2`)**: every normalized `(2, 1)`-compressed subspace `S ≤ M_4(ℂ)` with
+/-- **`S * S` invertibility when `a ≡ 0`, `dim range(c, f) = 2`,
+`dim range(f, g) = 2`**: every normalized `(2, 1)`-compressed subspace `S ≤ M_4(ℂ)` with
 `a ≡ 0`, `b(S) = v(S) = ℂ²`, `f(S) = ℂ`, and nonzero `c` and `g` on `ker f` contains an
 invertible matrix in `S * S`. -/
 theorem exists_isUnit_mem_sq_of_compressed_cf_fg_two_std

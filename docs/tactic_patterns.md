@@ -28,6 +28,31 @@ candidates are listed.
 
 ## Promoted
 
+### Rank-nullity on a finite-dimensional subspace — promoted (2026-12-07)
+
+- **Pattern:**
+  ```lean
+  private theorem finrank_map_add_finrank_inf_ker' {V W : Type*} [AddCommGroup V] [Module ℂ V]
+      [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] (f : V →ₗ[ℂ] W)
+      (M : Submodule ℂ V) :
+      finrank ℂ (M.map f) + finrank ℂ (M ⊓ ker f : Submodule ℂ V) = finrank ℂ M := by
+    have hEq : (ker (f.comp M.subtype)).map M.subtype = M ⊓ ker f := by
+      ext x; simp [mem_ker, Submodule.mem_inf]; tauto
+    rw [← hEq, Submodule.finrank_map_subtype_eq,
+      ← show range (f.comp M.subtype) = M.map f by rw [LinearMap.range_comp, M.range_subtype]]
+    exact LinearMap.finrank_range_add_finrank_ker _
+  ```
+- **Seen:** six identical private definitions across
+  `TNLean/MPS/FundamentalTheorem/Refinement/MultiThreeBlockRootRank.lean`,
+  `QuarticSkewExpansion.lean`, `QuarticKoszulExpansion.lean`,
+  `QuarticCompressedStepTwo.lean`, `QuarticCompressedNormForm.lean`, and
+  `QuarticRootRank.lean`.
+- **Abstraction:** `Submodule.finrank_map_add_finrank_inf_ker` in
+  `TNLean/MPS/FundamentalTheorem/Refinement/MultiThreeBlockRootRank.lean` (generalized over any
+  field `K`), reused across all six modules.
+- **Notes:** A single shared lemma removes all five duplicate private proofs (−45 Lean lines); no
+  tactic is needed.
+
 ### Matrix-level orthogonal subspace projection via `starProjection` — promoted (2026-12-02)
 
 - **Pattern:** transport a `Submodule ℂ (ι → ℂ)` across `(WithLp.linearEquiv 2 ℂ _).symm`,

@@ -21,7 +21,7 @@ Theorem 4.1, lines 715--818:
 3. `Matrix.hasWordExpansion_of_compressed_sq_one_std`: full `q = 3` `HasWordExpansion` for the
    `s_q = 1` normal form.
 
-**Scope restriction (Class I `s_q = 1` normal form):** Supplies the `q = 3` branch of Part I.2b
+**Scope restriction (`(2, 1)`-compressed `s_q = 1` normal form):** Supplies the `q = 3` branch
 for `(2, 1)`-compressed subspaces in `M_4(ℂ)`; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
@@ -29,7 +29,7 @@ for `(2, 1)`-compressed subspaces in `M_4(ℂ)`; see
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem mul_mem_mul mem_sup_left mem_sup_right)
 open LinearMap (ker range mem_ker)
-open scoped Matrix BigOperators Pointwise
+open scoped Matrix
 
 namespace Matrix
 
@@ -37,41 +37,6 @@ private abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℂ
 private abbrev Vec4 := Fin 4 → ℂ
 private abbrev Vec2 := Fin 2 → ℂ
 private abbrev Mat2 := Matrix (Fin 2) (Fin 2) ℂ
-private abbrev Mat42 := Matrix (Fin 4) (Fin 2) ℂ
-
-private def vLM : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Vec2 :=
-  ⟨⟨fun M => ![M 2 0, M 2 1], fun _ _ => funext fun i => by fin_cases i <;> simp⟩,
-   fun _ _ => funext fun i => by fin_cases i <;> simp⟩
-
-private lemma vLM_apply (M : Matrix (Fin 4) (Fin 4) ℂ) : vLM M = ![M 2 0, M 2 1] := rfl
-
-private def pLM : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Vec4 :=
-  ⟨⟨fun M i => M i 3, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-
-private lemma pLM_apply (M : Matrix (Fin 4) (Fin 4) ℂ) (i : Fin 4) : pLM M i = M i 3 := rfl
-
-private def fLM : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] ℂ :=
-  ⟨⟨fun M => M 3 2, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-
-private lemma fLM_apply (M : Matrix (Fin 4) (Fin 4) ℂ) : fLM M = M 3 2 := rfl
-
-private def piL : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Mat42 :=
-  ⟨⟨fun Z => Matrix.of fun i j => Z i j.castSucc.castSucc,
-    fun _ _ => Matrix.ext fun _ _ => rfl⟩,
-   fun _ _ => Matrix.ext fun _ _ => rfl⟩
-
-private lemma piL_apply (Z : Matrix (Fin 4) (Fin 4) ℂ) (i : Fin 4) (j : Fin 2) :
-    piL Z i j = Z i j.castSucc.castSucc := rfl
-
-private theorem finrank_map_add_finrank_inf_ker' {V W : Type*} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] (f : V →ₗ[ℂ] W)
-    (M : Submodule ℂ V) :
-    finrank ℂ (M.map f) + finrank ℂ (M ⊓ ker f : Submodule ℂ V) = finrank ℂ M := by
-  have hEq : (ker (f.comp M.subtype)).map M.subtype = M ⊓ ker f := by
-    ext x; simp [mem_ker, Submodule.mem_inf]; tauto
-  rw [← hEq, Submodule.finrank_map_subtype_eq,
-    ← show range (f.comp M.subtype) = M.map f by rw [LinearMap.range_comp, M.range_subtype]]
-  exact LinearMap.finrank_range_add_finrank_ker _
 
 private theorem det_block_upper_two_two (Z : Mat4)
     (hbl : Z 2 0 = 0 ∧ Z 2 1 = 0 ∧ Z 3 0 = 0 ∧ Z 3 1 = 0) :
@@ -137,7 +102,7 @@ private theorem triple_prod_sq_one (c0_23 c1_23 c0_33 c1_33 : ℂ) (M1 M2 M3 : M
       h3.1, h3.2.1, h3.2.2.1, h3.2.2.2.1, h3.2.2.2.2.1, h3.2.2.2.2.2.1, h3.2.2.2.2.2.2.1,
       h3.2.2.2.2.2.2.2.1, h3.2.2.2.2.2.2.2.2]; ring)
 
-/-- **Part I.2b.1 (`S ^ 3` invertibility for the `s_q = 1` normal form)**:
+/-- **`S ^ 3` invertibility for the `s_q = 1` normal form**:
 every subspace `S ≤ M_4(ℂ)` in the `s_q = 1` normal form (`a ≡ 0`, `c ≡ 0`, `b(S) = v(S) = ℂ²`,
 `f(S) = ℂ`) contains an invertible matrix in `S ^ 3`. -/
 theorem exists_isUnit_mem_cube_of_compressed_sq_one_std
@@ -224,19 +189,7 @@ theorem exists_isUnit_mem_cube_of_compressed_sq_one_std
         congrFun (congrFun hTiT a) b
     simp only [Matrix.mul_apply, Fin.sum_univ_four]
     fin_cases i <;> fin_cases j <;> simp [P, Pinv, hE]
-  let conj : Mat4 ≃ₐ[ℂ] Mat4 := AlgEquiv.ofLinearEquiv
-    ⟨⟨⟨fun M => Pinv * M * P, fun _ _ => by simp [mul_add, add_mul]⟩, fun _ _ => by simp⟩,
-     fun M => P * M * Pinv,
-     fun M => by
-       calc P * (Pinv * M * P) * Pinv = (P * Pinv) * M * (P * Pinv) := by simp [Matrix.mul_assoc]
-         _ = M := by simp [hPPi],
-     fun M => by
-       calc Pinv * (P * M * Pinv) * P = (Pinv * P) * M * (Pinv * P) := by simp [Matrix.mul_assoc]
-         _ = M := by simp [hPiP]⟩
-    (by simp [hPiP])
-    (fun X Y => by
-      calc Pinv * (X * Y) * P = Pinv * X * (P * Pinv) * Y * P := by simp [hPPi, Matrix.mul_assoc]
-        _ = (Pinv * X * P) * (Pinv * Y * P) := by simp [Matrix.mul_assoc])
+  let conj : Mat4 ≃ₐ[ℂ] Mat4 := conjByMat P Pinv hPPi hPiP
   let S' : Submodule ℂ Mat4 := S.map conj.toAlgHom.toLinearMap
   suffices hCube' : ∃ G ∈ S' ^ 3, IsUnit G by
     obtain ⟨G', hG'mem, hG'u⟩ := hCube'
@@ -513,7 +466,7 @@ theorem exists_isUnit_mem_cube_of_compressed_sq_one_std
     (fun h => ht 0 (Finset.mem_univ 0) (by simpa using h))
     (fun h => ht 1 (Finset.mem_univ 1) (by simpa using h))
 
-/-- **Part I.2b.2 (Step-3 word expansion for the `s_q = 1` normal form)**:
+/-- **Step-3 word expansion for the `s_q = 1` normal form**:
 for every subspace `S ≤ M_4(ℂ)` in the `s_q = 1` normal form (`a ≡ 0`, `c ≡ 0`, `b(S) = v(S) = ℂ²`,
 `f(S) = ℂ`, trivial common right kernel) and every `K ≤ S`, `dim K ≤ dim (wordExpand S K 3)`. -/
 theorem finrank_le_wordExpand_three_of_compressed_sq_one_std
@@ -555,9 +508,9 @@ theorem finrank_le_wordExpand_three_of_compressed_sq_one_std
       _ ≤ finrank ℂ (S.map pLM) := Submodule.finrank_map_le _ _
   let Kv : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ) := K ⊓ ker vLM
   let K0 : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ) := Kv ⊓ ker fLM
-  have hKrn := finrank_map_add_finrank_inf_ker' vLM K
-  have hKvrn := finrank_map_add_finrank_inf_ker' fLM Kv
-  have hTrn := finrank_map_add_finrank_inf_ker' piL T3
+  have hKrn := Submodule.finrank_map_add_finrank_inf_ker vLM K
+  have hKvrn := Submodule.finrank_map_add_finrank_inf_ker fLM Kv
+  have hTrn := Submodule.finrank_map_add_finrank_inf_ker piL T3
   have hP0inj : Function.Injective (pLM.comp K0.subtype) := fun A B hAB =>
     Subtype.ext <| Matrix.ext fun i j => by
       have hA := hForm A.1 (hKS A.2.1.1); have hB := hForm B.1 (hKS B.2.1.1)

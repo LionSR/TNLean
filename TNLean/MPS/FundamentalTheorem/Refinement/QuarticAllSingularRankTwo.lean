@@ -26,7 +26,7 @@ max-rank-`≤ 2` branch of `allSingular_classification_fin_four`; see
 -/
 
 open Module (finrank)
-open scoped Matrix BigOperators Pointwise
+open scoped Matrix
 
 namespace Matrix
 

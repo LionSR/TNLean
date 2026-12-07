@@ -28,7 +28,7 @@ classification branches on `M_4(ℂ)` feeding the unconditional `D = 4` root-ran
 -/
 
 open Module (finrank)
-open scoped Matrix BigOperators Pointwise
+open scoped Matrix
 
 namespace Matrix
 
@@ -136,35 +136,13 @@ theorem cubic_skew_two_var {V : Type*} [AddCommGroup V] [Module ℂ V]
       ⟨hc0, hb1, hC1, by linear_combination -hC2⟩⟩
   exact ⟨(hAll 0 (map_zero s) (map_zero t)).2, fun K hs ht => (hAll K hs ht).1⟩
 
-private def blockDiag31 (T : Mat3) : Mat4 :=
-  Matrix.of ![![T 0 0, T 0 1, T 0 2, 0],
-    ![T 1 0, T 1 1, T 1 2, 0],
-    ![T 2 0, T 2 1, T 2 2, 0],
-    ![0, 0, 0, 1]]
-
-private theorem blockDiag31_mul (A B : Mat3) :
-    blockDiag31 A * blockDiag31 B = blockDiag31 (A * B) := by
-  ext i j; simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [blockDiag31, Matrix.mul_apply, Fin.sum_univ_three]
-
-private theorem blockDiag31_one : blockDiag31 (1 : Mat3) = (1 : Mat4) := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [blockDiag31]
-
-private theorem blockDiag31_conj_diag1110 {T Tinv : Mat3} (hTiT : Tinv * T = 1) :
-    blockDiag31 Tinv * Matrix.diagonal ![1, 1, 1, 0] * blockDiag31 T =
-      Matrix.diagonal ![1, 1, 1, 0] := by
-  ext i j
-  have hEntry (a b : Fin 3) :
-      Tinv a 0 * T 0 b + Tinv a 1 * T 1 b + Tinv a 2 * T 2 b = if a = b then 1 else 0 := by
-    have h := congrFun (congrFun hTiT a) b
-    simpa [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three] using h
-  simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [blockDiag31, hEntry]
-
-private theorem pullback_comp21 {S : Submodule ℂ Mat4} {P Q : Mat4} (hP : IsUnit P) (hQ : IsUnit Q)
-    (h : ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
+/-- Pullback of `(2, 1)`-compression along an invertible left-right transformation
+`M ↦ P * M * Q`. -/
+theorem compressed_two_one_of_mul_left_right {S : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ)}
+    {P Q : Matrix (Fin 4) (Fin 4) ℂ} (hP : IsUnit P) (hQ : IsUnit Q)
+    (h : ∃ V W : Submodule ℂ (Fin 4 → ℂ), finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
       ∀ M ∈ S.map ((LinearMap.mulRight ℂ Q).comp (LinearMap.mulLeft ℂ P)), ∀ v ∈ V, M *ᵥ v ∈ W) :
-    ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
+    ∃ V W : Submodule ℂ (Fin 4 → ℂ), finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
       ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W := by
   obtain ⟨⟨P, Pinv, hPPi, hPiP⟩, rfl⟩ := hP; obtain ⟨⟨Q, Qinv, hQQi, hQiQ⟩, rfl⟩ := hQ
   obtain ⟨V, W, hV, hW, hVW⟩ := h
@@ -179,11 +157,14 @@ private theorem pullback_comp21 {S : Submodule ℂ Mat4} {P Q : Mat4} (hP : IsUn
   refine Submodule.mem_map.mpr ⟨(P * M * Q) *ᵥ v, hVW _ ⟨M, hM, rfl⟩ v hv, ?_⟩
   simp only [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hPiP, Matrix.one_mul]
 
-private theorem pullback_comp21T {S : Submodule ℂ Mat4} {P Q : Mat4}
+/-- Pullback of transposed `(2, 1)`-compression along an invertible left-right transformation
+`M ↦ P * M * Q`. -/
+theorem compressed_two_one_transpose_of_mul_left_right
+    {S : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ)} {P Q : Matrix (Fin 4) (Fin 4) ℂ}
     (hP : IsUnit P) (hQ : IsUnit Q)
-    (h : ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
+    (h : ∃ V W : Submodule ℂ (Fin 4 → ℂ), finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
       ∀ M ∈ S.map ((LinearMap.mulRight ℂ Q).comp (LinearMap.mulLeft ℂ P)), ∀ v ∈ V, Mᵀ *ᵥ v ∈ W) :
-    ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
+    ∃ V W : Submodule ℂ (Fin 4 → ℂ), finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
       ∀ M ∈ S, ∀ v ∈ V, Mᵀ *ᵥ v ∈ W := by
   obtain ⟨⟨P, Pinv, hPPi, hPiP⟩, rfl⟩ := hP; obtain ⟨⟨Q, Qinv, hQQi, hQiQ⟩, rfl⟩ := hQ
   obtain ⟨V, W, hV, hW, hVW⟩ := h
@@ -398,16 +379,17 @@ private theorem allSingular_dim_u_eq_one_v_eq_one
     (fun X Y => ⟨X.1 1 0, Y.1 1 0, 0, fun t => by simp; ring⟩)
     (fun X Y => ⟨X.1 2 1, Y.1 2 1, 0, fun t => by simp; ring⟩)
     (fun Z => by rw [mul_comm]; exact hM21_10 Z) with h10 | h21
-  · refine Or.inl (pullback_comp21 hP2u hQ2u (comp21_of_zero_cols03 fun M hM => ?_))
+  · refine Or.inl (compressed_two_one_of_mul_left_right hP2u hQ2u
+      (comp21_of_zero_cols03 fun M hM => ?_))
     obtain ⟨h13, h23, h33, h30, _, _, _⟩ := hS2z M hM
     exact ⟨h10 ⟨M, hM⟩, hM20 ⟨M, hM⟩, h30, h13, h23, h33⟩
-  · refine Or.inr (pullback_comp21T hP2u hQ2u ?_)
-    let V2 : Submodule ℂ Vec4 :=
+  · refine Or.inr (compressed_two_one_transpose_of_mul_left_right hP2u hQ2u ?_)
+    let V2 : Submodule ℂ (Fin 4 → ℂ) :=
       LinearMap.ker (LinearMap.proj (0 : Fin 4)) ⊓ LinearMap.ker (LinearMap.proj (1 : Fin 4))
     refine ⟨V2, ℂ ∙ (Pi.single (2 : Fin 4) (1 : ℂ) : Vec4), ?_,
       finrank_span_singleton fun h => (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h 2),
       fun M hM v hv => ?_⟩
-    · let f : Vec4 →ₗ[ℂ] (Fin 2 → ℂ) :=
+    · let f : (Fin 4 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ) :=
         ⟨⟨fun x => ![x 0, x 1], fun _ _ => by ext i; fin_cases i <;> rfl⟩,
          fun _ _ => by ext i; fin_cases i <;> rfl⟩
       have hker : LinearMap.ker f = V2 := by
@@ -583,8 +565,8 @@ theorem allSingular_rank_three_dim_u_eq_one_fin_four
         ∀ M ∈ S1, ∀ v ∈ V, Mᵀ *ᵥ v ∈ W) ∨
       IsRowBorderedSkewThree S1 by
     rcases hS1 with h | h | h
-    · exact Or.inl (pullback_comp21 hP0u hQ0u h)
-    · exact Or.inr (Or.inl (pullback_comp21T hP0u hQ0u h))
+    · exact Or.inl (compressed_two_one_of_mul_left_right hP0u hQ0u h)
+    · exact Or.inr (Or.inl (compressed_two_one_transpose_of_mul_left_right hP0u hQ0u h))
     · exact Or.inr (Or.inr (h.of_mul_left_right hP0u hQ0u))
   have hES1 : Matrix.diagonal ![1, 1, 1, 0] ∈ S1 :=
     ⟨Matrix.diagonal ![1, 1, 1, 0], hE, blockDiag31_conj_diag1110 hTiT⟩

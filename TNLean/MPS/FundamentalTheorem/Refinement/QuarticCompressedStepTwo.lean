@@ -9,7 +9,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 /-!
 # Step-2 expansion for `D = 4` `(2, 1)`-compressed subspaces
 
-Develops the step-2 word-expansion bound (Part I.1) for normalized `(2, 1)`-compressed subspaces
+Develops the step-2 word-expansion bound for normalized `(2, 1)`-compressed subspaces
 of `M_4(ℂ)` feeding the unconditional `D = 4` and multi-4-block Theorem 4.1 proofs for
 de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
@@ -17,19 +17,19 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
    `Q₁ ⊗ ℂ² + Q₂ ⊗ V` inside `M_{4×2}(ℂ)`.
 2. `Matrix.finrank_le_mul_add_mul_of_sq_one_std`: step-2 expansion `dim K ≤ dim (S * K + K * S)`
    for the `s_q = 1` subcase (`a ≡ 0`, `c ≡ 0`, `f(S) = ℂ`, trivial common right kernel).
-3. `Matrix.finrank_le_mul_add_mul_of_compressed_two_one_std`: full Part I.1 step-2 expansion
+3. `Matrix.finrank_le_mul_add_mul_of_compressed_two_one_std`: step-2 expansion
    `dim K ≤ dim (S * K + K * S)` for every normalized `(2, 1)`-compressed subspace `S ≤ M_4(ℂ)`
    with `v(S) = ℂ²`, `f(S) = ℂ`, and trivial common right kernel.
 
-**Scope restriction (Class I step-2 expansion):** Supplies the `m = 2` expansion step for
-`(2, 1)`-compressed subspaces in `M_4(ℂ)`; see
+**Scope restriction (`(2, 1)`-compressed step-2 expansion):** Supplies the `m = 2` expansion step
+for `(2, 1)`-compressed subspaces in `M_4(ℂ)`; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
 open Module (finrank)
-open Submodule (finrank_mono mem_map mem_map_of_mem mul_mem_mul mem_sup_left mem_sup_right)
+open Submodule (finrank_mono mem_map_of_mem mul_mem_mul mem_sup_left mem_sup_right)
 open LinearMap (ker range mem_ker)
-open scoped Matrix BigOperators Pointwise
+open scoped Matrix BigOperators
 
 namespace Matrix
 
@@ -38,44 +38,42 @@ private abbrev Vec4 := Fin 4 → ℂ
 private abbrev Vec2 := Fin 2 → ℂ
 private abbrev Mat42 := Matrix (Fin 4) (Fin 2) ℂ
 
-private def vLM : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Vec2 :=
+/-- Row-2 left-block coordinate map `M ↦ (M 2 0, M 2 1)` on `M_4(ℂ)`. -/
+def vLM : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] (Fin 2 → ℂ) :=
   ⟨⟨fun M => ![M 2 0, M 2 1], fun _ _ => funext fun i => by fin_cases i <;> simp⟩,
    fun _ _ => funext fun i => by fin_cases i <;> simp⟩
 
-private lemma vLM_apply (M : Matrix (Fin 4) (Fin 4) ℂ) : vLM M = ![M 2 0, M 2 1] := rfl
+/-- Evaluation formula for `vLM`. -/
+lemma vLM_apply (M : Matrix (Fin 4) (Fin 4) ℂ) : vLM M = ![M 2 0, M 2 1] := rfl
 
 private def qLM : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Vec4 :=
   ⟨⟨fun M i => M i 2, fun _ _ => rfl⟩, fun _ _ => rfl⟩
 
 private lemma qLM_apply (M : Matrix (Fin 4) (Fin 4) ℂ) (i : Fin 4) : qLM M i = M i 2 := rfl
 
-private def pLM : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Vec4 :=
+/-- Column-3 coordinate map `M ↦ (M · 3)` on `M_4(ℂ)`. -/
+def pLM : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] (Fin 4 → ℂ) :=
   ⟨⟨fun M i => M i 3, fun _ _ => rfl⟩, fun _ _ => rfl⟩
 
-private lemma pLM_apply (M : Matrix (Fin 4) (Fin 4) ℂ) (i : Fin 4) : pLM M i = M i 3 := rfl
+/-- Evaluation formula for `pLM`. -/
+lemma pLM_apply (M : Matrix (Fin 4) (Fin 4) ℂ) (i : Fin 4) : pLM M i = M i 3 := rfl
 
-private def fLM : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] ℂ :=
+/-- Entry-`(3, 2)` linear functional `M ↦ M 3 2` on `M_4(ℂ)`. -/
+def fLM : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] ℂ :=
   ⟨⟨fun M => M 3 2, fun _ _ => rfl⟩, fun _ _ => rfl⟩
 
-private lemma fLM_apply (M : Matrix (Fin 4) (Fin 4) ℂ) : fLM M = M 3 2 := rfl
+/-- Evaluation formula for `fLM`. -/
+lemma fLM_apply (M : Matrix (Fin 4) (Fin 4) ℂ) : fLM M = M 3 2 := rfl
 
-private def piL : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Mat42 :=
+/-- Left `4 × 2` block projection `Z ↦ (Z i j)_{j < 2}` on `M_4(ℂ)`. -/
+def piL : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 2) ℂ :=
   ⟨⟨fun Z => Matrix.of fun i j => Z i j.castSucc.castSucc,
     fun _ _ => Matrix.ext fun _ _ => rfl⟩,
    fun _ _ => Matrix.ext fun _ _ => rfl⟩
 
-private lemma piL_apply (Z : Matrix (Fin 4) (Fin 4) ℂ) (i : Fin 4) (j : Fin 2) :
+/-- Evaluation formula for `piL`. -/
+lemma piL_apply (Z : Matrix (Fin 4) (Fin 4) ℂ) (i : Fin 4) (j : Fin 2) :
     piL Z i j = Z i j.castSucc.castSucc := rfl
-
-private theorem finrank_map_add_finrank_inf_ker' {V W : Type*} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] (f : V →ₗ[ℂ] W)
-    (M : Submodule ℂ V) :
-    finrank ℂ (M.map f) + finrank ℂ (M ⊓ ker f : Submodule ℂ V) = finrank ℂ M := by
-  have hEq : (ker (f.comp M.subtype)).map M.subtype = M ⊓ ker f := by
-    ext x; simp [mem_ker, Submodule.mem_inf]; tauto
-  rw [← hEq, Submodule.finrank_map_subtype_eq,
-    ← show range (f.comp M.subtype) = M.map f by rw [LinearMap.range_comp, M.range_subtype]]
-  exact LinearMap.finrank_range_add_finrank_ker _
 
 /-- Dimension lower bound for sums of rank-1 outer products in `M_{4×2}(ℂ)`: if `U` contains
 `Q₁ ⊗ ℂ²` and `Q₂ ⊗ V` with `Q₁ ≤ Q₂`, then `2 dim Q₁ + (dim Q₂ - dim Q₁) dim V ≤ dim U`. -/
@@ -219,9 +217,9 @@ theorem finrank_le_mul_add_mul_of_sq_one_std
   let T : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ) := S * K + K * S
   let Kv : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ) := K ⊓ ker vLM
   let K0 : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ) := Kv ⊓ ker fLM
-  have hKrn := finrank_map_add_finrank_inf_ker' vLM K
-  have hKvrn := finrank_map_add_finrank_inf_ker' fLM Kv
-  have hTrn := finrank_map_add_finrank_inf_ker' piL T
+  have hKrn := Submodule.finrank_map_add_finrank_inf_ker vLM K
+  have hKvrn := Submodule.finrank_map_add_finrank_inf_ker fLM Kv
+  have hTrn := Submodule.finrank_map_add_finrank_inf_ker piL T
   have hVle : finrank ℂ (K.map vLM) ≤ finrank ℂ (T.map piL) := by
     let emb : Vec2 →ₗ[ℂ] Mat42 :=
       ⟨⟨fun w => Matrix.of fun i j => qLM Mf i * w j,
@@ -348,7 +346,7 @@ theorem finrank_le_mul_add_mul_of_sq_one_std
             ker qLM : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ)) :=
           Nat.pos_of_ne_zero fun h0 => hM0N0_ne ((Submodule.mem_bot (R := ℂ)).mp
             (Submodule.finrank_eq_zero.mp h0 ▸ hM0N0_mem))
-        have hQrn := finrank_map_add_finrank_inf_ker' qLM
+        have hQrn := Submodule.finrank_map_add_finrank_inf_ker qLM
           (T ⊓ ker piL : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ))
         have hMapGe : finrank ℂ (S.map pLM) ≤
             finrank ℂ ((T ⊓ ker piL : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ)).map qLM) :=
@@ -359,7 +357,7 @@ theorem finrank_le_mul_add_mul_of_sq_one_std
       finrank ℂ (T ⊓ ker piL : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ)) := hTrn.symm
   change finrank ℂ K ≤ finrank ℂ T; rw [hKeq, hTeq]; omega
 
-/-- **Part I.1 (Step-2 expansion for ALL `(2, 1)`-compressed subspaces in `M_4(ℂ)`)**:
+/-- **Step-2 expansion for normalized `(2, 1)`-compressed subspaces in `M_4(ℂ)`**:
 if every `M ∈ S` maps `span(e₀, e₁)` into `ℂ e₂`, `v(S) = ℂ²`, `f(S) = ℂ`, and `S` has trivial
 common right kernel, then `dim K ≤ dim (S * K + K * S)` for every `K ≤ S`. -/
 theorem finrank_le_mul_add_mul_of_compressed_two_one_std
@@ -386,19 +384,7 @@ theorem finrank_le_mul_add_mul_of_compressed_two_one_std
     have hGiG : Ginv * G = 1 := Matrix.ext fun i j => by
       simp only [Matrix.mul_apply, Fin.sum_univ_four]
       fin_cases i <;> fin_cases j <;> simp [G, Ginv]
-    let c : Mat4 ≃ₐ[ℂ] Mat4 := AlgEquiv.ofLinearEquiv
-      ⟨⟨⟨fun M => Ginv * M * G, fun _ _ => by simp [mul_add, add_mul]⟩, fun _ _ => by simp⟩,
-       fun M => G * M * Ginv,
-       fun M => by
-         calc G * (Ginv * M * G) * Ginv = (G * Ginv) * M * (G * Ginv) := by simp [Matrix.mul_assoc]
-           _ = M := by simp [hGGi],
-       fun M => by
-         calc Ginv * (G * M * Ginv) * G = (Ginv * G) * M * (Ginv * G) := by simp [Matrix.mul_assoc]
-           _ = M := by simp [hGiG]⟩
-      (by simp [hGiG])
-      (fun A B => by
-        calc Ginv * (A * B) * G = Ginv * A * (G * Ginv) * B * G := by simp [hGGi, Matrix.mul_assoc]
-          _ = (Ginv * A * G) * (Ginv * B * G) := by simp [Matrix.mul_assoc])
+    let c : Mat4 ≃ₐ[ℂ] Mat4 := conjByMat G Ginv hGGi hGiG
     have hqMf0 : qLM Mf ≠ 0 := fun h0 => (one_ne_zero : (1 : ℂ) ≠ 0) (by
       simpa [qLM_apply, hMf1] using congrFun h0 3)
     have hQsp : Submodule.span ℂ {qLM Mf} = S.map qLM := Submodule.eq_of_le_of_finrank_eq
@@ -448,9 +434,9 @@ theorem finrank_le_mul_add_mul_of_compressed_two_one_std
     let T : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ) := S * K + K * S
     let Kv : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ) := K ⊓ ker vLM
     let K0 : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ) := Kv ⊓ ker qLM
-    have hKrn := finrank_map_add_finrank_inf_ker' vLM K
-    have hKvrn := finrank_map_add_finrank_inf_ker' qLM Kv
-    have hTrn := finrank_map_add_finrank_inf_ker' piL T
+    have hKrn := Submodule.finrank_map_add_finrank_inf_ker vLM K
+    have hKvrn := Submodule.finrank_map_add_finrank_inf_ker qLM Kv
+    have hTrn := Submodule.finrank_map_add_finrank_inf_ker piL T
     have hRvLe2 : finrank ℂ (K.map vLM) ≤ 2 := by
       simpa [Module.finrank_fin_fun] using Submodule.finrank_le (K.map vLM)
     have hRqLeSq : finrank ℂ (K.map qLM) ≤ finrank ℂ (S.map qLM) :=

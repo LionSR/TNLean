@@ -895,7 +895,10 @@ theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_fin_three
     (hDiv : IsPDivisibleChannel (Kraus.transferMap B) p) : IsPRefinable B p :=
   let ⟨_, hF, hpow⟩ := hDiv; isPRefinable_of_cp_root_of_irreducible_fin_three B hp hIrr hF.cp hpow
 
-private theorem isPDivisibleChannel_of_isPRefinable_of_isPeriodic
+/-- **Single-block forward direction of Theorem 4.1 for periodic tensors.**
+If a left-canonical periodic tensor `B` is `p`-refinable (`p > 0`), then its transfer map is a
+`p`-divisible channel. Source: arXiv:1708.00029, Thm. 4.1, lines 715--818. -/
+theorem isPDivisibleChannel_of_isPRefinable_of_isPeriodic
     {d D m p : ℕ} (B : MPSTensor d D) (hPer : IsPeriodic m B) (hp : 0 < p)
     (hRef : IsPRefinable B p) : IsPDivisibleChannel (Kraus.transferMap B) p := by classical
   let B₁ : MPSTensor d (∑ _ : Fin 1, D) := MPTensor.toTensorFromBlocks (fun _ : Fin 1 => (1 : ℂ))

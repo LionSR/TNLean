@@ -14,13 +14,14 @@ blocks of different periods (`q = 2` vs `q = 3`) in multi-block lifting for
 de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
 1. `Matrix.wordExpand` and `Matrix.HasWordExpansion`: algebra-equivalence invariance
-   (`hasWordExpansion_of_algEquiv`), transpose duality (`hasWordExpansion_iff_transpose`), and the
-   finite-period unit criterion (`hasWordExpansion_of_unit_mem_pow`).
-2. Irreducibility utilities (`isIrreducible_iff_transpose`, `no_right_ker_of_irreducible`,
-   `no_left_ker_of_irreducible`) and the immediate `HasWordExpansion` proofs for all irreducible
-   subspaces of dimension `d ≤ 3` (`hasWordExpansion_of_irreducible_le_three`) as well as all
-   `(d - 1, 1)`-compressed irreducible subspaces for `d ≥ 3`
-   (`hasWordExpansion_of_compressed_pred_one`).
+   (`hasWordExpansion_of_algEquiv`, `conjByMat`), transpose duality
+   (`hasWordExpansion_iff_transpose`), and the finite-period unit criterion
+   (`hasWordExpansion_of_unit_mem_pow`).
+2. Irreducibility lemmas (`isIrreducible_iff_transpose`, `isIrreducible_map_conjByMat`,
+   `no_right_ker_of_irreducible`, `no_left_ker_of_irreducible`) and the immediate
+   `HasWordExpansion` proofs for all irreducible subspaces of dimension `d ≤ 3`
+   (`hasWordExpansion_of_irreducible_le_three`) as well as all `(d - 1, 1)`-compressed irreducible
+   subspaces for `d ≥ 3` (`hasWordExpansion_of_compressed_pred_one`).
 
 **Scope restriction (word expansion for `d ≤ 3` and `(d - 1, 1)`-compressed):**
 Supplies the general `HasWordExpansion` framework plus the `d ≤ 3` and `(d - 1, 1)` branches
@@ -29,9 +30,9 @@ feeding the unconditional `D = 4` and multi-4-block Theorem 4.1 proofs; see
 -/
 
 open Module (finrank)
-open Submodule (finrank_mono mem_map mem_map_of_mem mul_mem_mul)
+open Submodule (finrank_mono mem_map_of_mem mul_mem_mul)
 open LinearMap (ker range mem_ker)
-open scoped Matrix BigOperators Pointwise
+open scoped Matrix BigOperators
 
 namespace Matrix
 
@@ -130,6 +131,25 @@ theorem wordExpand_map_algHom {R R' : Type*} [Ring R] [Algebra ℂ R] [Ring R'] 
   rw [Submodule.map_iSup]
   refine iSup_congr fun a => ?_
   rw [Submodule.map_mul, Submodule.map_mul, hPow, hPow]
+
+/-- Similarity `ℂ`-algebra equivalence `M ↦ Pinv * M * P` on `M_d(ℂ)` induced by two-sided inverse
+matrices `P * Pinv = 1` and `Pinv * P = 1`. -/
+def conjByMat {d : ℕ} (P Pinv : Matrix (Fin d) (Fin d) ℂ)
+    (hPPi : P * Pinv = 1) (hPiP : Pinv * P = 1) :
+    Matrix (Fin d) (Fin d) ℂ ≃ₐ[ℂ] Matrix (Fin d) (Fin d) ℂ :=
+  AlgEquiv.ofLinearEquiv
+    ⟨⟨⟨fun M => Pinv * M * P, fun _ _ => by simp [mul_add, add_mul]⟩, fun _ _ => by simp⟩,
+     fun M => P * M * Pinv,
+     fun M => by
+       calc P * (Pinv * M * P) * Pinv = (P * Pinv) * M * (P * Pinv) := by simp [Matrix.mul_assoc]
+         _ = M := by simp [hPPi],
+     fun M => by
+       calc Pinv * (P * M * Pinv) * P = (Pinv * P) * M * (Pinv * P) := by simp [Matrix.mul_assoc]
+         _ = M := by simp [hPiP]⟩
+    (by simp [hPiP])
+    (fun A B => by
+      calc Pinv * (A * B) * P = Pinv * A * (P * Pinv) * B * P := by simp [hPPi, Matrix.mul_assoc]
+        _ = (Pinv * A * P) * (Pinv * B * P) := by simp [Matrix.mul_assoc])
 
 /-- `HasWordExpansion` is invariant under `ℂ`-algebra equivalences (in particular similarity). -/
 theorem hasWordExpansion_of_algEquiv {d : ℕ}
@@ -320,6 +340,29 @@ theorem isIrreducible_iff_transpose {d : ℕ}
   · intro hIrrT W hW
     exact hOneWay (S₀.map (Matrix.transposeLinearEquiv (Fin d) (Fin d) ℂ ℂ).toLinearMap) hIrrT W
       (by rintro _ ⟨M, hM, rfl⟩ v hv; simpa using hW M hM v hv)
+
+/-- Irreducibility of a matrix subspace is preserved under similarity `conjByMat`. -/
+theorem isIrreducible_map_conjByMat {d : ℕ} {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
+    (hIrr : ∀ U : Submodule ℂ (Fin d → ℂ), (∀ M ∈ S, ∀ v ∈ U, M *ᵥ v ∈ U) → U = ⊥ ∨ U = ⊤)
+    (P Pinv : Matrix (Fin d) (Fin d) ℂ) (hPPi : P * Pinv = 1) (hPiP : Pinv * P = 1) :
+    ∀ U : Submodule ℂ (Fin d → ℂ),
+      (∀ M ∈ S.map (conjByMat P Pinv hPPi hPiP).toAlgHom.toLinearMap, ∀ v ∈ U, M *ᵥ v ∈ U) →
+        U = ⊥ ∨ U = ⊤ := by
+  intro U hU
+  have hinj : Function.Injective P.mulVecLin := fun _ _ e => by
+    simpa [Matrix.mulVec_mulVec, hPiP] using congrArg (Pinv *ᵥ ·) e
+  rcases hIrr (U.map P.mulVecLin) (fun M hM _ ⟨v, hv, hEq⟩ =>
+      hEq ▸ Submodule.mem_map.mpr ⟨conjByMat P Pinv hPPi hPiP M *ᵥ v,
+        hU _ (mem_map_of_mem hM) v hv, by
+        change P *ᵥ ((Pinv * M * P) *ᵥ v) = M *ᵥ (P *ᵥ v)
+        rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+          hPPi, Matrix.one_mul]⟩) with h | h
+  · exact Or.inl <| (Submodule.eq_bot_iff _).mpr fun v hv => hinj (by
+      simpa using (Submodule.mem_bot (R := ℂ)).mp (h ▸ mem_map_of_mem hv))
+  · exact Or.inr <| eq_top_iff.mpr fun v _ => by
+      obtain ⟨w, hw, hEq⟩ := Submodule.mem_map.mp
+        (h ▸ Submodule.mem_top : P *ᵥ v ∈ U.map P.mulVecLin)
+      rwa [← hinj hEq]
 
 /-- An irreducible subspace of `M_d(ℂ)` (`d ≥ 2`) has trivial common right kernel. -/
 theorem no_right_ker_of_irreducible {d : ℕ} (hd : 2 ≤ d)

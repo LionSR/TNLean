@@ -1041,8 +1041,8 @@ note.
   are formalized across
   `TNLean/MPS/FundamentalTheorem/Refinement/Quartic*.lean` (culminating in
   `QuarticRootRank.lean`), while irreducible faithful `D ≥ 5` blocks outside
-  the `(d - 1, 1)`- and `(1, d - 1)`-compressed classes and unrestricted
-  singular nonunital root-selection bounds remain open.
+  the `(d - 1, 1)`-compressed class and unrestricted singular nonunital
+  root-selection bounds remain open.
 - `dccsp17_orbit_phase_wraparound.tex` (local correction) records that the
   telescoping product of local phases in the proof of Theorem 4.1 fails as
   printed at the wraparound representative `k_u = q - 1`, where

@@ -26,7 +26,7 @@ roots; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
 open Module (finrank)
-open scoped Matrix BigOperators Pointwise
+open scoped Matrix
 
 namespace Matrix
 
@@ -169,48 +169,6 @@ theorem allSingular_classification_fin_four
       simpa [Module.finrank_fin_fun] using Submodule.finrank_le (S'.map u3LM)
     have hVle : finrank ℂ (S'.map v3LM) ≤ 3 := by
       simpa [Module.finrank_fin_fun] using Submodule.finrank_le (S'.map v3LM)
-    have hPull21 (h : ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
-        ∀ M ∈ S', ∀ v ∈ V, M *ᵥ v ∈ W) :
-        ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
-          ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W := by
-      obtain ⟨V, W, hV, hW, hVW⟩ := h
-      have hinjQ : Function.Injective Q.mulVecLin := fun _ _ e => by
-        simpa [Matrix.mulVec_mulVec, hQiQ] using congrArg (Qinv *ᵥ ·) e
-      have hinjPi : Function.Injective Pinv.mulVecLin := fun _ _ e => by
-        simpa [Matrix.mulVec_mulVec, hPPi] using congrArg (P *ᵥ ·) e
-      refine ⟨V.map Q.mulVecLin, W.map Pinv.mulVecLin,
-        (Submodule.equivMapOfInjective _ hinjQ V).symm.finrank_eq.trans hV,
-        (Submodule.equivMapOfInjective _ hinjPi W).symm.finrank_eq.trans hW, ?_⟩
-      rintro M hM _ ⟨v, hv, rfl⟩
-      refine Submodule.mem_map.mpr ⟨(P * M * Q) *ᵥ v, hVW _ ⟨M, hM, rfl⟩ v hv, ?_⟩
-      simp only [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hPiP,
-        Matrix.one_mul]
-    have hPull21T (h : ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
-        ∀ M ∈ S', ∀ v ∈ V, Mᵀ *ᵥ v ∈ W) :
-        ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
-          ∀ M ∈ S, ∀ v ∈ V, Mᵀ *ᵥ v ∈ W := by
-      obtain ⟨V, W, hV, hW, hVW⟩ := h
-      have hinjPt : Function.Injective Pᵀ.mulVecLin := fun x y e => by
-        have h := congrArg (Pinvᵀ *ᵥ ·) e
-        change Pinvᵀ *ᵥ (Pᵀ *ᵥ x) = Pinvᵀ *ᵥ (Pᵀ *ᵥ y) at h
-        rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hPPi,
-          Matrix.transpose_one, Matrix.one_mulVec, Matrix.one_mulVec] at h
-        exact h
-      have hinjQit : Function.Injective Qinvᵀ.mulVecLin := fun x y e => by
-        have h := congrArg (Qᵀ *ᵥ ·) e
-        change Qᵀ *ᵥ (Qinvᵀ *ᵥ x) = Qᵀ *ᵥ (Qinvᵀ *ᵥ y) at h
-        rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hQiQ,
-          Matrix.transpose_one, Matrix.one_mulVec, Matrix.one_mulVec] at h
-        exact h
-      refine ⟨V.map Pᵀ.mulVecLin, W.map Qinvᵀ.mulVecLin,
-        (Submodule.equivMapOfInjective _ hinjPt V).symm.finrank_eq.trans hV,
-        (Submodule.equivMapOfInjective _ hinjQit W).symm.finrank_eq.trans hW, ?_⟩
-      rintro M hM _ ⟨v, hv, rfl⟩
-      refine Submodule.mem_map.mpr ⟨(P * M * Q)ᵀ *ᵥ v, hVW _ ⟨M, hM, rfl⟩ v hv, ?_⟩
-      change Qinvᵀ *ᵥ ((P * M * Q)ᵀ *ᵥ v) = Mᵀ *ᵥ (Pᵀ *ᵥ v)
-      rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-        ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.transpose_mul, hQQi, Matrix.transpose_one,
-        Matrix.one_mul]
     by_cases hU1 : finrank ℂ (S'.map u3LM) = 1
     · obtain ⟨u₀, ⟨B₀, hB₀S, rfl⟩, hu₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
         (p := S'.map u3LM) fun hb => by rw [hb, finrank_bot] at hU1; omega
@@ -222,8 +180,9 @@ theorem allSingular_classification_fin_four
           obtain ⟨c, hc⟩ :=
             Submodule.mem_span_singleton.mp (by rw [hUsp]; exact ⟨M, hM, rfl⟩)
           exact ⟨c, fun i => (congrFun hc i).symm⟩⟩ with h | h | h
-      · exact Or.inr (Or.inr (Or.inr (Or.inl (hPull21 h))))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hPull21T h)))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inl (compressed_two_one_of_mul_left_right hP' hQ' h))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+          (compressed_two_one_transpose_of_mul_left_right hP' hQ' h)))))
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (h.of_mul_left_right hP' hQ'))))))
     · by_cases hV1 : finrank ℂ (S'.map v3LM) = 1
       · obtain ⟨v₀, ⟨B₀, hB₀S, rfl⟩, hv₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
@@ -236,8 +195,9 @@ theorem allSingular_classification_fin_four
             obtain ⟨c, hc⟩ :=
               Submodule.mem_span_singleton.mp (by rw [hVsp]; exact ⟨M, hM, rfl⟩)
             exact ⟨c, fun i => (congrFun hc i).symm⟩⟩ with h | h | h
-        · exact Or.inr (Or.inr (Or.inr (Or.inl (hPull21 h))))
-        · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hPull21T h)))))
+        · exact Or.inr (Or.inr (Or.inr (Or.inl (compressed_two_one_of_mul_left_right hP' hQ' h))))
+        · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+            (compressed_two_one_transpose_of_mul_left_right hP' hQ' h)))))
         · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
             (isRowBorderedSkewThree_transpose_of_mul_left_right hP' hQ' h)))))))
       · by_cases hU3 : finrank ℂ (S'.map u3LM) = 3

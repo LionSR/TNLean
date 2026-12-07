@@ -25,7 +25,7 @@ bound of de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem
 -/
 
 open Module (finrank)
-open scoped Matrix BigOperators Pointwise
+open scoped Matrix
 
 namespace Matrix
 
@@ -33,31 +33,6 @@ private abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℂ
 private abbrev Vec4 := Fin 4 → ℂ
 private abbrev Mat3 := Matrix (Fin 3) (Fin 3) ℂ
 private abbrev Vec3 := Fin 3 → ℂ
-
-private def blockDiag31 (T : Mat3) : Mat4 :=
-  Matrix.of ![![T 0 0, T 0 1, T 0 2, 0],
-    ![T 1 0, T 1 1, T 1 2, 0],
-    ![T 2 0, T 2 1, T 2 2, 0],
-    ![0, 0, 0, 1]]
-
-private theorem blockDiag31_mul (A B : Mat3) :
-    blockDiag31 A * blockDiag31 B = blockDiag31 (A * B) := by
-  ext i j; simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [blockDiag31, Matrix.mul_apply, Fin.sum_univ_three]
-
-private theorem blockDiag31_one : blockDiag31 (1 : Mat3) = (1 : Mat4) := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [blockDiag31]
-
-private theorem blockDiag31_conj_diag1110 {T Tinv : Mat3} (hTiT : Tinv * T = 1) :
-    blockDiag31 Tinv * Matrix.diagonal ![1, 1, 1, 0] * blockDiag31 T =
-      Matrix.diagonal ![1, 1, 1, 0] := by
-  ext i j
-  have hEntry (a b : Fin 3) :
-      Tinv a 0 * T 0 b + Tinv a 1 * T 1 b + Tinv a 2 * T 2 b = if a = b then 1 else 0 := by
-    have h := congrFun (congrFun hTiT a) b
-    simpa [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three] using h
-  simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [blockDiag31, hEntry]
 
 private theorem mul_P1_Q1 (p q1 z0 : ℂ) (M : Mat4) (i j : Fin 4) :
     ((Matrix.of ![![0, 1, 0, 0], ![-1, 0, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0]] : Mat4) * M *

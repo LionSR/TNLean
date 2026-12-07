@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import Mathlib.LinearAlgebra.Matrix.Rank
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingular
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedAhat
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedNormForm
@@ -12,15 +13,15 @@ import TNLean.MPS.FundamentalTheorem.Refinement.QuarticSkewExpansion
 /-!
 # Full `HasWordExpansion` for all irreducible subspaces of `M_4(ℂ)`
 
-Completes Class I (`(2, 1)`-compressed subspaces of `M_4(ℂ)`) and assembles the full
+Completes the `(2, 1)`-compressed branch of `M_4(ℂ)` and assembles the full
 `HasWordExpansion` theorem for every irreducible subspace of `M_d(ℂ)` (`d ≤ 4`), feeding the
 unconditional `D = 4` and multi-4-block Theorem 4.1 proofs for
 de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
-1. `Matrix.hasWordExpansion_of_compressed_two_one_fin_four`: full Class I (`(2, 1)`-compressed)
-   word expansion combining Part I.1 (`QuarticCompressedStepTwo`), Part I.2a and the
-   `dim range(c, f) = dim range(f, g) = 2` branch (`QuarticCompressedAhat`), and transpose
-   reduction to the `s_q = 1` normal form (`QuarticCompressedNormForm`).
+1. `Matrix.hasWordExpansion_of_compressed_two_one_fin_four`: `(2, 1)`-compressed word expansion
+   combining step-2 expansion (`QuarticCompressedStepTwo`), the `dim ahat(S) ≥ 2` and
+   `dim range(c, f) = dim range(f, g) = 2` invertible-square branches (`QuarticCompressedAhat`),
+   and transpose reduction to the `s_q = 1` normal form (`QuarticCompressedNormForm`).
 2. `Matrix.hasWordExpansion_of_irreducible_fin_four`: complete `HasWordExpansion` for every
    irreducible subspace of `M_4(ℂ)`.
 3. `Matrix.hasWordExpansion_of_irreducible_le_four`: unified `HasWordExpansion` for all
@@ -35,29 +36,13 @@ singular nonunital subspaces at `d ≥ 5` remain open. See
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem mem_sup_left mem_sup_right)
 open LinearMap (ker range mem_ker)
-open scoped Matrix BigOperators Pointwise
+open scoped Matrix BigOperators
 
 namespace Matrix
 
 private abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℂ
 private abbrev Vec4 := Fin 4 → ℂ
 private abbrev Vec2 := Fin 2 → ℂ
-
-private def conjByMat (P Pinv : Mat4) (hPPi : P * Pinv = 1) (hPiP : Pinv * P = 1) :
-    Mat4 ≃ₐ[ℂ] Mat4 :=
-  AlgEquiv.ofLinearEquiv
-    ⟨⟨⟨fun M => Pinv * M * P, fun _ _ => by simp [mul_add, add_mul]⟩, fun _ _ => by simp⟩,
-     fun M => P * M * Pinv,
-     fun M => by
-       calc P * (Pinv * M * P) * Pinv = (P * Pinv) * M * (P * Pinv) := by simp [Matrix.mul_assoc]
-         _ = M := by simp [hPPi],
-     fun M => by
-       calc Pinv * (P * M * Pinv) * P = (Pinv * P) * M * (Pinv * P) := by simp [Matrix.mul_assoc]
-         _ = M := by simp [hPiP]⟩
-    (by simp [hPiP])
-    (fun A B => by
-      calc Pinv * (A * B) * P = Pinv * A * (P * Pinv) * B * P := by simp [hPPi, Matrix.mul_assoc]
-        _ = (Pinv * A * P) * (Pinv * B * P) := by simp [Matrix.mul_assoc])
 
 private def shearCol3 (a0 a1 a2 : ℂ) : Mat4 :=
   Matrix.of ![![1, 0, 0, a0], ![0, 1, 0, a1], ![0, 0, 1, a2], ![0, 0, 0, 1]]
@@ -80,27 +65,7 @@ private lemma shearCol3_conj_apply (a0 a1 a2 : ℂ) (M : Mat4) (i j : Fin 4) :
   simp only [Matrix.mul_apply, Fin.sum_univ_four]
   fin_cases i <;> fin_cases j <;> (simp [shearCol3]; try ring)
 
-private theorem isIrreducible_map_conjByMat {S : Submodule ℂ Mat4}
-    (hIrr : ∀ U : Submodule ℂ Vec4, (∀ M ∈ S, ∀ v ∈ U, M *ᵥ v ∈ U) → U = ⊥ ∨ U = ⊤)
-    (P Pinv : Mat4) (hPPi : P * Pinv = 1) (hPiP : Pinv * P = 1) :
-    ∀ U : Submodule ℂ Vec4,
-      (∀ M ∈ S.map (conjByMat P Pinv hPPi hPiP).toAlgHom.toLinearMap, ∀ v ∈ U, M *ᵥ v ∈ U) →
-        U = ⊥ ∨ U = ⊤ := by
-  intro U hU
-  have hinj : Function.Injective P.mulVecLin := fun _ _ e => by
-    simpa [Matrix.mulVec_mulVec, hPiP] using congrArg (Pinv *ᵥ ·) e
-  rcases hIrr (U.map P.mulVecLin) (fun M hM _ ⟨v, hv, hEq⟩ =>
-      hEq ▸ mem_map.mpr ⟨conjByMat P Pinv hPPi hPiP M *ᵥ v, hU _ (mem_map_of_mem hM) v hv, by
-        change P *ᵥ ((Pinv * M * P) *ᵥ v) = M *ᵥ (P *ᵥ v)
-        rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-          hPPi, Matrix.one_mul]⟩) with h | h
-  · exact Or.inl <| (Submodule.eq_bot_iff _).mpr fun v hv => hinj (by
-      simpa using (Submodule.mem_bot (R := ℂ)).mp (h ▸ mem_map_of_mem hv))
-  · exact Or.inr <| eq_top_iff.mpr fun v _ => by
-      obtain ⟨w, hw, hEq⟩ := mem_map.mp (h ▸ Submodule.mem_top : P *ᵥ v ∈ U.map P.mulVecLin)
-      rwa [← hinj hEq]
-
-/-- **Class I (`(2, 1)`-compressed) word expansion**: every irreducible `(2, 1)`-compressed
+/-- **`(2, 1)`-compressed word expansion**: every irreducible `(2, 1)`-compressed
 subspace `S ≤ M_4(ℂ)` containing a rank-3 matrix satisfies `HasWordExpansion S`. -/
 theorem hasWordExpansion_of_compressed_two_one_fin_four
     (S : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ))
@@ -270,7 +235,7 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
       · have h3 : (Pi.single 3 (1 : ℂ) : Vec4) ∈ U3 := htop ▸ Submodule.mem_top
         exact one_ne_zero (mem_ker.mp h3)
     exact ⟨(M 3 2)⁻¹ • M, S0.smul_mem _ hMS, by simp [inv_mul_cancel₀ hMf]⟩
-  -- Step 3: Split on `dim â(S0) ≥ 2` (Part I.2a) vs `dim â(S0) = 1` (Part I.2b).
+  -- Step 3: Split on `dim â(S0) ≥ 2` vs `dim â(S0) = 1`.
   by_cases hAhat : ∃ M ∈ S0, M 3 2 = 0 ∧ (M 0 2 ≠ 0 ∨ M 1 2 ≠ 0)
   · obtain ⟨G, hGsq, hGu⟩ :=
       exists_isUnit_mem_sq_of_compressed_dim_ahat_ge_two_std S0 h210 hv0 hf0 hNoL0 hRk30 hAhat
@@ -489,34 +454,6 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
           (shearCol3_mul_inv 0 0 c0val) (shearCol3_inv_mul 0 0 c0val))
       exact hasWordExpansion_of_compressed_sq_one_std S2 hForm2 hb2 hv2 hf2 hNoR2
 
-private theorem rank_transpose_eq (M : Mat4) :
-    finrank ℂ (range Mᵀ.mulVecLin) = finrank ℂ (range M.mulVecLin) := by
-  have hAnn (N : Mat4) :
-      finrank ℂ (ker Nᵀ.mulVecLin) + finrank ℂ (range N.mulVecLin) = 4 := by
-    have hEq : ker Nᵀ.mulVecLin =
-        ⟨⟨⟨{x | ∀ y ∈ range N.mulVecLin, y ⬝ᵥ x = 0},
-          fun ha hb y hy => by rw [dotProduct_add, ha y hy, hb y hy, add_zero]⟩,
-          fun _ _ => dotProduct_zero _⟩,
-          fun c _ hx y hy => by rw [dotProduct_smul, hx y hy, smul_zero]⟩ := by
-      ext x
-      simp only [mem_ker, Submodule.mem_mk, AddSubmonoid.mem_mk, AddSubsemigroup.mem_mk,
-        Set.mem_ofPred_eq, LinearMap.mem_range]
-      constructor
-      · rintro hx _ ⟨v, rfl⟩
-        change Nᵀ *ᵥ x = 0 at hx
-        change (N *ᵥ v) ⬝ᵥ x = 0
-        rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hx,
-          zero_dotProduct]
-      · intro hx; refine funext fun i => ?_
-        have h : (N *ᵥ Pi.single i 1) ⬝ᵥ x = 0 := hx (N *ᵥ Pi.single i 1) ⟨Pi.single i 1, rfl⟩
-        rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
-          dotProduct_single, mul_one] at h
-        exact h
-    rw [hEq]; exact finrank_dotProduct_annihilator_add (range N.mulVecLin)
-  have h1 := hAnn M
-  have hr := LinearMap.finrank_range_add_finrank_ker Mᵀ.mulVecLin
-  rw [Module.finrank_fin_fun] at hr; omega
-
 /-- **Unconditional `D = 4` `HasWordExpansion`**: every irreducible subspace `S ≤ M_4(ℂ)`
 satisfies `HasWordExpansion S`. Source: arXiv:1708.00029, Theorem 4.1, lines 715--818;
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
@@ -559,7 +496,7 @@ theorem hasWordExpansion_of_irreducible_fin_four
     exact h31 (allSingular_rank_le_two_compressed_three_one_fin_four S hNoR hNoL hLe2)
   have hRk3T : ∃ M ∈ ST, finrank ℂ (range M.mulVecLin) = 3 := by
     obtain ⟨M, hMS, hMr⟩ := hRk3
-    exact ⟨Mᵀ, mem_map_of_mem hMS, (rank_transpose_eq M).trans hMr⟩
+    exact ⟨Mᵀ, mem_map_of_mem hMS, (Matrix.rank_transpose M).trans hMr⟩
   by_cases h21 : ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
       ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W
   · obtain ⟨V, W, hV, hW, hComp⟩ := h21

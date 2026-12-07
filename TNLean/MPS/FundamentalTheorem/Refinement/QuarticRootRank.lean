@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Kraus.ChoiRankSpan
 import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
+import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
@@ -39,25 +40,15 @@ roots; irreducible singular nonunital roots at `D ≥ 5` remain open. See
 -/
 
 open Module (finrank)
-open Submodule (finrank_mono mem_map mem_map_of_mem mul_mem_mul)
+open Submodule (finrank_mono mem_map mul_mem_mul)
 open LinearMap (ker range mem_ker)
 open MPTensor
-open scoped Matrix BigOperators Pointwise ComplexOrder
+open scoped Matrix BigOperators ComplexOrder
 
 /-! ## Section 1: Unrestricted multi-block lifting via `wordExpand` -/
 
 section MultiFourBlockLifting
 namespace Matrix
-
-private theorem finrank_map_add_finrank_inf_ker_pi {V W : Type*} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] (f : V →ₗ[ℂ] W)
-    (M : Submodule ℂ V) :
-    finrank ℂ (M.map f) + finrank ℂ (M ⊓ ker f : Submodule ℂ V) = finrank ℂ M := by
-  have hEq : (ker (f.comp M.subtype)).map M.subtype = M ⊓ ker f := by
-    ext x; simp [mem_ker, Submodule.mem_inf]; tauto
-  rw [← hEq, Submodule.finrank_map_subtype_eq,
-    ← show range (f.comp M.subtype) = M.map f by rw [LinearMap.range_comp, M.range_subtype]]
-  exact LinearMap.finrank_range_add_finrank_ker _
 
 private theorem wordExpand_mono_right {R : Type*} [Ring R] [Algebra ℂ R]
     (S : Submodule ℂ R) {K₁ K₂ : Submodule ℂ R} (hK : K₁ ≤ K₂) (p : ℕ) :
@@ -117,8 +108,8 @@ theorem finrank_le_wordExpand_pi : ∀ {r : ℕ} {dim : Fin r → ℕ}
       have hT'_le : finrank ℂ (wordExpand S' K' p) ≤ finrank ℂ T₀ := by
         rw [← wordExpand_map_algHom πTail S K₀ p]
         exact (Submodule.finrank_map_le _ _).trans (finrank_mono hW0_le)
-      have h1 := finrank_map_add_finrank_inf_ker_pi π₀.toLinearMap K
-      have h2 := finrank_map_add_finrank_inf_ker_pi π₀.toLinearMap T
+      have h1 := Submodule.finrank_map_add_finrank_inf_ker π₀.toLinearMap K
+      have h2 := Submodule.finrank_map_add_finrank_inf_ker π₀.toLinearMap T
       change _ + finrank ℂ K₀ = finrank ℂ K at h1
       change _ + finrank ℂ T₀ = finrank ℂ T at h2
       change finrank ℂ K ≤ finrank ℂ T; omega
@@ -157,53 +148,6 @@ end MultiFourBlockLifting
 /-! ## Section 2: Channel Choi-rank inequalities (`D = 4`, multi-4-block, reducible `D = 5`) -/
 
 section QuarticChannelAndMPS
-
-private theorem lower_eq_zero_of_proj_invariant {ι : Type*} [Fintype ι] {D : ℕ}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) {P : Matrix (Fin D) (Fin D) ℂ}
-    (hPh : Pᴴ = P) (hPsq : P * P = P)
-    (hInv : (1 - P) * Kraus.transferMap K P * (1 - P) = 0) : ∀ i, (1 - P) * K i * P = 0 :=
-  Matrix.eq_zero_of_sum_mul_conjTranspose_eq_zero (fun m => (1 - P) * K m * P) <| by
-    rw [Finset.sum_congr rfl fun m _ => show ((1 - P) * K m * P) * ((1 - P) * K m * P)ᴴ =
-        (1 - P) * (K m * P * (K m)ᴴ) * (1 - P) by
-      rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_sub,
-        Matrix.conjTranspose_one, hPh]; simp only [mul_assoc]; rw [← mul_assoc P P, hPsq],
-      ← Matrix.sum_mul, ← Matrix.mul_sum]; exact hInv
-
-private theorem fixedPoint_pow_of_fixedPoint {D : ℕ}
-    {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hFix : F ρ = ρ) : ∀ n : ℕ, (F ^ n) ρ = ρ
-  | 0 => by simp
-  | n + 1 => by rw [pow_succ', Module.End.mul_apply, fixedPoint_pow_of_fixedPoint hFix n, hFix]
-
-private theorem isIrreducibleFamily_of_single_isometry {ι : Type*} {D n : ℕ}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (B : ι → Matrix (Fin n) (Fin n) ℂ)
-    (V : Matrix (Fin D) (Fin n) ℂ) (hiso : Vᴴ * V = 1) (hco : V * Vᴴ = 1)
-    (hint : ∀ i, K i * V = V * B i) (hIrr : Kraus.IsIrreducibleFamily B) :
-    Kraus.IsIrreducibleFamily K := by
-  intro ⟨P, hP, hP0, hP1, hLower⟩
-  let Q : Matrix (Fin n) (Fin n) ℂ := Vᴴ * P * V
-  have hQproj : IsOrthogonalProjection Q := ⟨by
-    change (Vᴴ * P * V)ᴴ = Vᴴ * P * V
-    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      hP.1.eq, Matrix.mul_assoc], by
-    calc (Vᴴ * P * V) * (Vᴴ * P * V) = Vᴴ * P * (V * Vᴴ) * P * V := by
-          simp only [Matrix.mul_assoc]
-      _ = Vᴴ * (P * P) * V := by rw [hco, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-      _ = Vᴴ * P * V := by rw [hP.2]⟩
-  have hVQV : V * Q * Vᴴ = P := by
-    calc V * (Vᴴ * P * V) * Vᴴ = (V * Vᴴ) * P * (V * Vᴴ) := by simp only [Matrix.mul_assoc]
-      _ = P := by rw [hco, Matrix.one_mul, Matrix.mul_one]
-  refine hIrr ⟨Q, hQproj, fun h0 => hP0 (by rw [← hVQV, h0, Matrix.mul_zero, Matrix.zero_mul]),
-    fun h1 => hP1 (by rw [← hVQV, h1, Matrix.mul_one, hco]), fun i => ?_⟩
-  have hBi : B i = Vᴴ * K i * V := by
-    rw [Matrix.mul_assoc, hint i, ← Matrix.mul_assoc, hiso, Matrix.one_mul]
-  have h1Q : (1 : Matrix (Fin n) (Fin n) ℂ) - Q = Vᴴ * (1 - P) * V := by
-    rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hiso]
-  calc (1 - Q) * B i * Q = Vᴴ * (1 - P) * (V * Vᴴ) * K i * (V * Vᴴ) * P * V := by
-        rw [h1Q, hBi]; dsimp only [Q]; simp only [Matrix.mul_assoc]
-    _ = Vᴴ * ((1 - P) * K i * P) * V := by
-        rw [hco, Matrix.mul_one, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-    _ = 0 := by rw [hLower i, Matrix.mul_zero, Matrix.zero_mul]
 
 namespace Channel
 
@@ -491,53 +435,6 @@ private theorem isPRefinable_of_isPDivisibleChannel_of_faithful_dim_eq_four
     (hDiv : IsPDivisibleChannel (Kraus.transferMap B) p) : IsPRefinable B p := by
   subst hD; exact isPRefinable_of_isPDivisibleChannel_of_faithful_fin_four B hp hρ hFix hDiv
 
-private theorem isPDivisibleChannel_of_isPRefinable_of_isPeriodic_aux
-    {d D m p : ℕ} (B : MPSTensor d D) (hPer : IsPeriodic m B) (hp : 0 < p)
-    (hRef : IsPRefinable B p) : IsPDivisibleChannel (Kraus.transferMap B) p := by
-  classical
-  let B₁ : MPSTensor d (∑ _ : Fin 1, D) :=
-    MPTensor.toTensorFromBlocks (fun _ : Fin 1 => (1 : ℂ)) (fun _ : Fin 1 => B)
-  obtain ⟨R', hR'LC, hR'pow⟩ := exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable
-    (fun _ : Fin 1 => B) (fun _ : Fin 1 => (1 : ℂ)) (fun _ => by simp)
-    (fun _ : Fin 1 => m) (fun _ => hPer) hp (by
-      obtain ⟨A, W, hW, hcoeff⟩ := hRef
-      refine ⟨A, W, hW, fun N τ => (hcoeff N τ).trans (Finset.sum_congr rfl fun σ _ => ?_)⟩
-      congr 1; change mpv B σ = mpv B₁ σ
-      rw [show mpv B₁ σ = ∑ _ : Fin 1, (1 : ℂ) ^ N * mpv B σ from
-        mpv_toTensorFromBlocks_eq_sum _ _ σ]; simp)
-  let V : Matrix (Fin (∑ _ : Fin 1, D)) (Fin D) ℂ := MPSTensor.blockInclusion (fun _ => D) 0
-  have hVhV : (Vᴴ * V : Matrix (Fin D) (Fin D) ℂ) = 1 :=
-    MPSTensor.blockInclusion_conjTranspose_mul_self _ _
-  have hVVh : (V * Vᴴ : Matrix (Fin (∑ _ : Fin 1, D)) (Fin (∑ _ : Fin 1, D)) ℂ) = 1 :=
-    (Matrix.mul_eq_one_comm_of_card_eq _ _ ℂ (A := Vᴴ) (B := V) (by simp)).mp hVhV
-  have hConjT (T : MPSTensor d (∑ _ : Fin 1, D)) (X : Matrix (Fin D) (Fin D) ℂ) :
-      Kraus.transferMap (fun i => Vᴴ * T i * V) X = Vᴴ * Kraus.transferMap T (V * X * Vᴴ) * V := by
-    simp only [Kraus.transferMap_apply, Matrix.mul_sum, Matrix.sum_mul]
-    exact Finset.sum_congr rfl fun i _ => by simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-  let R : MPSTensor d D := fun i => Vᴴ * R' i * V
-  have hRLC : IsLeftCanonical R := by
-    unfold IsLeftCanonical Kraus.IsTP at hR'LC ⊢
-    rw [show ∑ i, (R i)ᴴ * R i = Vᴴ * (∑ i, (R' i)ᴴ * R' i) * V by
-      rw [Matrix.mul_sum, Matrix.sum_mul]; refine Finset.sum_congr rfl fun i _ => ?_
-      simp only [R, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-      rw [← Matrix.mul_assoc V Vᴴ, hVVh, Matrix.one_mul], hR'LC, Matrix.mul_one, hVhV]
-  have hBeq : B = fun i => Vᴴ * B₁ i * V := funext fun i => by
-    have hBi : B₁ i * V = V * B i := by
-      simpa only [B₁, one_smul] using
-        MPSTensor.toTensorFromBlocks_mul_blockInclusion (fun _ : Fin 1 => (1 : ℂ)) (fun _ => B) 0 i
-    rw [Matrix.mul_assoc, hBi, ← Matrix.mul_assoc, hVhV, Matrix.one_mul]
-  have hRConj (n : ℕ) (X : Matrix (Fin D) (Fin D) ℂ) :
-      ((Kraus.transferMap R) ^ n) X = Vᴴ * (((Kraus.transferMap R') ^ n) (V * X * Vᴴ)) * V :=
-    Nat.rec (by simp only [pow_zero, Module.End.one_apply, ← Matrix.mul_assoc]
-                rw [hVhV, Matrix.one_mul, Matrix.mul_assoc, hVhV, Matrix.mul_one])
-      (fun n ih => by
-        rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, ih, hConjT R']
-        congr 3; simp only [← Matrix.mul_assoc]
-        rw [hVVh, Matrix.one_mul, Matrix.mul_assoc, hVVh, Matrix.mul_one]) n
-  exact ⟨Kraus.transferMap R, Kraus.isChannel_mapLM R hRLC, LinearMap.ext fun X => by
-    conv_lhs => rw [hBeq]
-    rw [hConjT B₁ X, hR'pow, hRConj p X]⟩
-
 /-- **Unconditional single-block `D = 4` Theorem 4.1 equivalence (periodic form).**
 For every left-canonical periodic `D = 4` tensor `B` and `p > 0`, `𝔼_B` is `p`-divisible iff `B`
 is `p`-refinable. Source: arXiv:1708.00029, Thm. 4.1, lines 715--818;
@@ -547,7 +444,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_fin_four
     IsPDivisibleChannel (Kraus.transferMap B) p ↔ IsPRefinable B p :=
   ⟨isPRefinable_of_isPDivisibleChannel_of_irreducible_fin_four B hp
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hPer.irreducible),
-    isPDivisibleChannel_of_isPRefinable_of_isPeriodic_aux B hPer hp⟩
+    isPDivisibleChannel_of_isPRefinable_of_isPeriodic B hPer hp⟩
 
 /-- **Unconditional single-block `D = 4` Theorem 4.1 equivalence (irreducible form II).**
 Every single-block irreducible-form-II `D = 4` tensor `B` satisfies

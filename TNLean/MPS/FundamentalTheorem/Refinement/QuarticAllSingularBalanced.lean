@@ -26,7 +26,7 @@ classification branch on `M_4(ℂ)` feeding the unconditional `D = 4` root-rank 
 -/
 
 open Module (finrank)
-open scoped Matrix BigOperators Pointwise
+open scoped Matrix BigOperators
 
 namespace Matrix
 
@@ -35,35 +35,23 @@ private abbrev Vec4 := Fin 4 → ℂ
 private abbrev Mat3 := Matrix (Fin 3) (Fin 3) ℂ
 private abbrev Vec3 := Fin 3 → ℂ
 
-private def blockDiag31 (T : Mat3) : Mat4 :=
-  Matrix.of ![![T 0 0, T 0 1, T 0 2, 0],
-    ![T 1 0, T 1 1, T 1 2, 0],
-    ![T 2 0, T 2 1, T 2 2, 0],
-    ![0, 0, 0, 1]]
-
-private theorem blockDiag31_mul (A B : Mat3) :
-    blockDiag31 A * blockDiag31 B = blockDiag31 (A * B) := by
-  ext i j; simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [blockDiag31, Matrix.mul_apply, Fin.sum_univ_three]
-
-private theorem blockDiag31_one : blockDiag31 (1 : Mat3) = (1 : Mat4) := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [blockDiag31]
-
-private theorem blockDiag31_conj_diag1110 {T Tinv : Mat3} (hTiT : Tinv * T = 1) :
-    blockDiag31 Tinv * Matrix.diagonal ![1, 1, 1, 0] * blockDiag31 T =
-      Matrix.diagonal ![1, 1, 1, 0] := by
-  ext i j
-  have hEntry (a b : Fin 3) :
-      Tinv a 0 * T 0 b + Tinv a 1 * T 1 b + Tinv a 2 * T 2 b = if a = b then 1 else 0 := by
-    have h := congrFun (congrFun hTiT a) b
-    simpa [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three] using h
-  simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [blockDiag31, hEntry]
-
 private theorem isUnit_transpose_four {P : Mat4} (hP : IsUnit P) : IsUnit Pᵀ := by
   obtain ⟨⟨P, Pinv, h1, h2⟩, rfl⟩ := hP
   exact ⟨⟨Pᵀ, Pinvᵀ, by rw [← Matrix.transpose_mul, h2, Matrix.transpose_one],
     by rw [← Matrix.transpose_mul, h1, Matrix.transpose_one]⟩, rfl⟩
+
+private theorem map_mul_left_right_transpose (S : Submodule ℂ Mat4) (P Q : Mat4) :
+    (S.map ((LinearMap.mulRight ℂ Q).comp (LinearMap.mulLeft ℂ P))).map
+      (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap =
+    (S.map (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap).map
+      ((LinearMap.mulRight ℂ Pᵀ).comp (LinearMap.mulLeft ℂ Qᵀ)) := by
+  ext M; simp only [Submodule.mem_map, LinearMap.comp_apply, LinearMap.mulRight_apply,
+    LinearMap.mulLeft_apply, LinearEquiv.coe_coe, Matrix.transposeLinearEquiv_apply]
+  constructor
+  · rintro ⟨_, ⟨B, hBS, rfl⟩, rfl⟩
+    exact ⟨Bᵀ, ⟨B, hBS, rfl⟩, by simp [Matrix.transpose_mul, Matrix.mul_assoc]⟩
+  · rintro ⟨_, ⟨B, hBS, rfl⟩, rfl⟩
+    exact ⟨P * B * Q, ⟨B, hBS, rfl⟩, by simp [Matrix.transpose_mul, Matrix.mul_assoc]⟩
 
 /-- Pullback of `IsRowBorderedSkewThree Sᵀ` along an invertible left-right transformation
 `M ↦ P * M * Q`. -/
@@ -75,19 +63,7 @@ theorem isRowBorderedSkewThree_transpose_of_mul_left_right
         (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap)) :
     IsRowBorderedSkewThree
       (S.map (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap) := by
-  have hMap :
-      (S.map ((LinearMap.mulRight ℂ Q).comp (LinearMap.mulLeft ℂ P))).map
-        (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap =
-      (S.map (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap).map
-        ((LinearMap.mulRight ℂ Pᵀ).comp (LinearMap.mulLeft ℂ Qᵀ)) := by
-    ext M; simp only [Submodule.mem_map, LinearMap.comp_apply, LinearMap.mulRight_apply,
-      LinearMap.mulLeft_apply, LinearEquiv.coe_coe, Matrix.transposeLinearEquiv_apply]
-    constructor
-    · rintro ⟨_, ⟨B, hBS, rfl⟩, rfl⟩
-      exact ⟨Bᵀ, ⟨B, hBS, rfl⟩, by simp [Matrix.transpose_mul, Matrix.mul_assoc]⟩
-    · rintro ⟨_, ⟨B, hBS, rfl⟩, rfl⟩
-      exact ⟨P * B * Q, ⟨B, hBS, rfl⟩, by simp [Matrix.transpose_mul, Matrix.mul_assoc]⟩
-  rw [hMap] at h
+  rw [map_mul_left_right_transpose] at h
   exact h.of_mul_left_right (isUnit_transpose_four hQ) (isUnit_transpose_four hP)
 
 /-- Pullback of `IsKoszulSubspace Sᵀ` along an invertible left-right transformation
@@ -100,19 +76,7 @@ theorem isKoszulSubspace_transpose_of_mul_left_right
         (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap)) :
     IsKoszulSubspace
       (S.map (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap) := by
-  have hMap :
-      (S.map ((LinearMap.mulRight ℂ Q).comp (LinearMap.mulLeft ℂ P))).map
-        (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap =
-      (S.map (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap).map
-        ((LinearMap.mulRight ℂ Pᵀ).comp (LinearMap.mulLeft ℂ Qᵀ)) := by
-    ext M; simp only [Submodule.mem_map, LinearMap.comp_apply, LinearMap.mulRight_apply,
-      LinearMap.mulLeft_apply, LinearEquiv.coe_coe, Matrix.transposeLinearEquiv_apply]
-    constructor
-    · rintro ⟨_, ⟨B, hBS, rfl⟩, rfl⟩
-      exact ⟨Bᵀ, ⟨B, hBS, rfl⟩, by simp [Matrix.transpose_mul, Matrix.mul_assoc]⟩
-    · rintro ⟨_, ⟨B, hBS, rfl⟩, rfl⟩
-      exact ⟨P * B * Q, ⟨B, hBS, rfl⟩, by simp [Matrix.transpose_mul, Matrix.mul_assoc]⟩
-  rw [hMap] at h
+  rw [map_mul_left_right_transpose] at h
   exact h.of_mul_left_right (isUnit_transpose_four hQ) (isUnit_transpose_four hP)
 
 private theorem balanced_finish

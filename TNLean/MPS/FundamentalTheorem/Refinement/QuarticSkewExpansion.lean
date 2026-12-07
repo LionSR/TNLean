@@ -9,29 +9,29 @@ import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 /-!
 # Word expansion for `D = 4` surjective row-bordered `Skew_3(ℂ)` subspaces
 
-Proves `Matrix.HasWordExpansion` for Class II (surjective row-bordered `Skew_3(ℂ)` subspaces in
-`M_4(ℂ)`) feeding the unconditional `D = 4` and multi-4-block Theorem 4.1 proofs for
+Proves `Matrix.HasWordExpansion` for surjective row-bordered `Skew_3(ℂ)` subspaces in `M_4(ℂ)`,
+feeding the unconditional `D = 4` and multi-4-block Theorem 4.1 proofs for
 de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
-1. `Matrix.rowSpace_expansion_fin_four`: row-space expansion `dim V ≤ dim (V · S₀)` for
+1. `Matrix.rowSpace_expansion_fin_four`: row-space expansion `dim V ≤ dim (⨆ M ∈ S₀, Mᵀ(V))` for
    irreducible subspaces of `M_4(ℂ)` that are neither `(2, 1)`-compressed nor transposed
    `(2, 1)`-compressed.
 2. `Matrix.finrank_le_mul_add_mul_of_borderedSkew_std`: step-2 expansion
    `dim K ≤ dim (S₀ * K + K * S₀)` for normalized row-bordered `Skew_3(ℂ)` subspaces.
 3. `Matrix.exists_isUnit_mem_sq_of_borderedSkew_std`: existence of an invertible matrix in
-   `S₀ * S₀` via the Master Rank-3 Invertible-Square Lemma.
+   `S₀ * S₀` via the master rank-3 invertible-square lemma.
 4. `Matrix.hasWordExpansion_of_isRowBorderedSkewThree`: full `q = 2` `HasWordExpansion` for all
    irreducible non-`(2, 1)`/non-`(2, 1)ᵀ`-compressed `IsRowBorderedSkewThree` subspaces.
 
-**Scope restriction (Class II `D = 4` word expansion):** Handles the surjective row-bordered
-`Skew_3(ℂ)` branch of the `M_4(ℂ)` all-singular classification; see
+**Scope restriction (row-bordered `Skew_3(ℂ)` `D = 4` word expansion):** Handles the surjective
+row-bordered `Skew_3(ℂ)` branch of the `M_4(ℂ)` all-singular classification; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem mul_mem_mul mem_sup_left mem_sup_right)
 open LinearMap (ker range mem_ker)
-open scoped Matrix BigOperators Pointwise
+open scoped Matrix BigOperators
 
 namespace Matrix
 
@@ -39,16 +39,6 @@ private abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℂ
 private abbrev Vec4 := Fin 4 → ℂ
 private abbrev Mat3 := Matrix (Fin 3) (Fin 3) ℂ
 private abbrev Vec3 := Fin 3 → ℂ
-
-private theorem finrank_map_add_finrank_inf_ker' {V W : Type*} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] (f : V →ₗ[ℂ] W)
-    (M : Submodule ℂ V) :
-    finrank ℂ (M.map f) + finrank ℂ (M ⊓ ker f : Submodule ℂ V) = finrank ℂ M := by
-  have hEq : (ker (f.comp M.subtype)).map M.subtype = M ⊓ ker f := by
-    ext x; simp [mem_ker, Submodule.mem_inf]; tauto
-  rw [← hEq, Submodule.finrank_map_subtype_eq,
-    ← show range (f.comp M.subtype) = M.map f by rw [LinearMap.range_comp, M.range_subtype]]
-  exact LinearMap.finrank_range_add_finrank_ker _
 
 private theorem exists_forall_poly3_ne_zero {n : ℕ}
     (coeffs : Fin n → ℂ × ℂ × ℂ × ℂ)
@@ -70,9 +60,6 @@ private theorem exists_forall_poly3_ne_zero {n : ℕ}
     · exact h (by simpa [p] using hc 3)
   obtain ⟨t, ht⟩ := exists_forall_eval_ne_zero Finset.univ p hp
   exact ⟨t, fun i => by simpa [p] using ht i (Finset.mem_univ i)⟩
-
-private def cross3 (a b : Vec3) : Vec3 :=
-  ![a 1 * b 2 - a 2 * b 1, a 2 * b 0 - a 0 * b 2, a 0 * b 1 - a 1 * b 0]
 
 private def cross3RightLM (x : Vec3) : Vec3 →ₗ[ℂ] Vec3 :=
   ⟨⟨fun k => cross3 k x, fun _ _ => funext fun i => by fin_cases i <;> simp [cross3] <;> ring⟩,
@@ -361,8 +348,8 @@ theorem finrank_le_mul_add_mul_of_borderedSkew_std
   have hkSurj : S₀.map kLM = ⊤ := skew_kLM_surj hSurj
   let T : Submodule ℂ Mat4 := S₀ * K + K * S₀
   let Kbot : Submodule ℂ Mat4 := K ⊓ ker kLM
-  have hKrn := finrank_map_add_finrank_inf_ker' kLM K
-  have hTrn := finrank_map_add_finrank_inf_ker' piTop T
+  have hKrn := Submodule.finrank_map_add_finrank_inf_ker kLM K
+  have hTrn := Submodule.finrank_map_add_finrank_inf_ker piTop T
   have hBotLe : finrank ℂ Kbot ≤ finrank ℂ (T ⊓ ker piTop : Submodule ℂ Mat4) := by
     have hInjBot : Function.Injective (botRow.comp Kbot.subtype) := fun A B hEq => Subtype.ext <| by
       have hSub : Rinv * (A.1 - B.1) = 0 := Matrix.ext fun i j => by
@@ -493,7 +480,7 @@ theorem finrank_le_mul_add_mul_of_borderedSkew_std
             exact Finset.sum_congr rfl fun j _ => by
               have := congrFun (hc j) i; simp only [Pi.smul_apply, smul_eq_mul] at this
               rw [this]; ring
-          have hrn := finrank_map_add_finrank_inf_ker' proj3 (range M₀.mulVecLin)
+          have hrn := Submodule.finrank_map_add_finrank_inf_ker proj3 (range M₀.mulVecLin)
           rw [hM₀rk] at hrn
           have hKerLe : finrank ℂ ((range M₀.mulVecLin) ⊓ ker proj3 : Submodule ℂ Vec4) ≤ 1 := by
             have h1 : finrank ℂ (ker proj3) = 1 := by
@@ -691,7 +678,7 @@ theorem exists_isUnit_mem_sq_of_borderedSkew_std
             exact h.symm)).resolve_right hAdot
           simp [hc0]
       rw [Matrix.mulVecLin_mul, LinearMap.range_comp]
-      have hrn := finrank_map_add_finrank_inf_ker' A.mulVecLin (range X.mulVecLin)
+      have hrn := Submodule.finrank_map_add_finrank_inf_ker A.mulVecLin (range X.mulVecLin)
       rw [hDisj, finrank_bot, add_zero, hX3] at hrn; exact hrn
     have hKill (B : Mat4) (hBS : B ∈ S₀) : y0Of A ⬝ᵥ ((B * Y) *ᵥ x0Of X) = 0 := by
       by_contra hne
@@ -754,7 +741,7 @@ theorem exists_isUnit_mem_sq_of_borderedSkew_std
     rw [← finrank_range_cross3RightLM (hCkNe iX)]; exact finrank_mono hle
   have := h2le.trans ((Submodule.finrank_map_le _ _).trans hKerL1.le); omega
 
-/-- **Class II (`IsRowBorderedSkewThree`) word expansion**: every irreducible subspace `S ⊆ M_4(ℂ)`
+/-- **Surjective row-bordered `Skew_3(ℂ)` word expansion**: every irreducible subspace `S ⊆ M_4(ℂ)`
 that is neither `(2, 1)`-compressed nor transposed `(2, 1)`-compressed and satisfies
 `IsRowBorderedSkewThree S` satisfies `HasWordExpansion S`. -/
 theorem hasWordExpansion_of_isRowBorderedSkewThree
@@ -770,14 +757,7 @@ theorem hasWordExpansion_of_isRowBorderedSkewThree
   obtain ⟨uQ, rfl⟩ := hQ
   let Qm : Mat4 := (uQ : Mat4); let Qinv : Mat4 := (↑uQ⁻¹ : Mat4)
   have hQQi : Qm * Qinv = 1 := uQ.mul_inv; have hQiQ : Qinv * Qm = 1 := uQ.inv_mul
-  let c : Mat4 ≃ₐ[ℂ] Mat4 := AlgEquiv.ofLinearEquiv
-    ⟨⟨⟨fun M => Qinv * M * Qm, fun _ _ => by simp [mul_add, add_mul]⟩, fun _ _ => by simp⟩,
-     fun M => Qm * M * Qinv,
-     fun M => by simp [Matrix.mul_assoc, ← Matrix.mul_assoc Qm Qinv, hQQi],
-     fun M => by simp [Matrix.mul_assoc, ← Matrix.mul_assoc Qinv Qm, hQiQ]⟩
-    (by simp [hQiQ]) (fun A B => by
-      calc Qinv * (A * B) * Qm = Qinv * A * (Qm * Qinv) * B * Qm := by simp [hQQi, Matrix.mul_assoc]
-        _ = (Qinv * A * Qm) * (Qinv * B * Qm) := by simp [Matrix.mul_assoc])
+  let c : Mat4 ≃ₐ[ℂ] Mat4 := conjByMat Qm Qinv hQQi hQiQ
   refine hasWordExpansion_of_algEquiv c ?_
   let S₀ := S.map c.toAlgHom.toLinearMap
   obtain ⟨⟨Rinv, R, hRiR, hRRi⟩, hReq⟩ := hP.mul uQ.isUnit
@@ -787,15 +767,7 @@ theorem hasWordExpansion_of_isRowBorderedSkewThree
     change Qm *ᵥ ((Qinv * M * Qm) *ᵥ v) = M *ᵥ (Qm *ᵥ v)
     rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hQQi,
       Matrix.one_mul]
-  have hIrr₀ : ∀ W : Submodule ℂ Vec4, (∀ M ∈ S₀, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤ :=
-    fun W hW => by
-      rcases hIrr (W.map Qm.mulVecLin) (fun M hM _ ⟨v, hv, hEq⟩ =>
-          hEq ▸ mem_map.mpr ⟨c M *ᵥ v, hW _ (mem_map_of_mem hM) v hv, hQconj M v⟩) with h | h
-      · exact Or.inl ((Submodule.eq_bot_iff _).mpr fun v hv => hinjQ (by
-          simpa using (Submodule.mem_bot (R := ℂ)).mp (h ▸ mem_map_of_mem hv)))
-      · exact Or.inr <| eq_top_iff.mpr fun v _ => by
-          obtain ⟨w, hw, hEq⟩ := mem_map.mp (h ▸ Submodule.mem_top : Qm *ᵥ v ∈ W.map Qm.mulVecLin)
-          rwa [← hinjQ hEq]
+  have hIrr₀ := isIrreducible_map_conjByMat hIrr Qm Qinv hQQi hQiQ
   have hNo21₀ : ¬ ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
       ∀ M ∈ S₀, ∀ v ∈ V, M *ᵥ v ∈ W := fun ⟨V, W, hV, hW, hVW⟩ =>
     hNo21 ⟨V.map Qm.mulVecLin, W.map Qm.mulVecLin,
