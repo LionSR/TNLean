@@ -285,6 +285,73 @@ fusion rings.
     unitary permutation-gauge equivalence.
 \end{proof}
 
+\begin{theorem}[Off-Haar multi-block varying-bond phase invariance from a single nonzero-global-dimension endpoint]
+    \label{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim}
+    \lean{MPSTensor.MPOSymmetry.permuteMultiplicity_unit,
+        MPSTensor.MPOSymmetry.canonicalMultiBlockCointegralWeight_permute,
+        MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_permute,
+        MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_permute,
+        MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_permGaugeEquiv,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path_of_nonzeroDim,
+        MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_nonzeroDim}
+    \leanok
+    \uses{def:mpo_mb_pointwise_ground_path,def:mpo_cap_multi_block_nonzero_global_dim,def:mpo_mb_block_permutation}
+    Let $(N,e,\overline{\cdot})$ be a fusion ring and let $F$ be fusion
+    $F$-symbols.
+    \begin{enumerate}
+        \item (\emph{Block-permutation covariance}) Under any block permutation
+              $\sigma\in S_s$, $M_{e,x}^y=\delta_{x,y}$ implies
+              $(\sigma\cdot M)_{e,x}^y=\delta_{x,y}$, and for every invertible
+              $L\in\mathcal L(N,M)$,
+              $\widetilde U_{c,x,t}(\sigma\cdot L)=\widetilde U_{c,\sigma(x),\sigma(t)}(L)$
+              and $\lambda_t(\sigma\cdot L)=\lambda_{\sigma(t)}(L)$. In
+              particular, $\lambda_t\ne 0$ for all $t$ transfers across
+              $\sim_{S_s,\GL}$ on $\mathcal P(F,M)$.
+        \item (\emph{Varying-multiplicity off-Haar path invariance}) Along any
+              family $L(\gamma)\in\mathcal P(F,M(\gamma))$ ($\gamma\in[0,1]$)
+              satisfying the permuted regauged-subsequence convergence property
+              of Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(3) whose
+              endpoint $\gamma=0$ satisfies $M(0)_{e,x}^y=\delta_{x,y}$ and
+              $\lambda_t(L(0))\ne 0$ for all $t\in\Fin{s}$, one has
+              $L(1)\sim_{S_s,\GL}L(0)$.
+        \item (\emph{Unconditional off-Haar varying-bond phase invariance})
+              Under the hypotheses of
+              Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance} for a fusing
+              MPO family with fusion ring $(N,e,\overline{\cdot})$, if
+              $M_{0,e,x}^y=\delta_{x,y}$ and
+              $\lambda_t(L(W^F,V^{A_0},W^{A_0}))\ne 0$ for all $t\in\Fin{s}$,
+              then
+              $L(W^F,V^{A_0},W^{A_0})\sim_{S_s,\GL}L(W^F,V^{A_1},W^{A_1})$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity,thm:mpo_cap_multi_block_frobenius_reciprocity,lem:mpo_mb_block_permutation_props,lem:mpo_mb_pointwise_subseq_and_clopenness,lem:mpo_mb_same_ground_space_invariance,thm:mpo_cap_multi_block_realization}
+    For~(1), if $K$ is the two-sided inverse of $L$, then the $\sigma$-permuted
+    blocks $K'$ form the two-sided inverse of $\sigma\cdot L$, giving
+    $\Gamma_{c,x,t}(\sigma\cdot L)=\Gamma_{c,\sigma(x),\sigma(t)}(L)$ and
+    hence $\lambda_t(\sigma\cdot L)=\lambda_{\sigma(t)}(L)$ by reindexing the
+    sum over $x\in\Fin{s}$; combining this with $\GL$-invariance
+    (Lemma~\ref{lem:mpo_cap_multi_block_canonical_homotopy}(1)) transfers
+    nonvanishing canonical global dimension across $\sim_{S_s,\GL}$.
+
+    For~(2), consider $C=\{\gamma\in[0,1]\mid L(\gamma)\sim_{S_s,\GL}L(0)\}$.
+    Every $\gamma_0\in C$ inherits $M(\gamma_0)_{e,x}^y=\delta_{x,y}$ and
+    $\lambda_t(L(\gamma_0))\ne 0$ by~(1), so local orbit openness
+    (Theorem~\ref{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}(1)) at
+    $\sigma\cdot L(\gamma_0)$ shows that $C$ is open. For sequential closedness,
+    pigeonhole on the finite group $S_s$ extracts a constant permutation $\tau$
+    along a convergent sequence in $C$, equating
+    $\sigma_2\cdot M(\gamma_0)=\tau\cdot M(0)$ (which therefore automatically
+    satisfies the unit-channel multiplicity condition), and orbit closedness
+    (Theorem~\ref{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}(2)) at
+    $\tau\cdot L(0)$ places $\gamma_0\in C$. Connectedness of $[0,1]$ yields
+    $1\in C$. Claim~(3) extracts $(M(\gamma),L(\gamma))$ via
+    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2), transfers
+    $\lambda_t\ne 0$ from $L(W^F,V^{A_0},W^{A_0})$ to $L(0)$ via~(1), and
+    applies~(2).
+\end{proof}
+
 \subsection{Multi-block endpoint embeddings and three-stage canonical parent path}
 \label{subsec:mpo_mb_endpoint_embedding_and_path}
 
@@ -876,7 +943,9 @@ fusion rings.
         MPSTensor.MPOSymmetry.yangLeeGoldenRatio,
         MPSTensor.MPOSymmetry.yangLeeFSymbols,
         MPSTensor.MPOSymmetry.yangLeeLSymbols,
-        MPSTensor.MPOSymmetry.yangLeeLSymbolsInv}
+        MPSTensor.MPOSymmetry.yangLeeLSymbolsInv,
+        MPSTensor.MPOSymmetry.yangLeeLSymbols_apply,
+        MPSTensor.MPOSymmetry.yangLeeLSymbolsInv_apply}
     \leanok
     \uses{def:mpo_cap_multi_block_coupled_pentagon,def:mpo_cap_multi_block_coprod}
     \begin{enumerate}
@@ -913,6 +982,8 @@ fusion rings.
 \begin{lemma}[Fusion ring axioms and coupled-pentagon membership of the Yang--Lee solution]
     \label{lem:mpo_mb_yang_lee_coupled_pentagon}
     \lean{MPSTensor.MPOSymmetry.isFusionRing_fibonacciFusionTable,
+        MPSTensor.MPOSymmetry.yangLeeLSymbols_mul_inv,
+        MPSTensor.MPOSymmetry.yangLeeLSymbolsInv_mul,
         MPSTensor.MPOSymmetry.isInvertibleMultiBlockLSymbol_yangLeeLSymbols,
         MPSTensor.MPOSymmetry.multiBlockCoupledPentagon_yangLeeLSymbols,
         MPSTensor.MPOSymmetry.yangLeeLSymbols_mem_coupledPentagonLocus}
@@ -992,4 +1063,68 @@ fusion rings.
     and $L^{\mathrm{YL}}$ solves the coupled pentagon equation. Claim~(3) is
     witnessed directly by $(N^{\mathrm{Fib}},N^{\mathrm{Fib}},0,\id,
         F^{\mathrm{YL}},L^{\mathrm{YL}})$.
+\end{proof}
+
+\begin{theorem}[Off-Haar rigidity, orbit clopenness, and varying-bond phase invariance for Yang--Lee Fibonacci]
+    \label{thm:mpo_mb_yang_lee_off_haar_rigidity}
+    \lean{MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_yangLeeLSymbols,
+        MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_yangLeeLSymbols,
+        MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_yangLeeLSymbols,
+        MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_yangLeeLSymbols,
+        MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_yangLeeLSymbols,
+        MPSTensor.MPOSymmetry.exists_offHaar_rigid_multiBlockLSymbol_of_isFusionRing}
+    \leanok
+    \uses{lem:mpo_mb_yang_lee_coupled_pentagon,def:mpo_cap_multi_block_nonzero_global_dim,def:mpo_mb_pointwise_ground_path}
+    For the non-unitary, non-Haar Yang--Lee Fibonacci solution
+    $L^{\mathrm{YL}}\in\mathcal P(F^{\mathrm{YL}},N^{\mathrm{Fib}})$:
+    \begin{enumerate}
+        \item (\emph{Exact canonical global dimension}) For both blocks
+              $t\in\Fin{2}$,
+              \begin{align}
+                  \lambda_t(L^{\mathrm{YL}})
+                   & = \frac{5-\sqrt{5}}{2} \ne 0.
+                  \label{eq:mpo_mb_yl_global_dim}
+              \end{align}
+        \item (\emph{Off-Haar local rigidity and full orbit clopenness})
+              $L^{\mathrm{YL}}$ admits an open neighbourhood
+              $U\subseteq\mathcal L(N^{\mathrm{Fib}},N^{\mathrm{Fib}})$ with
+              $U\cap\mathcal P(F^{\mathrm{YL}},N^{\mathrm{Fib}})
+                  \subseteq\GL\cdot L^{\mathrm{YL}}$, and its $\GL$-orbit is
+              clopen in $\mathcal P(F^{\mathrm{YL}},N^{\mathrm{Fib}})$.
+        \item (\emph{Unconditional off-Haar varying-bond phase invariance})
+              Along any pointwise-normal $2$-block MPS ground path for a fusing
+              Fibonacci MPO family whose $t=0$ endpoint realizes
+              $L^{\mathrm{YL}}$, the endpoint action $L$-matrices satisfy
+              $L(W^F,V^{A_0},W^{A_0})\sim_{S_2,\GL}L(W^F,V^{A_1},W^{A_1})$.
+        \item (\emph{Strict off-Haar rigidity witness}) Consequently, there
+              exists a fusion ring and an invertible coupled-pentagon solution
+              carrying neither a multi-block Haar cointegral nor a unitarization
+              whose canonical block global dimensions are all nonzero and whose
+              $\GL$-orbit is clopen in $\mathcal P(F,M)$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_mb_yang_lee_coupled_pentagon,thm:mpo_mb_yang_lee_non_haar_boundary,thm:mpo_cap_multi_block_canonical_ocneanu_rigidity,thm:mpo_mb_pointwise_phase_invariance_nonzero_dim,thm:mpo_cap_multi_block_frobenius_reciprocity}
+    Since $K(L^{\mathrm{YL}})=K^{\mathrm{YL}}$ and every nonzero multiplicity
+    $N^{\mathrm{Fib}}_{c,x,u}$ equals $1$, the five active $1\times 1$
+    transposed pairing Gram blocks evaluate via~(\ref{eq:mpo_mb_yl_matrix}) to
+    $\Gamma_{0,0,0}=\Gamma_{0,1,1}=\Gamma_{1,0,1}=1$,
+    $\Gamma_{1,1,0}=(-\varphi)(-\varphi)=\varphi^2$, and
+    $\Gamma_{1,1,1}=1\cdot(-\varphi)=-\varphi$. Using $\varphi^2=\varphi+1$
+    gives $\widetilde U_{1,1,0}=\varphi^{-2}=2-\varphi$ and
+    $\widetilde U_{1,1,1}=-\varphi^{-1}=1-\varphi$, so summing over $(c,x)$
+    yields
+    \begin{align}
+        \lambda_0(L^{\mathrm{YL}})
+         & = 1+(2-\varphi) = 3-\varphi = \frac{5-\sqrt{5}}{2},   &
+        \lambda_1(L^{\mathrm{YL}})
+         & = 1+1+(1-\varphi) = 3-\varphi = \frac{5-\sqrt{5}}{2},
+        \notag
+    \end{align}
+    which is nonzero since $\sqrt{5}<5$. Claims~(2)--(3) then follow directly
+    from Theorem~\ref{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity} and
+    Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim}(3), and
+    claim~(4) combines~(1)--(2) with
+    Theorem~\ref{thm:mpo_mb_yang_lee_non_haar_boundary}.
 \end{proof}

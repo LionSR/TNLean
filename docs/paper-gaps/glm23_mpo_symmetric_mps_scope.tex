@@ -1075,11 +1075,54 @@ locus even for regular modules over fusion rings.\footnote{
     \leanid{MPSTensor.MPOSymmetry.not_hasMultiBlockHaarCointegral_yangLeeLSymbols},
     and \leanid{MPSTensor.MPOSymmetry.exists_not_hasMultiBlockHaarCointegral_of_isFusionRing},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockNonHaarYangLeeCounterexample}.}
+Beyond the Haar-cointegral locus, the off-Haar multi-block rigidity and
+varying-bond phase-invariance theory is now formalized for every fusion ring
+with identity unit-channel action $M_{e,x}^y=\delta_{x,y}$: coassociativity of
+the extended coproduct on the unit-channel integral forces automatic
+multi-block Frobenius reciprocity $M_{\bar b,x}^w=M_{b,w}^x$ and invertibility
+of every pairing block across the entire coupled-pentagon locus, producing a
+continuous $\mathrm{GL}$-covariant canonical matrix cointegral weight
+$\widetilde U_{c,x,t}(L)$ (with zero scalar anomaly) and continuous
+$\mathrm{GL}$-invariant block global dimensions $\lambda_t(L)$. Whenever
+$\lambda_t(L)\ne 0$ for all $t$ (which automatically holds for all unitary and
+unitarizable solutions, and also strictly beyond the Haar locus), the normalized
+matrix-weighted contracting homotopy gives $\ker(dP_L)=\operatorname{im}(d\Phi_L)$,
+local orbit openness, full $\mathrm{GL}$-orbit clopenness inside
+$\mathcal P(F,M)$, and unconditional varying-bond fixed-$F$ phase invariance.
+In particular, the non-unitary non-Haar Yang--Lee Fibonacci solution satisfies
+$\lambda_0=\lambda_1=(5-\sqrt{5})/2\ne 0$ and therefore enjoys local Ocneanu
+rigidity, full $\mathrm{GL}$-orbit clopenness, and unconditional varying-bond phase
+invariance.\footnote{
+    \leanid{MPSTensor.MPOSymmetry.canonicalMultiBlockCointegralWeight},
+    \leanid{MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim},
+    \leanid{MPSTensor.MPOSymmetry.isTransposeDual_of_mem_multiBlockCoupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.exists_multiBlockPairC_inv},
+    and \leanid{MPSTensor.MPOSymmetry.exists_multiBlockPairB_inv},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockFrobeniusReciprocity};
+    \leanid{MPSTensor.MPOSymmetry.canonicalMultiBlockCointegralWeight_regauge},
+    \leanid{MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_regauge},
+    \leanid{MPSTensor.MPOSymmetry.continuousOn_canonicalMultiBlockGlobalDim},
+    \leanid{MPSTensor.MPOSymmetry.multiBlockMatPartialTraceRight_coprod_canonical},
+    and \leanid{MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_eq_of_pos},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockFrobeniusCointegral};
+    \leanid{MPSTensor.MPOSymmetry.HasNonzeroMultiBlockGlobalDim},
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockNonzeroDimCoupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_nonzeroDim},
+    \leanid{MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim},
+    \leanid{MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_nonzeroDim},
+    \leanid{MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_isUnitarizable},
+    and \leanid{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_nonzeroDim},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockCanonicalRigidity};
+    \leanid{MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_yangLeeLSymbols},
+    \leanid{MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_yangLeeLSymbols},
+    \leanid{MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_yangLeeLSymbols},
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_yangLeeLSymbols},
+    and \leanid{MPSTensor.MPOSymmetry.exists_offHaar_rigid_multiBlockLSymbol_of_isFusionRing},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockOffHaarYangLeeRigidity}.}
 The unrestricted source-faithful symmetric path for non-scalar physical Gram
-matrices, off-Haar multi-block local Ocneanu rigidity (where the Yang--Lee
-Fibonacci example shows Haar cointegrals do not exist in general), and
-beyond-MPS gapped Hamiltonian necessity (dropping pointwise bounded-bond
-exact-MPS ground lines) remain open.
+matrices, degenerate coupled-pentagon solutions where a canonical block global
+dimension vanishes ($\lambda_t(L)=0$), and beyond-MPS gapped Hamiltonian
+necessity (dropping pointwise bounded-bond exact-MPS ground lines) remain open.
 
 For the block-injective construction for degenerate ground spaces
 (lines 1695 onwards), the exact action and fusion of the common operators,
@@ -1139,8 +1182,12 @@ gauge upgrade, local Ocneanu rigidity, orbit clopenness, and continuous/subseque
 path gauge invariance on the multi-block Haar locus, degenerate-ground-space uniform transfer contraction, domain-wall block
 non-collision, multi-block regauged action $L$-matrix sequence stability,
 unconditional multi-block varying-bond phase invariance, bidirectional
-fixed-$F$ multi-block phase classification, and the sharp Yang--Lee Fibonacci
-non-Haar boundary witness, together with bidirectional fixed-$F$
+fixed-$F$ multi-block phase classification, the sharp Yang--Lee Fibonacci
+non-Haar boundary witness, and the off-Haar canonical matrix cointegral theory
+(automatic multi-block Frobenius reciprocity, continuous $\mathrm{GL}$-covariant
+canonical matrix cointegral, nonzero-global-dimension local Ocneanu rigidity,
+full orbit clopenness, varying-bond phase invariance upgrade, and Yang--Lee
+Fibonacci rigidity and phase invariance), together with bidirectional fixed-$F$
 classification for arbitrary fusion rings with $m_a>0$ and scoped
 block-injective phase classification provide the formalized core of
 Sections~2--5. Keep the already proved scalar group and fusion-ring results as
@@ -1150,8 +1197,8 @@ The remaining open obligations concern non-scalar physical Gram obstructions to
 mixed-path adjoint closure and weak-Hopf realization
 (\path{docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex},
 \path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}),
-off-Haar multi-block local Ocneanu rigidity (beyond the Haar locus shown
-strict by the Yang--Lee Fibonacci solution),
+degenerate coupled-pentagon solutions with vanishing canonical block global
+dimension ($\lambda_t(L)=0$),
 beyond-MPS gapped Hamiltonian necessity without pointwise bounded-bond exact-MPS
 ground lines, and remaining exact examples and completeness claims in Section~6. Each retains its own source
 hypotheses and correction notes.

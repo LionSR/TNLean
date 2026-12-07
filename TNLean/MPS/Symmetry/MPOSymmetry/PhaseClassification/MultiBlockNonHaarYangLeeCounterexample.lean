@@ -130,13 +130,48 @@ def yangLeeLSymbols : MultiBlockLSymbols fibonacciFusionTable fibonacciFusionTab
 def yangLeeLSymbolsInv : MultiBlockLSymbolInv fibonacciFusionTable fibonacciFusionTable :=
   fun a b x y q p ↦ ylEval (ylCoeff a b x y q.1 p.1)
 
+/-- Explicit entry formula for `yangLeeLSymbols`. -/
+theorem yangLeeLSymbols_apply (a b x y : Fin 2)
+    (p : SequentialActionMultiplicity fibonacciFusionTable a b x y)
+    (q : FusionActionMultiplicity fibonacciFusionTable fibonacciFusionTable a b x y) :
+    yangLeeLSymbols a b x y p q =
+      if a = 1 ∧ b = 1 ∧ x = 1 ∧ y = 1 then
+        match p.1.val, q.1.val with
+        | 0, 0 => -(yangLeeGoldenRatio : ℂ)
+        | 0, 1 => 1
+        | 1, 0 => -(yangLeeGoldenRatio : ℂ)
+        | _, _ => (yangLeeGoldenRatio : ℂ)
+      else 1 := by
+  simp only [yangLeeLSymbols, ylCoeff, ylEval]
+  split_ifs
+  · rcases p.1 with ⟨_ | _ | _, _⟩ <;> rcases q.1 with ⟨_ | _ | _, _⟩ <;> simp
+  · simp
+
+/-- Explicit entry formula for `yangLeeLSymbolsInv`. -/
+theorem yangLeeLSymbolsInv_apply (a b x y : Fin 2)
+    (q : FusionActionMultiplicity fibonacciFusionTable fibonacciFusionTable a b x y)
+    (p : SequentialActionMultiplicity fibonacciFusionTable a b x y) :
+    yangLeeLSymbolsInv a b x y q p =
+      if a = 1 ∧ b = 1 ∧ x = 1 ∧ y = 1 then
+        match q.1.val, p.1.val with
+        | 0, 0 => -(yangLeeGoldenRatio : ℂ)
+        | 0, 1 => 1
+        | 1, 0 => -(yangLeeGoldenRatio : ℂ)
+        | _, _ => (yangLeeGoldenRatio : ℂ)
+      else 1 := by
+  simp only [yangLeeLSymbolsInv, ylCoeff, ylEval]
+  split_ifs
+  · rcases q.1 with ⟨_ | _ | _, _⟩ <;> rcases p.1 with ⟨_ | _ | _, _⟩ <;> simp
+  · simp
+
 end YangLeeDefs
 
 /-! ### Invertibility and coupled pentagon verification -/
 
 section YangLeePentagon
 
-private theorem yangLeeLSymbols_mul_inv (a b x y : Fin 2) :
+/-- Right-inverse identity `yangLeeLSymbols * yangLeeLSymbolsInv = 1`. -/
+theorem yangLeeLSymbols_mul_inv (a b x y : Fin 2) :
     yangLeeLSymbols a b x y *ₘ yangLeeLSymbolsInv a b x y = 1 := by
   have hcheck : ∀ (a b x y u w : Fin 2),
       0 < fibonacciFusionTable a u y → 0 < fibonacciFusionTable b x u →
@@ -173,7 +208,8 @@ private theorem yangLeeLSymbols_mul_inv (a b x y : Fin 2) :
         ⟨w, i', j'⟩ := fun h0 ↦ huw (Sigma.mk.inj_iff.mp h0).1
     simp [huw, hne, ylEval]
 
-private theorem yangLeeLSymbolsInv_mul (a b x y : Fin 2) :
+/-- Left-inverse identity `yangLeeLSymbolsInv * yangLeeLSymbols = 1`. -/
+theorem yangLeeLSymbolsInv_mul (a b x y : Fin 2) :
     yangLeeLSymbolsInv a b x y *ₘ yangLeeLSymbols a b x y = 1 := by
   have hcheck : ∀ (a b x y c c' : Fin 2),
       0 < fibonacciFusionTable c x y → 0 < fibonacciFusionTable a b c →
