@@ -319,15 +319,25 @@ $L$-matrices.
     characteristic polynomial transfers the uniform non-unit bound $|z|\le q$
     and simple eigenvalue $1$ from $\E_{B_{n,x}}$ to $\E_{b_x}$.
     Lemma~\ref{thm:spc_aux_stationary_support_preparation} then proves that
-    $C_x$ is unital normal with $E_x>0$ and $\ket{V^{(N)}(b_x)}=\ket{V^{(N)}(C_x)}$
-    for all $N\ge 1$. On every ring $N\ge 2$, Lemma~\ref{lem:hermitian_ground_line_limit}
-    forces $\ket{V^{(N)}(C_x)}=\lim_{n\to\infty}\ket{V^{(N)}(B_{n,x})}$ to lie
-    in the limit ground space $\spn_{\C}\{\ket{V^{(N)}(A_{0,y})}\}$. If $C_x$
-    were not gauge-phase equivalent to any $A_{0,y}$, part~(2) would force
-    $\braket{V^{(N)}(A_{0,y})}{V^{(N)}(C_x)}\to 0$ for every $y$, while
-    $\|V^{(N)}(C_x)\|^2\to 1$, contradicting membership in the ground span for
-    large $N$. Hence $C_x$ is gauge-phase equivalent to some $A_{0,\sigma_0(x)}$,
-    and part~(1) upgrades this equivalence to~(\ref{eq:mpo_mb_limit_match}).
+    $C_x$ is unital normal with $E_x>0$, while upper-triangularity
+    $P_x b_x^i(\Id-P_x)=0$ on $P_x=K_x K_x^\dagger$ splits
+    $\ket{V^{(N)}(b_x)}=\ket{V^{(N)}(C_x)}+\ket{V^{(N)}(R_x)}$ for every
+    $N\ge 1$ with transient corner $R_x^i=(\Id-P_x)b_x^i(\Id-P_x)$ satisfying
+    $\|\ket{V^{(N)}(R_x)}\|\to 0$ as $N\to\infty$. On every ring $N\ge 2$,
+    Lemma~\ref{lem:hermitian_ground_line_limit} places
+    $\ket{V^{(N)}(b_x)}=\lim_{n\to\infty}\ket{V^{(N)}(B_{n,x})}$ in the limit
+    ground space $\spn_{\C}\{\ket{V^{(N)}(A_{0,y})}\}$. If $C_x$ were not
+    gauge-phase equivalent to any $A_{0,y}$, part~(2) would give
+    $\braket{V^{(N)}(A_{0,y})}{V^{(N)}(C_x)}\to 0$ and Cauchy--Schwarz with
+    $\|\ket{V^{(N)}(R_x)}\|\to 0$ would yield
+    $\braket{V^{(N)}(A_{0,y})}{V^{(N)}(b_x)}\to 0$ for every $y$; since the
+    Gram matrix $G^{(N)}_{yz}=\braket{V^{(N)}(A_{0,y})}{V^{(N)}(A_{0,z})}$
+    converges to $\Id_s$, the ground-space expansion coefficients
+    $(G^{(N)})^{-1}(\braket{V^{(N)}(A_{0,z})}{V^{(N)}(b_x)})_z$ vanish and
+    force $\|\ket{V^{(N)}(b_x)}\|\to 0$, contradicting
+    $\|\ket{V^{(N)}(b_x)}\|\to 1$. Hence $C_x$ is gauge-phase equivalent to
+    some $A_{0,\sigma_0(x)}$, and part~(1) upgrades this equivalence
+    to~(\ref{eq:mpo_mb_limit_match}).
 \end{proof}
 
 \begin{definition}[Domain-wall states, bond transfer operators, and half-ring energies]
@@ -743,26 +753,31 @@ $L$-matrices.
         \item Let $M\in\MN{n}$ satisfy $\lim_{N\to\infty}\tr(M^N)=0$. Then
               every root $\lambda$ of the characteristic polynomial of $M$
               satisfies $|\lambda|<1$.
-        \item Let $O_a$ be a matrix product operator tensor, let
-              $B=\{B_x\}_{x\in\Fin{s}}$ be unital normal pairwise-inequivalent
-              tensors of positive bond dimensions carrying exact biorthogonal
-              multi-block action decompositions with multiplicities $M'_{a,x,y}$,
-              and suppose $B_{n,x}\to b_x$ with stationary support compressions
-              $C_x$ matching $A_{0,\sigma(x)}$ unitarily up to phases
-              $\omega_x$ ($|\omega_x|=1$) for a bijection $\sigma\in S_s$.
-              Then for all $a\in\Fin{r}$ and $x,y\in\Fin{s}$, the eigenvalue
-              $1$ has algebraic multiplicity
+        \item Let $O$ be a matrix product operator tensor, let
+              $b=\{b_w\}_{w\in\Fin{s}}$ be positive-bond tensors with
+              $O^{(N)}\ket{V^{(N)}(b_x)}=\sum_{w\in\Fin{s}} M_w\ket{V^{(N)}(b_w)}$
+              for all $N\ge 2$, and suppose $b_y$ is unital with simple
+              eigenvalue $1$ of $\E_{b_y}$ while
+              $\braket{V^{(N)}(b_y)}{V^{(N)}(b_w)}\to 0$ as $N\to\infty$ for
+              every $w\ne y$. Then the eigenvalue $1$ has algebraic
+              multiplicity
               \begin{align}
-                  \operatorname{mult}_1\bigl(\chi_{\E_{O_a\cdot b_x, b_y}}\bigr)
-                   & = M'_{a,x,y}.
+                  \operatorname{mult}_1\bigl(\chi_{\E_{O\cdot b_x, b_y}}\bigr)
+                   & = M_y.
                   \label{eq:mpo_mb_root_mult}
               \end{align}
         \item Assume that for every $N\ge 2$ and $x\in\Fin{s}$,
-              $\ket{V^{(N)}(b_x)}=\ket{V^{(N)}(C_x)}$ lies in the limit
-              ground space $\spn_{\C}\{\ket{V^{(N)}(A_{0,y})}\}$, and that
+              $\ket{V^{(N)}(b_x)}$ lies in the limit ground space
+              $\spn_{\C}\{\ket{V^{(N)}(A_{0,y})}\}$ and satisfies
               $O_a^{(N)}\ket{V^{(N)}(b_x)}=\sum_u M'_{a,x,u}\ket{V^{(N)}(b_u)}$
-              while $O_a$ acts on $A_0$ with multiplicities $M_0$. Then for
-              all $a\in\Fin{r}$ and $x,u\in\Fin{s}$,
+              while $O_a$ acts on the unital normal pairwise-inequivalent
+              blocks $A_0$ with multiplicities $M_0$, and suppose the support
+              compressions $C_x$ satisfy
+              $\lim_{N\to\infty}\|\ket{V^{(N)}(b_x)}-\ket{V^{(N)}(C_x)}\|=0$
+              and $C_x^i=\omega_x\,U_x A_{0,\sigma(x)}^i U_x^\dagger$ for a
+              permutation $\sigma\in S_s$, unit-modulus phases $\omega_x$, and
+              unitaries $U_x\in U(D_{0,\sigma(x)})$. Then for all $a\in\Fin{r}$
+              and $x,u\in\Fin{s}$,
               \begin{align}
                   M'_{a,x,u}                      & = M_{0,a,\sigma(x)}^{\sigma(u)}, &
                   M_{0,a,\sigma(x)}^{\sigma(u)}>0 & \implies \omega_x=\omega_u.
@@ -792,33 +807,39 @@ $L$-matrices.
     Vandermonde matrix $V(\mu_0/R,\dots,\mu_{k-1}/R)$ forces
     $m_j(\mu_j/R)^N\to 0$, contradicting $|m_j(\mu_j/R)^N|=m_j\ge 1$.
 
-    For~(2), for each $n$ the exact biorthogonal decomposition of
-    $O_a\cdot B_{n,x}$ gives the trace identity
-    $\Tr(\E_{O_a\cdot B_{n,x},B_{n,y}}^N)=\sum_{w}M'_{a,x,w}\Tr(\E_{B_{n,w},B_{n,y}}^N)$
-    for all $N\ge 2$. Passing to the limit $n\to\infty$ shows that
-    $\E_{O_a\cdot b_x,b_y}$ and the block-diagonal operator
-    $\bigoplus_{w}\E_{b_w,b_y}^{\oplus M'_{a,x,w}}$ have identical power traces
-    for every $N\ge 2$, hence identical root multiplicities at $1$ by
+    For~(2), the periodic action identity gives
+    $\Tr(\E_{O\cdot b_x,b_y}^N)=\sum_{w}M_w\Tr(\E_{b_w,b_y}^N)$ for every
+    $N\ge 2$, so $\E_{O\cdot b_x,b_y}$ and the block-diagonal operator
+    $\bigoplus_{w}\E_{b_w,b_y}^{\oplus M_w}$ have identical power traces for
+    every $N\ge 2$, hence identical root multiplicities at $1$ by
     Lemma~\ref{lem:mpug_spectral_action_reduction}. For each $w\ne y$,
-    $\Tr(\E_{b_w,b_y}^N)=\braket{V^{(N)}(b_y)}{V^{(N)}(b_w)}=\omega_w^N\overline{\omega_y}^N\braket{V^{(N)}(A_{0,\sigma(y)})}{V^{(N)}(A_{0,\sigma(w)})}\to 0$
-    by Lemma~\ref{lem:mpo_mb_limit_block_matching}(2), so part~(1) rules out
-    $1$ as a root of $\chi_{\E_{b_w,b_y}}$. For $w=y$, simplicity of
-    eigenvalue $1$ of $\E_{b_y}$ gives $\operatorname{mult}_1(\chi_{\E_{b_y}})=1$.
-    Summing over $w$ yields~(\ref{eq:mpo_mb_root_mult}).
+    $\Tr(\E_{b_w,b_y}^N)=\braket{V^{(N)}(b_y)}{V^{(N)}(b_w)}\to 0$, so
+    part~(1) rules out $1$ as a root of $\chi_{\E_{b_w,b_y}}$. For $w=y$,
+    unitality and simplicity of eigenvalue $1$ of $\E_{b_y}$ give
+    $\operatorname{mult}_1(\chi_{\E_{b_y}})=1$. Summing over $w$
+    yields~(\ref{eq:mpo_mb_root_mult}).
 
-    For~(3), substituting $\ket{V^{(N)}(b_x)}=\omega_x^N\ket{V^{(N)}(A_{0,\sigma(x)})}$
-    into the action of $O_a^{(N)}$ gives
+    For~(3), the Gram matrix
+    $G^{(N)}_{yz}=\braket{V^{(N)}(A_{0,y})}{V^{(N)}(A_{0,z})}$ converges to
+    $\Id_s$, so for large $N$ the ground-space membership of
+    $\ket{V^{(N)}(b_x)}$ yields unique expansion coefficients
+    $\ket{V^{(N)}(b_x)}=\sum_{y\in\Fin{s}} d^{(N)}_{x,y}\ket{V^{(N)}(A_{0,y})}$
+    with $d^{(N)}_{x,\cdot}=(G^{(N)})^{-1}(\braket{V^{(N)}(A_{0,z})}{V^{(N)}(b_x)})_z$.
+    Because $\ket{V^{(N)}(C_x)}=\omega_x^N\ket{V^{(N)}(A_{0,\sigma(x)})}$ for
+    $N\ge 1$ and $\|\ket{V^{(N)}(b_x)}-\ket{V^{(N)}(C_x)}\|\to 0$, we obtain
+    $d^{(N)}_{x,y}-\delta_{y,\sigma(x)}\omega_x^N\to 0$ as $N\to\infty$.
+    Comparing the two expansions of $O_a^{(N)}\ket{V^{(N)}(b_x)}$ in the
+    ground basis via $(G^{(N)})^{-1}$ gives
     \begin{align}
-        \sum_{u\in\Fin{s}} \bigl(M_{0,a,\sigma(x)}^{\sigma(u)}\,\omega_x^N
-        - M'_{a,x,u}\,\omega_u^N\bigr)\,\ket{V^{(N)}(A_{0,\sigma(u)})} & = 0
+        \sum_{w\in\Fin{s}} d^{(N)}_{x,w}\,M_{0,a,w}^{\sigma(u)}
+         & = \sum_{w\in\Fin{s}} M'_{a,x,w}\,d^{(N)}_{w,\sigma(u)}
         \label{eq:mpo_mb_phase_linind}
     \end{align}
-    for all $N\ge 2$. Because the normal blocks $\{A_{0,y}\}$ are pairwise
-    gauge-phase inequivalent, their periodic matrix product vectors are
-    linearly independent for all sufficiently large $N$, forcing
-    $M_{0,a,\sigma(x)}^{\sigma(u)}\omega_x^N=M'_{a,x,u}\omega_u^N$ for large
-    $N$. Taking moduli gives $M'_{a,x,u}=M_{0,a,\sigma(x)}^{\sigma(u)}$, and
-    dividing consecutive powers $N+1$ and $N$ whenever
+    for all sufficiently large $N$. Dividing~(\ref{eq:mpo_mb_phase_linind}) by
+    $\omega_u^N$ (unit modulus) and passing to the limit yields
+    $M_{0,a,\sigma(x)}^{\sigma(u)}(\omega_x/\omega_u)^N-M'_{a,x,u}\to 0$.
+    Taking moduli forces $M'_{a,x,u}=M_{0,a,\sigma(x)}^{\sigma(u)}$, and
+    comparing consecutive indices $N$ and $N+1$ whenever
     $M_{0,a,\sigma(x)}^{\sigma(u)}>0$ gives $\omega_x=\omega_u$.
 
     For~(4), set $V^C_{a,x,y,\mu}=U_y V^A_{0,a,\sigma(x),\sigma(y),\mu}(\Id_{\chi_a}\otimes U_x^\dagger)$
@@ -848,15 +869,17 @@ $L$-matrices.
               of the mixed transfer map $\E_{O_a\cdot B_{n,x},B_{n,y}}$, and
               the fixed space $\ker(\E_{O_a\cdot B_{n,x},B_{n,y}}-\Id)$ has
               dimension $M'_{a,x,y}$.
-        \item Along the sequence $B_{n,x}\to b_x$, the periodic matrix product
-              vectors satisfy
+        \item If $b_x$ is unital with simple eigenvalue $1$ of $\E_{b_x}$,
+              non-unit transfer spectrum in $\{|z|\le q\}$ ($q<1$), and
+              stationary positive semidefinite trace-one density $\tau_x$
+              with support isometry $K_x K_x^\dagger=P_{\supp(\tau_x)}$ and
+              compression $C_x^i=K_x^\dagger b_x^i K_x$, then the periodic
+              matrix product vectors satisfy
               \begin{align}
                   \lim_{N\to\infty} \bigl\|\ket{V^{(N)}(b_x)}-\ket{V^{(N)}(C_x)}\bigr\|
-                   & = 0
+                   & = 0.
                   \label{eq:mpo_mb_mpv_compress}
               \end{align}
-              and in fact $\ket{V^{(N)}(b_x)}=\ket{V^{(N)}(C_x)}$ for all
-              $N\ge 1$.
         \item There exist invertible multiplicity gauges
               $G_n\in\prod_{a,x,y}\GL_{M'_{a,x,y}}(\C)$ and limit synthesis
               matrices $w_{0,a,x,y,\mu}\in M_{(\chi_a k_x)\times k_y}(\C)$ such
@@ -880,8 +903,11 @@ $L$-matrices.
     linear independence of $\{W^A_{n,a,x,y,\mu}\}$ and
     (\ref{eq:mpo_mb_root_mult}) pin down the fixed-space dimension. Claim~(2)
     uses upper-triangularity $P_x b_x^i(\Id-P_x)=0$ on the stationary support
-    $P_x=K_x K_x^\dagger$ to compress $\tr(b_x^w)=\tr(C_x^w)$ for every word
-    $w$ of length $N\ge 1$.
+    $P_x=K_x K_x^\dagger$ to split
+    $\ket{V^{(N)}(b_x)}=\ket{V^{(N)}(C_x)}+\ket{V^{(N)}(R_x)}$ for every
+    $N\ge 1$, where $R_x^i=(\Id-P_x)b_x^i(\Id-P_x)$ is the transient corner;
+    the uniform non-unit spectrum bound $|z|\le q<1$ and simplicity of
+    eigenvalue $1$ then drive $\|\ket{V^{(N)}(R_x)}\|\to 0$ as $N\to\infty$.
 
     For~(3), for each triple $(a,x,y)$ the mixed maps
     $\E_{O_a\cdot B_{n,x},B_{n,y}}\to\E_{O_a\cdot b_x,b_y}$ have constant
