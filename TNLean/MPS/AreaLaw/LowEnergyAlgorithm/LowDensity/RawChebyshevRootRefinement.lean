@@ -12,13 +12,14 @@ import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 
 On the full chain `[0, L)`, the exterior is empty, so no five-region clipping or tensor
 decomposition is needed to refine a root subspace `S0` from `G(c₁)` to `G(c₀)` (`0 ≤ c₀ < c₁`).
-Applying a single raw Chebyshev polynomial `K = p(H)` (`N = 1`) of explicit degree
+Applying a single raw Chebyshev polynomial `T = p(H)` (`N = 1`) of explicit degree
 `⌈(log (64 / δ) / 4) √((max c₁ L - c₀) / (c₁ - c₀))⌉` directly maps `S0` into a subspace of
 dimension at most `dim S0` that is `δ / 8`-close to `G(c₀)` with zero clipping error (`ν = 0`).
 Collective trimming against a bandwidth-uniform orthonormal MPS reference space then yields a
 refined space `R` that is `δ`-close to `G(c₀)` with open-MPS bond dimension bounded by
-`count * ⌈256 * DrefR² * (L + 1) * count / δ²⌉` — eliminating the quasi-polynomial `Dδ^(2 aδ)`
-generator blowup and the short-chain `L ≤ 4 ℓδ` fallback of clipped word refinement.
+`count * ⌈256 * DrefR² * (L + 1) * count / δ²⌉`, eliminating the quasi-polynomial
+`Dδ^(2 aδ)` (`aδ = ⌈log₂ ⌈32 / δ'⌉⌉`) generator blowup and the short-chain `L ≤ 4 ℓδ`
+fallback of clipped word refinement.
 
 Composing this single-operator refinement with the bandwidth-uniform `D s²`-bounded printed-node
 merge tree (`exists_uniform_bandwidth_ld_printed_node_tree_output`) yields, for one universal pair
@@ -46,9 +47,7 @@ blowup are all eliminated here. See `docs/paper-gaps/alvv16_low_energy_family_sc
 -/
 
 open ManyBody (interval)
-open MeasureTheory
-open scoped BigOperators ComplexOrder MatrixOrder InnerProductSpace ENNReal
-open scoped Matrix.Norms.L2Operator
+open scoped BigOperators ComplexOrder MatrixOrder ENNReal
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -129,13 +128,6 @@ private theorem hasRawChebyshevRefinedRitzOutput_mono_energy {L q count : ℕ}
 end RawChebyshevDefinitions
 
 section SingleOperatorChebyshev
-
-private theorem spectralSpanLE_ne_bot_nonneg {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
-    {A : Matrix n n ℂ} (hA : A.IsHermitian) {c : ℝ} (hc : 0 ≤ c) :
-    Submodule.spectralSpanLE hA.eigenvectorBasis hA.eigenvalues (minEigenvalue hA + c) ≠ ⊥ := by
-  obtain ⟨i, hi⟩ := minEigenvalue_achieved hA
-  exact hA.spectralSpanLE_ne_bot_of_mem_spectrum
-    (by simpa only [hi] using hA.eigenvalues_mem_spectrum_real i) (by linarith only [hc])
 
 private theorem hamiltonian_eigenvalues₀_le_length {L q : ℕ}
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
@@ -336,66 +328,6 @@ end SingleOperatorChebyshev
 
 section RawChebyshevRefinementAndTreeOutput
 
-private theorem one_le_floor_exp_and_log_le {E : ℝ} (hE : 0 ≤ E) :
-    1 ≤ ⌊Real.exp E⌋₊ ∧ Real.log (⌊Real.exp E⌋₊ : ℝ) ≤ E := by
-  have hf : 1 ≤ ⌊Real.exp E⌋₊ :=
-    Nat.le_floor (by simpa only [Nat.cast_one] using Real.one_le_exp hE)
-  exact ⟨hf, (Real.log_le_log (by exact_mod_cast Nat.zero_lt_one.trans_le hf)
-    (Nat.floor_le (Real.exp_nonneg E))).trans_eq (Real.log_exp E)⟩
-
-private theorem le_floor_exp_of_log_le {B : ℕ} {E : ℝ} (hB : 1 ≤ B)
-    (hlog : Real.log (B : ℝ) ≤ E) : B ≤ ⌊Real.exp E⌋₊ :=
-  Nat.le_floor ((Real.exp_log (by exact_mod_cast Nat.zero_lt_one.trans_le hB)).symm.trans_le
-    (Real.exp_le_exp.mpr hlog))
-
-private theorem log_mul_mul_le {a b c : ℕ} {E : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c)
-    (hE : Real.log (c : ℝ) ≤ E) :
-    Real.log ((a * b * c : ℕ) : ℝ) ≤ Real.log (a : ℝ) + Real.log (b : ℝ) + E := by
-  have h1 : (0 : ℝ) < a := by exact_mod_cast Nat.zero_lt_one.trans_le ha
-  have h2 : (0 : ℝ) < b := by exact_mod_cast Nat.zero_lt_one.trans_le hb
-  have h3 : (0 : ℝ) < c := by exact_mod_cast Nat.zero_lt_one.trans_le hc
-  rw [Nat.cast_mul, Nat.cast_mul, Real.log_mul (by positivity) h3.ne', Real.log_mul h1.ne' h2.ne']
-  linarith only [hE]
-
-private theorem uniformLDBasisLogBound_nonneg_pos {K etaLD v eps : ℝ} {L q rInner : ℕ}
-    (hK : 0 < K) (hLD : 0 < etaLD) (hv : 0 < v) (hq : 0 < q) (heps0 : 0 < eps)
-    (heps1 : eps ≤ 1) : 0 ≤ uniformLDBasisLogBound K L q rInner etaLD v eps := by
-  set g : ℝ := min (min v (etaLD / 2) / 6) 1
-  set u : ℝ := 1 + Real.log (q : ℝ) + Real.log (1 / g) + Real.log (1 + etaLD)
-  set a : ℝ := 16 + Real.log (1 / g) +
-    Real.log (1024 * ((L : ℝ) + 1) * ((rInner : ℝ) + 1) / eps) + Real.log (1 + etaLD)
-  change 0 ≤ K * (u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) *
-    (1 + Real.log a)
-  have hg : 0 < g := lt_min (div_pos (lt_min hv (by positivity)) (by norm_num)) (by norm_num)
-  have hinv : 1 ≤ 1 / g :=
-    (le_div_iff₀ hg).mpr (by simpa only [one_mul] using (min_le_right _ 1 : g ≤ 1))
-  have harg : 1 ≤ 1024 * ((L : ℝ) + 1) * ((rInner : ℝ) + 1) / eps := by
-    rw [one_le_div heps0]
-    nlinarith only [heps1, Nat.cast_nonneg (α := ℝ) L, Nat.cast_nonneg (α := ℝ) rInner]
-  have hqR : (1 : ℝ) ≤ q := by exact_mod_cast hq
-  have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
-  have hu : 0 ≤ u := by
-    dsimp only [u]; linarith [Real.log_nonneg hqR, Real.log_nonneg hinv, hlogeta]
-  have ha : 1 ≤ a := by
-    dsimp only [a]; linarith [Real.log_nonneg hinv, Real.log_nonneg harg, hlogeta]
-  have _ := Real.log_nonneg ha
-  have _ := Real.rpow_nonneg (show 0 ≤ 1 / g by positivity) (1 / 4)
-  have _ := Real.rpow_nonneg (show 0 ≤ a by linarith only [ha]) (3 / 4)
-  positivity
-
-private theorem uniformLDBasisLogBound_mono_K {K1 K2 etaLD v eps : ℝ} {L q rInner : ℕ}
-    (hK1 : 0 < K1) (hK12 : K1 ≤ K2) (hLD : 0 < etaLD) (hv : 0 < v) (hq : 0 < q)
-    (heps0 : 0 < eps) (heps1 : eps ≤ 1) :
-    uniformLDBasisLogBound K1 L q rInner etaLD v eps ≤
-      uniformLDBasisLogBound K2 L q rInner etaLD v eps := by
-  have h0 := uniformLDBasisLogBound_nonneg_pos (L := L) (q := q) (rInner := rInner)
-    hK1 hLD hv hq heps0 heps1
-  unfold uniformLDBasisLogBound at h0 ⊢
-  dsimp only at h0 ⊢
-  rw [mul_assoc K1] at h0 ⊢
-  rw [mul_assoc K2]
-  exact mul_le_mul_of_nonneg_right hK12 (nonneg_of_mul_nonneg_right h0 hK1)
-
 private theorem raw_trimming_budget {L cuts D : ℕ} {delta : ℝ} (hdelta : 0 < delta)
     (hcuts : cuts ≤ L + 1) (hD : 1 ≤ D) :
     let xi := delta / (16 * (D : ℝ) * Real.sqrt ((L : ℝ) + 1))
@@ -469,7 +401,7 @@ theorem exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_
     Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hc₀)
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
   obtain ⟨hBref, hlogBref⟩ := one_le_floor_exp_and_log_le (show 0 ≤ Eref from
-    uniformLDBasisLogBound_nonneg_pos (lt_of_lt_of_le hK hKK') hLD hv hq
+    uniformLDBasisLogBound_nonneg (lt_of_lt_of_le hK hKK') hLD hv hq
       (by positivity) (by linarith only [hd1]))
   have hDrefR1 : 1 ≤ DrefR := by
     simpa only [DrefR, one_mul] using Nat.mul_le_mul (Nat.mul_le_mul hrInner hrG) hBref
@@ -489,8 +421,8 @@ theorem exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_
     ⟨_, hVG0, hGV0, hMPS0⟩
   have hveq : etaLD - (etaLD - c₀) = c₀ := by ring
   rw [hveq] at hlogB hVG hGV hMPS
-  have hB_le : B ≤ Bref := le_floor_exp_of_log_le hB (hlogB.trans (uniformLDBasisLogBound_mono_K
-    hK hKK' hLD hv hq (by positivity) (by linarith only [hd1])))
+  have hB_le : B ≤ Bref := le_floor_exp_of_log_le hB (hlogB.trans (uniformLDBasisLogBound_mono
+    hK hKK' hLD hv le_rfl hq le_rfl (by positivity) (by linarith only [hd1])))
   obtain ⟨p, hdeg, hpa, hfilt_dim, hfilt_close⟩ :=
     rawChebyshev_single_operator_root_closeness hq Φ h0 h1 hsep hd0 S0 hS0
   let V := EuclideanSpace ℂ (interval L 0 L → Fin q)
@@ -607,35 +539,19 @@ theorem exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_output :
   refine ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, fun beta h0b h1b ↦ ?_⟩
   obtain ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, _⟩ := hbeta beta h0b h1b
   refine ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, fun δ hδ hδ1 ↦ ?_⟩
-  have hM0_pos : 1 ≤ ((4 * m) * ⌈A * (1 + Real.log ((4 * m : ℕ) : ℝ) +
-      Real.log (1 / min w 1) + Real.log (1 + etaLD)) ^ 2 / min w 1 + etaLD⌉₊ ^ 2) ^
-      (44 * ⌈A * (1 + Real.log ((4 * m : ℕ) : ℝ) + Real.log (1 / min w 1) +
-        Real.log (1 + etaLD)) ^ 2 / min w 1 + etaLD⌉₊) *
-      Nat.ceil (4096 * (rG : ℝ) * (1 + Real.log (rG : ℝ) +
-        Real.log ((((4 * m) * ⌈A * (1 + Real.log ((4 * m : ℕ) : ℝ) +
-          Real.log (1 / min w 1) + Real.log (1 + etaLD)) ^ 2 / min w 1 + etaLD⌉₊ ^ 2) ^
-          (44 * ⌈A * (1 + Real.log ((4 * m : ℕ) : ℝ) + Real.log (1 / min w 1) +
-            Real.log (1 + etaLD)) ^ 2 / min w 1 + etaLD⌉₊) : ℕ) : ℝ) +
-        Real.log (1 / beta))) ^ 2 := by
-    have hD1 : 1 ≤ ((4 * m) * ⌈A * (1 + Real.log ((4 * m : ℕ) : ℝ) +
-        Real.log (1 / min w 1) + Real.log (1 + etaLD)) ^ 2 / min w 1 + etaLD⌉₊ ^ 2) ^
-        (44 * ⌈A * (1 + Real.log ((4 * m : ℕ) : ℝ) + Real.log (1 / min w 1) +
-          Real.log (1 + etaLD)) ^ 2 / min w 1 + etaLD⌉₊) :=
-      Nat.one_le_pow _ _ (Nat.mul_pos (by omega) (pow_pos (by omega) 2))
+  let ell : ℕ := ⌈A * (1 + Real.log ((4 * m : ℕ) : ℝ) +
+    Real.log (1 / min w 1) + Real.log (1 + etaLD)) ^ 2 / min w 1 + etaLD⌉₊
+  let D : ℕ := ((4 * m) * ell ^ 2) ^ (44 * ell)
+  have hM0_pos : 1 ≤ D * Nat.ceil (4096 * (rG : ℝ) *
+      (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta))) ^ 2 := by
+    have hell' : 21 ≤ ell := hell
+    have hD1 : 1 ≤ D := Nat.one_le_pow _ _ (Nat.mul_pos (by omega) (pow_pos (by omega) 2))
     have hrG1 : 1 ≤ rG :=
       Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
-    have hs1 : 1 ≤ Nat.ceil (4096 * (rG : ℝ) * (1 + Real.log (rG : ℝ) +
-        Real.log ((((4 * m) * ⌈A * (1 + Real.log ((4 * m : ℕ) : ℝ) +
-          Real.log (1 / min w 1) + Real.log (1 + etaLD)) ^ 2 / min w 1 + etaLD⌉₊ ^ 2) ^
-          (44 * ⌈A * (1 + Real.log ((4 * m : ℕ) : ℝ) + Real.log (1 / min w 1) +
-            Real.log (1 + etaLD)) ^ 2 / min w 1 + etaLD⌉₊) : ℕ) : ℝ) +
-        Real.log (1 / beta))) := by
+    have hs1 : 1 ≤ Nat.ceil (4096 * (rG : ℝ) *
+        (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta))) := by
       have h1 : 0 ≤ Real.log (rG : ℝ) := Real.log_nonneg (by exact_mod_cast hrG1)
-      have h2 : 0 ≤ Real.log ((((4 * m) * ⌈A * (1 + Real.log ((4 * m : ℕ) : ℝ) +
-          Real.log (1 / min w 1) + Real.log (1 + etaLD)) ^ 2 / min w 1 + etaLD⌉₊ ^ 2) ^
-          (44 * ⌈A * (1 + Real.log ((4 * m : ℕ) : ℝ) + Real.log (1 / min w 1) +
-            Real.log (1 + etaLD)) ^ 2 / min w 1 + etaLD⌉₊) : ℕ) : ℝ) :=
-        Real.log_nonneg (by exact_mod_cast hD1)
+      have h2 : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast hD1)
       have h3 : 0 ≤ Real.log (1 / beta) := Real.log_nonneg ((one_le_div h0b).2 h1b.le)
       have hrGR : (1 : ℝ) ≤ rG := by exact_mod_cast hrG1
       exact Nat.one_le_ceil_iff.mpr (by nlinarith only [h1, h2, h3, hrGR])

@@ -147,34 +147,6 @@ end UniformRefinementDefinitions
 
 section ScalarHelpers
 
-private theorem spectralSpanLE_ne_bot_nonneg {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
-    {A : Matrix n n ℂ} (hA : A.IsHermitian) {c : ℝ} (hc : 0 ≤ c) :
-    Submodule.spectralSpanLE hA.eigenvectorBasis hA.eigenvalues (minEigenvalue hA + c) ≠ ⊥ := by
-  obtain ⟨i, hi⟩ := minEigenvalue_achieved hA
-  exact hA.spectralSpanLE_ne_bot_of_mem_spectrum
-    (by simpa only [hi] using hA.eigenvalues_mem_spectrum_real i) (by linarith only [hc])
-
-private theorem one_le_floor_exp_and_log_le {E : ℝ} (hE : 0 ≤ E) :
-    1 ≤ ⌊Real.exp E⌋₊ ∧ Real.log (⌊Real.exp E⌋₊ : ℝ) ≤ E := by
-  have hf : 1 ≤ ⌊Real.exp E⌋₊ :=
-    Nat.le_floor (by simpa only [Nat.cast_one] using Real.one_le_exp hE)
-  exact ⟨hf, (Real.log_le_log (by exact_mod_cast Nat.zero_lt_one.trans_le hf)
-    (Nat.floor_le (Real.exp_nonneg E))).trans_eq (Real.log_exp E)⟩
-
-private theorem le_floor_exp_of_log_le {B : ℕ} {E : ℝ} (hB : 1 ≤ B)
-    (hlog : Real.log (B : ℝ) ≤ E) : B ≤ ⌊Real.exp E⌋₊ :=
-  Nat.le_floor ((Real.exp_log (by exact_mod_cast Nat.zero_lt_one.trans_le hB)).symm.trans_le
-    (Real.exp_le_exp.mpr hlog))
-
-private theorem log_mul_mul_le {a b c : ℕ} {E : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c)
-    (hE : Real.log (c : ℝ) ≤ E) :
-    Real.log ((a * b * c : ℕ) : ℝ) ≤ Real.log (a : ℝ) + Real.log (b : ℝ) + E := by
-  have h1 : (0 : ℝ) < a := by exact_mod_cast Nat.zero_lt_one.trans_le ha
-  have h2 : (0 : ℝ) < b := by exact_mod_cast Nat.zero_lt_one.trans_le hb
-  have h3 : (0 : ℝ) < c := by exact_mod_cast Nat.zero_lt_one.trans_le hc
-  rw [Nat.cast_mul, Nat.cast_mul, Real.log_mul (by positivity) h3.ne', Real.log_mul h1.ne' h2.ne']
-  linarith only [hE]
-
 private theorem uniformBasisArgs_bounds {etaLD v eps : ℝ} {L q r : ℕ}
     (hLD : 0 < etaLD) (hv : 0 < v) (hq : 0 < q) (heps0 : 0 < eps) (heps1 : eps ≤ 1) :
     let g := min (min v (etaLD / 2) / 6) 1
@@ -195,7 +167,9 @@ private theorem uniformBasisArgs_bounds {etaLD v eps : ℝ} {L q r : ℕ}
     by dsimp only [u]; linarith [Real.log_nonneg hqR, Real.log_nonneg hinv, hlogeta],
     by dsimp only [a]; linarith [Real.log_nonneg hinv, Real.log_nonneg harg, hlogeta]⟩
 
-private theorem uniformLDBasisLogBound_nonneg {K etaLD v eps : ℝ} {L q rInner : ℕ}
+/-- Nonnegativity of `uniformLDBasisLogBound` for `K > 0`, `etaLD > 0`, `v > 0`, `q ≥ 1`, and
+`0 < eps ≤ 1`. -/
+theorem uniformLDBasisLogBound_nonneg {K etaLD v eps : ℝ} {L q rInner : ℕ}
     (hK : 0 < K) (hLD : 0 < etaLD) (hv : 0 < v) (hq : 0 < q) (heps0 : 0 < eps)
     (heps1 : eps ≤ 1) : 0 ≤ uniformLDBasisLogBound K L q rInner etaLD v eps := by
   set g : ℝ := min (min v (etaLD / 2) / 6) 1
@@ -210,7 +184,8 @@ private theorem uniformLDBasisLogBound_nonneg {K etaLD v eps : ℝ} {L q rInner 
   have _ := Real.rpow_nonneg (show 0 ≤ a by linarith only [ha]) (3 / 4)
   positivity
 
-private theorem uniformLDBasisLogBound_mono {K1 K2 etaLD v1 v2 eps : ℝ} {L q r1 r2 : ℕ}
+/-- Monotonicity of `uniformLDBasisLogBound` (increasing in `K` and `rInner`, antitone in `v`). -/
+theorem uniformLDBasisLogBound_mono {K1 K2 etaLD v1 v2 eps : ℝ} {L q r1 r2 : ℕ}
     (hK1 : 0 < K1) (hK12 : K1 ≤ K2) (hLD : 0 < etaLD) (hv1 : 0 < v1) (hv12 : v1 ≤ v2)
     (hq : 0 < q) (hr12 : r1 ≤ r2) (heps0 : 0 < eps) (heps1 : eps ≤ 1) :
     uniformLDBasisLogBound K1 L q r1 etaLD v2 eps ≤

@@ -131,21 +131,25 @@ noncomputable def ldRefinedOutputBond (Cr K : ℝ) (L q m count rInner rG : ℕ)
   let M := ldRefinementGeneratorCount Cr q m count w delta'
   M * ⌈256 * (DrefR : ℝ) ^ 2 * ((L : ℝ) + 1) * (M : ℝ) / delta' ^ 2⌉₊
 
-private theorem spectralSpanLE_ne_bot_nonneg {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+/-- For any Hermitian matrix `A` and `c ≥ 0`, the spectral span below `minEigenvalue A + c` is
+nontrivial. -/
+theorem spectralSpanLE_ne_bot_nonneg {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
     {A : Matrix n n ℂ} (hA : A.IsHermitian) {c : ℝ} (hc : 0 ≤ c) :
     Submodule.spectralSpanLE hA.eigenvectorBasis hA.eigenvalues (minEigenvalue hA + c) ≠ ⊥ := by
   obtain ⟨i, hi⟩ := minEigenvalue_achieved hA
   exact hA.spectralSpanLE_ne_bot_of_mem_spectrum
     (by simpa only [hi] using hA.eigenvalues_mem_spectrum_real i) (by linarith only [hc])
 
-private theorem one_le_floor_exp_and_log_le {E : ℝ} (hE : 0 ≤ E) :
+/-- For `E ≥ 0`, `⌊exp E⌋₊` is positive and its logarithm is at most `E`. -/
+theorem one_le_floor_exp_and_log_le {E : ℝ} (hE : 0 ≤ E) :
     1 ≤ ⌊Real.exp E⌋₊ ∧ Real.log (⌊Real.exp E⌋₊ : ℝ) ≤ E := by
   have hf : 1 ≤ ⌊Real.exp E⌋₊ :=
     Nat.le_floor (by simpa only [Nat.cast_one] using Real.one_le_exp hE)
   exact ⟨hf, (Real.log_le_log (by exact_mod_cast Nat.zero_lt_one.trans_le hf)
     (Nat.floor_le (Real.exp_nonneg E))).trans_eq (Real.log_exp E)⟩
 
-private theorem le_floor_exp_of_log_le {B : ℕ} {E : ℝ} (hB : 1 ≤ B)
+/-- If `B ≥ 1` satisfies `log B ≤ E`, then `B ≤ ⌊exp E⌋₊`. -/
+theorem le_floor_exp_of_log_le {B : ℕ} {E : ℝ} (hB : 1 ≤ B)
     (hlog : Real.log (B : ℝ) ≤ E) : B ≤ ⌊Real.exp E⌋₊ :=
   Nat.le_floor ((Real.exp_log (by exact_mod_cast Nat.zero_lt_one.trans_le hB)).symm.trans_le
     (Real.exp_le_exp.mpr hlog))
@@ -217,7 +221,8 @@ private theorem ldBasisLogBound_mono {K1 K2 etaLD v1 v2 eps : ℝ} {L q r1 r2 : 
       Real.rpow_nonneg (by positivity) _, Real.rpow_nonneg (by linarith only [ha2]) _⟩
   gcongr
 
-private theorem log_mul_mul_le {a b c : ℕ} {E : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c)
+/-- Upper bound on `log (a * b * c)` from `log c ≤ E` for positive integers `a, b, c`. -/
+theorem log_mul_mul_le {a b c : ℕ} {E : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c)
     (hE : Real.log (c : ℝ) ≤ E) :
     Real.log ((a * b * c : ℕ) : ℝ) ≤ Real.log (a : ℝ) + Real.log (b : ℝ) + E := by
   have h1 : (0 : ℝ) < a := by exact_mod_cast Nat.zero_lt_one.trans_le ha

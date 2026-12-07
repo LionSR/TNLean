@@ -604,32 +604,36 @@ both $M_0=D^6s^3$ and the printed root envelope $M_0=Ds^2$.\footnote{\leanid{TNL
 \paragraph{Whole-chain raw Chebyshev root refinement with zero generator blowup.}
 On the full chain $[0,L)$, the exterior is empty, so five-region clipping is
 unnecessary to refine a root subspace $S_0$ from $G(c_1)$ to $G(c_0)$
-($0\le c_0<c_1\le\eta_{\rm LD}$). Because $0\le h_i\le\Id$, every eigenvalue of
-$H$ lies in $[0,L-1]$, giving $E_0\ge0$ and
+($0\le c_0<c_1\le\eta_{\rm LD}$). Because $0\le h_i\le\Id$ for each of the
+$\max\{L-1,0\}$ bonds, every eigenvalue of $H$ lies in
+$[0,\max\{L-1,0\}]\subseteq[0,L]$, giving $E_0\ge0$ and
 $\sigma(H)\subseteq[E_0,E_0+\max\{c_1,L\}]$. Applying a single raw Chebyshev
-polynomial $K=p(H)$ ($N=1$) of explicit degree
+polynomial $T=p(H)$ ($N=1$) of explicit degree
 \begin{align}
     n(L,c_0,c_1,\delta)
-    = \left\lceil\frac{\log(64/\delta)}{4}
-    \sqrt{\frac{\max\{c_1,L\}-c_0}{c_1-c_0}}\right\rceil
+    = \max\!\left\{0,\left\lceil\frac{\log(64/\delta)}{4}
+    \sqrt{\frac{\max\{c_1,L\}-c_0}{c_1-c_0}}\right\rceil\right\}
     \label{eq:ld_scope_raw_cheby_degree}
 \end{align}
 directly maps any $3/200$-close subspace $S_0$ for $G(c_1)$ to
 $S_{\rm filt}=p(H)(S_0)$ obeying $\dim S_{\rm filt}\le\dim S_0$ and
 $(\delta/8)$-closeness to $G(c_0)$ with zero clipping error ($\nu=0$) across
-every positive local dimension $q\ge1$. Collective trimming against a
-bandwidth-uniform open-MPS reference subspace at accuracy $\delta'/48$ yields a
-refined space $R$ of dimension at most $M_0$ ($\dim S_0\le M_0$) that is
-$\delta'$-close to $G(c_0)$, together with $\dim G(c_0)$ pairwise orthonormal
-open-MPS Ritz states of energy at most $E_0+c_0+\delta$ and sample-independent
-bond
+every positive local dimension $q\ge1$. For any integer $M_0\ge1$ with
+$\dim S_0\le M_0$, applying $p(H)$ at degree $n(L,c_0,c_1,\delta')$ and
+trimming collectively against a bandwidth-uniform open-MPS reference subspace
+evaluated at $c_0$ (deficit $\eta_{\rm LD}-c_0$, accuracy $\delta'/48$, bond
+bound $D_{\rm ref,R}$) yields a refined space $R$ of dimension at most $M_0$
+that is $\delta'$-close to $G(c_0)$, together with $\dim G(c_0)$ pairwise
+orthonormal open-MPS Ritz states of energy at most $E_0+c_0+\delta$ and
+sample-independent bond
 \begin{align}
     B_{\rm out} = M_0\left\lceil
     \frac{256\,D_{\rm ref,R}^2(L+1)M_0}{(\delta')^2}\right\rceil
     \le \frac{257\,D_{\rm ref,R}^2(L+1)M_0^2}{(\delta')^2},
     \label{eq:ld_scope_raw_cheby_bond}
 \end{align}
-eliminating both the quasi-polynomial $D_{\delta'}^{2a_{\delta'}}$ generator
+eliminating both the quasi-polynomial
+$D_{\delta'}^{2\lceil\log_2\lceil 32/\delta'\rceil\rceil}$ generator
 blowup~(\ref{eq:ld_scope_uniform_ref_M}) and the short-chain
 $L\le4\ell_{\delta'}$ fallback. Composing this single-operator refinement with
 the bandwidth-uniform $Ds^2$-bounded printed-node merge tree yields one
@@ -712,14 +716,17 @@ entropy, maximally mixed inner-band mutual information, the reference bond
 (\ref{eq:ld_scope_uniform_tree_ref}), whole-chain root refinement, and both the
 canonical ($M_0=D^6s^3$) and single-base printed-node ($D^cs\le M_0=Ds^2$)
 sampled merge trees with high-probability Ritz outputs. The extra buffer level
-has been eliminated across the entire pipeline (buffered cutoffs $3w\le\eta$,
-tree depth $3w\lceil\log_2L\rceil\le\eta_{\rm LD}$, root refinement
+has been eliminated across the filter, merge-tree, and root-refinement
+construction (buffered cutoffs $3w\le\eta$, tree depth
+$3w\lceil\log_2L\rceil\le\eta_{\rm LD}$, root refinement
 $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$, exact-margin output for every
 $0<\mu\le\eta_{\rm LD}$, and source-buffer output under
-$\mu(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}\log L$), and single-operator whole-chain
-raw Chebyshev root refinement (\ref{eq:ld_scope_raw_cheby_degree})--(\ref{eq:ld_scope_raw_cheby_bond})
+$\mu(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}\log L$), and single-operator
+whole-chain raw Chebyshev root refinement
+(\ref{eq:ld_scope_raw_cheby_degree})--(\ref{eq:ld_scope_raw_cheby_bond})
 eliminates clipping error, the short-chain refinement fallback, and the
-quasi-polynomial $D_{\delta'}^{2a_{\delta'}}$ generator blowup.
+quasi-polynomial $D_{\delta'}^{2\lceil\log_2\lceil 32/\delta'\rceil\rceil}$
+generator blowup.
 What remains open in this scope restriction are a running-time (or
 query-complexity) bound and
 identification of the modified tree (full leaves of length at most $4\ell$, one
