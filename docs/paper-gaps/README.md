@@ -1033,9 +1033,16 @@ note.
   bond dimension `D` for all block-preserving roots with block dimensions `≤ 3`
   (plus `(d - 1, 1)`-compressed irreducible single-block expansion for all `d ≥ 3`)
   is formalized in
-  `TNLean/MPS/FundamentalTheorem/Refinement/MultiThreeBlockRootRank.lean`,
-  while irreducible faithful `D ≥ 4` blocks outside the `(d - 1, 1)`-compressed
-  class and unrestricted singular nonunital root-selection bounds remain open.
+  `TNLean/MPS/FundamentalTheorem/Refinement/MultiThreeBlockRootRank.lean`, and
+  the complete `M_4(ℂ)` all-singular classification, linearized word expansion
+  (`Matrix.wordExpand` / `Matrix.HasWordExpansion`), unconditional single- and
+  multi-block `D = 4` Theorem 4.1 equivalence, unrestricted arbitrary-`D`
+  multi-four-block lifting, and reducible faithful `D = 5` root-rank theorems
+  are formalized across
+  `TNLean/MPS/FundamentalTheorem/Refinement/Quartic*.lean` (culminating in
+  `QuarticRootRank.lean`), while irreducible faithful `D ≥ 5` blocks outside
+  the `(d - 1, 1)`- and `(1, d - 1)`-compressed classes and unrestricted
+  singular nonunital root-selection bounds remain open.
 - `dccsp17_orbit_phase_wraparound.tex` (local correction) records that the
   telescoping product of local phases in the proof of Theorem 4.1 fails as
   printed at the wraparound representative `k_u = q - 1`, where
