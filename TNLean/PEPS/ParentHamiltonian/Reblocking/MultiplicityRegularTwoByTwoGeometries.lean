@@ -33,7 +33,7 @@ Theorems 5.7, 5.9, and 6.9 (`Papers/1001.3807/paper_v3.tex`, lines 1515–1621, 
 -/
 
 noncomputable section
-open scoped BigOperators Matrix InnerProductSpace
+open scoped Matrix InnerProductSpace
 namespace TNLean.PEPS
 
 section MultiplicityRegularParentGroundSpace
@@ -92,30 +92,8 @@ theorem exists_multRegTwoByTwoAmbientUnitary_parentGroundSpace {d : ℕ}
   have hRpos : 0 < R := multRegOpenNetScale_pos hc
   have haInj := (isGIsometric_torusLegRep_of_multRegFourLeg ha).toIsGInjective
   have hSemi := isSemiRegular_multiplicityRegularMatrix G r
-  have hker_eq {w' h' : ℕ} [NeZero w'] [NeZero h'] [Fact (1 < w')] [Fact (1 < h')]
-      (P' : (q : TorusVertex w' h') → Matrix (RegionPhysicalConfig (d := d)
-        (torusLabelledPlaquetteRegion q)) _ ℂ)
-      (hP' : ∀ q, IsTorusLabelledPlaquetteParent (fun t r' d' l ↦ a ![t, r', d', l]) q (P' q)) :
-      let H := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex w' h' ↦ Fin d)
-        torusLabelledPlaquetteRegion P').hamiltonian
-      (Matrix.toEuclideanLin H).ker = Submodule.span ℂ (Set.range
-          fun p : {p : G × G // Commute p.1 p.2} ↦ WithLp.toLp 2 (torusGClosure (width := w')
-            (height := h') (multiplicityRegularMatrix G r)
-            (fun t r' d' l ↦ a ![t, r', d', l]) p.1.1 p.1.2)) ∧
-      Module.finrank ℂ (Matrix.toEuclideanLin H).ker =
-        Nat.card (CommutingPairConjugacyClass G) := by
-    intro H
-    have hlift : (Matrix.toEuclideanLin H).ker = Submodule.map
-        (WithLp.linearEquiv 2 ℂ ((TorusVertex w' h' → Fin d) → ℂ)).symm.toLinearMap
-        (Matrix.mulVecLin H).ker := by
-      ext ψ; exact ⟨fun h0 ↦ ⟨ψ.ofLp, congrArg WithLp.ofLp h0, rfl⟩,
-        fun ⟨_, hx, hψ⟩ ↦ hψ ▸ congrArg (WithLp.toLp 2) hx⟩
-    exact ⟨by rw [hlift,
-          haInj.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular
-            hSemi P' hP', Submodule.map_span, ← Set.range_comp]; rfl,
-      by rw [hlift, LinearEquiv.finrank_map_eq]
-         exact haInj.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular hSemi P' hP'⟩
-  obtain ⟨hGf, hdimf⟩ := hker_eq Pf hPf; obtain ⟨hGc, hdimc⟩ := hker_eq Pc hPc
+  obtain ⟨hGf, hdimf⟩ := ker_torusLabelledPlaquetteHamiltonian_of_isSemiRegular hSemi haInj Pf hPf
+  obtain ⟨hGc, hdimc⟩ := ker_torusLabelledPlaquetteHamiltonian_of_isSemiRegular hSemi haInj Pc hPc
   have hmap : Submodule.map Uren.toLinearMap Gf =
       Submodule.map (physicalStateProductRight Ω) Gc := by
     rw [show Gf = _ from hGf, show Gc = _ from hGc, Submodule.map_span, Submodule.map_span,
@@ -130,10 +108,7 @@ theorem exists_multRegTwoByTwoAmbientUnitary_parentGroundSpace {d : ℕ}
           inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]]
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨p, rfl⟩)
   have hMlin : Matrix.toEuclideanLin M = Uren.toLinearMap := LinearEquiv.apply_symm_apply _ _
-  have hMadj : Matrix.toEuclideanLin Mᴴ = Uren.symm.toLinearMap := by
-    rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint, hMlin]; ext1 y
-    exact ext_inner_left ℂ fun x ↦ by
-      rw [LinearMap.adjoint_inner_right]; simpa using Uren.inner_map_map x (Uren.symm y)
+  have hMadj := toEuclideanLin_conjTranspose_of_isometryEquiv Uren M hMlin
   have hproj : M * Matrix.toEuclideanLin.symm Gf.starProjection.toLinearMap * Mᴴ =
       Matrix.kroneckerMap (· * ·) (Matrix.toEuclideanLin.symm Gc.starProjection.toLinearMap)
         (Matrix.vecMulVec Ω.ofLp (star Ω.ofLp)) := by
@@ -170,18 +145,6 @@ open boundary leg. Source: SCP10, Observation 6.6. -/
 def multRegBoundarySurplus {B : Type*} (β : B → (G × Fin r) × (G × Fin r)) (b : B) : G × Fin r :=
   ((β b).1.1⁻¹ * (β b).2.1, (β b).2.2)
 
-private theorem doubleCoord_sub1_geo (n : ℕ) [NeZero n] (u : ZMod n) :
-    kitaevDoubleCoordinateEquiv n (u, 1) - 1 = kitaevDoubleCoordinateEquiv n (u, 0) :=
-  (eq_sub_of_add_eq (by simpa [kitaevPeriodicTilingEquiv, kitaevCornerEquiv, kitaevTiledRight] using
-    (congrArg Prod.fst (kitaevPeriodicTilingEquiv_right (width := n) (height := 1)
-      ((u, 0), 2))).symm)).symm
-
-private theorem doubleCoord_sub0_geo (n : ℕ) [NeZero n] (u : ZMod n) :
-    kitaevDoubleCoordinateEquiv n (u, 0) - 1 = kitaevDoubleCoordinateEquiv n (u - 1, 1) :=
-  (eq_sub_of_add_eq (by simpa [kitaevPeriodicTilingEquiv, kitaevCornerEquiv, kitaevTiledRight,
-    sub_add_cancel] using (congrArg Prod.fst (kitaevPeriodicTilingEquiv_right (width := n)
-      (height := 1) ((u - 1, 0), 1))).symm)).symm
-
 /-- **Open-rectangle `2 × 2` ambient unitary RG for `L_G^{⊕ r}` (`w, h ≥ 1`, `r ≥ 1`):**
 the local block unitary `Uloc ∈ U(P^4)` extracts `(r |G|)`-dimensional interior Bell pairs and an
 orthonormal `(r |G|)^{2 (w + h)}`-dimensional boundary surplus subspace. Source: SCP10, Obs. 6.6. -/
@@ -209,36 +172,6 @@ theorem exists_multRegTwoByTwoAmbientUnitary_openRect [Fintype P] [DecidableEq P
   obtain ⟨c, hc, Uloc, hU, _⟩ := exists_localMultRegTwoByTwoAmbientUnitary a ha ι
   have hc0 : kitaevCornerEquiv 0 = (1, 1) := rfl; have hc1 : kitaevCornerEquiv 1 = (1, 0) := rfl
   have hc2 : kitaevCornerEquiv 2 = (0, 0) := rfl; have hc3 : kitaevCornerEquiv 3 = (0, 1) := rfl
-  let rectBondEq : (OpenRectInteriorBond w h × Fin 2) ⊕ (OpenRectVertex w h × Fin 4) ≃
-      OpenRectInteriorBond (w * 2) (h * 2) :=
-    { toFun
-        | Sum.inl (Sum.inl (x, y), k) =>
-            Sum.inl (⟨2 * x.val + 1, by omega⟩, ⟨2 * y.val + (1 - k.val), by omega⟩)
-        | Sum.inl (Sum.inr (x, y), k) =>
-            Sum.inr (⟨2 * x.val + k.val, by omega⟩, ⟨2 * y.val + 1, by omega⟩)
-        | Sum.inr ((x, y), 0) => Sum.inl (⟨2 * x.val, by omega⟩, ⟨2 * y.val + 1, by omega⟩)
-        | Sum.inr ((x, y), 1) => Sum.inr (⟨2 * x.val + 1, by omega⟩, ⟨2 * y.val, by omega⟩)
-        | Sum.inr ((x, y), 2) => Sum.inl (⟨2 * x.val, by omega⟩, ⟨2 * y.val, by omega⟩)
-        | Sum.inr ((x, y), 3) => Sum.inr (⟨2 * x.val, by omega⟩, ⟨2 * y.val, by omega⟩)
-      invFun
-        | Sum.inl (x, y) => if hx : x.val % 2 = 1 then
-            Sum.inl (Sum.inl (⟨x.val / 2, by omega⟩, ⟨y.val / 2, by omega⟩),
-              ⟨1 - y.val % 2, by omega⟩)
-          else Sum.inr ((⟨x.val / 2, by omega⟩, ⟨y.val / 2, by omega⟩),
-            if y.val % 2 = 1 then 0 else 2)
-        | Sum.inr (x, y) => if hy : y.val % 2 = 1 then
-            Sum.inl (Sum.inr (⟨x.val / 2, by omega⟩, ⟨y.val / 2, by omega⟩),
-              ⟨x.val % 2, by omega⟩)
-          else Sum.inr ((⟨x.val / 2, by omega⟩, ⟨y.val / 2, by omega⟩),
-            if x.val % 2 = 1 then 1 else 3)
-      left_inv z := by
-        rcases z with ⟨⟨x, y⟩ | ⟨x, y⟩, k⟩ | ⟨⟨x, y⟩, i⟩
-        · fin_cases k <;> (dsimp only; split_ifs <;> first | omega | (simp [Fin.ext_iff]; omega))
-        · fin_cases k <;> (dsimp only; split_ifs <;> first | omega | (simp [Fin.ext_iff]; omega))
-        · fin_cases i <;> (dsimp only; split_ifs <;>
-            first | omega | (simp [Fin.ext_iff]; done) | (simp [Fin.ext_iff]; omega))
-      right_inv e := by
-        rcases e with ⟨x, y⟩ | ⟨x, y⟩ <;> (dsimp only; split_ifs <;> simp [Fin.ext_iff] <;> omega) }
   have hOR : Orthonormal ℂ (multRegOpenNetEmbeddedAncilla (openRectLegEquiv w h) ι) :=
     orthonormal_iff_ite.mpr (multRegOpenNetEmbeddedAncilla_inner _ ι)
   refine ⟨c, hc, ι, Uloc, hOR,
@@ -246,7 +179,7 @@ theorem exists_multRegTwoByTwoAmbientUnitary_openRect [Fintype P] [DecidableEq P
         Fintype.card_fin]; congr 1; simp only [Fintype.card_sum, Fintype.card_fin]; omega,
     fun β ↦ ?_⟩
   refine multRegOpenNet_renorm (openRectLegEquiv w h) (openRectLegEquiv (w * 2) (h * 2))
-    (openRectTilingEquiv w h) rectBondEq (fun _ ↦ 1) (fun _ ↦ 1) a ι c Uloc hU β _
+    (openRectTilingEquiv w h) (openRectFineBondEquiv w h) (fun _ ↦ 1) (fun _ ↦ 1) a ι c Uloc hU β _
     fun η xint ⟨x, y⟩ k j ↦ ?_
   rcases (show k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 by fin_cases k <;> simp) with rfl | rfl | rfl | rfl <;>
   rcases (show j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 by fin_cases j <;> simp) with rfl | rfl | rfl | rfl
@@ -258,7 +191,7 @@ theorem exists_multRegTwoByTwoAmbientUnitary_openRect [Fintype P] [DecidableEq P
       Fin.val_zero, Fin.val_one, HSMul.hSMul, SMul.smul, multRegAct, multRegPairAct, one_mul]
     try split_ifs <;> try omega
     all_goals
-      simp only [openNetBondPackEquiv, rectBondEq, openRectFineBoundaryEquiv,
+      simp only [openNetBondPackEquiv, openRectFineBondEquiv, openRectFineBoundaryEquiv,
         multRegSplitBoundary, Equiv.coe_fn_mk, Equiv.coe_fn_symm_mk, Fin.isValue]
       try split_ifs <;> try omega
       all_goals
@@ -310,43 +243,6 @@ theorem exists_multRegTwoByTwoAmbientUnitary_cylinder [Fintype P] [DecidableEq P
   have hh := NeZero.pos h
   have hc0 : kitaevCornerEquiv 0 = (1, 1) := rfl; have hc1 : kitaevCornerEquiv 1 = (1, 0) := rfl
   have hc2 : kitaevCornerEquiv 2 = (0, 0) := rfl; have hc3 : kitaevCornerEquiv 3 = (0, 1) := rfl
-  let cylBondEq : (CylInteriorBond w h × Fin 2) ⊕ (CylVertex w h × Fin 4) ≃
-      CylInteriorBond (w * 2) (h * 2) :=
-    { toFun
-        | Sum.inl (Sum.inl (x, y), k) =>
-            Sum.inl (kitaevDoubleCoordinateEquiv w (x, 1), ⟨2 * y.val + (1 - k.val), by omega⟩)
-        | Sum.inl (Sum.inr (x, y), k) =>
-            Sum.inr (kitaevDoubleCoordinateEquiv w (x, k), ⟨2 * y.val + 1, by omega⟩)
-        | Sum.inr ((x, y), 0) =>
-            Sum.inl (kitaevDoubleCoordinateEquiv w (x, 0), ⟨2 * y.val + 1, by omega⟩)
-        | Sum.inr ((x, y), 1) =>
-            Sum.inr (kitaevDoubleCoordinateEquiv w (x, 1), ⟨2 * y.val, by omega⟩)
-        | Sum.inr ((x, y), 2) =>
-            Sum.inl (kitaevDoubleCoordinateEquiv w (x, 0), ⟨2 * y.val, by omega⟩)
-        | Sum.inr ((x, y), 3) =>
-            Sum.inr (kitaevDoubleCoordinateEquiv w (x, 0), ⟨2 * y.val, by omega⟩)
-      invFun
-        | Sum.inl (xf, y) => let p := (kitaevDoubleCoordinateEquiv w).symm xf
-            if p.2 = 1 then
-              Sum.inl (Sum.inl (p.1, ⟨y.val / 2, by omega⟩), ⟨1 - y.val % 2, by omega⟩)
-            else Sum.inr ((p.1, ⟨y.val / 2, by omega⟩), if y.val % 2 = 1 then 0 else 2)
-        | Sum.inr (xf, y) => let p := (kitaevDoubleCoordinateEquiv w).symm xf
-            if hy : y.val % 2 = 1 then Sum.inl (Sum.inr (p.1, ⟨y.val / 2, by omega⟩), p.2)
-            else Sum.inr ((p.1, ⟨y.val / 2, by omega⟩), if p.2 = 1 then 1 else 3)
-      left_inv z := by
-        rcases z with ⟨⟨x, y⟩ | ⟨x, y⟩, k⟩ | ⟨⟨x, y⟩, i⟩
-        · fin_cases k <;> (dsimp only; simp only [Equiv.symm_apply_apply]; split_ifs <;>
-            first | omega | (simp [Fin.ext_iff]; done) | (simp [Fin.ext_iff]; omega))
-        · fin_cases k <;> (dsimp only; simp only [Equiv.symm_apply_apply]; split_ifs <;>
-            first | omega | (simp [Fin.ext_iff]; done) | (simp [Fin.ext_iff]; omega))
-        · fin_cases i <;> (dsimp only; simp only [Equiv.symm_apply_apply]; split_ifs <;>
-            first
-              | contradiction | omega | (simp [Fin.ext_iff]; done) | (simp [Fin.ext_iff]; omega))
-      right_inv e := by
-        rcases e with ⟨xf, y⟩ | ⟨xf, y⟩ <;>
-          obtain ⟨⟨x, b⟩, rfl⟩ := (kitaevDoubleCoordinateEquiv w).surjective xf <;>
-          fin_cases b <;> (dsimp only; simp only [Equiv.symm_apply_apply]; split_ifs <;>
-            first | contradiction | (simp [Fin.ext_iff]; done) | (simp [Fin.ext_iff]; omega)) }
   have hOC : Orthonormal ℂ (multRegOpenNetEmbeddedAncilla (cylLegEquiv w h) ι) :=
     orthonormal_iff_ite.mpr (multRegOpenNetEmbeddedAncilla_inner _ ι)
   refine ⟨c, hc, ι, Uloc, hOC,
@@ -354,7 +250,7 @@ theorem exists_multRegTwoByTwoAmbientUnitary_cylinder [Fintype P] [DecidableEq P
         Fintype.card_fin]; congr 1; simp only [Fintype.card_sum, ZMod.card]; omega,
     fun g β ↦ ?_⟩
   refine multRegOpenNet_renorm (cylLegEquiv w h) (cylLegEquiv (w * 2) (h * 2))
-    (cylTilingEquiv w h) cylBondEq _ _ a ι c Uloc hU β _ fun η xint ⟨x, y⟩ k j ↦ ?_
+    (cylTilingEquiv w h) (cylFineBondEquiv w h) _ _ a ι c Uloc hU β _ fun η xint ⟨x, y⟩ k j ↦ ?_
   rcases (show k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 by fin_cases k <;> simp) with rfl | rfl | rfl | rfl <;>
   rcases (show j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 by fin_cases j <;> simp) with rfl | rfl | rfl | rfl
   all_goals
@@ -362,11 +258,11 @@ theorem exists_multRegTwoByTwoAmbientUnitary_cylinder [Fintype P] [DecidableEq P
       hc0, hc1, hc2, hc3, Equiv.trans_apply, Equiv.prodCongr_apply, Equiv.refl_apply,
       Equiv.prodProdProdComm_apply, Equiv.coe_fn_mk, Equiv.coe_fn_symm_mk, Prod.map_apply,
       Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.val_zero,
-      Fin.val_one, doubleCoord_sub0_geo, doubleCoord_sub1_geo, kitaevDoubleCoordinateEquiv_seam,
+      Fin.val_one, doubleCoord_sub0, doubleCoord_sub1, kitaevDoubleCoordinateEquiv_seam,
       true_and, false_and, zero_ne_one, ↓reduceIte]
     try split_ifs <;> try omega
     all_goals
-      simp only [openNetBondPackEquiv, cylBondEq, cylFineBoundaryEquiv, multRegSplitBoundary,
+      simp only [openNetBondPackEquiv, cylFineBondEquiv, cylFineBoundaryEquiv, multRegSplitBoundary,
         Equiv.coe_fn_mk, Equiv.coe_fn_symm_mk, Equiv.symm_apply_apply, HSMul.hSMul, SMul.smul,
         multRegAct, multRegPairAct, one_mul]
       try split_ifs <;> try omega

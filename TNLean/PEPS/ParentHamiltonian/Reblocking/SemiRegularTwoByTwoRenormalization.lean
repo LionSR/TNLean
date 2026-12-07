@@ -33,7 +33,7 @@ See `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex`,
 -/
 
 noncomputable section
-open scoped BigOperators Matrix Kronecker InnerProductSpace
+open scoped BigOperators Matrix Kronecker InnerProductSpace Matrix.Norms.L2Operator
 namespace TNLean.PEPS
 
 /-! ### All-period twisted bond regrouping and single-bond partial isometry -/
@@ -120,95 +120,6 @@ theorem torusBondRegrouping_twistedRegularAveragingSite [DecidableEq G] {w h : �
     funext t r b l s; rw [torusDress, hK1, Matrix.vecMul_one]
   simpa only [hdress, one_pow, Matrix.one_mul] using h1
 
-private theorem bondCoord_mult_isIsometry {Y : Type*} [Fintype Y] {K : ℕ}
-    (d μ : Fin K → ℕ) [∀ i, Nonempty (Fin (μ i))]
-    (Q : Matrix Y (Σ i, Fin (d i) × Fin (μ i)) ℂ) (hQ : Q.IsIsometry) :
-    (bondCoordinateMatrix Q * fullMultiplicityBondMap (fun i ↦ Fin (d i)) (fun i ↦ Fin (μ i)) *
-      blockBondInclusion (fun i ↦ Fin (d i))).IsIsometry := by
-  classical
-  have hE : (blockBondInclusion (fun i ↦ Fin (d i))).IsIsometry := blockBondInclusion_isIsometry _
-  rw [Matrix.IsIsometry]; simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc _ (bondCoordinateMatrix Q), bondCoordinateMatrix_isIsometry Q hQ,
-    Matrix.one_mul, ← Matrix.mul_assoc _ (fullMultiplicityBondMap _ _),
-    fullMultiplicityBondMap_initialProjection, ← Matrix.mul_assoc,
-    ← Matrix.mul_assoc (blockBondInclusion _)ᴴ, hE, Matrix.one_mul, hE]
-
-/-- **Graph- and period-independent single-bond partial isometry for arbitrary unitary semi-regular
-`U`:** constructs `B = J_d * J_mᴴ : Matrix (G × G) (X × X) ℂ` (`J_m, J_d` isometries) intertwining
-`Θ² U(g)` and `L_G(g)` bidirectionally for every `g ∈ G`. Source: SCP10, §7, lines 2938–3019. -/
-theorem exists_semiRegularSingleBondPartialIsometry [DecidableEq G] (U : G →* Matrix X X ℂ)
-    (hU : ∀ g, U g ∈ Matrix.unitaryGroup X ℂ)
-    (hSemi : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U)) :
-    ∃ (K : ℕ) (d m : Fin K → ℕ)
-      (J_m : Matrix (X × X) (Σ i, Fin (d i) × Fin (d i)) ℂ)
-      (J_d : Matrix (G × G) (Σ i, Fin (d i) × Fin (d i)) ℂ)
-      (x : G → (Σ i, Fin (d i) × Fin (d i)) → ℂ),
-      (∀ i, 0 < d i) ∧ (∀ i, 0 < m i) ∧ J_m.IsIsometry ∧ J_d.IsIsometry ∧
-      let B : Matrix (G × G) (X × X) ℂ := J_d * J_mᴴ
-      Bᴴ * B = J_m * J_mᴴ ∧ B * Bᴴ = J_d * J_dᴴ ∧ B * J_m = J_d ∧ Bᴴ * J_d = J_m ∧
-      (∀ g, J_m *ᵥ x g = fun a ↦ (thetaMatrix U ^ 2 * U g) a.1 a.2) ∧
-      (∀ g, J_d *ᵥ x g = fun a ↦ leftRegularMatrix G g a.1 a.2) ∧
-      (∀ g, B *ᵥ (fun a ↦ (thetaMatrix U ^ 2 * U g) a.1 a.2) =
-        fun a ↦ leftRegularMatrix G g a.1 a.2) ∧
-      (∀ g, Bᴴ *ᵥ (fun a ↦ leftRegularMatrix G g a.1 a.2) =
-        fun a ↦ (thetaMatrix U ^ 2 * U g) a.1 a.2) := by
-  classical
-  obtain ⟨K, d, m, D, Q_U, hd, hm, hDunit, hirr, hcross, hQU, hUreg, hmult, _, hSemiBlock⟩ :=
-    exists_minimalSemiRegular_matrix U hU hSemi
-  obtain ⟨Q_reg, hQreg, _, hLreg⟩ :=
-    exists_isometry_multiplicityRestored_leftRegular d D hDunit hirr hcross hSemiBlock
-  let _ : ∀ i, Nonempty (Fin (d i)) := fun i ↦ ⟨⟨0, hd i⟩⟩
-  let _ : ∀ i, Nonempty (Fin (m i)) := fun i ↦ ⟨⟨0, hm i⟩⟩
-  let ν := fun i ↦ Fin (d i); let μ := fun i ↦ Fin (m i); let E := blockBondInclusion ν
-  let J_m := bondCoordinateMatrix Q_U * fullMultiplicityBondMap ν μ * E
-  let J_d := bondCoordinateMatrix Q_reg * fullMultiplicityBondMap ν ν * E
-  have hJm : J_m.IsIsometry := bondCoord_mult_isIsometry d m Q_U hQU
-  have hJd : J_d.IsIsometry := bondCoord_mult_isIsometry d d Q_reg hQreg
-  let B : Matrix (G × G) (X × X) ℂ := J_d * J_mᴴ
-  have hBm : B * J_m = J_d := by dsimp only [B]; rw [Matrix.mul_assoc, hJm, Matrix.mul_one]
-  have hBd : Bᴴ * J_d = J_m := by
-    simp only [B, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-    rw [hJd, Matrix.mul_one]
-  let x (g : G) : (Σ i, ν i × ν i) → ℂ := fun c ↦ (Real.sqrt (d c.1 : ℝ) : ℂ) * D c.1 g c.2.1 c.2.2
-  have hJm_x (g : G) : J_m *ᵥ x g = fun a ↦ (thetaMatrix U ^ 2 * U g) a.1 a.2 := by
-    have hsqrt (i : Fin K) : (Real.sqrt (d i : ℝ) : ℂ) =
-        (Real.sqrt (m i : ℝ) : ℂ) * (Real.sqrt ((d i : ℝ) / (m i : ℝ)) : ℂ) := by
-      have hmpos : (0 : ℝ) < m i := Nat.cast_pos.mpr (hm i)
-      rw [← Complex.ofReal_mul, ← Real.sqrt_mul hmpos.le, mul_div_cancel₀ _ hmpos.ne']
-    have hM : fullMultiplicityBondMap ν μ *ᵥ (E *ᵥ x g) = fun r ↦ Matrix.blockDiagonal'
-        (fun i ↦ (Real.sqrt ((d i : ℝ) / (m i : ℝ)) : ℂ) •
-          (D i g ⊗ₖ (1 : Matrix (μ i) (μ i) ℂ))) r.1 r.2 := by
-      rw [show E *ᵥ x g = fun r ↦ Matrix.blockDiagonal' (fun i ↦
-            (Real.sqrt (m i : ℝ) : ℂ) • ((Real.sqrt ((d i : ℝ) / (m i : ℝ)) : ℂ) • D i g))
-            r.1 r.2 by
-        simpa only [E, x, smul_smul, ← hsqrt, Matrix.smul_apply, smul_eq_mul] using
-          blockBondInclusion_mulVec ν (fun i ↦ (Real.sqrt (d i : ℝ) : ℂ) • D i g)]
-      simpa only [μ, Fintype.card_fin, Matrix.smul_kronecker] using
-        fullMultiplicityBondMap_mulVec_sqrt_blockDiagonal ν μ
-          (fun i ↦ (Real.sqrt ((d i : ℝ) / (m i : ℝ)) : ℂ) • D i g)
-    rw [show J_m *ᵥ x g = bondCoordinateMatrix Q_U *ᵥ (fullMultiplicityBondMap ν μ *ᵥ (E *ᵥ x g)) by
-        simp only [J_m, Matrix.mulVec_mulVec, Matrix.mul_assoc], hM, bondCoordinateMatrix_mulVec,
-      thetaMatrix_sq_mul_eq_blockDiagonal U d m D Q_U hirr hQU hUreg hmult g]
-  have hJd_x (g : G) : J_d *ᵥ x g = fun a ↦ leftRegularMatrix G g a.1 a.2 := by
-    rw [show J_d *ᵥ x g =
-          bondCoordinateMatrix Q_reg *ᵥ (fullMultiplicityBondMap ν ν *ᵥ (E *ᵥ x g)) by
-        simp only [J_d, Matrix.mulVec_mulVec, Matrix.mul_assoc],
-      show fullMultiplicityBondMap ν ν *ᵥ (E *ᵥ x g) = fun r ↦
-          multiplicityRestoredRepresentation d D g r.1 r.2 by
-        rw [show E *ᵥ x g = _ from
-          blockBondInclusion_mulVec ν (fun i ↦ (Real.sqrt (d i : ℝ) : ℂ) • D i g)]
-        simpa only [ν, Fintype.card_fin, multiplicityRestoredRepresentation, MonoidHom.coe_mk,
-          OneHom.coe_mk] using fullMultiplicityBondMap_mulVec_sqrt_blockDiagonal ν ν (D · g),
-      bondCoordinateMatrix_mulVec, ← hLreg g]
-  refine ⟨K, d, m, J_m, J_d, x, hd, hm, hJm, hJd,
-    by simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-       rw [← Matrix.mul_assoc J_dᴴ, hJd, Matrix.one_mul],
-    by simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-       rw [← Matrix.mul_assoc J_mᴴ, hJm, Matrix.one_mul],
-    hBm, hBd, hJm_x, hJd_x,
-    fun g ↦ by rw [← hJm_x g, Matrix.mulVec_mulVec, hBm, hJd_x g],
-    fun g ↦ by rw [← hJd_x g, Matrix.mulVec_mulVec, hBd, hJm_x g]⟩
-
 /-- All-period (`w, h ≥ 1`) bondwise physical lift of a single-bond matrix `B` on the `w × h`
 torus, obtained by conjugating `⨂_{e} B` by `torusSiteBondEndpointEquiv`. Source: SCP10, §7. -/
 def torusBondLiftMatrix (w h : ℕ) [NeZero w] [NeZero h] {Y : Type*}
@@ -240,52 +151,35 @@ private theorem torusBondLiftMatrix_mulVec {w h : ℕ} [NeZero w] [NeZero h] {Y 
   rw [← (torusSiteBondEndpointEquiv (V := X) (width := w) (height := h)).symm.sum_comp]
   simp only [Equiv.apply_symm_apply]
 
-private theorem dot_re_eq_norm_sq_sr {ι : Type*} [Fintype ι] (z : ι → ℂ) :
-    (star z ⬝ᵥ z).re = ‖WithLp.toLp 2 z‖ ^ 2 := by
-  rw [EuclideanSpace.norm_sq_eq]; simp only [dotProduct, Pi.star_apply, Complex.re_sum,
-    RCLike.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
-
 private theorem norm_mulVec_le_of_gram_proj {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     [DecidableEq γ] {V : Matrix β α ℂ} {J : Matrix α γ ℂ} (hJ : J.IsIsometry)
     (hgram : Vᴴ * V = J * Jᴴ) (v : EuclideanSpace ℂ α) :
     ‖WithLp.toLp 2 (V *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
-  have h1 : (star (V *ᵥ v.ofLp) ⬝ᵥ (V *ᵥ v.ofLp)).re ≤ (star v.ofLp ⬝ᵥ v.ofLp).re := by
-    have hJJ : J * Jᴴ * (J * Jᴴ) = J * Jᴴ := by
-      rw [Matrix.mul_assoc, ← Matrix.mul_assoc Jᴴ, hJ, Matrix.one_mul]
-    have hV : star (V *ᵥ v.ofLp) ⬝ᵥ (V *ᵥ v.ofLp) = star v.ofLp ⬝ᵥ ((J * Jᴴ) *ᵥ v.ofLp) := by
-      simpa only [Matrix.conjTranspose_conjTranspose, Matrix.mulVec_mulVec, hgram] using
-        (Matrix.star_dotProduct_mulVec (A := Vᴴ) (x := v.ofLp) (y := V *ᵥ v.ofLp)).symm
-    have hP : star ((J * Jᴴ) *ᵥ v.ofLp) ⬝ᵥ ((J * Jᴴ) *ᵥ v.ofLp) =
-        star v.ofLp ⬝ᵥ ((J * Jᴴ) *ᵥ v.ofLp) := by
-      simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-        Matrix.mulVec_mulVec, hJJ] using (Matrix.star_dotProduct_mulVec (A := J * Jᴴ)
-          (x := v.ofLp) (y := (J * Jᴴ) *ᵥ v.ofLp)).symm
-    have hP' : star ((J * Jᴴ) *ᵥ v.ofLp) ⬝ᵥ v.ofLp = star v.ofLp ⬝ᵥ ((J * Jᴴ) *ᵥ v.ofLp) := by
-      simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using
-        (Matrix.star_dotProduct_mulVec (A := J * Jᴴ) (x := v.ofLp) (y := v.ofLp)).symm
-    have hdiff : (star v.ofLp ⬝ᵥ v.ofLp) - (star (V *ᵥ v.ofLp) ⬝ᵥ (V *ᵥ v.ofLp)) =
-        star (v.ofLp - (J * Jᴴ) *ᵥ v.ofLp) ⬝ᵥ (v.ofLp - (J * Jᴴ) *ᵥ v.ofLp) := by
-      rw [hV, star_sub, dotProduct_sub, sub_dotProduct, sub_dotProduct, hP, hP']; ring
-    have hnn : 0 ≤ (star (v.ofLp - (J * Jᴴ) *ᵥ v.ofLp) ⬝ᵥ
-        (v.ofLp - (J * Jᴴ) *ᵥ v.ofLp)).re := by rw [dot_re_eq_norm_sq_sr]; positivity
-    have hre := congrArg Complex.re hdiff; simp only [Complex.sub_re] at hre; linarith
-  rw [dot_re_eq_norm_sq_sr, dot_re_eq_norm_sq_sr, WithLp.toLp_ofLp] at h1
-  exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp h1
-
-private theorem reindex_mul_sr {α β γ α' β' γ' : Type*} [Fintype β] [Fintype β']
-    (e₁ : α ≃ α') (e₂ : β ≃ β') (e₃ : γ ≃ γ') (A : Matrix α β ℂ) (B : Matrix β γ ℂ) :
-    Matrix.reindex e₁ e₃ (A * B) = Matrix.reindex e₁ e₂ A * Matrix.reindex e₂ e₃ B := by
-  simp only [Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
+  classical
+  have h1 : ‖Vᴴ * V‖ ≤ 1 := by
+    simpa [bondConjugate] using
+      (bondConjugate_partialIsometry_props hJ hgram).2.2.2.1 (1 : Matrix β β ℂ) (one_mem _)
+  have hV : ‖V‖ ≤ 1 := by
+    have hsq : ‖V‖ ^ 2 ≤ 1 := by rwa [sq, ← Matrix.l2_opNorm_conjTranspose_mul_self]
+    nlinarith [norm_nonneg V]
+  calc ‖WithLp.toLp 2 (V *ᵥ v.ofLp)‖
+      = ‖((Matrix.toEuclideanLin ≪≫ₗ LinearMap.toContinuousLinearMap) V) v‖ := rfl
+    _ ≤ ‖(Matrix.toEuclideanLin ≪≫ₗ LinearMap.toContinuousLinearMap) V‖ * ‖v‖ :=
+        ContinuousLinearMap.le_opNorm _ v
+    _ = ‖V‖ * ‖v‖ := by rw [← Matrix.l2_opNorm_def]
+    _ ≤ 1 * ‖v‖ := mul_le_mul_of_nonneg_right hV (norm_nonneg v)
+    _ = ‖v‖ := one_mul _
 
 private theorem reindex_piKronecker_isIsometry {ι α β α' : Type*} [Fintype ι]
     [Fintype α] [DecidableEq β] [Fintype α']
     (e : (ι → α) ≃ α') (J : Matrix α β ℂ) (hJ : J.IsIsometry) :
     (Matrix.reindex e (Equiv.refl _) (Matrix.piKronecker fun _ : ι ↦ J)).IsIsometry := by
   classical
-  rw [Matrix.IsIsometry]; simp only [Matrix.conjTranspose_reindex]
-  rw [← reindex_mul_sr, Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul,
-    show (fun _ : ι ↦ Jᴴ * J) = fun _ : ι ↦ 1 from funext fun _ ↦ hJ, Matrix.piKronecker_one]
-  ext a b; simp [Matrix.reindex_apply, Matrix.one_apply]
+  rw [Matrix.IsIsometry, Matrix.conjTranspose_reindex, Matrix.reindex_apply, Matrix.reindex_apply,
+    Matrix.submatrix_mul_equiv _ _ _ e.symm _, Matrix.conjTranspose_piKronecker,
+    Matrix.piKronecker_mul, show (fun _ : ι ↦ Jᴴ * J) = fun _ : ι ↦ 1 from funext fun _ ↦ hJ,
+    Matrix.piKronecker_one]
+  ext a b; simp [Matrix.one_apply]
 
 /-- **All-period (`w, h ≥ 1`) bondwise closure transport:** for `B = J_d * J_mᴴ`,
 `L = torusBondLiftMatrix w h B` is a contraction (`‖L v‖ ≤ ‖v‖`, `‖Lᴴ v‖ ≤ ‖v‖`) sending every
@@ -338,15 +232,21 @@ theorem torusBondLiftMatrix_closure_transport [DecidableEq G] {w h : ℕ} [NeZer
   let JLm := Matrix.reindex eX (Equiv.refl _) (Matrix.piKronecker fun _ : TB ↦ J_m)
   let JLd := Matrix.reindex eG (Equiv.refl _) (Matrix.piKronecker fun _ : TB ↦ J_d)
   have hLgram : Lᴴ * L = JLm * JLmᴴ := by
-    simp only [L, JLm, torusBondLiftMatrix, Matrix.conjTranspose_reindex]
-    rw [← reindex_mul_sr, ← reindex_mul_sr, Matrix.conjTranspose_piKronecker,
-      Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul, Matrix.piKronecker_mul]
-    exact congrArg (Matrix.reindex eX eX) (congrArg Matrix.piKronecker (funext fun _ ↦ hgramB))
+    simp only [L, JLm, torusBondLiftMatrix, Matrix.reindex_apply, Matrix.conjTranspose_submatrix]
+    rw [Matrix.submatrix_mul_equiv _ _ _ eG.symm _,
+      Matrix.submatrix_mul_equiv _ _ _ (Equiv.refl _).symm _,
+      Matrix.conjTranspose_piKronecker, Matrix.conjTranspose_piKronecker,
+      Matrix.piKronecker_mul, Matrix.piKronecker_mul]
+    exact congrArg (fun M ↦ M.submatrix eX.symm eX.symm)
+      (congrArg Matrix.piKronecker (funext fun _ ↦ hgramB))
   have hLhgram : L * Lᴴ = JLd * JLdᴴ := by
-    simp only [L, JLd, torusBondLiftMatrix, Matrix.conjTranspose_reindex]
-    rw [← reindex_mul_sr, ← reindex_mul_sr, Matrix.conjTranspose_piKronecker,
-      Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul, Matrix.piKronecker_mul]
-    exact congrArg (Matrix.reindex eG eG) (congrArg Matrix.piKronecker (funext fun _ ↦ hgramBh))
+    simp only [L, JLd, torusBondLiftMatrix, Matrix.reindex_apply, Matrix.conjTranspose_submatrix]
+    rw [Matrix.submatrix_mul_equiv _ _ _ eX.symm _,
+      Matrix.submatrix_mul_equiv _ _ _ (Equiv.refl _).symm _,
+      Matrix.conjTranspose_piKronecker, Matrix.conjTranspose_piKronecker,
+      Matrix.piKronecker_mul, Matrix.piKronecker_mul]
+    exact congrArg (fun M ↦ M.submatrix eG.symm eG.symm)
+      (congrArg Matrix.piKronecker (funext fun _ ↦ hgramBh))
   have hcl (g h' : G) : L *ᵥ ψU g h' = ψR g h' ∧ Lᴴ *ᵥ ψR g h' = ψU g h' := by
     let wt : (TorusVertex w h → G) → ℂ :=
       fun _ ↦ (Fintype.card G : ℂ)⁻¹ ^ Fintype.card (TorusVertex w h)
@@ -420,8 +320,9 @@ def regularAveragingFourLegSite (G : Type*) [Group G] [Fintype G] [DecidableEq G
   averagingSite (leftRegularMatrix G) (η 0) (η 1) (η 2) (η 3)
     ((regularFourTupleFinEquiv G).symm i)
 
-/-- `regularAveragingFourLegSite G` is four-leg regular `G`-isometric (with exact factor `c = 1`).
-Source: SCP10, Definition 6.1 and §7. -/
+/-- `regularAveragingFourLegSite G` is four-leg regular `G`-isometric (the exact constant `c = 1`
+is deduced in `exists_semiRegularTwoByTwoRenormalization_torus` from
+`torusBondNetwork_regular_averagingSite_norm`). Source: SCP10, Definition 6.1 and Section 7. -/
 theorem isGIsometric_regularAveragingFourLegSite :
     IsGIsometric (regularLegRepresentation (Fin 4))
       (regularSiteMap (regularAveragingFourLegSite G)) := by
@@ -507,7 +408,9 @@ private theorem mulVec_kronecker_one_physicalStateProduct {α β γ : Type*} [Fi
     Matrix.kronecker_apply, Matrix.one_apply, physicalStateProduct, mul_ite, mul_one, mul_zero,
     ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Finset.sum_mul, mul_assoc]
 
-private theorem norm_reindex_mulVec {α β α' β' : Type*} [Fintype α] [Fintype β] [Fintype α']
+/-- Reindexing rows and columns of a contractive matrix along coordinate bijections preserves the
+Euclidean contractive bound. Source: SCP10, Section 7. -/
+theorem norm_reindex_mulVec {α β α' β' : Type*} [Fintype α] [Fintype β] [Fintype α']
     [Fintype β'] (e₁ : α ≃ α') (e₂ : β ≃ β') (A : Matrix α β ℂ)
     (hA : ∀ v : EuclideanSpace ℂ β, ‖WithLp.toLp 2 (A *ᵥ v.ofLp)‖ ≤ ‖v‖)
     (x : EuclideanSpace ℂ β') :
@@ -675,13 +578,8 @@ theorem exists_semiRegularTwoByTwoRenormalization_torus {w h : ℕ} [NeZero w] [
   have hMreg_lin : Matrix.toEuclideanLin Mreg =
       (twoByTwoRenormUnitary (width := w) (height := h) Uloc).toLinearMap :=
     LinearEquiv.apply_symm_apply _ _
-  have hMreg_adj : Matrix.toEuclideanLin Mregᴴ =
-      (twoByTwoRenormUnitary (width := w) (height := h) Uloc).symm.toLinearMap := by
-    rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint, hMreg_lin]; ext1 y
-    exact ext_inner_left ℂ fun z ↦ by
-      rw [LinearMap.adjoint_inner_right]
-      simpa using (twoByTwoRenormUnitary (width := w) (height := h) Uloc).inner_map_map z
-        ((twoByTwoRenormUnitary (width := w) (height := h) Uloc).symm y)
+  have hMreg_adj := toEuclideanLin_conjTranspose_of_isometryEquiv
+    (twoByTwoRenormUnitary (width := w) (height := h) Uloc) Mreg hMreg_lin
   have hM_eq : M = (Lcᴴ ⊗ₖ (1 : Matrix _ _ ℂ)) * Mreg * Lf := by
     simp only [M, semiRegularTwoByTwoRenormMatrix, Lf, Lc, Mreg, eGc, eGf, eG,
       Matrix.conjTranspose_reindex]

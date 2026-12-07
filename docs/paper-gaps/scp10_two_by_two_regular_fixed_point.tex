@@ -478,16 +478,17 @@ every homogeneous fixed-point tensor $a_0$:
 The nonregular-representation scope restriction recorded in earlier revisions
 of this note has now been completely resolved in three complementary parts
 matching the footnote to \cite[Observation~6.6]{Schuch2010PEPS} and
-\cite[\S 7]{Schuch2010PEPS}:
+\cite[Section~7]{Schuch2010PEPS}:
 \begin{enumerate}
     \item \emph{Exact virtual fixed-point classification (character rigidity):}
-          for any finite group $G$ and any finite-dimensional complex
+          for any finite group $G$, any finite-dimensional complex
           representation $\rho$ of $G$ on $V$ of dimension $n=\dim_{\C}V>0$,
+          and any $m\in\mathbb{N}$ (writing $\Id_m$ for the $m$-dimensional trivial
+          representation of $G$ on $\C^m$),
           \begin{align}
               \rho\otimes\rho \cong \rho\otimes\Id_m
-              \iff m=n\ \text{and}\ \exists r\ge 1,\
-              n = r\,[G:N],\
-              \rho \cong \operatorname{Infl}_{G/N}^G(L_{G/N})^{\oplus r},
+                  & \iff m=n\ \text{and}\ \exists r\ge 1,\ n = r\,[G:N], \notag\\
+                  & \qquad \rho \cong \operatorname{Infl}_{G/N}^G(L_{G/N})^{\oplus r},
               \label{eq:scp10_two_by_two_char_rigidity}
           \end{align}
           where $N=\ker\rho\trianglelefteq G$; for unitary matrix
@@ -495,11 +496,12 @@ matching the footnote to \cite[Observation~6.6]{Schuch2010PEPS} and
           intertwiner. In particular, a faithful representation satisfies
           $\rho\otimes\rho\cong\rho\otimes\Id_m$ if and only if
           $\rho\cong L_G^{\oplus r}$ ($r\ge 1$), so every faithful
-          representation with $|G|\nmid\dim V$---including the minimal unitary
-          semi-regular representation $U_{\min}=\bigoplus_i D_i$ of every
-          non-abelian finite group $G$, which satisfies
-          $0<\sum_i d_i<|G|$---cannot be a depth-1 regular fixed
-          point.\footnote{Character rigidity and no-go declarations:
+          representation with $|G|\nmid\dim_{\C} V$---including the minimal
+          unitary semi-regular representation $U_{\min}=\bigoplus_{i=1}^K D_i$
+          built from unitary irreducible representations $\{D_i\}_{i=1}^K$ of
+          positive dimensions $d_i>0$ for any non-abelian finite group $G$,
+          which satisfies $0<\sum_{i=1}^K d_i<|G|$---cannot be a depth-1
+          regular fixed point.\footnote{Character rigidity and no-go declarations:
               \leanid{TNLean.PEPS.nonempty_equiv_iff_character_eq_general},
               \leanid{TNLean.PEPS.exists_unitary_intertwiner_iff_trace_eq},
               \leanid{TNLean.PEPS.character_eq_finrank_iff},
@@ -533,7 +535,7 @@ matching the footnote to \cite[Observation~6.6]{Schuch2010PEPS} and
           semi-regular PEPS:} for every finite group $G$ and every
           finite-dimensional unitary semi-regular representation
           $U:G\to\mathrm{U}(X)$ with fourth-root site weight $\Theta$
-          (\cite[\S 7]{Schuch2010PEPS}), composing the all-period bondwise
+          (\cite[Section~7]{Schuch2010PEPS}), composing the all-period bondwise
           partial isometries $L_f,L_c$ with the depth-1 regular ambient unitary
           $M_{\mathrm{reg}}$ yields a closure-independent three-layer local
           contraction $M_{w,h}=(L_c^\dagger\otimes I_{\mathrm{anc}})
@@ -551,8 +553,11 @@ matching the footnote to \cite[Observation~6.6]{Schuch2010PEPS} and
           \end{align}
           alongside normalized transport, coherent superpositions, exact
           inner-product preservation on the closure span, and, for all
-          $w,h\ge 2$, exact parent ground-space conjugation and two-sided
-          orthogonal-projector conjugation
+          $w,h\ge 2$ and any complete positive four-spin labelled plaquette
+          parent Hamiltonians $H_f,H_c$ with orthogonal ground-space projectors
+          $P_f,P_c$ onto $\ker H_f,\ker H_c$, exact parent ground-space
+          conjugation and two-sided orthogonal-projector conjugation by the
+          reindexed three-layer contraction $M$:
           $M P_f M^\dagger = P_c\otimes\ketbra{\Omega}{\Omega}$ and
           $M^\dagger(P_c\otimes\ketbra{\Omega}{\Omega})M = P_f$. Combining
           (\ref{eq:scp10_two_by_two_char_rigidity}) with

@@ -543,7 +543,8 @@ private theorem multiplicityRegularMatrix_apply (g : G) (x y : G × Fin r) :
   by_cases h1 : x1 = g * y1 <;> by_cases h2 : x2 = y2 <;> simp [h1, h2]
 
 omit [NeZero r] in
-/-- Bridge: `multRegLegRep G r (Fin 4)` matches `torusLegRep (multiplicityRegularMatrix G r)`. -/
+/-- Coordinate equivalence: `multRegLegRep G r (Fin 4)` matches
+`torusLegRep (multiplicityRegularMatrix G r)`. Source: SCP10, Observation 6.6. -/
 theorem isGIsometric_torusLegRep_of_multRegFourLeg [Fintype P] {a : (Fin 4 → G × Fin r) → P → ℂ}
     (ha : IsGIsometric (multRegLegRep G r (Fin 4)) (multRegSiteMap a)) :
     IsGIsometric (torusLegRep (multiplicityRegularMatrix G r))
@@ -670,18 +671,6 @@ private theorem torusGClosure_multReg_eq_openNet {w h : ℕ} [NeZero w] [NeZero 
     · rfl
     · exact (hβ (v.1 - 1, v.2)).1
 
-private theorem doubleCoord_sub1_mr (n : ℕ) [NeZero n] (u : ZMod n) :
-    kitaevDoubleCoordinateEquiv n (u, 1) - 1 = kitaevDoubleCoordinateEquiv n (u, 0) :=
-  (eq_sub_of_add_eq (by simpa [kitaevPeriodicTilingEquiv, kitaevCornerEquiv, kitaevTiledRight] using
-    (congrArg Prod.fst (kitaevPeriodicTilingEquiv_right (width := n) (height := 1)
-      ((u, 0), 2))).symm)).symm
-
-private theorem doubleCoord_sub0_mr (n : ℕ) [NeZero n] (u : ZMod n) :
-    kitaevDoubleCoordinateEquiv n (u, 0) - 1 = kitaevDoubleCoordinateEquiv n (u - 1, 1) :=
-  (eq_sub_of_add_eq (by simpa [kitaevPeriodicTilingEquiv, kitaevCornerEquiv, kitaevTiledRight,
-    sub_add_cancel] using (congrArg Prod.fst (kitaevPeriodicTilingEquiv_right (width := n)
-      (height := 1) ((u - 1, 0), 1))).symm)).symm
-
 private theorem kitaevPeriodicTilingEquiv_symm_double {w h : ℕ} [NeZero w] [NeZero h]
     (x : ZMod w) (y : ZMod h) :
     kitaevPeriodicTilingEquiv.symm (kitaevDoubleCoordinateEquiv w (x, 1),
@@ -802,7 +791,7 @@ theorem exists_multRegTwoByTwoAmbientUnitary_torus [Fintype P] [DecidableEq P]
       have ht0 (n : ℕ) [NeZero n] (u : ZMod n) :
           kitaevDoubleCoordinateEquiv n (u, 0) + 1 ≠ 0 := fun h0 ↦ by
         have h1 : kitaevDoubleCoordinateEquiv n (u, 1) = 0 := by
-          rw [← sub_add_cancel (kitaevDoubleCoordinateEquiv n (u, 1)) 1, doubleCoord_sub1_mr, h0]
+          rw [← sub_add_cancel (kitaevDoubleCoordinateEquiv n (u, 1)) 1, doubleCoord_sub1, h0]
         have h2 : kitaevDoubleCoordinateEquiv n (0, 0) = 0 := by
           simp [kitaevDoubleCoordinateEquiv,
             show finProdFinEquiv ((0 : Fin n), (0 : Fin 2)) = 0 from
@@ -811,8 +800,8 @@ theorem exists_multRegTwoByTwoAmbientUnitary_torus [Fintype P] [DecidableEq P]
           ((kitaevDoubleCoordinateEquiv n).injective (h1.trans h2.symm)))
       fin_cases k <;> fin_cases j <;>
         simp [twoByTwoSiteLegs, openLegConfig, multRegTorusLegEquiv, torusClosedTwist,
-          openNetBondPackEquiv, bondEq, hR0, hR1, hR2, hR3, doubleCoord_sub0_mr,
-          doubleCoord_sub1_mr, ht0, kitaevDoubleCoordinateEquiv_seam,
+          openNetBondPackEquiv, bondEq, hR0, hR1, hR2, hR3, doubleCoord_sub0,
+          doubleCoord_sub1, ht0, kitaevDoubleCoordinateEquiv_seam,
           kitaevPeriodicTilingEquiv_symm_double, HSMul.hSMul, SMul.smul, multRegPairAct,
           multRegAct]
   have hne {w' h'' : ℕ} [NeZero w'] [NeZero h''] (g h' : G) :

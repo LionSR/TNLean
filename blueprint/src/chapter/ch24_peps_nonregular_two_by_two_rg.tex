@@ -6,11 +6,12 @@ act as exact two-by-two renormalization fixed points
 \cite[Observation~6.6]{Schuch2010PEPS} and establishes exact two-by-two
 renormalization for both faithful fixed points $L_G^{\oplus r}$ and
 arbitrary unitary semi-regular representations with fourth-root site
-weights \cite[\S 7]{Schuch2010PEPS}.
+weights \cite[Section~7]{Schuch2010PEPS}.
+Let $\Id_m$ denote the $m$-dimensional trivial representation of $G$ on $\C^m$.
 Theorem~\ref{thm:peps_virtual_rg_character_rigidity} proves that the virtual
-fixed-point identity $\rho\otimes\rho\cong\rho\otimes\mathbb{1}_m$ holds if
-and only if $m=\dim V$ and $\rho\cong\operatorname{Infl}_{G/N}^G(L_{G/N})^{\oplus r}$
-for $N=\ker\rho$ and $r=\dim V/[G:N]\ge1$.
+fixed-point identity $\rho\otimes\rho\cong\rho\otimes\Id_m$ holds if
+and only if $m=\dim_{\C} V$ and $\rho\cong\operatorname{Infl}_{G/N}^G(L_{G/N})^{\oplus r}$
+for $N=\ker\rho$ and $r=\dim_{\C} V/[G:N]\ge1$.
 Theorem~\ref{thm:peps_mult_reg_two_by_two_geometries} constructs a depth-1
 ambient unitary two-by-two renormalization for every $L_G^{\oplus r}$-isometric
 four-leg tensor across tori, labelled plaquette parent ground spaces, open
@@ -36,27 +37,38 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
               $\chi_{\rho_1}(g)=\chi_{\rho_2}(g)$ for every $g\in G$.
         \item Two unitary matrix representations $U_1:G\to\mathrm{U}(X)$ and
               $U_2:G\to\mathrm{U}(Y)$ on finite index sets $X,Y$ are unitarily
-              equivalent ($W U_1(g)=U_2(g)W$ for a unitary $W:X\to Y$) if and
-              only if $\tr(U_1(g))=\tr(U_2(g))$ for every $g\in G$.
+              equivalent ($W U_1(g) W^\dagger = U_2(g)$ for every $g\in G$ and
+              some unitary matrix $W\in\operatorname{Mat}_{Y\times X}(\C)$ with
+              $W^\dagger W=I_X$ and $W W^\dagger=I_Y$) if and only if
+              $\tr(U_1(g))=\tr(U_2(g))$ for every $g\in G$.
         \item For any finite-dimensional complex representation $\rho$ of $G$
               on $V$ and any $g\in G$, $\chi_\rho(g)=\dim_{\C} V$ holds if and
               only if $\rho(g)=\Id_V$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    For (1), transporting $\rho_1$ and $\rho_2$ to matrix representations via
-    bases and averaging an arbitrary invertible linear map reduces to
-    character equality over finite-dimensional $\C[G]$-modules by Maschke
-    semisimplicity and Schur orthogonality of simple characters.
-    For (2), any intertwiner $T$ from (1) satisfies
-    $T^\dagger T\,U_1(g)=U_1(g)\,T^\dagger T$ because $U_1,U_2$ are unitary;
-    taking the positive square root $P=(T^\dagger T)^{1/2}$ via spectral
-    calculus yields a unitary polar factor $W=T P^{-1}$ that still
-    intertwines $U_1$ and $U_2$.
-    For (3), choosing a $G$-invariant Hermitian inner product makes $\rho(g)$
-    unitary with respect to an orthonormal basis; the Hilbert--Schmidt
-    identity $\frac{1}{2}\|I-\rho(g)\|_{\mathrm{HS}}^2
-        =\operatorname{Re}\tr(I-\rho(g))=0$ forces $\rho(g)=\Id_V$.
+    For (1), isomorphic representations have equal characters. Conversely,
+    assume $\chi_{\rho_1}=\chi_{\rho_2}$. Decompose $\rho_1$ and $\rho_2$ into
+    internal direct sums of simple (atomic) subrepresentations. For each
+    character $\chi:G\to\C$, Schur character multiplicity expresses the number
+    of simple summands with character $\chi$ directly in terms of the character
+    inner product, so the fibers of simple summands having character $\chi$
+    have equal finite cardinality in both decompositions. Assembling bijections
+    on all fibers produces a character-preserving bijection between the two
+    summand index sets; irreducible character uniqueness yields a
+    subrepresentation equivalence on each matched pair, and gluing these
+    equivalences along the internal direct-sum decompositions produces a
+    $G$-equivariant isomorphism $\rho_1\xrightarrow{\sim}\rho_2$.
+    For (2), any intertwiner $A$ from (1) satisfies
+    $U_1(g)(A^\dagger A)=(A^\dagger A)U_1(g)$ because $U_1,U_2$ are unitary;
+    taking the positive inverse square root $P^{-1}=(A^\dagger A)^{-1/2}$ via
+    spectral calculus yields a unitary polar factor $W=A P^{-1}$ satisfying
+    $W^\dagger W=I_X$, $W W^\dagger=I_Y$, and $W U_1(g) W^\dagger=U_2(g)$.
+    For (3), averaging $S=\sum_{h\in G} M(h)^\dagger M(h)$ in a basis gives a
+    positive-definite $G$-invariant Gram matrix; conjugating by $S^{1/2}$
+    produces a unitary matrix $U$ with $\tr(U)=\dim_{\C} V$, so
+    $\tr((I-U)^\dagger(I-U))=2\dim_{\C} V-\overline{\tr(U)}-\tr(U)=0$ forces
+    $U=I$ and hence $\rho(g)=\Id_V$.
 \end{proof}
 
 \begin{definition}[Multiplicity-$r$ and inflated regular representations]%
@@ -69,6 +81,7 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.inflatedMultiplicityRegularMatrix_mem_unitaryGroup,
         TNLean.PEPS.isSemiRegular_multiplicityRegularMatrix}
     \leanok
+    \uses{def:peps_semiregular}
     Let $G$ be a finite group and $r\in\N$. The multiplicity-$r$ regular
     matrix representation $L_G^{\oplus r}:G\to\mathrm{U}(G\times\{0,\dots,r-1\})$
     acts by permutation of the group factor,
@@ -81,10 +94,16 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     semi-regular whenever $r\ge1$.
 \end{definition}
 \begin{proof}\leanok
-    Unitarity follows directly from permutation matrix multiplication
-    $(L_G^{\oplus r}(g))^\dagger=L_G^{\oplus r}(g^{-1})$. For $r\ge1$,
-    the invariant subspace spanned by each copy of $L_G$ already contains
-    every irreducible representation of $G$ with positive multiplicity, so
+    \uses{thm:peps_semiregular_group_algebra}
+    Unitarity follows directly from
+    $(L_G(g)\otimes I_r)^\dagger(L_G(g)\otimes I_r)
+        =(L_G(g)^\dagger L_G(g))\otimes I_r=I_{|G|}\otimes I_r=I$,
+    and the inflated quotient representation inherits unitarity by composing
+    with $g\mapsto gN$. For $r\ge1$, if
+    $\sum_{x\in G}c_x(L_G(x)\otimes I_r)=0$, evaluating the $((g,0),(1,0))$
+    matrix entry gives $c_g=0$ for every $g\in G$; hence the matrices
+    $\{L_G(x)\otimes I_r\}_{x\in G}$ are linearly independent, so
+    Theorem~\ref{thm:peps_semiregular_group_algebra} implies that
     $L_G^{\oplus r}$ is semi-regular.
 \end{proof}
 
@@ -96,49 +115,62 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.not_tensorSelf_equiv_tensorTrivial_of_faithful_not_dvd,
         TNLean.PEPS.not_tensorSelf_equiv_tensorTrivial_minimalSemiRegular_of_not_comm}
     \leanok
-    \uses{lem:peps_nonreg_char_equiv,def:peps_mult_reg_rep,thm:peps_smallest_semiregular_strict_dimension}
+    \uses{def:peps_mult_reg_rep,thm:peps_smallest_semiregular_strict_dimension}
     Let $G$ be a finite group and let $\rho$ be a finite-dimensional complex
     representation of $G$ on $V$ with $n=\dim_{\C} V>0$. For every $m\in\N$,
+    letting $\Id_m$ denote the $m$-dimensional trivial representation of $G$ on
+    $\C^m$,
     \begin{align}
-        \rho\otimes\rho\cong\rho\otimes\mathbb{1}_m
+        \rho\otimes\rho\cong\rho\otimes\Id_m
         \iff m=n\ \text{and}\ \exists r\ge1,\
         n=r\,[G:N],\
         \rho\cong\operatorname{Infl}_{G/N}^G(L_{G/N})^{\oplus r},
         \label{eq:peps_nonreg_char_rigidity}
     \end{align}
-    where $N=\ker\rho\trianglelefteq G$. This is the full classification
-    stated in the footnote to \cite[Observation~6.6]{Schuch2010PEPS}.
-    Moreover:
+    where $N=\ker\rho\trianglelefteq G$. This completes and generalizes the
+    footnote remark in \cite[Observation~6.6]{Schuch2010PEPS}, which observes
+    that the left-regular representation is the unique minimal faithful
+    solution. Specifically:
     \begin{enumerate}
-        \item If $U:G\to\mathrm{U}(X)$ is a nonempty unitary matrix
-              representation, the equivalence in
-              (\ref{eq:peps_nonreg_char_rigidity}) upgrades to an explicit
-              unitary intertwiner $W$ onto
-              $\operatorname{Infl}_{G/N}^G(L_{G/N})^{\oplus r}$.
+        \item If $U:G\to\mathrm{U}(X)$ is a unitary matrix representation on a
+              nonempty finite index set $X$, both equivalences in
+              (\ref{eq:peps_nonreg_char_rigidity}) upgrade to explicit unitary
+              intertwiners: there exists a unitary matrix
+              $W\in\operatorname{Mat}_{(X\times\{0,\dots,m-1\})\times(X\times X)}(\C)$
+              with $W(U(g)\otimes U(g))W^\dagger=U(g)\otimes I_m$ for all
+              $g\in G$ if and only if $m=|X|$ and there exist $r\ge1$ with
+              $r[G:N]=|X|$ and a unitary matrix
+              $Q\in\operatorname{Mat}_{((G/N)\times\{0,\dots,r-1\})\times X}(\C)$
+              with $Q U(g) Q^\dagger
+                  =\operatorname{Infl}_{G/N}^G(L_{G/N})^{\oplus r}(g)$ for all
+              $g\in G$.
         \item If $\rho$ is faithful ($N=\{1\}$), then
-              $\rho\otimes\rho\cong\rho\otimes\mathbb{1}_m$ holds if and only
-              if $m=n$ and $\rho\cong L_G^{\oplus r}$ with $n=r|G|$ and $r\ge1$.
-        \item Consequently, no faithful representation with $|G|\nmid\dim V$
-              satisfies $\rho\otimes\rho\cong\rho\otimes\mathbb{1}_m$ for any
-              $m$. In particular, for every non-abelian finite group $G$, the
-              minimal unitary semi-regular representation
-              $U_{\min}=\bigoplus_i D_i$ has dimension
-              $0<\sum_i d_i<|G|$ and fails
-              $U_{\min}\otimes U_{\min}\cong U_{\min}\otimes\mathbb{1}_m$ for
-              every $m\in\N$.
+              $\rho\otimes\rho\cong\rho\otimes\Id_m$ holds if and only if
+              $m=n$ and $\rho\cong L_G^{\oplus r}$ with $n=r|G|$ and $r\ge1$.
+        \item Consequently, no faithful representation with $|G|\nmid\dim_{\C} V$
+              satisfies $\rho\otimes\rho\cong\rho\otimes\Id_m$ for any $m\in\N$.
+              In particular, for every non-abelian finite group $G$, there exist
+              unitary irreducible representations $\{D_i\}_{i=1}^K$ of positive
+              dimensions $d_i>0$ whose multiplicity-one direct sum
+              $U_{\min}=\bigoplus_{i=1}^K D_i$ is faithful and semi-regular of
+              dimension $0<\sum_{i=1}^K d_i<|G|$ and fails
+              $U_{\min}\otimes U_{\min}\cong U_{\min}\otimes\Id_m$ for every
+              $m\in\N$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:peps_nonreg_char_equiv,def:peps_mult_reg_rep,thm:peps_smallest_semiregular_strict_dimension}
     By Lemma~\ref{lem:peps_nonreg_char_equiv},
-    $\rho\otimes\rho\cong\rho\otimes\mathbb{1}_m$ holds if and only if
+    $\rho\otimes\rho\cong\rho\otimes\Id_m$ holds if and only if
     $\chi_\rho(g)^2=m\chi_\rho(g)$ for all $g\in G$. Evaluating at $g=1$
     gives $n^2=mn$, hence $m=n>0$, so $\chi_\rho(g)\in\{0,n\}$ for every
     $g\in G$. By Lemma~\ref{lem:peps_nonreg_char_equiv}(3),
     $\chi_\rho(g)=n\iff g\in N=\ker\rho$, so $\chi_\rho=n\mathbf{1}_N$.
-    Let $r=\dim_{\C}\operatorname{Inv}(\rho)
+    Let $\operatorname{Inv}(\rho)=\{v\in V:\rho(g)v=v\ \text{for all}\ g\in G\}$
+    be the $G$-invariant subspace of $\rho$, and set
+    $r=\dim_{\C}\operatorname{Inv}(\rho)
         =\frac{1}{|G|}\sum_{g\in G}\chi_\rho(g)=\frac{n|N|}{|G|}$. Then
-    $r\in\N_+$ satisfies $n=r[G:N]$ and
+    $r\in\N$ with $r\ge1$ satisfies $n=r[G:N]$ and
     $\chi_\rho=r[G:N]\mathbf{1}_N
         =\chi_{\operatorname{Infl}_{G/N}^G(L_{G/N})^{\oplus r}}$. Applying
     Lemma~\ref{lem:peps_nonreg_char_equiv}(1)--(2) establishes
@@ -146,8 +178,9 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     When $\rho$ is faithful, $N=\{1\}$ gives $G/N\cong G$, proving (2) and
     the divisibility obstruction in (3). For non-abelian $G$,
     Lemma~\ref{thm:peps_smallest_semiregular_strict_dimension} provides a
-    faithful unitary minimal semi-regular representation with
-    $0<\sum_i d_i<|G|$, so $|G|\nmid\sum_i d_i$ and (3) follows.
+    faithful unitary minimal semi-regular representation
+    $U_{\min}=\bigoplus_{i=1}^K D_i$ with $0<\sum_{i=1}^K d_i<|G|$, so
+    $|G|\nmid\sum_{i=1}^K d_i$ and (3) follows.
 \end{proof}
 
 \subsection{Depth-1 ambient unitary two-by-two RG for multiplicity-$r$ regular fixed points}
@@ -164,11 +197,12 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.multRegTwoByTwoBlockMatrix,
         TNLean.PEPS.multRegTwoByTwoEmbeddedSurplusMatrix}
     \leanok
+    \uses{def:peps_mult_reg_rep,def:peps_g_injective}
     Let $G$ be a finite group, $r\ge1$, and $P$ a finite physical alphabet.
     On the bond alphabet $G\times\{0,\dots,r-1\}$, $G$ acts by left
     multiplication on the first factor and diagonally on pairs and on
-    $\iota$-indexed leg configurations, yielding the linear site map
-    $A:\C^{\iota\to G\times\{0,\dots,r-1\}}\to\C^P$.
+    $J$-indexed leg configurations for any finite index set $J$, yielding the
+    linear site map $A:\C^{J\to G\times\{0,\dots,r-1\}}\to\C^P$.
     Whenever a four-leg site tensor $A$ is $L_G^{\oplus r}$-isometric, its
     invariant subspace has dimension $|G|^3 r^4\le|P|$, which forces
     \begin{align}
@@ -177,12 +211,22 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     \end{align}
     so there exists an injection
     $\iota:(G\times\{0,\dots,r-1\})^4\hookrightarrow P^3$ embedding the
-    four-bond interior surplus register into the three discarded physical
+    four-leg paired outer-bond relative surplus register
+    $((a_{i,1}^{-1}a_{i,2},k_{i,2}))_{i=0}^3$ into the three discarded physical
     sites of a $2\times2$ block. The $2\times2$ block matrix
-    $T_B^{(r)}\in\operatorname{Mat}_{P^4,(G\times\{0,\dots,r-1\})^8}(\C)$
-    contracts the four internal bonds of a $2\times2$ square, while
-    $T_C^{(r),\mathrm{emb}}$ pairs the four coarse outer leg copies with the
-    embedded interior surplus indices via $\iota$.
+    $T_B^{(r)}\in\operatorname{Mat}_{P^4,((G\times\{0,\dots,r-1\})^2)^4}(\C)$
+    contracts the four internal bonds of a $2\times2$ square, while for
+    $\sigma=(\sigma_0,\sigma_1,\sigma_2,\sigma_3)\in P^4$ and paired
+    outer-leg configuration $\alpha=(\alpha_i)_{i=0}^3$ with
+    $\alpha_i=((a_{i,1},k_{i,1}),(a_{i,2},k_{i,2}))$, the embedded surplus
+    matrix $T_C^{(r),\mathrm{emb}}$ is defined by
+    \begin{align}
+        (T_C^{(r),\mathrm{emb}})_{\sigma,\alpha}
+        = A\bigl((a_{i,1},k_{i,1})_{i=0}^3\bigr)_{\sigma_0}\,
+        \delta_{(\sigma_1,\sigma_2,\sigma_3),\,
+            \iota((a_{i,1}^{-1}a_{i,2},k_{i,2})_{i=0}^3)}.
+        \label{eq:peps_mult_reg_embedded_surplus_matrix}
+    \end{align}
 \end{definition}
 \begin{proof}\leanok
     Injectivity of an $L_G^{\oplus r}$-isometric four-leg site map on the
@@ -203,21 +247,31 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     Definition~\ref{def:peps_mult_reg_four_leg}, there exists a local
     ambient unitary $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ such that
     \begin{align}
-        U_{\mathrm{loc}}\,T_B^{(r)} = \sqrt{|G| r c^3}\,T_C^{(r),\mathrm{emb}}.
+        U_{\mathrm{loc}}\,T_B^{(r)}
+         & = \sqrt{|G| r^4 c^3}\,T_C^{(r),\mathrm{emb}},
+         &
+        U_{\mathrm{loc}}^\dagger\bigl(\sqrt{|G| r^4 c^3}\,T_C^{(r),\mathrm{emb}}\bigr)
+         & = T_B^{(r)}.
         \label{eq:peps_mult_reg_local_unitary}
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_mult_reg_four_leg}
-    Computing the Gram matrices $(T_B^{(r)})^\dagger T_B^{(r)}$ and
-    $(T_C^{(r),\mathrm{emb}})^\dagger T_C^{(r),\mathrm{emb}}$ on the
-    eight-leg virtual space using $G$-isometry of each corner site and
-    orthogonality of distinct surplus embeddings under $\iota$ shows that
+    By local $G$-isometry with constant $c>0$, each corner site has Gram
+    entries $(c/|G|)\sum_{g\in G}\delta_{\eta,g\cdot\theta}$. Summing the
+    $|G|r$ labels on each of the four contracted internal bonds multiplies
+    $(c/|G|)^4$ by $(|G|r)^4$, giving
+    $((T_B^{(r)})^\dagger T_B^{(r)})_{\alpha,\beta}
+        =c^4 r^4\sum_{g\in G}\delta_{\alpha,g\cdot\beta}$.
+    By contrast, summing (\ref{eq:peps_mult_reg_embedded_surplus_matrix}) over
+    $P^4\simeq P\times P^3$ using injectivity of $\iota$ yields
+    $((T_C^{(r),\mathrm{emb}})^\dagger T_C^{(r),\mathrm{emb}})_{\alpha,\beta}
+        =(c/|G|)\sum_{g\in G}\delta_{\alpha,g\cdot\beta}$.
+    The Gram ratio is $(c^4 r^4)/(c/|G|)=|G| r^4 c^3$, so
     $(T_B^{(r)})^\dagger T_B^{(r)}
-        =(|G|rc^3)(T_C^{(r),\mathrm{emb}})^\dagger T_C^{(r),\mathrm{emb}}$
-    (the extra factor $r$ comes from summing the $r$ multiplicity labels on
-    the four contracted internal bonds). Polar isometric extension on
-    $\C^{P^4}$ then produces $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ satisfying
+        =(|G| r^4 c^3)(T_C^{(r),\mathrm{emb}})^\dagger T_C^{(r),\mathrm{emb}}$.
+    Polar-Gram unitary equivalence on $\C^{P^4}$ then produces
+    $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ satisfying both identities of
     (\ref{eq:peps_mult_reg_local_unitary}).
 \end{proof}
 
@@ -230,24 +284,36 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.multRegOpenNetEmbeddedAncilla_inner,
         TNLean.PEPS.multRegOpenNet_renorm}
     \leanok
-    \uses{def:peps_mult_reg_four_leg,lem:peps_mult_reg_local_unitary}
+    \uses{def:peps_open_four_valent_network,def:peps_mult_reg_four_leg,lem:peps_mult_reg_local_unitary}
     On any finite four-valent graph $(V,E,B)$ with interior edges $E$
     carrying seam twists $t_e\in G$ and open boundary half-edges $B$, the
     $L_G^{\oplus r}$ open-network state $\ket{\Psi^{(r)}(t,\beta)}$ contracts
     every site tensor $A$ across $E$ with boundary inputs
-    $\beta:B\to G\times\{0,\dots,r-1\}$. Under $2\times2$ refinement
-    $(V,E,B)\mapsto(V\times\mathrm{Fin}\,4,E_f,B_f)$, the embedded ancilla
-    state $\ket{\Omega^{(r)}(\delta)}$ places an $(r|G|)$-dimensional Bell
-    pair on every coarse interior edge $e\in E$ and the surplus label
+    $\beta:B\to G\times\{0,\dots,r-1\}$. Under a $2\times2$ refinement
+    $(V,E,B)\mapsto(V_f,E_f,B_f)$ equipped with a vertex tiling bijection
+    $V\times\{0,1,2,3\}\simeq V_f$ and a fine-bond packing bijection
+    $(E\times\{0,1\})\sqcup(V\times\{0,1,2,3\})\simeq E_f$, let
+    $\beta:B\to(G\times\{0,\dots,r-1\})^2$ be a paired coarse boundary
+    assignment with first-component boundary $\beta_1(b)=(\beta(b))_1$ and
+    relative surplus $\delta_b=(a_{b,1}^{-1}a_{b,2},k_{b,2})$ for
+    $\beta(b)=((a_{b,1},k_{b,1}),(a_{b,2},k_{b,2}))$, and let
+    $\beta_f:B_f\to G\times\{0,\dots,r-1\}$ be a fine boundary assignment
+    satisfying the leg-matching condition that every paired coarse bond
+    configuration $\eta:E\to(G\times\{0,\dots,r-1\})^2$ and internal block-bond
+    configuration $x_{\mathrm{int}}:V\times\{0,1,2,3\}\to G\times\{0,\dots,r-1\}$
+    produces the corresponding $2\times2$ corner leg configurations at every
+    tiled fine vertex. The embedded ancilla state
+    $\ket{\Omega^{(r)}(\delta)}$ places an $(r|G|)$-dimensional Bell pair on
+    every coarse interior edge $e\in E$ and the surplus label
     $\delta_b\in G\times\{0,\dots,r-1\}$ on every coarse boundary edge
     $b\in B$, forming an orthonormal family
     $\braket{\Omega^{(r)}(\delta_1)}{\Omega^{(r)}(\delta_2)}
         =\delta_{\delta_1,\delta_2}$. With positive scale
-    $R^{(r)}_{V,E}(c)=(\sqrt{|G|rc^3})^{|V|}(\sqrt{|G|r})^{|E|}$, whenever
+    $R^{(r)}_{V,E}(c)=(\sqrt{|G|r^4c^3})^{|V|}(\sqrt{|G|r})^{|E|}$, whenever
     $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ satisfies
     (\ref{eq:peps_mult_reg_local_unitary}), the depth-1 global ambient
-    unitary $U_{\mathrm{ren}}=\bigotimes_{v\in V}U_{\mathrm{loc}}$ maps
-    every fine open-network state to
+    unitary $U_{\mathrm{ren}}=\bigotimes_{v\in V}U_{\mathrm{loc}}$ maps the
+    fine open-network state $\ket{\Psi_f^{(r)}(t_f,\beta_f)}$ to
     $R^{(r)}_{V,E}(c)\,\ket{\Psi_c^{(r)}(t,\beta_1)}
         \otimes\ket{\Omega^{(r)}(\delta)}$.
 \end{definition}
@@ -256,33 +322,46 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     Positivity of $R^{(r)}_{V,E}(c)$ follows from $|G|,r\ge1$ and $c>0$.
     Orthonormality of $\ket{\Omega^{(r)}(\delta)}$ follows from unit norm of
     the $(r|G|)$-dimensional Bell state on each edge in $E$ and injectivity
-    of $\iota$ on each vertex block. Applying
+    of $\iota$ on each vertex block. By the leg-matching condition, applying
     (\ref{eq:peps_mult_reg_local_unitary}) independently at every coarse
     vertex $v\in V$ decouples the paired interior bonds into $(r|G|)$-Bell
     pairs and transfers the paired boundary labels to $(\beta_1,\delta)$.
 \end{proof}
 
-\begin{lemma}[Torus-leg bridge and boundary splitting for $L_G^{\oplus r}$]%
-    \label{lem:peps_mult_reg_torus_bridge}
+\begin{lemma}[Torus-leg coordinates and boundary splitting for $L_G^{\oplus r}$]%
+    \label{lem:peps_mult_reg_torus_coords}
     \lean{TNLean.PEPS.isGIsometric_torusLegRep_of_multRegFourLeg,
         TNLean.PEPS.multRegTorusLegEquiv,
         TNLean.PEPS.multRegSplitBoundary,
         TNLean.PEPS.multRegBoundarySurplus}
     \leanok
-    \uses{def:peps_mult_reg_four_leg,def:peps_mult_reg_open_net}
+    \uses{def:peps_mult_reg_four_leg}
     Every four-leg $L_G^{\oplus r}$-isometric site tensor $A$ is also
     $L_G^{\oplus r}$-isometric for the four-leg torus representation
-    $(L_G^{\oplus r})^{\otimes 4}$. The $2\times2$ torus leg bijection
-    matches fine and coarse torus legs while splitting each paired boundary
-    configuration $((g_1,a_1),(g_2,a_2))$ into the coarse boundary label
-    $(g_1,a_1)$ and the $G$-invariant relative surplus $(g_1^{-1}g_2,a_2)$.
+    $(L_G^{\oplus r})^{\otimes 4}$ under the identification of ordered
+    four-tuples $(t,r',b,l)$ with indexed legs $\{0,1,2,3\}$. For any positive
+    periods $w,h\ge1$, the four-valent incidence bijection
+    $((\mathbb Z_w\times\mathbb Z_h\times\{0,1\})\times\{0,1\})\sqcup\emptyset
+        \simeq(\mathbb Z_w\times\mathbb Z_h)\times\{0,1,2,3\}$
+    identifies the two endpoints of each horizontal and vertical bond of a
+    single $w\times h$ torus with the four incident site legs at each vertex.
+    Given any boundary-pairing bijection $e_B:B\times\{0,1\}\simeq B_f$, every
+    paired coarse boundary assignment $\beta:B\to(G\times\{0,\dots,r-1\})^2$
+    unpacks along $e_B$ to a fine boundary assignment
+    $B_f\to G\times\{0,\dots,r-1\}$ sending $e_B(b,0)\mapsto(\beta(b))_1$ and
+    $e_B(b,1)\mapsto(\beta(b))_2$, with $G$-invariant relative surplus
+    $\delta_b=(g_1^{-1}g_2,a_2)$ for $\beta(b)=((g_1,a_1),(g_2,a_2))$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_mult_reg_four_leg}
-    Reordering the four leg indices by $(t,r,b,l)\mapsto(t,r,b,l)$ is an
-    equivariant coordinate bijection preserving $G$-isometry; the relative
-    surplus $(g_1^{-1}g_2,a_2)$ is manifestly invariant under simultaneous
-    left multiplication $(g_1,g_2)\mapsto(kg_1,kg_2)$.
+    Identifying each ordered four-tuple $(t,r',b,l)$ with the leg function
+    $0\mapsto t$, $1\mapsto r'$, $2\mapsto b$, $3\mapsto l$ is a
+    $G$-equivariant coordinate bijection preserving $G$-isometry. The torus
+    incidence map pairs each horizontal bond $((x,y),0)$ with legs $(x,y;1)$
+    and $(x+1,y;3)$ and each vertical bond $((x,y),1)$ with legs $(x,y+1;2)$
+    and $(x,y;0)$, yielding a bijection. Finally, $(g_1^{-1}g_2,a_2)$ is
+    manifestly invariant under simultaneous left multiplication
+    $(g_1,g_2)\mapsto(kg_1,kg_2)$.
 \end{proof}
 
 \begin{theorem}[Depth-1 ambient unitary two-by-two RG for all multiplicity-$r$ regular geometries]%
@@ -292,65 +371,83 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_openRect,
         TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_cylinder}
     \leanok
-    \uses{lem:peps_mult_reg_local_unitary,def:peps_mult_reg_open_net,lem:peps_mult_reg_torus_bridge,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
+    \uses{def:peps_mult_reg_rep,lem:peps_mult_reg_local_unitary,def:peps_mult_reg_open_net,lem:peps_mult_reg_torus_coords,def:peps_open_rect_ambient_unitary,def:peps_cyl_ambient_unitary,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
     Let $G$ be a finite group, $r\ge1$, $A$ a four-leg $L_G^{\oplus r}$-isometric
-    tensor on a finite physical space $P$, and $w,h\ge1$. There exists a
-    closure- and boundary-independent local ambient unitary
-    $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ and surplus embedding
-    $\iota:(G\times\{0,\dots,r-1\})^4\hookrightarrow P^3$ such that the
-    depth-1 global ambient unitary $U_{\mathrm{ren}}=\bigotimes_v U_{\mathrm{loc}}$
-    satisfies:
+    tensor on a finite physical space $P$, and $w,h\ge1$. There exist $c>0$, a
+    surplus embedding $\iota:(G\times\{0,\dots,r-1\})^4\hookrightarrow P^3$,
+    and a closure- and boundary-independent local ambient unitary
+    $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ such that the depth-1 global ambient
+    unitary $U_{\mathrm{ren}}=\bigotimes_v U_{\mathrm{loc}}$ satisfies:
     \begin{enumerate}
         \item \emph{Twisted tori ($w,h\ge1$):} with unit Bell ancilla
-              $\ket{\Omega}$ ($\|\Omega\|=1$) and positive scale
-              $R_{w,h}^{(r)}(c)=(\sqrt{|G|rc^3})^{wh}(\sqrt{|G|r})^{2wh}$,
-              every fine twisted closure $\ket{\Psi_f(g,h')}$ and coherent
-              superposition maps bidirectionally (both unnormalized and
-              normalized) onto $R_{w,h}^{(r)}(c)\ket{\Psi_c(g,h')}\otimes\ket{\Omega}$.
-        \item \emph{Parent ground spaces ($w,h\ge2$):} for any complete
-              positive four-spin labelled plaquette parent Hamiltonians
-              $H_f,H_c$ on $(2w)\times(2h)$ and $w\times h$ tori,
-              $U_{\mathrm{ren}}(\ker H_f)=(\ker H_c)\otimes\C\ket{\Omega}$,
-              the ground-space orthogonal projectors satisfy
+              $\ket{\Omega}$ ($\|\Omega\|=1$) and positive closed-form scale
+              $R_{w,h}^{(r)}(c)
+                  =(\sqrt{|G|r^4c^3})^{wh}(\sqrt{|G|r})^{2wh}
+                  =(\sqrt{r^2|G|c})^{3wh}$,
+              every fine and coarse twisted closure is nonvanishing
+              ($\ket{\Psi_f(g,h')}\neq0$, $\ket{\Psi_c(g,h')}\neq0$) and
+              satisfies bidirectional unnormalized transport
+              $U_{\mathrm{ren}}\ket{\Psi_f(g,h')}
+                  =R_{w,h}^{(r)}(c)\ket{\Psi_c(g,h')}\otimes\ket{\Omega}$,
+              $U_{\mathrm{ren}}^\dagger(\ket{\Psi_c(g,h')}\otimes\ket{\Omega})
+                  =(R_{w,h}^{(r)}(c))^{-1}\ket{\Psi_f(g,h')}$ and forward
+              normalized transport
+              $U_{\mathrm{ren}}\ket{\widehat\Psi_f(g,h')}
+                  =\ket{\widehat\Psi_c(g,h')}\otimes\ket{\Omega}$; likewise,
+              for arbitrary coherent superpositions
+              $x=\sum_{g,h'}z_{g,h'}\ket{\Psi_f(g,h')}$ and
+              $y=\sum_{g,h'}z_{g,h'}\ket{\Psi_c(g,h')}$,
+              $U_{\mathrm{ren}}x=R_{w,h}^{(r)}(c)\,y\otimes\ket{\Omega}$,
+              $U_{\mathrm{ren}}^\dagger(y\otimes\ket{\Omega})
+                  =(R_{w,h}^{(r)}(c))^{-1}x$, $x\neq0\iff y\neq0$, and
+              $U_{\mathrm{ren}}(\|x\|^{-1}x)=(\|y\|^{-1}y)\otimes\ket{\Omega}$.
+        \item \emph{Parent ground spaces ($w,h\ge2$):} specializing to
+              $P=\{0,\dots,d-1\}$ ($d\in\N$), for any complete positive
+              four-spin labelled plaquette parent Hamiltonians $H_f,H_c$ on
+              $(2w)\times(2h)$ and $w\times h$ tori with orthogonal
+              ground-space projectors $P_f,P_c$ onto $\ker H_f,\ker H_c$, we
+              have $U_{\mathrm{ren}}(\ker H_f)=(\ker H_c)\otimes\C\ket{\Omega}$,
               $U_{\mathrm{ren}}P_f U_{\mathrm{ren}}^\dagger
-                  =P_c\otimes\ketbra{\Omega}{\Omega}$, and
-              $\dim\ker H_f=\dim\ker H_c$ equals the number of commuting
-              pair-conjugacy classes of $G$.
+                  =P_c\otimes\ketbra{\Omega}{\Omega}$, an induced Hilbert-space
+              unitary isomorphism $\Phi:\ker H_f\xrightarrow{\sim}\ker H_c$
+              satisfying $U_{\mathrm{ren}}x=\Phi(x)\otimes\ket{\Omega}$ for all
+              $x\in\ker H_f$, and $\dim\ker H_f=\dim\ker H_c$ equals the number
+              of commuting pair-conjugacy classes of $G$.
         \item \emph{Open rectangles ($w,h\ge1$):} with orthonormal ancilla
               family $\{\ket{\Omega^{\mathrm{rect}}(\delta)}\}$ of cardinality
               $(r|G|)^{2(w+h)}$ and scale
-              $(\sqrt{|G|rc^3})^{wh}(\sqrt{|G|r})^{2wh-w-h}$, every fine
+              $(\sqrt{|G|r^4c^3})^{wh}(\sqrt{|G|r})^{2wh-w-h}$, every fine
               boundary state maps onto the corresponding coarse boundary state
-              tensored with $\ket{\Omega^{\mathrm{rect}}(\delta)}$, and
-              likewise for coherent superpositions.
+              tensored with $\ket{\Omega^{\mathrm{rect}}(\delta)}$.
         \item \emph{Twisted cylinders ($w,h\ge1$):} with twist-independent
               orthonormal ancilla family
               $\{\ket{\Omega^{\mathrm{cyl}}(\delta)}\}$ of cardinality
               $(r|G|)^{2w}$ and scale
-              $(\sqrt{|G|rc^3})^{wh}(\sqrt{|G|r})^{2wh-w}$, every horizontal
+              $(\sqrt{|G|r^4c^3})^{wh}(\sqrt{|G|r})^{2wh-w}$, every horizontal
               twist $g\in G$ and fine boundary configuration maps onto the
               coarse twisted cylinder state tensored with
-              $\ket{\Omega^{\mathrm{cyl}}(\delta)}$, and likewise for coherent
-              superpositions.
+              $\ket{\Omega^{\mathrm{cyl}}(\delta)}$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:peps_mult_reg_local_unitary,def:peps_mult_reg_open_net,lem:peps_mult_reg_torus_bridge,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
+    \uses{def:peps_mult_reg_rep,lem:peps_mult_reg_local_unitary,def:peps_mult_reg_open_net,lem:peps_mult_reg_torus_coords,def:peps_open_rect_ambient_unitary,def:peps_cyl_ambient_unitary,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
     Lemma~\ref{lem:peps_mult_reg_local_unitary} produces $U_{\mathrm{loc}}$
     and $\iota$ independent of geometry and boundary twists. Instantiating
     Definition~\ref{def:peps_mult_reg_open_net} on the $w\times h$ torus
     ($2wh$ interior edges, no boundary), the open $w\times h$ rectangle
     ($2wh-w-h$ interior edges, $2w+2h$ boundary edges), and the $w\times h$
     cylinder ($2wh-w$ interior edges, $2w$ boundary edges) via
-    Lemma~\ref{lem:peps_mult_reg_torus_bridge} yields (1), (3), and (4)
-    together with linear extension to coherent superpositions. For (2),
-    since $L_G^{\oplus r}$ is semi-regular ($r\ge1$) and $A$ is
-    $G$-injective by Lemma~\ref{lem:peps_mult_reg_torus_bridge},
+    Lemma~\ref{lem:peps_mult_reg_torus_coords} yields the state-level
+    renormalization identities of (1), (3), and (4), with linear extension to
+    coherent superpositions and normalization in (1). For (2), since
+    $L_G^{\oplus r}$ is semi-regular ($r\ge1$) and $A$ is $G$-injective by
+    Lemma~\ref{lem:peps_mult_reg_torus_coords},
     Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} identifies
     $\ker H_f$ and $\ker H_c$ with the commuting-closure spans of dimension
     equal to the number of commuting pair-conjugacy classes of $G$; applying
     (1) and Lemma~\ref{lem:peps_product_right_projector} then gives exact
-    unitary conjugation of $\ker H_f$ and its orthogonal projector.
+    unitary conjugation of $\ker H_f$ and its orthogonal projector together
+    with the induced unitary isomorphism $\Phi$.
 \end{proof}
 
 \subsection{Constant-depth local two-by-two RG for arbitrary unitary semi-regular PEPS}
@@ -364,13 +461,14 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.torusBondLiftMatrix,
         TNLean.PEPS.torusBondLiftMatrix_closure_transport}
     \leanok
-    \uses{thm:peps_semiregular_matrix_blocks,thm:peps_semiregular_block_fourier,thm:peps_semiregular_graph_bond_transport,lem:peps_physical_coherent_transport}
+    \uses{def:peps_theta_weighted_averaging_site,def:peps_torus_g_closure,thm:peps_semiregular_matrix_blocks,thm:peps_semiregular_block_fourier,thm:peps_semiregular_graph_bond_transport,lem:peps_physical_coherent_transport}
     Let $G$ be a finite group, $U:G\to\mathrm{U}(X)$ a finite-dimensional
     unitary semi-regular representation, and $w,h\ge1$. Regrouping the
     physical half-legs of the $w\times h$ torus by oriented bonds
-    $e\in\mathbb Z_w\times\mathbb Z_h\times\{0,1\}$ expands every twisted
-    closure $(g,h')\in G^2$ of the fourth-root-weighted averaging site
-    $A_U^{(\Theta)}$ as
+    $e\in\mathbb Z_w\times\mathbb Z_h\times\{0,1\}$ into bond configurations
+    $\beta:(\mathbb Z_w\times\mathbb Z_h\times\{0,1\})\to X\times X$ expands
+    every twisted closure $(g,h')\in G^2$ of the fourth-root-weighted
+    averaging site $A_U^{(\Theta)}$ as
     \begin{align}
         \Psi_{w,h}^U(g,h')(\beta)
         = |G|^{-wh}\sum_{q:\mathbb Z_w\times\mathbb Z_h\to G}
@@ -379,11 +477,12 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     \end{align}
     and similarly for the regular averaging site with $L_G(\gamma_e(q;g,h'))$,
     where $\gamma_e(q;g,h')$ is the vertex-gauged, seam-twisted group element
-    carried by bond $e$. By \cite[\S 7]{Schuch2010PEPS}, there exist
+    carried by bond $e$. By \cite[Section~7]{Schuch2010PEPS}, there exist
     graph- and period-independent isometries $J_m,J_d$ such that the
     single-bond partial isometry $B=J_d J_m^\dagger$ maps
     $\Theta^2 U(k)\leftrightarrow L_G(k)$ bidirectionally for every $k\in G$.
-    The bondwise lift $L_{w,h}=\bigotimes_e B$ is a contraction
+    The bondwise lift $L_{w,h}$, obtained by conjugating $\bigotimes_e B$ by
+    the site-to-bond regrouping bijection, is a contraction
     ($\|L_{w,h}\|\le1$, $\|L_{w,h}^\dagger\|\le1$) transporting every
     twisted closure $\Psi_{w,h}^U(g,h')\leftrightarrow\Psi_{w,h}^{\mathrm{reg}}(g,h')$
     and acting isometrically on the entire closure span for all $w,h\ge1$.
@@ -400,9 +499,10 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     Theorem~\ref{thm:peps_semiregular_graph_bond_transport} gives isometries
     $J_m,J_d$ with $B=J_d J_m^\dagger$ satisfying $B^\dagger B=J_m J_m^\dagger$,
     $B B^\dagger=J_d J_d^\dagger$, and $B(\Theta^2 U(k))=L_G(k)$. Since
-    $L_{w,h}^\dagger L_{w,h}=\bigotimes_e(J_m J_m^\dagger)$ is an orthogonal
-    projector, $\|L_{w,h}v\|\le\|v\|$ and likewise for $L_{w,h}^\dagger$.
-    Applying Lemma~\ref{lem:peps_physical_coherent_transport} to
+    $L_{w,h}^\dagger L_{w,h}$ is unitarily equivalent to
+    $\bigotimes_e(J_m J_m^\dagger)$, an orthogonal projector,
+    $\|L_{w,h}v\|\le\|v\|$ and likewise for $L_{w,h}^\dagger$. Applying
+    Lemma~\ref{lem:peps_physical_coherent_transport} to
     (\ref{eq:peps_semireg_twisted_bond_expansion}) yields bidirectional
     closure transport and inner-product preservation on the closure span.
 \end{proof}
@@ -414,11 +514,12 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.isGIsometric_regularAveragingFourLegSite,
         TNLean.PEPS.isGInjective_thetaWeightedAveragingSite,
         TNLean.PEPS.semiRegularTwoByTwoRenormMatrix,
+        TNLean.PEPS.norm_reindex_mulVec,
         TNLean.PEPS.twoSided_projector_conj_of_mutual_isometry}
     \leanok
-    \uses{def:peps_semireg_bond_lift,thm:peps_averaging_site_isometry,thm:peps_torus_weighted_site_g_injective,def:peps_two_by_two_ambient_torus_unitary}
-    Let $G$ be a finite group and $U:G\to\mathrm{U}(X)$ a finite-dimensional
-    unitary representation.
+    \uses{def:peps_semireg_bond_lift,def:peps_two_by_two_ambient_torus_unitary}
+    Let $G$ be a finite group, $U:G\to\mathrm{U}(X)$ a finite-dimensional
+    unitary representation, and $w,h\ge1$.
     \begin{enumerate}
         \item Reindexing $G^4\simeq\{0,\dots,|G|^4-1\}$ makes the regular
               averaging site four-leg regular $G$-isometric, while the
@@ -427,12 +528,16 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         \item Given the single-bond partial isometry $B$ of
               Definition~\ref{def:peps_semireg_bond_lift} and a local regular
               unitary $U_{\mathrm{loc}}\in\mathrm{U}((\C^{|G|^4})^{\otimes 4})$,
-              the three-layer constant-depth local renormalization matrix is
+              the three-layer constant-depth local renormalization matrix on
+              the $w\times h$ torus is
               \begin{align}
                   M_{w,h} = (L_{w,h}^\dagger\otimes I_{\mathrm{anc}})\,
                   M_{\mathrm{reg}}(U_{\mathrm{loc}})\,L_{2w,2h}.
                   \label{eq:peps_semireg_three_layer_def}
               \end{align}
+              In addition, reindexing the rows and columns of any contractive
+              matrix by coordinate bijections preserves the contractive
+              Euclidean bound.
         \item For any matrix $M$ between finite-dimensional Euclidean spaces
               and subspaces $K,L$ such that $MK\subseteq L$, $M^\dagger L\subseteq K$,
               $M^\dagger M|_K=\Id_K$, and $MM^\dagger|_L=\Id_L$, the orthogonal
@@ -445,8 +550,9 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     \uses{thm:peps_averaging_site_isometry,thm:peps_torus_weighted_site_g_injective}
     Part (1) follows from Lemma~\ref{thm:peps_averaging_site_isometry} under
     reindexing and from Lemma~\ref{thm:peps_torus_weighted_site_g_injective}
-    since $\Theta$ is invertible and commutes with $U(k)$. For (3),
-    splitting any $z$ into $P_L z+(z-P_L z)\in L\oplus L^\perp$ shows
+    since $\Theta$ is invertible and commutes with $U(k)$. In (2), coordinate
+    bijections induce Euclidean isometries, preserving contractive bounds. For
+    (3), splitting any $z$ into $P_L z+(z-P_L z)\in L\oplus L^\perp$ shows
     $M^\dagger(z-P_L z)\in K^\perp$ because $MK\subseteq L$, hence
     $M P_K M^\dagger z = M(M^\dagger P_L z + 0) = P_L z$; interchanging
     $(M,K,L)$ with $(M^\dagger,L,K)$ gives $M^\dagger P_L M = P_K$.
@@ -458,7 +564,7 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_parentGroundSpace,
         TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_plaquetteProjectorGroundSpace}
     \leanok
-    \uses{def:peps_semireg_bond_lift,lem:peps_semireg_three_layer_setup,thm:peps_two_by_two_ambient_unitary_closures,thm:peps_regular_averaging_torus_norm,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
+    \uses{def:peps_semireg_bond_lift,lem:peps_semireg_three_layer_setup,thm:peps_torus_labelled_parent_ground_space}
     Let $G$ be a finite group and $U:G\to\mathrm{U}(X)$ any finite-dimensional
     unitary semi-regular representation.
     \begin{enumerate}
@@ -486,9 +592,10 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
                   ($w,h\ge2$):} for any numbering $X^4\simeq\{0,\dots,|X|^4-1\}$
               and any complete positive four-spin labelled plaquette parent
               Hamiltonians $H_f,H_c$ of $A_U^{(\Theta)}$ (and in particular the
-              canonical orthogonal plaquette-projector Hamiltonians), the
-              reindexed three-layer contraction $M$ satisfies $\|M\|\le1$,
-              $\|M^\dagger\|\le1$,
+              canonical orthogonal plaquette-projector Hamiltonians), let
+              $P_f,P_c$ denote the orthogonal projectors onto $\ker H_f,\ker H_c$.
+              Then the reindexed three-layer contraction $M$ satisfies
+              $\|M\|\le1$, $\|M^\dagger\|\le1$,
               \begin{align}
                   M(\ker H_f)                                             & = (\ker H_c)\otimes\C\ket{\Omega},   &
                   M^\dagger\bigl((\ker H_c)\otimes\C\ket{\Omega}\bigr)    & = \ker H_f,                            \\
@@ -533,14 +640,17 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     \lean{TNLean.PEPS.exists_nonAbelian_minimalSemiRegular_rgDichotomy}
     \leanok
     \uses{thm:peps_virtual_rg_character_rigidity,thm:peps_semireg_two_by_two_rg}
-    For every non-abelian finite group $G$, the minimal unitary semi-regular
-    representation $U_{\min}=\bigoplus_i D_i$ has dimension
-    $0<\sum_i d_i<|G|$, is faithful and semi-regular, fails
-    $U_{\min}\otimes U_{\min}\cong U_{\min}\otimes\mathbb{1}_m$ for every
-    $m\in\N$, and yet its $\Theta$-weighted PEPS admits the exact three-layer
-    constant-depth local two-by-two renormalization
-    (\ref{eq:peps_semireg_rg_fwd})--(\ref{eq:peps_semireg_rg_inv}) with exact
-    scale $(\sqrt{|G|})^{3wh}$ for every $w,h\ge1$.
+    For every non-abelian finite group $G$, there exist unitary irreducible
+    representations $\{D_i\}_{i=1}^K$ of positive dimensions $d_i>0$ whose
+    multiplicity-one direct sum $U_{\min}=\bigoplus_{i=1}^K D_i$ has dimension
+    $0<\sum_{i=1}^K d_i<|G|$, is faithful and semi-regular, fails
+    $U_{\min}\otimes U_{\min}\cong U_{\min}\otimes\Id_m$ for every $m\in\N$,
+    and yet its $\Theta$-weighted PEPS admits, for every $w,h\ge1$, the exact
+    three-layer constant-depth local two-by-two renormalization contraction
+    $M_{w,h}$ ($\|M_{w,h}v\|\le\|v\|$) and unit Bell ancilla $\ket{\Omega}$
+    ($\|\Omega\|=1$) obeying (\ref{eq:peps_semireg_rg_fwd})--(\ref{eq:peps_semireg_rg_inv})
+    with exact scale $(\sqrt{|G|})^{3wh}$ and nonvanishing fine and coarse
+    closures for every $(g,h')\in G^2$.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:peps_virtual_rg_character_rigidity,thm:peps_semireg_two_by_two_rg}

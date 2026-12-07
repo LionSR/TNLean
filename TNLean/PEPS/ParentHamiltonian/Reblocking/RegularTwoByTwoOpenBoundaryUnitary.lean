@@ -626,7 +626,9 @@ def openRectFineBoundaryEquiv (w h : ℕ) :
     rcases b with x | y | x | y <;> fin_cases k <;> simp [Fin.ext_iff] <;> omega
   right_inv b := by rcases b with x | y | x | y <;> simp [Fin.ext_iff] <;> omega
 
-private def openRectFineBondEquiv (w h : ℕ) :
+/-- Decomposition of fine interior rectangle bonds into paired coarse interior bonds plus the four
+internal bonds of each `2 × 2` block. Source: SCP10, Observation 6.6. -/
+def openRectFineBondEquiv (w h : ℕ) :
     (OpenRectInteriorBond w h × Fin 2) ⊕ (OpenRectVertex w h × Fin 4) ≃
       OpenRectInteriorBond (w * 2) (h * 2) where
   toFun

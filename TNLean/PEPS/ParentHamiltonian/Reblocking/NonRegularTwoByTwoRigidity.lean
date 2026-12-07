@@ -41,7 +41,7 @@ lives in `SemiRegularTwoByTwoRenormalization`; see
 -/
 
 noncomputable section
-open scoped BigOperators Matrix Kronecker InnerProductSpace ComplexOrder DirectSum
+open scoped BigOperators Matrix Kronecker ComplexOrder DirectSum
 namespace TNLean.PEPS
 
 /-! ### Character-determined equivalence, matrix square roots, and trace rigidity -/

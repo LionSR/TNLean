@@ -269,7 +269,9 @@ def twoByTwoRenormMatrix {P : Type*} [Fintype P] [DecidableEq P]
     Matrix ((TV → P) × (TV → Fin 3 → P)) (FV → P) ℂ :=
   Matrix.toEuclideanLin.symm (UrenEq Uloc).toLinearMap
 
-private theorem toEuclideanLin_conjTranspose_of_isometryEquiv {α β : Type*} [Fintype α]
+/-- For a linear isometry equivalence `U` represented by matrix `M`, the conjugate transpose `Mᴴ`
+represents `U.symm`. Source: SCP10, Observation 6.6. -/
+theorem toEuclideanLin_conjTranspose_of_isometryEquiv {α β : Type*} [Fintype α]
     [Fintype β] [DecidableEq α] [DecidableEq β]
     (U : EuclideanSpace ℂ α ≃ₗᵢ[ℂ] EuclideanSpace ℂ β) (M : Matrix β α ℂ)
     (hM : Matrix.toEuclideanLin M = U.toLinearMap) :
@@ -716,6 +718,47 @@ private theorem unitary_conjugate_kernel_and_projector
         (LinearIsometryEquiv.ofEq _ _ hJ.symm
           (LinearIsometryEquiv.ofEq _ _ hmap (e1 x))))).symm⟩
 
+/-- The Euclidean-space kernel of `H` is the pushforward of `(Matrix.mulVecLin H).ker` along
+`WithLp.linearEquiv 2 ℂ`. Source: SCP10, Theorem 5.9. -/
+theorem ker_toEuclideanLin_eq_ker_mulVecLin {α : Type*} [Fintype α] [DecidableEq α]
+    (H : Matrix α α ℂ) :
+    (Matrix.toEuclideanLin H).ker = Submodule.map
+      (WithLp.linearEquiv 2 ℂ (α → ℂ)).symm.toLinearMap (Matrix.mulVecLin H).ker := by
+  ext ψ
+  exact ⟨fun h0 ↦ ⟨ψ.ofLp, congrArg WithLp.ofLp h0, WithLp.toLp_ofLp 2 ψ⟩,
+    fun ⟨_, hx, hψ⟩ ↦ hψ ▸ congrArg (WithLp.toLp 2) hx⟩
+
+/-- For any semi-regular virtual representation `U`, `G`-injective tensor `a`, and complete positive
+four-spin labelled plaquette parent Hamiltonian `H` on a `w × h` torus (`w, h ≥ 2`), the Euclidean
+kernel of `H` equals the commuting-closure span and has dimension
+`Nat.card (CommutingPairConjugacyClass G)`. Source: SCP10, Theorems 5.7 and 5.9. -/
+theorem ker_torusLabelledPlaquetteHamiltonian_of_isSemiRegular
+    {G X : Type*} [Group G] [Finite G] [Fintype X] [DecidableEq X]
+    {d w h : ℕ} [NeZero w] [NeZero h] [Fact (1 < w)] [Fact (1 < h)]
+    {U : G →* Matrix X X ℂ}
+    (hSemi : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U))
+    {a : X → X → X → X → Fin d → ℂ}
+    (haInj : IsGInjective (torusLegRep U) (siteMap a))
+    (P : (q : TorusVertex w h) →
+      Matrix (RegionPhysicalConfig (d := d) (torusLabelledPlaquetteRegion q))
+        (RegionPhysicalConfig (d := d) (torusLabelledPlaquetteRegion q)) ℂ)
+    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) :
+    let H := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex w h ↦ Fin d)
+      torusLabelledPlaquetteRegion P).hamiltonian
+    (Matrix.toEuclideanLin H).ker = Submodule.span ℂ (Set.range
+        fun p : {p : G × G // Commute p.1 p.2} ↦
+          WithLp.toLp 2 (torusGClosure (width := w) (height := h) U a p.1.1 p.1.2)) ∧
+    Module.finrank ℂ (Matrix.toEuclideanLin H).ker =
+      Nat.card (CommutingPairConjugacyClass G) := by
+  classical
+  let := Fintype.ofFinite G
+  intro H
+  rw [ker_toEuclideanLin_eq_ker_mulVecLin]
+  exact ⟨by rw [haInj.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular
+        hSemi P hP, Submodule.map_span, ← Set.range_comp]; rfl,
+    by rw [LinearEquiv.finrank_map_eq]
+       exact haInj.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular hSemi P hP⟩
+
 private theorem ker_plaquetteHam_eq_span {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
     {w h : ℕ} [NeZero w] [NeZero h] [Fact (1 < w)] [Fact (1 < h)] {a : (Fin 4 → G) → Fin d → ℂ}
     (ha : IsGIsometric (regularLegRepresentation (Fin 4)) (regularSiteMap a))
@@ -738,12 +781,7 @@ private theorem ker_plaquetteHam_eq_span {G : Type*} [Group G] [Fintype G] [Deci
   dsimp only; let H := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex w h ↦ Fin d)
     torusLabelledPlaquetteRegion P).hamiltonian
   have haInj := ha.torusLegRep_of_regularFourLeg.toIsGInjective
-  have hker : (Matrix.toEuclideanLin H).ker = Submodule.map
-      (WithLp.linearEquiv 2 ℂ ((TorusVertex w h → Fin d) → ℂ)).symm.toLinearMap
-      (Matrix.mulVecLin H).ker := by
-    ext ψ; simp only [LinearMap.mem_ker, Submodule.mem_map, LinearEquiv.coe_toLinearMap]
-    exact ⟨fun h0 ↦ ⟨ψ.ofLp, congrArg WithLp.ofLp h0, WithLp.toLp_ofLp 2 ψ⟩,
-      fun ⟨_, hx, hψ⟩ ↦ hψ ▸ congrArg (WithLp.toLp 2) hx⟩
+  have hker := ker_toEuclideanLin_eq_ker_mulVecLin H
   refine ⟨ManyBody.Interaction.posSemidef_hamiltonian fun q ↦ by
       change (ManyBody.place (X := fun _ : TorusVertex w h ↦ Fin d)
         (torusLabelledPlaquetteRegion q) (P q)).PosSemidef

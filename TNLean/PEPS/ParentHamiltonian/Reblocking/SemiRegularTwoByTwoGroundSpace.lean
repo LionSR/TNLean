@@ -27,19 +27,21 @@ this module establishes:
    (`exists_nonAbelian_minimalSemiRegular_rgDichotomy`):** every non-abelian finite group `G`
    admits a faithful unitary minimal semi-regular representation `V` of dimension `< |G|` that
    simultaneously fails `V ⊗ V ≅ V ⊗ 𝟙_m` for all `m` yet admits exact 3-layer constant-depth
-   local `2 × 2` RG on all closures & coherent superpositions (`w, h ≥ 1`) and exact parent
-   ground-space & two-sided orthogonal-projector conjugation (`w, h ≥ 2`).
+   local `2 × 2` RG for all `w, h ≥ 1` with `‖M v‖ ≤ ‖v‖`, `‖Ω‖ = 1`, nonvanishing closures, and
+   forward/inverse unnormalized transport on every individual closure `(g, h')` (while coherent
+   superpositions and `w, h ≥ 2` parent ground-space/projector conjugation are established by the
+   general semi-regular theorems above).
 
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Observations 6.5–6.6 (including
 the Observation 6.6 footnote, `paper_v3.tex`, lines 1904–1908), Theorems 5.7 and 5.9 (lines
-1515–1621), and §7 (lines 2938–3019). See
+1515–1621), and Section 7 (lines 2938–3019). See
 `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex`,
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`, and
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
 noncomputable section
-open scoped BigOperators Matrix Kronecker InnerProductSpace Matrix.Norms.L2Operator
+open scoped Matrix InnerProductSpace Matrix.Norms.L2Operator
 namespace TNLean.PEPS
 
 section TwoSidedProjectorConjugation
@@ -103,23 +105,6 @@ private theorem l2_opNorm_le_one_of_mulVec_bound {α β : Type*} [Fintype α] [F
   classical
   rw [Matrix.l2_opNorm_def]; refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ ?_
   rw [one_mul]; exact hA v
-
-private theorem norm_reindex_mulVec_gs {α β α' β' : Type*} [Fintype α] [Fintype β] [Fintype α']
-    [Fintype β'] (e₁ : α ≃ α') (e₂ : β ≃ β') (A : Matrix α β ℂ)
-    (hA : ∀ v : EuclideanSpace ℂ β, ‖WithLp.toLp 2 (A *ᵥ v.ofLp)‖ ≤ ‖v‖)
-    (x : EuclideanSpace ℂ β') :
-    ‖WithLp.toLp 2 (Matrix.reindex e₁ e₂ A *ᵥ x.ofLp)‖ ≤ ‖x‖ := by
-  let U₁ := LinearIsometryEquiv.piLpCongrLeft (p := 2) ℂ ℂ e₁
-  let U₂ := LinearIsometryEquiv.piLpCongrLeft (p := 2) ℂ ℂ e₂
-  have h1 : WithLp.toLp 2 (Matrix.reindex e₁ e₂ A *ᵥ x.ofLp) =
-      U₁ (WithLp.toLp 2 (A *ᵥ (U₂.symm x).ofLp)) := by
-    apply WithLp.ofLp_injective 2; funext a'
-    simp only [U₁, U₂, LinearIsometryEquiv.piLpCongrLeft_apply,
-      LinearIsometryEquiv.piLpCongrLeft_symm, Equiv.piCongrLeft'_apply, Matrix.mulVec, dotProduct,
-      Matrix.reindex_apply, Matrix.submatrix_apply]
-    simpa only [Equiv.symm_apply_apply, Equiv.symm_symm] using
-      (e₂.sum_comp fun b' : β' ↦ A (e₁.symm a') (e₂.symm b') * x.ofLp b').symm
-  rw [h1, U₁.norm_map]; exact (hA (U₂.symm x)).trans (U₂.symm.norm_map x).le
 
 private theorem reindex_prod_cl {α₁ α₂ α₁' α₂' γ : Type*} [Fintype α₁] [Fintype α₂]
     [Fintype α₁'] [Fintype α₂'] [Fintype γ]
@@ -227,29 +212,8 @@ theorem exists_semiRegularTwoByTwoRenormalization_parentGroundSpace
       fun x hx hzero ↦ h0.injOn_invariants x hx ?_⟩
     · exact congrFun (LinearMap.congr_fun (h0.invariant g) x) (eX.symm i)
     · funext s; simpa [aX, siteMap, Matrix.mulVec, dotProduct] using congrFun hzero (eX s)
-  have hker_eq {w' h' : ℕ} [NeZero w'] [NeZero h'] [Fact (1 < w')] [Fact (1 < h')]
-      (P' : (q : TorusVertex w' h') → Matrix (RegionPhysicalConfig (d := dX)
-        (torusLabelledPlaquetteRegion q)) _ ℂ)
-      (hP' : ∀ q, IsTorusLabelledPlaquetteParent aX q (P' q)) :
-      let H := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex w' h' ↦ Fin dX)
-        torusLabelledPlaquetteRegion P').hamiltonian
-      (Matrix.toEuclideanLin H).ker = Submodule.span ℂ (Set.range
-          fun p : {p : G × G // Commute p.1 p.2} ↦
-            WithLp.toLp 2 (torusGClosure (width := w') (height := h') U aX p.1.1 p.1.2)) ∧
-      Module.finrank ℂ (Matrix.toEuclideanLin H).ker =
-        Nat.card (CommutingPairConjugacyClass G) := by
-    intro H
-    have hlift : (Matrix.toEuclideanLin H).ker = Submodule.map
-        (WithLp.linearEquiv 2 ℂ ((TorusVertex w' h' → Fin dX) → ℂ)).symm.toLinearMap
-        (Matrix.mulVecLin H).ker := by
-      ext ψ; exact ⟨fun h0 ↦ ⟨ψ.ofLp, congrArg WithLp.ofLp h0, rfl⟩,
-        fun ⟨_, hx, hψ⟩ ↦ hψ ▸ congrArg (WithLp.toLp 2) hx⟩
-    exact ⟨by rw [hlift,
-          haXInj.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular
-            hSemi P' hP', Submodule.map_span, ← Set.range_comp]; rfl,
-      by rw [hlift, LinearEquiv.finrank_map_eq]
-         exact haXInj.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular hSemi P' hP'⟩
-  obtain ⟨hGf, hdimf⟩ := hker_eq Pf hPf; obtain ⟨hGc, hdimc⟩ := hker_eq Pc hPc
+  obtain ⟨hGf, hdimf⟩ := ker_torusLabelledPlaquetteHamiltonian_of_isSemiRegular hSemi haXInj Pf hPf
+  obtain ⟨hGc, hdimc⟩ := ker_torusLabelledPlaquetteHamiltonian_of_isSemiRegular hSemi haXInj Pc hPc
   have hcl_e (g h' : G) :
       Matrix.toEuclideanLin M (WithLp.toLp 2 (torusGClosure (width := w * 2) (height := h * 2)
         U aX g h')) = (R : ℂ) • physicalStateProduct (WithLp.toLp 2
@@ -318,10 +282,10 @@ theorem exists_semiRegularTwoByTwoRenormalization_parentGroundSpace
     ext z; exact ⟨fun ⟨⟨y, hy⟩, hz⟩ ↦ ⟨y, hy, hz⟩, fun ⟨y, hy, hz⟩ ↦ ⟨⟨y, hy⟩, hz⟩⟩
   let Φ : Gf ≃ₗᵢ[ℂ] Gc := (eGL.trans (LinearIsometryEquiv.ofEq _ _ hJ.symm)).trans J.equivRange.symm
   have hnormM : ‖M‖ ≤ 1 :=
-    l2_opNorm_le_one_of_mulVec_bound M (norm_reindex_mulVec_gs _ _ M0 hMn)
+    l2_opNorm_le_one_of_mulVec_bound M (norm_reindex_mulVec _ _ M0 hMn)
   have hnormMh : ‖Mᴴ‖ ≤ 1 :=
     l2_opNorm_le_one_of_mulVec_bound Mᴴ (by
-      simpa only [M, Matrix.conjTranspose_reindex] using norm_reindex_mulVec_gs _ _ M0ᴴ hMhn)
+      simpa only [M, Matrix.conjTranspose_reindex] using norm_reindex_mulVec _ _ M0ᴴ hMhn)
   refine ⟨B, ι, Uloc, hnormM, hnormMh, hω, hmapF, hmapB, hprojF, hprojB, hdimf.trans hdimc.symm,
     hdimf, Φ, fun x ↦ ?_, fun y ↦ ?_⟩
   · exact (congrArg Subtype.val (LinearIsometryEquiv.apply_symm_apply J.equivRange
@@ -378,11 +342,15 @@ and semi-regular, and satisfies BOTH:
 1. *(Virtual fixed-point no-go):* `ρ ⊗ ρ` is **not** isomorphic to `ρ ⊗ 𝟙_m` for any `m : ℕ`;
 2. *(All-period exact constant-depth local `2 × 2` RG):* for every coarse period pair `w, h ≥ 1`,
    the `Θ`-weighted PEPS admits the exact 3-layer constant-depth local `2 × 2` renormalization
-   `M = (L_cᴴ ⊗ I_anc) * M_reg * L_f` with `‖M v‖ ≤ ‖v‖`, unit Bell ancilla `Ω`, and exact scale
-   `(√|G|)^{3 w h}` on every closure `(g, h')` and arbitrary coherent superposition.
+   `M = (L_cᴴ ⊗ I_anc) * M_reg * L_f` with `‖M v‖ ≤ ‖v‖`, unit Bell ancilla `Ω` (`‖Ω‖ = 1`),
+   nonvanishing fine and coarse closures, and forward/inverse unnormalized transport with exact
+   scale `(√|G|)^{3 w h}` on every individual closure `(g, h')` (while coherent superpositions and
+   `w, h ≥ 2` parent ground-space/projector conjugation follow from
+   `exists_semiRegularTwoByTwoRenormalization_torus` and
+   `exists_semiRegularTwoByTwoRenormalization_parentGroundSpace` above).
 
 Source: SCP10, Observation 6.6 footnote (`paper_v3.tex`, lines 1904–1908) and
-§7 (lines 2938–3019). -/
+Section 7 (lines 2938–3019). -/
 theorem exists_nonAbelian_minimalSemiRegular_rgDichotomy (G : Type*) [Group G] [Fintype G]
     [DecidableEq G] (hnoncomm : ¬∀ a b : G, a * b = b * a) :
     ∃ (K : ℕ) (d : Fin K → ℕ) (D : ∀ i, G →* Matrix (Fin (d i)) (Fin (d i)) ℂ),

@@ -363,6 +363,79 @@ private theorem bondCoord_mult_incl_isIsometry {Y : Type*} [Fintype Y] {K : ℕ}
     fullMultiplicityBondMap_initialProjection, ← Matrix.mul_assoc,
     ← Matrix.mul_assoc (blockBondInclusion _)ᴴ, hE, Matrix.one_mul, hE]
 
+omit [Fintype V] [LinearOrder V] [DecidableRel Γ.Adj] in
+/-- Single-bond partial isometry `B = J_d * J_mᴴ` intertwining `Θ² U(g)` and `L_G(g)` for
+unitary semi-regular `U` (graph- and period-independent). SCP10, Section 7, lines 2938–3019. -/
+theorem exists_semiRegularSingleBondPartialIsometry (U : G →* Matrix X X ℂ)
+    (hU : ∀ g, U g ∈ Matrix.unitaryGroup X ℂ)
+    (hSemi : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U)) :
+    ∃ (K : ℕ) (d m : Fin K → ℕ) (J_m : Matrix (X × X) (Σ i, Fin (d i) × Fin (d i)) ℂ)
+      (J_d : Matrix (G × G) (Σ i, Fin (d i) × Fin (d i)) ℂ)
+      (x : G → (Σ i, Fin (d i) × Fin (d i)) → ℂ),
+      (∀ i, 0 < d i) ∧ (∀ i, 0 < m i) ∧ J_m.IsIsometry ∧ J_d.IsIsometry ∧
+      let B : Matrix (G × G) (X × X) ℂ := J_d * J_mᴴ
+      Bᴴ * B = J_m * J_mᴴ ∧ B * Bᴴ = J_d * J_dᴴ ∧ B * J_m = J_d ∧ Bᴴ * J_d = J_m ∧
+      (∀ g, J_m *ᵥ x g = fun a ↦ (thetaMatrix U ^ 2 * U g) a.1 a.2) ∧
+      (∀ g, J_d *ᵥ x g = fun a ↦ leftRegularMatrix G g a.1 a.2) ∧
+      (∀ g, B *ᵥ (fun a ↦ (thetaMatrix U ^ 2 * U g) a.1 a.2) =
+        fun a ↦ leftRegularMatrix G g a.1 a.2) ∧
+      (∀ g, Bᴴ *ᵥ (fun a ↦ leftRegularMatrix G g a.1 a.2) =
+        fun a ↦ (thetaMatrix U ^ 2 * U g) a.1 a.2) := by
+  classical
+  obtain ⟨K, d, m, D, Q_U, hd, hm, hDunit, hirr, hcross, hQU, hUreg, hmult, _, hSemiBlock⟩ :=
+    exists_minimalSemiRegular_matrix U hU hSemi
+  obtain ⟨Q_reg, hQreg, _, hLreg⟩ :=
+    exists_isometry_multiplicityRestored_leftRegular d D hDunit hirr hcross hSemiBlock
+  let : ∀ i, Nonempty (Fin (d i)) := fun i => ⟨⟨0, hd i⟩⟩
+  let : ∀ i, Nonempty (Fin (m i)) := fun i => ⟨⟨0, hm i⟩⟩
+  let ν := fun i => Fin (d i); let μ := fun i => Fin (m i); let E := blockBondInclusion ν
+  let J_m := bondCoordinateMatrix Q_U * fullMultiplicityBondMap ν μ * E
+  let J_d := bondCoordinateMatrix Q_reg * fullMultiplicityBondMap ν ν * E
+  have hJm := bondCoord_mult_incl_isIsometry d m Q_U hQU
+  have hJd := bondCoord_mult_incl_isIsometry d d Q_reg hQreg
+  let B : Matrix (G × G) (X × X) ℂ := J_d * J_mᴴ
+  have hBm : B * J_m = J_d := by dsimp only [B]; rw [Matrix.mul_assoc, hJm, Matrix.mul_one]
+  have hBd : Bᴴ * J_d = J_m := by
+    simp only [B, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+    rw [hJd, Matrix.mul_one]
+  let x (g : G) : (Σ i, ν i × ν i) → ℂ :=
+    fun c => (Real.sqrt (d c.1 : ℝ) : ℂ) * D c.1 g c.2.1 c.2.2
+  have hJm_x (g : G) : J_m *ᵥ x g = fun a => (thetaMatrix U ^ 2 * U g) a.1 a.2 := by
+    let α (i : Fin K) : ℂ := Real.sqrt ((d i : ℝ) / (m i : ℝ))
+    have hsqrt (i : Fin K) :
+        (Real.sqrt (d i : ℝ) : ℂ) = (Real.sqrt (m i : ℝ) : ℂ) * α i := by
+      have hmpos : (0 : ℝ) < m i := Nat.cast_pos.mpr (hm i)
+      rw [← Complex.ofReal_mul, ← Real.sqrt_mul hmpos.le, mul_div_cancel₀ _ hmpos.ne']
+    have hM : fullMultiplicityBondMap ν μ *ᵥ (E *ᵥ x g) = fun r => Matrix.blockDiagonal'
+        (fun i => α i • (D i g ⊗ₖ (1 : Matrix (μ i) (μ i) ℂ))) r.1 r.2 := by
+      rw [show E *ᵥ x g = fun r => Matrix.blockDiagonal'
+            (fun i => (Real.sqrt (m i : ℝ) : ℂ) • (α i • D i g)) r.1 r.2 by
+        simpa only [E, x, smul_smul, ← hsqrt, Matrix.smul_apply, smul_eq_mul] using
+          blockBondInclusion_mulVec ν (fun i => (Real.sqrt (d i : ℝ) : ℂ) • D i g)]
+      simpa only [μ, Fintype.card_fin, Matrix.smul_kronecker] using
+        fullMultiplicityBondMap_mulVec_sqrt_blockDiagonal ν μ (fun i => α i • D i g)
+    rw [show J_m *ᵥ x g = bondCoordinateMatrix Q_U *ᵥ (fullMultiplicityBondMap ν μ *ᵥ
+        (E *ᵥ x g)) by simp only [J_m, Matrix.mulVec_mulVec, Matrix.mul_assoc], hM,
+      bondCoordinateMatrix_mulVec,
+      thetaMatrix_sq_mul_eq_blockDiagonal U d m D Q_U hirr hQU hUreg hmult g]
+  have hJd_x (g : G) : J_d *ᵥ x g = fun a => leftRegularMatrix G g a.1 a.2 := by
+    rw [show J_d *ᵥ x g = bondCoordinateMatrix Q_reg *ᵥ (fullMultiplicityBondMap ν ν *ᵥ
+        (E *ᵥ x g)) by simp only [J_d, Matrix.mulVec_mulVec, Matrix.mul_assoc],
+      show fullMultiplicityBondMap ν ν *ᵥ (E *ᵥ x g) =
+          fun r => multiplicityRestoredRepresentation d D g r.1 r.2 by
+        rw [show E *ᵥ x g = _ from
+          blockBondInclusion_mulVec ν (fun i => (Real.sqrt (d i : ℝ) : ℂ) • D i g)]
+        simpa only [ν, Fintype.card_fin, multiplicityRestoredRepresentation, MonoidHom.coe_mk,
+          OneHom.coe_mk] using fullMultiplicityBondMap_mulVec_sqrt_blockDiagonal ν ν (D · g),
+      bondCoordinateMatrix_mulVec, ← hLreg g]
+  refine ⟨K, d, m, J_m, J_d, x, hd, hm, hJm, hJd,
+    by simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+       rw [← Matrix.mul_assoc J_dᴴ, hJd, Matrix.one_mul],
+    by simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+       rw [← Matrix.mul_assoc J_mᴴ, hJm, Matrix.one_mul],
+    hBm, hBd, hJm_x, hJd_x, fun g ↦ by rw [← hJm_x g, Matrix.mulVec_mulVec, hBm, hJd_x g],
+    fun g ↦ by rw [← hJd_x g, Matrix.mulVec_mulVec, hBd, hJm_x g]⟩
+
 /-- Arbitrary-multiplicity semi-regular bond transport on finite graphs: any unitary semi-regular
 `U` determines a single-bond partial isometry `B = J_d * J_mᴴ` transporting every `Θ`-weighted
 flux-inserted state to and from the regular averaging state (SCP10, §7, lines 2938–3019). -/
@@ -386,93 +459,39 @@ theorem exists_semiRegularGraphBondTransport (U : G →* Matrix X X ℂ)
         star (physicalProductMap (Edge Γ) B ψ) ⬝ᵥ physicalProductMap (Edge Γ) B φ =
           star ψ ⬝ᵥ φ) := by
   classical
-  obtain ⟨K, d, m, D, Q_U, hd, hm, hDunit, hirr, hcross, hQU, hUreg, hmult, _, hSemiBlock⟩ :=
-    exists_minimalSemiRegular_matrix U hU hSemi
-  obtain ⟨Q_reg, hQreg, _, hLreg⟩ :=
-    exists_isometry_multiplicityRestored_leftRegular d D hDunit hirr hcross hSemiBlock
-  let : ∀ i, Nonempty (Fin (d i)) := fun i => ⟨⟨0, hd i⟩⟩
-  let : ∀ i, Nonempty (Fin (m i)) := fun i => ⟨⟨0, hm i⟩⟩
-  let ν := fun i => Fin (d i); let μ := fun i => Fin (m i); let E := blockBondInclusion ν
-  let J_m := bondCoordinateMatrix Q_U * fullMultiplicityBondMap ν μ * E
-  let J_d := bondCoordinateMatrix Q_reg * fullMultiplicityBondMap ν ν * E
-  have hJm := bondCoord_mult_incl_isIsometry d m Q_U hQU
-  have hJd := bondCoord_mult_incl_isIsometry d d Q_reg hQreg
-  let B : Matrix (G × G) (X × X) ℂ := J_d * J_mᴴ
-  have hgram₁ : Bᴴ * B = J_m * J_mᴴ := by
-    simp only [B, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc J_dᴴ, hJd, Matrix.one_mul]
-  have hgram₂ : B * Bᴴ = J_d * J_dᴴ := by
-    simp only [B, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc J_mᴴ, hJm, Matrix.one_mul]
-  let xvec (g : G) : (Σ i, ν i × ν i) → ℂ :=
-    fun c => (Real.sqrt (d c.1 : ℝ) : ℂ) * D c.1 g c.2.1 c.2.2
-  have hJm_act (g : G) : J_m *ᵥ xvec g = fun a => (thetaMatrix U ^ 2 * U g) a.1 a.2 := by
-    have hsqrt (i : Fin K) : (Real.sqrt (d i : ℝ) : ℂ) =
-        (Real.sqrt (m i : ℝ) : ℂ) * (Real.sqrt ((d i : ℝ) / (m i : ℝ)) : ℂ) := by
-      have hmpos : (0 : ℝ) < m i := Nat.cast_pos.mpr (hm i)
-      rw [← Complex.ofReal_mul, ← Real.sqrt_mul hmpos.le, mul_div_cancel₀ _ hmpos.ne']
-    have hM : fullMultiplicityBondMap ν μ *ᵥ (E *ᵥ xvec g) = fun r => Matrix.blockDiagonal'
-        (fun i => (Real.sqrt ((d i : ℝ) / (m i : ℝ)) : ℂ) •
-          (D i g ⊗ₖ (1 : Matrix (μ i) (μ i) ℂ))) r.1 r.2 := by
-      rw [show E *ᵥ xvec g = fun r => Matrix.blockDiagonal' (fun i =>
-            (Real.sqrt (m i : ℝ) : ℂ) •
-              ((Real.sqrt ((d i : ℝ) / (m i : ℝ)) : ℂ) • D i g)) r.1 r.2 by
-        simpa only [E, xvec, smul_smul, ← hsqrt, Matrix.smul_apply, smul_eq_mul] using
-          blockBondInclusion_mulVec ν (fun i => (Real.sqrt (d i : ℝ) : ℂ) • D i g)]
-      simpa only [μ, Fintype.card_fin, Matrix.smul_kronecker] using
-        fullMultiplicityBondMap_mulVec_sqrt_blockDiagonal ν μ
-          (fun i => (Real.sqrt ((d i : ℝ) / (m i : ℝ)) : ℂ) • D i g)
-    rw [show J_m *ᵥ xvec g = bondCoordinateMatrix Q_U *ᵥ (fullMultiplicityBondMap ν μ *ᵥ
-        (E *ᵥ xvec g)) by simp only [J_m, Matrix.mulVec_mulVec, Matrix.mul_assoc], hM,
-      bondCoordinateMatrix_mulVec,
-      thetaMatrix_sq_mul_eq_blockDiagonal U d m D Q_U hirr hQU hUreg hmult g]
-  have hJd_act (g : G) : J_d *ᵥ xvec g = fun a => leftRegularMatrix G g a.1 a.2 := by
-    rw [show J_d *ᵥ xvec g = bondCoordinateMatrix Q_reg *ᵥ (fullMultiplicityBondMap ν ν *ᵥ
-        (E *ᵥ xvec g)) by simp only [J_d, Matrix.mulVec_mulVec, Matrix.mul_assoc],
-      show fullMultiplicityBondMap ν ν *ᵥ (E *ᵥ xvec g) = fun r =>
-          multiplicityRestoredRepresentation d D g r.1 r.2 by
-        rw [show E *ᵥ xvec g = _ from
-          blockBondInclusion_mulVec ν (fun i => (Real.sqrt (d i : ℝ) : ℂ) • D i g)]
-        simpa only [ν, Fintype.card_fin, multiplicityRestoredRepresentation, MonoidHom.coe_mk,
-          OneHom.coe_mk] using fullMultiplicityBondMap_mulVec_sqrt_blockDiagonal ν ν (D · g),
-      bondCoordinateMatrix_mulVec, ← hLreg g]
+  obtain ⟨K, d, m, J_m, J_d, xvec, hd, hm, hJm, hJd, hgram₁, hgram₂, hBm, hBd, hJm_act,
+      hJd_act, _, _⟩ := exists_semiRegularSingleBondPartialIsometry U hU hSemi
   have hcomm (g : G) : Commute (thetaMatrix U) (U g) := by
     let alg := Matrix.toLinAlgEquiv' (n := X) (R := ℂ)
     have hc : Commute (thetaMatrix U) (alg.symm (alg (U g))) :=
       (Representation.thetaOperator_commute (alg.toMonoidHom.comp U) g).map alg.symm
     rwa [alg.symm_apply_apply] at hc
   refine ⟨K, d, m, J_m, J_d, hd, hm, hJm, hJd, hgram₁, hgram₂, fun u => ?_, fun ψ φ hφ =>
-    physicalProductMap_dotProduct_of_initialProjection B J_m hJm hgram₁ ψ φ hφ⟩
+    physicalProductMap_dotProduct_of_initialProjection (J_d * J_mᴴ) J_m hJm hgram₁ ψ φ hφ⟩
   let w : (V → G) → ℂ := fun _ => (Fintype.card G : ℂ)⁻¹ ^ Fintype.card V
-  let x_u : Edge Γ → (V → G) → (Σ i, ν i × ν i) → ℂ :=
+  let x_u : Edge Γ → (V → G) → (Σ i, Fin (d i) × Fin (d i)) → ℂ :=
     fun e q => xvec (q e.1.2 * u e * (q e.1.1)⁻¹)
-  let χ_u : (Edge Γ → (Σ i, ν i × ν i)) → ℂ :=
+  let χ_u : (Edge Γ → (Σ i, Fin (d i) × Fin (d i))) → ℂ :=
     fun β => ∑ q, w q * ∏ e, x_u e q (β e)
   intro Ψ_semi Ψ_reg
   have hmem : physicalProductMap (Edge Γ) J_m χ_u = Ψ_semi := by
     rw [show Ψ_semi = fun β => ∑ q, w q * ∏ e,
         (thetaMatrix U ^ 2 * U (q e.1.2 * u e * (q e.1.1)⁻¹)) (β e).1 (β e).2 from
-      funext fun β =>
-        graphInsertedBondNetwork_dressedAveragingSite_group U (thetaMatrix U) hcomm u β]
+      funext (graphInsertedBondNetwork_dressedAveragingSite_group U (thetaMatrix U) hcomm u)]
     exact physicalProductMap_sum_prod_eq J_m w x_u
       (fun e q a => (thetaMatrix U ^ 2 * U (q e.1.2 * u e * (q e.1.1)⁻¹)) a.1 a.2)
       fun _ _ => hJm_act _
   have hreg_eq : physicalProductMap (Edge Γ) J_d χ_u = Ψ_reg := by
     rw [show Ψ_reg = fun β => ∑ q, w q * ∏ e,
         leftRegularMatrix G (q e.1.2 * u e * (q e.1.1)⁻¹) (β e).1 (β e).2 from
-      funext fun β => graphInsertedBondNetwork_averagingSite_group (leftRegularMatrix G) u β]
+      funext (graphInsertedBondNetwork_averagingSite_group (leftRegularMatrix G) u)]
     exact physicalProductMap_sum_prod_eq J_d w x_u
       (fun e q a => leftRegularMatrix G (q e.1.2 * u e * (q e.1.1)⁻¹) a.1 a.2)
       fun _ _ => hJd_act _
-  refine ⟨⟨χ_u, hmem⟩, ?_, ?_⟩
-  · rw [← hmem, ← hreg_eq, physicalProductMap_comp_apply,
-      show B * J_m = J_d by dsimp only [B]; rw [Matrix.mul_assoc, hJm, Matrix.mul_one],
-      physicalProductMap, physicalProductMatrix_eq_piKronecker, Matrix.mulVecLin_apply]
-  · rw [← hmem, ← hreg_eq, physicalProductMap_comp_apply,
-      show Bᴴ * J_d = J_m by
-        simp only [B, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-          Matrix.mul_assoc]; rw [hJd, Matrix.mul_one],
-      physicalProductMap, physicalProductMatrix_eq_piKronecker, Matrix.mulVecLin_apply]
+  refine ⟨⟨χ_u, hmem⟩, by rw [← hmem, ← hreg_eq, physicalProductMap_comp_apply, hBm,
+      physicalProductMap, physicalProductMatrix_eq_piKronecker, Matrix.mulVecLin_apply],
+    by rw [← hmem, ← hreg_eq, physicalProductMap_comp_apply, hBd,
+      physicalProductMap, physicalProductMatrix_eq_piKronecker, Matrix.mulVecLin_apply]⟩
 
 end SemiRegularBondTransport
 /-! ## Torus bond coordinates, semi-regular braid protocol, and experiments -/

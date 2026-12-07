@@ -542,11 +542,12 @@ The nonregular-representation scope restriction recorded in earlier revisions
 of this note has now been completely resolved for twisted closures, coherent
 superpositions, open/cylindrical boundaries, and parent ground spaces, matching
 the footnote to \cite[Observation~6.6]{Schuch2010PEPS} and
-\cite[\S 7]{Schuch2010PEPS}:
+\cite[Section~7]{Schuch2010PEPS}:
 \begin{enumerate}
     \item \emph{Character rigidity and non-abelian no-go:} for any finite
-          group $G$ and finite-dimensional complex representation $\rho$ on
-          $V$ ($n=\dim_{\C}V>0$),
+          group $G$, finite-dimensional complex representation $\rho$ on $V$
+          ($n=\dim_{\C}V>0$), and $m\in\mathbb{N}$ (writing $\Id_m$ for the
+          $m$-dimensional trivial representation of $G$ on $\C^m$),
           \begin{align}
               \rho\otimes\rho \cong \rho\otimes\Id_m
               \iff m=n\ \text{and}\ \exists r\ge 1,\
@@ -557,9 +558,11 @@ the footnote to \cite[Observation~6.6]{Schuch2010PEPS} and
           where $N=\ker\rho\trianglelefteq G$ (with a unitary intertwiner when
           $\rho$ is unitary). Faithful fixed points are precisely
           $L_G^{\oplus r}$ ($r\ge 1$), so any faithful representation with
-          $|G|\nmid\dim V$---in particular the minimal unitary semi-regular
-          representation $U_{\min}=\bigoplus_i D_i$ of any non-abelian finite
-          group ($0<\sum_i d_i<|G|$)---cannot satisfy
+          $|G|\nmid\dim_{\C} V$---in particular the minimal unitary
+          semi-regular representation $U_{\min}=\bigoplus_{i=1}^K D_i$ built
+          from unitary irreducible representations $\{D_i\}_{i=1}^K$ of
+          positive dimensions $d_i>0$ of any non-abelian finite group
+          ($0<\sum_{i=1}^K d_i<|G|$)---cannot satisfy
           $\rho\otimes\rho\cong\rho\otimes\Id_m$ for any $m$.\footnote{Character
               rigidity and no-go declarations:
               \leanid{TNLean.PEPS.tensorSelf_equiv_tensorTrivial_iff},
@@ -593,7 +596,7 @@ the footnote to \cite[Observation~6.6]{Schuch2010PEPS} and
           finite-dimensional unitary semi-regular representation
           $U:G\to\mathrm{U}(X)$ with fourth-root site weight $\Theta$,
           composing the all-period ($w,h\ge 1$) bondwise partial isometries
-          $L_f,L_c$ of \cite[\S 7]{Schuch2010PEPS} with the depth-1 regular
+          $L_f,L_c$ of \cite[Section~7]{Schuch2010PEPS} with the depth-1 regular
           ambient unitary $M_{\mathrm{reg}}$ gives a closure-independent
           contraction
           $M_{w,h}=(L_c^\dagger\otimes I_{\mathrm{anc}})M_{\mathrm{reg}} L_f$
@@ -612,9 +615,11 @@ the footnote to \cite[Observation~6.6]{Schuch2010PEPS} and
           superpositions, and exact inner-product preservation on the closure
           span. For all $w,h\ge 2$ and arbitrary complete positive four-spin
           labelled plaquette parent Hamiltonians $H_f,H_c$ (including canonical
-          plaquette projectors), $M$ conjugates $\ker H_f$ onto
-          $(\ker H_c)\otimes\C\ket{\Omega}$ and satisfies both two-sided
-          orthogonal-projector identities
+          plaquette projectors), let $P_f,P_c$ denote the orthogonal projectors
+          onto $\ker H_f,\ker H_c$ and let $M$ denote the reindexed three-layer
+          contraction corresponding to $M_{w,h}$; then $M$ conjugates
+          $\ker H_f$ onto $(\ker H_c)\otimes\C\ket{\Omega}$ and satisfies both
+          two-sided orthogonal-projector identities
           \begin{align}
               M P_f M^\dagger
                   & = P_c\otimes\ketbra{\Omega}{\Omega}, &
@@ -659,7 +664,7 @@ conjugation
 (\ref{eq:scp10_twisted_disordered_gs}) are complemented by sharp canonical
 plaquette-projector no-go theorems, exact depth-0 disorder removal, and exact
 full-spectrum operator conjugation (\ref{eq:scp10_twisted_reblocked_full_spec})
-for the reblocked local finite-range parent Hamiltonian; furthermore,
+for the reblocked local finite-range parent Hamiltonian. In addition,
 (\ref{eq:scp10_twisted_char_rigidity}) classifies all exact virtual fixed
 points, depth-1 ambient unitary renormalization covers all faithful fixed
 points $L_G^{\oplus r}$ ($r\ge 1$) across all geometries, and exact three-layer
