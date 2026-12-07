@@ -43,6 +43,17 @@ coboundary pullback:
    and derives automatic action-multiplicity positivity and unit-label normalization from
    block-scalar physical Gram and identity unit-channel hypotheses.
 
+**Scope restriction (weighted fixed-`F` exact-MPS phase witness):** For
+`weightedJointMixedCanonicalParentAttachmentPath`,
+`weightedJointMixedCanonicalParentAttachmentPath_toMultiBlockPointwise`, and
+`exists_multiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_weightedJointMixedFusionData`, the
+constructed phase witness targets fixed-`F` phase equivalence along pointwise bounded-bond
+exact-MPS interior ground spaces (`IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF`) and
+requires supplied `WeightedJointMixedFusionData` with bijective label duality (whereas the
+general source statement in GLM23 §5 does not restrict interior ground spaces to exact MPS or
+require pre-packaged weighted dual-gauge data). Documented in
+`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§2–3, §5 (`defphase`, lines 1240–1331,
 1690–1777) and Appendix B (lines 2463–2466).
 -/
@@ -258,10 +269,8 @@ def weightedJointMixedCanonicalParentAttachmentPath_toMultiBlockPointwise {r s d
         simpa only [inv_inv] using mixedEndpointBondGauge_mul (W.dualGauge a).H₀ (W.dualGauge a).H₁
           (W.dualGauge a).G₀ (W.dualGauge a).G₁ (inv_ne_zero (W.dualGauge a).hc)
           (W.dualGauge a).hHG₀ (W.dualGauge a).hHG₁
-      have h1map : (1 : Matrix (Fin (W.χ₀ a + W.χ₁ a)) (Fin (W.χ₀ a + W.χ₁ a)) ℂ).map
-          (starRingEnd ℂ) = 1 := by ext i j; by_cases hij : i = j <;> simp [Matrix.one_apply, hij]
-      simpa only [WeightedJointMixedFusionData.weightedMPO, mpoWithBoundary_one, h1map,
-        Matrix.mul_one, hHG] using h1
+      simpa only [WeightedJointMixedFusionData.weightedMPO, mpoWithBoundary_one,
+        Matrix.map_one (starRingEnd ℂ) (map_zero _) (map_one _), Matrix.mul_one, hHG] using h1
   have hDualM : ∀ a x y, 0 < W.M a x y → 0 < W.M (W.dual a) y x := fun a x y hm ↦ by
     rwa [dual_mult_eq_of_transpose_mul_smul_one W.dual hdual
       (fun b u v ↦ (W.dualGauge b).M₀ u v) (fun b u v ↦ (W.dualGauge b).N₁ u v)
@@ -350,13 +359,6 @@ theorem exists_multiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_weightedJointMi
 end WeightedCanonicalParentPath
 
 section GaugeAndCoboundaryPullback
-
-private theorem stackedBondMap_one_one {m n : ℕ} :
-    stackedBondMap (1 : Matrix (Fin m) (Fin m) ℂ) (1 : Matrix (Fin n) (Fin n) ℂ) = 1 := by
-  ext p q; obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
-  obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-  by_cases h1 : u₁ = v₁ <;> by_cases h2 : u₂ = v₂ <;>
-    simp [stackedBondMap, Matrix.one_apply, h1, h2]
 
 private theorem stackedBondMap_apply_fp {D₁ E₁ D₂ E₂ : ℕ} (A : Matrix (Fin D₁) (Fin E₁) ℂ)
     (B : Matrix (Fin D₂) (Fin E₂) ℂ) (u₁ : Fin D₁) (u₂ : Fin D₂) (v₁ : Fin E₁) (v₂ : Fin E₂) :
@@ -582,25 +584,10 @@ private def multiBlockFusionEndpointEmbedding_of_virtualBondGauge_coboundaryScal
           kronId (X a).val (D₀ x) := by
       simp only [rotatePhysical_apply, hact, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul,
         Matrix.smul_mul]
-    have hki (c : ℂ) {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) :
-        kronId (c • M) (D₀ x) = c • kronId M (D₀ x) := by
-      ext u v; simp [kronId, mul_assoc]
-    have hkm {m n p : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) (N : Matrix (Fin n) (Fin p) ℂ) :
-        kronId (M * N) (D₀ x) = kronId M (D₀ x) * kronId N (D₀ x) := by
-      ext u v; obtain ⟨⟨α, k⟩, rfl⟩ := finProdFinEquiv.surjective u
-      obtain ⟨⟨γ, l⟩, rfl⟩ := finProdFinEquiv.surjective v
-      rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-      simp only [kronId, Matrix.submatrix_apply, Matrix.kroneckerMap_apply, Equiv.symm_apply_apply,
-        Matrix.one_apply, Matrix.mul_apply]
-      by_cases hkl : k = l
-      · subst hkl; simp only [↓reduceIte, mul_one]
-        refine Finset.sum_congr rfl fun y _ ↦ ?_
-        rw [Finset.sum_eq_single k (fun k' _ hne ↦ by simp [Ne.symm hne]) (by simp)]; simp
-      · simp only [hkl, ↓reduceIte, mul_zero]
-        exact (Finset.sum_eq_zero fun y _ ↦ Finset.sum_eq_zero fun k' _ ↦ by
-          by_cases h1 : k = k'; · subst h1; simp [hkl]
-          · simp [h1]).symm
-    rw [emb.act_restrict a x i, hrot, hki, hki, hkm, hkm, Matrix.smul_mul, Matrix.mul_smul,
+    have hks (c : ℂ) {m n p : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) (N : Matrix (Fin n) (Fin p) ℂ) :
+        kronId (c • (M * N)) (D₀ x) = c • (kronId M (D₀ x) * kronId N (D₀ x)) := by
+      rw [kronId_mul, kronId, kronId, Matrix.smul_kronecker, Matrix.submatrix_smul]; rfl
+    rw [emb.act_restrict a x i, hrot, hks, hks, Matrix.smul_mul, Matrix.mul_smul,
       Matrix.smul_mul, smul_smul, inv_mul_cancel₀ (hβ a), one_smul]
     simp only [Matrix.mul_assoc]
   fusion_restrict a b c μ := by
@@ -625,7 +612,7 @@ private def multiBlockFusionEndpointEmbedding_of_virtualBondGauge_coboundaryScal
         field_simp [hβ a, hβ b, hβ c], one_smul, hvgEq,
       ← Matrix.mul_assoc (stackedBondMap (X a).val (X b).val),
       ← Matrix.mul_assoc (stackedBondMap (X a).val (X b).val), stackedBondMap_mul,
-      (X a).mul_inv, (X b).mul_inv, stackedBondMap_one_one, Matrix.one_mul, Matrix.mul_assoc,
+      (X a).mul_inv, (X b).mul_inv, stackedBondMap_one, Matrix.one_mul, Matrix.mul_assoc,
       (X c).mul_inv, Matrix.mul_one]
 
 /-- Pulling back `IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF` across endpoint virtual-bond

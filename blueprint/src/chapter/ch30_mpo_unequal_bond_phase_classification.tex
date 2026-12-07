@@ -31,16 +31,17 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
     \uses{def:mpo_joint_weighted_fusion_data,def:mpo_mb_fixed_f_phase_equiv,def:mpo_mb_pointwise_ground_path,def:mpo_mb_fusion_endpoint_embedding}
     Let $\mathcal W$ be a weighted multi-block joint mixed fusion datum on $s\ge 1$
     blocks with endpoint families $(A_0,O_0,V^{F_0},W^{F_0},V^{A_0},W^{A_0})$
-    and $(A_1,O_1,V^{F_1},W^{F_1},V^{A_1},W^{A_1})$, positive weights
-    $w:\Fin{2}\times\Fin{s}\to(0,\infty)$, and weighted joint mixed MPO family
+    and $(A_1,O_1,V^{F_1},W^{F_1},V^{A_1},W^{A_1})$, positive block weights
+    $w:\Fin{s}\to(0,\infty)$, and weighted joint mixed MPO family
     $J^w$.
     \begin{enumerate}
         \item For every $\gamma\in[0,1]$, the weighted extended two-site parent
               interaction $h_{\mathrm{ext}}^w(\gamma)$ is an orthogonal
               projection on $(\C^{d_{\mathrm{mix}}})^{\otimes 2}$ and therefore
               satisfies $\|h_{\mathrm{ext}}^w(\gamma)\|\le 1$.
-        \item Because the sector weight $\alpha_w$ equals $1$ on the pure
-              endpoint sectors $00$ and $11$ and $J^w$ preserves physical
+        \item Because the physical weight $w_p$ equals $1$ on the pure
+              endpoint sectors $00$ and $11$ (so $\sqrt{w_q/w_p}=1$ whenever
+              $p,q$ lie in those sectors) and $J^w$ preserves physical
               sectors, the left and right physical embeddings $E_L,E_R$ define
               isometric multi-block fusion endpoint embeddings of
               $(A_0,O_0,W^{F_0})$ and $(A_1,O_1,W^{F_1})$ into
@@ -70,10 +71,12 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
     as the orthogonal complement projection of the two-site weighted extended
     support (Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}).
 
-    For~(2), on any pure endpoint pair $(p,p)$ ($p\in\{0,1\}$) the diagonal
-    sector weight satisfies $\alpha_w(p,p)=1$, so $J^w_a$ agrees entrywise with
-    the unweighted joint mixed operator $J_a$ on every physical matrix element
-    touching the images of $E_L$ and $E_R$. Since the fusion maps
+    For~(2), on every basis element $p$ in the pure endpoint sectors $00$ and
+    $11$ the physical weight satisfies $w_p=1$, and since $J_a$ preserves
+    physical sectors, every nonzero entry touching the images of $E_L$ and
+    $E_R$ has scaling factor $\sqrt{w_q/w_p}=1$; hence $J^w_a$ agrees entrywise
+    with the unweighted joint mixed operator $J_a$ on every physical matrix
+    element touching the images of $E_L$ and $E_R$. Since the fusion maps
     $V^{F_0}\oplus V^{F_1}$ and $W^{F_0}\oplus W^{F_1}$ are unchanged for $J^w$
     (Lemma~\ref{lem:mpo_joint_weighted_prebialgebra}), the isometric endpoint
     embeddings of Lemma~\ref{lem:mpo_mb_fusion_endpoint_embedding_props}(4)
@@ -121,7 +124,7 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
         MPSTensor.MPOSymmetry.exists_actionMultiplicity_pos_of_blockScalarGram,
         MPSTensor.MPOSymmetry.exists_unitNormalized_blockAction}
     \leanok
-    \uses{def:mpo_mb_fixed_f_phase_equiv,lem:mpo_virtual_bond_gauge_transport,lem:mpo_fusion_gram_whitening,def:mpo_block_scalar_physical_gram}
+    \uses{def:mpo_mb_fixed_f_phase_equiv,lem:mpo_virtual_bond_gauge_transport,lem:mpo_fusion_gram_whitening,def:mpo_block_scalar_physical_gram,def:mpo_action_l_matrix_gauge_equiv}
     \begin{enumerate}
         \item Let $W^F$ satisfy the fusion $F$-move for $F$. For any invertible
               virtual-bond gauge family $X_a\in\GL(\chi_a,\C)$ and any nonzero
@@ -145,15 +148,16 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
         \item For any isometric exact fusion decomposition
               ($V^F_{a,b,c,\mu}=(W^F_{a,b,c,\mu})^\dagger$) with positive bond
               dimensions $\chi_c>0$, the fusion Gram matrix equals the identity:
-              $G^F_{a,b,c}=\Id_{N^c_{ab}}$.
+              $H^F_{a,b,c}=\Id_{N^c_{ab}}$.
         \item The block-scalar physical Gram property is preserved under any
               block permutation $A\mapsto A\circ\sigma$ ($\sigma\in S_s$).
         \item If $s\ge 1$, $A$ has positive bond dimensions $D_x>0$ and
-              satisfies a block-scalar physical Gram identity, $O_a$ is a normal
-              MPO family with virtual-bond-unitarizable column unitarity and
-              exact biorthogonal action of multiplicities $M$ on $A$, then
-              every label $a\in\Fin{r}$ acts nontrivially on at least one pair
-              of blocks: $\exists x,y\in\Fin{s},\;M_{a,x}^y>0$.
+              satisfies a block-scalar physical Gram identity, and $O_a$ is a
+              column-unitary MPO family of positive bond dimensions $\chi_a>0$
+              with exact biorthogonal action $(V^A,W^A)$ of multiplicities $M$
+              on $A$, then every label $a\in\Fin{r}$ acts nontrivially on at
+              least one pair of blocks:
+              $\exists x,y\in\Fin{s},\;M_{a,x}^y>0$.
         \item If $A$ has positive bond dimensions $D_x>0$ and spans
               $\prod_x\MN{D_x}$ at length $1$, and the unit-channel MPO $O_e$
               has $\chi_e=1$ and identity physical action
@@ -167,10 +171,11 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:mpo_mb_fixed_f_phase_equiv,lem:mpo_virtual_bond_gauge_transport,lem:mpo_mb_fusion_endpoint_embedding_props,lem:mpo_mb_dual_gauge_reduction,def:mpo_block_scalar_physical_gram}
+    \uses{lem:mpo_mb_dual_gauge_reduction,thm:mpo_action_gram_complete_block_scalar,thm:glm_boundary_multiplicity_gauge,thm:glm_boundary_incoming_blocks}
     For~(1), evaluating both sides of the fusion $F$-move on
-    $\widetilde{W}^F$ factors out the common scalar
-    $(\beta_a\beta_b\beta_c)/\beta_d$, the common left factor
+    $\widetilde{W}^F$ via stacked-bond composition
+    (Lemma~\ref{thm:glm_boundary_incoming_blocks}) factors out the common
+    scalar $(\beta_a\beta_b\beta_c)/\beta_d$, the common left factor
     $X_a^{-1}\otimes X_b^{-1}\otimes X_c^{-1}$, and the common right factor
     $X_d$, while the intermediate factors $X_e X_e^{-1}$ and $X_f X_f^{-1}$
     cancel identically.
@@ -178,34 +183,36 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
     For~(2), given an isometric multi-block fusion endpoint embedding
     $(E,I_a,P_a)$ of $(A_p,O'_p,\widetilde{W}^{F_p})$ into an ambient
     $(O,W^F)$, replacing the virtual embeddings by
-    $\widetilde{I}_a=\beta_{p,a}^{-1} I_a X_{p,a}$ and
-    $\widetilde{P}_a=\beta_{p,a} X_{p,a}^{-1} P_a$ preserves
+    $\widetilde{P}_a=\beta_{p,a}^{-1} X_{p,a} P_a$ and
+    $\widetilde{I}_a=\beta_{p,a} I_a X_{p,a}^{-1}$ preserves
     $\widetilde{P}_a\widetilde{I}_a=\Id_{\chi_{p,a}}$, intertwines $O_{p,a}$
-    into $O_a$, and transports $W^F$ onto $W^{F_p}$ without modifying the
-    ambient path or the physical isometries $E_0,E_1$.
+    into $O_a$, and (via Lemma~\ref{thm:glm_boundary_incoming_blocks})
+    transports $W^F$ onto $W^{F_p}$ without modifying the ambient path or the
+    physical isometries $E_0,E_1$.
 
     For~(3), substituting $V^F_{a,b,c,\mu}=(W^F_{a,b,c,\mu})^\dagger$ into the
     biorthogonality relation
     $V^F_{a,b,c,\mu}W^F_{a,b,c,\nu}=\delta_{\mu\nu}\Id_{\chi_c}$ yields
-    $(G^F_{a,b,c})_{\mu\nu}=\chi_c^{-1}\tr(\delta_{\mu\nu}\Id_{\chi_c})=\delta_{\mu\nu}$.
+    $(H^F_{a,b,c})_{\mu\nu}=\chi_c^{-1}\tr(\delta_{\mu\nu}\Id_{\chi_c})=\delta_{\mu\nu}$.
 
     Claim~(4) is immediate from reindexing the block index in
-    Definition~\ref{def:mpo_block_scalar_physical_gram}. For~(5), if
-    $M_{a,x}^y=0$ for all $x,y$, then the exact action sum vanishes on every
-    block, so $\operatorname{act}(O'_a,A_x)=0$ for the unitarized MPO $O'_a$;
-    computing $\sum_i\operatorname{act}(O'_a,A_x)^{(i)\dagger}\operatorname{act}(O'_a,A_x)^{(i)}$
-    via column unitarity of $O'_a$ and the block-scalar Gram identity
-    $\sum_i (A_x^i)^\dagger A_x^i=\gamma_x\Id_{D_x}$ ($\gamma_x>0$) yields
-    $\gamma_x\Id_{\chi_a D_x}=0$, contradicting $\chi_a,D_x>0$.
+    Definition~\ref{def:mpo_block_scalar_physical_gram}. For~(5), fix
+    $x_0=0\in\Fin{s}$ (using $s\ge 1$).
+    Theorem~\ref{thm:mpo_action_gram_complete_block_scalar} yields action
+    completeness
+    $\sum_{y,\mu} W^A_{a,x_0,y,\mu} V^A_{a,x_0,y,\mu}=\Id_{\chi_a D_{x_0}}$;
+    if $M_{a,x}^y=0$ for all $x,y$, then the left-hand sum vanishes, yielding
+    $0=\Id_{\chi_a D_{x_0}}$ and contradicting $\chi_a D_{x_0}>0$.
 
     For~(6), let $I_e(x):\C^{D_x}\to\C^{\chi_e D_x}$ and
     $J_e(x):\C^{\chi_e D_x}\to\C^{D_x}$ denote the canonical identification maps
     on $\chi_e=1$. The identity physical action gives
     $\operatorname{act}(O_e,A_x)^i=J_e(x)A_x^i I_e(x)$, so biorthogonality
     forces $V^A_{e,x,y,\mu}J_e(x)$ to intertwine $A_x$ into $A_y$. Simultaneous
-    one-site spanning forces $V^A_{e,x,y,\mu}=0$ (hence $M_{e,x}^y=0$) for
-    $y\ne x$, forces $M_{e,x}^x\ge 1$ (otherwise $A_x=0$), and by Schur's lemma
-    forces $V^A_{e,x,x,0}J_e(x)=z_x\Id_{D_x}$ for some $z_x\in\C^\times$.
+    one-site spanning (Lemma~\ref{thm:glm_boundary_multiplicity_gauge}) forces
+    $V^A_{e,x,y,\mu}=0$ (hence $M_{e,x}^y=0$) for $y\ne x$, forces
+    $M_{e,x}^x\ge 1$ (otherwise $A_x=0$), and by Schur's lemma forces
+    $V^A_{e,x,x,0}J_e(x)=z_x\Id_{D_x}$ for some $z_x\in\C^\times$.
     Lemma~\ref{lem:mpo_mb_dual_gauge_reduction}(1) gives $M_{e,x}^x=1$, and
     scaling the $(e,x,x)$ multiplicity space by $z_x^{-1}$ yields the
     normalized unit-channel maps.
@@ -231,14 +238,14 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
               $\chi_e=1$, identity unit channel $O_e^{(i,j)}=\delta_{ij}\Id_1$,
               and exact biorthogonal action $(V^A,W^A)$ on $A$. If there exists
               an invertible virtual-bond gauge $X_a\in\GL(\chi_a,\C)$ making
-              every $X_a O_a X_a^{-1}$ column-unitary, then
+              every $X_a^{-1} O_a X_a$ column-unitary, then
               $L(W^F,V^A,W^A)$ automatically carries a multi-block Haar
               cointegral.
     \end{enumerate}
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:mpo_cap_multi_block_haar_cointegral,thm:mpo_cap_multi_block_haar_cointegral,thm:mpo_cap_multi_block_realization,lem:mpo_virtual_bond_gauge_transport,lem:mpo_fusion_gram_whitening,thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv,lem:mpo_mb_endpoint_gauge_pullback_and_normalization}
+    \uses{def:mpo_cap_multi_block_coprod,thm:mpo_cap_multi_block_haar_cointegral,thm:mpo_cap_multi_block_realization,lem:mpo_action_l_matrix_gauge_alignment,thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv,lem:mpo_mb_endpoint_gauge_pullback_and_normalization}
     For~(1), by the fusion-regauging formula
     (Lemma~\ref{lem:mpo_fusion_gram_whitening}),
     $L(W^{F'},V^A,W^A)_{a,b,x,y}=L(W^F,V^A,W^A)_{a,b,x,y}\,T_{a,b,x,y}$, where
@@ -249,22 +256,27 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
     $\widetilde{T}_{b,c,x}$ of $T$ acts only on the fusion multiplicity index
     $\mu$ and therefore commutes identically with the extended diagonal
     operator $\operatorname{Diag}_{\mathrm{fus}}(X)$, which acts as the
-    identity on $\mu$. Consequently,
+    identity on $\mu$. Consequently, using
+    $\widetilde{L}'=\widetilde{L}\widetilde{T}$,
+    $\widetilde{K}=\widetilde{T}\widetilde{K}'$, and
+    $\operatorname{Diag}_{\mathrm{fus}}(X)\widetilde{T}=\widetilde{T}\operatorname{Diag}_{\mathrm{fus}}(X)$
+    (Definition~\ref{def:mpo_cap_multi_block_coprod}),
     \begin{align}
         \Delta_{L,K}(X)
-         & = \widetilde{K}\,\operatorname{Diag}_{\mathrm{fus}}(X)\,\widetilde{L}
-        = \widetilde{T}\,\widetilde{K}'\,\operatorname{Diag}_{\mathrm{fus}}(X)\,
-        \widetilde{L}'\,\widetilde{T}^{-1}
-        = \Delta_{L',K'}(X)
+         & = \widetilde{L}\,\operatorname{Diag}_{\mathrm{fus}}(X)\,\widetilde{K}
+        = \widetilde{L}\,\operatorname{Diag}_{\mathrm{fus}}(X)\,\widetilde{T}\,\widetilde{K}'
+        \nonumber                                                                                \\
+         & = \widetilde{L}\,\widetilde{T}\,\operatorname{Diag}_{\mathrm{fus}}(X)\,\widetilde{K}'
+        = \widetilde{L}'\,\operatorname{Diag}_{\mathrm{fus}}(X)\,\widetilde{K}'
+        = \Delta_{L',K'}(X),
         \label{eq:mpo_mb_haar_fusion_invariance}
     \end{align}
-    after cancelling $\widetilde{T}\widetilde{T}^{-1}=\Id$ across
-    $\operatorname{Diag}_{\mathrm{fus}}(X)$, so the extended coproduct and
-    Haar-cointegral identity are verbatim identical for $(L,K)$ and $(L',K')$.
+    so the extended coproduct and Haar-cointegral identity are verbatim
+    identical for $(L,K)$ and $(L',K')$.
 
     For~(2), transport $(O,V^F,W^F,V^A,W^A)$ by the virtual-bond gauge $X$
     (Lemma~\ref{lem:mpo_virtual_bond_gauge_transport}), leaving the action
-    $L$-matrix unchanged and rendering $O'_a=X_a O_a X_a^{-1}$ column-unitary.
+    $L$-matrix unchanged and rendering $O'_a=X_a^{-1} O_a X_a$ column-unitary.
     Lemma~\ref{lem:mpo_mb_endpoint_gauge_pullback_and_normalization}(6) yields
     $M_{e,x}^y=\delta_{xy}$ and an action-multiplicity gauge $G_u$ normalizing
     the unit-channel maps. Whiten the fusion maps into an isometric family
@@ -279,8 +291,10 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
     multi-block Haar cointegral by
     Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral}. Pulling the
     Haar-cointegral property back across the action whitening gauge
-    (Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral}), across the fusion
-    whitening gauge $F^g$ via~(1), across the unit-normalizing gauge $G_u$, and
+    (Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral} and
+    Lemma~\ref{lem:mpo_action_l_matrix_gauge_alignment}), across the fusion
+    whitening gauge $F^g$ via~(1), across the unit-normalizing gauge $G_u$
+    (Lemma~\ref{lem:mpo_action_l_matrix_gauge_alignment}), and
     finally across virtual-bond invariance completes the proof.
 \end{proof}
 
@@ -292,10 +306,11 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
     \leanok
     \uses{def:mpo_mb_fixed_f_phase_equiv,def:mpo_mb_block_permutation,def:mposym_fusion_ring,def:mpo_block_scalar_physical_gram,lem:mpo_virtual_bond_gauge_transport,lem:mpo_fusion_gram_whitening}
     Let $(N,e,\mathrm{dual})$ be a fusion ring with fusion $F$-symbols $F$, let
-    $s\ge 1$, and let $A_0,A_1$ be $s$-block MPS families of arbitrary positive
-    (possibly unequal) bond dimensions $D_0,D_1:\Fin{s}\to\N_{>0}$ satisfying
-    block-scalar physical Gram identities
-    $\sum_i(A_{p,x}^i)^\dagger A_{p,x}^i=\gamma_{p,x}\Id_{D_{p,x}}$
+    $s\ge 1$, and let $A_0,A_1$ be $s$-block MPS families of physical
+    dimensions $d_0,d_1$ and arbitrary positive (possibly unequal) bond
+    dimensions $D_0,D_1:\Fin{s}\to\N_{>0}$ satisfying block-scalar physical
+    Gram identities
+    $\sum_{i=0}^{d_p-1}\overline{(A_{p,x}^i)_{a,b}}\,(A_{p,y}^i)_{u,v}=\delta_{x,y}\,\delta_{a,u}\,\delta_{b,v}\,\gamma_{p,x}$
     ($\gamma_{p,x}>0$, $p\in\{0,1\}$). Let $(O_0,V^{F_0},W^{F_0})$ and
     $(O_1,V^{F_1},W^{F_1})$ be normal pairwise gauge-phase-inequivalent fusing
     MPO families of positive bond dimensions $\chi_{0,a},\chi_{1,a}>0$ with
@@ -305,16 +320,16 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
     $(V^{A_0},W^{A_0})$ and $(V^{A_1},W^{A_1})$ on $A_0$ and $A_1$. Suppose
     there exist invertible virtual-bond gauges
     $X_{0,a}\in\GL(\chi_{0,a},\C)$ and $X_{1,a}\in\GL(\chi_{1,a},\C)$ making
-    $O'_{p,a}=X_{p,a}O_{p,a}X_{p,a}^{-1}$ column-unitary.
+    $O'_{p,a}=X_{p,a}^{-1}O_{p,a}X_{p,a}$ column-unitary.
     \begin{enumerate}
         \item \emph{General bidirectional classification under coboundary-proportional
                   fusion Gram matrices:} if there exist positive scalars
               $\kappa_a>0$ such that the gauge-transported fusion synthesis
               maps $W^{F_p,t}$ satisfy
               \begin{align}
-                  G^F(W^{F_1,t})_{a,b,c}
+                  H^F(W^{F_1,t})_{a,b,c}
                    & = \left(\frac{\kappa_a\kappa_b}{\kappa_c}\right)^2
-                  G^F(W^{F_0,t})_{a,b,c}
+                  H^F(W^{F_0,t})_{a,b,c}
                   \label{eq:mpo_mb_fusion_gram_coboundary}
               \end{align}
               for all $a,b,c\in\Fin{r}$, then $(A_0,O_0,W^{F_0})$ and
@@ -339,7 +354,7 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_mb_weighted_canonical_parent_path,lem:mpo_mb_endpoint_gauge_pullback_and_normalization,lem:mpo_mb_automatic_haar_cointegral,lem:mpo_mb_embedded_invariance_and_necessity,lem:mpo_mb_block_reindexing_transport,thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv,lem:mpo_fusion_gram_whitening,lem:mpo_automatic_periodic_adjoint_and_noniso_l,lem:mpo_virtual_bond_gauge_transport,def:mpo_joint_weighted_frobenius_reciprocity}
+    \uses{lem:mpo_mb_weighted_canonical_parent_path,lem:mpo_mb_endpoint_gauge_pullback_and_normalization,lem:mpo_mb_automatic_haar_cointegral,lem:mpo_mb_embedded_invariance_and_necessity,lem:mpo_mb_block_reindexing_transport,lem:mpo_action_l_matrix_gauge_alignment,thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv,lem:mpo_automatic_periodic_adjoint_and_noniso_l,def:mpo_joint_weighted_frobenius_reciprocity}
     For the forward implication ($\Rightarrow$) in~(1),
     Lemma~\ref{lem:mpo_mb_automatic_haar_cointegral}(2) automatically furnishes
     a multi-block Haar cointegral for $L(W^{F_0},V^{A_0},W^{A_0})$ from the
@@ -371,13 +386,15 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
     $\beta_a=z\kappa_a^{-1}$ and rescaling $W^{F_1,c}_{a,b,c,\mu}=c_\beta(a,b,c)W^{F_1,t}_{a,b,c,\mu}$,
     $V^{F_1,c}_{a,b,c,\mu}=c_\beta(a,b,c)^{-1}V^{F_1,t}_{a,b,c,\mu}$ with
     $c_\beta(a,b,c)=\beta_a\beta_b\beta_c^{-1}$ equalizes both the full fusion
-    Gram matrices ($G^F(W^{F_1,c})=G^F(W^{F_0,t})$) and the $(e,e,e)$ scalar
+    Gram matrices ($H^F(W^{F_1,c})=H^F(W^{F_0,t})$) and the $(e,e,e)$ scalar
     entry while preserving $L$-matrix $\GL$-gauge equivalence via
-    $G_\beta(a,x,y)=\beta_a^{-1}\Id$. Consequently, fusion Gram whitening
-    (Lemma~\ref{lem:mpo_fusion_gram_whitening}) produces the exact same
-    whitening gauge $F^g_1=F^g_0$ on both endpoints, preserving the $(e,e,e)$
-    alignment and $L$-matrix gauge equivalence of the whitened isometric fusion
-    families $(V^{F_0,w},W^{F_0,w})$ and $(V^{F_1,w},W^{F_1,w})$.
+    $G_\beta(a,x,y)=\beta_a^{-1}\Id$ (composed with $G_{u,0},G_{u,1}$ via
+    Lemma~\ref{lem:mpo_action_l_matrix_gauge_alignment}). Consequently, fusion
+    Gram whitening (Lemma~\ref{lem:mpo_fusion_gram_whitening}) produces the
+    exact same whitening gauge $F^g_1=F^g_0$ on both endpoints, preserving the
+    $(e,e,e)$ alignment and $L$-matrix gauge equivalence of the whitened
+    isometric fusion families $(V^{F_0,w},W^{F_0,w})$ and
+    $(V^{F_1,w},W^{F_1,w})$.
 
     Automatic periodic adjoint duality
     (Lemma~\ref{lem:mpo_automatic_periodic_adjoint_and_noniso_l}) supplies the
@@ -403,7 +420,7 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
     Lemma~\ref{lem:mpo_mb_embedded_invariance_and_necessity}(1) proves~(1).
 
     For~(2), Lemma~\ref{lem:mpo_mb_endpoint_gauge_pullback_and_normalization}(3)
-    gives $G^F(W^{F_0,t})_{a,b,c}=G^F(W^{F_1,t})_{a,b,c}=\Id_{N^c_{ab}}$,
+    gives $H^F(W^{F_0,t})_{a,b,c}=H^F(W^{F_1,t})_{a,b,c}=\Id_{N^c_{ab}}$,
     discharging~(\ref{eq:mpo_mb_fusion_gram_coboundary}) with $\kappa_a=1$.
 \end{proof}
 
@@ -415,7 +432,7 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
         MPSTensor.MPOSymmetry.repS3Regular_not_equalBond,
         MPSTensor.MPOSymmetry.repS3Regular_isSamePhase_iff_actionLMatrixPermGaugeEquiv}
     \leanok
-    \uses{def:mpo_joint_rep_s3_regular_data,def:mpo_mb_fixed_f_phase_equiv,def:mpo_mb_block_permutation,def:mposym_fusion_ring}
+    \uses{def:mpo_joint_rep_s3_regular_data,def:mpo_mb_fixed_f_phase_equiv,def:mpo_mb_block_permutation,def:mposym_fusion_ring,def:mpo_block_scalar_physical_gram}
     Let $(N^{\mathrm{Rep}(S_3)},0,\id)$ be the rank-$3$ fusion table of
     $\mathrm{Rep}(S_3)$ with regular-module Clebsch--Gordan synthesis maps
     $W^{\mathrm{CG}}$, regular-module MPO family $O^{\mathrm{Rep}(S_3)}$, and
@@ -447,11 +464,11 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
               phase if and only if their action $L$-matrices are
               block-permutation $\GL$-gauge equivalent:
               \begin{align}
-                  (A^{\mathrm{Rep}(S_3)},O^{\mathrm{Rep}(S_3)},W^{\mathrm{CG}})
+                   & (A^{\mathrm{Rep}(S_3)},O^{\mathrm{Rep}(S_3)},W^{\mathrm{CG}})
                   \sim_{\mathrm{phase},F^{\mathrm{Rep}(S_3)}}
                   (A_1,O_1,W^{F_1})
-                  \iff
-                  L\bigl(W^{\mathrm{CG}},(W^{\mathrm{CG}})^\dagger,W^{\mathrm{CG}}\bigr)
+                  \nonumber                                                                      \\
+                   & \iff L\bigl(W^{\mathrm{CG}},(W^{\mathrm{CG}})^\dagger,W^{\mathrm{CG}}\bigr)
                   \sim_{S_3,\GL}
                   L(W^{F_1},V^{A_1},W^{A_1}).
                   \label{eq:mpo_mb_rep_s3_iff}
@@ -460,18 +477,20 @@ unequal bond dimensions $D=(1,2,1)$, strictly outside the equal-bond theorem.
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_mb_unequal_bond_phase_classification,def:mpo_joint_rep_s3_regular_data,thm:mpo_joint_rep_s3_regular_bns}
+    \uses{thm:mpo_mb_unequal_bond_phase_classification,thm:mpo_cap_realized_subset_coupled_pentagon}
     The fusion-ring axioms of $(N^{\mathrm{Rep}(S_3)},0,\id)$ and the
     inequality $N^{\mathrm{Rep}(S_3)}_{1,0,1}=1>0$, $D_1=2\ne 1=D_0$ follow by
     finite inspection of the $\mathrm{Rep}(S_3)$ fusion table. Because the
     Clebsch--Gordan decomposition is exact and biorthogonal on normal,
-    pairwise gauge-phase-inequivalent MPO blocks, the fusion $F$-move for
-    $F^{\mathrm{Rep}(S_3)}$ follows directly from the exact associativity of
-    $W^{\mathrm{CG}}$. Finally,
-    Definition~\ref{def:mpo_joint_rep_s3_regular_data} and
-    Theorem~\ref{thm:mpo_joint_rep_s3_regular_bns} supply the block-scalar
-    physical Gram identities on $A^{\mathrm{Rep}(S_3)}$, column unitarity of
-    $O^{\mathrm{Rep}(S_3)}$ (trivial virtual-bond gauge $X_a=\Id$), and
-    isometric Clebsch--Gordan fusion maps, so
-    Theorem~\ref{thm:mpo_mb_unequal_bond_phase_classification}(2) yields~(\ref{eq:mpo_mb_rep_s3_iff}).
+    pairwise gauge-phase-inequivalent MPO blocks,
+    Theorem~\ref{thm:mpo_cap_realized_subset_coupled_pentagon} supplies the
+    fusion $F$-move for $W^{\mathrm{CG}}$ with respect to
+    $F^{\mathrm{Rep}(S_3)}$. Finally,
+    Definition~\ref{def:mpo_joint_rep_s3_regular_data} supplies the
+    block-scalar physical Gram identities on $A^{\mathrm{Rep}(S_3)}$, column
+    unitarity of $O^{\mathrm{Rep}(S_3)}$ (trivial virtual-bond gauge
+    $X_a=\Id$), and isometric Clebsch--Gordan fusion maps, so
+    Theorem~\ref{thm:mpo_mb_unequal_bond_phase_classification}(2) (with
+    trivial virtual-bond gauges on both endpoints)
+    yields~(\ref{eq:mpo_mb_rep_s3_iff}).
 \end{proof}

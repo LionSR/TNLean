@@ -800,9 +800,8 @@ def jointMixedCanonicalParentAttachmentPath_toMultiBlockPointwise {r s d₀ d₁
           mixedEndpointBondGauge (hg a).G₀ (hg a).G₁ (hg a).c = 1 := by
       simpa only [inv_inv] using mixedEndpointBondGauge_mul (hg a).H₀ (hg a).H₁
         (hg a).G₀ (hg a).G₁ (inv_ne_zero (hg a).hc) (hg a).hHG₀ (hg a).hHG₁
-    have h1map : (1 : Matrix (Fin (χ₀ a + χ₁ a)) (Fin (χ₀ a + χ₁ a)) ℂ).map (starRingEnd ℂ) =
-        1 := by ext i j; by_cases hij : i = j <;> simp [Matrix.one_apply, hij]
-    simpa only [mpoWithBoundary_one, h1map, Matrix.mul_one, hHG] using h1
+    simpa only [mpoWithBoundary_one, Matrix.map_one (starRingEnd ℂ) (map_zero _) (map_one _),
+      Matrix.mul_one, hHG] using h1
   have hDualM : ∀ a x y, 0 < M a x y → 0 < M (dual a) y x := fun a x y hm ↦ by
     rwa [dual_mult_eq_of_transpose_mul_smul_one dual hdual (fun b u v ↦ (hg b).M₀ u v)
       (fun b u v ↦ (hg b).N₁ u v) (fun b _ _ ↦ ((hg b).c)⁻¹)

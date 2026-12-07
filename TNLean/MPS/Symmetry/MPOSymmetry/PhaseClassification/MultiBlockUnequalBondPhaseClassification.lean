@@ -30,6 +30,17 @@ raw MPO unitarity, isometric action intertwiners, explicit dual-channel gauges, 
    classifies unequal-bond `Rep(S₃)` regular-module phases (`D = (1, 2, 1)`), strictly outside the
    equal-bond theorem.
 
+**Scope restriction (pointwise exact-MPS interior paths, block-scalar physical Gram,
+virtual-bond-unitarizable endpoint MPOs, and fixed `F`-symbols):** Relative to GLM23 §5, the
+unequal-bond bidirectional phase classification and `Rep(S₃)` corollary in this module apply to
+fixed-`F` phase equivalence along pointwise bounded-bond exact-MPS interior ground spaces, for
+endpoint MPS families with block-scalar physical Gram matrices (`IsBlockScalarPhysicalGram`),
+virtual-bond-unitarizable normal pairwise-distinct endpoint MPOs with identity unit channels, and
+coboundary-proportional gauge-transported fusion Gram matrices (automatic when the transported
+fusion maps are isometric). Non-scalar physical Gram matrices and beyond-MPS gapped Hamiltonian
+necessity without pointwise bounded-bond exact-MPS ground lines remain open. Documented in
+`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (`defphase`, lines 517–605,
 1240–1331, 1551–1777) and Appendix B (lines 2463–2466).
 -/
@@ -552,16 +563,12 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_blockScalarGram
       refine ⟨Gβ, fun a b c x y z i j k μ ↦ ?_⟩
       have hsc : actionLMatrix WF₁c VA₁t WA₁t a b x y ⟨z, i, j⟩ ⟨c, k, μ⟩ =
           cβ a b c * actionLMatrix WF₁t VA₁t WA₁t a b x y ⟨z, i, j⟩ ⟨c, k, μ⟩ := by
-        have hkron : kronId (cβ a b c • WF₁t a b c μ) (D₁σ x) =
-            cβ a b c • kronId (WF₁t a b c μ) (D₁σ x) := by
-          ext u v; obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective u
-          obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective v
-          simp [kronId, mul_assoc]
         change (D₁σ y : ℂ)⁻¹ * Matrix.trace (sequentialActionAnalysis VA₁t a b x ⟨⟨z, j⟩, ⟨y, i⟩⟩ *
             (kronId (cβ a b c • WF₁t a b c μ) (D₁σ x) * WA₁t c x y k)) =
           cβ a b c * ((D₁σ y : ℂ)⁻¹ * Matrix.trace (sequentialActionAnalysis VA₁t a b x
             ⟨⟨z, j⟩, ⟨y, i⟩⟩ * (kronId (WF₁t a b c μ) (D₁σ x) * WA₁t c x y k)))
-        rw [hkron, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]; ring
+        rw [kronId, kronId, Matrix.smul_kronecker, Matrix.submatrix_smul, Pi.smul_apply,
+          Pi.smul_apply, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]; ring
       rw [Finset.sum_eq_single i (fun i' _ hne ↦ Finset.sum_eq_zero fun _ _ ↦
           Finset.sum_eq_zero fun _ _ ↦ by simp [Gβ, Ne.symm hne]) (by simp),
         Finset.sum_eq_single j (fun j' _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
@@ -688,43 +695,34 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_bl
       hO₁_col hκ hGramF⟩
 
 /-- **Isometric-fusion specialization with zero fusion-Gram assumption:** for arbitrary unequal
-block dimensions `D₀, D₁ : Fin s → ℕ`, column-unitary normal distinct endpoint MPOs with isometric
-fusion maps (`VF₀ = WF₀ᴴ`, `VF₁ = WF₁ᴴ`), and `IsBlockScalarPhysicalGram`, fixed-`F` phase
-equivalence holds if and only if `ActionLMatrixPermGaugeEquiv` holds.
+block dimensions `D₀, D₁ : Fin s → ℕ`, virtual-bond-unitarizable normal distinct endpoint MPOs
+whose gauge-transported fusion maps are isometric (`VF₀^t = (WF₀^t)ᴴ`, `VF₁^t = (WF₁^t)ᴴ`), and
+`IsBlockScalarPhysicalGram`, fixed-`F` phase equivalence holds if and only if
+`ActionLMatrixPermGaugeEquiv` holds.
 Source: GLM23, `arXiv:2203.12563v3`, §§3 & 5. -/
 theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_isometricFusion
-    (hO₀_col : ∀ a i j, ∑ k, (O₀ a (k, i))ᴴ * O₀ a (k, j) = if i = j then 1 else 0)
-    (hO₁_col : ∀ a i j, ∑ k, (O₁ a (k, i))ᴴ * O₁ a (k, j) = if i = j then 1 else 0)
-    (hIsoF₀ : ∀ a b c μ, VF₀ a b c μ = (WF₀ a b c μ)ᴴ)
-    (hIsoF₁ : ∀ a b c μ, VF₁ a b c μ = (WF₁ a b c μ)ᴴ) :
+    (X₀ : ∀ a, GL (Fin (χ₀ a)) ℂ) (X₁ : ∀ a, GL (Fin (χ₁ a)) ℂ)
+    (hO₀_col : ∀ a i j,
+      ∑ k, (virtualBondGaugeMPO (X₀ a) (O₀ a) (k, i))ᴴ * virtualBondGaugeMPO (X₀ a) (O₀ a) (k, j) =
+        if i = j then 1 else 0)
+    (hO₁_col : ∀ a i j,
+      ∑ k, (virtualBondGaugeMPO (X₁ a) (O₁ a) (k, i))ᴴ * virtualBondGaugeMPO (X₁ a) (O₁ a) (k, j) =
+        if i = j then 1 else 0)
+    (hIsoF₀ : ∀ a b c μ, virtualBondGaugeFusionAnalysis X₀ VF₀ a b c μ =
+      (virtualBondGaugeFusionSynthesis X₀ WF₀ a b c μ)ᴴ)
+    (hIsoF₁ : ∀ a b c μ, virtualBondGaugeFusionAnalysis X₁ VF₁ a b c μ =
+      (virtualBondGaugeFusionSynthesis X₁ WF₁ a b c μ)ᴴ) :
     IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁ O₀ O₁ WF₀ WF₁ ↔
-      ActionLMatrixPermGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁ := by
-  have hvgO {d' : ℕ} {χ' : Fin r → ℕ} (O : ∀ a : Fin r, MPOTensor d' (χ' a)) (a : Fin r) :
-      virtualBondGaugeMPO (1 : GL (Fin (χ' a)) ℂ) (O a) = O a := by
-    funext ij; simp [virtualBondGaugeMPO]
-  have hvgWF {χ' : Fin r → ℕ}
-      (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ' a * χ' b)) (Fin (χ' c)) ℂ) :
-      virtualBondGaugeFusionSynthesis (fun _ ↦ (1 : GL _ ℂ)) WF = WF := by
-    funext a b c μ
-    change stackedBondMap (1 : Matrix (Fin (χ' a)) (Fin (χ' a)) ℂ)
-      (1 : Matrix (Fin (χ' b)) (Fin (χ' b)) ℂ) * WF a b c μ * 1 = WF a b c μ
-    have h1 : stackedBondMap (1 : Matrix (Fin (χ' a)) (Fin (χ' a)) ℂ)
-        (1 : Matrix (Fin (χ' b)) (Fin (χ' b)) ℂ) = 1 := by
-      ext p q; obtain ⟨⟨u₁, u₂⟩, rfl⟩ := finProdFinEquiv.surjective p
-      obtain ⟨⟨v₁, v₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-      by_cases hu : u₁ = v₁ <;> by_cases hv : u₂ = v₂ <;>
-        simp [stackedBondMap, Matrix.one_apply, hu, hv]
-    rw [h1, Matrix.one_mul, Matrix.mul_one]
-  exact isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_blockScalarGram
+      ActionLMatrixPermGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁ :=
+  isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_blockScalarGram
     hs hD₀ hD₁ hχ₀ hχ₁ hN A₀ A₁ hGram₀ hGram₁ O₀ O₁ hNorm₀ hNorm₁ hDistinct₀ hDistinct₁
     hχ₀_unit hχ₁_unit hO₀_unit hO₁_unit VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁ hF₀ hA₀ hF₁ hA₁
-    hFmove₀ hFmove₁ (fun _ ↦ 1) (fun _ ↦ 1)
-    (fun a i j ↦ by simpa [hvgO O₀] using hO₀_col a i j)
-    (fun a i j ↦ by simpa [hvgO O₁] using hO₁_col a i j)
-    (κ := fun _ ↦ 1) (fun _ ↦ one_pos)
+    hFmove₀ hFmove₁ X₀ X₁ hO₀_col hO₁_col (κ := fun _ ↦ 1) (fun _ ↦ one_pos)
     (fun a b c ↦ by
-      simp [hvgWF WF₀, hvgWF WF₁, fusionGramMatrix_eq_one_of_isometric hχ₀ hF₀ hIsoF₀,
-        fusionGramMatrix_eq_one_of_isometric hχ₁ hF₁ hIsoF₁])
+      simp [fusionGramMatrix_eq_one_of_isometric hχ₀
+          (isBiorthogonalDecomposition_virtualBondGaugeFusion hF₀ X₀) hIsoF₀,
+        fusionGramMatrix_eq_one_of_isometric hχ₁
+          (isBiorthogonalDecomposition_virtualBondGaugeFusion hF₁ X₁) hIsoF₁])
 
 end UnequalBondPhaseClassification
 
@@ -793,15 +791,42 @@ theorem repS3Regular_isSamePhase_iff_actionLMatrixPermGaugeEquiv
         repS3Irrep A₁ repS3MPO O₁ repS3CG WF₁ ↔
       ActionLMatrixPermGaugeEquiv repS3CG (fun a x y μ ↦ (repS3CG a x y μ)ᴴ) repS3CG
         WF₁ VA₁ WA₁ := by
+  have hχ₀ : ∀ a, 0 < repS3Dim a := repS3RegularFusionBase.hDim₀
+  have hO₀_col : ∀ a i j, ∑ k, (repS3MPO a (k, i))ᴴ * repS3MPO a (k, j) =
+      if i = j then 1 else 0 := repS3RegularFrobeniusReciprocity.hO₀_col
   exact isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_isometricFusion
-    (by decide : 0 < 3) repS3RegularFusionBase.hD₀ hD₁ repS3RegularFusionBase.hDim₀ hχ₁
+    (by decide : 0 < 3) repS3RegularFusionBase.hD₀ hD₁ hχ₀ hχ₁
     isFusionRing_repS3Mult repS3Irrep A₁ repS3Irrep_isBlockScalarPhysicalGram hGram₁ repS3MPO O₁
     repS3RegularFusionBase.hNorm₀ hNorm₁ repS3RegularFusionBase.hDistinct₀ hDistinct₁
     repS3RegularFusionBase.hχ₀_unit hχ₁_unit repS3RegularFusionBase.hO₀_unit hO₁_unit
-    repS3RegularFusionBase.VF₀ repS3CG repS3RegularFusionBase.VA₀ repS3CG VF₁ WF₁ VA₁ WA₁
-    repS3RegularFusionBase.hF₀ repS3RegularFusionBase.hA₀ hF₁ hA₁
-    satisfiesFusionSynthesisFMove_repS3CG hFmove₁
-    repS3RegularFrobeniusReciprocity.hO₀_col hO₁_col (fun _ _ _ _ ↦ rfl) hIsoF₁
+    (fun a b c μ ↦ (repS3CG a b c μ)ᴴ) repS3CG (fun a x y μ ↦ (repS3CG a x y μ)ᴴ) repS3CG
+    VF₁ WF₁ VA₁ WA₁ repS3RegularFusionBase.hF₀ repS3RegularFusionBase.hA₀ hF₁ hA₁
+    satisfiesFusionSynthesisFMove_repS3CG hFmove₁ (fun _ ↦ 1) (fun _ ↦ 1)
+    (fun a i j ↦ by
+      have h : ∀ p, virtualBondGaugeMPO (1 : GL (Fin (repS3Dim a)) ℂ) (repS3MPO a) p =
+          repS3MPO a p := fun p ↦ by simp [virtualBondGaugeMPO]
+      simpa only [h] using hO₀_col a i j)
+    (fun a i j ↦ by
+      have h : ∀ p, virtualBondGaugeMPO (1 : GL (Fin (χ₁ a)) ℂ) (O₁ a) p = O₁ a p :=
+        fun p ↦ by simp [virtualBondGaugeMPO]
+      simpa only [h] using hO₁_col a i j)
+    (fun a b c μ ↦ by
+      change (1 : Matrix (Fin (repS3Dim c)) (Fin (repS3Dim c)) ℂ) * (repS3CG a b c μ)ᴴ *
+          stackedBondMap (1 : Matrix (Fin (repS3Dim a)) (Fin (repS3Dim a)) ℂ)
+            (1 : Matrix (Fin (repS3Dim b)) (Fin (repS3Dim b)) ℂ) =
+        (stackedBondMap (1 : Matrix (Fin (repS3Dim a)) (Fin (repS3Dim a)) ℂ)
+            (1 : Matrix (Fin (repS3Dim b)) (Fin (repS3Dim b)) ℂ) * repS3CG a b c μ *
+          (1 : Matrix (Fin (repS3Dim c)) (Fin (repS3Dim c)) ℂ))ᴴ
+      rw [stackedBondMap_one, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_one])
+    (fun a b c μ ↦ by
+      change (1 : Matrix (Fin (χ₁ c)) (Fin (χ₁ c)) ℂ) * VF₁ a b c μ *
+          stackedBondMap (1 : Matrix (Fin (χ₁ a)) (Fin (χ₁ a)) ℂ)
+            (1 : Matrix (Fin (χ₁ b)) (Fin (χ₁ b)) ℂ) =
+        (stackedBondMap (1 : Matrix (Fin (χ₁ a)) (Fin (χ₁ a)) ℂ)
+            (1 : Matrix (Fin (χ₁ b)) (Fin (χ₁ b)) ℂ) * WF₁ a b c μ *
+          (1 : Matrix (Fin (χ₁ c)) (Fin (χ₁ c)) ℂ))ᴴ
+      rw [stackedBondMap_one, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_one,
+        hIsoF₁ a b c μ])
 
 end RepS3RegularPhaseCorollary
 

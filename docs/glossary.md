@@ -4185,8 +4185,9 @@ involve no boundary.
   block-scalar physical Gram matrices and virtual-bond-unitarizable normal
   endpoint MPOs with identity unit channels and coboundary-proportional
   gauge-transported fusion Gram matrices (automatic with no fusion-Gram
-  assumption for isometric fusion maps, including the concrete unequal-bond
-  `Rep(S₃)` regular-module corollary at `D = (1, 2, 1)`), deriving the
+  assumption when the gauge-transported fusion maps are isometric, including
+  the concrete unequal-bond `Rep(S₃)` regular-module corollary at
+  `D = (1, 2, 1)`), deriving the
   multi-block Haar cointegral and weighted three-stage canonical parent path
   without equal-bond, joint-scalar-Gram, raw-MPO-unitarity, isometric-action,
   explicit dual-gauge, or periodic-adjoint assumptions; the Yang--Lee Fibonacci
