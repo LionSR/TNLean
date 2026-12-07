@@ -38,6 +38,22 @@ open scoped Matrix BigOperators Pointwise ComplexOrder
 
 /-! ## Section 1: Single-block subspace-product expansion -/
 
+namespace Submodule
+
+/-- Rank-nullity on a finite-dimensional subspace:
+`finrank K (M.map f) + finrank K (M ⊓ ker f) = finrank K M`. -/
+theorem finrank_map_add_finrank_inf_ker {K V W : Type*} [Field K] [AddCommGroup V] [Module K V]
+    [FiniteDimensional K V] [AddCommGroup W] [Module K W] (f : V →ₗ[K] W)
+    (M : Submodule K V) :
+    finrank K (M.map f) + finrank K (M ⊓ ker f : Submodule K V) = finrank K M := by
+  have hEq : (ker (f.comp M.subtype)).map M.subtype = M ⊓ ker f := by
+    ext x; simp [mem_ker, Submodule.mem_inf]; tauto
+  rw [← hEq, Submodule.finrank_map_subtype_eq,
+    ← show range (f.comp M.subtype) = M.map f by rw [LinearMap.range_comp, M.range_subtype]]
+  exact LinearMap.finrank_range_add_finrank_ker _
+
+end Submodule
+
 section SingleBlockExpansion
 namespace Matrix
 
@@ -53,16 +69,6 @@ private def vLin {m : ℕ} : Mat (m + 1) →ₗ[ℂ] Vec m :=
   ⟨⟨fun M j => M (Fin.last m) j.castSucc, fun _ _ => rfl⟩, fun _ _ => rfl⟩
 private lemma uLin_apply {m} (M : Mat (m + 1)) (i) : uLin M i = M i.castSucc (Fin.last m) := rfl
 private lemma vLin_apply {m} (M : Mat (m + 1)) (j) : vLin M j = M (Fin.last m) j.castSucc := rfl
-
-private theorem finrank_map_add_finrank_inf_ker {V W : Type*} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] (f : V →ₗ[ℂ] W)
-    (M : Submodule ℂ V) :
-    finrank ℂ (M.map f) + finrank ℂ (M ⊓ ker f : Submodule ℂ V) = finrank ℂ M := by
-  have hEq : (ker (f.comp M.subtype)).map M.subtype = M ⊓ ker f := by
-    ext x; simp [mem_ker, Submodule.mem_inf]; tauto
-  rw [← hEq, Submodule.finrank_map_subtype_eq,
-    ← show range (f.comp M.subtype) = M.map f by rw [LinearMap.range_comp, M.range_subtype]]
-  exact LinearMap.finrank_range_add_finrank_ker _
 
 private def conjAlgEquiv {n : ℕ} (u : (Mat n)ˣ) : Mat n ≃ₐ[ℂ] Mat n :=
   AlgEquiv.ofLinearEquiv ⟨⟨⟨fun M => ↑u⁻¹ * M * u,
@@ -271,8 +277,9 @@ private theorem compressed_std_finrank_le_mul_add_mul {m : ℕ} (hm : 2 ≤ m)
       (hBlk X.1 (hKS X.2.1.1) i j).trans (hBlk Y.1 (hKS Y.2.1.1) i j).symm]
   have hrc_le : rc ≤ 1 := by simpa [rc] using LinearMap.finrank_le_finrank_of_injective hcKinj
   have hK_le : finrank ℂ K ≤ ru + rv + rc := by
-    have h1 := finrank_map_add_finrank_inf_ker uLin K; change ru + _ = _ at h1
-    have h2 := finrank_map_add_finrank_inf_ker vLin (K ⊓ ker uLin); change _ + rc = _ at h2
+    have h1 := Submodule.finrank_map_add_finrank_inf_ker uLin K; change ru + _ = _ at h1
+    have h2 := Submodule.finrank_map_add_finrank_inf_ker vLin (K ⊓ ker uLin)
+    change _ + rc = _ at h2
     have : finrank ℂ ((K ⊓ ker uLin).map vLin) ≤ rv :=
       finrank_mono (Submodule.map_mono inf_le_left)
     omega
@@ -339,7 +346,7 @@ private theorem compressed_std_finrank_le_mul_add_mul {m : ℕ} (hm : 2 ≤ m)
     have := finrank_mono (sup_le hP_le hQ_le); rw [hP_dim, hQ_dim] at hsup
     have : ru + rv + ru * rv ≤ m * ru + m * rv := by nlinarith
     omega
-  have hrnT := finrank_map_add_finrank_inf_ker πTL T
+  have hrnT := Submodule.finrank_map_add_finrank_inf_ker πTL T
   by_cases hrc0 : rc = 0
   · omega
   · have hKerPos : 1 ≤ finrank ℂ (T ⊓ ker πTL : Submodule ℂ (Mat (m + 1))) := by
@@ -622,8 +629,8 @@ theorem finrank_le_finrank_mul_add_mul_pi : ∀ {r : ℕ} {dim : Fin r → ℕ}
           rw [Submodule.add_eq_sup, Submodule.map_sup, Submodule.map_mul, Submodule.map_mul,
             ← Submodule.add_eq_sup]]
         exact (Submodule.finrank_map_le _ _).trans (finrank_mono hSK₀_le)
-      have h1 := finrank_map_add_finrank_inf_ker π₀.toLinearMap K
-      have h2 := finrank_map_add_finrank_inf_ker π₀.toLinearMap T
+      have h1 := Submodule.finrank_map_add_finrank_inf_ker π₀.toLinearMap K
+      have h2 := Submodule.finrank_map_add_finrank_inf_ker π₀.toLinearMap T
       change _ + finrank ℂ K₀ = finrank ℂ K at h1
       change _ + finrank ℂ T₀ = finrank ℂ T at h2
       change finrank ℂ K ≤ finrank ℂ T; omega
@@ -695,7 +702,11 @@ end MultiBlockLifting
 section MultiThreeChannelAndMPS
 open Matrix (mulVec_mulVec conjTranspose_mul mulVec_zero zero_mulVec one_mulVec)
 
-private theorem lower_eq_zero_of_proj_invariant {ι : Type*} [Fintype ι] {D : ℕ}
+namespace Channel
+
+/-- If an orthogonal projection `P` satisfies `(1 - P) * 𝔼_K(P) * (1 - P) = 0`, then every Kraus
+operator `K i` leaves the range of `P` invariant: `(1 - P) * K i * P = 0`. -/
+theorem lower_eq_zero_of_proj_invariant {ι : Type*} [Fintype ι] {D : ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) {P : Matrix (Fin D) (Fin D) ℂ}
     (hPh : Pᴴ = P) (hPsq : P * P = P)
     (hInv : (1 - P) * Kraus.transferMap K P * (1 - P) = 0) : ∀ i, (1 - P) * K i * P = 0 :=
@@ -705,8 +716,6 @@ private theorem lower_eq_zero_of_proj_invariant {ι : Type*} [Fintype ι] {D : �
       rw [conjTranspose_mul, conjTranspose_mul, Matrix.conjTranspose_sub,
         Matrix.conjTranspose_one, hPh]; simp only [mul_assoc]; rw [← mul_assoc P P, hPsq],
       ← Matrix.sum_mul, ← Matrix.mul_sum]; exact hInv
-
-namespace Channel
 
 /-- **Unrestricted multi-three-block channel Choi-rank lift.**
 Source: arXiv:1708.00029, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/

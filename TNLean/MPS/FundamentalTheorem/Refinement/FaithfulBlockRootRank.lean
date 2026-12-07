@@ -40,13 +40,16 @@ section FaithfulQutritAndQuartic
 
 namespace Channel
 
-private theorem fixedPoint_pow_of_fixedPoint {D : ℕ}
+/-- Any fixed point `F ρ = ρ` of a linear endomorphism `F` is fixed by every power `F ^ n`. -/
+theorem fixedPoint_pow_of_fixedPoint {D : ℕ}
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hFix : F ρ = ρ) : ∀ n : ℕ, (F ^ n) ρ = ρ
   | 0 => by simp
   | n + 1 => by rw [pow_succ', Module.End.mul_apply, fixedPoint_pow_of_fixedPoint hFix n, hFix]
 
-private theorem isIrreducibleFamily_of_single_isometry {ι : Type*} {D n : ℕ}
+/-- If a Kraus family `K` is unitarily intertwined with an irreducible Kraus family `B` via a
+unitary matrix `V`, then `K` is irreducible. -/
+theorem isIrreducibleFamily_of_single_isometry {ι : Type*} {D n : ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (B : ι → Matrix (Fin n) (Fin n) ℂ)
     (V : Matrix (Fin D) (Fin n) ℂ) (hiso : Vᴴ * V = 1) (hco : V * Vᴴ = 1)
     (hint : ∀ i, K i * V = V * B i) (hIrr : Kraus.IsIrreducibleFamily B) :
