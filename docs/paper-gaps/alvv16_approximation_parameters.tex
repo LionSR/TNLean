@@ -909,5 +909,61 @@ identify that family with the printed soft-truncated Generate procedure,
 assert measurability of a chosen Ritz basis, or prove a running-time bound.
 The separate energy procedure is not supplied by the Ritz conclusion.
 
+\section{Sample-once interleaved \texorpdfstring{$D s^2$}{D s\^{}2} tree at arbitrary per-merge failure}
+
+The preceding interleaved canonical tree carries node bound $D^6 s^3$ and
+hard-codes per-merge failure $(L+1)^{-2}$, while the separate one-final-trim
+construction reaches node bound $D s^2$ with arbitrary per-merge failure
+$\beta\in(0,1)$ without interleaving collective trimming into every round.
+The single-base sample-once construction closes this gap between the two
+hierarchies.
+
+Setting the single-base family count to
+$D = D_{\mathrm{inner}}^2 = (m\ell^2)^{44\ell}$ with
+$w = 1 + \log r + \log(1/\beta)$,
+$v = 1 + \log m + \log(1/g) + \log(1+w)$,
+$\ell = \lceil C(v^6/g + \sqrt{w}\,v^3/\sqrt{g})\rceil \ge 21$,
+uniform sample size $s = \lceil 4096\, r(\log D + w)\rceil \ge 2$,
+round count $k = \lceil \log_D s\rceil \ge 1$,
+node bound $M = D^k s \le D s^2$,
+overlap scale $a = 3 / (32 D^2 s^3) \le 3 / (32 D^{2k} s)$,
+$\tau = a^2 / 1048576$,
+$t = C_{\mathrm{tail}}(1 + \log(1/g) + \log(1/\tau))$, and
+$\Delta = 1 / (200000 D^6)$ gives $N_J \le D_{\mathrm{inner}}^2 = D$,
+$D^6\Delta = 1/200000 \le 10^{-5}$, leaf domination $q^{4\ell}\le D\le M$,
+and both truncation-tail and Chebyshev filter suppression for every
+$\beta\in(0,1]$ in
+\leanid{Real.exists_interleaved_single_base_physical_scalar_parameters}.
+
+At every long interval $J$, one rank-independent Haar sample of size $s$
+followed by $k$ interleaved rounds of family application and collective
+trimming yields unconditional dimension and recorded-generator cutwise
+Schmidt-rank bound $M = D^k s \le D s^2$ for every seed and every interval.
+The adaptive binary regional step is instantiated on adjacent intervals
+$[p,m)$ and $[m,r)$ in
+\leanid{TNLean.MPS.AreaLaw.prod_binary_failure_physical_dg_sampleOnce_step},
+and the full balanced product-Haar tree establishes Borel joint
+$3/200$-viability at $[0,L)$ and every listed internal interval with
+failure probability at most $(L-1)\beta$ in
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le}.
+Specializing to $\beta = 1/L^2$ for $L\ge 2$ yields strict overall success
+probability greater than $1 - 1/L$ in
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_high_prob}.
+Composing the same physical families and common trimming radius with literal
+final raw-filter-and-trim refinement on every successful seed produces an
+$r$-dimensional Ritz ground-space approximation mutually $\eta/2$-close to
+the ground space, with $\dim S\le M\le D s^2$ and every vector of the
+initial native root and Ritz subspace an open MPS of explicit bond
+$10^6(D_{\mathrm{common}} N_{\mathrm{final}})^2(L+1)M^2$, in
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz}.
+
+The remaining scope restrictions are therefore narrowed to: full block
+leaves of length at most $4\ell$, physical families generated from the
+hard-clipped Hamiltonian rather than the soft-truncated Generate procedure,
+the capped gap $g = \min\{\gamma, 1\}$, dependence of the single-base
+window $\ell$ on $\beta$ through $w = 1 + \log r + \log(1/\beta)$ (in
+particular $\log L$ scaling when $\beta = 1/L^2$), and the absence of a
+running-time bound or Ritz-basis measurability statement.
+
 \bibliography{references}
 \end{document}
