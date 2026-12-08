@@ -21,40 +21,54 @@
 
 \section{The source statement}
 
-Theorem~6.3 (\path{t:alg2}) of Arad, Landau, Vazirani and
-Vidick~\cite{Arad2016RigorousRG} (arXiv:1602.08828v2,
-\path{local_alg_arxiv_v2.tex}, lines~1869--1878, Figure~\path{fig:algo1},
-lines~1620--1645, and Figure~\path{fig:merge-prime}) asserts that under
-Assumption~(LD) the low-density algorithm $\mathrm{LOW}(H,\delta,(\eta,\mu))$
-returns, with probability at least $1-1/n$, an orthonormal family of low-energy
-matrix product states in time $2^{\mathrm{polylog}(n)}$. As in the companion
-polynomial-time ground-state algorithm of Landau, Vazirani and
-Vidick~\cite{Landau2015Polynomial}, the paper does not formalize a Turing
+Theorems~6.1 (\path{t:alg1}), 6.2 (\path{t:unique}), and~6.3 (\path{t:alg2}) of
+Arad, Landau, Vazirani and Vidick~\cite{Arad2016RigorousRG} (arXiv:1602.08828v2,
+\path{local_alg_arxiv_v2.tex}, lines~1777--1878, Figure~\path{fig:algo1},
+lines~1620--1645, and Figure~\path{fig:merge-prime}) assert respectively that:
+\begin{itemize}
+    \item under Assumption~(DG) (gapped degenerate ground space), the algorithm
+          returns with probability at least $1-1/n$ an orthonormal matrix
+          product basis of the ground space in time
+          $n^{\widetilde O(\gamma^{-2})}$;
+    \item for a frustration-free chain with a unique ground state $\Gamma$ and
+          spectral gap $\gamma$, running the merge tree with the
+          length-independent improving family of Theorem~\path{t:aisff} returns
+          an approximating matrix product state in universal polynomial time
+          whose degree is independent of $(q,\gamma)$; and
+    \item under Assumption~(LD), the low-density algorithm
+          $\mathrm{LOW}(H,\delta,(\eta,\mu))$ returns, with probability at
+          least $1-1/n$, an orthonormal family of low-energy matrix product
+          states in time $2^{\mathrm{polylog}(n)}$.
+\end{itemize}
+As in the companion polynomial-time ground-state algorithm of Landau, Vazirani
+and Vidick~\cite{Landau2015Polynomial}, the paper does not formalize a Turing
 machine or floating-point rounding analysis: each tensor-network linear-algebra
 primitive (initializing short leaves, constructing the fourth-order
-soft-truncated \textsc{Generate} matrix product operator family, tensor-merging
-adjacent interval subspaces, sampling a random subspace, applying words of
-matrix product operators, collective trimming, applying the constant-bond
-affine filter $I-H/A$, and compressed Ritz diagonalization) is counted as one
-polynomial-time step in the declared dimensions and bond budgets.
+soft-truncated or half-scale frustration-free \textsc{Generate} matrix product
+operator family, tensor-merging adjacent interval subspaces, sampling a random
+subspace, applying words of matrix product operators, collective trimming,
+applying the constant-bond affine filter $I-H/A$, and compressed Ritz
+diagonalization) is counted as one polynomial-time step in the declared
+dimensions and bond budgets.
 
 \section{What is formalized}
 
-The low-density algorithm is written as a deterministic query program over a
-query type\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ALVVQuery},
+All three algorithms are written as deterministic query programs over one
+common query type\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ALVVQuery},
     \leanid{TNLean.MPS.AreaLaw.ALVV.ALVVProgram},
     \leanid{TNLean.MPS.AreaLaw.ALVV.ALVVQuery.honestOracle},
     and \leanid{TNLean.MPS.AreaLaw.ALVV.ALVVQuery.queryCost} in
     \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/ALVVQuery}.}
 parametrized by the Haar sampling coordinates on every long interval of the
-balanced merge tree, with one query constructor for each of the eight
+balanced merge tree, with one query constructor for each of the nine
 tensor-network primitives above: short-leaf initialization, fourth-order
 soft-truncated \textsc{Generate} matrix product operator construction,
-adjacent-interval tensor merging, Haar subspace sampling, application of all
-length-$c$ words in an interval matrix product operator family, collective
-interval trimming, application of the exact two-local affine filter $K=I-H/A$
-(open matrix product operator bond at most $q^2+2$, zero clipping error), and
-compressed Ritz extraction on the full chain.
+half-scale frustration-free \textsc{Generate} matrix product operator
+construction, adjacent-interval tensor merging, Haar subspace sampling,
+application of all length-$c$ words in an interval matrix product operator
+family, collective interval trimming, application of the exact two-local affine
+filter $K=I-H/A$ (open matrix product operator bond at most $q^2+2$, zero
+clipping error), and compressed Ritz extraction on the full chain.
 
 Step~3 of the algorithm matches the iterated filter-and-trim loop of
 Figure~\path{fig:algo1} (lines~1634--1638) using the exact two-local affine
@@ -111,6 +125,49 @@ $E_0+\eta_{\mathrm{LD}}-\mu+\delta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ex
     and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_honest_success_quasipoly_cost}
     in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/LDTreeCost}.}
 
+Two polynomial-cost headline theorems sit in the exact same valid-oracle
+bond-certified query model:
+\begin{itemize}
+    \item \emph{Degenerate gapped ground spaces (Theorem~6.1, \path{t:alg1}).}
+          Using $R=c+1$ sequential factor-$D$ sample--improve--trim
+          macro-rounds (length-$1$ words of fourth-order soft \textsc{Generate}
+          only) per internal merge node together with Step~3 affine
+          filter-and-trim refinement ($c_0=0$, $c_1=\gamma/2$,
+          $M_{\mathrm{amp}}=1$), at fixed $q\ge 2$, $\gamma>0$,
+          $r_G\le C_r(L+1)^{p_r}$, and $1/\delta\le C_\delta(L+1)^{p_\delta}$,
+          the program achieves unconditional bond certification, output MPS
+          bond $B_{\mathrm{out}}\le C_{\mathrm{out}}(L+2)^{6p_r+2p_\delta+12}$,
+          total declared query cost at most
+          $C_{\mathrm{cost}}(L+2)^{P_{\mathrm{cost}}}$ with
+          $P_{\mathrm{cost}}\le 7\times 10^{29}((1+4/\gamma)^2\log q\cdot S^4+p_r+p_\delta+1)$,
+          and high-probability ($>1-1/L$) mutually $\delta/2$-close orthonormal
+          open-MPS Ritz states of energy at most $E_0+\delta$ for every valid
+          oracle.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost}
+              and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_honest_success_poly_cost}
+              in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost};
+              see \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_approximation_parameters.pdf}{the approximation-parameters note}.}
+    \item \emph{Unique frustration-free ground states (Theorem~6.2, \path{t:unique}).}
+          Using the length-independent half-scale frustration-free
+          \textsc{Generate} query constructor, at fixed $q\ge 2$, $\gamma>0$,
+          and $1/\delta\le C_\delta(L+1)^{p_\delta}$, the merge tree achieves
+          MPS bond $O((L+2)^{1+\varepsilon})$ and declared cost
+          $O((L+2)^{5+\varepsilon})$ for every $\varepsilon>0$, while the full
+          program achieves unconditional bond certification, output MPS bond
+          $B_{\mathrm{out}}\le C_{\mathrm{out}}(L+2)^{2p_\delta+6}$,
+          merge-tree cost at most $C_{\mathrm{tr}}(L+2)^6$, total declared cost
+          at most $C_{\mathrm{cost}}(L+2)^{6p_\delta+18}$ (universal degrees
+          independent of $q$ and $\gamma$), and high-probability ($>1-1/L$)
+          unit open-MPS output $z$ with overlap $|\langle z,\Gamma\rangle|\ge 1-\delta$,
+          mutual $\delta/2$-closeness to $\mathbb C\Gamma$, and energy at most
+          $\delta$ for every valid
+          oracle.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ffMergeTree_bond_and_cost_le_rpow},
+              \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost},
+              and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_honest_success_poly_cost}
+              in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFTreeMergeCostBounds}
+              and \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFTreeCost};
+              see \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_unique_ground_state_tree.pdf}{the unique frustration-free tree note}.}
+\end{itemize}
+
 \section{The restriction}
 
 Four aspects are declared or scoped rather than derived at the bit level.
@@ -118,17 +175,17 @@ Four aspects are declared or scoped rather than derived at the bit level.
 \begin{enumerate}
 \item \emph{Declared polynomial costs.} Each query is charged a declared
     polynomial cost in its dimension and MPS/MPO bond budgets in exact
-    arithmetic. No Turing-machine or circuit implementation of the eight
+    arithmetic. No Turing-machine or circuit implementation of the nine
     subroutines is verified; the source makes the same high-level cost count.
 \item \emph{Valid oracles.} Correctness and bond certification hold for every
     valid oracle: one that performs the deterministic linear-algebra primitives
-    exactly, returns any admissible fourth-order soft-truncated
-    \textsc{Generate} matrix product operator family respecting the certified
-    cardinality and open-MPO bond bounds, and returns any orthonormal basis of
-    the compressed Ritz subspace on the full chain. The honest oracle is valid.
-    The declared cost bound holds unconditionally for every oracle because the
-    program fixes all loop bounds and budgets deterministically from
-    $(L,q,r_G,\eta_{\mathrm{LD}},w,c_0,c_1,\delta)$.
+    exactly, returns any admissible fourth-order soft-truncated or half-scale
+    frustration-free \textsc{Generate} matrix product operator family
+    respecting the certified cardinality and open-MPO bond bounds, and returns
+    any orthonormal basis of the compressed Ritz subspace on the full chain.
+    The honest oracle is valid. The declared cost bound holds unconditionally
+    for every oracle because each program fixes all loop bounds and budgets
+    deterministically from its problem parameters.
 \item \emph{Sampling as input law.} As in the sampled route
     of~\cite{Landau2015Polynomial}, the Haar random unitaries on the long
     intervals of the merge tree are passed as a deterministic coordinate input

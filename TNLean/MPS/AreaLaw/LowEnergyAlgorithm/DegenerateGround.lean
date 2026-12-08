@@ -8,6 +8,7 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround
 
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGConstantNodeParent
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGConstantNodeTreeApproximation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGHalfScaleParameters
@@ -15,6 +16,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGMixedEntropy
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGOrthonormalMPSBasis
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGPrintedNodeTree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGSampleOnceParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FactorDMacroStep
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters

@@ -293,13 +293,20 @@ in~\cite{gap:alvv16_cost_model}.
     Lemma~\ref{lem:full_interval_viability}).
 \end{proof}
 
-\begin{definition}[The low-density tensor-network operations, valid oracles, and declared costs]
+\begin{definition}[The ALVV tensor-network operations, valid oracles, and declared costs]
     \label{def:alvv_query_model}
     \lean{TNLean.MPS.AreaLaw.ALVV.softLDGenerateCount,
         TNLean.MPS.AreaLaw.ALVV.softLDGenerateMPOBond,
+        TNLean.MPS.AreaLaw.ALVV.ffHalfScaleConst,
+        TNLean.MPS.AreaLaw.ALVV.ffHalfScaleEll,
+        TNLean.MPS.AreaLaw.ALVV.ffHalfScaleCount,
+        TNLean.MPS.AreaLaw.ALVV.ffHalfScaleMPOBond,
+        TNLean.MPS.AreaLaw.ALVV.IsFFHalfScaleLongIntervalWordFamily,
+        TNLean.MPS.AreaLaw.ALVV.isIntervalOpenMPO_of_ff_operatorSchmidtRank_le,
         TNLean.MPS.AreaLaw.ALVV.ALVVQuery,
         TNLean.MPS.AreaLaw.ALVV.ALVVProgram,
         TNLean.MPS.AreaLaw.ALVV.honestGenerateMPOFamily,
+        TNLean.MPS.AreaLaw.ALVV.honestGenerateFFMPOFamily,
         TNLean.MPS.AreaLaw.ALVV.honestRitzExtract,
         TNLean.MPS.AreaLaw.ALVV.ALVVQuery.honestOracle,
         TNLean.MPS.AreaLaw.ALVV.leafSpaceCost,
@@ -323,10 +330,10 @@ in~\cite{gap:alvv16_cost_model}.
         TNLean.MPS.AreaLaw.ALVV.ALVVQuery.countQueries_le_cost,
         TNLean.MPS.AreaLaw.ALVV.ALVVQuery.cost_le_countQueries_mul_max}
     \leanok
-    \uses{lem:alvv_interval_mps_mpo_bounds,thm:soft_ld_tree_word_family,def:soft_ld_tree_scale}
-    Fix chain length $L$ and local dimension $q$. The low-density query type
-    consists of eight operations, each carrying explicit dimension and MPS/MPO
-    bond budgets and a declared cost equal to one unit plus a textbook
+    \uses{lem:alvv_interval_mps_mpo_bounds,thm:soft_ld_tree_word_family,def:soft_ld_tree_scale,thm:alvv_unique_ground_state_printed_node_tree}
+    Fix chain length $L$ and local dimension $q$. The ALVV tensor-network query
+    type consists of nine operations, each carrying explicit dimension and
+    MPS/MPO bond budgets and a declared cost equal to one unit plus a textbook
     polynomial in its budgets (see~\cite{gap:alvv16_cost_model}):
     \begin{enumerate}
         \item Short-leaf initialization on $[p,r)$ of width at most
@@ -335,6 +342,18 @@ in~\cite{gap:alvv16_cost_model}.
               construction on a long interval $[p,r)$ with family-size budget
               $D_{\max}$ and open-MPO bond budget $B_{\rm op}$: cost
               $1+D_{\max}Lq^2B_{\rm op}^2$.
+        \item Half-scale frustration-free \textsc{Generate} MPO family
+              construction on a long interval $[p,r)$ with declared family-size
+              budget $D_{\max}$ and open-MPO bond budget $B_{\rm op}$: cost
+              $1+D_{\max}Lq^2B_{\rm op}^2$. Writing $A_{\rm FF}\ge 1$ for the
+              universal constant of
+              Theorem~\ref{thm:alvv_unique_ground_state_printed_node_tree},
+              $d=\max\{q,2\}$, $g=\min\{\gamma,1\}$, and
+              $u=1+\log d+\log(1/g)$, its canonical length-independent scale
+              and budgets are
+              $\ell_{\rm FF}(q,\gamma)=\lceil A_{\rm FF}u^2/g\rceil$,
+              $D_{\rm FF}(q,\gamma)=(d\ell_{\rm FF}^2)^{22\ell_{\rm FF}}$, and
+              $B_{\rm FF}(q,\gamma)=(d^2+4)^{\ell_{\rm FF}^2+1}$.
         \item Adjacent-interval tensor merging of subspaces of dimensions at
               most $d_1,d_2$ and MPS bonds at most $b_1,b_2$: cost
               $1+d_1d_2Lq\max\{1,b_1,b_2\}^2$.
@@ -363,12 +382,23 @@ in~\cite{gap:alvv16_cost_model}.
     fourth-order soft \textsc{Generate} query with an admissible word family
     obeying Definition~\ref{def:soft_ld_tree_scale} and
     Theorem~\ref{thm:soft_ld_tree_word_family} with cardinality at most
-    $D_{\max}$ and open-MPO bond at most $B_{\rm op}$, and answers every Ritz
-    extraction query (when $k\le\dim R$) with an orthonormal basis of the
-    compressed Ritz subspace. The honest oracle is valid. Because every query
-    costs at least $1$, the number of queries along any run is at most its
-    declared cost, and the declared cost is at most the query count times any
-    uniform per-query ceiling.
+    $D_{\max}$ and open-MPO bond at most $B_{\rm op}$, answers every
+    long-interval frustration-free \textsc{Generate} query (when $\gamma>0$,
+    $4\ell_{\rm FF}<r-p$, $h_i\le I$, $H$ has a unique nonzero zero-energy
+    ground state with spectral gap $\gamma$, $D_{\max}\ge D_{\rm FF}$, and
+    $B_{\rm op}\ge B_{\rm FF}$) with a family of at most $D_{\max}$ interval
+    operators of open-MPO bond at most $B_{\rm op}$ witnessing a contraction
+    factor $\Delta>0$ with $D_{\rm FF}^6\Delta\le 10^{-5}$ and multi-round
+    ordered-word viability improvement $\Delta^k/(1-\delta)^2$ for the
+    zero-energy ground space, and
+    answers every Ritz extraction query (when $k\le\dim R$) with an orthonormal
+    basis of the compressed Ritz subspace. Every operator whose cutwise
+    operator Schmidt rank is bounded by $B_{\rm op}$ across all internal cuts
+    of $[p,r)$ has interval open-MPO bond dimension at most $B_{\rm op}$, so
+    the honest oracle is valid. Because every query costs at least $1$, the
+    number of queries along any run is at most its declared cost, and the
+    declared cost is at most the query count times any uniform per-query
+    ceiling.
 \end{definition}
 
 \begin{lemma}[Merge-tree and Step 3 computations: evaluation, bond certification, and declared cost]

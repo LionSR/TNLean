@@ -6,31 +6,35 @@ Authors: TNLean contributors
 import Cslib.Algorithms.Lean.Query.FreeM
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.IntervalMPSBounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFHalfScaleParameters
 import QICLean.Spectral.Eigenvalue.RitzCompression
 
 /-!
-# Linear-algebra query model and valid oracles for the ALVV low-density algorithm
+# Linear-algebra query model and valid oracles for the ALVV algorithms
 
-The low-density algorithm of Arad, Landau, Vazirani, and Vidick (ALVV, arXiv:1602.08828v2, Figure
-`fig:algo1`, `fig:merge-prime`, Theorem `t:aisgaplessefficient`, and Theorem 6.3 `t:alg2`)
-executes a sequence of matrix-product-state and matrix-product-operator operations on subintervals
-of a chain of length `L`: initializing short leaves, constructing fourth-order soft-truncated
-`Generate` MPO families, tensor-merging adjacent child subspaces, Haar-sampling a merged subspace,
-applying word products of an MPO family, collectively trimming an interval subspace, applying the
-exact 2-local affine filter `K = 1 - A⁻¹ • H`, and extracting an orthonormal Ritz basis of the
-compressed Hamiltonian.
+The merge-tree algorithms of Arad, Landau, Vazirani, and Vidick (ALVV, arXiv:1602.08828v2, Figure
+`fig:algo1`, `fig:merge-prime`, Theorem `t:aisgaplessefficient`, Theorem `t:aisff`, Theorem 6.1
+`t:alg1`, Theorem 6.2 `t:unique`, and Theorem 6.3 `t:alg2`) execute a sequence of
+matrix-product-state and matrix-product-operator operations on subintervals of a chain of length
+`L`: initializing short leaves, constructing fourth-order soft-truncated `Generate` MPO families
+or half-scale frustration-free improving MPO families, tensor-merging adjacent child subspaces,
+Haar-sampling a merged subspace, applying word products of an MPO family, collectively trimming an
+interval subspace, applying the exact 2-local affine filter `K = 1 - A⁻¹ • H`, and extracting an
+orthonormal Ritz basis of the compressed Hamiltonian.
 
-This module fixes the CSLib `FreeM` query model for that algorithm:
-- `ALVVQuery L q`: the inductive family of the eight primitives, carrying the declared dimension,
+This module fixes the CSLib `FreeM` query model for those algorithms:
+- `ALVVQuery L q`: the inductive family of the nine primitives, carrying the declared dimension,
   cardinality, and MPS/MPO bond budgets.
 - `ALVVQuery.honestOracle`: answers every query with the exact mathematical object used in
-  `SoftLDTreeFamily`, `CanonicalWordTrim`, `FullIntervalFilterTrimming`, and `RitzCompression`.
+  `SoftLDTreeFamily`, `FFHalfScaleParameters`, `CanonicalWordTrim`, `FullIntervalFilterTrimming`,
+  and `RitzCompression`.
 - `ALVVQuery.queryCost`: textbook polynomial declared cost in the carried dimensions and MPS/MPO
   bond budgets, obeying `1 ≤ queryCost op`.
 - `ALVVQuery.IsBondBounded`: certifies both input open-MPS vector bonds and open-MPO operator
   bonds (for `Generate` families and the Step 3 affine filter) at every query.
-- `ALVVQuery.IsValidOracle`: allows any valid soft-`Generate` MPO family and any orthonormal Ritz
-  eigensolver while keeping deterministic operations exact; `honestOracle` is valid.
+- `ALVVQuery.IsValidOracle`: allows any valid soft-`Generate` MPO family, any valid half-scale
+  frustration-free improving MPO family, and any orthonormal Ritz eigensolver while keeping
+  deterministic operations exact; `honestOracle` is valid.
 - `ALVVQuery.ForallQueries`, `countQueries_le_cost`, and `cost_le_countQueries_mul_max`.
 
 **Scope restriction (cost model):** The costs are declared, not derived. Arithmetic is exact, each
@@ -78,13 +82,132 @@ noncomputable def softLDGenerateMPOBond (L q : ℕ) (w etaLD : ℝ) : ℕ :=
 
 end SoftGenerateBounds
 
+section FFHalfScaleBounds
+
+/-- Universal constant `A ≥ 1` of the half-scale frustration-free improving family. Supporting
+ALVV, arXiv:1602.08828v2, Theorem `t:aisff`, lines 1580–1609, and Theorem `t:unique`,
+lines 1829–1855. -/
+noncomputable def ffHalfScaleConst : ℝ :=
+  Classical.choose exists_ff_half_scale_improving_family_regionTensorCoordinates
+
+/-- Outer window length `ℓ = ⌈A u² / g⌉₊` of the half-scale frustration-free improving family.
+Supporting ALVV, arXiv:1602.08828v2, Theorem `t:aisff` and Theorem `t:unique`. -/
+noncomputable def ffHalfScaleEll (q : ℕ) (γ : ℝ) : ℕ :=
+  let g := min γ 1
+  let d := max q 2
+  let u : ℝ := 1 + Real.log (d : ℝ) + Real.log (1 / g)
+  ⌈ffHalfScaleConst * u ^ 2 / g⌉₊
+
+/-- Canonical family-size bound `D = (d ℓ²)^{22 ℓ}` of the half-scale frustration-free improving
+family (independent of chain length `L`). Supporting ALVV, arXiv:1602.08828v2, Theorem `t:aisff`
+and Theorem `t:unique`. -/
+noncomputable def ffHalfScaleCount (q : ℕ) (γ : ℝ) : ℕ :=
+  let d := max q 2
+  let ℓ := ffHalfScaleEll q γ
+  (d * ℓ ^ 2) ^ (22 * ℓ)
+
+/-- Canonical open-boundary MPO bond bound `(d² + 4)^{ℓ² + 1}` of every member of the half-scale
+frustration-free improving family (independent of chain length `L`). Supporting ALVV,
+arXiv:1602.08828v2, Theorem `t:aisff` and Theorem `t:unique`. -/
+noncomputable def ffHalfScaleMPOBond (q : ℕ) (γ : ℝ) : ℕ :=
+  let d := max q 2
+  let ℓ := ffHalfScaleEll q γ
+  (d ^ 2 + 4) ^ (ℓ ^ 2 + 1)
+
+/-- Per-interval certificate for a half-scale frustration-free improving MPO word family
+`W : Fin n → Matrix ...` on `[p, r)`: asserts `Δ > 0` with `D⁶ Δ ≤ 10⁻⁵` and multi-round
+(`∀ k : ℕ`) ordered-word viability improvement `Δ^k / (1 - δ)²` for the zero-energy ground space
+`spectralSpanLE 0` in region-first coordinates. ALVV, arXiv:1602.08828v2, Theorem `t:aisff`
+(lines 1580–1609) and Theorem `t:unique` (lines 1829–1855). -/
+def IsFFHalfScaleLongIntervalWordFamily {L q : ℕ} (γ : ℝ)
+    (p r : ℕ) (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
+    {n : ℕ} (W : Fin n → Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ) : Prop :=
+  let D := ffHalfScaleCount q γ
+  let I := interval L p r
+  let hH : Φ.hamiltonian.IsHermitian :=
+    (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+  let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues 0
+  let Gmap := G.map (Entropy.regionTensorCoordinates q I).toLinearEquiv.toLinearMap
+  ∃ Δ : ℝ, 0 < Δ ∧ (D : ℝ) ^ 6 * Δ ≤ 1 / 100000 ∧
+    ∀ (k : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ (I → Fin q))) (δ : ℝ),
+      Submodule.IsViable δ S Gmap → δ < 1 →
+      Submodule.IsViable (Δ ^ k / (1 - δ) ^ 2)
+        (⨆ w : Fin k → Fin n, S.map ((List.ofFn fun j ↦
+          Matrix.toEuclideanCLM (𝕜 := ℂ) (n := I → Fin q) (W (w j))).prod :
+            EuclideanSpace ℂ (I → Fin q) →ₗ[ℂ]
+              EuclideanSpace ℂ (I → Fin q))) Gmap
+
+/-- Translates the prefix-cut operator Schmidt rank bound of `FFHalfScaleParameters` into the
+interval open-MPO certificate `IsIntervalOpenMPO`. Supporting ALVV, arXiv:1602.08828v2,
+Theorem `t:aisff` and Theorem `t:unique`. -/
+theorem isIntervalOpenMPO_of_ff_operatorSchmidtRank_le {L q p r B : ℕ}
+    (hpr : p ≤ r) (hrL : r ≤ L)
+    (M : Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ)
+    (hrank : ∀ c : ℕ,
+      let cut : Finset ↥(interval L p r) :=
+        Finset.univ.filter fun v : ↥(interval L p r) ↦ (v : Fin L) ∈ interval L 0 c
+      Matrix.operatorSchmidtRank (M.reindex
+        (ManyBody.cutEquiv (fun _ ↦ Fin q) cut)
+        (ManyBody.cutEquiv (fun _ ↦ Fin q) cut)) ≤ B) :
+    IsIntervalOpenMPO hpr hrL B M := by
+  let eJ := intervalShiftOrderIso hpr hrL
+  let M' : Matrix (Fin (r - p) → Fin q) (Fin (r - p) → Fin q) ℂ := fun x y ↦
+    M (fun u ↦ x (eJ.symm u)) (fun u ↦ y (eJ.symm u))
+  change IsOpenMPS (r - p) (q * q) B (fun z ↦ M'
+    (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (z v)).1)
+    (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (z v)).2))
+  rw [MPOTensor.isOpenMPS_paired_iff_internal_operatorSchmidtRank_le]
+  intro k hk0 hk
+  let A1 : Finset (Fin (r - p)) := interval (r - p) 0 k
+  let A2 : Finset ↥(interval L p r) :=
+    Finset.univ.filter fun v : ↥(interval L p r) ↦ (v : Fin L) ∈ interval L 0 (p + k)
+  have hA_iff (t : Fin (r - p)) : t ∈ A1 ↔ eJ t ∈ A2 := by
+    have heJ : (eJ t).1.val = p + t.val := rfl
+    simp only [A1, A2, ManyBody.mem_interval, Finset.mem_filter, Finset.mem_univ, true_and,
+      Nat.zero_le, heJ]
+    omega
+  let eL : {t : Fin (r - p) // t ∈ A1} ≃ {u : ↥(interval L p r) // u ∈ A2} :=
+    { toFun := fun t ↦ ⟨eJ t.1, (hA_iff t.1).mp t.2⟩
+      invFun := fun u ↦ ⟨eJ.symm u.1, (hA_iff (eJ.symm u.1)).mpr (by simp [u.2])⟩
+      left_inv := fun t ↦ Subtype.ext (eJ.symm_apply_apply t.1)
+      right_inv := fun u ↦ Subtype.ext (eJ.apply_symm_apply u.1) }
+  let eR : {t : Fin (r - p) // t ∉ A1} ≃ {u : ↥(interval L p r) // u ∉ A2} :=
+    { toFun := fun t ↦ ⟨eJ t.1, fun h ↦ t.2 ((hA_iff t.1).mpr h)⟩
+      invFun := fun u ↦ ⟨eJ.symm u.1, fun h ↦ u.2 (by simpa using (hA_iff (eJ.symm u.1)).mp h)⟩
+      left_inv := fun t ↦ Subtype.ext (eJ.symm_apply_apply t.1)
+      right_inv := fun u ↦ Subtype.ext (eJ.apply_symm_apply u.1) }
+  let fL := Equiv.piCongrLeft' (fun _ ↦ Fin q) eL
+  let fR := Equiv.piCongrLeft' (fun _ ↦ Fin q) eR
+  have hmat : ManyBody.cutOperator (X := fun _ ↦ Fin q) A1 M' =
+      (M.reindex (ManyBody.cutEquiv (fun _ ↦ Fin q) A2)
+        (ManyBody.cutEquiv (fun _ ↦ Fin q) A2)).submatrix (Prod.map fL fR) (Prod.map fL fR) := by
+    ext ⟨a1, b1⟩ ⟨a2, b2⟩
+    simp only [ManyBody.cutOperator, Matrix.reindex_apply, Matrix.submatrix_apply, Prod.map_apply,
+      M']
+    refine congrArg₂ M ?_ ?_ <;> (
+      funext u
+      by_cases hu : u ∈ A2
+      · have ht : eJ.symm u ∈ A1 := (hA_iff (eJ.symm u)).mpr (by simp [hu])
+        rw [ManyBody.cutEquiv_symm_apply_mem (X := fun _ ↦ Fin q) _ _ ht,
+          ManyBody.cutEquiv_symm_apply_mem (X := fun _ ↦ Fin q) _ _ hu]
+        rfl
+      · have ht : eJ.symm u ∉ A1 := fun h ↦ hu (by simpa using (hA_iff (eJ.symm u)).mp h)
+        rw [ManyBody.cutEquiv_symm_apply_not_mem (X := fun _ ↦ Fin q) _ _ ht,
+          ManyBody.cutEquiv_symm_apply_not_mem (X := fun _ ↦ Fin q) _ _ hu]
+        rfl)
+  rw [hmat]
+  exact (Matrix.operatorSchmidtRank_submatrix_prod_le _ fL fL fR fR).trans (hrank (p + k))
+
+end FFHalfScaleBounds
+
 section QueryType
 
-/-- **The MPS/MPO linear-algebra queries of the ALVV low-density algorithm**, indexed by answer
-type. Natural-number arguments `width`, `Dmax`, `Bop`, `d`, `d1`, `d2`, `b`, `b1`, `b2` record the
-declared dimension, cardinality, and MPS/MPO bond budgets used by `queryCost` and certified by
-`IsBondBounded`. ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, `fig:merge-prime`, Theorem
-`t:aisgaplessefficient`, and Theorem 6.3 `t:alg2`. -/
+/-- **The MPS/MPO linear-algebra queries of the ALVV ground-state and low-density algorithms**,
+indexed by answer type. Natural-number arguments `width`, `Dmax`, `Bop`, `d`, `d1`, `d2`, `b`,
+`b1`, `b2` record the declared dimension, cardinality, and MPS/MPO bond budgets used by
+`queryCost` and certified by `IsBondBounded`. ALVV, arXiv:1602.08828v2, Figure `fig:algo1`,
+`fig:merge-prime`, Theorem `t:aisgaplessefficient`, Theorem `t:aisff`, Theorem 6.1 (`t:alg1`),
+Theorem 6.2 (`t:unique`), and Theorem 6.3 (`t:alg2`). -/
 inductive ALVVQuery (L q : ℕ) : Type → Type
   /-- Initialize the full local Hilbert space on a short leaf `[p, r)` (`r - p ≤ width`). -/
   | leafSpace (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (width : ℕ) :
@@ -93,6 +216,15 @@ inductive ALVVQuery (L q : ℕ) : Type → Type
   `[p, r)` with declared cardinality bound `Dmax` and open-MPO bond bound `Bop`. -/
   | generateMPOFamily (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (hq : 2 ≤ q)
       (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (w etaLD : ℝ)
+      (Dmax Bop : ℕ) :
+      ALVVQuery L q (Σ n : ℕ, Fin n →
+        Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ)
+  /-- Construct a half-scale frustration-free improving MPO word family on a long interval
+  `[p, r)` with declared cardinality bound `Dmax` and open-MPO bond bound `Bop`. ALVV,
+  arXiv:1602.08828v2, Theorem `t:aisff` (lines 1580–1609) and Theorem `t:unique`
+  (lines 1829–1855). -/
+  | generateFFMPOFamily (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (hq : 2 ≤ q)
+      (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (γ : ℝ)
       (Dmax Bop : ℕ) :
       ALVVQuery L q (Σ n : ℕ, Fin n →
         Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ)
@@ -145,6 +277,52 @@ noncomputable def honestGenerateMPOFamily (p r : ℕ) (hpr : p ≤ r) (hrL : r �
     exact ⟨Classical.choose hex, Classical.choose (Classical.choose_spec hex)⟩
   · exact ⟨0, Fin.elim0⟩
 
+/-- Auxiliary existence lemma packaging the half-scale frustration-free improving family in the
+exact `IsIntervalOpenMPO` and `IsFFHalfScaleLongIntervalWordFamily` form needed by
+`honestGenerateFFMPOFamily`. -/
+private theorem exists_ff_half_scale_mpo_family {L q p r : ℕ} (hpr : p ≤ r) (hrL : r ≤ L)
+    (hq : 2 ≤ q) (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
+    (h1 : ∀ i, Φ.term i ≤ 1) {γ : ℝ} (hγ : 0 < γ)
+    (hlong : 4 * ffHalfScaleEll q γ < r - p)
+    (hff : ∃ Γ : EuclideanSpace ℂ (Fin L → Fin q), Γ ≠ 0 ∧
+      Matrix.mulVec Φ.hamiltonian Γ.ofLp = 0 ∧
+      (∀ x : EuclideanSpace ℂ (Fin L → Fin q),
+        Matrix.mulVec Φ.hamiltonian x.ofLp = 0 → x ∈ ℂ ∙ Γ) ∧
+      (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = 0 ∨ γ ≤ z)) :
+    ∃ (n : ℕ) (W : Fin n → Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ),
+      n ≤ ffHalfScaleCount q γ ∧
+      (∀ i, IsIntervalOpenMPO hpr hrL (ffHalfScaleMPOBond q γ) (W i)) ∧
+      IsFFHalfScaleLongIntervalWordFamily γ p r Φ h0 W := by
+  obtain ⟨Γ, hΓ0, hΓ, huniq, hgap⟩ := hff
+  have hbase := (Classical.choose_spec
+    exists_ff_half_scale_improving_family_regionTensorCoordinates).2
+    L q hq Φ h0 h1 γ hγ Γ hΓ huniq hgap
+  obtain ⟨n, W, Δ, hn, hΔ, hbudget, hrank, himprove⟩ := hbase.2.2.2.2 ⟨(p, r), hpr, hrL, hlong⟩
+  have hH : Φ.hamiltonian.IsHermitian :=
+    (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+  have hGeq : Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues 0 = ℂ ∙ Γ :=
+    hH.spectralSpanLE_zero_eq_span_singleton hγ Γ hΓ huniq hgap
+  refine ⟨n, W, hn, fun i ↦ isIntervalOpenMPO_of_ff_operatorSchmidtRank_le hpr hrL _ (hrank i),
+    Δ, hΔ, hbudget, ?_⟩
+  simpa only [hGeq] using himprove
+
+/-- Auxiliary honest answer for `generateFFMPOFamily`, choosing the half-scale frustration-free
+improving MPO family from `exists_ff_half_scale_improving_family_regionTensorCoordinates` whenever
+its hypotheses hold. -/
+noncomputable def honestGenerateFFMPOFamily (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (hq : 2 ≤ q)
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (γ : ℝ) :
+    Σ n : ℕ, Fin n → Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ := by
+  classical
+  by_cases hcond : 0 < γ ∧ 4 * ffHalfScaleEll q γ < r - p ∧ (∀ i, Φ.term i ≤ 1) ∧
+      ∃ Γ : EuclideanSpace ℂ (Fin L → Fin q), Γ ≠ 0 ∧ Matrix.mulVec Φ.hamiltonian Γ.ofLp = 0 ∧
+        (∀ x : EuclideanSpace ℂ (Fin L → Fin q),
+          Matrix.mulVec Φ.hamiltonian x.ofLp = 0 → x ∈ ℂ ∙ Γ) ∧
+        (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = 0 ∨ γ ≤ z)
+  · have hex := exists_ff_half_scale_mpo_family hpr hrL hq Φ h0 hcond.2.2.1 hcond.1 hcond.2.1
+      hcond.2.2.2
+    exact ⟨Classical.choose hex, Classical.choose (Classical.choose_spec hex)⟩
+  · exact ⟨0, Fin.elim0⟩
+
 /-- Auxiliary honest answer for `ritzExtract`, returning the `stdOrthonormalBasis` of the
 compressed `k`-dimensional Ritz subspace whenever `k ≤ dim (nativeFullIntervalSpace R)`. -/
 noncomputable def honestRitzExtract (k : ℕ) (H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
@@ -166,6 +344,8 @@ noncomputable def ALVVQuery.honestOracle : {ι : Type} → ALVVQuery L q ι → 
   | _, .leafSpace _ _ _ _ _ => ⊤
   | _, .generateMPOFamily p r hpr hrL hq Φ h0 w etaLD _ _ =>
       honestGenerateMPOFamily p r hpr hrL hq Φ h0 w etaLD
+  | _, .generateFFMPOFamily p r hpr hrL hq Φ h0 γ _ _ =>
+      honestGenerateFFMPOFamily p r hpr hrL hq Φ h0 γ
   | _, .mergeSubspaces p k r hpk hkr _ _ _ _ _ S1 S2 =>
       adjacentIntervalMerge L q p k r hpk hkr S1 S2
   | _, .sampleSubspace p r _ _ _ _ s W u =>
@@ -224,6 +404,7 @@ the textbook polynomial cost in its declared dimensions and MPS/MPO bond budgets
 def ALVVQuery.queryCost {L q : ℕ} : {ι : Type} → ALVVQuery L q ι → ℕ
   | _, .leafSpace _ _ _ _ width => leafSpaceCost q width
   | _, .generateMPOFamily _ _ _ _ _ _ _ _ _ Dmax Bop => generateMPOCost L q Dmax Bop
+  | _, .generateFFMPOFamily _ _ _ _ _ _ _ _ Dmax Bop => generateMPOCost L q Dmax Bop
   | _, .mergeSubspaces _ _ _ _ _ _ d1 d2 b1 b2 _ _ => mergeSubspacesCost L q d1 d2 b1 b2
   | _, .sampleSubspace _ _ _ _ d b s _ _ => sampleSubspaceCost L q d b s
   | _, .applyWordFamily _ _ _ _ Nmax Bop power d b _ _ _ =>
@@ -249,6 +430,7 @@ declared cardinality and open-MPO bond budget. -/
 def ALVVQuery.IsBondBounded {L q : ℕ} : {ι : Type} → ALVVQuery L q ι → Prop
   | _, .leafSpace p r _ _ width => r - p ≤ width
   | _, .generateMPOFamily _ _ _ _ _ _ _ _ _ _ _ => True
+  | _, .generateFFMPOFamily _ _ _ _ _ _ _ _ _ _ => True
   | _, .mergeSubspaces _ _ _ hpk hkr hrL d1 d2 b1 b2 S1 S2 =>
       Module.finrank ℂ S1 ≤ d1 ∧ Module.finrank ℂ S2 ≤ d2 ∧
       (∀ v ∈ S1, IsIntervalOpenMPS hpk (hkr.trans hrL) b1 v) ∧
@@ -270,8 +452,9 @@ def ALVVQuery.IsBondBounded {L q : ℕ} : {ι : Type} → ALVVQuery L q ι → P
 
 /-- **A valid oracle** answers the deterministic MPS/MPO primitives exactly, returns any valid
 fourth-order soft-truncated `Generate` MPO family within the declared cardinality and open-MPO
-bond budgets for `generateMPOFamily`, and returns any orthonormal basis of the compressed
-`k`-dimensional Ritz subspace for `ritzExtract`. -/
+bond budgets for `generateMPOFamily`, returns any valid half-scale frustration-free improving MPO
+family within the declared cardinality and open-MPO bond budgets for `generateFFMPOFamily`, and
+returns any orthonormal basis of the compressed `k`-dimensional Ritz subspace for `ritzExtract`. -/
 structure ALVVQuery.IsValidOracle {L q : ℕ} (o : {ι : Type} → ALVVQuery L q ι → ι) : Prop where
   leafSpace : ∀ p r hpr hrL width,
     o (ALVVQuery.leafSpace p r hpr hrL width) = ⊤
@@ -281,6 +464,16 @@ structure ALVVQuery.IsValidOracle {L q : ℕ} (o : {ι : Type} → ALVVQuery L q
     let res := o (ALVVQuery.generateMPOFamily p r hpr hrL hq Φ h0 w etaLD Dmax Bop)
     res.1 ≤ Dmax ∧ (∀ i, IsIntervalOpenMPO hpr hrL Bop (res.2 i)) ∧
       IsSoftLDLongIntervalWordFamily hq w etaLD p r Φ h0 res.2
+  generateFFMPOFamily : ∀ p r hpr hrL hq Φ h0 γ Dmax Bop,
+    0 < γ → 4 * ffHalfScaleEll q γ < r - p → (∀ i, Φ.term i ≤ 1) →
+    (∃ Γ : EuclideanSpace ℂ (Fin L → Fin q), Γ ≠ 0 ∧ Matrix.mulVec Φ.hamiltonian Γ.ofLp = 0 ∧
+      (∀ x : EuclideanSpace ℂ (Fin L → Fin q),
+        Matrix.mulVec Φ.hamiltonian x.ofLp = 0 → x ∈ ℂ ∙ Γ) ∧
+      (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = 0 ∨ γ ≤ z)) →
+    ffHalfScaleCount q γ ≤ Dmax → ffHalfScaleMPOBond q γ ≤ Bop →
+    let res := o (ALVVQuery.generateFFMPOFamily p r hpr hrL hq Φ h0 γ Dmax Bop)
+    res.1 ≤ Dmax ∧ (∀ i, IsIntervalOpenMPO hpr hrL Bop (res.2 i)) ∧
+      IsFFHalfScaleLongIntervalWordFamily γ p r Φ h0 res.2
   mergeSubspaces : ∀ p k r hpk hkr hrL d1 d2 b1 b2 S1 S2,
     o (ALVVQuery.mergeSubspaces p k r hpk hkr hrL d1 d2 b1 b2 S1 S2) =
       adjacentIntervalMerge L q p k r hpk hkr S1 S2
@@ -315,6 +508,18 @@ theorem ALVVQuery.isValidOracle_honestOracle (L q : ℕ) :
     have hspec := Classical.choose_spec
       (Classical.choose_spec (exists_long_interval_fourthOrder_soft_ld_word_family q hq w hw
         etaLD heta L p r hpr hrL hlong Φ h0 h1).2.2.2.2.2.2.2)
+    exact ⟨hspec.1.trans hD, fun i ↦ IsOpenMPS.mono (hspec.2.1 i) hB, hspec.2.2⟩
+  generateFFMPOFamily p r hpr hrL hq Φ h0 γ Dmax Bop hγ hlong h1 hff hD hB := by
+    have hcond : 0 < γ ∧ 4 * ffHalfScaleEll q γ < r - p ∧ (∀ i, Φ.term i ≤ 1) ∧
+        ∃ Γ : EuclideanSpace ℂ (Fin L → Fin q), Γ ≠ 0 ∧ Matrix.mulVec Φ.hamiltonian Γ.ofLp = 0 ∧
+          (∀ x : EuclideanSpace ℂ (Fin L → Fin q),
+            Matrix.mulVec Φ.hamiltonian x.ofLp = 0 → x ∈ ℂ ∙ Γ) ∧
+          (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = 0 ∨ γ ≤ z) :=
+      ⟨hγ, hlong, h1, hff⟩
+    dsimp only [ALVVQuery.honestOracle, honestGenerateFFMPOFamily]
+    rw [dite_eq_left_of_eq_true (eq_true hcond)]
+    have hspec := Classical.choose_spec (Classical.choose_spec
+      (exists_ff_half_scale_mpo_family hpr hrL hq Φ h0 h1 hγ hlong hff))
     exact ⟨hspec.1.trans hD, fun i ↦ IsOpenMPS.mono (hspec.2.1 i) hB, hspec.2.2⟩
   mergeSubspaces _ _ _ _ _ _ _ _ _ _ _ _ := rfl
   sampleSubspace _ _ _ _ _ _ _ _ _ := rfl

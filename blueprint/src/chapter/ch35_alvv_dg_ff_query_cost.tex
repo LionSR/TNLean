@@ -1,0 +1,656 @@
+\section{Polynomial query complexity for gapped degenerate and unique frustration-free ground spaces}
+\label{sec:alvv_dg_ff_query_cost}
+
+Theorems~6.1 (\texttt{t:alg1}) and~6.2 (\texttt{t:unique}) of
+Arad, Landau, Vazirani and Vidick~\cite{Arad2016RigorousRG} establish
+polynomial-time matrix product state algorithms for gapped nearest-neighbour
+chains with polynomially degenerate ground spaces (running time
+$n^{\widetilde O(\gamma^{-2})}$) and for frustration-free chains with a unique
+ground state (universal polynomial degree independent of $(q,\gamma)$). This
+section establishes both theorems in the valid-oracle bond-certified query
+model of Definition~\ref{def:alvv_query_model}. For gapped degenerate ground
+spaces, each internal node replaces sample-once interleaved trimming by
+$R=c+1$ sequential factor-$D$ sample--improve--trim macro-rounds using only
+length-$1$ words of the fourth-order soft-truncated \textsc{Generate} family;
+this circumvents the fourth-order soft-truncation versus interleaved-trimming
+obstruction at~\cite[lines~1801--1805]{Arad2016RigorousRG} recorded
+in~\cite{gap:alvv16_approximation_parameters} while keeping the polynomial
+degree $\widetilde O(\gamma^{-2})$. For unique frustration-free ground states,
+each internal node invokes the length-independent half-scale frustration-free
+\textsc{Generate} operation of Definition~\ref{def:alvv_query_model}, yielding
+nearly linear merge-tree bond dimension $O((L+2)^{1+\varepsilon})$, nearly
+quintic merge-tree cost $O((L+2)^{5+\varepsilon})$, and universal
+$(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
+
+\begin{theorem}[Gapped Step~3 affine filter-and-trim refinement and subpolynomial reference-bond envelope]
+    \label{thm:alvv_dg_affine_filter_refinement}
+    \lean{TNLean.MPS.AreaLaw.ALVV.dgReferenceLogBound,
+        TNLean.MPS.AreaLaw.ALVV.dgReferenceBond,
+        TNLean.MPS.AreaLaw.ALVV.dgStep3TargetCloseness,
+        TNLean.MPS.AreaLaw.ALVV.dgAffineRefinementRefBond,
+        TNLean.MPS.AreaLaw.ALVV.dgAffineRefinementTrimRadius,
+        TNLean.MPS.AreaLaw.ALVV.dgAffineRefinementOutputBond,
+        TNLean.MPS.AreaLaw.ALVV.exists_dg_isOpenMPS_reference_subspace_of_gap,
+        TNLean.MPS.AreaLaw.ALVV.exists_dg_affine_filter_trim_ritz_output,
+        TNLean.MPS.AreaLaw.ALVV.dg_reference_bond_le_rpow,
+        TNLean.MPS.AreaLaw.ALVV.inv_dgStep3TargetCloseness_le_poly,
+        TNLean.MPS.AreaLaw.ALVV.two_le_uniform_sample_size}
+    \leanok
+    \uses{lem:alvv_affine_filter_convergence}
+    There exists a universal constant $K>0$ such that for every $K'\ge K$,
+    chain length $L\in\mathbb N$, local dimension $q\ge 1$, nearest-neighbour
+    interaction $0\le h_i\le I$ with least eigenvalue $E_0$, ground space
+    $G=\ker(H-E_0 I)$ of dimension $r_G=\dim G\ge 1$, and spectral gap
+    $\gamma>0$ (meaning every eigenvalue $\lambda$ of $H$ satisfies
+    $\lambda=E_0$ or $\lambda\ge E_0+\gamma$, allowing flat spectra
+    $G=(\mathbb C^q)^{\otimes L}$):
+    \begin{enumerate}
+        \item For every accuracy $0<\varepsilon\le 1$, putting
+              $g=\min\{\gamma,1\}$, $u=1+\log q+\log(1/g)$,
+              $b=16+\log(1/g)+\log(32\,r_G(L+1)/\varepsilon)$,
+              \begin{align}
+                  E_{\rm dg}(K',L,q,r_G,\gamma,\varepsilon)
+                  =K'\Bigl(\frac{u^3}{g}+g^{-1/4}b^{3/4}u\Bigr)(1+\log b),
+                  \label{eq:alvv_dg_ref_log_bound}
+              \end{align}
+              and $D_{\rm dg}=r_G^2\lfloor\exp E_{\rm dg}\rfloor$, we have
+              $D_{\rm dg}\ge 1$ and there exists an open-boundary matrix
+              product reference subspace $U_{\rm ref}$ of dimension $r_G$ and
+              bond dimension at most $D_{\rm dg}$ that is mutually
+              $\varepsilon$-close to $G$.
+        \item For every root dimension budget $M_0\ge 1$, target precision
+              $0<\delta<1$, and subspace $S_0$ on the full chain that is
+              $3/200$-close to $G$ with $\dim S_0\le M_0$, setting
+              $\delta'=\min\{1/2,\min\{\delta\gamma/4,\delta/4\}/(L+1)\}$,
+              $c_0=0$, $c_1=\gamma/2$, $A=2(L+\gamma+1)$,
+              $\tau=\max\{1,\lceil(A/\gamma)\log(4/\delta')\rceil\}$,
+              $\zeta=\delta'/(256\tau)$ (amplification factor $M_{\rm amp}=1$),
+              $D_{\rm ref,1}=D_{\rm dg}(K',L,q,r_G,\gamma,\zeta^2)$,
+              $\xi_R=\zeta/(D_{\rm ref,1}\sqrt{L+1})$, and
+              $B_{\rm out}=M_0\lceil M_0/\xi_R^2\rceil$, the $\tau$-step
+              iterated affine filter-and-trim subspace $R=S_\tau$ satisfies
+              $\dim G\le\dim R\le M_0$, is $\delta'$-close to $G$, and has
+              every orthonormal basis $\psi_1,\ldots,\psi_{r_G}$ of the
+              compressed Ritz subspace of $H$ inside $R$ consisting of open
+              matrix product states of bond at most $B_{\rm out}$, mutually
+              $\delta/2$-close to $G$, with energy at most $E_0+\delta$.
+        \item For every fixed $K'>0$, $q\ge 1$, $\gamma>0$, $C_r,C_\varepsilon\ge 1$,
+              $p_r,p_\varepsilon\in\mathbb N$, and every exponent $\alpha>0$,
+              there exists $C_{\rm ref}>0$ independent of $(L,r_G,\varepsilon)$
+              such that whenever $L\ge 2$, $r_G\ge 1$,
+              $r_G\le C_r(L+2)^{p_r}$, $0<\varepsilon\le 1$, and
+              $1/\varepsilon\le C_\varepsilon(L+2)^{p_\varepsilon}$, one has
+              $\lfloor\exp E_{\rm dg}\rfloor\le C_{\rm ref}(L+2)^\alpha$ and
+              $D_{\rm dg}\le C_r^2 C_{\rm ref}(L+2)^{2p_r+\alpha}$. For
+              every $L\in\mathbb N$, $C_\delta\ge 1$, $p_\delta\in\mathbb N$,
+              and $\delta>0$ with $1/\delta\le C_\delta(L+1)^{p_\delta}$, we have
+              $1/\delta'\le(2+4C_\delta\max\{1/\gamma,1\})(L+2)^{p_\delta+1}$,
+              and for all integers $D,r\ge 1$ and $0<\beta\le 1$, the uniform
+              sample size
+              $\lceil 4096r(1+\log r+\log D+\log(1/\beta))\rceil$ is at least
+              $2$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:original_ground_reference,lem:alvv_affine_filter_core,lem:full_interval_filter_trim_iterates,lem:full_interval_mps_span}
+    For~(1), Lemma~\ref{lem:original_ground_reference} (which already covers
+    flat spectra without requiring an excited eigenvalue) yields $B\ge 1$ and
+    an $r_G$-dimensional subspace $U_{\rm ref}$ mutually $\varepsilon$-close to
+    $G$ whose vectors have open matrix product bond at most $r_G^2 B$ and
+    $\log B\le E_{\rm dg}(K,L,q,r_G,\gamma,\varepsilon)$. Since
+    $E_{\rm dg}\ge 0$ is monotone in $K'\ge K$, we have
+    $B\le\lfloor\exp E_{\rm dg}(K',L,q,r_G,\gamma,\varepsilon)\rfloor$, giving
+    $1\le r_G^2 B\le D_{\rm dg}$ and bond at most $D_{\rm dg}$ on $U_{\rm ref}$.
+    For~(2), because $c_0=0$ gives $M_{\rm amp}=1$ and $G(\gamma/2)=G$ by the
+    spectral gap, applying~(1) at accuracy $\zeta^2$ satisfies the trimming
+    budget of Lemma~\ref{lem:alvv_affine_filter_convergence} and produces
+    $\delta'$-closeness of $R=S_\tau$ to $G$. Since $\tau\ge 1$,
+    Lemmas~\ref{lem:full_interval_filter_trim_iterates}
+    and~\ref{lem:full_interval_mps_span} give $\dim R\le M_0$ and bond at most
+    $B_{\rm out}$ for every vector of $R$. By
+    Lemma~\ref{lem:alvv_affine_filter_core}, $0\le E_0$, while the triangle
+    inequality on $H=\sum_{i=0}^{L-2}h_i$ with $0\le h_i\le I$ gives
+    $\|H\|\le L-1\le L$, so $0\le\|H\|-E_0\le L+1$. Since $\delta'\le 1/2$
+    implies $\delta'/(1-\delta')\le 2\delta'$, the trial energy excess
+    $\varepsilon_{\rm trial}=(\|H\|-E_0)\delta'/(1-\delta')$ obeys
+    $\varepsilon_{\rm trial}\le 2(L+1)\delta'\le 2\min\{\delta\gamma/4,\delta/4\}$,
+    giving both $\varepsilon_{\rm trial}/\gamma\le\delta/2$ and
+    $\varepsilon_{\rm trial}\le\delta$, whence compressed Ritz extraction gives
+    $\dim G\le\dim R$, mutual $\delta/2$-closeness between the Ritz span and
+    $G$, and Rayleigh quotient at most $E_0+\delta$. For~(3), since
+    $b=O(\log(L+2))$ for $L\ge 2$, Young's inequality bounds
+    $b^{3/4}(1+\log b)\le 9b^{7/8}$ and hence
+    $E_{\rm dg}\le C_0+\alpha\log(L+2)$ for any $\alpha>0$, yielding
+    $\lfloor\exp E_{\rm dg}\rfloor\le C_{\rm ref}(L+2)^\alpha$ with exponent
+    $\alpha$ independent of $\gamma$; the inverse-$\delta'$ and sample-size
+    inequalities follow directly from the definitions of $\delta'$ and the
+    ceiling.
+\end{proof}
+
+\begin{lemma}[Iterated factor-$D$ sample--improve--trim macro-rounds]
+    \label{lem:alvv_dg_factor_d_macro_step}
+    \lean{TNLean.MPS.AreaLaw.ALVV.dgMacroSampleSize,
+        TNLean.MPS.AreaLaw.ALVV.dgMacroInputDim,
+        TNLean.MPS.AreaLaw.ALVV.dgFactorDMacroStep,
+        TNLean.MPS.AreaLaw.ALVV.dgFactorDMacroLoop,
+        TNLean.MPS.AreaLaw.ALVV.finrank_dgFactorDMacroLoop_le,
+        TNLean.MPS.AreaLaw.ALVV.measurable_projectionMatrix_dgFactorDMacroLoop,
+        TNLean.MPS.AreaLaw.ALVV.viable_factorD_sampling_failure_le_exp,
+        TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_not_isViable_factorD_sample_le,
+        TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_factorD_macroStep_failure_le,
+        TNLean.MPS.AreaLaw.ALVV.pi_rankUnitaryHaar_dgFactorDMacroLoop_failure_le,
+        TNLean.MPS.AreaLaw.ALVV.softLDTree_count_ge_pow_twenty,
+        TNLean.MPS.AreaLaw.ALVV.clog_add_one_mul_sub_beta_le}
+    \leanok
+    \uses{lem:canonical_sampled_parent,def:soft_ld_tree_scale}
+    Fix an interval $[p,r)\subseteq[0,L)$, family size $D\ge 2$, sample
+    threshold $s\ge 1$, round count $R=c+1$ with $c=\lceil\log_D s\rceil$,
+    interval operators $F_0,\ldots,F_{n-1}$ ($n\le D$), and trimming radius
+    $\xi>0$. Define the decreasing round schedule $s_j=D^{c-j}s$ and input
+    dimension caps $Q_j=D^2s_j$ ($0\le j\le c$). Starting from an interval
+    subspace $W_0$ of dimension at most $Q_0=D^2\cdot D^c s$, each macro-round
+    $j<R$ applies one independent Haar coordinate $u_j$ to sample $s_j$ vectors
+    from $W_j$, applies the length-$1$ operator family $F$ (producing dimension
+    at most $Ds_j$), and collectively trims at radius $\xi$ to obtain
+    $W_{j+1}$:
+    \begin{enumerate}
+        \item Every prefix of $m\le c$ macro-rounds produces a subspace $W_m$
+              of dimension at most $Q_m=D^2s_m$, and after all $R=c+1$ rounds
+              we have $\dim W_{c+1}\le Ds$ for every sample, and for
+              every $m\le R$ the orthogonal projection matrix of $W_m$ is
+              jointly measurable in $(u_0,\ldots,u_{R-1})$.
+        \item Suppose $D\ge 2$, $r\ge 1$, $0<\beta'\le 1$,
+              $s=\lceil 4096r(1+\log r+\log D+\log(1/\beta'))\rceil$,
+              $s_j\ge s$, and $W$ is a $3/100$-viable subspace for a ground
+              space $G$ with $\dim W\le D^2 s_j$, while $F$ satisfies the
+              fourth-order soft length-$1$ improvement tradeoff
+              $D^6\Delta\le 10^{-5}$ ($\Delta\ge 0$) between $1/10000$-close
+              subspaces $T_{\rm hi},T_{\rm lo}$ around $G$ with
+              $\dim T_{\rm hi}\le r$, and $U_{\rm ref}$ is a $1/10000$-close
+              reference subspace of bond $D_{\rm ref}\ge 1$ with
+              $\xi=1/(1000\,D_{\rm ref}\sqrt{L+1})$. Then one macro-round
+              preserves $3/200$-viability for $G$ outside a set of Haar measure
+              at most $\exp(-s_j/64)\le\beta'$.
+        \item By induction over $m\le R$ under the product Haar measure on $R$
+              independent Haar coordinates $(u_0,\ldots,u_{R-1})$, if $W_0$ is
+              $3/100$-viable for $G$ with $\dim W_0\le Q_0$, then $W_R$ fails
+              to be $3/200$-viable for $G$ with probability at most $R\beta'$.
+        \item For the fourth-order soft \textsc{Generate} parameters at
+              $w=\min\{1,\gamma/4\}$ and $\eta_{\rm LD}=3w$, we have
+              $D\ge 20^{20}$, and setting $\beta'=\beta/(L+r+10)$ with
+              $\log(1/\beta)\le 2(L+2)$ ensures $R=c+1\le L+r+10$ and hence
+              $R\beta'\le\beta$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:interval_trimming_reference,lem:soft_ld_tree_calibration}
+    Part~(1) follows by induction on $m$: each collective trimming step
+    preserves dimension bounds, so $\dim W_{j+1}\le Ds_j=D^2 s_{j+1}=Q_{j+1}$
+    for $j<c$ and $\dim W_{c+1}\le Ds_c=Ds$, while measurability propagates
+    through Lemma~\ref{lem:canonical_sampled_parent}. For~(2), because
+    $\dim W\le D^2s_j$ has only a factor-$D^2$ dimension ratio rather than
+    $D^{12}s^5$, random subspace sampling via
+    Lemma~\ref{lem:canonical_sampled_parent} gives overlap
+    $\alpha\ge 3/(32D^2)$ outside an event of Haar measure at most
+    $\exp(12r\log D+2r\log s_j-s_j/16)\le\exp(-s_j/64)\le\beta'$. On the
+    complement, length-$1$ application of $F$ contracts the viability error to
+    $\Delta/\alpha^2\le(1024/9)D^4\Delta<1/3000$ relative to $T_{\rm lo}$ (via
+    $4D^4\le D^6$ and $D^6\Delta\le 10^{-5}$), hence $<1/400$ relative to $G$,
+    and collective trimming against $U_{\rm ref}$ via
+    Lemma~\ref{thm:interval_trimming_reference} restores $3/200$-viability for
+    $G$. Part~(3) integrates the one-round bound over the coordinate index set
+    $\{0,\ldots,R-1\}$ by Tonelli's theorem on the product Haar measure.
+    For~(4), Lemma~\ref{lem:soft_ld_tree_calibration} gives $\ell\ge 100$ and
+    hence $k=\ell^2\ge 10000$, $qk\ge 20$, and
+    $36\ell+4\lfloor k/\ell\rfloor\ge 20$, yielding
+    $20^{20}\le(qk)^{20}\le(qk)^{36\ell+4\lfloor k/\ell\rfloor}\le D_c\le D_c^2=D$;
+    therefore $c=\lceil\log_D s\rceil$ grows at most logarithmically in $r$ and
+    $L$, yielding $c+1\le L+r+10$ and $(c+1)\beta'\le\beta$.
+\end{proof}
+
+\begin{lemma}[Multi-round degenerate-gap merge-tree and Step~3 query computations]
+    \label{lem:alvv_dg_tree_program}
+    \lean{TNLean.MPS.AreaLaw.ALVV.MultiRoundIntervalSamplingChoices,
+        TNLean.MPS.AreaLaw.ALVV.multiRoundIntervalSamplingMeasure,
+        TNLean.MPS.AreaLaw.ALVV.instIsProbabilityMeasureMultiRoundIntervalSamplingMeasure,
+        TNLean.MPS.AreaLaw.ALVV.dgTreeNodeBond,
+        TNLean.MPS.AreaLaw.ALVV.dgTreeLoopBond,
+        TNLean.MPS.AreaLaw.ALVV.dgTreeWordImageBond,
+        TNLean.MPS.AreaLaw.ALVV.dgMacroStepCost,
+        TNLean.MPS.AreaLaw.ALVV.dgMergeNodeCost,
+        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostBound,
+        TNLean.MPS.AreaLaw.ALVV.dgMacroLoopProgram,
+        TNLean.MPS.AreaLaw.ALVV.dgMergeTreeProgram,
+        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmProgram,
+        TNLean.MPS.AreaLaw.ALVV.dgFactorDTreeOperation,
+        TNLean.MPS.AreaLaw.ALVV.eval_dgMergeTreeProgram_of_valid,
+        TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_dgMergeTreeProgram_of_valid,
+        TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_dgAlgorithmProgram_of_valid,
+        TNLean.MPS.AreaLaw.ALVV.cost_dgMergeTreeProgram_le,
+        TNLean.MPS.AreaLaw.ALVV.cost_dgAlgorithmProgram_le}
+    \leanok
+    \uses{def:alvv_query_model,def:soft_ld_tree_scale,lem:alvv_ld_tree_program,lem:alvv_dg_factor_d_macro_step}
+    Let each interval coordinate $I$ carry an independent $R$-tuple of
+    rank-indexed Haar unitaries under the product probability measure on
+    multi-round interval choices. For each internal merge node $[p,r)$, define
+    the query computation that merges the two child subspaces (dimensions at
+    most $Ds$), invokes the fourth-order soft-truncated \textsc{Generate}
+    operation once, and executes $R=c+1$ sequential macro-rounds (each issuing
+    one sampling query, one length-$1$ word-family query, and one collective
+    trimming query), followed on $[0,L)$ by the $\tau$-step Step~3 affine
+    filter-and-trim computation of Lemma~\ref{lem:alvv_ld_tree_program} and
+    compressed Ritz extraction of $k_{\rm out}\in\mathbb N$ states. Set
+    \begin{align}
+        B_{\rm node} & =\max\bigl(q^{w_{\rm leaf}},
+        Ds\lceil Ds/\xi^2\rceil\bigr),                          \\
+        B_{\rm loop} & =\max\bigl((Ds)^2\max\{1,B_{\rm node}\},
+        Ds_0\lceil Ds_0/\xi^2\rceil\bigr),                      \\
+        B_{\rm word} & =Ds_0\,(B_{\rm op}B_{\rm loop}),
+    \end{align}
+    and let $C_{\rm dg}$ denote the sum of $\max\{1,L\}$ leaf-plus-node
+    budgets (each node budget adding merge, soft \textsc{Generate}, and $c+1$
+    macro-round budgets), $\tau$ Step~3 affine-plus-trim budgets at bond
+    $\max\{B_{\rm node},B_{\rm out}\}$, and one Ritz extraction budget at
+    $(Ds,B_{\rm out})$. Then:
+    \begin{enumerate}
+        \item Under every valid oracle $o$, evaluating the merge-tree
+              computation yields the balanced multi-round factor-$D$ tree
+              operation driven by $o$'s fourth-order soft \textsc{Generate}
+              families, and every query issued along the full computation is
+              bond-bounded (certifying both MPS vector bonds and MPO operator
+              bonds) whenever $h_i\le I$, $w>0$, $\eta_{\rm LD}\ge 0$,
+              $w_{\rm leaf}=4\ell$ (with $\ell$ the tightened soft scale of
+              Definition~\ref{def:soft_ld_tree_scale}), $D$ and $B_{\rm op}$
+              dominate the canonical soft-\textsc{Generate} cardinality and
+              open-MPO bond bounds ($D\ge D_{\rm soft}$,
+              $B_{\rm op}\ge B_{\rm soft}$), $D\ge 1$,
+              $q^{w_{\rm leaf}}\le Ds$, $s\le D^c$, $\xi>0$, $\tau\ge 1$,
+              $\xi_R>0$, and $B_{\rm out}=Ds\lceil Ds/\xi_R^2\rceil$.
+        \item Under every oracle $o$, the total declared cost of the full
+              computation is at most $C_{\rm dg}$ whenever $D\ge 1$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:alvv_interval_mps_mpo_bounds,lem:alvv_affine_filter_core,lem:interval_recorded_generator_bounds,thm:actual_adjacent_interval_merge}
+    By induction on $m\le c+1$, the macro-loop computation evaluates to the
+    $m$-round factor-$D$ loop of Lemma~\ref{lem:alvv_dg_factor_d_macro_step},
+    preserves bond dimension $B_{\rm loop}$ (and drops to $B_{\rm node}$ after
+    the final round $m=c+1$ because $s_c=s$), and incurs declared cost at most
+    $m$ times the round ceiling. Strong induction on interval length $r-p$
+    transfers evaluation, bond certification, and the $\max\{1,r-p\}$
+    leaf-plus-node cost bound across the balanced merge tree, and composing
+    with Lemma~\ref{lem:alvv_ld_tree_program} for Step~3 and Ritz extraction
+    completes both claims.
+\end{proof}
+
+\begin{theorem}[Valid-oracle high-probability specification of the degenerate-gap computation]
+    \label{thm:alvv_dg_tree_program_spec}
+    \lean{TNLean.MPS.AreaLaw.ALVV.dgFactorDTreeGood,
+        TNLean.MPS.AreaLaw.ALVV.valid_oracle_dg_tree_good,
+        TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_valid_oracle_spec,
+        TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_honest_oracle_spec}
+    \leanok
+    \uses{lem:alvv_dg_tree_program,thm:alvv_dg_affine_filter_refinement}
+    There exists a universal constant $K>0$ such that for every $K'\ge K$,
+    $L\ge 2$, $q\ge 2$, nearest-neighbour interaction $0\le h_i\le I$ with
+    ground space $G=\ker(H-E_0 I)$ of dimension $r_G\ge 1$ and spectral gap
+    $\gamma>0$, $0<\beta<1$ with $\log(1/\beta)\le 2(L+2)$, and $0<\delta<1$,
+    setting $w=\min\{1,\gamma/4\}$, $\eta_{\rm LD}=3w<\gamma$,
+    $\beta'=\beta/(L+r_G+10)$,
+    $s=\lceil 4096r_G(1+\log r_G+\log D+\log(1/\beta'))\rceil$,
+    $c=\lceil\log_D s\rceil$, and $R=c+1$, the deterministic computation of
+    Lemma~\ref{lem:alvv_dg_tree_program} (with $k_{\rm out}=r_G$) satisfies,
+    for every valid oracle $o$ (and in particular for the honest oracle):
+    \begin{enumerate}
+        \item Every query issued along every run is bond-bounded, and the query
+              count is at most the declared cost, which is at most $C_{\rm dg}$.
+        \item There exists a Borel event $\mathcal G$ of multi-round choices
+              with $\mathbb P(\mathcal G^c)\le(L-1)\beta$ such that for every
+              $U\in\mathcal G$, the output is a pairwise orthonormal family of
+              $r_G$ open matrix product states of bond at most $B_{\rm out}$,
+              mutually $\delta/2$-close to $G$, with energy at most $E_0+\delta$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:alvv_dg_factor_d_macro_step,lem:independent_interval_parent_probability,thm:precenter_collar_count}
+    Since $\eta_{\rm LD}=3\min\{1,\gamma/4\}<\gamma$, the spectral gap forces
+    $G(\eta_{\rm LD})=G(0)=G$. Combining the independent-interval product
+    union bound of Lemma~\ref{lem:independent_interval_parent_probability} with
+    the per-node $R\beta'\le\beta$ failure bound of
+    Lemma~\ref{lem:alvv_dg_factor_d_macro_step} yields a Borel event
+    $\mathcal G$ with $\mathbb P(\mathcal G^c)\le(L-1)\beta$ on which the root
+    subspace $S_0(U)$ is $3/200$-close to $G$ with $\dim S_0(U)\le Ds$.
+    Applying Theorem~\ref{thm:alvv_dg_affine_filter_refinement} to $S_0(U)$
+    on $\mathcal G$ yields the mutual $\delta/2$-closeness, open-MPS bond
+    $B_{\rm out}$, and energy bound $E_0+\delta$, while
+    Lemma~\ref{lem:alvv_dg_tree_program} gives unconditional bond certification
+    and the cost bound $C_{\rm dg}$.
+\end{proof}
+
+\begin{lemma}[Polynomial $n^{\widetilde O(\gamma^{-2})}$ parameter, bond, and cost envelopes for the degenerate-gap computation]
+    \label{lem:alvv_dg_poly_cost_envelopes}
+    \lean{TNLean.MPS.AreaLaw.ALVV.one_le_add_two_pow,
+        TNLean.MPS.AreaLaw.ALVV.pow_add_two_mono,
+        TNLean.MPS.AreaLaw.ALVV.le_mul_add_two_pow_of_const,
+        TNLean.MPS.AreaLaw.ALVV.mul_le_mul_add_two_pow,
+        TNLean.MPS.AreaLaw.ALVV.pow_le_mul_add_two_pow,
+        TNLean.MPS.AreaLaw.ALVV.ceil_le_mul_add_two_pow,
+        TNLean.MPS.AreaLaw.ALVV.dg_log_inv_beta_le,
+        TNLean.MPS.AreaLaw.ALVV.dg_sampling_size_le_poly,
+        TNLean.MPS.AreaLaw.ALVV.softLDGenerateMPOBond_dg_le_poly,
+        TNLean.MPS.AreaLaw.ALVV.dgTree_step3_bout_le_poly,
+        TNLean.MPS.AreaLaw.ALVV.dgMergeNodeCost_le_mul_pow,
+        TNLean.MPS.AreaLaw.ALVV.dgStep3Cost_le_mul_pow,
+        TNLean.MPS.AreaLaw.ALVV.dgTree_node_and_loop_bonds_le_poly,
+        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostDegree_le,
+        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostBound_assemble_poly,
+        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostBound_le_poly_of_bounds,
+        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostBound_le_poly}
+    \leanok
+    \uses{lem:alvv_dg_tree_program,thm:alvv_dg_affine_filter_refinement}
+    Fix $K'>0$, $q\ge 2$, $\gamma>0$, $C_r,C_\delta\ge 1$, and
+    $p_r,p_\delta\in\mathbb N$. Set $w=\min\{1,\gamma/4\}$,
+    $\eta_{\rm LD}=3w$, $S$ the fourth-order logarithmic scale at
+    $(q,w,\eta_{\rm LD})$, $\ell$ the tightened soft scale,
+    $P_B=\lceil 110\ell^2\log q\rceil$, and
+    $P_{\rm cost}=3P_B+40p_r+6p_\delta+46$. Then
+    \begin{align}
+        P_{\rm cost}\le 7\times 10^{29}\Bigl(
+        (1+4/\gamma)^2\log q\cdot S^4+p_r+p_\delta+1\Bigr),
+        \label{eq:alvv_dg_cost_degree}
+    \end{align}
+    and there exist constants $C_{\rm out},C_{\rm cost}>0$ independent of
+    $(L,r_G,\delta)$ such that whenever $L\ge 2$, $1\le r_G\le C_r(L+1)^{p_r}$,
+    $0<\delta<1$, $1/\delta\le C_\delta(L+1)^{p_\delta}$, and $\beta=1/L^2$,
+    one has $B_{\rm out}\le C_{\rm out}(L+2)^{6p_r+2p_\delta+12}$ and
+    $C_{\rm dg}\le C_{\rm cost}(L+2)^{P_{\rm cost}}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:soft_ld_tree_calibration,lem:alvv_dg_factor_d_macro_step}
+    Because $w$ and $\eta_{\rm LD}$ are independent of $L$, both $\ell$ and
+    $D$ are constants depending only on $(q,\gamma)$, while
+    Lemma~\ref{lem:soft_ld_tree_calibration} bounds the fourth-order soft
+    open-MPO bond by $B_{\rm op}\le C_B(L+2)^{P_B}$ with
+    $P_B=O((1+4/\gamma)^2\log q\cdot S^4)$. Under $r_G\le C_r(L+1)^{p_r}$ and
+    $\beta=1/L^2$ (giving $\log(1/\beta)\le 2(L+2)$), the sampling size
+    satisfies $s=O((L+2)^{p_r+1})$, the initial round size satisfies
+    $s_0=D^c s\le Ds^2=O((L+2)^{2p_r+2})$, and
+    Theorem~\ref{thm:alvv_dg_affine_filter_refinement}(3) bounds both reference
+    bonds at $\gamma$-independent exponent $\alpha=1$, giving
+    $B_{\rm node}=O((L+2)^{6p_r+6})$, $B_{\rm loop}=O((L+2)^{8p_r+8})$,
+    $\tau=O((L+2)^2)$, and $B_{\rm out}=O((L+2)^{6p_r+2p_\delta+12})$.
+    Evaluating the abstract merge-node bound $11B^3E^{39}$ and Step~3 bound
+    $6E^{10}F^3$ yields $C_{\rm dg}\le C_{\rm cost}(L+2)^{P_{\rm cost}}$ with
+    degree~(\ref{eq:alvv_dg_cost_degree}).
+\end{proof}
+
+\begin{theorem}[Polynomial $n^{\widetilde O(\gamma^{-2})}$ query complexity for gapped degenerate ground spaces]
+    \label{thm:alvv_dg_poly_cost}
+    \lean{TNLean.MPS.AreaLaw.ALVV.dgAlgorithm_inv_sq_beta_bounds,
+        TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost,
+        TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_honest_success_poly_cost}
+    \leanok
+    \uses{thm:alvv_dg_tree_program_spec,lem:alvv_dg_poly_cost_envelopes}
+    Fix local dimension $q\ge 2$, spectral gap $\gamma>0$, and polynomial
+    envelopes $C_r,C_\delta\ge 1$, $p_r,p_\delta\in\mathbb N$. Put
+    $w=\min\{1,\gamma/4\}$ and let $S$ be the fourth-order logarithmic scale
+    at $(q,w,3w)$. There exist a polynomial degree $P_{\rm cost}\in\mathbb N$
+    obeying~(\ref{eq:alvv_dg_cost_degree}) and constants
+    $C_{\rm out},C_{\rm cost}>0$, all independent of $(L,\Phi,\delta,o)$, such
+    that for every $L\ge 2$, every nearest-neighbour interaction
+    $0\le h_i\le I$ with spectral gap $\gamma$ and ground-space dimension
+    $r_G\le C_r(L+1)^{p_r}$, and every accuracy $0<\delta<1$ with
+    $1/\delta\le C_\delta(L+1)^{p_\delta}$, there exist $R\in\mathbb N$, a
+    certified output bond $B_{\rm out}\le C_{\rm out}(L+2)^{6p_r+2p_\delta+12}$,
+    and an oracle-independent deterministic query program family $\mathcal P(U)$
+    such that for every valid oracle $o$ (and in particular for the honest
+    oracle):
+    \begin{enumerate}
+        \item Every query issued by $\mathcal P(U)$ under $o$ is bond-bounded
+              for every multi-round Haar coordinate $U$.
+        \item The query count is at most the declared cost, and the declared
+              cost is at most $C_{\rm cost}(L+2)^{P_{\rm cost}}$ for every $U$.
+        \item There exists a Borel event $\mathcal G$ of probability strictly
+              greater than $1-1/L$ such that for every $U\in\mathcal G$, the
+              output is a pairwise orthonormal family of $r_G$ open matrix
+              product states of bond at most $B_{\rm out}$, mutually
+              $\delta/2$-close to $G$, with energy at most $E_0+\delta$.
+    \end{enumerate}
+    This formalizes the high-probability accuracy and $n^{\widetilde O(\gamma^{-2})}$
+    query-complexity bound of~\cite[Theorem~6.1 (\texttt{t:alg1})]{Arad2016RigorousRG}
+    in the declared query-cost model~\cite{gap:alvv16_cost_model}, with the
+    iterated factor-$D$ macro-round repair recorded
+    in~\cite{gap:alvv16_approximation_parameters}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:physical_ld_canonical_tree_output}
+    Set $\beta=1/L^2$ for $L\ge 2$; then $0<\beta<1$ and
+    $\log(1/\beta)=2\log L\le 2(L+2)$. Combining
+    Theorem~\ref{thm:alvv_dg_tree_program_spec} and
+    Lemma~\ref{lem:alvv_dg_poly_cost_envelopes} at $K'=K$ supplies
+    $P_{\rm cost}$, $C_{\rm out}$, $C_{\rm cost}$, unconditional bond
+    certification, declared cost at most $C_{\rm cost}(L+2)^{P_{\rm cost}}$,
+    and a Borel event $\mathcal G$ with $\mathbb P(\mathcal G^c)\le(L-1)/L^2$;
+    Theorem~\ref{thm:physical_ld_canonical_tree_output} converts this to
+    $\mathbb P(\mathcal G)>1-1/L$.
+\end{proof}
+
+\begin{lemma}[Frustration-free merge-tree and Step~3 query computations]
+    \label{lem:alvv_ff_tree_program}
+    \lean{TNLean.MPS.AreaLaw.ALVV.ffMergeTreeProgram,
+        TNLean.MPS.AreaLaw.ALVV.ffAlgorithmProgram,
+        TNLean.MPS.AreaLaw.ALVV.oracleFFFamilyN,
+        TNLean.MPS.AreaLaw.ALVV.oracleFFFamilyW,
+        TNLean.MPS.AreaLaw.ALVV.oracleFFFamilyCLM,
+        TNLean.MPS.AreaLaw.ALVV.eval_ffMergeTreeProgram_of_valid,
+        TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_ffMergeTreeProgram_of_valid,
+        TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_ffAlgorithmProgram_of_valid,
+        TNLean.MPS.AreaLaw.ALVV.cost_ffMergeTreeProgram_le,
+        TNLean.MPS.AreaLaw.ALVV.cost_ffAlgorithmProgram_le}
+    \leanok
+    \uses{def:alvv_query_model,lem:alvv_ld_tree_program}
+    Define the frustration-free merge-tree query computation on $[p,r)$ by
+    replacing the fourth-order soft \textsc{Generate} call in
+    Lemma~\ref{lem:alvv_ld_tree_program} by the half-scale frustration-free
+    \textsc{Generate} operation of Definition~\ref{def:alvv_query_model}, and
+    compose it on $[0,L)$ with the $\tau$-step Step~3 affine filter-and-trim
+    loop and Ritz extraction of $1$ state. Then under every valid oracle $o$,
+    evaluating the merge-tree computation yields the canonical balanced
+    word-trim tree powered by $o$'s half-scale frustration-free word families,
+    every query issued along the full computation is bond-bounded whenever the
+    parameter and bond conditions hold, and under every oracle $o$ the merge
+    tree and full computation obey the declared cost bounds of
+    Lemma~\ref{lem:alvv_ld_tree_program}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:alvv_interval_mps_mpo_bounds,lem:alvv_affine_filter_core,lem:interval_recorded_generator_bounds,thm:actual_adjacent_interval_merge}
+    Strong induction on $r-p$ establishes evaluation, bond certification, and
+    the $\max\{1,r-p\}$ leaf-plus-node cost bound for the merge tree exactly as
+    in Lemma~\ref{lem:alvv_ld_tree_program}, using the frustration-free clause
+    of Definition~\ref{def:alvv_query_model} on long nodes; composition with
+    the Step~3 loop and Ritz extraction yields the full bounds.
+\end{proof}
+
+\begin{theorem}[Valid-oracle high-probability specification of the frustration-free computation]
+    \label{thm:alvv_ff_tree_program_spec}
+    \lean{TNLean.MPS.AreaLaw.ALVV.ffHalfScale_parameter_bounds,
+        TNLean.MPS.AreaLaw.ALVV.valid_oracle_ff_tree_good,
+        TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_valid_oracle_spec,
+        TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_honest_oracle_spec}
+    \leanok
+    \uses{lem:alvv_ff_tree_program,thm:alvv_dg_affine_filter_refinement,thm:alvv_unique_ground_state_printed_node_tree}
+    There exists a universal constant $K>0$ such that for every $K'\ge K$,
+    $L\ge 2$, $q\ge 2$, frustration-free nearest-neighbour interaction
+    $0\le h_i\le I$ with unique nonzero ground state $\Gamma$ ($H\Gamma=0$)
+    and spectral gap $\gamma>0$, $0<\beta<1$, and $0<\delta<1$, setting
+    $\ell=\ell_{\rm FF}(q,\gamma)$, $w_{\rm leaf}=4\ell$,
+    $D=D_{\rm FF}(q,\gamma)$, $B_{\rm op}=B_{\rm FF}(q,\gamma)$,
+    $s=\lceil 4096(1+\log D+\log(1/\beta))\rceil$, $c=\lceil\log_D s\rceil$,
+    and $M_0=D^cs\le Ds^2$, the deterministic computation of
+    Lemma~\ref{lem:alvv_ff_tree_program} satisfies, for every valid oracle $o$
+    (and in particular for the honest oracle):
+    \begin{enumerate}
+        \item Every query along every run is bond-bounded, and the query count
+              is at most the declared cost, which is at most $C_{\rm alg}$.
+        \item There exists a Borel event $\mathcal G$ with
+              $\mathbb P(\mathcal G^c)\le(L-1)\beta$ such that for every
+              $U\in\mathcal G$, the merge-tree root subspace is $3/200$-close
+              to $\mathbb C\Gamma$, and the final output vector $z$ is a unit
+              open matrix product state of bond at most $B_{\rm out}$, mutually
+              $\delta/2$-close to $\mathbb C\Gamma$, with
+              $\operatorname{Re}\langle z,Hz\rangle\le\delta$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:alvv_query_model,lem:canonical_word_trim_tree_failure,lem:physical_dg_canonical_node_failure,thm:interval_trimming_reference}
+    By Theorem~\ref{thm:alvv_unique_ground_state_printed_node_tree}, the
+    half-scale frustration-free parameters satisfy $\ell\ge 1$, $D\ge 2$,
+    $q^{4\ell}\le D$, and $B_{\rm op}\ge 1$; for every valid oracle $o$, the
+    frustration-free valid-oracle certificate of
+    Definition~\ref{def:alvv_query_model} supplies on every long interval a
+    family of at most $D$ operators of open-MPO bond at most $B_{\rm op}$
+    witnessing a contraction factor $\Delta'>0$ with $D^6\Delta'\le 10^{-5}$
+    and multi-round ordered-word viability improvement $\Delta'^k/(1-\delta)^2$.
+    Applying the canonical word-trim tree union bound of
+    Lemmas~\ref{lem:canonical_word_trim_tree_failure},
+    \ref{lem:physical_dg_canonical_node_failure},
+    and~\ref{thm:interval_trimming_reference} to $o$'s half-scale families
+    gives a Borel event $\mathcal G$ with
+    $\mathbb P(\mathcal G^c)\le(L-1)\beta$ on which the merge-tree root
+    subspace is $3/200$-close to $\mathbb C\Gamma$ with dimension at most
+    $M_0$. Applying Theorem~\ref{thm:alvv_dg_affine_filter_refinement} with
+    $r_G=1$ and $E_0=0$ gives unit norm, open-MPS bond $B_{\rm out}$, mutual
+    $\delta/2$-closeness, and energy at most $\delta$ on $\mathcal G$, while
+    Lemma~\ref{lem:alvv_ff_tree_program} gives unconditional bond certification
+    and the declared cost bound.
+\end{proof}
+
+\begin{lemma}[Nearly linear bond, nearly quintic merge-tree cost, and universal-degree total cost for unique frustration-free chains]
+    \label{lem:alvv_ff_poly_cost_envelopes}
+    \lean{TNLean.MPS.AreaLaw.ALVV.log_le_rpow_div,
+        TNLean.MPS.AreaLaw.ALVV.ff_bop_pow_clog_le_rpow,
+        TNLean.MPS.AreaLaw.ALVV.ffMergeNodeCost_le_mul_pow,
+        TNLean.MPS.AreaLaw.ALVV.ffMergeTree_bond_and_cost_le_rpow,
+        TNLean.MPS.AreaLaw.ALVV.ffStep3_delta_and_steps_le_rpow,
+        TNLean.MPS.AreaLaw.ALVV.ffStep3Cost_le_mul_pow,
+        TNLean.MPS.AreaLaw.ALVV.ffAlgorithmCostBound_le_poly}
+    \leanok
+    \uses{def:alvv_query_model,lem:alvv_ld_tree_program,lem:alvv_ff_tree_program,thm:alvv_dg_affine_filter_refinement}
+    Fix $K'>0$, $q\ge 2$, and $\gamma>0$. Put $\ell=\ell_{\rm FF}(q,\gamma)$,
+    $w_{\rm leaf}=4\ell$, $D=D_{\rm FF}(q,\gamma)$,
+    $B_{\rm op}=B_{\rm FF}(q,\gamma)$ from Definition~\ref{def:alvv_query_model};
+    for every chain length $L\ge 2$ and $\beta=1/L^2$, set
+    $D_{\rm ref}=D_{\rm dg}(K',L,q,1,\gamma,1/10000)$,
+    $\xi=1/(1000\,D_{\rm ref}\sqrt{L+1})$,
+    $s=\lceil 4096(1+\log D+\log(1/\beta))\rceil$, $c=\lceil\log_D s\rceil$,
+    $M_0=D^c s$, and let $B_{\rm node}$, $C_{\rm leaf}$, $C_{\rm node}$, and
+    $C_{\rm alg}$ denote the merge-tree bond and declared-cost bounds of
+    Lemma~\ref{lem:alvv_ld_tree_program} at these parameters (with Step~3
+    iteration count $\tau$ and output bond $B_{\rm out}$ from
+    Theorem~\ref{thm:alvv_dg_affine_filter_refinement} at $r_G=1$ and root
+    dimension budget $M_0$). Then:
+    \begin{enumerate}
+        \item For every $\alpha>0$, there exists $C_1\ge 1$ independent of $L$
+              such that $s$, $M_0=D^cs$, and $B_{\rm op}^c$ are all at most
+              $C_1(L+2)^\alpha$.
+        \item For every $\varepsilon>0$, there exist $C_{\rm bn},C_{\rm tr}\ge 1$
+              independent of $L$ such that the merge-tree MPS bond satisfies
+              $B_{\rm node}\le C_{\rm bn}(L+2)^{1+\varepsilon}$ and the
+              merge-tree declared cost satisfies
+              $\max\{1,L\}(C_{\rm leaf}+C_{\rm node})\le C_{\rm tr}(L+2)^{5+\varepsilon}$.
+        \item For every $C_\delta\ge 1$ and $p_\delta\in\mathbb N$, there exist
+              constants $C_{\rm out},C_{\rm tr},C_{\rm cost}>0$ independent of
+              $(L,\delta)$ such that whenever $0<\delta<1$ and
+              $1/\delta\le C_\delta(L+1)^{p_\delta}$, we have
+              \begin{align}
+                  B_{\rm out} & \le C_{\rm out}(L+2)^{2p_\delta+6},   \\
+                  \max\{1,L\}(C_{\rm leaf}+C_{\rm node})
+                              & \le C_{\rm tr}(L+2)^6,                \\
+                  C_{\rm alg} & \le C_{\rm cost}(L+2)^{6p_\delta+18}.
+                  \label{eq:alvv_ff_universal_degree}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:alvv_ff_tree_program_spec}
+    Using $\log x\le\theta^{-1}x^\theta$ ($x\ge 1$, $\theta>0$) and the
+    length-independent bounds of Theorem~\ref{thm:alvv_ff_tree_program_spec},
+    $s=O(\log L)$ implies $M_0\le Ds^2=O((\log L)^2)$ and
+    $B_{\rm op}^{\lceil\log_D s\rceil}\le B_{\rm op}s^{\lceil\log B_{\rm op}/\log D\rceil}=O((\log L)^{O(1)})$,
+    so all three are $O((L+2)^\alpha)$ for any $\alpha>0$. For~(2), set
+    $X=L+2$, $\alpha=\varepsilon/27$, and $Z=X^\alpha$; bounding the tree
+    reference bond at $r_G=1$ by $O(Z)$ via
+    Theorem~\ref{thm:alvv_dg_affine_filter_refinement}(3) gives
+    $B_{\rm node}=O(X Z^4)\le C_{\rm bn}X^{1+\varepsilon}$ and per-node cost
+    $O(X^4Z^{27})$, hence full merge-tree cost $O(X^{5+\varepsilon})$. For~(3),
+    keep $X=L+2$ and set $\alpha=1/44$, $Z=X^\alpha$, and $P=X^{p_\delta}$;
+    then $1/\delta'=O(PX)$, $\tau=O(XZ)$, $1/\zeta=O(PX^2Z)$, the Step~3
+    reference bond is $O(Z)$ by
+    Theorem~\ref{thm:alvv_dg_affine_filter_refinement}(3),
+    $B_{\rm out}=O(P^2X^5Z^6)=O(X^{2p_\delta+6})$, and Step~3 declared cost is
+    $O(P^6X^{18})=O(X^{6p_\delta+18})$, which dominates the $O(X^6)$ merge-tree
+    cost.
+\end{proof}
+
+\begin{theorem}[Universal-degree polynomial query complexity for unique frustration-free ground states]
+    \label{thm:alvv_ff_poly_cost}
+    \lean{TNLean.MPS.AreaLaw.ALVV.unit_overlap_of_isCloseTo_span_singleton,
+        TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost,
+        TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_honest_success_poly_cost}
+    \leanok
+    \uses{thm:alvv_ff_tree_program_spec,lem:alvv_ff_poly_cost_envelopes}
+    Fix local dimension $q\ge 2$, spectral gap $\gamma>0$, and polynomial
+    inverse precision $C_\delta\ge 1$, $p_\delta\in\mathbb N$. There exist
+    constants $C_{\rm out},C_{\rm tr},C_{\rm cost}>0$, independent of
+    $(L,\Phi,\Gamma,\delta,o)$, such that for every $L\ge 2$, every
+    frustration-free nearest-neighbour interaction $0\le h_i\le I$ with unique
+    unit ground state $\Gamma$ ($\|\Gamma\|=1$, $H\Gamma=0$) and spectral gap
+    $\gamma$, and every $0<\delta<1$ with
+    $1/\delta\le C_\delta(L+1)^{p_\delta}$, there exist a certified output bond
+    $B_{\rm out}\le C_{\rm out}(L+2)^{2p_\delta+6}$, oracle-independent
+    deterministic query program families $\mathcal P_{\rm tree}(U)$ (returning
+    a full-chain interval subspace) and $\mathcal P(U)$, and an
+    oracle-independent Step~3 continuation $\mathcal P_{\rm step3}$ such that
+    for every Haar coordinate $U$, $\mathcal P(U)$ executes
+    $\mathcal P_{\rm tree}(U)$ and passes its output subspace into
+    $\mathcal P_{\rm step3}$, and for every valid oracle $o$ (and in particular
+    for the honest oracle):
+    \begin{enumerate}
+        \item Every query issued by $\mathcal P_{\rm tree}(U)$ and every query
+              issued by $\mathcal P(U)$ under $o$ is bond-bounded for every
+              Haar coordinate $U$.
+        \item The query count of $\mathcal P(U)$ is at most its declared cost;
+              the declared cost of $\mathcal P_{\rm tree}(U)$ is at most
+              $C_{\rm tr}(L+2)^6$, and the total declared cost of
+              $\mathcal P(U)$ is at most $C_{\rm cost}(L+2)^{6p_\delta+18}$
+              (universal exponents independent of $q$ and $\gamma$).
+        \item There exists a Borel event $\mathcal G$ of probability strictly
+              greater than $1-1/L$ such that for every $U\in\mathcal G$, the
+              full-chain subspace returned by $\mathcal P_{\rm tree}(U)$ under
+              $o$ is $3/200$-close to $\mathbb C\Gamma$, and the output $z$ of
+              $\mathcal P(U)$ under $o$ is a unit open matrix product state of
+              bond at most $B_{\rm out}$ with overlap
+              $|\langle z,\Gamma\rangle|\ge 1-\delta$, mutual $\delta/2$-closeness
+              to $\mathbb C\Gamma$, and energy at most $\delta$.
+    \end{enumerate}
+    This formalizes the high-probability accuracy and universal-degree
+    polynomial query-complexity bound of~\cite[Theorem~6.2 (\texttt{t:unique})]{Arad2016RigorousRG}
+    in the declared query-cost
+    model~\cite{gap:alvv16_cost_model,gap:alvv16_unique_ground_state_tree}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:alvv_ff_tree_program,thm:physical_ld_canonical_tree_output}
+    Combine Theorem~\ref{thm:alvv_ff_tree_program_spec} and
+    Lemma~\ref{lem:alvv_ff_poly_cost_envelopes} at $\beta=1/L^2$ ($L\ge 2$),
+    taking $\mathcal P_{\rm tree}(U)$ to be the merge-tree subcomputation of
+    Lemma~\ref{lem:alvv_ff_tree_program} and $\mathcal P_{\rm step3}$ its
+    Step~3 affine filter-and-trim plus Ritz continuation (so bond-boundedness
+    of $\mathcal P_{\rm tree}(U)$ follows immediately from that of
+    $\mathcal P(U)$), and applying
+    Theorem~\ref{thm:physical_ld_canonical_tree_output} to deduce
+    $\mathbb P(\mathcal G)>1-1/L$. For any unit vectors $z,\Gamma$ satisfying
+    $\delta/2$-closeness of $\mathbb C z$ to $\mathbb C\Gamma$, projecting
+    $\Gamma$ onto $\mathbb C z$ gives
+    $1-\delta/2\le|\langle z,\Gamma\rangle|^2\le|\langle z,\Gamma\rangle|$ by
+    Cauchy--Schwarz, whence $1-\delta\le|\langle z,\Gamma\rangle|$.
+\end{proof}
