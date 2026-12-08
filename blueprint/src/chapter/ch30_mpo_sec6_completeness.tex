@@ -62,12 +62,13 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     Claims~(1)--(3) follow directly by evaluating the matrix-product gauge
     action on $1\times 1$ blocks, applying $LK=I$ on a one-element index type,
     and transporting the gauge equivalence along the block permutation $\sigma$.
-    For~(4), the $(e,e,e)$ coupled pentagon on each block $x$ forces
-    $L(e,e;x,x)=L(e,e;x,x)^2$ and hence $L(e,e;x,x)\neq 0$; rescaling by
-    $g_{e,x}^x=L(e,e;x,x)^{-1}$ and $g_{a,x}^y=1$ for $a\neq e$ normalizes
-    $L_0(e,e;x,x)=1$, after which the $(e,e,b)$ and $(a,e,e)$ coupled pentagons
-    cancel nonzero unit-channel entries to give $L_0(e,b;x,y)=1$ and
-    $L_0(a,e;x,y)=1$. For~(5), after passing to a unit-normalized representative
+    For~(4), set $d_x=L(e,e;x,x)$. The active unit-channel blocks are
+    invertible $1\times 1$ matrices, so each active unit-channel entry,
+    including $d_x$, is nonzero. The $(e,e,b)$ and $(a,e,e)$ coupled pentagons
+    then identify $L(e,b;x,y)=d_y$ and $L(a,e;x,y)=d_x$ by cancellation.
+    Applying the scalar gauge from~(1) with $g_{e,x}^x=d_x^{-1}$ and
+    $g_{a,x}^y=1$ for $a\neq e$ gives $L_0(e,b;x,y)=L_0(a,e;x,y)=1$.
+    For~(5), after passing to a unit-normalized representative
     $L_0$, setting $g_{a,x}^y=L_{\mathrm{can}}(a,x;e,y)\,L_0(a,x;e,y)^{-1}$ on
     the active transitions $N_{ax}^y=1$ gauges $L_0$ directly to
     $L_{\mathrm{can}}$ by the $(a,b,x)$ coupled pentagon evaluated at initial
@@ -119,15 +120,16 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_cap_multi_block_local_ocneanu_rigidity}
+    \uses{lem:mpo_sec6_scalar_gauge_and_unit_norm}
     Entrywise agreement with Definition~\ref{def:asymex_fib_fsymbols} is a case
     split over $\{1,\tau\}^6$. Unitarity of $L^{\mathrm{Fib}}$ reduces on the
     only $2\times 2$ block $(\tau,\tau;\tau,\tau)$ to
     $\phi^{-2}+\phi^{-1}=1$. Coupled-pentagon membership follows from the
-    Fibonacci pentagon identity on all valid channel-block tuples. Local
-    rigidity then follows from
-    Theorem~\ref{thm:mpo_cap_multi_block_local_ocneanu_rigidity} since every
-    unitary multi-block solution carries a Haar cointegral.
+    Fibonacci pentagon identity on all valid channel-block tuples.
+    By Lemma~\ref{lem:mpo_sec6_scalar_gauge_and_unit_norm}(5), any two
+    solutions in the locus are gauge equivalent: both are equivalent to
+    the canonical regular solution $L^{\mathrm{Fib}}$. Thus the entire
+    ambient space can serve as the open neighbourhood at each solution.
 \end{proof}
 
 \begin{theorem}[Complete indecomposable module-category classification for Fibonacci and Yang--Lee]
@@ -197,13 +199,19 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
               solution of Definition~\ref{def:mpo_cap_reps3_symbols} along the
               mutually inverse reindexing maps between single-block and
               one-block multi-block $L$-symbols.
-        \item For $H=\Z_2$ ($s=2$), $L^{(\Z_2)}$ is given by the exact
-              half-integer table $\tfrac{1}{2}L^{(\Z_2)}_{\Z}$ on active
-              multiplicity-one transitions, with $L^{(\Z_2)}(1,1;0,0|z,c)$
-              having sign $+1$ on $c=0$ and $(-1)^{1-z}$ on $c=2$, and
-              $L^{(\Z_2)}(1,1;1,1|z,c)$ given by $\tfrac{1}{2}$ on
-              $z\in\{0,1\},\,c\in\{0,2\}$ except $-\tfrac{1}{2}$ at
-              $(z,c)=(0,2)$ and $\pm 1$ on $c=1$.
+        \item For $H=\Z_2$ ($s=2$), the active multiplicity-one entries of
+              $L^{(\Z_2)}(a,b;x,y\mid z,c)$ are integers. The entry is $1$
+              unless $a=b=\pi$. For $a=b=\pi$, using
+              $(\mathbf 1,\pi,\psi)=(0,1,2)$, it is
+              \[
+                  \begin{cases}
+                      1 & c=1,\ x=y,\\
+                      -1 & c=1,\ x\ne y,\\
+                      2(-1)^{x+z} & c\in\{0,2\}.
+                  \end{cases}
+              \]
+              Only active channels are included: $c=0$ requires $x=y$,
+              whereas $c=2$ requires $x\ne y$.
         \item For $H=\Z_3$ ($s=3$), with cyclic sign $\varepsilon(x,y)=+1$ on
               forward cyclic edges $(0,1),(1,2),(2,0)$ and $-1$ on backward
               cyclic edges, $L^{(\Z_3)}$ is given by the integer table
@@ -213,9 +221,19 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
               $L^{(\Z_3)}(1,1;x,x|z,2)=-\varepsilon(x,z)$, and
               $L^{(\Z_3)}(1,1;x,y|z,1)=1$ for distinct $x,y,z$.
         \item For $H=S_3$ ($s=3$, regular action $M^{(S_3)}=N^{\mathrm{Rep}(S_3)}$),
-              $L^{(S_3)}$ is given by the exact half-integer table
-              $\tfrac{1}{2}L^{(S_3)}_{\Z}$ agreeing with $F^{\mathrm{Rep}(S_3)}$
-              on all active entries.
+              each block of $L^{(S_3)}$ is the inverse of the corresponding
+              $F^{\mathrm{Rep}(S_3)}$ matrix, with rows indexed by sequential
+              channels $z$ and columns by fusion channels $c$. In the
+              all-$\pi$ block, both channel lists are ordered
+              $(\mathbf 1,\pi,\psi)$, giving
+              \[
+                  L^{(S_3)}(\pi,\pi;\pi,\pi)
+                  =\tfrac12\begin{pmatrix}
+                      1 & 1 & 1\\
+                      2 & 0 & -2\\
+                      -1 & 1 & -1
+                  \end{pmatrix}.
+              \]
     \end{enumerate}
 \end{definition}
 
