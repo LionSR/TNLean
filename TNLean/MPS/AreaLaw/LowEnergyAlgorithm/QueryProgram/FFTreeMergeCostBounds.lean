@@ -13,6 +13,7 @@ This module bounds the merge-tree parameters, MPS bond dimensions, and per-node 
 declared query cost of the unique frustration-free ground-state algorithm (`t:unique`) at
 `β = 1 / L²`:
 
+- `log_le_rpow_div`: elementary bound `log x ≤ (1 / θ) x^θ` for `1 ≤ x` and `0 < θ`.
 - `ff_bop_pow_clog_le_rpow`: for fixed `(q, γ)` and **any** `α > 0`, proves that `s`,
   `count = D^{⌈log_D s⌉} s`, and `Bop^{⌈log_D s⌉}` are all `O((L + 2)^α)`.
 - `ffMergeNodeCost_le_mul_pow`: algebraic bound on `ldMergeNodeCost` in terms of `X = L + 2` and
@@ -36,7 +37,8 @@ open TNLean.MPS.AreaLaw
 
 section FFMergeTreeBounds
 
-private lemma log_le_rpow_div_theta {x θ : ℝ} (hx : 1 ≤ x) (hθ : 0 < θ) :
+/-- Elementary logarithmic-vs-power bound `log x ≤ (1 / θ) x^θ` for `1 ≤ x` and `0 < θ`. -/
+theorem log_le_rpow_div {x θ : ℝ} (hx : 1 ≤ x) (hθ : 0 < θ) :
     Real.log x ≤ (1 / θ) * x ^ θ := by
   have hx0 : 0 < x := by linarith only [hx]
   have h1 := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hx0 θ)
@@ -88,7 +90,7 @@ private lemma ff_s_le_rpow {q : ℕ} {γ θ : ℝ} (hq : 2 ≤ q) (hγ : 0 < γ)
   have hlog_tot : 4097 * (1 + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))) ≤
       C0 * Real.log ((L : ℝ) + 2) := by
     dsimp only [C0]; nlinarith only [hlogb, hLL1, hlogD0]
-  have hLL_rpow := log_le_rpow_div_theta (x := (L : ℝ) + 2) (by linarith only [hLpos]) hθ
+  have hLL_rpow := log_le_rpow_div (x := (L : ℝ) + 2) (by linarith only [hLpos]) hθ
   have hstep : C0 * Real.log ((L : ℝ) + 2) ≤ (C0 / θ) * ((L : ℝ) + 2) ^ θ := by
     calc C0 * Real.log ((L : ℝ) + 2) ≤ C0 * ((1 / θ) * ((L : ℝ) + 2) ^ θ) :=
           mul_le_mul_of_nonneg_left hLL_rpow hC0
@@ -132,12 +134,11 @@ theorem ff_bop_pow_clog_le_rpow {q : ℕ} {γ α : ℝ}
   have hs_le := hs_bound L hL
   have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)
   have hs2 : 2 ≤ s := by
-    have hlogD0 : 0 ≤ Real.log (D : ℝ) := hlogD_pos.le
-    have hlogb0 : 0 ≤ Real.log (1 / (1 / (L : ℝ) ^ 2)) := by
-      rw [one_div_one_div]; exact Real.log_nonneg (one_le_pow₀ hL1)
-    have hceil : 4096 * (1 + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))) ≤ (s : ℝ) :=
-      Nat.le_ceil _
-    exact_mod_cast (show (2 : ℝ) ≤ s by nlinarith only [hlogD0, hlogb0, hceil])
+    have hbeta0 : (0 : ℝ) < 1 / (L : ℝ) ^ 2 := by positivity
+    have hbeta1 : (1 : ℝ) / (L : ℝ) ^ 2 ≤ 1 :=
+      (div_le_one (by positivity)).mpr (one_le_pow₀ hL1)
+    simpa only [Nat.cast_one, mul_one, Real.log_one, add_zero] using
+      two_le_uniform_sample_size (by omega : 1 ≤ D) le_rfl hbeta0 hbeta1
   have hs_alpha : (s : ℝ) ≤ C * ((L : ℝ) + 2) ^ α := by
     have hθ_le : α / (pB : ℝ) ≤ α :=
       div_le_self hα.le (by exact_mod_cast (by omega : 1 ≤ pB))

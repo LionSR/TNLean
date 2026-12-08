@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgram
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGConstantNodeParent
 
 /-!
 # Valid-oracle and honest-oracle specifications of `dgAlgorithmProgram`
@@ -219,16 +218,7 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
     exact Submodule.one_le_finrank_iff.mpr fun h ↦ hne ((Submodule.eq_bot_iff G).mp h _ hmem)
   obtain ⟨hbeta'0, hbeta'1, hc_le, _, hmul_beta⟩ :=
     clog_add_one_mul_sub_beta_le hD20 hrG hbeta hbeta1 hlogb
-  have hs2 : 2 ≤ s := by
-    have h1r : 0 ≤ Real.log (rG : ℝ) := Real.log_nonneg (by exact_mod_cast hrG)
-    have h2r : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast (show 1 ≤ D by omega))
-    have h3r : 0 ≤ Real.log (1 / beta') := Real.log_nonneg ((one_le_div hbeta'0).2 hbeta'1.le)
-    have hrGR : (1 : ℝ) ≤ rG := by exact_mod_cast hrG
-    have hA : 1 ≤ 1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta') := by linarith
-    have hceil : 4096 * (rG : ℝ) *
-        (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')) ≤ (s : ℝ) :=
-      Nat.le_ceil _
-    exact_mod_cast (show (2 : ℝ) ≤ s by nlinarith only [hrGR, hA, hceil])
+  have hs2 : 2 ≤ s := two_le_uniform_sample_size (by omega) hrG hbeta'0 hbeta'1.le
   have hDs1 : 1 ≤ D * s := Nat.mul_pos (by omega) (by omega)
   have hleaf : q ^ width ≤ D := by
     have hk1 : 1 ≤ ell ^ 2 := Nat.one_le_pow 2 ell (by omega)

@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FactorDMacroStep
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
 
 /-!
 # CSLib `FreeM` query program for the ALVV degenerate-ground-space algorithm (`t:alg1`)

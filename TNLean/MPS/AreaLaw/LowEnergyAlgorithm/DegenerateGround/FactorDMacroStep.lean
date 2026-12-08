@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
 import QICLean.Probability.Measure.FiniteProductSectionProbability
 import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
@@ -46,7 +46,7 @@ schedule of ALVV, arXiv:1602.08828v2, proof of Theorem 6.1 (`t:alg1`, lines 1801
 
 open ManyBody (interval)
 open MeasureTheory
-open scoped ENNReal TensorProduct Matrix.Norms.L2Operator
+open scoped ENNReal TensorProduct
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

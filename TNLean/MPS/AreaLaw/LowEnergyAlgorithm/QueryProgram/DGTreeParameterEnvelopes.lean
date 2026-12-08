@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgram
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FactorDMacroStep
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
 
@@ -15,6 +15,9 @@ the Step 3 iteration count `τ`, and the certified Step 3 output MPS bond `Bout`
 factor-`D` degenerate-ground-space algorithm (`t:alg1`) at `w = min 1 (γ / 4)`, `etaLD = 3 w`, and
 `β = 1 / L²`:
 
+- `one_le_add_two_pow`, `pow_add_two_mono`, `le_mul_add_two_pow_of_const`,
+  `mul_le_mul_add_two_pow`, `pow_le_mul_add_two_pow`, `ceil_le_mul_add_two_pow`, and
+  `dg_log_inv_beta_le`: shared `(L + 2)`-polynomial envelope combinators and failure-budget bound.
 - `dg_sampling_size_le_poly`: polynomial envelope `s ≤ C_s * (L + 2)^{p_r + 1}`.
 - `softLDGenerateMPOBond_dg_le_poly`: polynomial envelope `Bop ≤ C_B * (L + 2)^{P_B}` with
   explicit `P_B ≤ 2 × 10²⁹ * (1 + 4 / γ)² * log q * S⁴` (`S = fourthOrderLogScale q w (3 w)`).
@@ -31,28 +34,36 @@ open TNLean.MPS.AreaLaw
 
 section PolynomialCombinators
 
-private lemma one_le_add_two_pow (L k : ℕ) : (1 : ℝ) ≤ ((L : ℝ) + 2) ^ k :=
+/-- For every chain length `L` and exponent `k`, `1 ≤ (L + 2)^k`. -/
+theorem one_le_add_two_pow (L k : ℕ) : (1 : ℝ) ≤ ((L : ℝ) + 2) ^ k :=
   one_le_pow₀ (by linarith only [Nat.cast_nonneg (α := ℝ) L])
 
-private lemma pow_add_two_mono {L a b : ℕ} (hab : a ≤ b) :
+/-- Monotonicity of `(L + 2)^a` in the exponent `a`. -/
+theorem pow_add_two_mono {L a b : ℕ} (hab : a ≤ b) :
     ((L : ℝ) + 2) ^ a ≤ ((L : ℝ) + 2) ^ b :=
   pow_le_pow_right₀ (by linarith only [Nat.cast_nonneg (α := ℝ) L]) hab
 
-private lemma poly_of_const {L a : ℕ} {x C : ℝ} (hC : 0 ≤ C) (hx : x ≤ C) :
+/-- Lifts a constant bound `x ≤ C` (`0 ≤ C`) to a polynomial bound `x ≤ C * (L + 2)^a`. -/
+theorem le_mul_add_two_pow_of_const {L a : ℕ} {x C : ℝ} (hC : 0 ≤ C) (hx : x ≤ C) :
     x ≤ C * ((L : ℝ) + 2) ^ a :=
   hx.trans (le_mul_of_one_le_right hC (one_le_add_two_pow L a))
 
-private lemma poly_mul {L a b : ℕ} {x y Cx Cy : ℝ} (hCx : 0 ≤ Cx) (hy : 0 ≤ y)
+/-- Multiplies two polynomial bounds in `L + 2`. -/
+theorem mul_le_mul_add_two_pow {L a b : ℕ} {x y Cx Cy : ℝ} (hCx : 0 ≤ Cx) (hy : 0 ≤ y)
     (hx : x ≤ Cx * ((L : ℝ) + 2) ^ a) (hyb : y ≤ Cy * ((L : ℝ) + 2) ^ b) :
     x * y ≤ (Cx * Cy) * ((L : ℝ) + 2) ^ (a + b) :=
   (mul_le_mul hx hyb hy (mul_nonneg hCx (by positivity))).trans_eq (by rw [pow_add]; ring)
 
-private lemma poly_pow {L a : ℕ} {x C : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ C * ((L : ℝ) + 2) ^ a)
-    (k : ℕ) : x ^ k ≤ C ^ k * ((L : ℝ) + 2) ^ (k * a) := by
+/-- Raises a nonnegative polynomial bound in `L + 2` to the `k`-th power. -/
+theorem pow_le_mul_add_two_pow {L a : ℕ} {x C : ℝ} (hx0 : 0 ≤ x)
+    (hx : x ≤ C * ((L : ℝ) + 2) ^ a) (k : ℕ) :
+    x ^ k ≤ C ^ k * ((L : ℝ) + 2) ^ (k * a) := by
   calc x ^ k ≤ (C * ((L : ℝ) + 2) ^ a) ^ k := pow_le_pow_left₀ hx0 hx k
     _ = C ^ k * ((L : ℝ) + 2) ^ (k * a) := by rw [mul_pow, ← pow_mul, mul_comm a k]
 
-private lemma poly_ceil {L a : ℕ} {x C : ℝ} (hx : 0 ≤ x) (h : x ≤ C * ((L : ℝ) + 2) ^ a) :
+/-- Transfers a nonnegative polynomial bound in `L + 2` through `Nat.ceil`. -/
+theorem ceil_le_mul_add_two_pow {L a : ℕ} {x C : ℝ} (hx : 0 ≤ x)
+    (h : x ≤ C * ((L : ℝ) + 2) ^ a) :
     ((⌈x⌉₊ : ℕ) : ℝ) ≤ (C + 1) * ((L : ℝ) + 2) ^ a := by
   have h1 : ((⌈x⌉₊ : ℕ) : ℝ) ≤ x + 1 := (Nat.ceil_lt_add_one hx).le
   have h2 : (1 : ℝ) ≤ ((L : ℝ) + 2) ^ a := one_le_add_two_pow L a
@@ -67,7 +78,8 @@ private lemma half_le_log_of_two_le {q : ℕ} (hq : 2 ≤ q) : (1 / 2 : ℝ) ≤
   rw [← Real.log_exp (1 / 2 : ℝ)]
   exact Real.log_le_log (Real.exp_pos _) (hsq.trans hq2)
 
-private lemma dg_log_inv_beta_le {L : ℕ} (hL : 2 ≤ L) :
+/-- Elementary failure-budget bound `log (1 / (1 / L²)) ≤ 2 (L + 2)` for `L ≥ 2`. -/
+theorem dg_log_inv_beta_le {L : ℕ} (hL : 2 ≤ L) :
     Real.log (1 / (1 / (L : ℝ) ^ 2)) ≤ 2 * ((L : ℝ) + 2) := by
   have hLpos : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   rw [one_div_one_div, Real.log_pow]
@@ -165,7 +177,7 @@ theorem dg_sampling_size_le_poly {q p_r : ℕ} {γ C_r : ℝ}
     have h2 : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ D))
     have h3 : 0 ≤ Real.log (1 / beta') := Real.log_nonneg ((one_le_div hbeta'0).2 hbeta'1.le)
     linarith only [h1, h2, h3]
-  have h1 := poly_mul (a := p_r) (b := 1) (by linarith only [hCr]) hbr0 hrG_le
+  have h1 := mul_le_mul_add_two_pow (a := p_r) (b := 1) (by linarith only [hCr]) hbr0 hrG_le
     (by simpa only [pow_one] using hbracket)
   have hmain : 4097 * (rG : ℝ) *
       (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')) ≤
@@ -338,62 +350,8 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
   have hd0 : 0 < delta' := lt_min (by norm_num) (div_pos (lt_min (by positivity) (by positivity))
     (by positivity))
   have hd_half : delta' ≤ 1 / 2 := min_le_left _ _
-  have hinv_d : 1 / delta' ≤ C_d * ((L : ℝ) + 2) ^ (p_δ + 1) := by
-    have hinv_delta : 1 / δ ≤ C_δ * ((L : ℝ) + 2) ^ p_δ :=
-      hδinv.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) p_δ)
-        (by linarith only [hCδ]))
-    have hbranch2 : 1 / (min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1)) ≤
-        (4 * C_δ * max (1 / γ) 1) * ((L : ℝ) + 2) ^ (p_δ + 1) := by
-      have hmin_pos : 0 < min (δ * γ / 4) (δ / 4) := lt_min (by positivity) (by positivity)
-      rw [one_div_div, div_eq_mul_one_div]
-      have h1 : 1 / min (δ * γ / 4) (δ / 4) ≤ 4 * max (1 / γ) 1 * (1 / δ) := by
-        rw [div_le_iff₀ hmin_pos]
-        rcases le_total (δ * γ / 4) (δ / 4) with hle | hle
-        · rw [min_eq_left hle]
-          have hmax : 1 / γ ≤ max (1 / γ) 1 := le_max_left _ _
-          have hmul : 4 * (1 / γ) * (1 / δ) * (δ * γ / 4) = 1 := by
-            field_simp [hγ.ne', hδ0.ne']
-          have hle2 := mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_left hmax (by norm_num : (0 : ℝ) ≤ 4))
-              (by positivity : (0 : ℝ) ≤ 1 / δ)) (by positivity : (0 : ℝ) ≤ δ * γ / 4)
-          linarith only [hmul, hle2]
-        · rw [min_eq_right hle]
-          have hmax : (1 : ℝ) ≤ max (1 / γ) 1 := le_max_right _ _
-          have hmul : 4 * (1 : ℝ) * (1 / δ) * (δ / 4) = 1 := by field_simp [hδ0.ne']
-          have hle2 := mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_left hmax (by norm_num : (0 : ℝ) ≤ 4))
-              (by positivity : (0 : ℝ) ≤ 1 / δ)) (by positivity : (0 : ℝ) ≤ δ / 4)
-          linarith only [hmul, hle2]
-      have h2 : 1 / min (δ * γ / 4) (δ / 4) ≤ (4 * C_δ * max (1 / γ) 1) * ((L : ℝ) + 2) ^ p_δ :=
-        h1.trans ((mul_le_mul_of_nonneg_left hinv_delta (by positivity)).trans_eq (by ring))
-      have h3 := poly_mul (a := 1) (b := p_δ) (by norm_num) (by positivity)
-        (show (L : ℝ) + 1 ≤ 1 * ((L : ℝ) + 2) ^ 1 by rw [pow_one, one_mul]; linarith) h2
-      exact h3.trans_eq (by rw [add_comm 1 p_δ]; ring)
-    have hinv_min : 1 / delta' = max 2 (1 / (min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1))) := by
-      dsimp only [delta', dgStep3TargetCloseness]
-      by_cases h : (1 / 2 : ℝ) ≤ min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1)
-      · rw [min_eq_left h]
-        have hle : 1 / (min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1)) ≤ 2 := by
-          have := one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1 / 2) h
-          linarith only [this]
-        rw [max_eq_left hle]; norm_num
-      · push Not at h
-        rw [min_eq_right h.le]
-        have hge : 2 ≤ 1 / (min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1)) := by
-          have hpos : 0 < min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1) :=
-            div_pos (lt_min (by positivity) (by positivity)) (by positivity)
-          have := one_div_le_one_div_of_le hpos h.le
-          linarith only [this]
-        rw [max_eq_right hge]
-    rw [hinv_min]
-    refine max_le ?_ ?_
-    · exact poly_of_const (by linarith only [hCd1]) (by
-        have : 0 ≤ 4 * C_δ * max (1 / γ) 1 := by positivity
-        dsimp only [C_d]; linarith only [this])
-    · exact hbranch2.trans (mul_le_mul_of_nonneg_right
-        (by dsimp only [C_d]; linarith) (by positivity))
+  have hinv_d : 1 / delta' ≤ C_d * ((L : ℝ) + 2) ^ (p_δ + 1) :=
+    inv_dgStep3TargetCloseness_le_poly hγ hCδ hδ0 hδinv
   have hτ_le : (τ : ℝ) ≤ C_τ * ((L : ℝ) + 2) ^ 2 := by
     have hA_le : affineFilterScale L γ ≤ 2 * (γ + 1) * ((L : ℝ) + 2) := by
       dsimp only [affineFilterScale]
@@ -435,7 +393,8 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
       positivity
     dsimp only [τ, ldAffineRefinementSteps]
     rw [Nat.cast_max, Nat.cast_one]
-    exact max_le (poly_of_const (by linarith only [hCτ1]) hCτ1) (poly_ceil harg0 harg_le)
+    exact max_le (le_mul_add_two_pow_of_const (by linarith only [hCτ1]) hCτ1)
+      (ceil_le_mul_add_two_pow harg0 harg_le)
   have hMamp : ldAffineAmplificationBound L γ 0 (γ / 2) delta' = 1 := by
     simp [ldAffineAmplificationBound]
   let ζ := ldAffinePerStepBudget L γ 0 (γ / 2) delta'
@@ -452,8 +411,8 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
     have heq : 1 / ζ = 256 * (τ : ℝ) * (1 / delta') := by
       rw [hζ_eq]; field_simp [hd0.ne']
     rw [heq]
-    have h1 := poly_mul (a := 2) (b := p_δ + 1) (by linarith only [hCτ1]) (by positivity)
-      hτ_le hinv_d
+    have h1 := mul_le_mul_add_two_pow (a := 2) (b := p_δ + 1) (by linarith only [hCτ1])
+      (by positivity) hτ_le hinv_d
     calc 256 * (τ : ℝ) * (1 / delta') = 256 * ((τ : ℝ) * (1 / delta')) := by ring
       _ ≤ 256 * (C_τ * C_d * ((L : ℝ) + 2) ^ (2 + (p_δ + 1))) :=
           mul_le_mul_of_nonneg_left h1 (by norm_num)
@@ -461,7 +420,7 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
           rw [show 2 + (p_δ + 1) = p_δ + 3 by omega]; dsimp only [C_ζ]; ring
   have hinv_ζsq : 1 / ζ ^ 2 ≤ C_ζ ^ 2 * ((L : ℝ) + 2) ^ (2 * p_δ + 6) := by
     rw [← one_div_pow]
-    have h := poly_pow (a := p_δ + 3) (by positivity) hinv_ζ 2
+    have h := pow_le_mul_add_two_pow (a := p_δ + 3) (by positivity) hinv_ζ 2
     rwa [show 2 * (p_δ + 3) = 2 * p_δ + 6 by omega] at h
   have hDref1_le : (dgAffineRefinementRefBond K' L q rG γ δ : ℝ) ≤
       C_Dref1 * ((L : ℝ) + 2) ^ (2 * p_r + 1) := by
@@ -481,10 +440,10 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
     have hsq : Real.sqrt ((L : ℝ) + 1) ≤ 1 * ((L : ℝ) + 2) ^ 1 := by
       rw [one_mul, pow_one]
       exact Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith only [Nat.cast_nonneg (α := ℝ) L]⟩
-    have hDRsq := poly_mul (a := 2 * p_r + 1) (b := 1) hCDref1_nn (Real.sqrt_nonneg _)
-      hDref1_le hsq
-    have hall := poly_mul (a := p_δ + 3) (b := 2 * p_r + 1 + 1) (by linarith only [hCζ1])
-      (by positivity) hinv_ζ hDRsq
+    have hDRsq := mul_le_mul_add_two_pow (a := 2 * p_r + 1) (b := 1) hCDref1_nn
+      (Real.sqrt_nonneg _) hDref1_le hsq
+    have hall := mul_le_mul_add_two_pow (a := p_δ + 3) (b := 2 * p_r + 1 + 1)
+      (by linarith only [hCζ1]) (by positivity) hinv_ζ hDRsq
     refine hall.trans_eq ?_
     rw [show p_δ + 3 + (2 * p_r + 1 + 1) = 2 * p_r + p_δ + 5 by omega]
     dsimp only [C_xiR]; ring
@@ -495,17 +454,17 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
     have hxiR0_nn : 0 ≤ 1 / dgAffineRefinementTrimRadius K' L q rG γ δ := by
       dsimp only [dgAffineRefinementTrimRadius]
       exact one_div_nonneg.mpr (div_nonneg hζ0.le (by positivity))
-    have hxiR2 := poly_pow (a := 2 * p_r + p_δ + 5) hxiR0_nn hinv_xiR 2
+    have hxiR2 := pow_le_mul_add_two_pow (a := 2 * p_r + p_δ + 5) hxiR0_nn hinv_xiR 2
     have hdiv : ((D * s : ℕ) : ℝ) / (dgAffineRefinementTrimRadius K' L q rG γ δ) ^ 2 ≤
         ((D : ℝ) * C_s * C_xiR ^ 2) * ((L : ℝ) + 2) ^ (5 * p_r + 2 * p_δ + 11) := by
       rw [div_eq_mul_one_div, ← one_div_pow]
-      have h := poly_mul (a := p_r + 1) (b := 2 * (2 * p_r + p_δ + 5)) (by positivity)
+      have h := mul_le_mul_add_two_pow (a := p_r + 1) (b := 2 * (2 * p_r + p_δ + 5)) (by positivity)
         (sq_nonneg _) hDs hxiR2
       rwa [show p_r + 1 + 2 * (2 * p_r + p_δ + 5) = 5 * p_r + 2 * p_δ + 11 by omega] at h
-    have hceil := poly_ceil (by positivity) hdiv
+    have hceil := ceil_le_mul_add_two_pow (by positivity) hdiv
     dsimp only [Bout, dgAffineRefinementOutputBond]
     rw [Nat.cast_mul]
-    have hmul := poly_mul (a := p_r + 1) (b := 5 * p_r + 2 * p_δ + 11) (by positivity)
+    have hmul := mul_le_mul_add_two_pow (a := p_r + 1) (b := 5 * p_r + 2 * p_δ + 11) (by positivity)
       (Nat.cast_nonneg _) hDs hceil
     have hmul' : ((D * s : ℕ) : ℝ) *
           ((⌈((D * s : ℕ) : ℝ) / (dgAffineRefinementTrimRadius K' L q rG γ δ) ^ 2⌉₊ : ℕ) : ℝ) ≤

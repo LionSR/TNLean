@@ -202,11 +202,12 @@ end FFHalfScaleBounds
 
 section QueryType
 
-/-- **The MPS/MPO linear-algebra queries of the ALVV low-density algorithm**, indexed by answer
-type. Natural-number arguments `width`, `Dmax`, `Bop`, `d`, `d1`, `d2`, `b`, `b1`, `b2` record the
-declared dimension, cardinality, and MPS/MPO bond budgets used by `queryCost` and certified by
-`IsBondBounded`. ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, `fig:merge-prime`, Theorem
-`t:aisgaplessefficient`, and Theorem 6.3 `t:alg2`. -/
+/-- **The MPS/MPO linear-algebra queries of the ALVV ground-state and low-density algorithms**,
+indexed by answer type. Natural-number arguments `width`, `Dmax`, `Bop`, `d`, `d1`, `d2`, `b`,
+`b1`, `b2` record the declared dimension, cardinality, and MPS/MPO bond budgets used by
+`queryCost` and certified by `IsBondBounded`. ALVV, arXiv:1602.08828v2, Figure `fig:algo1`,
+`fig:merge-prime`, Theorem `t:aisgaplessefficient`, Theorem `t:aisff`, Theorem 6.1 (`t:alg1`),
+Theorem 6.2 (`t:unique`), and Theorem 6.3 (`t:alg2`). -/
 inductive ALVVQuery (L q : ℕ) : Type → Type
   /-- Initialize the full local Hilbert space on a short leaf `[p, r)` (`r - p ≤ width`). -/
   | leafSpace (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (width : ℕ) :
@@ -451,8 +452,9 @@ def ALVVQuery.IsBondBounded {L q : ℕ} : {ι : Type} → ALVVQuery L q ι → P
 
 /-- **A valid oracle** answers the deterministic MPS/MPO primitives exactly, returns any valid
 fourth-order soft-truncated `Generate` MPO family within the declared cardinality and open-MPO
-bond budgets for `generateMPOFamily`, and returns any orthonormal basis of the compressed
-`k`-dimensional Ritz subspace for `ritzExtract`. -/
+bond budgets for `generateMPOFamily`, returns any valid half-scale frustration-free improving MPO
+family within the declared cardinality and open-MPO bond budgets for `generateFFMPOFamily`, and
+returns any orthonormal basis of the compressed `k`-dimensional Ritz subspace for `ritzExtract`. -/
 structure ALVVQuery.IsValidOracle {L q : ℕ} (o : {ι : Type} → ALVVQuery L q ι → ι) : Prop where
   leafSpace : ∀ p r hpr hrL width,
     o (ALVVQuery.leafSpace p r hpr hrL width) = ⊤

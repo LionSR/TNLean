@@ -1083,7 +1083,7 @@ between $\delta$-closeness at
 $\rho = \eta\gamma/(2A + \eta\gamma)$, and the absence of a Ritz-basis
 measurability statement.
 
-\section{Polynomial $n^{\widetilde O(\gamma^{-2})}$ query complexity via iterated factor-$D$ macro-rounds}
+\section{Polynomial query cost via iterated factor-\texorpdfstring{$D$}{D} macro-rounds}
 \label{sec:dg_factor_d_query_cost}
 
 \paragraph{Local fix (fourth-order soft-truncation vs.\ sample-once interleaved trimming at lines 1801--1805).}
@@ -1103,10 +1103,14 @@ constant in $L$, the word length $c = \lceil \log_D s\rceil$ grows as
 $\Theta(\log L)$. Applying all length-$c$ words without intermediate trimming
 inflates the MPO bond to
 $B_{\mathrm{op}}^c = (L+2)^{\Theta(P_B \log L)}$, which is quasipolynomial
-rather than polynomial in $L$. Conversely, sampling once from a merged space
-of dimension $D^2 s^2$ yields initial overlap only $\alpha \ge 3/(32 D^2 s^2)$,
+rather than polynomial in $L$. Conversely, sampling $s$ vectors once from a
+merged space of dimension $Q = (D s)^2 = D^2 s^2$ (and a fortiori from the
+printed bound $Q = (D s^2)^2 = D^2 s^4$) yields initial overlap only
+$\alpha \ge 3 s / (32 Q) = 3 / (32 D^2 s)$ (respectively $3 / (32 D^2 s^3)$),
 so applying a single length-$1$ step of the soft family leaves viability error
-$\Delta / \alpha^2 = \Theta(\Delta D^4 s^4) \gg 1$ once $s \gg D$, preventing
+$\Delta / \alpha^2 = \Theta(\Delta D^4 s^2)$ (respectively
+$\Theta(\Delta D^4 s^6)$), which exceeds $1$ once $s \gg D$ under the family's
+certificate $D^6 \Delta \le 10^{-5}$, preventing
 collective trimming after step~$1$ from preserving viability before all $c$
 rounds have completed.
 

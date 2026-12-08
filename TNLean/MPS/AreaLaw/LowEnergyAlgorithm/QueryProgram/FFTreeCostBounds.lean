@@ -33,16 +33,6 @@ open TNLean.MPS.AreaLaw
 
 section FFStep3AndTotalCost
 
-private lemma log_le_rpow_div {x θ : ℝ} (hx : 1 ≤ x) (hθ : 0 < θ) :
-    Real.log x ≤ (1 / θ) * x ^ θ := by
-  have hx0 : 0 < x := by linarith only [hx]
-  have h1 := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hx0 θ)
-  rw [Real.log_rpow hx0] at h1
-  have h2 : θ * Real.log x ≤ x ^ θ := by linarith only [h1]
-  have h3 := mul_le_mul_of_nonneg_left h2 (inv_nonneg.mpr hθ.le)
-  rw [inv_mul_cancel_left₀ hθ.ne', ← one_div] at h3
-  exact h3
-
 /-- **Step 3 target closeness and affine iteration-count envelopes in subpolynomial form.**
 At fixed `γ > 0`, `C_δ ≥ 1`, `p_δ : ℕ`, and `α > 0`, gives constants `C_d, C_τ ≥ 1` such that
 whenever `1 / δ ≤ C_δ * (L + 1)^{p_δ}`:
@@ -74,70 +64,13 @@ theorem ffStep3_delta_and_steps_le_rpow {γ C_δ α : ℝ} {p_δ : ℕ}
   set P : ℝ := X ^ p_δ
   have hX1 : 1 ≤ X := by dsimp only [X]; linarith only [Nat.cast_nonneg (α := ℝ) L]
   have hZ1 : 1 ≤ Z := Real.one_le_rpow hX1 hα.le
-  have hP1 : 1 ≤ P := one_le_pow₀ hX1
   have hd0 : 0 < delta' := lt_min (by norm_num) (div_pos (lt_min (by positivity) (by positivity))
     (by positivity))
   have hd_half : delta' ≤ 1 / 2 := min_le_left _ _
   have hinv_d : 1 / delta' ≤ C_d * P * X := by
-    have hinv_delta : 1 / δ ≤ C_δ * P :=
-      hδinv.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) p_δ)
-        (by linarith only [hCδ]))
-    have hbranch2 : 1 / (min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1)) ≤
-        (4 * C_δ * max (1 / γ) 1) * P * X := by
-      have hmin_pos : 0 < min (δ * γ / 4) (δ / 4) := lt_min (by positivity) (by positivity)
-      rw [one_div_div, div_eq_mul_one_div]
-      have h1 : 1 / min (δ * γ / 4) (δ / 4) ≤ 4 * max (1 / γ) 1 * (1 / δ) := by
-        rw [div_le_iff₀ hmin_pos]
-        rcases le_total (δ * γ / 4) (δ / 4) with hle | hle
-        · rw [min_eq_left hle]
-          have hmax : 1 / γ ≤ max (1 / γ) 1 := le_max_left _ _
-          have hmul : 4 * (1 / γ) * (1 / δ) * (δ * γ / 4) = 1 := by
-            field_simp [hγ.ne', hδ0.ne']
-          have hle2 := mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_left hmax (by norm_num : (0 : ℝ) ≤ 4))
-              (by positivity : (0 : ℝ) ≤ 1 / δ)) (by positivity : (0 : ℝ) ≤ δ * γ / 4)
-          linarith only [hmul, hle2]
-        · rw [min_eq_right hle]
-          have hmax : (1 : ℝ) ≤ max (1 / γ) 1 := le_max_right _ _
-          have hmul : 4 * (1 : ℝ) * (1 / δ) * (δ / 4) = 1 := by field_simp [hδ0.ne']
-          have hle2 := mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_left hmax (by norm_num : (0 : ℝ) ≤ 4))
-              (by positivity : (0 : ℝ) ≤ 1 / δ)) (by positivity : (0 : ℝ) ≤ δ / 4)
-          linarith only [hmul, hle2]
-      have h2 : 1 / min (δ * γ / 4) (δ / 4) ≤ (4 * C_δ * max (1 / γ) 1) * P :=
-        h1.trans ((mul_le_mul_of_nonneg_left hinv_delta (by positivity)).trans_eq (by ring))
-      calc ((L : ℝ) + 1) * (1 / min (δ * γ / 4) (δ / 4))
-          ≤ X * ((4 * C_δ * max (1 / γ) 1) * P) := by
-            gcongr; dsimp only [X]; linarith
-        _ = (4 * C_δ * max (1 / γ) 1) * P * X := by ring
-    have hinv_min : 1 / delta' = max 2 (1 / (min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1))) := by
-      dsimp only [delta', dgStep3TargetCloseness]
-      by_cases h : (1 / 2 : ℝ) ≤ min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1)
-      · rw [min_eq_left h]
-        have := one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1 / 2) h
-        rw [max_eq_left (by linarith only [this])]; norm_num
-      · push Not at h
-        rw [min_eq_right h.le]
-        have hpos : 0 < min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1) :=
-          div_pos (lt_min (by positivity) (by positivity)) (by positivity)
-        have := one_div_le_one_div_of_le hpos h.le
-        rw [max_eq_right (by linarith only [this])]
-    rw [hinv_min]
-    have hPX1 : (1 : ℝ) ≤ P * X := by nlinarith only [hP1, hX1]
-    refine max_le ?_ ?_
-    · have h2 : (2 : ℝ) ≤ C_d := by
-        have : 0 ≤ 4 * C_δ * max (1 / γ) 1 := by positivity
-        dsimp only [C_d]; linarith only [this]
-      calc (2 : ℝ) ≤ C_d := h2
-        _ ≤ C_d * (P * X) := le_mul_of_one_le_right (by linarith only [hCd1]) hPX1
-        _ = C_d * P * X := by ring
-    · calc 1 / (min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1))
-          ≤ (4 * C_δ * max (1 / γ) 1) * P * X := hbranch2
-        _ ≤ C_d * P * X := by
-            have hle : 4 * C_δ * max (1 / γ) 1 ≤ C_d := by dsimp only [C_d]; linarith
-            nlinarith only [hle, hP1, hX1]
+    have h := inv_dgStep3TargetCloseness_le_poly hγ hCδ hδ0 hδinv
+    rw [pow_succ] at h
+    exact h.trans_eq (by dsimp only [C_d, P, X]; ring)
   refine ⟨hinv_d, ?_⟩
   have hA_le : affineFilterScale L γ ≤ 2 * (γ + 1) * X := by
     dsimp only [affineFilterScale, X]; nlinarith only [hγ, Nat.cast_nonneg (α := ℝ) L]

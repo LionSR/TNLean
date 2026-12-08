@@ -68,6 +68,26 @@ cost in the declared query-cost model of
           product states mutually $\eta/2$-close to
           $\mathbb C\Gamma$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_tree_ritz_approximation}.}
           Neither $\mathcal D$ nor the node bound depends on $L$.
+    \item The deterministic query program and valid-oracle cost analysis in the
+          declared polynomial query-cost model of
+          \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_cost_model.pdf}{the ALVV cost-model note}:
+          at $\beta=1/L^2$ ($L\ge 2$) and $1/\delta\le C_\delta(L+1)^{p_\delta}$,
+          for every valid oracle and every Haar coordinate all queries are
+          bond-bounded, the merge-tree subprogram has MPS bond
+          $O((L+2)^{1+\varepsilon})$ and declared cost $O((L+2)^{5+\varepsilon})$
+          for every $\varepsilon>0$ (in particular at most $C_{\rm tr}(L+2)^6$),
+          the full program has output MPS bond at most
+          $C_{\rm out}(L+2)^{2p_\delta+6}$ and universal $(q,\gamma)$-independent
+          declared cost at most $C_{\rm cost}(L+2)^{6p_\delta+18}$, and on a Borel
+          event of probability strictly greater than $1-1/L$ the merge-tree root
+          subspace is $3/200$-close to $\mathbb C\Gamma$ while the final output
+          $z$ is a unit open-MPS with overlap $|\langle z,\Gamma\rangle|\ge 1-\delta$,
+          mutual $\delta/2$-closeness to $\mathbb C\Gamma$, and energy at most
+          $\delta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ffMergeTree_bond_and_cost_le_rpow},
+              \leanid{TNLean.MPS.AreaLaw.ALVV.ffAlgorithmCostBound_le_poly},
+              \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost},
+              and
+              \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_honest_success_poly_cost}.}
 \end{enumerate}
 The former deviation that the tree used the families of the degenerate-gap
 case, with constants depending on $\gamma$ through the degenerate-gap

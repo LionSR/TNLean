@@ -28,6 +28,8 @@ Theorem 6.2 (`t:unique`):
 - `dg_reference_bond_le_rpow`: via Young's inequality on `b^{3/4} (1 + log b)`, bounds the
   reference bond factor `⌊exp E_ref⌋₊` by `C * (L + 2) ^ α` for any target exponent `α > 0`
   independent of `(q, γ)`.
+- `inv_dgStep3TargetCloseness_le_poly` and `two_le_uniform_sample_size`: shared scalar parameter
+  bounds for `1 / dgStep3TargetCloseness` and uniform merge-tree sample thresholds.
 
 **Scope restriction (gap dependence):** The reference bond envelope uses the clipped gap
 `min γ 1`; see `docs/paper-gaps/alvv16_approximation_parameters.tex`.
@@ -577,6 +579,87 @@ theorem dg_reference_bond_le_rpow {K γ C_r C_ε α : ℝ} {q p_r p_ε : ℕ}
     _ = (C_r ^ 2 * C) * ((L : ℝ) + 2) ^ ((2 * p_r : ℝ) + α) := by
         rw [← Real.rpow_natCast ((L : ℝ) + 2) (2 * p_r), ← Real.rpow_add (by positivity)]
         push_cast; rfl
+
+/-- Polynomial upper bound on `1 / dgStep3TargetCloseness δ γ L` under
+`1 / δ ≤ C_δ * (L + 1)^{p_δ}`. Supporting ALVV, arXiv:1602.08828v2, Figure `fig:algo1`,
+Theorem `t:alg1`, and Theorem `t:unique`. -/
+theorem inv_dgStep3TargetCloseness_le_poly {γ C_δ δ : ℝ} {L p_δ : ℕ}
+    (hγ : 0 < γ) (hCδ : 1 ≤ C_δ) (hδ0 : 0 < δ)
+    (hδinv : 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ) :
+    1 / dgStep3TargetCloseness δ γ L ≤
+      (2 + 4 * C_δ * max (1 / γ) 1) * ((L : ℝ) + 2) ^ (p_δ + 1) := by
+  let C_d : ℝ := 2 + 4 * C_δ * max (1 / γ) 1
+  have hC4nn : 0 ≤ 4 * C_δ * max (1 / γ) 1 := by positivity
+  have hCd1 : 1 ≤ C_d := by dsimp only [C_d]; linarith only [hC4nn]
+  have hinv_delta : 1 / δ ≤ C_δ * ((L : ℝ) + 2) ^ p_δ :=
+    hδinv.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) p_δ)
+      (by linarith only [hCδ]))
+  have hmin_pos : 0 < min (δ * γ / 4) (δ / 4) := lt_min (by positivity) (by positivity)
+  have hbranch2 : 1 / (min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1)) ≤
+      (4 * C_δ * max (1 / γ) 1) * ((L : ℝ) + 2) ^ (p_δ + 1) := by
+    rw [one_div_div, div_eq_mul_one_div]
+    have h1 : 1 / min (δ * γ / 4) (δ / 4) ≤ 4 * max (1 / γ) 1 * (1 / δ) := by
+      rw [div_le_iff₀ hmin_pos]
+      rcases le_total (δ * γ / 4) (δ / 4) with hle | hle
+      · rw [min_eq_left hle]
+        have hmax : 1 / γ ≤ max (1 / γ) 1 := le_max_left _ _
+        have hmul : 4 * (1 / γ) * (1 / δ) * (δ * γ / 4) = 1 := by field_simp [hγ.ne', hδ0.ne']
+        have hle2 := mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hmax (by norm_num : (0 : ℝ) ≤ 4))
+            (by positivity : (0 : ℝ) ≤ 1 / δ)) (by positivity : (0 : ℝ) ≤ δ * γ / 4)
+        linarith only [hmul, hle2]
+      · rw [min_eq_right hle]
+        have hmax : (1 : ℝ) ≤ max (1 / γ) 1 := le_max_right _ _
+        have hmul : 4 * (1 : ℝ) * (1 / δ) * (δ / 4) = 1 := by field_simp [hδ0.ne']
+        have hle2 := mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hmax (by norm_num : (0 : ℝ) ≤ 4))
+            (by positivity : (0 : ℝ) ≤ 1 / δ)) (by positivity : (0 : ℝ) ≤ δ / 4)
+        linarith only [hmul, hle2]
+    have h2 : 1 / min (δ * γ / 4) (δ / 4) ≤ (4 * C_δ * max (1 / γ) 1) * ((L : ℝ) + 2) ^ p_δ :=
+      h1.trans ((mul_le_mul_of_nonneg_left hinv_delta (by positivity)).trans_eq (by ring))
+    have hL12 : (L : ℝ) + 1 ≤ (L : ℝ) + 2 := by linarith
+    calc ((L : ℝ) + 1) * (1 / min (δ * γ / 4) (δ / 4))
+        ≤ ((L : ℝ) + 2) * ((4 * C_δ * max (1 / γ) 1) * ((L : ℝ) + 2) ^ p_δ) := by gcongr
+      _ = (4 * C_δ * max (1 / γ) 1) * ((L : ℝ) + 2) ^ (p_δ + 1) := by rw [pow_succ]; ring
+  have hinv_min : 1 / dgStep3TargetCloseness δ γ L =
+      max 2 (1 / (min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1))) := by
+    dsimp only [dgStep3TargetCloseness]
+    by_cases h : (1 / 2 : ℝ) ≤ min (δ * γ / 4) (δ / 4) / ((L : ℝ) + 1)
+    · rw [min_eq_left h]
+      have := one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1 / 2) h
+      rw [max_eq_left (by linarith only [this])]; norm_num
+    · push Not at h
+      rw [min_eq_right h.le]
+      have := one_div_le_one_div_of_le (div_pos hmin_pos (by positivity)) h.le
+      rw [max_eq_right (by linarith only [this])]
+  have hpow1 : (1 : ℝ) ≤ ((L : ℝ) + 2) ^ (p_δ + 1) :=
+    one_le_pow₀ (by linarith only [Nat.cast_nonneg (α := ℝ) L])
+  rw [hinv_min]
+  refine max_le ?_ ?_
+  · exact (show (2 : ℝ) ≤ C_d by dsimp only [C_d]; linarith only [hC4nn]).trans
+      (le_mul_of_one_le_right (by linarith only [hCd1]) hpow1)
+  · exact hbranch2.trans (mul_le_mul_of_nonneg_right (by linarith only []) (by positivity))
+
+/-- Elementary lower bound `2 ≤ ⌈4096 r (1 + log r + log D + log (1 / β))⌉₊` for `1 ≤ D`,
+`1 ≤ r`, and `0 < β ≤ 1`. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg1` and
+Theorem `t:unique`. -/
+theorem two_le_uniform_sample_size {D r : ℕ} {beta : ℝ}
+    (hD : 1 ≤ D) (hr : 1 ≤ r) (hbeta : 0 < beta) (hbeta1 : beta ≤ 1) :
+    2 ≤ Nat.ceil (4096 * (r : ℝ) *
+      (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta))) := by
+  set s := Nat.ceil (4096 * (r : ℝ) *
+    (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)))
+  have h1r : 0 ≤ Real.log (r : ℝ) := Real.log_nonneg (by exact_mod_cast hr)
+  have h2r : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast hD)
+  have h3r : 0 ≤ Real.log (1 / beta) := Real.log_nonneg ((one_le_div hbeta).2 hbeta1)
+  have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
+  have hA : 1 ≤ 1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta) := by
+    linarith only [h1r, h2r, h3r]
+  have hceil : 4096 * (r : ℝ) *
+      (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)) ≤ (s : ℝ) := Nat.le_ceil _
+  exact_mod_cast (show (2 : ℝ) ≤ s by nlinarith only [hrR, hA, hceil])
 
 end SubpolynomialReferenceBound
 

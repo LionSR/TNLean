@@ -178,10 +178,8 @@ theorem valid_oracle_ff_tree_good {L q : ℕ} {γ beta : ℝ}
   rw [hs_eq] at hs_raw
   obtain ⟨hs1, _, htail, hfailure⟩ := hs_raw
   have hs2 : 2 ≤ s := by
-    have h2r : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ D))
-    have h3r : 0 ≤ Real.log (1 / beta) := Real.log_nonneg ((one_le_div hbeta).2 hbeta1.le)
-    have hceil : 4096 * (1 + Real.log (D : ℝ) + Real.log (1 / beta)) ≤ (s : ℝ) := Nat.le_ceil _
-    exact_mod_cast (show (2 : ℝ) ≤ s by nlinarith only [h2r, h3r, hceil])
+    simpa only [Nat.cast_one, mul_one, Real.log_one, add_zero] using
+      two_le_uniform_sample_size (by omega : 1 ≤ D) le_rfl hbeta hbeta1.le
   obtain ⟨hc1, hsc, hcountPrinted, hcountsq⟩ := merge_single_base_printed_node_bounds hD2 hs2
   have hD0 : 0 < D := lt_of_lt_of_le (by decide : 0 < 2) hD2
   have hs0 : 0 < s := lt_of_lt_of_le (by decide : 0 < 2) hs2
@@ -307,6 +305,9 @@ theorem exists_ffAlgorithmProgram_valid_oracle_spec :
           (1 ≤ ell ∧ 2 ≤ D ∧ 1 ≤ Dref ∧ 1 ≤ count ∧ count ≤ D * s ^ 2 ∧
             1 ≤ τ ∧ 0 < xi ∧ 0 < xiR ∧ 1 ≤ Bout) ∧
           ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
+            let progTree := fun U : IntervalSamplingChoices L q ↦
+              ffMergeTreeProgram hq Φ h0 γ width hwidth D Bop power s count xi
+                U 0 L (Nat.zero_le L) le_rfl
             let prog := fun U : IntervalSamplingChoices L q ↦
               ffAlgorithmProgram hq Φ h0 γ width hwidth D Bop power s count xi A τ Bout xiR U
             (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
@@ -317,6 +318,8 @@ theorem exists_ffAlgorithmProgram_valid_oracle_spec :
               MeasurableSet Good ∧
               intervalSamplingMeasure L q Goodᶜ ≤ ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta ∧
               ∀ U ∈ Good,
+                Submodule.IsCloseTo (3 / 200 : ℝ)
+                  (nativeFullIntervalSpace L q (FreeM.eval o (progTree U))) (ℂ ∙ Γ) ∧
                 let z := FreeM.eval o (prog U) 0
                 ‖z‖ = 1 ∧
                 IsOpenMPS L q Bout (fun x ↦ z x) ∧
@@ -358,7 +361,7 @@ theorem exists_ffAlgorithmProgram_valid_oracle_spec :
         Matrix.mulVec Φ.hamiltonian x.ofLp = 0 → x ∈ ℂ ∙ Γ') ∧
       (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = 0 ∨ γ ≤ z) := ⟨Γ, hΓ0, hΓ, huniq, hgap⟩
   refine ⟨hwidth, ⟨hell1, hD2, hDref, hcount1, hcountPrinted, hτ1, hxi, hxiR0, hBout1⟩, ?_⟩
-  intro o ho prog
+  intro o ho progTree prog
   obtain ⟨_, _, hGoodMeas, hGoodCompl, hS0dim, hS0close⟩ :=
     valid_oracle_ff_tree_good hq hγ hbeta hbeta1 Φ h0 h1 Γ hΓ0 hΓ huniq hgap hDref
       ⟨Uref, hGU, hUG, hUMPS⟩ ho
@@ -447,7 +450,8 @@ theorem exists_ffAlgorithmProgram_valid_oracle_spec :
     have hcl1'' : Submodule.IsCloseTo (δ / 2) G0 (Submodule.span ℂ (Set.range ψ')) := hcl1'
     have hcl2'' : Submodule.IsCloseTo (δ / 2) (Submodule.span ℂ (Set.range ψ')) G0 := hcl2'
     rw [heval_alg]
-    refine ⟨horth.1 0, ?_, ?_, ?_, ?_⟩
+    refine ⟨?_, horth.1 0, ?_, ?_, ?_, ?_⟩
+    · simpa only [progTree, heval_tree] using hS0close U hU
     · have h1 := hMPS' (Fin.cast hdim1.symm 0)
       simpa only [h0_eq, hBout_eq] using h1
     · rw [hspan_eq, hGeq'] at hcl1''; exact hcl1''
@@ -484,6 +488,9 @@ theorem exists_ffAlgorithmProgram_honest_oracle_spec :
         let Bout := dgAffineRefinementOutputBond K' L q count 1 γ δ
         ∃ (hwidth : 1 ≤ width),
           let o : {ι : Type} → ALVVQuery L q ι → ι := ALVVQuery.honestOracle (L := L) (q := q)
+          let progTree := fun U : IntervalSamplingChoices L q ↦
+            ffMergeTreeProgram hq Φ h0 γ width hwidth D Bop power s count xi
+              U 0 L (Nat.zero_le L) le_rfl
           let prog := fun U : IntervalSamplingChoices L q ↦
             ffAlgorithmProgram hq Φ h0 γ width hwidth D Bop power s count xi A τ Bout xiR U
           (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
@@ -494,6 +501,8 @@ theorem exists_ffAlgorithmProgram_honest_oracle_spec :
             MeasurableSet Good ∧
             intervalSamplingMeasure L q Goodᶜ ≤ ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta ∧
             ∀ U ∈ Good,
+              Submodule.IsCloseTo (3 / 200 : ℝ)
+                (nativeFullIntervalSpace L q (FreeM.eval o (progTree U))) (ℂ ∙ Γ) ∧
               let z := FreeM.eval o (prog U) 0
               ‖z‖ = 1 ∧
               IsOpenMPS L q Bout (fun x ↦ z x) ∧

@@ -58,13 +58,8 @@ Theorem `t:alg1`. -/
 theorem dgAlgorithm_inv_sq_beta_bounds {L : ℕ} (hL : 2 ≤ L) :
     0 < 1 / (L : ℝ) ^ 2 ∧ 1 / (L : ℝ) ^ 2 < 1 ∧
       Real.log (1 / (1 / (L : ℝ) ^ 2)) ≤ 2 * ((L : ℝ) + 2) := by
-  have hLpos : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   have hL2 : (1 : ℝ) < (L : ℝ) ^ 2 := by exact_mod_cast (show 1 < L ^ 2 by nlinarith only [hL])
-  have hlog : Real.log (1 / (1 / (L : ℝ) ^ 2)) ≤ 2 * ((L : ℝ) + 2) := by
-    rw [one_div_one_div, Real.log_pow]
-    have hl := Real.log_le_sub_one_of_pos hLpos
-    push_cast; linarith only [hl]
-  exact ⟨by positivity, (div_lt_one (by positivity)).mpr hL2, hlog⟩
+  exact ⟨by positivity, (div_lt_one (by positivity)).mpr hL2, dg_log_inv_beta_le hL⟩
 
 /-- **Headline Theorem 6.1 (`t:alg1`) in the CSLib `FreeM` query model (valid-oracle form).**
 At fixed `q ≥ 2`, spectral gap `γ > 0`, polynomial ground degeneracy `dim G ≤ C_r (L + 1)^{p_r}`,
