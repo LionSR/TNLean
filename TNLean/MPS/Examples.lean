@@ -9,6 +9,7 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.Examples
 
 import TNLean.MPS.Examples.AKLT
+import TNLean.MPS.Examples.AbelianPhases
 import TNLean.MPS.Examples.AffineQubitChain
 import TNLean.MPS.Examples.BinaryCycle
 import TNLean.MPS.Examples.BondTwoSingleton
@@ -36,6 +37,7 @@ import TNLean.MPS.Examples.OddRing
 import TNLean.MPS.Examples.OneLabelCandidate
 import TNLean.MPS.Examples.PVBS
 import TNLean.MPS.Examples.ProductState
+import TNLean.MPS.Examples.RepS3
 import TNLean.MPS.Examples.Rings
 import TNLean.MPS.Examples.Shift
 import TNLean.MPS.Examples.SpanningSectors

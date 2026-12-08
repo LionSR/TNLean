@@ -6,7 +6,7 @@
 \input{./command}
 \title{The $\mathrm{Rep}(S_3)$ and $su(2)_4$ Phases: Completeness of the Lists}
 \author{}
-\date{2026-09-27; updated 2026-10-30}
+\date{2026-09-27; updated 2026-12-08}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{resolved}
@@ -91,11 +91,40 @@ which closes into one of the listed summands. For $su(2)_4$ the relations
 $\tfrac12\times\tfrac12=0+1$ and $\tfrac12\times2=\tfrac32$ then fix the
 action of $\tfrac12$ around each such configuration.
 
-The remaining restriction is in the input: the multiplicities of a module
-category are taken with their duality as hypotheses, and the module
-categories themselves (their associativity data) are not classified. The
-lists are identified at the level of the multiplicities, which is the level
-at which the source prints them.
+\section{Coupled-pentagon completeness for $\mathrm{Rep}(S_3)$}
+For $\mathrm{Rep}(S_3)$, both the transpose-duality input hypothesis and the
+associativity-data gap are now removed at the level of multi-block
+coupled-pentagon $L$-symbols. First, any solution
+$L\in\mathcal P(F^{\mathrm{Rep}(S_3)},M)$ with $M_{0,x}^y=\delta_{xy}$
+automatically forces transpose duality $M_a^{\mathsf T}=M_a$, ruling out
+non-dual solutions such as~(\ref{eq:glm23_list_counterexample}) directly from
+the coupled pentagon equations.\footnote{Result:
+    \leanid{MPSTensor.MPOSymmetry.isTransposeDual_of_mem_multiBlockCoupledPentagonLocus}.}
+Second, explicit canonical coupled-pentagon $L$-symbols are constructed for all
+four subgroup phases $H\in\{\mathbb Z_1,\mathbb Z_2,\mathbb Z_3,S_3\}$, each
+subgroup carries a unique $\mathrm{GL}$-gauge orbit of coupled-pentagon
+solutions, and the two three-block phases ($\mathbb Z_3$ and $S_3$) are not
+permutation-gauge equivalent. Combining automatic transpose duality with the
+indecomposable multiplicity classification yields the complete four-phase
+classification of all indecomposable coupled-pentagon solutions for
+$\mathrm{Rep}(S_3)$ with no duality premise.\footnote{Results:
+    \leanid{MPSTensor.MPOSymmetry.repS3Z1LSymbol_mem_coupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.repS3Z2LSymbol_mem_coupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.repS3Z3LSymbol_mem_coupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.repS3RegularLSymbol_mem_coupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.exists_multiBlockLSymbolGaugeEquiv_repS3Z1},
+    \leanid{MPSTensor.MPOSymmetry.exists_multiBlockLSymbolGaugeEquiv_repS3Z2},
+    \leanid{MPSTensor.MPOSymmetry.exists_multiBlockLSymbolGaugeEquiv_repS3Z3},
+    \leanid{MPSTensor.MPOSymmetry.exists_multiBlockLSymbolGaugeEquiv_repS3Regular},
+    \leanid{MPSTensor.MPOSymmetry.not_permGaugeEquiv_repS3Z3_repS3Regular}, and
+    \leanid{MPSTensor.MPOSymmetry.exists_permGaugeEquiv_repS3_of_isIndecomposable}.}
+
+For $su(2)_4$, the coupled-pentagon associativity classification remains
+separate: the multiplicity list is complete once transpose duality is supplied
+(or derived from a coupled-pentagon solution via the same automatic Frobenius
+reciprocity theorem), while explicit canonical $L$-symbols and single-orbit
+uniqueness on the five-block and four-block $\mathcal M_{TY}$ modules are left
+for future work.
 \bibliographystyle{alpha}
 \bibliography{references}
 \end{document}

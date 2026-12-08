@@ -6,7 +6,7 @@
 \input{./command}
 \title{The Fibonacci Module: Direct-Sum Classification}
 \author{}
-\date{2026-10-05}
+\date{2026-10-05; updated 2026-12-08}
 \begin{document}
 \maketitle
 \gapnote{false-source}{resolved}
@@ -90,13 +90,22 @@ nonzero off-diagonal entry. The isolated pairs partition $K$, proving
 Each pair is a nonempty invariant subset; indecomposability forces it to be
 all of $K$.
 
-\section{Remaining distinctions}
-The resolved restriction concerns the rank of the nonnegative integer
-representation. It does not assert that an arbitrary decomposable invariant
-family has two blocks, nor does the matrix classification by itself identify
-its associativity coefficients with the Fibonacci $F$-symbols. The
-periodic-boundary reading of the symmetry hypothesis is recorded
-separately~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+\section{Associativity data and remaining distinctions}
+The associativity-data classification is now also proved at the level of
+multi-block coupled-pentagon $L$-symbols for both the unitary Fibonacci
+$F$-symbols and the non-unitary Yang--Lee $F$-symbols. On the regular
+two-block Fibonacci action, every coupled-pentagon $L$-symbol is $\mathrm{GL}$-gauge
+equivalent to the canonical regular solution ($L=F$), and consequently every
+nonempty indecomposable coupled-pentagon $L$-symbol with $M_{1,x}^y=\delta_{xy}$
+has rank $s=2$ and is block-permutation-plus-$\mathrm{GL}$ gauge equivalent to
+the canonical Fibonacci (or Yang--Lee) regular $L$-symbol.\footnote{Results:
+    \leanid{MPSTensor.MPOSymmetry.exists_multiBlockLSymbolGaugeEquiv_unitaryFibonacci},
+    \leanid{MPSTensor.MPOSymmetry.exists_multiBlockLSymbolGaugeEquiv_yangLee},
+    \leanid{MPSTensor.MPOSymmetry.exists_permGaugeEquiv_fibonacci_of_isIndecomposable}, and
+    \leanid{MPSTensor.MPOSymmetry.exists_permGaugeEquiv_yangLee_of_isIndecomposable}.}
+The remaining distinction is solely the indecomposability hypothesis correcting
+the decomposable counterexample $F\oplus F$; the periodic-boundary reading of
+the symmetry hypothesis is recorded separately~\cite{gap:glm23_mpo_symmetric_mps_scope}.
 
 \bibliographystyle{alpha}
 \bibliography{references}
