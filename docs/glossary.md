@@ -4076,7 +4076,7 @@ involve no boundary.
     `MultiBlockCoupledPentagonLocus F` where `HasNonzeroMultiBlockGlobalDim`
     holds.
 - **Source:** GLM23, arXiv:2203.12563v3, Sections 3 and 5; Etingof–Nikshych–Ostrik
-  2005, Theorem 2.28 (`#8050`); blueprint Section
+  2005, Theorems 2.3 and 2.28 (`#8050`); blueprint Section
   `sec:mpo_cap_multi_block_ocneanu_rigidity`.
 - **Sanctioned bridges:**
   `MPSTensor.MPOSymmetry.isTransposeDual_of_mem_multiBlockCoupledPentagonLocus`,
@@ -4096,16 +4096,28 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_yangLeeLSymbols`,
   `MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_yangLeeLSymbols`,
   `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_yangLeeLSymbols`,
-  and `MPSTensor.MPOSymmetry.exists_offHaar_rigid_multiBlockLSymbol_of_isFusionRing`.
+  `MPSTensor.MPOSymmetry.exists_offHaar_rigid_multiBlockLSymbol_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_eq_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_real_ge_one`,
+  `MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.multiBlockNonzeroDimCoupledPentagonLocus_eq_coupledPentagonLocus_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_coupledPentagonLocus_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_isFusionRing`,
+  and `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing`.
 - **Caveat:** strictly generalizes the multi-block Haar-cointegral and
   unitarizable loci to non-unitary off-Haar fusion categories (witnessed by
   `yangLeeLSymbols`, which has `λ_0 = λ_1 = (5 - √5)/2 ≠ 0` despite admitting
-  no Haar cointegral or unitarization), yielding local Ocneanu rigidity, full
-  `GL`-orbit clopenness inside `MultiBlockCoupledPentagonLocus F`, and
-  unconditional varying-bond phase invariance without positivity, unitarity, or
-  connectedness assumptions; only the degenerate locus where some canonical block
-  global dimension vanishes (`λ_t(L) = 0`) remains outside this theorem
-  (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+  no Haar cointegral or unitarization). By
+  `canonicalMultiBlockGlobalDim_real_ge_one` and
+  `hasNonzeroMultiBlockGlobalDim_of_isFusionRing` (finite-dimensional ENO
+  Theorem 2.3), every `L ∈ MultiBlockCoupledPentagonLocus F` over a fusion ring
+  with `M e x y = δ_{x,y}` automatically satisfies `λ_t(L) = ∑_a d_a² ∈ ℝ_{≥ 1}`,
+  so `MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F = MultiBlockCoupledPentagonLocus F`
+  unconditionally, eliminating `HasNonzeroMultiBlockGlobalDim` across the entire
+  coupled-pentagon locus (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
 ### `IsMultiBlockGroundSpace`, `MultiBlockLSymbolPermGaugeEquiv`, `UnitaryMultiBlockLSymbolPermGaugeEquiv`, `ActionLMatrixPermGaugeEquiv`, and `UnitaryActionLMatrixPermGaugeEquiv`
 
