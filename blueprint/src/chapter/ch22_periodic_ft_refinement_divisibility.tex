@@ -4065,20 +4065,18 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
         Matrix.rank_le_three_four_by_ge_five_classification}
     \leanok
     \uses{def:periodic_row_bordered_skew_three_rect}
-    Let $n\ge 5$.
     \begin{enumerate}
         \item \emph{Left-right invariance and two-plane column surjectivity:} The row-bordered
               $\mathrm{Skew}_3(\C)$ property is preserved under invertible left-right
-              equivalences $M\mapsto P_0 M Q_0$. Moreover, for any subspace $H\subseteq\C^3$
-              with $\dim H\ge 2$, the column vectors
-              $(x_1,-x_0,0)^T$, $(x_2,0,x_0)^T$, and $(0,x_2,x_1)^T$ for $x\in H$ span all
-              of $\C^3$.
+              equivalences $M\mapsto P_0 M Q_0$. For any subspace $H\subseteq\C^3$ with
+              $\dim H\ge 2$, the column vectors $(x_1,-x_0,0)^T$, $(x_2,0,x_0)^T$, and
+              $(0,x_2,x_1)^T$ for $x\in H$ span all of $\C^3$.
         \item \emph{Skew-symmetric intertwining rigidity:} If $X\in M_3(\C)$ satisfies
               $XK_1=K_1 X^T$ and $XK_2=K_2 X^T$ for two linearly independent skew-symmetric
               matrices $K_1,K_2\in\mathrm{Skew}_3(\C)$, then $X=\lambda I_3$ for some
               $\lambda\in\C$.
-        \item \emph{Four-branch classification:} Every kernel-free complex linear subspace
-              $L\subseteq M_{4\times n}(\C)$ ($n\ge 5$) with $\dim L\ge 5$ whose elements
+        \item \emph{Four-branch classification:} For every $n\ge 5$, every kernel-free complex
+              linear subspace $L\subseteq M_{4\times n}(\C)$ with $\dim L\ge 5$ whose elements
               all have rank at most $3$ satisfies at least one of:
               \begin{enumerate}
                   \item $L$ is $(n-1,1)$-compressed;
@@ -4090,7 +4088,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_quartic_algebraic_preliminaries,lem:periodic_rect_rank_two_compression,lem:periodic_quartic_word_expansion}
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_quartic_all_singular_branches,lem:periodic_rect_rank_two_compression,lem:periodic_rect_rank_three_compression}
     For~(1), left-right invariance follows by composing $(P,Q)$ with $(P_0,Q_0)$. For
     two-plane column surjectivity, any nonzero linear functional
     $\alpha=(\alpha_0,\alpha_1,\alpha_2)^T$ annihilating all three column vectors for every
@@ -4109,20 +4107,24 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     For~(3), if every element of $L$ has rank at most $2$, then
     Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) yields $(n-1,1)$-compression.
     Otherwise pick $A\in L$ of rank $3$ and reduce $A$ by an invertible left-right
-    equivalence to $E_3=\mathrm{diag}(1,1,1,0)\in L$. Expanding
-    $\det(tE_3+B)=0$ on columns $\{0,1,2,b\}$ ($b\ge 3$) via
+    equivalence (Lemma~\ref{lem:periodic_rect_rank_two_compression}(2)) to
+    $E_3=\mathrm{diag}(1,1,1,0)\in L$. Write $X(B)=(B_{i,j})_{0\le i,j\le 2}$,
+    $v(B)=(B_{3,0},B_{3,1},B_{3,2})$, and $u_b(B)=(B_{0,b},B_{1,b},B_{2,b})^T$ for
+    $b\ge 3$. Since every $4\times 4$ minor of $tE_3+B$ vanishes by
+    Lemma~\ref{lem:periodic_rect_rank_three_compression}(1), expanding $\det(tE_3+B)=0$ on
+    columns $\{0,1,2,b\}$ ($b\ge 3$) via
     Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(2) gives $B_{3,b}=0$,
-    $v(B)\cdot u_b(B)=0$, and $v(B)X(B)u_b(B)=0$, where $v(B)=(B_{3,0},B_{3,1},B_{3,2})$ and
-    $u_b(B)=(B_{0,b},B_{1,b},B_{2,b})^T$. Trivial left kernel forces
+    $v(B)\cdot u_b(B)=0$, and $v(B)X(B)u_b(B)=0$. Trivial left kernel forces
     $1\le\dim v(L)\le 3$.
     \begin{itemize}
         \item \emph{Case $\dim v(L)=1$:} Conjugating the top-left $3\times 3$ block sets
               $v(B)=(B_{3,0},0,0)$, forcing $B_{0,b}=0$ for all $b\ge 3$. If the
               $2\times(n-3)$ block $(B_{i,b})_{i\in\{1,2\},\,b\ge 3}$ attains rank $2$,
-              vanishing $4\times 4$ minors via
-              Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1) force
-              $B_{0,1}=B_{0,2}=0$, giving $(n-1,2)$-compression. Otherwise every such block
-              has vanishing $2\times 2$ minors, hence rank at most $1$; by
+              vanishing $4\times 4$ minors
+              (Lemma~\ref{lem:periodic_rect_rank_three_compression}(1)) and polynomial
+              cancellation (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1))
+              force $B_{0,1}=B_{0,2}=0$, giving $(n-1,2)$-compression. Otherwise every such
+              block has vanishing $2\times 2$ minors, hence rank at most $1$; by
               Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) and trivial right kernel
               it has a common $1$-dimensional image, which a $3\times 3$ similarity fixing
               $e_0$ aligns to $e_1$. Then $B_{0,b}=B_{2,b}=0$ ($b\ge 3$), the cubic
@@ -4130,22 +4132,34 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
               $B_{0,2}B_{2,1}=0$, yielding either $(n-1,2)$- or $(n-2,1)$-compression.
         \item \emph{Case $\dim v(L)=2$:} Choosing a $3\times 3$ similarity via the
               dot-product annihilator
-              (Lemma~\ref{lem:periodic_quartic_word_expansion}) sets $v(B)=(0,v_1,v_2)$
-              with $(v_1,v_2)$ surjective onto $\C^2$. For every $b\ge 3$,
-              $v_1 u_{1,b}+v_2 u_{2,b}=0$ forces $(u_{1,b},u_{2,b})=\lambda_b(v_2,-v_1)$;
-              column operations on columns $b\ge 3$ kill $\lambda_b=0$ for all $b\ge 4$.
-              Since $n\ge 5$, column $4$ has $u_{0,4}\not\equiv 0$ by trivial right kernel,
-              and $4\times 4$ minors on $\{0,1,2,4\}$ force
-              $(X_{1,0},X_{2,0})=\mu(v_2,-v_1)$. If $\lambda_3=\mu=0$, rows $\{1,2,3\}$
-              vanish outside columns $\{1,2\}$, giving $(n-2,1)$-compression. Otherwise
-              normalizing $\mu\neq 0$ (swapping columns $0$ and $3$ if needed) and expanding
-              the cubic identity on column $4$ yields
-              $v_2^2 X_{2,1}-v_1^2 X_{1,2}+v_1 v_2(X_{1,1}-X_{2,2})=0$; the cubic skew
-              syzygy (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}) then
-              parametrizes the $2\times 2$ block as $X_{1,1}=c+p_2 v_1$, $X_{1,2}=p_2 v_2$,
-              $X_{2,1}=q_1 v_1$, $X_{2,2}=c+q_1 v_2$, and elementary row and column
-              operations transform $L$ into row-bordered $\mathrm{Skew}_3(\C)$ form with
-              $(v_1,v_2,c)$ surjective because $c(E_3)=1$.
+              (Lemma~\ref{lem:periodic_word_expansion_invariances}(4)) sets
+              $v(B)=(0,v_1,v_2)$ with $(v_1,v_2)$ surjective onto $\C^2$. For every
+              $b\ge 3$, $v_1 u_{1,b}+v_2 u_{2,b}=0$ forces
+              $(u_{1,b},u_{2,b})=\lambda_b(v_2,-v_1)$; column operations on columns $b\ge 3$
+              kill $\lambda_b=0$ for all $b\ge 4$. Since $n\ge 5$, column $4$ has
+              $B_{0,4}\not\equiv 0$ by trivial right kernel; because $v_0=0$ and
+              $B_{1,4}=B_{2,4}=0$, the cubic identity $v(B)X(B)u_4(B)=0$ on column $4$
+              reduces to $B_{0,4}(v_1 X_{1,0}+v_2 X_{2,0})=0$, so polynomial cancellation
+              (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1)) yields
+              $(X_{1,0},X_{2,0})=\mu(v_2,-v_1)$ for some $\mu\in\C$. If $\lambda_3=\mu=0$,
+              rows $\{1,2,3\}$ vanish outside columns $\{1,2\}$, giving $(n-2,1)$-compression.
+              Otherwise choose column $c_k=0$ if $\mu\neq 0$ (with $\gamma=\mu$) or $c_k=3$
+              if $\mu=0$ (with $\gamma=\lambda_3\neq 0$). Expanding the vanishing
+              $4\times 4$ minor on columns $\{c_k,1,2,4\}$
+              (Lemma~\ref{lem:periodic_rect_rank_three_compression}(1)) along row $3$ yields
+              $B_{0,4}\gamma\bigl(v_2^2 X_{2,1}+(X_{1,1}-X_{2,2})v_2 v_1-v_1^2 X_{1,2}\bigr)=0$,
+              so polynomial cancellation
+              (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1)) gives
+              $v_2^2 X_{2,1}+(X_{1,1}-X_{2,2})v_2 v_1-v_1^2 X_{1,2}=0$. The cubic skew
+              syzygy (Lemma~\ref{lem:periodic_quartic_all_singular_branches}(2)) then
+              parametrizes the $2\times 2$ block as $X_{1,2}=p_2 v_2$, $X_{2,1}=q_1 v_1$,
+              and $X_{1,1}+q_1 v_2=X_{2,2}+p_2 v_1=:s$ (so $X_{1,1}=s-q_1 v_2$ and
+              $X_{2,2}=s-p_2 v_1$), with $(v_1,v_2,s)$ surjective onto $\C^3$ because
+              $s(E_3)=1$. After swapping columns $0$ and $3$ if $\mu=0$, purely column
+              operations ($P=I_4$ and an invertible column shear $Q$ rescaling column $0$
+              and subtracting multiples of column $0$ from columns $1,2,3$) transform $L$
+              into row-bordered $\mathrm{Skew}_3(\C)$ form with
+              $(N_{3,1},N_{3,2},N_{1,1})=(v_1,v_2,s)$ surjective.
         \item \emph{Case $\dim v(L)=3$:} Polarizing $v\cdot u_b=0$ yields skew-symmetric
               matrices $K_b\in\mathrm{Skew}_3(\C)$ with $u_b(B)=K_b v(B)^T$ for all
               $b\ge 3$. Since $n\ge 5$ and $L$ has trivial right kernel, $K_3$ and $K_4$
@@ -4159,18 +4173,19 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 
 \begin{lemma}[Arbitrary-dimension power lower bound at dimension five]
     \label{lem:periodic_dim_five_power_bound}
-    \lean{Matrix.isIrreducible_transpose,
-        Matrix.pow_map_transpose,
+    \lean{Matrix.pow_map_transpose,
+        Matrix.finrank_mulLeft_le_three_of_pow_four,
+        Matrix.finrank_mulRight_le_three_of_pow_four,
+        Matrix.elim_comp_one_of_pow_four,
         Matrix.elim_comp_pred_two_of_pow_four,
+        Matrix.isRowBorderedSkewThreeRect_leftMult_of_pow_four,
         Matrix.exists_rank_one_left_subspace_of_pow_four,
         Matrix.exists_skew_three_col_proj_of_pow_four,
         Matrix.five_le_finrank_pow_of_irreducible}
     \leanok
-    \uses{lem:periodic_rect_rank_three_four_by_ge_five_classification,lem:periodic_low_dim_and_skew_word_expansion}
     \begin{enumerate}
-        \item \emph{Transpose invariance:} For any matrix subspace $S\subseteq M_d(\C)$,
-              irreducibility of $S$ implies irreducibility of $S^T=\{X^T : X\in S\}$, and
-              $(S^T)^k=(S^k)^T$ for every $k\in\N$.
+        \item \emph{Transpose compatibility of powers:} For every matrix subspace
+              $S\subseteq M_d(\C)$ and every $k\in\N$, $(S^T)^k=(S^k)^T$.
         \item \emph{Universal dimension-five power bound:} For every $d\in\N$, every
               irreducible complex matrix subspace $S\subseteq M_d(\C)$ with $\dim S\ge 5$,
               and every $p>0$,
@@ -4181,24 +4196,25 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_quartic_word_expansion,lem:periodic_rect_rank_two_compression}
-    For~(1), if $W\subseteq\C^d$ is $S^T$-invariant then its dot-product annihilator
-    $W^\perp$ is $S$-invariant, so irreducibility of $S$ and $\dim W^\perp+\dim W=d$
-    force $W\in\{\{0\},\C^d\}$; the power identity $(S^T)^k=(S^k)^T$ follows by induction
-    from $(AB)^T=B^T A^T$.
+    \uses{def:periodic_row_bordered_skew_three_rect,lem:periodic_word_expansion_invariances,lem:periodic_rect_rank_two_compression,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_rect_rank_three_four_by_ge_five_classification}
+    For~(1), the identity $(S^T)^k=(S^k)^T$ follows by induction on $k$ from
+    $(AB)^T=B^T A^T$.
 
     For~(2), suppose for contradiction that $\dim(S^p)<5$ for some $p>0$, and let $p_0\ge 2$
     be minimal with $\dim(S^{p_0})<5$. Put $q=p_0-1\ge 1$, $M=S^q$ ($n=\dim M\ge 5$), and
     $T=S^{q+1}$. By Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3),
     $\dim(S^k)\ge 4$ for every $k>0$, so $\dim T=4$ and $\dim(S^{q+2})\ge 4$. Representing
     left multiplication $\Phi:S\to M_{4\times n}(\C)$ from $M$ to $T$ in bases of $M$ and
-    $T$, irreducibility (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)) ensures
-    that $\Phi$ is injective (so $\dim\Phi(S)=\dim S\ge 5$), that $\Phi(S)$ has trivial
-    left and right kernels, and that every matrix in $\Phi(S)$ has rank at most $3$
-    (since surjectivity of $Y\mapsto XY$ from $M$ to $T$ together with a nonzero kernel
+    $T$, non-annihilation by powers of an irreducible subspace
+    (Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(1)) ensures that $\Phi$ is
+    injective (so $\dim\Phi(S)=\dim S\ge 5$) and that $\Phi(S)$ has trivial right kernel,
+    while $SM=T$ gives trivial left kernel; every matrix in $\Phi(S)$ also has rank at most
+    $3$ (since surjectivity of $Y\mapsto XY$ from $M$ to $T$ together with a nonzero kernel
     element $Y_0\in M$ would yield $S^{q+2}\subseteq X\cdot T$ with a nonzero kernel
-    element $Y_0 W\in T$, giving $4\le\dim(S^{q+2})\le 3$). By part~(1), the transposed
-    subspace $S^T$ satisfies the same hypotheses.
+    element $Y_0 W\in T$, giving $4\le\dim(S^{q+2})\le 3$). By
+    Lemma~\ref{lem:periodic_word_expansion_invariances}(3) and part~(1), the transposed
+    subspace $S^T$ satisfies the same hypotheses (so right multiplication $Y\mapsto YX$ from
+    $M$ to $T$ also has rank at most $3$).
 
     Applying Lemma~\ref{lem:periodic_rect_rank_three_four_by_ge_five_classification}(3) to
     $\Phi(S)$ splits into four branches:
@@ -4234,9 +4250,10 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
               $T=SM\subseteq W+\C(Y_* X_0)$ and $4\le 3$, contradiction.
         \item \emph{Row-bordered $\mathrm{Skew}_3(\C)$ on both $S$ and $S^T$:} Since the
               first three branches are impossible for both $S$ and $S^T$, both $\Phi_S(S)$
-              and $\Phi_{S^T}(S^T)$ are row-bordered $\mathrm{Skew}_3(\C)$. From
-              $\Phi_S(S)$, setting the three coordinate functionals $(N_{3,1},N_{3,2},N_{1,1})$
-              to zero yields a subspace $S_1\subseteq S$ with $\dim S_1\ge 2$ and a
+              and $\Phi_{S^T}(S^T)$ are row-bordered $\mathrm{Skew}_3(\C)$
+              (Definition~\ref{def:periodic_row_bordered_skew_three_rect}). From $\Phi_S(S)$,
+              setting the three coordinate functionals $(N_{3,1},N_{3,2},N_{1,1})$ to zero
+              yields a subspace $S_1\subseteq S$ with $\dim S_1\ge 2$ and a
               nonzero $C_0\in T$ such that $S_1 M\subseteq\C C_0$. Pick
               $X_1\in S_1\setminus\{0\}$; then $X_1 M=\C C_0$,
               $V_1=M\cap\ker(X_1\cdot)$ has dimension $n-1$, and

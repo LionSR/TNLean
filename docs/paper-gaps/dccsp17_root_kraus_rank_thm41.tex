@@ -1457,14 +1457,18 @@ arbitrary dimension.
     \end{align}
     At a minimal counterexample $M=S^q$ ($\dim M=n\ge 5$), $T=S^{q+1}$
     ($\dim T=4$), the left-multiplication map $\Phi:S\to M_{4\times n}(\mathbb C)$
-    is injective, kernel-free, and of rank at most $3$ (using
+    is injective, kernel-free, and of rank at most $3$
+    (\leanid{Matrix.finrank_mulLeft_le_three_of_pow_four}, using
     $\dim(S^{q+2})\ge 4$ from
     \leanid{Matrix.four_le_finrank_pow_of_irreducible}), and the same holds for
-    the transposed subspace $S^T$ (\leanid{Matrix.isIrreducible_transpose},
-    \leanid{Matrix.pow_map_transpose}). All three compression branches
-    $(n-1,1)$, $(n-2,1)$, and $(n-1,2)$ are eliminated
-    (\leanid{Matrix.elim_comp_pred_two_of_pow_four}), forcing both $S$ and $S^T$
-    into the row-bordered $\mathrm{Skew}_3(\mathbb C)$ branch. From $S$, a
+    the transposed subspace $S^T$ (\leanid{Matrix.isIrreducible_iff_transpose},
+    \leanid{Matrix.pow_map_transpose},
+    \leanid{Matrix.finrank_mulRight_le_three_of_pow_four}). All three compression
+    branches $(n-1,1)$, $(n-2,1)$, and $(n-1,2)$ are eliminated
+    (\leanid{Matrix.elim_comp_one_of_pow_four},
+    \leanid{Matrix.elim_comp_pred_two_of_pow_four}), forcing both $S$ and $S^T$
+    into the row-bordered $\mathrm{Skew}_3(\mathbb C)$ branch
+    (\leanid{Matrix.isRowBorderedSkewThreeRect_leftMult_of_pow_four}). From $S$, a
     $2$-dimensional subspace $S_1\subseteq S$ maps $M$ into a line
     $\mathbb C C_0$ (\leanid{Matrix.exists_rank_one_left_subspace_of_pow_four});
     non-compression of $S^T$ forces $\dim(C_0 S)=1$, so
@@ -1475,7 +1479,8 @@ arbitrary dimension.
     (\leanid{Matrix.skew_three_colSpan_eq_top_of_finrank_ge_two}) forces
     $\dim(MS_0)\ge 3$, contradiction.\footnote{Formalized as
     \leanid{Matrix.five_le_finrank_pow_of_irreducible} across
-    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/DimFiveSkewReduction} and
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/DimFiveCompElim},
+    \doclink{TNLean/MPS/FundamentalTheorem/Refinement/DimFiveSkewReduction}, and
     \doclink{TNLean/MPS/FundamentalTheorem/Refinement/QuquartRootRank}.}
   \item \emph{Arbitrary-bond-dimension target Choi-rank $\le 4$ root bounds and
     unconditional ququart ($d\le 4$) Theorem~4.1 equivalence.} Whenever a

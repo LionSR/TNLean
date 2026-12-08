@@ -1,9 +1,10 @@
 /-
-Copyright (c) 2026 Sirui Lu. All rights reserved.
+Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Sirui Lu
+Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.RowBorderedSkewRect
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
 
 /-!
 # Skew-Symmetric Intertwining Rigidity and the `dim v(L) = 3` Branch

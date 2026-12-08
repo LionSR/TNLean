@@ -19,6 +19,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFullA
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatM
 import TNLean.MPS.FundamentalTheorem.Refinement.CyclicResetAlternativeRoot
 import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveCompElim
 import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveSkewReduction
 import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp

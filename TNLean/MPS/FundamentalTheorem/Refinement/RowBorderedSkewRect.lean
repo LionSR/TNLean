@@ -3,8 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
-import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeSkewBranch
 
 /-!
 # Row-bordered `Skew_3(ℂ)` rectangular subspaces and `dim v = 2` classification
@@ -217,36 +216,6 @@ private theorem two_var_syzygy {V : Type*} [AddCommGroup V] [Module ℂ V]
   · have h := hZ (x + M2); have hx := hZ x
     simp only [map_add, hM2.1, hM2.2, hq2] at h; linear_combination h - hx
 
-private theorem diag3_ids4 {n : ℕ} (hn : 4 ≤ n)
-    {L : Submodule ℂ (Matrix (Fin 4) (Fin n) ℂ)} (hE₃ : diag3Mat4 n ∈ L)
-    (hRank : ∀ M ∈ L, finrank ℂ (range M.mulVecLin) ≤ 3)
-    {B : Matrix (Fin 4) (Fin n) ℂ} (hB : B ∈ L) {b : Fin n} (hb : 3 ≤ (b : ℕ)) :
-    B 3 b = 0 ∧
-    B 3 ⟨0, by omega⟩ * B 0 b + B 3 ⟨1, by omega⟩ * B 1 b +
-      B 3 ⟨2, by omega⟩ * B 2 b = 0 ∧
-    ∑ j : Fin 3, (∑ k : Fin 3, B 3 ⟨k.1, by omega⟩ * B k.castSucc ⟨j.1, by omega⟩) *
-      B j.castSucc b = 0 := by
-  let cFn : Fin 4 → Fin n := ![⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩, b]
-  let B4 : Matrix (Fin 4) (Fin 4) ℂ := B.submatrix id cFn
-  have hDet (t : ℂ) : (t • Matrix.diagonal ![1, 1, 1, 0] + B4).det = 0 := by
-    rw [show t • Matrix.diagonal (![1, 1, 1, 0] : Fin 4 → ℂ) + B4 =
-        (t • diag3Mat4 n + B).submatrix id cFn by
-      ext i j; have hlt (k : ℕ) (hk : k < 3) : k ≠ (b : ℕ) := by omega
-      simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.submatrix_apply, id_eq,
-        Matrix.diagonal_apply, B4, diag3Mat4, Matrix.of_apply, smul_eq_mul]
-      fin_cases i <;> fin_cases j <;>
-        simp [cFn, hlt 0 (by omega), hlt 1 (by omega), hlt 2 (by omega)]]
-    exact submatrix_four_det_eq_zero_of_rank_le_three_rect
-      (hRank _ (L.add_mem (L.smul_mem t hE₃) hB)) id cFn
-  obtain ⟨hY, hVU, hVXU, _⟩ := det_add_diag1110_identities B4 hDet
-  refine ⟨by simpa [B4, cFn] using hY,
-    by simpa [B4, cFn, dotProduct, Fin.sum_univ_three] using hVU, ?_⟩
-  simp only [B4, cFn, Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.of_apply,
-    Matrix.submatrix_apply, id_eq, Fin.castSucc_zero, Fin.castSucc_one, Fin.reduceCastSucc,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-    Matrix.head_cons, Matrix.tail_cons, Fin.val_zero, Fin.val_one, Fin.val_two] at hVXU ⊢
-  linear_combination hVXU
-
 private theorem mk_skew_rect_of_mu_ne_zero {n : ℕ} (hn : 5 ≤ n)
     {L : Submodule ℂ (Matrix (Fin 4) (Fin n) ℂ)} {μ lam3 p2 q1 : ℂ} (hμ : μ ≠ 0)
     (hV0 : ∀ M ∈ L, M 3 ⟨0, by omega⟩ = 0)
@@ -361,7 +330,7 @@ theorem rank_le_three_four_by_ge_five_dim_v_two {n : ℕ} (hn : 5 ≤ n)
       ∀ M ∈ L, M 1 b = lam * M 3 c2 ∧ M 2 b = -lam * M 3 c1 := fun b hb => by
     obtain ⟨lam, hlam⟩ := two_var_syzygy (ev 3 c1) (ev 3 c2) (ev 1 b) (ev 2 b)
       (M1 := ⟨M1, hM1⟩) (M2 := ⟨M2, hM2⟩) hM1v hM2v fun Z => by
-        have hvu := (diag3_ids4 (by omega) hE₃ hRank Z.2 hb).2.1
+        have hvu := (diag3_block_identities_four_rect (by omega) hE₃ hRank Z.2 hb).2.1
         rw [hV0 Z.1 Z.2, zero_mul, zero_add] at hvu; exact hvu
     exact ⟨lam, fun M hM => hlam ⟨M, hM⟩⟩
   choose lam hlam using fun b : {j : Fin n // 3 ≤ (j : ℕ)} => hLam b.1 b.2
@@ -452,7 +421,7 @@ theorem rank_le_three_four_by_ge_five_dim_v_two {n : ℕ} (hn : 5 ≤ n)
       exact ⟨Qcol *ᵥ v, by simp [Matrix.mulVec_mulVec]⟩)).trans (hRank B hB)
   have hE₃₁ : diag3Mat4 n ∈ L₁ := ⟨diag3Mat4 n, hE₃, hE3Q⟩
   have hY₁ (M : Matrix (Fin 4) (Fin n) ℂ) (hM : M ∈ L₁) {b : Fin n} (hb : 3 ≤ (b : ℕ)) :
-      M 3 b = 0 := (diag3_ids4 (by omega) hE₃₁ hRank₁ hM hb).1
+      M 3 b = 0 := (diag3_block_identities_four_rect (by omega) hE₃₁ hRank₁ hM hb).1
   have hV0₁ (M : Matrix (Fin 4) (Fin n) ℂ) (hM : M ∈ L₁) : M 3 c0 = 0 := by
     obtain ⟨B, hB, rfl⟩ := hM; rw [show rMap B 3 c0 = B 3 c0 from hQlt B c0 (by simp [c0]) 3]
     exact hV0 B hB
@@ -488,7 +457,8 @@ theorem rank_le_three_four_by_ge_five_dim_v_two {n : ℕ} (hn : 5 ≤ n)
         ⟨X.1 3 c1 * X.1 1 c0 + X.1 3 c2 * X.1 2 c0,
          X.1 3 c1 * Y.1 1 c0 + Y.1 3 c1 * X.1 1 c0 + X.1 3 c2 * Y.1 2 c0 + Y.1 3 c2 * X.1 2 c0,
          Y.1 3 c1 * Y.1 1 c0 + Y.1 3 c2 * Y.1 2 c0, 0, fun t => by simp; ring⟩) fun Z => by
-        have hvxu := (diag3_ids4 (by omega) hE₃₁ hRank₁ Z.2 (b := c4) (by simp [c4])).2.2
+        have hvxu :=
+          (diag3_block_identities_four_rect (by omega) hE₃₁ hRank₁ Z.2 (b := c4) (by simp [c4])).2.2
         simp only [Fin.sum_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two, Fin.castSucc_zero,
           Fin.castSucc_one, Fin.reduceCastSucc] at hvxu
         rw [hV0₁ Z.1 Z.2, (hC4₁ Z.1 Z.2 (b := c4) (le_refl 4)).1,

@@ -1,9 +1,9 @@
 /-
-Copyright (c) 2026 Sirui Lu. All rights reserved.
+Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Sirui Lu
+Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeSkewBranch
+import TNLean.MPS.FundamentalTheorem.Refinement.RowBorderedSkewRect
 
 /-!
 # Classification of `4 × n` (`n ≥ 5`) Kernel-Free Rank-`≤ 3` Matrix Subspaces
@@ -54,7 +54,7 @@ theorem finrank_range_le_one_of_two_minor {p q : ℕ} {M : Matrix (Fin p) (Fin q
     (by rw [finrank_span_singleton fun h0 => hMij (by
       simpa [w, Matrix.mulVec_single_one] using congrFun h0 i₀)])
 
-/-! ## Section 1: `3 + (n - 3)` block-diagonal conjugation and compression helpers -/
+/-! ## Section 1: `3 + (n - 3)` block-diagonal conjugation and compression reductions -/
 
 private def CompRect4 {n : ℕ} (L : Submodule ℂ (Matrix (Fin 4) (Fin n) ℂ))
     (a b : ℕ) : Prop :=
@@ -254,11 +254,11 @@ private theorem lr_conj_props {n : ℕ} {L : Submodule ℂ (Matrix (Fin 4) (Fin 
     (hPPi : P * Pinv = 1) (hPiP : Pinv * P = 1) (hQQi : Q * Qinv = 1) (hQiQ : Qinv * Q = 1)
     (hNoR : ∀ x : Fin n → ℂ, (∀ M ∈ L, M *ᵥ x = 0) → x = 0)
     (hNoL : ∀ y : Fin 4 → ℂ, (∀ M ∈ L, Mᵀ *ᵥ y = 0) → y = 0)
-    (hRank : ∀ M ∈ L, finrank ℂ (range M.mulVecLin) ≤ 3) (hDim : 5 ≤ finrank ℂ L) :
+    (hRank : ∀ M ∈ L, finrank ℂ (range M.mulVecLin) ≤ 3) :
     (∀ x : Fin n → ℂ, (∀ M ∈ L.map (lrMap4 P Q), M *ᵥ x = 0) → x = 0) ∧
     (∀ y : Fin 4 → ℂ, (∀ M ∈ L.map (lrMap4 P Q), Mᵀ *ᵥ y = 0) → y = 0) ∧
     (∀ M ∈ L.map (lrMap4 P Q), finrank ℂ (range M.mulVecLin) ≤ 3) ∧
-    5 ≤ finrank ℂ (L.map (lrMap4 P Q)) := by
+    finrank ℂ (L.map (lrMap4 P Q)) = finrank ℂ L := by
   have hInj : Function.Injective (lrMap4 P Q) := fun A B h => by
     simpa [lrMap4, Matrix.mul_assoc, ← Matrix.mul_assoc Pinv P, hPiP, hQQi] using
       congrArg (fun M => Pinv * M * Qinv) h
@@ -280,7 +280,7 @@ private theorem lr_conj_props {n : ℕ} {L : Submodule ℂ (Matrix (Fin 4) (Fin 
          by rintro _ ⟨v, rfl⟩; exact ⟨B *ᵥ (Q *ᵥ v), ⟨Q *ᵥ v, rfl⟩, by
            simp [Matrix.mulVec_mulVec, Matrix.mul_assoc]⟩)).trans
          ((Submodule.finrank_map_le _ _).trans (hRank B hBL)),
-    (Submodule.equivMapOfInjective (lrMap4 P Q) hInj L).symm.finrank_eq.symm ▸ hDim⟩
+    (Submodule.equivMapOfInjective (lrMap4 P Q) hInj L).symm.finrank_eq⟩
 
 private theorem comp_of_row03_col0 {n : ℕ} (hn : 5 ≤ n)
     {L : Submodule ℂ (Matrix (Fin 4) (Fin n) ℂ)}
@@ -360,7 +360,7 @@ theorem rank_le_three_four_by_ge_five_dim_v_one {n : ℕ} (hn : 5 ≤ n)
       if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 3 then (1 : ℂ) else 0) ∈ L)
     (hNoR : ∀ x : Fin n → ℂ, (∀ M ∈ L, M *ᵥ x = 0) → x = 0)
     (hNoL : ∀ y : Fin 4 → ℂ, (∀ M ∈ L, Mᵀ *ᵥ y = 0) → y = 0)
-    (hRank : ∀ M ∈ L, finrank ℂ (range M.mulVecLin) ≤ 3) (hDim : 5 ≤ finrank ℂ L)
+    (hRank : ∀ M ∈ L, finrank ℂ (range M.mulVecLin) ≤ 3)
     (hV12 : ∀ M ∈ L, M 3 ⟨1, by omega⟩ = 0 ∧ M 3 ⟨2, by omega⟩ = 0) :
     (∃ (V : Submodule ℂ (Fin n → ℂ)) (W : Submodule ℂ (Fin 4 → ℂ)),
       finrank ℂ V = n - 2 ∧ finrank ℂ W = 1 ∧ ∀ M ∈ L, ∀ v ∈ V, M *ᵥ v ∈ W) ∨
@@ -477,7 +477,7 @@ theorem rank_le_three_four_by_ge_five_dim_v_one {n : ℕ} (hn : 5 ≤ n)
     have hPiP : Pinv * P = 1 := by rw [blockDiag31One_mul, hRRi, blockDiag31One_one]
     have hQQi : Q * Qinv = 1 := by rw [blockDiag3Right_mul hn3, hRRi, blockDiag3Right_one]
     have hQiQ : Qinv * Q = 1 := by rw [blockDiag3Right_mul hn3, hRiR, blockDiag3Right_one]
-    obtain ⟨hNoR₁, _, hRank₁, _⟩ := lr_conj_props hPPi hPiP hQQi hQiQ hNoR hNoL hRank hDim
+    obtain ⟨hNoR₁, _, hRank₁, _⟩ := lr_conj_props hPPi hPiP hQQi hQiQ hNoR hNoL hRank
     suffices hL1 : CompRect4 (L.map (lrMap4 P Q)) (n - 2) 1 ∨
         CompRect4 (L.map (lrMap4 P Q)) (n - 1) 2 from
       hL1.imp (lr_conj_pullback hPPi hPiP hQiQ) (lr_conj_pullback hPPi hPiP hQiQ)
@@ -607,8 +607,9 @@ theorem rank_le_three_four_by_ge_five_classification {n : ℕ} (hn : 5 ≤ n)
       ⟨⟨Q, Qinv, hQQi, hQiQ⟩, rfl⟩, hPAQ⟩ :=
       exists_units_mul_eq_diag_rect (show finrank ℂ (range A.mulVecLin) = 3 by
         have := hRank A hAL; omega)
-    obtain ⟨hNoR', hNoL', hRank', hDim'⟩ :=
-      lr_conj_props hPPi hPiP hQQi hQiQ hNoR hNoL hRank hDim
+    obtain ⟨hNoR', hNoL', hRank', hDimEq'⟩ :=
+      lr_conj_props hPPi hPiP hQQi hQiQ hNoR hNoL hRank
+    have hDim' : 5 ≤ finrank ℂ (L.map (lrMap4 P Q)) := hDimEq'.symm ▸ hDim
     have pbAll {L₀ : Submodule ℂ (Matrix (Fin 4) (Fin n) ℂ)}
         {P₀ P₀i : Matrix (Fin 4) (Fin 4) ℂ} {Q₀ Q₀i : Matrix (Fin n) (Fin n) ℂ}
         (h1 : P₀ * P₀i = 1) (h2 : P₀i * P₀ = 1)
@@ -665,12 +666,12 @@ theorem rank_le_three_four_by_ge_five_classification {n : ℕ} (hn : 5 ≤ n)
         rw [blockDiag3Right_mul hn3, hTTi, blockDiag3Right_one]
       have h4 : blockDiag3Right hn3 Tinv * blockDiag3Right hn3 T = 1 := by
         rw [blockDiag3Right_mul hn3, hTiT, blockDiag3Right_one]
-      obtain ⟨hNoR₁, hNoL₁, hRank₁, hDim₁⟩ :=
-        lr_conj_props h1 h2 h3 h4 hNoR' hNoL' hRank' hDim'
+      obtain ⟨hNoR₁, hNoL₁, hRank₁, _⟩ :=
+        lr_conj_props h1 h2 h3 h4 hNoR' hNoL' hRank'
       refine pbAll h1 h2 h3 h4 ?_
       let L₁ := L'.map (lrMap4 (blockDiag31One Tinv) (blockDiag3Right hn3 T))
       rcases rank_le_three_four_by_ge_five_dim_v_one hn L₁
-          ⟨_, hE₃, blockDiag3_conj_diag3 hn3 hTiT⟩ hNoR₁ hNoL₁ hRank₁ hDim₁ (by
+          ⟨_, hE₃, blockDiag3_conj_diag3 hn3 hTiT⟩ hNoR₁ hNoL₁ hRank₁ (by
             rintro _ ⟨B, hB, rfl⟩
             have hMem : vLM ⟨B, hB⟩ ∈ ℂ ∙ a := by rw [hVeq]; exact ⟨⟨B, hB⟩, rfl⟩
             obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp hMem
@@ -704,7 +705,7 @@ theorem rank_le_three_four_by_ge_five_classification {n : ℕ} (hn : 5 ≤ n)
         rw [blockDiag3Right_mul hn3, hTTi, blockDiag3Right_one]
       have h4 : blockDiag3Right hn3 Tinv * blockDiag3Right hn3 T = 1 := by
         rw [blockDiag3Right_mul hn3, hTiT, blockDiag3Right_one]
-      obtain ⟨hNoR₁, _, hRank₁, _⟩ := lr_conj_props h1 h2 h3 h4 hNoR' hNoL' hRank' hDim'
+      obtain ⟨hNoR₁, _, hRank₁, _⟩ := lr_conj_props h1 h2 h3 h4 hNoR' hNoL' hRank'
       refine pbAll h1 h2 h3 h4 ?_
       let L₁ := L'.map (lrMap4 (blockDiag31One Tinv) (blockDiag3Right hn3 T))
       have hDot0 (y : Fin 3 → ℂ) (hy : y ∈ range vLM) : (Tᵀ *ᵥ y) 0 = 0 := by

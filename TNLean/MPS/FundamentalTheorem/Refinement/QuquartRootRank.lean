@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Sirui Lu. All rights reserved.
+Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Sirui Lu
+Authors: TNLean contributors
 -/
 import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveSkewReduction
 import TNLean.MPS.FundamentalTheorem.Refinement.LowRankRootRank
@@ -38,7 +38,7 @@ with target physical dimension `d ≥ 5` and bond dimension `D ≥ 5` remain ope
 open Module (finrank)
 open Submodule (finrank_mono mul_mem_mul)
 open MPTensor
-open scoped Matrix BigOperators ComplexOrder
+open scoped Matrix ComplexOrder
 
 /-! ## Section 1: Universal `dim S ≥ 5 ⇒ dim (S ^ p) ≥ 5` for irreducible matrix subspaces -/
 
@@ -109,14 +109,10 @@ theorem five_le_finrank_pow_of_irreducible {d : ℕ}
     exists_rank_one_left_subspace_of_pow_four hd hq hIrr hS hM5 hT4
   obtain ⟨X₁, hX₁S₁, hX₁ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := S₁)
     fun hbot => by rw [hbot, finrank_bot] at hS₁dim; omega
-  let trLM : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ :=
-    ⟨⟨Matrix.transpose, fun _ _ => Matrix.transpose_add _ _⟩,
-      fun _ _ => Matrix.transpose_smul _ _⟩
-  have hTrInj : Function.Injective trLM := fun _ _ h => by
-    simpa [trLM] using congrArg Matrix.transpose h
+  let e := Matrix.transposeLinearEquiv (Fin d) (Fin d) ℂ ℂ
   have hDimT (K : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) :
-      finrank ℂ (K.map trLM) = finrank ℂ K :=
-    (Submodule.equivMapOfInjective trLM hTrInj K).symm.finrank_eq
+      finrank ℂ (K.map e.toLinearMap) = finrank ℂ K :=
+    (Submodule.equivMapOfInjective e.toLinearMap e.injective K).symm.finrank_eq
   have hC₀Sdim : finrank ℂ (S.map (LinearMap.mulLeft ℂ C₀)) = 1 := by
     have hge1 : 1 ≤ finrank ℂ (S.map (LinearMap.mulLeft ℂ C₀)) := by
       obtain ⟨Z, hZS, hC₀Z⟩ := mul_pow_ne_zero_of_irreducible hd hIrr 1 hC₀ne
@@ -166,16 +162,16 @@ theorem five_le_finrank_pow_of_irreducible {d : ℕ}
       omega
     obtain ⟨W₁', hW₁W₁', _, hW₁'dim⟩ :=
       exists_le_finrank_eq (inf_le_left : W₁ ≤ S ^ (q + 1)) hW₁le2 (by rw [hT4]; norm_num)
-    exact elim_comp_pred_two_of_pow_four hd hq (isIrreducible_transpose hIrr)
+    exact elim_comp_pred_two_of_pow_four hd hq ((isIrreducible_iff_transpose S).mp hIrr)
       (by rw [hDimT]; exact hS)
       (by rw [pow_map_transpose, hDimT]; exact hM5)
       (by rw [pow_map_transpose, hDimT]; exact hT4)
-      (V := V₁.map trLM) (W := W₁'.map trLM)
+      (V := V₁.map e.toLinearMap) (W := W₁'.map e.toLinearMap)
       (by rw [pow_map_transpose]; exact Submodule.map_mono inf_le_left)
       (by rw [pow_map_transpose, hDimT, hDimT]; exact hV₁dim) (by rw [hDimT]; exact hW₁'dim)
       (by rintro _ ⟨Z, hZS, rfl⟩ _ ⟨Y, ⟨hYM, hX₁Y⟩, rfl⟩
           refine ⟨Y * Z, hW₁W₁' ⟨(pow_succ S q).symm ▸ mul_mem_mul hYM hZS,
-              LinearMap.mem_ker.mpr ?_⟩, by simp [trLM, Matrix.transpose_mul]⟩
+              LinearMap.mem_ker.mpr ?_⟩, by simp [e, Matrix.transpose_mul]⟩
           change X₁.1 * (Y * Z) = 0; rw [← Matrix.mul_assoc, show X₁.1 * Y = 0 from hX₁Y,
             Matrix.zero_mul])
   obtain ⟨D₀, hD₀mem, hD₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
