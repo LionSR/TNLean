@@ -205,8 +205,8 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
               $(\mathbf 1,\pi,\psi)=(0,1,2)$, it is
               \[
                   \begin{cases}
-                      1 & c=1,\ x=y,\\
-                      -1 & c=1,\ x\ne y,\\
+                      1           & c=1,\ x=y,    \\
+                      -1          & c=1,\ x\ne y, \\
                       2(-1)^{x+z} & c\in\{0,2\}.
                   \end{cases}
               \]
@@ -229,8 +229,8 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
               \[
                   L^{(S_3)}(\pi,\pi;\pi,\pi)
                   =\tfrac12\begin{pmatrix}
-                      1 & 1 & 1\\
-                      2 & 0 & -2\\
+                      1  & 1 & 1  \\
+                      2  & 0 & -2 \\
                       -1 & 1 & -1
                   \end{pmatrix}.
               \]
@@ -294,18 +294,32 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \begin{proof}
     \leanok
     \uses{lem:mpo_sec6_scalar_gauge_and_unit_norm,lem:mpo_sec6_reps3_subgroup_locus}
-    For any multiplicity-free $\mathrm{Rep}(S_3)$ action, the coupled pentagon
-    equation simplifies to a scalar sum against $\tfrac{1}{2}F_{\Z}$, isolated
-    $1\times 1$ blocks are nonzero, and scalar gauges with $g_{0,x}^x=1$
-    preserve unit normalization. Passing to a unit-normalized representative
-    $L_0$ by Lemma~\ref{lem:mpo_sec6_scalar_gauge_and_unit_norm}(4), a first
-    diagonal gauge normalizes $L_1(2,2;1,1|1,0)=1$ and the $(\pi,\psi)$
-    off-diagonal signs, forcing $L_1(1,2;0,1|0,1)=1$, $L_1(1,2;1,0|1,1)=-1$,
-    and $L_1(2,1;1,0|0,1)=1$. A second scalar gauge using complex square roots
-    of the nonzero diagonal $(\pi,\pi)$ entries normalizes the $(1,1;0,0)$ and
-    $(1,1;1,1)$ blocks, after which the $(\pi,\pi,\pi)$ coupled pentagon fixes
-    the remaining $(1,1;0,1)$ and $(1,1;1,0)$ entries up to a final $\pm 1$
-    gauge matching $L^{(\Z_2)}$.
+    For a multiplicity-free $\mathrm{Rep}(S_3)$ action, the coupled pentagon
+    reduces to a scalar sum against $\tfrac12 F_{\Z}$. Invertibility makes
+    every active $1\times 1$ block nonzero, and scalar gauges with $g_{0,x}^x=1$
+    preserve unit normalization. Start with the unit-normalized representative
+    $L_0$ from Lemma~\ref{lem:mpo_sec6_scalar_gauge_and_unit_norm}(4).
+    A specialized pentagon makes $L_0(2,2;0,0\mid 1,0)$ and
+    $L_0(2,2;1,1\mid 0,0)$ equal. Inverting their common nonzero value in
+    the gauge component $g_{2,1}^0$ makes both entries $1$ in $L_1$.
+
+    A second scalar gauge leaves the $(2,2)$ entries unchanged. Its three
+    nontrivial components are in object $1$ and are chosen using inverses of
+    the corresponding nonzero entries of $L_1$. This gives
+    $L_2(1,2;0,0\mid 1,1)=L_2(2,1;0,0\mid 1,1)=L_2(1,2;0,1\mid 1,1)=1$.
+    The coupled pentagons then force every active $(1,2)$ and $(2,1)$ entry
+    of $L_2$ to equal $1$.
+
+    Put $A=L_2(1,1;0,0\mid 0,0)$ and $B=L_2(1,1;0,0\mid 0,1)$.
+    The remaining active $(1,1)$ entries are $B$ for $c=1$ and $x=y$,
+    $-B$ for $c=1$ and $x\ne y$, and $(-1)^{x+z}A$ for $c\in\{0,2\}$,
+    as follows from the coupled pentagons. Invertibility gives $B\ne 0$:
+    otherwise the entire $c=1$ column at $x=y=0$ vanishes. The all-$\pi$
+    pentagon gives $A/2+B^2=A$, hence $A=2B^2$. The uniform scalar gauge
+    $B^{-1}$ on object $1$ multiplies the $(1,1)$ entries by $B^{-1}$
+    for $c=1$ and by $B^{-2}$ for $c\in\{0,2\}$, without changing the
+    other active entries. The result is the canonical integer table
+    $L^{(\Z_2)}$. Compose the gauge equivalences.
 \end{proof}
 
 \begin{lemma}[Unique $\GL$-orbit for the $\Z_3$ phase of $\mathrm{Rep}(S_3)$]
