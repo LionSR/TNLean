@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Sirui Lu. All rights reserved.
+Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Sirui Lu
+Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
 
@@ -9,7 +9,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGloba
 # Unconditional Multi-Block Ocneanu Rigidity, Orbit Clopenness, and Phase Invariance
 
 Combines `hasNonzeroMultiBlockGlobalDim_of_isFusionRing` (Etingof–Nikshych–Ostrik 2005, Thm. 2.3)
-with the off-Haar canonical rigidity pipeline in `FusionMultiBlockCanonicalRigidity` to drop
+with the off-Haar canonical rigidity reduction in `FusionMultiBlockCanonicalRigidity` to drop
 `HasMultiBlockHaarCointegral`, `IsUnitarizableMultiBlockLSymbol`, and
 `HasNonzeroMultiBlockGlobalDim` across the entire coupled-pentagon locus of every fusion ring:
 
@@ -39,7 +39,6 @@ Source: Etingof–Nikshych–Ostrik 2005, Thms. 2.3 & 2.28; Garre-Rubio–Looten
 -/
 
 open Filter Topology MPOTensor
-open scoped BigOperators Matrix
 
 noncomputable section
 

@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Sirui Lu. All rights reserved.
+Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Sirui Lu
+Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockModularGroupLike
 
@@ -22,8 +22,8 @@ normalization, or pentagon assumption on `F`; Etingof–Nikshych–Ostrik 2005, 
 * `trace_doubleDualPhi_cyclic`: cyclic invariance `Tr(Φ_{a,b}^c) = Tr(Φ_{b,c*}^{a*})`.
 -/
 
-open MPOTensor MPSTensor
-open scoped BigOperators Matrix
+open MPOTensor
+open scoped BigOperators
 
 noncomputable section
 
@@ -646,7 +646,6 @@ theorem doubleDualPhiInv_mul (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a 
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _)))
     (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _))))
     (inv_ne_zero (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _))))
-
 
 end MultiBlockWeakHopfData
 end MPSTensor.MPOSymmetry

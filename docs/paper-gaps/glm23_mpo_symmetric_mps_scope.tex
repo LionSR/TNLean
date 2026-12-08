@@ -1129,7 +1129,7 @@ is now completely eliminated across the entire coupled-pentagon locus
 $\mathcal P(F,M)$ of every fusion ring $(N,e,\overline{\cdot})$ with identity
 unit-channel action $M_{e,x}^y=\delta_{x,y}$ and arbitrary fusion $F$-symbols
 $F$ (without unitarity, normalization, or pentagon assumptions): evaluating the
-coupled pentagon at $(e,e,a)$, $(a,e,e)$, and $(a,\bar a,a)$ yields nonzero
+coupled pentagon at $(e,e,a)$, $(a,e,e)$, and $(\bar a,a,\bar a)$ yields nonzero
 unit-channel scalars $\lambda_x$ and zigzag constants $\gamma_a\in\mathbb C^\times$
 ($\gamma_e=1$) such that the pivotal matrices
 $G_{a,x,y}=(\lambda_y/\lambda_x)C_{a,y,x}{(C_{\bar a,x,y}^{-1})}^{\mathsf T}$
@@ -1142,7 +1142,9 @@ multiplicative coassociative coproduct $\Delta_{\mathcal H}$ and antipode $S$
 (satisfying $S^2(X)=gXg^{-1}$, the left and right weak-Hopf antipode axioms,
 and the coalgebra anti-homomorphism identity
 $\Delta_{\mathcal H}\circ S=\tau\circ(S\otimes S)\circ\Delta_{\mathcal H}$)
-produces a bijective Fourier transform sending the left cointegral to the
+produces a right Fourier transform with an explicit right inverse (hence
+surjective, and bijective on the finite-dimensional dual $\mathcal H^*$)
+sending the left cointegral to the
 modular group-like blocks $A_{a,x,y}=\gamma_{\bar a}\gamma_a^{-1}G_{a,x,y}^2$.
 Chaining the coupled pentagon three times produces the triple-$F$ double-dual
 intertwiner $\Phi_{a,b}^c$ intertwining $\bigoplus_c G_{c,w,x}\otimes\Phi_{a,b}^c$
@@ -1172,11 +1174,12 @@ ring.\footnote{
     \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_mul},
     and \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprodCoeff_coassoc},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockWeakHopfCoproduct};
-    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode},
-    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_sq},
-    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_right_axiom},
-    and \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_left_axiom},
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode}
+    and \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_sq},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockWeakHopfAntipode};
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_right_axiom}
+    and \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.antipode_left_axiom},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockWeakHopfAntipodeAxioms};
     \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.coprod_antipode},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockCoalgebraAntipode};
     \leanid{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.modularGroupLike_coprod},
@@ -1304,7 +1307,7 @@ fixed-$F$ multi-block phase classification (both equal-bond and arbitrary
 unequal-bond via the physically weighted weak-Hopf canonical parent path,
 together with the concrete unequal-bond $\mathrm{Rep}(S_3)$ regular-module
 fixed-$F$ corollary for $D=(1,2,1)$), the sharp Yang--Lee Fibonacci
-non-Haar boundary witness, and the off-Haar canonical matrix cointegral theory
+non-Haar boundary witness, the off-Haar canonical matrix cointegral theory
 (automatic multi-block Frobenius reciprocity, continuous $\mathrm{GL}$-covariant
 canonical matrix cointegral, nonzero-global-dimension local Ocneanu rigidity,
 full orbit clopenness, varying-bond phase invariance upgrade, and Yang--Lee

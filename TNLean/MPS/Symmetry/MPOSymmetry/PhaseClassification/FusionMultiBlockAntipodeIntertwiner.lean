@@ -1,9 +1,9 @@
 /-
-Copyright (c) 2026 Sirui Lu. All rights reserved.
+Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Sirui Lu
+Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockDoubleDual
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoalgebraAntipode
 
 /-!
 # Antipode Intertwiner for Multi-Block Fusion Multiplicities
@@ -14,7 +14,7 @@ intertwiner `antipodeIntertwiner` between the fusion multiplicities `(a, b → c
 (`antipode_intertwiner_comm`; Etingof–Nikshych–Ostrik 2005, Thm. 2.3).
 -/
 
-open MPOTensor MPSTensor
+open MPOTensor
 open scoped BigOperators Matrix
 
 noncomputable section
@@ -378,20 +378,7 @@ theorem antipode_intertwiner_comm (hd : MultiBlockWeakHopfData Nf M e dual F L K
         refine Finset.sum_congr rfl fun v₁ _ ↦ Finset.sum_congr rfl fun u₁ _ ↦
           Finset.sum_congr rfl fun v₂ _ ↦ Finset.sum_congr rfl fun u₂ _ ↦ ?_
         simp_rw [← Finset.sum_mul]
-        have hcol : (∑ p, ∑ q, hd.coprodCoeff Y p q *
-            mbWeakHopfUnit p (dual b) ⟨z₂, x, v₂⟩ ⟨z₁, x, v₁⟩ *
-            mbWeakHopfUnit q (dual a) ⟨y, z₂, u₂⟩ ⟨y, z₁, u₁⟩) =
-            hd.coprod Y (dual b) (dual a)
-              (⟨z₂, x, v₂⟩, ⟨y, z₂, u₂⟩) (⟨z₁, x, v₁⟩, ⟨y, z₁, u₁⟩) := by
-          rw [Finset.sum_eq_single
-            (⟨dual b, ⟨z₂, x, v₂⟩, ⟨z₁, x, v₁⟩⟩ : MultiBlockWeakHopfBasisIdx M)
-            (fun p _ hp ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [mbWeakHopfUnit_apply, hp])
-            (by simp),
-            Finset.sum_eq_single
-            (⟨dual a, ⟨y, z₂, u₂⟩, ⟨y, z₁, u₁⟩⟩ : MultiBlockWeakHopfBasisIdx M)
-            (fun q _ hq ↦ by simp [mbWeakHopfUnit_apply, hq]) (by simp)]
-          simp [mbWeakHopfUnit_apply, coprodCoeff]
-        rw [hcol]; ring
+        rw [hd.sum_coprodCoeff_unit_mul]; ring
       rw [hSwap]; simp_rw [hEval]
       have hassoc : hd.seqAntipodeConj a b x y *ₘ (K (dual b) (dual a) y x)ᵀ *ₘ ZR *ₘ
           (L (dual b) (dual a) y x)ᵀ *ₘ hd.seqAntipodeConjInv a b x y =

@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusCointegral
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
 
 /-!
 # Unit-channel scalars, multi-block zigzag identity, and pivotal matrix
@@ -282,6 +282,28 @@ theorem exists_multiBlockUnitScalars (hN : IsFusionRing Nf e dual)
       rwa [smul_smul, inv_mul_cancel₀ (mul_ne_zero (hlam x) (hcR a)), one_smul] at h'
     simpa [KR, Matrix.smul_apply, Matrix.one_apply] using congrFun (congrFun hinv i) l
 
+/-- Reindexing identity expressing `B_{a*, x, v}` directly as a `K^{a*, a}_{x, x}` entry. -/
+theorem multiBlockPairB_dual_eq_K (hN : IsFusionRing Nf e dual)
+    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
+    (K : MultiBlockLSymbolInv Nf M) (a : Fin r) (x v : Fin s)
+    (j : Fin (M (dual a) v x)) (m : Fin (M a x v)) :
+    multiBlockPairB hN hMe K (dual a) x v (multiBlockDualCast hN a x v m) j =
+      K (dual a) a x x ⟨e, ⟨0, by rw [hMe]; simp⟩,
+        ⟨0, by rw [hN.apply_unit, hN.dual_dual]; simp⟩⟩ ⟨v, j, m⟩ := by
+  have haux : ∀ (a' : Fin r) (ha : a' = a) (ν : Fin (Nf (dual a) a' e)) (m' : Fin (M a' x v)),
+      K (dual a) a' x x ⟨e, ⟨0, by rw [hMe]; simp⟩, ν⟩ ⟨v, j, m'⟩ =
+        K (dual a) a x x ⟨e, ⟨0, by rw [hMe]; simp⟩,
+          ⟨0, by rw [hN.apply_unit, hN.dual_dual]; simp⟩⟩
+        ⟨v, j, finCongr (congrArg (fun d ↦ M d x v) ha) m'⟩ := by
+    intro a' ha; subst ha; intro ν m'
+    have hν : ν = ⟨0, by rw [hN.apply_unit, hN.dual_dual]; simp⟩ := Fin.ext (by
+      have h1 : Nf (dual a') a' e = 1 := by rw [hN.apply_unit, hN.dual_dual]; simp
+      have := ν.isLt; omega)
+    subst hν; rfl
+  simpa [multiBlockDualCast, multiBlockPairB] using
+    haux (dual (dual a)) (hN.dual_dual a) ⟨0, by rw [hN.apply_unit]; simp⟩
+      (multiBlockDualCast hN a x v m)
+
 /-- **Multi-block zigzag identity:** evaluating `K_L * L_R = F` at `(a*, a, a*)` on `v = e, f = e`
 yields block-independent scalars `γ_a ≠ 0` (`γ_e = 1`) such that
 `C_{a,y,x} (B_{a*,x,y})ᵀ = (lam x / lam y) γ_a • I`. -/
@@ -350,20 +372,8 @@ theorem exists_multiBlockZigzag_gamma (hN : IsFusionRing Nf e dual)
         Finset.sum_eq_single (mbUnitIdx hMe y) (fun u _ hu ↦ (hu (eq_mbUnitIdx hMe y u)).elim)
             (by simp), hKL_u b y x l₁ k, hLR_u b y x i l₂]
       have hBcast : K b a x x ⟨e, mbUnitIdx hMe x, mbμDual' hN a⟩ ⟨y, i, j⟩ =
-          multiBlockPairB hN hMe K b x y (multiBlockDualCast hN a x y j) i := by
-        have haux : ∀ (a' : Fin r) (ha : a' = a) (μ : Fin (Nf b a' e)) (j' : Fin (M a' x y)),
-            K b a' x x ⟨e, mbUnitIdx hMe x, μ⟩ ⟨y, i, j'⟩ =
-              K b a x x ⟨e, mbUnitIdx hMe x, mbμDual' hN a⟩
-                ⟨y, i, finCongr (congrArg (fun d ↦ M d x y) ha) j'⟩ := by
-          intro a' ha; subst ha; intro μ j'
-          have hμ : μ = mbμDual' hN a' := Fin.ext (by
-            have h1 : Nf b a' e = 1 := by dsimp only [b]; rw [hN.apply_unit, hN.dual_dual]; simp
-            have := μ.isLt; simp [mbμDual']; omega)
-          subst hμ; rfl
-        have h1 := haux (dual b) (hN.dual_dual a) (mbμDual hN b) (multiBlockDualCast hN a x y j)
-        have h2 : finCongr (congrArg (fun d ↦ M d x y) (hN.dual_dual a))
-            (multiBlockDualCast hN a x y j) = j := by simp [multiBlockDualCast]
-        rw [h2] at h1; exact h1.symm
+          multiBlockPairB hN hMe K b x y (multiBlockDualCast hN a x y j) i :=
+        (multiBlockPairB_dual_eq_K hN hMe K a x y i j).symm
       rw [hBcast]; rfl
     simp_rw [hterm] at h
     rw [Finset.sum_eq_single l₂ (fun i _ hi ↦ Finset.sum_eq_zero fun _ _ ↦

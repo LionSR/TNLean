@@ -32,7 +32,7 @@ set_option linter.mathlibStandardSet true
 noncomputable section
 
 open MPOTensor
-open scoped BigOperators Matrix
+open scoped BigOperators
 
 namespace MPSTensor.MPOSymmetry
 
@@ -139,14 +139,14 @@ theorem mbWeakHopfSrcProj_mul_self (M : Fin r → Fin s → Fin s → ℕ) (x : 
     mbWeakHopfSrcProj M x * mbWeakHopfSrcProj M x = mbWeakHopfSrcProj M x := by
   funext f; ext p q
   simp only [Pi.mul_apply, Matrix.mul_apply, mbWeakHopfSrcProj]
-  rw [Finset.sum_eq_single p (fun u _ hu ↦ by simp [Ne.symm hu]) (by simp)]
+  rw [Finset.sum_eq_single p (fun u _ hu ↦ by simp [Ne.symm hu]) (absurd (Finset.mem_univ _))]
   by_cases hpq : p = q <;> by_cases hx : p.1 = x <;> simp [hpq, hx]
 
 theorem mbWeakHopfTgtProj_mul_self (M : Fin r → Fin s → Fin s → ℕ) (y : Fin s) :
     mbWeakHopfTgtProj M y * mbWeakHopfTgtProj M y = mbWeakHopfTgtProj M y := by
   funext f; ext p q
   simp only [Pi.mul_apply, Matrix.mul_apply, mbWeakHopfTgtProj]
-  rw [Finset.sum_eq_single p (fun u _ hu ↦ by simp [Ne.symm hu]) (by simp)]
+  rw [Finset.sum_eq_single p (fun u _ hu ↦ by simp [Ne.symm hu]) (absurd (Finset.mem_univ _))]
   by_cases hpq : p = q <;> by_cases hy : p.2.1 = y <;> simp [hpq, hy]
 
 end WeakHopfAlgebraDefs
@@ -174,7 +174,7 @@ private theorem whBlockDiag_mul {ι : Type*} [Fintype ι] [DecidableEq ι]
     whBlockDiag A *ₘ whBlockDiag B = whBlockDiag (fun i ↦ A i *ₘ B i) := by
   ext ⟨i₁, a₁⟩ ⟨i₂, c₂⟩; rw [Matrix.mul_apply, Fintype.sum_sigma]
   rw [Finset.sum_eq_single i₁ (fun _ _ hj ↦ Finset.sum_eq_zero fun _ _ ↦ by
-    simp [whBlockDiag, Ne.symm hj]) (by simp)]
+    simp [whBlockDiag, Ne.symm hj]) (absurd (Finset.mem_univ _))]
   by_cases hi : i₁ = i₂
   · subst hi; simp [whBlockDiag, Matrix.mul_apply]
   · simp [whBlockDiag, hi]
@@ -210,12 +210,12 @@ private theorem whFiberDiag_mul {ι κ : Type*} [Fintype ι] [Fintype κ] [Decid
         (if h2 : c = c₁ then if b = h2 ▸ b₂ then B c ⟨z, a⟩ ⟨z₂, h2 ▸ a₂⟩ else 0 else 0)) =
         if b₁ = b₂ then ∑ a : α z c₁,
           A c₁ ⟨z₁, a₁⟩ ⟨z, a⟩ * B c₁ ⟨z, a⟩ ⟨z₂, a₂⟩ else 0 := fun z ↦ by
-      rw [Finset.sum_eq_single c₁ (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
+      rw [Finset.sum_eq_single c₁ (fun _ _ h ↦ by simp [Ne.symm h]) (absurd (Finset.mem_univ _))]
       simp only [↓reduceDIte]
       have hb : ∀ a : α z c₁, (∑ b : β c₁, (if b₁ = b then A c₁ ⟨z₁, a₁⟩ ⟨z, a⟩ else 0) *
           (if b = b₂ then B c₁ ⟨z, a⟩ ⟨z₂, a₂⟩ else 0)) =
           if b₁ = b₂ then A c₁ ⟨z₁, a₁⟩ ⟨z, a⟩ * B c₁ ⟨z, a⟩ ⟨z₂, a₂⟩ else 0 := fun _ ↦ by
-        rw [Finset.sum_eq_single b₁ (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
+        rw [Finset.sum_eq_single b₁ (fun _ _ h ↦ by simp [Ne.symm h]) (absurd (Finset.mem_univ _))]
         by_cases h : b₁ = b₂ <;> simp [h]
       simp_rw [hb]; by_cases h : b₁ = b₂ <;> simp [h]
     simp_rw [hstep]; by_cases h : b₁ = b₂ <;> simp [h]
@@ -237,7 +237,7 @@ private theorem whBlockDiag_mul_fiberDiag_mul_blockDiag {ι κ : Type*} [Fintype
       ∑ c : κ, ∑ b : β c, ∑ a₁ : α z₁ c, ∑ a₂ : α z₂ c,
         L z₁ p₁ ⟨c, a₁, b⟩ * D c ⟨z₁, a₁⟩ ⟨z₂, a₂⟩ * K z₂ ⟨c, a₂, b⟩ p₂ := by
   rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single z₂ (fun _ _ h ↦
-    Finset.sum_eq_zero fun _ _ ↦ by simp [whBlockDiag, h]) (by simp)]
+    Finset.sum_eq_zero fun _ _ ↦ by simp [whBlockDiag, h]) (absurd (Finset.mem_univ _))]
   simp only [Matrix.mul_apply, whBlockDiag, ↓reduceDIte, Fintype.sum_sigma, Fintype.sum_prod_type]
   have hinner : ∀ (c : κ) (a₂ : α z₂ c) (b : β c),
       (∑ z : ι, ∑ c₁ : κ, ∑ a₁ : α z c₁, ∑ b₁ : β c₁,
@@ -245,11 +245,13 @@ private theorem whBlockDiag_mul_fiberDiag_mul_blockDiag {ι κ : Type*} [Fintype
         whFiberDiag (α := α) (β := β) D ⟨z, ⟨c₁, a₁, b₁⟩⟩ ⟨z₂, ⟨c, a₂, b⟩⟩) =
       ∑ a₁ : α z₁ c, L z₁ p₁ ⟨c, a₁, b⟩ * D c ⟨z₁, a₁⟩ ⟨z₂, a₂⟩ := fun c a₂ b ↦ by
     rw [Finset.sum_eq_single z₁ (fun _ _ hz ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm hz]) (by simp),
+          Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm hz])
+            (absurd (Finset.mem_univ _)),
       Finset.sum_eq_single c (fun _ _ hc ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ by simp [whFiberDiag, hc]) (by simp)]
+          Finset.sum_eq_zero fun _ _ ↦ by simp [whFiberDiag, hc]) (absurd (Finset.mem_univ _))]
     refine Finset.sum_congr rfl fun a₁ _ ↦ ?_
-    rw [Finset.sum_eq_single b (fun _ _ hb ↦ by simp [whFiberDiag, hb]) (by simp)]
+    rw [Finset.sum_eq_single b (fun _ _ hb ↦ by simp [whFiberDiag, hb])
+      (absurd (Finset.mem_univ _))]
     simp [whFiberDiag]
   simp_rw [hinner]
   refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
@@ -292,7 +294,8 @@ private theorem whProjSeq_mul_embSeq (a b : Fin r) :
     whProjSeq (M := M) a b *ₘ whEmbSeq a b = 1 := by
   ext u₁ u₂; rw [Matrix.mul_apply, Matrix.one_apply]
   simp only [whProjSeq, whEmbSeq]
-  rw [Finset.sum_eq_single (whPairIdxOfSeq a b u₁) (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
+  rw [Finset.sum_eq_single (whPairIdxOfSeq a b u₁) (fun _ _ h ↦ by simp [Ne.symm h])
+    (absurd (Finset.mem_univ _))]
   simp [(whPairIdxOfSeq_injective a b).eq_iff]
 
 private theorem whEmbSeq_mul_projSeq (a b : Fin r) :
@@ -308,8 +311,8 @@ private theorem whEmbSeq_mul_projSeq (a b : Fin r) :
     rw [Finset.sum_eq_single u₀ (fun u _ hu ↦ by
       have hne : (⟨z₁, y₁, i₁⟩, ⟨x₁, z₁, j₁⟩) ≠ whPairIdxOfSeq a b u := fun h ↦
         hu ((whPairIdxOfSeq_injective a b) h).symm
-      simp [hne]) (by simp)]
-    rw [Finset.sum_eq_single z₁ (fun x _ hx ↦ by simp [Ne.symm hx]) (by simp)]
+      simp [hne]) (absurd (Finset.mem_univ _))]
+    rw [Finset.sum_eq_single z₁ (fun x _ hx ↦ by simp [Ne.symm hx]) (absurd (Finset.mem_univ _))]
     by_cases hEq : (⟨z₁, y₁, i₁⟩ : MultiBlockWeakHopfIdx M a) = ⟨z₂, y₂, i₂⟩ ∧
         (⟨x₁, z₁, j₁⟩ : MultiBlockWeakHopfIdx M b) = ⟨x₂, z₂', j₂⟩
     · rcases hEq with ⟨hA, hB⟩; simp [u₀, whPairIdxOfSeq, hA, hB]
@@ -357,19 +360,21 @@ private theorem whLeftDiag_mul_fBlock (F : FusionFSymbols Nf) (X : MultiBlockWea
   ext ⟨p₁, ⟨d₁, l₁, qL⟩⟩ ⟨p₂, ⟨d₂, l₂, qR⟩⟩
   rw [Matrix.mul_apply, Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_sigma,
     Finset.sum_eq_single p₂ (fun _ _ hp ↦ Finset.sum_eq_zero fun _ _ ↦ by
-      simp [whBlockDiag, hp]) (by simp),
+      simp [whBlockDiag, hp]) (absurd (Finset.mem_univ _)),
     Finset.sum_eq_single p₁ (fun _ _ hp ↦ Finset.sum_eq_zero fun _ _ ↦ by
-      simp [whBlockDiag, Ne.symm hp]) (by simp), Fintype.sum_sigma, Fintype.sum_sigma]
+      simp [whBlockDiag, Ne.symm hp])
+        (absurd (Finset.mem_univ _)), Fintype.sum_sigma, Fintype.sum_sigma]
   simp only [whBlockDiag, ↓reduceDIte, Fintype.sum_prod_type, whFiberDiag, multiBlockFBlock]
-  rw [Finset.sum_eq_single d₁ (fun _ _ hd ↦ by simp [Ne.symm hd]) (by simp),
-    Finset.sum_eq_single d₁ (fun _ _ hd ↦ by simp [Ne.symm hd]) (by simp)]
+  rw [Finset.sum_eq_single d₁ (fun _ _ hd ↦ by simp [Ne.symm hd]) (absurd (Finset.mem_univ _)),
+    Finset.sum_eq_single d₁ (fun _ _ hd ↦ by simp [Ne.symm hd]) (absurd (Finset.mem_univ _))]
   simp only [↓reduceDIte]
   by_cases hd : d₁ = d₂
   · subst hd; simp only [↓reduceDIte]
-    rw [Finset.sum_eq_single l₂ (fun _ _ hl ↦ by simp [hl]) (by simp),
-      Finset.sum_eq_single l₁ (fun _ _ hl ↦ by simp [Ne.symm hl]) (by simp),
-      Finset.sum_eq_single qL (fun _ _ hq ↦ by simp [Ne.symm hq]) (by simp),
-      Finset.sum_eq_single qR (fun _ _ hq ↦ by simp [hq]) (by simp)]; simp [mul_comm]
+    rw [Finset.sum_eq_single l₂ (fun _ _ hl ↦ by simp [hl]) (absurd (Finset.mem_univ _)),
+      Finset.sum_eq_single l₁ (fun _ _ hl ↦ by simp [Ne.symm hl]) (absurd (Finset.mem_univ _)),
+      Finset.sum_eq_single qL (fun _ _ hq ↦ by simp [Ne.symm hq]) (absurd (Finset.mem_univ _)),
+      Finset.sum_eq_single qR (fun _ _ hq ↦ by simp [hq])
+        (absurd (Finset.mem_univ _))]; simp [mul_comm]
   · simp [hd]
 
 end CoprodFactorization
@@ -417,12 +422,12 @@ private theorem coprod_eq_matrix_prod (hd : MultiBlockWeakHopfData Nf M e dual F
             SequentialActionMultiplicity M a b p.1 p.2) (fun u _ hu ↦ by
             have hne : whPairIdxOfSeq a b u ≠ (⟨z₂, y₂, i₂⟩, ⟨x₂, z₂, j₂⟩) :=
               fun h ↦ hu (whPairIdxOfSeq_injective a b h)
-            simp [hne]) (by simp),
+            simp [hne]) (absurd (Finset.mem_univ _)),
         Finset.sum_eq_single (⟨(x₁, y₁), ⟨z₁, i₁, j₁⟩⟩ : (p : Fin s × Fin s) ×
             SequentialActionMultiplicity M a b p.1 p.2) (fun u _ hu ↦ by
             have hne : (⟨z₁, y₁, i₁⟩, ⟨x₁, z₁, j₁⟩) ≠ whPairIdxOfSeq a b u :=
               fun h ↦ hu (whPairIdxOfSeq_injective a b h.symm)
-            simp [hne]) (by simp)]
+            simp [hne]) (absurd (Finset.mem_univ _))]
       simp only [whPairIdxOfSeq, ↓reduceIte, one_mul, mul_one]
       exact (whBlockDiag_mul_fiberDiag_mul_blockDiag (fun p : Fin s × Fin s ↦ L a b p.1 p.2)
         (whPairToAlg X) (fun p : Fin s × Fin s ↦ K a b p.1 p.2)
@@ -447,7 +452,7 @@ theorem coprod_eq_sum_kron (hd : MultiBlockWeakHopfData Nf M e dual F L K)
   simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, mbWeakHopfKron,
     mbWeakHopfUnit_apply, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_eq_single (⟨a, p₁, p₂⟩ : MultiBlockWeakHopfBasisIdx M)
-    (fun p _ hp ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [hp]) (by simp)]
+    (fun p _ hp ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [hp]) (absurd (Finset.mem_univ _))]
   simp only [↓reduceIte, Finset.sum_ite_eq', Finset.mem_univ, coprodCoeff]
 
 theorem coprod_add (hd : MultiBlockWeakHopfData Nf M e dual F L K)
@@ -527,14 +532,14 @@ private theorem coprod_unit_apply (hd : MultiBlockWeakHopfData Nf M e dual F L K
   simp only [coprod, h1, h2, ↓reduceDIte]
   rw [Finset.sum_eq_single v (fun f _ hf ↦ Finset.sum_eq_zero fun _ _ ↦
     Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-      simp [mbWeakHopfUnit_apply, Ne.symm hf]) (by simp)]
+      simp [mbWeakHopfUnit_apply, Ne.symm hf]) (absurd (Finset.mem_univ _))]
   by_cases hu : a' = s₁.1 ∧ b' = r₁.2.1 ∧ c' = s₂.1 ∧ d' = r₂.2.1
   · rcases hu with ⟨rfl, rfl, rfl, rfl⟩; simp only [and_self, ↓reduceDIte]
     refine Finset.sum_congr rfl fun η _ ↦ ?_
     rw [Finset.sum_eq_single n₁ (fun l₁ _ hl ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [mbWeakHopfUnit_apply, Ne.symm hl]) (by simp),
+          simp [mbWeakHopfUnit_apply, Ne.symm hl]) (absurd (Finset.mem_univ _)),
       Finset.sum_eq_single n₂ (fun l₂ _ hl ↦ by
-          simp [mbWeakHopfUnit_apply, Ne.symm hl]) (by simp)]
+          simp [mbWeakHopfUnit_apply, Ne.symm hl]) (absurd (Finset.mem_univ _))]
     simp [mbWeakHopfUnit_apply]
   · simp only [hu, ↓reduceDIte]
     refine Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun l₁ _ ↦
@@ -596,10 +601,11 @@ private theorem coprodCoeff_coassoc_lhs (hd : MultiBlockWeakHopfData Nf M e dual
     intro v
     rw [Finset.sum_eq_single w₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
           Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
-            Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp),
+            Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h])
+              (absurd (Finset.mem_univ _)),
       Finset.sum_eq_single y₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
           Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
-            Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp)]
+            Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (absurd (Finset.mem_univ _))]
     have h2 : ∀ n₁ : Fin (M v w₁ y₁),
         (∑ a₂, ∑ b₂, ∑ n₂ : Fin (M v a₂ b₂),
           hd.coprod X v c (⟨w₁, y₁, n₁⟩, ⟨x₁, w₁, k₁⟩) (⟨a₂, b₂, n₂⟩, ⟨x₂, w₂, k₂⟩) *
@@ -612,8 +618,9 @@ private theorem coprodCoeff_coassoc_lhs (hd : MultiBlockWeakHopfData Nf M e dual
             (K v c x₂ y₂ ⟨d, l₂, χ⟩ ⟨w₂, n₂, k₂⟩ * K a b w₂ y₂ ⟨v, n₂, η⟩ ⟨z₂, i₂, j₂⟩) := by
       intro n₁
       rw [Finset.sum_eq_single w₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-            Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp),
-        Finset.sum_eq_single y₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp)]
+            Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (absurd (Finset.mem_univ _)),
+        Finset.sum_eq_single y₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h])
+          (absurd (Finset.mem_univ _))]
       refine Finset.sum_congr rfl fun n₂ _ ↦ ?_
       simp only [and_self, ↓reduceDIte, coprod, Finset.mul_sum, Finset.sum_mul]
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
@@ -658,10 +665,11 @@ private theorem coprodCoeff_coassoc_rhs (hd : MultiBlockWeakHopfData Nf M e dual
     intro f
     rw [Finset.sum_eq_single x₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
           Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
-            Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp),
+            Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h])
+              (absurd (Finset.mem_univ _)),
       Finset.sum_eq_single z₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
           Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
-            Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp)]
+            Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (absurd (Finset.mem_univ _))]
     have h2 : ∀ m₁ : Fin (M f x₁ z₁),
         (∑ a₂, ∑ b₂, ∑ m₂ : Fin (M f a₂ b₂),
           hd.coprod X a f (⟨z₁, y₁, i₁⟩, ⟨x₁, z₁, m₁⟩) (⟨z₂, y₂, i₂⟩, ⟨a₂, b₂, m₂⟩) *
@@ -674,8 +682,9 @@ private theorem coprodCoeff_coassoc_rhs (hd : MultiBlockWeakHopfData Nf M e dual
             (K a f x₂ y₂ ⟨d, l₂, ν⟩ ⟨z₂, i₂, m₂⟩ * K b c x₂ z₂ ⟨f, m₂, μ⟩ ⟨w₂, j₂, k₂⟩) := by
       intro m₁
       rw [Finset.sum_eq_single x₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-            Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp),
-        Finset.sum_eq_single z₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp)]
+            Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (absurd (Finset.mem_univ _)),
+        Finset.sum_eq_single z₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h])
+          (absurd (Finset.mem_univ _))]
       refine Finset.sum_congr rfl fun m₂ _ ↦ ?_
       simp only [and_self, ↓reduceDIte, coprod, Finset.mul_sum, Finset.sum_mul]
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
@@ -792,13 +801,13 @@ theorem coprod_counit_left (hd : MultiBlockWeakHopfData Nf M e dual F L K)
   · subst h1; by_cases h2 : u₂ = y₂
     · subst h2; simp only [and_self, ↓reduceIte, ↓reduceDIte]
       rw [hie u₁ ie₁, hie u₂ ie₂, Finset.sum_eq_single b (fun f _ hf ↦ Finset.sum_eq_zero fun μ _ ↦
-            (hf (hμu f μ)).elim) (by simp),
+            (hf (hμu f μ)).elim) (absurd (Finset.mem_univ _)),
         Finset.sum_eq_single (⟨0, by rw [hd.hN.unit_left]; simp⟩ : Fin (Nf e b b))
-            (fun μ _ hμ ↦ (hμ (hμ0 μ)).elim) (by simp)]
+            (fun μ _ hμ ↦ (hμ (hμ0 μ)).elim) (absurd (Finset.mem_univ _))]
       simp_rw [hd.hLL_u, hd.hKL_u]
       rw [Finset.sum_eq_single j₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h])
-            (by simp),
-        Finset.sum_eq_single j₂ (fun _ _ h ↦ by simp [h]) (by simp)]
+            (absurd (Finset.mem_univ _)),
+        Finset.sum_eq_single j₂ (fun _ _ h ↦ by simp [h]) (absurd (Finset.mem_univ _))]
       simp only [↓reduceIte]; field_simp [hd.hlam u₂, hd.hcL b]
     · simp [h2]
   · simp [h1]
@@ -823,13 +832,13 @@ theorem coprod_counit_right (hd : MultiBlockWeakHopfData Nf M e dual F L K)
   · subst h1; by_cases h2 : x₂ = u₂
     · subst h2; simp only [and_self, ↓reduceIte, ↓reduceDIte]
       rw [hie x₁ ie₁, hie x₂ ie₂, Finset.sum_eq_single a (fun f _ hf ↦ Finset.sum_eq_zero fun μ _ ↦
-            (hf (hμu f μ)).elim) (by simp),
+            (hf (hμu f μ)).elim) (absurd (Finset.mem_univ _)),
         Finset.sum_eq_single (⟨0, by rw [hd.hN.unit_right]; simp⟩ : Fin (Nf a e a))
-            (fun μ _ hμ ↦ (hμ (hμ0 μ)).elim) (by simp)]
+            (fun μ _ hμ ↦ (hμ (hμ0 μ)).elim) (absurd (Finset.mem_univ _))]
       simp_rw [hd.hLR_u, hd.hKR_u]
       rw [Finset.sum_eq_single i₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h])
-            (by simp),
-        Finset.sum_eq_single i₂ (fun _ _ h ↦ by simp [h]) (by simp)]
+            (absurd (Finset.mem_univ _)),
+        Finset.sum_eq_single i₂ (fun _ _ h ↦ by simp [h]) (absurd (Finset.mem_univ _))]
       simp only [↓reduceIte]; field_simp [hd.hlam x₂, hd.hcR a]
     · simp [h2]
   · simp [h1]

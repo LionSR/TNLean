@@ -1,9 +1,9 @@
 /-
-Copyright (c) 2026 Sirui Lu. All rights reserved.
+Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Sirui Lu
+Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipode
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipodeAxioms
 
 /-!
 # Coalgebra Anti-Homomorphism of the Multi-Block Weak-Hopf Antipode
@@ -13,14 +13,14 @@ is a coalgebra anti-homomorphism (Böhm–Nill–Szlachányi 1999; Etingof–Nik
 Thm. 2.3):
 
 * `MultiBlockWeakHopfData.coprod_zero`, `coprod_sum`, `coprod_smul_apply`:
-  linearity helpers for the multi-block weak-Hopf coproduct.
+  linearity lemmas for the multi-block weak-Hopf coproduct.
 * `MultiBlockWeakHopfData.coprod_srcProj`, `coprod_tgtProj`, `coprod_counitLeft`,
   `coprod_counitRight`: coproduct action on source/target projections and counit maps.
 * `MultiBlockWeakHopfData.antipodeSwapCoprod` and `MultiBlockWeakHopfData.coprod_antipode`:
   `Δ_H(S(X)) = ∑ c^X_{p,q} kron(S(E_q), S(E_p))`, established via convolution associativity.
 -/
 
-open scoped BigOperators Matrix
+open scoped BigOperators
 
 noncomputable section
 
@@ -64,20 +64,6 @@ private theorem mul_tgtProj_apply (X : MultiBlockWeakHopfAlg M) (y : Fin s) (a :
   simp only [Pi.mul_apply, Matrix.mul_apply, mbWeakHopfTgtProj]
   rw [Finset.sum_eq_single p₂ (fun _ _ h ↦ by simp [h]) (by simp)]
   by_cases h : p₂.2.1 = y <;> simp [h]
-
-private theorem sum_srcProj_eq_one : (∑ x : Fin s, mbWeakHopfSrcProj M x) = 1 := by
-  funext f; ext p q
-  simp only [Finset.sum_apply, Matrix.sum_apply, mbWeakHopfSrcProj, Pi.one_apply, Matrix.one_apply]
-  by_cases h : p = q
-  · subst h; simp
-  · simp only [h, false_and, ↓reduceIte, Finset.sum_const_zero]
-
-private theorem sum_tgtProj_eq_one : (∑ y : Fin s, mbWeakHopfTgtProj M y) = 1 := by
-  funext f; ext p q
-  simp only [Finset.sum_apply, Matrix.sum_apply, mbWeakHopfTgtProj, Pi.one_apply, Matrix.one_apply]
-  by_cases h : p = q
-  · subst h; simp
-  · simp only [h, false_and, ↓reduceIte, Finset.sum_const_zero]
 
 theorem coprod_srcProj (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     (x : Fin s) (a b : Fin r) :
@@ -558,12 +544,8 @@ theorem coprod_antipode (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     rw [hinner]
     have hS : ∀ x : Fin s, mbWeakHopfSrcProj M x * hd.antipode (X * mbWeakHopfTgtProj M x) =
         mbWeakHopfSrcProj M x * hd.antipode X := fun x ↦ by
-      rw [hd.antipode_mul, hd.antipode_tgtProj, ← mul_assoc]
-      have hidem : mbWeakHopfSrcProj M x * mbWeakHopfSrcProj M x = mbWeakHopfSrcProj M x := by
-        funext f; ext p₁ p₂; rw [mul_srcProj_apply]
-        by_cases h : p₁.1 = x <;> simp [mbWeakHopfSrcProj, h]
-      rw [hidem]
-    simp_rw [hS, ← Finset.sum_mul, sum_srcProj_eq_one, one_mul]
+      rw [hd.antipode_mul, hd.antipode_tgtProj, ← mul_assoc, mbWeakHopfSrcProj_mul_self]
+    simp_rw [hS, ← Finset.sum_mul, sum_mbWeakHopfSrcProj, one_mul]
   have hRHS : hd.pairConv F₂ (hd.pairConv Δ F₁) X a b = F₂ X a b := by
     change (∑ p, ∑ q, hd.coprodCoeff X p q •
       (hd.antipodeSwapCoprod (mbWeakHopfUnit p) a b *
@@ -633,14 +615,8 @@ theorem coprod_antipode (hd : MultiBlockWeakHopfData Nf M e dual F L K)
       have hT : ∀ y : Fin s, hd.antipode (mbWeakHopfSrcProj M y * mbWeakHopfUnit w) *
           mbWeakHopfTgtProj M y = hd.antipode (mbWeakHopfUnit w) * mbWeakHopfTgtProj M y := by
         intro y
-        rw [hd.antipode_mul, hd.antipode_srcProj, mul_assoc]
-        have hidem : mbWeakHopfTgtProj M y * mbWeakHopfTgtProj M y = mbWeakHopfTgtProj M y := by
-          funext f; ext p₁ p₂; rw [mul_tgtProj_apply]
-          by_cases hp : p₁ = p₂
-          · subst hp; by_cases h : p₁.2.1 = y <;> simp [mbWeakHopfTgtProj, h]
-          · by_cases h : p₂.2.1 = y <;> simp [mbWeakHopfTgtProj, hp, h]
-        rw [hidem]
-      simp_rw [hT, ← Finset.mul_sum, sum_tgtProj_eq_one, mul_one]
+        rw [hd.antipode_mul, hd.antipode_srcProj, mul_assoc, mbWeakHopfTgtProj_mul_self]
+      simp_rw [hT, ← Finset.mul_sum, sum_mbWeakHopfTgtProj, mul_one]
     rw [← hinner]
     ext ⟨r₁, s₁⟩ ⟨r₂, s₂⟩
     simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, mbWeakHopfKron,

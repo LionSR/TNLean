@@ -10,7 +10,7 @@ Section~\ref{sec:mpo_cap_multi_block_pointwise_stability} with the multi-block
 local Ocneanu rigidity of Section~\ref{sec:mpo_cap_multi_block_ocneanu_rigidity}
 to establish unconditional varying-bond necessity along any pointwise-normal
 multi-block ground-state path starting from a single Haar-cointegral,
-unitarizable, or unitary endpoint, and
+unitarizable, or unitary endpoint.
 Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim} upgrades this
 necessity off the Haar locus to any fusion-ring endpoint with nonvanishing
 canonical block global dimensions $\lambda_t\ne 0$, and
@@ -374,7 +374,7 @@ and unconditional varying-bond phase invariance.
     \lean{MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path_of_isFusionRing,
         MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing}
     \leanok
-    \uses{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim,thm:mpo_cap_multi_block_global_dim_pos}
+    \uses{def:mpo_mb_pointwise_ground_path,def:mpo_mb_block_permutation,def:mpo_cap_multi_block_coupled_pentagon,def:mposym_fusion_ring}
     Let $(N,e,\overline{\cdot})$ be an arbitrary fusion ring and let $F$ be
     arbitrary fusion $F$-symbols.
     \begin{enumerate}
@@ -395,10 +395,11 @@ and unconditional varying-bond phase invariance.
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim,thm:mpo_cap_multi_block_global_dim_pos,thm:mpo_cap_multi_block_realization}
+    \uses{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim,thm:mpo_cap_multi_block_global_dim_pos,thm:mpo_cap_multi_block_realization,lem:mpo_mb_same_ground_space_invariance}
     Theorem~\ref{thm:mpo_cap_multi_block_global_dim_pos}(1) automatically
     supplies $\lambda_t\ne 0$ for all $t\in\Fin{s}$ at the $\gamma=0$ endpoint
-    (using Theorem~\ref{thm:mpo_cap_multi_block_realization}(3) to place
+    (using Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(1) and
+    Theorem~\ref{thm:mpo_cap_multi_block_realization}(2) to place
     $L(W^F,V^{A_0},W^{A_0})\in\mathcal P(F,M_0)$ in claim~(2)), reducing both
     claims to Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim}(2)--(3).
 \end{proof}

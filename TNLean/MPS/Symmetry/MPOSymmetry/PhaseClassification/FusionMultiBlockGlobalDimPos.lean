@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Sirui Lu. All rights reserved.
+Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Sirui Lu
+Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHopfAntipode
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCanonicalRigidity
@@ -29,8 +29,8 @@ Source: Etingof–Nikshych–Ostrik 2005, Thm. 2.3; Garre-Rubio–Lootens–Moln
 `arXiv:2203.12563v3`, §3.
 -/
 
-open MPOTensor MPSTensor
-open scoped BigOperators Matrix
+open MPOTensor
+open scoped BigOperators
 
 noncomputable section
 
@@ -39,7 +39,7 @@ namespace MPSTensor.MPOSymmetry
 local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
   `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
-section GlobalDimPosHelpers
+section SignedFusionDimensions
 
 private theorem exists_int_trace_of_mul_self_eq_one {n : ℕ}
     {A : Matrix (Fin n) (Fin n) ℂ} (hA : A *ₘ A = 1) :
@@ -274,7 +274,7 @@ theorem MultiBlockWeakHopfData.exists_real_signed_fusion_dims
     refine Finset.sum_congr rfl fun a _ ↦ ?_
     rw [← hdc_sq a, hdc_real a, pow_two]; rfl
 
-end GlobalDimPosHelpers
+end SignedFusionDimensions
 
 section MainGlobalDimPos
 

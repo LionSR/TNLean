@@ -1,9 +1,10 @@
 /-
-Copyright (c) 2026 Sirui Lu. All rights reserved.
+Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Sirui Lu
+Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockAntipodeIntertwiner
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockDoubleDual
 
 /-!
 # Duality Trace Identity for the Double-Dual Intertwiner `Φ_{a,b}^c`
@@ -13,7 +14,7 @@ blocks, conjugates the pivotal coproduct identity `pivotal_coprod_eq`, and prove
 identity `Tr(Φ_{a,b}^c) = Tr((Φ_{b*,a*}^{c*})⁻¹)` (Etingof–Nikshych–Ostrik 2005, Thm. 2.3).
 -/
 
-open MPOTensor MPSTensor
+open MPOTensor
 open scoped BigOperators Matrix
 
 noncomputable section
@@ -128,18 +129,7 @@ private theorem fusPairC_conj_fusPivotalPhiMat (hd : MultiBlockWeakHopfData Nf M
       simp only [↓reduceIte]; ring
     simp_rw [h3, ← Finset.sum_mul]
     congr 1
-    have hconj : hd.Ci c₁ y x *ₘ hd.pivotalMat c₁ x y *ₘ multiBlockPairC hd.hN hd.hMe L c₁ y x =
-        (hd.pivotalMatInv (dual c₁) y x)ᵀ := by
-      rw [← hd.pivotalMatInv_dual_conj c₁ x y]
-      calc hd.Ci c₁ y x *ₘ (multiBlockPairC hd.hN hd.hMe L c₁ y x *ₘ
-              (hd.pivotalMatInv (dual c₁) y x)ᵀ *ₘ hd.Ci c₁ y x) *ₘ
-              multiBlockPairC hd.hN hd.hMe L c₁ y x
-          = (hd.Ci c₁ y x *ₘ multiBlockPairC hd.hN hd.hMe L c₁ y x) *ₘ
-              (hd.pivotalMatInv (dual c₁) y x)ᵀ *ₘ
-              (hd.Ci c₁ y x *ₘ multiBlockPairC hd.hN hd.hMe L c₁ y x) := by
-            simp only [Matrix.mul_assoc]
-        _ = (hd.pivotalMatInv (dual c₁) y x)ᵀ := by
-            rw [hd.hCiC, Matrix.one_mul, Matrix.mul_one]
+    have hconj := hd.pivotalMat_conj_pairC c₁ x y
     have he := congrFun (congrFun hconj k₁) k₂
     rw [Matrix.mul_apply] at he; simp_rw [Matrix.mul_apply] at he; exact he
   · simp only [hc, ↓reduceDIte]
@@ -195,31 +185,7 @@ private theorem seqAntipodeConj_conj_seqPivotalMat (hd : MultiBlockWeakHopfData 
         multiBlockPairC hd.hN hd.hMe L a y z₁ i₂ u₂ *
         multiBlockPairC hd.hN hd.hMe L b z₁ x j₂ v₂ * hl
     rw [h2]
-    have hcb : hd.Ci b z₁ x *ₘ hd.pivotalMat b x z₁ *ₘ multiBlockPairC hd.hN hd.hMe L b z₁ x =
-        (hd.pivotalMatInv (dual b) z₁ x)ᵀ := by
-      rw [← hd.pivotalMatInv_dual_conj b x z₁]
-      calc hd.Ci b z₁ x *ₘ (multiBlockPairC hd.hN hd.hMe L b z₁ x *ₘ
-              (hd.pivotalMatInv (dual b) z₁ x)ᵀ *ₘ hd.Ci b z₁ x) *ₘ
-              multiBlockPairC hd.hN hd.hMe L b z₁ x
-          = (hd.Ci b z₁ x *ₘ multiBlockPairC hd.hN hd.hMe L b z₁ x) *ₘ
-              (hd.pivotalMatInv (dual b) z₁ x)ᵀ *ₘ
-              (hd.Ci b z₁ x *ₘ multiBlockPairC hd.hN hd.hMe L b z₁ x) := by
-            simp only [Matrix.mul_assoc]
-        _ = (hd.pivotalMatInv (dual b) z₁ x)ᵀ := by
-            rw [hd.hCiC, Matrix.one_mul, Matrix.mul_one]
-    have hca : hd.Ci a y z₁ *ₘ hd.pivotalMat a z₁ y *ₘ multiBlockPairC hd.hN hd.hMe L a y z₁ =
-        (hd.pivotalMatInv (dual a) y z₁)ᵀ := by
-      rw [← hd.pivotalMatInv_dual_conj a z₁ y]
-      calc hd.Ci a y z₁ *ₘ (multiBlockPairC hd.hN hd.hMe L a y z₁ *ₘ
-              (hd.pivotalMatInv (dual a) y z₁)ᵀ *ₘ hd.Ci a y z₁) *ₘ
-              multiBlockPairC hd.hN hd.hMe L a y z₁
-          = (hd.Ci a y z₁ *ₘ multiBlockPairC hd.hN hd.hMe L a y z₁) *ₘ
-              (hd.pivotalMatInv (dual a) y z₁)ᵀ *ₘ
-              (hd.Ci a y z₁ *ₘ multiBlockPairC hd.hN hd.hMe L a y z₁) := by
-            simp only [Matrix.mul_assoc]
-        _ = (hd.pivotalMatInv (dual a) y z₁)ᵀ := by
-            rw [hd.hCiC, Matrix.one_mul, Matrix.mul_one]
-    rw [hcb, hca]
+    rw [hd.pivotalMat_conj_pairC b x z₁, hd.pivotalMat_conj_pairC a z₁ y]
   · simp only [hz, ↓reduceDIte]
     exact Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ mul_eq_zero_of_left
       (Finset.sum_eq_zero fun z' _ ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
@@ -243,25 +209,6 @@ private theorem antipodeIntertwiner_conj_pivotal (hd : MultiBlockWeakHopfData Nf
           hd.pivotalMatInv (dual a) y z₁ u₁ (hz ▸ u₂) else 0
     have hInv : K (dual b) (dual a) y x *ₘ Sinv *ₘ L (dual b) (dual a) y x =
         (hd.dualPivotalPhiR a b x y)ᵀ := by
-      have hSinv : hd.seqPivotalMat (dual b) (dual a) y x *ₘ Sinv = 1 := by
-        ext ⟨z₁, v₁, u₁⟩ ⟨z₂, v₂, u₂⟩
-        rw [Matrix.mul_apply]; simp only [Fintype.sum_sigma, Fintype.sum_prod_type, seqPivotalMat,
-          Sinv, Matrix.one_apply]
-        rw [Finset.sum_eq_single z₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]) (by simp)]
-        by_cases hz : z₁ = z₂
-        · subst hz; simp only [↓reduceDIte]
-          have hp : (∑ v', ∑ u', hd.pivotalMat (dual b) z₁ x v₁ v' *
-              hd.pivotalMat (dual a) y z₁ u₁ u' *
-              (hd.pivotalMatInv (dual b) z₁ x v' v₂ * hd.pivotalMatInv (dual a) y z₁ u' u₂)) =
-              (hd.pivotalMat (dual b) z₁ x *ₘ hd.pivotalMatInv (dual b) z₁ x) v₁ v₂ *
-              (hd.pivotalMat (dual a) y z₁ *ₘ hd.pivotalMatInv (dual a) y z₁) u₁ u₂ := by
-            rw [Matrix.mul_apply, Matrix.mul_apply]; simp only [Finset.sum_mul, Finset.mul_sum]
-            exact Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦
-              Finset.sum_congr rfl fun _ _ ↦ by ring)
-          rw [hp, hd.pivotalMat_mul_inv, hd.pivotalMat_mul_inv]
-          by_cases hv : v₁ = v₂ <;> by_cases hu : u₁ = u₂ <;> simp [Matrix.one_apply, hv, hu]
-        · simp [hz]
       have hMinv : hd.fusPivotalPhiMat (dual b) (dual a) y x *ₘ
           (hd.dualPivotalPhiR a b x y)ᵀ = 1 := by
         ext ⟨d₁, k₁, ν₁⟩ ⟨d₂, k₂, ν₂⟩
@@ -530,21 +477,6 @@ theorem trace_doubleDualPhi_dual_inv (hd : MultiBlockWeakHopfData Nf M e dual F 
       Finset.sum_eq_zero fun ν _ ↦ by rw [hSchurW]; simp [hd']) (by simp)] at h1
     rw [Finset.sum_eq_single k0 (fun k _ hk ↦ Finset.sum_eq_zero fun ν _ ↦ by
       rw [hW_c]; simp [Ne.symm hk]) (by simp)] at h1
-    simp only [hW_c, ↓reduceIte] at h1
-    rw [Matrix.mul_apply, Matrix.one_apply]
-    simpa [Di] using h1
-  have hDiD : Di *ₘ D = 1 := by
-    ext ν₁ ν₂
-    have h1 := congrFun (congrFun hWiW ⟨dual c, k0, ν₁⟩) ⟨dual c, k0, ν₂⟩
-    rw [Matrix.mul_apply, Matrix.one_apply] at h1
-    simp only [Fintype.sum_sigma, Fintype.sum_prod_type] at h1
-    rw [Finset.sum_eq_single c (fun c₁ _ hc₁ ↦ Finset.sum_eq_zero fun k _ ↦
-      Finset.sum_eq_zero fun η _ ↦ by
-        have hne : dual c ≠ dual c₁ := fun h ↦ hc₁ (by
-          have := congrArg dual h; simpa [hd.hN.dual_dual] using this.symm)
-        rw [hSchurWi]; simp [hne]) (by simp)] at h1
-    rw [Finset.sum_eq_single k0 (fun k _ hk ↦ Finset.sum_eq_zero fun η _ ↦ by
-      rw [hSchurWi]; simp [Ne.symm hk]) (by simp)] at h1
     simp only [hW_c, ↓reduceIte] at h1
     rw [Matrix.mul_apply, Matrix.one_apply]
     simpa [Di] using h1

@@ -1,9 +1,10 @@
 /-
-Copyright (c) 2026 Sirui Lu. All rights reserved.
+Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Sirui Lu
+Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoalgebraAntipode
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusCointegral
 
 /-!
 # Weak-Hopf Cointegrals, Fourier Transform, and Modular Group-Like Element
@@ -124,7 +125,8 @@ theorem dualConv_comp_antipode (hd : MultiBlockWeakHopfData Nf M e dual F L K)
   rw [hsw]; refine Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr rfl fun v _ ↦ by
     rw [← hf, ← hg]
 
-/-- Canonical right cointegral functional `ρ^R_{u, t}(X) = ∑_c Tr(Ũ_{c,u,t} X_{c,(u,t),(u,t)})`. -/
+/-- Canonical right cointegral functional
+`ρ^R_{u, t}(X) = ∑_c Tr(\widetilde U_{c,u,t} X_{c,(u,t),(u,t)})`. -/
 def rightCoint (hd : MultiBlockWeakHopfData Nf M e dual F L K) (u t : Fin s)
     (X : MultiBlockWeakHopfAlg M) : ℂ :=
   ∑ c : Fin r, ∑ k₁ : Fin (M c u t), ∑ k₂ : Fin (M c u t),
@@ -170,18 +172,7 @@ theorem leftCoint_eq_trace_pivotalMatInv (hd : MultiBlockWeakHopfData Nf M e dua
         hd.antipode X c ⟨u, t, k₁⟩ ⟨u, t, k₂⟩) =
       (hd.γ c)⁻¹ * ∑ j₁ : Fin (M (dual c) t u), ∑ j₂ : Fin (M (dual c) t u),
         hd.pivotalMatInv (dual c) t u j₂ j₁ * X (dual c) ⟨t, u, j₁⟩ ⟨t, u, j₂⟩ := fun c ↦ by
-    have hconj : hd.Ci c t u *ₘ hd.pivotalMat c u t *ₘ multiBlockPairC hd.hN hd.hMe L c t u =
-        (hd.pivotalMatInv (dual c) t u)ᵀ := by
-      rw [← hd.pivotalMatInv_dual_conj c u t]
-      calc hd.Ci c t u *ₘ (multiBlockPairC hd.hN hd.hMe L c t u *ₘ
-              (hd.pivotalMatInv (dual c) t u)ᵀ *ₘ hd.Ci c t u) *ₘ
-              multiBlockPairC hd.hN hd.hMe L c t u
-          = (hd.Ci c t u *ₘ multiBlockPairC hd.hN hd.hMe L c t u) *ₘ
-              (hd.pivotalMatInv (dual c) t u)ᵀ *ₘ
-              (hd.Ci c t u *ₘ multiBlockPairC hd.hN hd.hMe L c t u) := by
-            simp only [Matrix.mul_assoc]
-        _ = (hd.pivotalMatInv (dual c) t u)ᵀ := by
-            rw [hd.hCiC c t u, Matrix.one_mul, Matrix.mul_one]
+    have hconj := hd.pivotalMat_conj_pairC c u t
     simp_rw [hd.canonicalMultiBlockCointegralWeight_eq_pivotalMat c u t, Matrix.smul_apply,
       smul_eq_mul, antipode, mul_inv_cancel₀ (hd.hlam t), one_mul]
     simp only [Finset.mul_sum]
