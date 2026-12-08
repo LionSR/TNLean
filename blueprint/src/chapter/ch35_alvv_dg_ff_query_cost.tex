@@ -81,8 +81,8 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
               $r_G\le C_r(L+2)^{p_r}$, $0<\varepsilon\le 1$, and
               $1/\varepsilon\le C_\varepsilon(L+2)^{p_\varepsilon}$, one has
               $\lfloor\exp E_{\rm dg}\rfloor\le C_{\rm ref}(L+2)^\alpha$ and
-              $D_{\rm dg}\le C_r^2 C_{\rm ref}(L+2)^{2p_r+\alpha}$. Moreover,
-              for every $L\in\mathbb N$, $C_\delta\ge 1$, $p_\delta\in\mathbb N$,
+              $D_{\rm dg}\le C_r^2 C_{\rm ref}(L+2)^{2p_r+\alpha}$. For
+              every $L\in\mathbb N$, $C_\delta\ge 1$, $p_\delta\in\mathbb N$,
               and $\delta>0$ with $1/\delta\le C_\delta(L+1)^{p_\delta}$, we have
               $1/\delta'\le(2+4C_\delta\max\{1/\gamma,1\})(L+2)^{p_\delta+1}$,
               and for all integers $D,r\ge 1$ and $0<\beta\le 1$, the uniform
@@ -156,7 +156,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \begin{enumerate}
         \item Every prefix of $m\le c$ macro-rounds produces a subspace $W_m$
               of dimension at most $Q_m=D^2s_m$, and after all $R=c+1$ rounds
-              we have $\dim W_{c+1}\le Ds$ for every sample; moreover, for
+              we have $\dim W_{c+1}\le Ds$ for every sample, and for
               every $m\le R$ the orthogonal projection matrix of $W_m$ is
               jointly measurable in $(u_0,\ldots,u_{R-1})$.
         \item Suppose $D\ge 2$, $r\ge 1$, $0<\beta'\le 1$,
@@ -535,7 +535,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
         TNLean.MPS.AreaLaw.ALVV.ffStep3Cost_le_mul_pow,
         TNLean.MPS.AreaLaw.ALVV.ffAlgorithmCostBound_le_poly}
     \leanok
-    \uses{def:alvv_query_model,lem:alvv_ff_tree_program,thm:alvv_dg_affine_filter_refinement}
+    \uses{def:alvv_query_model,lem:alvv_ld_tree_program,lem:alvv_ff_tree_program,thm:alvv_dg_affine_filter_refinement}
     Fix $K'>0$, $q\ge 2$, and $\gamma>0$. Put $\ell=\ell_{\rm FF}(q,\gamma)$,
     $w_{\rm leaf}=4\ell$, $D=D_{\rm FF}(q,\gamma)$,
     $B_{\rm op}=B_{\rm FF}(q,\gamma)$ from Definition~\ref{def:alvv_query_model};
@@ -639,7 +639,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     model~\cite{gap:alvv16_cost_model,gap:alvv16_unique_ground_state_tree}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:physical_ld_canonical_tree_output}
+    \uses{lem:alvv_ff_tree_program,thm:physical_ld_canonical_tree_output}
     Combine Theorem~\ref{thm:alvv_ff_tree_program_spec} and
     Lemma~\ref{lem:alvv_ff_poly_cost_envelopes} at $\beta=1/L^2$ ($L\ge 2$),
     taking $\mathcal P_{\rm tree}(U)$ to be the merge-tree subcomputation of
