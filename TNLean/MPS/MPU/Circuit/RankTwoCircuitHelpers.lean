@@ -57,17 +57,17 @@ def splitConfigEquiv (d N k : ℕ) (hk : k ≤ N) : Cfg d N ≃ Cfg d k × Cfg d
 private def prefixRegionEquiv (d N k : ℕ) (hk : k ≤ N) :
     RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k) ≃ Cfg d k where
   toFun x i := x ⟨⟨i.val, by omega⟩, by rw [mem_interval]; dsimp; omega⟩
-  invFun y s := y ⟨s.1.val, (mem_interval.mp s.2).2⟩
+  invFun y s := y ⟨s.val.val, (mem_interval.mp s.property).2⟩
   left_inv _ := funext fun _ ↦ rfl
   right_inv _ := funext fun _ ↦ rfl
 
 private def suffixComplEquiv (d N k : ℕ) (hk : k ≤ N) :
     ComplConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k) ≃ Cfg d (N - k) where
   toFun x j := x ⟨⟨k + j.val, by omega⟩, by rw [mem_interval]; dsimp; omega⟩
-  invFun y s := y ⟨s.1.val - k, by
-    have h := s.2; rw [mem_interval] at h; have := s.1.isLt; omega⟩
+  invFun y s := y ⟨s.val.val - k, by
+    have h := s.property; rw [mem_interval] at h; have := s.val.isLt; omega⟩
   left_inv x := funext fun s ↦ congrArg x (Subtype.ext (Fin.ext (by
-    have h := s.2; rw [mem_interval] at h; dsimp; omega)))
+    have h := s.property; rw [mem_interval] at h; dsimp; omega)))
   right_inv y := funext fun j ↦ congrArg y (Fin.ext (by dsimp; omega))
 
 /-- The cut rank of the site-paired coefficient tensor across any region `D` equals
@@ -317,7 +317,8 @@ theorem exists_unitary_kronecker_of_operatorSchmidtRank_one
   have hga : ∀ i₁ i₂ j₁ j₂,
       (A₀ᴴ * A₀) i₁ i₂ * (B₀ᴴ * B₀) j₁ j₂ = if (i₁, j₁) = (i₂, j₂) then 1 else 0 := by
     intro i₁ i₂ j₁ j₂
-    simpa only [kroneckerMap_apply, one_apply] using congrFun (congrFun hgram (i₁, j₁)) (i₂, j₂)
+    simpa only [kroneckerMap_apply, Matrix.one_apply] using
+      congrFun (congrFun hgram (i₁, j₁)) (i₂, j₂)
   have hc_ne : c ≠ 0 := fun hc0 ↦ by have h1 := hga i₀ i₀ j₀ j₀; simp [c, hc0] at h1
   have hdiag := (posSemidef_conjTranspose_mul_self B₀).diag_nonneg (i := j₀)
   have hc_re : 0 ≤ c.re := (RCLike.nonneg_iff.mp hdiag).1
@@ -333,7 +334,7 @@ theorem exists_unitary_kronecker_of_operatorSchmidtRank_one
   have hAu : A ∈ unitaryGroup m ℂ := by
     rw [mem_unitaryGroup_iff', star_eq_conjTranspose]; ext i₁ i₂
     simp only [A, conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, Matrix.smul_mul,
-      Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul, one_apply]
+      Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply]
     calc (r : ℂ) * ((r : ℂ) * (A₀ᴴ * A₀) i₁ i₂)
         = (A₀ᴴ * A₀) i₁ i₂ * ((r : ℂ) * (r : ℂ)) := by ring
       _ = (A₀ᴴ * A₀) i₁ i₂ * c := by rw [hr_sq]
@@ -344,8 +345,8 @@ theorem exists_unitary_kronecker_of_operatorSchmidtRank_one
       rw [← show Aᴴ * A = 1 from mem_unitaryGroup_iff'.mp hAu, mul_kronecker_mul,
         ← conjTranspose_kronecker, ← hU_AB]; exact mem_unitaryGroup_iff'.mp hU
     ext j₁ j₂
-    simpa only [kroneckerMap_apply, one_apply, ↓reduceIte, one_mul, Prod.mk.injEq, true_and] using
-      congrFun (congrFun hg' (i₀, j₁)) (i₀, j₂)
+    simpa only [kroneckerMap_apply, Matrix.one_apply, ↓reduceIte, one_mul, Prod.mk.injEq,
+      true_and] using congrFun (congrFun hg' (i₀, j₁)) (i₀, j₂)
   have hneA : ∃ i₁ i₂, A i₁ i₂ ≠ 0 := by
     by_contra h; push Not at h
     have hA0 : A = 0 := Matrix.ext h
@@ -417,7 +418,7 @@ theorem siteProj_conjTranspose (s : S) (b : Fin 2) : (siteProj s b)ᴴ = sitePro
 
 omit [DecidableEq S] in
 theorem siteProj_add_eq_one (s : S) : siteProj s 0 + siteProj s 1 = 1 := by
-  ext σ τ; simp only [siteProj, Matrix.add_apply, diagonal_apply, one_apply]
+  ext σ τ; simp only [siteProj, Matrix.add_apply, diagonal_apply, Matrix.one_apply]
   by_cases h : σ = τ
   · subst h; generalize σ s = b; fin_cases b <;> simp
   · simp [h]
@@ -553,7 +554,8 @@ private theorem guardGate_mem_supportedOperators {c z g : S} (hgc : g ≠ c) (hg
   have hone := one_mem (supportedOperators (Qudits S 2) {c, z, g})
   have happly : ∀ x y : Config (Qudits S 2),
       guardGate hgc hgz b x y = (1 : QubitOp S) (guardPerm hgc hgz b x) y := fun x y ↦ by
-    simp [guardGate, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, one_apply]
+    simp [guardGate, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
+      Matrix.one_apply]
   have h1 : ∀ x : Config (Qudits S 2), ∀ i ∉ ({c, z, g} : Finset S),
       guardPerm hgc hgz b x i = x i := fun x i hi ↦ by
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
@@ -644,7 +646,7 @@ theorem guardGate_conj_ctrlOn_clean {c z g : S} (hgc : g ≠ c) (hgz : g ≠ z)
     have hctrl_apply : ∀ (p : Config (Qudits S 2) → ℂ) (u v : Config (Qudits S 2)),
         ctrlElem (diagonal p) M u v = p u * M u v + (1 - p u) * (if u = v then 1 else 0) :=
       fun p u v ↦ by
-        simp only [ctrlElem, Matrix.add_apply, Matrix.sub_apply, diagonal_mul, one_apply,
+        simp only [ctrlElem, Matrix.add_apply, Matrix.sub_apply, diagonal_mul, Matrix.one_apply,
           diagonal_apply]
         by_cases huv : u = v <;> simp [huv]
     ext x y

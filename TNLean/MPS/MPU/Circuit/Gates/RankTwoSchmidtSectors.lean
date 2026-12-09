@@ -109,9 +109,9 @@ private theorem exists_unitary_diagonal_of_pairwise_commute_three
   let e := Fintype.equivFin n
   let b := (hint'.subordinateOrthonormalBasis hn hortho).reindex e.symm
   let idx := fun j ↦ hint'.subordinateOrthonormalBasisIndex hn (e j) hortho
-  have hmem : ∀ j, b j ∈ V (idx j).1 := fun j ↦ by
+  have hmem : ∀ j, b j ∈ V (idx j).val := fun j ↦ by
     simpa [b, idx] using hint'.subordinateOrthonormalBasis_subordinate hn (e j) hortho
-  have hreal : ∀ k j, ((((idx j).1 k).re : ℝ) : ℂ) = (idx j).1 k := fun k j ↦
+  have hreal : ∀ k j, ((((idx j).val k).re : ℝ) : ℂ) = (idx j).val k := fun k j ↦
     Complex.conj_eq_iff_re.mp ((hT k).conj_eigenvalue_eq_self
       (Module.End.hasEigenvalue_of_hasEigenvector
         ⟨(Submodule.mem_iInf _).mp (hmem j) k, b.orthonormal.ne_zero j⟩))
@@ -119,16 +119,16 @@ private theorem exists_unitary_diagonal_of_pairwise_commute_three
   have hUu : U ∈ unitaryGroup n ℂ :=
     (EuclideanSpace.basisFun n ℂ).toMatrix_orthonormalBasis_mem_unitary b
   have hU : ∀ i j, U i j = b j i := fun i j ↦ by simp [U, Module.Basis.toMatrix_apply]
-  refine ⟨⟨U, hUu⟩, fun k j ↦ ((idx j).1 k).re, fun k ↦ ?_⟩
-  have hTU : A k * U = U * diagonal (fun j ↦ (((idx j).1 k).re : ℂ)) := by
+  refine ⟨⟨U, hUu⟩, fun k j ↦ ((idx j).val k).re, fun k ↦ ?_⟩
+  have hTU : A k * U = U * diagonal (fun j ↦ (((idx j).val k).re : ℂ)) := by
     ext i j
     have h := congrArg (fun v : EuclideanSpace ℂ n ↦ v i)
       (Module.End.mem_eigenspace_iff.mp ((Submodule.mem_iInf _).mp (hmem j) k))
     simp only [T, toLpLin_apply, PiLp.smul_apply, smul_eq_mul, PiLp.toLp_apply, mulVec,
       dotProduct] at h
-    rw [mul_diagonal, mul_apply, hU, hreal k j]; simp only [hU]; rw [h, mul_comm]
+    rw [mul_diagonal, Matrix.mul_apply, hU, hreal k j]; simp only [hU]; rw [h, mul_comm]
   calc A k = A k * (U * Uᴴ) := by rw [unitary_mul_conjTranspose ⟨U, hUu⟩, Matrix.mul_one]
-    _ = U * diagonal (fun j ↦ (((idx j).1 k).re : ℂ)) * Uᴴ := by
+    _ = U * diagonal (fun j ↦ (((idx j).val k).re : ℂ)) * Uᴴ := by
       rw [← Matrix.mul_assoc, hTU]
 
 /-- Simultaneous unitary diagonalization of a Hermitian matrix and a commuting unitary
@@ -165,6 +165,7 @@ theorem exists_unitary_diagonal_of_isHermitian_commute_unitary
   have hQre_Qim : Commute Qre Qim :=
     (((hQQh.add_left (Commute.refl Qᴴ)).sub_right
       ((Commute.refl Q).add_left hQQh.symm)).smul_left _).smul_right _
+  clear_value Qre Qim
   obtain ⟨S, d, hd⟩ := exists_unitary_diagonal_of_pairwise_commute_three ![H, Qre, Qim]
     (fun k ↦ by fin_cases k <;> assumption)
     (fun j k ↦ by
@@ -394,7 +395,7 @@ private theorem exists_left_simultaneous_svd_of_operatorSchmidtRank_two
     fun X hX ↦ by obtain ⟨d, hd⟩ := hdiag_le hX; exact ⟨d, hd.symm⟩⟩
 
 private theorem operatorSchmidtRank_diagonal_prod
-    {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+    {m n : Type*} [Fintype m] [DecidableEq m] [Finite n] [DecidableEq n]
     (M : Matrix m n ℂ) :
     operatorSchmidtRank (diagonal (fun p : m × n ↦ M p.1 p.2)) = M.rank := by
   let D : Matrix (m × n) (m × n) ℂ := diagonal (fun p : m × n ↦ M p.1 p.2)
@@ -418,7 +419,7 @@ private theorem operatorSchmidtRank_diagonal_prod
     · rintro _ ⟨i, rfl⟩; dsimp only [Function.comp_apply]
       rw [← hblk i]; exact Submodule.subset_span ⟨(i, i), rfl⟩
   rw [operatorSchmidtRank_eq_finrank_operatorBlockSpan, hspan,
-    (Submodule.equivMapOfInjective f hf_inj _).finrank_eq.symm, Matrix.rank_eq_finrank_span_row]
+    (Submodule.equivMapOfInjective f hf_inj _).finrank_eq.symm, ← Matrix.finrank_span_range_row]
 
 /-- Every bipartite unitary of operator Schmidt rank two is locally unitarily equivalent
 to a diagonal operator whose unit-modulus coefficient matrix has rank two.
@@ -531,7 +532,7 @@ most two projective types, with unit-modulus representatives and scalings.
 Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Lemma `lem:circle`
 (`RankTwoMPUCircuits2026`, Lemma 3). -/
 theorem exists_two_projective_row_or_col_types_of_rank_le_two
-    {m n : Type*} [Finite m] [Fintype n] [Nonempty m] [Nonempty n]
+    {m n : Type*} [Finite m] [Finite n] [Nonempty m] [Nonempty n]
     (M : Matrix m n ℂ)
     (hunit : ∀ i j, star (M i j) * M i j = 1) (hrank : M.rank ≤ 2) :
     (∃ (p : m → Fin 2) (g : m → ℂ) (r : Fin 2 → n → ℂ),
@@ -541,6 +542,7 @@ theorem exists_two_projective_row_or_col_types_of_rank_le_two
       (∀ j, star (h j) * h j = 1) ∧ (∀ s i, star (c s i) * c s i = 1) ∧
       ∀ i j, M i j = c (q j) i * h j) := by
   classical
+  have := Fintype.ofFinite n
   obtain ⟨i₀⟩ := ‹Nonempty m›; obtain ⟨j₀⟩ := ‹Nonempty n›
   have hrow0_ne : M.row i₀ ≠ 0 := fun h0 ↦ by
     have hz : M i₀ j₀ = 0 := congrFun h0 j₀
@@ -579,7 +581,7 @@ theorem exists_two_projective_row_or_col_types_of_rank_le_two
             Set.mem_singleton_iff]; tauto
         rw [hrange, finrank_span_eq_card hli, Fintype.card_fin]
       exact (Submodule.eq_of_le_of_finrank_le hle
-        (by rw [← Matrix.rank_eq_finrank_span_row, hdim2]; exact hrank)).symm
+        (by rw [Matrix.finrank_span_range_row, hdim2]; exact hrank)).symm
     have hpair : ∀ i : m, ∃ a b : ℂ, ∀ j : n,
         M i j = a * M i₀ j + b * M i₁ j := fun i ↦ by
       have hmem : M.row i ∈ Submodule.span ℂ ({M.row i₀, M.row i₁} : Set (n → ℂ)) :=

@@ -209,6 +209,8 @@ theorem repairStage_primary_error_sum_le {CP : ℝ} (hCP : 0 < CP) (o : ℝ × �
     rw [hpe]
     exact hp y
 
+-- `0 < primaryErrorSumConstant CP` unfolds the hundredth real power during elaboration.
+attribute [local irreducible] primaryErrorSumConstant in
 /-- The inverse hundredth powers of the primary scanner scales of any finite
 set of rank-zero non-dummy identifiers have a uniform boundary-weighted bound.
 The constant precedes the origin, domain, cut, width, layer index and stopping
@@ -423,6 +425,86 @@ def twoFamilyConstant (C k₀ : ℕ) (Sstar Mt Mp Lq : ℝ) : ℝ :=
       (2 * Sstar + 1) ^ 2 * (Mt * (2 * (C : ℝ) + 1) ^ 2))
     (Mp * (2 * (C : ℝ) + 1) ^ 2 + Lq * (2 * (C : ℝ) + 1) ^ 2)
 
+/-- The dilation count of one piece of the two-family decomposition is at most
+its template size, and its scanner scale is at least the lower scale threshold,
+for a primary (birth rank zero) and for a later identifier. Auxiliary to
+area-law Section 11, `10-geometry.tex`, lines 776–802. -/
+private theorem natFloor_rpow_le_and_le_of_birthRank {CP CB : ℝ} {nstar k₀ r nf s : ℕ}
+    {len : ℝ} (hCP : 0 < CP) (hCB : 0 < CB)
+    (hKP₀ : primaryScaleLimitThreshold CP (1 / 8) ≤ k₀)
+    (hKn₀ : primaryScannerScaleThreshold CP nstar ≤ k₀)
+    (hprim : r = 0 → ∃ k : ℕ, k₀ ≤ k ∧ len = 2 ^ k ∧ nf = primaryScannerScale CP k)
+    (hpos : r ≠ 0 → nf = ⌈CB * len⌉₊ ∧ beltReplacementScaleThreshold CB 1 ≤ len ∧
+      (nstar : ℝ) / CB ≤ len)
+    (hlen : 0 < len) (hs : (s : ℝ) = if r ≤ 1 then len else 2 * len) :
+    ⌊(nf : ℝ) ^ (1 - (Exponents.geometryEll : ℝ))⌋₊ ≤ s ∧ nstar ≤ nf := by
+  by_cases hr : r = 0
+  · obtain ⟨k, hk, hlen', hnf⟩ := hprim hr
+    rw [hnf]
+    have hlim := (primaryScaleLimits_of_primaryScaleLimitThreshold_le CP
+      (show (0 : ℝ) < 1 / 8 by norm_num) (hKP₀.trans hk)).1
+    have hsi : (s : ℝ) = 2 ^ k := by
+      rw [hs, hlen']
+      simp only [show r ≤ 1 by omega, ite_true]
+    have : (⌊(primaryScannerScale CP k : ℝ) ^
+        (1 - (Exponents.geometryEll : ℝ))⌋₊ : ℝ) ≤ s := by
+      rw [hsi]
+      have : (0 : ℝ) ≤ 2 ^ k := by positivity
+      linarith
+    exact ⟨by exact_mod_cast this,
+      le_primaryScannerScale_of_primaryScannerScaleThreshold_le hCP (hKn₀.trans hk)⟩
+  · obtain ⟨hnf, hU2, hUn⟩ := hpos hr
+    rw [hnf]
+    have hlim := beltReplacementScaleLimit_of_beltReplacementScaleThreshold_le CB one_pos hU2
+    have hsi : len ≤ (s : ℝ) := by
+      rw [hs]
+      split_ifs
+      · exact le_rfl
+      · linarith
+    have : (⌊(⌈CB * len⌉₊ : ℝ) ^ (1 - (Exponents.geometryEll : ℝ))⌋₊ : ℝ) ≤ s := by
+      linarith
+    have hn : (nstar : ℝ) ≤ CB * len := by
+      rw [div_le_iff₀ hCB] at hUn
+      linarith
+    exact ⟨by exact_mod_cast this, by exact_mod_cast hn.trans (Nat.le_ceil _)⟩
+
+/-- Splitting a finite sum along birth rank zero: the primary part is bounded
+through the finite-set bound on rank-zero identifiers, and the remaining part
+through the bound indexed by positive birth rank. Auxiliary to area-law
+Section 11, `10-geometry.tex`, lines 796–802. -/
+private theorem sum_le_add_of_birthRank_split {ι Ret R : Type*} [Fintype ι] (e : ι ≃ Ret)
+    (rank : Ret → ℕ) (g : Ret → ℝ) (val : Ret → R) (hval : Function.Injective val)
+    (P : R → Prop) (fP : R → ℝ) (gQ : {r : Ret // 0 < rank r} → ℝ) {a b : ℝ}
+    (hprim : ∀ S : Finset R, (∀ x ∈ S, P x) → ∑ x ∈ S, fP x ≤ a)
+    (hnonprim : ∑ᶠ r : {r : Ret // 0 < rank r}, gQ r ≤ b)
+    (hP : ∀ r, rank r = 0 → P (val r)) (hg : ∀ r, rank r = 0 → g r = fP (val r))
+    (hgQ : ∀ r (h : 0 < rank r), g r = gQ ⟨r, h⟩) :
+    ∑ i, g (e i) ≤ a + b := by
+  classical
+  let : Fintype Ret := Fintype.ofEquiv ι e
+  have hsplit : ∑ i, g (e i) =
+      ∑ r : {r : Ret // rank r = 0}, g r.val + ∑ r : {r : Ret // ¬ rank r = 0}, g r.val := by
+    rw [Fintype.sum_subtype_add_sum_subtype]
+    exact e.sum_comp g
+  have hP' : ∑ r : {r : Ret // rank r = 0}, g r.val ≤ a := by
+    let f : {r : Ret // rank r = 0} → R := fun r ↦ val r.val
+    have hf : Function.Injective f := fun r r' h ↦ Subtype.ext (hval h)
+    have h := hprim (Finset.univ.image f) (by
+      intro x hx
+      obtain ⟨r, -, rfl⟩ := Finset.mem_image.mp hx
+      exact hP r.val r.property)
+    rw [Finset.sum_image (fun r _ r' _ h ↦ hf h)] at h
+    exact le_of_eq_of_le (Finset.sum_congr rfl fun r _ ↦ hg r.val r.property) h
+  have hQ' : ∑ r : {r : Ret // ¬ rank r = 0}, g r.val ≤ b := by
+    rw [finsum_eq_sum_of_fintype] at hnonprim
+    let ε : {r : Ret // ¬ rank r = 0} ≃ {r : Ret // 0 < rank r} :=
+      Equiv.subtypeEquivRight fun r ↦ Nat.pos_iff_ne_zero.symm
+    refine le_of_eq_of_le ?_ hnonprim
+    rw [← ε.sum_comp]
+    exact Finset.sum_congr rfl fun r _ ↦ hgQ r.val _
+  rw [hsplit]
+  exact add_le_add hP' hQ'
+
 /-- **Proposition 11.2 with a named constant.** Fix template coefficients
 `C_P ≥ 1` and `C_B > 0`, a separation constant `c₁ > 0`, a layer width `C ≥ 2`,
 a stopping scale `S_* ≥ 2` at least the length bound `twoFamilyLengthBound`,
@@ -498,9 +580,6 @@ theorem isTwoFamilyDecompositionConstant_twoFamilyConstant
     ((le_max_left _ _).trans (le_max_right _ _)).trans hk
   have hKn₀ : primaryScannerScaleThreshold CP nstar ≤ k₀ :=
     ((le_max_right _ _).trans (le_max_right _ _)).trans hk
-  have hKP (k : ℕ) (hk : primaryScaleLimitThreshold CP (1 / 8) ≤ k) :=
-    primaryScaleLimits_of_primaryScaleLimitThreshold_le CP
-      (show (0 : ℝ) < 1 / 8 by norm_num) hk
   set Cres : ℝ := (2 * (2 * ((C + 1) * 2 ^ k₀) + 1) ^ 2 : ℕ) +
     (2 * Sstar + 1) ^ 2 * (Mt * (2 * (C : ℝ) + 1) ^ 2) with hCres
   set Csum : ℝ := Mp * (2 * (C : ℝ) + 1) ^ 2 + Lq * (2 * (C : ℝ) + 1) ^ 2 with hCsum
@@ -539,11 +618,9 @@ theorem isTwoFamilyDecompositionConstant_twoFamilyConstant
     exists_primaryLayer_of_repairStageBirthRank_eq_zero dyadicOrigin Λ A C k₀ hC h₀ Sstar
       N₀ r.val hr r.property.1
   have hnf_primary : ∀ r, rank r = 0 → ∀ k : ℕ, len r = 2 ^ k →
-      nf r = primaryScannerScale CP k := by
-    intro r hr k hk
+      nf r = primaryScannerScale CP k := fun r hr k hk ↦ by
     simp only [nf, hr, ite_true, hk, primaryScannerScale]
-  have hnf_pos : ∀ r, rank r ≠ 0 → nf r = ⌈CB * len r⌉₊ := by
-    intro r hr
+  have hnf_pos : ∀ r, rank r ≠ 0 → nf r = ⌈CB * len r⌉₊ := fun r hr ↦ by
     simp only [nf, hr, ite_false]
   -- Templates for the closed births.
   have htemp : ∀ i : Fin P.pieceCount, ∃ s : ℕ, ∃ T : Template Ctpl (nf (e i)) s,
@@ -562,7 +639,17 @@ theorem isTwoFamilyDecompositionConstant_twoFamilyConstant
   have hlen_pos : ∀ r : Ret, 0 < len r := fun r ↦
     repairStageCharacteristicLength_pos_of_ne_dummy dyadicOrigin Λ A C k₀ hC h₀ Sstar N
       r.val r.property.1
-  refine ⟨P, fun i ↦ nf (e i), s, T, ?_, ?_, ?_, hTsep, ?_, ?_, hcut, ?_, ?_⟩
+  have hdil (i : Fin P.pieceCount) :
+      ⌊(nf (e i) : ℝ) ^ (1 - (Exponents.geometryEll : ℝ))⌋₊ ≤ s i ∧ nstar ≤ nf (e i) := by
+    refine natFloor_rpow_le_and_le_of_birthRank (by linarith) hCB hKP₀ hKn₀ (fun hr ↦ ?_)
+      (fun hr ↦ ⟨hnf_pos (e i) hr,
+        ((le_max_right _ _).trans (le_max_left _ _)).trans (hlenU (e i) hr),
+        ((le_max_left _ _).trans (le_max_right _ _)).trans (hlenU (e i) hr)⟩)
+      (hlen_pos (e i)) (hs i)
+    obtain ⟨k, hk, hlen, -⟩ := hprimary (e i) hr
+    exact ⟨k, hk, hlen, hnf_primary (e i) hr k hlen⟩
+  refine ⟨P, fun i ↦ nf (e i), s, T, ?_, ?_, ?_, hTsep, fun i ↦ (hdil i).1, fun i ↦ (hdil i).2,
+    hcut, ?_, ?_⟩
   · -- The exceptional sites.
     rw [hres]
     have hexc := card_repairStageExceptionalSites_le_of_isEmpty (hC := hC) (h₀ := h₀)
@@ -583,51 +670,6 @@ theorem isTwoFamilyDecompositionConstant_twoFamilyConstant
       repairStage_current_subset_birth dyadicOrigin Λ A C k₀ hC h₀ Sstar N _
         (Finset.mem_filter.mp hx).2
     exact Finset.mem_filter.mpr ⟨hxA, (hpts i x.val).mpr hxb⟩
-  · -- The dilation count is at most the piece size.
-    intro i
-    beta_reduce
-    by_cases hr : rank (e i) = 0
-    · obtain ⟨k, hk, hlen, -⟩ := hprimary (e i) hr
-      rw [hnf_primary (e i) hr k hlen]
-      have hlim := (hKP k (hKP₀.trans hk)).1
-      have hsi : (s i : ℝ) = 2 ^ k := by
-        rw [hs i, hlen]
-        simp only [show rank (e i) ≤ 1 by omega, ite_true]
-      have : (⌊(primaryScannerScale CP k : ℝ) ^
-          (1 - (Exponents.geometryEll : ℝ))⌋₊ : ℝ) ≤ s i := by
-        rw [hsi]
-        have : (0 : ℝ) ≤ 2 ^ k := by positivity
-        linarith
-      exact_mod_cast this
-    · rw [hnf_pos (e i) hr]
-      have hU2 : U₂ ≤ len (e i) :=
-        ((le_max_right _ _).trans (le_max_left _ _)).trans (hlenU (e i) hr)
-      have hlim := beltReplacementScaleLimit_of_beltReplacementScaleThreshold_le CB one_pos
-        hU2
-      have hsi : len (e i) ≤ (s i : ℝ) := by
-        rw [hs i]
-        split_ifs
-        · exact le_rfl
-        · linarith [hlen_pos (e i)]
-      have : (⌊(⌈CB * len (e i)⌉₊ : ℝ) ^
-          (1 - (Exponents.geometryEll : ℝ))⌋₊ : ℝ) ≤ s i := by
-        linarith
-      exact_mod_cast this
-  · -- The lower scale threshold.
-    intro i
-    beta_reduce
-    by_cases hr : rank (e i) = 0
-    · obtain ⟨k, hk, hlen, -⟩ := hprimary (e i) hr
-      rw [hnf_primary (e i) hr k hlen]
-      exact le_primaryScannerScale_of_primaryScannerScaleThreshold_le (by linarith)
-        (hKn₀.trans hk)
-    · rw [hnf_pos (e i) hr]
-      have hUn : (nstar : ℝ) / CB ≤ len (e i) :=
-        ((le_max_left _ _).trans (le_max_right _ _)).trans (hlenU (e i) hr)
-      have : (nstar : ℝ) ≤ CB * len (e i) := by
-        rw [div_le_iff₀ hCB] at hUn
-        linarith
-      exact_mod_cast this.trans (Nat.le_ceil _)
   · -- Clearance from earlier pieces of the same family.
     intro i t ht z hz
     beta_reduce
@@ -650,7 +692,8 @@ theorem isTwoFamilyDecompositionConstant_twoFamilyConstant
         repairStage_current_subset_birth dyadicOrigin Λ A C k₀ hC h₀ Sstar N _ hzc
       have hd := hsepP (e j).val hne (e j).property.1 hrj hcol _ htb _ hzb
       rw [hnf_primary (e i) hr k hlen]
-      obtain ⟨-, hβt, hβr⟩ := hKP k (hKP₀.trans hk)
+      obtain ⟨-, hβt, hβr⟩ := primaryScaleLimits_of_primaryScaleLimitThreshold_le CP
+        (show (0 : ℝ) < 1 / 8 by norm_num) (hKP₀.trans hk)
       have ht0 : (0 : ℝ) < 2 ^ fineScaleIndex k := by positivity
       have hr0 : (0 : ℝ) < 2 ^ k := by positivity
       have hmin : 2 * (primaryScannerScale CP k : ℝ) ^ (Exponents.beta : ℝ) <
@@ -670,49 +713,16 @@ theorem isTwoFamilyDecompositionConstant_twoFamilyConstant
         ((le_max_left _ _).trans (le_max_left _ _)).trans (hlenU (e i) hr)
       exact (fine_clearance_of_fineClearanceThreshold_le hc₁ hCB.le hU1).trans_le hd
   · -- The error sum.
-    have : Finite (Ret) :=
-      𝔇N.finite_retainedRegionIndex Λ A (hmh.current_pairwise_disjoint N)
-    let := Fintype.ofFinite (Ret)
-    let g : Ret → ℝ := fun r ↦ ((nf r : ℝ) ^ 100)⁻¹
-    have hsplit : ∑ i, ((nf (e i) : ℝ) ^ 100)⁻¹ =
-        ∑ r : {r : Ret // rank r = 0}, g r.val +
-          ∑ r : {r : Ret // ¬ rank r = 0}, g r.val := by
-      rw [Fintype.sum_subtype_add_sum_subtype]
-      exact e.sum_comp g
-    -- Primaries.
-    have hP : ∑ r : {r : Ret // rank r = 0}, g r.val ≤
-        Mp * (2 * (C : ℝ) + 1) ^ 2 * (edgeBoundary (planeDomainGraph Λ) A).card := by
-      let f : {r : Ret // rank r = 0} → 𝔇N.regionIndex :=
-        fun r ↦ r.val.val
-      have hf : Function.Injective f := fun r r' h ↦ Subtype.ext (Subtype.ext h)
-      have h := hprim Λ A N₀ (Finset.univ.image f)
-        (by
-          intro x hx
-          obtain ⟨r, -, rfl⟩ := Finset.mem_image.mp hx
-          exact ⟨r.property, r.val.property.1⟩)
-      rw [Finset.sum_image (fun r _ r' _ h ↦ hf h)] at h
-      refine le_of_eq_of_le (Finset.sum_congr rfl fun r _ ↦ ?_) h
-      simp only [g, nf, r.property, ite_true]
+    have h := hnonprim Λ A N
+    simp only at h
+    refine (sum_le_add_of_birthRank_split e rank (fun r ↦ ((nf r : ℝ) ^ 100)⁻¹)
+      (fun r ↦ r.val) Subtype.val_injective _ _ _ (hprim Λ A N₀) h
+      (fun r hr ↦ ⟨hr, r.property.1⟩) (fun r hr ↦ ?_) (fun r hr ↦ ?_)).trans ?_
+    · simp only [nf, hr, ite_true]
       rfl
-    -- The remaining identifiers.
-    have hQ : ∑ r : {r : Ret // ¬ rank r = 0}, g r.val ≤
-        Lq * (2 * (C : ℝ) + 1) ^ 2 * (edgeBoundary (planeDomainGraph Λ) A).card := by
-      have h := hnonprim Λ A N
-      simp only at h
-      rw [finsum_eq_sum_of_fintype] at h
-      let ε : {r : Ret // ¬ rank r = 0} ≃
-          {r : Ret // 0 < rank r} :=
-        Equiv.subtypeEquivRight fun r ↦ Nat.pos_iff_ne_zero.symm
-      refine le_of_eq_of_le ?_ h
-      rw [← ε.sum_comp]
-      refine Finset.sum_congr rfl fun r _ ↦ ?_
-      simp only [g, nf, r.property, ite_false]
+    · simp only [nf, hr.ne', ite_false]
       rfl
-    rw [hsplit]
-    calc _ ≤ Mp * (2 * (C : ℝ) + 1) ^ 2 * (edgeBoundary (planeDomainGraph Λ) A).card +
-          Lq * (2 * (C : ℝ) + 1) ^ 2 * (edgeBoundary (planeDomainGraph Λ) A).card :=
-            add_le_add hP hQ
-      _ = Csum * (edgeBoundary (planeDomainGraph Λ) A).card := by rw [hCsum]; ring
+    calc _ = Csum * (edgeBoundary (planeDomainGraph Λ) A).card := by rw [hCsum]; ring
       _ ≤ max Cres Csum * (edgeBoundary (planeDomainGraph Λ) A).card :=
         mul_le_mul_of_nonneg_right (le_max_right _ _) hb0
 

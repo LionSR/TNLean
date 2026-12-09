@@ -86,7 +86,7 @@ Section 5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem balancedIntervalTree_height (start n : ℕ) :
     (balancedIntervalTree start n).height = Nat.clog 2 n := by
   induction n using Nat.strong_induction_on generalizing start with
-  | h n ih =>
+  | ind n ih =>
     by_cases hn : n ≤ 1
     · rw [balancedIntervalTree, ite_eq_left hn, BinaryTree.height,
         Nat.clog_of_right_le_one hn]
@@ -158,7 +158,7 @@ Source: Section 5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem balancedIntervalTree_isIntervalPartition (start n : ℕ) (hn : 0 < n) :
     IsIntervalPartition start n (balancedIntervalTree start n) := by
   induction n using Nat.strong_induction_on generalizing start with
-  | h n ih =>
+  | ind n ih =>
     by_cases hsmall : n ≤ 1
     · have hn1 : n = 1 := by omega
       subst n

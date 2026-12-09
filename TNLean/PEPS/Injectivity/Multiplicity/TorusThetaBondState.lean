@@ -55,11 +55,7 @@ theorem torusBondNetwork_dressedAveragingSite (U : G →* Matrix V V ℂ) (W : M
     1 1 (fun _ => W) (fun _ => W)
   simp only [Pi.one_apply, Matrix.mul_one, ← pow_two] at hnetwork
   rw [← hnetwork, torusBondNetwork_averagingSite]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro q _
-  apply Finset.prod_congr rfl
-  intro v _
+  refine congrArg (_ * ·) (Finset.sum_congr rfl fun q _ => Finset.prod_congr rfl fun v _ => ?_)
   rw [U.mul_commuting_pow_mul W hc, U.mul_commuting_pow_mul W hc]
 
 /-- The matrix of the fourth-root weight operator in the native virtual basis.

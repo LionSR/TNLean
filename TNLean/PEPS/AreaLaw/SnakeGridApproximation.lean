@@ -169,7 +169,7 @@ theorem exists_snakeGridMPS_of_uniformAreaLaw (harea : PEPS.AreaLaw.UniformAreaL
   have hQ (k : ℕ) : IsStarProjection (Q k) :=
     (ManyBody.regionState_isHermitian (A k) Ω).isStarProjection_spectralProjectionGE _
   have hP (k : ℕ) : IsStarProjection (P k) :=
-    (hQ k).map (Matrix.reindexStarAlgEquiv (f k))
+    (hQ k).map (Matrix.reindexStarAlgEquiv ℂ ℂ (f k))
   have hρ (k : ℕ) : ManyBody.regionState ψ (interval (L * L) 0 k) =
       (ρ k).submatrix (f k).symm (f k).symm := by
     rw [show ρ k = ManyBody.regionState Ω (A k) from rfl]

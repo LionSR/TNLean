@@ -463,6 +463,7 @@ private theorem c3CenteredVirtualResidualES_eq_wholeIncrementCenteredResidualES
   classical
   rw [c3CenteredVirtualResidualES, wholeIncrementCenteredResidualES,
     reassocTailBoundaryMapES_one]
+  dsimp only
   congr 1
   apply ContinuousLinearMap.ext
   intro y

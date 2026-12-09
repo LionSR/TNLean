@@ -109,7 +109,7 @@ theorem range_regionReducedDensity_eq_regionGroundSpace_of_regular_connected_cut
     exact isGInjective_regularOpenRegionMatrix_of_connected a ha _ hS _
   have hcut : regularBoundaryCutMatrix n T S = regularPhysicalCutMatrix a R := by
     rw [regularBoundaryCutMatrix]
-    simp only [T, S, ← Matrix.toLin'_apply', LinearMap.toMatrix'_toLin']
+    simp only [T, S, Matrix.toMatrix'_mulVecLin]
     exact (regularPhysicalCutMatrix_eq_mul_transpose a R e).symm
   rw [range_regionReducedDensity_eq_cutRange]
   change (Matrix.mulVecLin (regularPhysicalCutMatrix a R)).range = _
@@ -127,8 +127,7 @@ theorem rank_regionReducedDensity_of_regular_connected_cut
     (hS : (Γ.induce ((Finset.univ \ R : Finset V) : Set V)).Connected)
     (n : ℕ) (e : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} ≃ Fin (n + 1)) :
     (regionReducedDensity (groupBondTensor a) R).rank = Fintype.card G ^ n := by
-  change Module.finrank ℂ (Matrix.mulVecLin
-    (regionReducedDensity (groupBondTensor a) R)).range = _
+  rw [← Matrix.finrank_range_mulVecLin]
   rw [range_regionReducedDensity_eq_regionGroundSpace_of_regular_connected_cut a ha R hR hS n e]
   exact finrank_regionGroundSpace_of_regular_connected a ha R hR n e
 
@@ -149,9 +148,9 @@ theorem range_regionReducedDensity_eq_regionGroundSpace_of_regular_connected
   obtain ⟨s⟩ := hS.nonempty
   have htop : R ≠ Finset.univ := by
     intro h
-    simpa [h] using s.2
+    simpa [h] using s.property
   let β := {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f}
-  let : Nonempty β := nonempty_regionBoundaryEdge_of_connected hΓ ⟨r.1, r.2⟩ htop
+  let : Nonempty β := nonempty_regionBoundaryEdge_of_connected hΓ ⟨r.val, r.property⟩ htop
   have hcard : 1 ≤ Fintype.card β := Fintype.card_pos
   let e : β ≃ Fin (Fintype.card β - 1 + 1) :=
     Fintype.equivFinOfCardEq (Nat.sub_add_cancel hcard).symm

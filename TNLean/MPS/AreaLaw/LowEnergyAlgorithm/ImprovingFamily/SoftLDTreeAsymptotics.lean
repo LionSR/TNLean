@@ -599,6 +599,17 @@ section WordPowerViability
 
 open scoped BigOperators Kronecker TensorProduct Matrix.Norms.L2Operator
 
+/-- The low spectral span of a symmetric operator does not depend on how the operator is
+written. -/
+private theorem spectralSpanLE_eq_span_of_eq {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {T₁ T₂ : E →ₗ[ℂ] E} (hT : T₁ = T₂)
+    (h₁ : T₁.IsSymmetric) (h₂ : T₂.IsSymmetric) {r : ℕ} (hr : Module.finrank ℂ E = r)
+    (c : ℝ) :
+    Submodule.spectralSpanLE (h₁.eigenvectorBasis hr) (h₁.eigenvalues hr) c =
+      Submodule.span ℂ (h₂.eigenvectorBasis hr '' {j | h₂.eigenvalues hr j ≤ c}) := by
+  subst hT
+  rfl
+
 /-- Multi-round (`∀ pow : ℕ`) ordered-word viability improvement between nested spectral windows
 `Tlo ≤ Thi` from a common degree-`k` Kronecker polynomial decomposition of a Hermitian matrix `B`.
 Combines `Submodule.exists_isSpectralProjector_chebyshev`,
@@ -661,10 +672,17 @@ theorem soft_low_density_chebyshev_word_power_viability
         (Polynomial.aeval_algHom_apply
           (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ)).toAlgEquiv.toAlgHom B
           (p.map (algebraMap ℝ ℂ))))).trans hM
+  have hHmK : (Tm.toLinearEquiv : _ →ₗ[ℂ] _) ∘ₗ B.toEuclideanLin ∘ₗ
+      (Tm.symm.toLinearEquiv : _ →ₗ[ℂ] _) =
+      (Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →ₗ[ℂ]
+        (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e)) :=
+    LinearMap.ext fun _ ↦ rfl
   have hhigher : higher = Submodule.span ℂ
-      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ c1}) := hmap c1
+      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ c1}) :=
+    (hmap c1).trans (spectralSpanLE_eq_span_of_eq hHmK hK hHm rfl c1)
   have hlower : lower = Submodule.span ℂ
-      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ c0}) := hmap c0
+      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ c0}) :=
+    (hmap c0).trans (spectralSpanLE_eq_span_of_eq hHmK hK hHm rfl c0)
   intro pow S delta hS hdelta grow
   have hpower : (Polynomial.aeval Hm (p.map (algebraMap ℝ ℂ))) ^ pow =
       ∑ w : Fin pow → Fin n, TensorProduct.mapL (List.ofFn (fun j ↦ A (w j))).prod

@@ -636,10 +636,9 @@ theorem exists_five_region_soft_clusters {L q k1 k2 k3 k4 : ℕ}
   have hOriginalTarget : Submodule.IsCloseTo (2 * (deltaHi + tau / 200)) original target := by
     convert hrawSoft.trans_weighted (θ := 1) hSoftTarget (by positivity) (by norm_num) using 1
     ring
-  exact ⟨hTarget, hdimTarget.trans
-    ((congrArg (fun P : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)) ↦
-      Module.finrank ℂ P) (hcanonical (E + g / 20))).trans hdim),
-    hTargetOriginal, hOriginalTarget⟩
+  refine ⟨hTarget, ?_, hTargetOriginal, hOriginalTarget⟩
+  rw [hdimTarget, hcanonical (E + g / 20)]
+  exact hdim
 
 end TNLean.MPS.AreaLaw.ALVV
 

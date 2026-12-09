@@ -311,7 +311,7 @@ theorem exists_five_region_low_energy_targets_of_residual_budget_at_error
       L q a b ell (ell : ℝ) etaLD w delta (Nat.cast_nonneg ell) hw hdelta
       hcut hxi1 hsmall hq hell hab hbL Φ h0 h1
   exact ⟨e, E0, x, z, hO, hC, hxunit, hx, hlo, hcenter, hzunit, hz,
-    hE0low, hE0, hE04, by linarith only [hnorm], htargets⟩
+    hE0low, hE0, hE04, by linarith only [hnorm], by convert htargets using 0⟩
 
 /-- Actual buffered targets for a five-region Hamiltonian under a common
 explicit scalar residual budget. All spectral and ground data are derived

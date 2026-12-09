@@ -116,7 +116,7 @@ theorem range_regionReducedDensity_eq_cutRange (A : Tensor Γ d) (R : Finset V) 
   apply Submodule.eq_of_le_of_finrank_eq
   · rw [Matrix.mulVecLin_mul]
     exact LinearMap.range_comp_le_range _ _
-  · change (M * M.conjTranspose).rank = M.rank
+  · rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin]
     exact Matrix.rank_self_mul_conjTranspose M
 
 /-- The support of the physical reduced density lies in the regional PEPS

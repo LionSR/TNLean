@@ -218,24 +218,24 @@ def gateTagEquiv (hR : R.Conditions) (p : Party) :
 
 /-- The configurations of a system read on the parties of `Finset.univ`. -/
 def univConfigEquiv (X : Party → Type) :
-    Config X ≃ Config (fun s : ↥(Finset.univ : Finset Party) ↦ X s.1) where
-  toFun x s := x s.1
+    Config X ≃ Config (fun s : ↥(Finset.univ : Finset Party) ↦ X s.val) where
+  toFun x s := x s.val
   invFun z p := z ⟨p, Finset.mem_univ p⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
 /-- The registers of the old frame, on the parties of `Finset.univ`, in canonical
 coordinates. -/
-def oldConfigEquiv : Config (fun s : ↥(Finset.univ : Finset Party) ↦ R.oldFrame.system s.1) ≃
+def oldConfigEquiv : Config (fun s : ↥(Finset.univ : Finset Party) ↦ R.oldFrame.system s.val) ≃
     R.oldFrame.Layout :=
   (univConfigEquiv R.oldFrame.system).symm.trans R.oldFrame.configEquiv
 
 /-- The output of the gate, on the parties of `Finset.univ`, in the canonical coordinates of
 the new frame. -/
 def gateConfigEquiv (hR : R.Conditions) :
-    Config (fun s : ↥(Finset.univ : Finset Party) ↦ R.gateSystem q s.1) ≃ R.newFrame.Layout :=
+    Config (fun s : ↥(Finset.univ : Finset Party) ↦ R.gateSystem q s.val) ≃ R.newFrame.Layout :=
   (Equiv.piCongrRight fun s : ↥(Finset.univ : Finset Party) ↦
-      ((R.gateTagEquiv hR s.1).prodCongr (Equiv.refl _)).symm).trans
+      ((R.gateTagEquiv hR s.val).prodCongr (Equiv.refl _)).symm).trans
     ((univConfigEquiv R.newFrame.system).symm.trans R.newFrame.configEquiv)
 
 /-- The tag map of a branch `(a, s, b)` at one party: `⟨b|` on its old affected tags and `|a⟩`
@@ -260,8 +260,9 @@ theorem tagStep_apply (a : TagSpace R.newAffected) (b : TagSpace R.oldAffected) 
           (tagSystemAppendEquiv _ _ p x).2 = (tagConfigEquiv R.oldAffected).symm b p
       then 1 else 0 := by
   simp only [tagStep, reindex_apply, submatrix_apply, Equiv.symm_symm, kroneckerMap_apply,
-    one_apply, mul_apply, prepMatrix_apply, conjTranspose_apply, Equiv.prodPUnit_symm_apply,
-    PiLp.single_apply, Finset.univ_unique, Finset.sum_singleton, ite_true]
+    Matrix.one_apply, Matrix.mul_apply, prepMatrix_apply, conjTranspose_apply,
+    Equiv.prodPUnit_symm_apply, PiLp.single_apply, Finset.univ_unique, Finset.sum_singleton,
+    ite_true]
   split_ifs <;> simp_all
 
 omit [Fintype Party] in
@@ -276,22 +277,24 @@ theorem norm_tagStep_le (a : TagSpace R.newAffected) (b : TagSpace R.oldAffected
 the new frame. -/
 def tagChange (hR : R.Conditions) (a : TagSpace R.newAffected) (b : TagSpace R.oldAffected)
     (s : ↥(Finset.univ : Finset Party)) :
-    Matrix (R.gateSystem q s.1) (layoutSystem q (R.untouched ++ R.oldAffected) R.ownerNew s.1) ℂ :=
-  reindex ((R.gateTagEquiv hR s.1).prodCongr (Equiv.refl _)) (Equiv.refl _)
-    (R.tagStep a b s.1 ⊗ₖ (1 : Matrix (Sheet.system q ⟨R.ownerNew⟩ s.1)
-      (Sheet.system q ⟨R.ownerNew⟩ s.1) ℂ))
+    Matrix (R.gateSystem q s.val)
+      (layoutSystem q (R.untouched ++ R.oldAffected) R.ownerNew s.val) ℂ :=
+  reindex ((R.gateTagEquiv hR s.val).prodCongr (Equiv.refl _)) (Equiv.refl _)
+    (R.tagStep a b s.val ⊗ₖ (1 : Matrix (Sheet.system q ⟨R.ownerNew⟩ s.val)
+      (Sheet.system q ⟨R.ownerNew⟩ s.val) ℂ))
 
 theorem tagChange_apply (hR : R.Conditions) (a : TagSpace R.newAffected)
     (b : TagSpace R.oldAffected) (s : ↥(Finset.univ : Finset Party)) (y x) :
     R.tagChange hR a b s y x =
-      R.tagStep a b s.1 ((R.gateTagEquiv hR s.1).symm y.1) x.1 * if y.2 = x.2 then 1 else 0 := by
-  simp [tagChange, reindex_apply, kroneckerMap_apply, one_apply]
+      R.tagStep a b s.val ((R.gateTagEquiv hR s.val).symm y.1) x.1 *
+        if y.2 = x.2 then 1 else 0 := by
+  simp [tagChange, reindex_apply, kroneckerMap_apply, Matrix.one_apply]
 
 theorem norm_tagChange_le (hR : R.Conditions) (a : TagSpace R.newAffected)
     (b : TagSpace R.oldAffected) (s : ↥(Finset.univ : Finset Party)) :
     ‖R.tagChange hR a b s‖ ≤ 1 :=
   (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_kronecker_one_le _).trans
-    (R.norm_tagStep_le a b s.1))
+    (R.norm_tagStep_le a b s.val))
 
 omit [Fintype ι] [DecidableEq ι] [Fintype Party] [DecidableEq Party] in
 private theorem cast_prod_left {A B C : Type} (h : A = B) (y : A × C) :
@@ -302,11 +305,11 @@ private theorem cast_prod_left {A B C : Type} (h : A = B) (y : A × C) :
 /-- **The tag maps act at the specified parties only.** At a party outside the specified list
 the tag map of a branch is the identification of equal bases. -/
 theorem tagChange_of_notMem (hR : R.Conditions) (a : TagSpace R.newAffected)
-    (b : TagSpace R.oldAffected) {s : ↥(Finset.univ : Finset Party)} (hs : s.1 ∉ R.parties) :
-    ∃ h : R.gateSystem q s.1 = layoutSystem q (R.untouched ++ R.oldAffected) R.ownerNew s.1,
+    (b : TagSpace R.oldAffected) {s : ↥(Finset.univ : Finset Party)} (hs : s.val ∉ R.parties) :
+    ∃ h : R.gateSystem q s.val = layoutSystem q (R.untouched ++ R.oldAffected) R.ownerNew s.val,
       ∀ y x, R.tagChange hR a b s y x = if cast h y = x then 1 else 0 := by
   refine ⟨congrArg (· × _) (R.gateTag_of_notMem hs), fun y x ↦ ?_⟩
-  have hsym : (R.gateTagEquiv hR s.1).symm y.1 =
+  have hsym : (R.gateTagEquiv hR s.val).symm y.1 =
       (R.tagSwap hR hs).symm (cast (R.gateTag_of_notMem hs) y.1) := by
     simp only [gateTagEquiv, hs, dite_false, Equiv.symm_trans_apply]
     rfl
@@ -314,29 +317,29 @@ theorem tagChange_of_notMem (hR : R.Conditions) (a : TagSpace R.newAffected)
       (cast (R.gateTag_of_notMem hs) y.1, y.2) :=
     cast_prod_left _ y
   set w := cast (R.gateTag_of_notMem hs) y.1
-  have hu₁ : ∀ z z' : tagSystem R.oldAffected s.1, z = z' := fun z z' ↦
+  have hu₁ : ∀ z z' : tagSystem R.oldAffected s.val, z = z' := fun z z' ↦
     (tagSystemEquivUnit _ (R.tagOwner_ne_of_mem_oldAffected hR hs)).injective rfl
-  have hu₂ : ∀ z z' : tagSystem R.newAffected s.1, z = z' := fun z z' ↦
+  have hu₂ : ∀ z z' : tagSystem R.newAffected s.val, z = z' := fun z z' ↦
     (tagSystemEquivUnit _ (R.tagOwner_ne_of_mem_newAffected hR hs)).injective rfl
   rw [tagChange_apply, hsym, tagStep_apply, hcast]
-  have hfst : (tagSystemAppendEquiv _ _ s.1 ((R.tagSwap hR hs).symm w)).1 =
-      (tagSystemAppendEquiv _ _ s.1 w).1 := by
+  have hfst : (tagSystemAppendEquiv _ _ s.val ((R.tagSwap hR hs).symm w)).1 =
+      (tagSystemAppendEquiv _ _ s.val w).1 := by
     rw [← R.tagSwap_fst hR hs, Equiv.apply_symm_apply]
   rw [hfst]
-  have hw : (tagSystemAppendEquiv _ _ s.1 w).1 = (tagSystemAppendEquiv _ _ s.1 x.1).1 ↔
+  have hw : (tagSystemAppendEquiv _ _ s.val w).1 = (tagSystemAppendEquiv _ _ s.val x.1).1 ↔
       w = x.1 := by
-    refine ⟨fun h ↦ (tagSystemAppendEquiv _ _ s.1).injective (Prod.ext h (hu₁ _ _)),
+    refine ⟨fun h ↦ (tagSystemAppendEquiv _ _ s.val).injective (Prod.ext h (hu₁ _ _)),
       fun h ↦ h ▸ rfl⟩
   by_cases h₁ : w = x.1 <;> by_cases h₂ : y.2 = x.2 <;>
-    simp [hw, h₁, h₂, hu₂ _ ((tagConfigEquiv R.newAffected).symm a s.1),
-      hu₁ _ ((tagConfigEquiv R.oldAffected).symm b s.1), Prod.ext_iff]
+    simp [hw, h₁, h₂, hu₂ _ ((tagConfigEquiv R.newAffected).symm a s.val),
+      hu₁ _ ((tagConfigEquiv R.oldAffected).symm b s.val), Prod.ext_iff]
 
 /-- The tag maps of a branch at all parties, in canonical coordinates: the tag block `|a⟩⟨b|`
 beside the identity on the untouched tags. -/
 theorem prod_tagStep (a : TagSpace R.newAffected) (b : TagSpace R.oldAffected)
     (y : Config (tagSystem (R.untouched ++ R.newAffected)))
     (x : Config (tagSystem (R.untouched ++ R.oldAffected))) :
-    (∏ s : ↥(Finset.univ : Finset Party), R.tagStep a b s.1 (y s.1) (x s.1)) =
+    (∏ s : ↥(Finset.univ : Finset Party), R.tagStep a b s.val (y s.val) (x s.val)) =
       if (tagAppendEquiv R.untouched R.newAffected (tagConfigEquiv _ y)).2 = a ∧
           (tagAppendEquiv R.untouched R.oldAffected (tagConfigEquiv _ x)).2 = b ∧
           (tagAppendEquiv R.untouched R.newAffected (tagConfigEquiv _ y)).1 =
@@ -348,15 +351,15 @@ theorem prod_tagStep (a : TagSpace R.newAffected) (b : TagSpace R.oldAffected)
   simp only [← Equiv.eq_symm_apply, (tagConfigEquiv R.untouched).apply_eq_iff_eq,
     funext_iff]
   exact ⟨fun h ↦ ⟨fun p ↦ (h ⟨p, Finset.mem_univ p⟩).2.1, fun p ↦ (h ⟨p, Finset.mem_univ p⟩).2.2,
-    fun p ↦ (h ⟨p, Finset.mem_univ p⟩).1⟩, fun h s ↦ ⟨h.2.2 s.1, h.1 s.1, h.2.1 s.1⟩⟩
+    fun p ↦ (h ⟨p, Finset.mem_univ p⟩).1⟩, fun h s ↦ ⟨h.2.2 s.val, h.1 s.val, h.2.1 s.val⟩⟩
 
 /-- The product term of a branch on the registers of the frames: a monomial `M` on the sheets,
 beside the tags of the old frame, followed by the tag maps of the branch. -/
 def termMonomial (hR : R.Conditions) (β : R.Branch)
     (M : Monomial (Finset.univ : Finset Party) (univSheet q R.ownerOld) (univSheet q R.ownerNew)) :
-    Monomial (Finset.univ : Finset Party) (fun s ↦ R.oldFrame.system s.1)
-      (fun s ↦ R.gateSystem q s.1) :=
-  PartyCircuit.comp (M.frame fun s ↦ tagSystem (R.untouched ++ R.oldAffected) s.1)
+    Monomial (Finset.univ : Finset Party) (fun s ↦ R.oldFrame.system s.val)
+      (fun s ↦ R.gateSystem q s.val) :=
+  PartyCircuit.comp (M.frame fun s ↦ tagSystem (R.untouched ++ R.oldAffected) s.val)
     (PartyCircuit.localOps (R.tagChange hR β.1 β.2.2))
 
 /-- **The operator of the product term of a branch.** If the monomial on the sheets has the
@@ -371,10 +374,10 @@ theorem op_termMonomial (hR : R.Conditions) (β : R.Branch)
       reindex (R.gateConfigEquiv hR).symm R.oldConfigEquiv.symm (R.liftBranch β Y) := by
   rw [termMonomial, PartyCircuit.op_comp (P := ↥(Finset.univ : Finset Party)) (G := ChainGate),
     PartyCircuit.op_localOps,
-    PartyCircuit.op_frame (fun s ↦ tagSystem (R.untouched ++ R.oldAffected) s.1) chainEv
+    PartyCircuit.op_frame (fun s ↦ tagSystem (R.untouched ++ R.oldAffected) s.val) chainEv
       chainEv_isCompatible_frame M, hM]
   ext y x
-  rw [mul_apply, Finset.sum_eq_single (fun s ↦ ((x s).1, (y s).2)) (fun m _ hm ↦ ?_)
+  rw [Matrix.mul_apply, Finset.sum_eq_single (fun s ↦ ((x s).1, (y s).2)) (fun m _ hm ↦ ?_)
     (fun h ↦ absurd (Finset.mem_univ _) h)]
   · simp only [piKronecker_apply, R.tagChange_apply, reindex_apply, submatrix_apply,
       Equiv.symm_symm, kroneckerMap_apply, Equiv.arrowProdEquivProdArrow_apply, one_apply_eq,
@@ -383,7 +386,7 @@ theorem op_termMonomial (hR : R.Conditions) (β : R.Branch)
       (fun p ↦ (x ⟨p, Finset.mem_univ p⟩).1), liftBranch_apply, boole_mul]
     rfl
   · simp only [piKronecker_apply, R.tagChange_apply, reindex_apply, submatrix_apply,
-      Equiv.symm_symm, kroneckerMap_apply, Equiv.arrowProdEquivProdArrow_apply, one_apply]
+      Equiv.symm_symm, kroneckerMap_apply, Equiv.arrowProdEquivProdArrow_apply, Matrix.one_apply]
     by_cases h₁ : (fun s ↦ (m s).1) = fun s ↦ (x s).1
     · have h₂ : ∃ s, (y s).2 ≠ (m s).2 := by
         by_contra h
@@ -450,7 +453,8 @@ theorem owners_mem_parties_of_not_untouched (hR : R.Conditions) (β : R.Branch) 
     R.ownerOld x ∈ R.parties ∧ R.ownerNew x ∈ R.parties := by
   simp only [Untouched, not_forall, not_not] at hx
   obtain ⟨k, hk⟩ := hx
-  exact R.owners_mem_parties_of_mem_branchSteps hR β (List.getElem_mem (l := R.branchSteps β) k.2)
+  exact R.owners_mem_parties_of_mem_branchSteps hR β
+    (List.getElem_mem (l := R.branchSteps β) k.isLt)
     hk
 
 /-- **A site touched by no step of a branch keeps its owner**, by condition (ii). -/
@@ -503,8 +507,8 @@ theorem exists_termChain (hR : R.Conditions) (β : R.Branch)
       EuclideanSpace ℂ (Group (R.branchChain β) v))
     (he : ∀ v, Orthonormal ℂ (e v))
     (i : (v : Fin (R.branchSteps β).length ⊕ Fin (R.branchSteps β).length) → Fin (r v)) :
-    ∃ (σ : ℂ) (M : Monomial (Finset.univ : Finset Party) (fun s ↦ R.oldFrame.system s.1)
-        (fun s ↦ R.gateSystem q s.1)),
+    ∃ (σ : ℂ) (M : Monomial (Finset.univ : Finset Party) (fun s ↦ R.oldFrame.system s.val)
+        (fun s ↦ R.gateSystem q s.val)),
       ‖σ‖ ≤ 1 ∧ M.IsAllowed chainEv ChainGate.IsAllowed ∧ M.UsesOnly R.parties ∧
       M.sourceCount ≤ 2 * R.patches.length ∧ M.effectCount ≤ 2 * R.patches.length ∧
       σ • M.op chainEv = reindex (R.gateConfigEquiv hR).symm R.oldConfigEquiv.symm
@@ -564,7 +568,7 @@ theorem exists_termChain (hR : R.Conditions) (β : R.Branch)
       [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)]
       [∀ s, DecidableEq (Y s)] (g : ChainGate D X Y), ChainGate.IsAllowed g →
         ChainGate.IsAllowed (GateFrame.frame
-          (fun s : ↥(Finset.univ : Finset Party) ↦ tagSystem (R.untouched ++ R.oldAffected) s.1)
+          (fun s : ↥(Finset.univ : Finset Party) ↦ tagSystem (R.untouched ++ R.oldAffected) s.val)
           g) := by
     intro _ _ _ _ _ _ _ g h
     cases g <;> exact h

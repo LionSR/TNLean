@@ -99,8 +99,8 @@ theorem one_sub_fnwMixingQuantity_mul_norm_sq_le_fnwBoundaryMapCLM_norm_sq
 noncomputable def fnwBoundaryNormRatio
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ)
     (B : {B : Mat // B ≠ 0}) : ℝ := by
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
-  exact ‖fnwBoundaryMapCLM ρ hρ A N B.1‖ ^ 2 / ‖B.1‖ ^ 2
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
+  exact ‖fnwBoundaryMapCLM ρ hρ A N B.val‖ ^ 2 / ‖B.val‖ ^ 2
 
 /-- The weighted Gram operator \(F_N^*F_N\) on the virtual matrix Hilbert space. -/
 noncomputable def fnwBoundaryGram
@@ -141,13 +141,13 @@ theorem fnwLowerBoundaryConstant_eq_gram_rayleigh_iInf [NeZero D]
     weighted_matrix_norm_instances ρ hρ in
     fnwLowerBoundaryConstant ρ hρ A N =
       ⨅ B : {B : Mat // B ≠ 0},
-        RCLike.re (inner ℂ (fnwBoundaryGram ρ hρ A N B.1) B.1) / ‖B.1‖ ^ 2 := by
+        RCLike.re (inner ℂ (fnwBoundaryGram ρ hρ A N B.val) B.val) / ‖B.val‖ ^ 2 := by
   classical
   weighted_matrix_norm_instances ρ hρ
   rw [fnwLowerBoundaryConstant]
   apply iInf_congr
   intro B
-  exact fnwBoundaryNormRatio_eq_gram_rayleighQuotient ρ hρ A N B B.2
+  exact fnwBoundaryNormRatio_eq_gram_rayleighQuotient ρ hρ A N B B.property
 
 omit [DecidableEq α] in
 /-- The weighted Gram operator is symmetric. -/
@@ -308,11 +308,11 @@ omit [DecidableEq α] in
 the zero matrix. -/
 theorem fnwLowerBoundaryConstant_mul_norm_sq_le [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) (B : Mat) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     fnwLowerBoundaryConstant ρ hρ A N * ‖B‖ ^ 2 ≤
       ‖fnwBoundaryMapCLM ρ hρ A N B‖ ^ 2 := by
   classical
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   rcases eq_or_ne B 0 with rfl | hB
   · simp
   · exact (le_div_iff₀ (sq_pos_of_pos (norm_pos_iff.mpr hB))).mp
@@ -323,11 +323,11 @@ omit [DecidableEq α] in
 universal quadratic lower bound for the boundary map. -/
 theorem le_fnwLowerBoundaryConstant_iff [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) (c : ℝ) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     c ≤ fnwLowerBoundaryConstant ρ hρ A N ↔
       ∀ B : Mat, c * ‖B‖ ^ 2 ≤ ‖fnwBoundaryMapCLM ρ hρ A N B‖ ^ 2 := by
   classical
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   constructor
   · intro hc B
     exact (mul_le_mul_of_nonneg_right hc (sq_nonneg _)).trans
@@ -369,9 +369,9 @@ omit [DecidableEq α] in
 theorem sum_rhoWeighted_norm_sq_mul_eq
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
     (hρfix : Kraus.transferMap A ρ = ρ) (B : Mat) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     ∑ μ : α, ‖B * A μ‖ ^ 2 = ‖B‖ ^ 2 := by
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   simp_rw [Matrix.rhoWeighted_norm_sq ρ hρ]
   have htrace :
       ∑ μ : α, Matrix.trace (ρ * (B * A μ)ᴴ * (B * A μ)) =
@@ -404,7 +404,7 @@ theorem fnwLowerBoundaryConstant_le_succ [NeZero D]
   classical
   rw [le_fnwLowerBoundaryConstant_iff]
   intro B
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   calc
     fnwLowerBoundaryConstant ρ hρ A N * ‖B‖ ^ 2 =
         ∑ μ : α, fnwLowerBoundaryConstant ρ hρ A N * ‖B * A μ‖ ^ 2 := by

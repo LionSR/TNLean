@@ -71,15 +71,15 @@ private lemma Config.restrict_sdiff_union_right_eq_iff {α : Type*} {Λ Γ Δ : 
   constructor
   · intro h
     funext i
-    have hiΓ : (i : ℤ) ∉ Γ := hΛΓ.notMem_of_mem_left_finset i.2
+    have hiΓ : (i : ℤ) ∉ Γ := hΛΓ.notMem_of_mem_left_finset i.property
     have hiΔ : (i : ℤ) ∉ Δ := hΛΓΔ.notMem_of_mem_left_finset
-      (Finset.mem_union_left Γ i.2)
-    exact congrFun h ⟨i, Finset.mem_sdiff.mpr ⟨by simp [i.2], by simp [hiΓ, hiΔ]⟩⟩
+      (Finset.mem_union_left Γ i.property)
+    exact congrFun h ⟨i, Finset.mem_sdiff.mpr ⟨by simp [i.property], by simp [hiΓ, hiΔ]⟩⟩
   · intro h
     funext i
-    have hiNot : (i : ℤ) ∉ Γ ∪ Δ := (Finset.mem_sdiff.mp i.2).2
+    have hiNot : (i : ℤ) ∉ Γ ∪ Δ := (Finset.mem_sdiff.mp i.property).2
     have hiAB : (i : ℤ) ∈ Λ ∪ Γ :=
-      (Finset.mem_union.mp (Finset.mem_sdiff.mp i.2).1).resolve_right
+      (Finset.mem_union.mp (Finset.mem_sdiff.mp i.property).1).resolve_right
         (fun hiΔ ↦ hiNot (Finset.mem_union_right Γ hiΔ))
     have hiΛ : (i : ℤ) ∈ Λ :=
       (Finset.mem_union.mp hiAB).resolve_right
@@ -280,7 +280,7 @@ private theorem evenPairLocalImages_overlappingLifts_commute
     (hNextTarget ▸ hω.localRestriction (evenPair (x + 1)) B₀)
   rw [← hLeft, ← hRight]
   rw [← map_mul, ← map_mul]
-  congr 1
+  refine congrArg _ ?_
   apply quasiLocalObservable_injective α ((leftPair x ∪ rightPair x) ∪ rightPair (x + 1))
   rw [map_mul, map_mul, quasiLocalObservable_localInclusion,
     quasiLocalObservable_localInclusion,

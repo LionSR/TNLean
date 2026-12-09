@@ -33,7 +33,7 @@ For an edge `(u, w)` with `u < w` and scalar `c_e`, the lower endpoint carries
 `c_e` and the upper endpoint carries `c_e⁻¹`, mirroring `edgeGaugeAt`. -/
 def edgeScalarAt (c : (e : Edge G) → Units ℂ)
     (v : V) (ie : IncidentEdge G v) : ℂ :=
-  if ie.1.1.1 = v then (c ie.1 : ℂ) else ↑((c ie.1)⁻¹)
+  if ie.val.val.1 = v then (c ie.val : ℂ) else ↑((c ie.val)⁻¹)
 
 /-- A scalar edge family is vertex-balanced if the oriented product of its
 endpoint scalars is `1` at every vertex. -/
@@ -49,10 +49,10 @@ theorem edgeScalarAt_mul (c d : (e : Edge G) → Units ℂ)
     (v : V) (ie : IncidentEdge G v) :
     edgeScalarAt (G := G) (fun e => c e * d e) v ie =
       edgeScalarAt (G := G) c v ie * edgeScalarAt (G := G) d v ie := by
-  by_cases h : ie.1.1.1 = v
+  by_cases h : ie.val.val.1 = v
   · simp [edgeScalarAt, h]
   · simpa [edgeScalarAt, h] using
-      (mul_comm (((d ie.1 : Units ℂ) : ℂ)⁻¹) (((c ie.1 : Units ℂ) : ℂ)⁻¹))
+      (mul_comm (((d ie.val : Units ℂ) : ℂ)⁻¹) (((c ie.val : Units ℂ) : ℂ)⁻¹))
 
 omit [Fintype V] [DecidableRel G.Adj] in
 /-- Endpoint scalars invert pointwise under inversion of edge scalars.
@@ -64,7 +64,7 @@ theorem edgeScalarAt_inv (c : (e : Edge G) → Units ℂ)
     (v : V) (ie : IncidentEdge G v) :
     edgeScalarAt (G := G) (fun e => (c e)⁻¹) v ie =
       (edgeScalarAt (G := G) c v ie)⁻¹ := by
-  by_cases h : ie.1.1.1 = v
+  by_cases h : ie.val.val.1 = v
   · simp [edgeScalarAt, h]
   · simp [edgeScalarAt, h]
 
@@ -76,7 +76,7 @@ nonzero and the opposite endpoint uses their inverse. -/
 theorem edgeScalarAt_ne_zero (c : (e : Edge G) → Units ℂ)
     (v : V) (ie : IncidentEdge G v) :
     edgeScalarAt (G := G) c v ie ≠ 0 := by
-  by_cases h : ie.1.1.1 = v
+  by_cases h : ie.val.val.1 = v
   · simp [edgeScalarAt, h]
   · simp [edgeScalarAt, h]
 
@@ -230,7 +230,7 @@ theorem GaugeEquivModEdgeScalars.gaugeVertex_eq
     {A : Tensor G d}
     {X Y : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ}
     (hXY : GaugeEquivModEdgeScalars (G := G) A X Y)
-    (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1))
+    (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val))
     (σ : Fin d) :
     gaugeVertex A X v η σ = gaugeVertex A Y v η σ := by
   rcases hXY with ⟨c, hc, hedge⟩
@@ -268,7 +268,7 @@ theorem GaugeEquivModEdgeScalars.applyGauge_eq
     applyGauge A X = applyGauge A Y := by
   change Tensor.mk A.bondDim (fun v => gaugeVertex A X v) =
     Tensor.mk A.bondDim (fun v => gaugeVertex A Y v)
-  congr
+  refine congrArg (Tensor.mk A.bondDim) ?_
   funext v η σ
   exact GaugeEquivModEdgeScalars.gaugeVertex_eq (G := G) hXY v η σ
 
@@ -298,10 +298,10 @@ tensor-factor uniqueness argument. -/
 private lemma edgeGaugeProduct_eq_of_gaugeVertex_eq
     (A : Tensor G d) (hA : IsVertexInjective A) (v : V)
     (X Y : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ)
-    (h : ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1))
+    (h : ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val))
         (σ : Fin d),
       gaugeVertex A X v η σ = gaugeVertex A Y v η σ)
-    (η η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) :
+    (η η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) :
     (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie) (η' ie)) =
       ∏ ie : IncidentEdge G v, edgeGaugeAt A Y v ie (η ie) (η' ie) := by
   refine (hA v).eq_coords_of_eq
@@ -336,25 +336,25 @@ theorem gauge_unique_mod_edge_scalars (A B : Tensor G d)
     (hA : A.IsInjective)
     (hDim : A.bondDim = B.bondDim)
     (X Y : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ)
-    (hX : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1))
+    (hX : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val))
         (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hDim ie.1) (η ie)) σ =
+      B.component v (fun ie => Fin.cast (congr_fun hDim ie.val) (η ie)) σ =
         gaugeVertex A X v η σ)
-    (hY : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1))
+    (hY : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val))
         (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hDim ie.1) (η ie)) σ =
+      B.component v (fun ie => Fin.cast (congr_fun hDim ie.val) (η ie)) σ =
         gaugeVertex A Y v η σ) :
     GaugeEquivModEdgeScalars (G := G) A X Y := by
   -- Step 1: combine `hX` and `hY` to obtain vertex-wise equality of the
   -- gauged tensors `gaugeVertex A X v η σ = gaugeVertex A Y v η σ`.
   have hGauge : ∀ (v : V)
-      (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+      (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
       gaugeVertex A X v η σ = gaugeVertex A Y v η σ :=
     fun v η σ => (hX v η σ).symm.trans (hY v η σ)
   -- Step 2: linear independence at v promotes this to equality of incident
   -- edge-gauge products for every configuration pair.
   have hProd : ∀ (v : V)
-      (η η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)),
+      (η η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)),
       (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie) (η' ie)) =
         ∏ ie : IncidentEdge G v, edgeGaugeAt A Y v ie (η ie) (η' ie) :=
     fun v η η' =>
@@ -366,8 +366,8 @@ theorem gauge_unique_mod_edge_scalars (A B : Tensor G d)
   have hUnitY : ∀ (v : V) (ie : IncidentEdge G v), IsUnit (edgeGaugeAt A Y v ie) :=
     fun v ie => ⟨⟨_, _, edgeGaugeAt_mul_inv A Y v ie, edgeGaugeAtInv_mul A Y v ie⟩, rfl⟩
   -- Bond spaces of an injective PEPS tensor are nonempty.
-  have hneVertex : ∀ (v : V) (ie : IncidentEdge G v), Nonempty (Fin (A.bondDim ie.1)) :=
-    fun _ ie => ⟨⟨0, hA.bondDim_pos ie.1⟩⟩
+  have hneVertex : ∀ (v : V) (ie : IncidentEdge G v), Nonempty (Fin (A.bondDim ie.val)) :=
+    fun _ ie => ⟨⟨0, hA.bondDim_pos ie.val⟩⟩
   -- Step 3: at every vertex, extract the local proportionality scalars whose
   -- oriented product is one (`piProduct_forms_scalar`).
   have hvertex : ∀ v : V, ∃ cv : IncidentEdge G v → ℂ,
@@ -375,9 +375,9 @@ theorem gauge_unique_mod_edge_scalars (A B : Tensor G d)
           edgeGaugeAt A X v ie = cv ie • edgeGaugeAt A Y v ie) ∧
         (∏ ie : IncidentEdge G v, cv ie) = 1 := by
     intro v
-    have hne : ∀ ie : IncidentEdge G v, Nonempty (Fin (A.bondDim ie.1)) := hneVertex v
+    have hne : ∀ ie : IncidentEdge G v, Nonempty (Fin (A.bondDim ie.val)) := hneVertex v
     exact piProduct_forms_scalar (ι := IncidentEdge G v)
-      (n := fun ie => Fin (A.bondDim ie.1))
+      (n := fun ie => Fin (A.bondDim ie.val))
       (M := fun ie => edgeGaugeAt A X v ie) (N := fun ie => edgeGaugeAt A Y v ie)
       (hUnitY v) (hne := hne) (fun η η' => hProd v η η')
   choose cvFun hcvProp hcvProd using hvertex
@@ -389,9 +389,9 @@ theorem gauge_unique_mod_edge_scalars (A B : Tensor G d)
     intro v ie a b ha hb
     have hNne : edgeGaugeAt A Y v ie ≠ 0 := by
       rintro h0
-      have hu : IsUnit (0 : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ) :=
+      have hu : IsUnit (0 : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ) :=
         h0 ▸ hUnitY v ie
-      let : Nonempty (Fin (A.bondDim ie.1)) := hneVertex v ie
+      let : Nonempty (Fin (A.bondDim ie.val)) := hneVertex v ie
       rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_zero] at hu
       exact not_isUnit_zero hu
     have hab : a • edgeGaugeAt A Y v ie = b • edgeGaugeAt A Y v ie := ha ▸ hb
@@ -405,18 +405,18 @@ theorem gauge_unique_mod_edge_scalars (A B : Tensor G d)
   -- For an edge `e`, the lower endpoint `e.1.1` carries the incident edge `e`
   -- with `edgeGaugeAt A X (e.1.1) ie = ↑(X e)`.
   have hloIncX : ∀ e : Edge G,
-      edgeGaugeAt A X e.1.1 ⟨e, Or.inl rfl⟩ = (↑(X e) : Matrix _ _ ℂ) := by
+      edgeGaugeAt A X e.val.1 ⟨e, Or.inl rfl⟩ = (↑(X e) : Matrix _ _ ℂ) := by
     intro e; simp [edgeGaugeAt]
   have hloIncY : ∀ e : Edge G,
-      edgeGaugeAt A Y e.1.1 ⟨e, Or.inl rfl⟩ = (↑(Y e) : Matrix _ _ ℂ) := by
+      edgeGaugeAt A Y e.val.1 ⟨e, Or.inl rfl⟩ = (↑(Y e) : Matrix _ _ ℂ) := by
     intro e; simp [edgeGaugeAt]
   -- The lower-endpoint scalar of each edge is nonzero.
-  have hlamne : ∀ e : Edge G, cvFun e.1.1 ⟨e, Or.inl rfl⟩ ≠ 0 := by
+  have hlamne : ∀ e : Edge G, cvFun e.val.1 ⟨e, Or.inl rfl⟩ ≠ 0 := by
     intro e h0
-    have hrel := hcvProp e.1.1 ⟨e, Or.inl rfl⟩
+    have hrel := hcvProp e.val.1 ⟨e, Or.inl rfl⟩
     rw [hloIncX, hloIncY, h0, zero_smul] at hrel
     have hXunit : IsUnit (X e).val := (X e).isUnit
-    let : Nonempty (Fin (A.bondDim e)) := hneVertex e.1.1 ⟨e, Or.inl rfl⟩
+    let : Nonempty (Fin (A.bondDim e)) := hneVertex e.val.1 ⟨e, Or.inl rfl⟩
     rw [hrel, Matrix.isUnit_iff_isUnit_det, Matrix.det_zero] at hXunit
     exact not_isUnit_zero hXunit
   -- The edge-scalar family.
@@ -425,7 +425,7 @@ theorem gauge_unique_mod_edge_scalars (A B : Tensor G d)
   -- The lower-endpoint proportionality `↑(X e) = c e • ↑(Y e)`.
   have hprop : ∀ e : Edge G, (X e).val = (c e : ℂ) • (Y e).val := by
     intro e
-    have := hcvProp e.1.1 ⟨e, Or.inl rfl⟩
+    have := hcvProp e.val.1 ⟨e, Or.inl rfl⟩
     rwa [hloIncX, hloIncY] at this
   -- The corresponding relation between the inverse gauges, used at the upper
   -- endpoint of each edge: `↑(X e)⁻¹ = (c e)⁻¹ • ↑(Y e)⁻¹`.
@@ -443,10 +443,10 @@ theorem gauge_unique_mod_edge_scalars (A B : Tensor G d)
       edgeGaugeAt A X v ie = edgeScalarAt (G := G) c v ie • edgeGaugeAt A Y v ie := by
     intro v ie
     unfold edgeScalarAt edgeGaugeAt
-    by_cases h : ie.1.1.1 = v
-    · simp only [ite_eq_left h]; rw [hprop ie.1]
+    by_cases h : ie.val.val.1 = v
+    · simp only [ite_eq_left h]; rw [hprop ie.val]
     · simp only [ite_eq_right h]
-      rw [hpropInv ie.1, Matrix.transpose_smul, Units.val_inv_eq_inv_val]
+      rw [hpropInv ie.val, Matrix.transpose_smul, Units.val_inv_eq_inv_val]
   refine ⟨c, ?_, hrel⟩
   -- `IsVertexBalanced c`: the oriented product at each vertex is one.
   intro v

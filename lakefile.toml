@@ -4,6 +4,10 @@ keywords = ["math"]
 # The default target builds the whole TNLean library.
 defaultTargets = ["TNLean"]
 
+# Mathlib uses the module system and this library does not yet; without this Lake warns
+# on every Mathlib import of every file.
+allowNonModules = true
+
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
@@ -17,20 +21,19 @@ git = "https://github.com/PatrickMassot/checkdecls.git"
 [[require]]
 name = "Gametheory"
 git = "https://github.com/LionSR/Brouwer.git"
-rev = "439aaeb9caa7a7f943f9e72afc77751cbc5b0098"
+rev = "4e1855b570c86d410a93fba6a9cc3b90284041aa"
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0-rc1"
+rev = "v4.37.0-rc2"
 
 [[require]]
 name = "cslib"
 git = "https://github.com/leanprover/cslib.git"
-# The last CSLib commit on Lean v4.36.0-rc1, the parent of its v4.36.0-rc2 bump; move it
-# with the next toolchain bump. Only the query framework under
-# `Cslib/Algorithms/Lean/Query/` is imported.
-rev = "acab13b776722f5efa897c780d6fa1a3069d709e"
+# The CSLib commit that moved it to Lean v4.37.0-rc2; move it with the next toolchain
+# bump. Only the query framework under `Cslib/Algorithms/Lean/Query/` is imported.
+rev = "132257dfc468b6799b1f5fd7613e2a268df7adb3"
 
 [[require]]
 name = "qiclean"

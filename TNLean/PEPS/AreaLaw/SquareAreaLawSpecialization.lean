@@ -114,11 +114,11 @@ theorem card_edgeBoundary_rectangle {L : ℕ} (A : Finset (SquareLatticeVertex L
     fun a ↦ by simp [σ]
   rw [Fintype.card_subtype]
   symm
-  refine Finset.card_bij (fun e _ ↦ s(σ e.1.1, σ e.1.2)) ?_ ?_ ?_
+  refine Finset.card_bij (fun e _ ↦ s(σ e.val.1, σ e.val.2)) ?_ ?_ ?_
   · intro e he
     rw [Finset.mem_filter] at he
     rw [ManyBody.mk_mem_edgeBoundary_iff, hadj, hmem, hmem]
-    refine ⟨e.2.2, ?_⟩
+    refine ⟨e.property.2, ?_⟩
     rcases he.2 with h | h
     · exact Or.inl h
     · exact Or.inr ⟨h.2, h.1⟩
@@ -127,15 +127,15 @@ theorem card_edgeBoundary_rectangle {L : ℕ} (A : Finset (SquareLatticeVertex L
     · exact Subtype.ext (Prod.ext (σ.injective h₁) (σ.injective h₂))
     · have h₁ := σ.injective h₁
       have h₂ := σ.injective h₂
-      have he := e.2.1
-      have hf := f.2.1
+      have he := e.property.1
+      have hf := f.property.1
       rw [h₁, h₂] at he
       exact (@lt_asymm (SquareLatticeVertex L L)
         instDistribLatticeOfLinearOrder.toSemilatticeInf.toPartialOrder.toPreorder _ _
         he hf).elim
   · intro z hz
     induction z using Sym2.ind with
-    | h x y =>
+    | mk x y =>
       rw [ManyBody.mk_mem_edgeBoundary_iff] at hz
       obtain ⟨hxy, hcut⟩ := hz
       obtain ⟨a, rfl⟩ := σ.surjective x

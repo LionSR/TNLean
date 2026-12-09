@@ -75,7 +75,7 @@ theorem physicalStringOrderParam_scalar_twist (A : MPSTensor d D)
     induction N with
     | zero => simp [twistedTransferIter]
     | succ N ih =>
-      rw [twistedTransferIter, pow_succ', Module.End.mul_apply]
+      rw [twistedTransferIter, pow_succ', mul_apply_eq_comp]
       change twistedTransferMap A 1 (twistedTransferIter A 1 N 1) = 1
       rw [ih, twistedTransferMap_one, hNorm]
   rw [physicalStringOrderParam_smul_twist]
@@ -208,14 +208,15 @@ theorem pureCanonical_exists_physicalStringOrderWith_iff_peripheral_letter
             (twistedTransferMap A u)) := by
         rw [AlgEquiv.spectrum_eq]
         exact hEig'.mem_spectrum
-      have hevnn : ‖ev‖₊ = 1 := by
+      have hevnn : ‖ev‖ₑ = 1 := by
+        rw [eNorm_eq_nnNorm, ENNReal.coe_eq_one]
         apply NNReal.coe_injective
-        simpa only [coe_nnnorm, NNReal.coe_one] using hev
+        simpa only [coe_nnNorm, NNReal.coe_one] using hev
       rw [spectralRadius_eq_of_unital]
-      simpa only [hevnn, ENNReal.coe_one] using
+      simpa only [hevnn] using
         (le_iSup₂ (f := fun z (_ : z ∈ spectrum ℂ
           (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
-            (twistedTransferMap A u))) => (‖z‖₊ : ENNReal)) ev hspec)
+            (twistedTransferMap A u))) => ‖z‖ₑ) ev hspec)
     obtain ⟨V, μ, hV, _, hμ, _, hInter⟩ := hSpect.2.1.mp hRad
     have hVne : V ≠ 0 := by
       intro hV0

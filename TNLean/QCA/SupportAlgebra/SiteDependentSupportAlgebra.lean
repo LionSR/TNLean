@@ -236,7 +236,7 @@ private theorem embeddedOddSupport_commute_embeddedEvenSupport_add_one
           (hω.localRestrictionTo (SpinChain.regionSumset_evenPair x) A₀))
     rw [← tripartiteLocalAlgebraEquiv_localInclusion_left hLP hT,
       ← tripartiteLocalAlgebraEquiv_localInclusion_right hLP hT, ← map_mul, ← map_mul]
-    congr 1; apply quasiLocalObservable_injective d
+    refine congrArg _ (quasiLocalObservable_injective d _ ?_)
     rw [map_mul, map_mul, quasiLocalObservable_localInclusion, quasiLocalObservable_localInclusion,
       hω.quasiLocalObservable_localRestrictionTo, hω.quasiLocalObservable_localRestrictionTo,
       ← map_mul, ← map_mul]
@@ -420,7 +420,7 @@ theorem embeddedSupportAlgebra_isCentral
       by_cases hty : t = y
       · subst t
         exact congrArg Subtype.val ((Subalgebra.mem_center_iff.mp hz) ⟨r, hr⟩).symm
-      · exact embeddedSupportAlgebra_pairwise_commute hω (Ne.symm hty) z z.2 r hr
+      · exact embeddedSupportAlgebra_pairwise_commute hω (Ne.symm hty) z z.property r hr
     obtain ⟨c, hc, _⟩ := existsUnique_eq_smul_one_of_commute (z : QuasiLocalAlgebra d) hcomm
     rw [Algebra.mem_bot]
     refine ⟨c, Subtype.ext ?_⟩
@@ -501,8 +501,8 @@ noncomputable def adjacentSupportJoinMatrixEquiv
   let eO := (supportEmbeddingEquiv (SpinChain.rightPair x) (oddSupportAlgebra hω x)).symm.trans eS
   exact StarSubalgebra.commutingSupEquivMatrix _ _ (fun a b ↦
     embeddedSupportAlgebra_pairwise_commute hω (show 2 * x ≠ 2 * x + 1 by omega) a
-      (by simpa only [embeddedSupportAlgebra_even] using a.2) b
-      (by simpa only [embeddedSupportAlgebra_odd] using b.2)) eE eO
+      (by simpa only [embeddedSupportAlgebra_even] using a.property) b
+      (by simpa only [embeddedSupportAlgebra_odd] using b.property)) eE eO
 
 /-- Full-matrix presentation of \(\mathcal R_{2x+1} \vee \mathcal R_{2x+2}\) of size \(r s\)
 (GNVW, arXiv:0910.3675v2, equation `AARRodd`, lines 1306--1315). -/
@@ -518,8 +518,8 @@ noncomputable def physicalPairSupportJoinMatrixEquiv
     (evenSupportAlgebra hω (x + 1))).symm.trans eS
   exact StarSubalgebra.commutingSupEquivMatrix _ _ (fun a b ↦
     embeddedSupportAlgebra_pairwise_commute hω (show 2 * x + 1 ≠ 2 * (x + 1) by omega) a
-      (by simpa only [embeddedSupportAlgebra_odd] using a.2) b
-      (by simpa only [embeddedSupportAlgebra_even] using b.2)) eO eE
+      (by simpa only [embeddedSupportAlgebra_odd] using a.property) b
+      (by simpa only [embeddedSupportAlgebra_even] using b.property)) eO eE
 
 /-- First adjacent-generation equality for site-dependent dimensions:
 \(\omega(\mathcal A_{E_x}) = \mathcal R_{2x} \vee \mathcal R_{2x+1}\)
@@ -559,7 +559,7 @@ theorem range_image_evenPair_eq_adjacentSupportJoin
       (commute_of_forall_commute_image_evenPair ω fun y A ↦ by
         by_cases hyx : y = x
         · subst y; exact hcomm A
-        · exact adjacentSupportJoin_commute hω x y (Ne.symm hyx) z.2
+        · exact adjacentSupportJoin_commute hω x y (Ne.symm hyx) z.property
             (quasiLocalObservable_evenPair_mem_adjacentSupportJoin hω y A))
     have hTc : T = c • (1 : Matrix (Fin (r * s)) (Fin (r * s)) ℂ) := by
       simpa only [z, StarAlgEquiv.apply_symm_apply, map_smul, map_one] using
@@ -604,7 +604,7 @@ theorem adjacentSupportJoin_eq_range_rightPair
   have : NeZero p := ⟨Fintype.card_ne_zero⟩
   let eAmbient : ↥P ≃⋆ₐ[ℂ] Matrix (Fin p) (Fin p) ℂ :=
     eP.symm.trans (localAlgebraMatrixEquiv d (SpinChain.rightPair x))
-  let j := J.subtype.codRestrict P fun z ↦ hJP z.2
+  let j := J.subtype.codRestrict P fun z ↦ hJP z.property
   let Φ := eAmbient.toStarAlgHom.comp (j.comp eJ.symm.toStarAlgHom)
   have hcentral : Subalgebra.centralizer ℂ (Set.range Φ) = ⊥ := by
     refine le_antisymm ?_ bot_le; intro T hT
@@ -636,7 +636,7 @@ theorem adjacentSupportJoin_eq_range_rightPair
           · simpa only [SpinChain.supportRegion_odd] using h
           · omega
           · omega
-        exact QuasiLocalSupportedIn.commute_of_disjoint z.2
+        exact QuasiLocalSupportedIn.commute_of_disjoint z.property
           (embeddedSupportAlgebra_supportedIn hω y hu) hdisj)
     have hTc : T = c • (1 : Matrix (Fin p) (Fin p) ℂ) := by
       simpa only [z, StarAlgEquiv.apply_symm_apply, map_smul, map_one] using
@@ -649,7 +649,7 @@ theorem adjacentSupportJoin_eq_range_rightPair
   obtain ⟨M, hM⟩ := hΦ (eAmbient ⟨z, hz⟩)
   have hval : (eJ.symm M : QuasiLocalAlgebra d) = z :=
     congrArg Subtype.val (eAmbient.injective hM)
-  exact hval ▸ (eJ.symm M).2
+  exact hval ▸ (eJ.symm M).property
 
 /-- Second adjacent-generation equality stated on physical left pairs:
 \(\mathcal R_{2x-1} \vee \mathcal R_{2x} = \mathcal A_{L_x}\)

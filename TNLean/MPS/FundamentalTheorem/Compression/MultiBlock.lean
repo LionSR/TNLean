@@ -287,8 +287,8 @@ theorem conjMatrix_remainder (i : α) :
 remainder matrices as there are blocks vanishes. -/
 theorem evalWord_remainder_eq_zero (w : List α) (hw : S.card + P.z ≤ w.length) :
     Kraus.evalWord P.remainder w = 0 := by
-  have hstrict : ∀ i, Matrix.StrictBlockTriangular (⇑P.ord)
-      (conjMatrix P.gauge (P.remainder i)) := by
+  have hstrict : ∀ i,
+      (conjMatrix P.gauge (P.remainder i)).StrictBlockTriangular fun x ↦ P.ord x.1 := by
     intro i
     rw [P.conjMatrix_remainder i]
     exact Matrix.StrictBlockTriangular.sub_blockDiagonal'_blockDiag' P.ord.injective

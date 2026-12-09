@@ -81,22 +81,22 @@ theorem exists_step_unitary (hd : 0 < d) {r D' : ℕ} {enc : Fin D' → Cfg d r}
   have hsi : Function.Injective s := snoc_enc_injective henc
   let κ := {x : Fin D' // x.val < b}
   let V : Matrix (Cfg d (r + 1)) κ ℂ :=
-    Matrix.of fun u x => Function.extend s (fun p => Q p.2 p.1 x.1) 0 u
+    Matrix.of fun u x => Function.extend s (fun p => Q p.2 p.1 x.val) 0 u
   have hV : V.IsIsometry := by
     ext x x'
-    rw [mul_apply, one_apply]
+    rw [Matrix.mul_apply, Matrix.one_apply]
     simp only [conjTranspose_apply, V, of_apply]
-    rw [sum_extend_zero hsi (fun p => Q p.2 p.1 x.1)
-      (fun u a => star a * Function.extend s (fun p => Q p.2 p.1 x'.1) 0 u) (by simp)]
+    rw [sum_extend_zero hsi (fun p => Q p.2 p.1 x.val)
+      (fun u a => star a * Function.extend s (fun p => Q p.2 p.1 x'.val) 0 u) (by simp)]
     simp only [hsi.extend_apply]
-    rw [Fintype.sum_prod_type, Finset.sum_comm, hQ x.1 x'.1 x.2 x'.2]
+    rw [Fintype.sum_prod_type, Finset.sum_comm, hQ x.val x'.val x.property x'.property]
     split_ifs with h1 h2 h2
     · rfl
     · exact absurd (Subtype.ext h1) h2
     · exact absurd (congrArg Subtype.val h2) h1
     · rfl
   let emb : κ ↪ Cfg d (r + 1) :=
-    ⟨fun x => Fin.cons ⟨0, hd⟩ (enc x.1), fun x x' h => Subtype.ext (henc (by
+    ⟨fun x => Fin.cons ⟨0, hd⟩ (enc x.val), fun x x' h => Subtype.ext (henc (by
       have := congrArg Fin.tail h
       simpa using this))⟩
   obtain ⟨W, hW, hWV⟩ := Matrix.exists_mem_unitaryGroup_apply_embedding_eq hV emb
@@ -142,15 +142,15 @@ private theorem exists_staircase_window (hd : 0 < d) {r D' : ℕ} (hD' : 0 < D')
   | base =>
     intro b Q hb0 hrow hiso
     let κ := {x : Fin D' // x.val < b (Fin.last r)}
-    let V : Matrix (Cfg d r) κ ℂ := Matrix.of fun σ x => eval Q σ ⟨0, hD'⟩ x.1
+    let V : Matrix (Cfg d r) κ ℂ := Matrix.of fun σ x => eval Q σ ⟨0, hD'⟩ x.val
     have hV : V.IsIsometry := by
       ext x x'
-      have hsx : ∀ y : κ, IsSupportedBelow (b (Fin.last r)) (Pi.single y.1 (1 : ℂ)) :=
+      have hsx : ∀ y : κ, IsSupportedBelow (b (Fin.last r)) (Pi.single y.val (1 : ℂ)) :=
         fun y β hβ => by
-          rw [Pi.single_apply, ite_eq_right]; rintro rfl; exact absurd y.2 (by omega)
-      have h := sum_star_eval_mulVec_dotProduct b Q hrow hiso (Pi.single x.1 1)
-        (Pi.single x'.1 1) (hsx x) (hsx x')
-      have hs : ∀ σ, star (eval Q σ *ᵥ Pi.single x.1 1) ⬝ᵥ (eval Q σ *ᵥ Pi.single x'.1 1) =
+          rw [Pi.single_apply, ite_eq_right]; rintro rfl; exact absurd y.property (by omega)
+      have h := sum_star_eval_mulVec_dotProduct b Q hrow hiso (Pi.single x.val 1)
+        (Pi.single x'.val 1) (hsx x) (hsx x')
+      have hs : ∀ σ, star (eval Q σ *ᵥ Pi.single x.val 1) ⬝ᵥ (eval Q σ *ᵥ Pi.single x'.val 1) =
           star (V σ x) * V σ x' := fun σ => by
         rw [dotProduct, Finset.sum_eq_single ⟨0, hD'⟩]
         · simp [V]
@@ -159,18 +159,18 @@ private theorem exists_staircase_window (hd : 0 < d) {r D' : ℕ} (hD' : 0 < D')
             rw [hb0]; exact Nat.one_le_iff_ne_zero.mpr fun h => hβ (Fin.ext h)), mul_zero]
         · simp
       simp only [hs] at h
-      have hr : star (Pi.single x.1 (1 : ℂ)) ⬝ᵥ Pi.single x'.1 1 = if x = x' then 1 else 0 := by
-        rw [dotProduct, Finset.sum_eq_single x.1]
+      have hr : star (Pi.single x.val (1 : ℂ)) ⬝ᵥ Pi.single x'.val 1 = if x = x' then 1 else 0 := by
+        rw [dotProduct, Finset.sum_eq_single x.val]
         · by_cases hxx : x = x'
           · subst hxx; simp
-          · have : x.1 ≠ x'.1 := fun h => hxx (Subtype.ext h)
+          · have : x.val ≠ x'.val := fun h => hxx (Subtype.ext h)
             simp [this, hxx]
         · intro β _ hβ; simp [Pi.single_apply, hβ]
         · simp
-      rw [mul_apply, one_apply]
+      rw [Matrix.mul_apply, Matrix.one_apply]
       simp only [conjTranspose_apply]
       rw [h, hr]
-    let emb : κ ↪ Cfg d r := ⟨fun x => inputCfg hd r (enc x.1), fun x x' h => Subtype.ext
+    let emb : κ ↪ Cfg d r := ⟨fun x => inputCfg hd r (enc x.val), fun x x' h => Subtype.ext
       (henc (by simpa [inputCfg_self] using h))⟩
     obtain ⟨U, hU, hUV⟩ := Matrix.exists_mem_unitaryGroup_apply_embedding_eq hV emb
     refine ⟨U, fun N hrN hN0 Z hZu hZS => ?_,
@@ -325,7 +325,7 @@ private theorem exists_staircase_window (hd : 0 < d) {r D' : ℕ} (hD' : 0 < D')
       simp only [hext, ite_mul, zero_mul]
       rw [Fintype.sum_prod_type]
       simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-      rw [eval_succ', mul_apply]
+      rw [eval_succ', Matrix.mul_apply]
       refine Finset.sum_congr rfl fun α _ => ?_
       by_cases hα : α.val < b (Fin.last n).castSucc
       · rw [hU'Q α (by simpa using hα)]; rfl

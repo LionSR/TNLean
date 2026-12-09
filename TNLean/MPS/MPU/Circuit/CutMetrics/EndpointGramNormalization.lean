@@ -41,7 +41,7 @@ theorem intervalInputGram_scalar_bonds (F : o → i → Matrix Unit Unit ℂ) :
     intervalInputGram F 1 1 = (scalarPrefixOperator F)ᴴ * scalarPrefixOperator F := by
   classical
   ext b c
-  simp [intervalInputGram, scalarPrefixOperator, trace, diag, mul_apply,
+  simp [intervalInputGram, scalarPrefixOperator, trace, diag, Matrix.mul_apply,
     conjTranspose_apply]
 
 /-- An isometric prefix with scalar endpoint bonds has virtual Gram

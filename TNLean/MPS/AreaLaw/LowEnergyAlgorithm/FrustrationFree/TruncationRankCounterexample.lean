@@ -224,6 +224,12 @@ end ChainModel
 
 section GroundStateAndGap
 
+/-- A matrix orthogonal projection is positive semidefinite, as `Pᴴ P = P`. -/
+private theorem posSemidef_of_isStarProjection {n : Type*} [Fintype n]
+    {P : Matrix n n ℂ} (hP : IsStarProjection P) : P.PosSemidef := by
+  have h := Matrix.posSemidef_conjTranspose_mul_self P
+  rwa [← Matrix.star_eq_conjTranspose, hP.isSelfAdjoint.star_eq, hP.isIdempotentElem.eq] at h
+
 /-- The all-zero configuration `0⁸` on eight qubits. -/
 private def zeroConfig : Fin 8 → Fin 2 := fun _ ↦ 0
 
@@ -341,7 +347,7 @@ private theorem hamiltonian_sub_groundProj_posSemidef :
     by_cases h2 : σ 2 = 0 ∧ σ 3 = 0 <;> by_cases h4 : σ 4 = 0 ∧ σ 5 = 0 <;> simp [h2, h4]
   let h := ffRankCounterexample.term
   have hpsd (i : Fin 7) : (h i).PosSemidef :=
-    Matrix.nonneg_iff_posSemidef.mp (isStarProjection_ffRankCounterexample_term i).nonneg
+    posSemidef_of_isStarProjection (isStarProjection_ffRankCounterexample_term i)
   rw [show ffRankCounterexample.hamiltonian - P₀ =
       (h 0 + (1 - evenParityProj) + h 6 - P₀) + (h 2 + h 4 - (1 - evenParityProj)) +
       h 1 + h 3 + h 5 from by rw [ManyBody.Interaction.hamiltonian, Fin.sum_univ_seven]; abel]
@@ -357,7 +363,7 @@ private theorem truncation_sub_groundProj_posSemidef :
     change IsStarProjection ((Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin 8 → Fin 2)).symm
       (1 - physicalParityProduct _ 1)) at hP
     rw [map_sub, map_one, physicalParityProduct_ffRankCounterexample.2] at hP
-    exact Matrix.nonneg_iff_posSemidef.mp hP.nonneg
+    exact posSemidef_of_isStarProjection hP
   rw [show physicalFrustrationFreeTruncation ffRankCounterexample 1 7 - P₀ =
       (ffRankCounterexample.term 0 + (1 - evenParityProj) + ffRankCounterexample.term 6 - P₀) +
       (1 - oddParityProj) from by
@@ -435,7 +441,7 @@ private theorem truncation_groundState_and_gap :
 `docs/paper-gaps/alvv16_frustration_free_truncation_rank.tex`, Section 2. -/
 theorem isFrustrationFree_ffRankCounterexample : ffRankCounterexample.IsFrustrationFree :=
   ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot
-    (fun i ↦ Matrix.nonneg_iff_posSemidef.mp (isStarProjection_ffRankCounterexample_term i).nonneg)
+    (fun i ↦ posSemidef_of_isStarProjection (isStarProjection_ffRankCounterexample_term i))
     zeroSpace_ffRankCounterexample_ne_bot
 
 /-- The ground space of `ffRankCounterexample.hamiltonian` at energy `0` is spanned by `|0⁸⟩`. See
@@ -456,9 +462,9 @@ theorem isGapped_ffRankCounterexample_iff (Δ : ℝ) :
 theorem isFrustrationFree_regionalTruncationInteraction_ffRankCounterexample :
     (regionalTruncationInteraction ffRankCounterexample 1 7).IsFrustrationFree := by
   refine ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot
-    (fun j ↦ Matrix.nonneg_iff_posSemidef.mp
+    (fun j ↦ posSemidef_of_isStarProjection
       (isStarProjection_regionalTruncationInteraction_term ffRankCounterexample
-        isStarProjection_ffRankCounterexample_term 1 7 j).nonneg) ?_
+        isStarProjection_ffRankCounterexample_term 1 7 j)) ?_
   rw [zeroSpace_regionalTruncationInteraction ffRankCounterexample
     isStarProjection_ffRankCounterexample_term 1 7]
   exact zeroSpace_ffRankCounterexample_ne_bot
@@ -484,7 +490,7 @@ section BipartiteRank
 private def leftHalfEquiv :
     ManyBody.RegionConfig (fun _ : Fin 8 ↦ Fin 2) (interval 8 0 4) ≃ (Fin 4 → Fin 2) where
   toFun x i := x ⟨⟨i.val, by omega⟩, by simp [mem_interval]⟩
-  invFun a v := a ⟨v.1.val, by have := (mem_interval.mp v.2).2; omega⟩
+  invFun a v := a ⟨v.val.val, by have := (mem_interval.mp v.property).2; omega⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -492,8 +498,8 @@ private def leftHalfEquiv :
 private def rightHalfEquiv :
     ManyBody.ComplConfig (fun _ : Fin 8 ↦ Fin 2) (interval 8 0 4) ≃ (Fin 4 → Fin 2) where
   toFun y j := y ⟨⟨j.val + 4, by omega⟩, by simp [mem_interval]⟩
-  invFun b v := b ⟨v.1.val - 4, by
-    have hv := v.2; simp only [mem_interval, Nat.zero_le, true_and, not_lt] at hv; omega⟩
+  invFun b v := b ⟨v.val.val - 4, by
+    have hv := v.property; simp only [mem_interval, Nat.zero_le, true_and, not_lt] at hv; omega⟩
   left_inv y := by
     funext ⟨⟨v, hv8⟩, hv⟩
     exact congrArg y (Subtype.ext (Fin.ext (Nat.sub_add_cancel (by simpa [mem_interval] using hv))))

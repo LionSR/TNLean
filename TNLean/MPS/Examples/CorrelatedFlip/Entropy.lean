@@ -146,6 +146,8 @@ theorem mutualInfo_two_sub_one_pos :
   exact mul_pos (by norm_num)
     CPSVExamples410411Arithmetic.example410_log_ratio_pos
 
+-- Keep `mutualInfoChain` opaque: `Real.lt` would otherwise unfold the explicit entropies.
+attribute [local irreducible] mutualInfoChain in
 /-- The corrected $p=1/4$ tensor from CPSV16 Example 4.10 does not satisfy saturation of the
 area law. -/
 theorem M_not_isSAL : ¬ IsSAL M := by

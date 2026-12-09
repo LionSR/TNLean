@@ -123,9 +123,10 @@ theorem exists_single_region_original_soft_truncation_residual {L q l r : ℕ}
     exact add_le_of_nonpos_right (sub_nonpos.mpr hsoft)
   · obtain ⟨_hH, _hF, _E', _z', _horder, _hz', _hFz', _hE', _hE'0, _hE'2,
         hres, _hreverse⟩ := hhard η T hη hT
-    change ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) H -
-      toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) F).domRestrict S‖ ≤
-      32 * Real.exp (-(T - η) / 8) at hres
+    replace hres : ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) H -
+        toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) F).domRestrict S‖ ≤
+        32 * Real.exp (-(T - η) / 8) := by
+      convert hres using 0
     have hsum : Φ.hamiltonian = (∑ j, A j) + Y :=
       ManyBody.BondInteraction.hamiltonian_eq_sum_threeRegionHamiltonians_add_crossings hlr Φ
     have hdiff : H - F = X - energyTruncation X T := by
@@ -137,9 +138,10 @@ theorem exists_single_region_original_soft_truncation_residual {L q l r : ℕ}
       dsimp only [G, H]
       abel
     have hT0 : 0 ≤ T := by linarith only [hη, hT]
-    change ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) H -
-      toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) G).domRestrict S‖ ≤
-      32 * Real.exp (-(T - η) / 8) + (t / (m : ℝ)) * (T / t) ^ m
+    suffices hgoal : ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) H -
+        toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) G).domRestrict S‖ ≤
+        32 * Real.exp (-(T - η) / 8) + (t / (m : ℝ)) * (T / t) ^ m by
+      convert hgoal using 0
     have hbound := hX.norm_softTruncation_residual_domRestrict_le t m T ht hm hT0 S
     rw [← hdsoft, ← hdiff] at hbound
     simp only [map_sub] at hbound

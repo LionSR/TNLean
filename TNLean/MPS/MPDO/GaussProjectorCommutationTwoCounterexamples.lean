@@ -68,9 +68,9 @@ private theorem scalarFusion_assoc {G : Type*} [Group G] (r : G → G → Circle
   field_simp [Circle.coe_ne_zero]
 
 private theorem scalarFusion_comparison {G : Type*} (r : G → G → Circle) (a b c e : G) :
-    (Matrix.unitaryFactorizationComparison (scalarFusion r) a b c e).1 =
+    (Matrix.unitaryFactorizationComparison (scalarFusion r) a b c e).val =
       (((r c e)⁻¹ * r a b : Circle) : ℂ) • (1 : Matrix (Fin 2 → Fin 1) (Fin 2 → Fin 1) ℂ) := by
-  change (star (scalarFusion r c e).1) * (scalarFusion r a b).1 = _
+  change (star (scalarFusion r c e).val) * (scalarFusion r a b).val = _
   simp only [scalarFusion, star_smul, star_one, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
     smul_smul, Complex.star_def, ← Circle.coe_inv_eq_conj, Circle.coe_mul, mul_comm]
 
@@ -536,6 +536,165 @@ theorem exists_anomalous_phaseRegauge_commute_placedGaussProjector_two :
     all_goals ring_nf; simp [Complex.I_sq]
   exact ⟨R, F, hF, hR1, hnorm, hcoc, hnocob, hnoncomm_norm, hnoncomm_raw, β, hreg_comm⟩
 
+/-- The phase-regauged commutation at `N = 2` behind Counterexample 4: lifting the Levin--Gu
+family along the first projection and regauging by `β(a, b) = -1` iff `a.1 = s ∧ b = (1, s)`
+(`1` elsewhere) makes the two placed Gauss projectors commute. -/
+private theorem lgLift_commute_placedGaussProjector_two_phaseRegauge :
+    let s : Multiplicative (ZMod 2) := Multiplicative.ofAdd 1
+    let G := Multiplicative (ZMod 2) × Multiplicative (ZMod 2)
+    let R : G → G → Matrix.unitaryGroup (Fin 2 → Fin 2) ℂ := fun a b ↦ lgUnitary a.1 b.1
+    let β : G × G → Circle := fun p ↦ if p.1.1 = s ∧ p.2 = (1, s) then negOneCircle else 1
+    ∀ j j' : Fin 2, Commute
+      (placedGaussProjector 2 G 2 le_rfl j (phaseRegaugeFusion R β))
+      (placedGaussProjector 2 G 2 le_rfl j' (phaseRegaugeFusion R β)) := by
+  intro s G R β
+  have hs_sq : s * s = 1 := by apply Multiplicative.toAdd.injective; decide
+  have hsinv : s⁻¹ = s := by rw [inv_eq_iff_mul_eq_one, hs_sq]
+  have hsne : (1 : Multiplicative (ZMod 2)) ≠ s := by decide
+  have hGinv (a b : Multiplicative (ZMod 2)) : ((a, b) : G)⁻¹ = (a⁻¹, b⁻¹) := rfl
+  have hGmul (a b c d : Multiplicative (ZMod 2)) : ((a, b) : G) * (c, d) = (a * c, b * d) := rfl
+  have hGeq (a b c d : Multiplicative (ZMod 2)) : ((a, b) : G) = (c, d) ↔ a = c ∧ b = d :=
+    ⟨fun h ↦ ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩, fun ⟨h1, h2⟩ ↦ by rw [h1, h2]⟩
+  have hZ2 : ∀ x : Multiplicative (ZMod 2), x = 1 ∨ x = s := fun x ↦ by
+    dsimp only [s]; revert x; decide
+  have hsum4 (f : G → Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ) :
+      (∑ x : G, f x) = f (1, 1) + (f (1, s) + (f (s, 1) + f (s, s))) := by
+    have huniv : (Finset.univ : Finset G) = {(1, 1), (1, s), (s, 1), (s, s)} := by decide
+    rw [huniv,
+      Finset.sum_insert (by decide : ((1, 1) : G) ∉ ({(1, s), (s, 1), (s, s)} : Finset G)),
+      Finset.sum_insert (by decide : ((1, s) : G) ∉ ({(s, 1), (s, s)} : Finset G)),
+      Finset.sum_insert (by decide : ((s, 1) : G) ∉ ({(s, s)} : Finset G)), Finset.sum_singleton]
+  let R' := phaseRegaugeFusion R β
+  let W (a b : G) : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ :=
+    (R' a b).val * star (swapTwoSiteMatter (R' b a).val)
+  let W₀ (a b : Multiplicative (ZMod 2)) : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ :=
+    (lgUnitary a b).val * star (swapTwoSiteMatter (lgUnitary b a).val)
+  have hβ_star (p : G × G) : star (β p : ℂ) = (β p : ℂ) := by
+    by_cases h : p.1.1 = s ∧ p.2 = (1, s) <;> simp [β, h, negOneCircle]
+  have hW_eq (a b : G) : W a b = ((β (a, b) : ℂ) * (β (b, a) : ℂ)) • W₀ a.1 b.1 := by
+    have hsmul (c : ℂ) (M : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ) :
+        swapTwoSiteMatter (c • M) = c • swapTwoSiteMatter M := rfl
+    simp only [W, W₀, R', phaseRegaugeFusion_coe, R, hsmul, star_smul, hβ_star,
+      Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_comm (β (b, a) : ℂ)]
+  have hW0_11 : W₀ 1 1 = 1 := by
+    simp [W₀, lgUnitary_one_left, swapTwoSiteMatter_one]
+  have hW0_ss : star (W₀ s s) = W₀ s s ∧ W₀ s s * W₀ s s = 1 := by
+    have hss : W₀ s s = (lgMatInt true true * Matrix.submatrix (lgMatInt true true)ᵀ
+        (· ∘ swapTwoSiteEquiv) (· ∘ swapTwoSiteEquiv)).map (Int.castRingHom ℂ) := by
+      simp only [W₀, lgUnitary, show lgToBool s = true from by decide, map_intCast_mul]
+      congr 1
+    refine ⟨?_, ?_⟩
+    · rw [hss, Matrix.star_eq_conjTranspose, ← map_intCast_transpose, lgSwapSS_symm_inv.1]
+    · rw [hss, ← map_intCast_mul, lgSwapSS_symm_inv.2]; ext i j; simp [Matrix.one_apply]
+  have hW_RL (h₀ h₁ g₀ g₁ k₀ k₁ : G) :
+      (R' h₀ h₁).val *
+        (swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R' k₁ k₀ h₁ h₀).val *
+          (Matrix.unitaryFactorizationComparison R' g₀ g₁ k₀ k₁).val) *
+        star (swapTwoSiteMatter (R' g₁ g₀).val) = W h₀ h₁ * star (W k₀ k₁) * W g₀ g₁ := by
+    simp only [W, Matrix.unitaryFactorizationComparison_coe, swapTwoSiteMatter_mul,
+      swapTwoSiteMatter_star, star_mul, star_star, Matrix.mul_assoc]
+  have hW_LR (h₀ h₁ g₀ g₁ l₀ l₁ : G) :
+      (R' h₀ h₁).val * ((Matrix.unitaryFactorizationComparison R' l₀ l₁ h₀ h₁).val *
+        swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R' g₁ g₀ l₁ l₀).val) *
+        star (swapTwoSiteMatter (R' g₁ g₀).val) = W l₀ l₁ := by
+    simp only [W, Matrix.unitaryFactorizationComparison_coe, swapTwoSiteMatter_mul,
+      swapTwoSiteMatter_star, ← Matrix.mul_assoc,
+      Matrix.mem_unitaryGroup_iff.mp (R' h₀ h₁).property, Matrix.one_mul]
+    rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff.mp
+      (swapTwoSiteMatter_mem_unitaryGroup (R' g₁ g₀).property), Matrix.mul_one]
+  rw [commute_all_fin2_iff', commute_placedGaussProjector_two_iff_sectorBlocks]
+  intro h₀ h₁ g₀ g₁
+  have hcond1 (k₀ : G) : k₀⁻¹ * (g₀ * g₁) * k₀ = h₁ * h₀ ↔ g₀ * g₁ = h₀ * h₁ := by
+    rw [mul_comm h₁ h₀, mul_comm k₀⁻¹, mul_assoc, inv_mul_cancel, mul_one]
+  have hcond2 (l₁ : G) : l₁ * (h₀ * h₁) * l₁⁻¹ = g₁ * g₀ ↔ g₀ * g₁ = h₀ * h₁ := by
+    rw [mul_comm g₁ g₀, mul_comm l₁, mul_assoc, mul_inv_cancel, mul_one, eq_comm]
+  rw [wrappedSectorBlockRightLeft, wrappedSectorBlockLeftRight]
+  simp_rw [hcond1, hcond2]
+  by_cases hp : g₀ * g₁ = h₀ * h₁
+  · simp only [hp, ite_true]
+    suffices h : (R' h₀ h₁).val *
+          (∑ k₀ : G, swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R'
+            (k₀⁻¹ * g₀ * g₁) k₀ h₁ h₀).val *
+            (Matrix.unitaryFactorizationComparison R' g₀ g₁ k₀ (k₀⁻¹ * g₀ * g₁)).val) *
+          star (swapTwoSiteMatter (R' g₁ g₀).val) =
+        (R' h₀ h₁).val *
+          (∑ l₁ : G, (Matrix.unitaryFactorizationComparison R' (h₀ * h₁ * l₁⁻¹) l₁ h₀ h₁).val *
+            swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R' g₁ g₀ l₁
+              (h₀ * h₁ * l₁⁻¹)).val) *
+          star (swapTwoSiteMatter (R' g₁ g₀).val) by
+      have h1 := congrArg (fun M ↦ star (R' h₀ h₁).val * M * swapTwoSiteMatter (R' g₁ g₀).val) h
+      simp only [← Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff'.mp (R' h₀ h₁).property,
+        Matrix.one_mul] at h1
+      simpa only [Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff'.mp
+        (swapTwoSiteMatter_mem_unitaryGroup (R' g₁ g₀).property), Matrix.mul_one] using h1
+    simp only [Matrix.mul_sum, Matrix.sum_mul, hW_RL, hW_LR]
+    set c : G := h₀ * h₁
+    have hmul_c (k : G) : k⁻¹ * g₀ * g₁ = k⁻¹ * c := by rw [mul_assoc, hp]
+    simp_rw [hmul_c]
+    have hreidx : (∑ l₁ : G, W (c * l₁⁻¹) l₁) = ∑ k₀ : G, W k₀ (k₀⁻¹ * c) :=
+      Fintype.sum_equiv ((Equiv.inv G).trans (Equiv.mulLeft c)) _ _ fun l₁ ↦ by
+        dsimp; simp only [Equiv.inv_apply]; congr 1; group
+    rw [hreidx, ← Matrix.sum_mul, ← Matrix.mul_sum, ← star_sum]
+    have hGcases : ∀ z : G, z = (1, 1) ∨ z = (1, s) ∨ z = (s, 1) ∨ z = (s, s) := fun z ↦ by
+      dsimp only [s]; revert z; decide
+    have hS_triv (hc : c.1 = 1) : (∑ k₀ : G, W k₀ (k₀⁻¹ * c)) = (2 : ℂ) • (1 + W₀ s s) ∧
+        (∀ a b : G, a * b = c → W a b = 1 ∨ W a b = W₀ s s) := by
+      have hβ_one (a b : G) (hab : a * b = c) : β (a, b) = 1 := ite_eq_right fun ⟨ha, hb⟩ ↦ by
+        dsimp only at ha hb
+        have hprod : a.1 * b.1 = 1 := (congrArg Prod.fst hab).trans hc
+        rw [ha, hb] at hprod; simp [hsne.symm] at hprod
+      have hW_val (a b : G) (hab : a * b = c) : W a b = 1 ∨ W a b = W₀ s s := by
+        rw [hW_eq, hβ_one a b hab, hβ_one b a (mul_comm b a ▸ hab), Circle.coe_one, one_mul,
+          one_smul]
+        have hprod : a.1 * b.1 = 1 := (congrArg Prod.fst hab).trans hc
+        rcases hZ2 a.1 with ha | ha
+        · left; rw [ha, one_mul] at hprod; rw [ha, hprod, hW0_11]
+        · right; rw [ha] at hprod
+          have hb : b.1 = s := by
+            rw [← mul_one b.1, ← hs_sq, mul_comm s s, ← mul_assoc, mul_comm b.1 s, hprod, one_mul]
+          rw [ha, hb]
+      refine ⟨?_, hW_val⟩
+      have h1s : c = (1, 1) ∨ c = (1, s) := by
+        rcases hGcases c with h | h | h | h
+        · exact Or.inl h
+        · exact Or.inr h
+        · rw [h] at hc; exact absurd hc hsne.symm
+        · rw [h] at hc; exact absurd hc hsne.symm
+      rcases h1s with h | h <;>
+        · rw [hsum4, h]
+          simp only [hW_eq, hGinv, hGmul, hGeq, inv_one, one_mul, mul_one, hsinv, hs_sq, β, hsne,
+            hsne.symm, and_false, false_and, ite_false, Circle.coe_one, one_smul, hW0_11]
+          rw [smul_add, two_smul, two_smul]; abel
+    rcases hZ2 c.1 with hc1 | hcs
+    · obtain ⟨hS, hWval⟩ := hS_triv hc1
+      rw [hS, star_smul, star_add, star_one, hW0_ss.1, show star (2 : ℂ) = 2 by simp]
+      have hmulL : ∀ M ∈ ({1, W₀ s s} : Set _), M * (1 + W₀ s s) = 1 + W₀ s s := by
+        rintro M (rfl | rfl)
+        · exact Matrix.one_mul _
+        · rw [Matrix.mul_add, Matrix.mul_one, hW0_ss.2, add_comm]
+      have hmulR : ∀ M ∈ ({1, W₀ s s} : Set _), (1 + W₀ s s) * M = 1 + W₀ s s := by
+        rintro M (rfl | rfl)
+        · exact Matrix.mul_one _
+        · rw [Matrix.add_mul, Matrix.one_mul, hW0_ss.2, add_comm]
+      rw [Matrix.mul_smul, Matrix.smul_mul, hmulL _ (hWval h₀ h₁ rfl),
+        hmulR _ (hWval g₀ g₁ hp)]
+    · have hS0 : (∑ k₀ : G, W k₀ (k₀⁻¹ * c)) = 0 := by
+        have hs1 : c = (s, 1) ∨ c = (s, s) := by
+          rcases hGcases c with h | h | h | h
+          · rw [h] at hcs; exact absurd hcs hsne
+          · rw [h] at hcs; exact absurd hcs hsne
+          · exact Or.inl h
+          · exact Or.inr h
+        have hneg1 : (negOneCircle : ℂ) = -1 := rfl
+        rcases hs1 with h | h <;>
+          · rw [hsum4, h]
+            simp only [hW_eq, hGinv, hGmul, hGeq, inv_one, one_mul, mul_one, hsinv, hs_sq, β,
+              hsne, hsne.symm, and_self, and_true, and_false, ite_true, ite_false, hneg1,
+              Circle.coe_one, mul_neg, one_smul, neg_one_smul]
+            abel
+      rw [hS0, star_zero, Matrix.mul_zero, Matrix.zero_mul]
+  · simp [hp]
+
 /-- Counterexample 4 (`G = Z/2Z × Z/2Z`, `d = 2`, strictly minimal in both `|G|` and `d`): lifting
 the Levin--Gu family along the first projection produces an anomalous normalized three-cocycle
 associator (`[F] ≠ 0` in `H³(Z/2Z × Z/2Z, ℂˣ)`) whose placed Gauss projectors fail to commute at
@@ -587,8 +746,6 @@ theorem exists_anomalous_normalized_phaseRegauge_commute_placedGaussProjector_tw
     hF.isMulCocycle₃_toCircle (by omega) fun a b ↦ congrArg Subtype.val (hnorm.2.2 a b)
   have hGinv (a b : Multiplicative (ZMod 2)) : ((a, b) : G)⁻¹ = (a⁻¹, b⁻¹) := rfl
   have hGmul (a b c d : Multiplicative (ZMod 2)) : ((a, b) : G) * (c, d) = (a * c, b * d) := rfl
-  have hGeq (a b c d : Multiplicative (ZMod 2)) : ((a, b) : G) = (c, d) ↔ a = c ∧ b = d :=
-    ⟨fun h ↦ ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩, fun ⟨h1, h2⟩ ↦ by rw [h1, h2]⟩
   have hnocob : ¬ groupCohomology.IsMulCoboundary₃ (hF.toUnits (by omega)) := by
     rintro ⟨α, hα⟩
     refine lgAssocVal_not_isMulCoboundary₃ ⟨fun p ↦ α ((p.1, 1), (p.2, 1)), fun a b c ↦ ?_⟩
@@ -597,8 +754,6 @@ theorem exists_anomalous_normalized_phaseRegauge_commute_placedGaussProjector_tw
       α ((a, 1), (b, 1) * (c, 1)) / α ((a, 1), (b, 1)) = _ at h
     simp only [hGmul, one_mul] at h
     exact h.trans (Units.ext rfl)
-  have hZ2 : ∀ x : Multiplicative (ZMod 2), x = 1 ∨ x = s := fun x ↦ by
-    dsimp only [s]; revert x; decide
   have hsum4 (f : G → Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ) :
       (∑ x : G, f x) = f (1, 1) + (f (1, s) + (f (s, 1) + f (s, s))) := by
     have huniv : (Finset.univ : Finset G) = {(1, 1), (1, s), (s, 1), (s, s)} := by decide
@@ -610,15 +765,16 @@ theorem exists_anomalous_normalized_phaseRegauge_commute_placedGaussProjector_tw
       (placedGaussProjector 2 G 2 le_rfl j R) (placedGaussProjector 2 G 2 le_rfl j' R) := by
     intro hcomm
     have hblk := (commute_placedGaussProjector_two_iff_sectorBlocks R).mp
-      ((commute_all_fin2_iff' _).mp hcomm) (1, 1) (s, 1) (1, 1) (s, 1)
+      ((commute_all_fin2_iff' fun j ↦ placedGaussProjector 2 G 2 le_rfl j R).mp hcomm)
+      (1, 1) (s, 1) (1, 1) (s, 1)
     have hcmp (a b c d : G) : Matrix.unitaryFactorizationComparison R a b c d =
         Matrix.unitaryFactorizationComparison lgUnitary a.1 b.1 c.1 d.1 := rfl
-    have hcmp01 : (Matrix.unitaryFactorizationComparison lgUnitary 1 s s 1).1 =
+    have hcmp01 : (Matrix.unitaryFactorizationComparison lgUnitary 1 s s 1).val =
         (lgMatInt true false)ᵀ.map (Int.castRingHom ℂ) := by
       rw [Matrix.unitaryFactorizationComparison_coe, lgUnitary_one_left, Submonoid.coe_one,
         Matrix.mul_one, Matrix.star_eq_conjTranspose]
       exact (map_intCast_transpose _).symm
-    have hcmp10 : (Matrix.unitaryFactorizationComparison lgUnitary s 1 1 s).1 =
+    have hcmp10 : (Matrix.unitaryFactorizationComparison lgUnitary s 1 1 s).val =
         (lgMatInt true false).map (Int.castRingHom ℂ) := by
       rw [Matrix.unitaryFactorizationComparison_coe, lgUnitary_one_left, Submonoid.coe_one,
         star_one, Matrix.one_mul]
@@ -646,137 +802,8 @@ theorem exists_anomalous_normalized_phaseRegauge_commute_placedGaussProjector_tw
   have hβ₂ : ∀ g : G, β (g, 1) = 1 := fun g ↦ ite_eq_right fun h ↦ hsne (congrArg Prod.snd h.2)
   have hcomm2 : ∀ j j' : Fin 2, Commute
       (placedGaussProjector 2 G 2 le_rfl j (phaseRegaugeFusion R β))
-      (placedGaussProjector 2 G 2 le_rfl j' (phaseRegaugeFusion R β)) := by
-    let R' := phaseRegaugeFusion R β
-    let W (a b : G) : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ :=
-      (R' a b).1 * star (swapTwoSiteMatter (R' b a).1)
-    let W₀ (a b : Multiplicative (ZMod 2)) : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ :=
-      (lgUnitary a b).1 * star (swapTwoSiteMatter (lgUnitary b a).1)
-    have hβ_star (p : G × G) : star (β p : ℂ) = (β p : ℂ) := by
-      by_cases h : p.1.1 = s ∧ p.2 = (1, s) <;> simp [β, h, negOneCircle]
-    have hW_eq (a b : G) : W a b = ((β (a, b) : ℂ) * (β (b, a) : ℂ)) • W₀ a.1 b.1 := by
-      have hsmul (c : ℂ) (M : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ) :
-          swapTwoSiteMatter (c • M) = c • swapTwoSiteMatter M := rfl
-      simp only [W, W₀, R', phaseRegaugeFusion_coe, R, hsmul, star_smul, hβ_star,
-        Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_comm (β (b, a) : ℂ)]
-    have hW0_11 : W₀ 1 1 = 1 := by
-      simp [W₀, lgUnitary_one_left, swapTwoSiteMatter_one]
-    have hW0_ss : star (W₀ s s) = W₀ s s ∧ W₀ s s * W₀ s s = 1 := by
-      have hss : W₀ s s = (lgMatInt true true * Matrix.submatrix (lgMatInt true true)ᵀ
-          (· ∘ swapTwoSiteEquiv) (· ∘ swapTwoSiteEquiv)).map (Int.castRingHom ℂ) := by
-        simp only [W₀, lgUnitary, show lgToBool s = true from by decide, map_intCast_mul]
-        congr 1; rw [← swapTwoSiteMatter_star, Matrix.star_eq_conjTranspose,
-          ← map_intCast_transpose]; rfl
-      refine ⟨?_, ?_⟩
-      · rw [hss, Matrix.star_eq_conjTranspose, ← map_intCast_transpose, lgSwapSS_symm_inv.1]
-      · rw [hss, ← map_intCast_mul, lgSwapSS_symm_inv.2]; ext i j; simp [Matrix.one_apply]
-    have hW_RL (h₀ h₁ g₀ g₁ k₀ k₁ : G) :
-        (R' h₀ h₁).1 * (swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R' k₁ k₀ h₁ h₀).1 *
-          (Matrix.unitaryFactorizationComparison R' g₀ g₁ k₀ k₁).1) *
-          star (swapTwoSiteMatter (R' g₁ g₀).1) = W h₀ h₁ * star (W k₀ k₁) * W g₀ g₁ := by
-      simp only [W, Matrix.unitaryFactorizationComparison_coe, swapTwoSiteMatter_mul,
-        swapTwoSiteMatter_star, star_mul, star_star, Matrix.mul_assoc]
-    have hW_LR (h₀ h₁ g₀ g₁ l₀ l₁ : G) :
-        (R' h₀ h₁).1 * ((Matrix.unitaryFactorizationComparison R' l₀ l₁ h₀ h₁).1 *
-          swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R' g₁ g₀ l₁ l₀).1) *
-          star (swapTwoSiteMatter (R' g₁ g₀).1) = W l₀ l₁ := by
-      simp only [W, Matrix.unitaryFactorizationComparison_coe, swapTwoSiteMatter_mul,
-        swapTwoSiteMatter_star, ← Matrix.mul_assoc,
-        Matrix.mem_unitaryGroup_iff.mp (R' h₀ h₁).2, Matrix.one_mul]
-      rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff.mp
-        (swapTwoSiteMatter_mem_unitaryGroup (R' g₁ g₀).2), Matrix.mul_one]
-    rw [commute_all_fin2_iff', commute_placedGaussProjector_two_iff_sectorBlocks]
-    intro h₀ h₁ g₀ g₁
-    have hcond1 (k₀ : G) : k₀⁻¹ * (g₀ * g₁) * k₀ = h₁ * h₀ ↔ g₀ * g₁ = h₀ * h₁ := by
-      rw [mul_comm h₁ h₀, mul_comm k₀⁻¹, mul_assoc, inv_mul_cancel, mul_one]
-    have hcond2 (l₁ : G) : l₁ * (h₀ * h₁) * l₁⁻¹ = g₁ * g₀ ↔ g₀ * g₁ = h₀ * h₁ := by
-      rw [mul_comm g₁ g₀, mul_comm l₁, mul_assoc, mul_inv_cancel, mul_one, eq_comm]
-    rw [wrappedSectorBlockRightLeft, wrappedSectorBlockLeftRight]
-    simp_rw [hcond1, hcond2]
-    by_cases hp : g₀ * g₁ = h₀ * h₁
-    · simp only [hp, ite_true]
-      suffices h : (R' h₀ h₁).1 *
-            (∑ k₀ : G, swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R'
-              (k₀⁻¹ * g₀ * g₁) k₀ h₁ h₀).1 *
-              (Matrix.unitaryFactorizationComparison R' g₀ g₁ k₀ (k₀⁻¹ * g₀ * g₁)).1) *
-            star (swapTwoSiteMatter (R' g₁ g₀).1) =
-          (R' h₀ h₁).1 *
-            (∑ l₁ : G, (Matrix.unitaryFactorizationComparison R' (h₀ * h₁ * l₁⁻¹) l₁ h₀ h₁).1 *
-              swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R' g₁ g₀ l₁
-                (h₀ * h₁ * l₁⁻¹)).1) *
-            star (swapTwoSiteMatter (R' g₁ g₀).1) by
-        have h1 := congrArg (fun M ↦ star (R' h₀ h₁).1 * M * swapTwoSiteMatter (R' g₁ g₀).1) h
-        simp only [← Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff'.mp (R' h₀ h₁).2,
-          Matrix.one_mul] at h1
-        simpa only [Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff'.mp
-          (swapTwoSiteMatter_mem_unitaryGroup (R' g₁ g₀).2), Matrix.mul_one] using h1
-      simp only [Matrix.mul_sum, Matrix.sum_mul, hW_RL, hW_LR]
-      set c : G := h₀ * h₁
-      have hmul_c (k : G) : k⁻¹ * g₀ * g₁ = k⁻¹ * c := by rw [mul_assoc, hp]
-      simp_rw [hmul_c]
-      have hreidx : (∑ l₁ : G, W (c * l₁⁻¹) l₁) = ∑ k₀ : G, W k₀ (k₀⁻¹ * c) :=
-        Fintype.sum_equiv ((Equiv.inv G).trans (Equiv.mulLeft c)) _ _ fun l₁ ↦ by
-          dsimp; simp only [Equiv.inv_apply]; congr 1; group
-      rw [hreidx, ← Matrix.sum_mul, ← Matrix.mul_sum, ← star_sum]
-      have hGcases : ∀ z : G, z = (1, 1) ∨ z = (1, s) ∨ z = (s, 1) ∨ z = (s, s) := fun z ↦ by
-        dsimp only [s]; revert z; decide
-      have hS_triv (hc : c.1 = 1) : (∑ k₀ : G, W k₀ (k₀⁻¹ * c)) = (2 : ℂ) • (1 + W₀ s s) ∧
-          (∀ a b : G, a * b = c → W a b = 1 ∨ W a b = W₀ s s) := by
-        have hβ_one (a b : G) (hab : a * b = c) : β (a, b) = 1 := ite_eq_right fun ⟨ha, hb⟩ ↦ by
-          dsimp only at ha hb
-          have hprod : a.1 * b.1 = 1 := (congrArg Prod.fst hab).trans hc
-          rw [ha, hb] at hprod; simp [hsne.symm] at hprod
-        have hW_val (a b : G) (hab : a * b = c) : W a b = 1 ∨ W a b = W₀ s s := by
-          rw [hW_eq, hβ_one a b hab, hβ_one b a (mul_comm b a ▸ hab), Circle.coe_one, one_mul,
-            one_smul]
-          have hprod : a.1 * b.1 = 1 := (congrArg Prod.fst hab).trans hc
-          rcases hZ2 a.1 with ha | ha
-          · left; rw [ha, one_mul] at hprod; rw [ha, hprod, hW0_11]
-          · right; rw [ha] at hprod
-            have hb : b.1 = s := by
-              rw [← mul_one b.1, ← hs_sq, mul_comm s s, ← mul_assoc, mul_comm b.1 s, hprod, one_mul]
-            rw [ha, hb]
-        refine ⟨?_, hW_val⟩
-        have h1s : c = (1, 1) ∨ c = (1, s) := by
-          rcases hGcases c with h | h | h | h
-          · exact Or.inl h
-          · exact Or.inr h
-          · rw [h] at hc; exact absurd hc hsne.symm
-          · rw [h] at hc; exact absurd hc hsne.symm
-        rcases h1s with h | h <;>
-          · rw [hsum4, h]
-            simp only [hW_eq, hGinv, hGmul, hGeq, inv_one, one_mul, mul_one, hsinv, hs_sq, β, hsne,
-              hsne.symm, and_false, false_and, ite_false, Circle.coe_one, one_smul, hW0_11]
-            rw [smul_add, two_smul, two_smul]; abel
-      rcases hZ2 c.1 with hc1 | hcs
-      · obtain ⟨hS, hWval⟩ := hS_triv hc1
-        rw [hS, star_smul, star_add, star_one, hW0_ss.1, show star (2 : ℂ) = 2 by simp]
-        have hmulL : ∀ M ∈ ({1, W₀ s s} : Set _), M * (1 + W₀ s s) = 1 + W₀ s s := by
-          rintro M (rfl | rfl)
-          · exact Matrix.one_mul _
-          · rw [Matrix.mul_add, Matrix.mul_one, hW0_ss.2, add_comm]
-        have hmulR : ∀ M ∈ ({1, W₀ s s} : Set _), (1 + W₀ s s) * M = 1 + W₀ s s := by
-          rintro M (rfl | rfl)
-          · exact Matrix.mul_one _
-          · rw [Matrix.add_mul, Matrix.one_mul, hW0_ss.2, add_comm]
-        rw [Matrix.mul_smul, Matrix.smul_mul, hmulL _ (hWval h₀ h₁ rfl),
-          hmulR _ (hWval g₀ g₁ hp)]
-      · have hS0 : (∑ k₀ : G, W k₀ (k₀⁻¹ * c)) = 0 := by
-          have hs1 : c = (s, 1) ∨ c = (s, s) := by
-            rcases hGcases c with h | h | h | h
-            · rw [h] at hcs; exact absurd hcs hsne
-            · rw [h] at hcs; exact absurd hcs hsne
-            · exact Or.inl h
-            · exact Or.inr h
-          have hneg1 : (negOneCircle : ℂ) = -1 := rfl
-          rcases hs1 with h | h <;>
-            · rw [hsum4, h]
-              simp only [hW_eq, hGinv, hGmul, hGeq, inv_one, one_mul, mul_one, hsinv, hs_sq, β,
-                hsne, hsne.symm, and_self, and_true, and_false, ite_true, ite_false, hneg1,
-                Circle.coe_one, mul_neg, one_smul, neg_one_smul]
-              abel
-        rw [hS0, star_zero, Matrix.mul_zero, Matrix.zero_mul]
-    · simp [hp]
+      (placedGaussProjector 2 G 2 le_rfl j' (phaseRegaugeFusion R β)) :=
+    lgLift_commute_placedGaussProjector_two_phaseRegauge
   have hnoncomm3 : ∀ (N : ℕ) (hN : 3 ≤ N), ¬ ∀ j j' : Fin N, Commute
       (placedGaussProjector 2 G N (by omega) j (phaseRegaugeFusion R β))
       (placedGaussProjector 2 G N (by omega) j' (phaseRegaugeFusion R β)) := fun N hN hcomm ↦

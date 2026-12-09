@@ -326,7 +326,7 @@ the prefix ends at the last interior vertex, and the suffix starts outside the r
 private theorem split_first_exit {u v : X} (p : (Γₜ).Walk u v)
     (R : Finset X) (hu : u ∈ R) (hv : v ∉ R) :
     ∃ (r : {v : X // v ∈ R}) (w : X) (_hw : w ∉ R)
-      (h : (Γₜ).Adj r.1 w)
+      (h : (Γₜ).Adj r.val w)
       (pR : ((Γₜ).induce (R : Set X)).Walk ⟨u, hu⟩ r)
       (pS : (Γₜ).Walk w v),
       p = (pR.map ⟨Subtype.val, fun {_ _} h ↦ h⟩).append (.cons h pS) := by
@@ -351,7 +351,7 @@ private theorem replace_region_segment
     (R : Finset X) (hSC : IsSimplyConnected (torusRegionRealization R))
     {v₀ v : {v : X // v ∈ R}} (p : ((Γₜ).induce (R : Set X)).Walk v₀ v)
     (w₀ w : {v : X // v ∈ Finset.univ \ R})
-    (h₀ : (Γₜ).Adj v₀.1 w₀.1) (h : (Γₜ).Adj v.1 w.1) :
+    (h₀ : (Γₜ).Adj v₀.val w₀.val) (h : (Γₜ).Adj v.val w.val) :
     ∃ q : ((Γₜ).induce ((Finset.univ \ R : Finset X) : Set X)).Walk w₀ w,
       torusWalkWinding (q.map ⟨Subtype.val, fun {_ _} h ↦ h⟩) =
         torusWalkWinding
@@ -382,7 +382,7 @@ theorem exists_complementWalk_same_winding_of_isSimplyConnected
           ⟨b, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hb⟩⟩,
         torusWalkWinding (q.map ⟨Subtype.val, fun {_ _} h ↦ h⟩) = torusWalkWinding p := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro a b p hn ha hb
       cases p with
       | nil => exact ⟨.nil, rfl⟩
@@ -434,7 +434,7 @@ theorem exists_torusDualPath_avoiding_of_isSimplyConnected
   · intro v hv
     rw [hq, SimpleGraph.Walk.support_map] at hv
     obtain ⟨w, _, rfl⟩ := List.mem_map.mp hv
-    exact (Finset.mem_sdiff.mp w.2).2
+    exact (Finset.mem_sdiff.mp w.property).2
 
 end WalkAvoidance
 

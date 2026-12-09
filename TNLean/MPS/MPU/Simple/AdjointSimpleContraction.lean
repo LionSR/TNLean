@@ -194,8 +194,7 @@ theorem sourceCutM₁_adjointSimpleContraction_raw (T : MPTensor (α × α) (Fin
     arg 2; ext p
     arg 2; ext x
     rw [Fintype.sum_reverse_three]
-  congr 1
-  ext p
+  refine Finset.sum_congr rfl fun p _ ↦ ?_
   refine Finset.sum_congr₂ fun x _ r _ ↦ ?_
   refine Finset.sum_congr₂ fun t _ q _ ↦ ?_
   ring
@@ -220,8 +219,7 @@ private theorem sixTensorContraction_lower
   rw [Finset.sum_comm, Fintype.sum_reverse_three]
   simp only [Matrix.mul_apply, adjointSimpleContraction,
     Finset.mul_sum, Finset.sum_mul]
-  congr 1
-  funext m
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
   apply Finset.sum_congr₂
   intro p _ x _
   apply Finset.sum_congr₂

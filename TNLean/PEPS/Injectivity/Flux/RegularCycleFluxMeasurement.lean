@@ -205,9 +205,7 @@ private theorem detector_commute (R : Finset V)
   classical
   rw [regionPhysicalProductMatrix_regularLegProjector_eq_sum_vertexTranslation]
   simp only [Matrix.mul_smul, Matrix.smul_mul, Finset.mul_sum, Finset.sum_mul]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro ℓ _
+  refine congrArg (_ • ·) (Finset.sum_congr rfl fun ℓ _ => ?_)
   let E := regularRegionCoordinatesEquiv (G := G) R T hT htree o
   have hlabel (β : RegionHalfEdgeConfig (Γ := Γ) G R) :
       E (fun v f => ℓ v * β v f) = regularRegionCoordinateTranslation R T o ℓ (E β) := by
@@ -253,7 +251,7 @@ private theorem detector_twistedRegion (R : Finset V)
   apply Finset.sum_congr rfl
   intro x _
   by_cases h : c.1 = x • regularRegionBoundaryTransport R
-      (regularRegionTreeGauge R T hT htree o u).1 u θ ∧
+      (regularRegionTreeGauge R T hT htree o u).val u θ ∧
       c.2.2.2 = (fun f => x * regularRegionTreeCycleResidual R T hT htree o u f * x⁻¹)
   · have hk : ConjClasses.mk (f c.2.2.2) =
         ConjClasses.mk (f (regularRegionTreeCycleResidual R T hT htree o u)) := by
@@ -298,7 +296,7 @@ private theorem exists_cycleFunction_physicalMeasurement
     congr 1
     funext v
     ext s η
-    exact (ha v).1.regularSiteMap_projector_coefficients s η
+    exact (ha v).toIsGInjective.regularSiteMap_projector_coefficients s η
   obtain ⟨Q, hQh, hQm, hQsum, hQnone, hQsome⟩ := exists_physical_projective_measurement
     A P D c hc hGram hAP (detector_commute R T hT htree o f hf)
       (detector_hermitian R T hT htree o f) (detector_mul R T hT htree o f)
@@ -308,7 +306,7 @@ private theorem exists_cycleFunction_physicalMeasurement
   let φ := fun α => regularProjectorTwistedRegionMatrix R u α θ
   have hrecover : A *ᵥ φ = openRegionWeight (groupBondTensor (regularTwistedSite a u)) R
       (fun f => Fintype.equivFin G (θ f)) :=
-    regionPhysicalMap_regularProjectorTwistedRegionMatrix a (fun v => (ha v).1) R u θ
+    regionPhysicalMap_regularProjectorTwistedRegionMatrix a (fun v => (ha v).toIsGInjective) R u θ
   rw [← hrecover, Matrix.mulVec_mulVec]
   cases C with
   | none => simp [hQnone]

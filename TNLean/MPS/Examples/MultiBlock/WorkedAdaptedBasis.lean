@@ -482,9 +482,7 @@ theorem intertwiner_spec (b : BlockIndex labels 1) :
   · refine ⟨⟨(1 : Matrix (Fin 1) (Fin 1) ℂ), mul_one 1, mul_one 1⟩, fun i => ?_,
       fun x hx => ?_⟩
     · exact (by simp : (1 : Matrix (Fin 1) (Fin 1) ℂ) * tensorC₂ i = tensorC₂ i * 1)
-    · change _ = (1 : Matrix (Fin 1) (Fin 1) ℂ) *ᵥ _
-      erw [Matrix.one_mulVec]
-      exact hl2 _ (Submodule.mem_map_of_mem hx)
+    · exact (hl2 _ (Submodule.mem_map_of_mem hx)).trans (Matrix.one_mulVec _).symm
 
 theorem toC_aInt_apply_eq_zero_of_lt (x y : BlockSpace dims labels 1) (h : ordG y.1 < ordG x.1) :
     toC aInt (tauG x) (tauG y) = 0 := by

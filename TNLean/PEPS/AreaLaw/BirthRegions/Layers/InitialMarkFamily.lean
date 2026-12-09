@@ -79,7 +79,7 @@ theorem exists_finitely_supported_sparse_belt_shifts (o : ℝ × ℝ)
   have hcounts : Summable (fun k => ((F k).card : ℝ)) :=
     Summable.of_nonneg_of_le (fun k => Nat.cast_nonneg _) hab
       (hdecay.mul_left (64 * (2 * (C : ℝ) + 1) ^ 2 * (edgeBoundary (planeDomainGraph Λ) A).card))
-  simpa [Finset.card_ne_zero, Finset.nonempty_iff_ne_empty, F] using
+  simpa only [Finset.card_ne_zero] using
     finite_support_of_summable_nat_counts (fun k => (F k).card) hcounts
 
 /-- One uniform boundary bound controls the finite union of actual marks from

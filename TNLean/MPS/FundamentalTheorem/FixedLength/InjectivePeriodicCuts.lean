@@ -88,8 +88,8 @@ theorem exists_rightInverse_rightCutVector {A : MPSTensor d D} {m : ℕ}
   obtain ⟨T, hT⟩ := Gᵀ.mulVecLin.exists_leftInverse_of_injective
     (LinearMap.ker_eq_bot.mpr hinj)
   have hmatrix : LinearMap.toMatrix' T * Gᵀ = 1 := by
-    simpa only [LinearMap.toMatrix'_comp, ← Matrix.toLin'_apply',
-      LinearMap.toMatrix'_toLin', LinearMap.toMatrix'_id] using congrArg LinearMap.toMatrix' hT
+    simpa only [LinearMap.toMatrix'_comp, Matrix.toMatrix'_mulVecLin, LinearMap.toMatrix'_id] using
+      congrArg LinearMap.toMatrix' hT
   refine ⟨(LinearMap.toMatrix' T)ᵀ, ?_⟩
   simpa only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_one]
     using congrArg Matrix.transpose hmatrix
@@ -216,7 +216,7 @@ theorem cutRank_mpv_eq_of_isNBlkInjective {A : MPSTensor d D} (hk : k ≤ N)
     (hleft : Kraus.IsNBlkInjective A k) (hright : Kraus.IsNBlkInjective A (N - k)) :
     cutRank (interval N 0 k) (mpv A (N := N)) = D * D := by
   classical
-  rw [ManyBody.cutRank, Matrix.rank_eq_finrank_span_cols, span_cutMatrix_mpv_cols_eq hk hright,
+  rw [ManyBody.cutRank, ← Matrix.finrank_span_range_col, span_cutMatrix_mpv_cols_eq hk hright,
     finrank_span_eq_card (linearIndependent_leftCutVector_interval hk hleft)]
   simp only [Fintype.card_prod, Fintype.card_fin]
 

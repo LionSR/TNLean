@@ -123,10 +123,10 @@ theorem mem_range_localInclusion_iff_commute_complement (h : Λ ⊆ Γ)
     let e := CStarMatrix.reindexₐ ℂ ℂ (Config.splitEquiv (α := α) h)
     apply e.injective
     rw [map_mul, map_mul]
-    have hleft : e.toRingEquiv (localInclusion h AΛ) =
+    have hleft : e.toAlgEquiv (localInclusion h AΛ) =
         CStarMatrix.leftKroneckerEmbed (n := Config α (Γ \ Λ)) AΛ :=
       reindex_localInclusion h AΛ
-    have hright : e.toRingEquiv
+    have hright : e.toAlgEquiv
         (localInclusion (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) B) =
         CStarMatrix.ofMatrix
           (Matrix.rightKroneckerEmbed (m := Config α Λ) (CStarMatrix.ofMatrix.symm B)) :=
@@ -289,7 +289,7 @@ theorem range_localObservable_union (α : Type*) [Fintype α] [DecidableEq α] {
     refine StarSubalgebra.mem_map.mpr
       ⟨localInclusion (α := α) Finset.subset_union_left (CStarMatrix.ofMatrix A), ?_, ?_⟩
     · rw [hV, StarSubalgebra.mem_comap, localObservable_localInclusion]
-      exact IsConcreteLE.le_iff.mp le_sup_left ⟨CStarMatrix.ofMatrix A, rfl⟩
+      exact le_iff_mem_imp_mem.mp le_sup_left ⟨CStarMatrix.ofMatrix A, rfl⟩
     · exact bipartiteLocalAlgebraEquiv_localInclusion_left hΛΓ (CStarMatrix.ofMatrix A)
   have hright : (⊤ : StarSubalgebra ℂ (Matrix (Config α Γ) (Config α Γ) ℂ)).map
       (Matrix.rightKroneckerEmbed (m := Config α Λ)) ≤
@@ -300,7 +300,7 @@ theorem range_localObservable_union (α : Type*) [Fintype α] [DecidableEq α] {
     refine StarSubalgebra.mem_map.mpr
       ⟨localInclusion (α := α) Finset.subset_union_right (CStarMatrix.ofMatrix B), ?_, ?_⟩
     · rw [hV, StarSubalgebra.mem_comap, localObservable_localInclusion]
-      exact IsConcreteLE.le_iff.mp le_sup_right ⟨CStarMatrix.ofMatrix B, rfl⟩
+      exact le_iff_mem_imp_mem.mp le_sup_right ⟨CStarMatrix.ofMatrix B, rfl⟩
     · exact bipartiteLocalAlgebraEquiv_localInclusion_right hΛΓ (CStarMatrix.ofMatrix B)
   have hea : bipartiteLocalAlgebraEquiv hΛΓ a ∈
       (⊤ : StarSubalgebra ℂ (Matrix (Config α Λ) (Config α Λ) ℂ)).map

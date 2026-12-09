@@ -68,8 +68,9 @@ theorem exists_pos_le_norm_sub_away_from_intPoints {X Y : Set (ℝ × ℝ)}
   have hKc : IsCompact K := by
     refine (hX.prod hY).inter_right (isClosed_iInter fun i ↦ isClosed_iInter fun j ↦ ?_)
     have hO : IsOpen {p : (ℝ × ℝ) × (ℝ × ℝ) |
-        ‖p.1 - ((i : ℝ), (j : ℝ))‖ < 1 / 4 ∧ ‖p.2 - ((i : ℝ), (j : ℝ))‖ < 1 / 4} :=
-      (isOpen_lt (continuous_norm.comp (continuous_fst.sub continuous_const))
+        ‖p.1 - ((i : ℝ), (j : ℝ))‖ < 1 / 4 ∧ ‖p.2 - ((i : ℝ), (j : ℝ))‖ < 1 / 4} := by
+      rw [Set.ofPred_and]
+      exact (isOpen_lt (continuous_norm.comp (continuous_fst.sub continuous_const))
         continuous_const).inter
         (isOpen_lt (continuous_norm.comp (continuous_snd.sub continuous_const)) continuous_const)
     exact hO.isClosed_compl

@@ -404,8 +404,8 @@ private theorem prefix_mul_hGateX_last_apply (n : ℕ) (c b : Fin (n + 1) → Fi
 private theorem pathWeight_eq (x y z : Fin 2) :
     pathWeight x y z =
       invSqrtTwo * invSqrtTwo * (1 + I) * (I ^ x.val * (-I) ^ z.val) * bitSign y (x + z) := by
-  fin_cases x <;> fin_cases y <;> fin_cases z <;>
-    (simp [pathWeight, bitSign]; ring_nf; try simp only [Complex.I_sq]; try ring_nf)
+  fin_cases x <;> fin_cases y <;> fin_cases z <;> simp [pathWeight, bitSign] <;> ring_nf <;>
+    simp only [Complex.I_sq] <;> ring_nf
 
 private theorem bitSign_rev_left (y w : Fin 2) :
     bitSign y.rev w = bitSign y w * (-1 : ℂ) ^ w.val := by
@@ -432,9 +432,9 @@ private theorem exp_circuitPhase (n : ℕ) :
     push_cast; ring
   have hsqrt : ((Real.sqrt 2 / 2 : ℝ) : ℂ) = invSqrtTwo := by
     rw [Complex.invSqrtTwo, Complex.invSqrt, Real.sqrt_div_self', one_div, Complex.ofReal_inv]
-  rw [harg, Complex.exp_nat_mul, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
-    Real.cos_neg, Real.sin_neg, Real.cos_pi_div_four, Real.sin_pi_div_four, Complex.ofReal_neg,
-    hsqrt]
+  rw [harg, Complex.exp_natCast_mul, Complex.exp_mul_I, ← Complex.ofReal_cos,
+    ← Complex.ofReal_sin, Real.cos_neg, Real.sin_neg, Real.cos_pi_div_four, Real.sin_pi_div_four,
+    Complex.ofReal_neg, hsqrt]
   ring
 
 /-- The boundary factor: the last gate, the projection `½(1 + η)`, the leftover phases of the
@@ -445,7 +445,7 @@ private theorem boundary_phase (x y z : Fin 2) :
           ((-1 : ℂ) ^ x.val * (-1 : ℂ) ^ z.val)) =
       bitSign y (z + x) := by
   fin_cases x <;> fin_cases y <;> fin_cases z <;>
-    (simp [bitSign]; ring_nf; try simp only [Complex.I_sq, Complex.I_pow_three]; try ring_nf)
+    (simp [bitSign]; ring_nf; simp only [Complex.I_sq, Complex.I_pow_three]; ring_nf)
 
 /-! ### The circuit is the Hadamard image of the rescaled transposed kernel -/
 
@@ -459,8 +459,9 @@ private theorem hadamard_mul_ssCircuit_mul_hadamard_eq_prefix (n : ℕ) :
     hadamard_mul_mul_mul_hadamard, hadamard_mul_list_prod_mul_hadamard, List.map_ofFn,
     Matrix.mul_smul, Matrix.smul_mul, hadamard_mul_one_add_mul_hadamard,
     hadamard_mul_ssEta_mul_hadamard, hadamard_mul_ssGateZ_mul_hadamard]
-  congr 4
-  refine congrArg List.ofFn (funext fun k => ?_)
+  refine congrArg (fun M => Complex.exp (-(2 * Real.pi * I * ((n + 1 : ℕ) : ℂ) / 8)) •
+      (M * hGateX (Fin.last n) * ((2 : ℂ)⁻¹ • (1 + spinFlip (n + 1)))))
+    (congrArg List.prod (congrArg List.ofFn (funext fun k => ?_)))
   simp only [Function.comp_apply, hadamard_mul_mul_mul_hadamard,
     hadamard_mul_ssGateZ_mul_hadamard, hadamard_mul_ssGateXX_mul_hadamard, Fin.coe_eq_castSucc]
 

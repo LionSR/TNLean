@@ -117,7 +117,7 @@ open scoped Classical in
 /-- The region-inserted coefficient is additive in the inserted matrix. -/
 theorem regionInsertedCoeff_add (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M M' : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M M' : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f (M + M') σ τ =
@@ -137,7 +137,7 @@ open scoped Classical in
 /-- The region-inserted coefficient is homogeneous in the inserted matrix. -/
 theorem regionInsertedCoeff_smul (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (z : ℂ) (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (z : ℂ) (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f (z • M) σ τ =
@@ -182,7 +182,7 @@ theorem regionInsertedCoeff_eq_zero_imp (A : Tensor G d) (R : Finset V)
     (hC : RegionBlockedTensorInjective (G := G) A (Finset.univ \ R))
     (hpos : ∀ e : Edge G, 0 < A.bondDim e)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (hM : ∀ (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ = 0) :
@@ -230,7 +230,7 @@ theorem regionInsertedCoeff_eq_zero_imp (A : Tensor G d) (R : Finset V)
     exact hstep1 σ ν
   -- Step 3: read off every matrix entry from configurations agreeing away from `f`.
   ext p q
-  set base : RegionBoundaryConfig (G := G) A R := fun c => ⟨0, hpos c.1⟩ with hbase
+  set base : RegionBoundaryConfig (G := G) A R := fun c => ⟨0, hpos c.val⟩ with hbase
   set μ0 : RegionBoundaryConfig (G := G) A R := Function.update base f p with hμ0
   set ν0 : RegionBoundaryConfig (G := G) A R := Function.update base f q with hν0
   have hsame : SameAwayFromBond f μ0 ν0 := by
@@ -257,7 +257,7 @@ theorem regionInsertedCoeff_injective (A : Tensor G d) (R : Finset V)
     (hC : RegionBlockedTensorInjective (G := G) A (Finset.univ \ R))
     (hpos : ∀ e : Edge G, 0 < A.bondDim e)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M M' : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M M' : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (hMM' : ∀ (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ =
@@ -305,19 +305,19 @@ Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--582 of
 structure RegionInsertionTransfer (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) where
   /-- The forward per-edge matrix transfer `X ↦ Y`. -/
-  fwd : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ →
-    Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ
+  fwd : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ →
+    Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ
   /-- The backward per-edge matrix transfer. -/
-  bwd : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ →
-    Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ
+  bwd : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ →
+    Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ
   /-- Inserting `M` in the first tensor matches inserting `fwd M` in the second. -/
-  fwd_coeff : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+  fwd_coeff : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
     regionInsertedCoeff (G := G) A R f M σ τ =
       regionInsertedCoeff (G := G) B R f (fwd M) σ τ
   /-- Inserting `N` in the second tensor matches inserting `bwd N` in the first. -/
-  bwd_coeff : ∀ (N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
+  bwd_coeff : ∀ (N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
     regionInsertedCoeff (G := G) B R f N σ τ =
@@ -339,7 +339,7 @@ theorem bwd_fwd (T : RegionInsertionTransfer (G := G) A B R f)
     (hR : RegionBlockedTensorInjective (G := G) A R)
     (hC : RegionBlockedTensorInjective (G := G) A (Finset.univ \ R))
     (hpos : ∀ e : Edge G, 0 < A.bondDim e)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     T.bwd (T.fwd M) = M := by
   refine regionInsertedCoeff_injective (G := G) A R hR hC hpos f _ M (fun σ τ => ?_)
   rw [← T.bwd_coeff, ← T.fwd_coeff]
@@ -351,7 +351,7 @@ theorem fwd_bwd (T : RegionInsertionTransfer (G := G) A B R f)
     (hR : RegionBlockedTensorInjective (G := G) B R)
     (hC : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (hpos : ∀ e : Edge G, 0 < B.bondDim e)
-    (N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) :
+    (N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) :
     T.fwd (T.bwd N) = N := by
   refine regionInsertedCoeff_injective (G := G) B R hR hC hpos f _ N (fun σ τ => ?_)
   rw [← T.fwd_coeff, ← T.bwd_coeff]
@@ -362,7 +362,7 @@ theorem fwd_add (T : RegionInsertionTransfer (G := G) A B R f)
     (hR : RegionBlockedTensorInjective (G := G) B R)
     (hC : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (hpos : ∀ e : Edge G, 0 < B.bondDim e)
-    (M M' : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (M M' : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     T.fwd (M + M') = T.fwd M + T.fwd M' := by
   refine regionInsertedCoeff_injective (G := G) B R hR hC hpos f _ _ (fun σ τ => ?_)
   rw [← T.fwd_coeff, regionInsertedCoeff_add, regionInsertedCoeff_add,
@@ -374,7 +374,7 @@ theorem fwd_smul (T : RegionInsertionTransfer (G := G) A B R f)
     (hR : RegionBlockedTensorInjective (G := G) B R)
     (hC : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (hpos : ∀ e : Edge G, 0 < B.bondDim e)
-    (z : ℂ) (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (z : ℂ) (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     T.fwd (z • M) = z • T.fwd M := by
   refine regionInsertedCoeff_injective (G := G) B R hR hC hpos f _ _ (fun σ τ => ?_)
   rw [← T.fwd_coeff, regionInsertedCoeff_smul, regionInsertedCoeff_smul, ← T.fwd_coeff]
@@ -384,8 +384,8 @@ noncomputable def fwdLinearMap (T : RegionInsertionTransfer (G := G) A B R f)
     (hR : RegionBlockedTensorInjective (G := G) B R)
     (hC : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (hpos : ∀ e : Edge G, 0 < B.bondDim e) :
-    Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ →ₗ[ℂ]
-      Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ where
+    Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ →ₗ[ℂ]
+      Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ where
   toFun := T.fwd
   map_add' := T.fwd_add hR hC hpos
   map_smul' z M := T.fwd_smul hR hC hpos z M
@@ -395,8 +395,8 @@ noncomputable def fwdAlgHom (T : RegionInsertionTransfer (G := G) A B R f)
     (hR : RegionBlockedTensorInjective (G := G) B R)
     (hC : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (hpos : ∀ e : Edge G, 0 < B.bondDim e) :
-    Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ →ₐ[ℂ]
-      Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ :=
+    Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ →ₐ[ℂ]
+      Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ :=
   AlgHom.ofLinearMap (T.fwdLinearMap hR hC hpos) T.fwd_one T.fwd_mul
 
 /-- The forward transfer as a `ℂ`-algebra equivalence between the bond matrix
@@ -412,15 +412,15 @@ noncomputable def fwdAlgEquiv (T : RegionInsertionTransfer (G := G) A B R f)
     (hRB : RegionBlockedTensorInjective (G := G) B R)
     (hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (hposB : ∀ e : Edge G, 0 < B.bondDim e) :
-    Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ ≃ₐ[ℂ]
-      Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ where
+    Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ ≃ₐ[ℂ]
+      Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ where
   toFun := T.fwd
   invFun := T.bwd
   left_inv M := T.bwd_fwd hRA hCA hposA M
   right_inv N := T.fwd_bwd hRB hCB hposB N
   map_mul' := T.fwd_mul
   map_add' := T.fwd_add hRB hCB hposB
-  commutes' z := (T.fwdAlgHom hRB hCB hposB).commutes z
+  map_smul' z M := map_smul (T.fwdAlgHom hRB hCB hposB) z M
 
 end RegionInsertionTransfer
 
@@ -454,14 +454,14 @@ theorem exists_regionEdgeGauge_of_transfer
     (hRB : RegionBlockedTensorInjective (G := G) B R)
     (hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (hposB : ∀ e : Edge G, 0 < B.bondDim e) :
-    ∃ hEdge : A.bondDim f.1 = B.bondDim f.1,
-      ∃ Z : GL (Fin (B.bondDim f.1)) ℂ,
-        ∀ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
-          T.fwd M = (Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+    ∃ hEdge : A.bondDim f.val = B.bondDim f.val,
+      ∃ Z : GL (Fin (B.bondDim f.val)) ℂ,
+        ∀ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
+          T.fwd M = (Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
               Matrix.reindexAlgEquiv ℂ ℂ (finCongr hEdge) M *
-              ((Z⁻¹ : GL (Fin (B.bondDim f.1)) ℂ) :
-                Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) :=
-  edgeGaugeFromInsertionAlgebraIsomorphism (G := G) A B f.1
+              ((Z⁻¹ : GL (Fin (B.bondDim f.val)) ℂ) :
+                Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) :=
+  edgeGaugeFromInsertionAlgebraIsomorphism (G := G) A B f.val
     (T.fwdAlgEquiv hRA hCA hposA hRB hCB hposB)
 
 end PEPS

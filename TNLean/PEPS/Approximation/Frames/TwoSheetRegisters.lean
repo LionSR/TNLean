@@ -253,7 +253,7 @@ theorem usesOnly_correctionWord
     (X.correctionWord P σ).UsesOnly {P} := fun r hr ↦
   ⟨rfl, fun y x ↦ by
     rw [correctionAt, Function.update_of_ne hr, one_kronecker_one, reindex_apply, submatrix_apply,
-      Equiv.symm_symm, one_apply, cast_eq]
+      Equiv.symm_symm, Matrix.one_apply, cast_eq]
     simp only [EmbeddingLike.apply_eq_iff_eq]
     split_ifs <;> rfl⟩
 
@@ -285,11 +285,11 @@ theorem op_correctionWord
     (fun p ↦ (X.outEquiv p (x p)).2)
   rw [correctionWord, Word.op, PartyCircuit.op_localOps, piKronecker_apply]
   simp only [correctionAt, reindex_apply, submatrix_apply, Equiv.symm_symm, kroneckerMap_apply,
-    one_apply, ite_mul, one_mul, zero_mul]
+    Matrix.one_apply, ite_mul, one_mul, zero_mul]
   rw [piKronecker_apply] at hcyx
   rw [Fintype.prod_ite_zero, hcyx]
   simp only [liftTags, reindex_apply, submatrix_apply, Equiv.symm_symm, kroneckerMap_apply,
-    one_apply, Equiv.prodProdProdComm_apply, ite_mul, one_mul, zero_mul]
+    Matrix.one_apply, Equiv.prodProdProdComm_apply, ite_mul, one_mul, zero_mul]
   refine if_congr ?_ rfl rfl
   constructor
   · intro h

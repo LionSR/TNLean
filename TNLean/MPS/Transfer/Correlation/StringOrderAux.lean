@@ -661,7 +661,7 @@ theorem boundaryState_invariant_of_virtualUnitary_of_irreducible
               _ = (star μ * μ) • (((V * B i * Vᴴ)ᴴ) * ρ * (V * B i * Vᴴ)) := by
                     simp [Matrix.conjTranspose_smul, smul_smul, Matrix.mul_assoc, mul_comm]
               _ = (star μ * μ) • (V * ((B i)ᴴ * Λ * B i) * Vᴴ) := by
-                    congr 1
+                    refine congrArg ((star μ * μ) • ·) ?_
                     calc
                       ((V * B i * Vᴴ)ᴴ) * ρ * (V * B i * Vᴴ)
                           = (V * (B i)ᴴ * Vᴴ) * (V * Λ * Vᴴ) * (V * B i * Vᴴ) := by

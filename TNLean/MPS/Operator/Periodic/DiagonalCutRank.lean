@@ -43,7 +43,7 @@ open Matrix
 
 namespace Matrix
 
-variable {D : ℕ} {r c : Type*} [Fintype c]
+variable {D : ℕ} {r c : Type*}
 
 /-- The matrix of trace pairings $(x,y) \mapsto \operatorname{tr}(A_xB_y)$
 between two finite families of square matrices. -/
@@ -57,11 +57,12 @@ ordinary complex rank at most $D^2$.
 
 This is the finite-dimensional factorization
 $\operatorname{tr}(A_xB_y)=\sum_{a,b}(A_x)_{ab}(B_y)_{ba}$. -/
-private theorem rank_traceMulMatrix_le
+private theorem rank_traceMulMatrix_le [Finite c]
     (A : r → Matrix (Fin D) (Fin D) ℂ)
     (B : c → Matrix (Fin D) (Fin D) ℂ) :
     (traceMulMatrix A B).rank ≤ D * D := by
   classical
+  cases nonempty_fintype c
   let X : Matrix r (Fin D × Fin D) ℂ := fun x ab ↦ A x ab.1 ab.2
   let Y : Matrix (Fin D × Fin D) c ℂ := fun ab y ↦ B y ab.2 ab.1
   have hfactor : traceMulMatrix A B = X * Y := by
@@ -141,7 +142,7 @@ theorem diagonalCut_classicalMutualInformation_le_two_log [NeZero D]
     rw [← Matrix.rank_map_algebraMap (L := ℂ) W, hmap, hcut]
     exact diagonalCutMatrix_rank_le M L R
   have hPrank_pos : 0 < P.rank := by
-    rw [Matrix.rank, Module.finrank_pos_iff_exists_ne_zero]
+    rw [← Matrix.finrank_range_mulVecLin, Module.finrank_pos_iff_exists_ne_zero]
     by_contra h
     push Not at h
     have hrange : LinearMap.range P.mulVecLin = ⊥ := by

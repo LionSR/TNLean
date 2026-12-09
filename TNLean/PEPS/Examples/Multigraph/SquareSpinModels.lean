@@ -105,7 +105,7 @@ theorem labelledTorusStateCoeff_aklt (σ : TorusVertex width height → Fin 16) 
     ring
   simp_rw [hbond]
   rw [labelledTorusStateCoeff_eq_sum]
-  simp only [akltSiteTensor, akltSiteTensorFun, mul_apply, Fintype.prod_sum]
+  simp only [akltSiteTensor, akltSiteTensorFun, Matrix.mul_apply, Fintype.prod_sum]
   calc _ = ∑ τ : TorusVertex width height → Fin 4 → Fin 2,
         ∑ hb : TorusVertex width height → Fin 2, ∑ vb : TorusVertex width height → Fin 2,
           ∏ v, symProjector (finFunctionFinEquiv.symm (σ v)) (τ v) *
@@ -265,61 +265,61 @@ theorem labelledTorusOrientedRVBCoeff_eq_sum_dimer
     labelledTorusOrientedRVBCoeff sign σ =
       ∑ c : {c : TorusLabelledBond width height → Bool // IsLabelledTorusDimerCovering c},
         ∏ e : TorusLabelledBond width height,
-          if c.1 e then (sign e : ℂ) * rvbLabelledBondSinglet σ e else 1 := by
+          if c.val e then (sign e : ℂ) * rvbLabelledBondSinglet σ e else 1 := by
   rw [labelledTorusOrientedRVBCoeff, labelledTorusBondStateCoeff_eq_torusBondNetwork]
   change torusBondNetwork _ (fun v => Matrix.diagonal _) (fun v => Matrix.diagonal _) = _
   rw [torusBondNetwork_diagonal, ← Fintype.sum_prod_type']
   let enc : {c : TorusLabelledBond width height → Bool // IsLabelledTorusDimerCovering c} →
       (TorusVertex width height → Fin 3) × (TorusVertex width height → Fin 3) :=
-    fun c => rvbCoveringBonds σ (fun v => c.1 (v, false), fun v => c.1 (v, true))
+    fun c => rvbCoveringBonds σ (fun v => c.val (v, false), fun v => c.val (v, true))
   have hval : ∀ c : {c : TorusLabelledBond width height → Bool // IsLabelledTorusDimerCovering c},
       (∏ v, (if (enc c).1 v = 2 then (1 : ℂ) else (sign (v, false) : ℂ)) *
           (if (enc c).2 v = 2 then (1 : ℂ) else (sign (v, true) : ℂ))) *
         (∏ v, rvbSiteTensor ((enc c).2 v) ((enc c).1 v) ((enc c).2 (v.1, v.2 - 1))
           ((enc c).1 (v.1 - 1, v.2)) (σ v)) =
       ∏ e : TorusLabelledBond width height,
-        if c.1 e then (sign e : ℂ) * rvbLabelledBondSinglet σ e else 1 := by
+        if c.val e then (sign e : ℂ) * rvbLabelledBondSinglet σ e else 1 := by
     intro c
     have hsite : ∀ v : TorusVertex width height,
         rvbSiteTensor ((enc c).2 v) ((enc c).1 v) ((enc c).2 (v.1, v.2 - 1))
           ((enc c).1 (v.1 - 1, v.2)) (σ v) =
-        (if c.1 ((v.1, v.2 - 1), true) then
+        (if c.val ((v.1, v.2 - 1), true) then
             (rvbSingletY (σ v).castSucc (σ (v.1, v.2 - 1)).castSucc : ℂ) else 1) *
-          (if c.1 ((v.1 - 1, v.2), false) then
+          (if c.val ((v.1 - 1, v.2), false) then
             (rvbSingletY (σ v).castSucc (σ (v.1 - 1, v.2)).castSucc : ℂ) else 1) := by
       intro v
       rw [rvbSiteTensor]
       dsimp only [enc, rvbCoveringBonds]
-      rw [rvbSiteTensorInt_bondLabel _ _ _ _ _ _ _ (c.2 v)]
+      rw [rvbSiteTensorInt_bondLabel _ _ _ _ _ _ _ (c.property v)]
       split_ifs <;> simp
     have hprodSite :
         (∏ v, rvbSiteTensor ((enc c).2 v) ((enc c).1 v) ((enc c).2 (v.1, v.2 - 1))
           ((enc c).1 (v.1 - 1, v.2)) (σ v)) =
-        ∏ v, ((if c.1 (v, false) then
+        ∏ v, ((if c.val (v, false) then
             (rvbSingletY (σ (v.1 + 1, v.2)).castSucc (σ v).castSucc : ℂ) else 1) *
-          (if c.1 (v, true) then
+          (if c.val (v, true) then
             (rvbSingletY (σ (v.1, v.2 + 1)).castSucc (σ v).castSucc : ℂ) else 1)) := by
       simp only [hsite, Finset.prod_mul_distrib]
       rw [mul_comm]
       congr 1
       · exact prod_torus_sub_fst fun a b =>
-          if c.1 (b, false) then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
+          if c.val (b, false) then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
       · exact prod_torus_sub_snd fun a b =>
-          if c.1 (b, true) then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
+          if c.val (b, true) then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
     rw [hprodSite, ← Finset.prod_mul_distrib,
       Fintype.prod_prod_type (f := fun e : TorusLabelledBond width height =>
-        if c.1 e then (sign e : ℂ) * rvbLabelledBondSinglet σ e else 1)]
+        if c.val e then (sign e : ℂ) * rvbLabelledBondSinglet σ e else 1)]
     refine Finset.prod_congr rfl fun v _ => ?_
     simp only [Fintype.prod_bool, rvbLabelledBondSinglet, torusLabelledBondTail,
       torusLabelledBondHead, ↓reduceIte, Bool.false_eq_true, enc, rvbCoveringBonds]
-    have hf : (rvbBondLabel (c.1 (v, false)) (σ v) = 2) ↔ c.1 (v, false) = false := by
-      have hne := rvbBondLabel_ne_two_iff (c.1 (v, false)) (σ v)
-      cases h : c.1 (v, false) <;> simp_all
-    have ht : (rvbBondLabel (c.1 (v, true)) (σ v) = 2) ↔ c.1 (v, true) = false := by
-      have hne := rvbBondLabel_ne_two_iff (c.1 (v, true)) (σ v)
-      cases h : c.1 (v, true) <;> simp_all
+    have hf : (rvbBondLabel (c.val (v, false)) (σ v) = 2) ↔ c.val (v, false) = false := by
+      have hne := rvbBondLabel_ne_two_iff (c.val (v, false)) (σ v)
+      cases h : c.val (v, false) <;> simp_all
+    have ht : (rvbBondLabel (c.val (v, true)) (σ v) = 2) ↔ c.val (v, true) = false := by
+      have hne := rvbBondLabel_ne_two_iff (c.val (v, true)) (σ v)
+      cases h : c.val (v, true) <;> simp_all
     simp only [hf, ht]
-    cases c.1 (v, false) <;> cases c.1 (v, true) <;> simp
+    cases c.val (v, false) <;> cases c.val (v, true) <;> simp
     ring
   symm
   refine Finset.sum_bij_ne_zero (fun c _ _ => enc c) (fun _ _ _ => Finset.mem_univ _) ?_ ?_ ?_
@@ -331,14 +331,14 @@ theorem labelledTorusOrientedRVBCoeff_eq_sum_dimer
     cases b
     · have hv := congrFun h1 v
       simp only [enc, rvbCoveringBonds] at hv
-      have e1 := rvbBondLabel_ne_two_iff (c₁.1 (v, false)) (σ v)
-      have e2 := rvbBondLabel_ne_two_iff (c₂.1 (v, false)) (σ v)
+      have e1 := rvbBondLabel_ne_two_iff (c₁.val (v, false)) (σ v)
+      have e2 := rvbBondLabel_ne_two_iff (c₂.val (v, false)) (σ v)
       rw [hv] at e1
       exact Bool.eq_iff_iff.mpr (e1.symm.trans e2)
     · have hv := congrFun h2 v
       simp only [enc, rvbCoveringBonds] at hv
-      have e1 := rvbBondLabel_ne_two_iff (c₁.1 (v, true)) (σ v)
-      have e2 := rvbBondLabel_ne_two_iff (c₂.1 (v, true)) (σ v)
+      have e1 := rvbBondLabel_ne_two_iff (c₁.val (v, true)) (σ v)
+      have e2 := rvbBondLabel_ne_two_iff (c₂.val (v, true)) (σ v)
       rw [hv] at e1
       exact Bool.eq_iff_iff.mpr (e1.symm.trans e2)
   · intro x _ hx
@@ -370,7 +370,7 @@ theorem labelledTorusStateCoeff_rvb (σ : TorusVertex width height → Fin 2) :
     labelledTorusStateCoeff rvbSiteTensor σ =
       ∑ c : {c : TorusLabelledBond width height → Bool // IsLabelledTorusDimerCovering c},
         ∏ e : TorusLabelledBond width height,
-          if c.1 e then rvbLabelledBondSinglet σ e else 1 := by
+          if c.val e then rvbLabelledBondSinglet σ e else 1 := by
   have h1 : (fun _ : TorusLabelledBond width height => rvbBondSignMatrix 1) = fun _ => 1 := by
     funext _
     ext i j
@@ -571,46 +571,46 @@ theorem labelledTorusStateCoeff_rvb_two_three_eq_zero (σ : TorusVertex 2 3 → 
   rw [labelledTorusStateCoeff_rvb]
   let D := {c : TorusLabelledBond 2 3 → Bool // IsLabelledTorusDimerCovering c}
   let swap : D ≃ D :=
-    { toFun := fun c => ⟨rvbTwoThreeSwapRow (rvbTwoThreeFirstHorizRow c.1) c.1,
-        rvbTwoThreeSwapRow_covering c.2 _⟩
-      invFun := fun c => ⟨rvbTwoThreeSwapRow (rvbTwoThreeFirstHorizRow c.1) c.1,
-        rvbTwoThreeSwapRow_covering c.2 _⟩
+    { toFun := fun c => ⟨rvbTwoThreeSwapRow (rvbTwoThreeFirstHorizRow c.val) c.val,
+        rvbTwoThreeSwapRow_covering c.property _⟩
+      invFun := fun c => ⟨rvbTwoThreeSwapRow (rvbTwoThreeFirstHorizRow c.val) c.val,
+        rvbTwoThreeSwapRow_covering c.property _⟩
       left_inv := fun c => Subtype.ext (by
         simp [rvbTwoThreeFirstHorizRow_swap, rvbTwoThreeSwapRow_invol])
       right_inv := fun c => Subtype.ext (by
         simp [rvbTwoThreeFirstHorizRow_swap, rvbTwoThreeSwapRow_invol]) }
   let w : D → ℂ := fun c =>
-    ∏ e : TorusLabelledBond 2 3, if c.1 e then rvbLabelledBondSinglet σ e else 1
+    ∏ e : TorusLabelledBond 2 3, if c.val e then rvbLabelledBondSinglet σ e else 1
   have hneg : ∀ c : D, w (swap c) = -w c := by
     intro c
-    set y₀ := rvbTwoThreeFirstHorizRow c.1
-    have hactive : (c.1 ((0, y₀), false) || c.1 ((1, y₀), false)) = true := by
-      rcases covering_two_three_has_horiz c.2 with h0 | h1 | h2
+    set y₀ := rvbTwoThreeFirstHorizRow c.val
+    have hactive : (c.val ((0, y₀), false) || c.val ((1, y₀), false)) = true := by
+      rcases covering_two_three_has_horiz c.property with h0 | h1 | h2
       · simp [y₀, rvbTwoThreeFirstHorizRow, h0]
-      · by_cases h0 : (c.1 ((0, 0), false) || c.1 ((1, 0), false)) = true
+      · by_cases h0 : (c.val ((0, 0), false) || c.val ((1, 0), false)) = true
         · simp [y₀, rvbTwoThreeFirstHorizRow, h0]
         · simp [y₀, rvbTwoThreeFirstHorizRow, h0, h1]
-      · by_cases h0 : (c.1 ((0, 0), false) || c.1 ((1, 0), false)) = true
+      · by_cases h0 : (c.val ((0, 0), false) || c.val ((1, 0), false)) = true
         · simp [y₀, rvbTwoThreeFirstHorizRow, h0]
-        · by_cases h1 : (c.1 ((0, 1), false) || c.1 ((1, 1), false)) = true
+        · by_cases h1 : (c.val ((0, 1), false) || c.val ((1, 1), false)) = true
           · simp [y₀, rvbTwoThreeFirstHorizRow, h0, h1]
           · simp [y₀, rvbTwoThreeFirstHorizRow, h0, h1, h2]
-    have hnotboth : ¬(c.1 ((0, y₀), false) = true ∧ c.1 ((1, y₀), false) = true) := by
+    have hnotboth : ¬(c.val ((0, y₀), false) = true ∧ c.val ((1, y₀), false) = true) := by
       rintro ⟨h0, h1⟩
-      have hc0 := c.2 (0, y₀)
+      have hc0 := c.property (0, y₀)
       have hsub : (0 : ZMod 2) - 1 = 1 := by decide
       simp only [hsub, h0, h1] at hc0
-      generalize c.1 ((0, y₀), true) = a at hc0
-      generalize c.1 ((0, y₀ - 1), true) = b at hc0
+      generalize c.val ((0, y₀), true) = a at hc0
+      generalize c.val ((0, y₀ - 1), true) = b at hc0
       cases a <;> cases b <;> simp at hc0
     have hrowNeg :
-        (if (swap c).1 ((0, y₀), false) then rvbLabelledBondSinglet σ ((0, y₀), false) else 1) *
-        (if (swap c).1 ((1, y₀), false) then rvbLabelledBondSinglet σ ((1, y₀), false) else 1) =
-        -((if c.1 ((0, y₀), false) then rvbLabelledBondSinglet σ ((0, y₀), false) else 1) *
-          (if c.1 ((1, y₀), false) then rvbLabelledBondSinglet σ ((1, y₀), false) else 1)) := by
-      have hs0 : (swap c).1 ((0, y₀), false) = c.1 ((1, y₀), false) := by
+        (if (swap c).val ((0, y₀), false) then rvbLabelledBondSinglet σ ((0, y₀), false) else 1) *
+        (if (swap c).val ((1, y₀), false) then rvbLabelledBondSinglet σ ((1, y₀), false) else 1) =
+        -((if c.val ((0, y₀), false) then rvbLabelledBondSinglet σ ((0, y₀), false) else 1) *
+          (if c.val ((1, y₀), false) then rvbLabelledBondSinglet σ ((1, y₀), false) else 1)) := by
+      have hs0 : (swap c).val ((0, y₀), false) = c.val ((1, y₀), false) := by
         simp [swap, rvbTwoThreeSwapRow, y₀, show (0 : ZMod 2) + 1 = 1 from rfl]
-      have hs1 : (swap c).1 ((1, y₀), false) = c.1 ((0, y₀), false) := by
+      have hs1 : (swap c).val ((1, y₀), false) = c.val ((0, y₀), false) := by
         simp [swap, rvbTwoThreeSwapRow, y₀, show (1 : ZMod 2) + 1 = 0 from by decide]
       have hanti : rvbLabelledBondSinglet σ ((1, y₀), false) =
           -rvbLabelledBondSinglet σ ((0, y₀), false) := by
@@ -619,7 +619,7 @@ theorem labelledTorusStateCoeff_rvb_two_three_eq_zero (σ : TorusVertex 2 3 → 
           show (1 : ZMod 2) + 1 = 0 from by decide]
         exact_mod_cast rvbSingletY_antisymm (σ (0, y₀)) (σ (1, y₀))
       rw [hs0, hs1]
-      cases h0 : c.1 ((0, y₀), false) <;> cases h1 : c.1 ((1, y₀), false)
+      cases h0 : c.val ((0, y₀), false) <;> cases h1 : c.val ((1, y₀), false)
       · simp [h0, h1] at hactive
       · simp [hanti]
       · simp [hanti]
@@ -628,8 +628,8 @@ theorem labelledTorusStateCoeff_rvb_two_three_eq_zero (σ : TorusVertex 2 3 → 
     have hpair : (((0 : ZMod 2), y₀), false) ≠ (((1 : ZMod 2), y₀), false) := fun h =>
       (by decide : (0 : ZMod 2) ≠ 1) (Prod.ext_iff.mp (Prod.ext_iff.mp h).1).1
     have hother : ∀ e ∈ Sᶜ,
-        (if (swap c).1 e then rvbLabelledBondSinglet σ e else 1) =
-          (if c.1 e then rvbLabelledBondSinglet σ e else 1) := by
+        (if (swap c).val e then rvbLabelledBondSinglet σ e else 1) =
+          (if c.val e then rvbLabelledBondSinglet σ e else 1) := by
       intro ⟨⟨x, y⟩, b⟩ he
       have hmem : ((x, y), b) ∉ S := Finset.mem_compl.mp he
       cases b
@@ -702,7 +702,7 @@ theorem labelledTorusOrientedRVBCoeff_two_three_witness :
       exact horizCov_count x (f y)⟩
   have hval : ∀ f : ZMod 3 → Bool,
       (∏ e : TorusLabelledBond 2 3,
-        if (horizCov f).1 e then
+        if (horizCov f).val e then
           (rvbTwoColumnSign e : ℂ) * rvbLabelledBondSinglet rvbTwoThreeWitnessSpin e
         else 1) = 1 := by
     intro f
@@ -712,7 +712,7 @@ theorem labelledTorusOrientedRVBCoeff_two_three_witness :
     · simp [horizCov]
   calc
     (∑ c : D, ∏ e : TorusLabelledBond 2 3,
-        if c.1 e then (rvbTwoColumnSign e : ℂ) * rvbLabelledBondSinglet rvbTwoThreeWitnessSpin e
+        if c.val e then (rvbTwoColumnSign e : ℂ) * rvbLabelledBondSinglet rvbTwoThreeWitnessSpin e
         else 1)
       = ∑ f : ZMod 3 → Bool, (1 : ℂ) := by
           symm
@@ -724,10 +724,10 @@ theorem labelledTorusOrientedRVBCoeff_two_three_witness :
             simp only [horizCov, Bool.not_false, Bool.true_and] at he
             cases h1 : f₁ y <;> cases h2 : f₂ y <;> simp [h1, h2] at he ⊢
           · intro c _ hc
-            have hvert0 : ∀ v : TorusVertex 2 3, c.1 (v, true) = false := by
+            have hvert0 : ∀ v : TorusVertex 2 3, c.val (v, true) = false := by
               intro v
               by_contra htrue
-              have hct : c.1 (v, true) = true := Bool.eq_true_of_not_eq_false htrue
+              have hct : c.val (v, true) = true := Bool.eq_true_of_not_eq_false htrue
               apply hc
               refine Finset.prod_eq_zero (Finset.mem_univ (v, true)) ?_
               simp only [hct, ↓reduceIte, rvbLabelledBondSinglet, torusLabelledBondTail,
@@ -735,16 +735,16 @@ theorem labelledTorusOrientedRVBCoeff_two_three_witness :
               have hdiag : ∀ a : Fin 2, (rvbSingletY a.castSucc a.castSucc : ℂ) = 0 := by
                 intro a; fin_cases a <;> simp [rvbSingletY]
               rw [hdiag, mul_zero]
-            let f : ZMod 3 → Bool := fun y => c.1 ((1, y), false)
+            let f : ZMod 3 → Bool := fun y => c.val ((1, y), false)
             refine ⟨f, Finset.mem_univ _, one_ne_zero, Subtype.ext ?_⟩
             funext ⟨⟨x, y⟩, b⟩
             cases b
-            · have hrow := c.2 (0, y)
+            · have hrow := c.property (0, y)
               have hsub : (0 : ZMod 2) - 1 = 1 := by decide
               simp only [hsub, hvert0] at hrow
-              have hne : c.1 ((0, y), false) = !c.1 ((1, y), false) := by
-                generalize c.1 ((0, y), false) = a at hrow ⊢
-                generalize c.1 ((1, y), false) = b at hrow ⊢
+              have hne : c.val ((0, y), false) = !c.val ((1, y), false) := by
+                generalize c.val ((0, y), false) = a at hrow ⊢
+                generalize c.val ((1, y), false) = b at hrow ⊢
                 cases a <;> cases b <;> simp_all
               have h0 : ∀ b : Bool, decide ((0 : ZMod 2) = if b then 1 else 0) = !b := by decide
               have h1 : ∀ b : Bool, decide ((1 : ZMod 2) = if b then 1 else 0) = b := by decide

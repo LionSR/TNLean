@@ -150,9 +150,9 @@ theorem eventually_eq_of_not_isWallDirection
   have hsc : ∀ᶠ y' in 𝓝 y, G (a • y') = G (a • y) :=
     ((continuous_const_smul a).tendsto y).eventually hloc
   have hn1 : ∀ᶠ y' in 𝓝 y, ‖y'‖ < R :=
-    continuous_norm.continuousAt.eventually (isOpen_Iio.mem_nhds hy)
+    continuous_norm.continuousAt.eventually (isOpen_Iio.mem_nhds (mem_Iio.2 hy))
   have hn2 : ∀ᶠ y' in 𝓝 y, ‖a • y'‖ < R :=
-    (continuous_const_smul a).norm.continuousAt.eventually (isOpen_Iio.mem_nhds haR)
+    (continuous_const_smul a).norm.continuousAt.eventually (isOpen_Iio.mem_nhds (mem_Iio.2 haR))
   filter_upwards [hsc, hn1, hn2] with y' h1 h2 h3
   rw [← hcon y' a ha0 h2 h3, h1, hcon y a ha0 hy haR]
 

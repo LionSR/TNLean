@@ -317,7 +317,7 @@ theorem exists_pgvwc07_chain_root {n : ℕ} (lam : ℕ → ℂ) (hne : ∃ k < n
     by_contra hle
     push Not at hle
     have hp := Polynomial.eq_C_of_degree_le_zero hle
-    have := congrArg (fun q => Polynomial.coeff q (n - k₀)) hp
+    have := congrArg (fun q : ℂ[X] => q.coeff (n - k₀)) hp
     simp only [hcoeff, Polynomial.coeff_C] at this
     rw [ite_eq_right (by omega)] at this
     exact hlam this

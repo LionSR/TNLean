@@ -69,6 +69,7 @@ theorem isNormal_mulDiagonal_iff (M : MPTensor (α × α) (Fin D)) {c : α → �
     funext ⟨i, j⟩
     rfl
   rw [h]
-  exact MPSTensor.isNormal_letterSmul_iff (fun a ↦ hc a.2) M
+  have key := MPSTensor.isNormal_letterSmul_iff (fun a ↦ hc a.2) M
+  exact key
 
 end MPOTensor

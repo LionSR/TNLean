@@ -116,7 +116,7 @@ theorem toMatrix'_leftRegularFun (g h h' : G) :
 theorem toMatrix'_leftRegularFun_mem_unitaryGroup (g : G) :
     LinearMap.toMatrix' (leftRegularFun g) ∈ Matrix.unitaryGroup G ℂ := by
   refine mem_unitaryGroup_of_dotProduct fun x y => ?_
-  simp only [Matrix.toLin'_toMatrix', ← Matrix.toLin'_apply]
+  simp only [LinearMap.toMatrix'_mulVec]
   simp only [leftRegularFun_apply, dotProduct, Pi.star_apply]
   exact Fintype.sum_equiv (Equiv.mulLeft g⁻¹) _ _ fun h => rfl
 
@@ -133,18 +133,18 @@ noncomputable def kroneckerRep (ρ : Representation ℂ G (ι → ℂ))
   toFun g := Matrix.toLin' (LinearMap.toMatrix' (ρ g) ⊗ₖ LinearMap.toMatrix' (τ g))
   map_one' := by
     rw [ρ.map_one, τ.map_one, LinearMap.toMatrix'_one, LinearMap.toMatrix'_one,
-      Matrix.one_kronecker_one, Matrix.toLin'_one]
+      Matrix.one_kronecker_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' g h := by
     rw [ρ.map_mul, τ.map_mul, LinearMap.toMatrix'_mul, LinearMap.toMatrix'_mul,
-      Matrix.mul_kronecker_mul, Matrix.toLin'_mul]
+      Matrix.mul_kronecker_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 theorem toMatrix'_kroneckerRep (ρ : Representation ℂ G (ι → ℂ))
     (τ : Representation ℂ G (κ → ℂ)) (g : G) :
     LinearMap.toMatrix' (kroneckerRep ρ τ g) =
       LinearMap.toMatrix' (ρ g) ⊗ₖ LinearMap.toMatrix' (τ g) :=
-  LinearMap.toMatrix'_toLin' _
+  Matrix.toMatrix'_mulVecLin _
 
 theorem toMatrix'_kroneckerRep_mem_unitaryGroup {ρ : Representation ℂ G (ι → ℂ)}
     {τ : Representation ℂ G (κ → ℂ)}
@@ -167,8 +167,8 @@ theorem star_averageMap_dotProduct {ρ : Representation ℂ G (ι → ℂ)}
     star (ρ.averageMap u) ⬝ᵥ w = star u ⬝ᵥ ρ.averageMap w := by
   have hg : ∀ g, star (ρ g u) ⬝ᵥ w = star u ⬝ᵥ ρ g⁻¹ w := fun g => by
     have h := Matrix.star_mulVec_dotProduct_mulVec_of_mem_unitary (hρ g) u (ρ g⁻¹ w)
-    simp only [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix'] at h
-    rw [← h, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    simp only [LinearMap.toMatrix'_mulVec] at h
+    rw [← h, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   rw [averageMap_apply_eq_sum, averageMap_apply_eq_sum, star_smul, smul_dotProduct,
     dotProduct_smul, star_sum, sum_dotProduct, dotProduct_sum]
   simp only [hg]
@@ -310,8 +310,8 @@ theorem linkContractionCoord_comp_kroneckerRep {σA : Representation ℂ G (α �
     rw [Finset.sum_comm] at this
     simpa only [Finset.sum_ite_eq, Finset.mem_univ, ite_true] using this
   apply LinearMap.toMatrix'.injective
-  rw [LinearMap.toMatrix'_comp, linkContractionCoord, LinearMap.toMatrix'_toLin',
-    toMatrix'_kroneckerRep]
+  rw [LinearMap.toMatrix'_comp, linkContractionCoord, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin, toMatrix'_kroneckerRep]
   ext ⟨k, l⟩ ⟨a', b'⟩
   simp only [Matrix.mul_apply, linkContractionMatrix, Matrix.of_apply, Matrix.kroneckerMap_apply,
     Fintype.sum_prod_type]
@@ -353,7 +353,8 @@ theorem star_linkContractionCoord_dotProduct {σA : Representation ℂ G (α →
     (toMatrix'_kroneckerRep_mem_unitaryGroup toMatrix'_leftRegularFun_mem_unitaryGroup hσB)
     hBinv hcB
   have hG := conjTranspose_linkContractionMatrix_mul_eq hGA hGB
-  rw [linkContractionCoord, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.star_mulVec,
+  rw [linkContractionCoord, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+    Matrix.star_mulVec,
     ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, hG,
     Matrix.smul_mulVec, LinearMap.toMatrix'_mulVec, dotProduct_smul, smul_eq_mul]
 
@@ -382,8 +383,9 @@ theorem toLin'_conjTranspose_comp_linkContractionCoord [DecidableEq κA] [Decida
   have hGB := conjTranspose_toMatrix'_mul_toMatrix'
     (toMatrix'_kroneckerRep_mem_unitaryGroup toMatrix'_leftRegularFun_mem_unitaryGroup hσB)
     hBinv hcB
-  rw [linkContractionCoord, ← Matrix.toLin'_mul, conjTranspose_linkContractionMatrix_mul_eq hGA hGB,
-    map_smul, Matrix.toLin'_toMatrix']
+  rw [linkContractionCoord, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+    conjTranspose_linkContractionMatrix_mul_eq hGA hGB, ← Matrix.toLin'_apply', map_smul,
+    Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
 
 /-- Source: arXiv:1001.3807, Lemma 6.2 (stability of isometry under concatenation),
 `Papers/1001.3807/paper_v3.tex` lines 1704–1716, for the contraction of one link of two PEPS
@@ -503,7 +505,8 @@ theorem tensorCoord_comp_linkContraction_comp_pairCoord
   refine (Pi.basisFun ℂ (α × β)).ext fun p => funext fun q => ?_
   simp only [Pi.basisFun_apply, LinearMap.comp_apply, pairCoord_single, linkContraction_tmul,
     linkVector_eq_sum_basis (MonoidAlgebra.basis G ℂ), map_sum, TensorProduct.map_tmul,
-    linkContractionCoord, Matrix.toLin'_apply, Matrix.mulVec_single_one, Matrix.col_apply,
+    linkContractionCoord, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_single_one,
+    Matrix.col_apply,
     linkContractionMatrix, Matrix.of_apply, LinearMap.toMatrix'_apply, linkLeftCoord_single,
     linkRightCoord_single, Finset.sum_apply, tensorCoord_tmul, TensorProduct.mk_apply,
     LinearMap.flip_apply]
@@ -538,7 +541,8 @@ theorem linkLeftCoord_comp_kroneckerRep (σA : Representation ℂ G (α → ℂ)
     simp only [MonoidAlgebra.basis, MonoidAlgebra.coeffLinearEquiv_apply,
       ofMulAction_single, smul_eq_mul, MonoidAlgebra.coeff_single, Finsupp.single_apply,
       inv_mul_eq_iff_eq_mul]
-  simp only [Pi.basisFun_apply, LinearMap.comp_apply, linkLeftCoord_single, tprod_apply,
+  simp only [Pi.basisFun_apply, LinearMap.comp_apply, linkLeftCoord_single,
+    Representation.tprod_apply,
     TensorProduct.map_tmul, dual_apply, h1, map_sum, map_smul, linkLeftCoord_single, ← h3, ← h2,
     TensorProduct.sum_tmul, TensorProduct.smul_tmul']
 
@@ -567,7 +571,8 @@ theorem linkRightCoord_comp_kroneckerRep (σB : Representation ℂ G (β → ℂ
   have h3 : MonoidAlgebra.basis G ℂ (g * p.1) =
       leftRegular ℂ G g (MonoidAlgebra.basis G ℂ p.1) := by
     simp [MonoidAlgebra.basis_apply, ofMulAction_single, smul_eq_mul]
-  simp only [Pi.basisFun_apply, LinearMap.comp_apply, linkRightCoord_single, tprod_apply,
+  simp only [Pi.basisFun_apply, LinearMap.comp_apply, linkRightCoord_single,
+    Representation.tprod_apply,
     TensorProduct.map_tmul, h1, map_sum, map_smul, ← h3, ← h2, TensorProduct.tmul_sum,
     TensorProduct.tmul_smul]
 
@@ -595,7 +600,7 @@ theorem pairCoord_comp_kroneckerRep (σA : Representation ℂ G (α → ℂ))
   have h2' : (∑ b', LinearMap.toMatrix' (σB g) b' p.2 • Pi.single b' (1 : ℂ)) =
       σB g (Pi.single p.2 1) :=
     funext fun b'' => by simp [Finset.sum_apply, Pi.single_apply, LinearMap.toMatrix'_apply]
-  simp only [Pi.basisFun_apply, LinearMap.comp_apply, pairCoord_single, tprod_apply,
+  simp only [Pi.basisFun_apply, LinearMap.comp_apply, pairCoord_single, Representation.tprod_apply,
     TensorProduct.map_tmul, h1, map_sum, map_smul, ← h2, ← h2', TensorProduct.sum_tmul,
     TensorProduct.tmul_sum, TensorProduct.smul_tmul', TensorProduct.tmul_smul]
   simp only [Finset.smul_sum, ← TensorProduct.smul_tmul', smul_smul]

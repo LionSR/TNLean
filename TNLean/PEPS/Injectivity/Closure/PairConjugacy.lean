@@ -122,8 +122,9 @@ theorem pairConjugacyClass_eq_iff_centralizer (g h k : G) :
     pairConjugacyClass G (g, h) = pairConjugacyClass G (g, k) ↔
       ∃ x : Subgroup.centralizer ({g} : Set G), h = (x : G) * k * (x : G)⁻¹ := by
   rw [pairConjugacyClass_eq_iff]
-  simp [Subtype.exists, Subgroup.mem_centralizer_singleton_iff, eq_mul_inv_iff_mul_eq,
-    eq_comm]
+  simp only [Subtype.exists, Subgroup.mem_centralizer_singleton_iff, eq_mul_inv_iff_mul_eq,
+    exists_prop]
+  exact exists_congr fun x ↦ and_congr_left' eq_comm
 
 section Abelian
 
@@ -147,11 +148,11 @@ def pairConjugacyClassEquivOfCommGroup : PairConjugacyClass A ≃ A × A where
 /-- For an abelian group all pairs commute, so the torus closure labels are
 exactly the pairs of group elements. -/
 def commutingPairConjugacyClassEquivOfCommGroup : CommutingPairConjugacyClass A ≃ A × A where
-  toFun C := pairConjugacyClassEquivOfCommGroup C.1
+  toFun C := pairConjugacyClassEquivOfCommGroup C.val
   invFun p := ⟨pairConjugacyClass A p, mul_comm p.1 p.2⟩
   left_inv C := by
     apply Subtype.ext
-    exact pairConjugacyClassEquivOfCommGroup.symm_apply_apply C.1
+    exact pairConjugacyClassEquivOfCommGroup.symm_apply_apply C.val
   right_inv _ := rfl
 
 /-- A finite abelian group has `|G|²` commuting pair-conjugacy classes. This

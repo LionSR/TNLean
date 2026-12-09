@@ -165,10 +165,9 @@ theorem expectation_classicalPEPS (β : ℝ) (h : Fin q → Fin q → ℝ)
       (∑ σ : TorusVertex width height → Fin q,
           O σ * (Real.exp (-(β * classicalEnergy h σ)) : ℂ)) /
         ∑ σ : TorusVertex width height → Fin q, (Real.exp (-(β * classicalEnergy h σ)) : ℂ) := by
-  congr 1
-  · refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [mul_right_comm, conj_mul_stateCoeff_classicalPEPS, mul_comm]
-  · exact Finset.sum_congr rfl fun σ _ => conj_mul_stateCoeff_classicalPEPS β h σ
+  refine congrArg₂ (· / ·) (Finset.sum_congr rfl fun σ _ => ?_)
+    (Finset.sum_congr rfl fun σ _ => conj_mul_stateCoeff_classicalPEPS β h σ)
+  rw [mul_right_comm, conj_mul_stateCoeff_classicalPEPS, mul_comm]
 
 end PEPS
 end TNLean

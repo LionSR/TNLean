@@ -256,7 +256,8 @@ theorem bntMPSVectorSpan_le_ker_parentHamiltonian_of_forall_mem_zeroSpace
       LinearMap.ker (Matrix.toLin' (parentRingInteraction B L N).hamiltonian) := by
   refine bntMPSVectorSpan_le_ker_parentHamiltonian_of_forall_annihilates ?_
   intro j
-  rw [Matrix.toLin'_apply, ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ManyBody.Interaction.hamiltonian,
+    Matrix.sum_mulVec]
   exact Finset.sum_eq_zero fun i _ => ManyBody.Interaction.mem_zeroSpace_iff.mp (h j) i
 
 /-- The commuting condition is symmetric: if `h i j` holds, then `h j i` holds. -/
@@ -280,8 +281,6 @@ theorem IsCommutingParentHam.ham_comm_parentRingInteraction_term {A : MPTensor Î
         Matrix.toLin' (parentRingInteraction A L N).hamiltonian := by
   have : NeZero N := NeZero.of_pos i.pos
   simp only [ManyBody.Interaction.hamiltonian, map_sum, Finset.sum_mul, Finset.mul_sum]
-  congr 1
-  ext j : 1
-  exact _h j i
+  exact Finset.sum_congr rfl fun j _ => _h j i
 
 end MPSTensor

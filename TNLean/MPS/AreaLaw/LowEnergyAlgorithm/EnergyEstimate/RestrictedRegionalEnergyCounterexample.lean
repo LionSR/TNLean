@@ -458,7 +458,7 @@ theorem ground_restricted_regional_energy_bounds {L q l r : ℕ}
   have hClow : 0 ≤ (inner ℂ (Matrix.toEuclideanCLM (𝕜 := ℂ) (HM - (eM : ℂ) • 1) g) g).re :=
     hCpos.isPositive_toEuclideanCLM.re_inner_nonneg_left g
   have hCupp : (inner ℂ (Matrix.toEuclideanCLM (𝕜 := ℂ) (HM - (eM : ℂ) • 1) g) g).re ≤ 2 := by
-    simpa [hg1] using hGupper g hg
+    simpa [hg1] using hGupper g (by convert hg using 0)
   have hshift :
       (inner ℂ (Matrix.toEuclideanCLM (𝕜 := ℂ) (HM - (eM : ℂ) • 1) g) g).re =
         (inner ℂ g (Matrix.toEuclideanCLM (𝕜 := ℂ) HM g)).re - eM := by

@@ -395,7 +395,8 @@ theorem exists_five_region_dg_cluster_parameters :
     rw [hDelta]
     simpa only [neg_mul] using htrade R hR0 hR8
   exact ⟨hground, horigin, hE0, hE4, hnorm, hsep, hendpoint, hR0, hR8,
-    hDelta0, hsmall, v, lam, heigen, hclosed, hband, hdim, hTG, hGT, hnewgap⟩
+    hDelta0, hsmall, v, lam, heigen, hclosed, hband, by convert hdim using 0,
+    by convert hTG using 0, by convert hGT using 0, hnewgap⟩
 end TNLean.MPS.AreaLaw
 end
 end

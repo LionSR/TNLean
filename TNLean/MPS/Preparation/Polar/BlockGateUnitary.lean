@@ -61,7 +61,7 @@ theorem exists_unitary_apply_encode {r m : ℕ} {enc : Fin m → Cfg d r}
   let P : Matrix (Cfg d r) (Fin m) ℂ := of fun u y => if u = enc y then 1 else 0
   have hP : Pᴴ * P = 1 := by
     ext y y'
-    simp only [P, mul_apply, conjTranspose_apply, of_apply, one_apply]
+    simp only [P, Matrix.mul_apply, conjTranspose_apply, of_apply, Matrix.one_apply]
     rw [Finset.sum_eq_single (enc y) (fun u _ hu => by simp [hu]) (by simp)]
     simp [henc.eq_iff]
   have hV : (P * G).IsIsometry := by
@@ -69,7 +69,7 @@ theorem exists_unitary_apply_encode {r m : ℕ} {enc : Fin m → Cfg d r}
       Matrix.one_mul]
     exact Unitary.star_mul_self_of_mem hG
   obtain ⟨X, hX, hXV⟩ := exists_mem_unitaryGroup_apply_embedding_eq hV ⟨enc, henc⟩
-  exact ⟨X, hX, fun u x => (hXV u x).trans (by simp [P, mul_apply])⟩
+  exact ⟨X, hX, fun u x => (hXV u x).trans (by simp [P, Matrix.mul_apply])⟩
 
 /-- Placing the configurations of the last `n'` sites of a chain of `n` sites, with the others
 taken from `inputCfg`, gives `inputCfg`. -/
@@ -150,7 +150,7 @@ theorem exists_blockUnitary_of_equiv_mul (hd : 0 < d) {r₁ : ℕ} (hr₁ : 1 �
           Nat.add_le_add (Nat.add_le_add (Nat.add_le_add h2 h1) h4) (le_of_eq h3)
       _ = (K₀ + K₁ + 2 * r₁ + Kg) * q := by ring
   · have hin := hin (π x).1 (π x).2
-    rw [mul_apply, Finset.sum_eq_single (inputCfg hd q (enc x))]
+    rw [Matrix.mul_apply, Finset.sum_eq_single (inputCfg hd q (enc x))]
     · rw [sitePermOp_apply, ite_eq_left hin.symm, mul_one, mul_placeAlong_apply]
       have hce : inputCfg hd q (enc x) ∘ e = enc x := funext fun i => by
         simp only [Function.comp_apply, inputCfg, e, show q - (r₁ + r₁) ≤

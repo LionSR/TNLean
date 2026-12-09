@@ -130,17 +130,7 @@ theorem continuous_uncleTensorInterpolant {α : Type*} [Fintype α] [DecidableEq
     Continuous (uncleTensorInterpolant A P B Q R L) := by
   apply continuous_pi
   intro σ
-  apply continuous_pi
-  intro i
-  apply continuous_pi
-  intro j
-  obtain ⟨i, rfl⟩ := finSumFinEquiv.surjective i
-  obtain ⟨j, rfl⟩ := finSumFinEquiv.surjective j
-  cases i <;> cases j <;>
-    simp only [uncleTensorInterpolant, uncleBlockMatrix, Matrix.reindex_apply,
-      Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.fromBlocks_apply₁₁,
-      Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
-      Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply] <;>
-    fun_prop
+  simp only [uncleTensorInterpolant, uncleBlockMatrix]
+  fun_prop
 
 end MPSTensor

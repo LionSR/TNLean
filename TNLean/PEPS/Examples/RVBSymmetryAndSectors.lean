@@ -167,7 +167,8 @@ theorem rvbSiteMatrix_covariant (U : Matrix (Fin 2) (Fin 2) ℂ) :
     U * rvbSiteMatrix = rvbSiteMatrix * (rvbVirtualAction U ⊗ₖ (rvbVirtualAction U ⊗ₖ
       (rvbVirtualAction (adjugate U)ᵀ ⊗ₖ rvbVirtualAction (adjugate U)ᵀ))) := by
   rw [rvbSiteMatrix_eq_mul, ← Matrix.mul_assoc, rvbProjectorMatrix_covariant,
-    Matrix.mul_assoc, Matrix.mul_assoc]; congr 1
+    Matrix.mul_assoc, Matrix.mul_assoc]
+  refine congrArg (_ * ·) ?_
   simp only [rvbLegMatrix, ← Matrix.mul_kronecker_mul, one_mul, mul_one,
     rvbVirtualAction_mul_rvbSingletY]
 
@@ -574,9 +575,9 @@ theorem rvbSeamState_eq_sum_dimer (x₀ : ZMod width) (y₀ : ZMod height) (a b 
     rvbSeamState x₀ y₀ a b σ =
       ∑ c : {c : (TorusVertex width height → Bool) × (TorusVertex width height → Bool) //
           IsTorusDimerCovering c.1 c.2},
-        ∏ v, ((if c.1.1 v then (if v.1 = x₀ then (-1 : ℂ) ^ a.val else 1) *
+        ∏ v, ((if c.val.1 v then (if v.1 = x₀ then (-1 : ℂ) ^ a.val else 1) *
             (rvbSingletY (σ (v.1 + 1, v.2)).castSucc (σ v).castSucc : ℂ) else 1) *
-          (if c.1.2 v then (if v.2 = y₀ then (-1 : ℂ) ^ b.val else 1) *
+          (if c.val.2 v then (if v.2 = y₀ then (-1 : ℂ) ^ b.val else 1) *
             (rvbSingletY (σ (v.1, v.2 + 1)).castSucc (σ v).castSucc : ℂ) else 1)) := by
   let sign : TorusLabelledBond width height → ℤ := fun e =>
     if e.2 then (if e.1.2 = y₀ then (-1) ^ b.val else 1)
@@ -593,8 +594,8 @@ theorem rvbSeamState_eq_sum_dimer (x₀ : ZMod width) (y₀ : ZMod height) (a b 
   let eCov : {c : TorusLabelledBond width height → Bool // IsLabelledTorusDimerCovering c} ≃
       {c : (TorusVertex width height → Bool) × (TorusVertex width height → Bool) //
         IsTorusDimerCovering c.1 c.2} :=
-    ⟨fun c => ⟨(fun v => c.1 (v, false), fun v => c.1 (v, true)), c.2⟩,
-      fun c => ⟨fun e => if e.2 then c.1.2 e.1 else c.1.1 e.1, c.2⟩,
+    ⟨fun c => ⟨(fun v => c.val (v, false), fun v => c.val (v, true)), c.property⟩,
+      fun c => ⟨fun e => if e.2 then c.val.2 e.1 else c.val.1 e.1, c.property⟩,
       fun _ => Subtype.ext (funext fun ⟨_, b⟩ => by cases b <;> rfl),
       fun _ => Subtype.ext (Prod.ext rfl rfl)⟩
   refine Fintype.sum_equiv eCov _ _ fun c => ?_
@@ -610,9 +611,9 @@ theorem rvbFluxSector_eq_sum_dimer (a b : ZMod 2) (σ : TorusVertex width height
     rvbFluxSector a b σ =
       ∑ c : {c : (TorusVertex width height → Bool) × (TorusVertex width height → Bool) //
           IsTorusDimerCovering c.1 c.2},
-        ∏ v, ((if c.1.1 v then (if v.1 = -1 then (-1 : ℂ) ^ a.val else 1) *
+        ∏ v, ((if c.val.1 v then (if v.1 = -1 then (-1 : ℂ) ^ a.val else 1) *
             (rvbSingletY (σ (v.1 + 1, v.2)).castSucc (σ v).castSucc : ℂ) else 1) *
-          (if c.1.2 v then (if v.2 = -1 then (-1 : ℂ) ^ b.val else 1) *
+          (if c.val.2 v then (if v.2 = -1 then (-1 : ℂ) ^ b.val else 1) *
             (rvbSingletY (σ (v.1, v.2 + 1)).castSucc (σ v).castSucc : ℂ) else 1)) :=
   rvbSeamState_eq_sum_dimer (-1) (-1) a b σ
 
@@ -628,10 +629,10 @@ theorem rvbSeamState_swap (x₀ : ZMod width) (y₀ : ZMod height) (a b : ZMod 2
         IsTorusDimerCovering c.1 c.2} ≃
       {c : (TorusVertex height width → Bool) × (TorusVertex height width → Bool) //
         IsTorusDimerCovering c.1 c.2} :=
-    ⟨fun c => ⟨(fun v => c.1.2 v.swap, fun v => c.1.1 v.swap), fun ⟨y, x⟩ => by
-        simpa [Prod.swap, hcount] using c.2 (x, y)⟩,
-      fun c => ⟨(fun v => c.1.2 v.swap, fun v => c.1.1 v.swap), fun ⟨x, y⟩ => by
-        simpa [Prod.swap, hcount] using c.2 (y, x)⟩,
+    ⟨fun c => ⟨(fun v => c.val.2 v.swap, fun v => c.val.1 v.swap), fun ⟨y, x⟩ => by
+        simpa [Prod.swap, hcount] using c.property (x, y)⟩,
+      fun c => ⟨(fun v => c.val.2 v.swap, fun v => c.val.1 v.swap), fun ⟨x, y⟩ => by
+        simpa [Prod.swap, hcount] using c.property (y, x)⟩,
       fun _ => Subtype.ext (Prod.ext rfl rfl), fun _ => Subtype.ext (Prod.ext rfl rfl)⟩
   refine Fintype.sum_equiv eCov _ _ fun c =>
     Fintype.prod_equiv (Equiv.prodComm (ZMod width) (ZMod height)) _ _ fun ⟨_, _⟩ => by
@@ -768,7 +769,7 @@ theorem rvbFluxSector_rvbHorizWitness [Fact (2 < width)] (hw : Even width) (a b 
       · simp [hx, show x ≠ 0 from fun h => hx (by simp [h])]
     · rw [Fintype.prod_prod_type, Finset.prod_comm]; simp [Finset.prod_const, ZMod.card]
   · intro c _ hc; by_contra hnz
-    have hvert (v : TorusVertex width height) : c.1.2 v = false := by
+    have hvert (v : TorusVertex width height) : c.val.2 v = false := by
       by_contra htrue; apply hnz; refine Finset.prod_eq_zero (Finset.mem_univ v) ?_
       simp [Bool.eq_true_of_not_eq_false htrue, rvbHorizWitness, rvbSingletY_diag]
     have h1val : (1 : ZMod width).val = 1 :=
@@ -778,17 +779,17 @@ theorem rvbFluxSector_rvbHorizWitness [Fact (2 < width)] (hw : Even width) (a b 
         rw [show (1 : ZMod width) + 1 = ((2 : ℕ) : ZMod width) from by norm_num,
           ZMod.val_natCast_of_lt Fact.out]
       simp [rvbWitness1D, h1val, h2]
-    have hone (y : ZMod height) : c.1.1 (1, y) = false := by
+    have hone (y : ZMod height) : c.val.1 (1, y) = false := by
       by_contra htrue; apply hnz; refine Finset.prod_eq_zero (Finset.mem_univ (1, y)) ?_
       simp [Bool.eq_true_of_not_eq_false htrue, rvbHorizWitness, h12, rvbSingletY_diag]
-    have halt (x : ZMod width) (y : ZMod height) : c.1.1 (x + 1, y) = !c.1.1 (x, y) := by
-      have hcount := c.2 (x + 1, y); simp only [hvert, add_sub_cancel_right] at hcount
-      cases p : c.1.1 (x + 1, y) <;> cases q : c.1.1 (x, y) <;> simp_all
+    have halt (x : ZMod width) (y : ZMod height) : c.val.1 (x + 1, y) = !c.val.1 (x, y) := by
+      have hcount := c.property (x + 1, y); simp only [hvert, add_sub_cancel_right] at hcount
+      cases p : c.val.1 (x + 1, y) <;> cases q : c.val.1 (x, y) <;> simp_all
     apply hc; refine Subtype.ext (Prod.ext (funext fun ⟨x, y⟩ => ?_) (funext hvert))
-    let f : ZMod width → Bool := fun z => c.1.1 (z, y) == (z.val % 2 == 0)
+    let f : ZMod width → Bool := fun z => c.val.1 (z, y) == (z.val % 2 == 0)
     have hf (z : ZMod width) : f (z + 1) = f z := by
       simp only [f, halt, zmod_mod_two_add_one hw]
-      cases c.1.1 (z, y) <;> cases z.val % 2 == 0 <;> rfl
+      cases c.val.1 (z, y) <;> cases z.val % 2 == 0 <;> rfl
     have hconst : ∀ k : ℕ, f (1 + (k : ZMod width)) = f 1 := fun k => by
       induction k with
       | zero => simp

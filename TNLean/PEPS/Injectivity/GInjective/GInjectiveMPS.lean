@@ -162,7 +162,7 @@ theorem isGInjective_mpsSiteMap_iff [FiniteDimensional ℂ V] (ρ : Representati
     have hker : LinearMap.ker (mpsSiteMap A ∘ₗ (linHom ρ ρ).invariants.subtype) = ⊥ := by
       rw [LinearMap.ker_eq_bot']
       intro x hx
-      exact Subtype.ext (hinj x.1 x.2 hx)
+      exact Subtype.ext (hinj x.val x.property hx)
     obtain ⟨L', hL'⟩ := LinearMap.exists_leftInverse_of_injective _ hker
     refine ⟨(linHom ρ ρ).invariants.subtype ∘ₗ L', fun X hX => ?_⟩
     have h := LinearMap.congr_fun hL' ⟨X, (hS X).2 hX⟩
@@ -293,7 +293,7 @@ theorem sum_leftInverse_mul_mul (ρ : Representation ℂ G V) {B : κ → Module
   refine LinearMap.ext fun w => ?_
   calc (∑ j, LB (Pi.single j 1) * M * B j) w
       = ∑ k, (∑ j, b.repr (B j w) k • LB (Pi.single j 1)) (M (b k)) := by
-        simp only [LinearMap.sum_apply, Module.End.mul_apply, LinearMap.smul_apply]
+        simp only [LinearMap.sum_apply, mul_apply_eq_comp, LinearMap.smul_apply]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun j _ => ?_
         have hw := b.sum_repr (B j w)
@@ -303,9 +303,9 @@ theorem sum_leftInverse_mul_mul (ρ : Representation ℂ G V) {B : κ → Module
     _ = ∑ k, ⅟(Fintype.card G : ℂ) • ∑ h, b.repr (ρ h⁻¹ (M (b k))) k • ρ h w := by
         refine Finset.sum_congr rfl fun k _ => ?_
         rw [hcoord, averageMap_linHom_apply_mul]
-        simp [Module.End.mul_apply, Basis.coord_apply]
+        simp [Basis.coord_apply]
     _ = (⅟(Fintype.card G : ℂ) • ∑ h, LinearMap.trace ℂ V (ρ h⁻¹ * M) • ρ h) w := by
-        simp only [LinearMap.smul_apply, LinearMap.sum_apply, htrace, Module.End.mul_apply,
+        simp only [LinearMap.smul_apply, LinearMap.sum_apply, htrace, mul_apply_eq_comp,
           Finset.sum_smul, ← Finset.smul_sum]
         rw [Finset.sum_comm]
 
@@ -409,7 +409,9 @@ theorem toLin'_evalWord (A : MPSTensor d D) (w : List (Fin d)) :
     Matrix.toLin' (Kraus.evalWord A w) = (w.map fun i => Matrix.toLin' (A i)).prod := by
   induction w with
   | nil => simp [Kraus.evalWord, Module.End.one_eq_id]
-  | cons i w ih => simp [Kraus.evalWord, Matrix.toLin'_mul, ih, Module.End.mul_eq_comp]
+  | cons i w ih =>
+    rw [List.map_cons, List.prod_cons, ← ih, Kraus.evalWord]
+    exact Matrix.mulVecLin_mul _ _
 
 /-- Source: arXiv:1001.3807, Lemma 4.7, `Papers/1001.3807/paper_v3.tex` lines 1036–1063,
 iterated. If the MPS tensor `A` is `G`-injective for a representation `ρ` on its bond space, so
@@ -504,7 +506,7 @@ private theorem isGInjective_of_span_and_commutant {n ι G : Type*}
       have hEY : E Y = X := E.apply_symm_apply X
       rw [← hEY, ← map_mul] at hi
       change LinearMap.trace ℂ (n → ℂ) (Matrix.toLin' (A i * Y)) = 0 at hi
-      simpa only [Matrix.trace_toLin'_eq] using hi
+      simpa only [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq] using hi
     have htrace : (Y.conjTranspose * Y).trace = 0 :=
       hker (S.star_mem' hY)
     have hYzero : Y = 0 := Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp htrace

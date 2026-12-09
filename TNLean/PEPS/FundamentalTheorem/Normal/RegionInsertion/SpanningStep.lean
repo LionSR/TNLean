@@ -87,7 +87,7 @@ theorem span_cols_eq_top_of_linearIndependent
   have hcols : M.col = (fun k : κ => fun i : ι => g i k) := by funext k i; rfl
   have hspanfr :
       Module.finrank ℂ (Submodule.span ℂ (Set.range M.col)) = Fintype.card ι := by
-    rw [← Matrix.rank_eq_finrank_span_cols, hrank]
+    rw [Matrix.finrank_span_range_col, hrank]
   have hambient : Module.finrank ℂ (ι → ℂ) = Fintype.card ι := by simp
   rw [← hcols]
   apply Submodule.eq_top_of_finrank_eq
@@ -109,7 +109,7 @@ noncomputable def regionComplementPhysicalConfig (R : Finset V)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     VertexComplementPhysicalConfig (V := V) (d := d)
       (regionBoundaryEdgeInVertex (G := G) R f) :=
-  fun w => assembleRegionσ (V := V) (d := d) R σ τ w.1
+  fun w => assembleRegionσ (V := V) (d := d) R σ τ w.val
 
 open scoped Classical in
 /-- **The state-vector coefficient is a vertex-complement column.** The
@@ -138,7 +138,7 @@ theorem stateOpenCoeff_eq_vertexComplementTensorFamily (B : Tensor G d) (R : Fin
   · -- Reshape the product over `({v}ᶜ : Finset V)` to the subtype `{w // w ≠ v}`.
     rw [Finset.prod_subtype (({v} : Finset V)ᶜ)
       (fun x => by rw [Finset.mem_compl, Finset.mem_singleton])
-      (fun w => B.component w (fun ie => ζ ie.1)
+      (fun w => B.component w (fun ie => ζ ie.val)
         (assembleRegionσ (V := V) (d := d) R σ τ w))]
     rfl
 
@@ -160,9 +160,9 @@ theorem regionComplementPhysicalConfig_surjective (R : Finset V)
   have hvR : v ∈ R := regionBoundaryEdgeInVertex_mem (G := G) R f
   -- The out-of-region endpoint of `f`: distinct from `v` and outside `R`, it
   -- supplies an inhabitant of `Fin d` through `ρ`.
-  set vout : V := if f.1.1.1 ∈ R then f.1.1.2 else f.1.1.1 with hvout
+  set vout : V := if f.val.val.1 ∈ R then f.val.val.2 else f.val.val.1 with hvout
   have hvoutR : vout ∉ R := by
-    rw [hvout]; rcases f.2 with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    rw [hvout]; rcases f.property with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [ite_eq_left h1]; exact h2
     · rw [ite_eq_right h1]; exact h1
   have hvoutv : vout ≠ v := by
@@ -170,17 +170,18 @@ theorem regionComplementPhysicalConfig_surjective (R : Finset V)
   intro ρ
   -- Use `ρ vout` as the (never-read) default value at `v`.
   refine ⟨(fun w : {w : V // w ∈ R} =>
-        if h : w.1 = v then ρ ⟨vout, hvoutv⟩ else ρ ⟨w.1, h⟩,
+        if h : w.val = v then ρ ⟨vout, hvoutv⟩ else ρ ⟨w.val, h⟩,
       fun w : {w : V // w ∈ Finset.univ \ R} =>
-        ρ ⟨w.1, fun hc => by
-          have : w.1 ∈ R := hc ▸ hvR
-          exact absurd this (by have := w.2; rw [Finset.mem_sdiff] at this; exact this.2)⟩), ?_⟩
+        ρ ⟨w.val, fun hc => by
+          have : w.val ∈ R := hc ▸ hvR
+          exact absurd this
+            (by have := w.property; rw [Finset.mem_sdiff] at this; exact this.2)⟩), ?_⟩
   funext w
   -- Evaluate the assembled config at `w.1 ≠ v`.
-  change assembleRegionσ (V := V) (d := d) R _ _ w.1 = ρ w
-  by_cases hwR : w.1 ∈ R
+  change assembleRegionσ (V := V) (d := d) R _ _ w.val = ρ w
+  by_cases hwR : w.val ∈ R
   · simp only [assembleRegionσ, dite_eq_left hwR]
-    rw [dite_eq_right w.2]
+    rw [dite_eq_right w.property]
   · simp only [assembleRegionσ, dite_eq_right hwR]
 
 open scoped Classical in
@@ -309,7 +310,7 @@ theorem regionInsertionOp_localProjectorAt_eq (A B : Tensor G d) (R : Finset V)
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hA : IsVertexInjective A) (hB : IsVertexInjective B)
     (hposA : ∀ e : Edge G, 0 < A.bondDim e) (hposB : ∀ e : Edge G, 0 < B.bondDim e)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (c : LocalVirtualConfig B (regionBoundaryEdgeInVertex (G := G) R f) → ℂ) :
     localProjectorAt B hvB
         (regionInsertionOp (G := G) A R f hvA M.transpose
@@ -378,7 +379,7 @@ theorem regionInsertionOp_regionStateVec_pin (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInteriorBondProd (G := G) A R •
@@ -409,7 +410,7 @@ theorem regionTransferRealizesAt_of_hform (A B : Tensor G d) (R : Finset V)
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hA : IsVertexInjective A) (hB : IsVertexInjective B)
     (hposA : ∀ e : Edge G, 0 < A.bondDim e) (hposB : ∀ e : Edge G, 0 < B.bondDim e)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (hform : localVirtualOpOfPhysicalOpAt B hvB
           (regionInsertionOp (G := G) A R f hvA M.transpose) =
         localIncidentMatrixOp B (regionBoundaryEdgeInIncident (G := G) R f)
@@ -449,7 +450,7 @@ def RegionTransferRealizes (A B : Tensor G d) (R : Finset V)
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hposB : ∀ e : Edge G, 0 < B.bondDim e) : Prop :=
-  ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+  ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (c : LocalVirtualConfig B (regionBoundaryEdgeInVertex (G := G) R f) → ℂ),
     regionInsertionOp (G := G) A R f hvA M.transpose
         (localTensorMap B (regionBoundaryEdgeInVertex (G := G) R f) c) =
@@ -476,7 +477,7 @@ theorem regionTransferMatrix_mul_of_realizes (A B : Tensor G d) (R : Finset V)
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hposB : ∀ e : Edge G, 0 < B.bondDim e)
     (hrealAB : RegionTransferRealizes (G := G) A B R f hvA hvB hposB)
-    (M M' : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (M M' : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     regionTransferMatrix (G := G) A B R f hvA hvB hposB (M * M') =
       regionTransferMatrix (G := G) A B R f hvA hvB hposB M *
         regionTransferMatrix (G := G) A B R f hvA hvB hposB M' := by

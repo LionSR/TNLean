@@ -103,8 +103,8 @@ theorem exists_markedSum_tensor [NeZero m] (hL : 3 * m ≤ L) (hw : w < m) (hq :
       WithLp.ofLp_sum, Finset.sum_apply]
     apply Finset.sum_congr rfl
     intro t _
-    exact congrArg (fun v : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)) ↦
-      c t * v σ) (hA t)
+    rw [← hA t, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul]
+    rfl
 
 /-- On a large square, realize the specific assembled vector with additive shift bonds. -/
 theorem exists_windowState_tensor [NeZero m] (hL : 3 * m ≤ L) (hw : 1 ≤ w)

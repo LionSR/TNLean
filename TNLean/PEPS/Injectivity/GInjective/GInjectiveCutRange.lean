@@ -68,29 +68,28 @@ theorem IsGInjective.range_regularBoundaryCutMatrix (n : ℕ)
       from regularBoundaryProjector_transpose n, ← LinearMap.toMatrix'_comp, hTavg]
   have hforward : Matrix.mulVecLin (regularBoundaryCutMatrix n T S) =
       T ∘ₗ Matrix.mulVecLin (LinearMap.toMatrix' S).transpose := by
-    simp only [regularBoundaryCutMatrix, ← Matrix.toLin'_apply',
-      Matrix.toLin'_mul, Matrix.toLin'_toMatrix']
+    simp only [regularBoundaryCutMatrix, Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix']
   have hreverse : T = Matrix.mulVecLin (regularBoundaryCutMatrix n T S) ∘ₗ
       Matrix.mulVecLin (LinearMap.toMatrix' L).transpose := by
-    simpa only [← Matrix.toLin'_apply', Matrix.toLin'_mul, Matrix.toLin'_toMatrix'] using
-      congrArg Matrix.toLin' hrecover.symm
+    simpa only [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix'] using
+      congrArg Matrix.mulVecLin hrecover.symm
   exact le_antisymm
     ((congrArg LinearMap.range hforward).le.trans (LinearMap.range_comp_le_range _ _))
     ((congrArg LinearMap.range hreverse).le.trans (LinearMap.range_comp_le_range _ _))
 
-omit [Fintype Phys] [DecidableEq Phys] [DecidableEq Out] in
+omit [Fintype Phys] [DecidableEq Phys] [Fintype Out] [DecidableEq Out] in
 /-- A cut between two regular G-injective open maps has Schmidt rank equal
 to the invariant-boundary dimension. Source: SCP10, the boundary dimension
 calculation in Theorem 6.9, lines 2043–2076. This assertion concerns the
 specified open maps, without an isometry assumption. -/
-theorem IsGInjective.rank_regularBoundaryCutMatrix (n : ℕ)
+theorem IsGInjective.rank_regularBoundaryCutMatrix [Finite Out] (n : ℕ)
     {T : ((Fin (n + 1) → G) → ℂ) →ₗ[ℂ] (Phys → ℂ)}
     {S : ((Fin (n + 1) → G) → ℂ) →ₗ[ℂ] (Out → ℂ)}
     (hT : IsGInjective (regularBoundaryRepresentation (G := G) (n + 1)) T)
     (hS : IsGInjective (regularBoundaryRepresentation (G := G) (n + 1)) S) :
     (regularBoundaryCutMatrix n T S).rank = Fintype.card G ^ n := by
-  change Module.finrank ℂ (Matrix.mulVecLin (regularBoundaryCutMatrix n T S)).range = _
-  rw [hT.range_regularBoundaryCutMatrix n hS, hT.finrank_range,
+  have := Fintype.ofFinite Out
+  rw [← Matrix.finrank_range_mulVecLin, hT.range_regularBoundaryCutMatrix n hS, hT.finrank_range,
     finrank_regularBoundaryInvariants_succ]
 
 variable {H : Type*} [Group H] [Fintype H] [DecidableEq H]

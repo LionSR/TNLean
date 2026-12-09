@@ -63,7 +63,7 @@ theorem coordEmbedding_mul_mul_conjTranspose_apply {D' : ℕ} (ι : Fin D' → F
     (X : Matrix (Fin D') (Fin D') ℂ) (x y : Fin D) :
     (coordEmbedding ι * X * (coordEmbedding ι)ᴴ) x y =
       ∑ a, ∑ c, if x = ι a ∧ y = ι c then X a c else 0 := by
-  simp only [mul_apply, coordEmbedding, conjTranspose_apply, of_apply, Finset.sum_mul]
+  simp only [Matrix.mul_apply, coordEmbedding, conjTranspose_apply, of_apply, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun c _ => ?_
   by_cases h1 : x = ι a <;> by_cases h2 : y = ι c <;> simp [h1, h2]

@@ -138,7 +138,7 @@ theorem exists_compl_pow_bound [NeZero D] {A : MPSTensor d D} {L : ℕ} (hL1 : 1
       have hle : ((‖(1 : ℂ)‖₊ : ℝ≥0) : ℝ≥0∞) ≤ spectralRadius ℂ (Φ T) :=
         le_iSup₂ (f := fun z (_ : z ∈ quasispectrum ℂ (Φ T)) ↦ ((‖z‖₊ : ℝ≥0) : ℝ≥0∞)) 1
           (spectrum_subset_quasispectrum ℂ (Φ T) hmem)
-      rw [nnnorm_one, ENNReal.coe_one] at hle
+      rw [nnNorm_one, ENNReal.coe_one] at hle
       exact absurd (lt_of_le_of_lt hle hgap) (lt_irrefl 1)
     exact hmax ν hEν hν1
   have hspec : spectralRadius ℂ (Φ T) < (r.toNNReal : ℝ≥0∞) := by
@@ -146,7 +146,7 @@ theorem exists_compl_pow_bound [NeZero D] {A : MPSTensor d D} {L : ℕ} (hL1 : 1
     intro z hz
     rw [AlgEquiv.spectrum_eq] at hz
     have hz' : Module.End.HasEigenvalue T z := Module.End.hasEigenvalue_iff_mem_spectrum.mpr hz
-    rw [← NNReal.coe_lt_coe, coe_nnnorm, Real.coe_toNNReal _ hr0.le]
+    rw [eNorm_lt_coe, ← NNReal.coe_lt_coe, coe_nnNorm, Real.coe_toNNReal _ hr0.le]
     exact lt_of_le_of_lt (hTeig z hz') hr
   obtain ⟨C, hC0, hC⟩ := geometric_bound_of_spectralRadius_lt (Φ T) r.toNNReal hspec
   refine ⟨C, hC0, fun k ↦ ?_⟩
@@ -202,7 +202,7 @@ theorem mpvConnectedCorrelator_eq_of_compl {A : MPSTensor d D} {L : ℕ}
     have hFP : F * P = (Matrix.traceLinearMap (Fin D) ℂ ℂ).smulRight (F ρ) := by
       apply LinearMap.ext
       intro Z
-      rw [Module.End.mul_apply, hPform, map_smul, LinearMap.smulRight_apply,
+      rw [mul_apply_eq_comp, hPform, map_smul, LinearMap.smulRight_apply,
         Matrix.traceLinearMap_apply]
     rw [hFP, LinearMap.trace_smulRight, Matrix.traceLinearMap_apply]
   have hP1 : LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) P = 1 := fixedPointProj_trace ρ htr
@@ -240,7 +240,7 @@ theorem mpvConnectedCorrelator_eq_of_compl {A : MPSTensor d D} {L : ℕ}
     rw [limitCorrelator_eq_compl_pow_of_pos A ρ htr hA hρfix L X Y ht,
       hEk n hn, mul_add, map_add, htrFP]
     congr 1
-    simp only [Module.End.mul_apply, hEk t ht, LinearMap.add_apply, hPform, map_add,
+    simp only [mul_apply_eq_comp, hEk t ht, LinearMap.add_apply, hPform, map_add,
       map_smul, Matrix.trace_add, Matrix.trace_smul, smul_eq_mul]
     ring
   rw [hZ, hX, hY, hXY]

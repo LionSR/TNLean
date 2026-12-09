@@ -50,7 +50,7 @@ Source: Polynomial-PEPS manuscript (Sept 24 2026), §8.3, `07-assembly.tex:103`:
 “Let `N` be the least power of two with `N ≥ L`, so `N < 2L`.” -/
 theorem paddedSide_lt_two_mul {L : ℕ} (hL : 0 < L) : paddedSide L < 2 * L := by
   rcases Nat.lt_or_ge 1 L with h | h
-  · have hpred := Nat.pow_pred_clog_lt_self one_lt_two h
+  · have hpred := Nat.pow_pred_clog_lt_self 2 h
     have hpos : 0 < Nat.clog 2 L := Nat.clog_pos one_lt_two h
     unfold paddedSide
     calc 2 ^ Nat.clog 2 L = 2 * 2 ^ (Nat.clog 2 L).pred := by
@@ -103,8 +103,9 @@ Source: Polynomial-PEPS manuscript (Sept 24 2026), proof of Lemma 8.2 `lem:routi
 `07-assembly.tex:134–137`. -/
 theorem padicValNat_two_dyadicAnchor {j : ℕ} (hj : j ≠ 0) (r : ℕ) :
     padicValNat 2 (dyadicAnchor j r) = j - 1 := by
-  rw [dyadicAnchor_of_ne_zero hj, padicValNat.mul (by positivity) (by omega),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by omega), add_zero]
+  rw [dyadicAnchor_of_ne_zero hj, Nat.padicValNat_def,
+    Nat.multiplicity_mul (by positivity) (by omega),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by omega), add_zero]
 
 /-- A nonunit anchor coordinate determines its scale and block index: such a row or column
 belongs to a unique nonunit scale.

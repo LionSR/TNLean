@@ -86,14 +86,14 @@ theorem regularBoundarySupportedDensity_mulVec (n : ℕ)
     (x : (regularBoundaryRepresentation (G := G) (n + 1)).invariants) :
     regularBoundarySupportedDensity n *ᵥ regularBoundaryInvariantsEquiv n x =
       regularBoundaryInvariantsEquiv n
-        ⟨regularBoundaryDensity n *ᵥ x.1, by
-          rw [regularBoundaryDensity_mulVec_of_mem_invariants n x.1 x.2]
-          exact Submodule.smul_mem _ _ x.2⟩ := by
+        ⟨regularBoundaryDensity n *ᵥ x.val, by
+          rw [regularBoundaryDensity_mulVec_of_mem_invariants n x.val x.property]
+          exact Submodule.smul_mem _ _ x.property⟩ := by
   rw [regularBoundarySupportedDensity, Matrix.smul_mulVec, Matrix.one_mulVec]
-  have hx := regularBoundaryDensity_mulVec_of_mem_invariants n x.1 x.2
+  have hx := regularBoundaryDensity_mulVec_of_mem_invariants n x.val x.property
   apply congrArg (regularBoundaryInvariantsEquiv n)
     (show ((Fintype.card G : ℂ) ^ n)⁻¹ • x =
-        ⟨regularBoundaryDensity n *ᵥ x.1, _⟩ from Subtype.ext hx.symm)
+        ⟨regularBoundaryDensity n *ᵥ x.val, _⟩ from Subtype.ext hx.symm)
 
 /-- On its invariant support the flat regular boundary density is a Gibbs
 operator of a constant Hamiltonian. This makes no locality assertion for
@@ -131,9 +131,8 @@ theorem IsGInjective.rank_regularBoundaryGram (n : ℕ)
     (hT : IsGInjective (regularBoundaryRepresentation (G := G) (n + 1)) T) :
     ((LinearMap.toMatrix' T).conjTranspose * LinearMap.toMatrix' T).rank =
       Fintype.card G ^ n := by
-  rw [Matrix.rank_conjTranspose_mul_self]
-  change Module.finrank ℂ (Matrix.toLin' (LinearMap.toMatrix' T)).range = _
-  rw [Matrix.toLin'_toMatrix', hT.finrank_range, finrank_regularBoundaryInvariants_succ]
+  rw [Matrix.rank_conjTranspose_mul_self, ← Matrix.finrank_range_mulVecLin,
+    LinearMap.mulVecLin_toMatrix', hT.finrank_range, finrank_regularBoundaryInvariants_succ]
 
 /-- The virtual Gram operator of a regular G-injective open map cannot be
 a full-space Gibbs exponential for a nontrivial group. This is the support

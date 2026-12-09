@@ -60,20 +60,20 @@ def kitaevZString {N : ℕ} (S : Finset (Fin N)) : Matrix (Fin N → Fin 2) (Fin
   diagonal fun σ => ∏ k ∈ S, (-1 : ℂ) ^ (σ k).val
 
 private lemma siteX_mul_apply {N : ℕ} (j : Fin N) (M : ChainMat N) (σ τ : Fin N → Fin 2) :
-    (kitaevSiteX j * M) σ τ = M (flipBit j σ) τ := by simp [mul_apply, kitaevSiteX]
+    (kitaevSiteX j * M) σ τ = M (flipBit j σ) τ := by simp [Matrix.mul_apply, kitaevSiteX]
 private lemma siteX_herm {N : ℕ} (j : Fin N) : (kitaevSiteX j).IsHermitian := by
   rw [IsHermitian]; ext σ τ
   have h : (σ = flipBit j τ) ↔ (τ = flipBit j σ) :=
     ⟨fun h => by rw [h, flipBit_invol], fun h => by rw [h, flipBit_invol]⟩
   simp only [conjTranspose_apply, kitaevSiteX, of_apply, h]; split_ifs <;> simp
 private lemma siteX_sq {N : ℕ} (j : Fin N) : kitaevSiteX j * kitaevSiteX j = 1 := by
-  ext σ τ; rw [siteX_mul_apply, kitaevSiteX, of_apply, flipBit_invol, one_apply]
+  ext σ τ; rw [siteX_mul_apply, kitaevSiteX, of_apply, flipBit_invol, Matrix.one_apply]
   by_cases h : σ = τ <;> simp [h, eq_comm]
 private lemma siteX_comm {N : ℕ} (j k : Fin N) :
     kitaevSiteX j * kitaevSiteX k = kitaevSiteX k * kitaevSiteX j := by
   ext σ τ; rw [siteX_mul_apply, siteX_mul_apply]; simp only [kitaevSiteX, of_apply, flipBit_comm]
 private lemma zString_bot {N : ℕ} : kitaevZString (⊥ : Finset (Fin N)) = 1 := by
-  ext σ τ; simp [kitaevZString, diagonal_apply, one_apply]
+  ext σ τ; simp [kitaevZString, diagonal_apply, Matrix.one_apply]
 private lemma zString_singleton {N : ℕ} (j : Fin N) : kitaevZString {j} = kitaevSiteZ j := by
   ext σ τ; simp [kitaevZString, kitaevSiteZ]
 private lemma zString_herm {N : ℕ} (S : Finset (Fin N)) : (kitaevZString S).IsHermitian := by
@@ -432,13 +432,13 @@ private def edgeModeParityEquivAux {N : ℕ} (M : ChainMat N) (hsq : M * M = 1)
     (hP : kitaevFermionParity N * M + M * kitaevFermionParity N = 0) :
     kitaevGroundParitySector N 1 ≃ₗ[ℂ] kitaevGroundParitySector N (-1) :=
   have hmap : ∀ {ε : ℂ} (v : kitaevGroundParitySector N ε),
-      toEuclideanLin M v.1 ∈ ManyBody.groundSpace (kitaevOpenHamiltonian N) (-((N - 1 : ℕ) : ℝ)) ∧
-      toEuclideanLin (kitaevFermionParity N) (toEuclideanLin M v.1) =
-        (-ε) • toEuclideanLin M v.1 := fun v =>
-    ⟨by have hgs := ManyBody.mem_groundSpace_iff.mp v.2.1
+      toEuclideanLin M v.val ∈ ManyBody.groundSpace (kitaevOpenHamiltonian N) (-((N - 1 : ℕ) : ℝ)) ∧
+      toEuclideanLin (kitaevFermionParity N) (toEuclideanLin M v.val) =
+        (-ε) • toEuclideanLin M v.val := fun v =>
+    ⟨by have hgs := ManyBody.mem_groundSpace_iff.mp v.property.1
         rw [ManyBody.mem_groundSpace_iff, toEucl_mul, hH.eq.symm, ← toEucl_mul, hgs, map_smul],
      by rw [toEucl_mul, eq_neg_of_add_eq_zero_left hP, map_neg, LinearMap.neg_apply, ← toEucl_mul,
-          Module.End.mem_eigenspace_iff.mp v.2.2, map_smul, neg_smul]⟩
+          Module.End.mem_eigenspace_iff.mp v.property.2, map_smul, neg_smul]⟩
   have hinv : ∀ v : ChainVec N, toEuclideanLin M (toEuclideanLin M v) = v := fun v => by
     rw [toEucl_mul, hsq, toLpLin_one, LinearMap.id_apply]
   { toFun := fun v => ⟨_, (hmap v).1, Module.End.mem_eigenspace_iff.mpr (hmap v).2⟩
@@ -446,7 +446,7 @@ private def edgeModeParityEquivAux {N : ℕ} (M : ChainMat N) (hsq : M * M = 1)
     map_smul' := fun _ _ => by ext; simp
     invFun := fun v =>
       ⟨_, (hmap v).1, Module.End.mem_eigenspace_iff.mpr (by simpa using (hmap v).2)⟩
-    left_inv := fun v => Subtype.ext (hinv v.1), right_inv := fun v => Subtype.ext (hinv v.1) }
+    left_inv := fun v => Subtype.ext (hinv v.val), right_inv := fun v => Subtype.ext (hinv v.val) }
 
 /-- Source: arXiv:cond-mat/0010440, §2. \(\gamma_0\) swaps the even and odd ground sectors. -/
 def kitaevLeftEdgeModeParityEquiv {N : ℕ} (hN : 1 ≤ N) :
@@ -488,7 +488,7 @@ theorem kitaevHadamard_diag (N : ℕ) :
     simp only [conjTranspose_apply, kitaevHadamard, of_apply, star_mul', star_pow, star_inv₀,
       Complex.star_def, Complex.conj_ofReal, star_prod, star_neg, star_one, mul_comm ((s _).val)]
   have hsq : kitaevHadamard N * kitaevHadamard N = 1 := by
-    ext σ τ; rw [mul_apply]
+    ext σ τ; rw [Matrix.mul_apply]
     have h2 : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = (2 : ℂ)⁻¹ := by
       simpa [one_div] using Complex.ofReal_sqrt_inv_mul_self 2 (by norm_num)
     simp_rw [show ∀ s, kitaevHadamard N σ s * kitaevHadamard N s τ =
@@ -502,7 +502,7 @@ theorem kitaevHadamard_diag (N : ℕ) :
       fun j => by rw [Fin.sum_univ_two]; generalize σ j = a; generalize τ j = b
                   fin_cases a <;> fin_cases b <;> norm_num]
     by_cases h : σ = τ
-    · subst h; simp [one_apply]
+    · subst h; simp
     · rw [one_apply_ne h]; obtain ⟨j, hj⟩ := Function.ne_iff.mp h
       exact prod_eq_zero (mem_univ j) (by simp [hj])
   have hconjX : ∀ j : Fin N,
@@ -703,7 +703,7 @@ theorem kitaevOpenHamiltonian_groundSpace_eq_and_finrank {N : ℕ} (hN : 2 ≤ N
       by_cases h0 : s = fun _ => 0; · subst h0; simp [hne]
       by_cases h1 : s = fun _ => 1; · subst h1; simp [h0]
       have hcard : (kitaevOpenDomainWalls s).card ≠ 0 := card_ne_zero.mpr
-        (nonempty_iff_ne_empty.mpr fun he => ((domainWalls_eq_empty_iff hN s).mp he).elim h0 h1)
+        (ne_empty_iff_nonempty.mp fun he => ((domainWalls_eq_empty_iff hN s).mp he).elim h0 h1)
       have hws := congrArg (fun u : ChainVec N => u s) hDw
       simp only [toLpLin_apply, mulVec_diagonal, PiLp.zero_apply] at hws
       simp [h0, h1, (mul_eq_zero.mp hws).resolve_left
@@ -777,7 +777,7 @@ theorem openState_kitaevTensor_groundSpace_bridge {N : ℕ} (hN : 2 ≤ N) :
   have htwist : ∀ m : ℕ, kitaevTwist ^ (2 * m) = (-1 : ℂ) ^ m • 1 := fun m => by
     rw [pow_mul, show kitaevTwist ^ 2 = (-1 : ℂ) • 1 by
       rw [sq]; ext a b; fin_cases a <;> fin_cases b <;>
-        simp [kitaevTwist, mul_apply, Fin.sum_univ_two], smul_pow, one_pow]
+        simp [kitaevTwist], smul_pow, one_pow]
   have hval : ∀ c : ℕ, (kitaevTwist ^ c) 0 0 = Complex.I ^ c * ((1 + (-1 : ℂ) ^ c) / 2) ∧
       (kitaevTwist ^ c) 0 1 = (-Complex.I) * Complex.I ^ c * ((1 - (-1 : ℂ) ^ c) / 2) := fun c => by
     obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' c
@@ -824,9 +824,12 @@ theorem openState_kitaevTensor_groundSpace_bridge {N : ℕ} (hN : 2 ≤ N) :
         (kitaevOpenHamiltonian_groundSpace_eq_and_finrank hN).1
       rw [Submodule.map_span, Set.image_insert_eq, Set.image_singleton] at h
       exact (show LinearMap.ker (toLin' (kitaevOpenFFHamiltonian N)) = _ by
-        ext v; simp only [LinearMap.mem_ker, Submodule.mem_map, LinearEquiv.coe_coe]; constructor
+        ext v
+        simp only [LinearMap.mem_ker, Submodule.mem_map, LinearEquiv.coe_toLinearMap]
+        constructor
         · intro hv; exact ⟨WithLp.toLp 2 v, WithLp.ofLp_injective 2 (by simpa using hv), rfl⟩
-        · rintro ⟨w, hw, rfl⟩; simpa [toLpLin_apply, toLin'_apply] using congrArg WithLp.ofLp hw
+        · rintro ⟨w, hw, rfl⟩; simpa [toLpLin_apply, toLin'_apply', mulVecLin_apply] using
+            congrArg WithLp.ofLp hw
         ).trans h
     rw [hker', Submodule.map_span, Set.image_insert_eq, Set.image_singleton,
       groundSpace_eq_span_openState]
@@ -858,7 +861,8 @@ theorem openState_kitaevTensor_groundSpace_bridge {N : ℕ} (hN : 2 ≤ N) :
   have hU := kitaevPhaseUnitary_mem_unitaryGroup N
   have hU1 : kitaevPhaseUnitary N * (kitaevPhaseUnitary N)ᴴ = 1 := mem_unitaryGroup_iff.mp hU
   have hU2 : (kitaevPhaseUnitary N)ᴴ * kitaevPhaseUnitary N = 1 := mem_unitaryGroup_iff'.mp hU
-  rw [himg]; ext v; simp only [Submodule.mem_map, LinearMap.mem_ker, toLin'_apply]; constructor
+  rw [himg]; ext v
+  simp only [Submodule.mem_map, LinearMap.mem_ker, toLin'_apply', mulVecLin_apply]; constructor
   · rintro ⟨w, hw, rfl⟩
     rw [mulVec_mulVec, mul_assoc, hU2, mul_one, ← mulVec_mulVec, hw, mulVec_zero]
   · intro hv; refine ⟨(kitaevPhaseUnitary N)ᴴ *ᵥ v, ?_, by rw [mulVec_mulVec, hU1, one_mulVec]⟩
@@ -899,7 +903,7 @@ theorem kitaevOpenFFHamiltonian_gap_lower_bound {N : ℕ} (hN : 2 ≤ N)
   by_cases hs : s = (fun _ => 0) ∨ s = (fun _ => 1)
   · rcases hs with rfl | rfl <;> simp [hψ_const]
   · have hpos : (1 : ℝ) ≤ ((kitaevOpenDomainWalls s).card : ℝ) := by
-      exact_mod_cast one_le_card.mpr (nonempty_iff_ne_empty.mpr fun he =>
+      exact_mod_cast one_le_card.mpr (ne_empty_iff_nonempty.mp fun he =>
         hs ((domainWalls_eq_empty_iff hN s).mp he))
     nlinarith [sq_nonneg ‖ψ s‖]
 

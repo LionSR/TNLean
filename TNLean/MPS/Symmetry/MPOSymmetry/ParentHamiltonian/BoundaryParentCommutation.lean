@@ -31,7 +31,7 @@ the two operations differ by its complementary projection. See the accompanying
 `docs/paper-gaps/glm23_wha_parent_completion.tex` source review.
 -/
 
-open scoped Matrix
+open scoped Matrix Pointwise
 
 noncomputable section
 

@@ -166,7 +166,8 @@ theorem norm_eq_one_and_isTransferIdempotent_of_isNormalTensor_smul
     simpa only [hMap, map_smul, Eclm] using hMapped
   have hradScaled : spectralRadius ℂ (q • Eclm) = 1 :=
     IsIdempotentElem.spectralRadius_eq_one_of_ne_zero hIdem hqEclm_ne
-  have hscale := spectralRadius_smul Eclm hq
+  have hscale := spectralRadius_smul q Eclm
+  rw [eNorm_eq_nnNorm] at hscale
   have hradE : spectralRadius ℂ Eclm = 1 := hA.spectral_radius_one
   have hqNormENN : (‖q‖₊ : ℝ≥0∞) = 1 := by
     calc

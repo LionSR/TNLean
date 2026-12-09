@@ -110,11 +110,11 @@ theorem transferMap_adjoint_blocked_eq_pow
   classical
   have hM : (1 : Matrix (Fin D) (Fin D) ℂ).PosDef := Matrix.PosDef.one
   let : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup (n := Fin D) (𝕜 := ℂ) 1 hM
+    Matrix.toMatrixNormedAddCommGroup (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM
   let : SeminormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixSeminormedAddCommGroup (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
+    Matrix.toMatrixSeminormedAddCommGroup (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
   let : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixInnerProductSpace (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
+    Matrix.toMatrixInnerProductSpace (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
   have hBlockedAdj :
       Kraus.transferMap (ι := (Fin m → α)) (n := Fin D) (fun j => (Kraus.block A m j)ᴴ) =
         (Kraus.transferMap (Kraus.block A m)).adjoint := by
@@ -189,19 +189,19 @@ theorem exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
         mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace) ∧
       (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
         (φ k (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k))
-            (fun i => (blocks k i)ᴴ) X)).1 =
+            (fun i => (blocks k i)ᴴ) X)).val =
           Kraus.transferMap (ι := (Fin m → α)) (n := Fin D)
-            (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).1)) ∧
+            (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val)) ∧
       (∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (X * Y)).1 = (φ k X).1 * (φ k Y).1) ∧
+        (φ k (X * Y)).val = (φ k X).val * (φ k Y).val) ∧
       (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k Xᴴ).1 = ((φ k X).1)ᴴ) ∧
+        (φ k Xᴴ).val = ((φ k X).val)ᴴ) ∧
       (∀ k (i : Fin m → α),
-        (φ k (blocks k i)).1 = P k * (Kraus.block A m) i * P k) ∧
+        (φ k (blocks k i)).val = P k * (Kraus.block A m) i * P k) ∧
       (∀ k, (V k)ᴴ * V k = 1) ∧
       (∀ k, V k * (V k)ᴴ = P k) ∧
       (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k X).1 = V k * X * (V k)ᴴ) ∧
+        (φ k X).val = V k * X * (V k)ᴴ) ∧
       (∀ k, dim k ≠ 0) := by
   -- Step 1: Get cyclic decomposition data
   let K : α → MatrixAlg D := fun i => (A i)ᴴ

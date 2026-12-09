@@ -221,7 +221,7 @@ theorem trace_mpo_ne_zero_of_isSourceZCL (M : MPTensor (α × α) (Fin D))
     have hLinZero : E.toLin' = 0 :=
       LinearMap.IsIdempotentElem.eq_zero_of_trace_eq_zero hLinIdem
         (by simpa using htrace)
-    exact hEne (Matrix.toLinAlgEquiv'.injective (by simpa using hLinZero))
+    exact hEne (Matrix.toLin'.injective (hLinZero.trans (map_zero _).symm))
   have hscale : physTraceTransfer M = (lam : ℂ) • E := by
     dsimp only [E]
     rw [smul_smul, mul_inv_cancel₀ hlamC, one_smul]

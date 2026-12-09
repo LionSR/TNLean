@@ -35,7 +35,7 @@ theorem merge_rounds_bounds {D s : ℕ} (hD : 2 ≤ D) (hs : 2 ≤ s) :
   have hc : 0 < Nat.clog D s := Nat.clog_pos hD1 hs
   have hup : s ≤ D ^ Nat.clog D s := Nat.le_pow_clog hD1 s
   have hlow : D ^ (Nat.clog D s - 1) < s := by
-    simpa only [Nat.pred_eq_sub_one] using Nat.pow_pred_clog_lt_self hD1 hs
+    simpa only [Nat.pred_eq_sub_one] using Nat.pow_pred_clog_lt_self D hs
   have hk1 : Nat.clog D s ≤ 2 * k := by omega
   have hk2 : 2 * k ≤ 2 + (Nat.clog D s - 1) := by omega
   refine ⟨by omega, hup.trans (Nat.pow_le_pow_right (by omega) hk1), ?_⟩
@@ -54,7 +54,7 @@ theorem merge_rounds_lt_of_odd {D s j : ℕ} (hD : 2 ≤ D) (hs : 2 ≤ s)
   set c := Nat.clog D s
   have hup : s < D ^ c := lt_of_le_of_ne (Nat.le_pow_clog hD1 s) hpow
   have hlow : D ^ (c - 1) < s := by
-    simpa only [Nat.pred_eq_sub_one] using Nat.pow_pred_clog_lt_self hD1 hs
+    simpa only [Nat.pred_eq_sub_one] using Nat.pow_pred_clog_lt_self D hs
   have hc : 0 < c := Nat.clog_pos hD1 hs
   have hlt : D ^ (2 * j) < D ^ (c + 1) :=
     hj.trans_lt (by
@@ -93,7 +93,7 @@ theorem merge_single_base_rounds_bounds {B s : ℕ} (hB : 2 ≤ B) (hs : 2 ≤ s
   have hc : 0 < c := Nat.clog_pos hB1 hs
   have hup : s ≤ B ^ c := Nat.le_pow_clog hB1 s
   have hlow : B ^ (c - 1) < s := by
-    simpa only [Nat.pred_eq_sub_one] using Nat.pow_pred_clog_lt_self hB1 hs
+    simpa only [Nat.pred_eq_sub_one] using Nat.pow_pred_clog_lt_self B hs
   refine ⟨hc, hup, ?_⟩
   calc B ^ c = B * B ^ (c - 1) := by
         rw [← pow_succ', Nat.sub_add_cancel hc]

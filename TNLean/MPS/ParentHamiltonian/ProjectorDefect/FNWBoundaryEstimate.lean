@@ -55,7 +55,7 @@ its source carrying the rho-weighted matrix norm and its target carrying the
 ordinary physical Euclidean norm. -/
 noncomputable def fnwBoundaryMapCLM
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     Mat →L[ℂ] EuclideanSpace ℂ (Fin N → α) := by
   exact LinearMap.toContinuousLinearMap <|
     (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm.toLinearMap.comp
@@ -68,7 +68,7 @@ coefficient function, viewed in the physical Euclidean space. -/
 theorem fnwBoundaryMapCLM_apply
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ)
     (B : Mat) (σ : (Fin N → α)) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     fnwBoundaryMapCLM ρ hρ A N B σ =
       fnwBoundaryMap (fun μ => (A μ)ᴴ) N B σ := by
   rfl
@@ -78,7 +78,7 @@ omit [DecidableEq α] in
 followed by the isometric reversal of physical sites. -/
 theorem fnwBoundaryMapCLM_eq_physicalSiteReverseES_comp
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     fnwBoundaryMapCLM ρ hρ A N =
       (physicalSiteReverseES N).toLinearIsometry.toContinuousLinearMap.comp
         (LinearMap.toContinuousLinearMap <|
@@ -120,12 +120,10 @@ private theorem sum_tracePairing_evalWord
           Bᴴ * Kraus.evalWord K (List.ofFn σ) * Matrix.single i k (1 : ℂ) *
             ((Kraus.evalWord K (List.ofFn σ))ᴴ * C) := by
       rw [Matrix.mul_sum, Finset.sum_mul]
-      congr 1
-      ext σ
+      refine Finset.sum_congr rfl fun σ _ => ?_
       simp only [Matrix.mul_assoc]
     rw [hdist, Matrix.sum_apply]
-    congr 1
-    ext σ
+    refine Finset.sum_congr rfl fun σ _ => ?_
     exact Matrix.entry_mul_single_mul
       (Bᴴ * Kraus.evalWord K (List.ofFn σ))
       ((Kraus.evalWord K (List.ofFn σ))ᴴ * C) i k
@@ -379,7 +377,7 @@ physical index multiplies the boundary matrix on the right by the corresponding
 \(A^\mu\). -/
 theorem fnwBoundaryMapCLM_norm_sq_succ
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) (B : Mat) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     ‖fnwBoundaryMapCLM ρ hρ A (N + 1) B‖ ^ 2 =
       ∑ μ : α, ‖fnwBoundaryMapCLM ρ hρ A N (B * A μ)‖ ^ 2 := by
   classical

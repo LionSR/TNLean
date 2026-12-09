@@ -276,7 +276,7 @@ instance instCoalgebra : Coalgebra ℂ (PreBialgebraDual σ) where
     induction q using TensorProduct.inductionOn with
     | add _ _ h₁ h₂ => simp only [TensorProduct.tmul_add, map_add, h₁, h₂]
     | tmul y z =>
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [ha, hr, hl, pairTensorEquiv_dualComulAux, pairTensorEquiv_dualComulAux, mul_assoc]
   rTensor_counit_comp_comul := by
     have hlid : ∀ (p : PreBialgebraDual σ ⊗[ℂ] PreBialgebraDual σ) (y : B),
@@ -407,9 +407,9 @@ def evalAlgEquiv : B ≃ₐ[ℂ] WithConv (PreBialgebraDual σ →ₗ[ℂ] ℂ) 
     | add _ _ h₁ h₂ => simp only [map_add, LinearMap.add_apply, h₁, h₂]
     | tmul u v => simp
   map_add' _ _ := WithConv.ext <| LinearMap.ext fun _ ↦ by simp
-  commutes' z := WithConv.ext <| LinearMap.ext fun f ↦ by
-    change f.toConv (algebraMap ℂ B z) = z • Coalgebra.counit (R := ℂ) f
-    rw [Algebra.algebraMap_eq_smul_one, map_smul, counit_apply]
+  map_smul' z x := WithConv.ext <| LinearMap.ext fun f ↦ by
+    change f.toConv (z • x) = z • f.toConv x
+    rw [map_smul]
 
 @[simp] theorem evalAlgEquiv_apply (x : B) (f : PreBialgebraDual σ) :
     evalAlgEquiv σ x f = f.toConv x := rfl

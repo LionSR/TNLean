@@ -36,7 +36,7 @@ omit [Fintype a] [Fintype b] [Fintype c] [Fintype d] [Fintype e] [Fintype f]
 in its left factor and spanning columns in its right factor. This is the
 minimality criterion used in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
-theorem spans_eq_top_of_rank_mul_eq_card {m n : Type*} [Finite m] [Fintype n]
+theorem spans_eq_top_of_rank_mul_eq_card {m n : Type*} [Finite m] [Finite n]
     (X : Matrix m r ℂ) (Y : Matrix r n ℂ)
     (h : (X * Y).rank = Fintype.card r) :
     Submodule.span ℂ (Set.range X.row) = ⊤ ∧
@@ -47,10 +47,10 @@ theorem spans_eq_top_of_rank_mul_eq_card {m n : Type*} [Finite m] [Fintype n]
     le_antisymm (rank_le_card_height Y) (h ▸ rank_mul_le_right X Y)
   constructor
   · apply Submodule.eq_top_of_finrank_eq
-    rw [← rank_eq_finrank_span_row]
+    rw [finrank_span_range_row]
     simpa only [Module.finrank_pi] using hx
   · apply Submodule.eq_top_of_finrank_eq
-    rw [← rank_eq_finrank_span_cols]
+    rw [finrank_span_range_col]
     simpa only [Module.finrank_pi] using hy
 
 omit [Fintype a] [Fintype b] [Fintype c] [Fintype d] [Fintype e] [Fintype f]
@@ -72,12 +72,12 @@ theorem coefficientFlattening_eq_mul (F : a → Matrix b r ℂ)
     coefficientFlattening F G =
       (fun ab x ↦ F ab.1 ab.2 x) * (fun x ef ↦ G ef.1 x ef.2) := rfl
 
-omit [Fintype a] [Fintype b] [Fintype c] [Fintype d] [Fintype s] in
+omit [Fintype a] [Fintype b] [Fintype c] [Fintype d] [Fintype e] [Fintype f] [Fintype s] in
 /-- Full rank of a physical coefficient flattening gives both bond-space
 spans. Source: Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem spans_eq_top_of_coefficientFlattening_rank_eq_card
-    [Finite a] [Finite b]
+    [Finite a] [Finite b] [Finite e] [Finite f]
     (F : a → Matrix b r ℂ) (G : e → Matrix r f ℂ)
     (h : (coefficientFlattening F G).rank = Fintype.card r) :
     Submodule.span ℂ (Set.range (fun ab : a × b ↦ fun x ↦ F ab.1 ab.2 x)) = ⊤ ∧
@@ -116,12 +116,12 @@ theorem secondCutCoefficientFlattening_apply (F : a → Matrix b r ℂ)
     (F aa * (A cc dd * G ee)) bb ff
   rw [Matrix.mul_assoc]
 
-omit [Fintype a] [Fintype b] in
+omit [Fintype a] [Fintype b] [Fintype c] [Fintype d] [Fintype e] [Fintype f] in
 /-- Minimal ranks at the two physical cuts imply exactly the four bond-space
 spans used in the balanced interval argument. Source: Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem spans_eq_top_of_twoCutCoefficientFlattening_ranks
-    [Finite a] [Finite b]
+    [Finite a] [Finite b] [Finite c] [Finite d] [Finite e] [Finite f]
     (F : a → Matrix b r ℂ) (A : c → d → Matrix r s ℂ) (G : e → Matrix s f ℂ)
     (hfirst : (firstCutCoefficientFlattening F A G).rank = Fintype.card r)
     (hsecond : (secondCutCoefficientFlattening F A G).rank = Fintype.card s) :
@@ -137,6 +137,7 @@ theorem spans_eq_top_of_twoCutCoefficientFlattening_ranks
     spans_eq_top_of_coefficientFlattening_rank_eq_card (prefixIntervalProduct F A) G hsecond
   exact ⟨hF, hAG, hFA, hG⟩
 
+omit [Fintype f] in
 open scoped Classical in
 /-- Global isometry and minimal physical cut ranks give balanced positive
 metrics and an explicit interval isometry. The four bond-space spans are
@@ -145,7 +146,7 @@ witness is supplied. Source: Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem exists_balanced_interval_isometry_of_coefficientFlattening_ranks
     {D E : ℕ} [Nonempty (Fin D)] [Nonempty (Fin E)]
-    [Nonempty b] [Nonempty d] [Nonempty f]
+    [Finite f] [Nonempty b] [Nonempty d] [Nonempty f]
     [DecidableEq b] [DecidableEq d] [DecidableEq f]
     (F : a → Matrix b (Fin D) ℂ)
     (A : c → d → Matrix (Fin D) (Fin E) ℂ)
@@ -172,6 +173,7 @@ theorem exists_balanced_interval_isometry_of_coefficientFlattening_ranks
     simpa only [Fintype.card_fin] using hsecond
   obtain ⟨hF, hAG, hFA, hG⟩ :=
     spans_eq_top_of_twoCutCoefficientFlattening_ranks F A G hfirst' hsecond'
+  have : Fintype f := Fintype.ofFinite f
   exact exists_balanced_interval_isometry_of_factorizedOperator_isometry
     F A G hU hF hAG hFA hG
 

@@ -276,7 +276,7 @@ theorem registerCapacity_le_mul_bondDim {d D : ℕ} (hd : 2 ≤ d) (hD : 0 < D) 
     omega
   · have hDlarge : 1 < D := by omega
     have hq : 0 < bondRegisterWidth d D := Nat.clog_pos (by omega) hDlarge
-    have hsmall := Nat.pow_pred_clog_lt_self (by omega : 1 < d) hDlarge
+    have hsmall := Nat.pow_pred_clog_lt_self d hDlarge
     change d ^ (bondRegisterWidth d D - 1) < D at hsmall
     calc
       d ^ bondRegisterWidth d D = d ^ (bondRegisterWidth d D - 1) * d := by

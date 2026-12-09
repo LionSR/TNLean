@@ -107,8 +107,7 @@ theorem swapMatrix_commute_timeReversalTwistedTransfer (U : MPTensor (α × α) 
     timeReversalTwistedTransfer U * Matrix.swapMatrix D
   simp only [h, Matrix.mul_smul, Matrix.smul_mul, Finset.mul_sum, Finset.sum_mul,
     Matrix.swapMatrix_mul_kronecker]
-  congr 1
-  rw [Finset.sum_comm]
+  exact congrArg _ Finset.sum_comm
 
 /-- The intrinsic sign expression of every physical block is an actual
 finite-dimensional twisted-transfer trace. No canonical or time-reversal

@@ -111,12 +111,12 @@ private theorem exists_distinct_local_sector_contact {J I : Type*} [Finite J]
   let j₀ : K := ⟨i, ⟨s.val, s.property⟩⟩
   have hxE : x ∈ E j₀ := Set.mem_iUnion.mpr ⟨s, hxs⟩
   have heq : Filter.EventuallyEqSet (𝓝 x) (B i) (E j₀) := by
-    change ∀ᶠ y in 𝓝 x, (y ∈ B i) = (y ∈ E j₀)
+    rw [Filter.eventuallyEqSet_iff]
     filter_upwards [Metric.isOpen_ball.mem_nhds hxball] with y hy
     have hyclosed : y ∈ Metric.closedBall c r := Metric.ball_subset_closedBall hy
     have h : (y ∈ B i ∩ Metric.closedBall c r) = (y ∈ E j₀) :=
       congrArg (fun S : Set (ℝ × ℝ) ↦ y ∈ S) (hdecomp i)
-    simpa only [Set.mem_inter_iff, hyclosed, and_true] using h
+    simpa only [Set.mem_inter_iff, hyclosed, and_true] using Iff.of_eq h
   have hxfront : x ∈ frontier (E j₀) := by
     apply (mem_frontier_iff_notMem_interior hxE).mpr
     intro hxi
