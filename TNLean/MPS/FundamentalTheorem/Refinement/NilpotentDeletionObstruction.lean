@@ -69,11 +69,11 @@ theorem diagChannelMap_mul (R S : Matrix (Fin D) (Fin D) ℝ) :
     diagChannelMap (R * S) = diagChannelMap R * diagChannelMap S := by
   ext X i j; by_cases h : i = j
   · subst h
-    simp only [diagChannelMap_apply, Module.End.mul_apply, Matrix.diagonal_apply_eq,
+    simp only [diagChannelMap_apply, mul_apply_eq_comp, Matrix.diagonal_apply_eq,
       Matrix.mul_apply, Complex.ofReal_sum, Complex.ofReal_mul, Finset.sum_mul,
       Finset.mul_sum, mul_assoc]
     exact Finset.sum_comm
-  · simp [diagChannelMap_apply, Module.End.mul_apply, h]
+  · simp [diagChannelMap_apply, h]
 
 /-- Positive powers of `diagChannelMap R` match `diagChannelMap (R ^ n)`. -/
 theorem diagChannelMap_pow (R : Matrix (Fin D) (Fin D) ℝ) {n : ℕ} (hn : 0 < n) :
@@ -224,7 +224,7 @@ theorem rootKraus_sq : rootKraus ^ 2 = 1 := by
 
 /-- The single-Kraus map `X ↦ K X K†` squares to the identity on `M_2(ℂ)`. -/
 theorem rootMap_sq : rootMap ^ 2 = 1 := by
-  apply LinearMap.ext; intro X; rw [pow_two, Module.End.mul_apply, Module.End.one_apply]
+  apply LinearMap.ext; intro X; rw [pow_two, mul_apply_eq_comp, one_apply_eq_self]
   have hE (Y : Matrix (Fin 2) (Fin 2) ℂ) : rootMap Y = rootKraus * Y * rootKrausᴴ := by
     simp [rootMap]
   have hAdj : rootKrausᴴ * rootKrausᴴ = 1 := by
@@ -397,7 +397,7 @@ private theorem deletedMap_eq_zero_of_sq_eq_zero (X : Matrix (Fin 4) (Fin 4) ℂ
       diagChannelMap_pow matQ (by norm_num)] at h1
     simpa [deletedMap] using h1
   have hX3 : (deletedMap ^ 3) X = 0 := by
-    rw [show (3 : ℕ) = 1 + 2 from rfl, pow_add, pow_one, Module.End.mul_apply, hX, map_zero]
+    rw [show (3 : ℕ) = 1 + 2 from rfl, pow_add, pow_one, mul_apply_eq_comp, hX, map_zero]
   rw [hMap]; simp [hX, hX3]
 
 end NilpotentDeletionCounterexample
@@ -443,21 +443,21 @@ theorem nilpotent_deletion_positivity_obstruction :
       (diagChannelMap_linear 1 1 matQ matN)
   have hKerSemi : LinearMap.ker (squareChannel ^ 2) = LinearMap.ker squareChannel := by
     ext X; simp only [LinearMap.mem_ker]
-    refine ⟨fun hX => ?_, fun hX => by rw [pow_two, Module.End.mul_apply, hX, map_zero]⟩
+    refine ⟨fun hX => ?_, fun hX => by rw [pow_two, mul_apply_eq_comp, hX, map_zero]⟩
     have hQ4 : (deletedMap ^ 2) ((deletedMap ^ 2) X) = 0 := by
-      simpa [← hDelSq, pow_two, Module.End.mul_apply] using hX
+      simpa [← hDelSq, pow_two, mul_apply_eq_comp] using hX
     have hQ3 : (deletedMap ^ 2) (deletedMap X) = 0 := by
-      simpa [pow_two, Module.End.mul_apply] using
+      simpa [pow_two, mul_apply_eq_comp] using
         deletedMap_eq_zero_of_sq_eq_zero ((deletedMap ^ 2) X) hQ4
     rw [← hDelSq]
-    simpa [pow_two, Module.End.mul_apply] using deletedMap_eq_zero_of_sq_eq_zero (deletedMap X) hQ3
+    simpa [pow_two, mul_apply_eq_comp] using deletedMap_eq_zero_of_sq_eq_zero (deletedMap X) hQ3
   have hDelRange : ∀ X ∈ LinearMap.range squareChannel, deletedMap X = rootChannel X := by
     rintro X ⟨Y, rfl⟩; rw [hDecomp, LinearMap.add_apply]
     have hMul : nilpotentPart * squareChannel = 0 := by
       rw [← hDelSq, pow_two, ← mul_assoc, nilpotentPart, deletedMap, ← diagChannelMap_mul,
         hIds.2.2.2.2.1, diagChannelMap_zero, zero_mul]
     rw [show nilpotentPart (squareChannel Y) = 0 by
-      simpa only [Module.End.mul_apply, LinearMap.zero_apply] using
+      simpa only [mul_apply_eq_comp, LinearMap.zero_apply] using
         congrArg (fun T : Module.End ℂ (Matrix (Fin 4) (Fin 4) ℂ) => T Y) hMul, add_zero]
   have hQ01 : matQ 0 1 = -(10 : ℝ)⁻¹ := by
     simp only [matQ, lift120, castM, RingHom.mapMatrix_apply, Matrix.smul_apply, Matrix.map_apply,
@@ -546,7 +546,7 @@ private theorem coupledRootMatrix_col_sum {a : Fin 3 → ℝ} {p : ℝ}
   have hM' : M 0 (subIdx j) + M 1 (subIdx j) + M 2 (subIdx j) = 1 := by
     simpa [Fin.sum_univ_three, add_assoc] using hMcol (subIdx j)
   generalize sector9 j = sj
-  fin_cases sj <;> (dsimp only; simp [sector9, subIdx] at hM' ⊢; try linarith)
+  fin_cases sj <;> (dsimp only; simp [sector9, subIdx] at hM' ⊢) <;> linarith
 
 /-- Replacing the middle reset branch by any column-stochastic matrix `M`
 carrying `a` to `b` leaves the square equal to `squareMatrix a b p`. -/
@@ -562,7 +562,7 @@ theorem coupledRootMatrix_sq {a b : Fin 3 → ℝ} {p : ℝ} {M : Matrix (Fin 3)
   have hMa' (u : Fin 3) : M u 0 * a 0 + M u 1 * a 1 + M u 2 * a 2 = b u := by
     simpa [Fin.sum_univ_three, add_assoc] using hMa u
   generalize sector9 i = si; generalize sector9 j = sj
-  fin_cases si <;> fin_cases sj <;> (dsimp only; simp [sector9, subIdx, hM', hMa']; try ring)
+  fin_cases si <;> fin_cases sj <;> (dsimp only; simp [sector9, subIdx, hM', hMa']) <;> ring
 
 private theorem entry_mul_ge_single (A B : Matrix (Fin 9) (Fin 9) ℝ)
     (hA : ∀ i j, 0 ≤ A i j) (hB : ∀ i j, 0 ≤ B i j) (i k j : Fin 9) :
@@ -602,17 +602,22 @@ theorem rootMatrix_pow_eight_pos {a b : Fin 3 → ℝ} {p : ℝ} (ha : ∀ u, 0 
   have hP (k : Fin 9) : 0 < R k (prevStep k) := by
     fin_cases k <;> simp [R, rootMatrix, coupledRootMatrix, prevStep, sector9, subIdx, ha, hb, hp0,
       sub_pos.mpr hp1]
+  clear_value R
   have hN4 : ∀ k : Fin 9, nextStep (nextStep (nextStep (nextStep k))) = 8 := by decide
   have hP4 : ∀ k : Fin 9, prevStep (prevStep (prevStep (prevStep k))) = 8 := by decide
+  -- generalizing the step maps and `R ^ 4` keeps elaboration from unfolding them
   have hTo8 : 0 < (R ^ 4) 8 j := by
-    simpa [hN4 j] using pow_four_pos_of_chain hR (hN (nextStep (nextStep (nextStep j))))
-      (hN (nextStep (nextStep j))) (hN (nextStep j)) (hN j)
+    generalize nextStep = f at hN hN4
+    have h := pow_four_pos_of_chain hR (hN (f (f (f j)))) (hN (f (f j))) (hN (f j)) (hN j)
+    rwa [hN4 j] at h
   have hFrom8 : 0 < (R ^ 4) i 8 := by
-    simpa [hP4 i] using pow_four_pos_of_chain hR (hP i) (hP (prevStep i))
-      (hP (prevStep (prevStep i))) (hP (prevStep (prevStep (prevStep i))))
+    generalize prevStep = f at hP hP4
+    have h := pow_four_pos_of_chain hR (hP i) (hP (f i)) (hP (f (f i))) (hP (f (f (f i))))
+    rwa [hP4 i] at h
   rw [show R ^ 8 = R ^ 4 * R ^ 4 by rw [← pow_add]]
-  exact lt_of_lt_of_le (mul_pos hFrom8 hTo8)
-    (entry_mul_ge_single _ _ (matPow_nonneg R hR 4) (matPow_nonneg R hR 4) i 8 j)
+  have hS := matPow_nonneg R hR 4
+  generalize R ^ 4 = S at hS hFrom8 hTo8 ⊢
+  exact (mul_pos hFrom8 hTo8).trans_le (entry_mul_ge_single S S hS hS i 8 j)
 
 /-- Exact Choi rank 18 of the primitive `(1, 3, 3, 1, 1)` self-loop root. -/
 theorem choiRank_rootMatrix {a b : Fin 3 → ℝ} {p : ℝ}
@@ -666,8 +671,10 @@ private theorem exists_sparse_stochastic_coupling {a b : Fin 3 → ℝ}
   have hr5 : r ≤ 5 := by have := Fintype.card_fin 3; omega
   let S (u v : Fin 3) : ℝ := ∑ k : Fin r, if col k = u ∧ row k = v then w k else 0
   let M : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun u v => (a v)⁻¹ * S u v
-  refine ⟨M, fun u v => mul_nonneg (inv_nonneg.mpr (ha v).le)
-      (Finset.sum_nonneg fun k _ => by split_ifs; exacts [hw k, le_rfl]), ?_, ?_, ?_⟩
+  have hS (u v : Fin 3) : 0 ≤ S u v :=
+    Finset.sum_nonneg fun k _ => by split_ifs; exacts [hw k, le_rfl]
+  refine ⟨M, fun u v => show 0 ≤ (a v)⁻¹ * S u v from
+      mul_nonneg (inv_nonneg.mpr (ha v).le) (hS u v), ?_, ?_, ?_⟩
   · intro v
     change ∑ u : Fin 3, (a v)⁻¹ * S u v = 1
     rw [← Finset.mul_sum, show ∑ u : Fin 3, S u v = a v from by
@@ -747,19 +754,23 @@ theorem primitive_selfLoop_rank_reduction {a b : Fin 3 → ℝ} {p : ℝ}
         ¬ Channel.HasKrausRankLE F 16 ∧ IsChannel G ∧ Kraus.transferMap B = G ^ 2 ∧
         Channel.choiRank G ≤ 14 ∧ IsPRefinable B 2 := by
   open PrimitiveSelfLoopFamily in
-  set R := rootMatrix a b p; set F := diagChannelMap R
-  have hRnn := coupledRootMatrix_nonneg (fun u => (ha u).le) hp0.le hp1.le (fun u _ => (hb u).le)
-  have hRcol : ∀ j : Fin 9, ∑ i : Fin 9, R i j = 1 :=
+  -- stated before `set`, and `h8` passed at reducible transparency, so that elaboration does
+  -- not unfold the real inequalities over matrix powers
+  have h8 := @rootMatrix_pow_eight_pos a b p ha hb hp0 hp1
+  have hRnn : ∀ i j, 0 ≤ rootMatrix a b p i j :=
+    coupledRootMatrix_nonneg (fun u => (ha u).le) hp0.le hp1.le (fun u _ => (hb u).le)
+  have hRcol : ∀ j : Fin 9, ∑ i : Fin 9, rootMatrix a b p i j = 1 :=
     coupledRootMatrix_col_sum haSum (fun _ => hbSum)
+  have hFprimIrr := diagChannelMap_isPrimitive_and_irreducible_of_pow_entry_pos
+    (rootMatrix a b p) hRnn hRcol (n := 8) (by norm_num) (by with_reducible exact h8)
+  set R := rootMatrix a b p; set F := diagChannelMap R
   have hFchan : IsChannel F := diagChannelMap_isChannel R hRnn hRcol
-  have hFprimIrr := diagChannelMap_isPrimitive_and_irreducible_of_pow_entry_pos R hRnn hRcol
-    (n := 8) (by norm_num) (rootMatrix_pow_eight_pos ha hb hp0 hp1)
   have hSqEq : F ^ 2 = diagChannelMap (R ^ 2) := (diagChannelMap_pow R (by norm_num)).symm
   have hSqPrimIrr : IsPrimitive (F ^ 2) ∧ IsIrreducibleMap (F ^ 2) := by
     rw [hSqEq]
     refine diagChannelMap_isPrimitive_and_irreducible_of_pow_entry_pos (R ^ 2)
       (matPow_nonneg R hRnn 2) (fun j => ?_) (n := 4) (by norm_num)
-      (fun i j => by rw [← pow_mul]; exact rootMatrix_pow_eight_pos ha hb hp0 hp1 i j)
+      (fun i j => by rw [← pow_mul, show 2 * 4 = 8 from rfl]; with_reducible exact h8 i j)
     rw [pow_two]; simp_rw [Matrix.mul_apply]; rw [Finset.sum_comm]
     simp_rw [← Finset.sum_mul, hRcol, one_mul]; exact hRcol j
   have hRankF : Channel.choiRank F = 18 := choiRank_rootMatrix ha hb hp0 hp1

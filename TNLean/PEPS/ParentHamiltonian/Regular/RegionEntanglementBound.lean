@@ -55,8 +55,8 @@ of dimensions crossing the cut. Source: CPGSV21, Section II.A.3,
 the PEPS area-law argument, lines 429–448. -/
 theorem rank_regionReducedDensity_le_boundary (A : Tensor Γ d) (R : Finset V) :
     (regionReducedDensity A R).rank ≤
-      ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, A.bondDim e.1 := by
-  change Module.finrank ℂ (Matrix.mulVecLin (regionReducedDensity A R)).range ≤ _
+      ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, A.bondDim e.val := by
+  rw [← Matrix.finrank_range_mulVecLin]
   exact (Submodule.finrank_mono (range_regionReducedDensity_le A R)).trans
     (finrank_regionGroundSpace_le A R)
 
@@ -82,9 +82,9 @@ lines 429–448. -/
 theorem rank_normalizedRegionReducedDensity_le_boundary (A : Tensor Γ d) (R : Finset V)
     (hA : stateCoeff A ≠ 0) :
     (normalizedRegionReducedDensity A R).rank ≤
-      ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, A.bondDim e.1 := by
-  change Module.finrank ℂ (Matrix.mulVecLin (normalizedRegionReducedDensity A R)).range ≤ _
-  rw [range_normalizedRegionReducedDensity_eq A R hA]
+      ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, A.bondDim e.val := by
+  rw [← Matrix.finrank_range_mulVecLin, range_normalizedRegionReducedDensity_eq A R hA,
+    Matrix.finrank_range_mulVecLin]
   exact rank_regionReducedDensity_le_boundary A R
 
 /-- Every finite-graph PEPS obeys the crossing-bond entropy bound.
@@ -96,18 +96,20 @@ theorem entropy_normalizedRegionReducedDensity_le_boundary (A : Tensor Γ d) (R 
     ∃ hρ : ρ.IsHermitian,
       0 ≤ vonNeumannEntropy ρ hρ ∧
       vonNeumannEntropy ρ hρ ≤
-        ∑ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, Real.log (A.bondDim e.1 : ℝ) := by
+        ∑ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e},
+          Real.log (A.bondDim e.val : ℝ) := by
   classical
   obtain ⟨hpos, htr, _⟩ := normalizedRegionReducedDensity_properties A R hA
   have hrank := rank_normalizedRegionReducedDensity_le_boundary A R hA
   have hrankpos : 0 < ((normalizedRegionReducedDensity A R).rank : ℝ) :=
     Nat.cast_pos.mpr (hpos.rank_pos_of_trace_one htr)
   have hlog : Real.log ((normalizedRegionReducedDensity A R).rank : ℝ) ≤
-      Real.log (∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, (A.bondDim e.1 : ℝ)) := by
+      Real.log (∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e},
+        (A.bondDim e.val : ℝ)) := by
     apply Real.log_le_log hrankpos
     exact_mod_cast hrank
   rw [Real.log_prod (fun e _ => Nat.cast_ne_zero.mpr
-    (bondDim_pos_of_stateCoeff_ne_zero A hA e.1).ne')] at hlog
+    (bondDim_pos_of_stateCoeff_ne_zero A hA e.val).ne')] at hlog
   exact ⟨hpos.isHermitian, vonNeumannEntropy_nonneg_of_posSemidef_trace_one hpos htr,
     (vonNeumannEntropy_le_log_rank hpos htr).trans hlog⟩
 

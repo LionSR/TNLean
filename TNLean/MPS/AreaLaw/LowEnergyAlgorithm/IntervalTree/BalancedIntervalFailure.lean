@@ -95,7 +95,7 @@ theorem exists_guardedIntervalFailure_of_root_failure {α : Type*} {L q : ℕ}
     this (r - p) p r rfl hpr hrL hbad
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro p r hlen hpr hrL hbad
     by_cases hshort : r - p ≤ width
     · rw [balancedIntervalSpace_of_short (operation ω) hwidth hshort] at hbad

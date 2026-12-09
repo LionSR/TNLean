@@ -84,7 +84,11 @@ theorem weightedTransfer_bounds {q Da Db M C : ℕ}
     dsimp only [f]
     rw [norm_mul, norm_mul, norm_star, Nat.cast_pow]
     calc
-      _ ≤ (C : ℝ) * C * C := by gcongr <;> first | apply hAnorm | apply hWnorm | apply hBnorm
+      _ ≤ (C : ℝ) * C * C := by
+        gcongr
+        · exact hAnorm _ _ _
+        · exact hWnorm _ _
+        · exact hBnorm _ _ _
       _ = (C : ℝ) ^ 3 := by ring
   simp only [weightedTransfer, decodeRationalComplex_fintype_sum,
     RationalComplexCode.decode_mul, RationalComplexCode.decode_conj]
@@ -115,7 +119,10 @@ theorem zeroPadRationalParameters_bounds {q D n M C : ℕ} (A : OBCChainTensor q
     simpa only [decodeRationalComplex_zero, norm_zero] using
       And.intro (HasGaussianIntegerDenominator.zero hM) (Nat.cast_nonneg C : (0 : ℝ) ≤ C)
   unfold zeroPadRationalParameters
-  split_ifs <;> first | exact ⟨hPA _, hPAnorm _⟩ | exact hzero
+  split_ifs
+  · exact ⟨hPA _, hPAnorm _⟩
+  · exact hzero
+  · exact hzero
 
 /-- Every matrix in the actual weighted-transfer list inherits denominator
 `M³` and entry norm bound `q² C³` from the rational tensor and weight data. -/

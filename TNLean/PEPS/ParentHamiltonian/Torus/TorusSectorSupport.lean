@@ -121,8 +121,7 @@ theorem IsGInjective.range_torusClosureSuperpositionCut_eq_regionGroundSpace_int
   apply Submodule.eq_of_le_of_finrank_eq
   · exact range_torusClosureSuperpositionCut_le_regionGroundSpace_interior_rectangle
       a pairs μ xStart yStart xLen yLen hxStart hyStart hxEnd hyEnd
-  · change M.rank = Module.finrank ℂ (regionGroundSpace (groupBondTensor (torusIncidentSite a)) R)
-    rw [hMrank]
+  · rw [Matrix.finrank_range_mulVecLin, hMrank]
     exact (finrank_regionGroundSpace_of_regular_connected (torusIncidentSite a)
       (fun v => ha.isGInjective_torusIncidentSite v) R hR _
       (torusRectangleBoundaryEquiv
@@ -157,10 +156,8 @@ theorem IsGInjective.range_torusClosureReducedDensity_eq_regionGroundSpace_inter
   · change (Matrix.mulVecLin (M * Mᴴ)).range ≤ _
     rw [Matrix.mulVecLin_mul]
     exact (LinearMap.range_comp_le_range _ _).trans hM.le
-  · change (M * Mᴴ).rank = Module.finrank ℂ
-      (regionGroundSpace (groupBondTensor (torusIncidentSite a)) R)
-    rw [Matrix.rank_self_mul_conjTranspose]
-    change Module.finrank ℂ (Matrix.mulVecLin M).range = _
-    rw [hM]
+  · change Module.finrank ℂ (Matrix.mulVecLin (M * Mᴴ)).range = _
+    rw [Matrix.finrank_range_mulVecLin, Matrix.rank_self_mul_conjTranspose,
+      ← Matrix.finrank_range_mulVecLin, hM]
 
 end TNLean.PEPS

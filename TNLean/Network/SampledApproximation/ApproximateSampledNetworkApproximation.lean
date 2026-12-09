@@ -90,7 +90,7 @@ theorem physicalSourceReplacedDensity_pure_sampled_eq_exterior_smul_contractedOp
     let ψ : EuclideanSpace ℂ (Config X) := WithLp.toLp 2 (productVector fun p x ↦ φ p x)
     let T := fun (p : P) (η θ : OriginalGateLabelsAt w p)
       (j : DistributedOperatorContraction.SampleAt
-        (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.1) p → Fin k) ↦
+        (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.val) p → Fin k) ↦
       incidentSampledPhysicalFactor K w φ k lam E F p η θ ω (j ∘ partialSlotSampleEquiv w p)
     physicalSourceReplacedDensity w (fun s ξ ζ ↦ sampledSourceMatrix w k lam E F s ξ ζ ω)
         ((piKronecker K).submatrix e.symm b.symm) (euclideanOuterProduct ψ ψ) =
@@ -98,14 +98,14 @@ theorem physicalSourceReplacedDensity_pure_sampled_eq_exterior_smul_contractedOp
         reindex (exteriorConfigEquiv Phys).symm (exteriorConfigEquiv Phys).symm
           (partialTraceRight (K none * (K none)ᴴ) ⊗ₖ
             DistributedOperatorContraction.contractedOperator
-              (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.1)
+              (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.val)
               (sourceGateRoot w) (fun g _ ↦ sourceGateRoot_mem w g)
-              (fun g ↦ w.branchLabels g.1 × w.branchLabels g.1) k
+              (fun g ↦ w.branchLabels g.val × w.branchLabels g.val) k
               (DistributedOperatorContraction.densityPairCoefficient
                 (Gate := w.nonemptyGateLocations)
-                (fun g ↦ w.branchLabels g.1) (fun g ↦ w.branchLabels g.1)
-                (fun g ↦ w.branchCoefficient g.1) (fun g ↦ w.branchCoefficient g.1)
-                (fun g ↦ (k : ℂ)⁻¹ ^ (pairSampleLabels (w.participants g.1)).card))
+                (fun g ↦ w.branchLabels g.val) (fun g ↦ w.branchLabels g.val)
+                (fun g ↦ w.branchCoefficient g.val) (fun g ↦ w.branchCoefficient g.val)
+                (fun g ↦ (k : ℂ)⁻¹ ^ (pairSampleLabels (w.participants g.val)).card))
               (fun p ξζ j ↦ T p (fun g ↦ (ξζ g).1) (fun g ↦ (ξζ g).2) j)) := by
   intro e b ψ T
   -- The network identity is stated with the classical equality test on the parties.
@@ -115,10 +115,10 @@ theorem physicalSourceReplacedDensity_pure_sampled_eq_exterior_smul_contractedOp
     K w φ k lam E F ω
   dsimp only at hActual
   have hNetwork := DistributedOperatorContraction.contractedOperator_densityPair_univ_eq_double_sum
-    (fun g : w.nonemptyGateLocations ↦ w.participants g.1)
+    (fun g : w.nonemptyGateLocations ↦ w.participants g.val)
     (sourceGateRoot w) (fun g _ ↦ sourceGateRoot_mem w g) k
-    (fun g ↦ w.branchCoefficient g.1) (fun g ↦ w.branchCoefficient g.1)
-    (fun g ↦ (k : ℂ)⁻¹ ^ (pairSampleLabels (w.participants g.1)).card) 1 T
+    (fun g ↦ w.branchCoefficient g.val) (fun g ↦ w.branchCoefficient g.val)
+    (fun g ↦ (k : ℂ)⁻¹ ^ (pairSampleLabels (w.participants g.val)).card) 1 T
   rw [one_smul, mul_one, ← inv_sampleSize_pow_allSourceSlots_eq_prod w k] at hNetwork
   rw [hActual, hNetwork, kronecker_smul, reindex_apply, reindex_apply, submatrix_smul, mul_smul,
     smul_comm]
@@ -147,36 +147,36 @@ namespace SourceCircuit
 `Fin (d p)` at the block of the party `p`. Source: polynomial-PEPS Theorem 5.2,
 `04-compression.tex`, lines 409–434 and 565–579. -/
 abbrev blockPhys (d : P → ℕ) (q : Option {_p : P // true = true}) : Type :=
-  Option.rec (motive := fun _ ↦ Type) PUnit (fun p ↦ Fin (d p.1)) q
+  Option.rec (motive := fun _ ↦ Type) PUnit (fun p ↦ Fin (d p.val)) q
 
 /-- The traced-out basis at a block of all parties: one configuration at the exterior block and
 `G p` at the block of the party `p`. Source: polynomial-PEPS Theorem 5.2,
 `04-compression.tex`, lines 409–434 and 565–579. -/
 abbrev blockEnv (G : P → Type) (q : Option {_p : P // true = true}) : Type :=
-  Option.rec (motive := fun _ ↦ Type) PUnit (fun p ↦ G p.1) q
+  Option.rec (motive := fun _ ↦ Type) PUnit (fun p ↦ G p.val) q
 
 instance instFintypeBlockPhys (d : P → ℕ) : ∀ q, Fintype (blockPhys d q)
   | none => inferInstanceAs (Fintype PUnit)
-  | some p => inferInstanceAs (Fintype (Fin (d p.1)))
+  | some p => inferInstanceAs (Fintype (Fin (d p.val)))
 
 instance instDecidableEqBlockPhys (d : P → ℕ) : ∀ q, DecidableEq (blockPhys d q)
   | none => inferInstanceAs (DecidableEq PUnit)
-  | some p => inferInstanceAs (DecidableEq (Fin (d p.1)))
+  | some p => inferInstanceAs (DecidableEq (Fin (d p.val)))
 
 instance instFintypeBlockEnv (G : P → Type) [∀ p, Fintype (G p)] :
     ∀ q, Fintype (blockEnv G q)
   | none => inferInstanceAs (Fintype PUnit)
-  | some p => inferInstanceAs (Fintype (G p.1))
+  | some p => inferInstanceAs (Fintype (G p.val))
 
 instance instDecidableEqBlockEnv (G : P → Type) [∀ p, DecidableEq (G p)] :
     ∀ q, DecidableEq (blockEnv G q)
   | none => inferInstanceAs (DecidableEq PUnit)
-  | some p => inferInstanceAs (DecidableEq (G p.1))
+  | some p => inferInstanceAs (DecidableEq (G p.val))
 
 omit [DecidableEq P] [Fintype P] in
 /-- Every party is the only party of its own block. -/
 theorem affectedOwner_all_eq_some_iff (p : {_p : P // true = true}) (u : P) :
-    affectedOwner (fun _ ↦ true) u = some p ↔ u = p.1 := by
+    affectedOwner (fun _ ↦ true) u = some p ↔ u = p.val := by
   simp only [affectedOwner, dite_true, Option.some.injEq]
   exact ⟨fun h ↦ congrArg Subtype.val h, fun h ↦ Subtype.ext h⟩
 
@@ -192,7 +192,7 @@ noncomputable def blockReadout {Y : P → Type} [∀ p, Fintype (Y p)] [∀ p, D
   | none => of fun _ _ ↦ 1
   | some p => of fun r z ↦
     if (blockFiberEquiv (affectedOwner fun _ ↦ true) (affectedOwner_all_eq_some_iff p) Y).trans
-      (e p.1) z = r then 1 else 0
+      (e p.val) z = r then 1 else 0
 
 /-- The physical configurations at the blocks of all parties are the physical configurations of
 the parties. -/
@@ -244,8 +244,8 @@ private theorem piKronecker_blockReadout_eq {A : P → Type} [∀ p, Fintype (A 
     Equiv.coe_refl, id_eq, extendedReadout, physicalReadout, kronecker_apply,
     Equiv.prodCongr_apply, Prod.map_apply, Equiv.prodAssoc_symm_apply, Equiv.trans_apply,
     Equiv.prodComm_apply, Prod.swap_prod_mk, Equiv.arrowProdEquivProdArrow_apply,
-    PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq, one_apply,
-    ite_zero_mul_ite_zero]
+    PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq,
+    Matrix.one_apply, ite_zero_mul_ite_zero]
   simp only [Finset.mem_univ, Equiv.trans_apply, blockFiberEquiv_apply,
     blockConfigEquiv_symm_apply, Subtype.forall, mul_one, σ₂, e, blockPhysEquiv,
     exteriorConfigEquiv, Equiv.coe_fn_mk, Equiv.punitProd_apply, Equiv.prodLeftComm_apply,
@@ -294,21 +294,21 @@ theorem exists_sampled_contractedOperator_approximate_error_le
             SourceCircuit.OriginalGateLabelsAt R p →
             (DistributedOperatorContraction.SampleAt
               (Finset.univ : Finset R.nonemptyGateLocations)
-              (fun g ↦ R.participants g.1) p → Fin k) → Matrix (Fin (d p)) (Fin (d p)) ℂ :=
+              (fun g ↦ R.participants g.val) p → Fin k) → Matrix (Fin (d p)) (Fin (d p)) ℂ :=
           fun p η θ j ↦ SourceCircuit.incidentSampledPhysicalFactor
             (blockReadout fun _ ↦ Equiv.prodLeftComm _ _ _) R φ k lam E F p η θ ω
             (j ∘ SourceCircuit.partialSlotSampleEquiv R p)
         rectangularTraceNorm
           ((R.emptyGateScalar * conj R.emptyGateScalar) •
               DistributedOperatorContraction.contractedOperator
-                (Finset.univ : Finset R.nonemptyGateLocations) (fun g ↦ R.participants g.1)
+                (Finset.univ : Finset R.nonemptyGateLocations) (fun g ↦ R.participants g.val)
                 (SourceCircuit.sourceGateRoot R) (fun g _ ↦ SourceCircuit.sourceGateRoot_mem R g)
-                (fun g ↦ R.branchLabels g.1 × R.branchLabels g.1) k
+                (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) k
                 (DistributedOperatorContraction.densityPairCoefficient
                   (Gate := R.nonemptyGateLocations)
-                  (fun g ↦ R.branchLabels g.1) (fun g ↦ R.branchLabels g.1)
-                  (fun g ↦ R.branchCoefficient g.1) (fun g ↦ R.branchCoefficient g.1)
-                  (fun g ↦ (k : ℂ)⁻¹ ^ (pairSampleLabels (R.participants g.1)).card))
+                  (fun g ↦ R.branchLabels g.val) (fun g ↦ R.branchLabels g.val)
+                  (fun g ↦ R.branchCoefficient g.val) (fun g ↦ R.branchCoefficient g.val)
+                  (fun g ↦ (k : ℂ)⁻¹ ^ (pairSampleLabels (R.participants g.val)).card))
                 (fun p ξζ j ↦ T p (fun g ↦ (ξζ g).1) (fun g ↦ (ξζ g).2) j) -
             w.physicalDensityWithGateMaps G (physicalReadout d V) ψ) ≤ ε := by
   classical

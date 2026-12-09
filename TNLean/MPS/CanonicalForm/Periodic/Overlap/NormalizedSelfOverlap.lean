@@ -91,11 +91,11 @@ theorem isPrimitive_and_isNormal_of_irreducible_leftCanonical_selfOverlap_tendst
   have hM : (1 : Matrix (Fin D) (Fin D) ℂ).PosDef := by
     simpa using (Matrix.PosDef.one (n := Fin D) (R := ℂ))
   let : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup (n := Fin D) (𝕜 := ℂ) 1 hM
+    Matrix.toMatrixNormedAddCommGroup (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM
   let : SeminormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixSeminormedAddCommGroup (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
+    Matrix.toMatrixSeminormedAddCommGroup (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
   let : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixInnerProductSpace (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
+    Matrix.toMatrixInnerProductSpace (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
   have hAdj :
       Kraus.transferMap (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ) =
         (Kraus.transferMap (ι := α) (n := Fin D) A).adjoint := by

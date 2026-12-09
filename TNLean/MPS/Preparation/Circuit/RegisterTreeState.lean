@@ -592,8 +592,8 @@ theorem regTreeOp_apply_regRegisterCfg (h2 : Kraus.IsInjective (Kraus.block B 2)
     rw [regTreeOp, Matrix.mul_apply_extend _ _ _ (regRegisterCfg_injective henc (by omega)) _ ih
       (regRegisterCfg_injective henc (by omega))
       (fun e e' => ∏ p, regLayer B (k - 1 - (j + 1)) (e' p) (unpair e p)) ?_ y]
-    · congr 1
-      funext e'
+    · refine congrArg (Function.extend (regRegisterCfg enc k (j + 1)) · 0 y)
+        (funext fun e' => ?_)
       have e1 : k - (j + 1) + 0 = k - 1 - j := by omega
       have e2 : ∀ m, k - (j + 1) + (m + 1) = k - j + m := fun m => by omega
       rw [treeAmp]
@@ -629,8 +629,7 @@ theorem regTreeOp_apply_regLeafCfg (h2 : Kraus.IsInjective (Kraus.block B 2))
     rw [regTreeOp, Matrix.mul_apply_extend _ _ _ (regRegisterCfg_injective henc (by omega)) _ ih
       regLeafCfg_bijective.1
       (fun e e' => ∏ p, polarIsoMatrix (Kraus.block B 2) (e' p) (unpair e p)) ?_ y]
-    · congr 1
-      funext e'
+    · refine congrArg (Function.extend (regLeafCfg (k + 1)) · 0 y) (funext fun e' => ?_)
       have e1 : k + 1 - 1 - k = 0 := by omega
       have e2 : ∀ m, k + 1 - k + m = m + 1 := fun m => by omega
       rw [treeAmp]
