@@ -129,14 +129,14 @@ omit [Fintype n] in
 theorem stack_conjTranspose_mul_stack {n' : Type*} (R : T → Matrix m n ℂ)
     (S : T → Matrix m n' ℂ) : (stack R)ᴴ * stack S = ∑ t, (R t)ᴴ * S t := by
   ext τ τ'
-  simp only [mul_apply, conjTranspose_apply, stack_apply, Fintype.sum_prod_type,
+  simp only [Matrix.mul_apply, conjTranspose_apply, stack_apply, Fintype.sum_prod_type,
     Matrix.sum_apply]
 
 omit [Fintype T] [Fintype m] in
 theorem stack_mul {l : Type*} (R : T → Matrix m n ℂ) (A : Matrix n l ℂ) :
     stack R * A = stack fun t => R t * A := by
   ext ⟨t, σ⟩ τ
-  simp [mul_apply]
+  simp [Matrix.mul_apply]
 
 /-- The operator `1 ⊗ B`, acting as `B` on the second factor and as the identity on the tags,
 passes through a tagged stack `∑_t |t⟩ ⊗ S_t` whenever `B` commutes with every `S_t`. -/
@@ -145,11 +145,11 @@ theorem one_kronecker_mul_stack {τ n : Type*} [Fintype τ] [DecidableEq τ] [Fi
     ((1 : Matrix τ τ ℂ) ⊗ₖ B) * stack S = stack S * B := by
   rw [stack_mul]
   ext ⟨t, x⟩ y
-  simp only [mul_apply, kroneckerMap_apply, one_apply, stack_apply, Fintype.sum_prod_type,
-    ite_mul, one_mul, zero_mul]
+  simp only [Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply, stack_apply,
+    Fintype.sum_prod_type, ite_mul, one_mul, zero_mul]
   rw [Finset.sum_eq_single t (fun b _ hb => by simp [Ne.symm hb]) (by simp)]
   have h := congrFun (congrFun (hB t).eq x) y
-  simp only [mul_apply] at h
+  simp only [Matrix.mul_apply] at h
   simpa using h
 
 end Stack
@@ -245,7 +245,8 @@ abbrev Tag : Type :=
 the identity tag of an empty outer sample. -/
 def cyl : p.Tag → Matrix (ι → Fin q) (ι → Fin q) ℂ
   | .inl _ => 1
-  | .inr s => ManyBody.place (X := fun _ ↦ Fin _) (p.sample s.1.1) (rankOne (p.vec s.1.1 s.1.2))
+  | .inr s => ManyBody.place (X := fun _ ↦ Fin _) (p.sample s.val.1)
+      (rankOne (p.vec s.val.1 s.val.2))
 
 /-- The projector `P_{c,h} = ∑_{j,ℓ} |v_{jℓ}⟩⟨v_{jℓ}|_{D_j} ⊗ 1`; it is the identity when the
 outer sample is empty. -/
@@ -255,26 +256,26 @@ def proj : Matrix (ι → Fin q) (ι → Fin q) ℂ := ∑ s, p.cyl s
 the identity at the identity tag of an empty outer sample. -/
 def branch [NeZero q] : p.Tag → Matrix (ι → Fin q) (ι → Fin q) ℂ
   | .inl _ => 1
-  | .inr s => ManyBody.place (X := fun _ ↦ Fin _) (p.sample s.1.1)
-      (vecMulVec (zeroVec (p.sample s.1.1)) (star ⇑(p.vec s.1.1 s.1.2)))
+  | .inr s => ManyBody.place (X := fun _ ↦ Fin _) (p.sample s.val.1)
+      (vecMulVec (zeroVec (p.sample s.val.1)) (star ⇑(p.vec s.val.1 s.val.2)))
 
 /-- The selected square of a tag: the sample `D_j` at a tag `(j, ℓ)`, and the empty set at the
 identity tag of an empty outer sample. -/
 def tagSample : p.Tag → Finset ι
   | .inl _ => ∅
-  | .inr s => p.sample s.1.1
+  | .inr s => p.sample s.val.1
 
 theorem tagSample_subset_outer (s : p.Tag) : p.tagSample s ⊆ p.outer := by
   rcases s with s | s
   · exact Finset.empty_subset _
-  · exact p.sample_subset_outer s.1.1
+  · exact p.sample_subset_outer s.val.1
 
 theorem inner_subset_tagSample (s : p.Tag) : p.inner ⊆ p.tagSample s := by
   rcases s with s | s
   · change p.inner ⊆ ∅
-    rw [← s.2]
+    rw [← s.property]
     exact p.inner_subset_outer
-  · exact p.inner_subset_sample s.1.1
+  · exact p.inner_subset_sample s.val.1
 
 /-- A patch with empty outer sample has exactly one tag. -/
 theorem card_tag_of_outer_eq_empty (h : p.outer = ∅) : Fintype.card p.Tag = 1 := by
@@ -289,7 +290,7 @@ theorem card_tag_of_outer_nonempty (h : p.outer.Nonempty) :
 theorem proj_of_outer_eq_empty (h : p.outer = ∅) : p.proj = 1 := by
   have hn : ¬ p.outer.Nonempty := Finset.not_nonempty_iff_eq_empty.mpr h
   have : IsEmpty {_s : (j : Fin p.n) × Fin (p.dim j) // p.outer.Nonempty} :=
-    ⟨fun s => hn s.2⟩
+    ⟨fun s => hn s.property⟩
   have : Unique {_u : Unit // p.outer = ∅} := ⟨⟨⟨(), h⟩⟩, fun _ => Subtype.ext rfl⟩
   simp [proj, Fintype.sum_sum_type, cyl]
 
@@ -306,9 +307,9 @@ theorem cyl_mul_self (s : p.Tag) : p.cyl s * p.cyl s = p.cyl s := by
 theorem cyl_mul_cyl_of_ne {s s' : p.Tag} (h : s ≠ s') : p.cyl s * p.cyl s' = 0 := by
   rcases s with s | s <;> rcases s' with s' | s'
   · exact absurd (congrArg Sum.inl (Subsingleton.elim s s')) h
-  · exact absurd s'.2 (Finset.not_nonempty_iff_eq_empty.mpr s.2)
-  · exact absurd s.2 (Finset.not_nonempty_iff_eq_empty.mpr s'.2)
-  · exact p.orthogonal s.1 s'.1 fun he => h (congrArg Sum.inr (Subtype.ext he))
+  · exact absurd s'.property (Finset.not_nonempty_iff_eq_empty.mpr s.property)
+  · exact absurd s.property (Finset.not_nonempty_iff_eq_empty.mpr s'.property)
+  · exact p.orthogonal s.val s'.val fun he => h (congrArg Sum.inr (Subtype.ext he))
 
 /-- `P_{c,h}` is an orthogonal projection. -/
 theorem proj_isStarProjection : IsStarProjection p.proj := by
@@ -338,14 +339,14 @@ theorem cyl_mem_supportedOperators (s : p.Tag) :
     p.cyl s ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) p.outer := by
   rcases s with s | s
   · exact (one_mem (ManyBody.supportedOperators _ _))
-  · exact ManyBody.supportedOperators_mono (Finset.coe_subset.mpr (p.sample_subset_outer s.1.1))
+  · exact ManyBody.supportedOperators_mono (Finset.coe_subset.mpr (p.sample_subset_outer s.val.1))
       (ManyBody.place_mem_supportedOperators (X := fun _ ↦ Fin _) _)
 
 theorem branch_mem_supportedOperators [NeZero q] (s : p.Tag) :
     p.branch s ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) p.outer := by
   rcases s with s | s
   · exact (one_mem (ManyBody.supportedOperators _ _))
-  · exact ManyBody.supportedOperators_mono (Finset.coe_subset.mpr (p.sample_subset_outer s.1.1))
+  · exact ManyBody.supportedOperators_mono (Finset.coe_subset.mpr (p.sample_subset_outer s.val.1))
       (ManyBody.place_mem_supportedOperators (X := fun _ ↦ Fin _) _)
 
 theorem proj_mem_supportedOperators :

@@ -82,7 +82,7 @@ omit [DecidableEq ι] in
 /-- Every slot has positive size when every block has positive bond dimension. -/
 theorem slotSize_pos (hD : ∀ s ∈ S, 0 < D s) (b : BlockIndex S z) : 0 < slotSize D b := by
   rcases b with s | t
-  · exact hD s.1 s.2
+  · exact hD s.val s.property
   · exact Nat.one_pos
 
 /-! ### The coordinate change between two block coordinate systems -/
@@ -182,9 +182,9 @@ theorem blockTriangular_coordChange {g₁ g₂ : (Fin DB → ℂ) ≃ₗ[ℂ] (B
   rw [coordChange_mulVec]
   have hmem : g₁.symm u ∈ (P.leadingSpace k).comap
       (g₁ : (Fin DB → ℂ) →ₗ[ℂ] (BlockSpace D S P.z → ℂ)) := by
-    rw [Submodule.mem_comap, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+    rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     exact hu
-  rw [hflag k, Submodule.mem_comap, LinearEquiv.coe_coe] at hmem
+  rw [hflag k, Submodule.mem_comap, LinearEquiv.coe_toLinearMap] at hmem
   exact hmem
 
 /-! ### A second reduction with the same slots and order -/
@@ -314,7 +314,7 @@ theorem blockDiag'_coordChange_eq_smul (hirr : ∀ s ∈ S, Matrix.IsIrreducible
     (coordChange P.gauge g).blockDiag' b = P.coordChangeScalar g b • 1 := by
   refine Matrix.eq_trace_smul_one_of_exists_eq_smul_one ?_
   rcases b with s | t
-  · exact exists_eq_smul_one_of_intertwines (hirr s.1 s.2) fun i =>
+  · exact exists_eq_smul_one_of_intertwines (hirr s.val s.property) fun i =>
       blockDiag'_coordChange_intertwines hflag i (Sum.inl s)
   · refine ⟨(coordChange P.gauge g).blockDiag' (Sum.inr t) 0 0, ?_⟩
     ext i j
@@ -441,7 +441,7 @@ theorem det_ne_zero_of_blockDiag'_eq_smul : h.det ≠ 0 := by
     subst e₁ e₂
     have hentry := congrFun (congrFun (hdiag (P.ord.symm k)) j₁) j₂
     rw [Matrix.blockDiag'_apply] at hentry
-    rw [Matrix.toSquareBlock_def, Matrix.of_apply, hentry]
+    rw [Matrix.toSquareBlock_def, Matrix.toBlock_apply, hentry]
     simp [Matrix.one_apply]
   rw [hblock, Matrix.det_smul, Matrix.det_one, mul_one]
   exact pow_ne_zero _ (hμ _)
@@ -460,14 +460,14 @@ noncomputable def conjTriangularGauge : (Fin DB → ℂ) ≃ₗ[ℂ] (BlockSpace
 theorem gaugeMatrix_conjTriangularGauge :
     gaugeMatrix (P.conjTriangularGauge ht hμ hdiag) = h * gaugeMatrix P.gauge := by
   rw [gaugeMatrix, gaugeMatrix, conjTriangularGauge, LinearEquiv.coe_trans,
-    LinearMap.toMatrix'_comp, Matrix.toLinearEquiv'_apply, LinearMap.toMatrix'_toLin']
+    LinearMap.toMatrix'_comp, Matrix.toLinearEquiv'_apply, Matrix.toMatrix'_mulVecLin]
 
 theorem gaugeMatrixInv_conjTriangularGauge :
     gaugeMatrixInv (P.conjTriangularGauge ht hμ hdiag) = gaugeMatrixInv P.gauge * h⁻¹ := by
   let := Matrix.invertibleOfIsUnitDet h (P.isUnit_det_of_blockDiag'_eq_smul ht hμ hdiag)
   rw [gaugeMatrixInv, gaugeMatrixInv, conjTriangularGauge, LinearEquiv.trans_symm,
     LinearEquiv.coe_trans, LinearMap.toMatrix'_comp, Matrix.toLinearEquiv'_symm_apply,
-    LinearMap.toMatrix'_toLin', Matrix.invOf_eq_nonsing_inv]
+    Matrix.toMatrix'_mulVecLin, Matrix.invOf_eq_nonsing_inv]
 
 theorem conjMatrix_conjTriangularGauge (A : Matrix (Fin DB) (Fin DB) ℂ) :
     conjMatrix (P.conjTriangularGauge ht hμ hdiag) A = h * conjMatrix P.gauge A * h⁻¹ := by
@@ -527,8 +527,8 @@ theorem conjTriangular_flag (k : Fin (S.card + P.z + 1)) :
     (P.conjTriangular ht hμ hdiag).flag k = P.flag k := by
   refine (P.flag_withGauge_eq_iff _ _ _ k).2 ?_
   ext v
-  rw [Submodule.mem_comap, Submodule.mem_comap, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
-    conjTriangularGauge_apply]
+  rw [Submodule.mem_comap, Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.coe_toLinearMap, conjTriangularGauge_apply]
   constructor
   · intro hv
     have hmem := P.mulVec_mem_leadingSpace_of_blockTriangular
@@ -619,7 +619,7 @@ theorem bijOn_conjTriangular (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C 
       (fun p : {p : Matrix (BlockSpace D S P.z) (BlockSpace D S P.z) ℂ × (BlockIndex S P.z → ℂ) //
           p.1.BlockTriangular (fun x => P.ord x.1) ∧ (∀ b, p.2 b ≠ 0) ∧
             ∀ b, p.1.blockDiag' b = p.2 b • 1} =>
-        P.conjTriangular p.2.1 p.2.2.1 p.2.2.2)
+        P.conjTriangular p.property.1 p.property.2.1 p.property.2.2)
       Set.univ
       {Q : MultiBlockCompression B S C | ∃ hz : Q.z = P.z, HEq Q.ord P.ord ∧
           ∀ k, Q.flag (Fin.cast (by rw [hz]) k) = P.flag k} := by

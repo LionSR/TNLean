@@ -112,6 +112,8 @@ theorem primaryPitchIndices_error_sum_le {C_P : ℝ} (hC_P : 0 < C_P)
         (by positivity)
     _ = _ := by ring
 
+-- Since `Real.lt` is no longer irreducible, unfolding the constant here would reduce `C_P ^ 100`.
+attribute [local irreducible] primaryErrorSumConstant in
 /-- The inverse hundredth powers of the prescribed primary scales have a
 uniform boundary-weighted sum over every finite set of layers. The constant
 may depend on the positive scale coefficient, but precedes the origin,

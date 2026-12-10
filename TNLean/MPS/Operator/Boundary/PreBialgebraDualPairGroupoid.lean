@@ -104,8 +104,8 @@ private theorem coproduct_conjTranspose_eq_of_comul_eq {r d : ℕ}
   exact hp
 
 private def pgPair (i : Fin 4) : Fin 2 × Fin 2 :=
-  (⟨i.1 / 2, by omega⟩, ⟨i.1 % 2, by omega⟩)
-private def pgIdx (ab : Fin 2 × Fin 2) : Fin 4 := ⟨2 * ab.1.1 + ab.2.1, by omega⟩
+  (⟨i.val / 2, by omega⟩, ⟨i.val % 2, by omega⟩)
+private def pgIdx (ab : Fin 2 × Fin 2) : Fin 4 := ⟨2 * ab.1.val + ab.2.val, by omega⟩
 
 private def pgBase (ik : Fin 4 × Fin 4) : Matrix (Fin 2) (Fin 2) ℂ :=
   if ik.1 = ik.2 then Matrix.single (pgPair ik.1).1 (pgPair ik.1).2 1 else 0
@@ -618,6 +618,53 @@ private theorem pgCanon_orth_idempotents :
       BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter, letter, Fus, pgCanon_tensor]
     change pgBase (3, 3) * pgBase (0, 0) = 0; rw [pgBase_diag_mul]; simp [pgPair]
 
+/-- Letterwise left weak-unit identity of the canonical pair-groupoid model. -/
+private theorem pgCanon_weakUnit_comul_left_letter (i₁ k₁ i₂ k₂ i₃ k₃ : Fin 4) :
+    let Fus := pairGroupoidFamily 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    let ε := pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    have hε := pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    LinearMap.mul' ℂ ℂ (TensorProduct.map
+        (Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ
+          (BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) i₁ k₁))
+        (Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ
+          (BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) i₃ k₃))
+        (Coalgebra.comul
+          (BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) i₂ k₂))) =
+      Coalgebra.counit (R := ℂ)
+        (BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) i₁ k₁ *
+          BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) i₂ k₂ *
+          BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) i₃ k₃) := by
+  intro Fus ε hε
+  by_cases h1 : i₁ = k₁
+  · subst h1
+    by_cases h2 : i₂ = k₂
+    · subst h2
+      by_cases h3 : i₃ = k₃
+      · subst h3
+        rw [pgCanon_comul_diag, TensorProduct.map_tmul, LinearMap.mul'_apply,
+          LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.mulLeft_apply,
+          LinearMap.mulRight_apply, pgCanon_counit_diag_mul, pgCanon_counit_diag_mul,
+          pgCanon_counit_diag_mul₃]
+        split_ifs <;> simp_all
+      · rw [pgCanon_letter_eq_zero i₃ k₃ h3, mul_zero, map_zero]
+        have hR : Coalgebra.counit (R := ℂ) ∘ₗ
+            LinearMap.mulRight ℂ
+              (0 : Fus.BoundaryPreBialgebra
+                (pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))
+                (pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))) = 0 :=
+          LinearMap.ext fun _ ↦ by simp
+        rw [hR, TensorProduct.map_zero_right]; simp
+    · rw [pgCanon_letter_eq_zero i₂ k₂ h2, map_zero, map_zero, map_zero, mul_zero, zero_mul,
+        map_zero]
+  · rw [pgCanon_letter_eq_zero i₁ k₁ h1, zero_mul, zero_mul, map_zero]
+    have hL : Coalgebra.counit (R := ℂ) ∘ₗ
+        LinearMap.mulLeft ℂ
+          (0 : Fus.BoundaryPreBialgebra
+            (pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))
+            (pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))) = 0 :=
+      LinearMap.ext fun _ ↦ by simp
+    rw [hL, TensorProduct.map_zero_left]; simp
+
 /-- Positive C\*-weak-Hopf model (`U = V = 1`): genuine non-Hopf weak-Hopf algebra satisfying all
 Böhm--Nill--Szlachányi axioms (weak comultiplicativity of `1_H` in both forms, weak
 multiplicativity of `ε_H` in both forms, all three antipode axioms, involutivity, `*`-commutation,
@@ -685,7 +732,7 @@ theorem pairGroupoid_canonical_weakHopf_and_haar :
     simp only [Matrix.one_mul, Matrix.mul_one]
     fin_cases i <;> fin_cases k <;>
       simp [pgBase, pgPair, Matrix.trace, Matrix.diag, Matrix.mul_apply,
-        Matrix.single_apply, Fin.sum_univ_two]
+        Matrix.single_apply, Fin.sum_univ_two, Matrix.ite_apply]
   have hRight1 :
       LinearMap.mul' ℂ _ (TensorProduct.map LinearMap.id T (Coalgebra.comul Ω)) = 1 :=
     (Fus.mul'_map_dualAntipode_right_eq_one_iff σ hσ 0).2 hRow
@@ -721,36 +768,7 @@ theorem pairGroupoid_canonical_weakHopf_and_haar :
         (TensorProduct.assoc ℂ _ _ _).symm
           ((1 : PreBialgebraDual σ) ⊗ₜ[ℂ] Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ)) =
         PreBialgebraDual.comul₂ (PreBialgebraDual σ) 1 :=
-    Fus.weakUnit_comul_left_of_letter σ fun i₁ k₁ i₂ k₂ i₃ k₃ ↦ by
-      by_cases h1 : i₁ = k₁
-      · subst h1
-        by_cases h2 : i₂ = k₂
-        · subst h2
-          by_cases h3 : i₃ = k₃
-          · subst h3
-            rw [pgCanon_comul_diag, TensorProduct.map_tmul, LinearMap.mul'_apply,
-              LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.mulLeft_apply,
-              LinearMap.mulRight_apply, pgCanon_counit_diag_mul, pgCanon_counit_diag_mul,
-              pgCanon_counit_diag_mul₃]
-            split_ifs <;> simp_all
-          · rw [pgCanon_letter_eq_zero i₃ k₃ h3, mul_zero, map_zero]
-            have hR : Coalgebra.counit (R := ℂ) ∘ₗ
-                LinearMap.mulRight ℂ
-                  (0 : Fus.BoundaryPreBialgebra
-                    (pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))
-                    (pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))) = 0 :=
-              LinearMap.ext fun _ ↦ by simp
-            rw [hR, TensorProduct.map_zero_right]; simp
-        · rw [pgCanon_letter_eq_zero i₂ k₂ h2, map_zero, map_zero, map_zero, mul_zero, zero_mul,
-            map_zero]
-      · rw [pgCanon_letter_eq_zero i₁ k₁ h1, zero_mul, zero_mul, map_zero]
-        have hL : Coalgebra.counit (R := ℂ) ∘ₗ
-            LinearMap.mulLeft ℂ
-              (0 : Fus.BoundaryPreBialgebra
-                (pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))
-                (pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))) = 0 :=
-          LinearMap.ext fun _ ↦ by simp
-        rw [hL, TensorProduct.map_zero_left]; simp
+    Fus.weakUnit_comul_left_of_letter σ pgCanon_weakUnit_comul_left_letter
   have hWeakUnitR := Fus.weakUnit_comul_right_of_cocommutative σ hWeakUnitL fun i k ↦ by
     by_cases hik : i = k
     · subst hik; rw [pgCanon_comul_diag, TensorProduct.comm_tmul]
@@ -872,6 +890,21 @@ private theorem pgConj_not_mul (U V : Matrix (Fin 2) (Fin 2) ℂ)
     exact hne (by simpa only [Matrix.zero_apply, zero_mul, add_zero] using hp0)
   push Not at hnot; exact hnot
 
+/-- The unit block of `S (S X)` for the boundary map `S X = (σ X)ᴴ` of the pair-groupoid
+model, when every block of `X` is `M`, as an explicit conjugation of `M`. -/
+private theorem pairGroupoid_boundaryAntipodeLike_twice_apply (U V : Matrix (Fin 2) (Fin 2) ℂ)
+    (hUV : U * V = 1) (hVU : V * U = 1) (M : Matrix (Fin 2) (Fin 2) ℂ) (a b : Fin 2) :
+    BoundaryPreBialgebra.toBoundarySpaceAlgEquiv
+        ((pairGroupoidFamily U V hUV hVU).boundaryAntipodeLike (pairGroupoidStar U V hUV hVU)
+          ((pairGroupoidFamily U V hUV hVU).boundaryAntipodeLike (pairGroupoidStar U V hUV hVU)
+            ((BoundaryPreBialgebra.toBoundarySpaceAlgEquiv (ε := pairGroupoidCounit U V hUV hVU)
+              (hε := pairGroupoidCounit_letter U V hUV hVU)).symm fun _ ↦ M))) 0 a b =
+      ((U.map (starRingEnd ℂ) * V).map (starRingEnd ℂ) *
+        (((U.map (starRingEnd ℂ) * V).map (starRingEnd ℂ) * M.map (starRingEnd ℂ) *
+          (U * V.map (starRingEnd ℂ)).map (starRingEnd ℂ))ᴴ).map (starRingEnd ℂ) *
+        (U * V.map (starRingEnd ℂ)).map (starRingEnd ℂ))ᴴ a b :=
+  rfl
+
 /-- Non-unitary bond-gauge counterexample (`U = !![1, I; 0, 1]`): `S² ≠ id`, `T² ≠ id`,
 `T ∘ star ≠ star ∘ T`, `T (f * g) ≠ T g * T f`, and `T 1 ≠ 1`. -/
 theorem pairGroupoid_nonunitary_counterexample :
@@ -893,14 +926,10 @@ theorem pairGroupoid_nonunitary_counterexample :
     BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.symm fun _ ↦
       (Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ) : Matrix (Fin 2) (Fin 2) ℂ)
   have hSS : Fus.boundaryAntipodeLike σ (Fus.boundaryAntipodeLike σ X0) ≠ X0 := fun h ↦ by
-    have h10 := congrArg (fun Y ↦
-      BoundaryPreBialgebra.toBoundarySpaceAlgEquiv Y 0 ⟨1, by decide⟩ ⟨0, by decide⟩) h
-    change (((U.map (starRingEnd ℂ) * V).map (starRingEnd ℂ) *
-      (((U.map (starRingEnd ℂ) * V).map (starRingEnd ℂ) *
-        (Matrix.single (0 : Fin 2) 1 1).map (starRingEnd ℂ) *
-        (U * V.map (starRingEnd ℂ)).map (starRingEnd ℂ))ᴴ).map (starRingEnd ℂ) *
-      (U * V.map (starRingEnd ℂ)).map (starRingEnd ℂ))ᴴ) 1 0 =
-      (Matrix.single (0 : Fin 2) 1 (1 : ℂ)) 1 0 at h10
+    have h10 := (pairGroupoid_boundaryAntipodeLike_twice_apply U V hUV hVU
+      (Matrix.single 0 1 1) 1 0).symm.trans (congrFun (congrFun (congrFun (congrArg
+        BoundaryPreBialgebra.toBoundarySpaceAlgEquiv h) 0) ⟨1, by decide⟩) ⟨0, by decide⟩)
+    change _ = (Matrix.single (0 : Fin 2) 1 (1 : ℂ)) 1 0 at h10
     simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.map_apply,
       Matrix.single_apply, Fin.sum_univ_two] at h10
     norm_num [U, V] at h10

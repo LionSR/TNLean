@@ -54,7 +54,7 @@ theorem prefixInputGram_eq_sum_sandwich (F : o → i → Matrix Unit m ℂ)
   classical
   ext x y
   simp only [prefixInputGram, intervalGramTransfer, Matrix.sum_apply, Matrix.smul_apply,
-    smul_eq_mul, mul_apply, conjTranspose_apply, transpose_apply, of_apply]
+    smul_eq_mul, Matrix.mul_apply, conjTranspose_apply, transpose_apply, of_apply]
   simp only [Fintype.sum_unique, Matrix.one_apply_eq, mul_one]
   apply Finset.sum_congr rfl
   intro a _

@@ -405,7 +405,7 @@ private theorem segment_nowhereDense (u v : ℝ × ℝ) :
       _ = _ := by norm_num
   have hproper : affineSpan ℝ ({u, v} : Set (ℝ × ℝ)) ≠ ⊤ := by
     simpa only [Set.image_id] using
-      affineSpan_image_ne_top_of_encard_le_finrank ℝ hfinite hcard
+      affineSpan_image_ne_top_of_encard_le_finrank ℝ hcard
         (id : (ℝ × ℝ) → (ℝ × ℝ))
   exact hproper hspan
 

@@ -78,7 +78,7 @@ the norm choice explicit without comparing it to TNLean's ambient matrix norm. -
 noncomputable def fnwWeightedRemainderSpectralRadius {D : ℕ}
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (A : MPTensor α (Fin D)) (htr : Matrix.trace ρ ≠ 0) : ℝ≥0∞ := by
-  weighted_matrix_norm_instances ρ hρ
+  weighted_matrix_norm_instances (Fin D) ρ hρ
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ)
     (Matrix (Fin D) (Fin D) ℂ)
   exact spectralRadius ℂ (Φ (fnwTransferMap A - fnwLimitMap ρ htr))
@@ -88,7 +88,7 @@ equation (5.6). -/
 noncomputable def fnwWeightedOperatorNorm {D : ℕ}
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) : ℝ := by
-  weighted_matrix_norm_instances ρ hρ
+  weighted_matrix_norm_instances (Fin D) ρ hρ
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ)
     (Matrix (Fin D) (Fin D) ℂ)
   exact ‖Φ F‖
@@ -97,10 +97,10 @@ private theorem rhoWeighted_spectralRadius_lt_one_of_eigenvalues_lt_one
     {D : ℕ} [NeZero D] (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
     (hF : ∀ ν : ℂ, Module.End.HasEigenvalue F ν → ‖ν‖ < 1) :
-    weighted_matrix_norm_instances ρ hρ in
+    weighted_matrix_norm_instances (Fin D) ρ hρ in
     spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) F) < 1 := by
-  weighted_matrix_norm_instances ρ hρ
+  weighted_matrix_norm_instances (Fin D) ρ hρ
   exact spectralRadius_lt_one_of_eigenvalues_lt_one F hF
 
 omit [DecidableEq α] in
@@ -134,7 +134,7 @@ theorem fnwWeightedOperatorNorm_nonneg {D : ℕ}
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) :
     0 ≤ fnwWeightedOperatorNorm ρ hρ F := by
-  weighted_matrix_norm_instances ρ hρ
+  weighted_matrix_norm_instances (Fin D) ρ hρ
   exact norm_nonneg _
 
 omit [DecidableEq α] in
@@ -162,8 +162,8 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.exists_fnwMixingQuantity_le_g
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n →
       fnwMixingQuantity ρ hρ A htr n ≤ C * (rate : ℝ) ^ n := by
   classical
-  weighted_matrix_norm_instances ρ hρ
-  let hComplete : CompleteSpace Mat := FiniteDimensional.complete ℂ Mat
+  weighted_matrix_norm_instances (Fin D) ρ hρ
+  let hComplete : CompleteSpace Mat := FiniteDimensional.completeSpace ℂ Mat
   let : CompleteSpace Mat := hComplete
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) Mat
   let R := fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero

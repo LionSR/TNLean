@@ -453,7 +453,9 @@ theorem restoringCutProjection_le_and_typicalProjection_le (Ω : EuclideanSpace 
       W * _ * Wᴴ).PosSemidef
     rw [← Matrix.smul_mul, ← Matrix.mul_smul, ← Matrix.sub_mul, ← Matrix.mul_sub]
     convert (hle.submatrix e).mul_mul_conjTranspose_same W using 2
-    congr 1
+    refine congrArg (W * ·) ?_
+    rw [Matrix.submatrix_sub, Matrix.submatrix_smul]
+    rfl
   · rw [partialTraceLeft_restoringReducedDensity_restoringVector]
     exact Matrix.IsHermitian.spectralSelection_mul_mul_le_smul
       (ManyBody.regionState_isHermitian Y Ω) fun i hi ↦

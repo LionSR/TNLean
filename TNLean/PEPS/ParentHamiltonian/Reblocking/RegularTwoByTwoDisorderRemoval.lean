@@ -70,10 +70,7 @@ theorem spectrum_conj_of_isUnitaryBetween {α β : Type*} [Fintype α] [Decidabl
               rw [hM.1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
           _ = (M * X * Mᴴ) * (M * Y * Mᴴ) := by simp only [Matrix.mul_assoc]
       map_add' := fun X Y ↦ by rw [Matrix.mul_add, Matrix.add_mul]
-      commutes' := fun c ↦ by
-        simp only [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul,
-          Matrix.mul_one]
-        rw [hM.2] }
+      map_smul' := fun c X ↦ by simp only [Matrix.mul_smul, Matrix.smul_mul] }
   exact AlgEquiv.spectrum_eq φ A
 
 private theorem spectrum_diagonal_eq_range {α : Type*} [Fintype α] [DecidableEq α]
@@ -102,8 +99,10 @@ theorem spectrum_kronecker_tensorSum_of_isHermitian {α β : Type*} [Fintype α]
   let UA : Matrix α α ℂ := hA.eigenvectorUnitary
   let UB : Matrix β β ℂ := hB.eigenvectorUnitary
   let U : Matrix (α × β) (α × β) ℂ := Matrix.kroneckerMap (· * ·) UA UB
-  have hUA : UA.IsUnitaryBetween := isUnitaryBetween_of_mem_unitaryGroup hA.eigenvectorUnitary.2
-  have hUB : UB.IsUnitaryBetween := isUnitaryBetween_of_mem_unitaryGroup hB.eigenvectorUnitary.2
+  have hUA : UA.IsUnitaryBetween :=
+    isUnitaryBetween_of_mem_unitaryGroup hA.eigenvectorUnitary.property
+  have hUB : UB.IsUnitaryBetween :=
+    isUnitaryBetween_of_mem_unitaryGroup hB.eigenvectorUnitary.property
   have hU : U.IsUnitaryBetween :=
     ⟨by change (Matrix.kroneckerMap (· * ·) UA UB)ᴴ * Matrix.kroneckerMap (· * ·) UA UB = 1
         rw [Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, hUA.1, hUB.1,
@@ -166,7 +165,7 @@ theorem exists_pos_smul_le_of_posSemidef_of_ker_eq {α : Type*} [Fintype α] [De
     let Dsupp : Matrix α α ℂ := Matrix.diagonal fun i ↦ if eig i = 0 then (0 : ℂ) else 1
     let Q : Matrix α α ℂ := U * Dsupp * Uᴴ
     have hU : U.IsUnitaryBetween :=
-      isUnitaryBetween_of_mem_unitaryGroup hX.isHermitian.eigenvectorUnitary.2
+      isUnitaryBetween_of_mem_unitaryGroup hX.isHermitian.eigenvectorUnitary.property
     have hXdiag : X = U * Matrix.diagonal (fun i ↦ (eig i : ℂ)) * Uᴴ := by
       simpa [U, eig, Matrix.star_eq_conjTranspose, Function.comp_def] using
         hX.isHermitian.spectral_theorem
@@ -385,7 +384,7 @@ def torusLabelledPlaquetteOpenWeightHet (a : TV → (Fin 4 → G) → Fin d → 
     (θ : Fin 4 × Fin 2 → G) (σ : RP (PR q)) : ℂ :=
   ∑ x : Fin 4 → G, ∏ i : Fin 4,
     let c := plaquetteCornerTuple θ x i
-    a (torusLabelledPlaquetteCorner q i).1 ![c.1, c.2.1, c.2.2.1, c.2.2.2]
+    a (torusLabelledPlaquetteCorner q i).val ![c.1, c.2.1, c.2.2.1, c.2.2.2]
       (σ (torusLabelledPlaquetteCorner q i))
 
 /-- Site-dependent local `2 × 2` plaquette ground space on `TorusLabelledBond`. SCP10, §5. -/
@@ -426,13 +425,140 @@ private theorem torusLabelledPlaquetteProjectorHet_posSemidef
   rw [hmul]; exact Matrix.posSemidef_conjTranspose_mul_self _
 
 omit [Group G] [DecidableEq G] in
+private theorem torusLabelledPlaquetteInteractionHet_term
+    (a : TV → (Fin 4 → G) → Fin d → ℂ) (q : TV) :
+    (torusLabelledPlaquetteInteractionHet a).term q =
+      ManyBody.place (X := fun _ : TV ↦ Fin d) (PR q) (torusLabelledPlaquetteProjectorHet a q) :=
+  rfl
+
+omit [Group G] [DecidableEq G] in
 private theorem torusLabelledPlaquetteInteractionHet_term_posSemidef
     (a : TV → (Fin 4 → G) → Fin d → ℂ) (q : TV) :
     ((torusLabelledPlaquetteInteractionHet a).term q).PosSemidef := by
-  rw [show (torusLabelledPlaquetteInteractionHet a).term q =
-      ManyBody.place (X := fun _ : TV ↦ Fin d) (PR q) (torusLabelledPlaquetteProjectorHet a q)
-    from rfl]
+  rw [torusLabelledPlaquetteInteractionHet_term]
   exact ManyBody.posSemidef_place (torusLabelledPlaquetteProjectorHet_posSemidef a q)
+
+omit [Group G] [DecidableEq G] in
+/-- One local conjugation of the canonical plaquette projector by the product of the on-site
+unitaries that carry the site Gram data onto the homogeneous Gram data. SCP10, §5. -/
+private theorem piKronecker_mul_torusLabelledPlaquetteProjectorHet_mul_conjTranspose
+    {a : TV → (Fin 4 → G) → Fin d → ℂ} {a₀ : (Fin 4 → G) → Fin d → ℂ}
+    {c : TV → ℝ} (hc : ∀ v, 0 < c v) {c₀ : ℝ} (hc₀ : 0 < c₀)
+    (Wa : TV → Matrix.unitaryGroup (Fin d) ℂ)
+    (hWa : ∀ v (s : Fin d) (η : Fin 4 → G),
+      (∑ t : Fin d, (Wa v : Matrix (Fin d) (Fin d) ℂ) s t * a v η t) =
+        (Real.sqrt (c v / c₀) : ℂ) * a₀ η s)
+    (q : TV) :
+    let Wq : Matrix (RP (PR q)) (RP (PR q)) ℂ :=
+      Matrix.piKronecker fun v : PR q ↦ (Wa v.val : Matrix (Fin d) (Fin d) ℂ)
+    Wq * torusLabelledPlaquetteProjectorHet a q * Wqᴴ =
+      torusLabelledPlaquetteProjector (fun t r d' l ↦ a₀ ![t, r, d', l]) q := by
+  intro Wq
+  have hWq_ub : Wq.IsUnitaryBetween :=
+    isUnitaryBetween_of_mem_unitaryGroup
+      (Matrix.piKronecker_mem_unitaryGroup fun v : PR q ↦ (Wa v.val).property)
+  let Uq : EuclideanSpace ℂ (RP (PR q)) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (RP (PR q)) :=
+    { toLinearEquiv :=
+        { Matrix.toEuclideanLin Wq with
+          invFun := Matrix.toEuclideanLin Wqᴴ
+          left_inv := fun ψ ↦ by
+            change (Matrix.toEuclideanLin Wqᴴ ∘ₗ Matrix.toEuclideanLin Wq) ψ = ψ
+            rw [← Matrix.toLpLin_mul_same, hWq_ub.1, Matrix.toLpLin_one, LinearMap.id_apply]
+          right_inv := fun ψ ↦ by
+            change (Matrix.toEuclideanLin Wq ∘ₗ Matrix.toEuclideanLin Wqᴴ) ψ = ψ
+            rw [← Matrix.toLpLin_mul_same, hWq_ub.2, Matrix.toLpLin_one, LinearMap.id_apply] }
+      norm_map' := fun ψ ↦ (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
+        change ‖Matrix.toEuclideanLin Wq ψ‖ ^ 2 = ‖ψ‖ ^ 2
+        rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
+          InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ), ← LinearMap.adjoint_inner_right,
+          ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint,
+          show (Matrix.toEuclideanLin Wqᴴ) (Matrix.toEuclideanLin Wq ψ) = ψ by
+            change (Matrix.toEuclideanLin Wqᴴ ∘ₗ Matrix.toEuclideanLin Wq) ψ = ψ
+            rw [← Matrix.toLpLin_mul_same, hWq_ub.1, Matrix.toLpLin_one, LinearMap.id_apply]] }
+  let r : ℝ := ∏ i : Fin 4, Real.sqrt (c (torusLabelledPlaquetteCorner q i).val / c₀)
+  have hr_pos : 0 < r := Finset.prod_pos fun i _ ↦ Real.sqrt_pos.mpr (div_pos (hc _) hc₀)
+  have hweight (θ : Fin 4 × Fin 2 → G) :
+      Wq *ᵥ torusLabelledPlaquetteOpenWeightHet a q θ =
+        (r : ℂ) • torusLabelledPlaquetteOpenWeightHet (fun _ ↦ a₀) q θ := by
+    funext σ
+    simp only [Matrix.mulVec, dotProduct, Wq, Matrix.piKronecker_apply,
+      torusLabelledPlaquetteOpenWeightHet, Finset.mul_sum, Pi.smul_apply, smul_eq_mul, r,
+      Complex.ofReal_prod]
+    rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun x _ ↦ ?_
+    let eC : (Fin 4 → Fin d) ≃ RP (PR q) :=
+      Equiv.piCongrLeft' (fun _ ↦ Fin d) (torusLabelledPlaquetteCorner q)
+    rw [← eC.sum_comp]
+    let f (i : Fin 4) (t : Fin d) : ℂ :=
+      (Wa (torusLabelledPlaquetteCorner q i).val : Matrix (Fin d) (Fin d) ℂ)
+        (σ (torusLabelledPlaquetteCorner q i)) t *
+      a (torusLabelledPlaquetteCorner q i).val
+        ![(plaquetteCornerTuple θ x i).1, (plaquetteCornerTuple θ x i).2.1,
+          (plaquetteCornerTuple θ x i).2.2.1, (plaquetteCornerTuple θ x i).2.2.2] t
+    have hfac (s : Fin 4 → Fin d) :
+        (∏ v : PR q, (Wa v.val : Matrix (Fin d) (Fin d) ℂ) (σ v) (eC s v)) *
+          (∏ i : Fin 4, let cp := plaquetteCornerTuple θ x i
+            a (torusLabelledPlaquetteCorner q i).val ![cp.1, cp.2.1, cp.2.2.1, cp.2.2.2]
+              (eC s (torusLabelledPlaquetteCorner q i))) =
+        ∏ i : Fin 4, f i (s i) := by
+      rw [← (torusLabelledPlaquetteCorner q).prod_comp, ← Finset.prod_mul_distrib]
+      refine Finset.prod_congr rfl fun i _ ↦ ?_
+      have he : eC s (torusLabelledPlaquetteCorner q i) = s i := by
+        simp [eC, Equiv.piCongrLeft'_apply]
+      rw [he]
+    rw [Finset.sum_congr rfl fun s _ ↦ hfac s, ← Fintype.prod_sum f, ← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun i _ ↦ ?_
+    exact hWa (torusLabelledPlaquetteCorner q i).val (σ (torusLabelledPlaquetteCorner q i)) _
+  have hsub : Submodule.map Uq.toLinearMap (plaquetteGroundSpaceHetES a q) =
+      plaquetteGroundSpaceHetES (fun _ ↦ a₀) q := by
+    have hspan (t : TV → (Fin 4 → G) → Fin d → ℂ) :
+        plaquetteGroundSpaceHetES t q = Submodule.span ℂ (Set.range fun θ ↦
+          WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet t q θ)) := by
+      rw [plaquetteGroundSpaceHetES, torusLabelledPlaquetteGroundSpaceHet, Submodule.map_span,
+        ← Set.range_comp]; rfl
+    rw [hspan a, hspan (fun _ ↦ a₀), Submodule.map_span, ← Set.range_comp]
+    refine le_antisymm (Submodule.span_le.mpr ?_) (Submodule.span_le.mpr ?_)
+    · rintro _ ⟨θ, rfl⟩
+      have h1 : Uq (WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) =
+          (r : ℂ) • WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet (fun _ ↦ a₀) q θ) :=
+        WithLp.ofLp_injective 2 (hweight θ)
+      change Uq (WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) ∈ _
+      rw [h1]; exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨θ, rfl⟩)
+    · rintro _ ⟨θ, rfl⟩
+      have h1 : Uq (WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) =
+          (r : ℂ) • WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet (fun _ ↦ a₀) q θ) :=
+        WithLp.ofLp_injective 2 (hweight θ)
+      have hmem : (r : ℂ)⁻¹ • Uq (WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) ∈
+          Submodule.span ℂ (Set.range (Uq.toLinearMap ∘ fun θ' ↦
+            WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ'))) :=
+        Submodule.smul_mem _ (r : ℂ)⁻¹ (Submodule.subset_span ⟨θ, rfl⟩)
+      rw [h1, smul_smul, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hr_pos.ne'),
+        one_smul] at hmem
+      exact hmem
+  have hsub_orth : Submodule.map Uq.toLinearMap (plaquetteGroundSpaceHetES a q)ᗮ =
+      (plaquetteGroundSpaceHetES (fun _ ↦ a₀) q)ᗮ := by
+    ext y; simp only [Submodule.mem_map, Submodule.mem_orthogonal]
+    constructor
+    · rintro ⟨x, hx, rfl⟩ z hz
+      rw [← hsub] at hz; rcases hz with ⟨w, hw, rfl⟩
+      have hin : ⟪Uq w, Uq x⟫_ℂ = ⟪w, x⟫_ℂ := Uq.inner_map_map w x
+      simpa [hin] using hx w hw
+    · intro hy; refine ⟨Uq.symm y, fun w hw ↦ ?_, Uq.apply_symm_apply y⟩
+      have h1 := hy (Uq w) (hsub ▸ ⟨w, hw, rfl⟩)
+      have hin : ⟪Uq w, Uq (Uq.symm y)⟫_ℂ = ⟪w, Uq.symm y⟫_ℂ := Uq.inner_map_map w (Uq.symm y)
+      rw [Uq.apply_symm_apply] at hin; rw [← hin]; exact h1
+  apply Matrix.toEuclideanLin.injective
+  change Matrix.toEuclideanLin (Wq * torusLabelledPlaquetteProjectorHet a q * Wqᴴ) =
+    Matrix.toEuclideanLin (torusLabelledPlaquetteProjectorHet (fun _ ↦ a₀) q)
+  ext1 y
+  simp only [Matrix.toLpLin_mul_same, LinearMap.comp_apply, torusLabelledPlaquetteProjectorHet,
+    LinearEquiv.apply_symm_apply]
+  have hmapP :=
+    Uq.toLinearIsometry.map_starProjection (plaquetteGroundSpaceHetES a q)ᗮ (Uq.symm y)
+  refine hmapP.trans ?_
+  change (Submodule.map Uq.toLinearMap (plaquetteGroundSpaceHetES a q)ᗮ).starProjection
+    (Uq (Uq.symm y)) = _
+  rw [Uq.apply_symm_apply]
+  exact congrArg (fun K : Submodule ℂ _ ↦ K.starProjection y) hsub_orth
 
 /-- **Exact depth-0 disorder removal on literal `2 × 2` plaquette parents (`width, height ≥ 2`):**
 there is a product of on-site unitaries `W_f = ⨂_v W_a(v)` conjugating the heterogeneous canonical
@@ -450,7 +576,7 @@ theorem exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet
       Wf ∈ Matrix.unitaryGroup (TV → Fin d) ℂ ∧
         (∀ q : TV,
           let Wq : Matrix (RP (PR q)) (RP (PR q)) ℂ :=
-            Matrix.piKronecker fun v : PR q ↦ (Wa v.1 : Matrix (Fin d) (Fin d) ℂ)
+            Matrix.piKronecker fun v : PR q ↦ (Wa v.val : Matrix (Fin d) (Fin d) ℂ)
           Wq * torusLabelledPlaquetteProjectorHet a q * Wqᴴ =
             torusLabelledPlaquetteProjector (fun t r d' l ↦ a₀ ![t, r, d', l]) q) ∧
         (∀ q : TV,
@@ -470,129 +596,18 @@ theorem exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet
   let Wf : Matrix (TV → Fin d) (TV → Fin d) ℂ :=
     Matrix.piKronecker fun v : TV ↦ (Wa v : Matrix (Fin d) (Fin d) ℂ)
   have hWf_mem : Wf ∈ Matrix.unitaryGroup (TV → Fin d) ℂ :=
-    Matrix.piKronecker_mem_unitaryGroup fun v ↦ (Wa v).2
+    Matrix.piKronecker_mem_unitaryGroup fun v ↦ (Wa v).property
   have hWf_ub : Wf.IsUnitaryBetween := isUnitaryBetween_of_mem_unitaryGroup hWf_mem
-  have hloc (q : TV) :
-      let Wq : Matrix (RP (PR q)) (RP (PR q)) ℂ :=
-        Matrix.piKronecker fun v : PR q ↦ (Wa v.1 : Matrix (Fin d) (Fin d) ℂ)
-      Wq * torusLabelledPlaquetteProjectorHet a q * Wqᴴ =
-        torusLabelledPlaquetteProjector (fun t r d' l ↦ a₀ ![t, r, d', l]) q := by
-    dsimp only
-    let Wq : Matrix (RP (PR q)) (RP (PR q)) ℂ :=
-      Matrix.piKronecker fun v : PR q ↦ (Wa v.1 : Matrix (Fin d) (Fin d) ℂ)
-    have hWq_ub : Wq.IsUnitaryBetween :=
-      isUnitaryBetween_of_mem_unitaryGroup
-        (Matrix.piKronecker_mem_unitaryGroup fun v : PR q ↦ (Wa v.1).2)
-    let Uq : EuclideanSpace ℂ (RP (PR q)) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (RP (PR q)) :=
-      { toLinearEquiv :=
-          { Matrix.toEuclideanLin Wq with
-            invFun := Matrix.toEuclideanLin Wqᴴ
-            left_inv := fun ψ ↦ by
-              change (Matrix.toEuclideanLin Wqᴴ ∘ₗ Matrix.toEuclideanLin Wq) ψ = ψ
-              rw [← Matrix.toLpLin_mul_same, hWq_ub.1, Matrix.toLpLin_one, LinearMap.id_apply]
-            right_inv := fun ψ ↦ by
-              change (Matrix.toEuclideanLin Wq ∘ₗ Matrix.toEuclideanLin Wqᴴ) ψ = ψ
-              rw [← Matrix.toLpLin_mul_same, hWq_ub.2, Matrix.toLpLin_one, LinearMap.id_apply] }
-        norm_map' := fun ψ ↦ (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
-          change ‖Matrix.toEuclideanLin Wq ψ‖ ^ 2 = ‖ψ‖ ^ 2
-          rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
-            InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ), ← LinearMap.adjoint_inner_right,
-            ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint,
-            show (Matrix.toEuclideanLin Wqᴴ) (Matrix.toEuclideanLin Wq ψ) = ψ by
-              change (Matrix.toEuclideanLin Wqᴴ ∘ₗ Matrix.toEuclideanLin Wq) ψ = ψ
-              rw [← Matrix.toLpLin_mul_same, hWq_ub.1, Matrix.toLpLin_one, LinearMap.id_apply]] }
-    let r : ℝ := ∏ i : Fin 4, Real.sqrt (c (torusLabelledPlaquetteCorner q i).1 / c₀)
-    have hr_pos : 0 < r := Finset.prod_pos fun i _ ↦ Real.sqrt_pos.mpr (div_pos (hc _) hc₀)
-    have hweight (θ : Fin 4 × Fin 2 → G) :
-        Wq *ᵥ torusLabelledPlaquetteOpenWeightHet a q θ =
-          (r : ℂ) • torusLabelledPlaquetteOpenWeightHet (fun _ ↦ a₀) q θ := by
-      funext σ
-      simp only [Matrix.mulVec, dotProduct, Wq, Matrix.piKronecker_apply,
-        torusLabelledPlaquetteOpenWeightHet, Finset.mul_sum, Pi.smul_apply, smul_eq_mul, r,
-        Complex.ofReal_prod]
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun x _ ↦ ?_
-      let eC : (Fin 4 → Fin d) ≃ RP (PR q) :=
-        Equiv.piCongrLeft' (fun _ ↦ Fin d) (torusLabelledPlaquetteCorner q)
-      rw [← eC.sum_comp]
-      let f (i : Fin 4) (t : Fin d) : ℂ :=
-        (Wa (torusLabelledPlaquetteCorner q i).1 : Matrix (Fin d) (Fin d) ℂ)
-          (σ (torusLabelledPlaquetteCorner q i)) t *
-        a (torusLabelledPlaquetteCorner q i).1
-          ![(plaquetteCornerTuple θ x i).1, (plaquetteCornerTuple θ x i).2.1,
-            (plaquetteCornerTuple θ x i).2.2.1, (plaquetteCornerTuple θ x i).2.2.2] t
-      have hfac (s : Fin 4 → Fin d) :
-          (∏ v : PR q, (Wa v.1 : Matrix (Fin d) (Fin d) ℂ) (σ v) (eC s v)) *
-            (∏ i : Fin 4, let cp := plaquetteCornerTuple θ x i
-              a (torusLabelledPlaquetteCorner q i).1 ![cp.1, cp.2.1, cp.2.2.1, cp.2.2.2]
-                (eC s (torusLabelledPlaquetteCorner q i))) =
-          ∏ i : Fin 4, f i (s i) := by
-        rw [← (torusLabelledPlaquetteCorner q).prod_comp, ← Finset.prod_mul_distrib]
-        refine Finset.prod_congr rfl fun i _ ↦ ?_
-        have he : eC s (torusLabelledPlaquetteCorner q i) = s i := by
-          simp [eC, Equiv.piCongrLeft'_apply]
-        rw [he]
-      rw [Finset.sum_congr rfl fun s _ ↦ hfac s, ← Fintype.prod_sum f, ← Finset.prod_mul_distrib]
-      refine Finset.prod_congr rfl fun i _ ↦ ?_
-      exact hWa (torusLabelledPlaquetteCorner q i).1 (σ (torusLabelledPlaquetteCorner q i)) _
-    have hsub : Submodule.map Uq.toLinearMap (plaquetteGroundSpaceHetES a q) =
-        plaquetteGroundSpaceHetES (fun _ ↦ a₀) q := by
-      have hspan (t : TV → (Fin 4 → G) → Fin d → ℂ) :
-          plaquetteGroundSpaceHetES t q = Submodule.span ℂ (Set.range fun θ ↦
-            WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet t q θ)) := by
-        rw [plaquetteGroundSpaceHetES, torusLabelledPlaquetteGroundSpaceHet, Submodule.map_span,
-          ← Set.range_comp]; rfl
-      rw [hspan a, hspan (fun _ ↦ a₀), Submodule.map_span, ← Set.range_comp]
-      refine le_antisymm (Submodule.span_le.mpr ?_) (Submodule.span_le.mpr ?_)
-      · rintro _ ⟨θ, rfl⟩
-        have h1 : Uq (WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) =
-            (r : ℂ) • WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet (fun _ ↦ a₀) q θ) :=
-          WithLp.ofLp_injective 2 (hweight θ)
-        change Uq (WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) ∈ _
-        rw [h1]; exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨θ, rfl⟩)
-      · rintro _ ⟨θ, rfl⟩
-        have h1 : Uq (WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) =
-            (r : ℂ) • WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet (fun _ ↦ a₀) q θ) :=
-          WithLp.ofLp_injective 2 (hweight θ)
-        have hmem : (r : ℂ)⁻¹ • Uq (WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) ∈
-            Submodule.span ℂ (Set.range (Uq.toLinearMap ∘ fun θ' ↦
-              WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ'))) :=
-          Submodule.smul_mem _ (r : ℂ)⁻¹ (Submodule.subset_span ⟨θ, rfl⟩)
-        rw [h1, smul_smul, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hr_pos.ne'),
-          one_smul] at hmem
-        exact hmem
-    have hsub_orth : Submodule.map Uq.toLinearMap (plaquetteGroundSpaceHetES a q)ᗮ =
-        (plaquetteGroundSpaceHetES (fun _ ↦ a₀) q)ᗮ := by
-      ext y; simp only [Submodule.mem_map, Submodule.mem_orthogonal]
-      constructor
-      · rintro ⟨x, hx, rfl⟩ z hz
-        rw [← hsub] at hz; rcases hz with ⟨w, hw, rfl⟩
-        have hin : ⟪Uq w, Uq x⟫_ℂ = ⟪w, x⟫_ℂ := Uq.inner_map_map w x
-        simpa [hin] using hx w hw
-      · intro hy; refine ⟨Uq.symm y, fun w hw ↦ ?_, Uq.apply_symm_apply y⟩
-        have h1 := hy (Uq w) (hsub ▸ ⟨w, hw, rfl⟩)
-        have hin : ⟪Uq w, Uq (Uq.symm y)⟫_ℂ = ⟪w, Uq.symm y⟫_ℂ := Uq.inner_map_map w (Uq.symm y)
-        rw [Uq.apply_symm_apply] at hin; rw [← hin]; exact h1
-    apply Matrix.toEuclideanLin.injective
-    change Matrix.toEuclideanLin (Wq * torusLabelledPlaquetteProjectorHet a q * Wqᴴ) =
-      Matrix.toEuclideanLin (torusLabelledPlaquetteProjectorHet (fun _ ↦ a₀) q)
-    ext1 y
-    simp only [Matrix.toLpLin_mul_same, LinearMap.comp_apply, torusLabelledPlaquetteProjectorHet,
-      LinearEquiv.apply_symm_apply]
-    have hmapP :=
-      Uq.toLinearIsometry.map_starProjection (plaquetteGroundSpaceHetES a q)ᗮ (Uq.symm y)
-    refine hmapP.trans ?_
-    change (Submodule.map Uq.toLinearMap (plaquetteGroundSpaceHetES a q)ᗮ).starProjection
-      (Uq (Uq.symm y)) = _
-    rw [Uq.apply_symm_apply]
-    exact congrArg (fun K : Submodule ℂ _ ↦ K.starProjection y) hsub_orth
+  have hloc := piKronecker_mul_torusLabelledPlaquetteProjectorHet_mul_conjTranspose
+    (a := a) (a₀ := a₀) hc hc₀ Wa hWa
   have hterm (q : TV) :
       Wf * (torusLabelledPlaquetteInteractionHet a).term q * Wfᴴ =
         (torusLabelledPlaquetteInteractionHet (fun _ ↦ a₀)).term q := by
     let Wq : Matrix (RP (PR q)) (RP (PR q)) ℂ :=
-      Matrix.piKronecker fun v : PR q ↦ (Wa v.1 : Matrix (Fin d) (Fin d) ℂ)
+      Matrix.piKronecker fun v : PR q ↦ (Wa v.val : Matrix (Fin d) (Fin d) ℂ)
     have hWq_ub : Wq.IsUnitaryBetween :=
       isUnitaryBetween_of_mem_unitaryGroup
-        (Matrix.piKronecker_mem_unitaryGroup fun v : PR q ↦ (Wa v.1).2)
+        (Matrix.piKronecker_mem_unitaryGroup fun v : PR q ↦ (Wa v.val).property)
     have hint : Wq * torusLabelledPlaquetteProjectorHet a q =
         torusLabelledPlaquetteProjectorHet (fun _ ↦ a₀) q * Wq := by
       calc Wq * torusLabelledPlaquetteProjectorHet a q =
@@ -601,8 +616,8 @@ theorem exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet
         _ = torusLabelledPlaquetteProjectorHet (fun _ ↦ a₀) q * Wq := by rw [hloc q]; rfl
     have hmul := ManyBody.piKronecker_mul_place (X := fun _ : TV ↦ Fin d)
       (fun v ↦ (Wa v : Matrix (Fin d) (Fin d) ℂ)) hint
-    change (Wf * ManyBody.place (PR q) (torusLabelledPlaquetteProjectorHet a q)) * Wfᴴ = _
-    rw [hmul, Matrix.mul_assoc, hWf_ub.2, Matrix.mul_one]; rfl
+    rw [torusLabelledPlaquetteInteractionHet_term, torusLabelledPlaquetteInteractionHet_term,
+      hmul, Matrix.mul_assoc, hWf_ub.2, Matrix.mul_one]
   have hHam : Wf * torusLabelledPlaquetteHamiltonianHet a * Wfᴴ =
       torusLabelledPlaquetteHamiltonianHet (fun _ ↦ a₀) := by
     simp only [torusLabelledPlaquetteHamiltonianHet, ManyBody.Interaction.hamiltonian,
@@ -672,15 +687,15 @@ theorem exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet
       rw [Submodule.map_span, ← Set.range_comp]
       refine le_antisymm (Submodule.span_le.mpr ?_) (Submodule.span_le.mpr ?_)
       · rintro _ ⟨p, rfl⟩
-        change Uf (torusGClosureHet a p.1.1 p.1.2) ∈ _
+        change Uf (torusGClosureHet a p.val.1 p.val.2) ∈ _
         rw [onSiteUnitary_torusGClosureHet a a₀ Wa (fun v ↦ Real.sqrt (c v / c₀)) hWa]
         exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨p, rfl⟩)
       · rintro _ ⟨p, rfl⟩
         have h1 := onSiteUnitary_torusGClosureHet a a₀ Wa (fun v ↦ Real.sqrt (c v / c₀)) hWa
-          p.1.1 p.1.2
-        have hmem : (R : ℂ)⁻¹ • Uf (torusGClosureHet a p.1.1 p.1.2) ∈
+          p.val.1 p.val.2
+        have hmem : (R : ℂ)⁻¹ • Uf (torusGClosureHet a p.val.1 p.val.2) ∈
             Submodule.span ℂ (Set.range (Uf.toLinearMap ∘ fun p' : {p : G × G // Commute p.1 p.2} ↦
-              torusGClosureHet a p'.1.1 p'.1.2)) :=
+              torusGClosureHet a p'.val.1 p'.val.2)) :=
           Submodule.smul_mem _ (R : ℂ)⁻¹ (Submodule.subset_span ⟨p, rfl⟩)
         rw [h1] at hmem
         change (R : ℂ)⁻¹ • (R : ℂ) • _ ∈ _ at hmem

@@ -96,7 +96,7 @@ theorem kronecker_one_submatrix_ancillaSplit (X : Finset ↥Λ)
       ManyBody.placeAlong (X := fun _ ↦ Fin q)
         (Function.Embedding.inl : ↥Λ ↪ AncillaSites Λ X) L := by
   ext c c'
-  simp only [submatrix_apply, kroneckerMap_apply, one_apply, ManyBody.placeAlong_apply]
+  simp only [submatrix_apply, kroneckerMap_apply, Matrix.one_apply, ManyBody.placeAlong_apply]
   have hagree : (ancillaSplit q X c).2 = (ancillaSplit q X c').2 ↔
       ∀ v, (∀ u, (Function.Embedding.inl : ↥Λ ↪ AncillaSites Λ X) u ≠ v) →
         c v = c' v := by
@@ -125,7 +125,7 @@ theorem one_kronecker_submatrix_ancillaSplit (X : Finset ↥Λ)
         (⟨Sum.inr ∘ Sum.inl, Sum.inr_injective.comp Sum.inl_injective⟩ :
           ↥X ↪ AncillaSites Λ X) b := by
   ext c c'
-  simp only [submatrix_apply, kroneckerMap_apply, one_apply, ManyBody.placeAlong_apply]
+  simp only [submatrix_apply, kroneckerMap_apply, Matrix.one_apply, ManyBody.placeAlong_apply]
   have hagree : (ancillaSplit q X c).1 = (ancillaSplit q X c').1 ∧
       (ancillaSplit q X c).2.2 = (ancillaSplit q X c').2.2 ↔
       ∀ v, (∀ u, (⟨Sum.inr ∘ Sum.inl, Sum.inr_injective.comp Sum.inl_injective⟩ :
@@ -231,7 +231,7 @@ theorem ancillaSwapFun_involutive (X : Finset ↥Λ) :
   rintro (v | x | x)
   · by_cases hv : v ∈ X <;> simp [ancillaSwapFun, hv]
   · rfl
-  · simp [ancillaSwapFun, x.2]
+  · simp [ancillaSwapFun, x.property]
 
 /-- The swap of the target with its copy `e'`, as a permutation of the enlarged sites. -/
 def ancillaSwap (X : Finset ↥Λ) : Equiv.Perm (AncillaSites Λ X) :=
@@ -333,7 +333,7 @@ theorem mutualInformation_ancillaCopy_eq {X Y : Finset ↥Λ} (hXY : Disjoint X 
       · simp only [ancillaSwapFun, hv, dite_false, ancillaCopyRegion, Finset.inl_mem_disjSum,
           Finset.notMem_empty, false_iff, Finset.mem_map, Function.Embedding.coe_subtype,
           not_exists, not_and]
-        exact fun x _ hx => hv (hx ▸ x.2)
+        exact fun x _ hx => hv (hx ▸ x.property)
     · simp [ancillaSwapFun, ancillaCopyRegion]
     · simp [ancillaSwapFun, ancillaCopyRegion]
   have hphys : (ancillaPhysicalRegion X J).map (ancillaSwap X).toEmbedding = J.disjSum ∅ := by
@@ -345,7 +345,7 @@ theorem mutualInformation_ancillaCopy_eq {X Y : Finset ↥Λ} (hXY : Disjoint X 
         simp [ancillaSwapFun, ancillaPhysicalRegion, hv, hvJ]
       · simp [ancillaSwapFun, ancillaPhysicalRegion, hv]
     · simp [ancillaSwapFun, ancillaPhysicalRegion]
-    · have hyJ : (y : ↥Λ) ∉ J := fun h => Finset.disjoint_left.mp hJ h y.2
+    · have hyJ : (y : ↥Λ) ∉ J := fun h => Finset.disjoint_left.mp hJ h y.property
       simp [ancillaSwapFun, ancillaPhysicalRegion, hyJ]
   rw [hvec, ManyBody.regionMutualInformation_relabel
     ((ancillaCopyRegion X').map (ancillaSwap X).toEmbedding)

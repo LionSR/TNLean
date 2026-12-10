@@ -218,7 +218,7 @@ theorem matching_left_right_gOne_redSwap (α β δ : ℂ) (h : α * δ ≠ 0) :
 /-- The scalar intertwiners of `matching_left_right_gOne_redSwap`: `X₁ = δ_tilde`, `X₂ = α_tilde`.
 -/
 noncomputable def intertwinerScalar (α δ : ℂ) : BlockIndex labels 0 → ℂ
-  | Sum.inl s => if s.1 = 0 then δ else α
+  | Sum.inl s => if s.val = 0 then δ else α
   | Sum.inr t => t.elim0
 
 /-- The complements `L₁ = ℂ e₁`, `L₂ = ℂ e₂` (in the word module). -/
@@ -432,8 +432,9 @@ theorem isAdaptedFactorization_gOne_redSwap (α β δ : ℂ) (h : α * δ ≠ 0)
   · exact (Matrix.one_mul _).symm
   · rw [hQg, ← hPX, ← hG1]
     rfl
-  · erw [hQg, ← hG1, Matrix.mul_assoc (𝔄' * PX), gaugeMatrix_mul_gaugeMatrixInv, Matrix.mul_one,
-      inv_one, Matrix.mul_one]
+  · rw [inv_one, Matrix.mul_one, hQg, ← hG1]
+    exact (Matrix.mul_assoc (𝔄' * PX) _ _).trans
+      ((congrArg _ (gaugeMatrix_mul_gaugeMatrixInv _)).trans (Matrix.mul_one _))
 
 /-! ### The density theorem for one letter -/
 

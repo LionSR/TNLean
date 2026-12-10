@@ -40,7 +40,7 @@ def coordEmbedding {D' : ℕ} (ι : Fin D' → Fin D) : Matrix (Fin D) (Fin D') 
 theorem conjTranspose_coordEmbedding_mul_apply {D' D'' : ℕ} (ι : Fin D' → Fin D)
     (ι' : Fin D'' → Fin D) (a : Fin D') (a' : Fin D'') :
     ((coordEmbedding ι)ᴴ * coordEmbedding ι') a a' = if ι a = ι' a' then 1 else 0 := by
-  rw [mul_apply, Finset.sum_eq_single (ι a)]
+  rw [Matrix.mul_apply, Finset.sum_eq_single (ι a)]
   · by_cases h : ι a = ι' a' <;> simp [coordEmbedding, conjTranspose_apply, h]
   · intro x _ hx
     simp [coordEmbedding, conjTranspose_apply, hx]
@@ -50,7 +50,7 @@ theorem conjTranspose_coordEmbedding_mul_apply {D' D'' : ℕ} (ι : Fin D' → F
 theorem conjTranspose_coordEmbedding_mul_self {D' : ℕ} {ι : Fin D' → Fin D}
     (hι : Function.Injective ι) : (coordEmbedding ι)ᴴ * coordEmbedding ι = 1 := by
   ext a a'
-  rw [conjTranspose_coordEmbedding_mul_apply, one_apply]
+  rw [conjTranspose_coordEmbedding_mul_apply, Matrix.one_apply]
   exact if_congr hι.eq_iff rfl rfl
 
 /-- Coordinate maps with disjoint ranges give isometries with orthogonal ranges. -/
@@ -161,7 +161,7 @@ theorem physicalMatrix_block_blockSum (hι : ∀ j, Function.Injective (ι j))
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Matrix.smul_apply, Matrix.smul_apply]
   congr 1
-  simp only [mul_apply, Finset.sum_mul, Fintype.sum_prod_type]
+  simp only [Matrix.mul_apply, Finset.sum_mul, Fintype.sum_prod_type]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun c _ => ?_
   rcases p with ⟨x, y⟩

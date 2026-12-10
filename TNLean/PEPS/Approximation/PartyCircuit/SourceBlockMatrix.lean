@@ -65,7 +65,7 @@ private theorem op_submatrix_slotColumnEquiv_apply (v : Word (slotSystem R B X) 
     v.op.submatrix id (slotColumnEquiv R B X).symm k (a, j) =
       v.preparedMatrix R B (fun i ↦ EuclideanSpace.vecKron
         (EuclideanSpace.single (a i).1 1) (EuclideanSpace.single (a i).2 1)) X k j := by
-  rw [preparedMatrix, op_prepareSlots, slotVector_single, mul_apply,
+  rw [preparedMatrix, op_prepareSlots, slotVector_single, Matrix.mul_apply,
     ← (slotColumnEquiv R B X).symm.sum_comp, Fintype.sum_prod_type]
   simp only [prepMatrix_apply, Equiv.apply_symm_apply, PiLp.single_apply, mul_ite, mul_one,
     mul_zero]
@@ -91,11 +91,11 @@ theorem freeSourceMatrix_apply {m n : Type} (E : Matrix (Config X) n ℂ)
     v.freeSourceMatrix R B X E F k (a, j) =
       (Fᴴ * v.preparedMatrix R B (fun i ↦ EuclideanSpace.vecKron
         (EuclideanSpace.single (a i).1 1) (EuclideanSpace.single (a i).2 1)) X * E) k j := by
-  simp only [freeSourceMatrix, mul_apply (M := Fᴴ * _), Fintype.sum_prod_type,
-    kroneckerMap_apply, one_apply, ite_mul, one_mul, zero_mul, mul_ite, mul_zero]
+  simp only [freeSourceMatrix, Matrix.mul_apply (M := Fᴴ * _), Fintype.sum_prod_type,
+    kroneckerMap_apply, Matrix.one_apply, ite_mul, one_mul, zero_mul, mul_ite, mul_zero]
   rw [Finset.sum_eq_single a (fun b _ hb ↦ by simp [hb]) (by simp)]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  simp only [mul_apply, op_submatrix_slotColumnEquiv_apply, ↓reduceIte]
+  simp only [Matrix.mul_apply, op_submatrix_slotColumnEquiv_apply, ↓reduceIte]
 
 /-- The complete matrix is a contraction on arbitrary joint source/input vectors, in input
 and output coordinates of norm at most one, for instance orthonormal bases.
@@ -130,7 +130,7 @@ theorem freeSourceMatrix_conjTranspose_mul_apply {m n n' : Type} [Fintype m]
           (EuclideanSpace.single (b e).1 1) (EuclideanSpace.single (b e).2 1)) X' * E')ᴴ *
         (Fᴴ * v.preparedMatrix R B (fun e ↦ EuclideanSpace.vecKron
           (EuclideanSpace.single (a e).1 1) (EuclideanSpace.single (a e).2 1)) X * E)) j i := by
-  simp only [mul_apply, conjTranspose_apply, freeSourceMatrix_apply]
+  simp only [Matrix.mul_apply, conjTranspose_apply, freeSourceMatrix_apply]
 
 /-- The actual bra-adjoint–ket product is a rectangular contraction, with no
 factor depending on the number of source coordinates, in input and output coordinates of norm

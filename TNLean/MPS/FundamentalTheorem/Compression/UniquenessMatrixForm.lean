@@ -88,9 +88,9 @@ theorem leadingCols_mulVec (k : Fin (S.card + P.z + 1))
       (P.ord y.1).castSucc < k)]
     refine (add_zero _).symm.trans (congrArg₂ (· + ·) (Finset.sum_congr rfl fun y _ => ?_)
       (Finset.sum_eq_zero fun y _ => ?_).symm)
-    · simp only [dite_eq_left y.2, Subtype.coe_eta]
-    · simp only [dite_eq_right y.2, mul_zero]
-  rw [h, gaugeMatrixInv, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_coe]
+    · simp only [dite_eq_left y.property, Subtype.coe_eta]
+    · simp only [dite_eq_right y.property, mul_zero]
+  rw [h, gaugeMatrixInv, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap]
 
 /-- **The column span of `G_{≤k}` is `M_k`** (*The asymmetric fundamental theorem of matrix product
 states*, Section 3): the vectors of the bond space whose coordinates vanish on the slots at
@@ -100,13 +100,14 @@ theorem range_leadingCols (k : Fin (S.card + P.z + 1)) :
       ((P.flag k).restrictScalars ℂ).map (WordModule.toVec B).toLinearMap := by
   ext v
   rw [Submodule.mem_map_equiv, Submodule.restrictScalars_mem, P.mem_flag_iff_toVec_mem_comap,
-    LinearEquiv.apply_symm_apply, Submodule.mem_comap, LinearEquiv.coe_coe, P.mem_leadingSpace]
+    LinearEquiv.apply_symm_apply, Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
+    P.mem_leadingSpace]
   constructor
   · rintro ⟨a, rfl⟩ y hy
     rw [Matrix.mulVecLin_apply, leadingCols_mulVec, LinearEquiv.apply_symm_apply]
     exact dite_eq_right (not_lt.2 hy)
   · intro hv
-    refine ⟨fun y => P.gauge v y.1, ?_⟩
+    refine ⟨fun y => P.gauge v y.val, ?_⟩
     rw [Matrix.mulVecLin_apply, leadingCols_mulVec, LinearEquiv.symm_apply_eq]
     funext y
     by_cases h : (P.ord y.1).castSucc < k
@@ -133,7 +134,7 @@ product states*, Remark 5.3): `rank (G_{≤k} G_tilde_{≤k'}) = dim (M_k + M_ti
 theorem rank_fromCols_leadingCols (k : Fin (S.card + P.z + 1)) (k' : Fin (S'.card + Q.z + 1)) :
     (Matrix.fromCols (P.leadingCols k) (Q.leadingCols k')).rank =
       Module.finrank ℂ ↥(P.flag k ⊔ Q.flag k') := by
-  rw [Matrix.rank, range_fromCols_leadingCols, LinearEquiv.finrank_map_eq]
+  rw [← Matrix.finrank_range_mulVecLin, range_fromCols_leadingCols, LinearEquiv.finrank_map_eq]
   rfl
 
 /-- **The matching rule in matrices, the intersections** (*The asymmetric fundamental theorem of

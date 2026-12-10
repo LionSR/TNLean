@@ -310,7 +310,11 @@ theorem exists_aklv_normalized_cut_residual {L q a s l r : ℕ} (hq : 0 < q)
   intro T G
   have hresT := hres T
   rw [hcenter] at hresT
-  refine hresT.trans ?_
+  have hresT' : ‖((Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
+      (Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1 - B Finset.univ)).domRestrict G)‖ ≤
+      64 * Real.exp (-(t - (E0 + η)) / 8) := by
+    convert hresT using 0
+  refine hresT'.trans ?_
   calc
     64 * Real.exp (-(t - (E0 + η)) / 8) ≤
         64 * Real.exp (3 / 4 + (-(t - η) / 8)) := by

@@ -69,7 +69,7 @@ private theorem rank_traceGram_of_pair {d D : ℕ} (A : MPSTensor d D)
       simpa only [Matrix.mul_one, Matrix.one_mulVec, Matrix.coe_mulVecLin, LinearMap.comp_apply,
         LinearMap.smul_apply] using TNLean.MPS.CanonicalForm.traceQuotientSection_pair A G
         (1 : Matrix (Fin d) (Fin d) ℂ) α₂ hG x
-  rw [Matrix.rank, hMap, LinearMap.range_smul _ α₂ hα₂,
+  rw [← Matrix.finrank_range_mulVecLin, hMap, LinearMap.range_smul _ α₂ hα₂,
     LinearMap.range_comp_of_range_eq_top _
       ((Fintype.range_linearCombination ℂ A).trans hA),
     LinearMap.finrank_range_of_inj
@@ -178,7 +178,7 @@ private theorem exists_local_continuous_unit
       obtain ⟨u, hu⟩ := t.property
       have hAt : ContinuousAt Ring.inverse (M t) := hu ▸ NormedRing.inverse_continuousAt u
       simpa only [Function.comp_def, Matrix.nonsing_inv_eq_ringInverse] using
-        hAt.comp' (f := fun s : S => M s) (hM.comp continuous_subtype_val).continuousAt
+        hAt.comp' (f := fun s : S => M s) (hM.comp continuous_subtypeVal).continuousAt
     exact hInv.matrix_mulVec continuous_const
   · intro t ht
     obtain ⟨e, heL, heR⟩ := hUnits t
@@ -282,7 +282,7 @@ theorem _root_.TNLean.MPS.CanonicalForm.exists_local_continuous_traceQuotientUni
   have hSub : Subtype.val '' R ⊆ S₀ := by
     rintro t ⟨s, _, rfl⟩
     exact s.property
-  refine ⟨F, Subtype.val '' R, u, hS₀.isOpenMap_subtype_val R hR,
+  refine ⟨F, Subtype.val '' R, u, hS₀.isOpenMap_subtypeVal R hR,
     ⟨⟨t₀, ht₀⟩, ht₀R, rfl⟩, hM.mono hSub, hCont, ?_⟩
   rintro t ⟨s, hs, rfl⟩
   refine ⟨?_, hRecovery s s.property⟩
@@ -325,7 +325,7 @@ private noncomputable def leftRegularMatrix {r : ℕ}
 private theorem leftRegularMatrix_mulVec {r : ℕ}
     (μ : (Fin r → ℂ) →ₗ[ℂ] (Fin r → ℂ) →ₗ[ℂ] (Fin r → ℂ))
     (x y : Fin r → ℂ) : leftRegularMatrix μ x *ᵥ y = μ x y := by
-  simp only [leftRegularMatrix, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [leftRegularMatrix, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.toMatrix'_mulVec]
 
 private theorem leftRegularMatrix_mul {r : ℕ}
@@ -335,7 +335,8 @@ private theorem leftRegularMatrix_mul {r : ℕ}
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro z
-  simpa only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, leftRegularMatrix_mulVec]
+  simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec,
+    leftRegularMatrix_mulVec]
     using hAssoc x y z
 
 private theorem leftRegularMatrix_injective {r : ℕ}
@@ -362,20 +363,21 @@ private theorem exists_leftRegularAlgHom {r D : ℕ}
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro x
-    simpa only [T, LinearMap.comp_apply, LinearEquiv.coe_coe,
-      Matrix.toLin'_apply, leftRegularMatrix_mulVec, Matrix.one_mulVec] using
+    simpa only [T, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, leftRegularMatrix_mulVec,
+      Matrix.one_mulVec] using
       hUnit x
   have hMul : ∀ x y, T (x * y) = T x * T y := by
     intro x y
     have hInv : E.symm (x * y) = μ (E.symm x) (E.symm y) := by
       apply E.injective
       simp only [E.apply_symm_apply, hE]
-    simpa only [T, LinearMap.comp_apply, LinearEquiv.coe_coe, hInv] using
+    simpa only [T, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hInv] using
       leftRegularMatrix_mul μ mul_assoc (E.symm x) (E.symm y)
   refine ⟨AlgHom.ofLinearMap T hOne hMul, ?_⟩
   intro x
   simp only [AlgHom.ofLinearMap_apply, T, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, E.symm_apply_apply]
+    LinearEquiv.coe_toLinearMap, E.symm_apply_apply]
 
 private theorem leftRegularMatrix_recover_of_mem_adjoin {r D : ℕ}
     (μ : (Fin r → ℂ) →ₗ[ℂ] (Fin r → ℂ) →ₗ[ℂ] (Fin r → ℂ))
@@ -408,7 +410,7 @@ private theorem rightRegularMatrix_idempotent {r : ℕ}
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro x
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec,
     LinearMap.toMatrix'_mulVec, LinearMap.flip_apply, hAssoc, hp]
 
 private theorem exists_local_continuous_idempotent_element
@@ -439,7 +441,7 @@ private theorem exists_local_continuous_idempotent_element
   have hp : ContinuousOn p S := by
     rw [continuousOn_iff_continuous_domRestrict]
     exact (continuousOn_iff_continuous_domRestrict.mp hP).matrix_mulVec
-      (hu.comp continuous_subtype_val)
+      (hu.comp continuous_subtypeVal)
   have hRecover : ∀ t ∈ S, leftRegularMatrix (μ t) (p t) = P t := by
     intro t ht
     obtain ⟨E, hE⟩ := hAlg t
@@ -461,7 +463,7 @@ private theorem exists_local_continuous_idempotent_element
     simpa only [R, Set.domRestrict_apply, LinearMap.toMatrix'_apply,
       LinearMap.flip_apply, ← leftRegularMatrix_mulVec, Function.comp_def] using
       (continuous_apply i).comp
-        (((hL (Pi.single j 1)).comp continuous_subtype_val).matrix_mulVec
+        (((hL (Pi.single j 1)).comp continuous_subtypeVal).matrix_mulVec
           (continuousOn_iff_continuous_domRestrict.mp hp))
   have hRIdem : ∀ t ∈ S, IsIdempotentElem (R t) := fun t ht =>
     rightRegularMatrix_idempotent (μ t) (hAssoc t) (p t) (hPIdem t ht)
@@ -472,7 +474,7 @@ private theorem exists_local_continuous_idempotent_element
   have hSub : Subtype.val '' W ⊆ S := by
     rintro t ⟨s, _, rfl⟩
     exact s.property
-  refine ⟨Subtype.val '' W, p, hS.isOpenMap_subtype_val W hW,
+  refine ⟨Subtype.val '' W, p, hS.isOpenMap_subtypeVal W hW,
     ⟨⟨t₀, ht₀⟩, ht₀W, rfl⟩, hp.mono hSub, hp₀Eq, hR.mono hSub, ?_⟩
   rintro t ⟨s, hs, rfl⟩
   refine ⟨hPIdem s s.property, (hRank s hs).trans ?_⟩
@@ -529,7 +531,7 @@ theorem _root_.TNLean.MPS.CanonicalForm.exists_local_continuous_traceQuotientPri
     intro x
     apply continuous_matrix
     intro i j
-    simpa only [leftRegularMatrix, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simpa only [leftRegularMatrix, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.toMatrix'_apply, hμ, Function.comp_def, M, Set.domRestrict_apply] using
       (continuous_apply i).comp
         ((continuousOn_iff_continuous_domRestrict.mp hM).matrix_mulVec
@@ -550,8 +552,7 @@ theorem _root_.TNLean.MPS.CanonicalForm.exists_local_continuous_traceQuotientPri
     apply E₀.injective
     simp only [hE₀, p₀, E₀.apply_symm_apply, Matrix.single_mul_single_same, mul_one]
   have hRank₀ : (LinearMap.toMatrix' ((μ t₀).flip p₀)).rank = D t₀ := by
-    unfold Matrix.rank
-    rw [← Matrix.toLin'_apply', Matrix.toLin'_toMatrix']
+    rw [← Matrix.finrank_range_mulVecLin, LinearMap.mulVecLin_toMatrix']
     exact finrank_range_rightMul_of_matrixAlgebra (μ t₀) E₀ hE₀ i₀
   have hAssoc : ∀ (t : S₀) x y z,
       μ t (μ t x y) z = μ t x (μ t y z) := by
@@ -580,7 +581,7 @@ theorem _root_.TNLean.MPS.CanonicalForm.exists_local_continuous_traceQuotientPri
   have hSub : Subtype.val '' W ⊆ S₀ := by
     rintro t ⟨s, _, rfl⟩
     exact s.property
-  refine ⟨F, Subtype.val '' W, u, q, hS₀.isOpenMap_subtype_val W hW,
+  refine ⟨F, Subtype.val '' W, u, q, hS₀.isOpenMap_subtypeVal W hW,
     ⟨⟨t₀, ht₀⟩, ht₀W, rfl⟩, hM.mono hSub, hu.mono hSub, hq, hqR, ?_⟩
   rintro t ⟨s, hs, rfl⟩
   obtain ⟨hIdem, hRank⟩ := hPrimitive s hs

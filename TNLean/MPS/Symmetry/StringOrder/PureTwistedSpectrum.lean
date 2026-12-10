@@ -80,7 +80,7 @@ theorem isIrreducibleMap_of_canonical_fixedSpace
       simpa using (@le_iSup₂ ENNReal ℂ
         (· ∈ spectrum ℂ (Module.End.toContinuousLinearMap
           (Matrix (Fin D) (Fin D) ℂ) (Kraus.transferMap A))) _
-        (fun z _ => (‖z‖₊ : ENNReal)) 1 hOne)
+        (fun z _ => ‖z‖ₑ) 1 hOne)
 
 
 /-- The actual spectral radius of a physical-unitary twisted transfer map is at
@@ -118,11 +118,11 @@ theorem twistedTransfer_spectralRadius_eq_one_iff_intertwiner
     AlgEquiv.spectrum_eq (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) _
   constructor
   · intro hRad
-    obtain ⟨μ, hμspec, hμrad⟩ := spectrum.exists_nnnorm_eq_spectralRadius F
+    obtain ⟨μ, hμspec, hμrad⟩ := spectrum.exists_eNorm_eq_spectralRadius F
     have hμ : ‖μ‖ = 1 := by
-      have h : (‖μ‖₊ : ENNReal) = 1 := hμrad.trans hRad
-      have hnn : ‖μ‖₊ = 1 := by exact_mod_cast h
-      simpa only [coe_nnnorm, NNReal.coe_one] using
+      have h : ‖μ‖ₑ = 1 := hμrad.trans hRad
+      have hnn : ‖μ‖₊ = 1 := by rw [eNorm_eq_nnNorm] at h; exact_mod_cast h
+      simpa only [coe_nnNorm, NNReal.coe_one] using
         congrArg (fun r : NNReal => (r : ℝ)) hnn
     have hEig := Module.End.hasEigenvalue_iff_mem_spectrum.mpr (hSpec ▸ hμspec)
     obtain ⟨X, hX⟩ := hEig.exists_hasEigenvector
@@ -145,10 +145,10 @@ theorem twistedTransfer_spectralRadius_eq_one_iff_intertwiner
     apply le_antisymm (twistedTransfer_spectralRadius_le_one_of_irreducible A hIrr u hu hNorm)
     change 1 ≤ spectralRadius ℂ F
     rw [spectralRadius_eq_of_unital]
-    have h := le_iSup₂ (f := fun z (_ : z ∈ spectrum ℂ F) => (‖z‖₊ : ENNReal)) μ hμspec
-    simpa [show ‖μ‖₊ = 1 by
+    have h := le_iSup₂ (f := fun z (_ : z ∈ spectrum ℂ F) => ‖z‖ₑ) μ hμspec
+    simpa [eNorm_eq_nnNorm, show ‖μ‖₊ = 1 by
       apply NNReal.coe_injective
-      simpa only [coe_nnnorm, NNReal.coe_one] using hμ] using h
+      simpa only [coe_nnNorm, NNReal.coe_one] using hμ] using h
 
 /-- A virtual intertwiner conjugates the twisted transfer action to a phase times
 the ordinary transfer action. This identity retains the peripheral phase.

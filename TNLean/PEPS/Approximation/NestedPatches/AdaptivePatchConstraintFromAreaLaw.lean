@@ -41,7 +41,8 @@ logarithmic number of nested cylinders.
 
 Source: polynomial-PEPS manuscript, Proposition 4.1, `03-patches.tex`,
 lines 53–55 and 595–601. -/
-noncomputable def adaptivePatchPrefactor (q : ℕ) (B₀ : ℝ) : ℝ :=
+-- Irreducible: otherwise unfolding `<` on `ℝ` evaluates `q ^ 81` and exceeds the recursion depth.
+@[irreducible] noncomputable def adaptivePatchPrefactor (q : ℕ) (B₀ : ℝ) : ℝ :=
   max ((q : ℝ) ^ 81) (1 + B₀ / 2)
 
 /-- The exponent `c = R₀ + 1` of the adaptive patch constraint, for a square
@@ -54,11 +55,27 @@ lines 540–547 and 595–601. -/
 noncomputable def adaptivePatchExponent (q : ℕ) (J Δ B₀ p C_A : ℝ) : ℝ :=
   nestedPatchRadiusExponent q J Δ B₀ p C_A + 1
 
+/-- The prefactor of the adaptive patch constraint dominates the exact-patch count `q ^ 81`
+(`03-patches.tex`, lines 595–601). -/
+private theorem pow_le_adaptivePatchPrefactor (q : ℕ) (B₀ : ℝ) :
+    (q : ℝ) ^ 81 ≤ adaptivePatchPrefactor q B₀ := by
+  unfold adaptivePatchPrefactor
+  generalize (q : ℝ) ^ 81 = t
+  exact le_max_left _ _
+
+/-- The prefactor of the adaptive patch constraint dominates the nested-cylinder count
+`1 + B₀ / 2` (`03-patches.tex`, lines 595–601). -/
+private theorem le_adaptivePatchPrefactor (q : ℕ) (B₀ : ℝ) :
+    1 + B₀ / 2 ≤ adaptivePatchPrefactor q B₀ := by
+  unfold adaptivePatchPrefactor
+  generalize (q : ℝ) ^ 81 = t
+  exact le_max_right _ _
+
 /-- The prefactor of the adaptive patch constraint is positive for `B₀ ≥ 0`
 (`03-patches.tex`, lines 595–601). -/
 theorem adaptivePatchPrefactor_pos (q : ℕ) {B₀ : ℝ} (hB₀ : 0 ≤ B₀) :
     0 < adaptivePatchPrefactor q B₀ :=
-  lt_of_lt_of_le (by positivity) (le_max_right _ _)
+  lt_of_lt_of_le (by positivity) (le_adaptivePatchPrefactor q B₀)
 
 /-- The exponent of the adaptive patch constraint is positive
 (`03-patches.tex`, lines 540–547 and 595–601). -/
@@ -104,7 +121,7 @@ theorem adaptivePatchSupply_of_closedSquare_cylinders
   intro z u hu huL
   suffices hpatch : HasAdaptivePatch
       (fun x : ↥(ManyBody.rectangularDomain L L) ↦
-        ((x.1.1 : ℝ), (x.1.2 : ℝ))) (ManyBody.rectangleAreaLawState Ω)
+        ((x.val.1 : ℝ), (x.val.2 : ℝ))) (ManyBody.rectangleAreaLawState Ω)
       (adaptivePatchPrefactor q B₀) (R₀ + 1) p L (z - (1, 1)) u by
     have ht := (hpatch.relabel (ManyBody.rectangleSiteEquiv L L).symm).translate (1, 1)
     have hΩ : (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
@@ -129,10 +146,10 @@ theorem adaptivePatchSupply_of_closedSquare_cylinders
         ‖(ManyBody.rectangleAreaLawState Ω) - v‖ ≤ (L : ℝ) ^ (-p)
     have hc : P (fun j ↦ squareSample
         (fun x : ↥(ManyBody.rectangularDomain L L) ↦
-          ((x.1.1 : ℝ), (x.1.2 : ℝ))) (z - (1, 1)) (r u j)) := by
+          ((x.val.1 : ℝ), (x.val.2 : ℝ))) (z - (1, 1)) (r u j)) := by
       rw [show (fun j : Fin (m u) ↦ squareSample
           (fun x : ↥(ManyBody.rectangularDomain L L) ↦
-            ((x.1.1 : ℝ), (x.1.2 : ℝ))) (z - (1, 1)) (r u j)) =
+            ((x.val.1 : ℝ), (x.val.2 : ℝ))) (z - (1, 1)) (r u j)) =
           (fun j ↦ ManyBody.closedSquareSample (ManyBody.rectangularDomain L L)
             (z - (1, 1)) (r u j)) from
         funext (fun _ ↦ squareSample_integerCoordinates _ _ _)]
@@ -141,7 +158,7 @@ theorem adaptivePatchSupply_of_closedSquare_cylinders
     obtain ⟨Q, _, hz, hs, _, hd, he⟩ :=
       exists_squarePatch_of_mem_iSup_dependentRegionCylinder
         (fun x : ↥(ManyBody.rectangularDomain L L) ↦
-          ((x.1.1 : ℝ), (x.1.2 : ℝ))) (z - (1, 1)) hu (r u)
+          ((x.val.1 : ℝ), (x.val.2 : ℝ))) (z - (1, 1)) hu (r u)
         (fun i j hij ↦ hr u hij) (hle u) (hle₂ u hu.le)
         S ((ManyBody.rectangleAreaLawState Ω)) v hv
     refine ⟨Q, hz, hs, ?_, by simpa only [LinearIsometryEquiv.apply_symm_apply] using he.trans herr⟩
@@ -152,7 +169,7 @@ theorem adaptivePatchSupply_of_closedSquare_cylinders
         _ = _ := by simp
     exact htotal.trans
       ((mul_rpow_le_succ_rpow_of_le_log hB₀.le (by exact_mod_cast hL) (hm u hu.le huL)).trans
-        (mul_le_mul_of_nonneg_right (le_max_right _ _)
+        (mul_le_mul_of_nonneg_right (le_adaptivePatchPrefactor q B₀)
           (Real.rpow_nonneg (Nat.cast_nonneg L) _)))
   · obtain ⟨Q, hz, hs, hd, he⟩ :=
       exists_squarePatch_integerCoordinates_of_radius_le_four
@@ -160,7 +177,8 @@ theorem adaptivePatchSupply_of_closedSquare_cylinders
         (lt_of_not_ge hu4).le ((ManyBody.rectangleAreaLawState Ω))
     refine ⟨Q, hz, hs, ?_, ?_⟩
     · exact (show ((∑ j, Q.dim j : ℕ) : ℝ) ≤ (q : ℝ) ^ 81 by exact_mod_cast hd).trans
-        ((le_max_left _ _).trans (le_mul_of_one_le_right (adaptivePatchPrefactor_pos q hB₀.le).le
+        ((pow_le_adaptivePatchPrefactor q B₀).trans
+          (le_mul_of_one_le_right (adaptivePatchPrefactor_pos q hB₀.le).le
           (Real.one_le_rpow (by exact_mod_cast (show 1 ≤ L by omega)) (by linarith))))
     · simpa only [LinearIsometryEquiv.apply_symm_apply] using
         he.le.trans (Real.rpow_nonneg (Nat.cast_nonneg L) (-p))

@@ -100,12 +100,12 @@ omit [∀ v, DecidableEq (P v)] in
 theorem factorMatrix_mul (Q R : (v : V) → Matrix (P v) (P v) ℂ) :
     factorMatrix Q * factorMatrix R = factorMatrix fun v ↦ Q v * R v := by
   ext σ τ
-  simp only [factorMatrix, mul_apply, Fintype.prod_sum, ← Finset.prod_mul_distrib]
+  simp only [factorMatrix, Matrix.mul_apply, Fintype.prod_sum, ← Finset.prod_mul_distrib]
 
 omit [DecidableEq V] [∀ v, Fintype (P v)] in
 theorem factorMatrix_one : factorMatrix (fun v ↦ (1 : Matrix (P v) (P v) ℂ)) = 1 := by
   ext σ τ
-  simp only [factorMatrix, one_apply, Finset.prod_boole, Finset.mem_univ, true_implies]
+  simp only [factorMatrix, Matrix.one_apply, Finset.prod_boole, Finset.mem_univ, true_implies]
   by_cases h : σ = τ
   · simp [h]
   · simp only [h, ite_false]
@@ -148,7 +148,7 @@ omit [Fintype V] [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] in
 @[simp]
 private theorem piSplitAt_symm_apply_ne (w : V) (p : P w) (x : (v : {v // v ≠ w}) → P v)
     (v : {v // v ≠ w}) : (Equiv.piSplitAt w P).symm (p, x) v = x v := by
-  simp [Equiv.piSplitAt_symm_apply, v.2]
+  simp [Equiv.piSplitAt_symm_apply, v.property]
 
 omit [∀ v, Fintype (P v)] in
 theorem onFactor_apply (w : V) (Q : Matrix (P w) (P w) ℂ) (σ τ : (v : V) → P v) :
@@ -163,7 +163,7 @@ theorem onFactor_apply (w : V) (Q : Matrix (P w) (P w) ℂ) (σ τ : (v : V) →
       Function.update (fun v ↦ (1 : Matrix (P v) (P v) ℂ)) w Q v (σ v) (τ v) =
         if σ v = τ v then 1 else 0 := by
     intro v
-    rw [Function.update_of_ne v.2, one_apply]
+    rw [Function.update_of_ne v.property, Matrix.one_apply]
   simp_rw [this]
   rw [Finset.prod_boole]
   simp [funext_iff]
@@ -174,7 +174,7 @@ theorem onFactor_mulVec (Z : ((v : V) → P v) → ℂ) (w : V) (Q : Matrix (P w
       (groupFlattening Z w * Qᵀ) x p₀ := by
   classical
   rw [mulVec, dotProduct, ← (Equiv.piSplitAt w P).symm.sum_comp, Fintype.sum_prod_type,
-    mul_apply]
+    Matrix.mul_apply]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   simp only [onFactor_apply, piSplitAt_symm_apply_self, piSplitAt_symm_apply_ne]
   simp only [mul_ite, mul_one, mul_zero, ite_mul, zero_mul]
@@ -371,7 +371,7 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 @[instance_reducible]
 private def uniqueComplSingletonCompl (w : V) : Unique {v // v ∉ ({w} : Finset V)ᶜ} where
   default := ⟨w, by simp⟩
-  uniq v := Subtype.ext (by simpa using v.2)
+  uniq v := Subtype.ext (by simpa using v.property)
 
 omit [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] in
 variable (P) in
@@ -410,7 +410,7 @@ theorem groupFlattening_contraction (w : V) :
   rw [groupFlattening, piSplitAt_symm_eq]
   change flattening (contraction A) _ (awayEquiv P w x) (groupEquiv P w p) = _
   rw [flattening_contraction]
-  simp [mul_apply]
+  simp [Matrix.mul_apply]
 
 /-- Every single-group flattening of the contraction has nuclear norm at most one. -/
 theorem rectangularTraceNorm_groupFlattening_contraction_le_one (hloop : ∀ e, tail e ≠ head e)
@@ -472,7 +472,7 @@ configuration space has one point. -/
 theorem card_openLegGroup_le_one {v : V} (hv : v ∉ Finset.univ.image owner) :
     Fintype.card (OpenLegGroup owner d v) ≤ 1 := by
   have : IsEmpty {o // owner o = v} :=
-    ⟨fun o ↦ hv (Finset.mem_image.mpr ⟨o, Finset.mem_univ _, o.2⟩)⟩
+    ⟨fun o ↦ hv (Finset.mem_image.mpr ⟨o, Finset.mem_univ _, o.property⟩)⟩
   rw [Fintype.card_pi, Finset.univ_eq_empty, Finset.prod_empty]
 
 end OpenLegs

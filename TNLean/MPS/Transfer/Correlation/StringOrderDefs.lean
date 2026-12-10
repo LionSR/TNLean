@@ -83,8 +83,8 @@ lemma twistedTransferMap_one (A : MPSTensor d D)
     twistedTransferMap A 1 X = Kraus.transferMap A X := by
   simp only [twistedTransferMap_apply, Kraus.transferMap_apply,
     Matrix.one_apply]
-  congr 1; ext n
-  simp [Finset.sum_ite_eq', Finset.mem_univ]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  simp [ite_smul]
 
 /-- The unitary-twisted transfer map can be rewritten as a mixed transfer map
 with a unitary-mixed companion Kraus family. -/
@@ -254,11 +254,10 @@ lemma stringOrderBoundaryParam_tendsto_zero_of_spectralRadius_lt_one
     ContinuousLinearMap.toNormedAlgebra
   have : FiniteDimensional ℂ
       (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) :=
-    (Module.End.toContinuousLinearMap
-      (Matrix (Fin D) (Fin D) ℂ)).toLinearEquiv.finiteDimensional
+    ContinuousLinearMap.finiteDimensional
   have hComplete : CompleteSpace
       (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) :=
-    FiniteDimensional.complete ℂ
+    FiniteDimensional.completeSpace ℂ
       (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ)
   let : CompleteSpace
       (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) := hComplete

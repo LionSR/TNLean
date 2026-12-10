@@ -119,7 +119,7 @@ theorem czTensor_mul_czTensor (i k : Fin 2) :
   ext α β
   obtain ⟨⟨a₁, a₂⟩, rfl⟩ := czBond.surjective α
   obtain ⟨⟨b₁, b₂⟩, rfl⟩ := czBond.surjective β
-  rw [mul_apply, ← czBond.sum_comp, Fintype.sum_prod_type]
+  rw [Matrix.mul_apply, ← czBond.sum_comp, Fintype.sum_prod_type]
   fin_cases a₂ <;> fin_cases i <;> fin_cases b₁ <;>
     simp [czTensor_apply_czBond, vecMulVec_apply, Pi.single_apply, czVec]
 
@@ -415,11 +415,11 @@ theorem rightRank_czTensor : r[czTensor] = 4 := by
     obtain ⟨⟨a₁, a₂⟩, rfl⟩ := czBond.surjective α
     obtain ⟨⟨b₁, b₂⟩, rfl⟩ := czBond.surjective β
     fin_cases i <;> fin_cases j <;> fin_cases a₂ <;> fin_cases b₁ <;> fin_cases b₂ <;>
-      simp [sourceCutM₁, czTensor_apply_czBond, mul_apply, Fintype.sum_prod_type,
+      simp [sourceCutM₁, czTensor_apply_czBond, Matrix.mul_apply, Fintype.sum_prod_type,
         Fin.sum_univ_two]
   · ext ⟨i, b⟩ ⟨i', b'⟩
     fin_cases i <;> fin_cases i' <;> fin_cases b <;> fin_cases b' <;>
-      simp [sourceCutM₁, czTensor_apply_czBond, one_apply, Prod.ext_iff]
+      simp [sourceCutM₁, czTensor_apply_czBond, Prod.ext_iff]
 
 /-- **The left cut rank of the controlled-\(Z\) tensor is `4`** (chapter Example 4.9 (d), not
 printed in the chapter). The second cut factors through the pairs `(i, α₂)`, and the rows
@@ -435,11 +435,11 @@ theorem leftRank_czTensor : ℓ[czTensor] = 4 := by
     obtain ⟨⟨a₁, a₂⟩, rfl⟩ := czBond.surjective α
     obtain ⟨⟨b₁, b₂⟩, rfl⟩ := czBond.surjective β
     fin_cases i <;> fin_cases j <;> fin_cases a₂ <;> fin_cases b₁ <;> fin_cases b₂ <;>
-      simp [sourceCutM₂, czTensor_apply_czBond, mul_apply, Fintype.sum_prod_type,
+      simp [sourceCutM₂, czTensor_apply_czBond, Matrix.mul_apply, Fintype.sum_prod_type,
         Fin.sum_univ_two]
   · ext ⟨i, b⟩ ⟨i', b'⟩
     fin_cases i <;> fin_cases i' <;> fin_cases b <;> fin_cases b' <;>
-      simp [sourceCutM₂, czTensor_apply_czBond, one_apply, Prod.ext_iff]
+      simp [sourceCutM₂, czTensor_apply_czBond, Prod.ext_iff]
 
 /-- **The right cut rank of the blocking of two sites is `4`** (chapter Example 4.9 (d), not
 printed in the chapter). The first cut factors through the blocked index, and the rows
@@ -454,10 +454,10 @@ theorem rightRank_blockOp_czTensor_two : r[czTensor.blockOp 2] = 4 := by
     (by simp)
   · ext ⟨I, β⟩ ⟨α, J⟩
     simp only [sourceCutM₁, blockOp_czTensor_two]
-    by_cases h : I = J <;> simp [h, mul_apply, vecMulVec_apply, Pi.single_apply, ite_and]
+    by_cases h : I = J <;> simp [h, Matrix.mul_apply, vecMulVec_apply, Pi.single_apply, ite_and]
   · ext K L
     simp only [submatrix_apply, sourceCutM₁, blockOp_czTensor_two]
-    by_cases h : K = L <;> simp [h, one_apply, vecMulVec_apply, czBlockVec_apply_zero]
+    by_cases h : K = L <;> simp [h, Matrix.one_apply, vecMulVec_apply, czBlockVec_apply_zero]
 
 /-- **The left cut rank of the blocking of two sites is `4`** (chapter Example 4.9 (d), not
 printed in the chapter). The second cut factors through the blocked index, and the rows
@@ -472,9 +472,9 @@ theorem leftRank_blockOp_czTensor_two : ℓ[czTensor.blockOp 2] = 4 := by
     (by simp)
   · ext ⟨α, I⟩ ⟨J, β⟩
     simp only [sourceCutM₂, blockOp_czTensor_two]
-    by_cases h : I = J <;> simp [h, mul_apply, vecMulVec_apply, Pi.single_apply, ite_and]
+    by_cases h : I = J <;> simp [h, Matrix.mul_apply, vecMulVec_apply, Pi.single_apply, ite_and]
   · ext K L
     simp only [submatrix_apply, sourceCutM₂, blockOp_czTensor_two]
-    by_cases h : K = L <;> simp [h, one_apply, vecMulVec_apply, czBlockVec_apply_zero]
+    by_cases h : K = L <;> simp [h, Matrix.one_apply, vecMulVec_apply, czBlockVec_apply_zero]
 
 end MPOTensor

@@ -72,7 +72,7 @@ theorem exists_interval_physical_soft_reverse_residual
     exists_interval_physical_scaled_soft_reverse_residual L q p r hq hpr hrL Φ h0 h1
   refine ⟨e, E0, x, z, hHc, hxunit, hx, he, hzunit, hz, hElow, hE0, hE2, ?_⟩
   intro eps m hepslo hepshi hm htau
-  exact hres eps m (m : ℝ) hepslo hepshi hm (Nat.cast_pos.mpr hm)
-    (le_mul_of_one_le_left (Nat.cast_nonneg m) (by norm_num)) htau
+  convert hres eps m (m : ℝ) hepslo hepshi hm (Nat.cast_pos.mpr hm)
+    (le_mul_of_one_le_left (Nat.cast_nonneg m) (by norm_num)) htau using 0
 
 end TNLean.MPS.AreaLaw

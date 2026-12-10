@@ -121,7 +121,7 @@ theorem exists_pairUnitary (hd : 0 < d) {dig : Fin D → Cfg d r₁} (hdig : Fun
     Function.extend (fun p : Fin D × Fin D => twoCfg dig p.1 p.2) ω 0 u
   have hV : V.IsIsometry := by
     ext ⟨⟩ ⟨⟩
-    rw [mul_apply, one_apply_eq]
+    rw [Matrix.mul_apply, Matrix.one_apply_eq]
     simp only [conjTranspose_apply, V, of_apply]
     rw [sum_extend_zero hs ω (fun u a => star a * Function.extend
       (fun p : Fin D × Fin D => twoCfg dig p.1 p.2) ω 0 u) (by simp)]

@@ -99,7 +99,7 @@ theorem isBoundedRangeGeometry_ring [NeZero N] : IsBoundedRangeGeometry (Geometr
 each of cost `1`. This includes all contiguous `k`-local gates with `k ≤ r + 1`. -/
 def ringRangeGeometry (N r : ℕ) : Geometry (Fin N) where
   Cell := {B : Finset (Fin N) // ∀ x ∈ B, ∀ y ∈ B, (cycleGraph N).edist x y ≤ r}
-  cell B := B.1
+  cell B := B.val
   cost _ := 1
 
 instance instFintypeRingRangeCell (N r : ℕ) : Fintype (ringRangeGeometry N r).Cell :=
@@ -109,7 +109,7 @@ instance instFintypeRingRangeCell (N r : ℕ) : Fintype (ringRangeGeometry N r).
 theorem isBoundedRangeGeometry_ringRange (r : ℕ) :
     IsBoundedRangeGeometry (ringRangeGeometry N r) r where
   cost_pos _ := Nat.one_pos
-  diam_le b := b.2
+  diam_le b := b.property
 
 /-- One neighbourhood step of a range-`r` geometry lies inside the radius-`r` cycle ball. -/
 theorem IsBoundedRangeGeometry.neighbourhood_subset {Γ : Geometry (Fin N)} [Fintype Γ.Cell]
@@ -218,11 +218,11 @@ private theorem layerBlockProd_apply {Γ : Geometry (Fin N)} {X : Fin N → Type
         rw [place_apply, ih, Finset.prod_insert hβ]
         split_ifs
         · congr 1
-          · congr 1; funext v; simp [z₀, v.2]
+          · congr 1; funext v; simp [z₀, v.property]
           · refine Finset.prod_congr rfl fun β' hβ' ↦ ?_
             congr 1; funext v
-            have hvnot : v.1 ∉ L.region β :=
-              Finset.disjoint_right.mp hdisj (Finset.mem_biUnion.mpr ⟨β', hβ', v.2⟩)
+            have hvnot : v.val ∉ L.region β :=
+              Finset.disjoint_right.mp hdisj (Finset.mem_biUnion.mpr ⟨β', hβ', v.property⟩)
             simp [z₀, hvnot]
       · intro z _ hz
         rw [place_apply, ih]
@@ -303,21 +303,21 @@ private theorem layerBlockProd_mem_unitaryGroup {Γ : Geometry (Fin N)} {X : Fin
     | inr s =>
       have hmul := Matrix.mem_unitaryGroup_iff'.mp ((hU.2 s).2 (L.indexEquiv i (.inr s)))
       refine place_mem_unitaryGroup_iff.mpr (Matrix.mem_unitaryGroup_iff'.mpr ?_)
-      let u0 : {v : Fin N // v ∈ L.region (.inr s)} := ⟨s.1, Finset.mem_singleton_self s.1⟩
+      let u0 : {v : Fin N // v ∈ L.region (.inr s)} := ⟨s.val, Finset.mem_singleton_self s.val⟩
       ext a c
       rw [Matrix.star_eq_conjTranspose, Matrix.mul_apply, Matrix.one_apply]
       have hsum : (∑ z : RegionConfig X (L.region (.inr s)),
           (L.blockKraus KrausGate.ev (.inr s) (L.indexEquiv i (.inr s)))ᴴ a z *
             L.blockKraus KrausGate.ev (.inr s) (L.indexEquiv i (.inr s)) z c) =
-          ∑ x : X s.1, star ((L.onsite s).op (L.indexEquiv i (.inr s)) x (a u0)) *
+          ∑ x : X s.val, star ((L.onsite s).op (L.indexEquiv i (.inr s)) x (a u0)) *
             (L.onsite s).op (L.indexEquiv i (.inr s)) x (c u0) :=
-        Fintype.sum_equiv (ManyBody.siteEquiv X s.1) _ _ fun _ ↦ rfl
+        Fintype.sum_equiv (ManyBody.siteEquiv X s.val) _ _ fun _ ↦ rfl
       rw [hsum]
       have hkey := congrFun (congrFun hmul (a u0)) (c u0)
       rw [Matrix.star_eq_conjTranspose, Matrix.mul_apply, Matrix.one_apply] at hkey
       have hac : a = c ↔ a u0 = c u0 :=
         ⟨fun h ↦ h ▸ rfl, fun h ↦ funext fun v ↦ by
-          rw [(Subtype.ext (Finset.mem_singleton.mp v.2) : v = u0), h]⟩
+          rw [(Subtype.ext (Finset.mem_singleton.mp v.property) : v = u0), h]⟩
       refine hkey.trans ?_
       by_cases h : a = c
       · simp [h]
@@ -544,7 +544,7 @@ private theorem truncZ_conj_mem_supportedOperators (I D : Finset (Fin N))
   have hsplit : truncZOp N I = truncZOp N (I ∩ D) * truncZOp N (I \ D) := by
     rw [truncZOp, truncZOp, truncZOp, Matrix.diagonal_mul_diagonal]
     congr 1; funext σ
-    have hiu : I ∩ D ∪ I \ D = I := by ext x; simp; tauto
+    have hiu : I ∩ D ∪ I \ D = I := by ext x; simp
     rw [← Finset.prod_union hd_is, hiu]
   have hcomm : Commute A (truncZOp N (I \ D)) :=
     commute_of_mem_supportedOperators_of_disjoint hA (truncZOp_mem_supportedOperators _)
@@ -631,7 +631,7 @@ private theorem layer_truncZ_commutator_factor [NeZero N] {Γ : Geometry (Fin N)
     have hdiam : ∀ x ∈ lay.region β, ∀ y ∈ lay.region β,
         (cycleGraph N).edist x y ≤ r := by
       cases β with
-      | inl b => exact hΓ.diam_le b.1
+      | inl b => exact hΓ.diam_le b.val
       | inr s =>
         intro x hx y hy
         rw [Layer.region, Finset.mem_singleton] at hx hy; subst hx; subst hy; simp

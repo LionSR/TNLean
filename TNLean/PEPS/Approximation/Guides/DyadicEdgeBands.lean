@@ -188,6 +188,7 @@ theorem isOpen_edgeBand (n : ℝ) (e : SquareEdge) (α β : ℝ) : IsOpen (edgeB
   have hp := e.continuous_par
   have hd := e.continuous_nor n
   have hw : Continuous fun p => bandWidth n (e.par p) := (continuous_bandWidth n).comp hp
+  simp only [edgeBand, Set.ofPred_and]
   exact (isOpen_lt continuous_const hp).inter ((isOpen_lt hp continuous_const).inter
     ((isOpen_lt (continuous_const.mul hw) hd).inter (isOpen_lt hd (continuous_const.mul hw))))
 
@@ -202,6 +203,7 @@ theorem isClosed_closedEdgeBand (n : ℝ) (e : SquareEdge) (α β : ℝ) :
 theorem isOpen_edgeNeighbor (n : ℝ) (e : SquareEdge) : IsOpen (edgeNeighbor n e) := by
   have hp := e.continuous_par
   have hd := e.continuous_nor n
+  simp only [edgeNeighbor, Set.ofPred_and]
   exact (isOpen_lt continuous_const hp).inter ((isOpen_lt hp continuous_const).inter
     ((isOpen_lt continuous_const hd).inter (isOpen_lt hd continuous_const)))
 

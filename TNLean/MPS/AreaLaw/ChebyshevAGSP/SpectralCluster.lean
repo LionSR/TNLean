@@ -253,7 +253,7 @@ theorem exists_aklv_cut_scaled_low_cluster {L q a s l r : ℕ} (hq : 0 < q)
   obtain ⟨θ, _hmin, hphase⟩ := exists_isMinOn_sq_norm_sub_exp_smul_le_of_gap
     (Δ := 1) (ε := tau / 200) (by norm_num) (v.norm_eq_one j0) hΩ
     (by linarith : (1 : ℝ) * (1 - ‖⟪Ω, v j0⟫_ℂ‖ ^ 2) ≤ tau / 200)
-  refine ⟨hB, hUV, hdimU, ?_, ?_, fun w hw0 hw1 ↦ (hwindow w hw0 hw1).1,
+  refine ⟨hB, hUV, by convert hdimU using 0, ?_, ?_, fun w hw0 hw1 ↦ (hwindow w hw0 hw1).1,
     hnewspec, j0, hj0, ?_, θ, ?_⟩
   · simpa only [hG] using hUG
   · simpa only [hG] using hGU

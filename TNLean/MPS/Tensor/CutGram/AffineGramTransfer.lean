@@ -126,7 +126,7 @@ theorem trace_intervalGramTransfer (A : o → i → Matrix l m ℂ)
     ext b
     rw [Finset.sum_comm]
   rw [Finset.sum_comm]
-  simp only [trace, diag, mul_apply, intervalInputGram, Finset.mul_sum]
+  simp only [trace, diag, Matrix.mul_apply, intervalInputGram, Finset.mul_sum]
 
 /-- Density matrices separate complex matrix quadratic forms. No Hermitian
 hypothesis on the tested matrix is needed. Source: the all-density tests in
@@ -184,7 +184,7 @@ theorem vectorizedWeightedInterval_gram (A : o → i → Matrix l m ℂ)
       intervalInputGram A (Lᴴ * L) (R * Rᴴ) := by
   classical
   ext b c
-  simp only [mul_apply, conjTranspose_apply]
+  simp only [Matrix.mul_apply, conjTranspose_apply]
   rw [Fintype.sum_prod_type]
   change (∑ a, star (vec (L * A a b * R)) ⬝ᵥ vec (L * A a c * R)) = _
   simp_rw [star_vec_dotProduct_vec]

@@ -80,7 +80,7 @@ theorem neg_div_correlationLength (γ : ℝ) (lam₂ : ℂ) :
 theorem exp_neg_two_mul_div_correlationLength (γ : ℝ) (lam₂ : ℂ) :
     Real.exp (-(2 * γ) / correlationLength lam₂) =
       Real.exp (-γ / correlationLength lam₂) ^ 2 := by
-  rw [← Real.exp_nat_mul]
+  rw [← Real.exp_natCast_mul]
   congr 1
   push_cast
   ring
@@ -178,7 +178,7 @@ theorem exists_norm_transferMap_pow_sub_le (A : MPSTensor d D) (hN : Kraus.IsNor
     rw [AlgEquiv.spectrum_eq] at hz
     obtain ⟨h1, h2⟩ := norm_le_of_hasEigenvalue_transferMap_sub_fixedPointProj A hNT hA hσ htr'
       hfix hlam (Module.End.hasEigenvalue_iff_mem_spectrum.mpr hz)
-    rw [← NNReal.coe_lt_coe, coe_nnnorm]
+    rw [eNorm_lt_coe, ← NNReal.coe_lt_coe, coe_nnNorm]
     exact lt_exp_neg_div_correlationLength hγ0 hγ h1 h2
   obtain ⟨C₀, hC₀, hgeom⟩ := geometric_apply_bound_of_spectralRadius_lt (Φ N) r hrad
   let P' := Φ (fixedPointProj σ htr')
@@ -187,7 +187,7 @@ theorem exists_norm_transferMap_pow_sub_le (A : MPSTensor d D) (hN : Kraus.IsNor
     change (X.trace / σ.trace) • σ = X.trace • σ
     rw [htr, div_one]
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · rw [pow_zero, pow_zero, mul_one, Module.End.one_apply, ← hPX]
+  · rw [pow_zero, pow_zero, mul_one, one_apply_eq_self, ← hPX]
     calc ‖X - fixedPointProj σ htr' X‖ ≤ ‖X‖ + ‖P' X‖ := norm_sub_le _ _
       _ ≤ ‖X‖ + ‖P'‖ * ‖X‖ := by gcongr; exact P'.le_opNorm X
       _ ≤ (C₀ + (1 + ‖P'‖)) * ‖X‖ := by nlinarith [norm_nonneg X]

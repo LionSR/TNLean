@@ -94,13 +94,13 @@ def legKronecker (M : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ) :
 theorem legKronecker_mul (M N : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ) :
     legKronecker M * legKronecker N = legKronecker fun k => M k * N k := by
   ext i l
-  simp only [legKronecker, mul_apply, of_apply]
+  simp only [legKronecker, Matrix.mul_apply, of_apply]
   rw [Fintype.prod_sum]
   simp only [Finset.prod_mul_distrib]
 
 theorem legKronecker_one : legKronecker (fun _ => 1) = 1 := by
   ext i j
-  simp only [legKronecker, of_apply, one_apply, Finset.prod_boole, Finset.mem_univ,
+  simp only [legKronecker, of_apply, Matrix.one_apply, Finset.prod_boole, Finset.mem_univ,
     forall_const, funext_iff]
 
 theorem legKronecker_transpose (M : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ) :
@@ -126,7 +126,7 @@ private theorem comp_perm_eq_iff (π : Equiv.Perm (Fin 4)) (i j : Fin 4 → Fin 
 theorem legPermMatrix_mul (π ρ : Equiv.Perm (Fin 4)) :
     legPermMatrix π * legPermMatrix ρ = legPermMatrix (ρ * π) := by
   ext i l
-  simp only [legPermMatrix, mul_apply, of_apply, mul_ite, mul_one, mul_zero]
+  simp only [legPermMatrix, Matrix.mul_apply, of_apply, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_eq_single (l ∘ ρ), ite_eq_left rfl]
   · exact if_congr (by rw [Equiv.Perm.coe_mul, Function.comp_assoc]) rfl rfl
   · intro j _ hj
@@ -149,7 +149,7 @@ theorem legPermMatrix_mul_legKronecker (π : Equiv.Perm (Fin 4))
     legPermMatrix π * legKronecker (fun _ => U) =
       legKronecker (fun _ => U) * legPermMatrix π := by
   ext i l
-  simp only [legPermMatrix, legKronecker, mul_apply, of_apply, ite_mul, one_mul, zero_mul,
+  simp only [legPermMatrix, legKronecker, Matrix.mul_apply, of_apply, ite_mul, one_mul, zero_mul,
     mul_ite, mul_one, mul_zero]
   rw [Finset.sum_eq_single (i ∘ π.symm), Finset.sum_eq_single (l ∘ π), ite_eq_left rfl,
     ite_eq_left (by ext k; simp)]
@@ -271,7 +271,7 @@ theorem finrank_range_symProjector :
     rw [IsIdempotentElem, Module.End.mul_eq_comp, ← Matrix.mulVecLin_mul,
       symProjector_mul_self]
   have htr := (LinearMap.IsIdempotentElem.isProj_range _ hidem).trace
-  rw [← Matrix.toLin'_apply', Matrix.trace_toLin'_eq, trace_symProjector] at htr
+  rw [Matrix.trace_mulVecLin_eq, trace_symProjector] at htr
   exact_mod_cast htr.symm
 
 /-! ### The AKLT tensor -/
@@ -311,7 +311,7 @@ theorem akltLegs_apply (j v : Fin 4 → Fin 2) :
     simp [funext_iff, Fin.forall_fin_succ]
   simp only [akltLegs, legKronecker, of_apply, Fin.prod_univ_four, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
-    Matrix.tail_cons, one_apply, singletY_apply]
+    Matrix.tail_cons, Matrix.one_apply, singletY_apply]
   by_cases h : j 0 = v 0 ∧ j 1 = v 1 ∧ j 2 = 1 - v 2 ∧ j 3 = 1 - v 3
   · obtain ⟨h0, h1, h2, h3⟩ := h
     rw [ite_eq_left (hj.mpr ⟨h0, h1, h2, h3⟩), ite_eq_left h0, ite_eq_left h1, ite_eq_left h2,
@@ -334,7 +334,7 @@ theorem akltSiteTensorFun_apply (α β γ δ : Fin 2) (s : Fin 4 → Fin 2) :
     akltSiteTensorFun α β γ δ s =
       if legWeight s = α.val + β.val + (1 - γ.val) + (1 - δ.val) then
         (-1) ^ (γ.val + δ.val) / (Nat.choose 4 (legWeight s) : ℂ) else 0 := by
-  rw [akltSiteTensorFun, mul_apply, Finset.sum_eq_single ![α, β, 1 - γ, 1 - δ]]
+  rw [akltSiteTensorFun, Matrix.mul_apply, Finset.sum_eq_single ![α, β, 1 - γ, 1 - δ]]
   · rw [akltLegs_apply, ite_eq_left (by simp), symProjector_apply, legWeight_vec]
     simp only [Matrix.cons_val_two, Matrix.cons_val_three, Matrix.tail_cons,
       Matrix.head_cons]
@@ -432,7 +432,7 @@ theorem stateCoeff_akltPEPS (σ : TorusVertex width height → Fin 16) :
           ∏ v, (singletY (τ (v.1 + 1, v.2) 3) (τ v 1) *
             singletY (τ (v.1, v.2 + 1) 2) (τ v 0)) := by
   rw [akltPEPS, stateCoeff_torusSiteTensor]
-  simp only [akltSiteTensor, akltSiteTensorFun, mul_apply, Fintype.prod_sum]
+  simp only [akltSiteTensor, akltSiteTensorFun, Matrix.mul_apply, Fintype.prod_sum]
   calc _ = ∑ τ : TorusVertex width height → Fin 4 → Fin 2,
         ∑ hb : TorusVertex width height → Fin 2, ∑ vb : TorusVertex width height → Fin 2,
           ∏ v, symProjector (finFunctionFinEquiv.symm (σ v)) (τ v) *

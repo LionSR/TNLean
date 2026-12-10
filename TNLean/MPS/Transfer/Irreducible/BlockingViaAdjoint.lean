@@ -43,11 +43,11 @@ noncomputable section
 
 -- Frobenius norm / inner product from the weight matrix `1`.
 local instance : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-  Matrix.toMatrixNormedAddCommGroup (n := Fin D) (𝕜 := ℂ) 1
+  Matrix.toMatrixNormedAddCommGroup (n := Fin D) (𝕜 := ℂ) (Fin D) 1
     (Matrix.PosDef.one (n := Fin D) (R := ℂ))
 
 local instance : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-  Matrix.toMatrixInnerProductSpace (n := Fin D) (𝕜 := ℂ) 1
+  Matrix.toMatrixInnerProductSpace (n := Fin D) (𝕜 := ℂ) (Fin D) 1
     (Matrix.PosDef.one (n := Fin D) (R := ℂ)).posSemidef
 
 
@@ -139,9 +139,9 @@ theorem exists_block_isPrimitive_of_TP_of_isIrreducibleFamily
     classical
     simpa only using (Matrix.PosDef.one (n := Fin D) (R := ℂ))
   let : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup (n := Fin D) (𝕜 := ℂ) 1 hM
+    Matrix.toMatrixNormedAddCommGroup (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM
   let : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixInnerProductSpace (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
+    Matrix.toMatrixInnerProductSpace (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM.posSemidef
   have hE_adj : E = (Kraus.transferMap (ι := α) (n := Fin D) A).adjoint := by
     -- `E = Kraus.transferMap (A†)` and use the lemma.
     simpa only using (Kraus.mapLM_conjTranspose_eq_adjoint (K := A))

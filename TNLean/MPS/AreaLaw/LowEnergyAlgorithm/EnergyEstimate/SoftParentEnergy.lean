@@ -118,6 +118,14 @@ private theorem middle_soft_parent_cap {σ : Type*} [Fintype σ] [DecidableEq σ
       norm_num [c]
       module
 
+/-- Replacing the middle center of five regional minima keeps the ten-unit window. -/
+private theorem middle_update_bounds (e : Fin 5 → ℝ) {p : ℝ} (hpl : e 2 - 10 ≤ p)
+    (hpu : p ≤ e 2) :
+    (∀ j ∈ ({2} : Finset (Fin 5)), e j - 10 ≤ Function.update e 2 p j) ∧
+      ∀ j ∈ ({2} : Finset (Fin 5)), Function.update e 2 p j ≤ e j := by
+  constructor <;> intro j hj <;> obtain rfl := Finset.mem_singleton.mp hj <;>
+    simpa only [Function.update_self]
+
 /-- Actual original parent bonds construct the central estimated-center
 soft replacement and its true ground energy. The unchanged collars give
 an explicit norm bound, and the actual reverse residual bounds the
@@ -179,16 +187,7 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
   intro p t m hpl hpu ht hm B
   let S : Finset (Fin 5) := {2}
   let pvec := Function.update e (2 : Fin 5) p
-  have hpL : ∀ j ∈ S, e j - 10 ≤ pvec j := by
-    intro j hj
-    have hj' : j = 2 := Finset.mem_singleton.mp hj
-    subst j
-    simpa only [pvec, Function.update_self] using hpl
-  have hpU : ∀ j ∈ S, pvec j ≤ e j := by
-    intro j hj
-    have hj' : j = 2 := Finset.mem_singleton.mp hj
-    subst j
-    simpa only [pvec, Function.update_self] using hpu
+  obtain ⟨hpL, hpU⟩ := middle_update_bounds e hpl hpu
   let F := fun j : Fin 5 ↦ (pvec j : ℂ) • 1 +
     cfc (Real.softTruncation t m) (A j - (pvec j : ℂ) • 1)
   let B0 := (∑ j, ((if j ∈ S then F j else A j) - (e j : ℂ) • 1)) + Y
@@ -504,7 +503,7 @@ theorem exists_native_soft_parent_energy_bound {L q l u v r ell : ℕ}
       have horiginal : (inner ℂ (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
           (P - (eP : ℂ) • 1) g) g).re ≤ 2 * ‖g‖ ^ 2 := by
         rw [← heP]
-        exact hGenergy g hg
+        exact hGenergy g (by convert hg using 0)
       rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one P eP g] at horiginal
       rw [← hLift]
       nlinarith only [hform, horiginal,
@@ -544,6 +543,26 @@ open scoped BigOperators TensorProduct InnerProductSpace ComplexOrder MatrixOrde
   Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw.ALVV
+
+/-- A subspace of the dimension of the ground space of a Hermitian matrix is nonzero. -/
+private theorem ne_bot_of_finrank_eq_groundSpace {σ : Type*} [Fintype σ] [DecidableEq σ]
+    [Nonempty σ] {H : Matrix σ σ ℂ} (hH : H.IsHermitian)
+    {T : Submodule ℂ (EuclideanSpace ℂ σ)} (hT : Module.finrank ℂ T = Module.finrank ℂ
+      (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH))) :
+    T ≠ ⊥ := by
+  obtain ⟨j, hj⟩ := minEigenvalue_achieved hH
+  have hGne := hH.spectralSpanLE_ne_bot_of_mem_spectrum
+    (hj ▸ hH.eigenvalues_mem_spectrum_real j) le_rfl
+  exact Submodule.one_le_finrank_iff.mp (hT ▸ Submodule.one_le_finrank_iff.mpr hGne)
+
+/-- The literal soft replacement of a positive middle term in a positive parent term is
+self-adjoint. -/
+private theorem isSelfAdjoint_soft_replacement {σ : Type*} [Fintype σ] [DecidableEq σ]
+    {P M : Matrix σ σ ℂ} (hP : P.PosSemidef) (hM : M.PosSemidef) (p : ℝ) (f : ℝ → ℝ) :
+    IsSelfAdjoint (P - M + (p : ℂ) • 1 + cfc f (M - (p : ℂ) • 1)) :=
+  ((hP.isHermitian.isSelfAdjoint.sub hM.isHermitian.isSelfAdjoint).add
+    (IsSelfAdjoint.smul (by simp [IsSelfAdjoint]) (by simp [IsSelfAdjoint]))).add
+      IsSelfAdjoint.cfc
 
 /-- The actual raw compressed minimum on the specified family's one-word
 child image yields a one-sided parent estimate under explicit target and
@@ -638,14 +657,9 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
     exists_native_soft_parent_energy_bound hq hlu huv hvr hrL hleft hright Φ h0 h1
   refine ⟨hrho0, hrho, eP, eM, xP, xM, hxP, hPxP, hPmin, hxM, hMxM, hMmin, ?_⟩
   intro p hpl hpu R Kraw
-  have hPpos : P.PosSemidef := (Finset.sum_nonneg fun i _ ↦ h0 i).posSemidef
-  have hMpos : M.PosSemidef := (Finset.sum_nonneg fun i _ ↦ h0 i).posSemidef
-  have hscalar : IsSelfAdjoint ((p : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) :=
-    IsSelfAdjoint.smul (by simp [IsSelfAdjoint]) (by simp [IsSelfAdjoint])
-  have hRself : IsSelfAdjoint R :=
-    (((hPpos.isHermitian.isSelfAdjoint.sub hMpos.isHermitian.isSelfAdjoint).add hscalar).add
-      IsSelfAdjoint.cfc)
-  have hKraw : Kraw.IsHermitian := hRself.isHermitian.submatrix native
+  have hKraw : Kraw.IsHermitian := (isSelfAdjoint_soft_replacement
+    (Finset.sum_nonneg fun i _ ↦ h0 i).posSemidef (Finset.sum_nonneg fun i _ ↦ h0 i).posSemidef
+      p (Real.softTruncation 768 12)).isHermitian.submatrix native
   obtain ⟨eSoft, K, w, hK, _hKnorm, hR, hw, hRw, hC, hCnorm, hresidual⟩ :=
     hsoft p 768 12 hpl hpu (by norm_num) (by norm_num)
   obtain ⟨hSoftLE, hShift, hGenergy⟩ := hresidual 384 (by norm_num) (by norm_num)
@@ -663,7 +677,7 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
         (R - (eSoft : ℂ) • 1) g) g) ≤ (2 + rho) * ‖g‖ ^ 2 := by
     intro g hg
     rw [hCeq]
-    exact hGenergy g hg
+    exact hGenergy g (by convert hg using 0)
   have hRnative : R = ManyBody.place (X := fun _ ↦ Fin q) J
       (K + (eSoft : ℂ) • 1) := by
     rw [ManyBody.place_add, ManyBody.place_smul, ManyBody.place_one]
@@ -704,16 +718,7 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
     (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) (R - (eSoft : ℂ) • 1))
     hC.isPositive_toEuclideanCLM hGenergyC hNormD hrho0 hrho.le
     htau0.le htau hloss0.le hloss
-  have hGne : G ≠ ⊥ := by
-    obtain ⟨j, hj⟩ := minEigenvalue_achieved hH
-    apply hH.spectralSpanLE_ne_bot_of_mem_spectrum _ le_rfl
-    rw [← hj]
-    exact hH.eigenvalues_mem_spectrum_real j
-  have hTne : T ≠ ⊥ := by
-    apply Submodule.one_le_finrank_iff.mp
-    rw [hdimT]
-    exact Submodule.one_le_finrank_iff.mpr hGne
-  obtain ⟨t, htT, htne⟩ := T.ne_bot_iff.mp hTne
+  obtain ⟨t, htT, htne⟩ := T.ne_bot_iff.mp (ne_bot_of_finrank_eq_groundSpace hH hdimT)
   have hloss1 : loss < 1 :=
     (Real.projected_nine_quarters_energy_le_three
       (by positivity : (0 : ℝ) ≤ D) hloss0.le hloss).1
@@ -838,7 +843,7 @@ theorem exists_native_soft_word_compressed_energy_estimate
     Real.soft_regional_filter_precision_bounds D s hD hsample
   exact exists_native_soft_word_compressed_energy_estimate_of_precision
     hq hlu huv hvr hrL hleft hright hell hD hcount htau0 htau hloss0 hloss
-    Φ h0 h1 T F hdimT hGT hword
+    Φ h0 h1 T F (by convert hdimT using 0) hGT hword
 
 end TNLean.MPS.AreaLaw.ALVV
 

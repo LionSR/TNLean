@@ -130,8 +130,7 @@ theorem toMatrix_regionPhysicalEquiv_symm
   let U := regionPhysicalProductMatrix R (fun v => LinearMap.toMatrix' (F v).toLinearMap)
   let Q := LinearMap.toMatrix' (regionPhysicalEquiv R F).symm.toLinearMap
   have hU : LinearMap.toMatrix' (regionPhysicalEquiv R F).toLinearMap = U := by
-    change LinearMap.toMatrix' (Matrix.mulVecLin U) = U
-    rw [← Matrix.toLin'_apply', LinearMap.toMatrix'_toLin']
+    exact Matrix.toMatrix'_mulVecLin U
   have hQU : Q * U = 1 := by
     rw [← hU]
     rw [← LinearMap.toMatrix'_comp, LinearEquiv.symm_comp, LinearMap.toMatrix'_id]
@@ -152,7 +151,7 @@ theorem deformedRegionInteraction_eq_unitary_conj (R : Finset V)
       regionPhysicalProductMatrix R (fun v => LinearMap.toMatrix' (F v).toLinearMap) * h *
         (regionPhysicalProductMatrix R
           (fun v => LinearMap.toMatrix' (F v).toLinearMap)).conjTranspose := by
-  rw [deformedRegionInteraction, toMatrix_regionPhysicalEquiv_symm R F hF,
+  simp only [deformedRegionInteraction, toMatrix_regionPhysicalEquiv_symm R F hF,
     Matrix.conjTranspose_conjTranspose]
 
 variable {ι : Type*} [Fintype ι]
@@ -195,8 +194,7 @@ theorem hamiltonian_ofPlace_mul_globalPhysicalMatrix (R : ι → Finset V)
       globalPhysicalMap F ∘ₗ Matrix.mulVecLin
         (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d) R h).hamiltonian :=
     LinearMap.ext fun ψ => (globalPhysicalMap_hamiltonian_ofPlace_mulVec R F h k hF ψ).symm
-  simpa only [globalPhysicalMatrix, LinearMap.toMatrix'_comp, ← Matrix.toLin'_apply',
-    LinearMap.toMatrix'_toLin'] using
+  simpa only [globalPhysicalMatrix, LinearMap.toMatrix'_comp, Matrix.toMatrix'_mulVecLin] using
     congrArg LinearMap.toMatrix' hLin
 
 /-- Unitary physical changes of coordinates conjugate the full regional Hamiltonian. -/

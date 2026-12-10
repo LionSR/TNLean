@@ -303,7 +303,7 @@ theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
       exact hsingle'
     constructor
     · rw [← hH.spectralSpanLE_eigenvectorBasis_eq (E + η)]
-      exact hres H hH ∅ (hcenter t)
+      convert hres H hH ∅ (hcenter t) using 0
     · rw [← hF.spectralSpanLE_eigenvectorBasis_eq (E + η)]
       exact hres F hF {1} hmiddle
 
@@ -563,13 +563,14 @@ theorem exists_single_region_hard_truncation_spectral_comparison {L q l r : ℕ}
     have h := hcompare δ hδ
     dsimp only at h
     rw [hlastH, hlastF] at h
-    exact h hresH hresF
+    exact h hresH (by convert hresF using 0)
   obtain ⟨hgroundLower, hgroundUpper, _hcloseH, _hcloseF⟩ := hresult 1 zero_lt_one
   refine ⟨hH, hF, E', z', hFH, hz', hFz', hE'low, hE'0, hE'2,
-    hresH, hresF, ?_, hgroundLower, hgroundUpper, ?_⟩
+    hresH, (by convert hresF using 0), ?_, hgroundLower, hgroundUpper, ?_⟩
   · intro i hi
     exact ⟨hF.eigenvalues₀_mono hH hFH i,
-      hH.eigenvalues₀_le_add_of_norm_domRestrict_low_le hF (E + η) ξ hresF i hi⟩
+      hH.eigenvalues₀_le_add_of_norm_domRestrict_low_le hF (E + η) ξ
+        (by convert hresF using 0) i hi⟩
   · intro δ hδ
     exact ⟨(hresult δ hδ).2.2.1, (hresult δ hδ).2.2.2⟩
 

@@ -420,7 +420,7 @@ theorem fnwTransferMap_pow_one
   induction N with
   | zero => simp
   | succ N ih =>
-      rw [pow_succ, Module.End.mul_apply, fnwTransferMap_one A hA, ih]
+      rw [pow_succ, mul_apply_eq_comp, fnwTransferMap_one A hA, ih]
 
 omit [DecidableEq α] in
 /-- The trace-pairing adjoint relation between the TNLean and FNW transfer maps
@@ -433,7 +433,7 @@ theorem trace_mul_fnwTransferMap_pow
   induction N generalizing X with
   | zero => simp
   | succ N ih =>
-      rw [pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       calc
         Matrix.trace (ρ * (fnwTransferMap A ^ N) (fnwTransferMap A X)) =
             Matrix.trace ((Kraus.transferMap A ^ N) ρ * fnwTransferMap A X) :=
@@ -442,7 +442,7 @@ theorem trace_mul_fnwTransferMap_pow
             (Kraus.transferMap A ((Kraus.transferMap A ^ N) ρ) * X) :=
           trace_mul_fnwTransferMap A ((Kraus.transferMap A ^ N) ρ) X
         _ = Matrix.trace ((Kraus.transferMap A ^ (N + 1)) ρ * X) := by
-          rw [pow_succ', Module.End.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
 
 omit [DecidableEq α] in
 /-- Stationarity collapses the special left aggregate to its full-chain
@@ -457,7 +457,7 @@ theorem fnwLeftOverlapAggregate_fullGroundFamily
   have hpow : (Kraus.transferMap A ^ r) ρ = ρ := by
     induction r with
     | zero => simp
-    | succ r ih => rw [pow_succ, Module.End.mul_apply, hρfix, ih]
+    | succ r ih => rw [pow_succ, mul_apply_eq_comp, hρfix, ih]
   rw [Kraus.mapLM_pow_apply] at hpow
   have hsum :
       (∑ μr : (Fin r → α),
@@ -519,12 +519,12 @@ FNW Lemma 6.2. -/
 theorem sum_norm_sq_conjTranspose_evalWord_mul
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (N : ℕ) (B : Mat) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     ∑ u : (Fin N → α),
       ‖(Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn u))ᴴ * B‖ ^ 2 =
         ‖B‖ ^ 2 := by
   classical
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   simp_rw [Matrix.rhoWeighted_norm_sq ρ hρ]
   have hword :
       ∑ u : (Fin N → α),
@@ -561,18 +561,18 @@ FNW Lemma 6.2. -/
 theorem sum_norm_sq_mul_conjTranspose_evalWord
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
     (hρfix : Kraus.transferMap A ρ = ρ) (N : ℕ) (B : Mat) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     ∑ u : (Fin N → α),
       ‖B * (Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn u))ᴴ‖ ^ 2 =
         ‖B‖ ^ 2 := by
   classical
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   simp_rw [Matrix.rhoWeighted_norm_sq ρ hρ]
   have hpow : (Kraus.transferMap A ^ N) ρ = ρ := by
     induction N with
     | zero => simp
     | succ N ih =>
-        rw [pow_succ, Module.End.mul_apply, hρfix, ih]
+        rw [pow_succ, mul_apply_eq_comp, hρfix, ih]
   have htrace := trace_mul_fnwTransferMap_pow A ρ (Bᴴ * B) N
   rw [hpow] at htrace
   rw [fnwTransferMap, Kraus.mapLM_pow_apply] at htrace
@@ -605,14 +605,14 @@ of its full-chain virtual boundary. -/
 theorem norm_fnwLeftFullGroundFamily
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
     (hρfix : Kraus.transferMap A ρ = ρ) (r : ℕ) (B : Mat) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     letI : SeminormedAddCommGroup Mat :=
-      (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
+      (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toSeminormedAddCommGroup
     ‖fnwLeftFullGroundFamily A r B‖ = ‖B‖ := by
   classical
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   let : SeminormedAddCommGroup Mat :=
-    (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
+    (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toSeminormedAddCommGroup
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg B)).mp
   rw [PiLp.norm_sq_eq_of_L2]
   exact sum_norm_sq_mul_conjTranspose_evalWord ρ hρ A hρfix r B
@@ -623,14 +623,14 @@ of its full-chain virtual boundary. -/
 theorem norm_fnwRightFullGroundFamily
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
     (hA : IsLeftCanonical A) (ℓ : ℕ) (B : Mat) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     letI : SeminormedAddCommGroup Mat :=
-      (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
+      (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toSeminormedAddCommGroup
     ‖fnwRightFullGroundFamily A ℓ B‖ = ‖B‖ := by
   classical
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   let : SeminormedAddCommGroup Mat :=
-    (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
+    (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toSeminormedAddCommGroup
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg B)).mp
   rw [PiLp.norm_sq_eq_of_L2]
   exact sum_norm_sq_conjTranspose_evalWord_mul ρ hρ A hA ℓ B
@@ -641,14 +641,15 @@ family with the squared norm of its rho-weighted spectator family. -/
 theorem sum_norm_sq_fnwLeftMiddleBoundary
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (ℓ r : ℕ) (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α)) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     letI : SeminormedAddCommGroup Mat :=
-      (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
-    ∑ p : (Fin ℓ → α) × (Fin r → α), ‖fnwLeftMiddleBoundary A Φ p‖ ^ 2 = ‖Φ‖ ^ 2 := by
+      (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toSeminormedAddCommGroup
+    ∑ p : (Fin ℓ → α) × (Fin r → α), ‖fnwLeftMiddleBoundary A Φ p‖ ^ 2 =
+      ‖Φ‖ ^ 2 := by
   classical
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   let : SeminormedAddCommGroup Mat :=
-    (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
+    (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toSeminormedAddCommGroup
   rw [Fintype.sum_prod_type, Finset.sum_comm]
   calc
     ∑ μr : (Fin r → α), ∑ μℓ : (Fin ℓ → α),
@@ -666,14 +667,15 @@ theorem sum_norm_sq_fnwRightMiddleBoundary
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ r : ℕ)
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α))) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     letI : SeminormedAddCommGroup Mat :=
-      (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
-    ∑ p : (Fin ℓ → α) × (Fin r → α), ‖fnwRightMiddleBoundary A Ψ p‖ ^ 2 = ‖Ψ‖ ^ 2 := by
+      (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toSeminormedAddCommGroup
+    ∑ p : (Fin ℓ → α) × (Fin r → α), ‖fnwRightMiddleBoundary A Ψ p‖ ^ 2 =
+      ‖Ψ‖ ^ 2 := by
   classical
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   let : SeminormedAddCommGroup Mat :=
-    (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
+    (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toSeminormedAddCommGroup
   rw [Fintype.sum_prod_type]
   calc
     ∑ μℓ : (Fin ℓ → α), ∑ μr : (Fin r → α),

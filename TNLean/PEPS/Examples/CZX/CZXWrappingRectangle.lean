@@ -78,7 +78,7 @@ noncomputable def czxWrappingRectanglePerimeterEquiv :
 /-- The numbered cyclic crossing bond is the translate of the corresponding
 clockwise origin bond, with the native stored endpoints reordered by `Edge.map`. -/
 theorem czxWrappingRectanglePerimeterEquiv_apply_val (i : Fin (2 * w + 2 * h)) :
-    (czxWrappingRectanglePerimeterEquiv s w h hw hh hwp hhp i).1 =
+    (czxWrappingRectanglePerimeterEquiv s w h hw hh hwp hhp i).val =
       ManyBody.Edge.map (translate s.1 s.2) (torusRectanglePerimeterEdge 0 0 w h i) := rfl
 
 /-- Bottom and left pair reversal after clockwise enumeration of every
@@ -165,7 +165,7 @@ plaquette bits, including at either seam. -/
 theorem exists_czxWrappingRectanglePlaquetteBoundary
     (c : Fin (2 * w + 2 * h) → Fin 2) :
     ∃ q : TorusVertex width height → Fin 2,
-      (fun e => czxPlaquetteBondConfig q e.1) =
+      (fun e => czxPlaquetteBondConfig q e.val) =
         czxWrappingRectangleEffectiveBoundaryConfig s w h hw hh hwp hhp c := by
   obtain ⟨q, hq⟩ := exists_czxRectanglePlaquetteBoundary 0 0 w h hw hh
     (by omega) (by omega) hwp hhp c
@@ -174,8 +174,8 @@ theorem exists_czxWrappingRectanglePlaquetteBoundary
   rw [czxWrappingRectangleEffectiveBoundaryConfig, Equiv.apply_symm_apply, ← hq]
   funext e
   change czxPlaquetteBondConfig (fun v => q ((translate s.1 s.2).symm v))
-    (ManyBody.Edge.map (translate s.1 s.2) e.1) = czxPlaquetteBondConfig q e.1
-  exact czxWrappingRectangle_plaquetteBond_translate s.1 s.2 q e.1
+    (ManyBody.Edge.map (translate s.1 s.2) e.val) = czxPlaquetteBondConfig q e.val
+  exact czxWrappingRectangle_plaquetteBond_translate s.1 s.2 q e.val
 
 /-- The physical boundary map is faithful for arbitrary cyclic starts. -/
 theorem czxWrappingRectangleBoundaryMatrix_mulVec_injective :
@@ -205,7 +205,7 @@ theorem range_openRegionMap_czxWrappingRectangle_transport :
         ((openRegionMap (czxPEPS width height) (torusContiguousRectangle 0 0 w h)).comp
           (LinearEquiv.funCongrLeft ℂ ℂ B.symm).toLinearMap) := by
     ext f σ
-    simp only [openRegionMap_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [openRegionMap_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
     rw [← B.symm.sum_comp]
     apply Finset.sum_congr rfl
@@ -315,15 +315,15 @@ theorem range_regionReducedDensity_czxWrappingRectangle :
   rintro _ ⟨c, rfl⟩
   obtain ⟨q, hq⟩ := exists_czxWrappingRectanglePlaquetteBoundary s w h hw hh hwp hhp c
   rw [range_regionReducedDensity_eq_cutRange]
-  refine ⟨Pi.single (fun v => czxPlaquettePhysical q v.1) 1, ?_⟩
+  refine ⟨Pi.single (fun v => czxPlaquettePhysical q v.val) 1, ?_⟩
   let M : Matrix (RegionPhysicalConfig (d := 16) (torusArcRectangle s w h))
       (RegionPhysicalConfig (d := 16) (Finset.univ \ torusArcRectangle s w h)) ℂ :=
     fun σ τ => stateCoeff (czxPEPS width height) (assembleRegionσ (torusArcRectangle s w h) σ τ)
-  change M *ᵥ Pi.single (fun v => czxPlaquettePhysical q v.1) 1 = _
+  change M *ᵥ Pi.single (fun v => czxPlaquettePhysical q v.val) 1 = _
   rw [Matrix.mulVec_single_one]
   funext σ
   change stateCoeff (czxPEPS width height)
-    (assembleRegionσ (torusArcRectangle s w h) σ (fun v => czxPlaquettePhysical q v.1)) = _
+    (assembleRegionσ (torusArcRectangle s w h) σ (fun v => czxPlaquettePhysical q v.val)) = _
   rw [stateCoeff_czxPlaquetteComplement]
   exact congrArg (fun μ => openRegionWeight (czxPEPS width height)
     (torusArcRectangle s w h) μ σ) hq
@@ -333,8 +333,8 @@ include hw hh hwp hhp in
 theorem rank_regionReducedDensity_czxWrappingRectangle :
     (regionReducedDensity (czxPEPS width height) (torusArcRectangle s w h)).rank =
       2 ^ (2 * w + 2 * h) := by
-  change Module.finrank ℂ (Matrix.mulVecLin _).range = _
-  rw [range_regionReducedDensity_czxWrappingRectangle s w h hw hh hwp hhp]
+  rw [← Matrix.finrank_range_mulVecLin,
+    range_regionReducedDensity_czxWrappingRectangle s w h hw hh hwp hhp]
   exact finrank_range_openRegionMap_czxWrappingRectangle s w h hw hh hwp hhp
 
 end TNLean.PEPS

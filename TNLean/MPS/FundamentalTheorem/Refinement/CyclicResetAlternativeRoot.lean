@@ -33,6 +33,18 @@ noncomputable def alternativeRoot : MPSTensor 7 7 :=
     Matrix.single 5 3 1, Matrix.single 5 4 1,
     Matrix.single 6 5 1, Matrix.single 0 6 1]
 
+private theorem alternativeRoot_map_eq (X : Matrix (Fin 7) (Fin 7) ℂ) :
+    Kraus.transferMap alternativeRoot X =
+      Matrix.single 1 1 ((2 : ℂ)⁻¹ * X 0 0) + Matrix.single 2 2 ((2 : ℂ)⁻¹ * X 0 0) +
+        (Matrix.single 3 3 (X 1 1) + Matrix.single 3 4 (X 1 2) + Matrix.single 4 3 (X 2 1) +
+          Matrix.single 4 4 (X 2 2)) + Matrix.single 5 5 (X 3 3) + Matrix.single 5 5 (X 4 4) +
+        Matrix.single 6 6 (X 5 5) + Matrix.single 0 0 (X 6 6) := by
+  have h (x : ℂ) : Complex.invSqrtTwo * x * Complex.invSqrt 2 = 2⁻¹ * x := by
+    rw [mul_right_comm]; exact congrArg (· * x) Complex.invSqrtTwo_mul_self
+  simp [Fin.sum_univ_seven, alternativeRoot, Matrix.conjTranspose_single, Matrix.add_mul,
+    Matrix.mul_add, Matrix.smul_single, h]
+  abel
+
 private theorem alternativeRoot_map_apply (X : Matrix (Fin 7) (Fin 7) ℂ)
     (a b : Fin 7) :
     (Kraus.transferMap alternativeRoot X) a b =
@@ -41,18 +53,19 @@ private theorem alternativeRoot_map_apply (X : Matrix (Fin 7) (Fin 7) ℂ)
           X 1 1, X 2 2, X 3 3 + X 4 4, X 5 5] a
       else if a = 3 ∧ b = 4 then X 1 2
       else if a = 4 ∧ b = 3 then X 2 1 else 0 := by
-  fin_cases a <;> fin_cases b <;>
-    simp [alternativeRoot, Fin.sum_univ_succ, Matrix.mul_apply, Matrix.single_apply] <;>
-    ring_nf <;> simp [Complex.invSqrtTwo_sq] <;> ring
+  rw [alternativeRoot_map_eq]
+  fin_cases a <;> fin_cases b <;> simp
 
 /-- The seven-letter alternative root is trace preserving. -/
 theorem alternativeRoot_isTP : Kraus.IsTP alternativeRoot := by
-  classical
-  unfold Kraus.IsTP
-  ext a b
-  fin_cases a <;> fin_cases b <;>
-    norm_num [alternativeRoot, Fin.sum_univ_succ, Matrix.mul_apply,
-      Matrix.conjTranspose_apply, Matrix.single_apply, Complex.invSqrtTwo_mul_self]
+  have h : Matrix.single 0 0 (2⁻¹ : ℂ) + Matrix.single 0 0 2⁻¹ +
+      (Matrix.single 1 1 1 + Matrix.single 2 2 1) + Matrix.single 3 3 1 + Matrix.single 4 4 1 +
+      Matrix.single 5 5 1 + Matrix.single 6 6 1 = (1 : Matrix (Fin 7) (Fin 7) ℂ) := by
+    ext a b
+    fin_cases a <;> fin_cases b <;> norm_num
+  refine Eq.trans ?_ h
+  simp [Fin.sum_univ_seven, alternativeRoot, Matrix.conjTranspose_single, Matrix.add_mul,
+    Matrix.mul_add, Matrix.smul_single, Complex.invSqrtTwo_mul_self]
 
 /-- The alternative seven-letter tensor defines a quantum channel. -/
 theorem alternativeRoot_isChannel : IsChannel (Kraus.transferMap alternativeRoot) :=

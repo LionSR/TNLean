@@ -374,7 +374,7 @@ theorem fixedPointProductSpan_finrank_le_of_densityBlocks
     calc
       Matrix.reindex efin efin (E (back B)) = B := hB
       _ = Matrix.reindex efin efin (back B) := by
-        dsimp only [back, LinearMap.coe_comp, LinearEquiv.coe_coe,
+        dsimp only [back, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
           Function.comp_apply, Submodule.coe_subtype]
         simpa only [Matrix.coe_reindexLinearEquiv,
           Matrix.symm_reindexLinearEquiv] using

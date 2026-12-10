@@ -146,7 +146,7 @@ private theorem fusionSynthesis_mul_directSum_apply (X : Fus.BoundarySpace) (a b
     (Fus.fusionSynthesis a b * Fus.directSum a b X) x ⟨c, ν, w⟩ =
       ∑ z, Fus.fusionSynthesis a b x ⟨c, ν, z⟩ * X c z w := by
   rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single c]
-  · simp [directSum, blockDiagonal'_apply_eq, Fintype.sum_prod_type, one_apply]
+  · simp [directSum, blockDiagonal'_apply_eq, Fintype.sum_prod_type, Matrix.one_apply]
   · intro c' _ hc'
     exact Finset.sum_eq_zero fun s _ => by
       rw [directSum, blockDiagonal'_apply_ne _ _ _ hc', mul_zero]

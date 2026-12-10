@@ -343,7 +343,8 @@ theorem coarseMap_physClose2 (X : Matrix (Fin 8) (Fin 8) ℂ) :
   change (∑ t : Fin 4 × Fin 2 × Fin 2, coarseKraus t.1 t.2.1 t.2.2 * physClose2 T X *
       (coarseKraus t.1 t.2.1 t.2.2)ᴴ) j j' = _
   simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
-  rw [Finset.sum_congr rfl fun t _ => coarseKraus_conj_term t.1 t.2.1 t.2.2 X j j', physClose1_T]
+  simp only [coarseKraus_conj_term]
+  rw [physClose1_T]
   by_cases e : bitF j = bitF j'
   · have hiff : ∀ t : Fin 4 × Fin 2 × Fin 2,
         ((bitF j = t.2.1 + t.2.2 + bondShift t.1 ∧ bitF j' = t.2.1 + t.2.2 + bondShift t.1) ↔

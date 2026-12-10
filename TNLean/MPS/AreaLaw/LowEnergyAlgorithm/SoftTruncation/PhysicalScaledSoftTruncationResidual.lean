@@ -140,7 +140,9 @@ theorem exists_interval_physical_scaled_soft_truncation_residual
   have hweight : ‖(Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
       (NormedSpace.exp ((1 / 8 : ℝ) • U))).domRestrict G‖ ≤
       5 * Real.exp ((17 + eta) / 8) := by
-    simpa only [U, Complex.coe_smul] using hmoment eps eta hepslo hepshi heta
+    have h := hmoment eps eta hepslo hepshi heta
+    simp only [U, Complex.coe_smul]
+    convert h using 0
   refine (Matrix.norm_softTruncation_remainder_domRestrict_le_exp_weight_of_scale_le
     U hU m hm t ht htm G).trans ?_
   calc
@@ -166,6 +168,20 @@ open ManyBody.BondInteraction (five_region_original_bond_data
   pairwise_commute_sum_internal_consecutive_regions)
 
 namespace TNLean.MPS.AreaLaw
+
+/-- At most two bonds of the chain end at one of the cuts `p, r, r, r`. -/
+private lemma card_filter_bond_mem_cuts_le_two (L p r : ℕ) :
+    (Finset.univ.filter
+      (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({p, r, r, r} : Finset ℕ))).card ≤ 2 := by
+  have hc := Finset.card_le_card_of_injOn (fun i : Fin (L - 1) ↦ i.val + 1)
+    (s := Finset.univ.filter
+      (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({p, r, r, r} : Finset ℕ))) (t := {p, r})
+    (fun i hi ↦ by
+      change i.val + 1 ∈ ({p, r} : Finset ℕ)
+      have hm := (Finset.mem_filter.mp hi).2
+      simpa only [Finset.mem_insert, Finset.mem_singleton, or_self] using hm)
+    (by intro i _ j _ hij; apply Fin.ext; change i.val + 1 = j.val + 1 at hij; omega)
+  exact hc.trans Finset.card_le_two
 
 /-- The actual soft Hamiltonian has an attained ground energy and an
 exponentially small residual on its own low-energy window. Original regional
@@ -214,15 +230,7 @@ theorem exists_interval_physical_scaled_soft_reverse_residual
   let Y : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := ∑ i ∈ J, Φ.term i
   obtain ⟨hk, _hR, _hAs, hAcap, hY, _hYC, _hJ4, hH⟩ :=
     five_region_original_bond_data L q p r r r hpr le_rfl le_rfl hrL Φ h0 h1
-  have hJ2 : J.card ≤ 2 := by
-    have hc := Finset.card_le_card_of_injOn (fun i : Fin (L - 1) ↦ i.val + 1)
-      (s := J) (t := {p, r})
-      (fun i hi ↦ by
-        change i.val + 1 ∈ ({p, r} : Finset ℕ)
-        have hm := (Finset.mem_filter.mp hi).2
-        simpa only [Finset.mem_insert, Finset.mem_singleton, or_self] using hm)
-      (by intro i _ j _ hij; apply Fin.ext; change i.val + 1 = j.val + 1 at hij; omega)
-    exact hc.trans Finset.card_le_two
+  have hJ2 : J.card ≤ 2 := card_filter_bond_mem_cuts_le_two L p r
   obtain ⟨e, E0, x, z, hHc, hxunit, hx, he, hzunit, hz, hElow, hE0, hE2, hforward⟩ :=
     exists_interval_physical_scaled_soft_truncation_residual L q p r hq hpr hrL Φ h0 h1
   refine ⟨e, E0, x, z, ?_⟩
@@ -459,7 +467,8 @@ theorem exists_interval_physical_scaled_soft_residuals
       (by simpa only [Complex.ofReal_zero, zero_smul, sub_zero] using hEslow)
     simpa only [add_zero] using hc.symm
   intro eta heta hscale
-  exact ⟨(hforward eps eta m t hepslo hepshi heta hm ht htm).2.2, hres eta heta hscale⟩
+  exact ⟨by convert (hforward eps eta m t hepslo hepshi heta hm ht htm).2.2 using 0,
+    by convert hres eta heta hscale using 0⟩
 
 end TNLean.MPS.AreaLaw
 
@@ -555,7 +564,8 @@ theorem exists_interval_physical_scaled_soft_low_energy_closeness
     rw [hdiff, ← hEscan]
     exact hresB.trans hbudget
   have hclose := Matrix.isCloseTo_spectralSpanLE_pair_of_residuals
-    Hc Hsc hO hS eta rho w delta heta hrho hrho1 hw.le hrhow hdelta.le hsmall hA hB
+    Hc Hsc hO hS eta rho w delta heta hrho hrho1 hw.le hrhow hdelta.le hsmall
+    (by convert hA using 0) (by convert hB using 0)
   rw [← hEcan, ← hEscan] at hclose
   exact ⟨Es, hS, hEscan, hsoftH, sub_nonneg.mpr hEs0,
     (le_abs_self _).trans hclose.1, hclose.2⟩
@@ -615,8 +625,8 @@ theorem exists_interval_physical_soft_residuals
     exists_interval_physical_scaled_soft_residuals L q p r hq hpr hrL Φ h0 h1
   refine ⟨e, E0, x, hHc, hxunit, hx, he, hEcan, hE0, hE2, ?_⟩
   intro eps m hepslo hepshi hm htau
-  exact hres eps m (m : ℝ) hepslo hepshi hm (Nat.cast_pos.mpr hm)
-    (le_mul_of_one_le_left (Nat.cast_nonneg m) (by norm_num)) htau
+  convert hres eps m (m : ℝ) hepslo hepshi hm (Nat.cast_pos.mpr hm)
+    (le_mul_of_one_le_left (Nat.cast_nonneg m) (by norm_num)) htau using 0
 
 end TNLean.MPS.AreaLaw
 
@@ -721,7 +731,8 @@ theorem exists_interval_physical_soft_low_energy_closeness
     rw [hdiff, ← hEscan]
     exact hresB.trans hbudget
   have hclose := Matrix.isCloseTo_spectralSpanLE_pair_of_residuals
-    Hc Hsc hO hS eta rho w delta heta hrho hrho1 hw.le hrhow hdelta.le hsmall hA hB
+    Hc Hsc hO hS eta rho w delta heta hrho hrho1 hw.le hrhow hdelta.le hsmall
+    (by convert hA using 0) (by convert hB using 0)
   rw [← hEcan, ← hEscan] at hclose
   exact ⟨Es, hS, hEscan, hsoftH, sub_nonneg.mpr hEs0,
     (le_abs_self _).trans hclose.1, hclose.2⟩

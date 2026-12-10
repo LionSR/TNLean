@@ -278,7 +278,8 @@ theorem averageMatrix_sub (n : ℕ) (P P' : Matrix (Fin n → Fin d) (Fin n → 
 theorem continuous_averageMatrix (n : ℕ) : Continuous (W.averageMatrix n) := by
   change Continuous fun P ↦ W.averageMatrix n P
   simp_rw [W.averageMatrix_eq_sum (Coalgebra.Repr.arbitrary ℂ W.integral)]
-  fun_prop
+  exact continuous_finsetSum _ fun i _ ↦
+    (continuous_const.matrix_mul continuous_id).matrix_mul continuous_const
 
 /-- The ambient-completed parent interaction obtained from a nonunital average of a parent
 operator `h`: `E_n(h) + (1 - Q_n)`. -/

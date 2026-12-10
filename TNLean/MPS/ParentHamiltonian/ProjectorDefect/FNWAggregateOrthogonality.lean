@@ -35,9 +35,9 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 /-- The range of the full FNW boundary map at a fixed chain length. -/
 noncomputable def fnwBoundaryRange
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     Submodule ℂ (EuclideanSpace ℂ (Fin N → α)) := by
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   exact LinearMap.range (fnwBoundaryMapCLM ρ hρ A N).toLinearMap
 
 omit [DecidableEq α] in

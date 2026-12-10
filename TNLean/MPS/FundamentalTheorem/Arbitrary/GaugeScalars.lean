@@ -223,8 +223,8 @@ private theorem norm_le_one_of_hasEigenvalue
     by rw [AlgEquiv.spectrum_eq]; exact Module.End.hasEigenvalue_iff_mem_spectrum.mp hμ
   have h := le_iSup₂ (f := fun k (_ : k ∈ spectrum ℂ
     ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) E)) =>
-      ((‖k‖₊ : NNReal) : ENNReal)) μ hmem
-  rw [← spectralRadius_eq_of_unital, hE] at h
+      ‖k‖ₑ) μ hmem
+  rw [← spectralRadius_eq_of_unital, hE, eNorm_eq_nnNorm] at h
   have h' : ‖μ‖₊ ≤ 1 := by exact_mod_cast h
   exact_mod_cast h'
 

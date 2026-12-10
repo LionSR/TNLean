@@ -142,7 +142,7 @@ theorem exponential_convergence_of_primitive [NeZero D]
       pow_eq_fixedPointProj_add_compl_pow (D := D) (E := E) (ρ := ρ) htrρ
         (Kraus.isChannel_mapLM A hNorm).tp hρ_fix hn1
     calc
-      ‖((E^[n]) X) - P X‖ = ‖(E ^ n) X - P X‖ := by simp [E, Module.End.pow_apply]
+      ‖((E^[n]) X) - P X‖ = ‖(E ^ n) X - P X‖ := by simp [E, pow_apply_eq_iterate]
       _ = ‖(P + N ^ n) X - P X‖ := by rw [hpowEq]
       _ = ‖(N ^ n) X‖ := by
         change ‖P X + (N ^ n) X - P X‖ = ‖(N ^ n) X‖
@@ -201,7 +201,7 @@ theorem correlation_length_bound [NeZero D]
         calc
           r ^ n = (Real.exp (Real.log r)) ^ n := by rw [Real.exp_log hr_pos]
           _ = Real.exp ((n : ℝ) * Real.log r) := by
-            simpa [mul_comm] using (Real.exp_nat_mul (Real.log r) n).symm
+            simpa [mul_comm] using (Real.exp_natCast_mul n (Real.log r)).symm
       _ = Real.exp (-(n : ℝ) / ξ) := by
         congr 1
         dsimp [ξ]
@@ -240,7 +240,7 @@ theorem correlation_length_bound [NeZero D]
       pow_eq_fixedPointProj_add_compl_pow (D := D) (E := E) (ρ := ρ) htrρ
         (Kraus.isChannel_mapLM A hNorm).tp hρ_fix hn1
     calc
-      ‖((E^[n]) X)‖ = ‖(E ^ n) X‖ := by simp [E, Module.End.pow_apply]
+      ‖((E^[n]) X)‖ = ‖(E ^ n) X‖ := by simp [E, pow_apply_eq_iterate]
       _ = ‖(P + N ^ n) X‖ := by rw [hpowEq]
       _ = ‖(N ^ n) X‖ := by simp [LinearMap.add_apply, hPX]
       _ ≤ C₀ * r ^ n * ‖X‖ := hgeomN n X

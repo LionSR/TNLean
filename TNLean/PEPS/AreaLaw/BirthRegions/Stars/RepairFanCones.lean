@@ -421,6 +421,7 @@ theorem interior_repairCurrentFanTriangle {c : ℝ × ℝ} {r : ℝ} (hr : 0 < r
         unfold repairCross; fun_prop
       have hc₂ : Continuous fun x : ℝ × ℝ ↦ repairCross (x - c) (repairFanDirection s) := by
         unfold repairCross; fun_prop
+      simp only [repairFanOpenCone, Set.ofPred_and]
       exact ((isOpen_lt continuous_const hc₁).inter (isOpen_lt continuous_const hc₂)).inter
         (isOpen_lt (continuous_id.sub continuous_const).norm continuous_const)
 

@@ -261,17 +261,17 @@ theorem trace_compressed_fixed_pair_reducedProjection
   calc
     Matrix.trace ((T * L * T) * (T * R * T)) =
         Matrix.trace (T * (L * T * (T * R * T))) := by
-      congr 1
+      refine congrArg Matrix.trace ?_
       noncomm_ring
     _ = Matrix.trace ((L * T * (T * R * T)) * T) := Matrix.trace_mul_comm _ _
     _ = Matrix.trace (L * T * R * T) := by
-      congr 1
+      refine congrArg Matrix.trace ?_
       calc
         (L * T * (T * R * T)) * T = L * (T * T) * R * (T * T) := by
           noncomm_ring
         _ = L * T * R * T := by simp only [hTT]
     _ = Matrix.trace (L * R * T) := by
-      congr 1
+      refine congrArg Matrix.trace ?_
       calc
         L * T * R * T = L * (T * R) * T := by simp only [Matrix.mul_assoc]
         _ = L * (P * R) * T := by rw [hTR]
@@ -281,7 +281,7 @@ theorem trace_compressed_fixed_pair_reducedProjection
       rw [Matrix.trace_mul_cycle' L R T, Matrix.trace_mul_cycle' T L R]
       simp only [Matrix.mul_assoc]
     _ = Matrix.trace (R * L) := by
-      congr 1
+      refine congrArg Matrix.trace ?_
       calc
         R * T * L = (R * Q) * T * (P * L) := by rw [hRQ, hPL]
         _ = R * (Q * T) * (P * L) := by noncomm_ring

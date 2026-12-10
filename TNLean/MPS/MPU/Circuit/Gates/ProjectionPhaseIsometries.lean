@@ -129,7 +129,7 @@ theorem projectionFrames_trace_inverse_grams :
       ((projectionLeftFrameᴴ * projectionLeftFrame)⁻¹)ᵀ) = 4 := by
   norm_num [projectionRightFrame, projectionLeftFrame, Matrix.inv_def, Matrix.det_fin_two,
     Matrix.adjugate_fin_two, Ring.inverse_eq_inv, Matrix.trace_fin_two,
-    Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two, map_ofNat]
+    Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two, map_ofNat, -Matrix.transpose_of]
 
 /-- Both bond frames are invertible. -/
 theorem projectionFrames_isUnit : IsUnit projectionLeftFrame ∧ IsUnit projectionRightFrame := by

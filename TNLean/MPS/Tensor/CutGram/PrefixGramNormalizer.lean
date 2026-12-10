@@ -89,7 +89,7 @@ private theorem factorizedOperator_gram
     (factorizedOperator F G)ᴴ * factorizedOperator F G =
       ∑ a, ∑ c, vecMulVec (star (F a * G c)ᵀ.vec) (F a * G c)ᵀ.vec := by
   ext x y
-  simp only [mul_apply, conjTranspose_apply, Fintype.sum_prod_type,
+  simp only [Matrix.mul_apply, conjTranspose_apply, Fintype.sum_prod_type,
     Matrix.sum_apply, vecMulVec_apply, Pi.star_apply, vec, transpose_apply,
     factorizedOperator]
 
@@ -198,7 +198,7 @@ theorem prefixGram_normalizedIdentity_posDef_of_span_eq_top [Finite R]
         (star (fun r ↦ F ab.1 ab.2 r)))ᵀ := by
     ext v w
     simp only [prefixGram, transpose_one, Matrix.mul_one, Matrix.sum_apply,
-      mul_apply, conjTranspose_apply, transpose_apply, Fintype.sum_prod_type,
+      Matrix.mul_apply, conjTranspose_apply, transpose_apply, Fintype.sum_prod_type,
       vecMulVec_apply, Pi.star_apply, mul_comm]
   have hscaled : prefixGram F ((Fintype.card B : ℂ)⁻¹ • 1) =
       (Fintype.card B : ℂ)⁻¹ • prefixGram F (1 : Matrix B B ℂ) := by
@@ -227,7 +227,7 @@ theorem suffixGram_normalizedIdentity_posDef_of_span_eq_top [Finite R]
       ∑ ce : C × E, vecMulVec (fun r ↦ G ce.1 r ce.2)
         (star (fun r ↦ G ce.1 r ce.2)) := by
     ext v w
-    simp only [suffixGram, Matrix.mul_one, Matrix.sum_apply, mul_apply,
+    simp only [suffixGram, Matrix.mul_one, Matrix.sum_apply, Matrix.mul_apply,
       conjTranspose_apply, Fintype.sum_prod_type, vecMulVec_apply, Pi.star_apply]
   have hscaled : suffixGram G ((Fintype.card E : ℂ)⁻¹ • 1) =
       (Fintype.card E : ℂ)⁻¹ • suffixGram G (1 : Matrix E E ℂ) := by

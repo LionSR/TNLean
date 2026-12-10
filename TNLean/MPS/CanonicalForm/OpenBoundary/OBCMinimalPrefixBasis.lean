@@ -45,7 +45,7 @@ theorem linearIndependent_physicalPrefixMatrix (k : Fin (N + 1))
       rw [cutMatrix_eq_physicalPrefix_mul_suffix B k]
       exact Matrix.rank_mul_le_left _ _
   apply linearIndependent_iff_card_eq_finrank_span.mpr
-  rw [Set.finrank, ← Matrix.rank_eq_finrank_span_cols, hrank, Fintype.card_fin]
+  rw [Set.finrank, Matrix.finrank_span_range_col, hrank, Fintype.card_fin]
 
 /-- Minimality forces equality between the prescribed physical prefix
 range and the actual cut column space, not only their inclusion.

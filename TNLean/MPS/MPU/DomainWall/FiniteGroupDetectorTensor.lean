@@ -87,8 +87,7 @@ theorem detectorTensorWord_eq_piKronecker (u w : unitary (Matrix α α ℂ)) (m 
   simp only [detectorTensorWord, detectorIntervalTensor, Matrix.conjTranspose_piKronecker]
   rw [Matrix.list_prod_map_piKronecker, Matrix.list_prod_map_piKronecker,
     Matrix.piKronecker_mul, Matrix.piKronecker_mul, Matrix.piKronecker_mul]
-  congr 1
-  funext s
+  refine congrArg Matrix.piKronecker (funext fun s ↦ ?_)
   simp only [spatialEndpointWord, Submonoid.coe_mul, unitary_coe_prod_map]
   rfl
 

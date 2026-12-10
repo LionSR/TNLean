@@ -187,7 +187,7 @@ theorem exists_blockUnitary_of_equiv (hd : 0 < d) {r₁ : ℕ} (hr₁ : 1 ≤ r�
           Nat.add_le_add (Nat.add_le_add h2 h1) (le_of_eq h3)
       _ = (K₀ + K₁ + 2 * r₁) * q := by ring
   · have hin := hin (π x).1 (π x).2
-    rw [mul_apply, Finset.sum_eq_single (inputCfg hd q (twoCfg dig (π x).1 (π x).2))]
+    rw [Matrix.mul_apply, Finset.sum_eq_single (inputCfg hd q (twoCfg dig (π x).1 (π x).2))]
     · rw [sitePermOp_apply, ite_eq_left hin.symm, mul_one]
       exact hUQ x hx σ
     · intro z _ hz

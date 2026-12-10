@@ -221,7 +221,7 @@ lemma exists_uniform_bandwidth_low_density_filter_parameters :
         _ = (1 / 200) * g ^ 2 := by
           rw [exp_neg, exp_log hKtailpos, exp_neg, exp_log (by linarith only [hLD]),
             show -(2 * log (1 / g)) = (2 : ℕ) * log g by rw [one_div, log_inv]; push_cast; ring,
-            exp_nat_mul, exp_log hg]
+            exp_natCast_mul, exp_log hg]
           dsimp only [Ktail]
           have he : exp (11 / 8 : ℝ) ≠ 0 := (exp_pos _).ne'
           have h1e : 1 + etaLD ≠ 0 := by linarith only [hLD]
@@ -273,7 +273,7 @@ lemma exists_uniform_bandwidth_low_density_filter_parameters :
       calc
         (D : ℝ) ^ 12 = (exp (log (D : ℝ))) ^ 12 := by rw [exp_log hDpos]
         _ = exp (12 * log (D : ℝ)) := by
-          simpa only [Nat.cast_ofNat] using (exp_nat_mul (log (D : ℝ)) 12).symm
+          simpa only [Nat.cast_ofNat] using (exp_natCast_mul 12 (log (D : ℝ))).symm
     calc
       (D : ℝ) ^ 12 * (4 * exp (-E)) = 4 * exp (12 * log (D : ℝ) - E) := by
         rw [hDexp, sub_eq_add_neg, exp_add]; ring
@@ -316,7 +316,7 @@ lemma uniform_bandwidth_dyadic_residual_le {A v g eta : ℝ}
   have hscale : (⌈A * v ^ 2 / g + eta⌉₊ : ℝ) + 64 * i ≤
       (⌈A * (v + i * log 2) ^ 2 / g + eta⌉₊ : ℝ) := by exact_mod_cast hceil
   have hpow : (2 : ℝ) ^ (4 * i) = exp (((4 * i : ℕ) : ℝ) * log 2) := by
-    rw [exp_nat_mul, exp_log (by norm_num : (0 : ℝ) < 2)]
+    rw [exp_natCast_mul, exp_log (by norm_num : (0 : ℝ) < 2)]
   rw [le_div_iff₀ (pow_pos (by norm_num : (0 : ℝ) < 2) _), hpow, ← exp_add, exp_le_exp]
   push_cast
   nlinarith only [hscale, mul_le_mul_of_nonneg_left hlogup (Nat.cast_nonneg i)]

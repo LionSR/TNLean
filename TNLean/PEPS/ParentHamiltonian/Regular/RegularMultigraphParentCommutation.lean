@@ -193,7 +193,7 @@ private lemma flatProj_comm_vertexAvg (R : Finset V) (v : V) : Commute (fProj R)
   flatProj_comm_permAvg tail head R fun g α =>
     have hs (h : G) (β) : IsMultigraphGlobalRegionFlat tail head R β →
         IsMultigraphGlobalRegionFlat tail head R (multigraphVertexLeftHom tail head v h β) :=
-      fun ⟨k, hk⟩ => ⟨fun w => (if w.1 = v then h else 1) * k w, fun e ht hh => by
+      fun ⟨k, hk⟩ => ⟨fun w => (if w.val = v then h else 1) * k w, fun e ht hh => by
         simp only [multigraphVertexLeftHom_apply, endpointVertex, Bool.false_eq_true, ↓reduceIte,
           _root_.mul_inv_rev]; split_ifs <;> simp [hk e ht hh]⟩
     ⟨fun h => by simpa [← Equiv.Perm.mul_apply, ← map_mul] using hs g⁻¹ _ h, hs g α⟩
@@ -268,7 +268,7 @@ def multigraphOpenRegionMatrix {Phys : V → Type*}
     (a : (v : V) → LocalConfig tail head (fun _ => G) v → Phys v → ℂ) (R : Finset V) :
     Matrix (ManyBody.RegionConfig Phys R)
       (RegionBoundaryEndpoint tail head (R : Set V) → G) ℂ :=
-  fun σ θ => openCoefficient tail head (R : Set V) (fun v η => a v.1 η (σ v)) (fun _ => 1) θ
+  fun σ θ => openCoefficient tail head (R : Set V) (fun v η => a v.val η (σ v)) (fun _ => 1) θ
 
 /-- Regional ground space spanned by the open-region boundary states of `a` on `R`. -/
 def multigraphRegionGroundSpace {Phys : V → Type*}
@@ -310,26 +310,26 @@ theorem regionPhysicalProductMatrix_mul_multigraphCanonicalOpenRegionMatrix
     multigraphCanonicalOpenRegionMatrix, multigraphOpenRegionMatrix, openCoefficient]
   simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun η _ => ?_
   let b := ∏ e : E, openBondFactor tail head (R : Set V) (fun _ => 1) θ η e
-  have h2 : ∑ α : MReg tail head (G := G) R, (∏ v : {v // v ∈ R}, a v.1 (α v) (σ v)) *
-      (b * ∏ v : {v // v ∈ R}, RLP (Inc v.1) (α v) (η v)) =
-      b * ∏ v : {v // v ∈ R}, a v.1 (η v) (σ v) := by
+  have h2 : ∑ α : MReg tail head (G := G) R, (∏ v : {v // v ∈ R}, a v.val (α v) (σ v)) *
+      (b * ∏ v : {v // v ∈ R}, RLP (Inc v.val) (α v) (η v)) =
+      b * ∏ v : {v // v ∈ R}, a v.val (η v) (σ v) := by
     rw [Finset.sum_congr rfl fun α _ => by rw [← mul_left_comm, ← Finset.prod_mul_distrib],
       ← Finset.mul_sum]; congr 1
     exact (Fintype.prod_sum fun (v : {v // v ∈ R}) x =>
-      a v.1 x (σ v) * RLP (Inc v.1) x (η v)).symm.trans (Finset.prod_congr rfl fun v _ =>
-        (ha v.1).regularSiteMap_projector_coefficients (σ v) (η v))
+      a v.val x (σ v) * RLP (Inc v.val) x (η v)).symm.trans (Finset.prod_congr rfl fun v _ =>
+        (ha v.val).regularSiteMap_projector_coefficients (σ v) (η v))
   convert h2
 
 private def etaOf (R : Finset V) (θ : MBnd tail head (G := G) R) (γ : MInt tail head R → G) :
     MReg tail head (G := G) R := fun v p =>
-  if hi : tail p.1.1 ∈ R ∧ head p.1.1 ∈ R then γ ⟨p.1.1, hi⟩
-  else θ ⟨p.1, by rw [p.2]; exact v.2, by
+  if hi : tail p.val.1 ∈ R ∧ head p.val.1 ∈ R then γ ⟨p.val.1, hi⟩
+  else θ ⟨p.val, by rw [p.property]; exact v.property, by
     rcases p with ⟨⟨e, b⟩, hp⟩; cases b
-    · exact fun hh => hi ⟨by rw [show tail e = v.1 from hp]; exact v.2, hh⟩
-    · exact fun ht => hi ⟨ht, by rw [show head e = v.1 from hp]; exact v.2⟩⟩
+    · exact fun hh => hi ⟨by rw [show tail e = v.val from hp]; exact v.property, hh⟩
+    · exact fun ht => hi ⟨ht, by rw [show head e = v.val from hp]; exact v.property⟩⟩
 private lemma canonMat_eq_sum_int (R : Finset V) (α : MReg tail head (G := G) R)
     (θ : MBnd tail head (G := G) R) : ΓM R α θ = ∑ γ : MInt tail head R → G,
-      ∏ v : {v // v ∈ R}, RLP (Inc v.1) (α v) (etaOf tail head R θ γ v) := by
+      ∏ v : {v // v ∈ R}, RLP (Inc v.val) (α v) (etaOf tail head R θ γ v) := by
   classical
   have hfac (η : MReg tail head (G := G) R) :
       (∏ e : E, openBondFactor tail head (R : Set V) (fun _ => 1) θ η e) =
@@ -340,7 +340,7 @@ private lemma canonMat_eq_sum_int (R : Finset V) (α : MReg tail head (G := G) R
           simp [openBondFactor, Matrix.one_apply, etaOf, ht, hh]
     · obtain ⟨⟨v, hv⟩, ⟨⟨e, b⟩, hp⟩, hdiff⟩ :
           ∃ v p, η v p ≠ etaOf tail head R θ
-            (fun e => η ⟨tail e.1, e.2.1⟩ ⟨(e.1, false), rfl⟩) v p := by
+            (fun e => η ⟨tail e.val, e.property.1⟩ ⟨(e.val, false), rfl⟩) v p := by
         by_contra hall; push Not at hall; exact h ⟨_, funext fun v => funext fun p => hall v p⟩
       refine Finset.prod_eq_zero (Finset.mem_univ e) ?_; cases b
       · obtain rfl : tail e = v := hp
@@ -349,14 +349,14 @@ private lemma canonMat_eq_sum_int (R : Finset V) (α : MReg tail head (G := G) R
         by_cases ht : tail e ∈ R <;> simp_all [openBondFactor, etaOf]
   have hunf : ΓM R α θ = ∑ η : MReg tail head (G := G) R,
       (∏ e : E, openBondFactor tail head (R : Set V) (fun _ => 1) θ η e) *
-        ∏ v : {v // v ∈ R}, RLP (Inc v.1) (α v) (η v) := by
+        ∏ v : {v // v ∈ R}, RLP (Inc v.val) (α v) (η v) := by
     simp only [multigraphCanonicalOpenRegionMatrix, multigraphOpenRegionMatrix, openCoefficient]
     convert rfl
   rw [hunf]; simp_rw [hfac, ite_mul, one_mul, zero_mul, ← Finset.sum_filter]
   exact (Finset.sum_bij (fun γ _ => etaOf tail head R θ γ) (fun _ _ => by simp)
     (fun _ _ _ _ h => funext fun e => by
-      simpa [etaOf, e.2.1, e.2.2] using
-        congrFun (congrFun h ⟨tail e.1, e.2.1⟩) ⟨(e.1, false), rfl⟩)
+      simpa [etaOf, e.property.1, e.property.2] using
+        congrFun (congrFun h ⟨tail e.val, e.property.1⟩) ⟨(e.val, false), rfl⟩)
     (fun _ hη =>
       let ⟨γ, h⟩ := (Finset.mem_filter.mp hη).2; ⟨γ, Finset.mem_univ _, h.symm⟩)
     (fun _ _ => rfl)).symm
@@ -389,7 +389,7 @@ private lemma regionLocalProj_fix (R : Finset V) (f : MReg tail head (G := G) R 
     (hleft : ∀ (k : {v // v ∈ R} → G) α, f (fun v p => (k v)⁻¹ * α v p) = f α) :
     regionPhysicalProductMatrix R (fun v => RLP (Inc v)) *ᵥ f = f := by
   classical
-  funext α; change (∑ β, (∏ v : {v // v ∈ R}, RLP (Inc v.1) (α v) (β v)) * f β) = f α
+  funext α; change (∑ β, (∏ v : {v // v ∈ R}, RLP (Inc v.val) (α v) (β v)) * f β) = f α
   simp_rw [regularLegProjector_apply, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
     Fintype.card_coe, Fintype.prod_sum, Finset.mul_sum, Finset.sum_mul]; rw [Finset.sum_comm]
   have hinner (k : {v // v ∈ R} → G) : (∑ β, (Fintype.card G : ℂ)⁻¹ ^ R.card *
@@ -413,7 +413,7 @@ theorem mem_multigraphCanonicalOpenRegionRange_iff (R : Finset V)
       (∀ v : {v : V // v ∈ R}, ∀ g : G, ∀ α,
         f (fun w p => if w = v then g * α w p else α w p) = f α) ∧
       (∀ e : E, tail e ∈ R → head e ∈ R → ∀ g : G, ∀ α,
-        f (fun w p => if p.1.1 = e then α w p * g⁻¹ else α w p) = f α) ∧
+        f (fun w p => if p.val.1 = e then α w p * g⁻¹ else α w p) = f α) ∧
       (∀ α, ¬ IsMultigraphRegionFlat tail head R α → f α = 0) := by
   classical
   let IE := MInt tail head R; constructor
@@ -426,15 +426,15 @@ theorem mem_multigraphCanonicalOpenRegionRange_iff (R : Finset V)
       fun e₀ ht₀ hh₀ g α => Finset.sum_congr rfl fun θ _ => congrArg (· * x θ) (by
         simp_rw [canonMat_eq_sum_int]
         let φ : (IE → G) ≃ (IE → G) := Equiv.piCongrRight fun e =>
-          if e.1 = e₀ then Equiv.mulRight g⁻¹ else Equiv.refl G
+          if e.val = e₀ then Equiv.mulRight g⁻¹ else Equiv.refl G
         exact (Equiv.sum_comp φ _).symm.trans (Finset.sum_congr rfl fun γ _ =>
           Finset.prod_congr rfl fun v _ => by
             simp only [regularLegProjector_apply]; congr 1
             refine Finset.sum_congr rfl fun h _ => if_congr ?_ rfl rfl
             simp only [funext_iff, Pi.smul_apply, smul_eq_mul, etaOf, φ]
             refine forall_congr' fun p => ?_
-            by_cases hp : p.1.1 = e₀; · simp [hp, ht₀, hh₀, ← mul_assoc]
-            · by_cases hi : tail p.1.1 ∈ R ∧ head p.1.1 ∈ R <;> simp [hp, hi])),
+            by_cases hp : p.val.1 = e₀; · simp [hp, ht₀, hh₀, ← mul_assoc]
+            · by_cases hi : tail p.val.1 ∈ R ∧ head p.val.1 ∈ R <;> simp [hp, hi])),
       fun α hα => Finset.sum_eq_zero fun θ _ => mul_eq_zero_of_left (by
         change ΓM R α θ = 0; rw [canonMat_eq_sum_int]; refine Finset.sum_eq_zero fun γ _ => ?_
         simp_rw [regularLegProjector_apply]; rw [Finset.prod_mul_distrib, Fintype.prod_sum]
@@ -446,29 +446,29 @@ theorem mem_multigraphCanonicalOpenRegionRange_iff (R : Finset V)
   · rintro ⟨hleft1, hright1, hflat⟩
     let rAct (r : IE → G) : MReg tail head (G := G) R ≃ MReg tail head (G := G) R :=
       Equiv.piCongrRight fun _ => Equiv.piCongrRight fun p =>
-        if hi : tail p.1.1 ∈ R ∧ head p.1.1 ∈ R then Equiv.mulRight (r ⟨p.1.1, hi⟩)
+        if hi : tail p.val.1 ∈ R ∧ head p.val.1 ∈ R then Equiv.mulRight (r ⟨p.val.1, hi⟩)
         else Equiv.refl G
     have hright (r : IE → G) : ∀ α, f (rAct r α) = f α := Pi.mulSingle_induction_noncomm _ r
       (fun α => congrArg f (funext fun _ => funext fun p => by
-        by_cases hi : tail p.1.1 ∈ R ∧ head p.1.1 ∈ R <;> simp [rAct, hi]))
+        by_cases hi : tail p.val.1 ∈ R ∧ head p.val.1 ∈ R <;> simp [rAct, hi]))
       (fun r₁ r₂ h1 h2 α => by
         have hcomp : rAct (r₁ * r₂) α = rAct r₂ (rAct r₁ α) :=
           funext fun _ => funext fun p => by
-            by_cases hi : tail p.1.1 ∈ R ∧ head p.1.1 ∈ R <;> simp [rAct, hi, mul_assoc]
+            by_cases hi : tail p.val.1 ∈ R ∧ head p.val.1 ∈ R <;> simp [rAct, hi, mul_assoc]
         rw [hcomp, h2, h1])
       (fun e g α => by
-        convert hright1 e.1 e.2.1 e.2.2 g⁻¹ α using 2; funext v p
-        by_cases hi : tail p.1.1 ∈ R ∧ head p.1.1 ∈ R
-        · by_cases hpe : p.1.1 = e.1; · simp [rAct, hpe, e.2.1, e.2.2]
+        convert hright1 e.val e.property.1 e.property.2 g⁻¹ α using 2; funext v p
+        by_cases hi : tail p.val.1 ∈ R ∧ head p.val.1 ∈ R
+        · by_cases hpe : p.val.1 = e.val; · simp [rAct, hpe, e.property.1, e.property.2]
           · simp [rAct, hi, hpe,
-              show (⟨p.1.1, hi⟩ : IE) ≠ e from fun hc => hpe (congrArg Subtype.val hc)]
-        · simp [rAct, hi, show p.1.1 ≠ e.1 from fun hc => hi (hc ▸ e.2)])
+              show (⟨p.val.1, hi⟩ : IE) ≠ e from fun hc => hpe (congrArg Subtype.val hc)]
+        · simp [rAct, hi, show p.val.1 ≠ e.val from fun hc => hi (hc ▸ e.property)])
     rw [show f = (Fintype.card (IE → G) : ℂ)⁻¹ • ∑ β, f β • fun α =>
-        ∑ r : IE → G, ∏ v : {v // v ∈ R}, RLP (Inc v.1) (α v) (rAct r β v) from by
+        ∑ r : IE → G, ∏ v : {v // v ∈ R}, RLP (Inc v.val) (α v) (rAct r β v) from by
       funext α; simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
       have h0 := congrFun (regionLocalProj_fix tail head R f
         (forall_leftGauge tail head R f hleft1)).symm α
-      change f α = ∑ β, (∏ v : {v // v ∈ R}, RLP (Inc v.1) (α v) (β v)) * f β at h0
+      change f α = ∑ β, (∏ v : {v // v ∈ R}, RLP (Inc v.val) (α v) (β v)) * f β at h0
       have hc : (Fintype.card (IE → G) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
       rw [← inv_mul_cancel_left₀ hc (f α),
         show (Fintype.card (IE → G) : ℂ) * f α = ∑ _r : IE → G, f α by simp]; congr 1
@@ -481,11 +481,11 @@ theorem mem_multigraphCanonicalOpenRegionRange_iff (R : Finset V)
     obtain ⟨k, hk⟩ : IsMultigraphRegionFlat tail head R β := by
       by_contra hn; exact hzero (hflat _ hn)
     let θβ : MBnd tail head (G := G) R := fun p =>
-      (k ⟨endpointVertex tail head p.1, p.2.1⟩)⁻¹ *
-        β ⟨endpointVertex tail head p.1, p.2.1⟩ ⟨p.1, rfl⟩
+      (k ⟨endpointVertex tail head p.val, p.property.1⟩)⁻¹ *
+        β ⟨endpointVertex tail head p.val, p.property.1⟩ ⟨p.val, rfl⟩
     let ψ : (IE → G) ≃ (IE → G) := Equiv.piCongrRight fun e =>
-      Equiv.mulLeft ((k ⟨tail e.1, e.2.1⟩)⁻¹ *
-        β ⟨tail e.1, e.2.1⟩ ⟨(e.1, false), rfl⟩)
+      Equiv.mulLeft ((k ⟨tail e.val, e.property.1⟩)⁻¹ *
+        β ⟨tail e.val, e.property.1⟩ ⟨(e.val, false), rfl⟩)
     refine ⟨Pi.single θβ 1, ?_⟩; change ΓM R *ᵥ Pi.single θβ 1 = _
     rw [Matrix.mulVec_single_one]; funext α; change ΓM R α θβ = _; rw [canonMat_eq_sum_int]
     refine (Equiv.sum_comp ψ _).symm.trans (Finset.sum_congr rfl fun r _ =>
@@ -534,19 +534,19 @@ theorem place_multigraphCanonicalRegionRangeProjector (R : Finset V) :
   simp_rw [coordinateRangeProjector_mulVec_eq_self_iff,
     mem_multigraphCanonicalOpenRegionRange_iff]
   have hactL (v : {v // v ∈ R}) (g : G) (β : MReg tail head (G := G) R) (τ) :
-      e (multigraphVertexLeftHom tail head v.1 g (φ.symm (β, τ))) =
+      e (multigraphVertexLeftHom tail head v.val g (φ.symm (β, τ))) =
         (cutEquiv X R).symm ((fun w p => if w = v then g * β w p else β w p), τ) := by
     funext w ⟨p, hp⟩; subst hp; by_cases hw : endpointVertex tail head p ∈ R
-    · by_cases hvw : endpointVertex tail head p = v.1
+    · by_cases hvw : endpointVertex tail head p = v.val
       · simp [φ, e, cutEquiv, hvw]
       · simp [φ, e, cutEquiv, hw, hvw,
           show (⟨_, hw⟩ : {v // v ∈ R}) ≠ v from fun hc => hvw (congrArg Subtype.val hc)]
     · simp [φ, e, cutEquiv, hw,
-        show endpointVertex tail head p ≠ v.1 from fun hc => hw (hc ▸ v.2)]
+        show endpointVertex tail head p ≠ v.val from fun hc => hw (hc ▸ v.property)]
   have hactR (f : E) (ht : tail f ∈ R) (hh : head f ∈ R) (g : G)
       (β : MReg tail head (G := G) R) (τ) :
       e (multigraphEdgeRightHom (E := E) (G := G) f g (φ.symm (β, τ))) =
-        (cutEquiv X R).symm ((fun w p => if p.1.1 = f then β w p * g⁻¹ else β w p), τ) := by
+        (cutEquiv X R).symm ((fun w p => if p.val.1 = f then β w p * g⁻¹ else β w p), τ) := by
     funext w ⟨p, hp⟩; subst hp; by_cases hw : endpointVertex tail head p ∈ R
     · by_cases hpf : p.1 = f <;> simp [φ, e, cutEquiv, hw, hpf]
     · simp [φ, e, cutEquiv, hw, show p.1 ≠ f from by
@@ -564,7 +564,7 @@ theorem place_multigraphCanonicalRegionRangeProjector (R : Finset V) :
     simpa [placeSlice, hactR f ht hh, heq] using (h τ).2.1 f ht hh g β
   · obtain ⟨⟨β, τ⟩, rfl⟩ := φ.symm.surjective α
     simpa [placeSlice, heq] using (h τ).2.2 β (mt (hflat β τ).mpr hα)
-  · simpa [placeSlice, hactL v, heq] using h1 v.1 v.2 g (φ.symm (β, τ))
+  · simpa [placeSlice, hactL v, heq] using h1 v.val v.property g (φ.symm (β, τ))
   · simpa [placeSlice, hactR f ht hh, heq] using h2 f ht hh g (φ.symm (β, τ))
   · simpa [placeSlice, heq] using h3 (φ.symm (β, τ)) (mt (hflat β τ).mp hβ)
 
@@ -638,8 +638,8 @@ theorem multigraphRegularIsometric_regionRangeProjector_lifts_commute
         (In := fun v => Inc v → G) (Mid := Phys) (Out := Phys)]; simp_rw [hJA]; rfl
   have hintertwine (T : Finset V) : CRP (MGS a T) * RPP T A = RPP T A * QRP T := by
     let AT := RPP T A; let ET := RPP T (fun v => RLP (Inc v)); let QT := QRP T
-    let cT : ℝ := ∏ v : {v // v ∈ T}, c v.1
-    have hcT : 0 < cT := Finset.prod_pos fun v _ => hc v.1
+    let cT : ℝ := ∏ v : {v // v ∈ T}, c v.val
+    have hcT : 0 < cT := Finset.prod_pos fun v _ => hc v.val
     have hGram : ATᴴ * AT = (cT : ℂ) • ET := by
       rw [regionPhysicalProductMatrix_conjTranspose, regionPhysicalProductMatrix_mul]
       simp_rw [hlocal]; ext α β
@@ -732,7 +732,7 @@ theorem isGIsometric_torusMultigraphSiteTensor
   obtain ⟨c, hc, hinner⟩ := (ha v).exists_inner_eq; refine ⟨c, hc, fun x hx y hy => ?_⟩
   have hE_in : star (E x) ⬝ᵥ E y = star x ⬝ᵥ y :=
     Equiv.sum_comp e.symm fun η => star (x η) * y η
-  simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, hE_in] using
+  simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hE_in] using
     hinner (E x) (fun g => by rw [← hE_rep, hx g]) (E y) (fun g => by rw [← hE_rep, hy g])
 
 /-- Source: SCP10, Theorem 6.12 on all positive-period square tori (`w, h ≥ 1`). -/
@@ -773,7 +773,7 @@ def cycleLocalPairEquiv {N : ℕ} [NeZero N] (v : Fin N) :
     LocalConfig (cycleBondTail (N := N)) cycleBondHead (fun _ => G) v ≃ G × G where
   toFun η :=
     (η ⟨(v - 1, true), by simp [endpointVertex, cycleBondHead]⟩, η ⟨(v, false), rfl⟩)
-  invFun c p := if p.1.2 then c.1 else c.2
+  invFun c p := if p.val.2 then c.1 else c.2
   left_inv η := funext fun ⟨⟨e, b⟩, hp⟩ => by
     cases b
     · obtain rfl : e = v := hp; rfl
@@ -834,7 +834,8 @@ theorem isGIsometric_cycleMPSSiteTensor {N d : ℕ} [NeZero N] {A : Fin d → En
       rw [show star (trG (A s * Φ x)) = trG (rAdj (Φ x) * rAdj (A s)) from by
         rw [gM_tr, gM_tr, map_mul, map_mul, gM_adj, gM_adj, ← Matrix.conjTranspose_mul,
           Matrix.trace_conjTranspose], mul_comm]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, htr, mul_smul_comm, map_smul, smul_eq_mul]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, htr, mul_smul_comm, map_smul,
+    smul_eq_mul]
   congr 1; rw [gM_tr, map_mul, gM_adj, Matrix.trace]
   simp only [Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, hΦ_mat, dotProduct,
     Pi.star_apply]
@@ -904,7 +905,8 @@ theorem IsGIsometricMPS.isNNCPH_regularMPSTensor_two {d : ℕ} {A : Fin d → En
     LinearMap.funLeft ℂ ℂ sw
   have hterm0 : Matrix.toLin' (P2.term 0) = MPSTensor.parentInteraction B 2 :=
     LinearMap.ext fun _ => funext fun σ => by
-      rw [Matrix.toLin'_apply, MPSTensor.parentRingInteraction_term_mulVec_apply_of_le B 2 2 le_rfl]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+        MPSTensor.parentRingInteraction_term_mulVec_apply_of_le B 2 2 le_rfl]
       simp [show ∀ τ, MPSTensor.replaceWindow 2 le_rfl (0 : Fin 2) σ τ = τ from fun _ =>
           funext fun k => by fin_cases k <;> rfl,
         show MPSTensor.extractWindow 2 (0 : Fin 2) σ = σ from
@@ -912,7 +914,8 @@ theorem IsGIsometricMPS.isNNCPH_regularMPSTensor_two {d : ℕ} {A : Fin d → En
   have hterm1 :
       Matrix.toLin' (P2.term 1) = swLin ∘ₗ MPSTensor.parentInteraction B 2 ∘ₗ swLin :=
     LinearMap.ext fun _ => funext fun σ => by
-      rw [Matrix.toLin'_apply, MPSTensor.parentRingInteraction_term_mulVec_apply_of_le B 2 2 le_rfl]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+        MPSTensor.parentRingInteraction_term_mulVec_apply_of_le B 2 2 le_rfl]
       simp only [show ∀ τ, MPSTensor.replaceWindow 2 le_rfl (1 : Fin 2) σ τ = sw τ from
           fun _ => funext fun k => by fin_cases k <;> rfl,
         show MPSTensor.extractWindow 2 (1 : Fin 2) σ = sw σ from
@@ -955,7 +958,7 @@ theorem IsGIsometricMPS.isNNCPH_regularMPSTensor_two {d : ℕ} {A : Fin d → En
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     rw [hdouble (σ 0) (σ 1) (τ 0) (τ 1)]; conv_rhs => rw [Finset.sum_comm]
     rw [hdouble (σ 1) (σ 0) (τ 1) (τ 0)]
-    congr 1; refine Finset.sum_congr rfl fun g _ => congrArg₂ (· * ·) ?_ ?_
+    refine congrArg (_ * ·) (Finset.sum_congr rfl fun g _ => congrArg₂ (· * ·) ?_ ?_)
     · rw [mul_assoc (A (σ 0)), LinearMap.trace_mul_comm (f := A (σ 0)), mul_assoc (A (σ 1)),
         (hcommA (σ 0) g⁻¹).eq, ← mul_assoc]
     · rw [mul_assoc (rAdj (A (τ 0))), LinearMap.trace_mul_comm (f := rAdj (A (τ 0))),

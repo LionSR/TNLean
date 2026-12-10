@@ -68,7 +68,7 @@ theorem aklt_transferMap_sigmaZ :
   fin_cases i <;> fin_cases j <;>
     simp only [akltTensor, one_div, Complex.ofReal_inv, smul_of, smul_cons,
       smul_eq_mul, mul_one, mul_zero, Matrix.smul_empty, mul_neg,
-      Fin.zero_eta, Fin.isValue, Fin.mk_one, mul_apply, of_apply, cons_val',
+      Fin.zero_eta, Fin.isValue, Fin.mk_one, Matrix.mul_apply, of_apply, cons_val',
       cons_val_fin_one, cons_val_zero, cons_val_one, Fin.sum_univ_two,
       zero_mul, add_zero, zero_add, Complex.ofReal_div, neg_smul, neg_of,
       neg_cons, neg_zero, Matrix.neg_empty, neg_mul, neg_neg] <;>
@@ -87,7 +87,7 @@ theorem aklt_transferMap_sigmaX :
   fin_cases i <;> fin_cases j <;>
     simp only [akltTensor, one_div, Complex.ofReal_inv, smul_of, smul_cons,
       smul_eq_mul, mul_one, mul_zero, Matrix.smul_empty, mul_neg,
-      Fin.zero_eta, Fin.isValue, Fin.mk_one, mul_apply, of_apply, cons_val',
+      Fin.zero_eta, Fin.isValue, Fin.mk_one, Matrix.mul_apply, of_apply, cons_val',
       cons_val_fin_one, cons_val_zero, cons_val_one, Fin.sum_univ_two,
       zero_mul, add_zero, zero_add, Complex.ofReal_div, neg_smul, neg_of,
       neg_cons, neg_zero, Matrix.neg_empty, neg_mul] <;>
@@ -107,7 +107,7 @@ theorem aklt_transferMap_sigmaY :
   fin_cases i <;> fin_cases j <;>
     simp only [akltTensor, one_div, Complex.ofReal_inv, smul_of, smul_cons,
       smul_eq_mul, mul_one, mul_zero, Matrix.smul_empty, mul_neg,
-      Fin.zero_eta, Fin.isValue, Fin.mk_one, mul_apply, of_apply, cons_val',
+      Fin.zero_eta, Fin.isValue, Fin.mk_one, Matrix.mul_apply, of_apply, cons_val',
       cons_val_fin_one, cons_val_zero, cons_val_one, Fin.sum_univ_two,
       zero_mul, add_zero, zero_add, Complex.ofReal_div, neg_smul, neg_of,
       neg_cons, neg_zero, Matrix.neg_empty, neg_mul, neg_neg] <;>

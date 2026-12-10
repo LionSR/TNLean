@@ -113,7 +113,7 @@ theorem conjTranspose_physicalMatrix_block_diagonal_mul (a : Fin d → Fin D →
       diagPairEmbedding (Fin D) * diagGram a q * (diagPairEmbedding (Fin D))ᴴ := by
   have hC : (of (blockDiagEntry a q))ᴴ * of (blockDiagEntry a q) = diagGram a q := by
     ext e e'
-    rw [mul_apply, diagGram, of_apply, ← sum_star_blockDiagEntry_mul]
+    rw [Matrix.mul_apply, diagGram, of_apply, ← sum_star_blockDiagEntry_mul]
     rfl
   rw [physicalMatrix_block_diagonal, conjTranspose_mul, conjTranspose_conjTranspose,
     Matrix.mul_assoc, ← Matrix.mul_assoc (of (blockDiagEntry a q))ᴴ, hC, Matrix.mul_assoc]
@@ -327,7 +327,7 @@ theorem sum_star_nonNormalApproxVector_basisPair (A : MPSTensor d D) (q M : ℕ)
     (fun j (τ : Fin M → (Fin q → Fin d)) => α j * ∏ k, V (τ k) (c j, c j))]
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun j' _ => ?_
   rw [sum_star_mul_mul_mul, sum_star_prod_mul_prod (fun w => V w (c j, c j))
-    (fun w => V w (c j', c j')), ← conjTranspose_polarIso_mul_polarIso, mul_apply]
+    (fun w => V w (c j', c j')), ← conjTranspose_polarIso_mul_polarIso, Matrix.mul_apply]
   rfl
 
 /-- The unnormalized overlap of the approximating state for basis pairs with the target of a
@@ -350,7 +350,7 @@ theorem sum_star_nonNormalApproxVector_basisPair_mul_mpv (a : Fin d → Fin D �
     (fun (e : Fin D) (τ : Fin M → (Fin q → Fin d)) => ∏ k, B (τ k) (e, e))]
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun e _ => ?_
   rw [sum_star_mul_mul, sum_star_prod_mul_prod (fun w => V w (c j, c j))
-    (fun w => B w (e, e)), ← conjTranspose_polarIso_mul_self, mul_apply]
+    (fun w => B w (e, e)), ← conjTranspose_polarIso_mul_self, Matrix.mul_apply]
   rfl
 
 /-- **The overlap for a diagonal tensor and basis pairs.** For `Aⁱ = diag(aⁱ)` and the pairs

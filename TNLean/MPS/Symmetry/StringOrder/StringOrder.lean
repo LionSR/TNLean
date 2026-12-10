@@ -140,16 +140,17 @@ theorem gaugePhaseEquiv_twisted_of_hasStringOrder
   have hF'_nonempty : (spectrum ℂ F').Nonempty :=
     spectrum.nonempty_of_isAlgClosed_of_finiteDimensional ℂ F'
   have hcompact : IsCompact (spectrum ℂ F') := by
-    let hComplete : CompleteSpace (V →L[ℂ] V) := FiniteDimensional.complete ℂ (V →L[ℂ] V)
-    exact @spectrum.isCompact ℂ (V →L[ℂ] V)
-      inferInstance inferInstance inferInstance hComplete inferInstance F'
+    have : CompleteSpace (V →L[ℂ] V) := FiniteDimensional.completeSpace ℂ (V →L[ℂ] V)
+    exact spectrum.isCompact ℂ F'
   obtain ⟨μ, hμ_spec, hμ_max⟩ :=
-    hcompact.exists_isMaxOn hF'_nonempty continuous_nnnorm.continuousOn
+    hcompact.exists_isMaxOn hF'_nonempty continuous_nnNorm.continuousOn
   have hμ_rad : (‖μ‖₊ : ENNReal) = spectralRadius ℂ F' := by
-    rw [spectralRadius_eq_of_unital]
+    rw [spectralRadius_eq_of_unital, ← eNorm_eq_nnNorm]
     exact le_antisymm
-      (le_iSup₂ (f := fun k (_ : k ∈ spectrum ℂ F') ↦ (‖k‖₊ : ENNReal)) μ hμ_spec)
-      (iSup₂_le <| mod_cast hμ_max)
+      (le_iSup₂ (f := fun k (_ : k ∈ spectrum ℂ F') ↦ ‖k‖ₑ) μ hμ_spec)
+      (iSup₂_le fun k hk ↦ by
+        rw [eNorm_eq_nnNorm, eNorm_eq_nnNorm]
+        exact_mod_cast hμ_max hk)
   have hμ_spec_Φ : μ ∈ spectrum ℂ (Φ (twistedTransferMap A u)) := by
     change μ ∈ spectrum ℂ F'
     exact hμ_spec
@@ -191,7 +192,7 @@ lemma hasStringOrder_of_localSymmetry
     induction L with
     | zero => simp
     | succ n ih =>
-        rw [pow_succ', Module.End.mul_apply, ih, map_smul, hEig, smul_smul, ← pow_succ]
+        rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hEig, smul_smul, ← pow_succ]
   refine ⟨Vᴴ, V, (1 / 2 : ℝ), by norm_num, ?_⟩
   intro L
   have hparam :

@@ -29,12 +29,12 @@ namespace MPOTensor
 
 local instance instMatrixNormedAddCommGroup :
     NormedAddCommGroup (Matrix (Fin 2) (Fin 2) ℂ) :=
-  Matrix.toMatrixNormedAddCommGroup (n := Fin 2) (𝕜 := ℂ) 1
+  Matrix.toMatrixNormedAddCommGroup (Fin 2) (n := Fin 2) (𝕜 := ℂ) 1
     (Matrix.PosDef.one (n := Fin 2) (R := ℂ))
 
 local instance instMatrixInnerProductSpace :
     InnerProductSpace ℂ (Matrix (Fin 2) (Fin 2) ℂ) :=
-  Matrix.toMatrixInnerProductSpace (n := Fin 2) (𝕜 := ℂ) 1
+  Matrix.toMatrixInnerProductSpace (Fin 2) (n := Fin 2) (𝕜 := ℂ) 1
     (Matrix.PosDef.one (n := Fin 2) (R := ℂ)).posSemidef
 
 private def phaseFlipTensor : MPSTensor 2 2 := fun i =>
@@ -114,7 +114,7 @@ private theorem phaseFlipTensor_transferMap_pow_fixed
     {X : Matrix (Fin 2) (Fin 2) ℂ}
     (hX : Kraus.transferMap phaseFlipTensor X = X) (n : ℕ) :
     (Kraus.transferMap phaseFlipTensor ^ n) X = X := by
-  rw [Module.End.pow_apply]
+  rw [pow_apply_eq_iterate]
   exact Function.IsFixedPt.iterate hX n
 
 private theorem phaseFlipTensor_transferMap_pow_fixed_iff
@@ -191,7 +191,7 @@ private theorem phaseFlipMPO_not_isTransferIdempotent :
     ← MPOTensor.transferMap_eq_kraus_transferMap] at hIdem
   let X : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 0, 0]
   have hEntry := congrArg (fun E => E X 0 1) hIdem
-  simp only [Module.End.mul_apply, MPSTensor.toMPOTensor_transferMap] at hEntry
+  simp only [mul_apply_eq_comp, MPSTensor.toMPOTensor_transferMap] at hEntry
   rw [phaseFlipTensor_transferMap_apply,
     phaseFlipTensor_transferMap_apply] at hEntry
   norm_num [X] at hEntry

@@ -183,18 +183,19 @@ theorem linkContraction_comp_tprod {σA : Representation ℂ G WA} {σB : Repres
       (TA ∘ₗ TensorProduct.mk ℂ WA (Module.Dual ℂ E) x) ∘ₗ τ.dual g⁻¹ := by
     refine LinearMap.ext fun f => ?_
     have := LinearMap.congr_fun (hA g) (x ⊗ₜ τ.dual g⁻¹ f)
-    simp only [LinearMap.comp_apply, tprod_apply, map_tmul, ← Module.End.mul_apply, ← map_mul,
-      mul_inv_cancel, map_one, Module.End.one_apply] at this
+    simp only [LinearMap.comp_apply, Representation.tprod_apply, map_tmul, ← mul_apply_eq_comp,
+      ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at this
     simpa using this
   have hB' : TB ∘ₗ (TensorProduct.mk ℂ E WB).flip (σB g y) =
       (TB ∘ₗ (TensorProduct.mk ℂ E WB).flip y) ∘ₗ τ g⁻¹ := by
     refine LinearMap.ext fun e => ?_
     have := LinearMap.congr_fun (hB g) (τ g⁻¹ e ⊗ₜ y)
-    simp only [LinearMap.comp_apply, tprod_apply, map_tmul, ← Module.End.mul_apply, ← map_mul,
-      mul_inv_cancel, map_one, Module.End.one_apply] at this
+    simp only [LinearMap.comp_apply, Representation.tprod_apply, map_tmul, ← mul_apply_eq_comp,
+      ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at this
     simpa using this
-  rw [LinearMap.comp_apply, tprod_apply, map_tmul, linkContraction_tmul, linkContraction_tmul,
-    hA', hB', TensorProduct.map_comp, LinearMap.comp_apply, map_dual_linkVector]
+  rw [LinearMap.comp_apply, Representation.tprod_apply, map_tmul, linkContraction_tmul,
+    linkContraction_tmul, hA', hB', TensorProduct.map_comp, LinearMap.comp_apply,
+    map_dual_linkVector]
 
 /-- The contraction of the two inner legs of `(W_A ⊗ E^*) ⊗ (E ⊗ W_B)` through an operator `M`:
 `(x ⊗ f) ⊗ (e ⊗ y) ↦ f(M e) (x ⊗ y)`. -/
@@ -255,12 +256,12 @@ theorem linkContractionLeftInverse_comp {σA : Representation ℂ G WA}
         ∑ g, TensorProduct.mk ℂ WA (Module.Dual ℂ E) (σA g x) ∘ₗ τ.dual g := by
     refine LinearMap.ext fun f => ?_
     rw [← LinearMap.comp_assoc, hA, LinearMap.comp_apply, averageMap_apply_eq_sum]
-    simp [tprod_apply]
+    simp [Representation.tprod_apply]
   have hB' : LB ∘ₗ TB ∘ₗ (TensorProduct.mk ℂ E WB).flip y =
       ⅟(Fintype.card G : ℂ) • ∑ h, (TensorProduct.mk ℂ E WB).flip (σB h y) ∘ₗ τ h := by
     refine LinearMap.ext fun e => ?_
     rw [← LinearMap.comp_assoc, hB, LinearMap.comp_apply, averageMap_apply_eq_sum]
-    simp [tprod_apply]
+    simp [Representation.tprod_apply]
   have hG : (Fintype.card G : ℂ) * ⅟(Fintype.card G : ℂ) = 1 := mul_invOf_self _
   rw [LinearMap.comp_apply, linkContraction_tmul, linkContractionLeftInverse, LinearMap.smul_apply,
     LinearMap.comp_apply, ← LinearMap.comp_apply (TensorProduct.map LA LB),
@@ -268,7 +269,7 @@ theorem linkContractionLeftInverse_comp {σA : Representation ℂ G WA}
   simp only [map_smul, map_sum, LinearMap.smul_apply, LinearMap.sum_apply,
     TensorProduct.mapBilinear_apply, innerContraction_map, linkPairing_deltaOperator_map hτ,
     ite_smul, one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ,
-    ite_true, averageMap_apply_eq_sum, tprod_apply, map_tmul, smul_smul]
+    ite_true, averageMap_apply_eq_sum, Representation.tprod_apply, map_tmul, smul_smul]
   simp only [hG, one_smul, ← Finset.smul_sum]
 
 omit [Fintype G] in
@@ -320,7 +321,8 @@ theorem legContraction_comp {σ : Representation ℂ G W} {τ : Representation �
     legContraction T ∘ₗ σ g = legContraction T := by
   refine LinearMap.ext fun x => ?_
   have := LinearMap.congr_fun (hT g) (x ⊗ₜ linkVector)
-  simp only [LinearMap.comp_apply, tprod_apply, map_tmul, map_dual_linkVector] at this
+  simp only [LinearMap.comp_apply, Representation.tprod_apply, map_tmul,
+    map_dual_linkVector] at this
   simpa [legContraction] using this
 
 /-- Source: arXiv:1001.3807, Observation 5.3, `Papers/1001.3807/paper_v3.tex` lines 1350–1356.
@@ -338,9 +340,9 @@ theorem legContractionLeftInverse_comp [Fintype G] [Invertible (Fintype.card G :
   simp only [LinearMap.comp_apply] at h
   simp only [legContractionLeftInverse, legContraction, LinearMap.smul_apply,
     LinearMap.comp_apply, LinearMap.flip_apply, TensorProduct.mk_apply, h,
-    averageMap_apply_eq_sum, tprod_apply, map_tmul, map_dual_linkVector, map_smul, map_sum,
-    LinearMap.id_apply, linkPairing_linkVector, LinearEquiv.coe_coe, TensorProduct.rid_tmul,
-    smul_smul]
+    averageMap_apply_eq_sum, Representation.tprod_apply, map_tmul, map_dual_linkVector,
+    map_smul, map_sum, LinearMap.id_apply, linkPairing_linkVector, LinearEquiv.coe_toLinearMap,
+    TensorProduct.rid_tmul, smul_smul]
   rw [← Finset.smul_sum, smul_smul, mul_right_comm, inv_mul_cancel₀ hM, one_mul]
 
 attribute [local instance] Representation.invertibleFintypeCardComplex in

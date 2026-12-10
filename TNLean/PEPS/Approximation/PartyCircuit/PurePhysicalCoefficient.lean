@@ -53,7 +53,7 @@ theorem preparedDensityCoefficient_pure_partialTrace_apply {n Phys Env : Type} [
   rw [hE, preparedDensityCoefficient_pure_eq_vecMulVec, mul_vecMulVec, vecMulVec_mul,
     partialTraceRight_apply]
   refine Finset.sum_congr rfl fun g _ ↦ ?_
-  simp only [vecMulVec_apply, mulVec, vecMul, dotProduct, mul_apply, conjTranspose_apply,
+  simp only [vecMulVec_apply, mulVec, vecMul, dotProduct, Matrix.mul_apply, conjTranspose_apply,
     map_sum, map_mul, RCLike.star_def, mul_comm]
 
 end QuantumCircuit.Party.Word

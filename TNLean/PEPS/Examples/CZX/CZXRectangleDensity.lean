@@ -37,17 +37,17 @@ theorem openRegionWeight_czxPlaquetteComplement
     (μ : RegionBoundaryConfig (czxPEPS width height) R) :
     openRegionWeight (czxPEPS width height) (Finset.univ \ R)
       (regionComplementBoundaryConfig (czxPEPS width height) R μ)
-      (fun v => czxPlaquettePhysical q v.1) =
-      if μ = (fun e => czxPlaquetteBondConfig q e.1) then 1 else 0 := by
+      (fun v => czxPlaquettePhysical q v.val) =
+      if μ = (fun e => czxPlaquetteBondConfig q e.val) then 1 else 0 := by
   classical
   let ν : RegionBoundaryConfig (czxPEPS width height) R :=
-    fun e => czxPlaquetteBondConfig q e.1
+    fun e => czxPlaquetteBondConfig q e.val
   have hself := openRegionWeight_czxPlaquettePhysical (Finset.univ \ R) q
   have hν : regionComplementBoundaryConfig (czxPEPS width height) R ν =
-      (fun e => czxPlaquetteBondConfig q e.1) := rfl
+      (fun e => czxPlaquetteBondConfig q e.val) := rfl
   rw [← hν] at hself
   by_cases he : μ = ν
-  · simpa only [show (fun e => czxPlaquetteBondConfig q e.1) = ν from rfl,
+  · simpa only [show (fun e => czxPlaquetteBondConfig q e.val) = ν from rfl,
       he, ite_true] using hself
   · have hne : regionComplementBoundaryConfig (czxPEPS width height) R ν ≠
         regionComplementBoundaryConfig (czxPEPS width height) R μ := by
@@ -58,9 +58,9 @@ theorem openRegionWeight_czxPlaquetteComplement
       change μ e = ν e
       exact heq.symm
     have hz := openRegionWeight_czxPEPS_disjoint (Finset.univ \ R) _ _ hne
-      (fun v => czxPlaquettePhysical q v.1)
+      (fun v => czxPlaquettePhysical q v.val)
     rw [hself, star_one, one_mul] at hz
-    simpa only [show (fun e => czxPlaquetteBondConfig q e.1) = ν from rfl,
+    simpa only [show (fun e => czxPlaquetteBondConfig q e.val) = ν from rfl,
       he, ite_false] using hz
 
 /-- A fixed complement plaquette configuration turns the actual closed-state
@@ -69,20 +69,20 @@ theorem stateCoeff_czxPlaquetteComplement
     (R : Finset (TorusVertex width height)) (q : TorusVertex width height → Fin 2)
     (σ : RegionPhysicalConfig (d := 16) R) :
     stateCoeff (czxPEPS width height)
-      (assembleRegionσ R σ (fun v => czxPlaquettePhysical q v.1)) =
+      (assembleRegionσ R σ (fun v => czxPlaquettePhysical q v.val)) =
       openRegionWeight (czxPEPS width height) R
-        (fun e => czxPlaquetteBondConfig q e.1) σ := by
+        (fun e => czxPlaquetteBondConfig q e.val) σ := by
   classical
   let ν : RegionBoundaryConfig (czxPEPS width height) R :=
-    fun e => czxPlaquetteBondConfig q e.1
+    fun e => czxPlaquetteBondConfig q e.val
   rw [stateCoeff_eq_openRegionComplement_unconditional, Finset.sum_eq_single ν]
   · have h := openRegionWeight_czxPlaquetteComplement R q ν
-    have he : ν = (fun e => czxPlaquetteBondConfig q e.1) := rfl
+    have he : ν = (fun e => czxPlaquetteBondConfig q e.val) := rfl
     rw [ite_eq_left he] at h
     rw [h, mul_one]
   · intro μ _ hμ
     have h := openRegionWeight_czxPlaquetteComplement R q μ
-    have he : μ ≠ (fun e => czxPlaquetteBondConfig q e.1) := hμ
+    have he : μ ≠ (fun e => czxPlaquetteBondConfig q e.val) := hμ
     rw [ite_eq_right he] at h
     rw [h, mul_zero]
   · simp
@@ -108,7 +108,7 @@ theorem range_regionReducedDensity_czxRectangle :
     obtain ⟨q, hq⟩ := exists_czxRectanglePlaquetteBoundary
       xStart yStart w h hw hh hx hy hwp hhp c
     rw [range_regionReducedDensity_eq_cutRange]
-    refine ⟨Pi.single (fun v => czxPlaquettePhysical q v.1) 1, ?_⟩
+    refine ⟨Pi.single (fun v => czxPlaquettePhysical q v.val) 1, ?_⟩
     let M : Matrix
         (RegionPhysicalConfig (d := 16) (torusContiguousRectangle xStart yStart w h))
         (RegionPhysicalConfig (d := 16)
@@ -116,12 +116,12 @@ theorem range_regionReducedDensity_czxRectangle :
       fun σ τ => stateCoeff (czxPEPS width height)
         (assembleRegionσ (torusContiguousRectangle xStart yStart w h) σ τ)
     calc
-      _ = M.col (fun v => czxPlaquettePhysical q v.1) := Matrix.mulVec_single_one M _
+      _ = M.col (fun v => czxPlaquettePhysical q v.val) := Matrix.mulVec_single_one M _
       _ = _ := by
         funext σ
         change stateCoeff (czxPEPS width height)
           (assembleRegionσ (torusContiguousRectangle xStart yStart w h) σ
-            (fun v => czxPlaquettePhysical q v.1)) = _
+            (fun v => czxPlaquettePhysical q v.val)) = _
         rw [stateCoeff_czxPlaquetteComplement]
         exact congrArg (fun μ => openRegionWeight (czxPEPS width height)
           (torusContiguousRectangle xStart yStart w h) μ σ) hq
@@ -132,7 +132,7 @@ This statement does not require or assert a flat nonzero spectrum. -/
 theorem rank_regionReducedDensity_czxRectangle :
     (regionReducedDensity (czxPEPS width height)
       (torusContiguousRectangle xStart yStart w h)).rank = 2 ^ (2 * w + 2 * h) := by
-  change Module.finrank ℂ (Matrix.mulVecLin _).range = _
+  rw [← Matrix.finrank_range_mulVecLin]
   rw [range_regionReducedDensity_czxRectangle xStart yStart w h hw hh hx hy hwp hhp]
   exact finrank_range_openRegionMap_czxRectangle xStart yStart w h hw hh hx hy hwp hhp
 
@@ -177,7 +177,8 @@ theorem rank_normalizedRegionReducedDensity_czxRectangle :
     let ρ := regionReducedDensity (czxPEPS width height)
       (torusContiguousRectangle xStart yStart w h)
     (ρ.trace⁻¹ • ρ).rank = 2 ^ (2 * w + 2 * h) := by
-  change Module.finrank ℂ (Matrix.mulVecLin _).range = _
+  dsimp only
+  rw [← Matrix.finrank_range_mulVecLin]
   rw [range_normalizedRegionReducedDensity_czxRectangle
     xStart yStart w h hw hh hx hy hwp hhp]
   exact finrank_range_openRegionMap_czxRectangle xStart yStart w h hw hh hx hy hwp hhp

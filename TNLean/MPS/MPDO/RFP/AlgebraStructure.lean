@@ -119,12 +119,12 @@ noncomputable section
 
 local instance instMatrixNormedAddCommGroup (D : ℕ) :
     NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-  Matrix.toMatrixNormedAddCommGroup (n := Fin D) (𝕜 := ℂ) 1
+  Matrix.toMatrixNormedAddCommGroup (n := Fin D) (𝕜 := ℂ) (Fin D) 1
     (Matrix.PosDef.one (n := Fin D) (R := ℂ))
 
 local instance instMatrixInnerProductSpace (D : ℕ) :
     InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-  Matrix.toMatrixInnerProductSpace (n := Fin D) (𝕜 := ℂ) 1
+  Matrix.toMatrixInnerProductSpace (n := Fin D) (𝕜 := ℂ) (Fin D) 1
     (Matrix.PosDef.one (n := Fin D) (R := ℂ)).posSemidef
 
 namespace MPOTensor

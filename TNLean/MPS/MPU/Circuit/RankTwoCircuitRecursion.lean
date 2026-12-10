@@ -39,7 +39,7 @@ variable {S : Type} [Fintype S] [DecidableEq S]
 
 private def splitQubitEquiv (z : S) :
     Config (Qudits S 2) ≃ ({s : S // s ≠ z} → Fin 2) ⊕ ({s : S // s ≠ z} → Fin 2) where
-  toFun σ := if σ z = 0 then Sum.inl (fun v ↦ σ v.1) else Sum.inr (fun v ↦ σ v.1)
+  toFun σ := if σ z = 0 then Sum.inl (fun v ↦ σ v.val) else Sum.inr (fun v ↦ σ v.val)
   invFun
     | Sum.inl τ => fun s ↦ if h : s = z then 0 else τ ⟨s, h⟩
     | Sum.inr τ => fun s ↦ if h : s = z then 1 else τ ⟨s, h⟩
@@ -53,9 +53,9 @@ private def splitQubitEquiv (z : S) :
     · simp [hσ, hs]
   right_inv x := by
     rcases x with τ | τ
-    · simp only [↓reduceDIte, ↓reduceIte, Sum.inl.injEq]; funext v; simp [v.2]
+    · simp only [↓reduceDIte, ↓reduceIte, Sum.inl.injEq]; funext v; simp [v.property]
     · simp only [↓reduceDIte, show (1 : Fin 2) ≠ 0 by decide, ↓reduceIte, Sum.inr.injEq]
-      funext v; simp [v.2]
+      funext v; simp [v.property]
 
 private theorem reindex_add_eq {α β : Type*} (e : α ≃ β) (A B : Matrix α α ℂ) :
     (A + B).reindex e e = A.reindex e e + B.reindex e e := by
@@ -72,7 +72,9 @@ private theorem reindex_placeAt_hadamard (z : S) :
       Matrix.neg_apply, ↓reduceDIte] <;>
     (by_cases h : τ₁ = τ₂
      · rw [ite_eq_left (fun u hu ↦ by simp [hu, h])]; simp [h]
-     · rw [ite_eq_right (fun hc ↦ h (funext fun v ↦ by simpa [v.2] using hc v.1 v.2))]; simp [h])
+     · rw [ite_eq_right
+         (fun hc ↦ h (funext fun v ↦ by simpa [v.property] using hc v.val v.property))]
+       simp [h])
 
 private theorem reindex_siteProj_zero (z : S) :
     (siteProj z 0).reindex (splitQubitEquiv z) (splitQubitEquiv z) =
@@ -87,7 +89,7 @@ private theorem reindex_siteProj_zero (z : S) :
       fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.one_apply, Matrix.zero_apply]
   · have hiff : (fun s ↦ if h : s = z then (0 : Fin 2) else τ₁ ⟨s, h⟩) =
         (fun s ↦ if h : s = z then 0 else τ₂ ⟨s, h⟩) ↔ τ₁ = τ₂ :=
-      ⟨fun h ↦ funext fun v ↦ by simpa [v.2] using congrFun h v.1, fun h ↦ by rw [h]⟩
+      ⟨fun h ↦ funext fun v ↦ by simpa [v.property] using congrFun h v.val, fun h ↦ by rw [h]⟩
     simp [hiff]
   · exact ite_eq_right (hne 0 1 τ₁ τ₂ (by decide))
   · exact ite_eq_right (hne 1 0 τ₁ τ₂ (by decide))
@@ -117,7 +119,7 @@ private theorem reindex_of_notMem_support {z : S} {D : Finset S} (hz : z ∉ D)
       Matrix.zero_apply, restrictOff]
   · exact (mem_supportedOperators_iff.mp hM).1 _ _ ⟨z, hz, by simp⟩
   · exact (mem_supportedOperators_iff.mp hM).1 _ _ ⟨z, hz, by simp⟩
-  · by_cases hout : ∀ v : {s : S // s ≠ z}, v.1 ∉ D → τ₁ v = τ₂ v
+  · by_cases hout : ∀ v : {s : S // s ≠ z}, v.val ∉ D → τ₁ v = τ₂ v
     · exact (mem_supportedOperators_iff.mp hM).2 _ _ _ _
         (fun v hv ↦ by have hvz : v ≠ z := fun h ↦ hz (h ▸ hv); simp [hvz])
         (fun v hv ↦ by have hvz : v ≠ z := fun h ↦ hz (h ▸ hv); simp [hvz])
@@ -130,8 +132,8 @@ private theorem reindex_of_notMem_support {z : S} {D : Finset S} (hz : z ∉ D)
           · simp [hvz]
           · simp only [hvz, ↓reduceDIte]; exact hout ⟨v, hvz⟩ hv)
     · push Not at hout; obtain ⟨v, hvD, hvne⟩ := hout
-      rw [(mem_supportedOperators_iff.mp hM).1 _ _ ⟨v.1, hvD, by simp [v.2, hvne]⟩,
-        (mem_supportedOperators_iff.mp hM).1 _ _ ⟨v.1, hvD, by simp [v.2, hvne]⟩]
+      rw [(mem_supportedOperators_iff.mp hM).1 _ _ ⟨v.val, hvD, by simp [v.property, hvne]⟩,
+        (mem_supportedOperators_iff.mp hM).1 _ _ ⟨v.val, hvD, by simp [v.property, hvne]⟩]
 
 private theorem reindex_ctrlElem_siteProj_one {c z : S} (hcz : c ≠ z) {D : Finset S} (hz : z ∉ D)
     {M : QubitOp S} (hM : M ∈ supportedOperators (Qudits S 2) D) :
@@ -190,8 +192,8 @@ private theorem restrictOff_mul {z : S} {D₁ D₂ : Finset S} (hz₁ : z ∉ D�
     (congrFun (congrFun h (Sum.inl τ₁)) (Sum.inl τ₂)).symm
 
 private theorem restrictOff_one (z : S) : restrictOff z (1 : QubitOp S) = 1 := by
-  ext τ₁ τ₂; simp only [restrictOff, one_apply]
-  refine if_congr ⟨fun h ↦ funext fun v ↦ by simpa [v.2] using congrFun h v.1,
+  ext τ₁ τ₂; simp only [restrictOff, Matrix.one_apply]
+  refine if_congr ⟨fun h ↦ funext fun v ↦ by simpa [v.property] using congrFun h v.val,
     fun h ↦ by rw [h]⟩ rfl rfl
 
 private theorem restrictOff_mem_unitaryGroup {z : S} {D : Finset S} (hz : z ∉ D)
@@ -321,7 +323,7 @@ private theorem rankTwo_sixCall_ideal_identity
       ← restrictOff_mul hzcA hzcB hA₀_cs hsum_s, ← restrictOff_mul hzcA hzcB hA₁_cs hsub_s]
     change restrictOff z (ctrlOn c A₀ * ((1 / 2 : ℂ) • (ctrlOn c Bp + ctrlOn c Bm)) +
       ctrlOn c A₁ * ((1 / 2 : ℂ) • (ctrlOn c Bp - ctrlOn c Bm))) = _
-    congr 1
+    refine congrArg (restrictOff z) ?_
     have hha : (1 / 2 : ℂ) • (ctrlOn c Bp + ctrlOn c Bm) =
         siteProj c 1 * B₀ + (1 - siteProj c 1) := by
       have hB0 : (1 / 2 : ℂ) • (Bp + Bm) = B₀ := by simp only [Bp, Bm]; module
@@ -686,6 +688,47 @@ private theorem single_site_ctrl_circuit {S : Type} [Fintype S] [DecidableEq S]
       (placeAlong_mem_unitaryGroup (X := Qudits S 2) data hU))
     (ctrlOn_mem_supportedOperators hUs), rfl⟩
 
+/-- Splitting `3 * (L + 1)` clean auxiliary qubits into the `3 * L` qubits passed to the
+recursive calls and the three fresh qubits `z`, `g₀`, `g₁` of the six-call merge. -/
+private theorem exists_aux_split {S : Type} [DecidableEq S] {L : ℕ}
+    (aux : Fin (3 * (L + 1)) ↪ S) :
+    ∃ (auxC : Fin (3 * L) ↪ S) (z g₀ g₁ : S),
+      Finset.univ.map auxC ⊆ Finset.univ.map aux ∧
+      Finset.univ.map aux = insert z (insert g₀ (insert g₁ (Finset.univ.map auxC))) ∧
+      z ∉ Finset.univ.map auxC ∧ g₀ ∉ Finset.univ.map auxC ∧ g₁ ∉ Finset.univ.map auxC ∧
+      z ≠ g₀ ∧ z ≠ g₁ ∧ z ∈ Finset.univ.map aux ∧ g₀ ∈ Finset.univ.map aux ∧
+      g₁ ∈ Finset.univ.map aux := by
+  let auxC : Fin (3 * L) ↪ S :=
+    ⟨fun i ↦ aux ⟨i.val, by omega⟩, fun _ _ h ↦ Fin.ext (by
+      have := congrArg Fin.val (aux.injective h); exact this)⟩
+  have hnot : ∀ m (hm : m < 3 * (L + 1)), 3 * L ≤ m → aux ⟨m, hm⟩ ∉ Finset.univ.map auxC := by
+    intro m hm hge hmem; obtain ⟨i, -, hi⟩ := Finset.mem_map.mp hmem
+    have := congrArg Fin.val (aux.injective hi); dsimp [auxC] at this; omega
+  have hmem : ∀ i, aux i ∈ Finset.univ.map aux :=
+    fun i ↦ Finset.mem_map_of_mem aux (Finset.mem_univ _)
+  refine ⟨auxC, aux ⟨3 * L, by omega⟩, aux ⟨3 * L + 1, by omega⟩, aux ⟨3 * L + 2, by omega⟩,
+    fun s hs ↦ ?_, ?_, hnot _ _ le_rfl, hnot _ _ (by omega), hnot _ _ (by omega),
+    fun h ↦ ?_, fun h ↦ ?_, hmem _, hmem _, hmem _⟩
+  · obtain ⟨i, -, rfl⟩ := Finset.mem_map.mp hs
+    exact hmem _
+  · ext s; simp only [Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_insert]
+    constructor
+    · rintro ⟨j, rfl⟩
+      by_cases h1 : j.val < 3 * L
+      · exact Or.inr (Or.inr (Or.inr ⟨⟨j.val, h1⟩, rfl⟩))
+      · have hc : j.val = 3 * L ∨ j.val = 3 * L + 1 ∨ j.val = 3 * L + 2 := by omega
+        rcases hc with h | h | h
+        · exact Or.inl (congrArg aux (Fin.ext h))
+        · exact Or.inr (Or.inl (congrArg aux (Fin.ext h)))
+        · exact Or.inr (Or.inr (Or.inl (congrArg aux (Fin.ext h))))
+    · rintro (rfl | rfl | rfl | ⟨i, rfl⟩)
+      · exact ⟨⟨3 * L, by omega⟩, rfl⟩
+      · exact ⟨⟨3 * L + 1, by omega⟩, rfl⟩
+      · exact ⟨⟨3 * L + 2, by omega⟩, rfl⟩
+      · exact ⟨⟨i.val, by omega⟩, rfl⟩
+  · have := congrArg Fin.val (aux.injective h); dsimp at this; omega
+  · have := congrArg Fin.val (aux.injective h); dsimp at this; omega
+
 /-- **Balanced-tree controlled circuit recursion for consecutive cut rank at most two.**
 On any ambient qubit register `S`, given a control qubit `c`, `N ≥ 1` data qubits
 `data`, and `3 * L` clean auxiliary qubits `aux` (with `Nat.clog 2 N ≤ L`) that are
@@ -731,46 +774,13 @@ theorem exists_clean_controlled_rankTwo_circuit
         have hlt := (midpoint_child_clog_lt N hN2).1; change Nat.clog 2 (N / 2) ≤ L; omega
       have hclog_R : Nat.clog 2 (N - k) ≤ L := by
         have hlt := (midpoint_child_clog_lt N hN2).2; change Nat.clog 2 (N - N / 2) ≤ L; omega
-      let auxC : Fin (3 * L) ↪ S :=
-        ⟨fun i ↦ aux ⟨i.val, by omega⟩, fun _ _ h ↦ Fin.ext (by
-          have := congrArg Fin.val (aux.injective h); exact this)⟩
-      let z : S := aux ⟨3 * L, by omega⟩
-      let g₀ : S := aux ⟨3 * L + 1, by omega⟩
-      let g₁ : S := aux ⟨3 * L + 2, by omega⟩
-      let AC : Finset S := Finset.univ.map auxC
-      let AP : Finset S := Finset.univ.map aux
-      have hAC_sub : AC ⊆ AP := fun s hs ↦ by
-        obtain ⟨i, -, rfl⟩ := Finset.mem_map.mp hs
-        exact Finset.mem_map_of_mem aux (Finset.mem_univ _)
-      have hAP_eq : AP = insert z (insert g₀ (insert g₁ AC)) := by
-        ext s; simp only [AP, AC, Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_insert]
-        constructor
-        · rintro ⟨j, rfl⟩
-          by_cases h1 : j.val < 3 * L
-          · exact Or.inr (Or.inr (Or.inr ⟨⟨j.val, h1⟩, rfl⟩))
-          · have hc : j.val = 3 * L ∨ j.val = 3 * L + 1 ∨ j.val = 3 * L + 2 := by omega
-            rcases hc with h | h | h
-            · exact Or.inl (congrArg aux (Fin.ext h))
-            · exact Or.inr (Or.inl (congrArg aux (Fin.ext h)))
-            · exact Or.inr (Or.inr (Or.inl (congrArg aux (Fin.ext h))))
-        · rintro (rfl | rfl | rfl | ⟨i, rfl⟩)
-          · exact ⟨⟨3 * L, by omega⟩, rfl⟩
-          · exact ⟨⟨3 * L + 1, by omega⟩, rfl⟩
-          · exact ⟨⟨3 * L + 2, by omega⟩, rfl⟩
-          · exact ⟨⟨i.val, by omega⟩, rfl⟩
-      have hnot_AC : ∀ m (hm : m < 3 * (L + 1)), 3 * L ≤ m → aux ⟨m, hm⟩ ∉ AC := by
-        intro m hm hge hmem; obtain ⟨i, -, hi⟩ := Finset.mem_map.mp hmem
-        have := congrArg Fin.val (aux.injective hi); dsimp [auxC] at this; omega
-      have hz_nAC := hnot_AC (3 * L) (by omega) le_rfl
-      have hg₀_nAC := hnot_AC (3 * L + 1) (by omega) (by omega)
-      have hg₁_nAC := hnot_AC (3 * L + 2) (by omega) (by omega)
-      have hcz : c ≠ z := fun h ↦ hc_aux (h ▸ Finset.mem_map_of_mem aux (Finset.mem_univ _))
-      have hcg₀ : c ≠ g₀ := fun h ↦ hc_aux (h ▸ Finset.mem_map_of_mem aux (Finset.mem_univ _))
-      have hcg₁ : c ≠ g₁ := fun h ↦ hc_aux (h ▸ Finset.mem_map_of_mem aux (Finset.mem_univ _))
-      have hzg₀ : z ≠ g₀ := fun h ↦ by
-        have := congrArg Fin.val (aux.injective h); dsimp at this; omega
-      have hzg₁ : z ≠ g₁ := fun h ↦ by
-        have := congrArg Fin.val (aux.injective h); dsimp at this; omega
+      obtain ⟨auxC, z, g₀, g₁, hAC_sub, hAP_eq, hz_nAC, hg₀_nAC, hg₁_nAC, hzg₀, hzg₁, hz_in,
+        hg₀_in, hg₁_in⟩ := exists_aux_split aux
+      set AC : Finset S := Finset.univ.map auxC
+      set AP : Finset S := Finset.univ.map aux
+      have hcz : c ≠ z := fun h ↦ hc_aux (h ▸ hz_in)
+      have hcg₀ : c ≠ g₀ := fun h ↦ hc_aux (h ▸ hg₀_in)
+      have hcg₁ : c ≠ g₁ := fun h ↦ hc_aux (h ▸ hg₁_in)
       have hc_nAC : c ∉ AC := fun h ↦ hc_aux (hAC_sub h)
       let dataL := leftEmbed hk_le data; let dataR := rightEmbed hk_le data
       have hDL_sub : Finset.univ.map dataL ⊆ Finset.univ.map data := fun s hs ↦ by
@@ -843,9 +853,6 @@ theorem exists_clean_controlled_rankTwo_circuit
             hA₀u hA₁u hBpu hBmu hRh hRsq hA₀b hA₁b hBpb hBmb hUp
           have haux_disj : ∀ {D : Finset S}, D ⊆ Finset.univ.map data →
               ∀ s ∈ AP, s ∉ D := fun hD s hs hm ↦ Finset.disjoint_left.mp hdata_aux (hD hm) hs
-          have hz_in : z ∈ AP := Finset.mem_map_of_mem aux (Finset.mem_univ _)
-          have hg₀_in : g₀ ∈ AP := Finset.mem_map_of_mem aux (Finset.mem_univ _)
-          have hg₁_in : g₁ ∈ AP := Finset.mem_map_of_mem aux (Finset.mem_univ _)
           obtain ⟨W_A0, hWA0_g, hWA0_c⟩ := ih hnA hlogA g₀ dA auxC
             (haux_disj hdA g₀ hg₀_in) hg₀_nAC (hdata_aux.mono hdA hAC_sub) A₀ hA₀u hA₀b
           obtain ⟨W_A1, hWA1_g, hWA1_c⟩ := ih hnA hlogA g₁ dA auxC

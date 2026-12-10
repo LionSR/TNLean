@@ -302,14 +302,14 @@ theorem ancillaTransport_mulVec_copy {U : Matrix X X ℂ} (hU : U * Uᴴ = 1)
       fun i => Ω (rs.symm i) := rotation_mulVec_rotated hU rs Ω
   ext ⟨c, ⟨s, e⟩⟩
   have hrot' := congrFun hrot ((e, (rs c).1.2), (rs c).2)
-  simp only [mulVec, dotProduct, Fintype.sum_prod_type, kroneckerMap_apply, one_apply,
+  simp only [mulVec, dotProduct, Fintype.sum_prod_type, kroneckerMap_apply, Matrix.one_apply,
     mul_ite, ite_mul, mul_one, mul_zero, zero_mul, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true] at hrot'
   simp only [mulVec, dotProduct, Fintype.sum_prod_type, Function.comp_apply, ancillaSwap,
     Equiv.trans_apply, Equiv.prodComm_apply, Prod.swap_prod_mk, Equiv.prodCongr_apply,
     Equiv.coe_refl, Prod.map_apply, id_eq, Entropy.restoringPhysicalGrouping,
     Equiv.prodAssoc_symm_apply, Entropy.restoringCopy, ancillaRotation,
-    kroneckerMap_apply, one_apply, mul_ite, ite_mul, mul_one, mul_zero, zero_mul,
+    kroneckerMap_apply, Matrix.one_apply, mul_ite, ite_mul, mul_one, mul_zero, zero_mul,
     Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   rw [Finset.sum_eq_single s (fun b _ hb => by simp [Ne.symm hb]) (by simp), ← hrot',
     Finset.mul_sum]

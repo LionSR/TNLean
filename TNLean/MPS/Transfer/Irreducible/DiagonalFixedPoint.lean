@@ -79,7 +79,7 @@ private theorem transferMap_unitaryConj_of_decidable [DecidableEq (Fin D)]
   change Kraus.transferMap (ι := α) (n := Fin D) (fun i => Vᴴ * A i * V) X =
     Vᴴ * (Kraus.transferMap (ι := α) (n := Fin D) A (V * X * Vᴴ)) * V
   simp only [Kraus.transferMap_apply, Finset.mul_sum, Finset.sum_mul]
-  congr 1; ext1 i
+  refine Finset.sum_congr rfl fun i _ => ?_
   rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
     Matrix.conjTranspose_conjTranspose]
   -- Both sides equal Vᴴ * (A i * (V * (X * (Vᴴ * ((A i)ᴴ * V))))) after right-association

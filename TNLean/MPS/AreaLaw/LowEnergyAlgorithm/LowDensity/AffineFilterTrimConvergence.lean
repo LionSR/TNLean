@@ -114,7 +114,7 @@ private theorem affine_ratio_bounds {L : ℕ} {etaLD E0 c₀ c₁ delta' : ℝ}
   · have hexp1 : M ≤ Real.exp (2 * c₀ / A) :=
       hM_le.trans (by linarith [Real.add_one_le_exp (2 * c₀ / A)])
     calc M ^ τ ≤ (Real.exp (2 * c₀ / A)) ^ τ := pow_le_pow_left₀ (by positivity) hexp1 τ
-      _ = Real.exp ((τ : ℝ) * (2 * c₀ / A)) := (Real.exp_nat_mul _ τ).symm
+      _ = Real.exp ((τ : ℝ) * (2 * c₀ / A)) := (Real.exp_natCast_mul τ (2 * c₀ / A)).symm
       _ = ldAffineAmplificationBound L etaLD c₀ c₁ delta' := by
           unfold ldAffineAmplificationBound; congr 1; ring
   · have hstep : (A / (2 * (c₁ - c₀))) * Real.log (4 / delta') ≤ (τ : ℝ) :=
@@ -129,9 +129,163 @@ private theorem affine_ratio_bounds {L : ℕ} {etaLD E0 c₀ c₁ delta' : ℝ}
       linarith only [hmul, hcancel]
     calc ρ ^ (2 * τ) ≤ (Real.exp (-((c₁ - c₀) / A))) ^ (2 * τ) := pow_le_pow_left₀ hρ0 hexp_le _
       _ = Real.exp (-((2 * (τ : ℝ)) * ((c₁ - c₀) / A))) := by
-          rw [← Real.exp_nat_mul]; push_cast; congr 1; ring
+          rw [← Real.exp_natCast_mul]; push_cast; congr 1; ring
       _ ≤ Real.exp (-Real.log (4 / delta')) := Real.exp_le_exp.mpr (by linarith only [harg])
       _ = delta' / 4 := by rw [Real.exp_neg, Real.exp_log (by positivity)]; field_simp
+
+/-- Scalar part of the per-step leakage budget of ALVV, arXiv:1602.08828v2, Figure `fig:algo1`
+(lines 1634–1640): a leakage `η ≤ δ' / (128 τ M_ub)` with `M^τ ≤ M_ub` accumulates to at most
+`δ' / 32` in band and `δ' / 4` out of band over `τ` steps. -/
+private theorem affine_budget_bounds {η delta' τ Mτ amp : ℝ} (hτpos : 0 < τ)
+    (hMτ1 : 1 ≤ Mτ) (hMamp : Mτ ≤ amp) (hd0 : 0 < delta')
+    (hη : η ≤ delta' / (128 * τ * amp)) :
+    4 * η * τ * Mτ ≤ delta' / 32 ∧ 32 * η * τ ≤ delta' / 4 := by
+  have hden : 0 < 128 * τ * Mτ := mul_pos (mul_pos (by norm_num) hτpos) (by linarith)
+  have hη_le : η ≤ delta' / (128 * τ * Mτ) := hη.trans (div_le_div_of_nonneg_left hd0.le hden
+    (mul_le_mul_of_nonneg_left hMamp (mul_nonneg (by norm_num) hτpos.le)))
+  have hMτ_ne : Mτ ≠ 0 := (by linarith only [hMτ1] : 0 < Mτ).ne'
+  constructor
+  · have h1 : 4 * η * τ * Mτ ≤ 4 * (delta' / (128 * τ * Mτ)) * τ * Mτ :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hη_le (by norm_num)) hτpos.le) (by linarith only [hMτ1])
+    have h2 : 4 * (delta' / (128 * τ * Mτ)) * τ * Mτ = delta' / 32 := by
+      field_simp [hτpos.ne', hMτ_ne]; ring
+    linarith only [h1, h2]
+  · have h1 : 32 * η * τ ≤ 32 * (delta' / (128 * τ * Mτ)) * τ :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hη_le (by norm_num)) hτpos.le
+    have h2 : 32 * (delta' / (128 * τ * Mτ)) * τ = delta' / (4 * Mτ) := by
+      field_simp [hτpos.ne', hMτ_ne]; ring
+    have h3 : delta' / (4 * Mτ) ≤ delta' / 4 :=
+      div_le_div_of_nonneg_left hd0.le (by norm_num) (by linarith only [hMτ1])
+    linarith only [h1, h2, h3]
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+
+/-- In-band step of the filter-and-trim induction (ALVV, arXiv:1602.08828v2, Figure `fig:algo1`,
+lines 1634–1640): one filter step multiplies the in-band error by at most `M`, and one trim adds
+in-band leakage at most `4 η`. -/
+private theorem inband_step_bound (G1 : Submodule ℂ E) [G1.HasOrthogonalProjection]
+    {u v u' w w' : E} {M η : ℝ} {n : ℕ} (hM1 : 1 ≤ M) (hη0 : 0 ≤ η)
+    (hG1v_err : ‖G1.starProjection v - w'‖ ≤ M * ‖G1.starProjection u - w‖)
+    (he_n : ‖G1.starProjection u - w‖ ≤ 4 * η * (n : ℝ) * M ^ n)
+    (hleak : ‖G1.starProjection (v - u')‖ ≤ η * ‖v‖) (hv_norm4 : ‖v‖ ≤ 4) :
+    ‖G1.starProjection u' - w'‖ ≤ 4 * η * ((n + 1 : ℕ) : ℝ) * M ^ (n + 1) := by
+  have hsplit : G1.starProjection u' - w' =
+      (G1.starProjection v - w') - G1.starProjection (v - u') := by
+    rw [map_sub]; abel
+  have h1 : ‖G1.starProjection u' - w'‖ ≤
+      ‖G1.starProjection v - w'‖ + ‖G1.starProjection (v - u')‖ := by
+    rw [hsplit]; exact norm_sub_le _ _
+  have hM1n : (1 : ℝ) ≤ M ^ (n + 1) := one_le_pow₀ hM1
+  calc ‖G1.starProjection u' - w'‖
+      ≤ M * (4 * η * (n : ℝ) * M ^ n) + η * 4 := by
+        have hle1 := hG1v_err.trans (mul_le_mul_of_nonneg_left he_n (by linarith only [hM1]))
+        have hle2 := hleak.trans (mul_le_mul_of_nonneg_left hv_norm4 hη0)
+        linarith only [h1, hle1, hle2]
+    _ = 4 * η * (n : ℝ) * M ^ (n + 1) + 4 * η * 1 := by rw [pow_succ]; ring
+    _ ≤ 4 * η * (n : ℝ) * M ^ (n + 1) + 4 * η * M ^ (n + 1) :=
+        add_le_add le_rfl (mul_le_mul_of_nonneg_left hM1n
+          (mul_nonneg (by norm_num) hη0 : 0 ≤ 4 * η))
+    _ = 4 * η * ((n + 1 : ℕ) : ℝ) * M ^ (n + 1) := by push_cast; ring
+
+/-- Out-of-band step of the filter-and-trim induction (ALVV, arXiv:1602.08828v2, Figure
+`fig:algo1`, lines 1634–1640): the filter contracts the out-of-band weight by `ρ`, and the trim
+moves at most `32 η` of squared weight out of band. -/
+private theorem orth_step_bound (G1 : Submodule ℂ E) [G1.HasOrthogonalProjection]
+    {u v u' : E} {ρ η : ℝ} {n : ℕ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (hη0 : 0 ≤ η)
+    (hu'norm : ‖u'‖ ≤ ‖v‖) (hleak : ‖G1.starProjection (v - u')‖ ≤ η * ‖v‖)
+    (hv_norm4 : ‖v‖ ≤ 4) (hG1ov : ‖G1ᗮ.starProjection v‖ ≤ ρ * ‖G1ᗮ.starProjection u‖)
+    (hγ_n : ‖G1ᗮ.starProjection u‖ ^ 2 ≤ ρ ^ (2 * n) + 32 * η * (n : ℝ)) :
+    ‖G1ᗮ.starProjection u'‖ ^ 2 ≤ ρ ^ (2 * (n + 1)) + 32 * η * ((n + 1 : ℕ) : ℝ) := by
+  have hpyu := Submodule.norm_sq_eq_add_norm_sq_starProjection u' G1
+  have hpyv := Submodule.norm_sq_eq_add_norm_sq_starProjection v G1
+  have hnormsq : ‖u'‖ ^ 2 ≤ ‖v‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hu'norm 2
+  have hdiff_G1 : ‖G1.starProjection v‖ - ‖G1.starProjection u'‖ ≤ η * ‖v‖ := by
+    calc ‖G1.starProjection v‖ - ‖G1.starProjection u'‖
+        ≤ ‖G1.starProjection v - G1.starProjection u'‖ := norm_sub_norm_le _ _
+      _ = ‖G1.starProjection (v - u')‖ := by rw [map_sub]
+      _ ≤ η * ‖v‖ := hleak
+  have hsum_G1 : ‖G1.starProjection v‖ + ‖G1.starProjection u'‖ ≤ 2 * ‖v‖ := by
+    have h1 := G1.norm_starProjection_apply_le v
+    have h2 := (G1.norm_starProjection_apply_le u').trans hu'norm
+    linarith only [h1, h2]
+  have hsq_diff : ‖G1.starProjection v‖ ^ 2 - ‖G1.starProjection u'‖ ^ 2 ≤ 32 * η := by
+    have hfac : ‖G1.starProjection v‖ ^ 2 - ‖G1.starProjection u'‖ ^ 2 =
+        (‖G1.starProjection v‖ + ‖G1.starProjection u'‖) *
+          (‖G1.starProjection v‖ - ‖G1.starProjection u'‖) := by ring
+    rw [hfac]
+    have h1 := mul_le_mul_of_nonneg_left hdiff_G1
+      (add_nonneg (norm_nonneg (G1.starProjection v)) (norm_nonneg (G1.starProjection u')))
+    have h2 := mul_le_mul_of_nonneg_right hsum_G1 (mul_nonneg hη0 (norm_nonneg v))
+    have hv2 : ‖v‖ ^ 2 ≤ 16 := by
+      have := pow_le_pow_left₀ (norm_nonneg v) hv_norm4 2; linarith only [this]
+    have h3 : 2 * ‖v‖ * (η * ‖v‖) = 2 * η * ‖v‖ ^ 2 := by ring
+    have h4 := mul_le_mul_of_nonneg_left hv2
+      (mul_nonneg (show (0 : ℝ) ≤ 2 by norm_num) hη0)
+    linarith only [h1, h2, h3, h4]
+  have hγv_sq : ‖G1ᗮ.starProjection v‖ ^ 2 ≤ ρ ^ 2 * (ρ ^ (2 * n) + 32 * η * (n : ℝ)) := by
+    calc ‖G1ᗮ.starProjection v‖ ^ 2 ≤ (ρ * ‖G1ᗮ.starProjection u‖) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) hG1ov 2
+      _ = ρ ^ 2 * ‖G1ᗮ.starProjection u‖ ^ 2 := by ring
+      _ ≤ ρ ^ 2 * (ρ ^ (2 * n) + 32 * η * (n : ℝ)) :=
+          mul_le_mul_of_nonneg_left hγ_n (sq_nonneg ρ)
+  have hρsq1 : ρ ^ 2 ≤ 1 := pow_le_one₀ hρ0 hρ1
+  have hpow_eq : ρ ^ 2 * ρ ^ (2 * n) = ρ ^ (2 * (n + 1)) := by
+    rw [← pow_add, show 2 + 2 * n = 2 * (n + 1) by ring]
+  have h32 : ρ ^ 2 * (32 * η * (n : ℝ)) ≤ 32 * η * (n : ℝ) :=
+    mul_le_of_le_one_left (mul_nonneg (mul_nonneg (by norm_num) hη0) (Nat.cast_nonneg n))
+      hρsq1
+  have hdist_r : ρ ^ 2 * (ρ ^ (2 * n) + 32 * η * (n : ℝ)) =
+      ρ ^ (2 * (n + 1)) + ρ ^ 2 * (32 * η * (n : ℝ)) := by rw [mul_add, hpow_eq]
+  calc ‖G1ᗮ.starProjection u'‖ ^ 2
+      ≤ ‖G1ᗮ.starProjection v‖ ^ 2 +
+          (‖G1.starProjection v‖ ^ 2 - ‖G1.starProjection u'‖ ^ 2) := by
+        linarith only [hpyu, hpyv, hnormsq]
+    _ ≤ ρ ^ (2 * (n + 1)) + 32 * η * (n : ℝ) + 32 * η := by
+        linarith only [hγv_sq, hdist_r, h32, hsq_diff]
+    _ = ρ ^ (2 * (n + 1)) + 32 * η * ((n + 1 : ℕ) : ℝ) := by push_cast; ring
+
+/-- Final closeness step of ALVV, arXiv:1602.08828v2, Figure `fig:algo1` (lines 1634–1640):
+a vector `u ∈ S` within `δ' / 32` in band and `δ' / 2` squared out of band of a unit `g ∈ G₁`
+forces `S` to capture at least `1 - δ'` of the squared weight of `g`. -/
+private theorem one_sub_le_norm_starProjection_sq_of_bounds (G1 S : Submodule ℂ E)
+    [G1.HasOrthogonalProjection] [S.HasOrthogonalProjection] {u g : E} {delta' : ℝ}
+    (hd0 : 0 < delta') (hd1 : delta' < 1) (hu : u ∈ S) (hg : g ∈ G1) (hgnorm : ‖g‖ = 1)
+    (heτ_bound : ‖G1.starProjection u - g‖ ≤ delta' / 32)
+    (hγτ_bound : ‖G1ᗮ.starProjection u‖ ^ 2 ≤ delta' / 2) :
+    1 - delta' ≤ ‖S.starProjection g‖ ^ 2 := by
+  have hdist : ‖u - g‖ ^ 2 ≤ delta' := by
+    have hpy := Submodule.norm_sq_eq_add_norm_sq_starProjection (u - g) G1
+    have hG1g : G1.starProjection g = g := G1.starProjection_eq_self_iff.mpr hg
+    have hG1og : G1ᗮ.starProjection g = 0 := G1ᗮ.starProjection_apply_eq_zero_iff.mpr
+      (by rw [Submodule.orthogonal_orthogonal]; exact hg)
+    rw [map_sub, map_sub, hG1g, hG1og, sub_zero] at hpy
+    have h1 : ‖G1.starProjection u - g‖ ^ 2 ≤ (delta' / 32) ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) heτ_bound 2
+    have h2 : (delta' / 32) ^ 2 ≤ delta' / 2 := by
+      have hsq : delta' ^ 2 ≤ delta' := by
+        simpa [sq] using mul_le_mul_of_nonneg_left hd1.le hd0.le
+      linarith only [hsq, hd0]
+    linarith only [hpy, h1, h2, hγτ_bound]
+  have hproj_sq : ‖g - S.starProjection g‖ ^ 2 ≤ ‖g - u‖ ^ 2 := by
+    have horth : inner ℂ (g - S.starProjection g) (S.starProjection g - u) = 0 := by
+      rw [show g - S.starProjection g = Sᗮ.starProjection g from
+        (Submodule.starProjection_orthogonal_val (K := S) g).symm]
+      exact Submodule.inner_left_of_mem_orthogonal
+        (S.sub_mem (S.starProjection_apply_mem g) hu) (Sᗮ.starProjection_apply_mem g)
+    have hsplit : g - u = (g - S.starProjection g) + (S.starProjection g - u) := by abel
+    rw [hsplit, norm_add_sq (𝕜 := ℂ), horth]
+    simp only [map_zero, mul_zero, add_zero]
+    linarith only [sq_nonneg ‖S.starProjection g - u‖]
+  have hpyS := Submodule.norm_sq_eq_add_norm_sq_starProjection g S
+  have h1 : ‖g - S.starProjection g‖ ^ 2 ≤ delta' := by
+    calc ‖g - S.starProjection g‖ ^ 2 ≤ ‖g - u‖ ^ 2 := hproj_sq
+      _ = ‖u - g‖ ^ 2 := by rw [norm_sub_rev]
+      _ ≤ delta' := hdist
+  have h2 : g - S.starProjection g = Sᗮ.starProjection g := by
+    rw [Submodule.starProjection_orthogonal_val]
+  rw [hgnorm, one_pow, ← h2] at hpyS
+  linarith only [hpyS, h1]
 
 /-- **Nested-window convergence of literal `fullIntervalFilterTrimIterate` for `K = 1 - A⁻¹ • H`.**
 For `0 ≤ c₀ < c₁ < etaLD`, `0 < delta' < 1`, and any open-MPS reference `Uref` that is `eps`-close
@@ -195,29 +349,9 @@ theorem isCloseTo_fullIntervalFilterTrimIterate_affine {L q Dref : ℕ}
   have hMτ1 : (1 : ℝ) ≤ M ^ τ := one_le_pow₀ hM1
   let η : ℝ := xiR * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref ^ 2 : ℕ)) + Real.sqrt eps
   have hη0 : 0 ≤ η := by positivity
-  have hη_le : η ≤ delta' / (128 * (τ : ℝ) * M ^ τ) := by
-    have h1 : 2 * ldAffinePerStepBudget L etaLD c₀ c₁ delta' =
-        delta' / (128 * (τ : ℝ) * ldAffineAmplificationBound L etaLD c₀ c₁ delta') := by
-      unfold ldAffinePerStepBudget; ring
-    have hden : 0 < 128 * (τ : ℝ) * M ^ τ := mul_pos (mul_pos (by norm_num) hτpos) (by linarith)
-    exact hbudget.trans (h1.le.trans (div_le_div_of_nonneg_left hd0.le hden
-      (mul_le_mul_of_nonneg_left hMpow_le (mul_nonneg (by norm_num) hτpos.le))))
-  have hMτ_ne : M ^ τ ≠ 0 := (by linarith only [hMτ1] : 0 < M ^ τ).ne'
-  have h4η_tau : 4 * η * (τ : ℝ) * M ^ τ ≤ delta' / 32 := by
-    have h1 : 4 * η * (τ : ℝ) * M ^ τ ≤ 4 * (delta' / (128 * (τ : ℝ) * M ^ τ)) * (τ : ℝ) * M ^ τ :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left hη_le (by norm_num)) hτpos.le) (by linarith only [hMτ1])
-    have h2 : 4 * (delta' / (128 * (τ : ℝ) * M ^ τ)) * (τ : ℝ) * M ^ τ = delta' / 32 := by
-      field_simp [hτpos.ne', hMτ_ne]; ring
-    linarith only [h1, h2]
-  have h32η_tau : 32 * η * (τ : ℝ) ≤ delta' / 4 := by
-    have h1 : 32 * η * (τ : ℝ) ≤ 32 * (delta' / (128 * (τ : ℝ) * M ^ τ)) * (τ : ℝ) :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hη_le (by norm_num)) hτpos.le
-    have h2 : 32 * (delta' / (128 * (τ : ℝ) * M ^ τ)) * (τ : ℝ) = delta' / (4 * M ^ τ) := by
-      field_simp [hτpos.ne', hMτ_ne]; ring
-    have h3 : delta' / (4 * M ^ τ) ≤ delta' / 4 :=
-      div_le_div_of_nonneg_left hd0.le (by norm_num) (by linarith only [hMτ1])
-    linarith only [h1, h2, h3]
+  obtain ⟨h4η_tau, h32η_tau⟩ :=
+    affine_budget_bounds hτpos hMτ1 hMpow_le hd0 (hbudget.trans (le_of_eq (by
+      unfold ldAffinePerStepBudget; ring)))
   rw [Submodule.isCloseTo_iff]
   intro t ht
   by_cases ht0 : t = 0
@@ -239,7 +373,7 @@ theorem isCloseTo_fullIntervalFilterTrimIterate_affine {L q Dref : ℕ}
       intro _
       obtain ⟨u0, hu0, hPu0, -, hu0n⟩ :=
         hS₀.exists_mem_starProjection_eq_and_norm_sq_le (by norm_num)
-          (hG01 (hhtraj 0 (Nat.zero_le τ)).1)
+          (hG01 (by convert (hhtraj 0 (Nat.zero_le τ)).1 using 0))
       refine ⟨u0, hu0, by rw [hPu0, sub_self, norm_zero]; simp, ?_⟩
       have hpy := Submodule.norm_sq_eq_add_norm_sq_starProjection u0 G1
       rw [hPu0] at hpy
@@ -277,7 +411,7 @@ theorem isCloseTo_fullIntervalFilterTrimIterate_affine {L q Dref : ℕ}
             (((ct n)⁻¹ : ℝ) : ℂ) • K (G1.starProjection u - htraj n) := by
           dsimp only [v]
           rw [map_smul, hKcomm1, ← hT_htraj, Complex.coe_smul, ← smul_sub, ← map_sub]
-          exact (Complex.coe_smul _ _).symm
+          convert (Complex.coe_smul _ _).symm using 0
         rw [heq, norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hct_pos.le)]
         calc (ct n)⁻¹ * ‖K (G1.starProjection u - htraj n)‖
             ≤ (ct n)⁻¹ * (lamMax * ‖G1.starProjection u - htraj n‖) :=
@@ -292,7 +426,8 @@ theorem isCloseTo_fullIntervalFilterTrimIterate_affine {L q Dref : ℕ}
         rw [heq, norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hct_pos.le)]
         calc (ct n)⁻¹ * ‖K (G1ᗮ.starProjection u)‖
             ≤ (ct n)⁻¹ * (lam1 * ‖G1ᗮ.starProjection u‖) :=
-              mul_le_mul_of_nonneg_left (hKnorm2 _ (G1ᗮ.starProjection_apply_mem u))
+              mul_le_mul_of_nonneg_left
+                (hKnorm2 _ (by convert G1ᗮ.starProjection_apply_mem u using 0))
                 (inv_nonneg.mpr hct_pos.le)
           _ = (lam1 / ct n) * ‖G1ᗮ.starProjection u‖ := by ring
           _ ≤ ρ * ‖G1ᗮ.starProjection u‖ :=
@@ -320,109 +455,14 @@ theorem isCloseTo_fullIntervalFilterTrimIterate_affine {L q Dref : ℕ}
       obtain ⟨u', hu', hu'norm, hleak⟩ :=
         norm_starProjection_sub_trimProj_le hDref hxi _ hUG hU hv_mem
       refine ⟨u', hu', ?_, ?_⟩
-      · have hsplit : G1.starProjection u' - htraj (n + 1) =
-            (G1.starProjection v - htraj (n + 1)) - G1.starProjection (v - u') := by
-          rw [map_sub]; abel
-        have h1 : ‖G1.starProjection u' - htraj (n + 1)‖ ≤
-            ‖G1.starProjection v - htraj (n + 1)‖ + ‖G1.starProjection (v - u')‖ := by
-          rw [hsplit]; exact norm_sub_le _ _
-        have hM1n : (1 : ℝ) ≤ M ^ (n + 1) := one_le_pow₀ hM1
-        calc ‖G1.starProjection u' - htraj (n + 1)‖
-            ≤ M * (4 * η * (n : ℝ) * M ^ n) + η * 4 := by
-              have hle1 := hG1v_err.trans (mul_le_mul_of_nonneg_left he_n (by linarith only [hM1]))
-              have hle2 := hleak.trans (mul_le_mul_of_nonneg_left hv_norm4 hη0)
-              linarith only [h1, hle1, hle2]
-          _ = 4 * η * (n : ℝ) * M ^ (n + 1) + 4 * η * 1 := by rw [pow_succ]; ring
-          _ ≤ 4 * η * (n : ℝ) * M ^ (n + 1) + 4 * η * M ^ (n + 1) :=
-              add_le_add le_rfl (mul_le_mul_of_nonneg_left hM1n
-                (mul_nonneg (by norm_num) hη0 : 0 ≤ 4 * η))
-          _ = 4 * η * ((n + 1 : ℕ) : ℝ) * M ^ (n + 1) := by push_cast; ring
-      · have hpyu := Submodule.norm_sq_eq_add_norm_sq_starProjection u' G1
-        have hpyv := Submodule.norm_sq_eq_add_norm_sq_starProjection v G1
-        have hnormsq : ‖u'‖ ^ 2 ≤ ‖v‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hu'norm 2
-        have hdiff_G1 : ‖G1.starProjection v‖ - ‖G1.starProjection u'‖ ≤ η * ‖v‖ := by
-          calc ‖G1.starProjection v‖ - ‖G1.starProjection u'‖
-              ≤ ‖G1.starProjection v - G1.starProjection u'‖ := norm_sub_norm_le _ _
-            _ = ‖G1.starProjection (v - u')‖ := by rw [map_sub]
-            _ ≤ η * ‖v‖ := hleak
-        have hsum_G1 : ‖G1.starProjection v‖ + ‖G1.starProjection u'‖ ≤ 2 * ‖v‖ := by
-          have h1 := G1.norm_starProjection_apply_le v
-          have h2 := (G1.norm_starProjection_apply_le u').trans hu'norm
-          linarith only [h1, h2]
-        have hsq_diff : ‖G1.starProjection v‖ ^ 2 - ‖G1.starProjection u'‖ ^ 2 ≤ 32 * η := by
-          have hfac : ‖G1.starProjection v‖ ^ 2 - ‖G1.starProjection u'‖ ^ 2 =
-              (‖G1.starProjection v‖ + ‖G1.starProjection u'‖) *
-                (‖G1.starProjection v‖ - ‖G1.starProjection u'‖) := by ring
-          rw [hfac]
-          have h1 := mul_le_mul_of_nonneg_left hdiff_G1
-            (add_nonneg (norm_nonneg (G1.starProjection v)) (norm_nonneg (G1.starProjection u')))
-          have h2 := mul_le_mul_of_nonneg_right hsum_G1 (mul_nonneg hη0 (norm_nonneg v))
-          have hv2 : ‖v‖ ^ 2 ≤ 16 := by
-            have := pow_le_pow_left₀ (norm_nonneg v) hv_norm4 2; linarith only [this]
-          have h3 : 2 * ‖v‖ * (η * ‖v‖) = 2 * η * ‖v‖ ^ 2 := by ring
-          have h4 := mul_le_mul_of_nonneg_left hv2
-            (mul_nonneg (show (0 : ℝ) ≤ 2 by norm_num) hη0)
-          linarith only [h1, h2, h3, h4]
-        have hγv_sq : ‖G1ᗮ.starProjection v‖ ^ 2 ≤ ρ ^ 2 * (ρ ^ (2 * n) + 32 * η * (n : ℝ)) := by
-          calc ‖G1ᗮ.starProjection v‖ ^ 2 ≤ (ρ * ‖G1ᗮ.starProjection u‖) ^ 2 :=
-                pow_le_pow_left₀ (norm_nonneg _) hG1ov 2
-            _ = ρ ^ 2 * ‖G1ᗮ.starProjection u‖ ^ 2 := by ring
-            _ ≤ ρ ^ 2 * (ρ ^ (2 * n) + 32 * η * (n : ℝ)) :=
-                mul_le_mul_of_nonneg_left hγ_n (sq_nonneg ρ)
-        have hρsq1 : ρ ^ 2 ≤ 1 := pow_le_one₀ hρ0 hρ1
-        have hpow_eq : ρ ^ 2 * ρ ^ (2 * n) = ρ ^ (2 * (n + 1)) := by
-          rw [← pow_add, show 2 + 2 * n = 2 * (n + 1) by ring]
-        have h32 : ρ ^ 2 * (32 * η * (n : ℝ)) ≤ 32 * η * (n : ℝ) :=
-          mul_le_of_le_one_left (mul_nonneg (mul_nonneg (by norm_num) hη0) (Nat.cast_nonneg n))
-            hρsq1
-        have hdist_r : ρ ^ 2 * (ρ ^ (2 * n) + 32 * η * (n : ℝ)) =
-            ρ ^ (2 * (n + 1)) + ρ ^ 2 * (32 * η * (n : ℝ)) := by rw [mul_add, hpow_eq]
-        calc ‖G1ᗮ.starProjection u'‖ ^ 2
-            ≤ ‖G1ᗮ.starProjection v‖ ^ 2 +
-                (‖G1.starProjection v‖ ^ 2 - ‖G1.starProjection u'‖ ^ 2) := by
-              linarith only [hpyu, hpyv, hnormsq]
-          _ ≤ ρ ^ (2 * (n + 1)) + 32 * η * (n : ℝ) + 32 * η := by
-              linarith only [hγv_sq, hdist_r, h32, hsq_diff]
-          _ = ρ ^ (2 * (n + 1)) + 32 * η * ((n + 1 : ℕ) : ℝ) := by push_cast; ring
+      · exact inband_step_bound G1 hM1 hη0 hG1v_err he_n (by convert hleak using 0) hv_norm4
+      · exact orth_step_bound G1 hρ0 hρ1 hη0 hu'norm (by convert hleak using 0) hv_norm4 hG1ov
+          hγ_n
   obtain ⟨uτ, huτ, heτ, hγτ⟩ := hinv τ le_rfl
   rw [hhtraj_tau] at heτ
-  have heτ_bound : ‖G1.starProjection uτ - g‖ ≤ delta' / 32 := heτ.trans h4η_tau
-  have hγτ_bound : ‖G1ᗮ.starProjection uτ‖ ^ 2 ≤ delta' / 2 := by
-    linarith only [hγτ, hρpow_le, h32η_tau]
-  have hdist : ‖uτ - g‖ ^ 2 ≤ delta' := by
-    have hpy := Submodule.norm_sq_eq_add_norm_sq_starProjection (uτ - g) G1
-    have hG1g : G1.starProjection g = g := G1.starProjection_eq_self_iff.mpr (hG01 hgG0)
-    have hG1og : G1ᗮ.starProjection g = 0 := G1ᗮ.starProjection_apply_eq_zero_iff.mpr
-      (by rw [Submodule.orthogonal_orthogonal]; exact hG01 hgG0)
-    rw [map_sub, map_sub, hG1g, hG1og, sub_zero] at hpy
-    have h1 : ‖G1.starProjection uτ - g‖ ^ 2 ≤ (delta' / 32) ^ 2 :=
-      pow_le_pow_left₀ (norm_nonneg _) heτ_bound 2
-    have h2 : (delta' / 32) ^ 2 ≤ delta' / 2 := by
-      have hsq : delta' ^ 2 ≤ delta' := by
-        simpa [sq] using mul_le_mul_of_nonneg_left hd1.le hd0.le
-      linarith only [hsq, hd0]
-    linarith only [hpy, h1, h2, hγτ_bound]
   set Sτ := nativeFullIntervalSpace L q (fullIntervalFilterTrimIterate L q K xiR S₀ τ)
-  have hproj_sq : ‖g - Sτ.starProjection g‖ ^ 2 ≤ ‖g - uτ‖ ^ 2 := by
-    have horth : inner ℂ (g - Sτ.starProjection g) (Sτ.starProjection g - uτ) = 0 := by
-      rw [show g - Sτ.starProjection g = Sτᗮ.starProjection g from
-        (Submodule.starProjection_orthogonal_val (K := Sτ) g).symm]
-      exact Submodule.inner_left_of_mem_orthogonal
-        (Sτ.sub_mem (Sτ.starProjection_apply_mem g) huτ) (Sτᗮ.starProjection_apply_mem g)
-    have hsplit : g - uτ = (g - Sτ.starProjection g) + (Sτ.starProjection g - uτ) := by abel
-    rw [hsplit, norm_add_sq (𝕜 := ℂ), horth]
-    simp only [map_zero, mul_zero, add_zero]
-    linarith only [sq_nonneg ‖Sτ.starProjection g - uτ‖]
-  have hpyS := Submodule.norm_sq_eq_add_norm_sq_starProjection g Sτ
-  have hSτ_g : 1 - delta' ≤ ‖Sτ.starProjection g‖ ^ 2 := by
-    have h1 : ‖g - Sτ.starProjection g‖ ^ 2 ≤ delta' := by
-      calc ‖g - Sτ.starProjection g‖ ^ 2 ≤ ‖g - uτ‖ ^ 2 := hproj_sq
-        _ = ‖uτ - g‖ ^ 2 := by rw [norm_sub_rev]
-        _ ≤ delta' := hdist
-    have h2 : g - Sτ.starProjection g = Sτᗮ.starProjection g := by
-      rw [Submodule.starProjection_orthogonal_val]
-    rw [hgnorm, one_pow, ← h2] at hpyS
-    linarith only [hpyS, h1]
+  have hSτ_g := one_sub_le_norm_starProjection_sq_of_bounds G1 Sτ hd0 hd1 huτ (hG01 hgG0)
+    hgnorm (heτ.trans h4η_tau) (by linarith only [hγτ, hρpow_le, h32η_tau])
   have hscale : Sτ.starProjection g = ((‖t‖⁻¹ : ℝ) : ℂ) • Sτ.starProjection t := by
     dsimp only [g]; rw [map_smul]
   rw [hscale, norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr htpos.le),

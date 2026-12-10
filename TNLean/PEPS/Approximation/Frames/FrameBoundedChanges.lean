@@ -72,7 +72,7 @@ private theorem reindex_one_kronecker_tags (l : List (Hole pos q Party)) (own ow
       reindex (layoutConfigEquiv l own').symm (layoutConfigEquiv l own).symm
         ((1 : Matrix (TagSpace l) (TagSpace l) ℂ) ⊗ₖ M) := by
   ext y x
-  simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, kroneckerMap_apply, one_apply,
+  simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, kroneckerMap_apply, Matrix.one_apply,
     Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map, Equiv.refl_apply,
     layoutConfigEquiv_apply, Equiv.arrowProdEquivProdArrow_apply,
     (tagConfigEquiv l).apply_eq_iff_eq]

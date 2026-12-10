@@ -170,20 +170,20 @@ theorem idTensorMap_projectorPetzRecovery_marginalAC
       marginalAC (liftCD (A := A) F * liftAC (D := D) E) = ((1 : Matrix A A ℂ) ⊗ₖ R) * E :=
     ⟨by ext ⟨a, c⟩ ⟨a', c'⟩; rw [show marginalAC P (a, c) (a', c') =
           ∑ d, ∑ y, E (a, c) (a', y) * F (y, d) (c', d) by
-            simp [P, marginalAC, liftAC, liftCD, partialTraceRight_apply, mul_apply,
+            simp [P, marginalAC, liftAC, liftCD, partialTraceRight_apply, Matrix.mul_apply,
               Fintype.sum_prod_type, kroneckerMap_apply, Matrix.one_apply],
         show (E * ((1 : Matrix A A ℂ) ⊗ₖ R)) (a, c) (a', c') =
           ∑ y, ∑ d, E (a, c) (a', y) * F (y, d) (c', d) by
-            simp [R, partialTraceRight_apply, mul_apply, Fintype.sum_prod_type, kroneckerMap_apply,
-              Matrix.one_apply, Finset.mul_sum]]; exact Finset.sum_comm,
+            simp [R, partialTraceRight_apply, Matrix.mul_apply, Fintype.sum_prod_type,
+              kroneckerMap_apply, Matrix.one_apply, Finset.mul_sum]]; exact Finset.sum_comm,
      by ext ⟨a, c⟩ ⟨a', c'⟩; rw [show marginalAC (liftCD (A := A) F * liftAC (D := D) E)
           (a, c) (a', c') = ∑ d, ∑ y, F (c, d) (y, d) * E (a, y) (a', c') by
-            simp [marginalAC, liftAC, liftCD, partialTraceRight_apply, mul_apply,
+            simp [marginalAC, liftAC, liftCD, partialTraceRight_apply, Matrix.mul_apply,
               Fintype.sum_prod_type, kroneckerMap_apply, Matrix.one_apply],
         show (((1 : Matrix A A ℂ) ⊗ₖ R) * E) (a, c) (a', c') =
           ∑ y, ∑ d, F (c, d) (y, d) * E (a, y) (a', c') by
-            simp [R, partialTraceRight_apply, mul_apply, Fintype.sum_prod_type, kroneckerMap_apply,
-              Matrix.one_apply, Finset.sum_mul]]; exact Finset.sum_comm⟩
+            simp [R, partialTraceRight_apply, Matrix.mul_apply, Fintype.sum_prod_type,
+              kroneckerMap_apply, Matrix.one_apply, Finset.sum_mul]]; exact Finset.sum_comm⟩
   have hcommI : E * ((1 : Matrix A A ℂ) ⊗ₖ hR.supportInvSqrt) =
       ((1 : Matrix A A ℂ) ⊗ₖ hR.supportInvSqrt) * E := by
     have h1 := ConditionalMovement.QuantumSSA.cfc_intertwine
@@ -200,7 +200,7 @@ theorem idTensorMap_projectorPetzRecovery_marginalAC
           bipartiteBlock E a₁ a₂ * M ∧
         bipartiteBlock (((1 : Matrix A A ℂ) ⊗ₖ M) * E) a₁ a₂ =
           M * bipartiteBlock E a₁ a₂ :=
-      fun M => by constructor <;> (ext x y; simp [bipartiteBlock_apply, mul_apply,
+      fun M => by constructor <;> (ext x y; simp [bipartiteBlock_apply, Matrix.mul_apply,
         Fintype.sum_prod_type, kroneckerMap_apply, Matrix.one_apply])
     have hblkI : hR.supportInvSqrt * bipartiteBlock E a₁ a₂ =
         bipartiteBlock E a₁ a₂ * hR.supportInvSqrt := by
@@ -223,7 +223,7 @@ theorem idTensorMap_projectorPetzRecovery_marginalAC
       show (hR.isHermitian.supportProj ⊗ₖ (1 : Matrix D D ℂ)) * F = F by
         simpa [leftKroneckerEmbed_apply] using hF.leftKroneckerEmbed_supportProj_mul_self,
       ← Matrix.mul_assoc F]
-    simp [liftAC, liftCD, bipartiteBlock_apply, mul_apply, Fintype.sum_prod_type,
+    simp [liftAC, liftCD, bipartiteBlock_apply, Matrix.mul_apply, Fintype.sum_prod_type,
       kroneckerMap_apply, Matrix.one_apply]
   rw [hmid, ← hcomm, Matrix.mul_assoc, show liftCD (A := A) F * liftCD (A := A) F = liftCD F by
     simp only [liftCD, ← mul_kronecker_mul, Matrix.one_mul, hFi]]
@@ -285,10 +285,10 @@ theorem akltCartesianNormalized_transferMap_eq (X : Matrix (Fin 2) (Fin 2) ℂ) 
     akltCartesianNormalized_conjTranspose]
   fin_cases a <;> fin_cases b <;>
     simp only [akltCartesianNormalized, akltCartesian, SpinCover.pauli, Matrix.add_apply,
-      Matrix.sub_apply, Matrix.smul_apply, mul_apply, Matrix.trace, diag_apply, Matrix.one_apply,
-      Fin.sum_univ_two, smul_eq_mul, of_apply, cons_val', cons_val_zero, cons_val_one,
-      cons_val_fin_one, Fin.isValue, Fin.zero_eta, Fin.mk_one, zero_ne_one, one_ne_zero, ite_true,
-      ite_false, Complex.ofReal_div, Complex.ofReal_one] <;>
+      Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply, Matrix.trace, diag_apply,
+      Matrix.one_apply, Fin.sum_univ_two, smul_eq_mul, of_apply, cons_val', cons_val_zero,
+      cons_val_one, cons_val_fin_one, Fin.isValue, Fin.zero_eta, Fin.mk_one, zero_ne_one,
+      one_ne_zero, ite_true, ite_false, Complex.ofReal_div, Complex.ofReal_one] <;>
     ring_nf <;> simp [Complex.I_sq, inv_pow, Complex.ofReal_sqrt_sq 3 (by norm_num)] <;> ring
 
 /-- Exact `N`-fold iterate `E^N(X) = ½ Tr(X) I + (-1/3)^N (X - ½ Tr(X) I)`.
@@ -298,9 +298,9 @@ theorem akltCartesianNormalized_transferMap_pow (N : ℕ) (X : Matrix (Fin 2) (F
       (1 / 2 : ℂ) • (X.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ)) +
         ((-1 / 3 : ℂ) ^ N) • (X - (1 / 2 : ℂ) • (X.trace • 1)) := by
   induction N with
-  | zero => simp [Module.End.one_apply]
+  | zero => simp
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, akltCartesianNormalized_transferMap_eq,
+    rw [pow_succ', mul_apply_eq_comp, ih, akltCartesianNormalized_transferMap_eq,
       show ((1 / 2 : ℂ) • (X.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ)) +
           ((-1 / 3 : ℂ) ^ n) • (X - (1 / 2 : ℂ) • (X.trace • 1))).trace = X.trace by
         simp [trace_add, trace_sub, trace_smul, trace_one]; ring]
@@ -327,7 +327,7 @@ theorem akltCap_compression_quadratic_form (M : Matrix (Fin 2) (Fin 2) ℂ) :
   set W := akltCapEdgeIsometry; set X := akltCapPreVector M
   let E := Kraus.transferMap akltCartesianNormalized
   have hWX : ∀ N, Wᴴ * akltCapPreVector N = E N := fun N => by
-    ext a b; simp only [mul_apply, Fintype.sum_prod_type, conjTranspose_apply, W, E,
+    ext a b; simp only [Matrix.mul_apply, Fintype.sum_prod_type, conjTranspose_apply, W, E,
       akltCapEdgeIsometry, akltCapPreVector, of_apply, Kraus.transferMap_apply, Matrix.sum_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
     simp_rw [← conjTranspose_apply, akltCartesianNormalized_conjTranspose]
@@ -342,8 +342,8 @@ theorem akltCap_compression_quadratic_form (M : Matrix (Fin 2) (Fin 2) ℂ) :
   have hXX : (Xᴴ * X).trace = (Mᴴ * M).trace := by
     rw [show (Xᴴ * X).trace = ∑ i, ((M * akltCartesianNormalized i)ᴴ *
           (M * akltCartesianNormalized i)).trace by
-        simp only [Matrix.trace, diag_apply, mul_apply, Fintype.sum_prod_type, conjTranspose_apply,
-          X, akltCapPreVector, of_apply]; exact Finset.sum_comm,
+        simp only [Matrix.trace, diag_apply, Matrix.mul_apply, Fintype.sum_prod_type,
+          conjTranspose_apply, X, akltCapPreVector, of_apply]; exact Finset.sum_comm,
       ← Matrix.mul_one (Mᴴ * M), ← hE1, Kraus.transferMap_apply, Matrix.mul_sum, trace_sum]
     exact Finset.sum_congr rfl fun i _ => by
       rw [conjTranspose_mul, Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc, Matrix.mul_assoc,
@@ -359,11 +359,11 @@ theorem akltCap_compression_quadratic_form (M : Matrix (Fin 2) (Fin 2) ℂ) :
       simp only [Matrix.mul_assoc, X],
     show (Mᴴ * M).trace - ((E M)ᴴ * E M).trace = ((8 / 9 : ℝ) : ℂ) *
         ((M - ((1 / 2 : ℂ) * M.trace) • 1)ᴴ * (M - ((1 / 2 : ℂ) * M.trace) • 1)).trace by
-      simp only [E, akltCartesianNormalized_transferMap_eq, Matrix.trace, diag_apply, mul_apply,
-        Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, conjTranspose_apply,
-        Fin.sum_univ_two, Fin.isValue, zero_ne_one, one_ne_zero, ite_true, ite_false, smul_eq_mul,
-        star_sub, star_add, star_mul', star_div₀, star_one, star_zero, star_ofNat,
-        Complex.ofReal_div, Complex.ofReal_ofNat]; ring,
+      simp only [E, akltCartesianNormalized_transferMap_eq, Matrix.trace, diag_apply,
+        Matrix.mul_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply,
+        conjTranspose_apply, Fin.sum_univ_two, Fin.isValue, zero_ne_one, one_ne_zero, ite_true,
+        ite_false, smul_eq_mul, star_sub, star_add, star_mul', star_div₀, star_one, star_zero,
+        star_ofNat, Complex.ofReal_div, Complex.ofReal_ofNat]; ring,
     normSq_toEuclid, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
 
 private def finSuccEquiv (α : Type*) (n : ℕ) : (Fin (n + 1) → α) ≃ α × (Fin n → α) :=
@@ -375,9 +375,9 @@ private lemma akltWordSum_eq_transferMap_pow (N : ℕ) (X : Matrix (Fin 2) (Fin 
         (Kraus.evalWord akltCartesianNormalized (List.ofFn σ))ᴴ =
       (Kraus.transferMap akltCartesianNormalized ^ N) X := by
   induction N with
-  | zero => simp [Module.End.one_apply]
+  | zero => simp
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ← ih, Kraus.transferMap_apply,
+    rw [pow_succ', mul_apply_eq_comp, ← ih, Kraus.transferMap_apply,
       Fintype.sum_equiv (finSuccEquiv (Fin 3) n) _ (fun p => Kraus.evalWord akltCartesianNormalized
         (List.ofFn (Fin.cons p.1 p.2)) * X *
         (Kraus.evalWord akltCartesianNormalized (List.ofFn (Fin.cons p.1 p.2)))ᴴ)
@@ -407,7 +407,7 @@ private lemma akltBellProj_props :
     akltBellProj.IsHermitian ∧ akltBellProj * akltBellProj = akltBellProj := by
   constructor <;> (
     ext ⟨a, b⟩ ⟨c, d⟩
-    simp only [akltBellProj, conjTranspose_apply, mul_apply, Fintype.sum_prod_type,
+    simp only [akltBellProj, conjTranspose_apply, Matrix.mul_apply, Fintype.sum_prod_type,
       Fin.sum_univ_two, of_apply]
     fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> norm_num)
 
@@ -439,7 +439,7 @@ theorem akltCapDensity_eq_bell_decomp (N : ℕ) : let t : ℝ := (-1 / 3 : ℝ) 
         (Kraus.evalWord akltCartesianNormalized (List.ofFn σ))ᴴ) a a' =
         Kraus.evalWord akltCartesianNormalized (List.ofFn σ) a b *
           star (Kraus.evalWord akltCartesianNormalized (List.ofFn σ) a' b') by
-      simp only [mul_apply, single_apply, conjTranspose_apply, Fin.sum_univ_two]
+      simp only [Matrix.mul_apply, single_apply, conjTranspose_apply, Fin.sum_univ_two]
       fin_cases b <;> fin_cases b' <;> norm_num, star_mul', ← inv_sqrt_two_mul_star]; ring
   rw [hent, akltCartesianNormalized_transferMap_pow,
     show (Matrix.single b b' (1 : ℂ)).trace = if b = b' then (1 : ℂ) else 0 by
@@ -468,12 +468,12 @@ theorem akltCapDensity_bell_spectrum (N : ℕ) : let t : ℝ := (-1 / 3 : ℝ) ^
       if k = 0 then (((1 + 3 * t) / 4 : ℝ) : ℂ) else (((1 - t) / 4 : ℝ) : ℂ) := by
   intro t; let U := akltBellUnitary; let B := akltBellMat
   have hBB : Bᴴ * B = (2 : ℂ) • 1 := by
-    ext i j; simp only [B, akltBellMat, mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
+    ext i j; simp only [B, akltBellMat, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
       conjTranspose_apply, of_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     fin_cases i <;> fin_cases j <;> norm_num
   have hBPB : Bᴴ * akltBellProj * B =
       Matrix.diagonal fun k : Fin 4 => if k = 0 then (2 : ℂ) else 0 := by
-    ext i j; simp only [B, akltBellMat, akltBellProj, mul_apply, Fintype.sum_prod_type,
+    ext i j; simp only [B, akltBellMat, akltBellProj, Matrix.mul_apply, Fintype.sum_prod_type,
       Fin.sum_univ_two, conjTranspose_apply, of_apply, diagonal_apply]
     fin_cases i <;> fin_cases j <;> norm_num
   have hU : Uᴴ * U = 1 := by
@@ -628,7 +628,7 @@ private lemma akltParallelRows_data (b N : ℕ) :
           (fun M : Matrix (Fin 2) (Fin 2) ℂ => M x y) (akltCapDensity_marginals N).1) a a'
   · change (P b).submatrix e e * (P b).submatrix e e = pureMarginalAD (akltParallelRowsState b N)
     rw [submatrix_mul_equiv (P b) (P b) e e e]; ext p q; rw [hmargAD]
-    simp only [submatrix_apply, mul_apply, P, of_apply, e, Equiv.coe_fn_mk]
+    simp only [submatrix_apply, Matrix.mul_apply, P, of_apply, e, Equiv.coe_fn_mk]
     simp_rw [← Finset.prod_mul_distrib]
     rw [← Fintype.prod_sum fun r x =>
       akltCapSqrt N (p.1 r, p.2 r) x * akltCapSqrt N x (q.1 r, q.2 r)]
@@ -672,8 +672,8 @@ private lemma rootFidelity_pure_left_sq_le {n : Type*} [Fintype n] [DecidableEq 
     {ψ : n → ℂ} (hψ : star ψ ⬝ᵥ ψ = 1) {σ : Matrix n n ℂ} (hσ : σ.PosSemidef) :
     rootFidelity (vecMulVec ψ (star ψ)) σ ^ 2 ≤ (star ψ ⬝ᵥ (σ *ᵥ ψ)).re := by
   let v : Matrix n Unit ℂ := Matrix.of fun i _ => ψ i
-  have hP : vecMulVec ψ (star ψ) = v * vᴴ := by ext i j; simp [v, mul_apply, vecMulVec_apply]
-  have hv1 : vᴴ * v = 1 := by ext _ _; simpa [v, mul_apply, dotProduct] using hψ
+  have hP : vecMulVec ψ (star ψ) = v * vᴴ := by ext i j; simp [v, Matrix.mul_apply, vecMulVec_apply]
+  have hv1 : vᴴ * v = 1 := by ext _ _; simpa [v, Matrix.mul_apply, dotProduct] using hψ
   have hP_pos := posSemidef_vecMulVec_self_star ψ
   obtain ⟨U, hU, hUtr⟩ :=
     exists_mem_unitaryGroup_trace_eq_rootFidelity (vecMulVec ψ (star ψ)) σ
@@ -694,7 +694,7 @@ private lemma rootFidelity_pure_left_sq_le {n : Type*} [Fintype n] [DecidableEq 
     show ((S * v)ᴴ * (S * v)).trace = star ψ ⬝ᵥ (σ *ᵥ ψ) by
       rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Sᴴ, hSh,
         CFC.sqrt_mul_sqrt_self σ hσ.nonneg]
-      simp [Matrix.trace, mul_apply, v, dotProduct, mulVec]] at hcs
+      simp [Matrix.trace, Matrix.mul_apply, v, dotProduct, mulVec]] at hcs
 
 /-- **Exact `b`-row recovery upper bound against arbitrary joint CPTP channels**: for every
 `b, N : ℕ` and every joint CPTP channel `R`, the squared recovery fidelity is at most `g_N^b`.
@@ -718,8 +718,8 @@ theorem akltParallelRows_recovery_sq_fidelity_le (b N : ℕ)
     Matrix.of fun ⟨a, p⟩ ⟨e, d'⟩ => X (a, d') (e, p)
   let w : Fin r × D → ℂ := Mᴴ *ᵥ ψ; set t : ℝ := (star w ⬝ᵥ w).re
   have hmat : idTensorMap R (marginalAC ρ) = M * Mᴴ := by
-    ext ⟨a₁, p₁⟩ ⟨a₂, p₂⟩; rw [mul_apply, Fintype.sum_prod_type]
-    simp only [idTensorMap_apply, hKform, Matrix.sum_apply, mul_apply, bipartiteBlock_apply,
+    ext ⟨a₁, p₁⟩ ⟨a₂, p₂⟩; rw [Matrix.mul_apply, Fintype.sum_prod_type]
+    simp only [idTensorMap_apply, hKform, Matrix.sum_apply, Matrix.mul_apply, bipartiteBlock_apply,
       marginalAC, partialTraceRight_apply, submatrix_apply, Equiv.prodAssoc_apply, ρ,
       vecMulVec_apply, conjTranspose_apply, M, X, Ψ, V, transpose_apply, of_apply, Pi.star_apply,
       star_sum, star_mul']
@@ -741,14 +741,14 @@ theorem akltParallelRows_recovery_sq_fidelity_le (b N : ℕ)
   have hX : X * Xᴴ = pureMarginalAD ψ := by
     rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Vᵀ,
       show Vᵀ * (Vᵀ)ᴴ = 1 by
-        ext c₀ c₁; rw [mul_apply, Fintype.sum_prod_type]
-        simpa [V, conjTranspose_apply, mul_apply, Matrix.sum_apply, Matrix.one_apply, mul_comm,
-          eq_comm] using congrArg (fun N : Matrix C C ℂ => N c₁ c₀) hKres, Matrix.one_mul]
+        ext c₀ c₁; rw [Matrix.mul_apply, Fintype.sum_prod_type]
+        simpa [V, conjTranspose_apply, Matrix.mul_apply, Matrix.sum_apply, Matrix.one_apply,
+          mul_comm, eq_comm] using congrArg (fun N : Matrix C C ℂ => N c₁ c₀) hKres, Matrix.one_mul]
     ext ⟨a, d'⟩ ⟨a', d''⟩
-    simp [Ψ, pureMarginalAD, partialTraceRight_apply, vecMulVec_apply, mul_apply,
+    simp [Ψ, pureMarginalAD, partialTraceRight_apply, vecMulVec_apply, Matrix.mul_apply,
       conjTranspose_apply]; rfl
   have hY : Y * Yᴴ = (((2 : ℝ) ^ b)⁻¹ • (1 : Matrix A A ℂ)) ⊗ₖ σD := by
-    rw [← hmargA]; ext ⟨a, d'⟩ ⟨a', d''⟩; rw [mul_apply, Fintype.sum_prod_type]
+    rw [← hmargA]; ext ⟨a, d'⟩ ⟨a', d''⟩; rw [Matrix.mul_apply, Fintype.sum_prod_type]
     simp only [conjTranspose_apply, Y, of_apply, kroneckerMap_apply, partialTraceRight_apply,
       partialTraceLeft_apply, vecMulVec_apply, σD, Pi.star_apply, star_mul', star_star]
     rw [Finset.sum_mul]; simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]
@@ -774,7 +774,7 @@ theorem akltParallelRows_recovery_sq_fidelity_le (b N : ℕ)
         fun ⟨⟨e, d'⟩, ⟨a, p⟩⟩ => ⟨⟨e, p⟩, ⟨a, d'⟩⟩,
         fun _ => rfl, fun _ => rfl⟩
     rw [← hw_real, show (Yᴴ * X).trace = ∑ q : (Fin r × (C × D)) × (A × D),
-        Yᴴ q.1 q.2 * X q.2 q.1 by rw [Fintype.sum_prod_type]; simp [Matrix.trace, mul_apply],
+        Yᴴ q.1 q.2 * X q.2 q.1 by rw [Fintype.sum_prod_type]; simp [Matrix.trace, Matrix.mul_apply],
       Fintype.sum_equiv σ _ (fun q => w q.1 * (star (ψ q.2) * M q.2 q.1))
         (fun ⟨⟨e, p⟩, ⟨a, d'⟩⟩ => by simp [σ, Y, M]; ring), Fintype.sum_prod_type]
     simp_rw [← Finset.mul_sum]; refine Finset.sum_congr rfl fun ed _ => ?_
@@ -871,7 +871,7 @@ theorem akltParallelRows_collar_width_lower_bound
       _ ≤ Real.exp (-c) ^ b := pow_le_pow_left₀ (sq_nonneg _)
         ((akltOptimalSquaredFidelity_defect_bounds hN).2.trans
           (by simpa [c, sub_eq_add_neg, add_comm] using Real.add_one_le_exp (-c))) b
-      _ = _ := by rw [← Real.exp_nat_mul]; ring_nf
+      _ = _ := by rw [← Real.exp_natCast_mul]; ring_nf
     have h1 := Real.log_le_log h1mε hpow; rw [Real.log_exp] at h1
     rw [show L = -Real.log (1 - ε ^ 2) by simp [L, one_div, Real.log_inv]]; linarith
   have h9pos : (0 : ℝ) < (9 : ℝ) ^ N := by positivity

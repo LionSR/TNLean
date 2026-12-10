@@ -78,9 +78,8 @@ Source: the physical reduction in CPGSV21, Section IV.C.1, lines 2003–2011. -/
 theorem rank_regionReducedDensity_of_stateCoeff_smul {A B : Tensor Γ d}
     {c : ℂ} (hc : c ≠ 0) (hψ : stateCoeff B = c • stateCoeff A) (R : Finset V) :
     (regionReducedDensity B R).rank = (regionReducedDensity A R).rank := by
-  change Module.finrank ℂ (Matrix.mulVecLin (regionReducedDensity B R)).range =
-    Module.finrank ℂ (Matrix.mulVecLin (regionReducedDensity A R)).range
-  rw [range_regionReducedDensity_of_stateCoeff_smul hc hψ R]
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin,
+    range_regionReducedDensity_of_stateCoeff_smul hc hψ R]
 
 /-- The normalized physical reduced state depends only on the nonzero
 physical ray. The identity also holds when both vectors vanish.

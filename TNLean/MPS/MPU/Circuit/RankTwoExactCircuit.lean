@@ -62,7 +62,7 @@ private theorem two_pow_clog_le_two_mul {N : ℕ} (hN : 1 ≤ N) :
     2 ^ Nat.clog 2 N ≤ 2 * N := by
   by_cases h1 : N = 1
   · subst h1; norm_num
-  · have hlt := Nat.pow_pred_clog_lt_self (b := 2) (by decide) (by omega : 1 < N)
+  · have hlt := Nat.pow_pred_clog_lt_self 2 (by omega : 1 < N)
     have hpos : 0 < Nat.clog 2 N := Nat.clog_pos (by decide) (by omega)
     calc 2 ^ Nat.clog 2 N = 2 ^ (Nat.clog 2 N - 1 + 1) := by congr 1; omega
       _ = 2 * 2 ^ (Nat.clog 2 N - 1) := by rw [pow_succ, mul_comm]

@@ -101,9 +101,13 @@ This verifies the semi-regularity hypothesis of SCP10, Theorem 5.9. -/
 theorem isSemiRegular_toricCodeBondRep :
     Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp toricCodeBondRep) := by
   apply Representation.isSemiRegular_of_linearIndependent
-  exact linearIndependent_toricCodeBondRep.map'
-    Matrix.toLinAlgEquiv'.toLinearEquiv.toLinearMap
-    (LinearMap.ker_eq_bot.mpr Matrix.toLinAlgEquiv'.injective)
+  let E : Matrix ToricCodeGroup ToricCodeGroup ℂ ≃ₐ[ℂ] Module.End ℂ (ToricCodeGroup → ℂ) :=
+    Matrix.toLinAlgEquiv'
+  have h := linearIndependent_toricCodeBondRep.map' E.toLinearEquiv.toLinearMap
+    E.toLinearEquiv.ker
+  convert h using 1
+  funext g
+  rfl
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 
@@ -144,7 +148,7 @@ theorem finrank_span_toricCodeTorusState :
   let F := fun C : CommutingPairConjugacyClass ToricCodeGroup =>
     torusGClosureClass (width := width) (height := height) toricCodeBondRep
       (quantumDoublePrimalTensor ToricCodeGroup)
-      isGInjective_toricCodePrimalTensor_bondRep.invariant C.1
+      isGInjective_toricCodePrimalTensor_bondRep.invariant C.val
   change Module.finrank ℂ (Submodule.span ℂ (Set.range (F ∘ e.symm))) = 4
   rw [e.symm.surjective.range_comp,
     IsGInjective.finrank_span_torusGClosureClass_commuting_of_isSemiRegular

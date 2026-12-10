@@ -201,8 +201,6 @@ noncomputable def staircaseCrossTensorAlgEquiv :
         hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh
       map_smul' := staircaseCrossTensorVirtualOperation_smul A B hA hB
         hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh }
-    (staircaseCrossTensorVirtualOperation_one A B hA hB hATI hBTI hAB
-      hposA hposB hL hK ha0 haw hbh hxw hyh)
     (staircaseCrossTensorVirtualOperation_mul A B hA hB hATI hBTI hAB
       hposA hposB hL hK ha0 haw hbh hxw hyh)
 
@@ -256,15 +254,15 @@ theorem exists_staircaseWindowConjCoeffIdentity_normalized :
     let f : {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge W f} :=
       ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A
         (by omega) (by omega) ha0 haw hbh⟩
-    ∃ (hE : A.bondDim f.1 = B.bondDim f.1) (Z : GL (Fin (B.bondDim f.1)) ℂ),
-      ∀ (X : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    ∃ (hE : A.bondDim f.val = B.bondDim f.val) (Z : GL (Fin (B.bondDim f.val)) ℂ),
+      ∀ (X : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
         (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) W)
         (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ W)),
         (regionInteriorBondProd B W : ℂ) * regionInsertedCoeff A W f X σ τ =
           (regionInteriorBondProd A W : ℂ) * regionInsertedCoeff B W f
-            ((Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+            ((Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
               Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) X *
-              (↑Z⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ := by
+              (↑Z⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ := by
   obtain ⟨hE, Z, hZ⟩ := Matrix.matrixAlgEquiv_inner_of_fin
     (staircaseCrossTensorAlgEquiv A B hA hB hATI hBTI hAB
       hposA hposB hL hK ha0 haw hbh hxw hyh)

@@ -250,7 +250,7 @@ theorem cutOperator_sub_smul_one (k : ℕ) (X : Matrix (Fin L → Fin q) (Fin L 
     ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) (X - E • 1) =
       ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) X - E • 1 := by
   ext a b
-  simp [one_apply]
+  simp [Matrix.one_apply]
 
 /-- **Lemma `l:2`**, chain form, corrected (arXiv:1307.5143v1, algo53.tex, lines 347–359).
 Let `H = H_L + H_R + K`, with `H_L` supported on the first `k` sites, `H_R` on the others and
@@ -331,7 +331,7 @@ theorem re_inner_normalized_chainTrim_le
     have h1 : ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) (1 - K) =
         1 - ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) K := by
       ext a b
-      simp [one_apply]
+      simp [Matrix.one_apply]
     rwa [h1] at this
   have hHc0 : (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) H -
       (E₀ : ℂ) • 1).PosSemidef := by

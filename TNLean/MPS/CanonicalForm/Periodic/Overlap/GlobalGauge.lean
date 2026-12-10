@@ -215,9 +215,8 @@ theorem exists_unitary_globalGauge [NeZero m]
   · rw [hgs]; exact hShS
   · rw [hgs, hconj i, hA_cyclic i,
       Finset.sum_congr rfl (fun u (_ : u ∈ Finset.univ) => hprop u i), ← Finset.smul_sum]
-    congr 1
-    exact Equiv.sum_comp (Equiv.addRight q)
-      (fun v => U v * (Q v * B i * Q (v + 1)) * (U (v + 1))ᴴ)
+    exact congrArg (ζ • ·) (Equiv.sum_comp (Equiv.addRight q)
+      (fun v => U v * (Q v * B i * Q (v + 1)) * (U (v + 1))ᴴ))
 
 /-- A unitary global gauge in particular gives the invertible gauge recorded by
 `RepeatedBlocks`. -/

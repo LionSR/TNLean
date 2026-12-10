@@ -393,7 +393,7 @@ theorem exists_five_region_soft_uniform_clusters {L q k1 k2 k3 k4 ell : ℕ}
     happrox Bhat hBhat xi hxi herr
       (hLo.trans_lt (by linarith only [htau1] : tau / 400 < 1))
       (hHi.trans_lt (by linarith only [htau1] : tau / 400 < 1))
-  refine ⟨hclosed, hdim, ?_, ?_⟩
+  refine ⟨hclosed, by convert hdim using 0, ?_, ?_⟩
   · exact htargetOriginal.of_le (by linarith only [hLo])
   · exact horiginalTarget.of_le (by linarith only [hHi])
 

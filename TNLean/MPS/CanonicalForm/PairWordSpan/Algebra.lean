@@ -110,8 +110,11 @@ theorem pairEvalWordTuple_mem_pairAlgSpan {D₁ D₂ : ℕ}
   | nil =>
       exact (pairAlgSpan A B).one_mem
   | cons i w ih =>
-      have hgen : (A i, B i) ∈ pairAlgSpan A B := by
-        exact Algebra.subset_adjoin ⟨i, rfl⟩
+      have hgen : (A i, B i) ∈ pairAlgSpan A B :=
+        Algebra.subset_adjoin (Set.mem_range_self (f := fun i : Fin d => (A i, B i)) i)
+      have hcons : pairEvalWordTuple A B (i :: w) = (A i, B i) * pairEvalWordTuple A B w := by
+        simp [pairEvalWordTuple, Kraus.evalWord_cons]
+      rw [hcons]
       exact (pairAlgSpan A B).mul_mem hgen ih
 
 /-- The all-words pair span is closed under componentwise multiplication. -/
@@ -412,15 +415,15 @@ private theorem fstProjection_injective_of_rightAxisIdeal_eq_bot {D₁ D₂ : �
   apply Subtype.ext
   apply Prod.ext
   · exact hxy
-  · have hdiffS : x.1 - y.1 ∈ S := S.sub_mem x.2 y.2
-    have hfirst : x.1.1 - y.1.1 = 0 := sub_eq_zero.mpr hxy
-    have haxis : x.1.2 - y.1.2 ∈ rightAxisIdeal S hsnd := by
-      have hdiff : x.1 - y.1 = (0, x.1.2 - y.1.2) := by
+  · have hdiffS : x.val - y.val ∈ S := S.sub_mem x.property y.property
+    have hfirst : x.val.1 - y.val.1 = 0 := sub_eq_zero.mpr hxy
+    have haxis : x.val.2 - y.val.2 ∈ rightAxisIdeal S hsnd := by
+      have hdiff : x.val - y.val = (0, x.val.2 - y.val.2) := by
         apply Prod.ext
         · exact hfirst
         · rfl
       simpa [rightAxisIdeal] using (hdiff ▸ hdiffS)
-    have hbot : x.1.2 - y.1.2 ∈ (⊥ : TwoSidedIdeal (MatD D₂)) := by
+    have hbot : x.val.2 - y.val.2 ∈ (⊥ : TwoSidedIdeal (MatD D₂)) := by
       simpa [hright] using haxis
     exact sub_eq_zero.mp (by simpa using hbot)
 
@@ -432,15 +435,15 @@ private theorem sndProjection_injective_of_leftAxisIdeal_eq_bot {D₁ D₂ : ℕ
   intro x y hxy
   apply Subtype.ext
   apply Prod.ext
-  · have hdiffS : x.1 - y.1 ∈ S := S.sub_mem x.2 y.2
-    have hsecond : x.1.2 - y.1.2 = 0 := sub_eq_zero.mpr hxy
-    have haxis : x.1.1 - y.1.1 ∈ leftAxisIdeal S hfst := by
-      have hdiff : x.1 - y.1 = (x.1.1 - y.1.1, 0) := by
+  · have hdiffS : x.val - y.val ∈ S := S.sub_mem x.property y.property
+    have hsecond : x.val.2 - y.val.2 = 0 := sub_eq_zero.mpr hxy
+    have haxis : x.val.1 - y.val.1 ∈ leftAxisIdeal S hfst := by
+      have hdiff : x.val - y.val = (x.val.1 - y.val.1, 0) := by
         apply Prod.ext
         · rfl
         · exact hsecond
       simpa [leftAxisIdeal] using (hdiff ▸ hdiffS)
-    have hbot : x.1.1 - y.1.1 ∈ (⊥ : TwoSidedIdeal (MatD D₁)) := by
+    have hbot : x.val.1 - y.val.1 ∈ (⊥ : TwoSidedIdeal (MatD D₁)) := by
       simpa [hleft] using haxis
     exact sub_eq_zero.mp (by simpa using hbot)
   · exact hxy

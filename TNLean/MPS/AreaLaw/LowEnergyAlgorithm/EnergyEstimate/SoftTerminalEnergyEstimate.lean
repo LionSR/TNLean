@@ -138,7 +138,7 @@ theorem exists_native_soft_terminal_compressed_energy_estimate
         (R - (eSoft : ℂ) • 1) g) g) ≤ (2 + rho) * ‖g‖ ^ 2 := by
     intro g hg
     rw [hCeq]
-    exact hGenergy g hg
+    exact hGenergy g (by convert hg using 0)
   have hRnative : R = ManyBody.place (X := fun _ ↦ Fin q) J
       (K + (eSoft : ℂ) • 1) := by
     rw [ManyBody.place_add, ManyBody.place_smul, ManyBody.place_one]

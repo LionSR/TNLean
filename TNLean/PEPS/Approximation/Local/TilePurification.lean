@@ -42,7 +42,8 @@ theorem exists_lowRank_same_marginals (S : I → Finset V) {A : Matrix (Config X
   classical
   let (i : I) : FiniteDimensional ℝ
       (selfAdjoint (Matrix (RegionConfig X (S i)) (RegionConfig X (S i)) ℂ)) :=
-    inferInstanceAs (FiniteDimensional ℝ (selfAdjoint.submodule ℝ _))
+    inferInstanceAs (FiniteDimensional ℝ (selfAdjoint.submodule ℝ
+      (Matrix (RegionConfig X (S i)) (RegionConfig X (S i)) ℂ)))
   let F := LinearMap.pi (fun i ↦ realPart.comp (marginalMap (X := X) (S i)))
   obtain ⟨B, hB, htr, hF, hr⟩ := exists_rank_sq_le_same_measurements F hA
   refine ⟨B, hB, htr, fun i ↦ ?_, ?_⟩

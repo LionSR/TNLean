@@ -142,8 +142,6 @@ lemma mpo_fibOne_isStarProjection : IsStarProjection (MPOTensor.mpo fibOne N) :=
     rcases fibAdmissibility_eq_zero_or_one x with h | h <;> simp [h]
   · rw [Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
-    ext x
-    simp
 
 /-- Project result: blueprint `lem:asymex_fib_vacuum`, equation
 `eq:asymex_fib_vacuum_range`. **The range of the vacuum operator** is the span of the admissible
@@ -159,7 +157,7 @@ lemma range_mpo_fibOne :
   rw [hspan]
   ext v
   rw [Pi.mem_spanSubset_iff, LinearMap.mem_range]
-  simp only [Matrix.toLin'_apply, mpo_fibOne_mulVec, Set.mem_ofPred_eq]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mpo_fibOne_mulVec, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨w, rfl⟩ x hx
     rcases fibAdmissibility_eq_zero_or_one x with h | h
@@ -185,8 +183,8 @@ lemma ker_mpo_fibOne :
   rw [hspan]
   ext v
   rw [Pi.mem_spanSubset_iff, LinearMap.mem_ker]
-  simp only [Matrix.toLin'_apply, mpo_fibOne_mulVec, Set.mem_ofPred_eq, funext_iff,
-    Pi.zero_apply, mul_eq_zero, Nat.cast_eq_zero]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mpo_fibOne_mulVec, Set.mem_ofPred_eq,
+    funext_iff, Pi.zero_apply, mul_eq_zero, Nat.cast_eq_zero]
   refine forall_congr' fun x ↦ ?_
   tauto
 

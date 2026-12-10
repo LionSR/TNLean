@@ -199,7 +199,7 @@ private def angularPotential (P : Set (ℝ × ℝ)) (F : C(P, ℝ)) (a : ℤ × 
     (2 * Real.pi) else 0
 
 private theorem angularPotential_difference (P : Set (ℝ × ℝ)) (F : C(P, ℝ))
-    (hF : ∀ p : P, (F p : Real.Angle) = Complex.arg (asComplex p.1))
+    (hF : ∀ p : P, (F p : Real.Angle) = Complex.arg (asComplex p.val))
     (a b : ℤ × ℤ) (γ : unitInterval → ℝ × ℝ) (hγ : Continuous γ)
     (ha : γ 0 = corner a) (hb : γ 1 = corner b) (hp : ∀ t, γ t ∈ P)
     (g : unitInterval → ℝ) (hg : Continuous g)
@@ -227,6 +227,7 @@ private theorem angularPotential_difference (P : Set (ℝ × ℝ)) (F : C(P, ℝ
 private def cellEdge (a d : ℤ × ℤ) (t : unitInterval) : ℝ × ℝ :=
   corner a + (t : ℝ) • ((d.1 : ℝ), (d.2 : ℝ))
 
+@[fun_prop]
 private theorem continuous_cellEdge (a d : ℤ × ℤ) : Continuous (cellEdge a d) := by
   unfold cellEdge
   fun_prop
@@ -247,7 +248,7 @@ private theorem corner_im_ne_zero (a : ℤ × ℤ) : (asComplex (corner a)).im �
   omega
 
 private theorem angularPotential_horizontal (P : Set (ℝ × ℝ)) (F : C(P, ℝ))
-    (hF : ∀ p : P, (F p : Real.Angle) = Complex.arg (asComplex p.1))
+    (hF : ∀ p : P, (F p : Real.Angle) = Complex.arg (asComplex p.val))
     (a : ℤ × ℤ) (hp : ∀ t, cellEdge a east t ∈ P) :
     angularPotential P F (a + east) - angularPotential P F a = 0 := by
   let γ := cellEdge a east
@@ -266,7 +267,7 @@ private theorem angularPotential_horizontal (P : Set (ℝ × ℝ)) (F : C(P, ℝ
   simpa only [γ, cellEdge_one, cellEdge_zero, sub_self, zero_div] using he
 
 private theorem angularPotential_vertical (P : Set (ℝ × ℝ)) (F : C(P, ℝ))
-    (hF : ∀ p : P, (F p : Real.Angle) = Complex.arg (asComplex p.1))
+    (hF : ∀ p : P, (F p : Real.Angle) = Complex.arg (asComplex p.val))
     (a : ℤ × ℤ) (hp : ∀ t, cellEdge a north t ∈ P) :
     angularPotential P F (a + north) - angularPotential P F a = vortexVertical a := by
   let γ := cellEdge a north
@@ -361,13 +362,13 @@ instance integerClosedCellUnion_locallyPathConnectedSpace (A : Finset (ℤ × �
     ((convex_Icc (-1 / 2 : ℝ) (1 / 2)).prod
       (convex_Icc (-1 / 2 : ℝ) (1 / 2))).locallyPathConnectedSpace
   let f (a : {a // a ∈ A}) : C(S, ℝ × ℝ) :=
-    ⟨fun d => ((a.1.1 : ℝ), (a.1.2 : ℝ)) + d.1, continuous_const.add continuous_subtype_val⟩
+    ⟨fun d => ((a.val.1 : ℝ), (a.val.2 : ℝ)) + d.val, continuous_const.add continuous_subtypeVal⟩
   have hset : (⋃ a, Set.range (f a)) = integerClosedCellUnion A := by
     ext x
     constructor
     · intro hx
       obtain ⟨a, d, rfl⟩ := Set.mem_iUnion.mp hx
-      exact mem_iUnion_of_mem a.1 (mem_iUnion_of_mem a.2 ⟨d.1, d.2, rfl⟩)
+      exact mem_iUnion_of_mem a.val (mem_iUnion_of_mem a.property ⟨d.val, d.property, rfl⟩)
     · intro hx
       obtain ⟨a, hx⟩ := Set.mem_iUnion.mp hx
       obtain ⟨ha, d, hd, rfl⟩ := Set.mem_iUnion.mp hx
@@ -401,13 +402,13 @@ private theorem horizontal_cellEdge_mem (A : Finset (ℤ × ℤ)) (a : ℤ × �
     apply mem_iUnion_of_mem ha
     refine ⟨cellEdge a east t - ((a.1 : ℝ), (a.2 : ℝ)), ?_, add_sub_cancel _ _⟩
     constructor <;> constructor <;> simp [cellEdge, corner] <;>
-      linarith [t.2.1, t.2.2]
+      linarith [t.property.1, t.property.2]
   · apply mem_iUnion_of_mem (a - north)
     apply mem_iUnion_of_mem ha
     refine ⟨cellEdge a east t -
       (((a - north).1 : ℝ), ((a - north).2 : ℝ)), ?_, add_sub_cancel _ _⟩
     constructor <;> constructor <;> simp [cellEdge, corner, north] <;>
-      linarith [t.2.1, t.2.2]
+      linarith [t.property.1, t.property.2]
 
 private theorem vertical_cellEdge_mem (A : Finset (ℤ × ℤ)) (a : ℤ × ℤ)
     (ha : a ∈ A ∨ a - east ∈ A) (t : unitInterval) :
@@ -417,32 +418,32 @@ private theorem vertical_cellEdge_mem (A : Finset (ℤ × ℤ)) (a : ℤ × ℤ)
     apply mem_iUnion_of_mem ha
     refine ⟨cellEdge a north t - ((a.1 : ℝ), (a.2 : ℝ)), ?_, add_sub_cancel _ _⟩
     constructor <;> constructor <;> simp [cellEdge, corner] <;>
-      linarith [t.2.1, t.2.2]
+      linarith [t.property.1, t.property.2]
   · apply mem_iUnion_of_mem (a - east)
     apply mem_iUnion_of_mem ha
     refine ⟨cellEdge a north t -
       (((a - east).1 : ℝ), ((a - east).2 : ℝ)), ?_, add_sub_cancel _ _⟩
     constructor <;> constructor <;> simp [cellEdge, corner, east] <;>
-      linarith [t.2.1, t.2.2]
+      linarith [t.property.1, t.property.2]
 
 private theorem exists_angularLift_integerClosedCellUnion (A : Finset (ℤ × ℤ))
     (hSC : IsSimplyConnected (integerClosedCellUnion A)) (hzero : (0 : ℤ × ℤ) ∉ A) :
     ∃ F : C(integerClosedCellUnion A, ℝ),
-      ∀ p, (F p : Real.Angle) = Complex.arg (asComplex p.1) := by
+      ∀ p, (F p : Real.Angle) = Complex.arg (asComplex p.val) := by
   let : SimplyConnectedSpace (integerClosedCellUnion A) := hSC.simplyConnectedSpace
-  have hnonzero (p : integerClosedCellUnion A) : asComplex p.1 ≠ 0 := by
+  have hnonzero (p : integerClosedCellUnion A) : asComplex p.val ≠ 0 := by
     intro h
-    have hp : p.1 = 0 := by
+    have hp : p.val = 0 := by
       apply Prod.ext
       · simpa [asComplex] using congrArg Complex.re h
       · simpa [asComplex] using congrArg Complex.im h
-    exact zero_not_mem_integerClosedCellUnion A hzero (hp ▸ p.2)
+    exact zero_not_mem_integerClosedCellUnion A hzero (hp ▸ p.property)
   let f : C(integerClosedCellUnion A, Real.Angle) :=
-    ⟨fun p => Complex.arg (asComplex p.1), by
+    ⟨fun p => Complex.arg (asComplex p.val), by
       apply continuous_iff_continuousAt.mpr
       intro p
       exact (Complex.continuousAt_arg_coe_angle (hnonzero p)).comp
-        (f := fun p : integerClosedCellUnion A => asComplex p.1) (by
+        (f := fun p : integerClosedCellUnion A => asComplex p.val) (by
           unfold asComplex
           fun_prop)⟩
   obtain ⟨p₀, hp₀⟩ := hSC.nonempty
@@ -539,10 +540,10 @@ theorem infinite_integerCellComplement_component_of_isSimplyConnected
   let Γ := (SimpleGraph.addCayley {(1, 0), (0, 1)}).induce {a : ℤ × ℤ | a ∉ A}
   let C := Γ.connectedComponentMk v
   intro hfinite
-  let K := (hfinite.image (fun w : {a : ℤ × ℤ // a ∉ A} => w.1)).toFinset
-  have hK (a : ℤ × ℤ) : a ∈ K ↔ ∃ w : {a : ℤ × ℤ // a ∉ A}, w ∈ C.supp ∧ w.1 = a := by
+  let K := (hfinite.image (fun w : {a : ℤ × ℤ // a ∉ A} => w.val)).toFinset
+  have hK (a : ℤ × ℤ) : a ∈ K ↔ ∃ w : {a : ℤ × ℤ // a ∉ A}, w ∈ C.supp ∧ w.val = a := by
     exact Set.Finite.mem_toFinset _
-  have hv : v.1 ∈ K := (hK v.1).mpr ⟨v, rfl, rfl⟩
+  have hv : v.val ∈ K := (hK v.val).mpr ⟨v, rfl, rfl⟩
   have hclosure (a : ℤ × ℤ) (ha : a ∈ K) (b : ℤ × ℤ)
       (hne : a ≠ b)
       (hstep : ∃ d ∈ ({(1, 0), (0, 1)} : Set (ℤ × ℤ)), a + d = b ∨ a = b + d) :
@@ -553,11 +554,11 @@ theorem infinite_integerCellComplement_component_of_isSimplyConnected
       obtain ⟨w, hw, hwa⟩ := (hK a).mp ha
       let w' : {a : ℤ × ℤ // a ∉ A} := ⟨b, hb⟩
       have hadj : Γ.Adj w w' := by
-        change (SimpleGraph.addCayley {(1, 0), (0, 1)}).Adj w.1 b
+        change (SimpleGraph.addCayley {(1, 0), (0, 1)}).Adj w.val b
         rw [hwa]
         exact (SimpleGraph.addCayley_adj' _ _ _).mpr ⟨hne, hstep⟩
       exact (hK b).mpr ⟨w', (C.mem_supp_congr_adj hadj).mp hw, rfl⟩
-  apply not_finite_integerCellHole_of_isSimplyConnected A hSC K v.1 hv v.2
+  apply not_finite_integerCellHole_of_isSimplyConnected A hSC K v.val hv v.property
   · intro a ha
     refine hclosure a ha (a + (1, 0)) ?_ ?_
     · intro h
@@ -678,8 +679,8 @@ private theorem reachable_integer_line {V : Type*} (Γ : SimpleGraph V) (q : ℤ
 private theorem outside_integer_box_reachable (A : Finset (ℤ × ℤ)) (N : ℤ)
     (hA : ∀ a ∈ A, -N ≤ a.1 ∧ a.1 ≤ N ∧ -N ≤ a.2 ∧ a.2 ≤ N)
     (v w : {a : ℤ × ℤ // a ∉ A})
-    (hv : N < v.1.1 ∨ v.1.1 < -N ∨ N < v.1.2 ∨ v.1.2 < -N)
-    (hw : N < w.1.1 ∨ w.1.1 < -N ∨ N < w.1.2 ∨ w.1.2 < -N) :
+    (hv : N < v.val.1 ∨ v.val.1 < -N ∨ N < v.val.2 ∨ v.val.2 < -N)
+    (hw : N < w.val.1 ∨ w.val.1 < -N ∨ N < w.val.2 ∨ w.val.2 < -N) :
     ((SimpleGraph.addCayley {(1, 0), (0, 1)}).induce {a : ℤ × ℤ | a ∉ A}).Reachable v w := by
   let Γ := (SimpleGraph.addCayley {(1, 0), (0, 1)}).induce {a : ℤ × ℤ | a ∉ A}
   have hmem (x y : ℤ) (h : N < x ∨ x < -N ∨ N < y ∨ y < -N) : (x, y) ∉ A := by
@@ -716,13 +717,13 @@ private theorem outside_integer_box_reachable (A : Finset (ℤ × ℤ)) (N : ℤ
       omega
     · exact Prod.ext (by simp [q]) (by simp [q])
   have reach_anchor (v : {a : ℤ × ℤ // a ∉ A})
-      (hv : N < v.1.1 ∨ v.1.1 < -N ∨ N < v.1.2 ∨ v.1.2 < -N) : Γ.Reachable v anchor := by
-    by_cases hx : N < v.1.1 ∨ v.1.1 < -N
-    · exact (column v.1.1 hx v.1.2 (N + 1)).trans
-        (row (N + 1) (Or.inl (by omega)) v.1.1 (N + 1))
-    · have hy : N < v.1.2 ∨ v.1.2 < -N := by omega
-      exact (row v.1.2 hy v.1.1 (N + 1)).trans
-        (column (N + 1) (Or.inl (by omega)) v.1.2 (N + 1))
+      (hv : N < v.val.1 ∨ v.val.1 < -N ∨ N < v.val.2 ∨ v.val.2 < -N) : Γ.Reachable v anchor := by
+    by_cases hx : N < v.val.1 ∨ v.val.1 < -N
+    · exact (column v.val.1 hx v.val.2 (N + 1)).trans
+        (row (N + 1) (Or.inl (by omega)) v.val.1 (N + 1))
+    · have hy : N < v.val.2 ∨ v.val.2 < -N := by omega
+      exact (row v.val.2 hy v.val.1 (N + 1)).trans
+        (column (N + 1) (Or.inl (by omega)) v.val.2 (N + 1))
   exact (reach_anchor v hv).trans (reach_anchor w hw).symm
 
 private theorem connected_of_infinite_components
@@ -747,7 +748,7 @@ private theorem connected_of_infinite_components
     exact ⟨(abs_le.mp h1).1, (abs_le.mp h1).2, (abs_le.mp h2).1, (abs_le.mp h2).2⟩
   have hfar (v : {a : ℤ × ℤ // a ∉ A}) :
       ∃ w : {a : ℤ × ℤ // a ∉ A}, Γ.Reachable v w ∧
-        (N < w.1.1 ∨ w.1.1 < -N ∨ N < w.1.2 ∨ w.1.2 < -N) := by
+        (N < w.val.1 ∨ w.val.1 < -N ∨ N < w.val.2 ∨ w.val.2 < -N) := by
     have hi := hinfinite v
     let B : Set (ℤ × ℤ) := Set.Icc (-N) N ×ˢ Set.Icc (-N) N
     have hB : B.Finite := (Set.finite_Icc _ _).prod (Set.finite_Icc _ _)

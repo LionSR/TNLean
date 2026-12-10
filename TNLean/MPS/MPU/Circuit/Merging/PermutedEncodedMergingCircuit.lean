@@ -40,8 +40,8 @@ theorem conjTranspose_sitePermOp_mul_mul (τ : Equiv.Perm (Fin n))
     rw [ManyBody.conjTranspose_sitePermOp, inv_inv]
   rw [ManyBody.conjTranspose_sitePermOp, h]
   ext x y
-  simp only [mul_apply, ManyBody.sitePermOp_apply, conjTranspose_apply, submatrix_apply, ite_mul,
-    one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  simp only [Matrix.mul_apply, ManyBody.sitePermOp_apply, conjTranspose_apply, submatrix_apply,
+    ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   simp [apply_ite star, Equiv.Perm.coe_inv]
 
 /-- Multiplication by a site permutation reindexes the rows of any rectangular matrix.

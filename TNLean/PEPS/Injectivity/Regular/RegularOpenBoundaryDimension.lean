@@ -47,7 +47,7 @@ theorem rank_regularOpenRegionMatrix_of_isGInjective_of_connected
     (e : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} ≃ Fin b) :
     (regularOpenRegionMatrix a R e).rank = Fintype.card G ^ (b - 1) := by
   classical
-  rw [Matrix.rank,
+  rw [← Matrix.finrank_range_mulVecLin,
     (isGInjective_regularOpenRegionMatrix_of_connected a ha R hR e).finrank_range]
   exact finrank_regularBoundaryInvariants b hb
 
@@ -67,8 +67,8 @@ theorem not_range_le_regularOpenRegionMatrix_of_small_boundary
       LinearMap.range (L * M).mulVecLin := by
   classical
   intro h
-  have hle : (regularOpenRegionMatrix a R e).rank ≤ (L * M).rank :=
-    Submodule.finrank_mono h
+  have hle : (regularOpenRegionMatrix a R e).rank ≤ (L * M).rank := by
+    simpa only [Matrix.finrank_range_mulVecLin] using Submodule.finrank_mono h
   rw [rank_regularOpenRegionMatrix_of_isGInjective_of_connected a ha R hR hb e] at hle
   exact (not_le_of_gt hdim) (hle.trans ((Matrix.rank_mul_le_right L M).trans
     M.rank_le_card_width))

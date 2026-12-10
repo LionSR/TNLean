@@ -50,7 +50,7 @@ theorem trace_inverse_parityGrams (c s x y : ℂ) :
   rw [Matrix.inv_def, Matrix.inv_def]
   simp [parityRightGram, parityLeftGram, Matrix.det_fin_two,
     Matrix.adjugate_fin_two, Ring.inverse_eq_inv, Matrix.trace_fin_two,
-    Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+    Matrix.vecMul, dotProduct, Fin.sum_univ_two, -Matrix.transpose_of]
   ring_nf
   simp only [Complex.I_sq]
   ring_nf

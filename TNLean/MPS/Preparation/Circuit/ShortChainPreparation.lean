@@ -70,7 +70,7 @@ theorem exists_isPreparedInDepth_of_norm_eq_one (hd : 0 < d) (n₀ : ℕ) :
   let V : Matrix (Cfg d N) Unit ℂ := Matrix.of fun s _ => ψ s
   have hV : V.IsIsometry := by
     ext ⟨⟩ ⟨⟩
-    rw [mul_apply, one_apply_eq]
+    rw [Matrix.mul_apply, one_apply_eq]
     simp only [conjTranspose_apply, V, of_apply]
     rw [sum_star_mul_self_eq_norm_sq, hψ]
     norm_num

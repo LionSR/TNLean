@@ -105,25 +105,25 @@ theorem nonempty_equiv_iff_character_eq_general [Finite G]
   refine ⟨fun ⟨φ⟩ ↦ Representation.char_iso φ, fun hchar ↦ ?_⟩
   obtain ⟨s, hsA, hs⟩ := Representation.exists_isInternal_isAtom ρ
   obtain ⟨t, htA, ht⟩ := Representation.exists_isInternal_isAtom σ
-  let fS : s → (G → ℂ) := fun S ↦ S.1.toRepresentation.character
-  let fT : t → (G → ℂ) := fun T ↦ T.1.toRepresentation.character
+  let fS : s → (G → ℂ) := fun S ↦ S.val.toRepresentation.character
+  let fT : t → (G → ℂ) := fun T ↦ T.val.toRepresentation.character
   have hfib (χ : G → ℂ) : Nonempty ({S : s // fS S = χ} ≃ {T : t // fT T = χ}) := by
     apply Fintype.card_eq.mp
     simp only [Fintype.card_subtype]
     by_cases hS : ∃ S₀ : s, fS S₀ = χ
     · obtain ⟨S₀, rfl⟩ := hS
-      have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (hsA S₀.1 S₀.2)
-      have h1 := Representation.characterMultiplicity_eq_card ρ hsA hs S₀.1.toRepresentation
-      have h2 := Representation.characterMultiplicity_eq_card σ htA ht S₀.1.toRepresentation
+      have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (hsA S₀.val S₀.property)
+      have h1 := Representation.characterMultiplicity_eq_card ρ hsA hs S₀.val.toRepresentation
+      have h2 := Representation.characterMultiplicity_eq_card σ htA ht S₀.val.toRepresentation
       have hmult : Representation.characterMultiplicity ρ (fS S₀) =
           Representation.characterMultiplicity σ (fS S₀) := by
         simp [Representation.characterMultiplicity, hchar]
       exact Nat.cast_injective (R := ℂ) (h1.symm.trans (hmult.trans h2))
     · by_cases hT : ∃ T₀ : t, fT T₀ = χ
       · obtain ⟨T₀, rfl⟩ := hT
-        have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (htA T₀.1 T₀.2)
-        have h1 := Representation.characterMultiplicity_eq_card ρ hsA hs T₀.1.toRepresentation
-        have h2 := Representation.characterMultiplicity_eq_card σ htA ht T₀.1.toRepresentation
+        have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (htA T₀.val T₀.property)
+        have h1 := Representation.characterMultiplicity_eq_card ρ hsA hs T₀.val.toRepresentation
+        have h2 := Representation.characterMultiplicity_eq_card σ htA ht T₀.val.toRepresentation
         have hmult : Representation.characterMultiplicity ρ (fT T₀) =
             Representation.characterMultiplicity σ (fT T₀) := by
           simp [Representation.characterMultiplicity, hchar]
@@ -135,10 +135,11 @@ theorem nonempty_equiv_iff_character_eq_general [Finite G]
   let e : s ≃ t :=
     (Equiv.sigmaFiberEquiv fS).symm.trans
       ((Equiv.sigmaCongrRight eFib).trans (Equiv.sigmaFiberEquiv fT))
-  have he_char (S : s) : fT (e S) = fS S := (eFib (fS S) ⟨S, rfl⟩).2
-  have hsub (S : s) : Nonempty (S.1.toRepresentation.Equiv (e S).1.toRepresentation) := by
-    have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (hsA S.1 S.2)
-    have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (htA (e S).1 (e S).2)
+  have he_char (S : s) : fT (e S) = fS S := (eFib (fS S) ⟨S, rfl⟩).property
+  have hsub (S : s) : Nonempty (S.val.toRepresentation.Equiv (e S).val.toRepresentation) := by
+    have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (hsA S.val S.property)
+    have :=
+      Subrepresentation.isIrreducible_toRepresentation_of_isAtom (htA (e S).val (e S).property)
     exact (Representation.nonempty_equiv_iff_character_eq _ _).mpr (he_char S).symm
   let φ (S : s) := Classical.choice (hsub S)
   obtain ⟨F, hF⟩ := directSumMapOfEquiv hs ht e fun S ↦ (φ S).toLinearEquiv
@@ -147,7 +148,7 @@ theorem nonempty_equiv_iff_character_eq_general [Finite G]
     apply hs.linearMap_ext; intro S v hv
     simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     apply F.injective; rw [F.apply_symm_apply, hF S ⟨v, hv⟩,
-      hF S ⟨ρ g v, S.1.apply_mem_toSubmodule g hv⟩]
+      hF S ⟨ρ g v, S.val.apply_mem_toSubmodule g hv⟩]
     exact (congrArg Subtype.val (LinearMap.congr_fun ((φ S).isIntertwining' g) ⟨v, hv⟩)).symm
   ext v; have h := LinearMap.congr_fun hlin v
   simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at h
@@ -210,7 +211,7 @@ private theorem posDef_sqrt_and_invSqrt {X : Type*} [Fintype X] [DecidableEq X]
       hcomm (fun t ↦ ((Real.sqrt t)⁻¹ : ℂ)) A hA⟩⟩
   · simp only [P, D, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
-    congr 2; congr 1; funext i; simp
+    congr 2
   · simp only [Pinv, Di, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
     congr 2; congr 1; funext i; simp
@@ -254,9 +255,9 @@ theorem exists_unitary_intertwiner_iff_trace_eq [Finite G]
     let ρ₁ : Representation ℂ G (X → ℂ) := Matrix.toLinAlgEquiv'.toMonoidHom.comp U₁
     let ρ₂ : Representation ℂ G (Y → ℂ) := Matrix.toLinAlgEquiv'.toMonoidHom.comp U₂
     have hchar : ρ₁.character = ρ₂.character := funext fun g ↦ by
-      change LinearMap.trace ℂ _ (Matrix.toLin' (U₁ g)) =
-        LinearMap.trace ℂ _ (Matrix.toLin' (U₂ g))
-      rw [Matrix.trace_toLin'_eq, Matrix.trace_toLin'_eq, htr g]
+      change LinearMap.trace ℂ _ (Matrix.mulVecLin (U₁ g)) =
+        LinearMap.trace ℂ _ (Matrix.mulVecLin (U₂ g))
+      rw [Matrix.trace_mulVecLin_eq, Matrix.trace_mulVecLin_eq, htr g]
     obtain ⟨e⟩ := (nonempty_equiv_iff_character_eq_general ρ₁ ρ₂).mpr hchar
     let A : Matrix Y X ℂ := LinearMap.toMatrix' e.toLinearEquiv.toLinearMap
     let B : Matrix X Y ℂ := LinearMap.toMatrix' e.toLinearEquiv.symm.toLinearMap
@@ -269,9 +270,9 @@ theorem exists_unitary_intertwiner_iff_trace_eq [Finite G]
         smul_eq_mul, mul_one] using e.toLinearEquiv.finrank_eq
     have hA_int (g : G) : A * U₁ g = U₂ g * A := by
       have h := congrArg LinearMap.toMatrix' (e.isIntertwining' g)
-      change LinearMap.toMatrix' (e.toLinearEquiv.toLinearMap.comp (Matrix.toLin' (U₁ g))) =
-        LinearMap.toMatrix' ((Matrix.toLin' (U₂ g)).comp e.toLinearEquiv.toLinearMap) at h
-      simpa only [A, LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin'] using h
+      change LinearMap.toMatrix' (e.toLinearEquiv.toLinearMap.comp (Matrix.mulVecLin (U₁ g))) =
+        LinearMap.toMatrix' ((Matrix.mulVecLin (U₂ g)).comp e.toLinearEquiv.toLinearMap) at h
+      simpa only [A, LinearMap.toMatrix'_comp, Matrix.toMatrix'_mulVecLin] using h
     have hH : (Aᴴ * A).PosDef := by
       refine Matrix.PosDef.of_dotProduct_mulVec_pos (Matrix.isHermitian_conjTranspose_mul_self A)
         fun x hx ↦ ?_
@@ -489,8 +490,8 @@ private theorem character_inflatedMultiplicityRegularRep (N : Subgroup G) [N.Nor
     [Fintype (G ⧸ N)] [DecidableEq (G ⧸ N)] [DecidablePred (· ∈ N)] (r : ℕ) (g : G) :
     (inflatedMultiplicityRegularRep N r).character g =
       if g ∈ N then ((r * Nat.card (G ⧸ N) : ℕ) : ℂ) else 0 := by
-  change LinearMap.trace ℂ _ (Matrix.toLin' (inflatedMultiplicityRegularMatrix N r g)) = _
-  rw [Matrix.trace_toLin'_eq]
+  change LinearMap.trace ℂ _ (Matrix.mulVecLin (inflatedMultiplicityRegularMatrix N r g)) = _
+  rw [Matrix.trace_mulVecLin_eq]
   change (leftRegularMatrix (G ⧸ N) (QuotientGroup.mk g) ⊗ₖ
       (1 : Matrix (Fin r) (Fin r) ℂ)).trace = _
   rw [Matrix.trace_kronecker, Matrix.trace_one, Fintype.card_fin, trace_leftRegularMatrix,
@@ -626,7 +627,7 @@ theorem unitary_tensorSelf_equiv_tensorTrivial_iff [Finite G]
         simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp (hU g),
       Matrix.one_kronecker_one]
   have hρtr (g : G) : ρ.character g = (U g).trace := by
-    change LinearMap.trace ℂ _ (Matrix.toLin' (U g)) = _; exact Matrix.trace_toLin'_eq (U g)
+    change LinearMap.trace ℂ _ (Matrix.mulVecLin (U g)) = _; exact Matrix.trace_mulVecLin_eq (U g)
   have htr_iff : (∀ g, (Utens g).trace = (Utriv g).trace) ↔
       ∀ g, ρ.character g ^ 2 = (m : ℂ) * ρ.character g := forall_congr' fun g ↦ by
     change (U g ⊗ₖ U g).trace = (U g ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)).trace ↔ _
@@ -643,8 +644,8 @@ theorem unitary_tensorSelf_equiv_tensorTrivial_iff [Finite G]
       (inflatedMultiplicityRegularMatrix N r g).trace =
         if g ∈ N then ((r * Nat.card (G ⧸ N) : ℕ) : ℂ) else 0 := by
     rw [← character_inflatedMultiplicityRegularRep N r g]
-    change _ = LinearMap.trace ℂ _ (Matrix.toLin' (inflatedMultiplicityRegularMatrix N r g))
-    exact (Matrix.trace_toLin'_eq _).symm
+    change _ = LinearMap.trace ℂ _ (Matrix.mulVecLin (inflatedMultiplicityRegularMatrix N r g))
+    exact (Matrix.trace_mulVecLin_eq _).symm
   constructor
   · rintro ⟨hm, r, hr, hmul, ⟨φ⟩⟩
     rw [hker] at hmul
@@ -686,8 +687,8 @@ theorem tensorSelf_equiv_tensorTrivial_iff_of_faithful [Fintype G] [DecidableEq 
   have hchar_mult (r : ℕ) (g : G) :
       (multiplicityRegularRep G r).character g =
         if g = 1 then ((r * Fintype.card G : ℕ) : ℂ) else 0 := by
-    change LinearMap.trace ℂ _ (Matrix.toLin' (multiplicityRegularMatrix G r g)) = _
-    rw [Matrix.trace_toLin'_eq]
+    change LinearMap.trace ℂ _ (Matrix.mulVecLin (multiplicityRegularMatrix G r g)) = _
+    rw [Matrix.trace_mulVecLin_eq]
     change (leftRegularMatrix G g ⊗ₖ (1 : Matrix (Fin r) (Fin r) ℂ)).trace = _
     rw [Matrix.trace_kronecker, Matrix.trace_one, Fintype.card_fin, trace_leftRegularMatrix]
     split_ifs <;> push_cast <;> ring

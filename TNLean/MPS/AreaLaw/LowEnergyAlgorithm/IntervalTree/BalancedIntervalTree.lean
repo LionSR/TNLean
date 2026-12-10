@@ -140,7 +140,7 @@ theorem balancedIntervalSpace_invariant_of_midpoint {L q width : ℕ}
     this (r - p) p r rfl hpr hrL
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro p r hlen hpr hrL
     by_cases hshort : r - p ≤ width
     · rw [balancedIntervalSpace_of_short operation hwidth hshort]
@@ -209,7 +209,7 @@ theorem length_balancedIntervalMergeList_le (width : ℕ) (hwidth : 1 ≤ width)
     this (r - p) p r rfl
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro p r hlen
     by_cases hshort : r - p ≤ width
     · rw [balancedIntervalMergeList, dite_eq_left hshort]
@@ -241,7 +241,7 @@ theorem bounds_of_mem_balancedIntervalMergeList (width : ℕ) (hwidth : 1 ≤ wi
     this (r - p) p r rfl hpr J hJ
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro p r hlen hpr J hJ
     by_cases hshort : r - p ≤ width
     · rw [balancedIntervalMergeList, dite_eq_left hshort] at hJ
@@ -289,7 +289,7 @@ theorem mem_balancedIntervalMergeList_trans (width : ℕ) (hwidth : 1 ≤ width)
     this (r - p) p r rfl J K hJ hK
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro p r hlen J K hJ hK
     by_cases hshort : r - p ≤ width
     · rw [balancedIntervalMergeList, dite_eq_left hshort] at hJ
@@ -396,7 +396,7 @@ theorem measurable_projectionMatrix_and_dependsOn_independentIntervalTree
     this (r - p) p r rfl hpr hrL
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro p r hlen hpr hrL
     by_cases hshort : r - p ≤ width
     · have hS : S p r = fun _ ↦ ⊤ := by

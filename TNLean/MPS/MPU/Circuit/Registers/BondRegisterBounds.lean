@@ -35,7 +35,7 @@ theorem bond_register_dimension_bounds {d r : ℕ} (hd : 2 ≤ d) (hr : 0 < r) :
       d ^ Nat.clog d r = d ^ ((Nat.clog d r - 1) + 1) := by congr 1; omega
       _ = d ^ (Nat.clog d r - 1) * d := pow_succ _ _
       _ ≤ r * d := Nat.mul_le_mul_right d
-        (Nat.le_of_lt (Nat.pow_pred_clog_lt_self (by omega) hr1))
+        (Nat.le_of_lt (Nat.pow_pred_clog_lt_self d hr1))
       _ = d * r := Nat.mul_comm _ _
   · have : r = 1 := by omega
     simpa only [this, Nat.clog_one_right, pow_zero, mul_one] using (by omega : 1 ≤ d)

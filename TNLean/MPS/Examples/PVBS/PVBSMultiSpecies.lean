@@ -102,7 +102,7 @@ theorem isStarProjection_pvbsMultiLocalMatrix (η : Fin n → Fin n → ℂ) :
   have h : (toEuclideanLin (pvbsMultiLocalMatrix q η)).IsSymmetricProjection := by
     rw [pvbsMultiLocalMatrix, toEuclideanLin.apply_symm_apply]
     exact Submodule.isSymmetricProjection_starProjection _
-  exact ⟨toEuclideanLin.injective (by rw [Matrix.toEuclideanLin_mul]; exact h.1.eq),
+  exact ⟨toEuclideanLin.injective (by rw [Matrix.toEuclideanLin_mul]; exact h.isIdempotentElem.eq),
     (Matrix.isSymmetric_toEuclideanLin_iff.mp h.isSymmetric).isSelfAdjoint⟩
 /-- `pvbsMultiLocalMatrix q η` is positive semidefinite. -/
 theorem posSemidef_pvbsMultiLocalMatrix (η : Fin n → Fin n → ℂ) :
@@ -244,9 +244,9 @@ private theorem commute_of_localStep {q : Fin n → ℂ} {N : ℕ}
     Finset.card_bij (fun x _ => swap a b x) (fun _ hx => by simpa using hx)
       (fun _ _ _ _ h => (swap a b).injective h)
       (fun y hy => ⟨swap a b y, by simpa using hy, by simp⟩)
-  apply Matrix.toLin'.injective; apply LinearMap.ext; intro v; funext σ
-  simp only [Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_apply, pvbsSpeciesNumberMatrix,
-    Matrix.mulVec_diagonal, hM, hcnt]; unfold pvbsLocalStep; dsimp only; split_ifs <;> ring
+  apply Matrix.mulVec_injective; funext v σ
+  simp only [← Matrix.mulVec_mulVec, pvbsSpeciesNumberMatrix, Matrix.mulVec_diagonal, hM, hcnt]
+  unfold pvbsLocalStep; dsimp only; split_ifs <;> ring
 /-- The two-site projector `h_{q, η}` commutes with every species-number operator `𝒩_i`. -/
 theorem commute_pvbsMultiLocalMatrix_speciesNumber (hη : IsPVBSExchangePhase η) (i : Fin n) :
     Commute (pvbsMultiLocalMatrix q η) (pvbsSpeciesNumberMatrix i 2) :=
@@ -269,8 +269,8 @@ end LocalAndConservation
 theorem pvbsMultiLocalMatrix_one_eq_parentInteraction (q : Fin 1 → ℂ) {η : Fin 1 → Fin 1 → ℂ}
     (hη : IsPVBSExchangePhase η) :
     pvbsMultiLocalMatrix q η = LinearMap.toMatrix' (parentInteraction (pvbsTensor (q 0)) 2) := by
-  apply Matrix.toLin'.injective; apply LinearMap.ext; intro v; funext σ
-  rw [Matrix.toLin'_apply, Matrix.toLin'_toMatrix', pvbsMultiLocalMatrix_mulVec_apply q hη,
+  apply Matrix.mulVec_injective; funext v σ
+  rw [LinearMap.toMatrix'_mulVec, pvbsMultiLocalMatrix_mulVec_apply q hη,
     parentInteraction_pvbs_complex_two_apply]
   simpa [show ∀ x : Fin 2, (if x = 0 then (0 : Fin 2) else 1) = x from fun x => by
     fin_cases x <;> rfl] using pvbsLocalStep_single_species_eq q η 0
@@ -625,13 +625,16 @@ private theorem exists_perm_of_same_speciesSet {N : ℕ} {σ τ : Cfg (n + 1) N}
     have h1 : i ∈ pvbsSpeciesSet ρ₁ := Finset.mem_filter.mpr ⟨Finset.mem_univ _, x, hi.symm⟩
     obtain ⟨y, hy⟩ := (Finset.mem_filter.mp (h ▸ h1)).2; exact ⟨y, hy.trans hi⟩
   let g (y : {y : Fin N // τ y ≠ 0}) : {x : Fin N // σ x ≠ 0} :=
-    ⟨(hmem τ σ heq.symm y.1 y.2).choose, by rw [(hmem τ σ heq.symm y.1 y.2).choose_spec]; exact y.2⟩
-  have hg (y) : σ (g y).1 = τ y.1 := (hmem τ σ heq.symm y.1 y.2).choose_spec
+    ⟨(hmem τ σ heq.symm y.val y.property).choose, by
+      rw [(hmem τ σ heq.symm y.val y.property).choose_spec]; exact y.property⟩
+  have hg (y) : σ (g y).val = τ y.val := (hmem τ σ heq.symm y.val y.property).choose_spec
   let eNz : {y : Fin N // τ y ≠ 0} ≃ {x : Fin N // σ x ≠ 0} := Equiv.ofBijective g
-    ⟨fun y₁ y₂ h => Subtype.ext (hτ _ _ y₁.2 (by rw [← hg y₁, ← hg y₂, congrArg Subtype.val h])),
+    ⟨fun y₁ y₂ h => Subtype.ext
+      (hτ _ _ y₁.property (by rw [← hg y₁, ← hg y₂, congrArg Subtype.val h])),
      fun x => by
-       obtain ⟨y, hy⟩ := hmem σ τ heq x.1 x.2
-       exact ⟨⟨y, hy ▸ x.2⟩, Subtype.ext (hσ _ _ (by rw [hg, hy]; exact x.2) ((hg _).trans hy))⟩⟩
+       obtain ⟨y, hy⟩ := hmem σ τ heq x.val x.property
+       exact ⟨⟨y, hy ▸ x.property⟩,
+         Subtype.ext (hσ _ _ (by rw [hg, hy]; exact x.property) ((hg _).trans hy))⟩⟩
   let eZ : {y : Fin N // ¬ τ y ≠ 0} ≃ {x : Fin N // ¬ σ x ≠ 0} := Fintype.equivOfCardEq <| by
     have := Fintype.card_subtype_compl (fun x : Fin N => σ x ≠ 0)
     have := Fintype.card_subtype_compl (fun y : Fin N => τ y ≠ 0)
@@ -642,16 +645,17 @@ private theorem exists_perm_of_same_speciesSet {N : ℕ} {σ τ : Cfg (n + 1) N}
   · rw [Equiv.sumCompl_symm_apply_of_pos (p := fun y : Fin N => τ y ≠ 0) hy]
     exact (hg ⟨y, hy⟩).symm
   · rw [Equiv.sumCompl_symm_apply_of_neg (p := fun y : Fin N => τ y ≠ 0) hy]
-    exact (not_not.mp hy).trans (not_not.mp (eZ ⟨y, hy⟩).2).symm
+    exact (not_not.mp hy).trans (not_not.mp (eZ ⟨y, hy⟩).property).symm
 /-- Exact spanning theorem for `ker H^{open}_{q, η, N}` when `∀ i, q i ≠ 0`
 (Bachmann--Nachtergaele, arXiv:1112.4097, Section II, eqs. (1)–(6)). -/
 theorem ker_pvbsMultiOpenInteraction_eq_span (hq : ∀ i, q i ≠ 0) (hη : IsPVBSExchangePhase η)
     (N : ℕ) : ker (toEuclideanLin (Hopen q η N).hamiltonian) =
-      Submodule.span ℂ (Set.range fun S : {S : Finset (Fin n) // S.card ≤ N} => ψOpen q η N S.1) :=
+      Submodule.span ℂ
+        (Set.range fun S : {S : Finset (Fin n) // S.card ≤ N} => ψOpen q η N S.val) :=
   by
   classical
   refine le_antisymm ?_ (Submodule.span_le.mpr fun _ ⟨S, hS⟩ =>
-    hS ▸ pvbsMultiOpenGroundState_mem_ker hq hη N S.1)
+    hS ▸ pvbsMultiOpenGroundState_mem_ker hq hη N S.val)
   intro v hv; let r : Cfg (n + 1) N → ℂ := fun σ => v σ / wt q η σ
   have hker := (pvbsMultiOpen_mem_ker_iff (q := q) (η := η) N v).mp hv
   have hqext : ∀ a : Fin (n + 1), extP q a ≠ 0 := Fin.cases one_ne_zero hq
@@ -688,17 +692,17 @@ theorem ker_pvbsMultiOpenInteraction_eq_span (hq : ∀ i, q i ≠ 0) (hη : IsPV
       (fun _ _ _ _ h => Fin.succ_injective n h)).trans
       (by simpa using Finset.card_image_le (s := (univ : Finset (Fin N))) (f := σ))
   rw [show v = ∑ S : {S : Finset (Fin n) // S.card ≤ N},
-      r (exists_cfg_of_speciesSet (N := N) S.2).choose • ψOpen q η N S.1 by
+      r (exists_cfg_of_speciesSet (N := N) S.property).choose • ψOpen q η N S.val by
     ext σ; simp only [WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul,
       pvbsMultiOpenGroundState]
     by_cases hnd : NoDuplicateSpecies σ
     · let S₀ : {S : Finset (Fin n) // S.card ≤ N} := ⟨pvbsSpeciesSet σ, hcard_le σ⟩
       rw [Finset.sum_eq_single S₀ (fun S _ hne => by
-        simp [show pvbsSpeciesSet σ ≠ S.1 from fun h => hne (Subtype.ext h.symm)]) (by simp)]
+        simp [show pvbsSpeciesSet σ ≠ S.val from fun h => hne (Subtype.ext h.symm)]) (by simp)]
       simp only [S₀, hnd, and_self, ↓reduceIte]
-      obtain ⟨hnd0, hset0⟩ := (exists_cfg_of_speciesSet (N := N) S₀.2).choose_spec
+      obtain ⟨hnd0, hset0⟩ := (exists_cfg_of_speciesSet (N := N) S₀.property).choose_spec
       obtain ⟨π, hπ⟩ := exists_perm_of_same_speciesSet hnd0 hnd hset0
-      rw [show r (exists_cfg_of_speciesSet (N := N) S₀.2).choose = r σ by rw [hπ, hperm _ π]]
+      rw [show r (exists_cfg_of_speciesSet (N := N) S₀.property).choose = r σ by rw [hπ, hperm _ π]]
       exact (div_mul_cancel₀ _ (wt_ne_zero hq hη σ)).symm
     · rw [hdup σ hnd, Finset.sum_eq_zero fun _ _ => by simp [hnd]]]
   exact Submodule.sum_mem _ fun S _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨S, rfl⟩)
@@ -708,7 +712,7 @@ theorem finrank_ker_pvbsMultiOpenInteraction (hq : ∀ i, q i ≠ 0) (hη : IsPV
     (N : ℕ) : Module.finrank ℂ (ker (toEuclideanLin (Hopen q η N).hamiltonian)) =
       ∑ k ∈ Finset.range (min n N + 1), Nat.choose n k := by
   classical
-  let f (S : {S : Finset (Fin n) // S.card ≤ N}) := ψOpen q η N S.1
+  let f (S : {S : Finset (Fin n) // S.card ≤ N}) := ψOpen q η N S.val
   have hli : LinearIndependent ℂ f := Fintype.linearIndependent_iff.mpr fun a ha S => by
     have hS := congrArg (⟪f S, ·⟫_ℂ) ha
     simp only [inner_zero_right, inner_sum, inner_smul_right] at hS
@@ -716,7 +720,7 @@ theorem finrank_ker_pvbsMultiOpenInteraction (hq : ∀ i, q i ≠ 0) (hη : IsPV
       rw [inner_pvbsMultiOpenGroundState_eq_zero q η N (fun h => hTS (Subtype.ext h.symm)),
         mul_zero]) (by simp)] at hS
     exact (mul_eq_zero.mp hS).resolve_right
-      ((inner_self_ne_zero (𝕜 := ℂ)).mpr (pvbsMultiOpenGroundState_ne_zero hq hη S.2))
+      ((inner_self_ne_zero (𝕜 := ℂ)).mpr (pvbsMultiOpenGroundState_ne_zero hq hη S.property))
   rw [ker_pvbsMultiOpenInteraction_eq_span hq hη N, finrank_span_eq_card hli, Fintype.card_subtype,
     Finset.card_eq_sum_card_fiberwise (f := Finset.card) (t := Finset.range (min n N + 1))
       fun S hS => Finset.mem_range.mpr (by have := S.card_le_univ; simp at this hS; omega)]
@@ -794,7 +798,8 @@ theorem pvbsMultiRingSymmState_mem_ker_and_finrank_ge_two {N : ℕ} (hN : 2 ≤ 
   have hli : LinearIndependent ℂ (![⟨vac, hker_vac⟩, ⟨ψ, hker_symm⟩] :
       Fin 2 → ker (toEuclideanLin (Hring q η N).hamiltonian)) :=
     linearIndependent_fin2.mpr ⟨fun h => hne (congrArg Subtype.val h), fun a ha => by
-      have h0 : ⟪vac, a • ψ⟫_ℂ = ⟪vac, vac⟫_ℂ := congrArg (fun w => ⟪vac, w.1⟫_ℂ) ha
+      have h1 : a • ψ = vac := by simpa using congrArg Subtype.val ha
+      have h0 : ⟪vac, a • ψ⟫_ℂ = ⟪vac, vac⟫_ℂ := by rw [h1]
       rw [inner_smul_right, horth, mul_zero, show ⟪vac, vac⟫_ℂ = 1 by simp [vac]] at h0
       exact one_ne_zero h0.symm⟩
   simpa using hli.fintype_card_le_finrank

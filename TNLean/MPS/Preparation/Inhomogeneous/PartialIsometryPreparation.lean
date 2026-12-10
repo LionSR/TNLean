@@ -171,20 +171,20 @@ theorem exists_blockUnitary_isometricExtension_of_encoding (hd : 0 < d)
     U i (blockInputCfg hd (n + 1) dig (virtualPairEquiv D x).1 (virtualPairEquiv D x).2)
   have hWZ : W = (of fun i y => Z i y) * star T := by
     ext i x
-    simp only [W, of_apply, mul_apply]
+    simp only [W, of_apply, Matrix.mul_apply]
     exact hUZ x i
   refine ⟨U, W, hU, ?_, ?_, fun l r' τ => ?_⟩
   · -- the columns of `W` are columns of the unitary `U` at distinct configurations
     have hUu := Unitary.star_mul_self_of_mem hU.mem_unitaryGroup
     ext x x'
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     have h := congrFun (congrFun hUu
       (blockInputCfg hd (n + 1) dig (virtualPairEquiv D x).1 (virtualPairEquiv D x).2))
       (blockInputCfg hd (n + 1) dig (virtualPairEquiv D x').1 (virtualPairEquiv D x').2)
-    rw [mul_apply] at h
+    rw [Matrix.mul_apply] at h
     simp only [W, conjTranspose_apply, of_apply]
     simp only [star_apply] at h
-    rw [h, one_apply, one_apply]
+    rw [h, Matrix.one_apply, Matrix.one_apply]
     refine if_congr ⟨fun hxx => ?_, fun hxx => by rw [hxx]⟩ rfl rfl
     obtain ⟨h1, h2⟩ := blockInputCfg_injective hd (by omega) hdig hxx
     exact (virtualPairEquiv D).injective (Prod.ext h1 h2)

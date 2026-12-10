@@ -140,12 +140,12 @@ private noncomputable def leftContraction {L q D : ℕ} (A : OBCChainTensor q D 
   ∑ l : (j : {j : Fin (L + 1) // j < k}) → Fin (A.bondDim j),
     ∏ i : {i : Fin L // i ∈ interval L 0 k},
       A.tensor i (a i)
-        (leftBondPath (fun j ↦ Fin (A.bondDim j)) k z l i.1.castSucc
+        (leftBondPath (fun j ↦ Fin (A.bondDim j)) k z l i.val.castSucc
           (by simpa only [Fin.le_def, Fin.val_castSucc, Fin.val_succ] using
-            (Nat.le_of_lt (mem_interval.mp i.2).2)))
-        (leftBondPath (fun j ↦ Fin (A.bondDim j)) k z l i.1.succ
+            (Nat.le_of_lt (mem_interval.mp i.property).2)))
+        (leftBondPath (fun j ↦ Fin (A.bondDim j)) k z l i.val.succ
           (by simpa only [Fin.le_def, Fin.val_castSucc, Fin.val_succ] using
-            (Nat.succ_le_of_lt (mem_interval.mp i.2).2)))
+            (Nat.succ_le_of_lt (mem_interval.mp i.property).2)))
 
 /-- Contract the tensors on the right of the cut, keeping its bond index fixed. -/
 private noncomputable def rightContraction {L q D : ℕ} (A : OBCChainTensor q D L)
@@ -154,13 +154,13 @@ private noncomputable def rightContraction {L q D : ℕ} (A : OBCChainTensor q D
   ∑ r : (j : {j : Fin (L + 1) // k < j}) → Fin (A.bondDim j),
     ∏ i : {i : Fin L // i ∉ interval L 0 k},
       A.tensor i (b i)
-        (rightBondPath (fun j ↦ Fin (A.bondDim j)) k z r i.1.castSucc
+        (rightBondPath (fun j ↦ Fin (A.bondDim j)) k z r i.val.castSucc
           (by simpa only [Fin.le_def, Fin.val_castSucc, Fin.val_succ] using
-            (Nat.le_of_not_lt (fun h ↦ i.2 (mem_interval.mpr ⟨Nat.zero_le _, h⟩)))))
-        (rightBondPath (fun j ↦ Fin (A.bondDim j)) k z r i.1.succ
+            (Nat.le_of_not_lt (fun h ↦ i.property (mem_interval.mpr ⟨Nat.zero_le _, h⟩)))))
+        (rightBondPath (fun j ↦ Fin (A.bondDim j)) k z r i.val.succ
           (by simpa only [Fin.le_def, Fin.val_castSucc, Fin.val_succ] using
             (Nat.le_succ_of_le (Nat.le_of_not_lt
-              fun h ↦ i.2 (mem_interval.mpr ⟨Nat.zero_le _, h⟩)))))
+              fun h ↦ i.property (mem_interval.mpr ⟨Nat.zero_le _, h⟩)))))
 
 /-- The full contraction is the sum over the cut bond of the two partial contractions.
 This is the bond splitting underlying SWVC07, arXiv:0705.0292v2, lines 234–264. -/
@@ -179,11 +179,11 @@ private theorem coeff_eq_sum_left_mul_right {L q D : ℕ} (A : OBCChainTensor q 
   rw [← Fintype.prod_subtype_mul_prod_subtype (fun i : Fin L ↦ i ∈ interval L 0 k)]
   congr 1
   · refine Finset.prod_congr (congrArg (@Finset.univ _) (Subsingleton.elim _ _)) fun i _ ↦ ?_
-    rw [ManyBody.cutEquiv_symm_apply_mem (X := fun _ ↦ Fin q) a b i.2]
+    rw [ManyBody.cutEquiv_symm_apply_mem (X := fun _ ↦ Fin q) a b i.property]
     exact congrArg₂ (fun x y ↦ A.tensor i (a i) x y)
       (joinBondPath_of_le _ _ _ _ _ _ _) (joinBondPath_of_le _ _ _ _ _ _ _)
   · refine Finset.prod_congr rfl fun i _ ↦ ?_
-    rw [ManyBody.cutEquiv_symm_apply_not_mem (X := fun _ ↦ Fin q) a b i.2]
+    rw [ManyBody.cutEquiv_symm_apply_not_mem (X := fun _ ↦ Fin q) a b i.property]
     exact congrArg₂ (fun x y ↦ A.tensor i (b i) x y)
       (joinBondPath_of_ge _ _ _ _ _ _ _) (joinBondPath_of_ge _ _ _ _ _ _ _)
 
@@ -268,12 +268,12 @@ theorem IsOpenMPS.snoc {n q b : ℕ} (hb : 0 < b) {w : (Fin n → Fin q) → ℂ
     omega
   let ra : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval (n + 1) 0 j)) →
       (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval n 0 j)) :=
-    fun a v ↦ a ⟨v.1.castSucc,
-        by simpa only [mem_interval, Fin.val_castSucc, Nat.zero_le, true_and] using v.2⟩
+    fun a v ↦ a ⟨v.val.castSucc,
+        by simpa only [mem_interval, Fin.val_castSucc, Nat.zero_le, true_and] using v.property⟩
   let rb : ((v : {v : Fin (n + 1) // v ∉ interval (n + 1) 0 j}) → Fin q) →
       ((v : {v : Fin n // v ∉ interval n 0 j}) → Fin q) :=
-    fun b v ↦ b ⟨v.1.castSucc,
-        by simpa only [mem_interval, Fin.val_castSucc, Nat.zero_le, true_and] using v.2⟩
+    fun b v ↦ b ⟨v.val.castSucc,
+        by simpa only [mem_interval, Fin.val_castSucc, Nat.zero_le, true_and] using v.property⟩
   let Lm : Matrix (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval (n + 1) 0 j))
       (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval n 0 j)) ℂ :=
     Matrix.of fun a a' ↦ if a' = ra a then 1 else 0
@@ -489,16 +489,17 @@ theorem isOpenMPS_of_mem_span {L q D : ℕ}
         (hS w hw).rank_cutMatrix_le (ψ := WithLp.toLp 2 w) hk0 hkL
   have hr := LinearMap.rank_finsetSum_le S (fun w ↦ Matrix.toLin' (A w))
   have hcard (w) (hw : w ∈ S) : (Matrix.toLin' (A w)).rank ≤ (D : Cardinal) := by
-    rw [LinearMap.rank, ← Module.finrank_eq_rank', Matrix.toLin'_apply']
+    rw [LinearMap.rank, ← Module.finrank_eq_rank', Matrix.toLin'_apply',
+      Matrix.finrank_range_mulVecLin]
     exact_mod_cast hA w hw
   have hsum : (∑ w ∈ S, Matrix.toLin' (A w)).rank ≤
       ((S.card * D : ℕ) : Cardinal) := by
     simpa using hr.trans (Finset.sum_le_sum hcard)
   rw [← map_sum] at hsum
   convert (Cardinal.toNat_le_toNat hsum Cardinal.natCast_lt_aleph0) using 1
-  all_goals simp only [Matrix.rank, Module.finrank, LinearMap.rank,
-    Matrix.toLin'_apply', Cardinal.toNat_natCast]
-  congr 3
+  · rw [LinearMap.rank, ← Module.finrank_eq_rank', Matrix.toLin'_apply',
+      Matrix.finrank_range_mulVecLin, Cardinal.toNat_natCast]
+  · rw [Cardinal.toNat_natCast]
 
 /-- A vector in the span of a finite indexed family of MPS has the family
 cardinality times their common bond bound. Repeated and zero family members

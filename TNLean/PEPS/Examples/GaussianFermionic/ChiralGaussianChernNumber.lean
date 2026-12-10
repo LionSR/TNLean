@@ -130,7 +130,7 @@ private lemma chiralBloch_swap (lam kx ky : ℝ) :
   have hd : chiralDetReal lam kx ky = chiralDetReal lam ky kx := by unfold chiralDetReal; ring
   exact ⟨by simp only [chiralBlochDy, chiralBlochDx, hd, neg_div, neg_neg],
     by simp only [chiralBlochDx, chiralBlochDy, hd, neg_div],
-    by simp only [chiralBlochDz, hd]; congr 1; ring⟩
+    by simp only [chiralBlochDz, hd]; split_ifs <;> ring⟩
 
 /-- Exact stereographic formula for `d_y(lam, kx, ky)` on `(0, 2π)²`:
 `d_y = 2 v / (1 + u² + v²)`. Source: arXiv:1405.0447, line 337 (`eq:dy`). -/
@@ -210,19 +210,19 @@ theorem hasDerivAt_chiralBloch_kx {lam kx ky : ℝ} (h1 : lam < 1)
           HasDerivAt (fun t : ℝ => (-2 : ℝ) * t) (-2) u).congr_of_eventuallyEq
           (Eventually.of_forall fun t => by ring)
       convert hnum.div hden hR using 1; field_simp [hR]; ring
-    exact (hx.comp kx hdu).congr_of_eventuallyEq
+    exact (hx.comp (h := chiralStereoCoord lam) kx hdu).congr_of_eventuallyEq
       (by filter_upwards [hmem] with t ht; exact chiralBlochDx_eq_stereo h1 ht hky)
   · have hy : HasDerivAt (fun t : ℝ => (2 * v) / (1 + t ^ 2 + v ^ 2))
         (-(4 * u * v) / (1 + u ^ 2 + v ^ 2) ^ 2) u := by
       convert (hasDerivAt_const u (2 * v)).div hden hR using 1; field_simp [hR]; ring
-    exact (hy.comp kx hdu).congr_of_eventuallyEq
+    exact (hy.comp (h := chiralStereoCoord lam) kx hdu).congr_of_eventuallyEq
       (by filter_upwards [hmem] with t ht; exact chiralBlochDy_eq_stereo h1 ht hky)
   · have hz : HasDerivAt (fun t : ℝ => (1 - t ^ 2 - v ^ 2) / (1 + t ^ 2 + v ^ 2))
         (-(4 * u) / (1 + u ^ 2 + v ^ 2) ^ 2) u := by
       have hnum : HasDerivAt (fun t : ℝ => 1 - t ^ 2 - v ^ 2) (-(2 * u)) u := by
         convert ((hasDerivAt_pow 2 u).const_sub (1 : ℝ)).sub_const (v ^ 2) using 1; ring
       convert hnum.div hden hR using 1; field_simp [hR]; ring
-    exact (hz.comp kx hdu).congr_of_eventuallyEq
+    exact (hz.comp (h := chiralStereoCoord lam) kx hdu).congr_of_eventuallyEq
       (by filter_upwards [hmem] with t ht; exact chiralBlochDz_eq_stereo h1 ht hky)
 
 /-- Partial derivatives of `(d_x, d_y, d_z)` with respect to `ky` on `(0, 2π)²`. -/

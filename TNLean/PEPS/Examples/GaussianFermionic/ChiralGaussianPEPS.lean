@@ -259,8 +259,11 @@ private lemma chiralFiducial_sq_poly {lam s r : ℝ} (hs2 : s ^ 2 = lam - lam ^ 
        Fin.sum_univ_four];
      dsimp;
      (try simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-       Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Fin.isValue]);
-     (try ring_nf); (try simp only [hs2]); (try simp only [hr2]); (try ring)))
+       Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Fin.isValue])))
+  all_goals ring_nf
+  all_goals (try simp only [hs2])
+  all_goals (try simp only [hr2])
+  all_goals ring
 
 /-- For every `lam ∈ [0, 1]`, `(chiralFiducialCov lam)² = -1`.
 Source: arXiv:2011.12127, lines 2544, 2557–2573; arXiv:1405.0447, lines 179, 267, 282–297. -/
@@ -489,7 +492,8 @@ private lemma chiralWitnessPoly_mul_virtual {lam r zx zy : ℂ}
       chiralDetPoly lam zx zy • !![1, -1, 0, -r; -1, -1, -r, 0] := by
   ext i j; fin_cases i <;> fin_cases j <;>
     (simp [chiralWitnessPoly, chiralDetPoly, Matrix.mul_apply, Fin.sum_univ_four];
-     field_simp [hzx, hzy]; (try ring_nf); (try simp only [hr]); (try ring))
+     field_simp [hzx, hzy]; ring_nf)
+  all_goals (simp only [hr]; ring)
 
 private lemma chiralWitnessPoly_mul_YBase_transpose {lam r zx zy : ℂ}
     (hr : r ^ 2 = 2) (hzx : zx ≠ 0) (hzy : zy ≠ 0) :
@@ -502,8 +506,10 @@ private lemma chiralWitnessPoly_mul_YBase_transpose {lam r zx zy : ℂ}
       (lam - lam ^ 2) • (chiralWitnessPoly lam r zx zy * !![1, -1, 0, -r; -1, -1, -r, 0]ᵀ) =
     !![dx, dz + dy; -dz + dy, -dx] := by
   ext i j; fin_cases i <;> fin_cases j <;>
-    (simp [chiralWitnessPoly, chiralDetPoly, Matrix.vecMul, dotProduct, Fin.sum_univ_four];
-     field_simp [hzx, hzy]; (try ring_nf); (try simp only [hr]); (try ring))
+    (simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply, Matrix.transpose_apply,
+       Fin.sum_univ_four]
+     simp [chiralWitnessPoly, chiralDetPoly];
+     field_simp [hzx, hzy]; ring_nf; simp only [hr]; ring)
 
 /-- Exact closed-form Bloch-sphere representation of `chiralPhysicalCov lam kx ky` away from
 `(2πℤ)²`. Source: arXiv:2011.12127, lines 2546, 2555–2573; arXiv:1405.0447, lines 189–209,
@@ -728,7 +734,8 @@ theorem chiralBlochDy_tendsto_zero {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) :
       simpa using (continuous_snd.prodMk continuous_fst).tendsto ((0 : ℝ), (0 : ℝ))
     simpa using ((chiralBlochDx_tendsto_zero h0 h1).comp hcont).neg
   refine hswap.congr fun p => ?_
-  simp only [chiralBlochDx, chiralBlochDy, chiralDetReal, neg_div, neg_neg]; congr 1; ring
+  simp only [chiralBlochDx, chiralBlochDy, chiralDetReal, neg_div, neg_neg]
+  exact congrArg₂ (· / ·) (by ring) (by ring)
 
 /-- Continuity of `d_z(lam, k)` at `(0, 0)`: `d_z(lam, k) → -1` as `k → (0, 0)`.
 Source: arXiv:1405.0447, line 330. -/
@@ -843,6 +850,7 @@ theorem chiralBlochDy_not_differentiableAt_zero {lam : ℝ} (h0 : 0 < lam) (h1 :
   have hcomp : DifferentiableAt ℝ (fun p : ℝ × ℝ => -chiralBlochDy lam p.2 p.1) (0, 0) :=
     (DifferentiableAt.comp ((0 : ℝ), (0 : ℝ)) hdiff hswap).neg
   refine hcomp.congr_of_eventuallyEq (Filter.Eventually.of_forall fun p => ?_)
-  simp only [chiralBlochDx, chiralBlochDy, chiralDetReal, neg_div]; congr 1; ring
+  simp only [chiralBlochDx, chiralBlochDy, chiralDetReal, neg_div]
+  exact congrArg Neg.neg (congrArg₂ (· / ·) (by ring) (by ring))
 
 end TNLean.PEPS

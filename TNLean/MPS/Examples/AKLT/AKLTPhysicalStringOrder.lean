@@ -79,7 +79,7 @@ theorem akltPGWSVC08_sigmaZ_intertwine (i : Fin 3) :
       !![(1 : ℂ), 0; 0, -1] * akltPGWSVC08Tensor i * !![1, 0; 0, -1] := by
   fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
     simp [akltSpinRotationZ, Matrix.diagonal, akltPGWSVC08Tensor_apply,
-      Matrix.mul_apply, Fin.sum_univ_two]
+      Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_three]
 
 private theorem spinOneOperator_z_diagonal :
     spinOneOperator 2 = Matrix.diagonal ![0, 1, -1] := by
@@ -131,7 +131,7 @@ theorem twistedTransferMap_aklt_diagonal (w : Fin 3 → ℂ)
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [twistedTransferMap_apply, Matrix.diagonal, Fin.sum_univ_three,
-      akltTensor, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two,
+      akltTensor, Matrix.mul_apply, Fin.sum_univ_two,
       Matrix.conjTranspose_apply,
       Complex.ofReal_div] <;>
     field_simp <;> ring_nf <;>
@@ -207,7 +207,7 @@ theorem physicalStringOrderParam_aklt (N : ℕ) :
       (spinOneOperator 2) (spinOneOperator 2) akltSpinRotationZ N = -4 / 9 := by
   have hfix (n : ℕ) : (twistedTransferMap akltTensor akltSpinRotationZ ^ n)
       !![1, 0; 0, -1] = !![1, 0; 0, -1] := by
-    simpa only [Module.End.pow_apply] using
+    simpa only [pow_apply_eq_iterate] using
       Function.iterate_fixed twistedTransferMap_aklt_rotationZ_sigmaZ n
   rw [physicalStringOrderParam, twistedTransferMap_aklt_spinZ_one]
   simp only [twistedTransferIter, map_smul, hfix, twistedTransferMap_aklt_spinZ_sigmaZ,

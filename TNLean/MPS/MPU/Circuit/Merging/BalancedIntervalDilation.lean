@@ -95,8 +95,9 @@ theorem liftedNormalizedBondReset_mul_children
       basisResetOutput
         (contractedWeightedIntervals X Y (normalizedBalancedGramContraction P)) z := by
   ext ⟨p, t⟩ b
-  rw [mul_apply, Fintype.sum_prod_type]
-  simp only [liftedNormalizedBondReset, kronecker_apply, one_apply, ite_mul, one_mul, zero_mul]
+  rw [Matrix.mul_apply, Fintype.sum_prod_type]
+  simp only [liftedNormalizedBondReset, kronecker_apply, Matrix.one_apply, ite_mul, one_mul,
+    zero_mul]
   simp only [Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true]
   simp only [normalizedBondReset, vecMulVec_apply, regroupedIntervalChildren,

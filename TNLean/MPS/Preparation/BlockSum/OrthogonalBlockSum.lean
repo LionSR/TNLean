@@ -208,9 +208,9 @@ theorem mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero {α : Typ
   ext ρ a a'
   have hij : ∀ a c a' c', ∑ i, X i a c * star (Y i a' c') = 0 := fun a c a' c' => by
     have := congrFun (congrFun h (a', c')) (a, c)
-    simpa [mul_apply, physicalMatrix, conjTranspose_apply, mul_comm] using this
+    simpa [Matrix.mul_apply, physicalMatrix, conjTranspose_apply, mul_comm] using this
   simp only [Kraus.mixedMapLM_apply, LinearMap.zero_apply, Matrix.zero_apply, Matrix.sum_apply,
-    mul_apply, conjTranspose_apply, Finset.sum_mul]
+    Matrix.mul_apply, conjTranspose_apply, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_eq_zero fun c' _ => ?_
   rw [Finset.sum_comm]

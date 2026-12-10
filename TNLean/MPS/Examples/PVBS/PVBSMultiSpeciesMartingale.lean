@@ -78,6 +78,181 @@ theorem pvbsCfgSpeciesCount_snoc {M : ℕ} (τ : Cfg (n + 1) M) (c : Fin (n + 1)
   rw [h1, pvbsCfgSpeciesCount_append]; congr 1
   by_cases hci : c = i.succ <;> simp [pvbsCfgSpeciesCount, hci]
 
+/-- Indicator of a species set: the species count of a duplicate-free configuration with
+species set `S`. -/
+private abbrev speciesInd (S : Finset (Fin n)) (i : Fin n) : ℕ := if i ∈ S then 1 else 0
+
+/-- Species count of a configuration with species set `S` and one extra particle of species
+`a`. -/
+private abbrev speciesDupInd (S : Finset (Fin n)) (a i : Fin n) : ℕ :=
+  (if i ∈ S then 1 else 0) + (if i = a then 1 else 0)
+
+/-- Vectors supported on configurations with different species counts are orthogonal. -/
+private theorem inner_eq_zero_of_speciesCount_ne {N : ℕ} {f g : MSpace n N}
+    {pf pg : Fin n → ℕ} (hf : ∀ σ, f σ ≠ 0 → pvbsCfgSpeciesCount σ = pf)
+    (hg : ∀ σ, g σ ≠ 0 → pvbsCfgSpeciesCount σ = pg) (hne : pf ≠ pg) : ⟪f, g⟫_ℂ = 0 := by
+  simp only [PiLp.inner_apply, RCLike.inner_apply]
+  refine Finset.sum_eq_zero fun σ _ => ?_
+  by_cases h1 : f σ = 0
+  · simp [h1]
+  · by_cases h2 : g σ = 0
+    · simp [h2]
+    · exact absurd ((hf σ h1).symm.trans (hg σ h2)) hne
+
+private theorem speciesInd_injective {S₁ S₂ : Finset (Fin n)}
+    (h : speciesInd S₁ = speciesInd S₂) : S₁ = S₂ := by
+  ext i; have hi := congrFun h i
+  by_cases h1 : i ∈ S₁ <;> by_cases h2 : i ∈ S₂ <;> simp [speciesInd, h1, h2] at hi ⊢
+
+private theorem speciesInd_ne_speciesDupInd (S₁ S₂ : Finset (Fin n)) (a : Fin n) (ha : a ∈ S₂) :
+    speciesInd S₁ ≠ speciesDupInd S₂ a := by
+  intro h; have := congrFun h a; simp only [speciesInd, speciesDupInd, ha, ↓reduceIte] at this
+  by_cases ha1 : a ∈ S₁ <;> simp [ha1] at this
+
+private theorem speciesDupInd_injective {S₁ S₂ : Finset (Fin n)} {a₁ a₂ : Fin n} (h1 : a₁ ∈ S₁)
+    (h2 : a₂ ∈ S₂) (h : speciesDupInd S₁ a₁ = speciesDupInd S₂ a₂) : S₁ = S₂ ∧ a₁ = a₂ := by
+  have ha : a₁ = a₂ := by
+    by_contra hne; have := congrFun h a₁
+    simp only [speciesDupInd, h1, ↓reduceIte, hne] at this; split_ifs at this; omega
+  subst ha; refine ⟨?_, rfl⟩
+  ext i; have hi := congrFun h i
+  by_cases h1i : i ∈ S₁ <;> by_cases h2i : i ∈ S₂ <;> simp [speciesDupInd, h1i, h2i] at hi ⊢
+
+/-- Species counts on the support of a ground state with one appended site. -/
+private theorem speciesCount_of_snocVec_ne_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ) {M : ℕ}
+    (T : Finset (Fin n)) (c : Fin (n + 1)) (σ : Cfg (n + 1) (M + 1))
+    (h : pvbsMultiSnocVec (ψOpen q η M T) c σ ≠ 0) :
+    pvbsCfgSpeciesCount σ = fun i => speciesInd T i + if c = i.succ then 1 else 0 := by
+  obtain ⟨⟨d, τ⟩, rfl⟩ := (Fin.snocEquiv fun _ : Fin (M + 1) => Fin (n + 1)).surjective σ
+  simp only [Fin.snocEquiv_apply, pvbsMultiSnocVec_snoc] at h
+  have hdc : d = c := by by_contra hne; exact h (ite_eq_right hne)
+  subst hdc; rw [ite_eq_left rfl] at h
+  have hτ : NoDuplicateSpecies τ ∧ pvbsSpeciesSet τ = T := by
+    by_contra hnot; exact h (by dsimp only [pvbsMultiOpenGroundState]; exact ite_eq_right hnot)
+  funext i; rw [Fin.snocEquiv_apply, pvbsCfgSpeciesCount_snoc,
+    pvbsCfgSpeciesCount_of_noDup hτ.1, hτ.2]
+
+/-- Species counts on the support of the concatenation of two ground states. -/
+private theorem speciesCount_of_appendVec_ne_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    {K L : ℕ} (A B : Finset (Fin n)) (σ : Cfg (n + 1) (K + L))
+    (h : pvbsMultiAppendVec (ψOpen q η K A) (ψOpen q η L B) σ ≠ 0) :
+    pvbsCfgSpeciesCount σ = fun i => speciesInd A i + speciesInd B i := by
+  obtain ⟨⟨u, τ⟩, rfl⟩ := (Fin.appendEquiv K L).surjective σ
+  have hApp : (Fin.appendEquiv K L) (u, τ) = Fin.append u τ := rfl
+  rw [hApp, pvbsMultiAppendVec_append] at h
+  have hu : NoDuplicateSpecies u ∧ pvbsSpeciesSet u = A := by
+    by_contra hnot; apply h
+    rw [show pvbsMultiOpenGroundState q η K A u = 0 from ite_eq_right hnot, zero_mul]
+  have hτ : NoDuplicateSpecies τ ∧ pvbsSpeciesSet τ = B := by
+    by_contra hnot; apply h
+    rw [show pvbsMultiOpenGroundState q η L B τ = 0 from ite_eq_right hnot, mul_zero]
+  funext i; rw [hApp, pvbsCfgSpeciesCount_append, pvbsCfgSpeciesCount_of_noDup hu.1,
+    pvbsCfgSpeciesCount_of_noDup hτ.1, hu.2, hτ.2]
+
+/-- A single-occupancy sector vector is supported on configurations with species set `S`. -/
+private theorem speciesCount_of_singleSectorVec_ne_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    {M : ℕ} (S : Finset (Fin n)) (c₀ : ℂ) (c : Fin n → ℂ) (σ : Cfg (n + 1) (M + 1))
+    (h : pvbsMultiSingleSectorVec q η M S c₀ c σ ≠ 0) : pvbsCfgSpeciesCount σ = speciesInd S := by
+  by_contra hne; apply h; dsimp [pvbsMultiSingleSectorVec]
+  simp only [PiLp.smul_apply, WithLp.ofLp_sum, Finset.sum_apply, smul_eq_mul]
+  have h0 : pvbsMultiSnocVec (ψOpen q η M S) 0 σ = 0 := by
+    by_contra h'; apply hne; rw [speciesCount_of_snocVec_ne_zero q η S 0 σ h']
+    funext i; simp [speciesInd, (Fin.succ_ne_zero i).symm]
+  have h1 : ∀ a ∈ S, pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ σ = 0 := fun a ha => by
+    by_contra h'; apply hne; rw [speciesCount_of_snocVec_ne_zero q η (S.erase a) a.succ σ h']
+    funext i; simp only [speciesInd, Finset.mem_erase, Fin.succ_inj]
+    by_cases hia : i = a <;> [subst hia; skip] <;> simp [*, Ne.symm]
+  rw [h0, mul_zero, zero_add, Finset.sum_eq_zero fun a ha => by rw [h1 a ha, mul_zero]]
+
+/-- Pythagorean decomposition of a sum of single-occupancy and duplicate sector vectors. -/
+private theorem norm_sq_sum_add_sum_sum_eq {M : ℕ} {f : Finset (Fin n) → MSpace n M}
+    {g : Finset (Fin n) → Fin n → MSpace n M}
+    (hf : ∀ S σ, f S σ ≠ 0 → pvbsCfgSpeciesCount σ = speciesInd S)
+    (hg : ∀ S, ∀ a ∈ S, ∀ σ, g S a σ ≠ 0 → pvbsCfgSpeciesCount σ = speciesDupInd S a) :
+    ‖(∑ S : Finset (Fin n), f S) + ∑ S : Finset (Fin n), ∑ a ∈ S, g S a‖ ^ 2 =
+      (∑ S : Finset (Fin n), ‖f S‖ ^ 2) + ∑ S : Finset (Fin n), ∑ a ∈ S, ‖g S a‖ ^ 2 := by
+  have hcross : ⟪∑ S : Finset (Fin n), f S, ∑ S : Finset (Fin n), ∑ a ∈ S, g S a⟫_ℂ = 0 := by
+    rw [sum_inner]; refine Finset.sum_eq_zero fun S _ => ?_
+    rw [inner_sum]; refine Finset.sum_eq_zero fun T _ => ?_
+    rw [inner_sum]; refine Finset.sum_eq_zero fun a ha => ?_
+    exact inner_eq_zero_of_speciesCount_ne (hf S) (hg T a ha)
+      (speciesInd_ne_speciesDupInd S T a ha)
+  have hp := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ hcross
+  rw [← sq, ← sq, ← sq] at hp; rw [hp]
+  refine congrArg₂ (· + ·) ?_ ?_
+  · exact norm_sq_sum_of_inner_eq_zero fun S₁ _ S₂ _ hne =>
+      inner_eq_zero_of_speciesCount_ne (hf S₁) (hf S₂) (fun h => hne (speciesInd_injective h))
+  · rw [norm_sq_sum_of_inner_eq_zero (f := fun S => ∑ a ∈ S, g S a) fun S₁ _ S₂ _ hne => by
+        rw [sum_inner]; refine Finset.sum_eq_zero fun a₁ ha₁ => ?_
+        rw [inner_sum]; refine Finset.sum_eq_zero fun a₂ ha₂ => ?_
+        exact inner_eq_zero_of_speciesCount_ne (hg S₁ a₁ ha₁) (hg S₂ a₂ ha₂)
+          (fun h => hne (speciesDupInd_injective ha₁ ha₂ h).1)]
+    exact Finset.sum_congr rfl fun S _ => norm_sq_sum_of_inner_eq_zero fun a₁ ha₁ a₂ ha₂ hne =>
+      inner_eq_zero_of_speciesCount_ne (hg S a₁ ha₁) (hg S a₂ ha₂)
+        (fun h => hne (speciesDupInd_injective ha₁ ha₂ h).2)
+
+/-- Splitting a double sum over species and species sets by whether the species is in the set. -/
+private theorem sum_sum_eq_sum_erase_add_sum {E : Type*} [AddCommMonoid E]
+    (F : Fin n → Finset (Fin n) → E) :
+    ∑ a : Fin n, ∑ T : Finset (Fin n), F a T =
+      (∑ S : Finset (Fin n), ∑ a ∈ S, F a (S.erase a)) + ∑ S : Finset (Fin n), ∑ a ∈ S, F a S := by
+  have hsplit (a : Fin n) : ∑ T : Finset (Fin n), F a T =
+      (∑ S ∈ univ.filter (fun S : Finset (Fin n) => a ∈ S), F a (S.erase a)) +
+        ∑ S ∈ univ.filter (fun S : Finset (Fin n) => a ∈ S), F a S := by
+    rw [← Finset.sum_filter_add_sum_filter_not univ (fun T : Finset (Fin n) => a ∈ T), add_comm]
+    refine congrArg (· + _) ?_
+    refine Finset.sum_bij (fun T _ => insert a T)
+      (fun T _ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_insert_self a T⟩)
+      (fun T₁ h1 T₂ h2 heq => by
+        have he := congrArg (·.erase a) heq
+        rwa [Finset.erase_insert (Finset.mem_filter.mp h1).2,
+          Finset.erase_insert (Finset.mem_filter.mp h2).2] at he)
+      (fun S hS => ⟨S.erase a, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.notMem_erase a S⟩,
+        Finset.insert_erase (Finset.mem_filter.mp hS).2⟩)
+      (fun T hT => by rw [Finset.erase_insert (Finset.mem_filter.mp hT).2])
+  have hswap (G : Fin n → Finset (Fin n) → E) :
+      ∑ a : Fin n, ∑ S ∈ univ.filter (fun S : Finset (Fin n) => a ∈ S), G a S =
+        ∑ S : Finset (Fin n), ∑ a ∈ S, G a S := by
+    simp_rw [Finset.sum_filter]; rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun S _ => by
+      rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter]
+  rw [Finset.sum_congr rfl fun a _ => hsplit a, Finset.sum_add_distrib,
+    hswap (fun a S => F a (S.erase a)), hswap]
+
+/-- Expansion of a vector in the span of the open ground states in their orthogonal basis. -/
+private theorem eq_sum_inner_div_smul_of_mem_span {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
+    (hq0 : ∀ i, q i ≠ 0) (hη : IsPVBSExchangePhase η) {M : ℕ} (hM : n ≤ M) {y : MSpace n M}
+    (hy : y ∈ Submodule.span ℂ
+      (Set.range fun S : {S : Finset (Fin n) // S.card ≤ M} => ψOpen q η M S.val)) :
+    y = ∑ T : Finset (Fin n),
+      (⟪ψOpen q η M T, y⟫_ℂ / (pvbsPartitionFn q M T : ℂ)) • ψOpen q η M T := by
+  classical
+  have hcard (T : Finset (Fin n)) : T.card ≤ M :=
+    (by simpa using T.card_le_univ : T.card ≤ n).trans hM
+  have hmem_diff : y - ∑ T : Finset (Fin n),
+      (⟪ψOpen q η M T, y⟫_ℂ / (pvbsPartitionFn q M T : ℂ)) • ψOpen q η M T ∈
+        Submodule.span ℂ (Set.range fun S : {S : Finset (Fin n) // S.card ≤ M} =>
+          ψOpen q η M S.val) :=
+    Submodule.sub_mem _ hy (Submodule.sum_mem _ fun T _ => Submodule.smul_mem _ _
+      (Submodule.subset_span ⟨⟨T, hcard T⟩, rfl⟩))
+  have hzero_in : ∀ z ∈ Submodule.span ℂ
+      (Set.range fun S : {S : Finset (Fin n) // S.card ≤ M} => ψOpen q η M S.val),
+      ⟪z, y - ∑ T : Finset (Fin n),
+        (⟪ψOpen q η M T, y⟫_ℂ / (pvbsPartitionFn q M T : ℂ)) • ψOpen q η M T⟫_ℂ = 0 :=
+    fun z hz => by
+      refine Submodule.span_induction (p := fun z _ => ⟪z, y - ∑ T : Finset (Fin n),
+          (⟪ψOpen q η M T, y⟫_ℂ / (pvbsPartitionFn q M T : ℂ)) • ψOpen q η M T⟫_ℂ = 0) ?_
+        (by simp) (fun _ _ _ _ h1 h2 => by simp [inner_add_left, h1, h2])
+        (fun _ _ _ h1 => by simp [inner_smul_left, h1]) hz
+      rintro _ ⟨T, rfl⟩
+      simp only [inner_sub_right, inner_sum, inner_smul_right]
+      rw [Finset.sum_eq_single T.val (fun B _ hBT => by
+          rw [inner_pvbsMultiOpenGroundState_eq_zero q η M hBT.symm, mul_zero]) (by simp),
+        inner_pvbsMultiOpenGroundState_self q hη,
+        div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr (pvbsPartitionFn_pos hq0 (hcard _)).ne'),
+        sub_self]
+  exact sub_eq_zero.mp (inner_self_eq_zero.mp (hzero_in _ hmem_diff))
+
 /-- **Active-volume exponential martingale C3 bound for the general `n`-species PVBS model.**
 For any nonzero noncritical parameter vector `q : Fin n → ℂ`, any admissible exchange phase `η`,
 and any even overlap length `l = 2 * k ≥ n` below the decoupling threshold, the suffix ground
@@ -101,8 +276,6 @@ theorem norm_pvbsMulti_tail_comp_martingaleDifference_le {q : Fin n → ℂ} {η
   have hr0 : 0 ≤ r := pvbsMultiDecayRate_nonneg q
   have hCtot0 : 0 ≤ Ctot := pvbsMultiC3Const_nonneg q
   have hM_ge_n : n ≤ M := by omega
-  have hZpos (L : ℕ) (hL : n ≤ L) (T : Finset (Fin n)) : 0 < pvbsPartitionFn q L T :=
-    pvbsPartitionFn_pos hq0 ((by simpa using T.card_le_univ : T.card ≤ n).trans hL)
   have hWU : W ≤ U := fun v hv => by
     have hpsd : ∀ j, ((Hopen q η (M + 1)).term j).PosSemidef := fun j =>
       Matrix.nonneg_iff_posSemidef.mp <| Interaction.ofPlaceAlong_term_nonneg _
@@ -137,33 +310,9 @@ theorem norm_pvbsMulti_tail_comp_martingaleDifference_le {q : Fin n → ℂ} {η
   let coef (c : Fin (n + 1)) (T : Finset (Fin n)) : ℂ :=
     ⟪ψOpen q η M T, slice c⟫_ℂ / (pvbsPartitionFn q M T : ℂ)
   have hslice_eq (c : Fin (n + 1)) :
-      slice c = ∑ T : Finset (Fin n), coef c T • ψOpen q η M T := by
-    have hmem : slice c ∈ Submodule.span ℂ
-        (Set.range fun S : {S : Finset (Fin n) // S.card ≤ M} => ψOpen q η M S.1) :=
-      ker_pvbsMultiOpenInteraction_eq_span hq0 hη M ▸ hvU c
-    have horth_diff : slice c - ∑ T : Finset (Fin n), coef c T • ψOpen q η M T = 0 := by
-      have hmem_diff : slice c - ∑ T : Finset (Fin n), coef c T • ψOpen q η M T ∈
-          Submodule.span ℂ (Set.range fun S : {S : Finset (Fin n) // S.card ≤ M} =>
-            ψOpen q η M S.1) :=
-        Submodule.sub_mem _ hmem (Submodule.sum_mem _ fun T _ => Submodule.smul_mem _ _
-          (Submodule.subset_span ⟨⟨T, (by simpa using T.card_le_univ : T.card ≤ n).trans hM_ge_n⟩,
-            rfl⟩))
-      have hzero_in : ∀ y ∈ Submodule.span ℂ
-          (Set.range fun S : {S : Finset (Fin n) // S.card ≤ M} => ψOpen q η M S.1),
-          ⟪y, slice c - ∑ T : Finset (Fin n), coef c T • ψOpen q η M T⟫_ℂ = 0 := fun y hy => by
-        refine Submodule.span_induction (p := fun y _ =>
-            ⟪y, slice c - ∑ T : Finset (Fin n), coef c T • ψOpen q η M T⟫_ℂ = 0) ?_ (by simp)
-          (fun _ _ _ _ h1 h2 => by simp [inner_add_left, h1, h2])
-          (fun _ _ _ h1 => by simp [inner_smul_left, h1]) hy
-        rintro _ ⟨T, rfl⟩
-        simp only [inner_sub_right, inner_sum, inner_smul_right]
-        rw [Finset.sum_eq_single T.1 (fun B _ hBT => by
-            rw [inner_pvbsMultiOpenGroundState_eq_zero q η M hBT.symm, mul_zero]) (by simp),
-          inner_pvbsMultiOpenGroundState_self q hη]
-        dsimp [coef]
-        rw [div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr (hZpos M hM_ge_n T.1).ne'), sub_self]
-      exact inner_self_eq_zero.mp (hzero_in _ hmem_diff)
-    exact sub_eq_zero.mp horth_diff
+      slice c = ∑ T : Finset (Fin n), coef c T • ψOpen q η M T :=
+    eq_sum_inner_div_smul_of_mem_span hq0 hη hM_ge_n
+      (ker_pvbsMultiOpenInteraction_eq_span hq0 hη M ▸ hvU c)
   -- Regroup v into single-occupancy and duplicate sectors
   let vSingle (S : Finset (Fin n)) : MSpace n (M + 1) :=
     pvbsMultiSingleSectorVec q η M S (coef 0 S) (fun a => coef a.succ (S.erase a))
@@ -188,103 +337,38 @@ theorem norm_pvbsMulti_tail_comp_martingaleDifference_le {q : Fin n → ℂ} {η
         rw [Finset.sum_eq_single b (fun a _ hab => Finset.sum_eq_zero fun _ _ => by
           rw [ite_eq_right (fun h => hab (Fin.succ_injective n h).symm), mul_zero]) (by simp)]
         simpa using hsc
-    rw [hv_raw]
-    have hsplit_a (a : Fin n) :
-        (∑ T : Finset (Fin n), coef a.succ T • pvbsMultiSnocVec (ψOpen q η M T) a.succ) =
-        (∑ S ∈ univ.filter (fun S : Finset (Fin n) => a ∈ S),
-          coef a.succ (S.erase a) • pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ) +
-        (∑ S ∈ univ.filter (fun S : Finset (Fin n) => a ∈ S), vDup S a) := by
-      rw [← Finset.sum_filter_add_sum_filter_not univ (fun T : Finset (Fin n) => a ∈ T),
-        add_comm (∑ x ∈ univ.filter (fun T : Finset (Fin n) => a ∈ T), _)]
-      congr 1
-      refine Finset.sum_bij (fun T _ => insert a T)
-        (fun T _ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_insert_self a T⟩)
-        (fun T₁ h1 T₂ h2 heq => by
-          have he := congrArg (·.erase a) heq
-          rwa [Finset.erase_insert (Finset.mem_filter.mp h1).2,
-            Finset.erase_insert (Finset.mem_filter.mp h2).2] at he)
-        (fun S hS => ⟨S.erase a, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.notMem_erase a S⟩,
-          Finset.insert_erase (Finset.mem_filter.mp hS).2⟩)
-        (fun T hT => by rw [Finset.erase_insert (Finset.mem_filter.mp hT).2])
-    simp_rw [hsplit_a, Finset.sum_add_distrib]
-    have hswap1 : (∑ a : Fin n, ∑ S ∈ univ.filter (fun S : Finset (Fin n) => a ∈ S),
-        coef a.succ (S.erase a) • pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ) =
-        ∑ S : Finset (Fin n), ∑ a ∈ S,
-          coef a.succ (S.erase a) • pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ := by
-      simp_rw [Finset.sum_filter]; rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun S _ => by
-        rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter]
-    have hswap2 : (∑ a : Fin n, ∑ S ∈ univ.filter (fun S : Finset (Fin n) => a ∈ S), vDup S a) =
-        ∑ S : Finset (Fin n), ∑ a ∈ S, vDup S a := by
-      simp_rw [Finset.sum_filter]; rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun S _ => by
-        rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter]
-    rw [hswap1, hswap2, ← add_assoc, ← Finset.sum_add_distrib]; rfl
+    rw [hv_raw, sum_sum_eq_sum_erase_add_sum, ← add_assoc, ← Finset.sum_add_distrib]; rfl
   -- Support-sector specification for orthogonality of both v and P_V v
-  let ind (S : Finset (Fin n)) (i : Fin n) : ℕ := if i ∈ S then 1 else 0
-  let dupInd (S : Finset (Fin n)) (a : Fin n) (i : Fin n) : ℕ :=
-    (if i ∈ S then 1 else 0) + (if i = a then 1 else 0)
-  have hSupp_snoc (T : Finset (Fin n)) (c : Fin (n + 1)) (σ : Cfg (n + 1) (M + 1))
-      (h : pvbsMultiSnocVec (ψOpen q η M T) c σ ≠ 0) :
-      pvbsCfgSpeciesCount σ = fun i => ind T i + if c = i.succ then 1 else 0 := by
-    obtain ⟨⟨d, τ⟩, rfl⟩ := (Fin.snocEquiv fun _ : Fin (M + 1) => Fin (n + 1)).surjective σ
-    simp only [Fin.snocEquiv_apply, pvbsMultiSnocVec_snoc] at h
-    have hdc : d = c := by by_contra hne; exact h (ite_eq_right hne)
-    subst hdc; rw [ite_eq_left rfl] at h
-    have hτ : NoDuplicateSpecies τ ∧ pvbsSpeciesSet τ = T := by
-      by_contra hnot; exact h (by dsimp only [pvbsMultiOpenGroundState]; exact ite_eq_right hnot)
-    funext i; rw [Fin.snocEquiv_apply, pvbsCfgSpeciesCount_snoc,
-      pvbsCfgSpeciesCount_of_noDup hτ.1, hτ.2]
-  have hSupp_app (A B : Finset (Fin n)) (σ : Cfg (n + 1) (K + (l + 1)))
-      (h : pvbsMultiAppendVec (ψOpen q η K A) (ψOpen q η (l + 1) B) σ ≠ 0) :
-      pvbsCfgSpeciesCount σ = fun i => ind A i + ind B i := by
-    obtain ⟨⟨u, τ⟩, rfl⟩ := (Fin.appendEquiv K (l + 1)).surjective σ
-    have hApp : (Fin.appendEquiv K (l + 1)) (u, τ) = Fin.append u τ := rfl
-    rw [hApp, pvbsMultiAppendVec_append] at h
-    have hu : NoDuplicateSpecies u ∧ pvbsSpeciesSet u = A := by
-      by_contra hnot; apply h
-      rw [show pvbsMultiOpenGroundState q η K A u = 0 from ite_eq_right hnot, zero_mul]
-    have hτ : NoDuplicateSpecies τ ∧ pvbsSpeciesSet τ = B := by
-      by_contra hnot; apply h
-      rw [show pvbsMultiOpenGroundState q η (l + 1) B τ = 0 from ite_eq_right hnot, mul_zero]
-    funext i; rw [hApp, pvbsCfgSpeciesCount_append, pvbsCfgSpeciesCount_of_noDup hu.1,
-      pvbsCfgSpeciesCount_of_noDup hτ.1, hu.2, hτ.2]
   have hSupp_vSingle (S : Finset (Fin n)) (σ : Cfg (n + 1) (M + 1)) (h : vSingle S σ ≠ 0) :
-      pvbsCfgSpeciesCount σ = ind S := by
-    by_contra hne; apply h; dsimp [vSingle, pvbsMultiSingleSectorVec]
-    simp only [PiLp.smul_apply, WithLp.ofLp_sum, Finset.sum_apply, smul_eq_mul]
-    have h0 : pvbsMultiSnocVec (ψOpen q η M S) 0 σ = 0 := by
-      by_contra h'; apply hne; rw [hSupp_snoc S 0 σ h']
-      funext i; simp [ind, (Fin.succ_ne_zero i).symm]
-    have h1 : ∀ a ∈ S, pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ σ = 0 := fun a ha => by
-      by_contra h'; apply hne; rw [hSupp_snoc (S.erase a) a.succ σ h']; funext i
-      simp only [ind, Finset.mem_erase, Fin.succ_inj]
-      by_cases hia : i = a <;> [subst hia; skip] <;> simp [*, Ne.symm]
-    rw [h0, mul_zero, zero_add, Finset.sum_eq_zero fun a ha => by rw [h1 a ha, mul_zero]]
+      pvbsCfgSpeciesCount σ = speciesInd S :=
+    speciesCount_of_singleSectorVec_ne_zero q η S _ _ σ h
   have hSupp_vDup (S : Finset (Fin n)) (a : Fin n) (σ : Cfg (n + 1) (M + 1))
-      (h : vDup S a σ ≠ 0) : pvbsCfgSpeciesCount σ = dupInd S a := by
+      (h : vDup S a σ ≠ 0) : pvbsCfgSpeciesCount σ = speciesDupInd S a := by
     have h' : pvbsMultiSnocVec (ψOpen q η M S) a.succ σ ≠ 0 := fun hz => h (by simp [vDup, hz])
-    rw [hSupp_snoc S a.succ σ h']; funext i; simp [dupInd, ind, Fin.succ_inj, eq_comm]
+    rw [speciesCount_of_snocVec_ne_zero q η S a.succ σ h']; funext i
+    simp [speciesDupInd, speciesInd, Fin.succ_inj, eq_comm]
   have hSupp_PV_vSingle (S : Finset (Fin n)) (σ : Cfg (n + 1) (M + 1))
-      (h : V.starProjection (vSingle S) σ ≠ 0) : pvbsCfgSpeciesCount σ = ind S := by
+      (h : V.starProjection (vSingle S) σ ≠ 0) : pvbsCfgSpeciesCount σ = speciesInd S := by
     by_contra hne; apply h; dsimp only [vSingle, pvbsMultiSingleSectorVec, V, M, l]
     rw [map_add, map_smul, map_sum, starProjection_tailGroundSpace_snoc_zero hq0 hη hkn S]
     simp_rw [map_smul, starProjection_tailGroundSpace_snoc_succ hq0 hη hkn]
     simp only [PiLp.add_apply, PiLp.smul_apply, WithLp.ofLp_sum, Finset.sum_apply, smul_eq_mul]
     have h0 : ∀ B ∈ S.powerset,
         pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) B) σ = 0 := fun B hB => by
-      by_contra h'; apply hne; rw [hSupp_app _ _ σ h']; funext i
+      by_contra h'; apply hne
+      rw [speciesCount_of_appendVec_ne_zero q η (K := K) (L := l + 1) _ _ σ h']; funext i
       have hBS := Finset.mem_powerset.mp hB
-      simp only [ind, Finset.mem_sdiff]; by_cases hiB : i ∈ B
+      simp only [speciesInd, Finset.mem_sdiff]; by_cases hiB : i ∈ B
       · simp [hiB, hBS hiB]
       · simp [hiB]
     have h1 : ∀ a ∈ S, ∀ B ∈ ((S.erase a).erase a).powerset,
         pvbsMultiAppendVec (ψOpen q η K ((S.erase a) \ B))
           (ψOpen q η (l + 1) (insert a B)) σ = 0 := fun a ha B hB => by
-      by_contra h'; apply hne; rw [hSupp_app _ _ σ h']; funext i
+      by_contra h'; apply hne
+      rw [speciesCount_of_appendVec_ne_zero q η (K := K) (L := l + 1) _ _ σ h']; funext i
       rw [Finset.erase_idem] at hB
       have hBS := Finset.mem_powerset.mp hB
-      simp only [ind, Finset.mem_sdiff, Finset.mem_erase, Finset.mem_insert]
+      simp only [speciesInd, Finset.mem_sdiff, Finset.mem_erase, Finset.mem_insert]
       by_cases hia : i = a
       · subst hia; simp [ha]
       · by_cases hiB : i ∈ B
@@ -294,92 +378,45 @@ theorem norm_pvbsMulti_tail_comp_martingaleDifference_le {q : Fin n → ℂ} {η
       Finset.sum_eq_zero fun a ha => by
         rw [Finset.sum_eq_zero fun B hB => by rw [h1 a ha B hB, mul_zero], mul_zero]]
   have hSupp_PV_vDup (S : Finset (Fin n)) (a : Fin n) (haS : a ∈ S) (σ : Cfg (n + 1) (M + 1))
-      (h : V.starProjection (vDup S a) σ ≠ 0) : pvbsCfgSpeciesCount σ = dupInd S a := by
+      (h : V.starProjection (vDup S a) σ ≠ 0) : pvbsCfgSpeciesCount σ = speciesDupInd S a := by
     by_contra hne; apply h; dsimp only [vDup, V, M, l]
     rw [map_smul, starProjection_tailGroundSpace_snoc_succ hq0 hη hkn S a]
     simp only [PiLp.smul_apply, WithLp.ofLp_sum, Finset.sum_apply, smul_eq_mul]
     rw [Finset.sum_eq_zero fun B hB => ?_, mul_zero]
     have h0 : pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) (insert a B)) σ = 0 := by
-      by_contra h'; apply hne; rw [hSupp_app _ _ σ h']; funext i
+      by_contra h'; apply hne
+      rw [speciesCount_of_appendVec_ne_zero q η (K := K) (L := l + 1) _ _ σ h']; funext i
       have hBS := Finset.mem_powerset.mp hB
       have haB : a ∉ B := (Finset.subset_erase.mp hBS).2
-      simp only [dupInd, ind, Finset.mem_sdiff, Finset.mem_insert]
+      simp only [speciesDupInd, speciesInd, Finset.mem_sdiff, Finset.mem_insert]
       by_cases hia : i = a
       · subst hia; simp [haS, haB]
       · by_cases hiB : i ∈ B
         · simp [hia, hiB, (Finset.mem_erase.mp (hBS hiB)).2]
         · simp [hia, hiB]
     rw [h0, mul_zero]
-  have hInner_zero_of_disj {f g : MSpace n (M + 1)} {pf pg : Fin n → ℕ}
-      (hf : ∀ σ, f σ ≠ 0 → pvbsCfgSpeciesCount σ = pf)
-      (hg : ∀ σ, g σ ≠ 0 → pvbsCfgSpeciesCount σ = pg)
-      (hne : pf ≠ pg) : ⟪f, g⟫_ℂ = 0 := by
-    simp only [PiLp.inner_apply, RCLike.inner_apply]
-    refine Finset.sum_eq_zero fun σ _ => ?_
-    by_cases h1 : f σ = 0
-    · simp [h1]
-    · by_cases h2 : g σ = 0
-      · simp [h2]
-      · exact absurd ((hf σ h1).symm.trans (hg σ h2)) hne
-  have hind_inj {S₁ S₂ : Finset (Fin n)} (h : ind S₁ = ind S₂) : S₁ = S₂ := by
-    ext i; have hi := congrFun h i
-    by_cases h1 : i ∈ S₁ <;> by_cases h2 : i ∈ S₂ <;> simp [ind, h1, h2] at hi ⊢
-  have hind_ne_dup (S₁ S₂ : Finset (Fin n)) (a : Fin n) (ha : a ∈ S₂) : ind S₁ ≠ dupInd S₂ a := by
-    intro h; have := congrFun h a; simp only [ind, dupInd, ha, ↓reduceIte] at this
-    by_cases ha1 : a ∈ S₁ <;> simp [ha1] at this
-  have hdup_inj {S₁ S₂ : Finset (Fin n)} {a₁ a₂ : Fin n} (h1 : a₁ ∈ S₁) (h2 : a₂ ∈ S₂)
-      (h : dupInd S₁ a₁ = dupInd S₂ a₂) : S₁ = S₂ ∧ a₁ = a₂ := by
-    have ha : a₁ = a₂ := by
-      by_contra hne; have := congrFun h a₁
-      simp only [dupInd, h1, ↓reduceIte, hne] at this; split_ifs at this <;> omega
-    subst ha; refine ⟨?_, rfl⟩
-    ext i; have hi := congrFun h i
-    by_cases h1i : i ∈ S₁ <;> by_cases h2i : i ∈ S₂ <;> simp [dupInd, h1i, h2i] at hi ⊢
   -- Orthogonality of vSingle S to ψOpen (M + 1) S
   have horth_single (S : Finset (Fin n)) : ⟪ψOpen q η (M + 1) S, vSingle S⟫_ℂ = 0 := by
     have hψ : ⟪ψOpen q η (M + 1) S, v⟫_ℂ = 0 :=
       (Submodule.mem_orthogonal _ _).mp hvW _ (pvbsMultiOpenGroundState_mem_ker hq0 hη (M + 1) S)
     have hSuppψ (σ : Cfg (n + 1) (M + 1)) (h : ψOpen q η (M + 1) S σ ≠ 0) :
-        pvbsCfgSpeciesCount σ = ind S := by
+        pvbsCfgSpeciesCount σ = speciesInd S := by
       have h' : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S := by
         by_contra hnot; exact h (ite_eq_right hnot)
       funext i; rw [pvbsCfgSpeciesCount_of_noDup h'.1, h'.2]
     rw [hv_decomp, inner_add_right, inner_sum, inner_sum] at hψ
-    rw [Finset.sum_eq_single S (fun T _ hTS => hInner_zero_of_disj hSuppψ (hSupp_vSingle T)
-        (fun h => hTS (hind_inj h).symm)) (by simp),
+    rw [Finset.sum_eq_single S (fun T _ hTS => inner_eq_zero_of_speciesCount_ne hSuppψ
+        (hSupp_vSingle T) (fun h => hTS (speciesInd_injective h).symm)) (by simp),
       Finset.sum_eq_zero fun T _ => by
         rw [inner_sum]; exact Finset.sum_eq_zero fun a ha =>
-          hInner_zero_of_disj hSuppψ (hSupp_vDup T a) (hind_ne_dup S T a ha),
+          inner_eq_zero_of_speciesCount_ne hSuppψ (hSupp_vDup T a)
+            (speciesInd_ne_speciesDupInd S T a ha),
       add_zero] at hψ
     exact hψ
-  -- Pythagorean norm decomposition of both v and P_V v
-  have hPyth {f : Finset (Fin n) → MSpace n (M + 1)}
-      {g : Finset (Fin n) → Fin n → MSpace n (M + 1)}
-      (hf : ∀ S σ, f S σ ≠ 0 → pvbsCfgSpeciesCount σ = ind S)
-      (hg : ∀ S, ∀ a ∈ S, ∀ σ, g S a σ ≠ 0 → pvbsCfgSpeciesCount σ = dupInd S a) :
-      ‖(∑ S : Finset (Fin n), f S) + ∑ S : Finset (Fin n), ∑ a ∈ S, g S a‖ ^ 2 =
-        (∑ S : Finset (Fin n), ‖f S‖ ^ 2) + ∑ S : Finset (Fin n), ∑ a ∈ S, ‖g S a‖ ^ 2 := by
-    have hcross : ⟪∑ S : Finset (Fin n), f S, ∑ S : Finset (Fin n), ∑ a ∈ S, g S a⟫_ℂ = 0 := by
-      rw [sum_inner]; refine Finset.sum_eq_zero fun S _ => ?_
-      rw [inner_sum]; refine Finset.sum_eq_zero fun T _ => ?_
-      rw [inner_sum]; refine Finset.sum_eq_zero fun a ha => ?_
-      exact hInner_zero_of_disj (hf S) (hg T a ha) (hind_ne_dup S T a ha)
-    have hp := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ hcross
-    rw [← sq, ← sq, ← sq] at hp; rw [hp]
-    congr 1
-    · exact norm_sq_sum_of_inner_eq_zero fun S₁ _ S₂ _ hne =>
-        hInner_zero_of_disj (hf S₁) (hf S₂) (fun h => hne (hind_inj h))
-    · rw [norm_sq_sum_of_inner_eq_zero (f := fun S => ∑ a ∈ S, g S a) fun S₁ _ S₂ _ hne => by
-          rw [sum_inner]; refine Finset.sum_eq_zero fun a₁ ha₁ => ?_
-          rw [inner_sum]; refine Finset.sum_eq_zero fun a₂ ha₂ => ?_
-          exact hInner_zero_of_disj (hg S₁ a₁ ha₁) (hg S₂ a₂ ha₂)
-            (fun h => hne (hdup_inj ha₁ ha₂ h).1)]
-      exact Finset.sum_congr rfl fun S _ => norm_sq_sum_of_inner_eq_zero fun a₁ ha₁ a₂ ha₂ hne =>
-        hInner_zero_of_disj (hg S a₁ ha₁) (hg S a₂ ha₂) (fun h => hne (hdup_inj ha₁ ha₂ h).2)
   have hnv : ‖v‖ ^ 2 = (∑ S : Finset (Fin n), ‖vSingle S‖ ^ 2) +
       ∑ S : Finset (Fin n), ∑ a ∈ S, ‖vDup S a‖ ^ 2 := by
     conv_lhs => rw [hv_decomp]
-    exact hPyth hSupp_vSingle fun S a _ => hSupp_vDup S a
+    exact norm_sq_sum_add_sum_sum_eq hSupp_vSingle fun S a _ => hSupp_vDup S a
   have hnPV : ‖V.starProjection v‖ ^ 2 =
       (∑ S : Finset (Fin n), ‖V.starProjection (vSingle S)‖ ^ 2) +
       ∑ S : Finset (Fin n), ∑ a ∈ S, ‖V.starProjection (vDup S a)‖ ^ 2 := by
@@ -388,7 +425,7 @@ theorem norm_pvbsMulti_tail_comp_martingaleDifference_le {q : Fin n → ℂ} {η
       rw [hv_decomp, map_add, map_sum, map_sum]
       congr 1; exact Finset.sum_congr rfl fun _ _ => map_sum _ _ _
     rw [hPV]
-    exact hPyth hSupp_PV_vSingle hSupp_PV_vDup
+    exact norm_sq_sum_add_sum_sum_eq hSupp_PV_vSingle hSupp_PV_vDup
   have hsq : ‖V.starProjection v‖ ^ 2 ≤ (Real.sqrt Ctot * r ^ l * ‖x‖) ^ 2 := by
     rw [hnPV, mul_pow, mul_pow, Real.sq_sqrt hCtot0, ← pow_mul, mul_comm l 2]
     calc (∑ S : Finset (Fin n), ‖V.starProjection (vSingle S)‖ ^ 2) +
