@@ -482,10 +482,11 @@ private lemma exists_proj_factor {n : ℕ} (V : Submodule ℂ (Fin n → ℂ)) :
   let S := LinearMap.toMatrix' (b.equivFun.toLinearMap.comp f)
   refine ⟨Module.finrank ℂ V, U, S, (Submodule.finrank_le V).trans_eq (by simp), ?_, ?_, ?_⟩
   · apply Matrix.toLin'.injective; ext x
-    simp [U, S, Matrix.toLin'_mul, f, Submodule.projectionOnto_apply_left, Pi.single_apply, eq_comm]
-  · intro x; rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']; exact (b.equivFun.symm x).2
-  · intro v hv; rw [← Matrix.toLin'_apply, Matrix.toLin'_mul, LinearMap.comp_apply,
-      Matrix.toLin'_toMatrix', Matrix.toLin'_toMatrix']
+    simp [U, S, f, Submodule.projectionOnto_apply_left, Pi.single_apply, eq_comm]
+  · intro x; rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
+    exact (b.equivFun.symm x).property
+  · intro v hv; rw [← Matrix.mulVecLin_apply, Matrix.mulVecLin_mul, LinearMap.comp_apply,
+      LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix']
     simp [f, Submodule.projectionOnto_apply_left hW ⟨v, hv⟩]
 
 private lemma rotatePhysical_mul {d D₁ D₂ : ℕ} (M N : Matrix (Fin d) (Fin d) ℂ)
@@ -572,6 +573,67 @@ private lemma edgeMPU_peel {d D₁ D₂ : ℕ} (ed : EdgeMPUData d)
     ← Matrix.mul_add, ite_true, Fin.isValue, show (1 : Fin 2) ≠ 0 by decide, ite_false,
     ed.hsum, Matrix.mul_one]
 
+/-- Outer products of vectors in the column spaces of the maps `CL i` and of the transposes
+`(CR i)ᵀ` lie in the length-`L + 2` word span of `C`, once every sandwich `CL i₀ A^w CR i₁` lies in
+the word span of `C` of length `|w| + 2` and the words of length `L` of `A` span all matrices. -/
+private lemma vecMulVec_mem_wordSpan_of_sandwich {d D D₂ L : ℕ} {A : MPSTensor d D}
+    {C : MPSTensor d D₂} (CL : Fin d → Matrix (Fin D₂) (Fin D) ℂ)
+    (CR : Fin d → Matrix (Fin D) (Fin D₂) ℂ) (hAinj : Kraus.IsNBlkInjective A L)
+    (hmem_span : ∀ (w : List (Fin d)) (i₀ i₁ : Fin d),
+      CL i₀ * Kraus.evalWord A w * CR i₁ ∈ Kraus.wordSpan C (w.length + 2)) :
+    ∀ u ∈ ⨆ i : Fin d, LinearMap.range (Matrix.toLin' (CL i)),
+      ∀ v ∈ ⨆ i : Fin d, LinearMap.range (Matrix.toLin' (CR i)ᵀ),
+        Matrix.vecMulVec u v ∈ Kraus.wordSpan C (L + 2) := by
+  have hgen (i₀ i₁ : Fin d) (x y : Fin D → ℂ) :
+      Matrix.vecMulVec (CL i₀ *ᵥ x) ((CR i₁)ᵀ *ᵥ y) ∈ Kraus.wordSpan C (L + 2) := by
+    rw [vecMulVec_mulVec_tr]
+    have hwrap : ∀ M ∈ Kraus.wordSpan A L,
+        CL i₀ * M * CR i₁ ∈ Kraus.wordSpan C (L + 2) :=
+      fun M hM ↦ by
+        induction hM using Submodule.span_induction with
+        | mem _ hX => rcases hX with ⟨s, rfl⟩; simpa using hmem_span (List.ofFn s) i₀ i₁
+        | zero => simp
+        | add _ _ _ _ hx hy =>
+          rw [Matrix.mul_add, Matrix.add_mul]; exact Submodule.add_mem _ hx hy
+        | smul _ _ _ hx => rw [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ hx
+    exact hwrap _ (by rw [hAinj]; trivial)
+  intro u hu v hv; induction hu using Submodule.iSup_induction' with
+  | mem i₀ _ hw =>
+    rcases hw with ⟨x, rfl⟩; induction hv using Submodule.iSup_induction' with
+    | mem i₁ _ hz => rcases hz with ⟨y, rfl⟩; exact hgen i₀ i₁ x y
+    | zero => rw [show Matrix.vecMulVec _ (0 : Fin D₂ → ℂ) = 0 by ext; simp]; exact
+        Submodule.zero_mem _
+    | add z₁ z₂ _ _ h1 h2 =>
+      rw [show Matrix.vecMulVec ((Matrix.toLin' (CL i₀)) x) (z₁ + z₂) =
+        Matrix.vecMulVec ((Matrix.toLin' (CL i₀)) x) z₁ +
+        Matrix.vecMulVec ((Matrix.toLin' (CL i₀)) x) z₂ by ext; simp [Matrix.vecMulVec_apply,
+          mul_add]]
+      exact Submodule.add_mem _ h1 h2
+  | zero => rw [show Matrix.vecMulVec (0 : Fin D₂ → ℂ) v = 0 by ext; simp]; exact
+      Submodule.zero_mem _
+  | add w₁ w₂ _ _ h1 h2 =>
+    rw [show Matrix.vecMulVec (w₁ + w₂) v =
+        Matrix.vecMulVec w₁ v + Matrix.vecMulVec w₂ v by
+      ext; simp [Matrix.vecMulVec_apply, add_mul]]
+    exact Submodule.add_mem _ h1 h2
+
+/-- A tensor of positive bond dimension whose two-site blocking has length-`L` words spanning all
+matrices has a nonzero periodic vector on `2 L` sites. -/
+private lemma mpv_ne_zero_of_block_two {d D L₂ : ℕ} (hD : 0 < D) {A : MPSTensor d D}
+    (hAinj2 : Kraus.IsNBlkInjective (Kraus.block A 2) L₂) :
+    (mpv A : (Fin (L₂ * 2) → Fin d) → ℂ) ≠ 0 := fun hz ↦ by
+  have htr0 : ∀ M ∈ Kraus.wordSpan (Kraus.block A 2) L₂, M.trace = 0 := by
+    intro M hM; induction hM using Submodule.span_induction with
+    | mem _ hX =>
+      rcases hX with ⟨s, rfl⟩
+      have hpt := congrFun hz (Kraus.blockConfigEquiv (Fin d) L₂ 2 s)
+      rw [← MPSTensor.mpv_block_eq_mpv_blockConfig] at hpt; simpa [mpv_eq, coeff_eq] using hpt
+    | zero => simp
+    | add _ _ _ _ hx hy => rw [Matrix.trace_add, hx, hy, add_zero]
+    | smul _ _ _ hx => rw [Matrix.trace_smul, hx, smul_zero]
+  have h1 : (1 : Matrix (Fin D) (Fin D) ℂ).trace = 0 := htr0 1 (by rw [hAinj2]; trivial)
+  simp only [Matrix.trace_one, Fintype.card_fin, Nat.cast_eq_zero] at h1; omega
+
 /-- **Normal MPS realization after acting by a bond-2 commuting-gate MPU**: for any normal MPS
 tensor `A` (`0 < D`) and any bond-2 commuting-gate MPU `edgeMPU ed.Q₀ ed.Q₁ ed.Φ`, rank-one
 subspace compression extracts a normal MPS tensor `B` of positive bond dimension `D' ≤ 2 * D`
@@ -613,7 +675,8 @@ theorem exists_normal_actTensor_edgeMPU {d D : ℕ} (hD : 0 < D) {A : MPSTensor 
             (if r = 0 then ed.Q₀ else ed.Q₁) * (if l = 0 then 1 else ed.Φ) := by
           fin_cases l <;> fin_cases r <;> simp [edgeMat, ed.hC0, ed.hC1]
         rw [hC_e, hcm, rotatePhysical_apply, ← congrFun (rotatePhysical_mul _ _ A) i]
-        simp [Matrix.sum_apply, Finset.sum_apply, Matrix.mulVec_single, CL, rotatePhysical_apply]]
+        simp [Matrix.sum_apply, Finset.sum_apply, Matrix.mulVec_single, CL, rotatePhysical_apply,
+          Function.swap]]
       exact Submodule.sum_mem VL fun k _ ↦
         VL.smul_mem _ (Submodule.mem_iSup_of_mem k ⟨Pi.single β 1, rfl⟩)
     simpa [PL, Matrix.mul_apply, Matrix.mulVec, dotProduct] using congrFun (hPL_fix _ hmem) x
@@ -627,7 +690,8 @@ theorem exists_normal_actTensor_edgeMPU {d D : ℕ} (hD : 0 < D) {A : MPSTensor 
         obtain ⟨⟨r, β⟩, rfl⟩ := finProdFinEquiv.surjective y'
         rw [Matrix.transpose_apply, hC_e, edgeMat, rotatePhysical_apply,
           ← congrFun (rotatePhysical_mul _ _ A) i]
-        simp [Matrix.sum_apply, Finset.sum_apply, Matrix.mulVec_single, CR, rotatePhysical_apply]]
+        simp [Matrix.sum_apply, Finset.sum_apply, Matrix.mulVec_single, CR, rotatePhysical_apply,
+          Function.swap]]
       exact Submodule.sum_mem VR fun k _ ↦
         VR.smul_mem _ (Submodule.mem_iSup_of_mem k ⟨Pi.single α 1, rfl⟩)
     simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using congrFun (hPR_fix _ hmem) y
@@ -717,40 +781,7 @@ theorem exists_normal_actTensor_edgeMPU {d D : ℕ} (hD : 0 < D) {A : MPSTensor 
       exact hmulC _ (ih b i₁)
   have hLA_ex := hA
   obtain ⟨LA, hLA, hAinj⟩ := hA
-  have hC_outer : ∀ u ∈ VL, ∀ v ∈ VR,
-      Matrix.vecMulVec u v ∈ Kraus.wordSpan C (LA + 2) := by
-    have hgen (i₀ i₁ : Fin d) (x y : Fin D → ℂ) :
-        Matrix.vecMulVec (CL i₀ *ᵥ x) ((CR i₁)ᵀ *ᵥ y) ∈ Kraus.wordSpan C (LA + 2) := by
-      rw [vecMulVec_mulVec_tr]
-      have hwrap : ∀ M ∈ Kraus.wordSpan A LA,
-          CL i₀ * M * CR i₁ ∈ Kraus.wordSpan C (LA + 2) :=
-        fun M hM ↦ by
-          induction hM using Submodule.span_induction with
-          | mem _ hX => rcases hX with ⟨s, rfl⟩; simpa using hmem_span (List.ofFn s) i₀ i₁
-          | zero => simp
-          | add _ _ _ _ hx hy =>
-            rw [Matrix.mul_add, Matrix.add_mul]; exact Submodule.add_mem _ hx hy
-          | smul _ _ _ hx => rw [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ hx
-      exact hwrap _ (by rw [hAinj]; trivial)
-    intro u hu v hv; induction hu using Submodule.iSup_induction' with
-    | mem i₀ _ hw =>
-      rcases hw with ⟨x, rfl⟩; induction hv using Submodule.iSup_induction' with
-      | mem i₁ _ hz => rcases hz with ⟨y, rfl⟩; exact hgen i₀ i₁ x y
-      | zero => rw [show Matrix.vecMulVec _ (0 : Fin (2 * D) → ℂ) = 0 by ext; simp]; exact
-          Submodule.zero_mem _
-      | add z₁ z₂ _ _ h1 h2 =>
-        rw [show Matrix.vecMulVec ((Matrix.toLin' (CL i₀)) x) (z₁ + z₂) =
-          Matrix.vecMulVec ((Matrix.toLin' (CL i₀)) x) z₁ +
-          Matrix.vecMulVec ((Matrix.toLin' (CL i₀)) x) z₂ by ext; simp [Matrix.vecMulVec_apply,
-            mul_add]]
-        exact Submodule.add_mem _ h1 h2
-    | zero => rw [show Matrix.vecMulVec (0 : Fin (2 * D) → ℂ) v = 0 by ext; simp]; exact
-        Submodule.zero_mem _
-    | add w₁ w₂ _ _ h1 h2 =>
-      rw [show Matrix.vecMulVec (w₁ + w₂) v =
-          Matrix.vecMulVec w₁ v + Matrix.vecMulVec w₂ v by
-        ext; simp [Matrix.vecMulVec_apply, add_mul]]
-      exact Submodule.add_mem _ h1 h2
+  have hC_outer := vecMulVec_mem_wordSpan_of_sandwich CL CR hAinj hmem_span
   have hBnorm : Kraus.IsNormal B := by
     refine ⟨LA + 2, by omega, Submodule.eq_top_of_forall_single_mem _ fun a b ↦ ?_⟩
     rcases hR_mem (Pi.single a 1) with ⟨y, hy⟩
@@ -769,8 +800,8 @@ theorem exists_normal_actTensor_edgeMPU {d D : ℕ} (hD : 0 < D) {A : MPSTensor 
           (show (UR * SR) * (UR * SR) = UR * SR by simp [Matrix.mul_assoc, ← Matrix.mul_assoc SR,
             hSRU])
       rcases hR_mem z with ⟨w, hw⟩; change (PR * R) *ᵥ z = R *ᵥ z
-      rw [← Matrix.mulVec_mulVec, ← hw, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
-        ← Matrix.mul_assoc, hPR2]
+      rw [← Matrix.mulVec_mulVec, ← hw, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+        Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hPR2]
     have hRv : Rᵀ *ᵥ (PRᵀ *ᵥ (Sᵀ *ᵥ Pi.single b 1)) = Pi.single b 1 := by
       rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.transpose_mul,
         ← Matrix.transpose_mul, hRPR, hSR, Matrix.transpose_one, Matrix.one_mulVec]
@@ -795,18 +826,7 @@ theorem exists_normal_actTensor_edgeMPU {d D : ℕ} (hD : 0 < D) {A : MPSTensor 
     obtain ⟨L₂, hL₂, hAinj2⟩ := hLA_ex.block (by decide : 0 < 2)
     have hM2 : 2 ≤ L₂ * 2 := by omega
     have : NeZero (L₂ * 2) := ⟨by omega⟩
-    have hA_ne : (mpv A : (Fin (L₂ * 2) → Fin d) → ℂ) ≠ 0 := fun hz ↦ by
-      have htr0 : ∀ M ∈ Kraus.wordSpan (Kraus.block A 2) L₂, M.trace = 0 := by
-        intro M hM; induction hM using Submodule.span_induction with
-        | mem _ hX =>
-          rcases hX with ⟨s, rfl⟩
-          have hpt := congrFun hz (Kraus.blockConfigEquiv (Fin d) L₂ 2 s)
-          rw [← MPSTensor.mpv_block_eq_mpv_blockConfig] at hpt; simpa [mpv_eq, coeff_eq] using hpt
-        | zero => simp
-        | add _ _ _ _ hx hy => rw [Matrix.trace_add, hx, hy, add_zero]
-        | smul _ _ _ hx => rw [Matrix.trace_smul, hx, smul_zero]
-      have h1 : (1 : Matrix (Fin D) (Fin D) ℂ).trace = 0 := htr0 1 (by rw [hAinj2]; trivial)
-      simp only [Matrix.trace_one, Fintype.card_fin, Nat.cast_eq_zero] at h1; omega
+    have hA_ne := mpv_ne_zero_of_block_two hD hAinj2
     have hC_ne : (mpv C : (Fin (L₂ * 2) → Fin d) → ℂ) ≠ 0 := fun hz ↦ by
       have hmul := (mpo_mulVec_mpv (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) A (L₂ * 2)).trans hz
       have hinv := Matrix.mem_unitaryGroup_iff'.mp (mpo_edgeMPU_mem_unitaryGroup hM2 ed)
@@ -960,11 +980,16 @@ theorem hamiltonian_edgeConj3 {d N : ℕ} [NeZero N] (h2N : 2 ≤ N) (ed : EdgeM
     change ∑ k : Fin N, (Interaction.translationInvariant N _).term k = _
     simp_rw [Interaction.translationInvariant_term_of_le _ h2N, edgeConj3, placeAlong_smul,
       ← Finset.smul_sum, hplace, placeAlong_sum, ← Matrix.submatrix_sum]
-    congr 2; refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun s _ ↦ ?_
-    rw [placeAlong_placeAlong]; congr 1; ext i
-    simp only [Function.Embedding.trans_apply, ringWindow_apply, win4in6, Fin.val_add,
-      Fin.val_castLE, finProdFinEquiv, Equiv.coe_fn_mk]
-    exact congrArg (· % (N * 3)) (by change k.val * 3 + (s.val + i.val) = _; omega)
+    refine congrArg (fun M : MPOTensor.ChainOperator d (N * 3) ↦
+        ((1 / 3 : ℝ) : ℂ) • M.submatrix (chain3Equiv d N) (chain3Equiv d N))
+      (Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun s _ ↦ ?_)
+    have hemb : (win4in6 s).trans (ringWindow h6 ⟨k.val * 3, by omega⟩) =
+        ringWindow h4M (finProdFinEquiv (k, s)) := by
+      ext i
+      simp only [Function.Embedding.trans_apply, ringWindow_apply, win4in6, Fin.val_add,
+        Fin.val_castLE, finProdFinEquiv, Equiv.coe_fn_mk]
+      exact congrArg (· % (N * 3)) (by change k.val * 3 + (s.val + i.val) = _; omega)
+    rw [placeAlong_placeAlong, hemb]
   rw [hH_L]; change _ = ((1 / 3 : ℝ) : ℂ) • ((mpo _ (N * 3) *
     (∑ j : Fin (N * 3), (Interaction.translationInvariant (N * 3) h).term j) *
       (mpo _ (N * 3))ᴴ).submatrix _ _)

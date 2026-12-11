@@ -51,7 +51,7 @@ theorem verticalTensor_baseMPO : verticalTensor baseMPO = singletonTensor := by
   rw [verticalTensor_apply]
   simp only [baseMPO, singletonTensor, Equiv.symm_apply_apply]
   split_ifs <;> simp_all [Matrix.single]
-  all_goals aesop
+  aesop
 
 /-- The cyclic equality weight requiring the ket--bra pair to be constant around the chain. -/
 def constantPairWeight (i j i' j' : I) : ℂ :=
@@ -68,7 +68,7 @@ theorem baseMPO_eq_cyclicEdgeWeightTensor :
   simp only [baseMPO, cyclicEdgeWeightTensor, constantPairWeight,
     MPSTensor.finProdFinEquiv_divNat, MPSTensor.finProdFinEquiv_modNat]
   split_ifs <;> simp_all [Matrix.single]
-  all_goals aesop
+  aesop
 
 /-- The cyclic-constant amplitude of the unnormalized two-symbol GHZ vector. -/
 def ghzAmplitude (N : ℕ) (sigma : Fin N → I) : ℂ :=
@@ -167,7 +167,7 @@ private theorem baseSymbolTensor_transferMap (a : Fin 4) :
   ext x y
   fin_cases x
   fin_cases y
-  simp [baseSymbolTensor]
+  simp [baseSymbolTensor, Matrix.ite_apply]
 
 /-- Every symbol block in the four-block decomposition is a normal tensor. -/
 theorem baseSymbolTensor_isNormalTensor (a : Fin 4) :
@@ -413,7 +413,7 @@ theorem normalizedSingletonTensor_isLeftCanonical :
       ext i j
       fin_cases i <;> fin_cases j <;>
         simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two,
-          Matrix.single, singletonScale_mul] <;> norm_num
+          Matrix.single, singletonScale_mul]
 
 /-- The normalized singleton is a CPSV normal tensor. -/
 theorem normalizedSingletonTensor_isNormalTensor :

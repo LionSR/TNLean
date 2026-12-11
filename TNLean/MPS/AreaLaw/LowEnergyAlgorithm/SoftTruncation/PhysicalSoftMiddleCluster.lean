@@ -167,6 +167,6 @@ theorem exists_physical_soft_middle_cluster {g tau : ℝ}
   obtain ⟨_hxi, _hxi1, hshift, happrox⟩ :=
     hcomparison mu0 g tau T T hmu0 hg htau htau1 hgap
       hTsmall hscale hT hO hR
-  exact ⟨hshift, happrox Ghat hGhat hError⟩
+  exact ⟨hshift, by convert happrox Ghat hGhat hError using 0⟩
 
 end TNLean.MPS.AreaLaw.ALVV

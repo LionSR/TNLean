@@ -255,7 +255,7 @@ theorem lt_of_sum_mpv_eq_smul_wIndicator_blocked {D p M r L₀ : ℕ}
   let B' : (i : Fin r') → MPTensor (Fin p → Fin 2) (Fin (dim' i)) :=
     fun i => B (cls.repr (ι i))
   let γ' : Fin r' → ℂ := fun i => γ (ι i)
-  have hγ' : ∀ i, γ' i ≠ 0 := fun i => (Finset.mem_filter.mp (e i).2).2
+  have hγ' : ∀ i, γ' i ≠ 0 := fun i => (Finset.mem_filter.mp (e i).property).2
   have hr'D : r' ≤ D :=
     (Finset.card_le_univ T).trans (by simpa using hgr.trans hrD)
   have hW' : ∀ σ : Fin M → Fin p → Fin 2,
@@ -347,7 +347,7 @@ theorem lt_of_sum_mpv_eq_smul_wIndicator_blocked {D p M r L₀ : ℕ}
       simp [σ]
   have hcount : (List.ofFn (Kraus.blockConfigEquiv (Fin 2) M p σ)).count (1 : Fin 2) = m := by
     rw [Kraus.ofFn_blockConfigEquiv, hσ_ofFn, count_flatMap_ofFn]
-    simp [w, ha₀, ha₁]
+    simp [w, ha₀, ha₁, -List.count_ofFn]
   have key := hW' σ
   rw [wIndicator_apply, hcount] at key
   rw [show (if m = 1 then c else 0) = c * if m = 1 then 1 else 0 by split_ifs <;> simp, ← key]
@@ -460,7 +460,7 @@ private theorem exists_primitive_blocks_of_dvd_periods {D N b : ℕ}
   let e : Fin S.card ≃ S := S.equivFin.symm
   let ι : Fin S.card → Fin r := fun k => (e k : Fin r)
   have hsurvives (k : Fin S.card) : period (ι k) ∣ N :=
-    (Finset.mem_filter.mp (e k).2).2
+    (Finset.mem_filter.mp (e k).property).2
   have hperiodb (k : Fin S.card) : period (ι k) ∣ b :=
     hper_dvd (period (ι k)) (hper (ι k)).period_pos (hperiodD (ι k)) (hsurvives k)
   let n : Fin S.card → ℕ := fun k => (period (ι k)).gcd b

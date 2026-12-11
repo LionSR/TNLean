@@ -217,8 +217,7 @@ theorem operatorSchmidtRank_aeval_threeRegion_region_le
   have hchange := Matrix.operatorSchmidtRank_reindex_piEquivPiSubtypeProd_finset_le q J0 J
     (Polynomial.aeval (∑ α, threeRegionFamily h a b ℓ α) P)
   have hsymm : symmDiff J0 J = J \ J0 := by
-    rw [symmDiff_def, Finset.sdiff_eq_empty_iff_subset.mpr hsub, Finset.sup_eq_union,
-      Finset.empty_union]
+    rw [symmDiff_def, Finset.sdiff_eq_empty_iff_subset.mpr hsub, Finset.empty_union]
   rw [hsymm] at hchange
   have hdiv : ℓ ^ 2 / (2 * ℓ) ≤ ℓ := Nat.div_le_of_le_mul (by nlinarith)
   set B := q * ℓ ^ 2 with hB
@@ -307,6 +306,17 @@ private theorem aeval_conj_linearIsometryEquiv {E F : Type*} [NormedAddCommGroup
   Polynomial.aeval_algHom_apply
     Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom X Q
 
+/-- The low spectral span of a symmetric operator does not depend on how the operator is
+written. -/
+private theorem spectralSpanLE_eigenvectorBasis_congr {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {T T' : E →ₗ[ℂ] E}
+    (hT : T.IsSymmetric) (hT' : T'.IsSymmetric) (h : T = T') {n : ℕ}
+    (hn : Module.finrank ℂ E = n) (c : ℝ) :
+    Submodule.spectralSpanLE (hT.eigenvectorBasis hn) (hT.eigenvalues hn) c =
+      Submodule.spectralSpanLE (hT'.eigenvectorBasis hn) (hT'.eigenvalues hn) c := by
+  subst h
+  rfl
+
 /-- The squared Chebyshev contraction of the long-interval family, in the form of the scalar
 parameter budget. -/
 private theorem chebyshev_contraction_eq (ℓ : ℕ) (g : ℝ) (hℓ : 1 ≤ ℓ) :
@@ -316,7 +326,7 @@ private theorem chebyshev_contraction_eq (ℓ : ℕ) (g : ℝ) (hℓ : 1 ≤ ℓ
   have harg : (g / 20 - 0) / (10 * (ℓ : ℝ) - 0) = (4 * g / 5) / (160 * ℓ) := by
     field_simp
     ring
-  rw [harg, mul_pow, ← Real.exp_nat_mul]
+  rw [harg, mul_pow, ← Real.exp_natCast_mul]
   push_cast
   ring_nf
 
@@ -451,7 +461,7 @@ theorem exists_long_frustrationFree_family
       G := by
     have h0 := (hmapK 0).symm
     rw [hspan0] at h0
-    exact h0
+    exact (spectralSpanLE_eigenvectorBasis_congr hHm hK rfl rfl 0).trans h0
   rw [hT] at hKT hKTo hlow hhigh
   set Qc := p₀.map (algebraMap ℝ ℂ)
   have hQdeg : Qc.natDegree ≤ ℓ ^ 2 := Polynomial.natDegree_map_le.trans hpdeg.le

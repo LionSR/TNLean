@@ -245,7 +245,7 @@ theorem exists_leading_eigenvector_chain_with_objective_slack [NeZero q] {k : �
     have h := hgap.submatrix E.symm
     convert h using 1
     ext i j
-    simp [reindex_apply, Γ', one_apply, vecMulVec_apply, E.symm.injective.eq_iff]
+    simp [reindex_apply, Γ', Matrix.one_apply, vecMulVec_apply, E.symm.injective.eq_iff]
   rw [hsplit] at hgap'
   have hw' : (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) *
       (leftCutOperator k HL ⊗ₖ (1 : Matrix (CutRight L q k) (CutRight L q k) ℂ) +
@@ -353,7 +353,7 @@ theorem exists_leading_eigenvector_chain [NeZero q] {k : ℕ}
     have h := hgap.submatrix E.symm
     convert h using 1
     ext i j
-    simp [reindex_apply, Γ', one_apply, vecMulVec_apply, E.symm.injective.eq_iff]
+    simp [reindex_apply, Γ', Matrix.one_apply, vecMulVec_apply, E.symm.injective.eq_iff]
   rw [hsplit] at hgap'
   -- The energy of `w` in the cut coordinates.
   have hw' : (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) *
@@ -650,7 +650,7 @@ theorem exists_trimmed_witness_chain {k : ℕ}
     have h1 : ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) (1 - K) =
         1 - ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) K := by
       ext a b
-      simp [one_apply]
+      simp [Matrix.one_apply]
     rwa [h1] at this
   have hHc0 : (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) H -
       (E₀ : ℂ) • 1).PosSemidef := by
@@ -695,13 +695,13 @@ theorem exists_trimmed_witness_chain {k : ℕ}
       rfl
     simp only [Function.comp_apply, hg, w, Equiv.apply_symm_apply]
     rw [h]
-    simp [mulVec, dotProduct, Fintype.sum_prod_type, one_apply]
+    simp [mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply]
   · have h := congrArg (fun v ↦ schmidtCoeffMatrix (WithLp.ofLp v)) hxPV
     simp only [schmidtCoeffMatrix_ofLp_leftApply] at h
     funext ⟨p, j⟩
     have hpj := congrFun (congrFun h (Ssplit.symm p)) j
-    simp only [schmidtCoeffMatrix_apply, mul_apply] at hpj
-    simp only [mulVec, dotProduct, Fintype.sum_prod_type, kroneckerMap_apply, one_apply,
+    simp only [schmidtCoeffMatrix_apply, Matrix.mul_apply] at hpj
+    simp only [mulVec, dotProduct, Fintype.sum_prod_type, kroneckerMap_apply, Matrix.one_apply,
       reindex_apply, submatrix_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul]
     simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
     rw [← hpj, ← Fintype.sum_prod_type']

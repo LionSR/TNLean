@@ -402,9 +402,8 @@ theorem exists_preparation_of_gappedGroundState
   let L₀ := max Nphysical Nwidth
   have hD : 1 ≤ D := le_max_right _ _
   have hL₀ : 1 ≤ L₀ := hNphysical.trans (le_max_left _ _)
-  have hK : 0 < (q : ℝ) ^ 80 :=
-    pow_pos (by exact_mod_cast (show 0 < q by omega)) 80
-  refine ⟨D, (q : ℝ) ^ 80, ⌈80 * D * Real.log (q : ℝ)⌉₊, L₀, hL₀, hD, hK, ?_⟩
+  have hq₀ : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
+  refine ⟨D, (q : ℝ) ^ 80, ⌈80 * D * Real.log (q : ℝ)⌉₊, L₀, hL₀, hD, by positivity, ?_⟩
   intro L hsize w h hh hhJ Ω E₀ hΩ hgap hspan
   have hL : 0 < L := Nat.lt_of_lt_of_le Nat.zero_lt_one (hL₀.trans hsize)
   have hwidthCut : max 120 ⌈Real.logPowThreshold (60 * D) (1 / 2) 1 1⌉₊ ≤ L :=
