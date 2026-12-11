@@ -185,7 +185,7 @@ theorem hasEigenvalue_transferMap_spectralUnitalGauge
         rw [hKv, Matrix.conjTranspose_smul, hcstar, Matrix.conjTranspose_mul,
           Matrix.conjTranspose_mul, hSH, hSinvH, Matrix.mul_assoc]
       rw [hKvH, hKv, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-      congr 1
+      refine congrArg ((c * c) • ·) ?_
       rw [hX']
       simp only [Matrix.mul_assoc, Matrix.mul_nonsing_inv_cancel_left _ _ hSdet,
         Matrix.nonsing_inv_mul_cancel_left _ _ hSdet]
@@ -210,6 +210,121 @@ end MPSTensor
 namespace MPOTensor
 
 variable {d D : ℕ}
+
+open MPSTensor in
+/-- Words of the vertically viewed tensor act on `V √ρ` through words of the spectral unital gauge
+of the corner `B`, up to the factor `√r` per letter. -/
+private lemma evalWord_verticalTensor_mul_sqrt {d D n : ℕ} (M : MPOTensor d D)
+    (V : Matrix (Fin d) (Fin n) ℂ) (B : MPOTensor D n) (ρ : Matrix (Fin n) (Fin n) ℂ)
+    (rad : ℝ) (hρ : ρ.PosDef) (hrad : 0 < rad)
+    (hint : ∀ v : Fin D × Fin D, verticalTensor M v * V = V * B v)
+    (w : List (Fin D × Fin D)) :
+    Kraus.evalWord (verticalTensor M) w * (V * CFC.sqrt ρ) =
+      ((↑((Real.sqrt rad)⁻¹) : ℂ)⁻¹ ^ w.length) •
+        (V * CFC.sqrt ρ * Kraus.evalWord (Kraus.spectralUnitalGauge B rad ρ) w) := by
+  set K : MPOTensor D n := Kraus.spectralUnitalGauge B rad ρ with hK
+  set S : Matrix (Fin n) (Fin n) ℂ := CFC.sqrt ρ with hS
+  have hSdet : IsUnit S.det := Matrix.PosDef.isUnit_det_cfc_sqrt hρ
+  set c : ℂ := (↑((Real.sqrt rad)⁻¹) : ℂ) with hc
+  have hcne : c ≠ 0 := by
+    have hs : Real.sqrt rad ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hrad)
+    rw [hc]
+    exact_mod_cast inv_ne_zero hs
+  have hword_int : ∀ w : List (Fin D × Fin D),
+      Kraus.evalWord (verticalTensor M) w * V = V * Kraus.evalWord B w := by
+    intro w
+    induction w with
+    | nil => simp
+    | cons v w ih =>
+      rw [Kraus.evalWord_cons, Kraus.evalWord_cons, Matrix.mul_assoc, ih,
+        ← Matrix.mul_assoc, hint v, Matrix.mul_assoc]
+  have hletterB : ∀ v : Fin D × Fin D, B v * S = c⁻¹ • (S * K v) := by
+    intro v
+    have hKv : K v = c • (S⁻¹ * B v * S) := rfl
+    rw [hKv, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hcne, one_smul,
+      show S * (S⁻¹ * B v * S) = B v * S from by
+        rw [Matrix.mul_assoc S⁻¹, Matrix.mul_nonsing_inv_cancel_left _ _ hSdet]]
+  have hkeyB : ∀ w : List (Fin D × Fin D),
+      Kraus.evalWord B w * S = (c⁻¹ ^ w.length) • (S * Kraus.evalWord K w) := by
+    intro w
+    induction w with
+    | nil => simp
+    | cons v w ih =>
+      rw [Kraus.evalWord_cons, Kraus.evalWord_cons]
+      calc B v * Kraus.evalWord B w * S
+          = B v * (Kraus.evalWord B w * S) := by rw [Matrix.mul_assoc]
+        _ = B v * ((c⁻¹ ^ w.length) • (S * Kraus.evalWord K w)) := by rw [ih]
+        _ = (c⁻¹ ^ w.length) • (B v * S * Kraus.evalWord K w) := by
+            rw [Matrix.mul_smul, Matrix.mul_assoc]
+        _ = (c⁻¹ ^ w.length) • ((c⁻¹ • (S * K v)) * Kraus.evalWord K w) := by
+            rw [hletterB v]
+        _ = (c⁻¹ ^ (v :: w).length) • (S * (K v * Kraus.evalWord K w)) := by
+            rw [Matrix.smul_mul, smul_smul, List.length_cons, pow_succ,
+              mul_comm (c⁻¹ ^ w.length) c⁻¹, Matrix.mul_assoc]
+  calc Kraus.evalWord (verticalTensor M) w * (V * S)
+      = Kraus.evalWord (verticalTensor M) w * V * S := by
+        rw [Matrix.mul_assoc]
+    _ = V * Kraus.evalWord B w * S := by rw [hword_int w]
+    _ = V * (Kraus.evalWord B w * S) := by rw [Matrix.mul_assoc]
+    _ = V * ((c⁻¹ ^ w.length) • (S * Kraus.evalWord K w)) := by rw [hkeyB w]
+    _ = (c⁻¹ ^ w.length) • (V * S * Kraus.evalWord K w) := by
+        rw [Matrix.mul_smul, Matrix.mul_assoc]
+
+/-- A letter `T` that leaves the support of `Y = (V S) P₀` invariant and maps `Y` to a nonzero
+multiple of `(V S) P₁ L`, with `P₁` an idempotent orthogonal to `P₀` and `V S` left-cancellable,
+satisfies `P₁ L = 0`. -/
+private lemma displaced_sector_mul_eq_zero {d n : ℕ}
+    (T : Matrix (Fin d) (Fin d) ℂ) (VS : Matrix (Fin d) (Fin n) ℂ)
+    (P₀ P₁ L : Matrix (Fin n) (Fin n) ℂ) (c : ℂ) (hc : c ≠ 0)
+    (hVS : ∀ {Z Z' : Matrix (Fin n) (Fin n) ℂ}, VS * Z = VS * Z' → Z = Z')
+    (hP₁ : IsIdempotentElem P₁) (horth : P₁ * P₀ = 0)
+    (hletter : (1 - (Matrix.posSemidef_self_mul_conjTranspose (VS * P₀)).supportProj) * T *
+        (Matrix.posSemidef_self_mul_conjTranspose (VS * P₀)).supportProj = 0)
+    (hsingle : T * (VS * P₀) = c • (VS * (P₁ * L))) :
+    P₁ * L = 0 := by
+  set Y : Matrix (Fin d) (Fin n) ℂ := VS * P₀ with hY
+  set π : Matrix (Fin d) (Fin d) ℂ :=
+    (Matrix.posSemidef_self_mul_conjTranspose Y).supportProj with hπ
+  -- `π` fixes `Y` and absorbs the letter action.
+  have hπY : π * Y = Y := Matrix.supportProj_mul_conjTranspose_mul_self Y
+  have hAπ : T * π = π * (T * π) := sub_eq_zero.mp (by
+    calc T * π - π * (T * π) = (1 - π) * T * π := by
+          rw [Matrix.sub_mul, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_assoc]
+      _ = 0 := hletter)
+  have hfix : π * (T * Y) = T * Y := by
+    calc π * (T * Y) = π * (T * (π * Y)) := by rw [hπY]
+      _ = π * (T * π) * Y := by simp only [Matrix.mul_assoc]
+      _ = T * π * Y := by rw [← hAπ]
+      _ = T * Y := by rw [Matrix.mul_assoc, hπY]
+  -- Express the fixed equation through the support factorization.
+  obtain ⟨W, hW⟩ := (Matrix.posSemidef_self_mul_conjTranspose Y).exists_supportProj_eq_mul
+  have hππ : π = Y * (Yᴴ * W) := by rw [hπ, hW, Matrix.mul_assoc]
+  have hZ : VS * (P₁ * L) = VS * (P₀ * (Yᴴ * W * (VS * (P₁ * L)))) := by
+    have hs : π * (VS * (P₁ * L)) = VS * (P₁ * L) := by
+      have := hfix
+      rw [hsingle, Matrix.mul_smul] at this
+      exact smul_right_injective _ hc this
+    calc VS * (P₁ * L)
+        = π * (VS * (P₁ * L)) := hs.symm
+      _ = Y * (Yᴴ * W * (VS * (P₁ * L))) := by
+          rw [hππ]; simp only [Matrix.mul_assoc]
+      _ = VS * (P₀ * (Yᴴ * W * (VS * (P₁ * L)))) := by
+          rw [hY]; simp only [Matrix.mul_assoc]
+  have hcancel := hVS hZ
+  calc P₁ * L
+      = P₁ * (P₁ * L) := by rw [← Matrix.mul_assoc, hP₁.eq]
+    _ = P₁ * (P₀ * (Yᴴ * W * (VS * (P₁ * L)))) := by conv_lhs => rw [hcancel]
+    _ = 0 := by rw [← Matrix.mul_assoc, horth, Matrix.zero_mul]
+
+/-- In `Fin m` with `1 < m`, the predecessor `0 - 1` of the zero sector is nonzero. -/
+private lemma zero_sub_one_ne_zero {m : ℕ} [NeZero m] (hm : 1 < m) : ((0 : Fin m) - 1) ≠ 0 := by
+  intro h
+  have h01' : (0 : Fin m) = 1 := sub_eq_zero.mp h
+  have hv : (0 : ℕ) = 1 % m := by
+    have := congrArg Fin.val h01'
+    simpa [Fin.val_one'] using this
+  rw [Nat.mod_eq_of_lt hm] at hv
+  exact absurd hv (by omega)
 
 open MPSTensor in
 /-- **The displaced invariant projector of a nontrivial periodic vector**
@@ -333,49 +448,10 @@ theorem exists_displaced_invariant_projector_of_periodic_vector
     exact_mod_cast inv_ne_zero hs
   -- Words of the vertically viewed tensor act on `V * S` through words of the
   -- gauged corner letters.
-  have hword_int : ∀ w : List (Fin D × Fin D),
-      Kraus.evalWord (verticalTensor M) w * V = V * Kraus.evalWord B w := by
-    intro w
-    induction w with
-    | nil => simp
-    | cons v w ih =>
-      rw [Kraus.evalWord_cons, Kraus.evalWord_cons, Matrix.mul_assoc, ih,
-        ← Matrix.mul_assoc, hint v, Matrix.mul_assoc]
-  have hletterB : ∀ v : Fin D × Fin D, B v * S = c⁻¹ • (S * K v) := by
-    intro v
-    have hKv : K v = c • (S⁻¹ * B v * S) := rfl
-    rw [hKv, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hcne, one_smul,
-      show S * (S⁻¹ * B v * S) = B v * S from by
-        rw [Matrix.mul_assoc S⁻¹, Matrix.mul_nonsing_inv_cancel_left _ _ hSdet]]
-  have hkeyB : ∀ w : List (Fin D × Fin D),
-      Kraus.evalWord B w * S = (c⁻¹ ^ w.length) • (S * Kraus.evalWord K w) := by
-    intro w
-    induction w with
-    | nil => simp
-    | cons v w ih =>
-      rw [Kraus.evalWord_cons, Kraus.evalWord_cons]
-      calc B v * Kraus.evalWord B w * S
-          = B v * (Kraus.evalWord B w * S) := by rw [Matrix.mul_assoc]
-        _ = B v * ((c⁻¹ ^ w.length) • (S * Kraus.evalWord K w)) := by rw [ih]
-        _ = (c⁻¹ ^ w.length) • (B v * S * Kraus.evalWord K w) := by
-            rw [Matrix.mul_smul, Matrix.mul_assoc]
-        _ = (c⁻¹ ^ w.length) • ((c⁻¹ • (S * K v)) * Kraus.evalWord K w) := by
-            rw [hletterB v]
-        _ = (c⁻¹ ^ (v :: w).length) • (S * (K v * Kraus.evalWord K w)) := by
-            rw [Matrix.smul_mul, smul_smul, List.length_cons, pow_succ,
-              mul_comm (c⁻¹ ^ w.length) c⁻¹, Matrix.mul_assoc]
   have hkey : ∀ w : List (Fin D × Fin D),
       Kraus.evalWord (verticalTensor M) w * (V * S) =
-        (c⁻¹ ^ w.length) • (V * S * Kraus.evalWord K w) := by
-    intro w
-    calc Kraus.evalWord (verticalTensor M) w * (V * S)
-        = Kraus.evalWord (verticalTensor M) w * V * S := by
-          rw [Matrix.mul_assoc]
-      _ = V * Kraus.evalWord B w * S := by rw [hword_int w]
-      _ = V * (Kraus.evalWord B w * S) := by rw [Matrix.mul_assoc]
-      _ = V * ((c⁻¹ ^ w.length) • (S * Kraus.evalWord K w)) := by rw [hkeyB w]
-      _ = (c⁻¹ ^ w.length) • (V * S * Kraus.evalWord K w) := by
-          rw [Matrix.mul_smul, Matrix.mul_assoc]
+        (c⁻¹ ^ w.length) • (V * S * Kraus.evalWord K w) :=
+    evalWord_verticalTensor_mul_sqrt M V B ρ rad hρ hrad hint
   -- The projector: complement of the support projection of the transported
   -- cyclic sector `V S · ran (P 0)`.
   set Y : Matrix (Fin d) (Fin n) ℂ := V * S * P 0 with hY
@@ -398,14 +474,7 @@ theorem exists_displaced_invariant_projector_of_periodic_vector
       _ = S⁻¹ * (Vᴴ * (V * S * Z')) := by rw [hZZ]
       _ = Z' := h1 Z'
   -- The nonzero displaced sector index `0 - 1` in `Fin m`.
-  have h01 : ((0 : Fin m) - 1) ≠ 0 := by
-    intro h
-    have h01' : (0 : Fin m) = 1 := sub_eq_zero.mp h
-    have hv : (0 : ℕ) = 1 % m := by
-      have := congrArg Fin.val h01'
-      simpa [Fin.val_one'] using this
-    rw [Nat.mod_eq_of_lt hm2] at hv
-    exact absurd hv (by omega)
+  have h01 : ((0 : Fin m) - 1) ≠ 0 := zero_sub_one_ne_zero hm2
   refine ⟨m, 1 - π, hm_pos.ne', hQproj.1, hQproj.2, ?_, ?_⟩
   · -- Word invariance for full-period words: the sector returns to itself.
     intro w hw
@@ -476,47 +545,9 @@ theorem exists_displaced_invariant_projector_of_periodic_vector
           _ = c⁻¹ • (V * S * (K v * P 0)) := by
               rw [Matrix.smul_mul]; simp only [Matrix.mul_assoc]
           _ = c⁻¹ • (V * S * (P (0 - 1) * K v)) := by rw [hKv0]
-      -- `π` fixes `Y` and absorbs the letter action.
-      have hπY : π * Y = Y := Matrix.supportProj_mul_conjTranspose_mul_self Y
-      have hfix' : π * (verticalTensor M v * Y) = verticalTensor M v * Y := by
-        have hAπ : verticalTensor M v * π = π * (verticalTensor M v * π) := by
-          have h0 := hletter v
-          have := sub_eq_zero.mp (by
-            calc verticalTensor M v * π - π * (verticalTensor M v * π)
-                = (1 - π) * verticalTensor M v * π := by
-                  rw [Matrix.sub_mul, Matrix.sub_mul, Matrix.one_mul,
-                    Matrix.mul_assoc]
-              _ = 0 := h0)
-          exact this
-        calc π * (verticalTensor M v * Y)
-            = π * (verticalTensor M v * (π * Y)) := by rw [hπY]
-          _ = π * (verticalTensor M v * π) * Y := by simp only [Matrix.mul_assoc]
-          _ = verticalTensor M v * π * Y := by rw [← hAπ]
-          _ = verticalTensor M v * Y := by rw [Matrix.mul_assoc, hπY]
-      -- Express the fixed equation through the support factorization.
-      obtain ⟨W, hW⟩ := (Matrix.posSemidef_self_mul_conjTranspose Y).exists_supportProj_eq_mul
-      have hππ : π = Y * (Yᴴ * W) := by rw [hπ, hW, Matrix.mul_assoc]
-      have hZ : V * S * (P (0 - 1) * K v) =
-          V * S * (P 0 * (Yᴴ * W * (V * S * (P (0 - 1) * K v)))) := by
-        have hs : π * (V * S * (P (0 - 1) * K v)) = V * S * (P (0 - 1) * K v) := by
-          have := hfix'
-          rw [hsingle, Matrix.mul_smul] at this
-          exact smul_right_injective _ (inv_ne_zero hcne) this
-        calc V * S * (P (0 - 1) * K v)
-            = π * (V * S * (P (0 - 1) * K v)) := hs.symm
-          _ = Y * (Yᴴ * W * (V * S * (P (0 - 1) * K v))) := by
-              rw [hππ]; simp only [Matrix.mul_assoc]
-          _ = V * S * (P 0 * (Yᴴ * W * (V * S * (P (0 - 1) * K v)))) := by
-              rw [hY]; simp only [Matrix.mul_assoc]
-      have hcancel := hVScancel hZ
-      have horth : P (0 - 1) * P 0 = 0 :=
-        orthogonalProjection_mul_eq_zero_of_sum_eq_one P hPproj hPsum h01
-      calc P (0 - 1) * K v
-          = P (0 - 1) * (P (0 - 1) * K v) := by
-            rw [← Matrix.mul_assoc, (hPproj (0 - 1)).2]
-        _ = P (0 - 1) * (P 0 * (Yᴴ * W * (V * S * (P (0 - 1) * K v)))) := by
-            conv_lhs => rw [hcancel]
-        _ = 0 := by rw [← Matrix.mul_assoc, horth, Matrix.zero_mul]
+      exact displaced_sector_mul_eq_zero (verticalTensor M v) (V * S) (P 0) (P (0 - 1)) (K v)
+        c⁻¹ (inv_ne_zero hcne) hVScancel (hPproj (0 - 1)).2
+        (orthogonalProjection_mul_eq_zero_of_sum_eq_one P hPproj hPsum h01) (hletter v) hsingle
     -- The cyclic action then annihilates the displaced sector, which is
     -- impossible: no cyclic projection vanishes.
     have hmap0 : Kraus.transferMap (ι := Fin D × Fin D) (n := Fin n) K (P 0) = 0 := by

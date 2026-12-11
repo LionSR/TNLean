@@ -137,18 +137,23 @@ theorem exists_physical_dg_interleaved_tree_with_recursive_energy :
     B, hB, hlogB, Uref, hdimU, hUMPS, hxiMax, hwidth, hq, T, N, F,
     hN, htargets, htrees⟩ :=
     hfactory L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  with_reducible refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u bref
-  refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro width
-  refine ⟨hwidth, hq, T, N, F, hN, htargets, ?_⟩
+  with_reducible refine ⟨hwidth, hq, T, N, F, hN, htargets, ?_⟩
   intro xi hxi hxiMax
-  obtain ⟨operation, hspaces, hnodes, hcallbacks⟩ := htrees xi hxi hxiMax
-  refine ⟨operation, hspaces, hnodes, hcallbacks, ?_⟩
-  apply ALVV.exists_balanced_regional_energy_assignment hq hwidth Φ h0 h1 N F operation
+  have hx := htrees xi hxi (by with_reducible exact hxiMax)
+  refine hx.elim fun operation hx ↦ ?_
+  have hspaces := hx.1
+  have hnodes := hx.2.1
+  have hcallbacks := hx.2.2
+  with_reducible refine ⟨operation, hspaces, hnodes, hcallbacks, ?_⟩
+  with_reducible apply ALVV.exists_balanced_regional_energy_assignment hq hwidth Φ h0 h1 N F
+                         operation
   intro J l r k hpk hkr S1 S2
-  exact hcallbacks J k hpk hkr
+  with_reducible exact hcallbacks J k hpk hkr
 
 end TNLean.MPS.AreaLaw

@@ -92,18 +92,18 @@ theorem mem_ker_toEuclideanLin_hamiltonian_chainTranslates_iff
     v ∈ LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.chainTranslates R N h).hamiltonian) ↔
       ∀ i : NonwrappingStart R N, ∀ τ : Cfg d N,
-        LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i.1) R i.1
+        LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i.val) R i.val
             τ) v ∈ LinearMap.ker (Matrix.toEuclideanLin h) := by
   have : NeZero N := ⟨by omega⟩
   have hterm (i : NonwrappingStart R N) : (Matrix.toEuclideanLin
-      ((ManyBody.Interaction.translationInvariant N h).term i.1)).IsPositive :=
+      ((ManyBody.Interaction.translationInvariant N h).term i.val)).IsPositive :=
     Matrix.isPositive_toEuclideanLin_iff.mpr (Matrix.nonneg_iff_posSemidef.mp
       (ManyBody.Interaction.translationInvariant_term_nonneg
-        (Matrix.nonneg_iff_posSemidef.mpr hh) i.1))
+        (Matrix.nonneg_iff_posSemidef.mpr hh) i.val))
   rw [LinearMap.mem_ker, ManyBody.Interaction.hamiltonian_chainTranslates_eq_sum_nonwrappingStart
     h hR, map_sum, WeightedPositiveKernel.apply_sum_eq_zero_iff hterm v]
   exact forall_congr' fun i ↦
-    toEuclideanLin_translationInvariant_term_eq_zero_iff_sections hRN h i.1 v
+    toEuclideanLin_translationInvariant_term_eq_zero_iff_sections hRN h i.val v
 
 namespace MPOSymmetry
 
@@ -172,10 +172,10 @@ theorem ker_hamiltonian_chainTranslates_inserted_eq
       rwa [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN hs] at hlocal
   · intro hv i τ
     rw [← insertedBoundaryMap_two A W, mem_range_insertedBoundaryMap_iff]
-    change cyclicRestrictₗ (Fin.pos i.1) 2 i.1 τ
+    change cyclicRestrictₗ (Fin.pos i.val) 2 i.val τ
       (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N) v) ∈ insertedGroundSpace A W 2
-    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN i.2]
-    exact contiguousRestrictₗ_insertedGroundSpace_mem A W (by omega) i.1.val i.2 τ hv
+    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN i.property]
+    exact contiguousRestrictₗ_insertedGroundSpace_mem A W (by omega) i.val.val i.property τ hv
 
 /-- The kernel of the actual open-chain sum has dimension `D²`, derived
 from the injective extended boundary map.

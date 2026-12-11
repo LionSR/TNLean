@@ -187,7 +187,7 @@ theorem exists_physical_soft_sampling_data
       have hden : 1 ≤ 1000 * (d : ℝ) * Real.sqrt ((L : ℝ) + 1) := by
         nlinarith only [hdR, hroot, mul_le_mul hdR hroot (by norm_num) (by positivity)]
       simpa only [one_div_one] using one_div_le_one_div_of_le zero_lt_one hden
-    refine ⟨B, hB, U, hdim, hUG, hGU, hUMPS, hbound, hxi, hxi1,
+    with_reducible refine ⟨B, hB, U, hdim, hUG, hGU, hUMPS, hbound, hxi, hxi1,
       hbudget, hinv, hcost, ?_, hinterval⟩
     obtain ⟨hthreshold, hthresholdD, hfailure, hambient, hcount, htotal⟩ := hschedule L r
     refine ⟨hthreshold, hthresholdD, hfailure, ?_, hambient L le_rfl, hcount, htotal⟩
@@ -398,26 +398,12 @@ theorem exists_physical_soft_interval_history
       hxi hepsilonRef0 hepsilonRef hRawRef hRefRaw hRank hbudget hdim hrounds hS
   refine ⟨hn, hW, ?_, ?_⟩
   · let point := hCenter e (fun j _ ↦ by linarith) (fun _ _ ↦ le_rfl)
-    let Ghat := Classical.choose point
-    let matrixCertificate := Classical.choose_spec point
-    let hGhat := Classical.choose matrixCertificate
-    have bounds := Classical.choose_spec matrixCertificate
-    have spectral := bounds.2.2 mu0 hmu0 hgap
+    have spectral := (Classical.choose_spec (Classical.choose_spec point)).2.2 mu0 hmu0 hgap
     obtain ⟨Kwhole, M, packet⟩ := spectral.2.2.2.2.2
-    let target := Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues
-      (E + g / 4)
-    have hGT : Submodule.IsCloseTo (3 * tau / 200) Original target :=
-      spectral.2.2.2.2.1
-    have hTG : Submodule.IsCloseTo (3 * tau / 200) target Original :=
-      spectral.2.2.2.1
-    have improve (delta : ℝ) (hdelta : delta < 1) (V : Submodule ℂ HM)
-        (hV : Submodule.IsViable delta V (target.map coords.toLinearEquiv.toLinearMap)) :
-        Submodule.IsViable (Delta / (1 - delta) ^ 2)
-          (⨆ i, V.map (Fops i).toLinearMap) (target.map coords.toLinearEquiv.toLinearMap) :=
-      (packet.2.2.2.2.2.2 V delta hV hdelta).2
     intro S hS
     obtain ⟨hGood, hFailure, hParentMeas, hParentFailure, hOnGood⟩ :=
-      history target hGT hTG improve S hS
+      history _ spectral.2.2.2.2.1 spectral.2.2.2.1
+        (fun delta hdelta V hV ↦ (packet.2.2.2.2.2.2 V delta hV hdelta).2) S hS
     refine ⟨hGood, ?_, hParentMeas, ?_, ?_⟩
     · simpa only [Nat.cast_add, Nat.cast_one, add_assoc, show (1 : ℝ) + 2 = 3 by norm_num]
         using hFailure
@@ -439,14 +425,10 @@ theorem exists_physical_soft_interval_history
       spectral.2.2.2.2.1
     have hTG : Submodule.IsCloseTo (3 * tau / 200) target Original :=
       spectral.2.2.2.1
-    have improve (delta : ℝ) (hdelta : delta < 1) (V : Submodule ℂ HM)
-        (hV : Submodule.IsViable delta V (target.map coords.toLinearEquiv.toLinearMap)) :
-        Submodule.IsViable (Delta / (1 - delta) ^ 2)
-          (⨆ i, V.map (Fops i).toLinearMap) (target.map coords.toLinearEquiv.toLinearMap) :=
-      (packet.2.2.2.2.2.2 V delta hV hdelta).2
-    refine ⟨spectral.1, spectral.2.1, spectral.2.2.1, hTG, hGT, ?_⟩
+    with_reducible refine ⟨spectral.1, spectral.2.1, spectral.2.2.1, hTG, hGT, ?_⟩
     intro S hS U hU
-    exact ((history target hGT hTG improve S hS).2.2.2.2 U hU).1 ()
+    exact ((history target hGT hTG (fun delta hdelta V hV ↦
+      (packet.2.2.2.2.2.2 V delta hV hdelta).2) S hS).2.2.2.2 U hU).1 ()
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -686,13 +668,21 @@ theorem exists_physical_soft_resampling_tree
   let dRef := rho ^ 2 * B
   let bRef := dRef ^ 2
   let xiInit := 1 / (1000 * (dRef : ℝ) * Real.sqrt ((L : ℝ) + 1))
+  replace hxi : 0 < xiInit := by with_reducible exact hxi
+  replace hxi1 : xiInit ≤ 1 := by with_reducible exact hxi1
+  replace hbudget : ∀ kCuts : ℕ, kCuts ≤ L →
+      xiInit * Real.sqrt ((kCuts : ℝ) * (bRef : ℝ)) ≤ 1 / 1000 := by
+    with_reducible exact hbudget
   have hwidth : 1 ≤ width := by
     change 0 < width
     dsimp only [width, ell]
     positivity
-  refine ⟨xiInit, hxi, hxi1, hinv, hwidth, ?_⟩
+  with_reducible refine ⟨xiInit, hxi, hxi1, hinv, hwidth, ?_⟩
   intro Certificate
   obtain ⟨hthreshold, hthresholdD, hfailure, hcard, hfull, hcount, htotal⟩ := hschedule
+  replace hthreshold : 2 ≤ threshold := by with_reducible exact hthreshold
+  replace hcount : count ≤ Ccount * ((L + 1) * (rho + 1)) ^ 2 := by
+    with_reducible exact hcount
   have hg : 0 < g := lt_min hgamma zero_lt_one
   have hgapg : ∀ z ∈ spectrum ℝ H, z = mu ∨ mu + g ≤ z := by
     intro z hz
@@ -722,15 +712,23 @@ theorem exists_physical_soft_resampling_tree
               K rho rounds bRef xiInit (1 / 100000)
               hD hK hThreshold hSmall hepsilon hreverse hxi (by norm_num) le_rfl
               mu hmu hgapg Ref hGRef hRefG
-              (hRefIntervals J.val.1 J.val.2).2.2
-              (hbudget _ hcuts) le_rfl ((hcard J.val.1 J.val.2).trans hfull)
+              (by with_reducible exact (hRefIntervals J.val.1 J.val.2).2.2)
+              (hbudget _ hcuts) (by with_reducible exact le_rfl)
+              ((hcard J.val.1 J.val.2).trans hfull)
           obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, n, W, hn, hW, hfixed, hcenter⟩ := hFamily
           let Fops := fun i ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
             (n := interval (L0 + 1) J.val.1 J.val.2 → Fin q) (W i)
           refine ⟨n, Fops, ?_, hn, ?_⟩
           · refine ⟨a, b, hab, hb, hp, hr, hcardJ, hleft, hright,
               e, x, E, hx, hxe, he, hE0, hE4, W, rfl, ?_⟩
-            exact hcenter
+            intro image good pc hp0 hp1
+            refine (hcenter pc hp0 hp1).elim fun Ghat hG ↦ hG.elim fun hGhat h ↦ ?_
+            refine ⟨Ghat, hGhat, h.1, h.2.1, ?_⟩
+            intro target Tc
+            have hc := h.2.2
+            with_reducible refine ⟨hc.1, hc.2.1, hc.2.2.1, hc.2.2.2.1, hc.2.2.2.2.1, ?_⟩
+            intro S hS U hU
+            exact hc.2.2.2.2.2 S (by with_reducible exact hS) U (by with_reducible exact hU)
           · intro S hS
             have history := hfixed S hS
             refine ⟨?_, fun U hU ↦ (history.2.2.2.2 U hU).2⟩
@@ -749,8 +747,9 @@ theorem exists_physical_soft_resampling_tree
     (hgap z hz).elim (fun h ↦ h.ge) (fun h ↦ by linarith)
   refine exists_successful_tree_energy_induction (ell := ell) hq0 hwidth Φ h0 h1 g hg t T m D
     hm2 hD htfloor hTfloor Delta (by positivity) mu rounds _ N F xiInit hmu hlow hDelta hR ?_ U hU
-  exact fun J ↦ terminalCertificate_of_isPhysicalTerminalCertificate Φ t m D threshold rounds
-    xiInit g precision Msoft tau Delta mu G rho rfl J (N J) (F J) (hFamilies J).1
+  with_reducible
+    exact fun J ↦ terminalCertificate_of_isPhysicalTerminalCertificate Φ t m D threshold rounds
+      xiInit g precision Msoft tau Delta mu G rho rfl J (N J) (F J) (hFamilies J).1
 
 end TNLean.MPS.AreaLaw.ALVV
 

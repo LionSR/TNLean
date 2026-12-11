@@ -44,6 +44,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionWeightedWeakHop
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOPointwisePhaseClassification
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseCapstone
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MPOSymmetricGappedPath
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockActionBasisConvergence
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon

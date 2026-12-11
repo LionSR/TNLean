@@ -368,12 +368,12 @@ theorem IsPureCanonical.twistedTransfer_spectralRadius_eq_one_iff_exists_periphe
       rw [AlgEquiv.spectrum_eq]
       exact hEig'.mem_spectrum
     have hμnn : ‖μ‖₊ = 1 :=
-      NNReal.coe_injective (by simpa only [coe_nnnorm, NNReal.coe_one] using hμ)
+      NNReal.coe_injective (by simpa only [coe_nnNorm, NNReal.coe_one] using hμ)
     rw [spectralRadius_eq_of_unital]
-    simpa only [hμnn, ENNReal.coe_one] using
+    simpa only [eNorm_eq_nnNorm, hμnn, ENNReal.coe_one] using
       (le_iSup₂ (f := fun z (_ : z ∈ spectrum ℂ
         (Module.End.toContinuousLinearMap Mat (twistedTransferMap A u))) =>
-          (‖z‖₊ : ENNReal)) μ hspec)
+          ‖z‖ₑ) μ hspec)
 
 /-- **Six-way fixed-twist equivalence under `IsPureCanonical`:** for a pure
 canonical finitely correlated state and a fixed physical unitary `u` (with no

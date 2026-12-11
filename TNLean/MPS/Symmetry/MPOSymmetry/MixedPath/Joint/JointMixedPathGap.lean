@@ -118,7 +118,7 @@ private theorem eventually_jointMixedEndpoint_periodic_long_gap
     exact (continuous_ker_hamiltonian_chainTranslates_jointMixedEndpoint_starProjection
       A₀ A₁ h₀ h₁ hD₀ hD₁ (by omega : 2 ≤ m + 1)).continuousAt
   have hnear := (show ContinuousAt (fun γ : unitInterval ↦ (γ : ℝ)) γ₀
-    from continuous_subtype_val.continuousAt).eventually hnearReal
+    from continuous_subtypeVal.continuousAt).eventually hnearReal
   have hnum' : 1 < (m : ℝ) * η' := by
     simpa only [mul_comm] using (div_lt_iff₀ hmpos).1 hη'lower
   let δK : ℝ := ((m : ℝ) * η' - 1) / ((m : ℝ) - 1)
@@ -225,7 +225,7 @@ theorem exists_uniform_jointMixedEndpointParentInteraction_gap
         obtain ⟨η, hη, hfixed⟩ := hcompact.exists_uniform_forall_hasEigenvalue
           (((ManyBody.Interaction.continuous_hamiltonian_translationInvariant 2 N).comp
             (continuous_jointMixedEndpointParentInteraction A₀ A₁ h₀ h₁ hD₀ hD₁)).comp
-            continuous_subtype_val)
+            continuous_subtypeVal)
           (fun γ ↦ posSemidef_hamiltonian_translationInvariant
             (posSemidef_jointMixedEndpointParentInteraction A₀ A₁ γ))
           (by

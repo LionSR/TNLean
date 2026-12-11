@@ -144,7 +144,7 @@ theorem exists_open_nhds_multiBlockGaugeEquiv_yangLeeLSymbols :
 `MultiBlockCoupledPentagonLocus yangLeeFSymbols`. -/
 theorem isClopen_multiBlockGaugeOrbit_yangLeeLSymbols :
     IsClopen { x : MultiBlockCoupledPentagonLocus yangLeeFSymbols |
-      MultiBlockLSymbolGaugeEquiv x.1 yangLeeLSymbols } :=
+      MultiBlockLSymbolGaugeEquiv x.val yangLeeLSymbols } :=
   isClopen_multiBlockGaugeOrbit_of_nonzeroDim isFusionRing_fibonacciFusionTable hMe_fibonacci
     ⟨yangLeeLSymbols_mem_coupledPentagonLocus,
       hasNonzeroMultiBlockGlobalDim_yangLeeLSymbols hMe_fibonacci⟩
@@ -202,7 +202,7 @@ theorem exists_offHaar_rigid_multiBlockLSymbol_of_isFusionRing :
       ¬ HasMultiBlockHaarCointegral L ∧
       ¬ IsUnitarizableMultiBlockLSymbol L ∧
       HasNonzeroMultiBlockGlobalDim hN hMe L ∧
-      IsClopen { x : MultiBlockCoupledPentagonLocus F | MultiBlockLSymbolGaugeEquiv x.1 L } :=
+      IsClopen { x : MultiBlockCoupledPentagonLocus F | MultiBlockLSymbolGaugeEquiv x.val L } :=
   ⟨2, 2, fibonacciFusionTable, fibonacciFusionTable, 0, id, yangLeeFSymbols, yangLeeLSymbols,
     isFusionRing_fibonacciFusionTable, hMe_fibonacci, yangLeeLSymbols_mem_coupledPentagonLocus,
     not_hasMultiBlockHaarCointegral_yangLeeLSymbols,

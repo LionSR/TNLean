@@ -72,7 +72,7 @@ theorem ceil_le_mul_add_two_pow {L a : ℕ} {x C : ℝ} (hx : 0 ≤ x)
 private lemma half_le_log_of_two_le {q : ℕ} (hq : 2 ≤ q) : (1 / 2 : ℝ) ≤ Real.log (q : ℝ) := by
   have hsq : Real.exp (1 / 2 : ℝ) ≤ 2 := by
     have hpow : (Real.exp (1 / 2 : ℝ)) ^ 2 ≤ (2 : ℝ) ^ 2 := by
-      rw [← Real.exp_nat_mul]; norm_num; linarith only [Real.exp_one_lt_d9]
+      rw [← Real.exp_natCast_mul]; norm_num; linarith only [Real.exp_one_lt_d9]
     nlinarith only [hpow, Real.exp_pos (1 / 2 : ℝ)]
   have hq2 : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
   rw [← Real.log_exp (1 / 2 : ℝ)]
@@ -295,7 +295,7 @@ theorem softLDGenerateMPOBond_dg_le_poly {q : ℕ} {γ : ℝ} (hq : 2 ≤ q) (h�
             (P_B : ℝ) * Real.log ((L : ℝ) + 2)) :=
           Real.exp_le_exp.mpr (add_le_add le_rfl (mul_le_mul_of_nonneg_right hPB_ge hlogL2))
       _ = Real.exp (1111 * (ell : ℝ) ^ 2 * S * Real.log (q : ℝ)) * ((L : ℝ) + 2) ^ P_B := by
-          rw [Real.exp_add, Real.exp_nat_mul, Real.exp_log (by positivity)]
+          rw [Real.exp_add, Real.exp_natCast_mul, Real.exp_log (by positivity)]
 
 /-- **Step 3 output MPS bond and schedule bounds with `(q, γ)`-independent polynomial degree.**
 Proves simultaneous polynomial bounds `s ≤ C_s (L + 2)^{p_r + 1}`, `τ ≤ C_τ (L + 2)^2`, and

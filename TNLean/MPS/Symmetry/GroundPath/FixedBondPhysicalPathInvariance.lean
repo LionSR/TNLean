@@ -99,7 +99,7 @@ theorem ExactMPSGroundPath.exists_chain_character
   let v : unitInterval → EuclideanSpace ℂ (Fin N → Fin d) := fun t =>
     (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (Q.tensor t))
   have hv : Continuous v := continuous_mpvES_family (fun t : unitInterval => Q.tensor t)
-    (Q.continuous.comp_continuous continuous_subtype_val (fun t => t.property)) N
+    (Q.continuous.comp_continuous continuous_subtypeVal (fun t => t.property)) N
   have hne : ∀ t, v t ≠ 0 := by
     intro t hzero
     apply Q.nonzero t t.property N (by omega)
@@ -217,7 +217,7 @@ theorem ExactMPSGroundPath.exists_continuous_virtual_data_of_isInjective
   obtain ⟨ω, ρ, hcont, hfactor, hCov⟩ :=
     exists_continuous_projectiveRepresentation_of_isOnSiteSymmetric Q.bondDimension_pos
       (fun t : unitInterval => Q.tensor t)
-      (Q.continuous.comp_continuous continuous_subtype_val (fun t => t.property)) hInj
+      (Q.continuous.comp_continuous continuous_subtypeVal (fun t => t.property)) hInj
       ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp (physicalCharacterUntwist χ hχ U)) hSym
   refine ⟨χ, hχ, ω, ρ, hcont, hfactor, hCov, ?_⟩
   exact invertible_projectivePath_factor_endpoints_cohomologous Q.bondDimension_pos
@@ -259,7 +259,7 @@ theorem ExactMPSGroundPath.exists_rephasing_endpoint_cohomology_of_isInjective
   intro ω₀ ω₁ ρ₀ ρ₁ hρ₀ hρ₁
   exact cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath Q.bondDimension_pos
     (fun t : unitInterval => Q.tensor t)
-    (Q.continuous.comp_continuous continuous_subtype_val (fun t => t.property)) hInj
+    (Q.continuous.comp_continuous continuous_subtypeVal (fun t => t.property)) hInj
     ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp (physicalCharacterUntwist χ hχ U))
     hSym ρ₀ ρ₁ hρ₀ hρ₁
 

@@ -201,6 +201,132 @@ end NormalizationAndWordSpan
 
 section SameBlockUniqueness
 
+/-- Change of analysis basis inside the sequential action analysis map applied to a word: the
+coefficients of the first analysis family in the second one multiply along both action steps. -/
+private theorem mb_sequentialActionAnalysis_evalWord_eq_sum
+    {r s d : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+    {O : ∀ a : Fin r, MPOTensor d (χ a)} {B : ∀ x : Fin s, MPSTensor d (D x)}
+    {V₁ V₂ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ}
+    {W₂ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ}
+    (hAct₂ : ∀ a x, IsBiorthogonalDecomposition (actTensor (O a) (B x))
+      (fun q : (y : Fin s) × Fin (M a x y) ↦ B q.1)
+      (fun q ↦ V₂ a x q.1 q.2) (fun q ↦ W₂ a x q.1 q.2))
+    (C : ∀ a x y, Matrix (Fin (M a x y)) (Fin (M a x y)) ℂ)
+    (hV1_word : ∀ a x y μ (w : List (Fin d)), w ≠ [] →
+      V₁ a x y μ * Kraus.evalWord (actTensor (O a) (B x)) w =
+        ∑ κ : Fin (M a x y), C a x y μ κ •
+          (V₂ a x y κ * Kraus.evalWord (actTensor (O a) (B x)) w))
+    {L₀ : ℕ} (hL₀pos : 0 < L₀) (s₀ : Fin L₀ → Fin d) (w : List (Fin d))
+    (hw_def : w = List.ofFn s₀)
+    (a b : Fin r) (x y z : Fin s) (i : Fin (M a z y)) (j : Fin (M b x z)) :
+    sequentialActionAnalysis V₁ a b x ⟨⟨z, j⟩, ⟨y, i⟩⟩ *
+        Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w =
+      ∑ i' : Fin (M a z y), ∑ j' : Fin (M b x z),
+        (C a z y i i' * C b x z j j') •
+          (sequentialActionAnalysis V₂ a b x ⟨⟨z, j'⟩, ⟨y, i'⟩⟩ *
+            Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w) := by
+  have hw : w ≠ [] := by rw [hw_def, Ne, List.ofFn_eq_nil_iff]; omega
+  simp only [sequentialActionAnalysis, Matrix.mul_assoc]
+  rw [mb_evalWord_intertwine_left _ _ _
+    (assocInvMatrix_mul_actTensor_mulTensor (O a) (O b) (B x)) w,
+    ← Matrix.mul_assoc (idKron (χ a) (V₁ b x z j))]
+  have hpull : idKron (χ a) (V₁ b x z j) *
+        Kraus.evalWord (actTensor (O a) (actTensor (O b) (B x))) w =
+      ∑ j' : Fin (M b x z), C b x z j j' •
+        (idKron (χ a) (V₂ b x z j') *
+          Kraus.evalWord (actTensor (O a) (actTensor (O b) (B x))) w) := by
+    rw [hw_def, evalWord_actTensor (O a) (actTensor (O b) (B x)) s₀,
+      idKron_mul_submatrix_sum]
+    ext p q
+    simp only [Matrix.submatrix_apply, Matrix.sum_apply, Matrix.smul_apply,
+      Matrix.kroneckerMap_apply, smul_eq_mul, Finset.mul_sum, idKron_mul_submatrix_sum]
+    have hterm : ∀ t : Fin L₀ → Fin d,
+        (V₁ b x z j * Kraus.evalWord (actTensor (O b) (B x)) (List.ofFn t))
+            (finProdFinEquiv.symm p).2 (finProdFinEquiv.symm q).2 =
+          ∑ j' : Fin (M b x z), C b x z j j' *
+            (V₂ b x z j' * Kraus.evalWord (actTensor (O b) (B x)) (List.ofFn t))
+              (finProdFinEquiv.symm p).2 (finProdFinEquiv.symm q).2 := fun t ↦ by
+      have hv := hV1_word b x z j (List.ofFn t) (by rw [Ne, List.ofFn_eq_nil_iff]; omega)
+      simpa only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul] using
+        congrFun (congrFun hv (finProdFinEquiv.symm p).2) (finProdFinEquiv.symm q).2
+    simp_rw [hterm, Finset.mul_sum]; rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun j' _ ↦ Finset.sum_congr rfl fun t _ ↦ by ring
+  rw [hpull, Matrix.sum_mul, Matrix.mul_sum]
+  simp_rw [Matrix.smul_mul, Matrix.mul_smul]
+  have hinner : ∀ j' : Fin (M b x z),
+      V₁ a z y i * (idKron (χ a) (V₂ b x z j') *
+          Kraus.evalWord (actTensor (O a) (actTensor (O b) (B x))) w *
+          mulTensorAssocInvMatrix (χ a) (χ b) (D x)) =
+      ∑ i' : Fin (M a z y), C a z y i i' •
+        (V₂ a z y i' * (idKron (χ a) (V₂ b x z j') *
+          (Kraus.evalWord (actTensor (O a) (actTensor (O b) (B x))) w *
+            mulTensorAssocInvMatrix (χ a) (χ b) (D x)))) := fun j' ↦ by
+    have hstep : idKron (χ a) (V₂ b x z j') *
+          Kraus.evalWord (actTensor (O a) (actTensor (O b) (B x))) w =
+        Kraus.evalWord (actTensor (O a) (B z)) w * idKron (χ a) (V₂ b x z j') :=
+      mb_evalWord_intertwine_left _ _ _ (fun p ↦ by
+        rw [actTensor_apply, actTensor_apply, idKron_mul_submatrix_sum,
+          submatrix_sum_mul_idKron]
+        simp only [(hAct₂ b x).analysis_mul_letter ⟨z, j'⟩]) w
+    rw [← Matrix.mul_assoc (V₁ a z y i), Matrix.mul_assoc (V₁ a z y i), hstep,
+      ← Matrix.mul_assoc (V₁ a z y i), ← Matrix.mul_assoc (V₁ a z y i), hV1_word a z y i w hw,
+      Matrix.sum_mul, Matrix.sum_mul]
+    refine Finset.sum_congr rfl fun i' _ ↦ ?_
+    simp only [Matrix.smul_mul]
+    rw [Matrix.mul_assoc (V₂ a z y i'), ← hstep]
+    simp only [Matrix.mul_assoc]
+  simp_rw [hinner, Finset.smul_sum, smul_smul]; rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
+    congr 1; exact mul_comm _ _
+
+/-- Change of synthesis basis inside the fusion-then-action synthesis map applied to a word. -/
+private theorem mb_evalWord_fusionThenActionSynthesis_eq_sum
+    {r s d : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+    {O : ∀ a : Fin r, MPOTensor d (χ a)} {B : ∀ x : Fin s, MPSTensor d (D x)}
+    {Nf : Fin r → Fin r → Fin r → ℕ}
+    (VF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
+    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
+    (hF : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O a) (O b))
+      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
+      (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
+    {W₁ W₂ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ}
+    (Ci : ∀ a x y, Matrix (Fin (M a x y)) (Fin (M a x y)) ℂ)
+    (hW1_word : ∀ a x y ν (w : List (Fin d)), w ≠ [] →
+      Kraus.evalWord (actTensor (O a) (B x)) w * W₁ a x y ν =
+        ∑ κ : Fin (M a x y), Ci a x y κ ν •
+          (Kraus.evalWord (actTensor (O a) (B x)) w * W₂ a x y κ))
+    (w : List (Fin d)) (hw : w ≠ []) (a b c : Fin r) (μ : Fin (Nf a b c)) (x y : Fin s)
+    (k : Fin (M c x y)) :
+    Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w *
+        fusionThenActionSynthesis WF W₁ a b x ⟨⟨c, μ⟩, ⟨y, k⟩⟩ =
+      ∑ k' : Fin (M c x y), Ci c x y k' k •
+        (Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w *
+          fusionThenActionSynthesis WF W₂ a b x ⟨⟨c, μ⟩, ⟨y, k'⟩⟩) := by
+  have hkron : Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w *
+        kronId (WF a b c μ) (D x) =
+      kronId (WF a b c μ) (D x) * Kraus.evalWord (actTensor (O c) (B x)) w :=
+    mb_evalWord_intertwine_right _ _ _ (fun p ↦ by
+      rw [actTensor_apply, actTensor_apply, submatrix_sum_mul_kronId,
+        kronId_mul_submatrix_sum]
+      refine congrArg (fun Z : Matrix _ _ ℂ ↦ Z.submatrix _ _)
+        (Finset.sum_congr rfl fun q _ ↦ ?_)
+      have hFl : mulTensor (O a) (O b) (p, q) * WF a b c μ = WF a b c μ * O c (p, q) := by
+        rw [(hF a b).letter (p, q), Matrix.sum_mul, Finset.sum_eq_single (⟨c, μ⟩ :
+          (c' : Fin r) × Fin (Nf a b c'))]
+        · rw [Matrix.mul_assoc, (hF a b).retract ⟨c, μ⟩, Matrix.mul_one]
+        · intro q' _ hq'
+          rw [Matrix.mul_assoc, (hF a b).orthogonal q' ⟨c, μ⟩ hq', Matrix.mul_zero]
+        · intro hm; exact (hm (Finset.mem_univ _)).elim
+      exact congrArg (· ⊗ₖ B x q) hFl) w
+  change Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w *
+      (kronId (WF a b c μ) (D x) * W₁ c x y k) =
+    ∑ k' : Fin (M c x y), Ci c x y k' k •
+      (Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w *
+        (kronId (WF a b c μ) (D x) * W₂ c x y k'))
+  rw [← Matrix.mul_assoc, hkron, Matrix.mul_assoc, hW1_word c x y k w hw, Matrix.mul_sum]
+  refine Finset.sum_congr rfl fun k' _ ↦ ?_
+  rw [Matrix.mul_smul, ← Matrix.mul_assoc, ← hkron, Matrix.mul_assoc]
+
 /-- **Schur uniqueness of multi-block `actionLMatrix` on fixed normal blocks:** any two exact
 biorthogonal multi-block action decompositions `(V₁, W₁)` and `(V₂, W₂)` of `O` on the same
 normal positive-bond pairwise gauge-phase-inequivalent blocks `B` have `GL`-gauge-equivalent
@@ -345,93 +471,10 @@ theorem multiBlockLSymbolGaugeEquiv_of_same_blocks {r s d : ℕ} {χ : Fin r →
         fusionThenActionSynthesis WF W₁ a b x ⟨⟨c, μ⟩, ⟨y, k⟩⟩ =
       regaugeMultiBlockLSymbols G (actionLMatrix WF V₂ W₂) a b x y ⟨z, i, j⟩ ⟨c, k, μ⟩ •
         Kraus.evalWord (B y) w := by
-    have hS1 : sequentialActionAnalysis V₁ a b x ⟨⟨z, j⟩, ⟨y, i⟩⟩ *
-          Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w =
-        ∑ i' : Fin (M a z y), ∑ j' : Fin (M b x z),
-          (C a z y i i' * C b x z j j') •
-            (sequentialActionAnalysis V₂ a b x ⟨⟨z, j'⟩, ⟨y, i'⟩⟩ *
-              Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w) := by
-      simp only [sequentialActionAnalysis, Matrix.mul_assoc]
-      rw [mb_evalWord_intertwine_left _ _ _
-        (assocInvMatrix_mul_actTensor_mulTensor (O a) (O b) (B x)) w,
-        ← Matrix.mul_assoc (idKron (χ a) (V₁ b x z j))]
-      have hpull : idKron (χ a) (V₁ b x z j) *
-            Kraus.evalWord (actTensor (O a) (actTensor (O b) (B x))) w =
-          ∑ j' : Fin (M b x z), C b x z j j' •
-            (idKron (χ a) (V₂ b x z j') *
-              Kraus.evalWord (actTensor (O a) (actTensor (O b) (B x))) w) := by
-        rw [show w = List.ofFn s₀ from rfl, evalWord_actTensor (O a) (actTensor (O b) (B x)) s₀,
-          idKron_mul_submatrix_sum]
-        ext p q
-        simp only [Matrix.submatrix_apply, Matrix.sum_apply, Matrix.smul_apply,
-          Matrix.kroneckerMap_apply, smul_eq_mul, Finset.mul_sum, idKron_mul_submatrix_sum]
-        have hterm : ∀ t : Fin L₀ → Fin d,
-            (V₁ b x z j * Kraus.evalWord (actTensor (O b) (B x)) (List.ofFn t))
-                (finProdFinEquiv.symm p).2 (finProdFinEquiv.symm q).2 =
-              ∑ j' : Fin (M b x z), C b x z j j' *
-                (V₂ b x z j' * Kraus.evalWord (actTensor (O b) (B x)) (List.ofFn t))
-                  (finProdFinEquiv.symm p).2 (finProdFinEquiv.symm q).2 := fun t ↦ by
-          have hv := hV1_word b x z j (List.ofFn t) (by rw [Ne, List.ofFn_eq_nil_iff]; omega)
-          simpa only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul] using
-            congrFun (congrFun hv (finProdFinEquiv.symm p).2) (finProdFinEquiv.symm q).2
-        simp_rw [hterm, Finset.mul_sum]; rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun j' _ ↦ Finset.sum_congr rfl fun t _ ↦ by ring
-      rw [hpull, Matrix.sum_mul, Matrix.mul_sum]
-      simp_rw [Matrix.smul_mul, Matrix.mul_smul]
-      have hinner : ∀ j' : Fin (M b x z),
-          V₁ a z y i * (idKron (χ a) (V₂ b x z j') *
-              Kraus.evalWord (actTensor (O a) (actTensor (O b) (B x))) w *
-              mulTensorAssocInvMatrix (χ a) (χ b) (D x)) =
-          ∑ i' : Fin (M a z y), C a z y i i' •
-            (V₂ a z y i' * (idKron (χ a) (V₂ b x z j') *
-              (Kraus.evalWord (actTensor (O a) (actTensor (O b) (B x))) w *
-                mulTensorAssocInvMatrix (χ a) (χ b) (D x)))) := fun j' ↦ by
-        have hstep : idKron (χ a) (V₂ b x z j') *
-              Kraus.evalWord (actTensor (O a) (actTensor (O b) (B x))) w =
-            Kraus.evalWord (actTensor (O a) (B z)) w * idKron (χ a) (V₂ b x z j') :=
-          mb_evalWord_intertwine_left _ _ _ (fun p ↦ by
-            rw [actTensor_apply, actTensor_apply, idKron_mul_submatrix_sum,
-              submatrix_sum_mul_idKron]
-            simp only [(hAct₂ b x).analysis_mul_letter ⟨z, j'⟩]) w
-        rw [← Matrix.mul_assoc (V₁ a z y i), Matrix.mul_assoc (V₁ a z y i), hstep,
-          ← Matrix.mul_assoc (V₁ a z y i), ← Matrix.mul_assoc (V₁ a z y i), hV1_word a z y i w hw,
-          Matrix.sum_mul, Matrix.sum_mul]
-        refine Finset.sum_congr rfl fun i' _ ↦ ?_
-        simp only [Matrix.smul_mul]
-        rw [Matrix.mul_assoc (V₂ a z y i'), ← hstep]
-        simp only [Matrix.mul_assoc]
-      simp_rw [hinner, Finset.smul_sum, smul_smul]; rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
-        congr 1; exact mul_comm _ _
-    have hF1 : Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w *
-          fusionThenActionSynthesis WF W₁ a b x ⟨⟨c, μ⟩, ⟨y, k⟩⟩ =
-        ∑ k' : Fin (M c x y), Ci c x y k' k •
-          (Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w *
-            fusionThenActionSynthesis WF W₂ a b x ⟨⟨c, μ⟩, ⟨y, k'⟩⟩) := by
-      have hkron : Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w *
-            kronId (WF a b c μ) (D x) =
-          kronId (WF a b c μ) (D x) * Kraus.evalWord (actTensor (O c) (B x)) w :=
-        mb_evalWord_intertwine_right _ _ _ (fun p ↦ by
-          rw [actTensor_apply, actTensor_apply, submatrix_sum_mul_kronId,
-            kronId_mul_submatrix_sum]
-          refine congrArg (fun Z : Matrix _ _ ℂ ↦ Z.submatrix _ _)
-            (Finset.sum_congr rfl fun q _ ↦ ?_)
-          have hFl : mulTensor (O a) (O b) (p, q) * WF a b c μ = WF a b c μ * O c (p, q) := by
-            rw [(hF a b).letter (p, q), Matrix.sum_mul, Finset.sum_eq_single (⟨c, μ⟩ :
-              (c' : Fin r) × Fin (Nf a b c'))]
-            · rw [Matrix.mul_assoc, (hF a b).retract ⟨c, μ⟩, Matrix.mul_one]
-            · intro q' _ hq'
-              rw [Matrix.mul_assoc, (hF a b).orthogonal q' ⟨c, μ⟩ hq', Matrix.mul_zero]
-            · intro hm; exact (hm (Finset.mem_univ _)).elim
-          exact congrArg (· ⊗ₖ B x q) hFl) w
-      change Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w *
-          (kronId (WF a b c μ) (D x) * W₁ c x y k) =
-        ∑ k' : Fin (M c x y), Ci c x y k' k •
-          (Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w *
-            (kronId (WF a b c μ) (D x) * W₂ c x y k'))
-      rw [← Matrix.mul_assoc, hkron, Matrix.mul_assoc, hW1_word c x y k w hw, Matrix.mul_sum]
-      refine Finset.sum_congr rfl fun k' _ ↦ ?_
-      rw [Matrix.mul_smul, ← Matrix.mul_assoc, ← hkron, Matrix.mul_assoc]
+    have hS1 := mb_sequentialActionAnalysis_evalWord_eq_sum hAct₂ C hV1_word hL₀pos s₀ w rfl
+      a b x y z i j
+    have hF1 := mb_evalWord_fusionThenActionSynthesis_eq_sum VF WF hF Ci hW1_word w hw
+      a b c μ x y k
     have hTerm : ∀ (i' : Fin (M a z y)) (j' : Fin (M b x z)),
         sequentialActionAnalysis V₂ a b x ⟨⟨z, j'⟩, ⟨y, i'⟩⟩ *
             Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w *
@@ -444,7 +487,7 @@ theorem multiBlockLSymbolGaugeEquiv_of_same_blocks {r s d : ℕ} {χ : Fin r →
         rw [Matrix.mul_smul, ← Matrix.mul_assoc, hcross V₂ W₂ hAct₂ i' j' k', smul_smul])
     rw [hS1, Matrix.sum_mul]
     simp_rw [Matrix.sum_mul, Matrix.smul_mul, hTerm, Finset.smul_sum, smul_smul, ← Finset.sum_smul]
-    congr 1; simp only [regaugeMultiBlockLSymbols, G]
+    refine congrArg (· • _) ?_; simp only [regaugeMultiBlockLSymbols, G]
     refine Finset.sum_congr rfl fun i' _ ↦ Finset.sum_congr rfl fun j' _ ↦
       Finset.sum_congr rfl fun k' _ ↦ ?_
     change C a z y i i' * C b x z j j' *
@@ -536,7 +579,7 @@ private theorem mb_exists_exact_action_lMatrix_eq_permute_of_gl_phase_locked
         ← Matrix.mul_assoc ((X y)⁻¹).val (X y).val, hXinv y, Matrix.one_mul]
     · funext a b x y ⟨z, i, j⟩ ⟨c, k, μ⟩
       change (D₀ (σ y) : ℂ)⁻¹ * Matrix.trace _ = (D₀ (σ y) : ℂ)⁻¹ * Matrix.trace _
-      congr 1
+      refine congrArg _ ?_
       have hmid : VB a z y i * idKron (χ a) (VB b x z j) *
             mulTensorAssocInvMatrix (χ a) (χ b) (D₀ (σ x)) *
             (kronId (WF a b c μ) (D₀ (σ x)) * WB c x y k) =
@@ -557,6 +600,54 @@ private theorem mb_exists_exact_action_lMatrix_eq_permute_of_gl_phase_locked
           (kronId (WF a b c μ) (D₀ (σ x)) * WB c x y k)).trace = _ from by
         rw [hmid, Matrix.trace_mul_cycle, hXinv y, Matrix.one_mul]; rfl)
   exact haux (funext hdim) B hRel
+
+/-- Separation of a block family passes to any blockwise gauge-phase-equivalent family. -/
+private theorem mb_blocksNotGaugePhaseEquiv_of_gaugePhaseEquiv {d s : ℕ} {D : Fin s → ℕ}
+    {A A' : ∀ x : Fin s, MPSTensor d (D x)} (hASep : BlocksNotGaugePhaseEquiv A)
+    (hAA' : ∀ x, GaugePhaseEquiv (A x) (A' x)) : BlocksNotGaugePhaseEquiv A' :=
+  fun x y hxy hdim hGP ↦ by
+    apply hASep x y hxy hdim
+    have hcast : ∀ {n₁ n₂ : ℕ} (h' : n₁ = n₂) (X Y : MPSTensor d n₁),
+        GaugePhaseEquiv X Y →
+        GaugePhaseEquiv (cast (congrArg (MPSTensor d) h') X)
+          (cast (congrArg (MPSTensor d) h') Y) := by rintro _ _ rfl _ _ h'; exact h'
+    exact gaugePhaseEquiv_trans_same_dim (hcast hdim (A x) (A' x) (hAA' x))
+      (gaugePhaseEquiv_trans_same_dim hGP (gaugePhaseEquiv_symm_same_dim (hAA' y)))
+
+/-- Two tensors that are gauge-phase equivalent, after transport along dimension equalities, to a
+common tensor are gauge-phase equivalent to each other. -/
+private theorem mb_gaugePhaseEquiv_cast_of_common {d a₁ a₂ b : ℕ} (ha : a₁ = b) (hb : a₂ = b)
+    {X₁ : MPSTensor d a₁} {X₂ : MPSTensor d a₂} {Y : MPSTensor d b}
+    (h₁ : GaugePhaseEquiv (cast (congrArg (MPSTensor d) ha) X₁) Y)
+    (h₂ : GaugePhaseEquiv (cast (congrArg (MPSTensor d) hb) X₂) Y) :
+    GaugePhaseEquiv (cast (congrArg (MPSTensor d) (ha.trans hb.symm)) X₁) X₂ := by
+  subst ha hb; exact gaugePhaseEquiv_trans_same_dim h₁ (gaugePhaseEquiv_symm_same_dim h₂)
+
+/-- Gauge-phase equivalence after transport along a dimension equality is symmetric. -/
+private theorem mb_gaugePhaseEquiv_cast_symm {d n₁ n₂ : ℕ} (h : n₁ = n₂) {X : MPSTensor d n₁}
+    {Y : MPSTensor d n₂} (hXY : GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) X) Y) :
+    GaugePhaseEquiv (cast (congrArg (MPSTensor d) h.symm) Y) X := by
+  subst h; exact gaugePhaseEquiv_symm_same_dim hXY
+
+/-- If `m₁ = m₀ (γx / γy) ^ N` for all large `N`, with `γx` and `γy` nonzero, then `m₁ = m₀`, and
+`γx = γy` whenever `m₀` is positive. -/
+private theorem mb_eq_and_eq_of_eventually_eq_mul_div_pow {m₁ m₀ : ℕ} {γx γy : ℂ}
+    (hx : γx ≠ 0) (hy : γy ≠ 0)
+    (h : ∀ᶠ N : ℕ in atTop, (m₁ : ℂ) = (m₀ : ℂ) * (γx / γy) ^ N) :
+    m₁ = m₀ ∧ (0 < m₀ → γx = γy) := by
+  obtain ⟨N, hN⟩ := eventually_atTop.mp h
+  have h1 := hN N le_rfl; have h2 := hN (N + 1) (Nat.le_succ N)
+  by_cases hm0 : m₀ = 0
+  · subst hm0; rw [Nat.cast_zero, zero_mul] at h1
+    exact ⟨by exact_mod_cast h1, fun hpos ↦ by omega⟩
+  · have hm0_ne : (m₀ : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm0
+    have hpow_ne : (γx / γy) ^ N ≠ 0 := pow_ne_zero N (div_ne_zero hx hy)
+    have hratio : γx / γy = 1 := by
+      have hstep : (m₀ : ℂ) * (γx / γy) ^ N * (γx / γy) = (m₀ : ℂ) * (γx / γy) ^ N * 1 := by
+        rw [mul_one, mul_assoc, ← pow_succ, ← h2, h1]
+      exact mul_left_cancel₀ (mul_ne_zero hm0_ne hpow_ne) hstep
+    rw [hratio, one_pow, mul_one] at h1
+    exact ⟨by exact_mod_cast h1, fun _ ↦ (div_eq_one_iff_eq hy).mp hratio⟩
 
 /-- **Same-ground-space invariance of `actionLMatrix` up to block permutation and `GL` gauge:**
 if a normal positive-bond pairwise gauge-phase-inequivalent family `A` (not assumed unital) and a
@@ -597,15 +688,8 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
     mb_exists_unital_normal_of_normal (hANorm x)
   have hAuGS : IsMultiBlockGroundSpace h Au :=
     isMultiBlockGroundSpace_of_samePositiveMpvRay hAGS hAuRay
-  have hAuSep : BlocksNotGaugePhaseEquiv Au := fun x y hxy hdim hGP ↦ by
-    apply hASep x y hxy hdim
-    have hcast : ∀ {n₁ n₂ : ℕ} (h' : n₁ = n₂) (X Y : MPSTensor d n₁),
-        GaugePhaseEquiv X Y →
-        GaugePhaseEquiv (cast (congrArg (MPSTensor d) h') X)
-          (cast (congrArg (MPSTensor d) h') Y) := by rintro _ _ rfl _ _ h'; exact h'
-    exact gaugePhaseEquiv_trans_same_dim (hcast hdim (A x) (Au x) ⟨Xu x, cu x, hcu x, hAuEq x⟩)
-      (gaugePhaseEquiv_trans_same_dim hGP
-        (gaugePhaseEquiv_symm_same_dim ⟨Xu y, cu y, hcu y, hAuEq y⟩))
+  have hAuSep : BlocksNotGaugePhaseEquiv Au :=
+    mb_blocksNotGaugePhaseEquiv_of_gaugePhaseEquiv hASep fun x ↦ ⟨Xu x, cu x, hcu x, hAuEq x⟩
   have hRangeEq : ∀ (N : ℕ), 2 ≤ N →
       (blockPeriodicMpvMapES B N).range = (blockPeriodicMpvMapES Au N).range := fun N hN ↦ by
     have : NeZero N := ⟨by omega⟩
@@ -634,12 +718,7 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
     by_contra! hno
     have hInner0 : ∀ y, Tendsto (fun N ↦ ⟪mpvState (Au y) N, mpvState (B x) N⟫_ℂ) atTop (𝓝 0) :=
       fun y ↦ mb_mpvOverlap_tendsto_zero_unital (hAuN y) (hAuU y) (hBNorm x) (hBU x)
-        fun hdim hGP ↦ hno y hdim.symm (by
-          have hsym : ∀ {n₁ n₂ : ℕ} (h' : n₁ = n₂) (X : MPSTensor d n₁) (Y : MPSTensor d n₂),
-              GaugePhaseEquiv (cast (congrArg (MPSTensor d) h') X) Y →
-              GaugePhaseEquiv (cast (congrArg (MPSTensor d) h'.symm) Y) X := by
-            rintro _ _ rfl _ _ h'; exact gaugePhaseEquiv_symm_same_dim h'
-          exact hsym hdim (Au y) (B x) hGP)
+        fun hdim hGP ↦ hno y hdim.symm (mb_gaugePhaseEquiv_cast_symm hdim hGP)
     let coeff : ℕ → Fin s → ℂ := fun N ↦ (GA N)⁻¹ *ᵥ fun z ↦ ⟪mpvState (Au z) N, mpvState (B x) N⟫_ℂ
     have hcoeff0 : ∀ y, Tendsto (fun N ↦ coeff N y) atTop (𝓝 0) := fun y ↦ by
       dsimp only [coeff, Matrix.mulVec, dotProduct]
@@ -676,15 +755,7 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
         GaugePhaseEquiv (cast (congrArg (MPSTensor d) h2) (B x₂)) (Au y₂) →
         GaugePhaseEquiv (cast (congrArg (MPSTensor d) (h1.trans (congrArg D₀ hy |>.trans h2.symm)))
           (B x₁)) (B x₂) := by
-      rintro y₁ _ rfl h1 h2 g1 g2
-      have hcast : ∀ {a₁ a₂ b : ℕ} (ha : a₁ = b) (hb : a₂ = b) (X₁ : MPSTensor d a₁)
-          (X₂ : MPSTensor d a₂) (Y : MPSTensor d b),
-          GaugePhaseEquiv (cast (congrArg (MPSTensor d) ha) X₁) Y →
-          GaugePhaseEquiv (cast (congrArg (MPSTensor d) hb) X₂) Y →
-          GaugePhaseEquiv (cast (congrArg (MPSTensor d) (ha.trans hb.symm)) X₁) X₂ := by
-        rintro _ _ _ rfl rfl _ _ _ p1 p2
-        exact gaugePhaseEquiv_trans_same_dim p1 (gaugePhaseEquiv_symm_same_dim p2)
-      exact hcast h1 h2 (B x₁) (B x₂) (Au y₁) g1 g2
+      rintro y₁ _ rfl h1 h2 g1 g2; exact mb_gaugePhaseEquiv_cast_of_common h1 h2 g1 g2
     exact hBSep x₁ x₂ hne ((hdim x₁).trans (congrArg D₀ hfx |>.trans (hdim x₂).symm))
       (hcomp hfx (hdim x₁) (hdim x₂) (hGP x₁) (hGP x₂))
   let σ : Equiv.Perm (Fin s) := Equiv.ofBijective f (Finite.injective_iff_bijective.mp hf_inj)
@@ -752,22 +823,8 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
       exact hmul
     exact sub_eq_zero.mp (congrFun hv0 y)
   have hLockAndM : ∀ a x y, M₁ a x y = M₀ a (σ x) (σ y) ∧
-      (0 < M₀ a (σ x) (σ y) → γ x = γ y) := fun a x y ↦ by
-    obtain ⟨N, hN⟩ := eventually_atTop.mp (hCoeffEq a x y)
-    have h1 := hN N le_rfl; have h2 := hN (N + 1) (Nat.le_succ N)
-    by_cases hm0 : M₀ a (σ x) (σ y) = 0
-    · rw [hm0, Nat.cast_zero, zero_mul] at h1
-      rw [hm0]; exact ⟨by exact_mod_cast h1, fun hpos ↦ by omega⟩
-    · have hm0_ne : (M₀ a (σ x) (σ y) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm0
-      have hpow_ne : (γ x / γ y) ^ N ≠ 0 := pow_ne_zero N (div_ne_zero (hγne x) (hγne y))
-      have hratio : γ x / γ y = 1 := by
-        have hstep : (M₀ a (σ x) (σ y) : ℂ) * (γ x / γ y) ^ N * (γ x / γ y) =
-            (M₀ a (σ x) (σ y) : ℂ) * (γ x / γ y) ^ N * 1 := by
-          rw [mul_one, mul_assoc, ← pow_succ, ← h2, h1]
-        exact mul_left_cancel₀ (mul_ne_zero hm0_ne hpow_ne) hstep
-      have hγeq : γ x = γ y := (div_eq_one_iff_eq (hγne y)).mp hratio
-      rw [hratio, one_pow, mul_one] at h1
-      exact ⟨by exact_mod_cast h1, fun _ ↦ hγeq⟩
+      (0 < M₀ a (σ x) (σ y) → γ x = γ y) := fun a x y ↦
+    mb_eq_and_eq_of_eventually_eq_mul_div_pow (hγne x) (hγne y) (hCoeffEq a x y)
   have hM : M₁ = permuteMultiplicity σ M₀ := funext fun a ↦ funext fun x ↦ funext fun y ↦
     (hLockAndM a x y).1
   obtain ⟨VB', WB', hActB', hLB'⟩ := mb_exists_exact_action_lMatrix_eq_permute_of_gl_phase_locked

@@ -206,7 +206,7 @@ private theorem eventually_class_of_continuousAt_pointwise_compression
     (fun t : S => C t) ⟨t₀, ht₀⟩ hC.domRestrict.continuousAt hInj
     (fun g => U g) (fun t : S => ω t) σ hσUnitary hCovC
   have hNhds : Filter.map ((↑) : S → T) (𝓝 (⟨t₀, ht₀⟩ : S)) = 𝓝 t₀ :=
-    map_nhds_subtype_coe_eq_nhds ht₀ (hSopen.mem_nhds ht₀)
+    map_nhds_subtypeVal_eq_nhds ht₀ (hSopen.mem_nhds ht₀)
   rw [← hNhds, Filter.eventually_map]
   exact (eventually_H2π_eq_iff_isMulCoboundary₂_div _ _).mp hClass
 
@@ -235,7 +235,7 @@ private theorem exists_local_continuousOn_spectral_frame
     exists_local_continuous_spectral_frame (fun t : S => A t) hA.domRestrict
       (fun t => hHerm t) ⟨t₀, ht₀⟩ hbase J₀ hJ₀ hsupport
   refine ⟨a, b, Subtype.val '' R, ha, hab,
-    hS.isOpenMap_subtype_val R hR, ⟨⟨t₀, ht₀⟩, ht₀R, rfl⟩, ?_, ?_, hbaseFrame, ?_⟩
+    hS.isOpenMap_subtypeVal R hR, ⟨⟨t₀, ht₀⟩, ht₀R, rfl⟩, ?_, ?_, hbaseFrame, ?_⟩
   · rintro t ⟨s, hs, rfl⟩
     exact s.property
   · exact Topology.IsInducing.subtypeVal.continuousOn_image_iff.mpr hcont
@@ -310,7 +310,7 @@ theorem eventually_cohomologousTo_of_continuousOn_unique_stationary_density
     rw [continuousOn_iff_continuous_domRestrict]
     exact continuous_pi fun i =>
       hJcont.domRestrict.matrix_conjTranspose.matrix_mul
-        ((continuous_apply i).comp (hB.comp continuous_subtype_val)) |>.matrix_mul
+        ((continuous_apply i).comp (hB.comp continuous_subtypeVal)) |>.matrix_mul
           hJcont.domRestrict
   have hC₀ : C t₀ = A t₀ := by
     funext i
@@ -438,7 +438,7 @@ def unitaryRepReindex {G α β : Type*} [Group G] [Fintype α] [DecidableEq α]
     [Fintype β] [DecidableEq β] (e : α ≃ β) (U : G →* Matrix.unitaryGroup α ℂ) :
     G →* Matrix.unitaryGroup β ℂ where
   toFun g := ⟨Matrix.reindex e e (U g : Matrix α α ℂ),
-    Matrix.reindex_mem_unitaryGroup e _ (U g).2⟩
+    Matrix.reindex_mem_unitaryGroup e _ (U g).property⟩
   map_one' := by ext i j; simp [Matrix.one_apply, e.symm.injective.eq_iff]
   map_mul' g h := by
     ext1

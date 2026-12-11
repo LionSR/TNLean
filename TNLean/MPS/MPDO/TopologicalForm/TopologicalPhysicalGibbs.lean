@@ -572,7 +572,7 @@ theorem mpo_eq_sum_physicalIndexedAmbientProjector_mul_gibbsFactor
   apply Finset.sum_congr rfl
   intro i _
   rw [map_smul]
-  congr 1
+  refine congrArg (fun X ↦ _ • X) ?_
   rw [singleKrausMap_apply]
   rw [Matrix.conjTranspose_conjTranspose]
   change Wᴴ *

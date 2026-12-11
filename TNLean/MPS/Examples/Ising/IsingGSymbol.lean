@@ -278,8 +278,6 @@ theorem isingStringNetTensor_conj (f : Fin 3) (h h' : Fin 10) :
     have h4 := (isingLoopFactorSqrt_pos (isingRight h')).ne'
     push_cast
     field_simp
-    rw [div_eq_iff (by simp [h1, h2, h3, h4])]
-    ring
   · simp
 
 /-- Bridge: the periodic operators of the source's tensors (arXiv:1511.08090, `AnyonsPEPS.tex`

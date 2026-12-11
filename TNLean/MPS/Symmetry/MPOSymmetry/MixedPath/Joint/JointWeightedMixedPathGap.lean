@@ -302,7 +302,8 @@ theorem continuous_weightedJointMixedEndpointParentInteraction (hw : ∀ x, 0 < 
   simp only [ContinuousLinearMap.injectiveRangeProjector_eq_starProjection] at hP
   exact ((LinearMap.continuous_of_finiteDimensional Φ).comp
     ((continuous_const (y := 1)).sub hP)).congr fun γ ↦ Matrix.toEuclideanLin.injective <| by
-      simp only [Function.comp_apply, Pi.sub_apply, Φ, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      simp only [Function.comp_apply, Pi.sub_apply, Φ, LinearMap.comp_apply,
+                 LinearEquiv.coe_toLinearMap,
         ContinuousLinearMap.coeLM_apply, LinearEquiv.apply_symm_apply,
         toEuclideanLin_weightedJointMixedEndpointParentInteraction]
 
@@ -680,7 +681,7 @@ theorem continuous_weightedJointMixedEndpointParentInteraction_groundSpace_starP
     (fun γ : unitInterval ↦
       blockPeriodicMpvMapES (weightedJointMixedEndpointInterpolation w A₀ A₁ γ) N)
     (continuous_blockPeriodicMpvMapES_family _ (fun x ↦ (continuous_apply x).comp
-      ((continuous_weightedJointMixedEndpointInterpolation A₀ A₁ w).comp continuous_subtype_val)) N)
+      ((continuous_weightedJointMixedEndpointInterpolation A₀ A₁ w).comp continuous_subtypeVal)) N)
     (fun γ ↦ blockPeriodicMpvMapES_weightedJointMixedEndpointInterpolation_injective A₀ A₁ hw
       h₀ h₁ hD₀ hD₁ γ (by omega))).congr fun γ ↦ ?_
   rw [ContinuousLinearMap.injectiveRangeProjector_eq_starProjection,
@@ -748,7 +749,7 @@ private theorem eventually_weightedJointMixedEndpoint_periodic_long_gap (hw : �
           (fun _ ↦ wordTupleSpanTop_weightedJointMixedEndpointBase A₀ A₁ hw h₀ h₁)
           (fun γ x ↦ bondInterpolationMatrix_ne_zero (hD₀ x) (hD₁ x) γ)
           (by omega : 2 ≤ m + 1)).continuousAt) hgap hη'upper
-  have hnear := continuous_subtype_val.continuousAt.eventually hnearReal
+  have hnear := continuous_subtypeVal.continuousAt.eventually hnearReal
   have hnum' : 1 < (m : ℝ) * η' := by
     simpa only [mul_comm] using (div_lt_iff₀ hmpos).1 hη'lower
   let δK : ℝ := ((m : ℝ) * η' - 1) / ((m : ℝ) - 1)
@@ -816,7 +817,7 @@ theorem exists_uniform_weightedJointMixedEndpointParentInteraction_gap (hw : ∀
         obtain ⟨η, hη, hfixed⟩ := hcompact.exists_uniform_forall_hasEigenvalue
           (((ManyBody.Interaction.continuous_hamiltonian_translationInvariant 2 N).comp
             (continuous_weightedJointMixedEndpointParentInteraction A₀ A₁ hw h₀ h₁ hD₀ hD₁)).comp
-            continuous_subtype_val)
+            continuous_subtypeVal)
           (fun γ ↦ posSemidef_hamiltonian_translationInvariant
             (posSemidef_weightedJointMixedEndpointParentInteraction w A₀ A₁ γ))
           (by

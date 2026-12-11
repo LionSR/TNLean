@@ -35,6 +35,17 @@ open scoped BigOperators TensorProduct InnerProductSpace Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
 
+/-- The low spectral span of a symmetric operator does not depend on how the operator is
+written. -/
+private theorem spectralSpanLE_eigenvectorBasis_congr {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {T T' : E →ₗ[ℂ] E}
+    (hT : T.IsSymmetric) (hT' : T'.IsSymmetric) (h : T = T') {n : ℕ}
+    (hn : Module.finrank ℂ E = n) (c : ℝ) :
+    Submodule.spectralSpanLE (hT.eigenvectorBasis hn) (hT.eigenvalues hn) c =
+      Submodule.spectralSpanLE (hT'.eigenvectorBasis hn) (hT'.eigenvalues hn) c := by
+  subst h
+  rfl
+
 
 /-- A common polynomial family gives one actual Chebyshev filter and its
 finite tensor decomposition before any viable subspace is chosen. It
@@ -95,9 +106,11 @@ theorem exists_chebyshev_nested_viability_of_polynomial_family
   have hHm : (Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →ₗ[ℂ]
       (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e)).IsSymmetric := hK
   have hhigher : higher = Submodule.span ℂ
-      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta1}) := hmap eta1
+      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta1}) :=
+    (hmap eta1).trans (spectralSpanLE_eigenvectorBasis_congr hK hHm rfl rfl eta1)
   have hlower : lower = Submodule.span ℂ
-      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta0}) := hmap eta0
+      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta0}) :=
+    (hmap eta0).trans (spectralSpanLE_eigenvectorBasis_congr hK hHm rfl rfl eta0)
   obtain ⟨p, hdegree, hp0, hp⟩ :=
     Submodule.exists_isSpectralProjector_chebyshev Hm hHm rfl degree hsep hend hupper
   obtain ⟨M, hM⟩ := hdecomp (p.map (algebraMap ℝ ℂ))

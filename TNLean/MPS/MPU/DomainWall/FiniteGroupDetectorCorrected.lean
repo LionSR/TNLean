@@ -121,7 +121,6 @@ private theorem correctedUndoOp_succ_mulVec
         have h1 := geom.rightPos_add_outer t; have h2 := geom.dOuter_eq t ht
         simp only [List.length_append, List.length_ofFn, List.length_singleton]; omega
       rw [hw'_eq, hpos, List.drop_left]
-    congr 1
     rw [hpre, hmid, hsuf]
     simp only [Matrix.mul_assoc]
   rw [ad.stringOperator_mulVec_trace_homog hperm g (g ^ t • x) EL ER (geom.dOuter_eq t ht)
@@ -236,6 +235,14 @@ private theorem correctedUndoOp_succ_mulVec
           _ = _ := by simp only [Matrix.mul_assoc]
     _ = _ := by simp only [Matrix.mul_assoc]
 
+/-- The right end of the final undo interval, measured from its left end. -/
+private theorem rightPos_self_eq {m : ℕ} (geom : DetectorGeometry m) :
+    geom.rightPos m = geom.leftPos m + (1 + (geom.K + geom.d0MidLen + geom.K) + 1) + geom.b := by
+  have h1 := geom.leftPos_succ m (Nat.lt_succ_self m)
+  simp only [DetectorGeometry.rightPos_self, DetectorGeometry.wEnd, DetectorGeometry.wLen,
+    DetectorGeometry.wStart, DetectorGeometry.d0MidLen, DetectorGeometry.leftSeg] at h1 ⊢
+  omega
+
 private theorem correctedUndoOp_zero_mulVec
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (hd : 0 < d) {g : G} {m : ℕ} (hg : g ^ m = 1) (x : X)
@@ -275,10 +282,7 @@ private theorem correctedUndoOp_zero_mulVec
       exact ad.leftWallPrefix_append hd g x EL geom m (by omega) (List.ofFn p') _ (by simp)
     have hspan : geom.rightPos m - geom.leftPos m =
         1 + (geom.K + geom.d0MidLen + geom.K) + 1 + geom.b := by
-      have h1 := geom.leftPos_succ m (Nat.lt_succ_self m)
-      simp only [DetectorGeometry.rightPos_self, DetectorGeometry.wEnd, DetectorGeometry.wLen,
-        DetectorGeometry.wStart, DetectorGeometry.d0MidLen, DetectorGeometry.leftSeg] at h1 ⊢
-      omega
+      rw [rightPos_self_eq]; omega
     have hmid :
         castIndex D (pow_m_smul_eq hg x) *
           wordSlice (A (g ^ m • x)) w' (geom.leftPos m) (geom.rightPos m - geom.leftPos m) *
@@ -314,10 +318,8 @@ private theorem correctedUndoOp_zero_mulVec
     have hsuf : w'.drop (geom.rightPos m) = (List.ofFn q').drop geom.b := by
       have hpos : geom.rightPos m =
           (List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b']).length + geom.b := by
-        have h1 := geom.leftPos_succ m (Nat.lt_succ_self m)
-        simp only [List.length_append, List.length_ofFn, List.length_singleton]
-        simp only [DetectorGeometry.rightPos_self, DetectorGeometry.wEnd, DetectorGeometry.wLen,
-          DetectorGeometry.wStart, DetectorGeometry.d0MidLen, DetectorGeometry.leftSeg] at h1 ⊢
+        simp only [rightPos_self_eq, List.length_append, List.length_ofFn,
+          List.length_singleton]
         omega
       rw [hw'_eq, hpos, ← List.drop_drop, List.drop_left]
     congr 1

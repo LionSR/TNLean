@@ -559,7 +559,7 @@ theorem exists_canonical_interval_root_energy_assignment {L q ell D s : ℕ}
   exact exists_soft_word_node_energy_update hq (by omega : l ≤ l + ell)
     (by omega : l + ell ≤ r - ell) (Nat.sub_le _ _) J.property.2.1
     (by omega : l + ell - l ≤ 2 * ell) (by omega : r - (r - ell) ≤ 2 * ell)
-    hell hD hcount hsample Φ h0 h1 (T J) (F J) hdimT hGT hword k hpk hkr
+    hell hD hcount hsample Φ h0 h1 (T J) (F J) (by with_reducible exact hdimT) hGT hword k hpk hkr
     (balancedIntervalSpace operation (4 * ell) hwidth l k)
     (balancedIntervalSpace operation (4 * ell) hwidth k r) hS1 hS2
 
@@ -696,7 +696,7 @@ theorem exists_canonical_root_energy_of_calibrated_words {L q ell D s : ℕ}
       htargetEq) hgood
   obtain ⟨estimate, hrootEnergy, hshortEnergy, hnodesEnergy⟩ :=
     ALVV.exists_canonical_interval_root_energy_assignment
-      hq hell hD2 hcount hsample Φ h0 h1 T N F henergyTargets
+      hq hell hD2 hcount hsample Φ h0 h1 T N F (by with_reducible exact henergyTargets)
       xi seed 0 L (Nat.zero_le L) le_rfl hgoodMin
   exact ⟨estimate, hrootEnergy, hshortEnergy, hnodesEnergy⟩
 

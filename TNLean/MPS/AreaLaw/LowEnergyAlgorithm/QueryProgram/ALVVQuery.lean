@@ -162,20 +162,21 @@ theorem isIntervalOpenMPO_of_ff_operatorSchmidtRank_le {L q p r B : ℕ}
   let A2 : Finset ↥(interval L p r) :=
     Finset.univ.filter fun v : ↥(interval L p r) ↦ (v : Fin L) ∈ interval L 0 (p + k)
   have hA_iff (t : Fin (r - p)) : t ∈ A1 ↔ eJ t ∈ A2 := by
-    have heJ : (eJ t).1.val = p + t.val := rfl
+    have heJ : (eJ t).val.val = p + t.val := rfl
     simp only [A1, A2, ManyBody.mem_interval, Finset.mem_filter, Finset.mem_univ, true_and,
       Nat.zero_le, heJ]
     omega
   let eL : {t : Fin (r - p) // t ∈ A1} ≃ {u : ↥(interval L p r) // u ∈ A2} :=
-    { toFun := fun t ↦ ⟨eJ t.1, (hA_iff t.1).mp t.2⟩
-      invFun := fun u ↦ ⟨eJ.symm u.1, (hA_iff (eJ.symm u.1)).mpr (by simp [u.2])⟩
-      left_inv := fun t ↦ Subtype.ext (eJ.symm_apply_apply t.1)
-      right_inv := fun u ↦ Subtype.ext (eJ.apply_symm_apply u.1) }
+    { toFun := fun t ↦ ⟨eJ t.val, (hA_iff t.val).mp t.property⟩
+      invFun := fun u ↦ ⟨eJ.symm u.val, (hA_iff (eJ.symm u.val)).mpr (by simp [u.property])⟩
+      left_inv := fun t ↦ Subtype.ext (eJ.symm_apply_apply t.val)
+      right_inv := fun u ↦ Subtype.ext (eJ.apply_symm_apply u.val) }
   let eR : {t : Fin (r - p) // t ∉ A1} ≃ {u : ↥(interval L p r) // u ∉ A2} :=
-    { toFun := fun t ↦ ⟨eJ t.1, fun h ↦ t.2 ((hA_iff t.1).mpr h)⟩
-      invFun := fun u ↦ ⟨eJ.symm u.1, fun h ↦ u.2 (by simpa using (hA_iff (eJ.symm u.1)).mp h)⟩
-      left_inv := fun t ↦ Subtype.ext (eJ.symm_apply_apply t.1)
-      right_inv := fun u ↦ Subtype.ext (eJ.apply_symm_apply u.1) }
+    { toFun := fun t ↦ ⟨eJ t.val, fun h ↦ t.property ((hA_iff t.val).mpr h)⟩
+      invFun := fun u ↦ ⟨eJ.symm u.val,
+        fun h ↦ u.property (by simpa using (hA_iff (eJ.symm u.val)).mp h)⟩
+      left_inv := fun t ↦ Subtype.ext (eJ.symm_apply_apply t.val)
+      right_inv := fun u ↦ Subtype.ext (eJ.apply_symm_apply u.val) }
   let fL := Equiv.piCongrLeft' (fun _ ↦ Fin q) eL
   let fR := Equiv.piCongrLeft' (fun _ ↦ Fin q) eR
   have hmat : ManyBody.cutOperator (X := fun _ ↦ Fin q) A1 M' =
@@ -330,13 +331,10 @@ noncomputable def honestRitzExtract (k : ℕ) (H : Matrix (Fin L → Fin q) (Fin
     Fin k → EuclideanSpace ℂ (Fin L → Fin q) := by
   classical
   by_cases hk : k ≤ Module.finrank ℂ (nativeFullIntervalSpace L q R)
-  · let W := (nativeFullIntervalSpace L q R).ritzSubspace
-      (Matrix.isSymmetric_toEuclideanLin_iff.mpr hH) k
-    have hdim : Module.finrank ℂ W = k :=
-      (nativeFullIntervalSpace L q R).finrank_ritzSubspace
-        (Matrix.isSymmetric_toEuclideanLin_iff.mpr hH) k hk
-    exact fun i ↦ ((stdOrthonormalBasis ℂ W) (Fin.cast hdim.symm i) :
-      EuclideanSpace ℂ (Fin L → Fin q))
+  · have hS := Matrix.isSymmetric_toEuclideanLin_iff.mpr hH
+    have hdim := (nativeFullIntervalSpace L q R).finrank_ritzSubspace hS k hk
+    exact fun i ↦ ((stdOrthonormalBasis ℂ ((nativeFullIntervalSpace L q R).ritzSubspace hS k))
+      (Fin.cast hdim.symm i) : EuclideanSpace ℂ (Fin L → Fin q))
   · exact fun _ ↦ 0
 
 /-- **The honest oracle** for `ALVVQuery L q`. -/
@@ -529,16 +527,11 @@ theorem ALVVQuery.isValidOracle_honestOracle (L q : ℕ) :
   ritzExtract _ _ k H hH R hk := by
     dsimp only [ALVVQuery.honestOracle, honestRitzExtract]
     rw [dite_eq_left_of_eq_true (eq_true hk)]
-    let W := (nativeFullIntervalSpace L q R).ritzSubspace
-      (Matrix.isSymmetric_toEuclideanLin_iff.mpr hH) k
-    have hdim : Module.finrank ℂ W = k :=
-      (nativeFullIntervalSpace L q R).finrank_ritzSubspace
-        (Matrix.isSymmetric_toEuclideanLin_iff.mpr hH) k hk
-    let b := stdOrthonormalBasis ℂ W
-    refine ⟨?_, fun i ↦ (b (Fin.cast hdim.symm i)).2⟩
-    refine ⟨fun i ↦ ?_, fun i j hij ↦ ?_⟩
-    · exact b.orthonormal.1 (Fin.cast hdim.symm i)
-    · exact b.orthonormal.2 (fun h ↦ hij (Fin.ext (by
+    refine ⟨⟨fun i ↦ ?_, fun i j hij ↦ ?_⟩, fun i ↦ by simp only [SetLike.coe_mem]⟩
+    · simp only [Submodule.norm_coe, OrthonormalBasis.norm_eq_one]
+    · beta_reduce
+      rw [← Submodule.coe_inner]
+      exact OrthonormalBasis.inner_eq_zero _ (fun h ↦ hij (Fin.ext (by
         have := congrArg Fin.val h; simpa using this)))
 
 end BondBoundedAndValidOracles

@@ -60,7 +60,7 @@ private lemma opNorm_toEuclideanCLM_domRestrict_le {n : Type*} [Fintype n] [Deci
     (M : Matrix n n ℂ) (S : Submodule ℂ (EuclideanSpace ℂ n)) :
     ‖(Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) M).domRestrict S‖ ≤ ‖M‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg M) (fun v ↦ ?_)
-  have h := (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) M).le_opNorm v.1
+  have h := (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) M).le_opNorm v.val
   rwa [Matrix.l2_opNorm_toEuclideanCLM] at h
 
 open Classical in
@@ -555,7 +555,7 @@ private theorem sharp_efficient_soft_family_of_parameters
       (fun c hc ↦ softWindowPerturbationLoss_le_of_band hw hw1 hetaMax hMband hGnorm hc
         hxi0 hxi1 hxi_eq.le) hcontr
   obtain ⟨hTlo, hHi, hLo, hview⟩ := hwins eta T _ w hhwin hw h3w hUt hUT hTo hrho1w
-  exact ⟨hrho1, hTlo, hHi.of_le hlo1, hLo.of_le hlo0, hDD, hview⟩
+  exact ⟨hrho1, by convert hTlo using 0, hHi.of_le hlo1, hLo.of_le hlo0, hDD, hview⟩
 
 open Classical in
 /-- **Sharp calibrated efficient soft improving family for arbitrary buffer and band ceiling.**
@@ -883,6 +883,7 @@ theorem exists_sharp_shrinking_buffer_efficient_soft_low_density_family
   have hNormCM : ‖Ghat‖ ≤ C_M * r * (Real.log (q : ℝ) + Real.log r + 1) ^ 2 :=
     hNorm.trans hMxi
   refine ⟨hGhat, hError, hNorm, hNormCM,
-    fun hle ↦ by simpa only [hreq hle] using hNormCM, hEhat, mu0, hmu30, hmuE, hwins⟩
+    fun hle ↦ by simpa only [hreq hle] using hNormCM, hEhat, mu0, hmu30, hmuE,
+    by convert hwins using 0⟩
 
 end TNLean.MPS.AreaLaw.ALVV

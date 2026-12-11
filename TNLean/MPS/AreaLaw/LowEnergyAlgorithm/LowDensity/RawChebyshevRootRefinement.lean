@@ -217,7 +217,7 @@ private theorem rawChebyshev_suppression_le {L : ℕ} {c₀ c₁ delta : ℝ}
   have hDelta_eq : Delta = 4 * Real.exp (-4 * (n : ℝ) *
       Real.sqrt ((c₁ - c₀) / (max c₁ (L : ℝ) - c₀))) := by
     dsimp only [Delta]
-    rw [mul_pow, ← Real.exp_nat_mul]
+    rw [mul_pow, ← Real.exp_natCast_mul]
     norm_num only [Nat.cast_ofNat]
     congr 2; ring
   have hDelta16 : Delta ≤ delta / 16 := by
@@ -294,8 +294,9 @@ theorem rawChebyshev_single_operator_root_closeness
       K ∘L (fullIntervalEquiv L q).toContinuousLinearEquiv.toContinuousLinearMap
   have hGeq (c : ℝ) : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues c =
       Submodule.span ℂ (hSymm.eigenvectorBasis finrank_euclideanSpace ''
-        {j | hSymm.eigenvalues finrank_euclideanSpace j ≤ c}) :=
-    hRaw.spectralSpanLE_eigenvectorBasis_eq c
+        {j | hSymm.eigenvalues finrank_euclideanSpace j ≤ c}) := by
+    rw [hRaw.spectralSpanLE_eigenvectorBasis_eq c]
+    congr 2
   have hTle : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues a ≤
       Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues b :=
     Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues hab.le
@@ -313,7 +314,7 @@ theorem rawChebyshev_single_operator_root_closeness
   have hmap : nativeFullIntervalSpace L q (S0.map Kfull.toLinearMap) =
       (nativeFullIntervalSpace L q S0).map K.toLinearMap := by
     ext y
-    simp only [nativeFullIntervalSpace, Submodule.mem_map, LinearEquiv.coe_coe,
+    simp only [nativeFullIntervalSpace, Submodule.mem_map, LinearEquiv.coe_toLinearMap,
       LinearIsometryEquiv.coe_toLinearEquiv]
     constructor
     · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
@@ -420,11 +421,12 @@ theorem exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_
       Submodule.IsCloseTo (delta' / 48) (G (etaLD - (etaLD - c₀))) Uref ∧
       ∀ y ∈ Uref, IsOpenMPS L q
         (Module.finrank ℂ (G (etaLD - (etaLD - c₀))) * rG * B) (fun z ↦ y z) :=
-    ⟨_, hVG0, hGV0, hMPS0⟩
+    by with_reducible exact ⟨_, hVG0, hGV0, hMPS0⟩
   have hveq : etaLD - (etaLD - c₀) = c₀ := by ring
   rw [hveq] at hlogB hVG hGV hMPS
   have hB_le : B ≤ Bref := le_floor_exp_of_log_le hB (hlogB.trans (uniformLDBasisLogBound_mono
-    hK hKK' hLD hv le_rfl hq le_rfl (by positivity) (by linarith only [hd1])))
+    hK hKK' hLD hv le_rfl hq (by with_reducible exact le_rfl)
+    (by positivity) (by linarith only [hd1])))
   obtain ⟨p, hdeg, hpa, hfilt_dim, hfilt_close⟩ :=
     rawChebyshev_single_operator_root_closeness hq Φ h0 h1 hsep hd0 S0 hS0
   let V := EuclideanSpace ℂ (interval L 0 L → Fin q)
@@ -487,8 +489,12 @@ theorem exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_
       (Nat.mul_le_mul_right _ hn)).mono hbond
   obtain ⟨ψ, hψ, hψmem, hψE⟩ :=
     Matrix.exists_orthonormal_ritz_energy_le hRaw hc₀ hδ (nativeFullIntervalSpace L q R) hRclose
-  exact ⟨p, B, R, ψ, hdeg, hpa, hB, hB_le, rfl, hRdim, hRclose, hRnMPS, hψ, hψmem,
-    fun j ↦ hRnMPS (ψ j) (Submodule.ritzSubspace_le _ _ _ (hψmem j)), hψE⟩
+  have hψMPS := fun j ↦ hRnMPS (ψ j)
+    (Submodule.ritzSubspace_le _ _ _ (by with_reducible exact hψmem j))
+  unfold HasRawChebyshevRefinedRitzOutput
+  with_reducible
+    exact ⟨p, B, R, ψ, hdeg, hpa, hB, hB_le, rfl, hRdim, hRclose, hRnMPS, hψ, hψmem,
+      hψMPS, hψE⟩
 
 /-- **Bandwidth-uniform `D s²`-bounded merge tree with single-operator raw Chebyshev root
 refinement.** Under the sharp tree depth condition `3 w ⌈log₂ L⌉ ≤ etaLD` and ANY target cutoff
@@ -562,10 +568,11 @@ theorem exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_output :
     dsimp only [eta]; nlinarith only [hw, Nat.cast_nonneg (α := ℝ) (Nat.clog 2 L)]
   obtain ⟨hBounds, hritz⟩ := href K (le_max_right _ _) etaLD hLD L q (by omega) Φ h0 h1
     c₀ eta hc₀ hc₀lt hetaLe _ hM0_pos δ hδ hδ1
-  refine ⟨hBounds.2.2.2.2.2.2.2.1, hBounds.2.2.2.2.2.2.2.2, fun U hU ↦ ?_⟩
+  with_reducible refine ⟨hBounds.2.2.2.2.2.2.2.1, hBounds.2.2.2.2.2.2.2.2, fun U hU ↦ ?_⟩
   have hS0close := (isViable_fullInterval_iff_isCloseTo _ (G eta)).mp
     (by simpa only [Nat.sub_zero] using hU.1)
-  exact ⟨hS0close, hritz _ hS0close ((hfin U 0 L (Nat.zero_le L) le_rfl).trans hcountLe)⟩
+  exact ⟨hS0close, by
+    with_reducible exact hritz _ hS0close ((hfin U 0 L (Nat.zero_le L) le_rfl).trans hcountLe)⟩
 
 /-- **High-probability (`> 1 - 1 / L`) bandwidth-uniform `D s²`-bounded tree with raw Chebyshev
 root refinement (exact margin `0 < μ ≤ etaLD`).** With `w = μ / (3 (⌈log₂ L⌉ + 1))` and

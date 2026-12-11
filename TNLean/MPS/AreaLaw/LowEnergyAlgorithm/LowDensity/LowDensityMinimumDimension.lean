@@ -266,7 +266,8 @@ theorem exists_fixed_bandwidth_interval_low_energy_viable_subspace_log_bound
       Real.log_initial_low_density_count_le C etaLD v q hC1 hLD hv hveta hq
     obtain ⟨W, hdim, hW⟩ := hactual L q m p r v hq hqm hlogm hpr hrL hv Φ h0 h1
     have hdimNat : Module.finrank ℂ W ≤ Module.finrank ℂ (G etaLD) * D ^ 3 := by
-      simpa only [pow_zero, mul_one] using hdim
+      simp only [pow_zero, mul_one] at hdim
+      convert hdim using 2
     have hdimR : (Module.finrank ℂ W : ℝ) ≤
         (Module.finrank ℂ (G etaLD) : ℝ) * (D : ℝ) ^ 3 := by exact_mod_cast hdimNat
     have hDexp : (D : ℝ) ^ 3 ≤

@@ -162,13 +162,13 @@ theorem minimalLoopCoordinateTensor_isInjective
   have hleft : Submodule.span ℂ
       (Set.range (F.loopSchmidtFactorization l).leftFactor.col) = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    rw [← Matrix.rank_eq_finrank_span_cols,
+    rw [Matrix.finrank_span_range_col,
       F.loopSchmidtFactorization_leftFactor_rank l]
     simp
   have hright : Submodule.span ℂ
       (Set.range (F.loopSchmidtFactorization l).rightFactor.row) = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    rw [← Matrix.rank_eq_finrank_span_row,
+    rw [Matrix.finrank_span_range_row,
       F.loopSchmidtFactorization_rightFactor_rank l]
     simp
   have houter := Matrix.span_range_vecMulVec_eq_top
@@ -177,7 +177,7 @@ theorem minimalLoopCoordinateTensor_isInjective
   rw [Kraus.IsInjective, eq_top_iff]
   intro M _
   have hM : M ∈ Submodule.span ℂ
-      (Set.range fun p : Fin (F.leftDim l.1) × Fin (F.rightDim l.1) ↦
+      (Set.range fun p : Fin (F.leftDim l.val) × Fin (F.rightDim l.val) ↦
         Matrix.vecMulVec
           ((F.loopSchmidtFactorization l).leftFactor.col p.1)
           ((F.loopSchmidtFactorization l).rightFactor.row p.2)) := by
@@ -187,9 +187,9 @@ theorem minimalLoopCoordinateTensor_isInjective
   rintro _ ⟨⟨a, q⟩, rfl⟩
   have hletter := F.minimalLoopCoordinateTensor_sector_apply l q a
   have hmem : F.minimalLoopCoordinateTensor l
-        (F.sectorEquiv ⟨l.1, (q, a)⟩) ∈
+        (F.sectorEquiv ⟨l.val, (q, a)⟩) ∈
       Submodule.span ℂ (Set.range (F.minimalLoopCoordinateTensor l)) :=
-    Submodule.subset_span ⟨F.sectorEquiv ⟨l.1, (q, a)⟩, rfl⟩
+    Submodule.subset_span ⟨F.sectorEquiv ⟨l.val, (q, a)⟩, rfl⟩
   rw [hletter] at hmem
   exact hmem
 

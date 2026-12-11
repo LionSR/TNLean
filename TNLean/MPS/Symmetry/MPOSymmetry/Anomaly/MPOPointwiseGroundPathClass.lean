@@ -108,7 +108,7 @@ def _root_.TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.toPointwise
     have hmap := congrArg
       (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm.toLinearMap)
       (hRay N (by omega))
-    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe] using hmap
+    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap] using hmap
 
 /-! ### Private spectral and gauge lemmas -/
 
@@ -146,7 +146,7 @@ private theorem span_mpv_eq_of_same_ground_line {d D₀ D₁ N : ℕ}
   subst hEq
   have hmap := congrArg (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).toLinearMap)
     (h₀.symm.trans h₁)
-  simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe,
+  simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap,
     LinearEquiv.apply_symm_apply] using hmap
 
 private theorem exists_faithful_adjoint_density_of_isNormal_unital
@@ -492,7 +492,7 @@ theorem MPOPointwiseNormalMPSGroundPath.exists_uniform_unital_normal_transfer_bo
     simp only [mpvConnectedCorrelator, hExpEq]
   rw [hCorrEq]
   have h := hEst γ hγ L hL X Y s hs n hn
-  simpa only [← Real.exp_nat_mul, mul_comm (s : ℝ) (-κ)] using h
+  simpa only [← Real.exp_natCast_mul, mul_comm (s : ℝ) (-κ)] using h
 
 end TransferBoundL2
 
@@ -536,8 +536,8 @@ theorem MPOPointwiseNormalMPSGroundPath.fixesMPV_of_zero
     exact span_mpv_eq_of_same_ground_line hE₀mem hE₀min (hEmem 0) (hEmin 0) hline₀ (hline 0)
   have hW0_Aγ : W *ᵥ (mpv (Aγ 0) : (Fin N → Fin d) → ℂ) = mpv (Aγ 0) := by
     have hA0 : Matrix.toLin' W (mpv A₀ : (Fin N → Fin d) → ℂ) = (1 : ℂ) • mpv A₀ := by
-      simpa only [one_smul, Matrix.toLin'_apply] using hinv₀ g N (by omega)
-    simpa only [one_smul, Matrix.toLin'_apply] using
+      simpa only [one_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hinv₀ g N (by omega)
+    simpa only [one_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using
       LinearMap.map_eq_smul_of_span_singleton_eq (Matrix.toLin' W)
         (mpv A₀) (mpv (Aγ 0)) 1 hSpan0 hA0
   have hv0ne : v 0 ≠ 0 := by
@@ -558,12 +558,12 @@ theorem MPOPointwiseNormalMPSGroundPath.fixesMPV_of_zero
     rw [hlam1, one_smul] at hvt
     have h' : W *ᵥ (mpv (Aγ t) : (Fin N → Fin d) → ℂ) = mpv (Aγ t) :=
       congrArg (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)) hvt
-    simpa only [one_smul, Matrix.toLin'_apply] using h'
+    simpa only [one_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h'
   have hSpant : Submodule.span ℂ {(mpv (Aγ t) : (Fin N → Fin d) → ℂ)} =
       Submodule.span ℂ {(mpv A : (Fin N → Fin d) → ℂ)} := by
     obtain ⟨Et, hEtmem, hEtmin, hlinet⟩ := hGLt N hN
     exact span_mpv_eq_of_same_ground_line (hEmem t) (hEmin t) hEtmem hEtmin (hline t) hlinet
-  simpa only [one_smul, Matrix.toLin'_apply] using
+  simpa only [one_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using
     LinearMap.map_eq_smul_of_span_singleton_eq (Matrix.toLin' W)
       (mpv (Aγ t)) (mpv A) 1 hSpant hWt_Aγ
 
@@ -586,6 +586,62 @@ private theorem exists_reindexed_pointwise_mpo_tensor {G : Type} [Group G] {d D 
         (fun p : G × G ↦ PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) () p.1 p.2) := by
   subst hDim
   exact ⟨A, ad, hA, hAU, fun _ _ ↦ rfl, hSpec, hinv, rfl⟩
+
+/-- A unique ground line spanned by one periodic vector is spanned by any periodic vector
+with the same span at every ring length `N ≥ 2`. -/
+private theorem isUniqueGroundLine_of_span_eq {d D₀ D₁ : ℕ} {h : MPOTensor.ChainOperator d 2}
+    {A : MPSTensor d D₀} {B : MPSTensor d D₁} (hA : IsUniqueGroundLine h A)
+    (hAB : ∀ N : ℕ, 2 ≤ N → Submodule.span ℂ {(mpv A : (Fin N → Fin d) → ℂ)} =
+      Submodule.span ℂ {(mpv B : (Fin N → Fin d) → ℂ)}) :
+    IsUniqueGroundLine h B := fun N hN ↦ by
+  have : NeZero N := ⟨by omega⟩
+  obtain ⟨E, hEmem, hEmin, hline⟩ := hA N hN
+  refine ⟨E, hEmem, hEmin, hline.trans ?_⟩
+  have hmap := congrArg
+    (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm.toLinearMap) (hAB N hN)
+  simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap] using hmap
+
+/-- If tensors spanning the ground lines at parameters `u n → t₀` converge to `b`, then the
+periodic vector of `b` spans the ground line at `t₀` at every large length where it is nonzero. -/
+private theorem eventually_span_mpv_eq_of_tendsto_groundLine {G : Type} [Group G] {d k D : ℕ}
+    {F : GroupFamily G (Fin d)} {h₀ h₁ : MPOTensor.ChainOperator d 2}
+    (P : MPOSymmetricGappedInteractionPath F h₀ h₁) {u : ℕ → unitInterval} {t₀ : unitInterval}
+    (hu : Tendsto u atTop (𝓝 t₀)) {C : ℕ → MPSTensor d k} {b : MPSTensor d k}
+    (hConv : Tendsto C atTop (𝓝 b)) (hC : ∀ n, IsUniqueGroundLine (P.interaction (u n)) (C n))
+    {A : MPSTensor d D} (hA : IsUniqueGroundLine (P.interaction t₀) A)
+    (hbnz : ∀ᶠ N in atTop, (mpv b : (Fin N → Fin d) → ℂ) ≠ 0) :
+    ∀ᶠ N in atTop, Submodule.span ℂ {(mpv A : (Fin N → Fin d) → ℂ)} =
+      Submodule.span ℂ {(mpv b : (Fin N → Fin d) → ℂ)} := by
+  filter_upwards [hbnz, eventually_ge_atTop 2] with N hbN hN
+  let : NeZero N := ⟨by omega⟩
+  have hHtend : Tendsto (fun n ↦
+      (Interaction.translationInvariant N (P.interaction (u n))).hamiltonian)
+      atTop (𝓝 (Interaction.translationInvariant N (P.interaction t₀)).hamiltonian) :=
+    ((Interaction.continuous_hamiltonian_translationInvariant 2 N).comp
+      P.continuous.domRestrict).continuousAt.tendsto.comp hu
+  have hMpvTend : Tendsto (fun n ↦
+      (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (C n)))
+      atTop (𝓝 ((WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv b))) :=
+    (continuous_mpvES_family (id : MPSTensor d k → MPSTensor d k)
+      continuous_id N).continuousAt.tendsto.comp hConv
+  choose En hEnMem hEnMin hEnLine using fun n ↦ hC n N hN
+  obtain ⟨E₀, hE₀Mem, hE₀Min, hE₀Line⟩ := hA N hN
+  have hbESne : (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv b) ≠ 0 := by
+    intro hz
+    have h0 := congrArg (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)) hz
+    simp only [map_zero, LinearEquiv.apply_symm_apply] at h0
+    exact hbN h0
+  have hSpanES := span_eq_of_tendsto_groundSpace hHtend
+    (fun n ↦ Interaction.isHermitian_hamiltonian
+      (Interaction.isHermitian_translationInvariant_term (P.hermitian _ (u n).property)))
+    (Interaction.isHermitian_hamiltonian
+      (Interaction.isHermitian_translationInvariant_term (P.hermitian _ t₀.property)))
+    hEnMin hE₀Mem hE₀Min hMpvTend hbESne
+    (fun n ↦ by rw [hEnLine n]; exact Submodule.mem_span_singleton_self _) hE₀Line
+  have hmap := congrArg
+    (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).toLinearMap) hSpanES
+  simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.apply_symm_apply] using hmap
 
 /-- **Path invariance of relative action `L`-symbols along an `MPOPointwiseNormalMPSGroundPath`:**
 without any continuous ambient tensor family or length-one hypothesis, if a finite-group normal
@@ -622,14 +678,8 @@ theorem MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_isMulCobounda
     have hinvA : ∀ g, FixesMPV (F.tensor g) A := Q.fixesMPV_of_zero hEnd₀ hinv₀ t hAGL
     obtain ⟨adA⟩ := GroupFamily.nonempty_actionData hA hD hinvA
     obtain ⟨B, bd, hB, hBU, hAB, hinvB, _⟩ := exists_unital_normal_representative fd A hA hinvA adA
-    refine ⟨D, hD, hBound, B, bd, hB, hBU, fun N hN ↦ ?_, hinvB⟩
-    have : NeZero N := ⟨by omega⟩
-    obtain ⟨E, hEmem, hEmin, hline⟩ := hAGL N hN
-    refine ⟨E, hEmem, hEmin, hline.trans ?_⟩
-    have hmap := congrArg
-      (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm.toLinearMap)
-      (hAB N (by omega))
-    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe] using hmap
+    exact ⟨D, hD, hBound, B, bd, hB, hBU,
+      isUniqueGroundLine_of_span_eq hAGL fun N hN ↦ hAB N (by omega), hinvB⟩
   choose D hD hBound B bd hBnorm hBU hBGL hBinv using hPointData
   let ω : unitInterval → ScalarCocycle G :=
     fun t p ↦ PermutationCochains.twoCochainEquiv.symm ((bd t).lSymbol fd) () p.1 p.2
@@ -686,49 +736,9 @@ theorem MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_isMulCobounda
       have hs0 : mpvState b N = 0 := by
         ext σ0; simp only [mpvState_apply, hzero, Pi.zero_apply, PiLp.zero_apply]
       simp only [hs0, norm_zero, lt_self_iff_false] at hN
-    have hSpan : ∀ᶠ N in atTop, Submodule.span ℂ {(mpv (B t₀) : (Fin N → Fin d) → ℂ)} =
-        Submodule.span ℂ {(mpv b : (Fin N → Fin d) → ℂ)} := by
-      filter_upwards [hbnz, eventually_ge_atTop 2] with N hbN hN
-      let : NeZero N := ⟨by omega⟩
-      have hHtend : Tendsto (fun n ↦
-          (Interaction.translationInvariant N (P.interaction (s (ψ n)))).hamiltonian)
-          atTop (𝓝 (Interaction.translationInvariant N (P.interaction t₀)).hamiltonian) :=
-        ((Interaction.continuous_hamiltonian_translationInvariant 2 N).comp
-          P.continuous.domRestrict).continuousAt.tendsto.comp (hs.comp hψ.tendsto_atTop)
-      have hMpvTend : Tendsto (fun n ↦
-          (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (C (ψ n))))
-          atTop (𝓝 ((WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv b))) :=
-        (continuous_mpvES_family (id : MPSTensor d k → MPSTensor d k)
-          continuous_id N).continuousAt.tendsto.comp hConv
-      choose En hEnMem hEnMin hEnLine using fun n ↦ hBGL (s (ψ n)) N hN
-      obtain ⟨E₀, hE₀Mem, hE₀Min, hE₀Line⟩ := hBGL t₀ N hN
-      have huKer : ∀ n, (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (C (ψ n))) ∈
-          LinearMap.ker (Matrix.toEuclideanLin
-            ((Interaction.translationInvariant N (P.interaction (s (ψ n)))).hamiltonian -
-              (En n : ℂ) • 1)) := by
-        intro n
-        rw [hEnLine n]
-        have hmap := congrArg
-          (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm.toLinearMap)
-          (hCRay (ψ n) N hN)
-        simp only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe] at hmap
-        rw [← hmap]
-        exact Submodule.mem_span_singleton_self _
-      have hbESne : (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv b) ≠ 0 := by
-        intro hz
-        have h0 := congrArg (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)) hz
-        simp only [map_zero, LinearEquiv.apply_symm_apply] at h0
-        exact hbN h0
-      have hSpanES := span_eq_of_tendsto_groundSpace hHtend
-        (fun n ↦ Interaction.isHermitian_hamiltonian
-          (Interaction.isHermitian_translationInvariant_term (P.hermitian _ (s (ψ n)).property)))
-        (Interaction.isHermitian_hamiltonian
-          (Interaction.isHermitian_translationInvariant_term (P.hermitian _ t₀.property)))
-        hEnMin hE₀Mem hE₀Min hMpvTend hbESne huKer hE₀Line
-      have hmap := congrArg
-        (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).toLinearMap) hSpanES
-      simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe,
-        LinearEquiv.apply_symm_apply] using hmap
+    have hSpan := eventually_span_mpv_eq_of_tendsto_groundLine P (hs.comp hψ.tendsto_atTop)
+      hConv (fun n ↦ isUniqueGroundLine_of_span_eq (hBGL (s (ψ n)))
+        fun N hN ↦ (hCRay (ψ n) N hN).symm) (hBGL t₀) hbnz
     have hBoundA : ∀ᶠ N in atTop, ‖mpvState (B t₀) N‖ ≤ (2 : ℝ) :=
       ((tendsto_order.mp hAnorm).2 2 (by norm_num)).mono fun _ h ↦ h.le
     have hOverlap := norm_mpvOverlap_tendsto_one_of_eventual_span_eq (B t₀) b hSpan hAnorm hbnorm
@@ -771,23 +781,12 @@ theorem MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_isMulCobounda
     exists_unital_normal_representative fd A₁ hA₁ hinv₁ ad₁
   let : NeZero (D 0) := ⟨(hD 0).ne'⟩
   let : NeZero (D 1) := ⟨(hD 1).ne'⟩
-  have hB₀GL : IsUniqueGroundLine (P.interaction 0) B₀ := fun N hN ↦ by
-    have : NeZero N := ⟨by omega⟩
-    obtain ⟨E, hEmem, hEmin, hline⟩ := hEnd₀ N hN
-    rw [← P.interaction_zero] at hEmem hEmin hline
-    refine ⟨E, hEmem, hEmin, hline.trans ?_⟩
-    have hmap := congrArg
-      (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm.toLinearMap)
-      (hB₀Ray N (by omega))
-    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe] using hmap
-  have hB₁GL : IsUniqueGroundLine (P.interaction 1) B₁ := fun N hN ↦ by
-    have : NeZero N := ⟨by omega⟩
-    obtain ⟨E, hEmem, hEmin, hline⟩ := hEnd₁' N hN
-    refine ⟨E, hEmem, hEmin, hline.trans ?_⟩
-    have hmap := congrArg
-      (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm.toLinearMap)
-      (hB₁Ray N (by omega))
-    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe] using hmap
+  have hB₀GL : IsUniqueGroundLine (P.interaction 0) B₀ :=
+    isUniqueGroundLine_of_span_eq (A := A₀) (fun N hN ↦ by
+      simpa only [show (0 : unitInterval).val = 0 from rfl, P.interaction_zero] using hEnd₀ N hN)
+      fun N hN ↦ hB₀Ray N (by omega)
+  have hB₁GL : IsUniqueGroundLine (P.interaction 1) B₁ :=
+    isUniqueGroundLine_of_span_eq hEnd₁' fun N hN ↦ hB₁Ray N (by omega)
   have hSpan0 : ∀ᶠ N in atTop, Submodule.span ℂ {(mpv B₀ : (Fin N → Fin d) → ℂ)} =
       Submodule.span ℂ {(mpv (B 0) : (Fin N → Fin d) → ℂ)} := by
     filter_upwards [eventually_ge_atTop 2] with N hN
@@ -814,45 +813,9 @@ theorem MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_isMulCobounda
       (hBnorm 1) hB₁norm (hBU 1) hB₁U hSpan1 (hBinv 1) hB₁inv (bd 1) bd₁ r hr.le hrOne
       (hTransfer 1 (by simp) (D 1) (hD 1) (B 1) (hBnorm 1) (hBU 1) (hBGL 1))
       (hTransfer 1 (by simp) D₁ (NeZero.pos D₁) B₁ hB₁norm hB₁U hB₁GL)
-  have hEq₀ :
-      (fun p : G × G ↦ PermutationCochains.twoCochainEquiv.symm (bd₀.lSymbol fd) () p.1 p.2) =
-      (fun p : G × G ↦ PermutationCochains.twoCochainEquiv.symm (ad₀.lSymbol fd) () p.1 p.2) :=
-    funext fun p ↦ hB₀l p.1 p.2
-  have hEq₁ :
-      (fun p : G × G ↦ PermutationCochains.twoCochainEquiv.symm (bd₁.lSymbol fd) () p.1 p.2) =
-      (fun p : G × G ↦ PermutationCochains.twoCochainEquiv.symm (ad₁.lSymbol fd) () p.1 p.2) :=
-    funext fun p ↦ hB₁l p.1 p.2
-  rw [hEq₀] at hEndCob₀
-  rw [hEq₁] at hEndCob₁
-  obtain ⟨x₀, hx₀⟩ := hEndCob₀
-  obtain ⟨xP, hxP⟩ := hPath
-  obtain ⟨x₁, hx₁⟩ := hEndCob₁
-  refine ⟨fun g ↦ x₀ g * xP g * x₁ g, fun g h ↦ ?_⟩
-  let l0 : ℂˣ := PermutationCochains.twoCochainEquiv.symm (ad₀.lSymbol fd) () g h
-  let l1 : ℂˣ := PermutationCochains.twoCochainEquiv.symm (ad₁.lSymbol fd) () g h
-  have h0 : x₀ h / x₀ (g * h) * x₀ g = l0 / ω 0 (g, h) := hx₀ g h
-  have hP : xP h / xP (g * h) * xP g = ω 0 (g, h) / ω 1 (g, h) := hxP g h
-  have h1 : x₁ h / x₁ (g * h) * x₁ g = ω 1 (g, h) / l1 := hx₁ g h
-  change (x₀ h * xP h * x₁ h) / (x₀ (g * h) * xP (g * h) * x₁ (g * h)) *
-      (x₀ g * xP g * x₁ g) = l0 / l1
-  apply Units.ext
-  have h0v := congrArg Units.val h0
-  have hPv := congrArg Units.val hP
-  have h1v := congrArg Units.val h1
-  simp only [Units.val_mul, Units.val_div_eq_div_val] at h0v hPv h1v ⊢
-  have hω0 := (ω 0 (g, h)).ne_zero
-  have hω1 := (ω 1 (g, h)).ne_zero
-  have ha1 := l1.ne_zero
-  have hx0 := (x₀ (g * h)).ne_zero
-  have hxP := (xP (g * h)).ne_zero
-  have hx1 := (x₁ (g * h)).ne_zero
-  calc (x₀ h : ℂ) * xP h * x₁ h / ((x₀ (g * h) : ℂ) * xP (g * h) * x₁ (g * h)) *
-        ((x₀ g : ℂ) * xP g * x₁ g)
-      = ((x₀ h : ℂ) / x₀ (g * h) * x₀ g) * ((xP h : ℂ) / xP (g * h) * xP g) *
-          ((x₁ h : ℂ) / x₁ (g * h) * x₁ g) := by field_simp
-    _ = ((l0 : ℂ) / ω 0 (g, h)) * ((ω 0 (g, h) : ℂ) / ω 1 (g, h)) *
-          ((ω 1 (g, h) : ℂ) / l1) := by rw [h0v, hPv, h1v]
-    _ = (l0 : ℂ) / l1 := by field_simp
+  rw [funext fun p : G × G ↦ hB₀l p.1 p.2] at hEndCob₀
+  rw [funext fun p : G × G ↦ hB₁l p.1 p.2] at hEndCob₁
+  exact isMulCoboundary₂_div_trans (isMulCoboundary₂_div_trans hEndCob₀ hPath) hEndCob₁
 
 /-- Cohomological form of
 `MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_isMulCoboundary₂`:

@@ -190,7 +190,8 @@ private lemma stringPhaseBloch_joint_centralizer
   have hoff (i j : Fin 3) (hij : i ≠ j) : R i j = 0 := by
     have hij' := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ => M i j) hSym
     fin_cases i <;> fin_cases j <;> try contradiction
-    all_goals norm_num [stringPhaseBloch, Matrix.mul_apply, Fin.sum_univ_three] at hij' ⊢
+    all_goals norm_num [stringPhaseBloch, Matrix.mul_apply, Fin.sum_univ_three,
+      -Matrix.transpose_of] at hij' ⊢
     · linear_combination -6 * hij'
     · linear_combination -3 * hij'
     · linear_combination 6 * hij'

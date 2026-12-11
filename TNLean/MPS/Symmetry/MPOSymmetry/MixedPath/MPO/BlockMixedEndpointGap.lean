@@ -570,7 +570,7 @@ theorem continuous_blockMixedParentInteraction_groundSpace_starProjection
   have hT : Continuous fun γ : unitInterval =>
       blockPeriodicMpvMapES (blockMixedInterpolation A₀ A₁ γ) N :=
     (continuous_blockPeriodicMpvMapES_family (fun γ : ℝ => blockMixedInterpolation A₀ A₁ γ)
-      (fun x => continuous_blockMixedInterpolation A₀ A₁ x) N).comp continuous_subtype_val
+      (fun x => continuous_blockMixedInterpolation A₀ A₁ x) N).comp continuous_subtypeVal
   exact continuous_iff_continuousAt.mpr fun γ =>
     ContinuousLinearMap.continuousAt_range_starProjection_of_injective _
       hT.continuousAt (blockPeriodicMpvMapES_blockMixedInterpolation_injective A₀ A₁ h₀ h₁ γ hN)

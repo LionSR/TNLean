@@ -89,11 +89,14 @@ theorem exists_physical_dg_interval_collective_trimming_bound :
   obtain ⟨B, hB, hlogB, U, _hdim, hUG, hGU, hU⟩ :=
     hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
       epsilon hepsilon hepsilon1
+  replace hUG : Submodule.IsCloseTo epsilon U G := by convert hUG using 0
+  replace hGU : Submodule.IsCloseTo epsilon G U := by convert hGU using 0
+  replace hU : ∀ v ∈ U, IsOpenMPS L q (rG ^ 2 * B) (fun x ↦ v x) := by convert hU using 0
   have hG : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr hG
   have hrG2 : 1 ≤ rG ^ 2 := by nlinarith only [hrG]
   have hD : 1 ≤ rG ^ 2 * B := by simpa only [one_mul] using Nat.mul_le_mul hrG2 hB
-  refine ⟨B, hB, hlogB, ?_⟩
+  refine ⟨B, hB, by convert hlogB using 0, ?_⟩
   intro p r _hpr _hrL S delta hdelta xi hxi hS
   simpa only [Nat.cast_mul, Nat.cast_pow] using
     isViable_intervalTrimSubspace_of_reference hD hepsilon.le hdelta hxi
@@ -210,7 +213,7 @@ theorem exists_physical_dg_sampled_interval_node_event_of_le_radius :
   obtain ⟨B, hB, hlogB, htrim⟩ :=
     hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
       epsilonRef (by norm_num [epsilonRef]) (by norm_num [epsilonRef])
-  refine ⟨B, hB, hlogB, ?_⟩
+  refine ⟨B, hB, by convert hlogB using 0, ?_⟩
   intro Dref xiMax
   have hG : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr hG
@@ -249,6 +252,7 @@ theorem exists_physical_dg_sampled_interval_node_event_of_le_radius :
     exists_independent_long_middle_actual_dg_word_family m q ell t g epsilon Delta
       hq hqm hell ht hg hg1 hepsilon hepsilon1 htail hfilter
       L p r hpr hrL hlong Φ h0 h1 mu hmu hgapg
+  replace hdim : Module.finrank ℂ T = rG := by convert hdim using 0
   have himprove : ∀ (a : ℕ)
       (S : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q))) (delta : ℝ),
       Submodule.IsViable delta S
@@ -301,9 +305,10 @@ theorem exists_physical_dg_sampled_interval_node_event_of_le_radius :
       exact (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left hxiMax (by norm_num : (0 : ℝ) ≤ 4))
         (Real.sqrt_nonneg _)).trans hbudgetMax
-    change 4 * (1 / 400 : ℝ) + 6 * (1 / 10000 : ℝ) +
-      4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * ((rG : ℝ) ^ 2 * (B : ℝ)) ^ 2) ≤ 3 / 200
-    linarith only [hbudget]
+    have hfinal : 4 * (1 / 400 : ℝ) + 6 * (1 / 10000 : ℝ) +
+        4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * ((rG : ℝ) ^ 2 * (B : ℝ)) ^ 2) ≤ 3 / 200 := by
+      linarith only [hbudget]
+    convert hfinal using 0
 
 
 /-- One actual long physical parent has a measurable Haar-success event for
@@ -382,7 +387,7 @@ theorem exists_physical_dg_sampled_interval_node_event :
     G rG g u epsilonRef b
   obtain ⟨B, hB, hlogB, hNodes⟩ :=
     hphysical L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨B, hB, hlogB, ?_⟩
+  refine ⟨B, hB, by convert hlogB using 0, ?_⟩
   intro Dref xi
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
     (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
@@ -392,7 +397,8 @@ theorem exists_physical_dg_sampled_interval_node_event :
   intro m ell t Delta hqm hm hell ht htail hfilter D htrade p r hpr hrL hlong
   obtain ⟨T, N, F, hN, hdim, hParents⟩ :=
     hNodes m ell t Delta hqm hm hell ht htail hfilter htrade p r hpr hrL hlong
-  exact ⟨T, N, F, hN, hdim, hParents xi hxi le_rfl⟩
+  exact ⟨T, N, F, hN, by convert hdim using 0,
+    by convert hParents xi hxi (by convert le_refl xi using 0) using 0⟩
 
 end TNLean.MPS.AreaLaw
 

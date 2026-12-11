@@ -231,7 +231,6 @@ private theorem evalWord_actTensor_smul_conj {α : Type*} [Fintype α] {D₁ D :
   | cons i w ih =>
     simp only [Kraus.evalWord_cons, List.length_cons, pow_succ, h1 i, ih,
       Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.mul_assoc]
-    congr 1
     rw [← Matrix.mul_assoc (idKron D₁ ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))
       (idKron D₁ (X : Matrix (Fin D) (Fin D) ℂ)), idKron_mul, gl_inv_mul, idKron_one,
       Matrix.one_mul]
@@ -541,9 +540,7 @@ theorem mixedAdjMapLM_pow_apply {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
     rw [Finset.sum_comm]
     rw [← (Fin.consEquiv (fun _ : Fin (n + 1) ↦ α)).sum_comp]
     rw [Fintype.sum_prod_type]
-    congr 1
-    funext i
-    refine Finset.sum_congr rfl fun τ _ ↦ ?_
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun τ _ ↦ ?_
     have hcons : (Fin.consEquiv (fun _ : Fin (n + 1) ↦ α)) (i, τ) = Fin.cons i τ := rfl
     simp only [hcons, List.ofFn_cons, Kraus.evalWord_cons, Matrix.conjTranspose_mul,
       Matrix.mul_assoc]
@@ -673,8 +670,7 @@ theorem exists_spectral_actionData
       mixedAdjMapLM (actTensor (F.tensor g) A) A (ρ * ad.V g) = ρ * ad.V g ∧
       Matrix.trace ((ρ * ad.V g) * ad.W g) = 1 := by
   classical
-  have hD : 0 < D := NeZero.pos D
-  obtain ⟨ad₀⟩ := nonempty_actionData (F := F) hA hD hinv
+  obtain ⟨ad₀⟩ := nonempty_actionData (F := F) hA (NeZero.pos D) hinv
   have hρInvMul : ρ⁻¹ * ρ = 1 :=
     Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hρ.isUnit)
   have hρMulInv : ρ * ρ⁻¹ = 1 :=
@@ -696,11 +692,9 @@ theorem exists_spectral_actionData
     have hMmult : ∀ z : ℂ, z ≠ 0 →
         M.charpoly.rootMultiplicity z = (Kraus.transferMap A).charpoly.rootMultiplicity z :=
       fun z hz ↦ mixedMapLM_actTensor_charpoly_rootMultiplicity_eq T A (hinv g) hz
-    have hMsimple : M.charpoly.rootMultiplicity 1 = 1 := by
-      rw [hMmult 1 one_ne_zero, hSimple]
+    have hMsimple : M.charpoly.rootMultiplicity 1 = 1 := by rw [hMmult 1 one_ne_zero, hSimple]
     have hMadj_char : Madj.charpoly = M.charpoly := mixedAdjMapLM_charpoly_eq B A
-    have hMadj_simple : Madj.charpoly.rootMultiplicity 1 = 1 := by
-      rw [hMadj_char, hMsimple]
+    have hMadj_simple : Madj.charpoly.rootMultiplicity 1 = 1 := by rw [hMadj_char, hMsimple]
     have hMspec : ∀ z : ℂ, Module.End.HasEigenvalue M z → z ≠ 1 → ‖z‖ < 1 := by
       intro z hz h1
       by_cases hz0 : z = 0
@@ -739,20 +733,7 @@ theorem exists_spectral_actionData
       have htr : Matrix.trace (L₀ * L₀ᴴ) = 0 := by
         simpa only [φ₀, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.zero_apply] using
           DFunLike.congr_fun h0 L₀ᴴ
-      have hsq : ∑ i, ∑ j, ‖L₀ i j‖ ^ 2 = 0 := by
-        have hre := congrArg Complex.re htr
-        simpa only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
-          Complex.re_sum, Complex.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im,
-          Complex.normSq_apply, Complex.norm_mul_self_eq_normSq, pow_two, mul_neg,
-          sub_neg_eq_add, Complex.zero_re] using hre
-      apply hL₀_ne
-      ext i j
-      have hi : ∑ j', ‖L₀ i j'‖ ^ 2 = 0 :=
-        (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)).mp
-          hsq i (Finset.mem_univ i)
-      have hij : ‖L₀ i j‖ ^ 2 = 0 :=
-        (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ sq_nonneg _)).mp hi j (Finset.mem_univ j)
-      exact norm_eq_zero.mp (sq_eq_zero_iff.mp hij)
+      exact hL₀_ne (Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp htr)
     have hφ₀M : φ₀.comp M = φ₀ := by
       ext X
       change Matrix.trace (L₀ * M X) = Matrix.trace (L₀ * X)
@@ -797,7 +778,7 @@ theorem exists_spectral_actionData
         have h1 : mixedAdjMapLM A A ρ = ρ := by
           simpa only [mixedAdjMapLM_apply, Kraus.adjointMap_apply] using hρFix
         have h2 : ((mixedAdjMapLM A A) ^ n) ρ = ρ := by
-          rw [Module.End.pow_apply]
+          rw [pow_apply_eq_iterate]
           exact Function.iterate_fixed h1 n
         simpa only [mixedAdjMapLM_pow_apply] using h2
       have hright_fix :
@@ -807,7 +788,7 @@ theorem exists_spectral_actionData
           simpa only [Kraus.mixedMapLM_self, Kraus.mapLM_apply] using
             Kraus.map_one_of_isUnital A hAU
         have h2 : ((Kraus.mixedMapLM A A) ^ n) 1 = 1 := by
-          rw [Module.End.pow_apply]
+          rw [pow_apply_eq_iterate]
           exact Function.iterate_fixed h1 n
         simpa only [Kraus.mixedMapLM_pow_apply, Matrix.mul_one] using h2
       calc (∑ σ : Fin n → α,
@@ -841,15 +822,11 @@ theorem exists_spectral_actionData
         Ltilde * Kraus.evalWord B u * Wtilde = ρ * Kraus.evalWord A u := by
       intro u
       have hLentry : ∀ i k, Tendsto (fun n : ℕ ↦ ((Madj ^ n) (ρ * ad₀.V g)) i k)
-          atTop (𝓝 (Ltilde i k)) := fun i k ↦ by
-        let ev : Matrix (Fin D) (Fin (F.bondDim g * D)) ℂ →ₗ[ℂ] ℂ :=
-          { toFun := fun X ↦ X i k, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-        exact (ev.continuous_of_finiteDimensional.tendsto Ltilde).comp hLtend
+          atTop (𝓝 (Ltilde i k)) := fun i k ↦
+        ((continuous_id.matrix_elem i k).tendsto Ltilde).comp hLtend
       have hWentry : ∀ l j, Tendsto (fun n : ℕ ↦ ((M ^ n) (ad₀.W g)) l j)
-          atTop (𝓝 (Wtilde l j)) := fun l j ↦ by
-        let ev : Matrix (Fin (F.bondDim g * D)) (Fin D) ℂ →ₗ[ℂ] ℂ :=
-          { toFun := fun X ↦ X l j, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-        exact (ev.continuous_of_finiteDimensional.tendsto Wtilde).comp hWtend
+          atTop (𝓝 (Wtilde l j)) := fun l j ↦
+        ((continuous_id.matrix_elem l j).tendsto Wtilde).comp hWtend
       ext i j
       have hterm : Tendsto (fun n : ℕ ↦
           (((Madj ^ n) (ρ * ad₀.V g)) * Kraus.evalWord B u * ((M ^ n) (ad₀.W g))) i j)

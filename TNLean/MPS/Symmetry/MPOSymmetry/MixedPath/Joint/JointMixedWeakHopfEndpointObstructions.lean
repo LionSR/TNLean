@@ -463,8 +463,8 @@ theorem not_isBNSWeakHopfData_of_projector_mpo (w : Fin 1 → ℝ) (hw : ∀ x, 
         (u' v' : Fin L → Fin (jointMixedPhysicalDim 2 2 (fun _ : Fin 1 ↦ 1) (fun _ : Fin 1 ↦ 1))),
         (W.weightedMPO 1).blockOp L (u', v') =
           W.weightedMPO 1 (u' ⟨0, by omega⟩, v' ⟨0, by omega⟩) *
-            (W.weightedMPO 1).blockOp n (fun k ↦ u' ⟨k.1 + 1, by omega⟩,
-              fun k ↦ v' ⟨k.1 + 1, by omega⟩) := by
+            (W.weightedMPO 1).blockOp n (fun k ↦ u' ⟨k.val + 1, by omega⟩,
+              fun k ↦ v' ⟨k.val + 1, by omega⟩) := by
       intro L hL u' v'; subst hL
       exact blockOp_succ_apply (W.weightedMPO 1) n u' v'
     rw [heq W.spanLength hn u v, hstep0, Matrix.zero_mul]

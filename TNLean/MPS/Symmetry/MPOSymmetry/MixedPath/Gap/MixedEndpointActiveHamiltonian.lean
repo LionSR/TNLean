@@ -90,7 +90,7 @@ theorem mixedEndpointOpenInnerPenalty_commute_localInteraction
   apply Commute.sum_left
   intro j _
   exact ((Commute.one_left _).sub_left
-    (mixedEndpointChainColumnSector_commute_localInteraction A₀ A₁ hN i j.1)).add_left
+    (mixedEndpointChainColumnSector_commute_localInteraction A₀ A₁ hN i j.val)).add_left
       ((Commute.one_left _).sub_left
         (mixedEndpointChainRowSector_commute_localInteraction A₀ A₁ hN i _))
 
@@ -264,7 +264,7 @@ def mixedEndpointActiveLocalInteraction
     mixedEndpointActiveSpace D₀ D₁ N →ₗ[ℂ] mixedEndpointActiveSpace D₀ D₁ N :=
   mixedEndpointActiveCompression
     (Matrix.toEuclideanLin ((translationInvariant (N + 1 + 1)
-        (mixedEndpointParentInteraction A₀ A₁ 0)).term i.1))
+        (mixedEndpointParentInteraction A₀ A₁ 0)).term i.val))
 
 /-- In the explicit active coordinates, a compressed term is the original
 physical term evaluated on the encoded configuration after zero extension. -/
@@ -274,7 +274,7 @@ theorem mixedEndpointActiveLocalInteraction_apply
     (ξ : endpointActiveCfg (Fin D₀ ⊕ Fin D₁) D₀ N) :
     mixedEndpointActiveLocalInteraction A₀ A₁ i v ξ =
       Matrix.toEuclideanLin ((translationInvariant (N + 1 + 1)
-          (mixedEndpointParentInteraction A₀ A₁ 0)).term i.1)
+          (mixedEndpointParentInteraction A₀ A₁ 0)).term i.val)
         (mixedEndpointActiveLinearIsometry D₀ D₁ N v) (mixedEndpointActivePhysicalCfg ξ) :=
   mixedEndpointActiveLinearIsometry_adjoint_apply _ ξ
 
@@ -285,22 +285,22 @@ theorem mixedEndpointActiveLocalInteraction_intertwines
     mixedEndpointActiveLinearIsometry D₀ D₁ N
         (mixedEndpointActiveLocalInteraction A₀ A₁ i v) =
       Matrix.toEuclideanLin ((translationInvariant (N + 1 + 1)
-          (mixedEndpointParentInteraction A₀ A₁ 0)).term i.1)
+          (mixedEndpointParentInteraction A₀ A₁ 0)).term i.val)
         (mixedEndpointActiveLinearIsometry D₀ D₁ N v) :=
   activeCompression_intertwines _
-    (mixedEndpointOpenActiveProjection_commute_localInteraction A₀ A₁ (by omega) i.1) v
+    (mixedEndpointOpenActiveProjection_commute_localInteraction A₀ A₁ (by omega) i.val) v
 
 /-- Each actual compressed local term is an orthogonal projection. -/
 theorem mixedEndpointActiveLocalInteraction_isSymmetricProjection
     (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
     (i : NonwrappingStart 2 (N + 1 + 1)) :
     (mixedEndpointActiveLocalInteraction A₀ A₁ i).IsSymmetricProjection := by
-  have hlocal := mixedEndpointLocalInteraction_isSymmetricProjection A₀ A₁ (by omega) i.1
+  have hlocal := mixedEndpointLocalInteraction_isSymmetricProjection A₀ A₁ (by omega) i.val
   constructor
   · apply LinearMap.ext
     intro v
     apply (mixedEndpointActiveLinearIsometry D₀ D₁ N).injective
-    simp only [Module.End.mul_apply, mixedEndpointActiveLocalInteraction_intertwines]
+    simp only [mul_apply_eq_comp, mixedEndpointActiveLocalInteraction_intertwines]
     exact LinearMap.congr_fun hlocal.isIdempotentElem.eq
       (mixedEndpointActiveLinearIsometry D₀ D₁ N v)
   · exact (hlocal.isPositive.adjoint_conj
@@ -313,12 +313,12 @@ theorem ker_mixedEndpointActiveLocalInteraction
     (i : NonwrappingStart 2 (N + 1 + 1)) :
     LinearMap.ker (mixedEndpointActiveLocalInteraction A₀ A₁ i) =
       (LinearMap.ker (Matrix.toEuclideanLin ((translationInvariant (N + 1 + 1)
-          (mixedEndpointParentInteraction A₀ A₁ 0)).term i.1))).comap
+          (mixedEndpointParentInteraction A₀ A₁ 0)).term i.val))).comap
           (mixedEndpointActiveLinearIsometry D₀ D₁ N).toLinearMap := by
   ext v
   change mixedEndpointActiveLocalInteraction A₀ A₁ i v = 0 ↔
     Matrix.toEuclideanLin ((translationInvariant (N + 1 + 1)
-        (mixedEndpointParentInteraction A₀ A₁ 0)).term i.1)
+        (mixedEndpointParentInteraction A₀ A₁ 0)).term i.val)
       (mixedEndpointActiveLinearIsometry D₀ D₁ N v) = 0
   rw [← mixedEndpointActiveLocalInteraction_intertwines]
   constructor
@@ -336,7 +336,7 @@ theorem ker_mixedEndpointActiveLocalInteraction_eq_map_adjoint
     (i : NonwrappingStart 2 (N + 1 + 1)) :
     LinearMap.ker (mixedEndpointActiveLocalInteraction A₀ A₁ i) =
       (LinearMap.ker (Matrix.toEuclideanLin ((translationInvariant (N + 1 + 1)
-          (mixedEndpointParentInteraction A₀ A₁ 0)).term i.1))).map
+          (mixedEndpointParentInteraction A₀ A₁ 0)).term i.val))).map
           (mixedEndpointActiveLinearIsometry D₀ D₁ N).toLinearMap.adjoint := by
   rw [ker_mixedEndpointActiveLocalInteraction]
   ext v
@@ -346,13 +346,13 @@ theorem ker_mixedEndpointActiveLocalInteraction_eq_map_adjoint
     exact LinearMap.congr_fun mixedEndpointActiveLinearIsometry_adjoint_comp v
   · rintro ⟨w, hw, rfl⟩
     let T := Matrix.toEuclideanLin ((translationInvariant (N + 1 + 1)
-        (mixedEndpointParentInteraction A₀ A₁ 0)).term i.1)
+        (mixedEndpointParentInteraction A₀ A₁ 0)).term i.val)
     change T (((mixedEndpointActiveLinearIsometry D₀ D₁ N).toLinearMap ∘ₗ
       (mixedEndpointActiveLinearIsometry D₀ D₁ N).toLinearMap.adjoint) w) = 0
     rw [mixedEndpointActiveLinearIsometry_comp_adjoint]
     have hc := congrArg (fun L => L w)
       (mixedEndpointOpenActiveProjection_commute_localInteraction
-        A₀ A₁ (by omega) i.1).eq.symm
+        A₀ A₁ (by omega) i.val).eq.symm
     change T (mixedEndpointOpenActiveProjection D₀ D₁ (N + 1 + 1) w) =
       mixedEndpointOpenActiveProjection D₀ D₁ (N + 1 + 1) (T w) at hc
     rw [hc, LinearMap.mem_ker.mp hw, map_zero]
@@ -365,7 +365,7 @@ theorem mixedEndpointActiveLocalInteraction_eq_restrictedKernel_projection
     mixedEndpointActiveLocalInteraction A₀ A₁ i =
       (Submodule.starProjection
         (((LinearMap.ker (Matrix.toEuclideanLin ((translationInvariant (N + 1 + 1)
-            (mixedEndpointParentInteraction A₀ A₁ 0)).term i.1))).map
+            (mixedEndpointParentInteraction A₀ A₁ 0)).term i.val))).map
             (mixedEndpointActiveLinearIsometry D₀ D₁ N).toLinearMap.adjoint)ᗮ)).toLinearMap := by
   let P := mixedEndpointActiveLocalInteraction A₀ A₁ i
   have hP := mixedEndpointActiveLocalInteraction_isSymmetricProjection A₀ A₁ i
@@ -511,7 +511,7 @@ def mixedEndpointActiveWindowFiber
     (v : mixedEndpointActiveSpace D₀ D₁ N) :
     EuclideanSpace ℂ (Cfg ((D₀ + D₁) * (D₀ + D₁)) 2) :=
   WithLp.toLp 2 fun ω => mixedEndpointActiveLinearIsometry D₀ D₁ N v
-    ((cyclicActiveBlockConfigEquiv 2 (by omega) i.1).symm (ω, s))
+    ((cyclicActiveBlockConfigEquiv 2 (by omega) i.val).symm (ω, s))
 
 /-- The compressed local kernel consists precisely of vectors whose
 original physical two-site spectator fibers lie in the actual extended
@@ -525,11 +525,11 @@ theorem mem_ker_mixedEndpointActiveLocalInteraction_iff_fibers
           (bondInterpolationMatrix D₀ D₁ 0)).range := by
   rw [ker_mixedEndpointActiveLocalInteraction]
   change Matrix.toEuclideanLin ((translationInvariant (N + 1 + 1)
-      (mixedEndpointParentInteraction A₀ A₁ 0)).term i.1)
+      (mixedEndpointParentInteraction A₀ A₁ 0)).term i.val)
       (mixedEndpointActiveLinearIsometry D₀ D₁ N v) = 0 ↔ _
   simp_rw [← mem_ker_insertedParentInteraction_iff,
     ← toEuclideanLin_mixedEndpointParentInteraction A₀ A₁ 0]
-  let e := cyclicActiveBlockConfigEquiv (α := Fin ((D₀ + D₁) * (D₀ + D₁))) 2 (by omega) i.1
+  let e := cyclicActiveBlockConfigEquiv (α := Fin ((D₀ + D₁) * (D₀ + D₁))) 2 (by omega) i.val
   constructor
   · intro hv s
     apply PiLp.ext

@@ -106,7 +106,7 @@ private theorem eventually_mixedEndpoint_periodic_long_gap [NeZero D₀] [NeZero
   have hnearReal := eventually_isGapped_mixedEndpoint_hamiltonian_chainTranslates A₀ A₁ h₀ h₁
     (NeZero.pos D₀) (NeZero.pos D₁) (by omega : 2 ≤ m + 1) hη'upper hgap
   have hnear := (show ContinuousAt (fun γ : unitInterval => (γ : ℝ)) γ₀
-    from continuous_subtype_val.continuousAt).eventually hnearReal
+    from continuous_subtypeVal.continuousAt).eventually hnearReal
   have hnum' : 1 < (m : ℝ) * η' := by
     simpa only [mul_comm] using (div_lt_iff₀ hmpos).1 hη'lower
   let δK : ℝ := ((m : ℝ) * η' - 1) / ((m : ℝ) - 1)

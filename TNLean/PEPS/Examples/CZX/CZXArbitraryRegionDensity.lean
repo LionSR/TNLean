@@ -136,22 +136,23 @@ def czxRegionPlaquetteAssign (R : Finset (TorusVertex width height))
 def czxRegionPlaquettePhysical (R : Finset (TorusVertex width height))
     (qI : {p // p ∈ czxInteriorPlaquettes R} → Fin 2)
     (c : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2) : RegionPhysicalConfig (d := 16) R :=
-  fun v ↦ czxPlaquettePhysical (czxRegionPlaquetteAssign R qI c) v.1
+  fun v ↦ czxPlaquettePhysical (czxRegionPlaquetteAssign R qI c) v.val
 
 theorem czxRegionPlaquettePhysical_eq_of_eq (R : Finset (TorusVertex width height))
     (q : TorusVertex width height → Fin 2) (qI : {p // p ∈ czxInteriorPlaquettes R} → Fin 2)
-    (c : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2) (hI : ∀ p, q p.1 = qI p)
-    (hB : ∀ p, q p.1 = c p) :
-    (fun v : {v // v ∈ R} ↦ czxPlaquettePhysical q v.1) = czxRegionPlaquettePhysical R qI c := by
+    (c : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2) (hI : ∀ p, q p.val = qI p)
+    (hB : ∀ p, q p.val = c p) :
+    (fun v : {v // v ∈ R} ↦ czxPlaquettePhysical q v.val) = czxRegionPlaquettePhysical R qI c := by
   have hT (p) (hp : p ∈ czxTouchedPlaquettes R) : q p = czxRegionPlaquetteAssign R qI c p := by
     rcases Finset.mem_union.mp ((czxTouchedPlaquettes_eq_union R) ▸ hp) with hIp | hBp
     · simp [czxRegionPlaquetteAssign, hIp, hI ⟨p, hIp⟩]
     · simp [czxRegionPlaquetteAssign,
         Finset.disjoint_right.mp (disjoint_czxInterior_czxBoundary R) hBp, hBp, hB ⟨p, hBp⟩]
   funext v; simp only [czxRegionPlaquettePhysical, czxPlaquettePhysical]
-  have hc (p) (h : p = v.1 ∨ p = (v.1.1 + 1, v.1.2) ∨ p = (v.1.1, v.1.2 + 1) ∨
-      p = (v.1.1 + 1, v.1.2 + 1)) := hT p
-    ((mem_czxTouchedPlaquettes R p).mpr ⟨v.1, (mem_czxPlaquetteCorners_iff p v.1).mpr h, v.2⟩)
+  have hc (p) (h : p = v.val ∨ p = (v.val.1 + 1, v.val.2) ∨ p = (v.val.1, v.val.2 + 1) ∨
+      p = (v.val.1 + 1, v.val.2 + 1)) := hT p
+    ((mem_czxTouchedPlaquettes R p).mpr
+      ⟨v.val, (mem_czxPlaquetteCorners_iff p v.val).mpr h, v.property⟩)
   rw [hc _ (by simp), hc _ (by simp), hc _ (by simp), hc _ (by simp)]
 
 /-- Distinct `(qI, c)` pairs produce distinct physical configurations on `R`. -/
@@ -165,11 +166,11 @@ theorem czxRegionPlaquettePhysical_injective (R : Finset (TorusVertex width heig
     let ⟨v, hv, hvR⟩ := (mem_czxTouchedPlaquettes R p).mp hp
     czxPlaquettePhysical_corner_eq hv (congrFun h ⟨v, hvR⟩)
   refine ⟨funext fun p ↦ ?_, funext fun p ↦ ?_⟩
-  · simpa [czxRegionPlaquetteAssign, p.2] using
-      hT p.1 ((czxTouchedPlaquettes_eq_union R).symm ▸ Finset.mem_union_left _ p.2)
+  · simpa [czxRegionPlaquetteAssign, p.property] using
+      hT p.val ((czxTouchedPlaquettes_eq_union R).symm ▸ Finset.mem_union_left _ p.property)
   · simpa [czxRegionPlaquetteAssign,
-      Finset.disjoint_right.mp (disjoint_czxInterior_czxBoundary R) p.2, p.2] using
-      hT p.1 ((czxTouchedPlaquettes_eq_union R).symm ▸ Finset.mem_union_right _ p.2)
+      Finset.disjoint_right.mp (disjoint_czxInterior_czxBoundary R) p.property, p.property] using
+      hT p.val ((czxTouchedPlaquettes_eq_union R).symm ▸ Finset.mem_union_right _ p.property)
 
 end PlaquettePartition
 
@@ -277,31 +278,31 @@ theorem stateCoeff_czxPEPS_eq_ite (σ : TorusVertex width height → Fin 16) :
 noncomputable def czxRegionEffectiveBoundaryConfig (R : Finset (TorusVertex width height))
     (c : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2) :
     RegionBoundaryConfig (czxPEPS width height) R :=
-  fun e ↦ czxPlaquetteBondConfig (czxRegionPlaquetteAssign R (fun _ ↦ 0) c) e.1
+  fun e ↦ czxPlaquetteBondConfig (czxRegionPlaquetteAssign R (fun _ ↦ 0) c) e.val
 
 theorem czxOrientBoundaryBond_effective (R : Finset (TorusVertex width height))
     (c : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2)
     (e : {e : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R e}) :
-    czxOrientBoundaryBond R e.1 (czxRegionEffectiveBoundaryConfig R c e) =
-      czxBond (c ⟨czxBoundaryTailPlaquette R e.1,
-          czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R e.2⟩,
-        c ⟨czxBoundaryHeadPlaquette R e.1,
-          czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.2⟩) := by
+    czxOrientBoundaryBond R e.val (czxRegionEffectiveBoundaryConfig R c e) =
+      czxBond (c ⟨czxBoundaryTailPlaquette R e.val,
+          czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R e.property⟩,
+        c ⟨czxBoundaryHeadPlaquette R e.val,
+          czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.property⟩) := by
   rw [czxRegionEffectiveBoundaryConfig, czxBoundaryOrientedPlaquetteBond]
-  have ht := czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R e.2
-  have hh := czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.2
+  have ht := czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R e.property
+  have hh := czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.property
   simp [czxRegionPlaquetteAssign, Finset.disjoint_right.mp (disjoint_czxInterior_czxBoundary R) ht,
     Finset.disjoint_right.mp (disjoint_czxInterior_czxBoundary R) hh, ht, hh]
 
 theorem czxRegionEffectiveBoundaryConfig_injective (R : Finset (TorusVertex width height)) :
     Function.Injective (czxRegionEffectiveBoundaryConfig R) := by
-  intro c₁ c₂ h; funext p; obtain ⟨e, he, htail⟩ := exists_boundaryEdge_tail_eq R p.2
+  intro c₁ c₂ h; funext p; obtain ⟨e, he, htail⟩ := exists_boundaryEdge_tail_eq R p.property
   let eb : {e // ManyBody.IsRegionBoundaryEdge R e} := ⟨e, he⟩
-  have hv := congrArg (fun x ↦ (czxBond.symm (czxOrientBoundaryBond R eb.1 x)).1) (congrFun h eb)
+  have hv := congrArg (fun x ↦ (czxBond.symm (czxOrientBoundaryBond R eb.val x)).1) (congrFun h eb)
   rw [czxOrientBoundaryBond_effective, czxOrientBoundaryBond_effective] at hv
   simp only [Equiv.symm_apply_apply] at hv
-  rwa [show (⟨czxBoundaryTailPlaquette R eb.1,
-    czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R eb.2⟩ :
+  rwa [show (⟨czxBoundaryTailPlaquette R eb.val,
+    czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R eb.property⟩ :
       {p // p ∈ czxBoundaryPlaquettes R}) = p from Subtype.ext htail] at hv
 
 /-- Boundary-to-bulk matrix `F_R` of open-region columns indexed by `∂_plaq R → Fin 2`. -/
@@ -320,23 +321,23 @@ theorem czxRegionBoundaryMatrix_apply_eq_ite (R : Finset (TorusVertex width heig
   classical
   let q₀ := czxRegionPlaquetteAssign R (fun _ ↦ 0) c
   rw [show czxRegionBoundaryMatrix R σ c = stateCoeff (czxPEPS width height)
-      (assembleRegionσ R σ (fun v ↦ czxPlaquettePhysical q₀ v.1)) from
+      (assembleRegionσ R σ (fun v ↦ czxPlaquettePhysical q₀ v.val)) from
     (stateCoeff_czxPlaquetteComplement R q₀ σ).symm, stateCoeff_czxPEPS_eq_ite]
   suffices hiff : (∃ q : TorusVertex width height → Fin 2,
-        assembleRegionσ R σ (fun v ↦ czxPlaquettePhysical q₀ v.1) = czxPlaquettePhysical q) ↔
+        assembleRegionσ R σ (fun v ↦ czxPlaquettePhysical q₀ v.val) = czxPlaquettePhysical q) ↔
       ∃ qI : {p // p ∈ czxInteriorPlaquettes R} → Fin 2,
         σ = czxRegionPlaquettePhysical R qI c by
     split_ifs with h1 h2 h2 <;>
       first | rfl | exact absurd (hiff.mp h1) h2 | exact absurd (hiff.mpr h2) h1
   refine ⟨fun ⟨q, hq⟩ ↦ ?_, fun ⟨qI, hσ⟩ ↦ ?_⟩
-  · have hB (p : {p // p ∈ czxBoundaryPlaquettes R}) : q p.1 = c p := by
-      obtain ⟨_, v, hv, hvR⟩ := (mem_czxBoundaryPlaquettes R p.1).mp p.2
+  · have hB (p : {p // p ∈ czxBoundaryPlaquettes R}) : q p.val = c p := by
+      obtain ⟨_, v, hv, hvR⟩ := (mem_czxBoundaryPlaquettes R p.val).mp p.property
       have hqp := czxPlaquettePhysical_corner_eq hv
         (by simpa [assembleRegionσ, hvR] using (congrFun hq v).symm)
       simpa [q₀, czxRegionPlaquetteAssign, Finset.disjoint_right.mp
-        (disjoint_czxInterior_czxBoundary R) p.2, p.2] using hqp
-    exact ⟨fun p ↦ q p.1, (funext fun v : {v // v ∈ R} ↦ by
-        simpa [assembleRegionσ, v.2] using congrFun hq v.1).trans
+        (disjoint_czxInterior_czxBoundary R) p.property, p.property] using hqp
+    exact ⟨fun p ↦ q p.val, (funext fun v : {v // v ∈ R} ↦ by
+        simpa [assembleRegionσ, v.property] using congrFun hq v.val).trans
       (czxRegionPlaquettePhysical_eq_of_eq R q _ c (fun _ ↦ rfl) hB)⟩
   · subst hσ; refine ⟨czxRegionPlaquetteAssign R qI c, funext fun v ↦ ?_⟩
     by_cases hv : v ∈ R
@@ -422,7 +423,9 @@ theorem range_czxRegionSupportProjector (R : Finset (TorusVertex width height)) 
       (Matrix.mulVecLin (czxRegionBoundaryIsometry R)).range :=
     Submodule.eq_of_le_of_finrank_eq
       (by rw [czxRegionSupportProjector, Matrix.mulVecLin_mul]
-          exact LinearMap.range_comp_le_range _ _) (Matrix.rank_self_mul_conjTranspose _)
+          exact LinearMap.range_comp_le_range _ _)
+      (by rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin,
+            czxRegionSupportProjector, Matrix.rank_self_mul_conjTranspose])
   rw [h1, show Matrix.mulVecLin (czxRegionBoundaryIsometry R) =
       ((Real.sqrt ((2 : ℝ) ^ (czxInteriorPlaquettes R).card) : ℂ)⁻¹) •
         Matrix.mulVecLin (czxRegionBoundaryMatrix R) from
@@ -448,27 +451,27 @@ theorem stateCoeff_assemble_eq_czxRegionBoundaryMatrix_mul
     stateCoeff (czxPEPS width height) (assembleRegionσ R σ τ) =
       ∑ c : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2, czxRegionBoundaryMatrix R σ c *
         star (czxRegionBoundaryMatrix (Finset.univ \ R) τ
-          (fun p ↦ c ⟨p.1, (czxBoundaryPlaquettes_sdiff R) ▸ p.2⟩)) := by
+          (fun p ↦ c ⟨p.val, (czxBoundaryPlaquettes_sdiff R) ▸ p.property⟩)) := by
   classical
   rw [stateCoeff_czxPEPS_eq_ite]
   by_cases hex : ∃ q : TorusVertex width height → Fin 2,
       assembleRegionσ R σ τ = czxPlaquettePhysical q
   · rw [ite_eq_left hex]; obtain ⟨q, hq⟩ := hex
-    let c₀ : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2 := fun p ↦ q p.1
-    have hσ : σ = czxRegionPlaquettePhysical R (fun p ↦ q p.1) c₀ :=
-      (funext fun v ↦ by simpa [assembleRegionσ, v.2] using congrFun hq v.1).trans
+    let c₀ : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2 := fun p ↦ q p.val
+    have hσ : σ = czxRegionPlaquettePhysical R (fun p ↦ q p.val) c₀ :=
+      (funext fun v ↦ by simpa [assembleRegionσ, v.property] using congrFun hq v.val).trans
         (czxRegionPlaquettePhysical_eq_of_eq R q _ c₀ (fun _ ↦ rfl) (fun _ ↦ rfl))
-    have hτ : τ = czxRegionPlaquettePhysical (Finset.univ \ R) (fun p ↦ q p.1)
-        (fun p ↦ c₀ ⟨p.1, (czxBoundaryPlaquettes_sdiff R) ▸ p.2⟩) :=
+    have hτ : τ = czxRegionPlaquettePhysical (Finset.univ \ R) (fun p ↦ q p.val)
+        (fun p ↦ c₀ ⟨p.val, (czxBoundaryPlaquettes_sdiff R) ▸ p.property⟩) :=
       (funext fun v ↦ by
-        simpa [assembleRegionσ, (Finset.mem_sdiff.mp v.2).2] using congrFun hq v.1).trans
+        simpa [assembleRegionσ, (Finset.mem_sdiff.mp v.property).2] using congrFun hq v.val).trans
         (czxRegionPlaquettePhysical_eq_of_eq _ q _ _ (fun _ ↦ rfl) (fun _ ↦ rfl))
     rw [Finset.sum_eq_single c₀ (fun c _ hc ↦ by
         rw [czxRegionBoundaryMatrix_apply_eq_ite]; split_ifs with h1
         · exact absurd (czxRegionPlaquettePhysical_injective R (h1.choose_spec.symm.trans hσ)).2 hc
         · simp) (by simp),
       czxRegionBoundaryMatrix_apply_eq_ite, czxRegionBoundaryMatrix_apply_eq_ite,
-      ite_eq_left ⟨fun p ↦ q p.1, hσ⟩, ite_eq_left ⟨fun p ↦ q p.1, hτ⟩]; simp
+      ite_eq_left ⟨fun p ↦ q p.val, hσ⟩, ite_eq_left ⟨fun p ↦ q p.val, hτ⟩]; simp
   · rw [ite_eq_right hex]; symm; refine Finset.sum_eq_zero fun c _ ↦ ?_
     rw [czxRegionBoundaryMatrix_apply_eq_ite, czxRegionBoundaryMatrix_apply_eq_ite]
     split_ifs with h1 h2
@@ -477,18 +480,19 @@ theorem stateCoeff_assemble_eq_czxRegionBoundaryMatrix_mul
         if hIp : p ∈ czxInteriorPlaquettes R then qI ⟨p, hIp⟩
         else if hBp : p ∈ czxBoundaryPlaquettes R then c ⟨p, hBp⟩
         else if hEp : p ∈ czxInteriorPlaquettes (Finset.univ \ R) then qE ⟨p, hEp⟩ else 0
-      have hqR := (czxRegionPlaquettePhysical_eq_of_eq R q qI c (fun p ↦ by simp [q, p.2])
-        (fun p ↦ by simp [q, Finset.disjoint_right.mp (disjoint_czxInterior_czxBoundary R) p.2,
-          p.2])).trans hσ.symm
+      have hqR := (czxRegionPlaquettePhysical_eq_of_eq R q qI c (fun p ↦ by simp [q, p.property])
+        (fun p ↦ by
+          simp [q, Finset.disjoint_right.mp (disjoint_czxInterior_czxBoundary R) p.property,
+            p.property])).trans hσ.symm
       have hqS := (czxRegionPlaquettePhysical_eq_of_eq (Finset.univ \ R) q qE
-        (fun p ↦ c ⟨p.1, (czxBoundaryPlaquettes_sdiff R) ▸ p.2⟩)
+        (fun p ↦ c ⟨p.val, (czxBoundaryPlaquettes_sdiff R) ▸ p.property⟩)
         (fun p ↦ by
           have hpnotT := Finset.disjoint_right.mp (disjoint_czxTouched_czxExterior R)
-            (by simpa [czxInteriorPlaquettes_sdiff] using p.2)
+            (by simpa [czxInteriorPlaquettes_sdiff] using p.property)
           rw [czxTouchedPlaquettes_eq_union, Finset.mem_union, not_or] at hpnotT
-          simp [q, hpnotT.1, hpnotT.2, p.2])
+          simp [q, hpnotT.1, hpnotT.2, p.property])
         (fun p ↦ by
-          have hpB : p.1 ∈ czxBoundaryPlaquettes R := (czxBoundaryPlaquettes_sdiff R) ▸ p.2
+          have hpB : p.val ∈ czxBoundaryPlaquettes R := (czxBoundaryPlaquettes_sdiff R) ▸ p.property
           simp [q, Finset.disjoint_right.mp (disjoint_czxInterior_czxBoundary R) hpB, hpB])).trans
         hτ.symm
       refine hex ⟨q, funext fun v ↦ ?_⟩
@@ -677,10 +681,10 @@ theorem czxRegionEffectiveSymmetryPhase_eq_prod (R : Finset (TorusVertex width h
     (c : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2) :
     czxRegionEffectiveSymmetryPhase R c =
       ∏ e : {e : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R e},
-        czxLegPhase (czxBond (c ⟨czxBoundaryTailPlaquette R e.1,
-            czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R e.2⟩,
-          c ⟨czxBoundaryHeadPlaquette R e.1,
-            czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.2⟩)) := by
+        czxLegPhase (czxBond (c ⟨czxBoundaryTailPlaquette R e.val,
+            czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R e.property⟩,
+          c ⟨czxBoundaryHeadPlaquette R e.val,
+            czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.property⟩)) := by
   classical
   refine Finset.prod_congr rfl fun e _ ↦ ?_
   rw [← czxOrientBoundaryBond_effective, czxOrientBoundaryBond]; split_ifs
@@ -691,13 +695,13 @@ private theorem czxRegionBoundaryFlip_effective (R : Finset (TorusVertex width h
     (c : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2) :
     czxRegionBoundaryFlip R (czxRegionEffectiveBoundaryConfig R c) =
       czxRegionEffectiveBoundaryConfig R (czxRegionEffectiveSymmetryFlip R c) := by
-  funext e; apply (czxOrientBoundaryBond R e.1).injective
-  have hcomm : czxOrientBoundaryBond R e.1 (czxLegFlip (czxRegionEffectiveBoundaryConfig R c e)) =
-      czxLegFlip (czxOrientBoundaryBond R e.1 (czxRegionEffectiveBoundaryConfig R c e)) := by
+  funext e; apply (czxOrientBoundaryBond R e.val).injective
+  have hcomm : czxOrientBoundaryBond R e.val (czxLegFlip (czxRegionEffectiveBoundaryConfig R c e)) =
+      czxLegFlip (czxOrientBoundaryBond R e.val (czxRegionEffectiveBoundaryConfig R c e)) := by
     rw [czxOrientBoundaryBond]; split_ifs
     · exact (czxLegFlip_swap _).symm
     · rfl
-  change czxOrientBoundaryBond R e.1 (czxLegFlip (czxRegionEffectiveBoundaryConfig R c e)) = _
+  change czxOrientBoundaryBond R e.val (czxLegFlip (czxRegionEffectiveBoundaryConfig R c e)) = _
   rw [hcomm, czxOrientBoundaryBond_effective, czxOrientBoundaryBond_effective, czxLegFlip_czxBond]
   rfl
 
@@ -794,40 +798,40 @@ theorem range_openRegionMap_eq_range_czxRegionBoundaryMatrix_of_noCheckerboard
     let ζ : Edge (torusGraph width height) → Fin 4 :=
       fun e ↦ if he : ManyBody.IsRegionIncidentEdge R e then η ⟨e, he⟩ else 0
     let σext : TorusVertex width height → Fin 16 := fun v ↦ if hv : v ∈ R then σ ⟨v, hv⟩ else 0
-    have hcomp : ∀ v ∈ R, (czxPEPS width height).component v (fun e ↦ ζ e.1) (σext v) ≠ 0 :=
+    have hcomp : ∀ v ∈ R, (czxPEPS width height).component v (fun e ↦ ζ e.val) (σext v) ≠ 0 :=
       fun v hv ↦ by
-        have hζ : (fun e : IncidentEdge (torusGraph width height) v ↦ ζ e.1) =
-            fun e ↦ η ⟨e.1, isRegionIncidentEdge_of_regionVertex R ⟨v, hv⟩ e⟩ :=
+        have hζ : (fun e : IncidentEdge (torusGraph width height) v ↦ ζ e.val) =
+            fun e ↦ η ⟨e.val, isRegionIncidentEdge_of_regionVertex R ⟨v, hv⟩ e⟩ :=
           funext fun e ↦ dite_eq_left (isRegionIncidentEdge_of_regionVertex R ⟨v, hv⟩ e)
         simpa [σext, hv, hζ] using (Finset.prod_ne_zero_iff.mp hηw) ⟨v, hv⟩ (Finset.mem_univ _)
-    have hζμ : ∀ e : {e // ManyBody.IsRegionBoundaryEdge R e}, ζ e.1 = μ e := fun e ↦
-      (dite_eq_left (ManyBody.isRegionBoundaryEdge_touches R e.2)).trans (congrFun hημ e)
+    have hζμ : ∀ e : {e // ManyBody.IsRegionBoundaryEdge R e}, ζ e.val = μ e := fun e ↦
+      (dite_eq_left (ManyBody.isRegionBoundaryEdge_touches R e.property)).trans (congrFun hημ e)
     let c : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2 := fun p ↦
-      let h := exists_boundaryEdge_tail_eq R p.2
+      let h := exists_boundaryEdge_tail_eq R p.property
       (czxBond.symm (czxOrientBoundaryBond R h.choose (μ ⟨h.choose, h.choose_spec.1⟩))).1
     have hμ_eq : μ = czxRegionEffectiveBoundaryConfig R c := by
-      funext e; apply (czxOrientBoundaryBond R e.1).injective
+      funext e; apply (czxOrientBoundaryBond R e.val).injective
       rw [czxOrientBoundaryBond_effective,
-        ← Equiv.apply_symm_apply czxBond (czxOrientBoundaryBond R e.1 (μ e))]
+        ← Equiv.apply_symm_apply czxBond (czxOrientBoundaryBond R e.val (μ e))]
       apply congrArg czxBond; apply Prod.ext
-      · have ht := czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R e.2
+      · have ht := czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R e.property
         obtain ⟨eIn, heIn, htIn⟩ := exists_boundaryEdge_tail_eq (Finset.univ \ R)
           ((czxBoundaryPlaquettes_sdiff R).symm ▸ ht)
-        have hnc_t := not_or.mp (hnc (czxBoundaryTailPlaquette R e.1))
+        have hnc_t := not_or.mp (hnc (czxBoundaryTailPlaquette R e.val))
         have hexT := exists_boundaryEdge_tail_eq R ht
         have hq1 := czx_plaquette_qubit_eq_of_not_checkerboard R ζ σext hcomp _ hnc_t.1 hnc_t.2
-          eIn e.1 ((isRegionBoundaryEdge_sdiff_iff R eIn).mp heIn) e.2
+          eIn e.val ((isRegionBoundaryEdge_sdiff_iff R eIn).mp heIn) e.property
           ((czxBoundaryHeadPlaquette_eq_tail_sdiff R eIn).trans htIn) rfl
         have hq2 := czx_plaquette_qubit_eq_of_not_checkerboard R ζ σext hcomp _ hnc_t.1 hnc_t.2
           eIn hexT.choose ((isRegionBoundaryEdge_sdiff_iff R eIn).mp heIn) hexT.choose_spec.1
           ((czxBoundaryHeadPlaquette_eq_tail_sdiff R eIn).trans htIn) hexT.choose_spec.2
         rw [hζμ e] at hq1; rw [hζμ ⟨hexT.choose, hexT.choose_spec.1⟩] at hq2
         exact hq1.symm.trans hq2
-      · have hnc_h := not_or.mp (hnc (czxBoundaryHeadPlaquette R e.1))
+      · have hnc_h := not_or.mp (hnc (czxBoundaryHeadPlaquette R e.val))
         have hexH := exists_boundaryEdge_tail_eq R
-          (czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.2)
+          (czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.property)
         have hq := czx_plaquette_qubit_eq_of_not_checkerboard R ζ σext hcomp _ hnc_h.1 hnc_h.2
-          e.1 hexH.choose e.2 hexH.choose_spec.1 rfl hexH.choose_spec.2
+          e.val hexH.choose e.property hexH.choose_spec.1 rfl hexH.choose_spec.2
         rwa [hζμ e, hζμ ⟨hexH.choose, hexH.choose_spec.1⟩] at hq
     exact ⟨Pi.single c 1, funext fun σ' ↦ by
       rw [Matrix.mulVecLin_apply, Matrix.mulVec_single_one, hμ_eq]; rfl⟩
@@ -842,11 +846,11 @@ noncomputable def boundaryPlaquetteEquiv (B : SimpleDualBoundary R P) :
     Fin P ≃ {p // p ∈ czxBoundaryPlaquettes R} :=
   Equiv.ofBijective
     (fun i ↦ ⟨B.plaquette i, B.tail_eq i ▸
-      czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R (B.edgeEquiv i).2⟩)
+      czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R (B.edgeEquiv i).property⟩)
     ⟨fun _ _ h ↦ B.plaquette.injective (congrArg Subtype.val h), fun p ↦ by
-      obtain ⟨e, he, htail⟩ := exists_boundaryEdge_tail_eq R p.2
+      obtain ⟨e, he, htail⟩ := exists_boundaryEdge_tail_eq R p.property
       exact ⟨B.edgeEquiv.symm ⟨e, he⟩, Subtype.ext (by
-        change B.plaquette (B.edgeEquiv.symm ⟨e, he⟩) = p.1
+        change B.plaquette (B.edgeEquiv.symm ⟨e, he⟩) = p.val
         rw [← B.tail_eq, Equiv.apply_symm_apply, htail])⟩⟩
 
 /-- A `SimpleDualBoundary` of perimeter `P` has exactly `P` boundary plaquettes. -/
@@ -865,15 +869,15 @@ theorem boundaryMatrix_conjTranspose_mul_self (B : SimpleDualBoundary R P) :
     ext σ c; refine congrArg (fun μ ↦ openRegionWeight (czxPEPS width height) R μ σ) ?_
     apply B.coordinatesEquiv.injective
     rw [SimpleDualBoundary.effectiveBoundaryConfig, Equiv.apply_symm_apply]; funext i
-    change czxBond (c i, c (i + 1)) = czxOrientBoundaryBond R (B.edgeEquiv i).1
+    change czxBond (c i, c (i + 1)) = czxOrientBoundaryBond R (B.edgeEquiv i).val
       (czxRegionEffectiveBoundaryConfig R (e c) (B.edgeEquiv i))
     rw [czxOrientBoundaryBond_effective,
-      show (⟨czxBoundaryTailPlaquette R (B.edgeEquiv i).1,
-        czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R (B.edgeEquiv i).2⟩ :
+      show (⟨czxBoundaryTailPlaquette R (B.edgeEquiv i).val,
+        czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R (B.edgeEquiv i).property⟩ :
           {p // p ∈ czxBoundaryPlaquettes R}) = B.boundaryPlaquetteEquiv i from
         Subtype.ext (B.tail_eq i),
-      show (⟨czxBoundaryHeadPlaquette R (B.edgeEquiv i).1,
-        czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R (B.edgeEquiv i).2⟩ :
+      show (⟨czxBoundaryHeadPlaquette R (B.edgeEquiv i).val,
+        czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R (B.edgeEquiv i).property⟩ :
           {p // p ∈ czxBoundaryPlaquettes R}) = B.boundaryPlaquetteEquiv (i + 1) from
         Subtype.ext (B.head_eq i)]; simp [e]
   rw [hsub]; ext c₁ c₂

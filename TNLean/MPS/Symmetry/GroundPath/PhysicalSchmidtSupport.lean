@@ -48,7 +48,7 @@ theorem rank_twoSiteSchmidtMatrix_of_isInjective {d D : ℕ}
     (LinearMap.ker_eq_bot.mpr (injective_physicalMatrix_mulVec_of_isInjective hA))
   have hRP : LinearMap.toMatrix' R * physicalMatrix A = 1 := by
     simpa only [LinearMap.toMatrix'_comp, ← Matrix.toLin'_apply', LinearMap.toMatrix'_id,
-      LinearMap.toMatrix'_toLin'] using congrArg LinearMap.toMatrix' hR
+      Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] using congrArg LinearMap.toMatrix' hR
   have hInv : LinearMap.toMatrix' R * twoSiteSchmidtMatrix A *
       (LinearMap.toMatrix' R)ᵀ.submatrix id Prod.swap = 1 := by
     rw [twoSiteSchmidtMatrix_eq_mul, ← Matrix.mul_assoc, hRP, Matrix.one_mul]
@@ -117,7 +117,7 @@ theorem ExactMPSGroundPath.eventually_minimalBondDimension_ge
     ∀ᶠ t : unitInterval in 𝓝 t₀, ∀ (D : ℕ) (A : MPSTensor d D),
       Kraus.IsInjective A → SamePositiveMpvRay (Q.tensor t) A → D₀ ≤ D := by
   have hcont := continuous_twoSiteSchmidtMatrix (fun t : unitInterval => Q.tensor t)
-    (Q.continuous.comp_continuous continuous_subtype_val (fun t => t.property))
+    (Q.continuous.comp_continuous continuous_subtypeVal (fun t => t.property))
   have hRank₀ := (hRay₀.rank_twoSiteSchmidtMatrix_eq
     (Q.nonzero t₀ t₀.property 2 (by omega))).trans
       (rank_twoSiteSchmidtMatrix_of_isInjective hA₀)

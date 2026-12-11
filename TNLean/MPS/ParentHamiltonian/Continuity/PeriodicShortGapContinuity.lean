@@ -55,7 +55,7 @@ theorem continuous_periodicMpvLineMap_family
     {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
     (A : X → MPTensor α (Fin D)) (hA : Continuous A) (N : ℕ) :
     Continuous fun x => periodicMpvLineMap (A x) N := by
-  exact (ContinuousLinearMap.smulRightL ℂ ℂ (EuclideanSpace ℂ (Fin N → α))
+  exact (ContinuousLinearMap.smulRightL ℂ ℂ ℂ ℂ (EuclideanSpace ℂ (Fin N → α))
     (1 : ℂ →L[ℂ] ℂ)).continuous.comp (continuous_mpvES_family A hA N)
 
 /-- The line spanned by the periodic vector is nonzero when the scalar-to-state map is

@@ -346,7 +346,7 @@ theorem exists_fixed_bandwidth_interval_low_energy_entropy_bound
   intro L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw J G ψ hψG hψ
   let : Nonempty (Fin L → Fin q) := config
   by_cases hveta : v ≤ etaLD
-  · have hcap := hphysical L q p r v hq hpr hrL hv Φ h0 h1 ψ hψG hψ
+  · have hcap := hphysical L q p r v hq hpr hrL hv Φ h0 h1 ψ (by convert hψG using 0) hψ
     have hcost := (Real.low_density_entropy_cost_le hLD hv hveta hKb hCf hq).2
     dsimp only at hcap hcost
     linarith only [hcap, hcost]
@@ -500,7 +500,7 @@ theorem exists_physical_dg_interval_entropy_bound :
       _hdimT, _hDelta, hbudget, himprove⟩ := haccuracy m (hqm i)
     have hbase : Module.finrank ℂ W0 ≤ Module.finrank ℂ G * D 0 ^ 24 := by
       rw [hDzero]
-      exact hWdim.le
+      convert hWdim.le using 0
     have hbudget' : (D i : ℝ) ^ 12 * Delta ≤ 0.00001 := by
       simpa only [show (0.00001 : ℝ) = 1 / 100000 by norm_num] using hbudget
     have hspan := Submodule.viable_enlargement_of_close_improving_target
@@ -590,7 +590,7 @@ theorem exists_fixed_bandwidth_interval_low_energy_entropy_bound_of_pos_dimensio
   refine ⟨K, hK, ?_⟩
   intro L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw J G ψ hψG hψ
   by_cases hq2 : 2 ≤ q
-  · exact hactual L q p r v hq2 hpr hrL hv Φ h0 h1 ψ hψG hψ
+  · convert hactual L q p r v hq2 hpr hrL hv Φ h0 h1 ψ (by convert hψG using 0) hψ using 0
   · have hq1 : q = 1 := by omega
     subst q
     have hzero : ManyBody.regionEntropy ψ J ≤ 0 := by

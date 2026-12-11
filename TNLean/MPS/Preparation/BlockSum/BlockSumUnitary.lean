@@ -84,10 +84,10 @@ theorem evalWord_blockSum_flatCoord (A : (j : Fin b) → MPSTensor d (Dj j)) {w 
   rw [evalWord_blockSum (fun j => flatCoord_injective j)
     (fun _ _ h a a' => flatCoord_ne h a a') _ w hw, Matrix.sum_apply,
     Finset.sum_eq_single j]
-  · simp [mul_apply, coordEmbedding, conjTranspose_apply, (flatCoord_injective j).eq_iff]
+  · simp [Matrix.mul_apply, coordEmbedding, conjTranspose_apply, (flatCoord_injective j).eq_iff]
   · intro j' _ hj'
     have h : ∀ c, flatCoord Dj j β ≠ flatCoord Dj j' c := fun c => flatCoord_ne (Ne.symm hj') β c
-    simp [mul_apply, coordEmbedding, conjTranspose_apply, h]
+    simp [Matrix.mul_apply, coordEmbedding, conjTranspose_apply, h]
   · simp
 
 /-- The isometries of injective blocked tensors with orthogonal physical matrices have

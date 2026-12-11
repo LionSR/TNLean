@@ -64,7 +64,8 @@ theorem ketLeftMul_involutive [DecidableEq α] (Q : Matrix α α ℂ) (hQ : Q * 
   change ketLeftMul (ketLeftMul W Q) Q = W
   rw [ketLeftMul_comp, hQ]
   ext ⟨i, j⟩ a b
-  simp [ketLeftMul, Matrix.one_apply]
+  simp [ketLeftMul, Matrix.one_apply, Matrix.sum_apply,
+    apply_ite (fun M : Matrix (Fin D) (Fin D) ℂ ↦ M a b)]
 
 private theorem joinedIn_ketLeftMul [DecidableEq α]
     (S T : FiniteChainOperatorSymmetry α)

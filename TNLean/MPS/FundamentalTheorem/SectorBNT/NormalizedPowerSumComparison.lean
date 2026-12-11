@@ -300,7 +300,7 @@ private lemma unitary_global_gauge_of_sameMPV₂Pos
   let Y : GL (Fin Q.totalDim) ℂ := Y'
   have hYunitary : (Y : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) ∈
       Matrix.unitaryGroup (Fin Q.totalDim) ℂ := hYunitary'
-  let Uglob : Matrix.unitaryGroup (Fin Q.totalDim) ℂ := ⟨(Y : Matrix _ _ ℂ), hYunitary⟩
+  let Uglob : Matrix.unitaryGroup (Fin Q.totalDim) ℂ := ⟨_, hYunitary⟩
   have hYinv : ((Y⁻¹ : GL (Fin Q.totalDim) ℂ) : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) =
       (Uglob : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)ᴴ := by
     have hMul : (Uglob : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)ᴴ *

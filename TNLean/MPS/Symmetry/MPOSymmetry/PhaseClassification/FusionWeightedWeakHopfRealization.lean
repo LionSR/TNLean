@@ -381,6 +381,84 @@ private theorem actionLMatrix_unit_unit_apply {χ : Fin r → ℕ} {D : Fin s �
   change (D x : ℂ)⁻¹ * (WF unit unit unit k_ee p₀ q₀ * (D x : ℂ)) = WF unit unit unit k_ee p₀ q₀
   rw [← mul_assoc, mul_comm (D x : ℂ)⁻¹, mul_assoc, inv_mul_cancel₀ hDx, mul_one]
 
+/-- A unitary gauge between two action L-matrix families in the unit convention is the identity
+on every unit action block. -/
+private theorem unitaryGauge_unit_eq_one {O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a)}
+    {unit : Fin r} {dual : Fin r → Fin r} (hN : MPOTensor.IsFusionRing N unit dual)
+    (hχ₀_unit : χ₀ unit = 1) (hχ₁_unit : χ₁ unit = 1) (hD₀ : ∀ x, 0 < D₀ x)
+    (hD₁ : ∀ x, 0 < D₁ x) (hM_unit : ∀ x y : Fin s, M unit x y = if x = y then 1 else 0)
+    {VF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ c)) (Fin (χ₀ a * χ₀ b)) ℂ}
+    {WF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
+    {WF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
+    {VA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ a * D₀ x)) ℂ}
+    {WA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₀ a * D₀ x)) (Fin (D₀ y)) ℂ}
+    {VA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ a * D₁ x)) ℂ}
+    {WA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₁ a * D₁ x)) (Fin (D₁ y)) ℂ}
+    (hVA₀_unit : ∀ x μ r' k α,
+      VA₀ unit x x μ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0)
+    (hWA₀_unit : ∀ x μ α k r',
+      WA₀ unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0)
+    (hVA₁_unit : ∀ x μ r' k α,
+      VA₁ unit x x μ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0)
+    (hWA₁_unit : ∀ x μ α k r',
+      WA₁ unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0)
+    (hWF_unit_eq : ∀ (μ : Fin (N unit unit unit)) (p₀ : Fin (χ₀ unit * χ₀ unit))
+      (q₀ : Fin (χ₀ unit)) (p₁ : Fin (χ₁ unit * χ₁ unit)) (q₁ : Fin (χ₁ unit)),
+      WF₀ unit unit unit μ p₀ q₀ = WF₁ unit unit unit μ p₁ q₁)
+    (hF₀ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₀ a) (O₀ b))
+      (fun q : (c : Fin r) × Fin (N a b c) ↦ O₀ q.1)
+      (fun q ↦ VF₀ a b q.1 q.2) (fun q ↦ WF₀ a b q.1 q.2))
+    (hIsoF₀ : ∀ a b c μ, VF₀ a b c μ = (WF₀ a b c μ)ᴴ)
+    (U : ∀ a x y, Matrix.unitaryGroup (Fin (M a x y)) ℂ)
+    (hU : ∀ a b c x y z (i : Fin (M a z y)) (j : Fin (M b x z))
+      (k : Fin (M c x y)) (μ : Fin (N a b c)),
+      actionLMatrix WF₁ VA₁ WA₁ a b x y ⟨z, i, j⟩ ⟨c, k, μ⟩ =
+        ∑ i' : Fin (M a z y), ∑ j' : Fin (M b x z), ∑ k' : Fin (M c x y),
+          ((U a z y : Matrix _ _ ℂ) i i') * ((U b x z : Matrix _ _ ℂ) j j') *
+            star ((U c x y : Matrix _ _ ℂ) k k') *
+            actionLMatrix WF₀ VA₀ WA₀ a b x y ⟨z, i', j'⟩ ⟨c, k', μ⟩)
+    (x : Fin s) : U unit x x = 1 := by
+  have hm1 : M unit x x = 1 := by simp [hM_unit]
+  let m_e : Fin (M unit x x) := ⟨0, by omega⟩
+  let k_ee : Fin (N unit unit unit) := ⟨0, by rw [hN.unit_left]; decide⟩
+  have h1 := hU unit unit unit x x x m_e m_e m_e k_ee
+  have hm_eq : ∀ m : Fin (M unit x x), m = m_e := fun m ↦ Fin.ext (by dsimp only [m_e]; omega)
+  have hsum1 (f : Fin (M unit x x) → ℂ) : ∑ m, f m = f m_e :=
+    Finset.sum_eq_single m_e (fun m _ hne ↦ absurd (hm_eq m) hne) (by simp)
+  simp_rw [hsum1] at h1
+  rw [actionLMatrix_unit_unit_apply hχ₁_unit hD₁ hVA₁_unit hWA₁_unit x m_e k_ee,
+    actionLMatrix_unit_unit_apply hχ₀_unit hD₀ hVA₀_unit hWA₀_unit x m_e k_ee,
+    ← hWF_unit_eq k_ee ⟨0, by rw [hχ₀_unit]; decide⟩ ⟨0, by rw [hχ₀_unit]; decide⟩
+      ⟨0, by rw [hχ₁_unit]; decide⟩ ⟨0, by rw [hχ₁_unit]; decide⟩] at h1
+  let z : ℂ := (U unit x x).val m_e m_e
+  have hz_unit : z * star z = 1 := by
+    have hu := congrFun (congrFun (Matrix.mem_unitaryGroup_iff.mp (U unit x x).property) m_e) m_e
+    rw [Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single m_e
+      (fun m _ hne ↦ absurd (hm_eq m) hne) (by simp)] at hu
+    simpa only [z, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply] using hu
+  have hWF_ne : WF₀ unit unit unit k_ee ⟨0, by rw [hχ₀_unit]; decide⟩
+      ⟨0, by rw [hχ₀_unit]; decide⟩ ≠ 0 := by
+    intro h0
+    have hret := congrFun (congrFun ((hF₀ unit unit).retract ⟨unit, k_ee⟩)
+      ⟨0, by rw [hχ₀_unit]; decide⟩) ⟨0, by rw [hχ₀_unit]; decide⟩
+    have hp_eq : ∀ p : Fin (χ₀ unit * χ₀ unit), p = ⟨0, by rw [hχ₀_unit]; decide⟩ := fun p ↦
+      Fin.ext (by
+        have : χ₀ unit * χ₀ unit = 1 := by rw [hχ₀_unit]
+        omega)
+    rw [hIsoF₀, Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single
+      ⟨0, by rw [hχ₀_unit]; decide⟩ (fun p _ hne ↦ absurd (hp_eq p) hne) (by simp),
+      Matrix.conjTranspose_apply, h0, star_zero, mul_zero] at hret
+    exact zero_ne_one hret
+  have hz1 : z = 1 := by
+    have hmul : z * WF₀ unit unit unit k_ee ⟨0, by rw [hχ₀_unit]; decide⟩
+        ⟨0, by rw [hχ₀_unit]; decide⟩ = WF₀ unit unit unit k_ee ⟨0, by rw [hχ₀_unit]; decide⟩
+        ⟨0, by rw [hχ₀_unit]; decide⟩ := by
+      have hstep : z * z * star z = z := by rw [mul_assoc, hz_unit, mul_one]
+      simpa only [z, hstep] using h1.symm
+    exact mul_right_cancel₀ hWF_ne (by simpa only [one_mul] using hmul)
+  exact Subtype.ext (Matrix.ext fun i j ↦ by
+    rw [hm_eq i, hm_eq j]; simpa [Matrix.one_apply, z] using hz1)
+
 /-- **Full raw-data weighted C\*-weak-Hopf realization from gauge-equivalent action L-matrices:**
 drops BOTH pre-isometric action maps (`VA = WAᴴ`) AND literal `actionLMatrix` equality (`L₀ = L₁`).
 Given raw endpoint fusion/action decompositions satisfying `ActionLMatrixGaugeEquiv`, unitary
@@ -508,47 +586,9 @@ theorem exists_weightedBNSWeakHopf_of_actionLMatrixGaugeEquiv
     hEq₁.trans (hEq.symm.trans hEq₀.symm)
   obtain ⟨U, hU⟩ := (unitaryActionLMatrixGaugeEquiv_iff_actionLMatrixGaugeEquiv_of_isUnitary
     WF₀ VA₀' WA₀' WF₁ VA₁' WA₁' hU₀ hU₁ hH₀).mpr hEq10
-  have hU_unit (x : Fin s) : U unit x x = 1 := by
-    have hm1 : M unit x x = 1 := by simp [hM_unit]
-    let m_e : Fin (M unit x x) := ⟨0, by omega⟩
-    let k_ee : Fin (N unit unit unit) := ⟨0, by rw [hN.unit_left]; decide⟩
-    have h1 := hU unit unit unit x x x m_e m_e m_e k_ee
-    have hm_eq : ∀ m : Fin (M unit x x), m = m_e := fun m ↦ Fin.ext (by dsimp only [m_e]; omega)
-    have hsum1 (f : Fin (M unit x x) → ℂ) : ∑ m, f m = f m_e :=
-      Finset.sum_eq_single m_e (fun m _ hne ↦ absurd (hm_eq m) hne) (by simp)
-    simp_rw [hsum1] at h1
-    rw [actionLMatrix_unit_unit_apply hχ₁_unit hD₁ hVA₁'_unit hWA₁'_unit x m_e k_ee,
-      actionLMatrix_unit_unit_apply hχ₀_unit hD₀ hVA₀'_unit hWA₀'_unit x m_e k_ee,
-      ← hWF_unit_eq k_ee ⟨0, by rw [hχ₀_unit]; decide⟩ ⟨0, by rw [hχ₀_unit]; decide⟩
-        ⟨0, by rw [hχ₁_unit]; decide⟩ ⟨0, by rw [hχ₁_unit]; decide⟩] at h1
-    let z : ℂ := (U unit x x).1 m_e m_e
-    have hz_unit : z * star z = 1 := by
-      have hu := congrFun (congrFun (Matrix.mem_unitaryGroup_iff.mp (U unit x x).2) m_e) m_e
-      rw [Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single m_e
-        (fun m _ hne ↦ absurd (hm_eq m) hne) (by simp)] at hu
-      simpa only [z, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply] using hu
-    have hWF_ne : WF₀ unit unit unit k_ee ⟨0, by rw [hχ₀_unit]; decide⟩
-        ⟨0, by rw [hχ₀_unit]; decide⟩ ≠ 0 := by
-      intro h0
-      have hret := congrFun (congrFun ((hF₀ unit unit).retract ⟨unit, k_ee⟩)
-        ⟨0, by rw [hχ₀_unit]; decide⟩) ⟨0, by rw [hχ₀_unit]; decide⟩
-      have hp_eq : ∀ p : Fin (χ₀ unit * χ₀ unit), p = ⟨0, by rw [hχ₀_unit]; decide⟩ := fun p ↦
-        Fin.ext (by
-          have : χ₀ unit * χ₀ unit = 1 := by rw [hχ₀_unit]
-          omega)
-      rw [hIsoF₀, Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single
-        ⟨0, by rw [hχ₀_unit]; decide⟩ (fun p _ hne ↦ absurd (hp_eq p) hne) (by simp),
-        Matrix.conjTranspose_apply, h0, star_zero, mul_zero] at hret
-      exact zero_ne_one hret
-    have hz1 : z = 1 := by
-      have hmul : z * WF₀ unit unit unit k_ee ⟨0, by rw [hχ₀_unit]; decide⟩
-          ⟨0, by rw [hχ₀_unit]; decide⟩ = WF₀ unit unit unit k_ee ⟨0, by rw [hχ₀_unit]; decide⟩
-          ⟨0, by rw [hχ₀_unit]; decide⟩ := by
-        have hstep : z * z * star z = z := by rw [mul_assoc, hz_unit, mul_one]
-        simpa only [z, hstep] using h1.symm
-      exact mul_right_cancel₀ hWF_ne (by simpa only [one_mul] using hmul)
-    exact Subtype.ext (Matrix.ext fun i j ↦ by
-      rw [hm_eq i, hm_eq j]; simpa [Matrix.one_apply, z] using hz1)
+  have hU_unit (x : Fin s) : U unit x x = 1 :=
+    unitaryGauge_unit_eq_one hN hχ₀_unit hχ₁_unit hD₀ hD₁ hM_unit hVA₀'_unit hWA₀'_unit
+      hVA₁'_unit hWA₁'_unit hWF_unit_eq hF₀ hIsoF₀ U hU x
   let Galign : ∀ a x y, GL (Fin (M a x y)) ℂ := fun a x y ↦ (MPOTensor.unitaryToGL (U a x y))⁻¹
   let VA₁'' := blockMultGaugeAnalysis Galign VA₁'
   let WA₁'' := blockMultGaugeSynthesis Galign WA₁'

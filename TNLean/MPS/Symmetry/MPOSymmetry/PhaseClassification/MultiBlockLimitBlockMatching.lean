@@ -302,7 +302,7 @@ theorem mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital {d D₁ D₂ : �
   have hradEq : Kraus.mixedMapSpectralRadius B A = Kraus.mixedMapSpectralRadius B' A' := by
     simp only [Kraus.mixedMapSpectralRadius, spectralRadius,
       quasispectrum_eq_spectrum_union_zero, AlgEquiv.spectrum_eq, hspec_eq]
-  exact hradEq ▸ hRad'
+  exact hradEq.trans_lt hRad'
 
 private theorem mpvOverlap_tendsto_zero_of_not_gaugePhase_unital {d D₁ D₂ : ℕ}
     [NeZero D₁] [NeZero D₂] {A : MPSTensor d D₁} {B : MPSTensor d D₂}

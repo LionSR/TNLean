@@ -140,9 +140,12 @@ noncomputable def rangePEPSBondPrefactor (q R : ℕ) (J Δ : ℝ) : ℝ :=
 theorem one_le_rangePEPSAngularScale (R : ℕ) (J Δ : ℝ) : 1 ≤ rangePEPSAngularScale R J Δ :=
   one_le_angularCellResetSlope _ _ _
 
+-- `pepsLargeSizePrefactorOf` hides a large real power; keep it opaque in the statements below.
+attribute [local irreducible] pepsLargeSizePrefactorOf
+
 /-- The bond prefactor at range `R` is positive. -/
 theorem rangePEPSBondPrefactor_pos (q R : ℕ) (J Δ : ℝ) : 0 < rangePEPSBondPrefactor q R J Δ :=
-  (pepsLargeSizePrefactorOf_pos q _).trans_le (le_max_left _ _)
+  lt_max_of_lt_left (pepsLargeSizePrefactorOf_pos q (rangePEPSAngularScale R J Δ))
 
 /-- The bond exponent at range `R` is positive. -/
 theorem rangePEPSBondExponent_pos (q R : ℕ) (J Δ : ℝ) : 0 < rangePEPSBondExponent q R J Δ :=

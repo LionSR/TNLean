@@ -275,7 +275,7 @@ theorem exists_blockUnitary_of_equiv_mul_of_two_mul (hd : 0 < d) {r₁ : ℕ} (h
           Nat.add_le_add (Nat.add_le_add (Nat.add_le_add h2 h1) h4) h3
       _ = (K₀ + K₁ + r₁ + Kg) * q := by ring
   · have hin := hin (π x).1 (π x).2
-    rw [mul_apply, Finset.sum_eq_single (inputCfg hd q (enc x))]
+    rw [Matrix.mul_apply, Finset.sum_eq_single (inputCfg hd q (enc x))]
     · rw [sitePermOp_apply, ite_eq_left hin.symm, mul_one, mul_placeAlong_apply]
       have hce : inputCfg hd q (enc x) ∘ e = enc x := funext fun i => by
         simp only [Function.comp_apply, inputCfg, e,
@@ -333,19 +333,19 @@ theorem exists_blockUnitary_isometricExtension_of_two_mul (hd : 0 < d) {r₁ : �
     U i (blockInputCfg hd (n + 1) dig (virtualPairEquiv D x).1 (virtualPairEquiv D x).2)
   have hWZ : W = (of fun i y => Z i y) * star T := by
     ext i x
-    simp only [W, of_apply, mul_apply]
+    simp only [W, of_apply, Matrix.mul_apply]
     exact hUZ x i
   refine ⟨U, W, hU, ?_, ?_, fun l r' τ => ?_⟩
   · have hUu := Unitary.star_mul_self_of_mem hU.mem_unitaryGroup
     ext x x'
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     have h := congrFun (congrFun hUu
       (blockInputCfg hd (n + 1) dig (virtualPairEquiv D x).1 (virtualPairEquiv D x).2))
       (blockInputCfg hd (n + 1) dig (virtualPairEquiv D x').1 (virtualPairEquiv D x').2)
-    rw [mul_apply] at h
+    rw [Matrix.mul_apply] at h
     simp only [W, conjTranspose_apply, of_apply]
     simp only [star_apply] at h
-    rw [h, one_apply, one_apply]
+    rw [h, Matrix.one_apply, Matrix.one_apply]
     refine if_congr ⟨fun hxx => ?_, fun hxx => by rw [hxx]⟩ rfl rfl
     obtain ⟨h1, h2⟩ := blockInputCfg_injective hd (by omega) hdig hxx
     exact (virtualPairEquiv D).injective (Prod.ext h1 h2)
@@ -379,7 +379,7 @@ private theorem eval_bondDim_one {q : ℕ} (A : MPSChainTensor (Fin d) (Fin 1) q
   | zero =>
       simp [eval, Kraus.Chain.eval]
   | succ q ih =>
-      rw [MPSChainTensor.eval_succ', mul_apply, Fin.sum_univ_one, ih, Fin.prod_univ_castSucc]
+      rw [MPSChainTensor.eval_succ', Matrix.mul_apply, Fin.sum_univ_one, ih, Fin.prod_univ_castSucc]
 
 /-- For bond dimension `D = 1` and `d ≥ 1`, every block admits an isometric extension of its polar
 partial isometry whose single column is a scalar multiple of a product vector across the block. -/
@@ -395,7 +395,7 @@ private theorem exists_product_isometricExtension_of_bondDim_one (hd : 0 < d) {q
   set E := polarSupportMatrix B with hEdef
   have hEE : E 0 0 * E 0 0 = E 0 0 := by
     have h := congrFun (congrFun (polarSupportMatrix_mul_self B) 0) 0
-    rw [← hEdef, mul_apply, Finset.sum_eq_single (0 : Fin (1 * 1))] at h
+    rw [← hEdef, Matrix.mul_apply, Finset.sum_eq_single (0 : Fin (1 * 1))] at h
     · exact h
     · intro j _ hj; exact absurd (h1 j) hj
     · simp
@@ -413,14 +413,14 @@ private theorem exists_product_isometricExtension_of_bondDim_one (hd : 0 < d) {q
       Matrix.of fun s _ => ∏ j : Fin q, (Pi.single (⟨0, hd⟩ : Fin d) (1 : ℂ) : Fin d → ℂ) (s j)
     refine ⟨W, 1, fun _ => Pi.single ⟨0, hd⟩ 1, ?_, ?_, fun s => by simp [W]⟩
     · ext i j
-      rw [h1 i, h1 j, mul_apply, one_apply_eq]
+      rw [h1 i, h1 j, Matrix.mul_apply, Matrix.one_apply_eq]
       simp only [W, conjTranspose_apply, of_apply, prod_single_zero_apply hd]
       simp [Finset.sum_ite_eq']
     · rw [hEzero, Matrix.mul_zero, ← polarIsoMatrix_mul_polarSupportMatrix B, ← hEdef,
         hEzero, Matrix.mul_zero]
   · have hEone : E = 1 := by
       ext i j
-      rw [h1 i, h1 j, one_apply_eq]
+      rw [h1 i, h1 j, Matrix.one_apply_eq]
       exact hE1
     set M := physicalMatrix B
     have hMsupp : Matrix.polarSupport M (0, 0) (0, 0) = 1 := by
@@ -441,7 +441,8 @@ private theorem exists_product_isometricExtension_of_bondDim_one (hd : 0 < d) {q
     · rw [hEone, Matrix.mul_one]
     · have hvp : Matrix.polarIso M s (0, 0) * Matrix.polarPos M (0, 0) (0, 0) = eval A s 0 0 := by
         have h := congrFun (congrFun (Matrix.polarIso_mul_polarPos M) s) (0, 0)
-        simpa [B, M, physicalMatrix, mul_apply, Fintype.sum_prod_type, Fin.sum_univ_one] using h
+        simpa [B, M, physicalMatrix, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_one]
+          using h
       have hv : virtualPairEquiv 1 (0 : Fin (1 * 1)) = (0, 0) := Subsingleton.elim _ _
       have hiso : polarIsoMatrix B s 0 = Matrix.polarIso M s (0, 0) := by
         simp [polarIsoMatrix, M, hv]

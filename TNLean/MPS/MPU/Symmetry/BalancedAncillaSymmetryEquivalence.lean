@@ -161,6 +161,7 @@ private theorem isMPUCanonicalForm_of_bond_zero {γ : Type*} [Fintype γ]
      reconstruct := fun _ ↦ by ext i; exact Fin.elim0 i,
      blocks_canonical := fun k ↦ Fin.elim0 k, total_dim_eq := by simp }⟩
 
+open scoped Matrix.Norms.Operator in
 private theorem nonempty_of_isMPUCanonicalForm {γ : Type*} [Fintype γ] {E : ℕ} [NeZero E]
     {A : MPTensor γ (Fin E)} (hA : MPTensor.IsMPUCanonicalForm A) : Nonempty γ := by
   obtain ⟨data⟩ := hA; by_contra hempty; have : IsEmpty γ := not_nonempty_iff.mp hempty
@@ -169,7 +170,7 @@ private theorem nonempty_of_isMPUCanonicalForm {γ : Type*} [Fintype γ] {E : �
       absurd (Nat.pos_of_ne_zero (Nat.ne_zero_of_lt k.isLt)) h0))
   have hrad := (data.blocks_canonical ⟨0, hr⟩).spectral_radius_one
   rw [show Kraus.transferMap (data.blocks ⟨0, hr⟩) = 0 from by ext X a b; simp,
-    map_zero, spectrum.spectralRadius_zero] at hrad; exact zero_ne_one hrad
+    map_zero, spectralRadius_zero] at hrad; exact zero_ne_one hrad
 
 private theorem isMPUCanonicalForm_tensorPhysicalId_of_pos {U : MPOTensor d D} (hU : IsMPU U)
     (hcf : MPTensor.IsMPUCanonicalForm U) {p : ℕ} (hp : 0 < p) :
@@ -671,7 +672,7 @@ private theorem isConjugationCaseI_iff_of_tensorPhysicalId_blockOp {𝒰 : MPOTe
       (IsConjugationCaseII u v ↔ IsConjugationCaseII u' v') := by
   have : NeZero D := h.neZero_bond
   obtain ⟨X, hX⟩ := h.exists_conjugation_gauge fun N hN ↦ (hc (by omega : 0 < N)).symm
-  have hg := blockOp_two_map_star_of_conjugation_gauge X.2 hX
+  have hg := blockOp_two_map_star_of_conjugation_gauge X.property hX
   have hs := h.mul_map_star_eq_one_or_neg_one_of_conjugation_gauge X hg
   have hg_id (i j : Fin m) : ((reindexPhysical (finCongr hm) (tensorPhysicalId 𝒰 p))
       (i, j)).map (starRingEnd ℂ) = (X : Matrix (Fin D) (Fin D) ℂ)ᴴ *
@@ -679,8 +680,9 @@ private theorem isConjugationCaseI_iff_of_tensorPhysicalId_blockOp {𝒰 : MPOTe
     dsimp [reindexPhysical]
     by_cases hmod : (Fin.cast hm i).modNat = (Fin.cast hm j).modNat <;>
       simp [tensorPhysicalId, hmod, hX]
-  have hg' := blockOp_two_map_star_of_conjugation_gauge X.2 (blockOp_map_star_of_conjugation_gauge
-    X.2 (blockOp_map_star_of_conjugation_gauge X.2 hg_id k) k')
+  have hg' := blockOp_two_map_star_of_conjugation_gauge X.property
+    (blockOp_map_star_of_conjugation_gauge X.property
+      (blockOp_map_star_of_conjugation_gauge X.property hg_id k) k')
   obtain ⟨hI, hII⟩ := S.isConjugationCase_iff_sign
     (S.isConjugationCase_of_conjugation fun N hN ↦ (hc.blockOp_conjugation (by norm_num) hN).symm)
     X 1 hg hs
@@ -766,7 +768,7 @@ theorem mps_conjugation_sign_iff_of_balancedAncillaEquivalentUnderSymmetry
           (G : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) = 1 := by
     have : NeZero D := h.neZero_bond
     have h2 := blockOp_two_map_star_eq_of_gauge (G : Matrix (Fin D) (Fin D) ℂ)
-      (by simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp G.2) ζ hg
+      (by simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp G.property) ζ hg
     exact (S.isConjugationCase_iff_sign (S.isConjugationCase_of_conjugation fun N hN ↦
       (hc.blockOp_conjugation (by norm_num) hN).symm) G _ h2
       (h.mul_map_star_eq_one_or_neg_one_of_conjugation_gauge G h2)).1

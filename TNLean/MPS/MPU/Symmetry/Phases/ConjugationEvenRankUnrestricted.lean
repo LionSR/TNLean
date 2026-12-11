@@ -88,6 +88,17 @@ private theorem det_mul_swap_eq_of_same_mpo {D : ℕ}
     rcases Int.units_eq_one_or (Equiv.Perm.sign (Equiv.prodComm α α)) with h' | h' <;> simp [h']
   exact mul_left_cancel₀ hs h
 
+/-- The Kronecker product of two source skew forms is invariant under taking adjoints of both
+factors. -/
+private theorem conjTranspose_sourceSkewForm_kronecker (hℓ : Even ℓ) (hr : Even r) :
+    (Matrix.sourceSkewForm hr)ᴴ ⊗ₖ (Matrix.sourceSkewForm hℓ)ᴴ =
+      Matrix.sourceSkewForm hr ⊗ₖ Matrix.sourceSkewForm hℓ := by
+  have hH {n : ℕ} (hn : Even n) :
+      (Matrix.sourceSkewForm hn)ᴴ = -Matrix.sourceSkewForm hn := by
+    rw [Matrix.conjTranspose_eq_transpose_of_map_star_eq (Matrix.map_star_sourceSkewForm hn),
+      Matrix.transpose_sourceSkewForm]
+  rw [hH hr, hH hℓ]; ext i j; simp [Matrix.kroneckerMap_apply]
+
 /-- **Unrestricted strict conjugation classification for even ranks.** Two conjugation-invariant
 MPUs in canonical form with two-site standard forms of the same even ranks `ℓ, r` are strictly
 equivalent under complex conjugation if and only if they lie in the same case of Proposition
@@ -224,27 +235,22 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq
             ((v₂ * (star B₂ ⊗ₖ star A₂)).submatrix id f).det := by
         rw [← det_mul_swap_eq_det_mul e, ← det_mul_swap_eq_det_mul e,
           det_mul_swap_eq_of_same_mpo S₁' S₁, hdet, det_mul_swap_eq_of_same_mpo S₂ S₂']
-      have hskH : (Matrix.sourceSkewForm hr)ᴴ ⊗ₖ (Matrix.sourceSkewForm hℓ)ᴴ =
-          Matrix.sourceSkewForm hr ⊗ₖ Matrix.sourceSkewForm hℓ := by
-        have hH {n : ℕ} (hn : Even n) :
-            (Matrix.sourceSkewForm hn)ᴴ = -Matrix.sourceSkewForm hn := by
-          rw [Matrix.conjTranspose_eq_transpose_of_map_star_eq (Matrix.map_star_sourceSkewForm hn),
-            Matrix.transpose_sourceSkewForm]
-        rw [hH hr, hH hℓ]; ext i j; simp [Matrix.kroneckerMap_apply]
       have hd1 : (((A₁ ⊗ₖ B₁) * u₁).submatrix id e).det = 1 ∨
           (((A₁ ⊗ₖ B₁) * u₁).submatrix id e).det = -1 := by
         simpa [kronFactorDet, det_sourceSkewForm_eq_one] using
           (kronFactorDet_mul_det_eq_one_or_neg_one hℓ hr S₁'.u_unitary S₁'.v_unitary
             (Matrix.sourceSkewForm_mem_unitaryGroup hℓ) (Matrix.sourceSkewForm_mem_unitaryGroup hr)
             (Or.inr ⟨Matrix.transpose_sourceSkewForm hℓ, Matrix.transpose_sourceSkewForm hr⟩)
-            hu₁' (by rw [hskH]; exact hv₁'') e f).1
+            hu₁' (by rw [conjTranspose_sourceSkewForm_kronecker hℓ hr]; exact hv₁'')
+            e f).1
       have hd2 : (((A₂ ⊗ₖ B₂) * u₂).submatrix id e).det = 1 ∨
           (((A₂ ⊗ₖ B₂) * u₂).submatrix id e).det = -1 := by
         simpa [kronFactorDet, det_sourceSkewForm_eq_one] using
           (kronFactorDet_mul_det_eq_one_or_neg_one hℓ hr S₂'.u_unitary S₂'.v_unitary
             (Matrix.sourceSkewForm_mem_unitaryGroup hℓ) (Matrix.sourceSkewForm_mem_unitaryGroup hr)
             (Or.inr ⟨Matrix.transpose_sourceSkewForm hℓ, Matrix.transpose_sourceSkewForm hr⟩)
-            hu₂' (by rw [hskH]; exact hv₂'') e f).1
+            hu₂' (by rw [conjTranspose_sourceSkewForm_kronecker hℓ hr]; exact hv₂'')
+            e f).1
       by_cases heq : (((A₁ ⊗ₖ B₁) * u₁).submatrix id e).det =
           (((A₂ ⊗ₖ B₂) * u₂).submatrix id e).det
       · simpa only [reindexPhysical_refl] using
@@ -291,6 +297,70 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq
               ((reindexPhysical_refl W₂).symm ▸ hcf₂) SM S₂' hℓ hr
               (Or.inr ⟨hM1s, hM2s, hu₂', hv₂''⟩) e hM1d hM2d
         exact h1.trans_refl (fun _ hN ↦ hN) h2
+
+/-- The determinant of `u v` for a two-site standard form of a conjugation-invariant tensor is
+`1` or `-1`. -/
+private theorem det_mul_eq_one_or_neg_one_of_conjugation {E : ℕ}
+    {X : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin E)}
+    {uX : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
+    {vX : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ} (SX : TwoSiteStandardFormData X uX vX)
+    (hinvX : IsInvariantUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d)) X) :
+    ((uX * vX).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det = 1 ∨
+      ((uX * vX).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det = -1 := by
+  have hmpo1 := SX.det_mpo_one_eq
+  have h1r : (mpo X 1).map (starRingEnd ℂ) = mpo X 1 := hinvX Nat.one_pos
+  have h1u : mpo X 1 ∈ Matrix.unitaryGroup _ ℂ := by
+    rw [← Matrix.isUnitaryBetween_iff_mem_unitaryGroup]
+    have hcirc := SX.mpo_eq_shifted_mul_unshifted (N := 1)
+    have hu := (twoSiteShiftedLayer_isUnitaryBetween (N := 1) vX SX.v_unitary).mul _ _
+      (twoSiteUnshiftedLayer_isUnitaryBetween (N := 1) uX SX.u_unitary)
+    rw [← hcirc] at hu
+    simpa [Matrix.reindex_apply] using hu.reindex _
+      (twoSitePairConfigEquiv (Fin d) 1) (twoSitePairConfigEquiv (Fin d) 1)
+  have hpm := Matrix.det_eq_one_or_neg_one_of_map_star_eq h1u h1r
+  rw [hmpo1] at hpm
+  rcases Int.units_eq_one_or (Equiv.Perm.sign (Equiv.prodComm (Fin d) (Fin d))) with hs | hs <;>
+    rcases hpm with h | h
+  · left; simpa [hs] using h
+  · right; simpa [hs] using h
+  · right; simp only [hs, Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one,
+      neg_mul, one_mul] at h; exact neg_eq_iff_eq_neg.mp h
+  · left; simp only [hs, Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one,
+      neg_mul, one_mul] at h; exact neg_inj.mp h
+
+/-- Matching conjugation cases of two gate pairs from the family `(gU, gV)`, whose case is
+recorded by the Boolean label, forces equal labels. -/
+private theorem bool_eq_of_conjugationCase_match [NeZero ℓ] [NeZero r]
+    {gU : Bool → Bool → Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
+    {gV : Bool → Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    (hgu : ∀ c s, (gU c s).IsUnitaryBetween)
+    (hcase_g : ∀ c s, (c = false → IsConjugationCaseI (gU c s) (gV c)) ∧
+      (c = true → IsConjugationCaseII (gU c s) (gV c)))
+    {c₁ s₁ c₂ s₂ : Bool}
+    (h : (IsConjugationCaseI (gU c₁ s₁) (gV c₁) ∧ IsConjugationCaseI (gU c₂ s₂) (gV c₂)) ∨
+      (IsConjugationCaseII (gU c₁ s₁) (gV c₁) ∧ IsConjugationCaseII (gU c₂ s₂) (gV c₂))) :
+    c₁ = c₂ := by
+  by_contra hnc
+  cases c₁ <;> cases c₂
+  · exact hnc rfl
+  · rcases h with ⟨-, hI₂⟩ | ⟨hII₁, -⟩
+    · exact not_isConjugationCaseI_and_isConjugationCaseII (hgu true s₂).2
+        ⟨hI₂, (hcase_g true s₂).2 rfl⟩
+    · exact not_isConjugationCaseI_and_isConjugationCaseII (hgu false s₁).2
+        ⟨(hcase_g false s₁).1 rfl, hII₁⟩
+  · rcases h with ⟨hI₁, -⟩ | ⟨-, hII₂⟩
+    · exact not_isConjugationCaseI_and_isConjugationCaseII (hgu true s₁).2
+        ⟨hI₁, (hcase_g true s₁).2 rfl⟩
+    · exact not_isConjugationCaseI_and_isConjugationCaseII (hgu false s₂).2
+        ⟨(hcase_g false s₂).1 rfl, hII₂⟩
+  · exact hnc rfl
+
+private theorem det_submatrix_reindex_one {m n : Type*} [Fintype m] [DecidableEq m]
+    (e : m ≃ n) :
+    ((Matrix.reindex (Equiv.refl m) e (1 : Matrix m m ℂ)).submatrix id e).det = 1 := by
+  have : (Matrix.reindex (Equiv.refl m) e (1 : Matrix m m ℂ)).submatrix id e = 1 := by
+    ext i j; simp [Matrix.reindex_apply, Matrix.one_apply]
+  rw [this, Matrix.det_one]
 
 /-- **Unrestricted four-phase classification under complex conjugation at even ranks.** For any
 positive even ranks `ℓ, r` with `e : Fin ℓ × Fin r ≃ Fin d × Fin d`, there are exactly **four**
@@ -359,13 +429,6 @@ theorem conjugation_evenRank_four_phases [NeZero d] [NeZero ℓ] [NeZero r]
   have hcase_g (c s : Bool) :
       (c = false → IsConjugationCaseI (gU c s) (gV c)) ∧
       (c = true → IsConjugationCaseII (gU c s) (gV c)) := by
-    have hskH : (Matrix.sourceSkewForm hr)ᴴ ⊗ₖ (Matrix.sourceSkewForm hℓ)ᴴ =
-        Matrix.sourceSkewForm hr ⊗ₖ Matrix.sourceSkewForm hℓ := by
-      have hH {n : ℕ} (hn : Even n) :
-          (Matrix.sourceSkewForm hn)ᴴ = -Matrix.sourceSkewForm hn := by
-        rw [Matrix.conjTranspose_eq_transpose_of_map_star_eq (Matrix.map_star_sourceSkewForm hn),
-          Matrix.transpose_sourceSkewForm]
-      rw [hH hr, hH hℓ]; ext i j; simp [Matrix.kroneckerMap_apply]
     cases c
     · refine ⟨fun _ ↦ ⟨1, 1, one_mem _, one_mem _, Matrix.transpose_one, Matrix.transpose_one,
         ?_, ?_⟩, Bool.noConfusion⟩
@@ -391,7 +454,7 @@ theorem conjugation_evenRank_four_phases [NeZero d] [NeZero ℓ] [NeZero r]
           refine (map_star_mul_gen (sympR hℓ hr) idU _ fun _ _ ↦ rfl).trans ?_
           rw [hR1l, hidUr, Matrix.mul_assoc]
       · dsimp only [gV]
-        rw [hskH]
+        rw [conjTranspose_sourceSkewForm_kronecker hℓ hr]
         refine (map_star_mul_gen idV (sympR hr hℓ) _ fun _ _ ↦ rfl).trans ?_
         rw [hidVr, hR2r, Matrix.mul_assoc]
   have hrep (k : Bool × Bool) : ∃ (Dk : ℕ)
@@ -427,14 +490,8 @@ theorem conjugation_evenRank_four_phases [NeZero d] [NeZero ℓ] [NeZero r]
         -((gU c true * gV c).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det ∧
       (((gU c true * gV c).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det = 1 ∨
         ((gU c true * gV c).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det = -1) := by
-    have hdet_idU : (idU.submatrix id e).det = 1 := by
-      have : idU.submatrix id e = 1 := by
-        ext i j; simp [idU, Matrix.reindex_apply, Matrix.one_apply]
-      rw [this, Matrix.det_one]
-    have hdet_idV : (idV.submatrix id f).det = 1 := by
-      have : idV.submatrix id f = 1 := by
-        ext i j; simp [idV, Matrix.reindex_apply, Matrix.one_apply]
-      rw [this, Matrix.det_one]
+    have hdet_idU : (idU.submatrix id e).det = 1 := det_submatrix_reindex_one e
+    have hdet_idV : (idV.submatrix id f).det = 1 := det_submatrix_reindex_one f
     cases c
     · rw [det_mul_swap_eq_det_mul e, det_mul_swap_eq_det_mul e]
       have h1 : ((gU false false).submatrix id e).det = -1 :=
@@ -461,21 +518,7 @@ theorem conjugation_evenRank_four_phases [NeZero d] [NeZero ℓ] [NeZero r]
     obtain ⟨S₁⟩ := hS (c₁, s₁); obtain ⟨S₂⟩ := hS (c₂, s₂)
     rw [strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq_of_even hℓ hr
       (hcf _) (hcf _) (fun _ hN ↦ (hinv _ hN).symm) (fun _ hN ↦ (hinv _ hN).symm) S₁ S₂] at heq
-    have hc : c₁ = c₂ := by
-      by_contra hnc
-      cases c₁ <;> cases c₂
-      · exact hnc rfl
-      · rcases heq.1 with ⟨-, hI₂⟩ | ⟨hII₁, -⟩
-        · exact not_isConjugationCaseI_and_isConjugationCaseII (hgu true s₂).2
-            ⟨hI₂, (hcase_g true s₂).2 rfl⟩
-        · exact not_isConjugationCaseI_and_isConjugationCaseII (hgu false s₁).2
-            ⟨(hcase_g false s₁).1 rfl, hII₁⟩
-      · rcases heq.1 with ⟨hI₁, -⟩ | ⟨-, hII₂⟩
-        · exact not_isConjugationCaseI_and_isConjugationCaseII (hgu true s₁).2
-            ⟨hI₁, (hcase_g true s₁).2 rfl⟩
-        · exact not_isConjugationCaseI_and_isConjugationCaseII (hgu false s₂).2
-            ⟨(hcase_g false s₂).1 rfl, hII₂⟩
-      · exact hnc rfl
+    have hc : c₁ = c₂ := bool_eq_of_conjugationCase_match hgu hcase_g heq.1
     subst hc
     have hs : s₁ = s₂ := by
       by_contra hns
@@ -494,28 +537,7 @@ theorem conjugation_evenRank_four_phases [NeZero d] [NeZero ℓ] [NeZero r]
   intro E X hcfX hinvX ⟨uX, vX, ⟨SX⟩⟩
   have hcX : ∀ N, 0 < N → mpo X N = (mpo X N).map (starRingEnd ℂ) := fun _ hN ↦ (hinvX hN).symm
   have hcaseX := SX.isConjugationCase_of_conjugation hcX
-  have hdetX : ((uX * vX).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det = 1 ∨
-      ((uX * vX).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det = -1 := by
-    have hmpo1 := SX.det_mpo_one_eq
-    have h1r : (mpo X 1).map (starRingEnd ℂ) = mpo X 1 := hinvX Nat.one_pos
-    have h1u : mpo X 1 ∈ Matrix.unitaryGroup _ ℂ := by
-      rw [← Matrix.isUnitaryBetween_iff_mem_unitaryGroup]
-      have hcirc := SX.mpo_eq_shifted_mul_unshifted (N := 1)
-      have hu := (twoSiteShiftedLayer_isUnitaryBetween (N := 1) vX SX.v_unitary).mul _ _
-        (twoSiteUnshiftedLayer_isUnitaryBetween (N := 1) uX SX.u_unitary)
-      rw [← hcirc] at hu
-      simpa [Matrix.reindex_apply] using hu.reindex _
-        (twoSitePairConfigEquiv (Fin d) 1) (twoSitePairConfigEquiv (Fin d) 1)
-    have hpm := Matrix.det_eq_one_or_neg_one_of_map_star_eq h1u h1r
-    rw [hmpo1] at hpm
-    rcases Int.units_eq_one_or (Equiv.Perm.sign (Equiv.prodComm (Fin d) (Fin d))) with hs | hs <;>
-      rcases hpm with h | h
-    · left; simpa [hs] using h
-    · right; simpa [hs] using h
-    · right; simp only [hs, Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one,
-        neg_mul, one_mul] at h; exact neg_eq_iff_eq_neg.mp h
-    · left; simp only [hs, Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one,
-        neg_mul, one_mul] at h; exact neg_inj.mp h
+  have hdetX := det_mul_eq_one_or_neg_one_of_conjugation SX hinvX
   let c : Bool := if IsConjugationCaseI uX vX then false else true
   have hc_match (s : Bool) : (IsConjugationCaseI (gU c s) (gV c) ∧ IsConjugationCaseI uX vX) ∨
       (IsConjugationCaseII (gU c s) (gV c) ∧ IsConjugationCaseII uX vX) := by

@@ -93,12 +93,13 @@ theorem TwoSiteStandardFormData.exists_real_gauge_of_conjugation
   have hv' : v.map (starRingEnd ℂ) =
       v * ((y : Matrix (Fin r) (Fin r) ℂ)ᴴ ⊗ₖ (x : Matrix (Fin ℓ) (Fin ℓ) ℂ)ᴴ) := by
     simpa only [Matrix.star_eq_conjTranspose] using hv
-  rcases Matrix.transpose_eq_self_or_transpose_eq_neg_of_gate_conjugation x.2 y.2
+  rcases Matrix.transpose_eq_self_or_transpose_eq_neg_of_gate_conjugation x.property y.property
       S.u_unitary.2 hu with ⟨hxT, hyT⟩ | ⟨hxT, hyT⟩
   · obtain ⟨a, b, ha, hb, hu', hv''⟩ :=
-      Matrix.exists_orthogonal_gauge_of_symmetric x.2 y.2 hxT hyT hu hv'
+      Matrix.exists_orthogonal_gauge_of_symmetric x.property y.property hxT hyT hu hv'
     exact ⟨⟨a, ha⟩, ⟨b, hb⟩, hu', by simpa only [Matrix.star_eq_conjTranspose] using hv''⟩
-  · obtain ⟨hℓ, hr, -⟩ := Matrix.exists_symplectic_gauge_of_skew x.2 y.2 hxT hyT hu hv'
+  · obtain ⟨hℓ, hr, -⟩ :=
+      Matrix.exists_symplectic_gauge_of_skew x.property y.property hxT hyT hu hv'
     rcases hodd with h | h
     · exact absurd hℓ (Nat.not_even_iff_odd.mpr h)
     · exact absurd hr (Nat.not_even_iff_odd.mpr h)
@@ -216,7 +217,8 @@ theorem exists_real_gate_path_of_det_mul_eq
   let T₂ := S₂.ofGateGauges x₂ y₂
   have hdetUV : ((U₁ * V₁).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det =
       ((U₂ * V₂).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det := by
-    rw [Matrix.det_gauge_mul_swap _ _ x₁.2 y₁.2, Matrix.det_gauge_mul_swap _ _ x₂.2 y₂.2, hdet]
+    rw [Matrix.det_gauge_mul_swap _ _ x₁.property y₁.property,
+      Matrix.det_gauge_mul_swap _ _ x₂.property y₂.property, hdet]
   -- One identification of `ℂ^ℓ ⊗ ℂ^r` with `ℂ^α ⊗ ℂ^α`.
   have hcard : Fintype.card (Fin ℓ × Fin r) = Fintype.card (α × α) := by
     have h1 := Matrix.IsIsometry.card_le u₁ S₁.u_unitary.1

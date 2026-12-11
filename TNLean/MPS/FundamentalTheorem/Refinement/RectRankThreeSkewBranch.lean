@@ -46,7 +46,7 @@ theorem diag3_block_identities_four_rect {n : ℕ} (hn : 4 ≤ n)
     B 3 b = 0 ∧
     B 3 ⟨0, by omega⟩ * B 0 b + B 3 ⟨1, by omega⟩ * B 1 b +
       B 3 ⟨2, by omega⟩ * B 2 b = 0 ∧
-    ∑ j : Fin 3, (∑ k : Fin 3, B 3 ⟨k.1, by omega⟩ * B k.castSucc ⟨j.1, by omega⟩) *
+    ∑ j : Fin 3, (∑ k : Fin 3, B 3 ⟨k.val, by omega⟩ * B k.castSucc ⟨j.val, by omega⟩) *
       B j.castSucc b = 0 := by
   let cFn : Fin 4 → Fin n := ![⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩, b]
   let B4 : Matrix (Fin 4) (Fin 4) ℂ := B.submatrix _root_.id cFn
@@ -211,22 +211,22 @@ private lemma exists_skew_col_of_surj_v {n : ℕ} (hn : 4 ≤ n)
     (hE₃ : (Matrix.of fun (i : Fin 4) (j : Fin n) =>
       if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 3 then (1 : ℂ) else 0) ∈ L)
     (hRank : ∀ M ∈ L, finrank ℂ (range M.mulVecLin) ≤ 3)
-    (hSurj : ∀ w : Fin 3 → ℂ, ∃ M : L, (fun j : Fin 3 => M.1 3 ⟨j.1, by omega⟩) = w)
+    (hSurj : ∀ w : Fin 3 → ℂ, ∃ M : L, (fun j : Fin 3 => M.val 3 ⟨j.val, by omega⟩) = w)
     {b : Fin n} (hb : 3 ≤ (b : ℕ)) :
     ∃ Kb : Matrix (Fin 3) (Fin 3) ℂ,
-      Kbᵀ = -Kb ∧ ∀ M : L, (fun i : Fin 3 => M.1 i.castSucc b) =
-        Kb *ᵥ (fun j : Fin 3 => M.1 3 ⟨j.1, by omega⟩) := by
+      Kbᵀ = -Kb ∧ ∀ M : L, (fun i : Fin 3 => M.val i.castSucc b) =
+        Kb *ᵥ (fun j : Fin 3 => M.val 3 ⟨j.val, by omega⟩) := by
   choose B hBv using fun k : Fin 3 => hSurj (Pi.single k 1)
-  let Kb : Matrix (Fin 3) (Fin 3) ℂ := Matrix.of fun i j => (B j).1 i.castSucc b
-  have hvu (M : L) : ∑ k : Fin 3, M.1 3 ⟨k.1, by omega⟩ * M.1 k.castSucc b = 0 := by
-    rw [Fin.sum_univ_three]; exact (diag3_block_identities_four_rect hn hE₃ hRank M.2 hb).2.1
+  let Kb : Matrix (Fin 3) (Fin 3) ℂ := Matrix.of fun i j => (B j).val i.castSucc b
+  have hvu (M : L) : ∑ k : Fin 3, M.val 3 ⟨k.val, by omega⟩ * M.val k.castSucc b = 0 := by
+    rw [Fin.sum_univ_three]; exact (diag3_block_identities_four_rect hn hE₃ hRank M.property hb).2.1
   have hpol (X Y : L) :
-      ∑ k : Fin 3, (X.1 3 ⟨k.1, by omega⟩ * Y.1 k.castSucc b +
-        Y.1 3 ⟨k.1, by omega⟩ * X.1 k.castSucc b) = 0 := by
+      ∑ k : Fin 3, (X.val 3 ⟨k.val, by omega⟩ * Y.val k.castSucc b +
+        Y.val 3 ⟨k.val, by omega⟩ * X.val k.castSucc b) = 0 := by
     have h := hvu (X + Y); have hx := hvu X; have hy := hvu Y
     simp only [Submodule.coe_add, Matrix.add_apply, Fin.sum_univ_three] at h hx hy ⊢
     linear_combination h - hx - hy
-  have hBvE (k j : Fin 3) : (B k).1 3 ⟨j.1, by omega⟩ = if j = k then 1 else 0 := by
+  have hBvE (k j : Fin 3) : (B k).val 3 ⟨j.val, by omega⟩ = if j = k then 1 else 0 := by
     have h := congrFun (hBv k) j; rw [Pi.single_apply] at h; exact h
   have hsk : Kbᵀ = -Kb := Matrix.ext fun i j => by
     have h := hpol (B i) (B j)
@@ -236,13 +236,13 @@ private lemma exists_skew_col_of_surj_v {n : ℕ} (hn : 4 ≤ n)
     linear_combination h
   refine ⟨Kb, hsk, fun M => funext fun i => ?_⟩
   have h := hpol M (B i)
-  have hneg (j : Fin 3) : (B i).1 j.castSucc b = -(B j).1 i.castSucc b := by
+  have hneg (j : Fin 3) : (B i).val j.castSucc b = -(B j).val i.castSucc b := by
     simpa [Kb, Matrix.transpose_apply, Matrix.neg_apply] using congrFun (congrFun hsk i) j
   simp only [hBvE, ite_mul, one_mul, zero_mul, Finset.sum_add_distrib, Finset.sum_ite_eq',
     Finset.mem_univ, ↓reduceIte, hneg, mul_neg, Finset.sum_neg_distrib] at h
-  change M.1 i.castSucc b = ∑ j : Fin 3, (B j).1 i.castSucc b * M.1 3 ⟨j.1, by omega⟩
-  rw [show ∑ j : Fin 3, (B j).1 i.castSucc b * M.1 3 ⟨j.1, by omega⟩ =
-      ∑ j : Fin 3, M.1 3 ⟨j.1, by omega⟩ * (B j).1 i.castSucc b from
+  change M.val i.castSucc b = ∑ j : Fin 3, (B j).val i.castSucc b * M.val 3 ⟨j.val, by omega⟩
+  rw [show ∑ j : Fin 3, (B j).val i.castSucc b * M.val 3 ⟨j.val, by omega⟩ =
+      ∑ j : Fin 3, M.val 3 ⟨j.val, by omega⟩ * (B j).val i.castSucc b from
     Finset.sum_congr rfl fun _ _ => mul_comm _ _]
   linear_combination h
 
@@ -251,38 +251,38 @@ private lemma skew_intertwine_of_ker_v {n : ℕ} (hn : 4 ≤ n)
     (hE₃ : (Matrix.of fun (i : Fin 4) (j : Fin n) =>
       if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 3 then (1 : ℂ) else 0) ∈ L)
     (hRank : ∀ M ∈ L, finrank ℂ (range M.mulVecLin) ≤ 3)
-    (hSurj : ∀ w : Fin 3 → ℂ, ∃ M : L, (fun j : Fin 3 => M.1 3 ⟨j.1, by omega⟩) = w)
+    (hSurj : ∀ w : Fin 3 → ℂ, ∃ M : L, (fun j : Fin 3 => M.val 3 ⟨j.val, by omega⟩) = w)
     {b : Fin n} (hb : 3 ≤ (b : ℕ)) {Kb : Matrix (Fin 3) (Fin 3) ℂ}
     (hKSkew : Kbᵀ = -Kb)
-    (hKU : ∀ M : L, (fun i : Fin 3 => M.1 i.castSucc b) =
-      Kb *ᵥ (fun j : Fin 3 => M.1 3 ⟨j.1, by omega⟩))
-    {Z : L} (hZv : (fun j : Fin 3 => Z.1 3 ⟨j.1, by omega⟩) = 0) :
-    (Matrix.of fun i j : Fin 3 => Z.1 i.castSucc ⟨j.1, by omega⟩) * Kb =
-      Kb * (Matrix.of fun i j : Fin 3 => Z.1 i.castSucc ⟨j.1, by omega⟩)ᵀ := by
-  let XZ : Matrix (Fin 3) (Fin 3) ℂ := Matrix.of fun i j => Z.1 i.castSucc ⟨j.1, by omega⟩
+    (hKU : ∀ M : L, (fun i : Fin 3 => M.val i.castSucc b) =
+      Kb *ᵥ (fun j : Fin 3 => M.val 3 ⟨j.val, by omega⟩))
+    {Z : L} (hZv : (fun j : Fin 3 => Z.val 3 ⟨j.val, by omega⟩) = 0) :
+    (Matrix.of fun i j : Fin 3 => Z.val i.castSucc ⟨j.val, by omega⟩) * Kb =
+      Kb * (Matrix.of fun i j : Fin 3 => Z.val i.castSucc ⟨j.val, by omega⟩)ᵀ := by
+  let XZ : Matrix (Fin 3) (Fin 3) ℂ := Matrix.of fun i j => Z.val i.castSucc ⟨j.val, by omega⟩
   have hQuad (w : Fin 3 → ℂ) : w ⬝ᵥ ((XZ * Kb) *ᵥ w) = 0 := by
     obtain ⟨M, hMw⟩ := hSurj w
-    have h1 := (diag3_block_identities_four_rect hn hE₃ hRank (M + Z).2 hb).2.2
-    have h0 := (diag3_block_identities_four_rect hn hE₃ hRank M.2 hb).2.2
-    have hvZ (k : Fin 3) : Z.1 3 ⟨k.1, by omega⟩ = 0 := congrFun hZv k
-    have huZ (j : Fin 3) : Z.1 j.castSucc b = 0 := by
+    have h1 := (diag3_block_identities_four_rect hn hE₃ hRank (M + Z).property hb).2.2
+    have h0 := (diag3_block_identities_four_rect hn hE₃ hRank M.property hb).2.2
+    have hvZ (k : Fin 3) : Z.val 3 ⟨k.val, by omega⟩ = 0 := congrFun hZv k
+    have huZ (j : Fin 3) : Z.val j.castSucc b = 0 := by
       have := congrFun (hKU Z) j; rwa [hZv, Matrix.mulVec_zero] at this
-    have huM (j : Fin 3) : M.1 j.castSucc b = (Kb *ᵥ w) j := by
+    have huM (j : Fin 3) : M.val j.castSucc b = (Kb *ᵥ w) j := by
       rw [← hMw]; exact congrFun (hKU M) j
-    have hvM (k : Fin 3) : M.1 3 ⟨k.1, by omega⟩ = w k := congrFun hMw k
+    have hvM (k : Fin 3) : M.val 3 ⟨k.val, by omega⟩ = w k := congrFun hMw k
     simp only [Submodule.coe_add, Matrix.add_apply, hvZ, add_zero, huZ, hvM, huM] at h1 h0
     have htr : w ⬝ᵥ ((XZ * Kb) *ᵥ w) =
-        ∑ j : Fin 3, (∑ k : Fin 3, w k * Z.1 k.castSucc ⟨j.1, by omega⟩) *
+        ∑ j : Fin 3, (∑ k : Fin 3, w k * Z.val k.castSucc ⟨j.val, by omega⟩) *
           (Kb *ᵥ w) j := by
       rw [← Matrix.mulVec_mulVec]; set kw : Fin 3 → ℂ := Kb *ᵥ w
       simp only [dotProduct, Matrix.mulVec, XZ, Matrix.of_apply, Finset.mul_sum, Finset.sum_mul,
         ← mul_assoc]
       exact Finset.sum_comm
     rw [htr]
-    have hsplit : ∑ j : Fin 3, (∑ k : Fin 3, w k * (M.1 k.castSucc ⟨j.1, by omega⟩ +
-        Z.1 k.castSucc ⟨j.1, by omega⟩)) * (Kb *ᵥ w) j =
-        (∑ j : Fin 3, (∑ k : Fin 3, w k * M.1 k.castSucc ⟨j.1, by omega⟩) * (Kb *ᵥ w) j) +
-        (∑ j : Fin 3, (∑ k : Fin 3, w k * Z.1 k.castSucc ⟨j.1, by omega⟩) *
+    have hsplit : ∑ j : Fin 3, (∑ k : Fin 3, w k * (M.val k.castSucc ⟨j.val, by omega⟩ +
+        Z.val k.castSucc ⟨j.val, by omega⟩)) * (Kb *ᵥ w) j =
+        (∑ j : Fin 3, (∑ k : Fin 3, w k * M.val k.castSucc ⟨j.val, by omega⟩) * (Kb *ᵥ w) j) +
+        (∑ j : Fin 3, (∑ k : Fin 3, w k * Z.val k.castSucc ⟨j.val, by omega⟩) *
           (Kb *ᵥ w) j) := by
       rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun j _ => ?_
       rw [← add_mul, ← Finset.sum_add_distrib]
@@ -307,11 +307,11 @@ theorem rank_le_three_four_by_ge_five_dim_v_three_false {n : ℕ} (hn : 5 ≤ n)
       if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 3 then (1 : ℂ) else 0) ∈ L)
     (hNoR : ∀ x : Fin n → ℂ, (∀ M ∈ L, M *ᵥ x = 0) → x = 0)
     (hRank : ∀ M ∈ L, finrank ℂ (range M.mulVecLin) ≤ 3) (hDim : 5 ≤ finrank ℂ L)
-    (hVTop : range (⟨⟨fun M : L => (fun j : Fin 3 => M.1 3 ⟨j.1, by omega⟩),
+    (hVTop : range (⟨⟨fun M : L => (fun j : Fin 3 => M.val 3 ⟨j.val, by omega⟩),
         fun _ _ => rfl⟩, fun _ _ => rfl⟩ : L →ₗ[ℂ] (Fin 3 → ℂ)) = ⊤) : False := by
   let vLM : L →ₗ[ℂ] (Fin 3 → ℂ) :=
-    ⟨⟨fun M j => M.1 3 ⟨j.1, by omega⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-  have hSurj : ∀ w : Fin 3 → ℂ, ∃ M : L, (fun j : Fin 3 => M.1 3 ⟨j.1, by omega⟩) = w :=
+    ⟨⟨fun M j => M.val 3 ⟨j.val, by omega⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩
+  have hSurj : ∀ w : Fin 3 → ℂ, ∃ M : L, (fun j : Fin 3 => M.val 3 ⟨j.val, by omega⟩) = w :=
     fun w => (eq_top_iff.mp hVTop : ⊤ ≤ range vLM) (Submodule.mem_top : w ∈ ⊤)
   choose K hKSkew hKU using fun (b : Fin n) (hb : 3 ≤ (b : ℕ)) =>
     exists_skew_col_of_surj_v (by omega) hE₃ hRank hSurj hb
@@ -326,7 +326,7 @@ theorem rank_le_three_four_by_ge_five_dim_v_three_false {n : ℕ} (hn : 5 ≤ n)
         simp [x, Matrix.mulVec_add, Matrix.mulVec_smul]
       rw [hMx, Pi.zero_apply]
       by_cases hi : (i : ℕ) < 3
-      · let r : Fin 3 := ⟨i.1, hi⟩
+      · let r : Fin 3 := ⟨i.val, hi⟩
         have hrc : r.castSucc = i := Fin.ext rfl
         have h1 : M r.castSucc c3 = (K c3 hc3 *ᵥ vLM ⟨M, hM⟩) r :=
           congrFun (hKU c3 hc3 ⟨M, hM⟩) r
@@ -345,27 +345,28 @@ theorem rank_le_three_four_by_ge_five_dim_v_three_false {n : ℕ} (hn : 5 ≤ n)
   let E3 : Matrix (Fin 4) (Fin n) ℂ :=
     Matrix.of fun i j => if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 3 then (1 : ℂ) else 0
   have hKerLe : ker vLM ≤ ℂ ∙ (⟨E3, hE₃⟩ : L) := fun Z hZker => by
-    have hZv : (fun j : Fin 3 => Z.1 3 ⟨j.1, by omega⟩) = 0 := mem_ker.mp hZker
+    have hZv : (fun j : Fin 3 => Z.val 3 ⟨j.val, by omega⟩) = 0 := mem_ker.mp hZker
     obtain ⟨lam, hlam⟩ := skew_intertwine_pair_eq_smul_one (hKSkew c3 hc3) (hKSkew c4 hc4) hInd
       (skew_intertwine_of_ker_v (by omega) hE₃ hRank hSurj hc3 (hKSkew c3 hc3) (hKU c3 hc3) hZv)
       (skew_intertwine_of_ker_v (by omega) hE₃ hRank hSurj hc4 (hKSkew c4 hc4) (hKU c4 hc4) hZv)
     rw [Submodule.mem_span_singleton]
     refine ⟨lam, Subtype.ext ?_⟩
     ext i j
-    change lam * E3 i j = Z.1 i j
+    change lam * E3 i j = Z.val i j
     by_cases hi : (i : ℕ) < 3
     · by_cases hj : (j : ℕ) < 3
-      · have h := congrFun (congrFun hlam ⟨i.1, hi⟩) ⟨j.1, hj⟩
+      · have h := congrFun (congrFun hlam ⟨i.val, hi⟩) ⟨j.val, hj⟩
         simpa [E3, Matrix.one_apply, Fin.ext_iff, hi] using h.symm
-      · have huZ := congrFun (hKU j (by omega) Z) ⟨i.1, hi⟩
+      · have huZ := congrFun (hKU j (by omega) Z) ⟨i.val, hi⟩
         rw [hZv, Matrix.mulVec_zero] at huZ
         simpa [E3, show (i : ℕ) ≠ (j : ℕ) by omega] using huZ.symm
     · have hi3 : i = 3 := Fin.ext (by omega); subst hi3
       by_cases hj : (j : ℕ) < 3
-      · have hv0 : Z.1 3 ⟨j.1, by omega⟩ = 0 := congrFun hZv ⟨j.1, hj⟩
-        rw [show (⟨j.1, by omega⟩ : Fin n) = j from Fin.ext rfl] at hv0
+      · have hv0 : Z.val 3 ⟨j.val, by omega⟩ = 0 := congrFun hZv ⟨j.val, hj⟩
+        rw [show (⟨j.val, by omega⟩ : Fin n) = j from Fin.ext rfl] at hv0
         simp [E3, hv0]
-      · rw [(diag3_block_identities_four_rect (by omega) hE₃ hRank Z.2 (by omega)).1]; simp [E3]
+      · rw [(diag3_block_identities_four_rect (by omega) hE₃ hRank Z.property (by omega)).1]
+        simp [E3]
   have hE3ne : (⟨E3, hE₃⟩ : L) ≠ 0 := fun h => (one_ne_zero : (1 : ℂ) ≠ 0) <| by
     simpa [E3] using congrFun (congrFun (congrArg Subtype.val h) 0) ⟨0, by omega⟩
   have hvTop' : range vLM = ⊤ := hVTop

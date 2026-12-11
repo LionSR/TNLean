@@ -376,7 +376,7 @@ private theorem mb_attachment_right_conj {d₀ d₁ s : ℕ} {D₀ D₁ : Fin s 
     · refine ⟨LinearMap.ext fun u ↦ ?_, fun u v ↦ ?_⟩
       · change U (P₁ (U.symm (U (P₁ (U.symm u))))) = U (P₁ (U.symm u))
         rw [U.symm_apply_apply]
-        simpa only [Module.End.mul_apply] using congrArg U (LinearMap.congr_fun
+        simpa only [mul_apply_eq_comp] using congrArg U (LinearMap.congr_fun
           hP₁.isIdempotentElem.eq (U.symm u))
       · change ⟪U (P₁ (U.symm u)), v⟫_ℂ = ⟪u, U (P₁ (U.symm v))⟫_ℂ
         calc ⟪U (P₁ (U.symm u)), v⟫_ℂ = ⟪U (P₁ (U.symm u)), U (U.symm v)⟫_ℂ := by

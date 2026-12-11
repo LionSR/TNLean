@@ -367,8 +367,8 @@ def jointPhysRightSide : JointMixedPhysical d₀ d₁ D₀ D₁ → Bool
 /-- Adjacent-site sector matching along a configuration on `JointMixedPhysical d₀ d₁ D₀ D₁`. -/
 def IsJointChainCompatible (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) {L : ℕ}
     (u : Fin L → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) : Prop :=
-  ∀ t : Fin (L - 1), jointPhysRightSide ((Fintype.equivFin _).symm (u ⟨t.1, by omega⟩)) =
-    jointPhysLeftSide ((Fintype.equivFin _).symm (u ⟨t.1 + 1, by omega⟩))
+  ∀ t : Fin (L - 1), jointPhysRightSide ((Fintype.equivFin _).symm (u ⟨t.val, by omega⟩)) =
+    jointPhysLeftSide ((Fintype.equivFin _).symm (u ⟨t.val + 1, by omega⟩))
 instance instDecidableIsJointChainCompatible (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) {L : ℕ}
     (u : Fin L → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
     Decidable (IsJointChainCompatible d₀ d₁ D₀ D₁ u) := Fintype.decidableForallFintype
@@ -573,7 +573,7 @@ theorem jointMPO_unit_apply (i j : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D�
       Matrix.ite_apply, Matrix.one_apply, Matrix.zero_apply, Matrix.single_apply,
       Equiv.apply_eq_iff_eq, Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq, Bool.false_eq_true,
       ↓reduceIte, and_false, false_and, and_self]
-  all_goals try (split_ifs <;> simp_all)
+  all_goals split_ifs <;> simp_all
 /-- On `D.unit`, length-`(k + 1)` `blockOp` is `E_{left, right}` on compatible `u = v`, else `0`. -/
 theorem jointMPO_unit_blockOp_succ (k : ℕ)
     (u v : Fin (k + 1) → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :

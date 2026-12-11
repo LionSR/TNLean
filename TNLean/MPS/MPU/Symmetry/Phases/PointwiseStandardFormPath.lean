@@ -39,9 +39,11 @@ private theorem eq_of_logb_div_eq {d r₁ r₂ : ℕ} (hd : 0 < d) (hr₁ : 0 < 
     (hr₂ : 0 < r₂) (h : Real.logb 2 ((r₁ : ℝ) / d) = Real.logb 2 ((r₂ : ℝ) / d)) :
     r₁ = r₂ := by
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  have hdiv := Real.logb_injOn_pos (by norm_num : (1 : ℝ) < 2)
-    (div_pos (by exact_mod_cast hr₁) hd') (div_pos (by exact_mod_cast hr₂) hd') h
-  exact_mod_cast (show (r₁ : ℝ) = r₂ by field_simp at hdiv; exact hdiv)
+  have hr₁' : (0 : ℝ) < (r₁ : ℝ) := by exact_mod_cast hr₁
+  have hr₂' : (0 : ℝ) < (r₂ : ℝ) := by exact_mod_cast hr₂
+  have hdiv : (r₁ : ℝ) / d = (r₂ : ℝ) / d :=
+    Real.logb_injOn_pos (by norm_num : (1 : ℝ) < 2) (div_pos hr₁' hd') (div_pos hr₂' hd') h
+  exact_mod_cast (div_left_inj₀ hd'.ne').mp hdiv
 
 private theorem card_eq_of_isUnitaryBetween (hu : u.IsUnitaryBetween) :
     ℓ * r = Fintype.card α * Fintype.card α := by
@@ -440,8 +442,8 @@ theorem not_exists_conjugation_pointwiseStandardForm_path_of_ne_det
   have hSF p : HasTwoSiteStandardForm (γ p) := by
     rcases eq_or_ne p 0 with rfl | hp0; · exact S₁.hasTwoSiteStandardForm.of_mpo_eq hγ₀
     rcases eq_or_ne p 1 with rfl | hp1; · exact S₂.hasTwoSiteStandardForm.of_mpo_eq hγ₁
-    exact hall p (lt_of_le_of_ne p.2.1 fun h ↦ hp0 (Subtype.ext h.symm))
-      (lt_of_le_of_ne p.2.2 fun h ↦ hp1 (Subtype.ext h))
+    exact hall p (lt_of_le_of_ne p.property.1 fun h ↦ hp0 (Subtype.ext h.symm))
+      (lt_of_le_of_ne p.property.2 fun h ↦ hp1 (Subtype.ext h))
   obtain ⟨-, hdu, hdv⟩ :=
     (exists_conjugation_pointwiseStandardForm_path_iff_same_case_and_det_eq_of_even
       hℓ hr S₁ S₂ hnf₁ hnf₂ e).mp ⟨E, γ, hγ, hSF, hinv, hγ₀, hγ₁⟩

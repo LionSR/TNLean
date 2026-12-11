@@ -222,6 +222,445 @@ theorem amplificationConstant_nonneg (q R : ℕ) (J Δ : ℝ) {C₀ : ℝ} (hC�
     (M : ℕ) : 0 ≤ amplificationConstant q R J Δ C₀ C₃ c₃ M :=
   le_max_of_le_right (by have := Real.log_natCast_nonneg q; positivity)
 
+/-- The filter-locality tail of the positive constraints at the amplification power, with
+constants `C₃, c₃`, in the form of `latticePositiveConstraints_of_locality`: the hypothesis
+of `amplificationBound_of_locality`. Source: `09-amplification.tex`, lines 42–72. -/
+private def AmplificationTail (R : ℕ) (J Δ C₃ c₃ : ℝ) : Prop :=
+  ∀ {n : Type} [Fintype n] [DecidableEq n]
+  {H : Matrix n n ℂ} {Ω : EuclideanSpace ℂ n} {h : Matrix n n ℂ},
+  H.IsHermitian → ‖Ω‖ = 1 → h.IsHermitian → ‖h‖ ≤ J →
+  ∀ (L : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ), (∀ X, ‖L X‖ ≤ ‖X‖) → L 1 = 1 →
+  (∀ X, X.IsHermitian → (L X).IsHermitian) →
+  L (CFC.abs (L (centeredFilter Exponents.amplificationPower (Δ / 2) H Ω h))) =
+    CFC.abs (L (centeredFilter Exponents.amplificationPower (Δ / 2) H Ω h)) →
+  ∀ {l : ℝ}, 0 ≤ l →
+  (∀ t : ℝ, ‖Matrix.hermitianUnitaryPath H t * h * Matrix.hermitianUnitaryPath H (-t) -
+      L (Matrix.hermitianUnitaryPath H t * h * Matrix.hermitianUnitaryPath H (-t))‖ ≤
+    ‖h‖ * min 2 (localizationPrefactor R 2 2 * Real.exp (localizationVelocity R
+      (1 + 2 * R * (R + 1)) (((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) * J) * |t| -
+        1 / 2 * l))) →
+  ‖positiveConstraint (positiveNormalization Exponents.amplificationPower (Δ / 2) J)
+      (centeredFilter Exponents.amplificationPower (Δ / 2) H Ω h) -
+      L (positiveConstraint (positiveNormalization Exponents.amplificationPower (Δ / 2) J)
+        (centeredFilter Exponents.amplificationPower (Δ / 2) H Ω h))‖ ≤
+    C₃ * Real.exp (-(c₃ * l ^ kernelExponent Exponents.amplificationPower))
+
+/-- With no local states, or with a negative interaction bound, a gapped ground state exists
+only on the empty domain. Source: `09-amplification.tex`, lines 261–296. -/
+private theorem isEmpty_of_amplification_degenerate {q R : ℕ} {J : ℝ} {Λ : Finset (ℤ × ℤ)}
+    {h : PlaneInteraction Λ q R} (hhJ : ∀ X, ‖h.term X‖ ≤ J)
+    {Ω : EuclideanSpace ℂ (↥Λ → Fin q)} (hΩ : ‖Ω‖ = 1) (hdeg : q = 0 ∨ J < 0) :
+    IsEmpty ↥Λ := by
+  by_contra hne
+  rw [not_isEmpty_iff] at hne
+  obtain ⟨v⟩ := hne
+  rcases hdeg with hq0 | hJneg
+  · subst hq0
+    have : IsEmpty (↥Λ → Fin 0) := ⟨fun c => (c v).elim0⟩
+    have hz : Ω = 0 := by
+      ext c
+      exact (IsEmpty.false c).elim
+    rw [hz, norm_zero] at hΩ
+    exact zero_ne_one hΩ
+  · have hadm : IsAdmissibleSupport Λ R {v} := ⟨Finset.singleton_nonempty v,
+      fun x hx y hy => by
+        rw [Finset.mem_singleton] at hx hy
+        subst hx hy
+        exact ⟨SimpleGraph.Walk.nil, Nat.zero_le _⟩⟩
+    linarith [hhJ ⟨{v}, hadm⟩, norm_nonneg (h.term ⟨{v}, hadm⟩)]
+
+/-- **A good clock realization.** On the clocks of time `t_*`, the excited-state decay, the
+omission estimate of the local-products lemma and the truncation estimate, with Markov's
+inequality and a union bound, give one realization on which the excited component, the omitted
+events and the radius truncation are all at most `n^{-K}`. Source: `09-amplification.tex`,
+lines 42–72, 237–253 and 453–519. -/
+private theorem amplification_exists_goodRealization {q R : ℕ} [NeZero q]
+    {J Δ C₀ C₃ c₃ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC₀ : 0 < C₀) (hC₃ : 0 ≤ C₃)
+    (hc₃ : 0 < c₃) (htail : AmplificationTail R J Δ C₃ c₃) {M n : ℕ}
+    (hnN : amplificationThreshold q R J Δ C₀ C₃ c₃ M ≤ n) {Λ : Finset (ℤ × ℤ)}
+    {h : PlaneInteraction Λ q R} (hh : ∀ X, (h.term X).IsHermitian)
+    (hhJ : ∀ X, ‖h.term X‖ ≤ J) {E₀ : ℝ} {Ω : EuclideanSpace ℂ (↥Λ → Fin q)} (hΩ : ‖Ω‖ = 1)
+    (hgap : IsGapped h.hamiltonian E₀ Δ)
+    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) {X S₀ : Finset ↥Λ}
+    (hcard : (S₀.card : ℝ) ≤ C₀ * (n : ℝ) ^ 2) {I w : ℝ} (hI0 : 0 ≤ I) (hw0 : 0 ≤ w)
+    {Bp : Matrix ((↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X))
+      ((↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X)) ℂ}
+    (hBblocks : ∀ x y : RegionalConfiguration q X × RegionalConfiguration q X,
+      (Matrix.of fun σ τ => Bp (σ, x) (τ, y)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S₀)
+    {ξb : RegionalConfiguration q X × RegionalConfiguration q X → ℂ}
+    (hξb : ‖WithLp.toLp 2 ξb‖ = 1)
+    {ζ : (↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X) → ℂ} :
+    let pw := Exponents.amplificationPower
+    let K := 4 * (M + 2)
+    let cs := positiveNormalization pw (Δ / 2) J
+    let g := Δ / cs
+    let c := min (c₃ / 2) (latticeOmissionExponent c₃ pw)
+    let t := amplificationTime g I w K n
+    let r := amplificationRadius (amplificationRadiusConstant g
+      (latticeOmissionRate R C₃ c₃ pw) c) (kernelExponent pw) t K n
+    let M₀ := Real.exp ((I + 3 * w) / 2)
+    let ε : ℝ := ((n : ℝ) ^ K)⁻¹
+    let a : AdmissibleSupport Λ R → ↥Λ := fun Z => Z.property.1.choose
+    let k := fun i : AdmissibleSupport Λ R =>
+      positiveConstraint cs (centeredFilter pw (Δ / 2) h.hamiltonian Ω (h.term i))
+    let Pr := fun i : AdmissibleSupport Λ R => a i ∈ graphNeighborhood (planeDomainGraph Λ) S₀ r
+    let I₂ := (1 : Matrix (RegionalConfiguration q X × RegionalConfiguration q X)
+      (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)
+    let Pg := vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))
+    let Dl := fun l : List (AdmissibleSupport Λ R) =>
+      ((l.reverse.map fun i => CFC.sqrt (1 - k i)).prod ⊗ₖ I₂) *ᵥ
+        (Bp *ᵥ fun x => WithLp.ofLp Ω x.1 * ξb x.2)
+    let Dret := fun u : PoissonWord.Word (AdmissibleSupport Λ R) =>
+      contractionWord (fun i : {i // Pr i} => k i) (PoissonWord.partitionWords Pr u).1.1
+        (PoissonWord.partitionWords Pr u).1.2
+    let Lt := fun u : PoissonWord.Word (AdmissibleSupport Λ R) =>
+      contractionWord (fun i : {i // Pr i} =>
+          ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i) r) (k i))
+        (PoissonWord.partitionWords Pr u).1.1 (PoissonWord.partitionWords Pr u).1.2
+    ‖Bp‖ ≤ M₀ → ‖WithLp.toLp 2 ζ‖ ≤ M₀ →
+    ∃ u0 : PoissonWord.Word (AdmissibleSupport Λ R),
+      ‖toEuclideanLin (contractionWord k u0.1 u0.2 ⊗ₖ I₂)
+          (toEuclideanLin ((1 - Pg) ⊗ₖ I₂) (WithLp.toLp 2 ζ))‖ ≤ ε ∧
+        ‖WithLp.toLp 2
+            (Dl (List.ofFn u0.2) - Dl ((List.ofFn u0.2).filter fun i => decide (Pr i)))‖ ≤ ε ∧
+        M₀ * ‖Dret u0 - Lt u0‖ ≤ ε ∧ ‖Lt u0‖ ≤ 1 ∧
+        Lt u0 ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
+          (graphNeighborhood (planeDomainGraph Λ) S₀ (2 * r) : Finset ↥Λ) := by
+  intro pw K cs g c t r M₀ ε a k Pr I₂ Pg Dl Dret Lt hBn hζn
+  have hpw : 1 ≤ pw := by norm_num [pw, Exponents.amplificationPower]
+  set α := kernelExponent pw with hαdef
+  have hα : 0 < α := kernelExponent_pos hpw
+  have hK1 : 1 ≤ K := by omega
+  have hμ : (0 : ℝ) ≤ ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) := Nat.cast_nonneg _
+  set Ct := constraintWordTruncationPrefactor ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) C₃
+    with hCtdef
+  have hCt : 0 ≤ Ct := constraintWordTruncationPrefactor_nonneg hμ C₃
+  set ct := c₃ / 2 with hctdef
+  have hct : 0 < ct := half_pos hc₃
+  set Ao := latticeOmissionPrefactor R C₃ c₃ pw with hAodef
+  have hAo : 0 ≤ Ao := channelOmissionPrefactor_nonneg hμ C₃ 2 c₃ _
+  set vo := latticeOmissionRate R C₃ c₃ pw with hvodef
+  have hvo : 0 < vo := channelOmissionRate_pos hμ C₃ 2 c₃ _
+  set γ := latticeOmissionExponent c₃ pw with hγdef
+  have hγ : 0 < γ := channelOmissionExponent_pos hc₃ _
+  have hcs : 0 < cs := positiveNormalization_pos pw _ J
+  have hg : 0 < g := div_pos hΔ hcs
+  have hc : 0 < c := lt_min hct hγ
+  set Cg := Ct + Ao with hCgdef
+  have hCg : 0 ≤ Cg := add_nonneg hCt hAo
+  have hNg : goodRealizationThreshold Cg C₀ c α ≤ n := (le_max_left _ _).trans hnN
+  have hKlog : 0 ≤ (K : ℝ) * Real.log n :=
+    mul_nonneg (Nat.cast_nonneg K) (Real.log_natCast_nonneg n)
+  have ht0 : 0 ≤ t :=
+    mul_nonneg (div_nonneg (by norm_num) hg.le) (add_nonneg (add_nonneg hI0 hw0) hKlog)
+  have ha : ∀ Z, a Z ∈ Z.val := fun Z => Z.property.1.choose_spec
+  let tt : ℝ≥0 := ⟨t, ht0⟩
+  let μ := PoissonWord.measure (AdmissibleSupport Λ R) tt
+  let ξe := toEuclideanLin ((1 - Pg) ⊗ₖ I₂) (WithLp.toLp 2 ζ)
+  have hPg : IsStarProjection Pg :=
+    Entropy.blankOuterProduct_isStarProjection _ (by simpa using hΩ)
+  have hξen : ‖ξe‖ ≤ M₀ := by
+    have h := ((1 - Pg) ⊗ₖ I₂).l2_opNorm_mulVec (WithLp.toLp 2 ζ)
+    have h1 : ‖(1 - Pg) ⊗ₖ (1 : Matrix (RegionalConfiguration q X × RegionalConfiguration q X)
+        (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)‖ ≤ 1 :=
+      (l2_opNorm_kronecker_one_le _).trans hPg.one_sub.norm_le
+    calc ‖ξe‖ ≤ _ := h
+      _ ≤ 1 * M₀ := mul_le_mul h1 hζn (norm_nonneg _) zero_le_one
+      _ = M₀ := one_mul _
+  -- The three random variables on one clock realization.
+  let Xrv : PoissonWord.Word (AdmissibleSupport Λ R) → ℝ := fun u =>
+    ‖toEuclideanLin (contractionWord k u.1 u.2 ⊗ₖ I₂) ξe‖
+  let Yrv : PoissonWord.Word (AdmissibleSupport Λ R) → ℝ := fun u =>
+    ‖WithLp.toLp 2 (Dl (List.ofFn u.2) - Dl ((List.ofFn u.2).filter fun i => decide (Pr i)))‖
+  let Zrv : PoissonWord.Word (AdmissibleSupport Λ R) → ℝ := fun u => M₀ * ‖Dret u - Lt u‖
+  obtain ⟨hXint, hXle⟩ := latticeConstraintWord_excitedProjection_decay hpw R hJ hΔ Λ h hh hhJ E₀ Ω
+    hΩ hgap hspan (WithLp.toLp 2 ζ) tt
+  have hXint : Integrable (fun u => Xrv u ^ 2) μ := hXint
+  have hXle : (∫ u, Xrv u ^ 2 ∂μ) ≤ Real.exp (-(Δ / cs) * t) * ‖ξe‖ ^ 2 := hXle
+  obtain ⟨hYint, hYle⟩ := latticeConstraintWord_omission_of_positiveConstraints
+    hpw R hC₃ hc₃ (latticePositiveConstraints_of_locality hpw R hJ hΔ htail) Λ h hh hhJ a
+        ha E₀ Ω hΩ hgap
+      hspan
+    _ S₀ Bp hBblocks ξb hξb r tt
+  have hYint : Integrable Yrv μ := hYint
+  have hYle : (∫ u, Yrv u ∂μ) ≤ Ao * t * S₀.card * ‖Bp‖ *
+      Real.exp (vo * t - γ * (r : ℝ) ^ α) := hYle
+  obtain ⟨hZint, hZle, hLt⟩ := latticeConstraintWord_truncation_of_positiveConstraints
+    R hC₃ (latticePositiveConstraints_of_locality hpw R hJ hΔ htail) Λ h hh hhJ a ha E₀ Ω
+        hΩ hgap hspan S₀
+      r tt
+  have hZint : Integrable (fun u => ‖Dret u - Lt u‖) μ := hZint
+  have hZle : (∫ u, ‖Dret u - Lt u‖ ∂μ) ≤ Ct * t * S₀.card * (1 + (r : ℝ)) ^ 2 *
+      Real.exp (-(ct * (r : ℝ) ^ α)) := hZle
+  have hLt : ∀ u, ‖Lt u‖ ≤ 1 ∧ Lt u ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
+      (graphNeighborhood (planeDomainGraph Λ) S₀ (2 * r) : Finset ↥Λ) := hLt
+  -- Markov's inequality and a union bound: a good realization.
+  have hrα : 0 ≤ (r : ℝ) ^ α := Real.rpow_nonneg (Nat.cast_nonneg r) α
+  have hS0 : (0 : ℝ) ≤ S₀.card := Nat.cast_nonneg _
+  have hM₀0 : 0 ≤ M₀ := (Real.exp_pos _).le
+  obtain ⟨u0, hXu, hYu, hZu⟩ := good_realization_of_threshold_le hg hvo.le hc hCg hC₀.le hα hK1
+    n hNg I w hI0 hw0 S₀.card hcard μ Xrv Yrv Zrv hXint
+    (Filter.Eventually.of_forall fun u => norm_nonneg _) hYint
+    (Filter.Eventually.of_forall fun u => mul_nonneg hM₀0 (norm_nonneg _))
+    (hZint.const_mul M₀)
+    (by
+      have h1 : Real.exp (-(Δ / cs) * t) * ‖ξe‖ ^ 2 ≤ Real.exp (-(g * t)) * M₀ ^ 2 := by
+        rw [neg_mul]
+        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hξen 2)
+          (Real.exp_pos _).le
+      exact (hXle.trans h1).trans_eq (mul_comm _ _))
+    (by
+      have hCgt : 0 ≤ Cg * t * S₀.card := mul_nonneg (mul_nonneg hCg ht0) hS0
+      have e1 : Real.exp (vo * t - γ * (r : ℝ) ^ α) ≤ Real.exp (vo * t - c * (r : ℝ) ^ α) :=
+        Real.exp_le_exp.mpr
+          (sub_le_sub_left (mul_le_mul_of_nonneg_right (min_le_right ct γ) hrα) _)
+      have e2 : Ao * t * S₀.card * ‖Bp‖ ≤ Cg * t * S₀.card * M₀ :=
+        mul_le_mul (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+          (le_add_of_nonneg_left hCt) ht0)
+          hS0) hBn (norm_nonneg _) hCgt
+      exact hYle.trans (mul_le_mul e2 e1 (Real.exp_pos _).le (mul_nonneg hCgt hM₀0)))
+    (by
+      rw [integral_const_mul]
+      have hr2 : (0 : ℝ) ≤ (1 + (r : ℝ)) ^ 2 := sq_nonneg _
+      have hCgt : 0 ≤ Cg * t * S₀.card * (1 + (r : ℝ)) ^ 2 :=
+        mul_nonneg (mul_nonneg (mul_nonneg hCg ht0) hS0) hr2
+      have e1 : Real.exp (-(ct * (r : ℝ) ^ α)) ≤ Real.exp (-(c * (r : ℝ) ^ α)) :=
+        Real.exp_le_exp.mpr
+          (neg_le_neg (mul_le_mul_of_nonneg_right (min_le_left ct γ) hrα))
+      have e2 : Ct * t * S₀.card * (1 + (r : ℝ)) ^ 2 ≤ Cg * t * S₀.card * (1 + (r : ℝ)) ^ 2 :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hAo) ht0) hS0) hr2
+      have e3 := mul_le_mul_of_nonneg_left (hZle.trans (mul_le_mul e2 e1 (Real.exp_pos _).le
+        hCgt)) hM₀0
+      exact e3.trans_eq (by ring))
+  exact ⟨u0, hXu, hYu, hZu, hLt u0⟩
+
+/-- **The output bound on a good realization.** The polar correction of `L' R₀` gives a unitary
+acting on `s'` and `N_{2r}(S₀)` that moves `φ` to within `9 n^{-K/2}` of the restored vector
+`η`, and continuity of mutual information gives the output bound, with `K = 4 (M + 2)`.
+Source: `09-amplification.tex`, lines 520–576. -/
+private theorem amplification_mutualInformation_le_of_goodRealization {q R : ℕ} [NeZero q]
+    {Λ : Finset (ℤ × ℤ)} {Ω : EuclideanSpace ℂ (↥Λ → Fin q)} (hΩ : ‖Ω‖ = 1)
+    {X Y N Jset : Finset ↥Λ} (hXY : Disjoint X Y) (hXN : X ⊆ N) (hJset : Disjoint Jset N)
+    {blank : RegionalConfiguration q X → ℂ} (hblank : ‖WithLp.toLp 2 blank‖ = 1)
+    {p : RegionalConfiguration q X → ℝ}
+    {φ η v : (↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X) → ℂ}
+    (hφ : φ = restoringTransport Ω X Y hXY *ᵥ
+      (Entropy.restoringCopy blank blank (restoringVector Ω X Y hXY)).ofLp)
+    (hη : η = restoringTransport Ω X Y hXY *ᵥ
+      (Entropy.restoringRestored p (restoringVector Ω X Y hXY)).ofLp)
+    (hφ1 : ‖WithLp.toLp 2 φ‖ = 1) (hη1 : ‖WithLp.toLp 2 η‖ = 1)
+    {Rp Bp : Matrix ((↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X))
+      ((↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X)) ℂ}
+    (hR₀supp : Rp.submatrix (ancillaSplit q X) (ancillaSplit q X) ∈
+      ManyBody.supportedOperators (fun _ ↦ Fin q)
+        (N.disjSum (Finset.univ.disjSum ∅) : Finset (AncillaSites Λ X)))
+    (hcol : Rp *ᵥ φ = Bp *ᵥ v) {M₀ : ℝ} (hM₀ : 1 ≤ M₀)
+    (hζn : ‖WithLp.toLp 2 (Rp *ᵥ φ)‖ ≤ M₀)
+    {k : AdmissibleSupport Λ R → Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ}
+    (hkle : ∀ i, k i ≤ 1) (hkΩ : ∀ i, k i *ᵥ WithLp.ofLp Ω = 0)
+    (Pr : AdmissibleSupport Λ R → Prop) [DecidablePred Pr]
+    (u0 : PoissonWord.Word (AdmissibleSupport Λ R)) {Lt : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ}
+    (hLt : Lt ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) N) {M n : ℕ} (hn1 : 1 ≤ n)
+    (hq : 1 ≤ q) {C₀ : ℝ} (hXcard : (X.card : ℝ) ≤ C₀ * (n : ℝ) ^ 2) :
+    let I₂ := (1 : Matrix (RegionalConfiguration q X × RegionalConfiguration q X)
+      (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)
+    let Pg := vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))
+    let ε : ℝ := ((n : ℝ) ^ (4 * (M + 2)))⁻¹
+    let Dl := fun l : List (AdmissibleSupport Λ R) =>
+      ((l.reverse.map fun i => CFC.sqrt (1 - k i)).prod ⊗ₖ I₂) *ᵥ (Bp *ᵥ v)
+    let Dret := contractionWord (fun i : {i // Pr i} => k i)
+      (PoissonWord.partitionWords Pr u0).1.1 (PoissonWord.partitionWords Pr u0).1.2
+    ‖WithLp.toLp 2 ((vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)) ⊗ₖ I₂) *ᵥ
+      (Rp *ᵥ φ))‖ ≤ 1 →
+    (∀ L : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ,
+      ‖WithLp.toLp 2 ((L ⊗ₖ I₂ * Rp)ᴴ *ᵥ η) - WithLp.toLp 2 φ‖ ≤
+        3 * ε + ‖WithLp.toLp 2 (Lᴴ *ᵥ WithLp.ofLp Ω) - Ω‖) →
+    ‖toEuclideanLin (contractionWord k u0.1 u0.2 ⊗ₖ I₂)
+        (toEuclideanLin ((1 - Pg) ⊗ₖ I₂) (WithLp.toLp 2 (Rp *ᵥ φ)))‖ ≤ ε →
+    ‖WithLp.toLp 2
+        (Dl (List.ofFn u0.2) - Dl ((List.ofFn u0.2).filter fun i => decide (Pr i)))‖ ≤ ε →
+    M₀ * ‖Dret - Lt‖ ≤ ε →
+    ∀ X' ⊆ X, ManyBody.regionMutualInformation Ω X' Jset ≤
+      8 * √9 * (1 + C₀ * Real.log q) * ((n : ℝ) ^ M)⁻¹ := by
+  intro I₂ Pg ε Dl Dret hgr hadj hXu hYu hZu
+  set K := 4 * (M + 2) with hKdef
+  have hε0 : 0 ≤ ε := by positivity
+  have hε1 : ε ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast hn1))
+  let sp := ancillaSplit q X
+  have hsubk (A B : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ) :
+      (A - B) ⊗ₖ I₂ = A ⊗ₖ I₂ - B ⊗ₖ I₂ := by
+    ext i j
+    simp only [kroneckerMap_apply, Matrix.sub_apply, sub_mul]
+  let Dfull := contractionWord k u0.1 u0.2
+  obtain ⟨U₁, hU₁supp, hU₁unit, hU₁err⟩ := exists_ancilla_unitary_of_good_realization hR₀supp
+    hLt (D := Dfull) (Dret := Dret) (g := (Pg ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ)) (M₀ := M₀) (ε := ε)
+    (a := 3 * ε + ε) hφ1 hη1 hζn
+    (by
+      rw [mulVec_mulVec, ← mul_kronecker_mul, Matrix.one_mul,
+        contractionWord_mul_vecMulVec_self k hkle hkΩ])
+    hgr
+    (by
+      have hsub : Rp *ᵥ φ - (Pg ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ) = ((1 - Pg) ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ) := by
+        rw [hsubk, sub_mulVec, one_kronecker_one, one_mulVec]
+      rw [hsub]
+      exact hXu)
+    (by
+      rw [hsubk, sub_mulVec, hcol]
+      have h1 : Dfull = ((List.ofFn u0.2).reverse.map fun i => CFC.sqrt (1 - k i)).prod :=
+        contractionWord_eq_prod_reverse k _ _
+      have h2 : Dret = (((List.ofFn u0.2).filter fun i => decide (Pr i)).reverse.map
+          fun i => CFC.sqrt (1 - k i)).prod := contractionWord_partitionWords_fst Pr k u0
+      rw [h1, h2]
+      exact hYu)
+    hZu
+    (by
+      have hfix : toEuclideanCLM (𝕜 := ℂ) Dretᴴ Ω = Ω := by
+        apply WithLp.ofLp_injective 2
+        rw [ofLp_toEuclideanCLM]
+        exact conjTranspose_contractionWord_mulVec_self (fun i : {i // Pr i} => k i)
+          (fun i => hkle i) (fun i => hkΩ i) _ _
+      have hLΩ := norm_truncated_adjoint_sub_le (L' := Lt) hfix hΩ.le hM₀ hZu
+      have h := hadj Lt
+      have hLΩ' : ‖WithLp.toLp 2 (Ltᴴ *ᵥ WithLp.ofLp Ω) - Ω‖ ≤ ε := hLΩ
+      linarith only [h, hLΩ'])
+  -- The entropy comparison on the enlarged sites.
+  have hδ : ‖WithLp.toLp 2 (U₁ *ᵥ (φ ∘ sp)) - WithLp.toLp 2 (η ∘ sp)‖ ≤
+      9 * (n : ℝ) ^ (-(K : ℝ) / 2) := by
+    rw [← sqrt_inv_pow_eq_rpow]
+    exact hU₁err.trans (unitary_error_le hε0 hε1)
+  have hdim : (X.card : ℝ) * Real.log q ≤ C₀ * Real.log q * (n : ℝ) ^ 2 := by
+    have hlogq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
+    calc (X.card : ℝ) * Real.log q ≤ C₀ * (n : ℝ) ^ 2 * Real.log q :=
+          mul_le_mul_of_nonneg_right hXcard hlogq
+      _ = C₀ * Real.log q * (n : ℝ) ^ 2 := by ring
+  subst hφ hη
+  exact mutualInformation_le_of_ancilla_unitary hΩ hXY hXN hJset hblank hblank
+    hφ1 hη1 hU₁supp hU₁unit hn1 le_rfl hδ hdim
+
+/-- **The output bound of Proposition 10.2 at one scale.** With the radius `r` of
+`eq:amplification-time-choice`, every part of the target `X` has mutual information at most
+`8 √9 (1 + C₀ log q) n^{-M}` with every physical set avoiding `N_{2r}(S₀)`. Source:
+`09-amplification.tex`, lines 298–576. -/
+private theorem amplification_mutualInformation_le {q R : ℕ} [NeZero q] {J Δ C₀ C₃ c₃ : ℝ}
+    (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC₀ : 0 < C₀) (hC₃ : 0 ≤ C₃) (hc₃ : 0 < c₃)
+    (htail : AmplificationTail R J Δ C₃ c₃) {M n : ℕ} (hn1 : 1 ≤ n)
+    (hnN : amplificationThreshold q R J Δ C₀ C₃ c₃ M ≤ n) {Λ : Finset (ℤ × ℤ)}
+    {h : PlaneInteraction Λ q R} (hh : ∀ X, (h.term X).IsHermitian)
+    (hhJ : ∀ X, ‖h.term X‖ ≤ J) {E₀ : ℝ} {Ω : EuclideanSpace ℂ (↥Λ → Fin q)} (hΩ : ‖Ω‖ = 1)
+    (hgap : IsGapped h.hamiltonian E₀ Δ)
+    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) {X Y S₀ : Finset ↥Λ}
+    (hXY : Disjoint X Y) (hXYS : X ∪ Y = S₀) (hcard : (S₀.card : ℝ) ≤ C₀ * (n : ℝ) ^ 2)
+    (hXcut : ((edgeBoundary (planeDomainGraph Λ) X).card : ℝ) ≤ C₀ * n)
+    (hYcut : ((edgeBoundary (planeDomainGraph Λ) Y).card : ℝ) ≤ C₀ * n)
+    (hScut : ((edgeBoundary (planeDomainGraph Λ) S₀).card : ℝ) ≤ C₀ * n) :
+    let pw := Exponents.amplificationPower
+    let g := Δ / positiveNormalization pw (Δ / 2) J
+    let c := min (c₃ / 2) (latticeOmissionExponent c₃ pw)
+    let t := amplificationTime g (ManyBody.regionMutualInformation Ω X (X ∪ Y)ᶜ)
+      ((n : ℝ) ^ ((3 : ℝ) / 5)) (4 * (M + 2)) n
+    let r := amplificationRadius (amplificationRadiusConstant g
+      (latticeOmissionRate R C₃ c₃ pw) c) (kernelExponent pw) t (4 * (M + 2)) n
+    ∀ X' ⊆ X, ∀ Jset : Finset ↥Λ,
+      Disjoint Jset (graphNeighborhood (planeDomainGraph Λ) S₀ (2 * r)) →
+      ManyBody.regionMutualInformation Ω X' Jset ≤
+        8 * √9 * (1 + C₀ * Real.log q) * ((n : ℝ) ^ M)⁻¹ := by
+  intro pw g c t r X' hX' Jset hJset
+  set K := 4 * (M + 2) with hKdef
+  have hpw : 1 ≤ pw := by norm_num [pw, Exponents.amplificationPower]
+  set w : ℝ := (n : ℝ) ^ ((3 : ℝ) / 5) with hwdef
+  have hw0 : 0 ≤ w := Real.rpow_nonneg (Nat.cast_nonneg n) _
+  set I := ManyBody.regionMutualInformation Ω X (X ∪ Y)ᶜ with hIdef
+  have hI0 : 0 ≤ I := ManyBody.regionMutualInformation_nonneg _ Ω hΩ _ _
+    (disjoint_compl_right.mono_left Finset.subset_union_left)
+  set M₀ := Real.exp ((I + 3 * w) / 2) with hM₀def
+  have hM₀ : 1 ≤ M₀ := Real.one_le_exp (by positivity)
+  have hNt : typicalProjectionThreshold q R J Δ C₀ K ≤ n := (le_max_right _ _).trans hnN
+  have hXS : X ⊆ S₀ := hXYS ▸ Finset.subset_union_left
+  -- The typical projections and the restoring operator, with the ancillas as spectators.
+  have hfail := typicalProjectors_three_cuts_of_threshold_le hq R hJ hΔ hC₀.le K n hNt
+      Λ h hh hhJ E₀ Ω
+    hΩ hgap hspan X Y (X ∪ Y) hXcut hYcut
+    (by rw [hXYS]; exact hScut)
+  let x₀ : RegionalConfiguration q X := fun _ => 0
+  let blank : RegionalConfiguration q X → ℂ := fun x => if x = x₀ then 1 else 0
+  have hblank : ‖WithLp.toLp 2 blank‖ = 1 := norm_toLp_single_eq_one x₀
+  let U := restoringEigenbasis Ω X
+  obtain ⟨hU, hU'⟩ := restoringEigenbasis_unitary Ω X
+  let 𝒲 := restoringTransport Ω X Y hXY
+  let p := (ManyBody.regionState_isHermitian X Ω).eigenvalues
+  let E := Entropy.typicalSet p (ManyBody.regionEntropy Ω X) w
+  let Tq := typicalProjection Λ q Ω Y w
+  let Q := restoringCutProjection Ω X Y hXY w
+  let ψ := restoringVector Ω X Y hXY
+  let Rp := 𝒲 * Entropy.restoringGlobal E p blank blank Q Tq * 𝒲ᴴ
+  let Bp := 𝒲 * Entropy.restoringColumnGlobal E p blank blank Q Tq * 𝒲ᴴ
+  let φ := 𝒲 *ᵥ (Entropy.restoringCopy blank blank ψ).ofLp
+  let η := 𝒲 *ᵥ (Entropy.restoringRestored p ψ).ofLp
+  let ξb : RegionalConfiguration q X × RegionalConfiguration q X → ℂ :=
+    fun c => blank c.1 * (U *ᵥ blank) c.2
+  obtain ⟨hφ1, hη1, hRn, hBn, hcol, hgr, hadj⟩ := restoringTransport_estimates Ω hΩ X Y hXY w
+    ((n : ℝ) ^ (-(2 * K : ℝ))) (hfail X (by simp)).2.2.2 (hfail Y (by simp)).2.2.2
+    (hfail (X ∪ Y) (by simp)).2.2.2 blank blank blank hblank hblank hblank
+  have hφ1 : ‖WithLp.toLp 2 φ‖ = 1 := hφ1
+  have hη1 : ‖WithLp.toLp 2 η‖ = 1 := hη1
+  have hRn : ‖Rp‖ ≤ M₀ := hRn
+  have hBn : ‖Bp‖ ≤ M₀ := hBn
+  have hcol : Rp *ᵥ φ = Bp *ᵥ fun c => Ω c.1 * ξb c.2 := hcol
+  rw [sqrt_rpow_neg_two_mul] at hadj
+  -- The supports of `B₀` and `R₀`.
+  obtain ⟨PB, AB, hPB, hBsum⟩ :=
+    restoringTransport_restoringColumnGlobal_eq_sum Ω X Y hXY E p blank blank Q Tq
+  have hBsum : Bp = ∑ i ∈ E ×ˢ Finset.univ, PB i ⊗ₖ AB i := hBsum
+  have hBblocks : ∀ x y : RegionalConfiguration q X × RegionalConfiguration q X,
+      (Matrix.of fun σ τ => Bp (σ, x) (τ, y)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S₀ := by
+    intro x y
+    rw [hBsum, ← hXYS]
+    exact block_mem_supportedOperators_of_eq_sum _ hPB AB x y
+  obtain ⟨PR, hPR, hRsum⟩ :=
+    restoringTransport_restoringGlobal_eq_sum Ω X Y hXY E p blank blank Q Tq
+  have hRsum : Rp = ∑ x ∈ E, PR x ⊗ₖ (Entropy.basisColumn x blank ⊗ₖ
+      (1 : Matrix (RegionalConfiguration q X) (RegionalConfiguration q X) ℂ)) := hRsum
+  -- Anchors and the exact positive constraints.
+  let a : AdmissibleSupport Λ R → ↥Λ := fun Z => Z.property.1.choose
+  have ha : ∀ Z, a Z ∈ Z.val := fun Z => Z.property.1.choose_spec
+  let k := fun i : AdmissibleSupport Λ R =>
+    positiveConstraint (positiveNormalization pw (Δ / 2) J)
+      (centeredFilter pw (Δ / 2) h.hamiltonian Ω (h.term i))
+  obtain ⟨-, hk, -⟩ := latticePositiveConstraints_of_locality hpw R hJ hΔ htail Λ h hh
+      hhJ a ha E₀ Ω hΩ
+      hgap hspan
+  have hk : ∀ i, 0 ≤ k i ∧ k i ≤ 1 ∧ k i *ᵥ WithLp.ofLp Ω = 0 := hk
+  let Pr := fun i : AdmissibleSupport Λ R => a i ∈ graphNeighborhood (planeDomainGraph Λ) S₀ r
+  let ζ : (↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X) → ℂ :=
+    Rp *ᵥ φ
+  have hζn : ‖WithLp.toLp 2 ζ‖ ≤ M₀ := by
+    have h := Rp.l2_opNorm_mulVec (WithLp.toLp 2 φ)
+    rw [hφ1, mul_one] at h
+    exact h.trans hRn
+  have hξb : ‖WithLp.toLp 2 ξb‖ = 1 := by
+    have h := EuclideanSpace.norm_vecKron (WithLp.toLp 2 blank) (WithLp.toLp 2 (U *ᵥ blank))
+    have hUb : ‖WithLp.toLp 2 (U *ᵥ blank)‖ = 1 := by
+      rw [norm_toLp_mulVec_of_conjTranspose_mul_self hU', hblank]
+    rw [hblank, hUb, mul_one] at h
+    exact h
+  obtain ⟨u0, hXu, hYu, hZu, hLt⟩ := amplification_exists_goodRealization (M := M) hJ hΔ hC₀
+    hC₃ hc₃ htail hnN hh hhJ hΩ hgap hspan hcard hI0 hw0 hBblocks hξb hBn hζn
+  -- The enlarged sites and the transported operators and vectors.
+  let N := graphNeighborhood (planeDomainGraph Λ) S₀ (2 * r)
+  have hS₀N : S₀ ⊆ N := ManyBody.subset_graphNeighborhood
+  have hR₀supp : Rp.submatrix (ancillaSplit q X) (ancillaSplit q X) ∈
+      ManyBody.supportedOperators (fun _ ↦ Fin q)
+        (N.disjSum (Finset.univ.disjSum ∅) : Finset (AncillaSites Λ X)) := by
+    rw [hRsum]
+    exact ManyBody.supportedOperators_mono (Finset.coe_subset.mpr
+      (Finset.disjSum_mono (hXYS ▸ hS₀N) le_rfl))
+      (sum_kronecker_submatrix_ancillaSplit_mem_supportedOperators E hPR _)
+  exact amplification_mutualInformation_le_of_goodRealization hΩ hXY (hXS.trans hS₀N) hJset
+    hblank (p := p) (φ := φ) (η := η) rfl rfl hφ1 hη1 hR₀supp hcol hM₀ hζn (k := k)
+    (fun i => (hk i).2.1) (fun i => (hk i).2.2) Pr u0 hLt.2 hn1 hq
+    ((Nat.cast_le.mpr (Finset.card_le_card hXS)).trans hcard) hgr hadj hXu hYu hZu X' hX'
+
 /-- **Proposition 10.2 with named constants** (`prop:amplification`, `09-amplification.tex`
 lines 261–296, proof at lines 298–576), for the Hamiltonian parameters `q, R, J`, a gap
 `Δ > 0`, `C₀ > 0` and an integer `M`. Let `C₃ ≥ 0`, `c₃ > 0` be the constants of the
@@ -304,25 +743,8 @@ theorem amplificationBound_of_locality {q R : ℕ} {J Δ C₀ C₃ c₃ : ℝ} (
       exact mul_nonneg hC₂0 (by positivity)
     refine ⟨0, h0, ?_, hcol 0 h0⟩
     intro X' _ Jset _
-    have hempty : IsEmpty ↥Λ := by
-      by_contra hne
-      rw [not_isEmpty_iff] at hne
-      obtain ⟨v⟩ := hne
-      rcases hdeg with hq0 | hJneg
-      · subst hq0
-        have : IsEmpty (↥Λ → Fin 0) := ⟨fun c => (c v).elim0⟩
-        have hz : Ω = 0 := by
-          ext c
-          exact (IsEmpty.false c).elim
-        rw [hz, norm_zero] at hΩ
-        exact zero_ne_one hΩ
-      · have hadm : IsAdmissibleSupport Λ R {v} := ⟨Finset.singleton_nonempty v,
-          fun x hx y hy => by
-            rw [Finset.mem_singleton] at hx hy
-            subst hx hy
-            exact ⟨SimpleGraph.Walk.nil, Nat.zero_le _⟩⟩
-        linarith [hhJ ⟨{v}, hadm⟩, norm_nonneg (h.term ⟨{v}, hadm⟩)]
-    rw [Finset.eq_empty_of_isEmpty X']
+    have hempty := isEmpty_of_amplification_degenerate hhJ hΩ hdeg
+    rw [Finset.eq_empty_of_isEmpty X', Finset.eq_empty_of_isEmpty Jset]
     calc _ = (0 : ℝ) := by
           simp [ManyBody.regionMutualInformation, ManyBody.regionEntropy_empty _ Ω hΩ]
       _ ≤ _ := mul_nonneg hC₂0 (by positivity)
@@ -337,16 +759,10 @@ theorem amplificationBound_of_locality {q R : ℕ} {J Δ C₀ C₃ c₃ : ℝ} (
   set α := kernelExponent pw with hαdef
   have hα : 0 < α := kernelExponent_pos hpw
   set K := 4 * (M + 2) with hKdef
-  have hK1 : 1 ≤ K := by omega
-  -- Constants of the local-products lemma, the gap and the scales.
+  -- Constants of the local-products lemma, the gap and the radius.
   have hμ : (0 : ℝ) ≤ ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) := Nat.cast_nonneg _
-  set Ct := constraintWordTruncationPrefactor ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) C₃
-    with hCtdef
-  have hCt : 0 ≤ Ct := constraintWordTruncationPrefactor_nonneg hμ C₃
   set ct := c₃ / 2 with hctdef
   have hct : 0 < ct := half_pos hc₃
-  set Ao := latticeOmissionPrefactor R C₃ c₃ pw with hAodef
-  have hAo : 0 ≤ Ao := channelOmissionPrefactor_nonneg hμ C₃ 2 c₃ _
   set vo := latticeOmissionRate R C₃ c₃ pw with hvodef
   have hvo : 0 < vo := channelOmissionRate_pos hμ C₃ 2 c₃ _
   set γ := latticeOmissionExponent c₃ pw with hγdef
@@ -357,20 +773,14 @@ theorem amplificationBound_of_locality {q R : ℕ} {J Δ C₀ C₃ c₃ : ℝ} (
   have hg : 0 < g := div_pos hΔ hcs
   set c := min ct γ with hcdef
   have hc : 0 < c := lt_min hct hγ
-  set Cg := Ct + Ao with hCgdef
-  have hCg : 0 ≤ Cg := add_nonneg hCt hAo
   set C' := amplificationRadiusConstant g vo c with hC'def
   have hC' : 0 ≤ C' := by rw [hC'def, amplificationRadiusConstant]; positivity
   set C₂ := C₀ * Real.log q with hC₂def
-  have hC₂ : 0 ≤ C₂ := mul_nonneg hC₀.le (Real.log_nonneg (by exact_mod_cast hq))
-  have hNg : goodRealizationThreshold Cg C₀ c α ≤ n := (le_max_left _ _).trans hnN
-  have hNt : typicalProjectionThreshold q R J Δ C₀ K ≤ n := (le_max_right _ _).trans hnN
   have hC₂eq : amplificationConstant q R J Δ C₀ C₃ c₃ M =
       max (amplificationRadiusCoefficient g C' C₀ α (Exponents.amplificationEpsilon : ℝ) K)
         (8 * √9 * (1 + C₂)) := rfl
   rw [hC₂eq]
   have hn1 : 1 ≤ n := by omega
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
   -- The regions of Proposition 10.2.
   set L := ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ with hLdef
   set X := A.filter fun x ↦ x.val ∈ T with hXdef
@@ -384,7 +794,6 @@ theorem amplificationBound_of_locality {q R : ℕ} {J Δ C₀ C₃ c₃ : ℝ} (
   have hXYS : X ∪ Y = S₀ := Finset.union_sdiff_of_subset hXS
   -- The scales `w = n^{3/5}`, `t_*` and `r`.
   set w : ℝ := (n : ℝ) ^ ((3 : ℝ) / 5) with hwdef
-  have hw0 : 0 ≤ w := Real.rpow_nonneg hn0.le _
   set I := ManyBody.regionMutualInformation Ω X (X ∪ Y)ᶜ with hIdef
   have hII : I ≤ C₀ * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) := by
     rw [hIdef, hXYS]
@@ -392,13 +801,7 @@ theorem amplificationBound_of_locality {q R : ℕ} {J Δ C₀ C₃ c₃ : ℝ} (
   have hI0 : 0 ≤ I := ManyBody.regionMutualInformation_nonneg _ Ω hΩ _ _
     (disjoint_compl_right.mono_left Finset.subset_union_left)
   set t : ℝ := amplificationTime g I w K n with htdef
-  have hKlog : 0 ≤ (K : ℝ) * Real.log n :=
-    mul_nonneg (Nat.cast_nonneg K) (Real.log_nonneg (by exact_mod_cast hn1))
-  have ht0 : 0 ≤ t :=
-    mul_nonneg (div_nonneg (by norm_num) hg.le) (add_nonneg (add_nonneg hI0 hw0) hKlog)
   set r := amplificationRadius C' α t K n with hrdef
-  set M₀ := Real.exp ((I + 3 * w) / 2) with hM₀def
-  have hM₀ : 1 ≤ M₀ := Real.one_le_exp (by positivity)
   have hr : (r : ℝ) ≤ max (amplificationRadiusCoefficient g C' C₀ α
       (Exponents.amplificationEpsilon : ℝ) K) (8 * √9 * (1 + C₂)) *
         (n : ℝ) ^ (Exponents.radiusExponent : ℝ) := by
@@ -414,245 +817,9 @@ theorem amplificationBound_of_locality {q R : ℕ} {J Δ C₀ C₃ c₃ : ℝ} (
     exact hr.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
   refine ⟨r, hr, ?_, hcol r hr⟩
   intro X' hX' Jset hJset
-  -- The typical projections and the restoring operator, with the ancillas as spectators.
-  have hfail := typicalProjectors_three_cuts_of_threshold_le hq R hJ hΔ hC₀.le K n hNt
-      Λ h hh hhJ E₀ Ω
-    hΩ hgap hspan X Y (X ∪ Y) hXcut hYcut
-    (by rw [hXYS]; exact hScut)
-  let x₀ : RegionalConfiguration q X := fun _ => 0
-  let blank : RegionalConfiguration q X → ℂ := fun x => if x = x₀ then 1 else 0
-  have hblank : ‖WithLp.toLp 2 blank‖ = 1 := norm_toLp_single_eq_one x₀
-  let U := restoringEigenbasis Ω X
-  obtain ⟨hU, hU'⟩ := restoringEigenbasis_unitary Ω X
-  let 𝒲 := restoringTransport Ω X Y hXY
-  let p := (ManyBody.regionState_isHermitian X Ω).eigenvalues
-  let E := Entropy.typicalSet p (ManyBody.regionEntropy Ω X) w
-  let Tq := typicalProjection Λ q Ω Y w
-  let Q := restoringCutProjection Ω X Y hXY w
-  let ψ := restoringVector Ω X Y hXY
-  let Rp := 𝒲 * Entropy.restoringGlobal E p blank blank Q Tq * 𝒲ᴴ
-  let Bp := 𝒲 * Entropy.restoringColumnGlobal E p blank blank Q Tq * 𝒲ᴴ
-  let φ := 𝒲 *ᵥ (Entropy.restoringCopy blank blank ψ).ofLp
-  let η := 𝒲 *ᵥ (Entropy.restoringRestored p ψ).ofLp
-  let ξb : RegionalConfiguration q X × RegionalConfiguration q X → ℂ :=
-    fun c => blank c.1 * (U *ᵥ blank) c.2
-  obtain ⟨hφ1, hη1, hRn, hBn, hcol, hgr, hadj⟩ := restoringTransport_estimates Ω hΩ X Y hXY w
-    ((n : ℝ) ^ (-(2 * K : ℝ))) (hfail X (by simp)).2.2.2 (hfail Y (by simp)).2.2.2
-    (hfail (X ∪ Y) (by simp)).2.2.2 blank blank blank hblank hblank hblank
-  have hφ1 : ‖WithLp.toLp 2 φ‖ = 1 := hφ1
-  have hη1 : ‖WithLp.toLp 2 η‖ = 1 := hη1
-  have hRn : ‖Rp‖ ≤ M₀ := hRn
-  have hBn : ‖Bp‖ ≤ M₀ := hBn
-  have hcol : Rp *ᵥ φ = Bp *ᵥ fun c => Ω c.1 * ξb c.2 := hcol
-  rw [sqrt_rpow_neg_two_mul] at hadj
-  -- The supports of `B₀` and `R₀`.
-  obtain ⟨PB, AB, hPB, hBsum⟩ :=
-    restoringTransport_restoringColumnGlobal_eq_sum Ω X Y hXY E p blank blank Q Tq
-  have hBsum : Bp = ∑ i ∈ E ×ˢ Finset.univ, PB i ⊗ₖ AB i := hBsum
-  have hBblocks : ∀ x y : RegionalConfiguration q X × RegionalConfiguration q X,
-      (Matrix.of fun σ τ => Bp (σ, x) (τ, y)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S₀ := by
-    intro x y
-    rw [hBsum, ← hXYS]
-    exact block_mem_supportedOperators_of_eq_sum _ hPB AB x y
-  obtain ⟨PR, hPR, hRsum⟩ :=
-    restoringTransport_restoringGlobal_eq_sum Ω X Y hXY E p blank blank Q Tq
-  have hRsum : Rp = ∑ x ∈ E, PR x ⊗ₖ (Entropy.basisColumn x blank ⊗ₖ
-      (1 : Matrix (RegionalConfiguration q X) (RegionalConfiguration q X) ℂ)) := hRsum
-  -- Anchors and the exact positive constraints.
-  let a : AdmissibleSupport Λ R → ↥Λ := fun Z => Z.2.1.choose
-  have ha : ∀ Z, a Z ∈ Z.1 := fun Z => Z.2.1.choose_spec
-  let k := fun i : AdmissibleSupport Λ R =>
-    positiveConstraint cs (centeredFilter pw (Δ / 2) h.hamiltonian Ω (h.term i))
-  obtain ⟨-, hk, -⟩ := latticePositiveConstraints_of_locality hpw R hJ hΔ htail Λ h hh
-      hhJ a ha E₀ Ω hΩ
-      hgap hspan
-  have hk : ∀ i, 0 ≤ k i ∧ k i ≤ 1 ∧ k i *ᵥ WithLp.ofLp Ω = 0 := hk
-  let Pr := fun i : AdmissibleSupport Λ R => a i ∈ graphNeighborhood (planeDomainGraph Λ) S₀ r
-  let tt : ℝ≥0 := ⟨t, ht0⟩
-  have htt : (tt : ℝ) = t := rfl
-  let μ := PoissonWord.measure (AdmissibleSupport Λ R) tt
-  -- The vector `ζ = R₀ φ`, its excited component and the blank pair `ξ`.
-  let ζ : (↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X) → ℂ :=
-    Rp *ᵥ φ
-  let Pg := vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))
-  let ξe : EuclideanSpace ℂ ((↥Λ → Fin q) × (RegionalConfiguration q X ×
-      RegionalConfiguration q X)) :=
-    toEuclideanLin ((1 - Pg) ⊗ₖ (1 : Matrix (RegionalConfiguration q X ×
-      RegionalConfiguration q X) (RegionalConfiguration q X × RegionalConfiguration q X) ℂ))
-        (WithLp.toLp 2 ζ)
-  have hζn : ‖WithLp.toLp 2 ζ‖ ≤ M₀ := by
-    have h := Rp.l2_opNorm_mulVec (WithLp.toLp 2 φ)
-    rw [hφ1, mul_one] at h
-    exact h.trans hRn
-  have hPg : IsStarProjection Pg :=
-    Entropy.blankOuterProduct_isStarProjection _ (by simpa using hΩ)
-  have hξen : ‖ξe‖ ≤ M₀ := by
-    have h := ((1 - Pg) ⊗ₖ (1 : Matrix (RegionalConfiguration q X × RegionalConfiguration q X)
-      (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)).l2_opNorm_mulVec
-        (WithLp.toLp 2 ζ)
-    have h1 : ‖(1 - Pg) ⊗ₖ (1 : Matrix (RegionalConfiguration q X × RegionalConfiguration q X)
-        (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)‖ ≤ 1 :=
-      (l2_opNorm_kronecker_one_le _).trans hPg.one_sub.norm_le
-    calc ‖ξe‖ ≤ _ := h
-      _ ≤ 1 * M₀ := mul_le_mul h1 hζn (norm_nonneg _) zero_le_one
-      _ = M₀ := one_mul _
-  have hξb : ‖WithLp.toLp 2 ξb‖ = 1 := by
-    have h := EuclideanSpace.norm_vecKron (WithLp.toLp 2 blank) (WithLp.toLp 2 (U *ᵥ blank))
-    have hUb : ‖WithLp.toLp 2 (U *ᵥ blank)‖ = 1 := by
-      rw [norm_toLp_mulVec_of_conjTranspose_mul_self hU', hblank]
-    rw [hblank, hUb, mul_one] at h
-    exact h
-  -- The three random variables on one clock realization.
-  let Xrv : PoissonWord.Word (AdmissibleSupport Λ R) → ℝ := fun u =>
-    ‖toEuclideanLin (contractionWord k u.1 u.2 ⊗ₖ (1 : Matrix (RegionalConfiguration q X ×
-      RegionalConfiguration q X) (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)) ξe‖
-  let Dl : List (AdmissibleSupport Λ R) → (↥Λ → Fin q) × (RegionalConfiguration q X ×
-      RegionalConfiguration q X) → ℂ := fun l =>
-    ((l.reverse.map fun i => CFC.sqrt (1 - k i)).prod ⊗ₖ (1 : Matrix (RegionalConfiguration q X ×
-      RegionalConfiguration q X) (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)) *ᵥ
-        (Bp *ᵥ fun x => WithLp.ofLp Ω x.1 * ξb x.2)
-  let Yrv : PoissonWord.Word (AdmissibleSupport Λ R) → ℝ := fun u =>
-    ‖WithLp.toLp 2 (Dl (List.ofFn u.2) - Dl ((List.ofFn u.2).filter fun i => decide (Pr i)))‖
-  let Dret : PoissonWord.Word (AdmissibleSupport Λ R) →
-      Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ := fun u =>
-    contractionWord (fun i : {i // Pr i} => k i) (PoissonWord.partitionWords Pr u).1.1
-      (PoissonWord.partitionWords Pr u).1.2
-  let kr := fun i : {i // Pr i} => ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i)
-      r)
-      (k i)
-  let Lt : PoissonWord.Word (AdmissibleSupport Λ R) →
-      Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ := fun u =>
-    contractionWord kr (PoissonWord.partitionWords Pr u).1.1
-      (PoissonWord.partitionWords Pr u).1.2
-  let Zrv : PoissonWord.Word (AdmissibleSupport Λ R) → ℝ := fun u => M₀ * ‖Dret u - Lt u‖
-  obtain ⟨hXint, hXle⟩ := latticeConstraintWord_excitedProjection_decay hpw R hJ hΔ Λ h hh hhJ E₀ Ω
-    hΩ hgap hspan (WithLp.toLp 2 ζ) tt
-  have hXint : Integrable (fun u => Xrv u ^ 2) μ := hXint
-  have hXle : (∫ u, Xrv u ^ 2 ∂μ) ≤ Real.exp (-(Δ / cs) * t) * ‖ξe‖ ^ 2 := hXle
-  obtain ⟨hYint, hYle⟩ := latticeConstraintWord_omission_of_positiveConstraints
-    hpw R hC₃ hc₃ (latticePositiveConstraints_of_locality hpw R hJ hΔ htail) Λ h hh hhJ a
-        ha E₀ Ω hΩ hgap
-      hspan
-    _ S₀ Bp hBblocks ξb hξb r tt
-  have hYint : Integrable Yrv μ := hYint
-  have hYle : (∫ u, Yrv u ∂μ) ≤ Ao * t * S₀.card * ‖Bp‖ *
-      Real.exp (vo * t - γ * (r : ℝ) ^ α) := hYle
-  obtain ⟨hZint, hZle, hLt⟩ := latticeConstraintWord_truncation_of_positiveConstraints
-    R hC₃ (latticePositiveConstraints_of_locality hpw R hJ hΔ htail) Λ h hh hhJ a ha E₀ Ω
-        hΩ hgap hspan S₀
-      r tt
-  have hZint : Integrable (fun u => ‖Dret u - Lt u‖) μ := hZint
-  have hZle : (∫ u, ‖Dret u - Lt u‖ ∂μ) ≤ Ct * t * S₀.card * (1 + (r : ℝ)) ^ 2 *
-      Real.exp (-(ct * (r : ℝ) ^ α)) := hZle
-  have hLt : ∀ u, ‖Lt u‖ ≤ 1 ∧ Lt u ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (graphNeighborhood (planeDomainGraph Λ) S₀ (2 * r) : Finset ↥Λ) := hLt
-  -- Markov's inequality and a union bound: a good realization.
-  have hrα : 0 ≤ (r : ℝ) ^ α := Real.rpow_nonneg (Nat.cast_nonneg r) α
-  have hS0 : (0 : ℝ) ≤ S₀.card := Nat.cast_nonneg _
-  have hM₀0 : 0 ≤ M₀ := (Real.exp_pos _).le
-  obtain ⟨u0, hXu, hYu, hZu⟩ := good_realization_of_threshold_le hg hvo.le hc hCg hC₀.le hα hK1
-    n hNg I w hI0 hw0 S₀.card hcard μ Xrv Yrv Zrv hXint
-    (Filter.Eventually.of_forall fun u => norm_nonneg _) hYint
-    (Filter.Eventually.of_forall fun u => mul_nonneg hM₀0 (norm_nonneg _))
-    (hZint.const_mul M₀)
-    (by
-      have h1 : Real.exp (-(Δ / cs) * t) * ‖ξe‖ ^ 2 ≤ Real.exp (-(g * t)) * M₀ ^ 2 := by
-        rw [neg_mul]
-        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hξen 2)
-          (Real.exp_pos _).le
-      exact (hXle.trans h1).trans_eq (mul_comm _ _))
-    (by
-      have hCgt : 0 ≤ Cg * t * S₀.card := mul_nonneg (mul_nonneg hCg ht0) hS0
-      have e1 : Real.exp (vo * t - γ * (r : ℝ) ^ α) ≤ Real.exp (vo * t - c * (r : ℝ) ^ α) :=
-        Real.exp_le_exp.mpr
-          (sub_le_sub_left (mul_le_mul_of_nonneg_right (min_le_right ct γ) hrα) _)
-      have e2 : Ao * t * S₀.card * ‖Bp‖ ≤ Cg * t * S₀.card * M₀ :=
-        mul_le_mul (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-          (le_add_of_nonneg_left hCt) ht0)
-          hS0) hBn (norm_nonneg _) hCgt
-      exact hYle.trans (mul_le_mul e2 e1 (Real.exp_pos _).le (mul_nonneg hCgt hM₀0)))
-    (by
-      rw [integral_const_mul]
-      have hr2 : (0 : ℝ) ≤ (1 + (r : ℝ)) ^ 2 := sq_nonneg _
-      have hCgt : 0 ≤ Cg * t * S₀.card * (1 + (r : ℝ)) ^ 2 :=
-        mul_nonneg (mul_nonneg (mul_nonneg hCg ht0) hS0) hr2
-      have e1 : Real.exp (-(ct * (r : ℝ) ^ α)) ≤ Real.exp (-(c * (r : ℝ) ^ α)) :=
-        Real.exp_le_exp.mpr
-          (neg_le_neg (mul_le_mul_of_nonneg_right (min_le_left ct γ) hrα))
-      have e2 : Ct * t * S₀.card * (1 + (r : ℝ)) ^ 2 ≤ Cg * t * S₀.card * (1 + (r : ℝ)) ^ 2 :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hAo) ht0) hS0) hr2
-      have e3 := mul_le_mul_of_nonneg_left (hZle.trans (mul_le_mul e2 e1 (Real.exp_pos _).le
-        hCgt)) hM₀0
-      exact e3.trans_eq (by ring))
-  let ε : ℝ := ((n : ℝ) ^ K)⁻¹
-  have hε0 : 0 ≤ ε := by positivity
-  have hε1 : ε ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast hn1))
-  -- The enlarged sites and the transported operators and vectors.
-  let sp := ancillaSplit q X
-  let N := graphNeighborhood (planeDomainGraph Λ) S₀ (2 * r)
-  have hS₀N : S₀ ⊆ N := ManyBody.subset_graphNeighborhood
-  let I₂ := (1 : Matrix (RegionalConfiguration q X × RegionalConfiguration q X)
-    (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)
-  have hsubk (A B : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ) :
-      (A - B) ⊗ₖ I₂ = A ⊗ₖ I₂ - B ⊗ₖ I₂ := by
-    ext i j
-    simp only [kroneckerMap_apply, Matrix.sub_apply, sub_mul]
-  let Dfull := contractionWord k u0.1 u0.2
-  have hkle : ∀ i, k i ≤ 1 := fun i => (hk i).2.1
-  have hkΩ : ∀ i, k i *ᵥ WithLp.ofLp Ω = 0 := fun i => (hk i).2.2
-  have hR₀supp : Rp.submatrix sp sp ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (N.disjSum (Finset.univ.disjSum ∅) : Finset (AncillaSites Λ X)) := by
-    rw [hRsum]
-    exact ManyBody.supportedOperators_mono (Finset.coe_subset.mpr
-      (Finset.disjSum_mono (hXYS ▸ hS₀N) le_rfl))
-      (sum_kronecker_submatrix_ancillaSplit_mem_supportedOperators E hPR _)
-  obtain ⟨U₁, hU₁supp, hU₁unit, hU₁err⟩ := exists_ancilla_unitary_of_good_realization hR₀supp
-    (hLt u0).2 (D := Dfull) (Dret := Dret u0) (g := (Pg ⊗ₖ I₂) *ᵥ ζ) (M₀ := M₀) (ε := ε)
-    (a := 3 * ε + ε) hφ1 hη1 hζn
-    (by
-      rw [mulVec_mulVec, ← mul_kronecker_mul, Matrix.one_mul,
-        contractionWord_mul_vecMulVec_self k hkle hkΩ])
-    hgr
-    (by
-      have hsub : Rp *ᵥ φ - (Pg ⊗ₖ I₂) *ᵥ ζ = ((1 - Pg) ⊗ₖ I₂) *ᵥ ζ := by
-        rw [hsubk, sub_mulVec, one_kronecker_one, one_mulVec]
-      rw [hsub]
-      exact hXu)
-    (by
-      rw [hsubk, sub_mulVec, hcol]
-      have h1 : Dfull = ((List.ofFn u0.2).reverse.map fun i => CFC.sqrt (1 - k i)).prod :=
-        contractionWord_eq_prod_reverse k _ _
-      have h2 : Dret u0 = (((List.ofFn u0.2).filter fun i => decide (Pr i)).reverse.map
-          fun i => CFC.sqrt (1 - k i)).prod := contractionWord_partitionWords_fst Pr k u0
-      rw [h1, h2]
-      exact hYu)
-    hZu
-    (by
-      have hfix : toEuclideanCLM (𝕜 := ℂ) (Dret u0)ᴴ Ω = Ω := by
-        apply WithLp.ofLp_injective 2
-        rw [ofLp_toEuclideanCLM]
-        exact conjTranspose_contractionWord_mulVec_self (fun i : {i // Pr i} => k i)
-          (fun i => hkle i) (fun i => hkΩ i) _ _
-      have hLΩ := norm_truncated_adjoint_sub_le (L' := Lt u0) hfix hΩ.le hM₀ hZu
-      have h := hadj (Lt u0)
-      have hLΩ' : ‖WithLp.toLp 2 ((Lt u0)ᴴ *ᵥ WithLp.ofLp Ω) - Ω‖ ≤ ε := hLΩ
-      linarith only [h, hLΩ'])
-  -- The entropy comparison on the enlarged sites.
-  have hδ : ‖WithLp.toLp 2 (U₁ *ᵥ (φ ∘ sp)) - WithLp.toLp 2 (η ∘ sp)‖ ≤
-      9 * (n : ℝ) ^ (-(K : ℝ) / 2) := by
-    rw [← sqrt_inv_pow_eq_rpow]
-    exact hU₁err.trans (unitary_error_le hε0 hε1)
-  have hdim : (X.card : ℝ) * Real.log q ≤ C₂ * (n : ℝ) ^ 2 := by
-    have hX : (X.card : ℝ) ≤ C₀ * (n : ℝ) ^ 2 :=
-      (Nat.cast_le.mpr (Finset.card_le_card hXS)).trans hcard
-    have hlogq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-    calc (X.card : ℝ) * Real.log q ≤ C₀ * (n : ℝ) ^ 2 * Real.log q :=
-          mul_le_mul_of_nonneg_right hX hlogq
-      _ = C₂ * (n : ℝ) ^ 2 := by rw [hC₂def]; ring
-  refine (mutualInformation_le_of_ancilla_unitary hΩ hXY (hXS.trans hS₀N) hJset hblank hblank
-    hφ1 hη1 hU₁supp hU₁unit hn1 le_rfl hδ hdim X' hX').trans ?_
-  exact mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
+  exact (amplification_mutualInformation_le hq hJ hΔ hC₀ hC₃ hc₃ htail hn1 hnN hh hhJ hΩ hgap
+    hspan hXY hXYS hcard hXcut hYcut hScut X' hX' Jset hJset).trans
+    (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
 
 /-- The constant `C₂` of Proposition 10.2 at the integer `M`, at the named filter-locality
 constants `C₃ = latticePositiveConstraintConst R J Δ p` and

@@ -133,13 +133,13 @@ theorem exists_physical_dg_interval_tree_unit_mps :
     G rG g u epsilonRef b m v ell D
   obtain ⟨hell, hlogD, B, hB, hlogB, hfamilies⟩ :=
     hphysical L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨hell, hlogD, B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨hell, hlogD, B, hB, hlogB, ?_⟩
   intro Dref xi width hwidth
   obtain ⟨N, F, hN, hparents⟩ := hfamilies
   refine ⟨N, F, hN, ?_⟩
   intro beta hbeta hbeta1 A s count
   obtain ⟨hscount, operation, hliteral, htree, hmps⟩ := hparents beta hbeta hbeta1
-  refine ⟨hscount, operation, hliteral, htree, hmps, ?_⟩
+  with_reducible refine ⟨hscount, operation, hliteral, htree, hmps, ?_⟩
   intro root nativeRoot
   have hroot := (htree 0 L (Nat.zero_le L) le_rfl).1
   have hclose : Submodule.IsCloseTo (3 / 200 : ℝ) nativeRoot G :=
@@ -156,6 +156,8 @@ theorem exists_physical_dg_interval_tree_unit_mps :
   · obtain ⟨localVector, hlocal, rfl⟩ := hφroot
     change IsOpenMPS L q (1000000 * Dref ^ 2 * (L + 1) * count ^ 2)
       (WithLp.ofLp (fullIntervalEquiv L q localVector))
-    simpa only [fullIntervalEquiv_apply] using hmps localVector hlocal
+    have h := hmps localVector hlocal
+    simp only [fullIntervalEquiv_apply] at h ⊢
+    with_reducible exact h
 
 end TNLean.MPS.AreaLaw

@@ -64,6 +64,17 @@ namespace TNLean.MPS.AreaLaw
 
 open Matrix
 
+/-- The low spectral span of a symmetric operator does not depend on how the operator is
+written. -/
+private theorem spectralSpanLE_eigenvectorBasis_congr {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {T T' : E →ₗ[ℂ] E}
+    (hT : T.IsSymmetric) (hT' : T'.IsSymmetric) (h : T = T') {n : ℕ}
+    (hn : Module.finrank ℂ E = n) (c : ℝ) :
+    Submodule.spectralSpanLE (hT.eigenvectorBasis hn) (hT.eigenvalues hn) c =
+      Submodule.spectralSpanLE (hT'.eigenvectorBasis hn) (hT'.eigenvalues hn) c := by
+  subst h
+  rfl
+
 private theorem exists_chebyshev_nested_word_viability_aux
     {σ ι M R : Type*}
     [Fintype σ] [DecidableEq σ] [Fintype ι]
@@ -105,9 +116,11 @@ private theorem exists_chebyshev_nested_word_viability_aux
   have hupper := hdata.2.2.1
   have hmap := hdata.2.2.2
   have hhigher : higher = Submodule.span ℂ
-      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta1}) := hmap eta1
+      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta1}) :=
+    (hmap eta1).trans (spectralSpanLE_eigenvectorBasis_congr hdata.1 hHm rfl rfl eta1)
   have hlower : lower = Submodule.span ℂ
-      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta0}) := hmap eta0
+      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta0}) :=
+    (hmap eta0).trans (spectralSpanLE_eigenvectorBasis_congr hdata.1 hHm rfl rfl eta0)
   refine (Submodule.exists_isSpectralProjector_chebyshev Hm hHm rfl degree hsep hend hupper).elim
     fun p hpSpec ↦ ?_
   have hdegree := hpSpec.1
@@ -236,6 +249,83 @@ private theorem replace_tail10 {P₁ P₂ P₃ P₄ P₅ P₆ P₇ P₈ P₉ P�
     P₁ ∧ P₂ ∧ P₃ ∧ P₄ ∧ P₅ ∧ P₆ ∧ P₇ ∧ P₈ ∧ P₉ ∧ P₁₀ ∧ R₂ :=
   let ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, r1⟩ := h
   ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, hr h8 h9 h10 r1⟩
+
+/-- The residual at the dyadic count base `m * 2 ^ i` is smaller by the factor `2 ^ (4 * i)`
+than the residual at the base `m`. Scalar step of the dyadic family below. -/
+private theorem dyadic_residual_small (C etaLD w : ℝ) (m i : ℕ) (hC : 100 ≤ C)
+    (hLD : 0 < etaLD) (hm : 2 ≤ m) (hw : 0 < w) :
+    let g := min w 1
+    let ell0 : ℕ := ⌈C * (1 + Real.log (m : ℝ) + Real.log (1 / g)) ^ 2 / g⌉₊
+    let ell : ℕ := ⌈C * (1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g)) ^ 2 / g⌉₊
+    2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) * Real.exp (-((ell0 : ℝ) - etaLD) / 8)) ≤
+        (1 / 200) * w ^ 2 →
+      2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) * Real.exp (-((ell : ℝ) - etaLD) / 8)) ≤
+        (1 / 200 : ℝ) / 2 ^ (4 * i) * w ^ 2 := by
+  intro g ell0 ell hsmall0
+  let u0 := 1 + Real.log (m : ℝ) + Real.log (1 / g)
+  have hg : 0 < g := lt_min hw zero_lt_one
+  have hg1 : g ≤ 1 := min_le_right _ _
+  have hmR : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  have hm0 : (0 : ℝ) < m := by linarith only [hmR]
+  have hlogm : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by linarith only [hmR])
+  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr hg1)
+  have hu0 : 1 ≤ u0 := by dsimp only [u0]; linarith only [hlogm, hlogg]
+  have hlogmi : Real.log ((m * 2 ^ i : ℕ) : ℝ) = Real.log (m : ℝ) + (i : ℝ) * Real.log 2 := by
+    simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat,
+      Real.log_mul hm0.ne' (pow_ne_zero i (by norm_num : (2 : ℝ) ≠ 0)), Real.log_pow]
+  have hushift : 1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g) =
+      u0 + (i : ℝ) * Real.log 2 := by
+    dsimp only [u0]
+    rw [hlogmi]
+    ring
+  have hexp : Real.exp (-((ell : ℝ) - etaLD) / 8) ≤
+      Real.exp (-((ell0 : ℝ) - etaLD) / 8) / (2 : ℝ) ^ (4 * i) := by
+    simpa only [ell, ell0, hushift] using
+      Real.low_density_dyadic_residual_le hC hu0 hg hg1 i etaLD
+  let xi0 := (288 * Real.exp (11 / 8)) * Real.exp (-((ell0 : ℝ) - etaLD) / 8)
+  let xi := (288 * Real.exp (11 / 8)) * Real.exp (-((ell : ℝ) - etaLD) / 8)
+  have hxidecay : xi ≤ xi0 / (2 : ℝ) ^ (4 * i) := by
+    calc
+      xi ≤ (288 * Real.exp (11 / 8)) *
+          (Real.exp (-((ell0 : ℝ) - etaLD) / 8) / (2 : ℝ) ^ (4 * i)) :=
+        mul_le_mul_of_nonneg_left hexp (by positivity)
+      _ = xi0 / (2 : ℝ) ^ (4 * i) := by dsimp only [xi0]; ring
+  calc
+    _ ≤ 2 * (6 + etaLD) * (xi0 / (2 : ℝ) ^ (4 * i)) :=
+      mul_le_mul_of_nonneg_left hxidecay (by linarith only [hLD])
+    _ = (2 * (6 + etaLD) * xi0) / (2 : ℝ) ^ (4 * i) := by ring
+    _ ≤ ((1 / 200 : ℝ) * w ^ 2) / (2 : ℝ) ^ (4 * i) :=
+      div_le_div_of_nonneg_right hsmall0 (by positivity)
+    _ = (1 / 200 : ℝ) / 2 ^ (4 * i) * w ^ 2 := by ring
+
+/-- The squared Chebyshev suppression of the dyadic family at width `w` and range `R` meets the
+count budget. Scalar step of the dyadic family below. -/
+private theorem dyadic_suppression_le {D ell : ℕ} {w R : ℝ} (hw : 0 < w) (hR : 0 < R)
+    (hRup : R ≤ 7 * (ell : ℝ))
+    (htrade : ∀ R : ℝ, 0 < R → R ≤ 7 * (ell : ℝ) →
+      (D : ℝ) ^ 12 * (4 * Real.exp (-(4 * (ell : ℝ) ^ 2 *
+        Real.sqrt ((4 * min w 1 / 5) / R)))) ≤ 1 / 100000) :
+    (D : ℝ) ^ 12 * (2 * Real.exp (-2 * ((ell ^ 2 : ℕ) : ℝ) * Real.sqrt (w / R))) ^ 2 ≤
+      1 / 100000 := by
+  have hgs : 4 * min w 1 / 5 ≤ w := by
+    have hg : 0 < min w 1 := lt_min hw zero_lt_one
+    have hgw : min w 1 ≤ w := min_le_left _ _
+    linarith only [hg, hgw]
+  have hsqrt := Real.sqrt_le_sqrt (div_le_div_of_nonneg_right hgs hR.le)
+  have hDelta : (2 * Real.exp (-2 * ((ell ^ 2 : ℕ) : ℝ) * Real.sqrt (w / R))) ^ 2 ≤
+      4 * Real.exp (-4 * (ell : ℝ) ^ 2 * Real.sqrt ((4 * min w 1 / 5) / R)) := by
+    have heq : (2 * Real.exp (-2 * ((ell ^ 2 : ℕ) : ℝ) * Real.sqrt (w / R))) ^ 2 =
+        4 * Real.exp (-4 * (ell : ℝ) ^ 2 * Real.sqrt (w / R)) := by
+      rw [Nat.cast_pow]
+      rw [mul_pow, ← Real.exp_natCast_mul]
+      norm_num only [Nat.cast_ofNat]
+      congr 2
+      ring
+    rw [heq]
+    apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num)
+    nlinarith only [mul_nonneg (sq_nonneg (ell : ℝ)) (sub_nonneg.mpr hsqrt)]
+  apply (mul_le_mul_of_nonneg_left hDelta (by positivity)).trans
+  simpa only [neg_mul] using htrade _ hR hRup
 
 /-- The actual fixed-bandwidth physical filter family on any prescribed
 region whose symmetric difference with the native retained interval contains
@@ -373,46 +463,9 @@ theorem exists_fixed_bandwidth_regional_dyadic_low_energy_family_of_clause
   have haccuracy :
       (288 * Real.exp (11 / 8)) * Real.exp (-((ell : ℝ) - etaLD) / 8) ≤ 1 ∧
       2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) *
-        Real.exp (-((ell : ℝ) - etaLD) / 8)) ≤ nu * w ^ 2 := by
-    have hxi1 := (hresBudget etaLD hLD.le le_rfl).1
-    let u0 := 1 + Real.log (m : ℝ) + Real.log (1 / g)
-    let ell0 : ℕ := ⌈C * u0 ^ 2 / g⌉₊
-    have hsmall0 := ((hparams m w (hq.trans hqm) hw).2.2.2.1 etaLD hLD.le le_rfl).2
-    have hg : 0 < g := lt_min hw zero_lt_one
-    have hg1 : g ≤ 1 := min_le_right _ _
-    have hmR : (2 : ℝ) ≤ m := by exact_mod_cast hq.trans hqm
-    have hm0 : (0 : ℝ) < m := by linarith only [hmR]
-    have hlogm : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by linarith only [hmR])
-    have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr hg1)
-    have hu0 : 1 ≤ u0 := by dsimp only [u0]; linarith only [hlogm, hlogg]
-    have hlogmi : Real.log (mi : ℝ) = Real.log (m : ℝ) + (i : ℝ) * Real.log 2 := by
-      simp only [mi, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat,
-        Real.log_mul hm0.ne' (pow_ne_zero i (by norm_num : (2 : ℝ) ≠ 0)), Real.log_pow]
-    have hushift : u = u0 + (i : ℝ) * Real.log 2 := by
-      dsimp only [u, u0]
-      rw [hlogmi]
-      ring
-    have hexp : Real.exp (-((ell : ℝ) - etaLD) / 8) ≤
-        Real.exp (-((ell0 : ℝ) - etaLD) / 8) / (2 : ℝ) ^ (4 * i) := by
-      simpa only [ell, ell0, hushift] using
-        Real.low_density_dyadic_residual_le hC hu0 hg hg1 i etaLD
-    let xi0 := (288 * Real.exp (11 / 8)) * Real.exp (-((ell0 : ℝ) - etaLD) / 8)
-    let xi := (288 * Real.exp (11 / 8)) * Real.exp (-((ell : ℝ) - etaLD) / 8)
-    have hxidecay : xi ≤ xi0 / (2 : ℝ) ^ (4 * i) := by
-      calc
-        xi ≤ (288 * Real.exp (11 / 8)) *
-            (Real.exp (-((ell0 : ℝ) - etaLD) / 8) / (2 : ℝ) ^ (4 * i)) :=
-          mul_le_mul_of_nonneg_left hexp (by positivity)
-        _ = xi0 / (2 : ℝ) ^ (4 * i) := by dsimp only [xi0]; ring
-    have hsmall : 2 * (6 + etaLD) * xi ≤ nu * w ^ 2 := by
-      calc
-        _ ≤ 2 * (6 + etaLD) * (xi0 / (2 : ℝ) ^ (4 * i)) :=
-          mul_le_mul_of_nonneg_left hxidecay (by linarith only [hLD])
-        _ = (2 * (6 + etaLD) * xi0) / (2 : ℝ) ^ (4 * i) := by ring
-        _ ≤ ((1 / 200 : ℝ) * w ^ 2) / (2 : ℝ) ^ (4 * i) :=
-          div_le_div_of_nonneg_right hsmall0 (by positivity)
-        _ = nu * w ^ 2 := by dsimp only [nu]; ring
-    exact ⟨hxi1, hsmall⟩
+        Real.exp (-((ell : ℝ) - etaLD) / 8)) ≤ nu * w ^ 2 :=
+    ⟨(hresBudget etaLD hLD.le le_rfl).1, dyadic_residual_small C etaLD w m i hC hLD
+      (hq.trans hqm) hw ((hparams m w (hq.trans hqm) hw).2.2.2.1 etaLD hLD.le le_rfl).2⟩
   refine ⟨hell, hlogD, ?_⟩
   intro hab hbL Jtarget hcollar Φ h0 h1 k A Cross Y K B
   have htargetData :=
@@ -475,28 +528,9 @@ theorem exists_fixed_bandwidth_regional_dyadic_low_energy_family_of_clause
   refine hd.2.2.elim fun M hd ↦ ?_
   have hM := hd.1
   have himprove := hd.2
-  refine ⟨hnest, hupperClose, hlowerClose, ?_, p, hpdegree, hp0, M, hM, ?_⟩
-  · have hgs : 4 * g / 5 ≤ w := by
-      have hg : 0 < g := lt_min hw zero_lt_one
-      have hgw : g ≤ w := min_le_left _ _
-      linarith only [hg, hgw]
-    have hsqrt := Real.sqrt_le_sqrt (div_le_div_of_nonneg_right hgs hR.le)
-    have hDelta : Delta ≤
-        4 * Real.exp (-4 * (ell : ℝ) ^ 2 * Real.sqrt
-          ((4 * g / 5) / (7 * (ell : ℝ) - (E0 + eta - 2 * w)))) := by
-      have heq : Delta = 4 * Real.exp (-4 * (ell : ℝ) ^ 2 * Real.sqrt
-          (w / (7 * (ell : ℝ) - (E0 + eta - 2 * w)))) := by
-        dsimp only [Delta]
-        rw [Nat.cast_pow]
-        rw [mul_pow, ← Real.exp_nat_mul]
-        norm_num only [Nat.cast_ofNat]
-        congr 2
-        ring
-      rw [heq]
-      apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num)
-      nlinarith only [mul_nonneg (sq_nonneg (ell : ℝ)) (sub_nonneg.mpr hsqrt)]
-    apply (mul_le_mul_of_nonneg_left hDelta (by positivity)).trans
-    simpa only [neg_mul] using htrade _ hR hRup
+  refine ⟨by convert hnest using 0, by convert hupperClose using 0,
+    by convert hlowerClose using 0, ?_, p, hpdegree, hp0, M, hM, ?_⟩
+  · exact dyadic_suppression_le (D := D) (ell := ell) hw hR hRup htrade
   · refine hQ L q J N W _ _ Delta ?_
     simpa only [Delta,
       show (E0 + eta - w) - (E0 + eta - 2 * w) = w by ring] using himprove

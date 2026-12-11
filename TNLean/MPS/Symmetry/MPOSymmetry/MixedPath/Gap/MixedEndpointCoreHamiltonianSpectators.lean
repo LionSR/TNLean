@@ -84,7 +84,7 @@ def endpointCoreLastEdgeConfigEquiv (D N : ℕ) :
 registers as spectators. Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
 def endpointCoreInteriorEdgeConfigEquiv (D : ℕ) (i : NonwrappingStart 2 (N + 1)) :
     endpointCoreCfg D (N + 1) ≃ Cfg (D * D) 2 × endpointCoreCfg D (N + 1 - 2) := by
-  let f := cyclicActiveBlockConfigEquiv (α := Fin (D * D)) 2 (by have := i.2; omega) i.1
+  let f := cyclicActiveBlockConfigEquiv (α := Fin (D * D)) 2 (by have := i.property; omega) i.val
   exact
     { toFun := fun κ => ((f κ.2.1).1, (κ.1, (f κ.2.1).2, κ.2.2))
       invFun := fun x => (x.2.1, f.symm (x.1, x.2.2.1), x.2.2.2)
@@ -263,7 +263,8 @@ theorem mixedEndpointActiveNormalizedLocalInteraction_apply_exteriorFiber
       rintro ⟨q, c', ⟨⟩⟩
       rfl
   | interior i =>
-      let f := cyclicActiveBlockConfigEquiv (α := Fin (D₀ * D₀)) 2 (by have := i.2; omega) i.1
+      let f := cyclicActiveBlockConfigEquiv (α := Fin (D₀ * D₀)) 2
+        (by have := i.property; omega) i.val
       rw [mixedEndpointActiveNormalizedLocalInteraction, mixedEndpointActiveEdgePlacement_apply,
         endpointCoreLocalInteraction_apply]
       change Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A₀ 2))

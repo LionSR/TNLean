@@ -387,8 +387,8 @@ theorem hasHaarCointegral_of_pos (hd : SingleBlockHopfData Nf m e dual F L K) :
       Matrix.one_mul, Matrix.mul_one, hJ2 a]
     ext i j; simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]; ring
   let pa : Fin r → ℕ := fun a ↦ Module.finrank ℂ (LinearMap.range (Matrix.toLin' (qM a)))
-  have hpa_le : ∀ a, pa a ≤ m a := fun a ↦ by
-    simpa [Module.finrank_pi] using Submodule.finrank_le (LinearMap.range (Matrix.toLin' (qM a)))
+  have hpa_le : ∀ a, pa a ≤ m a := fun a ↦
+    (Submodule.finrank_le _).trans_eq (by simp)
   let da : Fin r → ℤ := fun a ↦ 2 * (pa a : ℤ) - (m a : ℤ)
   have hJtr : ∀ a, (J a).trace = (da a : ℂ) := fun a ↦ by
     have hqtr : (qM a).trace = (pa a : ℂ) := trace_eq_finrank_range_of_mul_self (hqM2 a)
@@ -450,7 +450,7 @@ theorem hasHaarCointegral_of_pos (hd : SingleBlockHopfData Nf m e dual F L K) :
               Pi.single j (1 : ℂ) ∈ LinearMap.range (Matrix.toLin' (qM a)) := by
             rw [htop]; trivial
           have hfix : qM a *ᵥ Pi.single j (1 : ℂ) = Pi.single j (1 : ℂ) := by
-            rw [← hv, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hqM2 a]
+            rw [← hv, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hqM2 a]
           simpa [Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.one_apply, eq_comm] using
             congrFun hfix i
         exact ⟨1, Or.inl rfl, by

@@ -49,7 +49,7 @@ private theorem toEuclideanLin_mul_rect {m k n : Type*} [Fintype k] [Fintype n]
     [DecidableEq k] [DecidableEq n] (A : Matrix m k ℂ) (B : Matrix k n ℂ) :
     Matrix.toEuclideanLin (A * B) = (Matrix.toEuclideanLin A).comp (Matrix.toEuclideanLin B) := by
   ext x i
-  simp [Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+  simp [Matrix.ofLp_toLpLin, Matrix.mulVec_mulVec]
 
 /-- The Euclidean linear map of the identity matrix is the identity linear endomorphism. -/
 theorem toEuclideanLin_one {n : Type*} [Fintype n] [DecidableEq n] :
@@ -150,8 +150,8 @@ private theorem ker_toEuclideanLin_place_comap_piKronecker
     (hlocal : ∀ u : EuclideanSpace ℂ (RegionConfig X D),
       Matrix.toEuclideanLin K'
         (Matrix.toEuclideanLin
-          (Matrix.piKronecker (ι := fun w : {v // v ∈ D} ↦ X w.1)
-            (κ := fun w ↦ X w.1) (fun w ↦ F w.1)) u) = 0 ↔
+          (Matrix.piKronecker (ι := fun w : {v // v ∈ D} ↦ X w.val)
+            (κ := fun w ↦ X w.val) (fun w ↦ F w.val)) u) = 0 ↔
         Matrix.toEuclideanLin K u = 0)
     (v : EuclideanSpace ℂ (Config X)) :
     Matrix.toEuclideanLin (place D K') (Matrix.toEuclideanLin (Matrix.piKronecker F) v) = 0 ↔
@@ -162,11 +162,14 @@ private theorem ker_toEuclideanLin_place_comap_piKronecker
       EuclideanSpace ℂ (RegionConfig X D × ComplConfig X D) :=
     LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e
   let FD : Matrix (RegionConfig X D) (RegionConfig X D) ℂ :=
-    Matrix.piKronecker (ι := fun w : {v // v ∈ D} ↦ X w.1) (κ := fun w ↦ X w.1) (fun w ↦ F w.1)
+    Matrix.piKronecker (ι := fun w : {v // v ∈ D} ↦ X w.val) (κ := fun w ↦ X w.val)
+      (fun w ↦ F w.val)
   let FC : Matrix (ComplConfig X D) (ComplConfig X D) ℂ :=
-    Matrix.piKronecker (ι := fun w : {v // v ∉ D} ↦ X w.1) (κ := fun w ↦ X w.1) (fun w ↦ F w.1)
+    Matrix.piKronecker (ι := fun w : {v // v ∉ D} ↦ X w.val) (κ := fun w ↦ X w.val)
+      (fun w ↦ F w.val)
   let GC : Matrix (ComplConfig X D) (ComplConfig X D) ℂ :=
-    Matrix.piKronecker (ι := fun w : {v // v ∉ D} ↦ X w.1) (κ := fun w ↦ X w.1) (fun w ↦ G w.1)
+    Matrix.piKronecker (ι := fun w : {v // v ∉ D} ↦ X w.val) (κ := fun w ↦ X w.val)
+      (fun w ↦ G w.val)
   have hGCFC : GC * FC = 1 := by
     simp only [GC, FC, Matrix.piKronecker_mul, hGF, Matrix.piKronecker_one]
   have hplace_zero (M : Matrix (RegionConfig X D) (RegionConfig X D) ℂ)
@@ -179,7 +182,7 @@ private theorem ker_toEuclideanLin_place_comap_piKronecker
       apply PiLp.ext
       intro a
       have h := congrArg (fun z : EuclideanSpace ℂ _ ↦ z (a, s)) hw
-      simp only [Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+      simp only [Matrix.ofLp_toLpLin, Matrix.mulVec, dotProduct,
         Matrix.kroneckerMap_apply, Matrix.one_apply, Fintype.sum_prod_type, PiLp.zero_apply] at h ⊢
       simpa only [mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
         Finset.mem_univ, ↓reduceIte] using h
@@ -187,7 +190,7 @@ private theorem ker_toEuclideanLin_place_comap_piKronecker
       apply PiLp.ext
       rintro ⟨a, s⟩
       have h := congrArg (fun z : EuclideanSpace ℂ _ ↦ z a) (hw s)
-      simp only [Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+      simp only [Matrix.ofLp_toLpLin, Matrix.mulVec, dotProduct,
         Matrix.kroneckerMap_apply, Matrix.one_apply, Fintype.sum_prod_type, PiLp.zero_apply] at h ⊢
       simpa only [mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
         Finset.mem_univ, ↓reduceIte] using h
@@ -268,12 +271,12 @@ theorem ker_toEuclideanLin_placeAlong_comap_piKronecker
   refine Iff.trans ?_ hgoal
   refine iff_of_eq (congrArg (fun z ↦ Matrix.toEuclideanLin (Matrix.reindex ew ew K') z = 0) ?_)
   apply PiLp.ext; intro a
-  simp only [Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct]
+  simp only [Matrix.ofLp_toLpLin, Matrix.mulVec, dotProduct]
   refine Finset.sum_congr rfl fun b _ ↦ congrArg (· * u b) ?_
   simp only [Matrix.piKronecker_apply, Matrix.reindex_apply, Matrix.submatrix_apply]
   convert (Fintype.prod_equiv (windowEquiv w)
     (fun k : W ↦ F (w k) (ew.symm a k) (ew.symm b k))
-    (fun v : {v // v ∈ Finset.univ.map w} ↦ F v.1 (a v) (b v))
+    (fun v : {v // v ∈ Finset.univ.map w} ↦ F v.val (a v) (b v))
     fun k ↦ rfl).symm
 
 /-- A local intertwining identity across a window `w` lifts via `Matrix.piKronecker` to
@@ -293,14 +296,14 @@ theorem piKronecker_mul_placeAlong
   refine piKronecker_mul_place m ?_
   let eX := windowConfigEquiv (X := X) w
   let eY := windowConfigEquiv (X := Y) w
-  have hmD : Matrix.piKronecker (ι := fun a : {v // v ∈ Finset.univ.map w} ↦ X a.1)
-      (κ := fun a ↦ Y a.1) (fun a ↦ m a.1) =
+  have hmD : Matrix.piKronecker (ι := fun a : {v // v ∈ Finset.univ.map w} ↦ X a.val)
+      (κ := fun a ↦ Y a.val) (fun a ↦ m a.val) =
       Matrix.reindex eX eY (Matrix.piKronecker fun u : W ↦ m (w u)) := by
     ext a b
     simp only [Matrix.piKronecker_apply, Matrix.reindex_apply, Matrix.submatrix_apply]
     convert (Fintype.prod_equiv (windowEquiv w)
       (fun k : W ↦ m (w k) (eX.symm a k) (eY.symm b k))
-      (fun v : {v // v ∈ Finset.univ.map w} ↦ m v.1 (a v) (b v))
+      (fun v : {v // v ∈ Finset.univ.map w} ↦ m v.val (a v) (b v))
       fun k ↦ rfl).symm
   convert_to Matrix.reindex eX eY (Matrix.piKronecker fun u : W ↦ m (w u)) *
       Matrix.reindex eY eY K' =
@@ -466,7 +469,7 @@ theorem toEuclideanLin_placeAt_firstPhysicalProj {N : ℕ} (k : Fin N) :
       jointMixedRowSector d₀ d₁ D₀ D₁ k * jointMixedColumnSector d₀ d₁ D₀ D₁ k := by
   rw [jointMixedFirstPhysicalProj_eq_diagonal, placeAt_diagonal]
   ext v σ
-  simp only [Matrix.toEuclideanLin_diagonal_apply, Module.End.mul_apply,
+  simp only [Matrix.toEuclideanLin_diagonal_apply, mul_apply_eq_comp,
     jointMixedRowSector_apply, jointMixedColumnSector_apply, mul_assoc]
 
 private theorem isSymmetricProjection_jointMixedEndpointParentInteraction_zero
@@ -665,7 +668,7 @@ theorem jointMixedFirstEdge_compression_eq_supportProj
           (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2 (blockBoundaryEquiv.symm X))
         (p, j) =
       (jointMixedFirstEdgeCompressedMap A₀ A₁ X) (p, j) := by
-    simp only [Matrix.ofLp_toLpLin, Matrix.toLin'_apply, jointMixedFirstEdgeCompressedMap,
+    simp only [Matrix.ofLp_toLpLin, Matrix.mulVecLin_apply, jointMixedFirstEdgeCompressedMap,
       LinearMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
       Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, Matrix.one_apply,
       Fintype.sum_prod_type, J, Matrix.submatrix_apply, id_eq]
@@ -753,7 +756,7 @@ theorem jointMixedLastEdge_compression_eq_supportProj
           (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2 (blockBoundaryEquiv.symm X))
         (j, q) =
       (jointMixedLastEdgeCompressedMap A₀ A₁ X) (j, q) := by
-    simp only [Matrix.ofLp_toLpLin, Matrix.toLin'_apply, jointMixedLastEdgeCompressedMap,
+    simp only [Matrix.ofLp_toLpLin, Matrix.mulVecLin_apply, jointMixedLastEdgeCompressedMap,
       LinearMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
       Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, Matrix.one_apply,
       Fintype.sum_prod_type, J, Matrix.submatrix_apply, id_eq]
@@ -838,7 +841,7 @@ theorem jointMixedInteriorEdge_compression_eq_parentInteraction
   have hJ_adj_apply (v : EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2))
       (τ : Cfg d₀ 2) :
       Matrix.toEuclideanLin Jᴴ v τ = v (fun k ↦ jointMixedFirstPhysicalIndex d₁ D₀ D₁ (τ k)) := by
-    simp only [Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, J,
+    simp only [Matrix.ofLp_toLpLin, Matrix.mulVec, dotProduct, J,
       Matrix.conjTranspose_apply, Matrix.piKronecker_apply, I₀, Matrix.coordinateInclusion,
       jointMixedFirstPhysicalEmb_apply]
     rw [Finset.sum_eq_single (fun k ↦ jointMixedFirstPhysicalIndex d₁ D₀ D₁ (τ k))]

@@ -31,7 +31,7 @@ private theorem binaryDiagonal_isSymmetricProjection
     (Matrix.toEuclideanLin (Matrix.diagonal f)).IsSymmetricProjection := by
   constructor
   · ext v i
-    simp only [Module.End.mul_apply, Matrix.toEuclideanLin, Matrix.toLpLin_apply,
+    simp only [mul_apply_eq_comp, Matrix.toEuclideanLin, Matrix.toLpLin_apply,
       Matrix.mulVec_diagonal]
     rcases hf i with h | h <;> simp [h]
   · apply Matrix.isSymmetric_toEuclideanLin_iff.mpr
@@ -59,7 +59,7 @@ theorem jointMixedRowSector_commute_columnSector (i j : Fin N) :
       (jointMixedColumnSector d₀ d₁ D₀ D₁ j) := by
   apply (commute_iff_eq _ _).mpr
   ext v σ
-  simp only [Module.End.mul_apply, jointMixedRowSector_apply, jointMixedColumnSector_apply]
+  simp only [mul_apply_eq_comp, jointMixedRowSector_apply, jointMixedColumnSector_apply]
   exact mul_left_comm _ _ _
 
 /-- The first row selector preserves the full joint extended support.

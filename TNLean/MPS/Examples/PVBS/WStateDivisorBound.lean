@@ -61,7 +61,7 @@ theorem lt_gcd_factorial_mul_of_mpv_eq_smul_wIndicator_of_squarefree {D N : ℕ}
   have hkm : k * m = N := Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)
   have hmN : m ∣ N := Nat.div_dvd_of_dvd (Nat.gcd_dvd_left _ _)
   have hcop : m.Coprime D.factorial :=
-    Nat.coprime_div_gcd_of_squarefree hN (Nat.factorial_ne_zero D)
+    Nat.coprime_div_gcd_of_squarefree hN
   have hmB : m <
       2 * max (max 1 (D ^ 2 + 2 * D - 3))
         (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1)) := by

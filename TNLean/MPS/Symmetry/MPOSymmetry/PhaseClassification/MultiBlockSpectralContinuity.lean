@@ -155,7 +155,7 @@ private theorem abs_groundEnergy_sub_le_opNorm {n : Type*} [Fintype n] [Decidabl
         simpa only [hu_norm, one_mul, mul_one] using mul_le_mul_of_nonneg_left hmul (norm_nonneg u)
     have hdiff : (⟪u, Matrix.toEuclideanLin (B - A) u⟫_ℂ).re =
         (⟪u, Matrix.toEuclideanLin B u⟫_ℂ).re - (⟪u, Matrix.toEuclideanLin A u⟫_ℂ).re := by
-      simp [map_sub]
+      rw [map_sub, LinearMap.sub_apply, inner_sub_right, Complex.sub_re]
     linarith
   rw [abs_le]
   exact ⟨by linarith [hone hH₁ hH₂ hE₁mem hE₂min, norm_sub_rev H₂ H₁],
@@ -320,7 +320,7 @@ theorem spectralRadius_sub_unitalStationaryProj_le {d k : ℕ} [NeZero k]
     rcases (quasispectrum_eq_spectrum_union_zero ℂ (Φ Q) ▸ hz) with hmem | h0
     · exact hspecQ z hmem
     · simp only [Set.mem_singleton_iff.mp h0, norm_zero]; exact hq0
-  rw [ENNReal.coe_le_coe, ← NNReal.coe_le_coe, Real.coe_toNNReal _ hq0]
+  rw [eNorm_eq_nnNorm, ENNReal.coe_le_coe, ← NNReal.coe_le_coe, Real.coe_toNNReal _ hq0]
   exact hle
 
 end UnitaryGaugeAndBlockMatch

@@ -115,8 +115,7 @@ theorem twoSiteBondInteraction_eq_parentInteraction_sptFixedPointTensor
   apply hB.ext hP
   rw [← Submodule.orthogonal_orthogonal B.range, hB.isSymmetric.orthogonal_range,
     ← Submodule.orthogonal_orthogonal P.range, hP.isSymmetric.orthogonal_range]
-  congr 1
-  ext v
+  refine congrArg Submodule.orthogonal (Submodule.ext fun v ↦ ?_)
   exact (twoSiteBondInteraction_apply_eq_zero_iff_sptFixedPointTensor D hD v).trans
     (toEuclideanLin_toMatrix'_parentInteraction_apply_eq_zero_iff
       (sptFixedPointTensor D) 2 v).symm

@@ -489,7 +489,7 @@ theorem continuous_ker_hamiltonian_enlargedWeightedCompletedParent_starProjectio
         weightedJointMixedEndpointInterpolation W.w W.A₀ W.A₁ γ x q :=
       (continuous_apply q).comp ((continuous_apply x).comp
         ((continuous_weightedJointMixedEndpointInterpolation W.A₀ W.A₁ W.w).comp
-          continuous_subtype_val))
+          continuous_subtypeVal))
     refine continuous_pi fun i ↦ ?_
     simp only [enlargedWeightedInterpolation, rotatePhysical_apply]
     fun_prop

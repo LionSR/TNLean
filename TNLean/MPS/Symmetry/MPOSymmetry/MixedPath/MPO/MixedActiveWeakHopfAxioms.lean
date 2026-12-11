@@ -557,16 +557,20 @@ private theorem core_antipode_unitaryGauge (C : WordCore Fus ε hε_l hε_r σ)
 private theorem core_antipode_mul_of_isometricFusion (C : WordCore Fus ε hε_l hε_r σ)
     (hIso : ∀ a b, Fus.fusionAnalysis a b = (Fus.fusionSynthesis a b)ᴴ) (f g : PreBialgebraDual σ) :
     let T := dualMapOfEnd σ (Fus.wordBoundaryAntipodeLike σ); T (f * g) = T g * T f := by
+  intro T
   let eB := toBoundarySpaceAlgEquiv (Fus := Fus) (ε := ε) (hε_l := hε_l) (hε_r := hε_r)
-  refine (PreBialgebraDual.dualMapOfEnd_mul_iff σ _).2 (fun X ↦ LinearMap.congr_fun
-    (LinearMap.ext_on_range span_letter_eq_top fun ⟨u, v⟩ ↦ ?_ :
-      Coalgebra.comul ∘ₗ Fus.wordBoundaryAntipodeLike σ = (TensorProduct.comm ℂ _ _).toLinearMap
-        ∘ₗ TensorProduct.map (Fus.wordBoundaryAntipodeLike σ) (Fus.wordBoundaryAntipodeLike σ) ∘ₗ
-          Coalgebra.comul) X) f g
+  suffices key : Coalgebra.comul ∘ₗ Fus.wordBoundaryAntipodeLike σ =
+      (TensorProduct.comm ℂ _ _).toLinearMap ∘ₗ
+        TensorProduct.map (Fus.wordBoundaryAntipodeLike σ) (Fus.wordBoundaryAntipodeLike σ) ∘ₗ
+          Coalgebra.comul from
+    (PreBialgebraDual.dualMapOfEnd_mul_iff σ _).2 (fun X ↦ by
+      simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] using
+        LinearMap.congr_fun key X) f g
+  refine LinearMap.ext_on_range span_letter_eq_top fun ⟨u, v⟩ ↦ ?_
   have hS_l (p q) : Fus.wordBoundaryAntipodeLike σ (letter p q) =
       eB.symm fun c ↦ (Fus.tensor c (q, p))ᴴ :=
     eB.injective <| funext fun _ ↦ by simp [eB, C.hσ_word, CompleteZipperFusionFamily.letter]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, comul_letter, map_sum,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, comul_letter, map_sum,
     TensorProduct.map_tmul, TensorProduct.comm_tmul, hS_l]
   apply Fus.tensorPairEquiv.injective; funext a b
   have hcop : Fus.coproduct (fun c ↦ (Fus.tensor c (v, u))ᴴ) a b =

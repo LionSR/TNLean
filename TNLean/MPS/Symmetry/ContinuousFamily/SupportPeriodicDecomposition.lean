@@ -538,12 +538,13 @@ theorem norm_mpvState_transientCorner_tendsto_zero_of_transfer_spectrum
   have hRadius : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
         (Kraus.transferMap R)) < 1 := by
-    apply spectralRadius_lt_of_forall_quasispectrum_lt (r := 1)
+    apply spectralRadius_lt_of_forall_lt (r := 1)
     intro z hz
     rw [quasispectrum_eq_spectrum_union_zero] at hz
     rcases hz with hz | hz
     · rw [AlgEquiv.spectrum_eq] at hz
       have hlt : ‖z‖ < 1 := lt_of_le_of_lt (hBound z hz) hqOne
+      rw [eNorm_eq_nnNorm]
       exact_mod_cast hlt
     · have hzZero : z = 0 := hz
       rw [hzZero]
