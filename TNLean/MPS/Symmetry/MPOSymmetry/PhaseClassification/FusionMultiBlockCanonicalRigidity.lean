@@ -436,20 +436,20 @@ theorem isClopen_multiBlockGaugeOrbit_of_nonzeroDim (hN : IsFusionRing Nf e dual
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     {F : FusionFSymbols Nf} {L₀ : MultiBlockLSymbols Nf M}
     (hL₀ : L₀ ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F) :
-    IsClopen { x : MultiBlockCoupledPentagonLocus F | MultiBlockLSymbolGaugeEquiv x.1 L₀ } := by
+    IsClopen { x : MultiBlockCoupledPentagonLocus F | MultiBlockLSymbolGaugeEquiv x.val L₀ } := by
   refine ⟨?_, ?_⟩
   · rw [isClosed_induced_iff]
     refine ⟨closure { L : MultiBlockLSymbols Nf M | MultiBlockLSymbolGaugeEquiv L L₀ },
       isClosed_closure, Set.ext fun x ↦ ?_⟩
     exact ⟨fun hx ↦ (closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim hN hMe
-      hL₀).subset ⟨hx, x.2⟩, fun hx ↦ subset_closure hx⟩
+      hL₀).subset ⟨hx, x.property⟩, fun hx ↦ subset_closure hx⟩
   · refine isOpen_iff_mem_nhds.mpr fun x ⟨G, hG⟩ ↦ ?_
-    have hxMem : x.1 ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F :=
+    have hxMem : x.val ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F :=
       hG ▸ multiBlockNonzeroDimCoupledPentagon_regauge_invariant hN hMe F G hL₀
     obtain ⟨U, hUopen, hxU, hUsub⟩ :=
       exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim hN hMe hxMem
-    refine Filter.mem_of_superset ((hUopen.preimage continuous_subtype_val).mem_nhds hxU)
-      fun y hy ↦ (hUsub y.1 hy y.2.2).trans ⟨G, hG⟩
+    refine Filter.mem_of_superset ((hUopen.preimage continuous_subtypeVal).mem_nhds hxU)
+      fun y hy ↦ (hUsub y.val hy y.property.2).trans ⟨G, hG⟩
 
 /-- Every unitary fusion-ring coupled-pentagon solution automatically satisfies
 `HasNonzeroMultiBlockGlobalDim` (`Re(λ_t(L)) > 0`). -/

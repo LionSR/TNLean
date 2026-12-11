@@ -58,7 +58,7 @@ theorem singleBlockDualCoordLM_apply {r : ℕ} {m : Fin r → ℕ} (p : SingleBl
 theorem exists_pow_eq_of_ne_zero {c : ℂ} (hc : c ≠ 0) {k : ℕ} (hk : 0 < k) :
     ∃ α : ℂ, α ≠ 0 ∧ α ^ k = c := by
   refine ⟨Complex.exp (Complex.log c / k), Complex.exp_ne_zero _, ?_⟩
-  rw [← Complex.exp_nat_mul, mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hk.ne'),
+  rw [← Complex.exp_natCast_mul, mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hk.ne'),
     Complex.exp_log hc]
 
 /-- **Weyl unitarian trick:** any complex matrix `h` with `h ^ k = 1` (`0 < k`) is similar to a
@@ -78,7 +78,8 @@ theorem trace_mul_trace_pow_pred_of_pow_eq_one {n k : ℕ} (hk : 0 < k)
         rw [mul_comm, Complex.mul_conj', ← Complex.ofReal_pow, Complex.ofReal_re]
       have h0 : ∑ t : Fin k, ∑ i, ‖((h ^ t.val) *ᵥ v) i‖ ^ 2 = 0 := by
         have hre : (dotProduct (star v) (H *ᵥ v)).re = 0 := by
-          rw [Matrix.toLin'_apply] at hv; rw [hv, dotProduct_zero, Complex.zero_re]
+          rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv; rw [hv, dotProduct_zero,
+                                                                       Complex.zero_re]
         simpa only [H, Matrix.sum_mulVec, dotProduct_sum, Complex.re_sum, hterm] using hre
       have hz0 := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
         sq_nonneg _)).mp h0 ⟨0, hk⟩ (Finset.mem_univ _)
@@ -88,10 +89,12 @@ theorem trace_mul_trace_pow_pred_of_pow_eq_one {n k : ℕ} (hk : 0 < k)
     ⟨hHinj, LinearMap.injective_iff_surjective.mp hHinj⟩
   let Hi : Matrix (Fin n) (Fin n) ℂ := LinearMap.toMatrix' eH.symm.toLinearMap
   have hHiH : Hi * H = 1 := Matrix.toLin'.injective (by
-    rw [Matrix.toLin'_mul, Matrix.toLin'_one, Matrix.toLin'_toMatrix']
+    simp only [Hi, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_one,
+      LinearMap.mulVecLin_toMatrix']
     exact LinearMap.ext eH.symm_apply_apply)
   have hHHi : H * Hi = 1 := Matrix.toLin'.injective (by
-    rw [Matrix.toLin'_mul, Matrix.toLin'_one, Matrix.toLin'_toMatrix']
+    simp only [Hi, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_one,
+      LinearMap.mulVecLin_toMatrix']
     exact LinearMap.ext eH.apply_symm_apply)
   have hHconj : hᴴ * H * h = H := by
     simp only [H, Matrix.mul_sum, Matrix.sum_mul]

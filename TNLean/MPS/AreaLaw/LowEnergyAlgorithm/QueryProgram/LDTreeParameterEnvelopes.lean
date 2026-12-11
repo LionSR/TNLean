@@ -173,7 +173,7 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
       hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
         (by linarith only []) p_r) (by linarith only [hCr]))
     have h2 : C_r * ((L : ℝ) + 2) ^ p_r = Real.exp (Real.log C_r + (p_r : ℝ) * LL) := by
-      rw [Real.exp_add, Real.exp_log (by linarith only [hCr]), Real.exp_nat_mul,
+      rw [Real.exp_add, Real.exp_log (by linarith only [hCr]), Real.exp_natCast_mul,
         Real.exp_log (by positivity)]
     rw [h2] at h1
     exact h1.trans (Real.exp_le_exp.mpr (by

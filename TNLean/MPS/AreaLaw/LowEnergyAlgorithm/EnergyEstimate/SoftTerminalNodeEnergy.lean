@@ -156,9 +156,11 @@ theorem exists_calibrated_native_soft_terminal_compressed_energy_estimate
       hq hlu huv hvr hrL hleft hright Φ h0 h1
   refine ⟨eP, eM, xP, xM, hxP, hPxP, hPmin, hxM, hMxM, hMmin, ?_⟩
   intro p hpl hpu
-  exact hterminal p t Tcut (3 * tau / 200) Delta m hpl hpu
+  have h := hterminal p t Tcut (3 * tau / 200) Delta m hpl hpu
     (by linarith only [ht, hg]) hm (by linarith only [hTcut, hg])
     (by positivity) hDelta0 hrho htauSmall hlossSmall
+  unfold ManyBody.Interaction.partialHamiltonian at h
+  with_reducible exact h
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -279,7 +281,10 @@ theorem exists_calibrated_soft_terminal_node_energy_update
   intro k hlk hkr p1 p2 hp1 hp2 center
   obtain ⟨hcenterLower, hcenterUpper, hMiddle, _hParentSum⟩ :=
     hcenter k hlk hkr p1 p2 hp1 hp2
-  exact ⟨hMiddle, hcenterLower, hcenterUpper, hterminal center hcenterLower hcenterUpper⟩
+  have h := hterminal center hcenterLower hcenterUpper
+  refine ⟨hMiddle, hcenterLower, hcenterUpper, ?_⟩
+  dsimp only [P, M, ManyBody.Interaction.partialHamiltonian]
+  with_reducible exact h
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -431,7 +436,7 @@ theorem exists_selected_soft_terminal_node_energy_update
       (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH)) T := by
     rw [hmin]
     exact hclose
-  apply hterminal T hdimMin hcloseMin e A Q
+  with_reducible apply hterminal T hdimMin hcloseMin e A Q
   simpa only [coords, Entropy.regionTensorCoordinates_eq_exteriorFirst,
     Submodule.euclideanTensorEquiv, J, loss, Y] using hY
 

@@ -147,7 +147,9 @@ theorem exists_physical_dg_interleaved_filter_family_with_word_powers :
   obtain ⟨B, hB, hlogB, U, hdimU, _hUG, _hGU, hUMPS, hreferenceBudget, htargets⟩ :=
     hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
       a ha (haSmall.trans (by norm_num))
-  refine ⟨B, hB, hlogB, U, hdimU, hUMPS, ?_⟩
+  replace hUMPS : ∀ v ∈ U, IsOpenMPS L q (rG ^ 2 * B) (fun x ↦ v x) := by
+    convert hUMPS using 0
+  refine ⟨B, hB, by convert hlogB using 0, U, by convert hdimU using 0, hUMPS, ?_⟩
   intro Dref xiMax
   have hDref : 1 ≤ Dref := by
     simpa only [Dref, one_mul] using Nat.mul_le_mul (Nat.one_le_pow 2 rG hrG) hB
@@ -193,7 +195,8 @@ theorem exists_physical_dg_interleaved_filter_family_with_word_powers :
                 (interval L p endR)).toLinearEquiv.toLinearMap)) := by
     rw [Entropy.regionTensorCoordinates_eq_exteriorFirst]
     exact hwords
-  refine ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hwords', ?_⟩
+  refine ⟨T, N, F, hN, by convert hdimT using 0, by convert hTG using 0,
+    by convert hGT using 0, by convert hTU using 0, by convert hUT using 0, hwords', ?_⟩
   intro xi hxi hxiMax delta hdelta0 hdelta S hS f V
   have hDelta : 0 ≤ Delta := by dsimp only [Delta]; positivity
   let xiOld := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
@@ -309,14 +312,20 @@ theorem exists_physical_dg_interleaved_filter_family :
   obtain ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff,
     B, hB, hlogB, U, hdimU, hUMPS, hxiMax, hinterval⟩ :=
     hfamily L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  refine ⟨by convert hell using 0, by convert hD using 0, by convert hs using 0,
+    by convert ha using 0, by convert haSmall using 0, by convert hepsilon using 0,
+    by convert hepsilon1 using 0, by convert ht using 0, by convert htail using 0,
+    by convert htradeoff using 0, ?_⟩
   intro u bref
-  refine ⟨B, hB, hlogB, U, hdimU, hUMPS, ?_⟩
+  refine ⟨B, hB, by convert hlogB using 0, U, by convert hdimU using 0,
+    by convert hUMPS using 0, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  refine ⟨by convert hxiMax using 0, ?_⟩
   intro p endR hpr hrL hlong
   obtain ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, _hwords, hconclusion⟩ :=
-    hinterval p endR hpr hrL hlong
-  exact ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hconclusion⟩
+    hinterval p endR hpr hrL (by convert hlong using 0)
+  exact ⟨T, N, F, by convert hN using 0, by convert hdimT using 0, by convert hTG using 0,
+    by convert hGT using 0, by convert hTU using 0, by convert hUT using 0,
+    by convert hconclusion using 0⟩
 
 end TNLean.MPS.AreaLaw

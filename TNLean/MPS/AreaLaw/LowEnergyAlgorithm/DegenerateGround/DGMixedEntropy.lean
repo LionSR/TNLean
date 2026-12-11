@@ -156,6 +156,9 @@ theorem exists_physical_dg_interval_mixed_entropy_bound :
   let u : ℝ := 1 + Real.log (q : ℝ) + Real.log (1 / g)
   obtain ⟨_hDq, _hlogDq, W0, hWdim, hW0, haccuracy⟩ :=
     hphysical L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
+  replace hWdim : Module.finrank ℂ W0 < Module.finrank ℂ G *
+      ((q * ⌈A * u ^ 2 / g⌉₊ ^ 2) ^ (22 * ⌈A * u ^ 2 / g⌉₊)) ^ 24 := by
+    convert hWdim using 0
   have hq : 2 ≤ q := hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
   have hq1 : 1 ≤ q := Nat.le_trans (by decide) hq
   have hg : 0 < g := lt_min hgamma zero_lt_one; have hg1 : g ≤ 1 := min_le_right _ _
@@ -226,7 +229,13 @@ theorem exists_physical_dg_interval_mixed_entropy_bound_of_isFrustrationFree :
     · rw [min_eq_right h.le, div_one]; exact (le_div_iff₀ hgamma).mpr (by linarith only [hγ2])
   have hcoeff : Cbound / g ≤ 2 * Cbound / gamma :=
     ((div_eq_mul_one_div _ _).trans_le (mul_le_mul_of_nonneg_left hinv hC.le)).trans_eq (by ring)
-  exact (hent L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap ρ hρ hρ1 hsupp).trans
+  have hbound : vonNeumannEntropy (ManyBody.regionMatrix ρ J)
+      (ManyBody.regionMatrix_posSemidef (fun _ ↦ Fin q) hρ J).isHermitian ≤
+      Real.log (Module.finrank ℂ G : ℝ) +
+        Cbound / g * (1 + Real.log (q : ℝ) + Real.log (1 / g)) ^ 3 := by
+    convert hent L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap ρ hρ hρ1
+      (by convert hsupp using 0) using 0
+  exact hbound.trans
     (add_le_add_right (mul_le_mul_of_nonneg_right hcoeff (pow_nonneg
       (by linarith only [Real.log_natCast_nonneg q, log_one_div_min_one_nonneg hgamma]) 3)) _)
 
@@ -263,8 +272,9 @@ theorem exists_physical_dg_maximallyMixed_mutualInformation_bound :
   obtain ⟨hρG, hρG1, hentG, hpref, hinter⟩ :=
     maximallyMixed_mutualInformation_of_interval_bound G
       (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl) (Real.log (r : ℝ) + Cbound / g * u ^ 3)
-      (fun ρ hρ hρ1 hsupp p r' hpr hrL ↦
-        hmix L q p r' hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap ρ hρ hρ1 hsupp)
+      (fun ρ hρ hρ1 hsupp p r' hpr hrL ↦ by
+        convert hmix L q p r' hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap ρ hρ hρ1
+          (by convert hsupp using 0) using 0)
   exact ⟨hρG, hρG1, hentG, fun k hkL ↦ (hpref k hkL).trans_eq (by ring),
     fun p r' hpr hrL ↦ (hinter p r' hpr hrL).trans_eq (by ring)⟩
 
@@ -302,8 +312,9 @@ theorem exists_physical_dg_maximallyMixed_mutualInformation_bound_of_isFrustrati
     maximallyMixed_mutualInformation_of_interval_bound G
       (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
       (Real.log (r : ℝ) + Cbound / gamma * u ^ 3)
-      (fun ρ hρ hρ1 hsupp p r' hpr hrL ↦
-        hmix L q p r' hpr hrL Φ h0 h1 hff mu nu gamma hgamma hmu hnu hmunu hgap ρ hρ hρ1 hsupp)
+      (fun ρ hρ hρ1 hsupp p r' hpr hrL ↦ by
+        convert hmix L q p r' hpr hrL Φ h0 h1 hff mu nu gamma hgamma hmu hnu hmunu hgap ρ hρ hρ1
+          (by convert hsupp using 0) using 0)
   exact ⟨hρG, hρG1, hentG, fun k hkL ↦ (hpref k hkL).trans_eq (by ring),
     fun p r' hpr hrL ↦ (hinter p r' hpr hrL).trans_eq (by ring)⟩
 end DGMixedStateEntropy
@@ -469,7 +480,9 @@ theorem exists_uniform_bandwidth_low_density_mixed_regional_entropy :
         (ne_bot_of_trace_one_range_le hρ1 hsupp)
       have hr0 : 1 ≤ Module.finrank ℂ W0 := Submodule.one_le_finrank_iff.mpr
         (Submodule.isViable_ne_bot_of_target_ne_bot hW0 (by norm_num)
-          ((Submodule.ne_bot_iff _).mpr ⟨Tm ψ0, ⟨ψ0, hG (by linarith only [hbv, hb]) hψ0G, rfl⟩,
+          ((Submodule.ne_bot_iff _).mpr ⟨Tm ψ0,
+            ⟨ψ0, by convert hG (c := etaLD - b / 2) (by linarith only [hbv, hb]) hψ0G using 0,
+              rfl⟩,
             fun hz ↦ hψ0ne (Tm.injective (by rw [hz, map_zero]))⟩))
       have hrR : (0 : ℝ) < Module.finrank ℂ (G etaLD) := by
         exact_mod_cast (Submodule.one_le_finrank_iff.mpr
@@ -548,7 +561,7 @@ theorem exists_uniform_bandwidth_low_density_mixed_regional_entropy :
           (hVb.of_target_le (Submodule.map_mono
             (hG (a := etaLD - v) (c := etaLD - b) (by linarith only [hbv]))))).2
       exact ld_mixed_entropy_combine_capped hA100 hKc hcA hLD hv hveta hq2
-        (Nat.cast_pos.mpr (by omega)) hrR hum1 hvmle hWdim
+        (Nat.cast_pos.mpr (by omega)) hrR hum1 hvmle (by convert hWdim using 0)
         (hentropy.symm ▸ Entropy.probabilityEntropy_le_of_logarithmic_rank_tail_bounds m
           (Module.finrank ℂ W0) g Keff D hm hr0 hg hg1 hKeff
           (fun i ↦ (hcounts i).1) (fun i ↦ (hcounts i).2.2) _ hp hsum htail)
@@ -607,8 +620,9 @@ theorem exists_uniform_bandwidth_low_density_maximallyMixed_mutualInformation :
   obtain ⟨hρIn, hρIn1, hentIn, hpref, hinter⟩ :=
     maximallyMixed_mutualInformation_of_interval_bound (G (etaLD - v)) hGinne
       (Real.log (rOuter : ℝ) + K * ((1 + 1 / v) * V ^ 3 + etaLD * V))
-      (fun ρ hρ hρ1 hsupp p r' hpr hrL ↦
-        hmix etaLD hLD L q p r' v hq hpr hrL hv Φ h0 h1 ρ hρ hρ1 hsupp)
+      (fun ρ hρ hρ1 hsupp p r' hpr hrL ↦ by
+        convert hmix etaLD hLD L q p r' v hq hpr hrL hv Φ h0 h1 ρ hρ hρ1
+          (by convert hsupp using 0) using 0)
   exact ⟨hρIn, hρIn1, hentIn, fun k hkL ↦ (hpref k hkL).trans_eq (by ring),
     fun p r' hpr hrL ↦ (hinter p r' hpr hrL).trans_eq (by ring)⟩
 end UniformBandwidthLDMixedStateEntropy

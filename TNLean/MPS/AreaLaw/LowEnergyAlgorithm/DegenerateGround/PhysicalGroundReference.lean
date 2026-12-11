@@ -138,7 +138,9 @@ theorem exists_physical_dg_isOpenMPS_reference_subspace :
     rw [Submodule.norm_coe]
     exact basis.norm_eq_one i
   choose phi _hphiUnit hphiMPS _hphiOverlap hphiError using
-    fun i : Fin r ↦ hvectors (basis i) (basis i).property (hunit i)
+    fun i : Fin r ↦ hvectors (basis i) (by convert (basis i).property using 0) (hunit i)
+  replace hphiMPS (i : Fin r) : IsOpenMPS L q (r * B) (fun x ↦ phi i x) := by
+    convert hphiMPS i using 0
   have hsum : ∑ i : Fin r,
       ‖phi i - (basis i : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 ≤ epsilon / 4 := by
     calc
@@ -204,8 +206,8 @@ theorem exists_physical_ground_isOpenMPS_reference_subspace :
     epsilon hepsilon hepsilon1 b
   by_cases hnonflat : ∃ nu ∈ spectrum ℝ H, mu < nu
   · obtain ⟨nu, hnu, hmunu⟩ := hnonflat
-    exact href L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-      epsilon hepsilon hepsilon1
+    convert href L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
+      epsilon hepsilon hepsilon1 using 0
   · have heig (i) : hH.eigenvalues i = mu := by
       rcases hgap _ (hH.eigenvalues_mem_spectrum_real i) with hi | hi
       · exact hi
@@ -333,7 +335,10 @@ theorem exists_physical_dg_common_reference_for_clipped_targets :
     linarith
   obtain ⟨B, hB, hlogB, U, hdimU, hUG, hGU, hUMPS⟩ :=
     hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap tau htau htau1
-  refine ⟨B, hB, hlogB, U, hdimU, hUG, hGU, hUMPS, ?_, ?_⟩
+  replace hUG : Submodule.IsCloseTo tau U G := by convert hUG using 0
+  replace hGU : Submodule.IsCloseTo tau G U := by convert hGU using 0
+  refine ⟨B, hB, by convert hlogB using 0, U, by convert hdimU using 0, hUG, hGU,
+    by convert hUMPS using 0, ?_, ?_⟩
   · dsimp only [tau]
     nlinarith [sq_nonneg a]
   · intro T hGT hTG
@@ -438,7 +443,10 @@ theorem exists_physical_dg_collective_trimming_bound :
   obtain ⟨B, hB, hlogB, U, _hdim, hUG, hGU, hU⟩ :=
     hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
       epsilon hepsilon hepsilon1
-  refine ⟨B, hB, hlogB, fun i hi S delta hdelta xi hxi hS ↦ ?_⟩
+  replace hUG : Submodule.IsCloseTo epsilon U G := by convert hUG using 0
+  replace hGU : Submodule.IsCloseTo epsilon G U := by convert hGU using 0
+  replace hU : ∀ v ∈ U, IsOpenMPS L q (r ^ 2 * B) (fun x ↦ v x) := by convert hU using 0
+  refine ⟨B, hB, by convert hlogB using 0, fun i hi S delta hdelta xi hxi hS ↦ ?_⟩
   simpa only [Nat.cast_mul, Nat.cast_pow] using
     isCloseTo_leftSupportSubmodule_chainTrimSubspace_of_reference hi hepsilon.le hdelta hxi
       hGU hUG hU (stdOrthonormalBasis ℂ S) hS
@@ -549,7 +557,8 @@ theorem exists_physical_ground_reference_polynomial
     dsimp only [a0, a1]
     convert hlogB using 1
     ring
-  refine ⟨B, hB, ?_, U, hdim, hUG, hGU, hUMPS⟩
+  refine ⟨B, hB, ?_, U, by convert hdim using 0, by convert hUG using 0,
+    by convert hGU using 0, by convert hUMPS using 0⟩
   have hrZ : (r : ℝ) ≤ Z := by
     dsimp only [Z]
     nlinarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ L),
@@ -558,9 +567,7 @@ theorem exists_physical_ground_reference_polynomial
     (((r ^ 2 * B) ^ 2 : ℕ) : ℝ) ≤ (Z ^ 2 * (C0 * Z ^ p0)) ^ 2 := by
       push_cast
       gcongr
-    _ = C0 ^ 2 * Z ^ (4 + 2 * p0) := by
-      simp only [pow_add, pow_mul, mul_pow]
-      ring
+    _ = C0 ^ 2 * Z ^ (4 + 2 * p0) := by ring
     _ ≤ (1 + C0 ^ 2) * Z ^ (4 + 2 * p0) := by
       gcongr
       linarith only [sq_nonneg C0]
@@ -644,6 +651,12 @@ theorem exists_physical_ground_reference_trimming_profile
   intro L Φ h0 h1 mu H hH hmu hgap G r Z
   obtain ⟨B, hB, hbound, U, hdim, hUG, hGU, hUMPS⟩ :=
     href L Φ h0 h1 mu hmu hgap
+  replace hdim : Module.finrank ℂ U = r := by convert hdim using 0
+  replace hUG : Submodule.IsCloseTo (1 / 100000) U G := by convert hUG using 0
+  replace hGU : Submodule.IsCloseTo (1 / 100000) G U := by convert hGU using 0
+  replace hUMPS : ∀ v ∈ U, IsOpenMPS L q (r ^ 2 * B) (fun x ↦ v x) := by
+    convert hUMPS using 0
+  replace hbound : (((r ^ 2 * B) ^ 2 : ℕ) : ℝ) ≤ C * Z ^ P := by convert hbound using 0
   let d := r ^ 2 * B
   let bRef := d ^ 2
   let xi := 1 / (1000 * (d : ℝ) * Real.sqrt ((L : ℝ) + 1))

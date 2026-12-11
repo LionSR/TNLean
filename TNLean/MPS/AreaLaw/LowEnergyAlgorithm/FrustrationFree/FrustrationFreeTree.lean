@@ -135,6 +135,89 @@ theorem exists_pos_mem_spectrum_of_unique_ground_state {L q : ℕ} (hq : 2 ≤ q
   have hpow : q ≤ q ^ L := Nat.le_self_pow (by omega) q
   omega
 
+/-- The leaf width and the dimension parameter `D = (d ℓ²)^{22ℓ}` of the frustration-free family
+are at least one and two, and a leaf of width `4ℓ` has dimension at most `D`. Auxiliary to ALVV,
+arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855. -/
+private theorem frustrationFree_tree_parameters {q ℓ : ℕ} (hq : 2 ≤ q) {A gamma : ℝ}
+    (hA : 1 ≤ A) (hgamma : 0 < gamma)
+    (hℓ : ℓ = ⌈A * (1 + Real.log ((max q 2 : ℕ) : ℝ) + Real.log (1 / min gamma 1)) ^ 2 /
+      min gamma 1⌉₊) :
+    1 ≤ 4 * ℓ ∧ 2 ≤ (max q 2 * ℓ ^ 2) ^ (22 * ℓ) ∧
+      q ^ (4 * ℓ) ≤ (max q 2 * ℓ ^ 2) ^ (22 * ℓ) := by
+  have hg : 0 < min gamma 1 := lt_min hgamma one_pos
+  have hg1 : min gamma 1 ≤ 1 := min_le_right gamma 1
+  have hu : 1 ≤ 1 + Real.log ((max q 2 : ℕ) : ℝ) + Real.log (1 / min gamma 1) := by
+    have h2 : (1 : ℝ) ≤ ((max q 2 : ℕ) : ℝ) := by
+      exact_mod_cast (le_max_right q 2).trans' (by norm_num)
+    have := Real.log_nonneg h2
+    have := Real.log_nonneg (one_le_one_div hg hg1)
+    linarith
+  have hℓ1 : 1 ≤ ℓ := by
+    rw [hℓ]
+    apply Nat.one_le_iff_ne_zero.mpr
+    apply ne_of_gt
+    apply Nat.ceil_pos.mpr
+    have hu2 := one_le_pow₀ (n := 2) hu
+    have : 0 < A * (1 + Real.log ((max q 2 : ℕ) : ℝ) + Real.log (1 / min gamma 1)) ^ 2 := by
+      positivity
+    positivity
+  have hmax : max q 2 ≤ max q 2 * ℓ ^ 2 := Nat.le_mul_of_pos_right _ (by positivity)
+  refine ⟨by omega, Nat.one_lt_pow (by omega) ((le_max_right q 2).trans hmax), ?_⟩
+  calc q ^ (4 * ℓ) ≤ q ^ (22 * ℓ) := Nat.pow_le_pow_right (by omega) (by omega)
+    _ ≤ _ := Nat.pow_le_pow_left ((le_max_left q 2).trans hmax) _
+
+/-- The sampling size `s = ⌈4096 (1 + log D + log (1/β))⌉`, the number of rounds
+`k = ⌈⌈log_D s⌉ / 2⌉` and the node dimension `count = D^{2k} s` of the merge tree. Auxiliary to
+ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855. -/
+private theorem merge_tree_count_bounds {q w D s k : ℕ} {beta : ℝ} (hD : 2 ≤ D)
+    (hqD : q ^ w ≤ D) (hbeta : 0 < beta) (hbeta1 : beta < 1)
+    (hs : s = ⌈4096 * (1 + Real.log (D : ℝ) + Real.log (1 / beta))⌉₊)
+    (hk : k = (Nat.clog D s + 1) / 2) :
+    1 ≤ k ∧ s ≤ D ^ (2 * k) ∧ D ^ (2 * k) * s ≤ D ^ 2 * s ^ 2 ∧
+      D ^ (2 * k) * s * (D ^ (2 * k) * s) ≤ D ^ 12 * s ^ 6 ∧ q ^ w ≤ D ^ (2 * k) * s := by
+  have hs2 : 2 ≤ s := by
+    have hlogD : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ D))
+    have hlogb : 0 ≤ Real.log (1 / beta) :=
+      Real.log_nonneg (by rw [le_div_iff₀ hbeta]; linarith)
+    have hceil : 4096 * (1 + Real.log (D : ℝ) + Real.log (1 / beta)) ≤ (s : ℝ) := by
+      rw [hs]
+      exact Nat.le_ceil _
+    have : (2 : ℝ) ≤ s := le_trans (by nlinarith) hceil
+    exact_mod_cast this
+  subst hk
+  obtain ⟨hk1, hsk, hkD⟩ := merge_rounds_bounds hD hs2
+  have hcount2 : D ^ (2 * ((Nat.clog D s + 1) / 2)) * s ≤ D ^ 2 * s ^ 2 :=
+    calc _ ≤ (D ^ 2 * s) * s := Nat.mul_le_mul_right s hkD
+      _ = D ^ 2 * s ^ 2 := by ring
+  refine ⟨hk1, hsk, hcount2, ?_, ?_⟩
+  · calc _ ≤ (D ^ 2 * s ^ 2) * (D ^ 2 * s ^ 2) := Nat.mul_le_mul hcount2 hcount2
+      _ = D ^ 4 * s ^ 4 := by ring
+      _ ≤ D ^ 12 * s ^ 6 := Nat.mul_le_mul (Nat.pow_le_pow_right (by omega) (by norm_num))
+          (Nat.pow_le_pow_right (by omega) (by norm_num))
+  · calc q ^ w ≤ D := hqD
+      _ ≤ D ^ (2 * ((Nat.clog D s + 1) / 2)) := Nat.le_self_pow (by omega) D
+      _ ≤ _ := Nat.le_mul_of_pos_right _ (by omega)
+
+/-- A trimming radius below `1 / (1000 B √(L + 1))` is at most one. Auxiliary to ALVV,
+arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855. -/
+private theorem le_one_of_le_trim_radius {L B : ℕ} {xi : ℝ} (hB : 1 ≤ B)
+    (hxi : xi ≤ 1 / (1000 * (B : ℝ) * Real.sqrt ((L : ℝ) + 1))) : xi ≤ 1 := by
+  have hroot1 : 1 ≤ Real.sqrt ((L : ℝ) + 1) := Real.one_le_sqrt.mpr
+    (by linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ (L : ℝ))])
+  refine hxi.trans ?_
+  have hB1 : (1 : ℝ) ≤ B := by exact_mod_cast hB
+  apply (div_le_iff₀ (by positivity)).mpr
+  nlinarith only [one_le_mul_of_one_le_of_one_le hB1 hroot1]
+
+/-- A trimming radius below `1 / (1000 B √(L + 1))` reserves at most `1/250` of the viability
+error on an interval with at most `L` internal cuts. Auxiliary to ALVV, arXiv:1602.08828v2,
+Theorem `t:unique`, lines 1829–1855, and the merge analysis, lines 1801–1805. -/
+private theorem trim_radius_le {L n B : ℕ} {xi : ℝ} (hn : n ≤ L) (hB : 1 ≤ B)
+    (hxi : xi ≤ 1 / (1000 * (B : ℝ) * Real.sqrt ((L : ℝ) + 1))) :
+    4 * xi * Real.sqrt ((n : ℝ) * (B : ℝ) ^ 2) ≤ 1 / 250 :=
+  (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hxi (by norm_num))
+    (Real.sqrt_nonneg _)).trans (Real.viable_node_trimming_radius_budget hn hB).2
+
 open Classical in
 /-- **The merge tree with the frustration-free family for a unique ground state.** Let
 `H = ∑ hᵢ` be a nearest-neighbour chain of `L ≥ 1` sites of local dimension `q ≥ 2` with
@@ -235,55 +318,12 @@ theorem exists_unique_ground_state_tree_ritz_approximation :
   have hgap' : ∀ z ∈ spectrum ℝ H, z = 0 ∨ 0 + gamma ≤ z := by
     simpa only [zero_add] using hgap
   have hrank : Module.finrank ℂ (ℂ ∙ Γ) = 1 := finrank_span_singleton hΓ0
-  have hdq : d = q := max_eq_left hq
-  have hg : 0 < g := lt_min hgamma one_pos
-  have hg1 : g ≤ 1 := min_le_right gamma 1
-  have hu : 1 ≤ u := by
-    have h2 : (1 : ℝ) ≤ d := by exact_mod_cast (le_max_right q 2).trans' (by norm_num)
-    have := Real.log_nonneg h2
-    have := Real.log_nonneg (one_le_one_div hg hg1)
-    dsimp only [u]
-    linarith
-  have hℓ : 1 ≤ ℓ := by
-    apply Nat.one_le_iff_ne_zero.mpr
-    apply ne_of_gt
-    apply Nat.ceil_pos.mpr
-    have hu2 : 1 ≤ u ^ 2 := one_le_pow₀ hu
-    have : 0 < A * u ^ 2 := by positivity
-    positivity
-  have hd2 : 2 ≤ d := le_max_right q 2
-  have hD : 2 ≤ D := by
-    have hbase : 2 ≤ d * ℓ ^ 2 :=
-      hd2.trans (by simpa only [mul_one] using Nat.mul_le_mul_left d (Nat.one_le_pow 2 ℓ hℓ))
-    exact Nat.one_lt_pow (by omega) (by omega)
-  have hwidth : 1 ≤ width := by simp only [width]; omega
+  obtain ⟨hwidth, hD, hqD⟩ : 1 ≤ width ∧ 2 ≤ D ∧ q ^ width ≤ D :=
+    frustrationFree_tree_parameters (ℓ := ℓ) hq hA hgamma rfl
   refine ⟨hwidth, ?_⟩
-  have hfam : ∀ J : LongIntervalIndex L width, ∃ (N : ℕ)
-      (W : Fin N → Matrix (interval L J.val.1 J.val.2 → Fin q)
-        (interval L J.val.1 J.val.2 → Fin q) ℂ) (Δ : ℝ),
-      N ≤ D ^ 2 ∧ 0 < Δ ∧ (D : ℝ) ^ 12 * Δ ≤ 1 / 100000 ∧
-      (∀ j c, operatorSchmidtRank ((W j).reindex
-        (ManyBody.cutEquiv (fun _ ↦ Fin q)
-            (Finset.univ.filter fun v : ↥(interval L J.val.1 J.val.2) ↦
-          (v : Fin L) ∈ interval L 0 c))
-        (ManyBody.cutEquiv (fun _ ↦ Fin q)
-            (Finset.univ.filter fun v : ↥(interval L J.val.1 J.val.2) ↦
-          (v : Fin L) ∈ interval L 0 c))) ≤ (d ^ 2 + 4) ^ (ℓ ^ 2 + 1)) ∧
-      ∀ (k : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)))
-        (δ : ℝ),
-        Submodule.IsViable δ S (G.map (Entropy.regionTensorCoordinates q
-          (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap) → δ < 1 →
-        Submodule.IsViable (Δ ^ k / (1 - δ) ^ 2)
-          (⨆ w : Fin k → Fin N, S.map ((List.ofFn fun j ↦
-            Matrix.toEuclideanCLM (𝕜 := ℂ) (n := interval L J.val.1 J.val.2 → Fin q)
-              (W (w j))).prod :
-              EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →ₗ[ℂ]
-                EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)))
-          (G.map (Entropy.regionTensorCoordinates q
-            (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap) := fun J ↦
+  choose Nfam W Δ hN hΔ hbudget hrankW himprove using fun J : LongIntervalIndex L width ↦
     (hff L q J.val.1 J.val.2 J.property.1 J.property.2.1 Φ h0 h1 gamma hgamma Γ
       hΓ huniq hgap).2.2
-  choose Nfam W Δ hN hΔ hbudget hrankW himprove using hfam
   refine ⟨Nfam, W, hN, hrankW, ?_⟩
   intro F eta heta beta hbeta hbeta1 s k count
   have hrankG : Module.finrank ℂ G = 1 := hrank
@@ -300,46 +340,16 @@ theorem exists_unique_ground_state_tree_ritz_approximation :
   rw [hGeq, hrank] at key
   obtain ⟨B, -, -, -, -, -, -, -, hxi, hxiTree, -, hterminal⟩ := key
   set xi := 1 / (1000 * (((max Btree (1 ^ 2 * B)) * ⌈100 * (D : ℝ) ^ 12 /
-    (gamma / (‖∑ i, Φ.term i‖ - 0) * (eta * gamma / (2 * (‖∑ i, Φ.term i‖ - 0) + eta * gamma)))⌉₊ :
+    (gamma / (‖Φ.hamiltonian‖ - 0) * (eta * gamma / (2 * (‖Φ.hamiltonian‖ - 0) + eta * gamma)))⌉₊ :
       ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1))
-  have hroot1 : 1 ≤ Real.sqrt ((L : ℝ) + 1) := Real.one_le_sqrt.mpr
-    (by linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ (L : ℝ))])
-  have hxi1 : xi ≤ 1 := by
-    refine hxiTree.trans ?_
-    have hB1 : (1 : ℝ) ≤ Btree := by exact_mod_cast hBtree
-    apply (div_le_iff₀ (by positivity)).mpr
-    nlinarith only [one_le_mul_of_one_le_of_one_le hB1 hroot1]
+  have hxi1 : xi ≤ 1 := le_one_of_le_trim_radius hBtree hxiTree
   -- sampling size and the number of rounds
   obtain ⟨hs1, -, -, -⟩ := Real.viable_node_uniform_sampling_size hD (le_refl 1) hbeta hbeta1.le
   simp only [Nat.cast_one, Real.log_one, add_zero, mul_one] at hs1
-  have hs2 : 2 ≤ s := by
-    have hlogD : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ D))
-    have hlogb : 0 ≤ Real.log (1 / beta) :=
-      Real.log_nonneg (by rw [le_div_iff₀ hbeta]; linarith)
-    have hceil := Nat.le_ceil (4096 * (1 + Real.log (D : ℝ) + Real.log (1 / beta)))
-    have : (2 : ℝ) ≤ s := le_trans (by nlinarith) hceil
-    exact_mod_cast this
-  obtain ⟨hk1, hsk, hkD⟩ := merge_rounds_bounds hD hs2
-  have hcount2 : count ≤ D ^ 2 * s ^ 2 := by
-    calc count = D ^ (2 * k) * s := rfl
-      _ ≤ (D ^ 2 * s) * s := Nat.mul_le_mul_right s hkD
-      _ = D ^ 2 * s ^ 2 := by ring
+  obtain ⟨hk1, hsk, hcount2, hcountsq, hleaf⟩ : 1 ≤ k ∧ s ≤ D ^ (2 * k) ∧
+      count ≤ D ^ 2 * s ^ 2 ∧ count * count ≤ D ^ 12 * s ^ 6 ∧ q ^ width ≤ count :=
+    merge_tree_count_bounds hD hqD hbeta hbeta1 rfl rfl
   refine ⟨hcount2, ?_⟩
-  have hcountsq : count * count ≤ D ^ 12 * s ^ 6 := by
-    calc count * count ≤ (D ^ 2 * s ^ 2) * (D ^ 2 * s ^ 2) := Nat.mul_le_mul hcount2 hcount2
-      _ = D ^ 4 * s ^ 4 := by ring
-      _ ≤ D ^ 12 * s ^ 6 := Nat.mul_le_mul (Nat.pow_le_pow_right (by omega) (by norm_num))
-          (Nat.pow_le_pow_right (by omega) (by norm_num))
-  have hleaf : q ^ width ≤ count := by
-    have hqD : q ^ width ≤ D := by
-      calc q ^ width = q ^ (4 * ℓ) := rfl
-        _ ≤ q ^ (22 * ℓ) := Nat.pow_le_pow_right (by omega) (by omega)
-        _ ≤ (d * ℓ ^ 2) ^ (22 * ℓ) := Nat.pow_le_pow_left
-          ((le_max_left q 2).trans (by
-            simpa only [mul_one] using Nat.mul_le_mul_left d (Nat.one_le_pow 2 ℓ hℓ))) _
-    calc q ^ width ≤ D := hqD
-      _ ≤ D ^ (2 * k) := Nat.le_self_pow (by omega) D
-      _ ≤ D ^ (2 * k) * s := Nat.le_mul_of_pos_right _ (by omega)
   have htree := exists_balanced_sampled_interval_tree_of_power (rG := 1) hwidth
     (by omega : 1 ≤ q) hD le_rfl G hxi hxi1 Nfam F hN hbeta hbeta1 k count
   simp only [Nat.cast_one, Real.log_one, add_zero, mul_one] at htree
@@ -381,20 +391,16 @@ theorem exists_unique_ground_state_tree_ritz_approximation :
     have htrimmed := htrim J.val.1 J.val.2 J.property.1 J.property.2.1 _ (1 / 400)
       (by norm_num) xi hxi hsmall
     apply htrimmed.of_le
-    have hradius := Real.viable_node_trimming_radius_budget (L := L) (D := Btree)
-      (show J.val.2 - J.val.1 - 1 ≤ L by omega) hBtree
-    have hbudgetMax := hradius.2
-    have hstep : 4 * xi * Real.sqrt (((J.val.2 - J.val.1 - 1 : ℕ) : ℝ) * (Btree : ℝ) ^ 2) ≤
-        1 / 250 :=
-      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hxiTree (by norm_num))
-        (Real.sqrt_nonneg _)).trans hbudgetMax
     simp only [one_pow, one_mul, Nat.cast_one]
-    linarith only [hstep])
+    linarith only [trim_radius_le (show J.val.2 - J.val.1 - 1 ≤ L by omega) hBtree
+      hxiTree])
   have hroot := hspaces 0 L (Nat.zero_le L) le_rfl
   have hcloseRoot := (isViable_fullInterval_iff_isCloseTo _ G).mp hroot.1
   obtain ⟨-, -, hdimS, hRW, hdimR, hGR, hRG, hmps⟩ := hterminal count _ hroot.2.1 hcloseRoot
   exact ⟨xi, _, _, operation, hxi, hliteral, fun p r hpr hrL ↦
-    ⟨(hspaces p r hpr hrL).1, (hspaces p r hpr hrL).2.1⟩, hdimS, hRW, hdimR, hGR, hRG, hmps⟩
+    ⟨(hspaces p r hpr hrL).1, (hspaces p r hpr hrL).2.1⟩, hdimS, by with_reducible exact hRW,
+    by with_reducible exact hdimR, by with_reducible exact hGR, by with_reducible exact hRG,
+    by with_reducible exact hmps⟩
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -504,55 +510,12 @@ theorem exists_unique_ground_state_canonical_tree_ritz_approximation :
   have hgap' : ∀ z ∈ spectrum ℝ H, z = 0 ∨ 0 + gamma ≤ z := by
     simpa only [zero_add] using hgap
   have hrank : Module.finrank ℂ (ℂ ∙ Γ) = 1 := finrank_span_singleton hΓ0
-  have hdq : d = q := max_eq_left hq
-  have hg : 0 < g := lt_min hgamma one_pos
-  have hg1 : g ≤ 1 := min_le_right gamma 1
-  have hu : 1 ≤ u := by
-    have h2 : (1 : ℝ) ≤ d := by exact_mod_cast (le_max_right q 2).trans' (by norm_num)
-    have := Real.log_nonneg h2
-    have := Real.log_nonneg (one_le_one_div hg hg1)
-    dsimp only [u]
-    linarith
-  have hℓ : 1 ≤ ℓ := by
-    apply Nat.one_le_iff_ne_zero.mpr
-    apply ne_of_gt
-    apply Nat.ceil_pos.mpr
-    have hu2 : 1 ≤ u ^ 2 := one_le_pow₀ hu
-    have : 0 < A * u ^ 2 := by positivity
-    positivity
-  have hd2 : 2 ≤ d := le_max_right q 2
-  have hD : 2 ≤ D := by
-    have hbase : 2 ≤ d * ℓ ^ 2 :=
-      hd2.trans (by simpa only [mul_one] using Nat.mul_le_mul_left d (Nat.one_le_pow 2 ℓ hℓ))
-    exact Nat.one_lt_pow (by omega) (by omega)
-  have hwidth : 1 ≤ width := by simp only [width]; omega
+  obtain ⟨hwidth, hD, hqD⟩ : 1 ≤ width ∧ 2 ≤ D ∧ q ^ width ≤ D :=
+    frustrationFree_tree_parameters (ℓ := ℓ) hq hA hgamma rfl
   refine ⟨hwidth, ?_⟩
-  have hfam : ∀ J : LongIntervalIndex L width, ∃ (N : ℕ)
-      (W : Fin N → Matrix (interval L J.val.1 J.val.2 → Fin q)
-        (interval L J.val.1 J.val.2 → Fin q) ℂ) (Δ : ℝ),
-      N ≤ D ^ 2 ∧ 0 < Δ ∧ (D : ℝ) ^ 12 * Δ ≤ 1 / 100000 ∧
-      (∀ j c, operatorSchmidtRank ((W j).reindex
-        (ManyBody.cutEquiv (fun _ ↦ Fin q)
-            (Finset.univ.filter fun v : ↥(interval L J.val.1 J.val.2) ↦
-          (v : Fin L) ∈ interval L 0 c))
-        (ManyBody.cutEquiv (fun _ ↦ Fin q)
-            (Finset.univ.filter fun v : ↥(interval L J.val.1 J.val.2) ↦
-          (v : Fin L) ∈ interval L 0 c))) ≤ (d ^ 2 + 4) ^ (ℓ ^ 2 + 1)) ∧
-      ∀ (k : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)))
-        (δ : ℝ),
-        Submodule.IsViable δ S (G.map (Entropy.regionTensorCoordinates q
-          (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap) → δ < 1 →
-        Submodule.IsViable (Δ ^ k / (1 - δ) ^ 2)
-          (⨆ w : Fin k → Fin N, S.map ((List.ofFn fun j ↦
-            Matrix.toEuclideanCLM (𝕜 := ℂ) (n := interval L J.val.1 J.val.2 → Fin q)
-              (W (w j))).prod :
-              EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →ₗ[ℂ]
-                EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)))
-          (G.map (Entropy.regionTensorCoordinates q
-            (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap) := fun J ↦
+  choose Nfam W Δ hN hΔ hbudget hrankW himprove using fun J : LongIntervalIndex L width ↦
     (hff L q J.val.1 J.val.2 J.property.1 J.property.2.1 Φ h0 h1 gamma hgamma Γ
       hΓ huniq hgap).2.2
-  choose Nfam W Δ hN hΔ hbudget hrankW himprove using hfam
   refine ⟨Nfam, W, hN, hrankW, ?_⟩
   intro F eta heta beta hbeta hbeta1 s k count
   have hrankG : Module.finrank ℂ G = 1 := hrank
@@ -571,45 +534,15 @@ theorem exists_unique_ground_state_canonical_tree_ritz_approximation :
   set xi := 1 / (1000 * (((max Btree (1 ^ 2 * B)) * ⌈100 * (D : ℝ) ^ 12 /
     (gamma / (‖Φ.hamiltonian‖ - 0) * (eta * gamma / (2 * (‖Φ.hamiltonian‖ - 0) + eta * gamma)))⌉₊ :
       ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1))
-  have hroot1 : 1 ≤ Real.sqrt ((L : ℝ) + 1) := Real.one_le_sqrt.mpr
-    (by linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ (L : ℝ))])
-  have hxi1 : xi ≤ 1 := by
-    refine hxiTree.trans ?_
-    have hB1 : (1 : ℝ) ≤ Btree := by exact_mod_cast hBtree
-    apply (div_le_iff₀ (by positivity)).mpr
-    nlinarith only [one_le_mul_of_one_le_of_one_le hB1 hroot1]
+  have hxi1 : xi ≤ 1 := le_one_of_le_trim_radius hBtree hxiTree
   -- sampling size and the number of rounds
   obtain ⟨hs1, -, hfail64, hfailure⟩ :=
     Real.viable_node_uniform_sampling_size hD (le_refl 1) hbeta hbeta1.le
   simp only [Nat.cast_one, Real.log_one, add_zero, mul_one] at hs1 hfail64 hfailure
-  have hs2 : 2 ≤ s := by
-    have hlogD : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ D))
-    have hlogb : 0 ≤ Real.log (1 / beta) :=
-      Real.log_nonneg (by rw [le_div_iff₀ hbeta]; linarith)
-    have hceil := Nat.le_ceil (4096 * (1 + Real.log (D : ℝ) + Real.log (1 / beta)))
-    have : (2 : ℝ) ≤ s := le_trans (by nlinarith) hceil
-    exact_mod_cast this
-  obtain ⟨hk1, hsk, hkD⟩ := merge_rounds_bounds hD hs2
-  have hcount2 : count ≤ D ^ 2 * s ^ 2 := by
-    calc count = D ^ (2 * k) * s := rfl
-      _ ≤ (D ^ 2 * s) * s := Nat.mul_le_mul_right s hkD
-      _ = D ^ 2 * s ^ 2 := by ring
+  obtain ⟨hk1, hsk, hcount2, hcountsq, hleaf⟩ : 1 ≤ k ∧ s ≤ D ^ (2 * k) ∧
+      count ≤ D ^ 2 * s ^ 2 ∧ count * count ≤ D ^ 12 * s ^ 6 ∧ q ^ width ≤ count :=
+    merge_tree_count_bounds hD hqD hbeta hbeta1 rfl rfl
   refine ⟨hcount2, ?_⟩
-  have hcountsq : count * count ≤ D ^ 12 * s ^ 6 := by
-    calc count * count ≤ (D ^ 2 * s ^ 2) * (D ^ 2 * s ^ 2) := Nat.mul_le_mul hcount2 hcount2
-      _ = D ^ 4 * s ^ 4 := by ring
-      _ ≤ D ^ 12 * s ^ 6 := Nat.mul_le_mul (Nat.pow_le_pow_right (by omega) (by norm_num))
-          (Nat.pow_le_pow_right (by omega) (by norm_num))
-  have hleaf : q ^ width ≤ count := by
-    have hqD : q ^ width ≤ D := by
-      calc q ^ width = q ^ (4 * ℓ) := rfl
-        _ ≤ q ^ (22 * ℓ) := Nat.pow_le_pow_right (by omega) (by omega)
-        _ ≤ (d * ℓ ^ 2) ^ (22 * ℓ) := Nat.pow_le_pow_left
-          ((le_max_left q 2).trans (by
-            simpa only [mul_one] using Nat.mul_le_mul_left d (Nat.one_le_pow 2 ℓ hℓ))) _
-    calc q ^ width ≤ D := hqD
-      _ ≤ D ^ (2 * k) := Nat.le_self_pow (by omega) D
-      _ ≤ D ^ (2 * k) * s := Nat.le_mul_of_pos_right _ (by omega)
   have hprofile := finrank_balancedIntervalSpace_canonicalWordTrimOperation_le hwidth
     (by omega : 1 ≤ q) Nfam F hN hxi.le hxi1 hleaf le_rfl
   have hself : Submodule.IsCloseTo 0 G G := by
@@ -663,15 +596,9 @@ theorem exists_unique_ground_state_canonical_tree_ritz_approximation :
     have htrimmed := htrim J.val.1 J.val.2 J.property.1 J.property.2.1 _ (1 / 400)
       (by norm_num) xi hxi hsmall
     apply htrimmed.of_le
-    have hradius := Real.viable_node_trimming_radius_budget (L := L) (D := Btree)
-      (show J.val.2 - J.val.1 - 1 ≤ L by omega) hBtree
-    have hbudgetMax := hradius.2
-    have hstep : 4 * xi * Real.sqrt (((J.val.2 - J.val.1 - 1 : ℕ) : ℝ) * (Btree : ℝ) ^ 2) ≤
-        1 / 250 :=
-      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hxiTree (by norm_num))
-        (Real.sqrt_nonneg _)).trans hbudgetMax
     simp only [one_pow, one_mul, Nat.cast_one]
-    linarith only [hstep]
+    linarith only [trim_radius_le (show J.val.2 - J.val.1 - 1 ≤ L by omega) hBtree
+      hxiTree]
   have hmeas := measurableSet_canonicalWordTrimTreeGood hwidth Nfam F k s xi G (3 / 200)
   have hprob := intervalSamplingMeasure_canonicalWordTrimTreeGood_compl_le hwidth
     (by omega : 1 ≤ q) Nfam F hN hxi.le hxi1 hleaf le_rfl G (by norm_num : (0 : ℝ) ≤ 3 / 200)
@@ -679,8 +606,9 @@ theorem exists_unique_ground_state_canonical_tree_ritz_approximation :
   exact ⟨xi, _, _, hxi, hprofile, hmeas, hprob, fun U hU ↦
     have hroot := hterminal count _ (hprofile U 0 L (Nat.zero_le L) le_rfl)
       ((isViable_fullInterval_iff_isCloseTo _ G).mp hU.1)
-    ⟨hroot.2.2.1, hroot.2.2.2.1, hroot.2.2.2.2.1, hroot.2.2.2.2.2.1, hroot.2.2.2.2.2.2.1,
-      hroot.2.2.2.2.2.2.2⟩⟩
+    ⟨hroot.2.2.1, by with_reducible exact hroot.2.2.2.1, by with_reducible exact hroot.2.2.2.2.1,
+      by with_reducible exact hroot.2.2.2.2.2.1, by with_reducible exact hroot.2.2.2.2.2.2.1,
+      by with_reducible exact hroot.2.2.2.2.2.2.2⟩⟩
 
 /-- **Theorem 6.2 (`t:unique`) at the source's `1 - 1/L` success probability.** Specializes
 `exists_unique_ground_state_canonical_tree_ritz_approximation` to `β = 1 / L²` for `L ≥ 2`,
@@ -856,7 +784,8 @@ theorem exists_unique_ground_state_refined_ritz_approximation
   have hrank : Module.finrank ℂ (ℂ ∙ Γ) = 1 := finrank_span_singleton hΓ0
   dsimp only at key ⊢
   rw [hGeq, hrank] at key
-  simpa only [Nat.cast_one] using key
+  simp only [Nat.cast_one] at key
+  with_reducible exact key
 
 end TNLean.MPS.AreaLaw.ALVV
 

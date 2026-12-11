@@ -206,7 +206,7 @@ theorem exists_physical_dg_normalized_approximation_of_independent_scales :
     · calc
         Module.finrank ℂ V ≤ D1 ^ 2 * Module.finrank ℂ W0 := hdimension
         _ ≤ D1 ^ 2 * (Module.finrank ℂ G * D0 ^ 24) :=
-          Nat.mul_le_mul_left _ hWdim.le
+          Nat.mul_le_mul_left _ (by convert hWdim.le using 0)
         _ = Module.finrank ℂ G * D0 ^ 24 * D1 ^ 2 := Nat.mul_comm _ _
 
 end TNLean.MPS.AreaLaw
@@ -308,7 +308,7 @@ theorem exists_physical_dg_interval_normalized_approximation :
   intro delta hdelta hdelta1 a ψ hψG hψ
   obtain ⟨ell1, hell1, hwindow, hvectors⟩ := happrox delta hdelta hdelta1
   let D1 : ℕ := (q * ell1 ^ 2) ^ (22 * ell1)
-  obtain ⟨φ, hφ, hoverlap, hrank⟩ := hvectors ψ hψG hψ
+  obtain ⟨φ, hφ, hoverlap, hrank⟩ := hvectors ψ (by convert hψG using 0) hψ
   have hfrac : 1 / (4 * g / 5) = (5 / 4 : ℝ) * (1 / g) := by field_simp
   have hten : 8 / (4 * g / 5) = 10 / g := by
     field_simp
@@ -335,7 +335,10 @@ theorem exists_physical_dg_interval_normalized_approximation :
     exact (Real.log_natCast_nonneg (Module.finrank ℂ G * D0 ^ 24 * D1 ^ 2)).trans hbudget
   · have hpos : (0 : ℝ) < (Matrix.schmidtRank (WithLp.ofLp (e φ)) : ℝ) := by
       exact_mod_cast Nat.pos_of_ne_zero hzero
-    exact (Real.log_le_log hpos (by exact_mod_cast hrank)).trans hbudget
+    have hrank' : Matrix.schmidtRank (WithLp.ofLp (e φ)) ≤
+        Module.finrank ℂ G * D0 ^ 24 * D1 ^ 2 := by
+      convert hrank using 0
+    exact (Real.log_le_log hpos (by exact_mod_cast hrank')).trans hbudget
 
 end TNLean.MPS.AreaLaw
 
@@ -453,11 +456,11 @@ theorem exists_physical_dg_normalized_isOpenMPS_approximation :
       have hkL : k ≤ L := (Finset.mem_Ico.mp hk).2.le
       obtain ⟨φ, hφ, hoverlap, hlogrank⟩ :=
         hfixed L q 0 k (Nat.zero_le k) hkL Φ h0 h1 mu nu gamma hgamma
-          hmu hnu hmunu hgap deltaCut hcut hcut1 ψ hψG hψ
+          hmu hnu hmunu hgap deltaCut hcut hcut1 ψ (by convert hψG using 0) hψ
       rw [hrecip] at hlogrank
       have hregional := one_sub_regional_kyFanNorm_le_twice_error
         (interval L 0 k) ψ φ hφ deltaCut hcut1 (Module.finrank ℂ G * B)
-        (Nat.le_mul_ceil_exp_of_log_le hrG E hlogrank) hoverlap
+        (Nat.le_mul_ceil_exp_of_log_le hrG E (by convert hlogrank using 0)) hoverlap
       convert hregional using 1
       dsimp only [deltaCut]
       field_simp; ring
@@ -488,6 +491,65 @@ open ManyBody (cutMatrix interval)
 open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace Matrix
 
 namespace TNLean.MPS.AreaLaw
+
+/-- Monotonicity of the logarithmic rank rate `x ↦ K (u³/g + g^{-1/4} x^{3/4} u)(1 + log x)`
+on `[1, ∞)`. Numerical auxiliary for ALVV, arXiv:1602.08828v2, Theorem 4.9, source line 1080. -/
+private theorem dg_rate_mono {K u g x y : ℝ} (hK : 0 ≤ K) (hu0 : 0 ≤ u) (hg : 0 < g)
+    (hx : 1 ≤ x) (hxy : x ≤ y) :
+    K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u) * (1 + Real.log x) ≤
+      K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ) * u) * (1 + Real.log y) := by
+  have hy : 1 ≤ y := hx.trans hxy
+  have hpow := Real.rpow_le_rpow (zero_le_one.trans hx) hxy (by norm_num : (0 : ℝ) ≤ 3 / 4)
+  have hlog := Real.log_le_log (zero_lt_one.trans_le hx) hxy
+  have hleft : u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u ≤
+      u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ) * u := by
+    have hm := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hpow (by positivity : 0 ≤ (1 / g) ^ (1 / 4 : ℝ))) hu0
+    linarith only [hm]
+  have hPx : 0 ≤ 1 + Real.log x := by linarith only [Real.log_nonneg hx]
+  have hY : 0 ≤ K *
+      (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ) * u) := by positivity
+  exact mul_le_mul (mul_le_mul_of_nonneg_left hleft hK)
+    (by linarith only [hlog]) hPx hY
+
+/-- Doubling the argument of the logarithmic rank rate at most quadruples it. Numerical
+auxiliary for ALVV, arXiv:1602.08828v2, Theorem 4.9, source line 1080. -/
+private theorem dg_rate_double {K u g x : ℝ} (hK : 0 ≤ K) (hu0 : 0 ≤ u) (hg : 0 < g)
+    (hx : 1 ≤ x) :
+    K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * (2 * x) ^ (3 / 4 : ℝ) * u) *
+        (1 + Real.log (2 * x)) ≤
+      4 * (K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u) *
+        (1 + Real.log x)) := by
+  have hpow2 : (2 : ℝ) ^ (3 / 4 : ℝ) ≤ 2 := by
+    calc (2 : ℝ) ^ (3 / 4 : ℝ) ≤ (2 : ℝ) ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+      _ = 2 := Real.rpow_one 2
+  have hpow : (2 * x) ^ (3 / 4 : ℝ) ≤ 2 * x ^ (3 / 4 : ℝ) := by
+    rw [Real.mul_rpow (by norm_num) (zero_le_one.trans hx)]
+    exact mul_le_mul_of_nonneg_right hpow2 (Real.rpow_nonneg (zero_le_one.trans hx) _)
+  have hsum : u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * (2 * x) ^ (3 / 4 : ℝ) * u ≤
+      2 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u) := by
+    have hm := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hpow (by positivity : 0 ≤ (1 / g) ^ (1 / 4 : ℝ))) hu0
+    have hX0 : 0 ≤ u ^ 3 / g := by positivity
+    linarith only [hm, hX0]
+  have hlog2 : Real.log 2 ≤ 1 := by
+    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  have hlogx : 0 ≤ Real.log x := Real.log_nonneg hx
+  have hP : 1 + Real.log (2 * x) ≤ 2 * (1 + Real.log x) := by
+    rw [Real.log_mul (by norm_num) (zero_lt_one.trans_le hx).ne']
+    linarith only [hlog2, hlogx]
+  have hP0 : 0 ≤ 1 + Real.log (2 * x) := by
+    linarith only [Real.log_nonneg (show (1 : ℝ) ≤ 2 * x by linarith only [hx])]
+  have hRHS0 : 0 ≤ K * (2 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u)) := by
+    positivity
+  calc K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * (2 * x) ^ (3 / 4 : ℝ) * u) *
+          (1 + Real.log (2 * x))
+      ≤ K * (2 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u)) *
+          (2 * (1 + Real.log x)) :=
+        mul_le_mul (mul_le_mul_of_nonneg_left hsum hK) hP hP0 hRHS0
+    _ = 4 * (K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u) *
+          (1 + Real.log x)) := by ring
 
 /-- Every original unit ground vector admits one normalized open-boundary matrix
 product approximant satisfying both the sharper designated-cut rank bound and
@@ -550,52 +612,10 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation :
   have hF0 {x : ℝ} (hx : 1 ≤ x) : 0 ≤ F x := by
     have hP : 0 ≤ 1 + Real.log x := by linarith only [Real.log_nonneg hx]
     dsimp only [F]; positivity
-  have hFmono {x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) : F x ≤ F y := by
-    have hy : 1 ≤ y := hx.trans hxy
-    have hpow := Real.rpow_le_rpow (zero_le_one.trans hx) hxy (by norm_num : (0 : ℝ) ≤ 3 / 4)
-    have hlog := Real.log_le_log (zero_lt_one.trans_le hx) hxy
-    have hleft : u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u ≤
-        u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ) * u := by
-      have hm := mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left hpow (by positivity : 0 ≤ (1 / g) ^ (1 / 4 : ℝ))) hu0
-      linarith only [hm]
-    have hPx : 0 ≤ 1 + Real.log x := by linarith only [Real.log_nonneg hx]
-    have hY : 0 ≤ K *
-        (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ) * u) := by positivity
-    exact mul_le_mul (mul_le_mul_of_nonneg_left hleft hK.le)
-      (by linarith only [hlog]) hPx hY
-  have hFdouble {x : ℝ} (hx : 1 ≤ x) : F (2 * x) ≤ 4 * F x := by
-    have hpow2 : (2 : ℝ) ^ (3 / 4 : ℝ) ≤ 2 := by
-      calc (2 : ℝ) ^ (3 / 4 : ℝ) ≤ (2 : ℝ) ^ (1 : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
-        _ = 2 := Real.rpow_one 2
-    have hpow : (2 * x) ^ (3 / 4 : ℝ) ≤ 2 * x ^ (3 / 4 : ℝ) := by
-      rw [Real.mul_rpow (by norm_num) (zero_le_one.trans hx)]
-      exact mul_le_mul_of_nonneg_right hpow2 (Real.rpow_nonneg (zero_le_one.trans hx) _)
-    have hsum : u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * (2 * x) ^ (3 / 4 : ℝ) * u ≤
-        2 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u) := by
-      have hm := mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left hpow (by positivity : 0 ≤ (1 / g) ^ (1 / 4 : ℝ))) hu0
-      have hX0 : 0 ≤ u ^ 3 / g := by positivity
-      linarith only [hm, hX0]
-    have hlog2 : Real.log 2 ≤ 1 := by
-      linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-    have hlogx : 0 ≤ Real.log x := Real.log_nonneg hx
-    have hP : 1 + Real.log (2 * x) ≤ 2 * (1 + Real.log x) := by
-      rw [Real.log_mul (by norm_num) (zero_lt_one.trans_le hx).ne']
-      linarith only [hlog2, hlogx]
-    have hP0 : 0 ≤ 1 + Real.log (2 * x) := by
-      linarith only [Real.log_nonneg (show (1 : ℝ) ≤ 2 * x by linarith only [hx])]
-    have hRHS0 : 0 ≤ K * (2 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u)) := by
-      positivity
-    dsimp only [F]
-    calc K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * (2 * x) ^ (3 / 4 : ℝ) * u) *
-            (1 + Real.log (2 * x))
-        ≤ K * (2 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u)) *
-            (2 * (1 + Real.log x)) :=
-          mul_le_mul (mul_le_mul_of_nonneg_left hsum hK.le) hP hP0 hRHS0
-      _ = 4 * (K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u) *
-            (1 + Real.log x)) := by ring
+  have hFmono {x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) : F x ≤ F y :=
+    dg_rate_mono hK.le hu0 hg hx hxy
+  have hFdouble {x : ℝ} (hx : 1 ≤ x) : F (2 * x) ≤ 4 * F x :=
+    dg_rate_double hK.le hu0 hg hx
   let d2 := delta ^ 2
   have hd2 : 0 < d2 := by dsimp only [d2]; positivity
   have hd2le : d2 ≤ delta := by dsimp only [d2]; nlinarith only [hdelta, hdelta1]
@@ -672,12 +692,12 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation :
             ⌈Real.exp (F (16 + Real.log (1 / g) + Real.log (1 / eps)))⌉₊) ≤ 2 * eps := by
     obtain ⟨φ, hφ, hoverlap, hlogrank⟩ :=
       hfixed L q 0 k (Nat.zero_le k) hkL Φ h0 h1 mu nu gamma hgamma
-        hmu hnu hmunu hgap eps heps heps1 ψ hψG hψ
+        hmu hnu hmunu hgap eps heps heps1 ψ (by convert hψG using 0) hψ
     exact one_sub_regional_kyFanNorm_le_twice_error
       (interval L 0 k) ψ φ hφ eps heps1
       (Module.finrank ℂ G *
         ⌈Real.exp (F (16 + Real.log (1 / g) + Real.log (1 / eps)))⌉₊)
-      (Nat.le_mul_ceil_exp_of_log_le hrG _ hlogrank) hoverlap
+      (Nat.le_mul_ceil_exp_of_log_le hrG _ (by convert hlogrank using 0)) hoverlap
   have hDs : 1 ≤ Module.finrank ℂ G * Bs := by
     simpa only [one_mul] using Nat.mul_le_mul hrG hBs
   obtain ⟨Φout, hΦ, hmps, hrank, hoverlap, hdist⟩ :=

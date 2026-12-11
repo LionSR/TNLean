@@ -49,8 +49,8 @@ theorem jointMixedOuterCornerProjection_apply (p : Bool × Bool)
         v σ := by
   rcases p with ⟨a, b⟩
   cases a <;> cases b <;>
-    simp [jointMixedOuterCornerProjection, Module.End.mul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, PiLp.sub_apply, jointMixedRowSector_apply,
+    simp [jointMixedOuterCornerProjection, mul_apply_eq_comp, LinearMap.sub_apply,
+      one_apply_eq_self, PiLp.sub_apply, jointMixedRowSector_apply,
       jointMixedColumnSector_apply] <;> ring
 
 /-- Every outer corner selector is an orthogonal projection. -/
@@ -90,7 +90,7 @@ theorem jointMixedOuterCornerProjection_mul_eq_zero
     jointMixedOuterCornerProjection d₀ d₁ D₀ D₁ p *
       jointMixedOuterCornerProjection d₀ d₁ D₀ D₁ q = 0 := by
   ext v σ
-  simp only [Module.End.mul_apply, jointMixedOuterCornerProjection_apply,
+  simp only [mul_apply_eq_comp, jointMixedOuterCornerProjection_apply,
     LinearMap.zero_apply, PiLp.zero_apply]
   rcases jointMixedRowWeight_eq_zero_or_one (σ 0) with hR | hR <;>
     rcases jointMixedColumnWeight_eq_zero_or_one (σ 1) with hC | hC <;>
@@ -184,7 +184,7 @@ theorem jointMixedEndpoint_extendedSupport_eq_iSup_corners
   · intro v hv
     have hsum : (∑ p : Bool × Bool,
         jointMixedOuterCornerProjection d₀ d₁ D₀ D₁ p v) = v := by
-      simpa only [LinearMap.sum_apply, Module.End.one_apply] using
+      simpa only [LinearMap.sum_apply, one_apply_eq_self] using
         LinearMap.congr_fun
           (sum_jointMixedOuterCornerProjection (d₀ := d₀) (d₁ := d₁)
             (D₀ := D₀) (D₁ := D₁)) v

@@ -167,10 +167,10 @@ theorem exists_physical_dg_orthonormal_mps_basis :
     field_simp
     ring
   rw [hscale] at hlogB
-  refine ⟨B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, ?_⟩
   exact exists_orthonormal_mps_basis_of_single_vector_mps G hdelta hdelta1 fun ψ hψG hψ ↦ by
-    obtain ⟨φ, hφ, hmps, _hoverlap, hdist⟩ := hvec ψ hψG hψ
-    exact ⟨φ, hφ, hmps, hdist⟩
+    obtain ⟨φ, hφ, hmps, _hoverlap, hdist⟩ := hvec ψ (by with_reducible exact hψG) hψ
+    with_reducible exact ⟨φ, hφ, hmps, hdist⟩
 
 /-- **Single orthonormal MPS basis for a degenerate ground space (uncapped gap).**
 Retains the uncapped gap `gamma` up to the multiplier `max gamma 1 ≤ 1 + log r / log q` in the
@@ -218,7 +218,7 @@ theorem exists_physical_dg_orthonormal_mps_basis_uncapped :
   refine ⟨K, hK, ?_⟩
   intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap G r g u
   obtain ⟨hmax, hglobal⟩ := hunc L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨hmax, ?_⟩
+  with_reducible refine ⟨hmax, ?_⟩
   intro delta hdelta hdelta1 eps a
   have heps : 0 < eps := by dsimp only [eps]; positivity
   have heps1 : eps ≤ 1 := by
@@ -231,10 +231,10 @@ theorem exists_physical_dg_orthonormal_mps_basis_uncapped :
     field_simp
     ring
   rw [hscale] at hlogB
-  refine ⟨B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, ?_⟩
   exact exists_orthonormal_mps_basis_of_single_vector_mps G hdelta hdelta1 fun ψ hψG hψ ↦ by
-    obtain ⟨φ, hφ, hmps, _hoverlap, hdist⟩ := hvec ψ hψG hψ
-    exact ⟨φ, hφ, hmps, hdist⟩
+    obtain ⟨φ, hφ, hmps, _hoverlap, hdist⟩ := hvec ψ (by with_reducible exact hψG) hψ
+    with_reducible exact ⟨φ, hφ, hmps, hdist⟩
 
 /-- **Single orthonormal MPS basis for a frustration-free degenerate ground space (uncapped gap).**
 Uses the sharp frustration-free gap bound `gamma ≤ 2` to remove the multiplier `max gamma 1` from
@@ -294,9 +294,9 @@ theorem exists_physical_dg_orthonormal_mps_basis_of_isFrustrationFree :
     field_simp
     ring
   rw [hscale] at hlogB
-  refine ⟨B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, ?_⟩
   exact exists_orthonormal_mps_basis_of_single_vector_mps G hdelta hdelta1 fun ψ hψG hψ ↦ by
-    obtain ⟨φ, hφ, hmps, _hoverlap, hdist⟩ := hvec ψ hψG hψ
-    exact ⟨φ, hφ, hmps, hdist⟩
+    obtain ⟨φ, hφ, hmps, _hoverlap, hdist⟩ := hvec ψ (by with_reducible exact hψG) hψ
+    with_reducible exact ⟨φ, hφ, hmps, hdist⟩
 
 end TNLean.MPS.AreaLaw

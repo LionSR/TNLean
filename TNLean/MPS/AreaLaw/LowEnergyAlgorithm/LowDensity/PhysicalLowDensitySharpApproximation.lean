@@ -132,7 +132,7 @@ theorem exists_fixed_bandwidth_normalized_low_energy_approximation_of_independen
   have hw : 0 < b / 6 := by positivity
   obtain ⟨W0, hWdim, hW0⟩ :=
     hinitial L q p r (b / 2) hq hpr hrL (by positivity) Φ h0 h1
-  refine ⟨W0, hWdim, hW0, ?_⟩
+  refine ⟨W0, (by convert hWdim using 0), hW0, ?_⟩
   intro delta hdelta hdelta1 u
   obtain ⟨ell, hell, hbound, hregional⟩ := hsharp (b / 6) delta hw hdelta hdelta1
   refine ⟨ell, hell, hbound, ?_⟩
@@ -336,10 +336,13 @@ theorem exists_fixed_bandwidth_interval_low_energy_normalized_approximation
         (pow_le_pow_left₀ hbase0 hbase 3) (by positivity) (by positivity)
       _ = _ := by ring
   obtain ⟨W0, hWdim, _hW0, happ⟩ := hactual L q p r v hq hpr hrL hv Φ h0 h1
+  replace hWdim : (Module.finrank ℂ W0 : ℝ) ≤ (Module.finrank ℂ (G etaLD) : ℝ) *
+      Real.exp (Kb / (b / 2) * (1 + Real.log (q : ℝ) + Real.log (1 + 1 / (b / 2))) ^ 3) := by
+    convert hWdim using 0
   intro delta hdelta hdelta1 a ψ hψG hψ
   obtain ⟨ell, hell, hwindow, hvec⟩ := happ delta hdelta hdelta1
   let D1 : ℕ := (q * ell ^ 2) ^ (22 * ell)
-  obtain ⟨φ, hφ, hoverlap, hrank⟩ := hvec ψ hψG hψ
+  obtain ⟨φ, hφ, hoverlap, hrank⟩ := hvec ψ (by convert hψG using 0) hψ
   have ha : 1 ≤ a := by
     have hl := Real.log_nonneg ((one_le_div hdelta).2 hdelta1)
     dsimp only [a]
@@ -533,11 +536,11 @@ theorem exists_fixed_bandwidth_low_energy_normalized_isOpenMPS_approximation
       have hkL : k ≤ L := (Finset.mem_Ico.mp hk).2.le
       obtain ⟨φ, hφ, hoverlap, hlogrank⟩ :=
         hfixed L q 0 k v hq (Nat.zero_le k) hkL hv Φ h0 h1
-          deltaCut hcut hcut1 ψ hψG hψ
+          deltaCut hcut hcut1 ψ (by convert hψG using 0) hψ
       rw [hrecip] at hlogrank
       have hregional := one_sub_regional_kyFanNorm_le_twice_error
         (interval L 0 k) ψ φ hφ deltaCut hcut1 (Module.finrank ℂ (G etaLD) * B)
-        (Nat.le_mul_ceil_exp_of_log_le hrG E hlogrank) hoverlap
+        (Nat.le_mul_ceil_exp_of_log_le hrG E (by convert hlogrank using 0)) hoverlap
       convert hregional using 1
       dsimp only [deltaCut]
       field_simp; ring
@@ -617,8 +620,8 @@ theorem exists_fixed_bandwidth_low_energy_strict_isOpenMPS_approximation
     rw [hscale] at hlogB
     refine ⟨B, hB, hlogB, ?_⟩
     intro ψ hψG hψ
-    obtain ⟨Φ, hΦ, hmps, hoverlap, hdist⟩ := hvec ψ hψG hψ
-    refine ⟨Φ, hΦ, hmps, by linarith only [hoverlap, hdelta], ?_⟩
+    obtain ⟨Φ, hΦ, hmps, hoverlap, hdist⟩ := hvec ψ (by convert hψG using 0) hψ
+    refine ⟨Φ, hΦ, (by convert hmps using 0), by linarith only [hoverlap, hdelta], ?_⟩
     linarith only [hdist]
   · have hq1 : q = 1 := by omega
     subst q

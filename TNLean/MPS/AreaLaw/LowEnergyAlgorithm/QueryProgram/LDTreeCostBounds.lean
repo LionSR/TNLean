@@ -111,7 +111,7 @@ theorem ldTree_node_bonds_le_quasipoly {K' etaLD μ C_r : ℝ} {q p_r : ℕ}
       hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) p_r)
         (by linarith only [hCr]))
     have h2 : C_r * ((L : ℝ) + 2) ^ p_r = Real.exp (Real.log C_r + (p_r : ℝ) * LL) := by
-      rw [Real.exp_add, Real.exp_log (by linarith only [hCr]), Real.exp_nat_mul,
+      rw [Real.exp_add, Real.exp_log (by linarith only [hCr]), Real.exp_natCast_mul,
         Real.exp_log (by positivity)]
     rw [h2] at h1
     exact h1.trans (Real.exp_le_exp.mpr (by
@@ -134,7 +134,7 @@ theorem ldTree_node_bonds_le_quasipoly {K' etaLD μ C_r : ℝ} {q p_r : ℕ}
         have h10e : (10000 : ℝ) ≤ Real.exp 10 := by
           calc (10000 : ℝ) ≤ (2.718 : ℝ) ^ 10 := by norm_num
             _ ≤ (Real.exp 1) ^ 10 := pow_le_pow_left₀ (by norm_num) he 10
-            _ = Real.exp 10 := by rw [← Real.exp_nat_mul]; norm_num
+            _ = Real.exp 10 := by rw [← Real.exp_natCast_mul]; norm_num
         exact (Real.log_le_iff_le_exp (by norm_num)).mpr h10e
       nlinarith only [h1, hLL1, hLL_le_LL2]
     calc Etree ≤ C_Et * LL ^ 2 * (Real.log (LL + 2)) ^ 4 :=
@@ -157,7 +157,7 @@ theorem ldTree_node_bonds_le_quasipoly {K' etaLD μ C_r : ℝ} {q p_r : ℕ}
       have h8e : (1000 : ℝ) ≤ Real.exp 8 := by
         calc (1000 : ℝ) ≤ (2.718 : ℝ) ^ 8 := by norm_num
           _ ≤ (Real.exp 1) ^ 8 := pow_le_pow_left₀ (by norm_num) he 8
-          _ = Real.exp 8 := by rw [← Real.exp_nat_mul]; norm_num
+          _ = Real.exp 8 := by rw [← Real.exp_natCast_mul]; norm_num
       exact h8e.trans (Real.exp_le_exp.mpr (by nlinarith only [hQ1]))
     have hsq : Real.sqrt ((L : ℝ) + 1) ≤ Real.exp (1 * Q) :=
       (Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith only [Nat.cast_nonneg (α := ℝ) L]⟩).trans
@@ -468,7 +468,7 @@ theorem ldAlgorithmCostBound_le_quasipoly {K' etaLD μ C_r C_δ : ℝ} {q p_r p_
     have h3 : (19 : ℝ) ≤ Real.exp 3 := by
       calc (19 : ℝ) ≤ (2.718 : ℝ) ^ 3 := by norm_num
         _ ≤ (Real.exp 1) ^ 3 := pow_le_pow_left₀ (by norm_num) he 3
-        _ = Real.exp 3 := by rw [← Real.exp_nat_mul]; norm_num
+        _ = Real.exp 3 := by rw [← Real.exp_natCast_mul]; norm_num
     exact h3.trans (Real.exp_le_exp.mpr (by nlinarith only [hQ1]))
   have hTotal : (ldAlgorithmCostBound L q width D Bop power s count τ xi Bout : ℝ) ≤
       Real.exp ((3 + 12 * C0) * Q) := by
@@ -482,7 +482,7 @@ theorem ldAlgorithmCostBound_le_quasipoly {K' etaLD μ C_r C_δ : ℝ} {q p_r p_
       _ ≤ Real.exp (3 * Q) * (Real.exp (C0 * Q)) ^ 12 :=
           mul_le_mul_of_nonneg_right h19 (pow_nonneg (Real.exp_pos _).le 12)
       _ = Real.exp ((3 + 12 * C0) * Q) := by
-          rw [← Real.exp_nat_mul, ← Real.exp_add]; congr 1; push_cast; ring
+          rw [← Real.exp_natCast_mul, ← Real.exp_add]; congr 1; push_cast; ring
   have hBout_final : (Bout : ℝ) ≤ Real.exp ((3 + 12 * C0) * Q) :=
     hBout_E.trans (Real.exp_le_exp.mpr (by nlinarith only [hC0_pos, hQ1]))
   exact ⟨hBout_final, hTotal⟩

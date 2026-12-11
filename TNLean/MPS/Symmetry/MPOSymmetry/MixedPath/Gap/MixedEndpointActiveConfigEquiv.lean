@@ -159,14 +159,14 @@ def mixedEndpointActiveConfigEquiv (D₀ D₁ N : ℕ) :
     (fun ξ => ⟨mixedEndpointActivePhysicalCfg ξ, mixedEndpointOpenInnerActive_activePhysicalCfg ξ⟩)
     ⟨fun ξ η h => mixedEndpointActivePhysicalCfg_injective (congrArg Subtype.val h),
       fun σ => by
-        obtain ⟨ξ, hξ⟩ := (mem_range_mixedEndpointActivePhysicalCfg_iff σ.1).mpr σ.2
+        obtain ⟨ξ, hξ⟩ := (mem_range_mixedEndpointActivePhysicalCfg_iff σ.val).mpr σ.property
         exact ⟨ξ, Subtype.ext hξ⟩⟩
 
 /-- The active subtype equivalence has the original explicit encoding
 as its forward map. -/
 @[simp] theorem mixedEndpointActiveConfigEquiv_apply
     (ξ : endpointActiveCfg (Fin D₀ ⊕ Fin D₁) D₀ N) :
-    (mixedEndpointActiveConfigEquiv D₀ D₁ N ξ).1 = mixedEndpointActivePhysicalCfg ξ := rfl
+    (mixedEndpointActiveConfigEquiv D₀ D₁ N ξ).val = mixedEndpointActivePhysicalCfg ξ := rfl
 
 /-- The physical configuration injection underlying the active inclusion.
 Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/

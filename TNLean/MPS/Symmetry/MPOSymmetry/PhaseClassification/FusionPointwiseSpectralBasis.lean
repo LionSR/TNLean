@@ -422,7 +422,8 @@ theorem tendsto_regauged_fixedBasis_of_semisimpleEigenvalue_one
         rw [← Finset.sum_smul]
         have hμ : ∑ ν : Fin m, v ν * C n μ ν = 0 := by
           have h0 := congrFun hv μ
-          rw [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Pi.zero_apply] at h0
+          rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
+            Pi.zero_apply] at h0
           simpa only [mul_comm] using h0
         rw [hμ, zero_smul]
       have hsum0 : ∑ ν : Fin m, v ν • w n ν = 0 := by
@@ -436,13 +437,13 @@ theorem tendsto_regauged_fixedBasis_of_semisimpleEigenvalue_one
     refine ⟨⟨C n, LinearMap.toMatrix' linEquiv.symm.toLinearMap, ?_, ?_⟩, rfl⟩
     · apply Matrix.toLin'.injective
       exact LinearMap.ext fun v ↦ by
-        simp only [Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_one, LinearMap.id_apply,
-          Matrix.toLin'_toMatrix']
+        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply,
+          Matrix.mulVecLin_one, LinearMap.id_apply, LinearMap.mulVecLin_toMatrix']
         exact linEquiv.apply_symm_apply v
     · apply Matrix.toLin'.injective
       exact LinearMap.ext fun v ↦ by
-        simp only [Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_one, LinearMap.id_apply,
-          Matrix.toLin'_toMatrix']
+        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply,
+          Matrix.mulVecLin_one, LinearMap.id_apply, LinearMap.mulVecLin_toMatrix']
         exact linEquiv.symm_apply_apply v
   refine ⟨hev_C, fun μ ↦ ?_⟩
   have hinv_w₀ : Tendsto (fun n ↦ Ring.inverse (S (M n)) (w₀ μ)) atTop
@@ -655,7 +656,8 @@ theorem exists_dual_rightFixedBasis_of_leftFixedBasis {α : Type*} [Fintype α] 
             refine Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun ν _ ↦ by ring
         _ = ∑ μ, star (v μ) * 0 := Finset.sum_congr rfl fun μ _ ↦ by
             have hμ := congrFun hv μ
-            rw [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Pi.zero_apply] at hμ
+            rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
+              Pi.zero_apply] at hμ
             rw [hμ]
         _ = 0 := by simp
     have hZ0 : Z = 0 := by
@@ -679,7 +681,7 @@ theorem exists_dual_rightFixedBasis_of_leftFixedBasis {α : Type*} [Fintype α] 
     change Matrix.trace (Lsupp μ * ∑ ν, c ν • (Lsupp ν)ᴴ) = y μ
     simp only [Matrix.mul_sum, Matrix.mul_smul, Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
     have hμ := congrFun hc μ
-    rw [Matrix.toLin'_apply, Matrix.mulVec, dotProduct] at hμ
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct] at hμ
     simpa only [Gram, mul_comm] using hμ
   have hrange_eq_kerΦ : LinearMap.range T = LinearMap.ker Φall := by
     refine Submodule.eq_of_le_of_finrank_eq hrange_le_kerΦ ?_
@@ -701,7 +703,7 @@ theorem exists_dual_rightFixedBasis_of_leftFixedBasis {α : Type*} [Fintype α] 
       refine ⟨2, ?_⟩
       have hMsub : M - (1 : ℂ) • (1 : Module.End ℂ _) = -T := by
         rw [one_smul]; ext Z i j; change M Z i j - Z i j = -(Z i j - M Z i j); ring
-      rw [hMsub, pow_two, Module.End.mul_apply, LinearMap.neg_apply, LinearMap.neg_apply, map_neg,
+      rw [hMsub, pow_two, mul_apply_eq_comp, LinearMap.neg_apply, LinearMap.neg_apply, map_neg,
         neg_neg]
       exact hX
     rw [← hkerT_gen] at hYgen
@@ -912,7 +914,7 @@ theorem exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv
     rw [hactC, (hA a).letter p, Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum]
     refine Finset.sum_congr rfl fun μ _ ↦ ?_
     simp only [VC, WC, hAC p, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
-    congr 1
+    refine congrArg _ ?_
     rw [← Matrix.mul_assoc Xim Xm, hXiX, Matrix.one_mul,
       ← Matrix.mul_assoc Xim Xm, hXiX, Matrix.one_mul]
   · funext a b; ext ⟨z, i, j⟩ ⟨c', k, μ⟩; obtain rfl : z = 0 := Fin.eq_zero z
@@ -925,7 +927,7 @@ theorem exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv
             (fun a _ _ ↦ VC a) a b 0 ⟨⟨0, j⟩, ⟨0, i⟩⟩ *
           fusionThenActionSynthesis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
             WF (fun a _ _ ↦ WC a) a b 0 ⟨⟨c', μ⟩, ⟨0, k⟩⟩) = (D : ℂ)⁻¹ * Matrix.trace (S₁ * S₂)
-    congr 1
+    refine congrArg _ ?_
     have hseq : sequentialActionAnalysis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
           (fun a _ _ ↦ VC a) a b 0 ⟨⟨0, j⟩, ⟨0, i⟩⟩ = Xm * S₁ * idKron (χ a * χ b) Xim := by
       simp only [S₁, sequentialActionAnalysis, VC, Matrix.mul_assoc]

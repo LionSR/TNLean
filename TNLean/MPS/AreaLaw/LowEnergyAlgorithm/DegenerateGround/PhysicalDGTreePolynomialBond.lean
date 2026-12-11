@@ -169,7 +169,7 @@ theorem exists_physical_dg_tree_ritz_approximation :
     G rG g u A c Kraw epsilonTree btree m v ell Dfilter
   obtain ⟨hell, hlogD, Btree, hBtree, hlogBtree, hfamilies⟩ :=
     htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨hell, hlogD, Btree, hBtree, hlogBtree, ?_⟩
+  with_reducible refine ⟨hell, hlogD, Btree, hBtree, hlogBtree, ?_⟩
   intro Dtree width hwidth
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
     (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
@@ -186,18 +186,19 @@ theorem exists_physical_dg_tree_ritz_approximation :
   obtain ⟨B, hB, hlogB, hfinal⟩ :=
     hrefine L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
       Dtree Dfilter hDtree hDfilter eta heta
-  refine ⟨B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, ?_⟩
   intro b Dcommon N xi
   obtain ⟨Uref, hdimU, hUG, hGU, hUMPS, hxi, hxiTree, hxiSource, hterminal⟩ := hfinal
-  refine ⟨Uref, hdimU, hUG, hGU, hUMPS, hxi, hxiTree, hxiSource, ?_⟩
+  with_reducible refine ⟨Uref, hdimU, hUG, hGU, hUMPS, hxi, hxiTree, hxiSource, ?_⟩
   intro beta hbeta hbeta1 sampleLog s count
-  obtain ⟨hscount, operation, hliteral, hspaces⟩ := hparents xi hxi hxiTree beta hbeta hbeta1
-  refine ⟨hscount, operation, hliteral, hspaces, ?_⟩
+  obtain ⟨hscount, operation, hliteral, hspaces⟩ :=
+    hparents xi (by with_reducible exact hxi) (by with_reducible exact hxiTree) beta hbeta hbeta1
+  with_reducible refine ⟨hscount, operation, hliteral, hspaces, ?_⟩
   let S0 := balancedIntervalSpace operation width hwidth 0 L
   have hroot := hspaces 0 L (Nat.zero_le L) le_rfl
   have hcloseRoot : Submodule.IsCloseTo (3 / 200 : ℝ) (nativeFullIntervalSpace L q S0) G :=
     (isViable_fullInterval_iff_isCloseTo S0 G).mp hroot.1
-  exact hterminal count S0 hroot.2.1 hcloseRoot
+  with_reducible exact hterminal count S0 hroot.2.1 hcloseRoot
 
 end TNLean.MPS.AreaLaw
 
@@ -315,12 +316,12 @@ theorem exists_physical_dg_tree_ritz_polynomial_approximation
   obtain ⟨_hn, _hcloseW, _hdimS, _hRW, hdimR, hGR, hRG, hMPS⟩ := hritz
   have hsample' : (s : ℝ) ≤ 4097 * (r : ℝ) *
       (1 + Real.log (r : ℝ) + Real.log (Dfilter : ℝ) + Real.log 2) := by
-    have hsample0 : (s : ℝ) ≤ 4097 * (r : ℝ) * sampleLog := hsample
+    have hsample0 : (s : ℝ) ≤ 4097 * (r : ℝ) * sampleLog := by with_reducible exact hsample
     simpa only [sampleLog, one_div_div, div_one] using hsample0
   have hbond := hpoly L r A eta hr hgammaA hAL heta Btree B hBtree hB
-    hlogBtree hlogB s hsample'
-  exact ⟨1000000 * (Dcommon * N) ^ 2 * (L + 1) * count ^ 2,
-    hbond, R, hdimR, hGR, hRG, hMPS⟩
+    (by with_reducible exact hlogBtree) (by with_reducible exact hlogB) s hsample'
+  with_reducible exact ⟨1000000 * (Dcommon * N) ^ 2 * (L + 1) * count ^ 2,
+    hbond, R, (by with_reducible exact hdimR), hGR, hRG, hMPS⟩
 
 end TNLean.MPS.AreaLaw
 

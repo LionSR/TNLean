@@ -122,11 +122,11 @@ theorem exists_physical_dg_interval_normalized_approximation_uncapped :
     have hlogr : 0 ≤ Real.log (Module.finrank ℂ G : ℝ) :=
       Real.log_nonneg (by exact_mod_cast hr)
     have := div_nonneg hlogr hlogq
-    exact max_le hgapbound (by linarith)
+    exact max_le (by convert hgapbound using 0) (by linarith)
   intro delta hdelta hdelta1 a ψ hψG hψ
   obtain ⟨φ, hφ, hoverlap, hrank⟩ :=
     hfixed L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-      delta hdelta hdelta1 ψ hψG hψ
+      delta hdelta hdelta1 ψ (by convert hψG using 0) hψ
   refine ⟨φ, hφ, hoverlap, hrank.trans ?_⟩
   have ha : 1 ≤ a := one_le_dg_log_param hgamma hdelta hdelta1
   have hloga : 0 ≤ 1 + Real.log a := by linarith [Real.log_nonneg ha]
@@ -187,11 +187,11 @@ theorem exists_physical_dg_normalized_isOpenMPS_approximation_uncapped :
     have hlogr : 0 ≤ Real.log (Module.finrank ℂ G : ℝ) :=
       Real.log_nonneg (by exact_mod_cast hr)
     have := div_nonneg hlogr hlogq
-    exact max_le hgapbound (by linarith)
+    exact max_le (by convert hgapbound using 0) (by linarith)
   intro delta hdelta hdelta1 b
   obtain ⟨B, hB, hlogB, hvec⟩ :=
     hglobal L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap delta hdelta hdelta1
-  refine ⟨B, hB, hlogB.trans ?_, hvec⟩
+  refine ⟨B, hB, hlogB.trans ?_, by convert hvec using 0⟩
   have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
     (by nlinarith [Nat.cast_nonneg (α := ℝ) L])
   have hlogb : 0 ≤ 1 + Real.log b := by linarith [Real.log_nonneg hb]
@@ -260,7 +260,7 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation_uncapped :
     have hr : 1 ≤ Module.finrank ℂ G := Submodule.one_le_finrank_iff.mpr
       (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
     have hlogr : 0 ≤ Real.log (Module.finrank ℂ G : ℝ) := Real.log_nonneg (by exact_mod_cast hr)
-    exact max_le hgapbound (by linarith [div_nonneg hlogr hlogq])
+    exact max_le (by convert hgapbound using 0) (by linarith [div_nonneg hlogr hlogq])
   intro delta hdelta hdelta1 a b
   obtain ⟨Bs, Bg, hBs, hBsg, hlogBs, hlogBg, hvec⟩ :=
     hdes L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap delta hdelta hdelta1
@@ -282,7 +282,8 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation_uncapped :
   have ha : 1 ≤ a := one_le_dg_log_param hgamma hdelta (by linarith only [hdelta1])
   have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
     (by nlinarith [Nat.cast_nonneg (α := ℝ) L])
-  exact ⟨Bs, Bg, hBs, hBsg, hlogBs.trans (hscale a ha), hlogBg.trans (hscale b hb), hvec⟩
+  exact ⟨Bs, Bg, hBs, hBsg, hlogBs.trans (hscale a ha), hlogBg.trans (hscale b hb),
+    by convert hvec using 0⟩
 
 /-- **Regional entropy bound with the uncapped gap.** Every original unit ground
 vector has regional von Neumann entropy bounded by `log r` plus the uncapped
@@ -319,9 +320,10 @@ theorem exists_physical_dg_interval_entropy_bound_uncapped :
     have hr : 1 ≤ Module.finrank ℂ G := Submodule.one_le_finrank_iff.mpr
       (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
     have hlogr : 0 ≤ Real.log (Module.finrank ℂ G : ℝ) := Real.log_nonneg (by exact_mod_cast hr)
-    exact max_le hgapbound (by linarith [div_nonneg hlogr hlogq])
+    exact max_le (by convert hgapbound using 0) (by linarith [div_nonneg hlogr hlogq])
   intro ψ hψG hψ
-  have hbound := hent L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap ψ hψG hψ
+  have hbound := hent L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap ψ
+    (by convert hψG using 0) hψ
   have hinv : 1 / g = max gamma 1 / gamma := by
     dsimp only [g]
     rcases le_or_gt gamma 1 with h | h
@@ -331,9 +333,10 @@ theorem exists_physical_dg_interval_entropy_bound_uncapped :
     calc Cbound / g = Cbound * (1 / g) := by ring
       _ = Cbound * (max gamma 1 / gamma) := by rw [hinv]
       _ = Cbound * max gamma 1 / gamma := by ring
-  change ManyBody.regionEntropy ψ J ≤
-    Real.log (Module.finrank ℂ G : ℝ) + Cbound / g * (1 + Real.log (q : ℝ) + Real.log (1 / g)) ^ 3
-    at hbound
+  replace hbound : ManyBody.regionEntropy ψ J ≤
+      Real.log (Module.finrank ℂ G : ℝ) +
+        Cbound / g * (1 + Real.log (q : ℝ) + Real.log (1 / g)) ^ 3 := by
+    convert hbound using 0
   rwa [hEq] at hbound
 
 end TNLean.MPS.AreaLaw.ALVV

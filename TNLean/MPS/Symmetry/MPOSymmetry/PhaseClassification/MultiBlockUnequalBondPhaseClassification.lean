@@ -297,6 +297,203 @@ end AutomaticHaarCointegral
 
 section UnequalBondPhaseClassification
 
+/-- Rescaling each analysis map by `t⁻¹` and each synthesis map by `t` preserves a biorthogonal
+decomposition. -/
+private theorem isBiorthogonalDecomposition_inv_smul_smul {ι : Type*} [Fintype ι] {α : Type*}
+    {D : ℕ} {δ : ι → ℕ} {B : MPTensor α (Fin D)} {A : ∀ c : ι, MPTensor α (Fin (δ c))}
+    {V : ∀ c : ι, Matrix (Fin (δ c)) (Fin D) ℂ} {W : ∀ c : ι, Matrix (Fin D) (Fin (δ c)) ℂ}
+    (h : IsBiorthogonalDecomposition B A V W) (t : ι → ℂ) (ht : ∀ c, t c ≠ 0) :
+    IsBiorthogonalDecomposition B A (fun c ↦ (t c)⁻¹ • V c) (fun c ↦ t c • W c) where
+  retract c := by
+    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ (ht c), one_smul,
+      h.retract]
+  orthogonal c b hcb := by
+    rw [Matrix.smul_mul, Matrix.mul_smul, h.orthogonal c b hcb, smul_zero, smul_zero]
+  letter i := by
+    rw [h.letter i]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ (ht c),
+      one_smul]
+
+/-- On a one-dimensional unit bond, the diagonal unit fusion Gram entry is the squared modulus of
+the single matrix entry. -/
+private theorem fusionGramMatrix_unit_eq {r : ℕ} {χ : Fin r → ℕ}
+    {Nf : Fin r → Fin r → Fin r → ℕ} {e : Fin r} (hχu : χ e = 1)
+    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
+    (μ : Fin (Nf e e e)) (p : Fin (χ e * χ e)) (q : Fin (χ e)) :
+    fusionGramMatrix WF e e e μ μ = star (WF e e e μ p q) * WF e e e μ p q := by
+  have hsq : χ e * χ e = 1 := by rw [hχu]
+  rw [fusionGramMatrix, show (χ e : ℂ) = 1 from by exact_mod_cast hχu, inv_one, one_mul,
+    Matrix.trace, Finset.sum_eq_single q
+      (fun q' _ hq ↦ absurd (Fin.ext (by omega : q'.val = q.val)) hq) (by simp),
+    Matrix.diag_apply, Matrix.mul_apply, Finset.sum_eq_single p
+      (fun p' _ hp ↦ absurd (Fin.ext (by omega : p'.val = p.val)) hp) (by simp),
+    Matrix.conjTranspose_apply]
+
+/-- A synthesis map with one row and a left inverse has a nonzero entry. -/
+private theorem entry_ne_zero_of_mul_eq_one {m n : ℕ} (hm : m = 1)
+    {V : Matrix (Fin n) (Fin m) ℂ} {W : Matrix (Fin m) (Fin n) ℂ} (h : V * W = 1)
+    (p : Fin m) (q : Fin n) : W p q ≠ 0 := by
+  have hret := congrFun (congrFun h q) q
+  rw [Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single p
+    (fun p' _ hp ↦ absurd (Fin.ext (by omega : p'.val = p.val)) hp) (by simp)] at hret
+  exact right_ne_zero_of_mul_eq_one hret
+
+/-- If the unit fusion Grams of two one-dimensional unit bonds differ by `k²`, the unit entries
+`λ₀ ≠ 0` and `λ₁` satisfy `λ₁ ≠ 0` and `|k λ₀ λ₁⁻¹| = 1`. -/
+private theorem unit_entry_rescale_of_fusionGram {r : ℕ} {χ₀ χ₁ : Fin r → ℕ}
+    {Nf : Fin r → Fin r → Fin r → ℕ} {e : Fin r} (h₀ : χ₀ e = 1) (h₁ : χ₁ e = 1)
+    {WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
+    {WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
+    (μ : Fin (Nf e e e)) (p₀ : Fin (χ₀ e * χ₀ e)) (q₀ : Fin (χ₀ e))
+    (p₁ : Fin (χ₁ e * χ₁ e)) (q₁ : Fin (χ₁ e)) {k : ℝ} (hk : 0 < k)
+    (hG : fusionGramMatrix WF₁ e e e = (((k * k / k) ^ 2 : ℝ) : ℂ) • fusionGramMatrix WF₀ e e e)
+    (hne : WF₀ e e e μ p₀ q₀ ≠ 0) :
+    WF₁ e e e μ p₁ q₁ ≠ 0 ∧ star ((k : ℂ) * WF₀ e e e μ p₀ q₀ * (WF₁ e e e μ p₁ q₁)⁻¹) *
+      ((k : ℂ) * WF₀ e e e μ p₀ q₀ * (WF₁ e e e μ p₁ q₁)⁻¹) = 1 := by
+  set l₀ := WF₀ e e e μ p₀ q₀
+  set l₁ := WF₁ e e e μ p₁ q₁
+  have hk' : (k : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hk.ne'
+  have hsq : star l₁ * l₁ = ((k : ℂ) * (k : ℂ)) * (star l₀ * l₀) := by
+    have h1 := congrFun (congrFun hG μ) μ
+    rw [fusionGramMatrix_unit_eq h₁ WF₁ μ p₁ q₁, Matrix.smul_apply,
+      fusionGramMatrix_unit_eq h₀ WF₀ μ p₀ q₀, smul_eq_mul] at h1
+    simpa only [mul_div_cancel_right₀ _ hk.ne', sq, Complex.ofReal_mul] using h1
+  have hl₁ : l₁ ≠ 0 := by
+    intro h0; rw [h0, mul_zero] at hsq
+    exact mul_ne_zero (mul_ne_zero hk' hk') (mul_ne_zero (star_ne_zero.mpr hne) hne) hsq.symm
+  refine ⟨hl₁, ?_⟩
+  have hcalc : star ((k : ℂ) * l₀ * l₁⁻¹) * ((k : ℂ) * l₀ * l₁⁻¹) =
+      ((k : ℂ) * (k : ℂ) * (star l₀ * l₀)) * (star l₁ * l₁)⁻¹ := by
+    simp only [star_mul', star_inv₀, Complex.star_def, Complex.conj_ofReal, mul_inv]; ring
+  rw [hcalc, ← hsq, mul_inv_cancel₀ (mul_ne_zero (star_ne_zero.mpr hl₁) hl₁)]
+
+/-- For a unimodular `z`, the coboundary `β a β b β c⁻¹` with `β a = z κ_a⁻¹` has squared modulus
+`(κ_a κ_b / κ_c)⁻²`. -/
+private theorem star_mul_self_coboundary {z : ℂ} (hz : star z * z = 1) {ka kb kc : ℝ}
+    (ha : 0 < ka) (hb : 0 < kb) (hc : 0 < kc) :
+    star (z * (ka : ℂ)⁻¹ * (z * (kb : ℂ)⁻¹) * (z * (kc : ℂ)⁻¹)⁻¹) *
+        (z * (ka : ℂ)⁻¹ * (z * (kb : ℂ)⁻¹) * (z * (kc : ℂ)⁻¹)⁻¹) =
+      ((((ka * kb / kc) ^ 2 : ℝ) : ℂ))⁻¹ := by
+  have hz_ne : z ≠ 0 := fun h0 ↦ by rw [h0, mul_zero] at hz; exact zero_ne_one hz
+  have hval : z * (ka : ℂ)⁻¹ * (z * (kb : ℂ)⁻¹) * (z * (kc : ℂ)⁻¹)⁻¹ =
+      z * ((kc : ℂ) / ((ka : ℂ) * (kb : ℂ))) := by
+    simp only [mul_inv, inv_inv]
+    field_simp [hz_ne, Complex.ofReal_ne_zero.mpr ha.ne', Complex.ofReal_ne_zero.mpr hb.ne',
+      Complex.ofReal_ne_zero.mpr hc.ne']
+  rw [hval, star_mul', mul_mul_mul_comm, hz, one_mul]
+  simp only [Complex.star_def, map_div₀, map_mul, Complex.conj_ofReal, sq, Complex.ofReal_mul,
+    Complex.ofReal_div]
+  field_simp [Complex.ofReal_ne_zero.mpr ha.ne', Complex.ofReal_ne_zero.mpr hb.ne',
+    Complex.ofReal_ne_zero.mpr hc.ne']
+
+/-- Rescaling fusion synthesis maps by `s` with `|s|² = t⁻¹` cancels a fusion Gram ratio `t`. -/
+private theorem fusionGramMatrix_smul_eq {r : ℕ} {χ₀ χ₁ : Fin r → ℕ}
+    {Nf : Fin r → Fin r → Fin r → ℕ}
+    {WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
+    {WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
+    (s : Fin r → Fin r → Fin r → ℂ) {a b c : Fin r} {t : ℂ} (ht : t ≠ 0)
+    (hG : fusionGramMatrix WF₁ a b c = t • fusionGramMatrix WF₀ a b c)
+    (hs : star (s a b c) * s a b c = t⁻¹) :
+    fusionGramMatrix (fun a b c μ ↦ s a b c • WF₁ a b c μ) a b c =
+      fusionGramMatrix WF₀ a b c := by
+  ext μ ν
+  have h1 := congrFun (congrFun hG μ) ν
+  simp only [fusionGramMatrix, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
+    Matrix.trace_smul, smul_eq_mul]
+  rw [show (χ₁ c : ℂ)⁻¹ * (s a b c * (star (s a b c) * Matrix.trace ((WF₁ a b c μ)ᴴ *
+        WF₁ a b c ν))) = (star (s a b c) * s a b c) * fusionGramMatrix WF₁ a b c μ ν by
+      simp only [fusionGramMatrix]; ring,
+    hs, h1, Matrix.smul_apply, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ ht, one_mul]
+  rfl
+
+/-- Rescaling the fusion synthesis maps by a coboundary `β a β b β c⁻¹` is an action-multiplicity
+gauge equivalence of action L-matrices. -/
+private theorem actionLMatrixGaugeEquiv_coboundaryScale {r s : ℕ} {χ : Fin r → ℕ}
+    {D : Fin s → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
+    (VA : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ)
+    (WA : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ)
+    (β : Fin r → ℂ) (hβ : ∀ a, β a ≠ 0) :
+    ActionLMatrixGaugeEquiv WF VA WA (fun a b c μ ↦ (β a * β b * (β c)⁻¹) • WF a b c μ) VA WA := by
+  let Gβ : ∀ a x y, GL (Fin (M a x y)) ℂ := fun a _ _ ↦
+    Units.mk ((β a)⁻¹ • 1) (β a • 1)
+      (by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ (hβ a), one_smul,
+        Matrix.one_mul])
+      (by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ (hβ a), one_smul,
+        Matrix.one_mul])
+  refine ⟨Gβ, fun a b c x y z i j k μ ↦ ?_⟩
+  have hsc : actionLMatrix (fun a b c μ ↦ (β a * β b * (β c)⁻¹) • WF a b c μ) VA WA a b x y
+        ⟨z, i, j⟩ ⟨c, k, μ⟩ =
+      (β a * β b * (β c)⁻¹) * actionLMatrix WF VA WA a b x y ⟨z, i, j⟩ ⟨c, k, μ⟩ := by
+    change (D y : ℂ)⁻¹ * Matrix.trace (sequentialActionAnalysis VA a b x ⟨⟨z, j⟩, ⟨y, i⟩⟩ *
+        (kronId ((β a * β b * (β c)⁻¹) • WF a b c μ) (D x) * WA c x y k)) =
+      (β a * β b * (β c)⁻¹) * ((D y : ℂ)⁻¹ * Matrix.trace (sequentialActionAnalysis VA a b x
+        ⟨⟨z, j⟩, ⟨y, i⟩⟩ * (kronId (WF a b c μ) (D x) * WA c x y k)))
+    rw [kronId, kronId, Matrix.smul_kronecker, Matrix.submatrix_smul, Pi.smul_apply,
+      Pi.smul_apply, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]; ring
+  rw [Finset.sum_eq_single i (fun i' _ hne ↦ Finset.sum_eq_zero fun _ _ ↦
+      Finset.sum_eq_zero fun _ _ ↦ by simp [Gβ, Ne.symm hne]) (by simp),
+    Finset.sum_eq_single j (fun j' _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
+      simp [Gβ, Ne.symm hne]) (by simp),
+    Finset.sum_eq_single k (fun k' _ hne ↦ by simp [Gβ, hne]) (by simp)]
+  simp only [Gβ, Units.val_mk, Units.inv_mk, Matrix.smul_apply, Matrix.one_apply_eq,
+    smul_eq_mul, mul_one, hsc]
+  field_simp [hβ a, hβ b, hβ c]
+
+/-- Fusion-multiplicity regauging both sides by gauges with equal inverses preserves
+action-multiplicity gauge equivalence. -/
+private theorem actionLMatrixGaugeEquiv_fusionMultGauge {r s : ℕ} {χ₀ χ₁ : Fin r → ℕ}
+    {D₀ D₁ : Fin s → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+    {WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
+    {VA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ a * D₀ x)) ℂ}
+    {WA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₀ a * D₀ x)) (Fin (D₀ y)) ℂ}
+    {WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
+    {VA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ a * D₁ x)) ℂ}
+    {WA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₁ a * D₁ x)) (Fin (D₁ y)) ℂ}
+    (F₀ F₁ : ∀ a b c, GL (Fin (Nf a b c)) ℂ)
+    (hF : ∀ a b c, (F₁ a b c)⁻¹.val = (F₀ a b c)⁻¹.val)
+    (h : ActionLMatrixGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁) :
+    ActionLMatrixGaugeEquiv (fusionMultGaugeSynthesis F₀ WF₀) VA₀ WA₀
+      (fusionMultGaugeSynthesis F₁ WF₁) VA₁ WA₁ := by
+  obtain ⟨G, hG⟩ := h
+  refine ⟨G, fun a b c x y z i j k μ ↦ ?_⟩
+  rw [actionLMatrix_fusionRegauge]
+  simp_rw [actionLMatrix_fusionRegauge, hG a b c x y z i j k, Finset.mul_sum]
+  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun i' _ ↦ ?_
+  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun j' _ ↦ ?_
+  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun k' _ ↦ ?_
+  refine Finset.sum_congr rfl fun ν _ ↦ ?_
+  rw [show (F₀ a b c)⁻¹.val ν μ = (F₁ a b c)⁻¹.val ν μ from
+    congrFun (congrFun (hF a b c).symm ν) μ]; ring
+
+/-- Contracting the regauged action L-matrix with a gauge `F` whose inverse agrees with the
+regauging one recovers the original action L-matrix entry. -/
+private theorem sum_actionLMatrix_fusionMultGauge_mul {r s : ℕ} {χ : Fin r → ℕ}
+    {D : Fin s → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
+    (VA : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ)
+    (WA : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ)
+    (Fg F : ∀ a b c, GL (Fin (Nf a b c)) ℂ) (a b c : Fin r)
+    (hFg : (Fg a b c)⁻¹.val = (F a b c)⁻¹.val) (x y z : Fin s) (i : Fin (M a z y))
+    (j : Fin (M b x z)) (k : Fin (M c x y)) (ρ : Fin (Nf a b c)) :
+    ∑ μ : Fin (Nf a b c), actionLMatrix (fusionMultGaugeSynthesis Fg WF) VA WA a b x y
+        ⟨z, i, j⟩ ⟨c, k, μ⟩ * (F a b c).val μ ρ =
+      actionLMatrix WF VA WA a b x y ⟨z, i, j⟩ ⟨c, k, ρ⟩ := by
+  simp_rw [actionLMatrix_fusionRegauge, hFg, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  have hterm (ν : Fin (Nf a b c)) :
+      (∑ μ, (F a b c)⁻¹.val ν μ * actionLMatrix WF VA WA a b x y ⟨z, i, j⟩ ⟨c, k, ν⟩ *
+        (F a b c).val μ ρ) =
+      (if ν = ρ then 1 else 0) * actionLMatrix WF VA WA a b x y ⟨z, i, j⟩ ⟨c, k, ν⟩ := by
+    have h1 : (∑ μ, (F a b c)⁻¹.val ν μ * (F a b c).val μ ρ) = if ν = ρ then 1 else 0 := by
+      simpa [Matrix.mul_apply, Matrix.one_apply] using
+        congrFun (congrFun (F a b c).inv_mul ν) ρ
+    rw [← h1, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun μ _ ↦ by ring
+  simp_rw [hterm]
+  rw [Finset.sum_eq_single ρ (fun ν _ hne ↦ by simp [hne]) (by simp)]; simp
+
 variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} {χ₀ χ₁ : Fin r → ℕ}
   {Nf : Fin r → Fin r → Fin r → ℕ} {F : FusionFSymbols Nf}
   {M₀ M₁ : Fin r → Fin s → Fin s → ℕ} {e : Fin r} {dual : Fin r → Fin r}
@@ -430,41 +627,12 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_blockScalarGram
   let p₀ : Fin (χ₀ e * χ₀ e) := ⟨0, by omega⟩; let q₀ : Fin (χ₀ e) := ⟨0, by omega⟩
   let p₁ : Fin (χ₁ e * χ₁ e) := ⟨0, by omega⟩; let q₁ : Fin (χ₁ e) := ⟨0, by omega⟩
   let lam₀ : ℂ := WF₀t e e e μ₀ p₀ q₀; let lam₁ : ℂ := WF₁t e e e μ₀ p₁ q₁
-  have hGr_ee {χ' : Fin r → ℕ} (hχu : χ' e = 1)
-      (WF' : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ' a * χ' b)) (Fin (χ' c)) ℂ)
-      (p' : Fin (χ' e * χ' e)) (q' : Fin (χ' e)) :
-      fusionGramMatrix WF' e e e μ₀ μ₀ = star (WF' e e e μ₀ p' q') * WF' e e e μ₀ p' q' := by
-    have hsq : χ' e * χ' e = 1 := by rw [hχu]
-    rw [fusionGramMatrix, show (χ' e : ℂ) = 1 from by exact_mod_cast hχu, inv_one, one_mul,
-      Matrix.trace,
-      Finset.sum_eq_single q' (fun q _ hq ↦ absurd (Fin.ext (by omega : q.1 = q'.1)) hq) (by simp),
-      Matrix.diag_apply, Matrix.mul_apply,
-      Finset.sum_eq_single p' (fun p _ hp ↦ absurd (Fin.ext (by omega : p.1 = p'.1)) hp) (by simp),
-      Matrix.conjTranspose_apply]
-  have hGr0_ee : fusionGramMatrix WF₀t e e e μ₀ μ₀ = star lam₀ * lam₀ := hGr_ee hχ₀_unit WF₀t p₀ q₀
-  have hGr1_ee : fusionGramMatrix WF₁t e e e μ₀ μ₀ = star lam₁ * lam₁ := hGr_ee hχ₁_unit WF₁t p₁ q₁
-  have hlam₀_ne : lam₀ ≠ 0 := by
-    have hret := congrFun (congrFun ((hF₀t e e).retract ⟨e, μ₀⟩) q₀) q₀
-    rw [Matrix.mul_apply, Matrix.one_apply_eq,
-      Finset.sum_eq_single p₀ (fun p _ hp ↦ absurd (Fin.ext (by omega : p.1 = p₀.1)) hp) (by simp)]
-      at hret
-    exact right_ne_zero_of_mul_eq_one hret
-  have hlam₁_sq : star lam₁ * lam₁ = ((κ e : ℂ) * (κ e : ℂ)) * (star lam₀ * lam₀) := by
-    have h1 := congrFun (congrFun (hGramF e e e) μ₀) μ₀
-    rw [hGr1_ee, Matrix.smul_apply, hGr0_ee, smul_eq_mul] at h1
-    simpa only [mul_div_cancel_right₀ _ (hκ e).ne', sq, Complex.ofReal_mul] using h1
-  have hlam₁_ne : lam₁ ≠ 0 := by
-    intro h0; rw [h0, mul_zero] at hlam₁_sq
-    exact mul_ne_zero (mul_ne_zero (Complex.ofReal_ne_zero.mpr (hκ e).ne')
-      (Complex.ofReal_ne_zero.mpr (hκ e).ne'))
-      (mul_ne_zero (star_ne_zero.mpr hlam₀_ne) hlam₀_ne) hlam₁_sq.symm
+  have hlam₀_ne : lam₀ ≠ 0 :=
+    entry_ne_zero_of_mul_eq_one hχ₀_sq ((hF₀t e e).retract ⟨e, μ₀⟩) p₀ q₀
   let z : ℂ := (κ e : ℂ) * lam₀ * lam₁⁻¹
-  have hz_unit : star z * z = 1 := by
-    have hne : star lam₁ * lam₁ ≠ 0 := mul_ne_zero (star_ne_zero.mpr hlam₁_ne) hlam₁_ne
-    have hcalc : star z * z =
-        ((κ e : ℂ) * (κ e : ℂ) * (star lam₀ * lam₀)) * (star lam₁ * lam₁)⁻¹ := by
-      simp only [z, star_mul', star_inv₀, Complex.star_def, Complex.conj_ofReal, mul_inv]; ring
-    rw [hcalc, ← hlam₁_sq, mul_inv_cancel₀ hne]
+  obtain ⟨hlam₁_ne, hz_unit⟩ : lam₁ ≠ 0 ∧ star z * z = 1 :=
+    unit_entry_rescale_of_fusionGram hχ₀_unit hχ₁_unit μ₀ p₀ q₀ p₁ q₁ (hκ e) (hGramF e e e)
+      hlam₀_ne
   have hz_ne : z ≠ 0 := fun h0 ↦ by rw [h0, mul_zero] at hz_unit; exact zero_ne_one hz_unit
   let β : Fin r → ℂ := fun a ↦ z * (κ a : ℂ)⁻¹
   have hβ : ∀ a, β a ≠ 0 := fun a ↦
@@ -477,45 +645,12 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_blockScalarGram
   have hF₁c : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₁' a) (O₁' b))
       (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O₁' q.1)
       (fun q ↦ VF₁c a b q.1 q.2) (fun q ↦ WF₁c a b q.1 q.2) := fun a b ↦
-    { retract := fun q ↦ by
-        change ((cβ a b q.1)⁻¹ • VF₁t a b q.1 q.2) * (cβ a b q.1 • WF₁t a b q.1 q.2) = 1
-        rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ (hcβ_ne a b q.1), one_smul]
-        exact (hF₁t a b).retract q
-      orthogonal := fun q₁ q₂ hne ↦ by
-        change ((cβ a b q₁.1)⁻¹ • VF₁t a b q₁.1 q₁.2) * (cβ a b q₂.1 • WF₁t a b q₂.1 q₂.2) = 0
-        rw [Matrix.smul_mul, Matrix.mul_smul, (hF₁t a b).orthogonal q₁ q₂ hne, smul_zero, smul_zero]
-      letter := fun p ↦ by
-        rw [(hF₁t a b).letter p]
-        exact Finset.sum_congr rfl fun q _ ↦ by
-          symm
-          change (cβ a b q.1 • WF₁t a b q.1 q.2) * O₁' q.1 p *
-              ((cβ a b q.1)⁻¹ • VF₁t a b q.1 q.2) =
-            WF₁t a b q.1 q.2 * O₁' q.1 p * VF₁t a b q.1 q.2
-          rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-            mul_inv_cancel₀ (hcβ_ne a b q.1), one_smul] }
-  have hGramEq (a b c : Fin r) : fusionGramMatrix WF₁c a b c = fusionGramMatrix WF₀t a b c := by
-    have hnorm : star (cβ a b c) * cβ a b c = ((((κ a * κ b / κ c) ^ 2 : ℝ) : ℂ))⁻¹ := by
-      have hcβ_val : cβ a b c = z * ((κ c : ℂ) / ((κ a : ℂ) * (κ b : ℂ))) := by
-        simp only [cβ, β, mul_inv, inv_inv]
-        field_simp [hz_ne, Complex.ofReal_ne_zero.mpr (hκ a).ne',
-          Complex.ofReal_ne_zero.mpr (hκ b).ne', Complex.ofReal_ne_zero.mpr (hκ c).ne']
-      rw [hcβ_val, star_mul', mul_mul_mul_comm, hz_unit, one_mul]
-      simp only [Complex.star_def, map_div₀, map_mul, Complex.conj_ofReal, sq, Complex.ofReal_mul,
-        Complex.ofReal_div]
-      field_simp [Complex.ofReal_ne_zero.mpr (hκ a).ne', Complex.ofReal_ne_zero.mpr (hκ b).ne',
-        Complex.ofReal_ne_zero.mpr (hκ c).ne']
-    ext μ ν
-    have h1 := congrFun (congrFun (hGramF a b c) μ) ν
-    simp only [fusionGramMatrix, WF₁c, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
-      Matrix.trace_smul, smul_eq_mul]
-    rw [show (χ₁ c : ℂ)⁻¹ * (cβ a b c * (star (cβ a b c) * Matrix.trace ((WF₁t a b c μ)ᴴ *
-          WF₁t a b c ν))) =
-        (star (cβ a b c) * cβ a b c) * fusionGramMatrix WF₁t a b c μ ν by
-          simp only [fusionGramMatrix]; ring,
-      hnorm, h1, Matrix.smul_apply, smul_eq_mul, ← mul_assoc,
-      inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr (pow_pos (div_pos (mul_pos (hκ a) (hκ b))
-        (hκ c)) 2).ne'), one_mul]
-    rfl
+    isBiorthogonalDecomposition_inv_smul_smul (hF₁t a b) (fun q ↦ cβ a b q.1)
+      fun q ↦ hcβ_ne a b q.1
+  have hGramEq (a b c : Fin r) : fusionGramMatrix WF₁c a b c = fusionGramMatrix WF₀t a b c :=
+    fusionGramMatrix_smul_eq cβ (Complex.ofReal_ne_zero.mpr
+      (pow_pos (div_pos (mul_pos (hκ a) (hκ b)) (hκ c)) 2).ne') (hGramF a b c)
+      (star_mul_self_coboundary hz_unit (hκ a) (hκ b) (hκ c))
   have hWFc_unit_eq (μ : Fin (Nf e e e)) (p₀' : Fin (χ₀ e * χ₀ e)) (q₀' : Fin (χ₀ e))
       (p₁' : Fin (χ₁ e * χ₁ e)) (q₁' : Fin (χ₁ e)) :
       WF₀t e e e μ p₀' q₀' = WF₁c e e e μ p₁' q₁' := by
@@ -553,49 +688,16 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_blockScalarGram
     have hEq_t : ActionLMatrixGaugeEquiv WF₀t VA₀t WA₀t WF₁t VA₁t WA₁t := by
       simpa only [WF₀t, VA₀t, WA₀t, WF₁t, VA₁t, WA₁t, ActionLMatrixGaugeEquiv,
         actionLMatrix_virtualBondGauge] using hEq
-    have hEq_c : ActionLMatrixGaugeEquiv WF₁t VA₁t WA₁t WF₁c VA₁t WA₁t := by
-      let Gβ : ∀ a x y, GL (Fin (M a x y)) ℂ := fun a _ _ ↦
-        Units.mk ((β a)⁻¹ • 1) (β a • 1)
-          (by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ (hβ a), one_smul,
-            Matrix.one_mul])
-          (by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ (hβ a), one_smul,
-            Matrix.one_mul])
-      refine ⟨Gβ, fun a b c x y z i j k μ ↦ ?_⟩
-      have hsc : actionLMatrix WF₁c VA₁t WA₁t a b x y ⟨z, i, j⟩ ⟨c, k, μ⟩ =
-          cβ a b c * actionLMatrix WF₁t VA₁t WA₁t a b x y ⟨z, i, j⟩ ⟨c, k, μ⟩ := by
-        change (D₁σ y : ℂ)⁻¹ * Matrix.trace (sequentialActionAnalysis VA₁t a b x ⟨⟨z, j⟩, ⟨y, i⟩⟩ *
-            (kronId (cβ a b c • WF₁t a b c μ) (D₁σ x) * WA₁t c x y k)) =
-          cβ a b c * ((D₁σ y : ℂ)⁻¹ * Matrix.trace (sequentialActionAnalysis VA₁t a b x
-            ⟨⟨z, j⟩, ⟨y, i⟩⟩ * (kronId (WF₁t a b c μ) (D₁σ x) * WA₁t c x y k)))
-        rw [kronId, kronId, Matrix.smul_kronecker, Matrix.submatrix_smul, Pi.smul_apply,
-          Pi.smul_apply, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]; ring
-      rw [Finset.sum_eq_single i (fun i' _ hne ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ by simp [Gβ, Ne.symm hne]) (by simp),
-        Finset.sum_eq_single j (fun j' _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [Gβ, Ne.symm hne]) (by simp),
-        Finset.sum_eq_single k (fun k' _ hne ↦ by simp [Gβ, hne]) (by simp)]
-      simp only [Gβ, Units.val_mk, Units.inv_mk, Matrix.smul_apply, Matrix.one_apply_eq,
-        smul_eq_mul, mul_one, hsc, cβ]
-      field_simp [hβ a, hβ b, hβ c]
+    have hEq_c : ActionLMatrixGaugeEquiv WF₁t VA₁t WA₁t WF₁c VA₁t WA₁t :=
+      actionLMatrixGaugeEquiv_coboundaryScale WF₁t VA₁t WA₁t β hβ
     exact ActionLMatrixGaugeEquiv.trans
       ⟨Gu₀, fun a b c x y z i j k μ ↦
         actionLMatrix_actionRegauge WF₀t VA₀t WA₀t Gu₀ a b c x y z i j k μ⟩
       ((hEq_t.trans hEq_c).trans (ActionLMatrixGaugeEquiv.symm
         ⟨Gu₁, fun a b c x y z i j k μ ↦
           actionLMatrix_actionRegauge WF₁c VA₁t WA₁t Gu₁ a b c x y z i j k μ⟩))
-  have hEq_w : ActionLMatrixGaugeEquiv WF₀w VA₀u WA₀u WF₁w VA₁u WA₁u := by
-    obtain ⟨G, hG⟩ := hEq_tc
-    refine ⟨G, fun a b c x y z i j k μ ↦ ?_⟩
-    have h0 : WF₀w = fusionMultGaugeSynthesis F₀ WF₀t := rfl
-    have h1 : WF₁w = fusionMultGaugeSynthesis F₁ WF₁c := rfl
-    rw [h0, h1, actionLMatrix_fusionRegauge]
-    simp_rw [actionLMatrix_fusionRegauge, hG a b c x y z i j k, Finset.mul_sum]
-    rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun i' _ ↦ ?_
-    rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun j' _ ↦ ?_
-    rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun k' _ ↦ ?_
-    refine Finset.sum_congr rfl fun ν _ ↦ ?_
-    rw [show (F₀ a b c)⁻¹.val ν μ = (F₁ a b c)⁻¹.val ν μ from
-      congrFun (congrFun (hF_inv_eq a b c).symm ν) μ]; ring
+  have hEq_w : ActionLMatrixGaugeEquiv WF₀w VA₀u WA₀u WF₁w VA₁u WA₁u :=
+    actionLMatrixGaugeEquiv_fusionMultGauge F₀ F₁ hF_inv_eq hEq_tc
   obtain ⟨hF₀w, hIsoF₀w⟩ := orthonormalizeFusion hd₀ hχ₀ hNorm₀' hDist₀' hO₀_col hF₀t
   obtain ⟨hF₁w, hIsoF₁w⟩ := orthonormalizeFusion hd₁ hχ₁ hNorm₁' hDist₁' hO₁_col hF₁c
   have hk_e : ∀ a : Fin r, Fin (Nf a (dual a) e) := fun a ↦ ⟨0, by rw [hN.apply_unit]; simp⟩
@@ -615,35 +717,11 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_blockScalarGram
   have hL_orig : ∀ a b x y,
       actionLMatrix WF₀t VA₀' WA₀' a b x y = actionLMatrix WF₁c VA₁' WA₁' a b x y := by
     intro a b x y; ext ⟨z, i, j⟩ ⟨c, k, ρ⟩
-    have hsum : ∑ μ : Fin (Nf a b c),
-          actionLMatrix WF₀w VA₀' WA₀' a b x y ⟨z, i, j⟩ ⟨c, k, μ⟩ * (F₀ a b c).val μ ρ =
-        ∑ μ : Fin (Nf a b c),
-          actionLMatrix WF₁w VA₁' WA₁' a b x y ⟨z, i, j⟩ ⟨c, k, μ⟩ * (F₀ a b c).val μ ρ :=
-      Finset.sum_congr rfl fun μ _ ↦ by rw [hL_w a b x y]
-    have hreduce {χ' : Fin r → ℕ} {D' : Fin s → ℕ}
-        (WF' : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ' a * χ' b)) (Fin (χ' c)) ℂ)
-        (VA' : ∀ a x y, Fin (M a x y) → Matrix (Fin (D' y)) (Fin (χ' a * D' x)) ℂ)
-        (WA' : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ' a * D' x)) (Fin (D' y)) ℂ)
-        (Fg' : ∀ a b c, GL (Fin (Nf a b c)) ℂ) (hFg : (Fg' a b c)⁻¹.val = (F₀ a b c)⁻¹.val) :
-        ∑ μ : Fin (Nf a b c), actionLMatrix (fusionMultGaugeSynthesis Fg' WF') VA' WA' a b x y
-            ⟨z, i, j⟩ ⟨c, k, μ⟩ * (F₀ a b c).val μ ρ =
-          actionLMatrix WF' VA' WA' a b x y ⟨z, i, j⟩ ⟨c, k, ρ⟩ := by
-      simp_rw [actionLMatrix_fusionRegauge, hFg, Finset.sum_mul]
-      rw [Finset.sum_comm]
-      have hterm (ν : Fin (Nf a b c)) :
-          (∑ μ, (F₀ a b c)⁻¹.val ν μ * actionLMatrix WF' VA' WA' a b x y ⟨z, i, j⟩ ⟨c, k, ν⟩ *
-            (F₀ a b c).val μ ρ) =
-          (if ν = ρ then 1 else 0) * actionLMatrix WF' VA' WA' a b x y ⟨z, i, j⟩ ⟨c, k, ν⟩ := by
-        have h1 : (∑ μ, (F₀ a b c)⁻¹.val ν μ * (F₀ a b c).val μ ρ) = if ν = ρ then 1 else 0 := by
-          simpa [Matrix.mul_apply, Matrix.one_apply] using
-            congrFun (congrFun (F₀ a b c).inv_mul ν) ρ
-        rw [← h1, Finset.sum_mul]
-        exact Finset.sum_congr rfl fun μ _ ↦ by ring
-      simp_rw [hterm]
-      rw [Finset.sum_eq_single ρ (fun ν _ hne ↦ by simp [hne]) (by simp)]; simp
-    simp only [WF₀w, WF₁w, orthonormalizeFusionWF] at hsum
-    rw [hreduce WF₀t VA₀' WA₀' F₀ rfl, hreduce WF₁c VA₁' WA₁' F₁ (hF_inv_eq a b c)] at hsum
-    exact hsum
+    refine (sum_actionLMatrix_fusionMultGauge_mul WF₀t VA₀' WA₀' F₀ F₀ a b c rfl x y z i j k
+      ρ).symm.trans (Eq.trans (Finset.sum_congr rfl fun μ _ ↦ ?_)
+        (sum_actionLMatrix_fusionMultGauge_mul WF₁c VA₁' WA₁' F₁ F₀ a b c (hF_inv_eq a b c)
+          x y z i j k ρ))
+    exact congrArg (· * (F₀ a b c).val μ ρ) (congrFun (congrFun (hL_w a b x y) _) _)
   let Ww := WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity Frec
   let Worig : WeightedJointMixedFusionData r s d₀ d₁ D₀ D₁σ :=
     { Ww with
@@ -653,11 +731,10 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_blockScalarGram
     simpa only [one_mul, inv_one, one_smul] using
       satisfiesFusionSynthesisFMove_virtualBondGauge_coboundaryScale hFmove₀ X₀ (fun _ ↦ 1)
         (fun _ ↦ one_ne_zero)
-  have hFmove₁c : SatisfiesFusionSynthesisFMove WF₁c F :=
-    satisfiesFusionSynthesisFMove_virtualBondGauge_coboundaryScale hFmove₁ X₁ β hβ
   have hPhase' : IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁σ O₀' O₁' WF₀t WF₁c :=
     exists_multiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_weightedJointMixedFusionData hs Worig
-      (Function.Involutive.bijective hN.dual_dual) hFmove₀t hFmove₁c
+      (Function.Involutive.bijective hN.dual_dual) hFmove₀t
+      (satisfiesFusionSynthesisFMove_virtualBondGauge_coboundaryScale hFmove₁ X₁ β hβ)
   have hPhaseσ : IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁σ O₀ O₁ WF₀ WF₁ :=
     IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF.of_virtualBondGauge_coboundaryScale
       X₀ X₁ (fun _ ↦ 1) β (fun _ ↦ one_ne_zero) hβ (by simpa only [one_mul, inv_one, one_smul] using

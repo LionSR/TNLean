@@ -194,7 +194,8 @@ theorem HasSoftLDPrintedNodeTree.mono {L q : ℕ} {K etaLD w : ℝ} (hLD : 0 < e
       have h3 : 0 ≤ Real.log (1 / beta) := Real.log_nonneg ((one_le_div h0b).2 h1b.le)
       have hrGR : (1 : ℝ) ≤ rG := by exact_mod_cast hrG1
       exact Nat.one_le_ceil_iff.mpr (by nlinarith only [h1, h2, h3, hrGR])
-    exact Nat.mul_pos hD1 (pow_pos hs1 2)
+    have h := Nat.one_le_iff_ne_zero.mpr (Nat.mul_pos hD1 (pow_pos hs1 2)).ne'
+    with_reducible exact h
   · exact fun U ↦ (hfin U 0 L (Nat.zero_le L) le_rfl).trans hcountLe
   · exact fun U hU ↦ (isViable_fullInterval_iff_isCloseTo _ _).mp
       (by simpa only [Nat.sub_zero] using hU.1)
@@ -246,7 +247,8 @@ theorem exists_soft_ld_printed_node_tree_failure_le :
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
   obtain ⟨hBtree, hlogBtree, hDref, hlogDref, hUref⟩ :=
     htreeRef K' hKK' etaLD hLD L q w (by omega) hw Φ h0 h1
-  refine ⟨hBtree, hlogBtree, hDref, hlogDref, ?_⟩
+  with_reducible refine ⟨hBtree, hlogBtree, hDref, hlogDref, ?_⟩
+  replace hDref : 1 ≤ Dref := by with_reducible exact hDref
   intro xi beta hbeta hbeta1 A_s s c count M0 Good
   obtain ⟨hs, hscount, htail, hfailure⟩ :=
     Real.viable_node_uniform_sampling_size hD hrG hbeta hbeta1.le
@@ -318,7 +320,9 @@ theorem exists_soft_ld_printed_node_tree_failure_le :
         exact (himprove pow Ssub delta hS hdelta).2) S1 S2 hS1' hS2' hd1 hd2
     have hdimThi : Module.finrank ℂ (Thi.map RC.toLinearEquiv.toLinearMap) ≤ rG := by
       rw [LinearEquiv.finrank_map_eq]
-      exact (hupper.finrank_le (by norm_num)).trans (Submodule.finrank_mono (hGmono hetaLD))
+      have hThi := hupper.finrank_le (by norm_num)
+      have hGle := Submodule.finrank_mono (hGmono hetaLD)
+      with_reducible exact hThi.trans hGle
     have hQ : Module.finrank ℂ (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) ≤
         D ^ 12 * s ^ 6 :=
       ((finrank_adjacentIntervalMerge_le hpk hkr S1 S2).trans
@@ -328,6 +332,8 @@ theorem exists_soft_ld_printed_node_tree_failure_le :
     intro u hfail himage
     apply hfail
     obtain ⟨Uref, hGU, hUG, hUMPS⟩ := hUref (Klev + 1) (by omega) hKL'
+    replace hUMPS : ∀ v ∈ Uref, IsOpenMPS L q Dref (fun x ↦ v x) := by
+      with_reducible exact hUMPS
     rw [show etaLD - 3 * w * ((Klev + 1 : ℕ) : ℝ) = etaJ - 3 * w by
       dsimp only [etaJ]; push_cast; ring] at hGU hUG
     have hsmall : Submodule.IsViable (1 / 400 : ℝ)

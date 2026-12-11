@@ -177,12 +177,12 @@ private theorem jointChainNormalizedHamiltonian_conj_first
     change (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ eF).symm.toLinearEquiv.conj
       (ContinuousLinearMap.rightFiberwiseMap T.toContinuousLinearMap).toLinearMap v (l, σ, t) = _
     rw [hrf, hTM]
-    simp [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, eF, jointEndpointChainFirstEquiv]
+    simp [Matrix.mulVec, dotProduct, eF, jointEndpointChainFirstEquiv]
   rw [hRHS]
-  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.coe_symm_toLinearEquiv,
     LinearIsometryEquiv.piLpCongrLeft_symm, LinearIsometryEquiv.piLpCongrLeft_apply,
-    Equiv.piCongrLeft'_apply, Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+    Equiv.piCongrLeft'_apply, Matrix.ofLp_toLpLin, Matrix.mulVec, dotProduct,
     placeAlong_apply, jointChainNormalizedEdgeMatrix, Matrix.reindex_apply,
     Matrix.submatrix_apply, Equiv.symm_symm]
   rw [← (jointChainConfigEquiv d₀ D₀ D₁ n).symm.sum_comp,
@@ -243,12 +243,12 @@ private theorem jointChainNormalizedHamiltonian_conj_last
     change (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ eL).symm.toLinearEquiv.conj
       (ContinuousLinearMap.rightFiberwiseMap T.toContinuousLinearMap).toLinearMap v (l, σ, t) = _
     rw [hrf, hTM]
-    simp [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, eL, jointEndpointChainLastEquiv]
+    simp [Matrix.mulVec, dotProduct, eL, jointEndpointChainLastEquiv]
   rw [hRHS]
-  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.coe_symm_toLinearEquiv,
     LinearIsometryEquiv.piLpCongrLeft_symm, LinearIsometryEquiv.piLpCongrLeft_apply,
-    Equiv.piCongrLeft'_apply, Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+    Equiv.piCongrLeft'_apply, Matrix.ofLp_toLpLin, Matrix.mulVec, dotProduct,
     placeAlong_apply, jointChainNormalizedEdgeMatrix, Matrix.reindex_apply,
     Matrix.submatrix_apply, Equiv.symm_symm]
   rw [← (jointChainConfigEquiv d₀ D₀ D₁ n).symm.sum_comp,
@@ -327,10 +327,10 @@ private theorem jointChainNormalizedHamiltonian_conj_bulk
     Finset.sum_apply]
   have hcard : n + 1 + 1 - 2 = n := by omega
   refine Fintype.sum_equiv (finCongr hcard.symm) _ _ fun k ↦ ?_
-  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.coe_symm_toLinearEquiv,
     LinearIsometryEquiv.piLpCongrLeft_symm, LinearIsometryEquiv.piLpCongrLeft_apply,
-    Equiv.piCongrLeft'_apply, Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+    Equiv.piCongrLeft'_apply, Matrix.ofLp_toLpLin, Matrix.mulVec, dotProduct,
     placeAlong_apply, jointChainNormalizedEdgeMatrix, Matrix.reindex_apply,
     Matrix.submatrix_apply, ofPlaceAlong_term, finCongr_apply, Fin.val_cast,
     Equiv.symm_symm]
@@ -533,7 +533,7 @@ private theorem jointChainNormalization_deformed_edge
             Uf, LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply]
         rw [hR]
         simp only [Uf, LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply,
-          Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+          Matrix.ofLp_toLpLin, Matrix.mulVec, dotProduct,
           Matrix.piKronecker_apply, Fin.prod_univ_two]
         rw [← f.symm.sum_comp, Fintype.sum_prod_type]
         refine Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
@@ -584,7 +584,7 @@ private theorem jointChainNormalization_deformed_edge
             Uf, LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply]
         rw [hR]
         simp only [Uf, LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply,
-          Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+          Matrix.ofLp_toLpLin, Matrix.mulVec, dotProduct,
           Matrix.piKronecker_apply, Fin.prod_univ_two]
         rw [← f.symm.sum_comp, Fintype.sum_prod_type]
         refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun q _ ↦ ?_

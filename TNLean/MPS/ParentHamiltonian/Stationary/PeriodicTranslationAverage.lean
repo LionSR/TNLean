@@ -170,7 +170,7 @@ private theorem trace_transferMap_pow_eq_of_isLeftCanonical (A : MPSTensor d D)
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     have htp : Matrix.trace (Kraus.transferMap A (((Kraus.transferMap A) ^ n) X)) =
         Matrix.trace (((Kraus.transferMap A) ^ n) X) :=
       (Kraus.isChannel_mapLM A hA).tp _
@@ -220,6 +220,198 @@ private theorem posSemidef_sum_fin {ι : Type*} [Fintype ι] {n : Type*}
   refine Finset.sum_induction f (fun M => M.PosSemidef)
     (fun _ _ h₁ h₂ => h₁.add h₂) Matrix.PosSemidef.zero (fun i _ => hf i)
 
+/-- One application of the transfer map moves the compressed fixed point from the cyclic
+sector `j` to the sector `j + 1`. -/
+private theorem transferMap_corner_succ {m : ℕ} [NeZero m] {A : MPSTensor d D}
+    {ρ₀ : Matrix (Fin D) (Fin D) ℂ} (hFix₀ : Kraus.transferMap A ρ₀ = ρ₀)
+    {P : Fin m → Matrix (Fin D) (Fin D) ℂ} (hProj : ∀ j, IsOrthogonalProjection (P j))
+    (hShift : ∀ j s, P (j + 1) * A s = A s * P j) (j : Fin m) :
+    Kraus.transferMap A (P j * ρ₀ * P j) = P (j + 1) * ρ₀ * P (j + 1) := by
+  change Kraus.map A (P j * ρ₀ * P j) = _
+  rw [Kraus.map_apply]
+  have hterm (s : Fin d) :
+      A s * (P j * ρ₀ * P j) * (A s)ᴴ = P (j + 1) * (A s * ρ₀ * (A s)ᴴ) * P (j + 1) := by
+    have hAdj : P j * (A s)ᴴ = (A s)ᴴ * P (j + 1) := by
+      have h := congrArg Matrix.conjTranspose (hShift j s)
+      simpa only [Matrix.conjTranspose_mul, (hProj j).1.eq, (hProj (j + 1)).1.eq] using h.symm
+    calc
+      A s * (P j * ρ₀ * P j) * (A s)ᴴ
+          = (A s * P j) * ρ₀ * (P j * (A s)ᴴ) := by simp only [Matrix.mul_assoc]
+      _ = (P (j + 1) * A s) * ρ₀ * ((A s)ᴴ * P (j + 1)) := by rw [← hShift j s, hAdj]
+      _ = P (j + 1) * (A s * ρ₀ * (A s)ᴴ) * P (j + 1) := by simp only [Matrix.mul_assoc]
+  simp_rw [hterm]
+  rw [← Matrix.sum_mul, ← Matrix.mul_sum]
+  change P (j + 1) * Kraus.transferMap A ρ₀ * P (j + 1) = _
+  rw [hFix₀]
+
+/-- The sum of the compressions of the unique faithful stationary density to the cyclic
+sectors is that density again. -/
+private theorem sum_corner_eq_of_periodic [NeZero d] {m : ℕ} [NeZero m] {A : MPSTensor d D}
+    (hA : IsPeriodic m A) {ρ₀ : Matrix (Fin D) (Fin D) ℂ} (hρ₀ : ρ₀.PosDef)
+    (hTr₀ : Matrix.trace ρ₀ = 1) (hFix₀ : Kraus.transferMap A ρ₀ = ρ₀)
+    {P : Fin m → Matrix (Fin D) (Fin D) ℂ} (hProj : ∀ j, IsOrthogonalProjection (P j))
+    (hSum : (∑ j, P j) = 1)
+    (hMapCorner : ∀ j, Kraus.transferMap A (P j * ρ₀ * P j) = P (j + 1) * ρ₀ * P (j + 1)) :
+    (∑ j : Fin m, P j * ρ₀ * P j) = ρ₀ := by
+  obtain ⟨ρ₁, _, _, _, hUniq⟩ := hA.exists_unique_posDef_trace_one_fixedPoint
+  have hρ₀_eq : ρ₀ = ρ₁ := hUniq ρ₀ hρ₀.posSemidef hTr₀ hFix₀
+  have hpsd : (∑ j : Fin m, P j * ρ₀ * P j).PosSemidef := by
+    refine posSemidef_sum_fin _ fun j => ?_
+    have hH := (hProj j).1.eq
+    simpa only [hH] using hρ₀.posSemidef.conjTranspose_mul_mul_same (P j)
+  have htr : Matrix.trace (∑ j : Fin m, P j * ρ₀ * P j) = 1 := by
+    rw [Matrix.trace_sum]
+    have hterm (j : Fin m) : Matrix.trace (P j * ρ₀ * P j) = Matrix.trace (P j * ρ₀) := by
+      rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, (hProj j).2]
+    simp_rw [hterm]
+    rw [← Matrix.trace_sum, ← Finset.sum_mul, hSum, Matrix.one_mul, hTr₀]
+  have hfix : Kraus.transferMap A (∑ j : Fin m, P j * ρ₀ * P j) =
+      ∑ j : Fin m, P j * ρ₀ * P j := by
+    rw [map_sum]
+    simp_rw [hMapCorner]
+    exact Fintype.sum_equiv (Equiv.addRight (1 : Fin m))
+      (fun j => P (j + 1) * ρ₀ * P (j + 1)) (fun j => P j * ρ₀ * P j) (fun _ => rfl)
+  exact (hUniq _ hpsd htr hfix).trans hρ₀_eq.symm
+
+/-- The compression of the corner `P_j ρ₀ P_j` by the isometry `V_j` is a fixed point of the
+transfer map of the sector tensor `B_j`. -/
+private theorem transferMap_compressed_corner {m L : ℕ} {A : MPSTensor d D}
+    {ρ₀ : Matrix (Fin D) (Fin D) ℂ} {dim : Fin m → ℕ}
+    {B : (j : Fin m) → MPTensor (Fin L → Fin d) (Fin (dim j))}
+    {P : Fin m → Matrix (Fin D) (Fin D) ℂ}
+    {V : (j : Fin m) → Matrix (Fin D) (Fin (dim j)) ℂ}
+    (hProj : ∀ j, IsOrthogonalProjection (P j))
+    (hIso : ∀ j, (V j)ᴴ * V j = 1)
+    (hV : ∀ j, V j * (V j)ᴴ = P j)
+    (hInt : ∀ j i, Kraus.block A L i * V j = V j * B j i)
+    (hCoInt : ∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ) (j : Fin m)
+    (hFixL : Kraus.map (Kraus.block A L) (P j * ρ₀ * P j) = P j * ρ₀ * P j) :
+    Kraus.transferMap (B j) ((V j)ᴴ * ρ₀ * V j) = (V j)ᴴ * ρ₀ * V j := by
+  let σ : (j : Fin m) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ :=
+    fun j => (V j)ᴴ * ρ₀ * V j
+  have hVσV : V j * σ j * (V j)ᴴ = P j * ρ₀ * P j := by
+    dsimp only [σ]
+    calc
+      V j * ((V j)ᴴ * ρ₀ * V j) * (V j)ᴴ
+          = (V j * (V j)ᴴ) * ρ₀ * (V j * (V j)ᴴ) := by simp only [Matrix.mul_assoc]
+      _ = P j * ρ₀ * P j := by rw [hV j]
+  change Kraus.transferMap (B j) (σ j) = σ j
+  change Kraus.map (B j) (σ j) = σ j
+  rw [Kraus.map_apply]
+  have hterm (i : Fin L → Fin d) :
+      B j i * σ j * (B j i)ᴴ =
+        (V j)ᴴ * (Kraus.block A L i * (P j * ρ₀ * P j) * (Kraus.block A L i)ᴴ) * V j := by
+    have h1 : B j i * (V j)ᴴ = (V j)ᴴ * Kraus.block A L i := (hCoInt j i).symm
+    have h2 : V j * (B j i)ᴴ = (Kraus.block A L i)ᴴ * V j := by
+      have h := congrArg Matrix.conjTranspose (hCoInt j i)
+      simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using h.symm
+    have hCommP : Kraus.block A L i * P j = P j * Kraus.block A L i := by
+      calc
+        Kraus.block A L i * P j = Kraus.block A L i * (V j * (V j)ᴴ) := by rw [hV j]
+        _ = (V j * B j i) * (V j)ᴴ := by rw [← Matrix.mul_assoc, hInt j i]
+        _ = V j * ((V j)ᴴ * Kraus.block A L i) := by rw [Matrix.mul_assoc, hCoInt j i]
+        _ = P j * Kraus.block A L i := by rw [← Matrix.mul_assoc, hV j]
+    have hPleft : (V j)ᴴ * P j = (V j)ᴴ := by
+      rw [← hV j, ← Matrix.mul_assoc, hIso j, Matrix.one_mul]
+    have hPright : P j * V j = V j := by
+      rw [← hV j, Matrix.mul_assoc, hIso j, Matrix.mul_one]
+    have hCommPadj : P j * (Kraus.block A L i)ᴴ = (Kraus.block A L i)ᴴ * P j := by
+      have h := congrArg Matrix.conjTranspose hCommP
+      simpa only [Matrix.conjTranspose_mul, (hProj j).1.eq] using h
+    calc
+      B j i * σ j * (B j i)ᴴ
+          = (B j i * (V j)ᴴ) * ρ₀ * (V j * (B j i)ᴴ) := by
+            dsimp only [σ]; simp only [Matrix.mul_assoc]
+      _ = (V j)ᴴ * Kraus.block A L i * ρ₀ * ((Kraus.block A L i)ᴴ * V j) := by rw [h1, h2]
+      _ = ((V j)ᴴ * P j) * Kraus.block A L i * ρ₀ * (Kraus.block A L i)ᴴ * (P j * V j) := by
+            rw [hPleft, hPright]; simp only [Matrix.mul_assoc]
+      _ = (V j)ᴴ * (P j * Kraus.block A L i) * ρ₀ *
+            ((Kraus.block A L i)ᴴ * P j) * V j := by simp only [Matrix.mul_assoc]
+      _ = (V j)ᴴ * (Kraus.block A L i * (P j * ρ₀ * P j) *
+            (Kraus.block A L i)ᴴ) * V j := by
+            rw [← hCommP, ← hCommPadj]; simp only [Matrix.mul_assoc]
+  simp_rw [hterm]
+  rw [← Matrix.sum_mul, ← Matrix.mul_sum]
+  change (V j)ᴴ * Kraus.map (Kraus.block A L) (P j * ρ₀ * P j) * V j = σ j
+  rw [hFixL, ← hVσV]
+  calc
+    (V j)ᴴ * (V j * σ j * (V j)ᴴ) * V j
+        = ((V j)ᴴ * V j) * σ j * ((V j)ᴴ * V j) := by simp only [Matrix.mul_assoc]
+    _ = σ j := by rw [hIso j, Matrix.one_mul, Matrix.mul_one]
+
+/-- Conjugating the observable transfer of a sector tensor by an isometry that intertwines it
+with the blocked tensor gives the observable transfer of the blocked tensor. -/
+private theorem conj_physicalObservableTransfer_of_intertwine {L N k : ℕ} {A : MPSTensor d D}
+    {B : MPTensor (Fin L → Fin d) (Fin k)} {V : Matrix (Fin D) (Fin k) ℂ}
+    (hInt : ∀ i, Kraus.block A L i * V = V * B i)
+    (X : Matrix (Fin N → Fin L → Fin d) (Fin N → Fin L → Fin d) ℂ)
+    (σ : Matrix (Fin k) (Fin k) ℂ) :
+    V * physicalObservableTransfer B N X σ * Vᴴ =
+      physicalObservableTransfer (Kraus.block A L) N X (V * σ * Vᴴ) := by
+  have hWord (w : List (Fin L → Fin d)) :
+      Kraus.evalWord (Kraus.block A L) w * V = V * Kraus.evalWord B w :=
+    Kraus.evalWord_intertwine (Kraus.block A L) B V hInt w
+  rw [physicalObservableTransfer_apply, physicalObservableTransfer_apply,
+    Matrix.mul_sum, Matrix.sum_mul]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  rw [Matrix.mul_sum, Matrix.sum_mul]
+  refine Finset.sum_congr rfl fun v _ => ?_
+  have hAdj : (Kraus.evalWord (B) (List.ofFn v))ᴴ * (V)ᴴ =
+      (V)ᴴ * (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ := by
+    have h := congrArg Matrix.conjTranspose (hWord (List.ofFn v))
+    simpa only [Matrix.conjTranspose_mul] using h.symm
+  rw [Matrix.mul_smul, Matrix.smul_mul]
+  congr 1
+  calc
+    V * (Kraus.evalWord (B) (List.ofFn u) * σ *
+        (Kraus.evalWord (B) (List.ofFn v))ᴴ) * (V)ᴴ
+        = (V * Kraus.evalWord (B) (List.ofFn u)) * σ *
+            ((Kraus.evalWord (B) (List.ofFn v))ᴴ * (V)ᴴ) := by
+          simp only [Matrix.mul_assoc]
+    _ = (Kraus.evalWord (Kraus.block A L) (List.ofFn u) * V) * σ *
+          ((V)ᴴ * (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ) := by
+          rw [← hWord (List.ofFn u), hAdj]
+    _ = Kraus.evalWord (Kraus.block A L) (List.ofFn u) * (V * σ * (V)ᴴ) *
+          (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ := by
+          simp only [Matrix.mul_assoc]
+
+/-- Averaging a function on the cyclic sectors along `L` consecutive shifts, with `m ∣ L`,
+gives its average over the sectors. -/
+private theorem inv_mul_sum_sub_nsmul_eq {m L : ℕ} [NeZero m] (hL : 0 < L) (hdiv : m ∣ L)
+    (f : Fin m → ℂ) (j : Fin m) :
+    (L : ℂ)⁻¹ * ∑ t : Fin L, f (j - t.val • (1 : Fin m)) =
+      (((m : ℝ)⁻¹ : ℝ) : ℂ) * ∑ u : Fin m, f u := by
+  obtain ⟨q, hLq⟩ := hdiv
+  have hq : 0 < q := Nat.pos_of_mul_pos_left (hLq ▸ hL)
+  have hLqm : L = q * m := hLq.trans (mul_comm m q)
+  let eL : Fin L ≃ Fin q × Fin m := (finCongr hLqm).trans finProdFinEquiv.symm
+  have hsumL : (∑ t : Fin L, f (j - t.val • (1 : Fin m))) =
+      (q : ℂ) * ∑ u : Fin m, f u := by
+    rw [← Equiv.sum_comp eL.symm, Fintype.sum_prod_type]
+    have hinner (x : Fin q) :
+        (∑ y : Fin m, f (j - (eL.symm (x, y)).val • (1 : Fin m))) = ∑ u : Fin m, f u := by
+      have hval (y : Fin m) : (eL.symm (x, y)).val • (1 : Fin m) = y := by
+        have h1 : (eL.symm (x, y)).val = x.val * m + y.val := by
+          change (finProdFinEquiv (x, y)).val = _
+          simp only [finProdFinEquiv, Equiv.coe_fn_mk, Fin.val_mk]
+          ring
+        rw [h1, add_nsmul, mul_comm x.val m, mul_nsmul,
+          nsmul_one_eq_zero_of_dvd (dvd_refl m), smul_zero, zero_add, nsmul_one_eq_of_fin_val]
+      simp_rw [hval]
+      exact Fintype.sum_equiv (Equiv.subLeft j)
+        (fun y => f (j - y)) f (fun _ => rfl)
+    simp_rw [hinner]
+    simp [Finset.sum_const, nsmul_eq_mul]
+  rw [hsumL, hLq]
+  have hqne : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hq)
+  have hcancel : (((m * q : ℕ) : ℂ))⁻¹ * ((q : ℂ) * ∑ u : Fin m, f u) =
+      (((m : ℝ)⁻¹ : ℝ) : ℂ) * ∑ u : Fin m, f u := by
+    rw [Complex.ofReal_inv, Complex.ofReal_natCast]
+    push_cast
+    rw [mul_inv, mul_comm (m : ℂ)⁻¹ (q : ℂ)⁻¹, ← mul_assoc, mul_assoc (q : ℂ)⁻¹ (m : ℂ)⁻¹,
+      mul_comm (m : ℂ)⁻¹ (q : ℂ), ← mul_assoc (q : ℂ)⁻¹, inv_mul_cancel₀ hqne, one_mul]
+  rw [hcancel]
+
 /-- For a left-canonical periodic tensor $A$ of period $m$ with unique trace-one
 faithful stationary density $\rho_0$, let $L > 0$ satisfy $m \mid L$ and let
 $(B_j, P_j, V_j, \rho_j)_{j \in \operatorname{Fin} m}$ be its powered cyclic
@@ -261,50 +453,17 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
           hρ₀.posSemidef hFix₀ (by rw [hTr₀]; exact one_ne_zero) Z) := by
   intro ω
   have hMapCorner (j : Fin m) :
-      Kraus.transferMap A (P j * ρ₀ * P j) = P (j + 1) * ρ₀ * P (j + 1) := by
-    change Kraus.map A (P j * ρ₀ * P j) = _
-    rw [Kraus.map_apply]
-    have hterm (s : Fin d) :
-        A s * (P j * ρ₀ * P j) * (A s)ᴴ = P (j + 1) * (A s * ρ₀ * (A s)ᴴ) * P (j + 1) := by
-      have hAdj : P j * (A s)ᴴ = (A s)ᴴ * P (j + 1) := by
-        have h := congrArg Matrix.conjTranspose (hShift j s)
-        simpa only [Matrix.conjTranspose_mul, (hProj j).1.eq, (hProj (j + 1)).1.eq] using h.symm
-      calc
-        A s * (P j * ρ₀ * P j) * (A s)ᴴ
-            = (A s * P j) * ρ₀ * (P j * (A s)ᴴ) := by simp only [Matrix.mul_assoc]
-        _ = (P (j + 1) * A s) * ρ₀ * ((A s)ᴴ * P (j + 1)) := by rw [← hShift j s, hAdj]
-        _ = P (j + 1) * (A s * ρ₀ * (A s)ᴴ) * P (j + 1) := by simp only [Matrix.mul_assoc]
-    simp_rw [hterm]
-    rw [← Matrix.sum_mul, ← Matrix.mul_sum]
-    change P (j + 1) * Kraus.transferMap A ρ₀ * P (j + 1) = _
-    rw [hFix₀]
+      Kraus.transferMap A (P j * ρ₀ * P j) = P (j + 1) * ρ₀ * P (j + 1) :=
+    transferMap_corner_succ hFix₀ hProj hShift j
   have hMapCornerPow (j : Fin m) (r : ℕ) :
       ((Kraus.transferMap A) ^ r) (P j * ρ₀ * P j) =
         P (j + r • (1 : Fin m)) * ρ₀ * P (j + r • (1 : Fin m)) := by
     induction r with
     | zero => simp
     | succ r ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, hMapCorner, succ_nsmul, add_assoc]
-  have hDiagEq : (∑ j : Fin m, P j * ρ₀ * P j) = ρ₀ := by
-    obtain ⟨ρ₁, _, _, _, hUniq⟩ := hA.exists_unique_posDef_trace_one_fixedPoint
-    have hρ₀_eq : ρ₀ = ρ₁ := hUniq ρ₀ hρ₀.posSemidef hTr₀ hFix₀
-    have hpsd : (∑ j : Fin m, P j * ρ₀ * P j).PosSemidef := by
-      refine posSemidef_sum_fin _ fun j => ?_
-      have hH := (hProj j).1.eq
-      simpa only [hH] using hρ₀.posSemidef.conjTranspose_mul_mul_same (P j)
-    have htr : Matrix.trace (∑ j : Fin m, P j * ρ₀ * P j) = 1 := by
-      rw [Matrix.trace_sum]
-      have hterm (j : Fin m) : Matrix.trace (P j * ρ₀ * P j) = Matrix.trace (P j * ρ₀) := by
-        rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, (hProj j).2]
-      simp_rw [hterm]
-      rw [← Matrix.trace_sum, ← Finset.sum_mul, hSum, Matrix.one_mul, hTr₀]
-    have hfix : Kraus.transferMap A (∑ j : Fin m, P j * ρ₀ * P j) =
-        ∑ j : Fin m, P j * ρ₀ * P j := by
-      rw [map_sum]
-      simp_rw [hMapCorner]
-      exact Fintype.sum_equiv (Equiv.addRight (1 : Fin m))
-        (fun j => P (j + 1) * ρ₀ * P (j + 1)) (fun j => P j * ρ₀ * P j) (fun _ => rfl)
-    exact (hUniq _ hpsd htr hfix).trans hρ₀_eq.symm
+      rw [pow_succ', mul_apply_eq_comp, ih, hMapCorner, succ_nsmul, add_assoc]
+  have hDiagEq : (∑ j : Fin m, P j * ρ₀ * P j) = ρ₀ :=
+    sum_corner_eq_of_periodic hA hρ₀ hTr₀ hFix₀ hProj hSum hMapCorner
   let σ : (j : Fin m) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ :=
     fun j => (V j)ᴴ * ρ₀ * V j
   have hVσV (j : Fin m) : V j * σ j * (V j)ᴴ = P j * ρ₀ * P j := by
@@ -336,51 +495,9 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
       rw [← hVσV j, Matrix.trace_mul_comm (V j * σ j), ← Matrix.mul_assoc, hIso j, Matrix.one_mul]
     rw [hσj, hconst j]
     exact eq_inv_of_mul_eq_one_right hsum1
-  have hσFix (j : Fin m) : Kraus.transferMap (B j) (σ j) = σ j := by
-    have hFixL : Kraus.map (Kraus.block A L) (P j * ρ₀ * P j) = P j * ρ₀ * P j := by
-      rw [map_block_eq_transferMap_pow, hMapCornerPow, nsmul_one_eq_zero_of_dvd hdiv, add_zero]
-    change Kraus.map (B j) (σ j) = σ j
-    rw [Kraus.map_apply]
-    have hterm (i : Fin L → Fin d) :
-        B j i * σ j * (B j i)ᴴ =
-          (V j)ᴴ * (Kraus.block A L i * (P j * ρ₀ * P j) * (Kraus.block A L i)ᴴ) * V j := by
-      have h1 : B j i * (V j)ᴴ = (V j)ᴴ * Kraus.block A L i := (hCoInt j i).symm
-      have h2 : V j * (B j i)ᴴ = (Kraus.block A L i)ᴴ * V j := by
-        have h := congrArg Matrix.conjTranspose (hCoInt j i)
-        simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using h.symm
-      have hCommP : Kraus.block A L i * P j = P j * Kraus.block A L i := by
-        calc
-          Kraus.block A L i * P j = Kraus.block A L i * (V j * (V j)ᴴ) := by rw [hV j]
-          _ = (V j * B j i) * (V j)ᴴ := by rw [← Matrix.mul_assoc, hInt j i]
-          _ = V j * ((V j)ᴴ * Kraus.block A L i) := by rw [Matrix.mul_assoc, hCoInt j i]
-          _ = P j * Kraus.block A L i := by rw [← Matrix.mul_assoc, hV j]
-      have hPleft : (V j)ᴴ * P j = (V j)ᴴ := by
-        rw [← hV j, ← Matrix.mul_assoc, hIso j, Matrix.one_mul]
-      have hPright : P j * V j = V j := by
-        rw [← hV j, Matrix.mul_assoc, hIso j, Matrix.mul_one]
-      have hCommPadj : P j * (Kraus.block A L i)ᴴ = (Kraus.block A L i)ᴴ * P j := by
-        have h := congrArg Matrix.conjTranspose hCommP
-        simpa only [Matrix.conjTranspose_mul, (hProj j).1.eq] using h
-      calc
-        B j i * σ j * (B j i)ᴴ
-            = (B j i * (V j)ᴴ) * ρ₀ * (V j * (B j i)ᴴ) := by
-              dsimp only [σ]; simp only [Matrix.mul_assoc]
-        _ = (V j)ᴴ * Kraus.block A L i * ρ₀ * ((Kraus.block A L i)ᴴ * V j) := by rw [h1, h2]
-        _ = ((V j)ᴴ * P j) * Kraus.block A L i * ρ₀ * (Kraus.block A L i)ᴴ * (P j * V j) := by
-              rw [hPleft, hPright]; simp only [Matrix.mul_assoc]
-        _ = (V j)ᴴ * (P j * Kraus.block A L i) * ρ₀ *
-              ((Kraus.block A L i)ᴴ * P j) * V j := by simp only [Matrix.mul_assoc]
-        _ = (V j)ᴴ * (Kraus.block A L i * (P j * ρ₀ * P j) *
-              (Kraus.block A L i)ᴴ) * V j := by
-              rw [← hCommP, ← hCommPadj]; simp only [Matrix.mul_assoc]
-    simp_rw [hterm]
-    rw [← Matrix.sum_mul, ← Matrix.mul_sum]
-    change (V j)ᴴ * Kraus.map (Kraus.block A L) (P j * ρ₀ * P j) * V j = σ j
-    rw [hFixL, ← hVσV j]
-    calc
-      (V j)ᴴ * (V j * σ j * (V j)ᴴ) * V j
-          = ((V j)ᴴ * V j) * σ j * ((V j)ᴴ * V j) := by simp only [Matrix.mul_assoc]
-      _ = σ j := by rw [hIso j, Matrix.one_mul, Matrix.mul_one]
+  have hσFix (j : Fin m) : Kraus.transferMap (B j) (σ j) = σ j :=
+    transferMap_compressed_corner hProj hIso hV hInt hCoInt j (by
+      rw [map_block_eq_transferMap_pow, hMapCornerPow, nsmul_one_eq_zero_of_dvd hdiv, add_zero])
   have hσEqSmul (j : Fin m) : ∃ c : ℂ, c ≠ 0 ∧ σ j = c • ρ j := by
     have htr_ne : Matrix.trace (σ j) ≠ 0 := by
       rw [hTrConst j]
@@ -411,36 +528,9 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
         Matrix.trace_smul, Matrix.trace_smul, smul_eq_mul, smul_eq_mul, mul_div_mul_left _ _ hc]
     rw [hexp, observableInsertionExpectation, hTrConst j, div_inv_eq_mul, mul_comm]
     congr 1
-    have hWord (w : List (Fin L → Fin d)) :
-        Kraus.evalWord (Kraus.block A L) w * V j = V j * Kraus.evalWord (B j) w :=
-      Kraus.evalWord_intertwine (Kraus.block A L) (B j) (V j) (hInt j) w
     have hTrans : V j * physicalObservableTransfer (B j) N X (σ j) * (V j)ᴴ =
         physicalObservableTransfer (Kraus.block A L) N X (P j * ρ₀ * P j) := by
-      rw [physicalObservableTransfer_apply, physicalObservableTransfer_apply,
-        Matrix.mul_sum, Matrix.sum_mul]
-      refine Finset.sum_congr rfl fun u _ => ?_
-      rw [Matrix.mul_sum, Matrix.sum_mul]
-      refine Finset.sum_congr rfl fun v _ => ?_
-      have hAdj : (Kraus.evalWord (B j) (List.ofFn v))ᴴ * (V j)ᴴ =
-          (V j)ᴴ * (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ := by
-        have h := congrArg Matrix.conjTranspose (hWord (List.ofFn v))
-        simpa only [Matrix.conjTranspose_mul] using h.symm
-      rw [Matrix.mul_smul, Matrix.smul_mul]
-      congr 1
-      calc
-        V j * (Kraus.evalWord (B j) (List.ofFn u) * σ j *
-            (Kraus.evalWord (B j) (List.ofFn v))ᴴ) * (V j)ᴴ
-            = (V j * Kraus.evalWord (B j) (List.ofFn u)) * σ j *
-                ((Kraus.evalWord (B j) (List.ofFn v))ᴴ * (V j)ᴴ) := by
-              simp only [Matrix.mul_assoc]
-        _ = (Kraus.evalWord (Kraus.block A L) (List.ofFn u) * V j) * σ j *
-              ((V j)ᴴ * (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ) := by
-              rw [← hWord (List.ofFn u), hAdj]
-        _ = Kraus.evalWord (Kraus.block A L) (List.ofFn u) * (V j * σ j * (V j)ᴴ) *
-              (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ := by
-              simp only [Matrix.mul_assoc]
-        _ = Kraus.evalWord (Kraus.block A L) (List.ofFn u) * (P j * ρ₀ * P j) *
-              (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ := by rw [hVσV j]
+      rw [conj_physicalObservableTransfer_of_intertwine (hInt j), hVσV j]
     have htr : Matrix.trace (physicalObservableTransfer (B j) N X (σ j)) =
         Matrix.trace (V j * physicalObservableTransfer (B j) N X (σ j) * (V j)ᴴ) := by
       rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hIso j, Matrix.one_mul]
@@ -523,39 +613,87 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
       rw [hcomp, hShiftState, ih, succ_nsmul, sub_sub, add_comm (1 : Fin m)]
   refine ⟨hShiftState, fun j Z => ?_⟩
   simp_rw [hShiftNat _ j Z]
-  obtain ⟨q, hLq⟩ := hdiv
-  have hq : 0 < q := Nat.pos_of_mul_pos_left (hLq ▸ hL)
-  have hLqm : L = q * m := hLq.trans (mul_comm m q)
-  let eL : Fin L ≃ Fin q × Fin m := (finCongr hLqm).trans finProdFinEquiv.symm
-  have hsumL : (∑ t : Fin L, ω (j - t.val • (1 : Fin m)) Z) =
-      (q : ℂ) * ∑ u : Fin m, ω u Z := by
-    rw [← Equiv.sum_comp eL.symm, Fintype.sum_prod_type]
-    have hinner (x : Fin q) :
-        (∑ y : Fin m, ω (j - (eL.symm (x, y)).val • (1 : Fin m)) Z) = ∑ u : Fin m, ω u Z := by
-      have hval (y : Fin m) : (eL.symm (x, y)).val • (1 : Fin m) = y := by
-        have h1 : (eL.symm (x, y)).val = x.val * m + y.val := by
-          change (finProdFinEquiv (x, y)).val = _
-          simp only [finProdFinEquiv, Equiv.coe_fn_mk, Fin.val_mk]
-          ring
-        rw [h1, add_nsmul, mul_comm x.val m, mul_nsmul,
-          nsmul_one_eq_zero_of_dvd (dvd_refl m), smul_zero, zero_add, nsmul_one_eq_of_fin_val]
-      simp_rw [hval]
-      exact Fintype.sum_equiv (Equiv.subLeft j)
-        (fun y => ω (j - y) Z) (fun u => ω u Z) (fun _ => rfl)
-    simp_rw [hinner]
-    simp [Finset.sum_const, nsmul_eq_mul]
-  rw [hsumL, hLq]
-  have hqne : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hq)
-  have hcancel : (((m * q : ℕ) : ℂ))⁻¹ * ((q : ℂ) * ∑ u : Fin m, ω u Z) =
-      (((m : ℝ)⁻¹ : ℝ) : ℂ) * ∑ u : Fin m, ω u Z := by
-    rw [Complex.ofReal_inv, Complex.ofReal_natCast]
-    push_cast
-    rw [mul_inv, mul_comm (m : ℂ)⁻¹ (q : ℂ)⁻¹, ← mul_assoc, mul_assoc (q : ℂ)⁻¹ (m : ℂ)⁻¹,
-      mul_comm (m : ℂ)⁻¹ (q : ℂ), ← mul_assoc (q : ℂ)⁻¹, inv_mul_cancel₀ hqne, one_mul]
-  rw [hcancel]
+  rw [inv_mul_sum_sub_nsmul_eq hL hdiv (fun u => ω u Z) j]
   have hZ := congrArg (fun f : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ => f Z) hSumState
   simpa only [smul_apply, FunLike.coe_sum, Finset.sum_apply, Complex.real_smul] using hZ
 
+/-- A weighted sum of positive-definite blocks placed on the diagonal by the block inclusions,
+with positive weights, is positive definite. -/
+private theorem posDef_sum_blockInclusion_smul {g : ℕ} {dim : Fin g → ℕ}
+    (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ) (hρ : ∀ j, (ρ j).PosDef)
+    (w : Fin g → ℝ) (hwPos : ∀ j, 0 < w j) :
+    (∑ j, blockInclusion dim j * ((w j : ℂ) • ρ j) * (blockInclusion dim j)ᴴ).PosDef := by
+  set ρ' := ∑ j, blockInclusion dim j * ((w j : ℂ) • ρ j) * (blockInclusion dim j)ᴴ
+  rw [Matrix.posDef_iff_dotProduct_mulVec]
+  refine ⟨?_, fun x hx => ?_⟩
+  · change ρ'ᴴ = ρ'
+    rw [Matrix.conjTranspose_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+      Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, (hρ j).isHermitian.eq,
+      Matrix.mul_assoc]
+  · have hquad : star x ⬝ᵥ (ρ' *ᵥ x) =
+        ∑ j : Fin g, (w j : ℂ) *
+          (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x))) := by
+      rw [Matrix.sum_mulVec, dotProduct_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      have h1 : (blockInclusion dim j * ((w j : ℂ) • ρ j) * (blockInclusion dim j)ᴴ) *ᵥ x =
+          blockInclusion dim j *ᵥ (((w j : ℂ) • ρ j) *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x)) := by
+        simp only [Matrix.mul_assoc, ← Matrix.mulVec_mulVec]
+      rw [h1, Matrix.dotProduct_mulVec, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
+      have hstar : star x ᵥ* blockInclusion dim j = star ((blockInclusion dim j)ᴴ *ᵥ x) := by
+        rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose]
+      rw [hstar]
+    rw [hquad]
+    have hterm_nonneg (j : Fin g) :
+        0 ≤ ((w j : ℂ) * (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
+          (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x)))).re := by
+      have hq := (hρ j).posSemidef.dotProduct_mulVec_nonneg ((blockInclusion dim j)ᴴ *ᵥ x)
+      have hre : ((w j : ℂ) * (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
+          (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x)))).re =
+          w j * (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
+            (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x))).re := by
+        simp [Complex.mul_re]
+      rw [hre]
+      exact mul_nonneg (hwPos j).le (Complex.le_def.mp hq).1
+    have hterm_im (j : Fin g) :
+        ((w j : ℂ) * (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
+          (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x)))).im = 0 := by
+      have hq := (hρ j).posSemidef.dotProduct_mulVec_nonneg ((blockInclusion dim j)ᴴ *ᵥ x)
+      have him : (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
+          (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x))).im = 0 := (Complex.le_def.mp hq).2.symm
+      rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, him]
+      ring
+    have hexists : ∃ j : Fin g, (blockInclusion dim j)ᴴ *ᵥ x ≠ 0 := by
+      by_contra hall
+      push Not at hall
+      apply hx
+      calc
+        x = (1 : Matrix (Fin (∑ j, dim j)) (Fin (∑ j, dim j)) ℂ) *ᵥ x := (Matrix.one_mulVec x).symm
+        _ = (∑ j, blockInclusion dim j * (blockInclusion dim j)ᴴ) *ᵥ x := by
+              rw [sum_blockInclusion_mul_conjTranspose dim]
+        _ = ∑ j, blockInclusion dim j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x) := by
+              rw [Matrix.sum_mulVec]
+              refine Finset.sum_congr rfl fun j _ => (Matrix.mulVec_mulVec _ _ _).symm
+        _ = 0 := Finset.sum_eq_zero fun j _ => by rw [hall j, Matrix.mulVec_zero]
+    obtain ⟨j₀, hj₀⟩ := hexists
+    have hstrict :
+        0 < ((w j₀ : ℂ) * (star ((blockInclusion dim j₀)ᴴ *ᵥ x) ⬝ᵥ
+          (ρ j₀ *ᵥ ((blockInclusion dim j₀)ᴴ *ᵥ x)))).re := by
+      have hpos := (Matrix.posDef_iff_dotProduct_mulVec.mp (hρ j₀)).2 hj₀
+      have hre : ((w j₀ : ℂ) * (star ((blockInclusion dim j₀)ᴴ *ᵥ x) ⬝ᵥ
+          (ρ j₀ *ᵥ ((blockInclusion dim j₀)ᴴ *ᵥ x)))).re =
+          w j₀ * (star ((blockInclusion dim j₀)ᴴ *ᵥ x) ⬝ᵥ
+            (ρ j₀ *ᵥ ((blockInclusion dim j₀)ᴴ *ᵥ x))).re := by
+        simp [Complex.mul_re]
+      rw [hre]
+      exact mul_pos (hwPos j₀) (Complex.lt_def.mp hpos).1
+    rw [Complex.lt_def]
+    refine ⟨?_, ?_⟩
+    · rw [Complex.zero_re, Complex.re_sum]
+      exact Finset.sum_pos' (fun j _ => hterm_nonneg j) ⟨j₀, Finset.mem_univ j₀, hstrict⟩
+    · rw [Complex.zero_im, Complex.im_sum]
+      exact (Finset.sum_eq_zero fun j _ => hterm_im j).symm
 /-- Direct sum of a weighted family of faithful normalized stationary blocks
 produces a faithful left-canonical stationary tensor generating the convex
 combination of the block quasi-local states. -/
@@ -619,79 +757,7 @@ theorem directSum_faithful_stationary_of_periodic_weights [NeZero d]
             (blockInclusion dim j * (blockInclusion dim j)ᴴ) := Matrix.mul_sum _ _ _
       _ = ∑ j, blockInclusion dim j * (blockInclusion dim j)ᴴ :=
             Finset.sum_congr rfl fun j _ => hterm j
-  have hρ'pd : ρ'.PosDef := by
-    rw [Matrix.posDef_iff_dotProduct_mulVec]
-    refine ⟨?_, fun x hx => ?_⟩
-    · change ρ'ᴴ = ρ'
-      rw [Matrix.conjTranspose_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-        Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, (hρ j).isHermitian.eq,
-        Matrix.mul_assoc]
-    · have hquad : star x ⬝ᵥ (ρ' *ᵥ x) =
-          ∑ j : Fin g, (w j : ℂ) *
-            (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x))) := by
-        dsimp only [ρ']
-        rw [Matrix.sum_mulVec, dotProduct_sum]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        have h1 : (blockInclusion dim j * ((w j : ℂ) • ρ j) * (blockInclusion dim j)ᴴ) *ᵥ x =
-            blockInclusion dim j *ᵥ (((w j : ℂ) • ρ j) *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x)) := by
-          simp only [Matrix.mul_assoc, ← Matrix.mulVec_mulVec]
-        rw [h1, Matrix.dotProduct_mulVec, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
-        congr 1
-        have hstar : star x ᵥ* blockInclusion dim j = star ((blockInclusion dim j)ᴴ *ᵥ x) := by
-          rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose]
-        rw [hstar]
-      rw [hquad]
-      have hterm_nonneg (j : Fin g) :
-          0 ≤ ((w j : ℂ) * (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
-            (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x)))).re := by
-        have hq := (hρ j).posSemidef.dotProduct_mulVec_nonneg ((blockInclusion dim j)ᴴ *ᵥ x)
-        have hre : ((w j : ℂ) * (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
-            (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x)))).re =
-            w j * (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
-              (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x))).re := by
-          simp [Complex.mul_re]
-        rw [hre]
-        exact mul_nonneg (hwPos j).le (Complex.le_def.mp hq).1
-      have hterm_im (j : Fin g) :
-          ((w j : ℂ) * (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
-            (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x)))).im = 0 := by
-        have hq := (hρ j).posSemidef.dotProduct_mulVec_nonneg ((blockInclusion dim j)ᴴ *ᵥ x)
-        have him : (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
-            (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x))).im = 0 := (Complex.le_def.mp hq).2.symm
-        rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, him]
-        ring
-      have hexists : ∃ j : Fin g, (blockInclusion dim j)ᴴ *ᵥ x ≠ 0 := by
-        by_contra hall
-        push Not at hall
-        apply hx
-        calc
-          x = (1 : Matrix (Fin D') (Fin D') ℂ) *ᵥ x := (Matrix.one_mulVec x).symm
-          _ = (∑ j, blockInclusion dim j * (blockInclusion dim j)ᴴ) *ᵥ x := by
-                rw [sum_blockInclusion_mul_conjTranspose dim]
-          _ = ∑ j, blockInclusion dim j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x) := by
-                rw [Matrix.sum_mulVec]
-                refine Finset.sum_congr rfl fun j _ => (Matrix.mulVec_mulVec _ _ _).symm
-          _ = 0 := Finset.sum_eq_zero fun j _ => by rw [hall j, Matrix.mulVec_zero]
-      obtain ⟨j₀, hj₀⟩ := hexists
-      have hstrict :
-          0 < ((w j₀ : ℂ) * (star ((blockInclusion dim j₀)ᴴ *ᵥ x) ⬝ᵥ
-            (ρ j₀ *ᵥ ((blockInclusion dim j₀)ᴴ *ᵥ x)))).re := by
-        have hpos := (Matrix.posDef_iff_dotProduct_mulVec.mp (hρ j₀)).2 hj₀
-        have hre : ((w j₀ : ℂ) * (star ((blockInclusion dim j₀)ᴴ *ᵥ x) ⬝ᵥ
-            (ρ j₀ *ᵥ ((blockInclusion dim j₀)ᴴ *ᵥ x)))).re =
-            w j₀ * (star ((blockInclusion dim j₀)ᴴ *ᵥ x) ⬝ᵥ
-              (ρ j₀ *ᵥ ((blockInclusion dim j₀)ᴴ *ᵥ x))).re := by
-          simp [Complex.mul_re]
-        rw [hre]
-        exact mul_pos (hwPos j₀) (Complex.lt_def.mp hpos).1
-      rw [Complex.lt_def]
-      refine ⟨?_, ?_⟩
-      · rw [Complex.zero_re, Complex.re_sum]
-        exact Finset.sum_pos' (fun j _ => hterm_nonneg j) ⟨j₀, Finset.mem_univ j₀, hstrict⟩
-      · rw [Complex.zero_im, Complex.im_sum]
-        exact (Finset.sum_eq_zero fun j _ => hterm_im j).symm
+  have hρ'pd : ρ'.PosDef := posDef_sum_blockInclusion_smul ρ hρ w hwPos
   have hTr' : Matrix.trace ρ' = 1 := by
     dsimp only [ρ']
     rw [Matrix.trace_sum]

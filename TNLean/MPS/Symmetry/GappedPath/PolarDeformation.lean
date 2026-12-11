@@ -304,7 +304,7 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_gap_polarDeformation
       haveI : NeZero N := ⟨by omega⟩;
       ManyBody.IsGapped (parentRingInteraction (polarDeformation A γ) 2 N).hamiltonian 0 δ := by
   let B : Set.Icc (0 : ℝ) 1 → MPSTensor d D := fun γ => polarDeformation A γ
-  have hB : Continuous B := (continuous_polarDeformation A).comp continuous_subtype_val
+  have hB : Continuous B := (continuous_polarDeformation A).comp continuous_subtypeVal
   have hInj (γ : Set.Icc (0 : ℝ) 1) : Kraus.IsInjective (B γ) :=
     isInjective_polarDeformation hA γ.property
   obtain ⟨δ, hδ, hGap⟩ :=

@@ -118,7 +118,7 @@ theorem ExactMPSGroundPath.exists_uniform_tracePreserving_transfer_bound
   refine ⟨K * ((L : ℝ) + 1) * ‖X‖ * ‖Y‖, 1, fun t ht ↦ ?_⟩
   filter_upwards [eventually_ge_atTop t] with n hn
   have h := hEst γ hγ D A hRay L hL X Y t ht n hn
-  simpa only [← Real.exp_nat_mul, mul_comm (t : ℝ) (-κ)] using h
+  simpa only [← Real.exp_natCast_mul, mul_comm (t : ℝ) (-κ)] using h
 
 /-- The actual physical gap gives one common bound below one for all
 unital injective representatives of its periodic rays. Trace-preserving

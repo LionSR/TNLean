@@ -185,18 +185,18 @@ theorem exists_physical_dg_interleaved_interval_node_event_with_word_powers :
   obtain ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff,
     B, hB, hlogB, Uref, hdimU, hUMPS, hxiMax, hinterval⟩ :=
     hfamily L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  change 2 ≤ D at hD
-  change 1 ≤ s at hs
-  refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  with_reducible change 2 ≤ D at hD
+  with_reducible change 1 ≤ s at hs
+  with_reducible refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u bref
-  refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro p endR hpr hrL hlong
   obtain ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hwords, hiterate⟩ :=
-    hinterval p endR hpr hrL hlong
+    hinterval p endR hpr hrL (by with_reducible exact hlong)
   clear hfamily hinterval
-  refine ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hwords, ?_⟩
+  with_reducible refine ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hwords, ?_⟩
   intro xi hxi hxiMax k hpk hkr S1 S2 hS1 hS2 hd1 hd2 W Q beta
   let coords := Entropy.regionTensorCoordinates q (interval L p endR)
   have hG : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
@@ -219,7 +219,7 @@ theorem exists_physical_dg_interleaved_interval_node_event_with_word_powers :
     linarith only [haSq]
   have hGTmap : Submodule.IsCloseTo tau
       (G.map coords.toLinearEquiv.toLinearMap) (T.map coords.toLinearEquiv.toLinearMap) :=
-    (Submodule.isCloseTo_map_iff coords).mpr hGT
+    (Submodule.isCloseTo_map_iff coords).mpr (by with_reducible exact hGT)
   have hWT : Submodule.IsViable (1 / 4 : ℝ) W (T.map coords.toLinearEquiv.toLinearMap) := by
     apply (Submodule.IsCloseTo.trans hmerged hGTmap (by norm_num)).of_le
     linarith only [htau]
@@ -228,7 +228,7 @@ theorem exists_physical_dg_interleaved_interval_node_event_with_word_powers :
       hWT (by norm_num)
   have hdimTc : Module.finrank ℂ (T.map coords.toLinearEquiv.toLinearMap) = rG := by
     rw [LinearEquiv.finrank_map_eq]
-    exact hdimT
+    with_reducible exact hdimT
   rw [hdimTc] at hbad hprob
   have hL : 1 ≤ (L : ℝ) + 1 := by
     have h : (0 : ℝ) ≤ L := Nat.cast_nonneg L
@@ -278,7 +278,12 @@ theorem exists_physical_dg_interleaved_interval_node_event_with_word_powers :
   have hsampleViable : Submodule.IsViable (1 - a) sample
       (T.map coords.toLinearEquiv.toLinearMap) :=
     (hsample U hU).of_le (by linarith only [hoverlap])
-  exact (hiterate xi hxi hxiMax sample hsampleDim hsampleViable).2
+  have h := (hiterate xi hxi (by with_reducible exact hxiMax) sample
+    (by with_reducible exact hsampleDim) (by with_reducible exact hsampleViable)).2
+  dsimp only [output, sampledIntervalInterleavedTrim]
+  obtain ⟨-, h2, h3, h4⟩ := h
+  refine ⟨IsIntervalSpanWithRankBound.finrank_le (xi := xi) ?_, ?_, by with_reducible exact h3,
+    by with_reducible exact h4⟩ <;> with_reducible exact h2
 
 /-- The original conclusion follows by forgetting the additional ordered-word
 bounds of the same physical family. Supporting ALVV, arXiv:1602.08828v2,
@@ -367,15 +372,15 @@ theorem exists_physical_dg_interleaved_interval_node_event :
   obtain ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff,
     B, hB, hlogB, U, hdimU, hUMPS, hxiMax, hinterval⟩ :=
     hfamily L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  with_reducible refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u bref
-  refine ⟨B, hB, hlogB, U, hdimU, hUMPS, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, U, hdimU, hUMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro p endR hpr hrL hlong
   obtain ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, _hwords, hconclusion⟩ :=
-    hinterval p endR hpr hrL hlong
-  exact ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hconclusion⟩
+    hinterval p endR hpr hrL (by with_reducible exact hlong)
+  with_reducible exact ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hconclusion⟩
 
 end TNLean.MPS.AreaLaw
 
@@ -504,22 +509,22 @@ theorem exists_physical_dg_interleaved_interval_tree_with_word_powers :
   obtain ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff,
     B, hB, hlogB, Uref, hdimU, hUMPS, hxiMax, hinterval⟩ :=
     hfamily L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  change 21 ≤ ell at hell
-  refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  with_reducible change 21 ≤ ell at hell
+  with_reducible refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u bref
-  refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro width
   have hwidth : 1 ≤ width := by dsimp only [width]; omega
   refine ⟨hwidth, ?_⟩
   have hfamilies := fun J : LongIntervalIndex L width ↦
-    hinterval J.val.1 J.val.2 J.property.1 J.property.2.1 J.property.2.2
+    hinterval J.val.1 J.val.2 J.property.1 J.property.2.1 (by with_reducible exact J.property.2.2)
   choose T N F hN hdimT hTG hGT hTU hUT hwords hEvents using hfamilies
   clear hfamily hinterval
-  refine ⟨T, N, F, hN, ?_, ?_⟩
+  with_reducible refine ⟨T, N, F, hN, ?_, ?_⟩
   · intro J
-    exact ⟨hdimT J, hTG J, hGT J, hTU J, hUT J, hwords J⟩
+    with_reducible exact ⟨hdimT J, hTG J, hGT J, hTU J, hUT J, hwords J⟩
   · intro xi hxi hxiMax
     let count := D ^ 6 * s ^ 3
     have hG : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
@@ -538,7 +543,8 @@ theorem exists_physical_dg_interleaved_interval_tree_with_word_powers :
       nlinarith only [haSmall, hprod]
     have hxi1 : xi ≤ 1 := hxiMax.trans hxiMax1
     have hleafCount : q ^ width ≤ count :=
-      Nat.viable_tree_leaf_count_le (Nat.le_max_left q 50) (by omega) (by omega) hs
+      Nat.viable_tree_leaf_count_le (Nat.le_max_left q 50) (by omega) (by omega)
+        (by with_reducible exact hs)
     let P := fun (p r : ℕ) (S : Submodule ℂ
         (EuclideanSpace ℂ (interval L p r → Fin q))) ↦
       Submodule.IsViable (3 / 200 : ℝ) S
@@ -569,10 +575,11 @@ theorem exists_physical_dg_interleaved_interval_tree_with_word_powers :
         (hS1 : P J.val.1 k S1) (hS2 : P k J.val.2 S2) :
         ∃ U : I J k hpk hkr S1 S2, P J.val.1 J.val.2 (candidate J k hpk hkr S1 S2 U) := by
       obtain ⟨Good, _hGood, hnonempty, _hbad, _hprob, hout⟩ :=
-        hEvents J xi hxi hxiMax k hpk hkr S1 S2 hS1.1 hS2.1 hS1.2.1 hS2.2.1
+        hEvents J xi hxi (by with_reducible exact hxiMax) k hpk hkr S1 S2 hS1.1 hS2.1
+          (by with_reducible exact hS1.2.1) (by with_reducible exact hS2.2.1)
       obtain ⟨U, hU⟩ := hnonempty
       obtain ⟨hdim, hrank, _hclipped, hground⟩ := hout U hU
-      exact ⟨U, hground, hdim, hrank⟩
+      with_reducible exact ⟨U, hground, hdim, hrank⟩
     obtain ⟨operation, hliteral, htree⟩ :=
       exists_balanced_interval_tree_of_choices hwidth P I candidate hleaf hchoice
     refine ⟨operation, htree, ?_⟩
@@ -660,14 +667,14 @@ theorem exists_physical_dg_interleaved_interval_tree :
   obtain ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff,
     B, hB, hlogB, U, hdimU, hUMPS, hxiMax, hinterval⟩ :=
     hfamily L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  with_reducible refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u bref
-  refine ⟨B, hB, hlogB, U, hdimU, hUMPS, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, U, hdimU, hUMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro width
   obtain ⟨hwidth, _T, N, F, hN, _htargets, hoperation⟩ := hinterval
-  exact ⟨hwidth, N, F, hN, hoperation⟩
+  with_reducible exact ⟨hwidth, N, F, hN, hoperation⟩
 
 end TNLean.MPS.AreaLaw
 

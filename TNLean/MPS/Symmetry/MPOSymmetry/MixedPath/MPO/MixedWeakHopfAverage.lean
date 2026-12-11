@@ -56,7 +56,8 @@ theorem continuous_averageMatrix (W : WeakHopfRepresentation H d D) (n : ℕ) :
     Continuous (W.averageMatrix n) := by
   change Continuous (fun P => W.averageMatrix n P)
   simp_rw [W.averageMatrix_eq_sum (Coalgebra.Repr.arbitrary ℂ W.integral)]
-  fun_prop
+  exact continuous_finsetSum _ fun _ _ ↦
+    (continuous_const.matrix_mul continuous_id).matrix_mul continuous_const
 
 /-- In finite dimension the represented unit commutes with every boundary
 operator, because each boundary operator represents an algebra element. -/

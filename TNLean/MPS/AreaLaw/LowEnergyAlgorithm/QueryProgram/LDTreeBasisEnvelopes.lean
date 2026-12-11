@@ -75,7 +75,7 @@ theorem mul_le_exp_of_le_exp {a b c1 c2 Q : ℝ} (hb0 : 0 ≤ b)
 theorem pow_le_exp_of_le_exp {a c Q : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ Real.exp (c * Q)) (k : ℕ) :
     a ^ k ≤ Real.exp (((k : ℝ) * c) * Q) := by
   calc a ^ k ≤ (Real.exp (c * Q)) ^ k := pow_le_pow_left₀ ha0 ha k
-    _ = Real.exp (((k : ℝ) * c) * Q) := by rw [← Real.exp_nat_mul]; congr 1; ring
+    _ = Real.exp (((k : ℝ) * c) * Q) := by rw [← Real.exp_natCast_mul]; congr 1; ring
 
 /-- Taking `Nat.ceil` of a nonnegative exponential envelope increases the exponent coefficient by at
 most `1` when `0 ≤ c` and `1 ≤ Q`. -/

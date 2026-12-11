@@ -99,13 +99,13 @@ theorem exists_physical_soft_tree_refined_ritz_approximation
     _hDelta, _heps, _hrev, _hSmall, _Cxi, _hCxi, _Pxi, hall⟩ := hrest
   obtain ⟨xiInit, hxi, _hxi1, _hinv, hwidth, N, F, _hFam, hGood, hprob, _hshort, hcount,
     hsize, _henergy⟩ := hall L Φ h0 h1 mu hmu hgap
-  refine ⟨xiInit, hxi, hwidth, N, F, hGood, hprob, hcount, ?_⟩
+  with_reducible refine ⟨xiInit, hxi, hwidth, N, F, hGood, hprob, hcount, ?_⟩
   intro eta heta Z
   obtain ⟨roundsRef, xiRef, Bscale, hxiRef, hB, hout⟩ := href L Φ h0 h1 mu hmu hgap eta heta
-  refine ⟨roundsRef, xiRef, Bscale, hxiRef, hB, ?_⟩
+  with_reducible refine ⟨roundsRef, xiRef, Bscale, hxiRef, hB, ?_⟩
   intro U hU
   have hroot := (hsize U 0 L (Nat.zero_le L) le_rfl).1
   have hclose := (isViable_fullInterval_iff_isCloseTo _ G).mp hU.1
-  exact hout count _ hroot hclose
+  with_reducible exact hout count _ hroot hclose
 
 end TNLean.MPS.AreaLaw.ALVV

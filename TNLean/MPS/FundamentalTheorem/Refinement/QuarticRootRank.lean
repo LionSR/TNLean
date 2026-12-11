@@ -73,8 +73,9 @@ theorem finrank_le_wordExpand_pi : ∀ {r : ℕ} {dim : Fin r → ℕ}
       let R := ∀ j : Fin (r + 1), Matrix (Fin (dim j)) (Fin (dim j)) ℂ
       let R' := ∀ j : Fin r, Matrix (Fin (dim j.succ)) (Fin (dim j.succ)) ℂ
       let π₀ : R →ₐ[ℂ] Matrix (Fin (dim 0)) (Fin (dim 0)) ℂ := Pi.evalAlgHom ℂ _ 0
-      let πTail : R →ₐ[ℂ] R' := ⟨⟨⟨⟨fun X j => X j.succ, rfl⟩, fun _ _ => rfl⟩,
-        rfl, fun _ _ => rfl⟩, fun _ => rfl⟩
+      let πTail : R →ₐ[ℂ] R' :=
+        { toFun := fun X j => X j.succ, map_one' := rfl, map_mul' := fun _ _ => rfl,
+          map_zero' := rfl, map_add' := fun _ _ => rfl, commutes' := fun _ => rfl }
       set T : Submodule ℂ R := wordExpand S K p
       set K₀ : Submodule ℂ R := K ⊓ ker π₀.toLinearMap
       set T₀ : Submodule ℂ R := T ⊓ ker π₀.toLinearMap
@@ -104,7 +105,8 @@ theorem finrank_le_wordExpand_pi : ∀ {r : ℕ} {dim : Fin r → ℕ}
         rw [show K' = range (πTail.toLinearMap.comp K₀.subtype) by
           rw [LinearMap.range_comp, K₀.range_subtype]]
         exact (LinearMap.finrank_range_of_inj fun X Y hEq => Subtype.ext <| funext <| Fin.cases
-          ((mem_ker.mp X.2.2).trans (mem_ker.mp Y.2.2).symm) (fun i => congrFun hEq i)).symm
+          ((mem_ker.mp X.property.2).trans (mem_ker.mp Y.property.2).symm)
+          (fun i => congrFun hEq i)).symm
       have hT'_le : finrank ℂ (wordExpand S' K' p) ≤ finrank ℂ T₀ := by
         rw [← wordExpand_map_algHom πTail S K₀ p]
         exact (Submodule.finrank_map_le _ _).trans (finrank_mono hW0_le)

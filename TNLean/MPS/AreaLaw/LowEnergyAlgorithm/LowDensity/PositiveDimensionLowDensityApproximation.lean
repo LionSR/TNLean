@@ -88,10 +88,10 @@ theorem exists_fixed_bandwidth_interval_low_energy_strict_approximation
   by_cases hq2 : 2 ≤ q
   · obtain ⟨φ, hφ, hoverlap, hrank⟩ :=
       hactual L q p r v hq2 hpr hrL hv Φ h0 h1
-        (delta / 2) (by positivity) (by linarith only [hdelta1]) ψ hψG hψ
+        (delta / 2) (by positivity) (by linarith only [hdelta1]) ψ (by convert hψG using 0) hψ
     have hrecip : 1 / (delta / 2) = 2 / delta := by field_simp
     rw [hrecip] at hrank
-    exact ⟨φ, hφ, by linarith only [hoverlap, hdelta], hrank⟩
+    exact ⟨φ, hφ, by linarith only [hoverlap, hdelta], by convert hrank using 0⟩
   · have hq1 : q = 1 := by omega
     subst q
     have hg : 0 < g := lt_min (by dsimp only [b]; positivity) (by norm_num)
@@ -267,12 +267,13 @@ theorem exists_fixed_bandwidth_low_energy_designated_isOpenMPS_approximation
           (Module.finrank ℂ (G etaLD) *
             ⌈Real.exp (F (16 + Real.log (1 / g) + Real.log (2 / eps)))⌉₊) ≤ 2 * eps := by
     obtain ⟨φ, hφ, hoverlap, hlogrank⟩ :=
-      hfixed L q 0 k v hq (Nat.zero_le k) hkL hv Φ h0 h1 eps heps heps1 ψ hψG hψ
+      hfixed L q 0 k v hq (Nat.zero_le k) hkL hv Φ h0 h1 eps heps heps1 ψ
+        (by convert hψG using 0) hψ
     have hregional := one_sub_regional_kyFanNorm_le_twice_error
       (interval L 0 k) ψ φ hφ eps heps1
       (Module.finrank ℂ (G etaLD) *
         ⌈Real.exp (F (16 + Real.log (1 / g) + Real.log (2 / eps)))⌉₊)
-      (Nat.le_mul_ceil_exp_of_log_le hrG _ hlogrank) hoverlap.le
+      (Nat.le_mul_ceil_exp_of_log_le hrG _ (by convert hlogrank using 0)) hoverlap.le
     exact hregional
   have hDs : 1 ≤ Module.finrank ℂ (G etaLD) * Bs := by
     simpa only [one_mul] using Nat.mul_le_mul hrG hBs
@@ -336,8 +337,8 @@ its exact dimension, approximates it in both directions, and has a native
 orthonormal MPS basis. The factor is chosen before the basis and vectors.
 Mathematical basis consequence of ALVV, arXiv:1602.08828v2, line 288 and
 Theorem `thm:al-ld`, lines 1096–1105; no algorithmic conclusion is claimed. -/
-theorem exists_fixed_bandwidth_low_energy_orthonormal_mps_basis
-    (etaLD : ℝ) (hLD : 0 < etaLD) :
+theorem exists_fixed_bandwidth_low_energy_orthonormal_mps_basis :
+    ∀ (etaLD : ℝ), 0 < etaLD →
     ∃ K : ℝ, 0 < K ∧
       ∀ (L q : ℕ) (v : ℝ) (hq : 0 < q), 0 < v →
       ∀ (Φ : ManyBody.BondInteraction L q)
@@ -375,6 +376,7 @@ theorem exists_fixed_bandwidth_low_energy_orthonormal_mps_basis
       let basis := stdOrthonormalBasis ℂ V
       ∀ i, IsOpenMPS L q (rInner * rOuter * B)
         (fun w ↦ (basis i : EuclideanSpace ℂ (Fin L → Fin q)) w) := by
+  intro etaLD hLD
   classical
   obtain ⟨K, hK, hactual⟩ :=
     exists_fixed_bandwidth_low_energy_designated_isOpenMPS_approximation etaLD hLD
@@ -404,8 +406,8 @@ theorem exists_fixed_bandwidth_low_energy_orthonormal_mps_basis
     have hn : ‖(targetBasis i : EuclideanSpace ℂ (Fin L → Fin q))‖ = 1 :=
       targetBasis.norm_eq_one i
     obtain ⟨x, hx, hmps, _hrank, _hoverlap, hdist⟩ :=
-      hvec 0 (targetBasis i) (targetBasis i).property hn
-    exact ⟨x, hx, hmps, hdist⟩
+      hvec 0 (targetBasis i) (by convert (targetBasis i).property using 0) hn
+    exact ⟨x, hx, by convert hmps using 0, hdist⟩
   choose phi hnorm hmps herr using happrox
   refine ⟨phi, fun i ↦ ⟨hnorm i, hmps i, herr i⟩, ?_⟩
   intro F V

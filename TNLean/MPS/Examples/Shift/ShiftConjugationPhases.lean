@@ -136,10 +136,10 @@ noncomputable def shiftExampleU₁BlockedStandardForm (d : ℕ) [NeZero d] :
   u_unitary := (isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
   v_unitary := (isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
   v_apply i₁ i₂ s t := by
-    simp only [one_apply, Prod.mk.injEq, Fin.sum_univ_one]
+    simp only [Matrix.one_apply, Prod.mk.injEq, Fin.sum_univ_one]
     by_cases h₁ : i₁ = s <;> by_cases h₂ : i₂ = t <;> simp [h₁, h₂]
   W_apply i j α γ := by
-    simp only [MPTensor.blockOp_two_apply, shiftExampleU₁_apply, one_apply]
+    simp only [MPTensor.blockOp_two_apply, shiftExampleU₁_apply, Matrix.one_apply]
     rw [Finset.sum_eq_single (i 0), Finset.sum_eq_single (i 1)]
     · fin_cases α; fin_cases γ
       by_cases h₁ : i 0 = j 0 <;> by_cases h₂ : i 1 = j 1 <;> simp [h₁, h₂]
@@ -168,7 +168,7 @@ private theorem identitySwapIdentityMatrix_eq :
       ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (swapMatrix d ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ))) := by
   ext ⟨⟨a, b⟩, ⟨c, e⟩⟩ ⟨⟨i, j⟩, ⟨k, l⟩⟩
   simp only [identitySwapIdentityMatrix_apply, reindex_apply, submatrix_apply,
-    kroneckerMap_apply, one_apply, swapMatrix_apply, Equiv.symm_symm, middleRegroup,
+    kroneckerMap_apply, Matrix.one_apply, swapMatrix_apply, Equiv.symm_symm, middleRegroup,
     Equiv.coe_fn_mk]
   by_cases h₁ : a = i <;> by_cases h₂ : b = k <;> by_cases h₃ : c = j <;>
     by_cases h₄ : e = l <;> simp [h₁, h₂, h₃, h₄]
@@ -188,7 +188,7 @@ private theorem det_submatrix_id {m n : Type*} [Fintype m] [DecidableEq m] [Fint
     (X.submatrix id σ).det = (X * (1 : Matrix n n ℂ).submatrix id σ).det := by
   congr 1
   ext i j
-  simp [mul_apply, one_apply]
+  simp [Matrix.mul_apply, Matrix.one_apply]
 
 private theorem det_identitySwapIdentityMatrix_sq :
     (identitySwapIdentityMatrix d).det * (identitySwapIdentityMatrix d).det = 1 := by
@@ -246,10 +246,10 @@ private theorem strictlyEquivalent_conjugation_shiftExampleU₁_of_blocked [NeZe
       (Or.inl ⟨map_star_reindex_shift hA, map_star_reindex_shift hB, ?_, ?_⟩)
       (Equiv.refl _) ?_ ?_
     · ext i j
-      simp only [map_apply, one_apply]
+      simp only [map_apply, Matrix.one_apply]
       split_ifs <;> simp
     · ext i j
-      simp only [map_apply, one_apply]
+      simp only [map_apply, Matrix.one_apply]
       split_ifs <;> simp
     · rw [det_submatrix_id, det_submatrix_id, det_mul, det_mul, det_reindex_self, hAe hd,
         det_one]

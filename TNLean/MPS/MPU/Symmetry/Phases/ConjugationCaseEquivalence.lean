@@ -76,13 +76,13 @@ theorem isConjugationCaseI_iff_of_blockOp
       (IsConjugationCaseII u v ↔ IsConjugationCaseII u' v') := by
   have : NeZero D := h.neZero_bond
   obtain ⟨X, hX⟩ := h.exists_conjugation_gauge fun N hN ↦ (hc (by omega : 0 < N)).symm
-  have hg := blockOp_two_map_star_of_conjugation_gauge X.2 hX
+  have hg := blockOp_two_map_star_of_conjugation_gauge X.property hX
   have hs := h.mul_map_star_eq_one_or_neg_one_of_conjugation_gauge X hg
   have hcase := S.isConjugationCase_of_conjugation fun N hN ↦
     (hc.blockOp_conjugation (by norm_num) hN).symm
-  have hg' := blockOp_two_map_star_of_conjugation_gauge X.2
-    (blockOp_map_star_of_conjugation_gauge X.2
-      (blockOp_map_star_of_conjugation_gauge X.2 hX k) k')
+  have hg' := blockOp_two_map_star_of_conjugation_gauge X.property
+    (blockOp_map_star_of_conjugation_gauge X.property
+      (blockOp_map_star_of_conjugation_gauge X.property hX k) k')
   obtain ⟨hI, hII⟩ := S.isConjugationCase_iff_sign hcase X 1 hg hs
   obtain ⟨hI', hII'⟩ := S'.isConjugationCase_iff_sign hcase' X 1 hg' hs
   exact ⟨hI.trans hI'.symm, hII.trans hII'.symm⟩
@@ -268,7 +268,7 @@ private theorem sign_iff_case {D : ℕ} {𝒰 : MPOTensor d D} (h : IsMPUCanonic
           -1) := by
   have : NeZero D := h.neZero_bond
   have hg₂ := blockOp_two_map_star_eq_of_gauge (G : Matrix (Fin D) (Fin D) ℂ)
-    (by simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp G.2) ζ hg
+    (by simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp G.property) ζ hg
   exact S.isConjugationCase_iff_sign
     (S.isConjugationCase_of_conjugation fun N hN ↦
       (hc.blockOp_conjugation (by norm_num) hN).symm) G _ hg₂

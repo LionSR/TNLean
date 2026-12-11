@@ -90,8 +90,8 @@ noncomputable def mixedEndpointOpenInnerPenalty (D₀ D₁ N : ℕ) :
     EuclideanSpace ℂ (Cfg ((D₀ + D₁) * (D₀ + D₁)) N) →ₗ[ℂ]
       EuclideanSpace ℂ (Cfg ((D₀ + D₁) * (D₀ + D₁)) N) :=
   ∑ i : NonwrappingStart 2 N,
-    ((1 - mixedEndpointChainColumnSector D₀ D₁ i.1) +
-      (1 - mixedEndpointChainRowSector D₀ D₁ (cyclicForwardSite i.1 1)))
+    ((1 - mixedEndpointChainColumnSector D₀ D₁ i.val) +
+      (1 - mixedEndpointChainRowSector D₀ D₁ (cyclicForwardSite i.val 1)))
 
 /-- The actual open extended interaction controls both inner register
 penalties, without assumptions on either endpoint tensor.
@@ -127,21 +127,21 @@ theorem mixedEndpointOpenInnerPenalty_le_twice
   have honeN : Matrix.toEuclideanLin (1 : Matrix (Cfg ((D₀ + D₁) * (D₀ + D₁)) N)
       (Cfg ((D₀ + D₁) * (D₀ + D₁)) N) ℂ) = 1 :=
     LinearMap.ext fun v => Matrix.toEuclideanLin_one_apply v
-  have hcol (i : NonwrappingStart 2 N) : 1 - mixedEndpointChainColumnSector D₀ D₁ i.1 ≤
+  have hcol (i : NonwrappingStart 2 N) : 1 - mixedEndpointChainColumnSector D₀ D₁ i.val ≤
       Matrix.toEuclideanLin
-        ((translationInvariant N (mixedEndpointParentInteraction A₀ A₁ 0)).term i.1) := by
+        ((translationInvariant N (mixedEndpointParentInteraction A₀ A₁ 0)).term i.val) := by
     have h := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
-      (ManyBody.Interaction.translationInvariant_term_mono (N := N) hcolM i.1)
+      (ManyBody.Interaction.translationInvariant_term_mono (N := N) hcolM i.val)
     simpa only [ManyBody.Interaction.translationInvariant_term_sub,
       ManyBody.Interaction.translationInvariant_term_one hN, Cm,
       ManyBody.Interaction.translationInvariant_term_diagonal hN, h0, map_sub, honeN,
       mixedEndpointChainColumnSector] using h
   have hrow (i : NonwrappingStart 2 N) :
-      1 - mixedEndpointChainRowSector D₀ D₁ (cyclicForwardSite i.1 1) ≤
+      1 - mixedEndpointChainRowSector D₀ D₁ (cyclicForwardSite i.val 1) ≤
       Matrix.toEuclideanLin
-        ((translationInvariant N (mixedEndpointParentInteraction A₀ A₁ 0)).term i.1) := by
+        ((translationInvariant N (mixedEndpointParentInteraction A₀ A₁ 0)).term i.val) := by
     have h := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
-      (ManyBody.Interaction.translationInvariant_term_mono (N := N) hrowM i.1)
+      (ManyBody.Interaction.translationInvariant_term_mono (N := N) hrowM i.val)
     simpa only [ManyBody.Interaction.translationInvariant_term_sub,
       ManyBody.Interaction.translationInvariant_term_one hN, Rm,
       ManyBody.Interaction.translationInvariant_term_diagonal hN, h1, map_sub, honeN,
@@ -159,9 +159,9 @@ noncomputable def mixedEndpointOpenInnerViolationCount (D₀ D₁ N : ℕ)
   classical
   exact ∑ i : NonwrappingStart 2 N,
     ((if bondInterpolationWeight D₀ D₁ 0
-      (finProdFinEquiv.symm (extractWindow 2 i.1 σ 0)).2 = 1 then 0 else 1) +
+      (finProdFinEquiv.symm (extractWindow 2 i.val σ 0)).2 = 1 then 0 else 1) +
       (if bondInterpolationWeight D₀ D₁ 0
-        (finProdFinEquiv.symm (extractWindow 2 i.1 σ 1)).1 = 1 then 0 else 1))
+        (finProdFinEquiv.symm (extractWindow 2 i.val σ 1)).1 = 1 then 0 else 1))
 
 /-- A configuration has all inner registers in the first sector. The first
 row and the last column are deliberately unconstrained.
@@ -170,9 +170,9 @@ def MixedEndpointOpenInnerActive
     (σ : Cfg ((D₀ + D₁) * (D₀ + D₁)) N) : Prop :=
   ∀ i : NonwrappingStart 2 N,
     bondInterpolationWeight D₀ D₁ 0
-        (finProdFinEquiv.symm (extractWindow 2 i.1 σ 0)).2 = 1 ∧
+        (finProdFinEquiv.symm (extractWindow 2 i.val σ 0)).2 = 1 ∧
       bondInterpolationWeight D₀ D₁ 0
-        (finProdFinEquiv.symm (extractWindow 2 i.1 σ 1)).1 = 1
+        (finProdFinEquiv.symm (extractWindow 2 i.val σ 1)).1 = 1
 
 private noncomputable local instance
     (σ : Cfg ((D₀ + D₁) * (D₀ + D₁)) N) :
@@ -204,12 +204,12 @@ theorem mixedEndpointOpenInnerPenalty_apply
     mixedEndpointOpenInnerPenalty D₀ D₁ N v σ =
       (mixedEndpointOpenInnerViolationCount D₀ D₁ N σ : ℂ) * v σ := by
   classical
-  have hzero (i : NonwrappingStart 2 N) : extractWindow 2 i.1 σ 0 = σ i.1 := by
-    simp [extractWindow, Nat.mod_eq_of_lt i.1.isLt]
+  have hzero (i : NonwrappingStart 2 N) : extractWindow 2 i.val σ 0 = σ i.val := by
+    simp [extractWindow, Nat.mod_eq_of_lt i.val.isLt]
   have hone (i : NonwrappingStart 2 N) :
-      extractWindow 2 i.1 σ 1 = σ (cyclicForwardSite i.1 1) := rfl
+      extractWindow 2 i.val σ 1 = σ (cyclicForwardSite i.val 1) := rfl
   simp only [mixedEndpointOpenInnerPenalty, LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
-    LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply, PiLp.add_apply,
+    LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self, PiLp.add_apply,
     PiLp.sub_apply, mixedEndpointChainColumnSector, mixedEndpointChainRowSector,
     Matrix.toEuclideanLin_diagonal_apply]
   simp only [mixedEndpointOpenInnerViolationCount, Nat.cast_sum, Nat.cast_add,
@@ -269,7 +269,7 @@ theorem mixedEndpointOpenActiveProjection_isSymmetricProjection :
   classical
   constructor
   · ext v σ
-    simp only [Module.End.mul_apply, mixedEndpointOpenActiveProjection_apply]
+    simp only [mul_apply_eq_comp, mixedEndpointOpenActiveProjection_apply]
     split <;> simp_all
   · apply Matrix.isSymmetric_toEuclideanLin_iff.mpr
     apply Matrix.isHermitian_diagonal_of_self_adjoint
@@ -327,7 +327,7 @@ theorem one_sub_mixedEndpointOpenActiveProjection_le :
       (1 - mixedEndpointOpenActiveProjection D₀ D₁ N) =
       Matrix.toEuclideanLin (Matrix.diagonal f) := by
     ext v σ
-    simp only [LinearMap.sub_apply, PiLp.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.sub_apply, PiLp.sub_apply, one_apply_eq_self,
       mixedEndpointOpenInnerPenalty_apply, mixedEndpointOpenActiveProjection_apply]
     simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec_diagonal]
     dsimp [f]
@@ -358,13 +358,13 @@ theorem mixedEndpointOpenInnerActive_iff
         bondInterpolationWeight D₀ D₁ 0 (finProdFinEquiv.symm (σ k)).2 = 1) ∧
       (∀ k : Fin N, 0 < k.val →
         bondInterpolationWeight D₀ D₁ 0 (finProdFinEquiv.symm (σ k)).1 = 1) := by
-  have hzero (i : NonwrappingStart 2 N) : extractWindow 2 i.1 σ 0 = σ i.1 := by
-    simp [extractWindow, Nat.mod_eq_of_lt i.1.isLt]
+  have hzero (i : NonwrappingStart 2 N) : extractWindow 2 i.val σ 0 = σ i.val := by
+    simp [extractWindow, Nat.mod_eq_of_lt i.val.isLt]
   have hone (i : NonwrappingStart 2 N) :
-      extractWindow 2 i.1 σ 1 = σ ⟨i.1.val + 1, by have := i.2; omega⟩ := by
+      extractWindow 2 i.val σ 1 = σ ⟨i.val.val + 1, by have := i.property; omega⟩ := by
     apply congrArg σ
     apply Fin.ext
-    simp [Nat.mod_eq_of_lt (show i.1.val + 1 < N by have := i.2; omega)]
+    simp [Nat.mod_eq_of_lt (show i.val.val + 1 < N by have := i.property; omega)]
   constructor
   · intro hσ
     constructor
@@ -377,14 +377,14 @@ theorem mixedEndpointOpenInnerActive_iff
         omega⟩
       have h := (hσ i).2
       rw [hone] at h
-      have heq : (⟨i.1.val + 1, by have := i.2; omega⟩ : Fin N) = k := by
+      have heq : (⟨i.val.val + 1, by have := i.property; omega⟩ : Fin N) = k := by
         apply Fin.ext
         dsimp [i]
         omega
       rwa [heq] at h
   · rintro ⟨hcol, hrow⟩ i
     rw [hzero, hone]
-    exact ⟨hcol i.1 (by have := i.2; omega), hrow _ (by simp)⟩
+    exact ⟨hcol i.val (by have := i.property; omega), hrow _ (by simp)⟩
 
 /-- A vector orthogonal to the active sector has energy at least one half
 of its squared norm. This does not assert a gap inside the active sector.
@@ -399,7 +399,7 @@ theorem mixedEndpointOpen_inactive_energy_lower_bound
         (chainTranslates 2 N (mixedEndpointParentInteraction A₀ A₁ 0)).hamiltonian v)).re := by
   have hpos := (LinearMap.le_def.mp
     (one_sub_mixedEndpointOpenActiveProjection_le_twice A₀ A₁ hN)).re_inner_nonneg_right v
-  simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, hv,
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hv,
     sub_zero, inner_sub_right, inner_smul_right, map_sub, inner_self_eq_norm_sq] at hpos
   norm_num at hpos
   linarith
@@ -457,7 +457,7 @@ theorem mixedEndpointChainRowSector_commute_hamiltonian_chainTranslates
   intro i _
   exact ManyBody.Interaction.toEuclideanLin_translationInvariant_term_commute_siteDiagonal _ hN
     (fun p => bondInterpolationWeight D₀ D₁ 0 (finProdFinEquiv.symm p).1)
-    (mixedEndpointRowSector_commute_parentInteraction_zero A₀ A₁) i.1 k
+    (mixedEndpointRowSector_commute_parentInteraction_zero A₀ A₁) i.val k
 
 /-- Every physical column sector reduces the actual open endpoint
 Hamiltonian, including the free last column.
@@ -475,7 +475,7 @@ theorem mixedEndpointChainColumnSector_commute_hamiltonian_chainTranslates
   intro i _
   exact ManyBody.Interaction.toEuclideanLin_translationInvariant_term_commute_siteDiagonal _ hN
     (fun p => bondInterpolationWeight D₀ D₁ 0 (finProdFinEquiv.symm p).2)
-    (mixedEndpointColumnSector_commute_parentInteraction_zero A₀ A₁) i.1 k
+    (mixedEndpointColumnSector_commute_parentInteraction_zero A₀ A₁) i.val k
 
 /-- The explicit sum of inner-sector penalties commutes with the actual
 extended open Hamiltonian. Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
@@ -488,7 +488,7 @@ theorem mixedEndpointOpenInnerPenalty_commute_hamiltonian_chainTranslates
   apply Commute.sum_left
   intro i _
   exact ((Commute.one_left _).sub_left
-    (mixedEndpointChainColumnSector_commute_hamiltonian_chainTranslates A₀ A₁ hN i.1)).add_left
+    (mixedEndpointChainColumnSector_commute_hamiltonian_chainTranslates A₀ A₁ hN i.val)).add_left
       ((Commute.one_left _).sub_left
         (mixedEndpointChainRowSector_commute_hamiltonian_chainTranslates A₀ A₁ hN _))
 

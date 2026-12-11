@@ -120,6 +120,94 @@ private lemma trivial_window_of_lt_three_w
       rw [Submodule.mem_bot] at hv
       simp [hv]
 
+/-- Scalar estimates for the band case `3 w ≤ η` of `fourthOrder_soft_family_core`: the window
+resolution, the residual scales `ρ ≤ w / 2`, and the two `1 / 200` window losses. Numerical
+auxiliary to ALVV, arXiv:1602.08828v2, `t:aisefficient` (lines 1373–1420) and
+`t:aisgaplessefficient` (lines 1424–1437). -/
+private lemma fourthOrder_band_window_scalars {m : ℕ}
+    {C R w eta etaMax t T Msoft xi mu0 E : ℝ}
+    (hw : 0 < w) (hw1 : w ≤ 1) (hetaMax : 0 ≤ etaMax) (heta0 : 0 ≤ eta)
+    (hetaMax_le : eta ≤ etaMax) (h3w : 3 * w ≤ eta) (hC0 : 0 ≤ C) (hC4 : C ≤ 4)
+    (ht_floor : 2 * (etaMax + 44) ≤ t) (hT_floor : 2 * (etaMax + 44) ≤ T)
+    (hres : ∀ C V : ℝ, 0 ≤ C → C ≤ 4 → V ≤ 2 * (etaMax + 44) →
+      3 * ((8 * C) * Real.exp (-(T - V) / 8) + (t / (m : ℝ)) * (T / t) ^ m) ≤
+        w ^ 2 / (2000000 * (8 * etaMax + 24)))
+    (hM_lo : etaMax + 34 ≤ Msoft) (hR : R ≤ Msoft + 2) (hxi_pos : 0 < xi)
+    (hxi_one : xi ≤ 1) (hxi_le : xi ≤ w ^ 4 / (80000 * (Msoft + 8)))
+    (hmu30 : -30 ≤ mu0) (hmuE : mu0 ≤ E) (hE4 : E ≤ 4) :
+    let hwin := w ^ 2 / (1000 * (8 * eta + 24))
+    let eta1 := eta - 3 * w
+    let eta2 := eta - w / 2
+    let rhoH1 := 3 * ((8 * C) * Real.exp (-(T - eta1 - 3 * C - 12) / 8) +
+      (t / (m : ℝ)) * (T / t) ^ m)
+    let rho1 := 3 * ((8 * C) * Real.exp (-(T - 2 * (eta1 + 30 + 3 * C + 2)) / 8) +
+      (t / (m : ℝ)) * (T / t) ^ m)
+    let rho2 := 3 * ((8 * C) * Real.exp (-(T - 2 * (eta2 + 30 + 3 * C + 2)) / 8) +
+      (t / (m : ℝ)) * (T / t) ^ m)
+    0 < hwin ∧ 2 * (eta + 30 + 3 * C + 2) ≤ t ∧ 2 * (eta + 30 + 3 * C + 2) ≤ T ∧
+      eta + 3 * C + 12 ≤ T ∧ 0 ≤ rho1 ∧ rho1 ≤ w / 2 ∧ rho1 < w ∧
+      2 * ((⌈(eta2 + hwin) / (2 * hwin)⌉₊ : ℝ) * (rho2 + hwin) ^ 2 / (w / 2 + hwin) ^ 2 +
+          softWindowPerturbationLoss R xi w (mu0 + eta - w)) ≤ 1 / 200 ∧
+      2 * (softWindowPerturbationLoss R xi w (mu0 + eta - 2 * w + rho1 - w / 2) +
+          (⌈(eta1 + hwin) / (2 * hwin)⌉₊ : ℝ) * (rhoH1 + hwin) ^ 2 / (w / 2 + hwin) ^ 2) ≤
+        1 / 200 := by
+  intro hwin eta1 eta2 rhoH1 rho1 rho2
+  have hhwin : 0 < hwin := div_pos (by positivity) (by linarith only [heta0])
+  have hU : 2 * (eta + 30 + 3 * C + 2) ≤ 2 * (etaMax + 44) := by
+    linarith only [hetaMax_le, hC4]
+  have hTorig : eta + 3 * C + 12 ≤ T := by
+    linarith only [hetaMax_le, hC4, hT_floor, hetaMax]
+  have hsmall_win : w ^ 2 / (2000000 * (8 * etaMax + 24)) ≤ hwin := by
+    dsimp only [hwin]
+    apply div_le_div_of_nonneg_left (by positivity) (by linarith only [heta0])
+    linarith only [hetaMax_le, hetaMax]
+  have hsmall_num : w ^ 2 / (2000000 * (8 * etaMax + 24)) ≤ w ^ 2 / 2000000 := by
+    apply div_le_div_of_nonneg_left (by positivity) (by norm_num)
+    linarith only [hetaMax]
+  have hrho1_le : rho1 ≤ w ^ 2 / (2000000 * (8 * etaMax + 24)) :=
+    hres _ _ hC0 hC4 (by dsimp only [eta1]; linarith only [hetaMax_le, hC4, hw])
+  have hrho2_le : rho2 ≤ w ^ 2 / (2000000 * (8 * etaMax + 24)) :=
+    hres _ _ hC0 hC4 (by dsimp only [eta2]; linarith only [hetaMax_le, hC4, hw])
+  have hrhoH1_le : rhoH1 ≤ w ^ 2 / (2000000 * (8 * etaMax + 24)) := by
+    have harg : -(T - eta1 - 3 * C - 12) / 8 = -(T - (eta1 + 3 * C + 12)) / 8 := by ring
+    dsimp only [rhoH1]
+    rw [harg]
+    exact hres _ _ hC0 hC4
+      (by dsimp only [eta1]; linarith only [hetaMax_le, hetaMax, hC4, hw])
+  have hT0 : 0 ≤ T := by linarith only [hT_floor, hetaMax]
+  have ht0 : 0 ≤ t := by linarith only [ht_floor, hetaMax]
+  have hpow_nn : 0 ≤ (t / (m : ℝ)) * (T / t) ^ m :=
+    mul_nonneg (div_nonneg ht0 (Nat.cast_nonneg m)) (pow_nonneg (div_nonneg hT0 ht0) m)
+  have hrho_nn : ∀ V : ℝ, 0 ≤ 3 * ((8 * C) * Real.exp V + (t / (m : ℝ)) * (T / t) ^ m) :=
+    fun V ↦ mul_nonneg (by norm_num) (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hC0)
+      (Real.exp_pos _).le) hpow_nn)
+  have hrho1_nn : 0 ≤ rho1 := hrho_nn _
+  have hw2 : w ^ 2 ≤ w := by nlinarith only [hw, hw1]
+  have hrho1_num : rho1 ≤ w ^ 2 / 2000000 := hrho1_le.trans hsmall_num
+  have hrho1_lt : rho1 < w := by linarith only [hrho1_num, hw2, hw]
+  have hL1 : (⌈(eta1 + hwin) / (2 * hwin)⌉₊ : ℝ) * (rhoH1 + hwin) ^ 2 / (w / 2 + hwin) ^ 2 ≤
+      1 / 1000 :=
+    soft_window_loss_le hw hw1 (by dsimp only [eta1]; linarith only [h3w])
+      (by dsimp only [eta1]; linarith only [hw]) (hrho_nn _) (hrhoH1_le.trans hsmall_win)
+  have hL2 : (⌈(eta2 + hwin) / (2 * hwin)⌉₊ : ℝ) * (rho2 + hwin) ^ 2 / (w / 2 + hwin) ^ 2 ≤
+      1 / 1000 :=
+    soft_window_loss_le hw hw1 (by dsimp only [eta2]; linarith only [h3w, hw])
+      (by dsimp only [eta2]; linarith only [hw]) (hrho_nn _) (hrho2_le.trans hsmall_win)
+  have hP1 : softWindowPerturbationLoss R xi w (mu0 + eta - w) ≤ 1 / 1000 :=
+    softWindowPerturbationLoss_le_of_band hw hw1 hetaMax hM_lo hR
+      (by rw [abs_le]; constructor <;>
+        linarith only [hmu30, hmuE, hE4, h3w, hetaMax_le, hw, hetaMax])
+      hxi_pos hxi_one hxi_le
+  have hP0 : softWindowPerturbationLoss R xi w (mu0 + eta - 2 * w + rho1 - w / 2) ≤
+      1 / 1000 :=
+    softWindowPerturbationLoss_le_of_band hw hw1 hetaMax hM_lo hR
+      (by rw [abs_le]; constructor <;>
+        linarith only [hmu30, hmuE, hE4, h3w, hetaMax_le, hw, hw2, hrho1_nn, hrho1_num, hetaMax])
+      hxi_pos hxi_one hxi_le
+  exact ⟨hhwin, hU.trans ht_floor, hU.trans hT_floor, hTorig, hrho1_nn,
+    by linarith only [hrho1_num, hw2, hw], hrho1_lt, by linarith only [hL2, hP1],
+    by linarith only [hL1, hP0]⟩
+
 /-! ## Core fourth-order sharp family (arbitrary buffer, no lower band bound) -/
 
 open Classical in
@@ -282,9 +370,7 @@ theorem fourthOrder_soft_family_core
   refine ⟨hGhat, hError, hNorm, hNorm.trans hMxi, ?_⟩
   intro eta heta0 hetaMax_le
   by_cases h3w : 3 * w ≤ eta
-  · let Bres := w ^ 2 / (2000000 * (8 * etaMax + 24))
-    let T := 2 * (etaMax + 44) + 8 * Real.log (192 / Bres)
-    let hwin := w ^ 2 / (1000 * (8 * eta + 24))
+  · let T := 2 * (etaMax + 44) + 8 * Real.log (192 / (w ^ 2 / (2000000 * (8 * etaMax + 24))))
     change 2 * (etaMax + 44) ≤ t at ht_floor
     change 2 * (etaMax + 44) ≤ T at hT_floor
     have hCc4 : (crossings.card : ℝ) ≤ 4 := by
@@ -296,99 +382,24 @@ theorem fourthOrder_soft_family_core
                 (fun i _ j _ hij ↦ Fin.ext (by simpa using hij))
           _ ≤ 4 := Finset.card_le_four
       exact_mod_cast hc
-    have hCc0 : (0 : ℝ) ≤ (crossings.card : ℝ) := Nat.cast_nonneg _
-    have hhwin : 0 < hwin := div_pos (by positivity) (by linarith only [heta0])
-    have hU : 2 * (eta + 30 + 3 * (crossings.card : ℝ) + 2) ≤ 2 * (etaMax + 44) := by
-      linarith only [hetaMax_le, hCc4]
-    have hTorig : eta + 3 * (crossings.card : ℝ) + 12 ≤ T := by
-      linarith only [hetaMax_le, hCc4, hT_floor, hetaMax]
-    have hsmall_win : Bres ≤ hwin := by
-      dsimp only [Bres, hwin]
-      apply div_le_div_of_nonneg_left (by positivity) (by linarith only [heta0])
-      linarith only [hetaMax_le, hetaMax]
-    have hsmall_num : Bres ≤ w ^ 2 / 2000000 := by
-      dsimp only [Bres]
-      apply div_le_div_of_nonneg_left (by positivity) (by norm_num)
-      linarith only [hetaMax]
-    let eta1 := eta - 3 * w
-    let eta2 := eta - w / 2
-    let rhoH1 := 3 * ((8 * (crossings.card : ℝ)) *
-      Real.exp (-(T - eta1 - 3 * (crossings.card : ℝ) - 12) / 8) +
-      (t / (m : ℝ)) * (T / t) ^ m)
-    let rho1 := 3 * ((8 * (crossings.card : ℝ)) *
-      Real.exp (-(T - 2 * (eta1 + 30 + 3 * (crossings.card : ℝ) + 2)) / 8) +
-      (t / (m : ℝ)) * (T / t) ^ m)
-    let rho2 := 3 * ((8 * (crossings.card : ℝ)) *
-      Real.exp (-(T - 2 * (eta2 + 30 + 3 * (crossings.card : ℝ) + 2)) / 8) +
-      (t / (m : ℝ)) * (T / t) ^ m)
-    have hrho1_le : rho1 ≤ Bres :=
-      hres _ _ hCc0 hCc4 (by dsimp only [eta1]; linarith only [hetaMax_le, hCc4, hw])
-    have hrho2_le : rho2 ≤ Bres :=
-      hres _ _ hCc0 hCc4 (by dsimp only [eta2]; linarith only [hetaMax_le, hCc4, hw])
-    have hrhoH1_le : rhoH1 ≤ Bres := by
-      have harg : -(T - eta1 - 3 * (crossings.card : ℝ) - 12) / 8 =
-          -(T - (eta1 + 3 * (crossings.card : ℝ) + 12)) / 8 := by ring
-      change 3 * ((8 * (crossings.card : ℝ)) *
-          Real.exp (-(T - eta1 - 3 * (crossings.card : ℝ) - 12) / 8) +
-          (t / (4 : ℝ)) * (T / t) ^ 4) ≤ Bres
-      rw [harg]
-      exact hres _ _ hCc0 hCc4
-        (by dsimp only [eta1]; linarith only [hetaMax_le, hetaMax, hCc4, hw])
-    have hT0 : 0 ≤ T := by linarith only [hT_floor, hetaMax]
-    have ht0 : 0 ≤ t := by linarith only [ht_floor, hetaMax]
-    have hpow_nn : 0 ≤ (t / (m : ℝ)) * (T / t) ^ m :=
-      mul_nonneg (div_nonneg ht0 (Nat.cast_nonneg m)) (pow_nonneg (div_nonneg hT0 ht0) m)
-    have hrho1_nn : 0 ≤ rho1 :=
-      mul_nonneg (by norm_num) (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hCc0)
-        (Real.exp_pos _).le) hpow_nn)
-    have hrho2_nn : 0 ≤ rho2 :=
-      mul_nonneg (by norm_num) (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hCc0)
-        (Real.exp_pos _).le) hpow_nn)
-    have hrhoH1_nn : 0 ≤ rhoH1 :=
-      mul_nonneg (by norm_num) (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hCc0)
-        (Real.exp_pos _).le) hpow_nn)
-    have hw2 : w ^ 2 ≤ w := by nlinarith only [hw, hw1]
-    have hrho1_num : rho1 ≤ w ^ 2 / 2000000 := hrho1_le.trans hsmall_num
-    have hrho1_lt : rho1 < w := by linarith only [hrho1_num, hw2, hw]
-    obtain ⟨hTle, hHi_raw, hLo_raw, hViab⟩ :=
-      hwins eta T hwin w hhwin hw h3w (hU.trans ht_floor) (hU.trans hT_floor) hTorig hrho1_lt
-    have hL1 : (⌈(eta1 + hwin) / (2 * hwin)⌉₊ : ℝ) * (rhoH1 + hwin) ^ 2 / (w / 2 + hwin) ^ 2 ≤
-        1 / 1000 :=
-      soft_window_loss_le hw hw1 (by dsimp only [eta1]; linarith only [h3w])
-        (by dsimp only [eta1]; linarith only [hw]) hrhoH1_nn (hrhoH1_le.trans hsmall_win)
-    have hL2 : (⌈(eta2 + hwin) / (2 * hwin)⌉₊ : ℝ) * (rho2 + hwin) ^ 2 / (w / 2 + hwin) ^ 2 ≤
-        1 / 1000 :=
-      soft_window_loss_le hw hw1 (by dsimp only [eta2]; linarith only [h3w, hw])
-        (by dsimp only [eta2]; linarith only [hw]) hrho2_nn (hrho2_le.trans hsmall_win)
     have hGnorm : ‖G‖ ≤ Msoft + 2 := by
       change ‖Ghat‖ ≤ Msoft + xi at hNorm
       have htri : ‖G‖ ≤ ‖Ghat‖ + ‖G - Ghat‖ := by
         simpa [sub_add_cancel] using norm_add_le (G - Ghat) Ghat |>.trans_eq (add_comm _ _)
       linarith only [htri, hNorm, hError, hxi_one]
-    have hP1 : softWindowPerturbationLoss ‖G‖ xi w (mu0 + eta - w) ≤ 1 / 1000 :=
-      softWindowPerturbationLoss_le_of_band hw hw1 hetaMax hM_lo hGnorm
-        (by rw [abs_le]; constructor <;>
-          linarith only [hmu30, hmuE, hE4, h3w, hetaMax_le, hw, hetaMax])
-        hxi_pos hxi_one hxi_eq.le
-    have hP0 : softWindowPerturbationLoss ‖G‖ xi w (mu0 + eta - 2 * w + rho1 - w / 2) ≤
-        1 / 1000 :=
-      softWindowPerturbationLoss_le_of_band hw hw1 hetaMax hM_lo hGnorm
-        (by rw [abs_le]; constructor <;>
-          linarith only [hmu30, hmuE, hE4, h3w, hetaMax_le, hw, hw2, hrho1_nn, hrho1_num, hetaMax])
-        hxi_pos hxi_one hxi_eq.le
+    let rho1 := 3 * ((8 * (crossings.card : ℝ)) * Real.exp (-(T - 2 * (eta - 3 * w + 30 +
+      3 * (crossings.card : ℝ) + 2)) / 8) + (t / (m : ℝ)) * (T / t) ^ m)
+    obtain ⟨hhwin, hUt, hUT, hTorig, hrho1_nn : 0 ≤ rho1, hrho1_half : rho1 ≤ w / 2,
+        hrho1_lt : rho1 < w, hLossHi, hLossLo⟩ :=
+      fourthOrder_band_window_scalars (m := m) (C := (crossings.card : ℝ)) (T := T)
+        (mu0 := mu0) hw hw1 hetaMax heta0 hetaMax_le h3w (Nat.cast_nonneg _) hCc4 ht_floor
+        hT_floor hres hM_lo hGnorm hxi_pos hxi_one hxi_eq.le hmu30 hmuE hE4
+    obtain ⟨hTle, hHi_raw, hLo_raw, hViab⟩ :=
+      hwins eta T _ w hhwin hw h3w hUt hUT hTorig hrho1_lt
     have hstrict := hcontr (mu0 + eta - 2 * w + rho1) (mu0 + eta - w)
       (by linarith only [hmu30, h3w, hw, hrho1_nn])
       (by linarith only [hmuE, hE4, hetaMax_le, hw, hrho1_lt])
-      (by linarith only [hrho1_num, hw2, hw])
-    have hLossHi :
-        2 * ((⌈(eta2 + hwin) / (2 * hwin)⌉₊ : ℝ) * (rho2 + hwin) ^ 2 / (w / 2 + hwin) ^ 2 +
-          softWindowPerturbationLoss ‖G‖ xi w (mu0 + eta - w)) ≤ 1 / 200 := by
-      linarith only [hL2, hP1]
-    have hLossLo :
-        2 * (softWindowPerturbationLoss ‖G‖ xi w (mu0 + eta - 2 * w + rho1 - w / 2) +
-          (⌈(eta1 + hwin) / (2 * hwin)⌉₊ : ℝ) * (rhoH1 + hwin) ^ 2 / (w / 2 + hwin) ^ 2) ≤
-        1 / 200 := by
-      linarith only [hL1, hP0]
+      (by linarith only [hrho1_half])
     refine ⟨Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues (mu0 + eta - w),
       Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues (mu0 + eta - 2 * w + rho1),
       (2 * Real.exp (-2 * (k : ℝ) *

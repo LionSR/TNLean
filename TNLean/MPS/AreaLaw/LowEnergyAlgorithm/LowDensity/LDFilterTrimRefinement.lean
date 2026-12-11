@@ -157,20 +157,18 @@ theorem exists_affine_filter_trim_root_refinement_orthonormal_ritz_output :
     have hGeq : G (etaLD - (etaLD - c₁)) = G c₁ := by rw [show etaLD - (etaLD - c₁) = c₁ by ring]
     have hr1_eq : Module.finrank ℂ (G (etaLD - (etaLD - c₁))) = Module.finrank ℂ (G c₁) := by
       rw [hGeq]
-    have hr1_le : Module.finrank ℂ (G c₁) ≤ rG := Submodule.finrank_mono
-      (Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues
-        (by linarith only [hc₁]))
+    have hr1_le : Module.finrank ℂ (G (etaLD - (etaLD - c₁))) ≤ rG := hr1_eq.trans_le
+      (Submodule.finrank_mono (Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis
+        hRaw.eigenvalues (by linarith only [hc₁])))
     have hB_le : B ≤ ⌊Real.exp (uniformLDBasisLogBound K' L q rG etaLD (etaLD - c₁) (ζ ^ 2))⌋₊ :=
-      le_floor_exp_of_log_le hB ((hr1_eq ▸ hlogB).trans (uniformLDBasisLogBound_mono hK hKK' hLD
-        hv1 le_rfl hq hr1_le hζsq0 hζsq1.le))
-    refine ⟨_, ?_, fun y hy ↦ (hMPS0 y hy).mono (by
-        rw [hr1_eq]
-        calc Module.finrank ℂ (G c₁) * rG * B ≤ rG * rG *
-              ⌊Real.exp (uniformLDBasisLogBound K' L q rG etaLD (etaLD - c₁) (ζ ^ 2))⌋₊ :=
-            Nat.mul_le_mul (Nat.mul_le_mul_right rG hr1_le) hB_le
-          _ = Dref1 := by dsimp only [Dref1, ldAffineRefinementRefBond]; ring)⟩
-    have hclose : Submodule.IsCloseTo (ζ ^ 2) _ (G (etaLD - (etaLD - c₁))) := hVG0
-    rwa [hGeq] at hclose
+      le_floor_exp_of_log_le hB (hlogB.trans (uniformLDBasisLogBound_mono hK hKK' hLD hv1 le_rfl
+        hq (by with_reducible exact hr1_le) hζsq0 hζsq1.le))
+    have hbd : Module.finrank ℂ (G (etaLD - (etaLD - c₁))) * rG * B ≤ Dref1 :=
+      (Nat.mul_le_mul (Nat.mul_le_mul_right rG hr1_le) hB_le).trans_eq
+        (by dsimp only [Dref1, ldAffineRefinementRefBond]; ring)
+    refine ⟨_, ?_, fun y hy ↦ (hMPS0 y hy).mono (by with_reducible exact hbd)⟩
+    rw [← hGeq]
+    with_reducible exact hVG0
   have hbudget : xiR * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref1 ^ 2 : ℕ)) + Real.sqrt (ζ ^ 2) ≤
       2 * ζ := by
     rw [Real.sqrt_sq hζ0.le]
@@ -216,8 +214,9 @@ theorem exists_affine_filter_trim_root_refinement_orthonormal_ritz_output :
       exact_mod_cast hreal.trans (Nat.le_ceil _)
     exact (isOpenMPS_fullIntervalRead_of_mem_span vectors hrank (by rw [← hspan]; exact hy)).mono
       (Nat.mul_le_mul_right _ hn)
-  have hdim_le : Module.finrank ℂ (G c₀) ≤ Module.finrank ℂ (nativeFullIntervalSpace L q R) :=
-    hRclose.finrank_le hd1
+  have hdim_le : Module.finrank ℂ (G c₀) ≤ Module.finrank ℂ (nativeFullIntervalSpace L q R) := by
+    have h := hRclose.finrank_le hd1
+    with_reducible exact h
   refine ⟨hRdim, hRclose, hRMPS, hdim_le, fun ψ hψ hψmem ↦ ?_⟩
   refine ⟨fun i ↦ hRMPS (ψ i) (Submodule.ritzSubspace_le _ _ _ (hψmem i)), fun i ↦ ?_⟩
   let A_op := ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
@@ -238,7 +237,7 @@ theorem exists_affine_filter_trim_root_refinement_orthonormal_ritz_output :
   obtain ⟨-, -, -, -, -, -, henergy⟩ :=
     Matrix.window_extraction_of_isCloseTo hRaw hc₀ hdA0.le hdA1 (nativeFullIntervalSpace L q R)
       hRclose'
-  have hE := henergy (3 * c₀ / δ + 1) hρ (ψ i) (hψmem i)
+  have hE := henergy (3 * c₀ / δ + 1) hρ (ψ i) (by with_reducible exact hψmem i)
   rw [hψ.1 i, one_pow, mul_one] at hE
   linarith only [hE, hacc]
 

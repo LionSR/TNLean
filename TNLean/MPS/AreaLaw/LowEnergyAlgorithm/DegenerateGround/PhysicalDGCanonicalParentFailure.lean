@@ -135,20 +135,21 @@ theorem exists_physical_dg_canonical_interval_parent_failure :
   obtain ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff,
     B, hB, hlogB, Uref, hdimU, hUMPS, hxiMax, hinterval⟩ :=
     hfamily L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  change 2 ≤ D at hD
-  change 1 ≤ s at hs
-  refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  with_reducible change 2 ≤ D at hD
+  with_reducible change 1 ≤ s at hs
+  with_reducible refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u bref
-  refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro p endR hpr hrL hlong
   obtain ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hwords, hiterate⟩ :=
-    hinterval p endR hpr hrL hlong
+    hinterval p endR hpr hrL (by with_reducible exact hlong)
   clear hfamily hinterval
-  refine ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hwords, ?_⟩
+  with_reducible refine ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hwords, ?_⟩
   intro xi hxi hxiMax
-  refine ⟨fun W seed ↦ canonicalSampledIntervalInterleavedTrim_profile hD hs hN F hxi W seed, ?_⟩
+  refine ⟨fun W seed ↦ canonicalSampledIntervalInterleavedTrim_profile hD hs
+    (by with_reducible exact hN) F hxi W seed, ?_⟩
   intro k hpk hkr S1 S2 hd1 hd2 hS1 hS2 W beta Bad
   let coords := Entropy.regionTensorCoordinates q (interval L p endR)
   let e := (Fintype.equivFin (interval L p endR → Fin q)).symm
@@ -167,13 +168,13 @@ theorem exists_physical_dg_canonical_interval_parent_failure :
     linarith only [haSq]
   have hGTmap : Submodule.IsCloseTo tau
       (G.map coords.toLinearEquiv.toLinearMap) (T.map coords.toLinearEquiv.toLinearMap) :=
-    (Submodule.isCloseTo_map_iff coords).mpr hGT
+    (Submodule.isCloseTo_map_iff coords).mpr (by with_reducible exact hGT)
   have hWT : Submodule.IsViable (1 / 4 : ℝ) W (T.map coords.toLinearEquiv.toLinearMap) := by
     apply (Submodule.IsCloseTo.trans hmerged hGTmap (by norm_num)).of_le
     linarith only [htau]
   have hdimTc : Module.finrank ℂ (T.map coords.toLinearEquiv.toLinearMap) = rG := by
     rw [LinearEquiv.finrank_map_eq]
-    exact hdimT
+    with_reducible exact hdimT
   have hL : 1 ≤ (L : ℝ) + 1 := by
     have h : (0 : ℝ) ≤ L := Nat.cast_nonneg L
     linarith only [h]
@@ -224,6 +225,10 @@ theorem exists_physical_dg_canonical_interval_parent_failure :
       rw [mul_assoc]
     rw [haForm] at hsampleGood
     exact hsampleGood
-  exact hbad (hiterate xi hxi hxiMax sample hsampleDim hsampleViable).2.2.2.2
+  have h := (hiterate xi hxi (by with_reducible exact hxiMax) sample
+    (by with_reducible exact hsampleDim) (by with_reducible exact hsampleViable)).2.2.2.2
+  refine hbad ?_
+  dsimp only [canonicalSampledIntervalInterleavedTrim]
+  with_reducible exact h
 
 end TNLean.MPS.AreaLaw

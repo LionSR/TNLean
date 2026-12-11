@@ -112,7 +112,7 @@ private theorem continuous_densityEigenvectorChoice {S : Type*} [TopologicalSpac
   let ρ' : S → densityMatrices D := fun t => ⟨ρ t, hρ t⟩
   have : CompactSpace (densityMatrices D) :=
     isCompact_iff_compactSpace.mp densityMatrices_isCompact
-  suffices h : Continuous ρ' from continuous_subtype_val.comp h
+  suffices h : Continuous ρ' from continuous_subtypeVal.comp h
   apply continuous_of_isClosed_graph
   have hgraph : Function.graph ρ' =
       {p : S × densityMatrices D | T p.1 p.2.val =
@@ -127,9 +127,9 @@ private theorem continuous_densityEigenvectorChoice {S : Type*} [TopologicalSpac
         (hTne p.1) (ρ p.1) p.2.val (hρ p.1) p.2.property (heig p.1) h)
   rw [hgraph]
   have hc : Continuous (fun p : S × densityMatrices D => T p.1 p.2.val) :=
-    hcont.comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))
+    hcont.comp (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))
   exact isClosed_eq hc
-    (hc.matrix_trace.smul (continuous_subtype_val.comp continuous_snd))
+    (hc.matrix_trace.smul (continuous_subtypeVal.comp continuous_snd))
 
 
 /-- In a fixed positive bond dimension, any pointwise choice of normalized
@@ -247,7 +247,7 @@ theorem MPSTensor.exists_local_continuous_unitalNormalization_of_isInjective
   obtain ⟨s, hs, hsopen, ht₀⟩ := mem_nhds_iff.mp
     (MPSTensor.eventually_isInjective_of_continuousAt A t₀ hA.continuousAt hInj)
   exact ⟨s, hsopen, ht₀, exists_continuous_unitalNormalization
-    (fun t : s => A t) (hA.comp continuous_subtype_val) (fun t => hs t.property)⟩
+    (fun t : s => A t) (hA.comp continuous_subtypeVal) (fun t => hs t.property)⟩
 
 
 private theorem adjointFixedSpace_finrank_eq_one_of_unital_injective
@@ -322,9 +322,9 @@ theorem MPSTensor.exists_local_continuous_canonicalNormalization_of_isInjective
     exact hp
   let k : w → q := fun t => ⟨j t, hjq t⟩
   have hjcont : Continuous j :=
-    continuous_subtype_val.subtype_mk (fun t => hSub t.property)
+    continuous_subtypeVal.subtype_mk (fun t => hSub t.property)
   have hkcont : Continuous k := hjcont.subtype_mk hjq
-  refine ⟨w, hsopen.isOpenMap_subtype_val q hqopen, ⟨p₀, hp₀, rfl⟩,
+  refine ⟨w, hsopen.isOpenMap_subtypeVal q hqopen, ⟨p₀, hp₀, rfl⟩,
     B ∘ j, ρ ∘ j, r ∘ j, σ ∘ k,
     hB.comp hjcont, hρ.comp hjcont, hr.comp hjcont, hσcont.comp hkcont, ?_⟩
   exact fun t => ⟨hdata (j t), hσdata (k t)⟩
@@ -392,9 +392,9 @@ theorem exists_local_continuous_unitalTensor_of_samePositiveMpvRay
     exact hs
   let j : V → W := fun t => ⟨i t, hiW t⟩
   have hi : Continuous i :=
-    continuous_subtype_val.subtype_mk (fun t => hSub t.property)
+    continuous_subtypeVal.subtype_mk (fun t => hSub t.property)
   have hj : Continuous j := hi.subtype_mk hiW
-  exact ⟨V, hS.isOpenMap_subtype_val W hW, ⟨⟨t₀, ht₀⟩, hbase, rfl⟩,
+  exact ⟨V, hS.isOpenMap_subtypeVal W hW, ⟨⟨t₀, ht₀⟩, hbase, rfl⟩,
     L ∘ j, σ ∘ j, hL.comp hj, hσ.comp hj, fun t => hGood (j t)⟩
 
 end MPSTensor

@@ -79,14 +79,14 @@ theorem ldOutputAccuracy_inv_le_exp {L p_δ : ℕ} {etaLD c₀ δ C_δ : ℝ}
       have he : (2.718 : ℝ) ≤ Real.exp 1 := by linarith only [Real.exp_one_gt_d9]
       calc (15 : ℝ) ≤ (2.718 : ℝ) ^ 3 := by norm_num
         _ ≤ (Real.exp 1) ^ 3 := pow_le_pow_left₀ (by norm_num) he 3
-        _ = Real.exp 3 := by rw [← Real.exp_nat_mul]; norm_num
+        _ = Real.exp 3 := by rw [← Real.exp_natCast_mul]; norm_num
     have hprod_eq : Real.exp 3 * (etaLD + 2) * C_δ ^ 2 * ((L : ℝ) + 2) ^ (2 * p_δ + 1) =
         Real.exp (3 + Real.log (etaLD + 2) + 2 * Real.log C_δ + ((2 * p_δ + 1 : ℕ) : ℝ) * LL) := by
       rw [Real.exp_add, Real.exp_add, Real.exp_add, Real.exp_log (by linarith only [hLD]),
         show Real.exp (2 * Real.log C_δ) = C_δ ^ 2 by
           rw [show (2 : ℝ) * Real.log C_δ = ((2 : ℕ) : ℝ) * Real.log C_δ by norm_num,
-            Real.exp_nat_mul, Real.exp_log (by linarith only [hCδ])],
-        Real.exp_nat_mul, Real.exp_log (by positivity)]
+            Real.exp_natCast_mul, Real.exp_log (by linarith only [hCδ])],
+        Real.exp_natCast_mul, Real.exp_log (by positivity)]
     calc 15 * (etaLD + 2) * C_δ ^ 2 * ((L : ℝ) + 2) ^ (2 * p_δ + 1)
         ≤ Real.exp 3 * (etaLD + 2) * C_δ ^ 2 * ((L : ℝ) + 2) ^ (2 * p_δ + 1) := by gcongr
       _ = Real.exp (3 + Real.log (etaLD + 2) + 2 * Real.log C_δ +
@@ -114,7 +114,7 @@ theorem ldOutputAccuracy_inv_le_exp {L p_δ : ℕ} {etaLD c₀ δ C_δ : ℝ}
       have he : (2.718 : ℝ) ≤ Real.exp 1 := by linarith only [Real.exp_one_gt_d9]
       calc (4 : ℝ) ≤ (2.718 : ℝ) ^ 2 := by norm_num
         _ ≤ (Real.exp 1) ^ 2 := pow_le_pow_left₀ (by norm_num) he 2
-        _ = Real.exp 2 := by rw [← Real.exp_nat_mul]; norm_num
+        _ = Real.exp 2 := by rw [← Real.exp_natCast_mul]; norm_num
     have h4d : 4 / delta' ≤ Real.exp ((2 + cDelta) * LL) := by
       rw [div_eq_mul_one_div]
       calc 4 * (1 / delta') ≤ Real.exp 2 * Real.exp (cDelta * LL) :=
@@ -203,7 +203,7 @@ theorem ldAffineRefinementSteps_and_amp_le_exp {L : ℕ} {etaLD μ c₀ c₁ del
         Real.exp_log (by linarith only [hLD]), Real.exp_log (by linarith only [hM8_ge1]),
         Real.exp_log (by linarith only [hcDelta]),
         show Real.exp (3 * LL) = ((L : ℝ) + 2) ^ 3 by
-          rw [show (3 : ℝ) * LL = ((3 : ℕ) : ℝ) * LL by norm_num, Real.exp_nat_mul,
+          rw [show (3 : ℝ) * LL = ((3 : ℕ) : ℝ) * LL by norm_num, Real.exp_natCast_mul,
             Real.exp_log (by positivity)]]
       ring
     calc (ldAffineRefinementSteps L etaLD c₀ c₁ delta' : ℝ)
@@ -333,7 +333,7 @@ theorem ldTree_step3_parameters_le_quasipoly {K' etaLD μ C_r C_δ cCnt : ℝ} {
       hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) p_r)
         (by linarith only [hCr]))
     have h2 : C_r * ((L : ℝ) + 2) ^ p_r = Real.exp (Real.log C_r + (p_r : ℝ) * LL) := by
-      rw [Real.exp_add, Real.exp_log (by linarith only [hCr]), Real.exp_nat_mul,
+      rw [Real.exp_add, Real.exp_log (by linarith only [hCr]), Real.exp_natCast_mul,
         Real.exp_log (by positivity)]
     rw [h2] at h1
     exact h1.trans (Real.exp_le_exp.mpr (by
@@ -352,7 +352,7 @@ theorem ldTree_step3_parameters_le_quasipoly {K' etaLD μ C_r C_δ cCnt : ℝ} {
       have he : (2.718 : ℝ) ≤ Real.exp 1 := by linarith only [Real.exp_one_gt_d9]
       calc (256 : ℝ) ≤ (2.718 : ℝ) ^ 6 := by norm_num
         _ ≤ (Real.exp 1) ^ 6 := pow_le_pow_left₀ (by norm_num) he 6
-        _ = Real.exp 6 := by rw [← Real.exp_nat_mul]; norm_num
+        _ = Real.exp 6 := by rw [← Real.exp_natCast_mul]; norm_num
     rw [show 1 / ζ = 256 * (τ : ℝ) * ldAffineAmplificationBound L etaLD c₀ c₁ delta' *
       (1 / delta') by
       dsimp only [ζ, ldAffinePerStepBudget]

@@ -120,18 +120,18 @@ theorem pauliZTensor_exists_canonicalFormII :
 /-! ### Three-bit shift register and range-three diagonal MPU path -/
 
 /-- Most significant bit of a three-bit bond index. -/
-def bondBit0 (a : Fin 8) : Fin 2 := ⟨a.1 / 4, by omega⟩
+def bondBit0 (a : Fin 8) : Fin 2 := ⟨a.val / 4, by omega⟩
 
 /-- Middle bit of a three-bit bond index. -/
-def bondBit1 (a : Fin 8) : Fin 2 := ⟨(a.1 / 2) % 2, by omega⟩
+def bondBit1 (a : Fin 8) : Fin 2 := ⟨(a.val / 2) % 2, by omega⟩
 
 /-- Least significant bit of a three-bit bond index. -/
-def bondBit2 (a : Fin 8) : Fin 2 := ⟨a.1 % 2, by omega⟩
+def bondBit2 (a : Fin 8) : Fin 2 := ⟨a.val % 2, by omega⟩
 
 /-- Pack three bits into a bond index in `Fin 8`. -/
-def packBondBits (b₀ b₁ b₂ : Fin 2) : Fin 8 := ⟨4 * b₀.1 + 2 * b₁.1 + b₂.1, by omega⟩
+def packBondBits (b₀ b₁ b₂ : Fin 2) : Fin 8 := ⟨4 * b₀.val + 2 * b₁.val + b₂.val, by omega⟩
 
-private def shiftBond (a : Fin 8) (i : Fin 2) : Fin 8 := ⟨2 * (a.1 % 4) + i.1, by omega⟩
+private def shiftBond (a : Fin 8) (i : Fin 2) : Fin 8 := ⟨2 * (a.val % 4) + i.val, by omega⟩
 
 theorem bondBit0_packBondBits (b₀ b₁ b₂ : Fin 2) : bondBit0 (packBondBits b₀ b₁ b₂) = b₀ := by
   ext; dsimp [bondBit0, packBondBits]; omega
@@ -308,8 +308,8 @@ theorem mpo_rangeThreeDiagonalPath_one {N : ℕ} (hN : 0 < N) :
 
 private def walshSign (c a : Fin 8) : ℂ :=
   (-1 : ℂ) ^
-    ((bondBit0 c).1 * (bondBit0 a).1 + (bondBit1 c).1 * (bondBit1 a).1 +
-      (bondBit2 c).1 * (bondBit2 a).1)
+    ((bondBit0 c).val * (bondBit0 a).val + (bondBit1 c).val * (bondBit1 a).val +
+      (bondBit2 c).val * (bondBit2 a).val)
 
 private def walshHadamard8 : Matrix (Fin 8) (Fin 8) ℂ :=
   fun c a ↦ walshSign c a
@@ -335,24 +335,26 @@ private theorem walshHadamard8_mul_inv :
   rw [Matrix.mul_apply, Matrix.one_apply]
   simp only [Matrix.smul_apply, smul_eq_mul, walshHadamard8, walshSign]
   have hfac : ∀ a₀ a₁ a₂ : Fin 2,
-      ((-1 : ℂ) ^ ((bondBit0 c).1 * a₀.1 + (bondBit1 c).1 * a₁.1 + (bondBit2 c).1 * a₂.1)) *
+      ((-1 : ℂ) ^ ((bondBit0 c).val * a₀.val + (bondBit1 c).val * a₁.val +
+          (bondBit2 c).val * a₂.val)) *
         ((8 : ℂ)⁻¹ *
-          (-1 : ℂ) ^ (a₀.1 * (bondBit0 d).1 + a₁.1 * (bondBit1 d).1 + a₂.1 * (bondBit2 d).1)) =
+          (-1 : ℂ) ^ (a₀.val * (bondBit0 d).val + a₁.val * (bondBit1 d).val +
+            a₂.val * (bondBit2 d).val)) =
       (8 : ℂ)⁻¹ *
-        ((-1 : ℂ) ^ (((bondBit0 c).1 + (bondBit0 d).1) * a₀.1) *
-         (-1 : ℂ) ^ (((bondBit1 c).1 + (bondBit1 d).1) * a₁.1) *
-         (-1 : ℂ) ^ (((bondBit2 c).1 + (bondBit2 d).1) * a₂.1)) := by
+        ((-1 : ℂ) ^ (((bondBit0 c).val + (bondBit0 d).val) * a₀.val) *
+         (-1 : ℂ) ^ (((bondBit1 c).val + (bondBit1 d).val) * a₁.val) *
+         (-1 : ℂ) ^ (((bondBit2 c).val + (bondBit2 d).val) * a₂.val)) := by
     intro a₀ a₁ a₂
     have hpow : ∀ x y z : ℕ, (-1 : ℂ) ^ (x + y + z) = (-1) ^ x * (-1) ^ y * (-1) ^ z := by
       intro x y z; rw [pow_add, pow_add]
     have hmul : ∀ u v w : ℕ, (-1 : ℂ) ^ ((u + v) * w) = (-1) ^ (u * w) * (-1) ^ (v * w) := by
       intro u v w; rw [add_mul, pow_add]
-    simp only [hpow, hmul, mul_comm (a₀.1), mul_comm (a₁.1), mul_comm (a₂.1)]
+    simp only [hpow, hmul, mul_comm (a₀.val), mul_comm (a₁.val), mul_comm (a₂.val)]
     ring
   rw [sum_fin8_eq_bits]
   simp only [bondBit0_packBondBits, bondBit1_packBondBits, bondBit2_packBondBits, hfac,
     ← Finset.mul_sum, ← Finset.sum_mul]
-  have hbit : ∀ x y : Fin 2, (∑ a : Fin 2, (-1 : ℂ) ^ ((x.1 + y.1) * a.1)) =
+  have hbit : ∀ x y : Fin 2, (∑ a : Fin 2, (-1 : ℂ) ^ ((x.val + y.val) * a.val)) =
       if x = y then 2 else 0 := by
     intro x y
     fin_cases x <;> fin_cases y <;> norm_num [Fin.sum_univ_two]
@@ -380,7 +382,7 @@ private theorem walshHadamard8_inv_eq : walshHadamard8⁻¹ = (8 : ℂ)⁻¹ •
 private theorem walshHadamard8_conj_shift (i : Fin 2) (c d : Fin 8) :
     (walshHadamard8 * shiftMatrix8 i * walshHadamard8⁻¹) c d =
       if bondBit0 c = 0 ∧ bondBit1 c = bondBit0 d ∧ bondBit2 c = bondBit1 d then
-        (-1 : ℂ) ^ ((bondBit2 d).1 * i.1)
+        (-1 : ℂ) ^ ((bondBit2 d).val * i.val)
       else 0 := by
   rw [walshHadamard8_inv_eq, Matrix.mul_apply]
   have hinner : ∀ a : Fin 8,
@@ -406,10 +408,10 @@ private theorem walshHadamard8_conj_shift (i : Fin 2) (c d : Fin 8) :
   have hfac : ∀ a₀ a₁ a₂ : Fin 2,
       (8 : ℂ)⁻¹ * (walshSign c (packBondBits a₀ a₁ a₂) *
         walshSign (shiftBond (packBondBits a₀ a₁ a₂) i) d) =
-      (8 : ℂ)⁻¹ * (-1 : ℂ) ^ ((bondBit2 d).1 * i.1) *
-        ((-1 : ℂ) ^ ((bondBit0 c).1 * a₀.1) *
-         (-1 : ℂ) ^ (((bondBit1 c).1 + (bondBit0 d).1) * a₁.1) *
-         (-1 : ℂ) ^ (((bondBit2 c).1 + (bondBit1 d).1) * a₂.1)) := by
+      (8 : ℂ)⁻¹ * (-1 : ℂ) ^ ((bondBit2 d).val * i.val) *
+        ((-1 : ℂ) ^ ((bondBit0 c).val * a₀.val) *
+         (-1 : ℂ) ^ (((bondBit1 c).val + (bondBit0 d).val) * a₁.val) *
+         (-1 : ℂ) ^ (((bondBit2 c).val + (bondBit1 d).val) * a₂.val)) := by
     intro a₀ a₁ a₂
     rw [shiftBond_packBondBits]
     simp only [walshSign, bondBit0_packBondBits, bondBit1_packBondBits, bondBit2_packBondBits]
@@ -417,14 +419,14 @@ private theorem walshHadamard8_conj_shift (i : Fin 2) (c d : Fin 8) :
       intro x y z; rw [pow_add, pow_add]
     have hmul : ∀ u v w : ℕ, (-1 : ℂ) ^ ((u + v) * w) = (-1) ^ (u * w) * (-1) ^ (v * w) := by
       intro u v w; rw [add_mul, pow_add]
-    simp only [hpow, hmul, mul_comm (a₁.1), mul_comm (a₂.1), mul_comm (i.1)]
+    simp only [hpow, hmul, mul_comm (a₁.val), mul_comm (a₂.val), mul_comm (i.val)]
     ring
   simp_rw [hfac, ← Finset.mul_sum]
-  have hbit : ∀ x y : Fin 2, (∑ a : Fin 2, (-1 : ℂ) ^ ((x.1 + y.1) * a.1)) =
+  have hbit : ∀ x y : Fin 2, (∑ a : Fin 2, (-1 : ℂ) ^ ((x.val + y.val) * a.val)) =
       if x = y then 2 else 0 := by
     intro x y
     fin_cases x <;> fin_cases y <;> norm_num [Fin.sum_univ_two]
-  have hbit0 : (∑ a : Fin 2, (-1 : ℂ) ^ ((bondBit0 c).1 * a.1)) =
+  have hbit0 : (∑ a : Fin 2, (-1 : ℂ) ^ ((bondBit0 c).val * a.val)) =
       if bondBit0 c = 0 then 2 else 0 := by
     simpa using hbit (bondBit0 c) 0
   simp_rw [hbit (bondBit2 c) (bondBit1 d), ← Finset.sum_mul, ← Finset.mul_sum,
@@ -444,11 +446,11 @@ private theorem walsh_level_reduction (f : Fin 2 → ℂ) :
     JoinedIn (SameMPOSet W) (padBond A 8 (by decide)) W := by
   intro W A
   set V := MPOTensor.virtualSandwich walshHadamard8 W walshHadamard8⁻¹
-  let w : Fin 8 → ℕ := fun c ↦ 7 - c.1
+  let w : Fin 8 → ℕ := fun c ↦ 7 - c.val
   have hV : ∀ i j c d, V (i, j) c d =
       if i = j then
         f i * (if bondBit0 c = 0 ∧ bondBit1 c = bondBit0 d ∧ bondBit2 c = bondBit1 d then
-          (-1 : ℂ) ^ ((bondBit2 d).1 * i.1) else 0)
+          (-1 : ℂ) ^ ((bondBit2 d).val * i.val) else 0)
       else 0 := by
     intro i j c d
     change (walshHadamard8 * W (i, j) * walshHadamard8⁻¹) c d = _
@@ -469,13 +471,13 @@ private theorem walsh_level_reduction (f : Fin 2 → ℂ) :
     · simp only [hij, ↓reduceIte]
       have hnot : ¬ (bondBit0 c = 0 ∧ bondBit1 c = bondBit0 d ∧ bondBit2 c = bondBit1 d) := by
         rintro ⟨h0, h1, h2⟩
-        have hc : c.1 = 4 * (bondBit0 c).1 + 2 * (bondBit1 c).1 + (bondBit2 c).1 := by
+        have hc : c.val = 4 * (bondBit0 c).val + 2 * (bondBit1 c).val + (bondBit2 c).val := by
           have := congrArg Fin.val (packBondBits_bits c); simpa [packBondBits] using this.symm
-        have hd : d.1 = 4 * (bondBit0 d).1 + 2 * (bondBit1 d).1 + (bondBit2 d).1 := by
+        have hd : d.val = 4 * (bondBit0 d).val + 2 * (bondBit1 d).val + (bondBit2 d).val := by
           have := congrArg Fin.val (packBondBits_bits d); simpa [packBondBits] using this.symm
-        have h0' : (bondBit0 c).1 = 0 := congrArg Fin.val h0
-        have h1' : (bondBit1 c).1 = (bondBit0 d).1 := congrArg Fin.val h1
-        have h2' : (bondBit2 c).1 = (bondBit1 d).1 := congrArg Fin.val h2
+        have h0' : (bondBit0 c).val = 0 := congrArg Fin.val h0
+        have h1' : (bondBit1 c).val = (bondBit0 d).val := congrArg Fin.val h1
+        have h2' : (bondBit2 c).val = (bondBit1 d).val := congrArg Fin.val h2
         dsimp only [w] at hlt
         omega
       simp [hnot]

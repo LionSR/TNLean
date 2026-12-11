@@ -132,6 +132,82 @@ private lemma spectralSpanLE_eq_ground_of_gap {L q : ℕ}
         (not_le.mpr (by linarith only [hge, hetaγ]))
   · exact Submodule.spectralSpanLE_mono_cutoff _ _ (by linarith only [h0eta])
 
+/-- The trimming radius `1 / (1000 Dref √(L + 1))` of the factor-`D` tree is at most `1`.
+Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg1`, lines 1777–1818. -/
+private lemma dgTreeTrimRadius_le_one (L : ℕ) {Dref : ℕ} (hDref : 1 ≤ Dref) :
+    1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1)) ≤ 1 := by
+  have hDR : (1 : ℝ) ≤ Dref := by exact_mod_cast hDref
+  have hsq : (1 : ℝ) ≤ Real.sqrt ((L : ℝ) + 1) :=
+    calc (1 : ℝ) = Real.sqrt 1 := Real.sqrt_one.symm
+      _ ≤ Real.sqrt ((L : ℝ) + 1) :=
+          Real.sqrt_le_sqrt (by linarith only [Nat.cast_nonneg (α := ℝ) L])
+  have hden : (1 : ℝ) ≤ 1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1) := by
+    nlinarith only [hDR, hsq]
+  exact (div_le_one (by linarith only [hden])).mpr hden
+
+/-- The event that the root `[0, L)` and every internal node of the balanced merge list of an
+independent interval tree are `3 / 200`-viable for `G` is Borel. Supporting ALVV,
+arXiv:1602.08828v2, Theorem `t:alg1`, lines 1777–1818. -/
+private lemma measurableSet_isViable_root_and_mergeList {L q width : ℕ}
+    {Ω : Fin (L + 1) × Fin (L + 1) → Type*} [∀ J, MeasurableSpace (Ω J)]
+    (parent : ∀ J : LongIntervalIndex L width,
+      Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)) →
+      Ω (LongIntervalIndex.coordinate J) →
+      Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)))
+    (hparent : ∀ (J : LongIntervalIndex L width)
+      (W : (∀ I, Ω I) → Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))),
+      Measurable (fun U ↦ (Matrix.toEuclideanCLM
+        (n := interval L J.val.1 J.val.2 → Fin q) (𝕜 := ℂ)).symm (W U).starProjection) →
+      Measurable (fun x : (∀ I, Ω I) × Ω (LongIntervalIndex.coordinate J) ↦
+        (Matrix.toEuclideanCLM (n := interval L J.val.1 J.val.2 → Fin q) (𝕜 := ℂ)).symm
+          (parent J (W x.1) x.2).starProjection))
+    (hwidth : 1 ≤ width) (G : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) :
+    MeasurableSet {U : ∀ I, Ω I |
+      Submodule.IsViable (3 / 200 : ℝ)
+        (balancedIntervalSpace (independentIntervalOperation parent U) width hwidth 0 L)
+        (G.map (Entropy.regionTensorCoordinates q (interval L 0 L)).toLinearEquiv.toLinearMap) ∧
+      ∀ J ∈ balancedIntervalMergeList width hwidth 0 L,
+        Submodule.IsViable (3 / 200 : ℝ)
+          (balancedIntervalSpace (independentIntervalOperation parent U) width hwidth J.1 J.2)
+          (G.map (Entropy.regionTensorCoordinates q
+            (interval L J.1 J.2)).toLinearEquiv.toLinearMap)} := by
+  have hroot := measurableSet_isViable_independentIntervalTree (Ω := Ω) parent hparent hwidth G
+    (3 / 200) 0 L (Nat.zero_le L) le_rfl
+  have hlist : MeasurableSet {U | ∀ J ∈ balancedIntervalMergeList width hwidth 0 L,
+      Submodule.IsViable (3 / 200 : ℝ)
+        (balancedIntervalSpace (independentIntervalOperation parent U) width hwidth J.1 J.2)
+        (G.map (Entropy.regionTensorCoordinates q
+          (interval L J.1 J.2)).toLinearEquiv.toLinearMap)} := by
+    have hset : {U : ∀ I, Ω I |
+        ∀ J ∈ balancedIntervalMergeList width hwidth 0 L,
+          Submodule.IsViable (3 / 200 : ℝ)
+            (balancedIntervalSpace (independentIntervalOperation parent U) width hwidth J.1 J.2)
+            (G.map (Entropy.regionTensorCoordinates q
+              (interval L J.1 J.2)).toLinearEquiv.toLinearMap)} =
+        ⋂ J ∈ (balancedIntervalMergeList width hwidth 0 L).toFinset,
+          {U | Submodule.IsViable (3 / 200 : ℝ)
+            (balancedIntervalSpace (independentIntervalOperation parent U) width hwidth J.1 J.2)
+            (G.map (Entropy.regionTensorCoordinates q
+              (interval L J.1 J.2)).toLinearEquiv.toLinearMap)} := by
+      ext U; simp
+    rw [hset]
+    refine Finset.measurableSet_biInter _ fun J hJ ↦ ?_
+    have hb := bounds_of_mem_balancedIntervalMergeList width hwidth 0 L (Nat.zero_le L)
+      (List.mem_toFinset.mp hJ)
+    exact measurableSet_isViable_independentIntervalTree (Ω := Ω) parent hparent hwidth G
+      (3 / 200) J.1 J.2 hb.2.1 hb.2.2.1
+  exact hroot.inter hlist
+
+/-- Two merged children of dimension at most `D s` fit the input dimension of the first
+factor-`D` macro-round once `s ≤ D ^ c`. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg1`,
+lines 1777–1818. -/
+private lemma mul_self_le_dgMacroInputDim {D c s : ℕ} (hs : s ≤ D ^ c) :
+    (D * s) * (D * s) ≤ dgMacroInputDim D c s 0 := by
+  have htarget : (D * s) * (D * s) ≤ D ^ 2 * (D ^ c * s) := by
+    calc (D * s) * (D * s) = D ^ 2 * (s * s) := by ring
+      _ ≤ D ^ 2 * (D ^ c * s) := Nat.mul_le_mul_left (D ^ 2) (Nat.mul_le_mul_right s hs)
+  simpa only [dgMacroInputDim, dgMacroSampleSize, Nat.sub_zero] using htarget
+
 /-- **Valid-oracle iterated factor-`D` tree failure bound (`≤ (L - 1) β`).**
 For any gapped nearest-neighbour chain `0 ≤ hᵢ ≤ 1` with spectral gap `γ > 0`, valid oracle `o`,
 `1/10000`-close DG reference subspace of bond `Dref`, and `β ∈ (0, 1)` with
@@ -211,11 +287,8 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
   have hwidth : 1 ≤ width := by dsimp only [width]; omega
   have hrG : 1 ≤ rG := by
     obtain ⟨i0, hi0⟩ := minEigenvalue_achieved hRaw
-    have hmem : (hRaw.eigenvectorBasis i0 : EuclideanSpace ℂ (Fin L → Fin q)) ∈ G :=
-      Submodule.subset_span ⟨i0, hi0.le, rfl⟩
-    have hne : (hRaw.eigenvectorBasis i0 : EuclideanSpace ℂ (Fin L → Fin q)) ≠ 0 :=
-      hRaw.eigenvectorBasis.orthonormal.ne_zero i0
-    exact Submodule.one_le_finrank_iff.mpr fun h ↦ hne ((Submodule.eq_bot_iff G).mp h _ hmem)
+    exact Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_ne_bot_of_mem_spectrum
+      (hi0 ▸ hRaw.eigenvalues_mem_spectrum_real i0) le_rfl)
   obtain ⟨hbeta'0, hbeta'1, hc_le, _, hmul_beta⟩ :=
     clog_add_one_mul_sub_beta_le hD20 hrG hbeta hbeta1 hlogb
   have hs2 : 2 ≤ s := two_le_uniform_sample_size (by omega) hrG hbeta'0 hbeta'1.le
@@ -228,15 +301,7 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
     exact hq4.trans (by dsimp only [D, softLDGenerateCount]; nlinarith only [hDc2])
   have hxi : 0 < xi :=
     (Real.viable_node_trimming_radius_budget (L := L) (cuts := 0) (Nat.zero_le L) hDref).1
-  have hxi1 : xi ≤ 1 := by
-    have hDR : (1 : ℝ) ≤ Dref := by exact_mod_cast hDref
-    have hsq : (1 : ℝ) ≤ Real.sqrt ((L : ℝ) + 1) :=
-      calc (1 : ℝ) = Real.sqrt 1 := Real.sqrt_one.symm
-        _ ≤ Real.sqrt ((L : ℝ) + 1) :=
-            Real.sqrt_le_sqrt (by linarith only [Nat.cast_nonneg (α := ℝ) L])
-    have hden : (1 : ℝ) ≤ 1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1) := by
-      nlinarith only [hDR, hsq]
-    exact (div_le_one (by linarith only [hden])).mpr hden
+  have hxi1 : xi ≤ 1 := dgTreeTrimRadius_le_one L hDref
   have hN : ∀ J : LongIntervalIndex L width,
       oracleFamilyN width o hq Φ h0 w etaLD D Bop J ≤ D := fun J ↦
     (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD D Bop
@@ -268,33 +333,8 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
   obtain ⟨Uref, hGU, hUG, hUMPS⟩ := hUref
   refine ⟨hwidth, ?_⟩
   intro Good
-  have hGoodMeas : MeasurableSet Good := by
-    have hroot := measurableSet_isViable_independentIntervalTree (Ω := Ω) parent hparent hwidth G
-      (3 / 200) 0 L (Nat.zero_le L) le_rfl
-    have hlist : MeasurableSet {U | ∀ J ∈ balancedIntervalMergeList width hwidth 0 L,
-        Submodule.IsViable (3 / 200 : ℝ)
-          (balancedIntervalSpace (independentIntervalOperation parent U) width hwidth J.1 J.2)
-          (G.map (Entropy.regionTensorCoordinates q
-            (interval L J.1 J.2)).toLinearEquiv.toLinearMap)} := by
-      have hset : {U : ∀ I, Ω I |
-          ∀ J ∈ balancedIntervalMergeList width hwidth 0 L,
-            Submodule.IsViable (3 / 200 : ℝ)
-              (balancedIntervalSpace (independentIntervalOperation parent U) width hwidth J.1 J.2)
-              (G.map (Entropy.regionTensorCoordinates q
-                (interval L J.1 J.2)).toLinearEquiv.toLinearMap)} =
-          ⋂ J ∈ (balancedIntervalMergeList width hwidth 0 L).toFinset,
-            {U | Submodule.IsViable (3 / 200 : ℝ)
-              (balancedIntervalSpace (independentIntervalOperation parent U) width hwidth J.1 J.2)
-              (G.map (Entropy.regionTensorCoordinates q
-                (interval L J.1 J.2)).toLinearEquiv.toLinearMap)} := by
-        ext U; simp
-      rw [hset]
-      refine Finset.measurableSet_biInter _ fun J hJ ↦ ?_
-      have hb := bounds_of_mem_balancedIntervalMergeList width hwidth 0 L (Nat.zero_le L)
-        (List.mem_toFinset.mp hJ)
-      exact measurableSet_isViable_independentIntervalTree (Ω := Ω) parent hparent hwidth G
-        (3 / 200) J.1 J.2 hb.2.1 hb.2.2.1
-    exact hroot.inter hlist
+  have hGoodMeas : MeasurableSet Good :=
+    measurableSet_isViable_root_and_mergeList parent hparent hwidth G
   have hGoodCompl : multiRoundIntervalSamplingMeasure L q (c + 1) Goodᶜ ≤
       ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta := by
     let μ : ∀ I, Measure (Ω I) :=
@@ -325,15 +365,9 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
       finrank_balancedIntervalSpace_dgFactorDTreeOperation_le hwidth o hq Φ h0 w etaLD D Bop c s
         (by omega) hleaf xi hN U k b hkb hbL
     have hs_le_Dc : s ≤ D ^ c := Nat.le_pow_clog (by omega : 1 < D) s
-    have hW₀_dim : Module.finrank ℂ W₀ ≤ dgMacroInputDim D c s 0 := by
-      have hmul : Module.finrank ℂ W₀ ≤ (D * s) * (D * s) :=
-        (finrank_adjacentIntervalMerge_le hak hkb left right).trans
-          (Nat.mul_le_mul hleft_dim hright_dim)
-      have htarget : (D * s) * (D * s) ≤ D ^ 2 * (D ^ c * s) := by
-        calc (D * s) * (D * s) = D ^ 2 * (s * s) := by ring
-          _ ≤ D ^ 2 * (D ^ c * s) :=
-              Nat.mul_le_mul_left (D ^ 2) (Nat.mul_le_mul_right s hs_le_Dc)
-      simpa only [dgMacroInputDim, dgMacroSampleSize, Nat.sub_zero] using hmul.trans htarget
+    have hW₀_dim : Module.finrank ℂ W₀ ≤ dgMacroInputDim D c s 0 :=
+      ((finrank_adjacentIntervalMerge_le hak hkb left right).trans
+        (Nat.mul_le_mul hleft_dim hright_dim)).trans (mul_self_le_dgMacroInputDim hs_le_Dc)
     obtain ⟨_, _, _, _, e, _, _, _, _, _, _, _, hpc⟩ := hpre J
     obtain ⟨_, _, _, _, _, heta⟩ := hpc e (fun _ _ ↦ by linarith) (fun _ _ ↦ le_rfl)
     obtain ⟨Thi, Tlo, Delta, hDelta, _, hupper, hlower, htrade, himprove⟩ :=
@@ -456,11 +490,20 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
   have heta0 : 0 ≤ etaLD := by dsimp only [etaLD]; positivity
   obtain ⟨hDref, Uref, _, hUG, hGU, hUMPS⟩ :=
     href K' hK1' L q (by omega) Φ h0 h1 γ hγ hgap (1 / 10000) (by norm_num) (by norm_num)
+  replace hDref : 1 ≤ dgReferenceBond K' L q rG γ (1 / 10000) := by convert hDref using 0
+  change 1 ≤ Dref at hDref
+  replace hUMPS : ∀ y ∈ Uref, IsOpenMPS L q Dref (fun z ↦ y z) := by
+    convert hUMPS using 0
   obtain ⟨hwidth, ⟨hell100, hD20, hs2, hDs1, hleaf, hc_le, hxi, _⟩, _, _, _, _⟩ :=
     valid_oracle_dg_tree_good hq hγ hbeta hbeta1 hlogb Φ h0 h1 hgap hDref ⟨Uref, hGU, hUG, hUMPS⟩
       (ALVVQuery.isValidOracle_honestOracle L q)
+  replace hs2 : 2 ≤ s := by convert hs2 using 0
+  replace hDs1 : 1 ≤ D * s := by convert hDs1 using 0
+  replace hc_le : c + 1 ≤ L + rG + 10 := by convert hc_le using 0
   obtain ⟨⟨_, _, hτ1, _, _, hxiR0, hBout1⟩, hstep3⟩ :=
     hrefine K' hK2' L q (by omega) Φ h0 h1 γ hγ hgap (D * s) hDs1 δ hδ hδ1
+  replace hxiR0 : 0 < xiR := by convert hxiR0 using 0
+  replace hBout1 : 1 ≤ Bout := by convert hBout1 using 0
   have hD2 : 2 ≤ D := (by decide : 2 ≤ 20 ^ 20).trans hD20
   have hD1 : 1 ≤ D := le_trans (by decide) hD2
   have hs_le_Dc : s ≤ D ^ c := Nat.le_pow_clog (by omega : 1 < D) s
@@ -471,6 +514,19 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
   obtain ⟨_, _, hGoodMeas, hGoodCompl, hS0dim, hS0close⟩ :=
     valid_oracle_dg_tree_good hq hγ hbeta hbeta1 hlogb Φ h0 h1 hgap hDref ⟨Uref, hGU, hUG, hUMPS⟩
       ho
+  let Good := dgFactorDTreeGood width hwidth o hq Φ h0 w etaLD D Bop c s xi G
+  replace hGoodMeas : MeasurableSet Good := by convert hGoodMeas using 0
+  replace hGoodCompl : multiRoundIntervalSamplingMeasure L q (c + 1) Goodᶜ ≤
+      ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta := by
+    convert hGoodCompl using 0
+  replace hS0dim : ∀ U, Module.finrank ℂ (balancedIntervalSpace
+      (dgFactorDTreeOperation width o hq Φ h0 w etaLD D Bop c s xi U) width hwidth 0 L) ≤
+      D * s := by
+    convert hS0dim using 0
+  replace hS0close : ∀ U ∈ Good, Submodule.IsCloseTo (3 / 200 : ℝ)
+      (nativeFullIntervalSpace L q (balancedIntervalSpace
+        (dgFactorDTreeOperation width o hq Φ h0 w etaLD D Bop c s xi U) width hwidth 0 L)) G := by
+    convert hS0close using 0
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro U
     exact forallQueries_isBondBounded_dgAlgorithmProgram_of_valid ho hq Φ h0 h1 hw heta0 rfl hwidth
@@ -485,6 +541,19 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
     let S₀ := balancedIntervalSpace
       (dgFactorDTreeOperation width o hq Φ h0 w etaLD D Bop c s xi U) width hwidth 0 L
     obtain ⟨_, _, _, hdim_le, hritz⟩ := hstep3 S₀ (hS0close U hU) (hS0dim U)
+    replace hdim_le : rG ≤ Module.finrank ℂ (nativeFullIntervalSpace L q
+        (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)) := by
+      convert hdim_le using 0
+    replace hritz : ∀ ψ : Fin rG → EuclideanSpace ℂ (Fin L → Fin q), Orthonormal ℂ ψ →
+        (∀ i, ψ i ∈ (nativeFullIntervalSpace L q
+          (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)).ritzSubspace
+            (Matrix.isSymmetric_toEuclideanLin_iff.mpr hRaw) rG) →
+        (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
+        Submodule.IsCloseTo (δ / 2) G (Submodule.span ℂ (Set.range ψ)) ∧
+        Submodule.IsCloseTo (δ / 2) (Submodule.span ℂ (Set.range ψ)) G ∧
+        ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
+          minEigenvalue hRaw + δ := by
+      convert hritz using 0
     have heval_tree : FreeM.eval o (dgMergeTreeProgram hq Φ h0 w etaLD width hwidth D Bop c s xi U
         0 L (Nat.zero_le L) le_rfl) = S₀ :=
       eval_dgMergeTreeProgram_of_valid ho hq Φ h0 w etaLD width hwidth D Bop c s xi U 0 L

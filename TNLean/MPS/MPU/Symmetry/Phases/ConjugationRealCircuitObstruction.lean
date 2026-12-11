@@ -702,11 +702,15 @@ theorem conjugation_evenRank_eight_phases_pointwiseStandardForm
       (hdv : ((gV c₁ t₁).submatrix id f).det = ((gV c₂ t₂).submatrix id f).det) :
       c₁ = c₂ ∧ s₁ = s₂ ∧ t₁ = t₂ := by
     have hcc : c₁ = c₂ := by
-      cases c₁ <;> cases c₂ <;> first | rfl | rcases hc with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
-        first | exact absurd ⟨h2, (hnf true _ _).2 rfl⟩ (hnotBoth (hgUu true _))
-              | exact absurd ⟨(hnf false _ _).1 rfl, h1⟩ (hnotBoth (hgUu false _))
-              | exact absurd ⟨h1, (hnf true _ _).2 rfl⟩ (hnotBoth (hgUu true _))
-              | exact absurd ⟨(hnf false _ _).1 rfl, h2⟩ (hnotBoth (hgUu false _))
+      cases c₁ <;> cases c₂
+      · rfl
+      · rcases hc with ⟨-, h2⟩ | ⟨h1, -⟩
+        · exact absurd ⟨h2, (hnf true _ _).2 rfl⟩ (hnotBoth (hgUu true _))
+        · exact absurd ⟨(hnf false _ _).1 rfl, h1⟩ (hnotBoth (hgUu false _))
+      · rcases hc with ⟨h1, -⟩ | ⟨-, h2⟩
+        · exact absurd ⟨h1, (hnf true _ _).2 rfl⟩ (hnotBoth (hgUu true _))
+        · exact absurd ⟨(hnf false _ _).1 rfl, h2⟩ (hnotBoth (hgUu false _))
+      · rfl
     subst hcc; rw [hdetU, hdetU] at hdu; rw [hdetV, hdetV] at hdv
     have hne (z : ℂ) (hz : z = 1 ∨ z = -1) : (if c₁ then z else 1) ≠ 0 := by
       cases c₁ <;> rcases hz with rfl | rfl <;> norm_num
@@ -788,7 +792,7 @@ private theorem det_swapMatrix_of_mod_four {d : ℕ} :
       Matrix.det_permute, Matrix.det_one, mul_one,
       Equiv.Perm.sign_of_pow_two_eq_one (by ext ⟨_, _⟩ <;> rfl),
       show Fintype.card (Function.fixedPoints (Equiv.prodComm (Fin d) (Fin d))) = d from
-        (Fintype.card_congr ⟨fun p ↦ p.1.1, fun a ↦ ⟨(a, a), rfl⟩,
+        (Fintype.card_congr ⟨fun p ↦ p.val.1, fun a ↦ ⟨(a, a), rfl⟩,
           fun ⟨⟨_, _⟩, hab⟩ ↦ Subtype.ext (Prod.ext rfl (congrArg Prod.fst hab).symm),
           fun _ ↦ rfl⟩).trans (Fintype.card_fin d), Fintype.card_prod, Fintype.card_fin,
       show d * d - d = d * (d - 1) by rw [Nat.mul_sub_left_distrib, mul_one]]; simp

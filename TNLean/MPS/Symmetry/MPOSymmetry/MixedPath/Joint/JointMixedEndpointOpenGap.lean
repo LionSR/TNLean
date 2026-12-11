@@ -145,10 +145,10 @@ private theorem jointMixedEndpointParentInteraction_zeroSector_conj
     · intro hmem; exact (hmem (Finset.mem_univ _)).elim
   rw [hcomp]
   apply LinearMap.ext; intro v; apply PiLp.ext; intro σ
-  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.coe_symm_toLinearEquiv,
     physicalReindexLinearIsometryEquiv_apply_apply, physicalReindex_symm_apply, Equiv.symm_symm,
-    Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Matrix.reindex_apply,
+    Matrix.ofLp_toLpLin, Matrix.mulVec, dotProduct, Matrix.reindex_apply,
     Matrix.submatrix_apply]
   refine (Fintype.sum_equiv (Equiv.piCongrRight fun _ : Fin 2 ↦ e) _ _ fun τ ↦ ?_).symm
   have h1 : (Equiv.piCongrRight fun _ : Fin 2 ↦ e).symm σ = fun i ↦ e.symm (σ i) := rfl
@@ -165,10 +165,10 @@ private theorem chainTranslates_physicalReindex_conj
         (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) := by
   have hmat (σ τ : Cfg d₁ R) : h' σ τ = h (fun u ↦ e (σ u)) (fun u ↦ e (τ u)) := by
     have hv := congrArg (fun L ↦ L (WithLp.toLp 2 (Pi.single τ 1)) σ) hh
-    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.coe_symm_toLinearEquiv,
       physicalReindexLinearIsometryEquiv_apply_apply, physicalReindex_symm_apply,
-      Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+      Matrix.ofLp_toLpLin, Matrix.mulVec, dotProduct,
       Pi.single_apply] at hv
     rw [Finset.sum_eq_single τ, Finset.sum_eq_single (fun u ↦ e (τ u))] at hv
     · simpa using hv
@@ -193,10 +193,10 @@ private theorem chainTranslates_physicalReindex_conj
     · rw [ite_eq_left hc, ite_eq_left (hcond.mp hc), hmat]
     · rw [ite_eq_right hc, ite_eq_right (mt hcond.mpr hc)]
   apply LinearMap.ext; intro v; apply PiLp.ext; intro σ
-  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.coe_symm_toLinearEquiv,
     physicalReindexLinearIsometryEquiv_apply_apply, physicalReindex_symm_apply,
-    Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, hHmat]
+    Matrix.ofLp_toLpLin, Matrix.mulVec, dotProduct, hHmat]
   refine Fintype.sum_equiv (Equiv.piCongrRight fun _ : Fin N ↦ e) _ _ fun τ ↦ ?_
   have h1 : (Equiv.piCongrRight fun _ : Fin N ↦ e) τ = fun i ↦ e (τ i) := rfl
   rw [h1]
@@ -329,11 +329,11 @@ theorem exists_uniform_jointMixedEndpoint_open_zero_gap
     have hpos := hPosNorm E
     rw [← hconj]
     refine ⟨fun u v ↦ ?_, fun v ↦ ?_⟩
-    · simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    · simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.coe_symm_toLinearEquiv]
       conv_lhs => rw [← U.apply_symm_apply v]
       rw [U.inner_map_map, hpos.isSymmetric, ← U.inner_map_map, U.apply_symm_apply]
-    · simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    · simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.coe_symm_toLinearEquiv]
       conv_rhs => rw [← U.apply_symm_apply v]
       rw [U.inner_map_map]

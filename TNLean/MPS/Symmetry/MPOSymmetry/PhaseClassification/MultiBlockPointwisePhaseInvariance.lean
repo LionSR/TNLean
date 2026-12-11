@@ -316,7 +316,7 @@ theorem MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged
     have hhLim : Tendsto (fun n ↦ P.interaction (x (φ (ψ n)))) atTop (𝓝 (P.interaction t₀)) :=
       (P.continuous.continuousWithinAt t₀.property).tendsto.comp
         (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-          ((continuous_subtype_val.continuousAt.tendsto.comp hx).comp
+          ((continuous_subtypeVal.continuousAt.tendsto.comp hx).comp
             (hφ.comp hψ).tendsto_atTop) (Eventually.of_forall fun n ↦ (x (φ (ψ n))).property))
     obtain ⟨σ, hM', G', hTend'⟩ :=
       exists_perm_regauged_tendsto_multiBlockActionLMatrix_of_uniform_gap

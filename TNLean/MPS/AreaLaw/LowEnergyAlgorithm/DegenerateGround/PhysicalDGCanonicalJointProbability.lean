@@ -166,24 +166,24 @@ theorem exists_physical_dg_canonical_interval_sampling_data :
   obtain ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff,
     B, hB, hlogB, Uref, hdimU, hUMPS, hxiMax, hinterval⟩ :=
     hfamily L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  change 21 ≤ ell at hell
-  change 2 ≤ D at hD
-  change 1 ≤ s at hs
-  refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  with_reducible change 21 ≤ ell at hell
+  with_reducible change 2 ≤ D at hD
+  with_reducible change 1 ≤ s at hs
+  with_reducible refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u bref
-  refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro width
   have hwidth : 1 ≤ width := by dsimp only [width]; omega
   refine ⟨hwidth, ?_⟩
   have hfamilies := fun J : LongIntervalIndex L width ↦
-    hinterval J.val.1 J.val.2 J.property.1 J.property.2.1 J.property.2.2
+    hinterval J.val.1 J.val.2 J.property.1 J.property.2.1 (by with_reducible exact J.property.2.2)
   choose T N F hN hdimT hTG hGT hTU hUT hwords hEvents using hfamilies
   clear hfamily hinterval
-  refine ⟨T, N, F, hN, ?_, ?_⟩
+  with_reducible refine ⟨T, N, F, hN, ?_, ?_⟩
   · intro J
-    exact ⟨hdimT J, hTG J, hGT J, hTU J, hUT J, hwords J⟩
+    with_reducible exact ⟨hdimT J, hTG J, hGT J, hTU J, hUT J, hwords J⟩
   · intro xi hxi hxiMax
     have hG : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
     have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr hG
@@ -200,15 +200,16 @@ theorem exists_physical_dg_canonical_interval_sampling_data :
     have hxiMax1 : xiMax ≤ 1 := by
       dsimp only [xiMax]
       apply (div_le_one (lt_of_lt_of_le zero_lt_one hden)).mpr
-      exact haSmall.trans ((by norm_num : (1 / 100 : ℝ) ≤ 1).trans hden)
+      with_reducible exact haSmall.trans ((by norm_num : (1 / 100 : ℝ) ≤ 1).trans hden)
     have hleaf : q ^ width ≤ D ^ 6 * s ^ 3 :=
       Nat.viable_tree_leaf_count_le (Nat.le_max_left q 50) (by omega) (by omega) hs
     refine ⟨?_, ?_⟩
     · intro seed p r hpr hrL
-      exact canonicalIntervalSamplingTree_profile hwidth hq hD hs N F hN hxi
+      exact canonicalIntervalSamplingTree_profile hwidth hq hD hs N F
+        (by with_reducible exact hN) hxi
         (hxiMax.trans hxiMax1) hleaf seed p r hpr hrL
     · intro J k hpk hkr S1 S2 hd1 hd2 hS1 hS2
-      exact (hEvents J xi hxi hxiMax).2 k hpk hkr S1 S2 hd1 hd2 hS1 hS2
+      with_reducible exact (hEvents J xi hxi hxiMax).2 k hpk hkr S1 S2 hd1 hd2 hS1 hS2
 
 end TNLean.MPS.AreaLaw
 
@@ -313,37 +314,32 @@ theorem exists_physical_dg_canonical_tree_joint_probability :
     B, hB, hlogB, Uref, hdimU, hUMPS, hxiMax, hwidth, T, N, F, hN, htargets, hxi⟩ :=
     hfamily L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
   clear hfamily
-  refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  with_reducible refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u bref
-  refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro width
-  refine ⟨hwidth, T, N, F, hN, htargets, ?_⟩
+  with_reducible refine ⟨hwidth, T, N, F, hN, htargets, ?_⟩
   intro xi hxi0 hxiMax'
-  obtain ⟨hprofile, hparents⟩ := hxi xi hxi0 hxiMax'
-  refine ⟨hprofile, ?_⟩
+  have hx := hxi xi hxi0 (by with_reducible exact hxiMax')
+  have hprofile := hx.1
+  have hparents := hx.2
+  with_reducible refine ⟨hprofile, ?_⟩
   intro Good failureBound
-  have hGood : MeasurableSet Good :=
-    measurableSet_canonicalIntervalSamplingTreeGood D s hwidth N F xi G
+  have hGood : MeasurableSet Good := by
+    have h := measurableSet_canonicalIntervalSamplingTreeGood D s hwidth N F xi G
       (3 / 200 : ℝ) 0 L (Nat.zero_le L) le_rfl
+    with_reducible exact h
   have hfailure : intervalSamplingMeasure L q Goodᶜ ≤ failureBound := by
-    change intervalSamplingMeasure L q
-      {seed | ¬(Submodule.IsViable (3 / 200 : ℝ)
-        (balancedIntervalSpace (canonicalIntervalSamplingOperation D s N F xi seed)
-          width hwidth 0 L)
-        (G.map (Entropy.regionTensorCoordinates q (interval L 0 L)).toLinearEquiv.toLinearMap) ∧
-        ∀ J ∈ balancedIntervalMergeList width hwidth 0 L,
-          Submodule.IsViable (3 / 200 : ℝ)
-            (balancedIntervalSpace (canonicalIntervalSamplingOperation D s N F xi seed)
-              width hwidth J.1 J.2)
-            (G.map (Entropy.regionTensorCoordinates q
-              (interval L J.1 J.2)).toLinearEquiv.toLinearMap))} ≤ _
-    apply intervalSamplingMeasure_canonical_tree_joint_failure_le
+    simp only [Good, canonicalIntervalSamplingTreeGood, Set.compl_ofPred]
+    have h := intervalSamplingMeasure_canonical_tree_joint_failure_le
       D s hwidth N F xi G (3 / 200 : ℝ) (by norm_num)
-      (ENNReal.ofReal (1 / ((L : ℝ) + 1) ^ 2)) 0 L (Nat.zero_le L) le_rfl
+      (ENNReal.ofReal (1 / ((L : ℝ) + 1) ^ 2)) 0 L (Nat.zero_le L) le_rfl ?_
+    · rw [Nat.sub_zero] at h
+      with_reducible exact h
     intro p r hpr hrL hlong seed k hpk hkr J S1 S2 hS1 hS2
-    exact (hparents J k hpk hkr S1 S2
+    with_reducible exact (hparents J k hpk hkr S1 S2
       (hprofile seed p k hpk (hkr.trans hrL)).1
       (hprofile seed k r hkr hrL).1 hS1 hS2).2
   have hcomplement : intervalSamplingMeasure L q Good =

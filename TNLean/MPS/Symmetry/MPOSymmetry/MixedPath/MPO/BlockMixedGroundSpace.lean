@@ -212,8 +212,8 @@ theorem continuous_blockMixed_groundSpace_starProjection
   exact continuous_hamiltonian_parentRingInteraction_toTensorFromBlocks_kernelProjection_family
     (fun _ _ => 1) (fun γ : Set.Ioo (0 : ℝ) 1 => blockMixedInterpolation A₀ A₁ γ)
     (fun _ _ => one_ne_zero)
-    (fun x => (continuous_blockMixedInterpolation A₀ A₁ x).comp continuous_subtype_val)
-    one_pos (fun γ => wordTupleSpanTop_blockMixedInterpolation A₀ A₁ h₀ h₁ γ.2) le_rfl hN
+    (fun x => (continuous_blockMixedInterpolation A₀ A₁ x).comp continuous_subtypeVal)
+    one_pos (fun γ => wordTupleSpanTop_blockMixedInterpolation A₀ A₁ h₀ h₁ γ.property) le_rfl hN
 
 /-- On every compact subset of the open interval, the two-site canonical
 parent Hamiltonians of the path have one positive gap bound, uniform over the
@@ -238,8 +238,8 @@ theorem exists_uniform_blockMixed_hamiltonian_parentRingInteraction_gap
     exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths
       (fun _ _ => 1) (fun γ : Set.Ioo (0 : ℝ) 1 => blockMixedInterpolation A₀ A₁ γ)
       (fun _ _ => one_ne_zero)
-      (fun x => (continuous_blockMixedInterpolation A₀ A₁ x).comp continuous_subtype_val)
-      one_pos (fun γ => wordTupleSpanTop_blockMixedInterpolation A₀ A₁ h₀ h₁ γ.2) le_rfl hK'
+      (fun x => (continuous_blockMixedInterpolation A₀ A₁ x).comp continuous_subtypeVal)
+      one_pos (fun γ => wordTupleSpanTop_blockMixedInterpolation A₀ A₁ h₀ h₁ γ.property) le_rfl hK'
   exact ⟨δ, hδ, fun γ hγ N hN => hgap ⟨γ, hKI hγ⟩ hγ N hN⟩
 
 /-- As the parameter tends within the open interval to any point of the closed

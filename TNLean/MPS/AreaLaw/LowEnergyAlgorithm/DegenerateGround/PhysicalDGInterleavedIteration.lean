@@ -138,17 +138,19 @@ theorem exists_physical_dg_interleaved_interval_iterates_with_word_powers :
   obtain ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff,
     B, hB, hlogB, U, hdimU, hUMPS, hxiMax, hinterval⟩ :=
     hfamily L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  change 2 ≤ D at hD
-  change 1 ≤ s at hs
-  refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  with_reducible change 2 ≤ D at hD
+  with_reducible change 1 ≤ s at hs
+  with_reducible refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u bref
-  refine ⟨B, hB, hlogB, U, hdimU, hUMPS, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, U, hdimU, hUMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro p endR hpr hrL hlong
-  obtain ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hwords, hstep⟩ := hinterval p endR hpr hrL hlong
+  obtain ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hwords, hstep⟩ :=
+    hinterval p endR hpr hrL (by with_reducible exact hlong)
   clear hfamily hinterval
-  refine ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hwords, ?_⟩
+  replace hN : N ≤ D ^ 2 := by with_reducible exact hN
+  with_reducible refine ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hwords, ?_⟩
   intro xi hxi hxiMax S0 hSdim hS0 power err output
   have herr0 : err 0 = 1 - a := rfl
   have herrStep (j : ℕ) :
@@ -163,7 +165,8 @@ theorem exists_physical_dg_interleaved_interval_iterates_with_word_powers :
     induction j with
     | zero => exact hS0
     | succ j ih =>
-      have hv := (hstep xi hxi hxiMax (err j) (herrRange j).1 (herrRange j).2 _ ih).2.2.1
+      have hv := (hstep xi hxi (by with_reducible exact hxiMax) (err j) (herrRange j).1
+        (herrRange j).2 _ ih).2.2.1
       rw [← herrStep j] at hv
       exact hv
   have hcount : N ^ power * Module.finrank ℂ S0 ≤ D ^ 6 * s ^ 3 := by
@@ -188,7 +191,7 @@ theorem exists_physical_dg_interleaved_interval_iterates_with_word_powers :
       (T.map (Entropy.regionTensorCoordinates q (interval L p endR)).toLinearEquiv.toLinearMap)
       (G.map (Entropy.regionTensorCoordinates q (interval L p endR)).toLinearEquiv.toLinearMap) :=
     (Submodule.isCloseTo_map_iff (Entropy.regionTensorCoordinates q
-      (interval L p endR))).mpr hTG
+      (interval L p endR))).mpr (by with_reducible exact hTG)
   have hGtarget : Submodule.IsViable (2 * ((1 / 200 : ℝ) + tau)) output
       (G.map (Entropy.regionTensorCoordinates q (interval L p endR)).toLinearEquiv.toLinearMap) :=
     Submodule.IsCloseTo.trans htarget hTGmap (by norm_num)
@@ -282,14 +285,14 @@ theorem exists_physical_dg_interleaved_interval_iterates :
   obtain ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff,
     B, hB, hlogB, U, hdimU, hUMPS, hxiMax, hinterval⟩ :=
     hfamily L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  with_reducible refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u bref
-  refine ⟨B, hB, hlogB, U, hdimU, hUMPS, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, U, hdimU, hUMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro p endR hpr hrL hlong
   obtain ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, _hwords, hconclusion⟩ :=
-    hinterval p endR hpr hrL hlong
-  exact ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hconclusion⟩
+    hinterval p endR hpr hrL (by with_reducible exact hlong)
+  with_reducible exact ⟨T, N, F, hN, hdimT, hTG, hGT, hTU, hUT, hconclusion⟩
 
 end TNLean.MPS.AreaLaw

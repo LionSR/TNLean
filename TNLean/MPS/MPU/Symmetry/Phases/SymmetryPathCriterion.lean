@@ -293,12 +293,12 @@ theorem IsMPUCanonicalFormII.nonempty_twoSiteStandardFormData_blockOp_of_index
         Real.logb 2 ((r[U.blockOp k] : ℝ) / (Fintype.card (Fin k → α) : ℕ)) := by
       simpa only [Fintype.card_fun, Fintype.card_fin] using hU.index_eq_logb_rightRank_div hk hKs
     have h := hidx.symm.trans hidx'
-    have h' := Real.logb_injOn_pos (b := 2) (by norm_num)
-      (div_pos (by exact_mod_cast T.right_pos) hdk)
-      (div_pos (by exact_mod_cast TK.right_pos) hdk) h
-    have : (r : ℝ) = r[U.blockOp k] := by
-      field_simp at h'
-      exact h'
+    have hr0 : (0 : ℝ) < (r : ℝ) := by exact_mod_cast T.right_pos
+    have hrK0 : (0 : ℝ) < (r[U.blockOp k] : ℝ) := by exact_mod_cast TK.right_pos
+    have h' : (r : ℝ) / (Fintype.card (Fin k → α) : ℝ) =
+        (r[U.blockOp k] : ℝ) / (Fintype.card (Fin k → α) : ℝ) :=
+      Real.logb_injOn_pos (b := 2) (by norm_num) (div_pos hr0 hdk) (div_pos hrK0 hdk) h
+    have : (r : ℝ) = r[U.blockOp k] := (div_left_inj₀ hdk.ne').mp h'
     exact_mod_cast this
   have hcard : ∀ {a b : ℕ} (w : Matrix (Fin a × Fin b) ((Fin k → α) × (Fin k → α)) ℂ),
       w.IsUnitaryBetween → a * b = Fintype.card (Fin k → α) * Fintype.card (Fin k → α) := by

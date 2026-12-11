@@ -265,7 +265,7 @@ theorem sum_M_eq_bondDim_of_isJointWordRowIsometry
   rw [hLHS] at htr; exact Nat.cast_injective htr
 
 private def prefixWord {α : Type*} (m : ℕ) (pDiag pLast : α) : Fin (m + 1) → α :=
-  fun t ↦ if t.1 < m then pDiag else pLast
+  fun t ↦ if t.val < m then pDiag else pLast
 
 private theorem col_prefix_reduce (a : Fin r) (b : Bool)
     (pDiag : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁))

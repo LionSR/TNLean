@@ -123,6 +123,15 @@ namespace TNLean.MPS.AreaLaw
 
 open Matrix
 
+/-- The shortened window of the low-density tree algorithm keeps the buffer:
+`3w ≤ etaLD - 3w clog₂ L ≤ etaLD` once `3w (clog₂ L + 1) ≤ etaLD`. ALVV,
+arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878. -/
+private lemma ld_shortened_window_bounds {etaLD w : ℝ} {L : ℕ} (hw : 0 < w)
+    (hdepth : 3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD) :
+    3 * w ≤ etaLD - 3 * w * Nat.clog 2 L ∧ etaLD - 3 * w * Nat.clog 2 L ≤ etaLD := by
+  have hK0 : (0 : ℝ) ≤ Nat.clog 2 L := Nat.cast_nonneg _
+  constructor <;> nlinarith only [hdepth, hw, hK0]
+
 /-- The merge-tree algorithm for a low-density spectrum, as an existence
 statement. The original nearest-neighbour Hamiltonian determines one
 low-density family on every long interval. For a buffer `w` with
@@ -322,9 +331,7 @@ theorem exists_low_density_tree_algorithm (etaLD : ℝ) (hLD : 0 < etaLD) :
       let : Nonempty (Fin L → Fin q) := config
       refine ⟨hroot, hrootMPS, fun hdepth ↦ ?_⟩
       intro eta delta hdelta hdelta1
-      have hK0 : (0 : ℝ) ≤ Nat.clog 2 L := Nat.cast_nonneg _
-      have heta3 : 3 * w ≤ eta := by dsimp only [eta]; nlinarith only [hdepth, hw, hK0]
-      have hetaLD : eta ≤ etaLD := by dsimp only [eta]; nlinarith only [hw, hK0]
+      obtain ⟨heta3, hetaLD⟩ : 3 * w ≤ eta ∧ eta ≤ etaLD := ld_shortened_window_bounds hw hdepth
       obtain ⟨B, hB, hlogB, R, hdesc, hclose, _hspan, hRMPS⟩ :=
         hrefine L q m w hq hqm hw Φ h0 h1 eta heta3 hetaLD count S0 hroot hdim delta hdelta
           hdelta1.le
@@ -333,7 +340,7 @@ theorem exists_low_density_tree_algorithm (etaLD : ℝ) (hLD : 0 < etaLD) :
       obtain ⟨hVR, hVdim, hVG, hGV, hRzR, hRzdim, henergy⟩ :=
         Matrix.window_extraction_of_isCloseTo hRaw (c := eta - 3 * w) (by linarith only [heta3])
           hdelta.le hdelta1 Rn hclose
-      refine ⟨hclose, ?_, hVR, hVdim, hVG, hGV, hRzR, hRzdim, henergy⟩
+      with_reducible refine ⟨hclose, ?_, hVR, hVdim, hVG, hGV, hRzR, hRzdim, henergy⟩
       rintro _ ⟨x, hx, rfl⟩
       exact hRMPS x hx)
   exact ⟨C, Cr, K, hC, hCeta, hCr, hK, htree⟩
@@ -532,9 +539,7 @@ theorem exists_low_density_tree_algorithm_output (etaLD : ℝ) (hLD : 0 < etaLD)
       let : Nonempty (Fin L → Fin q) := config
       refine ⟨hroot, hrootMPS, fun hdepth ↦ ?_⟩
       intro eta δ hδ hδ1
-      have hK0 : (0 : ℝ) ≤ Nat.clog 2 L := Nat.cast_nonneg _
-      have heta3 : 3 * w ≤ eta := by dsimp only [eta]; nlinarith only [hdepth, hw, hK0]
-      have hetaLD : eta ≤ etaLD := by dsimp only [eta]; nlinarith only [hw, hK0]
+      obtain ⟨heta3, hetaLD⟩ : 3 * w ≤ eta ∧ eta ≤ etaLD := ld_shortened_window_bounds hw hdepth
       have hx : 0 ≤ eta - 3 * w := by linarith only [heta3]
       obtain ⟨-, hd0, hd1, -⟩ := low_density_output_accuracy hx
         (norm_nonneg (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
@@ -545,13 +550,14 @@ theorem exists_low_density_tree_algorithm_output (etaLD : ℝ) (hLD : 0 < etaLD)
         ⟨_, hRMPS⟩
       obtain ⟨ψ, hψ, hψmem, hψE⟩ :=
         exists_orthonormal_ritz_energy_le hRaw hx hδ (nativeFullIntervalSpace L q R) hclose
-      refine ⟨_, R, bond, ψ, hd0, hd1, ?_, hclose, hψ, hψmem, fun i ↦ ?_, hψE⟩
-      · rcases hdesc with ⟨-, hR⟩ | ⟨Nδ, Fδ, -, hR⟩
-        · exact Or.inl hR
-        · exact Or.inr ⟨_, Nδ, _, Fδ, hR⟩
-      · obtain ⟨y, hy, hyψ⟩ := Submodule.ritzSubspace_le _ _ _ (hψmem i)
+      have hψMPS : ∀ i, IsOpenMPS L q bond (fun x ↦ ψ i x) := fun i ↦ by
+        obtain ⟨y, hy, hyψ⟩ := Submodule.ritzSubspace_le _ _ _ (hψmem i)
         rw [← hyψ]
-        exact hRMPS y hy)
+        exact hRMPS y hy
+      with_reducible refine ⟨_, R, bond, ψ, hd0, hd1, ?_, hclose, hψ, hψmem, hψMPS, hψE⟩
+      rcases hdesc with ⟨-, hR⟩ | ⟨Nδ, Fδ, -, hR⟩
+      · exact Or.inl hR
+      · exact Or.inr ⟨_, Nδ, _, Fδ, hR⟩)
   exact ⟨C, Cr, K, hC, hCeta, hCr, hK, htree⟩
 
 /-- **Exact-margin low-density tree-algorithm output (`dim G(η_LD - μ)` states).** Choosing the
@@ -666,11 +672,21 @@ theorem exists_low_density_tree_algorithm_output_exact_margin (etaLD : ℝ) (hLD
   obtain ⟨Dref, hDref, hbeta⟩ := htree hdepth0
   refine ⟨hell, hlogD, N, F, hN, Dref, hDref, fun beta hbeta0 hbeta1 ↦ ?_⟩
   obtain ⟨hs, op, hlit, hnodes, hroot, hrootMPS, hfin⟩ := hbeta beta hbeta0 hbeta1
-  refine ⟨hs, op, hlit, hnodes, hroot, hrootMPS, fun δ hδ hδ1 ↦ ?_⟩
+  with_reducible refine ⟨hs, op, hlit, hnodes, hroot, hrootMPS, fun δ hδ hδ1 ↦ ?_⟩
   have hwin : etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w = etaLD - μ := by
     linarith only [hw_eq]
   obtain ⟨delta, R, bond, ψ, hd0, hd1, hdesc, hclose, hψ, hψmem, hψMPS, hψE⟩ :=
     hfin hdepth1 δ hδ hδ1
+  obtain ⟨ψ, hψ, hψmem, hψMPS, hψE⟩ : ∃ ψ : Fin (Module.finrank ℂ
+      (G (etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w))) → EuclideanSpace ℂ (Fin L → Fin q),
+      Orthonormal ℂ ψ ∧
+      (∀ i, ψ i ∈ (nativeFullIntervalSpace L q R).ritzSubspace
+        (Matrix.isSymmetric_toEuclideanLin_iff.mpr hRaw)
+        (Module.finrank ℂ (G (etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w)))) ∧
+      (∀ i, IsOpenMPS L q bond (fun x ↦ ψ i x)) ∧
+      ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin H (ψ i))).re ≤
+        minEigenvalue hRaw + (etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w) + δ := by
+    with_reducible exact ⟨ψ, hψ, hψmem, hψMPS, hψE⟩
   have hGeq : G (etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w) = G (etaLD - μ) := congrArg G hwin
   have hdimEq : Module.finrank ℂ (G (etaLD - μ)) =
       Module.finrank ℂ (G (etaLD - 3 * w * (Nat.clog 2 L : ℝ) - 3 * w)) :=
@@ -822,8 +838,13 @@ theorem exists_chain_no_orthonormal_full_window_energy_le :
         (minEigenvalue hRaw + 1)) = 4 := by
     rw [hG_top, finrank_top]
     simp
-  refine ⟨hdim, ?_⟩
-  rintro ⟨ψ, hψ, hE⟩
+  with_reducible refine ⟨hdim, fun hex ↦ ?_⟩
+  obtain ⟨ψ, hψ, hE⟩ : ∃ ψ : Fin (Module.finrank ℂ
+      (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
+        (minEigenvalue hRaw + 1))) → EuclideanSpace ℂ (Fin 2 → Fin 2),
+      Orthonormal ℂ ψ ∧ ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin H (ψ i))).re ≤
+        minEigenvalue hRaw + 1 - 1 / 2 + 1 / 100 := by
+    with_reducible exact hex
   -- Build the unitary matrix `U` whose columns are `ψ ∘ e`, where `e : (Fin 2 → Fin 2) ≃ Fin 4`.
   let e : (Fin 2 → Fin 2) ≃ Fin (Module.finrank ℂ
       (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues

@@ -63,7 +63,284 @@ private lemma shearCol3_conj_apply (a0 a1 a2 : ℂ) (M : Mat4) (i j : Fin 4) :
         if j = 3 then a0 * (M i 0 - a i * M 3 0) + a1 * (M i 1 - a i * M 3 1) +
           a2 * (M i 2 - a i * M 3 2) else 0 := by
   simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> (simp [shearCol3]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [shearCol3]
+  all_goals ring
+/-- Step 2 of the `(2, 1)`-compressed branch: in the standard form, the absence of a common
+right kernel forces `v(S0) = ℂ²`. -/
+private lemma exists_mem_row_two_of_std (S0 : Submodule ℂ Mat4)
+    (hNoR0 : ∀ x : Vec4, (∀ M ∈ S0, M *ᵥ x = 0) → x = 0)
+    (h210 : ∀ M ∈ S0,
+      M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0) :
+    ∀ w : Vec2, ∃ M ∈ S0, M 2 0 = w 0 ∧ M 2 1 = w 1 := by
+  let vL : Mat4 →ₗ[ℂ] Vec2 :=
+    ⟨⟨fun M => ![M 2 0, M 2 1], fun _ _ => funext fun i => by fin_cases i <;> simp⟩,
+     fun _ _ => funext fun i => by fin_cases i <;> simp⟩
+  have hTop : S0.map vL = ⊤ := by
+    by_contra hne
+    obtain ⟨ψ, hψne, hψker⟩ := (S0.map vL).exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hne)
+    let x : Vec4 := ![ψ ![1, 0], ψ ![0, 1], 0, 0]
+    have hx0 : x = 0 := hNoR0 x fun M hMS => funext fun i => by
+      have hM := h210 M hMS
+      have hψM : ψ (vL M) = 0 := mem_ker.mp (hψker (mem_map_of_mem hMS))
+      have hvDecomp : vL M = M 2 0 • (![1, 0] : Vec2) + M 2 1 • (![0, 1] : Vec2) :=
+        funext fun j => by fin_cases j <;> simp [vL]
+      rw [hvDecomp, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul] at hψM
+      fin_cases i
+      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, x, hM.1, hM.2.1]
+      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, x, hM.2.2.1, hM.2.2.2.1]
+      · simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_four, x] using hψM
+      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, x, hM.2.2.2.2.1, hM.2.2.2.2.2]
+    exact hψne <| LinearMap.ext fun w => by
+      have hw : w = w 0 • (![1, 0] : Vec2) + w 1 • (![0, 1] : Vec2) :=
+        funext fun j => by fin_cases j <;> simp
+      rw [hw, map_add, map_smul, map_smul]
+      have h0 : ψ ![1, 0] = 0 := by simpa [x] using congrFun hx0 0
+      have h1 : ψ ![0, 1] = 0 := by simpa [x] using congrFun hx0 1
+      simp [h0, h1]
+  intro w
+  obtain ⟨M, hMS, hMw⟩ := mem_map.mp (hTop ▸ Submodule.mem_top : w ∈ S0.map vL)
+  exact ⟨M, hMS, by simpa [vL] using congrFun hMw 0, by simpa [vL] using congrFun hMw 1⟩
+
+/-- Step 2 of the `(2, 1)`-compressed branch: in the standard form, irreducibility forces
+`f(S0) = ℂ`. -/
+private lemma exists_mem_entry_three_two_of_std (S0 : Submodule ℂ Mat4)
+    (hIrr0 : ∀ U : Submodule ℂ Vec4, (∀ M ∈ S0, ∀ v ∈ U, M *ᵥ v ∈ U) → U = ⊥ ∨ U = ⊤)
+    (h210 : ∀ M ∈ S0,
+      M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0) :
+    ∃ M ∈ S0, M 3 2 = 1 := by
+  obtain ⟨M, hMS, hMf⟩ : ∃ M ∈ S0, M 3 2 ≠ 0 := by
+    by_contra h; push Not at h
+    let U3 : Submodule ℂ Vec4 := ker (LinearMap.proj (3 : Fin 4))
+    rcases hIrr0 U3 (fun M hMS v hv => by
+      have hM := h210 M hMS; have hfM := h M hMS; have hv3 : v 3 = 0 := mem_ker.mp hv
+      refine mem_ker.mpr ?_
+      change (M *ᵥ v) 3 = 0
+      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, hM.2.2.2.2.1, hM.2.2.2.2.2, hfM, hv3])
+      with hbot | htop
+    · have h0 : (Pi.single 0 (1 : ℂ) : Vec4) ∈ U3 := mem_ker.mpr rfl
+      have := (Submodule.mem_bot (R := ℂ)).mp (hbot ▸ h0)
+      simpa using congrFun this 0
+    · have h3 : (Pi.single 3 (1 : ℂ) : Vec4) ∈ U3 := htop ▸ Submodule.mem_top
+      exact one_ne_zero (mem_ker.mp h3)
+  exact ⟨(M 3 2)⁻¹ • M, S0.smul_mem _ hMS, by simp [inv_mul_cancel₀ hMf]⟩
+
+/-- In the sheared standard form, the absence of a common left kernel forces `b(S1) = ℂ²`. -/
+private lemma exists_mem_col_three_of_std (S1 : Submodule ℂ Mat4)
+    (hNoL1 : ∀ y : Vec4, (∀ M ∈ S1, Mᵀ *ᵥ y = 0) → y = 0)
+    (hForm1 : ∀ M ∈ S1, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧
+      M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 1 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0) :
+    ∀ w : Vec2, ∃ M ∈ S1, M 0 3 = w 0 ∧ M 1 3 = w 1 := by
+  let bL : Mat4 →ₗ[ℂ] Vec2 :=
+    ⟨⟨fun M => ![M 0 3, M 1 3], fun _ _ => funext fun i => by fin_cases i <;> simp⟩,
+     fun _ _ => funext fun i => by fin_cases i <;> simp⟩
+  have hTop : S1.map bL = ⊤ := by
+    by_contra hne
+    obtain ⟨ψ, hψne, hψker⟩ := (S1.map bL).exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hne)
+    let y : Vec4 := ![ψ ![1, 0], ψ ![0, 1], 0, 0]
+    have hy0 : y = 0 := hNoL1 y fun M hMS => funext fun i => by
+      have hM := hForm1 M hMS
+      have hψM : ψ (bL M) = 0 := mem_ker.mp (hψker (mem_map_of_mem hMS))
+      have hbDecomp : bL M = M 0 3 • (![1, 0] : Vec2) + M 1 3 • (![0, 1] : Vec2) :=
+        funext fun j => by fin_cases j <;> simp [bL]
+      rw [hbDecomp, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul] at hψM
+      fin_cases i
+      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, y, hM.1, hM.2.2.2.1]
+      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, y, hM.2.1, hM.2.2.2.2.1]
+      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, y, hM.2.2.1, hM.2.2.2.2.2.1]
+      · simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_four, y, mul_comm] using hψM
+    exact hψne <| LinearMap.ext fun w => by
+      have hw : w = w 0 • (![1, 0] : Vec2) + w 1 • (![0, 1] : Vec2) :=
+        funext fun j => by fin_cases j <;> simp
+      rw [hw, map_add, map_smul, map_smul]
+      have h0 : ψ ![1, 0] = 0 := by simpa [y] using congrFun hy0 0
+      have h1 : ψ ![0, 1] = 0 := by simpa [y] using congrFun hy0 1
+      simp [h0, h1]
+  intro w
+  obtain ⟨M, hMS, hMw⟩ := mem_map.mp (hTop ▸ Submodule.mem_top : w ∈ S1.map bL)
+  exact ⟨M, hMS, by simpa [bL] using congrFun hMw 0, by simpa [bL] using congrFun hMw 1⟩
+
+/-- The sheared standard form with `dim range(c, f) = 2` and `dim range(f, g) = 1`: writing
+`g = g0 * f`, a shear, a transpose and the swap `2 ↔ 3` reach the `s_q = 1` normal form. -/
+private lemma hasWordExpansion_of_std_of_g_dep (S1 : Submodule ℂ Mat4)
+    (hIrr1 : ∀ U : Submodule ℂ Vec4, (∀ M ∈ S1, ∀ v ∈ U, M *ᵥ v ∈ U) → U = ⊥ ∨ U = ⊤)
+    (hForm1 : ∀ M ∈ S1, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧
+      M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 1 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0)
+    (hv1 : ∀ w : Vec2, ∃ M ∈ S1, M 2 0 = w 0 ∧ M 2 1 = w 1)
+    (hb1 : ∀ w : Vec2, ∃ M ∈ S1, M 0 3 = w 0 ∧ M 1 3 = w 1)
+    {Mf1 : Mat4} (hMf1S : Mf1 ∈ S1) (hMf1f : Mf1 3 2 = 1)
+    (hg : ∀ M ∈ S1, M 3 2 = 0 → M 3 3 = 0) :
+    HasWordExpansion S1 := by
+  let g0 := Mf1 3 3
+  have hgProp (M : Mat4) (hM : M ∈ S1) : M 3 3 = M 3 2 * g0 := by
+    have h := hg (M - M 3 2 • Mf1) (S1.sub_mem hM (S1.smul_mem _ hMf1S)) (by simp [hMf1f])
+    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] at h; linear_combination h
+  let c3 := conjByMat (shearCol3 0 0 (-g0)) (shearCol3 (-0) (-0) (-(-g0)))
+    (shearCol3_mul_inv 0 0 (-g0)) (shearCol3_inv_mul 0 0 (-g0))
+  refine hasWordExpansion_of_algEquiv c3 ?_
+  let S3 : Submodule ℂ Mat4 := S1.map c3.toAlgHom.toLinearMap
+  change HasWordExpansion S3
+  let P23 : Mat4 := Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0]]
+  have hP23sq : P23 * P23 = 1 := Matrix.ext fun i j => by
+    simp only [Matrix.mul_apply, Fin.sum_univ_four]
+    fin_cases i <;> fin_cases j <;> simp [P23]
+  let cSwap := conjByMat P23 P23 hP23sq hP23sq
+  rw [hasWordExpansion_iff_transpose]
+  refine hasWordExpansion_of_algEquiv cSwap ?_
+  let S4 : Submodule ℂ Mat4 :=
+    (S3.map (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap).map
+      cSwap.toAlgHom.toLinearMap
+  change HasWordExpansion S4
+  have hNoL3 := no_left_ker_of_irreducible (by norm_num)
+    (isIrreducible_map_conjByMat hIrr1 _ _
+      (shearCol3_mul_inv 0 0 (-g0)) (shearCol3_inv_mul 0 0 (-g0)))
+  let sw : Fin 4 → Fin 4 := ![0, 1, 3, 2]
+  have hP23_apply (N : Mat4) (i j : Fin 4) :
+      (P23 * N * P23) i j = N (sw i) (sw j) := by
+    simp only [Matrix.mul_apply, Fin.sum_univ_four]
+    fin_cases i <;> fin_cases j <;> simp [P23, sw]
+  have hForm3 : ∀ M ∈ S3, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧
+      M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 1 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 ∧ M 3 3 = 0 := by
+    rintro _ ⟨M, hM, rfl⟩
+    obtain ⟨m00, m01, m02, m10, m11, m12, m30, m31⟩ := hForm1 M hM
+    have mg := hgProp M hM
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+      (change (shearCol3 (-0) (-0) (-(-g0)) * M * shearCol3 0 0 (-g0)) _ _ = 0;
+       rw [shearCol3_conj_apply];
+       simp [m00, m01, m02, m10, m11, m12, m30, m31, mg, mul_comm])
+  have hForm4 : ∀ M ∈ S4, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧
+      M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 1 2 = 0 ∧ M 2 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 := by
+    rintro _ ⟨_, ⟨N, hN, rfl⟩, rfl⟩
+    obtain ⟨n00, n01, n02, n10, n11, n12, n30, n31, n33⟩ := hForm3 N hN
+    change (P23 * Nᵀ * P23) 0 0 = 0 ∧ (P23 * Nᵀ * P23) 0 1 = 0 ∧ (P23 * Nᵀ * P23) 0 2 = 0 ∧
+      (P23 * Nᵀ * P23) 1 0 = 0 ∧ (P23 * Nᵀ * P23) 1 1 = 0 ∧ (P23 * Nᵀ * P23) 1 2 = 0 ∧
+      (P23 * Nᵀ * P23) 2 2 = 0 ∧ (P23 * Nᵀ * P23) 3 0 = 0 ∧ (P23 * Nᵀ * P23) 3 1 = 0
+    simp [hP23_apply, sw, n00, n01, n02, n10, n11, n12, n30, n31, n33]
+  have hb4 : ∀ w : Vec2, ∃ M ∈ S4, M 0 3 = w 0 ∧ M 1 3 = w 1 := fun w => by
+    obtain ⟨M, hM, hM0, hM1⟩ := hv1 w
+    obtain ⟨_, _, _, _, _, _, m30, m31⟩ := hForm1 M hM
+    refine ⟨cSwap ((c3 M)ᵀ), mem_map_of_mem (mem_map_of_mem (mem_map_of_mem hM)), ?_, ?_⟩
+    · change (P23 * (shearCol3 (-0) (-0) (-(-g0)) * M * shearCol3 0 0 (-g0))ᵀ * P23) 0 3 =
+        w 0
+      rw [hP23_apply]; simp only [sw, Matrix.transpose_apply]; rw [shearCol3_conj_apply]
+      simp [hM0, m30]
+    · change (P23 * (shearCol3 (-0) (-0) (-(-g0)) * M * shearCol3 0 0 (-g0))ᵀ * P23) 1 3 =
+        w 1
+      rw [hP23_apply]; simp only [sw, Matrix.transpose_apply]; rw [shearCol3_conj_apply]
+      simp [hM1, m31]
+  have hv4 : ∀ w : Vec2, ∃ M ∈ S4, M 2 0 = w 0 ∧ M 2 1 = w 1 := fun w => by
+    obtain ⟨M, hM, hM0, hM1⟩ := hb1 w
+    obtain ⟨_, _, m02, _, _, m12, _, _⟩ := hForm1 M hM
+    refine ⟨cSwap ((c3 M)ᵀ), mem_map_of_mem (mem_map_of_mem (mem_map_of_mem hM)), ?_, ?_⟩
+    · change (P23 * (shearCol3 (-0) (-0) (-(-g0)) * M * shearCol3 0 0 (-g0))ᵀ * P23) 2 0 =
+        w 0
+      rw [hP23_apply]; simp only [sw, Matrix.transpose_apply]; rw [shearCol3_conj_apply]
+      simp [hM0, m02]
+    · change (P23 * (shearCol3 (-0) (-0) (-(-g0)) * M * shearCol3 0 0 (-g0))ᵀ * P23) 2 1 =
+        w 1
+      rw [hP23_apply]; simp only [sw, Matrix.transpose_apply]; rw [shearCol3_conj_apply]
+      simp [hM1, m12]
+  have hf4 : ∃ M ∈ S4, M 3 2 = 1 :=
+    ⟨cSwap ((c3 Mf1)ᵀ), mem_map_of_mem (mem_map_of_mem (mem_map_of_mem hMf1S)), by
+      change (P23 * (shearCol3 (-0) (-0) (-(-g0)) * Mf1 * shearCol3 0 0 (-g0))ᵀ * P23) 3 2 =
+        1
+      rw [hP23_apply]; simp only [sw, Matrix.transpose_apply]; rw [shearCol3_conj_apply]
+      simp [hMf1f]⟩
+  have hNoR4 : ∀ x : Vec4, (∀ M ∈ S4, M *ᵥ x = 0) → x = 0 := fun x hx => by
+    have hPx : P23 *ᵥ x = 0 := hNoL3 (P23 *ᵥ x) fun M hMS3 => by
+      have h := congrArg (P23 *ᵥ ·) (hx (cSwap Mᵀ) (mem_map_of_mem (mem_map_of_mem hMS3)))
+      change P23 *ᵥ ((P23 * Mᵀ * P23) *ᵥ x) = P23 *ᵥ 0 at h
+      rwa [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hP23sq,
+        Matrix.one_mul, ← Matrix.mulVec_mulVec, Matrix.mulVec_zero] at h
+    simpa [Matrix.mulVec_mulVec, hP23sq] using congrArg (P23 *ᵥ ·) hPx
+  exact hasWordExpansion_of_compressed_sq_one_std S4 hForm4 hb4 hv4 hf4 hNoR4
+
+/-- The sheared standard form with `dim range(c, f) = 1`: a shear conjugates `c` to zero,
+giving the `s_q = 1` normal form. -/
+private lemma hasWordExpansion_of_std_of_c_dep (S1 : Submodule ℂ Mat4)
+    (hIrr1 : ∀ U : Submodule ℂ Vec4, (∀ M ∈ S1, ∀ v ∈ U, M *ᵥ v ∈ U) → U = ⊥ ∨ U = ⊤)
+    (hForm1 : ∀ M ∈ S1, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧
+      M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 1 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0)
+    (hv1 : ∀ w : Vec2, ∃ M ∈ S1, M 2 0 = w 0 ∧ M 2 1 = w 1)
+    (hb1 : ∀ w : Vec2, ∃ M ∈ S1, M 0 3 = w 0 ∧ M 1 3 = w 1)
+    {Mf1 : Mat4} (hMf1S : Mf1 ∈ S1) (hMf1f : Mf1 3 2 = 1)
+    (hc : ∀ M ∈ S1, M 3 2 = 0 → M 2 2 = 0) :
+    HasWordExpansion S1 := by
+  let c0val := Mf1 2 2
+  have hcProp (M : Mat4) (hM : M ∈ S1) : M 2 2 = M 3 2 * c0val := by
+    have h := hc (M - M 3 2 • Mf1) (S1.sub_mem hM (S1.smul_mem _ hMf1S)) (by simp [hMf1f])
+    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] at h; linear_combination h
+  let c2 := conjByMat (shearCol3 0 0 c0val) (shearCol3 (-0) (-0) (-c0val))
+    (shearCol3_mul_inv 0 0 c0val) (shearCol3_inv_mul 0 0 c0val)
+  refine hasWordExpansion_of_algEquiv c2 ?_
+  let S2 : Submodule ℂ Mat4 := S1.map c2.toAlgHom.toLinearMap
+  change HasWordExpansion S2
+  have hForm2 : ∀ M ∈ S2, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧
+      M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 1 2 = 0 ∧ M 2 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 := by
+    rintro _ ⟨M, hM, rfl⟩
+    obtain ⟨m00, m01, m02, m10, m11, m12, m30, m31⟩ := hForm1 M hM
+    have mc := hcProp M hM
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+      (change (shearCol3 (-0) (-0) (-c0val) * M * shearCol3 0 0 c0val) _ _ = 0;
+       rw [shearCol3_conj_apply];
+       simp [m00, m01, m02, m10, m11, m12, m30, m31, mc, mul_comm])
+  have hb2 : ∀ w : Vec2, ∃ M ∈ S2, M 0 3 = w 0 ∧ M 1 3 = w 1 := fun w => by
+    obtain ⟨M, hM, hM0, hM1⟩ := hb1 w
+    obtain ⟨_, _, m02, _, _, m12, _, _⟩ := hForm1 M hM
+    refine ⟨c2 M, mem_map_of_mem hM, ?_, ?_⟩
+    · change (shearCol3 (-0) (-0) (-c0val) * M * shearCol3 0 0 c0val) 0 3 = w 0
+      rw [shearCol3_conj_apply]; simp [hM0, m02]
+    · change (shearCol3 (-0) (-0) (-c0val) * M * shearCol3 0 0 c0val) 1 3 = w 1
+      rw [shearCol3_conj_apply]; simp [hM1, m12]
+  have hv2 : ∀ w : Vec2, ∃ M ∈ S2, M 2 0 = w 0 ∧ M 2 1 = w 1 := fun w => by
+    obtain ⟨M, hM, hM0, hM1⟩ := hv1 w
+    obtain ⟨_, _, _, _, _, _, m30, m31⟩ := hForm1 M hM
+    refine ⟨c2 M, mem_map_of_mem hM, ?_, ?_⟩
+    · change (shearCol3 (-0) (-0) (-c0val) * M * shearCol3 0 0 c0val) 2 0 = w 0
+      rw [shearCol3_conj_apply]; simp [hM0, m30]
+    · change (shearCol3 (-0) (-0) (-c0val) * M * shearCol3 0 0 c0val) 2 1 = w 1
+      rw [shearCol3_conj_apply]; simp [hM1, m31]
+  have hf2 : ∃ M ∈ S2, M 3 2 = 1 := ⟨c2 Mf1, mem_map_of_mem hMf1S, by
+    change (shearCol3 (-0) (-0) (-c0val) * Mf1 * shearCol3 0 0 c0val) 3 2 = 1
+    rw [shearCol3_conj_apply]; simp [hMf1f]⟩
+  have hNoR2 := no_right_ker_of_irreducible (by norm_num)
+    (isIrreducible_map_conjByMat hIrr1 _ _
+      (shearCol3_mul_inv 0 0 c0val) (shearCol3_inv_mul 0 0 c0val))
+  exact hasWordExpansion_of_compressed_sq_one_std S2 hForm2 hb2 hv2 hf2 hNoR2
+
+/-- Step 3 of the `(2, 1)`-compressed branch after the `â`-shear: split on `dim range(c, f)` and
+`dim range(f, g)`. -/
+private lemma hasWordExpansion_of_std (S1 : Submodule ℂ Mat4)
+    (hIrr1 : ∀ U : Submodule ℂ Vec4, (∀ M ∈ S1, ∀ v ∈ U, M *ᵥ v ∈ U) → U = ⊥ ∨ U = ⊤)
+    (hForm1 : ∀ M ∈ S1, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧
+      M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 1 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0)
+    (hv1 : ∀ w : Vec2, ∃ M ∈ S1, M 2 0 = w 0 ∧ M 2 1 = w 1)
+    (hf1 : ∃ M ∈ S1, M 3 2 = 1) :
+    HasWordExpansion S1 := by
+  have hNoR1 := no_right_ker_of_irreducible (by norm_num) hIrr1
+  have hNoL1 := no_left_ker_of_irreducible (by norm_num) hIrr1
+  have h211 (M : Mat4) (hM : M ∈ S1) :
+      M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 := by
+    have h := hForm1 M hM
+    exact ⟨h.1, h.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2⟩
+  have hb1 := exists_mem_col_three_of_std S1 hNoL1 hForm1
+  obtain ⟨Mf1, hMf1S, hMf1f⟩ := hf1
+  -- Split on `dim range(c, f) = 2` vs `= 1`.
+  by_cases hc : ∃ M ∈ S1, M 3 2 = 0 ∧ M 2 2 ≠ 0
+  · by_cases hg : ∃ M ∈ S1, M 3 2 = 0 ∧ M 3 3 ≠ 0
+    · obtain ⟨G, hGsq, hGu⟩ := exists_isUnit_mem_sq_of_compressed_cf_fg_two_std S1 hForm1 hb1 hv1
+        ⟨Mf1, hMf1S, hMf1f⟩ hc hg
+      refine hasWordExpansion_of_unit_mem_pow (q := 2) (by norm_num)
+        (by rwa [pow_two]) hGu fun m hm hle K hKS => ?_
+      rcases (by omega : m = 1 ∨ m = 2) with rfl | rfl
+      · rw [wordExpand_one]
+      · rw [wordExpand_two]
+        exact finrank_le_mul_add_mul_of_compressed_two_one_std S1 h211 hv1 ⟨Mf1, hMf1S, hMf1f⟩
+          hNoR1 hKS
+    · push Not at hg
+      exact hasWordExpansion_of_std_of_g_dep S1 hIrr1 hForm1 hv1 hb1 hMf1S hMf1f hg
+  · push Not at hc
+    exact hasWordExpansion_of_std_of_c_dep S1 hIrr1 hForm1 hv1 hb1 hMf1S hMf1f hc
+
 
 /-- **`(2, 1)`-compressed word expansion**: every irreducible `(2, 1)`-compressed
 subspace `S ≤ M_4(ℂ)` containing a rank-3 matrix satisfies `HasWordExpansion S`. -/
@@ -115,9 +392,10 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
           -(c 0 • (bV 0 : Vec4) + c 1 • (bV 1 : Vec4) + c 2 • (bW 0 : Vec4)) by
           rw [eq_neg_of_add_eq_zero_right hLin]]
         exact Submodule.neg_mem _ (Submodule.add_mem _ (Submodule.add_mem _
-          (mem_sup_left (V.smul_mem _ (bV 0).2)) (mem_sup_left (V.smul_mem _ (bV 1).2)))
-          (mem_sup_right (W.smul_mem _ (bW 0).2))),
-       C.smul_mem _ (bC 0).2⟩
+          (mem_sup_left (V.smul_mem _ (bV 0).property))
+          (mem_sup_left (V.smul_mem _ (bV 1).property)))
+          (mem_sup_right (W.smul_mem _ (bW 0).property))),
+       C.smul_mem _ (bC 0).property⟩
     have hc3 : c 3 = 0 := (smul_eq_zero.mp ((Submodule.mem_bot (R := ℂ)).mp
       (hC.inf_eq_bot ▸ hCmem))).resolve_right fun h => bC.ne_zero 0 (Subtype.ext h)
     have hWmem : c 2 • (bW 0 : Vec4) ∈ V ⊓ W :=
@@ -125,8 +403,9 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
         have h0 : c 0 • (bV 0 : Vec4) + c 1 • (bV 1 : Vec4) + c 2 • (bW 0 : Vec4) = 0 := by
           simpa [hc3] using hLin
         rw [eq_neg_of_add_eq_zero_right h0]
-        exact Submodule.neg_mem _ (V.add_mem (V.smul_mem _ (bV 0).2) (V.smul_mem _ (bV 1).2)),
-       W.smul_mem _ (bW 0).2⟩
+        exact Submodule.neg_mem _
+          (V.add_mem (V.smul_mem _ (bV 0).property) (V.smul_mem _ (bV 1).property)),
+       W.smul_mem _ (bW 0).property⟩
     have hc2 : c 2 = 0 := (smul_eq_zero.mp ((Submodule.mem_bot (R := ℂ)).mp
       (hDisjVW ▸ hWmem))).resolve_right fun h => bW.ne_zero 0 (Subtype.ext h)
     have hV0 : ∑ i : Fin 2, c i.castSucc.castSucc • (bV i : Vec4) = 0 := by
@@ -166,7 +445,7 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
   have h210 : ∀ M ∈ S0,
       M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 := by
     have hWsp : Submodule.span ℂ {(bW 0 : Vec4)} = W := Submodule.eq_of_le_of_finrank_eq
-      (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (bW 0).2))
+      (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (bW 0).property))
       (by rw [finrank_span_singleton (fun h => bW.ne_zero 0 (Subtype.ext h)), hW])
     have hPcol (j : Fin 4) : P *ᵥ Pi.single j (1 : ℂ) = cols j := funext fun r => by
       simp [P]
@@ -174,7 +453,7 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
     have hcol (j : Fin 2) : ∃ t : ℂ, c0 M *ᵥ Pi.single j.castSucc.castSucc 1 =
         t • Pi.single 2 (1 : ℂ) := by
       have hvMem : cols j.castSucc.castSucc ∈ V := by
-        fin_cases j <;> [exact (bV 0).2; exact (bV 1).2]
+        fin_cases j <;> [exact (bV 0).property; exact (bV 1).property]
       obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp (hWsp.symm ▸ hComp M hMS _ hvMem)
       refine ⟨t, ?_⟩
       change (Pinv * M * P) *ᵥ Pi.single j.castSucc.castSucc 1 = t • Pi.single 2 1
@@ -190,51 +469,8 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
     · simpa [Matrix.mulVec_single_one] using congrFun ht0 3
     · simpa [Matrix.mulVec_single_one] using congrFun ht1 3
   -- Step 2: Deduce `v(S0) = ℂ²` and `f(S0) = ℂ` from irreducibility.
-  have hv0 : ∀ w : Vec2, ∃ M ∈ S0, M 2 0 = w 0 ∧ M 2 1 = w 1 := by
-    let vL : Mat4 →ₗ[ℂ] Vec2 :=
-      ⟨⟨fun M => ![M 2 0, M 2 1], fun _ _ => funext fun i => by fin_cases i <;> simp⟩,
-       fun _ _ => funext fun i => by fin_cases i <;> simp⟩
-    have hTop : S0.map vL = ⊤ := by
-      by_contra hne
-      obtain ⟨ψ, hψne, hψker⟩ := (S0.map vL).exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hne)
-      let x : Vec4 := ![ψ ![1, 0], ψ ![0, 1], 0, 0]
-      have hx0 : x = 0 := hNoR0 x fun M hMS => funext fun i => by
-        have hM := h210 M hMS
-        have hψM : ψ (vL M) = 0 := mem_ker.mp (hψker (mem_map_of_mem hMS))
-        have hvDecomp : vL M = M 2 0 • (![1, 0] : Vec2) + M 2 1 • (![0, 1] : Vec2) :=
-          funext fun j => by fin_cases j <;> simp [vL]
-        rw [hvDecomp, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul] at hψM
-        fin_cases i
-        · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, x, hM.1, hM.2.1]
-        · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, x, hM.2.2.1, hM.2.2.2.1]
-        · simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_four, x] using hψM
-        · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, x, hM.2.2.2.2.1, hM.2.2.2.2.2]
-      exact hψne <| LinearMap.ext fun w => by
-        have hw : w = w 0 • (![1, 0] : Vec2) + w 1 • (![0, 1] : Vec2) :=
-          funext fun j => by fin_cases j <;> simp
-        rw [hw, map_add, map_smul, map_smul]
-        have h0 : ψ ![1, 0] = 0 := by simpa [x] using congrFun hx0 0
-        have h1 : ψ ![0, 1] = 0 := by simpa [x] using congrFun hx0 1
-        simp [h0, h1]
-    intro w
-    obtain ⟨M, hMS, hMw⟩ := mem_map.mp (hTop ▸ Submodule.mem_top : w ∈ S0.map vL)
-    exact ⟨M, hMS, by simpa [vL] using congrFun hMw 0, by simpa [vL] using congrFun hMw 1⟩
-  have hf0 : ∃ M ∈ S0, M 3 2 = 1 := by
-    obtain ⟨M, hMS, hMf⟩ : ∃ M ∈ S0, M 3 2 ≠ 0 := by
-      by_contra h; push Not at h
-      let U3 : Submodule ℂ Vec4 := ker (LinearMap.proj (3 : Fin 4))
-      rcases hIrr0 U3 (fun M hMS v hv => by
-        have hM := h210 M hMS; have hfM := h M hMS; have hv3 : v 3 = 0 := mem_ker.mp hv
-        refine mem_ker.mpr ?_
-        change (M *ᵥ v) 3 = 0
-        simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, hM.2.2.2.2.1, hM.2.2.2.2.2, hfM, hv3])
-        with hbot | htop
-      · have h0 : (Pi.single 0 (1 : ℂ) : Vec4) ∈ U3 := mem_ker.mpr rfl
-        have := (Submodule.mem_bot (R := ℂ)).mp (hbot ▸ h0)
-        simpa using congrFun this 0
-      · have h3 : (Pi.single 3 (1 : ℂ) : Vec4) ∈ U3 := htop ▸ Submodule.mem_top
-        exact one_ne_zero (mem_ker.mp h3)
-    exact ⟨(M 3 2)⁻¹ • M, S0.smul_mem _ hMS, by simp [inv_mul_cancel₀ hMf]⟩
+  have hv0 := exists_mem_row_two_of_std S0 hNoR0 h210
+  have hf0 := exists_mem_entry_three_two_of_std S0 hIrr0 h210
   -- Step 3: Split on `dim â(S0) ≥ 2` vs `dim â(S0) = 1`.
   by_cases hAhat : ∃ M ∈ S0, M 3 2 = 0 ∧ (M 0 2 ≠ 0 ∨ M 1 2 ≠ 0)
   · obtain ⟨G, hGsq, hGu⟩ :=
@@ -259,8 +495,6 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
     change HasWordExpansion S1
     have hIrr1 := isIrreducible_map_conjByMat hIrr0 _ _
       (shearCol3_mul_inv w0 w1 0) (shearCol3_inv_mul w0 w1 0)
-    have hNoR1 := no_right_ker_of_irreducible (by norm_num) hIrr1
-    have hNoL1 := no_left_ker_of_irreducible (by norm_num) hIrr1
     have hForm1 : ∀ M ∈ S1, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧
         M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 1 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 := by
       rintro _ ⟨M, hM, rfl⟩
@@ -268,11 +502,7 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
         (change (shearCol3 (-w0) (-w1) (-0) * M * shearCol3 w0 w1 0) _ _ = 0;
          rw [shearCol3_conj_apply];
-         simp [h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2, hp.1, hp.2]; try ring)
-    have h211 (M : Mat4) (hM : M ∈ S1) :
-        M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 := by
-      have h := hForm1 M hM
-      exact ⟨h.1, h.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2⟩
+         simp [h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2, hp.1, hp.2, mul_comm])
     have hv1 : ∀ w : Vec2, ∃ M ∈ S1, M 2 0 = w 0 ∧ M 2 1 = w 1 := fun w => by
       obtain ⟨M, hM, hM0, hM1⟩ := hv0 w
       refine ⟨c1 M, mem_map_of_mem hM, ?_, ?_⟩
@@ -283,176 +513,7 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
     have hf1 : ∃ M ∈ S1, M 3 2 = 1 := ⟨c1 Mf, mem_map_of_mem hMfS, by
       change (shearCol3 (-w0) (-w1) (-0) * Mf * shearCol3 w0 w1 0) 3 2 = 1
       rw [shearCol3_conj_apply]; simp [hMf1]⟩
-    have hb1 : ∀ w : Vec2, ∃ M ∈ S1, M 0 3 = w 0 ∧ M 1 3 = w 1 := by
-      let bL : Mat4 →ₗ[ℂ] Vec2 :=
-        ⟨⟨fun M => ![M 0 3, M 1 3], fun _ _ => funext fun i => by fin_cases i <;> simp⟩,
-         fun _ _ => funext fun i => by fin_cases i <;> simp⟩
-      have hTop : S1.map bL = ⊤ := by
-        by_contra hne
-        obtain ⟨ψ, hψne, hψker⟩ := (S1.map bL).exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hne)
-        let y : Vec4 := ![ψ ![1, 0], ψ ![0, 1], 0, 0]
-        have hy0 : y = 0 := hNoL1 y fun M hMS => funext fun i => by
-          have hM := hForm1 M hMS
-          have hψM : ψ (bL M) = 0 := mem_ker.mp (hψker (mem_map_of_mem hMS))
-          have hbDecomp : bL M = M 0 3 • (![1, 0] : Vec2) + M 1 3 • (![0, 1] : Vec2) :=
-            funext fun j => by fin_cases j <;> simp [bL]
-          rw [hbDecomp, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul] at hψM
-          fin_cases i
-          · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, y, hM.1, hM.2.2.2.1]
-          · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, y, hM.2.1, hM.2.2.2.2.1]
-          · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, y, hM.2.2.1, hM.2.2.2.2.2.1]
-          · simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_four, y, mul_comm] using hψM
-        exact hψne <| LinearMap.ext fun w => by
-          have hw : w = w 0 • (![1, 0] : Vec2) + w 1 • (![0, 1] : Vec2) :=
-            funext fun j => by fin_cases j <;> simp
-          rw [hw, map_add, map_smul, map_smul]
-          have h0 : ψ ![1, 0] = 0 := by simpa [y] using congrFun hy0 0
-          have h1 : ψ ![0, 1] = 0 := by simpa [y] using congrFun hy0 1
-          simp [h0, h1]
-      intro w
-      obtain ⟨M, hMS, hMw⟩ := mem_map.mp (hTop ▸ Submodule.mem_top : w ∈ S1.map bL)
-      exact ⟨M, hMS, by simpa [bL] using congrFun hMw 0, by simpa [bL] using congrFun hMw 1⟩
-    obtain ⟨Mf1, hMf1S, hMf1f⟩ := hf1
-    -- Split on `dim range(c, f) = 2` vs `= 1`.
-    by_cases hc : ∃ M ∈ S1, M 3 2 = 0 ∧ M 2 2 ≠ 0
-    · by_cases hg : ∃ M ∈ S1, M 3 2 = 0 ∧ M 3 3 ≠ 0
-      · obtain ⟨G, hGsq, hGu⟩ := exists_isUnit_mem_sq_of_compressed_cf_fg_two_std S1 hForm1 hb1 hv1
-          ⟨Mf1, hMf1S, hMf1f⟩ hc hg
-        refine hasWordExpansion_of_unit_mem_pow (q := 2) (by norm_num)
-          (by rwa [pow_two]) hGu fun m hm hle K hKS => ?_
-        rcases (by omega : m = 1 ∨ m = 2) with rfl | rfl
-        · rw [wordExpand_one]
-        · rw [wordExpand_two]
-          exact finrank_le_mul_add_mul_of_compressed_two_one_std S1 h211 hv1 ⟨Mf1, hMf1S, hMf1f⟩
-            hNoR1 hKS
-      · -- `dim range(c, f) = 2` and `dim range(f, g) = 1`: `g = g0 * f`, transpose + swap `2 ↔ 3`.
-        push Not at hg
-        let g0 := Mf1 3 3
-        have hgProp (M : Mat4) (hM : M ∈ S1) : M 3 3 = M 3 2 * g0 := by
-          have h := hg (M - M 3 2 • Mf1) (S1.sub_mem hM (S1.smul_mem _ hMf1S)) (by simp [hMf1f])
-          simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] at h; linear_combination h
-        let c3 := conjByMat (shearCol3 0 0 (-g0)) (shearCol3 (-0) (-0) (-(-g0)))
-          (shearCol3_mul_inv 0 0 (-g0)) (shearCol3_inv_mul 0 0 (-g0))
-        refine hasWordExpansion_of_algEquiv c3 ?_
-        let S3 : Submodule ℂ Mat4 := S1.map c3.toAlgHom.toLinearMap
-        change HasWordExpansion S3
-        let P23 : Mat4 := Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0]]
-        have hP23sq : P23 * P23 = 1 := Matrix.ext fun i j => by
-          simp only [Matrix.mul_apply, Fin.sum_univ_four]
-          fin_cases i <;> fin_cases j <;> simp [P23]
-        let cSwap := conjByMat P23 P23 hP23sq hP23sq
-        rw [hasWordExpansion_iff_transpose]
-        refine hasWordExpansion_of_algEquiv cSwap ?_
-        let S4 : Submodule ℂ Mat4 :=
-          (S3.map (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap).map
-            cSwap.toAlgHom.toLinearMap
-        change HasWordExpansion S4
-        have hNoL3 := no_left_ker_of_irreducible (by norm_num)
-          (isIrreducible_map_conjByMat hIrr1 _ _
-            (shearCol3_mul_inv 0 0 (-g0)) (shearCol3_inv_mul 0 0 (-g0)))
-        let sw : Fin 4 → Fin 4 := ![0, 1, 3, 2]
-        have hP23_apply (N : Mat4) (i j : Fin 4) :
-            (P23 * N * P23) i j = N (sw i) (sw j) := by
-          simp only [Matrix.mul_apply, Fin.sum_univ_four]
-          fin_cases i <;> fin_cases j <;> simp [P23, sw]
-        have hForm3 : ∀ M ∈ S3, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧
-            M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 1 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 ∧ M 3 3 = 0 := by
-          rintro _ ⟨M, hM, rfl⟩
-          obtain ⟨m00, m01, m02, m10, m11, m12, m30, m31⟩ := hForm1 M hM
-          have mg := hgProp M hM
-          refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-            (change (shearCol3 (-0) (-0) (-(-g0)) * M * shearCol3 0 0 (-g0)) _ _ = 0;
-             rw [shearCol3_conj_apply];
-             simp [m00, m01, m02, m10, m11, m12, m30, m31, mg]; try ring)
-        have hForm4 : ∀ M ∈ S4, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧
-            M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 1 2 = 0 ∧ M 2 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 := by
-          rintro _ ⟨_, ⟨N, hN, rfl⟩, rfl⟩
-          obtain ⟨n00, n01, n02, n10, n11, n12, n30, n31, n33⟩ := hForm3 N hN
-          change (P23 * Nᵀ * P23) 0 0 = 0 ∧ (P23 * Nᵀ * P23) 0 1 = 0 ∧ (P23 * Nᵀ * P23) 0 2 = 0 ∧
-            (P23 * Nᵀ * P23) 1 0 = 0 ∧ (P23 * Nᵀ * P23) 1 1 = 0 ∧ (P23 * Nᵀ * P23) 1 2 = 0 ∧
-            (P23 * Nᵀ * P23) 2 2 = 0 ∧ (P23 * Nᵀ * P23) 3 0 = 0 ∧ (P23 * Nᵀ * P23) 3 1 = 0
-          simp [hP23_apply, sw, n00, n01, n02, n10, n11, n12, n30, n31, n33]
-        have hb4 : ∀ w : Vec2, ∃ M ∈ S4, M 0 3 = w 0 ∧ M 1 3 = w 1 := fun w => by
-          obtain ⟨M, hM, hM0, hM1⟩ := hv1 w
-          obtain ⟨_, _, _, _, _, _, m30, m31⟩ := hForm1 M hM
-          refine ⟨cSwap ((c3 M)ᵀ), mem_map_of_mem (mem_map_of_mem (mem_map_of_mem hM)), ?_, ?_⟩
-          · change (P23 * (shearCol3 (-0) (-0) (-(-g0)) * M * shearCol3 0 0 (-g0))ᵀ * P23) 0 3 =
-              w 0
-            rw [hP23_apply]; simp only [sw, Matrix.transpose_apply]; rw [shearCol3_conj_apply]
-            simp [hM0, m30]
-          · change (P23 * (shearCol3 (-0) (-0) (-(-g0)) * M * shearCol3 0 0 (-g0))ᵀ * P23) 1 3 =
-              w 1
-            rw [hP23_apply]; simp only [sw, Matrix.transpose_apply]; rw [shearCol3_conj_apply]
-            simp [hM1, m31]
-        have hv4 : ∀ w : Vec2, ∃ M ∈ S4, M 2 0 = w 0 ∧ M 2 1 = w 1 := fun w => by
-          obtain ⟨M, hM, hM0, hM1⟩ := hb1 w
-          obtain ⟨_, _, m02, _, _, m12, _, _⟩ := hForm1 M hM
-          refine ⟨cSwap ((c3 M)ᵀ), mem_map_of_mem (mem_map_of_mem (mem_map_of_mem hM)), ?_, ?_⟩
-          · change (P23 * (shearCol3 (-0) (-0) (-(-g0)) * M * shearCol3 0 0 (-g0))ᵀ * P23) 2 0 =
-              w 0
-            rw [hP23_apply]; simp only [sw, Matrix.transpose_apply]; rw [shearCol3_conj_apply]
-            simp [hM0, m02]
-          · change (P23 * (shearCol3 (-0) (-0) (-(-g0)) * M * shearCol3 0 0 (-g0))ᵀ * P23) 2 1 =
-              w 1
-            rw [hP23_apply]; simp only [sw, Matrix.transpose_apply]; rw [shearCol3_conj_apply]
-            simp [hM1, m12]
-        have hf4 : ∃ M ∈ S4, M 3 2 = 1 :=
-          ⟨cSwap ((c3 Mf1)ᵀ), mem_map_of_mem (mem_map_of_mem (mem_map_of_mem hMf1S)), by
-            change (P23 * (shearCol3 (-0) (-0) (-(-g0)) * Mf1 * shearCol3 0 0 (-g0))ᵀ * P23) 3 2 =
-              1
-            rw [hP23_apply]; simp only [sw, Matrix.transpose_apply]; rw [shearCol3_conj_apply]
-            simp [hMf1f]⟩
-        have hNoR4 : ∀ x : Vec4, (∀ M ∈ S4, M *ᵥ x = 0) → x = 0 := fun x hx => by
-          have hPx : P23 *ᵥ x = 0 := hNoL3 (P23 *ᵥ x) fun M hMS3 => by
-            have h := congrArg (P23 *ᵥ ·) (hx (cSwap Mᵀ) (mem_map_of_mem (mem_map_of_mem hMS3)))
-            change P23 *ᵥ ((P23 * Mᵀ * P23) *ᵥ x) = P23 *ᵥ 0 at h
-            rwa [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hP23sq,
-              Matrix.one_mul, ← Matrix.mulVec_mulVec, Matrix.mulVec_zero] at h
-          simpa [Matrix.mulVec_mulVec, hP23sq] using congrArg (P23 *ᵥ ·) hPx
-        exact hasWordExpansion_of_compressed_sq_one_std S4 hForm4 hb4 hv4 hf4 hNoR4
-    · -- `dim range(c, f) = 1`: conjugate to `c ≡ 0` (`s_q = 1` normal form).
-      push Not at hc
-      let c0val := Mf1 2 2
-      have hcProp (M : Mat4) (hM : M ∈ S1) : M 2 2 = M 3 2 * c0val := by
-        have h := hc (M - M 3 2 • Mf1) (S1.sub_mem hM (S1.smul_mem _ hMf1S)) (by simp [hMf1f])
-        simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] at h; linear_combination h
-      let c2 := conjByMat (shearCol3 0 0 c0val) (shearCol3 (-0) (-0) (-c0val))
-        (shearCol3_mul_inv 0 0 c0val) (shearCol3_inv_mul 0 0 c0val)
-      refine hasWordExpansion_of_algEquiv c2 ?_
-      let S2 : Submodule ℂ Mat4 := S1.map c2.toAlgHom.toLinearMap
-      change HasWordExpansion S2
-      have hForm2 : ∀ M ∈ S2, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧
-          M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 1 2 = 0 ∧ M 2 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 := by
-        rintro _ ⟨M, hM, rfl⟩
-        obtain ⟨m00, m01, m02, m10, m11, m12, m30, m31⟩ := hForm1 M hM
-        have mc := hcProp M hM
-        refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-          (change (shearCol3 (-0) (-0) (-c0val) * M * shearCol3 0 0 c0val) _ _ = 0;
-           rw [shearCol3_conj_apply];
-           simp [m00, m01, m02, m10, m11, m12, m30, m31, mc]; try ring)
-      have hb2 : ∀ w : Vec2, ∃ M ∈ S2, M 0 3 = w 0 ∧ M 1 3 = w 1 := fun w => by
-        obtain ⟨M, hM, hM0, hM1⟩ := hb1 w
-        obtain ⟨_, _, m02, _, _, m12, _, _⟩ := hForm1 M hM
-        refine ⟨c2 M, mem_map_of_mem hM, ?_, ?_⟩
-        · change (shearCol3 (-0) (-0) (-c0val) * M * shearCol3 0 0 c0val) 0 3 = w 0
-          rw [shearCol3_conj_apply]; simp [hM0, m02]
-        · change (shearCol3 (-0) (-0) (-c0val) * M * shearCol3 0 0 c0val) 1 3 = w 1
-          rw [shearCol3_conj_apply]; simp [hM1, m12]
-      have hv2 : ∀ w : Vec2, ∃ M ∈ S2, M 2 0 = w 0 ∧ M 2 1 = w 1 := fun w => by
-        obtain ⟨M, hM, hM0, hM1⟩ := hv1 w
-        obtain ⟨_, _, _, _, _, _, m30, m31⟩ := hForm1 M hM
-        refine ⟨c2 M, mem_map_of_mem hM, ?_, ?_⟩
-        · change (shearCol3 (-0) (-0) (-c0val) * M * shearCol3 0 0 c0val) 2 0 = w 0
-          rw [shearCol3_conj_apply]; simp [hM0, m30]
-        · change (shearCol3 (-0) (-0) (-c0val) * M * shearCol3 0 0 c0val) 2 1 = w 1
-          rw [shearCol3_conj_apply]; simp [hM1, m31]
-      have hf2 : ∃ M ∈ S2, M 3 2 = 1 := ⟨c2 Mf1, mem_map_of_mem hMf1S, by
-        change (shearCol3 (-0) (-0) (-c0val) * Mf1 * shearCol3 0 0 c0val) 3 2 = 1
-        rw [shearCol3_conj_apply]; simp [hMf1f]⟩
-      have hNoR2 := no_right_ker_of_irreducible (by norm_num)
-        (isIrreducible_map_conjByMat hIrr1 _ _
-          (shearCol3_mul_inv 0 0 c0val) (shearCol3_inv_mul 0 0 c0val))
-      exact hasWordExpansion_of_compressed_sq_one_std S2 hForm2 hb2 hv2 hf2 hNoR2
+    exact hasWordExpansion_of_std S1 hIrr1 hForm1 hv1 hf1
 
 /-- **Unconditional `D = 4` `HasWordExpansion`**: every irreducible subspace `S ≤ M_4(ℂ)`
 satisfies `HasWordExpansion S`. Source: arXiv:1708.00029, Theorem 4.1, lines 715--818;
@@ -496,7 +557,9 @@ theorem hasWordExpansion_of_irreducible_fin_four
     exact h31 (allSingular_rank_le_two_compressed_three_one_fin_four S hNoR hNoL hLe2)
   have hRk3T : ∃ M ∈ ST, finrank ℂ (range M.mulVecLin) = 3 := by
     obtain ⟨M, hMS, hMr⟩ := hRk3
-    exact ⟨Mᵀ, mem_map_of_mem hMS, (Matrix.rank_transpose M).trans hMr⟩
+    refine ⟨Mᵀ, mem_map_of_mem hMS, ?_⟩
+    rw [Matrix.finrank_range_mulVecLin] at hMr ⊢
+    exact (Matrix.rank_transpose M).trans hMr
   by_cases h21 : ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
       ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W
   · obtain ⟨V, W, hV, hW, hComp⟩ := h21

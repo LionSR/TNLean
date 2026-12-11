@@ -157,7 +157,7 @@ theorem jointMixedEndpoint_extendedSupport_eq_map_reflect_swap
       (fun x => bondInterpolationMatrix (D₁ x) (D₀ x) (1 - γ)) 2
       (blockBoundaryEquiv.symm fun x => Φ x (X x)), ⟨_, rfl⟩, ?_⟩
     simpa only [X, Φ, LinearEquiv.symm_apply_apply, ContinuousLinearMap.coe_coe,
-      LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv] using
+      LinearEquiv.coe_toLinearMap, LinearIsometryEquiv.coe_toLinearEquiv] using
       blockInsertedBoundaryMap_jointMixed_reflect_swap A₀ A₁ γ X
   · rintro _ ⟨_, ⟨v, rfl⟩, rfl⟩
     let Y := blockBoundaryEquiv v
@@ -165,7 +165,7 @@ theorem jointMixedEndpoint_extendedSupport_eq_map_reflect_swap
     have h := blockInsertedBoundaryMap_jointMixed_reflect_swap A₀ A₁ γ
       (fun x => (Φ x).symm (Y x))
     simpa only [Φ, AlgEquiv.apply_symm_apply, Y, LinearEquiv.symm_apply_apply,
-      ContinuousLinearMap.coe_coe, LinearEquiv.coe_coe,
+      ContinuousLinearMap.coe_coe, LinearEquiv.coe_toLinearMap,
       LinearIsometryEquiv.coe_toLinearEquiv] using h.symm
 
 /-- The actual local parent interactions at reflected parameters are

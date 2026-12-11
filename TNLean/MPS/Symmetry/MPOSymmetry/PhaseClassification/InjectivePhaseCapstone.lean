@@ -551,6 +551,36 @@ theorem injective_mpo_phase_sufficiency_of_scalarGram
       (union_adjoint_arbitraryPhysicalMixedMPO_of_scalarGram A₀ A₁ O₀ O₁ VA₀ VA₁' WA₀ WA₁'
         hlam₀ hlam₁ hGram₀ hGram₁ hm hA₀ hA₁' hdual hAdj₀ hAdj₁ hNorm₀ hNorm₁ hDim₀ hDim₁)⟩
 
+/-- Unitary multiplicity regauging preserves the isometric analysis--synthesis relation. -/
+private theorem blockMultGauge_unitaryToGL_iso {r D₁ : ℕ} {χ₁ m : Fin r → ℕ} {ρ₁ : Fin r → ℂ}
+    {VA₁ : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ}
+    {WA₁ : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ}
+    (hIso₁ : ∀ a μ r' β l, VA₁ a μ r' (finProdFinEquiv (β, l)) =
+      ρ₁ a * star (WA₁ a μ (finProdFinEquiv (β, l)) r'))
+    (U : ∀ a (_ _ : Fin 1), Matrix.unitaryGroup (Fin (m a)) ℂ) (a : Fin r) (μ : Fin (m a))
+    (r' : Fin D₁) (β : Fin (χ₁ a)) (l : Fin D₁) :
+    blockMultGaugeAnalysis (D := fun _ : Fin 1 => D₁) (M := fun a _ _ => m a)
+        (fun a x y => unitaryToGL (U a x y)) (fun a _ _ => VA₁ a) a 0 0 μ r'
+        (finProdFinEquiv (β, l)) =
+      ρ₁ a * star (blockMultGaugeSynthesis (D := fun _ : Fin 1 => D₁) (M := fun a _ _ => m a)
+        (fun a x y => unitaryToGL (U a x y)) (fun a _ _ => WA₁ a) a 0 0 μ
+        (finProdFinEquiv (β, l)) r') := by
+  simp only [blockMultGaugeAnalysis, blockMultGaugeSynthesis,
+    Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, star_sum, star_mul', Finset.mul_sum]
+  refine Finset.sum_congr rfl fun ν _ => ?_
+  rw [hIso₁ a ν r' β l, unitaryToGL_val, unitaryToGL_inv_val,
+    Matrix.conjTranspose_apply, star_star]
+  ring
+
+/-- A diagonal entry of a unitary matrix on a one-point index type is a unimodular scalar. -/
+private theorem unitary_diag_mul_star_of_forall_eq {n : ℕ} (U : Matrix.unitaryGroup (Fin n) ℂ)
+    (i : Fin n) (h : ∀ ν, ν = i) :
+    (U : Matrix (Fin n) (Fin n) ℂ) i i * star ((U : Matrix (Fin n) (Fin n) ℂ) i i) = 1 := by
+  have h1 := congrFun (congrFun (Matrix.mem_unitaryGroup_iff.mp U.property) i) i
+  rw [Matrix.mul_apply, Matrix.one_apply_eq,
+    Fintype.sum_eq_single i fun ν hν => (hν (h ν)).elim] at h1
+  simpa [Matrix.conjTranspose_apply] using h1
+
 /-- **Scoped phase-classification sufficiency for arbitrary bond dimensions and arbitrary
 multiplicities `m a > 0` from `UnitaryActionLMatrixGaugeEquiv`.**
 Under unitary action-multiplicity gauge equivalence (`UnitaryActionLMatrixGaugeEquiv`),
@@ -672,31 +702,17 @@ theorem injective_mpo_phase_sufficiency_of_fusion_lMatrix
     rw [unitaryToGL_val, unitaryToGL_val, unitaryToGL_inv_val, Matrix.conjTranspose_apply]
   have hIso₁' : ∀ a μ r' β l,
       VA₁' a μ r' (finProdFinEquiv (β, l)) =
-        ρ₁ a * star (WA₁' a μ (finProdFinEquiv (β, l)) r') := by
-    intro a μ r' β l
-    simp only [VA₁', WA₁', VA₁b, WA₁b, blockMultGaugeAnalysis, blockMultGaugeSynthesis,
-      Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, star_sum, star_mul', Finset.mul_sum]
-    refine Finset.sum_congr rfl fun ν _ => ?_
-    rw [hIso₁ a ν r' β l, unitaryToGL_val, unitaryToGL_inv_val,
-      Matrix.conjTranspose_apply, star_star]
-    ring
+        ρ₁ a * star (WA₁' a μ (finProdFinEquiv (β, l)) r') := blockMultGauge_unitaryToGL_iso hIso₁ U
   let ue : ℂ := (U e 0 0 : Matrix (Fin (m e)) (Fin (m e)) ℂ) m_e m_e
   have huniq_e : ∀ ν : Fin (m e), ν = m_e := fun ν => Fin.ext (by omega)
-  have hue_mul : ue * star ue = 1 := by
-    have h1 := congrFun (congrFun (Matrix.mem_unitaryGroup_iff.mp (U e 0 0).2) m_e) m_e
-    rw [Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single m_e] at h1
-    · simpa [ue, Matrix.conjTranspose_apply] using h1
-    · intro ν _ hν; exact (hν (huniq_e ν)).elim
-    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-  have hue_ne : ue ≠ 0 := left_ne_zero_of_mul_eq_one hue_mul
+  have hue_ne : ue ≠ 0 :=
+    left_ne_zero_of_mul_eq_one (unitary_diag_mul_star_of_forall_eq (U e 0 0) m_e huniq_e)
   have hWA₁'_e : WA₁' e m_e = star ue • WA₁ e m_e := by
     ext x y
     simp only [WA₁', WA₁b, blockMultGaugeSynthesis, Matrix.sum_apply, Matrix.smul_apply,
       smul_eq_mul]
-    rw [Finset.sum_eq_single m_e]
-    · rw [unitaryToGL_inv_val, Matrix.conjTranspose_apply]
-    · intro ν _ hν; exact (hν (huniq_e ν)).elim
-    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+    rw [Fintype.sum_eq_single m_e fun ν hν => (hν (huniq_e ν)).elim, unitaryToGL_inv_val,
+      Matrix.conjTranspose_apply]
   refine ⟨VA₁', WA₁', hA₁', fun a => ?_, ?_, ?_⟩
   · have h3 := isNBlkInjective_arbitraryPhysicalMixedMPO_three A₀ A₁ (O₀ a) (O₁ a)
       (VA₀ a) (VA₁' a) (WA₀ a) (WA₁' a) (NeZero.pos D₀) (NeZero.pos D₁) (hm a)
@@ -711,12 +727,11 @@ theorem injective_mpo_phase_sufficiency_of_fusion_lMatrix
       A₀ A₁ O₀ O₁ VA₀ VA₁' WA₀ WA₁' (dual := dual) (fun a => ?_) b X 2
     have hcoeff_ne : star ue * (ρ₁ a * κ₁ a) ≠ 0 :=
       mul_ne_zero (star_ne_zero.mpr hue_ne) (mul_ne_zero (hρ₁ a) (hκ₁ a))
-    have hc_ne : (star ue * (ρ₁ a * κ₁ a))⁻¹ * (ρ₀ a * κ₀ a) ≠ 0 :=
-      mul_ne_zero (inv_ne_zero hcoeff_ne) (mul_ne_zero (hρ₀ a) (hκ₀ a))
     refine dualEndpointGaugeData_of_scalarGram_of_sliceAdjointM_smul
       (NeZero.pos D₀) (NeZero.pos D₁) hlam₀ hlam₁ hGram₀ hGram₁
       (hA₀ a) (hA₀ (dual a)) (hA₁' a) (hA₁' (dual a))
-      (hGH₀ a) (hHG₀ a) (hGH₁ a) (hHG₁ a) (hT₀ a) (hT₁ a) hc_ne ?_
+      (hGH₀ a) (hHG₀ a) (hGH₁ a) (hHG₁ a) (hT₀ a) (hT₁ a)
+      (mul_ne_zero (inv_ne_zero hcoeff_ne) (mul_ne_zero (hρ₀ a) (hκ₀ a))) ?_
     ext μ ν
     have hL0 := actionLMatrix_eq_smul_sliceAdjointM WF₀ VA₀ WA₀ a (dual a) e he₀ m_e (k_e a)
       (hIso₀ a) hUnit₀ (hCap₀ a) μ ν
@@ -761,14 +776,9 @@ theorem injective_mpo_phase_sufficiency_of_fusion_lMatrix
           rw [huniq_e μ]
           simp only [sliceAdjointM, WA₁t, ↓reduceDIte, hWA₁'_e, Matrix.smul_apply, smul_eq_mul,
             star_mul', star_star]
-          rw [mul_left_comm]; congr 1; rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun _ _ => ?_
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun _ _ => ?_
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun _ _ => ?_
-          rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun _ _ => by ring
+          rw [mul_left_comm]; congr 1; simp only [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
+            Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
         rw [h1, hM_e]; ring
       · have h1 := actionLMatrix_eq_smul_sliceAdjointM WF₁ VA₁' WA₁t a (dual a) e he₁ m_e (k_e a)
           (by simpa [WA₁t, hae] using hIso₁' a) (by simpa [WA₁t] using hUnit₁) (hCap₁ a) μ ν
