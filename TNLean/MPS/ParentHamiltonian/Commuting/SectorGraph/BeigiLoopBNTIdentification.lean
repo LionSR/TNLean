@@ -319,7 +319,8 @@ private theorem BeigiSectorGraphData.normalizedMinimalLoopTensor_overlap_tendsto
   rw [mpvOverlap_eq_star_mpvInner, mpvInner,
     F.mpvState_normalizedMinimalLoopTensor l,
     F.mpvState_normalizedMinimalLoopTensor m]
-  simp [F.inner_toLp_loopProductState_eq_zero_of_ne hlm]
+  rw [inner_smul_left, inner_smul_right, F.inner_toLp_loopProductState_eq_zero_of_ne hlm]
+  simp
 
 /-- A periodic MPV state in the parent ground space belongs to the span of the
 normalized minimal-loop MPV states. -/
@@ -381,8 +382,8 @@ private theorem BeigiSectorGraphData.eventually_mpvState_mem_span_normalizedMini
       ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0 := by
     rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_ker, Submodule.mem_map]
     refine ⟨(mpv B : NSiteSpace (Fin d) N), ?_, rfl⟩
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, ManyBody.Interaction.hamiltonian,
-      Matrix.sum_mulVec]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
     apply Finset.sum_eq_zero
     intro i _hi
     exact parentRingInteraction_term_mulVec_mpv B 2 N i

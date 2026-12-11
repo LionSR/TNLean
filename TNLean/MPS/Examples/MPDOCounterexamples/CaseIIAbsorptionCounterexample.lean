@@ -107,7 +107,7 @@ private lemma secondBasis_transferMap :
   ext a b
   fin_cases a
   fin_cases b
-  simp [secondBasisTensor, Matrix.mul_apply]
+  simp [secondBasisTensor, apply_ite (fun M : Matrix (Fin 1) (Fin 1) ℂ ↦ M 0 0)]
 
 /-- Each of the two displayed bond-one representatives is a normal tensor.
 
@@ -571,7 +571,7 @@ lemma physTraceTransfer_ambient : physTraceTransfer ambient = 1 := by
   ext s t
   fin_cases s <;> fin_cases t <;>
     simp [physTraceTransfer, ambient, Fin.sum_univ_succ]
-  all_goals norm_num
+  norm_num
 
 /-- Every periodic ambient operator, including the empty contraction, has trace two.
 For positive lengths this is the normalization factor implicit in the MPDO

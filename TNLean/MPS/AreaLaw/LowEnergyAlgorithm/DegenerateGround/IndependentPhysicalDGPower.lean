@@ -203,7 +203,7 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
       (2 * Real.exp (-2 * ((ell ^ 2 : ℕ) : ℝ) *
         Real.sqrt ((eta1 - eta0) / (upper - eta0)))) ^ 2 ≤ Delta := by
     simpa only [Nat.cast_pow] using hcontract
-  refine ⟨T, N, CW, hN, hTG, hGT, hdim, Kphys, Rop,
+  refine ⟨T, N, CW, hN, hTG, hGT, by convert hdim using 0, Kphys, Rop,
     hdecK, hKT, hKTo, hlow, ?_, ?_⟩
   · intro z hz
     exact (hhigh z hz).trans (mul_le_mul_of_nonneg_right hcontract' (sq_nonneg ‖z‖))
@@ -276,7 +276,7 @@ theorem exists_independent_long_middle_actual_dg_word_family :
     exists_independent_long_middle_actual_dg_filter_family m q ell t g epsilon Delta
       hq hqm hell ht hg hg1 hepsilon hepsilon1 htail hfilter
       L p r hpr hrL hlong Φ h0 h1 mu hmu hgap
-  exact ⟨T, N, F, hN, hTG, hGT, hdim, hwords⟩
+  exact ⟨T, N, F, hN, hTG, hGT, by convert hdim using 0, hwords⟩
 
 end TNLean.MPS.AreaLaw
 
@@ -353,7 +353,7 @@ theorem exists_independent_long_middle_actual_dg_family :
   obtain ⟨_f, F, _hF, _hzero, hspan⟩ :=
     Submodule.exists_clm_family_extension_of_card_le
       (by simpa only [Fintype.card_fin] using hN) CW
-  refine ⟨T, F, hTG, hGT, hdim, ?_⟩
+  refine ⟨T, F, hTG, hGT, by convert hdim using 0, ?_⟩
   intro S δ hS hδ grow
   obtain ⟨hdimension, hviable⟩ := hpower 1 S δ hS hδ
   have hwordspan :

@@ -74,13 +74,13 @@ private def conjAlgEquiv {n : ℕ} (u : (Mat n)ˣ) : Mat n ≃ₐ[ℂ] Mat n :=
   AlgEquiv.ofLinearEquiv ⟨⟨⟨fun M => ↑u⁻¹ * M * u,
     fun _ _ => by simp [mul_add, add_mul]⟩, fun _ _ => by simp⟩,
     fun M => u * M * ↑u⁻¹, fun _ => by simp [mul_assoc],
-    fun _ => by simp [mul_assoc]⟩ (by simp) (fun _ _ => by simp [mul_assoc])
+    fun _ => by simp [mul_assoc]⟩ (fun _ _ => by simp [mul_assoc])
 
 private theorem compressed_mul_tl {m : ℕ} {X Y : Mat (m + 1)}
     (hX : ∀ i j : Fin m, X i.castSucc j.castSucc = 0)
     (hY : ∀ i j : Fin m, Y i.castSucc j.castSucc = 0) (i j : Fin m) :
     (X * Y) i.castSucc j.castSucc = uLin X i * vLin Y j := by
-  rw [mul_apply, Fin.sum_univ_castSucc]; simp [hX, hY, uLin_apply, vLin_apply]
+  rw [Matrix.mul_apply, Fin.sum_univ_castSucc]; simp [hX, hY, uLin_apply, vLin_apply]
 
 private theorem compressed_std_u_v_surj {m : ℕ} (hm : 1 ≤ m)
     {S₀ : Submodule ℂ (Mat (m + 1))} (hIrr : IsIrrSub S₀) (hBlk : IsBlkZero S₀) :
@@ -120,8 +120,9 @@ private theorem compressed_std_u_v_surj {m : ℕ} (hm : 1 ≤ m)
         simp only [x, Fin.snoc_castSucc, Fin.snoc_last, mul_zero, add_zero, Pi.zero_apply]
         change vLin M ⬝ᵥ a = 0; rw [hφdot]; exact mem_ker.mp (hφker (mem_map_of_mem hM)))
         (fun i => by rw [mulVec, dotProduct, Fin.sum_univ_castSucc]; simp [x, hBlk M hM])
-      rw [mulVec_smul, hMx, smul_zero]; exact Submodule.zero_mem _) with h | h <;>
-      (rw [h] at h1; simp [finrank_bot, finrank_top] at h1; try omega)
+      rw [mulVec_smul, hMx, smul_zero]; exact Submodule.zero_mem _) with h | h
+    · rw [h] at h1; simp [finrank_bot] at h1
+    · rw [h] at h1; simp [finrank_top] at h1; omega
 
 private theorem compressed_std_exists_isUnit_mem_sq {m : ℕ} (hm : 2 ≤ m)
     {S₀ : Submodule ℂ (Mat (m + 1))} (hIrr : IsIrrSub S₀) (hBlk : IsBlkZero S₀) :
@@ -145,32 +146,32 @@ private theorem compressed_std_exists_isUnit_mem_sq {m : ℕ} (hm : 2 ≤ m)
       Fin.lastCases (Fin.lastCases (p X) (vLin X) c)
         (fun i => Fin.lastCases (uLin X i) (fun _ => 0) c) r := by
     refine Fin.lastCases ?_ (fun i => ?_) r <;> refine Fin.lastCases ?_ (fun j => ?_) c <;>
-      simp [mul_apply, Fin.sum_univ_castSucc, L, one_apply, Fin.castSucc_ne_last, hBlk X hX,
-        uLin_apply, vLin_apply, dotProduct, p, sub_eq_add_neg, add_comm]
+      simp [Matrix.mul_apply, Fin.sum_univ_castSucc, L, Matrix.one_apply, Fin.castSucc_ne_last,
+        hBlk X hX, uLin_apply, vLin_apply, dotProduct, p, sub_eq_add_neg, add_comm]
   have hYR {Y : Mat (m + 1)} (hY : Y ∈ S₀) (r c : Fin (m + 1)) : (Y * R) r c =
       Fin.lastCases (Fin.lastCases (q Y) (vLin Y) c)
         (fun i => Fin.lastCases (uLin Y i) (fun _ => 0) c) r := by
     refine Fin.lastCases ?_ (fun i => ?_) r <;> refine Fin.lastCases ?_ (fun j => ?_) c <;>
-      simp [mul_apply, Fin.sum_univ_castSucc, R, one_apply, Fin.castSucc_ne_last, hBlk Y hY,
-        uLin_apply, vLin_apply, dotProduct, q, sub_eq_add_neg, add_comm]
+      simp [Matrix.mul_apply, Fin.sum_univ_castSucc, R, Matrix.one_apply, Fin.castSucc_ne_last,
+        hBlk Y hY, uLin_apply, vLin_apply, dotProduct, q, sub_eq_add_neg, add_comm]
   have hLXYR {X Y : Mat (m + 1)} (hX : X ∈ S₀) (hY : Y ∈ S₀) :
       L * (X * Y) * R = diagonal (Fin.snoc (α := fun _ => ℂ) 0 (vLin X ⬝ᵥ uLin Y)) +
         vecMulVec (Fin.snoc (uLin X) (p X)) (Fin.snoc (vLin Y) (q Y)) := by
     rw [show L * (X * Y) * R = (L * X) * (Y * R) by simp [mul_assoc]]
     ext r c; refine Fin.lastCases ?_ (fun i => ?_) r <;> refine Fin.lastCases ?_ (fun j => ?_) c
-    · simp only [mul_apply, Fin.sum_univ_castSucc, hLX hX, hYR hY, Fin.lastCases_last,
-        Fin.lastCases_castSucc, add_apply, diagonal_apply_eq, vecMulVec_apply, Fin.snoc_last,
+    · simp only [Matrix.mul_apply, Fin.sum_univ_castSucc, hLX hX, hYR hY, Fin.lastCases_last,
+        Fin.lastCases_castSucc, Matrix.add_apply, diagonal_apply_eq, vecMulVec_apply, Fin.snoc_last,
         dotProduct]
-    · simp only [mul_apply, Fin.sum_univ_castSucc, hLX hX, hYR hY, Fin.lastCases_last,
-        Fin.lastCases_castSucc, mul_zero, Finset.sum_const_zero, zero_add, add_apply,
+    · simp only [Matrix.mul_apply, Fin.sum_univ_castSucc, hLX hX, hYR hY, Fin.lastCases_last,
+        Fin.lastCases_castSucc, mul_zero, Finset.sum_const_zero, zero_add, Matrix.add_apply,
         diagonal_apply_ne _ (Fin.castSucc_ne_last j).symm, vecMulVec_apply, Fin.snoc_last,
         Fin.snoc_castSucc]
-    · simp only [mul_apply, Fin.sum_univ_castSucc, hLX hX, hYR hY, Fin.lastCases_last,
-        Fin.lastCases_castSucc, zero_mul, Finset.sum_const_zero, zero_add, add_apply,
+    · simp only [Matrix.mul_apply, Fin.sum_univ_castSucc, hLX hX, hYR hY, Fin.lastCases_last,
+        Fin.lastCases_castSucc, zero_mul, Finset.sum_const_zero, zero_add, Matrix.add_apply,
         diagonal_apply_ne _ (Fin.castSucc_ne_last i), vecMulVec_apply, Fin.snoc_last,
         Fin.snoc_castSucc]
-    · simp only [mul_apply, Fin.sum_univ_castSucc, hLX hX, hYR hY, Fin.lastCases_last,
-        Fin.lastCases_castSucc, zero_mul, Finset.sum_const_zero, zero_add, add_apply,
+    · simp only [Matrix.mul_apply, Fin.sum_univ_castSucc, hLX hX, hYR hY, Fin.lastCases_last,
+        Fin.lastCases_castSucc, zero_mul, Finset.sum_const_zero, zero_add, Matrix.add_apply,
         diagonal_apply, Fin.snoc_castSucc, Pi.zero_apply, ite_self, vecMulVec_apply]
   by_contra! hNoUnit
   have hDetSq {P : Mat (m + 1)} (hP : P ∈ S₀ * S₀) : P.det = 0 := by
@@ -184,16 +185,17 @@ private theorem compressed_std_exists_isUnit_mem_sq {m : ℕ} (hm : 2 ≤ m)
       have hqB (k) : q (B k) = 0 := by simp [q, hBv, dotProduct, Pi.single_apply, β]
       ext r c; refine Fin.lastCases ?_ (fun i => ?_) r <;> refine Fin.lastCases ?_ (fun j => ?_) c
       · simp
-      · rw [hsum, sum_apply, diagonal_apply_ne _ (Fin.castSucc_ne_last j).symm]
+      · rw [hsum, Matrix.sum_apply, diagonal_apply_ne _ (Fin.castSucc_ne_last j).symm]
         exact Finset.sum_eq_zero fun k _ => by
-          simp only [hLXYR (hAS k) (hBS k), add_apply, diagonal_apply_ne _
+          simp only [hLXYR (hAS k) (hBS k), Matrix.add_apply, diagonal_apply_ne _
             (Fin.castSucc_ne_last j).symm, vecMulVec_apply, Fin.snoc_last, hpA k, zero_mul,
             add_zero]
-      · rw [hsum, sum_apply, diagonal_apply_ne _ (Fin.castSucc_ne_last i)]
+      · rw [hsum, Matrix.sum_apply, diagonal_apply_ne _ (Fin.castSucc_ne_last i)]
         exact Finset.sum_eq_zero fun k _ => by
-          simp only [hLXYR (hAS k) (hBS k), add_apply, diagonal_apply_ne _ (Fin.castSucc_ne_last i),
-            vecMulVec_apply, Fin.snoc_last, hqB k, mul_zero, add_zero]
-      · simp only [hsum, sum_apply, hLXYR (hAS _) (hBS _), add_apply, diagonal_apply,
+          simp only [hLXYR (hAS k) (hBS k), Matrix.add_apply,
+            diagonal_apply_ne _ (Fin.castSucc_ne_last i), vecMulVec_apply, Fin.snoc_last, hqB k,
+            mul_zero, add_zero]
+      · simp only [hsum, Matrix.sum_apply, hLXYR (hAS _) (hBS _), Matrix.add_apply, diagonal_apply,
           vecMulVec_apply, Fin.castSucc_inj, Fin.snoc_castSucc, Pi.zero_apply, ite_self, zero_add,
           hAu, hBv, Pi.single_apply]
         by_cases hij : i = j <;> simp [hij]
@@ -269,12 +271,13 @@ private theorem compressed_std_finrank_le_mul_add_mul {m : ℕ} (hm : 2 ≤ m)
   have hru_le : ru ≤ m := by simpa [Module.finrank_fin_fun] using Submodule.finrank_le UK
   have hrv_le : rv ≤ m := by simpa [Module.finrank_fin_fun] using Submodule.finrank_le VK
   let cK : K00 →ₗ[ℂ] ℂ :=
-    ⟨⟨fun M => M.1 (Fin.last m) (Fin.last m), fun _ _ => rfl⟩, fun _ _ => rfl⟩
+    ⟨⟨fun M => M.val (Fin.last m) (Fin.last m), fun _ _ => rfl⟩, fun _ _ => rfl⟩
   have hcKinj : Function.Injective cK := fun X Y hEq => Subtype.ext <| ext fun r c => by
     refine Fin.lastCases ?_ (fun i => ?_) r <;> refine Fin.lastCases ?_ (fun j => ?_) c
-    exacts [hEq, (congrFun (mem_ker.mp X.2.2) j).trans (congrFun (mem_ker.mp Y.2.2) j).symm,
-      (congrFun (mem_ker.mp X.2.1.2) i).trans (congrFun (mem_ker.mp Y.2.1.2) i).symm,
-      (hBlk X.1 (hKS X.2.1.1) i j).trans (hBlk Y.1 (hKS Y.2.1.1) i j).symm]
+    exacts [hEq,
+      (congrFun (mem_ker.mp X.property.2) j).trans (congrFun (mem_ker.mp Y.property.2) j).symm,
+      (congrFun (mem_ker.mp X.property.1.2) i).trans (congrFun (mem_ker.mp Y.property.1.2) i).symm,
+      (hBlk X.val (hKS X.property.1.1) i j).trans (hBlk Y.val (hKS Y.property.1.1) i j).symm]
   have hrc_le : rc ≤ 1 := by simpa [rc] using LinearMap.finrank_le_finrank_of_injective hcKinj
   have hK_le : finrank ℂ K ≤ ru + rv + rc := by
     have h1 := Submodule.finrank_map_add_finrank_inf_ker uLin K; change ru + _ = _ at h1
@@ -296,7 +299,7 @@ private theorem compressed_std_finrank_le_mul_add_mul {m : ℕ} (hm : 2 ≤ m)
     refine ⟨∑ j, Y j * X j, Submodule.sum_mem _ fun j _ =>
       mem_sup_right (mul_mem_mul (hYK j) (hXS j)), ext fun i k => ?_⟩
     change (∑ j, Y j * X j) i.castSucc k.castSucc = M i k
-    simp only [sum_apply, compressed_mul_tl (hBlk _ (hKS (hYK _))) (hBlk _ (hXS _)), hXv,
+    simp only [Matrix.sum_apply, compressed_mul_tl (hBlk _ (hKS (hYK _))) (hBlk _ (hXS _)), hXv,
       Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
     exact congrFun (hYu k) i
   have hQ_le : Q ≤ T.map πTL := fun M hM => by
@@ -306,16 +309,20 @@ private theorem compressed_std_finrank_le_mul_add_mul {m : ℕ} (hm : 2 ≤ m)
     refine ⟨∑ i, X i * Y i, Submodule.sum_mem _ fun i _ =>
       mem_sup_left (mul_mem_mul (hXS i) (hYK i)), ext fun a b => ?_⟩
     change (∑ i, X i * Y i) a.castSucc b.castSucc = M a b
-    simp only [sum_apply, compressed_mul_tl (hBlk _ (hXS _)) (hBlk _ (hKS (hYK _))), hXu,
+    simp only [Matrix.sum_apply, compressed_mul_tl (hBlk _ (hXS _)) (hBlk _ (hKS (hYK _))), hXu,
       Pi.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
     exact congrFun (hYv a) b
   have hP_dim : finrank ℂ P = m * ru := by
-    rw [(⟨⟨⟨fun M j => ⟨fun i => M.1 i j, M.2 j⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩,
-      fun f => ⟨fun i j => (f j).1 i, fun j => (f j).2⟩, fun _ => rfl, fun _ => rfl⟩ :
+    rw [(⟨⟨⟨fun M j => ⟨fun i => M.val i j, M.property j⟩, fun _ _ => rfl⟩,
+        fun _ _ => rfl⟩,
+      fun f => ⟨fun i j => (f j).val i, fun j => (f j).property⟩, fun _ => rfl,
+      fun _ => rfl⟩ :
         P ≃ₗ[ℂ] (Fin m → UK)).finrank_eq, Module.finrank_pi_fintype]; simp [ru]
   have hQ_dim : finrank ℂ Q = m * rv := by
-    rw [(⟨⟨⟨fun M i => ⟨fun j => M.1 i j, M.2 i⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩,
-      fun f => ⟨fun i j => (f i).1 j, fun i => (f i).2⟩, fun _ => rfl, fun _ => rfl⟩ :
+    rw [(⟨⟨⟨fun M i => ⟨fun j => M.val i j, M.property i⟩, fun _ _ => rfl⟩,
+        fun _ _ => rfl⟩,
+      fun f => ⟨fun i j => (f i).val j, fun i => (f i).property⟩, fun _ => rfl,
+      fun _ => rfl⟩ :
         Q ≃ₗ[ℂ] (Fin m → VK)).finrank_eq, Module.finrank_pi_fintype]; simp [rv]
   have hPQ_inf : finrank ℂ (P ⊓ Q : Submodule ℂ (Mat m)) ≤ ru * rv := by
     let bU := Module.finBasisOfFinrankEq ℂ UK rfl
@@ -323,20 +330,20 @@ private theorem compressed_std_finrank_le_mul_add_mul {m : ℕ} (hm : 2 ≤ m)
       (LinearMap.ker_eq_bot.mpr Subtype.val_injective)
     let f := bU.repr.toLinearMap.comp πU
     have hra (M : ↥(P ⊓ Q : Submodule ℂ (Mat m))) (a : Fin ru) :
-        (fun j => f (fun i => M.1 i j) a) ∈ VK := by
-      rw [show (fun j => f (fun i => M.1 i j) a) =
-          ∑ i : Fin m, (f (Pi.single i 1) a) • (fun j => M.1 i j) from funext fun j => by
-        conv_lhs => rw [show (fun i => M.1 i j) = ∑ i, M.1 i j • Pi.single i (1 : ℂ) from
+        (fun j => f (fun i => M.val i j) a) ∈ VK := by
+      rw [show (fun j => f (fun i => M.val i j) a) =
+          ∑ i : Fin m, (f (Pi.single i 1) a) • (fun j => M.val i j) from funext fun j => by
+        conv_lhs => rw [show (fun i => M.val i j) = ∑ i, M.val i j • Pi.single i (1 : ℂ) from
           funext fun r => by simp [Finset.sum_apply, Pi.single_apply]]
         rw [map_sum]; simp [Finset.sum_apply, mul_comm]]
-      exact Submodule.sum_mem _ fun i _ => VK.smul_mem _ (M.2.2 i)
+      exact Submodule.sum_mem _ fun i _ => VK.smul_mem _ (M.property.2 i)
     let Ψ : ↥(P ⊓ Q : Submodule ℂ (Mat m)) →ₗ[ℂ] (Fin ru → VK) :=
-      ⟨⟨fun M a => ⟨fun j => f (fun i => M.1 i j) a, hra M a⟩, fun _ _ => funext fun a =>
+      ⟨⟨fun M a => ⟨fun j => f (fun i => M.val i j) a, hra M a⟩, fun _ _ => funext fun a =>
         Subtype.ext <| funext fun _ => congrArg (· a) (f.map_add _ _)⟩,
       fun c _ => funext fun a => Subtype.ext <| funext fun _ => congrArg (· a) (f.map_smul c _)⟩
     have hπ (Z : ↥(P ⊓ Q : Submodule ℂ (Mat m))) (j) :
-        πU (fun r => Z.1 r j) = ⟨fun r => Z.1 r j, Z.2.1 j⟩ :=
-      congrArg (fun g : UK →ₗ[ℂ] UK => g ⟨fun r => Z.1 r j, Z.2.1 j⟩) hπU
+        πU (fun r => Z.val r j) = ⟨fun r => Z.val r j, Z.property.1 j⟩ :=
+      congrArg (fun g : UK →ₗ[ℂ] UK => g ⟨fun r => Z.val r j, Z.property.1 j⟩) hπU
     exact (LinearMap.finrank_le_finrank_of_injective (f := Ψ) fun M N hEq => Subtype.ext <|
       ext fun i j => congrFun (congrArg Subtype.val (hπ M j ▸ hπ N j ▸ bU.repr.injective
         (Finsupp.ext fun a => congrFun (congrArg Subtype.val (congrFun hEq a)) j))) i).trans
@@ -365,7 +372,7 @@ private theorem compressed_std_finrank_le_mul_add_mul {m : ℕ} (hm : 2 ≤ m)
           have h0' : X * E = 0 :=
             (Submodule.mem_bot (R := ℂ)).mp (Submodule.finrank_eq_zero.mp h0 ▸ hZmem)
           have h1 : (X * E) i0.castSucc (Fin.last m) = 0 := congrFun (congrFun h0' i0.castSucc) _
-          rw [mul_apply, Fin.sum_univ_castSucc] at h1; change E (Fin.last m) (Fin.last m) = 0
+          rw [Matrix.mul_apply, Fin.sum_univ_castSucc] at h1; change E (Fin.last m) (Fin.last m) = 0
           simpa [hBlk X hXS, show X i0.castSucc (Fin.last m) = 1 from
             (congrFun hXu i0).trans (Pi.single_eq_same _ _)] using h1
     omega
@@ -379,8 +386,9 @@ private theorem compressed_similarity_std {m : ℕ} (hm : 2 ≤ m) {S : Submodul
     have hWleV : W ≤ V := (Submodule.eq_of_le_of_finrank_eq (inf_le_right : V ⊓ W ≤ W)
       (by have := Nat.pos_of_ne_zero fun h0 => hne (Submodule.finrank_eq_zero.mp h0)
           have := (finrank_mono (inf_le_right : V ⊓ W ≤ W)).trans hW.le; omega)) ▸ inf_le_left
-    rcases hIrr V (fun M hM v hv => hWleV (hComp M hM v hv)) with h | h <;>
-      (rw [h] at hV; simp [finrank_bot, finrank_top] at hV; try omega)
+    rcases hIrr V (fun M hM v hv => hWleV (hComp M hM v hv)) with h | h
+    · rw [h] at hV; simp [finrank_bot] at hV; omega
+    · rw [h] at hV; simp [finrank_top] at hV
   let bV := Module.finBasisOfFinrankEq ℂ V hV; let bW := Module.finBasisOfFinrankEq ℂ W hW
   let cols : Fin (m + 1) → Vec (m + 1) :=
     Fin.snoc (α := fun _ => Vec (m + 1)) (fun i => (bV i : Vec (m + 1))) (bW 0 : Vec (m + 1))
@@ -390,8 +398,9 @@ private theorem compressed_similarity_std {m : ℕ} (hm : 2 ≤ m) {S : Submodul
     rw [Fin.sum_univ_castSucc] at hc; simp only [cols, Fin.snoc_castSucc, Fin.snoc_last] at hc
     have hMem : c (Fin.last m) • (bW 0 : Vec (m + 1)) ∈ V ⊓ W :=
       ⟨by rw [eq_neg_of_add_eq_zero_right hc, ← Finset.sum_neg_distrib]
-          exact Submodule.sum_mem _ fun i _ => by rw [← neg_smul]; exact V.smul_mem _ (bV i).2,
-        W.smul_mem _ (bW 0).2⟩
+          exact Submodule.sum_mem _ fun i _ => by
+            rw [← neg_smul]; exact V.smul_mem _ (bV i).property,
+        W.smul_mem _ (bW 0).property⟩
     have hlast : c (Fin.last m) = 0 :=
       (smul_eq_zero.mp ((Submodule.mem_bot (R := ℂ)).mp (hDisj ▸ hMem))).resolve_right
         fun h0 => bW.ne_zero 0 (Subtype.ext h0)
@@ -412,15 +421,15 @@ private theorem compressed_similarity_std {m : ℕ} (hm : 2 ≤ m) {S : Submodul
           (u : Mat (m + 1)) *ᵥ v ∈ U.map (u : Mat (m + 1)).mulVecLin)
         rwa [← hinj hEq]
   · have hspW : Submodule.span ℂ {(bW 0 : Vec (m + 1))} = W := Submodule.eq_of_le_of_finrank_eq
-      (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (bW 0).2))
+      (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (bW 0).property))
       (by rw [finrank_span_singleton (fun h => bW.ne_zero 0 (Subtype.ext h)), hW])
     rintro _ ⟨A, hA, rfl⟩ i j
     have hRj : (u : Mat (m + 1)) *ᵥ Pi.single j.castSucc 1 = (bV j : Vec (m + 1)) :=
-      funext fun r => by rw [hu]; simp [R, cols]
+      funext fun r => by rw [hu]; simp [R, cols, Function.swap]
     have hRlast : (u : Mat (m + 1)) *ᵥ Pi.single (Fin.last m) 1 = (bW 0 : Vec (m + 1)) :=
-      funext fun r => by rw [hu]; simp [R, cols]
+      funext fun r => by rw [hu]; simp [R, cols, Function.swap]
     obtain ⟨t, ht⟩ :=
-      Submodule.mem_span_singleton.mp (hspW.symm ▸ hComp A hA _ (hRj ▸ (bV j).2))
+      Submodule.mem_span_singleton.mp (hspW.symm ▸ hComp A hA _ (hRj ▸ (bV j).property))
     have hcol : c A *ᵥ Pi.single j.castSucc 1 = t • Pi.single (Fin.last m) 1 := by
       change ((↑u⁻¹ : Mat (m + 1)) * A * (u : Mat (m + 1))) *ᵥ Pi.single j.castSucc 1 = _
       rw [mul_assoc, ← mulVec_mulVec, ← mulVec_mulVec, ← ht, ← hRlast, mulVec_smul,
@@ -475,24 +484,26 @@ private theorem finrank_le_finrank_mul_add_mul_of_equiv_skew_fin_three
   have hBne : B ≠ 0 := fun h0 => hAne <| by
     simpa [B, mul_assoc] using congrArg (fun M => (↑uP⁻¹ : Mat 3) * M * ↑uQ⁻¹) h0
   let f : S →ₗ[ℂ] (S * K + K * S : Submodule ℂ (Mat 3)) :=
-    ⟨⟨fun M => ⟨M.1 * A, mem_sup_left (mul_mem_mul M.2 hAK)⟩,
+    ⟨⟨fun M => ⟨M.val * A, mem_sup_left (mul_mem_mul M.property hAK)⟩,
       fun _ _ => Subtype.ext (add_mul _ _ _)⟩, fun _ _ => Subtype.ext (smul_mul _ _ _)⟩
   refine (finrank_mono hKS).trans (LinearMap.finrank_le_finrank_of_injective (f := f) ?_)
   intro M₁ M₂ hEq
-  have hMA : (M₁.1 - M₂.1) * A = 0 := by rw [sub_mul, sub_eq_zero]; exact congrArg (·.1) hEq
-  let X : Mat 3 := uP * (M₁.1 - M₂.1) * uQ
+  have hMA : (M₁.val - M₂.val) * A = 0 := by
+    rw [sub_mul, sub_eq_zero]; exact congrArg (·.val) hEq
+  let X : Mat 3 := uP * (M₁.val - M₂.val) * uQ
   have hdiag {Y : Mat 3} (hY : Yᵀ = -Y) (i) : Y i i = 0 := by
     have h : (2 : ℂ) * Y i i = 0 := by
-      have := congrFun (congrFun hY i) i; simp only [transpose_apply, neg_apply] at this
+      have := congrFun (congrFun hY i) i; simp only [transpose_apply, Matrix.neg_apply] at this
       linear_combination this
     exact (mul_eq_zero.mp h).resolve_left two_ne_zero
   have hoff {Y : Mat 3} (hY : Yᵀ = -Y) (i j) : Y j i = -Y i j := congrFun (congrFun hY i) j
   have hX0 : X = 0 := by_contra fun hXne => by
-    have hXsk : Xᵀ = -X := (hSkew X).mpr ⟨M₁.1 - M₂.1, S.sub_mem M₁.2 M₂.2, rfl⟩
+    have hXsk : Xᵀ = -X :=
+      (hSkew X).mpr ⟨M₁.val - M₂.val, S.sub_mem M₁.property M₂.property, rfl⟩
     have hBsk : Bᵀ = -B := (hSkew B).mpr ⟨A, hKS hAK, rfl⟩
     have hXRB : X * (R * B) = 0 := by
       simp only [X, R, B, mul_assoc, Units.mul_inv_cancel_left, Units.inv_mul_cancel_left]
-      rw [← mul_assoc (M₁.1 - M₂.1), hMA, zero_mul, mul_zero]
+      rw [← mul_assoc (M₁.val - M₂.val), hMA, zero_mul, mul_zero]
     let v : Vec 3 := ![X 1 2, -X 0 2, X 0 1]
     obtain ⟨k, hvk⟩ : ∃ k : Fin 3, v k ≠ 0 := by_contra fun h => hXne <| ext fun i j => by
       push Not at h
@@ -516,9 +527,9 @@ private theorem finrank_le_finrank_mul_add_mul_of_equiv_skew_fin_three
     let PQ : Mat 3 := ↑uP * ↑uQ; let u : Vec 3 := PQ *ᵥ v; let lam (c) := (R * B) k c / v k
     have hBrc (r c : Fin 3) : B r c = lam c * u r := by
       have h := congrFun (congrArg (PQ *ᵥ ·) (hker (fun i => (R * B) i c) <| funext fun i => by
-        simpa [mulVec, dotProduct, mul_apply] using congrFun (congrFun hXRB i) c)) r
+        simpa [mulVec, dotProduct, Matrix.mul_apply] using congrFun (congrFun hXRB i) c)) r
       rw [mulVec_smul] at h; rw [← show PQ * (R * B) = B by simp [PQ, R, mul_assoc]]
-      simpa [mulVec, dotProduct, mul_apply, u, lam] using h
+      simpa [mulVec, dotProduct, Matrix.mul_apply, u, lam] using h
     exact hBne <| ext fun i j => mul_self_eq_zero.mp <| by
       rw [show B i j * B i j = -(B i j * B j i) by rw [hoff hBsk i j]; ring,
         show -(B i j * B j i) = -(B i i * B j j) by simp only [hBrc]; ring,
@@ -592,8 +603,9 @@ theorem finrank_le_finrank_mul_add_mul_pi : ∀ {r : ℕ} {dim : Fin r → ℕ}
       let R := ∀ j : Fin (r + 1), Matrix (Fin (dim j)) (Fin (dim j)) ℂ
       let R' := ∀ j : Fin r, Matrix (Fin (dim j.succ)) (Fin (dim j.succ)) ℂ
       let π₀ : R →ₐ[ℂ] Matrix (Fin (dim 0)) (Fin (dim 0)) ℂ := Pi.evalAlgHom ℂ _ 0
-      let πTail : R →ₐ[ℂ] R' := ⟨⟨⟨⟨fun X j => X j.succ, rfl⟩, fun _ _ => rfl⟩,
-        rfl, fun _ _ => rfl⟩, fun _ => rfl⟩
+      let πTail : R →ₐ[ℂ] R' :=
+        { toFun := fun X j => X j.succ, map_one' := rfl, map_mul' := fun _ _ => rfl,
+          map_zero' := rfl, map_add' := fun _ _ => rfl, commutes' := fun _ => rfl }
       set T : Submodule ℂ R := S * K + K * S
       set K₀ : Submodule ℂ R := K ⊓ ker π₀.toLinearMap
       set T₀ : Submodule ℂ R := T ⊓ ker π₀.toLinearMap
@@ -623,7 +635,8 @@ theorem finrank_le_finrank_mul_add_mul_pi : ∀ {r : ℕ} {dim : Fin r → ℕ}
         rw [show K' = range (πTail.toLinearMap.comp K₀.subtype) by
           rw [LinearMap.range_comp, K₀.range_subtype]]
         exact (LinearMap.finrank_range_of_inj fun X Y hEq => Subtype.ext <| funext <| Fin.cases
-          ((mem_ker.mp X.2.2).trans (mem_ker.mp Y.2.2).symm) (fun i => congrFun hEq i)).symm
+          ((mem_ker.mp X.property.2).trans (mem_ker.mp Y.property.2).symm)
+          (fun i => congrFun hEq i)).symm
       have hT'_le : finrank ℂ (S' * K' + K' * S') ≤ finrank ℂ T₀ := by
         rw [← show (S * K₀ + K₀ * S).map πTail.toLinearMap = S' * K' + K' * S' by
           rw [Submodule.add_eq_sup, Submodule.map_sup, Submodule.map_mul, Submodule.map_mul,

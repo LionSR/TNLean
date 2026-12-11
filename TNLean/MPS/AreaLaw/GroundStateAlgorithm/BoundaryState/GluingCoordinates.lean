@@ -72,7 +72,7 @@ theorem gluingLeftCoordinates_rightApply
       (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k) z).2
   rw [schmidtCoeffMatrix_ofLp_rightApply]
   simp [gluingCut, ManyBody.threeCutEquiv_eq_trans, gluingLeftCoordinates,
-    mulVec, dotProduct, Fintype.sum_prod_type, one_apply, mul_apply, mul_comm]
+    mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply, Matrix.mul_apply, mul_comm]
 
 /-- Being fixed by the projection onto a prescribed left span is unchanged by joining the
 two left regions. This is the support condition in the size-trimming program

@@ -248,7 +248,7 @@ theorem exists_uniform_sampled_block_column
             C_p * size L ^ α) ∧
         (∀ j, (incidentDistributedLinks Finset.univ participants root j).card ≤ (2 * b * (a - 1))) ∧
         (∀ e : Link Finset.univ participants root,
-          ∀ j l, j ∈ distributedLinkParties root e.1 → l ∈ distributedLinkParties root e.1 →
+          ∀ j l, j ∈ distributedLinkParties root e.val → l ∈ distributedLinkParties root e.val →
             ∃ g : (C₀ L).circuit.nonprivateLocations,
               j ∈ (C₀ L).circuit.participants g ∧ l ∈ (C₀ L).circuit.participants g) ∧
         (∀ r', (prefixCrossingLinks Finset.univ participants root r').card ≤ χ) ∧
@@ -490,11 +490,14 @@ theorem exists_protocol_isOpenMPS_norm_sub_phase_le
     target htarget (fun i : ι ↦ 52 * (length i : ℝ) ^ (-11 : ℤ))
     hdensity hgate 5 (by norm_num)
   let n := max 1 (⌈40 * D * Real.log (q : ℝ)⌉₊ + 1600 * α)
-  let Clarge := (q : ℝ) ^ 40 * (Cp + 1) ^ 1600
+  -- An opaque name for the large constant: unifying through `Real.lt` would otherwise unfold
+  -- `(Cp + 1) ^ 1600` past the recursion depth.
+  obtain ⟨Clarge, hClargeDef⟩ : ∃ C : ℝ, C = (q : ℝ) ^ 40 * (Cp + 1) ^ 1600 := ⟨_, rfl⟩
   let Cfinal := max Clarge ((q : ℝ) ^ L₀)
-  have hClarge : 0 < Clarge :=
-    mul_pos (pow_pos (by exact_mod_cast (show 0 < q by omega)) _)
-      (pow_pos (by linarith) _)
+  have hClarge : 0 < Clarge := by
+    have hq0 : 0 < q := by omega
+    rw [hClargeDef]
+    positivity
   have hCfinal : 0 < Cfinal := hClarge.trans_le (le_max_left _ _)
   have hn : 0 < n := lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _)
   refine ⟨Cfinal, n, hCfinal, hn, ?_⟩
@@ -535,6 +538,7 @@ theorem exists_protocol_isOpenMPS_norm_sub_phase_le
       apply norm_ne_zero_iff.mp
       rw [hΦnorm]
       exact one_ne_zero
+    rw [← hClargeDef] at hB
     refine ⟨B, Φ, hΦnorm, hΦne, hΦmps, ?_, θ, ?_⟩
     · exact hB.trans (mul_le_mul_of_nonneg_right (le_max_left Clarge _)
         (pow_nonneg (by positivity : (0 : ℝ) ≤ L) n))

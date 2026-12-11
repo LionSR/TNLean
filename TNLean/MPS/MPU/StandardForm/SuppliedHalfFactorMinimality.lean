@@ -130,14 +130,14 @@ theorem exists_left_inverses (S : TwoSiteStandardFormData W u v) :
     ∃ (L₁ : Matrix (Fin r) (α × Fin D) ℂ)
       (L₂ : Matrix (Fin ℓ) (Fin D × α) ℂ),
       L₁ * S.X₁ = 1 ∧ L₂ * S.X₂ = 1 := by
-  obtain ⟨L₁, hL₁⟩ := (Matrix.toLin' S.X₁).exists_leftInverse_of_injective
+  obtain ⟨L₁, hL₁⟩ := S.X₁.mulVecLin.exists_leftInverse_of_injective
     (LinearMap.ker_eq_bot.mpr S.X₁_mulVec_injective)
-  obtain ⟨L₂, hL₂⟩ := (Matrix.toLin' S.X₂).exists_leftInverse_of_injective
+  obtain ⟨L₂, hL₂⟩ := S.X₂.mulVecLin.exists_leftInverse_of_injective
     (LinearMap.ker_eq_bot.mpr S.X₂_mulVec_injective)
   refine ⟨LinearMap.toMatrix' L₁, LinearMap.toMatrix' L₂, ?_, ?_⟩
-  · simpa only [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin',
+  · simpa only [LinearMap.toMatrix'_comp, Matrix.toMatrix'_mulVecLin,
       LinearMap.toMatrix'_id] using congrArg LinearMap.toMatrix' hL₁
-  · simpa only [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin',
+  · simpa only [LinearMap.toMatrix'_comp, Matrix.toMatrix'_mulVecLin,
       LinearMap.toMatrix'_id] using congrArg LinearMap.toMatrix' hL₂
 
 /-- The first actual cut's displayed left factor has full column rank.
@@ -231,15 +231,15 @@ theorem exists_cutY_right_inverses (S : TwoSiteStandardFormData W u v) :
       (Z₂ : Matrix ((Fin 2 → α) × Fin D) (Fin ℓ × α) ℂ),
       S.cutY₁ * Z₁ = 1 ∧ S.cutY₂ * Z₂ = 1 := by
   obtain ⟨h₁, h₂⟩ := cutY_adjoint_mulVec_injective S
-  obtain ⟨L₁, hL₁⟩ := (Matrix.toLin' S.cutY₁ᴴ).exists_leftInverse_of_injective
+  obtain ⟨L₁, hL₁⟩ := (S.cutY₁ᴴ).mulVecLin.exists_leftInverse_of_injective
     (LinearMap.ker_eq_bot.mpr h₁)
-  obtain ⟨L₂, hL₂⟩ := (Matrix.toLin' S.cutY₂ᴴ).exists_leftInverse_of_injective
+  obtain ⟨L₂, hL₂⟩ := (S.cutY₂ᴴ).mulVecLin.exists_leftInverse_of_injective
     (LinearMap.ker_eq_bot.mpr h₂)
   have hM₁ : LinearMap.toMatrix' L₁ * S.cutY₁ᴴ = 1 := by
-    simpa only [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin',
+    simpa only [LinearMap.toMatrix'_comp, Matrix.toMatrix'_mulVecLin,
       LinearMap.toMatrix'_id] using congrArg LinearMap.toMatrix' hL₁
   have hM₂ : LinearMap.toMatrix' L₂ * S.cutY₂ᴴ = 1 := by
-    simpa only [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin',
+    simpa only [LinearMap.toMatrix'_comp, Matrix.toMatrix'_mulVecLin,
       LinearMap.toMatrix'_id] using congrArg LinearMap.toMatrix' hL₂
   refine ⟨(LinearMap.toMatrix' L₁)ᴴ, (LinearMap.toMatrix' L₂)ᴴ, ?_, ?_⟩
   · simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
@@ -251,7 +251,8 @@ private theorem rank_eq_card_of_mulVec_injective
     {m n : Type*} [Fintype n]
     (M : Matrix m n ℂ) (hM : Function.Injective M.mulVec) :
     M.rank = Fintype.card n := by
-  rw [Matrix.rank, LinearMap.finrank_range_of_inj hM, Module.finrank_fintype_fun_eq_card]
+  rw [← Matrix.finrank_range_mulVecLin, LinearMap.finrank_range_of_inj hM,
+    Module.finrank_fintype_fun_eq_card]
 
 /-- All four displayed factors have the full rank of their retained
 intermediate coordinate spaces. No canonical presentation is needed.

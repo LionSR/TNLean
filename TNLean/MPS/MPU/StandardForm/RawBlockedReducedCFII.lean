@@ -277,7 +277,7 @@ theorem IsMPU.exists_reducedCFIIReduction_of_trace_pair [Nonempty α]
       simp only [Kraus.transferMap_apply, Matrix.conjTranspose_mul, Matrix.mul_sum,
         Matrix.sum_mul, Matrix.mul_assoc]
     rw [hconj, hT, Matrix.mul_smul, Matrix.smul_mul]
-    congr 1
+    refine congrArg₂ (· • ·) ?_ ?_
     · rw [show L * (Rt * X * Rtᴴ) = (L * Rt * X) * Rtᴴ by simp only [Matrix.mul_assoc],
         Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hRtLRt, Matrix.one_mul]
     · simp only [Λ, Lf, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,

@@ -86,7 +86,7 @@ theorem maxEigenvalue_lower_bound_chain_with_objective_slack [NeZero q]
     have hh := hgap.submatrix E.symm
     convert hh using 1
     ext i j
-    simp [reindex_apply, Γ', one_apply, vecMulVec_apply, E.symm.injective.eq_iff]
+    simp [reindex_apply, Γ', Matrix.one_apply, vecMulVec_apply, E.symm.injective.eq_iff]
   rw [hsplit] at hgap'
   have hw' : (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) *
       (leftCutOperator k HL ⊗ₖ

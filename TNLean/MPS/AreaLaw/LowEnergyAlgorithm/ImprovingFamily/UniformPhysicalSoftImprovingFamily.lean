@@ -113,6 +113,42 @@ private theorem contraction_upper_mono {g eta0 upper k : ℝ}
         (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr zero_le_two) hk)))
       zero_le_two) 2
 
+/-- The soft residual budget of the uniform family is positive. Scalar step of the uniform
+physical soft improving family below. -/
+private theorem soft_residual_budget_pos {t tau g : ℝ} {m ell : ℕ} (ht : 0 < t) (hm : 2 ≤ m)
+    (htau : 0 < tau) (hg : 0 < g) :
+    0 < min (1 : ℝ) (tau * g ^ (2 : ℕ) /
+      (20000 * (3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34 + g + 8))) := by
+  have hlog : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ m))
+  have hMsoft : 0 ≤ 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34 := by positivity
+  exact lt_min zero_lt_one (div_pos (mul_pos htau (pow_pos hg 2))
+    (mul_pos (by norm_num) (add_pos_of_nonneg_of_pos (add_nonneg hMsoft hg.le) (by norm_num))))
+
+/-- Replacing the middle soft truncation `X` of a Hermitian `G` by a Hermitian `Z` within `xi`
+keeps the operator Hermitian, within `xi` of `G`, and of norm at most `M + xi`. -/
+private theorem replace_middle_bounds {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {G X Z : Matrix ι ι ℂ} {s M xi : ℝ} (hG : G.IsHermitian) (hX : X.IsHermitian)
+    (hZ : Z.IsHermitian) (hGM : ‖G‖ ≤ M) (hXZ : ‖X - Z‖ ≤ xi) :
+    (G - ((s : ℂ) • 1 + X) + (s : ℂ) • 1 + Z).IsHermitian ∧
+      ‖G - (G - ((s : ℂ) • 1 + X) + (s : ℂ) • 1 + Z)‖ ≤ xi ∧
+      ‖G - ((s : ℂ) • 1 + X) + (s : ℂ) • 1 + Z‖ ≤ M + xi := by
+  have hs : ((s : ℂ) • (1 : Matrix ι ι ℂ)).IsHermitian :=
+    isHermitian_one.smul (Complex.conj_ofReal _)
+  have hError : ‖G - (G - ((s : ℂ) • 1 + X) + (s : ℂ) • 1 + Z)‖ ≤ xi := by
+    rwa [show G - (G - ((s : ℂ) • 1 + X) + (s : ℂ) • 1 + Z) = X - Z by abel]
+  exact ⟨((hG.sub (hs.add hX)).add hs).add hZ, hError,
+    (norm_le_norm_add_norm_sub G _).trans (add_le_add hGM hError)⟩
+
+/-- A shifted functional calculus `s • 1 + f (A - s • 1)` of an operator supported on a region
+is supported on the same region. -/
+private theorem shift_cfc_mem_supportedOperators {L q : ℕ} {S : Finset (Fin L)}
+    {A : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ} (f : ℝ → ℝ) (s : ℂ)
+    (hA : A ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S) :
+    s • 1 + cfc f (A - s • 1) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S :=
+  add_mem (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))
+    (ManyBody.cfc_mem_supportedOperators _
+      (sub_mem hA (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))))
+
 /-- A reindexed Kronecker-sum polynomial decomposition supplies a Chebyshev family with
 uniform contraction on a closed cluster of bounded lower endpoint. -/
 private theorem exists_uniformly_contracting_tensor_word_family
@@ -244,9 +280,7 @@ theorem exists_uniform_physical_soft_improving_family
       let Phi := ((EuclideanSpace.basisFun (extConfig) ℂ).tensorProduct
         (EuclideanSpace.basisFun (midConfig) ℂ)).repr
       let Tcoord := U.trans Phi.symm
-      let Tm := Tcoord.trans (TensorProduct.commIsometry ℂ
-        (HE)
-        (HM))
+      let Tm := Tcoord.trans (TensorProduct.commIsometry ℂ (HE) (HM))
       let heatWeight := t * (2 : ℝ) ^ (m + 1)
       let clusterBase := 2 * (Real.exp (1 / 3 : ℝ) - 1)
       let order := max 1 ⌈(Real.log (max (1 : ℝ) ((N : ℝ) ^ (2 : ℕ))) -
@@ -261,12 +295,9 @@ theorem exists_uniform_physical_soft_improving_family
             (∑ j : Fin (m + 1), z ^ j.val • C j)
           let Zphys := fun z : ℂ ↦ ManyBody.place (X := fun _ ↦ Fin q) Ksites
             (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding (Z z))
-          ∃ (n : ℕ) (W : Fin n → Matrix (midConfig)
-              (midConfig) ℂ),
-            let Fops : Fin n → HM →L[ℂ]
-                HM := fun i ↦
-              Matrix.toEuclideanCLM (𝕜 := ℂ)
-              (n := midConfig) (W i)
+          ∃ (n : ℕ) (W : Fin n → Matrix (midConfig) (midConfig) ℂ),
+            let Fops : Fin n → HM →L[ℂ] HM := fun i ↦
+              Matrix.toEuclideanCLM (𝕜 := ℂ) (n := midConfig) (W i)
             n ≤ D ∧
             (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
               ((bond + 2) ^ k) (fun w ↦ W i
@@ -314,30 +345,19 @@ theorem exists_uniform_physical_soft_improving_family
                         S.map ((List.ofFn (fun j ↦ Fops (w j))).prod : _ →ₗ[ℂ] _)
                       Module.finrank ℂ grow ≤ D ^ r * Module.finrank ℂ S ∧
                         Submodule.IsViable (Delta ^ r / ((1 : ℝ) - delta) ^ (2 : ℕ)) grow Tc := by
-  have h2S : (2 : Fin 5) ∈ ({0, 2, 4} : Finset (Fin 5)) := by decide
   have hexp : (18 * ell + 2 * (k / ell)) * 2 = 36 * ell + 4 * (k / ell) := by omega
   have hWLlt (r : Fin (2 * ell)) : a + r.val < N := by omega
   have hWRlt (r : Fin (2 * ell)) : b + r.val < N := by omega
   have ht : 0 < t := lt_of_lt_of_le
     (mul_pos (by norm_num) (Nat.cast_pos.mpr (by omega))) hscale
-  have hlog : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ m))
   have hClusters := exists_five_region_soft_uniform_clusters
     (L := N + 1) (q := q) (ell := ell)
     (k1 := a + 1) (k2 := a + 2 * ell) (k3 := b + 1) (k4 := b + 2 * ell)
     (by omega) (by omega) (by omega) (by omega) (by omega)
     (by omega) (by omega) Φ h0 h1
-  have hq0 : 0 < q := by omega
-  have hlr : a + 2 * ell ≤ b + 1 := by omega
-  have hrL : b + 1 ≤ N + 1 := by omega
-  have hm0 : 0 < m := by omega
   intro Msoft xi upper D Delta Sbulk cuts A crossings Y Ksites eK J eJ
     beta midConfig extConfig HM HE HT split U Phi Tcoord Tm heatWeight clusterBase order bond
-  have hMsoft : 0 ≤ Msoft :=
-    add_nonneg (add_nonneg
-      (mul_nonneg (mul_nonneg (by norm_num) ht.le) (add_nonneg zero_le_one hlog))
-      (mul_nonneg (by norm_num) (Nat.cast_nonneg ell))) (by norm_num)
-  have hxi : 0 < xi := lt_min zero_lt_one (div_pos (mul_pos htau (pow_pos hg 2))
-    (mul_pos (by norm_num) (add_pos_of_nonneg_of_pos (add_nonneg hMsoft hg.le) (by norm_num))))
+  have hxi : 0 < xi := soft_residual_budget_pos ht hm htau hg
   refine hClusters.2.elim fun e he1 ↦ ⟨e, he1.elim fun x hx1 ↦ ⟨x, hx1.elim fun E hE1 ↦ ?_⟩⟩
   have hE4 : E ≤ 4 := hE1.2.2.2.2.1.trans (Nat.cast_le.mpr hClusters.1)
   have hlo : (e 2 : ℂ) • 1 ≤ Φ.partialHamiltonian (Finset.univ.filter
@@ -345,7 +365,7 @@ theorem exists_uniform_physical_soft_improving_family
     Matrix.le_iff.mpr (hE1.2.2.1 2)
   have hMPO := exists_uniform_native_soft_middle_mpo
     (N := N) (q := q) (l := a + 2 * ell) (r := b + 1) (m := m)
-    hq0 hlr hrL hm0 Φ h0 h1 (e 2) t xi hlo hscale hxi
+    (by omega) (by omega) (by omega) (by omega) Φ h0 h1 (e 2) t xi hlo hscale hxi
   refine ⟨E, hE1.1, hE1.2.1, hE1.2.2.1, hE1.2.2.2.1, hE4,
     hMPO.elim fun Acore hA1 ↦ ⟨Acore, hA1.elim fun C hC1 ↦ ⟨C, ?_⟩⟩⟩
   intro Z Zphys
@@ -362,52 +382,28 @@ theorem exists_uniform_physical_soft_improving_family
     WL WR hWL hWR hab hb hell hq hk Acore C hC1.1
   refine hPoly.elim fun n hn1 ↦ ⟨n, hn1.elim fun W hW1 ↦ ⟨W, ?_⟩⟩
   intro Fops
-  have hnD : n ≤ D := by
-    refine hW1.1.trans_eq ?_
-    dsimp only [D]
-    rw [← pow_mul, hexp]
+  have hnD : n ≤ D := hW1.1.trans_eq (by dsimp only [D]; rw [← pow_mul, hexp])
   refine ⟨hnD, hW1.2.1, ?_⟩
   intro p hpl hpu z Fraw G Ghat
   have hfam := hE1.2.2.2.2.2 p t m hpl hpu ht hm
-  have hG : G.IsHermitian := hfam.1
-  have hGnorm : ‖G‖ ≤ Msoft := hfam.2.1
-  have hp2upper : p 2 ≤ e 2 := hpu 2 h2S
   have hPlacedError :
       ‖cfc (Real.softTruncation t m) (A 2 - (p 2 : ℂ) • 1) - Zphys (z : ℂ)‖ ≤ xi :=
-    (hC1.2.2 (p 2) hp2upper).2.2.2
-  have hp2 : ((p 2 : ℂ) • (1 : Matrix (Fin (N + 1) → Fin q)
-      (Fin (N + 1) → Fin q) ℂ)).IsHermitian :=
-    isHermitian_one.smul (Complex.conj_ofReal _)
-  have hF2 : (Fraw 2).IsHermitian := hp2.add
-    (cfc_predicate (Real.softTruncation t m) (A 2 - (p 2 : ℂ) • 1))
-  have hGhat : Ghat.IsHermitian := ((hG.sub hF2).add hp2).add (hC1.2.1 z).2
-  have hError : ‖G - Ghat‖ ≤ xi := by
-    have hsub : G - Ghat =
-        cfc (Real.softTruncation t m) (A 2 - (p 2 : ℂ) • 1) - Zphys (z : ℂ) := by
-      dsimp only [Ghat, Fraw]
-      rw [sub_add_eq_sub_sub, sub_add_eq_sub_sub, sub_sub_cancel, add_sub_cancel_left]
-    rwa [hsub]
-  have hNorm : ‖Ghat‖ ≤ Msoft + xi :=
-    (norm_le_norm_add_norm_sub G Ghat).trans (add_le_add hGnorm hError)
+    (hC1.2.2 (p 2) (hpu 2 (by decide))).2.2.2
+  obtain ⟨hGhat, hError, hNorm⟩ : Ghat.IsHermitian ∧ ‖G - Ghat‖ ≤ xi ∧ ‖Ghat‖ ≤ Msoft + xi :=
+    replace_middle_bounds hfam.1 (cfc_predicate (Real.softTruncation t m) (A 2 - (p 2 : ℂ) • 1))
+      (hC1.2.1 z).2 hfam.2.1 hPlacedError
   let PL := Fraw 0 - ∑ j, (e j : ℂ) • (1 : Matrix (Fin (N + 1) → Fin q)
     (Fin (N + 1) → Fin q) ℂ) + (p 2 : ℂ) • 1
   have hFsupport (j : Fin 5) : ManyBody.IsSupportedOn (Fraw j)
       (interval (N + 1) (cuts j.castSucc) (cuts j.succ)) := by
     change _ ∈ ManyBody.supportedOperators _ _
-    have hAmem : A j ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-        (interval (N + 1) (cuts j.castSucc) (cuts j.succ) : Finset (Fin (N + 1))) :=
-      isSupportedOn_sum_internal_bonds (N + 1) q (cuts j.castSucc) (cuts j.succ) Φ
-    exact add_mem (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))
-      (ManyBody.cfc_mem_supportedOperators _
-        (sub_mem hAmem
-          (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))))
+    exact shift_cfc_mem_supportedOperators _ _
+      (isSupportedOn_sum_internal_bonds (N + 1) q (cuts j.castSucc) (cuts j.succ) Φ)
   have hPL : ManyBody.IsSupportedOn PL (interval (N + 1) 0 (a + 1)) := by
     change _ ∈ ManyBody.supportedOperators _ _
     exact add_mem (sub_mem (hFsupport 0) (sum_mem fun j _ ↦
       SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _))))
       (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))
-  have hPR : ManyBody.IsSupportedOn (Fraw 4) (interval (N + 1) (b + 2 * ell) (N + 1)) :=
-    hFsupport 4
   have hAlphabet :
       (∑ i, Sum.elim (Sum.elim WL WR) ![PL, Zphys (z : ℂ), Fraw 4] i) = Ghat :=
     actual_three_bulk_replacement_sum (N + 1) a b ell hell hab hb Φ.term
@@ -415,18 +411,15 @@ theorem exists_uniform_physical_soft_improving_family
   have hpolyDecomp (Q : Polynomial ℂ) (hQ : Q.natDegree ≤ k) :
       ∃ M : Fin n → Matrix extConfig extConfig ℂ,
         Polynomial.aeval Ghat Q = (∑ i, M i ⊗ₖ W i).submatrix split split :=
-    (hW1.2.2 (z : ℂ) PL (Fraw 4) hPL hPR Q hQ).imp fun _ hM ↦ hAlphabet ▸ hM.1
+    (hW1.2.2 (z : ℂ) PL (Fraw 4) hPL (hFsupport 4) Q hQ).imp fun _ hM ↦ hAlphabet ▸ hM.1
   refine ⟨hGhat, hPlacedError, hError, hNorm, ?_⟩
   intro Hraw hRaw mu0 hmu0 hgap original target Tc
-  have hcomp := hfam.2.2 mu0 g tau T0 T1
-    hmu0 hg htau htau1 hgap hT0 htfloor hT1 hO hR
-  have happrox :
-      let V := Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues (E + g / 4)
-      V = Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues (E + 3 * g / 4) ∧
-        Module.finrank ℂ V = Module.finrank ℂ original ∧
-        Submodule.IsCloseTo (3 * tau / 200) V original ∧
-        Submodule.IsCloseTo (3 * tau / 200) original V :=
-    hcomp.2.2.2 Ghat hGhat hError
+  have hcomp := hfam.2.2 mu0 g tau T0 T1 hmu0 hg htau htau1 hgap hT0 htfloor hT1 hO hR
+  have happrox : target = Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues
+        (E + 3 * g / 4) ∧ Module.finrank ℂ target = Module.finrank ℂ original ∧
+      Submodule.IsCloseTo (3 * tau / 200) target original ∧
+        Submodule.IsCloseTo (3 * tau / 200) original target := by
+    convert hcomp.2.2.2 Ghat hGhat hError using 0
   exact ⟨hcomp.2.2.1, happrox.1, happrox.2.1, happrox.2.2.1, happrox.2.2.2,
     exists_uniformly_contracting_tensor_word_family
       (sigma := Fin (N + 1) → Fin q) (mu := extConfig) (nu := midConfig)

@@ -108,7 +108,8 @@ theorem IsMPU.exists_standardForm_fixed_gateDims_of_path
     have h := hr'.symm.trans hR₀
     have h' : ((r' : ℝ) / d') = (R : ℝ) / d' :=
       Real.logb_injOn_pos (by norm_num : (1 : ℝ) < 2)
-        (div_pos (by exact_mod_cast hr'pos) hd') (div_pos (by exact_mod_cast hR₀pos) hd') h
+        (div_pos (Nat.cast_pos.mpr hr'pos : (0 : ℝ) < r') hd')
+        (div_pos (Nat.cast_pos.mpr hR₀pos : (0 : ℝ) < R) hd') h
     have : (r' : ℝ) = R := by
       field_simp at h'
       exact h'
