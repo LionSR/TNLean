@@ -352,8 +352,8 @@ theorem exists_fixed_bandwidth_five_region_low_energy_family
       (interval L (a + ell) (b + ell + 1) \ interval L (a + ell) (b + ell + 1)).card +
         (interval L (a + ell) (b + ell + 1) \ interval L (a + ell) (b + ell + 1)).card ≤
           2 * ell := by simp
-  exact ⟨hreg.1, hreg.2.1, hreg.2.2 hab hbL
-    (interval L (a + ell) (b + ell + 1)) hcollar Φ h0 h1⟩
+  exact ⟨hreg.1, hreg.2.1, by
+    convert hreg.2.2 hab hbL (interval L (a + ell) (b + ell + 1)) hcollar Φ h0 h1 using 0⟩
 
 end FixedBandwidthLowEnergyFamily
 
@@ -505,11 +505,11 @@ theorem exists_fixed_bandwidth_five_region_canonical_low_energy_family
                   ((hmin.2 (eta - 3 * w)).trans
                     (congrArg (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues)
                       (add_sub_assoc (minEigenvalue hRaw) eta (3 * w)).symm))
-              map_mid2_tail4 (ht.2 eta hbuffer hetaLD)
+              by convert (map_mid2_tail4 (ht.2 eta hbuffer hetaLD)
                 (fun hup ↦ Eq.mp (congrArg (fun T ↦ Submodule.IsCloseTo (1 / 200) T higher)
                   (hmin.2 eta)) hup)
                 (fun hlo ↦ Eq.mp (congrArg (Submodule.IsCloseTo (1 / 200) lower)
-                  hidentityLower) hlo)⟩⟩⟩
+                  hidentityLower) hlo)) using 0⟩⟩⟩
 
 end CanonicalLowDensityFamily
 

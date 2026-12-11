@@ -76,10 +76,10 @@ theorem fnwThreeBlockConfigEquiv_symm_apply_apply
 \(F_{\ell+m}(\Phi(\mu^r))\). -/
 noncomputable def fnwLeftOverlapMap
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     FNWBoundaryFamilySpace (D := D) (Fin r → α) →ₗ[ℂ]
       EuclideanSpace ℂ (Fin ((ℓ + m) + r) → α) := by
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   exact
     { toFun := fun Φ => WithLp.toLp 2 fun σ =>
         let blocks := (fnwThreeBlockConfigEquiv ℓ m r).symm σ
@@ -101,10 +101,10 @@ noncomputable def fnwLeftOverlapMap
 \(F_{m+r}(\Psi(\mu^\ell))\). -/
 noncomputable def fnwRightOverlapMap
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)) →ₗ[ℂ]
       EuclideanSpace ℂ (Fin ((ℓ + m) + r) → α) := by
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   exact
     { toFun := fun Ψ => WithLp.toLp 2 fun σ =>
         let blocks := (fnwThreeBlockConfigEquiv ℓ m r).symm σ
@@ -129,10 +129,10 @@ theorem fnwLeftOverlapMap_apply_append
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ)
     (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (μℓ : (Fin ℓ → α)) (μm : (Fin m → α)) (μr : (Fin r → α)) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     fnwLeftOverlapMap ρ hρ A ℓ m r Φ (Fin.append (Fin.append μℓ μm) μr) =
       fnwBoundaryMapCLM ρ hρ A (ℓ + m) (Φ.ofLp μr) (Fin.append μℓ μm) := by
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   simp [fnwLeftOverlapMap]
 
 omit [DecidableEq α] in
@@ -143,10 +143,10 @@ theorem fnwRightOverlapMap_apply_append
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ)
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (μℓ : (Fin ℓ → α)) (μm : (Fin m → α)) (μr : (Fin r → α)) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     fnwRightOverlapMap ρ hρ A ℓ m r Ψ (Fin.append (Fin.append μℓ μm) μr) =
       fnwBoundaryMapCLM ρ hρ A (m + r) (Ψ.ofLp μℓ) (Fin.append μm μr) := by
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   simp [fnwRightOverlapMap]
 
 /-- The right-spectator family obtained by splitting the full FNW ground vector
@@ -189,12 +189,12 @@ adjoint left word to the left of the boundary matrix. -/
 theorem fnwBoundaryMapCLM_append_eq_leftWord
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (K L : ℕ)
     (B : Mat) (u : (Fin K → α)) (τ : (Fin L → α)) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     fnwBoundaryMapCLM ρ hρ A (K + L) B (Fin.append u τ) =
       fnwBoundaryMapCLM ρ hρ A L
         ((Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn u))ᴴ * B) τ := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   simp only [fnwBoundaryMapCLM_apply, fnwBoundaryMap_apply,
     List.ofFn_fin_append, Kraus.evalWord_append, Matrix.conjTranspose_mul,
     Matrix.mul_assoc]
@@ -208,12 +208,12 @@ adjoint right word to the right of the boundary matrix. -/
 theorem fnwBoundaryMapCLM_append_eq_rightWord
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (K L : ℕ)
     (B : Mat) (u : (Fin K → α)) (τ : (Fin L → α)) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     fnwBoundaryMapCLM ρ hρ A (K + L) B (Fin.append u τ) =
       fnwBoundaryMapCLM ρ hρ A K
         (B * (Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn τ))ᴴ) u := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   simp only [fnwBoundaryMapCLM_apply, fnwBoundaryMap_apply,
     List.ofFn_fin_append, Kraus.evalWord_append, Matrix.conjTranspose_mul,
     Matrix.mul_assoc]
@@ -223,11 +223,11 @@ omit [DecidableEq α] in
 boundary vector at the associated total length. -/
 theorem fnwLeftOverlapMap_fullGroundFamily
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ) (B : Mat) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     fnwLeftOverlapMap ρ hρ A ℓ m r (fnwLeftFullGroundFamily A r B) =
       fnwBoundaryMapCLM ρ hρ A ((ℓ + m) + r) B := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   apply PiLp.ext
   intro σ
   rw [← (fnwThreeBlockConfigEquiv ℓ m r).apply_symm_apply σ]
@@ -242,11 +242,11 @@ omit [DecidableEq α] in
 FNW boundary vector, with the total length associated to the three blocks. -/
 theorem fnwRightOverlapMap_fullGroundFamily
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ) (B : Mat) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     fnwRightOverlapMap ρ hρ A ℓ m r (fnwRightFullGroundFamily A ℓ B) =
       fnwBoundaryMapCLM ρ hρ A ((ℓ + m) + r) B := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   apply PiLp.ext
   intro σ
   rw [← (fnwThreeBlockConfigEquiv ℓ m r).apply_symm_apply σ]
@@ -285,7 +285,7 @@ theorem inner_fnwLeftOverlapMap_fnwRightOverlapMap
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ)
     (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α))) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     inner ℂ (fnwLeftOverlapMap ρ hρ A ℓ m r Φ)
         (fnwRightOverlapMap ρ hρ A ℓ m r Ψ) =
       ∑ μℓ : (Fin ℓ → α), ∑ μr : (Fin r → α),
@@ -296,7 +296,7 @@ theorem inner_fnwLeftOverlapMap_fnwRightOverlapMap
             (Ψ.ofLp μℓ *
               (Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn μr))ᴴ)) := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   rw [PiLp.inner_apply]
   trans ∑ p : ((Fin ℓ → α) × (Fin m → α)) × (Fin r → α),
       inner ℂ
@@ -331,10 +331,10 @@ private theorem fnwPosDef_nonsingInverse_mul (ρ : Mat) (hρ : ρ.PosDef) :
 exactly the pairing of the corresponding aggregate summands. -/
 theorem inner_conjTranspose_mul_mul_conjTranspose_eq_aggregateSummands
     (ρ : Mat) (hρ : ρ.PosDef) (U V X Y : Mat) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     inner ℂ (Uᴴ * X) (Y * Vᴴ) =
       inner ℂ (X * ρ * V * ρ⁻¹) (U * Y) := by
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   rw [Matrix.rhoWeighted_inner ρ hρ, Matrix.rhoWeighted_inner ρ hρ]
   simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
     Matrix.conjTranspose_nonsing_inv, hρ.isHermitian.eq]
@@ -367,7 +367,7 @@ theorem sum_inner_overlapFibers_eq_inner_aggregates
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ r : ℕ)
     (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α))) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     ∑ μℓ : (Fin ℓ → α), ∑ μr : (Fin r → α),
         inner ℂ
           ((Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn μℓ))ᴴ * Φ.ofLp μr)
@@ -375,7 +375,7 @@ theorem sum_inner_overlapFibers_eq_inner_aggregates
             (Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn μr))ᴴ) =
       inner ℂ (fnwLeftOverlapAggregate ρ A r Φ)
         (fnwRightOverlapAggregate A ℓ Ψ) := by
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   rw [fnwLeftOverlapAggregate, fnwRightOverlapAggregate, sum_inner]
   simp_rw [inner_sum]
   rw [Finset.sum_comm]
@@ -393,7 +393,7 @@ theorem inner_overlap_sub_inner_aggregates
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ)
     (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α))) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     inner ℂ (fnwLeftOverlapMap ρ hρ A ℓ m r Φ)
         (fnwRightOverlapMap ρ hρ A ℓ m r Ψ) -
       inner ℂ (fnwLeftOverlapAggregate ρ A r Φ)
@@ -405,9 +405,9 @@ theorem inner_overlap_sub_inner_aggregates
           inner ℂ (fnwLeftMiddleBoundary A Φ p)
             (fnwRightMiddleBoundary A Ψ p)) := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   rw [inner_fnwLeftOverlapMap_fnwRightOverlapMap,
-    ← sum_inner_overlapFibers_eq_inner_aggregates]
+    ← sum_inner_overlapFibers_eq_inner_aggregates ρ hρ]
   simp only [fnwLeftMiddleBoundary, fnwRightMiddleBoundary,
     Fintype.sum_prod_type, Finset.sum_sub_distrib]
 
@@ -450,10 +450,10 @@ virtual boundary. -/
 theorem fnwLeftOverlapAggregate_fullGroundFamily
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
     (hρfix : Kraus.transferMap A ρ = ρ) (r : ℕ) (B : Mat) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     fnwLeftOverlapAggregate ρ A r (fnwLeftFullGroundFamily A r B) = B := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   have hpow : (Kraus.transferMap A ^ r) ρ = ρ := by
     induction r with
     | zero => simp
@@ -498,10 +498,10 @@ virtual boundary. -/
 theorem fnwRightOverlapAggregate_fullGroundFamily
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
     (hA : IsLeftCanonical A) (ℓ : ℕ) (B : Mat) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     fnwRightOverlapAggregate A ℓ (fnwRightFullGroundFamily A ℓ B) = B := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   have hword :
       ∑ μℓ : (Fin ℓ → α),
         Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn μℓ) *

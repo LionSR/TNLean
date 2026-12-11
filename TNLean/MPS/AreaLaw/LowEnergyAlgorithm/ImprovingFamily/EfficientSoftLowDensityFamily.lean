@@ -77,6 +77,23 @@ open ManyBody.BondInteraction (isSupportedOn_sum_internal_bonds)
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
+/-- A shifted soft truncation of the internal bonds of an interval is supported on it. -/
+private lemma soft_shifted_partial_isSupportedOn {N q : ℕ}
+    (Φ : ManyBody.BondInteraction (N + 1) q) (l r m : ℕ) (c t : ℝ) :
+    ManyBody.IsSupportedOn ((c : ℂ) • 1 + cfc (Real.softTruncation t m)
+      (Φ.partialHamiltonian (Finset.univ.filter
+        (fun i : Fin N ↦ l ≤ i.val ∧ i.val + 1 < r)) - (c : ℂ) • 1))
+      (interval (N + 1) l r) := by
+  change _ ∈ ManyBody.supportedOperators _ _
+  let V := ManyBody.supportedOperators (fun _ ↦ Fin q)
+    (interval (N + 1) l r : Finset (Fin (N + 1)))
+  have hAmem : Φ.partialHamiltonian (Finset.univ.filter
+      (fun i : Fin N ↦ l ≤ i.val ∧ i.val + 1 < r)) ∈ V :=
+    isSupportedOn_sum_internal_bonds (N + 1) q l r Φ
+  exact add_mem (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))
+    (ManyBody.cfc_mem_supportedOperators _
+      (sub_mem hAmem (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))))
+
 open Classical in
 /-- The original interactions determine one common polynomial matrix family before every
 admissible soft center. For each center, the represented approximant has a polynomial
@@ -241,8 +258,7 @@ theorem exists_soft_low_density_polynomial_core
     (cfc_predicate (Real.softTruncation t m) (A 2 - (p 2 : ℂ) • 1))
   have hGhat : Ghat.IsHermitian := ((hG.sub hF2).add hp2).add (hZherm z).2
   have hError : ‖G - Ghat‖ ≤ xi := by
-    convert hPlacedError using 1
-    congr 1
+    refine (congrArg norm ?_).trans_le hPlacedError
     dsimp only [Ghat, Fraw]
     abel
   have hNorm : ‖Ghat‖ ≤ Msoft + xi :=
@@ -253,33 +269,19 @@ theorem exists_soft_low_density_polynomial_core
   · let PL := Fraw 0 - ∑ j, (e j : ℂ) • (1 : Matrix (Fin (N + 1) → Fin q)
       (Fin (N + 1) → Fin q) ℂ) + (p 2 : ℂ) • 1
     have hFsupport (j : Fin 5) : ManyBody.IsSupportedOn (Fraw j)
-        (interval (N + 1) (cuts j.castSucc) (cuts j.succ)) := by
-      change _ ∈ ManyBody.supportedOperators _ _
-      let V := ManyBody.supportedOperators (fun _ ↦ Fin q)
-        (interval (N + 1) (cuts j.castSucc) (cuts j.succ) : Finset (Fin (N + 1)))
-      have hAmem : A j ∈ V :=
-        isSupportedOn_sum_internal_bonds (N + 1) q (cuts j.castSucc) (cuts j.succ) Φ
-      change _ ∈ ManyBody.supportedOperators _ _
-      exact add_mem (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))
-        (ManyBody.cfc_mem_supportedOperators _
-          (sub_mem hAmem (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))))
+        (interval (N + 1) (cuts j.castSucc) (cuts j.succ)) :=
+      soft_shifted_partial_isSupportedOn Φ _ _ m (p j) t
     have hPL : ManyBody.IsSupportedOn PL (interval (N + 1) 0 (a + 1)) := by
       change _ ∈ ManyBody.supportedOperators _ _
-      let V := ManyBody.supportedOperators (fun _ ↦ Fin q)
-        (interval (N + 1) 0 (a + 1) : Finset (Fin (N + 1)))
-      have hFmem : Fraw 0 ∈ V := hFsupport 0
-      change _ ∈ ManyBody.supportedOperators _ _
-      exact add_mem (sub_mem hFmem (sum_mem fun j _ ↦
+      exact add_mem (sub_mem (hFsupport 0) (sum_mem fun j _ ↦
         SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _))))
         (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))
-    have hPR : ManyBody.IsSupportedOn (Fraw 4) (interval (N + 1) (b + 2 * ell) (N + 1)) :=
-      hFsupport 4
     have hAlphabet :
         (∑ i, Sum.elim (Sum.elim WL WR) ![PL, Zphys (z : ℂ), Fraw 4] i) = Ghat :=
       actual_three_bulk_replacement_sum (N + 1) a b ell hell hab (by simpa using hb) Φ.term
         Fraw (fun j ↦ (e j : ℂ) • 1) (Zphys (z : ℂ)) ((p 2 : ℂ) • 1)
     intro Q hQ
-    obtain ⟨M, hMatrix, _hTensor⟩ := hWpoly (z : ℂ) PL (Fraw 4) hPL hPR Q hQ
+    obtain ⟨M, hMatrix, _hTensor⟩ := hWpoly (z : ℂ) PL (Fraw 4) hPL (hFsupport 4) Q hQ
     refine ⟨M, ?_⟩
     have hEval := congrArg (fun B : Matrix (Fin (N + 1) → Fin q)
         (Fin (N + 1) → Fin q) ℂ ↦ Polynomial.aeval B Q) hAlphabet.symm
@@ -694,7 +696,8 @@ theorem exists_calibrated_efficient_soft_low_density_family (q : ℕ) (hq : 2 �
       (D := (D : ℝ)) (Cc := Cc) (m := m) (k := k) hw hw1 h3w heta34 hmu30 hmuE hE4 hC0 hC4
       rfl htfloor hTfloor htau1 hxi hxi1 (min_le_right _ _) hMs hR hDelta hD0 hGnorm
   obtain ⟨hTlo, hHi, hLo, hview⟩ := hwins eta T _ w hhwin hw h3w hUt hUT hTo hrho1w
-  exact ⟨hrho1, hTlo, hHi.of_le hlo1, hLo.of_le hlo0, hDD, hview⟩
+  exact ⟨hrho1, by convert hTlo using 0, by convert hHi.of_le hlo1 using 0,
+    by convert hLo.of_le hlo0 using 0, by convert hDD using 0, by convert hview using 0⟩
 
 end EfficientSoftLowDensityCalibration
 

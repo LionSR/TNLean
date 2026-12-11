@@ -167,7 +167,7 @@ theorem exists_transposition_certificate_of_square_ranks
         Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one]
       exact congrArg (Fintype.equivFin (Fin d)).symm (Fin.ext (by simp [Fin.modNat]))
   let z' : Matrix.unitaryGroup (Fin 2 → Fin d) ℂ :=
-    ⟨Matrix.reindex e e (z : Matrix _ _ ℂ), Matrix.reindex_mem_unitaryGroup e _ z.property⟩
+    ⟨_, Matrix.reindex_mem_unitaryGroup e _ z.property⟩
   have hcert' : Matrix.reindex (Equiv.prodCongr L R) (Equiv.refl _) (SourceFactors.sourceU W T) =
       c • ((z' : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) ⊗ₖ
           (z' : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ)ᵀ) *
