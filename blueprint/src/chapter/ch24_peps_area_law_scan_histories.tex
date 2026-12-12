@@ -2100,11 +2100,12 @@ The finite-leaf estimates below follow the charge-energy argument in
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.mem_truncationSet_of_not_far,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.state_far_compl_subset_truncationSet,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_far_compl_subset_truncationSet}
+    \leanok
     \uses{def:al_scan_actual_histories}
     If $8Km\le L$, then $V^c\subseteq S_0=\{x\in A:d(x)\le L\}$ at every
     completed and pre-charge status.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     Initial far assignments persist by Lemma~\ref{thm:al_scan_consumed_slots},
     and every other site lies in $A$ with depth $\le 8gm+5m+r\le 8Km\le L$.
 \end{proof}
@@ -2112,6 +2113,7 @@ The finite-leaf estimates below follow the charge-energy argument in
 \begin{definition}[Physical status marginal regions]
     \label{def:al_scan_status_marginals}
     \lean{TNLean.PEPS.AreaLaw.Scan.statusMarginalRegions}
+    \leanok
     \uses{def:al_scan_actual_histories}
     The five physical marginal regions at a status $(P_0,Y,V)$ are
     $XU=P_0$, $V$, $Y$, $U=P_0\cap\{d>0\}$, and $UY=(P_0\cup Y)\cap\{d>0\}$.
@@ -2120,6 +2122,7 @@ The finite-leaf estimates below follow the charge-energy argument in
 \begin{lemma}[One cut bound for every physical status]
     \label{thm:al_scan_common_status_budget}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_statusMarginal_cutLogBudget_le_log}
+    \leanok
     \uses{thm:al_scan_nonfar_compact,def:al_scan_status_marginals,thm:al_scan_status_cuts,thm:al_lattice_crossing_budget,thm:al_exact_cut_budget}
     Fix $q\ge1$, interaction range $R$, and $C_r\ge0$. There exists $C_B>0$
     such that whenever $n\ge2$, $T\ne\varnothing$,
@@ -2133,7 +2136,7 @@ The finite-leaf estimates below follow the charge-energy argument in
     parameter $\mathcal B_Q$ of every $Q\in\{XU,V,Y,U,UY\}$ at every completed
     ($k\le nm$) and pre-charge ($k+1\le nm$) status.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     By Lemma~\ref{thm:al_scan_nonfar_compact}, $XU,Y,U,UY\subseteq V^c\subseteq S_0$,
     and $\mathcal B_V=\mathcal B_{V^c}$; combining~(\ref{eq:al_scan_status_cuts})
     with Lemma~\ref{thm:al_lattice_crossing_budget} gives the uniform bound
@@ -2145,6 +2148,7 @@ The finite-leaf estimates below follow the charge-energy argument in
     \lean{TNLean.PEPS.AreaLaw.Scan.tailRadius_antitone_budget,
         TNLean.PEPS.AreaLaw.Scan.tailRadius_eq_div_sqrt,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.log_surprisalMoment_truncated_regionState_le_common}
+    \leanok
     \uses{thm:al_scan_actual_marginal_tails,thm:al_exact_cut_budget}
     Under the hypotheses of Lemma~\ref{thm:al_scan_actual_marginal_tails}, if
     $\mathcal B_Q\le\mathcal B$, then with $C_0=512\mathrm e(2/g)$ and
@@ -2154,7 +2158,7 @@ The finite-leaf estimates below follow the charge-energy argument in
         \label{eq:al_scan_common_moment}
     \end{align}
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     Since $B\mapsto\bigl(32\sqrt{(1+\vartheta)B}\bigr)^{-1}$ is nonincreasing,
     $\mathcal B_Q\le\mathcal B$ and~(\ref{eq:al_scan_actual_marginal_moment})
     yield~(\ref{eq:al_scan_common_moment}).
@@ -2182,6 +2186,7 @@ The finite-leaf estimates below follow the charge-energy argument in
 \begin{lemma}[One truncated vector for all physical marginal inputs]
     \label{thm:al_scan_common_status_moments}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_statusMarginal_moment_bounds}
+    \leanok
     \uses{thm:al_scan_exists_marginal_tails,thm:al_scan_common_status_budget,thm:al_scan_common_moment_interval}
     Fix $R$, $J\ge0$, $\Delta>0$, and $C_{\mathrm{card}}\ge0$. There exist
     $C_{\mathrm{tr}}>0$ and (for each $q\ge1$) $C_B>0$ such that under the
@@ -2194,7 +2199,7 @@ The finite-leaf estimates below follow the charge-energy argument in
     (\ref{eq:al_scan_common_moment}) holds for all five status regions $Q$ and
     all $|u|\le c_0/\sqrt{\mathcal B}$.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     Combine Lemmas~\ref{thm:al_scan_exists_marginal_tails},
     \ref{thm:al_scan_common_status_budget}, and
     \ref{thm:al_scan_common_moment_interval}.
@@ -2204,12 +2209,13 @@ The finite-leaf estimates below follow the charge-energy argument in
     \label{thm:al_scan_status_scale_separation}
     \lean{TNLean.PEPS.AreaLaw.Scan.eight_mul_bandCount_mul_le,
         TNLean.PEPS.AreaLaw.Scan.eventually_status_scale_separation}
+    \leanok
     For $C_r\ge0$, $0<\kappa<\mu$, and $\ell\in\mathbb R$, all sufficiently
     large $n$ with $L=\lfloor n^{1-\ell}\rfloor$, $m=\lfloor n^\mu\rfloor$,
     $D=\lceil n^\kappa\rceil$, and $K=\lfloor L/(8m)\rfloor$ satisfy
     (\ref{eq:al_scan_common_status_scales}).
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     For large $n$, $C_r(\log n)^2\le n^\kappa\le D$, $4D\le 8n^\kappa\le m$,
     and $8Km\le L$.
 \end{proof}
@@ -2217,28 +2223,31 @@ The finite-leaf estimates below follow the charge-energy argument in
 \begin{lemma}[Quadratic volume of the compact collar]
     \label{thm:al_scan_compact_quadratic_volume}
     \lean{ManyBody.card_filter_ambientDepth_le_quadratic}
+    \leanok
     \uses{thm:al_scan_ambient_rows}
     If $T\ne\varnothing$, $L\le n$, $|T|\le Cn^2$, and
     $|T_d\setminus T_{d-1}|\le n$ ($1\le d\le L$), then
     $|A\cap T_L|\le(C+1)n^2$.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     Summing layers gives $|A\cap T_L|\le|T_L|\le|T|+nL\le(C+1)n^2$.
 \end{proof}
 
 \begin{lemma}[Positive rounded band count]
     \label{thm:al_scan_positive_source_bands}
     \lean{TNLean.PEPS.AreaLaw.Scan.eventually_one_le_source_bandCount}
+    \leanok
     For $0<\mu<1-\ell$, all sufficiently large $n$ satisfy
     $K=\lfloor\lfloor n^{1-\ell}\rfloor/(8\lfloor n^\mu\rfloor)\rfloor\ge1$.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     For large $n$, $8\lfloor n^\mu\rfloor\le 8n^\mu\le\lfloor n^{1-\ell}\rfloor$.
 \end{proof}
 
 \begin{lemma}[Physical marginal moments at the source scales]
     \label{thm:al_scan_source_status_moments}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_source_statusMarginal_moment_bounds}
+    \leanok
     \uses{thm:al_scan_compact_quadratic_volume,thm:al_scan_positive_source_bands,thm:al_scan_status_scale_separation,thm:al_scan_common_status_moments}
     Fix $R$, $J\ge0$, $\Delta>0$, $C_T\ge0$, $0<\ell<1$, and
     $0<\kappa<\mu<1-\ell$. There exist $C_{\mathrm{tr}}>0$, $N\ge2$, and (for
@@ -2250,7 +2259,7 @@ The finite-leaf estimates below follow the charge-energy argument in
     has $K\ge1$ and all conclusions of
     Lemma~\ref{thm:al_scan_common_status_moments}.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     Combine Lemmas~\ref{thm:al_scan_status_scale_separation},
     \ref{thm:al_scan_compact_quadratic_volume},
     \ref{thm:al_scan_positive_source_bands}, and

@@ -353,6 +353,7 @@ with marginals taken in the final normalized vector of
 \begin{lemma}[Uniform bound for the logarithmic radius derivative]
     \label{thm:peps_patch_uniform_log_radius_derivative}
     \lean{ManyBody.exists_hasDerivAt_log_regularizedPatchObjective_exp_neg_uniform}
+    \leanok
     Fix $X_0,\ldots,X_{m-1}\subseteq V$, $a_j\ge0$ with $\kappa=\sum_j a_j$,
     and a unit vector $\Omega\in\mathcal H_V$.
     For $x\in\mathcal D$, set
@@ -367,7 +368,7 @@ with marginals taken in the final normalized vector of
     Source: the
     \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L433-L451}{uniform local Lipschitz estimate for regularized patches}.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:peps_patch_radius_derivative,thm:peps_regularized_patch_bounds}
     Set $b=e^{-R}$ and $c=\kappa/2$.
     For $K_j=(x_j+bI)^{-a_j/2}$ and $D_j=\frac{a_j}{2}b(x_j+bI)^{-a_j/2-1}$, Lemma~\ref{thm:peps_regularized_patch_bounds} gives

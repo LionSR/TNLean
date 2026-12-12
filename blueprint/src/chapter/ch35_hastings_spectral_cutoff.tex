@@ -107,12 +107,13 @@ $\|M_LO_L\|$~\cite{gap:hastings07_spectral_cutoff_threshold}).
 
 \begin{lemma}[Cut-offs on disjoint regions commute]
     \label{thm:hastings_spectral_cutoff_commute}
+    \leanok
     \uses{thm:hastings_spectral_cutoff_support,thm:peps_disjoint_region_interactions_commute}
     If $M=M^\dagger$ and $M'=(M')^\dagger$ are supported on disjoint regions
     $X$ and $Y$, then $[O_\theta(M),O_{\theta'}(M')]=0$ for all
     $\theta,\theta'\in\R$; in particular, $[O_L,O_R]=0$.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     By Lemma~\ref{thm:hastings_spectral_cutoff_support}, $O_\theta(M)$ and
     $O_{\theta'}(M')$ are supported on disjoint regions $X$ and $Y$, hence
     commute by Lemma~\ref{thm:peps_disjoint_region_interactions_commute}.
