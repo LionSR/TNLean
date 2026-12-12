@@ -54,7 +54,7 @@ private theorem trace_mul_transferMap_pow {d k : ℕ} {b : MPSTensor d k}
       (τ * (Kraus.transferMap b ^ a) M).trace = (τ * M).trace
   | 0, M => by simp
   | a + 1, M => by
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     have hstep : ∀ Z, (τ * Kraus.transferMap b Z).trace = (τ * Z).trace := fun Z ↦ by
       have h := Kraus.trace_mul_mapLM_adjoint b rfl τ Z
       simp only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.conjTranspose_conjTranspose] at h
@@ -85,9 +85,9 @@ theorem supportProj_mul_transferRemainder_supportProj_eq_zero {d k : ℕ}
   have h1U : Kraus.transferMap b 1 = 1 := Kraus.map_one_of_isUnital b hU
   have hPow : ∀ n : ℕ, P * ((Kraus.transferMap b ^ n) P) * P = P := fun n ↦ by
     induction n with
-    | zero => simp only [pow_zero, Module.End.one_apply, hP.2]
+    | zero => simp only [pow_zero, one_apply_eq_self, hP.2]
     | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply, hCompress, ih]
+      rw [pow_succ', mul_apply_eq_comp, hCompress, ih]
       have h1 := hCompress 1
       rw [h1U, Matrix.mul_one, hP.2] at h1
       exact h1.symm
@@ -306,6 +306,375 @@ private theorem tendsto_tsum_RP_zero {d k₁ k₂ : ℕ}
 
 /-! ### Anti-translation-invariant domain-wall contradiction and bijective limit matching -/
 
+/-- The range projection of an isometry onto the support of a positive fixed point of the adjoint
+channel is an orthogonal projection, invariant under the Kraus operators, fixing the state. -/
+private theorem supportProj_invariant_of_adjointMap_fixed {d k E : ℕ} {b : MPSTensor d k}
+    {τ : Matrix (Fin k) (Fin k) ℂ} (hτPSD : τ.PosSemidef) (hτFix : Kraus.adjointMap b τ = τ)
+    {K : Matrix (Fin k) (Fin E) ℂ} (hSupp : K * Kᴴ = hτPSD.supportProj) :
+    IsOrthogonalProjection (K * Kᴴ) ∧ (∀ i, (K * Kᴴ) * b i * (1 - K * Kᴴ) = 0) ∧
+      (K * Kᴴ) * τ = τ ∧ τ * (K * Kᴴ) = τ := by
+  have h0 := Kraus.lowerZero_of_posSemidef_fixedPoint (fun i ↦ (b i)ᴴ) τ hτPSD
+    (by simpa only [Kraus.map_apply, Matrix.conjTranspose_conjTranspose,
+      Kraus.adjointMap_apply] using hτFix)
+  refine ⟨by simpa only [Kraus.stationaryProj, ← hSupp] using h0.1, fun i ↦ by
+    simpa only [Kraus.stationaryProj, ← hSupp, Matrix.conjTranspose_mul, Matrix.conjTranspose_sub,
+      Matrix.conjTranspose_one, Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_zero,
+      Matrix.mul_assoc] using congrArg Matrix.conjTranspose (h0.2 i),
+    by rw [hSupp]; exact hτPSD.supportProj_mul_self,
+    by rw [hSupp]; exact hτPSD.mul_supportProj_self⟩
+
+/-- The partial isometry `X = K₁ U K₂ᴴ` built from a unitary `U` intertwining the compressed
+stationary states carries each support projection and stationary state to the other. -/
+private theorem partialIsometry_conj_stationary {k₁ k₂ E : ℕ}
+    {K₁ : Matrix (Fin k₁) (Fin E) ℂ} {K₂ : Matrix (Fin k₂) (Fin E) ℂ}
+    (hK₁ : K₁.IsIsometry) (hK₂ : K₂.IsIsometry) {U : Matrix (Fin E) (Fin E) ℂ}
+    (hU : U ∈ Matrix.unitaryGroup (Fin E) ℂ)
+    {τ₁ : Matrix (Fin k₁) (Fin k₁) ℂ} {τ₂ : Matrix (Fin k₂) (Fin k₂) ℂ}
+    (hτ₁L : K₁ * K₁ᴴ * τ₁ = τ₁) (hτ₁R : τ₁ * (K₁ * K₁ᴴ) = τ₁)
+    (hτ₂L : K₂ * K₂ᴴ * τ₂ = τ₂) (hτ₂R : τ₂ * (K₂ * K₂ᴴ) = τ₂)
+    (hUρ : U * (K₂ᴴ * τ₂ * K₂) * Uᴴ = K₁ᴴ * τ₁ * K₁)
+    {X : Matrix (Fin k₁) (Fin k₂) ℂ} {Y : Matrix (Fin k₂) (Fin k₁) ℂ}
+    (hX : X = K₁ * U * K₂ᴴ) (hY : Y = Xᴴ) :
+    X * Xᴴ = K₁ * K₁ᴴ ∧ Y * Yᴴ = K₂ * K₂ᴴ ∧ Yᴴ * τ₂ * Y = τ₁ ∧ Xᴴ * τ₁ * X = τ₂ := by
+  subst hY; subst hX
+  have hUHU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hU
+  have hUUH : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hU
+  have hUρ' : Uᴴ * (K₁ᴴ * τ₁ * K₁) * U = K₂ᴴ * τ₂ * K₂ := by
+    rw [← hUρ]; simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ, hUHU,
+      Matrix.one_mul, Matrix.mul_one]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+      Matrix.mul_assoc, ← Matrix.mul_assoc K₂ᴴ K₂, show K₂ᴴ * K₂ = 1 from hK₂, Matrix.one_mul,
+      ← Matrix.mul_assoc U, hUUH]
+  · simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+      Matrix.mul_assoc, ← Matrix.mul_assoc K₁ᴴ K₁, show K₁ᴴ * K₁ = 1 from hK₁, Matrix.one_mul,
+      ← Matrix.mul_assoc Uᴴ, hUHU]
+  · calc (K₁ * U * K₂ᴴ)ᴴᴴ * τ₂ * (K₁ * U * K₂ᴴ)ᴴ = K₁ * (U * (K₂ᴴ * τ₂ * K₂) * Uᴴ) * K₁ᴴ := by
+          simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+            Matrix.mul_assoc]
+      _ = K₁ * K₁ᴴ * τ₁ * (K₁ * K₁ᴴ) := by rw [hUρ]; simp only [Matrix.mul_assoc]
+      _ = τ₁ := by rw [hτ₁L, hτ₁R]
+  · calc (K₁ * U * K₂ᴴ)ᴴ * τ₁ * (K₁ * U * K₂ᴴ) = K₂ * (Uᴴ * (K₁ᴴ * τ₁ * K₁) * U) * K₂ᴴ := by
+          simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+            Matrix.mul_assoc]
+      _ = K₂ * K₂ᴴ * τ₂ * (K₂ * K₂ᴴ) := by rw [hUρ']; simp only [Matrix.mul_assoc]
+      _ = τ₂ := by rw [hτ₂L, hτ₂R]
+
+/-- Inverting a unitary gauge-phase relation `C₁ i = ω U C₂ i Uᴴ` with `‖ω‖ = 1`. -/
+private theorem unitPhase_unitary_relation_symm {d E : ℕ} {C₁ C₂ : MPSTensor d E} {ω : ℂ}
+    (hω : ‖ω‖ = 1) (U : Matrix.unitaryGroup (Fin E) ℂ)
+    (hRel : ∀ i, C₁ i =
+      ω • (U : Matrix (Fin E) (Fin E) ℂ) * C₂ i * (U : Matrix (Fin E) (Fin E) ℂ)ᴴ) (i : Fin d) :
+    C₂ i = ω⁻¹ • ((U⁻¹ : Matrix.unitaryGroup (Fin E) ℂ) : Matrix (Fin E) (Fin E) ℂ) * C₁ i *
+      ((U⁻¹ : Matrix.unitaryGroup (Fin E) ℂ) : Matrix (Fin E) (Fin E) ℂ)ᴴ := by
+  let Um : Matrix (Fin E) (Fin E) ℂ := U
+  have hUHU : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
+  have hωne : ω ≠ 0 := fun h0 ↦ by rw [h0, norm_zero] at hω; exact zero_ne_one hω
+  rw [show ((U⁻¹ : Matrix.unitaryGroup (Fin E) ℂ) : Matrix (Fin E) (Fin E) ℂ) = Umᴴ from rfl,
+    Matrix.conjTranspose_conjTranspose]
+  simpa only [Um, Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ hωne, one_smul,
+    Matrix.mul_assoc, ← Matrix.mul_assoc Umᴴ Um, hUHU, Matrix.one_mul, Matrix.mul_one]
+    using (congrArg (fun M ↦ ω⁻¹ • (Umᴴ * M * Um)) (hRel i)).symm
+
+/-- Along convergent unital channels with convergent invariant states, whose limit has a
+one-dimensional fixed space and non-unit spectrum in the disk of radius `q < 1`, the transfer-map
+remainders are bounded by `C ((1 + q) / 2) ^ a` uniformly from some index on. -/
+private theorem exists_uniform_transferRemainder_bound {d k : ℕ} [NeZero k]
+    {Bk : ℕ → MPSTensor d k} {bk : MPSTensor d k}
+    {σk : ℕ → Matrix (Fin k) (Fin k) ℂ} {τk : Matrix (Fin k) (Fin k) ℂ} {q : ℝ}
+    (hq0 : 0 ≤ q) (hq1 : q < 1)
+    (hBkU : ∀ n, Kraus.IsUnital (Bk n)) (hσkFix : ∀ n, Kraus.adjointMap (Bk n) (σk n) = σk n)
+    (hσkTr : ∀ n, (σk n).trace = 1) (hbkLim : Tendsto Bk atTop (𝓝 bk))
+    (hτkLim : Tendsto σk atTop (𝓝 τk)) (hbkU : Kraus.IsUnital bk)
+    (hτkFix : Kraus.adjointMap bk τk = τk) (hτkTr : τk.trace = 1)
+    (hbkDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap bk) 1) = 1)
+    (hbkSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap bk), z ≠ 1 → ‖z‖ ≤ q) :
+    ∃ N C, 0 < C ∧ ∀ n, N ≤ n → ∀ a : ℕ,
+      ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
+        (Kraus.transferMap (Bk n) ^ a - unitalStationaryProj (σk n))‖ ≤
+          C * ((1 + q) / 2) ^ a := by
+  have hq'0 : 0 ≤ (1 + q) / 2 := by linarith
+  let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
+  obtain ⟨N₁, C₀, hC₀, hQPow⟩ := exists_uniform_pow_bound_of_tendsto_spectralRadius_lt
+    ((tendsto_transferCLM hbkLim).sub (tendsto_unitalStationaryProjCLM hτkLim)) hq0 hq1
+    (spectralRadius_sub_unitalStationaryProj_le hbkU hτkFix hτkTr hbkDim hq0 hbkSpec)
+  have hPEv : ∀ᶠ n in atTop, ‖Φ (unitalStationaryProj (σk n))‖ ≤
+      ‖Φ (unitalStationaryProj τk)‖ + 1 :=
+    ((tendsto_order.mp (tendsto_unitalStationaryProjCLM hτkLim).norm).2 _
+      (lt_add_one _)).mono fun _ h ↦ h.le
+  obtain ⟨N, hN⟩ := eventually_atTop.mp ((eventually_ge_atTop N₁).and hPEv)
+  let C := max C₀ (‖Φ 1‖ + (‖Φ (unitalStationaryProj τk)‖ + 1))
+  refine ⟨N, C, lt_of_lt_of_le hC₀ (le_max_left _ _), fun n hn a ↦ ?_⟩
+  obtain ⟨hn1, hPn⟩ := hN n hn
+  rcases a.eq_zero_or_pos with rfl | ha
+  · rw [pow_zero, pow_zero, mul_one, map_sub]
+    exact (norm_sub_le _ _).trans ((add_le_add le_rfl hPn).trans (le_max_right _ _))
+  · rw [transferMap_pow_eq_unitalStationaryProj_add_pow (hBkU n) (hσkFix n) (hσkTr n) ha,
+      add_sub_cancel_left, map_pow]
+    exact (hQPow n hn1 a).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_nonneg hq'0 a))
+
+/-- A complex number `c` with `2 m c → 0` as `m → ∞` vanishes. -/
+private theorem eq_zero_of_tendsto_two_mul_natCast {c : ℂ}
+    (h : Tendsto (fun m : ℕ ↦ ((m + m : ℕ) : ℂ) * c) atTop (𝓝 0)) : c = 0 := by
+  by_contra hne
+  have hpos : 0 < ‖c‖ := norm_pos_iff.mpr hne
+  have hsubn : Tendsto (fun m : ℕ ↦ ‖((m + m : ℕ) : ℂ) * c‖) atTop (𝓝 0) := by
+    simpa only [norm_zero] using h.norm
+  obtain ⟨M, hM⟩ := eventually_atTop.mp ((tendsto_order.mp hsubn).2 1 zero_lt_one)
+  let m := max M (Nat.ceil (1 / ‖c‖) + 1)
+  have hm := hM m (le_max_left _ _); rw [norm_mul, Complex.norm_natCast] at hm
+  have hge : 1 / ‖c‖ + 1 ≤ (m : ℝ) := by
+    have : (Nat.ceil (1 / ‖c‖) + 1 : ℝ) ≤ m := by exact_mod_cast le_max_right M _
+    linarith [Nat.le_ceil (1 / ‖c‖)]
+  have h2m : (m : ℝ) ≤ ((m + m : ℕ) : ℝ) := by push_cast; linarith
+  nlinarith [div_mul_cancel₀ (1 : ℝ) hpos.ne']
+
+/-- For a gapped multi-block ground space, the chosen ground energies describe the ground space
+and are gapped, the first block's energy density gives their asymptotics, and two normal unital
+blocks have equal energy densities. -/
+private theorem groundEnergy_spec_and_energyDensity_eq {d s k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
+    {D : Fin s → ℕ} {h : MPOTensor.ChainOperator d 2} (hHerm : h.IsHermitian) {Δ : ℝ}
+    (hΔ : 0 < Δ) {B : ∀ x : Fin s, MPSTensor d (D x)} (hBGS : IsMultiBlockGroundSpace h B)
+    (hGap : ∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E' : ℝ,
+      IsGapped (Interaction.translationInvariant N h).hamiltonian E' Δ)
+    {x₁ x₂ : Fin s} (hk₁ : D x₁ = k₁) (hk₂ : D x₂ = k₂)
+    {B₁ : MPSTensor d k₁} {B₂ : MPSTensor d k₂}
+    (hB₁eq : B₁ = cast (congrArg (MPSTensor d) hk₁) (B x₁))
+    (hB₂eq : B₂ = cast (congrArg (MPSTensor d) hk₂) (B x₂))
+    (hB₁Norm : Kraus.IsNormal B₁) (hB₁U : Kraus.IsUnital B₁)
+    (hB₂Norm : Kraus.IsNormal B₂) (hB₂U : Kraus.IsUnital B₂)
+    {σ₁ : Matrix (Fin k₁) (Fin k₁) ℂ} {σ₂ : Matrix (Fin k₂) (Fin k₂) ℂ}
+    (hσ₁Fix : Kraus.adjointMap B₁ σ₁ = σ₁) (hσ₁Tr : σ₁.trace = 1)
+    (hσ₂Fix : Kraus.adjointMap B₂ σ₂ = σ₂) (hσ₂Tr : σ₂.trace = 1)
+    {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
+    (hSpec₁ : ∀ z ∈ spectrum ℂ (Kraus.transferMap B₁), z ≠ 1 → ‖z‖ ≤ q)
+    (hSpec₂ : ∀ z ∈ spectrum ℂ (Kraus.transferMap B₂), z ≠ 1 → ‖z‖ ≤ q)
+    (En : ℕ → ℝ) (hEn : ∀ (N : ℕ) (hN : 2 ≤ N), En N = (hBGS N hN).choose) :
+    (∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
+      ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian (En N) =
+        (blockPeriodicMpvMapES B N).range) ∧
+    (∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
+      IsGapped (Interaction.translationInvariant N h).hamiltonian (En N) Δ) ∧
+    Tendsto (fun m : ℕ ↦ ((m + m : ℕ) : ℂ) * (σ₁ * bondTransfer B₁ B₁ 1 h 1).trace -
+      (En (m + m) : ℂ)) atTop (𝓝 0) ∧
+    (σ₁ * bondTransfer B₁ B₁ 1 h 1).trace = (σ₂ * bondTransfer B₂ B₂ 1 h 1).trace := by
+  have hEnRange : ∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
+      ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian (En N) =
+        (blockPeriodicMpvMapES B N).range := fun N hN ↦ by
+    rw [hEn N hN]; exact (hBGS N hN).choose_spec.2.2
+  have hEnGap : ∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
+      IsGapped (Interaction.translationInvariant N h).hamiltonian (En N) Δ := fun N hN ↦ by
+    have : NeZero N := ⟨by omega⟩
+    obtain ⟨E', hE'⟩ := hGap N hN
+    have hH := Interaction.isHermitian_hamiltonian
+      (Interaction.isHermitian_translationInvariant_term (N := N) hHerm)
+    have hEq : En N = E' := by
+      rw [hEn N hN]
+      have hspec := (hBGS N hN).choose_spec
+      have h1 : E' ≤ (hBGS N hN).choose := by
+        obtain ⟨k, hk⟩ := hH.hasEigenvalue_toEuclideanLin_iff.mp
+          (Matrix.hasEigenvalue_toEuclideanLin_iff_mem_spectrum.mpr hspec.1)
+        have hk' : (hBGS N hN).choose = hH.eigenvalues k := Complex.ofReal_injective hk
+        have hgap := ((isGapped_iff_eigenvalues hH).mp hE').2 k
+        rcases hgap with h0 | h0 <;> linarith
+      have h2 : (hBGS N hN).choose ≤ E' := by
+        obtain ⟨v, hv, hv0⟩ :=
+          Submodule.exists_mem_ne_zero_of_ne_bot ((isGapped_iff_eigenvalues hH).mp hE').1
+        have hmem : (E' : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian :=
+          Matrix.hasEigenvalue_toEuclideanLin_iff_mem_spectrum.mp
+            (Module.End.hasEigenvalue_of_hasEigenvector
+              ⟨Module.End.mem_eigenspace_iff.mpr (ManyBody.mem_groundSpace_iff.mp hv), hv0⟩)
+        simpa only [Complex.ofReal_re] using hspec.2.1 (E' : ℂ) hmem
+      linarith
+    rwa [hEq]
+  have hDimOf : ∀ {k : ℕ} [NeZero k] (T : MPSTensor d k), Kraus.IsNormal T → Kraus.IsUnital T →
+      Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap T) 1) = 1 := fun T hN hU ↦
+    finrank_eigenspace_eq_one_of_irreducible_positive (Kraus.mapLM T)
+      (Kraus.isPositiveMap_mapLM _)
+      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
+        (isIrreducibleFamily_of_isNormal _ hN))
+      zero_le_one Matrix.PosDef.one (by simpa using Kraus.map_one_of_isUnital _ hU)
+  have hDens₁ := tendsto_two_mul_energyDensity_sub_groundEnergy x₁ hk₁ B₁ hB₁eq hB₁U hσ₁Fix
+    hσ₁Tr hq0 hq1 (hDimOf B₁ hB₁Norm hB₁U) hSpec₁ En hEnRange
+  have hDens₂ := tendsto_two_mul_energyDensity_sub_groundEnergy x₂ hk₂ B₂ hB₂eq hB₂U hσ₂Fix
+    hσ₂Tr hq0 hq1 (hDimOf B₂ hB₂Norm hB₂U) hSpec₂ En hEnRange
+  refine ⟨hEnRange, hEnGap, hDens₁, sub_eq_zero.mp (eq_zero_of_tendsto_two_mul_natCast ?_)⟩
+  simpa only [sub_zero] using (hDens₁.sub hDens₂).congr fun m ↦ by ring
+
+/-- A transfer-map power with geometrically decaying remainder converges to the stationary
+projection. -/
+private theorem tendsto_transferMap_pow_of_remainder_bound {d k : ℕ} {r : ℝ} (hr0 : 0 ≤ r)
+    (hr1 : r < 1) (Bk : MPSTensor d k) (σk : Matrix (Fin k) (Fin k) ℂ) (Ck : ℝ)
+    (hBd : ∀ m, ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
+      (Kraus.transferMap Bk ^ m - unitalStationaryProj σk)‖ ≤ Ck * r ^ m) :
+    Tendsto (fun m ↦ Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
+      (Kraus.transferMap Bk ^ m)) atTop
+      (𝓝 (Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
+        (unitalStationaryProj σk))) := by
+  let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
+  have h0 := squeeze_zero_norm hBd (by
+    simpa only [mul_zero] using (tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1).const_mul Ck)
+  have hadd := (tendsto_const_nhds (x := Φ (unitalStationaryProj σk))).add h0
+  rw [add_zero] at hadd
+  exact hadd.congr fun m ↦ by dsimp only [Φ]; rw [← map_add, add_sub_cancel]
+
+/-- The squared norm of the domain-wall state converges to the product of the weights of the two
+support projections in the stationary states. -/
+private theorem tendsto_inner_domainWallState_self {d k₁ k₂ : ℕ} (B₁ : MPSTensor d k₁)
+    (B₂ : MPSTensor d k₂) (σ₁ : Matrix (Fin k₁) (Fin k₁) ℂ) (σ₂ : Matrix (Fin k₂) (Fin k₂) ℂ)
+    {X : Matrix (Fin k₁) (Fin k₂) ℂ} {Y : Matrix (Fin k₂) (Fin k₁) ℂ}
+    {P₁ : Matrix (Fin k₁) (Fin k₁) ℂ} {P₂ : Matrix (Fin k₂) (Fin k₂) ℂ}
+    (hXXH : X * Xᴴ = P₁) (hYYH : Y * Yᴴ = P₂) {r C₁ C₂ : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
+    (hR₁ : ∀ a : ℕ, ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₁) (Fin k₁) ℂ)
+      (Kraus.transferMap B₁ ^ a - unitalStationaryProj σ₁)‖ ≤ C₁ * r ^ a)
+    (hR₂ : ∀ a : ℕ, ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₂) (Fin k₂) ℂ)
+      (Kraus.transferMap B₂ ^ a - unitalStationaryProj σ₂)‖ ≤ C₂ * r ^ a) :
+    Tendsto (fun m : ℕ ↦ ⟪domainWallState B₁ B₂ X Y m, domainWallState B₁ B₂ X Y m⟫_ℂ) atTop
+      (𝓝 ((σ₁ * P₁).trace * (σ₂ * P₂).trace)) := by
+  let Φ₁ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₁) (Fin k₁) ℂ)
+  let Φ₂ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₂) (Fin k₂) ℂ)
+  have hE1 := tendsto_transferMap_pow_of_remainder_bound hr0 hr1 B₁ σ₁ C₁ hR₁
+  have hE2 := tendsto_transferMap_pow_of_remainder_bound hr0 hr1 B₂ σ₂ C₂ hR₂
+  let cX := (conjLM X X).toContinuousLinearMap
+  let pairMap : (Matrix (Fin k₁) (Fin k₁) ℂ →L[ℂ] Matrix (Fin k₁) (Fin k₁) ℂ) ×
+      (Matrix (Fin k₂) (Fin k₂) ℂ →L[ℂ] Matrix (Fin k₂) (Fin k₂) ℂ) → ℂ :=
+    fun p ↦ ∑ a : Fin k₁, ∑ b : Fin k₁,
+      (p.1 (cX (p.2 (conjLM Y Y (Matrix.single a b 1))))) a b
+  have hcont : Continuous pairMap := continuous_finsetSum _ fun a _ ↦
+    continuous_finsetSum _ fun b _ ↦ (continuous_apply b).comp ((continuous_apply a).comp
+      (isBoundedBilinearMap_apply.continuous.comp (continuous_fst.prodMk (cX.continuous.comp
+        (isBoundedBilinearMap_apply.continuous.comp
+          (continuous_snd.prodMk continuous_const))))))
+  have hlim := hcont.continuousAt.tendsto.comp (hE1.prodMk_nhds hE2)
+  have hval : pairMap (Φ₁ (unitalStationaryProj σ₁), Φ₂ (unitalStationaryProj σ₂)) =
+      (σ₁ * P₁).trace * (σ₂ * P₂).trace := by
+    have heq : pairMap (Φ₁ (unitalStationaryProj σ₁), Φ₂ (unitalStationaryProj σ₂)) =
+        LinearMap.trace ℂ _ ((unitalStationaryProj σ₁).comp ((conjLM X X).comp
+          ((unitalStationaryProj σ₂).comp (conjLM Y Y)))) := by
+      rw [Matrix.linearMap_trace_eq_sum_apply_single]; rfl
+    rw [heq, trace_comp_unitalStationaryProj]
+    simp [unitalStationaryProj, conjLM, hXXH, hYYH, mul_comm]
+  rw [hval] at hlim
+  exact hlim.congr fun m ↦ by
+    dsimp only [Function.comp_def, pairMap]
+    rw [inner_domainWallState, Kraus.mixedMapLM_self, Kraus.mixedMapLM_self,
+      Matrix.linearMap_trace_eq_sum_apply_single]; rfl
+
+/-- The overlap of the domain-wall state with its half-translate tends to zero when the two
+blocks are not gauge-phase equivalent. -/
+private theorem tendsto_inner_domainWallState_swap_zero {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
+    {B₁ : MPSTensor d k₁} {B₂ : MPSTensor d k₂}
+    (hB₁Norm : Kraus.IsNormal B₁) (hB₁U : Kraus.IsUnital B₁)
+    (hB₂Norm : Kraus.IsNormal B₂) (hB₂U : Kraus.IsUnital B₂)
+    (hNotGP : ∀ hdim : k₁ = k₂, ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) hdim) B₁) B₂)
+    (X : Matrix (Fin k₁) (Fin k₂) ℂ) (Y : Matrix (Fin k₂) (Fin k₁) ℂ) :
+    Tendsto (fun m : ℕ ↦ ⟪domainWallState B₁ B₂ X Y m, domainWallState B₂ B₁ Y X m⟫_ℂ) atTop
+      (𝓝 0) := by
+  have hRad12 : Kraus.mixedMapSpectralRadius B₂ B₁ < 1 :=
+    mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital hB₁Norm hB₁U hB₂Norm hB₂U hNotGP
+  have hRad21 : Kraus.mixedMapSpectralRadius B₁ B₂ < 1 :=
+    mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital hB₂Norm hB₂U hB₁Norm hB₁U
+      fun hdim hGP' ↦ hNotGP hdim.symm (by subst hdim; exact gaugePhaseEquiv_symm_same_dim hGP')
+  have hM12 := Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B₂ B₁ hRad12
+  have hM21 := Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B₁ B₂ hRad21
+  have hSum : Tendsto (fun m : ℕ ↦ ∑ a : Fin k₂, ∑ b : Fin k₁, ∑ p : Fin k₁, ∑ q : Fin k₂,
+      ((Kraus.mixedMapLM B₁ B₂ ^ m) (conjLM X Y (Matrix.single a b 1))) p q *
+      ((Kraus.mixedMapLM B₂ B₁ ^ m) (conjLM Y X (Matrix.single p q 1))) a b)
+      atTop (𝓝 0) := by
+    simpa only [Matrix.zero_apply, mul_zero, Finset.sum_const_zero] using
+      tendsto_finsetSum Finset.univ fun a _ ↦ tendsto_finsetSum Finset.univ fun b _ ↦
+      tendsto_finsetSum Finset.univ fun p _ ↦ tendsto_finsetSum Finset.univ fun q _ ↦
+        (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp (hM21 (conjLM X Y (Matrix.single a b 1))) p)
+          q).mul (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp
+          (hM12 (conjLM Y X (Matrix.single p q 1))) a) b)
+  exact hSum.congr fun m ↦ by
+    rw [inner_domainWallState, Matrix.linearMap_trace_eq_sum_apply_single]
+    refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
+    let Z := (Kraus.mixedMapLM B₁ B₂ ^ m) (conjLM X Y (Matrix.single a b 1))
+    have hZ : Z = ∑ p : Fin k₁, ∑ q : Fin k₂, Z p q • Matrix.single p q (1 : ℂ) := by
+      ext r s
+      simp [Matrix.sum_apply, Matrix.single_apply, ite_and]
+    change ∑ p, ∑ q, Z p q *
+        ((Kraus.mixedMapLM B₂ B₁ ^ m) (conjLM Y X (Matrix.single p q 1))) a b =
+      ((Kraus.mixedMapLM B₂ B₁ ^ m) (conjLM Y X Z)) a b
+    conv_rhs => rw [hZ]
+    simp only [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+
+/-- The gap times the squared norm of the anti-translation-invariant combination of the
+domain-wall state converges to `Δ (2 Re c)`, where `c` is the limit of the squared norm. -/
+private theorem tendsto_gap_mul_norm_sq_sub_halfRotate {d k₁ k₂ : ℕ} {B₁ : MPSTensor d k₁}
+    {B₂ : MPSTensor d k₂} {X : Matrix (Fin k₁) (Fin k₂) ℂ} {Y : Matrix (Fin k₂) (Fin k₁) ℂ}
+    (Δ : ℝ) {c : ℂ}
+    (hNormPhi : Tendsto (fun m : ℕ ↦ ⟪domainWallState B₁ B₂ X Y m,
+      domainWallState B₁ B₂ X Y m⟫_ℂ) atTop (𝓝 c))
+    (hCrossZero : Tendsto (fun m : ℕ ↦ ⟪domainWallState B₁ B₂ X Y m,
+      domainWallState B₂ B₁ Y X m⟫_ℂ) atTop (𝓝 0)) :
+    Tendsto (fun m : ℕ ↦
+      let Φ := domainWallState B₁ B₂ X Y m
+      let T := sitePermOp (α := Fin d) ((finRotate (m + m)) ^ m)
+      Δ * ‖Φ - Matrix.toEuclideanLin T Φ‖ ^ 2) atTop (𝓝 (Δ * (2 * c.re))) := by
+  have hnormSq : Tendsto (fun m : ℕ ↦
+      2 * (⟪domainWallState B₁ B₂ X Y m, domainWallState B₁ B₂ X Y m⟫_ℂ).re -
+      2 * (⟪domainWallState B₁ B₂ X Y m, domainWallState B₂ B₁ Y X m⟫_ℂ).re)
+      atTop (𝓝 (2 * c.re)) := by
+    simpa only [Function.comp_def, Complex.zero_re, mul_zero, sub_zero] using
+      ((Complex.continuous_re.continuousAt.tendsto.comp hNormPhi).const_mul 2).sub
+        ((Complex.continuous_re.continuousAt.tendsto.comp hCrossZero).const_mul 2)
+  refine (hnormSq.const_mul Δ).congr fun m ↦ ?_
+  dsimp only; congr 1
+  let Φ := domainWallState B₁ B₂ X Y m
+  let T := sitePermOp (α := Fin d) ((finRotate (m + m)) ^ m)
+  have hTΦ : Matrix.toEuclideanLin T Φ = domainWallState B₂ B₁ Y X m :=
+    sitePermOp_halfRotate_mulVec_domainWallState B₁ B₂ X Y m
+  have hTnorm : ⟪domainWallState B₂ B₁ Y X m, domainWallState B₂ B₁ Y X m⟫_ℂ = ⟪Φ, Φ⟫_ℂ := by
+    rw [inner_domainWallState, inner_domainWallState]
+    have hc := LinearMap.ext_iff.mp (LinearMap.ext_iff.mp
+      (LinearMap.trace_comp_comm ℂ (Matrix (Fin k₂) (Fin k₂) ℂ) (Matrix (Fin k₁) (Fin k₁) ℂ))
+      ((Kraus.mixedMapLM B₂ B₂ ^ m).comp (conjLM Y Y)))
+      ((Kraus.mixedMapLM B₁ B₁ ^ m).comp (conjLM X X))
+    simpa only [LinearMap.compr₂_apply, LinearMap.flip_apply, LinearMap.llcomp_apply',
+      LinearMap.comp_assoc] using hc
+  have hSq : ∀ v : EuclideanSpace ℂ (Fin (m + m) → Fin d), ‖v‖ ^ 2 = (⟪v, v⟫_ℂ).re := fun v ↦
+    by rw [inner_self_eq_norm_sq_to_K]; simp [← Complex.ofReal_pow]
+  rw [hTΦ, norm_sub_sq (𝕜 := ℂ), hSq, hSq, hTnorm, RCLike.re_to_complex]; ring
+
+/-- A trace weight times a cut energy tends to zero when the limiting cut energy vanishes. -/
+private theorem tendsto_trace_mul_cutEnergy_zero {d k₁ k₂ : ℕ}
+    {B₁ : ℕ → MPSTensor d k₁} {b₁ : MPSTensor d k₁} (hb₁Lim : Tendsto B₁ atTop (𝓝 b₁))
+    {B₂ : ℕ → MPSTensor d k₂} {b₂ : MPSTensor d k₂} (hb₂Lim : Tendsto B₂ atTop (𝓝 b₂))
+    {σ₁ : ℕ → Matrix (Fin k₁) (Fin k₁) ℂ} {τ₁ : Matrix (Fin k₁) (Fin k₁) ℂ}
+    (hτ₁Lim : Tendsto σ₁ atTop (𝓝 τ₁))
+    {σ₂ : ℕ → Matrix (Fin k₂) (Fin k₂) ℂ} {τ₂ : Matrix (Fin k₂) (Fin k₂) ℂ}
+    (hτ₂Lim : Tendsto σ₂ atTop (𝓝 τ₂)) (P₂ : Matrix (Fin k₂) (Fin k₂) ℂ)
+    (X : Matrix (Fin k₁) (Fin k₂) ℂ)
+    {hShift : ℕ → MPOTensor.ChainOperator d 2} {hShift₀ : MPOTensor.ChainOperator d 2}
+    (hhShiftLim : Tendsto hShift atTop (𝓝 hShift₀))
+    (hcut : (τ₁ * bondTransfer b₁ b₂ X hShift₀ 1).trace = 0) :
+    Tendsto (fun n ↦ (σ₂ n * P₂).trace *
+      (σ₁ n * bondTransfer (B₁ n) (B₂ n) X (hShift n) 1).trace) atTop (𝓝 0) := by
+  simpa only [Function.comp_def, id_eq, hcut, mul_zero] using
+    (continuous_id.matrix_trace.continuousAt.tendsto.comp
+      (hτ₂Lim.mul (tendsto_const_nhds (x := P₂)))).mul
+      (continuous_id.matrix_trace.continuousAt.tendsto.comp
+        (hτ₁Lim.mul (tendsto_bondTransfer_apply hb₁Lim hb₂Lim X hhShiftLim 1)))
+
+/-- The product of the weights of two support projections in convergent states tends to one. -/
+private theorem tendsto_gap_mul_trace_supportProj {k₁ k₂ : ℕ}
+    {σ₁ : ℕ → Matrix (Fin k₁) (Fin k₁) ℂ} {τ₁ P₁ : Matrix (Fin k₁) (Fin k₁) ℂ}
+    (hτ₁Lim : Tendsto σ₁ atTop (𝓝 τ₁)) (hτ₁R : τ₁ * P₁ = τ₁) (hτ₁Tr : τ₁.trace = 1)
+    {σ₂ : ℕ → Matrix (Fin k₂) (Fin k₂) ℂ} {τ₂ P₂ : Matrix (Fin k₂) (Fin k₂) ℂ}
+    (hτ₂Lim : Tendsto σ₂ atTop (𝓝 τ₂)) (hτ₂R : τ₂ * P₂ = τ₂) (hτ₂Tr : τ₂.trace = 1) (Δ : ℝ) :
+    Tendsto (fun n ↦ Δ * (2 * ((σ₁ n * P₁).trace * (σ₂ n * P₂).trace).re))
+      atTop (𝓝 (2 * Δ)) := by
+  have h1 := continuous_id.matrix_trace.continuousAt.tendsto.comp
+    (hτ₁Lim.mul (tendsto_const_nhds (x := P₁)))
+  have h2 := continuous_id.matrix_trace.continuousAt.tendsto.comp
+    (hτ₂Lim.mul (tendsto_const_nhds (x := P₂)))
+  simp only [Function.comp_def, id_eq, hτ₁R, hτ₁Tr] at h1
+  simp only [Function.comp_def, id_eq, hτ₂R, hτ₂Tr] at h2
+  simpa only [Function.comp_def, mul_one, Complex.one_re, mul_comm Δ 2] using
+    ((Complex.continuous_re.continuousAt.tendsto.comp (h1.mul h2)).const_mul 2).const_mul Δ
+
 /-- **Domain-wall block non-collision contradiction:** along a uniformly gapped multi-block
 ground-space sequence `(h n, B n)` with uniform non-unit transfer bound `q < 1`, two distinct
 blocks `x₁ ≠ x₂` cannot have gauge-phase-equivalent stationary support compressions `C₁, C₂`.
@@ -357,39 +726,15 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
   -- Unitary gauge and unit-modulus phase between `C₁` and `C₂`, preserving compressed densities.
   obtain ⟨ω, U, hω, hRel, hUτ⟩ := exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital
     hC₁Norm hC₁U hC₂Norm hC₂U hGP
-  have hInv : ∀ {k : ℕ} {b : MPSTensor d k} {τ : Matrix (Fin k) (Fin k) ℂ}
-      (hτPSD : τ.PosSemidef) (hτFix : Kraus.adjointMap b τ = τ)
-      {K : Matrix (Fin k) (Fin E) ℂ} (hSupp : K * Kᴴ = hτPSD.supportProj),
-      IsOrthogonalProjection (K * Kᴴ) ∧ (∀ i, (K * Kᴴ) * b i * (1 - K * Kᴴ) = 0) ∧
-      (K * Kᴴ) * τ = τ ∧ τ * (K * Kᴴ) = τ := fun {k b τ} hτPSD hτFix {K} hSupp ↦ by
-    have h0 := Kraus.lowerZero_of_posSemidef_fixedPoint (fun i ↦ (b i)ᴴ) τ hτPSD
-      (by simpa only [Kraus.map_apply, Matrix.conjTranspose_conjTranspose,
-        Kraus.adjointMap_apply] using hτFix)
-    refine ⟨by simpa only [Kraus.stationaryProj, ← hSupp] using h0.1, fun i ↦ by
-      simpa only [Kraus.stationaryProj, ← hSupp, Matrix.conjTranspose_mul, Matrix.conjTranspose_sub,
-        Matrix.conjTranspose_one, Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_zero,
-        Matrix.mul_assoc] using congrArg Matrix.conjTranspose (h0.2 i),
-      by rw [hSupp]; exact hτPSD.supportProj_mul_self,
-      by rw [hSupp]; exact hτPSD.mul_supportProj_self⟩
   let P₁ : Matrix (Fin k₁) (Fin k₁) ℂ := K₁ * K₁ᴴ
   let P₂ : Matrix (Fin k₂) (Fin k₂) ℂ := K₂ * K₂ᴴ
-  obtain ⟨hP₁, hUp₁, hτ₁L, hτ₁R⟩ := hInv hτ₁PSD hτ₁Fix hSupp₁
-  obtain ⟨hP₂, hUp₂, hτ₂L, hτ₂R⟩ := hInv hτ₂PSD hτ₂Fix hSupp₂
+  obtain ⟨hP₁, hUp₁, hτ₁L, hτ₁R⟩ := supportProj_invariant_of_adjointMap_fixed hτ₁PSD hτ₁Fix hSupp₁
+  obtain ⟨hP₂, hUp₂, hτ₂L, hτ₂R⟩ := supportProj_invariant_of_adjointMap_fixed hτ₂PSD hτ₂Fix hSupp₂
   let Um : Matrix (Fin E) (Fin E) ℂ := U
   let X : Matrix (Fin k₁) (Fin k₂) ℂ := K₁ * Um * K₂ᴴ
   let Y : Matrix (Fin k₂) (Fin k₁) ℂ := Xᴴ
   have hYeq : Y = K₂ * Umᴴ * K₁ᴴ := by
     simp only [Y, X, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-  have hUHU : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp U.2
-  have hUUH : Um * Umᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp U.2
-  have hXXH : X * Xᴴ = P₁ := by
-    simp only [X, P₁, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.mul_assoc, ← Matrix.mul_assoc K₂ᴴ K₂, show K₂ᴴ * K₂ = 1 from hK₂, Matrix.one_mul,
-      ← Matrix.mul_assoc Um, hUUH]
-  have hYYH : Y * Yᴴ = P₂ := by
-    simp only [Y, X, P₂, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.mul_assoc, ← Matrix.mul_assoc K₁ᴴ K₁, show K₁ᴴ * K₁ = 1 from hK₁, Matrix.one_mul,
-      ← Matrix.mul_assoc Umᴴ, hUHU]
   -- Compressed stationary densities match under `U`.
   obtain ⟨_, _, _, hρ₁Tr, hρ₁Fix⟩ := prepare_stationary_support_compression b₁ C₁ K₁ hK₁ hC₁ hb₁U τ₁
     hτ₁PSD hSupp₁ hτ₁Fix hτ₁Tr
@@ -397,63 +742,20 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
   obtain ⟨_, _, _, hρ₂Tr, hρ₂Fix⟩ := prepare_stationary_support_compression b₂ C₂ K₂ hK₂ hC₂ hb₂U τ₂
     hτ₂PSD hSupp₂ hτ₂Fix hτ₂Tr
     (normalized_adjoint_fixed_unique_of_transfer_fixed_finrank_one b₂ hb₂Dim τ₂ hτ₂Fix hτ₂Tr)
-  have hUρ : Um * (K₂ᴴ * τ₂ * K₂) * Umᴴ = K₁ᴴ * τ₁ * K₁ :=
-    hUτ (K₁ᴴ * τ₁ * K₁) (K₂ᴴ * τ₂ * K₂) hρ₁Fix hρ₁Tr hρ₂Fix hρ₂Tr
-  have hYτ₂Y : Yᴴ * τ₂ * Y = τ₁ := by
-    calc Yᴴ * τ₂ * Y = K₁ * (Um * (K₂ᴴ * τ₂ * K₂) * Umᴴ) * K₁ᴴ := by
-          simp only [Y, X, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-            Matrix.mul_assoc]
-      _ = P₁ * τ₁ * P₁ := by rw [hUρ]; simp only [P₁, Matrix.mul_assoc]
-      _ = τ₁ := by rw [hτ₁L, hτ₁R]
-  have hXτ₁X : Xᴴ * τ₁ * X = τ₂ := by
-    have hUρ' : Umᴴ * (K₁ᴴ * τ₁ * K₁) * Um = K₂ᴴ * τ₂ * K₂ := by
-      rw [← hUρ]; simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Umᴴ, hUHU,
-        Matrix.one_mul, Matrix.mul_one]
-    calc Xᴴ * τ₁ * X = K₂ * (Umᴴ * (K₁ᴴ * τ₁ * K₁) * Um) * K₂ᴴ := by
-          simp only [X, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-            Matrix.mul_assoc]
-      _ = P₂ * τ₂ * P₂ := by rw [hUρ']; simp only [P₂, Matrix.mul_assoc]
-      _ = τ₂ := by rw [hτ₂L, hτ₂R]
+  obtain ⟨hXXH, hYYH, hYτ₂Y, hXτ₁X⟩ :
+      X * Xᴴ = P₁ ∧ Y * Yᴴ = P₂ ∧ Yᴴ * τ₂ * Y = τ₁ ∧ Xᴴ * τ₁ * X = τ₂ :=
+    partialIsometry_conj_stationary hK₁ hK₂ U.property hτ₁L hτ₁R hτ₂L hτ₂R
+      (hUτ (K₁ᴴ * τ₁ * K₁) (K₂ᴴ * τ₂ * K₂) hρ₁Fix hρ₁Tr hρ₂Fix hρ₂Tr) rfl rfl
   -- Uniform geometric remainder bounds `‖R_j n a‖ ≤ C_j * q'^a` for `n ≥ N₀, a : ℕ`.
   let Φ₁ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₁) (Fin k₁) ℂ)
   let Φ₂ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₂) (Fin k₂) ℂ)
   let q' := (1 + q) / 2
   have hq'0 : 0 ≤ q' := by dsimp only [q']; linarith
   have hq'1 : q' < 1 := by dsimp only [q']; linarith
-  have hUnifRem : ∀ {k : ℕ} [NeZero k] {Bk : ℕ → MPSTensor d k} {bk : MPSTensor d k}
-      {σk : ℕ → Matrix (Fin k) (Fin k) ℂ} {τk : Matrix (Fin k) (Fin k) ℂ}
-      (hBkU : ∀ n, Kraus.IsUnital (Bk n)) (hσkFix : ∀ n, Kraus.adjointMap (Bk n) (σk n) = σk n)
-      (hσkTr : ∀ n, (σk n).trace = 1) (hbkLim : Tendsto Bk atTop (𝓝 bk))
-      (hτkLim : Tendsto σk atTop (𝓝 τk)) (hbkU : Kraus.IsUnital bk)
-      (hτkFix : Kraus.adjointMap bk τk = τk) (hτkTr : τk.trace = 1)
-      (hbkDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap bk) 1) = 1)
-      (hbkSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap bk), z ≠ 1 → ‖z‖ ≤ q),
-      ∃ N C, 0 < C ∧ ∀ n, N ≤ n → ∀ a : ℕ,
-        ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-          (Kraus.transferMap (Bk n) ^ a - unitalStationaryProj (σk n))‖ ≤ C * q' ^ a := by
-    intro k _ Bk bk σk τk hBkU hσkFix hσkTr hbkLim hτkLim hbkU hτkFix hτkTr hbkDim hbkSpec
-    let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-    obtain ⟨N₁, C₀, hC₀, hQPow⟩ := exists_uniform_pow_bound_of_tendsto_spectralRadius_lt
-      ((tendsto_transferCLM hbkLim).sub (tendsto_unitalStationaryProjCLM hτkLim)) hq0 hq1
-      (spectralRadius_sub_unitalStationaryProj_le hbkU hτkFix hτkTr hbkDim hq0 hbkSpec)
-    have hPEv : ∀ᶠ n in atTop, ‖Φ (unitalStationaryProj (σk n))‖ ≤
-        ‖Φ (unitalStationaryProj τk)‖ + 1 :=
-      ((tendsto_order.mp (tendsto_unitalStationaryProjCLM hτkLim).norm).2 _
-        (lt_add_one _)).mono fun _ h ↦ h.le
-    obtain ⟨N, hN⟩ := eventually_atTop.mp ((eventually_ge_atTop N₁).and hPEv)
-    let C := max C₀ (‖Φ 1‖ + (‖Φ (unitalStationaryProj τk)‖ + 1))
-    refine ⟨N, C, lt_of_lt_of_le hC₀ (le_max_left _ _), fun n hn a ↦ ?_⟩
-    obtain ⟨hn1, hPn⟩ := hN n hn
-    rcases a.eq_zero_or_pos with rfl | ha
-    · rw [pow_zero, pow_zero, mul_one, map_sub]
-      exact (norm_sub_le _ _).trans ((add_le_add le_rfl hPn).trans (le_max_right _ _))
-    · rw [transferMap_pow_eq_unitalStationaryProj_add_pow (hBkU n) (hσkFix n) (hσkTr n) ha,
-        add_sub_cancel_left, map_pow]
-      exact (hQPow n hn1 a).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_nonneg hq'0 a))
-  obtain ⟨N₁, C₁bd, hC₁bd, hR₁Bd0⟩ := hUnifRem hB₁U hσ₁Fix hσ₁Tr hb₁Lim hτ₁Lim hb₁U hτ₁Fix hτ₁Tr
-    hb₁Dim hb₁Spec
-  obtain ⟨N₂, C₂bd, hC₂bd, hR₂Bd0⟩ := hUnifRem hB₂U hσ₂Fix hσ₂Tr hb₂Lim hτ₂Lim hb₂U hτ₂Fix hτ₂Tr
-    hb₂Dim hb₂Spec
+  obtain ⟨N₁, C₁bd, hC₁bd, hR₁Bd0⟩ := exists_uniform_transferRemainder_bound hq0 hq1 hB₁U hσ₁Fix
+    hσ₁Tr hb₁Lim hτ₁Lim hb₁U hτ₁Fix hτ₁Tr hb₁Dim hb₁Spec
+  obtain ⟨N₂, C₂bd, hC₂bd, hR₂Bd0⟩ := exists_uniform_transferRemainder_bound hq0 hq1 hB₂U hσ₂Fix
+    hσ₂Tr hb₂Lim hτ₂Lim hb₂U hτ₂Fix hτ₂Tr hb₂Dim hb₂Spec
   let N₀ := max N₁ N₂
   let R₁ : ℕ → ℕ → Matrix (Fin k₁) (Fin k₁) ℂ →L[ℂ] Matrix (Fin k₁) (Fin k₁) ℂ :=
     fun n a ↦ Φ₁ (Kraus.transferMap (B₁ n) ^ a - unitalStationaryProj (σ₁ n))
@@ -465,7 +767,6 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
     fun n hn ↦ hR₂Bd0 n ((le_max_right _ _).trans hn)
   -- Energy densities `e₁ n = e₂ n` coincide identically for every `n`.
   let e₁ : ℕ → ℂ := fun n ↦ (σ₁ n * bondTransfer (B₁ n) (B₁ n) 1 (h n) 1).trace
-  let e₂ : ℕ → ℂ := fun n ↦ (σ₂ n * bondTransfer (B₂ n) (B₂ n) 1 (h n) 1).trace
   let hShift : ℕ → MPOTensor.ChainOperator d 2 := fun n ↦ h n - e₁ n • 1
   let e₀ : ℂ := (τ₁ * bondTransfer b₁ b₁ 1 h₀ 1).trace
   let hShift₀ : MPOTensor.ChainOperator d 2 := h₀ - e₀ • 1
@@ -473,74 +774,11 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
     continuous_id.matrix_trace.continuousAt.tendsto.comp
       (hτ₁Lim.mul (tendsto_bondTransfer_apply hb₁Lim hb₁Lim 1 hLim 1))
   have hhShiftLim : Tendsto hShift atTop (𝓝 hShift₀) := hLim.sub (he₁Lim.smul tendsto_const_nhds)
-  have hDensPair : ∀ n,
-      let En : ℕ → ℝ := fun N ↦ if hN : 2 ≤ N then (hBGS n N hN).choose else 0
-      (∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-        ManyBody.groundSpace (Interaction.translationInvariant N (h n)).hamiltonian (En N) =
-          (blockPeriodicMpvMapES (B n) N).range) ∧
-      (∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-        IsGapped (Interaction.translationInvariant N (h n)).hamiltonian (En N) Δ) ∧
-      Tendsto (fun m : ℕ ↦ ((m + m : ℕ) : ℂ) * e₁ n - (En (m + m) : ℂ)) atTop (𝓝 0) ∧
-      e₁ n = e₂ n := by
-    intro n En
-    have hEnRange : ∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-        ManyBody.groundSpace (Interaction.translationInvariant N (h n)).hamiltonian (En N) =
-          (blockPeriodicMpvMapES (B n) N).range := fun N hN ↦ by
-      dsimp only [En]; rw [dite_eq_left hN]; exact (hBGS n N hN).choose_spec.2.2
-    have hEnGap : ∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-        IsGapped (Interaction.translationInvariant N (h n)).hamiltonian (En N) Δ := fun N hN ↦ by
-      have : NeZero N := ⟨by omega⟩
-      obtain ⟨E', hE'⟩ := hGap n N hN
-      have hH := Interaction.isHermitian_hamiltonian
-        (Interaction.isHermitian_translationInvariant_term (N := N) (hHerm n))
-      have hEq : En N = E' := by
-        dsimp only [En]; rw [dite_eq_left hN]
-        have hspec := (hBGS n N hN).choose_spec
-        have h1 : E' ≤ (hBGS n N hN).choose := by
-          obtain ⟨k, hk⟩ := hH.hasEigenvalue_toEuclideanLin_iff.mp
-            (Matrix.hasEigenvalue_toEuclideanLin_iff_mem_spectrum.mpr hspec.1)
-          have hk' : (hBGS n N hN).choose = hH.eigenvalues k := Complex.ofReal_injective hk
-          have hgap := ((isGapped_iff_eigenvalues hH).mp hE').2 k
-          rcases hgap with h0 | h0 <;> linarith
-        have h2 : (hBGS n N hN).choose ≤ E' := by
-          obtain ⟨v, hv, hv0⟩ :=
-            Submodule.exists_mem_ne_zero_of_ne_bot ((isGapped_iff_eigenvalues hH).mp hE').1
-          have hmem : (E' : ℂ) ∈
-              spectrum ℂ (Interaction.translationInvariant N (h n)).hamiltonian :=
-            Matrix.hasEigenvalue_toEuclideanLin_iff_mem_spectrum.mp
-              (Module.End.hasEigenvalue_of_hasEigenvector
-                ⟨Module.End.mem_eigenspace_iff.mpr (ManyBody.mem_groundSpace_iff.mp hv), hv0⟩)
-          simpa only [Complex.ofReal_re] using hspec.2.1 (E' : ℂ) hmem
-        linarith
-      rwa [hEq]
-    have hDimOf : ∀ {k : ℕ} [NeZero k] (T : MPSTensor d k), Kraus.IsNormal T → Kraus.IsUnital T →
-        Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap T) 1) = 1 := fun T hN hU ↦
-      finrank_eigenspace_eq_one_of_irreducible_positive (Kraus.mapLM T)
-        (Kraus.isPositiveMap_mapLM _)
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
-          (isIrreducibleFamily_of_isNormal _ hN))
-        zero_le_one Matrix.PosDef.one (by simpa using Kraus.map_one_of_isUnital _ hU)
-    have hDens₁ := tendsto_two_mul_energyDensity_sub_groundEnergy x₁ hk₁ (B₁ n) (hB₁eq n)
-      (hB₁U n) (hσ₁Fix n) (hσ₁Tr n) hq0 hq1 (hDimOf (B₁ n) (hB₁Norm n) (hB₁U n))
-      (hSpec₁ n) En hEnRange
-    have hDens₂ := tendsto_two_mul_energyDensity_sub_groundEnergy x₂ hk₂ (B₂ n) (hB₂eq n)
-      (hB₂U n) (hσ₂Fix n) (hσ₂Tr n) hq0 hq1 (hDimOf (B₂ n) (hB₂Norm n) (hB₂U n))
-      (hSpec₂ n) En hEnRange
-    refine ⟨hEnRange, hEnGap, hDens₁, ?_⟩
-    have hsub : Tendsto (fun m : ℕ ↦ ((m + m : ℕ) : ℂ) * (e₁ n - e₂ n)) atTop (𝓝 0) := by
-      simpa only [sub_zero] using (hDens₁.sub hDens₂).congr fun m ↦ by ring
-    by_contra hne
-    have hpos : 0 < ‖e₁ n - e₂ n‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hne)
-    have hsubn : Tendsto (fun m : ℕ ↦ ‖((m + m : ℕ) : ℂ) * (e₁ n - e₂ n)‖) atTop (𝓝 0) := by
-      simpa only [norm_zero] using hsub.norm
-    obtain ⟨M, hM⟩ := eventually_atTop.mp ((tendsto_order.mp hsubn).2 1 zero_lt_one)
-    let m := max M (Nat.ceil (1 / ‖e₁ n - e₂ n‖) + 1)
-    have hm := hM m (le_max_left _ _); rw [norm_mul, Complex.norm_natCast] at hm
-    have hge : 1 / ‖e₁ n - e₂ n‖ + 1 ≤ (m : ℝ) := by
-      have : (Nat.ceil (1 / ‖e₁ n - e₂ n‖) + 1 : ℝ) ≤ m := by exact_mod_cast le_max_right M _
-      linarith [Nat.le_ceil (1 / ‖e₁ n - e₂ n‖)]
-    have h2m : (m : ℝ) ≤ ((m + m : ℕ) : ℝ) := by push_cast; linarith
-    nlinarith [div_mul_cancel₀ (1 : ℝ) hpos.ne']
+  let Eg : ℕ → ℕ → ℝ := fun n N ↦ if hN : 2 ≤ N then (hBGS n N hN).choose else 0
+  have hDensPair := fun n : ℕ ↦ groundEnergy_spec_and_energyDensity_eq (hHerm n) hΔ (hBGS n)
+    (hGap n) hk₁ hk₂ (hB₁eq n) (hB₂eq n) (hB₁Norm n) (hB₁U n) (hB₂Norm n) (hB₂U n) (hσ₁Fix n)
+    (hσ₁Tr n) (hσ₂Fix n) (hσ₂Tr n) hq0 hq1 (hSpec₁ n) (hSpec₂ n) (Eg n)
+    fun _ hN ↦ dite_eq_left hN
   let L₁ : ℕ → ℂ := fun n ↦
     (σ₂ n * P₂).trace * (σ₁ n * bondTransfer (B₁ n) (B₂ n) X (hShift n) 1).trace +
     (∑' a : ℕ, (σ₂ n * P₂).trace * (σ₁ n * bondTransfer (B₁ n) (B₁ n) 1 (hShift n)
@@ -556,99 +794,15 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
   have hStep : ∀ n, N₀ ≤ n →
       Δ * (2 * ((σ₁ n * P₁).trace * (σ₂ n * P₂).trace).re) ≤ 4 * (L₁ n + L₂ n).re := by
     intro n hn
-    let En : ℕ → ℝ := fun N ↦ if hN : 2 ≤ N then (hBGS n N hN).choose else 0
     obtain ⟨hEnRange, hEnGap, hDens₁, heEq⟩ := hDensPair n
     have hMean₁ : (σ₁ n * bondTransfer (B₁ n) (B₁ n) 1 (hShift n) 1).trace = 0 :=
       trace_mul_bondTransfer_sub_smul_one_eq_zero (hB₁U n) (hσ₁Tr n) (h n) rfl
     have hMean₂ : (σ₂ n * bondTransfer (B₂ n) (B₂ n) 1 (hShift n) 1).trace = 0 :=
       trace_mul_bondTransfer_sub_smul_one_eq_zero (hB₂U n) (hσ₂Tr n) (h n) heEq
-    have hNormPhi : Tendsto (fun m : ℕ ↦ ⟪domainWallState (B₁ n) (B₂ n) X Y m,
-        domainWallState (B₁ n) (B₂ n) X Y m⟫_ℂ) atTop
-        (𝓝 ((σ₁ n * P₁).trace * (σ₂ n * P₂).trace)) := by
-      have hETend : ∀ {k : ℕ} (Bk : MPSTensor d k) (σk : Matrix (Fin k) (Fin k) ℂ) (Ck : ℝ),
-          (∀ m, ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-            (Kraus.transferMap Bk ^ m - unitalStationaryProj σk)‖ ≤ Ck * q' ^ m) →
-          Tendsto (fun m ↦ Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-            (Kraus.transferMap Bk ^ m)) atTop
-            (𝓝 (Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-              (unitalStationaryProj σk))) := fun {k} Bk σk Ck hBd ↦ by
-        let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-        have h0 := squeeze_zero_norm hBd (by
-          simpa only [mul_zero] using
-            (tendsto_pow_atTop_nhds_zero_of_lt_one hq'0 hq'1).const_mul Ck)
-        have hadd := (tendsto_const_nhds (x := Φ (unitalStationaryProj σk))).add h0
-        rw [add_zero] at hadd
-        exact hadd.congr fun m ↦ by dsimp only [Φ]; rw [← map_add, add_sub_cancel]
-      have hE1 := hETend (B₁ n) (σ₁ n) C₁bd (hR₁Bd n hn)
-      have hE2 := hETend (B₂ n) (σ₂ n) C₂bd (hR₂Bd n hn)
-      let cX := (conjLM X X).toContinuousLinearMap
-      let pairMap : (Matrix (Fin k₁) (Fin k₁) ℂ →L[ℂ] Matrix (Fin k₁) (Fin k₁) ℂ) ×
-          (Matrix (Fin k₂) (Fin k₂) ℂ →L[ℂ] Matrix (Fin k₂) (Fin k₂) ℂ) → ℂ :=
-        fun p ↦ ∑ a : Fin k₁, ∑ b : Fin k₁,
-          (p.1 (cX (p.2 (conjLM Y Y (Matrix.single a b 1))))) a b
-      have hcont : Continuous pairMap := continuous_finsetSum _ fun a _ ↦
-        continuous_finsetSum _ fun b _ ↦ (continuous_apply b).comp ((continuous_apply a).comp
-          (isBoundedBilinearMap_apply.continuous.comp (continuous_fst.prodMk (cX.continuous.comp
-            (isBoundedBilinearMap_apply.continuous.comp
-              (continuous_snd.prodMk continuous_const))))))
-      have hlim := hcont.continuousAt.tendsto.comp (hE1.prodMk_nhds hE2)
-      have hval : pairMap (Φ₁ (unitalStationaryProj (σ₁ n)), Φ₂ (unitalStationaryProj (σ₂ n))) =
-          (σ₁ n * P₁).trace * (σ₂ n * P₂).trace := by
-        have heq : pairMap (Φ₁ (unitalStationaryProj (σ₁ n)), Φ₂ (unitalStationaryProj (σ₂ n))) =
-            LinearMap.trace ℂ _ ((unitalStationaryProj (σ₁ n)).comp ((conjLM X X).comp
-              ((unitalStationaryProj (σ₂ n)).comp (conjLM Y Y)))) := by
-          rw [Matrix.linearMap_trace_eq_sum_apply_single]; rfl
-        rw [heq, trace_comp_unitalStationaryProj]
-        simp [unitalStationaryProj, conjLM, hXXH, hYYH, mul_comm]
-      rw [hval] at hlim
-      exact hlim.congr fun m ↦ by
-        dsimp only [Function.comp_def, pairMap]
-        rw [inner_domainWallState, Kraus.mixedMapLM_self, Kraus.mixedMapLM_self,
-          Matrix.linearMap_trace_eq_sum_apply_single]; rfl
-    have hCrossZero : Tendsto (fun m : ℕ ↦ ⟪domainWallState (B₁ n) (B₂ n) X Y m,
-        domainWallState (B₂ n) (B₁ n) Y X m⟫_ℂ) atTop (𝓝 0) := by
-      have hRad12 : Kraus.mixedMapSpectralRadius (B₂ n) (B₁ n) < 1 :=
-        mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital (hB₁Norm n) (hB₁U n)
-          (hB₂Norm n) (hB₂U n) (hNotGP n)
-      have hSymGP : ∀ {m₁ m₂ : ℕ} (h : m₁ = m₂) (T₁ : MPSTensor d m₁) (T₂ : MPSTensor d m₂),
-          GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) T₁) T₂ →
-          GaugePhaseEquiv (cast (congrArg (MPSTensor d) h.symm) T₂) T₁ := by
-        rintro m₁ _ rfl T₁ T₂ ⟨G, c, hc, hG⟩
-        refine ⟨G⁻¹, c⁻¹, inv_ne_zero hc, fun i ↦ ?_⟩
-        have h1 := congrArg (fun M ↦ c⁻¹ • ((G⁻¹ : GL _ ℂ).val * M * G.val)) (hG i)
-        have hL : c⁻¹ • ((G⁻¹ : GL _ ℂ).val * (c • (G.val * T₁ i * (G⁻¹ : GL _ ℂ).val)) * G.val) =
-            T₁ i := by
-          simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ hc, one_smul,
-            Matrix.mul_assoc, ← Matrix.mul_assoc (G⁻¹ : GL _ ℂ).val G.val, Units.inv_mul,
-            Matrix.one_mul, Matrix.mul_one]
-        exact hL.symm.trans h1.symm
-      have hRad21 : Kraus.mixedMapSpectralRadius (B₁ n) (B₂ n) < 1 :=
-        mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital (hB₂Norm n) (hB₂U n)
-          (hB₁Norm n) (hB₁U n) fun hdim hGP' ↦ hNotGP n hdim.symm (hSymGP hdim (B₂ n) (B₁ n) hGP')
-      have hM12 := Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one (B₂ n) (B₁ n) hRad12
-      have hM21 := Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one (B₁ n) (B₂ n) hRad21
-      have hSum : Tendsto (fun m : ℕ ↦ ∑ a : Fin k₂, ∑ b : Fin k₁, ∑ p : Fin k₁, ∑ q : Fin k₂,
-          ((Kraus.mixedMapLM (B₁ n) (B₂ n) ^ m) (conjLM X Y (Matrix.single a b 1))) p q *
-          ((Kraus.mixedMapLM (B₂ n) (B₁ n) ^ m) (conjLM Y X (Matrix.single p q 1))) a b)
-          atTop (𝓝 0) := by
-        simpa only [Matrix.zero_apply, mul_zero, Finset.sum_const_zero] using
-          tendsto_finsetSum Finset.univ fun a _ ↦ tendsto_finsetSum Finset.univ fun b _ ↦
-          tendsto_finsetSum Finset.univ fun p _ ↦ tendsto_finsetSum Finset.univ fun q _ ↦
-            (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp (hM21 (conjLM X Y (Matrix.single a b 1))) p)
-              q).mul (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp
-              (hM12 (conjLM Y X (Matrix.single p q 1))) a) b)
-      exact hSum.congr fun m ↦ by
-        rw [inner_domainWallState, Matrix.linearMap_trace_eq_sum_apply_single]
-        refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
-        let Z := (Kraus.mixedMapLM (B₁ n) (B₂ n) ^ m) (conjLM X Y (Matrix.single a b 1))
-        have hZ : Z = ∑ p : Fin k₁, ∑ q : Fin k₂, Z p q • Matrix.single p q (1 : ℂ) := by
-          ext r s
-          simp [Matrix.sum_apply, Matrix.single_apply, ite_and]
-        change ∑ p, ∑ q, Z p q *
-            ((Kraus.mixedMapLM (B₂ n) (B₁ n) ^ m) (conjLM Y X (Matrix.single p q 1))) a b =
-          ((Kraus.mixedMapLM (B₂ n) (B₁ n) ^ m) (conjLM Y X Z)) a b
-        conv_rhs => rw [hZ]
-        simp only [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+    have hNormPhi := tendsto_inner_domainWallState_self (B₁ n) (B₂ n) (σ₁ n) (σ₂ n) hXXH hYYH
+      hq'0 hq'1 (hR₁Bd n hn) (hR₂Bd n hn)
+    have hCrossZero := tendsto_inner_domainWallState_swap_zero (hB₁Norm n) (hB₁U n) (hB₂Norm n)
+      (hB₂U n) (hNotGP n) X Y
     have hHalf1 := tendsto_halfRingEnergy (B₁ n) (B₂ n) (σ₁ n) (σ₂ n) X Y (hShift n) hMean₁
       hq'0 hq'1 hC₁bd hC₂bd (hR₁Bd n hn) (hR₂Bd n hn)
     have hHalf2 := tendsto_halfRingEnergy (B₂ n) (B₁ n) (σ₂ n) (σ₁ n) Y X (hShift n) hMean₂
@@ -659,43 +813,12 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
     have hHalf2' : Tendsto (fun m : ℕ ↦ if hm : 2 ≤ m then
         haveI : NeZero (m + m) := ⟨by omega⟩; halfRingEnergy (B₂ n) (B₁ n) Y X (hShift n) m else 0)
         atTop (𝓝 (L₂ n)) := by simpa only [L₂, hXXH, hYYH] using hHalf2
-    have hLHS : Tendsto (fun m : ℕ ↦
-        let Φ := domainWallState (B₁ n) (B₂ n) X Y m
-        let T := sitePermOp (α := Fin d) ((finRotate (m + m)) ^ m)
-        Δ * ‖Φ - Matrix.toEuclideanLin T Φ‖ ^ 2)
-        atTop (𝓝 (Δ * (2 * ((σ₁ n * P₁).trace * (σ₂ n * P₂).trace).re))) := by
-      have hnormSq : Tendsto (fun m : ℕ ↦
-          2 * (⟪domainWallState (B₁ n) (B₂ n) X Y m,
-                domainWallState (B₁ n) (B₂ n) X Y m⟫_ℂ).re -
-          2 * (⟪domainWallState (B₁ n) (B₂ n) X Y m,
-                domainWallState (B₂ n) (B₁ n) Y X m⟫_ℂ).re)
-          atTop (𝓝 (2 * ((σ₁ n * P₁).trace * (σ₂ n * P₂).trace).re)) := by
-        simpa only [Function.comp_def, Complex.zero_re, mul_zero, sub_zero] using
-          ((Complex.continuous_re.continuousAt.tendsto.comp hNormPhi).const_mul 2).sub
-            ((Complex.continuous_re.continuousAt.tendsto.comp hCrossZero).const_mul 2)
-      refine (hnormSq.const_mul Δ).congr fun m ↦ ?_
-      dsimp only; congr 1
-      let Φ := domainWallState (B₁ n) (B₂ n) X Y m
-      let T := sitePermOp (α := Fin d) ((finRotate (m + m)) ^ m)
-      have hTΦ : Matrix.toEuclideanLin T Φ = domainWallState (B₂ n) (B₁ n) Y X m :=
-        sitePermOp_halfRotate_mulVec_domainWallState (B₁ n) (B₂ n) X Y m
-      have hTnorm : ⟪domainWallState (B₂ n) (B₁ n) Y X m,
-          domainWallState (B₂ n) (B₁ n) Y X m⟫_ℂ = ⟪Φ, Φ⟫_ℂ := by
-        rw [inner_domainWallState, inner_domainWallState]
-        have hc := LinearMap.ext_iff.mp (LinearMap.ext_iff.mp
-          (LinearMap.trace_comp_comm ℂ (Matrix (Fin k₂) (Fin k₂) ℂ) (Matrix (Fin k₁) (Fin k₁) ℂ))
-          ((Kraus.mixedMapLM (B₂ n) (B₂ n) ^ m).comp (conjLM Y Y)))
-          ((Kraus.mixedMapLM (B₁ n) (B₁ n) ^ m).comp (conjLM X X))
-        simpa only [LinearMap.compr₂_apply, LinearMap.flip_apply, LinearMap.llcomp_apply',
-          LinearMap.comp_assoc] using hc
-      have hSq : ∀ v : EuclideanSpace ℂ (Fin (m + m) → Fin d), ‖v‖ ^ 2 = (⟪v, v⟫_ℂ).re := fun v ↦
-        by rw [inner_self_eq_norm_sq_to_K]; simp [← Complex.ofReal_pow]
-      rw [hTΦ, norm_sub_sq (𝕜 := ℂ), hSq, hSq, hTnorm, RCLike.re_to_complex]; ring
+    have hLHS := tendsto_gap_mul_norm_sq_sub_halfRotate Δ hNormPhi hCrossZero
     have hRHS : Tendsto (fun m : ℕ ↦ if hm : 2 ≤ m then
         haveI : NeZero (m + m) := ⟨by omega⟩
         4 * (⟪domainWallState (B₁ n) (B₂ n) X Y m, Matrix.toEuclideanLin
           ((Interaction.translationInvariant (m + m) (h n)).hamiltonian -
-            (En (m + m) : ℂ) • 1) (domainWallState (B₁ n) (B₂ n) X Y m)⟫_ℂ).re else 0)
+            (Eg n (m + m) : ℂ) • 1) (domainWallState (B₁ n) (B₂ n) X Y m)⟫_ℂ).re else 0)
         atTop (𝓝 (4 * (L₁ n + L₂ n).re)) := by
       have htot := (Complex.continuous_re.continuousAt.tendsto.comp
         ((hHalf1'.add hHalf2').add (hDens₁.mul hNormPhi))).const_mul 4
@@ -705,9 +828,9 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
       dsimp only [Function.comp_def]
       rw [dite_eq_left hm, dite_eq_left hm, dite_eq_left hm]; congr 2
       have hHsplit : (Interaction.translationInvariant (m + m) (h n)).hamiltonian -
-            (En (m + m) : ℂ) • 1 =
+            (Eg n (m + m) : ℂ) • 1 =
           (Interaction.translationInvariant (m + m) (hShift n)).hamiltonian +
-            (((m + m : ℕ) : ℂ) * e₁ n - (En (m + m) : ℂ)) • 1 := by
+            (((m + m : ℕ) : ℂ) * e₁ n - (Eg n (m + m) : ℂ)) • 1 := by
         rw [hamiltonian_translationInvariant_sub_smul_one (by omega) (h n) (e₁ n), sub_smul]; abel
       rw [hHsplit, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
         Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply, inner_add_right,
@@ -718,16 +841,8 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
     exact gap_mul_norm_sq_domainWall_anti_le (hHerm n) hΔ (hEnGap (m + m) (by omega))
       (hEnRange (m + m) (by omega)) (B₁ n) (B₂ n) X Y
   -- Finally send `n → ∞`: LHS → `2 Δ > 0`, RHS → `0`.
-  have hLHS_lim : Tendsto (fun n ↦ Δ * (2 * ((σ₁ n * P₁).trace * (σ₂ n * P₂).trace).re))
-      atTop (𝓝 (2 * Δ)) := by
-    have h1 := continuous_id.matrix_trace.continuousAt.tendsto.comp
-      (hτ₁Lim.mul (tendsto_const_nhds (x := P₁)))
-    have h2 := continuous_id.matrix_trace.continuousAt.tendsto.comp
-      (hτ₂Lim.mul (tendsto_const_nhds (x := P₂)))
-    simp only [Function.comp_def, id_eq, show τ₁ * P₁ = τ₁ from hτ₁R, hτ₁Tr] at h1
-    simp only [Function.comp_def, id_eq, show τ₂ * P₂ = τ₂ from hτ₂R, hτ₂Tr] at h2
-    simpa only [Function.comp_def, mul_one, Complex.one_re, mul_comm Δ 2] using
-      ((Complex.continuous_re.continuousAt.tendsto.comp (h1.mul h2)).const_mul 2).const_mul Δ
+  have hLHS_lim := tendsto_gap_mul_trace_supportProj (P₁ := P₁) (P₂ := P₂) hτ₁Lim hτ₁R hτ₁Tr
+    hτ₂Lim hτ₂R hτ₂Tr Δ
   have hMean₀₁ := trace_mul_bondTransfer_sub_smul_one_eq_zero hb₁U hτ₁Tr h₀ rfl
   have hMean₀₂ : (τ₂ * bondTransfer b₂ b₂ 1 hShift₀ 1).trace = 0 :=
     trace_mul_bondTransfer_sub_smul_one_eq_zero hb₂U hτ₂Tr h₀ (tendsto_nhds_unique
@@ -737,39 +852,16 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
   have hCut1_zero : (τ₁ * bondTransfer b₁ b₂ X hShift₀ 1).trace = 0 := by
     rw [trace_bondTransfer_cut_eq_bulk hK₁ hK₂ hC₁ hC₂ hUp₁ hUp₂ hτ₁L hτ₁R hω U hRel hShift₀,
       hMean₀₁]
-  have hUinv : ((U⁻¹ : Matrix.unitaryGroup (Fin E) ℂ) : Matrix (Fin E) (Fin E) ℂ) = Umᴴ := by
-    let UinvM : Matrix (Fin E) (Fin E) ℂ := (U⁻¹ : Matrix.unitaryGroup (Fin E) ℂ)
-    have hmul : UinvM * Um = 1 := congrArg Subtype.val (inv_mul_cancel U)
-    change UinvM = Umᴴ
-    rw [← Matrix.mul_one UinvM, ← hUUH, ← Matrix.mul_assoc, hmul, Matrix.one_mul]
   have hCut2_zero : (τ₂ * bondTransfer b₂ b₁ Y hShift₀ 1).trace = 0 := by
-    have hRelSym : ∀ i, C₂ i =
-        ω⁻¹ • ((U⁻¹ : Matrix.unitaryGroup (Fin E) ℂ) : Matrix (Fin E) (Fin E) ℂ) * C₁ i *
-          ((U⁻¹ : Matrix.unitaryGroup (Fin E) ℂ) : Matrix (Fin E) (Fin E) ℂ)ᴴ := fun i ↦ by
-      have hωne : ω ≠ 0 := fun h0 ↦ by rw [h0, norm_zero] at hω; exact zero_ne_one hω
-      rw [hUinv, Matrix.conjTranspose_conjTranspose]
-      simpa only [Um, Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ hωne, one_smul,
-        Matrix.mul_assoc, ← Matrix.mul_assoc Umᴴ Um, hUHU, Matrix.one_mul, Matrix.mul_one]
-        using (congrArg (fun M ↦ ω⁻¹ • (Umᴴ * M * Um)) (hRel i)).symm
     have hCut2 := trace_bondTransfer_cut_eq_bulk hK₂ hK₁ hC₂ hC₁ hUp₂ hUp₁ hτ₂L hτ₂R
-      (by rw [norm_inv, hω, inv_one]) U⁻¹ hRelSym hShift₀
-    rw [show K₂ * ((U⁻¹ : Matrix.unitaryGroup (Fin E) ℂ) : Matrix (Fin E) (Fin E) ℂ) * K₁ᴴ = Y by
-      rw [hUinv]; exact hYeq.symm] at hCut2
+      (by rw [norm_inv, hω, inv_one]) U⁻¹ (unitPhase_unitary_relation_symm hω U hRel) hShift₀
+    rw [show K₂ * ((U⁻¹ : Matrix.unitaryGroup (Fin E) ℂ) : Matrix (Fin E) (Fin E) ℂ) * K₁ᴴ = Y
+      from hYeq.symm] at hCut2
     rw [hCut2, hMean₀₂]
-  have hCut1_lim : Tendsto (fun n ↦ (σ₂ n * P₂).trace *
-      (σ₁ n * bondTransfer (B₁ n) (B₂ n) X (hShift n) 1).trace) atTop (𝓝 0) := by
-    simpa only [Function.comp_def, id_eq, hCut1_zero, mul_zero] using
-      (continuous_id.matrix_trace.continuousAt.tendsto.comp
-        (hτ₂Lim.mul (tendsto_const_nhds (x := P₂)))).mul
-        (continuous_id.matrix_trace.continuousAt.tendsto.comp
-          (hτ₁Lim.mul (tendsto_bondTransfer_apply hb₁Lim hb₂Lim X hhShiftLim 1)))
-  have hCut2_lim : Tendsto (fun n ↦ (σ₁ n * P₁).trace *
-      (σ₂ n * bondTransfer (B₂ n) (B₁ n) Y (hShift n) 1).trace) atTop (𝓝 0) := by
-    simpa only [Function.comp_def, id_eq, hCut2_zero, mul_zero] using
-      (continuous_id.matrix_trace.continuousAt.tendsto.comp
-        (hτ₁Lim.mul (tendsto_const_nhds (x := P₁)))).mul
-        (continuous_id.matrix_trace.continuousAt.tendsto.comp
-          (hτ₂Lim.mul (tendsto_bondTransfer_apply hb₂Lim hb₁Lim Y hhShiftLim 1)))
+  have hCut1_lim := tendsto_trace_mul_cutEnergy_zero hb₁Lim hb₂Lim hτ₁Lim hτ₂Lim P₂ X
+    hhShiftLim hCut1_zero
+  have hCut2_lim := tendsto_trace_mul_cutEnergy_zero hb₂Lim hb₁Lim hτ₂Lim hτ₁Lim P₁ Y
+    hhShiftLim hCut2_zero
   have hL1_lim : Tendsto L₁ atTop (𝓝 0) := by
     simpa only [add_zero] using (hCut1_lim.add (tendsto_tsum_PR_zero hb₁Lim hb₁U hτ₁Lim hτ₁Tr hτ₂Lim
       hP₁ hUp₁ hτ₁L hτ₁R hhShiftLim hC₁bd.le hq'0 hq'1 hR₁Bd)).add (tendsto_tsum_RP_zero hb₁Lim
@@ -862,13 +954,13 @@ theorem injective_limit_block_matching_of_uniform_gap {d s : ℕ} {D₀ k E : Fi
         have h := hω x; rw [h0, norm_zero] at h; exact zero_ne_one h
       let M₁ : Matrix (Fin (D₀ y₁)) (Fin (D₀ y₁)) ℂ := U₁
       let M₂ : Matrix (Fin (D₀ y₁)) (Fin (D₀ y₁)) ℂ := U₂
-      have hM₁ : M₁ᴴ * M₁ = 1 := Matrix.mem_unitaryGroup_iff'.mp U₁.2
-      have hM₂ : M₂ᴴ * M₂ = 1 := Matrix.mem_unitaryGroup_iff'.mp U₂.2
+      have hM₁ : M₁ᴴ * M₁ = 1 := Matrix.mem_unitaryGroup_iff'.mp U₁.property
+      have hM₂ : M₂ᴴ * M₂ = 1 := Matrix.mem_unitaryGroup_iff'.mp U₂.property
       let G : GL (Fin (D₀ y₁)) ℂ := ⟨M₂ * M₁ᴴ, M₁ * M₂ᴴ,
         by simp only [Matrix.mul_assoc, ← Matrix.mul_assoc M₁ᴴ M₁, hM₁, Matrix.one_mul,
-          show M₂ * M₂ᴴ = 1 from Matrix.mem_unitaryGroup_iff.mp U₂.2],
+          show M₂ * M₂ᴴ = 1 from Matrix.mem_unitaryGroup_iff.mp U₂.property],
         by simp only [Matrix.mul_assoc, ← Matrix.mul_assoc M₂ᴴ M₂, hM₂, Matrix.one_mul,
-          show M₁ * M₁ᴴ = 1 from Matrix.mem_unitaryGroup_iff.mp U₁.2]⟩
+          show M₁ * M₁ᴴ = 1 from Matrix.mem_unitaryGroup_iff.mp U₁.property]⟩
       refine ⟨G, ω x₂ / ω x₁, div_ne_zero (hωne x₂) (hωne x₁), fun i ↦ ?_⟩
       change cast (congrArg (MPSTensor d) (h2.trans (congrArg D₀ rfl))) (C x₂) i =
         (ω x₂ / ω x₁) • ((M₂ * M₁ᴴ) * cast (congrArg (MPSTensor d) h1) (C x₁) i * (M₁ * M₂ᴴ))

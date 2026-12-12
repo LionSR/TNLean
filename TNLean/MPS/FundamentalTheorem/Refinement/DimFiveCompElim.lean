@@ -194,7 +194,7 @@ theorem elim_comp_one_of_pow_four {d q : ℕ} {S : Submodule ℂ (Matrix (Fin d)
           fun _ _ => by simp [mul_div_assoc]⟩
       let bV := Module.finBasisOfFinrankEq ℂ V hVeq3
       let ev : S →ₗ[ℂ] (Fin 3 → ℂ) :=
-        ⟨⟨fun X i => η (X.1 * (bV i).1), fun _ _ => funext fun i => by simp [Matrix.add_mul]⟩,
+        ⟨⟨fun X i => η (X.val * (bV i).val), fun _ _ => funext fun i => by simp [Matrix.add_mul]⟩,
           fun _ _ => funext fun i => by simp⟩
       obtain ⟨X₁, hX₁ker, hX₁ne⟩ :=
         Submodule.exists_mem_ne_zero_of_ne_bot (p := LinearMap.ker ev) fun hbot => by
@@ -202,21 +202,22 @@ theorem elim_comp_one_of_pow_four {d q : ℕ} {S : Submodule ℂ (Matrix (Fin d)
           have hle3 : finrank ℂ (LinearMap.range ev) ≤ 3 := by
             simpa [Module.finrank_fin_fun] using Submodule.finrank_le (LinearMap.range ev)
           rw [hbot, finrank_bot, add_zero] at hr; omega
-      have hX₁V : ∀ Y ∈ V, X₁.1 * Y = 0 := fun Y hYV => by
-        have hYsum : Y = ∑ i : Fin 3, bV.repr ⟨Y, hYV⟩ i • (bV i).1 := by
+      have hX₁V : ∀ Y ∈ V, X₁.val * Y = 0 := fun Y hYV => by
+        have hYsum : Y = ∑ i : Fin 3, bV.repr ⟨Y, hYV⟩ i • (bV i).val := by
           have h1 := congrArg Subtype.val (bV.sum_repr ⟨Y, hYV⟩).symm
           rwa [Submodule.coe_sum] at h1
         rw [hYsum, Matrix.mul_sum]; refine Finset.sum_eq_zero fun i _ => ?_
-        obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hSV X₁.1 X₁.2 (bV i).1 (bV i).2)
-        have h0 : η (X₁.1 * (bV i).1) = 0 := congrFun (LinearMap.mem_ker.mp hX₁ker) i
+        obtain ⟨c, hc⟩ :=
+          Submodule.mem_span_singleton.mp (hSV X₁.val X₁.property (bV i).val (bV i).property)
+        have h0 : η (X₁.val * (bV i).val) = 0 := congrFun (LinearMap.mem_ker.mp hX₁ker) i
         have hc0 : c = 0 := by rw [← hc, map_smul, show η C = 1 by simp [η, div_self hCij],
           smul_eq_mul, mul_one] at h0; exact h0
         rw [Matrix.mul_smul, ← hc, hc0, zero_smul, smul_zero]
-      have hX₁T : S ^ (q + 1) ≤ LinearMap.ker (LinearMap.mulLeft ℂ X₁.1) :=
+      have hX₁T : S ^ (q + 1) ≤ LinearMap.ker (LinearMap.mulLeft ℂ X₁.val) :=
         hUeqT ▸ Submodule.mul_le.mpr fun Y hYV Z _ => LinearMap.mem_ker.mpr <| by
-          change X₁.1 * (Y * Z) = 0; rw [← Matrix.mul_assoc, hX₁V Y hYV, Matrix.zero_mul]
+          change X₁.val * (Y * Z) = 0; rw [← Matrix.mul_assoc, hX₁V Y hYV, Matrix.zero_mul]
       obtain ⟨t, htT, htne⟩ := mul_pow_ne_zero_of_irreducible hd hIrr (q + 1)
-        (show X₁.1 ≠ 0 from fun h0 => hX₁ne (Subtype.ext h0))
+        (show X₁.val ≠ 0 from fun h0 => hX₁ne (Subtype.ext h0))
       exact htne (LinearMap.mem_ker.mp (hX₁T htT))
     · have hMXU {X : Matrix (Fin d) (Fin d) ℂ} (hX : X ∈ S) (hCX : C * X ≠ 0) :
           (S ^ q).map (LinearMap.mulRight ℂ X) = U := by
@@ -256,44 +257,44 @@ theorem elim_comp_pred_two_of_pow_four {d q : ℕ} {S : Submodule ℂ (Matrix (F
     (hVdim : finrank ℂ V = finrank ℂ (S ^ q : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) - 1)
     (hWdim : finrank ℂ W = 2) (hSVW : ∀ X ∈ S, ∀ Y ∈ V, X * Y ∈ W) : False := by
   let ΦR : S →ₗ[ℂ] (W →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) :=
-    ⟨⟨fun X => ⟨⟨fun w => w.1 * X.1, fun _ _ => Matrix.add_mul _ _ _⟩,
+    ⟨⟨fun X => ⟨⟨fun w => w.val * X.val, fun _ _ => Matrix.add_mul _ _ _⟩,
         fun _ _ => Matrix.smul_mul _ _ _⟩,
       fun _ _ => LinearMap.ext fun _ => by simp [Matrix.mul_add]⟩,
       fun _ _ => LinearMap.ext fun _ => by simp⟩
   have hRank1 (X : S) : finrank ℂ (LinearMap.range (ΦR X)) ≤ 1 := by
     obtain ⟨Y₀, ⟨hY₀V, hY₀X⟩, hY₀ne⟩ :
-        ∃ Y₀ ∈ V ⊓ LinearMap.ker (LinearMap.mulRight ℂ X.1), Y₀ ≠ 0 := by
+        ∃ Y₀ ∈ V ⊓ LinearMap.ker (LinearMap.mulRight ℂ X.val), Y₀ ≠ 0 := by
       by_contra hbot; push Not at hbot
-      have hInf : V ⊓ LinearMap.ker (LinearMap.mulRight ℂ X.1) = ⊥ :=
+      have hInf : V ⊓ LinearMap.ker (LinearMap.mulRight ℂ X.val) = ⊥ :=
         eq_bot_iff.mpr fun y hy => hbot y hy
-      have hr := Submodule.finrank_map_add_finrank_inf_ker (LinearMap.mulRight ℂ X.1) V
+      have hr := Submodule.finrank_map_add_finrank_inf_ker (LinearMap.mulRight ℂ X.val) V
       rw [hInf, finrank_bot, add_zero] at hr
-      have hVXT : V.map (LinearMap.mulRight ℂ X.1) ≤ S ^ (q + 1) := by
-        rintro _ ⟨Y, hYV, rfl⟩; exact (pow_succ S q).symm ▸ mul_mem_mul (hVM hYV) X.2
+      have hVXT : V.map (LinearMap.mulRight ℂ X.val) ≤ S ^ (q + 1) := by
+        rintro _ ⟨Y, hYV, rfl⟩; exact (pow_succ S q).symm ▸ mul_mem_mul (hVM hYV) X.property
       have hle4 := (finrank_mono hVXT).trans_eq hT4
-      have hVeqT : V.map (LinearMap.mulRight ℂ X.1) = S ^ (q + 1) :=
+      have hVeqT : V.map (LinearMap.mulRight ℂ X.val) = S ^ (q + 1) :=
         Submodule.eq_of_le_of_finrank_eq hVXT (by omega)
-      have hPowLe : S ^ (q + 2) ≤ W.map (LinearMap.mulRight ℂ X.1) := by
+      have hPowLe : S ^ (q + 2) ≤ W.map (LinearMap.mulRight ℂ X.val) := by
         rw [show q + 2 = (q + 1) + 1 by omega, pow_succ']
         refine Submodule.mul_le.mpr fun Z hZS t ht => ?_
         obtain ⟨Y, hYV, hYX⟩ := Submodule.mem_map.mp (hVeqT.symm ▸ ht)
-        change Y * X.1 = t at hYX
+        change Y * X.val = t at hYX
         exact ⟨Z * Y, hSVW Z hZS Y hYV, by
-          change (Z * Y) * X.1 = Z * t; rw [Matrix.mul_assoc, hYX]⟩
+          change (Z * Y) * X.val = Z * t; rw [Matrix.mul_assoc, hYX]⟩
       have hge4 := four_le_finrank_pow_of_irreducible S hIrr (by omega) (p := q + 2)
         (Nat.succ_pos _)
       have hle2 := (finrank_mono hPowLe).trans ((Submodule.finrank_map_le _ _).trans_eq hWdim)
       omega
-    change Y₀ * X.1 = 0 at hY₀X
+    change Y₀ * X.val = 0 at hY₀X
     obtain ⟨Z, hZS, hZY₀ne⟩ := pow_mul_ne_zero_of_irreducible hd hIrr 1 hY₀ne
     rw [pow_one] at hZS
     let w₀ : W := ⟨Z * Y₀, hSVW Z hZS Y₀ hY₀V⟩
     have hKer1 : 1 ≤ finrank ℂ (LinearMap.ker (ΦR X)) := by
       rw [← finrank_span_singleton (K := ℂ)
-        (show w₀ ≠ 0 from fun h0 => hZY₀ne (congrArg (·.1) h0))]
+        (show w₀ ≠ 0 from fun h0 => hZY₀ne (congrArg (·.val) h0))]
       exact finrank_mono (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr
         (LinearMap.mem_ker.mpr <| by
-          change (Z * Y₀) * X.1 = 0; rw [Matrix.mul_assoc, hY₀X, Matrix.mul_zero])))
+          change (Z * Y₀) * X.val = 0; rw [Matrix.mul_assoc, hY₀X, Matrix.mul_zero])))
     have hr := LinearMap.finrank_range_add_finrank_ker (ΦR X); omega
   obtain ⟨D, hDne, hWD⟩ :
       ∃ D : Matrix (Fin d) (Fin d) ℂ,
@@ -306,7 +307,7 @@ theorem elim_comp_pred_two_of_pow_four {d q : ℕ} {S : Submodule ℂ (Matrix (F
       obtain ⟨w, hwK, hwne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := K)
         fun hbot => by rw [hbot, finrank_bot] at hK; omega
       obtain ⟨X, hXS, hwX⟩ := mul_pow_ne_zero_of_irreducible hd hIrr 1
-        (show w.1 ≠ 0 from fun h0 => hwne (Subtype.ext h0))
+        (show w.val ≠ 0 from fun h0 => hwne (Subtype.ext h0))
       rw [pow_one] at hXS; exact hwX (hKer (ΦR ⟨X, hXS⟩) ⟨⟨X, hXS⟩, rfl⟩ w hwK)
   obtain ⟨i₀, j₀, hDij⟩ : ∃ i₀ j₀ : Fin d, D i₀ j₀ ≠ 0 :=
     by_contra fun hn => hDne (Matrix.ext (by push Not at hn; exact hn))
@@ -315,10 +316,10 @@ theorem elim_comp_pred_two_of_pow_four {d q : ℕ} {S : Submodule ℂ (Matrix (F
       fun _ _ => by simp [mul_div_assoc]⟩
   let bW := Module.finBasisOfFinrankEq ℂ W hWdim
   let evW : S →ₗ[ℂ] (Fin 2 → ℂ) :=
-    ⟨⟨fun X i => η ((bW i).1 * X.1), fun _ _ => funext fun i => by simp [Matrix.mul_add]⟩,
+    ⟨⟨fun X i => η ((bW i).val * X.val), fun _ _ => funext fun i => by simp [Matrix.mul_add]⟩,
       fun _ _ => funext fun i => by simp⟩
   let S₀ : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ) := (LinearMap.ker evW).map S.subtype
-  have hS₀S : S₀ ≤ S := by rintro _ ⟨X, _, rfl⟩; exact X.2
+  have hS₀S : S₀ ≤ S := by rintro _ ⟨X, _, rfl⟩; exact X.property
   have hS₀dim : 3 ≤ finrank ℂ S₀ := by
     have hEq : finrank ℂ S₀ = finrank ℂ (LinearMap.ker evW) :=
       (Submodule.equivMapOfInjective S.subtype Subtype.val_injective
@@ -329,16 +330,17 @@ theorem elim_comp_pred_two_of_pow_four {d q : ℕ} {S : Submodule ℂ (Matrix (F
     omega
   have hWS₀ : ∀ w ∈ W, ∀ X ∈ S₀, w * X = 0 := fun w hw X hXS₀ => by
     obtain ⟨X', hX'ker, rfl⟩ := Submodule.mem_map.mp hXS₀
-    have hwSum : w = ∑ i : Fin 2, bW.repr ⟨w, hw⟩ i • (bW i).1 := by
+    have hwSum : w = ∑ i : Fin 2, bW.repr ⟨w, hw⟩ i • (bW i).val := by
       have h1 := congrArg Subtype.val (bW.sum_repr ⟨w, hw⟩).symm
       rwa [Submodule.coe_sum] at h1
     rw [hwSum, Matrix.sum_mul]
     refine Finset.sum_eq_zero fun i _ => ?_
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hWD X'.1 X'.2 (bW i).1 (bW i).2)
-    have h0 : η ((bW i).1 * X'.1) = 0 := congrFun (LinearMap.mem_ker.mp hX'ker) i
+    obtain ⟨c, hc⟩ :=
+      Submodule.mem_span_singleton.mp (hWD X'.val X'.property (bW i).val (bW i).property)
+    have h0 : η ((bW i).val * X'.val) = 0 := congrFun (LinearMap.mem_ker.mp hX'ker) i
     have hc0 : c = 0 := by rw [← hc, map_smul, show η D = 1 by simp [η, div_self hDij],
       smul_eq_mul, mul_one] at h0; exact h0
-    change (bW.repr ⟨w, hw⟩ i • (bW i).1) * X'.1 = 0
+    change (bW.repr ⟨w, hw⟩ i • (bW i).val) * X'.val = 0
     rw [Matrix.smul_mul, ← hc, hc0, zero_smul, smul_zero]
   have hVS₀ : ∀ Y ∈ V, ∀ X ∈ S₀, Y * X = 0 :=
     fun Y hYV X hXS₀ => by_contra fun hne => by

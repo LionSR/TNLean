@@ -112,7 +112,7 @@ private theorem mpo_eq_zero_of_no_nonzero_eig [Fintype α] [Nonempty α] {D : �
     rw [hsp.eq_prod_roots_of_monic M.charpoly_monic, Multiset.eq_replicate.mpr ⟨hcard, fun z hz ↦ by
       by_contra hz0; apply hno z hz0
       rw [transferMatrix_hasEigenvalue_iff, Module.End.hasEigenvalue_iff_isRoot_charpoly,
-        Matrix.charpoly_toLin']
+        Matrix.toLin'_apply', Matrix.charpoly_mulVecLin]
       exact (Polynomial.mem_roots M.charpoly_monic.ne_zero).mp hz⟩]
     simp [Multiset.map_replicate, Multiset.prod_replicate]
   have htr0 : MPTensor.mpvOverlap (normalizedFlattening B) (normalizedFlattening B) N = 0 := by
@@ -335,17 +335,22 @@ theorem IsMPU.joinedIn_sameMPOSet_padBond_of_mpo_eq [Fintype α] [DecidableEq α
         obtain rfl := hEq1 μ hμ F₁ hL₁ hF₁ne; obtain rfl := hEq1 ν hν F₂ hL₂ hF₂ne
         obtain ⟨v₀, hv₀⟩ := finrank_le_one_iff.mp <|
           (LinearMap.finrank_eigenspace_le M'.toLin' (1 : ℂ)).trans_eq <| by
-          rw [Matrix.charpoly_toLin']
+          rw [Matrix.toLin'_apply', Matrix.charpoly_mulVecLin]
           exact Matrix.charpoly_rootMultiplicity_one_eq_one_of_forall_trace_pow_eq_one_of_one_lt
             M' htr'
         obtain ⟨c₁, hc₁⟩ := hv₀ ⟨F₁.vec, by
-          rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply, transferMatrix_mulVec_eq, hL₁]
+          rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+            transferMatrix_mulVec_eq, hL₁]
           simp⟩
         obtain ⟨c₂, hc₂⟩ := hv₀ ⟨F₂.vec, by
-          rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply, transferMatrix_mulVec_eq, hL₂]
+          rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+            transferMatrix_mulVec_eq, hL₂]
           simp⟩
         have hc₁0 : c₁ ≠ 0 := fun h0 ↦ hF₁ne <| by
-          ext a b; simpa [h0, Matrix.vec] using (congrFun (congrArg Subtype.val hc₁) (b, a)).symm
+          ext a b
+          have h1 := (congrFun (congrArg Subtype.val hc₁) (b, a)).symm
+          rw [h0, zero_smul] at h1
+          simpa [Matrix.vec] using h1
         apply hE₂.2; ext a b
         have h1 := congrFun (congrArg Subtype.val hc₁) (e (Sum.inr b), e (Sum.inr a))
         have h2 := congrFun (congrArg Subtype.val hc₂) (e (Sum.inr b), e (Sum.inr a))
@@ -482,12 +487,12 @@ theorem same_case_of_strictlyEquivalentUnderSymmetry_conjugation [Fintype α] [D
     have : NeZero K := hCF.neZero_bond
     obtain ⟨X, hX⟩ := hCF.exists_conjugation_gauge fun N hN ↦ hcR N (by omega)
     have hs := hCF.mul_map_star_eq_one_or_neg_one_of_conjugation_gauge X
-      (blockOp_two_map_star_of_conjugation_gauge X.2 hX)
+      (blockOp_two_map_star_of_conjugation_gauge X.property hX)
     obtain ⟨hI, hII⟩ := T.isConjugationCase_iff_sign (T.isConjugationCase_of_conjugation hcR)
       X 1 (fun i j ↦ by simpa using hX i j) hs
     obtain ⟨hI', hII'⟩ := G.isConjugationCase_iff_sign hcase' X 1
-      (blockOp_two_map_star_of_conjugation_gauge X.2
-        (blockOp_map_star_of_conjugation_gauge X.2 hX k')) hs
+      (blockOp_two_map_star_of_conjugation_gauge X.property
+        (blockOp_map_star_of_conjugation_gauge X.property hX k')) hs
     exact ⟨hI.trans hI'.symm, hII.trans hII'.symm⟩
   obtain ⟨hI₁, hII₁⟩ := hmatch hCF₁ T₁ hcR₁ G₁ (hcase 0)
   obtain ⟨hI₂, hII₂⟩ := hmatch hCF₂ T₂ hcR₂ G₂ (hcase 1)

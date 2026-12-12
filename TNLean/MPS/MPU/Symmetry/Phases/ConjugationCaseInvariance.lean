@@ -175,10 +175,10 @@ theorem TwoSiteStandardFormData.isConjugationCase_of_conjugation {D : ℕ}
   obtain ⟨x, y, hu, hv⟩ := S.exists_gate_gauges_of_mpo_eq S.mapStar fun N hN ↦ by
     rw [mpo_map_star]
     exact hc N (by omega)
-  rcases Matrix.transpose_eq_self_or_transpose_eq_neg_of_gate_conjugation x.2 y.2
+  rcases Matrix.transpose_eq_self_or_transpose_eq_neg_of_gate_conjugation x.property y.property
       S.u_unitary.2 hu with ⟨hxT, hyT⟩ | ⟨hxT, hyT⟩
-  · exact Or.inl ⟨x, y, x.2, y.2, hxT, hyT, hu, hv⟩
-  · exact Or.inr ⟨x, y, x.2, y.2, hxT, hyT, hu, hv⟩
+  · exact Or.inl ⟨x, y, x.property, y.property, hxT, hyT, hu, hv⟩
+  · exact Or.inr ⟨x, y, x.property, y.property, hxT, hyT, hu, hv⟩
 
 omit [Fintype α] [DecidableEq α] in
 private theorem gauge_conjugation_relations {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
@@ -237,8 +237,8 @@ theorem IsConjugationCaseI.gauge {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
     IsConjugationCaseI (((a : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (b : Matrix (Fin r) (Fin r) ℂ)) * u)
       (v * (star (b : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (a : Matrix (Fin ℓ) (Fin ℓ) ℂ))) := by
   obtain ⟨x, y, hx, hy, hxT, hyT, hu, hv⟩ := h
-  obtain ⟨hu', hv'⟩ := gauge_conjugation_relations a.2 b.2 hu hv
-  exact ⟨_, _, gauge_mem_unitaryGroup a.2 hx, gauge_mem_unitaryGroup b.2 hy,
+  obtain ⟨hu', hv'⟩ := gauge_conjugation_relations a.property b.property hu hv
+  exact ⟨_, _, gauge_mem_unitaryGroup a.property hx, gauge_mem_unitaryGroup b.property hy,
     by rw [gauge_transpose, hxT], by rw [gauge_transpose, hyT], hu', hv'⟩
 
 omit [Fintype α] [DecidableEq α] in
@@ -248,8 +248,8 @@ theorem IsConjugationCaseII.gauge {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
     IsConjugationCaseII (((a : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (b : Matrix (Fin r) (Fin r) ℂ)) * u)
       (v * (star (b : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (a : Matrix (Fin ℓ) (Fin ℓ) ℂ))) := by
   obtain ⟨x, y, hx, hy, hxT, hyT, hu, hv⟩ := h
-  obtain ⟨hu', hv'⟩ := gauge_conjugation_relations a.2 b.2 hu hv
-  exact ⟨_, _, gauge_mem_unitaryGroup a.2 hx, gauge_mem_unitaryGroup b.2 hy,
+  obtain ⟨hu', hv'⟩ := gauge_conjugation_relations a.property b.property hu hv
+  exact ⟨_, _, gauge_mem_unitaryGroup a.property hx, gauge_mem_unitaryGroup b.property hy,
     by rw [gauge_transpose, hxT, Matrix.mul_neg, Matrix.neg_mul],
     by rw [gauge_transpose, hyT, Matrix.mul_neg, Matrix.neg_mul], hu', hv'⟩
 

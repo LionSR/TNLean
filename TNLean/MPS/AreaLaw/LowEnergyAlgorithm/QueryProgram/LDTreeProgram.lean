@@ -209,7 +209,7 @@ theorem eval_ldMergeTreeProgram_of_valid {L q : ℕ} {o : {ι : Type} → ALVVQu
         width hwidth p r from this (r - p) p r hpr hrL rfl
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro p r hpr hrL hlen
     rw [ldMergeTreeProgram, balancedIntervalSpace]
     split_ifs with hshort
@@ -290,7 +290,7 @@ theorem forallQueries_isBondBounded_ldMergeTreeProgram_of_valid {L q : ℕ}
     this (r - p) p r hpr hrL rfl
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro p r hpr hrL hlen
     rw [ldMergeTreeProgram]
     by_cases hshort : r - p ≤ width
@@ -481,7 +481,7 @@ theorem cost_ldMergeTreeProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQuery L 
     Nat.le_of_add_right_le (hstrong (r - p) p r hpr hrL rfl)
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro p r hpr hrL hlen
     rw [ldMergeTreeProgram]
     split_ifs with hshort

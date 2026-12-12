@@ -146,7 +146,7 @@ theorem diagGram_overlappingBlockDiag (q : ℕ) :
   ext e e'
   fin_cases e <;> fin_cases e' <;>
     simp [diagGram, overlappingBlockDiag, Fin.sum_univ_two, overlappingBlockOverlap, map_ofNat]
-  all_goals norm_num
+  norm_num
 
 private lemma overlap_nonneg (q : ℕ) : 0 ≤ overlappingBlockOverlap q := by
   unfold overlappingBlockOverlap; positivity
@@ -211,8 +211,8 @@ theorem overlappingBlockSqrt_mul_self (q : ℕ) :
     exact_mod_cast two_mul_overlappingBlockU_mul_overlappingBlockV q
   ext e e'
   fin_cases e <;> fin_cases e' <;>
-    simp only [overlappingBlockSqrt, Fin.zero_eta, Fin.isValue, Fin.mk_one, mul_apply, of_apply,
-      cons_val', cons_val_fin_one, cons_val_zero, cons_val_one, Fin.sum_univ_two] <;>
+    simp only [overlappingBlockSqrt, Fin.zero_eta, Fin.isValue, Fin.mk_one, Matrix.mul_apply,
+      of_apply, cons_val', cons_val_fin_one, cons_val_zero, cons_val_one, Fin.sum_univ_two] <;>
     first | linear_combination h1 | linear_combination h2
 
 /-- For `q ≥ 1` the square root is invertible: its determinant is `u² - v² = √(1 - s²) > 0`. -/
@@ -429,7 +429,7 @@ theorem not_approximationError_le_overlappingBlockTensor {lam₂ : ℂ} {γ : �
             (fixedPointPair (1 : Matrix (Fin 1) (Fin 1) ℂ)))‖ := by
   set r := Real.exp (-γ / correlationLength lam₂)
   have hxq : ∀ q : ℕ, Real.exp (-γ * q / correlationLength lam₂) = r ^ q := fun q => by
-    rw [← Real.exp_nat_mul]; congr 1; ring
+    rw [← Real.exp_natCast_mul]; congr 1; ring
   obtain ⟨q, hlt, hq⟩ := ((eventually_mul_pow_mul_exp_lt (Real.exp_pos _).le hr
     (by norm_num) C (1 / 16) (by norm_num)).and (Filter.eventually_ge_atTop 3)).exists
   refine ⟨q, hq, ?_⟩

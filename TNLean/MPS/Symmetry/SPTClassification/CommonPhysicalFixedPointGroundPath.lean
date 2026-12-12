@@ -74,7 +74,7 @@ theorem mpv_weightedMatrixUnitInterpolation_ne_zero
     rfl
   have h := congrArg (fun v => star U v) hz
   apply hψ
-  rw [← Module.End.mul_apply, incomingBondUnitaryLin_star_mul_self] at h
+  rw [← mul_apply_eq_comp, incomingBondUnitaryLin_star_mul_self] at h
   simpa using h
 
 /-- An isometric physical inclusion preserves nonvanishing of every periodic

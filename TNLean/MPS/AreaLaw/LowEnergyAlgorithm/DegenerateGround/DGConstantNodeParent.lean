@@ -267,7 +267,7 @@ theorem exists_physical_dg_sampled_interval_node_event_of_base :
   obtain ⟨Bref, hBref, hlogB, htrim⟩ :=
     hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
       epsilonRef (by norm_num [epsilonRef]) (by norm_num [epsilonRef])
-  refine ⟨Bref, hBref, hlogB, ?_⟩
+  with_reducible refine ⟨Bref, hBref, hlogB, ?_⟩
   intro Dref xiMax
   have hG : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr hG
@@ -323,7 +323,7 @@ theorem exists_physical_dg_sampled_interval_node_event_of_base :
       (T.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) =
       rG := by
     rw [LinearEquiv.finrank_map_eq]
-    exact hdim
+    with_reducible exact hdim
   rw [hdimMap] at hbad
   refine ⟨Good, hGood, hbad, ?_⟩
   intro U hU
@@ -342,7 +342,7 @@ theorem exists_physical_dg_sampled_interval_node_event_of_base :
     exact (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left hxiMax (by norm_num : (0 : ℝ) ≤ 4))
       (Real.sqrt_nonneg _)).trans hbudgetMax
-  change 4 * (1 / 400 : ℝ) + 6 * (1 / 10000 : ℝ) +
+  with_reducible change 4 * (1 / 400 : ℝ) + 6 * (1 / 10000 : ℝ) +
     4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * ((rG : ℝ) ^ 2 * (Bref : ℝ)) ^ 2) ≤ 3 / 200
   linarith only [hbudget]
 
@@ -726,7 +726,7 @@ theorem exists_physical_dg_canonical_interval_node_failure_of_base :
   obtain ⟨Bref, hBref, hlogB, htrim⟩ :=
     hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
       epsilonRef (by norm_num [epsilonRef]) (by norm_num [epsilonRef])
-  refine ⟨Bref, hBref, hlogB, ?_⟩
+  with_reducible refine ⟨Bref, hBref, hlogB, ?_⟩
   intro Dref xiMax
   have hG : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr hG
@@ -781,7 +781,7 @@ theorem exists_physical_dg_canonical_interval_node_failure_of_base :
       (T.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) =
       rG := by
     rw [LinearEquiv.finrank_map_eq]
-    exact hdim
+    with_reducible exact hdim
   simp only [hdimMap] at hbad
   refine (measure_mono ?_).trans hbad
   intro U hfail himage
@@ -804,7 +804,7 @@ theorem exists_physical_dg_canonical_interval_node_failure_of_base :
     exact (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left hxiMax (by norm_num : (0 : ℝ) ≤ 4))
       (Real.sqrt_nonneg _)).trans hbudgetMax
-  change 4 * (1 / 400 : ℝ) + 6 * (1 / 10000 : ℝ) +
+  with_reducible change 4 * (1 / 400 : ℝ) + 6 * (1 / 10000 : ℝ) +
     4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * ((rG : ℝ) ^ 2 * (Bref : ℝ)) ^ 2) ≤ 3 / 200
   linarith only [hbudget]
 

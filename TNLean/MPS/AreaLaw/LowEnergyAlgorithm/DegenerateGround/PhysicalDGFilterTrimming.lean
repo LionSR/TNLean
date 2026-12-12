@@ -299,8 +299,9 @@ theorem physical_dg_normalized_ground_filter_spec
       (∀ x ∈ Gᗮ, K x ∈ Gᗮ) ∧
       ∀ x ∈ Gᗮ, ‖K x‖ ^ 2 ≤ (1 - c) * ‖x‖ ^ 2 := by
   intro H hH hmu hnu hmunu hgap
-  exact Matrix.PosSemidef.normalized_affine_ground_filter_spec_of_norm
-    (Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun i _ ↦ h0 i)) hgamma hmu hnu hmunu hgap
+  have hP : H.PosSemidef := Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun i _ ↦ h0 i)
+  exact Matrix.PosSemidef.normalized_affine_ground_filter_spec_of_norm hP hgamma hmu hnu hmunu
+    hgap
 
 /-- One actual physical filter and collective trim of the given root
 obeys the stable recurrence for the original full ground space. The
@@ -631,7 +632,12 @@ theorem exists_physical_dg_automatic_same_candidate_refinement :
   obtain ⟨B, hB, hlogB, U, hdimU, hUG, hGU, hUMPS⟩ :=
     hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
       epsilonRef hepsilon hepsilon1
-  refine ⟨B, hB, hlogB, ?_⟩
+  replace hdimU : Module.finrank ℂ U = rG := by convert hdimU using 0
+  replace hUG : Submodule.IsCloseTo epsilonRef U G := by convert hUG using 0
+  replace hGU : Submodule.IsCloseTo epsilonRef G U := by convert hGU using 0
+  replace hUMPS : ∀ v ∈ U, IsOpenMPS L q (rG ^ 2 * B) (fun x ↦ v x) := by
+    convert hUMPS using 0
+  refine ⟨B, hB, by convert hlogB using 0, ?_⟩
   intro b Dcommon N xi
   have hrb : rG ≤ b := by
     have hsquare : rG ≤ rG ^ 2 := by
@@ -665,8 +671,9 @@ theorem exists_physical_dg_automatic_same_candidate_refinement :
     rw [henergy]
     field_simp
   rw [herror] at hGR hRG
-  exact ⟨hn, hcloseW, hdimS.trans hdimS0, hRle, hdimR, hGR, hRG,
-    fun v hv ↦ hWmps v (hRle hv)⟩
+  exact ⟨hn, hcloseW, hdimS.trans hdimS0, by convert hRle using 0, by convert hdimR using 0,
+    by convert hGR using 0, by convert hRG using 0,
+    fun v hv ↦ hWmps v (hRle (by convert hv using 0))⟩
 
 end TNLean.MPS.AreaLaw
 
@@ -766,7 +773,7 @@ theorem exists_physical_same_root_polynomial_refinement
       (by linarith only [hrR] : (1 : ℝ) ≤ 4097 * (r : ℝ)).trans
         (le_mul_of_one_le_right (by positivity) hlogs)
     have hbudget := hpoly L r A eta hr hgammaA hAL heta
-      1 B (by norm_num) hB (by norm_num) hlogB 1
+      1 B (by norm_num) hB (by norm_num) (by convert hlogB using 0) 1
         (by simpa only [Nat.cast_one] using hsampleOne)
     have hb1 : 1 ≤ b :=
       one_le_mul_of_one_le_of_one_le (Nat.one_le_pow 2 r hr) hB
@@ -786,12 +793,13 @@ theorem exists_physical_same_root_polynomial_refinement
         le_mul_of_one_le_right (Nat.zero_le Bscale) hDcount
       exact (show (Bscale : ℝ) ≤ ((Bscale * (Dfilter ^ 6) ^ 2 : ℕ) : ℝ) by
         exact_mod_cast hcost).trans hbudget
-    refine ⟨rounds, xi, Bscale, hxi,
+    refine ⟨rounds, xi, Bscale, by convert hxi using 0,
       hscale.trans (mul_le_mul_of_nonneg_right (le_max_left C0 1) (by positivity)), ?_⟩
     intro count S0 hcount hclose S W R
     obtain ⟨_hn, _hcloseW, hdimS, hRW, hdimR, hGR, hRG, hMPS⟩ :=
       hterminal count S0 hcount hclose
-    exact ⟨hdimS, hRW, hdimR, hGR, hRG, hMPS⟩
+    exact ⟨by convert hdimS using 0, by convert hRW using 0, by convert hdimR using 0,
+      by convert hGR using 0, by convert hRG using 0, by convert hMPS using 0⟩
   · have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by
       linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]
     have hr1 : (1 : ℝ) ≤ (r : ℝ) + 1 := by
@@ -810,10 +818,11 @@ theorem exists_physical_same_root_polynomial_refinement
       have hdimS : Module.finrank ℂ S ≤ count := by
         change Module.finrank ℂ S0 ≤ count
         exact hcount
-      refine ⟨hdimS, hRW.le, hdimR,
-        hGR.of_le (by positivity), hRG.of_le (by positivity), ?_⟩
+      refine ⟨hdimS, by convert hRW.le using 0, by convert hdimR using 0,
+        by convert hGR.of_le (show (0 : ℝ) ≤ eta / 2 by positivity) using 0,
+        by convert hRG.of_le (show (0 : ℝ) ≤ eta / 2 by positivity) using 0, ?_⟩
       intro v hv
-      simpa only [one_mul] using (hMPS v hv).2.mono
+      simpa only [one_mul] using (hMPS v (by convert hv using 0)).2.mono
         (by simpa only [pow_two] using Nat.le_mul_self count)
 
 end TNLean.MPS.AreaLaw

@@ -351,6 +351,125 @@ variable
     WF₁ a (dual a) e (k_e a) (finProdFinEquiv (β, β')) u = κ₁ a * H₁ a β' β)
   (hEq : UnitaryActionLMatrixGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁)
 
+/-- At a self-dual channel `e` with one-dimensional bond, the multiplicity coupling matrix at
+the unit multiplicity equals the isometry scalar times the bond intertwiner entry. -/
+private theorem blockSliceAdjointM_unit_eq {r s : ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+    {dual : Fin r → Fin r} {e : Fin r} (hde : dual e = e) (m_e : ∀ x, Fin (M e x x))
+    (x : Fin s) {χ' : Fin r → ℕ} {D' : Fin s → ℕ}
+    (hD' : 0 < D' x) (he' : χ' e = 1) (u' : Fin (χ' e))
+    (H' : Matrix (Fin (χ' (dual e))) (Fin (χ' e)) ℂ)
+    (VA' : ∀ a x y, Fin (M a x y) → Matrix (Fin (D' y)) (Fin (χ' a * D' x)) ℂ)
+    (WA' : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ' a * D' x)) (Fin (D' y)) ℂ)
+    (ρ' : ℂ)
+    (hIsoE : ∀ r' β l, VA' e x x (m_e x) r' (finProdFinEquiv (β, l)) =
+      ρ' * star (WA' e x x (m_e x) (finProdFinEquiv (β, l)) r'))
+    (hUnitE : ∀ (u : Fin (χ' e)) (k r' : Fin (D' x)),
+      WA' e x x (m_e x) (finProdFinEquiv (u, k)) r' = if k = r' then 1 else 0) :
+    blockSliceAdjointM H' (WA' e) (VA' (dual e)) x x (m_e x) (hde.symm ▸ m_e x) =
+      ρ' * H' (hde.symm ▸ u') u' := by
+  have hD'ne : (D' x : ℂ) ≠ 0 := by exact_mod_cast hD'.ne'
+  have hu'_uniq : ∀ v : Fin (χ' e), v = u' := fun v => Fin.ext (by omega)
+  have hv'_uniq : ∀ v : Fin (χ' (dual e)), v = hde.symm ▸ u' := by
+    intro v; apply Fin.ext
+    have hch : χ' (dual e) = 1 := by rw [hde]; exact he'
+    have h1 := v.isLt; have h2 := (hde.symm ▸ u').isLt; omega
+  rw [blockSliceAdjointM, Finset.sum_eq_single u']
+  · rw [Finset.sum_eq_single (hde.symm ▸ u')]
+    · have hinner : ∑ l : Fin (D' x), ∑ v : Fin (D' x),
+          VA' (dual e) x x (hde.symm ▸ m_e x) l (finProdFinEquiv (hde.symm ▸ u', v)) *
+            H' (hde.symm ▸ u') u' *
+            star (WA' e x x (m_e x) (finProdFinEquiv (u', l)) v) =
+          (D' x : ℂ) * (ρ' * H' (hde.symm ▸ u') u') := by
+        have hVA_eq : ∀ l v, VA' (dual e) x x (hde.symm ▸ m_e x) l
+            (finProdFinEquiv (hde.symm ▸ u', v)) = if v = l then ρ' else 0 := by
+          intro l v
+          have hcast : VA' (dual e) x x (hde.symm ▸ m_e x) l
+              (finProdFinEquiv (hde.symm ▸ u', v)) =
+              VA' e x x (m_e x) l (finProdFinEquiv (u', v)) := by
+            have aux : ∀ {c : Fin r} (hc : c = e),
+                VA' c x x (hc.symm ▸ m_e x) l (finProdFinEquiv (hc.symm ▸ u', v)) =
+                  VA' e x x (m_e x) l (finProdFinEquiv (u', v)) := by
+              rintro _ rfl; rfl
+            exact aux hde
+          rw [hcast, hIsoE l u' v, hUnitE u' v l]
+          split_ifs <;> simp
+        simp_rw [hVA_eq, hUnitE u']
+        have hsum_l : ∀ l : Fin (D' x),
+            ∑ v : Fin (D' x), (if v = l then ρ' else 0) * H' (hde.symm ▸ u') u' *
+              star (if l = v then (1 : ℂ) else 0) = ρ' * H' (hde.symm ▸ u') u' := fun l => by
+          rw [Finset.sum_eq_single l]
+          · simp
+          · intro v _ hvl; simp [hvl]
+          · intro hm; exact (hm (Finset.mem_univ _)).elim
+        simp_rw [hsum_l]
+        simp
+      rw [hinner, ← mul_assoc, inv_mul_cancel₀ hD'ne, one_mul]
+    · intro v _ hv; exact (hv (hv'_uniq v)).elim
+    · intro hm; exact (hm (Finset.mem_univ _)).elim
+  · intro v _ hv; exact (hv (hu'_uniq v)).elim
+  · intro hm; exact (hm (Finset.mem_univ _)).elim
+
+/-- An entry of a right inverse with one row is nonzero. -/
+private theorem entry_ne_zero_of_mul_eq_one_of_eq_one {m n : ℕ} (hn : n = 1)
+    (G : Matrix (Fin m) (Fin n) ℂ) (H : Matrix (Fin n) (Fin m) ℂ) (hGH : G * H = 1)
+    (v : Fin n) (u : Fin m) : H v u ≠ 0 := by
+  subst hn
+  intro hz
+  have h1 := congrFun (congrFun hGH u) u
+  rw [Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single v] at h1
+  · rw [hz, mul_zero] at h1; exact zero_ne_one h1
+  · intro w _ hw; exact (hw (Fin.ext (by have := w.isLt; have := v.isLt; omega))).elim
+  · intro hm; exact (hm (Finset.mem_univ _)).elim
+
+/-- Rescaling the unit-channel action maps by `c` and by its conjugate rescales the unit
+fusion-action entry of the action-multiplicity matrix by `c`, when `c` is a phase. -/
+private theorem actionLMatrix_unit_smul {r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
+    {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
+    (VA VA' : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ)
+    (WA WA' : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ)
+    {dual : Fin r → Fin r} {e : Fin r} (hde : dual e = e) (m_e : ∀ x, Fin (M e x x))
+    (k_e : Fin (Nf e (dual e) e)) (x : Fin s) (c : ℂ) (hc : c * star c = 1)
+    (hV : VA' e x x (m_e x) = c • VA e x x (m_e x))
+    (hW : WA' e x x (m_e x) = star c • WA e x x (m_e x)) :
+    actionLMatrix WF VA' WA' e (dual e) x x ⟨x, m_e x, hde.symm ▸ m_e x⟩ ⟨e, m_e x, k_e⟩ =
+      c * actionLMatrix WF VA WA e (dual e) x x ⟨x, m_e x, hde.symm ▸ m_e x⟩ ⟨e, m_e x, k_e⟩ := by
+  have hVA_de : VA' (dual e) x x (hde.symm ▸ m_e x) =
+      c • VA (dual e) x x (hde.symm ▸ m_e x) := by
+    have aux : ∀ {b : Fin r} (hb : b = e),
+        VA' b x x (hb.symm ▸ m_e x) = c • VA b x x (hb.symm ▸ m_e x) := by
+      rintro _ rfl; exact hV
+    exact aux hde
+  have hid_smul : ∀ (z : ℂ) (B : Matrix (Fin (D x)) (Fin (χ (dual e) * D x)) ℂ),
+      idKron (χ e) (z • B) = z • idKron (χ e) B := fun z B => by
+    ext p q
+    simp only [idKron, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+      Matrix.smul_apply, smul_eq_mul]
+    ring
+  let Assoc : Matrix (Fin (χ e * (χ (dual e) * D x)))
+      (Fin (χ e * χ (dual e) * D x)) ℂ :=
+    mulTensorAssocInvMatrix (χ e) (χ (dual e)) (D x)
+  let K : Matrix (Fin (χ e * χ (dual e) * D x)) (Fin (χ e * D x)) ℂ :=
+    kronId (WF e (dual e) e k_e) (D x)
+  change (D x : ℂ)⁻¹ * Matrix.trace
+    (((VA' e x x (m_e x) *
+        idKron (χ e) (VA' (dual e) x x (hde.symm ▸ m_e x))) * Assoc) *
+      (K * WA' e x x (m_e x))) =
+    c * ((D x : ℂ)⁻¹ * Matrix.trace
+      (((VA e x x (m_e x) *
+          idKron (χ e) (VA (dual e) x x (hde.symm ▸ m_e x))) * Assoc) *
+        (K * WA e x x (m_e x))))
+  rw [hV, hVA_de, hid_smul, hW, Matrix.smul_mul, Matrix.mul_smul,
+    Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul,
+    Matrix.smul_mul, Matrix.smul_mul, Matrix.trace_smul, Matrix.trace_smul,
+    Matrix.trace_smul, smul_eq_mul, smul_eq_mul, smul_eq_mul]
+  calc
+    _ = (c * (c * star c)) * ((D x : ℂ)⁻¹ *
+          Matrix.trace (((VA e x x (m_e x) *
+            idKron (χ e) (VA (dual e) x x (hde.symm ▸ m_e x))) * Assoc) *
+            (K * WA e x x (m_e x)))) := by ring
+    _ = _ := by rw [hc, mul_one]
+
 include hF₀ hA₀ hF₁ hA₁ hSpan₀ hSpan₁ hD₀ hD₁ hlam₀ hlam₁ hGram₀ hGram₁
   hde he₀ he₁ m_e k_e hGH₀ hHG₀ hGH₁ hHG₁ hT₀ hT₁ hDimEq₀ hDimEq₁
   hρ₀ hκ₀ hρ₁ hκ₁ hIso₀ hIso₁ hUnit₀ hUnit₁ hCap₀ hCap₁ hEq in
@@ -416,7 +535,8 @@ theorem blockInjective_mpo_phase_sufficiency_of_unitaryGaugeEquiv :
     let ue_fn : Fin s → ℂ :=
       fun x => (U e x x : Matrix (Fin (M e x x)) (Fin (M e x x)) ℂ) (m_e x) (m_e x)
     have hue_mul : ∀ x, ue_fn x * star (ue_fn x) = 1 := fun x => by
-      have h1 := congrFun (congrFun (Matrix.mem_unitaryGroup_iff.mp (U e x x).2) (m_e x)) (m_e x)
+      have h1 := congrFun (congrFun (Matrix.mem_unitaryGroup_iff.mp (U e x x).property) (m_e x))
+        (m_e x)
       rw [Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single (m_e x)] at h1
       · simpa [ue_fn, Matrix.conjTranspose_apply] using h1
       · intro ν _ hν; exact (hν (huniq_e x ν)).elim
@@ -440,68 +560,8 @@ theorem blockInjective_mpo_phase_sufficiency_of_unitaryGaugeEquiv :
     have hue_const : ∀ x : Fin s, ue_fn x = ue := by
       let u₀ : Fin (χ₀ e) := ⟨0, by omega⟩
       let u₁ : Fin (χ₁ e) := ⟨0, by omega⟩
-      have hHe1_ne : H₁ e (hde.symm ▸ u₁) u₁ ≠ 0 := by
-        have h1 := congrFun (congrFun (hGH₁ e) u₁) u₁
-        rw [Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single (hde.symm ▸ u₁)] at h1
-        · intro hz; rw [hz, mul_zero] at h1; exact zero_ne_one h1
-        · intro v _ hv; exfalso; apply hv; apply Fin.ext
-          have : χ₁ (dual e) = 1 := by rw [hde]; exact he₁
-          have h1v := v.isLt; have h2v := (hde.symm ▸ u₁).isLt; omega
-        · intro hm; exact (hm (Finset.mem_univ _)).elim
-      have hblock_e : ∀ (x : Fin s) {χ' : Fin r → ℕ} {D' : Fin s → ℕ}
-          (hD' : 0 < D' x) (he' : χ' e = 1) (u' : Fin (χ' e))
-          (H' : Matrix (Fin (χ' (dual e))) (Fin (χ' e)) ℂ)
-          (VA' : ∀ a x y, Fin (M a x y) → Matrix (Fin (D' y)) (Fin (χ' a * D' x)) ℂ)
-          (WA' : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ' a * D' x)) (Fin (D' y)) ℂ)
-          (ρ' : ℂ),
-          (∀ r' β l, VA' e x x (m_e x) r' (finProdFinEquiv (β, l)) =
-            ρ' * star (WA' e x x (m_e x) (finProdFinEquiv (β, l)) r')) →
-          (∀ (u : Fin (χ' e)) (k r' : Fin (D' x)),
-            WA' e x x (m_e x) (finProdFinEquiv (u, k)) r' = if k = r' then 1 else 0) →
-          blockSliceAdjointM H' (WA' e) (VA' (dual e)) x x (m_e x) (hde.symm ▸ m_e x) =
-            ρ' * H' (hde.symm ▸ u') u' := by
-        intro x χ' D' hD' he' u' H' VA' WA' ρ' hIsoE hUnitE
-        have hD'ne : (D' x : ℂ) ≠ 0 := by exact_mod_cast hD'.ne'
-        have hu'_uniq : ∀ v : Fin (χ' e), v = u' := fun v => Fin.ext (by omega)
-        have hv'_uniq : ∀ v : Fin (χ' (dual e)), v = hde.symm ▸ u' := by
-          intro v; apply Fin.ext
-          have hch : χ' (dual e) = 1 := by rw [hde]; exact he'
-          have h1 := v.isLt; have h2 := (hde.symm ▸ u').isLt; omega
-        rw [blockSliceAdjointM, Finset.sum_eq_single u']
-        · rw [Finset.sum_eq_single (hde.symm ▸ u')]
-          · have hinner : ∑ l : Fin (D' x), ∑ v : Fin (D' x),
-                VA' (dual e) x x (hde.symm ▸ m_e x) l (finProdFinEquiv (hde.symm ▸ u', v)) *
-                  H' (hde.symm ▸ u') u' *
-                  star (WA' e x x (m_e x) (finProdFinEquiv (u', l)) v) =
-                (D' x : ℂ) * (ρ' * H' (hde.symm ▸ u') u') := by
-              have hVA_eq : ∀ l v, VA' (dual e) x x (hde.symm ▸ m_e x) l
-                  (finProdFinEquiv (hde.symm ▸ u', v)) = if v = l then ρ' else 0 := by
-                intro l v
-                have hcast : VA' (dual e) x x (hde.symm ▸ m_e x) l
-                    (finProdFinEquiv (hde.symm ▸ u', v)) =
-                    VA' e x x (m_e x) l (finProdFinEquiv (u', v)) := by
-                  have aux : ∀ {c : Fin r} (hc : c = e),
-                      VA' c x x (hc.symm ▸ m_e x) l (finProdFinEquiv (hc.symm ▸ u', v)) =
-                        VA' e x x (m_e x) l (finProdFinEquiv (u', v)) := by
-                    rintro _ rfl; rfl
-                  exact aux hde
-                rw [hcast, hIsoE l u' v, hUnitE u' v l]
-                split_ifs <;> simp
-              simp_rw [hVA_eq, hUnitE u']
-              have hsum_l : ∀ l : Fin (D' x),
-                  ∑ v : Fin (D' x), (if v = l then ρ' else 0) * H' (hde.symm ▸ u') u' *
-                    star (if l = v then (1 : ℂ) else 0) = ρ' * H' (hde.symm ▸ u') u' := fun l => by
-                rw [Finset.sum_eq_single l]
-                · simp
-                · intro v _ hvl; simp [hvl]
-                · intro hm; exact (hm (Finset.mem_univ _)).elim
-              simp_rw [hsum_l]
-              simp
-            rw [hinner, ← mul_assoc, inv_mul_cancel₀ hD'ne, one_mul]
-          · intro v _ hv; exact (hv (hv'_uniq v)).elim
-          · intro hm; exact (hm (Finset.mem_univ _)).elim
-        · intro v _ hv; exact (hv (hu'_uniq v)).elim
-        · intro hm; exact (hm (Finset.mem_univ _)).elim
+      have hHe1_ne : H₁ e (hde.symm ▸ u₁) u₁ ≠ 0 :=
+        entry_ne_zero_of_mul_eq_one_of_eq_one (by rw [hde]; exact he₁) _ _ (hGH₁ e) _ _
       have hval : ∀ x : Fin s,
           ue_fn x * ((ρ₁ e * κ₁ e) * (ρ₁ e * H₁ e (hde.symm ▸ u₁) u₁)) =
             (ρ₀ e * κ₀ e) * (ρ₀ e * H₀ e (hde.symm ▸ u₀) u₀) := by
@@ -510,53 +570,14 @@ theorem blockInjective_mpo_phase_sufficiency_of_unitaryGaugeEquiv :
           ⟨e, m_e x, k_e e⟩).symm
         have h0x := blockActionLMatrix_eq_smul_blockSliceAdjointM WF₀ VA₀ WA₀ e (dual e) e he₀
           x x (m_e x) (k_e e) (hIso₀ e x x) (hUnit₀ x) (hCap₀ e) (m_e x) (hde.symm ▸ m_e x)
-        rw [hblock_e x (hD₀ x) he₀ u₀ (H₀ e) VA₀ WA₀ (ρ₀ e) (hIso₀ e x x (m_e x)) (hUnit₀ x)]
-          at h0x
+        rw [blockSliceAdjointM_unit_eq hde m_e x
+            (hD₀ x) he₀ u₀ (H₀ e) VA₀ WA₀ (ρ₀ e) (hIso₀ e x x (m_e x)) (hUnit₀ x)] at h0x
         have h1x := blockActionLMatrix_eq_smul_blockSliceAdjointM WF₁ VA₁ WA₁ e (dual e) e he₁
           x x (m_e x) (k_e e) (hIso₁ e x x) (hUnit₁ x) (hCap₁ e) (m_e x) (hde.symm ▸ m_e x)
-        rw [hblock_e x (hD₁ x) he₁ u₁ (H₁ e) VA₁ WA₁ (ρ₁ e) (hIso₁ e x x (m_e x)) (hUnit₁ x)]
-          at h1x
-        have hscale1 : actionLMatrix WF₁ VA₁' WA₁' e (dual e) x x
-              ⟨x, m_e x, hde.symm ▸ m_e x⟩ ⟨e, m_e x, k_e e⟩ =
-            ue_fn x * actionLMatrix WF₁ VA₁ WA₁ e (dual e) x x
-              ⟨x, m_e x, hde.symm ▸ m_e x⟩ ⟨e, m_e x, k_e e⟩ := by
-          have hVA_de : VA₁' (dual e) x x (hde.symm ▸ m_e x) =
-              ue_fn x • VA₁ (dual e) x x (hde.symm ▸ m_e x) := by
-            have aux : ∀ {c : Fin r} (hc : c = e),
-                VA₁' c x x (hc.symm ▸ m_e x) = ue_fn x • VA₁ c x x (hc.symm ▸ m_e x) := by
-              rintro _ rfl; exact hVA₁'_e x
-            exact aux hde
-          have hid_smul : ∀ (c : ℂ) (B : Matrix (Fin (D₁ x)) (Fin (χ₁ (dual e) * D₁ x)) ℂ),
-              idKron (χ₁ e) (c • B) = c • idKron (χ₁ e) B := fun c B => by
-            ext p q
-            simp only [idKron, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
-              Matrix.smul_apply, smul_eq_mul]
-            ring
-          let Assoc : Matrix (Fin (χ₁ e * (χ₁ (dual e) * D₁ x)))
-              (Fin (χ₁ e * χ₁ (dual e) * D₁ x)) ℂ :=
-            mulTensorAssocInvMatrix (χ₁ e) (χ₁ (dual e)) (D₁ x)
-          let K₁ : Matrix (Fin (χ₁ e * χ₁ (dual e) * D₁ x)) (Fin (χ₁ e * D₁ x)) ℂ :=
-            kronId (WF₁ e (dual e) e (k_e e)) (D₁ x)
-          change (D₁ x : ℂ)⁻¹ * Matrix.trace
-            (((VA₁' e x x (m_e x) *
-                idKron (χ₁ e) (VA₁' (dual e) x x (hde.symm ▸ m_e x))) * Assoc) *
-              (K₁ * WA₁' e x x (m_e x))) =
-            ue_fn x * ((D₁ x : ℂ)⁻¹ * Matrix.trace
-              (((VA₁ e x x (m_e x) *
-                  idKron (χ₁ e) (VA₁ (dual e) x x (hde.symm ▸ m_e x))) * Assoc) *
-                (K₁ * WA₁ e x x (m_e x))))
-          rw [hVA₁'_e x, hVA_de, hid_smul, hWA₁'_e x, Matrix.smul_mul, Matrix.mul_smul,
-            Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul,
-            Matrix.smul_mul, Matrix.smul_mul, Matrix.trace_smul, Matrix.trace_smul,
-            Matrix.trace_smul, smul_eq_mul, smul_eq_mul, smul_eq_mul]
-          have hstep : ue_fn x * (ue_fn x * star (ue_fn x)) = ue_fn x := by
-            rw [hue_mul x, mul_one]
-          calc
-            _ = (ue_fn x * (ue_fn x * star (ue_fn x))) * ((D₁ x : ℂ)⁻¹ *
-                  Matrix.trace (((VA₁ e x x (m_e x) *
-                    idKron (χ₁ e) (VA₁ (dual e) x x (hde.symm ▸ m_e x))) * Assoc) *
-                    (K₁ * WA₁ e x x (m_e x)))) := by ring
-            _ = _ := by rw [hstep]
+        rw [blockSliceAdjointM_unit_eq hde m_e x
+            (hD₁ x) he₁ u₁ (H₁ e) VA₁ WA₁ (ρ₁ e) (hIso₁ e x x (m_e x)) (hUnit₁ x)] at h1x
+        have hscale1 := actionLMatrix_unit_smul WF₁ VA₁ VA₁' WA₁ WA₁' hde m_e (k_e e) x
+          (ue_fn x) (hue_mul x) (hVA₁'_e x) (hWA₁'_e x)
         rw [hscale1, h1x, h0x] at hEqx
         exact hEqx
       have hden_ne : (ρ₁ e * κ₁ e) * (ρ₁ e * H₁ e (hde.symm ▸ u₁) u₁) ≠ 0 :=

@@ -62,13 +62,13 @@ private theorem mixedMapLM_eval {d D₁ D₂ : ℕ} :
         (List.ofFn fun i => Kraus.mixedMapLM (X i) (Y i)).prod
   | 0, X, Y => by
     ext Z : 1
-    rw [Kraus.mixedMapLM_apply, List.ofFn_zero, List.prod_nil, Module.End.one_apply,
+    rw [Kraus.mixedMapLM_apply, List.ofFn_zero, List.prod_nil, one_apply_eq_self,
       Fintype.sum_subsingleton _ Fin.elim0]
     simp
   | n + 1, X, Y => by
     have ih := mixedMapLM_eval (fun k : Fin n => X k.succ) (fun k : Fin n => Y k.succ)
     ext Z : 1
-    rw [List.ofFn_succ, List.prod_cons, Module.End.mul_apply, ← ih,
+    rw [List.ofFn_succ, List.prod_cons, mul_apply_eq_comp, ← ih,
       Kraus.mixedMapLM_apply, Kraus.mixedMapLM_apply, Kraus.mixedMapLM_apply]
     let e : (Fin d × (Fin n → Fin d)) ≃ (Fin (n + 1) → Fin d) :=
       { toFun := fun p => Fin.cons p.1 p.2
@@ -199,7 +199,7 @@ private theorem norm_mixedMapLM_interval_le_of_window_contraction {d D₁ D₂ N
         (max (d : ℝ) 1) ^ s * ρ ^ (n / s) := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro a h
     set M := max (d : ℝ) 1
     have hM1 : 1 ≤ M := le_max_right _ _

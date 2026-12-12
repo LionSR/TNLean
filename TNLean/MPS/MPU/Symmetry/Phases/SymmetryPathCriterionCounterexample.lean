@@ -66,7 +66,7 @@ private theorem flipSiteZero_invol (σ : Fin 5 → Fin 2 × Fin 2) :
   · subst hx
     simp only [flipSiteZero, ↓reduceIte]
     ext
-    · change (1 - (1 - (σ 0).1) : Fin 2).1 = (σ 0).1.1
+    · change (1 - (1 - (σ 0).1) : Fin 2).val = (σ 0).1.val
       generalize (σ 0).1 = t
       fin_cases t <;> rfl
     · rfl
@@ -137,6 +137,37 @@ private theorem unshiftedLayer_conj_flipSiteZero {ℓ r : ℕ}
   simp only [↓reduceIte, h0, hpair 1 (by decide), hpair 2 (by decide), hpair 3 (by decide),
     hpair 4 (by decide)]
   split_ifs <;> simp_all
+
+/-- One summand of `twoSiteCircuit_lightCone_entry_eq`: the sums over the primed middle
+bond indices collapse onto the unprimed ones. -/
+private theorem twoSiteCircuit_lightCone_step {ℓ r : ℕ}
+    (v : Matrix (Fin 2 × Fin 2) (Fin r × Fin ℓ) ℂ) (K : Fin ℓ × Fin r → Fin ℓ × Fin r → ℂ)
+    (b : Fin 2) (q0 q1 q2 q3 q4 q0' q4' : Fin r × Fin ℓ) :
+    (∑ q1' : Fin r × Fin ℓ, ∑ q2' : Fin r × Fin ℓ, ∑ q3' : Fin r × Fin ℓ,
+      (v (0, 0) q0 * v (b, 0) q1 * v (0, 0) q2 * v (0, 0) q3 * v (0, 0) q4) *
+      (if q0.2 = q0'.2 ∧ q1 = q1' ∧ q2 = q2' ∧ q3 = q3' ∧ q4.1 = q4'.1 then
+        K (q4.2, q0.1) (q4'.2, q0'.1)
+      else 0) *
+      (star (v (0, 0) q0') * star (v (b, 0) q1') * star (v (0, 0) q2') *
+        star (v (0, 0) q3') * star (v (0, 1) q4'))) =
+    (v (b, 0) q1 * star (v (b, 0) q1)) *
+      ((if q0.2 = q0'.2 ∧ q4.1 = q4'.1 then K (q4.2, q0.1) (q4'.2, q0'.1) else 0) *
+        (v (0, 0) q0 * star (v (0, 0) q0')) *
+        (v (0, 0) q2 * star (v (0, 0) q2)) *
+        (v (0, 0) q3 * star (v (0, 0) q3)) *
+        (v (0, 0) q4 * star (v (0, 1) q4'))) := by
+  rw [Finset.sum_eq_single q1]
+  · rw [Finset.sum_eq_single q2]
+    · rw [Finset.sum_eq_single q3]
+      · by_cases h : q0.2 = q0'.2 ∧ q4.1 = q4'.1
+        · simp only [h, and_self, ↓reduceIte]; ring
+        · simp [h]
+      · intro x _ hx; simp [Ne.symm hx]
+      · intro hm; exact absurd (Finset.mem_univ _) hm
+    · intro x _ hx; simp [Ne.symm hx]
+    · intro hm; exact absurd (Finset.mem_univ _) hm
+  · intro x _ hx; simp [Ne.symm hx]
+  · intro hm; exact absurd (Finset.mem_univ _) hm
 
 /-- **Light-cone invariance of a two-site standard-form circuit on five blocks (`10` sites).**
 Conjugating the bit-flip on site `0` by `V_shift * U_unshift` produces an operator supported on
@@ -269,33 +300,7 @@ private theorem twoSiteCircuit_lightCone_entry_eq {ℓ r : ℕ}
       have hv2 := congrFun (congrFun hv.2 (b, 0)) (b, 0)
       rw [Matrix.mul_apply, Matrix.one_apply] at hv2
       simpa only [Matrix.conjTranspose_apply, ↓reduceIte] using hv2
-    have hstep : ∀ q0 q1 q2 q3 q4 q0' q4' : Fin r × Fin ℓ,
-        (∑ q1' : Fin r × Fin ℓ, ∑ q2' : Fin r × Fin ℓ, ∑ q3' : Fin r × Fin ℓ,
-          (v (0, 0) q0 * v (b, 0) q1 * v (0, 0) q2 * v (0, 0) q3 * v (0, 0) q4) *
-          (if q0.2 = q0'.2 ∧ q1 = q1' ∧ q2 = q2' ∧ q3 = q3' ∧ q4.1 = q4'.1 then
-            K (q4.2, q0.1) (q4'.2, q0'.1)
-          else 0) *
-          (star (v (0, 0) q0') * star (v (b, 0) q1') * star (v (0, 0) q2') *
-            star (v (0, 0) q3') * star (v (0, 1) q4'))) =
-        (v (b, 0) q1 * star (v (b, 0) q1)) *
-          ((if q0.2 = q0'.2 ∧ q4.1 = q4'.1 then K (q4.2, q0.1) (q4'.2, q0'.1) else 0) *
-            (v (0, 0) q0 * star (v (0, 0) q0')) *
-            (v (0, 0) q2 * star (v (0, 0) q2)) *
-            (v (0, 0) q3 * star (v (0, 0) q3)) *
-            (v (0, 0) q4 * star (v (0, 1) q4'))) := by
-      intro q0 q1 q2 q3 q4 q0' q4'
-      rw [Finset.sum_eq_single q1]
-      · rw [Finset.sum_eq_single q2]
-        · rw [Finset.sum_eq_single q3]
-          · by_cases h : q0.2 = q0'.2 ∧ q4.1 = q4'.1
-            · simp only [h, and_self, ↓reduceIte]; ring
-            · simp [h]
-          · intro x _ hx; simp [Ne.symm hx]
-          · intro hm; exact absurd (Finset.mem_univ _) hm
-        · intro x _ hx; simp [Ne.symm hx]
-        · intro hm; exact absurd (Finset.mem_univ _) hm
-      · intro x _ hx; simp [Ne.symm hx]
-      · intro hm; exact absurd (Finset.mem_univ _) hm
+    have hstep := twoSiteCircuit_lightCone_step v K b
     calc
       _ = ∑ q0, ∑ q1, ∑ q2, ∑ q3, ∑ q4, ∑ q0', ∑ q4',
             (v (b, 0) q1 * star (v (b, 0) q1)) *
@@ -457,8 +462,8 @@ theorem rangeThreeDiagonalPath_eq_zero_or_one_of_twoSiteCircuit {ℓ r : ℕ}
     simpa [mul_assoc] using hk
   have hreal : -((Real.pi / 2) * Real.sin (Real.pi * (q : ℝ))) = (k : ℝ) * (2 * Real.pi) := by
     exact_mod_cast hk_eq
-  have hq0 : (0 : ℝ) ≤ (q : ℝ) := q.2.1
-  have hq1 : (q : ℝ) ≤ 1 := q.2.2
+  have hq0 : (0 : ℝ) ≤ (q : ℝ) := q.property.1
+  have hq1 : (q : ℝ) ≤ 1 := q.property.2
   have hsin_nonneg : 0 ≤ Real.sin (Real.pi * (q : ℝ)) :=
     Real.sin_nonneg_of_nonneg_of_le_pi (mul_nonneg Real.pi_pos.le hq0) (by nlinarith [Real.pi_pos])
   have hsin_le : Real.sin (Real.pi * (q : ℝ)) ≤ 1 := Real.sin_le_one _

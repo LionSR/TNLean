@@ -395,7 +395,7 @@ theorem exists_ffAlgorithmProgram_valid_oracle_spec :
             (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A)
               (dgAffineRefinementTrimRadius K' L q
                 (Module.finrank ℂ (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
-                  (minEigenvalue hRaw))) γ δ) S₀ τ)) := hdim_le_raw
+                  (minEigenvalue hRaw))) γ δ) S₀ τ)) := (by with_reducible exact hdim_le_raw)
       rwa [hdim1] at h1
     have heval_tree : FreeM.eval o (ffMergeTreeProgram hq Φ h0 γ width hwidth D Bop power s count xi
         U 0 L (Nat.zero_le L) le_rfl) = S₀ :=
@@ -416,7 +416,7 @@ theorem exists_ffAlgorithmProgram_valid_oracle_spec :
       (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ))
     let G0 := Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw)
     let ψ' : Fin (Module.finrank ℂ G0) → EuclideanSpace ℂ (Fin L → Fin q) :=
-      fun i ↦ ψ (Fin.cast hdim1 i)
+      fun i ↦ ψ (Fin.cast hdim1 (by with_reducible exact i))
     have horth' : Orthonormal ℂ ψ' := by
       refine ⟨fun i ↦ horth.1 _, fun i j hij ↦ horth.2 fun heq ↦ hij (Fin.ext ?_)⟩
       simpa only [Fin.val_cast] using congrArg Fin.val heq
@@ -425,30 +425,36 @@ theorem exists_ffAlgorithmProgram_valid_oracle_spec :
           (dgAffineRefinementTrimRadius K' L q (Module.finrank ℂ G0) γ δ) S₀ τ)).ritzSubspace
         (Matrix.isSymmetric_toEuclideanLin_iff.mpr hRaw) (Module.finrank ℂ G0) := by
       intro i
-      have hmi := hmem (Fin.cast hdim1 i)
+      have hmi := hmem (Fin.cast hdim1 (by with_reducible exact i))
       have hxi_eq' : dgAffineRefinementTrimRadius K' L q (Module.finrank ℂ G0) γ δ = xiR := hxiR_eq
-      change ψ (Fin.cast hdim1 i) ∈ _
+      with_reducible change ψ (Fin.cast hdim1 i) ∈ _
       rw [hxi_eq']
       have hsub_eq : (nativeFullIntervalSpace L q
           (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)).ritzSubspace
           (Matrix.isSymmetric_toEuclideanLin_iff.mpr hRaw) (Module.finrank ℂ G0) =
           (nativeFullIntervalSpace L q
             (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)).ritzSubspace
-          (Matrix.isSymmetric_toEuclideanLin_iff.mpr hRaw) 1 := congrArg _ hdim1
+          (Matrix.isSymmetric_toEuclideanLin_iff.mpr hRaw) 1 := by
+        with_reducible exact congrArg _ hdim1
       rw [hsub_eq]
       exact hmi
-    obtain ⟨hMPS', hcl1', hcl2', henergy'⟩ := hritz ψ' horth' hmem'
+    obtain ⟨hMPS', hcl1', hcl2', henergy'⟩ := hritz (by with_reducible exact ψ')
+      (by with_reducible exact horth') (by with_reducible exact hmem')
     have hrange : Set.range ψ' = {ψ 0} := by
       ext y; constructor
       · rintro ⟨i, rfl⟩
         exact Set.mem_singleton_iff.mpr (congrArg ψ (Subsingleton.elim _ _))
       · rintro rfl
-        exact ⟨Fin.cast hdim1.symm 0, congrArg ψ (Subsingleton.elim _ _)⟩
+        exact ⟨(by with_reducible exact Fin.cast hdim1.symm 0),
+          congrArg ψ (Subsingleton.elim _ _)⟩
     have hspan_eq : Submodule.span ℂ (Set.range ψ') = ℂ ∙ (ψ 0) := by rw [hrange]
-    have h0_eq : ψ' (Fin.cast hdim1.symm 0) = ψ 0 := congrArg ψ (Subsingleton.elim _ _)
+    have h0_eq : ψ' (by with_reducible exact Fin.cast hdim1.symm 0) = ψ 0 :=
+      congrArg ψ (Subsingleton.elim _ _)
     have hGeq' : G0 = ℂ ∙ Γ := hGeq
-    have hcl1'' : Submodule.IsCloseTo (δ / 2) G0 (Submodule.span ℂ (Set.range ψ')) := hcl1'
-    have hcl2'' : Submodule.IsCloseTo (δ / 2) (Submodule.span ℂ (Set.range ψ')) G0 := hcl2'
+    have hcl1'' : Submodule.IsCloseTo (δ / 2) G0 (Submodule.span ℂ (Set.range ψ')) := by
+      with_reducible exact hcl1'
+    have hcl2'' : Submodule.IsCloseTo (δ / 2) (Submodule.span ℂ (Set.range ψ')) G0 := by
+      with_reducible exact hcl2'
     rw [heval_alg]
     refine ⟨?_, horth.1 0, ?_, ?_, ?_, ?_⟩
     · simpa only [progTree, heval_tree] using hS0close U hU

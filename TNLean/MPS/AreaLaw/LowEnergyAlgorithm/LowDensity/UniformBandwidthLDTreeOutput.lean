@@ -210,7 +210,8 @@ theorem exists_uniform_bandwidth_ld_canonical_tree_output :
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
   obtain ⟨hBtree, hlogBtree, hDref, hlogDref, hUref⟩ :=
     htreeRef K (le_max_left _ _) etaLD hLD L q w (by omega) hw Φ h0 h1
-  refine ⟨hBtree, hlogBtree, hDref, hlogDref, ?_⟩
+  with_reducible refine ⟨hBtree, hlogBtree, hDref, hlogDref, ?_⟩
+  replace hDref : 1 ≤ Dref := by with_reducible exact hDref
   intro xi beta hbeta hbeta1 A_s s count power Good
   obtain ⟨hs, hscount, htail, hfailure⟩ :=
     Real.viable_node_uniform_sampling_size hD hrG hbeta hbeta1.le
@@ -260,7 +261,9 @@ theorem exists_uniform_bandwidth_ld_canonical_tree_output :
         exact (himprove a S delta hS hdelta).2) S1 S2 hS1' hS2' hd1 hd2
     have hdimThi : Module.finrank ℂ (Thi.map RC.toLinearEquiv.toLinearMap) ≤ rG := by
       rw [LinearEquiv.finrank_map_eq]
-      exact (hupper.finrank_le (by norm_num)).trans (Submodule.finrank_mono (hGmono hetaLD))
+      have hThi := hupper.finrank_le (by norm_num)
+      have hGle := Submodule.finrank_mono (hGmono hetaLD)
+      with_reducible exact hThi.trans hGle
     refine (measure_mono ?_).trans (hbad.trans (ENNReal.ofReal_le_ofReal
       (((sampling_failure_mono hdimThi).trans (hfailure _
         (((finrank_adjacentIntervalMerge_le hpk hkr S1 S2).trans
@@ -285,7 +288,8 @@ theorem exists_uniform_bandwidth_ld_canonical_tree_output :
     unfold canonicalSampledIntervalWordTrim intervalFamilyTrimStep; dsimp only; rw [← hT]
     exact Submodule.IsCloseTo.of_le (isViable_intervalTrimSubspace_of_reference hDref
       (by norm_num : (0 : ℝ) ≤ 1 / 10000) (by norm_num : (0 : ℝ) ≤ 1 / 400) hxi hGU hUG
-      hUMPS _ hsmall) (by linarith only [(Real.viable_node_trimming_radius_budget (L := L)
+      (by with_reducible exact hUMPS) _ hsmall)
+      (by linarith only [(Real.viable_node_trimming_radius_budget (L := L)
         (D := Dref) (show r - p - 1 ≤ L by omega) hDref).2])
   refine ⟨hscount, hfinrank, hGoodMeas, hGoodCompl,
     one_sub_le_probMeasure_of_compl_le (intervalSamplingMeasure L q) hGoodMeas hGoodCompl,
@@ -294,7 +298,7 @@ theorem exists_uniform_bandwidth_ld_canonical_tree_output :
   have hBounds := uniform_ld_refined_bond_bounds (A := A) (m := m) (count := count) (w := w)
     (x := x) (v := etaLD - x) hK hLD hq (by dsimp only [x]; linarith only [hbufferEta])
     (by dsimp only [x]; linarith only [hetaLe, hw]) hδ h0
-  refine ⟨hBounds.2.2.2.2.2.2.2.1, hBounds.2.2.2.2.2.2.2.2, fun U hU ↦ ?_⟩
+  with_reducible refine ⟨hBounds.2.2.2.2.2.2.2.1, hBounds.2.2.2.2.2.2.2.2, fun U hU ↦ ?_⟩
   have hS0close := (isViable_fullInterval_iff_isCloseTo _ (G eta)).mp
     (by simpa only [target, Nat.sub_zero] using hU.1)
   exact ⟨hS0close, href K (le_max_right _ _) etaLD hLD L q m w hq hqm hw Φ h0 h1 eta
@@ -634,7 +638,8 @@ theorem exists_uniform_bandwidth_ld_printed_node_tree_output :
     have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
     obtain ⟨hBtree, hlogBtree, hDref, hlogDref, hUref⟩ :=
       htreeRef K' ((le_max_left _ _).trans hKK') etaLD hLD L q w (by omega) hw Φ h0 h1
-    refine ⟨hBtree, hlogBtree, hDref, hlogDref, ?_⟩
+    with_reducible refine ⟨hBtree, hlogBtree, hDref, hlogDref, ?_⟩
+    replace hDref : 1 ≤ Dref := by with_reducible exact hDref
     intro xi beta hbeta hbeta1 A_s s c count M0 Good
     obtain ⟨hs, hscount, htail, hfailure⟩ :=
       Real.viable_node_uniform_sampling_size hD hrG hbeta hbeta1.le
@@ -684,7 +689,9 @@ theorem exists_uniform_bandwidth_ld_printed_node_tree_output :
           exact (himprove a S delta hS hdelta).2) S1 S2 hS1' hS2' hd1 hd2
       have hdimThi : Module.finrank ℂ (Thi.map RC.toLinearEquiv.toLinearMap) ≤ rG := by
         rw [LinearEquiv.finrank_map_eq]
-        exact (hupper.finrank_le (by norm_num)).trans (Submodule.finrank_mono (hGmono hetaLD))
+        have hThi := hupper.finrank_le (by norm_num)
+        have hGle := Submodule.finrank_mono (hGmono hetaLD)
+        with_reducible exact hThi.trans hGle
       have hQ : Module.finrank ℂ (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) ≤
           D ^ 12 * s ^ 6 :=
         ((finrank_adjacentIntervalMerge_le hpk hkr S1 S2).trans
@@ -706,7 +713,8 @@ theorem exists_uniform_bandwidth_ld_printed_node_tree_output :
       unfold canonicalSampledIntervalWordTrim intervalFamilyTrimStep; dsimp only; rw [← hT]
       exact Submodule.IsCloseTo.of_le (isViable_intervalTrimSubspace_of_reference hDref
         (by norm_num : (0 : ℝ) ≤ 1 / 10000) (by norm_num : (0 : ℝ) ≤ 1 / 400) hxi hGU hUG
-        hUMPS _ hsmall) (by linarith only [(Real.viable_node_trimming_radius_budget (L := L)
+        (by with_reducible exact hUMPS) _ hsmall)
+        (by linarith only [(Real.viable_node_trimming_radius_budget (L := L)
           (D := Dref) (show r - p - 1 ≤ L by omega) hDref).2])
     exact ⟨hscount, hcountPrinted, hfinrank, hGoodMeas, hGoodCompl,
       one_sub_le_probMeasure_of_compl_le (intervalSamplingMeasure L q) hGoodMeas hGoodCompl,
@@ -722,7 +730,7 @@ theorem exists_uniform_bandwidth_ld_printed_node_tree_output :
   obtain ⟨hbufferEta, hetaLe⟩ := tree_root_window_bounds hw hdepth2
   have hx0 : 0 ≤ x := by dsimp only [x]; linarith only [hbufferEta]
   have hv0 : 0 < etaLD - x := by dsimp only [x]; linarith only [hetaLe, hw]
-  refine ⟨(uniform_ld_refined_bond_bounds (A := A) (m := m) (w := w)
+  with_reducible refine ⟨(uniform_ld_refined_bond_bounds (A := A) (m := m) (w := w)
       (x := x) (v := etaLD - x) hK hLD hq hx0 hv0 hδ h0).2.2.2.2.2.2.2.1,
     (uniform_ld_refined_bond_bounds (A := A) (m := m) (w := w)
       (x := x) (v := etaLD - x) hK hLD hq hx0 hv0 hδ h0).2.2.2.2.2.2.2.2, fun U hU ↦ ?_⟩

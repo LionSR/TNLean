@@ -131,7 +131,7 @@ theorem forall_norm_lt_one_of_trace_pow_tendsto_zero {n : Type*} [Fintype n] [De
   let e : Fin Smax.card ≃ Smax := (Fintype.equivFinOfCardEq (Fintype.card_coe Smax)).symm
   let v : Fin Smax.card → ℂ := fun i ↦ (e i).val / (R : ℂ)
   have hv_inj : Function.Injective v := fun i j hij ↦
-    e.injective (Subtype.ext ((div_left_inj' hRCne).mp hij))
+    e.injective (Subtype.ext ((div_left_inj₀ hRCne).mp hij))
   let x : ℕ → Fin Smax.card → ℂ := fun N i ↦
     (M.charpoly.rootMultiplicity (e i).val : ℂ) * (v i) ^ N
   have hvm_tend : Tendsto (fun N : ℕ ↦ Matrix.vecMul (x N) (Matrix.vandermonde v)) atTop (𝓝 0) := by
@@ -319,6 +319,93 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_multiBlock
 
 /-! ### Ground-space multiplicity equality and phase locking -/
 
+/-- The self-overlap of the periodic states of a unital normal tensor tends to one. -/
+private theorem tendsto_inner_mpvState_self_of_isNormal_isUnital {d D : ℕ} [NeZero D]
+    {A : MPSTensor d D} (hNorm : Kraus.IsNormal A) (hU : Kraus.IsUnital A) :
+    Tendsto (fun N ↦ ⟪mpvState A N, mpvState A N⟫_ℂ) atTop (𝓝 1) := by
+  have hLetter : ∃ i, A i ≠ 0 := by
+    by_contra! h0; have h1 := Kraus.map_one_of_isUnital A hU
+    simp only [Kraus.map_apply, h0, Matrix.zero_mul, Finset.sum_const_zero] at h1
+    exact one_ne_zero h1.symm
+  obtain ⟨Λ, r, hΛ, _, hEig⟩ := Kraus.exists_posDef_adjoint_eigenvector A
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
+      (isIrreducibleFamily_of_isNormal _ hNorm)) hLetter
+  have hr : (r : ℂ) = 1 := mul_right_cancel₀ hΛ.trace_pos.ne' (by
+    have htr := (Kraus.trace_mul_mapLM_adjoint A rfl Λ 1).symm
+    have h1 : Kraus.mapLM A 1 = 1 := Kraus.map_one_of_isUnital _ hU
+    rw [h1, hEig, Matrix.mul_one, Matrix.mul_one, Matrix.trace_smul, smul_eq_mul] at htr
+    simpa only [one_mul] using htr)
+  have hTP : ∑ i, (Kraus.tpGauge A Λ i)ᴴ * Kraus.tpGauge A Λ i = 1 :=
+    Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint A Λ hΛ
+      (by simpa only [hr, one_smul] using hEig)
+  have hG := gaugeEquiv_tpGauge A Λ hΛ
+  have hNT : IsNormalTensor A := IsNormalTensor.of_gaugeEquiv
+    (isNormalTensor_of_isNormal_leftCanonical _ (isNormal_of_gaugeEquiv hNorm hG) hTP) hG
+  exact hNT.selfOverlap_tendsto_one.congr fun N ↦ by
+    simp only [mpvOverlap, PiLp.inner_apply, mpvState_apply, RCLike.inner_apply]
+    exact Finset.sum_congr rfl fun _ _ ↦ by rw [Complex.star_def, mul_comm]
+
+/-- A tensor unitarily equivalent to `A` up to a phase `ω` has periodic states equal to `ω ^ N`
+times those of `A` at every positive length `N`. -/
+private theorem mpvState_eq_pow_smul_of_unitary_phase {d E D : ℕ} (hdim : E = D)
+    {C : MPSTensor d E} {A : MPSTensor d D} (ω : ℂ) (U : Matrix.unitaryGroup (Fin D) ℂ)
+    (hRel : ∀ i, cast (congrArg (MPSTensor d) hdim) C i =
+      ω • (U : Matrix _ _ ℂ) * A i * (U : Matrix _ _ ℂ)ᴴ) (N : ℕ) (hN : 1 ≤ N) :
+    mpvState C N = ω ^ N • mpvState A N := by
+  apply PiLp.ext; intro s₀
+  have hcast : ∀ {n₁ n₂ : ℕ} (hd : n₁ = n₂) (T : MPSTensor d n₁),
+      mpv (cast (congrArg (MPSTensor d) hd) T) s₀ = mpv T s₀ := by rintro _ _ rfl _; rfl
+  rw [PiLp.smul_apply, mpvState_apply, mpvState_apply, ← hcast hdim C, mpv, coeff, mpv,
+    coeff, smul_eq_mul]
+  let Um : Matrix (Fin D) (Fin D) ℂ := U
+  have hUHU : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
+  have heval : ∀ l : List (Fin d), l ≠ [] →
+      Kraus.evalWord (cast (congrArg (MPSTensor d) hdim) C) l =
+        ω ^ l.length • (Um * Kraus.evalWord A l * Umᴴ) := fun l hl ↦ by
+    induction l with
+    | nil => exact (hl rfl).elim
+    | cons i tl ih =>
+      rcases tl with _ | ⟨j, tl'⟩
+      · simp [Kraus.evalWord_cons, Kraus.evalWord_nil, hRel i, Um]
+      · rw [Kraus.evalWord_cons, ih (List.cons_ne_nil j tl'), hRel i, Kraus.evalWord_cons]
+        conv_rhs => rw [Kraus.evalWord_cons, Kraus.evalWord_cons]
+        simp only [List.length_cons, pow_succ', Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+          Matrix.mul_assoc, ← Matrix.mul_assoc Umᴴ Um, hUHU, Matrix.one_mul, Um]
+        congr 1; ring
+  rw [heval (List.ofFn s₀) (by rw [Ne, List.ofFn_eq_nil_iff]; omega), List.length_ofFn,
+    Matrix.trace_smul, Matrix.trace_mul_cycle, hUHU, Matrix.one_mul, smul_eq_mul]
+
+/-- If `(ω₁ / ω₂) ^ N * m - m'` tends to zero for unit-modulus `ω₁, ω₂` and natural numbers
+`m, m'`, then `m' = m`, and `ω₁ = ω₂` whenever `0 < m`. -/
+private theorem eq_and_phase_eq_of_tendsto_pow_mul_sub {ω₁ ω₂ : ℂ} (h₁ : ‖ω₁‖ = 1)
+    (h₂ : ‖ω₂‖ = 1) {m m' : ℕ}
+    (hDivZero : Tendsto (fun N : ℕ ↦ (ω₁ / ω₂) ^ N * (m : ℂ) - (m' : ℂ)) atTop (𝓝 0)) :
+    m' = m ∧ (0 < m → ω₁ = ω₂) := by
+  have hω₂_ne : ω₂ ≠ 0 := fun h0 ↦ by rw [h0, norm_zero] at h₂; exact zero_ne_one h₂
+  have hNormEq : (m : ℝ) = (m' : ℝ) := by
+    have hlim : Tendsto (fun N : ℕ ↦ (ω₁ / ω₂) ^ N * (m : ℂ)) atTop (𝓝 (m' : ℂ)) := by
+      simpa only [zero_add, sub_add_cancel] using
+        hDivZero.add (tendsto_const_nhds (x := (m' : ℂ)))
+    have hnorm : Tendsto (fun N : ℕ ↦ ‖(ω₁ / ω₂) ^ N * (m : ℂ)‖) atTop (𝓝 (m' : ℝ)) := by
+      simpa only [Complex.norm_natCast] using hlim.norm
+    have hconst : ∀ N : ℕ, ‖(ω₁ / ω₂) ^ N * (m : ℂ)‖ = (m : ℝ) := fun N ↦ by
+      rw [norm_mul, norm_pow, norm_div, h₁, h₂, div_one, one_pow, one_mul, Complex.norm_natCast]
+    exact tendsto_nhds_unique (tendsto_const_nhds.congr fun N ↦ (hconst N).symm) hnorm
+  have hMeq : m' = m := by exact_mod_cast hNormEq.symm
+  refine ⟨hMeq, fun hpos ↦ ?_⟩
+  have hMne : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hpos.ne'
+  have hPow1 : Tendsto (fun N : ℕ ↦ (ω₁ / ω₂) ^ N) atTop (𝓝 1) := by
+    have h1 := (hDivZero.add (tendsto_const_nhds (x := (m' : ℂ)))).div_const (m : ℂ)
+    rw [zero_add, hMeq, div_self hMne] at h1
+    exact h1.congr fun N ↦ by rw [sub_add_cancel, mul_div_cancel_right₀ _ hMne]
+  have hShift := hPow1.comp (tendsto_add_atTop_nat 1)
+  have hMul := hPow1.const_mul (ω₁ / ω₂)
+  rw [mul_one] at hMul
+  have hRatio : ω₁ / ω₂ = 1 :=
+    tendsto_nhds_unique hMul
+      (hShift.congr fun N ↦ by dsimp only [Function.comp_def]; rw [pow_succ'])
+  exact (div_eq_one_iff_eq hω₂_ne).mp hRatio
+
 /-- **Multiplicity equality and phase locking at a ground-space limit:** if unital normal blocks
 `A₀` are pairwise non-gauge-phase-equivalent and support an MPO action with multiplicities `M₀`,
 and limit tensors `b x` lie in the ground space of `A₀` for all `N ≥ 2` with MPO action
@@ -353,28 +440,7 @@ theorem multiplicity_eq_and_phase_locked_of_groundSpace_limit {d r s : ℕ} {χ 
   classical
   have : ∀ y, NeZero (D₀ y) := fun y ↦ ⟨(hD₀ y).ne'⟩
   have hA₀Self : ∀ y, Tendsto (fun N ↦ ⟪mpvState (A₀ y) N, mpvState (A₀ y) N⟫_ℂ) atTop (𝓝 1) :=
-    fun y ↦ by
-      have hLetter : ∃ i, A₀ y i ≠ 0 := by
-        by_contra! h0; have h1 := Kraus.map_one_of_isUnital (A₀ y) (hA₀U y)
-        simp only [Kraus.map_apply, h0, Matrix.zero_mul, Finset.sum_const_zero] at h1
-        exact one_ne_zero h1.symm
-      obtain ⟨Λ, r, hΛ, _, hEig⟩ := Kraus.exists_posDef_adjoint_eigenvector (A₀ y)
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
-          (isIrreducibleFamily_of_isNormal _ (hA₀Norm y))) hLetter
-      have hr : (r : ℂ) = 1 := mul_right_cancel₀ hΛ.trace_pos.ne' (by
-        have htr := (Kraus.trace_mul_mapLM_adjoint (A₀ y) rfl Λ 1).symm
-        have h1 : Kraus.mapLM (A₀ y) 1 = 1 := Kraus.map_one_of_isUnital _ (hA₀U y)
-        rw [h1, hEig, Matrix.mul_one, Matrix.mul_one, Matrix.trace_smul, smul_eq_mul] at htr
-        simpa only [one_mul] using htr)
-      have hTP : ∑ i, (Kraus.tpGauge (A₀ y) Λ i)ᴴ * Kraus.tpGauge (A₀ y) Λ i = 1 :=
-        Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint (A₀ y) Λ hΛ
-          (by simpa only [hr, one_smul] using hEig)
-      have hG := gaugeEquiv_tpGauge (A₀ y) Λ hΛ
-      have hNT : IsNormalTensor (A₀ y) := IsNormalTensor.of_gaugeEquiv
-        (isNormalTensor_of_isNormal_leftCanonical _ (isNormal_of_gaugeEquiv (hA₀Norm y) hG) hTP) hG
-      exact hNT.selfOverlap_tendsto_one.congr fun N ↦ by
-        simp only [mpvOverlap, PiLp.inner_apply, mpvState_apply, RCLike.inner_apply]
-        exact Finset.sum_congr rfl fun _ _ ↦ by rw [Complex.star_def, mul_comm]
+    fun y ↦ tendsto_inner_mpvState_self_of_isNormal_isUnital (hA₀Norm y) (hA₀U y)
   have hA₀Cross : ∀ y z : Fin s, y ≠ z →
       Tendsto (fun N ↦ ⟪mpvState (A₀ y) N, mpvState (A₀ z) N⟫_ℂ) atTop (𝓝 0) := fun y z hyz ↦ by
     have hRad := mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital (hA₀Norm y) (hA₀U y)
@@ -391,30 +457,8 @@ theorem multiplicity_eq_and_phase_locked_of_groundSpace_limit {d r s : ℕ} {χ 
         (Real.continuous_sqrt.comp Complex.continuous_re).continuousAt.tendsto.comp (hA₀Self y)
     exact hsqrt.congr fun N ↦ by
       rw [inner_self_eq_norm_sq_to_K]; simp [← Complex.ofReal_pow, Real.sqrt_sq (norm_nonneg _)]
-  have hCmpv : ∀ x (N : ℕ), 1 ≤ N → mpvState (C x) N = (ω x) ^ N • mpvState (A₀ (σ x)) N := by
-    intro x N hN; apply PiLp.ext; intro s₀
-    have hcast : ∀ {n₁ n₂ : ℕ} (hd : n₁ = n₂) (T : MPSTensor d n₁),
-        mpv (cast (congrArg (MPSTensor d) hd) T) s₀ = mpv T s₀ := by rintro _ _ rfl _; rfl
-    rw [PiLp.smul_apply, mpvState_apply, mpvState_apply, ← hcast (hdim x) (C x), mpv, coeff, mpv,
-      coeff, smul_eq_mul]
-    let Um : Matrix (Fin (D₀ (σ x))) (Fin (D₀ (σ x))) ℂ := U x
-    have hUHU : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp (U x).2
-    have hUUH : Um * Umᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp (U x).2
-    have heval : ∀ l : List (Fin d), l ≠ [] →
-        Kraus.evalWord (cast (congrArg (MPSTensor d) (hdim x)) (C x)) l =
-          (ω x) ^ l.length • (Um * Kraus.evalWord (A₀ (σ x)) l * Umᴴ) := fun l hl ↦ by
-      induction l with
-      | nil => exact (hl rfl).elim
-      | cons i tl ih =>
-        rcases tl with _ | ⟨j, tl'⟩
-        · simp [Kraus.evalWord_cons, Kraus.evalWord_nil, hRel x i, Um]
-        · rw [Kraus.evalWord_cons, ih (List.cons_ne_nil j tl'), hRel x i, Kraus.evalWord_cons]
-          conv_rhs => rw [Kraus.evalWord_cons, Kraus.evalWord_cons]
-          simp only [List.length_cons, pow_succ', Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-            Matrix.mul_assoc, ← Matrix.mul_assoc Umᴴ Um, hUHU, Matrix.one_mul, Um]
-          congr 1; ring
-    rw [heval (List.ofFn s₀) (by rw [Ne, List.ofFn_eq_nil_iff]; omega), List.length_ofFn,
-      Matrix.trace_smul, Matrix.trace_mul_cycle, hUHU, Matrix.one_mul, smul_eq_mul]
+  have hCmpv : ∀ x (N : ℕ), 1 ≤ N → mpvState (C x) N = (ω x) ^ N • mpvState (A₀ (σ x)) N :=
+    fun x ↦ mpvState_eq_pow_smul_of_unitary_phase (hdim x) (ω x) (U x) (hRel x)
   let GA : ℕ → Matrix (Fin s) (Fin s) ℂ :=
     fun N y z ↦ ⟪mpvState (A₀ y) N, mpvState (A₀ z) N⟫_ℂ
   have hGA_tend : Tendsto GA atTop (𝓝 1) :=
@@ -557,34 +601,7 @@ theorem multiplicity_eq_and_phase_locked_of_groundSpace_limit {d r s : ℕ} {χ 
           ((ω x) ^ N * (M₀ a (σ x) (σ u) : ℂ) - (M' a x u : ℂ) * (ω u) ^ N) / (ω u) ^ N := by
         rw [div_pow]; field_simp [pow_ne_zero N hωu_ne]
       rw [h1, norm_div, norm_pow, hω u, one_pow, div_one]
-    have hNormEq : (M₀ a (σ x) (σ u) : ℝ) = (M' a x u : ℝ) := by
-      have hlim : Tendsto (fun N : ℕ ↦ (ω x / ω u) ^ N * (M₀ a (σ x) (σ u) : ℂ)) atTop
-          (𝓝 (M' a x u : ℂ)) := by
-        simpa only [zero_add, sub_add_cancel] using
-          hDivZero.add (tendsto_const_nhds (x := (M' a x u : ℂ)))
-      have hnorm : Tendsto (fun N : ℕ ↦ ‖(ω x / ω u) ^ N * (M₀ a (σ x) (σ u) : ℂ)‖) atTop
-          (𝓝 (M' a x u : ℝ)) := by
-        simpa only [Complex.norm_natCast] using hlim.norm
-      have hconst : ∀ N : ℕ, ‖(ω x / ω u) ^ N * (M₀ a (σ x) (σ u) : ℂ)‖ = (M₀ a (σ x) (σ u) : ℝ) :=
-        fun N ↦ by
-          rw [norm_mul, norm_pow, norm_div, hω x, hω u, div_one, one_pow, one_mul,
-            Complex.norm_natCast]
-      exact tendsto_nhds_unique (tendsto_const_nhds.congr fun N ↦ (hconst N).symm) hnorm
-    have hMeq : M' a x u = M₀ a (σ x) (σ u) := by exact_mod_cast hNormEq.symm
-    refine ⟨hMeq, fun hpos ↦ ?_⟩
-    have hMne : (M₀ a (σ x) (σ u) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hpos.ne'
-    have hPow1 : Tendsto (fun N : ℕ ↦ (ω x / ω u) ^ N) atTop (𝓝 1) := by
-      have h1 := ((hDivZero.add (tendsto_const_nhds (x := (M' a x u : ℂ)))).div_const
-        (M₀ a (σ x) (σ u) : ℂ))
-      rw [zero_add, hMeq, div_self hMne] at h1
-      exact h1.congr fun N ↦ by rw [sub_add_cancel, mul_div_cancel_right₀ _ hMne]
-    have hShift := hPow1.comp (tendsto_add_atTop_nat 1)
-    have hMul := hPow1.const_mul (ω x / ω u)
-    rw [mul_one] at hMul
-    have hRatio : ω x / ω u = 1 :=
-      tendsto_nhds_unique hMul
-        (hShift.congr fun N ↦ by dsimp only [Function.comp_def]; rw [pow_succ'])
-    exact (div_eq_one_iff_eq hωu_ne).mp hRatio
+    exact eq_and_phase_eq_of_tendsto_pow_mul_sub (hω x) (hω u) hDivZero
   exact ⟨funext fun a ↦ funext fun x ↦ funext fun u ↦ (hStep a x u).1,
     fun a x u hpos ↦ (hStep a x u).2 hpos⟩
 
@@ -634,8 +651,8 @@ theorem exists_exact_action_lMatrix_eq_permute_of_unitary_phase_locked
         actionLMatrix WF VC WC = permuteMultiBlockLSymbols σ (actionLMatrix WF VA₀ WA₀) := by
     rintro _ rfl C' hRel'
     let Um : ∀ x, Matrix (Fin (D₀ (σ x))) (Fin (D₀ (σ x))) ℂ := fun x ↦ U x
-    have hUHU : ∀ x, (Um x)ᴴ * Um x = 1 := fun x ↦ Matrix.mem_unitaryGroup_iff'.mp (U x).2
-    have hUUH : ∀ x, Um x * (Um x)ᴴ = 1 := fun x ↦ Matrix.mem_unitaryGroup_iff.mp (U x).2
+    have hUHU : ∀ x, (Um x)ᴴ * Um x = 1 := fun x ↦ Matrix.mem_unitaryGroup_iff'.mp (U x).property
+    have hUUH : ∀ x, Um x * (Um x)ᴴ = 1 := fun x ↦ Matrix.mem_unitaryGroup_iff.mp (U x).property
     let VC : ∀ a x y, Fin (permuteMultiplicity σ M₀ a x y) →
         Matrix (Fin (D₀ (σ y))) (Fin (χ a * D₀ (σ x))) ℂ :=
       fun a x y μ ↦ Um y * VA₀ a (σ x) (σ y) μ * idKron (χ a) (Um x)ᴴ

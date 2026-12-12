@@ -170,7 +170,8 @@ theorem exists_five_region_physical_low_energy_filter_family
           (B t e K) (hC.eigenvectorBasis j) =
         (hC.eigenvalues j : ℂ) • hC.eigenvectorBasis j :=
     hC.toEuclideanCLM_eigenvectorBasis j
-  refine ⟨htargets.1, htargets.2.1, htargets.2.2, ?_⟩
+  refine ⟨by convert htargets.1 using 0, by convert htargets.2.1 using 0,
+    by convert htargets.2.2 using 0, ?_⟩
   have hdegree : 1 ≤ ell ^ 2 := by
     rw [pow_two]
     simpa only [Nat.one_mul] using Nat.mul_le_mul hell hell
@@ -305,7 +306,8 @@ theorem exists_five_region_low_energy_family_on_larger_region
   have hnorm : ‖B t e K‖ ≤ 3 * t + 4 * (ell : ℝ) := h7.2.2.2.2.2.2.2.2.2.2.2.2.1
   have htargets := h7.2.2.2.2.2.2.2.2.2.2.2.2.2
   intro lower higher J beta tau U Phi Tm D Delta
-  refine ⟨htargets.1, htargets.2.1, htargets.2.2.1, ?_⟩
+  refine ⟨by convert htargets.1 using 0, by convert htargets.2.1 using 0,
+    by convert htargets.2.2.1 using 0, ?_⟩
   have hdegree : 1 ≤ ell ^ 2 := one_le_pow₀ hell
   have hfam :=
     exists_actual_regional_clipped_polynomial_family_fin
@@ -562,7 +564,8 @@ theorem exists_physical_low_energy_interval_family
       (n := J → Fin q) (W i)
     refine (Submodule.exists_clm_family_extension_of_card_le
       (by simpa only [Fintype.card_fin] using hW.1) CW).elim fun _f hf ↦
-      hf.elim fun F hF ↦ ⟨Tlo, Thi, Delta, F, hfamily.1, hfamily.2.1, hfamily.2.2.1,
+      hf.elim fun F hF ↦ ⟨Tlo, Thi, Delta, F, by convert hfamily.1 using 0,
+        by convert hfamily.2.1 using 0, by convert hfamily.2.2.1 using 0,
         hsc.2.2.2.1, hsc.2.2.2.2.2, ?_⟩
     intro S delta hS hdelta grow
     have himp := hW.2 S delta hS hdelta

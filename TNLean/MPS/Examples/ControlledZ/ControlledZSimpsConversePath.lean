@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
+import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeHamiltonianConjugation
 import TNLean.MPS.Examples.ControlledZ.ControlledZExtendedFamily
 import TNLean.MPS.Examples.ControlledZ.ControlledZPhaseSeparation
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbolBridge
@@ -491,7 +491,7 @@ private lemma uniqueGroundLine_edgeConj3 {m D D' : ℕ} (ed : EdgeMPUData m)
     have hmap := congrArg
       (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin (m ^ 3)) → ℂ)).symm.toLinearMap)
       (hB N h2N).symm
-    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe] using hmap
+    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap] using hmap
 
 private lemma mpo_edgeMPU_eq_sum_piKronecker {d M : ℕ} [NeZero M]
     (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) :
@@ -528,8 +528,8 @@ private def buildEdgeConj3Path {L₀ m : ℕ} (hL₀ : 0 < L₀)
     (U : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin m) ℂ)
     (E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ)
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
-    (hCov₁ : ∀ g, (U g).1 * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).1)
-    (hCov₂ : ∀ g, (U g).1 * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).1)
+    (hCov₁ : ∀ g, (U g).val * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).val)
+    (hCov₂ : ∀ g, (U g).val * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).val)
     {h₀ h₁ : MPOTensor.ChainOperator m 2}
     (P : SymmetricGappedInteractionPath U h₀ h₁) :
     MPOSymmetricGappedInteractionPath (groupFamilyBlockFin (extFamily hL₀ E₁ E₂ U) 3)
@@ -573,7 +573,7 @@ private def buildEdgeConj3Path {L₀ m : ℕ} (hL₀ : 0 < L₀)
     have hsym := P.symmetric γ hγ g (N * 3) (by omega)
     let M := mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) (N * 3)
     let H := (Interaction.translationInvariant (N * 3) (P.interaction γ)).hamiltonian
-    let V := Matrix.piKronecker (fun _ : Fin (N * 3) ↦ (U g).1)
+    let V := Matrix.piKronecker (fun _ : Fin (N * 3) ↦ (U g).val)
     have hsym' : H * V = V * H := hsym.eq
     have hcomm : Commute (M * H * Mᴴ) (M * V * Mᴴ) := by
       change (M * H * Mᴴ) * (M * V * Mᴴ) = (M * V * Mᴴ) * (M * H * Mᴴ)
@@ -589,8 +589,8 @@ private def buildEdgeConj3GroundPath {L₀ m : ℕ} (hL₀ : 0 < L₀)
     (U : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin m) ℂ)
     (E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ)
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
-    (hCov₁ : ∀ g, (U g).1 * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).1)
-    (hCov₂ : ∀ g, (U g).1 * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).1)
+    (hCov₁ : ∀ g, (U g).val * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).val)
+    (hCov₂ : ∀ g, (U g).val * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).val)
     {h₀ h₁ : MPOTensor.ChainOperator m 2}
     (P : SymmetricGappedInteractionPath U h₀ h₁) (Q : ExactMPSGroundPath P) :
     MPOPointwiseNormalMPSGroundPath
@@ -689,8 +689,8 @@ private theorem buildCombinedPath {L₀ m D_A₁ D_A₂ D_B₁ D_B₂ : ℕ} (hL
     (U : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin m) ℂ)
     (E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ)
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
-    (hCov₁ : ∀ g, (U g).1 * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).1)
-    (hCov₂ : ∀ g, (U g).1 * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).1)
+    (hCov₁ : ∀ g, (U g).val * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).val)
+    (hCov₂ : ∀ g, (U g).val * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).val)
     {h₀ h₁ : MPOTensor.ChainOperator m 2}
     (P : SymmetricGappedInteractionPath U h₀ h₁) (Q : ExactMPSGroundPath P)
     (hQ₀ : SamePositiveMpvRay (Q.tensor 0) (rotatePhysical E₁ (tensorBlockFin B₁ L₀)))

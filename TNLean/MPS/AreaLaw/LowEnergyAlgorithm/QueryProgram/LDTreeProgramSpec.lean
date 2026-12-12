@@ -110,6 +110,13 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {K' etaLD w beta : ℝ}
   change 2 ≤ D at hD2
   have hwidth : 1 ≤ width := by dsimp only [width]; omega
   obtain ⟨hDref, hUrefM⟩ := hUref
+  replace hDref : 1 ≤ Dref := by with_reducible exact hDref
+  replace hUrefM : ∀ m : ℕ, 1 ≤ m → m ≤ Nat.clog 2 L →
+      ∃ U : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)),
+        Submodule.IsCloseTo (1 / 10000 : ℝ) (G (etaLD - 3 * w * (m : ℝ))) U ∧
+        Submodule.IsCloseTo (1 / 10000 : ℝ) U (G (etaLD - 3 * w * (m : ℝ))) ∧
+        ∀ y ∈ U, IsOpenMPS L q Dref (fun z ↦ y z) := by
+    with_reducible exact hUrefM
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
   obtain ⟨hs, _, htail, hfailure⟩ := Real.viable_node_uniform_sampling_size hD2 hrG hbeta hbeta1.le
   have hs2 : 2 ≤ s := by
@@ -195,7 +202,10 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {K' etaLD w beta : ℝ}
         exact (himprove pow Ssub delta hS hdelta).2) S1 S2 hS1' hS2' hd1 hd2
     have hdimThi : Module.finrank ℂ (Thi.map RC.toLinearEquiv.toLinearMap) ≤ rG := by
       rw [LinearEquiv.finrank_map_eq]
-      exact (hupper.finrank_le (by norm_num)).trans (Submodule.finrank_mono (hGmono hetaLD))
+      have hThi := hupper.finrank_le (by norm_num)
+      replace hThi : Module.finrank ℂ Thi ≤ Module.finrank ℂ (G etaJ) := by
+        with_reducible exact hThi
+      exact hThi.trans (Submodule.finrank_mono (hGmono hetaLD))
     have hQ : Module.finrank ℂ (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) ≤
         D ^ 12 * s ^ 6 :=
       ((finrank_adjacentIntervalMerge_le hpk hkr S1 S2).trans
@@ -305,6 +315,11 @@ theorem exists_ldAlgorithmProgram_valid_oracle_spec :
   obtain ⟨hwidth, ⟨hell100, hD2, hcount1, hcountPrinted, hleaf, hxi, _⟩, _, _, _, _⟩ :=
     valid_oracle_soft_ld_tree_good hLD hq hw hdepth hbeta hbeta1 Φ h0 h1 ⟨hDref, hUref⟩
       (ALVVQuery.isValidOracle_honestOracle L q)
+  have hDref' : 1 ≤ Dref := by with_reducible exact hDref
+  replace hcount1 : 1 ≤ count := by with_reducible exact hcount1
+  replace hcountPrinted : count ≤ D * s ^ 2 := by with_reducible exact hcountPrinted
+  replace hleaf : q ^ width ≤ count := by with_reducible exact hleaf
+  replace hxi : 0 < xi := by with_reducible exact hxi
   have hc₁_lt : c₁ < etaLD := by
     have hclog1 : 1 ≤ Nat.clog 2 L := by
       have : 0 < Nat.clog 2 L := Nat.clog_pos (by decide) (by omega)
@@ -313,10 +328,28 @@ theorem exists_ldAlgorithmProgram_valid_oracle_spec :
     dsimp only [c₁]; nlinarith only [hw, hclogR]
   obtain ⟨⟨_, _, hτ1, _, hxiR0, hBout1⟩, hstep3⟩ :=
     hrefine K' hK2' etaLD hLD L q (by omega) Φ h0 h1 c₀ c₁ hc₀ hc₀₁ hc₁_lt count hcount1 δ hδ hδ1
-  refine ⟨hwidth, ⟨hell100, hD2, hDref, hcount1, hcountPrinted, hτ1, hxi, hxiR0, hBout1⟩, ?_⟩
+  replace hτ1 : 1 ≤ τ := by with_reducible exact hτ1
+  replace hxiR0 : 0 < xiR := by with_reducible exact hxiR0
+  replace hBout1 : 1 ≤ Bout := by with_reducible exact hBout1
+  refine ⟨hwidth, ⟨hell100, hD2, hDref', hcount1, hcountPrinted, hτ1, hxi, hxiR0, hBout1⟩, ?_⟩
   intro o ho prog
   obtain ⟨_, _, hGoodMeas, hGoodCompl, hS0dim, hS0close⟩ :=
     valid_oracle_soft_ld_tree_good hLD hq hw hdepth hbeta hbeta1 Φ h0 h1 ⟨hDref, hUref⟩ ho
+  let N := oracleFamilyN width o hq Φ h0 w etaLD D Bop
+  let F := oracleFamilyCLM width o hq Φ h0 w etaLD D Bop
+  let Good := canonicalWordTrimTreeGoodOfTargets hwidth N F power s xi
+    (fun p r : ℕ ↦ G (etaLD - 3 * w * Nat.clog 2 (r - p))) (3 / 200)
+  replace hGoodMeas : MeasurableSet Good := by with_reducible exact hGoodMeas
+  replace hGoodCompl : intervalSamplingMeasure L q Goodᶜ ≤
+      ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta := by
+    with_reducible exact hGoodCompl
+  replace hS0dim : ∀ U, Module.finrank ℂ (balancedIntervalSpace
+      (canonicalWordTrimOperation N F power s xi U) width hwidth 0 L) ≤ count := by
+    with_reducible exact hS0dim
+  replace hS0close : ∀ U ∈ Good, Submodule.IsCloseTo (3 / 200 : ℝ)
+      (nativeFullIntervalSpace L q (balancedIntervalSpace
+        (canonicalWordTrimOperation N F power s xi U) width hwidth 0 L)) (G c₁) := by
+    with_reducible exact hS0close
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro U
     exact forallQueries_isBondBounded_ldAlgorithmProgram_of_valid ho hq Φ h0 h1 hw hLD.le rfl
@@ -328,10 +361,20 @@ theorem exists_ldAlgorithmProgram_valid_oracle_spec :
     exact cost_ldAlgorithmProgram_le o hq Φ h0 w etaLD width hwidth D Bop power s count xi
       A τ Bout (Module.finrank ℂ (G c₀)) xiR U
   · refine ⟨_, hGoodMeas, hGoodCompl, fun U hU ↦ ?_⟩
-    set N := oracleFamilyN width o hq Φ h0 w etaLD D Bop
-    set F := oracleFamilyCLM width o hq Φ h0 w etaLD D Bop
     set S₀ := balancedIntervalSpace (canonicalWordTrimOperation N F power s xi U) width hwidth 0 L
     obtain ⟨_, _, _, hdim_le, hritz⟩ := hstep3 S₀ (hS0close U hU) (hS0dim U)
+    replace hdim_le : Module.finrank ℂ (G c₀) ≤ Module.finrank ℂ (nativeFullIntervalSpace L q
+        (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)) := by
+      with_reducible exact hdim_le
+    replace hritz : ∀ ψ : Fin (Module.finrank ℂ (G c₀)) → EuclideanSpace ℂ (Fin L → Fin q),
+        Orthonormal ℂ ψ →
+        (∀ i, ψ i ∈ (nativeFullIntervalSpace L q
+          (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)).ritzSubspace
+            (Matrix.isSymmetric_toEuclideanLin_iff.mpr hRaw) (Module.finrank ℂ (G c₀))) →
+        (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
+        ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
+          minEigenvalue hRaw + c₀ + δ := by
+      with_reducible exact hritz
     have heval_tree : FreeM.eval o (ldMergeTreeProgram hq Φ h0 w etaLD width hwidth D Bop power s
         count xi U 0 L (Nat.zero_le L) le_rfl) = S₀ :=
       eval_ldMergeTreeProgram_of_valid ho hq Φ h0 w etaLD width hwidth D Bop power s count xi U 0 L

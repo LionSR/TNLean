@@ -61,6 +61,102 @@ theorem dgAlgorithm_inv_sq_beta_bounds {L : ℕ} (hL : 2 ≤ L) :
   have hL2 : (1 : ℝ) < (L : ℝ) ^ 2 := by exact_mod_cast (show 1 < L ^ 2 by nlinarith only [hL])
   exact ⟨by positivity, (div_lt_one (by positivity)).mpr hL2, dg_log_inv_beta_le hL⟩
 
+/-- Auxiliary form of `exists_dgAlgorithmProgram_success_poly_cost`, with the same statement up
+to the numerals `(2 : ℝ)` in the closeness radius `δ / 2`. Elaborating these numerals with an
+explicit type keeps the statement free of an instance term abstracted over the local `let`s, whose
+type checking at default transparency compares two Hermitian certificates of the Hamiltonian and
+exhausts the heartbeat budget. -/
+private theorem exists_dgAlgorithmProgram_success_poly_cost_aux
+    (q p_r p_δ : ℕ) (γ C_r C_δ : ℝ)
+    (hq : 2 ≤ q) (hγ : 0 < γ) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
+    let w := min (1 : ℝ) (γ / 4)
+    let S := fourthOrderLogScale q w (3 * w)
+    ∃ (P_cost : ℕ) (C_out C_cost : ℝ),
+      0 < C_out ∧ 0 < C_cost ∧
+      (P_cost : ℝ) ≤
+        (7e29 : ℝ) * ((1 + 4 / γ) ^ 2 * Real.log (q : ℝ) * S ^ 4 + (p_r : ℝ) + (p_δ : ℝ) + 1) ∧
+      ∀ (L : ℕ) (_ : 2 ≤ L)
+        (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1)
+        (δ : ℝ), 0 < δ → δ < 1 →
+        let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
+        let hRaw : Φ.hamiltonian.IsHermitian :=
+          (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+        let G := Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
+          (minEigenvalue hRaw)
+        (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = minEigenvalue hRaw ∨ minEigenvalue hRaw + γ ≤ z) →
+        (Module.finrank ℂ G : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r →
+        1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
+        ∃ (R Bout : ℕ)
+          (prog : MultiRoundIntervalSamplingChoices L q R →
+            ALVVProgram L q (Fin (Module.finrank ℂ G) →
+              EuclideanSpace ℂ (Fin L → Fin q))),
+          (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) ∧
+          ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
+            (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+            (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
+            (∀ U, ((FreeM.cost o ALVVQuery.queryCost (prog U) : ℕ) : ℝ) ≤
+              C_cost * ((L : ℝ) + 2) ^ P_cost) ∧
+            ∃ Good : Set (MultiRoundIntervalSamplingChoices L q R),
+              MeasurableSet Good ∧
+              multiRoundIntervalSamplingMeasure L q R Goodᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
+              1 - ENNReal.ofReal (1 / (L : ℝ)) < multiRoundIntervalSamplingMeasure L q R Good ∧
+              1 - 1 / (L : ℝ) < (multiRoundIntervalSamplingMeasure L q R).real Good ∧
+              ∀ U ∈ Good,
+                let ψ := FreeM.eval o (prog U)
+                Orthonormal ℂ ψ ∧
+                (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
+                Submodule.IsCloseTo (δ / (2 : ℝ)) G (Submodule.span ℂ (Set.range ψ)) ∧
+                Submodule.IsCloseTo (δ / (2 : ℝ)) (Submodule.span ℂ (Set.range ψ)) G ∧
+                ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
+                  minEigenvalue hRaw + δ := by
+  intro w S
+  obtain ⟨K, hK, hspec⟩ := exists_dgAlgorithmProgram_valid_oracle_spec
+  obtain ⟨hPcost_le, C_out, C_cost, hCout, hCcost, hcostBound⟩ :=
+    dgAlgorithmCostBound_le_poly (K' := K) (γ := γ) (C_r := C_r) (C_δ := C_δ)
+      (q := q) (p_r := p_r) (p_δ := p_δ) hK hq hγ hCr hCδ
+  let ell := softLDTreeEll q w (3 * w)
+  let P_B := Nat.ceil (110 * (ell : ℝ) ^ 2 * Real.log (q : ℝ))
+  let P_cost := 3 * P_B + 40 * p_r + 6 * p_δ + 46
+  refine ⟨P_cost, C_out, C_cost, hCout, hCcost, hPcost_le, ?_⟩
+  intro L hL Φ h0 h1 δ hδ hδ1 config hRaw G hgap hrG hδ_hi
+  let : Nonempty (Fin L → Fin q) := config
+  have hrG1 : 1 ≤ Module.finrank ℂ G := by
+    obtain ⟨i0, hi0⟩ := minEigenvalue_achieved hRaw
+    have hmem : (hRaw.eigenvectorBasis i0 : EuclideanSpace ℂ (Fin L → Fin q)) ∈ G :=
+      Submodule.subset_span ⟨i0, hi0.le, rfl⟩
+    have hne : (hRaw.eigenvectorBasis i0 : EuclideanSpace ℂ (Fin L → Fin q)) ≠ 0 :=
+      hRaw.eigenvectorBasis.orthonormal.ne_zero i0
+    exact Submodule.one_le_finrank_iff.mpr fun h ↦ hne ((Submodule.eq_bot_iff G).mp h _ hmem)
+  obtain ⟨hbeta0, hbeta1, hlogb⟩ := dgAlgorithm_inv_sq_beta_bounds hL
+  obtain ⟨hwidth, _, hall⟩ := hspec K le_rfl L q hL hq Φ h0 h1 γ hγ hgap
+    (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hlogb hδ hδ1
+  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L (Module.finrank ℂ G) δ hL hrG1 hrG hδ hδ1 hδ_hi
+  let rG := Module.finrank ℂ G
+  let etaLD := 3 * w
+  let width := 4 * ell
+  let D := softLDGenerateCount q w etaLD
+  let Bop := softLDGenerateMPOBond L q w etaLD
+  let Dref := dgReferenceBond K L q rG γ (1 / 10000)
+  let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
+  let beta' := (1 / (L : ℝ) ^ 2) / ((L : ℝ) + (rG : ℝ) + 10)
+  let s := Nat.ceil (4096 * (rG : ℝ) *
+    (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')))
+  let c := Nat.clog D s
+  let delta' := dgStep3TargetCloseness δ γ L
+  let τ := ldAffineRefinementSteps L γ 0 (γ / 2) delta'
+  let xiR := dgAffineRefinementTrimRadius K L q rG γ δ
+  let Bout := dgAffineRefinementOutputBond K L q (D * s) rG γ δ
+  let prog := fun U : MultiRoundIntervalSamplingChoices L q (c + 1) ↦
+    dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi
+      (affineFilterScale L γ) τ Bout rG xiR U
+  refine ⟨c + 1, Bout, prog, hBout_le, ?_⟩
+  intro o ho
+  obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
+  obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
+    one_sub_inv_lt_probMeasure_of_inv_sq_compl_le _ hL hMeas hCompl
+  with_reducible refine ⟨hBond, hCount, fun U ↦ ?_, Good, hMeas, hComplLt, hGoodGt, hRealGt, hGood⟩
+  with_reducible exact ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans hCost_le
+
 /-- **Headline Theorem 6.1 (`t:alg1`) in the CSLib `FreeM` query model (valid-oracle form).**
 At fixed `q ≥ 2`, spectral gap `γ > 0`, polynomial ground degeneracy `dim G ≤ C_r (L + 1)^{p_r}`,
 and polynomial inverse precision `1 / δ ≤ C_δ (L + 1)^{p_δ}`, supplies one polynomial degree
@@ -117,55 +213,8 @@ theorem exists_dgAlgorithmProgram_success_poly_cost
                 Submodule.IsCloseTo (δ / 2) G (Submodule.span ℂ (Set.range ψ)) ∧
                 Submodule.IsCloseTo (δ / 2) (Submodule.span ℂ (Set.range ψ)) G ∧
                 ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
-                  minEigenvalue hRaw + δ := by
-  intro w S
-  obtain ⟨K, hK, hspec⟩ := exists_dgAlgorithmProgram_valid_oracle_spec
-  obtain ⟨hPcost_le, C_out, C_cost, hCout, hCcost, hcostBound⟩ :=
-    dgAlgorithmCostBound_le_poly (K' := K) (γ := γ) (C_r := C_r) (C_δ := C_δ)
-      (q := q) (p_r := p_r) (p_δ := p_δ) hK hq hγ hCr hCδ
-  let ell := softLDTreeEll q w (3 * w)
-  let P_B := Nat.ceil (110 * (ell : ℝ) ^ 2 * Real.log (q : ℝ))
-  let P_cost := 3 * P_B + 40 * p_r + 6 * p_δ + 46
-  refine ⟨P_cost, C_out, C_cost, hCout, hCcost, hPcost_le, ?_⟩
-  intro L hL Φ h0 h1 δ hδ hδ1 config hRaw G hgap hrG hδ_hi
-  let : Nonempty (Fin L → Fin q) := config
-  have hrG1 : 1 ≤ Module.finrank ℂ G := by
-    obtain ⟨i0, hi0⟩ := minEigenvalue_achieved hRaw
-    have hmem : (hRaw.eigenvectorBasis i0 : EuclideanSpace ℂ (Fin L → Fin q)) ∈ G :=
-      Submodule.subset_span ⟨i0, hi0.le, rfl⟩
-    have hne : (hRaw.eigenvectorBasis i0 : EuclideanSpace ℂ (Fin L → Fin q)) ≠ 0 :=
-      hRaw.eigenvectorBasis.orthonormal.ne_zero i0
-    exact Submodule.one_le_finrank_iff.mpr fun h ↦ hne ((Submodule.eq_bot_iff G).mp h _ hmem)
-  obtain ⟨hbeta0, hbeta1, hlogb⟩ := dgAlgorithm_inv_sq_beta_bounds hL
-  obtain ⟨hwidth, _, hall⟩ := hspec K le_rfl L q hL hq Φ h0 h1 γ hγ hgap
-    (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hlogb hδ hδ1
-  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L (Module.finrank ℂ G) δ hL hrG1 hrG hδ hδ1 hδ_hi
-  let rG := Module.finrank ℂ G
-  let etaLD := 3 * w
-  let width := 4 * ell
-  let D := softLDGenerateCount q w etaLD
-  let Bop := softLDGenerateMPOBond L q w etaLD
-  let Dref := dgReferenceBond K L q rG γ (1 / 10000)
-  let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-  let beta' := (1 / (L : ℝ) ^ 2) / ((L : ℝ) + (rG : ℝ) + 10)
-  let s := Nat.ceil (4096 * (rG : ℝ) *
-    (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')))
-  let c := Nat.clog D s
-  let delta' := dgStep3TargetCloseness δ γ L
-  let τ := ldAffineRefinementSteps L γ 0 (γ / 2) delta'
-  let xiR := dgAffineRefinementTrimRadius K L q rG γ δ
-  let Bout := dgAffineRefinementOutputBond K L q (D * s) rG γ δ
-  let prog := fun U : MultiRoundIntervalSamplingChoices L q (c + 1) ↦
-    dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi
-      (affineFilterScale L γ) τ Bout rG xiR U
-  refine ⟨c + 1, Bout, prog, hBout_le, ?_⟩
-  intro o ho
-  obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
-  obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
-    one_sub_inv_lt_probMeasure_of_inv_sq_compl_le
-      (multiRoundIntervalSamplingMeasure L q (c + 1)) hL hMeas hCompl
-  refine ⟨hBond, hCount, fun U ↦ ?_, Good, hMeas, hComplLt, hGoodGt, hRealGt, hGood⟩
-  exact ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans hCost_le
+                  minEigenvalue hRaw + δ :=
+  exists_dgAlgorithmProgram_success_poly_cost_aux q p_r p_δ γ C_r C_δ hq hγ hCr hCδ
 
 /-- **Headline Theorem 6.1 (`t:alg1`) in the CSLib `FreeM` query model (honest-oracle form).**
 Direct specialization of `exists_dgAlgorithmProgram_success_poly_cost` to

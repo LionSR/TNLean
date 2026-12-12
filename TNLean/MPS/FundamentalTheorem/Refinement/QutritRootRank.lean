@@ -50,11 +50,11 @@ private abbrev AllSingularCase (S : Submodule ℂ QutritMat) : Prop :=
 private def lrMap (P Q : QutritMat) : QutritMat →ₗ[ℂ] QutritMat :=
   ⟨⟨fun M => P * M * Q, fun _ _ => by simp [Matrix.mul_add, Matrix.add_mul]⟩, fun _ _ => by simp⟩
 private def ent (S : Submodule ℂ QutritMat) (i j : Fin 3) : S →ₗ[ℂ] ℂ :=
-  ⟨⟨fun B => B.1 i j, fun _ _ => rfl⟩, fun _ _ => rfl⟩
+  ⟨⟨fun B => B.val i j, fun _ _ => rfl⟩, fun _ _ => rfl⟩
 private def uMap (S : Submodule ℂ QutritMat) : S →ₗ[ℂ] (Fin 2 → ℂ) :=
-  ⟨⟨fun B i => B.1 i.castSucc 2, fun _ _ => rfl⟩, fun _ _ => rfl⟩
+  ⟨⟨fun B i => B.val i.castSucc 2, fun _ _ => rfl⟩, fun _ _ => rfl⟩
 private def vMap (S : Submodule ℂ QutritMat) : S →ₗ[ℂ] (Fin 2 → ℂ) :=
-  ⟨⟨fun B i => B.1 2 i.castSucc, fun _ _ => rfl⟩, fun _ _ => rfl⟩
+  ⟨⟨fun B i => B.val 2 i.castSucc, fun _ _ => rfl⟩, fun _ _ => rfl⟩
 private def colMat (v₀ v₁ v₂ : QutritVec) : QutritMat := Matrix.of fun i j => ![v₀, v₁, v₂] j i
 private theorem single_ne_zero (i : Fin 3) : (Pi.single i (1 : ℂ) : QutritVec) ≠ 0 := fun h =>
   (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h i)
@@ -204,14 +204,14 @@ private theorem exists_units_mul_eq_diag110 {A : QutritMat}
   let bU := Module.finBasisOfFinrankEq ℂ U hU2
   let bK := Module.finBasisOfFinrankEq ℂ (LinearMap.ker A.mulVecLin) hK1
   have hUli : LinearIndependent ℂ ![(bU 0 : QutritVec), (bU 1 : QutritVec)] := finBasis_pair_li
-  have hQ := isUnit_colMat_of_li_disjoint hKU.symm.inf_eq_bot (bU 0).2 (bU 1).2 hUli (bK 0).2
-    fun h => bK.ne_zero 0 (Subtype.ext h)
+  have hQ := isUnit_colMat_of_li_disjoint hKU.symm.inf_eq_bot (bU 0).property (bU 1).property
+    hUli (bK 0).property fun h => bK.ne_zero 0 (Subtype.ext h)
   have hAli : LinearIndependent ℂ ![A *ᵥ (bU 0 : QutritVec), A *ᵥ (bU 1 : QutritVec)] :=
     Fintype.linearIndependent_iff.mpr fun c hc => Fintype.linearIndependent_iff.mp hUli c (by
       simpa [Fin.sum_univ_two] using (Submodule.mem_bot (R := ℂ)).mp (hKU.inf_eq_bot ▸
         (⟨LinearMap.mem_ker.mpr (by
             simpa [Fin.sum_univ_two, Matrix.mulVec_add, Matrix.mulVec_smul] using hc),
-          U.add_mem (U.smul_mem _ (bU 0).2) (U.smul_mem _ (bU 1).2)⟩ :
+          U.add_mem (U.smul_mem _ (bU 0).property) (U.smul_mem _ (bU 1).property)⟩ :
           c 0 • (bU 0 : QutritVec) + c 1 • (bU 1 : QutritVec) ∈ LinearMap.ker A.mulVecLin ⊓ U)))
   obtain ⟨W, hRW⟩ := Submodule.exists_isCompl (LinearMap.range A.mulVecLin)
   obtain ⟨p₂, hp₂W, hp₂0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := W) fun hbot => by
@@ -225,7 +225,8 @@ private theorem exists_units_mul_eq_diag110 {A : QutritMat}
       P₀ * Matrix.diagonal ![1, 1, 0] by
     ext i j; rw [Matrix.mul_diagonal]; fin_cases j <;> first
       | (simp [hP₀eq, colMat, Matrix.mul_apply, Matrix.mulVec, dotProduct]; done)
-      | (have hk : (A *ᵥ (bK 0 : QutritVec)) i = 0 := congrFun (LinearMap.mem_ker.mp (bK 0).2) i
+      | (have hk : (A *ᵥ (bK 0 : QutritVec)) i = 0 :=
+           congrFun (LinearMap.mem_ker.mp (bK 0).property) i
          simpa [colMat, Matrix.mul_apply, Matrix.mulVec, dotProduct] using hk),
     ← Matrix.mul_assoc, hP₀iP₀, Matrix.one_mul]
 
@@ -297,20 +298,21 @@ private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
   · obtain ⟨_, ⟨B₀, rfl⟩, hB₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hU0
     obtain ⟨_, ⟨Bv, rfl⟩, hBvne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hV0
     have hUspan := span_eq_of_finrank_one hU1 ⟨B₀, rfl⟩ hB₀ne
-    let u₀ : ℂ := B₀.1 0 2; let u₁ : ℂ := B₀.1 1 2
+    let u₀ : ℂ := B₀.val 0 2; let u₁ : ℂ := B₀.val 1 2
     obtain ⟨s₀, s₁, hδ⟩ : ∃ s₀ s₁ : ℂ, s₀ * u₀ + s₁ * u₁ ≠ 0 := by
       by_cases h0 : u₀ = 0
       · exact ⟨0, 1, by simpa [h0] using fun h1 => hB₀ne (by ext i; fin_cases i <;> assumption)⟩
       · exact ⟨1, 0, by simpa using h0⟩
-    have hUmult (B : S) : ∃ c : ℂ, B.1 0 2 = c * u₀ ∧ B.1 1 2 = c * u₁ := by
+    have hUmult (B : S) : ∃ c : ℂ, B.val 0 2 = c * u₀ ∧ B.val 1 2 = c * u₁ := by
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (by rw [hUspan]; exact ⟨B, rfl⟩)
       exact ⟨c, (congrFun hc 0).symm, (congrFun hc 1).symm⟩
-    have hvOrtho (B : S) : B.1 2 0 * u₀ + B.1 2 1 * u₁ = 0 := by
+    have hvOrtho (B : S) : B.val 2 0 * u₀ + B.val 2 1 * u₁ = 0 := by
       obtain ⟨c, h0, h1⟩ := hUmult B
       by_cases hc0 : c = 0
-      · have hp := hPolar B₀.1 B.1 B₀.2 B.2; simp only [h0, h1, hc0] at hp; linear_combination hp
-      · have hd := (hBasic B.1 B.2).2.1; rw [h0, h1] at hd
-        exact (mul_eq_zero.mp (show c * (B.1 2 0 * u₀ + B.1 2 1 * u₁) = 0 by
+      · have hp := hPolar B₀.val B.val B₀.property B.property
+        simp only [h0, h1, hc0] at hp; linear_combination hp
+      · have hd := (hBasic B.val B.property).2.1; rw [h0, h1] at hd
+        exact (mul_eq_zero.mp (show c * (B.val 2 0 * u₀ + B.val 2 1 * u₁) = 0 by
           linear_combination hd)).resolve_left hc0
     let P₂ : QutritMat := ![![s₀, s₁, 0], ![-u₁, u₀, 0], ![0, 0, 1]]
     let Q₂ : QutritMat := ![![u₀, -s₁, 0], ![u₁, s₀, 0], ![0, 0, 1]]
@@ -331,21 +333,23 @@ private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
       refine ⟨e22.trans (hBasic B hBS).1, ?_, e20.trans (hvOrtho ⟨B, hBS⟩)⟩
       change B 0 2 = c * u₀ at h0; change B 1 2 = c * u₁ at h1
       rw [show lrMap P₂ Q₂ B 1 2 = -u₁ * B 0 2 + u₀ * B 1 2 from e12, h0, h1]; ring
-    have hM10 (M : S') : M.1 1 0 = 0 := mul_three_lin_force_third (ent S' 0 2) (ent S' 2 1)
+    have hM10 (M : S') : M.val 1 0 = 0 := mul_three_lin_force_third (ent S' 0 2) (ent S' 2 1)
       (ent S' 1 0) (fun M => by
-        obtain ⟨B, hBS, hEq⟩ := Submodule.mem_map.mp M.2; obtain ⟨h22, h12, h20⟩ := hS'zero M.1 M.2
-        have hdet : M.1.det = 0 := by rw [← hEq]; simp [lrMap, Matrix.det_mul, hDet B hBS]
-        rw [Matrix.det_fin_three, h22, h12, h20] at hdet; change M.1 0 2 * M.1 2 1 * M.1 1 0 = 0
+        obtain ⟨B, hBS, hEq⟩ := Submodule.mem_map.mp M.property
+        obtain ⟨h22, h12, h20⟩ := hS'zero M.val M.property
+        have hdet : M.val.det = 0 := by rw [← hEq]; simp [lrMap, Matrix.det_mul, hDet B hBS]
+        rw [Matrix.det_fin_three, h22, h12, h20] at hdet
+        change M.val 0 2 * M.val 2 1 * M.val 1 0 = 0
         linear_combination hdet)
-      ⟨⟨P₂ * B₀.1 * Q₂, ⟨B₀.1, B₀.2, rfl⟩⟩, by
-        change (P₂ * B₀.1 * Q₂) 0 2 ≠ 0; rw [(hEnt B₀.1).2.1]; exact hδ⟩
-      ⟨⟨P₂ * Bv.1 * Q₂, ⟨Bv.1, Bv.2, rfl⟩⟩, fun h0 => by
-        change (P₂ * Bv.1 * Q₂) 2 1 = 0 at h0; rw [(hEnt Bv.1).2.2.2.2] at h0
+      ⟨⟨P₂ * B₀.val * Q₂, ⟨B₀.val, B₀.property, rfl⟩⟩, by
+        change (P₂ * B₀.val * Q₂) 0 2 ≠ 0; rw [(hEnt B₀.val).2.1]; exact hδ⟩
+      ⟨⟨P₂ * Bv.val * Q₂, ⟨Bv.val, Bv.property, rfl⟩⟩, fun h0 => by
+        change (P₂ * Bv.val * Q₂) 2 1 = 0 at h0; rw [(hEnt Bv.val).2.2.2.2] at h0
         have hvo := hvOrtho Bv
         exact hBvne (by ext i; fin_cases i <;> first
-          | exact (mul_eq_zero.mp (show (s₀ * u₀ + s₁ * u₁) * Bv.1 2 0 = 0 by
+          | exact (mul_eq_zero.mp (show (s₀ * u₀ + s₁ * u₁) * Bv.val 2 0 = 0 by
               linear_combination s₀ * hvo - u₁ * h0)).resolve_left hδ
-          | exact (mul_eq_zero.mp (show (s₀ * u₀ + s₁ * u₁) * Bv.1 2 1 = 0 by
+          | exact (mul_eq_zero.mp (show (s₀ * u₀ + s₁ * u₁) * Bv.val 2 1 = 0 by
               linear_combination s₁ * hvo + u₀ * h0)).resolve_left hδ)⟩ M
     let pr : QutritVec →ₗ[ℂ] ℂ := LinearMap.proj 1
     refine allSingular_pullback hP₂ hQ₂ (Or.inr (Or.inr (Or.inl ⟨LinearMap.ker pr,
@@ -541,7 +545,7 @@ theorem mul_self_eq_top_of_equiv_skew_fin_three
     have hd00 : D 0 0 = 0 := eq_zero_of_two_mul (by linear_combination e01_01 + e02_02 - e12_12)
     ext i j; fin_cases i <;> fin_cases j <;>
       simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Matrix.zero_apply] <;>
-      first | exact hd00 | linear_combination e02_12 | linear_combination e01_21
+      first | (rw [hd00]) | linear_combination e02_12 | linear_combination e01_21
             | linear_combination e12_02 | linear_combination e01_01 - hd00
             | linear_combination -e01_20 | linear_combination -e12_01
             | linear_combination -e02_10 | linear_combination e02_02 - hd00
@@ -704,8 +708,9 @@ private theorem compression_sq_finrank_and_unit (S : Submodule ℂ QutritMat)
     rcases hIrr V₂ (fun M hM v hv => hWleV (hComp M hM v hv)) with h | h <;>
       (rw [h] at hV₂; simp [finrank_bot, finrank_top] at hV₂)
   let bV := Module.finBasisOfFinrankEq ℂ V₂ hV₂; let bW := Module.finBasisOfFinrankEq ℂ W₁ hW₁
-  obtain ⟨⟨R, Ri, hRRi, hRiR⟩, hReq⟩ := isUnit_colMat_of_li_disjoint hDisj (bV 0).2 (bV 1).2
-    finBasis_pair_li (bW 0).2 fun h => bW.ne_zero 0 (Subtype.ext h)
+  obtain ⟨⟨R, Ri, hRRi, hRiR⟩, hReq⟩ :=
+    isUnit_colMat_of_li_disjoint hDisj (bV 0).property (bV 1).property finBasis_pair_li
+      (bW 0).property fun h => bW.ne_zero 0 (Subtype.ext h)
   change R = colMat (bV 0 : QutritVec) (bV 1 : QutritVec) (bW 0 : QutritVec) at hReq
   let cMap := lrMap Ri R; have hcMul (A B : QutritMat) : cMap (A * B) = cMap A * cMap B := by
     simp only [cMap, lrMap, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mul_assoc]
@@ -735,13 +740,14 @@ private theorem compression_sq_finrank_and_unit (S : Submodule ℂ QutritMat)
       obtain ⟨w, hw, hEq⟩ := Submodule.mem_map.mp
         (htop ▸ Submodule.mem_top : R *ᵥ v ∈ W.map R.mulVecLin); rwa [← hinj hEq]
   have hBlock : ∀ M ∈ S₀, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 1 0 = 0 ∧ M 1 1 = 0 := by
-    have hspW := span_eq_of_finrank_one hW₁ (bW 0).2 fun h => bW.ne_zero 0 (Subtype.ext h)
+    have hspW := span_eq_of_finrank_one hW₁ (bW 0).property fun h => bW.ne_zero 0 (Subtype.ext h)
     rintro _ ⟨A, hA, rfl⟩
     have hcol (k : Fin 2) : (cMap A *ᵥ Pi.single k.castSucc 1) 0 = 0 ∧
         (cMap A *ᵥ Pi.single k.castSucc 1) 1 = 0 := by
       have hRk : R *ᵥ Pi.single k.castSucc 1 = (bV k : QutritVec) := by
         rw [hReq, Matrix.mulVec_single_one]; fin_cases k <;> rfl
-      obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hspW.symm ▸ hComp A hA _ (hRk ▸ (bV k).2))
+      obtain ⟨c, hc⟩ :=
+        Submodule.mem_span_singleton.mp (hspW.symm ▸ hComp A hA _ (hRk ▸ (bV k).property))
       rw [show cMap A *ᵥ Pi.single k.castSucc 1 = c • Pi.single 2 1 by
         change (Ri * A * R) *ᵥ Pi.single k.castSucc 1 = _
         have hR2 : R *ᵥ Pi.single 2 1 = (bW 0 : QutritVec) := by
@@ -932,10 +938,10 @@ theorem isPDivisibleChannel_of_isPRefinable_of_isPeriodic
     rw [Matrix.mul_assoc, hBi, ← Matrix.mul_assoc, hVhV, Matrix.one_mul]
   have hRConj (n : ℕ) (X : Matrix (Fin D) (Fin D) ℂ) :
       ((Kraus.transferMap R) ^ n) X = Vᴴ * (((Kraus.transferMap R') ^ n) (V * X * Vᴴ)) * V :=
-    Nat.rec (by simp only [pow_zero, Module.End.one_apply, ← Matrix.mul_assoc]
+    Nat.rec (by simp only [pow_zero, one_apply_eq_self, ← Matrix.mul_assoc]
                 rw [hVhV, Matrix.one_mul, Matrix.mul_assoc, hVhV, Matrix.mul_one])
       (fun n ih => by
-        rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, ih, hConjT R']
+        rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih, hConjT R']
         congr 3; simp only [← Matrix.mul_assoc]
         rw [hVVh, Matrix.one_mul, Matrix.mul_assoc, hVVh, Matrix.mul_one]) n
   exact ⟨Kraus.transferMap R, Kraus.isChannel_mapLM R hRLC, LinearMap.ext fun X => by

@@ -106,7 +106,7 @@ theorem twoSiteCircuit_transpose {α : Type*} [NeZero N]
         (twoSiteShiftedPairEquiv (β := α) (γ := α))
         (twoSiteShiftedPairEquiv (β := α) (γ := α)) := by
   ext a b
-  simp only [transpose_apply, mul_apply, submatrix_apply]
+  simp only [transpose_apply, Matrix.mul_apply, submatrix_apply]
   rw [← (twoSiteShiftedPairEquiv (N := N) (β := Fin ℓ) (γ := Fin r)).symm.sum_comp]
   refine Finset.sum_congr rfl fun g _ ↦ ?_
   rw [mul_comm]

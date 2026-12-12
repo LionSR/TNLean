@@ -187,7 +187,7 @@ theorem exists_physical_dg_constant_node_tree :
   refine ⟨hell, hlogD, ?_⟩
   obtain ⟨B, hB, hlogB, hNodes⟩ :=
     hphysical L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, ?_⟩
   intro Dref xiMax width hwidth
   have hDR : (0 : ℝ) < D := by exact_mod_cast (lt_of_lt_of_le (by decide : 0 < (2 : ℕ)) hD)
   have hpow : 0 < (D : ℝ) ^ 12 := pow_pos hDR 12
@@ -273,8 +273,9 @@ theorem exists_physical_dg_constant_node_tree :
   obtain ⟨operation, hliteral, hspaces⟩ := htree hcountsq le_rfl hleaf (by
     intro J j hpj hjr S1 S2 hS1 hS2 hd1 hd2
     obtain ⟨Good, -, hbad, hout⟩ :=
-      hEvents J xi hxi hxiMax k s hk1 hs hsk j hpj hjr S1 S2 hS1 hS2 hd1 hd2
-    exact ⟨Good, hbad, hout⟩)
+      hEvents J xi hxi (by with_reducible exact hxiMax) k s hk1 hs hsk j hpj hjr S1 S2 hS1 hS2
+        hd1 hd2
+    with_reducible exact ⟨Good, hbad, hout⟩)
   exact ⟨hscount, hcount2, operation, hliteral, hspaces⟩
 
 end TNLean.MPS.AreaLaw.ALVV
@@ -407,7 +408,7 @@ theorem exists_physical_dg_constant_node_tree_ritz_approximation :
     G rG g u A c Kraw epsilonTree btree m v ell Dfilter
   obtain ⟨hell, hlogD, Btree, hBtree, hlogBtree, hfamilies⟩ :=
     htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨hell, hlogD, Btree, hBtree, hlogBtree, ?_⟩
+  with_reducible refine ⟨hell, hlogD, Btree, hBtree, hlogBtree, ?_⟩
   intro Dtree width hwidth
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
     (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
@@ -424,19 +425,20 @@ theorem exists_physical_dg_constant_node_tree_ritz_approximation :
   obtain ⟨B, hB, hlogB, hfinal⟩ :=
     hrefine L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
       Dtree Dfilter hDtree hDfilter eta heta
-  refine ⟨B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, ?_⟩
   intro b Dcommon N xi
   obtain ⟨Uref, hdimU, hUG, hGU, hUMPS, hxi, hxiTree, hxiSource, hterminal⟩ := hfinal
-  refine ⟨Uref, hdimU, hUG, hGU, hUMPS, hxi, hxiTree, hxiSource, ?_⟩
+  with_reducible refine ⟨Uref, hdimU, hUG, hGU, hUMPS, hxi, hxiTree, hxiSource, ?_⟩
   intro beta hbeta hbeta1 sampleLog s k count
   obtain ⟨hscount, hcount2, operation, hliteral, hspaces⟩ :=
-    hparents xi hxi hxiTree beta hbeta hbeta1
-  refine ⟨hscount, hcount2, operation, hliteral, hspaces, ?_⟩
+    hparents xi (by with_reducible exact hxi) (by with_reducible exact hxiTree) beta hbeta
+      hbeta1
+  with_reducible refine ⟨hscount, hcount2, operation, hliteral, hspaces, ?_⟩
   let S0 := balancedIntervalSpace operation width hwidth 0 L
   have hroot := hspaces 0 L (Nat.zero_le L) le_rfl
   have hcloseRoot : Submodule.IsCloseTo (3 / 200 : ℝ) (nativeFullIntervalSpace L q S0) G :=
     (isViable_fullInterval_iff_isCloseTo S0 G).mp hroot.1
-  exact hterminal count S0 hroot.2.1 hcloseRoot
+  with_reducible exact hterminal count S0 hroot.2.1 hcloseRoot
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -546,7 +548,7 @@ theorem exists_physical_dg_canonical_constant_node_tree_failure_le :
   refine ⟨hell, hlogD, ?_⟩
   obtain ⟨B, hB, hlogB, hNodes⟩ :=
     hphysical L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, ?_⟩
   intro Dref xiMax width hwidth
   have hDR : (0 : ℝ) < D := by exact_mod_cast (lt_of_lt_of_le (by decide : 0 < (2 : ℕ)) hD)
   have hpow : 0 < (D : ℝ) ^ 12 := pow_pos hDR 12
@@ -627,15 +629,16 @@ theorem exists_physical_dg_canonical_constant_node_tree_failure_le :
       _ ≤ D ^ (2 * k) :=
           Nat.le_self_pow (Nat.mul_ne_zero two_ne_zero (Nat.pos_iff_ne_zero.mp hk1)) D
       _ ≤ D ^ (2 * k) * s := Nat.le_mul_of_pos_right _ (lt_of_lt_of_le (by norm_num) hs2)
-  refine ⟨hscount, hcount2,
+  with_reducible refine ⟨hscount, hcount2,
     finrank_balancedIntervalSpace_canonicalWordTrimOperation_le hwidth hq N F hN hxi.le hxi1
       hleaf le_rfl,
     measurableSet_canonicalWordTrimTreeGood hwidth N F k s xi G _, ?_⟩
   apply intervalSamplingMeasure_canonicalWordTrimTreeGood_compl_le hwidth hq N F hN hxi.le hxi1
     hleaf le_rfl G (by norm_num)
   intro J j hpj hjr S1 S2 hS1 hS2 hd1 hd2
-  refine (hEvents J xi hxi hxiMax k s hk1 hs hsk j hpj hjr S1 S2 hS1 hS2 hd1 hd2).trans
-    (ENNReal.ofReal_le_ofReal ((hfailure _ ?_).trans hfail64))
+  refine (hEvents J xi hxi (by with_reducible exact hxiMax) k s hk1 hs hsk j hpj hjr S1 S2 hS1 hS2
+    hd1 hd2).trans (ENNReal.ofReal_le_ofReal ?_)
+  with_reducible refine (hfailure _ ?_).trans hfail64
   calc Module.finrank ℂ (adjacentIntervalMerge L q J.val.1 j J.val.2 hpj hjr S1 S2)
       ≤ Module.finrank ℂ S1 * Module.finrank ℂ S2 :=
         finrank_adjacentIntervalMerge_le hpj hjr S1 S2

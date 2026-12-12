@@ -296,6 +296,16 @@ namespace TNLean.MPS.AreaLaw
 
 open Matrix
 
+/-- The trimming radius `1 / (1000 D √(L + 1))` is at most one for `1 ≤ D`. -/
+private theorem trimming_radius_le_one {L D : ℕ} (hD : 1 ≤ D) :
+    1 / (1000 * (D : ℝ) * Real.sqrt ((L : ℝ) + 1)) ≤ 1 := by
+  have hDR : (1 : ℝ) ≤ D := by exact_mod_cast hD
+  have hroot : 1 ≤ Real.sqrt ((L : ℝ) + 1) := Real.one_le_sqrt.mpr
+    (by linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ (L : ℝ))])
+  have hprod := one_le_mul_of_one_le_of_one_le hDR hroot
+  apply (div_le_iff₀ (by positivity)).mpr
+  nlinarith only [hprod]
+
 /-- The original nearest-neighbour Hamiltonian determines, on every long
 interval, one low-density family of at most `D ^ 2` operators, chosen before
 the tree, the window and the sampling size. For a buffer `w` with
@@ -471,14 +481,7 @@ theorem exists_physical_ld_sampled_interval_tree_of_clause (etaLD : ℝ) (hLD : 
   have hscount := hsize.2.1
   have hxi : 0 < xi :=
     (Real.viable_node_trimming_radius_budget (L := L) (cuts := 0) (Nat.zero_le L) hDref).1
-  have hxi1 : xi ≤ 1 := by
-    have hDrefR : (1 : ℝ) ≤ Dref := by exact_mod_cast hDref
-    have hroot : 1 ≤ Real.sqrt ((L : ℝ) + 1) := Real.one_le_sqrt.mpr
-      (by linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ (L : ℝ))])
-    have hprod := one_le_mul_of_one_le_of_one_le hDrefR hroot
-    dsimp only [xi]
-    apply (div_le_iff₀ (by positivity)).mpr
-    nlinarith only [hprod]
+  have hxi1 : xi ≤ 1 := trimming_radius_le_one hDref
   have hleaf : q ^ width ≤ count := Nat.viable_tree_leaf_count_le hqmi hmi2 hell1 hs
   have htreeSpec :=
     exists_balanced_sampled_interval_tree_of_targets hwidth (by omega) hD hrG target

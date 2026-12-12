@@ -119,8 +119,10 @@ private theorem card_fusionAction_eq_mul_of_invertible {r : ℕ}
   let e : (FusionActionMultiplicity Nf (fun c (_ _ : Fin 1) ↦ m c) a b 0 0 → ℂ) ≃ₗ[ℂ]
       (SequentialActionMultiplicity (fun c (_ _ : Fin 1) ↦ m c) a b 0 0 → ℂ) :=
     LinearEquiv.ofLinearMap (Matrix.toLin' (L a b)) (Matrix.toLin' M)
-      (by rw [← Matrix.toLin'_mul, hLM, Matrix.toLin'_one])
-      (by rw [← Matrix.toLin'_mul, hML, Matrix.toLin'_one])
+      (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hLM,
+        Matrix.mulVecLin_one])
+      (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hML,
+        Matrix.mulVecLin_one])
   have hcard :
       Fintype.card (FusionActionMultiplicity Nf (fun c (_ _ : Fin 1) ↦ m c) a b 0 0) =
         Fintype.card (SequentialActionMultiplicity (fun c (_ _ : Fin 1) ↦ m c) a b 0 0) := by
@@ -160,6 +162,142 @@ private lemma scalarGL_inv_apply {n : ℕ} (hn : n = 1) (w : ℂ) (hw : w ≠ 0)
   have hij : i = j := by ext; omega
   subst hij; change (w⁻¹ • (1 : Matrix (Fin n) (Fin n) ℂ)) i i = w⁻¹; simp
 
+/-- For an invertible single-block `L`-symbol, two labels of multiplicity one fuse through exactly
+one channel, which again has multiplicity one. -/
+private theorem exists_supportMul_of_invertible {r : ℕ}
+    {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
+    {L : SingleBlockLSymbols Nf m} (hInv : IsInvertibleSingleBlockLSymbol L) :
+    ∃ mul : {x : Fin r // m x = 1} → {x : Fin r // m x = 1} → {x : Fin r // m x = 1},
+      (∀ a b, Nf a.val b.val (mul a b).val = 1) ∧
+        ∀ a b (c : Fin r), c ≠ (mul a b).val → m c * Nf a.val b.val c = 0 := by
+  have huniq : ∀ a b : {x : Fin r // m x = 1}, ∃ c : Fin r, m c * Nf a.val b.val c = 1 ∧
+      ∀ c' : Fin r, c' ≠ c → m c' * Nf a.val b.val c' = 0 := fun a b ↦
+    exists_unique_one_of_sum_eq_one (fun c ↦ m c * Nf a.val b.val c)
+      (by rw [card_fusionAction_eq_mul_of_invertible hInv, a.property, b.property, mul_one])
+  choose c hc hzero using huniq
+  exact ⟨fun a b ↦ ⟨c a b, (mul_eq_one.mp (hc a b)).1⟩, fun a b ↦ (mul_eq_one.mp (hc a b)).2,
+    hzero⟩
+
+/-- When exactly one fusion channel has nonzero weight and it has multiplicity one, every
+fusion-action multiplicity label is the unique label of that channel. -/
+private theorem fusionActionMultiplicity_eq_of_unique {r : ℕ}
+    {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ} {a b c₀ : Fin r} (hc₀ : m c₀ = 1)
+    (hN : Nf a b c₀ = 1) (hzero : ∀ c, c ≠ c₀ → m c * Nf a b c = 0)
+    (q : FusionActionMultiplicity Nf (fun c (_ _ : Fin 1) ↦ m c) a b 0 0) :
+    q = ⟨c₀, ⟨0, show 0 < m c₀ by omega⟩, ⟨0, by omega⟩⟩ := by
+  obtain ⟨c, ⟨k, hk⟩, ⟨μ, hμ⟩⟩ := q
+  change k < m c at hk
+  have hc : c = c₀ := by
+    by_contra hne
+    exact mul_ne_zero (by omega : m c ≠ 0) (by omega : Nf a b c ≠ 0) (hzero c hne)
+  subst hc
+  obtain rfl : k = 0 := by omega
+  obtain rfl : μ = 0 := by omega
+  rfl
+
+/-- A triple sum over channels, multiplicity labels and fusion labels collapses to the unique
+channel of nonzero weight, when that channel has multiplicity one. -/
+private theorem sum_fusionLabels_eq_single {r : ℕ} {m N : Fin r → ℕ} (c₀ : Fin r)
+    (hm : m c₀ = 1) (hN : N c₀ = 1) (hzero : ∀ v, v ≠ c₀ → m v * N v = 0)
+    (f : (v : Fin r) → Fin (m v) → Fin (N v) → ℂ) :
+    ∑ v, ∑ n, ∑ η, f v n η = f c₀ ⟨0, by omega⟩ ⟨0, by omega⟩ := by
+  have hrest : ∀ v, v ≠ c₀ → ∑ n, ∑ η, f v n η = 0 := fun v hv ↦
+    Finset.sum_eq_zero fun n _ ↦ Finset.sum_eq_zero fun η _ ↦ by
+      have h0 := hzero v hv
+      have := n.isLt; have := η.isLt
+      rcases Nat.mul_eq_zero.mp h0 with h | h <;> omega
+  rw [Fintype.sum_eq_single c₀ hrest,
+    Fintype.sum_eq_single ⟨0, by omega⟩ fun n hn ↦ (hn (by ext; have := n.isLt; omega)).elim,
+    Fintype.sum_eq_single ⟨0, by omega⟩ fun η hη ↦ (hη (by ext; have := η.isLt; omega)).elim]
+
+/-- Left multiplication by a label of multiplicity one is bijective on such labels, by left
+cancellativity of the fusion multiplicities. -/
+private theorem bijective_supportMul {r : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
+    {m : Fin r → ℕ} (hCanc : IsLeftCancellativeOnSupport Nf m)
+    (mul : {x : Fin r // m x = 1} → {x : Fin r // m x = 1} → {x : Fin r // m x = 1})
+    (hNf_mul : ∀ a b, Nf a.val b.val (mul a b).val = 1) (b : {x : Fin r // m x = 1}) :
+    Function.Bijective (fun c ↦ mul b c) :=
+  Finite.injective_iff_bijective.mp fun c₁ c₂ heq ↦ by
+    have h1 : 0 < Nf b.val c₁.val (mul b c₁).val := by rw [hNf_mul b c₁]; exact Nat.one_pos
+    have h2 : 0 < Nf b.val c₂.val (mul b c₁).val := by
+      rw [heq, hNf_mul b c₂]; exact Nat.one_pos
+    exact Subtype.ext (hCanc b.val c₁.val c₂.val (mul b c₁).val b.property c₁.property
+      c₂.property (mul b c₁).property h1 h2)
+
+/-- Ratios of two nonvanishing solutions of the same scalar pentagon relation satisfy the
+two-cocycle relation. -/
+private theorem div_mul_div_eq_of_pentagon {x₁ x₂ x₃ x₄ y₁ y₂ y₃ y₄ f : ℂ}
+    (hx₁ : x₁ ≠ 0) (hx₂ : x₂ ≠ 0) (hx₃ : x₃ ≠ 0) (hx₄ : x₄ ≠ 0) (hf : f ≠ 0)
+    (hx : x₁ * x₂ * f = x₃ * x₄) (hy : y₁ * y₂ * f = y₃ * y₄) :
+    y₁ / x₁ * (y₂ / x₂) = y₃ / x₃ * (y₄ / x₄) := by
+  rw [div_mul_div_comm, div_mul_div_comm,
+    div_eq_div_iff (mul_ne_zero hx₁ hx₂) (mul_ne_zero hx₃ hx₄)]
+  apply mul_right_cancel₀ hf
+  linear_combination (x₃ * x₄) * hy - (y₃ * y₄) * hx
+
+/-- A two-cocycle with values in the open right half-plane, on a finite set whose left
+multiplications are bijective, is the exponential of a coboundary. -/
+private theorem exists_exp_coboundary_of_re_pos {H : Type*} [Finite H] [Nonempty H]
+    (mul : H → H → H) (hmul_bij : ∀ b, Function.Bijective (fun c ↦ mul b c)) (u : H → H → ℂ)
+    (hu_re : ∀ a b, 0 < (u a b).re)
+    (hcocyc : ∀ a b c, u a b * u (mul a b) c = u b c * u a (mul b c)) :
+    ∃ g : H → ℂ, ∀ a b,
+      Complex.exp (g a) * Complex.exp (g b) * (Complex.exp (g (mul a b)))⁻¹ = u a b := by
+  have := Fintype.ofFinite H
+  have hu_ne : ∀ a b : H, u a b ≠ 0 := fun a b hz ↦ by
+    have hpos := hu_re a b; rw [hz] at hpos; simp at hpos
+  let z : H → H → ℂ := fun a b ↦ Complex.log (u a b)
+  have hz_im : ∀ a b : H, |(z a b).im| < Real.pi / 2 := fun a b ↦ by
+    rw [Complex.log_im]
+    exact Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl (hu_re a b))
+  have hz_cocyc : ∀ a b c : H, z a b + z (mul a b) c = z b c + z a (mul b c) := fun a b c ↦ by
+    let Δ : ℂ := z a b + z (mul a b) c - z b c - z a (mul b c)
+    have hΔ_exp : Complex.exp Δ = 1 := by
+      dsimp only [Δ, z]
+      rw [Complex.exp_sub, Complex.exp_sub, Complex.exp_add, Complex.exp_log (hu_ne _ _),
+        Complex.exp_log (hu_ne _ _), Complex.exp_log (hu_ne _ _), Complex.exp_log (hu_ne _ _),
+        div_div, hcocyc a b c, div_self (mul_ne_zero (hu_ne _ _) (hu_ne _ _))]
+    obtain ⟨k, hk⟩ := Complex.exp_eq_one_iff.mp hΔ_exp
+    have him : Δ.im = (k : ℝ) * (2 * Real.pi) := by rw [hk]; simp
+    have hlt : |(k : ℝ) * (2 * Real.pi)| < 2 * Real.pi := by
+      rw [← him]
+      have h1 : Δ.im = (z a b).im + (z (mul a b) c).im - (z b c).im - (z a (mul b c)).im := by
+        simp [Δ]
+      rw [h1]
+      have htri1 := abs_sub ((z a b).im + (z (mul a b) c).im - (z b c).im) (z a (mul b c)).im
+      have htri2 := abs_sub ((z a b).im + (z (mul a b) c).im) (z b c).im
+      have htri3 := abs_add_le (z a b).im (z (mul a b) c).im
+      linarith [hz_im a b, hz_im (mul a b) c, hz_im b c, hz_im a (mul b c)]
+    have hpi : 0 < 2 * Real.pi := by positivity
+    rw [abs_mul, abs_of_pos hpi] at hlt
+    have hk_lt : |(k : ℝ)| < 1 := by nlinarith
+    have hk_int : |k| < 1 := by exact_mod_cast hk_lt
+    have hk0 : k = 0 := Int.abs_lt_one_iff.mp hk_int
+    rw [hk0] at hk; simp only [Int.cast_zero, zero_mul] at hk
+    exact sub_eq_zero.mp (by linear_combination hk)
+  let N : ℂ := (Fintype.card H : ℂ)
+  have hN_ne : N ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  let g : H → ℂ := fun a ↦ N⁻¹ * ∑ c : H, z a c
+  have hg_cob : ∀ a b : H, g a + g b - g (mul a b) = z a b := fun a b ↦ by
+    have hsum : ∑ c : H, (z a b + z (mul a b) c) = ∑ c : H, (z b c + z a (mul b c)) :=
+      Finset.sum_congr rfl fun c _ ↦ hz_cocyc a b c
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+      nsmul_eq_mul] at hsum
+    have hshift : (∑ c : H, z a (mul b c)) = ∑ c : H, z a c :=
+      Fintype.sum_equiv (Equiv.ofBijective _ (hmul_bij b)) _ _ fun _ ↦ rfl
+    rw [hshift] at hsum
+    have hNg : ∀ x : H, N * g x = ∑ c : H, z x c := fun x ↦ by
+      dsimp only [g]; rw [← mul_assoc, mul_inv_cancel₀ hN_ne, one_mul]
+    apply mul_left_cancel₀ hN_ne
+    calc N * (g a + g b - g (mul a b))
+        = N * g a + N * g b - N * g (mul a b) := by ring
+      _ = (∑ c : H, z a c) + (∑ c : H, z b c) - ∑ c : H, z (mul a b) c := by
+          rw [hNg a, hNg b, hNg (mul a b)]
+      _ = N * z a b := by linear_combination -hsum
+  refine ⟨g, fun a b ↦ ?_⟩
+  rw [← Complex.exp_add, ← Complex.exp_neg, ← Complex.exp_add, ← sub_eq_add_neg, hg_cob a b,
+    Complex.exp_log (hu_ne a b)]
+
 /-- **Local Ocneanu rigidity for all `m ≤ 1` left-cancellative fusion actions:** for any finite
 fusion multiplicities `Nf`, any `m : Fin r → ℕ` with `∀ a, m a ≤ 1` and
 `IsLeftCancellativeOnSupport Nf m`, and ANY fusion `F`-symbols `F : FusionFSymbols Nf` (including
@@ -174,47 +312,25 @@ theorem locallyRigidSingleBlockLSymbols_of_le_one {r : ℕ}
   classical
   refine ⟨coupledPentagon_regauge_invariant F, fun L hL ↦ ?_⟩
   let H := { x : Fin r // m x = 1 }
-  have hcard : ∀ a b : Fin r, (∑ c : Fin r, m c * Nf a b c) = m a * m b :=
-    card_fusionAction_eq_mul_of_invertible hL.1
-  have huniq : ∀ a b : H, ∃ c : Fin r, m c * Nf a.1 b.1 c = 1 ∧
-      ∀ c' : Fin r, c' ≠ c → m c' * Nf a.1 b.1 c' = 0 := fun a b ↦
-    exists_unique_one_of_sum_eq_one (fun c ↦ m c * Nf a.1 b.1 c)
-      (by rw [hcard, a.2, b.2, mul_one])
-  let mul : H → H → H := fun a b ↦
-    ⟨(huniq a b).choose, (mul_eq_one.mp (huniq a b).choose_spec.1).1⟩
-  have hNf_mul : ∀ a b : H, Nf a.1 b.1 (mul a b).1 = 1 := fun a b ↦
-    (mul_eq_one.mp (huniq a b).choose_spec.1).2
-  have hzero_mul : ∀ (a b : H) (c : Fin r), c ≠ (mul a b).1 → m c * Nf a.1 b.1 c = 0 :=
-    fun a b c hc ↦ (huniq a b).choose_spec.2 c hc
-  let i₀ : ∀ x : H, Fin (m x.1) := fun x ↦ ⟨0, by rw [x.2]; exact Nat.one_pos⟩
-  let μ₀ : ∀ a b : H, Fin (Nf a.1 b.1 (mul a b).1) :=
+  obtain ⟨mul, hNf_mul, hzero_mul⟩ := exists_supportMul_of_invertible hL.1
+  let i₀ : ∀ x : H, Fin (m x.val) := fun x ↦ ⟨0, by rw [x.property]; exact Nat.one_pos⟩
+  let μ₀ : ∀ a b : H, Fin (Nf a.val b.val (mul a b).val) :=
     fun a b ↦ ⟨0, by rw [hNf_mul a b]; exact Nat.one_pos⟩
   let pH : ∀ a b : H,
-      SequentialActionMultiplicity (fun c (_ _ : Fin 1) ↦ m c) a.1 b.1 0 0 :=
+      SequentialActionMultiplicity (fun c (_ _ : Fin 1) ↦ m c) a.val b.val 0 0 :=
     fun a b ↦ ⟨0, i₀ a, i₀ b⟩
   let qH : ∀ a b : H,
-      FusionActionMultiplicity Nf (fun c (_ _ : Fin 1) ↦ m c) a.1 b.1 0 0 :=
-    fun a b ↦ ⟨(mul a b).1, i₀ (mul a b), μ₀ a b⟩
+      FusionActionMultiplicity Nf (fun c (_ _ : Fin 1) ↦ m c) a.val b.val 0 0 :=
+    fun a b ↦ ⟨(mul a b).val, i₀ (mul a b), μ₀ a b⟩
   let Lval : SingleBlockLSymbols Nf m → H → H → ℂ :=
-    fun L₁ a b ↦ L₁ a.1 b.1 (pH a b) (qH a b)
+    fun L₁ a b ↦ L₁ a.val b.val (pH a b) (qH a b)
   have hq_uniq : ∀ (a b : H)
-      (q : FusionActionMultiplicity Nf (fun c (_ _ : Fin 1) ↦ m c) a.1 b.1 0 0),
-      q = qH a b := fun a b ⟨c, k, μ⟩ ↦ by
-    have hklt : k.val < m c := k.isLt
-    have hμlt : μ.val < Nf a.1 b.1 c := μ.isLt
-    have hmc : m c * Nf a.1 b.1 c ≠ 0 :=
-      mul_ne_zero (by omega : m c ≠ 0) (by omega : Nf a.1 b.1 c ≠ 0)
-    have hc : c = (mul a b).1 := by
-      by_contra hne; exact hmc (hzero_mul a b c hne)
-    subst hc
-    have hk : k = i₀ (mul a b) := by
-      ext; change k.val = 0; have := (mul a b).2; omega
-    have hμ : μ = μ₀ a b := by
-      ext; change μ.val = 0; have := hNf_mul a b; omega
-    subst hk; subst hμ; rfl
+      (q : FusionActionMultiplicity Nf (fun c (_ _ : Fin 1) ↦ m c) a.val b.val 0 0),
+      q = qH a b := fun a b q ↦
+    fusionActionMultiplicity_eq_of_unique (mul a b).property (hNf_mul a b) (hzero_mul a b) q
   have hLval_ne : ∀ (L₁ : SingleBlockLSymbols Nf m), IsInvertibleSingleBlockLSymbol L₁ →
       ∀ a b : H, Lval L₁ a b ≠ 0 := fun L₁ hInv₁ a b ↦ by
-    obtain ⟨M, hLM, _⟩ := hInv₁ a.1 b.1
+    obtain ⟨M, hLM, _⟩ := hInv₁ a.val b.val
     have h1 := congrFun (congrFun hLM (pH a b)) (pH a b)
     rw [Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single (qH a b)] at h1
     · exact left_ne_zero_of_mul_eq_one h1
@@ -222,78 +338,56 @@ theorem locallyRigidSingleBlockLSymbols_of_le_one {r : ℕ}
     · intro hmem; exact (hmem (Finset.mem_univ _)).elim
   have hPent_raw : ∀ (L₁ : SingleBlockLSymbols Nf m), SingleBlockCoupledPentagon F L₁ →
       ∀ a b c : H,
-        (∑ χ' : Fin (Nf (mul a b).1 c.1 (mul a (mul b c)).1),
+        (∑ χ' : Fin (Nf (mul a b).val c.val (mul a (mul b c)).val),
           Lval L₁ a b *
-            L₁ (mul a b).1 c.1 (pH (mul a b) c)
-              ⟨(mul a (mul b c)).1, i₀ (mul a (mul b c)), χ'⟩ *
-            F a.1 b.1 c.1 (mul a (mul b c)).1 ⟨(mul a b).1, μ₀ a b, χ'⟩
-              ⟨(mul b c).1, μ₀ b c, μ₀ a (mul b c)⟩) =
+            L₁ (mul a b).val c.val (pH (mul a b) c)
+              ⟨(mul a (mul b c)).val, i₀ (mul a (mul b c)), χ'⟩ *
+            F a.val b.val c.val (mul a (mul b c)).val ⟨(mul a b).val, μ₀ a b, χ'⟩
+              ⟨(mul b c).val, μ₀ b c, μ₀ a (mul b c)⟩) =
         Lval L₁ b c * Lval L₁ a (mul b c) := fun L₁ hPent₁ a b c ↦ by
-    have hP := hPent₁ a.1 b.1 c.1 (mul a (mul b c)).1 (mul b c).1
+    have hP := hPent₁ a.val b.val c.val (mul a (mul b c)).val (mul b c).val
       (i₀ a) (i₀ b) (i₀ c) (i₀ (mul a (mul b c))) (μ₀ b c) (μ₀ a (mul b c))
-    have hLHS :
-        (∑ v : Fin r, ∑ n : Fin (m v), ∑ η : Fin (Nf a.1 b.1 v),
-          ∑ χ' : Fin (Nf v c.1 (mul a (mul b c)).1),
-          L₁ a.1 b.1 ⟨0, i₀ a, i₀ b⟩ ⟨v, n, η⟩ *
-            L₁ v c.1 ⟨0, n, i₀ c⟩ ⟨(mul a (mul b c)).1, i₀ (mul a (mul b c)), χ'⟩ *
-            F a.1 b.1 c.1 (mul a (mul b c)).1 ⟨v, η, χ'⟩
-              ⟨(mul b c).1, μ₀ b c, μ₀ a (mul b c)⟩) =
-        ∑ χ' : Fin (Nf (mul a b).1 c.1 (mul a (mul b c)).1),
-          Lval L₁ a b *
-            L₁ (mul a b).1 c.1 (pH (mul a b) c)
-              ⟨(mul a (mul b c)).1, i₀ (mul a (mul b c)), χ'⟩ *
-            F a.1 b.1 c.1 (mul a (mul b c)).1 ⟨(mul a b).1, μ₀ a b, χ'⟩
-              ⟨(mul b c).1, μ₀ b c, μ₀ a (mul b c)⟩ := by
-      rw [Finset.sum_eq_single (mul a b).1]
-      · rw [Finset.sum_eq_single (i₀ (mul a b))]
-        · rw [Finset.sum_eq_single (μ₀ a b)]
-          · intro η _ hη
-            exact (hη (by ext; have := η.isLt; have := hNf_mul a b; omega)).elim
-          · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-        · intro n _ hn
-          exact (hn (by ext; have := n.isLt; have := (mul a b).2; omega)).elim
-        · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-      · intro v _ hv
-        refine Finset.sum_eq_zero fun n _ ↦ Finset.sum_eq_zero fun η _ ↦ ?_
-        have hpos : 0 < m v * Nf a.1 b.1 v :=
-          Nat.mul_pos (Nat.lt_of_le_of_lt (Nat.zero_le _) n.isLt)
-            (Nat.lt_of_le_of_lt (Nat.zero_le _) η.isLt)
-        rw [hzero_mul a b v hv] at hpos; exact (Nat.lt_irrefl 0 hpos).elim
-      · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+    have hLHS := sum_fusionLabels_eq_single (mul a b).val (mul a b).property (hNf_mul a b)
+      (hzero_mul a b) fun v n η ↦
+        ∑ χ' : Fin (Nf v c.val (mul a (mul b c)).val),
+          L₁ a.val b.val ⟨0, i₀ a, i₀ b⟩ ⟨v, n, η⟩ *
+            L₁ v c.val ⟨0, n, i₀ c⟩ ⟨(mul a (mul b c)).val, i₀ (mul a (mul b c)), χ'⟩ *
+            F a.val b.val c.val (mul a (mul b c)).val ⟨v, η, χ'⟩
+              ⟨(mul b c).val, μ₀ b c, μ₀ a (mul b c)⟩
     have hRHS :
-        (∑ l : Fin (m (mul b c).1),
-          L₁ b.1 c.1 ⟨0, i₀ b, i₀ c⟩ ⟨(mul b c).1, l, μ₀ b c⟩ *
-            L₁ a.1 (mul b c).1 ⟨0, i₀ a, l⟩
-              ⟨(mul a (mul b c)).1, i₀ (mul a (mul b c)), μ₀ a (mul b c)⟩) =
+        (∑ l : Fin (m (mul b c).val),
+          L₁ b.val c.val ⟨0, i₀ b, i₀ c⟩ ⟨(mul b c).val, l, μ₀ b c⟩ *
+            L₁ a.val (mul b c).val ⟨0, i₀ a, l⟩
+              ⟨(mul a (mul b c)).val, i₀ (mul a (mul b c)), μ₀ a (mul b c)⟩) =
         Lval L₁ b c * Lval L₁ a (mul b c) := by
       rw [Finset.sum_eq_single (i₀ (mul b c))]
       · intro l _ hl
-        exact (hl (by ext; have := l.isLt; have := (mul b c).2; omega)).elim
+        exact (hl (by ext; have := l.isLt; have := (mul b c).property; omega)).elim
       · intro hmem; exact (hmem (Finset.mem_univ _)).elim
     exact hLHS.symm.trans (hP.trans hRHS)
   have hmul_assoc : ∀ a b c : H, mul (mul a b) c = mul a (mul b c) := fun a b c ↦ by
     by_contra hne
-    have hval_ne : (mul a (mul b c)).1 ≠ (mul (mul a b) c).1 :=
+    have hval_ne : (mul a (mul b c)).val ≠ (mul (mul a b) c).val :=
       fun h ↦ hne (Subtype.ext h.symm)
-    have hNf0 : Nf (mul a b).1 c.1 (mul a (mul b c)).1 = 0 := by
-      have h0 := hzero_mul (mul a b) c (mul a (mul b c)).1 hval_ne
-      rw [(mul a (mul b c)).2, one_mul] at h0; exact h0
+    have hNf0 : Nf (mul a b).val c.val (mul a (mul b c)).val = 0 := by
+      have h0 := hzero_mul (mul a b) c (mul a (mul b c)).val hval_ne
+      rw [(mul a (mul b c)).property, one_mul] at h0; exact h0
     have hP := hPent_raw L hL.2 a b c
-    have hLHS0 : (∑ χ' : Fin (Nf (mul a b).1 c.1 (mul a (mul b c)).1),
+    have hLHS0 : (∑ χ' : Fin (Nf (mul a b).val c.val (mul a (mul b c)).val),
         Lval L a b *
-          L (mul a b).1 c.1 (pH (mul a b) c)
-            ⟨(mul a (mul b c)).1, i₀ (mul a (mul b c)), χ'⟩ *
-          F a.1 b.1 c.1 (mul a (mul b c)).1 ⟨(mul a b).1, μ₀ a b, χ'⟩
-            ⟨(mul b c).1, μ₀ b c, μ₀ a (mul b c)⟩) = 0 :=
+          L (mul a b).val c.val (pH (mul a b) c)
+            ⟨(mul a (mul b c)).val, i₀ (mul a (mul b c)), χ'⟩ *
+          F a.val b.val c.val (mul a (mul b c)).val ⟨(mul a b).val, μ₀ a b, χ'⟩
+            ⟨(mul b c).val, μ₀ b c, μ₀ a (mul b c)⟩) = 0 :=
       Finset.sum_eq_zero fun χ' _ ↦ by have := χ'.isLt; omega
     rw [hLHS0] at hP
     exact mul_ne_zero (hLval_ne L hL.1 b c) (hLval_ne L hL.1 a (mul b c)) hP.symm
-  let χ₀ : ∀ a b c : H, Fin (Nf (mul a b).1 c.1 (mul a (mul b c)).1) := fun a b c ↦
+  let χ₀ : ∀ a b c : H, Fin (Nf (mul a b).val c.val (mul a (mul b c)).val) := fun a b c ↦
     ⟨0, by
       rw [← congrArg Subtype.val (hmul_assoc a b c), hNf_mul (mul a b) c]; exact Nat.one_pos⟩
   let Fval : H → H → H → ℂ := fun a b c ↦
-    F a.1 b.1 c.1 (mul a (mul b c)).1 ⟨(mul a b).1, μ₀ a b, χ₀ a b c⟩
-      ⟨(mul b c).1, μ₀ b c, μ₀ a (mul b c)⟩
+    F a.val b.val c.val (mul a (mul b c)).val ⟨(mul a b).val, μ₀ a b, χ₀ a b c⟩
+      ⟨(mul b c).val, μ₀ b c, μ₀ a (mul b c)⟩
   have hPent_scalar : ∀ (L₁ : SingleBlockLSymbols Nf m), SingleBlockCoupledPentagon F L₁ →
       ∀ a b c : H,
         Lval L₁ a b * Lval L₁ (mul a b) c * Fval a b c =
@@ -301,17 +395,17 @@ theorem locallyRigidSingleBlockLSymbols_of_le_one {r : ℕ}
     have hP := hPent_raw L₁ hPent₁ a b c
     rw [Finset.sum_eq_single (χ₀ a b c)] at hP
     · have hcast :
-          L₁ (mul a b).1 c.1 (pH (mul a b) c)
-              ⟨(mul a (mul b c)).1, i₀ (mul a (mul b c)), χ₀ a b c⟩ =
+          L₁ (mul a b).val c.val (pH (mul a b) c)
+              ⟨(mul a (mul b c)).val, i₀ (mul a (mul b c)), χ₀ a b c⟩ =
             Lval L₁ (mul a b) c := by
         have hq :
-            (⟨(mul a (mul b c)).1, i₀ (mul a (mul b c)), χ₀ a b c⟩ :
-              FusionActionMultiplicity Nf (fun d (_ _ : Fin 1) ↦ m d) (mul a b).1 c.1 0 0) =
+            (⟨(mul a (mul b c)).val, i₀ (mul a (mul b c)), χ₀ a b c⟩ :
+              FusionActionMultiplicity Nf (fun d (_ _ : Fin 1) ↦ m d) (mul a b).val c.val 0 0) =
             qH (mul a b) c := hq_uniq (mul a b) c _
         rw [hq]
       simpa only [hcast, Fval] using hP
     · intro χ' _ hχ'
-      have h1 : Nf (mul a b).1 c.1 (mul a (mul b c)).1 = 1 := by
+      have h1 : Nf (mul a b).val c.val (mul a (mul b c)).val = 1 := by
         rw [← congrArg Subtype.val (hmul_assoc a b c)]; exact hNf_mul (mul a b) c
       exact (hχ' (by ext; have := χ'.isLt; omega)).elim
     · intro hmem; exact (hmem (Finset.mem_univ _)).elim
@@ -319,13 +413,6 @@ theorem locallyRigidSingleBlockLSymbols_of_le_one {r : ℕ}
     have hP := hPent_scalar L hL.2 a b c
     rw [h0, mul_zero] at hP
     exact mul_ne_zero (hLval_ne L hL.1 b c) (hLval_ne L hL.1 a (mul b c)) hP.symm
-  have hmul_bij : ∀ b : H, Function.Bijective (fun c : H ↦ mul b c) := fun b ↦
-    Finite.injective_iff_bijective.mp fun c₁ c₂ heq ↦ by
-      have h1 : 0 < Nf b.1 c₁.1 (mul b c₁).1 := by rw [hNf_mul b c₁]; exact Nat.one_pos
-      have h2 : 0 < Nf b.1 c₂.1 (mul b c₁).1 := by
-        rw [heq, hNf_mul b c₂]; exact Nat.one_pos
-      exact Subtype.ext
-        (hCanc b.1 c₁.1 c₂.1 (mul b c₁).1 b.2 c₁.2 c₂.2 (mul b c₁).2 h1 h2)
   let U : Set (SingleBlockLSymbols Nf m) :=
     { L' | ∀ a b : H, 0 < (Lval L' a b / Lval L a b).re }
   have hUopen : IsOpen U := by
@@ -336,7 +423,7 @@ theorem locallyRigidSingleBlockLSymbols_of_le_one {r : ℕ}
     refine isOpen_iInter_of_finite fun a ↦ isOpen_iInter_of_finite fun b ↦ ?_
     have hcont : Continuous (fun L' : SingleBlockLSymbols Nf m ↦ Lval L' a b) :=
       ((continuous_apply (qH a b)).comp ((continuous_apply (pH a b)).comp
-        ((continuous_apply b.1).comp (continuous_apply a.1))))
+        ((continuous_apply b.val).comp (continuous_apply a.val))))
     exact isOpen_Ioi.preimage (Complex.continuous_re.comp (hcont.div_const (Lval L a b)))
   have hLU : L ∈ U := fun a b ↦ by
     rw [div_self (hLval_ne L hL.1 a b)]; simp
@@ -348,76 +435,11 @@ theorem locallyRigidSingleBlockLSymbols_of_le_one {r : ℕ}
     have hma : m a = 1 := by have := hm a; omega
     exact (hH.false ⟨a, hma⟩).elim
   · have hHne : Nonempty H := not_isEmpty_iff.mp hH
-    let u : H → H → ℂ := fun a b ↦ Lval L' a b / Lval L a b
-    have hu_ne : ∀ a b : H, u a b ≠ 0 := fun a b hz ↦ by
-      have hpos := hL'U a b; change 0 < (u a b).re at hpos; rw [hz] at hpos; simp at hpos
-    have hcocyc : ∀ a b c : H, u a b * u (mul a b) c = u b c * u a (mul b c) := fun a b c ↦ by
-      dsimp only [u]
-      have h1 := hPent_scalar L hL.2 a b c
-      have h2 := hPent_scalar L' hL'.2 a b c
-      have hLa := hLval_ne L hL.1 a b
-      have hLab := hLval_ne L hL.1 (mul a b) c
-      have hLb := hLval_ne L hL.1 b c
-      have hLbc := hLval_ne L hL.1 a (mul b c)
-      have hF := hFval_ne a b c
-      rw [div_mul_div_comm, div_mul_div_comm, div_eq_div_iff (mul_ne_zero hLa hLab)
-        (mul_ne_zero hLb hLbc)]
-      apply mul_right_cancel₀ hF
-      calc Lval L' a b * Lval L' (mul a b) c * (Lval L b c * Lval L a (mul b c)) * Fval a b c
-          = (Lval L' a b * Lval L' (mul a b) c * Fval a b c) *
-              (Lval L b c * Lval L a (mul b c)) := by ring
-        _ = (Lval L' b c * Lval L' a (mul b c)) *
-              (Lval L a b * Lval L (mul a b) c * Fval a b c) := by rw [h2, ← h1]
-        _ = Lval L' b c * Lval L' a (mul b c) * (Lval L a b * Lval L (mul a b) c) *
-              Fval a b c := by ring
-    let z : H → H → ℂ := fun a b ↦ Complex.log (u a b)
-    have hz_im : ∀ a b : H, |(z a b).im| < Real.pi / 2 := fun a b ↦ by
-      rw [Complex.log_im]
-      exact Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl (hL'U a b))
-    have hz_cocyc : ∀ a b c : H, z a b + z (mul a b) c = z b c + z a (mul b c) := fun a b c ↦ by
-      let Δ : ℂ := z a b + z (mul a b) c - z b c - z a (mul b c)
-      have hΔ_exp : Complex.exp Δ = 1 := by
-        dsimp only [Δ, z]
-        rw [Complex.exp_sub, Complex.exp_sub, Complex.exp_add, Complex.exp_log (hu_ne _ _),
-          Complex.exp_log (hu_ne _ _), Complex.exp_log (hu_ne _ _), Complex.exp_log (hu_ne _ _),
-          div_div, hcocyc a b c, div_self (mul_ne_zero (hu_ne _ _) (hu_ne _ _))]
-      obtain ⟨k, hk⟩ := Complex.exp_eq_one_iff.mp hΔ_exp
-      have him : Δ.im = (k : ℝ) * (2 * Real.pi) := by rw [hk]; simp
-      have hlt : |(k : ℝ) * (2 * Real.pi)| < 2 * Real.pi := by
-        rw [← him]
-        have h1 : Δ.im = (z a b).im + (z (mul a b) c).im - (z b c).im - (z a (mul b c)).im := by
-          simp [Δ]
-        rw [h1]
-        have htri1 := abs_sub ((z a b).im + (z (mul a b) c).im - (z b c).im) (z a (mul b c)).im
-        have htri2 := abs_sub ((z a b).im + (z (mul a b) c).im) (z b c).im
-        have htri3 := abs_add_le (z a b).im (z (mul a b) c).im
-        linarith [hz_im a b, hz_im (mul a b) c, hz_im b c, hz_im a (mul b c)]
-      have hpi : 0 < 2 * Real.pi := by positivity
-      rw [abs_mul, abs_of_pos hpi] at hlt
-      have hk_lt : |(k : ℝ)| < 1 := by nlinarith
-      have hk_int : |k| < 1 := by exact_mod_cast hk_lt
-      have hk0 : k = 0 := Int.abs_lt_one_iff.mp hk_int
-      rw [hk0] at hk; simp only [Int.cast_zero, zero_mul] at hk
-      exact sub_eq_zero.mp (by linear_combination hk)
-    let N : ℂ := (Fintype.card H : ℂ)
-    have hN_ne : N ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-    let g : H → ℂ := fun a ↦ N⁻¹ * ∑ c : H, z a c
-    have hg_cob : ∀ a b : H, g a + g b - g (mul a b) = z a b := fun a b ↦ by
-      have hsum : ∑ c : H, (z a b + z (mul a b) c) = ∑ c : H, (z b c + z a (mul b c)) :=
-        Finset.sum_congr rfl fun c _ ↦ hz_cocyc a b c
-      rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
-        nsmul_eq_mul] at hsum
-      have hshift : (∑ c : H, z a (mul b c)) = ∑ c : H, z a c :=
-        Fintype.sum_equiv (Equiv.ofBijective _ (hmul_bij b)) _ _ fun _ ↦ rfl
-      rw [hshift] at hsum
-      have hNg : ∀ x : H, N * g x = ∑ c : H, z x c := fun x ↦ by
-        dsimp only [g]; rw [← mul_assoc, mul_inv_cancel₀ hN_ne, one_mul]
-      apply mul_left_cancel₀ hN_ne
-      calc N * (g a + g b - g (mul a b))
-          = N * g a + N * g b - N * g (mul a b) := by ring
-        _ = (∑ c : H, z a c) + (∑ c : H, z b c) - ∑ c : H, z (mul a b) c := by
-            rw [hNg a, hNg b, hNg (mul a b)]
-        _ = N * z a b := by linear_combination -hsum
+    obtain ⟨g, hg⟩ := exists_exp_coboundary_of_re_pos mul (bijective_supportMul hCanc mul hNf_mul)
+      (fun a b ↦ Lval L' a b / Lval L a b) (fun a b ↦ hL'U a b) fun a b c ↦
+        div_mul_div_eq_of_pentagon (hLval_ne L hL.1 a b) (hLval_ne L hL.1 (mul a b) c)
+          (hLval_ne L hL.1 b c) (hLval_ne L hL.1 a (mul b c)) (hFval_ne a b c)
+          (hPent_scalar L hL.2 a b c) (hPent_scalar L' hL'.2 a b c)
     let G : ∀ a : Fin r, GL (Fin (m a)) ℂ := fun a ↦
       if ha : m a = 1 then scalarGL (Complex.exp (g ⟨a, ha⟩)) (Complex.exp_ne_zero _) else 1
     refine ⟨G, funext fun a ↦ funext fun b ↦ ?_⟩
@@ -440,17 +462,16 @@ theorem locallyRigidSingleBlockLSymbols_of_le_one {r : ℕ}
         simp only [G, ha, ↓reduceDIte, scalarGL_apply ha]; rfl
       have hGb : (G b : Matrix _ _ ℂ) (i₀ bH) (i₀ bH) = Complex.exp (g bH) := by
         simp only [G, hb, ↓reduceDIte, scalarGL_apply hb]; rfl
-      have hGmul : (((G (mul aH bH).1)⁻¹ : GL _ ℂ) : Matrix _ _ ℂ)
+      have hGmul : (((G (mul aH bH).val)⁻¹ : GL _ ℂ) : Matrix _ _ ℂ)
           (i₀ (mul aH bH)) (i₀ (mul aH bH)) = (Complex.exp (g (mul aH bH)))⁻¹ := by
-        simp only [G, (mul aH bH).2, ↓reduceDIte, scalarGL_inv_apply (mul aH bH).2]; rfl
+        simp only [G, (mul aH bH).property, ↓reduceDIte,
+          scalarGL_inv_apply (mul aH bH).property]
       rw [hGa, hGb, hGmul]
       change Lval L' aH bH =
         Complex.exp (g aH) * Complex.exp (g bH) * (Complex.exp (g (mul aH bH)))⁻¹ * Lval L aH bH
-      rw [← Complex.exp_add, ← Complex.exp_neg, ← Complex.exp_add, ← sub_eq_add_neg,
-        hg_cob aH bH, Complex.exp_log (hu_ne aH bH)]
-      dsimp only [u]
-      rw [div_mul_cancel₀ _ (hLval_ne L hL.1 aH bH)]
-    · intro k' _ hk'; exact (hk' (by ext; have := k'.isLt; have := (mul aH bH).2; omega)).elim
+      rw [hg aH bH, div_mul_cancel₀ _ (hLval_ne L hL.1 aH bH)]
+    · intro k' _ hk'
+      exact (hk' (by ext; have := k'.isLt; have := (mul aH bH).property; omega)).elim
     · intro hmem; exact (hmem (Finset.mem_univ _)).elim
     · intro j' _ hj'; exact (hj' (by ext; have := j'.isLt; omega)).elim
     · intro hmem; exact (hmem (Finset.mem_univ _)).elim

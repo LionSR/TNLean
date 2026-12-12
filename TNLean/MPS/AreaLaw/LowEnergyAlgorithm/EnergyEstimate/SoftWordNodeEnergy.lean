@@ -268,7 +268,8 @@ theorem exists_soft_word_node_energy_update_of_precision
   obtain ⟨hrho0, hrho, eP, eM, xP, xM, hxP, hPxP, hPmin,
     hxM, hMxM, hMmin, hsoft⟩ :=
     exists_native_soft_word_compressed_energy_estimate_of_precision hq hlu huv hvr hrL
-      hleft hright hell hD hcount htau0 htau hloss0 hloss Φ h0 h1 T F hdimT hGT hword
+      hleft hright hell hD hcount htau0 htau hloss0 hloss Φ h0 h1 T F
+      (by with_reducible exact hdimT) (by with_reducible exact hGT) (by with_reducible exact hword)
   obtain ⟨eLeft, eMiddle, eRight, eParent, xLeft, xMiddle, xRight, xParent,
     hxLeft, hLeft, hLeftMin, hxMiddle, hMiddle, hMiddleMin,
     hxRight, hRight, hRightMin, hxParent, hParent, hParentMin,
@@ -360,7 +361,7 @@ theorem exists_soft_word_node_energy_update
     Real.soft_regional_filter_precision_bounds D s hD hsample
   exact exists_soft_word_node_energy_update_of_precision
     hq hlu huv hvr hrL hleft hright hell hD hcount htau0 htau hloss0 hloss
-    Φ h0 h1 T F hdimT hGT hword k hlk hkr S1 S2 hS1 hS2
+    Φ h0 h1 T F (by with_reducible exact hdimT) hGT hword k hlk hkr S1 S2 hS1 hS2
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -478,12 +479,12 @@ theorem exists_physical_dg_interleaved_tree_with_energy_updates :
     B, hB, hlogB, Uref, hdimU, hUMPS, hxiMax, hwidth, T, N, F,
     hN, htargets, htrees⟩ :=
     hfactory L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  change 21 ≤ ell at hell
-  refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  with_reducible change 21 ≤ ell at hell
+  with_reducible refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u bref
-  refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, Uref, hdimU, hUMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro width
   have hq : 0 < q := lt_of_lt_of_le (by decide : 0 < 2)
     (hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu))
@@ -504,10 +505,13 @@ theorem exists_physical_dg_interleaved_tree_with_energy_updates :
       nlinarith only [hm, he]
     have hpow : m * ell ^ 2 ≤ D := le_self_pow hbase (by omega : 22 * ell ≠ 0)
     exact (Nat.mul_le_mul_right (ell ^ 2) (Nat.le_max_right q 50)).trans hpow
-  refine ⟨hwidth, hq, T, N, F, hN, htargets, ?_⟩
+  with_reducible refine ⟨hwidth, hq, T, N, F, hN, htargets, ?_⟩
   intro xi hxi hxiMax
-  obtain ⟨operation, hspaces, hnodes⟩ := htrees xi hxi hxiMax
-  refine ⟨operation, hspaces, hnodes, ?_⟩
+  have hx := htrees xi hxi (by with_reducible exact hxiMax)
+  refine hx.elim fun operation hx ↦ ?_
+  have hspaces := hx.1
+  have hnodes := hx.2
+  with_reducible refine ⟨operation, hspaces, hnodes, ?_⟩
   intro J k hpk hkr S1 S2
   have hlong : 4 * ell < J.val.2 - J.val.1 := J.property.2.2
   have hlu : J.val.1 ≤ J.val.1 + ell := by omega
@@ -515,39 +519,49 @@ theorem exists_physical_dg_interleaved_tree_with_energy_updates :
   have hvr : J.val.2 - ell ≤ J.val.2 := Nat.sub_le _ _
   have hleft : J.val.1 + ell - J.val.1 ≤ 2 * ell := by omega
   have hright : J.val.2 - (J.val.2 - ell) ≤ 2 * ell := by omega
-  obtain ⟨hdimT, _hTG, hGT, _hTU, _hUT, hwords⟩ := htargets J
-  have hdimRaw : Module.finrank ℂ (T J) = Module.finrank ℂ
-      (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu) := hdimT
-  have hdimCanonical : Module.finrank ℂ (T J) = Module.finrank ℂ
+  let TJ := T (by with_reducible exact J)
+  let NJ := N (by with_reducible exact J)
+  let FJ := F (by with_reducible exact J)
+  have hx := htargets (by with_reducible exact J)
+  have hdimT := hx.1
+  have hGT := hx.2.2.1
+  have hwords := hx.2.2.2.2.2
+  have hdimRaw : Module.finrank ℂ TJ = Module.finrank ℂ
+      (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu) := by
+    with_reducible exact hdimT
+  have hdimCanonical : Module.finrank ℂ TJ = Module.finrank ℂ
       (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH)) :=
-    Eq.mpr (congrArg (fun c ↦ Module.finrank ℂ (T J) = Module.finrank ℂ
+    Eq.mpr (congrArg (fun c ↦ Module.finrank ℂ TJ = Module.finrank ℂ
       (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues c)) hmin) hdimRaw
   have hGTRaw : Submodule.IsCloseTo tau
-      (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu) (T J) := hGT
+      (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu) TJ := by
+    with_reducible exact hGT
   have hGTCanonical : Submodule.IsCloseTo tau
       (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH))
-      (T J) := Eq.mpr (congrArg (fun c ↦ Submodule.IsCloseTo tau
-        (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues c) (T J)) hmin) hGTRaw
+      TJ := Eq.mpr (congrArg (fun c ↦ Submodule.IsCloseTo tau
+        (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues c) TJ) hmin) hGTRaw
   have hone (S : Submodule ℂ (EuclideanSpace ℂ
       (interval L J.val.1 J.val.2 → Fin q)))
-      (hS : Submodule.IsViable (1 / 4 : ℝ) S ((T J).map
+      (hS : Submodule.IsViable (1 / 4 : ℝ) S (TJ.map
         (Entropy.regionTensorCoordinates q
           (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap)) :
-      let grow := ⨆ word : Fin 1 → Fin (N J),
-        S.map ((List.ofFn (fun j ↦ F J (word j))).prod : _ →ₗ[ℂ] _)
+      let grow := ⨆ word : Fin 1 → Fin NJ,
+        S.map ((List.ofFn (fun j ↦ FJ (word j))).prod : _ →ₗ[ℂ] _)
       Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
         Submodule.IsViable ((1 / (200000 * (D : ℝ) ^ 12)) / (1 - (1 / 4 : ℝ)) ^ 2)
-          grow ((T J).map (Entropy.regionTensorCoordinates q
+          grow (TJ.map (Entropy.regionTensorCoordinates q
             (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap) := by
-    simpa only [pow_one, Delta, div_div] using hwords 1 S (1 / 4) hS (by norm_num)
+    have h := hwords 1 S (1 / 4) (by with_reducible exact hS) (by norm_num)
+    simp only [pow_one, div_div] at h ⊢
+    with_reducible exact h
   have hS1Raw : Submodule.IsViable (3 / 200 : ℝ) S1
       ((Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu).map
-        (Entropy.regionTensorCoordinates q (interval L J.val.1 k)).toLinearEquiv.toLinearMap) :=
-    (hspaces J.val.1 k hpk (hkr.trans J.property.2.1)).1
+        (Entropy.regionTensorCoordinates q (interval L J.val.1 k)).toLinearEquiv.toLinearMap) := by
+    with_reducible exact (hspaces J.val.1 k hpk (hkr.trans J.property.2.1)).1
   have hS2Raw : Submodule.IsViable (3 / 200 : ℝ) S2
       ((Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu).map
-        (Entropy.regionTensorCoordinates q (interval L k J.val.2)).toLinearEquiv.toLinearMap) :=
-    (hspaces k J.val.2 hkr J.property.2.1).1
+        (Entropy.regionTensorCoordinates q (interval L k J.val.2)).toLinearEquiv.toLinearMap) := by
+    with_reducible exact (hspaces k J.val.2 hkr J.property.2.1).1
   have hS1Canonical := Eq.mpr (congrArg (fun c ↦
     Submodule.IsViable (3 / 200 : ℝ) S1
     ((Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues c).map
@@ -558,9 +572,10 @@ theorem exists_physical_dg_interleaved_tree_with_energy_updates :
     ((Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues c).map
       (Entropy.regionTensorCoordinates q (interval L k J.val.2)).toLinearEquiv.toLinearMap)) hmin)
     hS2Raw
-  exact ALVV.exists_soft_word_node_energy_update hq hlu huv hvr J.property.2.1
-    hleft hright hell hD hcount hs Φ h0 h1 (T J) (F J)
-    hdimCanonical hGTCanonical hone k hpk hkr S1 S2 hS1Canonical hS2Canonical
+  with_reducible
+    exact ALVV.exists_soft_word_node_energy_update hq hlu huv hvr J.property.2.1
+      hleft hright hell hD hcount hs Φ h0 h1 TJ FJ
+      hdimCanonical hGTCanonical hone k hpk hkr S1 S2 hS1Canonical hS2Canonical
 
 end TNLean.MPS.AreaLaw
 

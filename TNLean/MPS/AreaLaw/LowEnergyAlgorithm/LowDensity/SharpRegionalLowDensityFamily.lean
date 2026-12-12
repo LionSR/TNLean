@@ -252,7 +252,8 @@ theorem exists_sharp_regional_family_of_scalar_budgets
         tau M W (Polynomial.aeval (B t e K) Q) hM.1)
     (E0 + eta - 2 * w) (E0 + eta - w) (3 * t + 4 * (ell : ℝ)) w
     (by ring) (by linarith only [hw]) hupper hnorm
-  refine ⟨hnest, hupperClose, hlowerClose, ?_, hpolynomial⟩
+  refine ⟨by convert hnest using 0, by convert hupperClose using 0,
+    by convert hlowerClose using 0, ?_, hpolynomial⟩
   apply le_trans ?_ (hfilter _ hR hRup)
   have hsqrt := Real.sqrt_le_sqrt (div_le_div_of_nonneg_right hgw hR.le)
   dsimp only [Delta]
@@ -397,7 +398,8 @@ theorem exists_fixed_bandwidth_sharp_regional_low_energy_family
       L q m a b hq hqm hab hbL Jtarget hcollar Φ h0 h1
   exact hspec.elim fun e hd ↦ hd.elim fun E0 hd ↦ hd.elim fun x hd ↦
     hd.elim fun z hd ↦ hd.elim fun hO hd ↦ hd.elim fun hC hd ↦
-      ⟨e, E0, x, z, hO, hC, insert_two_before_tail10 hd fun hcenter hzunit hz hE0low ↦
+      ⟨e, E0, x, z, hO, hC, insert_two_before_tail10 (by convert hd using 0)
+        fun hcenter hzunit hz hE0low ↦
         hRaw.spectralSpanLE_centered_ground_of_eq hO (∑ j, e j) E0 z
           hcenter hzunit hz hE0low⟩
 

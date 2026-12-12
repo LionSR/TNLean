@@ -421,7 +421,7 @@ theorem eventually_cohomologousTo_of_continuous_supported_density
     rw [continuousOn_iff_continuous_domRestrict]
     exact continuous_pi fun i =>
       hJcont.domRestrict.matrix_conjTranspose.matrix_mul
-        ((continuous_apply i).comp (hB.comp continuous_subtype_val)) |>.matrix_mul
+        ((continuous_apply i).comp (hB.comp continuous_subtypeVal)) |>.matrix_mul
           hJcont.domRestrict
   have hC₀ : C t₀ = A t₀ := by
     funext i

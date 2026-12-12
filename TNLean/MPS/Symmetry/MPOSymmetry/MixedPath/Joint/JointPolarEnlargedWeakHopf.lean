@@ -259,7 +259,7 @@ theorem isometricInteractionExtension_jointPolarEnlargedInclusion_parentInteract
     (starProjection_map_piKronecker_isometry J hJ 2
       (blockInsertedBoundaryMap
         (jointMixedEndpointBase (jointPolarPosTensor A₀) (jointPolarPosTensor A₁)) W 2).range)
-  simpa only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.comp_apply,
+  simpa only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.comp_apply,
     ContinuousLinearMap.coe_coe, one_apply_eq_self, ContinuousLinearMap.comp_apply,
     LinearMap.coe_toContinuousLinearMap', sub_sub_cancel] using congrArg (x - ·) hproj.symm
 
@@ -489,13 +489,13 @@ theorem JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_tensor_ne_unital
     have hcard := LinearMap.finrank_le_finrank_of_injective
       (f := Matrix.toLin' (jointPhysicalMatrix A₀))
       (fun u v huv ↦ injective_mulVec_jointPhysicalMatrix_of_wordTupleSpanTop A₀ hSpan₀
-        (by simpa only [Matrix.toLin'_apply] using huv))
+        (by simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using huv))
     simpa [Module.finrank_pi_fintype, Fintype.card_fin] using hcard
   have hle₁ : jointPhysicalDim D₁ ≤ d₁ := by
     have hcard := LinearMap.finrank_le_finrank_of_injective
       (f := Matrix.toLin' (jointPhysicalMatrix A₁))
       (fun u v huv ↦ injective_mulVec_jointPhysicalMatrix_of_wordTupleSpanTop A₁ hSpan₁
-        (by simpa only [Matrix.toLin'_apply] using huv))
+        (by simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using huv))
     simpa [Module.finrank_pi_fintype, Fintype.card_fin] using hcard
   have hdim_lt :
       jointMixedPhysicalDim (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁ <

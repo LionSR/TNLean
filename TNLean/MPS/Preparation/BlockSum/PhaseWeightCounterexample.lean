@@ -97,8 +97,8 @@ theorem blockSum_phaseBlock (μ : ℂ) :
   funext i
   ext x y
   fin_cases i <;> fin_cases x <;> fin_cases y <;>
-    simp [blockSum, coordEmbedding, repeatedBlockBasis, phaseBlockDiag, Fin.sum_univ_two,
-      mul_apply, conjTranspose_apply]
+    simp [blockSum, coordEmbedding, repeatedBlockBasis, phaseBlockDiag,
+      Matrix.mul_apply, conjTranspose_apply]
 
 /-- The weights `βⱼ = ∑ₖ μ_{j,k}^N = (1, μ^N)` of arXiv:2307.01696, eq. (S4). -/
 theorem bntWeight_phaseBlockWeight (μ : ℂ) (N : ℕ) :
@@ -166,9 +166,9 @@ theorem nonNormalApproxOverlap_phaseBlockTensor_of_norm {μ : ℂ} (hμ : ‖μ�
       rw [Complex.star_def, Complex.conj_mul']; push_cast; rfl
     have h1 : star (α 1) * α 1 = ((‖α 1‖ ^ 2 : ℝ) : ℂ) := by
       rw [Complex.star_def, Complex.conj_mul']; push_cast; rfl
-    simp only [one_apply_eq, one_pow, mul_one, Fin.isValue, ne_eq, zero_ne_one,
-      not_false_eq_true, one_apply_ne, zero_pow hM, mul_zero, add_zero, one_ne_zero, zero_add,
-      h0, h1]
+    simp only [Matrix.one_apply_eq, one_pow, mul_one, Fin.isValue, ne_eq, zero_ne_one,
+      not_false_eq_true, Matrix.one_apply_ne, zero_pow hM, mul_zero, add_zero, one_ne_zero,
+      zero_add, h0, h1]
     exact_mod_cast hα.symm
   · rw [diagGram_phaseBlockDiag hμ hq]
     simp [Fin.sum_univ_two, zero_pow hM]
@@ -248,7 +248,7 @@ theorem not_approximationError_le_phaseBlockTensor {lam₂ : ℂ} (h0 : 0 < ‖l
   have hξ := correlationLength_pos h0 h1
   have hr1 : r < 1 := Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (by linarith) hξ)
   have hxq : ∀ M : ℕ, Real.exp (-γ * M / correlationLength lam₂) = r ^ M := fun M => by
-    rw [← Real.exp_nat_mul]; congr 1; ring
+    rw [← Real.exp_natCast_mul]; congr 1; ring
   obtain ⟨M₀, hM₀⟩ := eventually_atTop.1
     (eventually_mul_pow_mul_exp_lt (Real.exp_pos _).le hr1 le_rfl C 1 one_pos)
   have hodd : Odd (2 * M₀ + 1) := odd_two_mul_add_one M₀

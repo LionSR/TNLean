@@ -233,7 +233,8 @@ theorem exists_physical_ld_canonical_printed_node_tree_failure_le
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
   obtain ⟨hBtree, hlogBtree, hDref, hlogDref, hUref⟩ :=
     htreeRef K' hKK' L q w hq hw Φ h0 h1
-  refine ⟨hBtree, hlogBtree, hDref, hlogDref, ?_⟩
+  with_reducible refine ⟨hBtree, hlogBtree, hDref, hlogDref, ?_⟩
+  replace hDref : 1 ≤ Dref := by with_reducible exact hDref
   intro xi beta hbeta hbeta1 A s c count M0 Good
   obtain ⟨hs, hscount, htail, hfailure⟩ :=
     Real.viable_node_uniform_sampling_size hD hrG hbeta hbeta1.le
@@ -248,7 +249,7 @@ theorem exists_physical_ld_canonical_printed_node_tree_failure_le
     dsimp only [xi]
     exact (div_le_iff₀ (by positivity)).mpr (by nlinarith only [hprod])
   have hfinrank := finrank_balancedIntervalSpace_canonicalWordTrimOperation_le_of_bound hwidth
-    (by omega) N F hN hxi.le hxi1 hleaf le_rfl
+    (by omega) N F hN hxi.le (by with_reducible exact hxi1) hleaf le_rfl
   have hGoodMeas : MeasurableSet Good :=
     measurableSet_canonicalWordTrimTreeGoodOfTargets hwidth N F c s xi target (3 / 200)
   have hGoodCompl : intervalSamplingMeasure L q Goodᶜ ≤
@@ -298,7 +299,9 @@ theorem exists_physical_ld_canonical_printed_node_tree_failure_le
         exact (himprove a S delta hS hdelta).2) S1 S2 hS1' hS2' hd1 hd2
     have hdimThi : Module.finrank ℂ (Thi.map RC.toLinearEquiv.toLinearMap) ≤ rG := by
       rw [LinearEquiv.finrank_map_eq]
-      exact (hupper.finrank_le (by norm_num)).trans (Submodule.finrank_mono (hGmono hetaLD))
+      have hThi := hupper.finrank_le (by norm_num)
+      have hGle := Submodule.finrank_mono (hGmono hetaLD)
+      with_reducible exact hThi.trans hGle
     have hQ : Module.finrank ℂ (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) ≤
         D ^ 12 * s ^ 6 :=
       ((finrank_adjacentIntervalMerge_le hpk hkr S1 S2).trans
@@ -324,7 +327,8 @@ theorem exists_physical_ld_canonical_printed_node_tree_failure_le
     rw [← hT]
     exact Submodule.IsCloseTo.of_le (isViable_intervalTrimSubspace_of_reference hDref
       (by norm_num : (0 : ℝ) ≤ 1 / 10000) (by norm_num : (0 : ℝ) ≤ 1 / 400) hxi hGU hUG
-      hUMPS _ hsmall) (by linarith only [(Real.viable_node_trimming_radius_budget (L := L)
+      (by with_reducible exact hUMPS) _ hsmall)
+      (by linarith only [(Real.viable_node_trimming_radius_budget (L := L)
         (D := Dref) (show r - p - 1 ≤ L by omega) hDref).2])
   exact ⟨hscount, hcountPrinted, hfinrank, hGoodMeas, hGoodCompl,
     one_sub_le_probMeasure_of_compl_le (intervalSamplingMeasure L q) hGoodMeas hGoodCompl, trivial⟩

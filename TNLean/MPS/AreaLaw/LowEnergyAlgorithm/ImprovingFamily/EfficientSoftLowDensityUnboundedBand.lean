@@ -499,7 +499,7 @@ theorem calibrated_efficient_soft_low_density_family_of_threshold
       hw hw1 hetaMax h3w heta hmu30 hmuE hE4 hC0 hC4 rfl htband hTband htau.le htau1 htauM
       hxi hxi1 (min_le_right _ _) hMband hM34 hR hDelta hD0 hGnorm
   obtain ⟨hTlo, hHi, hLo, hview⟩ := hwins eta T _ w hhwin hw h3w hUt hUT hTo hrho1w
-  exact ⟨hrho1, hTlo, hHi.of_le hlo1, hLo.of_le hlo0, hDD, hview⟩
+  exact ⟨hrho1, by convert hTlo using 0, hHi.of_le hlo1, hLo.of_le hlo0, hDD, hview⟩
 
 open Classical in
 /-- **Calibrated efficient soft improving family for an arbitrary declared band width.** For

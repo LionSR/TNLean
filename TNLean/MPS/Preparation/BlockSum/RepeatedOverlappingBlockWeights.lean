@@ -262,7 +262,7 @@ theorem ofPhysicalMatrixLM_mul_conjTranspose_pairEmbedding {D₂ D' : ℕ} (ι' 
       coordEmbedding ι' * ofPhysicalMatrixLM Y i * (coordEmbedding ι')ᴴ := by
   ext x y
   change (Y * (pairEmbedding ι')ᴴ) (virtualPairEquiv D₂ i) (x, y) = _
-  simp only [mul_apply, Fintype.sum_prod_type, Finset.sum_mul]
+  simp only [Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun a _ => ?_
   simp only [conjTranspose_apply, pairEmbedding_apply, coordEmbedding, of_apply, Prod.mk.injEq]
@@ -410,7 +410,7 @@ theorem exists_norm_mpvOverlap_sub_ite_le
           c * ‖ρ‖ := fun k ρ => by
       rw [hT]
       rcases k with _ | k
-      · rw [pow_zero, Module.End.one_apply]
+      · rw [pow_zero, one_apply_eq_self]
         exact le_mul_of_one_le_left (norm_nonneg _) (le_add_of_nonneg_right (norm_nonneg _))
       · rw [hidem.pow_succ_eq]
         exact ((LinearMap.toContinuousLinearMap R).le_opNorm ρ).trans
@@ -433,7 +433,7 @@ theorem exists_norm_mpvOverlap_sub_ite_le
           c * ‖ρ‖ := fun k ρ => by
       rw [hT]
       rcases k with _ | k
-      · rw [pow_zero, Module.End.one_apply]
+      · rw [pow_zero, one_apply_eq_self]
         exact le_mul_of_one_le_left (norm_nonneg _) (le_add_of_nonneg_right (norm_nonneg _))
       · rw [zero_pow (Nat.succ_ne_zero k), LinearMap.zero_apply, norm_zero]
         positivity

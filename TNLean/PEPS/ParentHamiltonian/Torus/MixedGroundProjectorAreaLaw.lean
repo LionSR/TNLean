@@ -95,19 +95,22 @@ private theorem posSemidef_le_one_kronecker_smul_partialTraceLeft
   simp [Xs, show Matrix.partialTraceRight Xs = Matrix.partialTraceLeft X from rfl,
     Matrix.kroneckerMap_apply, mul_comm]
 
+omit [Fintype α] in
 /-- **Weyl-twirl operator domination.** Every PSD bipartite matrix `ρ` with left
 marginal rank `s` satisfies `ρ ≤ ρ_A ⊗ Y_B` for some PSD `Y_B` with `tr Y_B = s^2`.
 Source: `docs/formalization/g-injective-mixed-projector-area-law.md`, Section 2. -/
-theorem exists_posSemidef_le_partialTraceRight_kronecker
+theorem exists_posSemidef_le_partialTraceRight_kronecker [Finite α]
     (ρ : Matrix (α × β) (α × β) ℂ) (hρ : ρ.PosSemidef) :
     ∃ Y : Matrix β β ℂ, Y.PosSemidef ∧ ρ ≤ Matrix.partialTraceRight ρ ⊗ₖ Y ∧
       Y.trace = ((Matrix.partialTraceRight ρ).rank : ℂ) ^ 2 := by
   classical
+  have := Fintype.ofFinite α
   let ρA := Matrix.partialTraceRight ρ
   let hA : ρA.PosSemidef := hρ.partialTraceRight
   by_cases hs : ρA.rank = 0
   · have hρA0 : ρA = 0 := Matrix.toLin'.injective <| by
-      simpa [Matrix.toLin'_apply'] using LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp hs)
+      simpa [Matrix.toLin'_apply'] using LinearMap.range_eq_bot.mp
+        (Submodule.finrank_eq_zero.mp ((Matrix.finrank_range_mulVecLin ρA).trans hs))
     have hρ0 : ρ = 0 := hρ.trace_eq_zero_iff.mp <| by
       rw [← Matrix.trace_partialTraceRight, show Matrix.partialTraceRight ρ = ρA from rfl,
         hρA0, Matrix.trace_zero]
@@ -270,8 +273,9 @@ theorem normalizedSubspaceProjector_properties {ι : Type*} [Fintype ι]
     Complex.ext
       (by rw [← hP_psd.isHermitian.rank_eq_trace_re_of_idem hP.isIdempotentElem.eq,
         show (Matrix.coordinateRangeProjector S).rank = Module.finrank ℂ S from
-          congrArg (fun M : Submodule ℂ (ι → ℂ) => Module.finrank ℂ M)
-            (Matrix.range_coordinateRangeProjector S)]; simp)
+          (Matrix.finrank_range_mulVecLin _).symm.trans
+            (congrArg (fun M : Submodule ℂ (ι → ℂ) => Module.finrank ℂ M)
+              (Matrix.range_coordinateRangeProjector S))]; simp)
       (by simp [(Complex.nonneg_iff.mp hP_psd.trace_nonneg).2])
   refine ⟨?_, ?_, ?_⟩
   · rw [show normalizedSubspaceProjector S =
@@ -311,7 +315,8 @@ private theorem range_partialTraceRight_vecMulVec_eq_schmidt {α β : Type*}
   rw [Matrix.partialTraceRight_vecMulVec_eq]
   exact Submodule.eq_of_le_of_finrank_eq
     (by rw [Matrix.mulVecLin_mul]; exact LinearMap.range_comp_le_range _ _)
-    (Matrix.rank_self_mul_conjTranspose _)
+    (by rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin]
+        exact Matrix.rank_self_mul_conjTranspose _)
 
 private theorem range_schmidtCoeffMatrix_sum_le {α β κ : Type*} [Fintype β] [Fintype κ]
     (c : κ → ℂ) (ψ : κ → α × β → ℂ) :
@@ -331,7 +336,7 @@ supremum of the cut-matrix ranges of all vectors in `S`. Source:
 theorem range_partialTraceRight_coordinateRangeProjector_eq_iSup_mem
     {α β : Type*} [Fintype α] [Fintype β] (S : Submodule ℂ (α × β → ℂ)) :
     (Matrix.mulVecLin (Matrix.partialTraceRight (Matrix.coordinateRangeProjector S))).range =
-      ⨆ φ : S, (Matrix.mulVecLin (Matrix.schmidtCoeffMatrix φ.1)).range := by
+      ⨆ φ : S, (Matrix.mulVecLin (Matrix.schmidtCoeffMatrix φ.val)).range := by
   classical
   obtain ⟨k, Z, hZ, hZZ⟩ :=
     (Matrix.coordinateRangeProjector_isStarProjection S).exists_matrix_range_isometry
@@ -347,17 +352,17 @@ theorem range_partialTraceRight_coordinateRangeProjector_eq_iSup_mem
   simp_rw [range_partialTraceRight_vecMulVec_eq_schmidt]
   refine le_antisymm (iSup_le fun j => ?_) (iSup_le fun φ => ?_)
   · refine le_iSup (fun φ : S =>
-        (Matrix.mulVecLin (Matrix.schmidtCoeffMatrix φ.1)).range) ⟨fun p => Z p j, ?_⟩
+        (Matrix.mulVecLin (Matrix.schmidtCoeffMatrix φ.val)).range) ⟨fun p => Z p j, ?_⟩
     rw [← Matrix.coordinateRangeProjector_mulVec_eq_self_iff,
       show (fun p => Z p j) = Z *ᵥ Pi.single j 1 by
         ext p; simp [Matrix.mulVec, dotProduct, Pi.single_apply],
       Matrix.mulVec_mulVec, ← hZZ, Matrix.mul_assoc, hZ, Matrix.mul_one]
-  · rw [show φ.1 = ∑ j : Fin k, (Zᴴ *ᵥ φ.1) j • (fun p => Z p j) by
-      have hfix : (Z * Zᴴ) *ᵥ φ.1 = φ.1 :=
-        hZZ ▸ (Matrix.coordinateRangeProjector_mulVec_eq_self_iff S φ.1).mpr φ.2
+  · rw [show φ.val = ∑ j : Fin k, (Zᴴ *ᵥ φ.val) j • (fun p => Z p j) by
+      have hfix : (Z * Zᴴ) *ᵥ φ.val = φ.val :=
+        hZZ ▸ (Matrix.coordinateRangeProjector_mulVec_eq_self_iff S φ.val).mpr φ.property
       conv_lhs => rw [← hfix]
       rw [← Matrix.mulVec_mulVec]; ext p; simp [Matrix.mulVec, dotProduct, mul_comm]]
-    exact range_schmidtCoeffMatrix_sum_le (Zᴴ *ᵥ φ.1) (fun j p => Z p j)
+    exact range_schmidtCoeffMatrix_sum_le (Zᴴ *ᵥ φ.val) (fun j p => Z p j)
 
 /-- For `S = span {ψ_i}`, the reduced support of `P_S` is `∑_i ran M_i`.
 Source: `docs/formalization/g-injective-mixed-projector-area-law.md`, Section 2. -/
@@ -371,9 +376,9 @@ theorem range_partialTraceRight_coordinateRangeProjector_eq_iSup_span
   rw [range_partialTraceRight_coordinateRangeProjector_eq_iSup_mem]
   refine le_antisymm (iSup_le fun φ => ?_) (iSup_le fun i => le_iSup
     (fun φ : Submodule.span ℂ (Set.range ψ) =>
-      (Matrix.mulVecLin (Matrix.schmidtCoeffMatrix φ.1)).range)
+      (Matrix.mulVecLin (Matrix.schmidtCoeffMatrix φ.val)).range)
     ⟨ψ i, Submodule.subset_span ⟨i, rfl⟩⟩)
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp φ.2
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp φ.property
   rw [← hc]; exact range_schmidtCoeffMatrix_sum_le c ψ
 
 private theorem finrank_iSup_le_sum {E κ : Type*} [AddCommGroup E] [Module ℂ E]
@@ -450,11 +455,12 @@ private theorem finrank_iSup_regionReducedDensity_le
     (hD : ∀ i e, (A i).bondDim e ≤ D e) (R : Finset V) :
     Module.finrank ℂ (⨆ i : κ, (Matrix.mulVecLin (regionReducedDensity (A i) R)).range :
         Submodule ℂ _) ≤
-      Fintype.card κ * ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, D e.1 := by
+      Fintype.card κ * ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, D e.val := by
   classical
   refine (finrank_iSup_le_sum _).trans <|
-    (Finset.sum_le_sum fun i _ => (rank_regionReducedDensity_le_boundary (A i) R).trans
-      (Finset.prod_le_prod fun e _ => hD i e.1)).trans_eq (by simp [Finset.sum_const])
+    (Finset.sum_le_sum fun i _ => ((Matrix.finrank_range_mulVecLin _).trans_le
+      (rank_regionReducedDensity_le_boundary (A i) R)).trans
+      (Finset.prod_le_prod fun e _ => hD i e.val)).trans_eq (by simp [Finset.sum_const])
 
 /-- For a PEPS spanning family with bond dimensions `≤ D`, the reduced density
 of `P_S / dim S` on `R` has rank at most `|κ| ∏_{e ∈ ∂R} D_e`. Source:
@@ -464,9 +470,10 @@ theorem rank_partialTraceRight_regionCut_normalizedSubspaceProjector_le
     (R : Finset V) (hS : Submodule.span ℂ (Set.range (fun i => stateCoeff (A i))) ≠ ⊥) :
     let S := Submodule.span ℂ (Set.range (fun i => stateCoeff (A i)))
     (Matrix.partialTraceRight (regionCutMatrix R (normalizedSubspaceProjector S))).rank ≤
-      Fintype.card κ * ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, D e.1 := by
+      Fintype.card κ * ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, D e.val := by
   intro S
-  rw [Matrix.rank, range_partialTraceRight_regionCut_normalizedSubspaceProjector_eq_iSup A R hS]
+  rw [← Matrix.finrank_range_mulVecLin,
+    range_partialTraceRight_regionCut_normalizedSubspaceProjector_eq_iSup A R hS]
   exact finrank_iSup_regionReducedDensity_le A D hD R
 
 private theorem log_rank_le_of_pepsSpanningFamily
@@ -474,17 +481,17 @@ private theorem log_rank_le_of_pepsSpanningFamily
     (R : Finset V) (hS : Submodule.span ℂ (Set.range (fun i => stateCoeff (A i))) ≠ ⊥)
     {m : ℕ} (hm_pos : 0 < m)
     (hm_le : m ≤ Fintype.card κ *
-      ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, D e.1) :
+      ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, D e.val) :
     Real.log (m : ℝ) ≤ Real.log (Fintype.card κ : ℝ) +
-      ∑ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, Real.log (D e.1 : ℝ) := by
+      ∑ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, Real.log (D e.val : ℝ) := by
   obtain ⟨i, hi⟩ : ∃ i : κ, stateCoeff (A i) ≠ 0 := by
     by_contra h; push Not at h
     exact hS (Submodule.span_eq_bot.mpr <| by rintro _ ⟨i, rfl⟩; exact h i)
-  have hD_ne : ∀ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, (D e.1 : ℝ) ≠ 0 :=
+  have hD_ne : ∀ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, (D e.val : ℝ) ≠ 0 :=
     fun e => Nat.cast_ne_zero.mpr
-      (lt_of_lt_of_le (bondDim_pos_of_stateCoeff_ne_zero (A i) hi e.1) (hD i e.1)).ne'
+      (lt_of_lt_of_le (bondDim_pos_of_stateCoeff_ne_zero (A i) hi e.val) (hD i e.val)).ne'
   have h1 : Real.log (m : ℝ) ≤ Real.log ((Fintype.card κ : ℝ) *
-      ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, (D e.1 : ℝ)) :=
+      ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, (D e.val : ℝ)) :=
     Real.log_le_log (Nat.cast_pos.mpr hm_pos) (by exact_mod_cast hm_le)
   rwa [Real.log_mul (Nat.cast_ne_zero.mpr (Fintype.card_pos_iff.mpr ⟨i⟩).ne')
     (Finset.prod_ne_zero_iff.mpr fun e _ => hD_ne e), Real.log_prod fun e _ => hD_ne e] at h1
@@ -504,13 +511,13 @@ theorem mixedAreaLaw_of_pepsSpanningFamily
       fixedMarginalMaxInformation ρ ≤
         2 * Real.logb 2 (Fintype.card κ : ℝ) +
           2 * ∑ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e},
-            Real.logb 2 (D e.1 : ℝ) ∧
+            Real.logb 2 (D e.val : ℝ) ∧
       ∃ hρ : ρ.IsHermitian,
         0 ≤ bipartiteMutualInformation ρ hρ ∧
         bipartiteMutualInformation ρ hρ ≤
           2 * Real.log (Fintype.card κ : ℝ) +
             2 * ∑ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e},
-              Real.log (D e.1 : ℝ) := by
+              Real.log (D e.val : ℝ) := by
   classical
   intro S ρ
   obtain ⟨hP_psd, hP_tr, _⟩ := normalizedSubspaceProjector_properties S hS
@@ -522,7 +529,7 @@ theorem mixedAreaLaw_of_pepsSpanningFamily
     (rank_partialTraceRight_regionCut_normalizedSubspaceProjector_le A D hD R hS)
   have hlogb : Real.logb 2 ((Matrix.partialTraceRight ρ).rank : ℝ) ≤
       Real.logb 2 (Fintype.card κ : ℝ) +
-        ∑ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, Real.logb 2 (D e.1 : ℝ) := by
+        ∑ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, Real.logb 2 (D e.val : ℝ) := by
     simp only [Real.logb, ← Finset.sum_div, ← add_div]
     exact div_le_div_of_nonneg_right hlog (Real.log_pos one_lt_two).le
   have ⟨hImax_nn, hImax_ub⟩ := fixedMarginalMaxInformation_bounds hρ_psd hρ_tr
@@ -545,11 +552,11 @@ theorem entropy_coherentSuperposition_le_of_pepsSpanningFamily
       0 ≤ vonNeumannEntropy ρψ hρ ∧
       vonNeumannEntropy ρψ hρ ≤
         Real.log (Fintype.card κ : ℝ) +
-          ∑ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, Real.log (D e.1 : ℝ) ∧
+          ∑ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, Real.log (D e.val : ℝ) ∧
       vonNeumannEntropy ρψ hρ / Real.log 2 ≤
         Real.logb 2 (Fintype.card κ : ℝ) +
           ∑ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e},
-            Real.logb 2 (D e.1 : ℝ) := by
+            Real.logb 2 (D e.val : ℝ) := by
   classical
   intro ψcut σ ρψ
   have hS : Submodule.span ℂ (Set.range (fun i => stateCoeff (A i))) ≠ ⊥ := fun h =>
@@ -562,7 +569,7 @@ theorem entropy_coherentSuperposition_le_of_pepsSpanningFamily
   have hρψ_psd : ρψ.PosSemidef := hσ_psd.smul (inv_nonneg.mpr htr_pos.le)
   have hρψ_tr : ρψ.trace = 1 := by simp [ρψ, inv_mul_cancel₀ htr_pos.ne']
   have hrank_le : ρψ.rank ≤ Fintype.card κ *
-      ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, D e.1 := by
+      ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, D e.val := by
     obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hψ_mem
     have hle : (Matrix.mulVecLin σ).range ≤
         ⨆ i : κ, (Matrix.mulVecLin (regionReducedDensity (A i) R)).range := by
@@ -572,7 +579,8 @@ theorem entropy_coherentSuperposition_le_of_pepsSpanningFamily
       exact (range_schmidtCoeffMatrix_sum_le c _).trans
         (iSup_mono fun i => (range_regionReducedDensity_eq_cutRange (A i) R).symm.le)
     rw [Matrix.rank_smul_of_mem_nonZeroDivisors _
-      (mem_nonZeroDivisors_of_ne_zero (inv_ne_zero htr_pos.ne'))]
+      (mem_nonZeroDivisors_of_ne_zero (inv_ne_zero htr_pos.ne')),
+      ← Matrix.finrank_range_mulVecLin]
     exact (Submodule.finrank_mono hle).trans (finrank_iSup_regionReducedDensity_le A D hD R)
   have hS_ub := (vonNeumannEntropy_le_log_rank hρψ_psd hρψ_tr).trans
     (log_rank_le_of_pepsSpanningFamily A D hD R hS
@@ -645,19 +653,19 @@ theorem IsGInjective.mixedAreaLaw_torusParentProjector_interior_rectangle
       ⟨⟨pairConjugacyClass G (1, 1), Commute.one_left 1⟩⟩
     exact Submodule.nontrivial_iff_ne_bot.mp
       (Module.finrank_pos_iff.mp (ha.finrank_torusParentKernel P hP ▸ Nat.card_pos))
-  have hmem_range : ∀ φ : S, φ.1 ≠ 0 →
+  have hmem_range : ∀ φ : S, φ.val ≠ 0 →
       (Matrix.mulVecLin (Matrix.schmidtCoeffMatrix
-        (φ.1 ∘ (regionConfigEquiv (d := d) R).symm))).range =
+        (φ.val ∘ (regionConfigEquiv (d := d) R).symm))).range =
           regionGroundSpace (groupBondTensor (torusIncidentSite a)) R := fun φ hφ0 => by
     obtain ⟨μ, hμ⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp
-      (by rw [← ha.torusParentKernel_eq_commutingClosureSpan P hP]; exact φ.2)
+      (by rw [← ha.torusParentKernel_eq_commutingClosureSpan P hP]; exact φ.property)
     have hsup := ha.range_torusClosureSuperpositionCut_eq_regionGroundSpace_interior_rectangle
-      (fun p : {p : G × G // Commute p.1 p.2} => p.1) (fun p => p.2) μ (by rwa [hμ])
+      (fun p : {p : G × G // Commute p.1 p.2} => p.val) (fun p => p.property) μ (by rwa [hμ])
       xStart yStart xLen yLen hxStart hyStart hxPos hyPos hxEnd hyEnd
-    exact (by ext σ τ; change φ.1 (assembleRegionσ R σ τ) = _; rw [← hμ]; rfl :
-      Matrix.schmidtCoeffMatrix (φ.1 ∘ (regionConfigEquiv (d := d) R).symm) =
+    exact (by ext σ τ; change φ.val (assembleRegionσ R σ τ) = _; rw [← hμ]; rfl :
+      Matrix.schmidtCoeffMatrix (φ.val ∘ (regionConfigEquiv (d := d) R).symm) =
         fun σ τ => torusClosureSuperpositionCut a
-          (fun p : {p : G × G // Commute p.1 p.2} => p.1) μ R (σ, τ)) ▸ hsup
+          (fun p : {p : G × G // Commute p.1 p.2} => p.val) μ R (σ, τ)) ▸ hsup
   have hrange : (Matrix.mulVecLin ρR).range =
       regionGroundSpace (groupBondTensor (torusIncidentSite a)) R := by
     rw [range_partialTraceRight_regionCut_normalizedSubspaceProjector R S hSne,
@@ -671,10 +679,10 @@ theorem IsGInjective.mixedAreaLaw_torusParentProjector_interior_rectangle
     · obtain ⟨φ₀, hφ₀S, hφ₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hSne
       exact (hmem_range ⟨φ₀, hφ₀S⟩ hφ₀ne).symm.le.trans (le_iSup (fun ψ : S.map
         (LinearEquiv.funCongrLeft ℂ ℂ (regionConfigEquiv R).symm).toLinearMap =>
-          (Matrix.mulVecLin (Matrix.schmidtCoeffMatrix ψ.1)).range)
+          (Matrix.mulVecLin (Matrix.schmidtCoeffMatrix ψ.val)).range)
         ⟨_, ⟨φ₀, hφ₀S, rfl⟩⟩)
   have hrank : ρR.rank = Fintype.card G ^ (2 * xLen + 2 * yLen - 1) := by
-    rw [Matrix.rank, hrange]
+    rw [← Matrix.finrank_range_mulVecLin, hrange]
     exact finrank_regionGroundSpace_of_regular_connected (torusIncidentSite a)
       (fun v => ha.isGInjective_torusIncidentSite v) R
       (torusGraph_rectangle_connected xStart yStart xLen yLen hxPos hyPos hxEnd.le hyEnd.le) _

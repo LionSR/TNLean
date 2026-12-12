@@ -217,6 +217,63 @@ private theorem sampling_failure_mono {Q s a b : ℕ} (hab : a ≤ b) :
     apply mul_le_mul_of_nonneg_right _ (Nat.cast_nonneg _)
     exact pow_le_pow_right₀ hbase (by omega)
 
+/-- The trimming threshold `1 / (1000 D √(L+1))` is at most `1`. Supporting ALVV,
+arXiv:1602.08828v2, `lem:trimming`, lines 660–697. -/
+private theorem canonical_tree_xi_le_one {L Dref : ℕ} (hDref : 1 ≤ Dref) :
+    1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1)) ≤ 1 := by
+  have hDrefR : (1 : ℝ) ≤ Dref := by exact_mod_cast hDref
+  have hroot : 1 ≤ Real.sqrt ((L : ℝ) + 1) := Real.one_le_sqrt.mpr
+    (by linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ (L : ℝ))])
+  have hprod := one_le_mul_of_one_le_of_one_le hDrefR hroot
+  apply (div_le_iff₀ (by positivity)).mpr
+  nlinarith only [hprod]
+
+/-- The window of a parent of level `K + 1 ≤ clog₂ L` keeps the buffer `3w` and stays below
+`etaLD`. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878. -/
+private theorem canonical_tree_level_window_bounds {etaLD w : ℝ} {K L : ℕ} (hw : 0 < w)
+    (hdepth : 3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD) (hKL : ((K : ℝ) + 1) ≤ Nat.clog 2 L) :
+    3 * w ≤ etaLD - 3 * w * K ∧ etaLD - 3 * w * K ≤ etaLD := by
+  constructor
+  · nlinarith only [hdepth, hKL, hw]
+  · nlinarith only [hw, (Nat.cast_nonneg K : (0 : ℝ) ≤ K)]
+
+/-- Trimming the word image of the canonical sample of a parent against a reference matrix
+product space close to its window gives a `3/200`-viable node. Supporting ALVV,
+arXiv:1602.08828v2, `t:alg1`, lines 1801–1805, and Theorem `t:alg2`, lines 1869–1878. -/
+private theorem isViable_canonicalSampledIntervalWordTrim_of_reference
+    {L q p r N power s Dref DK : ℕ} (hDref : 1 ≤ Dref) (hDK : DK ≤ Dref) (hs : 1 ≤ s)
+    {xi epsilon : ℝ} (hxi : 0 < xi) (hepsilon : epsilon ≤ 1 / 51200)
+    (hb : 4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (Dref : ℝ) ^ 2) ≤ 1 / 250)
+    {T U : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))}
+    (hGU : Submodule.IsCloseTo (1 / 10000) T U) (hUG : Submodule.IsCloseTo (1 / 10000) U T)
+    (hUMPS : ∀ v ∈ U, IsOpenMPS L q DK (fun x ↦ v x))
+    (F : Fin N → EuclideanSpace ℂ (interval L p r → Fin q) →L[ℂ]
+      EuclideanSpace ℂ (interval L p r → Fin q))
+    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
+    (v : Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q)))
+    (himage : Submodule.IsViable (2 * ((1024 / 9 : ℝ) * (1 / 100000) / (s : ℝ) ^ 2 + epsilon))
+      (⨆ x : Fin power → Fin N, (canonicalIntervalRangeSample L q p r s W v).map
+        (List.ofFn (fun j ↦ F (x j))).prod.toLinearMap)
+      (T.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap)) :
+    Submodule.IsViable (3 / 200 : ℝ) (canonicalSampledIntervalWordTrim L q p r F power s xi W v)
+      (T.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) := by
+  have hden : (1 : ℝ) ≤ (s : ℝ) ^ 2 := one_le_pow₀ (Nat.one_le_cast.mpr hs)
+  have hratio : (1024 / 9 : ℝ) * (1 / 100000) / (s : ℝ) ^ 2 ≤
+      (1024 / 9 : ℝ) * (1 / 100000) := by
+    apply (div_le_iff₀ (lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1) hden)).mpr
+    simpa only [mul_one] using mul_le_mul_of_nonneg_left hden
+      (by norm_num : (0 : ℝ) ≤ (1024 / 9 : ℝ) * (1 / 100000))
+  have hsmall : Submodule.IsViable (1 / 400 : ℝ)
+      (⨆ i, (canonicalIntervalRangeSample L q p r s W v).map (wordFamily F power i).toLinearMap)
+      (T.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) := by
+    rw [iSup_map_wordFamily]
+    exact Submodule.IsCloseTo.of_le himage (by linarith only [hratio, hepsilon])
+  unfold canonicalSampledIntervalWordTrim intervalFamilyTrimStep
+  dsimp only
+  exact Submodule.IsCloseTo.of_le (isViable_intervalTrimSubspace_of_reference hDref
+    (by norm_num : (0 : ℝ) ≤ 1 / 10000) (by norm_num : (0 : ℝ) ≤ 1 / 400) hxi hGU hUG
+    (fun v hv ↦ (hUMPS v hv).mono hDK) _ hsmall) (by linarith only [hb])
+
 /-- **Success probability of the low-density merge tree.** With the families, windows, reference
 bond and parameters of `exists_physical_ld_sampled_interval_tree_of_clause`, and for every
 `0 < β < 1`, the canonical tree with `⌈log_D (D² s)⌉` rounds and one collective trim at every long
@@ -342,14 +399,7 @@ theorem exists_physical_ld_canonical_tree_failure_le (etaLD : ℝ) (hLD : 0 < et
     Real.viable_node_uniform_sampling_size hD hrG hbeta hbeta1.le
   have hxi : 0 < xi :=
     (Real.viable_node_trimming_radius_budget (L := L) (cuts := 0) (Nat.zero_le L) hDref).1
-  have hxi1 : xi ≤ 1 := by
-    have hDrefR : (1 : ℝ) ≤ Dref := by exact_mod_cast hDref
-    have hroot : 1 ≤ Real.sqrt ((L : ℝ) + 1) := Real.one_le_sqrt.mpr
-      (by linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ (L : ℝ))])
-    have hprod := one_le_mul_of_one_le_of_one_le hDrefR hroot
-    dsimp only [xi]
-    apply (div_le_iff₀ (by positivity)).mpr
-    nlinarith only [hprod]
+  have hxi1 : xi ≤ 1 := canonical_tree_xi_le_one hDref
   have hleaf : q ^ width ≤ count := Nat.viable_tree_leaf_count_le hqmi hmi2 hell1 hs
   have hcount : D ^ (2 * power) * s ≤ count := by
     calc D ^ (2 * power) * s = (D ^ power) ^ 2 * s := by rw [Nat.mul_comm 2 power, pow_mul]
@@ -373,12 +423,8 @@ theorem exists_physical_ld_canonical_tree_failure_le (etaLD : ℝ) (hLD : 0 < et
     rw [hK] at this
     exact_mod_cast this
   let eta := etaLD - 3 * w * K
-  have hbuffer : 3 * w ≤ eta := by
-    dsimp only [eta]
-    nlinarith only [hdepth, hKL, hw]
-  have hetaLD : eta ≤ etaLD := by
-    dsimp only [eta]
-    nlinarith only [hw, (Nat.cast_nonneg K : (0 : ℝ) ≤ K)]
+  obtain ⟨hbuffer, hetaLD⟩ : 3 * w ≤ eta ∧ eta ≤ etaLD :=
+    canonical_tree_level_window_bounds hw hdepth hKL
   have hchild (a b : ℕ) (hab : Nat.clog 2 (b - a) + 1 ≤ Nat.clog 2 (r - p)) :
       G eta ≤ target a b := by
     apply hGmono
@@ -415,25 +461,15 @@ theorem exists_physical_ld_canonical_tree_failure_le (etaLD : ℝ) (hLD : 0 < et
     (F ⟨(p, r), hpr, hrL, hlongJ⟩) himprove' S1 S2 hS1' hS2' hd1 hd2
   have hdimThi : Module.finrank ℂ (Thi.map RC.toLinearEquiv.toLinearMap) ≤ rG := by
     rw [LinearEquiv.finrank_map_eq]
-    exact (hupper.finrank_le (by norm_num)).trans (Submodule.finrank_mono (hGmono hetaLD))
-  have hQ : Module.finrank ℂ (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) ≤
-      D ^ 12 * s ^ 6 :=
-    calc _ ≤ Module.finrank ℂ S1 * Module.finrank ℂ S2 :=
-          finrank_adjacentIntervalMerge_le hpk hkr S1 S2
-      _ ≤ (D ^ 6 * s ^ 3) * (D ^ 6 * s ^ 3) := Nat.mul_le_mul hd1 hd2
-      _ = D ^ 12 * s ^ 6 := by ring
+    exact (hupper.finrank_le (by norm_num)).trans
+      (Submodule.finrank_mono (by with_reducible exact hGmono hetaLD))
   refine (measure_mono ?_).trans (hbad.trans (ENNReal.ofReal_le_ofReal
-    (((sampling_failure_mono hdimThi).trans (hfailure _ hQ)).trans htail)))
+    (((sampling_failure_mono hdimThi).trans (hfailure _
+      (((finrank_adjacentIntervalMerge_le hpk hkr S1 S2).trans
+        (Nat.mul_le_mul hd1 hd2)).trans_eq (by ring)))).trans htail)))
   intro v hfail himage
   apply hfail
   · -- Trimming against the reference space of the parent's window.
-    have hsR : (1 : ℝ) ≤ (s : ℝ) := Nat.one_le_cast.mpr hs
-    have hden : (1 : ℝ) ≤ (s : ℝ) ^ 2 := one_le_pow₀ hsR
-    have hratio : (1024 / 9 : ℝ) * (1 / 100000) / (s : ℝ) ^ 2 ≤
-        (1024 / 9 : ℝ) * (1 / 100000) := by
-      apply (div_le_iff₀ (lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1) hden)).mpr
-      simpa only [mul_one] using mul_le_mul_of_nonneg_left hden
-        (by norm_num : (0 : ℝ) ≤ (1024 / 9 : ℝ) * (1 / 100000))
     have hcut : eta - 3 * w = etaLD - 3 * w * ((Nat.clog 2 (r - p) : ℕ) : ℝ) := by
       dsimp only [eta]
       rw [hK]
@@ -446,24 +482,11 @@ theorem exists_physical_ld_canonical_tree_failure_le (etaLD : ℝ) (hLD : 0 < et
       push_cast
       ring
     rw [hcutK] at hGU hUG
-    have hsmall : Submodule.IsViable (1 / 400 : ℝ)
-        (⨆ i, (canonicalIntervalRangeSample L q p r s
-          (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) v).map
-            (wordFamily (F ⟨(p, r), hpr, hrL, hlongJ⟩) power i).toLinearMap)
-        ((G (eta - 3 * w)).map RC.toLinearEquiv.toLinearMap) := by
-      rw [iSup_map_wordFamily]
-      exact Submodule.IsCloseTo.of_le himage (by linarith only [hratio])
-    have hradius := Real.viable_node_trimming_radius_budget (L := L) (D := Dref)
-      (show r - p - 1 ≤ L by omega) hDref
     have hT : G (eta - 3 * w) = target p r := congrArg G hcut
-    have hb : 4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (Dref : ℝ) ^ 2) ≤ 1 / 250 :=
-      hradius.2
-    unfold canonicalSampledIntervalWordTrim intervalFamilyTrimStep
-    dsimp only
     rw [← hT]
-    exact Submodule.IsCloseTo.of_le (isViable_intervalTrimSubspace_of_reference hDref
-      (by norm_num : (0 : ℝ) ≤ 1 / 10000) (by norm_num : (0 : ℝ) ≤ 1 / 400) hxi hGU hUG
-      (fun v hv ↦ (hUMPS v hv).mono (hDK_le (K + 1) hKL')) _ hsmall) (by linarith only [hb])
+    exact isViable_canonicalSampledIntervalWordTrim_of_reference hDref (hDK_le (K + 1) hKL') hs
+      hxi (by norm_num) (Real.viable_node_trimming_radius_budget (L := L) (D := Dref)
+        (show r - p - 1 ≤ L by omega) hDref).2 hGU hUG hUMPS _ _ v himage
 
 end TNLean.MPS.AreaLaw.ALVV
 

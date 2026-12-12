@@ -233,13 +233,36 @@ private theorem actTensor_gram_eq_smul_one {A : ∀ x : Fin s, MPSTensor d (D x)
           (if α = β then (1 : ℂ) else 0) * ∑ c : Fin (D x), star (A x k₁ c a) * A x k₁ c b := by
       rw [Finset.sum_eq_single k₁ (fun _ _ hne ↦ by simp [Ne.symm hne]) (by simp)]
       simp [Matrix.one_apply]
-    simp_rw [hk, ← Finset.mul_sum]; congr 1; exact Finset.sum_comm
+    simp_rw [hk, ← Finset.mul_sum]; exact congrArg _ Finset.sum_comm
   rw [hcol]
   simp only [hGram.2 x x, ↓reduceDIte, true_and, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul, Matrix.smul_apply, Matrix.one_apply,
     finProdFinEquiv.injective.eq_iff, Prod.mk.injEq, smul_eq_mul, Complex.ofReal_mul,
     Complex.ofReal_natCast]
   by_cases hαβ : α = β <;> by_cases hab : a = b <;> simp [hαβ, hab, mul_comm]
+
+private theorem blockActionGramMatrix_isHermitian
+    (W : ∀ x y, Fin (M x y) → Matrix (Fin (χ * D x)) (Fin (D y)) ℂ) (x y : Fin s) :
+    (blockActionGramMatrix W x y).IsHermitian := by
+  ext μ ν
+  simp only [Matrix.conjTranspose_apply, blockActionGramMatrix]
+  rw [star_mul', star_inv₀, star_natCast, ← Matrix.trace_conjTranspose,
+    Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, mul_comm]
+
+/-- A nonzero complex matrix has positive Hilbert--Schmidt norm. -/
+private theorem re_trace_conjTranspose_mul_self_pos {m n : Type*} [Fintype m] [Fintype n]
+    {N : Matrix m n ℂ} (hN : N ≠ 0) : 0 < (Matrix.trace (Nᴴ * N)).re := by
+  have hre : (Matrix.trace (Nᴴ * N)).re = ∑ u : n, ∑ p : m, ‖N p u‖ ^ 2 := by
+    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
+      Complex.re_sum, Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow,
+      Complex.ofReal_re]
+  rw [hre]
+  obtain ⟨p, u, hpu⟩ : ∃ p u, N p u ≠ 0 := by
+    by_contra h; push Not at h; exact hN (Matrix.ext fun p u ↦ h p u)
+  exact lt_of_lt_of_le (sq_pos_of_pos (norm_pos_iff.mpr hpu))
+    ((Finset.single_le_sum (fun p' _ ↦ sq_nonneg ‖N p' u‖) (Finset.mem_univ p)).trans
+      (Finset.single_le_sum (f := fun u' ↦ ∑ p' : m, ‖N p' u'‖ ^ 2)
+        (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ u)))
 
 /-- **Action Gram positive definiteness, inversion, and completeness without isometric actions.**
 From positive bond dimensions, `IsBlockScalarPhysicalGram A γ`, column-unitary `O`, and exact
@@ -348,24 +371,11 @@ theorem actionGram_and_complete_of_blockScalarGram
     have htr := congrArg Matrix.trace (hSandSame x y ν ν)
     simp only [Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul] at htr
     have htr_pos : 0 < (Matrix.trace ((W x y ν)ᴴ * W x y ν)).re := by
-      have hre : (Matrix.trace ((W x y ν)ᴴ * W x y ν)).re =
-          ∑ u : Fin (D y), ∑ p : Fin (χ * D x), ‖W x y ν p u‖ ^ 2 := by
-        simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
-          Complex.re_sum, Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow,
-          Complex.ofReal_re]
-      rw [hre]
-      have hne : W x y ν ≠ 0 := fun h0 ↦ by
-        have h1 := congrFun (congrFun ((hA x).retract ⟨y, ν⟩) ⟨0, hD y⟩) ⟨0, hD y⟩
-        simp [h0] at h1
-      obtain ⟨p, u, hpu⟩ : ∃ p u, W x y ν p u ≠ 0 := by
-        by_contra h; push Not at h; exact hne (Matrix.ext fun p u ↦ h p u)
-      exact lt_of_lt_of_le (sq_pos_of_pos (norm_pos_iff.mpr hpu))
-        ((Finset.single_le_sum (fun p' _ ↦ sq_nonneg ‖W x y ν p' u‖) (Finset.mem_univ p)).trans
-          (Finset.single_le_sum (f := fun u' ↦ ∑ p' : Fin (χ * D x), ‖W x y ν p' u'‖ ^ 2)
-            (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ u)))
-    have hDy : (D y : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (hD y).ne'
+      refine re_trace_conjTranspose_mul_self_pos fun h0 ↦ ?_
+      have h1 := congrFun (congrFun ((hA x).retract ⟨y, ν⟩) ⟨0, hD y⟩) ⟨0, hD y⟩
+      simp [h0] at h1
     have hGtr : G x y ν ν * (D y : ℂ) = Matrix.trace ((W x y ν)ᴴ * W x y ν) := by
-      simp only [G, blockActionGramMatrix]; field_simp [hDy]
+      simp only [G, blockActionGramMatrix]; field_simp [Nat.cast_ne_zero.mpr (hD y).ne']
     rw [mul_assoc, hGtr] at htr
     have htr_ne : Matrix.trace ((W x y ν)ᴴ * W x y ν) ≠ 0 := fun h0 ↦ by
       rw [h0, Complex.zero_re] at htr_pos; exact lt_irrefl 0 htr_pos
@@ -376,18 +386,15 @@ theorem actionGram_and_complete_of_blockScalarGram
     rw [hProd x y (Nat.zero_lt_of_lt μ₁.isLt), ← smul_smul] at hs
     exact smul_right_injective _ (hγD_ne x) hs
   have hPosDef (x y : Fin s) : (G x y).PosDef := by
-    have hHerm : (G x y).IsHermitian := by
-      ext μ ν
-      simp only [Matrix.conjTranspose_apply, G, blockActionGramMatrix]
-      rw [star_mul', star_inv₀, star_natCast, ← Matrix.trace_conjTranspose,
-        Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, mul_comm]
-    refine Matrix.PosDef.of_dotProduct_mulVec_pos hHerm fun c hc ↦ ?_
+    refine Matrix.PosDef.of_dotProduct_mulVec_pos (blockActionGramMatrix_isHermitian W x y)
+      fun c hc ↦ ?_
     let S : Matrix (Fin (χ * D x)) (Fin (D y)) ℂ := ∑ μ, c μ • W x y μ
     have hSS : Sᴴ * S = (star c ⬝ᵥ (G x y *ᵥ c)) • 1 := by
       simp only [S, Matrix.conjTranspose_sum, Matrix.sum_mul, Matrix.mul_sum,
         Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hGramSame,
         ← Finset.sum_smul]
-      congr 1; simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, Pi.star_apply]
+      refine congrArg (fun z : ℂ ↦ z • (1 : Matrix (Fin (D y)) (Fin (D y)) ℂ)) ?_
+      simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, Pi.star_apply]
       rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
     let u₀ : Fin (D y) := ⟨0, hD y⟩
@@ -433,7 +440,7 @@ theorem actionGram_and_complete_of_blockScalarGram
       (W x y ν)ᴴ = ∑ μ₂ : Fin (M x y), G x y ν μ₂ • V x y μ₂ := by
     have hmul := congrArg (fun Z ↦ (W x y ν)ᴴ * Z) (hMaster1 x)
     simp only [Matrix.mul_one, Matrix.mul_sum, Matrix.mul_smul] at hmul
-    rw [hmul, Finset.sum_eq_single y]
+    rw [hmul, Fintype.sum_eq_single y]
     · rw [Finset.sum_eq_single ν]
       · refine Finset.sum_congr rfl fun μ₂ _ ↦ ?_
         rw [← Matrix.mul_assoc, ← Matrix.conjTranspose_mul, (hA x).retract ⟨y, ν⟩,
@@ -443,11 +450,10 @@ theorem actionGram_and_complete_of_blockScalarGram
           (hA x).orthogonal ⟨y, μ₁⟩ ⟨y, ν⟩ (fun hq ↦ hμ₁ (by simpa using hq)),
           Matrix.conjTranspose_zero, Matrix.zero_mul, smul_zero]
       · intro h; exact (h (Finset.mem_univ _)).elim
-    · intro y' _ hy'; refine Finset.sum_eq_zero fun μ₁ _ ↦ Finset.sum_eq_zero fun _ _ ↦ ?_
+    · intro y' hy'; refine Finset.sum_eq_zero fun μ₁ _ ↦ Finset.sum_eq_zero fun _ _ ↦ ?_
       rw [← Matrix.mul_assoc, ← Matrix.conjTranspose_mul,
         (hA x).orthogonal ⟨y', μ₁⟩ ⟨y, ν⟩ (fun hq ↦ hy' (congrArg Sigma.fst hq)),
         Matrix.conjTranspose_zero, Matrix.zero_mul, smul_zero]
-    · intro h; exact (h (Finset.mem_univ _)).elim
   have hV_inv (x y : Fin s) (μ : Fin (M x y)) :
       V x y μ = ∑ ν, (G x y)⁻¹ μ ν • (W x y ν)ᴴ := by
     have hGinv : (G x y)⁻¹ * G x y = 1 :=

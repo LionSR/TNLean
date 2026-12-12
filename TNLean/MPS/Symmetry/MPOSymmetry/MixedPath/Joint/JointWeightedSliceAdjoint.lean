@@ -434,12 +434,12 @@ theorem weightedSliceAdjointM_conjTranspose_mul (hD : ∀ x, 0 < D x)
       simp only [Matrix.conjTranspose_apply, weightedSliceAdjointM, blockSliceAdjointM,
         Matrix.smul_apply, smul_eq_mul, Complex.star_def, map_mul, map_inv₀, map_natCast, map_sum,
         Complex.conj_ofReal, hsr_def]
-      rw [mul_assoc]; congr 1; congr 1
-      refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_
+      rw [mul_assoc]
+      refine congrArg _ (congrArg _ (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_))
       rw [hIso y x μ, hIso' x y σ]
       simp only [Matrix.conjTranspose_apply, Complex.star_def, Complex.conj_conj]; ring
-    rw [h1]; congr 1; refine Finset.sum_congr rfl fun _ _ ↦ ?_
+    rw [h1]; refine congrArg _ (Finset.sum_congr rfl fun _ _ ↦ ?_)
     rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun _ _ ↦ ?_
     rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ (Finset.sum_mul ..).symm
   have hright (μ : Fin (M y x)) :

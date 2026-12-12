@@ -234,11 +234,7 @@ theorem exists_uniform_long_interval_soft_improving_family
   intro Fops
   refine ⟨hnD, by simpa only [max_eq_right (one_le_pow₀ (by omega : 1 ≤ bond + 2))] using hW, ?_⟩
   intro pc hp0 hp1 Fraw G
-  let point := hcenter0 pc hp0 hp1
-  let Ghat := Classical.choose point
-  let matrixCertificate := Classical.choose_spec point
-  let hGhat := Classical.choose matrixCertificate
-  have matrixBounds := Classical.choose_spec matrixCertificate
+  obtain ⟨Ghat, hGhat, matrixBounds⟩ := hcenter0 pc hp0 hp1
   have hError := matrixBounds.1
   have hNorm := matrixBounds.2.1
   have hOwn0 := matrixBounds.2.2
@@ -250,7 +246,8 @@ theorem exists_uniform_long_interval_soft_improving_family
   have hdim := spectral.2.2.1
   have hTO := spectral.2.2.2.1
   have hOT := spectral.2.2.2.2.1
-  refine ⟨hshift, hclosed, hdim, hTO, hOT, ?_⟩
+  refine ⟨hshift, hclosed, by convert hdim using 0, by convert hTO using 0,
+    by convert hOT using 0, ?_⟩
   let split0 := (ManyBody.cutEquiv (fun _ : Fin (N + 1) ↦ Fin q)
     (interval (N + 1) (a + ell) (b + ell + 1))).trans
     (Equiv.prodComm _ _)
@@ -431,16 +428,12 @@ theorem exists_uniform_native_long_interval_soft_improving_family
   intro Fops
   refine ⟨hn, hW, ?_⟩
   intro pc hp0 hp1 Fraw G
-  let point := hCenter pc hp0 hp1
-  let Ghat := Classical.choose point
-  let matrixCertificate := Classical.choose_spec point
-  let hGhat := Classical.choose matrixCertificate
-  have matrixBounds := Classical.choose_spec matrixCertificate
+  obtain ⟨Ghat, hGhat, matrixBounds⟩ := hCenter pc hp0 hp1
   refine ⟨Ghat, hGhat, matrixBounds.1, matrixBounds.2.1, ?_⟩
   intro mu0 hmu0 hgap original target Tc
   have spectral := matrixBounds.2.2 mu0 hmu0 hgap
-  refine ⟨spectral.1, spectral.2.1, spectral.2.2.1, spectral.2.2.2.1,
-    spectral.2.2.2.2.1, ?_⟩
+  refine ⟨spectral.1, spectral.2.1, by convert spectral.2.2.1 using 0,
+    by convert spectral.2.2.2.1 using 0, by convert spectral.2.2.2.2.1 using 0, ?_⟩
   refine (spectral.2.2.2.2.2).imp ?_
   intro Kwhole hExterior
   refine hExterior.imp ?_

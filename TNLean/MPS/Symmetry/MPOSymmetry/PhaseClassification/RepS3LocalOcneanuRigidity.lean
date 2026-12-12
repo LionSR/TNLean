@@ -621,6 +621,83 @@ private theorem diag2_mat_eq_smul_diagPM {Q : Matrix (Fin 2) (Fin 2) ℂ} (c : �
   ext x y; rcases fin2_eq x with rfl | rfl <;> rcases fin2_eq y with rfl | rfl <;>
     simp [diagPM, sgn2, h01, h10, h00, h11]
 
+/-- If the multiplicity-two matrix `P` of a normalized coupled-pentagon solution is
+`diag(1, -1)`, then so is `Q`. -/
+private theorem repS3Q_eq_diagPM {L : SingleBlockLSymbols repS3Fusion ![1, 2, 1]}
+    (hL : L ∈ SingleBlockCoupledPentagonLocus repS3FSymbols) (hNorm : IsUnitNormalized L)
+    (h22 : L 2 2 ⟨0, i2, i2⟩ ⟨0, i0, f0 2 2 0⟩ = 1) (hP : repS3P L = diagPM) :
+    repS3Q L = diagPM := by
+  obtain ⟨_, hQ2, hPQ, _, hB0Q, _, hT1, hT2, hT3⟩ := repS3_matrix_relations hL hNorm h22
+  have hQ_off : repS3Q L 0 1 = 0 ∧ repS3Q L 1 0 = 0 := by
+    have h01 := congrFun (congrFun hPQ 0) 1; have h10 := congrFun (congrFun hPQ 1) 0
+    rw [hP, diagPM_mul_apply, mul_diagPM_apply, sgn2_zero, sgn2_one] at h01 h10
+    exact ⟨by linear_combination h01 / 2, by linear_combination -h10 / 2⟩
+  have hQ_sq : repS3Q L 0 0 * repS3Q L 0 0 = 1 ∧ repS3Q L 1 1 * repS3Q L 1 1 = 1 := by
+    have h00 := congrFun (congrFun hQ2 0) 0; have h11 := congrFun (congrFun hQ2 1) 1
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, hQ_off.1, hQ_off.2, mul_zero,
+      add_zero, zero_add, Matrix.one_apply_eq] at h00 h11; exact ⟨h00, h11⟩
+  have hQ_ne_diag : repS3Q L 0 0 ≠ repS3Q L 1 1 := fun heq ↦
+    repS3_B2_ne_smul_B0 hL.1 (-repS3Q L 0 0) (by
+      have hQsc : repS3Q L = repS3Q L 0 0 • 1 := by
+        ext x y; rcases fin2_eq x with rfl | rfl <;> rcases fin2_eq y with rfl | rfl <;>
+          simp only [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_one, mul_zero,
+            ↓reduceIte, zero_ne_one, one_ne_zero, hQ_off.1, hQ_off.2, heq]
+      rw [hQsc, Matrix.transpose_smul, Matrix.transpose_one, Matrix.mul_smul,
+        Matrix.mul_one] at hB0Q
+      rw [neg_smul]; exact (neg_neg _).symm.trans (congrArg Neg.neg hB0Q.symm))
+  have hQ11_eq : repS3Q L 1 1 = -repS3Q L 0 0 := eq_neg_of_add_eq_zero_left
+    ((mul_eq_zero.mp (by linear_combination hQ_sq.2 - hQ_sq.1 :
+      (repS3Q L 1 1 - repS3Q L 0 0) * (repS3Q L 1 1 + repS3Q L 0 0) = 0)).resolve_left
+      (sub_ne_zero.mpr hQ_ne_diag.symm))
+  rcases mul_eq_zero.mp (by linear_combination hQ_sq.1 :
+      (repS3Q L 0 0 - 1) * (repS3Q L 0 0 + 1) = 0) with hq1 | hqm1
+  · have hq1' := sub_eq_zero.mp hq1
+    simpa only [one_smul] using
+      diag2_mat_eq_smul_diagPM 1 hQ_off.1 hQ_off.2 hq1' (by rw [hQ11_eq, hq1'])
+  · exfalso; have hqm1' := eq_neg_of_add_eq_zero_left hqm1
+    have hQneg : repS3Q L = -diagPM := by
+      simpa only [neg_one_smul] using
+        diag2_mat_eq_smul_diagPM (-1) hQ_off.1 hQ_off.2 hqm1' (by rw [hQ11_eq, hqm1'])
+    apply repS3_T_col_ne_zero hL.1 0; ext i j; change repS3T L 0 i j = 0
+    have e1 := hT1 i j 0; have e2 := hT2 i j 0; have e3 := hT3 i j 0
+    rw [hP, diagPM_mul_apply, sum_mul_diagPM] at e1
+    rw [hP, hQneg, Matrix.neg_mul, Matrix.neg_apply, diagPM_mul_apply,
+      sum_diagPM_mul] at e2
+    rw [hQneg] at e3; simp only [Matrix.neg_apply, mul_neg, neg_mul, Finset.sum_neg_distrib,
+      neg_neg, sum_mul_diagPM, sum_diagPM_mul] at e3
+    rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl
+    · rw [sgn2_zero] at e1; linear_combination -e1 / 2
+    · rw [sgn2_zero] at e1; linear_combination -e1 / 2
+    · rw [sgn2_zero] at e3; linear_combination e3 / 2
+    · rw [sgn2_one] at e2; linear_combination e2 / 2
+
+/-- When `P = Q = diag(1, -1)`, the only entries of the trivalent tensor `T` that can be
+nonzero are `T 0 1 1` and `T 1 0 0`. -/
+private theorem repS3T_eq_zero {L : SingleBlockLSymbols repS3Fusion ![1, 2, 1]}
+    (hL : L ∈ SingleBlockCoupledPentagonLocus repS3FSymbols) (hNorm : IsUnitNormalized L)
+    (h22 : L 2 2 ⟨0, i2, i2⟩ ⟨0, i0, f0 2 2 0⟩ = 1) (hP : repS3P L = diagPM)
+    (hQ : repS3Q L = diagPM) (l i j : Fin 2) (h0 : ¬(l = 0 ∧ i = 1 ∧ j = 1))
+    (h1 : ¬(l = 1 ∧ i = 0 ∧ j = 0)) : repS3T L l i j = 0 := by
+  obtain ⟨_, _, _, _, _, _, hT1, hT2, _⟩ := repS3_matrix_relations hL hNorm h22
+  have e1 := hT1 i j l; have e2 := hT2 i j l
+  rw [hP, diagPM_mul_apply, sum_mul_diagPM] at e1
+  rw [hP, hQ, diagPM_mul_apply, sum_diagPM_mul] at e2
+  by_cases hil : i = l
+  · subst hil; exact (mul_eq_zero.mp (by linear_combination -e1 / 2 :
+      sgn2 i * repS3T L i i j = 0)).resolve_left (sgn2_ne_zero i)
+  · by_cases hij : i = j
+    · rcases fin2_eq l with rfl | rfl <;> rcases fin2_eq i with rfl | rfl <;> subst hij
+      · exact (hil rfl).elim
+      · exact (h0 ⟨rfl, rfl, rfl⟩).elim
+      · exact (h1 ⟨rfl, rfl, rfl⟩).elim
+      · exact (hil rfl).elim
+    · have hs : sgn2 j = -sgn2 i := by
+        rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl <;>
+          first | exact (hij rfl).elim | rw [sgn2_zero, sgn2_one, neg_neg]
+                | rw [sgn2_zero, sgn2_one]
+      rw [hs] at e2; exact (mul_eq_zero.mp (by linear_combination e2 / 2 :
+        sgn2 i * repS3T L l i j = 0)).resolve_left (sgn2_ne_zero i)
+
 /-- **Exact single-orbit rigidity for multiplicity-`2` `Rep(S₃)`:** every invertible single-block
 `L`-symbol on `m = ![1, 2, 1]` satisfying `SingleBlockCoupledPentagon repS3FSymbols` is gauge
 equivalent to `repS3CanonicalLSymbol`.
@@ -656,71 +733,9 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
       ∑ n' : Fin 2, (∑ j' : Fin 2, gM S j j' * repS3P L₂ j' n') * gI S n' n
     rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun n' _ ↦ ?_
     rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun j' _ ↦ by rw [Matrix.one_apply_eq]; ring
-  obtain ⟨_, hQ2, hPQ, hPB0, hB0Q, hQB0, hT1, hT2, hT3⟩ :=
-    repS3_matrix_relations hL₃ hNorm₃ h22₃
-  have hQ_off : repS3Q L₃ 0 1 = 0 ∧ repS3Q L₃ 1 0 = 0 := by
-    have h01 := congrFun (congrFun hPQ 0) 1; have h10 := congrFun (congrFun hPQ 1) 0
-    rw [hP₃_diag, diagPM_mul_apply, mul_diagPM_apply, sgn2_zero, sgn2_one] at h01 h10
-    exact ⟨by linear_combination h01 / 2, by linear_combination -h10 / 2⟩
-  have hQ_sq : repS3Q L₃ 0 0 * repS3Q L₃ 0 0 = 1 ∧ repS3Q L₃ 1 1 * repS3Q L₃ 1 1 = 1 := by
-    have h00 := congrFun (congrFun hQ2 0) 0; have h11 := congrFun (congrFun hQ2 1) 1
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, hQ_off.1, hQ_off.2, mul_zero,
-      add_zero, zero_add, Matrix.one_apply_eq] at h00 h11; exact ⟨h00, h11⟩
-  have hQ_ne_diag : repS3Q L₃ 0 0 ≠ repS3Q L₃ 1 1 := fun heq ↦
-    repS3_B2_ne_smul_B0 hL₃.1 (-repS3Q L₃ 0 0) (by
-      have hQsc : repS3Q L₃ = repS3Q L₃ 0 0 • 1 := by
-        ext x y; rcases fin2_eq x with rfl | rfl <;> rcases fin2_eq y with rfl | rfl <;>
-          simp only [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_one, mul_zero,
-            ↓reduceIte, zero_ne_one, one_ne_zero, hQ_off.1, hQ_off.2, heq]
-      rw [hQsc, Matrix.transpose_smul, Matrix.transpose_one, Matrix.mul_smul,
-        Matrix.mul_one] at hB0Q
-      rw [neg_smul]; exact (neg_neg _).symm.trans (congrArg Neg.neg hB0Q.symm))
-  have hQ11_eq : repS3Q L₃ 1 1 = -repS3Q L₃ 0 0 := eq_neg_of_add_eq_zero_left
-    ((mul_eq_zero.mp (by linear_combination hQ_sq.2 - hQ_sq.1 :
-      (repS3Q L₃ 1 1 - repS3Q L₃ 0 0) * (repS3Q L₃ 1 1 + repS3Q L₃ 0 0) = 0)).resolve_left
-      (sub_ne_zero.mpr hQ_ne_diag.symm))
-  have hQ_eq_P : repS3Q L₃ = diagPM := by
-    rcases mul_eq_zero.mp (by linear_combination hQ_sq.1 :
-        (repS3Q L₃ 0 0 - 1) * (repS3Q L₃ 0 0 + 1) = 0) with hq1 | hqm1
-    · have hq1' := sub_eq_zero.mp hq1
-      simpa only [one_smul] using
-        diag2_mat_eq_smul_diagPM 1 hQ_off.1 hQ_off.2 hq1' (by rw [hQ11_eq, hq1'])
-    · exfalso; have hqm1' := eq_neg_of_add_eq_zero_left hqm1
-      have hQneg : repS3Q L₃ = -diagPM := by
-        simpa only [neg_one_smul] using
-          diag2_mat_eq_smul_diagPM (-1) hQ_off.1 hQ_off.2 hqm1' (by rw [hQ11_eq, hqm1'])
-      apply repS3_T_col_ne_zero hL₃.1 0; ext i j; change repS3T L₃ 0 i j = 0
-      have e1 := hT1 i j 0; have e2 := hT2 i j 0; have e3 := hT3 i j 0
-      rw [hP₃_diag, diagPM_mul_apply, sum_mul_diagPM] at e1
-      rw [hP₃_diag, hQneg, Matrix.neg_mul, Matrix.neg_apply, diagPM_mul_apply,
-        sum_diagPM_mul] at e2
-      rw [hQneg] at e3; simp only [Matrix.neg_apply, mul_neg, neg_mul, Finset.sum_neg_distrib,
-        neg_neg, sum_mul_diagPM, sum_diagPM_mul] at e3
-      rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl
-      · rw [sgn2_zero] at e1; linear_combination -e1 / 2
-      · rw [sgn2_zero] at e1; linear_combination -e1 / 2
-      · rw [sgn2_zero] at e3; linear_combination e3 / 2
-      · rw [sgn2_one] at e2; linear_combination e2 / 2
-  have hT_zero (l i j : Fin 2) (h0 : ¬(l = 0 ∧ i = 1 ∧ j = 1))
-      (h1 : ¬(l = 1 ∧ i = 0 ∧ j = 0)) : repS3T L₃ l i j = 0 := by
-    have e1 := hT1 i j l; have e2 := hT2 i j l
-    rw [hP₃_diag, diagPM_mul_apply, sum_mul_diagPM] at e1
-    rw [hP₃_diag, hQ_eq_P, diagPM_mul_apply, sum_diagPM_mul] at e2
-    by_cases hil : i = l
-    · subst hil; exact (mul_eq_zero.mp (by linear_combination -e1 / 2 :
-        sgn2 i * repS3T L₃ i i j = 0)).resolve_left (sgn2_ne_zero i)
-    · by_cases hij : i = j
-      · rcases fin2_eq l with rfl | rfl <;> rcases fin2_eq i with rfl | rfl <;> subst hij
-        · exact (hil rfl).elim
-        · exact (h0 ⟨rfl, rfl, rfl⟩).elim
-        · exact (h1 ⟨rfl, rfl, rfl⟩).elim
-        · exact (hil rfl).elim
-      · have hs : sgn2 j = -sgn2 i := by
-          rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl <;>
-            first | exact (hij rfl).elim | rw [sgn2_zero, sgn2_one, neg_neg]
-                  | rw [sgn2_zero, sgn2_one]
-        rw [hs] at e2; exact (mul_eq_zero.mp (by linear_combination e2 / 2 :
-          sgn2 i * repS3T L₃ l i j = 0)).resolve_left (sgn2_ne_zero i)
+  obtain ⟨_, _, _, hPB0, _, hQB0, _, _, _⟩ := repS3_matrix_relations hL₃ hNorm₃ h22₃
+  have hQ_eq_P : repS3Q L₃ = diagPM := repS3Q_eq_diagPM hL₃ hNorm₃ h22₃ hP₃_diag
+  have hT_zero := repS3T_eq_zero hL₃ hNorm₃ h22₃ hP₃_diag hQ_eq_P
   let t₀ : ℂ := repS3T L₃ 0 1 1; let t₁ : ℂ := repS3T L₃ 1 0 0
   have ht₀_ne : t₀ ≠ 0 := fun hz ↦ repS3_T_col_ne_zero hL₃.1 0 (by
     ext i j; by_cases h : i = 1 ∧ j = 1
@@ -774,7 +789,7 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
   let d₁ : ℂ := Complex.exp (Complex.log w / 3); have hd₁_ne : d₁ ≠ 0 := Complex.exp_ne_zero _
   have hd₁_cube : d₁ ^ 3 * t₀ ^ 2 * t₁ = 1 := by
     have h3 : d₁ ^ 3 = w := by
-      dsimp only [d₁]; rw [← Complex.exp_nat_mul]; push_cast
+      dsimp only [d₁]; rw [← Complex.exp_natCast_mul]; push_cast
       rw [mul_div_cancel₀ _ (by norm_num : (3 : ℂ) ≠ 0), Complex.exp_log hw_ne]
     rw [h3, mul_assoc, inv_mul_cancel₀ (mul_ne_zero (pow_ne_zero 2 ht₀_ne) ht₁_ne)]
   let d₀ : ℂ := d₁ ^ 2 * t₀; have hd₀_ne : d₀ ≠ 0 := mul_ne_zero (pow_ne_zero 2 hd₁_ne) ht₀_ne

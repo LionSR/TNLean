@@ -35,11 +35,11 @@ omit [DecidableEq α] in
 /-- The full FNW boundary range lies in the left-overlap range. -/
 private theorem fnwBoundaryRange_le_leftOverlapRange
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     fnwBoundaryRange ρ hρ A ((ℓ + m) + r) ≤
       LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r) := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   rintro x ⟨B, rfl⟩
   exact ⟨fnwLeftFullGroundFamily A r B,
     fnwLeftOverlapMap_fullGroundFamily ρ hρ A ℓ m r B⟩
@@ -48,11 +48,11 @@ omit [DecidableEq α] in
 /-- The full FNW boundary range lies in the right-overlap range. -/
 private theorem fnwBoundaryRange_le_rightOverlapRange
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     fnwBoundaryRange ρ hρ A ((ℓ + m) + r) ≤
       LinearMap.range (fnwRightOverlapMap ρ hρ A ℓ m r) := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   rintro x ⟨B, rfl⟩
   exact ⟨fnwRightFullGroundFamily A ℓ B,
     fnwRightOverlapMap_fullGroundFamily ρ hρ A ℓ m r B⟩
@@ -66,7 +66,7 @@ private theorem norm_fnwOverlapRange_projector_defect_le [NeZero D]
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
     (hminus : 0 < fnwLowerBoundaryConstant ρ hρ A m) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     ‖(LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r)).starProjection ∘L
           (LinearMap.range (fnwRightOverlapMap ρ hρ A ℓ m r)).starProjection -
         (fnwBoundaryRange ρ hρ A ((ℓ + m) + r)).starProjection‖ ≤
@@ -75,7 +75,7 @@ private theorem norm_fnwOverlapRange_projector_defect_le [NeZero D]
         fnwMixingQuantity ρ hρ A htr m ^ 2 /
           fnwLowerBoundaryConstant ρ hρ A m := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   let U := LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r)
   let V := LinearMap.range (fnwRightOverlapMap ρ hρ A ℓ m r)
   let W := fnwBoundaryRange ρ hρ A ((ℓ + m) + r)
@@ -184,12 +184,12 @@ omit [DecidableEq α] in
 reassociated tail boundary range. -/
 private theorem fnwGlobalPhysicalReverseES_map_leftOverlapRange
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     (LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r)).map
         (fnwGlobalPhysicalReverseES ℓ m r).toLinearEquiv.toLinearMap =
       (reassocTailBoundaryMapES A r m ℓ).range := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   ext x
   constructor
   · rintro ⟨v, ⟨Φ, rfl⟩, rfl⟩
@@ -263,12 +263,12 @@ omit [DecidableEq α] in
 boundary range in whole-increment coordinates. -/
 private theorem fnwGlobalPhysicalReverseES_map_rightOverlapRange
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     (LinearMap.range (fnwRightOverlapMap ρ hρ A ℓ m r)).map
         (fnwGlobalPhysicalReverseES ℓ m r).toLinearEquiv.toLinearMap =
       (leftBoundaryMapES A (r + m) ℓ).range := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   ext x
   constructor
   · rintro ⟨v, ⟨Ψ, rfl⟩, rfl⟩
@@ -325,13 +325,13 @@ omit [DecidableEq α] in
 corresponding full-ground-space vector. -/
 private theorem fnwGlobalPhysicalReverseES_fnwBoundaryMapCLM
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ) (B : Mat) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     fnwGlobalPhysicalReverseES ℓ m r
         (fnwBoundaryMapCLM ρ hρ A ((ℓ + m) + r) B) =
       groundSpaceMapES A (r + m + ℓ)
         (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) B) := by
   classical
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   apply euclideanSpace_threeBlock_ext r m ℓ
   intro μr μm μℓ
   change fnwGlobalPhysicalReverseES ℓ m r
@@ -352,12 +352,12 @@ omit [DecidableEq α] in
 full ground space. -/
 private theorem fnwGlobalPhysicalReverseES_map_boundaryRange
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     (fnwBoundaryRange ρ hρ A ((ℓ + m) + r)).map
         (fnwGlobalPhysicalReverseES ℓ m r).toLinearEquiv.toLinearMap =
       ((groundSpace A (r + m + ℓ)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   classical
-  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   ext x
   constructor
   · rintro ⟨v, ⟨B, rfl⟩, rfl⟩
@@ -387,7 +387,7 @@ omit [DecidableEq α] in
 defect have equal operator norm under global physical reversal. -/
 private theorem norm_fnwOverlapRange_projector_defect_eq_wholeIncrement
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ) :
-    weighted_matrix_instances ρ hρ in
+    weighted_matrix_instances (Fin D) ρ hρ in
     ‖(LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r)).starProjection ∘L
           (LinearMap.range (fnwRightOverlapMap ρ hρ A ℓ m r)).starProjection -
         (fnwBoundaryRange ρ hρ A ((ℓ + m) + r)).starProjection‖ =
@@ -396,7 +396,7 @@ private theorem norm_fnwOverlapRange_projector_defect_eq_wholeIncrement
         ((groundSpace A (r + m + ℓ)).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection‖ := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   let E := fnwGlobalPhysicalReverseES (α := α) ℓ m r
   let U := LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r)
   let V := LinearMap.range (fnwRightOverlapMap ρ hρ A ℓ m r)
@@ -484,7 +484,7 @@ theorem wholeIncrement_groundProjection_defect_le_fnw [NeZero D]
         fnwMixingQuantity ρ hρ A htr m ^ 2 /
           fnwLowerBoundaryConstant ρ hρ A m := by
   classical
-  weighted_matrix_instances ρ hρ
+  weighted_matrix_instances (Fin D) ρ hρ
   have hminus := fnwLowerBoundaryConstant_pos_of_isNBlkInjective_of_le
     ρ hρ A hρfix hInj hLm
   rw [← norm_fnwOverlapRange_projector_defect_eq_wholeIncrement ρ hρ A ℓ m r]

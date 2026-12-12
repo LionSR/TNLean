@@ -178,8 +178,10 @@ theorem card_fusionAction_eq_mul_of_isInvertible {r : ℕ} {Nf : Fin r → Fin r
   let e : (FusionActionMultiplicity Nf (fun c (_ _ : Fin 1) ↦ m c) a b 0 0 → ℂ) ≃ₗ[ℂ]
       (SequentialActionMultiplicity (fun c (_ _ : Fin 1) ↦ m c) a b 0 0 → ℂ) :=
     LinearEquiv.ofLinearMap (Matrix.toLin' (L a b)) (Matrix.toLin' M)
-      (by rw [← Matrix.toLin'_mul, hLM, Matrix.toLin'_one])
-      (by rw [← Matrix.toLin'_mul, hML, Matrix.toLin'_one])
+      (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hLM,
+        Matrix.mulVecLin_one])
+      (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hML,
+        Matrix.mulVecLin_one])
   have hcard :
       Fintype.card (FusionActionMultiplicity Nf (fun c (_ _ : Fin 1) ↦ m c) a b 0 0) =
         Fintype.card (SequentialActionMultiplicity (fun c (_ _ : Fin 1) ↦ m c) a b 0 0) := by

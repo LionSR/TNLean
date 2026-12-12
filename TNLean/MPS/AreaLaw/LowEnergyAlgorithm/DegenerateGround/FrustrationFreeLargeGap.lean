@@ -186,7 +186,7 @@ theorem eq_top_of_invariant_singleSite_place {L q : ℕ}
               rwa [if_congr hlt rfl rfl]
           · rintro rfl
             refine ⟨funext fun u ↦ ?_, funext fun i ↦ ?_⟩
-            · have huj : u.1 = j := Finset.mem_singleton.mp u.2
+            · have huj : u.val = j := Finset.mem_singleton.mp u.property
               simp [aTo, cfg, huj, j]
             · by_cases hij : i = j
               · rw [hij]
@@ -560,7 +560,7 @@ theorem exists_frustrationFree_bondInteraction_gap_two :
   have hGdim : Module.finrank ℂ (ManyBody.groundSpace Φ.hamiltonian 0) = 4 := by
     have hker : ManyBody.groundSpace Φ.hamiltonian 0 =
         Submodule.span ℂ (Set.range fun σ : {σ : Fin 3 → Fin 2 // σ mid = 0} ↦
-          EuclideanSpace.single σ.1 (1 : ℂ)) := by
+          EuclideanSpace.single σ.val (1 : ℂ)) := by
       apply le_antisymm
       · intro x hx
         have hxmul := ManyBody.mem_groundSpace_iff_mulVec.mp hx
@@ -570,15 +570,15 @@ theorem exists_frustrationFree_bondInteraction_gap_two :
           rw [hH_diag, Matrix.mulVec_diagonal, hσ1] at h
           simpa using h
         have hxsum : x = ∑ σ : {σ : Fin 3 → Fin 2 // σ mid = 0},
-            x σ.1 • EuclideanSpace.single σ.1 (1 : ℂ) := by
+            x σ.val • EuclideanSpace.single σ.val (1 : ℂ) := by
           ext τ
           change x τ = ∑ σ : {σ : Fin 3 → Fin 2 // σ mid = 0},
-            x σ.1 * (EuclideanSpace.single σ.1 (1 : ℂ)) τ
+            x σ.val * (EuclideanSpace.single σ.val (1 : ℂ)) τ
           by_cases hτ : τ mid = 0
           · rw [Finset.sum_eq_single ⟨τ, hτ⟩]
             · simp
             · intro b _ hb
-              have hne : τ ≠ b.1 := fun h ↦ hb (Subtype.ext h.symm)
+              have hne : τ ≠ b.val := fun h ↦ hb (Subtype.ext h.symm)
               simp [hne]
             · intro hm; exact absurd (Finset.mem_univ _) hm
           · have hτ1 : τ mid = 1 := by
@@ -589,11 +589,11 @@ theorem exists_frustrationFree_bondInteraction_gap_two :
             symm
             apply Finset.sum_eq_zero
             intro b _
-            have hne : τ ≠ b.1 := fun h ↦ hτ (h ▸ b.2)
+            have hne : τ ≠ b.val := fun h ↦ hτ (h ▸ b.property)
             simp [hne]
         rw [hxsum]
         exact Submodule.sum_mem _ fun σ _ ↦
-          Submodule.smul_mem _ (x σ.1) (Submodule.subset_span ⟨σ, rfl⟩)
+          Submodule.smul_mem _ (x σ.val) (Submodule.subset_span ⟨σ, rfl⟩)
       · refine Submodule.span_le.mpr ?_
         rintro _ ⟨⟨σ, hσ0⟩, rfl⟩
         change EuclideanSpace.single σ (1 : ℂ) ∈ ManyBody.groundSpace Φ.hamiltonian 0
@@ -606,16 +606,16 @@ theorem exists_frustrationFree_bondInteraction_gap_two :
         · subst hτσ; simp [hσ0]
         · simp [hτσ]
     have hli : LinearIndependent ℂ (fun σ : {σ : Fin 3 → Fin 2 // σ mid = 0} ↦
-        EuclideanSpace.single σ.1 (1 : ℂ)) := by
+        EuclideanSpace.single σ.val (1 : ℂ)) := by
       rw [Fintype.linearIndependent_iff]
       intro c hc σ
       have h : (∑ i : {σ : Fin 3 → Fin 2 // σ mid = 0},
-          if σ.1 = i.1 then c i else 0) = 0 := by
-        simpa [Pi.single_apply] using congrArg (· σ.1) hc
+          if σ.val = i.val then c i else 0) = 0 := by
+        simpa [Pi.single_apply] using congrArg (· σ.val) hc
       rw [Finset.sum_eq_single σ] at h
       · simpa using h
       · intro b _ hb
-        have hne : σ.1 ≠ b.1 := fun heq ↦ hb (Subtype.ext heq.symm)
+        have hne : σ.val ≠ b.val := fun heq ↦ hb (Subtype.ext heq.symm)
         simp [hne]
       · intro hm; exact absurd (Finset.mem_univ σ) hm
     rw [hker, finrank_span_eq_card hli]
@@ -690,10 +690,11 @@ theorem exists_physical_dg_interval_normalized_approximation_of_isFrustrationFre
     G g u J beta tau U Phi Tm e delta hdelta hdelta1 a ψ hψG hψ
   have hγ2 := gap_le_two_of_isFrustrationFree L q Φ h0 h1 hff mu nu gamma hmu hnu hmunu hgap
   obtain ⟨_hmax, hvec⟩ := hunc L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  obtain ⟨φ, hφ, hoverlap, hrank⟩ := hvec delta hdelta hdelta1 ψ hψG hψ
+  obtain ⟨φ, hφ, hoverlap, hrank⟩ := hvec delta hdelta hdelta1 ψ (by convert hψG using 0) hψ
   have ha : 1 ≤ a := one_le_dg_log_param hgamma hdelta hdelta1
-  exact ⟨φ, hφ, hoverlap, hrank.trans (add_le_add le_rfl
+  refine ⟨φ, hφ, hoverlap, hrank.trans (add_le_add ?_
     (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg (q := q) hgamma) ha))⟩
+  convert le_refl (Real.log (Module.finrank ℂ G : ℝ)) using 0
 
 /-- **Rank-independent uncapped global MPS approximation for frustration-free
 chains.** Absorbs `max γ 1 ≤ 2` into the universal constant `K` in the global
@@ -733,7 +734,8 @@ theorem exists_physical_dg_normalized_isOpenMPS_approximation_of_isFrustrationFr
   have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
     (by nlinarith [Nat.cast_nonneg (α := ℝ) L])
   exact ⟨B, hB, hlogB.trans
-    (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) hb), hvec⟩
+    (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) hb),
+    by convert hvec using 0⟩
 
 /-- **Rank-independent uncapped designated-cut and global MPS witness for
 frustration-free chains.** Every original unit ground vector of a
@@ -788,7 +790,8 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation_of_isFrustrationFr
     (by nlinarith [Nat.cast_nonneg (α := ℝ) L])
   exact ⟨Bs, Bg, hBs, hBsg,
     hlogBs.trans (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) ha),
-    hlogBg.trans (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) hb), hvec⟩
+    hlogBg.trans (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) hb),
+    by convert hvec using 0⟩
 
 /-- **Rank-independent uncapped regional entropy bound for frustration-free
 chains.** For any frustration-free nearest-neighbour chain with `0 ≤ h_i ≤ 1`,
@@ -820,7 +823,7 @@ theorem exists_physical_dg_interval_entropy_bound_of_isFrustrationFree :
   have hγ2 := gap_le_two_of_isFrustrationFree L q Φ h0 h1 hff mu nu gamma hmu hnu hmunu hgap
   have hmax2 : max gamma 1 ≤ 2 := max_le hγ2 (by norm_num)
   obtain ⟨_hmax, hent⟩ := hunc L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  have hbound := hent ψ hψG hψ
+  have hbound := hent ψ (by convert hψG using 0) hψ
   have hfrac : Cbound * max gamma 1 / gamma ≤ 2 * Cbound / gamma :=
     div_le_div_of_nonneg_right (by nlinarith only [hC, hmax2]) hgamma.le
   have hstep := mul_le_mul_of_nonneg_right hfrac (pow_nonneg (log_u_nonneg (q := q) hgamma) 3)

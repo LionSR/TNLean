@@ -352,8 +352,10 @@ theorem singleBlockPartialTraceRight_triplePartialTraceRight_coprodRight {r : �
     rw [← singleBlockBlockTraceState_eq_pairTrace_partialTrace]
     simp only [singleBlockPartialTraceRight, singleBlockTriplePartialTraceRight,
       singleBlockBlockTraceState, Matrix.trace, Matrix.diag]
-    congr 1; refine Finset.sum_congr rfl fun b _ ↦ congrArg _ (Finset.sum_congr rfl fun j _ ↦ ?_)
-    congr 1; refine Finset.sum_congr rfl fun c _ ↦ congrArg _ (Finset.sum_congr rfl fun k _ ↦ ?_)
+    refine congrArg _ (Finset.sum_congr rfl fun b _ ↦
+      congrArg _ (Finset.sum_congr rfl fun j _ ↦ ?_))
+    refine congrArg _ (Finset.sum_congr rfl fun c _ ↦
+      congrArg _ (Finset.sum_congr rfl fun k _ ↦ ?_))
     rw [singleBlockCoprod_apply]; rfl
   rw [hLHS, singleBlockPairTraceState_coprod hfrob hdual_m hLK hKL Y]
   rfl

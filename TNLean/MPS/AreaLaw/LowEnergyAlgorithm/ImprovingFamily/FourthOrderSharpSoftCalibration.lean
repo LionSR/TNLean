@@ -60,7 +60,7 @@ private lemma exp_neg_twelve_lt : Real.exp (-12 : ℝ) < 1 / 100000 := by
   have h12 : (100000 : ℝ) < Real.exp 12 := by
     calc (100000 : ℝ) < (2.7 : ℝ) ^ 12 := hpow
       _ < (Real.exp 1) ^ 12 := pow_lt_pow_left₀ he (by norm_num) (by decide)
-      _ = Real.exp 12 := by rw [← Real.exp_nat_mul]; norm_num
+      _ = Real.exp 12 := by rw [← Real.exp_natCast_mul]; norm_num
   rw [Real.exp_neg, inv_eq_one_div]
   exact one_div_lt_one_div_of_lt (by norm_num) h12
 
@@ -69,21 +69,21 @@ private lemma log_two_ten_pow_ten_le : Real.log (20000000000 : ℝ) ≤ 25 := by
   have he : (2.7 : ℝ) < Real.exp 1 := by linarith only [Real.exp_one_gt_d9]
   calc (20000000000 : ℝ) ≤ (2.7 : ℝ) ^ 25 := by norm_num
     _ ≤ (Real.exp 1) ^ 25 := pow_le_pow_left₀ (by norm_num) he.le 25
-    _ = Real.exp 25 := by rw [← Real.exp_nat_mul]; norm_num
+    _ = Real.exp 25 := by rw [← Real.exp_natCast_mul]; norm_num
 
 private lemma log_three_billion_le : Real.log (3072000000 : ℝ) ≤ 23 := by
   rw [Real.log_le_iff_le_exp (by norm_num)]
   have he : (2.7 : ℝ) < Real.exp 1 := by linarith only [Real.exp_one_gt_d9]
   calc (3072000000 : ℝ) ≤ (2.7 : ℝ) ^ 23 := by norm_num
     _ ≤ (Real.exp 1) ^ 23 := pow_le_pow_left₀ (by norm_num) he.le 23
-    _ = Real.exp 23 := by rw [← Real.exp_nat_mul]; norm_num
+    _ = Real.exp 23 := by rw [← Real.exp_natCast_mul]; norm_num
 
 private lemma log_five_hundred_million_le : Real.log (500000000 : ℝ) ≤ 21 := by
   rw [Real.log_le_iff_le_exp (by norm_num)]
   have he : (2.7 : ℝ) < Real.exp 1 := by linarith only [Real.exp_one_gt_d9]
   calc (500000000 : ℝ) ≤ (2.7 : ℝ) ^ 21 := by norm_num
     _ ≤ (Real.exp 1) ^ 21 := pow_le_pow_left₀ (by norm_num) he.le 21
-    _ = Real.exp 21 := by rw [← Real.exp_nat_mul]; norm_num
+    _ = Real.exp 21 := by rw [← Real.exp_natCast_mul]; norm_num
 
 private lemma fourthOrder_residual_le {q ell : ℕ} {w etaMax : ℝ}
     (hq : 2 ≤ q) (hw : 0 < w) (hw1 : w ≤ 1) (hetaMax : 0 ≤ etaMax)
@@ -247,12 +247,12 @@ private lemma fourthOrder_contraction_lt {Dc ell : ℕ} {w S etaMax Msoft xi c0 
       Real.exp (Real.log 4 + 12 * Real.log (Dc : ℝ) -
         4 * ((ell ^ 2 : ℕ) : ℝ) * Real.sqrt ((c1 - c0) / (Msoft + xi - c0))) := by
     have hD12 : (Dc : ℝ) ^ 12 = Real.exp (12 * Real.log (Dc : ℝ)) := by
-      rw [← Real.exp_log hDpos, ← Real.exp_nat_mul]; norm_num
+      rw [← Real.exp_log hDpos, ← Real.exp_natCast_mul]; norm_num
     have hsq : (2 * Real.exp (-2 * ((ell ^ 2 : ℕ) : ℝ) *
           Real.sqrt ((c1 - c0) / (Msoft + xi - c0)))) ^ 2 =
         Real.exp (Real.log 4 +
           (-4 * ((ell ^ 2 : ℕ) : ℝ) * Real.sqrt ((c1 - c0) / (Msoft + xi - c0)))) := by
-      rw [mul_pow, ← Real.exp_nat_mul, Real.exp_add, Real.exp_log (by norm_num : (0 : ℝ) < 4)]
+      rw [mul_pow, ← Real.exp_natCast_mul, Real.exp_add, Real.exp_log (by norm_num : (0 : ℝ) < 4)]
       norm_num; ring_nf
     rw [hD12, hsq, ← Real.exp_add]; congr 1; ring
   rw [hrewrite]
@@ -563,7 +563,7 @@ theorem fourthOrder_cluster_order_and_bond {q N : ℕ} {w etaMax : ℝ}
       have he : (2.7 : ℝ) < Real.exp 1 := by linarith only [Real.exp_one_gt_d9]
       calc (12 : ℝ) ≤ (2.7 : ℝ) ^ 3 := by norm_num
         _ ≤ (Real.exp 1) ^ 3 := pow_le_pow_left₀ (by norm_num) he.le 3
-        _ = Real.exp 3 := by rw [← Real.exp_nat_mul]; norm_num
+        _ = Real.exp 3 := by rw [← Real.exp_natCast_mul]; norm_num
     have hlogord : Real.log (order : ℝ) ≤ (order : ℝ) := by
       linarith only [Real.log_le_sub_one_of_pos (by linarith only [horder1] : (0 : ℝ) < order)]
     calc Real.log ((B + 2 : ℕ) : ℝ)

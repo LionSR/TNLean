@@ -160,7 +160,7 @@ theorem TwoSiteStandardFormData.isConjugationCase_iff_sign [NeZero D]
     rintro ⟨x, y, hx, hy, hxT, -, hu, -⟩
     rcases hs with h | h
     · exact h
-    · have := T.sign_eq_of_conjugation_gauge hx hy hu X.2 ζ hg (Or.inl rfl) (Or.inr rfl)
+    · have := T.sign_eq_of_conjugation_gauge hx hy hu X.property ζ hg (Or.inl rfl) (Or.inr rfl)
         (by rw [hxT, one_smul]) (by rw [h, neg_one_smul])
       norm_num at this
   have hII : IsConjugationCaseII u v →
@@ -168,7 +168,7 @@ theorem TwoSiteStandardFormData.isConjugationCase_iff_sign [NeZero D]
         -1 := by
     rintro ⟨x, y, hx, hy, hxT, -, hu, -⟩
     rcases hs with h | h
-    · have := T.sign_eq_of_conjugation_gauge hx hy hu X.2 ζ hg (Or.inr rfl) (Or.inl rfl)
+    · have := T.sign_eq_of_conjugation_gauge hx hy hu X.property ζ hg (Or.inr rfl) (Or.inl rfl)
         (by rw [hxT, neg_one_smul]) (by rw [h, one_smul])
       norm_num at this
     · exact h

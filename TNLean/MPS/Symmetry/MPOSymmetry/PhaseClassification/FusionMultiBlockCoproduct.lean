@@ -318,8 +318,10 @@ theorem card_multiBlockFusionAction_eq_seq_of_isInvertible {L : MultiBlockLSymbo
       Fintype.card (SequentialActionMultiplicity M a b x y) := by
     simpa only [Module.finrank_fintype_fun_eq_card] using (LinearEquiv.ofLinearMap
       (Matrix.toLin' (L a b x y)) (Matrix.toLin' K)
-      (by rw [← Matrix.toLin'_mul, hLK, Matrix.toLin'_one])
-      (by rw [← Matrix.toLin'_mul, hKL, Matrix.toLin'_one])).finrank_eq
+      (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hLK,
+        Matrix.mulVecLin_one])
+      (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hKL,
+        Matrix.mulVecLin_one])).finrank_eq
   simpa only [FusionActionMultiplicity, SequentialActionMultiplicity, Fintype.card_sigma,
     Fintype.card_prod, Fintype.card_fin] using hcard
 

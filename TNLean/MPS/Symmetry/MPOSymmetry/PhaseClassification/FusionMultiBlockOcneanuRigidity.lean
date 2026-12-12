@@ -67,7 +67,7 @@ private theorem exists_open_nhds_subset_range_of_ker_eq_range
   obtain ⟨B₁, hB₁⟩ := Submodule.exists_isCompl (LinearMap.range dP.toLinearMap)
   let π : B →L[ℂ] LinearMap.range dP.toLinearMap :=
     LinearMap.toContinuousLinearMap (Submodule.projectionOnto _ _ hB₁)
-  have hΘ_inj : Function.Injective (fun p : A₀ × W ↦ dΦ p.1.1 + p.2.1) := by
+  have hΘ_inj : Function.Injective (fun p : A₀ × W ↦ dΦ p.1.val + p.2.val) := by
     rintro ⟨⟨a₁, ha₁⟩, ⟨w₁, hw₁⟩⟩ ⟨⟨a₂, ha₂⟩, ⟨w₂, hw₂⟩⟩ h
     have hsub : dΦ (a₁ - a₂) + (w₁ - w₂) = 0 :=
       (by rw [map_sub]; abel : dΦ (a₁ - a₂) + (w₁ - w₂) = (dΦ a₁ + w₁) - (dΦ a₂ + w₂)).trans
@@ -79,7 +79,7 @@ private theorem exists_open_nhds_subset_range_of_ker_eq_range
     have ha_eq : a₁ - a₂ = 0 := Submodule.disjoint_def.mp hA₀.disjoint _
       (by change dΦ (a₁ - a₂) = 0; rw [hw_eq, add_zero] at hsub; exact hsub) (A₀.sub_mem ha₁ ha₂)
     exact Prod.ext (Subtype.ext (sub_eq_zero.mp ha_eq)) (Subtype.ext (sub_eq_zero.mp hw_eq))
-  have hΘ_surj : Function.Surjective (fun p : A₀ × W ↦ dΦ p.1.1 + p.2.1) := fun v ↦ by
+  have hΘ_surj : Function.Surjective (fun p : A₀ × W ↦ dΦ p.1.val + p.2.val) := fun v ↦ by
     obtain ⟨k, hk, w, hw, rfl⟩ := Submodule.mem_sup.mp (hW.sup_eq_top.symm ▸ Submodule.mem_top :
       v ∈ LinearMap.ker dP.toLinearMap ⊔ W)
     obtain ⟨x, hx⟩ := hker ▸ hk
@@ -89,7 +89,7 @@ private theorem exists_open_nhds_subset_range_of_ker_eq_range
       change dΦ a + w = k + w
       rw [show dΦ a = k by rw [← zero_add (dΦ a), ← show dΦ x₀ = 0 from hx₀, ← map_add]; exact hx]⟩
   let eΘ : (A₀ × W) ≃L[ℂ] E := (LinearEquiv.ofBijective
-    { toFun := fun p ↦ dΦ p.1.1 + p.2.1
+    { toFun := fun p ↦ dΦ p.1.val + p.2.val
       map_add' := fun _ _ ↦ by
         simp only [Prod.fst_add, Prod.snd_add, Submodule.coe_add, map_add]; abel
       map_smul' := fun _ _ ↦ by
@@ -97,9 +97,9 @@ private theorem exists_open_nhds_subset_range_of_ker_eq_range
           smul_add] } ⟨hΘ_inj, hΘ_surj⟩).toContinuousLinearEquiv
   let eR : (A₀ × W) ≃L[ℂ] (A₀ × LinearMap.range dP.toLinearMap) := (LinearEquiv.prodCongr
     (LinearEquiv.refl ℂ A₀) (LinearEquiv.ofBijective
-      { toFun := fun w ↦ ⟨dP w.1, w.1, rfl⟩
-        map_add' := fun w₁ w₂ ↦ Subtype.ext (map_add dP w₁.1 w₂.1)
-        map_smul' := fun c w ↦ Subtype.ext (map_smul dP c w.1) }
+      { toFun := fun w ↦ ⟨dP w.val, w.val, rfl⟩
+        map_add' := fun w₁ w₂ ↦ Subtype.ext (map_add dP w₁.val w₂.val)
+        map_smul' := fun c w ↦ Subtype.ext (map_smul dP c w.val) }
       ⟨fun ⟨w₁, hw₁⟩ ⟨w₂, hw₂⟩ h ↦ Subtype.ext (sub_eq_zero.mp (Submodule.disjoint_def.mp
           hW.disjoint _ (by change dP (w₁ - w₂) = 0; rw [map_sub]
                             exact sub_eq_zero.mpr (congrArg Subtype.val h)) (W.sub_mem hw₁ hw₂))),
@@ -110,7 +110,7 @@ private theorem exists_open_nhds_subset_range_of_ker_eq_range
          exact ⟨⟨w, hw⟩, Subtype.ext (by
            change dP w = dP x; rw [← heq, map_add, show dP k = 0 from hk, zero_add])⟩⟩)
     ).toContinuousLinearEquiv
-  let Θ : A₀ × W → E := fun p ↦ Φ p.1.1 + p.2.1
+  let Θ : A₀ × W → E := fun p ↦ Φ p.1.val + p.2.val
   let R : A₀ × W → A₀ × LinearMap.range dP.toLinearMap := fun p ↦ (p.1, π (P (Θ p)))
   have hΘ_deriv : HasStrictFDerivAt Θ (eΘ : (A₀ × W) →L[ℂ] E) (0, 0) :=
     hasStrictFDerivAt_congr_deriv_mb ((hΦ.comp (0, 0) (A₀.subtypeL.comp
@@ -123,10 +123,11 @@ private theorem exists_open_nhds_subset_range_of_ker_eq_range
       ((ContinuousLinearMap.fst ℂ A₀ W).hasStrictFDerivAt.prodMk
         ((π.hasStrictFDerivAt.comp (Θ (0, 0)) hP0).comp (0, 0) hΘ_deriv)) rfl fun ⟨a, w⟩ ↦
       Prod.ext rfl (Subtype.ext (by
-        change (π (dP (dΦ a.1 + w.1)) : B) = dP w.1
-        have hda : dΦ a.1 ∈ LinearMap.ker dP.toLinearMap := hker ▸ ⟨a.1, rfl⟩
-        rw [map_add, show dP (dΦ a.1) = 0 from hda, zero_add]
-        exact congrArg Subtype.val (Submodule.projectionOnto_apply_left hB₁ ⟨dP w.1, w.1, rfl⟩)))
+        change (π (dP (dΦ a.val + w.val)) : B) = dP w.val
+        have hda : dΦ a.val ∈ LinearMap.ker dP.toLinearMap := hker ▸ ⟨a.val, rfl⟩
+        rw [map_add, show dP (dΦ a.val) = 0 from hda, zero_add]
+        exact congrArg Subtype.val (Submodule.projectionOnto_apply_left hB₁ ⟨dP w.val, w.val,
+                                    rfl⟩)))
   let fΘ := hΘ_deriv.toOpenPartialHomeomorph Θ; let fR := hR_deriv.toOpenPartialHomeomorph R
   have hnhds : fΘ.source ∩ fR.source ∈ 𝓝 ((0 : A₀), (0 : W)) :=
     (fΘ.open_source.inter fR.open_source).mem_nhds
@@ -141,11 +142,11 @@ private theorem exists_open_nhds_subset_range_of_ker_eq_range
   rintro y ⟨⟨a, w⟩, ⟨ha, hw⟩, rfl⟩ hPy
   have hReq : fR (a, w) = fR (a, (0 : W)) :=
     (Prod.ext rfl (by change π (P (fΘ (a, w))) = 0; rw [hPy, map_zero]) : R (a, w) = (a, 0)).trans
-      (Prod.ext rfl (by change π (P (Φ a.1 + 0)) = 0; rw [add_zero, hPΦ a.1, map_zero]) :
+      (Prod.ext rfl (by change π (P (Φ a.val + 0)) = 0; rw [add_zero, hPΦ a.val, map_zero]) :
         R (a, (0 : W)) = (a, 0)).symm
   have h0in : (a, (0 : W)) ∈ VA ×ˢ VW := ⟨ha, h0VW⟩
   have hw0 : w = 0 := congrArg Prod.snd (fR.injOn (hbox ⟨ha, hw⟩).2 (hbox h0in).2 hReq)
-  exact ⟨a.1, by change Φ a.1 = Θ (a, w); simp [Θ, hw0]⟩
+  exact ⟨a.val, by change Φ a.val = Θ (a, w); simp [Θ, hw0]⟩
 end AbstractIFT
 
 private local instance instFintypeMBTripleSeq {r s : ℕ} (M : Fin r → Fin s → Fin s → ℕ)

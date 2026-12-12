@@ -190,25 +190,26 @@ theorem exists_physical_dg_interleaved_tree_ritz_approximation :
   obtain ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff,
     B, hB, hlogB, Utree, hdimUtree, hUMPS, hxiMax, hfamilies⟩ :=
     htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  with_reducible refine ⟨hell, hD, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u bref
-  refine ⟨B, hB, hlogB, Utree, hdimUtree, hUMPS, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, Utree, hdimUtree, hUMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro width
   obtain ⟨hwidth, Nfam, F, hNfam, hparents⟩ := hfamilies
-  refine ⟨hwidth, Nfam, F, hNfam, ?_⟩
+  with_reducible refine ⟨hwidth, Nfam, F, hNfam, ?_⟩
   intro Ntree ETree A c Kraw eta heta rho n epsilonFinal bfinal
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
     (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
   have hDref : 1 ≤ Dref := by
     simpa only [Dref, one_mul] using Nat.mul_le_mul (Nat.one_le_pow 2 rG hrG) hB
-  have hNtree : 1 ≤ Ntree := Nat.one_le_ceil_iff.mpr (one_div_pos.mpr ha)
+  have hNtree : 1 ≤ Ntree :=
+    Nat.one_le_ceil_iff.mpr (one_div_pos.mpr (by with_reducible exact ha))
   have hETree : 1 ≤ ETree := by simpa only [ETree, one_mul] using Nat.mul_le_mul hDref hNtree
-  have hD1 : 1 ≤ D := (by decide : 1 ≤ 2).trans hD
+  have hD1 : 1 ≤ D := (by decide : 1 ≤ 2).trans (by with_reducible exact hD)
   have hNtreeR : 1 / a ≤ (Ntree : ℝ) := Nat.le_ceil _
   have haN : 1 ≤ a * (Ntree : ℝ) := by
-    have hb := (div_le_iff₀ ha).mp hNtreeR
+    have hb := (div_le_iff₀ ha).mp (by with_reducible exact hNtreeR)
     nlinarith only [hb]
   have hDref0 : (0 : ℝ) < Dref := by exact_mod_cast (show 0 < Dref by omega)
   have hNtree0 : (0 : ℝ) < Ntree := by exact_mod_cast (show 0 < Ntree by omega)
@@ -219,31 +220,46 @@ theorem exists_physical_dg_interleaved_tree_ritz_approximation :
     apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
     have hb := mul_le_mul_of_nonneg_right haN (mul_pos hDref0 hroot).le
     nlinarith only [hb, (mul_pos hDref0 hroot).le]
-  obtain ⟨Bfinal, hBfinal, hlogBfinal, hfinal⟩ :=
-    hrefine L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
+  have hx := hrefine L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
       ETree D hETree hD1 eta heta
-  refine ⟨Bfinal, hBfinal, hlogBfinal, ?_⟩
+  refine hx.elim fun Bfinal hx ↦ ?_
+  have hBfinal := hx.1
+  have hlogBfinal := hx.2.1
+  have hfinal := hx.2.2
+  with_reducible refine ⟨Bfinal, hBfinal, hlogBfinal, ?_⟩
   intro b Dcommon Nfinal xi
-  obtain ⟨Ufinal, hdimUfinal, hUG, hGU, hUfinalMPS, hxi, hxiCoarse, hxiSource, hterminal⟩ :=
-    hfinal
-  have hxiTree : xi ≤ xiMax := hxiCoarse.trans hradius
-  refine ⟨Ufinal, hdimUfinal, hUG, hGU, hUfinalMPS, hxi, hxiTree, hxiSource, ?_⟩
-  obtain ⟨operation, hspaces, hliteral⟩ := hparents xi hxi hxiTree
-  refine ⟨operation, hspaces, hliteral, ?_⟩
+  refine hfinal.elim fun Ufinal hf ↦ ?_
+  have hdimUfinal := hf.1
+  have hUG := hf.2.1
+  have hGU := hf.2.2.1
+  have hUfinalMPS := hf.2.2.2.1
+  have hxi := hf.2.2.2.2.1
+  have hxiCoarse := hf.2.2.2.2.2.1
+  have hxiSource := hf.2.2.2.2.2.2.1
+  have hterminal := hf.2.2.2.2.2.2.2
+  have hxiTree : xi ≤ xiMax := le_trans (by with_reducible exact hxiCoarse) hradius
+  with_reducible refine ⟨Ufinal, hdimUfinal, hUG, hGU, hUfinalMPS, hxi, hxiTree, hxiSource, ?_⟩
+  have hx := hparents xi (by with_reducible exact hxi) (by with_reducible exact hxiTree)
+  refine hx.elim fun operation hx ↦ ?_
+  have hspaces := hx.1
+  have hliteral := hx.2
+  with_reducible refine ⟨operation, hspaces, hliteral, ?_⟩
   intro S0 W0 bond
   have hroot := hspaces 0 L (Nat.zero_le L) le_rfl
   have hcloseRoot : Submodule.IsCloseTo (3 / 200 : ℝ) W0 G :=
-    (isViable_fullInterval_iff_isCloseTo S0 G).mp hroot.1
+    (isViable_fullInterval_iff_isCloseTo S0 G).mp (by with_reducible exact hroot.1)
   have hEN : 1 ≤ Dcommon * Nfinal := by
     by_contra hneg
     have hz : Dcommon * Nfinal = 0 := by omega
+    have hxi' : 0 < xi := by with_reducible exact hxi
     have hxiZero : xi = 0 := by simp only [xi, hz, Nat.cast_zero, mul_zero, zero_mul, div_zero]
-    exact hxi.ne' hxiZero
+    exact hxi'.ne' hxiZero
   have hrootMPS : ∀ z ∈ W0, IsOpenMPS L q bond (fun x ↦ z x) := by
     intro z hz
-    exact isOpenMPS_of_mem_nativeFullIntervalSpace_of_trimming_rank_bound hEN hroot.2.2 hz
-  refine ⟨hcloseRoot, hrootMPS, ?_⟩
-  exact hterminal (D ^ 6 * s ^ 3) S0 hroot.2.1 hcloseRoot
+    with_reducible exact
+      isOpenMPS_of_mem_nativeFullIntervalSpace_of_trimming_rank_bound hEN hroot.2.2 hz
+  with_reducible refine ⟨hcloseRoot, hrootMPS, ?_⟩
+  with_reducible exact hterminal (D ^ 6 * s ^ 3) S0 hroot.2.1 hcloseRoot
 
 end PhysicalDGInterleavedApproximation
 
@@ -370,8 +386,9 @@ theorem exists_physical_dg_interleaved_ritz_polynomial_approximation_with_consta
   obtain ⟨hell, hD2, hs, _ha, _haSmall, _hepsilon, _hepsilon1, _ht, _htail, _htrade,
     Btree, hBtree, hlogBtree, _Utree, _hdimU, _hUMPS, _hxiMax, hfamilies⟩ :=
     hconstruct L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  have hD : 1 ≤ D := (by decide : 1 ≤ 2).trans hD2
-  obtain ⟨_hw, _hs, hsUpper, _hsLog⟩ := Real.interleaved_sample_size_bounds r L D hr hD2
+  have hD : 1 ≤ D := (by decide : 1 ≤ 2).trans (by with_reducible exact hD2)
+  obtain ⟨_hw, _hs, hsUpper, _hsLog⟩ :=
+    Real.interleaved_sample_size_bounds r L D hr (by with_reducible exact hD2)
   obtain ⟨_hM, hA, _hc, hc1, _hfix, _hKGo, _hhigh⟩ :=
     physical_dg_normalized_ground_filter_spec Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap
   change 0 < A at hA
@@ -395,7 +412,7 @@ theorem exists_physical_dg_interleaved_ritz_polynomial_approximation_with_consta
   let xi := 1 / (1000 * ((Dcommon * Nfinal : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1))
   obtain ⟨_Ufinal, _hdimUfinal, _hUG, _hGU, _hFinalMPS, _hxi, _hxiTree, _hxiSource,
     operation, _hspaces, _hliteral, hroot⟩ := hfinal
-  let S0 := balancedIntervalSpace operation width hwidth 0 L
+  let S0 := balancedIntervalSpace operation width (by with_reducible exact hwidth) 0 L
   let S := fullIntervalFilterTrimIterate L q Kraw xi S0 n
   let W := nativeFullIntervalSpace L q S
   let R := W.ritzSubspace (Matrix.isSymmetric_toEuclideanLin_iff.mpr hH) r
@@ -404,9 +421,10 @@ theorem exists_physical_dg_interleaved_ritz_polynomial_approximation_with_consta
   let count := D ^ 6 * s ^ 3
   let Bout := 1000000 * (Dcommon * Nfinal) ^ 2 * (L + 1) * count ^ 2
   have hbound : (Bout : ℝ) ≤ C * (((L : ℝ) + 1) * ((r : ℝ) + 1) * (1 + 1 / eta)) ^ k :=
-    hpoly L r D s A eta hr hD hs hgammaA hAL heta hlogD hsUpper
-      Btree Bfinal hBtree hBfinal hlogBtree hlogBfinal
-  exact ⟨Bout, hbound, R, hdimR, hGR, hRG, hMPS⟩
+    hpoly L r D s A eta hr hD (by with_reducible exact hs) hgammaA hAL heta hlogD hsUpper
+      Btree Bfinal hBtree hBfinal (by with_reducible exact hlogBtree)
+      (by with_reducible exact hlogBfinal)
+  with_reducible exact ⟨Bout, hbound, R, hdimR, hGR, hRG, hMPS⟩
 
 /-- The actual interleaved-tree Ritz output has one uniform polynomial
 all-span MPS bond at fixed local dimension and gap. Its count depends on

@@ -273,7 +273,7 @@ theorem mixedEndpointEdgeLinearIsometry_comp_adjoint (k : MixedEndpointEdgePosit
     Set.range (mixedEndpointEdgeConfigEmbedding D₀ D₁ k)) ↔ _ at hmem
   simp only [hmem]
   cases k <;> cases a <;> cases b <;> cases c <;> cases e <;>
-    simp [mixedEndpointEdgeSectorProjection, Module.End.mul_apply,
+    simp [mixedEndpointEdgeSectorProjection, mul_apply_eq_comp,
       mixedEndpointRowSector_apply, mixedEndpointColumnSector_apply,
       mixedEndpointPhysicalIndex, bondInterpolationWeight]
 
@@ -549,7 +549,7 @@ theorem mixedEndpointEdgeCompression_isSymmetricProjection
   · apply LinearMap.ext
     intro v
     apply (mixedEndpointEdgeLinearIsometry D₀ D₁ k).injective
-    simp only [Module.End.mul_apply, mixedEndpointEdgeCompression_intertwines]
+    simp only [mul_apply_eq_comp, mixedEndpointEdgeCompression_intertwines]
     exact LinearMap.congr_fun hP.isIdempotentElem.eq (mixedEndpointEdgeLinearIsometry D₀ D₁ k v)
   · exact (hP.isPositive.adjoint_conj
       (mixedEndpointEdgeLinearIsometry D₀ D₁ k).toLinearMap).isSymmetric

@@ -225,9 +225,12 @@ theorem exists_sampleOnce_root_energy_of_calibrated_words {L q ell Dinner s k : 
   exact ALVV.exists_soft_word_node_energy_update_of_precision hq (by omega : l ≤ l + ell)
     (by omega : l + ell ≤ r - ell) (Nat.sub_le _ _) J.property.2.1
     (by omega : l + ell - l ≤ 2 * ell) (by omega : r - (r - ell) ≤ 2 * ell)
-    hell hDinner hcount htau0 htau hloss0 hloss Φ h0 h1 (T J) (F J) hdimMin hGTMin hone
-    mid hpk hkr (balancedIntervalSpace operation (4 * ell) hwidth l mid)
-    (balancedIntervalSpace operation (4 * ell) hwidth mid r) hS1 hS2
+    hell hDinner hcount htau0 htau hloss0 hloss Φ h0 h1 (T J) (F J)
+    (by with_reducible exact hdimMin) (by with_reducible exact hGTMin)
+    (by with_reducible exact hone) mid hpk hkr
+    (balancedIntervalSpace operation (4 * ell) hwidth l mid)
+    (balancedIntervalSpace operation (4 * ell) hwidth mid r)
+    (by with_reducible exact hS1) (by with_reducible exact hS2)
 
 end SampleOnceEnergy
 
@@ -377,6 +380,12 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   obtain ⟨hSc, Btree, hBtree, hlogBtree, _, _, _, hxiMax, hwidth, T, N, F, hN, htargets, hxiAll⟩ :=
     htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap beta hbeta hbeta1
   rcases hSc with ⟨hell, hD4, hs2, hsUpper, hk1, hMle, ha, _, hlogD⟩
+  replace hell : 21 ≤ ell := by with_reducible exact hell
+  replace hD4 : 4 ≤ D := by with_reducible exact hD4
+  replace hs2 : 2 ≤ s := by with_reducible exact hs2
+  replace hk1 : 1 ≤ k := by with_reducible exact hk1
+  replace hMle : M ≤ D * s ^ 2 := by with_reducible exact hMle
+  replace ha : 0 < a := by with_reducible exact ha
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
     (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
   have hq : 0 < q := lt_of_lt_of_le (by decide : 0 < 2)
@@ -386,12 +395,13 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   have hgammaA : gamma ≤ ‖H‖ - mu := (div_le_one hA).mp hc1
   obtain ⟨_, hAL⟩ := bondInteraction_norm_sub_mu_le Φ h0 h1 hmu
   obtain ⟨⟨hDpoly, hSpoly, hMpoly⟩, hRegA0, hBoutPoly⟩ :=
-    hpoly L rG D s M (‖H‖ - mu) beta hrG hD4 hs2 hMle hgammaA hAL hbeta hbeta1 hlogD hsUpper
-  refine ⟨⟨hell, hD4, hs2, hk1, hMle, hDpoly, hSpoly, hMpoly, hRegA0⟩, ?_⟩
+    hpoly L rG D s M (‖H‖ - mu) beta hrG hD4 hs2 hMle hgammaA hAL hbeta hbeta1
+      (by with_reducible exact hlogD) (by with_reducible exact hsUpper)
+  with_reducible refine ⟨⟨hell, hD4, hs2, hk1, hMle, hDpoly, hSpoly, hMpoly, hRegA0⟩, ?_⟩
   intro u bref
-  refine ⟨Btree, hBtree, hlogBtree, ?_⟩
+  with_reducible refine ⟨Btree, hBtree, hlogBtree, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, hwidth, hq, N, F, hN, ?_⟩
+  with_reducible refine ⟨hxiMax, hwidth, hq, N, F, hN, ?_⟩
   have hell1 : 1 ≤ ell := (by decide : 1 ≤ 21).trans hell
   have hDinner2 : 2 ≤ (m * ell ^ 2) ^ (22 * ell) := by
     have hbase : 1 < m * ell ^ 2 := by
@@ -401,45 +411,57 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
     exact Nat.one_lt_pow (Nat.mul_ne_zero (by decide) (Nat.ne_of_gt hell1)) hbase
   have henergy := exists_sampleOnce_root_energy_of_calibrated_words
     (L := L) (q := q) (ell := ell) (Dinner := (m * ell ^ 2) ^ (22 * ell)) (s := s) (k := k)
-    hq hell hDinner2 ((by decide : 1 ≤ 2).trans hs2) rfl Φ h0 h1 mu gamma hgamma hwidth T N F hmu
-    hgap (fun J ↦ ⟨(htargets J).1, (htargets J).2.2.1, (htargets J).2.2.2.2.2⟩)
+    hq hell hDinner2 ((by decide : 1 ≤ 2).trans hs2) (by with_reducible rfl) Φ h0 h1 mu gamma
+    hgamma (by with_reducible exact hwidth) (by with_reducible exact T)
+    (by with_reducible exact N) (by with_reducible exact F) (by with_reducible exact hmu)
+    (by with_reducible exact hgap) (fun J ↦ by
+      with_reducible exact ⟨(htargets J).1, (htargets J).2.2.1, (htargets J).2.2.2.2.2⟩)
   intro Dtree A c Kraw eta heta rho n epsilonFinal bfinal
   have hDref : 1 ≤ Dref := Nat.mul_pos (pow_pos hrG 2) hBtree
   have hDtree : 1 ≤ Dtree := Nat.mul_pos hDref (Nat.one_le_ceil_iff.mpr (one_div_pos.mpr ha))
   have hD1 : 1 ≤ D := (by decide : 1 ≤ 4).trans hD4
-  obtain ⟨Bfinal, hBfinal, hlogBfinal, hfinal⟩ :=
-    hauto L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap Dtree D hDtree hD1 eta heta
-  refine ⟨Bfinal, hBfinal, hlogBfinal, ?_⟩
+  refine (hauto L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap Dtree D hDtree hD1 eta
+    heta).elim fun Bfinal hB ↦ ?_
+  have hlogBfinal := hB.2.1
+  with_reducible refine ⟨Bfinal, hB.1, hlogBfinal, ?_⟩
   intro b Dcommon Nfinal xi
-  obtain ⟨_, _, _, _, _, hxi, hxiCoarse, _, hterminal⟩ := hfinal
+  refine Exists.elim hB.2.2 fun U hU ↦ ?_
+  have hxi : 0 < xi := by with_reducible exact hU.2.2.2.2.1
+  have hxiCoarse : xi ≤ 1 / (1000 * (Dtree : ℝ) * Real.sqrt ((L : ℝ) + 1)) := by
+    with_reducible exact hU.2.2.2.2.2.1
+  have hterminal := hU.2.2.2.2.2.2.2
   have hxiTree : xi ≤ xiMax :=
     hxiCoarse.trans (Real.interleaved_single_base_tree_radius_le hDref ha)
-  obtain ⟨hprofile, hGood, hCompl, hSucc⟩ := hxiAll xi hxi hxiTree
-  refine ⟨hxi, hxiTree, hprofile, ?_⟩
+  have hx := hxiAll xi hxi (by with_reducible exact hxiTree)
+  have hprofile := hx.1
+  with_reducible refine ⟨hxi, hxiTree, hprofile, ?_⟩
   intro Good Bout Z Zbeta
   have hrhoParam := Real.viable_refinement_error_parameters hgamma hgammaA heta
-  obtain ⟨hBoutBeta, hBoutRegA⟩ := hBoutPoly Btree hBtree hlogBtree eta rho heta le_rfl
-    hrhoParam.2.2.2.1.le Bfinal hBfinal hlogBfinal
-  refine ⟨hGood, hCompl, hSucc, hBoutBeta, hBoutRegA, ?_⟩
+  have hBP := hBoutPoly Btree hBtree (by with_reducible exact hlogBtree) eta rho heta
+    (by with_reducible exact le_rfl) hrhoParam.2.2.2.1.le Bfinal hB.1
+    (by with_reducible exact hlogBfinal)
+  with_reducible refine ⟨hx.2.1, hx.2.2.1, hx.2.2.2, hBP.1, hBP.2, ?_⟩
   intro seed hseed
   have hrootProfile := hprofile seed 0 L (Nat.zero_le L) le_rfl
-  have hcloseRoot : Submodule.IsCloseTo (3 / 200 : ℝ) (nativeFullIntervalSpace L q
-      (balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed) (4 * ell) hwidth 0 L))
-      G := (isViable_fullInterval_iff_isCloseTo _ G).mp hseed.1
+  have hseed1 := hseed.1
+  have hcloseRoot := (isViable_fullInterval_iff_isCloseTo _ G).mp hseed1
   have hDN : 1 ≤ Dcommon * Nfinal := by
     have hrho0 : 0 < rho := hrhoParam.2.2.1
     have hD0 : (0 : ℝ) < D := by exact_mod_cast Nat.zero_lt_one.trans_le hD1
     have hNf : 1 ≤ Nfinal := Nat.one_le_ceil_iff.mpr (by positivity)
     simpa only [one_mul] using Nat.mul_le_mul (hDtree.trans (Nat.le_max_left Dtree b)) hNf
-  have hE := henergy xi seed hseed
+  have hE := henergy xi seed (by with_reducible exact hseed)
+  have hrootSpan : IsIntervalSpanWithRankBound L q 0 L M xi
+      (balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed) _ hwidth 0 L) :=
+    by with_reducible exact hrootProfile.2
   have hMPS0 : ∀ z ∈ nativeFullIntervalSpace L q
-      (balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed) (4 * ell) hwidth 0 L),
+      (balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed) _ hwidth 0 L),
       IsOpenMPS L q Bout (fun x ↦ z x) := fun z hz ↦
-    isOpenMPS_of_mem_nativeFullIntervalSpace_of_trimming_rank_bound hDN hrootProfile.2 hz
-  have hterm := hterminal M _ hrootProfile.1 hcloseRoot
-  dsimp only [Bout, xi, Nfinal, Dcommon, b, n, rho, Kraw, c, A, Dtree, Dref, tau, a, M, k, s, D,
-    ell, v, w, m, g, rG, G, H] at hMPS0 hterm ⊢
-  exact ⟨hE, hcloseRoot, hMPS0, hterm⟩
+    isOpenMPS_of_mem_nativeFullIntervalSpace_of_trimming_rank_bound hDN hrootSpan hz
+  have hrootDim := hrootProfile.1
+  have hterm := hterminal M _ (by with_reducible exact hrootDim)
+    (by with_reducible exact hcloseRoot)
+  with_reducible exact ⟨hE, hcloseRoot, hMPS0, hterm⟩
 
 /-- **Compact uniform polynomial bound for the sample-once interleaved `D s²` Ritz output.**
 Packages the uniform polynomial parameter bounds (`D, s, M`) and all-span open-MPS bond `Bout`
@@ -497,15 +519,15 @@ theorem exists_physical_dg_sampleOnce_ritz_polynomial_bound_with_constants :
     hmain L Φ h0 h1 mu nu hmu hnu hmunu hgap beta hbeta hbeta1
   obtain ⟨_, _, _, hrest2⟩ := hrest1
   obtain ⟨_, _, _, _, _, _, hacc⟩ := hrest2
-  refine ⟨_, _, _, hD4, hs2, hMle, hDpoly, hSpoly, hMpoly, hRegA0, ?_⟩
+  with_reducible refine ⟨_, _, _, hD4, hs2, hMle, hDpoly, hSpoly, hMpoly, hRegA0, ?_⟩
   intro eta heta Z Zbeta
   obtain ⟨_, _, _, hacc2⟩ := hacc eta heta
   obtain ⟨_, _, _, hacc3⟩ := hacc2
   obtain ⟨hGood, hCompl, hSucc, hBoutBeta, hBoutRegA, hSeeds⟩ := hacc3
-  refine ⟨_, _, hBoutBeta, hBoutRegA, hGood, hCompl, hSucc, ?_⟩
+  with_reducible refine ⟨_, _, hBoutBeta, hBoutRegA, hGood, hCompl, hSucc, ?_⟩
   intro seed hseed
   obtain ⟨_, _, _, _, _, _, _, hdimR, hGR, hRG, hMPS⟩ := hSeeds seed hseed
-  exact ⟨_, hdimR, hGR, hRG, hMPS⟩
+  with_reducible exact ⟨_, hdimR, hGR, hRG, hMPS⟩
 
 /-- **Flagship high-probability sample-once interleaved `D s²` theorem at `beta = 1 / L ^ 2`
 (`L ≥ 2`).** Specializes `exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy`
@@ -631,26 +653,26 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy_high
   obtain ⟨⟨hell, hD4, hs2, hk1, hMle, _, _, _, hRegA0⟩, hrest1⟩ :=
     hmain L Φ h0 h1 mu nu hmu hnu hmunu hgap beta hbeta0 hbeta1
   obtain ⟨hDpoly, hSpoly, hMpoly⟩ := hRegA0 hreg
-  refine ⟨⟨hell, hD4, hs2, hk1, hMle, hDpoly, hSpoly, hMpoly⟩, ?_⟩
+  with_reducible refine ⟨⟨hell, hD4, hs2, hk1, hMle, hDpoly, hSpoly, hMpoly⟩, ?_⟩
   intro u bref
   obtain ⟨Btree, hBtree, hlogBtree, hrest2⟩ := hrest1
-  refine ⟨Btree, hBtree, hlogBtree, ?_⟩
+  with_reducible refine ⟨Btree, hBtree, hlogBtree, ?_⟩
   intro Dref xiMax
   obtain ⟨hxiMax, hwidth, hq, N, F, hN, hacc⟩ := hrest2
-  refine ⟨hxiMax, hwidth, hq, N, F, hN, ?_⟩
+  with_reducible refine ⟨hxiMax, hwidth, hq, N, F, hN, ?_⟩
   intro Dtree A c Kraw eta heta rho n epsilonFinal bfinal
-  obtain ⟨Bfinal, hBfinal, hlogBfinal, hacc2⟩ := hacc eta heta
-  refine ⟨Bfinal, hBfinal, hlogBfinal, ?_⟩
+  refine (hacc eta heta).elim fun Bfinal hB ↦ ?_
+  with_reducible refine ⟨Bfinal, hB.1, hB.2.1, ?_⟩
   intro b Dcommon Nfinal xi
-  obtain ⟨hxi, hxiTree, hprofile, hacc3⟩ := hacc2
-  refine ⟨hxi, hxiTree, hprofile, ?_⟩
+  have hacc2 := hB.2.2
+  with_reducible refine ⟨hacc2.1, hacc2.2.1, hacc2.2.2.1, ?_⟩
   intro Good Bout
-  obtain ⟨hGood, hCompl, _, _, hBoutRegA, hSeeds⟩ := hacc3
-  obtain ⟨hlt, _, hstrict, hreal⟩ :=
-    ALVV.one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hGood hCompl
-  dsimp only [Bout, Good, xi, Nfinal, Dcommon, b, n, rho, Kraw, c, A, Dtree, Dref, Z0,
-    tau, a, M, k, s, D, ell, v, w, m, g, rG, G, H]
-  exact ⟨hGood, hlt, hstrict, hreal, hBoutRegA hreg, hSeeds⟩
+  have hacc3 := hacc2.2.2.2
+  have hGood := hacc3.1
+  have hP := ALVV.one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL
+    hGood hacc3.2.1
+  with_reducible exact
+    ⟨hGood, hP.1, hP.2.2.1, hP.2.2.2, hacc3.2.2.2.2.1 hreg, hacc3.2.2.2.2.2⟩
 
 end SampleOnceUnifiedOutput
 
@@ -756,6 +778,12 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
   obtain ⟨hSc, Btree, hBtree, hlogBtree, _, _, _, hxiMax, hwidth, N, F, hN, hxiAll⟩ :=
     htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap beta hbeta hbeta1
   rcases hSc with ⟨hell, hD4, hs2, hsUpper, hk1, hMle, ha, _, hlogD⟩
+  replace hell : 21 ≤ ell := by with_reducible exact hell
+  replace hD4 : 4 ≤ D := by with_reducible exact hD4
+  replace hs2 : 2 ≤ s := by with_reducible exact hs2
+  replace hk1 : 1 ≤ k := by with_reducible exact hk1
+  replace hMle : M ≤ D * s ^ 2 := by with_reducible exact hMle
+  replace ha : 0 < a := by with_reducible exact ha
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
     (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
   obtain ⟨_, hA, hc, hc1, _⟩ :=
@@ -763,12 +791,13 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
   have hgammaA : gamma ≤ ‖H‖ - mu := (div_le_one hA).mp hc1
   obtain ⟨hmu0, hAL⟩ := bondInteraction_norm_sub_mu_le Φ h0 h1 hmu
   obtain ⟨_, _, hBoutPoly⟩ :=
-    hpoly L rG D s M (‖H‖ - mu) beta hrG hD4 hs2 hMle hgammaA hAL hbeta hbeta1 hlogD hsUpper
-  refine ⟨⟨hell, hD4, hs2, hk1, hMle⟩, ?_⟩
+    hpoly L rG D s M (‖H‖ - mu) beta hrG hD4 hs2 hMle hgammaA hAL hbeta hbeta1
+      (by with_reducible exact hlogD) (by with_reducible exact hsUpper)
+  with_reducible refine ⟨⟨hell, hD4, hs2, hk1, hMle⟩, ?_⟩
   intro u bref
-  refine ⟨Btree, hBtree, hlogBtree, ?_⟩
+  with_reducible refine ⟨Btree, hBtree, hlogBtree, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, hwidth, N, F, hN, ?_⟩
+  with_reducible refine ⟨hxiMax, hwidth, N, F, hN, ?_⟩
   intro Dtree A c Kraw delta hdelta0 hdeltaHalf nPrinted epsilonFinal bfinal
   have hDref : 1 ≤ Dref := Nat.mul_pos (pow_pos hrG 2) hBtree
   have hDtree : 1 ≤ Dtree := Nat.mul_pos hDref (Nat.one_le_ceil_iff.mpr (one_div_pos.mpr ha))
@@ -779,9 +808,15 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
     dsimp only [epsilonFinal]; nlinarith only [hc2, hdelta0, hdeltaHalf]
   have hepsBudget : epsilonFinal ≤ c ^ 2 * delta / 1024 := by
     dsimp only [epsilonFinal]; linarith only [mul_nonneg (sq_nonneg c) hdelta0.le]
-  obtain ⟨Bfinal, hBfinal, hlogBfinal, Ufinal, _, hUG, hGU, hUMPS⟩ :=
-    href L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap epsilonFinal heps0 heps1
-  refine ⟨Bfinal, hBfinal, hlogBfinal, ?_⟩
+  refine (href L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap epsilonFinal heps0
+    heps1).elim fun Bfinal hB ↦ ?_
+  have hBfinal := hB.1
+  have hlogBfinal := hB.2.1
+  refine Exists.elim hB.2.2 fun Ufinal hU ↦ ?_
+  have hUG := hU.2.1
+  have hGU := hU.2.2.1
+  have hUMPS := hU.2.2.2
+  with_reducible refine ⟨Bfinal, hBfinal, hlogBfinal, ?_⟩
   intro b Dcommon Nfinal xi
   have hrb : rG ≤ b := by
     have hsq : rG ≤ rG ^ 2 := by simpa only [mul_one, pow_two] using Nat.mul_le_mul_left rG hrG
@@ -789,39 +824,51 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
   have hb1 : 1 ≤ b := hrG.trans hrb
   have hcdelta : c * delta ≤ (2 * delta) / 2 := by
     change (gamma / A) * delta ≤ (2 * delta) / 2; nlinarith only [hc1, hdelta0]
-  obtain ⟨_, hDN, hxi, hxiCoarse, hxiBudget, _⟩ :=
-    Real.viable_refinement_radius_parameters (L := L) hrG hrb hDtree hD1
-      (mul_pos hc hdelta0) hcdelta
+  have hR := Real.viable_refinement_radius_parameters (L := L) hrG hrb hDtree hD1
+    (mul_pos hc hdelta0) hcdelta
+  have hDN : 1 ≤ Dcommon * Nfinal := by with_reducible exact hR.2.1
+  have hxi : 0 < xi := by with_reducible exact hR.2.2.1
+  have hxiCoarse : xi ≤ 1 / (1000 * (Dtree : ℝ) * Real.sqrt ((L : ℝ) + 1)) := by
+    with_reducible exact hR.2.2.2.1
+  have hxiBudget : xi * Real.sqrt (((L - 1 : ℕ) : ℝ) * (b : ℝ) ^ 2) ≤ c * delta / 48 := by
+    with_reducible exact hR.2.2.2.2.1
   have hxiTree : xi ≤ xiMax :=
     hxiCoarse.trans (Real.interleaved_single_base_tree_radius_le hDref ha)
-  obtain ⟨hprofile, hGood, hCompl, hSucc⟩ := hxiAll xi hxi hxiTree
-  refine ⟨hxi, hxiTree, hprofile, ?_⟩
+  have hx := hxiAll xi hxi (by with_reducible exact hxiTree)
+  have hprofile := hx.1
+  with_reducible refine ⟨hxi, hxiTree, hprofile, ?_⟩
   intro Good Bout Z Zbeta
   have hrhoLeDelta : delta * gamma / (2 * A + delta * gamma) ≤ delta := by
     have hden : gamma ≤ 2 * A + delta * gamma := by nlinarith only [hgammaA, hgamma, hdelta0]
     exact (div_le_iff₀ (by positivity)).mpr (by nlinarith only [hden, hdelta0])
-  obtain ⟨hBoutBeta, hBoutRegA⟩ := hBoutPoly Btree hBtree hlogBtree delta delta hdelta0
-    hrhoLeDelta (by linarith only [hdeltaHalf]) Bfinal hBfinal hlogBfinal
-  obtain ⟨hnPos, hnLog⟩ := printed_final_refinement_steps_ge ‖H‖ mu gamma delta
+  have hBP0 := hBoutPoly Btree hBtree (by with_reducible exact hlogBtree) delta delta hdelta0
+    (by with_reducible exact hrhoLeDelta) (by linarith only [hdeltaHalf]) Bfinal hBfinal
+  have hBP := hBP0 (by with_reducible exact hlogBfinal)
+  have hnSteps := printed_final_refinement_steps_ge ‖H‖ mu gamma delta
     hdelta0 hdeltaHalf hgamma hmu0 hgammaA
-  refine ⟨hGood, hCompl, hSucc, hBoutBeta, hBoutRegA, ?_⟩
+  have hnPos : 0 < nPrinted := hnSteps.1
+  with_reducible refine ⟨hx.2.1, hx.2.2.1, hx.2.2.2, hBP.1, hBP.2, ?_⟩
   intro seed hseed S0 S W
   have hrootProfile := hprofile seed 0 L (Nat.zero_le L) le_rfl
   have hcloseRoot : Submodule.IsCloseTo (3 / 200 : ℝ) (nativeFullIntervalSpace L q S0) G :=
     (isViable_fullInterval_iff_isCloseTo S0 G).mp hseed.1
+  have hrootDim : Module.finrank ℂ S0 ≤ M := by with_reducible exact hrootProfile.1
   have hxiBudget' : xi * Real.sqrt (((L - 1 : ℕ) : ℝ) * (b ^ 2 : ℕ)) ≤ c * delta / 48 := by
     simpa only [Nat.cast_pow] using hxiBudget
-  obtain ⟨hcloseW, hdimS, _⟩ := physical_dg_filterTrimIterate_of_log_bound_isCloseTo Φ h0 mu nu
+  have hW := physical_dg_filterTrimIterate_of_log_bound_isCloseTo Φ h0 mu nu
     gamma hgamma hmu hnu hmunu hgap b hb1 Ufinal epsilonFinal delta xi (3 / 200)
     heps0.le hdelta0 (by linarith only [hdeltaHalf]) hxi (by norm_num) (by norm_num)
-    hGU hUG hUMPS hepsBudget hxiBudget' S0 hcloseRoot nPrinted hnPos hnLog
-  obtain ⟨mStep, hmStep⟩ := Nat.exists_eq_succ_of_ne_zero hnPos.ne'
+    (by with_reducible exact hGU) (by with_reducible exact hUG)
+    (by with_reducible exact hUMPS) hepsBudget hxiBudget' S0 hcloseRoot nPrinted hnPos hnSteps.2
+  have hcloseW : Submodule.IsCloseTo delta W G := by with_reducible exact hW.1
+  have hdimS : Module.finrank ℂ S ≤ Module.finrank ℂ S0 := by with_reducible exact hW.2.1
+  refine (Nat.exists_eq_succ_of_ne_zero hnPos.ne').elim fun mStep hmStep ↦ ?_
   have hspan : IsIntervalSpanWithRankBound L q 0 L M xi S := by
-    dsimp only [S, nPrinted]; rw [hmStep]
+    dsimp only [S]; rw [hmStep]
     exact isIntervalSpanWithRankBound_fullIntervalFilterTrimIterate_succ
-      hxi Kraw S0 hrootProfile.1 mStep
-  refine ⟨hnPos, hcloseW, (isViable_fullInterval_iff_isCloseTo S G).mpr hcloseW,
-    hdimS.trans hrootProfile.1, fun z hz ↦
+      hxi Kraw S0 hrootDim mStep
+  with_reducible refine ⟨hnPos, hcloseW, (isViable_fullInterval_iff_isCloseTo S G).mpr hcloseW,
+    hdimS.trans hrootDim, fun z hz ↦
       isOpenMPS_of_mem_nativeFullIntervalSpace_of_trimming_rank_bound hDN hspan hz⟩
 
 end SampleOncePrintedStepCloseness

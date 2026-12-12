@@ -74,7 +74,7 @@ theorem map_star_signGate [NeZero d] (s : Bool) :
     (signGate (d := d) s).map (starRingEnd ℂ) = signGate s := by
   ext i j
   cases s <;> simp only [signGate, signFlip, ite_true, Bool.false_eq_true, ite_false, map_apply,
-    diagonal_apply, one_apply] <;> split_ifs <;> simp
+    diagonal_apply, Matrix.one_apply] <;> split_ifs <;> simp
 
 /-- The determinant of a sign gate is its sign. -/
 theorem det_signGate [NeZero d] (s : Bool) :
@@ -164,7 +164,7 @@ private theorem det_symplecticOrthogonalR : symplecticOrthogonalR.det = -1 := by
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [symplecticOrthogonalR, symplecticY, c, reindex_apply, kroneckerMap_apply,
-        finProdFinEquiv, Fin.divNat, Fin.modNat, one_apply]
+        finProdFinEquiv, Fin.divNat, Fin.modNat]
   rw [← det_reindex_self finProdFinEquiv, h, det_succ_row_zero]
   simp [Fin.sum_univ_succ, det_fin_three, Fin.succAbove]
   simp only [c]

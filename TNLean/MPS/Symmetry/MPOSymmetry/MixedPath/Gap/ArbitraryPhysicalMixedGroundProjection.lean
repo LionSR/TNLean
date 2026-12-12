@@ -67,7 +67,7 @@ theorem continuous_arbitraryPhysicalMixed_groundSpace_starProjection
   have : NeZero N := ⟨by omega⟩
   have hT := continuous_periodicMpvLineMap_family
     (fun γ : unitInterval => arbitraryPhysicalMixedInterpolation A₀ A₁ γ)
-    ((continuous_arbitraryPhysicalMixedInterpolation A₀ A₁).comp continuous_subtype_val) N
+    ((continuous_arbitraryPhysicalMixedInterpolation A₀ A₁).comp continuous_subtypeVal) N
   have hTinj (γ : unitInterval) :
       Function.Injective (periodicMpvLineMap (arbitraryPhysicalMixedInterpolation A₀ A₁ γ) N) :=
     periodicMpvLineMap_injective_of_mpv_ne_zero _

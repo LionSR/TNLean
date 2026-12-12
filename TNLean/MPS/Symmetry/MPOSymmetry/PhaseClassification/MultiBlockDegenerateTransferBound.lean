@@ -539,6 +539,16 @@ private theorem card_window_le_mb (N a L : ℕ) : (window N a L).card ≤ L := b
   simpa only [Finset.card_range] using
     Finset.card_le_card_of_injOn (fun k : Fin N ↦ k.val - a) hMaps hInj
 
+/-- The trace of `F ∘ P`, for the fixed-point projection `P` of a unit-trace density `ρ`, is the
+trace of `F ρ`. -/
+private theorem trace_mul_fixedPointProj_of_trace_eq_one {D : ℕ}
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρTr : Matrix.trace ρ = 1) (htr : Matrix.trace ρ ≠ 0)
+    (F : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
+    LinearMap.trace ℂ _ (F * fixedPointProj ρ htr) = Matrix.trace (F ρ) := by
+  have h1 : F * fixedPointProj ρ htr = (Matrix.traceLinearMap (Fin D) ℂ ℂ).smulRight (F ρ) := by
+    ext Z i j; simp [fixedPointProj, hρTr, mul_apply_eq_comp, map_smul]
+  rw [h1, LinearMap.trace_smulRight, Matrix.traceLinearMap_apply]
+
 /-- **Cancellation of the degenerate ground-projector commutator and thermodynamic clustering:**
 for a family `C : ∀ x : Fin s, MPSTensor d (D x)` of normal trace-preserving
 `BlocksNotGaugePhaseEquiv` MPS blocks with faithful stationary densities `ρ x`, as `n → ∞` on
@@ -591,14 +601,7 @@ theorem tendsto_degenerate_ground_projector_commutator_zero
   intro htr Aop Bop P₀ ψ
   have htrAll : ∀ y : Fin s, Matrix.trace (ρ y) ≠ 0 :=
     fun y ↦ by rw [hρTr y]; exact one_ne_zero
-  have hFP : ∀ (y : Fin s) (F : Matrix (Fin (D y)) (Fin (D y)) ℂ →ₗ[ℂ]
-      Matrix (Fin (D y)) (Fin (D y)) ℂ),
-      LinearMap.trace ℂ _ (F * fixedPointProj (ρ y) (htrAll y)) = Matrix.trace (F (ρ y)) := by
-    intro y F
-    have h1 : F * fixedPointProj (ρ y) (htrAll y) =
-        (Matrix.traceLinearMap (Fin (D y)) ℂ ℂ).smulRight (F (ρ y)) := by
-      ext Z i j; simp [fixedPointProj, hρTr y, Module.End.mul_apply, map_smul]
-    rw [h1, LinearMap.trace_smulRight, Matrix.traceLinearMap_apply]
+  have hFP := fun y ↦ trace_mul_fixedPointProj_of_trace_eq_one (hρTr y) (htrAll y)
   have hFP_apply : ∀ (y : Fin s) (Z : Matrix (Fin (D y)) (Fin (D y)) ℂ),
       fixedPointProj (ρ y) (htrAll y) Z = Matrix.trace Z • ρ y := fun y Z ↦ by
     simp [fixedPointProj, hρTr y]
@@ -743,7 +746,7 @@ theorem tendsto_degenerate_ground_projector_commutator_zero
       mul_add, map_add, hFP x, limitCorrelator_eq_compl_pow_of_pos (C x) (ρ x) htr (hTP x)
         (hρFix x) L X Y ht]
     congr 1
-    simp only [Module.End.mul_apply, pow_eq_fixedPointProj_add_compl_pow _ htr
+    simp only [mul_apply_eq_comp, pow_eq_fixedPointProj_add_compl_pow _ htr
         (Kraus.isTracePreservingMap_mapLM_of_isTP _ (hTP x)) (hρFix x) ht,
       LinearMap.add_apply, hFP_apply, map_add, map_smul, Matrix.trace_add,
       Matrix.trace_smul, smul_eq_mul, α, β]; ring
@@ -884,7 +887,7 @@ theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
     have hNormY := norm_placeAlong_le (X := fun _ ↦ Fin d) wY Y
     have hCard : (F.card : ℝ) ≤ L x := by exact_mod_cast card_window_le_mb N 0 (L x)
     exact hEst.trans (by gcongr)
-  simpa only [← Real.exp_nat_mul, mul_comm (t : ℝ) (-κ)] using hle
+  simpa only [← Real.exp_natCast_mul, mul_comm (t : ℝ) (-κ)] using hle
 
 end UniformTransferBound
 

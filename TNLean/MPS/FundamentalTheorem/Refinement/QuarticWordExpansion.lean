@@ -146,7 +146,6 @@ def conjByMat {d : ℕ} (P Pinv : Matrix (Fin d) (Fin d) ℂ)
      fun M => by
        calc Pinv * (P * M * Pinv) * P = (Pinv * P) * M * (Pinv * P) := by simp [Matrix.mul_assoc]
          _ = M := by simp [hPiP]⟩
-    (by simp [hPiP])
     (fun A B => by
       calc Pinv * (A * B) * P = Pinv * A * (P * Pinv) * B * P := by simp [hPPi, Matrix.mul_assoc]
         _ = (Pinv * A * P) * (Pinv * B * P) := by simp [Matrix.mul_assoc])
@@ -186,7 +185,7 @@ private theorem submodule_map_transpose_pow {d : ℕ}
       (S.map (Matrix.transposeLinearEquiv (Fin d) (Fin d) ℂ ℂ).toLinearMap) ^ n
   | 0 => by
     ext x; simp only [pow_zero, Submodule.one_eq_span, Submodule.mem_map,
-      Submodule.mem_span_singleton, LinearEquiv.coe_coe, Matrix.transposeLinearEquiv_apply]
+      Submodule.mem_span_singleton, LinearEquiv.coe_toLinearMap, Matrix.transposeLinearEquiv_apply]
     exact ⟨fun ⟨_, ⟨c, rfl⟩, h⟩ => ⟨c, by
         change (c • (1 : Matrix (Fin d) (Fin d) ℂ))ᵀ = x at h
         rwa [Matrix.transpose_smul, Matrix.transpose_one] at h⟩,
@@ -225,7 +224,7 @@ theorem hasWordExpansion_iff_transpose {d : ℕ}
       rw [hidx, hidx']
   have hMapInv (A : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) :
       (A.map trEquiv.toLinearMap).map trEquiv.toLinearMap = A := by
-    ext M; simp only [Submodule.mem_map, LinearEquiv.coe_coe, trEquiv,
+    ext M; simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap, trEquiv,
       Matrix.transposeLinearEquiv_apply]
     exact ⟨fun ⟨_, ⟨N, hN, rfl⟩, h⟩ => by simpa [← h] using hN,
       fun hM => ⟨Mᵀ, ⟨M, hM, rfl⟩, Matrix.transpose_transpose M⟩⟩
@@ -372,8 +371,9 @@ theorem no_right_ker_of_irreducible {d : ℕ} (hd : 2 ≤ d)
   have h1 := finrank_span_singleton (K := ℂ) hx0
   rcases hIrr (ℂ ∙ x) (fun M hM _ hv => by
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hv
-    rw [Matrix.mulVec_smul, hx M hM, smul_zero]; exact Submodule.zero_mem _) with h | h <;>
-    (rw [h] at h1; simp [finrank_bot, finrank_top] at h1; try omega)
+    rw [Matrix.mulVec_smul, hx M hM, smul_zero]; exact Submodule.zero_mem _) with h | h
+  · rw [h] at h1; simp at h1
+  · rw [h] at h1; simp [finrank_top] at h1; omega
 
 /-- An irreducible subspace of `M_d(ℂ)` (`d ≥ 2`) has trivial common left kernel. -/
 theorem no_left_ker_of_irreducible {d : ℕ} (hd : 2 ≤ d)
@@ -413,7 +413,7 @@ theorem finrank_dotProduct_annihilator_add {d : ℕ} (U : Submodule ℂ (Fin d �
       refine Finset.sum_eq_zero fun i _ => ?_
       have hxi : (bU i : Fin d → ℂ) ⬝ᵥ x = 0 := congrFun hx i
       rw [smul_dotProduct, hxi, smul_zero]
-    · intro hx; exact funext fun i => hx (bU i).1 (bU i).2
+    · intro hx; exact funext fun i => hx (bU i).val (bU i).property
   have hRange : range f = ⊤ := by
     by_contra hne
     obtain ⟨ψ, hψne, hψker⟩ := (range f).exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hne)

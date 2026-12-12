@@ -91,7 +91,7 @@ private theorem oneSite_col_of_row_bondDim_one {d χ : ℕ} {T : MPOTensor d χ}
   have h := congrFun (congrFun h1 i) j
   rw [Matrix.mul_apply] at h
   simp only [Matrix.conjTranspose_apply, Matrix.of_apply, Matrix.one_apply] at h
-  ext α β; rw [Fin.ext (by omega : α.1 = z.1), Fin.ext (by omega : β.1 = z.1)]
+  ext α β; rw [Fin.ext (by omega : α.val = z.val), Fin.ext (by omega : β.val = z.val)]
   simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.ite_apply,
     Matrix.one_apply, Matrix.zero_apply]
   simp_rw [Fintype.sum_eq_single z fun a ha ↦ absurd (Fin.ext (by omega)) ha]; exact h
@@ -784,13 +784,13 @@ theorem oneSiteIsometry_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1) (hχ₁ :
       · simpa [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.ite_apply,
           Matrix.one_apply] using congrFun (congrFun (hO₀ a p q) α) β
       · simpa [Fintype.sum_sigma, Fintype.sum_prod_type,
-          Fin.ext (by have := hχ₀ a; omega : α.1 = β.1)] using
+          Fin.ext (by have := hχ₀ a; omega : α.val = β.val)] using
           cross_row_sum_bondDim_one (hχ₀ a) (D.VA₀ a) (D.WA₀ a) (D.VA₁ a) (D.WA₁ a)
             (hIsoA₀ a) (hIsoA₁ a) (fun x y μ ↦ (D.hA₀ a x).retract ⟨y, μ⟩)
             (fun x y μ ↦ (D.hA₁ a x).retract ⟨y, μ⟩)
             (fun x _ _ _ _ h ↦ (D.hA₁ a x).orthogonal _ _ h) (hM_col a) y y' r r' s' s'' α β
       · simpa [Fintype.sum_sigma, Fintype.sum_prod_type,
-          Fin.ext (by have := hχ₁ a; omega : α.1 = β.1)] using
+          Fin.ext (by have := hχ₁ a; omega : α.val = β.val)] using
           cross_row_sum_bondDim_one (hχ₁ a) (D.VA₁ a) (D.WA₁ a) (D.VA₀ a) (D.WA₀ a)
             (hIsoA₁ a) (hIsoA₀ a) (fun x y μ ↦ (D.hA₁ a x).retract ⟨y, μ⟩)
             (fun x y μ ↦ (D.hA₀ a x).retract ⟨y, μ⟩)
@@ -826,12 +826,12 @@ theorem oneSiteIsometry_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1) (hχ₁ :
       · simpa [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.ite_apply,
           Matrix.one_apply] using congrFun (congrFun (hO₀_col a p q) α) β
       · simpa [Fintype.sum_sigma, Fintype.sum_prod_type,
-          Fin.ext (by have := hχ₁ a; omega : α.1 = β.1)] using
+          Fin.ext (by have := hχ₁ a; omega : α.val = β.val)] using
           cross_col_sum_bondDim_one (hχ₀ a) (hχ₁ a) (D.VA₀ a) (D.WA₀ a) (D.VA₁ a) (D.WA₁ a)
             (hIsoA₀ a) (hIsoA₁ a) (fun x y μ ↦ (hWV a x y μ).1) (fun x y μ ↦ (hWV a x y μ).2)
             (hM_col a) (hM_row a) x x' k k' l l' α β
       · simpa [Fintype.sum_sigma, Fintype.sum_prod_type,
-          Fin.ext (by have := hχ₀ a; omega : α.1 = β.1)] using
+          Fin.ext (by have := hχ₀ a; omega : α.val = β.val)] using
           cross_col_sum_bondDim_one (hχ₁ a) (hχ₀ a) (D.VA₁ a) (D.WA₁ a) (D.VA₀ a) (D.WA₀ a)
             (hIsoA₁ a) (hIsoA₀ a) (fun x y μ ↦ (hWV a x y μ).2) (fun x y μ ↦ (hWV a x y μ).1)
             (hM_col a) (hM_row a) x x' k k' l l' α β

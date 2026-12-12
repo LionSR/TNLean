@@ -610,10 +610,9 @@ private theorem jointMixedMPO_fusion_11 (a b : Fin r)
   simp only [jointMixedMPOLetter, zero_mul, Finset.sum_const_zero, zero_add]
   rcases α with α | α <;> rcases β with β | β <;> rcases γ with γ | γ <;> rcases δ with δ | δ
   all_goals
-    try
-      simp only [jointMixedMPOLetter, Fintype.sum_sum_type, Matrix.mul_apply,
-        mixedEndpointFusionSynthesis, mixedEndpointFusionAnalysis, zero_mul, mul_zero,
-        Finset.sum_const_zero, add_zero, zero_add]
+    simp only [jointMixedMPOLetter, Fintype.sum_sum_type, Matrix.mul_apply,
+      mixedEndpointFusionSynthesis, mixedEndpointFusionAnalysis, zero_mul, mul_zero,
+      Finset.sum_const_zero, add_zero, zero_add]
   · have h := congrFun (congrFun ((hF₁ a b).letter (p₀, q₀))
       (finProdFinEquiv (α, β))) (finProdFinEquiv (γ, δ))
     simp only [MPOTensor.mulTensor, Matrix.sum_apply, Matrix.kroneckerMap_apply,
@@ -644,10 +643,9 @@ private theorem jointMixedMPO_fusion_01 (a b : Fin r) (x y : Fin s)
   simp only [jointMixedMPOLetter, mul_zero, Finset.sum_const_zero, add_zero, zero_add]
   rcases α with α | α <;> rcases β with β | β <;> rcases γ with γ | γ <;> rcases δ with δ | δ
   all_goals
-    try
-      simp only [jointMixedMPOLetter, Fintype.sum_sum_type, Matrix.mul_apply,
-        mixedEndpointFusionSynthesis, mixedEndpointFusionAnalysis, zero_mul, mul_zero,
-        Finset.sum_const_zero, add_zero, zero_add]
+    simp only [jointMixedMPOLetter, Fintype.sum_sum_type, Matrix.mul_apply,
+      mixedEndpointFusionSynthesis, mixedEndpointFusionAnalysis, zero_mul, mul_zero,
+      Finset.sum_const_zero, add_zero, zero_add]
   · have hcross := blockCrossEndpoint_fusion_entry VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁
       hF₀ hA₀ hF₁ hA₁ hInj₀ hInj₁ hD₀ hD₁ one_pos one_pos hSpan₀ hSpan₁ a b x y hL
       p₁ q₁ p₂ q₂ α β γ δ
@@ -680,10 +678,9 @@ private theorem jointMixedMPO_fusion_10 (a b : Fin r) (x y : Fin s)
   simp only [jointMixedMPOLetter, mul_zero, Finset.sum_const_zero, add_zero, zero_add]
   rcases α with α | α <;> rcases β with β | β <;> rcases γ with γ | γ <;> rcases δ with δ | δ
   all_goals
-    try
-      simp only [jointMixedMPOLetter, Fintype.sum_sum_type, Matrix.mul_apply,
-        mixedEndpointFusionSynthesis, mixedEndpointFusionAnalysis, zero_mul, mul_zero,
-        Finset.sum_const_zero, add_zero, zero_add]
+    simp only [jointMixedMPOLetter, Fintype.sum_sum_type, Matrix.mul_apply,
+      mixedEndpointFusionSynthesis, mixedEndpointFusionAnalysis, zero_mul, mul_zero,
+      Finset.sum_const_zero, add_zero, zero_add]
   · have hcross := blockCrossEndpoint_fusion_entry VF₁ WF₁ VA₁ WA₁ VF₀ WF₀ VA₀ WA₀
       hF₁ hA₁ hF₀ hA₀ hInj₁ hInj₀ hD₁ hD₀ one_pos one_pos hSpan₁ hSpan₀ a b x y hL.symm
       p₁ q₁ p₂ q₂ α β γ δ

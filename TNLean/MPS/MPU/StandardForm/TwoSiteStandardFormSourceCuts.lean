@@ -292,7 +292,7 @@ private theorem exists_right_inverse_of_rank_eq_card
     ∃ Z : Matrix b a ℂ, M * Z = 1 := by
   have hrange : LinearMap.range M.mulVecLin = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    simpa only [Matrix.rank, Module.finrank_pi] using hM
+    simpa only [← Matrix.finrank_range_mulVecLin, Module.finrank_pi] using hM
   exact Matrix.mulVec_surjective_iff_exists_right_inverse.mp
     (LinearMap.range_eq_top.mp hrange)
 

@@ -323,7 +323,7 @@ private theorem rightVerticalRepresentative_transferMap :
   norm_num [rightVerticalRepresentative,
     MPOTensor.verticalTensor_apply, rightMPO, rightMatrix,
     Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.smul_apply,
-    Fin.sum_univ_two, Fin.sum_univ_one];
+    Fin.sum_univ_two, Fin.sum_univ_one, map_ofNat];
     ring_nf
 
 private theorem leftVerticalRepresentative_isNormalTensor :
@@ -538,7 +538,7 @@ private noncomputable def rightAlgebraClause :
     have h : (0 : ℂ) < ((4 / 5 : ℝ) : ℂ) :=
       Complex.zero_lt_real.mpr (by norm_num)
     convert h using 1
-    all_goals norm_num
+    norm_num
   · intro L _hL α β
     fin_cases α
     fin_cases β
@@ -595,7 +595,7 @@ noncomputable def rightClause : BNTAlgebraTensorClause rightMPO where
     have h : (0 : ℂ) < ((5 / 4 : ℝ) : ℂ) :=
       Complex.zero_lt_real.mpr (by norm_num)
     convert h using 1
-    all_goals norm_num
+    norm_num
   coisometry := oneVerticalCoisometry_coisometry
   isBasisOfNormalTensors := right_isBasisOfNormalTensors
   forward := oneVertical_forward rightMPO (5 / 4) rightVerticalRepresentative

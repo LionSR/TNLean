@@ -281,9 +281,11 @@ theorem exists_ld_tree_reference_bond_log_bound (etaLD : ℝ) (hLD : 0 < etaLD) 
       hRaw.eigenvectorBasis hRaw.eigenvalues (by nlinarith only [hw, hKlevR]))
   have hBK_le : BK ≤ Btree := le_floor_exp_of_log_le hBK
     (hlogBK.trans (ldBasisLogBound_mono hK hKK' hLD (by positivity)
-      (by nlinarith only [hw, hKlevR]) hq hrK (by norm_num) (by norm_num)))
-  exact ⟨_, hGV, hVG, fun v hv' ↦ (hMPS v hv').mono
-    ((Nat.mul_le_mul (Nat.mul_le_mul_right rG hrK) hBK_le).trans_eq (by dsimp only [Dref]; ring))⟩
+      (by nlinarith only [hw, hKlevR]) hq (by with_reducible exact hrK) (by norm_num)
+      (by norm_num)))
+  have hbd : Module.finrank ℂ (G (etaLD - 3 * w * (Klev : ℝ))) * rG * BK ≤ Dref :=
+    (Nat.mul_le_mul (Nat.mul_le_mul_right rG hrK) hBK_le).trans_eq (by dsimp only [Dref]; ring)
+  exact ⟨_, hGV, hVG, fun v hv' ↦ (hMPS v hv').mono (by with_reducible exact hbd)⟩
 
 /-- Explicit polynomial and logarithmic upper bounds on the refined root MPS bond dimension
 `Bout = M * ⌈256 * DrefR² * (L + 1) * M / delta'²⌉` in terms of `DrefR`, `L + 1`, `M`, and
@@ -461,28 +463,48 @@ theorem exists_ld_root_refinement_orthonormal_ritz_output (etaLD : ℝ) (hLD : 0
   have hDrefR1 : 1 ≤ DrefR := by
     simpa only [DrefR, one_mul] using Nat.mul_le_mul (Nat.mul_le_mul hrInner hrG) hBref
   set M : ℕ := ldRefinementGeneratorCount Cr q m count w delta'
-  obtain ⟨hBout1, hBout_poly, hBout_log⟩ := refined_bond_polynomial_and_log_le (L := L)
-    ((Nat.one_le_pow _ q (by omega)).trans (le_max_left _ _)) hDrefR1 hd0 hd1.le
-  refine ⟨⟨hd0, hd1, hBref, hlogBref, hDrefR1, log_mul_mul_le hrInner hrG hBref hlogBref,
-    hBout1, hBout_poly, hBout_log⟩, fun S0 hS0 hdim0 ↦ ?_⟩
-  obtain ⟨B, hB, hlogB, R, hdesc, hclose, _, hRMPS⟩ :=
-    hrefine L q m w hq hqm hw Φ h0 h1 eta hbuffer hetaLD count S0 hS0 hdim0 delta' hd0 hd1.le
+  obtain ⟨hBout1, hBout_poly, hBout_log⟩ :
+      let Bout := ldRefinedOutputBond Cr K' L q m count rInner rG etaLD w (etaLD - x) delta'
+      1 ≤ Bout ∧ (Bout : ℝ) ≤ 257 * (DrefR : ℝ) ^ 2 * ((L : ℝ) + 1) * (M : ℝ) ^ 2 / delta' ^ 2 ∧
+        Real.log (Bout : ℝ) ≤ Real.log 257 + 2 * Real.log (DrefR : ℝ) +
+          Real.log ((L : ℝ) + 1) + 2 * Real.log (M : ℝ) + 2 * Real.log (1 / delta') :=
+    refined_bond_polynomial_and_log_le (L := L) (M := M)
+      ((Nat.one_le_pow _ q (by omega)).trans (le_max_left _ _)) hDrefR1 hd0 hd1.le
+  refine ⟨⟨hd0, hd1, by with_reducible exact hBref, by with_reducible exact hlogBref,
+    by with_reducible exact hDrefR1,
+    by with_reducible exact log_mul_mul_le hrInner hrG hBref hlogBref,
+    by with_reducible exact hBout1, by with_reducible exact hBout_poly,
+    by with_reducible exact hBout_log⟩, fun S0 hS0 hdim0 ↦ ?_⟩
+  have hR := hrefine L q m w hq hqm hw Φ h0 h1 eta hbuffer hetaLD count S0
+      (by with_reducible exact hS0) hdim0 delta' hd0 hd1.le
+  obtain ⟨B, hB, hlogB, R, hdesc, hclose, _, hRMPS⟩ := hR
+  replace hclose : Submodule.IsCloseTo delta' (nativeFullIntervalSpace L q R) (G x) := by
+    with_reducible exact hclose
   have hB_le : B ≤ Bref := le_floor_exp_of_log_le hB (hlogB.trans (ldBasisLogBound_mono
-    hK hKK' hLD hv_pos le_rfl hq le_rfl (by positivity) (by linarith only [hd1])))
+    hK hKK' hLD hv_pos le_rfl hq (by with_reducible exact le_rfl) (by positivity)
+    (by linarith only [hd1])))
   have hRnMPS : ∀ y ∈ nativeFullIntervalSpace L q R,
       IsOpenMPS L q (ldRefinedOutputBond Cr K' L q m count rInner rG etaLD w (etaLD - x) delta')
         (fun z ↦ y z) := by
     have hDle : ((rInner * rG * B : ℕ) : ℝ) ≤ ((rInner * rG * Bref : ℕ) : ℝ) := by
       exact_mod_cast Nat.mul_le_mul_left (rInner * rG) hB_le
-    have hbond : M * ⌈256 * ((rInner * rG * B : ℕ) : ℝ) ^ 2 * ((L : ℝ) + 1) * (M : ℝ) /
-        delta' ^ 2⌉₊ ≤ ldRefinedOutputBond Cr K' L q m count rInner rG etaLD w (etaLD - x) delta' :=
+    have hbond : ldRefinementGeneratorCount Cr q m count w delta' *
+        ⌈256 * ((rInner * rG * B : ℕ) : ℝ) ^ 2 * ((L : ℝ) + 1) *
+          (ldRefinementGeneratorCount Cr q m count w delta' : ℝ) / delta' ^ 2⌉₊ ≤
+        ldRefinedOutputBond Cr K' L q m count rInner rG etaLD w (etaLD - x) delta' :=
       Nat.mul_le_mul_left M (Nat.ceil_mono (by gcongr))
-    rintro _ ⟨y, hy, rfl⟩; exact (hRMPS y hy).mono hbond
-  obtain ⟨ψ, hψ, hψmem, hψE⟩ :=
-    Matrix.exists_orthonormal_ritz_energy_le hRaw hx hδ (nativeFullIntervalSpace L q R) hclose
-  refine ⟨R, ψ, hdesc.imp id (fun ⟨Nδ, Fδ, hNδ, hR⟩ ↦ ?_), hclose, hRnMPS, hψ, hψmem,
-    fun i ↦ hRnMPS (ψ i) (Submodule.ritzSubspace_le _ _ _ (hψmem i)), hψE⟩
-  exact ⟨B, Nδ, Fδ, hB, hB_le, hNδ, hR⟩
+    dsimp only [ldRefinementGeneratorCount] at hbond
+    rintro _ ⟨y, hy, rfl⟩; exact (hRMPS y hy).mono (by with_reducible exact hbond)
+  have hritz := Matrix.exists_orthonormal_ritz_energy_le hRaw hx hδ (nativeFullIntervalSpace L q R)
+  have hclose' := hclose
+  dsimp only [delta', ldOutputAccuracy] at hclose'
+  obtain ⟨ψ, hψ, hψmem, hψE⟩ := hritz (by with_reducible exact hclose')
+  have hψR (i) : ψ i ∈ nativeFullIntervalSpace L q R :=
+    Submodule.ritzSubspace_le _ _ _ (hψmem i)
+  unfold HasLDRefinedRitzOutput
+  with_reducible refine ⟨R, ψ, hdesc.imp id (fun ⟨Nδ, Fδ, hNδ, hR⟩ ↦ ?_), hclose, hRnMPS, hψ,
+      hψmem, fun i ↦ hRnMPS (ψ i) (hψR i), hψE⟩
+  with_reducible exact ⟨B, Nδ, Fδ, hB, hB_le, hNδ, hR⟩
 
 /-- Both halves of an interval of length `n ≥ 2` strictly decrease `Nat.clog 2`. -/
 private theorem clog_half_lt {n : ℕ} (hn : 2 ≤ n) :
@@ -657,7 +679,8 @@ theorem exists_physical_ld_canonical_tree_output (etaLD : ℝ) (hLD : 0 < etaLD)
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
   obtain ⟨hBtree, hlogBtree, hDref, hlogDref, hUref⟩ :=
     htreeRef K (le_max_left _ _) L q w hq hw Φ h0 h1
-  refine ⟨hBtree, hlogBtree, hDref, hlogDref, ?_⟩
+  with_reducible refine ⟨hBtree, hlogBtree, hDref, hlogDref, ?_⟩
+  replace hDref : 1 ≤ Dref := by with_reducible exact hDref
   intro xi beta hbeta hbeta1 A s count power Good
   obtain ⟨hs, hscount, htail, hfailure⟩ :=
     Real.viable_node_uniform_sampling_size hD hrG hbeta hbeta1.le
@@ -666,19 +689,22 @@ theorem exists_physical_ld_canonical_tree_output (etaLD : ℝ) (hLD : 0 < etaLD)
   have hxi1 : xi ≤ 1 := by
     have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) L]
     have hprod := one_le_mul_of_one_le_of_one_le
-      (by exact_mod_cast hDref : (1 : ℝ) ≤ Dref) (Real.one_le_sqrt.mpr hL1)
+      (by exact_mod_cast hDref : (1 : ℝ) ≤ Dref)
+      (Real.one_le_sqrt.mpr hL1)
     dsimp only [xi]; exact (div_le_iff₀ (by positivity)).mpr (by nlinarith only [hprod])
   have hleaf : q ^ width ≤ count := Nat.viable_tree_leaf_count_le hqmi hmi2 hell1 hs
   have hcount : D ^ (2 * power) * s ≤ count := by
     rw [Nat.mul_comm 2 power, pow_mul]; exact (Nat.viable_node_power_bounds hD hs).2.2.2
   have hfinrank := finrank_balancedIntervalSpace_canonicalWordTrimOperation_le hwidth (by omega)
-    N F hN hxi.le hxi1 hleaf hcount
+    N F hN hxi.le (by with_reducible exact hxi1) (by with_reducible exact hleaf)
+    (by with_reducible exact hcount)
   have hGoodMeas : MeasurableSet Good :=
     measurableSet_canonicalWordTrimTreeGoodOfTargets hwidth N F power s xi target (3 / 200)
   have hGoodCompl : intervalSamplingMeasure L q Goodᶜ ≤
       ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta := by
     apply intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le hwidth (by omega) N F
-      hN hxi.le hxi1 hleaf hcount target (by norm_num)
+      hN hxi.le (by with_reducible exact hxi1) (by with_reducible exact hleaf)
+      (by with_reducible exact hcount) target (by norm_num)
     intro J; obtain ⟨⟨p, r⟩, hpr, hrL, hlongJ⟩ := J; dsimp only
     intro hpk hkr S1 S2 hS1 hS2 hd1 hd2
     obtain ⟨hleft, hright⟩ := clog_half_lt (n := r - p) (by omega)
@@ -693,9 +719,11 @@ theorem exists_physical_ld_canonical_tree_output (etaLD : ℝ) (hLD : 0 < etaLD)
     have hetaLD : etaJ ≤ etaLD := by
       dsimp only [etaJ]; nlinarith only [hw, Nat.cast_nonneg (α := ℝ) Klev]
     have hchild (a b : ℕ) (hab : Nat.clog 2 (b - a) + 1 ≤ Nat.clog 2 (r - p)) :
-        G etaJ ≤ target a b := hGmono (by
-      have hle : (Nat.clog 2 (b - a) : ℝ) ≤ Klev := by exact_mod_cast (by omega : _ ≤ Klev)
-      dsimp only [etaJ]; nlinarith only [hle, hw])
+        G etaJ ≤ target a b := by
+      have h := @hGmono etaJ (etaLD - 3 * w * Nat.clog 2 (b - a)) (by
+        have hle : (Nat.clog 2 (b - a) : ℝ) ≤ Klev := by exact_mod_cast (by omega : _ ≤ Klev)
+        dsimp only [etaJ]; nlinarith only [hle, hw])
+      with_reducible exact h
     have hS1' := hS1.of_target_le (Submodule.map_mono (hchild p (p + (r - p) / 2)
       (by simpa only [Nat.add_sub_cancel_left] using hleft)))
     have hS2' := hS2.of_target_le (Submodule.map_mono (hchild (p + (r - p) / 2) r
@@ -713,7 +741,9 @@ theorem exists_physical_ld_canonical_tree_output (etaLD : ℝ) (hLD : 0 < etaLD)
         exact (himprove a S delta hS hdelta).2) S1 S2 hS1' hS2' hd1 hd2
     have hdimThi : Module.finrank ℂ (Thi.map RC.toLinearEquiv.toLinearMap) ≤ rG := by
       rw [LinearEquiv.finrank_map_eq]
-      exact (hupper.finrank_le (by norm_num)).trans (Submodule.finrank_mono (hGmono hetaLD))
+      have hThi := hupper.finrank_le (by norm_num)
+      have hGle := Submodule.finrank_mono (hGmono hetaLD)
+      with_reducible exact hThi.trans hGle
     refine (measure_mono ?_).trans (hbad.trans (ENNReal.ofReal_le_ofReal
       (((sampling_failure_mono hdimThi).trans (hfailure _
         (((finrank_adjacentIntervalMerge_le hpk hkr S1 S2).trans
@@ -724,6 +754,14 @@ theorem exists_physical_ld_canonical_tree_output (etaLD : ℝ) (hLD : 0 < etaLD)
       have : (1 : ℝ) ≤ (s : ℝ) ^ 2 := one_le_pow₀ (Nat.one_le_cast.mpr hs)
       exact (div_le_iff₀ (by linarith)).mpr (by nlinarith)
     obtain ⟨Uref, hGU, hUG, hUMPS⟩ := hUref (Klev + 1) (by omega) hKL'
+    replace hGU : Submodule.IsCloseTo (1 / 10000)
+        (G (etaLD - 3 * w * ((Klev + 1 : ℕ) : ℝ))) Uref := by
+      with_reducible exact hGU
+    replace hUG : Submodule.IsCloseTo (1 / 10000) Uref
+        (G (etaLD - 3 * w * ((Klev + 1 : ℕ) : ℝ))) := by
+      with_reducible exact hUG
+    replace hUMPS : ∀ v ∈ Uref, IsOpenMPS L q Dref (fun x ↦ v x) := by
+      with_reducible exact hUMPS
     rw [show etaLD - 3 * w * ((Klev + 1 : ℕ) : ℝ) = etaJ - 3 * w by
       dsimp only [etaJ]; push_cast; ring] at hGU hUG
     have hsmall : Submodule.IsViable (1 / 400 : ℝ)
@@ -739,7 +777,8 @@ theorem exists_physical_ld_canonical_tree_output (etaLD : ℝ) (hLD : 0 < etaLD)
       (by norm_num : (0 : ℝ) ≤ 1 / 10000) (by norm_num : (0 : ℝ) ≤ 1 / 400) hxi hGU hUG
       hUMPS _ hsmall) (by linarith only [(Real.viable_node_trimming_radius_budget (L := L)
         (D := Dref) (show r - p - 1 ≤ L by omega) hDref).2])
-  refine ⟨hscount, hfinrank, hGoodMeas, hGoodCompl,
+  refine ⟨by with_reducible exact hscount, by with_reducible exact hfinrank,
+    by with_reducible exact hGoodMeas, by with_reducible exact hGoodCompl,
     one_sub_le_probMeasure_of_compl_le (intervalSamplingMeasure L q) hGoodMeas hGoodCompl,
     fun δ hδ hδ1 ↦ ?_⟩
   obtain ⟨hBounds, hritz⟩ := hrefRitz K (le_max_right _ _) L q m w hq hqm hw Φ h0 h1 eta

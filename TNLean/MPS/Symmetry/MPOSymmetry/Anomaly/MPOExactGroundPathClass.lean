@@ -246,7 +246,7 @@ theorem MPOExactMPSGroundPath.exists_uniform_unital_normal_transfer_bound
   refine ⟨K * ((L : ℝ) + 1) * ‖X‖ * ‖Y‖, 1, fun t ht ↦ ?_⟩
   filter_upwards [eventually_ge_atTop t] with n hn
   have h := hEst γ hγ D B (hRay.trans hAB) L hL X Y t ht n hn
-  simpa only [← Real.exp_nat_mul, mul_comm (t : ℝ) (-κ)] using h
+  simpa only [← Real.exp_natCast_mul, mul_comm (t : ℝ) (-κ)] using h
 
 end TransferBound
 
@@ -290,7 +290,7 @@ theorem MPOExactMPSGroundPath.fixesMPV_of_zero
   let v : unitInterval → EuclideanSpace ℂ (Fin N → Fin d) := fun s ↦
     (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (Q.tensor s))
   have hv : Continuous v := continuous_mpvES_family (fun s : unitInterval ↦ Q.tensor s)
-    (Q.continuous.comp_continuous continuous_subtype_val (fun s ↦ s.property)) N
+    (Q.continuous.comp_continuous continuous_subtypeVal (fun s ↦ s.property)) N
   have hne : ∀ s, v s ≠ 0 := by
     intro s hzero
     apply Q.nonzero s s.property N (by omega)
@@ -304,9 +304,10 @@ theorem MPOExactMPSGroundPath.fixesMPV_of_zero
       (P.symmetric s s.property g N hN) hgl
   have hQ0_mul : W *ᵥ (mpv (Q.tensor 0) : (Fin N → Fin d) → ℂ) = mpv (Q.tensor 0) := by
     have hA0 : Matrix.toLin' W (mpv A₀ : (Fin N → Fin d) → ℂ) = (1 : ℂ) • mpv A₀ := by
-      simpa only [one_smul, Matrix.toLin'_apply] using hinv₀ g N (by omega)
-    simpa only [one_smul, Matrix.toLin'_apply] using LinearMap.map_eq_smul_of_span_singleton_eq
-      (Matrix.toLin' W) (mpv A₀) (mpv (Q.tensor 0)) 1 (hRay₀ N (by omega)).symm hA0
+      simpa only [one_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hinv₀ g N (by omega)
+    simpa only [one_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using
+      LinearMap.map_eq_smul_of_span_singleton_eq (Matrix.toLin' W) (mpv A₀) (mpv (Q.tensor 0)) 1
+        (hRay₀ N (by omega)).symm hA0
   have hv0 : Matrix.toEuclideanLin W (v 0) = v 0 :=
     toEuclideanLin_eq_self_of_mulVec_eq_self W (mpv (Q.tensor 0)) hQ0_mul
   have heig : inner ℂ (v t) (Matrix.toEuclideanLin W (v t)) / inner ℂ (v t) (v t) = 1 := by
@@ -317,10 +318,11 @@ theorem MPOExactMPSGroundPath.fixesMPV_of_zero
       Matrix.eigenvector_of_mem_span_singleton W (v t) (hne t) (hline t)
   have hQt_mul : Matrix.toLin' W (mpv (Q.tensor t) : (Fin N → Fin d) → ℂ) =
       (1 : ℂ) • mpv (Q.tensor t) := by
-    simpa only [one_smul, Matrix.toLin'_apply] using
+    simpa only [one_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using
       mulVec_eq_self_of_toEuclideanLin_eq_self W (mpv (Q.tensor t)) hvt
-  simpa only [one_smul, Matrix.toLin'_apply] using LinearMap.map_eq_smul_of_span_singleton_eq
-    (Matrix.toLin' W) (mpv (Q.tensor t)) (mpv A) 1 (hRay N (by omega)) hQt_mul
+  simpa only [one_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using
+    LinearMap.map_eq_smul_of_span_singleton_eq (Matrix.toLin' W) (mpv (Q.tensor t)) (mpv A) 1
+      (hRay N (by omega)) hQt_mul
 
 end InvariancePropagation
 

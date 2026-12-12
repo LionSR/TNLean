@@ -73,6 +73,63 @@ private theorem refinement_trimming_budget {L cuts D : ℕ} {delta : ℝ} (hdelt
         field_simp
         ring
 
+/-- A Schmidt rank `n` with `xi ^ 2 * n ≤ M` at the threshold `xi = δ / (16 D √(L+1))` is at
+most `⌈256 D² (L + 1) M / δ²⌉`. Supporting ALVV, arXiv:1602.08828v2, `lem:trimming`,
+lines 660–697. -/
+private theorem refinement_rank_le_ceil {L D M n : ℕ} {delta : ℝ} (hdelta : 0 < delta)
+    (hD : 1 ≤ D) (h : (delta / (16 * (D : ℝ) * Real.sqrt ((L : ℝ) + 1))) ^ 2 * (n : ℝ) ≤ M) :
+    n ≤ ⌈256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) * M / delta ^ 2⌉₊ := by
+  have hD0 : (0 : ℝ) < D := by exact_mod_cast hD
+  have hxi2 : (delta / (16 * (D : ℝ) * Real.sqrt ((L : ℝ) + 1))) ^ 2 =
+      delta ^ 2 / (256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1)) := by
+    rw [div_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
+    ring
+  rw [hxi2] at h
+  have hc : (0 : ℝ) < 256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) := by positivity
+  have hreal : (n : ℝ) ≤ 256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) * M / delta ^ 2 := by
+    rw [le_div_iff₀ (by positivity)]
+    have hmul := mul_le_mul_of_nonneg_left h hc.le
+    calc
+      _ = (256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1)) *
+          (delta ^ 2 / (256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1)) * (n : ℝ)) := by
+        field_simp
+      _ ≤ _ := hmul
+  exact_mod_cast hreal.trans (Nat.le_ceil _)
+
+/-- The comparison loss `(1/200) / 2^(4i)` is at most `δ/200` once `⌈1/δ⌉ ≤ 16^i`.
+Supporting ALVV, arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1027–1041. -/
+private theorem refinement_comparison_loss_le {delta : ℝ} {i : ℕ} (hdelta : 0 < delta)
+    (hpow : ⌈1 / delta⌉₊ ≤ 16 ^ i) : (1 / 200 : ℝ) / 2 ^ (4 * i) ≤ delta / 200 := by
+  have hpowR : 1 / delta ≤ (2 : ℝ) ^ (4 * i) := by
+    have h1 : (1 / delta : ℝ) ≤ (⌈1 / delta⌉₊ : ℝ) := Nat.le_ceil _
+    have h2 : ((⌈1 / delta⌉₊ : ℕ) : ℝ) ≤ ((16 ^ i : ℕ) : ℝ) := by exact_mod_cast hpow
+    have h3 : ((16 ^ i : ℕ) : ℝ) = (2 : ℝ) ^ (4 * i) := by
+      rw [pow_mul]
+      norm_num
+    linarith only [h1, h2, h3]
+  have hpos : (0 : ℝ) < 2 ^ (4 * i) := by positivity
+  rw [div_le_iff₀ hpos]
+  have := (div_le_iff₀ hdelta).mp hpowR
+  nlinarith only [this, hdelta]
+
+/-- Words of length `a` with `⌈32/δ⌉ ≤ 2^a` suppress a factor `Δ ≤ 1/2` to at most `δ/32`.
+Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg1`, lines 1777–1817. -/
+private theorem refinement_suppression_le {delta Delta : ℝ} {a : ℕ} (hdelta : 0 < delta)
+    (hDelta0 : 0 ≤ Delta) (hDelta12 : Delta ≤ 1 / 2) (hpow : ⌈32 / delta⌉₊ ≤ 2 ^ a) :
+    Delta ^ a ≤ delta / 32 := by
+  have hpowR : 32 / delta ≤ (2 : ℝ) ^ a := by
+    have h1 : (32 / delta : ℝ) ≤ (⌈32 / delta⌉₊ : ℝ) := Nat.le_ceil _
+    have h2 : ((⌈32 / delta⌉₊ : ℕ) : ℝ) ≤ ((2 ^ a : ℕ) : ℝ) := by exact_mod_cast hpow
+    have h3 : ((2 ^ a : ℕ) : ℝ) = (2 : ℝ) ^ a := by norm_num
+    linarith only [h1, h2, h3]
+  calc
+    Delta ^ a ≤ (1 / 2 : ℝ) ^ a := pow_le_pow_left₀ hDelta0 hDelta12 a
+    _ = 1 / (2 : ℝ) ^ a := by rw [_root_.one_div_pow]
+    _ ≤ delta / 32 := by
+      rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+      have := (div_le_iff₀ hdelta).mp hpowR
+      linarith only [this]
+
 set_option maxHeartbeats 1600000 in
 -- The refinement combines the dependent coordinates of the whole-chain family,
 -- the word image, the reference and the trim.
@@ -168,11 +225,11 @@ theorem exists_physical_ld_root_refinement (etaLD : ℝ) (hLD : 0 < etaLD) :
       Submodule.IsCloseTo (delta / 48) (G (etaLD - v)) Uref ∧
       ∀ x ∈ Uref, IsOpenMPS L q
         (Module.finrank ℂ (G (etaLD - v)) * rOuter * B) (fun y ↦ x y) :=
-    ⟨_, hVG0, hGV0, hMPS0⟩
+    by with_reducible exact ⟨_, hVG0, hGV0, hMPS0⟩
   clear hVG0 hGV0 hMPS0 _hGV' _hinj _hdim _hdimle _hspan _hphi
   have hveq : etaLD - v = eta - 3 * w := by dsimp only [v]; ring
   rw [hveq] at hlogB hVG hGV hMPS
-  refine ⟨B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, ?_⟩
   intro Dref xi M
   have hrInner : 1 ≤ rInner :=
     Submodule.one_le_finrank_iff.mpr (hGne (by linarith only [hbuffer]))
@@ -192,30 +249,11 @@ theorem exists_physical_ld_root_refinement (etaLD : ℝ) (hLD : 0 < etaLD) :
         (fullIntervalRead L q x) := by
     intro R hR x hx
     obtain ⟨n, hn, vectors, hspan, hranks⟩ := hR
-    have hxi2 : xi ^ 2 = delta ^ 2 / (256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1)) := by
-      dsimp only [xi]
-      rw [div_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
-      ring
     have hrank (k : Fin n) (j : ℕ) (hj : j < L - 1) :
         Matrix.schmidtRank (WithLp.ofLp
           (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) ≤
-          ⌈256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1) * M / delta ^ 2⌉₊ := by
-      have hbound := hranks j hj k
-      rw [hxi2] at hbound
-      have hc : (0 : ℝ) < 256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1) := by positivity
-      have hreal : (Matrix.schmidtRank (WithLp.ofLp
-          (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) : ℝ) ≤
-          256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1) * M / delta ^ 2 := by
-        rw [le_div_iff₀ (by positivity)]
-        have hmul := mul_le_mul_of_nonneg_left hbound hc.le
-        calc
-          _ = (256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1)) *
-              (delta ^ 2 / (256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1)) *
-                (Matrix.schmidtRank (WithLp.ofLp
-                  (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) : ℝ)) := by
-            field_simp
-          _ ≤ _ := hmul
-      exact_mod_cast hreal.trans (Nat.le_ceil _)
+          ⌈256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1) * M / delta ^ 2⌉₊ :=
+      refinement_rank_le_ceil hdelta hDref (hranks j hj k)
     have hmem : x ∈ Submodule.span ℂ (Set.range vectors) := by
       rw [← hspan]
       exact hx
@@ -238,19 +276,8 @@ theorem exists_physical_ld_root_refinement (etaLD : ℝ) (hLD : 0 < etaLD) :
       hwords eta hbuffer hetaLD
     let RC := Entropy.regionTensorCoordinates q (interval L 0 L)
     -- The comparison loss at the chosen index.
-    have hnu : (1 / 200 : ℝ) / 2 ^ (4 * i) ≤ delta / 200 := by
-      have hpow : ⌈1 / delta⌉₊ ≤ 16 ^ i := Nat.le_pow_clog (by norm_num) _
-      have hpowR : 1 / delta ≤ (2 : ℝ) ^ (4 * i) := by
-        have h1 : (1 / delta : ℝ) ≤ (⌈1 / delta⌉₊ : ℝ) := Nat.le_ceil _
-        have h2 : ((⌈1 / delta⌉₊ : ℕ) : ℝ) ≤ ((16 ^ i : ℕ) : ℝ) := by exact_mod_cast hpow
-        have h3 : ((16 ^ i : ℕ) : ℝ) = (2 : ℝ) ^ (4 * i) := by
-          rw [pow_mul]
-          norm_num
-        linarith only [h1, h2, h3]
-      have hpos : (0 : ℝ) < 2 ^ (4 * i) := by positivity
-      rw [div_le_iff₀ hpos]
-      have := (div_le_iff₀ hdelta).mp hpowR
-      nlinarith only [this, hdelta]
+    have hnu : (1 / 200 : ℝ) / 2 ^ (4 * i) ≤ delta / 200 :=
+      refinement_comparison_loss_le hdelta (Nat.le_pow_clog (by norm_num) _)
     have hnu0 : (0 : ℝ) ≤ (1 / 200 : ℝ) / 2 ^ (4 * i) := by positivity
     -- The given space is viable for the upper target of the family.
     have hS0v : Submodule.IsViable (3 / 200 : ℝ) S0 ((G eta).map RC.toLinearEquiv.toLinearMap) :=
@@ -280,20 +307,8 @@ theorem exists_physical_ld_root_refinement (etaLD : ℝ) (hLD : 0 < etaLD) :
             (pow_ne_zero 2 (Nat.one_le_iff_ne_zero.mp ((by decide : 1 ≤ 21).trans _hell))))
         exact one_le_pow₀ (by exact_mod_cast Nat.one_le_pow _ _ hbase)
       nlinarith only [hD1, hDelta, htrade]
-    have hsuppress : Delta ^ a ≤ delta / 32 := by
-      have hpow : ⌈32 / delta⌉₊ ≤ 2 ^ a := Nat.le_pow_clog (by norm_num) _
-      have hpowR : 32 / delta ≤ (2 : ℝ) ^ a := by
-        have h1 : (32 / delta : ℝ) ≤ (⌈32 / delta⌉₊ : ℝ) := Nat.le_ceil _
-        have h2 : ((⌈32 / delta⌉₊ : ℕ) : ℝ) ≤ ((2 ^ a : ℕ) : ℝ) := by exact_mod_cast hpow
-        have h3 : ((2 ^ a : ℕ) : ℝ) = (2 : ℝ) ^ a := by norm_num
-        linarith only [h1, h2, h3]
-      calc
-        Delta ^ a ≤ (1 / 2 : ℝ) ^ a := pow_le_pow_left₀ hDelta.le hDelta12 a
-        _ = 1 / (2 : ℝ) ^ a := by rw [_root_.one_div_pow]
-        _ ≤ delta / 32 := by
-          rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-          have := (div_le_iff₀ hdelta).mp hpowR
-          linarith only [this]
+    have hsuppress : Delta ^ a ≤ delta / 32 :=
+      refinement_suppression_le hdelta hDelta.le hDelta12 (Nat.le_pow_clog (by norm_num) _)
     have hlo : Submodule.IsViable (delta / 8) grow
         ((G (eta - 3 * w)).map RC.toLinearEquiv.toLinearMap) := by
       have hlower' : Submodule.IsCloseTo ((1 / 200 : ℝ) / 2 ^ (4 * i)) Tlo (G (eta - 3 * w)) := by
@@ -402,7 +417,7 @@ theorem exists_physical_ld_tree_refined_approximation (etaLD : ℝ) (hLD : 0 < e
     hrefine L q m w hq hqm hw Φ h0 h1 eta
       (by dsimp only [eta]; nlinarith only [hdeep, hw, hK0])
       (by dsimp only [eta]; nlinarith only [hw, hK0])
-      count _ hroot hdim delta hdelta hdelta1
-  exact ⟨B, hB, hlogB, R, hclose, hMPS⟩
+      count _ hroot (by with_reducible exact hdim) delta hdelta hdelta1
+  with_reducible exact ⟨B, hB, hlogB, R, hclose, hMPS⟩
 
 end TNLean.MPS.AreaLaw

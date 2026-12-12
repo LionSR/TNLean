@@ -199,7 +199,7 @@ theorem ambient_charpoly_roots_two :
       12 • {(0 : ℂ)} + 2 • {(14 / 41 : ℂ)} + 2 • {(13 / 82 : ℂ)} := by
   rw [ambient_charpoly_roots_eq_zero_add_effective, effective_charpoly_roots_two]
   norm_num
-  rfl
+  simp only [add_assoc]
 
 /-- The ambient three-site state has fifty-six zero roots; its eight nonzero roots are the
 effective ones. -/
@@ -209,7 +209,7 @@ theorem ambient_charpoly_roots_three :
         2 • {(5 / 82 : ℂ)} := by
   rw [ambient_charpoly_roots_eq_zero_add_effective, effective_charpoly_roots_three]
   norm_num
-  rfl
+  simp only [add_assoc]
 
 /-- The ambient four-site state has 240 zero roots; its sixteen nonzero roots are the effective
 ones. -/

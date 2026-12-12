@@ -240,17 +240,20 @@ private theorem rightShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D�
     have hadd : u + ((M + 1 : ℕ) : ZMod m) = u + (M : ZMod m) + 1 := by push_cast; ring
     have hmat : A i * (Q (u + ((M + 1 : ℕ) : ZMod m)) * Z' * Q u) =
         A i * ((r : ℂ)⁻¹ • (ρt * (A i)ᴴ * ρt⁻¹)) * (Q (u + (M : ZMod m)) * Z * Q u) := by
+      have hcore : Q (u + (M : ZMod m) + 1) * (ρt * ((A i)ᴴ * (ρt⁻¹ * (Z * Q u)))) =
+          ρt * ((A i)ᴴ * (ρt⁻¹ * (Q (u + (M : ZMod m)) * (Z * Q u)))) := by
+        calc Q (u + (M : ZMod m) + 1) * (ρt * ((A i)ᴴ * (ρt⁻¹ * (Z * Q u))))
+            = ρt * (Q (u + (M : ZMod m) + 1) * (A i)ᴴ * (ρt⁻¹ * (Z * Q u))) := by
+              rw [← Matrix.mul_assoc, hρt_comm, Matrix.mul_assoc, Matrix.mul_assoc]
+          _ = ρt * ((A i)ᴴ * Q (u + (M : ZMod m)) * (ρt⁻¹ * (Z * Q u))) := by
+              rw [← hQadj (u + (M : ZMod m)) i]
+          _ = ρt * ((A i)ᴴ * (ρt⁻¹ * (Q (u + (M : ZMod m)) * (Z * Q u)))) := by
+              rw [Matrix.mul_assoc (A i)ᴴ, ← Matrix.mul_assoc (Q _), ← hρt_inv_comm,
+                Matrix.mul_assoc]
       rw [hadd]
       dsimp only [Z']
       simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
-      congr 2
-      calc Q (u + (M : ZMod m) + 1) * (ρt * ((A i)ᴴ * (ρt⁻¹ * (Z * Q u))))
-          = ρt * (Q (u + (M : ZMod m) + 1) * (A i)ᴴ * (ρt⁻¹ * (Z * Q u))) := by
-            rw [← Matrix.mul_assoc, hρt_comm, Matrix.mul_assoc, Matrix.mul_assoc]
-        _ = ρt * ((A i)ᴴ * Q (u + (M : ZMod m)) * (ρt⁻¹ * (Z * Q u))) := by
-            rw [← hQadj (u + (M : ZMod m)) i]
-        _ = ρt * ((A i)ᴴ * (ρt⁻¹ * (Q (u + (M : ZMod m)) * (Z * Q u)))) := by
-            rw [Matrix.mul_assoc (A i)ᴴ, ← Matrix.mul_assoc (Q _), ← hρt_inv_comm, Matrix.mul_assoc]
+      rw [hcore]
     rw [Matrix.mul_assoc (Kraus.evalWord A _), hmat]
   have hsum : groundSpaceMap A M (Q (u + (M : ZMod m)) * Z * Q u) =
       ∑ i : α, groundSpaceMap A M
@@ -289,6 +292,179 @@ private theorem eq_smul_one_of_commute_of_isIrreducibleFamily {α : Type*} {D : 
     simpa [Matrix.mul_apply, Matrix.single_apply, Matrix.one_apply] using h
   · have h := congrFun (congrFun (hall (Matrix.single q q 1)) p) q
     simpa [Matrix.mul_apply, Matrix.single_apply, Matrix.one_apply, hpq, Ne.symm hpq] using h
+
+/-- Step 4 of `periodic_pairwise_trace_vanish`: shifting one sector inclusion across `m₁ ≤ D`
+sectors gives the inclusion of the whole ground spaces at length `L₀ + 1`. -/
+private theorem groundSpace_succ_le_of_sectorGroundSpace_le {α : Type*} [Fintype α]
+    {D D₁ D₂ m₁ : ℕ} [NeZero m₁]
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    (hA : IsPeriodic m₁ A) (hD₁ : D₁ ≤ D) (hm₁ : m₁ ≤ D₁)
+    (CA : PeriodicCyclicSpanData A m₁ (periodicWordSpanBound D)) (u₀ : ZMod m₁)
+    (hSec : sectorGroundSpace A CA.Q (u₀ + (periodicWordSpanBound D : ZMod m₁))
+        (periodicWordSpanBound D + D + 1) ≤ groundSpace B (periodicWordSpanBound D + D + 1)) :
+    groundSpace A (periodicWordSpanBound D + 1) ≤
+      groundSpace B (periodicWordSpanBound D + 1) := by
+  have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
+  let L₀ := periodicWordSpanBound D
+  let L₂ := L₀ + D + 1
+  have hshift_all : ∀ k : ℕ, k ≤ D →
+      sectorGroundSpace A CA.Q (u₀ + (L₀ : ZMod m₁) + (k : ZMod m₁)) (L₀ + 1) ≤
+        groundSpace B (L₀ + 1) := by
+    have hstep : ∀ s t : ℕ, s + t ≤ D →
+        sectorGroundSpace A CA.Q (u₀ + (L₀ : ZMod m₁) + (s : ZMod m₁)) (L₂ - (s + t)) ≤
+          groundSpace B (L₂ - (s + t)) := by
+      intro s
+      induction s with
+      | zero =>
+        intro t ht
+        induction t with
+        | zero => simpa using hSec
+        | succ t iht =>
+          have hsub : L₂ - t = (L₂ - (t + 1)) + 1 := by dsimp only [L₂]; omega
+          have hprev := iht (by omega)
+          rw [Nat.zero_add, hsub] at hprev
+          rw [Nat.zero_add]
+          exact rightShift_sectorGroundSpace
+            hA.irreducible hA.leftCanonical CA.proj CA.ortho CA.sum_eq_one CA.shift hprev
+      | succ s ihs =>
+        intro t ht
+        have hsub : L₂ - (s + t) = (L₂ - (s + 1 + t)) + 1 := by dsimp only [L₂]; omega
+        have hprev := ihs t (by omega)
+        rw [hsub] at hprev
+        have hls := leftShift_sectorGroundSpace hA.leftCanonical CA.shift hprev
+        simpa [Nat.cast_add, add_assoc] using hls
+    intro k hk
+    have h := hstep k (D - k) (by omega)
+    have hlen : L₂ - (k + (D - k)) = L₀ + 1 := by dsimp only [L₂]; omega
+    rwa [hlen] at h
+  rintro _ ⟨Z, rfl⟩
+  have hZ : groundSpaceMap A (L₀ + 1) Z =
+      ∑ u : ZMod m₁, groundSpaceMap A (L₀ + 1)
+        (CA.Q (u + ((L₀ + 1 : ℕ) : ZMod m₁)) * Z * CA.Q u) := by
+    funext σ
+    have hmem_σ : Kraus.evalWord A (List.ofFn σ) ∈ cyclicMatrixSubspace CA.Q (L₀ + 1) := by
+      simpa [List.length_ofFn] using evalWord_mem_cyclicMatrixSubspace A CA.Q CA.shift
+        (List.ofFn σ)
+    rw [Finset.sum_apply, groundSpaceMap_apply, Matrix.trace_mul_comm,
+      ← trace_dualCyclicProject_mul CA.proj CA.sum_eq_one Z hmem_σ,
+      dualCyclicProject, Matrix.sum_mul, Matrix.trace_sum]
+    refine Finset.sum_congr rfl fun u _ ↦ ?_
+    rw [groundSpaceMap_apply, Matrix.trace_mul_comm]
+  rw [hZ]
+  refine Submodule.sum_mem _ fun u _ ↦ ?_
+  let k : ℕ := (u - (u₀ + (L₀ : ZMod m₁))).val
+  have hk_lt : k < m₁ := ZMod.val_lt _
+  have hk_le : k ≤ D := by omega
+  have hu_eq : u₀ + (L₀ : ZMod m₁) + (k : ZMod m₁) = u := by
+    dsimp only [k]; rw [ZMod.natCast_zmod_val]; ring
+  rw [← hu_eq]
+  exact hshift_all k hk_le (Submodule.subset_span ⟨Z, rfl⟩)
+
+/-- Step 5 of `periodic_pairwise_trace_vanish`: an inclusion of ground spaces at length
+`L₀ + 1` propagates to all longer lengths and contradicts eventual linear independence. -/
+private theorem false_of_groundSpace_succ_le {α : Type*} [Fintype α]
+    {D D₁ D₂ m₁ m₂ : ℕ} [NeZero m₁] [NeZero m₂]
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    (hA : IsPeriodic m₁ A) (hB : IsPeriodic m₂ B)
+    (CB : PeriodicCyclicSpanData B m₂ (periodicWordSpanBound D))
+    (hNe : ∀ hdim : D₁ = D₂,
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B)
+    (hBase : groundSpace A (periodicWordSpanBound D + 1) ≤
+      groundSpace B (periodicWordSpanBound D + 1)) : False := by
+  classical
+  have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
+  have : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
+  let L₀ := periodicWordSpanBound D
+  have hAll := groundSpace_le_of_groundSpace_le_succ hB.leftCanonical CB hBase
+  let p : ℕ := m₁ * m₂
+  have : NeZero p := ⟨mul_ne_zero hA.period_pos.ne' hB.period_pos.ne'⟩
+  let fam : Fin 2 → Σ n : ℕ, MPTensor α (Fin n) := ![⟨D₁, A⟩, ⟨D₂, B⟩]
+  have hLI := periodicBasis_eventuallyLinearlyIndependent
+    (dim := fun i : Fin 2 ↦ (fam i).1) (A := fun i : Fin 2 ↦ (fam i).2)
+    (period := ![m₁, m₂])
+    (fun i ↦ by fin_cases i <;> assumption) p
+    (fun i ↦ by
+      fin_cases i
+      · exact dvd_mul_right m₁ m₂
+      · exact dvd_mul_left m₂ m₁)
+    (fun i j hij hdim ↦ by
+      fin_cases i <;> fin_cases j
+      · exact (hij rfl).elim
+      · exact not_repeatedBlocks_of_not_gaugePhaseEquiv (hNe hdim)
+      · intro hrep
+        exact hNe hdim.symm (gaugePhaseEquiv_cast_symm_of_repeatedBlocks hdim hrep)
+      · exact (hij rfl).elim)
+  obtain ⟨N₀, hN₀⟩ := hLI
+  let N : ℕ := p * max N₀ (L₀ + 2)
+  have hN_ge : L₀ + 2 ≤ N := by
+    have hp1 : 1 ≤ p := NeZero.pos p
+    have hle : L₀ + 2 ≤ max N₀ (L₀ + 2) := le_max_right _ _
+    calc L₀ + 2 = 1 * (L₀ + 2) := (one_mul _).symm
+      _ ≤ p * max N₀ (L₀ + 2) := Nat.mul_le_mul hp1 hle
+  have hmpv_mem : (mpv A : NSiteSpace α N) ∈ groundSpace B N :=
+    hAll N (by omega) ⟨1, by funext σ; simp [mpv, coeff, groundSpaceMap_apply]⟩
+  obtain ⟨W₀, hW₀⟩ := hmpv_mem
+  let W := dualCyclicProject CB.Q N W₀
+  have hW_mem : W ∈ dualCyclicMatrixSubspace CB.Q N := dualCyclicProject_mem CB.proj CB.ortho N W₀
+  have hW_eq : ∀ σ : Fin N → α, Matrix.trace (W * Kraus.evalWord B (List.ofFn σ)) = mpv A σ :=
+    fun σ ↦ by
+      have hmem_σ : Kraus.evalWord B (List.ofFn σ) ∈ cyclicMatrixSubspace CB.Q N := by
+        simpa [List.length_ofFn] using
+          evalWord_mem_cyclicMatrixSubspace B CB.Q CB.shift (List.ofFn σ)
+      rw [trace_dualCyclicProject_mul CB.proj CB.sum_eq_one W₀ hmem_σ,
+        Matrix.trace_mul_comm, ← groundSpaceMap_apply, hW₀]
+  have hNmod : (N : ZMod m₂) = 0 := by
+    rw [ZMod.natCast_eq_zero_iff]
+    exact dvd_mul_of_dvd_left (dvd_mul_left m₂ m₁) _
+  have hW_comm : ∀ i : α, W * B i = B i * W := fun i ↦ by
+    apply sub_eq_zero.mp
+    apply eq_zero_of_trace_mul_evalWord_eq_zero CB (by omega : L₀ ≤ N - 1)
+    · intro u
+      have hstep : u + ((N - 1 : ℕ) : ZMod m₂) + 1 = u := by
+        have hsub : (N - 1) + 1 = N := Nat.sub_add_cancel (by omega : 1 ≤ N)
+        have hcast : ((N - 1 : ℕ) : ZMod m₂) + 1 = (N : ZMod m₂) := by
+          simpa [Nat.cast_add, Nat.cast_one] using congrArg (Nat.cast : ℕ → ZMod m₂) hsub
+        rw [add_assoc, hcast, hNmod, add_zero]
+      have hW0 : ∀ v : ZMod m₂, CB.Q v * W = W * CB.Q v := fun v ↦ by
+        simpa [hNmod] using hW_mem v
+      have h1 : CB.Q (u + ((N - 1 : ℕ) : ZMod m₂)) * (W * B i) = (W * B i) * CB.Q u := by
+        rw [← Matrix.mul_assoc, hW0, Matrix.mul_assoc, CB.shift, hstep, ← Matrix.mul_assoc]
+      have h2 : CB.Q (u + ((N - 1 : ℕ) : ZMod m₂)) * (B i * W) = (B i * W) * CB.Q u := by
+        rw [← Matrix.mul_assoc, CB.shift, hstep, Matrix.mul_assoc, hW0, ← Matrix.mul_assoc]
+      rw [Matrix.mul_sub, Matrix.sub_mul, h1, h2]
+    · intro w
+      rw [Matrix.sub_mul, Matrix.trace_sub, sub_eq_zero]
+      let σ₁ : Fin N → α := (Fin.cons i w) ∘ finCongr (by omega : N = (N - 1) + 1)
+      let σ₂ : Fin N → α := (Fin.snoc w i) ∘ finCongr (by omega : N = (N - 1) + 1)
+      have hL₁ : List.ofFn σ₁ = i :: List.ofFn w :=
+        (ofFn_comp_finCongr _ (Fin.cons i w)).trans (List.ofFn_cons i w)
+      have hL₂ : List.ofFn σ₂ = List.ofFn w ++ [i] :=
+        (ofFn_comp_finCongr _ (Fin.snoc w i)).trans (List.ofFn_snoc w i)
+      have hcyc : mpv A σ₁ = mpv A σ₂ := by
+        simp only [mpv, coeff, hL₁, hL₂, Kraus.evalWord_cons, Kraus.evalWord_append,
+          Kraus.evalWord_nil, Matrix.mul_one]
+        exact Matrix.trace_mul_comm _ _
+      have h1 : Matrix.trace ((W * B i) * Kraus.evalWord B (List.ofFn w)) = mpv A σ₁ := by
+        rw [← hW_eq σ₁, hL₁, Kraus.evalWord_cons, Matrix.mul_assoc]
+      have h2 : Matrix.trace ((B i * W) * Kraus.evalWord B (List.ofFn w)) = mpv A σ₂ := by
+        rw [← hW_eq σ₂, hL₂, Kraus.evalWord_append, Kraus.evalWord_cons, Kraus.evalWord_nil,
+          Matrix.mul_one, Matrix.mul_assoc (B i), Matrix.trace_mul_comm (B i), Matrix.mul_assoc]
+      rw [h1, h2, hcyc]
+  obtain ⟨c, hc⟩ := eq_smul_one_of_commute_of_isIrreducibleFamily hB.irreducible hW_comm
+  have hprop : mpvState A N = c • mpvState B N := by
+    ext σ
+    change mpv A σ = c * mpv B σ
+    rw [← hW_eq σ, hc, Matrix.smul_mul, Matrix.one_mul, Matrix.trace_smul, smul_eq_mul]
+    rfl
+  have hlin := hN₀ (max N₀ (L₀ + 2)) (le_max_left _ _)
+  have hdep : (1 : ℂ) • mpvState (fam 0).2 N + (-c) • mpvState (fam 1).2 N = 0 := by
+    change (1 : ℂ) • mpvState A N + (-c) • mpvState B N = 0
+    rw [hprop, one_smul, neg_smul, add_neg_cancel]
+  have hsum_zero :
+      ∑ i : Fin 2, (![(1 : ℂ), -c] i) • mpvState (fam i).2 (p * max N₀ (L₀ + 2)) = 0 := by
+    simpa [Fin.sum_univ_two, N] using hdep
+  have hc0 := Fintype.linearIndependent_iff.mp hlin ![1, -c] hsum_zero 0
+  exact one_ne_zero hc0
 
 private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
     {D D₁ D₂ m₁ m₂ : ℕ} [NeZero m₁] [NeZero m₂]
@@ -439,151 +615,8 @@ private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
     refine Submodule.sum_mem _ fun b _ ↦ ?_
     rw [map_smul]
     exact Submodule.smul_mem _ _ (hunit a b)
-  -- Step 4: shift across `m₁ ≤ D` sectors so `groundSpace A (L₀ + 1) ≤ groundSpace B (L₀ + 1)`.
-  have hshift_all : ∀ k : ℕ, k ≤ D →
-      sectorGroundSpace A CA.Q (u₀ + (L₀ : ZMod m₁) + (k : ZMod m₁)) (L₀ + 1) ≤
-        groundSpace B (L₀ + 1) := by
-    have hstep : ∀ s t : ℕ, s + t ≤ D →
-        sectorGroundSpace A CA.Q (u₀ + (L₀ : ZMod m₁) + (s : ZMod m₁)) (L₂ - (s + t)) ≤
-          groundSpace B (L₂ - (s + t)) := by
-      intro s
-      induction s with
-      | zero =>
-        intro t ht
-        induction t with
-        | zero => simpa using hSec
-        | succ t iht =>
-          have hsub : L₂ - t = (L₂ - (t + 1)) + 1 := by dsimp only [L₂]; omega
-          have hprev := iht (by omega)
-          rw [Nat.zero_add, hsub] at hprev
-          rw [Nat.zero_add]
-          exact rightShift_sectorGroundSpace
-            hA.irreducible hA.leftCanonical CA.proj CA.ortho CA.sum_eq_one CA.shift hprev
-      | succ s ihs =>
-        intro t ht
-        have hsub : L₂ - (s + t) = (L₂ - (s + 1 + t)) + 1 := by dsimp only [L₂]; omega
-        have hprev := ihs t (by omega)
-        rw [hsub] at hprev
-        have hls := leftShift_sectorGroundSpace hA.leftCanonical CA.shift hprev
-        simpa [Nat.cast_add, add_assoc] using hls
-    intro k hk
-    have h := hstep k (D - k) (by omega)
-    have hlen : L₂ - (k + (D - k)) = L₀ + 1 := by dsimp only [L₂]; omega
-    rwa [hlen] at h
-  have hBase : groundSpace A (L₀ + 1) ≤ groundSpace B (L₀ + 1) := by
-    rintro _ ⟨Z, rfl⟩
-    have hZ : groundSpaceMap A (L₀ + 1) Z =
-        ∑ u : ZMod m₁, groundSpaceMap A (L₀ + 1)
-          (CA.Q (u + ((L₀ + 1 : ℕ) : ZMod m₁)) * Z * CA.Q u) := by
-      funext σ
-      have hmem_σ : Kraus.evalWord A (List.ofFn σ) ∈ cyclicMatrixSubspace CA.Q (L₀ + 1) := by
-        simpa [List.length_ofFn] using evalWord_mem_cyclicMatrixSubspace A CA.Q CA.shift
-          (List.ofFn σ)
-      rw [Finset.sum_apply, groundSpaceMap_apply, Matrix.trace_mul_comm,
-        ← trace_dualCyclicProject_mul CA.proj CA.sum_eq_one Z hmem_σ,
-        dualCyclicProject, Matrix.sum_mul, Matrix.trace_sum]
-      refine Finset.sum_congr rfl fun u _ ↦ ?_
-      rw [groundSpaceMap_apply, Matrix.trace_mul_comm]
-    rw [hZ]
-    refine Submodule.sum_mem _ fun u _ ↦ ?_
-    let k : ℕ := (u - (u₀ + (L₀ : ZMod m₁))).val
-    have hk_lt : k < m₁ := ZMod.val_lt _
-    have hk_le : k ≤ D := by omega
-    have hu_eq : u₀ + (L₀ : ZMod m₁) + (k : ZMod m₁) = u := by
-      dsimp only [k]; rw [ZMod.natCast_zmod_val]; ring
-    rw [← hu_eq]
-    exact hshift_all k hk_le (Submodule.subset_span ⟨Z, rfl⟩)
-  -- Step 5: propagate to all `N ≥ L₀ + 1` and contradict eventual linear independence.
-  have hAll := groundSpace_le_of_groundSpace_le_succ hB.leftCanonical CB hBase
-  let p : ℕ := m₁ * m₂
-  have : NeZero p := ⟨mul_ne_zero hA.period_pos.ne' hB.period_pos.ne'⟩
-  let fam : Fin 2 → Σ n : ℕ, MPTensor α (Fin n) := ![⟨D₁, A⟩, ⟨D₂, B⟩]
-  have hLI := periodicBasis_eventuallyLinearlyIndependent
-    (dim := fun i : Fin 2 ↦ (fam i).1) (A := fun i : Fin 2 ↦ (fam i).2)
-    (period := ![m₁, m₂])
-    (fun i ↦ by fin_cases i <;> assumption) p
-    (fun i ↦ by
-      fin_cases i
-      · exact dvd_mul_right m₁ m₂
-      · exact dvd_mul_left m₂ m₁)
-    (fun i j hij hdim ↦ by
-      fin_cases i <;> fin_cases j
-      · exact (hij rfl).elim
-      · exact not_repeatedBlocks_of_not_gaugePhaseEquiv (hNe hdim)
-      · intro hrep
-        exact hNe hdim.symm (gaugePhaseEquiv_cast_symm_of_repeatedBlocks hdim hrep)
-      · exact (hij rfl).elim)
-  obtain ⟨N₀, hN₀⟩ := hLI
-  let N : ℕ := p * max N₀ (L₀ + 2)
-  have hN_ge : L₀ + 2 ≤ N := by
-    have hp1 : 1 ≤ p := NeZero.pos p
-    have hle : L₀ + 2 ≤ max N₀ (L₀ + 2) := le_max_right _ _
-    calc L₀ + 2 = 1 * (L₀ + 2) := (one_mul _).symm
-      _ ≤ p * max N₀ (L₀ + 2) := Nat.mul_le_mul hp1 hle
-  have hmpv_mem : (mpv A : NSiteSpace α N) ∈ groundSpace B N :=
-    hAll N (by omega) ⟨1, by funext σ; simp [mpv, coeff, groundSpaceMap_apply]⟩
-  obtain ⟨W₀, hW₀⟩ := hmpv_mem
-  let W := dualCyclicProject CB.Q N W₀
-  have hW_mem : W ∈ dualCyclicMatrixSubspace CB.Q N := dualCyclicProject_mem CB.proj CB.ortho N W₀
-  have hW_eq : ∀ σ : Fin N → α, Matrix.trace (W * Kraus.evalWord B (List.ofFn σ)) = mpv A σ :=
-    fun σ ↦ by
-      have hmem_σ : Kraus.evalWord B (List.ofFn σ) ∈ cyclicMatrixSubspace CB.Q N := by
-        simpa [List.length_ofFn] using
-          evalWord_mem_cyclicMatrixSubspace B CB.Q CB.shift (List.ofFn σ)
-      rw [trace_dualCyclicProject_mul CB.proj CB.sum_eq_one W₀ hmem_σ,
-        Matrix.trace_mul_comm, ← groundSpaceMap_apply, hW₀]
-  have hNmod : (N : ZMod m₂) = 0 := by
-    rw [ZMod.natCast_eq_zero_iff]
-    exact dvd_mul_of_dvd_left (dvd_mul_left m₂ m₁) _
-  have hW_comm : ∀ i : α, W * B i = B i * W := fun i ↦ by
-    apply sub_eq_zero.mp
-    apply eq_zero_of_trace_mul_evalWord_eq_zero CB (by omega : L₀ ≤ N - 1)
-    · intro u
-      have hstep : u + ((N - 1 : ℕ) : ZMod m₂) + 1 = u := by
-        have hsub : (N - 1) + 1 = N := Nat.sub_add_cancel (by omega : 1 ≤ N)
-        have hcast : ((N - 1 : ℕ) : ZMod m₂) + 1 = (N : ZMod m₂) := by
-          simpa [Nat.cast_add, Nat.cast_one] using congrArg (Nat.cast : ℕ → ZMod m₂) hsub
-        rw [add_assoc, hcast, hNmod, add_zero]
-      have hW0 : ∀ v : ZMod m₂, CB.Q v * W = W * CB.Q v := fun v ↦ by
-        simpa [hNmod] using hW_mem v
-      have h1 : CB.Q (u + ((N - 1 : ℕ) : ZMod m₂)) * (W * B i) = (W * B i) * CB.Q u := by
-        rw [← Matrix.mul_assoc, hW0, Matrix.mul_assoc, CB.shift, hstep, ← Matrix.mul_assoc]
-      have h2 : CB.Q (u + ((N - 1 : ℕ) : ZMod m₂)) * (B i * W) = (B i * W) * CB.Q u := by
-        rw [← Matrix.mul_assoc, CB.shift, hstep, Matrix.mul_assoc, hW0, ← Matrix.mul_assoc]
-      rw [Matrix.mul_sub, Matrix.sub_mul, h1, h2]
-    · intro w
-      rw [Matrix.sub_mul, Matrix.trace_sub, sub_eq_zero]
-      let σ₁ : Fin N → α := (Fin.cons i w) ∘ finCongr (by omega : N = (N - 1) + 1)
-      let σ₂ : Fin N → α := (Fin.snoc w i) ∘ finCongr (by omega : N = (N - 1) + 1)
-      have hL₁ : List.ofFn σ₁ = i :: List.ofFn w :=
-        (ofFn_comp_finCongr _ (Fin.cons i w)).trans (List.ofFn_cons i w)
-      have hL₂ : List.ofFn σ₂ = List.ofFn w ++ [i] :=
-        (ofFn_comp_finCongr _ (Fin.snoc w i)).trans (List.ofFn_snoc w i)
-      have hcyc : mpv A σ₁ = mpv A σ₂ := by
-        simp only [mpv, coeff, hL₁, hL₂, Kraus.evalWord_cons, Kraus.evalWord_append,
-          Kraus.evalWord_nil, Matrix.mul_one]
-        exact Matrix.trace_mul_comm _ _
-      have h1 : Matrix.trace ((W * B i) * Kraus.evalWord B (List.ofFn w)) = mpv A σ₁ := by
-        rw [← hW_eq σ₁, hL₁, Kraus.evalWord_cons, Matrix.mul_assoc]
-      have h2 : Matrix.trace ((B i * W) * Kraus.evalWord B (List.ofFn w)) = mpv A σ₂ := by
-        rw [← hW_eq σ₂, hL₂, Kraus.evalWord_append, Kraus.evalWord_cons, Kraus.evalWord_nil,
-          Matrix.mul_one, Matrix.mul_assoc (B i), Matrix.trace_mul_comm (B i), Matrix.mul_assoc]
-      rw [h1, h2, hcyc]
-  obtain ⟨c, hc⟩ := eq_smul_one_of_commute_of_isIrreducibleFamily hB.irreducible hW_comm
-  have hprop : mpvState A N = c • mpvState B N := by
-    ext σ
-    change mpv A σ = c * mpv B σ
-    rw [← hW_eq σ, hc, Matrix.smul_mul, Matrix.one_mul, Matrix.trace_smul, smul_eq_mul]
-    rfl
-  have hlin := hN₀ (max N₀ (L₀ + 2)) (le_max_left _ _)
-  have hdep : (1 : ℂ) • mpvState (fam 0).2 N + (-c) • mpvState (fam 1).2 N = 0 := by
-    change (1 : ℂ) • mpvState A N + (-c) • mpvState B N = 0
-    rw [hprop, one_smul, neg_smul, add_neg_cancel]
-  have hsum_zero :
-      ∑ i : Fin 2, (![(1 : ℂ), -c] i) • mpvState (fam i).2 (p * max N₀ (L₀ + 2)) = 0 := by
-    simpa [Fin.sum_univ_two, N] using hdep
-  have hc0 := Fintype.linearIndependent_iff.mp hlin ![1, -c] hsum_zero 0
-  exact one_ne_zero hc0
+  exact false_of_groundSpace_succ_le hA hB CB hNe
+    (groundSpace_succ_le_of_sectorGroundSpace_le hA hD₁ hm₁ CA u₀ hSec)
 
 /-- **Pairwise periodic trace separation:**
 for two gauge-phase-inequivalent periodic blocks \(A, B\) of bond dimensions at most \(D\) with

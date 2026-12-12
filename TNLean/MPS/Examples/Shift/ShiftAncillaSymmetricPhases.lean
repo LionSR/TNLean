@@ -801,6 +801,22 @@ private theorem ancillaStrictEquiv_of_path (d : ℕ) [NeZero d]
     exact (joinedIn_sameMPOSet_ancillaEndpoint_one d).mono fun X hX ↦
       isMPU_and_isInvariant_of_mpo_eq hpos hX hm1.1 hm1.2
 
+-- The composite is stated first so that elaboration never unfolds `ancillaCrossSandwich`.
+private theorem continuous_ancillaDaggerPath (d : ℕ) : Continuous (ancillaDaggerPath d) := by
+  have h : Continuous fun x : ℝ ↦ (Matrix.swapPath d x, (Matrix.swapPath d x)ᴴ) :=
+    (Matrix.continuous_swapPath d).prodMk (Matrix.continuous_swapPath d).matrix_conjTranspose
+  have h' := continuous_braRightMul_ketLeftMul ((continuous_ancillaCrossSandwich d).comp' h)
+    (continuous_ancillaLocalPath d) (continuous_ancillaLocalPath d).matrix_conjTranspose
+  exact h'
+
+private theorem continuous_ancillaTransposePath (d : ℕ) :
+    Continuous (ancillaTransposePath d) := by
+  have h : Continuous fun x : ℝ ↦ (Matrix.swapPath d x, (Matrix.swapPath d x)ᵀ) :=
+    (Matrix.continuous_swapPath d).prodMk (Matrix.continuous_swapPath d).matrix_transpose
+  have h' := continuous_braRightMul_ketLeftMul ((continuous_ancillaCrossSandwich d).comp' h)
+    (continuous_ancillaLocalPath d) (continuous_ancillaLocalPath d).matrix_transpose
+  exact h'
+
 /-! ### Proposition `prop:U1-U2-equiv-ancillatrick` -/
 
 /-- **Proposition `prop:U1-U2-equiv-ancillatrick`, time reversal.** After adjoining one
@@ -815,13 +831,7 @@ theorem shiftExampleTildeU₁_tensorPhysicalId_strictlyEquivalentUnderSymmetry_d
       (tensorPhysicalId (shiftExampleTildeU₁ d) d)
       (tensorPhysicalId (shiftExampleTildeU₂ d) d) (Equiv.refl _) :=
   ancillaStrictEquiv_of_path d (daggerSymmetry _) (fun _ hN ↦ hN) (ancillaDaggerPath d)
-    (continuous_braRightMul_ketLeftMul
-      ((continuous_ancillaCrossSandwich d).comp
-        ((Matrix.continuous_swapPath d).prodMk
-          (Matrix.continuous_swapPath d).matrix_conjTranspose))
-      (continuous_ancillaLocalPath d)
-      (continuous_ancillaLocalPath d).matrix_conjTranspose)
-    (ancillaDaggerPath_mem d) (ancillaDaggerPath_zero d) rfl
+    (continuous_ancillaDaggerPath d) (ancillaDaggerPath_mem d) (ancillaDaggerPath_zero d) rfl
 
 /-- **Proposition `prop:U1-U2-equiv-ancillatrick`, transposition.** After adjoining one
 $d$-dimensional identity ancilla per site, $\widetilde U_1^{(N)}$ and $\widetilde U_2^{(N)}$ are
@@ -835,13 +845,8 @@ theorem shiftExampleTildeU₁_tensorPhysicalId_strictlyEquivalentUnderSymmetry_t
       (tensorPhysicalId (shiftExampleTildeU₁ d) d)
       (tensorPhysicalId (shiftExampleTildeU₂ d) d) (Equiv.refl _) :=
   ancillaStrictEquiv_of_path d (transposeSymmetry _) (fun _ hN ↦ hN) (ancillaTransposePath d)
-    (continuous_braRightMul_ketLeftMul
-      ((continuous_ancillaCrossSandwich d).comp
-        ((Matrix.continuous_swapPath d).prodMk
-          (Matrix.continuous_swapPath d).matrix_transpose))
-      (continuous_ancillaLocalPath d)
-      (continuous_ancillaLocalPath d).matrix_transpose)
-    (ancillaTransposePath_mem d) (ancillaTransposePath_zero d) (ancillaTransposePath_one d)
+    (continuous_ancillaTransposePath d) (ancillaTransposePath_mem d) (ancillaTransposePath_zero d)
+    (ancillaTransposePath_one d)
 
 /-! ### Transport to `U₁` and `U₂` under swap-combined ancilla symmetries -/
 

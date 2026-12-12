@@ -269,8 +269,10 @@ theorem exists_successful_tree_energy_induction
       hupdate k (Nat.le_add_right l _) (by dsimp only [k]; omega) p1 p2 hp1 hp2
     obtain ⟨hW, hhist⟩ := hchild J hJ
     have hview := hTview J _ hW _ hhist
+    unfold canonicalHalfSampledIntervalImage at hview
     obtain ⟨n, b, energy, hY, heig, hanti, _hlo, _hhi, _hlo', hlow', hup'⟩ :=
-      hfinal (T J) (hTdim J) (hTclose J) (Fintype.equivFin (interval L l r → Fin q)).symm _ hview
+      hfinal (T J) (by with_reducible exact hTdim J) (by with_reducible exact hTclose J)
+        (Fintype.equivFin (interval L l r → Fin q)).symm _ (by with_reducible exact hview)
     refine ⟨energy (Fin.last n) - 3, ⟨eP, xP, hxP, hPxP, hPmin, hlow', hup'⟩, ?_⟩
     exact ⟨eLeft, eRight, ⟨eLeft, xLeft, hxLeft, hLeft, hLeftMin, by simp, le_rfl⟩,
       ⟨eRight, xRight, hxRight, hRight, hRightMin, by simp, le_rfl⟩, hcenter,

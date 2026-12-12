@@ -104,7 +104,7 @@ private theorem sum_fin_2x2 {α : Type*} [AddCommMonoid α] (f : Fin (2 * 2) →
     ∑ x, f x = f 0 + f 1 + f 2 + f 3 := Fin.sum_univ_four f
 
 private theorem fp_mk {m n : ℕ} (a : Fin m) (b : Fin n) :
-    finProdFinEquiv (a, b) = ⟨b.1 + n * a.1, (finProdFinEquiv (a, b)).2⟩ :=
+    finProdFinEquiv (a, b) = ⟨b.val + n * a.val, (finProdFinEquiv (a, b)).isLt⟩ :=
   Fin.ext (finProdFinEquiv_apply_val (a, b))
 
 end PrimitiveCubeRoot
@@ -138,7 +138,7 @@ private def repS3Std : Fin 6 → Matrix (Fin 2) (Fin 2) ℂ
 def repS3Irrep : ∀ a : Fin 3, MPSTensor 6 (repS3Dim a)
   | 0, _ => 1
   | 1, g => repS3Std g
-  | 2, g => if g.1 < 3 then 1 else -1
+  | 2, g => if g.val < 3 then 1 else -1
 
 /-- Diagonal endpoint MPO tensors `O_a(i, j) = δ_{i,j} ρ_a(i)` for `Rep(S₃)`. -/
 def repS3MPO (a : Fin 3) : MPOTensor 6 (repS3Dim a) :=
@@ -289,7 +289,7 @@ private theorem repS3Irrep_schur_entry (x y : Fin 3) (i j : Fin (repS3Dim x))
     all_goals
       ring_nf
       simp only [omega3_cube, omega3_pow4, omega3_pow5, omega3_pow6, h1']
-      try ring
+    all_goals ring
 
 private theorem repS3Irrep_schur (x : Fin 3) (i j : Fin (repS3Dim x)) :
     ∑ g : Fin 6, ((repS3Dim x : ℂ) / 6 * star (repS3Irrep x g i j)) •

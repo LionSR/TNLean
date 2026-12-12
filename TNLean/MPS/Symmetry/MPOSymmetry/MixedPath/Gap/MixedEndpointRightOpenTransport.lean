@@ -153,7 +153,7 @@ theorem toEuclideanLin_hamiltonian_chainTranslates_physicalReindex_conj
     simp only [ManyBody.Interaction.hamiltonian_chainTranslates_eq_sum_nonwrappingStart _ hR,
       map_sum]
     exact Fintype.sum_congr _ _ fun i ↦
-      toEuclideanLin_translationInvariant_term_physicalReindex_conj e hh i.1
+      toEuclideanLin_translationInvariant_term_physicalReindex_conj e hh i.val
   · have : IsEmpty (Fin (N + 1 - R)) := ⟨fun i ↦ hRN (by have := i.isLt; omega)⟩
     simp only [ManyBody.Interaction.hamiltonian, Finset.univ_eq_empty, Finset.sum_empty,
       map_zero]

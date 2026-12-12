@@ -147,7 +147,7 @@ theorem jointMixedPeriodicPhasePenalty_apply
       (jointMixedPeriodicViolationCount d₀ d₁ D₀ D₁ N σ : ℂ) * v σ := by
   classical
   simp only [jointMixedPeriodicPhasePenalty, LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
-    LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply, PiLp.add_apply,
+    LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self, PiLp.add_apply,
     PiLp.sub_apply, jointMixedRowSector_apply, jointMixedColumnSector_apply]
   simp only [jointMixedPeriodicViolationCount, Nat.cast_sum, Nat.cast_add,
     Finset.sum_mul, add_mul]
@@ -208,7 +208,7 @@ theorem jointMixedPeriodicActiveProjection_isSymmetricProjection :
   classical
   constructor
   · ext v σ
-    simp only [Module.End.mul_apply, jointMixedPeriodicActiveProjection_apply]
+    simp only [mul_apply_eq_comp, jointMixedPeriodicActiveProjection_apply]
     split <;> simp_all
   · apply Matrix.isSymmetric_toEuclideanLin_iff.mpr
     apply Matrix.isHermitian_diagonal_of_self_adjoint
@@ -275,7 +275,7 @@ theorem one_sub_jointMixedPeriodicActiveProjection_le :
       (1 - jointMixedPeriodicActiveProjection d₀ d₁ D₀ D₁ N) =
       Matrix.toEuclideanLin (Matrix.diagonal f) := by
     ext v σ
-    simp only [LinearMap.sub_apply, PiLp.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.sub_apply, PiLp.sub_apply, one_apply_eq_self,
       jointMixedPeriodicPhasePenalty_apply, jointMixedPeriodicActiveProjection_apply]
     simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec_diagonal]
     dsimp [f]

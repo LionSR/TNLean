@@ -56,6 +56,30 @@ open Matrix
 
 section UniformRegionalFamily
 
+/-- The squared Chebyshev contraction at width `w` is bounded by the one at the capped
+width `4 * min w 1 / 5`, so a count budget for the latter bounds the former. -/
+private lemma uniform_bandwidth_delta_budget {ell : ℕ} {w R X : ℝ}
+    (hw : 0 < w) (hR : 0 < R) (hX : 0 ≤ X)
+    (htrade : X * (4 * Real.exp (-(4 * (ell : ℝ) ^ 2 *
+      Real.sqrt ((4 * min w 1 / 5) / R)))) ≤ 1 / 100000) :
+    X * (2 * Real.exp (-2 * ((ell ^ 2 : ℕ) : ℝ) * Real.sqrt (w / R))) ^ 2 ≤ 1 / 100000 := by
+  have hgs : 4 * min w 1 / 5 ≤ w := by
+    have hg : 0 < min w 1 := lt_min hw zero_lt_one
+    have hgw : min w 1 ≤ w := min_le_left _ _
+    linarith only [hg, hgw]
+  have hsqrt := Real.sqrt_le_sqrt (div_le_div_of_nonneg_right hgs hR.le)
+  have hDelta : (2 * Real.exp (-2 * ((ell ^ 2 : ℕ) : ℝ) * Real.sqrt (w / R))) ^ 2 ≤
+      4 * Real.exp (-(4 * (ell : ℝ) ^ 2 * Real.sqrt ((4 * min w 1 / 5) / R))) := by
+    have heq : (2 * Real.exp (-2 * ((ell ^ 2 : ℕ) : ℝ) * Real.sqrt (w / R))) ^ 2 =
+        4 * Real.exp (-(4 * (ell : ℝ) ^ 2 * Real.sqrt (w / R))) := by
+      rw [Nat.cast_pow, mul_pow, ← Real.exp_natCast_mul]
+      norm_num only [Nat.cast_ofNat]
+      congr 2; ring
+    rw [heq]
+    apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num)
+    nlinarith only [mul_nonneg (sq_nonneg (ell : ℝ)) (sub_nonneg.mpr hsqrt)]
+  exact (mul_le_mul_of_nonneg_left hDelta hX).trans htrade
+
 set_option maxHeartbeats 800000 in
 -- The long and short cases share dependent finite configuration coordinates.
 /-- One universal constant, quantified before the bandwidth `etaLD > 0`, supplies dyadic
@@ -243,25 +267,8 @@ theorem exists_uniform_bandwidth_regional_low_density_family :
           have hconj := hM.2; with_reducible exact hconj)
         (E0 + eta - 2 * w) (E0 + eta - w) (7 * (ell : ℝ))
         (by linarith only [hw]) hupper hnorm
-    have hbudget : (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 := by
-      have hgs : 4 * g / 5 ≤ w := by
-        have hg : 0 < g := lt_min hw zero_lt_one
-        have hgw : g ≤ w := min_le_left _ _
-        linarith only [hg, hgw]
-      have hsqrt := Real.sqrt_le_sqrt (div_le_div_of_nonneg_right hgs hR.le)
-      have hDelta : Delta ≤ 4 * Real.exp (-4 * (ell : ℝ) ^ 2 *
-          Real.sqrt ((4 * g / 5) / (7 * (ell : ℝ) - (E0 + eta - 2 * w)))) := by
-        have heq : Delta = 4 * Real.exp (-4 * (ell : ℝ) ^ 2 *
-            Real.sqrt (w / (7 * (ell : ℝ) - (E0 + eta - 2 * w)))) := by
-          dsimp only [Delta]
-          rw [Nat.cast_pow, mul_pow, ← Real.exp_nat_mul]
-          norm_num only [Nat.cast_ofNat]
-          congr 2; ring
-        rw [heq]
-        apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num)
-        nlinarith only [mul_nonneg (sq_nonneg (ell : ℝ)) (sub_nonneg.mpr hsqrt)]
-      exact (mul_le_mul_of_nonneg_left hDelta (by positivity)).trans
-        (by simpa only [neg_mul] using htrade _ hR hRup)
+    have hbudget : (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 :=
+      uniform_bandwidth_delta_budget hw hR (by positivity) (htrade _ hR hRup)
     have hidentityLower :
         Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta - 3 * w) =
           Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
@@ -525,10 +532,11 @@ theorem exists_uniform_bandwidth_low_density_minimum_dimension :
   · by_cases hveta : v ≤ etaLD
     · obtain ⟨W, hWdim, hW⟩ := hcapped etaLD hLD L q p r v hq2 hpr hrL hv Φ h0 h1
       have hconv := (Real.uniform_bandwidth_capped_width_to_deficit hLD hv hveta hq2).2.2.2.2
-      refine ⟨W, hWdim.trans (mul_le_mul_of_nonneg_left
-        (Real.exp_le_exp.mpr ?_) (Nat.cast_nonneg _)), hW⟩
       have hmul := mul_le_mul_of_nonneg_left hconv hKc.le
-      linarith only [hmul]
+      rw [← mul_assoc, mul_comm Kc 1500] at hmul
+      refine ⟨W, ?_, hW⟩
+      convert hWdim.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hmul)
+        (Nat.cast_nonneg _)) using 2
     · have hzero : G (etaLD - v) = ⊥ := by
         apply Submodule.span_eq_bot.mpr
         rintro _ ⟨i, hi, rfl⟩
@@ -845,7 +853,8 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
       have hr0R : (0 : ℝ) < Module.finrank ℂ W0 := Nat.cast_pos.mpr (by omega)
       have hrR : (0 : ℝ) < Module.finrank ℂ (G etaLD) := by
         exact_mod_cast (Submodule.one_le_finrank_iff.mpr hGne)
-      have hlogW0 := uniform_bandwidth_initial_log_dim_le hKc hLD hb hbcap hq2 hr0R hrR hWdim
+      have hlogW0 := uniform_bandwidth_initial_log_dim_le hKc hLD hb hbcap hq2 hr0R hrR
+        (by convert hWdim using 2)
       obtain ⟨hqm, hm, hlogm, hlogmup⟩ := Real.regularized_filter_count_base_bounds q hq2
       let ellD : ℕ → ℕ := fun i ↦
         ⌈A * (1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g) +

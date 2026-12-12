@@ -71,7 +71,9 @@ theorem shortRangeHeisenbergBlock_hasComplementaryFixedPointGap (j : Fin 3) :
         rw [transferMap_eq_id_of_dim_one _ (shortRangeHeisenbergBlock_normalization j),
           LinearMap.id_apply]
       simp [LinearMap.sub_apply, hmap, fixedPointProj, Matrix.trace]
-    rw [hzero, map_zero, spectrum.spectralRadius_zero]
+    rw [hzero]
+    change spectralRadius ℂ (0 : Matrix (Fin 1) (Fin 1) ℂ →L[ℂ] Matrix (Fin 1) (Fin 1) ℂ) < 1
+    rw [spectralRadius_zero]
     exact zero_lt_one
 
 /-- Literal CPSV canonical-form witness data for `shortRangeHeisenbergTensor`.

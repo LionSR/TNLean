@@ -94,15 +94,16 @@ def UnitaryActionLMatrixGaugeEquiv
 
 /-- Embed a unitary matrix into `GL (Fin n) ℂ` with inverse `Uᴴ`. -/
 def unitaryToGL {n : ℕ} (U : Matrix.unitaryGroup (Fin n) ℂ) : GL (Fin n) ℂ :=
-  Units.mk U.1 U.1ᴴ (Matrix.mem_unitaryGroup_iff.mp U.2) (Matrix.mem_unitaryGroup_iff'.mp U.2)
+  Units.mk U.val U.valᴴ (Matrix.mem_unitaryGroup_iff.mp U.property)
+    (Matrix.mem_unitaryGroup_iff'.mp U.property)
 
 /-- Underlying matrix of `unitaryToGL U`. -/
 theorem unitaryToGL_val {n : ℕ} (U : Matrix.unitaryGroup (Fin n) ℂ) :
-    ((unitaryToGL U : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) = U.1 := rfl
+    ((unitaryToGL U : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) = U.val := rfl
 
 /-- Underlying matrix of `(unitaryToGL U)⁻¹`. -/
 theorem unitaryToGL_inv_val {n : ℕ} (U : Matrix.unitaryGroup (Fin n) ℂ) :
-    (((unitaryToGL U)⁻¹ : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) = U.1ᴴ := rfl
+    (((unitaryToGL U)⁻¹ : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) = U.valᴴ := rfl
 
 private theorem gl_inv_mul_apply {n : ℕ} (U : GL (Fin n) ℂ) (p q : Fin n) :
     (∑ t : Fin n, (((U⁻¹ : GL _ ℂ) : Matrix _ _ ℂ) p t * (U : Matrix _ _ ℂ) t q)) =

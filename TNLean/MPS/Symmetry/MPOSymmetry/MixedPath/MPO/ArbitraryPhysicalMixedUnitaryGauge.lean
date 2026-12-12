@@ -496,9 +496,9 @@ theorem hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_unitary_can
   hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_unitary
     A₀ A₁ T₀ T₁ V₀ V₁ W₀ W₁ hInj₀ hInj₁ u₀ u₁ hT₀ hT₁ h₀ h₁
     (fun g ↦ exists_smul_bondOneActionGauge_mem_unitaryGroup hInj₀ hNorm₀ hΛ₀ hΛfix₀
-      (by rw [hT₀]; exact (u₀ g).2) (h₀ g))
+      (by rw [hT₀]; exact (u₀ g).property) (h₀ g))
     (fun g ↦ exists_smul_bondOneActionGauge_mem_unitaryGroup hInj₁ hNorm₁ hΛ₁ hΛfix₁
-      (by rw [hT₁]; exact (u₁ g).2) (h₁ g)) hγ hN g
+      (by rw [hT₁]; exact (u₁ g).property) (h₁ g)) hγ hN g
 
 end Group
 

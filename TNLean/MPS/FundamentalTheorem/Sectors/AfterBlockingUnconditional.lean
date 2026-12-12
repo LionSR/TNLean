@@ -282,7 +282,7 @@ private lemma equal_unitary_global_gauge_via_equiv [Fintype α] {m : ℕ} (e : F
   let hTotal : P.totalDim = Q.totalDim := hTotal'
   let Y : GL (Fin Q.totalDim) ℂ := Y'
   have hYunit : (Y : Matrix _ _ ℂ) ∈ Matrix.unitaryGroup (Fin Q.totalDim) ℂ := hYunit'
-  refine ⟨β, hDim, τ, ζ', Ublock, hTotal, ⟨(Y : Matrix _ _ ℂ), hYunit⟩, hCopies', hζ',
+  refine ⟨β, hDim, τ, ζ', Ublock, hTotal, ⟨_, hYunit⟩, hCopies', hζ',
     fun k => unreindex_phase_conj e (hDim k) (hConj' k), hWeight', fun w => ?_⟩
   have hg : Q.toTensor (e (e.symm w)) =
       (Y : Matrix _ _ ℂ) * cast (by rw [hTotal] :

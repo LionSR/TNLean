@@ -145,7 +145,7 @@ theorem exists_physical_dg_recursive_interval_spaces_of_le_radius :
     G rG g u epsilonRef b
   obtain ⟨B, hB, hlogB, hNodes⟩ :=
     hphysical L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, ?_⟩
   intro Dref xiMax m ell t Delta hqm hm hell ht htail hfilter D htrade width hwidth
   have hG : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr hG
@@ -183,8 +183,8 @@ theorem exists_physical_dg_recursive_interval_spaces_of_le_radius :
   obtain ⟨operation, hliteral, htree⟩ := hselected hleaf (by
     intro J k hpk hkr S1 S2 hS1 hS2 hd1 hd2
     obtain ⟨Good, _hGood, hbad, _hprob, hout⟩ :=
-      hEvents J xi hxi hxiMax k s hpk hkr hs S1 S2 hS1 hS2 hd1 hd2
-    refine ⟨Good, hbad, ?_⟩
+      hEvents J xi hxi (by with_reducible exact hxiMax) k s hpk hkr hs S1 S2 hS1 hS2 hd1 hd2
+    with_reducible refine ⟨Good, hbad, ?_⟩
     intro U hU
     exact (hout U hU).2)
   refine ⟨hscount, operation, hliteral, ?_⟩
@@ -278,7 +278,7 @@ theorem exists_physical_dg_recursive_interval_spaces :
     G rG g u epsilonRef b
   obtain ⟨B, hB, hlogB, hTree⟩ :=
     hphysical L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, ?_⟩
   intro Dref xi m ell t Delta hqm hm hell ht htail hfilter D htrade width hwidth
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
     (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
@@ -289,13 +289,15 @@ theorem exists_physical_dg_recursive_interval_spaces :
     hTree m ell t Delta hqm hm hell ht htail hfilter htrade
   refine ⟨N, F, hN, ?_⟩
   intro beta hbeta hbeta1 A s count
-  obtain ⟨hscount, operation, hliteral, htree⟩ := hFamilies xi hxi le_rfl beta hbeta hbeta1
-  refine ⟨hscount, operation, hliteral, ?_⟩
+  obtain ⟨hscount, operation, hliteral, htree⟩ :=
+    hFamilies xi hxi (by with_reducible exact le_rfl) beta hbeta hbeta1
+  with_reducible refine ⟨hscount, operation, hliteral, ?_⟩
   intro p r hpr hrL S
   obtain ⟨hviable, hdim, n, hn, vectors, hspan, hranks⟩ := htree p r hpr hrL
-  refine ⟨hviable, hdim, n, hn, vectors, hspan, ?_⟩
+  with_reducible refine ⟨hviable, hdim, n, hn, vectors, hspan, ?_⟩
   intro j hj i
-  exact Real.viable_node_trimming_rank_bound hDref (hranks j hj i)
+  have h := hranks j hj i
+  exact Real.viable_node_trimming_rank_bound hDref (by with_reducible exact h)
 
 end PhysicalDGIntervalTree
 
@@ -391,7 +393,7 @@ theorem exists_physical_dg_interval_tree_of_le_radius :
   refine ⟨hell, hlogD, ?_⟩
   obtain ⟨B, hB, hlogB, htree⟩ :=
     hconditional L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨B, hB, hlogB, ?_⟩
   intro Dref xiMax width hwidth
   have hDR : (0 : ℝ) < D := by exact_mod_cast (lt_of_lt_of_le (by decide : 0 < (2 : ℕ)) hD)
   have hpow : 0 < (D : ℝ) ^ 12 := pow_pos hDR 12
@@ -415,8 +417,9 @@ theorem exists_physical_dg_interval_tree_of_le_radius :
       Real.exp (-((ell : ℝ) - g) / 8) ≤ (1 / (m : ℝ)) * g / 1000000 := by
     rw [div_mul_eq_mul_div, one_mul, div_div, mul_comm (m : ℝ) 1000000]
     exact htail
-  exact htree m ell (ell : ℝ) Delta hqm hm50 (by omega) (by exact_mod_cast hell)
+  have hfinal := htree m ell (ell : ℝ) Delta hqm hm50 (by omega) (by exact_mod_cast hell)
     htail' hfilter hbudget.le
+  with_reducible exact hfinal
 
 
 /-- The original nearest-neighbour Hamiltonian determines an actual
@@ -504,7 +507,7 @@ theorem exists_physical_dg_interval_tree :
     G rG g u epsilonRef b m v ell D
   obtain ⟨hell, hlogD, B, hB, hlogB, hTree⟩ :=
     hphysical L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨hell, hlogD, B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨hell, hlogD, B, hB, hlogB, ?_⟩
   intro Dref xi width hwidth
   have hDref : 1 ≤ Dref := by
     dsimp only [Dref]
@@ -516,13 +519,15 @@ theorem exists_physical_dg_interval_tree :
   obtain ⟨N, F, hN, hFamilies⟩ := hTree
   refine ⟨N, F, hN, ?_⟩
   intro beta hbeta hbeta1 A s count
-  obtain ⟨hscount, operation, hliteral, htree⟩ := hFamilies xi hxi le_rfl beta hbeta hbeta1
-  refine ⟨hscount, operation, hliteral, ?_⟩
+  obtain ⟨hscount, operation, hliteral, htree⟩ :=
+    hFamilies xi hxi (by with_reducible exact le_rfl) beta hbeta hbeta1
+  with_reducible refine ⟨hscount, operation, hliteral, ?_⟩
   intro p r hpr hrL S
   obtain ⟨hviable, hdim, n, hn, vectors, hspan, hranks⟩ := htree p r hpr hrL
-  refine ⟨hviable, hdim, n, hn, vectors, hspan, ?_⟩
+  with_reducible refine ⟨hviable, hdim, n, hn, vectors, hspan, ?_⟩
   intro j hj i
-  exact Real.viable_node_trimming_rank_bound hDref (hranks j hj i)
+  have h := hranks j hj i
+  exact Real.viable_node_trimming_rank_bound hDref (by with_reducible exact h)
 
 end PhysicalDGTreeParameters
 
@@ -628,13 +633,13 @@ theorem exists_physical_dg_interval_tree_mps :
     G rG g u epsilonRef b m v ell D
   obtain ⟨hell, hlogD, B, hB, hlogB, hfamilies⟩ :=
     hphysical L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine ⟨hell, hlogD, B, hB, hlogB, ?_⟩
+  with_reducible refine ⟨hell, hlogD, B, hB, hlogB, ?_⟩
   intro Dref xi width hwidth
   obtain ⟨N, F, hN, hparents⟩ := hfamilies
   refine ⟨N, F, hN, ?_⟩
   intro beta hbeta hbeta1 A s count
   obtain ⟨hscount, operation, hliteral, htree⟩ := hparents beta hbeta hbeta1
-  refine ⟨hscount, operation, hliteral, htree, ?_⟩
+  with_reducible refine ⟨hscount, operation, hliteral, htree, ?_⟩
   intro vector hvector
   obtain ⟨_hviable, _hdim, n, hn, generators, hspan, hranks⟩ :=
     htree 0 L (Nat.zero_le L) le_rfl
@@ -643,12 +648,13 @@ theorem exists_physical_dg_interval_tree_mps :
       Matrix.schmidtRank (WithLp.ofLp
         (ManyBody.cutVector (intervalTrimCut L 0 L j) (generators i))) ≤ R := by
     intro i j hj
-    exact hranks j (by simpa only [Nat.sub_zero] using hj) i
+    have h := hranks j (by simpa only [Nat.sub_zero] using hj) i
+    with_reducible exact h
   rw [hspan] at hvector
   have hmps := isOpenMPS_fullIntervalRead_of_mem_span generators hgenerators hvector
   apply hmps.mono
   calc
-    n * R ≤ count * R := Nat.mul_le_mul_right R hn
+    n * R ≤ count * R := Nat.mul_le_mul_right R (by with_reducible exact hn)
     _ = 1000000 * Dref ^ 2 * (L + 1) * count ^ 2 := by dsimp only [R]; ring
 
 end PhysicalDGTreeMPS

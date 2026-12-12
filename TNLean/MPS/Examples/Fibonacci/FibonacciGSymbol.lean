@@ -275,8 +275,6 @@ theorem fibStringNetEdgeTau_conj (f x' x : Fin 2) :
     have h4 := (fibLoopFactorSqrt_pos (fibBondLetter f q).2).ne'
     push_cast
     field_simp
-    rw [div_eq_iff (by simp [h1, h2, h3, h4])]
-    ring
   · simp
 
 /-- Bridge: on edge label `τ` the periodic operators of the source's blocks
@@ -461,7 +459,6 @@ theorem fibStringNetTensor_edgeOne_conj (f b c : Fin 2) :
       have hg := fibStringNetGauge_ne_zero f q
       push_cast
       field_simp
-      exact div_self (mul_ne_zero (Complex.ofReal_ne_zero.2 h1) (Complex.ofReal_ne_zero.2 h2))
     · rw [ite_eq_right hq, ite_eq_right fun h => hq h.1.symm, map_zero]
       simp
   · rw [ite_eq_right hp, ite_eq_right fun h => hp h.2]

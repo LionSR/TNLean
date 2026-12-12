@@ -84,11 +84,11 @@ theorem ker_hamiltonian_chainTranslates_blockInserted_eq
       rwa [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN hs] at hlocal
   · intro hv i τ
     rw [mem_range_blockInsertedBoundaryMap_iff]
-    change cyclicRestrictₗ (Fin.pos i.1) 2 i.1 τ
+    change cyclicRestrictₗ (Fin.pos i.val) 2 i.val τ
       (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N) v) ∈ blockInsertedGroundSpace A W 2
-    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN i.2]
+    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN i.property]
     exact contiguousRestrictₗ_blockInsertedGroundSpace_mem A W
-      (by omega) i.1.val i.2 τ hv
+      (by omega) i.val.val i.property τ hv
 
 /-- The joint open kernel has the sum of the squared block dimensions.
 Source: arXiv:2203.12563, line 319 and Section 5, lines 1695–1777. -/

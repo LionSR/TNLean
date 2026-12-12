@@ -71,7 +71,7 @@ theorem fnwTransfer_hasEigenvalue_of_remainder [NeZero D]
   have hPX : fnwLimitMap ρ hP.trace_ne_zero X = 0 := by
     apply (smul_eq_zero.mp
       (show ν • fnwLimitMap ρ hP.trace_ne_zero X = 0 from ?_)).resolve_left hν0
-    simpa only [Module.End.mul_apply, hX.apply_eq_smul, _root_.map_smul, LinearMap.zero_apply]
+    simpa only [mul_apply_eq_comp, hX.apply_eq_smul, _root_.map_smul, LinearMap.zero_apply]
       using LinearMap.congr_fun hzero X
   exact Module.End.hasEigenvalue_of_hasEigenvector
     ⟨Module.End.mem_eigenspace_iff.mpr (by
@@ -89,7 +89,7 @@ theorem fnwWeightedRemainderSpectralRadius_lt_of_transfer_eigenvalues
       ν ≠ 1 → ‖ν‖ < (rate : ℝ)) :
     fnwWeightedRemainderSpectralRadius ρ hρ A hP.trace_ne_zero < (rate : ℝ≥0∞) := by
   classical
-  weighted_matrix_norm_instances ρ hρ
+  weighted_matrix_norm_instances (Fin D) ρ hρ
   apply spectrum.spectralRadius_lt_of_forall_lt
   intro ν hν
   have hEig : Module.End.HasEigenvalue
@@ -97,7 +97,7 @@ theorem fnwWeightedRemainderSpectralRadius_lt_of_transfer_eigenvalues
     Module.End.hasEigenvalue_iff_mem_spectrum.mpr
       (by simpa only [AlgEquiv.spectrum_eq] using hν)
   by_cases hν0 : ν = 0
-  · simpa only [hν0, nnnorm_zero] using hrate
+  · simpa only [hν0, eNorm_zero, ENNReal.coe_pos] using hrate
   · have hν1 : ν ≠ 1 := fun h ↦
       (ne_of_lt (hP.fnwRemainder_eigenvalue_norm_lt_one ν hEig)) (by simp [h])
     exact_mod_cast hEigen ν (hP.fnwTransfer_hasEigenvalue_of_remainder hν0 hEig) hν1

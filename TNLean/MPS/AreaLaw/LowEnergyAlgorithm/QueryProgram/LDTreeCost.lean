@@ -219,8 +219,9 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
   obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
   obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
     one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
-  refine ⟨hBond, hCount, fun U ↦ ?_, Good, hMeas, hComplLt, hGoodGt, hRealGt, hGood⟩
-  exact ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans hCost_le
+  with_reducible refine ⟨hBond, hCount, fun U ↦ ?_, Good, hMeas, hComplLt, hGoodGt, hRealGt, hGood⟩
+  have h := ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans (by with_reducible exact hCost_le)
+  with_reducible exact h
 
 /-- **Headline Theorem 6.3 (`t:alg2`) in the CSLib `FreeM` query model (source-buffer schedule).**
 At the source buffer `w = μ / (3 log L)` under `μ * (⌈log₂ L⌉ + 1) ≤ etaLD * log L`, polynomial
@@ -342,14 +343,17 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
   obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
   obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
     one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
-  refine ⟨hBond, hCount, fun U ↦ ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans hCost_le,
-    Good, hMeas, hComplLt, hGoodGt, hRealGt, fun U hU ↦ ?_⟩
+  have hCostU := fun U ↦
+    ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans (by with_reducible exact hCost_le)
+  with_reducible
+    refine ⟨hBond, hCount, hCostU, Good, hMeas, hComplLt, hGoodGt, hRealGt, fun U hU ↦ ?_⟩
   obtain ⟨horth, hmps, henergy⟩ := hGood U hU
-  exact ⟨horth, hmps, fun i ↦ (henergy i).trans (by
-    have hxeq : minEigenvalue hRaw + x + δ =
+  refine ⟨by with_reducible exact horth, by with_reducible exact hmps, fun i ↦ ?_⟩
+  refine le_trans (b := minEigenvalue hRaw + x + δ) (by with_reducible exact henergy i) ?_
+  · have hxeq : minEigenvalue hRaw + x + δ =
         minEigenvalue hRaw + ((etaLD - 3 * w * (Nat.clog 2 L : ℝ)) - 3 * w) + δ := by
       dsimp only [x, w]; ring
-    linarith only [hwin, hxeq])⟩
+    linarith only [hwin, hxeq]
 
 /-- **Honest-oracle specialization of `exists_ldAlgorithmProgram_success_quasipoly_cost`.** -/
 theorem exists_ldAlgorithmProgram_honest_success_quasipoly_cost

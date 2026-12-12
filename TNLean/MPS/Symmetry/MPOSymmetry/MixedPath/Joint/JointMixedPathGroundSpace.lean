@@ -107,8 +107,9 @@ theorem continuous_jointMixedEndpointParentInteraction
         (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ) 2).range.starProjection) := by
     funext γ
     apply Matrix.toEuclideanLin.injective
-    simp only [Φ, LinearMap.comp_apply, LinearEquiv.coe_coe, ContinuousLinearMap.coeLM_apply,
-      LinearEquiv.apply_symm_apply, toEuclideanLin_jointMixedEndpointParentInteraction]
+    simp only [Φ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      ContinuousLinearMap.coeLM_apply, LinearEquiv.apply_symm_apply,
+      toEuclideanLin_jointMixedEndpointParentInteraction]
   rw [hfun]
   exact hΦ.comp (continuous_const.sub hP)
 
@@ -318,7 +319,7 @@ theorem continuous_jointMixedEndpointParentInteraction_groundSpace_starProjectio
     continuous_blockPeriodicMpvMapES_family
       (fun γ : unitInterval ↦ jointMixedEndpointInterpolation A₀ A₁ γ)
       (fun x ↦ (continuous_apply x).comp
-        ((continuous_jointMixedEndpointInterpolation A₀ A₁).comp continuous_subtype_val)) N
+        ((continuous_jointMixedEndpointInterpolation A₀ A₁).comp continuous_subtypeVal)) N
   have hcont_proj := ContinuousLinearMap.continuous_injectiveRangeProjector
     (fun γ : unitInterval ↦ blockPeriodicMpvMapES (jointMixedEndpointInterpolation A₀ A₁ γ) N)
     hcont_map
@@ -489,7 +490,7 @@ private theorem parentInteraction_jointMixed_eq_conj_reflect_swap
       change U (P₁ (U.symm (U (P₁ (U.symm u))))) = U (P₁ (U.symm u))
       rw [U.symm_apply_apply]
       have hsq := LinearMap.congr_fun hP₁.isIdempotentElem.eq (U.symm u)
-      simpa only [Module.End.mul_apply] using congrArg U hsq
+      simpa only [mul_apply_eq_comp] using congrArg U hsq
     · intro u v
       change ⟪U (P₁ (U.symm u)), v⟫_ℂ = ⟪u, U (P₁ (U.symm v))⟫_ℂ
       calc

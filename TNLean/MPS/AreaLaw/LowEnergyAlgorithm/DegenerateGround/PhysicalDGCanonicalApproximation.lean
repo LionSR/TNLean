@@ -35,6 +35,135 @@ open scoped ENNReal InnerProductSpace TensorProduct ComplexOrder MatrixOrder Mat
 
 namespace TNLean.MPS.AreaLaw
 
+/-- The common output bond of the canonical root and of its final
+refinement is polynomial in the length, the ground multiplicity and the
+inverse accuracy, with constants fixed before the length.
+Supporting ALVV, arXiv:1602.08828v2, lines 1797–1817. -/
+private theorem exists_canonical_output_bond_polynomial {Cscale Ktree Kfinal : ℝ}
+    (hCscale : 21 ≤ Cscale) (hKtree : 0 < Ktree) (hKfinal : 0 < Kfinal) (q : ℕ)
+    {gamma : ℝ} (hgamma : 0 < gamma) :
+    ∃ C : ℝ, 0 < C ∧ ∃ k : ℕ, ∀ (L rG : ℕ) (A eta : ℝ),
+    1 ≤ rG → gamma ≤ A → A ≤ (L : ℝ) + 1 → 0 < eta →
+    let g := min gamma 1
+    let m := max q 50
+    let w := 1 + Real.log (rG : ℝ) + 2 * Real.log ((L : ℝ) + 1)
+    let v := 1 + Real.log (m : ℝ) + Real.log (1 / g) + Real.log (1 + w)
+    let ell := Nat.ceil (Cscale * (v ^ 6 / g + Real.sqrt w * v ^ 3 / Real.sqrt g))
+    let D := (m * ell ^ 2) ^ (22 * ell)
+    let s := Nat.ceil (4096 * (rG : ℝ) * (Real.log (D : ℝ) + w))
+    2 ≤ D →
+    let u := 1 + Real.log (q : ℝ) + Real.log (1 / g)
+    let a := 3 / (32 * (D : ℝ) ^ 12 * (s : ℝ) ^ 5)
+    let tau := a ^ 2 / 1048576
+    let c := gamma / A
+    let rho := eta * gamma / (2 * A + eta * gamma)
+    let epsilon := c ^ 2 * rho / 32768
+    let btree := 16 + Real.log (1 / g) + Real.log (32 * (rG : ℝ) * ((L : ℝ) + 1) / tau)
+    let bref := 16 + Real.log (1 / g) + Real.log (32 * (rG : ℝ) * ((L : ℝ) + 1) / epsilon)
+    ∀ Btree B : ℕ, 1 ≤ Btree → 1 ≤ B →
+      Real.log (Btree : ℝ) ≤ Ktree *
+        (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * btree ^ (3 / 4 : ℝ) * u) * (1 + Real.log btree) →
+      Real.log (B : ℝ) ≤ Kfinal *
+        (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * bref ^ (3 / 4 : ℝ) * u) * (1 + Real.log bref) →
+    let common := max (rG ^ 2 * Btree * Nat.ceil (1 / a)) (rG ^ 2 * B)
+    let N := Nat.ceil (100 * (D : ℝ) ^ 12 / (c * rho))
+    ((1000000 * (common * N) ^ 2 * (L + 1) * (D ^ 6 * s ^ 3) ^ 2 : ℕ) : ℝ) ≤
+      C * (((L : ℝ) + 1) * ((rG : ℝ) + 1) * (1 + 1 / eta)) ^ k := by
+  let g := min gamma 1
+  let m := max q 50
+  let u := 1 + Real.log (q : ℝ) + Real.log (1 / g)
+  let U0 := 1 + Real.log (m : ℝ) + Real.log (1 / g)
+  let Alog := 22 * (Cscale + 1) * (14 + 2 * Real.log (Cscale + 1))
+  let KD := Alog * ((U0 + 17) ^ 7 / g + (U0 + 17) ^ 4 / Real.sqrt g)
+  have hg : 0 < g := lt_min hgamma (by norm_num)
+  have hg1 : g ≤ 1 := min_le_right gamma 1
+  have hgInv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
+  have hu : 0 ≤ u := by
+    dsimp only [u]
+    linarith [Real.log_natCast_nonneg q, Real.log_nonneg hgInv]
+  have hU0 : 1 ≤ U0 := by
+    dsimp only [U0]
+    linarith [Real.log_natCast_nonneg m, Real.log_nonneg hgInv]
+  have hlogCscale : 0 ≤ Real.log (Cscale + 1) :=
+    Real.log_nonneg (by linarith only [hCscale])
+  have hAlog : 0 ≤ Alog := by dsimp only [Alog]; positivity
+  have hU17 : 0 ≤ U0 + 17 := by linarith only [hU0]
+  have hKD : 0 ≤ KD := by dsimp only [KD]; positivity
+  obtain ⟨C, hC, -, k, -, hpoly⟩ :=
+    Real.exists_interleaved_output_polynomial_bound_with_constants
+      gamma g u Ktree Kfinal KD hgamma hg hg1 hu hKtree.le hKfinal.le hKD
+  refine ⟨C, hC, k, ?_⟩
+  intro L rG A eta hrG hgammaA hAL heta g0 m0 w v ell D s hD2 u0 a tau c rho epsilon btree bref
+    Btree B hBtree hB hlogBtree hlogB common N
+  have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := le_add_of_nonneg_left (Nat.cast_nonneg L)
+  have hw : 1 ≤ w := by
+    dsimp only [w]
+    linarith only [Real.log_natCast_nonneg rG, Real.log_nonneg hL1]
+  obtain ⟨-, -, -, -, -, hrawLog⟩ :=
+    Real.interleaved_filter_scale_count_bounds Cscale m g w
+      hCscale (Nat.le_max_right q 50) hg hg1 hw
+  have hlogD : Real.log (D : ℝ) ≤ KD * w :=
+    Real.interleaved_log_bound_le_linear Alog g U0 w (Real.log (D : ℝ))
+      hAlog hg hU0 hw hrawLog
+  obtain ⟨-, hs, hsUpper, -⟩ := Real.interleaved_sample_size_bounds rG L D hrG hD2
+  exact hpoly L rG D s A eta hrG (by omega) hs hgammaA hAL heta hlogD hsUpper
+    Btree B hBtree hB hlogBtree hlogB
+
+/-- The coarse tree bond `Dref ⌈1 / a⌉` is positive and its trimming radius
+lies below the tree radius `a / (256 Dref √(L + 1))`.
+Supporting ALVV, arXiv:1602.08828v2, lines 1797–1817. -/
+private theorem canonical_tree_bond_radius {L Dref : ℕ} {a : ℝ} (ha : 0 < a)
+    (hDref : 1 ≤ Dref) :
+    1 ≤ Dref * Nat.ceil (1 / a) ∧
+      1 / (1000 * ((Dref * Nat.ceil (1 / a) : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1)) ≤
+        a / (256 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1)) := by
+  have hNtree : 1 ≤ Nat.ceil (1 / a) := Nat.one_le_ceil_iff.mpr (one_div_pos.mpr ha)
+  refine ⟨by simpa only [one_mul] using Nat.mul_le_mul hDref hNtree, ?_⟩
+  have hNtreeR : 1 / a ≤ (Nat.ceil (1 / a) : ℝ) := Nat.le_ceil _
+  have haN : 1 ≤ a * (Nat.ceil (1 / a) : ℝ) := by
+    have hb := (div_le_iff₀ ha).mp hNtreeR
+    nlinarith only [hb]
+  have hDref0 : (0 : ℝ) < Dref := by exact_mod_cast (Nat.zero_lt_one.trans_le hDref)
+  have hNtree0 : (0 : ℝ) < Nat.ceil (1 / a) :=
+    by exact_mod_cast (Nat.zero_lt_one.trans_le hNtree)
+  have hroot : 0 < Real.sqrt ((L : ℝ) + 1) := Real.sqrt_pos.mpr (by positivity)
+  simp only [Nat.cast_mul]
+  apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
+  have hb := mul_le_mul_of_nonneg_right haN (mul_pos hDref0 hroot).le
+  nlinarith only [hb, (mul_pos hDref0 hroot).le]
+
+/-- The normalized filter scale `‖H‖ - μ` of a gapped bounded chain lies
+between the gap and `L + 1`. Supporting ALVV, arXiv:1602.08828v2,
+lines 1809–1817. -/
+private theorem physical_dg_filter_scale_bounds {L q : ℕ}
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
+    {mu nu gamma : ℝ} (hgamma : 0 < gamma) :
+    let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
+    mu ∈ spectrum ℝ H → nu ∈ spectrum ℝ H → mu < nu →
+    (∀ z ∈ spectrum ℝ H, z = mu ∨ mu + gamma ≤ z) →
+    gamma ≤ ‖H‖ - mu ∧ ‖H‖ - mu ≤ (L : ℝ) + 1 := by
+  intro H hmu hnu hmunu hgap
+  have hspec :=
+    physical_dg_normalized_ground_filter_spec Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap
+  have hA : 0 < ‖H‖ - mu := hspec.2.1
+  have hc1 : gamma / (‖H‖ - mu) ≤ 1 := hspec.2.2.2.1
+  have hmu0 : 0 ≤ mu := spectrum_nonneg_of_nonneg
+    (show 0 ≤ H from Finset.sum_nonneg fun i _ ↦ h0 i) hmu
+  refine ⟨(div_le_one hA).mp hc1, ?_⟩
+  calc
+    ‖H‖ - mu ≤ ‖H‖ := sub_le_self _ hmu0
+    _ ≤ ∑ _i : Fin (L - 1), (1 : ℝ) :=
+      norm_sum_le_of_le Finset.univ fun i _ ↦
+        (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i)
+    _ = ((L - 1 : ℕ) : ℝ) := by simp
+    _ ≤ (L : ℝ) + 1 := by exact_mod_cast (show L - 1 ≤ L + 1 by omega)
+
+/-- A natural number with a positive reciprocal trimming radius is positive. -/
+private theorem one_le_of_trimming_radius_pos {n : ℕ} {r : ℝ}
+    (h : 0 < 1 / (1000 * (n : ℝ) * r)) : 1 ≤ n := by
+  refine Nat.one_le_iff_ne_zero.mpr fun hn ↦ ?_
+  simp [hn] at h
+
 /-- The same successful canonical root is refined literally and its actual
 compressed Ritz space has a uniform polynomial all-span MPS bound. The
 physical family precedes accuracy and seeds; the polynomial coefficient
@@ -161,39 +290,13 @@ theorem exists_physical_dg_canonical_ritz_polynomial_approximation :
   classical
   refine exists_physical_dg_canonical_tree_joint_probability.elim fun Ctail hspec ↦
     hspec.elim fun Cscale hspec ↦ hspec.elim fun Ktree hspec ↦ hspec.elim fun hCtail hspec ↦
-    hspec.elim fun hCscale hspec ↦ hspec.elim fun hKtree hspec ↦ ?_
-  have hfactory := hspec
+    hspec.elim fun hCscale hspec ↦ hspec.elim fun hKtree hfactory ↦ ?_
   refine exists_physical_dg_automatic_same_candidate_refinement.elim fun Kfinal hspec ↦
-    hspec.elim fun hKfinal hspec ↦ ?_
-  have hauto := hspec
+    hspec.elim fun hKfinal hauto ↦ ?_
   refine ⟨Ctail, Cscale, Ktree, Kfinal, hCtail, hCscale, hKtree, hKfinal, ?_⟩
   intro q gamma hgamma
-  let g := min gamma 1
-  let m := max q 50
-  let u := 1 + Real.log (q : ℝ) + Real.log (1 / g)
-  let U0 := 1 + Real.log (m : ℝ) + Real.log (1 / g)
-  let Alog := 22 * (Cscale + 1) * (14 + 2 * Real.log (Cscale + 1))
-  let KD := Alog * ((U0 + 17) ^ 7 / g + (U0 + 17) ^ 4 / Real.sqrt g)
-  have hg : 0 < g := lt_min hgamma (by norm_num)
-  have hg1 : g ≤ 1 := min_le_right gamma 1
-  have hgInv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
-  have hu : 0 ≤ u := by
-    dsimp only [u]
-    linarith [Real.log_natCast_nonneg q, Real.log_nonneg hgInv]
-  have hU0 : 1 ≤ U0 := by
-    dsimp only [U0]
-    linarith [Real.log_natCast_nonneg m, Real.log_nonneg hgInv]
-  have hlogCscale : 0 ≤ Real.log (Cscale + 1) :=
-    Real.log_nonneg (by linarith only [hCscale])
-  have hAlog : 0 ≤ Alog := by dsimp only [Alog]; positivity
-  have hU17 : 0 ≤ U0 + 17 := by linarith only [hU0]
-  have hKD : 0 ≤ KD := by dsimp only [KD]; positivity
-  have :=
-    Real.exists_interleaved_output_polynomial_bound_with_constants
-      gamma g u Ktree Kfinal KD hgamma hg hg1 hu hKtree.le hKfinal.le hKD
-  refine this.elim fun C hspec ↦ hspec.elim fun hC hspec ↦ hspec.elim fun _hlogC hspec ↦
-    hspec.elim fun k hspec ↦ hspec.elim fun _hk hspec ↦ ?_
-  have hpoly := hspec
+  obtain ⟨C, hC, k, hpoly⟩ :=
+    exists_canonical_output_bond_polynomial hCscale hKtree hKfinal q hgamma
   refine ⟨C, hC, k, ?_⟩
   intro L Φ h0 h1 mu nu H hH hmu hnu hmunu hgap G rG
     g0 m0 w v ell D s a tau epsilon t Delta
@@ -205,118 +308,61 @@ theorem exists_physical_dg_canonical_ritz_polynomial_approximation :
     hspec.elim fun hlogBtree hspec ↦ hspec.elim fun Utree hspec ↦ hspec.elim fun hdimUtree hspec ↦
     hspec.elim fun hUtreeMPS hspec ↦ hspec.elim fun hxiMax hspec ↦ hspec.elim fun hwidth hspec ↦
     hspec.elim fun T hspec ↦ hspec.elim fun N hspec ↦ hspec.elim fun F hspec ↦
-    hspec.elim fun hN hspec ↦ hspec.elim fun htargets hspec ↦ ?_
-  have hxiFamily := hspec
-  refine ⟨hell, hD2, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+    hspec.elim fun hN hspec ↦ hspec.elim fun htargets hxiFamily ↦ ?_
+  with_reducible refine ⟨hell, hD2, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u0 bref
-  refine ⟨Btree, hBtree, hlogBtree, Utree, hdimUtree, hUtreeMPS, ?_⟩
+  with_reducible refine ⟨Btree, hBtree, hlogBtree, Utree, hdimUtree, hUtreeMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro width
-  refine ⟨hwidth, T, N, F, hN, htargets, ?_⟩
+  with_reducible refine ⟨hwidth, T, N, F, hN, htargets, ?_⟩
   intro Dtree A c Kraw eta heta rho n epsilonFinal bfinal
+  replace hD2 : 2 ≤ D := by with_reducible exact hD2
+  replace ha : 0 < a := by with_reducible exact ha
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
     (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
   have hDref : 1 ≤ Dref := by
     simpa only [Dref, one_mul] using Nat.mul_le_mul (Nat.one_le_pow 2 rG hrG) hBtree
-  have hNtree : 1 ≤ Nat.ceil (1 / a) := Nat.one_le_ceil_iff.mpr (one_div_pos.mpr ha)
-  have hDtree : 1 ≤ Dtree := by
-    simpa only [Dtree, one_mul] using Nat.mul_le_mul hDref hNtree
-  have hD1 : 1 ≤ D := (by decide : 1 ≤ 2).trans hD2
-  have hNtreeR : 1 / a ≤ (Nat.ceil (1 / a) : ℝ) := Nat.le_ceil _
-  have haN : 1 ≤ a * (Nat.ceil (1 / a) : ℝ) := by
-    have hb := (div_le_iff₀ ha).mp hNtreeR
-    nlinarith only [hb]
-  have hDref0 : (0 : ℝ) < Dref := by exact_mod_cast (Nat.zero_lt_one.trans_le hDref)
-  have hNtree0 : (0 : ℝ) < Nat.ceil (1 / a) :=
-    by exact_mod_cast (Nat.zero_lt_one.trans_le hNtree)
-  have hroot : 0 < Real.sqrt ((L : ℝ) + 1) := Real.sqrt_pos.mpr (by positivity)
-  have hradius : 1 / (1000 * (Dtree : ℝ) * Real.sqrt ((L : ℝ) + 1)) ≤ xiMax := by
-    dsimp only [Dtree, xiMax]
-    simp only [Nat.cast_mul]
-    apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
-    have hb := mul_le_mul_of_nonneg_right haN (mul_pos hDref0 hroot).le
-    nlinarith only [hb, (mul_pos hDref0 hroot).le]
-  have :=
-    hauto L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-      Dtree D hDtree hD1 eta heta
-  refine this.elim fun Bfinal hspec ↦ hspec.elim fun hBfinal hspec ↦
-    hspec.elim fun hlogBfinal hspec ↦ ?_
-  have hfinal := hspec
-  refine ⟨Bfinal, hBfinal, hlogBfinal, ?_⟩
+  have hDtree : 1 ≤ Dtree := (canonical_tree_bond_radius (L := L) ha hDref).1
+  have hradius : 1 / (1000 * (Dtree : ℝ) * Real.sqrt ((L : ℝ) + 1)) ≤ xiMax :=
+    (canonical_tree_bond_radius ha hDref).2
+  refine (hauto L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap Dtree D hDtree
+    ((by decide : 1 ≤ 2).trans hD2) eta heta).elim fun Bfinal hspec ↦
+    hspec.elim fun hBfinal hspec ↦ hspec.elim fun hlogBfinal hfinal ↦ ?_
+  with_reducible refine ⟨Bfinal, hBfinal, hlogBfinal, ?_⟩
   intro b Dcommon Nfinal xi
   refine hfinal.elim fun Ufinal hspec ↦ hspec.elim fun hdimUfinal hspec ↦
     hspec.elim fun hUG hspec ↦ hspec.elim fun hGU hspec ↦ hspec.elim fun hUfinalMPS hspec ↦
-    hspec.elim fun hxi hspec ↦ hspec.elim fun hxiCoarse hspec ↦ hspec.elim fun hxiSource hspec ↦ ?_
-  have hterminal := hspec
-  have hxiTree : xi ≤ xiMax := hxiCoarse.trans hradius
-  refine ⟨Ufinal, hdimUfinal, hUG, hGU, hUfinalMPS, hxi, hxiTree, hxiSource, ?_⟩
-  have := hxiFamily xi hxi hxiTree
-  refine this.elim fun hprofile hspec ↦ ?_
-  have hGood := hspec
-  refine ⟨hprofile, ?_⟩
+    hspec.elim fun hxi hspec ↦ hspec.elim fun hxiCoarse hspec ↦
+    hspec.elim fun hxiSource hterminal ↦ ?_
+  have hxiTree : xi ≤ xiMax := le_trans (by with_reducible exact hxiCoarse) hradius
+  with_reducible refine ⟨Ufinal, hdimUfinal, hUG, hGU, hUfinalMPS, hxi, hxiTree, hxiSource, ?_⟩
+  refine (hxiFamily xi (by with_reducible exact hxi) (by with_reducible exact hxiTree)).elim
+    fun hprofile hGood ↦ ?_
+  with_reducible refine ⟨hprofile, ?_⟩
   intro Good failureBound
-  refine hGood.elim fun hGoodMeasurable hspec ↦ hspec.elim fun hfailure hspec ↦ ?_
-  have hsuccess := hspec
-  refine ⟨hGoodMeasurable, hfailure, hsuccess, ?_⟩
+  refine hGood.elim fun hGoodMeasurable hspec ↦ hspec.elim fun hfailure hsuccess ↦ ?_
+  with_reducible refine ⟨hGoodMeasurable, hfailure, hsuccess, ?_⟩
   intro Bout
-  have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := le_add_of_nonneg_left (Nat.cast_nonneg L)
-  have hw : 1 ≤ w := by
-    dsimp only [w]
-    linarith only [Real.log_natCast_nonneg rG, Real.log_nonneg hL1]
-  have :=
-    Real.interleaved_filter_scale_count_bounds Cscale m g w
-      hCscale (Nat.le_max_right q 50) hg hg1 hw
-  refine this.elim fun _hellCount hspec ↦ hspec.elim fun _hfirst hspec ↦
-    hspec.elim fun _hsecond hspec ↦ hspec.elim fun _hupper hspec ↦ hspec.elim fun _hbase hspec ↦ ?_
-  have hrawLog := hspec
-  have hlogD : Real.log (D : ℝ) ≤ KD * w :=
-    Real.interleaved_log_bound_le_linear Alog g U0 w (Real.log (D : ℝ))
-      hAlog hg hU0 hw hrawLog
-  have :=
-    Real.interleaved_sample_size_bounds rG L D hrG hD2
-  refine this.elim fun _hwSample hspec ↦ hspec.elim fun _hsSample hspec ↦
-    hspec.elim fun hsUpper hspec ↦ ?_
-  have _hsLog := hspec
-  have :=
-    physical_dg_normalized_ground_filter_spec Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap
-  refine this.elim fun _hM hspec ↦ hspec.elim fun hA hspec ↦ hspec.elim fun hc hspec ↦
-    hspec.elim fun hc1 hspec ↦ hspec.elim fun _hfix hspec ↦ hspec.elim fun _hKGo hspec ↦ ?_
-  have _hhigh := hspec
-  change 0 < A at hA
-  change 0 < c at hc
-  change gamma / A ≤ 1 at hc1
-  have hgammaA : gamma ≤ A := (div_le_one hA).mp hc1
-  have hmu0 : 0 ≤ mu := spectrum_nonneg_of_nonneg
-    (show 0 ≤ H from Finset.sum_nonneg fun i _ ↦ h0 i) hmu
-  have hAL : A ≤ (L : ℝ) + 1 := by
-    calc
-      A ≤ ‖H‖ := sub_le_self _ hmu0
-      _ ≤ ∑ _i : Fin (L - 1), (1 : ℝ) :=
-        norm_sum_le_of_le Finset.univ fun i _ ↦
-          (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i)
-      _ = ((L - 1 : ℕ) : ℝ) := by simp
-      _ ≤ (L : ℝ) + 1 := by exact_mod_cast (show L - 1 ≤ L + 1 by omega)
-  have hbound : (Bout : ℝ) ≤
-      C * (((L : ℝ) + 1) * ((rG : ℝ) + 1) * (1 + 1 / eta)) ^ k :=
-    hpoly L rG D s A eta hrG hD1 hs hgammaA hAL heta hlogD hsUpper
-      Btree Bfinal hBtree hBfinal hlogBtree hlogBfinal
-  refine ⟨hbound, ?_⟩
+  have hA := physical_dg_filter_scale_bounds Φ h0 h1 hgamma hmu hnu hmunu hgap
+  have hbound := hpoly L rG A eta hrG hA.1 hA.2 heta hD2 Btree Bfinal hBtree hBfinal
+    (by with_reducible exact hlogBtree) (by with_reducible exact hlogBfinal)
+  with_reducible refine ⟨hbound, ?_⟩
   intro seed hgood S0 W0
   have hrootProfile := hprofile seed 0 L (Nat.zero_le L) le_rfl
+  have hgoodRoot := hgood.1
   have hcloseRoot : Submodule.IsCloseTo (3 / 200 : ℝ) W0 G :=
-    (isViable_fullInterval_iff_isCloseTo S0 G).mp hgood.1
-  have hrho : 0 < rho :=
-    (Real.viable_refinement_error_parameters hgamma hgammaA heta).2.2.1
-  have hD0 : (0 : ℝ) < D := by exact_mod_cast (Nat.zero_lt_one.trans_le hD1)
-  have hNfinal : 1 ≤ Nfinal := Nat.one_le_ceil_iff.mpr (by positivity)
-  have hDcommon : 1 ≤ Dcommon := hDtree.trans (Nat.le_max_left Dtree b)
-  have hDN : 1 ≤ Dcommon * Nfinal := by
-    simpa only [one_mul] using Nat.mul_le_mul hDcommon hNfinal
+    (isViable_fullInterval_iff_isCloseTo S0 G).mp (by with_reducible exact hgoodRoot)
+  have hDN : 1 ≤ Dcommon * Nfinal :=
+    one_le_of_trimming_radius_pos (r := Real.sqrt ((L : ℝ) + 1)) (by with_reducible exact hxi)
   have hrootMPS : ∀ z ∈ W0, IsOpenMPS L q Bout (fun x ↦ z x) := by
     intro z hz
-    exact isOpenMPS_of_mem_nativeFullIntervalSpace_of_trimming_rank_bound hDN hrootProfile.2 hz
-  refine ⟨hcloseRoot, hrootMPS, ?_⟩
-  apply hterminal (D ^ 6 * s ^ 3) S0 hrootProfile.1 hcloseRoot
+    with_reducible exact
+      isOpenMPS_of_mem_nativeFullIntervalSpace_of_trimming_rank_bound hDN hrootProfile.2 hz
+  with_reducible refine ⟨hcloseRoot, hrootMPS, ?_⟩
+  have hrootDim := hrootProfile.1
+  have hfinal := hterminal (D ^ 6 * s ^ 3) S0 (by with_reducible exact hrootDim)
+    (by with_reducible exact hcloseRoot)
+  with_reducible exact hfinal
 
 end TNLean.MPS.AreaLaw

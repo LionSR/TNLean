@@ -132,7 +132,7 @@ def ExactMPSGroundPath.toPointwise {G : Type} [Group G] {d : ℕ}
     have hmap := congrArg
       (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm.toLinearMap)
       (hRay N (by omega))
-    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe] using hmap
+    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap] using hmap
 
 /-- Source-faithful symmetric phase equivalence in the exact MPS regime of
 arXiv:1010.3732, Sections II.C.1–2 (lines 404–466) and Section II.F.2
@@ -267,7 +267,7 @@ private theorem span_mpv_eq_of_span_euclidean_eq {d N : ℕ} {u v : (Fin N → F
       Submodule.span ℂ {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm v}) :
     Submodule.span ℂ {u} = Submodule.span ℂ {v} := by
   have hmap := congrArg (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).toLinearMap) h
-  simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe,
+  simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap,
     LinearEquiv.apply_symm_apply] using hmap
 
 private theorem parent_ground_line_spec {d D N : ℕ} [NeZero D]
@@ -370,7 +370,7 @@ private theorem exists_uniform_unital_transfer_bound_pointwise {G : Type} [Group
   refine ⟨K * ((1 : ℝ) + 1) * ‖X‖ * ‖Y‖, 1, fun s hs ↦ ?_⟩
   filter_upwards [eventually_ge_atTop s] with n hn
   have h := hEst t t.property (Dγ t) Btp hRayQ 1 zero_lt_one X Y s hs n hn
-  simpa only [Nat.cast_one, ← Real.exp_nat_mul, mul_comm (s : ℝ) (-κ)] using h
+  simpa only [Nat.cast_one, ← Real.exp_natCast_mul, mul_comm (s : ℝ) (-κ)] using h
 
 end PointwiseTransferL2
 
@@ -398,6 +398,119 @@ private theorem exists_reindexed_injective_symmetry_tensor {G : Type} [Group G] 
           (V.X (g⁻¹) : Matrix (Fin k) (Fin k) ℂ)ᴴ) := by
   subst hDim
   exact ⟨A, ρ, hA, hAU, fun _ _ ↦ rfl, hSpec, hρ, hCov⟩
+
+/-- At each parameter, the unique ground lines are spanned by the periodic vectors of a
+unital one-site injective tensor of bounded positive bond dimension. -/
+private theorem exists_unital_ground_line_pointwise {G : Type} [Group G] {d : ℕ}
+    {U : G →* Matrix.unitaryGroup (Fin d) ℂ}
+    {h₀ h₁ : MPOTensor.ChainOperator d 2}
+    {P : SymmetricGappedInteractionPath U h₀ h₁}
+    (Q : PointwiseExactMPSGroundPath P) (γ : ℝ) (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
+    ∃ D : ℕ, 0 < D ∧ D ≤ Q.bondDimension ∧ ∃ B : MPSTensor d D,
+      Kraus.IsInjective B ∧ Kraus.IsUnital B ∧
+      ∀ (N : ℕ) (_hN : 2 ≤ N),
+        haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
+          (E : ℂ) ∈ spectrum ℂ
+              (Interaction.translationInvariant N (P.interaction γ)).hamiltonian ∧
+          (∀ z ∈ spectrum ℂ
+              (Interaction.translationInvariant N (P.interaction γ)).hamiltonian,
+            E ≤ z.re) ∧
+          LinearMap.ker (Matrix.toEuclideanLin
+            ((Interaction.translationInvariant N (P.interaction γ)).hamiltonian -
+              (E : ℂ) • 1)) =
+            Submodule.span ℂ
+              {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv B)} := by
+  obtain ⟨D, hD, hBound, A, hA, hGL⟩ := Q.injective_ground_line γ hγ
+  let : NeZero D := ⟨hD.ne'⟩
+  obtain ⟨B, c, hc, hGauge, hB, hBU, _⟩ :=
+    exists_unital_parent_representative_of_isInjective A hA
+  have hRay := samePositiveMpvRay_of_smul_gaugeEquiv c hc hGauge
+  have hBUnital : Kraus.IsUnital B := by
+    change ∑ i, B i * (B i)ᴴ = 1
+    simpa only [Kraus.transferMap_apply, Matrix.mul_one] using hBU
+  refine ⟨D, hD, hBound, B, hB, hBUnital, fun N hN ↦ ?_⟩
+  have : NeZero N := ⟨by omega⟩
+  obtain ⟨E, hEmem, hEmin, hline⟩ := hGL N hN
+  refine ⟨E, hEmem, hEmin, hline.trans ?_⟩
+  have hmap := congrArg
+    (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm.toLinearMap)
+    (hRay N (by omega))
+  simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap] using hmap
+
+/-- On each ring of length at least two, the physical symmetry acts on the ground vectors
+along the whole path by one common unit-modulus character. -/
+private theorem exists_chain_character_pointwise {G : Type} [Group G] {d : ℕ}
+    {U : G →* Matrix.unitaryGroup (Fin d) ℂ}
+    {h₀ h₁ : MPOTensor.ChainOperator d 2}
+    {P : SymmetricGappedInteractionPath U h₀ h₁}
+    (Dγ : unitInterval → ℕ) (Bγ : ∀ t, MPSTensor d (Dγ t))
+    (hBγGL : ∀ (t : unitInterval) (N : ℕ) (_hN : 2 ≤ N),
+      haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
+        (E : ℂ) ∈ spectrum ℂ
+            (Interaction.translationInvariant N (P.interaction t)).hamiltonian ∧
+        (∀ z ∈ spectrum ℂ
+            (Interaction.translationInvariant N (P.interaction t)).hamiltonian,
+          E ≤ z.re) ∧
+        LinearMap.ker (Matrix.toEuclideanLin
+          ((Interaction.translationInvariant N (P.interaction t)).hamiltonian -
+            (E : ℂ) • 1)) =
+          Submodule.span ℂ
+            {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (Bγ t))})
+    (N : ℕ) (hN : 2 ≤ N) :
+    ∃ c : G →* ℂ, (∀ g, ‖c g‖ = 1) ∧
+      ∀ t : unitInterval, ∀ g : G, ∀ σ : Fin N → Fin d,
+        mpv (twistedTensor (Bγ t) ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U) g) σ =
+          c g * mpv (Bγ t) σ := by
+  let : NeZero N := ⟨by omega⟩
+  let Hpath : unitInterval → Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
+    fun t ↦ (Interaction.translationInvariant N (P.interaction t)).hamiltonian
+  have hHcont : Continuous Hpath :=
+    (Interaction.continuous_hamiltonian_translationInvariant 2 N).comp P.continuous.domRestrict
+  have hHerm : ∀ t, (Hpath t).IsHermitian := fun t ↦
+    Interaction.isHermitian_hamiltonian
+      (Interaction.isHermitian_translationInvariant_term (P.hermitian t t.property))
+  choose E hEmem hEmin hline using fun t ↦ hBγGL t N hN
+  let V : G →* Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
+    { toFun := fun g ↦ Matrix.piKronecker fun _ : Fin N ↦ (U g : Matrix (Fin d) (Fin d) ℂ)
+      map_one' := by simp
+      map_mul' := fun g h ↦ by simp only [map_mul, Submonoid.coe_mul, ← Matrix.piKronecker_mul] }
+  have hV : ∀ g, V g ∈ Matrix.unitaryGroup (Fin N → Fin d) ℂ := fun g ↦
+    Matrix.mem_unitaryGroup_iff'.mpr
+      (Matrix.IsIsometry.piKronecker fun _ ↦
+        Matrix.mem_unitaryGroup_iff'.mp (SetLike.coe_mem (U g)))
+  obtain ⟨c, hcNorm, hcEig⟩ := exists_constant_character_of_continuous_unique_groundLine
+    Hpath hHcont hHerm E hEmem hEmin
+    (fun t ↦ (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (Bγ t))) hline
+    V hV (fun t g ↦ P.symmetric t t.property g N hN)
+  refine ⟨c, hcNorm, fun t g σ ↦ ?_⟩
+  have h := congrArg (fun x : EuclideanSpace ℂ (Fin N → Fin d) ↦ x σ) (hcEig t g)
+  change ((Matrix.piKronecker fun _ : Fin N ↦
+    (U g : Matrix (Fin d) (Fin d) ℂ)) *ᵥ mpv (Bγ t)) σ = c g * mpv (Bγ t) σ at h
+  rw [mpv_twistedTensor_eq_piKronecker_mulVec]
+  exact h
+
+/-- A one-site injective unital tensor has a positive definite fixed point of trace one
+of its adjoint transfer map. -/
+private theorem exists_posDef_trace_one_adjoint_fixedPoint {d k : ℕ} [NeZero k]
+    {C : MPSTensor d k} (hC : Kraus.IsInjective C) (hCU : Kraus.IsUnital C) :
+    ∃ σ : Matrix (Fin k) (Fin k) ℂ,
+      σ.PosDef ∧ σ.trace = 1 ∧ Kraus.adjointMap C σ = σ := by
+  obtain ⟨Λ, hΛ, hΛfix⟩ := exists_posDef_adjoint_fixedPoint_of_isInjective_unital
+    hC (Kraus.map_one_of_isUnital _ hCU)
+  have hfix : Kraus.adjointMap C Λ = Λ := by
+    simpa only [Kraus.transferMap, Kraus.mapLM_apply, Kraus.map_apply,
+      Matrix.conjTranspose_conjTranspose, Kraus.adjointMap_apply] using hΛfix
+  have htr : 0 < Λ.trace := hΛ.trace_pos
+  refine ⟨Λ.trace⁻¹ • Λ, hΛ.smul (inv_pos.mpr htr), ?_, ?_⟩
+  · rw [Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ htr.ne']
+  · rw [Kraus.adjointMap_smul, hfix]
+
+/-- The transfer map depends continuously on the tensor. -/
+private theorem continuous_transferMap_toContinuousLinearMap {d k : ℕ} :
+    Continuous (fun A : MPSTensor d k ↦ (Kraus.transferMap A).toContinuousLinearMap) := by
+  refine continuous_clm_apply.mpr fun X ↦ ?_
+  change Continuous (fun A : MPSTensor d k ↦ ∑ i : Fin d, A i * X * (A i)ᴴ)
+  fun_prop
 
 /-- A `PointwiseExactMPSGroundPath` has a single constant virtual cohomology
 class along `[0, 1]`, without assuming continuous ambient tensors.
@@ -439,77 +552,14 @@ theorem PointwiseExactMPSGroundPath.exists_constant_virtual_class
           (groupCohomology.cocyclesOfIsMulCocycle₂ (hω s)) := by
   classical
   -- Step 1: Choose pointwise unital one-site injective ground-line representatives.
-  have hUnitalData : ∀ γ : ℝ, γ ∈ Set.Icc (0 : ℝ) 1 →
-      ∃ D : ℕ, 0 < D ∧ D ≤ Q.bondDimension ∧ ∃ B : MPSTensor d D,
-        Kraus.IsInjective B ∧ Kraus.IsUnital B ∧
-        ∀ (N : ℕ) (_hN : 2 ≤ N),
-          haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-            (E : ℂ) ∈ spectrum ℂ
-                (Interaction.translationInvariant N (P.interaction γ)).hamiltonian ∧
-            (∀ z ∈ spectrum ℂ
-                (Interaction.translationInvariant N (P.interaction γ)).hamiltonian,
-              E ≤ z.re) ∧
-            LinearMap.ker (Matrix.toEuclideanLin
-              ((Interaction.translationInvariant N (P.interaction γ)).hamiltonian -
-                (E : ℂ) • 1)) =
-              Submodule.span ℂ
-                {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv B)} := by
-    intro γ hγ
-    obtain ⟨D, hD, hBound, A, hA, hGL⟩ := Q.injective_ground_line γ hγ
-    let : NeZero D := ⟨hD.ne'⟩
-    obtain ⟨B, c, hc, hGauge, hB, hBU, _⟩ :=
-      exists_unital_parent_representative_of_isInjective A hA
-    have hRay := samePositiveMpvRay_of_smul_gaugeEquiv c hc hGauge
-    have hBUnital : Kraus.IsUnital B := by
-      change ∑ i, B i * (B i)ᴴ = 1
-      simpa only [Kraus.transferMap_apply, Matrix.mul_one] using hBU
-    refine ⟨D, hD, hBound, B, hB, hBUnital, fun N hN ↦ ?_⟩
-    have : NeZero N := ⟨by omega⟩
-    obtain ⟨E, hEmem, hEmin, hline⟩ := hGL N hN
-    refine ⟨E, hEmem, hEmin, hline.trans ?_⟩
-    have hmap := congrArg
-      (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm.toLinearMap)
-      (hRay N (by omega))
-    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe] using hmap
   choose Dγ hDγ hBoundγ Bγ hBγInj hBγU hBγGL using fun t : unitInterval ↦
-    hUnitalData t t.property
+    exists_unital_ground_line_pointwise Q t t.property
   -- Step 2: Uniform transfer bound `q < 1` via zero-padded `GappedMPSGroundLinePath`.
   obtain ⟨q, hq, hqOne, hSpecB⟩ := exists_uniform_unital_transfer_bound_pointwise
     Q Dγ hDγ hBoundγ Bγ hBγInj hBγU hBγGL
   -- Step 3: Common unitary physical character without continuous tensors.
   let Umat : G →* Matrix (Fin d) (Fin d) ℂ := (Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U
-  have hChainChar : ∀ N : ℕ, 2 ≤ N → ∃ c : G →* ℂ, (∀ g, ‖c g‖ = 1) ∧
-      ∀ t : unitInterval, ∀ g : G, ∀ σ : Fin N → Fin d,
-        mpv (twistedTensor (Bγ t) Umat g) σ = c g * mpv (Bγ t) σ := by
-    intro N hN
-    let : NeZero N := ⟨by omega⟩
-    let Hpath : unitInterval → Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
-      fun t ↦ (Interaction.translationInvariant N (P.interaction t)).hamiltonian
-    have hHcont : Continuous Hpath :=
-      (Interaction.continuous_hamiltonian_translationInvariant 2 N).comp P.continuous.domRestrict
-    have hHerm : ∀ t, (Hpath t).IsHermitian := fun t ↦
-      Interaction.isHermitian_hamiltonian
-        (Interaction.isHermitian_translationInvariant_term (P.hermitian t t.property))
-    choose E hEmem hEmin hline using fun t ↦ hBγGL t N hN
-    let V : G →* Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
-      { toFun := fun g ↦ Matrix.piKronecker fun _ : Fin N ↦ (U g : Matrix (Fin d) (Fin d) ℂ)
-        map_one' := by simp
-        map_mul' := fun g h ↦ by simp only [map_mul, Submonoid.coe_mul, ← Matrix.piKronecker_mul] }
-    have hV : ∀ g, V g ∈ Matrix.unitaryGroup (Fin N → Fin d) ℂ := fun g ↦
-      Matrix.mem_unitaryGroup_iff'.mpr
-        (Matrix.IsIsometry.piKronecker fun _ ↦
-          Matrix.mem_unitaryGroup_iff'.mp (SetLike.coe_mem (U g)))
-    obtain ⟨c, hcNorm, hcEig⟩ := exists_constant_character_of_continuous_unique_groundLine
-      Hpath hHcont hHerm E hEmem hEmin
-      (fun t ↦ (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (Bγ t))) hline
-      V hV (fun t g ↦ P.symmetric t t.property g N hN)
-    refine ⟨c, hcNorm, fun t g σ ↦ ?_⟩
-    have h := congrArg (fun x : EuclideanSpace ℂ (Fin N → Fin d) ↦ x σ) (hcEig t g)
-    change ((Matrix.piKronecker fun _ : Fin N ↦
-      (U g : Matrix (Fin d) (Fin d) ℂ)) *ᵥ mpv (Bγ t)) σ = c g * mpv (Bγ t) σ at h
-    rw [mpv_twistedTensor_eq_piKronecker_mulVec]
-    exact h
-  choose! c hcNorm hC using hChainChar
+  choose! c hcNorm hC using exists_chain_character_pointwise Dγ Bγ hBγGL
   let : NeZero (Dγ 0) := ⟨(hDγ 0).ne'⟩
   obtain ⟨χ, hχnorm, hχ, _⟩ := exists_character_sameMPV_smul_of_mpv_eq_smul_from_two
     (fun g ↦ twistedTensor (Bγ 0) Umat g) (hBγInj 0) c (fun g N hN ↦ hC N hN 0 g) hcNorm
@@ -578,19 +628,8 @@ theorem PointwiseExactMPSGroundPath.exists_constant_virtual_class
     exists_reindexed_injective_symmetry_tensor (hDim n) (Bγ (s n)) (hBγInj (s n)) (hBγU (s n))
       q (hSpecB (s n)) V (ρ (s n)) (hρ (s n)) (hCov (s n))
   choose C ρC hCInj hCU hCRay hCSpec hρC hCCov using hReidx
-  have hσEx : ∀ n, ∃ σ : Matrix (Fin k) (Fin k) ℂ,
-      σ.PosDef ∧ σ.trace = 1 ∧ Kraus.adjointMap (C n) σ = σ := by
-    intro n
-    obtain ⟨Λ, hΛ, hΛfix⟩ := exists_posDef_adjoint_fixedPoint_of_isInjective_unital
-      (hCInj n) (Kraus.map_one_of_isUnital _ (hCU n))
-    have hfix : Kraus.adjointMap (C n) Λ = Λ := by
-      simpa only [Kraus.transferMap, Kraus.mapLM_apply, Kraus.map_apply,
-        Matrix.conjTranspose_conjTranspose, Kraus.adjointMap_apply] using hΛfix
-    have htr : 0 < Λ.trace := hΛ.trace_pos
-    refine ⟨Λ.trace⁻¹ • Λ, hΛ.smul (inv_pos.mpr htr), ?_, ?_⟩
-    · rw [Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ htr.ne']
-    · rw [Kraus.adjointMap_smul, hfix]
-  choose σ hσ hσTrace hσFix using hσEx
+  choose σ hσ hσTrace hσFix using fun n ↦
+    exists_posDef_trace_one_adjoint_fixedPoint (hCInj n) (hCU n)
   obtain ⟨b, τ, hbU, hτ, hτFix, ψ, hψ, hConv, _⟩ :=
     exists_subsequence_unital_stationary_limit C σ hCU
       (fun n ↦ ⟨(hσ n).posSemidef, hσTrace n⟩) hσFix
@@ -598,12 +637,8 @@ theorem PointwiseExactMPSGroundPath.exists_constant_virtual_class
     fun n ↦ (Kraus.transferMap (C (ψ n))).toContinuousLinearMap
   let f₀ : Matrix (Fin k) (Fin k) ℂ →L[ℂ] Matrix (Fin k) (Fin k) ℂ :=
     (Kraus.transferMap b).toContinuousLinearMap
-  have hfCont : Continuous (fun A : MPSTensor d k ↦
-      (Kraus.transferMap A).toContinuousLinearMap) := by
-    refine continuous_clm_apply.mpr fun X ↦ ?_
-    change Continuous (fun A : MPSTensor d k ↦ ∑ i : Fin d, A i * X * (A i)ᴴ)
-    fun_prop
-  have hf : Tendsto f atTop (𝓝 f₀) := hfCont.continuousAt.tendsto.comp hConv
+  have hf : Tendsto f atTop (𝓝 f₀) :=
+    continuous_transferMap_toContinuousLinearMap.continuousAt.tendsto.comp hConv
   have hFix : ∀ n, f n 1 = 1 := fun n ↦ Kraus.map_one_of_isUnital _ (hCU (ψ n))
   have hSimple : ∀ n, (f n : Module.End ℂ (Matrix (Fin k) (Fin k) ℂ)).charpoly.rootMultiplicity
       1 = 1 := fun n ↦
@@ -657,7 +692,7 @@ theorem PointwiseExactMPSGroundPath.exists_constant_virtual_class
       have hmap := congrArg
         (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm.toLinearMap)
         (hCRay (ψ n) N hN)
-      simp only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe] at hmap
+      simp only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap] at hmap
       rw [← hmap]
       exact Submodule.mem_span_singleton_self _
     have hbESne : (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv b) ≠ 0 := by

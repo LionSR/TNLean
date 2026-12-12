@@ -345,12 +345,10 @@ theorem isOrthogonalProjection_sectorOneSiteSupportProj (F : PhysicalSectorFacto
   constructor
   · rw [Matrix.IsHermitian, sectorOneSiteSupportProj, Matrix.conjTranspose_reindex,
       Matrix.blockDiagonal'_conjTranspose]
-    congr 2; funext k; rw [Matrix.conjTranspose_kronecker,
-      (Matrix.isOrthogonalProjection_familySupportProj _).1.eq,
+    simp only [Matrix.conjTranspose_kronecker,
       (Matrix.isOrthogonalProjection_familySupportProj _).1.eq]
   · rw [sectorOneSiteSupportProj, ← reindex_mul, ← Matrix.blockDiagonal'_mul]
-    congr 2; funext k; rw [← Matrix.mul_kronecker_mul,
-      (Matrix.isOrthogonalProjection_familySupportProj _).2,
+    simp only [← Matrix.mul_kronecker_mul,
       (Matrix.isOrthogonalProjection_familySupportProj _).2]
 
 /-- The transported uncompressed sector support projection is an orthogonal

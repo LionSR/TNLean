@@ -123,9 +123,7 @@ theorem exists_timeReversal_certificate_of_card_ranks
     ext k
     simp [R, e, eR, finProdFinEquiv_symm_apply]
   let z' : Matrix.unitaryGroup (Fin 2 → α) ℂ :=
-    ⟨Matrix.reindex e e (z : Matrix (Fin (Fintype.card (Fin 2 → α)))
-        (Fin (Fintype.card (Fin 2 → α))) ℂ),
-      Matrix.reindex_mem_unitaryGroup e _ z.property⟩
+    ⟨_, Matrix.reindex_mem_unitaryGroup e _ z.property⟩
   have hcert' : Matrix.reindex (Equiv.prodCongr L R) (Equiv.refl _) (SourceFactors.sourceU W T) =
       σ • ((z' : Matrix (Fin 2 → α) (Fin 2 → α) ℂ) ⊗ₖ
           (z' : Matrix (Fin 2 → α) (Fin 2 → α) ℂ)ᴴ) *
@@ -165,9 +163,7 @@ theorem exists_timeReversal_certificate_of_card_ranks
           (z' : Matrix (Fin 2 → α) (Fin 2 → α) ℂ)ᴴ := by
       rw [Matrix.coe_reindexLinearEquiv]
       dsimp only [z', pe]
-      rw [Matrix.conjTranspose_reindex]
-      exact (Matrix.kroneckerMap_reindex (fun a b : ℂ ↦ a * b) e e e e
-        (z : Matrix _ _ ℂ) (z : Matrix _ _ ℂ)ᴴ).symm
+      rw [Matrix.conjTranspose_reindex, Matrix.kroneckerMap_reindex]
     rw [h1, h2, hk, ← Matrix.smul_mul] at h
     exact h
   let p := Equiv.prodCongr (finTwoArrowEquiv α).symm (finTwoArrowEquiv α).symm
@@ -200,9 +196,8 @@ theorem exists_timeReversal_certificate_of_card_ranks
         (w : Matrix (Fin 2 → α) (Fin 2 → α) ℂ)ᴴ) = x ⊗ₖ xᴴ := by
     rw [Matrix.coe_reindexLinearEquiv]
     dsimp only [x, qL, qR]
-    rw [Equiv.prodCongr_symm, Equiv.prodCongr_symm, Matrix.conjTranspose_reindex]
-    exact (Matrix.kroneckerMap_reindex (fun a b : ℂ ↦ a * b)
-      eL.symm eR.symm eR.symm eL.symm (w : Matrix _ _ ℂ) (w : Matrix _ _ ℂ)ᴴ).symm
+    rw [Equiv.prodCongr_symm, Equiv.prodCongr_symm, Matrix.conjTranspose_reindex,
+      Matrix.kroneckerMap_reindex]
   rw [hA', hB', hkx, ← Matrix.smul_mul] at h
   exact h
 
@@ -309,9 +304,7 @@ theorem mpo_even_eq_adjoint_of_timeReversal_certificate
           (x' : Matrix (Fin (d * d)) (Fin (d * d)) ℂ)ᴴ := by
       rw [Matrix.coe_reindexLinearEquiv]
       dsimp only [x', pL]
-      rw [Matrix.conjTranspose_reindex]
-      exact (Matrix.kroneckerMap_reindex (fun a b : ℂ ↦ a * b) e e e e
-        (x : Matrix _ _ ℂ) (x : Matrix _ _ ℂ)ᴴ).symm
+      rw [Matrix.conjTranspose_reindex, Matrix.kroneckerMap_reindex]
     rw [hk, Matrix.coe_reindexLinearEquiv, ← Matrix.conjTranspose_reindex, ← Matrix.smul_mul] at h
     exact h
   rcases heven with ⟨m, rfl⟩

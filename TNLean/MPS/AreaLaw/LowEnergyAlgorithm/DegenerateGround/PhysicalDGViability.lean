@@ -222,7 +222,8 @@ theorem exists_physical_interval_viable_subspace :
   have hGne : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
   have hrG : 1 ≤ Module.finrank ℂ G := Submodule.one_le_finrank_iff.mpr hGne
   have hdimT : Module.finrank ℂ T = Module.finrank ℂ G :=
-    Nat.le_antisymm (hGT.finrank_le (by norm_num)) (hTG.finrank_le (by norm_num))
+    by convert Nat.le_antisymm (hGT.finrank_le (by norm_num)) (hTG.finrank_le (by norm_num))
+      using 0
   have hdimMap : Module.finrank ℂ
       (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
         (EM ⊗[ℂ] EE))) = Module.finrank ℂ G :=
@@ -340,7 +341,8 @@ private theorem exists_accuracy_physical_dg_viable_family :
       EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ] (EM ⊗[ℂ] EE))) S delta hS hdelta
   · obtain ⟨T, Delta, W, hTG, hGT, hdim, hDelta, hbudget, himprove⟩ :=
       hlong L p r hpr hrL (Nat.lt_of_not_ge hshort) Φ h0 h1 mu hmu hgapg
-    refine ⟨W, T, Delta, hTG, hGT, hdim, hDelta, hbudget, ?_⟩
+    refine ⟨W, T, Delta, by convert hTG using 0, by convert hGT using 0,
+      by convert hdim using 0, hDelta, hbudget, ?_⟩
     intro S delta hS hdelta
     exact (himprove S delta hS hdelta).2
 end TNLean.MPS.AreaLaw
@@ -437,7 +439,7 @@ theorem exists_accuracy_physical_interval_family_and_bootstrap :
   have hdimMap : Module.finrank ℂ
       (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
         (EM ⊗[ℂ] EE))) = Module.finrank ℂ G :=
-    (LinearEquiv.finrank_map_eq Tm.toLinearEquiv T).trans hdimT
+    (LinearEquiv.finrank_map_eq Tm.toLinearEquiv T).trans (by convert hdimT using 0)
   have hrMap : 1 ≤ Module.finrank ℂ
       (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
         (EM ⊗[ℂ] EE))) := by
@@ -459,7 +461,7 @@ theorem exists_accuracy_physical_interval_family_and_bootstrap :
   refine ⟨hD, hlogD, W0, ?_, hWviable, ?_⟩
   · simpa only [hdimMap] using hWdim
   · intro m hqm um ellm Dm
-    exact hfamily L q m p r hqm hpr hrL Φ h0 h1 mu nu gamma
-      hgamma hmu hnu hmunu hgap
+    convert hfamily L q m p r hqm hpr hrL Φ h0 h1 mu nu gamma
+      hgamma hmu hnu hmunu hgap using 0
 end TNLean.MPS.AreaLaw
 end

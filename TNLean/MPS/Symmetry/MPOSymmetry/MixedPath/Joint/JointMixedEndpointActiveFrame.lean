@@ -41,7 +41,7 @@ private theorem toEuclideanLin_mul_rect_frame {m k n : Type*} [Fintype k] [Finty
     [DecidableEq k] [DecidableEq n] (A : Matrix m k ℂ) (B : Matrix k n ℂ) :
     Matrix.toEuclideanLin (A * B) = (Matrix.toEuclideanLin A).comp (Matrix.toEuclideanLin B) := by
   ext x i
-  simp [Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+  simp [Matrix.ofLp_toLpLin, Matrix.mulVec_mulVec]
 
 private theorem submatrix_mul_submatrix_id {l m n o p : Type*} [Fintype m]
     (A : Matrix l m ℂ) (B : Matrix m n ℂ) (f : o → l) (g : p → n) :
@@ -624,6 +624,79 @@ theorem jointChainIsometry_intertwines_openHamiltonian
   simpa only [jointChainCompressedHamiltonian, toEuclideanLin_mul_rect_frame,
     LinearMap.comp_apply, map_sum, LinearMap.sum_apply] using hv
 
+/-- The row-sector defect at the bulk site `k + 1` is dominated by the local term on the edge
+starting at `k`. -/
+private theorem one_sub_jointMixedRowSector_le_term
+    (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x))
+    (n : ℕ) (k : Fin (n + 1)) :
+    1 - jointMixedRowSector d₀ d₁ D₀ D₁ k.castSucc.succ ≤
+      Matrix.toEuclideanLin ((chainTranslates 2 (n + 3)
+        (jointMixedEndpointParentInteraction A₀ A₁ 0)).term k.castSucc) := by
+  have hloc : (1 - Matrix.diagonal fun ω : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2 ↦
+        jointMixedRowWeight (ω 1)) ≤ jointMixedEndpointParentInteraction A₀ A₁ 0 := by
+    rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_sub, toEuclideanLin_one]
+    exact jointMixedEndpoint_one_sub_rowSector_one_le_parentInteraction A₀ A₁
+  have hpl := placeAlong_le_placeAlong (X := fun _ : Fin (n + 3) ↦
+    Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁))
+    (chainWindow (N := n + 3) (k := 2) k.castSucc.val (by omega)) hloc
+  rw [placeAlong_sub, placeAlong_one, placeAlong_diagonal] at hpl
+  have hdiag : (Matrix.diagonal fun σ : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (n + 3) ↦
+      jointMixedRowWeight (σ (chainWindow (N := n + 3) (k := 2) k.castSucc.val (by omega) 1))) =
+      Matrix.diagonal fun σ ↦ jointMixedRowWeight (σ k.castSucc.succ) := by
+    congr 1
+  rw [hdiag] at hpl
+  simpa only [jointMixedRowSector, ofPlaceAlong_term, map_sub,
+    toEuclideanLin_one, Module.End.one_eq_id] using
+    Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr hpl
+
+/-- The column-sector defect at the bulk site `k + 1` is dominated by the local term on the edge
+starting at `k + 1`. -/
+private theorem one_sub_jointMixedColumnSector_le_term
+    (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x))
+    (n : ℕ) (k : Fin (n + 1)) :
+    1 - jointMixedColumnSector d₀ d₁ D₀ D₁ k.castSucc.succ ≤
+      Matrix.toEuclideanLin ((chainTranslates 2 (n + 3)
+        (jointMixedEndpointParentInteraction A₀ A₁ 0)).term k.succ) := by
+  have hloc : (1 - Matrix.diagonal fun ω : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2 ↦
+        jointMixedColumnWeight (ω 0)) ≤ jointMixedEndpointParentInteraction A₀ A₁ 0 := by
+    rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_sub, toEuclideanLin_one]
+    exact jointMixedEndpoint_one_sub_columnSector_zero_le_parentInteraction A₀ A₁
+  have hpl := placeAlong_le_placeAlong (X := fun _ : Fin (n + 3) ↦
+    Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁))
+    (chainWindow (N := n + 3) (k := 2) k.succ.val (by omega)) hloc
+  rw [placeAlong_sub, placeAlong_one, placeAlong_diagonal] at hpl
+  have hdiag : (Matrix.diagonal fun σ : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (n + 3) ↦
+      jointMixedColumnWeight (σ (chainWindow (N := n + 3) (k := 2) k.succ.val (by omega) 0))) =
+      Matrix.diagonal fun σ ↦ jointMixedColumnWeight (σ k.castSucc.succ) := by
+    congr 1
+  rw [hdiag] at hpl
+  simpa only [jointMixedColumnSector, ofPlaceAlong_term, map_sub,
+    toEuclideanLin_one, Module.End.one_eq_id] using
+    Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr hpl
+
+private theorem toEuclideanLin_list_prod {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ms : List (Matrix ι ι ℂ)) :
+    Matrix.toEuclideanLin ms.prod = (ms.map Matrix.toEuclideanLin).prod := by
+  induction ms with
+  | nil => exact toEuclideanLin_one
+  | cons M ms ih =>
+    simp only [List.prod_cons, List.map_cons, ← ih]
+    exact Matrix.toEuclideanLin_mul M ms.prod
+
+private theorem list_prod_placeAt_eq_piKronecker {N q : ℕ}
+    (P : Fin N → Matrix (Fin q) (Fin q) ℂ) (l : List (Fin N)) (hl : l.Nodup) :
+    (l.map fun i ↦ placeAt (X := fun _ : Fin N ↦ Fin q) i (P i)).prod =
+      Matrix.piKronecker fun i : Fin N ↦ if i ∈ l then P i else 1 := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    rw [List.nodup_cons] at hl
+    rw [List.map_cons, List.prod_cons, ih hl.2, placeAt_eq_piKronecker, Matrix.piKronecker_mul]
+    congr 1; funext i
+    by_cases hia : i = a
+    · subst hia; simp [hl.1]
+    · simp [hia]
+
 /-- On the orthogonal complement of the active frame, the full open-chain Hamiltonian at `γ = 0`
 has energy at least `1 / 2` independently of the chain length `n + 3`. -/
 theorem jointChainIsometry_inactive_energy_lower_bound
@@ -691,35 +764,14 @@ theorem jointChainIsometry_inactive_energy_lower_bound
         exact hij h.symm) _ _
   have hQmat_prod : Matrix.toEuclideanLin Qmat = ((List.finRange (n + 3)).map Qop).prod := by
     rw [hQmat]
-    have hlist (l : List (Fin (n + 3))) (hl : l.Nodup) :
-        (l.map fun i ↦ placeAt (X := fun _ : Fin (n + 3) ↦
-          Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) i (Psite i)).prod =
-        Matrix.piKronecker fun i : Fin (n + 3) ↦ if i ∈ l then Psite i else 1 := by
-      induction l with
-      | nil => simp
-      | cons a l ih =>
-        rw [List.nodup_cons] at hl
-        rw [List.map_cons, List.prod_cons, ih hl.2, placeAt_eq_piKronecker, Matrix.piKronecker_mul]
-        congr 1; funext i
-        by_cases hia : i = a
-        · subst hia; simp [hl.1]
-        · simp [hia]
-    have hfull := hlist (List.finRange (n + 3)) (List.nodup_finRange _)
+    have hfull := list_prod_placeAt_eq_piKronecker Psite (List.finRange (n + 3))
+      (List.nodup_finRange _)
     have hall : (Matrix.piKronecker fun i : Fin (n + 3) ↦
         if i ∈ List.finRange (n + 3) then Psite i else 1) = Matrix.piKronecker Psite := by
       congr 1; funext i; simp
     rw [hall] at hfull
     rw [← hfull]
-    have hmap : ∀ (ms : List (Matrix (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (n + 3))
-        (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (n + 3)) ℂ)),
-        Matrix.toEuclideanLin ms.prod = (ms.map Matrix.toEuclideanLin).prod := by
-      intro ms
-      induction ms with
-      | nil => exact toEuclideanLin_one
-      | cons M ms ih =>
-        simp only [List.prod_cons, List.map_cons, ← ih]
-        exact Matrix.toEuclideanLin_mul M ms.prod
-    rw [hmap, List.map_map]
+    rw [toEuclideanLin_list_prod, List.map_map]
     rfl
   have h1subQ : 1 - Matrix.toEuclideanLin Qmat ≤ ∑ i : Fin (n + 3), (1 - Qop i) := by
     rw [hQmat_prod]
@@ -803,40 +855,8 @@ theorem jointChainIsometry_inactive_energy_lower_bound
       exact (jointMixedRowSector_isSymmetricProjection _).one_sub_mul_le_add_one_sub
         (jointMixedColumnSector_isSymmetricProjection _)
         (jointMixedRowSector_commute_columnSector _ _)
-    have hrow_k : 1 - jointMixedRowSector d₀ d₁ D₀ D₁ k.castSucc.succ ≤ term k.castSucc := by
-      have hloc : (1 - Matrix.diagonal fun ω : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2 ↦
-            jointMixedRowWeight (ω 1)) ≤ jointMixedEndpointParentInteraction A₀ A₁ 0 := by
-        rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_sub, toEuclideanLin_one]
-        exact jointMixedEndpoint_one_sub_rowSector_one_le_parentInteraction A₀ A₁
-      have hpl := placeAlong_le_placeAlong (X := fun _ : Fin (n + 3) ↦
-        Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁))
-        (chainWindow (N := n + 3) (k := 2) k.castSucc.val (by omega)) hloc
-      rw [placeAlong_sub, placeAlong_one, placeAlong_diagonal] at hpl
-      have hdiag : (Matrix.diagonal fun σ : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (n + 3) ↦
-          jointMixedRowWeight (σ (chainWindow (N := n + 3) (k := 2) k.castSucc.val (by omega) 1))) =
-          Matrix.diagonal fun σ ↦ jointMixedRowWeight (σ k.castSucc.succ) := by
-        congr 1
-      rw [hdiag] at hpl
-      simpa only [jointMixedRowSector, term, ofPlaceAlong_term, map_sub,
-        toEuclideanLin_one, Module.End.one_eq_id] using
-        Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr hpl
-    have hcol_k : 1 - jointMixedColumnSector d₀ d₁ D₀ D₁ k.castSucc.succ ≤ term k.succ := by
-      have hloc : (1 - Matrix.diagonal fun ω : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2 ↦
-            jointMixedColumnWeight (ω 0)) ≤ jointMixedEndpointParentInteraction A₀ A₁ 0 := by
-        rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_sub, toEuclideanLin_one]
-        exact jointMixedEndpoint_one_sub_columnSector_zero_le_parentInteraction A₀ A₁
-      have hpl := placeAlong_le_placeAlong (X := fun _ : Fin (n + 3) ↦
-        Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁))
-        (chainWindow (N := n + 3) (k := 2) k.succ.val (by omega)) hloc
-      rw [placeAlong_sub, placeAlong_one, placeAlong_diagonal] at hpl
-      have hdiag : (Matrix.diagonal fun σ : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (n + 3) ↦
-          jointMixedColumnWeight (σ (chainWindow (N := n + 3) (k := 2) k.succ.val (by omega) 0))) =
-          Matrix.diagonal fun σ ↦ jointMixedColumnWeight (σ k.castSucc.succ) := by
-        congr 1
-      rw [hdiag] at hpl
-      simpa only [jointMixedColumnSector, term, ofPlaceAlong_term, map_sub,
-        toEuclideanLin_one, Module.End.one_eq_id] using
-        Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr hpl
+    have hrow_k := one_sub_jointMixedRowSector_le_term A₀ A₁ n k
+    have hcol_k := one_sub_jointMixedColumnSector_le_term A₀ A₁ n k
     exact h1Q.trans (add_le_add hrow_k hcol_k)
   have hsum_le : ∑ i : Fin (n + 3), (1 - Qop i) ≤
       (2 : ℂ) • Matrix.toEuclideanLin
@@ -875,7 +895,7 @@ theorem jointChainIsometry_inactive_energy_lower_bound
       ((jointChainIsometry A₀ A₁ h₀ h₁ n).toLinearMap.adjoint y) = 0
     rw [hy, map_zero]
   have hpos := (LinearMap.le_def.mp h1Q_le).re_inner_nonneg_left y
-  simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, hQy, sub_zero,
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hQy, sub_zero,
     inner_sub_left, inner_smul_left, map_sub, RCLike.re_to_complex, inner_self_eq_norm_sq] at hpos
   norm_num at hpos
   linarith

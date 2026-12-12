@@ -349,10 +349,10 @@ private theorem case_and_kronFactorDet_of_normalForm_mpo_eq (hℓ : Even ℓ) (h
     kronFactorDet x y * (u.submatrix id e).det = (u₀.submatrix id e).det ∧
     starRingEnd ℂ (kronFactorDet x y) * (v.submatrix id f).det = (v₀.submatrix id f).det := by
   obtain ⟨a, b, hua, hvb⟩ := S₀.exists_gate_gauges_of_mpo_eq S (fun _ _ ↦ rfl)
-  set A : Matrix (Fin ℓ) (Fin ℓ) ℂ := a.1
-  set B : Matrix (Fin r) (Fin r) ℂ := b.1
-  have hA : A ∈ Matrix.unitaryGroup (Fin ℓ) ℂ := a.2
-  have hB : B ∈ Matrix.unitaryGroup (Fin r) ℂ := b.2
+  set A : Matrix (Fin ℓ) (Fin ℓ) ℂ := a.val
+  set B : Matrix (Fin r) (Fin r) ℂ := b.val
+  have hA : A ∈ Matrix.unitaryGroup (Fin ℓ) ℂ := a.property
+  have hB : B ∈ Matrix.unitaryGroup (Fin r) ℂ := b.property
   have hAinv : Aᴴ * A = 1 := Matrix.mem_unitaryGroup_iff'.mp hA
   have hBinv : Bᴴ * B = 1 := Matrix.mem_unitaryGroup_iff'.mp hB
   have hAdet : starRingEnd ℂ A.det * A.det = 1 := by

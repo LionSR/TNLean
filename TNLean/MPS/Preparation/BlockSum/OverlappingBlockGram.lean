@@ -117,7 +117,7 @@ theorem exists_norm_mixedMapLM_pow_apply_le {D₁ D₂ : ℕ} [NeZero D₁] [NeZ
     refine spectrum.spectralRadius_lt_of_forall_lt _ fun z hz => ?_
     rw [AlgEquiv.spectrum_eq] at hz
     have h := hlam z (Module.End.hasEigenvalue_iff_mem_spectrum.mpr hz)
-    rw [← NNReal.coe_lt_coe, coe_nnnorm]
+    rw [eNorm_lt_coe, ← NNReal.coe_lt_coe, coe_nnNorm]
     exact lt_exp_neg_div_correlationLength hγ0 hγ (h.trans_lt hl) h
   obtain ⟨C, hC, hgeom⟩ := geometric_apply_bound_of_spectralRadius_lt _ r hrad
   refine ⟨C, hC, fun n Z => ?_⟩

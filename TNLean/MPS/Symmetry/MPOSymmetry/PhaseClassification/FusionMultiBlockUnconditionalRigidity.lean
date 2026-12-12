@@ -113,7 +113,7 @@ theorem isClopen_multiBlockGaugeOrbit_of_isFusionRing (hN : IsFusionRing Nf e du
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     {F : FusionFSymbols Nf} {L₀ : MultiBlockLSymbols Nf M}
     (hL₀ : L₀ ∈ MultiBlockCoupledPentagonLocus F) :
-    IsClopen { x : MultiBlockCoupledPentagonLocus F | MultiBlockLSymbolGaugeEquiv x.1 L₀ } :=
+    IsClopen { x : MultiBlockCoupledPentagonLocus F | MultiBlockLSymbolGaugeEquiv x.val L₀ } :=
   isClopen_multiBlockGaugeOrbit_of_nonzeroDim hN hMe
     ⟨hL₀, hasNonzeroMultiBlockGlobalDim_of_isFusionRing hN hMe hL₀⟩
 

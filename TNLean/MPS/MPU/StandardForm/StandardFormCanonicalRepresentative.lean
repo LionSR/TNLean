@@ -154,7 +154,7 @@ private theorem exists_mulVec_eq_single {n : Type*} [Fintype n] {K : ℕ}
   have htop : LinearMap.range C.mulVecLin = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
     apply le_antisymm (Submodule.finrank_le _)
-    simpa [Matrix.rank] using hC
+    simpa [← Matrix.finrank_range_mulVecLin] using hC
   obtain ⟨w, hw⟩ := (LinearMap.range_eq_top.mp htop) (Pi.single a 1)
   exact ⟨w, hw⟩
 
@@ -194,7 +194,7 @@ theorem exists_isMPUCanonicalForm_twoSiteStandardFormData [Nonempty α] [NeZero 
         rw [← hBC]
         ext p q
         simp only [Matrix.mul_apply, Matrix.zero_apply]
-        exact Finset.sum_eq_zero fun k _ ↦ absurd k.2 (by omega)
+        exact Finset.sum_eq_zero fun k _ ↦ absurd k.isLt (by omega)
       ext p q
       have := congrFun (congrFun hV0 (p.1, q.1)) (p.2, q.2)
       simpa [V, shiftedGateCut] using this

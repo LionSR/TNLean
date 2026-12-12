@@ -185,7 +185,7 @@ theorem card_le_operatorSchmidtRank_of_bilinear_injective
             Finset.sum_congr rfl fun b₁ _ ↦ Finset.sum_congr rfl fun b₂ _ ↦ ?_
           rw [Finset.mul_sum, Finset.sum_mul, Finset.sum_mul]
   have hrankG : G.rank = Fintype.card ι := by
-    rw [Matrix.rank, LinearMap.finrank_range_of_inj hinj, Module.finrank_pi]
+    rw [← Matrix.finrank_range_mulVecLin, LinearMap.finrank_range_of_inj hinj, Module.finrank_pi]
   calc
     Fintype.card ι = G.rank := hrankG.symm
     _ = (U * V).rank := by rw [hG]

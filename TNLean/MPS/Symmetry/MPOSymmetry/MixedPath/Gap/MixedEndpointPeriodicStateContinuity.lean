@@ -266,7 +266,7 @@ theorem continuous_mixedEndpoint_periodic_ker_starProjection
   have : NeZero N := ⟨by omega⟩
   have hT := continuous_periodicMpvLineMap_family
     (fun γ : unitInterval => mixedEndpointInterpolation A₀ A₁ γ)
-    ((continuous_mixedEndpointInterpolation A₀ A₁).comp continuous_subtype_val) N
+    ((continuous_mixedEndpointInterpolation A₀ A₁).comp continuous_subtypeVal) N
   have hTinj (γ : unitInterval) :
       Function.Injective (periodicMpvLineMap (mixedEndpointInterpolation A₀ A₁ γ) N) :=
     periodicMpvLineMap_injective_of_mpv_ne_zero _
@@ -307,7 +307,7 @@ theorem exists_uniform_isGapped_mixedEndpoint_hamiltonian_translationInvariant_f
       (translationInvariant N (mixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian)
     (((ManyBody.Interaction.continuous_hamiltonian_translationInvariant 2 N).comp
       (continuous_mixedEndpointParentInteraction A₀ A₁ h₀ h₁
-        (NeZero.pos D₀) (NeZero.pos D₁))).comp continuous_subtype_val)
+        (NeZero.pos D₀) (NeZero.pos D₁))).comp continuous_subtypeVal)
     (fun γ => ManyBody.Interaction.posSemidef_hamiltonian_translationInvariant
       (posSemidef_mixedEndpointParentInteraction A₀ A₁ γ))
     (by

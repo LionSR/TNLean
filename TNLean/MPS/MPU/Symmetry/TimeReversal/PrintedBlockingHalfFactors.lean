@@ -289,7 +289,7 @@ private theorem blocked_halves_contract_input {d D k : ℕ}
   apply Finset.sum_congr rfl
   intro x _
   rw [sum_blocked_half_right]
-  congr 1
+  refine congrArg (S.X₂ (α, a 0) x * ·) ?_
   apply Finset.sum_congr rfl
   intro y _
   unfold printedBlockedInputGate

@@ -78,23 +78,23 @@ theorem range_regionReducedDensity (B : SimpleDualBoundary R P) :
     rintro _ ⟨c, rfl⟩
     obtain ⟨q, hq⟩ := B.exists_plaquetteBoundary c
     rw [range_regionReducedDensity_eq_cutRange]
-    refine ⟨Pi.single (fun v ↦ czxPlaquettePhysical q v.1) 1, ?_⟩
+    refine ⟨Pi.single (fun v ↦ czxPlaquettePhysical q v.val) 1, ?_⟩
     let M : Matrix (RegionPhysicalConfig (d := 16) R)
         (RegionPhysicalConfig (d := 16) (Finset.univ \ R)) ℂ :=
       fun σ τ ↦ stateCoeff (czxPEPS width height) (assembleRegionσ R σ τ)
     calc
-      _ = M.col (fun v ↦ czxPlaquettePhysical q v.1) := Matrix.mulVec_single_one M _
+      _ = M.col (fun v ↦ czxPlaquettePhysical q v.val) := Matrix.mulVec_single_one M _
       _ = _ := by
         funext σ
         change stateCoeff (czxPEPS width height)
-          (assembleRegionσ R σ (fun v ↦ czxPlaquettePhysical q v.1)) = _
+          (assembleRegionσ R σ (fun v ↦ czxPlaquettePhysical q v.val)) = _
         rw [stateCoeff_czxPlaquetteComplement]
         exact congrArg (fun μ ↦ openRegionWeight (czxPEPS width height) R μ σ) hq
 
 /-- The actual reduced density on any simple-dual-boundary CZX region has rank `2 ^ P`. -/
 theorem rank_regionReducedDensity (B : SimpleDualBoundary R P) :
     (regionReducedDensity (czxPEPS width height) R).rank = 2 ^ P := by
-  change Module.finrank ℂ (Matrix.mulVecLin _).range = _
+  rw [← Matrix.finrank_range_mulVecLin]
   rw [B.range_regionReducedDensity]
   exact B.finrank_range_openRegionMap
 
@@ -126,8 +126,8 @@ theorem range_normalizedRegionReducedDensity (B : SimpleDualBoundary R P) :
 theorem rank_normalizedRegionReducedDensity (B : SimpleDualBoundary R P) :
     let ρ := regionReducedDensity (czxPEPS width height) R
     (ρ.trace⁻¹ • ρ).rank = 2 ^ P := by
-  change Module.finrank ℂ (Matrix.mulVecLin _).range = _
-  rw [B.range_normalizedRegionReducedDensity]
+  dsimp only
+  rw [← Matrix.finrank_range_mulVecLin, B.range_normalizedRegionReducedDensity]
   exact B.finrank_range_openRegionMap
 
 /-! ### Printed CZX MPU intertwiner and anomalous `ℤ₂` boundary family -/

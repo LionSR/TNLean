@@ -178,7 +178,7 @@ private theorem span_mpv_eq_of_isUniqueGroundLine {d D₀ D₁ N : ℕ} (hN : 2 
   have hmap := congrArg
     (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).toLinearMap)
     (hline₀.symm.trans hline₁)
-  simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe,
+  simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap,
     LinearEquiv.apply_symm_apply] using hmap
 
 private theorem mpo_mulVec_mpv_of_isBiorthogonal {d D χ m : ℕ} {T : MPOTensor d χ}
@@ -511,7 +511,7 @@ private theorem isUniqueGroundLine_of_samePositiveMpvRay {d D₀ D₁ : ℕ}
   have hmap := congrArg
     (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm.toLinearMap)
     (hRay N (by omega))
-  simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe] using hmap
+  simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap] using hmap
 
 section PathInvarianceTheorems
 
@@ -739,7 +739,7 @@ theorem FusionPointwiseNormalMPSGroundPath.exists_regauged_subsequence_path :
       have hmap := congrArg
         (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm.toLinearMap)
         (hCRay (ψ n) N hN)
-      simp only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe] at hmap
+      simp only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap] at hmap
       rw [← hmap]; exact Submodule.mem_span_singleton_self _
     have hbESne :
         (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv b) ≠ 0 := fun hz ↦
@@ -752,7 +752,7 @@ theorem FusionPointwiseNormalMPSGroundPath.exists_regauged_subsequence_path :
       hEnMin hE₀Mem hE₀Min hMpvTend hbESne huKer hE₀Line
     have hmap := congrArg
       (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).toLinearMap) hSpanES
-    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe,
+    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap,
       LinearEquiv.apply_symm_apply] using hmap
   have hBoundA : ∀ᶠ N in atTop, ‖mpvState (B t₀) N‖ ≤ (2 : ℝ) :=
     ((tendsto_order.mp hAnorm).2 2 (by norm_num)).mono fun _ h ↦ h.le

@@ -42,18 +42,18 @@ private theorem zmod_two_ne_zero {n : ℕ} [NeZero n] [Fact (2 < n)] : (2 : ZMod
   have hn := Fact.out (p := 2 < n)
   have := (zmod_natCast_eq_iff hn (by omega : 0 < n)).mp (by simpa using h); omega
 private theorem fin_add_one_natCast_zmod {n : ℕ} [NeZero n] (i : Fin n) :
-    (((i + 1 : Fin n).1 : ℕ) : ZMod n) = (i.1 : ZMod n) + 1 := by
-  change (((i.1 + 1 % n) % n : ℕ) : ZMod n) = _
+    (((i + 1 : Fin n).val : ℕ) : ZMod n) = (i.val : ZMod n) + 1 := by
+  change (((i.val + 1 % n) % n : ℕ) : ZMod n) = _
   rw [ZMod.natCast_mod, Nat.cast_add, ZMod.natCast_mod, Nat.cast_one]
 private def finsetUnionEquivSum {α : Type*} [DecidableEq α] {s t : Finset α} (h : Disjoint s t) :
     {x // x ∈ s ∪ t} ≃ {x // x ∈ s} ⊕ {x // x ∈ t} where
-  toFun x := if hx : x.1 ∈ s then Sum.inl ⟨x.1, hx⟩
-    else Sum.inr ⟨x.1, (Finset.mem_union.mp x.2).resolve_left hx⟩
-  invFun | Sum.inl x => ⟨x.1, Finset.mem_union_left t x.2⟩
-         | Sum.inr x => ⟨x.1, Finset.mem_union_right s x.2⟩
-  left_inv x := by by_cases hx : x.1 ∈ s <;> simp [hx]
-  right_inv | Sum.inl x => by simp [x.2]
-            | Sum.inr x => by simp [Finset.disjoint_right.mp h x.2]
+  toFun x := if hx : x.val ∈ s then Sum.inl ⟨x.val, hx⟩
+    else Sum.inr ⟨x.val, (Finset.mem_union.mp x.property).resolve_left hx⟩
+  invFun | Sum.inl x => ⟨x.val, Finset.mem_union_left t x.property⟩
+         | Sum.inr x => ⟨x.val, Finset.mem_union_right s x.property⟩
+  left_inv x := by by_cases hx : x.val ∈ s <;> simp [hx]
+  right_inv | Sum.inl x => by simp [x.property]
+            | Sum.inr x => by simp [Finset.disjoint_right.mp h x.property]
 /-! ### Pure torus geometry and paired-boundary cylinder operators -/
 section PureGeometry
 variable {width height : ℕ}
@@ -171,10 +171,10 @@ noncomputable def czxDisjointUnionBoundaryEquiv
 /-- Full-width horizontal cylinder of `k` consecutive rows starting at `y₀` on the torus.
 Source: arXiv:1106.4752, Section IV, Fig. 4(c), lines 357–390. -/
 def czxCylinder (y₀ : ZMod height) (k : ℕ) : Finset (TorusVertex width height) :=
-  Finset.univ.filter fun v ↦ ∃ j : Fin k, v.2 = y₀ + (j.1 : ZMod height)
+  Finset.univ.filter fun v ↦ ∃ j : Fin k, v.2 = y₀ + (j.val : ZMod height)
 theorem mem_czxCylinder_iff (y₀ : ZMod height) (k : ℕ) (v : TorusVertex width height) :
     v ∈ czxCylinder (width := width) y₀ k ↔
-      ∃ j : Fin k, v.2 = y₀ + (j.1 : ZMod height) := by simp [czxCylinder]
+      ∃ j : Fin k, v.2 = y₀ + (j.val : ZMod height) := by simp [czxCylinder]
 theorem not_isCheckerboardPlaquette_czxCylinder (y₀ : ZMod height) (k : ℕ)
     (p : TorusVertex width height) :
     ¬ IsCheckerboardPlaquette (czxCylinder (width := width) y₀ k) p := by
@@ -186,33 +186,33 @@ private theorem cyl_bottom_ne_top (y₀ : ZMod height) {k : ℕ} (hk0 : 0 < k) (
   have := (zmod_natCast_eq_iff (Nat.zero_lt_of_lt hk) hk).mp
     (by have := congrArg (· - y₀) h; simpa using this); omega
 private theorem cyl_row_bottom_iff (y₀ y : ZMod height) {k : ℕ} (hk0 : 0 < k) (hk : k < height) :
-    ((∃ j : Fin k, y = y₀ + (j.1 : ZMod height)) ∧
-      ¬ ∃ j : Fin k, y - 1 = y₀ + (j.1 : ZMod height)) ↔ y = y₀ := by
+    ((∃ j : Fin k, y = y₀ + (j.val : ZMod height)) ∧
+      ¬ ∃ j : Fin k, y - 1 = y₀ + (j.val : ZMod height)) ↔ y = y₀ := by
   constructor
-  · rintro ⟨⟨j, rfl⟩, hnot⟩; by_cases hj : j.1 = 0
+  · rintro ⟨⟨j, rfl⟩, hnot⟩; by_cases hj : j.val = 0
     · simp [hj]
-    · exfalso; refine hnot ⟨⟨j.1 - 1, by omega⟩, ?_⟩
-      change y₀ + (j.1 : ZMod height) - 1 = y₀ + ((j.1 - 1 : ℕ) : ZMod height)
-      rw [← show ((j.1 - 1 + 1 : ℕ) : ZMod height) = (j.1 : ZMod height) from by
+    · exfalso; refine hnot ⟨⟨j.val - 1, by omega⟩, ?_⟩
+      change y₀ + (j.val : ZMod height) - 1 = y₀ + ((j.val - 1 : ℕ) : ZMod height)
+      rw [← show ((j.val - 1 + 1 : ℕ) : ZMod height) = (j.val : ZMod height) from by
         rw [Nat.sub_add_cancel (Nat.pos_of_ne_zero hj)], Nat.cast_add, Nat.cast_one]; ring
   · intro hy; rw [hy]; refine ⟨⟨⟨0, hk0⟩, by simp⟩, fun ⟨j, hj⟩ ↦ ?_⟩
-    have := (zmod_natCast_eq_iff (by omega : j.1 + 1 < height) (Nat.zero_lt_of_lt hk)).mp
+    have := (zmod_natCast_eq_iff (by omega : j.val + 1 < height) (Nat.zero_lt_of_lt hk)).mp
       (by have := congrArg (fun x ↦ x - y₀ + 1) hj; push_cast; linear_combination -this); omega
 private theorem cyl_row_top_iff (y₀ y : ZMod height) {k : ℕ} (hk0 : 0 < k) (hk : k < height) :
-    ((∃ j : Fin k, y - 1 = y₀ + (j.1 : ZMod height)) ∧
-      ¬ ∃ j : Fin k, y = y₀ + (j.1 : ZMod height)) ↔ y = y₀ + (k : ZMod height) := by
+    ((∃ j : Fin k, y - 1 = y₀ + (j.val : ZMod height)) ∧
+      ¬ ∃ j : Fin k, y = y₀ + (j.val : ZMod height)) ↔ y = y₀ + (k : ZMod height) := by
   constructor
   · rintro ⟨⟨j, hj⟩, hnot⟩
-    have hy : y = y₀ + ((j.1 + 1 : ℕ) : ZMod height) := by
+    have hy : y = y₀ + ((j.val + 1 : ℕ) : ZMod height) := by
       have := congrArg (· + 1) hj; push_cast; linear_combination this
-    by_cases hj' : j.1 + 1 < k
-    · exact absurd ⟨⟨j.1 + 1, hj'⟩, hy⟩ hnot
-    · rw [hy, show j.1 + 1 = k by omega]
+    by_cases hj' : j.val + 1 < k
+    · exact absurd ⟨⟨j.val + 1, hj'⟩, hy⟩ hnot
+    · rw [hy, show j.val + 1 = k by omega]
   · intro hy; rw [hy]; refine ⟨⟨⟨k - 1, by omega⟩, ?_⟩, fun ⟨j, hj⟩ ↦ ?_⟩
     · change y₀ + (k : ZMod height) - 1 = y₀ + ((k - 1 : ℕ) : ZMod height)
       rw [← show ((k - 1 + 1 : ℕ) : ZMod height) = (k : ZMod height) from by
         rw [Nat.sub_add_cancel hk0], Nat.cast_add, Nat.cast_one]; ring
-    · have := (zmod_natCast_eq_iff hk (lt_trans j.2 hk)).mp
+    · have := (zmod_natCast_eq_iff hk (lt_trans j.isLt hk)).mp
         (by have := congrArg (· - y₀) hj; simpa using this); omega
 theorem mem_czxBoundaryPlaquettes_czxCylinder (y₀ : ZMod height) {k : ℕ}
     (hk0 : 0 < k) (hk : k < height) (p : TorusVertex width height) :
@@ -230,32 +230,32 @@ theorem mem_czxBoundaryPlaquettes_czxCylinder (y₀ : ZMod height) {k : ℕ}
 theorem mem_czxInteriorPlaquettes_czxCylinder (y₀ : ZMod height) {k : ℕ}
     (hk0 : 0 < k) (hk : k < height) (p : TorusVertex width height) :
     p ∈ czxInteriorPlaquettes (czxCylinder (width := width) y₀ k) ↔
-      ∃ j : Fin (k - 1), p.2 = y₀ + ((j.1 + 1 : ℕ) : ZMod height) := by
+      ∃ j : Fin (k - 1), p.2 = y₀ + ((j.val + 1 : ℕ) : ZMod height) := by
   rw [mem_czxInteriorPlaquettes]
   simp only [czxPlaquetteCorners, Finset.insert_subset_iff, Finset.singleton_subset_iff,
     mem_czxCylinder_iff]
   refine ⟨fun ⟨h1, _, _, ⟨j, hj⟩⟩ ↦ ?_, fun ⟨j, hj⟩ ↦ ?_⟩
-  · by_cases hj0 : j.1 = 0
+  · by_cases hj0 : j.val = 0
     · exact absurd h1 ((cyl_row_bottom_iff y₀ p.2 hk0 hk).mpr (by simpa [hj0] using hj)).2
-    · exact ⟨⟨j.1 - 1, by omega⟩, by rwa [Nat.sub_add_cancel (Nat.pos_of_ne_zero hj0)]⟩
-  · have hp : p.2 - 1 = y₀ + (j.1 : ZMod height) := by rw [hj]; push_cast; ring
-    exact ⟨⟨⟨j.1, by omega⟩, hp⟩, ⟨⟨j.1, by omega⟩, hp⟩,
-      ⟨⟨j.1 + 1, by omega⟩, hj⟩, ⟨⟨j.1 + 1, by omega⟩, hj⟩⟩
+    · exact ⟨⟨j.val - 1, by omega⟩, by rwa [Nat.sub_add_cancel (Nat.pos_of_ne_zero hj0)]⟩
+  · have hp : p.2 - 1 = y₀ + (j.val : ZMod height) := by rw [hj]; push_cast; ring
+    exact ⟨⟨⟨j.val, by omega⟩, hp⟩, ⟨⟨j.val, by omega⟩, hp⟩,
+      ⟨⟨j.val + 1, by omega⟩, hj⟩, ⟨⟨j.val + 1, by omega⟩, hj⟩⟩
 /-- Disjoint union of the bottom and top length-`width` boundary rings of `czxCylinder y₀ k`. -/
 noncomputable def czxCylinderBoundaryPlaquetteEquiv (y₀ : ZMod height) {k : ℕ}
     (hk0 : 0 < k) (hk : k < height) :
     Fin width ⊕ Fin width ≃
       {p // p ∈ czxBoundaryPlaquettes (czxCylinder (width := width) y₀ k)} :=
   Equiv.ofBijective
-    (fun | Sum.inl i => ⟨((i.1 : ZMod width), y₀),
+    (fun | Sum.inl i => ⟨((i.val : ZMod width), y₀),
             (mem_czxBoundaryPlaquettes_czxCylinder y₀ hk0 hk _).mpr (Or.inl rfl)⟩
-         | Sum.inr i => ⟨((i.1 : ZMod width), y₀ + (k : ZMod height)),
+         | Sum.inr i => ⟨((i.val : ZMod width), y₀ + (k : ZMod height)),
             (mem_czxBoundaryPlaquettes_czxCylinder y₀ hk0 hk _).mpr (Or.inr rfl)⟩)
     ⟨by rintro (i₁ | i₁) (i₂ | i₂) h <;> simp only [Subtype.mk.injEq, Prod.mk.injEq] at h
-        · exact congrArg Sum.inl (Fin.ext ((zmod_natCast_eq_iff i₁.2 i₂.2).mp h.1))
+        · exact congrArg Sum.inl (Fin.ext ((zmod_natCast_eq_iff i₁.isLt i₂.isLt).mp h.1))
         · exact absurd h.2 (cyl_bottom_ne_top y₀ hk0 hk)
         · exact absurd h.2.symm (cyl_bottom_ne_top y₀ hk0 hk)
-        · exact congrArg Sum.inr (Fin.ext ((zmod_natCast_eq_iff i₁.2 i₂.2).mp h.1)),
+        · exact congrArg Sum.inr (Fin.ext ((zmod_natCast_eq_iff i₁.isLt i₂.isLt).mp h.1)),
      by rintro ⟨⟨x, y⟩, hp⟩; let xi : Fin width := ⟨x.val, x.val_lt⟩
         rcases (mem_czxBoundaryPlaquettes_czxCylinder y₀ hk0 hk (x, y)).mp hp with hy | hy
         · exact ⟨Sum.inl xi, Subtype.ext (Prod.ext (ZMod.natCast_zmod_val x) hy.symm)⟩
@@ -268,15 +268,15 @@ theorem card_czxBoundaryPlaquettes_czxCylinder (y₀ : ZMod height) {k : ℕ}
 theorem card_czxInteriorPlaquettes_czxCylinder (y₀ : ZMod height) {k : ℕ}
     (hk0 : 0 < k) (hk : k < height) :
     (czxInteriorPlaquettes (czxCylinder (width := width) y₀ k)).card = (k - 1) * width := by
-  let f : Fin (k - 1) → ZMod height := fun j ↦ y₀ + ((j.1 + 1 : ℕ) : ZMod height)
+  let f : Fin (k - 1) → ZMod height := fun j ↦ y₀ + ((j.val + 1 : ℕ) : ZMod height)
   have hEq : czxInteriorPlaquettes (czxCylinder (width := width) y₀ k) =
       (Finset.univ : Finset (ZMod width)) ×ˢ (Finset.univ.image f) := by
     ext p; simp [mem_czxInteriorPlaquettes_czxCylinder y₀ hk0 hk, f, eq_comm]
   have hinj : Function.Injective f := fun j₁ j₂ h ↦ Fin.ext (by
-    have h0 : ((j₁.1 + 1 : ℕ) : ZMod height) = ((j₂.1 + 1 : ℕ) : ZMod height) := by
+    have h0 : ((j₁.val + 1 : ℕ) : ZMod height) = ((j₂.val + 1 : ℕ) : ZMod height) := by
       have := congrArg (· - y₀) h; dsimp only [f] at this; simpa using this
-    have := (zmod_natCast_eq_iff (by omega : j₁.1 + 1 < height)
-      (by omega : j₂.1 + 1 < height)).mp h0; omega)
+    have := (zmod_natCast_eq_iff (by omega : j₁.val + 1 < height)
+      (by omega : j₂.val + 1 < height)).mp h0; omega)
   rw [hEq, Finset.card_product, Finset.card_univ, ZMod.card,
     Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin, mul_comm]
 /-- Splitting boundary-plaquette spins of `czxCylinder y₀ k` into bottom and top rings. -/
@@ -313,27 +313,33 @@ theorem czxRegionBoundaryMatrix_union_eq_kronecker
     czxRegionBoundaryMatrix_apply_eq_ite]
   let σ := (czxDisjointUnionPhysicalEquiv hR).symm (σ₁, σ₂)
   let c := (czxDisjointUnionBoundaryEquiv hdisj).symm (c₁, c₂)
-  have hσL (v : {v // v ∈ R₁}) : σ ⟨v.1, Finset.mem_union_left _ v.2⟩ = σ₁ v := by
-    simp [σ, czxDisjointUnionPhysicalEquiv, finsetUnionEquivSum, v.2]
-  have hσR (v : {v // v ∈ R₂}) : σ ⟨v.1, Finset.mem_union_right _ v.2⟩ = σ₂ v := by
-    simp [σ, czxDisjointUnionPhysicalEquiv, finsetUnionEquivSum, Finset.disjoint_right.mp hR v.2]
+  have hσL (v : {v // v ∈ R₁}) : σ ⟨v.val, Finset.mem_union_left _ v.property⟩ = σ₁ v := by
+    simp [σ, czxDisjointUnionPhysicalEquiv, finsetUnionEquivSum, v.property]
+  have hσR (v : {v // v ∈ R₂}) : σ ⟨v.val, Finset.mem_union_right _ v.property⟩ = σ₂ v := by
+    simp [σ, czxDisjointUnionPhysicalEquiv, finsetUnionEquivSum,
+      Finset.disjoint_right.mp hR v.property]
   have hEq₁ (qI) : (fun v : {v // v ∈ R₁} ↦ czxRegionPlaquettePhysical (R₁ ∪ R₂) qI c
-      ⟨v.1, Finset.mem_union_left _ v.2⟩) =
-      czxRegionPlaquettePhysical R₁ (fun p ↦ qI ⟨p.1, hI_eq ▸ Finset.mem_union_left _ p.2⟩) c₁ :=
+      ⟨v.val, Finset.mem_union_left _ v.property⟩) =
+      czxRegionPlaquettePhysical R₁
+        (fun p ↦ qI ⟨p.val, hI_eq ▸ Finset.mem_union_left _ p.property⟩) c₁ :=
     czxRegionPlaquettePhysical_eq_of_eq R₁ _ _ c₁
-      (fun p ↦ by simp [czxRegionPlaquetteAssign, hI_eq, p.2]) fun p ↦ by
-        have hpB : p.1 ∈ czxBoundaryPlaquettes (R₁ ∪ R₂) := hB_eq ▸ Finset.mem_union_left _ p.2
+      (fun p ↦ by simp [czxRegionPlaquetteAssign, hI_eq, p.property]) fun p ↦ by
+        have hpB : p.val ∈ czxBoundaryPlaquettes (R₁ ∪ R₂) :=
+          hB_eq ▸ Finset.mem_union_left _ p.property
         simp [czxRegionPlaquetteAssign, Finset.disjoint_right.mp (disjoint_czxInterior_czxBoundary
-          (R₁ ∪ R₂)) hpB, hpB, c, czxDisjointUnionBoundaryEquiv, finsetUnionEquivSum, p.2]
+          (R₁ ∪ R₂)) hpB, hpB, c, czxDisjointUnionBoundaryEquiv, finsetUnionEquivSum, p.property]
   have hEq₂ (qI) : (fun v : {v // v ∈ R₂} ↦ czxRegionPlaquettePhysical (R₁ ∪ R₂) qI c
-      ⟨v.1, Finset.mem_union_right _ v.2⟩) =
-      czxRegionPlaquettePhysical R₂ (fun p ↦ qI ⟨p.1, hI_eq ▸ Finset.mem_union_right _ p.2⟩) c₂ :=
+      ⟨v.val, Finset.mem_union_right _ v.property⟩) =
+      czxRegionPlaquettePhysical R₂
+        (fun p ↦ qI ⟨p.val, hI_eq ▸ Finset.mem_union_right _ p.property⟩) c₂ :=
     czxRegionPlaquettePhysical_eq_of_eq R₂ _ _ c₂
-      (fun p ↦ by simp [czxRegionPlaquetteAssign, hI_eq, p.2]) fun p ↦ by
-        have hpB : p.1 ∈ czxBoundaryPlaquettes (R₁ ∪ R₂) := hB_eq ▸ Finset.mem_union_right _ p.2
+      (fun p ↦ by simp [czxRegionPlaquetteAssign, hI_eq, p.property]) fun p ↦ by
+        have hpB : p.val ∈ czxBoundaryPlaquettes (R₁ ∪ R₂) :=
+          hB_eq ▸ Finset.mem_union_right _ p.property
         simp [czxRegionPlaquetteAssign, Finset.disjoint_right.mp (disjoint_czxInterior_czxBoundary
           (R₁ ∪ R₂)) hpB, hpB, c, czxDisjointUnionBoundaryEquiv, finsetUnionEquivSum,
-          Finset.disjoint_right.mp (disjoint_czxBoundaryPlaquettes_of_disjoint_touched hdisj) p.2]
+          Finset.disjoint_right.mp (disjoint_czxBoundaryPlaquettes_of_disjoint_touched hdisj)
+            p.property]
   have hiff : (∃ qI, σ = czxRegionPlaquettePhysical (R₁ ∪ R₂) qI c) ↔
       (∃ qI₁, σ₁ = czxRegionPlaquettePhysical R₁ qI₁ c₁) ∧
         (∃ qI₂, σ₂ = czxRegionPlaquettePhysical R₂ qI₂ c₂) := by
@@ -341,17 +347,18 @@ theorem czxRegionBoundaryMatrix_union_eq_kronecker
         (hEq₁ qI)⟩, ⟨_, (funext fun v ↦ (hσR v).symm.trans (congrFun hσ _)).trans (hEq₂ qI)⟩⟩,
       fun ⟨⟨qI₁, hσ₁⟩, ⟨qI₂, hσ₂⟩⟩ ↦ ?_⟩
     let qI : {p // p ∈ czxInteriorPlaquettes (R₁ ∪ R₂)} → Fin 2 := fun p ↦
-      if h1 : p.1 ∈ czxInteriorPlaquettes R₁ then qI₁ ⟨p.1, h1⟩
-      else qI₂ ⟨p.1, (Finset.mem_union.mp (hI_eq ▸ p.2)).resolve_left h1⟩
-    refine ⟨qI, funext fun v ↦ (Finset.mem_union.mp v.2).elim (fun hv₁ ↦ ?_) (fun hv₂ ↦ ?_)⟩
-    · rw [hσL ⟨v.1, hv₁⟩, hσ₁, ← show (fun p : {p // p ∈ czxInteriorPlaquettes R₁} ↦
-        qI ⟨p.1, hI_eq ▸ Finset.mem_union_left _ p.2⟩) = qI₁ from funext fun p ↦ by simp [qI, p.2]]
-      exact (congrFun (hEq₁ qI) ⟨v.1, hv₁⟩).symm
-    · rw [hσR ⟨v.1, hv₂⟩, hσ₂, ← show (fun p : {p // p ∈ czxInteriorPlaquettes R₂} ↦
-        qI ⟨p.1, hI_eq ▸ Finset.mem_union_right _ p.2⟩) = qI₂ from funext fun p ↦ by
+      if h1 : p.val ∈ czxInteriorPlaquettes R₁ then qI₁ ⟨p.val, h1⟩
+      else qI₂ ⟨p.val, (Finset.mem_union.mp (hI_eq ▸ p.property)).resolve_left h1⟩
+    refine ⟨qI, funext fun v ↦ (Finset.mem_union.mp v.property).elim (fun hv₁ ↦ ?_) (fun hv₂ ↦ ?_)⟩
+    · rw [hσL ⟨v.val, hv₁⟩, hσ₁, ← show (fun p : {p // p ∈ czxInteriorPlaquettes R₁} ↦
+        qI ⟨p.val, hI_eq ▸ Finset.mem_union_left _ p.property⟩) = qI₁ from
+          funext fun p ↦ by simp [qI, p.property]]
+      exact (congrFun (hEq₁ qI) ⟨v.val, hv₁⟩).symm
+    · rw [hσR ⟨v.val, hv₂⟩, hσ₂, ← show (fun p : {p // p ∈ czxInteriorPlaquettes R₂} ↦
+        qI ⟨p.val, hI_eq ▸ Finset.mem_union_right _ p.property⟩) = qI₂ from funext fun p ↦ by
         simp [qI, Finset.disjoint_right.mp
-          (disjoint_czxInteriorPlaquettes_of_disjoint_touched hdisj) p.2]]
-      exact (congrFun (hEq₂ qI) ⟨v.1, hv₂⟩).symm
+          (disjoint_czxInteriorPlaquettes_of_disjoint_touched hdisj) p.property]]
+      exact (congrFun (hEq₂ qI) ⟨v.val, hv₂⟩).symm
   change (if ∃ qI, σ = czxRegionPlaquettePhysical (R₁ ∪ R₂) qI c then 1 else 0) = _
   simp only [hiff]
   by_cases h1 : ∃ qI₁, σ₁ = czxRegionPlaquettePhysical R₁ qI₁ c₁ <;>
@@ -423,8 +430,8 @@ theorem isEmpty_simpleDualBoundary_czxCylinder (y₀ : ZMod height) {k : ℕ}
   refine ⟨fun B ↦ ?_⟩
   have hstep (i : Fin P) : (B.plaquette (i + 1)).2 = (B.plaquette i).2 := by
     rw [← B.head_eq i, ← B.tail_eq i]
-    obtain ⟨v | v, hv⟩ := torusEdgeEquiv.surjective (B.edgeEquiv i).1
-    · exfalso; have he := (B.edgeEquiv i).2; rw [← hv] at he
+    obtain ⟨v | v, hv⟩ := torusEdgeEquiv.surjective (B.edgeEquiv i).val
+    · exfalso; have he := (B.edgeEquiv i).property; rw [← hv] at he
       change ManyBody.IsRegionBoundaryEdge (czxCylinder y₀ k) (torusRightEdge v) at he
       rw [isRegionBoundaryEdge_torusRightEdge_iff, mem_czxCylinder_iff, mem_czxCylinder_iff] at he
       simp only at he; tauto
@@ -443,12 +450,12 @@ theorem isEmpty_simpleDualBoundary_czxCylinder (y₀ : ZMod height) {k : ℕ}
       czxBoundaryPlaquettes (czxCylinder y₀ k) :=
     (mem_czxBoundaryPlaquettes_czxCylinder y₀ hk0 hk _).mpr (Or.inr rfl)
   let e := B.boundaryPlaquetteEquiv.symm; let iB := e ⟨_, hbot⟩; let iT := e ⟨_, htop⟩
-  have h1 := hconst (iT - iB).1 iB
-  rw [show Fin.ofNat P (iT - iB).1 = iT - iB from Fin.ext (Nat.mod_eq_of_lt (iT - iB).2),
+  have h1 := hconst (iT - iB).val iB
+  rw [show Fin.ofNat P (iT - iB).val = iT - iB from Fin.ext (Nat.mod_eq_of_lt (iT - iB).isLt),
     add_sub_cancel, show (B.plaquette iT).2 = y₀ + (k : ZMod height) from
-      congrArg (fun x ↦ x.1.2) (B.boundaryPlaquetteEquiv.apply_symm_apply ⟨_, htop⟩),
+      congrArg (fun x ↦ x.val.2) (B.boundaryPlaquetteEquiv.apply_symm_apply ⟨_, htop⟩),
     show (B.plaquette iB).2 = y₀ from
-      congrArg (fun x ↦ x.1.2) (B.boundaryPlaquetteEquiv.apply_symm_apply ⟨_, hbot⟩)] at h1
+      congrArg (fun x ↦ x.val.2) (B.boundaryPlaquetteEquiv.apply_symm_apply ⟨_, hbot⟩)] at h1
   exact cyl_bottom_ne_top y₀ hk0 hk h1.symm
 /-- Crossing edges of `czxCylinder y₀ k` split into bottom and top vertical-edge rings. -/
 noncomputable def czxCylinderBoundaryEdgeEquiv (y₀ : ZMod height) {k : ℕ}
@@ -457,20 +464,20 @@ noncomputable def czxCylinderBoundaryEdgeEquiv (y₀ : ZMod height) {k : ℕ}
       {e : Edge (torusGraph width height) //
         ManyBody.IsRegionBoundaryEdge (czxCylinder (width := width) y₀ k) e} :=
   Equiv.ofBijective
-    (fun | Sum.inl i => ⟨torusUpEdge ((i.1 : ZMod width), y₀ - 1), by
+    (fun | Sum.inl i => ⟨torusUpEdge ((i.val : ZMod width), y₀ - 1), by
             rw [isRegionBoundaryEdge_torusUpEdge_iff, mem_czxCylinder_iff, mem_czxCylinder_iff]
             have h := (cyl_row_bottom_iff y₀ y₀ hk0 hk).mpr rfl
             exact Or.inr ⟨h.2, by simpa using h.1⟩⟩
-         | Sum.inr i => ⟨torusUpEdge ((i.1 : ZMod width), y₀ + (k : ZMod height) - 1), by
+         | Sum.inr i => ⟨torusUpEdge ((i.val : ZMod width), y₀ + (k : ZMod height) - 1), by
             rw [isRegionBoundaryEdge_torusUpEdge_iff, mem_czxCylinder_iff, mem_czxCylinder_iff]
             have h := (cyl_row_top_iff y₀ (y₀ + (k : ZMod height)) hk0 hk).mpr rfl
             exact Or.inl ⟨h.1, by simpa using h.2⟩⟩)
     ⟨by rintro (i₁ | i₁) (i₂ | i₂) h <;> simp only [Subtype.mk.injEq] at h <;>
           have hv := torusUpEdge_injective h <;> simp only [Prod.mk.injEq] at hv
-        · exact congrArg Sum.inl (Fin.ext ((zmod_natCast_eq_iff i₁.2 i₂.2).mp hv.1))
+        · exact congrArg Sum.inl (Fin.ext ((zmod_natCast_eq_iff i₁.isLt i₂.isLt).mp hv.1))
         · exact absurd (by linear_combination hv.2) (cyl_bottom_ne_top y₀ hk0 hk)
         · exact absurd (by linear_combination -hv.2) (cyl_bottom_ne_top y₀ hk0 hk)
-        · exact congrArg Sum.inr (Fin.ext ((zmod_natCast_eq_iff i₁.2 i₂.2).mp hv.1)),
+        · exact congrArg Sum.inr (Fin.ext ((zmod_natCast_eq_iff i₁.isLt i₂.isLt).mp hv.1)),
      by rintro ⟨e, he⟩; obtain ⟨v | v, rfl⟩ := torusEdgeEquiv.surjective e
         · exfalso; change ManyBody.IsRegionBoundaryEdge _ (torusRightEdge v) at he
           rw [isRegionBoundaryEdge_torusRightEdge_iff, mem_czxCylinder_iff,
@@ -551,14 +558,15 @@ theorem reindex_czxRegionEffectiveSymmetry_czxCylinder (y₀ : ZMod height) {k :
         apply Prod.ext <;> funext i <;> simp [eS, czxCylinderBoundarySpinEquiv,
           czxRegionEffectiveSymmetryFlip, CZXCompression.spinFlip_apply], Prod.ext_iff]
   have hedge (e : {e // ManyBody.IsRegionBoundaryEdge R e}) (q₁ q₂ : Fin width ⊕ Fin width)
-      (h1 : czxBoundaryTailPlaquette R e.1 = (eP q₁).1)
-      (h2 : czxBoundaryHeadPlaquette R e.1 = (eP q₂).1) :
+      (h1 : czxBoundaryTailPlaquette R e.val = (eP q₁).val)
+      (h2 : czxBoundaryHeadPlaquette R e.val = (eP q₂).val) :
       czxLegPhase (czxBond (eS.symm (tB, tT) ⟨_, czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes
-        R e.2⟩, eS.symm (tB, tT) ⟨_, czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.2⟩)) =
-      (-1 : ℂ) ^ ((Sum.elim tB tT q₁).1 * (Sum.elim tB tT q₂).1) := by
-    rw [show (⟨_, czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R e.2⟩ :
+        R e.property⟩, eS.symm (tB, tT)
+          ⟨_, czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.property⟩)) =
+      (-1 : ℂ) ^ ((Sum.elim tB tT q₁).val * (Sum.elim tB tT q₂).val) := by
+    rw [show (⟨_, czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R e.property⟩ :
         {p // p ∈ czxBoundaryPlaquettes R}) = eP q₁ from Subtype.ext h1,
-      show (⟨_, czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.2⟩ :
+      show (⟨_, czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.property⟩ :
         {p // p ∈ czxBoundaryPlaquettes R}) = eP q₂ from Subtype.ext h2, czxLegPhase_czxBond]
     cases q₁ <;> cases q₂ <;> simp [eS, czxCylinderBoundarySpinEquiv, eP]
   have hphase : czxRegionEffectiveSymmetryPhase R (eS.symm (tB, tT)) =
@@ -566,20 +574,22 @@ theorem reindex_czxRegionEffectiveSymmetry_czxCylinder (y₀ : ZMod height) {k :
     rw [czxRegionEffectiveSymmetryPhase_eq_prod, ← Equiv.prod_comp eE, Fintype.prod_sum_type]
     congr 1 <;> rw [CZXCompression.czExponent, ← Finset.prod_pow_eq_pow_sum] <;>
       refine Finset.prod_congr rfl fun i _ ↦ ?_
-    · have hv : ((i.1 : ZMod width), y₀ - 1) ∉ R := by
+    · have hv : ((i.val : ZMod width), y₀ - 1) ∉ R := by
         rw [mem_czxCylinder_iff]; exact ((cyl_row_bottom_iff y₀ y₀ hk0 hk).mpr rfl).2
       have h := hedge (eE (Sum.inl i)) (Sum.inl (i + 1)) (Sum.inl i)
         (by change czxBoundaryTailPlaquette R (torusUpEdge _) =
-            (((i + 1 : Fin width).1 : ZMod width), y₀); simp [hv, fin_add_one_natCast_zmod])
-        (by change czxBoundaryHeadPlaquette R (torusUpEdge _) = ((i.1 : ZMod width), y₀); simp [hv])
+            (((i + 1 : Fin width).val : ZMod width), y₀); simp [hv, fin_add_one_natCast_zmod])
+        (by
+          change czxBoundaryHeadPlaquette R (torusUpEdge _) = ((i.val : ZMod width), y₀)
+          simp [hv])
       dsimp only [Sum.elim_inl] at h; rw [Nat.mul_comm] at h; exact h
-    · have hv : ((i.1 : ZMod width), y₀ + (k : ZMod height) - 1) ∈ R := by
+    · have hv : ((i.val : ZMod width), y₀ + (k : ZMod height) - 1) ∈ R := by
         rw [mem_czxCylinder_iff]; exact ((cyl_row_top_iff y₀ _ hk0 hk).mpr rfl).1
       exact hedge (eE (Sum.inr i)) (Sum.inr i) (Sum.inr (i + 1))
         (by change czxBoundaryTailPlaquette R (torusUpEdge _) =
-            ((i.1 : ZMod width), y₀ + (k : ZMod height)); simp [hv])
+            ((i.val : ZMod width), y₀ + (k : ZMod height)); simp [hv])
         (by change czxBoundaryHeadPlaquette R (torusUpEdge _) =
-            (((i + 1 : Fin width).1 : ZMod width), y₀ + (k : ZMod height))
+            (((i + 1 : Fin width).val : ZMod width), y₀ + (k : ZMod height))
             simp [hv, fin_add_one_natCast_zmod])
   change (if eS.symm (sB, sT) = czxRegionEffectiveSymmetryFlip R (eS.symm (tB, tT)) then
     czxRegionEffectiveSymmetryPhase R (eS.symm (tB, tT)) else 0) = _
@@ -701,27 +711,29 @@ theorem rank_czxNormalizedRegionReducedDensity_lt_finrank_openRegionMap_czxCheck
   let v₀ : TorusVertex width height := (0, 0); let v₁ : TorusVertex width height := (1, 1)
   have hv₀ : v₀ ∈ R := by simp [R, czxCheckerboardCorner, v₀]
   have hv₁ : v₁ ∈ R := by simp [R, czxCheckerboardCorner, v₁]
+  rw [← Matrix.finrank_range_mulVecLin]
   refine Submodule.finrank_lt_finrank_of_lt
     (lt_of_le_of_ne (range_czxNormalizedRegionReducedDensity_le_openRegionMap R) fun heq ↦ ?_)
   let s₀ := czxQubits ((0, 0), (0, 0)); let s₁ := czxQubits ((0, 0), (0, 1))
-  let σ₀ : RegionPhysicalConfig (d := 16) R := fun v ↦ if v.1 = v₀ then s₀ else s₁
+  let σ₀ : RegionPhysicalConfig (d := 16) R := fun v ↦ if v.val = v₀ then s₀ else s₁
   let ζ : Edge (torusGraph width height) → Fin 4 := fun e ↦
     if e = torusDownEdge v₁ then czxBond (1, 0)
     else if e = torusLeftEdge v₁ then czxBond (0, 1) else czxBond (0, 0)
-  let μ : RegionBoundaryConfig (czxPEPS width height) R := fun e ↦ ζ e.1
+  let μ : RegionBoundaryConfig (czxPEPS width height) R := fun e ↦ ζ e.val
   have hno_int (e : Edge (torusGraph width height)) (he : ManyBody.IsRegionIncidentEdge R e) :
       ManyBody.IsRegionBoundaryEdge R e := by
-    have hnb : ¬ (e.1.1 ∈ R ∧ e.1.2 ∈ R) := fun ⟨ha, hb⟩ ↦ by
-      have hadj := e.2.2; simp only [R, czxCheckerboardCorner, Finset.mem_insert,
+    have hnb : ¬ (e.val.1 ∈ R ∧ e.val.2 ∈ R) := fun ⟨ha, hb⟩ ↦ by
+      have hadj := e.property.2; simp only [R, czxCheckerboardCorner, Finset.mem_insert,
         Finset.mem_singleton] at ha hb
       rcases ha with h1 | h1 <;> rcases hb with h2 | h2
-      · exact (ne_of_lt e.2.1) (h1.trans h2.symm)
+      · exact (ne_of_lt e.property.1) (h1.trans h2.symm)
       · rw [h1, h2] at hadj; rcases hadj with ⟨h, _⟩ | ⟨h, _⟩ <;> simp at h
       · rw [h1, h2] at hadj; rcases hadj with ⟨h, _⟩ | ⟨h, _⟩ <;> simp at h
-      · exact (ne_of_lt e.2.1) (h1.trans h2.symm)
+      · exact (ne_of_lt e.property.1) (h1.trans h2.symm)
     exact he.elim (fun ha ↦ Or.inl ⟨ha, fun hb ↦ hnb ⟨ha, hb⟩⟩)
       (fun hb ↦ Or.inr ⟨fun ha ↦ hnb ⟨ha, hb⟩, hb⟩)
-  let η₀ : RegionIncidentConfig (czxPEPS width height) R := fun e ↦ μ ⟨e.1, hno_int e.1 e.2⟩
+  let η₀ : RegionIncidentConfig (czxPEPS width height) R :=
+    fun e ↦ μ ⟨e.val, hno_int e.val e.property⟩
   have hη₀ : regionIncidentWeight (czxPEPS width height) R η₀ σ₀ ≠ 0 := by
     simp only [regionIncidentWeight]
     rw [show (Finset.univ : Finset {v // v ∈ R}) = {⟨v₀, hv₀⟩, ⟨v₁, hv₁⟩} from by
@@ -800,11 +812,11 @@ theorem regionParentGroundSpace_czxPEPS_plaquettes :
         czxTopRight (η (p.1 - 1, p.2 - 1)) = czxTopLeft (η (p.1, p.2 - 1)) ∧
         czxTopRight (η (p.1 - 1, p.2 - 1)) = czxBottomRight (η (p.1 - 1, p.2)) ∧
         czxTopRight (η (p.1 - 1, p.2 - 1)) = czxBottomLeft (η p) := by
-      let R := czxPlaquetteCorners p; let σ : RegionPhysicalConfig (d := 16) R := fun v ↦ η v.1
-      obtain ⟨y, hy⟩ := hslice p (fun v ↦ η v.1)
+      let R := czxPlaquetteCorners p; let σ : RegionPhysicalConfig (d := 16) R := fun v ↦ η v.val
+      obtain ⟨y, hy⟩ := hslice p (fun v ↦ η v.val)
       obtain ⟨c, hc⟩ : ∃ c, czxRegionBoundaryMatrix R σ c ≠ 0 := by
         by_contra hc; push Not at hc; refine hne ?_
-        rw [show η = assembleRegionσ R σ (fun v ↦ η v.1) from funext fun v ↦ by
+        rw [show η = assembleRegionσ R σ (fun v ↦ η v.val) from funext fun v ↦ by
           by_cases hv : v ∈ R <;> simp [assembleRegionσ, hv, σ], congrFun hy σ]
         exact Finset.sum_eq_zero fun c _ ↦ by
           dsimp only
@@ -828,14 +840,15 @@ theorem regionParentGroundSpace_czxPEPS_plaquettes :
   have hflip (q : TorusVertex width height → Fin 2) (p : TorusVertex width height) (b : Fin 2) :
       ψ (czxPlaquettePhysical (Function.update q p b)) = ψ (czxPlaquettePhysical q) := by
     let R := czxPlaquetteCorners p; let q' := Function.update q p b
-    let τ : RegionPhysicalConfig (d := 16) (Finset.univ \ R) := fun v ↦ czxPlaquettePhysical q v.1
-    let σ : RegionPhysicalConfig (d := 16) R := fun v ↦ czxPlaquettePhysical q v.1
-    let σ' : RegionPhysicalConfig (d := 16) R := fun v ↦ czxPlaquettePhysical q' v.1
+    let τ : RegionPhysicalConfig (d := 16) (Finset.univ \ R) := fun v ↦ czxPlaquettePhysical q v.val
+    let σ : RegionPhysicalConfig (d := 16) R := fun v ↦ czxPlaquettePhysical q v.val
+    let σ' : RegionPhysicalConfig (d := 16) R := fun v ↦ czxPlaquettePhysical q' v.val
     obtain ⟨y, hy⟩ := hslice p τ
-    let c₀ : {r // r ∈ czxBoundaryPlaquettes R} → Fin 2 := fun r ↦ q r.1
-    have hB (r : {r // r ∈ czxBoundaryPlaquettes R}) : q' r.1 = c₀ r :=
+    let c₀ : {r // r ∈ czxBoundaryPlaquettes R} → Fin 2 := fun r ↦ q r.val
+    have hB (r : {r // r ∈ czxBoundaryPlaquettes R}) : q' r.val = c₀ r :=
       Function.update_of_ne (fun h ↦ Finset.disjoint_left.mp (disjoint_czxInterior_czxBoundary R)
-        (czxInteriorPlaquettes_czxPlaquetteCorners p ▸ Finset.mem_singleton_self p) (h ▸ r.2)) _ _
+        (czxInteriorPlaquettes_czxPlaquetteCorners p ▸ Finset.mem_singleton_self p)
+        (h ▸ r.property)) _ _
     have heval (qI : {r // r ∈ czxInteriorPlaquettes R} → Fin 2) :
         (czxRegionBoundaryMatrix R *ᵥ y) (czxRegionPlaquettePhysical R qI c₀) = y c₀ := by
       have hterm (c) (_ : c ∈ Finset.univ) (hc : c ≠ c₀) :
@@ -855,10 +868,10 @@ theorem regionParentGroundSpace_czxPEPS_plaquettes :
           rw [hne _ (by simp), hne _ (by simp), hne _ (by simp), hne _ (by simp)],
       show czxPlaquettePhysical q = assembleRegionσ R σ τ from funext fun v ↦ by
         by_cases hv : v ∈ R <;> simp [assembleRegionσ, hv, σ, τ], congrFun hy σ', congrFun hy σ]
-    change (czxRegionBoundaryMatrix R *ᵥ y) (fun v ↦ czxPlaquettePhysical q' v.1) =
-      (czxRegionBoundaryMatrix R *ᵥ y) (fun v ↦ czxPlaquettePhysical q v.1)
-    rw [czxRegionPlaquettePhysical_eq_of_eq R q' (fun r ↦ q' r.1) c₀ (fun _ ↦ rfl) hB,
-      czxRegionPlaquettePhysical_eq_of_eq R q (fun r ↦ q r.1) c₀ (fun _ ↦ rfl) (fun _ ↦ rfl),
+    change (czxRegionBoundaryMatrix R *ᵥ y) (fun v ↦ czxPlaquettePhysical q' v.val) =
+      (czxRegionBoundaryMatrix R *ᵥ y) (fun v ↦ czxPlaquettePhysical q v.val)
+    rw [czxRegionPlaquettePhysical_eq_of_eq R q' (fun r ↦ q' r.val) c₀ (fun _ ↦ rfl) hB,
+      czxRegionPlaquettePhysical_eq_of_eq R q (fun r ↦ q r.val) c₀ (fun _ ↦ rfl) (fun _ ↦ rfl),
       heval, heval]
   have hconst (q : TorusVertex width height → Fin 2) :
       ψ (czxPlaquettePhysical q) = ψ (czxPlaquettePhysical (fun _ ↦ 0)) := by

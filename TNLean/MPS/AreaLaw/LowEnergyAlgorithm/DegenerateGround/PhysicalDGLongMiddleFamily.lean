@@ -361,7 +361,7 @@ theorem exists_accuracy_long_middle_actual_dg_family :
   obtain ⟨_f, F, _hF, _hzero, hspan⟩ :=
     Submodule.exists_clm_family_extension_of_card_le
       (by simpa only [Fintype.card_fin] using hN) CW
-  refine ⟨T, Delta, F, hTG, hGT, hdim, hDelta0, hsmall, ?_⟩
+  refine ⟨T, Delta, F, hTG, hGT, by convert hdim using 0, hDelta0, hsmall, ?_⟩
   intro S δ hS hδ grow
   obtain ⟨hdimension, hviable⟩ := hcheb S δ hS hδ
   constructor

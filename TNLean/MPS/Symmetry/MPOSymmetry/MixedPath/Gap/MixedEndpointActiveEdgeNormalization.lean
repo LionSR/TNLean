@@ -179,7 +179,7 @@ theorem mixedEndpointActiveInteriorEdgePlacement_commute_boundaryMaps
         (mixedEndpointActiveEdgePlacement (.interior i) T) ∧
       Commute (mixedEndpointActiveLastBoundaryMapES (D₁ := D₁) F (N + 1))
         (mixedEndpointActiveEdgePlacement (.interior i) T) := by
-  let f := cyclicActiveBlockConfigEquiv (α := Fin (D₀ * D₀)) 2 (by have := i.2; omega) i.1
+  let f := cyclicActiveBlockConfigEquiv (α := Fin (D₀ * D₀)) 2 (by have := i.property; omega) i.val
   constructor
   · apply (commute_iff_eq _ _).mpr
     ext v ⟨a, ⟨b, σ, c⟩, e⟩
@@ -478,7 +478,7 @@ private theorem edgePlacement_isSymmetricProjection
     (mixedEndpointActiveEdgePlacement p T).IsSymmetricProjection := by
   constructor
   · ext v ξ
-    simp only [Module.End.mul_apply, mixedEndpointActiveEdgePlacement_apply,
+    simp only [mul_apply_eq_comp, mixedEndpointActiveEdgePlacement_apply,
       edgeFiber_placement]
     exact congrArg (fun L =>
       L (mixedEndpointActiveEdgeFiber p v (mixedEndpointActiveEdgeConfigEquiv D₀ D₁ p ξ).2)
@@ -566,7 +566,7 @@ bonds. Together with surjectivity this excludes missing or repeated terms. -/
 theorem mixedEndpointActiveEdgeStart_injective :
     Function.Injective (mixedEndpointActiveEdgeStart (N := N)) := by
   intro p q hpq
-  have h := congrArg (fun i => i.1.val) hpq
+  have h := congrArg (fun i => i.val.val) hpq
   cases p with
   | first =>
     cases q with
@@ -583,14 +583,14 @@ theorem mixedEndpointActiveEdgeStart_injective :
       simp only [mixedEndpointActiveEdgeStart, Fin.val_mk] at h
       omega
     | last =>
-      have hi := i.2
+      have hi := i.property
       simp only [mixedEndpointActiveEdgeStart, Fin.val_mk] at h
       omega
   | last =>
     cases q with
     | first => simp only [mixedEndpointActiveEdgeStart, Fin.val_zero, Fin.val_mk] at h; omega
     | interior j =>
-      have hj := j.2
+      have hj := j.property
       simp only [mixedEndpointActiveEdgeStart, Fin.val_mk] at h
       omega
     | last => rfl

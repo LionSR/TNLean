@@ -612,13 +612,13 @@ private theorem chebyshev_viability_of_kronecker_polynomial_family
   classical
   intro U Phi T Tm HM HE Hspace A grow Hm hHm n hn eig eigBasis η₀ η₁ u
     hsep hupperEndpoint hupper hgap G Δ
-  exact Matrix.chebyshev_viability_of_conjugated_polynomial_family_of_card_le
+  convert Matrix.chebyshev_viability_of_conjugated_polynomial_family_of_card_le
     (σ := σ) (m := m) (e := e) (N := N) (k := k) Hphys W Tm
     (fun Q hQ ↦
       let ⟨M, hM⟩ := hpoly Q hQ
       ⟨M, Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
         tau M W (Polynomial.aeval Hphys Q) hM⟩)
-    C hN hHm n hn η₀ η₁ u hsep hupperEndpoint hupper hgap
+    C hN hHm n hn η₀ η₁ u hsep hupperEndpoint hupper hgap using 0
 
 /-- A single physical middle family improves viability for the actual
 Chebyshev polynomial filter under explicit symmetry, spectral-gap and
@@ -721,10 +721,10 @@ theorem exists_common_physical_chebyshev_viable_family_fin
   intro A grow
   refine ⟨hN, hW, ?_⟩
   intro PL PR hPL hPR F Hphys Hm
-  exact chebyshev_viability_of_kronecker_polynomial_family
+  convert chebyshev_viability_of_kronecker_polynomial_family
     (σ := Fin L → Fin q) (e := ManyBody.ComplConfig β J)
     (m := ManyBody.RegionConfig β J) (N := N) (k := k)
-    tau Hphys W (hdecomp PL PR hPL hPR) (D ^ (2 : ℕ)) hN
+    tau Hphys W (hdecomp PL PR hPL hPR) (D ^ (2 : ℕ)) hN using 0
 
 end TNLean.MPS.AreaLaw
 

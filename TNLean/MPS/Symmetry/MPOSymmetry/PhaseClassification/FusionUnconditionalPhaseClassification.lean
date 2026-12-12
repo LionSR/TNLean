@@ -740,7 +740,7 @@ theorem isSameFusionMPOPointwiseExactMPSPhaseWithF_of_fusion_lMatrix
   let ue : ℂ := (U e 0 0 : Matrix (Fin (m e)) (Fin (m e)) ℂ) m_e m_e
   have huniq_e : ∀ ν : Fin (m e), ν = m_e := fun ν ↦ Fin.ext (by omega)
   have hue_ne : ue ≠ 0 := left_ne_zero_of_mul_eq_one (by
-    have h1 := congrFun (congrFun (Matrix.mem_unitaryGroup_iff.mp (U e 0 0).2) m_e) m_e
+    have h1 := congrFun (congrFun (Matrix.mem_unitaryGroup_iff.mp (U e 0 0).property) m_e) m_e
     rw [Matrix.mul_apply, Matrix.one_apply_eq,
       Finset.sum_eq_single m_e (fun ν _ hν ↦ (hν (huniq_e ν)).elim) (by simp)] at h1
     simpa [ue, Matrix.conjTranspose_apply] using h1)

@@ -414,6 +414,33 @@ theorem isBiorthogonalDecomposition_actTensor_blockSum_multiplicity {χ m : Fin 
       · subst hca; simp [Matrix.mul_apply, Ne.symm hab]
       · simp [Matrix.mul_apply, hca]
 
+/-- The multiplicity sum of a block-sum synthesis and analysis map within one block. -/
+private theorem sum_blockSumMultiplicity_mul_same {χ χ' m : Fin r → ℕ}
+    (W : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ a * D₀)) (Fin D₀) ℂ)
+    (V : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₁) (Fin (χ' a * D₁)) ℂ)
+    (a : Fin r) (α : Fin (χ a)) (β : Fin (χ' a)) (k r' : Fin D₀) (s l : Fin D₁) :
+    ∑ μ, blockSumMultiplicitySynthesis W μ (finProdFinEquiv (finSigmaFinEquiv ⟨a, α⟩, k)) r' *
+        blockSumMultiplicityAnalysis V μ s (finProdFinEquiv (finSigmaFinEquiv ⟨a, β⟩, l)) =
+      ∑ μ, W a μ (finProdFinEquiv (α, k)) r' * V a μ s (finProdFinEquiv (β, l)) := by
+  rw [← finSigmaFinEquiv.sum_comp, Fintype.sum_sigma, Finset.sum_eq_single a]
+  · simp
+  · intro c _ hca; exact Finset.sum_eq_zero fun _ _ => by simp [Ne.symm hca]
+  · intro ha; exact (ha (Finset.mem_univ a)).elim
+
+/-- The multiplicity sum of a block-sum synthesis and analysis map across two blocks vanishes. -/
+private theorem sum_blockSumMultiplicity_mul_ne {χ χ' m : Fin r → ℕ}
+    (W : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ a * D₀)) (Fin D₀) ℂ)
+    (V : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₁) (Fin (χ' a * D₁)) ℂ)
+    {a b : Fin r} (hab : a ≠ b) (α : Fin (χ a)) (β : Fin (χ' b)) (k r' : Fin D₀)
+    (s l : Fin D₁) :
+    ∑ μ, blockSumMultiplicitySynthesis W μ (finProdFinEquiv (finSigmaFinEquiv ⟨a, α⟩, k)) r' *
+        blockSumMultiplicityAnalysis V μ s (finProdFinEquiv (finSigmaFinEquiv ⟨b, β⟩, l)) = 0 := by
+  rw [← finSigmaFinEquiv.sum_comp, Fintype.sum_sigma]
+  refine Finset.sum_eq_zero fun c _ => Finset.sum_eq_zero fun _ _ => ?_
+  by_cases hca : a = c
+  · subst hca; simp [Ne.symm hab]
+  · simp [hca]
+
 /-- Reindexing the block diagonal of dependent-multiplicity `mixedEndpointMPO`s along
 `mixedBlockSumEquiv` equals the `mixedEndpointMPO` of the total block-sum endpoint operators with
 `blockSumMultiplicityAnalysis` / `blockSumMultiplicitySynthesis`. -/
@@ -448,24 +475,15 @@ theorem reindex_blockDiagonal_mixedEndpointMPO_multiplicity {χ₀ χ₁ m : Fin
       rw [Matrix.blockDiagonal'_apply_eq]
       rcases r' with r' | r' <;> rcases s with s | s <;> rcases k with k | k <;>
         rcases l with l | l <;>
-        (simp only [mixedEndpointMPOLetter, MPOTensor.blockSum, Matrix.reindex_apply,
-          Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.blockDiagonal'_apply_eq];
-         try (rw [← finSigmaFinEquiv.sum_comp, Fintype.sum_sigma, Finset.sum_eq_single a]
-              · simp
-              · intro c _ hca; exact Finset.sum_eq_zero fun _ _ => by simp [Ne.symm hca]
-              · intro ha; exact (ha (Finset.mem_univ a)).elim))
+        simp only [mixedEndpointMPOLetter, MPOTensor.blockSum, Matrix.reindex_apply,
+          Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.blockDiagonal'_apply_eq,
+          sum_blockSumMultiplicity_mul_same]
     · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hab]
       rcases r' with r' | r' <;> rcases s with s | s <;> rcases k with k | k <;>
         rcases l with l | l <;>
-        (simp only [mixedEndpointMPOLetter, MPOTensor.blockSum, Matrix.reindex_apply,
+        simp only [mixedEndpointMPOLetter, MPOTensor.blockSum, Matrix.reindex_apply,
           Matrix.submatrix_apply, Equiv.symm_apply_apply,
-          Matrix.blockDiagonal'_apply_ne _ _ _ hab];
-         try (rw [← finSigmaFinEquiv.sum_comp, Fintype.sum_sigma]
-              symm
-              refine Finset.sum_eq_zero fun c _ => Finset.sum_eq_zero fun _ _ => ?_
-              by_cases hca : a = c
-              · subst hca; simp [Ne.symm hab]
-              · simp [hca]))
+          Matrix.blockDiagonal'_apply_ne _ _ _ hab, sum_blockSumMultiplicity_mul_ne _ _ hab]
 
 end BlockSumHelpers
 
@@ -537,11 +555,11 @@ theorem mixedEndpointMPO_unitBlock_apply
     Equiv.apply_eq_iff_eq, Prod.mk.injEq]
   rcases r with r | r <;> rcases s with s | s <;> rcases k with k | k <;> rcases l with l | l <;>
     rcases a with a | a <;> rcases b with b | b <;>
-    (simp only [mixedEndpointMPOLetter, unitSectorSide, Fin.sum_univ_one, hT₀, hT₁, hVA₀, hWA₀,
+    simp only [mixedEndpointMPOLetter, unitSectorSide, Fin.sum_univ_one, hT₀, hT₁, hVA₀, hWA₀,
       hVA₁, hWA₁, Fin.eq_zero a, Fin.eq_zero b, Equiv.apply_eq_iff_eq, Prod.mk.injEq,
       Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq, false_and, and_false, ↓reduceIte,
-      Matrix.zero_apply, eq_comm];
-     try (split_ifs <;> simp_all [Fin.ext_iff]))
+      Matrix.zero_apply, eq_comm]
+  all_goals split_ifs <;> simp_all [Fin.ext_iff]
 
 /-- For a singleton family (`r = 1`), simultaneous one-site spanning of the active
 mixed operator follows automatically from endpoint injectivity at `m = 1`. -/

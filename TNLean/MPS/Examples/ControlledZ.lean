@@ -13,6 +13,7 @@ import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedLSymbol
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedPhaseObstruction
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
+import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeHamiltonianConjugation
 import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
 import TNLean.MPS.Examples.ControlledZ.ControlledZExtendedFamily
 import TNLean.MPS.Examples.ControlledZ.ControlledZGauging

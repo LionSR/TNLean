@@ -104,7 +104,7 @@ theorem twoSiteCircuit_conjTranspose {α : Type*} [NeZero N]
         (twoSiteShiftedPairEquiv (β := α) (γ := α))
         (twoSiteShiftedPairEquiv (β := α) (γ := α)) := by
   ext a b
-  simp only [conjTranspose_apply, mul_apply, star_sum, star_mul', submatrix_apply]
+  simp only [conjTranspose_apply, Matrix.mul_apply, star_sum, star_mul', submatrix_apply]
   rw [← (twoSiteShiftedPairEquiv (N := N) (β := Fin ℓ) (γ := Fin r)).symm.sum_comp]
   refine Finset.sum_congr rfl fun g _ ↦ ?_
   rw [mul_comm]
@@ -267,8 +267,8 @@ theorem doubledU_eq_reindex_staircase (u v : Matrix (Fin d × Fin d) (Fin d × F
   obtain ⟨⟨k₁, k₂⟩, rfl⟩ := (finTwoArrowEquiv (Fin d)).symm.surjective k
   obtain ⟨⟨l₁, l₂⟩, rfl⟩ := (finTwoArrowEquiv (Fin d)).symm.surjective l
   rw [doubledU_apply]
-  simp [staircaseMiddle, mul_apply, Fintype.sum_prod_type, kroneckerMap_apply, one_apply,
-    Finset.sum_ite_eq, finTwoArrowEquiv_symm_apply]
+  simp [staircaseMiddle, Matrix.mul_apply, Fintype.sum_prod_type, kroneckerMap_apply,
+    Matrix.one_apply, Finset.sum_ite_eq, finTwoArrowEquiv_symm_apply]
 
 /-- For square gates, the doubled shifted gate is the middle gate `v₂₃`. -/
 theorem doubledV_eq_reindex_staircase (v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
@@ -286,6 +286,6 @@ theorem doubledV_eq_reindex_staircase (v : Matrix (Fin d × Fin d) (Fin d × Fin
   obtain ⟨⟨l₁, l₂'⟩, rfl⟩ := finProdFinEquiv.surjective l
   obtain ⟨l₂, rfl⟩ := (Fintype.equivFin (Fin d)).surjective l₂'
   rw [doubledV_apply]
-  simp [staircaseMiddle, kroneckerMap_apply, one_apply, finTwoArrowEquiv_symm_apply]
+  simp [staircaseMiddle, kroneckerMap_apply, Matrix.one_apply, finTwoArrowEquiv_symm_apply]
 
 end MPOTensor

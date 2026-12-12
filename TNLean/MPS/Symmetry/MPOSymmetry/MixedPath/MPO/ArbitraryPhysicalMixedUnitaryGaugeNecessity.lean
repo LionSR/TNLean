@@ -936,7 +936,8 @@ theorem commute_arbitraryPhysicalMixedInteraction_iff_unitary_action_gauges
   constructor
   · intro hcomm g
     exact exists_smul_bondOneActionGauge_mem_unitaryGroup_of_commute A₀ A₁ hInj₀ hInj₁
-      (by rw [hT₀]; exact (u₀ g).2) (by rw [hT₁]; exact (u₁ g).2) (h₀ g) (h₁ g) hγ (hcomm g)
+      (by rw [hT₀]; exact (u₀ g).property) (by rw [hT₁]; exact (u₁ g).property) (h₀ g) (h₁ g) hγ
+      (hcomm g)
   · intro hY g
     rw [← mpoWithBoundary_one]
     exact arbitraryPhysicalMixedInteraction_commute_mpoWithBoundary_of_unitary

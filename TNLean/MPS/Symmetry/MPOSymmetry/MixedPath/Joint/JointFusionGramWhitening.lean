@@ -412,7 +412,8 @@ theorem fusionGram_and_inversion_of_unitary {O : ∀ a : Fin r, MPOTensor d (χ 
       simp only [S, Matrix.conjTranspose_sum, Matrix.sum_mul, Matrix.mul_sum,
         Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hGramSame,
         ← Finset.sum_smul]
-      congr 1; simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, Pi.star_apply, H]
+      refine congrArg (fun z : ℂ ↦ z • (1 : Matrix (Fin (χ c)) (Fin (χ c)) ℂ)) ?_
+      simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, Pi.star_apply, H]
       rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
     let u₀ : Fin (χ c) := ⟨0, hDim c⟩

@@ -228,6 +228,17 @@ lemma q23_elim_left_ker {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
     rw [hB0a, hB0c, hB0f, hB0v0] at hEnd
     exact (neg_ne_zero.mpr (mul_ne_zero hη1 (inv_ne_zero hcMa))) (by simpa using hEnd.symm)
 
+/-- A matrix of `QuinticDimTwoStd` with `M 3 0 = 1` sends the first embedded basis vector to
+`e₃`. -/
+private lemma q23_mulVec_iota_single_zero {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
+    (hQ : QuinticDimTwoStd S) {B₀ : Matrix (Fin 5) (Fin 5) ℂ} (hB0S : B₀ ∈ S)
+    (hB0v0 : B₀ 3 0 = 1) : B₀ *ᵥ q23Iota3 (Pi.single 0 1) = Pi.single 3 1 := funext fun k => by
+  fin_cases k <;> simp [q23Iota3, Matrix.mulVec, dotProduct, Fin.sum_univ_five,
+    hQ.zero_TL hB0S (i := 0) (j := 0) (by decide) (by decide),
+    hQ.zero_TL hB0S (i := 1) (j := 0) (by decide) (by decide),
+    hQ.zero_TL hB0S (i := 2) (j := 0) (by decide) (by decide),
+    hB0v0, hQ.zero_BL hB0S (j := 0) (by decide)]
+
 /-- Eliminates a `(2, 1)`-compression `(V₂, W₁)` of `Bsub` when `e₀ ∈ V₂`. -/
 lemma q23_elim_21_comp_e0_mem {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
     (hQ : QuinticDimTwoStd S) (r0 r3 r4 : Fin 2 → ℂ)
@@ -253,12 +264,7 @@ lemma q23_elim_21_comp_e0_mem {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
   have huInB (M₁ M₂ : Matrix (Fin 5) (Fin 5) ℂ) (h1 : M₁ ∈ S) (h2 : M₂ ∈ S) :
       q23BrLM r0 r3 r4 (M₁ * M₂ * B₀) *ᵥ Pi.single 0 1 = uVec M₁ M₂ := by
     rw [q23BrLM_mulVec]
-    have hB0c0 : B₀ *ᵥ q23Iota3 (Pi.single 0 1) = Pi.single 3 1 := funext fun k => by
-      fin_cases k <;> simp [q23Iota3, Matrix.mulVec, dotProduct, Fin.sum_univ_five,
-        hQ.zero_TL hB0S (i := 0) (j := 0) (by decide) (by decide),
-        hQ.zero_TL hB0S (i := 1) (j := 0) (by decide) (by decide),
-        hQ.zero_TL hB0S (i := 2) (j := 0) (by decide) (by decide),
-        hB0v0, hQ.zero_BL hB0S (j := 0) (by decide)]
+    have hB0c0 := q23_mulVec_iota_single_zero hQ hB0S hB0v0
     have hEq : (L * (M₁ * M₂ * B₀)) *ᵥ q23Iota3 (Pi.single 0 1) =
         (L * M₁) *ᵥ (M₂ *ᵥ Pi.single 3 1) := by
       calc (L * (M₁ * M₂ * B₀)) *ᵥ q23Iota3 (Pi.single 0 1)

@@ -262,7 +262,9 @@ theorem exists_unique_ground_state_printed_node_tree_ritz_approximation :
   have hcloseRoot := (isViable_fullInterval_iff_isCloseTo _ G).mp hroot.1
   obtain ⟨-, -, hdimS, hRW, hdimR, hGR, hRG, hmps⟩ := hterminal count _ hroot.2.1 hcloseRoot
   exact ⟨xi, _, _, operation, hxi, hliteral, fun p r hpr hrL ↦
-    ⟨(hspaces p r hpr hrL).1, (hspaces p r hpr hrL).2.1⟩, hdimS, hRW, hdimR, hGR, hRG, hmps⟩
+    ⟨(hspaces p r hpr hrL).1, (hspaces p r hpr hrL).2.1⟩, hdimS, by with_reducible exact hRW,
+    by with_reducible exact hdimR, by with_reducible exact hGR, by with_reducible exact hRG,
+    by with_reducible exact hmps⟩
 
 /-- **Success probability of the `D s²`-bounded frustration-free merge tree.** Under the hypotheses
 and parameters of `exists_unique_ground_state_printed_node_tree_ritz_approximation`, for every
@@ -453,8 +455,9 @@ theorem exists_unique_ground_state_canonical_printed_node_tree_ritz_approximatio
   exact ⟨xi, _, _, hxi, hprofile, hmeas, hprob, fun U hU ↦
     have hroot := hterminal count _ (hprofile U 0 L (Nat.zero_le L) le_rfl)
       ((isViable_fullInterval_iff_isCloseTo _ G).mp hU.1)
-    ⟨hroot.2.2.1, hroot.2.2.2.1, hroot.2.2.2.2.1, hroot.2.2.2.2.2.1, hroot.2.2.2.2.2.2.1,
-      hroot.2.2.2.2.2.2.2⟩⟩
+    ⟨hroot.2.2.1, by with_reducible exact hroot.2.2.2.1, by with_reducible exact hroot.2.2.2.2.1,
+      by with_reducible exact hroot.2.2.2.2.2.1, by with_reducible exact hroot.2.2.2.2.2.2.1,
+      by with_reducible exact hroot.2.2.2.2.2.2.2⟩⟩
 
 /-- **The `D s²`-bounded frustration-free tree at the source's `1 - 1 / L` success probability.**
 Specializes `exists_unique_ground_state_canonical_printed_node_tree_ritz_approximation` to

@@ -66,7 +66,7 @@ lemma finrank_add_le_of_dotProduct_zero {m : ℕ}
       have hEq : (fun j => star ((∑ l, c l • f l) j)) =
           ∑ l, star (c l) • (bU l : Fin m → ℂ) := funext fun j => by
         simp [f]
-      rw [hEq]; exact Submodule.sum_mem U fun l _ => U.smul_mem _ (bU l).2
+      rw [hEq]; exact Submodule.sum_mem U fun l _ => U.smul_mem _ (bU l).property
     have h0 := hOrth _ hStarU _ hvV
     ext j
     have hSum : ∑ l : Fin m, Complex.normSq ((∑ k, c k • f k) l) = 0 := by
@@ -179,24 +179,24 @@ theorem exists_conj_dim_ahat_one_std {m : ℕ}
       simp only [Pi.smul_apply, smul_eq_mul, c2ahatLM_apply_last, hF, mul_one] at h
       exact h
     ext i
-    have h := congrFun hlam ⟨i.1, by omega⟩
+    have h := congrFun hlam ⟨i.val, by omega⟩
     simp only [Pi.smul_apply, smul_eq_mul, c2ahatLM_apply_cast, hlamEq] at h
     exact h.symm
   let u : Fin (m + 1) → ℂ := fun i =>
-    if hi : (i : ℕ) < m then c2aLM m Mf ⟨i.1, hi⟩ else c2cLM m Mf
+    if hi : (i : ℕ) < m then c2aLM m Mf ⟨i.val, hi⟩ else c2cLM m Mf
   refine ⟨u, ?_, ?_, ?_, ?_⟩
   · exact c2ShearConj_codimTwoStd hStd u
   · rintro _ ⟨M, hM, rfl⟩
     ext i
     have he := (c2ShearConj_entry u (fun r l hr => hStd.zero_left_ne_W hM hr l)).2.2.2.1 i
     change c2aLM m (c2ShearMat (-u) * M * c2ShearMat u) i = 0
-    rw [he, hAhatProp M hM]; simp [u, i.2]
+    rw [he, hAhatProp M hM]; simp [u, i.isLt]
   · refine c2b_surj_of_a_zero (c2ShearConj_codimTwoStd hStd u) ?_
     rintro _ ⟨M, hM, rfl⟩
     ext i
     have he := (c2ShearConj_entry u (fun r l hr => hStd.zero_left_ne_W hM hr l)).2.2.2.1 i
     change c2aLM m (c2ShearMat (-u) * M * c2ShearMat u) i = 0
-    rw [he, hAhatProp M hM]; simp [u, i.2]
+    rw [he, hAhatProp M hM]; simp [u, i.isLt]
   · refine ⟨_, mem_map_of_mem hMfS, ?_, ?_⟩
     · exact (c2ShearConj_entry u (fun r l hr => hStd.zero_left_ne_W hMfS hr l)).2.2.1.trans hMf1
     · have he := (c2ShearConj_entry u (fun r l hr => hStd.zero_left_ne_W hMfS hr l)).2.2.2.2.2.1
@@ -229,6 +229,210 @@ private lemma c2piTL_mul_three {m : ℕ}
     c2bLM_apply, Matrix.of_apply]
   ring
 
+/-- The coordinates `(b, v, c, d, f, g)` of a matrix in `M_{m+2}(ℂ)`. -/
+private def c2coordLM (m : ℕ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ →ₗ[ℂ]
+    (Fin m → ℂ) × (Fin m → ℂ) × ℂ × ℂ × ℂ × ℂ where
+  toFun M := (c2bLM m M, c2vLM m M, c2cLM m M, c2dLM m M, c2fLM m M, c2gLM m M)
+  map_add' M N := by simp
+  map_smul' c M := by simp
+
+@[simp] private lemma c2coordLM_apply (m : ℕ) (M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) :
+    c2coordLM m M = (c2bLM m M, c2vLM m M, c2cLM m M, c2dLM m M, c2fLM m M, c2gLM m M) := rfl
+
+/-- A matrix of an `a ≡ 0` codimension-2 standard subspace is determined by its coordinates
+`(b, v, c, d, f, g)`. -/
+private lemma c2coordLM_inj {m : ℕ} {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
+    (hStd : CodimTwoStd S) (ha0 : ∀ M ∈ S, c2aLM m M = 0) :
+    ∀ M ∈ S, c2coordLM m M = 0 → M = 0 := fun M hM h0 => Matrix.ext fun i j => by
+  have hb : c2bLM m M = 0 := congrArg Prod.fst h0
+  have hv : c2vLM m M = 0 := congrArg (fun x => x.2.1) h0
+  have hc : c2cLM m M = 0 := congrArg (fun x => x.2.2.1) h0
+  have hd : c2dLM m M = 0 := congrArg (fun x => x.2.2.2.1) h0
+  have hf : c2fLM m M = 0 := congrArg (fun x => x.2.2.2.2.1) h0
+  have hg : c2gLM m M = 0 := congrArg (fun x => x.2.2.2.2.2) h0
+  rcases (by omega : (i : ℕ) < m ∨ (i : ℕ) = m ∨ (i : ℕ) = m + 1) with hi | hi | hi <;>
+  rcases (by omega : (j : ℕ) < m ∨ (j : ℕ) = m ∨ (j : ℕ) = m + 1) with hj | hj | hj
+  · rw [show i = castM ⟨i.val, hi⟩ from Fin.ext rfl, show j = castM ⟨j.val, hj⟩ from Fin.ext rfl]
+    exact hStd.zero_topLeft M hM _ _
+  · rw [show i = castM ⟨i.val, hi⟩ from Fin.ext rfl, show j = idxW m from Fin.ext hj]
+    exact congrFun (ha0 M hM) _
+  · rw [show i = castM ⟨i.val, hi⟩ from Fin.ext rfl, show j = idxE m from Fin.ext hj]
+    exact congrFun hb _
+  · rw [show i = idxW m from Fin.ext hi, show j = castM ⟨j.val, hj⟩ from Fin.ext rfl]
+    exact congrFun hv _
+  · rw [show i = idxW m from Fin.ext hi, show j = idxW m from Fin.ext hj]; exact hc
+  · rw [show i = idxW m from Fin.ext hi, show j = idxE m from Fin.ext hj]; exact hd
+  · rw [show i = idxE m from Fin.ext hi, show j = castM ⟨j.val, hj⟩ from Fin.ext rfl]
+    exact hStd.zero_botLeft M hM _
+  · rw [show i = idxE m from Fin.ext hi, show j = idxW m from Fin.ext hj]; exact hf
+  · rw [show i = idxE m from Fin.ext hi, show j = idxE m from Fin.ext hj]; exact hg
+
+/-- In an `a ≡ 0` codimension-2 standard subspace, a matrix whose `b`, `v`, `d` and `f`
+coordinates vanish is diagonal, supported on the two border indices. -/
+private lemma c2_eq_border_diag {m : ℕ} {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
+    (hStd : CodimTwoStd S) (ha0 : ∀ M ∈ S, c2aLM m M = 0)
+    {E : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ} (hE : E ∈ S) (hb : c2bLM m E = 0)
+    (hv : c2vLM m E = 0) (hd : c2dLM m E = 0) (hf : c2fLM m E = 0) :
+    E = c2cLM m E • Matrix.single (idxW m) (idxW m) 1 +
+      c2gLM m E • Matrix.single (idxE m) (idxE m) 1 := by
+  have hcases (i : Fin (m + 2)) : (∃ k : Fin m, i = castM k) ∨ i = idxW m ∨ i = idxE m := by
+    rcases (by omega : (i : ℕ) < m ∨ (i : ℕ) = m ∨ (i : ℕ) = m + 1) with h | h | h
+    exacts [Or.inl ⟨⟨i, h⟩, rfl⟩, Or.inr (Or.inl (Fin.ext h)), Or.inr (Or.inr (Fin.ext h))]
+  ext i j
+  rcases hcases i with ⟨i, rfl⟩ | rfl | rfl <;> rcases hcases j with ⟨j, rfl⟩ | rfl | rfl
+  · simp [Fin.ext_iff, hStd.zero_topLeft E hE, i.isLt.ne',
+      (Nat.lt_succ_of_lt i.isLt).ne']
+  · have h := congrFun (ha0 E hE) i
+    simp only [c2aLM_apply, Pi.zero_apply] at h
+    simp [Fin.ext_iff, h, i.isLt.ne']
+  · have h := congrFun hb i
+    simp only [c2bLM_apply, Pi.zero_apply] at h
+    simp [Fin.ext_iff, h, (Nat.lt_succ_of_lt i.isLt).ne']
+  · have h := congrFun hv j
+    simp only [c2vLM_apply, Pi.zero_apply] at h
+    simp [Fin.ext_iff, h, j.isLt.ne']
+  · simp
+  · simp only [c2dLM_apply] at hd
+    simp [Fin.ext_iff, hd]
+  · simp [Fin.ext_iff, hStd.zero_botLeft E hE, (Nat.lt_succ_of_lt j.isLt).ne']
+  · simp only [c2fLM_apply] at hf
+    simp [Fin.ext_iff, hf]
+  · simp
+
+/-- Dimension count closing the generic case of the `f ≡ 0` branch of the step-3 expansion. -/
+private lemma c2_dim_arith {m a b k : ℕ} (hm : 3 ≤ m) (hUble : a ≤ m) (hUvle : b ≤ m)
+    (hK00le : k ≤ 3) (hZero : ¬(a = 0 ∧ b = 0))
+    (hEdge : ¬(k = 3 ∧ ((a = 1 ∧ b = 0) ∨ (a = 0 ∧ b = 1)))) :
+    a + b + k ≤ m * a + (m - a) * b := by
+  have hCast : ((a + b + k : ℕ) : ℤ) ≤ ((m * a + (m - a) * b : ℕ) : ℤ) := by
+    push_cast [Nat.cast_sub hUble]
+    by_cases ha : a = 0
+    · have hb : 1 ≤ b := by omega
+      by_cases hb1 : b = 1
+      · have hk2 : k ≤ 2 := by
+          by_contra hc; exact hEdge ⟨by omega, Or.inr ⟨ha, hb1⟩⟩
+        zify at hm ha hb1 hk2; nlinarith
+      · have hb2 : 2 ≤ b := by omega
+        zify at hm ha hb2 hK00le; nlinarith
+    · by_cases hb : b = 0
+      · by_cases ha1 : a = 1
+        · have hk2 : k ≤ 2 := by
+            by_contra hc; exact hEdge ⟨by omega, Or.inl ⟨ha1, hb⟩⟩
+          zify at hm hb ha1 hk2; nlinarith
+        · have ha2 : 2 ≤ a := by omega
+          zify at hm hb ha2 hK00le; nlinarith
+      · by_cases ham : a = m
+        · zify at hm ham hUvle hK00le; nlinarith
+        · by_cases ha1 : a = 1
+          · have hb1 : 1 ≤ b := by omega
+            zify at hm ha1 hb1 hUvle hK00le; nlinarith
+          · have ha2 : 2 ≤ a := by omega
+            have ham' : a ≤ m - 1 := by omega
+            have hb1 : 1 ≤ b := by omega
+            zify at hm ha2 ham' hb1 hUvle hK00le
+            have h1 : (0 : ℤ) ≤ (m - 1 - a) * (b - 1) :=
+              mul_nonneg (by omega) (by omega)
+            have h2 : (0 : ℤ) ≤ (m - 3) * (a - 2) :=
+              mul_nonneg (by omega) (by omega)
+            nlinarith
+  exact_mod_cast hCast
+
+/-- The `f ≢ 0` branch of the step-3 expansion for `a ≡ 0` codimension-2 subspaces. -/
+private lemma finrank_le_wordExpand_three_of_a_zero_of_f_ne_zero {m : ℕ} (hm : 3 ≤ m)
+    {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
+    (hStd : CodimTwoStd S) (ha0 : ∀ M ∈ S, c2aLM m M = 0)
+    (hbSurj : ∀ y : Fin m → ℂ, ∃ M ∈ S, c2bLM m M = y)
+    {K : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)} (hKS : K ≤ S)
+    (hKdimLe : finrank ℂ K ≤ 2 * m + 4) {M₂ : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ}
+    (hM2K : M₂ ∈ K) (hM2f : c2fLM m M₂ ≠ 0) :
+    finrank ℂ K ≤ finrank ℂ (wordExpand S K 3) := by
+  let T := (wordExpand S K 3).map (c2piTL m)
+  have hTle : finrank ℂ T ≤ finrank ℂ (wordExpand S K 3) := Submodule.finrank_map_le _ _
+  have hSKS : S * K * S ≤ wordExpand S K 3 := by
+    rw [wordExpand_three, Submodule.add_eq_sup, Submodule.add_eq_sup]
+    exact le_sup_of_le_left le_sup_right
+  let Φ := c2coordLM m
+  have hΦinj := c2coordLM_inj hStd ha0
+  have hTtop : T = ⊤ := eq_top_iff.mpr fun X _ => by
+    have hSingle (r c : Fin m) : Matrix.single r c (1 : ℂ) ∈ T := by
+      obtain ⟨M₁, hM1S, hM1b⟩ := hbSurj (Pi.single r 1)
+      obtain ⟨M₃, hM3S, hM3v⟩ := hStd.v_surj (Pi.single c 1)
+      refine ⟨(c2fLM m M₂)⁻¹ • (M₁ * M₂ * M₃), (wordExpand S K 3).smul_mem _
+        (hSKS (mul_mem_mul (mul_mem_mul hM1S hM2K) hM3S)), ?_⟩
+      rw [map_smul, c2piTL_mul_three hStd ha0 hM1S (hKS hM2K) hM3S]
+      ext i j
+      simp only [Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, hM1b, hM3v,
+        Matrix.single_apply, Pi.single_apply]
+      by_cases hi : i = r <;> by_cases hj : j = c
+      · subst hi hj
+        simp only [↓reduceIte, mul_one, one_mul]
+        exact inv_mul_cancel₀ hM2f
+      · simp [hi, hj, Ne.symm hj]
+      · simp [hi, hj, Ne.symm hi]
+      · simp [hi, hj, Ne.symm hi]
+    have hX : X = ∑ r : Fin m, ∑ c : Fin m, X r c • Matrix.single r c (1 : ℂ) := by
+      ext i j
+      simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.single_apply,
+        mul_ite, mul_one, mul_zero]
+      rw [Finset.sum_eq_single i (fun r _ hr => Finset.sum_eq_zero fun c _ => by simp [hr])
+        (fun h => absurd (Finset.mem_univ _) h),
+        Finset.sum_eq_single j (fun c _ hc => by simp [hc])
+          (fun h => absurd (Finset.mem_univ _) h)]
+      simp
+    rw [hX]
+    exact Submodule.sum_mem T fun r _ => Submodule.sum_mem T fun c _ =>
+      T.smul_mem _ (hSingle r c)
+  have hTdim : finrank ℂ T = m * m := by
+    rw [hTtop, finrank_top, Module.finrank_matrix, Fintype.card_fin, Module.finrank_self ℂ,
+      mul_one]
+  by_cases hSmall : finrank ℂ K ≤ m * m
+  · exact hSmall.trans (hTdim ▸ hTle)
+  · have hm3 : m = 3 ∧ finrank ℂ K = 10 := by
+      have hGe : m * m < 2 * m + 4 := by omega
+      have hmLe3 : m ≤ 3 := by nlinarith
+      have hmEq : m = 3 := by omega
+      have h9 : m * m = 9 := by rw [hmEq]
+      have h10 : 2 * m + 4 = 10 := by rw [hmEq]
+      exact ⟨hmEq, by omega⟩
+    have hΦsurj : K.map Φ = ⊤ := Submodule.eq_top_of_finrank_eq (by
+      have hKer : K ⊓ ker Φ = ⊥ := eq_bot_iff.mpr fun M ⟨hMK, hMker⟩ =>
+        hΦinj M (hKS hMK) (mem_ker.mp hMker)
+      have hrn := Submodule.finrank_map_add_finrank_inf_ker Φ K
+      rw [hKer, finrank_bot, add_zero] at hrn
+      simp only [Module.finrank_prod, Module.finrank_fin_fun ℂ, Module.finrank_self ℂ]; omega)
+    have hExElem (y : (Fin m → ℂ) × (Fin m → ℂ) × ℂ × ℂ × ℂ × ℂ) : ∃ M ∈ K, Φ M = y :=
+      mem_map.mp (hΦsurj.symm ▸ Submodule.mem_top)
+    let i0 : Fin m := ⟨0, by omega⟩
+    obtain ⟨M₁, hM1K, hM1⟩ := hExElem (Pi.single i0 1, 0, 0, 0, 0, 0)
+    obtain ⟨M₂', hM2'K, hM2'⟩ := hExElem (0, 0, 0, 0, 1, 0)
+    obtain ⟨M₃, hM3K, hM3⟩ := hExElem (0, 0, 1, 0, 0, 0)
+    have hMem : M₁ * M₂' * M₃ ∈ wordExpand S K 3 ⊓ ker (c2piTL m) := by
+      refine ⟨hSKS (mul_mem_mul (mul_mem_mul (hKS hM1K) hM2'K) (hKS hM3K)), mem_ker.mpr ?_⟩
+      rw [c2piTL_mul_three hStd ha0 (hKS hM1K) (hKS hM2'K) (hKS hM3K)]
+      have hv3 : c2vLM m M₃ = 0 := congrArg (fun x => x.2.1) hM3
+      ext r c; rw [Matrix.of_apply, hv3]; simp
+    have hNe : M₁ * M₂' * M₃ ≠ 0 := fun h0 => (one_ne_zero : (1 : ℂ) ≠ 0) (by
+      have hEntry := congrFun (congrFun h0 (castM i0)) (idxW m)
+      have hM1b : M₁ (castM i0) (idxE m) = 1 := by
+        simpa [Φ, c2bLM_apply, Pi.single_eq_same] using congrFun (congrArg Prod.fst hM1) i0
+      have hM1a : M₁ (castM i0) (idxW m) = 0 := congrFun (ha0 M₁ (hKS hM1K)) i0
+      have hM2'f : M₂' (idxE m) (idxW m) = 1 := congrArg (fun x => x.2.2.2.2.1) hM2'
+      have hM2'g : M₂' (idxE m) (idxE m) = 0 := congrArg (fun x => x.2.2.2.2.2) hM2'
+      have hM3c : M₃ (idxW m) (idxW m) = 1 := congrArg (fun x => x.2.2.1) hM3
+      have hM23 : (M₂' * M₃) (idxE m) (idxW m) = 1 := by
+        rw [Matrix.mul_apply, sum_fin_add_two]
+        simp [hStd.zero_botLeft M₂' (hKS hM2'K), hM2'f, hM2'g, hM3c]
+      rw [Matrix.mul_assoc, Matrix.mul_apply, sum_fin_add_two] at hEntry
+      simp [hStd.zero_topLeft M₁ (hKS hM1K), hM1a, hM1b, hM23] at hEntry)
+    have hKer1 : 1 ≤ finrank ℂ (wordExpand S K 3 ⊓ ker (c2piTL m) : Submodule ℂ _) := by
+      rw [← finrank_span_singleton (K := ℂ) hNe]
+      exact Submodule.finrank_mono ((Submodule.span_singleton_le_iff_mem _ _).mpr hMem)
+    have hrn := Submodule.finrank_map_add_finrank_inf_ker (c2piTL m) (wordExpand S K 3)
+    have hrn' : finrank ℂ T + finrank ℂ (wordExpand S K 3 ⊓ ker (c2piTL m) : Submodule ℂ _) =
+        finrank ℂ (wordExpand S K 3) := hrn
+    have h9 : m * m = 9 := by rw [hm3.1]
+    omega
+
 /-- Step-3 expansion for `a ≡ 0` codimension-2 subspaces (`m ≥ 3`):
 `dim K ≤ dim (wordExpand S K 3)` for every `K ≤ S`. Source context: arXiv:1708.00029, Theorem 4.1;
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
@@ -246,40 +450,11 @@ theorem finrank_le_wordExpand_three_of_codimTwoStd_a_zero {m : ℕ} (hm : 3 ≤ 
   have hKSS : K * S * S ≤ wordExpand S K 3 := by
     rw [wordExpand_three, Submodule.add_eq_sup, Submodule.add_eq_sup, sq, ← mul_assoc]
     exact le_sup_right
-  have hSKS : S * K * S ≤ wordExpand S K 3 := by
-    rw [wordExpand_three, Submodule.add_eq_sup, Submodule.add_eq_sup]
-    exact le_sup_of_le_left le_sup_right
   have hSSK : S * S * K ≤ wordExpand S K 3 := by
     rw [wordExpand_three, Submodule.add_eq_sup, Submodule.add_eq_sup, sq]
     exact le_sup_of_le_left le_sup_left
-  let Φ : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ →ₗ[ℂ]
-      (Fin m → ℂ) × (Fin m → ℂ) × ℂ × ℂ × ℂ × ℂ :=
-    { toFun := fun M => (c2bLM m M, c2vLM m M, c2cLM m M, c2dLM m M, c2fLM m M, c2gLM m M)
-      map_add' := fun M N => by simp
-      map_smul' := fun c M => by simp }
-  have hΦinj : ∀ M ∈ S, Φ M = 0 → M = 0 := fun M hM h0 => Matrix.ext fun i j => by
-    have hb : c2bLM m M = 0 := congrArg Prod.fst h0
-    have hv : c2vLM m M = 0 := congrArg (fun x => x.2.1) h0
-    have hc : c2cLM m M = 0 := congrArg (fun x => x.2.2.1) h0
-    have hd : c2dLM m M = 0 := congrArg (fun x => x.2.2.2.1) h0
-    have hf : c2fLM m M = 0 := congrArg (fun x => x.2.2.2.2.1) h0
-    have hg : c2gLM m M = 0 := congrArg (fun x => x.2.2.2.2.2) h0
-    rcases (by omega : (i : ℕ) < m ∨ (i : ℕ) = m ∨ (i : ℕ) = m + 1) with hi | hi | hi <;>
-    rcases (by omega : (j : ℕ) < m ∨ (j : ℕ) = m ∨ (j : ℕ) = m + 1) with hj | hj | hj
-    · rw [show i = castM ⟨i.1, hi⟩ from Fin.ext rfl, show j = castM ⟨j.1, hj⟩ from Fin.ext rfl]
-      exact hStd.zero_topLeft M hM _ _
-    · rw [show i = castM ⟨i.1, hi⟩ from Fin.ext rfl, show j = idxW m from Fin.ext hj]
-      exact congrFun (ha0 M hM) _
-    · rw [show i = castM ⟨i.1, hi⟩ from Fin.ext rfl, show j = idxE m from Fin.ext hj]
-      exact congrFun hb _
-    · rw [show i = idxW m from Fin.ext hi, show j = castM ⟨j.1, hj⟩ from Fin.ext rfl]
-      exact congrFun hv _
-    · rw [show i = idxW m from Fin.ext hi, show j = idxW m from Fin.ext hj]; exact hc
-    · rw [show i = idxW m from Fin.ext hi, show j = idxE m from Fin.ext hj]; exact hd
-    · rw [show i = idxE m from Fin.ext hi, show j = castM ⟨j.1, hj⟩ from Fin.ext rfl]
-      exact hStd.zero_botLeft M hM _
-    · rw [show i = idxE m from Fin.ext hi, show j = idxW m from Fin.ext hj]; exact hf
-    · rw [show i = idxE m from Fin.ext hi, show j = idxE m from Fin.ext hj]; exact hg
+  let Φ := c2coordLM m
+  have hΦinj := c2coordLM_inj hStd ha0
   have hKdimLe : finrank ℂ K ≤ 2 * m + 4 := by
     have hKer : K ⊓ ker Φ = ⊥ := eq_bot_iff.mpr fun M ⟨hMK, hMker⟩ =>
       hΦinj M (hKS hMK) (mem_ker.mp hMker)
@@ -292,85 +467,8 @@ theorem finrank_le_wordExpand_three_of_codimTwoStd_a_zero {m : ℕ} (hm : 3 ≤ 
       _ = 2 * m + 4 := hCod
   by_cases hfK : ∃ M₂ ∈ K, c2fLM m M₂ ≠ 0
   · obtain ⟨M₂, hM2K, hM2f⟩ := hfK
-    have hTtop : T = ⊤ := eq_top_iff.mpr fun X _ => by
-      have hSingle (r c : Fin m) : Matrix.single r c (1 : ℂ) ∈ T := by
-        obtain ⟨M₁, hM1S, hM1b⟩ := hbSurj (Pi.single r 1)
-        obtain ⟨M₃, hM3S, hM3v⟩ := hStd.v_surj (Pi.single c 1)
-        refine ⟨(c2fLM m M₂)⁻¹ • (M₁ * M₂ * M₃), (wordExpand S K 3).smul_mem _
-          (hSKS (mul_mem_mul (mul_mem_mul hM1S hM2K) hM3S)), ?_⟩
-        rw [map_smul, c2piTL_mul_three hStd ha0 hM1S (hKS hM2K) hM3S]
-        ext i j
-        simp only [Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, hM1b, hM3v,
-          Matrix.single_apply, Pi.single_apply]
-        by_cases hi : i = r <;> by_cases hj : j = c
-        · subst hi hj
-          simp only [↓reduceIte, mul_one, one_mul]
-          exact inv_mul_cancel₀ hM2f
-        · simp [hi, hj, Ne.symm hj]
-        · simp [hi, hj, Ne.symm hi]
-        · simp [hi, hj, Ne.symm hi]
-      have hX : X = ∑ r : Fin m, ∑ c : Fin m, X r c • Matrix.single r c (1 : ℂ) := by
-        ext i j
-        simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.single_apply,
-          mul_ite, mul_one, mul_zero]
-        rw [Finset.sum_eq_single i (fun r _ hr => Finset.sum_eq_zero fun c _ => by simp [hr])
-          (fun h => absurd (Finset.mem_univ _) h),
-          Finset.sum_eq_single j (fun c _ hc => by simp [hc])
-            (fun h => absurd (Finset.mem_univ _) h)]
-        simp
-      rw [hX]
-      exact Submodule.sum_mem T fun r _ => Submodule.sum_mem T fun c _ =>
-        T.smul_mem _ (hSingle r c)
-    have hTdim : finrank ℂ T = m * m := by
-      rw [hTtop, finrank_top, Module.finrank_matrix, Fintype.card_fin, Module.finrank_self ℂ,
-        mul_one]
-    by_cases hSmall : finrank ℂ K ≤ m * m
-    · exact hSmall.trans (hTdim ▸ hTle)
-    · have hm3 : m = 3 ∧ finrank ℂ K = 10 := by
-        have hGe : m * m < 2 * m + 4 := by omega
-        have hmLe3 : m ≤ 3 := by nlinarith
-        have hmEq : m = 3 := by omega
-        have h9 : m * m = 9 := by rw [hmEq]
-        have h10 : 2 * m + 4 = 10 := by rw [hmEq]
-        exact ⟨hmEq, by omega⟩
-      have hΦsurj : K.map Φ = ⊤ := Submodule.eq_top_of_finrank_eq (by
-        have hKer : K ⊓ ker Φ = ⊥ := eq_bot_iff.mpr fun M ⟨hMK, hMker⟩ =>
-          hΦinj M (hKS hMK) (mem_ker.mp hMker)
-        have hrn := Submodule.finrank_map_add_finrank_inf_ker Φ K
-        rw [hKer, finrank_bot, add_zero] at hrn
-        simp only [Module.finrank_prod, Module.finrank_fin_fun ℂ, Module.finrank_self ℂ]; omega)
-      have hExElem (y : (Fin m → ℂ) × (Fin m → ℂ) × ℂ × ℂ × ℂ × ℂ) : ∃ M ∈ K, Φ M = y :=
-        mem_map.mp (hΦsurj.symm ▸ Submodule.mem_top)
-      let i0 : Fin m := ⟨0, by omega⟩
-      obtain ⟨M₁, hM1K, hM1⟩ := hExElem (Pi.single i0 1, 0, 0, 0, 0, 0)
-      obtain ⟨M₂', hM2'K, hM2'⟩ := hExElem (0, 0, 0, 0, 1, 0)
-      obtain ⟨M₃, hM3K, hM3⟩ := hExElem (0, 0, 1, 0, 0, 0)
-      have hMem : M₁ * M₂' * M₃ ∈ wordExpand S K 3 ⊓ ker (c2piTL m) := by
-        refine ⟨hSKS (mul_mem_mul (mul_mem_mul (hKS hM1K) hM2'K) (hKS hM3K)), mem_ker.mpr ?_⟩
-        rw [c2piTL_mul_three hStd ha0 (hKS hM1K) (hKS hM2'K) (hKS hM3K)]
-        have hv3 : c2vLM m M₃ = 0 := congrArg (fun x => x.2.1) hM3
-        ext r c; rw [Matrix.of_apply, hv3]; simp
-      have hNe : M₁ * M₂' * M₃ ≠ 0 := fun h0 => (one_ne_zero : (1 : ℂ) ≠ 0) (by
-        have hEntry := congrFun (congrFun h0 (castM i0)) (idxW m)
-        have hM1b : M₁ (castM i0) (idxE m) = 1 := by
-          simpa [Φ, c2bLM_apply, Pi.single_eq_same] using congrFun (congrArg Prod.fst hM1) i0
-        have hM1a : M₁ (castM i0) (idxW m) = 0 := congrFun (ha0 M₁ (hKS hM1K)) i0
-        have hM2'f : M₂' (idxE m) (idxW m) = 1 := congrArg (fun x => x.2.2.2.2.1) hM2'
-        have hM2'g : M₂' (idxE m) (idxE m) = 0 := congrArg (fun x => x.2.2.2.2.2) hM2'
-        have hM3c : M₃ (idxW m) (idxW m) = 1 := congrArg (fun x => x.2.2.1) hM3
-        have hM23 : (M₂' * M₃) (idxE m) (idxW m) = 1 := by
-          rw [Matrix.mul_apply, sum_fin_add_two]
-          simp [hStd.zero_botLeft M₂' (hKS hM2'K), hM2'f, hM2'g, hM3c]
-        rw [Matrix.mul_assoc, Matrix.mul_apply, sum_fin_add_two] at hEntry
-        simp [hStd.zero_topLeft M₁ (hKS hM1K), hM1a, hM1b, hM23] at hEntry)
-      have hKer1 : 1 ≤ finrank ℂ (wordExpand S K 3 ⊓ ker (c2piTL m) : Submodule ℂ _) := by
-        rw [← finrank_span_singleton (K := ℂ) hNe]
-        exact Submodule.finrank_mono ((Submodule.span_singleton_le_iff_mem _ _).mpr hMem)
-      have hrn := Submodule.finrank_map_add_finrank_inf_ker (c2piTL m) (wordExpand S K 3)
-      have hrn' : finrank ℂ T + finrank ℂ (wordExpand S K 3 ⊓ ker (c2piTL m) : Submodule ℂ _) =
-          finrank ℂ (wordExpand S K 3) := hrn
-      have h9 : m * m = 9 := by rw [hm3.1]
-      omega
+    exact finrank_le_wordExpand_three_of_a_zero_of_f_ne_zero hm hStd ha0 hbSurj hKS hKdimLe
+      hM2K hM2f
   · push Not at hfK
     let Ub := K.map (c2bLM m)
     let Uv := K.map (c2vLM m)
@@ -419,8 +517,8 @@ theorem finrank_le_wordExpand_three_of_codimTwoStd_a_zero {m : ℕ} (hm : 3 ≤ 
       have hDimLe := Submodule.finrank_mono hMapLe
       have hProdDim : finrank ℂ (Ub.prod Uv : Submodule ℂ _) = finrank ℂ Ub + finrank ℂ Uv := by
         let e : (Ub × Uv) ≃ₗ[ℂ] (Ub.prod Uv : Submodule ℂ _) :=
-          { toFun := fun p => ⟨(p.1.1, p.2.1), p.1.2, p.2.2⟩
-            invFun := fun x => (⟨x.1.1, x.2.1⟩, ⟨x.1.2, x.2.2⟩)
+          { toFun := fun p => ⟨(p.1.val, p.2.val), p.1.property, p.2.property⟩
+            invFun := fun x => (⟨x.val.1, x.property.1⟩, ⟨x.val.2, x.property.2⟩)
             map_add' := fun _ _ => rfl
             map_smul' := fun _ _ => rfl
             left_inv := fun ⟨⟨_, _⟩, ⟨_, _⟩⟩ => rfl
@@ -464,77 +562,20 @@ theorem finrank_le_wordExpand_three_of_codimTwoStd_a_zero {m : ℕ} (hm : 3 ≤ 
           ((1 : ℂ), (0 : ℂ), (0 : ℂ)) ∈ K00.map cdgLM)
         obtain ⟨Eee, hEee0, hEee⟩ := mem_map.mp (hCdgTop.symm ▸ Submodule.mem_top :
           ((0 : ℂ), (0 : ℂ), (1 : ℂ)) ∈ K00.map cdgLM)
-        have hSingle0 {r₁ c₁ r₂ c₂ : Fin (m + 2)} (h : r₁.1 ≠ r₂.1 ∨ c₁.1 ≠ c₂.1) :
-            (Matrix.single r₁ c₁ (1 : ℂ)) r₂ c₂ = 0 := by
-          simp only [Matrix.single_apply, ite_eq_right_iff]
-          rintro ⟨h1, h2⟩
-          rcases h with h | h
-          · exact absurd (congrArg Fin.val h1) h
-          · exact absurd (congrArg Fin.val h2) h
         have hEwwEq : Eww = Matrix.single (idxW m) (idxW m) 1 := by
-          have hEwwK : Eww ∈ K := hEww0.1
           have hbv := mem_ker.mp hEww0.2
-          ext i j
-          rcases (by omega : (i : ℕ) < m ∨ (i : ℕ) = m ∨ (i : ℕ) = m + 1) with hi | hi | hi <;>
-          rcases (by omega : (j : ℕ) < m ∨ (j : ℕ) = m ∨ (j : ℕ) = m + 1) with hj | hj | hj
-          · rw [show i = castM ⟨i.1, hi⟩ from Fin.ext rfl,
-              show j = castM ⟨j.1, hj⟩ from Fin.ext rfl, hStd.zero_topLeft Eww (hKS hEwwK),
-              hSingle0 (Or.inl (by simp; omega))]
-          · rw [show i = castM ⟨i.1, hi⟩ from Fin.ext rfl, show j = idxW m from Fin.ext hj,
-              show Eww (castM ⟨i.1, hi⟩) (idxW m) = 0 from congrFun (ha0 Eww (hKS hEwwK)) _,
-              hSingle0 (Or.inl (by simp; omega))]
-          · rw [show i = castM ⟨i.1, hi⟩ from Fin.ext rfl, show j = idxE m from Fin.ext hj,
-              show Eww (castM ⟨i.1, hi⟩) (idxE m) = 0 from congrFun (congrArg Prod.fst hbv) _,
-              hSingle0 (Or.inl (by simp; omega))]
-          · rw [show i = idxW m from Fin.ext hi, show j = castM ⟨j.1, hj⟩ from Fin.ext rfl,
-              show Eww (idxW m) (castM ⟨j.1, hj⟩) = 0 from congrFun (congrArg Prod.snd hbv) _,
-              hSingle0 (Or.inr (by simp; omega))]
-          · rw [show i = idxW m from Fin.ext hi, show j = idxW m from Fin.ext hj,
-              Matrix.single_apply_same]
-            exact congrArg Prod.fst hEww
-          · rw [show i = idxW m from Fin.ext hi, show j = idxE m from Fin.ext hj,
-              hSingle0 (Or.inr (by simp))]
-            exact congrArg (fun x => x.2.1) hEww
-          · rw [show i = idxE m from Fin.ext hi, show j = castM ⟨j.1, hj⟩ from Fin.ext rfl,
-              hStd.zero_botLeft Eww (hKS hEwwK), hSingle0 (Or.inl (by simp))]
-          · rw [show i = idxE m from Fin.ext hi, show j = idxW m from Fin.ext hj,
-              hSingle0 (Or.inl (by simp))]
-            exact hfK Eww hEwwK
-          · rw [show i = idxE m from Fin.ext hi, show j = idxE m from Fin.ext hj,
-              hSingle0 (Or.inl (by simp))]
-            exact congrArg (fun x => x.2.2) hEww
+          rw [c2_eq_border_diag hStd ha0 (hKS hEww0.1) (congrArg Prod.fst hbv)
+            (congrArg Prod.snd hbv) (congrArg (fun x => x.2.1) hEww) (hfK Eww hEww0.1),
+            show c2cLM m Eww = 1 from congrArg Prod.fst hEww,
+            show c2gLM m Eww = 0 from congrArg (fun x => x.2.2) hEww]
+          simp
         have hEeeEq : Eee = Matrix.single (idxE m) (idxE m) 1 := by
-          have hEeeK : Eee ∈ K := hEee0.1
           have hbv := mem_ker.mp hEee0.2
-          ext i j
-          rcases (by omega : (i : ℕ) < m ∨ (i : ℕ) = m ∨ (i : ℕ) = m + 1) with hi | hi | hi <;>
-          rcases (by omega : (j : ℕ) < m ∨ (j : ℕ) = m ∨ (j : ℕ) = m + 1) with hj | hj | hj
-          · rw [show i = castM ⟨i.1, hi⟩ from Fin.ext rfl,
-              show j = castM ⟨j.1, hj⟩ from Fin.ext rfl, hStd.zero_topLeft Eee (hKS hEeeK),
-              hSingle0 (Or.inl (by simp; omega))]
-          · rw [show i = castM ⟨i.1, hi⟩ from Fin.ext rfl, show j = idxW m from Fin.ext hj,
-              show Eee (castM ⟨i.1, hi⟩) (idxW m) = 0 from congrFun (ha0 Eee (hKS hEeeK)) _,
-              hSingle0 (Or.inl (by simp; omega))]
-          · rw [show i = castM ⟨i.1, hi⟩ from Fin.ext rfl, show j = idxE m from Fin.ext hj,
-              show Eee (castM ⟨i.1, hi⟩) (idxE m) = 0 from congrFun (congrArg Prod.fst hbv) _,
-              hSingle0 (Or.inl (by simp; omega))]
-          · rw [show i = idxW m from Fin.ext hi, show j = castM ⟨j.1, hj⟩ from Fin.ext rfl,
-              show Eee (idxW m) (castM ⟨j.1, hj⟩) = 0 from congrFun (congrArg Prod.snd hbv) _,
-              hSingle0 (Or.inl (by simp))]
-          · rw [show i = idxW m from Fin.ext hi, show j = idxW m from Fin.ext hj,
-              hSingle0 (Or.inl (by simp))]
-            exact congrArg Prod.fst hEee
-          · rw [show i = idxW m from Fin.ext hi, show j = idxE m from Fin.ext hj,
-              hSingle0 (Or.inl (by simp))]
-            exact congrArg (fun x => x.2.1) hEee
-          · rw [show i = idxE m from Fin.ext hi, show j = castM ⟨j.1, hj⟩ from Fin.ext rfl,
-              hStd.zero_botLeft Eee (hKS hEeeK), hSingle0 (Or.inr (by simp; omega))]
-          · rw [show i = idxE m from Fin.ext hi, show j = idxW m from Fin.ext hj,
-              hSingle0 (Or.inr (by simp))]
-            exact hfK Eee hEeeK
-          · rw [show i = idxE m from Fin.ext hi, show j = idxE m from Fin.ext hj,
-              Matrix.single_apply_same]
-            exact congrArg (fun x => x.2.2) hEee
+          rw [c2_eq_border_diag hStd ha0 (hKS hEee0.1) (congrArg Prod.fst hbv)
+            (congrArg Prod.snd hbv) (congrArg (fun x => x.2.1) hEee) (hfK Eee hEee0.1),
+            show c2cLM m Eee = 0 from congrArg Prod.fst hEee,
+            show c2gLM m Eee = 1 from congrArg (fun x => x.2.2) hEee]
+          simp
         have hMem : Eee * A₀ * Eww ∈ wordExpand S K 3 ⊓ ker (c2piTL m) := by
           refine ⟨hKSS (mul_mem_mul (mul_mem_mul hEee0.1 hA0S) (hKS hEww0.1)), mem_ker.mpr ?_⟩
           rw [c2piTL_mul_three hStd ha0 (hKS hEee0.1) hA0S (hKS hEww0.1)]
@@ -554,42 +595,7 @@ theorem finrank_le_wordExpand_three_of_codimTwoStd_a_zero {m : ℕ} (hm : 3 ≤ 
         rcases hEdge.2 with ⟨hb1, hv0⟩ | ⟨hb0, hv1⟩ <;>
           [simp only [hb1, hv0, mul_one, mul_zero, add_zero] at hOuterLe;
            simp only [hb0, hv1, mul_zero, Nat.sub_zero, zero_add, mul_one] at hOuterLe] <;> omega
-      · have hArith : finrank ℂ Ub + finrank ℂ Uv + finrank ℂ K00 ≤
-            m * finrank ℂ Ub + (m - finrank ℂ Ub) * finrank ℂ Uv := by
-          set a := finrank ℂ Ub; set b := finrank ℂ Uv
-          have hCast : ((a + b + finrank ℂ K00 : ℕ) : ℤ) ≤
-              ((m * a + (m - a) * b : ℕ) : ℤ) := by
-            push_cast [Nat.cast_sub hUble]
-            by_cases ha : a = 0
-            · have hb : 1 ≤ b := by omega
-              by_cases hb1 : b = 1
-              · have hk2 : finrank ℂ K00 ≤ 2 := by
-                  by_contra hc; exact hEdge ⟨by omega, Or.inr ⟨ha, hb1⟩⟩
-                zify at hm ha hb1 hk2; nlinarith
-              · have hb2 : 2 ≤ b := by omega
-                zify at hm ha hb2 hK00le; nlinarith
-            · by_cases hb : b = 0
-              · by_cases ha1 : a = 1
-                · have hk2 : finrank ℂ K00 ≤ 2 := by
-                    by_contra hc; exact hEdge ⟨by omega, Or.inl ⟨ha1, hb⟩⟩
-                  zify at hm hb ha1 hk2; nlinarith
-                · have ha2 : 2 ≤ a := by omega
-                  zify at hm hb ha2 hK00le; nlinarith
-              · by_cases ham : a = m
-                · zify at hm ham hUvle hK00le; nlinarith
-                · by_cases ha1 : a = 1
-                  · have hb1 : 1 ≤ b := by omega
-                    zify at hm ha1 hb1 hUvle hK00le; nlinarith
-                  · have ha2 : 2 ≤ a := by omega
-                    have ham' : a ≤ m - 1 := by omega
-                    have hb1 : 1 ≤ b := by omega
-                    zify at hm ha2 ham' hb1 hUvle hK00le
-                    have h1 : (0 : ℤ) ≤ (m - 1 - a) * (b - 1) :=
-                      mul_nonneg (by omega) (by omega)
-                    have h2 : (0 : ℤ) ≤ (m - 3) * (a - 2) :=
-                      mul_nonneg (by omega) (by omega)
-                    nlinarith
-          exact_mod_cast hCast
+      · have hArith := c2_dim_arith hm hUble hUvle hK00le hZero hEdge
         omega
 
 /-- Left lower-triangular row operation on `M_{m+2}(ℂ)` subtracting `d_r • row_r` from row `idxW`

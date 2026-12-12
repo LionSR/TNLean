@@ -76,7 +76,7 @@ sites agree on their shared virtual sector. -/
 def IsMixedChainCompatible (D₀ D₁ : ℕ) {L : ℕ}
     (u : Fin L → Fin ((D₀ + D₁) * (D₀ + D₁))) : Prop :=
   ∀ t : Fin (L - 1),
-    physRightSide D₀ D₁ (u ⟨t.1, by omega⟩) = physLeftSide D₀ D₁ (u ⟨t.1 + 1, by omega⟩)
+    physRightSide D₀ D₁ (u ⟨t.val, by omega⟩) = physLeftSide D₀ D₁ (u ⟨t.val + 1, by omega⟩)
 
 instance instDecidableIsMixedChainCompatible (D₀ D₁ : ℕ) {L : ℕ}
     (u : Fin L → Fin ((D₀ + D₁) * (D₀ + D₁))) :

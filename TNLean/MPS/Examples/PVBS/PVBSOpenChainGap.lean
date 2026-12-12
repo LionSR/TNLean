@@ -145,7 +145,7 @@ private theorem pvbsSiteReverseEquiv_conj_apply (N : ℕ)
     (v : EuclideanSpace ℂ (Cfg 2 N)) (σ : Cfg 2 N) :
     ((pvbsSiteReverseEquiv N).toLinearEquiv.conj T v) σ =
       T ((pvbsSiteReverseEquiv N).symm v) (σ ∘ Fin.rev) := by
-  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearIsometryEquiv.coe_toLinearEquiv, ← LinearIsometryEquiv.coe_symm_toLinearEquiv]
   rw [pvbsSiteReverseEquiv, LinearIsometryEquiv.piLpCongrLeft_apply]; rfl
 
@@ -450,6 +450,42 @@ private theorem pvbs_snoc_append_identities (q : ℂ) (K l : ℕ) :
       q ^ K * (pvbsVacuum K u * (if τ (Fin.last l) = 1 then pvbsEdge q l (Fin.init τ) else 0))
     split_ifs <;> ring
 
+/-- The ratio governing the projected norm in the PVBS martingale bound is at most
+`(∑_{j=0}^l ‖q‖^(2j))⁻¹`. -/
+private theorem pvbs_tailRatio_le (q : ℂ) (K l : ℕ) (hSn : 0 < pvbsGeomSum q (K + l))
+    (hSl1 : 0 < pvbsGeomSum q (l + 1)) :
+    (‖q‖ ^ 2) ^ l * pvbsGeomSum q K / (pvbsGeomSum q (K + l) * pvbsGeomSum q (l + 1)) ≤
+      (pvbsGeomSum q (l + 1))⁻¹ := by
+  rw [div_le_iff₀ (mul_pos hSn hSl1), inv_mul_eq_div, mul_div_cancel_right₀ _ hSl1.ne']
+  have h := pvbsGeomSum_add q l K; rw [Nat.add_comm l K] at h
+  linarith [pvbsGeomSum_nonneg q l]
+
+/-- For nested subspaces `W ≤ U`, the difference of the two orthogonal projections of `x`
+lies in `U`, is orthogonal to `W`, and has squared norm at most `‖x‖ ^ 2`. -/
+private theorem starProjection_sub_mem_and_norm_sq_le {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] (U W : Submodule ℂ E)
+    [U.HasOrthogonalProjection] [W.HasOrthogonalProjection] (hWU : W ≤ U) (x : E) :
+    (U.starProjection - W.starProjection) x ∈ U ∧ (U.starProjection - W.starProjection) x ∈ Wᗮ ∧
+      ‖(U.starProjection - W.starProjection) x‖ ^ 2 ≤ ‖x‖ ^ 2 := by
+  set v := (U.starProjection - W.starProjection) x
+  have hvU : v ∈ U := Submodule.sub_mem U (Submodule.starProjection_apply_mem U x)
+    (hWU (Submodule.starProjection_apply_mem W x))
+  have hvW : v ∈ Wᗮ := by
+    rw [Submodule.mem_orthogonal]; intro y hy
+    change ⟪y, U.starProjection.toLinearMap x - W.starProjection.toLinearMap x⟫_ℂ = 0
+    rw [inner_sub_right, ← (Submodule.isSymmetricProjection_starProjection U).isSymmetric y x,
+      ← (Submodule.isSymmetricProjection_starProjection W).isSymmetric y x]
+    change ⟪U.starProjection y, x⟫_ℂ - ⟪W.starProjection y, x⟫_ℂ = 0
+    rw [U.starProjection_eq_self_iff.mpr (hWU hy), W.starProjection_eq_self_iff.mpr hy, sub_self]
+  refine ⟨hvU, hvW, ?_⟩
+  have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ) v (W.starProjection x)
+    (by rw [← inner_conj_symm, (Submodule.mem_orthogonal _ _).mp hvW _
+      (Submodule.starProjection_apply_mem W x), map_zero])
+  rw [show v + W.starProjection x = U.starProjection x from sub_add_cancel _ _,
+    ← sq, ← sq, ← sq] at hpy
+  have hUx : ‖U.starProjection x‖ ≤ ‖x‖ := Submodule.norm_starProjection_apply_le U x
+  nlinarith [sq_nonneg ‖W.starProjection x‖, norm_nonneg (U.starProjection x), norm_nonneg x]
+
 /-- Exact active-volume martingale norm bound for the one-species PVBS model: for every complex
 parameter `q : ℂ` and `K ≥ 1`, `l ≥ 1`, the suffix ground projection composed with the martingale
 difference on `K + l + 1` sites has operator norm at most `(∑_{j=0}^l ‖q‖^(2j))⁻¹/²`. -/
@@ -486,7 +522,8 @@ theorem norm_openChainTail_comp_martingaleDifference_pvbs_le
   let e₁ : EuclideanSpace ℂ (Cfg 2 (K + l + 1)) := (star q ^ n) • v₁₀ - (Sn : ℂ) • v₀₁
   let e₂ : EuclideanSpace ℂ (Cfg 2 (K + l + 1)) := v₁₁
   have he12 : ⟪e₁, e₂⟫_ℂ = 0 := by
-    simp [e₁, e₂, v₁₀, v₀₁, v₁₁, inner_snocVec, inner_pvbsVacuum_pvbsEdge]
+    simp only [e₁, e₂, v₁₀, v₀₁, v₁₁, inner_sub_left, inner_smul_left, inner_snocVec]
+    simp [inner_pvbsVacuum_pvbsEdge]
   have hne1 : ‖e₁‖ ^ 2 = Sn * Sn1 := by
     have h : ⟪e₁, e₁⟫_ℂ = ((Sn * Sn1 : ℝ) : ℂ) := by
       simp only [e₁, v₁₀, v₀₁, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
@@ -560,7 +597,8 @@ theorem norm_openChainTail_comp_martingaleDifference_pvbs_le
     · rw [pvbsEdge_eq_snocVec, inner_add_left, inner_smul_left, inner_snocVec, inner_snocVec,
         inner_pvbsVacuum_pvbsEdge]; simp
   have hw12 : ⟪w₁, w₂⟫_ℂ = 0 := by
-    simp [w₁, w₂, inner_appendVec, inner_pvbsVacuum_pvbsEdge]
+    simp only [w₁, w₂, inner_sub_left, inner_smul_left, inner_smul_right, inner_appendVec]
+    simp [inner_pvbsVacuum_pvbsEdge]
   let c : ℝ := (‖q‖ ^ 2) ^ l * SK / (Sn * Sl1)
   have hnw1 : ‖w₁‖ ^ 2 = c * ‖e₁‖ ^ 2 := by
     have h : ⟪w₁, w₁⟫_ℂ = ((c * (Sn * Sn1) : ℝ) : ℂ) := by
@@ -588,33 +626,14 @@ theorem norm_openChainTail_comp_martingaleDifference_pvbs_le
       rw [hB]; dsimp only [c]; push_cast; field_simp [hSl1c, Complex.ofReal_ne_zero.mpr hSn.ne']
     rw [hne2]; exact Complex.ofReal_injective <| by
       rw [Complex.ofReal_pow]; exact (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) w₂).symm.trans h
-  have hc_le : c ≤ Sl1⁻¹ := by
-    dsimp only [c]
-    rw [div_le_iff₀ (mul_pos hSn hSl1), inv_mul_eq_div, mul_div_cancel_right₀ _ hSl1.ne']
-    have h := pvbsGeomSum_add q l K; rw [Nat.add_comm l K] at h
-    linarith [pvbsGeomSum_nonneg q l]
+  have hc_le : c ≤ Sl1⁻¹ := pvbs_tailRatio_le q K l hSn hSl1
   have hWU : W ≤ U := fun v hv => by
     rw [mem_openChainLeftGroundSpaceES_iff]
     exact groundSpace_inLeftGround (pvbsTensor q) n ((mem_map_groundSpace_iff _ _ v).mp hv)
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x => ?_
   let v := (U.starProjection - W.starProjection) x
-  have hvU : v ∈ U := Submodule.sub_mem U (Submodule.starProjection_apply_mem U x)
-    (hWU (Submodule.starProjection_apply_mem W x))
-  have hvW : v ∈ Wᗮ := by
-    rw [Submodule.mem_orthogonal]; intro y hy
-    change ⟪y, U.starProjection.toLinearMap x - W.starProjection.toLinearMap x⟫_ℂ = 0
-    rw [inner_sub_right, ← (Submodule.isSymmetricProjection_starProjection U).isSymmetric y x,
-      ← (Submodule.isSymmetricProjection_starProjection W).isSymmetric y x]
-    change ⟪U.starProjection y, x⟫_ℂ - ⟪W.starProjection y, x⟫_ℂ = 0
-    rw [U.starProjection_eq_self_iff.mpr (hWU hy), W.starProjection_eq_self_iff.mpr hy, sub_self]
-  have hv_le : ‖v‖ ^ 2 ≤ ‖x‖ ^ 2 := by
-    have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ) v (W.starProjection x)
-      (by rw [← inner_conj_symm, (Submodule.mem_orthogonal _ _).mp hvW _
-        (Submodule.starProjection_apply_mem W x), map_zero])
-    rw [show v + W.starProjection x = U.starProjection x from sub_add_cancel _ _,
-      ← sq, ← sq, ← sq] at hpy
-    have hUx : ‖U.starProjection x‖ ≤ ‖x‖ := Submodule.norm_starProjection_apply_le U x
-    nlinarith [sq_nonneg ‖W.starProjection x‖, norm_nonneg (U.starProjection x), norm_nonneg x]
+  obtain ⟨hvU, hvW, hv_le⟩ : v ∈ U ∧ v ∈ Wᗮ ∧ ‖v‖ ^ 2 ≤ ‖x‖ ^ 2 :=
+    starProjection_sub_mem_and_norm_sq_le U W hWU x
   rw [mem_openChainLeftGroundSpaceES_iff] at hvU
   obtain ⟨a₀, b₀, h0⟩ := (mem_groundSpace_pvbsTensor_iff q n _).mp (hvU 0)
   obtain ⟨a₁, b₁, h1⟩ := (mem_groundSpace_pvbsTensor_iff q n _).mp (hvU 1)

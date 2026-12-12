@@ -45,10 +45,10 @@ theorem trace_eq_finrank_range_of_mul_self {X : Type*} [Fintype X] [DecidableEq 
     {M : Matrix X X ℂ} (hM : M * M = M) :
     M.trace = (Module.finrank ℂ (LinearMap.range (Matrix.toLin' M)) : ℂ) := by
   have hid : IsIdempotentElem (Matrix.toLin' M) := by
-    rw [IsIdempotentElem, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hM]
+    rw [IsIdempotentElem, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hM]
   rw [← (LinearMap.IsIdempotentElem.isProj_range _ hid).trace,
     LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ X),
-    LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin']
+    LinearMap.toMatrix_eq_toMatrix', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
 
 private theorem eq_smul_one_of_commute_all {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ)
     (hcomm : ∀ X : Matrix (Fin n) (Fin n) ℂ, X * M = M * X) :
@@ -73,7 +73,7 @@ private theorem exists_idempotent_proj_range {m n : ℕ} (C : Matrix (Fin m) (Fi
     W.subtype.comp (Submodule.projectionOnto W W' hW')
   have hp2 : p.comp p = p := LinearMap.ext fun v ↦ by simp [p]
   have hrange : LinearMap.range p = W :=
-    le_antisymm (fun _ ⟨v, hv⟩ ↦ hv ▸ (Submodule.projectionOnto W W' hW' v).2) fun w hw ↦
+    le_antisymm (fun _ ⟨v, hv⟩ ↦ hv ▸ (Submodule.projectionOnto W W' hW' v).property) fun w hw ↦
       ⟨w, by
         have h := congrArg Subtype.val (Submodule.projectionOnto_apply_left hW' ⟨w, hw⟩)
         simpa [p] using h⟩
@@ -81,9 +81,11 @@ private theorem exists_idempotent_proj_range {m n : ℕ} (C : Matrix (Fin m) (Fi
   have hcol : ∀ j : Fin m, ∃ u : Fin n → ℂ, C *ᵥ u = fun i ↦ Q i j := fun j ↦ by
     obtain ⟨u, hu⟩ : p (Pi.single j 1) ∈ W := hrange ▸ ⟨Pi.single j 1, rfl⟩
     exact ⟨u, funext fun i ↦ by
-      simpa [Q, LinearMap.toMatrix'_apply, Matrix.toLin'_apply] using congrFun hu i⟩
+      simpa [Q, LinearMap.toMatrix'_apply, Matrix.toLin'_apply',
+             Matrix.mulVecLin_apply] using congrFun hu i⟩
   choose u hu using hcol
-  exact ⟨Q, hQ2, by rw [trace_eq_finrank_range_of_mul_self hQ2, Matrix.toLin'_toMatrix', hrange],
+  exact ⟨Q, hQ2, by rw [trace_eq_finrank_range_of_mul_self hQ2,
+    Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', hrange],
     fun k j ↦ u j k, Matrix.ext fun i j ↦ congrFun (hu j) i⟩
 
 end MatrixIdempotents
@@ -345,7 +347,8 @@ theorem exists_singleBlockPairC_inv (hN : MPOTensor.IsFusionRing Nf e dual)
       rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun _ _ ↦ ?_
       rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun _ _ ↦ ?_
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by simp [pC, pB]; ring
-    rw [hL, hR] at hcoi; simpa [Matrix.toLin'_apply, Matrix.mulVec, dotProduct] using hcoi.symm
+    rw [hL, hR] at hcoi; simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec,
+                                dotProduct] using hcoi.symm
   have hineq : ∀ a b, ∑ d, Nf a b d * rk d ≤ rk a * m b := fun a b ↦ by
     let P := Δ Q a b
     have hP2 : P * P = P := by
@@ -361,7 +364,7 @@ theorem exists_singleBlockPairC_inv (hN : MPOTensor.IsFusionRing Nf e dual)
         Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum]
     let Φ : (Fin (m b) → W a) →ₗ[ℂ]
         (SequentialActionMultiplicity (fun c (_ _ : Fin 1) ↦ m c) a b 0 0 → ℂ) :=
-      { toFun := fun f q ↦ (f q.2.2).1 q.2.1
+      { toFun := fun f q ↦ (f q.2.2).val q.2.1
         map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
     have hleΦ : LinearMap.range (Matrix.toLin' P) ≤ LinearMap.range Φ := by
       rintro _ ⟨x, rfl⟩
@@ -374,7 +377,8 @@ theorem exists_singleBlockPairC_inv (hN : MPOTensor.IsFusionRing Nf e dual)
         have hvec : (fun i ↦ (Matrix.toLin' P x) ⟨0, i, j⟩) =
             ∑ d, ∑ k, ∑ i', ∑ j', ((Δ (Z d k) a b *ᵥ x) ⟨0, i', j'⟩) •
               (fun i ↦ Δ (Y d k) a b ⟨0, i, j⟩ ⟨0, i', j'⟩) := by
-          ext i; rw [Matrix.toLin'_apply, hPsum, Matrix.sum_mulVec, Finset.sum_apply]
+          ext i; rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hPsum, Matrix.sum_mulVec,
+                     Finset.sum_apply]
           simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
           refine Finset.sum_congr rfl fun d _ ↦ ?_
           rw [Matrix.sum_mulVec, Finset.sum_apply]; refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -417,10 +421,12 @@ theorem exists_singleBlockPairC_inv (hN : MPOTensor.IsFusionRing Nf e dual)
       hsurj⟩
   refine ⟨LinearMap.toMatrix' eM.symm.toLinearMap,
     Matrix.toLin'.injective (by
-      rw [Matrix.toLin'_mul, Matrix.toLin'_one, Matrix.toLin'_toMatrix']
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_one,
+        LinearMap.mulVecLin_toMatrix']
       exact LinearMap.ext eM.apply_symm_apply),
     Matrix.toLin'.injective (by
-      rw [Matrix.toLin'_mul, Matrix.toLin'_one, Matrix.toLin'_toMatrix']
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_one,
+        LinearMap.mulVecLin_toMatrix']
       exact LinearMap.ext eM.symm_apply_apply)⟩
 
 private theorem exists_unit_scalars (hN : MPOTensor.IsFusionRing Nf e dual)

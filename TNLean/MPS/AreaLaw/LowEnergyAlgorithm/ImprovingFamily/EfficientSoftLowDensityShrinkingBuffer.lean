@@ -496,7 +496,7 @@ private lemma soft_member_bond_le_of_order {q N u order : ℕ} {C_u C_ord : ℝ}
     calc (u : ℝ) ^ 16 ≤ (C_u * L ^ 4) ^ 16 := pow_le_pow_left₀ hv0.le hu_le 16
       _ = C_u ^ 16 * L ^ 64 := by ring
   have hpow_eq : (B : ℝ) ^ (2 * u ^ 16) = Real.exp (((2 * u ^ 16 : ℕ) : ℝ) * Real.log (B : ℝ)) :=
-    by rw [Real.exp_nat_mul, Real.exp_log hB0]
+    by rw [Real.exp_natCast_mul, Real.exp_log hB0]
   have hexp_le : ((2 * u ^ 16 : ℕ) : ℝ) * Real.log (B : ℝ) ≤ C_B * L ^ 104 := by
     have hlogB0 : 0 ≤ Real.log (B : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ B))
     rw [show ((2 * u ^ 16 : ℕ) : ℝ) = 2 * (u : ℝ) ^ 16 by push_cast; ring]
@@ -504,7 +504,7 @@ private lemma soft_member_bond_le_of_order {q N u order : ℕ} {C_u C_ord : ℝ}
         ≤ (2 * (C_u ^ 16 * L ^ 64)) * (C_logB * L ^ 40) :=
           mul_le_mul (by linarith only [hv16]) hlogB_le hlogB0 (by positivity)
       _ = C_B * L ^ 104 := by dsimp only [C_B]; ring
-  exact hBstep.trans (hpow_eq ▸ Real.exp_le_exp.mpr hexp_le)
+  exact hBstep.trans (hpow_eq.le.trans (Real.exp_le_exp.mpr hexp_le))
 
 /-- **Explicit quasi-polynomial bounds from a quartic-logarithmic scale.** Whenever a natural
 scale `u ≥ 2` satisfies `u ≤ C_u (log (N + 2))⁴` at the shrinking buffer `w(N)`, the family
@@ -745,6 +745,6 @@ theorem exists_shrinking_buffer_efficient_soft_low_density_family
   refine ⟨n, W, hnD, hWbond, ?_⟩
   intro p hpl hpu z Fraw G Ghat
   obtain ⟨hGhat, hError, hNorm, mu0, hmu30, hmuE, hwins⟩ := hcenter p hpl hpu
-  exact ⟨hGhat, hError, hNorm, hNorm.trans hMxi, mu0, hmu30, hmuE, hwins⟩
+  exact ⟨hGhat, hError, hNorm, hNorm.trans hMxi, mu0, hmu30, hmuE, by convert hwins using 0⟩
 
 end TNLean.MPS.AreaLaw.ALVV

@@ -446,7 +446,8 @@ private theorem physical_dg_sampleOnce_fixed_child_failure
   have hA := isCloseTo_prodExt_iSup_map_of_tensor_decomposition_sharp (interval L p endR) hDelta0
     T F Rop Kphys hdec (by rw [Entropy.regionTensorCoordinates_eq_exteriorFirst]; rfl)
     hKT hKTo hlow hhigh
-  refine ⟨T, N, F, hDEq ▸ hNraw, hdimT.trans hrGeq.symm, hTG, hGT, hTU, hUT, ?_, ?_⟩
+  have hdimT' : Module.finrank ℂ T = rG := by with_reducible exact hdimT.trans hrGeq.symm
+  refine ⟨T, N, F, hDEq ▸ hNraw, hdimT', hTG, hGT, hTU, hUT, ?_, ?_⟩
   · intro power S delta hS hdelta1
     rw [Entropy.regionTensorCoordinates_eq_exteriorFirst] at hS ⊢
     exact hDEq ▸ hwords power S delta hS hdelta1
@@ -589,7 +590,7 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le_wit
   intro u bref
   obtain ⟨Bref, hBref, hlogBref, Uref, hdimUref, _, _, hUMPS, _, htargets⟩ :=
     hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap a ha (haSmall.trans (by norm_num))
-  refine ⟨Bref, hBref, hlogBref, Uref, hdimUref, hUMPS, ?_⟩
+  with_reducible refine ⟨Bref, hBref, hlogBref, Uref, hdimUref, hUMPS, ?_⟩
   intro xiMax
   have hDref : 1 ≤ rG ^ 2 * Bref := by
     simpa only [one_mul] using Nat.mul_le_mul (Nat.one_le_pow 2 rG hrG) hBref
@@ -606,7 +607,8 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le_wit
       hg hg1 ⟨heps1, htail, hfilter⟩ rfl
       ⟨(by decide : 2 ≤ 4).trans hD4, hrG, hs2, hbeta, hbeta1.le, rfl, hk1, hBk, hMle,
         by positivity, hDeltaLe, ha, haLe, htau, htauSmall, htauRef, hDref, rfl⟩
-      hH Uref hUMPS rfl htargets J.val.1 J.val.2 J.property.1 J.property.2.1 J.property.2.2
+      hH Uref (by with_reducible exact hUMPS) (by with_reducible rfl)
+      (by with_reducible exact htargets) J.val.1 J.val.2 J.property.1 J.property.2.1 J.property.2.2
   choose T N F hN hTdim hTG hGT hTU hUT hWords hFixed using hfamilies
   clear hparams hreference
   refine ⟨T, N, F, hN, fun J ↦ ⟨hTdim J, hTG J, hGT J, hTU J, hUT J, hWords J⟩, ?_⟩
@@ -696,7 +698,8 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le :
   intro L q Φ h0 h1 mu nu gamma hgamma _ _ hmu hnu hmunu hgap beta hbeta hbeta1
   obtain ⟨hSc, Bref, hBref, hlogBref, Uref, hdimUref, hUMPS, hxiMax, hwidth, _, N, F, hN, _,
     hxiAll⟩ := htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap beta hbeta hbeta1
-  exact ⟨hSc, Bref, hBref, hlogBref, Uref, hdimUref, hUMPS, hxiMax, hwidth, N, F, hN, hxiAll⟩
+  with_reducible exact
+    ⟨hSc, Bref, hBref, hlogBref, Uref, hdimUref, hUMPS, hxiMax, hwidth, N, F, hN, hxiAll⟩
 
 /-- **High-probability corollary at `beta = 1 / L ^ 2` (`L ≥ 2`).** Specializes
 `exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le` to `beta = 1 / L ^ 2`,
@@ -750,13 +753,18 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_high_prob :
     htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap beta
       (by dsimp only [beta]; positivity)
       (by dsimp only [beta]; exact (div_lt_one (by positivity)).mpr (by nlinarith only [hLR]))
-  refine ⟨⟨hSc.1, hSc.2.1, hSc.2.2.1, hSc.2.2.2.2.1, hSc.2.2.2.2.2.1⟩,
+  with_reducible refine ⟨⟨hSc.1, hSc.2.1, hSc.2.2.1, hSc.2.2.2.2.1, hSc.2.2.2.2.2.1⟩,
     Bref, hBref, hlogBref, hxiMax, hwidth, N, F, hN, ?_⟩
   intro xi hxi hxiMax'
-  obtain ⟨hprofile, hGood, hCompl, _⟩ := hxiAll xi hxi hxiMax'
-  obtain ⟨hlt, _, hstrict, hreal⟩ :=
+  have hx := hxiAll xi hxi (by with_reducible exact hxiMax')
+  let Good := canonicalSampleOnceTreeGood hwidth N F k s xi G (3 / 200)
+  have hGood : MeasurableSet Good := by with_reducible exact hx.2.1
+  have hCompl : intervalSamplingMeasure L q Goodᶜ ≤
+      ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2) := by
+    with_reducible exact hx.2.2.1
+  have hALVV :=
     ALVV.one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hGood hCompl
-  exact ⟨hprofile, hGood, hlt, hstrict, hreal⟩
+  with_reducible exact ⟨hx.1, hGood, hALVV.1, hALVV.2.2.1, hALVV.2.2.2⟩
 
 end PhysicalSampleOnceTree
 
@@ -845,8 +853,9 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz :
     G rG g m w v ell D s k M a tau
   obtain ⟨hSc, Btree, hBtree, hlogBtree, _, _, _, hxiMax, hwidth, N, F, hN, hxiAll⟩ :=
     htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap beta hbeta hbeta1
-  have hD4 : 4 ≤ D := hSc.2.1; have ha : 0 < a := hSc.2.2.2.2.2.2.1
-  refine ⟨⟨hSc.1, hD4, hSc.2.2.1, hSc.2.2.2.2.1, hSc.2.2.2.2.2.1⟩,
+  have hD4 : 4 ≤ D := by with_reducible exact hSc.2.1
+  have ha : 0 < a := by with_reducible exact hSc.2.2.2.2.2.2.1
+  with_reducible refine ⟨⟨hSc.1, hD4, hSc.2.2.1, hSc.2.2.2.2.1, hSc.2.2.2.2.2.1⟩,
     Btree, hBtree, hlogBtree, hxiMax, hwidth, N, F, hN, ?_⟩
   intro Dtree A c Kraw eta heta rho n epsilonFinal bfinal
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
@@ -856,17 +865,25 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz :
   have hNtree : 1 ≤ Nat.ceil (1 / a) := Nat.one_le_ceil_iff.mpr (one_div_pos.mpr ha)
   have hDtree : 1 ≤ Dtree := by simpa only [Dtree, one_mul] using Nat.mul_le_mul hDref hNtree
   have hD1 : 1 ≤ D := (by decide : 1 ≤ 4).trans hD4
-  obtain ⟨Bfinal, hBfinal, hlogBfinal, hfinal⟩ :=
-    hauto L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap Dtree D hDtree hD1 eta heta
-  refine ⟨Bfinal, hBfinal, hlogBfinal, ?_⟩
+  refine (hauto L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap Dtree D hDtree hD1 eta
+    heta).elim fun Bfinal hB ↦ ?_
+  with_reducible refine ⟨Bfinal, hB.1, hB.2.1, ?_⟩
   intro b Dcommon Nfinal xi
-  obtain ⟨_, _, _, _, _, hxi, hxiCoarse, _, hterminal⟩ := hfinal
+  refine Exists.elim hB.2.2 fun U hU ↦ ?_
+  have hxi : 0 < xi := by with_reducible exact hU.2.2.2.2.1
+  have hxiCoarse : xi ≤ 1 / (1000 * (Dtree : ℝ) * Real.sqrt ((L : ℝ) + 1)) := by
+    with_reducible exact hU.2.2.2.2.2.1
+  have hterminal := hU.2.2.2.2.2.2.2
   have hxiTree : xi ≤ a / (256 * ((rG ^ 2 * Btree : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1)) :=
     hxiCoarse.trans (Real.interleaved_single_base_tree_radius_le hDref ha)
-  obtain ⟨hprofile, hGood, hCompl, hSucc⟩ := hxiAll xi hxi hxiTree
-  refine ⟨hxi, hxiTree, hprofile, hGood, hCompl, hSucc, ?_⟩
+  have hx := hxiAll xi hxi (by with_reducible exact hxiTree)
+  have hprofile := hx.1
+  with_reducible refine ⟨hxi, hxiTree, hprofile, hx.2.1, hx.2.2.1, hx.2.2.2, ?_⟩
   intro seed hseed S0 W0
   have hrootProfile := hprofile seed 0 L (Nat.zero_le L) le_rfl
+  have hrootDim : Module.finrank ℂ S0 ≤ M := by with_reducible exact hrootProfile.1
+  have hrootSpan : IsIntervalSpanWithRankBound L q 0 L M xi S0 := by
+    with_reducible exact hrootProfile.2
   have hcloseRoot : Submodule.IsCloseTo (3 / 200 : ℝ) W0 G :=
     (isViable_fullInterval_iff_isCloseTo S0 G).mp hseed.1
   have hDN : 1 ≤ Dcommon * Nfinal := by
@@ -878,9 +895,10 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz :
       have hD0 : (0 : ℝ) < D := by exact_mod_cast Nat.zero_lt_one.trans_le hD1
       exact Nat.one_le_ceil_iff.mpr (by positivity)
     simpa only [one_mul] using Nat.mul_le_mul (hDtree.trans (Nat.le_max_left Dtree b)) hNf
-  refine ⟨hcloseRoot, fun z hz ↦
-      isOpenMPS_of_mem_nativeFullIntervalSpace_of_trimming_rank_bound hDN hrootProfile.2 hz,
-    hterminal M S0 hrootProfile.1 hcloseRoot⟩
+  have hrootMPS : ∀ z ∈ W0, IsOpenMPS L q
+      (1000000 * (Dcommon * Nfinal) ^ 2 * (L + 1) * M ^ 2) (fun x ↦ z x) := fun z hz ↦
+    isOpenMPS_of_mem_nativeFullIntervalSpace_of_trimming_rank_bound hDN hrootSpan hz
+  with_reducible exact ⟨hcloseRoot, hrootMPS, hterminal M S0 hrootDim hcloseRoot⟩
 
 end PhysicalSampleOnceRitz
 

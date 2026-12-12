@@ -124,7 +124,7 @@ theorem hasWordExpansion_of_irreducible_fin_five_frontier
   rcases hCase with ⟨G, hG, hGu⟩ | hLe4 | hRk3 | ⟨V, W, hV, hW, hC⟩ |
     ⟨V, W, hV, hW, hC⟩ | ⟨V, W, hV, hW, hC⟩ | ⟨P, Q, hP, hQ, hSk⟩
   · exact hasWordExpansion_of_unit_mem hG hGu
-  · exact hasWordExpansion_of_irreducible_finrank_le_four (by omega) hIrred hLe4
+  · exact hasWordExpansion_of_irreducible_finrank_le_four S hIrred hLe4
   · exact hasWordExpansion_of_irreducible_rank_le_three_fin_five S hIrred hRk3
   · exact hasWordExpansion_of_compressed_pred_one (d := 5) (by omega) S hIrred V W hV hW hC
   · exact hasWordExpansion_of_compressed_three_one S hIrred hV hW hC

@@ -353,9 +353,11 @@ theorem exists_uniform_bandwidth_ld_tree_reference_bond_log_bound :
       hRaw.eigenvectorBasis hRaw.eigenvalues (by nlinarith only [hw, hKlevR]))
   have hBK_le : BK ≤ Btree := le_floor_exp_of_log_le hBK
     (hlogBK.trans (uniformLDBasisLogBound_mono hK hKK' hLD (by positivity)
-      (by nlinarith only [hw, hKlevR]) hq hrK (by norm_num) (by norm_num)))
-  exact ⟨_, hGV, hVG, fun v hv' ↦ (hMPS v hv').mono
-    ((Nat.mul_le_mul (Nat.mul_le_mul_right rG hrK) hBK_le).trans_eq (by dsimp only [Dref]; ring))⟩
+      (by nlinarith only [hw, hKlevR]) hq (by with_reducible exact hrK) (by norm_num)
+      (by norm_num)))
+  have hbd : Module.finrank ℂ (G (etaLD - 3 * w * (Klev : ℝ))) * rG * BK ≤ Dref :=
+    (Nat.mul_le_mul (Nat.mul_le_mul_right rG hrK) hBK_le).trans_eq (by dsimp only [Dref]; ring)
+  exact ⟨_, hGV, hVG, fun v hv' ↦ (hMPS v hv').mono (by with_reducible exact hbd)⟩
 
 private noncomputable abbrev uniformFilterConst : ℝ :=
   Classical.choose Real.exists_uniform_bandwidth_low_density_filter_parameters
@@ -532,7 +534,7 @@ private theorem uniform_long_interval_word_family :
       have heq : Delta = 4 * Real.exp (-4 * (ell : ℝ) ^ 2 *
           Real.sqrt (w / (7 * (ell : ℝ) - (E0 + eta - 2 * w)))) := by
         dsimp only [Delta]
-        rw [Nat.cast_pow, mul_pow, ← Real.exp_nat_mul]
+        rw [Nat.cast_pow, mul_pow, ← Real.exp_natCast_mul]
         norm_num only [Nat.cast_ofNat]
         congr 2; ring
       rw [heq]
@@ -608,11 +610,12 @@ private theorem uniform_root_refinement_ritz :
       Submodule.IsCloseTo (delta' / 48) (G (etaLD - (etaLD - x))) Uref ∧
       ∀ y ∈ Uref, IsOpenMPS L q
         (Module.finrank ℂ (G (etaLD - (etaLD - x))) * rG * B) (fun z ↦ y z) :=
-    ⟨_, hVG0, hGV0, hMPS0⟩
+    by with_reducible exact ⟨_, hVG0, hGV0, hMPS0⟩
   have hveq : etaLD - (etaLD - x) = x := by ring
   rw [hveq] at hlogB hVG hGV hMPS
   have hB_le : B ≤ Bref := le_floor_exp_of_log_le hB (hlogB.trans (uniformLDBasisLogBound_mono
-    hK hKK' hLD hv_pos le_rfl (by omega) le_rfl (by positivity) (by linarith only [hd1])))
+    hK hKK' hLD hv_pos le_rfl (by omega) (by with_reducible exact le_rfl) (by positivity)
+    (by linarith only [hd1])))
   let i := Nat.clog 16 ⌈1 / delta'⌉₊
   let mδ := m * 2 ^ i
   let g := min w 1
@@ -746,9 +749,12 @@ private theorem uniform_root_refinement_ritz :
     rintro _ ⟨y, hy, rfl⟩; exact hMPSofSpan R hspan y hy
   obtain ⟨ψ, hψ, hψmem, hψE⟩ :=
     Matrix.exists_orthonormal_ritz_energy_le hRaw hx hδ (nativeFullIntervalSpace L q R) hclose
-  exact ⟨R, ψ, hdesc.imp id (fun ⟨Nδ, Fδ, hNδ, hR⟩ ↦ ⟨B, Nδ, Fδ, hB, hB_le, hNδ, hR⟩),
-    hclose, hRnMPS, hψ, hψmem,
-    fun j ↦ hRnMPS (ψ j) (Submodule.ritzSubspace_le _ _ _ (hψmem j)), hψE⟩
+  have hψR (j) : ψ j ∈ nativeFullIntervalSpace L q R :=
+    Submodule.ritzSubspace_le _ _ _ (hψmem j)
+  unfold HasUniformLDRefinedRitzOutput
+  with_reducible refine ⟨R, ψ, hdesc.imp id (fun ⟨Nδ, Fδ, hNδ, hR⟩ ↦ ?_), hclose, hRnMPS, hψ,
+      hψmem, fun j ↦ hRnMPS (ψ j) (hψR j), hψE⟩
+  with_reducible exact ⟨B, Nδ, Fδ, hB, hB_le, hNδ, hR⟩
 
 /-- **Joint bandwidth-uniform word families and root-refinement Ritz extraction.** One universal
 pair `(A, K)` (`100 ≤ A`, `0 < K`), quantified before `etaLD > 0`, simultaneously supplies:
@@ -877,10 +883,11 @@ theorem exists_uniform_bandwidth_ld_root_refinement_orthonormal_ritz_output :
   refine ⟨A, K, hA100, hK, ?_⟩
   intro K' hKK' etaLD hLD L q m w hq hqm hw Φ h0 h1 _ _ _ eta hbuffer hetaLD count δ hδ hδ1
     _ _ _ _ _ _ _ _ _
-  exact ⟨uniform_ld_refined_bond_bounds (A := A) (m := m) (count := count) (w := w)
-      (lt_of_lt_of_le hK hKK') hLD hq (by linarith only [hbuffer])
-      (by linarith only [hetaLD, hw]) hδ h0,
-    href K' hKK' etaLD hLD L q m w hq hqm hw Φ h0 h1 eta hbuffer hetaLD count δ hδ hδ1⟩
+  have hBounds := uniform_ld_refined_bond_bounds (A := A) (m := m) (count := count) (w := w)
+    (x := eta - 3 * w) (v := etaLD - (eta - 3 * w)) (lt_of_lt_of_le hK hKK') hLD hq
+    (by linarith only [hbuffer]) (by linarith only [hetaLD, hw]) hδ h0
+  have hR := href K' hKK' etaLD hLD L q m w hq hqm hw Φ h0 h1 eta hbuffer hetaLD count δ hδ hδ1
+  with_reducible exact ⟨hBounds, hR⟩
 
 end UniformTreeRefAndWordFamily
 

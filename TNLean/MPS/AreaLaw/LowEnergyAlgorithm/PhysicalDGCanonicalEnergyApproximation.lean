@@ -192,39 +192,41 @@ theorem exists_physical_dg_canonical_ritz_polynomial_approximation_with_energy :
     Btree, hBtree, hlogBtree, Utree, hdimUtree, hUtreeMPS, hxiMax,
     hwidth, T, N, F, hN, htargets, haccuracy⟩ :=
     hmain L Φ h0 h1 mu nu hmu hnu hmunu hgap
-  change 21 ≤ ell at hell
-  change 2 ≤ D at hD2
-  change 1 ≤ s at hs
+  replace hell : 21 ≤ ell := by with_reducible exact hell
+  replace hD2 : 2 ≤ D := by with_reducible exact hD2
+  replace hs : 1 ≤ s := by with_reducible exact hs
   have hq : 0 < q := lt_of_lt_of_le (by decide : 0 < 2)
     (hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu))
-  refine ⟨hell, hD2, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
+  with_reducible refine
+    ⟨hell, hD2, hs, ha, haSmall, hepsilon, hepsilon1, ht, htail, htradeoff, ?_⟩
   intro u bref
-  refine ⟨Btree, hBtree, hlogBtree, Utree, hdimUtree, hUtreeMPS, ?_⟩
+  with_reducible refine ⟨Btree, hBtree, hlogBtree, Utree, hdimUtree, hUtreeMPS, ?_⟩
   intro Dref xiMax
-  refine ⟨hxiMax, ?_⟩
+  with_reducible refine ⟨hxiMax, ?_⟩
   intro width
-  refine ⟨hwidth, hq, T, N, F, hN, htargets, ?_⟩
+  with_reducible refine ⟨hwidth, hq, T, N, F, hN, htargets, ?_⟩
   have henergy := exists_canonical_root_energy_of_calibrated_words
-    (L := L) (q := q) (ell := ell) (D := D) (s := s) hq hell hD2 hs rfl
-    Φ h0 h1 mu gamma hgamma hwidth T N F hmu hgap
-    (fun J ↦ ⟨(htargets J).1, (htargets J).2.2.1, (htargets J).2.2.2.2.2⟩)
+    hq hell hD2 hs (by with_reducible rfl)
+    Φ h0 h1 mu gamma hgamma (by with_reducible exact hwidth) (by with_reducible exact T)
+    (by with_reducible exact N) (by with_reducible exact F) (by with_reducible exact hmu)
+    (by with_reducible exact hgap)
+    (fun J ↦ by
+      with_reducible exact ⟨(htargets J).1, (htargets J).2.2.1, (htargets J).2.2.2.2.2⟩)
   intro Dtree A c Kraw eta heta rho n epsilonFinal bfinal
-  obtain ⟨Bfinal, hBfinal, hlogBfinal, Ufinal, hdimUfinal, hUG, hGU, hUfinalMPS,
-    hxi, hxiTree, hxiSource, hprofile, hGoodMeasurable, hfailure, hsuccess,
-    hbond, hterminal⟩ := haccuracy eta heta
-  refine ⟨Bfinal, hBfinal, hlogBfinal, ?_⟩
+  refine (haccuracy eta heta).elim fun Bfinal hB ↦ ?_
+  with_reducible refine ⟨Bfinal, hB.1, hB.2.1, ?_⟩
   intro b Dcommon Nfinal xi
-  refine ⟨Ufinal, hdimUfinal, hUG, hGU, hUfinalMPS, hxi, hxiTree, hxiSource,
-    hprofile, ?_⟩
+  refine Exists.elim hB.2.2 fun Ufinal hU ↦ ?_
+  with_reducible refine ⟨Ufinal, hU.1, hU.2.1, hU.2.2.1, hU.2.2.2.1, hU.2.2.2.2.1,
+    hU.2.2.2.2.2.1, hU.2.2.2.2.2.2.1, hU.2.2.2.2.2.2.2.1, ?_⟩
   intro Good failureBound
-  refine ⟨hGoodMeasurable, hfailure, hsuccess, ?_⟩
+  have hG := hU.2.2.2.2.2.2.2.2
+  with_reducible refine ⟨hG.1, hG.2.1, hG.2.2.1, ?_⟩
   intro Bout
-  refine ⟨hbond, ?_⟩
+  with_reducible refine ⟨hG.2.2.2.1, ?_⟩
   intro seed hgood
-  obtain ⟨estimate, hrootEnergy, hshortEnergy, hnodesEnergy⟩ := henergy xi seed hgood
-  refine ⟨estimate, hrootEnergy, hshortEnergy, hnodesEnergy, ?_⟩
-  dsimp only [Bout, xi, Nfinal, Dcommon, b, n, rho, Kraw, c, A,
-    Dtree, Dref, a, s, D, width, ell, v, w, m, g, rG, G, H]
-  exact hterminal seed hgood
+  refine (henergy xi seed (by with_reducible exact hgood)).elim fun estimate hE ↦ ?_
+  with_reducible refine ⟨estimate, hE.1, hE.2.1, hE.2.2, ?_⟩
+  with_reducible exact hG.2.2.2.2 seed hgood
 
 end TNLean.MPS.AreaLaw

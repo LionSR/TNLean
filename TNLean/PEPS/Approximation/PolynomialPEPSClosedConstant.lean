@@ -64,9 +64,11 @@ noncomputable def pepsBondPrefactor (q : ℕ) (J Δ : ℝ) : ℝ :=
   max (pepsLargeSizePrefactorOf q (pepsAngularScale J Δ))
     (q ^ (pepsSizeThreshold q J Δ * pepsSizeThreshold q J Δ) : ℕ)
 
+-- `pepsLargeSizePrefactorOf` hides a large real power; keep it opaque here.
+attribute [local irreducible] pepsLargeSizePrefactorOf in
 /-- The bond prefactor of Theorem 1.1 is positive. -/
 theorem pepsBondPrefactor_pos (q : ℕ) (J Δ : ℝ) : 0 < pepsBondPrefactor q J Δ :=
-  (pepsLargeSizePrefactorOf_pos q _).trans_le (le_max_left _ _)
+  lt_max_of_lt_left (pepsLargeSizePrefactorOf_pos q (pepsAngularScale J Δ))
 
 /-- The bond exponent of Theorem 1.1 is positive. -/
 theorem pepsBondExponent_pos (q : ℕ) (J Δ : ℝ) : 0 < pepsBondExponent q J Δ :=

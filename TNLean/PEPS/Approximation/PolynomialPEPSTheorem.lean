@@ -90,6 +90,8 @@ constants, `06-geometry.tex`, lines 12–53 (proof lines 559–681). -/
 theorem largeSizeDyadicProtocolBounds : LargeSizeDyadicProtocolBounds :=
   largeSizeDyadicProtocolBounds_of_adaptivePatchConstraint adaptivePatchConstraint
 
+-- `pepsLargeSizePrefactorOf` hides a large real power; keep it opaque here.
+attribute [local irreducible] pepsLargeSizePrefactorOf in
 /-- Theorem 1.1 of the polynomial-PEPS manuscript, `00-introduction.tex`,
 lines 36–57: gapped ground states of nearest-neighbor Hamiltonians on the
 `L × L` grid are within `L⁻¹` of normalized PEPS vectors of polynomial bond
