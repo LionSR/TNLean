@@ -3,6 +3,7 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+import TNLean.Algebra.IsingCrossingCoefficients
 import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOnePsi
 import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
 import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
@@ -77,11 +78,13 @@ def isingBlock : (a : Fin 3) → MPOTensor 10 (isingDim a)
   | 2 => (Real.sqrt 2 : ℂ)⁻¹ • isingSigma
 
 /-- The structure constants of the Ising fusion ring (arXiv:1511.08090, lines 1312 and 1323):
-`1` is the unit, `ψ × ψ = 1`, `ψ × σ = σ × ψ = σ` and `σ × σ = 1 + ψ`. -/
-def isingFusion : Fin 3 → Fin 3 → Fin 3 → ℕ :=
-  ![![![1, 0, 0], ![0, 1, 0], ![0, 0, 1]],
-    ![![0, 1, 0], ![1, 0, 0], ![0, 0, 1]],
-    ![![0, 0, 1], ![0, 0, 1], ![1, 1, 0]]]
+`1` is the unit, `ψ × ψ = 1`, `ψ × σ = σ × ψ = σ` and `σ × σ = 1 + ψ`.
+Defined from the canonical table `TNLean.Algebra.IsingCrossing.fusionMultiplicity`. -/
+def isingFusion (a b c : Fin 3) : ℕ :=
+  TNLean.Algebra.IsingCrossing.fusionMultiplicity
+    (TNLean.Algebra.IsingCrossing.Label.ofFin a)
+    (TNLean.Algebra.IsingCrossing.Label.ofFin b)
+    (TNLean.Algebra.IsingCrossing.Label.ofFin c)
 
 /-- **The Ising fusion algebra** (arXiv:1511.08090, lines 1308–1312 and 1323): at every positive
 system size the periodic operators of the blocks `1, ψ, σ` multiply according to the Ising
@@ -90,11 +93,10 @@ products proved in `TNLean/MPS/Examples/Ising/IsingFusionAlgebra*.lean`. -/
 theorem isMPOFusionAlgebra_ising : IsMPOFusionAlgebra isingBlock isingFusion := by
   intro a b L hL
   fin_cases a <;> fin_cases b <;>
-    simp only [Fin.sum_univ_three, isingFusion, isingBlock, Fin.zero_eta, Fin.mk_one,
-      Fin.reduceFinMk,
-      Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons, Nat.cast_one, Nat.cast_zero, one_smul, zero_smul,
-      add_zero, zero_add]
+    simp only [Fin.sum_univ_three, isingFusion, TNLean.Algebra.IsingCrossing.Label.ofFin,
+      TNLean.Algebra.IsingCrossing.fusionMultiplicity, isingBlock, Fin.zero_eta, Fin.mk_one,
+      Fin.reduceFinMk, Fin.isValue, reduceCtorEq, ↓reduceIte, Nat.cast_one, Nat.cast_zero,
+      one_smul, zero_smul, add_zero, zero_add]
   · exact isingOne_mul_isingOne hL
   · exact isingOne_mul_isingPsi hL
   · exact isingOne_mul_isingSigma_normalized hL
@@ -108,7 +110,9 @@ theorem isMPOFusionAlgebra_ising : IsMPOFusionAlgebra isingBlock isingFusion := 
 /-- The trivial label `1` is the unit of the Ising fusion ring (arXiv:1511.08090, line 1323). -/
 theorem isFusionUnit_isingFusion : IsFusionUnit isingFusion 0 := by
   intro b c
-  fin_cases b <;> fin_cases c <;> simp [isingFusion]
+  fin_cases b <;> fin_cases c <;>
+    simp [isingFusion, TNLean.Algebra.IsingCrossing.Label.ofFin,
+      TNLean.Algebra.IsingCrossing.fusionMultiplicity]
 
 /-- Project result: the Ising fusion ring has no fusion character in `ℕ`. A character satisfies
 `m_ψ² = m_1 = 1`, hence `m_ψ = 1`, and then `m_σ² = m_1 + m_ψ = 2`, which no natural number
@@ -117,9 +121,11 @@ theorem not_isFusionCharacter_isingFusion (m : Fin 3 → ℕ) :
     ¬ IsFusionCharacter isingFusion 0 m := by
   rintro ⟨h0, hmul⟩
   have hψ : m 1 * m 1 = 1 := by
-    simpa [isingFusion, Fin.sum_univ_three, h0] using hmul 1 1
+    simpa [isingFusion, TNLean.Algebra.IsingCrossing.Label.ofFin,
+      TNLean.Algebra.IsingCrossing.fusionMultiplicity, Fin.sum_univ_three, h0] using hmul 1 1
   have hσ : m 2 * m 2 = 1 + m 1 := by
-    simpa [isingFusion, Fin.sum_univ_three, h0] using hmul 2 2
+    simpa [isingFusion, TNLean.Algebra.IsingCrossing.Label.ofFin,
+      TNLean.Algebra.IsingCrossing.fusionMultiplicity, Fin.sum_univ_three, h0] using hmul 2 2
   have hψ1 : m 1 = 1 := by simpa using hψ
   rw [hψ1] at hσ
   have hle : m 2 ≤ 1 := by nlinarith

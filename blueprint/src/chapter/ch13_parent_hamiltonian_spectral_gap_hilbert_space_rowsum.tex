@@ -1,16 +1,3 @@
-\begin{definition}[Parent Hamiltonian under the canonical $\ell^2$ identification]
-    \label{def:parent_hamiltonian_es}
-    \leanok
-    \uses{def:parent_hamiltonian,def:nsite_space_parent}
-    For $N\ge1$, the parent interaction on the ring of $N$ sites assigns to
-    each site $i$ the matrix of the local parent interaction placed on the
-    cyclic window of $L$ sites starting at $i$, and zero when $L>N$. Denote
-    by $H_{N,L}^{\mathrm{ES}}(A)$ the operator on
-    $\ell^2(\{0,\ldots,d-1\}^N)$ of the sum of these matrices, that is,
-    $H_N(A,L)$ read through the coordinate identification between the
-    coefficient space and $\ell^2(\{0,\ldots,d-1\}^N)$.
-\end{definition}
-
 \begin{lemma}[Kernel under the canonical $\ell^2$ identification]
     \label{thm:parent_ring_ground_space_kernel}
     \lean{MPSTensor.groundSpace_hamiltonian_parentRingInteraction_eq_map_ker}
@@ -234,7 +221,7 @@
     \label{thm:parent_hamiltonian_kernel_le_chain_ground_space}
     \lean{MPSTensor.ker_hamiltonian_parentRingInteraction_le_chainGroundSpace}
     \leanok
-    \uses{def:parent_hamiltonian,def:parent_hamiltonian_es,def:chain_ground_space,lem:transported_es_local_projections,lem:local_term_es_kernel_restrictions,rem:projection_geometry_rowsum_identities}
+    \uses{def:parent_hamiltonian,def:chain_ground_space,lem:transported_es_local_projections,lem:local_term_es_kernel_restrictions,rem:projection_geometry_rowsum_identities}
     Assume $N>0$ and $L\le N$. If a vector $\psi$ has zero energy for the
     finite periodic parent Hamiltonian, $H_N(A,L)\psi=0$, then every cyclic
     length-$L$ restriction of $\psi$ lies in the local MPS ground space.
@@ -289,7 +276,7 @@
     \lean{MPSTensor.groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace}
     \lean{MPSTensor.zeroSpace_parentRingInteraction_eq_map_chainGroundSpace}
     \leanok
-    \uses{def:parent_hamiltonian,def:parent_hamiltonian_es,def:chain_ground_space,thm:parent_hamiltonian_kernel_le_chain_ground_space,lem:chain_ground_space_le_parent_hamiltonian_kernel}
+    \uses{def:parent_hamiltonian,def:chain_ground_space,thm:parent_hamiltonian_kernel_le_chain_ground_space,lem:chain_ground_space_le_parent_hamiltonian_kernel}
     Assume $N>0$ and $L\le N$. Then
     $\ker H_N(A,L)=G_L^{(N)}(A)$. Equivalently, after the canonical
     Hilbert-space identification $e_N$, the ground space at energy $0$ of the

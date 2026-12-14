@@ -3776,7 +3776,7 @@ Lemma~\ref{thm:three_site_anticommutator_cyclic_transport}.
     \lean{Kraus.HasComplementaryFixedPointGap.exists_blockTensor_hamiltonian_parentRingInteraction_gap_eighth,
         Kraus.HasComplementaryFixedPointGap.exists_blockTensor_hamiltonian_parentRingInteraction_gapped}
     \leanok
-    \uses{def:primitive_mps,def:l_blk_injective,def:blocked_tensor,def:parent_hamiltonian_es}
+    \uses{def:primitive_mps,def:l_blk_injective,def:blocked_tensor,def:parent_hamiltonian}
     Let $A$ be a primitive MPS tensor with nonzero physical and bond dimensions,
     and suppose that its fixed point is positive definite.  There is a blocking
     length $p>0$ such that $A$ is $p$-block injective and, with
@@ -4110,7 +4110,7 @@ Lemma~\ref{thm:three_site_anticommutator_cyclic_transport}.
     \label{thm:cyclic_parent_local_sum}
     \lean{ManyBody.Interaction.sum_toEuclideanLin_translationInvariant_term_finEquiv_symm}
     \leanok
-    \uses{def:cyclic_parent_local_coordinates,def:parent_hamiltonian_es}
+    \uses{def:cyclic_parent_local_coordinates,def:parent_hamiltonian}
     The sum over the cyclic coordinates is the periodic parent Hamiltonian:
     \begin{align}
         \sum_{s\in\mathbb Z/N\mathbb Z}h_s^{(N,R)}
@@ -4121,7 +4121,7 @@ Lemma~\ref{thm:three_site_anticommutator_cyclic_transport}.
 
 \begin{proof}
     \leanok
-    \uses{def:cyclic_parent_local_coordinates,def:parent_hamiltonian_es}
+    \uses{def:cyclic_parent_local_coordinates,def:parent_hamiltonian}
     Reindexing the standard sum over $\{0,\ldots,N-1\}$ by its canonical
     bijection with $\mathbb Z/N\mathbb Z$ leaves each summand unchanged.
 \end{proof}
@@ -4248,7 +4248,7 @@ Lemma~\ref{thm:three_site_anticommutator_cyclic_transport}.
     \label{thm:parent_hamiltonian_gap_from_open_knabe_block}
     \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap}
     \leanok
-    \uses{def:open_parent_hamiltonian_es,def:parent_hamiltonian_es,thm:cyclic_parent_local_sum,thm:cyclic_parent_oriented_separation,thm:cyclic_knabe_block_open_parent_hamiltonian,lem:right_spectator_quadratic_form_gap,thm:finite_range_cyclic_knabe,lem:quadratic_form_to_norm_bound}
+    \uses{def:open_parent_hamiltonian_es,def:parent_hamiltonian,thm:cyclic_parent_local_sum,thm:cyclic_parent_oriented_separation,thm:cyclic_knabe_block_open_parent_hamiltonian,lem:right_spectator_quadratic_form_gap,thm:finite_range_cyclic_knabe,lem:quadratic_form_to_norm_bound}
     Let $1\leq R\leq m$, put $W=m+R-1$, and suppose that
     \begin{align}
         \text{every nonzero eigenvalue of }H^{\mathrm{open}}_{W,R}(A)

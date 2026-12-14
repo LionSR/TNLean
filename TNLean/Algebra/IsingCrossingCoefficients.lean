@@ -40,6 +40,12 @@ instance : Fintype Label where
 open Label
 open scoped BigOperators
 
+/-- Identify `Fin 3` with the three Ising labels `(0 ↦ 1, 1 ↦ ψ, 2 ↦ σ)`. -/
+def Label.ofFin : Fin 3 → Label
+  | 0 => one
+  | 1 => psi
+  | 2 => sigma
+
 /-- The Ising fusion table: `1 a = a 1 = a`, `ψ² = 1`, `ψσ = σψ = σ`,
 and `σ² = 1 + ψ`. -/
 def fusionMultiplicity : Label → Label → Label → ℕ

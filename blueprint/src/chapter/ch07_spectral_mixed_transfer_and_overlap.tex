@@ -1,25 +1,13 @@
 \section{Mixed transfer operator}
 
-\begin{definition}[Mixed transfer operator]\label{def:mixed_transfer}
-    \leanok
-    \uses{def:mps_tensor,def:mixed_transfer_rect}
-    The \emph{mixed transfer operator} (or \emph{cross transfer operator})
-    for two MPS tensors $A$ and $B$ of the same bond dimension~$D$ is the
-    linear map $F_{AB}:\MN{D}\to\MN{D}$ defined by
-    \begin{align}
-        F_{AB}(X)
-         & :=\sum_{i=0}^{d-1}A^iX(B^i)^\dagger.
-        \label{eq:spectral_mixed_transfer}
-    \end{align}
-\end{definition}
-
-\begin{definition}[Rectangular mixed transfer operator]\label{def:mixed_transfer_rect}
+\begin{definition}[Mixed transfer operator]\label{def:mixed_transfer_rect}
     \lean{Kraus.mixedMapLM}
     \leanok
     \uses{def:mps_tensor}
     For MPS tensors $A$ of bond dimension $D_1$ and $B$ of bond
-    dimension $D_2$, possibly with $D_1\neq D_2$, the
-    \emph{rectangular mixed transfer operator} is the map
+    dimension $D_2$ (possibly with $D_1\neq D_2$; when $D_1=D_2=D$ we write
+    $F_{AB}$ on $\MN{D}$), the \emph{mixed transfer operator} (or
+    \emph{rectangular mixed transfer operator}) is the linear map
     $F_{AB}^{\mathrm{rect}}:
         M_{D_1\times D_2}(\C)\to M_{D_1\times D_2}(\C)$ defined by
     \begin{align}
@@ -43,7 +31,7 @@ operator.
 \begin{lemma}[Overlap equals transfer trace]\label{thm:overlap_trace}
     \lean{MPSTensor.trace_mixedMapLM_pow_eq_mpvOverlap}
     \leanok
-    \uses{def:mixed_transfer,def:mpv_overlap}
+    \uses{def:mixed_transfer_rect,def:mpv_overlap}
     For tensors $A$ and $B$ of bond dimension $D\geq1$,
     \begin{align}
         O_{AB}(N)
@@ -101,7 +89,7 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 \begin{lemma}[Eigenvalue bound]\label{thm:eigenvalue_bound}
     \lean{Kraus.eigenvalue_norm_le_one}
     \leanok
-    \uses{def:mixed_transfer}
+    \uses{def:mixed_transfer_rect}
     Let $A$ and $B$ be normalized MPS tensors. Every eigenvalue $\mu$ of
     $F_{AB}$ satisfies $|\mu|\leq1$.
 \end{lemma}
@@ -135,7 +123,7 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 \begin{lemma}[Spectral radius bound]\label{thm:spectral_radius_le_one}
     \lean{Kraus.spectralRadius_mixedTransfer_le_one}
     \leanok
-    \uses{def:mixed_transfer}
+    \uses{def:mixed_transfer_rect}
     For normalized tensors, $\rho_{\spec}(F_{AB})\leq1$.
 \end{lemma}
 
@@ -149,7 +137,7 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
     \label{thm:modulus_one_gauge}
     \lean{MPSTensor.modulus_one_eigenvalue_implies_gauge}
     \leanok
-    \uses{def:mixed_transfer,def:gauge_phase_equiv,def:injective}
+    \uses{def:mixed_transfer_rect,def:gauge_phase_equiv,def:injective}
     Let $A$ and $B$ be injective normalized MPS tensors. If
     $\rho_{\spec}(F_{AB})\geq1$, then $A$ and $B$ are gauge-phase
     equivalent.
@@ -245,7 +233,7 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 \begin{lemma}[Strict transfer-operator gap]\label{thm:transfer_operator_gap}
     \lean{MPSTensor.spectralRadius_mixedTransfer_lt_one}
     \leanok
-    \uses{def:gauge_phase_equiv,def:injective,def:mixed_transfer}
+    \uses{def:gauge_phase_equiv,def:injective,def:mixed_transfer_rect}
     Let $A$ and $B$ be injective normalized MPS tensors that are not
     gauge-phase equivalent. Then $\rho_{\spec}(F_{AB})<1$.
 \end{lemma}
@@ -424,7 +412,7 @@ proved in Section~\ref{sec:app_spectral_decay}.
 \begin{lemma}[Transfer powers converge to zero]\label{thm:transfer_pow_zero}
     \lean{MPSTensor.mixedTransfer_pow_tendsto_zero}
     \leanok
-    \uses{def:mixed_transfer,def:gauge_phase_equiv,def:injective}
+    \uses{def:mixed_transfer_rect,def:gauge_phase_equiv,def:injective}
     Let $A$ and $B$ be injective normalized tensors that are not gauge-phase
     equivalent. Then $F_{AB}^n(X)\to0$ for every $X\in\MN{D}$.
 \end{lemma}
@@ -482,7 +470,7 @@ fixed point.
     \lean{MPSTensor.modulus_one_eigenvalue_implies_gauge_of_irreducible_TP,
         MPSTensor.gaugePhaseEquiv_of_krausGaugePhaseEquiv}
     \leanok
-    \uses{def:mixed_transfer,def:gauge_phase_equiv,def:irreducible_tensor,thm:eigenvalue_bound}
+    \uses{def:mixed_transfer_rect,def:gauge_phase_equiv,def:irreducible_tensor,thm:eigenvalue_bound}
     Let $A$ and $B$ be irreducible trace-preserving normalized MPS tensors
     of bond dimension~$D$. If $\rho_{\spec}(F_{AB})\geq1$, then $A$ and $B$
     are gauge-phase equivalent.
@@ -509,7 +497,7 @@ fixed point.
     \label{thm:transfer_operator_gap_irr_tp}
     \lean{MPSTensor.spectralRadius_mixedTransfer_lt_one_of_irreducible_TP}
     \leanok
-    \uses{def:gauge_phase_equiv,def:irreducible_tensor,def:mixed_transfer}
+    \uses{def:gauge_phase_equiv,def:irreducible_tensor,def:mixed_transfer_rect}
     Let $A$ and $B$ be irreducible trace-preserving normalized MPS tensors
     of the same bond dimension that are not gauge-phase equivalent. Then
     $\rho_{\spec}(F_{AB})<1$.

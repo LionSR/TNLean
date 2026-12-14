@@ -104,7 +104,7 @@ tensors.
         MPSTensor.parentRingInteraction_eq_of_groundSpace_eq,
         MPSTensor.hamiltonian_parentRingInteraction_eq_of_groundSpace_eq}
     \leanok
-    \uses{def:ground_space_parent,def:parent_interaction,def:parent_hamiltonian,def:parent_hamiltonian_es}
+    \uses{def:ground_space_parent,def:parent_interaction,def:parent_hamiltonian}
     Let $A$ and $B$ have the same bond dimension and satisfy $G_L(A)=G_L(B)$.
     Then their canonical parent interactions at length $L$ agree, hence so do
     all their translated local terms and their parent Hamiltonians
@@ -114,7 +114,7 @@ tensors.
 
 \begin{proof}
     \leanok
-    \uses{def:ground_space_es,def:parent_interaction,def:local_term_parent,def:parent_hamiltonian,def:parent_hamiltonian_es}
+    \uses{def:ground_space_es,def:parent_interaction,def:local_term_parent,def:parent_hamiltonian}
     The parent interaction at length $L$ is the orthogonal projector onto
     $G_L(A)^\perp$, so it depends on $G_L(A)$ alone.  Every translated local
     term is built from that single projector, and the parent Hamiltonian is
@@ -211,7 +211,7 @@ tensors.
     \label{thm:normal_parent_hamiltonian_finite_range_knabe_gap}
     \lean{MPSTensor.exists_hamiltonian_parentRingInteraction_gap_of_isNormal}
     \leanok
-    \uses{def:normal,def:l_blk_injective,def:parent_hamiltonian_es}
+    \uses{def:normal,def:l_blk_injective,def:parent_hamiltonian}
     Let $D>0$ and let $A$ be a normal tensor, with no normalization imposed on
     $A$.  There exist $l>1$, $\epsilon_l\geq0$, an integer $m\geq l+1$, and
     $\delta>0$ such that $A$ is $l$-block injective,
@@ -393,7 +393,7 @@ tensors.
     \label{thm:parent_hamiltonian_fixed_length_gap}
     \lean{ManyBody.exists_pos_forall_hasEigenvalue}
     \leanok
-    \uses{def:parent_hamiltonian_es}
+    \uses{def:parent_hamiltonian}
     A positive semidefinite matrix $H$ has a positive gap above its kernel:
     there exists $\delta>0$ such that every eigenvalue of $H$ other than zero
     is at least $\delta$; equivalently
@@ -416,7 +416,7 @@ tensors.
     \label{thm:parent_hamiltonian_eventual_gap}
     \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_of_eventual_gap}
     \leanok
-    \uses{def:parent_hamiltonian_es}
+    \uses{def:parent_hamiltonian}
     Fix $A$ and $L$. Suppose $\delta>0$ and $M\in\mathbb N$ are such that,
     for every $N\geq\max\{M,1\}$, every nonzero eigenvalue of
     $H_{N,L}^{\mathrm{ES}}(A)$ is at least $\delta$.
@@ -439,7 +439,7 @@ tensors.
     \label{thm:normal_mps_parent_hamiltonian_gap}
     \lean{MPSTensor.exists_hamiltonian_parentRingInteraction_uniform_gap_of_isNormal}
     \leanok
-    \uses{def:normal,def:l_blk_injective,def:parent_hamiltonian_es}
+    \uses{def:normal,def:l_blk_injective,def:parent_hamiltonian}
     Let $D>0$ and let $A$ be a normal tensor. For the normal-tensor case of
     the uniform gap assertion in \cite[lines~2183--2187]{Cirac2021Matrix},
     there exist a suitable interaction range $l+1$ with $l>1$ and a constant
@@ -739,7 +739,7 @@ tensors.
     \label{thm:periodic_gap_from_divisible_open}
     \lean{MPSTensor.exists_hamiltonian_parentRingInteraction_gap_of_eventually_divisible_gap}
     \leanok
-    \uses{def:open_parent_hamiltonian_es,def:parent_hamiltonian_es}
+    \uses{def:open_parent_hamiltonian_es,def:parent_hamiltonian}
     Let $A$ be a tensor, let $p,R\geq 1$ be integers, and let $\gamma>0$.
     Suppose that, for every sufficiently large integer $M$, every nonzero
     eigenvalue of $H^{\mathrm{open}}_{pM,R}(A)$ is at least $\gamma$.
@@ -1027,7 +1027,7 @@ tensors.
     \label{thm:parent-gap-fixed-range-transfer}
     \lean{MPSTensor.exists_hamiltonian_parentRingInteraction_gap_of_larger_range}
     \leanok
-    \uses{def:open_parent_hamiltonian_es,def:ground_space_es,def:parent_hamiltonian_es}
+    \uses{def:open_parent_hamiltonian_es,def:ground_space_es,def:parent_hamiltonian}
     Let $A$ be an MPS tensor, and let $R,W$ be positive integers with
     $W\geq2R$. Suppose that the open range-$R$ Hamiltonian on $W$
     sites has kernel $\mathcal G_W(A)$. If the periodic parent Hamiltonians
@@ -2550,7 +2550,7 @@ shorter interaction range.
     \label{thm:parent-prescribed-gap-window}
     \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_ge_one_sub_of_open_gap}
     \leanok
-    \uses{def:parent_hamiltonian_es,def:open_parent_hamiltonian_es}
+    \uses{def:parent_hamiltonian,def:open_parent_hamiltonian_es}
     Let $0<\eta<1$, $1\le R\le m$, and
     $2(R-1)^2\le m\eta$. Suppose that every nonzero eigenvalue of the open
     parent Hamiltonian on $m+R-1$ sites is at least $1-\eta/2$. Then, for
@@ -2703,7 +2703,7 @@ shorter interaction range.
     \label{thm:primitive-parent-prescribed-gap}
     \lean{Kraus.HasComplementaryFixedPointGap.eventually_parentRingInteraction_gap_ge_one_sub}
     \leanok
-    \uses{def:primitive_mps,def:parent_hamiltonian_es}
+    \uses{def:primitive_mps,def:parent_hamiltonian}
     Let $A$ be a normalized primitive tensor with positive bond dimension
     and a positive-definite invariant matrix. For every $0<\eta<1$,
     every sufficiently large integer $l$ has the following property.
@@ -2732,7 +2732,7 @@ shorter interaction range.
     \label{thm:primitive-block-parent-prescribed-gap}
     \lean{MPSTensor.eventually_toTensorFromBlocks_hamiltonian_parentRingInteraction_gap_ge_one_sub}
     \leanok
-    \uses{def:primitive_mps,def:parent_hamiltonian_es,def:gauge_phase_equiv}
+    \uses{def:primitive_mps,def:parent_hamiltonian,def:gauge_phase_equiv}
     Let $B=\bigoplus_j\mu_jA_j$, where the $A_j$ are normalized
     primitive tensors with common positive physical dimension, positive
     bond dimensions, and positive-definite invariant matrices. Suppose
@@ -2762,7 +2762,7 @@ shorter interaction range.
     \lean{MPSTensor.eventually_hamiltonian_parentRingInteraction_gap_ge_one_sub_of_isNormal,
         MPSTensor.eventually_toTensorFromBlocks_hamiltonian_parentRingInteraction_gap_ge_one_sub_of_isNormal}
     \leanok
-    \uses{def:normal,def:parent_hamiltonian_es}
+    \uses{def:normal,def:parent_hamiltonian}
     The conclusion of Lemma~\ref{thm:primitive-parent-prescribed-gap}
     holds for every normal tensor of positive bond dimension, without
     a normalization hypothesis. Likewise, the conclusion of
@@ -2830,7 +2830,7 @@ shorter interaction range.
         MPSTensor.not_exists_eventual_uniform_gap_shortRangeHeisenbergTensor_two,
         MPSTensor.not_exists_uniform_norm_gap_parentRingInteraction_shortRangeHeisenbergTensor_two}
     \leanok
-    \uses{lem:three_normal_blocks_singlet_parent,def:parent_hamiltonian_es}
+    \uses{lem:three_normal_blocks_singlet_parent,def:parent_hamiltonian}
     For the three-block tensor $B$ of Lemma~\ref{lem:three_normal_blocks_singlet_parent},
     on every periodic chain of length $N\geq2$, the range-two canonical parent
     Hamiltonian $H_{N,2}^{\mathrm{ES}}(B)$ acts on one-magnon amplitudes
@@ -2892,7 +2892,7 @@ shorter interaction range.
         MPSTensor.shortRangeHeisenbergTensor_one_vacuous_uniform_gap,
         MPSTensor.parentInteraction_shortRangeHeisenbergTensor_two_ne_zero}
     \leanok
-    \uses{lem:three_normal_blocks_singlet_parent,def:cpsv_canonical_form,def:cpsv_cfii,def:left_canonical_tensor,def:primitive_mps,def:ground_space_parent,def:parent_interaction,def:parent_hamiltonian_es,def:open_parent_hamiltonian_es}
+    \uses{lem:three_normal_blocks_singlet_parent,def:cpsv_canonical_form,def:cpsv_cfii,def:left_canonical_tensor,def:primitive_mps,def:ground_space_parent,def:parent_interaction,def:parent_hamiltonian,def:open_parent_hamiltonian_es}
     For the three-block qubit tensor $B=|0\rangle\oplus|1\rangle\oplus|+\rangle$ of
     Lemma~\ref{lem:three_normal_blocks_singlet_parent}, each block $A^j$
     ($j\in\{0,1,2\}$) is left-canonical and primitive with positive-definite fixed
@@ -3002,7 +3002,7 @@ shorter interaction range.
         MPSTensor.not_forall_canonicalForm_parentRingInteraction_uniform_gap,
         MPSTensor.not_forall_canonicalForm_parentChainInteraction_uniform_gap}
     \leanok
-    \uses{def:cpsv_canonical_form,def:cpsv_cfii,def:blockwise_product_word_span,def:parent_interaction,def:parent_hamiltonian_es,def:open_parent_hamiltonian_es,def:left_canonical_tensor,def:primitive_mps,def:gauge_phase_equiv}
+    \uses{def:cpsv_canonical_form,def:cpsv_cfii,def:blockwise_product_word_span,def:parent_interaction,def:parent_hamiltonian,def:open_parent_hamiltonian_es,def:left_canonical_tensor,def:primitive_mps,def:gauge_phase_equiv}
     There exists a three-block qubit matrix product state tensor
     $B=\bigoplus_{j=0}^{2}A^j$ in CPSV canonical form and canonical form~II, with
     normal, left-canonical, primitive, pairwise gauge-phase inequivalent blocks and
