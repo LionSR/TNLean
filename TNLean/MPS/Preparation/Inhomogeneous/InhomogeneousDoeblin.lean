@@ -130,7 +130,7 @@ theorem traceNorm_transferMap_eval_sub_le_of_choi_domination
     change traceNorm (Kraus.transferMap (A 0) (Kraus.transferMap (eval B) ρ₁) -
       Kraus.transferMap (A 0) (Kraus.transferMap (eval B) ρ₂)) ≤ _
     have hstep := traceNorm_map_sub_map_le_of_choi_domination (hA 0)
-      (fun X hX => isHermitian_map_of_positive
+      (fun X hX => IsPositiveMap.map_isHermitian
         (fun Y hY => Kraus.transferMap_pos (A 0) hY) hX)
       hσ.isHermitian htr hε (hchoi 0)
       (Kraus.transferMap_pos (eval B) h₁)

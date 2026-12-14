@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalRecovery
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Channel.TraceNormContractivity
 import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
 import TNLean.MPS.Operator.Product.BlockOp
 
