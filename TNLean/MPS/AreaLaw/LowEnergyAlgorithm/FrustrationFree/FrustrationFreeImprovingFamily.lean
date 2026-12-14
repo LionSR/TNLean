@@ -18,6 +18,7 @@ import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.Spectral.Gap.RegionalReplacementGap
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeThreeRegion
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import QICLean.Analysis.Parameter.PolynomialFilterParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
@@ -305,17 +306,6 @@ private theorem aeval_conj_linearIsometryEquiv {E F : Type*} [NormedAddCommGroup
         Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap :=
   Polynomial.aeval_algHom_apply
     Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom X Q
-
-/-- The low spectral span of a symmetric operator does not depend on how the operator is
-written. -/
-private theorem spectralSpanLE_eigenvectorBasis_congr {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {T T' : E →ₗ[ℂ] E}
-    (hT : T.IsSymmetric) (hT' : T'.IsSymmetric) (h : T = T') {n : ℕ}
-    (hn : Module.finrank ℂ E = n) (c : ℝ) :
-    Submodule.spectralSpanLE (hT.eigenvectorBasis hn) (hT.eigenvalues hn) c =
-      Submodule.spectralSpanLE (hT'.eigenvectorBasis hn) (hT'.eigenvalues hn) c := by
-  subst h
-  rfl
 
 /-- The squared Chebyshev contraction of the long-interval family, in the form of the scalar
 parameter budget. -/

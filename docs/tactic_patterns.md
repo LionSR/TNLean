@@ -28,6 +28,30 @@ candidates are listed.
 
 ## Promoted
 
+### Congruence of low spectral span across equal symmetric operators — promoted (2026-12-14)
+
+- **Pattern:**
+  ```lean
+  private theorem spectralSpanLE_eigenvectorBasis_congr {E : Type*} [NormedAddCommGroup E]
+      [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {T T' : E →ₗ[ℂ] E}
+      (hT : T.IsSymmetric) (hT' : T'.IsSymmetric) (h : T = T') {n : ℕ}
+      (hn : Module.finrank ℂ E = n) (c : ℝ) :
+      Submodule.spectralSpanLE (hT.eigenvectorBasis hn) (hT.eigenvalues hn) c =
+        Submodule.spectralSpanLE (hT'.eigenvectorBasis hn) (hT'.eigenvalues hn) c := by
+    subst h
+    rfl
+  ```
+- **Seen:** three identical private definitions across
+  `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/ChebyshevNestedViability.lean`,
+  `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/FrustrationFree/FrustrationFreeImprovingFamily.lean`, and
+  `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/LowDensity/DyadicRegionalLowDensityWordFamily.lean`.
+- **Abstraction:** `TNLean.MPS.AreaLaw.spectralSpanLE_eigenvectorBasis_congr` in
+  `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/ChebyshevNestedViability.lean`, reused
+  across all three modules.
+- **Notes:** Eliminates the two duplicate private copies (−22 Lean lines; `#11290`). Needed where
+  Mathlib `#45063` (`@[no_expose]`) keeps `eigenvectorBasis`/`eigenvalues` from unifying across
+  propositionally equal presentations of a symmetric operator.
+
 ### Rank-nullity on a finite-dimensional subspace — promoted (2026-12-07)
 
 - **Pattern:**

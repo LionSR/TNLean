@@ -37,7 +37,7 @@ namespace TNLean.MPS.AreaLaw
 
 /-- The low spectral span of a symmetric operator does not depend on how the operator is
 written. -/
-private theorem spectralSpanLE_eigenvectorBasis_congr {E : Type*} [NormedAddCommGroup E]
+theorem spectralSpanLE_eigenvectorBasis_congr {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {T T' : E →ₗ[ℂ] E}
     (hT : T.IsSymmetric) (hT' : T'.IsSymmetric) (h : T = T') {n : ℕ}
     (hn : Module.finrank ℂ E = n) (c : ℝ) :
