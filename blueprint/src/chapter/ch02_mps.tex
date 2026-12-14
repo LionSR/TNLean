@@ -218,7 +218,10 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     and the physical index is summed over between them.
 \end{definition}
 
-\begin{remark}\leanok
+\begin{remark}\label{rem:transfer_pos}
+    \lean{Kraus.transferMap_pos}
+    \leanok
+    \uses{def:transfer_map}
     The transfer map is automatically positive: if $X \ge 0$ then
     $\E_A(X) \ge 0$, because each summand $A^i X (A^i)^\dagger$ is
     positive semidefinite. The abstract framework is developed in the companion quantum-channel
