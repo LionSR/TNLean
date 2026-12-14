@@ -463,10 +463,12 @@ def record_from_source(source: str, name: str) -> frozenset[str] | None:
             not isinstance(value, ast.Call)
             or not isinstance(value.func, ast.Name)
             or value.func.id != "frozenset"
-            or len(value.args) != 1
+            or len(value.args) > 1
             or value.keywords
         ):
             raise ValueError(f"{name} must be a literal frozenset")
+        if not value.args:
+            return frozenset()
         parsed = ast.literal_eval(value.args[0])
         if not isinstance(parsed, (set, dict)) or not all(isinstance(e, str) for e in parsed):
             raise ValueError(f"{name} must contain only literal strings")
