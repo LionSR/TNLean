@@ -87,22 +87,15 @@ theorem mpv_reindexPhysical {α' : Type u'} (f : α' → α)
 def GaugeEquiv (A B : MPTensor α β) : Prop :=
   ∃ X : GL β ℂ, ∀ i : α, B i = X * A i * X⁻¹
 
-/-- Two tensors generate the same MPV family if they produce the same coefficient for every
-system size `N` and every basis configuration `σ : Fin N → α`. -/
-def SameMPV (A B : MPTensor α β) : Prop :=
-  ∀ (N : ℕ) (σ : Fin N → α), mpv A σ = mpv B σ
-
 section TwoBonds
 
 variable {β₁ : Type v₁} {β₂ : Type v₂} {β₃ : Type v₃}
   [Fintype β₁] [DecidableEq β₁] [Fintype β₂] [DecidableEq β₂] [Fintype β₃] [DecidableEq β₃]
 
-/-- MPV equality for possibly different bond spaces.
-
-This is the version of `SameMPV` for different bond spaces, used later
-when comparing block decompositions whose summands need not live in the same
-matrix algebra. -/
-def SameMPV₂ (A : MPTensor α β₁) (B : MPTensor α β₂) : Prop :=
+/-- Two tensors (of possibly different bond spaces) generate the same MPV family if
+they produce the same coefficient for every system size `N` (including `N = 0`) and
+every basis configuration `σ : Fin N → α`. -/
+def SameMPV (A : MPTensor α β₁) (B : MPTensor α β₂) : Prop :=
   ∀ (N : ℕ) (σ : Fin N → α), mpv A σ = mpv B σ
 
 /-- Positive-length MPV equality for possibly different bond spaces.
@@ -117,8 +110,8 @@ def SameMPV₂Pos (A : MPTensor α β₁) (B : MPTensor α β₂) : Prop :=
 /-- Full MPV equality (all lengths, including `N = 0`) implies positive-length
 MPV equality. Used to reuse all-length theorems where only the positive-length
 data are needed, for example after removing all-zero blocks. -/
-theorem SameMPV₂.toSameMPV₂Pos {A : MPTensor α β₁} {B : MPTensor α β₂}
-    (h : SameMPV₂ A B) : SameMPV₂Pos A B :=
+theorem SameMPV.toSameMPV₂Pos {A : MPTensor α β₁} {B : MPTensor α β₂}
+    (h : SameMPV A B) : SameMPV₂Pos A B :=
   fun N _hN σ => h N σ
 
 /-- Positive-length MPV equality is reflexive. -/

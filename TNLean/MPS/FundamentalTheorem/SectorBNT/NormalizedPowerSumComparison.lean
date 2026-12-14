@@ -351,7 +351,7 @@ private lemma reblock_normalized_presentation
       rw [← reindexPhysical_nestedBlockEquiv_block_block A hp, mpv_reindexPhysical,
         mpv_block_eq_mpv_blockConfig, hEq (N * q) (Nat.mul_pos hN hq),
         ← mpv_block_eq_mpv_blockConfig P₁.toTensor q,
-        SectorDecomposition.sameMPV₂_block_toTensor P₁ q N]
+        SectorDecomposition.sameMPV_block_toTensor P₁ q N]
       change (m : ℂ) ^ (N * q) * mpv (P₁.block q).toTensor (fun n => e (σ n)) =
         ((m ^ q : ℝ) : ℂ) ^ N * mpv (Kraus.reindexPhysical e (P₁.block q).toTensor) σ
       rw [mpv_reindexPhysical, Complex.ofReal_pow, ← pow_mul, Nat.mul_comm q N]⟩

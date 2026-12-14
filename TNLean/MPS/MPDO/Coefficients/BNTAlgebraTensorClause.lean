@@ -148,7 +148,7 @@ def CPSVVerticalDecomposition.reindexPhysical {α' : Type*} [Fintype α'] [Decid
   multiplicity_pos := dec.multiplicity_pos
   weight_pos := dec.weight_pos
   isBasisOfNormalTensors := dec.isBasisOfNormalTensors.of_sameMPV₂Pos
-    (sameMPV₂_verticalTensor_reindexPhysical e M).toSameMPV₂Pos
+    (sameMPV_verticalTensor_reindexPhysical e M).toSameMPV₂Pos
   coisometry := by
     rw [Matrix.conjTranspose_submatrix,
       Matrix.submatrix_mul_equiv dec.verticalCoisometry dec.verticalCoisometryᴴ

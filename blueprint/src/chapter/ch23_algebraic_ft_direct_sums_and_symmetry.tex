@@ -186,8 +186,8 @@ Lemma~\ref{thm:sector_bnt_equal_global_gauge}.
 \label{subsec:mpv_reindexing}
 
 \begin{lemma}[MPV invariance under block permutation]\label{lem:mpv_perm_blocks}
-    \lean{MPSTensor.sameMPV₂_toTensorFromBlocks_perm}\leanok
-    \uses{def:block_diagonal_tensor,def:same_mpv2}
+    \lean{MPSTensor.sameMPV_toTensorFromBlocks_perm}\leanok
+    \uses{def:block_diagonal_tensor,def:same_mpv}
     The $\mathrm{SameMPV}_2$ family of a weighted block-diagonal tensor is
     invariant under permuting the block index set and reindexing the weights
     accordingly.
@@ -200,8 +200,8 @@ Lemma~\ref{thm:sector_bnt_equal_global_gauge}.
 \end{proof}
 
 \begin{lemma}[MPV invariance under dimension cast]\label{lem:mpv_cast_blocks}
-    \lean{MPSTensor.sameMPV₂_toTensorFromBlocks_cast}\leanok
-    \uses{def:block_diagonal_tensor,def:same_mpv2}
+    \lean{MPSTensor.sameMPV_toTensorFromBlocks_cast}\leanok
+    \uses{def:block_diagonal_tensor,def:same_mpv}
     If two block-dimension families agree pointwise, the corresponding
     weighted block-diagonal tensors generate the same $\mathrm{SameMPV}_2$
     family after identifying the blocks along the dimension equalities.

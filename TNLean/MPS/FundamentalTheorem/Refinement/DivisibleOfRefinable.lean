@@ -144,9 +144,9 @@ theorem weight_norm_and_dim_eq_of_blocked_sameMPV₂Pos (μ : Fin r → ℂ) (h�
   obtain ⟨sd, B, _, hdimB, hperB, hSameB⟩ :=
     exists_periodic_family_blockDecomposition A period hper hp
   let e := (finSigmaFinEquiv (n := n)).symm
-  have hflat := sameMPV₂_toTensorFromBlocks_refinement (fun k ↦ μ k ^ p)
+  have hflat := sameMPV_toTensorFromBlocks_refinement (fun k ↦ μ k ^ p)
     (fun k ↦ Kraus.block (A k) p) n sd B hSameB
-  have hbase := sameMPV₂_block_toTensorFromBlocks μ A p
+  have hbase := sameMPV_block_toTensorFromBlocks μ A p
   have hPQ : SameMPV₂Pos
       (toTensorFromBlocks (fun j ↦ μ (e j).1 ^ p) (fun j ↦ B (e j).1 (e j).2))
       Q.toTensor := by

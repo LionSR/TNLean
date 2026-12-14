@@ -534,7 +534,7 @@ theorem exists_prepared_BNT_blocks_afterBlocking_pos
     have hIter : SameMPV₂Pos (Kraus.block (Kraus.block A p₀) L)
         (toTensorFromBlocks (fun k => (μA k) ^ L) (fun k => Kraus.block (blocksA k) L)) :=
       fun N hN σ => (sameMPV₂Pos_block _ _ hAPos L hL N hN σ).trans
-        (sameMPV₂_block_toTensorFromBlocks μA blocksA L N σ)
+        (sameMPV_block_toTensorFromBlocks μA blocksA L N σ)
     intro N hN σ
     rw [← reindexPhysical_nestedBlockEquiv_block_block A (rfl : p₀ * L = p₀ * L)]
     change mpv (Kraus.reindexPhysical e _) σ =

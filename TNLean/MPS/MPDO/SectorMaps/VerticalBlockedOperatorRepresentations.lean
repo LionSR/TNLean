@@ -51,8 +51,8 @@ theorem verticalTensor_blockOp_two (M : MPOTensor d D) (ab : Fin D × Fin D) :
 /-- The vertical reading of the two-site physical block has the same closed-chain
 matrix product vectors as the product of two copies of the one-site vertical
 reading. -/
-theorem sameMPV₂_verticalTensor_blockOp_two_mulTensor (M : MPOTensor d D) :
-    MPTensor.SameMPV₂ (verticalTensor (M.blockOp 2))
+theorem sameMPV_verticalTensor_blockOp_two_mulTensor (M : MPOTensor d D) :
+    MPTensor.SameMPV (verticalTensor (M.blockOp 2))
       (mulTensor (verticalTensor M) (verticalTensor M)) := by
   let e : (Fin 2 → Fin d) ≃ Fin (d * d) := (finTwoArrowEquiv (Fin d)).trans finProdFinEquiv
   have hEval : ∀ w : List (Fin D × Fin D),
@@ -160,7 +160,7 @@ theorem mpo_eq_pow_smul_of_unitary_reindex
   classical
   let A₁' : MPOTensor D n₂ := fun ab =>
     Matrix.reindexAlgEquiv ℂ ℂ (finCongr hDim) (A₁ ab)
-  have hReindex : MPTensor.SameMPV₂ A₁ A₁' := by
+  have hReindex : MPTensor.SameMPV A₁ A₁' := by
     mpv_ext
     simp only [MPTensor.mpv, MPTensor.coeff]
     change Matrix.trace (Kraus.evalWord A₁ (List.ofFn σ)) =
@@ -224,7 +224,7 @@ theorem mpo_mulTensor_verticalTensor_eq_sum_of_blockOp_two_coisometry
         mpo (verticalAssembledTensor dim mult weight A) L := by
       ext σ τ
       rw [← mpv_pair, ← mpv_pair]
-      exact ((sameMPV₂_verticalTensor_blockOp_two_mulTensor M L _).symm).trans
+      exact ((sameMPV_verticalTensor_blockOp_two_mulTensor M L _).symm).trans
         (sameMPV₂Pos_of_coisometry_reconstruction_bond
           (verticalTensor (M.blockOp 2)) (verticalAssembledTensor dim mult weight A)
           U₂ hU₂ hReconstruct₂ L hL _)

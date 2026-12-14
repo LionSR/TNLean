@@ -116,8 +116,8 @@ theorem halvedWeightTensor_isLeftCanonicalBNTPresentation :
 
 /-- `halvedWeightTensor` realizes the MPV family of the raw-weight
 decomposition `halvedDecomp scalarUnitTensor` at every length. -/
-theorem halvedWeightTensor_sameMPV₂_halvedDecomp :
-    SameMPV₂ halvedWeightTensor
+theorem halvedWeightTensor_sameMPV_halvedDecomp :
+    SameMPV halvedWeightTensor
       (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))).toTensor :=
   fun _ _ => rfl
 
@@ -248,13 +248,13 @@ theorem halvedWeightTensor_counterexample_to_unrestricted_zcl_iff_rfp :
       (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))) ∧
       halvedWeightTensor =
         (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))).toTensor ∧
-      SameMPV₂ halvedWeightTensor
+      SameMPV halvedWeightTensor
         (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))).toTensor ∧
       IsPhysicalBNTZCL halvedWeightTensor (fun _ : Fin 1 => scalarUnitTensor) ∧
       ¬ IsTransferIdempotent halvedWeightTensor :=
   ⟨halvedWeightTensor_isLeftCanonicalBNTPresentation,
     halvedWeightTensor_eq_halvedDecomp_toTensor,
-    halvedWeightTensor_sameMPV₂_halvedDecomp,
+    halvedWeightTensor_sameMPV_halvedDecomp,
     halvedWeightTensor_isPhysicalBNTZCL,
     halvedWeightTensor_not_isTransferIdempotent⟩
 

@@ -169,7 +169,7 @@ structure IsIrreducibleForm (A : MPTensor α (Fin D)) where
   weight_pos : ∀ k, 0 < (μ k).re ∧ (μ k).im = 0
   /-- The scalar-weight direct-sum tensor generates the same MPV family,
   including at the empty word. -/
-  sameMPV : SameMPV₂ A (toTensorFromBlocks (μ := μ) blocks)
+  sameMPV : SameMPV A (toTensorFromBlocks (μ := μ) blocks)
 
 /-- `ℤ_m`-gauge equivalence for periodic tensors. -/
 def ZGaugeEquiv (m : ℕ) (A B : MPSTensor d D) : Prop :=

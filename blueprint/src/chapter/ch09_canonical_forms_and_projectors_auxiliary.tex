@@ -672,7 +672,7 @@ yields Definition~\ref{def:cpsv_canonical_form}.
     \label{thm:projector_closure_irreducible_corners}
     \lean{MPSTensor.exists_irreducible_blockDecomp_with_isometry_of_hasInvariantProjectorClosure}
     \leanok
-    \uses{def:invariant_projector_closure,def:irreducible_tensor,def:same_mpv2,def:block_diagonal_tensor}
+    \uses{def:invariant_projector_closure,def:irreducible_tensor,def:same_mpv,def:block_diagonal_tensor}
     Suppose $A$ has invariant-projector closure. Then there are isometries
     $V_1,\ldots,V_r$ with $V_k^\dagger V_k=\Id$, pairwise orthogonal ranges,
     and $\sum_kV_kV_k^\dagger=\Id$, such that $A^iV_k=V_kA_k^i$ for the
@@ -790,7 +790,7 @@ yields Definition~\ref{def:cpsv_canonical_form}.
     \lean{MPSTensor.exists_singular_posSemidef_fixedPoint_of_unital_nonScalar_fixedPoint}
     \lean{MPSTensor.exists_twoBlock_decomp_of_unital_nonScalar_fixedPoint}
     \leanok
-    \uses{def:transfer_map,def:same_mpv2,thm:two_block_decomp}
+    \uses{def:transfer_map,def:same_mpv,thm:two_block_decomp}
     As in the fixed-point shift and further decomposition step in
     \cite[Theorem~4]{PerezGarcia2007Matrix}, suppose $A$ is unital,
     $\E_A(\Id)=\Id$. If $X$ is a Hermitian fixed point of $\E_A$ which is not

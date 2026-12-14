@@ -208,7 +208,7 @@ lemma sectorBlocked_isNormal_of_isPeriodic
       ∀ k, ∑ i : (Fin m → α),
         (blocks k i)ᴴ * blocks k i = 1)
     (hBlocks_mpv :
-      SameMPV₂ (Kraus.block A m)
+      SameMPV (Kraus.block A m)
         (toTensorFromBlocks (μ := fun _ => 1) blocks))
     (hCyclic : IsCyclicSectorDecomp A blocks)
     (u : Fin m) (hNonzero : dim u ≠ 0) :
@@ -361,10 +361,10 @@ private lemma exists_nondecaying_sectorOverlap_of_blockedGaugePhaseEquiv_cyclicD
     (blocksB :
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
     (hA_mpv :
-      SameMPV₂ (Kraus.block A m)
+      SameMPV (Kraus.block A m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksA))
     (hB_mpv :
-      SameMPV₂ (Kraus.block B m)
+      SameMPV (Kraus.block B m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     (hGPE_block :
       GaugePhaseEquiv (Kraus.block A m)
@@ -384,7 +384,7 @@ private lemma exists_nondecaying_sectorOverlap_of_blockedGaugePhaseEquiv_cyclicD
         ∑ u : Fin m, ∑ v : Fin m,
           mpvOverlap (α := (Fin m → α)) (blocksA u) (blocksB v) N := by
     intro N
-    exact mpvOverlap_eq_sum_of_sameMPV₂_toTensorFromBlocks_one
+    exact mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one
       (Kraus.block A m)
       (Kraus.block B m)
       blocksA blocksB hA_mpv hB_mpv N
@@ -435,10 +435,10 @@ private lemma exists_sector_match_of_blockedGaugePhaseEquiv_cyclicDecomp
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
     (hA_mpv :
-      SameMPV₂ (Kraus.block A m)
+      SameMPV (Kraus.block A m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksA))
     (hB_mpv :
-      SameMPV₂ (Kraus.block B m)
+      SameMPV (Kraus.block B m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)
@@ -504,10 +504,10 @@ lemma exists_sector_match_of_gaugePhaseEquiv
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
     (hA_mpv :
-      SameMPV₂ (Kraus.block A m)
+      SameMPV (Kraus.block A m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksA))
     (hB_mpv :
-      SameMPV₂ (Kraus.block B m)
+      SameMPV (Kraus.block B m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)
@@ -544,10 +544,10 @@ lemma not_gaugePhaseEquiv_of_no_sector_match
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
     (hA_mpv :
-      SameMPV₂ (Kraus.block A m)
+      SameMPV (Kraus.block A m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksA))
     (hB_mpv :
-      SameMPV₂ (Kraus.block B m)
+      SameMPV (Kraus.block B m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)
@@ -606,10 +606,10 @@ theorem periodicOverlap_tendsto_zero_of_no_sector_match
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
     (hA_mpv :
-      SameMPV₂ (Kraus.block A m)
+      SameMPV (Kraus.block A m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksA))
     (hB_mpv :
-      SameMPV₂ (Kraus.block B m)
+      SameMPV (Kraus.block B m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)

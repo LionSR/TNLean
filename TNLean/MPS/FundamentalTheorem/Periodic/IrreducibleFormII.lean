@@ -184,7 +184,7 @@ theorem exists_unitary_isIrreducibleFormIIBlock {D : ℕ} [NeZero D]
           (U : Matrix (Fin D) (Fin D) ℂ)ᴴ * A i * (U : Matrix (Fin D) (Fin D) ℂ)
       IsIrreducibleFormIIBlock B ∧
       GaugeEquiv A B ∧
-      SameMPV₂ A B ∧
+      SameMPV A B ∧
       peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) B) =
         peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) A) := by
   classical
@@ -217,7 +217,7 @@ theorem exists_unitary_isIrreducibleFormIIBlock {D : ℕ} [NeZero D]
     simp [Λ, Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ htrNe]
   have hΛ_fix : Kraus.transferMap (ι := α) (n := Fin D) B Λ = Λ := by
     simp [Λ, B, map_smul, hΛ₀_fix]
-  have hSame : SameMPV₂ A B := fun N σ => sameMPV_conj_unitary (D := D) A U N σ
+  have hSame : SameMPV A B := fun N σ => sameMPV_conj_unitary (D := D) A U N σ
   exact ⟨U, ⟨hIrrB, hLeftB, Λ, hΛ_pd, hΛ_diag, hΛ_tr, hΛ_fix⟩, hGauge, hSame, hPerEq⟩
 
 /-- A left-canonical periodic block is unitarily gauge-equivalent to an irreducible-form-II
@@ -233,7 +233,7 @@ theorem IsPeriodic.exists_unitary_isIrreducibleFormIIBlock {D m : ℕ}
       IsIrreducibleFormIIBlock B ∧
       IsPeriodic m B ∧
       GaugeEquiv A B ∧
-      SameMPV₂ A B := by
+      SameMPV A B := by
   let : NeZero D := ⟨hA.bondDim_ne_zero⟩
   obtain ⟨U, hFormII, hGauge, hSame, hPerEq⟩ :=
     _root_.MPSTensor.exists_unitary_isIrreducibleFormIIBlock hA.irreducible hA.leftCanonical
@@ -261,7 +261,7 @@ theorem SectorDecomposition.exists_unitary_isIrreducibleFormII_replaceBasis
         ∀ i, (P.replaceBasis B).toTensor i =
           (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) * P.toTensor i *
             (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)ᴴ) ∧
-      SameMPV₂ P.toTensor (P.replaceBasis B).toTensor := by
+      SameMPV P.toTensor (P.replaceBasis B).toTensor := by
   classical
   choose U hFormII hPerB hGaugeB _ using
     fun j => (hPer j).exists_unitary_isIrreducibleFormIIBlock

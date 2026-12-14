@@ -88,7 +88,8 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
   let S : Finset (Fin r) := Finset.univ.filter fun k ↦ period k ∣ g
   let eS : Fin S.card ≃ S := S.equivFin.symm
   let ι : Fin S.card → Fin r := fun k ↦ (eS k : Fin r)
-  have hperiodg : ∀ k : Fin S.card, period (ι k) ∣ g := fun k ↦ (Finset.mem_filter.mp (eS k).2).2
+  have hperiodg : ∀ k : Fin S.card, period (ι k) ∣ g := fun k ↦
+    (Finset.mem_filter.mp (eS k).property).2
   let m : Fin S.card → ℕ := fun k ↦ (period (ι k)).gcd g
   obtain ⟨sd, B, hsd, -, hperRaw, hblock⟩ :=
     exists_periodic_family_blockDecomposition (fun k ↦ blocks (ι k)) (fun k ↦ period (ι k))
@@ -131,7 +132,7 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
     ref.source_sameMPV₂Pos_groupedTensor.trans
       ref.groupedTensor_sameMPV₂Pos_representativeSectorDecomposition
   have hblocked := sameMPV₂Pos_block_toTensorFromBlocks A μ blocks hSame g hg
-  have hflat := sameMPV₂_toTensorFromBlocks_refinement (fun k ↦ μ (ι k) ^ g)
+  have hflat := sameMPV_toTensorFromBlocks_refinement (fun k ↦ μ (ι k) ^ g)
     (fun k ↦ Kraus.block (blocks (ι k)) g) m sd B hblock
   refine ⟨n, inferInstance, e, he0, P.basisCount, P.basisDim, P.basis, σ, P.coeff,
     fun j ↦ (hPnorm j).isNormal, hPleft, hpos, htr, hfix, fun j k hjk z hz ↦ ?_,

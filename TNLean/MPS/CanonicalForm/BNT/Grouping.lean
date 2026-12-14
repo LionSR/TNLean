@@ -25,8 +25,8 @@ paper's minimal BNT representative construction.
 
 ## Main results
 
-* `MPSTensor.sameMPV₂_trivialSectorDecomp` — the granular sector
-  decomposition has `SameMPV₂` with the original weighted block-sum tensor.
+* `MPSTensor.sameMPV_trivialSectorDecomp` — the granular sector
+  decomposition has `SameMPV` with the original weighted block-sum tensor.
 
 ## References
 
@@ -70,10 +70,10 @@ The tensor of `trivialSectorDecomp μ blocks hμne` has the same MPV family
 as `toTensorFromBlocks μ blocks`.  The proof expands both sides using the
 sector-decomposition formula and the block-sum formula, together with the identity
 `coeff N j = (μ j)^N` because `copies j = 1`. -/
-lemma sameMPV₂_trivialSectorDecomp {r : ℕ} {dim : Fin r → ℕ}
+lemma sameMPV_trivialSectorDecomp {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμne : ∀ k, μ k ≠ 0) :
-    SameMPV₂ (trivialSectorDecomp μ blocks hμne).toTensor
+    SameMPV (trivialSectorDecomp μ blocks hμne).toTensor
       (toTensorFromBlocks (α := α) (μ := μ) blocks) := by
   intro N σ
   set P := trivialSectorDecomp μ blocks hμne

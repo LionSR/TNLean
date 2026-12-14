@@ -49,7 +49,7 @@ def HasPrimitiveIrreducibleCyclicSectors {α : Type*} [Fintype α] {D : ℕ}
   ∃ (m : ℕ), 0 < m ∧
   ∃ (dim : Fin m → ℕ) (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))),
     (∀ k, ∑ i : (Fin m → α), (blocks k i)ᴴ * blocks k i = 1) ∧
-    SameMPV₂ (Kraus.block A m)
+    SameMPV (Kraus.block A m)
       (toTensorFromBlocks (α := (Fin m → α)) (μ := fun _ : Fin m => (1 : ℂ)) blocks) ∧
     (∀ k, _root_.IsPrimitive
       (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k)) (blocks k))) ∧
@@ -81,7 +81,7 @@ theorem exists_commonBlockedCyclicSectorFamily_of_commonMultiple
   have hSector : ∀ k,
       (∀ s, ∑ i : (Fin (period k) → α),
         (sectorBlocks k s i)ᴴ * sectorBlocks k s i = 1) ∧
-      SameMPV₂ (Kraus.block (blocks k) (period k))
+      SameMPV (Kraus.block (blocks k) (period k))
         (toTensorFromBlocks (α := (Fin (period k) → α))
           (μ := fun _ : Fin (period k) => (1 : ℂ)) (sectorBlocks k)) ∧
       (∀ s, _root_.IsPrimitive
@@ -95,7 +95,7 @@ theorem exists_commonBlockedCyclicSectorFamily_of_commonMultiple
       ∑ i : (Fin (period k) → α),
         (sectorBlocks k s i)ᴴ * sectorBlocks k s i = 1 := fun k => (hSector k).1
   have sector_same : ∀ k,
-      SameMPV₂ (Kraus.block (blocks k) (period k))
+      SameMPV (Kraus.block (blocks k) (period k))
         (toTensorFromBlocks (α := (Fin (period k) → α))
           (μ := fun _ : Fin (period k) => (1 : ℂ)) (sectorBlocks k)) :=
     fun k => (hSector k).2.1
@@ -532,14 +532,14 @@ theorem unconditional_commonPrimitiveIrreducibleBlocks
     (μ := familyA.commonFlatWeight μA₀) flatBlocksA
   let nonzeroB := toTensorFromBlocks (α := (Fin p → α))
     (μ := familyB.commonFlatWeight μB₀) flatBlocksB
-  have hFlatA : SameMPV₂
+  have hFlatA : SameMPV
       (toTensorFromBlocks (α := (Fin p → α))
         (μ := fun k : Fin rA₀ => (μA₀ k) ^ p)
         (fun k => Kraus.block (blocksA₀ k) p))
       nonzeroA := by
     cases hFamilyA
     simpa [flatBlocksA, nonzeroA] using hFlatA_raw
-  have hFlatB : SameMPV₂
+  have hFlatB : SameMPV
       (toTensorFromBlocks (α := (Fin p → α))
         (μ := fun k : Fin rB₀ => (μB₀ k) ^ p)
         (fun k => Kraus.block (blocksB₀ k) p))

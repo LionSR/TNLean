@@ -45,9 +45,9 @@ weighted block tensor.  The identity is
     = \|\mu_k\|^N V^{(N)}((\mu_k/\|\mu_k\|)A_k)
 \]
 for each block contribution. -/
-theorem sameMPV₂_toTensorFromBlocks_phaseNormalized
+theorem sameMPV_toTensorFromBlocks_phaseNormalized
     (hμ : ∀ k, μ k ≠ 0) :
-    SameMPV₂
+    SameMPV
       (toTensorFromBlocks (α := α) (μ := μ) blocks)
       (toTensorFromBlocks (α := α) (μ := positiveRealWeights μ)
         (phaseNormalizedBlocks μ blocks)) := by
@@ -107,7 +107,7 @@ noncomputable def toIsIrreducibleFormOfPhaseNormalized
     constructor
     · simpa [positiveRealWeights] using norm_pos_iff.mpr (hμ k)
     · simp [positiveRealWeights]
-  sameMPV := sameMPV₂_toTensorFromBlocks_phaseNormalized hμ
+  sameMPV := sameMPV_toTensorFromBlocks_phaseNormalized hμ
 
 /-- In the irreducible-form witness obtained by phase-normalizing a normal
 canonical block family, every block period is `1`.

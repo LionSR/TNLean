@@ -229,7 +229,7 @@ theorem exists_pgvwc07_unital_dualDiag_data_of_irreducible
             (↑U : Matrix (Fin D) (Fin D) ℂ)ᴴ * B i *
               (↑U : Matrix (Fin D) (Fin D) ℂ);
           C = C' ∧
-          SameMPV₂ B C ∧
+          SameMPV B C ∧
           Λ.PosDef ∧
           Λ.IsDiag ∧
           (∑ i : Fin d, C i * (C i)ᴴ = 1) ∧
@@ -342,7 +342,7 @@ private theorem bond_dim_ne_zero_of_exists_nonzero
     ext a b
     exfalso
     have ha : (a : ℕ) < 0 := by
-      simpa [hD] using a.2
+      simpa [hD] using a.isLt
     omega
   exact hi hzero
 
@@ -352,7 +352,7 @@ private theorem gauge_blockwise_shared
     {r0 : ℕ} {dim0 : Fin r0 → ℕ}
     (blocks0 : (k : Fin r0) → MPTensor α (Fin (dim0 k)))
     (hSame0 :
-      SameMPV₂ A
+      SameMPV A
         (toTensorFromBlocks (α := α) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0))
     (hNonzero0 : ∀ k, ∃ i, blocks0 k i ≠ 0)
     (blocks1 : (k : Fin r0) → MPTensor α (Fin (dim0 k)))
@@ -363,7 +363,7 @@ private theorem gauge_blockwise_shared
         SameMPV
           (fun i => (↑((Real.sqrt (r1 k))⁻¹) : ℂ) • blocks0 k i)
           (blocks1 k)) :
-    SameMPV₂ A
+    SameMPV A
         (toTensorFromBlocks
           (α := α) (μ := fun k : Fin r0 => (↑(Real.sqrt (r1 k)) : ℂ)) blocks1) ∧
       (∀ k : Fin r0, (↑(Real.sqrt (r1 k)) : ℂ) ≠ 0) ∧
@@ -375,7 +375,7 @@ private theorem gauge_blockwise_shared
     exact bond_dim_ne_zero_of_exists_nonzero
       (D := dim0 k) (blocks0 k) (hNonzero0 k)
   have hSameBlocks :
-      SameMPV₂
+      SameMPV
         (toTensorFromBlocks (α := α) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0)
         (toTensorFromBlocks (α := α) (μ := μ1) blocks1) := by
     intro N σ
@@ -418,7 +418,7 @@ private theorem gauge_blockwise_shared
             simpa [smul_eq_mul] using
               (mpv_toTensorFromBlocks_eq_sum (α := α) (μ := μ1) (A := blocks1) (σ := σ))
   have hSame1 :
-      SameMPV₂ A (toTensorFromBlocks (α := α) (μ := μ1) blocks1) := by
+      SameMPV A (toTensorFromBlocks (α := α) (μ := μ1) blocks1) := by
     intro N σ
     calc
       mpv A σ
@@ -454,12 +454,12 @@ theorem exists_pgvwc07_unital_dualDiag_blockwise
     (blocks0 : (k : Fin r0) → MPSTensor d (dim0 k))
     (hIrr0 : ∀ k, Kraus.IsIrreducibleFamily (blocks0 k))
     (hSame0 :
-      SameMPV₂ A
+      SameMPV A
         (toTensorFromBlocks (α := Fin d) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0))
     (hNonzero0 : ∀ k, ∃ i, blocks0 k i ≠ 0) :
     ∃ μ1 : Fin r0 → ℂ,
       ∃ blocks1 : (k : Fin r0) → MPSTensor d (dim0 k),
-        SameMPV₂ A
+        SameMPV A
           (toTensorFromBlocks (α := Fin d) (μ := μ1) blocks1) ∧
         (∀ k,
           ∃ Λ : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ,
@@ -498,7 +498,7 @@ theorem exists_pgvwc07_unital_dualDiag_blockwise
                 (↑U : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ)ᴴ * B i *
                   (↑U : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ);
               C = C' ∧
-              SameMPV₂ B C ∧
+              SameMPV B C ∧
               Λ.PosDef ∧
               Λ.IsDiag ∧
               (∑ i : Fin d, C i * (C i)ᴴ = 1) ∧
@@ -520,7 +520,7 @@ theorem exists_pgvwc07_unital_dualDiag_blockwise
     let c : ℂ := (↑((Real.sqrt (r1 k))⁻¹) : ℂ)
     have hGaugeSame : SameMPV (fun i => c • blocks0 k i) (blocksB k) :=
       GaugeEquiv.sameMPV (hGauge1 k)
-    have hSameBC : SameMPV₂ (blocksB k) (blocks1 k) := (hFinal1 k).2.1
+    have hSameBC : SameMPV (blocksB k) (blocks1 k) := (hFinal1 k).2.1
     intro N σ
     calc
       mpv (fun i => (↑((Real.sqrt (r1 k))⁻¹) : ℂ) • blocks0 k i) σ
@@ -562,7 +562,7 @@ This theorem is the blockwise TP-normalization step used by
 TP-normalization route on a fixed irreducible decomposition. Its extra
 nonzero-block hypothesis lives on a chosen decomposition, so it still does not
 by itself give an unconditional arbitrary-input theorem under the current
-`SameMPV₂` relation. Concretely, every input block is assumed to have some
+`SameMPV` relation. Concretely, every input block is assumed to have some
 nonzero Kraus operator, excluding the all-zero scalar counterexample and
 matching the hypotheses of the corresponding irreducible-to-TP result from
 `Existence.lean`. It remains separate from the later normal-canonical-form theorem
@@ -578,12 +578,12 @@ theorem exists_tp_gauge_blockwise
     (blocks0 : (k : Fin r0) → MPTensor α (Fin (dim0 k)))
     (hIrr0 : ∀ k, Kraus.IsIrreducibleFamily (blocks0 k))
     (hSame0 :
-      SameMPV₂ A
+      SameMPV A
         (toTensorFromBlocks (α := α) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0))
     (hNonzero0 : ∀ k, ∃ i, blocks0 k i ≠ 0) :
     ∃ μ1 : Fin r0 → ℂ,
       ∃ blocks1 : (k : Fin r0) → MPTensor α (Fin (dim0 k)),
-        SameMPV₂ A
+        SameMPV A
           (toTensorFromBlocks (α := α) (μ := μ1) blocks1) ∧
         (∀ k, Kraus.IsIrreducibleFamily (blocks1 k)) ∧
         (∀ k, ∑ i : α, (blocks1 k i)ᴴ * blocks1 k i = 1) ∧
@@ -688,7 +688,7 @@ theorem exists_pgvwc07_unital_dualDiag_from_arbitrary
   obtain ⟨r, dim, blocks₀, hIrr₀, hNonzero₀, _hDim₀, hPos₀, hBound₀⟩ :=
     exists_irreducible_blockDecomp_nonzeroBlocks (D := D) A
   let A_nonzero := toTensorFromBlocks (α := Fin d) (μ := fun _ : Fin r => (1 : ℂ)) blocks₀
-  have hSame_refl : SameMPV₂ A_nonzero
+  have hSame_refl : SameMPV A_nonzero
       (toTensorFromBlocks (α := Fin d) (μ := fun _ : Fin r => (1 : ℂ)) blocks₀) :=
     fun _ _ => rfl
   obtain ⟨μ, blocks, hSame, hΛ, hScalar, hμPos, _hμNe, hDim⟩ :=
@@ -770,7 +770,7 @@ theorem exists_tp_gauge_from_arbitrary {α : Type*} [Fintype α] (A : MPTensor �
   obtain ⟨r, dim, blocks₀, hIrr₀, hNonzero₀, _hDim₀, hPos₀, hBound₀⟩ :=
     exists_irreducible_blockDecomp_nonzeroBlocks (D := D) A
   let A_nonzero := toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks₀
-  have hSame_refl : SameMPV₂ A_nonzero
+  have hSame_refl : SameMPV A_nonzero
       (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks₀) :=
     fun _ _ => rfl
   obtain ⟨μ, blocks, hSame, hIrr, hLeft, hμPos, hDim⟩ :=

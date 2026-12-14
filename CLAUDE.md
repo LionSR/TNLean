@@ -109,7 +109,7 @@ spectral results, and channel-generic Kraus/Wielandt APIs. See
 - `MPSTensor d D` — a `Fin d`-indexed family of `D*D` complex matrices
 - `evalWord A w` — product of matrices along word `w : List (Fin d)`
 - `IsInjective A` — matrices of `A` span the full matrix algebra
-- `SameMPV A B` / `SameMPV₂` — same matrix product vector family
+- `SameMPV A B` — same matrix product vector family (allowing different bond spaces)
 - `GaugeEquiv A B` — conjugation by invertible matrix (`B i = X * A i * X⁻¹`)
 - `IsLeftCanonicalBNTPresentation` — presentation of a tensor by a basis of normal tensors whose basis tensors are left-canonical
 - `cumulativeSpan A n` — span of all products of length <= n

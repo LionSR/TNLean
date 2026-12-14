@@ -159,12 +159,12 @@ theorem exists_unitary_matching_of_periodic_block_families
 /-- Phases whose orders divide the block periods leave the vectors of a weighted
 direct sum of periodic blocks unchanged, including the empty word.
 Source: arXiv:1708.00029, `thm:bdequal`, lines 655 and 661--663. -/
-theorem sameMPV₂_toTensorFromBlocks_of_periodic_phases
+theorem sameMPV_toTensorFromBlocks_of_periodic_phases
     {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ}
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (μ c : Fin r → ℂ)
     (period : Fin r → ℕ) (hPer : ∀ j, IsPeriodic (period j) (A j))
     (hc : ∀ j, c j ^ period j = 1) :
-    SameMPV₂ (toTensorFromBlocks μ A) (toTensorFromBlocks (fun j ↦ c j * μ j) A) := by
+    SameMPV (toTensorFromBlocks μ A) (toTensorFromBlocks (fun j ↦ c j * μ j) A) := by
   classical
   intro N σ
   rw [mpv_toTensorFromBlocks_eq_sum, mpv_toTensorFromBlocks_eq_sum]
@@ -192,7 +192,7 @@ theorem exists_blockScalar_unitary_of_periodic_physical_symmetry
       (∀ j, z j ^ period j = 1) ∧ U ∈ Matrix.unitaryGroup (Fin (∑ j, dim j)) ℂ ∧
       (∀ i, blockScalarMatrix dim z * toTensorFromBlocks μ A i =
         toTensorFromBlocks μ A i * blockScalarMatrix dim z) ∧
-      SameMPV₂ (toTensorFromBlocks μ A)
+      SameMPV (toTensorFromBlocks μ A)
         (fun i ↦ blockScalarMatrix dim z * toTensorFromBlocks μ A i) ∧
       ∀ i, ∑ j, u i j • toTensorFromBlocks μ A j =
         blockScalarMatrix dim z * U * toTensorFromBlocks μ A i * Uᴴ := by
@@ -223,7 +223,7 @@ theorem exists_blockScalar_unitary_of_periodic_physical_symmetry
   · rw [show (fun i ↦ blockScalarMatrix dim z * toTensorFromBlocks μ A i) =
         toTensorFromBlocks (fun j ↦ z j * μ j) A from
       funext (blockScalarMatrix_mul_toTensorFromBlocks z μ A)]
-    exact sameMPV₂_toTensorFromBlocks_of_periodic_phases A μ z period hPer hz
+    exact sameMPV_toTensorFromBlocks_of_periodic_phases A μ z period hPer hz
   · have h := congrArg (blockScalarMatrix dim z * ·) (hMatch i)
     simp only [blockScalarMatrix_mul_toTensorFromBlocks] at h
     have hw : (fun j ↦ z j * (c j * μ j)) = μ := by
@@ -260,7 +260,7 @@ theorem exists_diagonal_unitary_of_irreducibleForm_physical_symmetry
       U ∈ Matrix.unitaryGroup (Fin (∑ j, dim j)) ℂ ∧
       (∀ i, Matrix.diagonal z * toTensorFromBlocks μ A i =
         toTensorFromBlocks μ A i * Matrix.diagonal z) ∧
-      SameMPV₂ (toTensorFromBlocks μ A)
+      SameMPV (toTensorFromBlocks μ A)
         (fun i ↦ Matrix.diagonal z * toTensorFromBlocks μ A i) ∧
       ∀ i, ∑ j, u i j • toTensorFromBlocks μ A j =
         Matrix.diagonal z * U * toTensorFromBlocks μ A i * Uᴴ := by

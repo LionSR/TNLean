@@ -19,7 +19,7 @@ of finite bond-index types.
 The accompanying lemmas identify this transport with the former raw type
 cast, describe its values at physical and bond coordinates, and record the
 transport of word evaluation together with the invariance of matrix product
-vectors, `SameMPV₂`, and `GaugePhaseEquiv`.
+vectors, `SameMPV`, and `GaugePhaseEquiv`.
 
 ## Cast lemmas for MPSTensor dimension changes
 
@@ -104,16 +104,16 @@ theorem reindex_mpv (h : D₁ = D₂) (A : MPTensor α (Fin D₁))
 
 /-- Reindexing the left tensor preserves equality of matrix product vector
 families. -/
-@[simp] theorem sameMPV₂_reindex_left (h : D₁ = D₂)
+@[simp] theorem sameMPV_reindex_left (h : D₁ = D₂)
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₃)) :
-    SameMPV₂ (reindex h A) B ↔ SameMPV₂ A B := by
+    SameMPV (reindex h A) B ↔ SameMPV A B := by
   constructor <;> intro hAB N σ <;> simpa only [reindex_mpv] using hAB N σ
 
 /-- Reindexing the right tensor preserves equality of matrix product vector
 families. -/
-@[simp] theorem sameMPV₂_reindex_right (h : D₁ = D₂)
+@[simp] theorem sameMPV_reindex_right (h : D₁ = D₂)
     (A : MPTensor α (Fin D₃)) (B : MPTensor α (Fin D₁)) :
-    SameMPV₂ A (reindex h B) ↔ SameMPV₂ A B := by
+    SameMPV A (reindex h B) ↔ SameMPV A B := by
   constructor <;> intro hAB N σ <;> simpa only [reindex_mpv] using hAB N σ
 
 /-- Simultaneous bond-dimension reindexing preserves gauge-phase equivalence. -/

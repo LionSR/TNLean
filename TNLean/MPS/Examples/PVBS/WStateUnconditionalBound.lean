@@ -522,7 +522,7 @@ private theorem exists_primitive_blocks_of_dvd_periods {D N b : ℕ}
         γ (ι k) * mpv (Kraus.block (blocks (ι k)) b) σ := by
     rw [hsumS, ← Finset.sum_coe_sort S]
     exact (e.sum_comp (fun k : S => γ k * mpv (Kraus.block (blocks k) b) σ)).symm
-  have hflat := sameMPV₂_toTensorFromBlocks_refinement (fun k => μ (ι k) ^ b)
+  have hflat := sameMPV_toTensorFromBlocks_refinement (fun k => μ (ι k) ^ b)
     (fun k => Kraus.block (blocks (ι k)) b) n sd B hblock
   refine ⟨∑ k, n k, (fun j => sd (f j).1 (f j).2), (fun j => B (f j).1 (f j).2),
     (fun j => γ (ι (f j).1)), (fun j => hsd _ _), htotalFlat,

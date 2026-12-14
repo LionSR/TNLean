@@ -64,12 +64,12 @@ private theorem mpv_sum_smul_ofFn
   have : Fintype ι := Fintype.ofFinite ι
   simp [mpv_eq, coeff_eq, evalWord_sum_smul_ofFn, Matrix.trace_sum, Matrix.trace_smul]
 
-/-- Physical-index mixing by a fixed matrix preserves `SameMPV₂`. -/
-theorem sameMPV₂_sum_smul_ofFn
+/-- Physical-index mixing by a fixed matrix preserves `SameMPV`. -/
+theorem sameMPV_sum_smul_ofFn
     {ι : Type*} [Finite ι] {D₁ D₂ : ℕ} (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
     (W : Matrix ι α ℂ)
-    (hAB : SameMPV₂ A B) :
-    SameMPV₂
+    (hAB : SameMPV A B) :
+    SameMPV
       (fun τ : ι => ∑ σ : α, W τ σ • A σ)
       (fun τ : ι => ∑ σ : α, W τ σ • B σ) := by
   have : Fintype ι := Fintype.ofFinite ι
@@ -109,12 +109,12 @@ theorem isPeriodic_kraus_isometry [DecidableEq α]
     hB.period_pos, ?_⟩
   simpa [C, hEq] using hB.peripheral_eq
 
-private theorem sameMPV₂_toTensorFromBlocks_sum_smul_ofFn
+private theorem sameMPV_toTensorFromBlocks_sum_smul_ofFn
     {ι : Type*} [Finite ι] {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ)
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (W : Matrix ι α ℂ) :
-    SameMPV₂
+    SameMPV
       (fun τ : ι => ∑ σ : α, W τ σ •
         toTensorFromBlocks (μ := μ) blocks σ)
       (toTensorFromBlocks (α := ι) (μ := μ)
@@ -199,19 +199,19 @@ noncomputable def isIrreducibleForm_kraus_isometry [DecidableEq α]
   · intro k
     exact isPeriodic_kraus_isometry (B := hB.blocks k) W hW (hB.periodic k)
   · have hPullbackSame :
-        SameMPV₂
+        SameMPV
           (fun τ : ι => ∑ σ : α, W τ σ • B σ)
           (fun τ : ι => ∑ σ : α, W τ σ •
             toTensorFromBlocks (μ := hB.μ) hB.blocks σ) :=
-        sameMPV₂_sum_smul_ofFn B
+        sameMPV_sum_smul_ofFn B
           (toTensorFromBlocks (μ := hB.μ) hB.blocks) W hB.sameMPV
     have hBlocksSame :
-        SameMPV₂
+        SameMPV
           (fun τ : ι => ∑ σ : α, W τ σ •
             toTensorFromBlocks (μ := hB.μ) hB.blocks σ)
           (toTensorFromBlocks (α := ι) (μ := hB.μ)
             (fun k : Fin hB.r => fun τ : ι => ∑ σ : α, W τ σ • hB.blocks k σ)) :=
-        sameMPV₂_toTensorFromBlocks_sum_smul_ofFn hB.μ hB.blocks W
+        sameMPV_toTensorFromBlocks_sum_smul_ofFn hB.μ hB.blocks W
     intro N τ
     exact (hPullbackSame N τ).trans (hBlocksSame N τ)
 

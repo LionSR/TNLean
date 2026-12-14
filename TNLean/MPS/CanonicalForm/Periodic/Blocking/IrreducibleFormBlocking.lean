@@ -77,7 +77,7 @@ theorem IsPeriodic.exists_stepOrbit_blockDecomposition {α : Type*} [Fintype α]
       (∀ u, P u ≠ 0) ∧ (∀ u i, P u * A i = A i * P (u + 1)) ∧
       (∀ a, 0 < dim a) ∧ (∑ a, dim a) = D ∧
       (∀ a, IsLeftCanonical (blocks a)) ∧
-      SameMPV₂ (Kraus.block A p) (toTensorFromBlocks (μ := fun _ => 1) blocks) ∧
+      SameMPV (Kraus.block A p) (toTensorFromBlocks (μ := fun _ => 1) blocks) ∧
       (∀ a, (V a)ᴴ * V a = 1) ∧
       (∀ a, V a * (V a)ᴴ = stepOrbitProjection P p a) ∧
       (∀ a i, blocks a i = (V a)ᴴ * Kraus.block A p i * V a) ∧
@@ -119,7 +119,7 @@ theorem exists_periodic_family_blockDecomposition
       (B : (k : Fin r) → (a : Fin (n k)) → MPTensor (Fin p → α) (Fin (sd k a))),
       (∀ k a, 0 < sd k a) ∧ (∀ k, (∑ a, sd k a) = dim k) ∧
       (∀ k a, IsPeriodic (period k / n k) (B k a)) ∧
-      ∀ k, SameMPV₂ (Kraus.block (A k) p) (toTensorFromBlocks (fun _ => 1) (B k)) := by
+      ∀ k, SameMPV (Kraus.block (A k) p) (toTensorFromBlocks (fun _ => 1) (B k)) := by
   classical
   have hex (k : Fin r) := (hper k).exists_stepOrbit_blockDecomposition p
   choose P sd B V hproj hsum hne hshift hdim htotal hcan hSame hiso hV hcomp hperiod
@@ -131,13 +131,13 @@ omit [Fintype α] in
 a weighted block sum. Each refined block inherits its original summand's weight.
 Source: arXiv:1708.00029, `eq:irreducible-form` and `lem:blocking-arbitrary`,
 lines 252–261 and 432–456. -/
-theorem sameMPV₂_toTensorFromBlocks_refinement
+theorem sameMPV_toTensorFromBlocks_refinement
     (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (n : Fin r → ℕ) (sd : (k : Fin r) → Fin (n k) → ℕ)
     (B : (k : Fin r) → (a : Fin (n k)) → MPTensor α (Fin (sd k a)))
-    (hB : ∀ k, SameMPV₂ (A k) (toTensorFromBlocks (fun _ ↦ 1) (B k))) :
+    (hB : ∀ k, SameMPV (A k) (toTensorFromBlocks (fun _ ↦ 1) (B k))) :
     let e := (finSigmaFinEquiv (n := n)).symm
-    SameMPV₂ (toTensorFromBlocks μ A)
+    SameMPV (toTensorFromBlocks μ A)
       (toTensorFromBlocks (fun j ↦ μ (e j).1) (fun j ↦ B (e j).1 (e j).2)) := by
   dsimp only
   intro N σ
@@ -180,9 +180,9 @@ noncomputable def IsIrreducibleForm.block {D : ℕ} {A : MPTensor α (Fin D)}
       apply Complex.ext <;> simp [(h.weight_pos (e j).1).2]
     rw [he, ← Complex.ofReal_pow]
     exact ⟨pow_pos (h.weight_pos (e j).1).1 p, rfl⟩
-  · have hbase := sameMPV₂_block_of_sameMPV₂_toTensorFromBlocks
+  · have hbase := sameMPV_block_of_sameMPV_toTensorFromBlocks
       A h.μ h.blocks h.sameMPV p
-    have hflat := sameMPV₂_toTensorFromBlocks_refinement (fun k ↦ h.μ k ^ p)
+    have hflat := sameMPV_toTensorFromBlocks_refinement (fun k ↦ h.μ k ^ p)
       (fun k ↦ Kraus.block (h.blocks k) p) n sd B hSame
     intro N σ
     exact (hbase N σ).trans (hflat N σ)

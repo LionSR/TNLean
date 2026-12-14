@@ -249,7 +249,7 @@ theorem exists_unitary_diag_posDef_adjointFixedPoint_of_unital_of_isIrreducibleF
           fun i =>
             (↑U : Matrix (Fin D) (Fin D) ℂ)ᴴ * A i *
               (↑U : Matrix (Fin D) (Fin D) ℂ);
-        SameMPV₂ A B ∧
+        SameMPV A B ∧
         Λ.PosDef ∧ Λ.IsDiag ∧
         (∑ i : α, B i * (B i)ᴴ = 1) ∧
         Kraus.transferMap (ι := α) (n := Fin D) (fun i => (B i)ᴴ) Λ = Λ := by
@@ -272,7 +272,7 @@ theorem exists_unitary_diag_posDef_adjointFixedPoint_of_unital_of_isIrreducibleF
     fun i =>
       (↑U : Matrix (Fin D) (Fin D) ℂ)ᴴ * A i *
         (↑U : Matrix (Fin D) (Fin D) ℂ)
-  have hSame : SameMPV₂ A B := by
+  have hSame : SameMPV A B := by
     intro N σ
     exact sameMPV_conj_unitary (D := D) A U N σ
   have hUnitalB : ∑ i : α, B i * (B i)ᴴ = 1 := by

@@ -81,7 +81,7 @@ construction (arXiv:1606.00608, lines 214--225).
 * `mpv_verticalAssembledTensor_eq_sum`:
   the MPV of the vertical-assembled tensor as a sum over the flattened
   `(block, multiplicity)` index.
-* `sameMPV₂_toTensorFromBlocks_verticalAssembledTensor_of_equiv`:
+* `sameMPV_toTensorFromBlocks_verticalAssembledTensor_of_equiv`:
   regrouping an indexed block family along a copy-label equivalence preserves
   its full MPV family.
 The results above supply matrix-product-vector identities and elementary
@@ -184,7 +184,7 @@ theorem FirstSiteActionAgree.of_sameMPVPos {α β β' : Type*} [Fintype α] [Fin
 theorem FirstSiteActionAgree.of_sameMPV {α β β' : Type*} [Fintype α] [Fintype β]
     [DecidableEq β] [Fintype β'] [DecidableEq β'] {A : MPTensor α β}
     {B : MPTensor α β'} {Y Z : Matrix α α ℂ}
-    (hAB : MPTensor.SameMPV₂ A B) (h : FirstSiteActionAgree A Y Z) :
+    (hAB : MPTensor.SameMPV A B) (h : FirstSiteActionAgree A Y Z) :
     FirstSiteActionAgree B Y Z :=
   h.of_sameMPVPos hAB.toSameMPV₂Pos
 
@@ -395,10 +395,10 @@ of every vertical letter. -/
 
 /-- Relabelling both physical indices of an MPO tensor preserves the full matrix-product-vector
 family of its vertically viewed tensor. -/
-theorem sameMPV₂_verticalTensor_reindexPhysical {α' : Type*}
+theorem sameMPV_verticalTensor_reindexPhysical {α' : Type*}
     [Fintype α] [DecidableEq α] [Fintype α'] [DecidableEq α']
     (e : α' ≃ α) (M : MPTensor (α × α) (Fin D)) :
-    MPTensor.SameMPV₂ (verticalTensor M) (verticalTensor (reindexPhysical e M)) := by
+    MPTensor.SameMPV (verticalTensor M) (verticalTensor (reindexPhysical e M)) := by
   have heval : ∀ w : List (Fin D × Fin D),
       Kraus.evalWord (verticalTensor (reindexPhysical e M)) w =
         (Kraus.evalWord (verticalTensor M) w).submatrix e e := by
@@ -638,7 +638,7 @@ theorem IsVerticalCF.reindexPhysical {α' : Type*} [Fintype α] [DecidableEq α]
     IsVerticalCF (reindexPhysical e M) := by
   obtain ⟨g, dim, mult, ω, A, U, hMult, hω, hU, hBNT, hFwd, hRec⟩ := hM
   refine ⟨g, dim, mult, ω, A, U.submatrix (Equiv.refl _) e, hMult, hω, ?_,
-    hBNT.of_sameMPV₂Pos (sameMPV₂_verticalTensor_reindexPhysical e M).toSameMPV₂Pos, ?_, ?_⟩
+    hBNT.of_sameMPV₂Pos (sameMPV_verticalTensor_reindexPhysical e M).toSameMPV₂Pos, ?_, ?_⟩
   · rw [Matrix.conjTranspose_submatrix,
       Matrix.submatrix_mul_equiv U Uᴴ (Equiv.refl _) e (Equiv.refl _), hU]
     rfl

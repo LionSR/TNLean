@@ -35,7 +35,7 @@ orthogonal projections. Strong induction on `D` guarantees termination.
 
 ## Main result
 
-* `MPSTensor.exists_irreducible_blockDecomp`: every tensor is `SameMPV₂`-equivalent to a
+* `MPSTensor.exists_irreducible_blockDecomp`: every tensor is `SameMPV`-equivalent to a
   block-diagonal tensor `toTensorFromBlocks (μ ≡ 1) blocks` whose blocks are all irreducible.
 
 ## What is **not** done here
@@ -204,7 +204,7 @@ omit [Fintype α] in
 /-- **Iterated invariant-projection splitting**
 (Cirac–Pérez-García–Schuch–Verstraete, arXiv:1606.00608, lines 201–219).
 
-Every MPS tensor `A : MPTensor α (Fin D)` is `SameMPV₂`-equivalent to a block-diagonal tensor
+Every MPS tensor `A : MPTensor α (Fin D)` is `SameMPV`-equivalent to a block-diagonal tensor
 `toTensorFromBlocks (μ ≡ 1) blocks` whose every block is irreducible (has no nontrivial invariant
 orthogonal projection).  The direct-sum construction also gives the structural
 dimension identity `∑ k, dim k = D`.
@@ -228,7 +228,7 @@ theorem exists_irreducible_blockDecomp [Finite α] (A : MPTensor α (Fin D)) :
     ∃ r : ℕ, ∃ dim : Fin r → ℕ,
     ∃ blocks : (k : Fin r) → MPTensor α (Fin (dim k)),
       (∀ k, Kraus.IsIrreducibleFamily (blocks k)) ∧
-      SameMPV₂ A (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks) ∧
+      SameMPV A (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks) ∧
       ∑ k : Fin r, dim k = D := by
   have : Fintype α := Fintype.ofFinite α
   -- Formulate the statement for all tensors of a given bond dimension (for strong induction).
@@ -236,7 +236,7 @@ theorem exists_irreducible_blockDecomp [Finite α] (A : MPTensor α (Fin D)) :
       ∃ r : ℕ, ∃ dim : Fin r → ℕ,
       ∃ blocks : (k : Fin r) → MPTensor α (Fin (dim k)),
         (∀ k, Kraus.IsIrreducibleFamily (blocks k)) ∧
-        SameMPV₂ A (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks) ∧
+        SameMPV A (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks) ∧
         ∑ k : Fin r, dim k = D
     from h D A
   intro D
@@ -292,7 +292,7 @@ theorem exists_irreducible_blockDecomp [Finite α] (A : MPTensor α (Fin D)) :
         -- After Fin.addCases_right, the block unfolds to the right branch.
         simp only [combinedBlocks, Fin.addCases_right]
         exact (isIrreducibleFamily_cast_dim (h_right k).symm (blocks₂ k)).mpr (hirr₂ k)
-    -- ── SameMPV₂ for the combined decomposition ───────────────────────────────────────────────
+    -- ── SameMPV for the combined decomposition ───────────────────────────────────────────────
     · intro N σ
       -- Step 1: A ~ twoBlockTensor A₁ A₂  (from the invariant-projection splitting).
       have hstep1 : mpv A σ = mpv (twoBlockTensor A₁ A₂) σ := hSame_two N σ

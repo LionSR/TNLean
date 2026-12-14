@@ -143,87 +143,88 @@ noncomputable def TwoSiteMultiplicitySpectrum.toComparison
   twoEntry := fun γ => S.decomposition.weight (S.relabel γ)
   spectrum_eq := S.spectrum_eq
 
-/-- The tensor-attached BNT algebra clause determines the two-site multiplicity
-spectrum together with exact invertible gauges of the paired normal tensors.
+private noncomputable def productEntry
+    {M : MPOTensor d D} (H : BNTAlgebraTensorClause M) (γ : Fin H.labelCount)
+    (r : Fin (Fintype.card
+      (BNTProductMultiplicityIndex H.algebraClause.positiveChi.chi H.multiplicity γ))) : ℂ :=
+  letI := Classical.decEq (Fin H.labelCount)
+  let x := (Fintype.equivFin
+    (BNTProductMultiplicityIndex H.algebraClause.positiveChi.chi H.multiplicity γ)).symm r
+  H.weight x.1 x.2.2.1 * H.weight x.2.1 x.2.2.2.1 *
+    H.algebraClause.positiveChi.chi.entry x.1 x.2.1 γ x.2.2.2.2
 
-The chosen one-site tensors and multiplicity entries are exactly those stored
-in `H`.  No renormalization maps or pre-existing one-site/two-site sector
-correspondence are assumed: full support of the two positive vertical
-decompositions derives the sector relabelling, and eventual BNT linear
-independence derives the power-sum equality.
+private theorem productEntry_pos
+    {M : MPOTensor d D} (H : BNTAlgebraTensorClause M) (γ : Fin H.labelCount)
+    (r : Fin (Fintype.card
+      (BNTProductMultiplicityIndex H.algebraClause.positiveChi.chi H.multiplicity γ))) :
+    (0 : ℂ) < productEntry H γ r :=
+  mul_pos
+    (mul_pos (H.weight_pos _ _) (H.weight_pos _ _))
+    (H.algebraClause.positiveChi.posEntries _ _ _ _)
 
-Source: arXiv:1606.00608, Theorem 4.14(ii) and Appendix C.4, lines 2046--2058
-of `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
-noncomputable def toTwoSiteExactSectorGauge
-    {M : MPOTensor d D} (H : BNTAlgebraTensorClause M)
-    (hCanonical : MPTensor.IsCanonicalForm M)
-    (hM : IsMPDO M) :
-    TwoSiteExactSectorGauge H := by
+private theorem productEntry_dim_pos
+    {M : MPOTensor d D} (H : BNTAlgebraTensorClause M) (γ : Fin H.labelCount) :
+    0 < Fintype.card
+      (BNTProductMultiplicityIndex H.algebraClause.positiveChi.chi H.multiplicity γ) := by
   classical
   let chi := H.algebraClause.positiveChi.chi
-  let productIndex (γ : Fin H.labelCount) :=
-    BNTProductMultiplicityIndex chi H.multiplicity γ
-  let productEquiv (γ : Fin H.labelCount) :
-      Fin (Fintype.card (productIndex γ)) ≃ productIndex γ :=
-    (Fintype.equivFin (productIndex γ)).symm
-  let productDim (γ : Fin H.labelCount) :=
-    Fintype.card (productIndex γ)
-  let productEntry : ∀ γ : Fin H.labelCount, Fin (productDim γ) → ℂ :=
-    fun γ r ↦
-      let x := productEquiv γ r
-      H.weight x.1 x.2.2.1 * H.weight x.2.1 x.2.2.2.1 *
-        chi.entry x.1 x.2.1 γ x.2.2.2.2
-  have hProductPos : ∀ γ r, (0 : ℂ) < productEntry γ r := by
-    intro γ r
-    exact mul_pos
-      (mul_pos (H.weight_pos _ _) (H.weight_pos _ _))
-      (H.algebraClause.positiveChi.posEntries _ _ _ _)
-  have hProductSum : ∀ γ, ∑ r, productEntry γ r =
-      H.traceScalars.traceScalar γ := by
-    intro γ
-    change (∑ r, productEntry γ r) =
+  let productIndex := BNTProductMultiplicityIndex chi H.multiplicity γ
+  let productEquiv : Fin (Fintype.card productIndex) ≃ productIndex :=
+    (Fintype.equivFin productIndex).symm
+  have hProductSum : ∑ r, productEntry H γ r = H.traceScalars.traceScalar γ := by
+    change (∑ r, productEntry H γ r) =
       (verticalBNTTraceScalarFamily H.weight).traceScalar γ
     rw [H.algebraClause.idempotent_coefficient_form_ofChi γ]
     simp only [BNTLabelCoefficientFamily.ofChi_coeff]
-    change (∑ r, productEntry γ r) =
+    change (∑ r, productEntry H γ r) =
       ∑ α, ∑ β, chi.tracePowerCoeff α β γ 1 *
         ((∑ q, H.weight α q) * ∑ r, H.weight β r)
-    rw [show (∑ r, productEntry γ r) =
-        ∑ x : productIndex γ,
+    rw [show (∑ r, productEntry H γ r) =
+        ∑ x : productIndex,
           H.weight x.1 x.2.2.1 * H.weight x.2.1 x.2.2.2.1 *
             chi.entry x.1 x.2.1 γ x.2.2.2.2 by
-      exact productEquiv γ |>.sum_comp
-        (fun x : productIndex γ ↦
-          H.weight x.1 x.2.2.1 * H.weight x.2.1 x.2.2.2.1 *
-            chi.entry x.1 x.2.1 γ x.2.2.2.2)]
+      simpa only [productEntry, productEquiv, productIndex, chi] using
+        productEquiv.sum_comp
+          (fun x : productIndex ↦
+            H.weight x.1 x.2.2.1 * H.weight x.2.1 x.2.2.2.1 *
+              chi.entry x.1 x.2.1 γ x.2.2.2.2)]
     simp only [productIndex, BNTProductMultiplicityIndex,
       Fintype.sum_sigma, Fintype.sum_prod_type,
       DiagonalChiFamily.tracePowerCoeff, pow_one]
     refine Finset.sum_congr₂ fun α _ β _ ↦ ?_
     simp only [← Finset.mul_sum, ← Finset.sum_mul, mul_assoc]
     ring
-  have hProductDimPos : ∀ γ, 0 < productDim γ := by
-    intro γ
-    by_contra h
-    have hzero : productDim γ = 0 := Nat.eq_zero_of_not_pos h
-    have hsumZero : ∑ r, productEntry γ r = 0 := by
-      have : IsEmpty (Fin (productDim γ)) := Fin.isEmpty_iff.mpr hzero
-      exact Finset.sum_eq_zero fun r _ ↦ isEmptyElim r
-    have hTracePos :
-        (0 : ℂ) < H.traceScalars.traceScalar γ := by
-      change (0 : ℂ) < verticalMultiplicityTrace H.weight γ
-      exact verticalMultiplicityTrace_pos H.multiplicity_pos H.weight_pos γ
-    exact hTracePos.ne' ((hProductSum γ).symm.trans hsumZero)
-  let P : MPSTensor.SectorDecomposition (Fin D × Fin D) := {
-    basisCount := H.labelCount
-    basisDim := H.bondDim
-    basis := H.tensor
-    sectors := {
-      copies := productDim
-      copies_pos := hProductDimPos
-      weight := productEntry
-      weight_ne_zero := fun γ r ↦ (hProductPos γ r).ne' }
-  }
+  by_contra h
+  have hzero : Fintype.card productIndex = 0 := Nat.eq_zero_of_not_pos h
+  have hsumZero : ∑ r, productEntry H γ r = 0 := by
+    have : IsEmpty (Fin (Fintype.card productIndex)) := Fin.isEmpty_iff.mpr hzero
+    exact Finset.sum_eq_zero fun r _ ↦ isEmptyElim r
+  have hTracePos : (0 : ℂ) < H.traceScalars.traceScalar γ := by
+    change (0 : ℂ) < verticalMultiplicityTrace H.weight γ
+    exact verticalMultiplicityTrace_pos H.multiplicity_pos H.weight_pos γ
+  exact hTracePos.ne' (hProductSum.symm.trans hsumZero)
+
+private noncomputable def productSectorDecomp
+    {M : MPOTensor d D} (H : BNTAlgebraTensorClause M) :
+    MPSTensor.SectorDecomposition (Fin D × Fin D) := {
+  basisCount := H.labelCount
+  basisDim := H.bondDim
+  basis := H.tensor
+  sectors := {
+    copies := fun γ ↦ Fintype.card
+      (BNTProductMultiplicityIndex H.algebraClause.positiveChi.chi H.multiplicity γ)
+    copies_pos := productEntry_dim_pos H
+    weight := productEntry H
+    weight_ne_zero := fun γ r ↦ (productEntry_pos H γ r).ne' }
+}
+
+private theorem sameMPV₂Pos_verticalTensor_blockOp_two_productSectorDecomp
+    {M : MPOTensor d D} (H : BNTAlgebraTensorClause M) :
+    MPTensor.SameMPV₂Pos
+      (verticalTensor (M.blockOp 2)) (productSectorDecomp H).toTensor := by
+  classical
+  let chi := H.algebraClause.positiveChi.chi
+  let P := productSectorDecomp H
   have hBlockedExpansion : ∀ (L : ℕ), 0 < L →
       mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
         ∑ γ, P.coeff L γ • mpo (H.tensor γ) L := by
@@ -246,10 +247,8 @@ noncomputable def toTwoSiteExactSectorGauge
       intro β _
       rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
     have hProduct (α β : Fin H.labelCount) :
-        mpo (H.tensor α) L *
-            mpo (H.tensor β) L =
-          ∑ γ, chi.tracePowerCoeff α β γ L •
-            mpo (H.tensor γ) L := by
+        mpo (H.tensor α) L * mpo (H.tensor β) L =
+          ∑ γ, chi.tracePowerCoeff α β γ L • mpo (H.tensor γ) L := by
       change H.operators.operator L α * H.operators.operator L β =
         ∑ γ, chi.tracePowerCoeff α β γ L • H.operators.operator L γ
       simpa only [chi, BNTLabelCoefficientFamily.ofChi_coeff,
@@ -321,8 +320,7 @@ noncomputable def toTwoSiteExactSectorGauge
                     (∑ r, H.weight β r ^ L)) *
                     chi.tracePowerCoeff α β γ L)
                   Finset.univ
-      _ = ∑ γ, P.coeff L γ •
-            mpo (H.tensor γ) L := by
+      _ = ∑ γ, P.coeff L γ • mpo (H.tensor γ) L := by
         apply Finset.sum_congr rfl
         intro γ _
         congr 1
@@ -330,16 +328,18 @@ noncomputable def toTwoSiteExactSectorGauge
             ((∑ q, H.weight α q ^ L) *
               (∑ r, H.weight β r ^ L)) *
               chi.tracePowerCoeff α β γ L) =
-          ∑ r, productEntry γ r ^ L
-        rw [show (∑ r, productEntry γ r ^ L) =
-            ∑ x : productIndex γ,
+          ∑ r, productEntry H γ r ^ L
+        rw [show (∑ r, productEntry H γ r ^ L) =
+            ∑ x : BNTProductMultiplicityIndex chi H.multiplicity γ,
               (H.weight x.1 x.2.2.1 * H.weight x.2.1 x.2.2.2.1 *
                 chi.entry x.1 x.2.1 γ x.2.2.2.2) ^ L by
-          exact productEquiv γ |>.sum_comp
-            (fun x : productIndex γ ↦
-              (H.weight x.1 x.2.2.1 * H.weight x.2.1 x.2.2.2.1 *
-                chi.entry x.1 x.2.1 γ x.2.2.2.2) ^ L)]
-        simp only [productIndex, BNTProductMultiplicityIndex,
+          simpa only [productEntry, chi] using
+            (Fintype.equivFin
+              (BNTProductMultiplicityIndex chi H.multiplicity γ)).symm.sum_comp
+              (fun x : BNTProductMultiplicityIndex chi H.multiplicity γ ↦
+                (H.weight x.1 x.2.2.1 * H.weight x.2.1 x.2.2.2.1 *
+                  chi.entry x.1 x.2.1 γ x.2.2.2.2) ^ L)]
+        simp only [BNTProductMultiplicityIndex,
           Fintype.sum_sigma, Fintype.sum_prod_type,
           DiagonalChiFamily.tracePowerCoeff, mul_pow]
         refine Finset.sum_congr₂ fun α _ β _ ↦ ?_
@@ -347,16 +347,212 @@ noncomputable def toTwoSiteExactSectorGauge
         refine Finset.sum_congr₂ fun q _ r _ ↦ ?_
         rw [Finset.mul_sum]
         ring_nf
+  intro L hL σ
+  let ket : Fin L → Fin D := fun l ↦ (σ l).1
+  let bra : Fin L → Fin D := fun l ↦ (σ l).2
+  have hEntry := congrFun (congrFun (hBlockedExpansion L hL) ket) bra
+  rw [← mpv_pair (mulTensor (verticalTensor M) (verticalTensor M)) ket bra] at hEntry
+  simp only [Matrix.sum_apply, Matrix.smul_apply, ← mpv_pair, smul_eq_mul] at hEntry
+  exact (sameMPV_verticalTensor_blockOp_two_mulTensor M L σ).trans
+    (hEntry.trans (P.mpv_toTensor_eq_sum_coeff σ).symm)
+
+private theorem exists_bnt_sector_equiv_and_phase
+    {M : MPOTensor d D} (H : BNTAlgebraTensorClause M)
+    (D₂ : CPSVVerticalDecomposition (M.blockOp 2))
+    (P Q : MPSTensor.SectorDecomposition (Fin D × Fin D))
+    (hPbasis : P.basisCount = H.labelCount)
+    (hQbasis : Q.basisCount = D₂.labelCount)
+    (hForwardMatch : ∀ γ : Fin H.labelCount,
+      ∃ δ : Fin D₂.labelCount,
+        MPSTensor.MPVBlockPhaseEquiv (H.tensor γ) (D₂.tensor δ))
+    (hReverseMatch : ∀ δ : Fin D₂.labelCount,
+      ∃ γ : Fin H.labelCount,
+        MPSTensor.MPVBlockPhaseEquiv (D₂.tensor δ) (H.tensor γ)) :
+    ∃ sigma : Fin H.labelCount ≃ Fin D₂.labelCount,
+      ∀ γ : Fin H.labelCount,
+        MPSTensor.MPVBlockPhaseEquiv (H.tensor γ) (D₂.tensor (sigma γ)) := by
+  let _ := hPbasis
+  let _ := hQbasis
+  letI : ∀ γ, NeZero (H.bondDim γ) := fun γ ↦
+    ⟨(H.isBasisOfNormalTensors.blocks_dim_pos γ).ne'⟩
+  letI : ∀ δ, NeZero (D₂.bondDim δ) := fun δ ↦
+    ⟨(D₂.isBasisOfNormalTensors.blocks_dim_pos δ).ne'⟩
+  choose f hfPhase using hForwardMatch
+  choose q hqPhase using hReverseMatch
+  have hfInjective : Function.Injective f := by
+    intro γ₁ γ₂ hEq
+    by_contra hNe
+    have h₂ : MPSTensor.MPVBlockPhaseEquiv (H.tensor γ₂) (D₂.tensor (f γ₁)) := by
+      rw [hEq]
+      exact hfPhase γ₂
+    have hPhase := (hfPhase γ₁).trans h₂.symm
+    obtain ⟨hDim, hGauge⟩ :=
+      hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
+        (H.isBasisOfNormalTensors.blocks_normal γ₁)
+        (H.isBasisOfNormalTensors.blocks_normal γ₂)
+    exact H.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv γ₁ γ₂ hNe hDim hGauge
+  have hqInjective : Function.Injective q := by
+    intro δ₁ δ₂ hEq
+    by_contra hNe
+    have h₂ : MPSTensor.MPVBlockPhaseEquiv (D₂.tensor δ₂) (H.tensor (q δ₁)) := by
+      rw [hEq]
+      exact hqPhase δ₂
+    have hPhase := (hqPhase δ₁).trans h₂.symm
+    obtain ⟨hDim, hGauge⟩ :=
+      hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
+        (D₂.isBasisOfNormalTensors.blocks_normal δ₁)
+        (D₂.isBasisOfNormalTensors.blocks_normal δ₂)
+    exact D₂.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv δ₁ δ₂ hNe hDim hGauge
+  have hCard : Fintype.card (Fin H.labelCount) = Fintype.card (Fin D₂.labelCount) :=
+    Nat.le_antisymm (Fintype.card_le_of_injective f hfInjective)
+      (Fintype.card_le_of_injective q hqInjective)
+  have hfBijective : Function.Bijective f :=
+    (Fintype.bijective_iff_injective_and_card f).2 ⟨hfInjective, hCard⟩
+  exact ⟨Equiv.ofBijective f hfBijective, hfPhase⟩
+
+private theorem eventually_mpvState_sum_eq_of_phase
+    {M : MPOTensor d D} (H : BNTAlgebraTensorClause M)
+    (D₂ : CPSVVerticalDecomposition (M.blockOp 2))
+    (P Q : MPSTensor.SectorDecomposition (Fin D × Fin D))
+    (hP : P = productSectorDecomp H)
+    (hQ : Q.basisCount = D₂.labelCount ∧
+      ∀ (L : ℕ) (σ : Fin L → Fin D × Fin D),
+        Q.toTensor.mpv σ = ∑ δ : Fin D₂.labelCount,
+          Q.coeff L (Fin.cast hQ.1.symm δ) * (D₂.tensor δ).mpv σ)
+    (hPQ : MPTensor.SameMPV₂Pos P.toTensor Q.toTensor)
+    (sigma : Fin H.labelCount ≃ Fin D₂.labelCount)
+    (zeta : Fin H.labelCount → ℂ)
+    (hzetaMPV : ∀ (γ : Fin H.labelCount) (N : ℕ), 0 < N →
+      ∀ σ : Fin N → Fin D × Fin D,
+        MPTensor.mpv (D₂.tensor (sigma γ)) σ =
+          zeta γ ^ N * MPTensor.mpv (H.tensor γ) σ) :
+    ∀ᶠ L in atTop,
+      ∑ γ : Fin H.labelCount,
+          (productSectorDecomp H).coeff L γ •
+            MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L =
+        ∑ γ : Fin H.labelCount,
+          (zeta γ ^ L * Q.coeff L (Fin.cast hQ.1.symm (sigma γ))) •
+            MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := by
+  subst hP
+  refine Filter.eventually_atTop.mpr ⟨1, ?_⟩
+  intro L hL
+  have hLPos : 0 < L := Nat.zero_lt_of_lt hL
+  have hPState : MPSTensor.mpvState (α := Fin D × Fin D) (productSectorDecomp H).toTensor L =
+      ∑ γ : Fin H.labelCount, (productSectorDecomp H).coeff L γ •
+        MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := by
+    refine MPSTensor.mpvState_eq_sum_of_decomp (α := Fin D × Fin D)
+      (productSectorDecomp H).toTensor H.tensor (N := L)
+      ((productSectorDecomp H).coeff L) ?_
+    intro σ
+    simpa [smul_eq_mul] using (productSectorDecomp H).mpv_toTensor_eq_sum_coeff σ
+  have hQState : MPSTensor.mpvState (α := Fin D × Fin D) Q.toTensor L =
+      ∑ δ : Fin D₂.labelCount, Q.coeff L (Fin.cast hQ.1.symm δ) •
+        MPSTensor.mpvState (α := Fin D × Fin D) (D₂.tensor δ) L := by
+    refine MPSTensor.mpvState_eq_sum_of_decomp (α := Fin D × Fin D)
+      Q.toTensor D₂.tensor (N := L) (fun δ ↦ Q.coeff L (Fin.cast hQ.1.symm δ)) ?_
+    intro σ
+    simpa [smul_eq_mul] using hQ.2 L σ
+  have hPQState : MPSTensor.mpvState (α := Fin D × Fin D) (productSectorDecomp H).toTensor L =
+      MPSTensor.mpvState (α := Fin D × Fin D) Q.toTensor L := by
+    apply PiLp.ext
+    intro σ
+    simpa [MPSTensor.mpvState_apply] using hPQ L hLPos σ
+  have hQSubst :
+      (∑ δ : Fin D₂.labelCount, Q.coeff L (Fin.cast hQ.1.symm δ) •
+          MPSTensor.mpvState (α := Fin D × Fin D) (D₂.tensor δ) L) =
+        ∑ γ : Fin H.labelCount,
+          (zeta γ ^ L * Q.coeff L (Fin.cast hQ.1.symm (sigma γ))) •
+            MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := by
+    calc
+      (∑ δ : Fin D₂.labelCount, Q.coeff L (Fin.cast hQ.1.symm δ) •
+          MPSTensor.mpvState (α := Fin D × Fin D) (D₂.tensor δ) L) =
+        ∑ δ : Fin D₂.labelCount,
+          (zeta (sigma.symm δ) ^ L * Q.coeff L (Fin.cast hQ.1.symm δ)) •
+            MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor (sigma.symm δ)) L := by
+          apply Finset.sum_congr rfl
+          intro δ _
+          have hMpvState : MPSTensor.mpvState (α := Fin D × Fin D) (D₂.tensor δ) L =
+            zeta (sigma.symm δ) ^ L •
+              MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor (sigma.symm δ)) L := by
+            apply PiLp.ext
+            intro σ
+            have hMpv := hzetaMPV (sigma.symm δ) L hLPos σ
+            rw [sigma.apply_symm_apply δ] at hMpv
+            simpa only [MPSTensor.mpvState_apply, PiLp.smul_apply, smul_eq_mul] using hMpv
+          rw [hMpvState, smul_smul]
+          congr 1
+          ring
+      _ = ∑ γ : Fin H.labelCount,
+          (zeta γ ^ L * Q.coeff L (Fin.cast hQ.1.symm (sigma γ))) •
+            MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := by
+          simpa only [Equiv.apply_symm_apply] using
+            (Equiv.sum_comp sigma.symm
+              (fun γ : Fin H.labelCount ↦
+                (zeta γ ^ L * Q.coeff L (Fin.cast hQ.1.symm (sigma γ))) •
+                  MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L))
+  calc
+    ∑ γ, (productSectorDecomp H).coeff L γ •
+        MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L =
+        MPSTensor.mpvState (α := Fin D × Fin D) (productSectorDecomp H).toTensor L :=
+      hPState.symm
+    _ = MPSTensor.mpvState (α := Fin D × Fin D) Q.toTensor L := hPQState
+    _ = ∑ δ, Q.coeff L (Fin.cast hQ.1.symm δ) •
+        MPSTensor.mpvState (α := Fin D × Fin D) (D₂.tensor δ) L := hQState
+    _ = ∑ γ, (zeta γ ^ L * Q.coeff L (Fin.cast hQ.1.symm (sigma γ))) •
+        MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := hQSubst
+
+private theorem complex_eq_one_of_norm_eq_one_of_pos_pow_ratio
+    {z : ℂ} {p q : ℕ → ℂ} {L₀ : ℕ}
+    (hzNorm : ‖z‖ = 1)
+    (hpPos : ∀ L, (0 : ℂ) < p L)
+    (hqPos : ∀ L, (0 : ℂ) < q L)
+    (hCoeff : ∀ L, L₀ ≤ L → p L = z ^ L * q L) :
+    z = 1 := by
+  let L := max L₀ 1
+  have hL : L₀ ≤ L := le_max_left _ _
+  have hCoeffL := hCoeff L hL
+  have hCoeffSucc := hCoeff (L + 1) (by omega)
+  have hCross : z * (p L * q (L + 1)) = p (L + 1) * q L := by
+    rw [hCoeffL, hCoeffSucc]
+    ring
+  have hPosFactor : (0 : ℂ) < p L * q (L + 1) := mul_pos (hpPos L) (hqPos (L + 1))
+  have hPosRight : (0 : ℂ) < p (L + 1) * q L := mul_pos (hpPos (L + 1)) (hqPos L)
+  have hzPos : (0 : ℂ) < z := by
+    apply pos_of_mul_pos_left
+    · rw [hCross]
+      exact hPosRight
+    · exact hPosFactor.le
+  obtain ⟨hzRePos, hzIm⟩ := Complex.pos_iff.mp hzPos
+  have hzEqReal : (z.re : ℂ) = z :=
+    Complex.ext (Complex.ofReal_re z.re) (by rw [Complex.ofReal_im]; exact hzIm)
+  have hRealOne : z.re = 1 := by
+    rw [← hzEqReal, Complex.norm_real, Real.norm_of_nonneg hzRePos.le] at hzNorm
+    exact hzNorm
+  rw [← hzEqReal, hRealOne]
+  norm_num
+
+/-- The tensor-attached BNT algebra clause determines the two-site multiplicity
+spectrum together with exact invertible gauges of the paired normal tensors.
+
+The chosen one-site tensors and multiplicity entries are exactly those stored
+in `H`.  No renormalization maps or pre-existing one-site/two-site sector
+correspondence are assumed: full support of the two positive vertical
+decompositions derives the sector relabelling, and eventual BNT linear
+independence derives the power-sum equality.
+
+Source: arXiv:1606.00608, Theorem 4.14(ii) and Appendix C.4, lines 2046--2058
+of `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
+noncomputable def toTwoSiteExactSectorGauge
+    {M : MPOTensor d D} (H : BNTAlgebraTensorClause M)
+    (hCanonical : MPTensor.IsCanonicalForm M)
+    (hM : IsMPDO M) :
+    TwoSiteExactSectorGauge H := by
+  classical
+  let chi := H.algebraClause.positiveChi.chi
+  let P := productSectorDecomp H
   have hPBlocked : MPTensor.SameMPV₂Pos
-      (verticalTensor (M.blockOp 2)) P.toTensor := by
-    intro L hL σ
-    let ket : Fin L → Fin D := fun l ↦ (σ l).1
-    let bra : Fin L → Fin D := fun l ↦ (σ l).2
-    have hEntry := congrFun (congrFun (hBlockedExpansion L hL) ket) bra
-    rw [← mpv_pair (mulTensor (verticalTensor M) (verticalTensor M)) ket bra] at hEntry
-    simp only [Matrix.sum_apply, Matrix.smul_apply, ← mpv_pair, smul_eq_mul] at hEntry
-    exact (sameMPV₂_verticalTensor_blockOp_two_mulTensor M L σ).trans
-      (hEntry.trans (P.mpv_toTensor_eq_sum_coeff σ).symm)
+      (verticalTensor (M.blockOp 2)) P.toTensor :=
+    sameMPV₂Pos_verticalTensor_blockOp_two_productSectorDecomp H
   let D₂ : CPSVVerticalDecomposition (M.blockOp 2) := Classical.choice
     ((isCanonicalForm_blockOp hCanonical 2 (by omega)).hasVerticalBNTGroupingInputs
       (M.blockOp 2) (hM.blockOp 2 (by omega))).exists_cpsvVerticalDecomposition
@@ -405,63 +601,25 @@ noncomputable def toTwoSiteExactSectorGauge
     ⟨(H.isBasisOfNormalTensors.blocks_dim_pos γ).ne'⟩
   letI : ∀ δ, NeZero (D₂.bondDim δ) := fun δ ↦
     ⟨(D₂.isBasisOfNormalTensors.blocks_dim_pos δ).ne'⟩
-  have hForwardMatch : ∀ γ : Fin H.labelCount,
-      ∃ δ : Fin D₂.labelCount,
-        MPSTensor.MPVBlockPhaseEquiv (H.tensor γ) (D₂.tensor δ) := by
-    intro γ
-    exact P.exists_phase_match_of_isBasisOfNormalTensors
+  have hSigmaEx := exists_bnt_sector_equiv_and_phase H D₂ P Q rfl rfl
+    (fun γ ↦ P.exists_phase_match_of_isBasisOfNormalTensors
       D₂.tensor H.isBasisOfNormalTensors.blocks_normal
       H.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
-      D₂.isBasisOfNormalTensors.blocks_normal hD₂BNTOnP γ
-  have hReverseMatch : ∀ δ : Fin D₂.labelCount,
-      ∃ γ : Fin H.labelCount,
-        MPSTensor.MPVBlockPhaseEquiv (D₂.tensor δ) (H.tensor γ) := by
-    intro δ
-    exact Q.exists_phase_match_of_isBasisOfNormalTensors
+      D₂.isBasisOfNormalTensors.blocks_normal hD₂BNTOnP γ)
+    (fun δ ↦ Q.exists_phase_match_of_isBasisOfNormalTensors
       H.tensor D₂.isBasisOfNormalTensors.blocks_normal
       D₂.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
-      H.isBasisOfNormalTensors.blocks_normal hHBNTOnQ δ
-  choose f hfPhase using hForwardMatch
-  choose q hqPhase using hReverseMatch
-  have hfInjective : Function.Injective f := by
-    intro γ₁ γ₂ hEq
-    by_contra hNe
-    have h₂ : MPSTensor.MPVBlockPhaseEquiv
-        (H.tensor γ₂) (D₂.tensor (f γ₁)) := by
-      rw [hEq]
-      exact hfPhase γ₂
-    have hPhase := (hfPhase γ₁).trans h₂.symm
-    obtain ⟨hDim, hGauge⟩ :=
-      hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-        (H.isBasisOfNormalTensors.blocks_normal γ₁) (H.isBasisOfNormalTensors.blocks_normal γ₂)
-    exact H.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv γ₁ γ₂ hNe hDim hGauge
-  have hqInjective : Function.Injective q := by
-    intro δ₁ δ₂ hEq
-    by_contra hNe
-    have h₂ : MPSTensor.MPVBlockPhaseEquiv
-        (D₂.tensor δ₂) (H.tensor (q δ₁)) := by
-      rw [hEq]
-      exact hqPhase δ₂
-    have hPhase := (hqPhase δ₁).trans h₂.symm
-    obtain ⟨hDim, hGauge⟩ :=
-      hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-        (D₂.isBasisOfNormalTensors.blocks_normal δ₁) (D₂.isBasisOfNormalTensors.blocks_normal δ₂)
-    exact D₂.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv δ₁ δ₂ hNe hDim hGauge
-  have hCard : Fintype.card (Fin H.labelCount) =
-      Fintype.card (Fin D₂.labelCount) :=
-    Nat.le_antisymm (Fintype.card_le_of_injective f hfInjective)
-      (Fintype.card_le_of_injective q hqInjective)
-  have hfBijective : Function.Bijective f :=
-    (Fintype.bijective_iff_injective_and_card f).2 ⟨hfInjective, hCard⟩
-  let sigma : Fin H.labelCount ≃ Fin D₂.labelCount :=
-    Equiv.ofBijective f hfBijective
+      H.isBasisOfNormalTensors.blocks_normal hHBNTOnQ δ)
+  let sigma : Fin H.labelCount ≃ Fin D₂.labelCount := Classical.choose hSigmaEx
+  have hSigmaPhase : ∀ γ : Fin H.labelCount,
+      MPSTensor.MPVBlockPhaseEquiv (H.tensor γ) (D₂.tensor (sigma γ)) :=
+    Classical.choose_spec hSigmaEx
   have hGaugeExists : ∀ γ : Fin H.labelCount,
       ∃ hdim : H.bondDim γ = D₂.bondDim (sigma γ),
         MPTensor.GaugePhaseEquiv
           (cast (congrArg (MPOTensor D) hdim) (H.tensor γ))
-          (D₂.tensor (sigma γ)) := by
-    intro γ
-    exact (hfPhase γ).dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
+          (D₂.tensor (sigma γ)) := fun γ ↦
+    (hSigmaPhase γ).dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
       (H.isBasisOfNormalTensors.blocks_normal γ)
       (D₂.isBasisOfNormalTensors.blocks_normal (sigma γ))
   choose hdim hGaugePhase using hGaugeExists
@@ -483,163 +641,50 @@ noncomputable def toTwoSiteExactSectorGauge
       simpa using (H.isBasisOfNormalTensors.blocks_normal γ).selfOverlap_tendsto_one.norm
     have hDD : Tendsto
         (fun N ↦ ‖MPTensor.mpvOverlap (α := Fin D × Fin D)
-          (D₂.tensor (f γ)) (D₂.tensor (f γ)) N‖)
+          (D₂.tensor (sigma γ)) (D₂.tensor (sigma γ)) N‖)
         atTop (nhds (1 : ℝ)) := by
       simpa using
-        (D₂.isBasisOfNormalTensors.blocks_normal (f γ)).selfOverlap_tendsto_one.norm
+        (D₂.isBasisOfNormalTensors.blocks_normal (sigma γ)).selfOverlap_tendsto_one.norm
     exact MPSTensor.norm_eq_one_of_selfOverlap_scale_pos hHH hDD
-      (MPSTensor.mpvOverlap_self_scale_of_mpv_eq_pow_mul_pos
-        (hzetaMPV γ))
+      (MPSTensor.mpvOverlap_self_scale_of_mpv_eq_pow_mul_pos (hzetaMPV γ))
   let a : ℕ → Fin H.labelCount → ℂ := fun L γ ↦ P.coeff L γ
-  let b : ℕ → Fin H.labelCount → ℂ := fun L γ ↦
-    zeta γ ^ L * Q.coeff L (sigma γ)
+  let b : ℕ → Fin H.labelCount → ℂ := fun L γ ↦ zeta γ ^ L * Q.coeff L (sigma γ)
   have hLI : ∀ᶠ L in atTop,
       LinearIndependent ℂ
         (fun γ : Fin H.labelCount ↦
           MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L) := by
     obtain ⟨L₀, hL₀⟩ := H.isBasisOfNormalTensors.eventually_li
-    exact Filter.eventually_atTop.mpr
-      ⟨L₀ + 1, fun L hL ↦ hL₀ L (by omega)⟩
+    exact Filter.eventually_atTop.mpr ⟨L₀ + 1, fun L hL ↦ hL₀ L (by omega)⟩
   have hStateExpansionEq : ∀ᶠ L in atTop,
       ∑ γ : Fin H.labelCount,
           a L γ • MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L =
         ∑ γ : Fin H.labelCount,
-          b L γ • MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := by
-    refine Filter.eventually_atTop.mpr ⟨1, ?_⟩
-    intro L hL
-    have hLPos : 0 < L := Nat.zero_lt_of_lt hL
-    have hPState : MPSTensor.mpvState (α := Fin D × Fin D) P.toTensor L =
-        ∑ γ : Fin H.labelCount, P.coeff L γ •
-          MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := by
-      refine MPSTensor.mpvState_eq_sum_of_decomp (α := Fin D × Fin D)
-        P.toTensor H.tensor (N := L) (P.coeff L) ?_
-      intro σ
-      simpa [smul_eq_mul] using P.mpv_toTensor_eq_sum_coeff σ
-    have hQState : MPSTensor.mpvState (α := Fin D × Fin D) Q.toTensor L =
-        ∑ δ : Fin D₂.labelCount, Q.coeff L δ •
-          MPSTensor.mpvState (α := Fin D × Fin D) (D₂.tensor δ) L := by
-      refine MPSTensor.mpvState_eq_sum_of_decomp (α := Fin D × Fin D)
-        Q.toTensor D₂.tensor (N := L) (Q.coeff L) ?_
-      intro σ
-      simpa [smul_eq_mul] using Q.mpv_toTensor_eq_sum_coeff σ
-    have hPQState : MPSTensor.mpvState (α := Fin D × Fin D) P.toTensor L =
-        MPSTensor.mpvState (α := Fin D × Fin D) Q.toTensor L := by
-      apply PiLp.ext
-      intro σ
-      simpa [MPSTensor.mpvState_apply] using
-        (hPBlocked.symm.trans hQBlocked) L hLPos σ
-    have hQSubst :
-        (∑ δ : Fin D₂.labelCount, Q.coeff L δ •
-            MPSTensor.mpvState (α := Fin D × Fin D) (D₂.tensor δ) L) =
-          ∑ γ : Fin H.labelCount,
-            (zeta γ ^ L * Q.coeff L (sigma γ)) •
-              MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := by
-      calc
-        (∑ δ : Fin D₂.labelCount, Q.coeff L δ •
-            MPSTensor.mpvState (α := Fin D × Fin D) (D₂.tensor δ) L) =
-          ∑ δ : Fin D₂.labelCount,
-            (zeta (sigma.symm δ) ^ L * Q.coeff L δ) •
-              MPSTensor.mpvState (α := Fin D × Fin D)
-                (H.tensor (sigma.symm δ)) L := by
-            apply Finset.sum_congr rfl
-            intro δ _
-            have hMpvState : MPSTensor.mpvState (α := Fin D × Fin D)
-                (D₂.tensor δ) L =
-              zeta (sigma.symm δ) ^ L •
-                MPSTensor.mpvState (α := Fin D × Fin D)
-                  (H.tensor (sigma.symm δ)) L := by
-              apply PiLp.ext
-              intro σ
-              have hMpv := hzetaMPV (sigma.symm δ) L hLPos σ
-              rw [sigma.apply_symm_apply δ] at hMpv
-              simpa only [MPSTensor.mpvState_apply, PiLp.smul_apply,
-                smul_eq_mul] using hMpv
-            rw [hMpvState, smul_smul]
-            congr 1
-            ring
-        _ = ∑ γ : Fin H.labelCount,
-            (zeta γ ^ L * Q.coeff L (sigma γ)) •
-              MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := by
-            simpa only [Equiv.apply_symm_apply] using
-              (Equiv.sum_comp sigma.symm
-                (fun γ : Fin H.labelCount ↦
-                  (zeta γ ^ L * Q.coeff L (sigma γ)) •
-                    MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L))
-    calc
-      ∑ γ, a L γ • MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L =
-          MPSTensor.mpvState (α := Fin D × Fin D) P.toTensor L := by
-        simpa [a] using hPState.symm
-      _ = MPSTensor.mpvState (α := Fin D × Fin D) Q.toTensor L := hPQState
-      _ = ∑ δ, Q.coeff L δ •
-          MPSTensor.mpvState (α := Fin D × Fin D) (D₂.tensor δ) L := hQState
-      _ = ∑ γ, b L γ •
-          MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := by
-        simpa [b] using hQSubst
-  have hCoeff : ∀ᶠ L in atTop, ∀ γ : Fin H.labelCount,
-      a L γ = b L γ := by
-    exact MPSTensor.coefficient_eventually_eq_of_eventually_linearIndependent
+          b L γ • MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L :=
+    eventually_mpvState_sum_eq_of_phase H D₂ P Q rfl
+      ⟨rfl, fun L σ ↦ Q.mpv_toTensor_eq_sum_coeff σ⟩
+      (hPBlocked.symm.trans hQBlocked) sigma zeta hzetaMPV
+  have hCoeff : ∀ᶠ L in atTop, ∀ γ : Fin H.labelCount, a L γ = b L γ :=
+    MPSTensor.coefficient_eventually_eq_of_eventually_linearIndependent
       (v := fun L γ ↦ MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L)
       (a := a) (b := b) hLI hStateExpansionEq
   let hCoeffWitness := Filter.eventually_atTop.mp hCoeff
   let L₀ := Classical.choose hCoeffWitness
   have hCoeffAfter : ∀ L, L₀ ≤ L → ∀ γ : Fin H.labelCount,
       a L γ = b L γ := Classical.choose_spec hCoeffWitness
-  have hPCoeffPos : ∀ γ L, (0 : ℂ) < P.coeff L γ := by
-    intro γ L
-    change (0 : ℂ) < ∑ r, productEntry γ r ^ L
-    apply Finset.sum_pos
-    · intro r _
-      exact pow_pos (hProductPos γ r) L
-    · exact Finset.univ_nonempty_iff.mpr
-        ⟨⟨0, hProductDimPos γ⟩⟩
-  have hQCoeffPos : ∀ δ L, (0 : ℂ) < Q.coeff L δ := by
-    intro δ L
-    change (0 : ℂ) < ∑ r, D₂.weight δ r ^ L
-    apply Finset.sum_pos
-    · intro r _
-      exact pow_pos (D₂.weight_pos δ r) L
-    · exact Finset.univ_nonempty_iff.mpr
-        ⟨⟨0, D₂.multiplicity_pos δ⟩⟩
-  have hzetaOne : ∀ γ, zeta γ = 1 := by
-    intro γ
-    let L := max L₀ 1
-    have hL : L₀ ≤ L := le_max_left _ _
-    have hCoeffL := hCoeffAfter L hL γ
-    have hCoeffSucc := hCoeffAfter (L + 1) (by omega) γ
-    have hCross : zeta γ *
-        (P.coeff L γ * Q.coeff (L + 1) (sigma γ)) =
-      P.coeff (L + 1) γ * Q.coeff L (sigma γ) := by
-      dsimp only [a, b] at hCoeffL hCoeffSucc
-      rw [hCoeffL, hCoeffSucc]
-      ring
-    have hPositiveFactor : (0 : ℂ) <
-        P.coeff L γ * Q.coeff (L + 1) (sigma γ) :=
-      mul_pos (hPCoeffPos γ L) (hQCoeffPos (sigma γ) (L + 1))
-    have hPositiveRight : (0 : ℂ) <
-        P.coeff (L + 1) γ * Q.coeff L (sigma γ) :=
-      mul_pos (hPCoeffPos γ (L + 1)) (hQCoeffPos (sigma γ) L)
-    have hzetaPos : (0 : ℂ) < zeta γ := by
-      apply pos_of_mul_pos_left
-      · rw [hCross]
-        exact hPositiveRight
-      · exact hPositiveFactor.le
-    obtain ⟨hzetaRePos, hzetaIm⟩ := Complex.pos_iff.mp hzetaPos
-    have hzetaEqReal : ((zeta γ).re : ℂ) = zeta γ :=
-      Complex.ext (Complex.ofReal_re (zeta γ).re)
-        (by rw [Complex.ofReal_im]; exact hzetaIm)
-    have hRealOne : (zeta γ).re = 1 := by
-      have hNorm := hzetaNorm γ
-      rw [← hzetaEqReal, Complex.norm_real,
-        Real.norm_of_nonneg hzetaRePos.le] at hNorm
-      exact hNorm
-    rw [← hzetaEqReal, hRealOne]
-    norm_num
+  have hPCoeffPos : ∀ γ L, (0 : ℂ) < P.coeff L γ := fun γ L ↦
+    Finset.sum_pos (fun r _ ↦ pow_pos (productEntry_pos H γ r) L)
+      (Finset.univ_nonempty_iff.mpr ⟨⟨0, productEntry_dim_pos H γ⟩⟩)
+  have hQCoeffPos : ∀ δ L, (0 : ℂ) < Q.coeff L δ := fun δ L ↦
+    Finset.sum_pos (fun r _ ↦ pow_pos (D₂.weight_pos δ r) L)
+      (Finset.univ_nonempty_iff.mpr ⟨⟨0, D₂.multiplicity_pos δ⟩⟩)
+  have hzetaOne : ∀ γ, zeta γ = 1 := fun γ ↦
+    complex_eq_one_of_norm_eq_one_of_pos_pow_ratio (hzetaNorm γ)
+      (hPCoeffPos γ) (hQCoeffPos (sigma γ)) (fun L hL ↦ hCoeffAfter L hL γ)
   have hSectorSameMPV : ∀ γ : Fin H.labelCount,
       MPTensor.SameMPV₂Pos (H.tensor γ) (D₂.tensor (sigma γ)) := by
     intro γ L hL σ
     have hMpv := hzetaMPV γ L hL σ
-    change (D₂.tensor (sigma γ)).mpv σ =
-      zeta γ ^ L * (H.tensor γ).mpv σ at hMpv
+    change (D₂.tensor (sigma γ)).mpv σ = zeta γ ^ L * (H.tensor γ).mpv σ at hMpv
     rw [hzetaOne γ, one_pow, one_mul] at hMpv
     exact hMpv.symm
   have hPowerSums : ∀ γ : Fin H.labelCount, ∀ L : ℕ, L₀ < L →
@@ -651,13 +696,13 @@ noncomputable def toTwoSiteExactSectorGauge
     have hCoeffL := hCoeffAfter L (le_of_lt hL) γ
     dsimp only [a, b] at hCoeffL
     rw [hzetaOne γ, one_pow, one_mul] at hCoeffL
-    change (∑ r, productEntry γ r ^ L) =
-      (∑ r, D₂.weight (sigma γ) r ^ L) at hCoeffL
+    change (∑ r, productEntry H γ r ^ L) = (∑ r, D₂.weight (sigma γ) r ^ L) at hCoeffL
     rw [← hCoeffL]
-    exact productEquiv γ |>.sum_comp
-      (fun x : productIndex γ ↦
-        (H.weight x.1 x.2.2.1 * H.weight x.2.1 x.2.2.2.1 *
-          chi.entry x.1 x.2.1 γ x.2.2.2.2) ^ L)
+    simpa only [productEntry, chi] using
+      (Fintype.equivFin (BNTProductMultiplicityIndex chi H.multiplicity γ)).symm.sum_comp
+        (fun x : BNTProductMultiplicityIndex chi H.multiplicity γ ↦
+          (H.weight x.1 x.2.2.1 * H.weight x.2.1 x.2.2.2.1 *
+            chi.entry x.1 x.2.1 γ x.2.2.2.2) ^ L)
   let comparison :=
     BNTMultiplicitySpectrumComparison.ofEventuallyEqualPowerSums
       chi H.traceScalars H.algebraClause.positiveChi.posEntries

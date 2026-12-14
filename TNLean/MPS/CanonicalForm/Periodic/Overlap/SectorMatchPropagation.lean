@@ -296,8 +296,8 @@ private lemma sectorDim_ne_zero_succ_of_cyclicSectorDecomp
       apply Subtype.ext
       have hmem := (φ u (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ)).property
       calc
-        (φ u (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ)).1 =
-            P u * (φ u (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ)).1 * P u := hmem.symm
+        (φ u (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ)).val =
+            P u * (φ u (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ)).val * P u := hmem.symm
         _ = 0 := by simp only [hPu, zero_mul, mul_zero]
     have hone_zero : (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ) = 0 := by
       apply (φ u).injective
@@ -360,10 +360,10 @@ lemma sectorGaugePhaseEquiv_succ_of_cyclicTransport
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
     (hA_mpv :
-      SameMPV₂ (Kraus.block A m)
+      SameMPV (Kraus.block A m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksA))
     (hB_mpv :
-      SameMPV₂ (Kraus.block B m)
+      SameMPV (Kraus.block B m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)
@@ -487,10 +487,10 @@ private lemma sectorMatch_succ_of_cyclicSectorDecomp
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
     (hA_mpv :
-      SameMPV₂ (Kraus.block A m)
+      SameMPV (Kraus.block A m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksA))
     (hB_mpv :
-      SameMPV₂ (Kraus.block B m)
+      SameMPV (Kraus.block B m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)
@@ -546,7 +546,7 @@ single transported gauge); the offset v − u = q is constant (eq:vprop, line
 
 The `hA_cyclic`/`hB_cyclic` hypotheses (see `IsCyclicSectorDecomp`)
 tie the `Fin m` block indexing to the cyclic orbit structure of the
-transfer map, which is essential: without them, `SameMPV₂` alone is
+transfer map, which is essential: without them, `SameMPV` alone is
 permutation-invariant over blocks and would not justify the shifted
 conclusion `(u₀ + l, v₀ + l)`.
 
@@ -576,10 +576,10 @@ lemma sectorMatch_propagation
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
     (hA_mpv :
-      SameMPV₂ (Kraus.block A m)
+      SameMPV (Kraus.block A m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksA))
     (hB_mpv :
-      SameMPV₂ (Kraus.block B m)
+      SameMPV (Kraus.block B m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)
@@ -658,7 +658,7 @@ relation: A^i = ξ Y B^i Y⁻¹ for a unit-modulus scalar ξ and an invertible g
 
 The hypotheses describe compressed sector decompositions: `blocksA`/`blocksB` are
 the cyclic-sector tensors on corner bond spaces, tied back to the
-original blocked tensors via `SameMPV₂` and to the cyclic orbit
+original blocked tensors via `SameMPV` and to the cyclic orbit
 structure via `IsCyclicSectorDecomp`. Global nondegeneracy
 (`hNondegA : ∀ u, dimA u ≠ 0`) ensures every sector of `A` has
 positive bond dimension, which is needed for normality of each sector
@@ -690,10 +690,10 @@ theorem periodicOverlap_gaugeEquiv_of_sector_match
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
     (hA_mpv :
-      SameMPV₂ (Kraus.block A m)
+      SameMPV (Kraus.block A m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksA))
     (hB_mpv :
-      SameMPV₂ (Kraus.block B m)
+      SameMPV (Kraus.block B m)
         (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     {PA PB : Fin m → MatrixAlg D}
     {φA : (k : Fin m) →
@@ -703,9 +703,9 @@ theorem periodicOverlap_gaugeEquiv_of_sector_match
     (hA_cyclic : IsCyclicSectorDecompWith A blocksA PA φA)
     (hB_cyclic : IsCyclicSectorDecompWith B blocksB PB φB)
     (hA_letter : ∀ k (i : Fin m → α),
-      (φA k (blocksA k i)).1 = PA k * (Kraus.block A m) i * PA k)
+      (φA k (blocksA k i)).val = PA k * (Kraus.block A m) i * PA k)
     (hB_letter : ∀ k (i : Fin m → α),
-      (φB k (blocksB k i)).1 = PB k * (Kraus.block B m) i * PB k)
+      (φB k (blocksB k i)).val = PB k * (Kraus.block B m) i * PB k)
     (hNondegA : ∀ u, dimA u ≠ 0)
     (hSomeMatch : ∃ (u₀ v₀ : Fin m) (hdim : dimA u₀ = dimB v₀),
       GaugePhaseEquiv

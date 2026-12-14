@@ -11,7 +11,7 @@ import TNLean.MPS.Tensor.Tactic
 import Mathlib.Algebra.GCDMonoid.Finset
 
 /-!
-# Blocking infrastructure: SameMPV₂ compatibility, primitivity under multiples, common period
+# Blocking infrastructure: SameMPV compatibility, primitivity under multiples, common period
 
 This file contains the blocking infrastructure needed to go from per-block periodicity
 removal to a common blocking period making all blocks primitive simultaneously.  Blocking
@@ -20,12 +20,12 @@ of blocks are configurations of sites through `Kraus.blockConfigEquiv`.
 
 ## Main results
 
-### Part A: SameMPV₂ blocking
+### Part A: SameMPV blocking
 * `mpv_block_eq_mpv_blockConfig` — the matrix product vector of a blocked tensor is the
   matrix product vector of the original tensor on the flattened configuration.
-* `sameMPV₂_block_of_sameMPV₂_toTensorFromBlocks` — Blocking distributes over
-  `toTensorFromBlocks`: if `SameMPV₂ A (toTensorFromBlocks μ blocks)`, then
-  `SameMPV₂ (block A p) (toTensorFromBlocks (μ^p) (block blocks p))`.
+* `sameMPV_block_of_sameMPV_toTensorFromBlocks` — Blocking distributes over
+  `toTensorFromBlocks`: if `SameMPV A (toTensorFromBlocks μ blocks)`, then
+  `SameMPV (block A p) (toTensorFromBlocks (μ^p) (block blocks p))`.
 * `EventuallyNonzeroProportionalMPV₂.block` — Eventual nonzero proportionality
   is preserved by positive physical blocking.
 * `reindexPhysical_blockConfigEquiv_block` — blocking `n` blocks of length `m` is blocking
@@ -58,10 +58,10 @@ namespace MPSTensor
 variable {α : Type*} [Fintype α]
 
 /-!
-## Part A: SameMPV₂ compatibility under blocking
+## Part A: SameMPV compatibility under blocking
 -/
 
-section SameMPV₂Blocking
+section SameMPVBlocking
 
 variable {D : ℕ} {r : ℕ} {dim : Fin r → ℕ}
 
@@ -75,14 +75,14 @@ theorem mpv_block_eq_mpv_blockConfig {D' : ℕ} (T : MPTensor α (Fin D')) (p : 
 
 omit [Fintype α] in
 /-- Blocking distributes over `toTensorFromBlocks`: if
-`SameMPV₂ A (toTensorFromBlocks μ blocks)`, then blocking by `p` on both sides gives
-`SameMPV₂ (block A p) (toTensorFromBlocks (μ^p) (block blocks p))`, since
+`SameMPV A (toTensorFromBlocks μ blocks)`, then blocking by `p` on both sides gives
+`SameMPV (block A p) (toTensorFromBlocks (μ^p) (block blocks p))`, since
 `V_N(A^{[p]}) = V_{Np}(A)` and `(μ^p)^N = μ^(Np)`. -/
-theorem sameMPV₂_block_of_sameMPV₂_toTensorFromBlocks [Finite α]
+theorem sameMPV_block_of_sameMPV_toTensorFromBlocks [Finite α]
     (A : MPTensor α (Fin D)) (μ : Fin r → ℂ)
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (hSame : SameMPV₂ A (toTensorFromBlocks μ blocks)) (p : ℕ) :
-    SameMPV₂ (Kraus.block A p)
+    (hSame : SameMPV A (toTensorFromBlocks μ blocks)) (p : ℕ) :
+    SameMPV (Kraus.block A p)
       (toTensorFromBlocks (fun k => (μ k) ^ p) (fun k => Kraus.block (blocks k) p)) := by
   have : Fintype α := Fintype.ofFinite α
   intro N σ
@@ -94,12 +94,12 @@ theorem sameMPV₂_block_of_sameMPV₂_toTensorFromBlocks [Finite α]
 omit [Fintype α] in
 /-- Blocking the assembled weighted block tensor is MPV-equivalent to assembling the
 blocked blocks with powered weights. -/
-theorem sameMPV₂_block_toTensorFromBlocks [Finite α] (μ : Fin r → ℂ)
+theorem sameMPV_block_toTensorFromBlocks [Finite α] (μ : Fin r → ℂ)
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k))) (p : ℕ) :
-    SameMPV₂ (Kraus.block (toTensorFromBlocks (α := α) (μ := μ) blocks) p)
+    SameMPV (Kraus.block (toTensorFromBlocks (α := α) (μ := μ) blocks) p)
       (toTensorFromBlocks (fun k => (μ k) ^ p) (fun k => Kraus.block (blocks k) p)) := by
   have : Fintype α := Fintype.ofFinite α
-  exact sameMPV₂_block_of_sameMPV₂_toTensorFromBlocks _ μ blocks (fun _ _ => rfl) p
+  exact sameMPV_block_of_sameMPV_toTensorFromBlocks _ μ blocks (fun _ _ => rfl) p
 
 omit [Fintype α] in
 /-- Positive-length MPV equality is preserved by positive physical blocking. -/
@@ -141,7 +141,7 @@ theorem sameMPV₂Pos_block_toTensorFromBlocks [Finite α]
   have : Fintype α := Fintype.ofFinite α
   intro N hN σ
   exact (sameMPV₂Pos_block A _ hSame p hp N hN σ).trans
-    (sameMPV₂_block_toTensorFromBlocks μ blocks p N σ)
+    (sameMPV_block_toTensorFromBlocks μ blocks p N σ)
 
 omit [Fintype α] in
 /-- Positive-length equality of weighted nonzero-block tensors is preserved after
@@ -159,11 +159,11 @@ theorem sameMPV₂Pos_toTensorFromBlocks_blockPower [Finite α]
       (toTensorFromBlocks (fun k => (μB k) ^ p) (fun k => Kraus.block (blocksB k) p)) := by
   have : Fintype α := Fintype.ofFinite α
   intro N hN σ
-  exact ((sameMPV₂_block_toTensorFromBlocks μA blocksA p N σ).symm.trans
+  exact ((sameMPV_block_toTensorFromBlocks μA blocksA p N σ).symm.trans
     (sameMPV₂Pos_block _ _ hSame p hp N hN σ)).trans
-    (sameMPV₂_block_toTensorFromBlocks μB blocksB p N σ)
+    (sameMPV_block_toTensorFromBlocks μB blocksB p N σ)
 
-end SameMPV₂Blocking
+end SameMPVBlocking
 
 /-! ## Weight transport under blocking -/
 

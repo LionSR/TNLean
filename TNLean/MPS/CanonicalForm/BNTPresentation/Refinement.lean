@@ -774,7 +774,7 @@ theorem
       ref.ambientCoisometric (fun i ↦ ref.reconstructGrouped i)
   have hGauge : GaugeEquiv ref.groupedTensor B :=
     ⟨X, fun _ ↦ rfl⟩
-  exact hCoisometry.trans (SameMPV₂.toSameMPV₂Pos hGauge.sameMPV).symm
+  exact hCoisometry.trans (SameMPV.toSameMPV₂Pos hGauge.sameMPV).symm
 
 /-- A nonempty family of displayed blocks yields a BNT presentation of the original tensor.
 

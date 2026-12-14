@@ -574,7 +574,7 @@ family at chain
 length `2`, where `ketLeftMul_eq_braRightMul_of_commute_of_isInjective`
 (`TNLean/MPS/MPDO/InvariantProjection.lean`) applies directly to `M`'s own
 letters through injectivity's trace-pairing nondegeneracy — no horizontal
-canonical-form decomposition or `SameMPV₂` transport is needed.
+canonical-form decomposition or `SameMPV` transport is needed.
 
 The word invariance of the constructed cyclic projector transfers to the
 stacked tensor (`stackedTensor_ketLeftMul_invariant`), giving commutation with
