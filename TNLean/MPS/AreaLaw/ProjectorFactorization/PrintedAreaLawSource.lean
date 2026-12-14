@@ -7,6 +7,7 @@ import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
 import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.ContractionChain
 import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.Channel.Schmidt.Decomposition
 import QICLean.Analysis.Norm.RootChannel
@@ -28,10 +29,11 @@ the printed entropy bound at `ξ' = 6s`, with a constant depending only on the r
 The correction to the fixed-length iteration remains recorded in
 `docs/paper-gaps/hastings07_doubling_constants.tex`.
 
-**Local fix (positivity):** the boundary factor is positive semidefinite, rather than
-positive definite. At the enlarged length the positive factorization has the full
-source decay rate. The correction at a fixed length is recorded in
-`docs/paper-gaps/hastings07_lemma1_positivity_rate.tex`.
+**Local fix (positivity at fixed length):** the appendix gives a contraction and
+the note added gives a positive semidefinite contraction with a weaker decay
+rate at the original length. At the enlarged source length the positive version
+has the rate of Lemma 1. Mixing each factor with a small identity term gives
+strict positivity. See `docs/paper-gaps/hastings07_lemma1_positivity_rate.tex`.
 
 Source: Hastings, arXiv:0705.2024v4, eq. `lrb`, lines 96–112, and the main theorem,
 eqs. `entbd` and `smd`, lines 124–144.
@@ -307,6 +309,102 @@ theorem exists_projectorFactorization_posSemidef_source (R : ℕ) :
       (show 2 * (6 * lemmaOneEndpointLength R J Δ) ≤ 6 * s by linarith only [hs])))
   exact mul_le_mul (mul_le_mul_of_nonneg_left hpow hK) hdecay (Real.exp_pos _).le
     (mul_nonneg hK (pow_nonneg (by linarith only [hs, hζ]) _))
+
+section StrictPositiveFactorization
+
+open Matrix
+open scoped MatrixOrder
+
+private theorem exists_posDef_supported_approximation {L q : ℕ}
+    {X : Finset (Fin L)} {A : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (hA : A.PosSemidef) (hA1 : ‖A‖ ≤ 1) (hAX : ManyBody.IsSupportedOn A X)
+    {t : ℝ} (ht : 0 < t) (ht1 : t ≤ 1) :
+    ∃ B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
+      B.PosDef ∧ ‖B‖ ≤ 1 ∧ ManyBody.IsSupportedOn B X ∧ ‖B - A‖ ≤ 2 * t := by
+  let I : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := 1
+  let B := (1 - t) • A + t • I
+  have hI : I.PosDef := PosDef.one
+  have hI1 : ‖I‖ ≤ 1 := (IsStarProjection.one _).norm_le
+  have ht0 : 0 ≤ 1 - t := sub_nonneg.mpr ht1
+  have hB : B.PosDef := by
+    dsimp only [B]
+    rw [add_comm]
+    exact (hI.smul ht).add_posSemidef (hA.smul ht0)
+  refine ⟨B, hB, ?_, ?_, ?_⟩
+  · calc
+      ‖B‖ ≤ ‖(1 - t) • A‖ + ‖t • I‖ := norm_add_le _ _
+      _ = (1 - t) * ‖A‖ + t * ‖I‖ := by
+        rw [norm_smul, norm_smul, Real.norm_of_nonneg ht0, Real.norm_of_nonneg ht.le]
+      _ ≤ (1 - t) * 1 + t * 1 := by gcongr
+      _ = 1 := by ring
+  · change B ∈ ManyBody.supportedOperators (fun _ : Fin L ↦ Fin q) X
+    dsimp only [B, I]
+    rw [RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.real_smul_eq_coe_smul (K := ℂ)]
+    exact add_mem (Subalgebra.smul_mem _ hAX _) (Subalgebra.smul_mem _ (one_mem _) _)
+  · have hB : B - A = t • (I - A) := by
+      dsimp only [B]
+      rw [sub_smul, one_smul, smul_sub]
+      abel
+    rw [hB, norm_smul, Real.norm_of_nonneg ht.le, mul_comm 2 t]
+    exact mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (by linarith only [hI1, hA1])) ht.le
+
+/-- **Hastings' Lemma 1 with strictly positive factors.** Take the admissible
+Lieb–Robinson pair from `ManyBody.ChainInteraction.norm_heisenberg_commutator_le_hastings_source`.
+The factors are strictly positive contractions with the prescribed supports
+and with error at most `K s³ exp(-l/(6s))`, where `s = max(2v/Δ,80)` and
+`K` depends only on the range.
+
+Hastings, arXiv:0705.2024v4, Lemma 1, lines 246–267. The choice of an
+enlarged Lieb–Robinson length and the strict positivity perturbation are
+documented in `docs/paper-gaps/hastings07_lemma1_positivity_rate.tex`. -/
+theorem exists_projectorFactorization_posDef_source (R : ℕ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {J Δ : ℝ}, 0 ≤ J → 0 < Δ →
+      ∀ {L q : ℕ} [NeZero q] (h : ChainInteraction L q R) (_ : ∀ X, (h.term X).IsHermitian)
+          (_ : ∀ X, ‖h.term X‖ ≤ J) {E₀ : ℝ}
+      {Ω : EuclideanSpace ℂ (Fin L → Fin q)}, ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
+      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+      let s := max (2 * (40 * (chainLRVelocity R J - 1)) / Δ) 80
+      ∀ c l : ℕ, ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
+        OB.PosDef ∧ OL.PosDef ∧ OR.PosDef ∧ ‖OB‖ ≤ 1 ∧ ‖OL‖ ≤ 1 ∧ ‖OR‖ ≤ 1 ∧
+        ManyBody.IsSupportedOn OB (interval L (c - l) (c + l)) ∧
+        ManyBody.IsSupportedOn OL (interval L 0 c) ∧
+        ManyBody.IsSupportedOn OR (interval L 0 c)ᶜ ∧
+        ‖OB * OL * OR - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤
+          K * s ^ 3 * Real.exp (-(l / (6 * s))) := by
+  obtain ⟨K, hK, hfac⟩ := exists_projectorFactorization_posSemidef_source R
+  refine ⟨K + 6, by positivity, ?_⟩
+  intro J Δ hJ hΔ L q _ h hh hhJ E₀ Ω hΩ hgap hspan s c l
+  obtain ⟨OB, OL, OR, hB, hL, hR, -, hB1, hBs, hLs, hRs, herr⟩ :=
+    hfac hJ hΔ h hh hhJ hΩ hgap hspan c l
+  let t := Real.exp (-((l : ℝ) / (6 * s)))
+  have hs : (80 : ℝ) ≤ s := le_max_right _ _
+  have hs0 : 0 < s := by linarith only [hs]
+  have ht : 0 < t := Real.exp_pos _
+  have ht1 : t ≤ 1 := Real.exp_le_one_iff.mpr
+    (neg_nonpos.mpr (div_nonneg (Nat.cast_nonneg _) (by positivity)))
+  obtain ⟨B, hBpos, hBn, hBs', hBerr⟩ := exists_posDef_supported_approximation hB hB1 hBs ht ht1
+  obtain ⟨A, hApos, hAn, hAs, hAerr⟩ :=
+    exists_posDef_supported_approximation (nonneg_iff_posSemidef.mp hL.nonneg) hL.norm_le hLs ht ht1
+  obtain ⟨D, hDpos, hDn, hDs, hDerr⟩ :=
+    exists_posDef_supported_approximation (nonneg_iff_posSemidef.mp hR.nonneg) hR.norm_le hRs ht ht1
+  refine ⟨B, A, D, hBpos, hApos, hDpos, hBn, hAn, hDn, hBs', hAs, hDs, ?_⟩
+  have hBA := (norm_mul_sub_mul_le A OL B OB hBn hL.norm_le).trans (add_le_add hAerr hBerr)
+  have hBAn : ‖B * A‖ ≤ 1 :=
+    (Matrix.l2_opNorm_mul B A).trans
+      ((mul_le_mul_of_nonneg_right hBn (norm_nonneg A)).trans (by simpa using hAn))
+  have hBAD := (norm_mul_sub_mul_le D OR (B * A) (OB * OL) hBAn hR.norm_le).trans
+    (add_le_add hDerr hBA)
+  have hpow : 1 ≤ s ^ 3 := one_le_pow₀ (by linarith only [hs])
+  calc
+    _ ≤ ‖B * A * D - OB * OL * OR‖ +
+        ‖OB * OL * OR - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ :=
+      norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 2 * t + (2 * t + 2 * t) + K * s ^ 3 * t := add_le_add hBAD herr
+    _ ≤ (K + 6) * s ^ 3 * t := by
+      have h := mul_le_mul_of_nonneg_right hpow ht.le
+      linarith only [h]
+
+end StrictPositiveFactorization
 
 /-- The contraction form of Lemma 1 at the same admissible source length and rate as
 its positive form. Hastings, arXiv:0705.2024v4, Lemma 1, lines 246–267. -/

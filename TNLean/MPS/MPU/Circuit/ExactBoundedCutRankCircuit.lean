@@ -192,6 +192,31 @@ theorem exists_clean_exact_circuit_of_periodic_mpo_unitary
   exists_clean_exact_circuit_of_bounded_cutRank hd hN (MPOTensor.mpo M N) hU
     (cutRank_operatorCoefficientTensor_mpo_le_all M)
 
+open scoped Classical in
+/-- An open-boundary MPO that is unitary at the given length has an exact
+neighboring-pair circuit with clean auxiliaries. For fixed physical and bond
+dimensions the gate bound is polynomial and the auxiliary register is linear
+in the length. This proves the circuit conclusion of Section 4 in
+`docs/audits/2026-10-02_mpu_rank_two_circuits.tex` using the cut-rank bound. -/
+theorem exists_clean_exact_circuit_of_openBoundary_mpo_unitary
+    {d D N : ℕ} (hd : 2 ≤ d) (hN : 0 < N) (M : MPOTensor d D)
+    (l : Matrix Unit (Fin D) ℂ) (r : Matrix (Fin D) Unit ℂ)
+    (hU : (fun x y : Fin N → Fin d ↦
+      (l * MPOTensor.evalWord M (List.ofFn x) (List.ofFn y) * r) () ()) ∈
+        unitaryGroup (Cfg d N) ℂ) :
+    let U : Matrix (Cfg d N) (Cfg d N) ℂ := fun x y ↦
+      (l * MPOTensor.evalWord M (List.ofFn x) (List.ofFn y) * r) () ()
+    let : NeZero d := ⟨by omega⟩
+    ∃ C : Matrix (Cfg d (completeCircuitSiteCount d D N))
+        (Cfg d (completeCircuitSiteCount d D N)) ℂ,
+      IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (completeCircuitSiteCount d D N)))
+        (uniformCircuitResourceCoefficient d D * (D + 1) ^ 3 *
+          (2 * N) ^ (Nat.clog 2 D + 6)) C ∧
+      C * basisInclusion (completePhysicalConfigEmbedding (d := d) (D := D) (N := N)) =
+        basisInclusion (completePhysicalConfigEmbedding (d := d) (D := D) (N := N)) * U := by
+  exact exists_clean_exact_circuit_of_bounded_cutRank hd hN _ hU fun k ↦
+    cutRank_operatorCoefficientTensor_openBoundary_le M l r (by omega)
+
 end MPUCircuit
 
 end

@@ -212,6 +212,15 @@ virtual-boundary nondecay and virtual local covariance.
     identity.
 \end{lemma}
 
+\begin{proof}\leanok
+    Linearity in the inserted physical matrix gives $\E_{\mu u}=\mu\E_u$.
+    Each of the $N$ middle sites contributes one factor of $\mu$. For
+    $u=\mu\Id$, unitality makes the ordinary transfer map fix $\Id$;
+    evaluating the normalized trace gives $\mu^N$. If a unit-modulus
+    scalar twist fixes a nonzero matrix, that matrix is an untwisted
+    eigenmatrix of eigenvalue $\mu^{-1}$. Purity gives $\mu^{-1}=1$.
+\end{proof}
+
 \begin{lemma}[Twisted spectral-radius bound and peripheral rigidity]
     \label{lem:pgwsvc08_twisted_spectral_radius}
     \lean{MPSTensor.pureCanonical_twistedTransfer_spectral_lemma}
@@ -237,40 +246,17 @@ virtual-boundary nondecay and virtual local covariance.
     In addition, $\E_u$ has at most one eigenvalue of modulus one.
 \end{lemma}
 
-\begin{proof}
-    Let $\E_u(V)=\lambda V$.  Multiplication by $\Lambda V^\dagger$, the
-    trace, and Cauchy--Schwarz give
-    \begin{align}
-        |\lambda|\tr(V\Lambda V^\dagger)
-         & \le
-        \left(\sum_j\tr(V\widetilde A_j^\dagger\Lambda
-        \widetilde A_jV^\dagger)\right)^{1/2}
-        \left(\sum_j\tr(\widetilde A_j^\dagger V\Lambda V^\dagger
-        \widetilde A_j)\right)^{1/2} \\
-         & =\tr(V\Lambda V^\dagger).
-        \notag
-    \end{align}
-    Faithfulness of $\Lambda$ yields $|\lambda|\le1$.  Equality in
-    Cauchy--Schwarz is equivalent to
-    (\ref{eq:pgwsvc08_lemma1_condition}); conversely that relation makes
-    $e^{i\theta}$ an eigenvalue.  It also gives
-    $\E_A(V^\dagger V)=V^\dagger V$.  The fixed space of the pure canonical
-    transfer map is one-dimensional, so
-    $V^\dagger V=c\Id$ for some $c>0$.  Replacing $V$ by
-    $c^{-1/2}V$ makes it unitary without changing the intertwining relation.
-
-    If $V,V'$ are peripheral eigenmatrices with eigenvalues
-    $e^{i\theta},e^{i\theta'}$, respectively, the equality relations give the
-    exact identity
-    \begin{align}
-        \E_A(V^\dagger V')
-         & =e^{i(\theta'-\theta)}V^\dagger V'.
-        \notag
-    \end{align}
-    Purity leaves only the peripheral eigenvalue $1$, hence
-    $\theta'=\theta$ modulo $2\pi$.  The one-dimensional fixed space then
-    gives $V^\dagger V'\in\C\Id$, proving uniqueness of the peripheral
-    eigenvalue and its eigendirection.
+\begin{proof}\leanok
+    The faithful stationary density and the one-dimensional fixed space
+    give irreducibility by Lemma~\ref{lem:canonical_fixed_space_irreducible}.
+    Lemma~\ref{thm:irreducible_twisted_spectral_radius} bounds the spectral
+    radius by one and characterizes equality by the virtual covariance
+    equation. Evaluating that equation in the physical eigenbasis gives
+    (\ref{eq:pgwsvc08_lemma1_condition}) by
+    Lemma~\ref{lem:physical_eigenbasis_intertwining}. Since the untwisted
+    map has only one peripheral eigenvalue, $1$, the peripheral eigenvalue
+    and eigendirection of the twisted map are unique whenever they exist
+    by Lemma~\ref{thm:twisted_peripheral_eigendirection_unique}.
 \end{proof}
 
 \begin{theorem}[Printed physical endpoint criterion for string order]

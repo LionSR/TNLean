@@ -153,6 +153,13 @@ representative.
     gauge equivalent by the same matrix.
 \end{lemma}
 
+\begin{proof}\leanok
+    Transposition exchanges the two vectors in each real rank-one
+    matrix. Since $H^{-1}=H/2$, conjugation by $H$ effects this
+    exchange on the two letters. The intermediate gauges cancel in
+    every product, and the outer conjugation preserves the trace.
+\end{proof}
+
 \begin{lemma}[Properties of the review cluster-state tensor]\label{thm:cluster_review_transferred}
     \lean{MPSTensor.clusterTensorRMP_not_isInjective,
         MPSTensor.clusterTensorRMP_isNBlkInjective_two,
@@ -224,6 +231,12 @@ representative.
     $\MN{2}$. In particular, the cluster-state tensor is normal.
 \end{lemma}
 
+\begin{proof}\leanok
+    The four products in (\ref{eq:ex_cluster_blocked_products}) are
+    nonzero multiples of the matrix units between the two displayed
+    bases. They therefore span $\MN{2}$.
+\end{proof}
+
 \begin{remark}\label{rem:cluster_injective_blocked}
     Although the cluster-state tensor is not injective at length~$1$,
     the length-$2$ blocked tensor is injective. Using
@@ -255,6 +268,14 @@ representative.
     representation of $\Z_2 \times \Z_2$.
 \end{lemma}
 
+\begin{proof}\leanok
+    On the four products in (\ref{eq:ex_cluster_blocked_products}),
+    flipping the first label acts by virtual conjugation by $\sigma_z$,
+    and flipping the second acts by virtual conjugation by $\sigma_x$.
+    The conjugations preserve the periodic trace. Each physical flip
+    is an involution and the two act on distinct factors.
+\end{proof}
+
 \begin{lemma}[Anticommuting virtual gauges of the cluster-state symmetry]\label{thm:cluster_gauge_anticomm}
     \lean{MPSTensor.cluster_gauge_anticomm}
     \leanok
@@ -262,6 +283,11 @@ representative.
     Lemma~\ref{thm:cluster_z2z2_symmetric}, namely $V_1 = \sigma_z$ and
     $V_2 = \sigma_x$, anticommute ($V_1 V_2 = -V_2 V_1$).
 \end{lemma}
+
+\begin{proof}\leanok
+    Multiplying the two Pauli matrices gives
+    $\sigma_z\sigma_x=-\sigma_x\sigma_z$.
+\end{proof}
 
 \begin{definition}[Cluster-state factor system]\label{def:cluster_omega}
     \lean{MPSTensor.clusterOmega}
@@ -282,6 +308,12 @@ representative.
     is $-1$.
 \end{lemma}
 
+\begin{proof}\leanok
+    The formula in Definition~\ref{def:cluster_omega} gives one sign
+    in the order of the two generators and the opposite sign in the
+    reverse order, so their ratio is $-1$.
+\end{proof}
+
 \begin{lemma}[The cluster-state factor system is a $2$-cocycle]\label{thm:cluster_omega_cocycle}
     \lean{MPSTensor.clusterOmega_isCocycle}
     \leanok
@@ -290,6 +322,11 @@ representative.
     system of an explicit projective representation, so it represents an element
     of $H^2(\Z_2 \times \Z_2, \mathrm{U}(1))$.
 \end{lemma}
+
+\begin{proof}\leanok
+    Distributing the bilinear exponent $g_2 h_1$ in the two products
+    of the cocycle identity gives the same exponent modulo two.
+\end{proof}
 
 \begin{lemma}[The cluster-state $\Z_2 \times \Z_2$ phase is non-trivial]\label{thm:cluster_nontrivial_spt}
     \lean{MPSTensor.cluster_isNontrivialSPT}
@@ -302,6 +339,12 @@ representative.
     $H^2(\Z_2 \times \Z_2, \mathrm{U}(1)) \cong \Z_2$ is therefore non-trivial, so
     the cluster state realizes a non-trivial SPT phase.
 \end{lemma}
+
+\begin{proof}\leanok
+    By Lemma~\ref{lem:cluster_comm_phase_neg_one}, the commutator phase
+    is $-1$. A coboundary is symmetric because the group is abelian,
+    so its commutator phase would be one.
+\end{proof}
 
 \begin{lemma}[Virtual implementation of the cluster-state symmetry]
     \label{thm:cluster_twist_intertwine}

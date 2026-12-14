@@ -756,10 +756,8 @@
 \end{proof}
 
 % CPSV16 Theorem 3.11 (`thm:charact-MPS`), lines 543--562.
-% No Lean theorem currently derives this repeated-copy statement from literal
-% `IsCanonicalForm`; the proved direct-sum result below the source level has
-% one unit-weight copy of each distinct block.  The missing q-routing data are
-% the documented source obstruction in closed issue #2598 and
+% The literal virtual direct sum is characterized below. The missing
+% physical routing data are the source obstruction in closed issue #2598 and
 % docs/paper-gaps/cpsv16_rfp_isometry_scope.tex.
 % Formalization note: `CanonicalFormData` permits an omitted zero ambient
 % bond complement, but this implementation detail is not added to the source
@@ -787,10 +785,17 @@
     \end{align}
     The source specifies that $\bigoplus_{j,q}$ is a simultaneous direct sum in
     both the physical and virtual spaces \cite[lines~561--562]{Cirac2016MPDO_arXiv}.
-    However, it does not provide an explicit coordinate embedding for the physical
-    routing of $q$, a dimension constraint, or a $q$-indexed isometry equation.
-    Consequently, this statement remains unformalized pending clarification of the
-    coordinate-level routing in the source.
+    The physical routing of $q$ would require a coordinate embedding and
+    an isometry equation indexed by $q$. The displayed formula for $U$
+    is indexed only by $j$. Moreover, literal copies of one residual
+    tensor cannot be put in orthogonal physical summands by a common
+    physical isometry, by Lemma~\ref{lem:cpsv_rfp_copy_residual_orthogonality}.
+    For a literal virtual direct sum, the mixed
+    transfer between two copies forces their effective phases to agree,
+    as in Lemma~\ref{lem:cpsv_rfp_repeated_virtual_copies}. The reverse
+    implication of the displayed formula with independent phases fails
+    on a literal virtual direct sum by
+    Lemma~\ref{lem:cpsv_rfp_independent_virtual_copy_phases_counterexample}.
 
     \textbf{Local fix (square-root factor in canonical form):}
     CPSV prints a bare $\Lambda_j$ in Theorem~3.11, whereas the reference tensor
@@ -798,3 +803,79 @@
     forces the factor $\sqrt{\rho_j}$ used above. This repair is documented in
     \cite{gap:cpsv16_rfp_isometry_scope}.
 \end{theorem}
+
+\begin{lemma}[Physical orthogonality of copies]
+    \label{lem:cpsv_rfp_copy_residual_orthogonality}
+    \lean{MPSTensor.not_isResidualIsometryFamily_of_two_phase_copies}
+    \leanok
+    \uses{def:is_residual_isometry_family}
+    Let $U$ be a residual tensor with positive virtual dimension. Two
+    nonzero scalar multiples $cU$ and $c'U$ cannot form two sectors of a
+    joint residual isometry.
+\end{lemma}
+
+\begin{proof}\leanok
+    At any fixed pair of virtual coordinates, the diagonal Gram entry
+    of $cU$ and the mixed Gram entry of $cU$ and $c'U$ are nonzero scalar
+    multiples of the same squared norm. The isometry equation would make
+    the first entry one and the second zero.
+\end{proof}
+
+\begin{lemma}[Independent phases on copies of one representative]
+    \label{lem:cpsv_rfp_independent_virtual_copy_phases_counterexample}
+    \lean{MPSTensor.canonicalForm_opposite_scalar_copies_not_isTransferIdempotent}
+    \leanok
+    \uses{def:cpsv_canonical_form,def:mps_transfer_idempotence,def:is_residual_isometry_family}
+    The one-letter tensor $A^0=\operatorname{diag}(1,-1)$ is a canonical
+    tensor formed from two virtual copies of the scalar representative
+    $B^0=1$, with weights $1$ and $-1$. The representative satisfies
+    the joint residual-isometry equation, but the transfer of $A$ is
+    nonidempotent. Thus independent unit phases do not suffice in the
+    literal virtual reading of the displayed equation in
+    \cite[Theorem~3.11]{Cirac2016MPDO_arXiv}.
+\end{lemma}
+
+\begin{proof}\leanok
+    Each scalar block has identity transfer, and $U^0=1$ gives the isometry
+    on the one representative class. On the mixed virtual block of the
+    two copies the transfer is multiplication by $-1$, whose square is
+    multiplication by $1$.
+\end{proof}
+
+\begin{lemma}[Fixed points with repeated virtual copies]
+    \label{lem:cpsv_rfp_repeated_virtual_copies}
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.isTransferIdempotent_iff_copy_isometry}
+    \leanok
+    \uses{def:cpsv_canonical_form,def:bnt_cpsv,def:mps_transfer_idempotence,def:is_residual_isometry_family}
+    Fix a canonical-form decomposition of $A$ and its refinement into
+    phase classes $j$ and copies $q$. Write $B_j$ for the representative
+    tensor and write the unweighted copy as a gauge transform of
+    $\zeta_{j,q} B_j$, where $|\zeta_{j,q}|=1$. Let $w_{j,q}$ be the
+    original nonzero canonical weight of that copy. The transfer map of
+    $A$ is idempotent if and only if all three conditions hold:
+    \begin{enumerate}
+        \item Every $w_{j,q}$ has modulus one.
+        \item For each $j$, the product $w_{j,q}\zeta_{j,q}$ is independent of $q$.
+        \item The representatives have simultaneous decompositions
+              $B_j^i=X_j\sqrt{\rho_j}\,U_j^i X_j^{-1}$, with $\rho_j$ positive
+              diagonal of trace one and with the joint residual-isometry
+              equation over the representative labels $j$.
+    \end{enumerate}
+    The copies occupy separate virtual blocks and use the physical
+    isometry of their common representative.
+\end{lemma}
+\begin{proof}\leanok
+    Exact coisometric reconstruction and the block gauges preserve transfer
+    idempotence. On the retained direct sum, transfer idempotence is equivalent
+    to idempotence of the mixed map of every pair of blocks. The diagonal maps
+    force unit-modulus weights and idempotent representatives. For two copies
+    of the same representative, their mixed map, in the coordinates of that
+    representative, is its nonzero idempotent transfer map times
+    $w_{j,q}\zeta_{j,q}\overline{w_{j,q'}\zeta_{j,q'}}$. This scalar equals
+    one precisely when the two effective phases agree. Distinct representatives
+    have vanishing mixed maps. Their square-root decompositions yield the joint
+    residual-isometry equation. Conversely, the residual-isometry equation
+    gives the idempotent diagonal maps and the zero mixed maps between distinct
+    representatives. The phase equality then makes the mixed maps within each
+    class idempotent as well.
+\end{proof}

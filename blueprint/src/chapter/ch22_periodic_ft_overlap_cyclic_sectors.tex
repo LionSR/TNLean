@@ -297,6 +297,14 @@
     each nonzero blocked sector tensor is normal.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    The $m$-step transfer restricts to each cyclic corner. Its restriction
+    is irreducible, and on a nonzero corner its only peripheral eigenvalue
+    is $1$. Thus the blocked sector transfer is primitive, which gives
+    normality of its tensor.
+\end{proof}
+
 \begin{lemma}[No sector match implies asymptotic orthogonality]%
     \label{thm:periodic_overlap_zero_no_sector_match}
     \lean{MPSTensor.periodicOverlap_tendsto_zero_of_no_sector_match}
@@ -390,7 +398,8 @@
     \lean{MPSTensor.sectorMatch_propagation}
     \leanok
     \uses{def:periodic_tensor,def:cyclic_sector_decomp,lem:sector_overlap_succ_eq_cyclic_sector_decomp}
-    Let $A$ and $B$ be left-canonical tensors with period $m$, and let
+    Let $A$ and $B$ be periodic tensors with the same period $m$ and the
+    same total bond dimension, and let
     $\bar A\sim\bigoplus_uA_u$ and $\bar B\sim\bigoplus_vB_v$ be unit-weight
     cyclic sector decompositions whose sectors are left-canonical. Suppose
     $d_{u_0}=e_{v_0}$, $d_{u_0}\ne0$, and, after identifying the virtual spaces,
@@ -398,6 +407,15 @@
     is an equality $d_{u_0+l}=e_{v_0+l}$ and, after this identification,
     $A_{u_0+l}\sim_{\mathrm{gp}}B_{v_0+l}$.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    A match of nonzero sectors gives a peripheral eigenvector for their
+    mixed transfer. Cyclic transport takes this eigenvector to the next
+    pair of sectors. The next pair is again nonzero and has equivalent
+    sector tensors by the normal overlap criterion. Iterating around the
+    cycle gives the assertion.
+\end{proof}
 
 \begin{lemma}[Finite-cycle coboundary]\label{lem:finite_cycle_coboundary}
     \lean{Fin.exists_succ_coboundary_of_prod_eq_one}

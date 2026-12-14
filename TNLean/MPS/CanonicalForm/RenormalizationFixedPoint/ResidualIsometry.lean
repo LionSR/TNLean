@@ -220,6 +220,28 @@ lemma residual_isometry_entry_of_mixedMapLM_eq_zero
   rw [← Matrix.sum_apply, ← Kraus.mixedMapLM_apply, h]
   simp
 
+/-- The entries of the cross-isometry equation determine the mixed transfer
+operator. This is the converse of
+`residual_isometry_entry_of_mixedMapLM_eq_zero` from arXiv:1606.00608,
+equation `III_isometry`, line 551. -/
+theorem mixedMapLM_eq_zero_of_residual_entries
+    (U : MPSTensor d D₁) (V : MPSTensor d D₂)
+    (h : ∀ a b a' b', ∑ i, U i a b * star (V i a' b') = 0) :
+    Kraus.mixedMapLM U V = 0 := by
+  apply LinearMap.ext
+  intro Y
+  ext a a'
+  simp only [Kraus.mixedMapLM_apply, Matrix.sum_apply, Matrix.mul_apply,
+    Matrix.conjTranspose_apply, LinearMap.zero_apply, Matrix.zero_apply]
+  simp_rw [Finset.sum_mul, mul_right_comm (U _ _ _) (Y _ _) (star (V _ _ _))]
+  rw [Finset.sum_comm]
+  apply Finset.sum_eq_zero
+  intro b' _
+  rw [Finset.sum_comm]
+  apply Finset.sum_eq_zero
+  intro b _
+  rw [← Finset.sum_mul, h, zero_mul]
+
 end Cancellation
 
 /-! ## Per-block renormalization fixed point -/

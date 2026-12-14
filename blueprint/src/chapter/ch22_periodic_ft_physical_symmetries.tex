@@ -183,7 +183,16 @@
     \leanok
     \uses{thm:cor_4_1_projective_rep,thm:cor_4_1_projective_rep_cocycle}
     Under the periodic projective-rigidity hypothesis
-    (Definition~\ref{def:periodic_projective_rigidity}), if $D>0$, then the
-    virtual gauge family defines a projective representation of $G$ on the bond
-    space whose factor system is a $2$-cocycle.
+    (Definition~\ref{def:periodic_projective_rigidity}), there is a projective
+    representation of $G$ on the bond space with the intertwining relation
+    of Lemma~\ref{thm:cor_4_1_projective_rep}. If $D>0$, its factor system is
+    a $2$-cocycle.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    Apply the periodic projective representation lemma to the prescribed
+    physical action. When the bond space is nonzero, associativity of the
+    virtual gauges and cancellation of the invertible gauge give the
+    cocycle identity.
+\end{proof}

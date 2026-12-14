@@ -1018,6 +1018,12 @@ gauge transformation preserving $\Coeff_A$.
     \end{align}
 \end{lemma}
 
+\begin{proof}\leanok
+    In the expanded contraction, sum first over the shared gauge index
+    on each edge. The displayed inverse relation identifies the remaining
+    two indices, leaving the original coefficient.
+\end{proof}
+
 \begin{lemma}[Gauge equivalence implies same state]%
     \label{thm:GaugeEquiv_sameState}
     \lean{TNLean.PEPS.GaugeEquiv.sameState}
@@ -1025,6 +1031,11 @@ gauge transformation preserving $\Coeff_A$.
     \uses{def:GaugeEquivPEPS,def:peps_same_state,thm:applyGauge_stateCoeff}
     If $A \sim B$, then $\Coeff_A(\sigma) = \Coeff_B(\sigma)$ for all $\sigma$.
 \end{lemma}
+
+\begin{proof}\leanok
+    After identifying the bond dimensions, write $B=A^X$ and apply
+    Lemma~\ref{thm:applyGauge_stateCoeff} at each physical configuration.
+\end{proof}
 
 \subsection{Vertex injectivity and the local inverse}
 
@@ -1462,6 +1473,12 @@ Section~\ref{sec:peps_edge_middle}.
     If $\partial_e(\eta)=\beta$, then $\eta|_u=\beta_u$.
 \end{lemma}
 
+\begin{proof}\leanok
+    Both configurations prescribe the same value on the distinguished edge
+    and the same residual values on the other edges incident to the left
+    endpoint. These data determine the local configuration.
+\end{proof}
+
 \begin{lemma}[Right endpoint reconstruction for compatible boundary data]%
     \label{thm:peps_edgeRightLocalConfig_eq_of_boundaryMatches}
     \lean{TNLean.PEPS.edgeRightLocalConfig_eq_of_boundaryMatches}
@@ -1469,6 +1486,12 @@ Section~\ref{sec:peps_edge_middle}.
     \uses{def:peps_edgeBoundaryMatches,def:peps_edgeRightLocalConfig}
     If $\partial_e(\eta)=\beta$, then $\eta|_v=\beta_v$.
 \end{lemma}
+
+\begin{proof}\leanok
+    Both configurations prescribe the same value on the distinguished edge
+    and the same residual values on the other edges incident to the right
+    endpoint. These data determine the local configuration.
+\end{proof}
 
 \begin{definition}[Boundary data with an inserted edge matrix]%
     \label{def:peps_edgeInsertedBoundaryConfig}

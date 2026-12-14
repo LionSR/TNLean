@@ -278,9 +278,13 @@ sum of Hamiltonians on two factors is a product vector
 
 \begin{lemma}[Regional coordinates of the replica exchange]
     \label{thm:peps_reset_regional_coordinates}
+    \lean{ManyBody.replicaSwap_inl_of_mem, ManyBody.replicaSwap_inl_of_notMem,
+        ManyBody.replicaSwap_inr_of_mem, ManyBody.replicaSwap_inr_of_notMem,
+        quantumRelativeEntropy_product_marginals}
+    \leanok
     For disjoint regions $R,C$ and $Q=(R\cup C)^c$, in replica coordinates $\mathcal X_R\times\mathcal X_C\times\mathcal X_Q$, the operator $F_R$ swaps the two $\mathcal X_R$ registers and fixes the other four registers, and any unit vector $\Omega$ satisfies $D(\rho_{RC}\,\|\,\rho_R\otimes\rho_C)=I_\Omega(R:C)$.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     The action of $F_R$ follows from $R\cap C=R\cap Q=\varnothing$, and $D(\rho_{RC}\,\|\,\rho_R\otimes\rho_C)=S(\rho_R)+S(\rho_C)-S(\rho_{RC})=I_\Omega(R:C)$.
 \end{proof}
 
@@ -348,8 +352,8 @@ sum of Hamiltonians on two factors is a product vector
 
 \begin{lemma}[A supported unitary and the mutual information of untouched sets]
     \label{lem:lattice_supported_unitary_entropy}
-    \lean{ManyBody.regionMutualInformation_le_of_supported_unitary}
     \leanok
+    \uses{thm:al_amp_entropy_comparison}
     Let $X,J\subseteq\Lambda$ be disjoint on a finite lattice $\Lambda$ with local space $\C^q$, and let $\varphi,\eta$ be unit vectors with $I_\eta(X:J)=0$. If $U$ is a unitary supported on $S\subseteq\Lambda\setminus(X\cup J)$, then $U=\id_X\otimes U_2$ on $\mathcal H_X\otimes\mathcal H_{\Lambda\setminus X}$ and
     \begin{align}
         I_\varphi(X:J) & \le8\sqrt{\lVert U\varphi-\eta\rVert}\,\log(e\,q^{|X|}).
@@ -402,6 +406,7 @@ sum of Hamiltonians on two factors is a product vector
 \begin{theorem}[Gapped ground vectors of a sum of factor Hamiltonians]
     \label{thm:area_law_product_ground_state}
     \lean{ManyBody.exists_isGapped_factors_of_kronecker_sum}
+    \leanok
     Let $H=H_A\otimes I+I\otimes H_B$ with $H_A,H_B$ Hermitian. If a unit
     vector $\omega$ satisfies $H\omega=E_0\omega$ and
     $H-E_0I\ge\Delta(I-|\omega\rangle\langle\omega|)$ with $\Delta>0$, then

@@ -24,6 +24,7 @@ import TNLean.MPS.RFP.MainMPSConditional
 import TNLean.MPS.RFP.NNCPHMultiSector
 import TNLean.MPS.RFP.PhaseOscillation
 import TNLean.MPS.RFP.PhysicalObservableRealization
+import TNLean.MPS.RFP.PurificationRepeatedCopies
 import TNLean.MPS.RFP.ResidualFamilyCommutation
 import TNLean.MPS.RFP.ResidualFamilySupport
 import TNLean.MPS.RFP.ResidualWordSpan

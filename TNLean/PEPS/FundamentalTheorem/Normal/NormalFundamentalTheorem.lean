@@ -68,9 +68,9 @@ its `R`-incident edges. -/
 theorem regionProd_congr {A : Tensor G d} (R : Finset V) (σ : V → Fin d)
     {ζ ζ' : VirtualConfig A}
     (h : ∀ e : Edge G, ManyBody.IsRegionIncidentEdge (G := G) R e → ζ e = ζ' e) :
-    (∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (σ w.1)) =
-      ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ' ie.1) (σ w.1) := by
-  exact regionProd_subtype_congr R (fun w => σ w.1) h
+    (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w.val)) =
+      ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ' ie.val) (σ w.val) := by
+  exact regionProd_subtype_congr R (fun w => σ w.val) h
 
 /-! ### Identity insertion on a region boundary edge
 
@@ -90,7 +90,7 @@ theorem regionInsertedCoeff_identity (A : Tensor G d) (R : Finset V)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f
-        (1 : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) σ τ =
+        (1 : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) σ τ =
       ∑ μ : RegionBoundaryConfig (G := G) A R,
         regionBlockedWeight (G := G) A R μ σ *
           regionBlockedWeight (G := G) A (Finset.univ \ R)
@@ -152,11 +152,9 @@ specialization of the general normal theorem of arXiv:1804.04964, Section 3
 injectivity (blocking into three injective regions around every edge, and
 one-site-different injective regions with injective complements), not
 single-vertex injectivity. Under vertex injectivity the gauge follows from the
-injective Fundamental Theorem `fundamentalTheorem_PEPS`, so the region blocking
-hypotheses are not used. The general region-injective theorem remains open: the
-missing step is the region-level insertion-algebra isomorphism that produces the
-per-edge gauge after blocking, recorded as remaining obligation 4 of
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`. -/
+injective Fundamental Theorem `fundamentalTheorem_PEPS`. The region-injective
+comparison is `TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars`.
+See `docs/paper-gaps/peps_normal_ft_section3_route.tex`. -/
 theorem fundamentalTheorem_normalPEPS_of_vertexInjective (A B : Tensor G d)
     (hA : A.IsInjective) (hB : B.IsInjective)
     (hAB : SameState A B)
@@ -183,13 +181,13 @@ theorem regionInsertedCoeff_identity_eq_doubleSum (A : Tensor G d) (R : Finset V
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f
-        (1 : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) σ τ =
+        (1 : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) σ τ =
       ∑ p ∈ Finset.univ.filter
           (fun p : VirtualConfig A × VirtualConfig A =>
             regionBoundaryLabel (G := G) A R p.1 = regionBoundaryLabel (G := G) A R p.2),
-        (∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => p.1 ie.1) (σ w)) *
+        (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => p.1 ie.val) (σ w)) *
           ∏ w : {w : V // w ∈ Finset.univ \ R},
-            A.component w.1 (fun ie => p.2 ie.1) (τ w) := by
+            A.component w.val (fun ie => p.2 ie.val) (τ w) := by
   classical
   rw [regionInsertedCoeff_identity]
   -- Expand each blocked-region weight as a filtered sum over global configurations.
@@ -198,21 +196,21 @@ theorem regionInsertedCoeff_identity_eq_doubleSum (A : Tensor G d) (R : Finset V
   rw [show (∑ μ : RegionBoundaryConfig (G := G) A R,
         (∑ ζ ∈ Finset.univ.filter
             (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ),
-          ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (σ w)) *
+          ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
           ∑ ξ ∈ Finset.univ.filter
             (fun ξ : VirtualConfig A =>
               regionBoundaryLabel (G := G) A (Finset.univ \ R) ξ =
                 regionComplementBoundaryConfig (G := G) A R μ),
             ∏ w : {w : V // w ∈ Finset.univ \ R},
-              A.component w.1 (fun ie => ξ ie.1) (τ w)) =
+              A.component w.val (fun ie => ξ ie.val) (τ w)) =
       ∑ μ : RegionBoundaryConfig (G := G) A R,
         ∑ ζ ∈ Finset.univ.filter
             (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ),
           ∑ ξ ∈ Finset.univ.filter
             (fun ξ : VirtualConfig A => regionBoundaryLabel (G := G) A R ξ = μ),
-            (∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (σ w)) *
+            (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
               ∏ w : {w : V // w ∈ Finset.univ \ R},
-                A.component w.1 (fun ie => ξ ie.1) (τ w) from ?_]
+                A.component w.val (fun ie => ξ ie.val) (τ w) from ?_]
   · -- Reindex the triple sum (μ, ζ, ξ) onto the boundary-agreement pair sum.
     simp only [Finset.sum_filter]
     rw [Fintype.sum_prod_type]
@@ -251,7 +249,7 @@ theorem regionInsertedCoeff_one_eq_stateCoeff (A : Tensor G d) (R : Finset V)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f
-        (1 : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) σ τ =
+        (1 : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) σ τ =
       regionInteriorBondProd (G := G) A R •
         stateCoeff A (assembleRegionσ (V := V) (d := d) R σ τ) := by
   rw [regionInsertedCoeff_identity_eq_doubleSum (G := G) A R f σ τ,

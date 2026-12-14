@@ -380,9 +380,15 @@
         w(\sigma_n,\tau_n;\sigma_{n+1},\tau_{n+1}).
         \notag
     \end{align}
-    In the virtual trace there is precisely one potentially nonzero cyclic
-    virtual configuration.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    The row of the matrix unit at site $n$ forces the virtual label there
+    to be $(\sigma_n,\tau_n)$. The column required at site $n$ is then
+    $(\sigma_{n+1},\tau_{n+1})$ by cyclic contraction. Thus the trace sum
+    reduces to the product of the stated weights.
+\end{proof}
 
 \begin{definition}[Fixed tensor for a bond-product family]
     \label{def:mpdo_fixed_bond_product_tensor}

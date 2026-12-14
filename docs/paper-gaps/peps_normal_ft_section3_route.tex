@@ -3065,12 +3065,16 @@ connectivity hypothesis proved strictly necessary in
           ($n\ge 2L+1$, $m\ge 2K+1$, $L,K>0$) is proved in full in
           \path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex} (\path{resolved}),
           closing the last open proof obligation of Section~\path{normal_alt}.
-    \item The connectivity-free reading of the arbitrary-graph normal
-          Fundamental Theorem is refuted by an explicit disconnected-graph
-          counterexample in
+    \item The scalar-free conclusion of the arbitrary-graph normal
+          Fundamental Theorem is refuted by the three-isolated-vertex
+          example in
           \path{docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex}
-          (\path{false-source}, \path{resolved}), so connectivity is a
-          necessary correction rather than a removable restriction.
+          (\path{false-source}, \path{resolved}). Retaining nonzero vertex
+          scalars with total product one yields the arbitrary-graph
+          statement
+          \leanid{TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars}.
+          Its edge gauges are unique up to nonzero scalars. On a connected
+          graph the vertex scalars can all be absorbed into the gauges.
     \item Open-rectangle boundary blockings without periodicity lie outside
           the cited periodic Theorem~3 (whose periodic square-lattice form is
           complete at $n,m\ge 7$) and are refuted under the abstract

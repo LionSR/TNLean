@@ -394,7 +394,9 @@ private theorem exists_left_simultaneous_svd_of_operatorSchmidtRank_two
   exact ⟨A, B, L, R, ![d0, d1], hU_sum, hB_mem, fun t ↦ by fin_cases t <;> assumption,
     fun X hX ↦ by obtain ⟨d, hd⟩ := hdiag_le hX; exact ⟨d, hd.symm⟩⟩
 
-private theorem operatorSchmidtRank_diagonal_prod
+/-- The operator Schmidt rank of a diagonal bipartite operator is the rank of
+the coefficient matrix indexed by the two factors. -/
+theorem operatorSchmidtRank_diagonal_prod
     {m n : Type*} [Fintype m] [DecidableEq m] [Finite n] [DecidableEq n]
     (M : Matrix m n ℂ) :
     operatorSchmidtRank (diagonal (fun p : m × n ↦ M p.1 p.2)) = M.rank := by

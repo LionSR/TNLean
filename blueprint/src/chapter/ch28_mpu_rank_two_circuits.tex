@@ -272,10 +272,11 @@ proof, rather than providing a circuit complexity lower bound.
     forces $|a|=3$, a contradiction.
 \end{proof}
 
-% The Schmidt-space identifications in the next theorem are not yet
-% formalized. The matrix identities and obstructions above are formalized.
 \begin{lemma}[A Schmidt-space obstruction at rank four]
     \label{thm:mpu_spin_one_schmidt_obstruction}
+    \lean{MPUSchmidtObstruction.reflection_schmidt_rank_and_leftSpace,
+        MPUSchmidtObstruction.qubitReflection_schmidt_rank_and_leftSpace}
+    \leanok
     The spin-one reflection has operator Schmidt rank four and left
     Schmidt space $W$. Its three-qubit extension has the same rank
     and left Schmidt space $\widehat W$.
@@ -283,13 +284,15 @@ proof, rather than providing a circuit complexity lower bound.
     even one unitary element.
 \end{lemma}
 \begin{proof}
+    \leanok
     \uses{thm:mpu_spin_one_reflection,thm:mpu_qubit_unitary_space_obstruction}
     The four left factors $I,J_1,J_2,J_3$ are linearly independent,
     as are the four right factors $I,\sigma_1,\sigma_2,\sigma_3$.
     In the extension, replace the left identity coefficient by $D$
     and the spin matrices by $J_a\oplus0$.
-    Both factor families remain independent. Their spans are precisely
-    the stated spaces.
+    Both factor families remain independent. Thus the rank is four
+    in each case. The left block spans are contained in the indicated
+    four-dimensional spaces, so equality of dimensions identifies them.
 \end{proof}
 
 \begin{lemma}[The rational controlled Pauli operator]
@@ -339,34 +342,61 @@ proof, rather than providing a circuit complexity lower bound.
     by linearity of the displayed coefficients.
 \end{proof}
 
+\begin{lemma}[The controlled Pauli operator at the first cut]
+    \label{thm:mpu_pauli_control_first_cut}
+    \lean{MPUPauliControl.operatorBlockSpan_witness,
+        MPUPauliControl.operatorSchmidtRank_witness}
+    \leanok
+    \uses{thm:mpu_pauli_control_unitary,thm:mpu_pauli_control_space_obstruction}
+    The controlled Pauli operator has Schmidt rank three across the cut
+    between its target and its controls. Its right Schmidt space is
+    the three-dimensional space of matrices
+    $\operatorname{diag}(v\cdot n_j)$, for $v\in\mathbb C^3$, and
+    contains no unitary.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Every block in the target coordinates is a linear combination of the
+    three control coefficients. The $(0,0)$ block gives the coefficient of
+    $\sigma_3$, and the sum and the difference of the off-diagonal blocks
+    recover the coefficients of $\sigma_1$ and $\sigma_2$. Hence the
+    span is the control coefficient space. Its dimension and the unitary
+    obstruction are given by
+    Lemma~\ref{thm:mpu_pauli_control_space_obstruction}.
+\end{proof}
+
 \begin{lemma}[A Schmidt-space obstruction at bond dimension three]
     \label{thm:mpu_pauli_control_schmidt_obstruction}
+    \lean{MPUPauliControl.exists_witness_openBoundary}
+    \leanok
     There is a four-qubit unitary with an open-boundary matrix product
     representation of bond dimensions $3,3,2$ whose right Schmidt
     space at the first cut contains no unitary matrix.
 \end{lemma}
 \begin{proof}
-    \uses{thm:mpu_pauli_control_unitary,thm:mpu_pauli_control_space_obstruction}
+    \leanok
+    \uses{thm:mpu_pauli_control_unitary,thm:mpu_pauli_control_first_cut}
     Let $q_0=e_1$, $q_1=e_2$, $q_2=e_3$,
     $q_3=(3e_1+4e_2)/5$, and
     $O=I-2\mathbf 1\mathbf 1^T/3$, with $\mathbf 1=(1,1,1)^T$.
     Define $n_j=q_j$ and $n_{j+4}=Oq_j$ for $0\leq j<4$.
     The controlled Pauli operator
     $V=\sum_{j=0}^7(n_j\cdot\sigma)\otimes|j\rangle\langle j|$
-    is unitary. At the second cut its coefficient vectors
-    $(q_j,Oq_j)$ span a space of dimension three; at the last cut
-    the right factors are diagonal one-qubit matrices.
-    Its right Schmidt space at the first cut consists of
-    $\operatorname{diag}(v\cdot n_j)$, for $v\in\mathbb C^3$.
-    Unitarity would give $|v_1|=|v_2|=|v_3|=1$ and
-    $\operatorname{Re}(v_a\overline{v_b})=0$ for all distinct $a,b$.
-    The mixed vector $q_3$ gives the first orthogonality equation,
-    and $Oe_1,Oe_2$ give the other two. Three nonzero pairwise
-    orthogonal vectors in the real plane $\mathbb C$ are impossible.
+    is unitary. Take the three Pauli coefficients as the first bond
+    labels. The first control applies either the identity or $O$ on this
+    three-dimensional bond. The second control selects the vector $q_j$
+    using its bit and a final binary bond label. The last control fixes
+    that label to equal its bit. Each control letter vanishes on an
+    off-diagonal physical pair. Contracting these letters yields $V$
+    with the indicated bond dimensions.
+    Lemma~\ref{thm:mpu_pauli_control_first_cut} gives the right Schmidt
+    space and the obstruction at the first cut.
 \end{proof}
 
 \begin{lemma}[Exact controlled Pauli circuits]
     \label{thm:mpu_orthogonal_walk_circuits}
+    \lean{MPUPauliControl.orthogonalWalk_circuits}
+    \leanok
     Let $n_0\in\mathbb R^3$ be a unit vector and $O_i\in O(3)$.
     Put $n(x)=O_1^{x_1}\cdots O_n^{x_n}n_0$ and
     $U=\sum_x(n(x)\cdot\sigma)\otimes|x\rangle\langle x|$.
@@ -378,6 +408,12 @@ proof, rather than providing a circuit complexity lower bound.
 \end{lemma}
 \begin{proof}
     \uses{thm:mpu_pauli_control_unitary}
+    \leanok
+    Take the target tensor to be the row of Pauli matrix entries.
+    Each control tensor acts on the three Pauli coefficients by
+    $O_i^{x_i}$ on a diagonal physical letter and vanishes on an
+    off-diagonal letter. Absorb the right boundary vector $n_0$
+    into the last control tensor. This gives the bond bound.
     With $s_i=\det O_i$ and $R_i=s_iO_i\in SO(3)$,
     a rotation through angle $\theta$ about unit axis $u$ lifts to
     $V_i=\cos(\theta/2)I-i\sin(\theta/2)(u\cdot\sigma)$.
@@ -390,47 +426,1490 @@ proof, rather than providing a circuit complexity lower bound.
     each $s_i=-1$ contributes a $Z$ on its control.
     On a line, moving the target past the controls during the first
     product and returning it during the second uses two sweeps of
-    adjacent swaps and restores every logical position.
+    adjacent swaps and restores every logical position. This uses at
+    most $4n$ adjacent two-qubit gates and at most $4n+2$ layers,
+    including the one-qubit layers.
+\end{proof}
+
+\begin{lemma}[Contractive letters for a normalized operator]
+    \label{lem:mpu_controlled_target_contractive_letters}
+    \lean{MPUCircuit.exists_contractive_normalized_operator_coeff}
+    \leanok
+    Let $U$ be a unitary on $N\geq1$ sites of local dimension $d\geq1$,
+    with an open-boundary matrix product representation. The coefficient
+    tensor of $d^{-N/2}U$ has an open-boundary representation with no
+    larger bond dimension at any cut and with every letter of operator
+    norm at most one.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Unitarity gives $\operatorname{tr}(U^\dagger U)=d^N$, so the
+    normalized coefficient tensor has Euclidean norm one. The
+    successive isometric decomposition gives letters $A_i$ at each
+    site satisfying $\sum_i A_i^\dagger A_i=I$, with no increase
+    in the bond dimensions. The vertical stack of the $A_i$ is an
+    isometry. Each letter is a row restriction of that stack.
+\end{proof}
+
+\begin{lemma}[Error accumulation for contractive letters]
+    \label{lem:mpu_controlled_target_contraction_error}
+    \lean{MPUCircuit.norm_approximateContraction_sub_le_of_entrywise}
+    \leanok
+    Let $A_i$ be a sequence of rectangular contractions with dimensions
+    bounded by $D$, and let $B_i$ differ entrywise from $A_i$ by at most
+    $\kappa\geq0$. Suppose $x_0=y_0$, $\|x_0\|\leq1$,
+    $x_{i+1}=A_i x_i$, and $\|y_{i+1}-B_i y_i\|\leq\eta$ with
+    $\eta\geq0$. If $ND\kappa\leq1$, then
+    \[
+        \|y_N-x_N\|\leq e\,N(D\kappa+\eta).
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    The Frobenius bound gives $\|B_i-A_i\|\leq D\kappa$. Since
+    $\|x_i\|\leq1$, the errors satisfy
+    $E_{i+1}\leq(1+D\kappa)E_i+D\kappa+\eta$ and $E_0=0$.
+    Induction gives $E_N\leq N(D\kappa+\eta)(1+D\kappa)^N$, and
+    $(1+D\kappa)^N\leq\exp(ND\kappa)\leq e$.
+\end{proof}
+
+\begin{lemma}[Lower bound for a computed column pivot]
+    \label{lem:mpu_computed_target_pivot}
+    \lean{MPUCircuit.column_residual_norm_ge_of_approximate_pivot}
+    \leanok
+    Suppose $M$ has $q$ rows and satisfies $\|Mx\|\geq a\|x\|$ with
+    $a\geq0$. Let $r=M e_j-w$, where $w$ belongs to the span of
+    selected columns other than column $j$. If each entry of $v$
+    differs from the corresponding entry of $r$ by at most $\delta$
+    and $|v_k|$ is maximal, then $|r_k|\geq a/\sqrt q-2\delta$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Write $w=Mx$ with $x_j=0$. Then $\|e_j-x\|\geq1$ and
+    $\|r\|\geq a$, so an exact entry has modulus at least $a/\sqrt q$.
+    Passing to the computed entry loses at most $\delta$, taking the
+    largest computed entry can only increase the modulus, and passing
+    back to the exact entry loses at most another $\delta$.
+\end{proof}
+
+\begin{lemma}[Stability of a complex Givens update]
+    \label{lem:mpu_computed_target_givens_step}
+    \lean{MPUCircuit.givensPair_mem_unitaryGroup,MPUCircuit.givensPair_mulVec,MPUCircuit.norm_givensPair_sub_le,MPUCircuit.norm_givensPair_sub_givensPair_zero_le,MPUCircuit.norm_givensRowStep_sub_le}
+    \leanok
+    For a nonzero pair $(a,b)$ of length $r$, the matrix
+    \[
+        G(a,b)=r^{-1}
+        \begin{pmatrix}\overline a&\overline b\\-b&a\end{pmatrix}
+    \]
+    is unitary and sends $(a,b)$ to $(r,0)$. For another nonzero pair
+    $(a',b')$, its change in operator norm is at most
+    \[
+        \frac{2}{r}\sqrt{|a-a'|^2+|b-b'|^2}.
+    \]
+    When $a\ne0$, replacing $b$ by zero changes the rotation by at
+    most $2|b|/|a|$.
+    Fix two distinct rows and a column. Let $\mathcal G(X)$ apply the
+    corresponding Givens rotation to the rows of $X$, using the two
+    entries in that column. If the pair in $X$ has length at least $s>0$
+    and $\|Y-X\|\leq s/4$, then
+    \[
+        \|\mathcal G(Y)-\mathcal G(X)\|
+        \leq (1+4\|X\|/s)\|Y-X\|.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The numerator has Gram matrix $r^2 I$ and sends $(a,b)$ to
+    $(r^2,0)$. The operator norm of the difference of two numerators is
+    the Euclidean distance of the input pairs. Normalizing divides this
+    error by $r$ and adds at most the same error from the difference of
+    the two lengths. The zero-entry bound follows by taking
+    $(a',b')=(a,0)$ and using $r\geq |a|$. Embedding the rotations on the chosen rows preserves
+    the bound on their difference. The entrywise error of the pair is
+    bounded by $\|Y-X\|$, so its length changes by at most
+    $2\|Y-X\|\leq s/2$. Expanding the difference of the two matrix products
+    gives the stated estimate.
+\end{proof}
+
+\begin{lemma}[Accumulated error with common pivot rows]
+    \label{lem:mpu_computed_target_givens_error}
+    \lean{MPUCircuit.norm_approximateGivens_sub_le}
+    \leanok
+    \uses{lem:mpu_computed_target_givens_step}
+    Consider $N$ exact Givens row updates $X_{i+1}=\mathcal G_i(X_i)$,
+    with prescribed row pairs and columns, and approximate updates
+    with $\|Y_{i+1}-\mathcal G_i(Y_i)\|\leq u$. Suppose
+    $\|Y_0-X_0\|\leq u$, $\|X_i\|\leq L$ and each exact pair has
+    length at least $s>0$ at the step where it is used.
+    Put $C=2+4L/s$. If $u\geq0$, $L\geq0$, and $C^N u\leq s/4$, then
+    $\|Y_i-X_i\|\leq C^i u$ for all $0\leq i\leq N$.
+\end{lemma}
+\begin{proof}\leanok
+    At step $i$ the induction bound gives $\|Y_i-X_i\|\leq s/4$.
+    Lemma~\ref{lem:mpu_computed_target_givens_step} and the local
+    arithmetic error give
+    \[
+        \|Y_{i+1}-X_{i+1}\|\leq u+(C-1)\|Y_i-X_i\|.
+    \]
+    The right-hand side is at most $C^{i+1}u$, since $C^i u\geq u$.
+\end{proof}
+
+\begin{lemma}[Triangular factor of an approximate unitary]
+    \label{lem:mpu_computed_target_triangular}
+    \lean{MPUCircuit.norm_upperTriangular_sub_one_le}
+    \leanok
+    Let $R$ be an upper triangular $q\times q$ matrix with real diagonal
+    entries at least $1/2$ and $\|R\|\leq 2$. If
+    $\|R^\dagger R-I\|\leq\gamma$ for $\gamma\geq0$, then
+    \[
+        \|R-I\|\leq q(2+4q)^q\gamma .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Put $C=2+4q$ and number the rows from zero. At row $i$, suppose every
+    earlier entry of $R-I$ is bounded by $C^i\gamma$. In the
+    $(i,j)$ Gram entry the terms from rows $\ell<i$ each contain
+    $R_{\ell i}$, whose modulus is at most $C^i\gamma$, and a second
+    entry of modulus at most two. The terms from rows after $i$ vanish.
+    The remaining term is $R_{ii}(R-I)_{ij}$ for $j\ne i$ and
+    $(R_{ii}+1)(R-I)_{ii}$ on the diagonal. Both factors multiplying
+    the error entry are at least $1/2$. Consequently row $i$ has every
+    entry bounded by $2\gamma+4q C^i\gamma\leq C^{i+1}\gamma$.
+    The operator norm is at most $q$ times the maximum entry modulus.
+\end{proof}
+
+\begin{lemma}[Boolean cost of word arithmetic]
+    \label{lem:mpu_computed_target_word_arithmetic}
+    \lean{MPUCircuit.blastAdd_correct_with_size,MPUCircuit.blastSub_correct_with_size,MPUCircuit.blastMul_correct_with_size,MPUCircuit.mkUlt_correct_with_size,MPUCircuit.blastUdiv_correct_with_size,MPUCircuit.ite_size_le}
+    \leanok
+    Given two existing unsigned $w$-bit words in a Boolean circuit, their
+    sum, difference, and product modulo $2^w$ can be computed by adding at
+    most $12w$, $24w$, and $3w+15w^2$ conjunctions, respectively. Their
+    unsigned comparison costs at most $6w$ conjunctions, and their
+    unsigned quotient costs at most $7w+36w^2$, with quotient zero when
+    the divisor is zero. Selecting between the words by an existing
+    bit costs at most $3w$ conjunctions. Negations can be attached to
+    wires.
+\end{lemma}
+\begin{proof}\leanok
+    Each full-adder stage uses at most twelve conjunctions, and its carry
+    alone costs at most six. Subtraction complements the subtrahend and
+    uses two additions. For multiplication, start with a conditional
+    partial word and add shifted words chosen by the other input's bits.
+    A conditional choice costs at most three conjunctions per bit, so each
+    shift-and-add stage costs at most $15w$. Compare unsigned words by
+    testing the carry of the sum of the first word, the complement of the
+    second, and one. That carry costs at most six conjunctions per bit.
+    Each of the $w$ quotient steps uses one subtraction, one comparison,
+    and two conditional choices. Testing for zero divisor and selecting
+    the corresponding output adds at most $7w$ conjunctions.
+\end{proof}
+
+\begin{lemma}[Fixed-point quotient and square root]
+    \label{lem:mpu_computed_target_fixed_point}
+    \lean{MPUCircuit.scaled_div_error,MPUCircuit.scaled_nat_div_error,MPUCircuit.sqrtBisect_eq_sqrt,MPUCircuit.sqrtBisect_word_eq_sqrt,MPUCircuit.scaled_sqrt_error,MPUCircuit.toNat_sqrtBisectWord}
+    \leanok
+    For nonnegative integers $a,b,f$ with $b>0$, set $s=2^f$. The
+    integer quotient of $sa$ by $b$, divided by $s$, approximates
+    $a/b$ from below with error less than $1/s$. More generally,
+    dividing an integer quotient and its exact value by any scale
+    $s>0$ gives a downward rounding error less than $1/s$.
+
+    To compute the integer square root of $n$, suppose
+    $\ell^2\leq n<h^2$ and $h-\ell\leq 2^k$. Bisect the interval,
+    retaining the midpoint as the lower endpoint if its square is at
+    most $n$, and as the upper endpoint otherwise. After $k$ steps
+    the lower endpoint is $\lfloor\sqrt n\rfloor$. In particular,
+    $w$ steps suffice from $[0,2^w)$ when $n<2^{2w}$.
+    For any positive scale $s$, the error of
+    $\lfloor\sqrt n\rfloor/s$ as an approximation to $\sqrt n/s$
+    lies in $[0,1/s)$.
+    The unsigned $w$-bit word recurrence agrees with the integer
+    recurrence for ordered endpoints with $h^2<2^w$ and $2<2^w$.
+\end{lemma}
+\begin{proof}\leanok
+    The quotient error is the remainder of $sa$ modulo $b$, divided
+    by $bs$. In the square-root search, each step preserves the lower
+    and upper square bounds. If the interval length is at most
+    $2^k$ for $k>0$, each half has integer length at most $2^{k-1}$.
+    A final interval of length one determines the integer square root.
+    The defining adjacent square bounds then give the error after scaling.
+    The midpoint lies between the endpoints, so its square and all
+    intermediate word arithmetic fit the stated width.
+\end{proof}
+
+\begin{lemma}[Reversible evaluation of a Boolean controller]
+    \label{lem:mpu_computed_target_boolean_evaluation}
+    \lean{MPUCircuit.evaluateAIGPrefix_has_schedule,MPUCircuit.evaluateAIG_apply_zero,MPUCircuit.isCleanImplementation_evaluatedAIG}
+    \leanok
+    A Boolean network of $m$ nodes built from input bits, constants, and
+    conjunctions with possible negation of the inputs can be evaluated
+    by $m$ reversible bit updates with one scratch bit per node.
+    The count includes the reserved constant node.
+    In a topological ordering, add each node's value modulo two to its
+    scratch bit. All scratch bits start at zero. A target operator can
+    be selected using the computed values, after which reversing the
+    evaluation restores all scratch bits exactly to zero.
+\end{lemma}
+\begin{proof}\leanok
+    Each update reads only the unchanged input or earlier scratch bits.
+    It is therefore an involution. Induction over the order of the nodes
+    gives the stated values in the scratch bits, since the current
+    scratch bit is still zero when it is first updated. Applying the
+    target operator leaves the input and scratch values fixed, so the
+    inverse sequence restores the initial workspace.
+\end{proof}
+
+\begin{lemma}[Gate count for reversible Boolean evaluation]
+    \label{lem:mpu_computed_target_boolean_gate_count}
+    \lean{MPUCircuit.isGateProduct_liftAIGPrefix,MPUCircuit.isGateProduct_liftAIG_compute_uncompute}
+    \leanok
+    The first $k$ nodes of the Boolean network can be evaluated
+    using at most $24576k$ one- and two-qubit gates.
+    If the network has $m$ nodes and the target operation uses at most
+    $K$ gates, evaluation followed by the target operation and the
+    inverse evaluation uses at most $K+49152m$ gates.
+\end{lemma}
+\begin{proof}\leanok
+    Each update acts on at most three qubits, namely the scratch bit
+    to be toggled and up to two control bits. The finite-dimensional
+    unitary synthesis bound gives at most $6(2^3)^4=24576$ gates
+    per update. Gate counts add under composition, and taking the
+    adjoint preserves the bound.
+\end{proof}
+
+\begin{lemma}[Synthesis of a target gate selected by one bit]
+    \label{lem:mpu_computed_target_single_bit}
+    \lean{MPUCircuit.targetControlledByBit_apply,MPUCircuit.isGateProduct_targetControlledByBit}
+    \leanok
+    Let $V$ be a unitary on $t$ target qubits, and let one qubit of a
+    disjoint register select $V$ on value $1$ and the identity on value
+    $0$. The selected operation preserves the control register and
+    uses at most $6(2^{t+1})^4$ one- and two-qubit gates.
+\end{lemma}
+\begin{proof}\leanok
+    Place the controlled matrix on the $t$ target qubits and the one
+    selecting qubit, and tensor it with the identity on all other
+    qubits. Its supporting Hilbert space has dimension $2^{t+1}$,
+    so finite-dimensional unitary synthesis gives the bound.
+\end{proof}
+
+\begin{lemma}[Selection of an ordered product of target gates]
+    \label{lem:mpu_computed_target_gate_product}
+    \uses{lem:mpu_computed_target_single_bit}
+    \lean{MPUCircuit.isGateProduct_targetByControlWord_list}
+    \leanok
+    Let $W_1,\dots,W_m$ be fixed unitaries on $t$ target qubits.
+    For each $j$ select $W_j$ by a specified bit of the control
+    register. On a given control word, the resulting target matrix
+    is the ordered product in which each unselected factor is the
+    identity. The whole operation uses at most $6m(2^{t+1})^4$
+    one- and two-qubit gates.
+\end{lemma}
+\begin{proof}\leanok
+    Each selected gate preserves the control word. Matrix
+    multiplication therefore acts separately on each target block
+    and preserves the order of its factors. Sum the gate bounds
+    for the $m$ individually selected operations.
+\end{proof}
+
+\begin{lemma}[Phase and rotation decomposition of the Givens step]
+    \label{lem:mpu_computed_target_givens_euler}
+    \lean{MPUCircuit.givensPair_eq_phase_rotation_phase,MPUCircuit.givensPair_eq_phase_rotation_phase_of_phase}
+    \leanok
+    Let $a\ne 0$ and $b\in\C$. Set $\theta=\arctan(|b|/|a|)$
+    and choose $\alpha,\beta$ with $|a|e^{i\alpha}=a$ and
+    $|b|e^{i\beta}=b$. In particular one may take
+    $\alpha=\arg a$ and $\beta=\arg b$, with $\arg 0=0$.
+    Write $D(\phi)=\operatorname{diag}(e^{i\phi},e^{-i\phi})$ and let
+    $R(\phi)$ be the real rotation with first column
+    $(\cos\phi,\sin\phi)^{\mathsf T}$. The normalized Givens matrix is
+    \[
+        \frac{1}{\sqrt{|a|^2+|b|^2}}
+        \begin{pmatrix}\overline a&\overline b\\-b&a\end{pmatrix}
+        = D\!\left(-\frac{\alpha+\beta}{2}\right)
+        R(-\theta)
+        D\!\left(-\frac{\alpha-\beta}{2}\right).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The cosine and sine of $\theta$ are the respective moduli of
+    $a$ and $b$ divided by the pair length. Multiplying the three
+    matrices gives the four entries by the polar formulas for
+    $a$ and $b$. This also works for $b=0$, when the rotation is
+    the identity and the two phase factors retain the pivot phase.
+\end{proof}
+
+\begin{lemma}[Synthesis with signed angle bits]
+    \label{lem:mpu_computed_target_binary_angles}
+    \uses{lem:mpu_computed_target_gate_product}
+    \lean{MPUCircuit.isGateProduct_targetRealRotation,MPUCircuit.isGateProduct_targetPairPhase,MPUCircuit.isGateProduct_targetBasisPhase,MPUCircuit.isGateProduct_targetEuler}
+    \leanok
+    Let an angle be the sum of $m$ prescribed signed weights whose
+    corresponding control bits are set. A real rotation in a fixed
+    two-dimensional coordinate plane, opposite phases on two fixed
+    basis states, and a phase on one fixed basis state can each be
+    selected by such an angle using at most $6m(2^{t+1})^4$
+    one- and two-qubit gates on a register with $t$ target qubits.
+    For a product of an opposite-phase gate, a real rotation and
+    a second opposite-phase gate, the count uses the sum of their
+    three angle lengths.
+\end{lemma}
+\begin{proof}\leanok
+    Each family is additive in its angle. For each signed weight
+    take the gate at that fixed angle and select it by its bit.
+    Their product has the summed angle. Apply the bound for an
+    ordered product of selected gates and add the three bounds
+    for the three-factor product.
+\end{proof}
+
+\begin{lemma}[Truncation of the reduced arctangent series]
+    \label{lem:mpu_computed_target_arctan_tail}
+    \lean{MPUCircuit.norm_arctanReducedArgument_le,MPUCircuit.arctan_eq_two_mul_arctanReducedArgument,MPUCircuit.norm_arctan_sub_arctanReducedSeries_le,MPUCircuit.norm_arctan_sub_arctanSeries_le}
+    \leanok
+    For $|x|\leq 1$, put $r=x/(1+\sqrt{1+x^2})$. Then $|r|\leq 1/2$
+    and
+    \[
+        \left|\arctan x - 2\sum_{j=0}^{N-1}
+        \frac{(-1)^j r^{2j+1}}{2j+1}\right|
+        \leq \frac{4}{3}\,4^{-N}.
+    \]
+    For $|x|>1$, using this sum at $1/x$ and subtracting it from
+    $\operatorname{sign}(x)\pi/2$ gives the same uniform bound.
+\end{lemma}
+\begin{proof}\leanok
+    The denominator in $r$ is at least two. The addition formula
+    gives $\arctan x=2\arctan r$. The absolute tail of its series is
+    at most twice the sum of $2^{-(2j+1)}$ for $j\geq N$, which is
+    the stated geometric bound. The reciprocal arctangent identity
+    preserves the bound outside the unit interval.
+\end{proof}
+
+\begin{lemma}[Fixed-point Horner evaluation for arctangent]
+    \label{lem:mpu_computed_target_arctan_horner}
+    \uses{lem:mpu_computed_target_arctan_tail,lem:mpu_computed_target_fixed_point}
+    \lean{MPUCircuit.arctanReducedSeries_eq_horner,MPUCircuit.norm_arctanHorner_le,MPUCircuit.norm_arctanHornerNat_sub_le,MPUCircuit.toNat_arctanHornerWord}
+    \leanok
+    Write $H_{k,N}(t)=\sum_{j=0}^{N-1}(-t)^j/(2(k+j)+1)$.
+    The reduced arctangent sum at $r$ is $2rH_{0,N}(r^2)$,
+    and $|H_{k,N}(t)|\leq 4/3$ for $|t|\leq 1/4$.
+    At integer scale $s>0$, start the rounded recurrence at zero and
+    replace the update $h\mapsto 1/(2k+1)-th$ by
+    \[
+        h'\longmapsto
+        \left\lfloor\frac{s}{2k+1}\right\rfloor
+        -\left\lfloor\frac{mh'}{s}\right\rfloor ,
+    \]
+    where $m$ is a nonnegative integer with $4m\leq s$. If
+    $|m/s-t|\leq v$, the error after dividing the output by $s$ is
+    at most $\tfrac43(s^{-1}+\tfrac43v)$.
+    Unsigned words implement the same integer recurrence when $s$,
+    $s^2$, and the coefficient denominators fit the word width.
+\end{lemma}
+\begin{proof}\leanok
+    The polynomial identity follows by Horner's rule. The exact
+    recurrence is bounded by the geometric series with ratio $1/4$.
+    The rounded coefficient and product each differ from their exact
+    values by less than $1/s$, and the two errors enter with opposite
+    signs. The multiplier error contributes at most $4v/3$ to a step,
+    while the previous error is multiplied by at most $1/4$. Summing
+    the geometric bound gives the stated error. Every rounded
+    accumulator lies between zero and the current rounded coefficient.
+    The product therefore fits, and the subtraction is nonnegative.
+\end{proof}
+
+\begin{lemma}[Boolean circuit for the arctangent Horner recurrence]
+    \label{lem:mpu_computed_target_arctan_boolean}
+    \uses{lem:mpu_computed_target_arctan_horner,lem:mpu_computed_target_word_arithmetic}
+    \lean{MPUCircuit.blastArctanHorner_correct_with_size}
+    \leanok
+    For a multiplier supplied as an unsigned $w$-bit word, the
+    $N$-term fixed-width Horner evaluation is a Boolean circuit
+    with at most $N(51w^2+34w)$ additional conjunction nodes.
+\end{lemma}
+\begin{proof}\leanok
+    The scale, coefficients and initial accumulator are constants.
+    Each step uses one word multiplication, one unsigned division
+    and one subtraction. The respective conjunction counts are
+    $15w^2+3w$, $36w^2+7w$, and $24w$. Their sum gives the bound
+    per step.
+\end{proof}
+
+\begin{lemma}[Precision of fixed-width arctangent on the unit interval]
+    \label{lem:mpu_computed_target_arctan_word}
+    \uses{lem:mpu_computed_target_arctan_horner,lem:mpu_computed_target_fixed_point}
+    \lean{MPUCircuit.norm_arctanUnitNat_sub_le,MPUCircuit.toNat_arctanUnitWord,MPUCircuit.norm_arctanUnitWord_sub_le}
+    \leanok
+    For $0\leq a\leq s$ at integer scale $s>0$, use the rounded
+    square root and quotient to form the reduced argument of $a/s$,
+    evaluate the $N$-term rounded Horner polynomial at its rounded
+    square, and multiply by twice the argument. After rescaling, the
+    resulting approximation of $\arctan(a/s)$ has error at most
+    $(4/3)4^{-N}+13/s$. At scale $2^{p+5}$, the word implementation
+    attains error at most $2^{-p}$ with $p+1$ terms and $2p+13$ bits.
+\end{lemma}
+\begin{proof}\leanok
+    The square root and the reduced quotient together change the
+    reduced argument by at most $2/s$ and preserve its interval
+    $[0,1/2]$. The rounded square changes the multiplier by at most
+    $3/s$. The Horner bound then gives error at most $20/(3s)$ in
+    the accumulator. The final multiplication contributes at most
+    $16/(3s)$ from the change to the reduced argument and $1/s$
+    from rounding. Adding the series tail gives the stated bound.
+    The chosen width accommodates the squares in the bisection,
+    all coefficients, and the final product.
+\end{proof}
+
+\begin{lemma}[Finite-precision reciprocal reduction for arctangent]
+    \label{lem:mpu_computed_target_arctan_range}
+    \uses{lem:mpu_computed_target_arctan_word}
+    \lean{MPUCircuit.norm_arctanNonnegNat_sub_le,MPUCircuit.toNat_arctanNonnegWord,MPUCircuit.norm_arctanNonnegWord_sub_le,MPUCircuit.norm_arctanSignedWord_sub_le}
+    \leanok
+    For a nonnegative argument $a/s$ above one, replace it by the
+    rounded reciprocal $\lfloor s^2/a\rfloor/s$. Subtract the
+    unit-interval arctangent approximation from
+    $\lfloor s\pi/2\rfloor/s$. Together with the original routine
+    for $a/s\leq 1$, this gives error at most
+    $(4/3)4^{-N}+15/s$ for every nonnegative represented argument.
+    The word implementation at scale $2^{p+5}$ retains accuracy
+    $2^{-p}$ with $p+1$ terms and $2p+13$ bits for the magnitude.
+    The same accuracy holds for a signed argument by using the
+    input sign for the output magnitude.
+\end{lemma}
+\begin{proof}\leanok
+    The rounded reciprocal lies in the unit interval. Its error is
+    smaller than $1/s$, and arctangent is $1$-Lipschitz. Rounding
+    the half-pi constant contributes at most one more unit of
+    $1/s$. The half-pi code is at least $s$ and the computed
+    arctangent code is at most $s$, so the subtraction is
+    nonnegative. Arctangent is odd, which gives the signed error
+    bound.
+\end{proof}
+
+\begin{lemma}[Boolean circuit for signed fixed-width arctangent]
+    \label{lem:mpu_computed_target_arctan_circuit}
+    \uses{lem:mpu_computed_target_arctan_boolean,lem:mpu_computed_target_arctan_range,lem:mpu_computed_target_word_arithmetic}
+    \lean{MPUCircuit.ArctanCircuit.arctanSigned_correct_with_size}
+    \leanok
+    At precision $p$, take an input magnitude word of width
+    $w=2p+13$ with $p+5$ fractional bits and a separate sign bit.
+    A Boolean circuit computes the output magnitude at the
+    same scale, preserving the sign bit. The resulting signed
+    value approximates arctangent of the input within $2^{-p}$.
+    The number of additional conjunction nodes is at most
+    \[
+        (p+6)(51w^2+58w)+(p+1)(51w^2+34w)+219w^2+103w .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Each of the $p+6$ bisections computes the midpoint and its
+    square, compares the square with the input, and selects both
+    endpoints. The word-operation bounds give $51w^2+58w$ nodes
+    per bisection. The $p+1$ Horner steps use the earlier
+    circuit bound. The remaining products, quotients, sums and
+    choices, including reciprocal reduction, use
+    $219w^2+103w$ nodes. The two branches share one evaluation of
+    the unit-interval routine, and the original sign is interpreted
+    directly at the output.
+\end{proof}
+
+\begin{lemma}[Complex phase by component ratios]
+    \label{lem:mpu_computed_target_phase_components}
+    \lean{MPUCircuit.norm_le_sqrt_two_mul_max_components,MPUCircuit.norm_mul_phaseOfAngle_componentPhaseAngle,MPUCircuit.phaseOfAngle_componentPhaseAngle_eq_phaseOfAngle_arg}
+    \leanok
+    Let $z\ne0$ have component magnitudes $x=|\Re z|$ and $y=|\Im z|$.
+    Its larger component has magnitude at least $|z|/\sqrt{2}$.
+    Take $t=\arctan(y/x)$ if $y\leq x$ and
+    $t=\pi/2-\arctan(x/y)$ otherwise. Reflect $t$ to $\pi-t$
+    when the real component is negative, and negate the resulting
+    angle when the imaginary component is negative. The angle
+    $\alpha$ thus obtained satisfies $|z|e^{i\alpha}=z$.
+    Either sign on a zero component gives the same phase.
+\end{lemma}
+\begin{proof}\leanok
+    The sum $x^2+y^2$ is at most twice the larger squared
+    component. The sine and cosine of $t$ are $y/|z|$ and
+    $x/|z|$. Reflection and negation restore the original signs
+    of the two components, so Euler's formula gives the phase.
+\end{proof}
+
+\begin{lemma}[Stability of complex phases in chord distance]
+    \label{lem:mpu_computed_target_phase_stability}
+    \lean{MPUCircuit.norm_phaseOfAngle_sub_le,MPUCircuit.norm_phaseOfAngle_arg_sub_le}
+    \leanok
+    For real angles $u,v$, one has
+    $|e^{iu}-e^{iv}|\leq |u-v|$. For nonzero $z,w\in\C$,
+    \[
+        |e^{i\arg z}-e^{i\arg w}|\leq \frac{2|z-w|}{|z|}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The first chord length is $2|\sin((u-v)/2)|$. For the
+    second inequality, compare $z/|z|$ and $w/|w|$ by first
+    using the common denominator $|z|$ and then changing the
+    denominator on $w$. The reverse triangle inequality
+    bounds the second contribution by the first bound.
+\end{proof}
+
+\begin{lemma}[Precision of fixed-width complex phase extraction]
+    \label{lem:mpu_computed_target_phase_word}
+    \uses{lem:mpu_computed_target_phase_components,lem:mpu_computed_target_phase_stability,lem:mpu_computed_target_arctan_word}
+    \lean{MPUCircuit.norm_componentPhaseAngleNat_sub_le,MPUCircuit.toNat_componentPhaseAngleWord,MPUCircuit.norm_componentPhaseAngleWord_sub_le,MPUCircuit.norm_phaseOfAngle_componentPhaseAngleWord_sub_le}
+    \leanok
+    Let the component magnitudes of a nonzero complex input be
+    represented at integer scale $s>0$. Round the ratio of the
+    smaller magnitude to the larger downward and use the
+    $N$-term arctangent routine. Carry out the quadrant
+    corrections using the rounded value of $\pi/2$ and twice
+    that value for $\pi$. The angular error relative to the
+    selected quadrant representative is at most
+    $(4/3)4^{-N}+17/s$. If both component magnitudes are at most
+    four, words of width $2p+15$ with $p+6$ fractional bits and
+    $p+1$ arctangent terms give chord error at most $2^{-p}$.
+\end{lemma}
+\begin{proof}\leanok
+    Forming the ratio introduces error at most $1/s$, which
+    arctangent does not enlarge. The arctangent routine
+    contributes the series tail and at most $13/s$ in
+    rounding. The quadrant corrections contribute one
+    and two more units of $1/s$, respectively. The chosen
+    word width accommodates the scaled ratio and twice
+    the half-pi code. The angular bound gives the chord bound.
+\end{proof}
+
+\begin{lemma}[Boolean circuit for complex phase extraction]
+    \label{lem:mpu_computed_target_phase_circuit}
+    \uses{lem:mpu_computed_target_phase_word,lem:mpu_computed_target_arctan_circuit}
+    \lean{MPUCircuit.ArctanCircuit.componentPhase_correct_with_size}
+    \leanok
+    For component magnitude words of width $w=2p+15$ with
+    $p+6$ fractional bits and two input sign bits, the phase
+    computation uses at most
+    \[
+        (p+7)(51w^2+58w)+(p+1)(51w^2+34w)+234w^2+136w
+    \]
+    additional conjunction nodes. It returns an angle magnitude
+    and preserves the imaginary sign bit. The corresponding
+    phase has chord error at most $2^{-p}$ on the nonzero
+    inputs with both component magnitudes at most four.
+\end{lemma}
+\begin{proof}\leanok
+    One comparison selects the numerator and denominator for
+    a scaled quotient. This quotient is used in one
+    unit-interval arctangent circuit. Conditional subtractions
+    from the half-pi and pi codes implement the quadrant
+    corrections. The arctangent bound and the word-operation
+    counts give the total, and the preceding error bound
+    applies to the decoded output.
+\end{proof}
+
+\begin{lemma}[Fixed-width complex modulus]
+    \label{lem:mpu_computed_target_modulus_word}
+    \uses{lem:mpu_computed_target_fixed_point}
+    \lean{MPUCircuit.complexModulusNat_error,MPUCircuit.toNat_complexModulusWord}
+    \leanok
+    At integer scale $S>0$, let $x$ and $y$ be the codes for the
+    component magnitudes of a complex entry $z$. The code
+    $\lfloor\sqrt{x^2+y^2}\rfloor$ represents a modulus less than
+    or equal to $|z|$, with error less than $1/S$. For modulus at
+    most two at scale $S=2^f$, the unsigned word calculation uses
+    $f+2$ bisections with upper endpoint $2S+1$, provided its
+    square fits the word width.
+\end{lemma}
+\begin{proof}\leanok
+    The squared modulus before decoding is $x^2+y^2$.
+    The integer square root rounds it downward at the stated
+    scale. If $|z|\leq2$, the input to bisection is at most
+    $(2S)^2$, so $2S+1$ is an excluded upper endpoint. The width
+    also accommodates the two component squares and their sum.
+\end{proof}
+
+\begin{lemma}[Precision of the Givens mixing angle]
+    \label{lem:mpu_computed_target_mixing_angle}
+    \uses{lem:mpu_computed_target_modulus_word,lem:mpu_computed_target_phase_word}
+    \lean{MPUCircuit.componentAngle_eq_arctan_div,MPUCircuit.norm_mixingAngleWord_sub_le}
+    \leanok
+    Let $a,b$ be two represented entries with
+    $s\leq |a|\leq2$, $|b|\leq2$ and $s>0$. At scale
+    $S=2^{p+6}$ with $1/S\leq s/2$, compute the two rounded
+    moduli and use the first-quadrant argument routine on the
+    resulting pair of magnitudes. With $2p+15$ bits and $p+1$
+    arctangent terms, the computed angle differs from
+    $\arctan(|b|/|a|)$ by at most
+    \[
+        2^{-p}+\frac{1/s+4/s^2}{S}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Let $x=|a|$, $y=|b|$ and let $X,Y$ be the two decoded moduli.
+    Both moduli round downward with error smaller than $1/S$,
+    so $X\geq s/2$ and $Y\leq2$. Decompose the change in the ratio as
+    \[
+        \frac{Y}{X}-\frac{y}{x}
+        =\frac{Y-y}{x}+\frac{Y(x-X)}{xX}.
+    \]
+    The arctangent is $1$-Lipschitz. Reciprocal reduction gives
+    its first-quadrant value when $Y>X$, and the word argument
+    computation contributes at most $2^{-p}$.
+\end{proof}
+
+\begin{lemma}[Operator-norm stability of the synthesized Givens angles]
+    \label{lem:mpu_computed_target_givens_angle_stability}
+    \uses{lem:mpu_computed_target_givens_euler,lem:mpu_computed_target_phase_stability}
+    \lean{MPUCircuit.givensEuler_mem_unitaryGroup,MPUCircuit.norm_givensEuler_sub_le,MPUCircuit.norm_givensEuler_sub_givensPair_le}
+    \leanok
+    Write $U(\alpha,\beta,\theta)$ for the product of the
+    three factors in the Givens angle decomposition. This
+    product is exactly unitary for all real angles, and
+    \[
+        \|U(\alpha',\beta',\theta')-U(\alpha,\beta,\theta)\|
+        \leq |\alpha'-\alpha|+|\beta'-\beta|+2|\theta'-\theta|.
+    \]
+    In particular this bounds the error relative to $G(a,b)$
+    when the reference angles are phase representatives for
+    $a$ and $b$ and the exact mixing angle.
+\end{lemma}
+\begin{proof}\leanok
+    The three factors are unitary. Their product has the
+    Givens numerator with entries $\cos\theta\,e^{i\alpha}$
+    and $\sin\theta\,e^{i\beta}$. Each entry error is at most
+    its phase-angle error plus the mixing-angle error, by the
+    sine, cosine and complex phase bounds. The operator norm
+    of the numerator difference is the Euclidean norm of the
+    pair of entry errors, which is bounded by their sum.
+\end{proof}
+
+\begin{lemma}[Boolean circuit for the three Givens angles]
+    \label{lem:mpu_computed_target_givens_angle_circuit}
+    \uses{lem:mpu_computed_target_phase_circuit,lem:mpu_computed_target_mixing_angle,lem:mpu_computed_target_givens_angle_stability}
+    \lean{MPUCircuit.norm_givensEuler_of_words_sub_le,MPUCircuit.ArctanCircuit.givensAngles_correct_with_size}
+    \leanok
+    Let the component magnitude words of $a,b$ have width
+    $w=2p+15$ and scale $S=2^{p+6}$, with separate input signs.
+    A Boolean circuit computes the three angle magnitudes and
+    retains the signs needed to interpret the phase outputs.
+    The number of additional conjunction nodes is at most
+    \[
+        (5p+37)(51w^2+58w)+3(p+1)(51w^2+34w)+762w^2+444w .
+    \]
+    If $s\leq |a|\leq2$, $|b|\leq2$, $s>0$ and $1/S\leq s/2$,
+    the decoded angles specify an exactly unitary matrix
+    differing from $G(a,b)$ in operator norm by at most
+    \[
+        4\,2^{-p}+\frac{2(1/s+4/s^2)}{S}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The shared graph consists of the two argument circuits,
+    two modulus bisections, and the argument circuit for the
+    mixing angle. Their node counts add. The phase errors are
+    each at most $2^{-p}$ and the mixing-angle estimate
+    includes the modulus-rounding term. Apply the stability
+    estimate for the three angles. When $b=0$, its phase
+    representative may be taken to be the computed angle,
+    because multiplying that phase by $|b|$ gives zero.
+\end{proof}
+
+\begin{lemma}[Givens rotations controlled by binary words]
+    \label{lem:mpu_computed_target_guarded_angles}
+    \uses{lem:mpu_computed_target_givens_euler,lem:mpu_computed_target_binary_angles}
+    \lean{MPUCircuit.isGateProduct_targetByControlWord_of_reads,MPUCircuit.isGateProduct_targetByControlWord_guard,MPUCircuit.guardedAngle_wordAngleTerms,MPUCircuit.guardedAngle_signedWordAngleTerms,MPUCircuit.isGateProduct_targetGivensWords}
+    \leanok
+    Fix two distinct basis states of a target of $t\geq1$ qubits.
+    Let a conjunction of $g$ specified Boolean tests determine whether
+    to apply a Givens rotation on their span. Its angles are given by
+    two signed phase words of widths $w_1,w_2$ and an unsigned mixing
+    word of width $w_3$. The phase and mixing bits have successive
+    weights $d,2d,4d,\ldots$. The controlled operator is a product of at most
+    \[
+        (4w_1+4w_2+w_3)\,6(2^{t+g+2})^4
+    \]
+    one- and two-qubit gates.
+\end{lemma}
+\begin{proof}\leanok
+    A target operation that reads $r$ control sites is supported on
+    $t+r$ sites. Decompose each phase factor and the rotation factor
+    into their binary weights. A signed phase on either side of the
+    rotation has two branches, one for each sign. Every factor reads
+    the original conjunction, its magnitude bit, and, for the phases,
+    its sign bit. The two phase words therefore contribute four factors
+    per magnitude bit each, while the mixing word contributes one.
+    Apply the finite-register unitary synthesis bound to each factor.
+\end{proof}
+
+\begin{lemma}[Rounded complex dot products]
+    \label{lem:mpu_computed_target_complex_dot}
+    \uses{lem:mpu_computed_target_word_arithmetic}
+    \lean{MPUCircuit.ComplexWord.rawDot_eq_ofGaussian,MPUCircuit.ComplexWord.componentAbs_gaussianDot_le,MPUCircuit.ComplexWord.norm_decode_dot_sub_le_of_bound,MPUCircuit.ArctanCircuit.Word.sshiftRight,MPUCircuit.ArctanCircuit.complexDot}
+    \leanok
+    Represent each complex input by two signed $w$-bit integer
+    coordinates divided by $S=2^f$. In a dot product of $d$ terms, assume
+    each of the input integer coordinates has absolute value at most $K$
+    and $4dK^2<2^w$. The rounded output differs from the dot product
+    of the represented inputs by at most $2/S$. The Boolean calculation
+    uses at most $d(60w^2+72w)$ conjunction nodes.
+\end{lemma}
+\begin{proof}\leanok
+    The integer products have scale $S^2$. The exact sum of either
+    coordinate has absolute value at most $2dK^2$. Addition and
+    multiplication modulo $2^w$ therefore recover the signed sum before
+    rounding. An arithmetic right shift by $f$ places rounds each
+    coordinate downward, incurring error at most $1/S$ in each coordinate.
+    Each term uses four word multiplications, one subtraction and three
+    additions. The shift selects existing bits and copies the sign bit
+    into vacated positions.
+\end{proof}
+
+\begin{lemma}[Fixed-width contraction of rounded letter matrices]
+    \label{lem:mpu_computed_target_fixed_width_contraction}
+    \uses{lem:mpu_computed_target_complex_dot,lem:mpu_controlled_target_contraction_error}
+    \lean{MPUCircuit.ComplexWord.norm_decode_quantize_sub_le,MPUCircuit.ComplexWord.norm_decode_matVec_sub_le,MPUCircuit.ComplexWord.norm_decode_contract_sub_le,MPUCircuit.ComplexWord.norm_decode_contract_quantize_sub_le}
+    \leanok
+    Let $A_0,\ldots,A_{N-1}$ be rectangular contractions between spaces
+    of dimensions at most $D$, and let $x_0$ have norm at most one and be
+    exactly represented. For $f\geq1$ and $S=2^f$, round each coordinate
+    of each $A_i$ downward to an integer multiple of $1/S$. Use rounded dot
+    products for the successive matrix--vector multiplications. Write
+    $x_k$ and $y_k$ for the exact and rounded vectors after $k$ steps.
+    Put $\kappa=2/S$. If
+    \[
+        2(S+1)<2^w,\qquad 2^{2f+4}D<2^w,\qquad
+        ND\kappa\leq1,\qquad (D+\sqrt D)\kappa N e\leq1,
+    \]
+    then $\|y_k-x_k\|\leq(D+\sqrt D)\kappa k e$ for every $k\leq N$.
+\end{lemma}
+\begin{proof}\leanok
+    Quantization changes each complex entry by at most $\kappa$, so the
+    operator-norm change of each letter is at most $D\kappa$. Each rounded
+    letter entry has modulus at most two. If the error so far is at most
+    one, the rounded vector also has norm at most two. The integer
+    coordinates of its entries are bounded by $2S$, as are those of the
+    rounded letter. The width bound permits the dot products, and the
+    resulting vector arithmetic error is at most $\sqrt D\kappa$.
+    The perturbation recurrence gives the bound with $e$ replaced by
+    $(1+D\kappa)^k$, which is at most $e$. The last smallness condition
+    closes the induction on the vector norm.
+\end{proof}
+
+\begin{lemma}[Counted Boolean evaluation of the contraction]
+    \label{lem:mpu_computed_target_contraction_circuit}
+    \uses{lem:mpu_computed_target_complex_dot,lem:mpu_computed_target_fixed_width_contraction}
+    \lean{MPUCircuit.ArctanCircuit.complexSelectCoefficient,MPUCircuit.ArctanCircuit.complexMatVec,MPUCircuit.ArctanCircuit.complexContract,MPUCircuit.ArctanCircuit.complexContract_correct_with_size}
+    \leanok
+    Suppose the signed coefficient words of the letter matrices and the
+    initial vector are references in an and-inverter graph. For $N$ letters
+    of bond dimensions at most $D$, the fixed-width contraction extends
+    the graph by at most $ND^2(60w^2+72w)$ conjunction nodes. Its output
+    references evaluate to the two words of each final coordinate. A
+    coefficient chosen from two fixed complex words by one input bit
+    can be supplied using at most $6w$ additional nodes.
+\end{lemma}
+\begin{proof}\leanok
+    Construct the dot product for each row and use the resulting words
+    as the input vector for the next letter. At most $D^2$ terms are
+    processed at each step. Extending the graph preserves earlier
+    references, and the node counts add. A Boolean selector for each
+    of the two coordinate words supplies a coefficient chosen by one bit.
+\end{proof}
+
+\begin{lemma}[Evaluation at the two open boundaries]
+    \label{lem:mpu_computed_target_open_boundary_coefficients}
+    \uses{lem:mpu_computed_target_fixed_width_contraction}
+    \lean{OBCChainTensor.norm_forwardLetter_le_one,OBCChainTensor.forwardVector_succ,OBCChainTensor.forwardVector_zero,OBCChainTensor.forwardVector_last,OBCChainTensor.norm_decode_roundedCoefficient_sub_le}
+    \leanok
+    Fix a physical word on an open-boundary chain of $N$ contractive
+    letters, with bond dimensions at most $D$. Starting with the scalar
+    one at the left boundary, apply the transpose of each selected
+    letter to the column of partial coefficients. The last vector has
+    one coordinate, equal to the open-boundary contraction. Under the
+    width and precision conditions of the rounded contraction estimate,
+    rounding the letters and the vector products gives an approximate
+    coefficient of modulus at most two and absolute error at most
+    $(D+\sqrt D)(2/S)Ne$.
+\end{lemma}
+\begin{proof}\leanok
+    After each site the partial vector is the transpose of the row of
+    the prefix matrix product at the left boundary. Multiplying the
+    prefix product by the next letter gives the stated update, and the
+    unique right-boundary coordinate yields the coefficient. Transposing
+    a rectangular matrix preserves its operator norm, as follows by
+    comparing the squared norms via its two Gram matrices. The initial
+    scalar one is represented exactly, so the fixed-width error estimate
+    applies to the whole chain.
+\end{proof}
+
+\begin{lemma}[Rescaling the Choi coefficients]
+    \label{lem:mpu_computed_target_choi_rescaling}
+    \uses{lem:mpu_computed_target_complex_dot}
+    \lean{MPUCircuit.choiScale_le,MPUCircuit.ComplexWord.norm_decode_rescaleChoi_sub_le,MPUCircuit.ComplexWord.norm_decode_rescaleChoiMatrix_sub_le,MPUCircuit.ArctanCircuit.rescaleChoi}
+    \leanok
+    Put $C=\sqrt{2^N}$. Suppose a fixed-width word of decoded modulus
+    at most two represents $C^{-1}z$ within error $\eta$, where $|z|\leq1$.
+    For scale $S=2^f$ and width $w>2f+\lceil N/2\rceil+2$, multiplication
+    by the downward-rounded real word for $C$ recovers $z$ with error
+    at most $C\eta+3/S$. The Boolean calculation uses at most
+    $30w^2+6w$ conjunction nodes. Consequently a rescaled $q$-dimensional
+    target block of norm at most one has operator-norm error at most
+    $q(C\eta+3/S)$ when the same entrywise bound holds throughout.
+\end{lemma}
+\begin{proof}\leanok
+    The bound $C\leq2^{\lceil N/2\rceil}$ and the width inequality make
+    both products at the squared scale fit. Rounding them costs at most
+    $2/S$ in complex modulus. The rounded constant is in $[0,C]$ and
+    differs from $C$ by at most $1/S$. Compare its action on the computed
+    coefficient and on $C^{-1}z$, which has modulus at most one. Two word
+    multiplications and two fixed shifts implement the rescaling. The
+    operator norm of a $q$ by $q$ matrix is bounded by $q$ times its
+    largest entry modulus.
+\end{proof}
+
+\begin{lemma}[Precision for a selected block of a qubit operator]
+    \label{lem:mpu_computed_target_choi_precision}
+    \uses{lem:mpu_controlled_target_contractive_letters,lem:mpu_computed_target_open_boundary_coefficients,lem:mpu_computed_target_choi_rescaling}
+    \lean{MPUCircuit.choiPrecision_correct,MPUCircuit.exists_roundedOperatorBlocks}
+    \leanok
+    Let an $N$-qubit unitary, with $N\geq1$, have an open-boundary
+    matrix product representation of bond dimension at most $D$.
+    For a selected $q$ by $q$ block with $q\geq1$ and distinct row
+    and column indices in their respective lists, set
+    \[
+        h=\lceil N/2\rceil,\qquad P=16(N+1)(D+1)(q+1),\qquad
+        f=h+p+\lfloor\log_2 P\rfloor+1,\qquad
+        w=2f+h+\lfloor\log_2 D\rfloor+7.
+    \]
+    The width $w$ and scale $2^f$ suffice to approximate the block
+    in operator norm within $2^{-p}$. One contractive Choi
+    representation serves all choices of blocks and precisions.
+\end{lemma}
+\begin{proof}\leanok
+    The normalization gives contractive letters of the stated bond
+    bound. The prescribed width accommodates both the dot products
+    and the real scale factor. Since $\sqrt D\leq D$ and $e<3$, the
+    normalized entry error is at most $12DN/2^f$. The precision makes
+    both smallness conditions of the prefix estimate hold. After
+    rescaling, the operator-norm error is at most
+    $q(12DN+3)2^h/2^f\leq2^{-p}$.
+\end{proof}
+
+\begin{lemma}[Boolean evaluation of a rescaled target block]
+    \label{lem:mpu_computed_target_choi_word_circuit}
+    \uses{lem:mpu_computed_target_contraction_circuit,lem:mpu_computed_target_choi_precision}
+    \lean{MPUCircuit.ArctanCircuit.roundedChoiCoefficient,MPUCircuit.ArctanCircuit.selectedChoiLetters,MPUCircuit.ArctanCircuit.selectedChoiCoefficient,MPUCircuit.ArctanCircuit.selectedChoiBlock,MPUCircuit.ArctanCircuit.selectedChoiBlock_error,MPUCircuit.ArctanCircuit.selectedChoiWord_controlTarget,MPUCircuit.ArctanCircuit.controlTargetChoiBlock_error}
+    \leanok
+    For each entry of a $q$-dimensional block, suppose the paired
+    physical letter at each site is chosen between two prescribed
+    values by reading an original Boolean reference. Suppose the
+    choices specify the distinct output and input configurations
+    indexing the block for every input assignment. At the stated
+    precision, a single graph extension gives words whose decoded
+    matrix has operator-norm error at most $2^{-p}$ for every
+    assignment. For a controlled target block the two indices use the
+    same word on the control sites. The target positions use their
+    prescribed output and input words. The number of additional
+    conjunction nodes is at most
+    \[
+        q^2\bigl(ND^2(60w^2+78w)+30w^2+6w\bigr).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Select the two coordinate words of each rounded letter entry with
+    at most $6w$ nodes. Contract the selected letters and then rescale
+    the unique right-boundary word. The graph extensions preserve all
+    earlier references, so the counts add over the $q^2$ entries. Each
+    output word evaluates to the rounded and rescaled coefficient of
+    its selected physical word. On a control site the two choices are
+    the pairs $(0,0)$ and $(1,1)$. On a target site both choices are the
+    same prescribed pair. The uniform block error estimate now applies.
+\end{proof}
+
+\begin{lemma}[Rounded arithmetic of a Givens step]
+    \label{lem:mpu_computed_target_rounded_qr_arithmetic}
+    \uses{lem:mpu_computed_target_complex_dot,lem:mpu_computed_target_fixed_point}
+    \lean{MPUCircuit.toInt_signedDivUnsigned,MPUCircuit.ComplexWord.norm_decode_divideRawDot_sub_le,MPUCircuit.ComplexWord.pairLengthWord_error,MPUCircuit.givensPair_mulVec_eq_div,MPUCircuit.ComplexWord.norm_decode_roundedGivensPair_sub_le}
+    \leanok
+    Represent the pivot pair $(a,b)$ and the two entries $(x,y)$ of
+    a column by signed words of width $w>2f+5$ at scale $S=2^f$.
+    Suppose all four entries have modulus at most two and
+    $r=\sqrt{|a|^2+|b|^2}\geq s>0$, with $S^{-1}\leq s/2$.
+    Form the exact integer numerators at scale $S^2$ for
+    $\overline a x+\overline b y$ and $-bx+ay$. Divide each signed
+    coordinate by the integer square root of the squared pivot length
+    at scale $S^2$, truncating toward zero. At scale $S$, each complex
+    output approximates the corresponding entry of $G(a,b)(x,y)^T$
+    within $(2+8/s)/S$.
+\end{lemma}
+\begin{proof}\leanok
+    The stated width accommodates the two complex numerator sums and
+    the squared pivot length. The decoded denominator $R$ satisfies
+    $0\leq r-R<1/S$ and $R\geq s/2$. Each complex numerator has modulus
+    at most $4r$, so changing $r$ to $R$ introduces error at most
+    $8/(sS)$. The two signed integer divisions for each complex output
+    then contribute at most $2/S$. An unsigned division of the magnitude
+    followed by restoring the sign implements truncation toward zero.
+\end{proof}
+
+\begin{lemma}[Error of a rounded matrix row update]
+    \label{lem:mpu_computed_target_rounded_qr_step}
+    \uses{lem:mpu_computed_target_rounded_qr_arithmetic,lem:mpu_computed_target_givens_error}
+    \lean{MPUCircuit.givensPair_length_sub_le,MPUCircuit.ComplexWord.norm_decode_roundedGivensRowStep_sub_le,MPUCircuit.ComplexWord.norm_decode_roundedGivensRowStep_sub_exact_le}
+    \leanok
+    Let $X$ be the exact matrix, and let $Y$ be the decoded input to
+    the rounded step. Use the same two distinct pivot rows and the same
+    column in both matrices. Suppose the exact pivot pair has length
+    at least $s>0$, $\|Y-X\|\leq s/4$, and each entry of $Y$ has modulus
+    at most two. If $S^{-1}\leq s/4$ and $w>2f+5$, the operator-norm error
+    between the rounded output and the exact update of $X$ is at most
+    \[
+        \left(1+\frac{4\|X\|}{s}\right)\|Y-X\|+
+        \frac{q(2+16/s)}{S},
+    \]
+    where the matrices have dimension $q$.
+\end{lemma}
+\begin{proof}\leanok
+    The pair in $Y$ has length at least $s/2$, since the modulus of
+    each of its two entry perturbations is bounded by $\|Y-X\|$.
+    The rounded entry estimate with this lower bound controls all
+    updated entries. The other rows agree with the exact update on
+    $Y$. Converting the entrywise error to operator norm contributes
+    the factor $q$. The comparison of exact Givens updates on $X$ and
+    $Y$ controls the remaining term.
+\end{proof}
+
+\begin{lemma}[Boolean circuit for a rounded row update]
+    \label{lem:mpu_computed_target_rounded_qr_circuit}
+    \uses{lem:mpu_computed_target_rounded_qr_arithmetic}
+    \lean{MPUCircuit.ArctanCircuit.signedDiv,MPUCircuit.ArctanCircuit.pairLength,MPUCircuit.ArctanCircuit.roundedGivensRowStepCircuit_correct_with_size}
+    \leanok
+    Given references to the entry words of a $q$ by $q$ matrix and
+    prescribed pivot rows and column, the circuit for the rounded
+    row update adds at most
+    \[
+        60w^2+144w+(f+2)(51w^2+58w)+q(384w^2+532w)
+    \]
+    conjunction nodes. Its output references evaluate to the two
+    rounded rows and all the untouched entries.
+\end{lemma}
+\begin{proof}\leanok
+    Compute the length of the pivot pair by one bisection on the
+    sum of four integer squares. Prepare the required conjugated
+    and negated pivot coefficients. Each column uses the common
+    denominator and coefficients to form and divide its two complex
+    numerators. All other entries use their original references.
+\end{proof}
+
+\begin{lemma}[Boolean selection of a largest-modulus pivot]
+    \label{lem:mpu_computed_target_rounded_qr_pivot}
+    \uses{lem:mpu_computed_target_word_arithmetic,lem:mpu_computed_target_pivot}
+    \lean{MPUCircuit.ComplexWord.toReal_modulusSqWord,MPUCircuit.largestScoreWord_correct,MPUCircuit.largestModulusWord_correct,MPUCircuit.ArctanCircuit.largestModulusCircuit_correct}
+    \leanok
+    Consider $m\geq1$ represented entries of modulus at most two at
+    scale $S=2^f$ and width $w>2f+2$. If $m\leq2^w$, the circuit
+    returns the index of a largest entry in modulus. It adds at most
+    $m(30w^2+18w)+(m-1)12w$ conjunction nodes.
+\end{lemma}
+\begin{proof}\leanok
+    The unsigned sum of the two squared components is exactly the
+    squared modulus times $S^2$. Scan the candidates, replacing the
+    stored score and index when a strictly larger score occurs. The
+    stored index therefore remains valid and points to a maximizing
+    entry of the scanned prefix. Each score uses two multiplications
+    and an addition. A comparison and two selectors suffice for each
+    candidate after the first.
+\end{proof}
+
+\begin{lemma}[Exchanging the computed pivot row]
+    \label{lem:mpu_computed_target_rounded_qr_exchange}
+    \uses{lem:mpu_computed_target_rounded_qr_pivot,lem:mpu_computed_target_shared_evaluation}
+    \lean{MPUCircuit.rowExchange_eq_swap_mul,MPUCircuit.norm_rowExchange_sub,MPUCircuit.conditionalRowExchanges_eq,MPUCircuit.norm_pivot_after_rowExchange_ge,MPUCircuit.ArctanCircuit.pivotedRowExchangeCircuit_correct,MPUCircuit.isCleanImplementation_evaluatedRowExchange}
+    \leanok
+    From $m$ active rows of a $q$ by $q$ computed matrix, select a
+    largest entry in the pivot column. Suppose the represented
+    magnitudes and indices fit in the words. The numerical circuit
+    exchanges its row with the prescribed pivot row, and its equality
+    flags select exactly the same transposition on the quantum target.
+    The numerical exchange and flags cost, including the pivot scan,
+    at most $m(30w^2+22w+12qw)+(m-1)12w$ conjunction nodes. On a target
+    of $t$ qubits, the physical swap costs at most $m\,6(2^{t+1})^4$
+    gates after the shared graph has been evaluated. The scratch
+    register is erased exactly.
+
+    Applying the same exchange to the computed and exact matrices
+    preserves their operator-norm error $\delta$. If the exact matrix
+    has minimum gain at least $c>0$ and its residual column is
+    supported on the active rows and agrees with the exact column
+    there, the exact pivot after the exchange has modulus at least
+    $c/\sqrt q-2\delta$.
+\end{lemma}
+\begin{proof}\leanok
+    Equality of index words produces one flag per candidate and
+    exactly one true flag. On the numerical matrix, that flag selects
+    the exchanged words in the two rows. On the physical target it
+    enables the corresponding transposition matrix. Swaps are
+    unitary, so applying one on the left preserves the error. The
+    exact residual column has an entry of modulus at least $c/\sqrt q$.
+    Its row is active. The entrywise error can decrease the score of
+    that entry and increase the score of the computed winner by at
+    most $\delta$ each.
+\end{proof}
+
+\begin{lemma}[Extending the exact triangular block by one column]
+    \label{lem:mpu_computed_target_exact_qr_column}
+    \uses{lem:mpu_computed_target_rounded_qr_exchange,lem:mpu_computed_target_givens_error}
+    \lean{MPUCircuit.exists_column_residual_of_leading_triangular,MPUCircuit.givensRowStep_pivot_eliminated,MPUCircuit.givensRowStep_eq_unitary_mul,MPUCircuit.givensColumn_correct,MPUCircuit.givensColumn_pivot_posReal,MPUCircuit.givensPivotedColumn_triangular}
+    \leanok
+    Suppose the first $k$ columns of a square matrix are upper
+    triangular and have nonzero diagonal entries. The next column
+    admits a residual supported on rows with index at least $k$,
+    obtained by subtracting a linear combination of the first $k$
+    columns. If a nonzero entry in this suffix is brought to the
+    pivot row $k$, exact Givens elimination of all rows below it
+    preserves the earlier columns and extends the triangular block
+    by one column with nonzero diagonal. If there is a row below
+    the pivot, the new diagonal entry is positive real. The complete
+    operation is multiplication on the left by a unitary.
+\end{lemma}
+\begin{proof}\leanok
+    The leading $k$ by $k$ block is invertible by the triangular
+    determinant formula. Solve there for the combination with the
+    same leading coordinates as the next column. Each earlier
+    column vanishes on the suffix, so the residual agrees with the
+    next column on that suffix. The exchange and subsequent rotations
+    occur within the suffix. Each rotation replaces the pivot by the
+    length of the pair and clears the chosen entry. The pivot stays
+    nonzero, and later rotations leave each previously cleared row
+    unchanged. Earlier columns vanish on the rows acted upon, so
+    the exchange and rotations preserve them.
+\end{proof}
+
+\begin{lemma}[Error through one rounded column sweep]
+    \label{lem:mpu_computed_target_rounded_qr_column_error}
+    \uses{lem:mpu_computed_target_rounded_qr_step,lem:mpu_computed_target_rounded_qr_exchange,lem:mpu_computed_target_exact_qr_column}
+    \lean{MPUCircuit.ComplexWord.norm_roundedGivensColumn_sub_le,MPUCircuit.ComplexWord.norm_roundedPivotedColumn_sub_le,MPUCircuit.ComplexWord.roundedGivensColumnPair_eq_take,MPUCircuit.ComplexWord.roundedGivensColumnPair_correct}
+    \leanok
+    Let the exact matrix have operator norm at most $3/2$, and
+    let the exact pivot after the exchange have modulus at least
+    $s>0$. Apply $L$ rounded row updates, always on the same pair
+    of rows as in exact elimination. Put $C=2+4\|A\|/s$ for the
+    exact input matrix $A$. At scale $S=2^f$ and width $w>2f+5$,
+    assume $S^{-1}\leq s/4$, that the initial error and
+    $q(2+16/s)/S$ are both at most $u$, and that
+    $C^L u\leq\min(s/4,1/2)$. The final error is at most $C^L u$.
+    If the pivot is selected numerically as above, the hypothesis
+    on its exact modulus holds whenever $s+2u\leq c/\sqrt q$.
+    In the pair recorded for the $j$th update, indexed from zero,
+    both represented entries differ from the corresponding exact
+    entries by at most $C^j u$. Both have modulus at most two,
+    and the represented pivot has modulus at least $s/2$.
+\end{lemma}
+\begin{proof}\leanok
+    The exact matrix norm is constant through the sweep, and the
+    exact pivot modulus is nondecreasing. As long as the error is
+    at most $\min(s/4,1/2)$, the represented matrix has norm at most
+    two, and the same-pivot estimate bounds the next error by
+    $(C-1)$ times the current error plus $u$. This gives the bound
+    $C^j u$ after $j$ steps and closes the induction. The selected
+    exchange leaves the initial error unchanged. Apply the same
+    estimate to the prefix before a recorded pair. Entrywise
+    errors are at most the operator error, and the exact pivot
+    has modulus at least $s$.
+\end{proof}
+
+\begin{lemma}[Boolean circuit for a pivoted column sweep]
+    \label{lem:mpu_computed_target_rounded_qr_column_circuit}
+    \uses{lem:mpu_computed_target_rounded_qr_exchange,lem:mpu_computed_target_rounded_qr_circuit}
+    \lean{MPUCircuit.ArctanCircuit.roundedGivensColumnCircuit_correct,MPUCircuit.ArctanCircuit.pivotedGivensColumnCircuit_correct}
+    \leanok
+    The numerical pivot exchange and $L$ rounded Givens steps on
+    prescribed rows extend one Boolean graph. The additional node
+    count is at most the cost of the pivot exchange plus $L$ times
+    the cost of one row update. The graph returns the selected swap
+    flags, final matrix words, and both pre-update pivot entries
+    for each step. These entries are available for computing the
+    physical rotation angles.
+\end{lemma}
+\begin{proof}\leanok
+    Append the column updates to the graph for the selected exchange.
+    Each update preserves the references for earlier values. Record
+    its two pivot entries before proceeding to the next update.
+    Evaluation gives the same selected pivot, rounded matrix and
+    recorded pairs throughout, and the extension costs add.
+\end{proof}
+
+\begin{lemma}[Error through the full pivoted QR sweep]
+    \label{lem:mpu_computed_target_rounded_qr_sweep}
+    \uses{lem:mpu_computed_target_rounded_qr_column_error}
+    \lean{MPUCircuit.exact_roundedQRPrefix_correct}
+    \leanok
+    Let $A$ be a $q$ by $q$ matrix with $q>0$,
+    $\|A\|\leq 3/2$, and $\|Ax\|\geq c\|x\|$ for all $x$ and
+    some $c>0$. Put $s=c/(2\sqrt q)$ and $C=2+6/s$.
+    Suppose a represented input differs from $A$ by at most $u$.
+    Use scale $S=2^f$ and width $w>2f+5$, with $q\leq 2^w$,
+    $S^{-1}\leq s/4$, $q(2+16/s)/S\leq u$, and
+    $C^{q^2}u\leq\min(s/4,1/2)$.
+    After the first $k$ columns, the exact sweep using the computed
+    pivots gives a unitary left multiple of $A$ whose first $k$
+    columns are upper triangular with nonzero diagonal. The completed
+    nonfinal diagonal entries are positive real. Each exact starting
+    pivot after its recorded exchange has modulus at least $s$.
+    The rounded operator differs from the exact one by at most $C^{qk}u$.
+\end{lemma}
+\begin{proof}\leanok
+    The unitary left factor preserves the norm and lower gain.
+    The preceding triangular block gives a column residual on the
+    active rows. The represented matrix has norm at most two,
+    and the initial error for this column is at most $C^{qk}u\leq s/4$.
+    Thus the maximizing represented entry gives an exact pivot of
+    modulus at least $s$. Apply the one-column estimate, using at most
+    $q$ row updates with amplification bounded by $C$ per update.
+    Exact elimination extends the triangular block and multiplies
+    the current matrix by another unitary.
+\end{proof}
+
+\begin{lemma}[Dyadic precision for the full sweep]
+    \label{lem:mpu_computed_target_rounded_qr_precision}
+    \uses{lem:mpu_computed_target_rounded_qr_sweep}
+    \lean{MPUCircuit.qrPrecision_correct}
+    \leanok
+    For $q>0$, set
+    \[
+        L=1+\lfloor\log_2(2+24q)\rfloor,\qquad
+        P=1+\lfloor\log_2(16q)\rfloor,\qquad
+        R=1+\lfloor\log_2(q(2+64q))\rfloor .
+    \]
+    In the preceding lemma with $c=1/2$, choose
+    $u=2^{-q^2L-P-p}$, $f\geq q^2L+P+p+R$ and $w>2f+5$.
+    These choices meet the precision and index-range inequalities,
+    and the final rounded error is at most $2^{-p}$.
+\end{lemma}
+\begin{proof}\leanok
+    Use $\sqrt q\leq q$ to bound $C$ by $2^L$,
+    $q(2+16/s)$ by $2^R$, and $16\sqrt q$ by $2^P$.
+    The bound $C^{q^2}u\leq 2^{-P-p}$ is at most $s/4$,
+    $1/2$ and $2^{-p}$. The additional $R$ digits bound
+    the arithmetic rounding in each column.
+\end{proof}
+
+\begin{lemma}[Boolean circuit for the full pivoted sweep]
+    \label{lem:mpu_computed_target_rounded_qr_sweep_circuit}
+    \uses{lem:mpu_computed_target_rounded_qr_column_circuit}
+    \lean{MPUCircuit.ArctanCircuit.roundedQRPrefixCircuit_correct}
+    \leanok
+    The first $k$ columns of the rounded pivoted sweep extend
+    one Boolean graph by at most $kB$ nodes, where
+    \begin{align*}
+        B={} & q(30w^2+22w+12qw)+12qw              \\
+             & +q\bigl(60w^2+144w+(f+2)(51w^2+58w)
+        +q(384w^2+532w)\bigr).
+    \end{align*}
+    The graph returns the rounded matrix after these columns,
+    the exchange flags from each column, and the represented
+    pair immediately before each rotation.
+\end{lemma}
+\begin{proof}\leanok
+    Append the graph for one column using the matrix references
+    returned by the preceding column. At most $q$ candidates
+    and $q$ row updates occur in a column, so the one-column
+    node bound is at most $B$. Each extension preserves the
+    earlier references, including the recorded flags and pairs.
+\end{proof}
+
+\begin{lemma}[The exact ordered QR factorization]
+    \label{lem:mpu_computed_target_exact_qr_factorization}
+    \uses{lem:mpu_computed_target_rounded_qr_sweep}
+    \lean{MPUCircuit.exactQRPrefix_eq_reverse_prod_mul,MPUCircuit.exactQRFactors_mem_unitary,MPUCircuit.le_norm_diagonal_of_upperTriangular,MPUCircuit.exactQR_positive_factorization}
+    \leanok
+    Let $A$ have lower gain at least $c\geq0$. Suppose the exact
+    sweep using the computed pivot indices has nonzero starting
+    pivots and ends at an upper triangular matrix with nonzero
+    diagonal, positive real except possibly in the last position.
+    Apply the phase $e^{-i\arg z}$ to the last row, where $z$
+    is its diagonal entry. If $L$ is the product of the swaps,
+    rotations and final phase, with the most recent factor on the
+    left, then $L$ is unitary and $R=LA$ is upper triangular with
+    real diagonal entries at least $c$.
+\end{lemma}
+\begin{proof}\leanok
+    A nonzero pivot makes the first rotation unitary, and each
+    rotation increases or preserves the pivot modulus. Multiplying
+    the rotations and swaps in their order of action therefore gives
+    the exact sweep. Its output has the same lower gain as $A$.
+    Subtract the combination of the preceding columns that cancels
+    the leading coordinates of a given column. Triangularity leaves
+    a residual supported only at the pivot, and the lower gain bounds
+    the norm of that residual below by $c$. The final phase makes
+    the last diagonal entry equal to its modulus and preserves all
+    preceding rows.
+\end{proof}
+
+\begin{lemma}[Accuracy of the exact unitary factor]
+    \label{lem:mpu_computed_target_exact_qr_accuracy}
+    \uses{lem:mpu_computed_target_triangular,lem:mpu_computed_target_exact_qr_factorization}
+    \lean{MPUCircuit.norm_qrUnitary_sub_le}
+    \leanok
+    Let $V$ be a $q$ by $q$ unitary with $q>0$ and let
+    $\|A-V\|\leq\delta\leq1/2$. Suppose $R=LA$ is upper
+    triangular with real diagonal entries at least $1/2$ and
+    $L$ is unitary. Then
+    \[
+        \|L^\dagger-V\|\leq\delta+3q(2+4q)^q\delta .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The norm of $A$ is at most $3/2$. Unitarity gives
+    $R^\dagger R=A^\dagger A$, so the Gram defect is bounded
+    by $(\|A\|+\|V\|)\delta\leq3\delta$.
+    The positive-diagonal triangular estimate bounds
+    $\|R-I\|$. Since $R-I=L(A-L^\dagger)$,
+    this also bounds $\|L^\dagger-A\|$.
+\end{proof}
+
+\begin{lemma}[Exact erasure after a computed target gate]
+    \label{lem:mpu_computed_target_cleanup}
+    \lean{MPUCircuit.isCleanImplementation_computedTargetBlock}
+    \leanok
+    Let $p_c$ be a permutation of the scratch basis for each control
+    basis state $c$, and let $V(c,z)$ act on the target for each control
+    and scratch label $(c,z)$. Compute $z\mapsto p_c(z)$, apply the
+    controlled target operator and reverse the computation. On inputs
+    with scratch state $z_0$, the target operator is $V(c,p_c(z_0))$
+    and the scratch state returns exactly to $z_0$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    On a basis input, the computation changes only the scratch label,
+    and the target operator leaves the control and scratch labels
+    unchanged. The inverse permutation therefore restores the initial
+    scratch basis state in every term. The identity extends linearly
+    to arbitrary inputs with this initial scratch state.
+\end{proof}
+
+\begin{lemma}[Shared evaluation and erasure of target controls]
+    \label{lem:mpu_computed_target_shared_evaluation}
+    \uses{lem:mpu_computed_target_cleanup,lem:mpu_computed_target_boolean_gate_count}
+    \lean{MPUCircuit.isCleanImplementation_evaluatedAIG_sites,MPUCircuit.isCleanImplementation_evaluatedAIG_sequence}
+    \leanok
+    Suppose a list of controlled target stages of costs $k_i$ reads
+    the input and scratch registers of an and-inverter graph with $m$
+    nodes. There is a circuit of at most $\sum_i k_i+49152m$ gates
+    that, on each input word, applies the ordered product of the target
+    stages with their controls evaluated on that word. It preserves
+    the input word and returns the scratch register to zero.
+\end{lemma}
+\begin{proof}\leanok
+    Evaluate the graph once into the scratch register. Each stage acts
+    on the target while preserving the control and scratch basis labels.
+    Apply the stages in order, and reverse the graph evaluation. The
+    target blocks multiply separately for each input word. The graph
+    evaluation and its reversal cost at most $49152m$ gates in total.
+\end{proof}
+
+\begin{lemma}[Target rotation from evaluated angle references]
+    \label{lem:mpu_computed_target_evaluated_givens}
+    \uses{lem:mpu_computed_target_guarded_angles,lem:mpu_computed_target_shared_evaluation,lem:mpu_computed_target_givens_angle_circuit}
+    \lean{MPUCircuit.literalValue_aigLiteral,MPUCircuit.literalWord_aigLiterals_eval,MPUCircuit.isCleanImplementation_evaluatedGivens,MPUCircuit.norm_evaluatedGivensBlock_of_givensAngles_sub_le}
+    \leanok
+    Suppose the three $w$-bit angle words, two signs, and $g$ guard
+    tests are read from references of a graph of $m$ nodes. The guarded
+    rotation on a specified pair of target basis states, with exact
+    scratch erasure, costs at most $9w\,6(2^{t+g+2})^4+49152m$ gates.
+    With the guard always true, take the three words computed by the
+    Givens angle circuit at precision $p$, with $S=2^{p+6}$.
+    For represented inputs $s\leq|a|\leq2$, $|b|\leq2$, where
+    $s>0$ and $1/S\leq s/2$, the implemented block differs from the
+    embedded $G(a,b)$ in operator norm by at most
+    \[
+        4\,2^{-p}+\frac{2(1/s+4/s^2)}{S}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    To read a complemented reference, reverse the polarity of its
+    test on the stored node bit. The resulting bits are exactly the
+    evaluated angle words. The guarded synthesis bound and shared
+    evaluation give the gate count and erasure. For the computed
+    angles, the block on the chosen pair is the decoded two-by-two
+    unitary. Its difference from the exact rotation vanishes on the
+    orthogonal complement of this pair, so the two-by-two error bound
+    applies to the whole target block.
+\end{proof}
+
+\begin{lemma}[Error of ordered controlled unitary products]
+    \label{lem:mpu_computed_target_product_error}
+    \lean{MPUCircuit.norm_unitary_list_prod_sub_le,MPUCircuit.norm_targetByControlWord_sub}
+    \leanok
+    For two ordered products of equally many target unitaries, the
+    operator-norm difference of the products is at most the sum of
+    the operator-norm differences of corresponding factors. If the
+    two products are evaluated separately for each control word,
+    the error of the full controlled operation is the maximum of
+    the block errors over the control words.
+\end{lemma}
+\begin{proof}\leanok
+    Replace factors one at a time. Every error term is multiplied on
+    each side by a unitary product, which preserves its norm. The
+    difference of the full operators is the orthogonal direct sum
+    of the differences on the target sectors, so its norm is the
+    maximum of their norms.
+\end{proof}
+
+\begin{lemma}[Angles computed from the signed QR words]
+    \label{lem:mpu_computed_target_qr_signed_angles}
+    \uses{lem:mpu_computed_target_rounded_qr_column_error,lem:mpu_computed_target_givens_angle_circuit,lem:mpu_computed_target_phase_circuit}
+    \lean{MPUCircuit.ComplexWord.qrAngleMagnitude_correct,MPUCircuit.ArctanCircuit.qrGivensAngles_correct,MPUCircuit.ArctanCircuit.qrPhaseAngle_correct}
+    \leanok
+    Let $S=2^{p+6}$ and let signed QR words of width $w\geq2p+15$
+    represent complex entries of modulus at most two at scale $S$.
+    The two signs and the two magnitudes of each entry, with
+    magnitude width $2p+15$, represent exactly the same number.
+    This conversion adds at most $54w$ Boolean nodes per complex
+    entry. After the conversion, the angle graph applied to a pair
+    with pivot modulus at least $s>0$ and $S^{-1}\leq s/2$ gives a
+    unitary whose error relative to the Givens matrix on the
+    represented pair is at most
+    \[
+        4\,2^{-p}+2(1/s+4/s^2)/S .
+    \]
+    For a nonzero final entry $z$, the phase graph gives an angle
+    whose exponential differs from $e^{-i\arg z}$ by at most $2^{-p}$.
+\end{lemma}
+\begin{proof}\leanok
+    Each signed coordinate retains its sign bit. Conditional
+    negation recovers its unsigned magnitude, which is at most
+    $2S$. Its low $2p+15$ bits therefore retain its value. Use the
+    resulting magnitudes and signs in the angle circuits, whose
+    error estimates apply at the same scale. In the last phase,
+    negate the computed argument. Complex conjugation preserves
+    chord distance on the unit circle.
+\end{proof}
+
+\begin{lemma}[Physical QR rotation and last phase]
+    \label{lem:mpu_computed_target_qr_physical_angles}
+    \uses{lem:mpu_computed_target_qr_signed_angles,lem:mpu_computed_target_evaluated_givens,lem:mpu_computed_target_exact_qr_factorization}
+    \lean{MPUCircuit.targetQRGivensFromAIG_eval,MPUCircuit.isGateProduct_targetQRGivensFromAIG,MPUCircuit.targetQRPhaseFromAIG_eval,MPUCircuit.isGateProduct_targetQRPhaseFromAIG,MPUCircuit.norm_targetQRGivensFromAIG_sub_le,MPUCircuit.norm_targetQRPhaseFromAIG_sub_le}
+    \leanok
+    On a $t$-qubit target, put $m=2p+15$ and
+    $K=6(2^{t+2})^4$. With the Boolean graph already evaluated,
+    an individual selected rotation takes at most $9mK$ gates,
+    and the last selected basis-state phase takes at most $2mK$.
+    If the exact pivot has modulus at least $s>0$, the represented
+    pivot has modulus at least $s/2$, and each represented entry
+    differs from the corresponding exact entry by at most $e$,
+    the operator error of the rotation is at most
+    \[
+        4\,2^{-p}+2\bigl(1/(s/2)+4/(s/2)^2\bigr)/S+4e/s ,
+    \]
+    under the preceding magnitude and precision bounds with
+    threshold $s/2$. For the last phase, with exact entry $z\ne0$
+    and nonzero represented entry $z'$, the operator error is
+    at most $2^{-p}+2|z-z'|/|z|$.
+\end{lemma}
+\begin{proof}\leanok
+    After evaluating the graph, each target operation reads its
+    bit values with the recorded polarities. Each phase weight
+    is enabled by one sign and one magnitude bit. For a rotation,
+    the Euler decomposition and the one-word angle estimates
+    give the gate count and the numerical rotation error. The
+    perturbation estimate for normalized pivot pairs adds at most
+    $4e/s$. For a phase on one basis state, the operator-norm
+    error is bounded by the chord error of that diagonal entry.
+    Comparing the two normalized pivots contributes at most
+    $2|z-z'|/|z|$ to that distance.
+\end{proof}
+
+\begin{lemma}[One shared graph for the complete QR circuit]
+    \label{lem:mpu_computed_target_qr_shared_circuit}
+    \uses{lem:mpu_computed_target_rounded_qr_sweep_circuit,lem:mpu_computed_target_qr_physical_angles,lem:mpu_computed_target_shared_evaluation}
+    \lean{MPUCircuit.ArctanCircuit.qrSweepAngleCircuit_correct,MPUCircuit.length_qrTargetStages_le,MPUCircuit.isCleanImplementation_qrTargetStages}
+    \leanok
+    On a $q$-dimensional target, one graph can compute the entire
+    rounded sweep and then the angles for all its recorded pairs
+    and final pivot. Its size increases by at most the sweep
+    bound, plus $q^2$ times the cost of one Givens angle calculation,
+    plus the cost of one final phase calculation. This graph
+    supplies all the controls for at most $2q^2+1$ scheduled
+    operations. The adjoint of the resulting elimination circuit
+    uses the same gate bound and restores the scratch qubits
+    exactly.
+\end{lemma}
+\begin{proof}\leanok
+    The angle calculations extend the sweep graph and preserve its
+    earlier references. For each column schedule all its exchange
+    tests followed by its rotations, and append the last phase.
+    The circuit evaluates the graph, executes this sequence, and
+    reverses the graph evaluation. A clean unitary implementation
+    acts on the subspace with scratch set to zero by the specified
+    logical unitary. Its adjoint preserves that subspace and acts
+    there by the adjoint logical unitary.
+\end{proof}
+
+\begin{lemma}[Error of the scheduled QR product]
+    \label{lem:mpu_computed_target_qr_product_error}
+    \uses{lem:mpu_computed_target_rounded_qr_sweep,lem:mpu_computed_target_exact_qr_factorization,lem:mpu_computed_target_qr_physical_angles,lem:mpu_computed_target_qr_shared_circuit,lem:mpu_computed_target_product_error}
+    \lean{MPUCircuit.qrSweepRecordedEntries_correct,MPUCircuit.qrTargetStages_exact_prod,MPUCircuit.norm_qrTargetStages_sub_exact_le,MPUCircuit.qrSynthesis_from_words}
+    \leanok
+    Assume the hypotheses of the full-sweep error estimate.
+    Let $E$ be its final error bound. If the exact input has
+    lower gain at least $c$, the error of the scheduled product
+    relative to the exact elimination product is at most
+    $2q^2+1$ times a common upper bound for the error of
+    one rotation and of the last phase. For rotations one can
+    use the preceding estimate with entry error $E$. For the
+    final phase one can use $2^{-p}+2E/c$. If the exact matrix
+    sent to QR is the decoded input and differs from a unitary
+    by at most $\delta\leq1/2$, the synthesized unitary has the
+    sum of this scheduled-product error and the error bound
+    for the exact QR unitary factor.
+\end{lemma}
+\begin{proof}\leanok
+    Before each rotation, apply the one-column estimate to the
+    prefix of row updates. The common bound $E$ controls both
+    entries of the recorded pair and the final rounded pivot.
+    The exact diagonal moduli are at least the input's lower
+    gain. The exchange tests act by the selected swap and by
+    identities elsewhere. Inserting these identities in the
+    exact factor list gives the same order as the physical
+    schedule. The unitary product estimate adds the errors of
+    the matched factors. Taking adjoints preserves this bound.
+    Apply the triangular estimate to compare the exact unitary
+    factor with the desired unitary.
 \end{proof}
 
 \begin{lemma}[Approximation with a small quantum target]
     \label{thm:mpu_controlled_target_approximation}
+    \lean{MPUCircuit.controlledTarget_approximation,MPUCircuit.controlledTarget_logarithmic_resources}
+    \leanok
     Let $n,t\geq1$ and
     $U=\sum_{y\in\{0,1\}^n}|y\rangle\langle y|\otimes V(y)$
     be a unitary with an open-boundary matrix product representation
     of maximal bond dimension $D$, where $V(y)$ acts on $t$ qubits.
     Put $N=n+t$. For $0<\varepsilon<1$, there is a nonuniform
     circuit of $\operatorname{poly}(N,D,2^t,\log(1/\varepsilon))$
-    one- and two-qubit gates whose implemented physical unitary
-    $\widetilde U$ satisfies $\|\widetilde U-U\|\leq\varepsilon$.
+    one- and two-qubit gates whose logical action is
+    $\widetilde U=\sum_y|y\rangle\langle y|\otimes\widetilde V(y)$
+    and satisfies $\|\widetilde U-U\|\leq\varepsilon$.
     The number of auxiliary qubits has the same polynomial bound,
     and all auxiliaries return exactly to zero.
     In particular, $t\leq c\log_2N$ for a fixed $c$ gives polynomial
     resources in $N,D,\log(1/\varepsilon)$.
 \end{lemma}
-\begin{proof}
-    For $q=2^t$, a right-canonical representation of the normalized
-    Choi vector has letter matrices of norm at most one.
-    Reversible matrix--vector contractions compute the $q^2$ block
-    entries, and largest-entry-pivoted QR decomposes each computed
-    block into $O(q^2)$ two-level rotations and row permutations.
-    Comparing the numerical procedure to exact QR with the same pivot
-    choices keeps the pivots at least $1/(4\sqrt q)$, so conservative
-    error amplification is at most $(Cq)^{q^2}$.
-    Its logarithm requires only polynomially many precision bits:
-    \begin{align}
-        O\bigl(N+\log(ND+1)+q^2\log(q+1)
-        +\log(1/\varepsilon)\bigr).
-    \end{align}
-    Converting the recorded rotations to binary angles retains all
-    diagonal phases. A Gray path of length at most $t$ implements
-    each two-level operation using basis-pattern controls, with
-    reusable conjunction qubits. Uniform block approximation gives
-    $\|\widetilde U-U\|=\max_y\|\widetilde V(y)-V(y)\|$.
-    Since every computed bit depends only on unchanged controls,
-    reversing the arithmetic erases all auxiliaries exactly.
-    Following \cite{MPUSchmidtObstructions2026}, this finite-precision
-    error analysis gives the stated polynomial resource bounds.
+\begin{proof}\leanok
+    \uses{lem:mpu_controlled_target_contractive_letters,lem:mpu_computed_target_choi_word_circuit,lem:mpu_computed_target_rounded_qr_precision,lem:mpu_computed_target_exact_qr_accuracy,lem:mpu_computed_target_qr_product_error}
+    In a canonical representation of the normalized Choi tensor,
+    each letter matrix is contractive. Fixed-point contractions
+    give a uniform approximation to all $q^2$ entries, with $q=2^t$.
+    Choose $k=\lceil\log_2(1/\varepsilon)\rceil$. Choose the
+    input precision and the precision of the elimination so that
+    the exact QR approximation error and the scheduled-product
+    error are each at most $2^{-k-1}$. These choices also enforce
+    the common scale and width conditions. The resource estimates
+    are bounded by polynomials in $N,D,q,k$.
+    For each control word the clean circuit implements the computed
+    QR unitary factor. The norm on the full control and target
+    space is the maximum of the block errors. Reversing the
+    arithmetic erases the scratch exactly. For a fixed integer
+    $m\geq c$, the logarithmic target hypothesis gives
+    $q\leq N^m$, which can be substituted in both polynomial
+    bounds. This is the construction of
+    \cite{MPUSchmidtObstructions2026}.
 \end{proof}
 
 \section{Completions and general approximation}
@@ -460,8 +1939,51 @@ the completion has ranks at most $(D+1)^2$. This bounds one completion;
 it does not bound repeated completion by a constant independent of
 recursion depth.
 
+\begin{lemma}[Full Schmidt rank of the diagonal positive defect]
+    \label{thm:mpu_sine_defect_full_rank}
+    \lean{MPUCircuit.operatorSchmidtRank_diagonal_cosineDefect,
+        MPUCircuit.operatorSchmidtRank_diagonal_cosineDifference}
+    \leanok
+    Let $q\geq2$, put $h=\pi/(2q)$, and let $E$ be diagonal in the
+    product basis of $\C^q\otimes\C^q$ with entries $\cos(h(i-j))$.
+    The operator Schmidt rank of $E$ is two.
+    Its positive defect $\sqrt{I-E^\dagger E}$ is the diagonal operator
+    with entries $\sin(h|i-j|)$ and has operator Schmidt rank $q$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The coefficient matrix of $E$ is the sum of the two rank-one matrices
+    from the cosine difference identity. Its minor on indices $0,1$ has
+    determinant $\sin^2 h>0$.
+    All the angles $h|i-j|$ lie in $[0,\pi/2)$, so their sines are
+    the nonnegative square roots of $1-\cos^2(h(i-j))$.
+    The operator Schmidt rank is the matrix rank of
+    $K_{ij}=\sin(h|i-j|)$. For an interior row index $i$, the row
+    combination $K_{i-1,\cdot}+K_{i+1,\cdot}-2\cos(h)K_{i,\cdot}$ is
+    zero except at coordinate $i$, where it equals $2\sin(h)$. A
+    kernel vector therefore vanishes on the interior. The first and last
+    rows give the endpoint coordinates because $\sin(h(q-1))\ne0$.
+\end{proof}
+
+\begin{lemma}[Signed completion of a diagonal cosine]
+    \label{thm:mpu_diagonal_cosine_signed_completion}
+    \lean{MPUCircuit.fromBlocks_diagonal_cos_sin_mem_unitaryGroup}
+    \leanok
+    Let $\Theta$ be a real diagonal matrix on a finite-dimensional space.
+    Set $E=\cos\Theta$ and $F=\sin\Theta$. Then
+    $\left(\begin{smallmatrix}E&-F\\F&E\end{smallmatrix}\right)$ is unitary.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The matrices $E$ and $F$ are self-adjoint and commute, and
+    $E^2+F^2=I$ entry by entry. Multiplication by the adjoint of the
+    displayed block matrix gives the identity.
+\end{proof}
+
 \begin{lemma}[A positive defect can increase bond dimension]
     \label{thm:mpu_positive_defect_rank_growth}
+    \lean{MPUCircuit.exists_positive_defect_rank_growth}
+    \leanok
     For every $m\geq1$ there is a contraction $E$ which is an operator
     Schmidt factor of an open-boundary bond-two MPU with an exact
     $2m$-gate circuit, such that the positive defect
@@ -469,22 +1991,34 @@ recursion depth.
     The same contraction admits a signed unitary completion of bond two.
 \end{lemma}
 \begin{proof}
+    \leanok
+    \uses{thm:mpu_sine_defect_full_rank,thm:mpu_diagonal_cosine_signed_completion}
     For $q=2^m$ and $h=\pi/(2q)$, define
     $\Theta|i,j\rangle=h(i-j)|i,j\rangle$ on two $m$-qubit blocks.
     Setting $E=\cos\Theta$, $F=\sin\Theta$, and
-    $U=E\otimes I+iF\otimes X$ with its target at an endpoint
-    realizes the exact circuit by controlled target rotations.
-    The positive defect has coefficient matrix
-    $K_{ij}=\sin(h|i-j|)$. If $Kv=0$, its interior second differences
-    give $2\sin(h)v_a=0$; the first and last rows then kill the
-    endpoint coordinates. Thus $K$ is invertible.
-    Both $E$ and $F$ have rank two at this cut, and
-    $\left(\begin{smallmatrix}E&-F\\F&E\end{smallmatrix}\right)$
-    gives the signed completion.
+    $U=E\otimes I+iF\otimes X$ with its target at an endpoint gives a
+    unitary. Conjugation of the target by the Hadamard matrix diagonalizes
+    $X$. In this basis, each control multiplies the two target coordinates
+    by the phases for its signed binary weight. The rotations add their
+    angles, so the $2m$ controlled rotations give $U$ exactly.
+    The two target coordinates give two product-operator summands and
+    hence a bond-two open-boundary representation. Exchanging $i$ and $j$
+    changes the sign of the sine and preserves the cosine, giving
+    $\operatorname{tr}(E^\dagger F)=0$. Both factors are nonzero and
+    $\operatorname{tr}X=0$, so $E$ occurs in a Schmidt expansion.
+    The positive defect has Schmidt rank $q$ by
+    Lemma~\ref{thm:mpu_sine_defect_full_rank}.
+    For the signed completion, apply the same construction with the target
+    basis conjugated by $\operatorname{diag}(1,-i)$. This replaces $iX$ by
+    $\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)$ and gives
+    the block matrix of Lemma~\ref{thm:mpu_diagonal_cosine_signed_completion},
+    with the same bond and gate bounds.
 \end{proof}
 
 \begin{lemma}[General quasipolynomial approximation]
     \label{thm:mpu_general_quasipolynomial_approximation}
+    \lean{MPUCircuit.exists_clean_operatorNorm_approximate_circuit_of_bounded_cutRank}
+    \leanok
     Let $N\geq1$ and let $U$ be an $N$-qubit unitary of consecutive
     operator cut ranks at most $D$. For $0<\varepsilon<1$, there are
     a nonuniform circuit unitary $W$ and a clean auxiliary embedding
@@ -495,39 +2029,32 @@ recursion depth.
         \exp\!\left\{C_D\log(N+1)
         \log\bigl(\log(N+1)+\log(1/\varepsilon)+2\bigr)\right\}.
     \end{align}
-    This bounds the auxiliary output error, without asserting exact
-    auxiliary erasure or a bound on arbitrary auxiliary inputs.
+    The neighboring-gate construction in
+    Lemma~\ref{thm:mpu_general_exact_polynomial_circuits} gives zero
+    initialized error and exact auxiliary cleanup with this resource
+    bound.
 \end{lemma}
 \begin{proof}
-    \uses{thm:mpu_schmidt_span_contraction}
-    At each balanced cut, an Auerbach basis of the left Schmidt space
-    and its norm-one coordinate functionals write a contraction as
-    $A=\sum_{i=1}^r A_i\otimes B_i$, with $r\leq D$ and all factors
-    contractions of inherited internal cut ranks.
-    Recursively implement compressed blocks $A_i/s,B_i/s$ for a fixed
-    numerical $s$. Their linear combination has ideal block
-    $A/(rs^2)$. An odd sine Fourier series of coefficient absolute
-    sum at most one implements linear amplification on the required
-    singular-value interval through Grover powers. A compact convolution
-    kernel gives truncation degree $O_D((1+\log(1/\eta))^2)$.
-    The Chebyshev perturbation estimate
-    $\|T_n(X)-T_n(Y)\|\leq n^2\|X-Y\|$, applied to Hermitian dilations,
-    controls child errors. The combined gate and auxiliary cost obeys
-    $F_{\rm parent}\leq C_D M^c\sum F_{\rm child}$.
-    Along $\lceil\log_2N\rceil$ levels the required logarithmic
-    precision grows at most polynomially in the initial precision
-    and the number of levels, giving the displayed bound.
-    Final constant-cost amplification of the unitary block yields
-    a block $B$ with $\|B-U\|=O(\varepsilon^2)$; unitarity then gives
-    $\|WJ-JU\|\leq\sqrt{2\|B-U\|}$.
-    By the Fourier and circuit estimates of
-    \cite{MPUSchmidtObstructions2026}, Section~7, this bounds the overall approximation error.
+    \leanok
+    \uses{thm:mpu_general_exact_polynomial_circuits}
+    Apply the bounded-cut-rank construction in physical dimension two.
+    It realizes $WJ=JU$ with gate count bounded by
+    $c(2,D)(D+1)^3(2N)^{\lceil\log_2 D\rceil+6}$ and
+    $O(N\log(D+1))$ auxiliary qubits. At fixed $D$ both counts are
+    polynomial in $N+1$. As the second logarithm in the displayed bound
+    is at least $\log 2$, increasing $C_D$ bounds these polynomials
+    uniformly in $0<\varepsilon<1$.
 \end{proof}
+
+The Fourier approximation argument of \cite[Section~7]{MPUSchmidtObstructions2026}
+gives another derivation of the quasipolynomial estimate.
 
 \section{Uniform families without exact-length full rank}
 
 \begin{lemma}[Uniform all-length polynomial circuits]
     \label{thm:mpu_uniform_averaged_boundary_circuits}
+    \lean{MPUCircuit.exists_clean_exact_circuit_of_openBoundary_mpo_unitary}
+    \leanok
     Fix a physical dimension $d\geq2$, a finite-dimensional bond space,
     matrices $A^{ij}$ and boundary vectors $l,r$. Suppose
     \begin{align}
@@ -542,44 +2069,27 @@ recursion depth.
     is required.
 \end{lemma}
 \begin{proof}
-    Let $E_+$ be the span of all positive-word columns $A_wr$ and
-    quotient by the vectors annihilated by all positive-word rows
-    $lA_u$. This preserves the operators at lengths at least two,
-    using endpoint tensors $lA^{ij}$ and $A^{ij}r$ on the quotient.
-    With $w$ denoting its dimension, cumulative cap lengths $1,\ldots,w$
-    span the quotient and its dual: a plateau in either cumulative
-    span is invariant and therefore terminal.
-
-    In Hilbert coordinates on this quotient, for each cap length
-    let $P_m$ and $Q_n$ be its left and right Gram matrices, with
-    cap inputs averaged and cap outputs summed. Unitarity at length
-    $m+k+n$ gives, for a central interval tensor $T$ of length $k$,
-    \begin{align}
-        \sum_{\mathbf a}\operatorname{Tr}
-        (T_{\mathbf a,\mathbf b}^\dagger P_m
-        T_{\mathbf a,\mathbf b'}Q_n)
-        =\delta_{\mathbf b,\mathbf b'}.
-    \end{align}
-    This identity is separately linear in the two Gram matrices.
-    Thus $P=w^{-1}\sum_{m=1}^wP_m$ and
-    $Q=w^{-1}\sum_{n=1}^wQ_n$ satisfy every interval identity and
-    are positive definite. One-sided cap traces give the endpoint
-    identities. The Grams are averaged before taking square roots.
-
-    For $L=P^{1/2}$ and $R=Q^{1/2}$, the amplitudes $LTR$ define
-    fixed interval isometries with two outer flags. Their flags merge
-    by the contraction $R^{-1}L^{-1}$, whose finite norm is a constant
-    of the family. A fixed unitary dilation and exact subspace
-    amplification give a bounded number of child invocations per
-    merge. On a balanced tree the cost satisfies
-    $H(n)\leq c(H(\lceil n/2\rceil)+H(\lfloor n/2\rfloor))+cn$,
-    and is polynomial. The tree has $O(N)$ logical flags, and the
-    image reflections reuse one $O(N)$ reversible scratch pool.
-    All inner flags and scratch are erased exactly; the root has
-    no outer flags. Adjacent swaps add at most a linear cost factor.
-    As proved in \cite{RankTwoMPUCircuits2026}, Section~4, combining
-    this quotient, normalization, and amplification bounds the total auxiliary count.
+    \leanok
+    \uses{thm:mpu_general_exact_polynomial_circuits}
+    Let $D$ be the virtual dimension of the fixed presentation. At any
+    consecutive cut of the chain, insert the resolution of the identity on
+    the virtual bond. This expresses $U_N$ as a sum of $D$ products of a left
+    and a right operator, so its consecutive operator cut ranks are at most
+    $D$. Apply the exact circuit theorem at this length. At fixed $d,D$ its
+    gate count is polynomial and its auxiliary count is linear in $N$.
+    The circuit acts on neighboring pairs, so its depth is at most its
+    gate count.
 \end{proof}
+
+The proof by averaging cap Gram matrices in
+\cite[Section~4]{RankTwoMPUCircuits2026} also gives an exact construction.
+On the quotient of the reachable bond space by the subspace annihilated
+by all positive-word rows, the positive-word columns span the quotient
+and the positive-word rows span its dual. Averaging the cap Gram matrices
+through the first spanning length therefore gives positive definite
+matrices. Unitarity makes the interval normalization identities linear
+in either cap Gram, so these averages can be used to normalize each
+interval before merging its auxiliary flags.
 
 In the uniform-bulk circuit theorem of \cite{Styliaris2025MPUCircuits},
 this construction removes Assumption~1. The averaging argument uses the same
@@ -3546,7 +5056,7 @@ remain separate assertions.
 
 \begin{lemma}[Exact circuits for arbitrary MPUs]
     \label{thm:mpu_general_exact_polynomial_circuits}
-    \lean{MPUCircuit.exists_clean_exact_circuit_of_bounded_cutRank, MPUCircuit.exists_clean_exact_circuit_of_periodic_mpo_unitary, MPUCircuit.exists_clean_operatorNorm_approximate_circuit_of_bounded_cutRank, MPUCircuit.exists_clean_operatorNorm_approximate_circuit_of_periodic_mpo_unitary}
+    \lean{MPUCircuit.exists_clean_exact_circuit_of_bounded_cutRank, MPUCircuit.exists_clean_exact_circuit_of_periodic_mpo_unitary, MPUCircuit.exists_clean_operatorNorm_approximate_circuit_of_periodic_mpo_unitary}
     \leanok
     Fix $d\geq2$. Let $U$ be a unitary on $N\geq1$ qudits of
     consecutive operator Schmidt ranks at most $D$.

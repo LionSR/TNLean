@@ -16,6 +16,15 @@
     $a_kb_h=0$ implies $\Omega_{k,h}=0$.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    The normalization $\sum_l a_lb_l=1$ gives a sector $l$, and each
+    of the two neighboring subspin spaces through $l$ is nonempty.
+    Each block of $\Omega_{k,h}$ is a tensor product of positive
+    neighboring operators. Their direct sum is positive, and if
+    $a_kb_h=0$ its trace is zero, forcing it to vanish.
+\end{proof}
+
 \begin{definition}[The three-site neighboring-state preparation $\mathcal T_1$]
     \label{def:mpdo_physical_sector_t1_preparation}
     \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.normalizedThreeSiteNeighboringDensity}
@@ -29,8 +38,9 @@
     On a sector pair with $a_kb_h\ne0$, set
     $\widehat\Omega_{k,h}=(a_kb_h)^{-1}\Omega_{k,h}$.
     If $a_kb_h=0$, positivity and vanishing trace imply
-    $\Omega_{k,h}=0$; choose any density operator on that summand and denote
-    the resulting completed density by $\overline\Omega_{k,h}$. The sectorwise
+    $\Omega_{k,h}=0$. On that summand take the identity divided by the
+    dimension. Denote the resulting completed density by
+    $\overline\Omega_{k,h}$. The sectorwise
     preparation is $X\longmapsto X\otimes\overline\Omega_{k,h}$.
     Taking the orthogonal direct sum over the outer sectors $(k,h)$ gives the
     preparation stage $\mathcal T_1$ of
@@ -59,6 +69,16 @@
     $\widehat\Omega_{k,h}$ on active pairs. The corresponding sectorwise and
     controlled maps prepare these densities on their diagonal summands.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    On an active pair the scalar $a_kb_h$ is positive and equals the trace
+    of the neighboring operator. Dividing by it preserves positivity and
+    gives trace one. On an inactive pair, the normalized identity is
+    positive definite with trace one because the space is nonempty.
+    The sectorwise and controlled formulas follow by selecting the
+    specified diagonal summand.
+\end{proof}
 
 \begin{lemma}[$\mathcal T_1$ is trace-preserving completely positive]
     \label{thm:mpdo_physical_sector_t1_preparation_cptp}
@@ -203,6 +223,15 @@ outer-sector summand. The composite channel has type
     \uses{def:mpdo_physical_sector_s1_map}
     The map $\mathcal S_1$ is trace-preserving and completely positive.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    For each outer-sector pair, tensoring with its completed density
+    gives a trace-preserving completely positive map. Summing these maps
+    after projecting the input onto its diagonal sectors gives
+    $\mathcal S_1$. Its trace is the sum of the input diagonal-sector
+    traces, and each summand is completely positive.
+\end{proof}
 
 \begin{definition}[The coarse-graining channel $\mathcal S$]
     \label{def:mpdo_physical_sector_s_map}

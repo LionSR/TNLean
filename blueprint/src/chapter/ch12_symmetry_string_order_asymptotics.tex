@@ -11,6 +11,12 @@
     cyclicity proves the limit.
 \end{lemma}
 
+\begin{proof}\leanok
+    Let $Y=\E_y(\Id)$. Spectral radius less than one gives
+    $\E_u^N(Y)\to0$. Apply the continuous linear functional
+    $Z\mapsto\tr(\Lambda\E_x(Z))$.
+\end{proof}
+
 For the statements from Lemma~\ref{lem:canonical_transfer_stationary_trace_limit}
 through Lemma~\ref{thm:physical_string_fixed_twist_letter_criterion},
 let $A$ be canonical with faithful normalized
@@ -37,6 +43,13 @@ theorem derives irreducibility directly.
     diagonalizability or an explicit eigenbasis of the transfer map.
 \end{lemma}
 
+\begin{proof}\leanok
+    The canonical projection is $P(X)=\tr(\Lambda X)\Id$. The complement
+    $\E_A-P$ has spectral radius less than one and hence its powers
+    converge to zero. Since $P\E_A=\E_AP=P$ and $P^2=P$, the difference
+    $\E_A^N-P$ is $(\E_A-P)^N$ for $N\geq1$.
+\end{proof}
+
 \begin{lemma}[Demodulated virtual transfer limit]
     \label{lem:twisted_transfer_vector_phase_limit}
     \lean{MPSTensor.twistedTransferIter_phase_adjusted_tendsto}
@@ -50,6 +63,13 @@ theorem derives irreducibility directly.
     This limit allows physical endpoint functionals of any finite support;
     the one-site physical limit below is its corresponding trace contraction.
 \end{lemma}
+
+\begin{proof}\leanok
+    Iterating Lemma~\ref{lem:twisted_transfer_phase_conjugation} gives
+    $\mu^{-N}\E_u^N(Z)=V\E_A^N(V^\dagger Z)$.
+    Apply Lemma~\ref{lem:canonical_transfer_stationary_trace_limit}
+    to $V^\dagger Z$.
+\end{proof}
 
 \begin{lemma}[Phase-retaining physical correlator asymptotics]
     % **Local fix (peripheral phase):** The source complex limit omits mu^N.
@@ -79,6 +99,13 @@ theorem derives irreducibility directly.
     physical endpoints in the transfer-form correlator.
 \end{lemma}
 
+\begin{proof}\leanok
+    Apply the functional $Z\mapsto\tr(\Lambda\E_x(Z))$ to
+    the demodulated transfer limit at $\E_y(\Id)$. The limiting matrix
+    is $\alpha_y V$, giving $\alpha_y\beta_x$ after contraction.
+    Continuity of absolute value and $|\mu^{-N}|=1$ give the second limit.
+\end{proof}
+
 \begin{lemma}[Selection rule for fixed physical endpoints]
     \label{thm:physical_string_fixed_endpoint_selection}
     \lean{MPSTensor.hasPhysicalStringOrderWith_iff_endpoint_coefficients}
@@ -94,6 +121,12 @@ theorem derives irreducibility directly.
     This is a criterion for the fixed physical correlator, not a replacement
     by arbitrary virtual boundary matrices.
 \end{lemma}
+
+\begin{proof}\leanok
+    By Lemma~\ref{thm:physical_string_phase_retaining_asymptotics}, the limiting
+    magnitude is the product of the two nonnegative numbers $|\alpha_y|$
+    and $|\beta_x|$. It is positive exactly when both are nonzero.
+\end{proof}
 
 \begin{lemma}[Physical endpoint pairing and phase removal]
     \label{lem:physical_string_endpoint_pairing}
@@ -116,6 +149,15 @@ theorem derives irreducibility directly.
     $\E_{x^\dagger u_0}(\Id)=V\E_{x^\dagger}(V^\dagger)$.
     It requires only Hermiticity of $\Lambda$ for the trace conjugation.
 \end{lemma}
+
+\begin{proof}\leanok
+    The scalar shift cancels $\mu$ in the intertwining equation and has
+    modulus one. Substituting the shifted equation into the definition
+    of $\E_{x^\dagger u_0}(\Id)$ gives $V\E_{x^\dagger}(V^\dagger)$.
+    Cancel $V^\dagger V$ in the trace and use
+    $\E_{x^\dagger}(V^\dagger)=\E_x(V)^\dagger$. Taking the adjoint
+    in the trace and cycling $\Lambda=\Lambda^\dagger$ proves the pairing.
+\end{proof}
 
 \begin{lemma}[Physical-letter criterion at a fixed twist]
     \label{thm:physical_string_fixed_twist_letter_criterion}
@@ -144,6 +186,15 @@ theorem derives irreducibility directly.
     and the physical reduced-state symmetry Theorem~2 remain separate.
 \end{lemma}
 
+\begin{proof}\leanok
+    By cyclicity, $\beta_x$ is a linear combination of the coefficients
+    $\tr(V\Lambda A_nA_m^\dagger)$, each of which is obtained by taking a
+    physical matrix unit for $x$. If one is nonzero, the paired endpoint
+    from Lemma~\ref{lem:physical_string_endpoint_pairing} makes
+    $\alpha_y=\overline{\beta_x}\ne0$. Use the fixed-endpoint selection rule
+    in both directions.
+\end{proof}
+
 The following criterion starts only from canonical spectral purity and a
 fixed physical unitary; its virtual eigenmatrix is existentially quantified.
 
@@ -166,3 +217,14 @@ fixed physical unitary; its virtual eigenmatrix is existentially quantified.
     $V=0$, and peripheral rigidity identifies its direction with that of
     a unitary intertwiner, so the fixed-intertwiner endpoint criterion applies.
 \end{lemma}
+
+\begin{proof}\leanok
+    A positive string limit excludes $\rho(\E_u)<1$ by
+    Lemma~\ref{lem:physical_string_spectral_decay}. Then the spectral-radius
+    lemma gives a unitary virtual intertwiner. The fixed-twist letter
+    criterion gives a nonzero coefficient for this intertwiner.
+    Conversely, an eigenmatrix with the stated coefficient is nonzero.
+    Peripheral uniqueness makes it a nonzero multiple of the unitary
+    intertwiner, which therefore has a nonzero letter coefficient as well.
+    Apply the fixed-twist criterion again.
+\end{proof}

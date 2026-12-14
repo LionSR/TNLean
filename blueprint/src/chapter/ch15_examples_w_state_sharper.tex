@@ -88,6 +88,20 @@
     eigenvalue, then $S_{D^2}(B)=\MN{D}$.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    Adjoin the matrix $X\in S_1(B)$ with nonzero eigenvalue to the family
+    of letters. This leaves every exact word span unchanged. If $X$ is
+    invertible, the invertible-letter Wielandt bound gives fullness by length
+    $D^2$, and multiplication by $X$ preserves fullness at later lengths.
+    Otherwise, for a nonzero eigenvector $\phi$ of $X$ at a nonzero
+    eigenvalue, all rank-one matrices $\phi\psi^{\mathsf T}$ lie in the
+    word span at length $D^2-D+1$. The vectors obtained from $\phi$ by
+    words of length $D-1$ span the bond space. Multiplying the rank-one
+    matrices on the left by these words gives the full matrix span at
+    length $D^2$.
+\end{proof}
+
 \begin{lemma}[Cubic bound from a nonzero one-step eigenvalue]%
     \label{thm:w_state_nonzero_eigenvalue_bound}
     \lean{MPSTensor.PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_nonzero_eigenvalue}

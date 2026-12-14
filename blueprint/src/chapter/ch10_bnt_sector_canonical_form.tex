@@ -96,6 +96,12 @@ sector weights $\mu_{j,q}$ and coefficients $c_N^{(j)} = \sum_q \mu_{j,q}^{\,N}$
     \end{align}
 \end{lemma}
 
+\begin{proof}\leanok
+    The trace of a block-diagonal product is the sum of its block traces.
+    For each fixed $j$, the trace of the copy indexed by $q$ is multiplied
+    by $\mu_{j,q}^N$. Summing first over $q$ gives $c_N^{(j)}$.
+\end{proof}
+
 Two blocks are identified for canonical-form purposes when their MPV families
 differ by a scalar power. The next three definitions formalize this relation,
 the common cover it generates between two families, and the phase classes of a

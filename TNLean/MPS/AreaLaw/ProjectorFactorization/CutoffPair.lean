@@ -154,6 +154,44 @@ end Localized
 
 /-! ### The cut-offs -/
 
+/-- Spectral cut-offs of operators supported on disjoint regions commute.
+This gives the commutation of the left and right cut-offs in Hastings,
+arXiv:0705.2024v4, appendix, lines 829–841. -/
+theorem commute_spectralCutoff_of_disjoint
+    {V : Type*} [Fintype V] [DecidableEq V]
+    {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+    {M M' : Matrix (∀ v, X v) (∀ v, X v) ℂ} {S T : Finset V}
+    (hM : ManyBody.IsSupportedOn M S) (hM' : ManyBody.IsSupportedOn M' T)
+    (hST : Disjoint S T) (θ θ' : ℝ) :
+    Commute (Matrix.spectralCutoff M θ) (Matrix.spectralCutoff M' θ') :=
+  ManyBody.commute_of_mem_supportedOperators_of_disjoint
+    (ManyBody.cfc_mem_supportedOperators _ hM)
+    (ManyBody.cfc_mem_supportedOperators _ hM') hST
+
+/-- Cut-offs of two Hermitian operators on disjoint regions are commuting orthogonal
+projections. Each retains its original support and satisfies the spectral norm and
+vector estimates of Hastings, arXiv:0705.2024v4, appendix, lines 829–841. -/
+theorem spectralCutoff_pair_of_disjoint
+    {V : Type*} [Fintype V] [DecidableEq V]
+    {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+    {M M' : Matrix (∀ v, X v) (∀ v, X v) ℂ} {S T : Finset V}
+    (hM : M.IsHermitian) (hM' : M'.IsHermitian)
+    (hS : ManyBody.IsSupportedOn M S) (hT : ManyBody.IsSupportedOn M' T)
+    (hST : Disjoint S T) {θ : ℝ} (hθ : 0 < θ) :
+    IsStarProjection (Matrix.spectralCutoff M θ) ∧
+      IsStarProjection (Matrix.spectralCutoff M' θ) ∧
+      Commute (Matrix.spectralCutoff M θ) (Matrix.spectralCutoff M' θ) ∧
+      ManyBody.IsSupportedOn (Matrix.spectralCutoff M θ) S ∧
+      ManyBody.IsSupportedOn (Matrix.spectralCutoff M' θ) T ∧
+      ‖M * Matrix.spectralCutoff M θ‖ ≤ θ ∧ ‖M' * Matrix.spectralCutoff M' θ‖ ≤ θ ∧
+      (∀ Ψ, ‖Ψ - toEuclideanLin (Matrix.spectralCutoff M θ) Ψ‖ ≤ ‖toEuclideanLin M Ψ‖ / θ) ∧
+      (∀ Ψ, ‖Ψ - toEuclideanLin (Matrix.spectralCutoff M' θ) Ψ‖ ≤ ‖toEuclideanLin M' Ψ‖ / θ) :=
+  ⟨Matrix.isStarProjection_spectralCutoff hM θ, Matrix.isStarProjection_spectralCutoff hM' θ,
+    commute_spectralCutoff_of_disjoint hS hT hST θ θ,
+    ManyBody.cfc_mem_supportedOperators _ hS, ManyBody.cfc_mem_supportedOperators _ hT,
+    Matrix.norm_mul_spectralCutoff_le hM hθ.le, Matrix.norm_mul_spectralCutoff_le hM' hθ.le,
+    Matrix.norm_sub_spectralCutoff_le hM hθ, Matrix.norm_sub_spectralCutoff_le hM' hθ⟩
+
 /-- **The cut-offs `O_L`, `O_R` of Lemma 1.** Let `Ω` be a gapped ground state of a chain
 Hamiltonian `H` with ground energy `E₀` and gap `ΔE`, split at the cut `c` with buffer half-width
 `m`, and localize the centered left and right parts onto their `k`-windows, with `R + k ≤ m`.
@@ -200,10 +238,8 @@ theorem _root_.TNLean.MPS.AreaLaw.exists_cutoffPair [NeZero q] (h : ChainInterac
     TNLean.MPS.AreaLaw.isSupportedOn_localizedPart_partialHamiltonian_cutLeftSupports h Ω s ΔE hmk
   have hsR : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) MR (interval L 0 c)ᶜ :=
     TNLean.MPS.AreaLaw.isSupportedOn_localizedPart_partialHamiltonian_cutRightSupports h Ω s ΔE hmk
-  have hcomm : Commute (Matrix.spectralCutoff ML θ) (Matrix.spectralCutoff MR θ) :=
-    ManyBody.commute_of_mem_supportedOperators_of_disjoint
-      (ManyBody.cfc_mem_supportedOperators _ hsL)
-      (ManyBody.cfc_mem_supportedOperators _ hsR) disjoint_compl_right
+  obtain ⟨hprojL, hprojR, hcomm, hsupL, hsupR, _, _, hvecL, hvecR⟩ :=
+    spectralCutoff_pair_of_disjoint hML hMR hsL hsR disjoint_compl_right hθ
   -- the bounds `‖M Ω‖ ≤ μ`
   have hμL : ‖toEuclideanLin ML Ω‖ ≤ ΔE⁻¹ * Real.exp (-s / 2) * (cutCommutatorConst R * J ^ 2) +
       partLocalizationError R J s ΔE T k :=
@@ -239,14 +275,10 @@ theorem _root_.TNLean.MPS.AreaLaw.exists_cutoffPair [NeZero q] (h : ChainInterac
     simp only [ML, MR, ManyBody.ChainInteraction.localizedPart, DL, DR, PL, PR]
     abel
   refine ⟨ML + MR, Matrix.spectralCutoff ML θ, Matrix.spectralCutoff MR θ, hML.add hMR,
-    Matrix.isStarProjection_spectralCutoff hML θ, Matrix.isStarProjection_spectralCutoff hMR θ,
-    hcomm,
-    ManyBody.cfc_mem_supportedOperators _ hsL, ManyBody.cfc_mem_supportedOperators _ hsR,
+    hprojL, hprojR, hcomm, hsupL, hsupR,
     Matrix.norm_add_mul_mul_spectralCutoff_le hML hMR hθ.le hcomm, ?_, ?_, ?_⟩
-  · refine (Matrix.norm_sub_mul_le_of_isStarProjection
-      (Matrix.isStarProjection_spectralCutoff hML θ) _ Ω).trans ?_
-    refine (add_le_add (Matrix.norm_sub_spectralCutoff_le hML hθ Ω)
-      (Matrix.norm_sub_spectralCutoff_le hMR hθ Ω)).trans ?_
+  · refine (Matrix.norm_sub_mul_le_of_isStarProjection hprojL _ Ω).trans ?_
+    refine (add_le_add (hvecL Ω) (hvecR Ω)).trans ?_
     rw [two_mul, add_div]
     gcongr
   · rw [hrem]

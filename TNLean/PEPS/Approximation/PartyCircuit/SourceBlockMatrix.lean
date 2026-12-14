@@ -40,8 +40,10 @@ variable {P : Type} [Fintype P] [DecidableEq P] (R : SourceInventory P)
 
 omit [Fintype P] [DecidableEq P] [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
   [∀ p, Fintype (Y p)] in
-/-- The slot vector of basis vectors is a basis vector. -/
-private theorem slotVector_single (a : ∀ i, B.left i × B.right i) :
+/-- The product of endpoint basis vectors is the corresponding joint source
+basis vector. See polynomial-PEPS Theorem 5.2, `04-compression.tex`,
+lines 383–427. -/
+theorem slotVector_single (a : ∀ i, B.left i × B.right i) :
     slotVector R B (fun i ↦ EuclideanSpace.vecKron
       (EuclideanSpace.single (a i).1 (1 : ℂ)) (EuclideanSpace.single (a i).2 1)) =
       EuclideanSpace.single a 1 := by

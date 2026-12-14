@@ -1042,6 +1042,12 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
     is within $1/2$ of $\varepsilon_M$.
     This is~\cite[Theorem~5.9, lines 1424--1437]{Arad2016RigorousRG} without its
     running time; see~\cite{gap:alvv16_efficient_low_density_agsp}.
+    The stated norm bound is incompatible with comparison to an unshifted
+    regional ground energy of order $n$. The gap note gives a gapped product-state
+    chain with this regional energy. Centering the energy removes this
+    obstruction. On a separate frustrated four-qubit chain, the estimate
+    on the lower global window already fails for the actual regional
+    operator and its soft truncation, even with $\varepsilon_M=0$.
     % Coverage: Lemma~\ref{lem:sharp_shrinking_buffer_efficient_soft_low_density_family}
     % establishes the sharp decoupled exponents and global ground-energy error
     % $|E-\widehat\mu|<1/2$ at logarithmic soft order, while
@@ -1053,8 +1059,9 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
     % contraction $D^{12}\Delta<10^{-5}$, and the unrestricted regional energy
     % bound $|\widehat e_{\mathrm{soft}}-e_P|<1/2$.
     % Theorem~\ref{thm:restricted_regional_energy_counterexample} refutes the
-    % literal restricted-to-$\tilde T_-$ energy clause on a four-qubit gapped
-    % frustrated chain and proves the sharp general bound
+    % restricted-to-$\tilde T_-$ estimate for the actual regional operator
+    % and its soft truncation on a four-qubit gapped frustrated chain. It
+    % proves the sharp general bound
     % $\varepsilon_M-\rho\le\operatorname{Re}\langle g,\tilde H_M g\rangle\le\varepsilon_M+2+\rho$.
     % The computational running time remains out of scope.
 \end{lemma}

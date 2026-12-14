@@ -81,12 +81,27 @@ rate $\xi'=6s$, for a new admissible length. It is proved by
 The contraction form at the same length and rate is
 \leanid{TNLean.MPS.AreaLaw.exists_projectorFactorization_source}.
 
+\section{Strictly positive factors at that length}
+
+Let $t=e^{-l/(6s)}$. For each of the positive semidefinite contractions
+$A\in\{O_B,O_L,O_R\}$, take $A_t=(1-t)A+tI$. Its spectrum lies in
+$[t,1]$, and the identity belongs to every local operator algebra, so
+the support bound for $A$ also holds for $A_t$. The estimate
+$\|A_t-A\|\le2t$ follows from $\|A\|\le1$. Telescoping the product changes
+the error by at most $6t$. Since $s\ge80$, all three factors are positive
+definite contractions and the new error is bounded by
+$(K+6)s^3e^{-l/(6s)}$. Thus the strict positivity in Lemma~1 holds at the
+same rate for the chosen admissible pair.
+\footnote{\leanid{TNLean.MPS.AreaLaw.exists_projectorFactorization_posDef_source}
+    in \path{TNLean/MPS/AreaLaw/ProjectorFactorization/PrintedAreaLawSource.lean}.}
+
 \section{Conclusion}
 
 At a fixed length the correction changes the decay length of the positive
 version of Lemma~1 from $\xi'$ to $2\xi'$. Choosing the enlarged source
-length above restores the common rate $\xi'=6s$; it does not strengthen
-the fixed-length repair or make its operators positive definite.
+length restores the common rate $\xi'=6s$. The identity perturbation gives
+strict positive definiteness at this rate. The estimate at the original
+fixed length still has the doubled decay length.
 The note added also shows that the rest of the proof
 of the area law needs no positivity of $O_B$, so the bound of the main
 theorem keeps its form, and only its constants change if the positive version

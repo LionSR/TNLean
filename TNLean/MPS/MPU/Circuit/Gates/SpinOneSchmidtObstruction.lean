@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Algebra.OperatorSchmidt.Basic
 import QICLean.Algebra.SpinCover.Basic
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.Matrix.Block
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # A Schmidt space without a basis of unitary matrices
@@ -21,7 +23,7 @@ The mathematical argument is recorded in
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
-open scoped Matrix BigOperators
+open scoped Matrix BigOperators Kronecker
 
 open Matrix
 
@@ -278,5 +280,166 @@ theorem qubitReflection_mem_unitaryGroup :
   simpa using hu'
 
 end
+
+private def pauliBasis : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ
+  | 0 => 1
+  | 1 => SpinCover.pauli 0
+  | 2 => SpinCover.pauli 1
+  | 3 => SpinCover.pauli 2
+
+private theorem pauliBasis_independent : LinearIndependent ℂ pauliBasis := by
+  rw [Fintype.linearIndependent_iff]
+  intro c hc k
+  have h00 := congrFun (congrFun hc 0) 0
+  have h11 := congrFun (congrFun hc 1) 1
+  have h01 := congrFun (congrFun hc 0) 1
+  have h10 := congrFun (congrFun hc 1) 0
+  norm_num [Fin.sum_univ_four, pauliBasis, Matrix.smul_apply, smul_eq_mul] at h00 h11 h01 h10
+  fin_cases k
+  · change c 0 = 0
+    linear_combination (h00 + h11) / 2
+  · change c 1 = 0
+    linear_combination (h01 + h10) / 2
+  · change c 2 = 0
+    linear_combination (Complex.I / 2) * (h01 - h10) + c 2 * Complex.I_sq
+  · change c 3 = 0
+    linear_combination (h00 - h11) / 2
+
+private theorem leftBasis_independent {n : Type*}
+    (F : (ℂ × (Fin 3 → ℂ)) →ₗ[ℂ] Matrix n n ℂ) (hF : Function.Injective F)
+    {a b : ℂ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    LinearIndependent ℂ (Fin.cons (F (a, 0)) fun k : Fin 3 ↦ F (0, Pi.single k b)) := by
+  rw [Fintype.linearIndependent_iff]
+  intro c hc k
+  rw [Fin.sum_univ_succ] at hc
+  simp only [Fin.cons_zero, Fin.cons_succ, ← map_smul, ← map_sum, ← map_add,
+    ← F.map_zero] at hc
+  have hp := hF hc
+  rw [Fin.sum_univ_three] at hp
+  refine Fin.cases ?_ (fun u ↦ ?_) k
+  · have h := congrArg Prod.fst hp
+    simp [smul_eq_mul] at h
+    exact h.resolve_right ha
+  · have h := congrFun (congrArg Prod.snd hp) u
+    fin_cases u <;> norm_num [Pi.single_apply, smul_eq_mul] at h ⊢
+    all_goals exact h.resolve_right hb
+
+private theorem pauliBasis_eq_cons (k : Fin 4) :
+    pauliBasis k =
+      Fin.cons (α := fun _ : Fin 4 ↦ Matrix (Fin 2) (Fin 2) ℂ) 1 SpinCover.pauli k := by
+  fin_cases k <;> rfl
+
+private theorem rank_and_leftBlockSpan_of_pauliExpansion {n : Type*} [Fintype n]
+    (F : (ℂ × (Fin 3 → ℂ)) →ₗ[ℂ] Matrix n n ℂ) (hF : Function.Injective F)
+    {a b : ℂ} (ha : a ≠ 0) (hb : b ≠ 0)
+    {M : Matrix (n × Fin 2) (n × Fin 2) ℂ}
+    (hM : M = F (a, 0) ⊗ₖ 1 + ∑ k : Fin 3, F (0, Pi.single k b) ⊗ₖ SpinCover.pauli k) :
+    Matrix.operatorSchmidtRank M = 4 ∧
+      Matrix.operatorBlockSpan (M.reindex (Equiv.prodComm _ _) (Equiv.prodComm _ _)) = F.range := by
+  classical
+  let L : Fin 4 → Matrix n n ℂ := Fin.cons (F (a, 0)) fun k : Fin 3 ↦ F (0, Pi.single k b)
+  have hML : M = ∑ k, L k ⊗ₖ pauliBasis k := by
+    symm
+    rw [Fin.sum_univ_succ, hM]
+    simp only [L, pauliBasis_eq_cons, Fin.cons_zero, Fin.cons_succ]
+  have hrank : Matrix.operatorSchmidtRank M = 4 := le_antisymm
+    (Matrix.operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition ⟨L, pauliBasis, hML⟩)
+    (by simpa only [Fintype.card_fin] using
+      (Matrix.card_le_operatorSchmidtRank_of_linearIndependent
+        hML (leftBasis_independent F hF ha hb) pauliBasis_independent))
+  refine ⟨hrank, Submodule.eq_of_le_of_finrank_le ?_ ?_⟩
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨⟨i, j⟩, rfl⟩
+    change Matrix.operatorBlock _ i j ∈ F.range
+    have hblock : Matrix.operatorBlock
+        (M.reindex (Equiv.prodComm _ _) (Equiv.prodComm _ _)) i j =
+        ∑ k, pauliBasis k i j • L k := by
+      ext u v
+      simp [hML, Matrix.operatorBlock, Matrix.reindex_apply, Matrix.sum_apply,
+        Matrix.smul_apply, smul_eq_mul, mul_comm]
+    rw [hblock]
+    apply Submodule.sum_mem
+    intro k _
+    apply Submodule.smul_mem
+    refine Fin.cases ?_ (fun u ↦ ?_) k
+    · exact ⟨(a, 0), rfl⟩
+    · exact ⟨(0, Pi.single u b), rfl⟩
+  · rw [← Matrix.operatorSchmidtRank_eq_finrank_operatorBlockSpan,
+      Matrix.operatorSchmidtRank_reindex_prodComm, hrank, LinearMap.finrank_range_of_inj hF]
+    simp
+
+private theorem scalarSkewLinearMap_injective : Function.Injective scalarSkewLinearMap := by
+  intro p q hpq
+  refine Prod.ext ?_ ?_
+  · simpa [scalarSkewLinearMap, scalarSkew] using
+      congrArg (fun A : Matrix (Fin 3) (Fin 3) ℂ ↦ A 0 0) hpq
+  · funext i
+    fin_cases i
+    · simpa [scalarSkewLinearMap, scalarSkew] using
+        congrArg (fun A : Matrix (Fin 3) (Fin 3) ℂ ↦ A 2 1) hpq
+    · simpa [scalarSkewLinearMap, scalarSkew] using
+        congrArg (fun A : Matrix (Fin 3) (Fin 3) ℂ ↦ A 0 2) hpq
+    · simpa [scalarSkewLinearMap, scalarSkew] using
+        congrArg (fun A : Matrix (Fin 3) (Fin 3) ℂ ↦ A 1 0) hpq
+
+private theorem paddedScalarSkewLinearMap_injective :
+    Function.Injective paddedScalarSkewLinearMap := by
+  intro p q hpq
+  refine Prod.ext ?_ ?_
+  · simpa [paddedScalarSkewLinearMap, paddedScalarSkew] using
+      congrArg (fun A : Matrix (Fin 4) (Fin 4) ℂ ↦ A 3 3) hpq
+  · funext i
+    fin_cases i
+    · simpa [paddedScalarSkewLinearMap, paddedScalarSkew] using
+        congrArg (fun A : Matrix (Fin 4) (Fin 4) ℂ ↦ A 2 1) hpq
+    · simpa [paddedScalarSkewLinearMap, paddedScalarSkew] using
+        congrArg (fun A : Matrix (Fin 4) (Fin 4) ℂ ↦ A 0 2) hpq
+    · simpa [paddedScalarSkewLinearMap, paddedScalarSkew] using
+        congrArg (fun A : Matrix (Fin 4) (Fin 4) ℂ ↦ A 1 0) hpq
+
+/-- The spin-one reflection has Schmidt rank four, and its left Schmidt space
+is the space of scalar-plus-skew matrices. See Section 1 of
+`docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+theorem reflection_schmidt_rank_and_leftSpace :
+    Matrix.operatorSchmidtRank reflection = 4 ∧
+      Matrix.operatorBlockSpan (reflection.reindex (Equiv.prodComm _ _) (Equiv.prodComm _ _)) =
+        leftOperatorSpace := by
+  apply rank_and_leftBlockSpan_of_pauliExpansion scalarSkewLinearMap
+    scalarSkewLinearMap_injective (a := 1 / 3) (b := (2 / 3) * Complex.I)
+  · norm_num
+  · exact mul_ne_zero (by norm_num) Complex.I_ne_zero
+  have hscalar : scalarSkewLinearMap (1 / 3, 0) =
+      (1 / 3 : ℂ) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [scalarSkewLinearMap, scalarSkew]
+  have hspin (k : Fin 3) : scalarSkewLinearMap (0, Pi.single k ((2 / 3) * Complex.I)) =
+      (2 / 3 : ℂ) • spinOne k := by
+    ext i j
+    fin_cases k <;> fin_cases i <;> fin_cases j <;>
+      norm_num [scalarSkewLinearMap, scalarSkew, spinOne, Pi.single_apply, smul_eq_mul]
+  simp only [reflection, coupling, hscalar, hspin, smul_kronecker, one_kronecker_one, smul_add,
+    smul_smul, Finset.smul_sum]
+  norm_num
+
+/-- The qubit extension of the spin-one reflection has Schmidt rank four and
+left Schmidt space equal to the padded scalar-plus-skew space. See Section 1
+of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+theorem qubitReflection_schmidt_rank_and_leftSpace :
+    Matrix.operatorSchmidtRank qubitReflection = 4 ∧
+      Matrix.operatorBlockSpan
+        (qubitReflection.reindex (Equiv.prodComm _ _) (Equiv.prodComm _ _)) =
+        qubitLeftOperatorSpace := by
+  apply rank_and_leftBlockSpan_of_pauliExpansion paddedScalarSkewLinearMap
+    paddedScalarSkewLinearMap_injective (a := 1) (b := (2 / 3) * Complex.I)
+  · norm_num
+  · exact mul_ne_zero (by norm_num) Complex.I_ne_zero
+  have hspin (k : Fin 3) : paddedScalarSkewLinearMap (0, Pi.single k ((2 / 3) * Complex.I)) =
+      (2 / 3 : ℂ) • paddedSpinOne k := by
+    ext i j
+    fin_cases k <;> fin_cases i <;> fin_cases j <;>
+      norm_num [paddedScalarSkewLinearMap, paddedScalarSkew, paddedSpinOne, Pi.single_apply,
+        smul_eq_mul]
+  simp only [qubitReflection, hspin, smul_kronecker, Finset.smul_sum]
+  rfl
 
 end MPUSchmidtObstruction

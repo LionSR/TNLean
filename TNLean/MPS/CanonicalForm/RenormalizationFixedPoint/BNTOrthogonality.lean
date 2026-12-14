@@ -254,7 +254,7 @@ theorem mixedMapLM_comp_self_eq_smul_of_transferMap_comp_self_eq_smul
     simpa only [blockTransferSum] using blockDiagonal'_transferSum_toBlock B Y j j'
   apply LinearMap.ext
   intro Z
-  rw [Module.End.mul_apply, LinearMap.smul_apply]
+  rw [mul_apply_eq_comp, LinearMap.smul_apply]
   obtain ⟨Y, hY⟩ := exists_toBlock_eq j j' Z
   have e1 : Kraus.mixedMapLM (B j) (B j') Z =
       (blockTransferSum B Y).submatrix (blockIncl j dim) (blockIncl j' dim) := by
@@ -311,7 +311,7 @@ theorem blockTransferSum_idempotent_of_pairwise_mixedMapLM
         (blockTransferSum B Y).submatrix (blockIncl j dim) (blockIncl j' dim) := by
     intro j j'
     rw [hStage1 (blockTransferSum B Y) j j', hStage1 Y j j']
-    simpa only [Module.End.mul_apply] using
+    simpa only [mul_apply_eq_comp] using
       LinearMap.congr_fun (hidem j j')
         (Y.submatrix (blockIncl j dim) (blockIncl j' dim))
   ext jx jy
@@ -382,6 +382,18 @@ private lemma scalar_eq_one_of_smul_idempotent
     simpa only [mul_one] using sub_eq_zero.mp hscalar
   exact mul_left_cancel₀ hc hmul
 
+/-- Multiplication by a nonzero scalar preserves idempotence of a nonzero
+transfer-idempotent map exactly when the scalar is one. -/
+theorem isIdempotentElem_smul_transferMap_iff {D : ℕ} (A : MPSTensor d D)
+    (hA : IsTransferIdempotent A) (hA_ne : Kraus.transferMap A ≠ 0)
+    {c : ℂ} (hc : c ≠ 0) :
+    IsIdempotentElem (c • Kraus.transferMap A) ↔ c = 1 := by
+  constructor
+  · exact scalar_eq_one_of_smul_idempotent (Kraus.transferMap A) hA hA_ne c hc
+  · rintro rfl
+    rw [one_smul]
+    exact hA
+
 /-- If a nonzero transfer-idempotent tensor is repeated with unit-modulus scalar
 coefficients and the literal bond direct sum is transfer-idempotent, then all
 coefficients are equal.
@@ -403,9 +415,8 @@ theorem phases_eq_of_isTransferIdempotent_directSum_scaled_self
       (isTransferIdempotent_directSumTensor_iff_pairwise_mixedMapLM_isIdempotentElem
         (B := fun s : Fin r ↦ (fun i ↦ μ s • A i : MPSTensor d D))).mp hRFP q q'
     rw [Kraus.mixedMapLM_smul, Kraus.mixedMapLM_self] at hidem
-    apply scalar_eq_one_of_smul_idempotent (Kraus.transferMap A) hA hA_ne
-      (μ q * starRingEnd ℂ (μ q'))
-      (mul_ne_zero (hμ_ne q) ((map_ne_zero (starRingEnd ℂ)).2 (hμ_ne q'))) hidem
+    exact (isIdempotentElem_smul_transferMap_iff A hA hA_ne
+      (mul_ne_zero (hμ_ne q) ((map_ne_zero (starRingEnd ℂ)).2 (hμ_ne q')))).mp hidem
   have hnormSq : Complex.normSq (μ q') = 1 := by
     rw [Complex.normSq_eq_norm_sq, hμ q']
     norm_num

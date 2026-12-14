@@ -2177,11 +2177,45 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{remark}
 
-\begin{remark}[Continuum-limit application]\notready
+\begin{lemma}[Arbitrarily large divisibility orders without a positive square root]
+    \label{lem:neel_transfer_unbounded_divisibility}
+    \lean{MPSTensor.neelTensor_transfer_isChannel,
+        MPSTensor.neelTensor_transfer_odd_pow,
+        MPSTensor.neelTensor_transfer_no_positive_squareRoot}
+    \leanok
+    \uses{def:neel_tensor,def:p_divisible_channel}
+    Let $\E$ be the transfer map of the Néel tensor from
+    Definition~\ref{def:neel_tensor}. It is a quantum channel and
+    $\E^{2k+1}=\E$ for every $k\geq0$. Thus $\E$ is divisible at every
+    positive odd order. There is no positive linear map $F$ with $F^2=\E$.
+\end{lemma}
+
+\begin{proof}\leanok
+    For the displayed two letters, $\sum_i(A^i)^\dagger A^i=\Id$.
+    Direct multiplication gives
+    \begin{align}
+        \E\begin{pmatrix}a&b\\ c&d\end{pmatrix}
+         & = \begin{pmatrix}d&0\\ 0&a\end{pmatrix}.
+    \end{align}
+    Consequently $\E^3=\E$, and induction gives $\E^{2k+1}=\E$.
+    Suppose $F^2=\E$ with $F$ positive. Then $F$ commutes with $\E$ and
+    preserves the eigenspace at $-1$, which by the formula is the
+    complex line spanned by $Z=\operatorname{diag}(1,-1)$.
+    Positivity implies that $F(Z)$ is Hermitian, so $F(Z)=cZ$ for a
+    real $c$. Applying $F^2$ to $Z$ gives $c^2Z=-Z$, a contradiction.
+\end{proof}
+
+\begin{remark}[Continuum-limit application]
     \label{rem:thm_4_1_continuum_limit}
-    Refinability along arbitrarily large $p$ corresponds to infinite
-    divisibility of the transfer map, which characterizes continuum limits of
-    translationally invariant MPS (\cite{DeLasCuevas2017Irreducible}).
+    Theorem~4.1 of \cite{DeLasCuevas2017Irreducible} relates refinement and
+    divisibility at a prescribed order $p$ in its discussion of continuum
+    limits. Infinite divisibility requires every positive order.
+    Lemma~\ref{lem:neel_transfer_unbounded_divisibility} shows that the
+    orders can be unbounded even though order two fails. At each positive
+    odd order $p$, the Néel tensor itself realizes the blocked transfer
+    identity $\E_{A^{[p]}}=\E_A^p=\E_A$, so
+    Lemma~\ref{thm:periodic_refinement_from_blocked_transfer} supplies a
+    refinement at that order.
 \end{remark}
 
 \begin{lemma}[Absorbing the orbitwise gauge into the root]

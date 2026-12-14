@@ -14,6 +14,13 @@
     \end{align}
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    Equip the matrix space with the Hilbert--Schmidt inner product after
+    the invertible change of variables $X\mapsto X\rho^{1/2}$.
+    Cyclicity of the trace gives the displayed formula.
+\end{proof}
+
 \begin{lemma}[Weighted norm formula]%
     \label{thm:weighted-virtual-norm-formula}
     \lean{Matrix.rhoWeighted_norm_sq}
@@ -1989,6 +1996,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 
 \begin{definition}[Compatible suffix Hamiltonian]
     \label{def:open_suffix_parent_hamiltonian_es}
+    \lean{MPSTensor.openSuffixParentHamiltonian}
     \leanok
     \uses{def:open_parent_hamiltonian_es,def:interval_bond_restriction}
     For $L,l,n,N\in\N$, the Hamiltonian on the last $l$ sites of the prefix
@@ -3722,7 +3730,6 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     \label{lem:blocked_to_cyclic_ground_projector_comparison}
     \lean{MPSTensor.blockTensor_threeSite_openChain_defect_norm_eq}
     \leanok
-    \uses{thm:three_block_whole_increment_defect_seven_sixteenths,thm:friedrichs_ground_space_excitation_anticommutator,thm:three_site_anticommutator_cyclic_transport}
     Let $A$ be an MPS tensor with nonzero physical dimension, let $p$ be any
     blocking length, and set $B=\operatorname{block}_p(A)$.  Then
     \begin{align}
@@ -3735,22 +3742,34 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
         -P_{\mathcal G_{3p}^{\mathrm{ES}}(A)}
         \right\rVert.
     \end{align}
-    If $B$ is injective, then the bound on either side
-    \begin{align}
-        \left\lVert
-        P^{\mathrm{tail}}_{1,2}(B)P^{\mathrm{left}}_2(B)
-        -P_{\mathcal G_3^{\mathrm{ES}}(B)}
-        \right\rVert
-         & \leq \frac{7}{16}
-    \end{align}
-    gives the adjacent three-site anticommutator inequality
-    \begin{align}
-        h_0h_1+h_1h_0 & \geq-\frac{7}{16}(h_0+h_1).
-    \end{align}
-    The same quadratic-form inequality holds for every forward or backward
-    adjacent pair of cyclic range-two terms on every chain of length at least
-    three, including pairs crossing the periodic cut.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    Concatenating the three physical block words gives an isometric
+    relabeling to the space on $3p$ sites. It carries the two window spaces
+    and the whole-chain ground space to the three spaces on the right.
+    Conjugating their orthogonal projections by this isometry preserves
+    products, differences and operator norms.
+\end{proof}
+
+For an injective $B$, the bound
+\begin{align}
+    \left\lVert
+    P^{\mathrm{tail}}_{1,2}(B)P^{\mathrm{left}}_2(B)
+    -P_{\mathcal G_3^{\mathrm{ES}}(B)}
+    \right\rVert
+     & \leq \frac{7}{16}
+\end{align}
+gives the adjacent three-site anticommutator inequality of
+Lemma~\ref{thm:friedrichs_ground_space_excitation_anticommutator}
+\begin{align}
+    h_0h_1+h_1h_0 & \geq-\frac{7}{16}(h_0+h_1).
+\end{align}
+The same quadratic-form inequality holds for every forward or backward
+adjacent pair of cyclic range-two terms on every chain of length at least
+three, including pairs crossing the periodic cut, by
+Lemma~\ref{thm:three_site_anticommutator_cyclic_transport}.
 
 \begin{lemma}[Uniform gap for a blocked primitive MPS parent Hamiltonian]
     \label{thm:martingale_mps}

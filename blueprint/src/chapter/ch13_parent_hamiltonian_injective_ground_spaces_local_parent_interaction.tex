@@ -55,6 +55,11 @@ $\tr(XA^\sigma)$ for the local space $\mathcal G_L^A$.
     one has $\Gamma_L(X)(\sigma)=\tr(A^\sigma X)$.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    Evaluate the defining linear map at $X$ and take its coordinate at $\sigma$.
+\end{proof}
+
 \subsection{The FNW boundary convention}\label{subsec:fnw_boundary_convention}
 
 Fannes, Nachtergaele, and Werner fix the product convention
@@ -236,6 +241,11 @@ coefficient functions, independent of any state-dependent boundary inner product
     The ambient space of $L$-site tensors satisfies
     $\dim(\Fin{d}^{L}\to\C)=d^L$.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    The coordinate vectors indexed by the $d^L$ words form a basis.
+\end{proof}
 
 \begin{lemma}[Nontriviality criterion]\label{lem:ground_space_ne_top}
     \lean{MPSTensor.groundSpace_ne_top}
@@ -3227,6 +3237,12 @@ quantitative inverse bounds for the limiting metric $\mathscr R(P_\rho)$.
     $\left(\sigma^{[i,i+L-1]\leftarrow\tau}\right)|_{[i,i+L-1]}=\tau$.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    For each $0\leq r<L$, the cyclic site $i+r$ has offset $r$ from $i$
+    because $r<N$. Its replacement value is therefore $\tau_r$.
+\end{proof}
+
 \begin{lemma}[Replacing an extracted window]\label{lem:replace_window_extract_window}
     \lean{MPSTensor.replaceWindow_extractWindow}
     \leanok
@@ -3355,6 +3371,8 @@ Hamiltonian is its Hamiltonian, the sum of these terms.
 \end{definition}
 
 \begin{definition}[Frustration-free condition]\label{def:is_frustration_free}
+    \lean{ManyBody.Interaction.zeroSpace, ManyBody.Interaction.IsFrustrationFree}
+    \leanok
     \uses{def:local_term_parent}
     A vector $\psi$ is a frustration-free ground state of the parent Hamiltonian
     when each local interaction annihilates it, that is, when

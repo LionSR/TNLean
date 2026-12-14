@@ -3,7 +3,8 @@
     \lean{MPSTensor.sectorTensor_proportional_of_blockedMatch}
     \leanok
     \uses{lem:sector_match_propagation,def:cyclic_sector_decomp,def:periodic_corner_letter,def:periodic_corner_product,lem:periodic_corner_product_append,lem:periodic_corner_product_blockmatch_pow,lem:periodic_corner_contraction,thm:periodic_product_one_phase_extraction,thm:left_canonical_sector_scalar_normalization,lem:finite_cycle_coboundary}
-    Let $A$ and $B$ be left-canonical tensors with period $m$, and let
+    Let $A$ and $B$ be left-canonical tensors of the same total bond
+    dimension with cyclic decompositions of period $m$, and let
     $\bar A\sim\bigoplus_u A_u$ and $\bar B\sim\bigoplus_v B_v$ be unit-weight
     cyclic sector decompositions whose sectors are left-canonical. Let the
     specified cyclic projectors be $P_u$ and $Q_v$, and let the specified
@@ -15,7 +16,14 @@
     assume that for every $u$ there are $d_u=e_{u+q}$, $\zeta_u\ne0$, and
     $X_u\in\GL_{d_u}(\C)$ such that
     $B_{u+q}^\alpha=\zeta_u X_u A_u^\alpha X_u^{-1}$ for every blocked
-    physical index $\alpha$. The source obtains a phase-only product identity
+    physical index $\alpha$. Then there are a scalar $\xi$ with $|\xi|=1$
+    and a unitary matrix $U$ such that $A^i=\xi UB^iU^\dagger$ for every
+    physical index $i$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The source obtains a phase-only product identity
     after absorbing these sector gauges into the $B$-sectors: with $Q_v$ the
     cyclic sector projectors of $B$, it writes
     $\widetilde B_v^i
@@ -154,10 +162,12 @@
     Here
     $\eta_{u+q}=\lambda_{u+q}(mN_0+1)
         -N_0\sum_{r\in\mathbb Z_m}\lambda_r$.
-    Then there are a scalar $\xi$ with $|\xi|=1$ and a unitary matrix $U$
-    such that
-    $A^i=\xi UB^iU^\dagger$ for every physical index $i$.
-\end{lemma}
+    Equality of these nonzero tensor products gives proportionality of
+    each of their factors. Left-canonical normalization makes the individual
+    multipliers unit phases. Dividing them by an $m$-th root of their product
+    gives a product-one family. The finite-cycle coboundary lemma absorbs
+    that family into the sector gauges, leaving one common phase~$\xi$.
+\end{proof}
 
 \begin{lemma}[Sector match yields repeated-block equivalence]%
     \label{thm:periodic_overlap_gauge_equiv_sector_match}
@@ -177,6 +187,15 @@
     then $A$ and $B$ are repeated blocks.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    Propagate the initial match to obtain matched blocked sectors at the
+    fixed displacement $q=v_0-u_0$. Each sector of $A$ is normal, so the
+    cyclic contraction lemma recovers an intertwiner for the one-site
+    letters, with a single common phase. The sector unitaries assemble to
+    a unitary on the full bond space.
+\end{proof}
+
 \begin{lemma}[Different bond dimensions imply asymptotic orthogonality]%
     \label{thm:periodic_overlap_zero_ne_dim}
     \lean{MPSTensor.periodicOverlap_tendsto_zero_of_ne_dim}
@@ -185,6 +204,15 @@
     If two periodic tensors have different bond dimensions, then
     $\braket{V^{(N)}(A)}{V^{(N)}(B)} \to 0$ as $N\to\infty$.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    The transfer maps of the two tensors are irreducible and trace
+    preserving. A peripheral mixed-transfer eigenvector would give an
+    invertible intertwiner of their bond spaces and force the bond
+    dimensions to agree. The mixed transfer therefore has spectral radius
+    less than one, and its power traces tend to zero.
+\end{proof}
 
 \begin{lemma}[Periodic overlap dichotomy]\label{thm:periodic_overlap_dichotomy}
     \lean{MPSTensor.periodicOverlapDichotomy}
@@ -341,61 +369,23 @@
     belongs to the span of the nonzero state vectors, as does their sum.
 \end{proof}
 
-\begin{remark}[Comparison with the blocking approach]\notready
+\begin{remark}[Comparison with the blocking approach]
     \label{rem:periodic_vs_blocking_ft}
-    Theorem~\ref{thm:periodic_ft} and the equal-MPV corollary
-    of Section~\ref{sec:ft_equal_proportional_cases} both characterize the gauge freedom
-    between two tensors with equal MPV families, but they do so at
-    different levels:
+    \uses{thm:periodic_ft,thm:ft_equal_after_blocking_unconditional}
+    The common-blocking theorem (Theorem~\ref{thm:ft_equal_after_blocking_unconditional})
+    starts with equality of the positive-length MPV families and gives a common
+    blocking length $p$. It yields a unitary gauge between the two assembled
+    BNT presentations on the blocked alphabet. At the level of the individual
+    normal sectors, the phase multiplying each gauge relation is compensated
+    by its inverse on the corresponding copy weights.
 
-    \begin{enumerate}
-        \item \emph{Blocking approach} (Section~\ref{sec:ft_equal_proportional_cases},
-              following \cite{Cirac2016MPDO_arXiv}):
-              for a common multiple $p$ of the periods,
-              \begin{align}
-                  A^{[p]} & \sim\bigoplus_a C_a,
-                  \notag                         \\
-                  B^{[p]} & \sim\bigoplus_b D_b,
-                  \notag
-              \end{align}
-              with all $C_a,D_b$ normal. The Fundamental Theorem gives, after a
-              permutation of the normal summands,
-              \begin{align}
-                  D_{\pi(a)}^\alpha
-                   & =
-                  X_a C_a^\alpha X_a^{-1}.
-                  \notag
-              \end{align}
-              This is a gauge statement for $A^{[p]}$ and $B^{[p]}$; the cyclic
-              phases have been absorbed into the period-$p$ words.
-
-        \item \emph{Periodic approach} (Theorem~\ref{thm:periodic_ft},
-              following \cite{DeLasCuevas2017Irreducible}):
-              keep the cyclic sectors
-              \begin{align}
-                  A^i & =\sum_{u\in\mathbb Z_m}P_uA^iP_{u+1},
-                  \notag                                      \\
-                  B^i & =\sum_{v\in\mathbb Z_m}Q_vB^iQ_{v+1}.
-                  \notag
-              \end{align}
-              Sector matching gives phases $\phi_v$, a shift $q$, and unitaries
-              $U_v$ such that
-              \begin{align}
-                  P_uA^iP_{u+1}
-                   & =
-                  e^{i\xi}e^{i\phi_{u+q}}
-                  U_{u+q}Q_{u+q}B^iQ_{u+q+1}U_{u+q+1}^{\dagger}
-                  e^{-i\phi_{u+q+1}}.
-                  \notag
-              \end{align}
-              In the equal-MPV theorem the proportional phase is absorbed, so
-              one obtains $ZA^i=UB^iU^{-1}$ with $Z^m=\Id$; the trace only sees
-              powers of the corresponding $m$-th roots of unity.
-    \end{enumerate}
-
-    Chapters~\ref{ch:canonical} and~\ref{ch:ft_proof} follow only the
-    blocking argument: remove periodicity by blocking, then apply the
-    Fundamental Theorem. The periodic extension treats periodic blocks directly.
+    Theorem~\ref{thm:periodic_ft} starts with irreducible forms on the original
+    alphabet. It matches their periodic blocks, gives a gauge with a phase on
+    each matched block, and identifies the copy weights up to the corresponding
+    phase and individual $m_j$-th roots of unity, where $m_j$ is the period of
+    the block. When taking words of length a multiple of $m_j$, the $m_j$-th
+    roots of unity on the copy weights disappear. This accounts for the phase
+    information lost at the level of a common blocking.
 \end{remark}
 
 \begin{lemma}[Peripheral proportional case from positive-length MPV equality]

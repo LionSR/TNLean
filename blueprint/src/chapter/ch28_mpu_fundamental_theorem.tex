@@ -3049,6 +3049,13 @@
     % Source lines: paper_v2.tex 764--770.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    Transport the identities for the reduced orthogonal projection and its
+    invertible right factor to matrices via an orthonormal coordinate
+    basis. This transport preserves adjoints, products and invertibility.
+\end{proof}
+
 \begin{lemma}[Transfer map under virtual sandwiching]
     \label{lem:mpu_transfer_map_virtual_sandwich}
     \lean{MPOTensor.transferMap_virtualSandwich}
@@ -5133,6 +5140,14 @@
     This identity holds for arbitrary rectangular matrices; it does not
     require an inverse or an isometry.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    Expand the two factors in the doubled letter of $AU^{ij}B$.
+    Entrywise conjugation preserves the order of multiplication, and the
+    product rule for Kronecker products groups the two copies of $A$ on
+    the left and the two copies of $B$ on the right.
+\end{proof}
 
 \begin{lemma}[Normalized diagonal insertions]
     \label{lem:mpu_normalized_diagonal_insertions}
