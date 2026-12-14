@@ -93,7 +93,8 @@ theorem isingFusion_dimension_relation (a c : Fin 3) :
     ∑ b, (isingFusion a b c : ℝ) * isingDimension b = isingDimension a * isingDimension c := by
   have h : (√2 : ℝ) * √2 = 2 := Real.mul_self_sqrt (by norm_num)
   fin_cases a <;> fin_cases c <;>
-    simp [isingFusion, isingDimension, Fin.sum_univ_three, h]
+    simp [isingFusion, TNLean.Algebra.IsingCrossing.Label.ofFin,
+      TNLean.Algebra.IsingCrossing.fusionMultiplicity, isingDimension, Fin.sum_univ_three, h]
   norm_num
 
 /-- The Ising quantum dimensions are positive. -/
@@ -115,16 +116,24 @@ theorem perronFrobeniusDim_isingFusion_one : perronFrobeniusDim isingFusion 0 = 
 
 /-- **`ψ` is invertible**, with inverse `ψ`: `ψ × ψ = 1` (arXiv:1511.08090, lines 1308–1312). -/
 theorem isInvertibleLabel_isingFusion_psi : IsInvertibleLabel isingFusion 0 1 :=
-  ⟨1, fun c => by fin_cases c <;> simp [isingFusion]⟩
+  ⟨1, fun c => by
+    fin_cases c <;> simp [isingFusion, TNLean.Algebra.IsingCrossing.Label.ofFin,
+      TNLean.Algebra.IsingCrossing.fusionMultiplicity]⟩
 
 /-- **`σ` is not invertible**: `σ × σ = 1 + ψ` is the only product of `σ` containing `1`
 (arXiv:1511.08090, line 1311). -/
 theorem not_isInvertibleLabel_isingFusion_sigma : ¬ IsInvertibleLabel isingFusion 0 2 := by
   rintro ⟨b, hb⟩
   fin_cases b
-  · have := (hb 2).1; simp [isingFusion] at this
-  · have := (hb 2).1; simp [isingFusion] at this
-  · have := (hb 1).1; simp [isingFusion] at this
+  · have := (hb 2).1
+    simp [isingFusion, TNLean.Algebra.IsingCrossing.Label.ofFin,
+      TNLean.Algebra.IsingCrossing.fusionMultiplicity] at this
+  · have := (hb 2).1
+    simp [isingFusion, TNLean.Algebra.IsingCrossing.Label.ofFin,
+      TNLean.Algebra.IsingCrossing.fusionMultiplicity] at this
+  · have := (hb 1).1
+    simp [isingFusion, TNLean.Algebra.IsingCrossing.Label.ofFin,
+      TNLean.Algebra.IsingCrossing.fusionMultiplicity] at this
 
 /-- **`O_σ` annihilates the range of `O_1 - O_ψ`** (arXiv:1601.07185, lines 1051–1055): the
 fusion rules `σ × 1 = σ × ψ = σ` give `O_σ (O_1 - O_ψ) = 0` at every positive length. -/
@@ -132,8 +141,8 @@ theorem mpo_isingBlock_sigma_mul_sub {N : ℕ} (hN : 0 < N) :
     mpo (isingBlock 2) N * (mpo (isingBlock 0) N - mpo (isingBlock 1) N) = 0 := by
   have h0 := isMPOFusionAlgebra_ising 2 0 N hN
   have h1 := isMPOFusionAlgebra_ising 2 1 N hN
-  simp only [Fin.sum_univ_three, isingFusion, Fin.isValue, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
+  simp only [Fin.sum_univ_three, isingFusion, TNLean.Algebra.IsingCrossing.Label.ofFin,
+    TNLean.Algebra.IsingCrossing.fusionMultiplicity, Fin.isValue, reduceCtorEq, ↓reduceIte,
     Nat.cast_one, Nat.cast_zero, one_smul, zero_smul, zero_add] at h0 h1
   rw [mul_sub, h0, h1, sub_self]
 

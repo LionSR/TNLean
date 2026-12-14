@@ -96,7 +96,7 @@ is recorded in
         MPSTensor.continuous_hamiltonian_parentChainInteraction_family,
         MPSTensor.continuous_hamiltonian_parentRingInteraction_family}
     \leanok
-    \uses{def:ground_space_map_es,def:ground_space_es,def:open_parent_hamiltonian_es,def:parent_hamiltonian_es,thm:continuous_injective_range_projector}
+    \uses{def:ground_space_map_es,def:ground_space_es,def:open_parent_hamiltonian_es,def:parent_hamiltonian,thm:continuous_injective_range_projector}
     Let $x\mapsto A_x$ be a continuous family of tensors. For fixed $L$, the
     boundary map $X\mapsto\sum_\sigma\operatorname{tr}(A_{x,\sigma}X)\lvert\sigma\rangle$
     on $L$ sites is continuous in $x$. If every $A_x$ is $L$-block injective,
@@ -1422,7 +1422,7 @@ is recorded in
         MPSTensor.continuous_hamiltonian_parentChainInteraction_toTensorFromBlocks_family,
         MPSTensor.continuous_hamiltonian_parentRingInteraction_toTensorFromBlocks_family}
     \leanok
-    \uses{def:block_ground_space_map,def:open_parent_hamiltonian_es,def:parent_hamiltonian_es}
+    \uses{def:block_ground_space_map,def:open_parent_hamiltonian_es,def:parent_hamiltonian}
     Let $x\mapsto A_x^j$ be continuous for every block $j$, with fixed
     physical and virtual dimensions, and suppose that the joint boundary
     map at length $L$ is injective for every parameter $x$. For arbitrary nowhere-zero weights $\mu_j(x)$, set
@@ -1532,7 +1532,7 @@ is recorded in
         MPSTensor.continuous_hamiltonian_parentChainInteraction_family_of_groundProjection,
         MPSTensor.continuous_hamiltonian_parentRingInteraction_family_of_groundProjection}
     \leanok
-    \uses{def:ground_space_es,def:open_parent_hamiltonian_es,def:parent_hamiltonian_es}
+    \uses{def:ground_space_es,def:open_parent_hamiltonian_es,def:parent_hamiltonian}
     Suppose that the orthogonal projection onto $G_L(A_x)$ is continuous
     in $x$. Then its complementary canonical interaction is continuous.
     For each fixed $N\geq L$, every translated local term and the open

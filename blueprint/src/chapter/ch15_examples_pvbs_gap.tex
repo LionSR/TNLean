@@ -62,7 +62,7 @@ one-species specialization by an explicit operator decomposition.
         MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_decomposition,
         MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_decomposition}
     \leanok
-    \uses{def:pvbs_tensor,def:parent_hamiltonian_es}
+    \uses{def:pvbs_tensor,def:parent_hamiltonian}
     On every ring of $N\ge2$ sites, the PVBS parent Hamiltonian satisfies
     \begin{align}
         H_\mu & =\frac{2\mu}{1+\mu^2}H_1+
@@ -90,7 +90,7 @@ one-species specialization by an explicit operator decomposition.
         MPSTensor.pvbs_zero_of_mem_orthogonal_parent_kernel,
         MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs}
     \leanok
-    \uses{def:pvbs_tensor,def:parent_hamiltonian_es}
+    \uses{def:pvbs_tensor,def:parent_hamiltonian}
     For $\mu\ge0$, let $c(\mu)=(\mu-1)^2/(1+\mu^2)$.
     If $v$ has zero vacuum amplitude, then
     $\langle v,H_\mu v\rangle\ge c(\mu)\|v\|^2$.
@@ -120,7 +120,7 @@ one-species specialization by an explicit operator decomposition.
         MPSTensor.hamiltonian_parentRingInteraction_pvbs_gap_le,
         MPSTensor.hamiltonian_parentRingInteraction_pvbs_gap_exact}
     \leanok
-    \uses{def:pvbs_tensor,def:parent_hamiltonian_es}
+    \uses{def:pvbs_tensor,def:parent_hamiltonian}
     The uniform one-particle vector $W_N=\sum_j|0\cdots1_j\cdots0\rangle$
     satisfies $H_\mu W_N=c(\mu)W_N$ for every real $\mu$ and $N\ge2$.
     For $\mu>0$ and $\mu\ne1$, $c(\mu)>0$ is the largest possible
@@ -161,7 +161,7 @@ asymptotic tightness for every phase.
     \lean{MPSTensor.parentInteraction_pvbs_complex_two_apply,
         MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_complex_apply}
     \leanok
-    \uses{def:pvbs_tensor,def:parent_interaction,def:parent_hamiltonian_es}
+    \uses{def:pvbs_tensor,def:parent_interaction,def:parent_hamiltonian}
     For every complex parameter $q\in\mathbb C$, the canonical two-site PVBS
     parent projector acts by
     \begin{align}
@@ -199,7 +199,7 @@ asymptotic tightness for every phase.
     \label{lem:pvbs_complex_periodic_decomposition}
     \lean{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_complex_decomposition}
     \leanok
-    \uses{def:pvbs_tensor,def:parent_hamiltonian_es}
+    \uses{def:pvbs_tensor,def:parent_hamiltonian}
     For every nonzero complex parameter $q\in\mathbb C$ with modulus
     $\mu=|q|>0$ and unit-modulus phase $q_0=q/|q|$, and every ring of length
     $N\ge2$, the periodic PVBS parent Hamiltonian satisfies
@@ -235,7 +235,7 @@ asymptotic tightness for every phase.
     \label{thm:pvbs_complex_uniform_gap}
     \lean{MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs_complex}
     \leanok
-    \uses{def:pvbs_tensor,def:parent_hamiltonian_es}
+    \uses{def:pvbs_tensor,def:parent_hamiltonian}
     For every complex parameter $q\in\mathbb C$ and every ring length $N\ge2$,
     zero is an eigenvalue of $H_q$ and every nonzero eigenvalue of $H_q$ is at
     least
@@ -290,7 +290,7 @@ asymptotic tightness for every phase.
         MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_oneMagnon,
         MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_fourierMode}
     \leanok
-    \uses{def:pvbs_tensor,def:parent_hamiltonian_es,def:pvbs_periodic_fourier_dispersion}
+    \uses{def:pvbs_tensor,def:parent_hamiltonian,def:pvbs_periodic_fourier_dispersion}
     Let $N\ge2$ and $q\in\mathbb C$. On the one-particle sector
     $W(f)=\sum_{j=0}^{N-1}f_j|0\cdots1_j\cdots0\rangle$, the periodic PVBS
     parent Hamiltonian acts by
@@ -336,7 +336,7 @@ asymptotic tightness for every phase.
         MPSTensor.tendsto_pvbsPeriodicMinDispersion,
         MPSTensor.hamiltonian_parentRingInteraction_pvbs_complex_eventual_gap_le}
     \leanok
-    \uses{def:pvbs_tensor,def:parent_hamiltonian_es,def:pvbs_periodic_fourier_dispersion}
+    \uses{def:pvbs_tensor,def:parent_hamiltonian,def:pvbs_periodic_fourier_dispersion}
     Let $\mu\ge0$ and $\theta\in\mathbb R$.
     \begin{enumerate}
         \item If $N\ge1$ and $e^{\mathrm{i}N\theta}=1$, then some
@@ -1040,7 +1040,7 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
         MPSTensor.not_exists_pos_uniform_gap_pvbsMultiOpen_of_exists_norm_eq_one,
         MPSTensor.not_exists_pos_uniform_gap_pvbsMultiRing_of_exists_norm_eq_one}
     \leanok
-    \uses{def:pvbs_multi_model,def:pvbs_multi_single_species_modes,def:pvbs_tensor,def:parent_hamiltonian_es,def:open_parent_hamiltonian_es}
+    \uses{def:pvbs_multi_model,def:pvbs_multi_single_species_modes,def:pvbs_tensor,def:parent_hamiltonian,def:open_parent_hamiltonian_es}
     Let $\vec q\in\mathbb C^n$ and let $\eta$ be an admissible exchange-phase
     matrix.
     \begin{enumerate}
@@ -1694,8 +1694,7 @@ dichotomy.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:pvbs_multi_open_ground_space,thm:pvbs_multi_partition_identities,
-        thm:pvbs_multi_decoupling,def:pvbs_multi_active_subspaces}
+    \uses{thm:pvbs_multi_open_ground_space,thm:pvbs_multi_partition_identities,thm:pvbs_multi_decoupling,def:pvbs_multi_active_subspaces}
     By Theorem~\ref{thm:pvbs_multi_open_ground_space}, $\mathcal U_{K+\ell}$ is
     orthogonally spanned by $\Psi_{K+\ell}(S)\otimes\ket{0}$ and
     $\Psi_{K+\ell}(S)\otimes\ket{a}$ ($S\subseteq\{1,\ldots,n\}$,
@@ -1808,11 +1807,7 @@ dichotomy.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:pvbs_multi_local_and_conservation,
-        thm:pvbs_multi_dispersions_and_critical,
-        thm:pvbs_multi_sector_martingale,
-        def:pvbs_multi_filtration,
-        thm:nachtergaele_c1_c3_full_range_norm_gap}
+    \uses{lem:pvbs_multi_local_and_conservation,thm:pvbs_multi_dispersions_and_critical,thm:pvbs_multi_sector_martingale,def:pvbs_multi_filtration,thm:nachtergaele_c1_c3_full_range_norm_gap}
     Part~(1) follows immediately from evaluating every nearest-neighbour term
     on $\ket{0\cdots0}$ via (\ref{eq:pvbs_multi_local_step}), and part~(2) is a
     direct substitution of $q_b=0$ or $q_a=0$ into
@@ -1904,8 +1899,7 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
         MPSTensor.re_inner_pvbsMultiRingInteraction_ge_norm_sq_of_zeroParam_support,
         MPSTensor.pvbsMultiRing_zeroParam_reduction}
     \leanok
-    \uses{def:pvbs_multi_model,lem:pvbs_multi_local_and_conservation,
-        thm:pvbs_multi_open_uniform_gap}
+    \uses{def:pvbs_multi_model,lem:pvbs_multi_local_and_conservation,thm:pvbs_multi_open_uniform_gap}
     Let $n\in\mathbb N$, let $\eta$ be an admissible exchange phase matrix, let
     $\vec q\in\mathbb C^n$, and let $N\ge2$.
     \begin{enumerate}
@@ -1980,8 +1974,7 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
         MPSTensor.ker_pvbsMultiRingInteraction_eq_vacuum,
         MPSTensor.finrank_ker_pvbsMultiRingInteraction_eq_one}
     \leanok
-    \uses{def:pvbs_multi_open_ground_states,thm:pvbs_multi_open_ground_space,
-        thm:pvbs_multi_partition_identities,lem:pvbs_multi_periodic_zero_param}
+    \uses{def:pvbs_multi_open_ground_states,thm:pvbs_multi_open_ground_space,thm:pvbs_multi_partition_identities,lem:pvbs_multi_periodic_zero_param}
     Let $n\in\mathbb N$, let $\eta$ be an admissible exchange phase matrix, and
     let $\vec q\in\mathbb C^n$ satisfy $|q_i|\ne1$ for every
     $i\in\{1,\ldots,n\}$ (allowing arbitrary zero parameters). Then for every
@@ -2034,9 +2027,7 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     \label{lem:pvbs_multi_closing_bond_bound}
     \lean{MPSTensor.exists_closingBond_lower_bound_pvbsMultiOpenGroundState}
     \leanok
-    \uses{def:pvbs_multi_partition,thm:pvbs_multi_partition_identities,
-        def:pvbs_multi_decay_scales,lem:pvbs_multi_periodic_zero_param,
-        thm:pvbs_multi_periodic_vacuum_unique}
+    \uses{def:pvbs_multi_partition,thm:pvbs_multi_partition_identities,def:pvbs_multi_decay_scales,lem:pvbs_multi_periodic_zero_param,thm:pvbs_multi_periodic_vacuum_unique}
     Let $n\in\mathbb N$, let $\eta$ be an admissible exchange phase matrix, and
     let $\vec q\in\mathbb C^n$ satisfy $q_i\ne0$ and $|q_i|\ne1$ for all
     $i\in\{1,\ldots,n\}$. Then there exist $\delta\in(0,1]$ and
@@ -2114,11 +2105,7 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
         MPSTensor.exists_pos_isGapped_pvbsMultiRing_iff,
         MPSTensor.exists_pos_eventual_isGapped_pvbsMultiRing_iff}
     \leanok
-    \uses{thm:pvbs_multi_dispersions_and_critical,
-        thm:pvbs_multi_open_uniform_gap,
-        lem:pvbs_multi_periodic_zero_param,
-        thm:pvbs_multi_periodic_vacuum_unique,
-        lem:pvbs_multi_closing_bond_bound}
+    \uses{thm:pvbs_multi_dispersions_and_critical,thm:pvbs_multi_open_uniform_gap,lem:pvbs_multi_periodic_zero_param,thm:pvbs_multi_periodic_vacuum_unique,lem:pvbs_multi_closing_bond_bound}
     Let $n\in\mathbb N$, let $\eta$ be an admissible exchange phase matrix, and
     let $\vec q\in\mathbb C^n$.
     \begin{enumerate}
@@ -2616,8 +2603,7 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
         MPSTensor.re_inner_pvbsMultiRing_ge_conjectured_of_hasVac_nonVac,
         MPSTensor.re_inner_pvbsMultiRing_ge_mul_open_of_zeroVac}
     \leanok
-    \uses{def:pvbs_multi_conjectured_gap,lem:pvbs_multi_conjectured_gap_props,
-        lem:pvbs_multi_periodic_zero_param,lem:pvbs_multi_open_dup_orth_and_reversal}
+    \uses{def:pvbs_multi_conjectured_gap,lem:pvbs_multi_conjectured_gap_props,lem:pvbs_multi_periodic_zero_param,lem:pvbs_multi_open_dup_orth_and_reversal}
     Let $n\ge1$, let $\eta$ be an admissible exchange phase matrix, and let
     $\vec q\in\mathbb C^n$.
     \begin{enumerate}
@@ -2716,10 +2702,7 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
         MPSTensor.pvbsMultiRing_gap_le_of_resonance,
         MPSTensor.pvbsMultiRing_gap_exact_of_resonance}
     \leanok
-    \uses{def:pvbs_periodic_fourier_dispersion,thm:pvbs_complex_periodic_exactness,
-        thm:pvbs_multi_dispersions_and_critical,thm:pvbs_multi_open_uniform_gap,
-        def:pvbs_multi_conjectured_gap,lem:pvbs_multi_conjectured_gap_props,
-        lem:pvbs_multi_periodic_zero_param,lem:pvbs_multi_pair_and_cyclic_bounds}
+    \uses{def:pvbs_periodic_fourier_dispersion,thm:pvbs_complex_periodic_exactness,thm:pvbs_multi_dispersions_and_critical,thm:pvbs_multi_open_uniform_gap,def:pvbs_multi_conjectured_gap,lem:pvbs_multi_conjectured_gap_props,lem:pvbs_multi_periodic_zero_param,lem:pvbs_multi_pair_and_cyclic_bounds}
     Let $n\ge1$, let $\eta$ be an admissible exchange phase matrix, and let
     $\vec q\in\mathbb C^n$ satisfy $|q_i|\ne1$ for every
     $i\in\{1,\ldots,n\}$.
@@ -2817,9 +2800,7 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
         MPSTensor.exists_not_isGapped_pvbsMultiRing_succ_conjectured,
         MPSTensor.exists_pvbsMultiRing_succ_gap_collapse_near_one}
     \leanok
-    \uses{def:pvbs_multi_conjectured_gap,lem:pvbs_multi_conjectured_gap_props,
-        def:pvbs_multi_ring_spin_wave,lem:pvbs_multi_local_and_conservation,
-        lem:pvbs_multi_periodic_zero_param}
+    \uses{def:pvbs_multi_conjectured_gap,lem:pvbs_multi_conjectured_gap_props,def:pvbs_multi_ring_spin_wave,lem:pvbs_multi_local_and_conservation,lem:pvbs_multi_periodic_zero_param}
     Let $n\ge2$ and let $c\in\mathbb C\setminus\{0\}$, with uniform parameters
     $\vec q=(c,\ldots,c)$ and bosonic exchange phases $\eta\equiv1$.
     \begin{enumerate}
