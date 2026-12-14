@@ -86,7 +86,7 @@ theorem hFixUpgrade_of_peripheral
     | zero =>
         simp
     | succ n ih =>
-        rw [pow_succ', Module.End.mul_apply, ih]
+        rw [pow_succ', mul_apply_eq_comp, ih]
         simpa [T, Kraus.transferMap_apply] using hTP
   have hF_one : F (1 : MatrixAlg D) = 1 := by
     simpa [F] using hpow_one period
@@ -111,7 +111,7 @@ theorem hFixUpgrade_of_peripheral
         simp
     | succ n ih =>
         intro X
-        rw [pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
         calc
           Matrix.trace (ρ * T ((T ^ n) X)) = Matrix.trace (ρ * ((T ^ n) X)) :=
             htrace_step ((T ^ n) X)
@@ -175,7 +175,7 @@ theorem recover_supported_from_orbitSumProjection
   have hPPair := pairwise_mul_zero_of_orthogonalProjection_sum_one (P := P) hPproj hPsum
   simp only [orbitSumProjection, Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_eq_single (0 : Fin m)]
-  · simp only [Fin.val_zero, pow_zero, Module.End.one_apply]
+  · simp only [Fin.val_zero, pow_zero, one_apply_eq_self]
     calc
       P k * X * P k = X * P k := by rw [hPX]
       _ = X := hXP
@@ -366,10 +366,10 @@ private theorem orbit_iterate_fixed_of_pow_fix
   intro l
   calc
     (T ^ m) ((T ^ (l : ℕ)) Q) = (T ^ (m + (l : ℕ))) Q := by
-      rw [pow_add, Module.End.mul_apply]
+      rw [pow_add, mul_apply_eq_comp]
     _ = (T ^ ((l : ℕ) + m)) Q := by rw [Nat.add_comm]
     _ = (T ^ (l : ℕ)) ((T ^ m) Q) := by
-      rw [pow_add, Module.End.mul_apply]
+      rw [pow_add, mul_apply_eq_comp]
     _ = (T ^ (l : ℕ)) Q := by rw [hQfix]
 
 /-- Orbit-sum lift with the old `hProjStep` and `hFixUpgrade` inputs replaced by the
@@ -503,7 +503,7 @@ theorem hLift_cyclicDecomp_mps_of_sectorFixedPointAlgebraRigidity
   · have hRQ : (orbitSumProjection (D := D) (m := m) T Q) * Q = Q := by
       simp only [orbitSumProjection, Finset.sum_mul]
       rw [Finset.sum_eq_single (0 : Fin m)]
-      · simp only [Fin.val_zero, pow_zero, Module.End.one_apply]
+      · simp only [Fin.val_zero, pow_zero, one_apply_eq_self]
         exact hQproj.2
       · intros l _ hne
         have hzero := horbPair l 0 hne
