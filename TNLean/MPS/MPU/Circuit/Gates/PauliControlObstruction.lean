@@ -4,12 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.SpinCover.Basic
+import QICLean.Algebra.OperatorSchmidt.Basic
 import Mathlib.Data.Matrix.Block
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FinCases
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 
 /-!
 # A controlled Pauli unitary whose coefficient space contains no unitary
@@ -26,10 +28,9 @@ modulus of its first six entries would force the three coordinates of `v`
 to be nonzero and pairwise orthogonal in the real plane `ℂ`, which is impossible.
 
 This is the rational controlled Pauli construction in Section 2 of
-`docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. It obstructs a
-unitary basis in the original right coefficient space. It does not obstruct
-an efficient circuit for the witness. The consecutive matrix product ranks
-and a general circuit complexity theorem are not asserted in this module.
+`docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. The right Schmidt space at the first
+cut contains no unitary, and an explicit open-boundary presentation has bond dimensions three, three
+and two.
 -/
 
 open scoped Matrix BigOperators Kronecker
@@ -258,5 +259,173 @@ theorem controlCoefficientSpace_eq_span :
   · apply Submodule.span_le.mpr
     rintro A ⟨k, rfl⟩
     exact coefficient_mem_controlCoefficientSpace k
+
+/-- The first-cut right Schmidt space of the controlled Pauli witness is
+the three-dimensional control coefficient space. See Section 2 of
+`docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+theorem operatorBlockSpan_witness :
+    Matrix.operatorBlockSpan witness = controlCoefficientSpace := by
+  have hblock (i j : Fin 2) :
+      Matrix.operatorBlock witness i j = ∑ k, SpinCover.pauli k i j • coefficient k := by
+    ext a b
+    simp [witness_eq_sum_pauli_kronecker, Matrix.operatorBlock, Matrix.sum_apply,
+      Matrix.smul_apply, smul_eq_mul]
+  apply le_antisymm
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨⟨i, j⟩, rfl⟩
+    change Matrix.operatorBlock witness i j ∈ controlCoefficientSpace
+    rw [hblock]
+    exact Submodule.sum_mem _ fun k _ ↦
+      Submodule.smul_mem _ _ (coefficient_mem_controlCoefficientSpace k)
+  · rw [controlCoefficientSpace_eq_span]
+    apply Submodule.span_le.mpr
+    rintro _ ⟨k, rfl⟩
+    have hmem (i j : Fin 2) :
+        Matrix.operatorBlock witness i j ∈ Matrix.operatorBlockSpan witness :=
+      Submodule.subset_span ⟨(i, j), rfl⟩
+    have h01 : Matrix.operatorBlock witness 0 1 =
+        coefficient 0 + (-Complex.I) • coefficient 1 := by
+      rw [hblock]
+      simp [Fin.sum_univ_three]
+    have h10 : Matrix.operatorBlock witness 1 0 =
+        coefficient 0 + Complex.I • coefficient 1 := by
+      rw [hblock]
+      simp [Fin.sum_univ_three]
+    fin_cases k
+    · have h := Submodule.smul_mem (Matrix.operatorBlockSpan witness) (1 / 2 : ℂ)
+        (Submodule.add_mem _ (hmem 0 1) (hmem 1 0))
+      rw [h01, h10, add_add_add_comm, ← add_smul, neg_add_cancel, zero_smul, add_zero,
+        ← two_smul ℂ, smul_smul] at h
+      norm_num at h
+      exact h
+    · have h := Submodule.smul_mem (Matrix.operatorBlockSpan witness) (Complex.I / 2)
+        (Submodule.sub_mem _ (hmem 0 1) (hmem 1 0))
+      rw [h01, h10, add_sub_add_left_eq_sub, ← sub_smul, smul_smul] at h
+      have hscalar : Complex.I / 2 * (-Complex.I - Complex.I) = 1 := by
+        linear_combination -Complex.I_sq
+      rwa [hscalar, one_smul] at h
+    · simpa [hblock, Fin.sum_univ_three] using hmem 0 0
+
+/-- The controlled Pauli witness has Schmidt rank three across its first cut. -/
+theorem operatorSchmidtRank_witness : Matrix.operatorSchmidtRank witness = 3 := by
+  rw [Matrix.operatorSchmidtRank_eq_finrank_operatorBlockSpan, operatorBlockSpan_witness,
+    finrank_controlCoefficientSpace]
+
+/-- The three control bits in most-significant-bit order. -/
+def controlWordIndex (a b c : Fin 2) : Fin 8 :=
+  ⟨4 * a.val + 2 * b.val + c.val, by omega⟩
+
+private def twoBits (b c : Fin 2) : Fin 8 := controlWordIndex 0 b c
+
+private def firstControl (a : Fin 2) : Matrix (Fin 3) (Fin 3) ℂ :=
+  if a = 0 then 1 else 1 - (2 / 3 : ℂ) • Matrix.of (fun _ _ ↦ 1)
+
+private def preparation (b c : Fin 2) (k : Fin 3) : ℂ :=
+  (coordinateInt (twoBits b c) k : ℂ) / 15
+
+private theorem firstControl_mulVec (a b c : Fin 2) (k : Fin 3) :
+    (firstControl a *ᵥ preparation b c) k =
+      (coordinateInt (controlWordIndex a b c) k : ℂ) / 15 := by
+  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases k <;>
+    norm_num [firstControl, preparation, twoBits, controlWordIndex, coordinateInt, Matrix.mulVec,
+      dotProduct, Fin.sum_univ_three, Matrix.one_apply, smul_eq_mul]
+
+private def physicalPair (s : Fin 4) : Fin 2 × Fin 2 :=
+  (finProdFinEquiv (m := 2) (n := 2)).symm s
+
+private def leftLetter (s : Fin 4) : Matrix (Fin 1) (Fin 3) ℂ :=
+  fun _ k ↦ SpinCover.pauli k (physicalPair s).1 (physicalPair s).2
+
+private def firstControlLetter (s : Fin 4) : Matrix (Fin 3) (Fin 3) ℂ :=
+  if (physicalPair s).1 = (physicalPair s).2 then firstControl (physicalPair s).1 else 0
+
+private def secondControlLetter (s : Fin 4) : Matrix (Fin 3) (Fin 2) ℂ :=
+  fun k c ↦
+    if (physicalPair s).1 = (physicalPair s).2 then preparation (physicalPair s).1 c k else 0
+
+private def lastControlLetter (s : Fin 4) : Matrix (Fin 2) (Fin 1) ℂ :=
+  fun c _ ↦ if (physicalPair s).1 = (physicalPair s).2 ∧ c = (physicalPair s).1 then 1 else 0
+
+private def witnessOBC : OBCChainTensor 4 3 4 where
+  bondDim := ![1, 3, 3, 2, 1]
+  bondDim_le := by intro k; fin_cases k <;> decide
+  left_dim := rfl
+  right_dim := rfl
+  tensor := Fin.cases leftLetter (Fin.cases firstControlLetter
+    (Fin.cases secondControlLetter (Fin.cases lastControlLetter (fun k ↦ nomatch k))))
+
+private theorem witnessOBC_coeff_eq_ordered_mul (s : Fin 4 → Fin 4) :
+    witnessOBC.coeff s =
+      (leftLetter (s 0) * firstControlLetter (s 1) *
+        secondControlLetter (s 2) * lastControlLetter (s 3)) 0 0 := by
+  simp only [OBCChainTensor.coeff, OBCChainTensor.eval,
+    OBCChainTensor.siteTensor, Kraus.Chain.eval, witnessOBC, Matrix.mul_assoc]
+  change (leftLetter (s 0) * (firstControlLetter (s 1) *
+      (secondControlLetter (s 2) *
+        (lastControlLetter (s 3) * (1 : Matrix (Fin 1) (Fin 1) ℂ))))) 0 0 = _
+  rw [Matrix.mul_one]
+
+private theorem controlWordIndex_eq_iff (a a' b b' c c' : Fin 2) :
+    controlWordIndex a b c = controlWordIndex a' b' c' ↔ a = a' ∧ b = b' ∧ c = c' := by
+  constructor
+  · intro h
+    have := congrArg Fin.val h
+    simp only [controlWordIndex] at this
+    exact ⟨Fin.ext (by omega), Fin.ext (by omega), Fin.ext (by omega)⟩
+  · rintro ⟨rfl, rfl, rfl⟩
+    rfl
+
+private theorem witnessOBC_coeff_eq_witness (x y : Fin 4 → Fin 2) :
+    witnessOBC.coeff (fun i ↦ finProdFinEquiv (m := 2) (n := 2) (x i, y i)) =
+      witness (x 0, controlWordIndex (x 1) (x 2) (x 3))
+        (y 0, controlWordIndex (y 1) (y 2) (y 3)) := by
+  rw [witnessOBC_coeff_eq_ordered_mul, witness_eq_sum_pauli_kronecker]
+  by_cases h : x 1 = y 1 ∧ x 2 = y 2 ∧ x 3 = y 3
+  · rcases h with ⟨h₁, h₂, h₃⟩
+    have htail :
+        secondControlLetter (finProdFinEquiv (m := 2) (n := 2) (x 2, y 2)) *
+          lastControlLetter (finProdFinEquiv (m := 2) (n := 2) (x 3, y 3)) =
+        Matrix.of (fun k (_ : Fin 1) ↦ preparation (y 2) (y 3) k) := by
+      ext k j
+      simp [Matrix.mul_apply, secondControlLetter, lastControlLetter, physicalPair, h₂, h₃,
+        mul_ite, mul_zero, mul_one]
+    rw [Matrix.mul_assoc, Matrix.mul_assoc, htail]
+    simp only [leftLetter, firstControlLetter, physicalPair, Equiv.symm_apply_apply,
+      Matrix.mul_apply, Matrix.of_apply, Matrix.sum_apply, Matrix.kroneckerMap_apply, coefficient,
+      Matrix.diagonal_apply, h₁, h₂, h₃, ↓reduceIte]
+    apply Finset.sum_congr rfl
+    intro k _
+    congr 1
+    simpa [Matrix.mulVec, dotProduct] using firstControl_mulVec (y 1) (y 2) (y 3) k
+  · have hctrl := mt (controlWordIndex_eq_iff _ _ _ _ _ _).mp h
+    simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, coefficient, Matrix.diagonal_apply,
+      hctrl, ite_false, mul_zero, Finset.sum_const_zero]
+    rw [not_and_or] at h
+    rcases h with h₁ | h₂₃
+    · simp [firstControlLetter, physicalPair, h₁]
+    · rw [not_and_or] at h₂₃
+      rcases h₂₃ with h₂ | h₃
+      · have hz : secondControlLetter (finProdFinEquiv (m := 2) (n := 2) (x 2, y 2)) = 0 := by
+          ext k c
+          simp [secondControlLetter, physicalPair, h₂]
+        simp [hz]
+      · have hz : lastControlLetter (finProdFinEquiv (m := 2) (n := 2) (x 3, y 3)) = 0 := by
+          ext k c
+          simp [lastControlLetter, physicalPair, h₃]
+        simp [hz]
+
+
+/-- The controlled Pauli witness has an open-boundary representation with
+successive internal bond dimensions three, three and two. The factorization
+of the control vectors is the one in Section 2 of
+`docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+theorem exists_witness_openBoundary :
+    ∃ A : OBCChainTensor 4 3 4,
+      A.bondDim 1 = 3 ∧ A.bondDim 2 = 3 ∧ A.bondDim 3 = 2 ∧
+      ∀ x y : Fin 4 → Fin 2,
+        A.coeff (fun i ↦ finProdFinEquiv (m := 2) (n := 2) (x i, y i)) =
+          witness (x 0, controlWordIndex (x 1) (x 2) (x 3))
+            (y 0, controlWordIndex (y 1) (y 2) (y 3)) :=
+  ⟨witnessOBC, rfl, rfl, rfl, witnessOBC_coeff_eq_witness⟩
 
 end MPUPauliControl

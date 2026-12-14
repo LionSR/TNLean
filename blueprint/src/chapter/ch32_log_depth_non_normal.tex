@@ -2,6 +2,9 @@
 
 \begin{definition}[Fixed point of a basis of normal tensors]
     \label{def:ldp_non_normal_fixed_point}
+    \lean{MPSTensor.bntWeight, MPSTensor.ghzAmplitude,
+        MPSTensor.nonNormalFixedPointState, MPSTensor.nonNormalApproxState}
+    \leanok
     \uses{def:bnt_cpsv,def:sector_weight_data,def:prep_fixed_point_tensor,thm:ldpolar_tensor_decomposition,def:correlation_length}
     Let $A^i=\bigoplus_{j=1}^b\operatorname{diag}(\mu_{j,1},\dots,\mu_{j,m_j})
         \otimes A_j^i$ with normal $A_j$, each in the gauge
@@ -21,7 +24,8 @@
     $A$, the \emph{approximating state} is
     $\ket{\widetilde\phi_N}=V^{\otimes M}\ket{\Omega'}/
         \lVert V^{\otimes M}\ket{\Omega'}\rVert$, whenever the denominator is
-    nonzero.
+    nonzero. The approximating state is defined to be zero when the
+    denominator vanishes.
     With the canonical form of \cite{Cirac2017MPDO_AnnPhys}, this reproduces the
     fixed-point and approximating states of \cite[eqs.~(19) and~(S7)]{Malz2024Preparation}.
 
@@ -79,9 +83,7 @@
 
 \begin{definition}[Fixed-point state of a family of pairs]
     \label{def:ldp_pair_family_fixed_point}
-    \lean{MPSTensor.bntWeight, MPSTensor.ghzAmplitude,
-        MPSTensor.sum_norm_sq_pos_of_ne_zero, MPSTensor.ghzAmplitude_norm_sq,
-        MPSTensor.nonNormalFixedPointState, MPSTensor.nonNormalApproxState,
+    \lean{MPSTensor.sum_norm_sq_pos_of_ne_zero, MPSTensor.ghzAmplitude_norm_sq,
         MPSTensor.pairIsometry}
     \leanok
     \uses{def:ldp_non_normal_fixed_point,thm:ldpolar_tensor_decomposition,def:qc_ghz_state,def:mpdo_sitewise_physical_matrix}

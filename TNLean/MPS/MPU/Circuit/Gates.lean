@@ -8,8 +8,11 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.MPU.Circuit.Gates
 
+import TNLean.MPS.MPU.Circuit.Gates.OrthogonalWalk
 import TNLean.MPS.MPU.Circuit.Gates.ParityConditioning
 import TNLean.MPS.MPU.Circuit.Gates.PauliControlObstruction
+import TNLean.MPS.MPU.Circuit.Gates.PositiveDefectRankGrowth
 import TNLean.MPS.MPU.Circuit.Gates.ProjectionPhaseIsometries
 import TNLean.MPS.MPU.Circuit.Gates.RankTwoSchmidtSectors
+import TNLean.MPS.MPU.Circuit.Gates.SineDistanceMatrix
 import TNLean.MPS.MPU.Circuit.Gates.SpinOneSchmidtObstruction

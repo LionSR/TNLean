@@ -97,7 +97,7 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem absorbedBoundaryGauge_absorbedBoundaryGauge (B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (Z : GL (Fin (B.bondDim f.1)) ℂ) :
+    (Z : GL (Fin (B.bondDim f.val)) ℂ) :
     absorbedBoundaryGauge (G := G) B R f (absorbedBoundaryGauge (G := G) B R f Z) = Z := by
   unfold absorbedBoundaryGauge
   split_ifs with h
@@ -123,27 +123,27 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
 theorem regionConjIdentity_of_edgeAbsorbed (A B : Tensor G d) (hbd : A.bondDim = B.bondDim)
     (X : (g : Edge G) → GL (Fin (B.bondDim g)) ℂ)
     (R : Finset V) (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (hedge : ∀ (σ : V → Fin d) (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ),
-      edgeInsertedCoeff (G := G) A f.1 σ N =
-        edgeInsertedCoeff (G := G) (applyGauge B X) f.1 σ
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N))
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (hedge : ∀ (σ : V → Fin d) (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ),
+      edgeInsertedCoeff (G := G) A f.val σ N =
+        edgeInsertedCoeff (G := G) (applyGauge B X) f.val σ
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N))
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =
       regionInsertedCoeff (G := G) B R f
-        ((absorbedBoundaryGauge (G := G) B R f (X f.1) :
-            Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
-            Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M *
-          (↑(absorbedBoundaryGauge (G := G) B R f (X f.1))⁻¹ :
-            Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ := by
-  rw [regionInsertedCoeff_eq_applyGauge_of_edge A B hbd X f.1 hedge R f rfl M σ τ,
+        ((absorbedBoundaryGauge (G := G) B R f (X f.val) :
+            Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
+            Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M *
+          (↑(absorbedBoundaryGauge (G := G) B R f (X f.val))⁻¹ :
+            Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ := by
+  rw [regionInsertedCoeff_eq_applyGauge_of_edge A B hbd X f.val hedge R f rfl M σ τ,
     regionInsertedCoeff_applyGauge B R X f
-      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M) σ τ]
+      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M) σ τ]
   have hkey := regionEdgeOrient_absorbedBoundaryGauge B R f
-    (absorbedBoundaryGauge (G := G) B R f (X f.1))
-    (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M)
-  rw [absorbedBoundaryGauge_absorbedBoundaryGauge B R f (X f.1)] at hkey
+    (absorbedBoundaryGauge (G := G) B R f (X f.val))
+    (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M)
+  rw [absorbedBoundaryGauge_absorbedBoundaryGauge B R f (X f.val)] at hkey
   rw [hkey]
 
 end CoeffBridge
@@ -181,57 +181,57 @@ theorem torusAbsorbedGauge_unique_scalar_of_region
     (hposB : ∀ g : Edge (torusGraph width height), 0 < B.bondDim g)
     (X X' : (g : Edge (torusGraph width height)) → GL (Fin (B.bondDim g)) ℂ)
     (hedgeX : ∀ (σ : TorusVertex width height → Fin d)
-      (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ),
-      edgeInsertedCoeff (G := torusGraph width height) A f.1 σ N =
-        edgeInsertedCoeff (G := torusGraph width height) (applyGauge B X) f.1 σ
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N))
+      (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ),
+      edgeInsertedCoeff (G := torusGraph width height) A f.val σ N =
+        edgeInsertedCoeff (G := torusGraph width height) (applyGauge B X) f.val σ
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N))
     (hedgeX' : ∀ (σ : TorusVertex width height → Fin d)
-      (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ),
-      edgeInsertedCoeff (G := torusGraph width height) A f.1 σ N =
-        edgeInsertedCoeff (G := torusGraph width height) (applyGauge B X') f.1 σ
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N)) :
-    ∃ c : ℂˣ, (X' f.1 : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) =
-      (c : ℂ) • (X f.1 : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) := by
+      (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ),
+      edgeInsertedCoeff (G := torusGraph width height) A f.val σ N =
+        edgeInsertedCoeff (G := torusGraph width height) (applyGauge B X') f.val σ
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N)) :
+    ∃ c : ℂˣ, (X' f.val : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) =
+      (c : ℂ) • (X f.val : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) := by
   -- The two absorbing gauges induce the same conjugation map.
-  have hconj : ∀ N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
-      (absorbedBoundaryGauge (G := torusGraph width height) B R f (X f.1) :
-          Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) * N *
-        (↑(absorbedBoundaryGauge (G := torusGraph width height) B R f (X f.1))⁻¹ :
-          Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) =
-      (absorbedBoundaryGauge (G := torusGraph width height) B R f (X' f.1) :
-          Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) * N *
-        (↑(absorbedBoundaryGauge (G := torusGraph width height) B R f (X' f.1))⁻¹ :
-          Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) := fun N =>
+  have hconj : ∀ N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
+      (absorbedBoundaryGauge (G := torusGraph width height) B R f (X f.val) :
+          Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) * N *
+        (↑(absorbedBoundaryGauge (G := torusGraph width height) B R f (X f.val))⁻¹ :
+          Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) =
+      (absorbedBoundaryGauge (G := torusGraph width height) B R f (X' f.val) :
+          Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) * N *
+        (↑(absorbedBoundaryGauge (G := torusGraph width height) B R f (X' f.val))⁻¹ :
+          Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) := fun N =>
     gaugeConj_eq_of_coeffIdentities_target (A := A) (B := B) R f hRB hCB hposB
-      (hE₁ := congr_fun hbd f.1) (hE₂ := congr_fun hbd f.1)
-      (absorbedBoundaryGauge (G := torusGraph width height) B R f (X f.1))
-      (absorbedBoundaryGauge (G := torusGraph width height) B R f (X' f.1))
+      (hE₁ := congr_fun hbd f.val) (hE₂ := congr_fun hbd f.val)
+      (absorbedBoundaryGauge (G := torusGraph width height) B R f (X f.val))
+      (absorbedBoundaryGauge (G := torusGraph width height) B R f (X' f.val))
       (fun M σ τ => regionConjIdentity_of_edgeAbsorbed A B hbd X R f hedgeX M σ τ)
       (fun M σ τ => regionConjIdentity_of_edgeAbsorbed A B hbd X' R f hedgeX' M σ τ) N
   obtain ⟨c, hc⟩ := gl_conj_unique_scalar
-    (absorbedBoundaryGauge (G := torusGraph width height) B R f (X f.1))
-    (absorbedBoundaryGauge (G := torusGraph width height) B R f (X' f.1)) hconj
+    (absorbedBoundaryGauge (G := torusGraph width height) B R f (X f.val))
+    (absorbedBoundaryGauge (G := torusGraph width height) B R f (X' f.val)) hconj
   -- Unwind the orientation adaptation on each branch.
-  by_cases hmem : f.1.1.1 ∈ R
+  by_cases hmem : f.val.val.1 ∈ R
   · refine ⟨c, ?_⟩
-    have hZ : absorbedBoundaryGauge (G := torusGraph width height) B R f (X f.1) =
-        glTranspose (X f.1) := by
+    have hZ : absorbedBoundaryGauge (G := torusGraph width height) B R f (X f.val) =
+        glTranspose (X f.val) := by
       unfold absorbedBoundaryGauge; rw [ite_eq_left hmem]
-    have hZ' : absorbedBoundaryGauge (G := torusGraph width height) B R f (X' f.1) =
-        glTranspose (X' f.1) := by
+    have hZ' : absorbedBoundaryGauge (G := torusGraph width height) B R f (X' f.val) =
+        glTranspose (X' f.val) := by
       unfold absorbedBoundaryGauge; rw [ite_eq_left hmem]
     rw [hZ, hZ', glTranspose_coe, glTranspose_coe] at hc
     have htr := congrArg Matrix.transpose hc
     rwa [Matrix.transpose_transpose, Matrix.transpose_smul, Matrix.transpose_transpose] at htr
   · refine ⟨c⁻¹, ?_⟩
-    have hZ : absorbedBoundaryGauge (G := torusGraph width height) B R f (X f.1) =
-        (X f.1)⁻¹ := by
+    have hZ : absorbedBoundaryGauge (G := torusGraph width height) B R f (X f.val) =
+        (X f.val)⁻¹ := by
       unfold absorbedBoundaryGauge; rw [ite_eq_right hmem]
-    have hZ' : absorbedBoundaryGauge (G := torusGraph width height) B R f (X' f.1) =
-        (X' f.1)⁻¹ := by
+    have hZ' : absorbedBoundaryGauge (G := torusGraph width height) B R f (X' f.val) =
+        (X' f.val)⁻¹ := by
       unfold absorbedBoundaryGauge; rw [ite_eq_right hmem]
     rw [hZ, hZ'] at hc
-    have hinv := gl_inv_coe_smul (W := (X f.1)⁻¹) (W' := (X' f.1)⁻¹) hc
+    have hinv := gl_inv_coe_smul (W := (X f.val)⁻¹) (W' := (X' f.val)⁻¹) hc
     rwa [inv_inv, inv_inv] at hinv
 
 /-- **Per-edge uniqueness of the absorbing gauge family, Theorem 3 uniqueness clause.**
@@ -311,21 +311,21 @@ agree on both storage branches.
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex` (the edge convention of the torus seam). -/
 theorem torusRightEdge_fst_eq_iff (hw : 2 < width) (q : TorusVertex width height) :
-    (torusRightEdge q).1.1 = q ↔
-      (torusRightEdge q).1.1.1 + 1 = (torusRightEdge q).1.2.1 := by
+    (torusRightEdge q).val.1 = q ↔
+      (torusRightEdge q).val.1.1 + 1 = (torusRightEdge q).val.2.1 := by
   have h20 : ((2 : ℕ) : ZMod width) ≠ 0 := by
     simpa using ZMod.intCast_ne_intCast_of_natAbs_sub_lt (n := width) 2 0 (by omega) (by decide)
   have hends := ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right q.1 q.2)
   simp only [Prod.mk.eta] at hends
   rcases hends with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · -- Stored in the natural cyclic order.
-    have h1' : (torusRightEdge q).1.1 = q := h1
-    have h2' : (torusRightEdge q).1.2 = (q.1 + 1, q.2) := h2
+    have h1' : (torusRightEdge q).val.1 = q := h1
+    have h2' : (torusRightEdge q).val.2 = (q.1 + 1, q.2) := h2
     refine iff_of_true h1' ?_
     rw [h1', h2']
   · -- Stored with the endpoints swapped (the seam).
-    have h1' : (torusRightEdge q).1.1 = (q.1 + 1, q.2) := h1
-    have h2' : (torusRightEdge q).1.2 = q := h2
+    have h1' : (torusRightEdge q).val.1 = (q.1 + 1, q.2) := h1
+    have h2' : (torusRightEdge q).val.2 = q := h2
     refine iff_of_false ?_ ?_
     · intro hcon
       rw [h1'] at hcon
@@ -347,19 +347,19 @@ endpoint is the cyclic upper successor of the first.  The vertical counterpart o
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem torusUpEdge_fst_eq_iff (hh : 2 < height) (q : TorusVertex width height) :
-    (torusUpEdge q).1.1 = q ↔
-      (torusUpEdge q).1.1.2 + 1 = (torusUpEdge q).1.2.2 := by
+    (torusUpEdge q).val.1 = q ↔
+      (torusUpEdge q).val.1.2 + 1 = (torusUpEdge q).val.2.2 := by
   have h20 : ((2 : ℕ) : ZMod height) ≠ 0 := by
     simpa using ZMod.intCast_ne_intCast_of_natAbs_sub_lt (n := height) 2 0 (by omega) (by decide)
   have hends := ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up q.1 q.2)
   simp only [Prod.mk.eta] at hends
   rcases hends with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have h1' : (torusUpEdge q).1.1 = q := h1
-    have h2' : (torusUpEdge q).1.2 = (q.1, q.2 + 1) := h2
+  · have h1' : (torusUpEdge q).val.1 = q := h1
+    have h2' : (torusUpEdge q).val.2 = (q.1, q.2 + 1) := h2
     refine iff_of_true h1' ?_
     rw [h1', h2']
-  · have h1' : (torusUpEdge q).1.1 = (q.1, q.2 + 1) := h1
-    have h2' : (torusUpEdge q).1.2 = q := h2
+  · have h1' : (torusUpEdge q).val.1 = (q.1, q.2 + 1) := h1
+    have h2' : (torusUpEdge q).val.2 = q := h2
     refine iff_of_false ?_ ?_
     · intro hcon
       rw [h1'] at hcon
@@ -425,18 +425,18 @@ theorem torusCovariantAbsorbedGauge_unique_classScalar
           (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N)) :
     ∃ ch cv : ℂˣ,
       (∀ e : Edge (torusGraph width height), IsHorizontalTorusEdge e →
-        (e.1.1.1 + 1 = e.1.2.1 →
+        (e.val.1.1 + 1 = e.val.2.1 →
           (X' e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) =
             (ch : ℂ) • (X e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ)) ∧
-        (e.1.1.1 + 1 ≠ e.1.2.1 →
+        (e.val.1.1 + 1 ≠ e.val.2.1 →
           (X' e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) =
             ((ch⁻¹ : ℂˣ) : ℂ) •
               (X e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ))) ∧
       (∀ e : Edge (torusGraph width height), IsVerticalTorusEdge e →
-        (e.1.1.2 + 1 = e.1.2.2 →
+        (e.val.1.2 + 1 = e.val.2.2 →
           (X' e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) =
             (cv : ℂ) • (X e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ)) ∧
-        (e.1.1.2 + 1 ≠ e.1.2.2 →
+        (e.val.1.2 + 1 ≠ e.val.2.2 →
           (X' e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) =
             ((cv⁻¹ : ℂˣ) : ℂ) •
               (X e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ))) := by
@@ -459,7 +459,7 @@ theorem torusCovariantAbsorbedGauge_unique_classScalar
       (yStart := yhStart) he
     -- The stored first endpoint of the (non-wrapping) reference edge is its left endpoint.
     have hfst : (torusHorizontalReferenceEdge (width := width) (height := height)
-        xhStart yhStart).1.1 =
+        xhStart yhStart).val.1 =
         (((xhStart + 1 : ℕ) : ZMod width), ((yhStart + 2 : ℕ) : ZMod height)) :=
       (torusRightEdge_endpoints_of_lt
         (p := (((xhStart + 1 : ℕ) : ZMod width), ((yhStart + 2 : ℕ) : ZMod height)))
@@ -473,18 +473,18 @@ theorem torusCovariantAbsorbedGauge_unique_classScalar
           (((yhStart + 2 : ℕ) : ZMod height) + b)) := by
       rw [← translateEdge_eq_map, torusHorizontalReferenceEdge, translateEdge_torusRightEdge]
     have hq : translate a b (torusHorizontalReferenceEdge (width := width) (height := height)
-        xhStart yhStart).1.1 =
+        xhStart yhStart).val.1 =
         ((((xhStart + 1 : ℕ) : ZMod width) + a), (((yhStart + 2 : ℕ) : ZMod height) + b)) := by
       rw [hfst, translate_apply]
     -- The covariance branch condition is the stored-order marker of the translated edge.
     have hiff : ((ManyBody.Edge.map (translate a b) (torusHorizontalReferenceEdge (width := width)
-          (height := height) xhStart yhStart)).1.1 =
+          (height := height) xhStart yhStart)).val.1 =
         translate a b (torusHorizontalReferenceEdge (width := width) (height := height)
-          xhStart yhStart).1.1) ↔
+          xhStart yhStart).val.1) ↔
         ((ManyBody.Edge.map (translate a b) (torusHorizontalReferenceEdge (width := width)
-          (height := height) xhStart yhStart)).1.1.1 + 1 =
+          (height := height) xhStart yhStart)).val.1.1 + 1 =
         (ManyBody.Edge.map (translate a b) (torusHorizontalReferenceEdge (width := width)
-          (height := height) xhStart yhStart)).1.2.1) := by
+          (height := height) xhStart yhStart)).val.2.1) := by
       rw [hq, hEeq]
       exact torusRightEdge_fst_eq_iff hw2 _
     -- The two covariance equations at the translated edge.
@@ -503,9 +503,9 @@ theorem torusCovariantAbsorbedGauge_unique_classScalar
     · intro hintr
       have hcond : ¬((ManyBody.Edge.map (translate a b)
           (torusHorizontalReferenceEdge (width := width)
-          (height := height) xhStart yhStart)).1.1 =
+          (height := height) xhStart yhStart)).val.1 =
           translate a b (torusHorizontalReferenceEdge (width := width) (height := height)
-            xhStart yhStart).1.1) := fun hcon => hintr (hiff.mp hcon)
+            xhStart yhStart).val.1) := fun hcon => hintr (hiff.mp hcon)
       rw [hX'e, hXe, ite_eq_right hcond, ite_eq_right hcond, glReindex_coe, glReindex_coe]
       have htr : (glTranspose (X' (torusHorizontalReferenceEdge xhStart yhStart)) :
           Matrix (Fin (B.bondDim (torusHorizontalReferenceEdge xhStart yhStart)))
@@ -520,7 +520,7 @@ theorem torusCovariantAbsorbedGauge_unique_classScalar
     obtain ⟨⟨a, b⟩, rfl⟩ := translate_verticalReferenceEdge (xStart := xhStart)
       (yStart := yhStart) he
     have hfst : (torusVerticalReferenceEdge (width := width) (height := height)
-        xhStart yhStart).1.1 =
+        xhStart yhStart).val.1 =
         (((xhStart + 2 : ℕ) : ZMod width), ((yhStart + 1 : ℕ) : ZMod height)) :=
       (torusUpEdge_endpoints_of_lt
         (p := (((xhStart + 2 : ℕ) : ZMod width), ((yhStart + 1 : ℕ) : ZMod height)))
@@ -533,17 +533,17 @@ theorem torusCovariantAbsorbedGauge_unique_classScalar
           (((yhStart + 1 : ℕ) : ZMod height) + b)) := by
       rw [← translateEdge_eq_map, torusVerticalReferenceEdge, translateEdge_torusUpEdge]
     have hq : translate a b (torusVerticalReferenceEdge (width := width) (height := height)
-        xhStart yhStart).1.1 =
+        xhStart yhStart).val.1 =
         ((((xhStart + 2 : ℕ) : ZMod width) + a), (((yhStart + 1 : ℕ) : ZMod height) + b)) := by
       rw [hfst, translate_apply]
     have hiff : ((ManyBody.Edge.map (translate a b) (torusVerticalReferenceEdge (width := width)
-          (height := height) xhStart yhStart)).1.1 =
+          (height := height) xhStart yhStart)).val.1 =
         translate a b (torusVerticalReferenceEdge (width := width) (height := height)
-          xhStart yhStart).1.1) ↔
+          xhStart yhStart).val.1) ↔
         ((ManyBody.Edge.map (translate a b) (torusVerticalReferenceEdge (width := width)
-          (height := height) xhStart yhStart)).1.1.2 + 1 =
+          (height := height) xhStart yhStart)).val.1.2 + 1 =
         (ManyBody.Edge.map (translate a b) (torusVerticalReferenceEdge (width := width)
-          (height := height) xhStart yhStart)).1.2.2) := by
+          (height := height) xhStart yhStart)).val.2.2) := by
       rw [hq, hEeq]
       exact torusUpEdge_fst_eq_iff hh2 _
     have hbde : B.bondDim (ManyBody.Edge.map (translate a b) (torusVerticalReferenceEdge
@@ -560,9 +560,9 @@ theorem torusCovariantAbsorbedGauge_unique_classScalar
         glReindex_coe, hcv, map_smul]
     · intro hintr
       have hcond : ¬((ManyBody.Edge.map (translate a b) (torusVerticalReferenceEdge (width := width)
-          (height := height) xhStart yhStart)).1.1 =
+          (height := height) xhStart yhStart)).val.1 =
           translate a b (torusVerticalReferenceEdge (width := width) (height := height)
-            xhStart yhStart).1.1) := fun hcon => hintr (hiff.mp hcon)
+            xhStart yhStart).val.1) := fun hcon => hintr (hiff.mp hcon)
       rw [hX'e, hXe, ite_eq_right hcond, ite_eq_right hcond, glReindex_coe, glReindex_coe]
       have htr : (glTranspose (X' (torusVerticalReferenceEdge xhStart yhStart)) :
           Matrix (Fin (B.bondDim (torusVerticalReferenceEdge xhStart yhStart)))
@@ -589,6 +589,43 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
 open scoped Classical in
+/-- Each vertex contributes its scalar once to the edge-inserted coefficient.
+This is the multilinear scaling used in the one-site comparison of
+arXiv:1804.04964, proof of Theorem 3, lines 1544–1571. -/
+theorem edgeInsertedCoeff_eq_prod_mul_reindexTensor (A C : Tensor G d)
+    (hbd : A.bondDim = C.bondDim) (c : V → ℂ)
+    (hcomp : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σp : Fin d),
+      A.component v η σp =
+        c v * C.component v (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie)) σp)
+    (e : Edge G) (σ : V → Fin d) (N : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
+    edgeInsertedCoeff (G := G) A e σ N =
+      (∏ v, c v) *
+        edgeInsertedCoeff (G := G) (reindexTensor (G := G) C hbd) e σ N := by
+  classical
+  let N' : Matrix (Fin ((reindexTensor (G := G) C hbd).bondDim e))
+      (Fin ((reindexTensor (G := G) C hbd).bondDim e)) ℂ := fun i j => N i j
+  change edgeInsertedCoeff (G := G) A e σ N =
+    (∏ v, c v) * edgeInsertedCoeff (G := G) (reindexTensor (G := G) C hbd) e σ N'
+  rw [edgeInsertedCoeff_eq_doubled, edgeInsertedCoeff_eq_doubled, Finset.mul_sum]
+  refine Fintype.sum_equiv (Equiv.refl _) _ _ (fun x => ?_)
+  simp only [Equiv.refl_apply]
+  obtain ⟨i, k, ζ⟩ := x
+  have hterm : (∏ v : V, A.component v (localOfDoubled (G := G) A e i k ζ v) (σ v)) =
+      (∏ v, c v) *
+        ∏ v : V, (reindexTensor (G := G) C hbd).component v
+          (localOfDoubled (G := G) (reindexTensor (G := G) C hbd) e i k ζ v) (σ v) :=
+    calc (∏ v : V, A.component v (localOfDoubled (G := G) A e i k ζ v) (σ v))
+        = ∏ v : V, c v * (reindexTensor (G := G) C hbd).component v
+            (localOfDoubled (G := G) (reindexTensor (G := G) C hbd) e i k ζ v) (σ v) :=
+          Finset.prod_congr rfl
+            (fun v _ => hcomp v (localOfDoubled (G := G) A e i k ζ v) (σ v))
+      _ = (∏ v : V, c v) * ∏ v : V, (reindexTensor (G := G) C hbd).component v
+            (localOfDoubled (G := G) (reindexTensor (G := G) C hbd) e i k ζ v) (σ v) :=
+          Finset.prod_mul_distrib
+  rw [hterm]
+  ring
+
+open scoped Classical in
 /-- **Multilinearity of the edge-inserted coefficient in the vertex tensors.**
 
 If every component of `A` is `λ` times the corresponding component of `C` (carried across the
@@ -600,40 +637,15 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
 one factor of `λ` per site). -/
 theorem edgeInsertedCoeff_eq_pow_card_mul_reindexTensor (A C : Tensor G d)
     (hbd : A.bondDim = C.bondDim) (lam : ℂ)
-    (hcomp : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σp : Fin d),
+    (hcomp : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σp : Fin d),
       A.component v η σp =
-        lam * C.component v (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie)) σp)
+        lam * C.component v (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie)) σp)
     (e : Edge G) (σ : V → Fin d) (N : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
     edgeInsertedCoeff (G := G) A e σ N =
       lam ^ (Fintype.card V) *
         edgeInsertedCoeff (G := G) (reindexTensor (G := G) C hbd) e σ N := by
-  classical
-  let N' : Matrix (Fin ((reindexTensor (G := G) C hbd).bondDim e))
-      (Fin ((reindexTensor (G := G) C hbd).bondDim e)) ℂ := fun i j => N i j
-  change edgeInsertedCoeff (G := G) A e σ N =
-    lam ^ Fintype.card V * edgeInsertedCoeff (G := G) (reindexTensor (G := G) C hbd) e σ N'
-  rw [edgeInsertedCoeff_eq_doubled, edgeInsertedCoeff_eq_doubled, Finset.mul_sum]
-  refine Fintype.sum_equiv (Equiv.refl _) _ _ (fun x => ?_)
-  simp only [Equiv.refl_apply]
-  obtain ⟨i, k, ζ⟩ := x
-  have hterm : (∏ v : V, A.component v (localOfDoubled (G := G) A e i k ζ v) (σ v)) =
-      lam ^ (Fintype.card V) *
-        ∏ v : V, (reindexTensor (G := G) C hbd).component v
-          (localOfDoubled (G := G) (reindexTensor (G := G) C hbd) e i k ζ v) (σ v) :=
-    calc (∏ v : V, A.component v (localOfDoubled (G := G) A e i k ζ v) (σ v))
-        = ∏ v : V, lam * (reindexTensor (G := G) C hbd).component v
-            (localOfDoubled (G := G) (reindexTensor (G := G) C hbd) e i k ζ v) (σ v) :=
-          Finset.prod_congr rfl
-            (fun v _ => hcomp v (localOfDoubled (G := G) A e i k ζ v) (σ v))
-      _ = (∏ _v : V, lam) * ∏ v : V, (reindexTensor (G := G) C hbd).component v
-            (localOfDoubled (G := G) (reindexTensor (G := G) C hbd) e i k ζ v) (σ v) :=
-          Finset.prod_mul_distrib
-      _ = lam ^ (Fintype.card V) *
-            ∏ v : V, (reindexTensor (G := G) C hbd).component v
-              (localOfDoubled (G := G) (reindexTensor (G := G) C hbd) e i k ζ v) (σ v) := by
-          rw [Finset.prod_const, Finset.card_univ]
-  rw [hterm]
-  ring
+  simpa only [Finset.prod_const, Finset.card_univ] using
+    (edgeInsertedCoeff_eq_prod_mul_reindexTensor A C hbd (fun _ ↦ lam) hcomp e σ N)
 
 end PerVertex
 
@@ -657,10 +669,10 @@ theorem edgeAbsorbed_of_perVertex
     {A B : Tensor (torusGraph width height) d} (hbond : A.bondDim = B.bondDim)
     (X : (g : Edge (torusGraph width height)) → GL (Fin (B.bondDim g)) ℂ) {lam : ℂ}
     (hPV : ∀ (v : TorusVertex width height)
-      (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.1))
+      (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.val))
       (σ : Fin d),
       A.component v η σ =
-        lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ)
+        lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ)
     (hlam : lam ^ (width * height) = 1)
     (e : Edge (torusGraph width height)) (σ : TorusVertex width height → Fin d)
     (N : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
@@ -693,16 +705,16 @@ theorem torusGauge_unique_scalar_of_perVertex
     (X X' : (g : Edge (torusGraph width height)) → GL (Fin (B.bondDim g)) ℂ)
     {lam lam' : ℂ}
     (hPV : ∀ (v : TorusVertex width height)
-      (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.1))
+      (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.val))
       (σ : Fin d),
       A.component v η σ =
-        lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ)
+        lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ)
     (hlam : lam ^ (width * height) = 1)
     (hPV' : ∀ (v : TorusVertex width height)
-      (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.1))
+      (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.val))
       (σ : Fin d),
       A.component v η σ =
-        lam' * gaugeVertex B X' v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ)
+        lam' * gaugeVertex B X' v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ)
     (hlam' : lam' ^ (width * height) = 1)
     (e : Edge (torusGraph width height)) :
     ∃ c : ℂˣ, (X' e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) =

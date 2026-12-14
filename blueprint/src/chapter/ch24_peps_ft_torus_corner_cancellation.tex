@@ -160,6 +160,14 @@
     \end{align}
 \end{lemma}
 
+\begin{proof}\leanok
+    Expand both kernels as sums over virtual configurations. The sum
+    over $\nu$ identifies the assignments at the common boundary.
+    Lemma~\ref{lem:peps_two_block_merge_collapse} merges them into a single
+    configuration, with $P_{V\setminus S}$ preimages. The product of
+    the two vertex factors contracts exactly the vertices in $P\setminus R$.
+\end{proof}
+
 \begin{lemma}[Linearity and transitivity of corner extension]
     \label{thm:peps_corner_extension_linear_transitive}
     \lean{TNLean.PEPS.bareExtendInsert_const_smul}
@@ -222,6 +230,11 @@
     $\operatorname{As}_{R,S}(\sigma_R,\sigma_Q)|_R=\sigma_R$ and
     $\operatorname{As}_{R,S}(\sigma_R,\sigma_Q)|_{S\setminus R}=\sigma_Q$.
 \end{lemma}
+
+\begin{proof}\leanok
+    On $R$ only the first branch in (\ref{eq:peps_assemble_subregion_config})
+    applies, and on $S\setminus R$ only the second applies.
+\end{proof}
 
 \begin{lemma}[Kernel triviality of corner extension from the added block]
     \label{thm:peps_extend_insert_kernel_trivial_added_injective}

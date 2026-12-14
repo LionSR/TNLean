@@ -919,8 +919,75 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     The equivalence between the first two conditions is
     Lemma~\ref{thm:prfp_iff_lpdo_physical_trace_idempotent}, and
     Lemma~\ref{thm:prfp_has_purification_rfp_witness} yields the global
-    purification equation. The repeated-copy formula involves phases indexed by
-    $(j,q)$, while the physical isometry of \cite[lines~546--563]{Cirac2016MPDO_arXiv}
-    depends only on $j$; the physical embedding of the repeated copies is
-    documented in \cite{gap:cpsv16_rfp_isometry_scope}.
+    purification equation. Lemma~\ref{lem:cpsv_prfp_repeated_virtual_density}
+    gives the repeated-copy density formula for a canonical purification
+    using literal virtual copies. The implication from the density formula
+    to physical-trace idempotence fails even under the one-site purification
+    presentation, by Lemma~\ref{lem:cpsv_prfp_product_state_counterexample}.
+    See also \cite{gap:cpsv16_purification_rfp_definition}.
 \end{lemma}
+
+\begin{lemma}[Density formula for a canonical purification fixed point]
+    \label{lem:cpsv_prfp_repeated_virtual_density}
+    \lean{MPOTensor.exists_purificationDensity_residualPurificationChannel,MPOTensor.residualPurificationChannel_isKrausCPTP,MPOTensor.residualPurificationChannel_piKronecker}
+    \leanok
+    \uses{lem:cpsv_rfp_repeated_virtual_copies,thm:mpo_eq_purification_density}
+    Suppose the spin--ancilla purifier is a pure-state fixed point in
+    canonical form. Fix its refinement into phase classes $j$ and literal
+    virtual copies $q$. Write $u_{j,q}$ for the effective weights, including
+    the phases relating each copy to its representative, and put
+    $m_j(N)=\sum_q u_{j,q}^N$. The weights have modulus one and agree within
+    each class.
+
+    There are positive diagonal densities $\rho_j$ of trace one and a common
+    residual isometry whose composition with the ancillary trace is a
+    completely positive trace-preserving map $\mathcal E$. Let
+    $\ket{\Phi_j^{(N)}}$ be the cyclic product of $N$ copies of the virtual
+    bond vector $\sum_a\sqrt{(\rho_j)_{aa}}\ket{a,a}$, placed on the two
+    virtual legs of each site in sector $j$. For every $N>0$, the density
+    operator of the purifier is
+    \begin{align}
+        \rho_p^{(N)}
+         & =
+        \sum_{j,k}m_j(N)\overline{m_k(N)}\,\mathcal E^{\otimes N}
+        \bigl(\ket{\Phi_j^{(N)}}\!\bra{\Phi_k^{(N)}}\bigr).
+        \notag
+    \end{align}
+    This is the density formula of
+    \cite[lines~765--773]{Cirac2016MPDO_arXiv} for literal virtual copies.
+\end{lemma}
+
+\begin{proof}\leanok
+    The canonical representative expansion writes the purifying vector
+    as a sum with coefficients $m_j(N)$. Forming the outer product and
+    tracing the ancillas gives the stated coefficients for each pair of
+    representatives. The square-root isometry form gives each representative
+    vector by applying the common residual isometry at the sites of the
+    virtual ring. The virtual similarities cancel around the ring. Tracing
+    the ancillas after these isometries applies $\mathcal E$ at each site.
+    The isometry identity makes this channel trace-preserving, and its
+    ancillary matrix elements give a Kraus representation.
+\end{proof}
+
+\begin{lemma}[A locally purified product state with nonidempotent transfer]
+    \label{lem:cpsv_prfp_product_state_counterexample}
+    \lean{MPOTensor.exists_isLPDO_mpo_eq_productProjector_not_isPhysicalTraceIdempotent}
+    \leanok
+    \uses{thm:prfp_iff_lpdo_physical_trace_idempotent,thm:mpo_eq_purification_density}
+    There is a locally purified tensor $M$ on a two-dimensional spin space
+    which generates $\ket{0}\!\bra{0}^{\otimes N}$ for every $N>0$, but whose
+    physical-trace transfer is nonidempotent. The generated operators
+    satisfy the density formula in Theorem~4.4(iii) of
+    \cite[lines~765--784]{Cirac2016MPDO_arXiv}. One sector and one copy suffice,
+    with weight one and the channel $z\mapsto z\ket{0}\!\bra{0}$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Use a one-dimensional ancilla and let the two purifier letters be
+    $Q=E_{00}+E_{12}$ and $0$ on a three-dimensional virtual space. The
+    only word with a nonzero trace is the all-zero word, with trace one
+    at every positive length. The one-site ancillary contraction therefore
+    gives the stated product operators. The purifier transfer sends
+    $E_{22}$ to $E_{11}$ and sends $E_{11}$ to zero. Hence the purifier
+    transfer is nonidempotent, as is the physical-trace transfer of $M$.
+\end{proof}

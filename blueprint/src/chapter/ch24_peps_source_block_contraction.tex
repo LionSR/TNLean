@@ -15,6 +15,9 @@ source and physical input coordinates, following
 
 \begin{definition}[Bases of source and input registers]
     \label{def:peps_source_slot_basis}
+    \lean{QuantumCircuit.Party.SourceInventory.slotColumnEquiv,
+        QuantumCircuit.Party.Word.slotVector_single}
+    \leanok
     \uses{def:peps_joint_source_vector}
     For finite orthonormal bases $(u_{e,r})_{r\in I_e}$ of $U_e$ and
     $(v_{e,s})_{s\in J_e}$ of $V_e$, let $\mathcal A=\prod_e(I_e\times J_e)$.
@@ -38,6 +41,7 @@ source and physical input coordinates, following
 \end{definition}
 
 \begin{proof}
+    \leanok
     \uses{thm:peps_source_preparation_sums}
     Induction on the ordered slots shows that tensoring the endpoint bases of
     the first slot with the inductive basis on the remaining slots preserves

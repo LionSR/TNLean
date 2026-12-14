@@ -56,6 +56,11 @@ four-dimensional open-boundary ground space.
     $A^{-1}=\ketbra{1}{0}$.
 \end{lemma}
 
+\begin{proof}\leanok
+    Right multiplication by the singlet matrix $Y$ sends the three spin
+    coefficients of (\ref{eq:aklt_review_tensor}) to the displayed matrices.
+\end{proof}
+
 \begin{lemma}[The site map projects onto spin $1$]\label{thm:aklt_review_spin_one}
     \lean{MPSTensor.akltRMPSpinOneState_transpose,
         MPSTensor.akltRMPSpinOneState_orthonormal}
@@ -66,6 +71,12 @@ four-dimensional open-boundary ground space.
     subspace of two spin-$\tfrac12$ particles, and they are orthonormal:
     $\tr\big((P^{s})^{\dagger}P^{t}\big)=\delta_{st}$.
 \end{lemma}
+
+\begin{proof}\leanok
+    The coefficient matrices are the two diagonal matrix units and
+    $(\ketbra{0}{1}+\ketbra{1}{0})/\sqrt2$. They are symmetric and have
+    pairwise Hilbert--Schmidt inner products $\delta_{st}$.
+\end{proof}
 
 \begin{definition}[The Pauli basis of the spin-$1$ site]\label{def:aklt_review_basis}
     \lean{MPSTensor.akltRMPBasis, MPSTensor.akltRMPBasisFixed}
@@ -190,6 +201,12 @@ four-dimensional open-boundary ground space.
     subspace of~$\MN{2}$.
 \end{lemma}
 
+\begin{proof}\leanok
+    The two off-diagonal matrix units and the diagonal difference form a
+    basis of the traceless matrices. Each AKLT letter is a nonzero
+    multiple of one of these three matrices, so their span misses $\Id$.
+\end{proof}
+
 \begin{lemma}[AKLT tensor is normal]\label{thm:aklt_normal}
     \lean{MPSTensor.aklt_isNormal}
     \leanok
@@ -200,6 +217,15 @@ four-dimensional open-boundary ground space.
     length-$2$ blocked tensor is injective.
 \end{lemma}
 
+\begin{proof}\leanok
+    The two opposite products of the off-diagonal letters give nonzero
+    multiples of the two diagonal matrix units. Multiplying either
+    off-diagonal letter by the diagonal letter gives a nonzero multiple
+    of the same off-diagonal unit. Thus length-two products span the
+    full matrix algebra, and normality gives the claimed peripheral
+    spectral property.
+\end{proof}
+
 \begin{lemma}[$\Z_2 \times \Z_2$ on-site symmetry of the AKLT tensor]\label{thm:aklt_z2z2_symmetric}
     \lean{MPSTensor.aklt_isOnSiteSymmetric_Z2Z2}
     \leanok
@@ -209,6 +235,15 @@ four-dimensional open-boundary ground space.
     orthogonal axes, acting on the spin-$1$ physical index.
 \end{lemma}
 
+\begin{proof}\leanok
+    In the spin-$1$ basis the first rotation exchanges the two
+    nonzero spin labels and negates the zero-spin letter, and the second
+    negates the two nonzero-spin letters. Substitution of the AKLT
+    matrices implements these transformations by conjugation by
+    $i\sigma_y$ and $\sigma_z$, respectively. The conjugations cancel
+    inside the periodic trace.
+\end{proof}
+
 \begin{lemma}[Anticommuting virtual gauges of the AKLT symmetry]\label{thm:aklt_gauge_anticomm}
     \lean{MPSTensor.aklt_gauge_anticomm}
     \leanok
@@ -216,6 +251,11 @@ four-dimensional open-boundary ground space.
     Lemma~\ref{thm:aklt_z2z2_symmetric}, namely $i\sigma_y$ and $\sigma_z$,
     anticommute.
 \end{lemma}
+
+\begin{proof}\leanok
+    The Pauli matrices $\sigma_y$ and $\sigma_z$ anticommute, and the
+    scalar $i$ does not change the relation.
+\end{proof}
 
 \begin{definition}[AKLT factor system]\label{def:aklt_omega}
     \lean{MPSTensor.akltOmega}
@@ -236,6 +276,11 @@ four-dimensional open-boundary ground space.
     The commutator phase of the AKLT factor system on the two generators is $-1$.
 \end{lemma}
 
+\begin{proof}\leanok
+    On the two generators the factor system takes opposite signs in the
+    two orders. Their ratio is $-1$.
+\end{proof}
+
 \begin{lemma}[The AKLT factor system is a $2$-cocycle]\label{thm:aklt_omega_cocycle}
     \lean{MPSTensor.akltOmega_isCocycle}
     \leanok
@@ -244,6 +289,12 @@ four-dimensional open-boundary ground space.
     explicit projective representation, so it represents an element of
     $H^2(\Z_2 \times \Z_2, \mathrm{U}(1))$.
 \end{lemma}
+
+\begin{proof}\leanok
+    The exponent $(g_1+g_2)h_1$ is bilinear over $\mathbb Z_2$.
+    Distributing it over each sum in the cocycle identity gives the same
+    three terms on both sides.
+\end{proof}
 
 \begin{lemma}[The AKLT $\Z_2 \times \Z_2$ phase is non-trivial]\label{thm:aklt_nontrivial_spt}
     \lean{MPSTensor.aklt_isNontrivialSPT}
@@ -257,6 +308,12 @@ four-dimensional open-boundary ground space.
     so the AKLT chain realizes a non-trivial SPT phase rather than a trivial
     product state.
 \end{lemma}
+
+\begin{proof}\leanok
+    A coboundary on this abelian group is symmetric in its two arguments
+    and has commutator phase one. Lemma~\ref{lem:aklt_comm_phase_neg_one}
+    gives commutator phase $-1$ for the AKLT factor system.
+\end{proof}
 
 \begin{remark}\label{rem:aklt_z2z2_spt}
     The subgroup $\Z_2 \times \Z_2$ is the minimal subgroup of $\mathrm{SO}(3)$
@@ -333,6 +390,11 @@ four-dimensional open-boundary ground space.
     Each single-site spin-$1$ $\pi$-rotation matrix $P_g$ of the
     $\Z_2 \times \Z_2$ action is unitary: $P_g P_g^\dagger = \Id$.
 \end{lemma}
+
+\begin{proof}\leanok
+    The generators are signed permutation matrices of the spin basis,
+    hence unitary. Their products are unitary.
+\end{proof}
 
 \begin{lemma}[Time-reversal and reflection symmetry of the AKLT tensor]
     \label{thm:aklt_time_reversal_reflection}
@@ -477,6 +539,13 @@ four-dimensional open-boundary ground space.
     The Cartesian AKLT tensor is on-site symmetric under the spin-$1$ (defining)
     representation of $\mathrm{SO}(3)$ on the physical index.
 \end{lemma}
+
+\begin{proof}\leanok
+    Lift the physical rotation to $U\in\mathrm{SU}(2)$ by
+    Theorem~\ref{thm:su2_so3_surjective}. The rotation acts on the
+    Cartesian letters by conjugating the Pauli basis by $U$. In each
+    coefficient the virtual conjugations cancel under the trace.
+\end{proof}
 
 \begin{lemma}[Homeomorphism $\mathrm{SU}(2) \cong S^3$ and simple connectedness]%
     \label{lem:su2_simply_connected}
@@ -1036,6 +1105,12 @@ $\xi = 1/\log 3$, and connected correlations decay as $(\tfrac13)^n$.
     with $\sigma_z$ as eigenvector. The subleading modulus is therefore
     $\tfrac13$.
 \end{lemma}
+
+\begin{proof}\leanok
+    The identity and the three Pauli matrices form a basis.
+    Lemma~\ref{thm:aklt_pauli_eigenvectors} gives eigenvalue $1$ on the
+    identity and eigenvalue $-1/3$ on each of the Pauli matrices.
+\end{proof}
 
 \begin{lemma}[AKLT correlation length]\label{thm:aklt_correlation_length}
     \lean{MPSTensor.aklt_correlationLength_eq, MPSTensor.aklt_correlationLength_pos}

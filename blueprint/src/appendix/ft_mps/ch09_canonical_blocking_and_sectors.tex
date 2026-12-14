@@ -97,6 +97,12 @@ through its own period agrees with the directly $p$-blocked block.
     complex conjugate.
 \end{lemma}
 
+\begin{proof}\leanok
+    The characteristic polynomial of $E^\dagger$ has the coefficients
+    conjugate to those of $E$. Hence adjunction conjugates the spectrum,
+    preserving the unit circle and fixing $1$.
+\end{proof}
+
 \begin{lemma}[Primitivity under blocking by a multiple]%
     \label{thm:primitive_blocking_divisible}
     \lean{MPSTensor.isPrimitive_transferMap_block_of_dvd}\leanok
@@ -104,6 +110,13 @@ through its own period agrees with the directly $p$-blocked block.
     Let $A$ have positive bond dimension and let $p_0,p\ge1$ with $p_0\mid p$.
     If $\E_{A^{[p_0]}}$ is primitive, then $\E_{A^{[p]}}$ is primitive.
 \end{lemma}
+
+\begin{proof}\leanok
+    Write $p=p_0 e$ with $e\geq1$. By (\ref{eq:canonical_block_transfer_power}),
+    $\E_{A^{[p]}}=(\E_{A^{[p_0]}})^e$. The spectrum of a positive power
+    consists of the same powers of the eigenvalues, so the unit-circle
+    eigenvalue set remains $\{1\}$.
+\end{proof}
 
 \begin{lemma}[Left-canonical normalization under blocking]
     \label{thm:left_canonical_blocking}
@@ -291,6 +304,12 @@ through its own period agrees with the directly $p$-blocked block.
     generation of the same MPV family at every length.
 \end{lemma}
 
+\begin{proof}\leanok
+    Each block of a product of $p$ letters is the corresponding product
+    of $p$ letters in that block, times $\mu_k^p$. The same identity
+    holds on taking the trace of any product of blocked letters.
+\end{proof}
+
 \begin{lemma}[Blocking a weighted block-sum presentation]%
     \label{thm:block_tensor_of_same_mpv_to_tensor_from_blocks}
     \lean{MPSTensor.sameMPV₂_block_of_sameMPV₂_toTensorFromBlocks}\leanok
@@ -320,6 +339,11 @@ through its own period agrees with the directly $p$-blocked block.
     so do their blocked tensors after any positive blocking length.
 \end{lemma}
 
+\begin{proof}\leanok
+    A coefficient at positive blocked length $N$ is a coefficient of the
+    original tensor at length $pN$, which is positive.
+\end{proof}
+
 \begin{lemma}[Eventual nonzero proportionality survives blocking]%
     \label{thm:eventual_nonzero_proportional_mpv_blocking}
     \lean{MPTensor.EventuallyNonzeroProportionalMPV₂.block}\leanok
@@ -345,6 +369,12 @@ through its own period agrees with the directly $p$-blocked block.
     positive length.
 \end{lemma}
 
+\begin{proof}\leanok
+    First preserve equality by blocking using
+    Lemma~\ref{thm:same_mpv2_pos_block_tensor}. Then use
+    Lemma~\ref{thm:block_tensor_to_tensor_from_blocks} for the weighted sum.
+\end{proof}
+
 \begin{lemma}[Positive-length equality of powered block sums]%
     \label{thm:same_mpv2_pos_to_tensor_from_blocks_block_power}
     \lean{MPSTensor.sameMPV₂Pos_toTensorFromBlocks_blockPower}\leanok
@@ -356,12 +386,22 @@ through its own period agrees with the directly $p$-blocked block.
     positive length.
 \end{lemma}
 
+\begin{proof}\leanok
+    Block both sums using Lemma~\ref{thm:same_mpv2_pos_block_tensor}
+    and apply Lemma~\ref{thm:block_tensor_to_tensor_from_blocks} separately
+    to each side.
+\end{proof}
+
 \begin{lemma}[Nonzero weights survive blocking]%
     \label{lem:block_weights_ne_zero}
     \lean{MPSTensor.blockWeights_ne_zero}\leanok
     If $\mu\in\C$ is nonzero and $p\ge1$, then $\mu^p\neq0$; blocking
     preserves the nonzero-weight hypothesis of a weighted block decomposition.
 \end{lemma}
+
+\begin{proof}\leanok
+    A product of nonzero complex numbers is nonzero.
+\end{proof}
 
 \begin{lemma}[Iterated blocking at the transfer-map level]%
     \label{thm:iterated_blocking_transfer}
@@ -375,6 +415,11 @@ through its own period agrees with the directly $p$-blocked block.
         \label{eq:canonical_iterated_blocking}
     \end{align}
 \end{lemma}
+
+\begin{proof}\leanok
+    Both transfer maps are $\E_A^{mn}$ by
+    (\ref{eq:canonical_block_transfer_power}) and the law for an iterated power.
+\end{proof}
 
 \section{Support compression and cyclic-sector families}
 \label{sec:app_canonical_cyclic_sectors}
@@ -554,6 +599,14 @@ multiple cyclic-sector families into a single common blocked alphabet.
     tensor irreducibility, and positive bond dimensions.
 \end{lemma}
 
+\begin{proof}\leanok
+    Take the product of the finitely many positive period-removal lengths.
+    Further block each sector until its word length equals this common length.
+    Trace preservation passes to powers, and the blocked primitive irreducible
+    sectors retain primitivity and irreducibility. Reindexing the letters by
+    flattening the nested words gives the common physical alphabet.
+\end{proof}
+
 \begin{lemma}[Common reblocking at a prescribed multiple]%
     \label{thm:exists_common_blocked_cyclic_sector_family_common_multiple}
     \lean{MPSTensor.exists_commonBlockedCyclicSectorFamily_of_commonMultiple}\leanok
@@ -563,6 +616,11 @@ multiple cyclic-sector families into a single common blocked alphabet.
     common multiple $p$ of the per-block period-removal lengths $(m_k)$, the
     common reblocking can be performed at the prescribed length $p$.
 \end{lemma}
+
+\begin{proof}\leanok
+    Write $p=m_ke_k$ for each $k$ with $e_k\geq1$ and apply the same
+    construction by blocking each sector by $e_k$.
+\end{proof}
 
 \begin{lemma}[Structural properties of the common reblocked sectors]%
     \label{thm:common_blocked_cyclic_sector_derived_properties}
@@ -575,6 +633,13 @@ multiple cyclic-sector families into a single common blocked alphabet.
     bond dimension.
 \end{lemma}
 
+\begin{proof}\leanok
+    The additional block on each sector preserves trace preservation and
+    primitivity. The irreducibility of the resulting block follows from the
+    trace-preserving primitive sector hypotheses, and the blocking changes
+    only the physical alphabet.
+\end{proof}
+
 \begin{lemma}[Common-alphabet flattening]%
     \label{thm:common_blocked_cyclic_sector_reindexed_samempv}
     \lean{MPSTensor.reindexPhysical_nestedBlockEquiv_block_block}\leanok
@@ -584,6 +649,12 @@ multiple cyclic-sector families into a single common blocked alphabet.
     standard identification of the $p$-blocked alphabet $d^{[p]}$ with the
     $e_k$-fold tensor power of the $m_k$-blocked alphabet $d^{[m_k]}$.
 \end{lemma}
+
+\begin{proof}\leanok
+    Flatten the physical word of nested length $e_k$ by $m_k$ into a word
+    of length $p$. The ordered product of the original matrices is
+    unchanged by removing the parentheses.
+\end{proof}
 
 \begin{lemma}[Direct blocking in the common alphabet]%
     \label{thm:common_blocked_cyclic_sector_block_tensor_common_reindexed}
@@ -600,6 +671,12 @@ multiple cyclic-sector families into a single common blocked alphabet.
     \end{align}
 \end{lemma}
 
+\begin{proof}\leanok
+    By Lemma~\ref{thm:common_blocked_cyclic_sector_reindexed_samempv},
+    the flattened and directly blocked letters agree at every index.
+    Products and traces therefore agree at every length.
+\end{proof}
+
 \begin{lemma}[Reindexed nonzero-part identity]%
     \label{thm:common_blocked_cyclic_sector_reindexed_nonzero_part}
     \lean{MPSTensor.CommonBlockedCyclicSectorFamily.reindexed_nonzero_part}\leanok
@@ -611,6 +688,12 @@ multiple cyclic-sector families into a single common blocked alphabet.
     common-alphabet sectors have the same nonzero-part decomposition as the
     direct $p$-blocked tensors.
 \end{lemma}
+
+\begin{proof}\leanok
+    Reindex the equality of matrix-product coefficients by flattening
+    the alphabet. The identification commutes with the direct sum and
+    leaves the powered coefficients $\mu_k^p$ unchanged.
+\end{proof}
 
 \section{Prepared normal-form consequences}
 \label{sec:app_canonical_prepared_consequences}

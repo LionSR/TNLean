@@ -13,7 +13,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{local-correction}{resolved}
+\gapnote{false-source}{resolved}
 
 \section{Intended presentation}
 
@@ -115,7 +115,7 @@ The corresponding declarations are \leanid{MPOTensor.IsSourceZCL} and
 \leanid{MPOTensor.IsNondegeneratePRFP}. The nonzero clause is not an additional
 assumption in the literal PRFP-to-idempotence theorem.
 
-\section{Remaining part of Theorem 4.4}
+\section{The repeated-copy formula and its converse}
 
 Under the intended one-site presentation, the equivalence between purification
 RFP and physical-trace idempotence in Theorem~4.4
@@ -126,14 +126,44 @@ the first two conditions on that local-presentation surface. It does not claim a
 converse from the bare positive-length global-family equation, which remains a
 strictly weaker auxiliary condition.
 
-What remains is the equivalence with the repeated-copy density form displayed
-immediately before Theorem~4.4. That formula inherits the unresolved
-copy-index routing in the source pure-state structural display. The obstruction
-is recorded in \path{docs/paper-gaps/cpsv16_rfp_isometry_scope.tex}.
-Accordingly, the Blueprint keeps the full three-way equivalence marked as not
-ready, while the first two conditions are linked to their proved equivalence.
-No canonical-form, minimality, or nondegeneracy assumption is added to the
-source theorem.
+For a canonical purifying tensor with a literal virtual direct sum, the
+repeated-copy density formula is proved by
+\leanid{MPOTensor.exists_purificationDensity_residualPurificationChannel}.
+Let $\mu_{j,q}$ be the original copy weight times the phase relating the copy
+to its representative and set $m_j(N)=\sum_q\mu_{j,q}^N$. Fixed-point
+idempotence makes these weights unit scalars and forces agreement within
+each phase class $j$. For the corresponding virtual ring vector
+$\Phi_j^{(N)}$, the mixed contribution to the density operator is
+\begin{align}
+    m_j(N)\overline{m_k(N)}\,
+    \mathcal E^{\otimes N}
+    \bigl(\lvert\Phi_j^{(N)}\rangle\langle\Phi_k^{(N)}\rvert\bigr).
+\end{align}
+Here $\mathcal E$ is the composition of the common residual physical isometry
+and the ancillary trace. The proof uses the square-root diagonal factors
+and the phase condition recorded in
+\path{docs/paper-gaps/cpsv16_rfp_isometry_scope.tex}.
+
+The implication from (iii) to (ii) in Theorem~4.4 fails even for a tensor
+with a one-site purification. Take physical dimension two, ancillary
+dimension one, and purifying letters $A^0=Q$ and $A^1=0$, with $Q$ as in
+\eqref{eq:cpsv16_prfp_nilpotent_global_family_tensor}. The corresponding
+locally purified tensor is $M^{ij}=A^i\otimes\overline{A^j}$. Its
+positive-length density operators are all
+$\lvert 0\rangle\langle 0\rvert^{\otimes N}$, since the only word with
+nonzero trace is the all-zero word and its trace is one. This is
+Equation~\cpsveqref{PuriRFP} with one sector, one copy, phase zero, bond
+dimension one, and channel $z\mapsto z\lvert0\rangle\langle0\rvert$.
+
+On the other hand, the purifying transfer map sends $E_{22}$ to $E_{11}$
+and sends $E_{11}$ to zero. Since the local purification identifies the
+physical-trace transfer with a reindexing of this map, $M$ fails (ii), and
+therefore also (i) under the local definition. This example is formalized
+by \leanid{MPOTensor.exists_isLPDO_mpo_eq_productProjector_not_isPhysicalTraceIdempotent}.
+The transient virtual block affects the transfer and has zero trace in
+every positive power. A converse for a chosen presentation would require
+control of such blocks or a local equality identifying the tensor in
+the density formula with the presentation of $M$.
 
 \bibliographystyle{alpha}
 \bibliography{references}

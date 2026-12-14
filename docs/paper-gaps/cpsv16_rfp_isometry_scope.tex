@@ -665,6 +665,8 @@ phases $1$ and $-1$ yields
     \label{eq:cpsv16_literal_virtual_block_example}
 \end{align}
 which satisfies neither Eq.~(\cpsvref{AA=A}) nor transfer-map idempotence.
+The transfer counterexample is formalized by
+\leanid{MPSTensor.canonicalForm_opposite_scalar_copies_not_isTransferIdempotent}.
 
 This reading, however, does not match the source. The text following
 Equation~(\cpsvref{III_CFI_RFP}) in Ref.~\cite{Cirac2016MPDO_arXiv} explains
@@ -675,6 +677,13 @@ Because a single physical letter cannot host a nontrivial physical direct sum,
 Eq.~\ref{eq:cpsv16_literal_virtual_block_example} falls outside the intended
 class and does not constitute a counterexample to the source claim.
 
+Even in larger physical dimension, a common isometry preserves the Gram
+entry between scalar multiples of the same residual column. That entry cannot
+vanish if the column is normalized and the scalars are nonzero. Thus replacing
+the sum over representatives with an orthogonal sum over literal copies
+would require changing their physical tensors. This is proved by
+\leanid{MPSTensor.not_isResidualIsometryFamily_of_two_phase_copies}.
+
 What the source omits is the coordinate data for routing $q$ physically. The
 isometry display at lines~551--554 indexes $j$ without mentioning $q$, while
 lines~561--563 describe physical and virtual direct sums without defining a
@@ -684,7 +693,7 @@ which the theorem does not provide. Introducing such hypotheses in \Lean{} would
 alter the source statement. Formalizing the full repeated-copy theorem therefore
 requires a corrected source formulation.
 
-\section{Elimination plan}
+\section{The criterion for literal copies}
 \label{sec:cpsv16_elimination_plan}
 
 Canonical-form extraction for the multiplicity-one basis direct sum is
@@ -711,11 +720,18 @@ copies of a nonzero idempotent block, whole-tensor idempotence forces
     \mu_{q'}
     \label{eq:cpsv16_repeated_copy_phase_equality}
 \end{align}
-and hence $\mu_q=\mu_{q'}$ for unimodular phases. This corrected literal-block
-result is established unconditionally.\footnote{Formal theorem:
-\leanid{MPSTensor.phases_eq_of_isTransferIdempotent_directSum_scaled_self}.} It
-resolves the literal block construction by correcting the statement rather than
-formalizing the printed independent-phase claim.
+and hence $\mu_q=\mu_{q'}$ for unimodular phases. The equal-weight condition
+is also sufficient within a phase class. For an arbitrary canonical-form
+decomposition, first transport each copy to the coordinates of its
+representative and multiply its original weight by the phase of that
+transport. These effective phases are the ones that must agree. The
+diagonal blocks then have idempotent transfer maps, the mixed maps within a
+class are idempotent because their scalar is one, and the mixed maps between
+distinct classes vanish by the joint residual-isometry equation. Exact
+coisometric reconstruction preserves the resulting equivalence for the
+original tensor.\footnote{Formal theorem:
+\leanid{MPTensor.CanonicalFormData.BNTRefinement.isTransferIdempotent_iff_copy_isometry}
+in \path{TNLean/MPS/RFP/CPSVCanonicalForm.lean}.}
 
 A formalization of the independent-phase claim requires an erratum specifying
 the $q$-dependent physical map, its isometry relations, and the necessary
@@ -780,14 +796,14 @@ diagonal and off-diagonal residual isometry equations.\footnote{Formal theorem:
 wrapped by
 \leanid{MPTensor.IsCanonicalForm.exists_bntRefinement_residualIsometryFamily_of_isTransferIdempotent}.}
 
-The repeated-copy clause of Theorem~\cpsvref{thm:charact-MPS} in
-Ref.~\cite{Cirac2016MPDO_arXiv} remains underspecified: the displayed isometry
-omits $q$, and the text refers to an unconstructed physical direct sum. The
-tensor in Eq.~\ref{eq:cpsv16_literal_virtual_block_example} shows that a
-literal virtual block diagonal violates both Eq.~(\cpsvref{AA=A}) and
-transfer-map idempotence. The formal development records the exact criterion
-for literal blocks, while the independent-phase assertion remains open
-pending a clarified source statement.
+The displayed isometry of Theorem~\cpsvref{thm:charact-MPS} in
+Ref.~\cite{Cirac2016MPDO_arXiv} omits $q$, while the accompanying text refers
+to a simultaneous physical direct sum. For the literal virtual direct sum,
+Eq.~\ref{eq:cpsv16_literal_virtual_block_example} shows that independent copy
+phases can violate both Eq.~(\cpsvref{AA=A}) and transfer-map idempotence.
+The exact criterion for this direct sum is now formalized. A separate
+physical embedding of the copies would require a specification of its
+domain and isometry equations.
 
 \bibliographystyle{alpha}
 \bibliography{references}

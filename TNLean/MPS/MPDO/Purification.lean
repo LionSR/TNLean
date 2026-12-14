@@ -10,9 +10,11 @@ Authors: TNLean contributors
 
 import TNLean.MPS.MPDO.Purification.LocalPurificationAreaLaw
 import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
+import TNLean.MPS.MPDO.Purification.NonminimalPresentation
 import TNLean.MPS.MPDO.Purification.NormalPurification
 import TNLean.MPS.MPDO.Purification.PRFP
 import TNLean.MPS.MPDO.Purification.PureRFPSAL
 import TNLean.MPS.MPDO.Purification.PureRecovery
 import TNLean.MPS.MPDO.Purification.PureStateRFPEquivalence
+import TNLean.MPS.MPDO.Purification.RepeatedCopies
 import TNLean.MPS.MPDO.Purification.Symmetry

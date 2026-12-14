@@ -225,6 +225,36 @@ five calibrated specializations of it:
           \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob}.}
 \end{itemize}
 
+\section{The norm bound requires the same energy shift as the estimate}
+
+Theorem~5.9 bounds the norm of the returned operator by
+$\tilde O(\log(n)/\mu)$ and compares its minimum on $\tilde T_-$ with
+the unshifted regional energy $\varepsilon_M$. These two conclusions
+are incompatible even if the returned operator can be an arbitrary
+MPO. To see this, take a chain of $n$ qubits with bond terms
+\begin{align}
+    h_0 &= \tfrac12\bigl(I+(I-\ket{00}\!\bra{00})\bigr),\\
+    h_i &= \tfrac12\bigl(I+I\otimes\ket{1}\!\bra{1}\bigr),
+        \qquad 1\le i<n-1 .
+\end{align}
+Each term lies between zero and the identity. The unique global ground
+state is $\ket{0^n}$ with energy $(n-1)/2$, and the gap is $1/2$.
+Thus Assumption (LD) holds at $\eta=1/4$. For $\eta_1=1/4$ and fixed
+$\mu=1$, the lower window contains the ground state at all sufficiently
+large $n$. Choose the middle region $\{1,\ldots,n-2\}$ in zero-based
+coordinates. The ground energy of its internal bonds is $(n-3)/2$.
+A subspace admitting the stated minimum is nonzero. On any such
+subspace, the minimum of an operator of norm $\tilde O(\log n)$ has
+absolute value at most $\tilde O(\log n)$, so it cannot lie within $1/2$
+of $(n-3)/2$.
+
+The soft truncation in Definition~\texttt{def:soft-trunc},
+lines 1178--1187, explicitly restores the regional shift. The small norm
+bound applies to the centered regional operator. An estimate made using
+that operator must compare with the centered energy, or restore the
+shift after the estimate. The next example has $\varepsilon_M=0$ and
+therefore isolates a separate obstruction from the lower global window.
+
 \section{Refutation of the literal restricted-to-$\tilde T_-$ energy clause}
 
 While all window, improvement, strict-contraction, lower-band, global-energy,

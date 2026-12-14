@@ -32,6 +32,7 @@ import TNLean.MPS.Examples.MPDOCounterexamples
 import TNLean.MPS.Examples.MPUPhases
 import TNLean.MPS.Examples.MajumdarGhosh
 import TNLean.MPS.Examples.MultiBlock
+import TNLean.MPS.Examples.Neel
 import TNLean.MPS.Examples.NonCartesianSectors
 import TNLean.MPS.Examples.OddRing
 import TNLean.MPS.Examples.OneLabelCandidate

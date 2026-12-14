@@ -408,6 +408,14 @@
     product of neighboring operators unchanged.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    The contraction pairs $z_k^{-1}r_k$ with $z_hl_h$, giving the factor
+    $z_k^{-1}z_h$. It is nonzero and the factors telescope around each
+    cycle. Within a single sector the factors multiplying $l_k$ and $r_k$
+    cancel.
+\end{proof}
+
 \begin{definition}[Vanishing right tensors on inactive sectors]
     \label{def:mpdo_physical_sector_inactive_right_zero}
     \lean{MPOTensor.PhysicalSectorFactorization.zeroRightTensorOnInactive}
@@ -476,6 +484,13 @@
     \end{align}
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    Substitute the left and right tensors of the inverse-map factorization.
+    The sum over their common virtual coordinate is the defining sum for
+    $\eta_{k,h}$.
+\end{proof}
+
 \begin{definition}[Zero-weight inverse-map reparameterization]
     \label{def:mpdo_zero_weight_reparameterized_inverse_map_factorization}
     \lean{MPOTensor.zeroWeightReparameterizedInverseMapPhysicalSectorFactorization}
@@ -537,6 +552,14 @@
     the neighboring operators, recurrence, and primitivity are not part of
     this conclusion.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    Saturation of the area law gives the four-site neighboring
+    decomposition. Normalization gives a nonzero entry of the four-site
+    tail. Use this entry and three-site closure in the inverse-map
+    construction, which applies by injectivity of $K$.
+\end{proof}
 
 \begin{definition}[Finite-chain coordinates of a physical-sector factorization]
     \label{def:mpdo_physical_sector_chain_coordinates}

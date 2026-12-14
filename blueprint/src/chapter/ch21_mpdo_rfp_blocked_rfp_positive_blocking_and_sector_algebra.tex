@@ -593,6 +593,13 @@ decompositions simultaneously.
     $M(E_{ba})=M_{ab}$.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    The coefficient of $M_{ij}$ in the contraction is
+    $(E_{ba})_{ji}=\delta_{j,b}\delta_{i,a}$. Thus the sum consists only of
+    the term at $(i,j)=(a,b)$.
+\end{proof}
+
 \begin{definition}[Sectorwise scaling equivalence]
     \label{def:mpdo_vertical_sector_scaling_equivalence}
     \lean{MPOTensor.verticalSectorScaleEquiv}
@@ -622,6 +629,13 @@ decompositions simultaneously.
     \end{align}
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    In sector $\alpha$ each matrix-unit contraction contributes
+    $c_\alpha M_{\alpha,a_i b_i}$. Multiply the $L$ sector matrices in word
+    order and collect the $L$ scalar factors.
+\end{proof}
+
 \begin{lemma}[Transfer of simultaneous word spanning]
     \label{lem:mpdo_weighted_contraction_span_transfer}
     \lean{MPOTensor.%
@@ -633,6 +647,14 @@ decompositions simultaneously.
     $\prod_\alpha M_{d_\alpha}$, then
     $C_L(V_c)=\prod_\alpha M_{d_\alpha}$.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    The contractions of matrix-unit words contain the images of the spanning
+    word tuples under the sector scaling $(X_\alpha)_\alpha\mapsto
+        (c_\alpha^L X_\alpha)_\alpha$. The scaling is invertible, so those images
+    already span the entire product.
+\end{proof}
 
 \begin{lemma}[Nonzero-weight vertical bond contractions generate the sector algebra]
     \label{thm:mpdo_nonzero_weight_vertical_bond_contractions_generate_sector_algebra}

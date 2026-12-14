@@ -518,6 +518,12 @@ ground space is spanned by $V^{(N)}(A)$.
     For every chain length $N$, one has $V^{(N)}(A)=\Gamma_N(\Id)$.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    At each word $\sigma$, both coefficients equal $\tr(A^\sigma)$ since
+    $A^\sigma\Id=A^\sigma$.
+\end{proof}
+
 \begin{lemma}[The periodic MPS vector lies in the local ground space]\label{lem:mpv_mem_ground_space}
     \lean{MPSTensor.mpv_mem_groundSpace}
     \leanok
@@ -533,11 +539,13 @@ ground space is spanned by $V^{(N)}(A)$.
 \end{proof}
 
 \begin{definition}[Unique ground state]\label{def:has_unique_ground_state}
-    A Hamiltonian $H$ has the unique ground state $\Omega$ at the energy
-    $E_0$ when $\Omega\ne0$ and the eigenspace of $H$ at $E_0$ is the line
-    $\C\,\Omega$. Such an eigenspace is one-dimensional, and conversely a
-    one-dimensional eigenspace is the line through each of its nonzero
-    vectors.
+    \lean{finrank_span_singleton, eq_span_singleton_of_mem_of_finrank_eq_one}
+    \leanok
+    Let $E_0$ be the lowest eigenvalue of a Hamiltonian $H$. Its ground state
+    is unique up to scaling and represented by $\Omega$ if $\Omega\ne0$ and
+    the eigenspace at $E_0$ is the line $\C\,\Omega$. Such an eigenspace is
+    one-dimensional, and conversely a one-dimensional eigenspace is the line
+    through each of its nonzero vectors.
 \end{definition}
 
 \begin{definition}[Periodic parent-Hamiltonian ground space]\label{def:chain_ground_space}
@@ -588,6 +596,13 @@ ground space is spanned by $V^{(N)}(A)$.
     If $0<N$ and $L\le N$, then
     $V^{(N)}(A)\in\mathcal G_{N,L}(A)$.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    Every window of the periodic vector lies in the corresponding local
+    ground space by Lemma~\ref{lem:mpv_window_mem_ground_space}. Intersect
+    these window constraints.
+\end{proof}
 
 \begin{lemma}[Periodic MPS vector nonvanishing for block-injective tensors]%
     \label{thm:mpv_ne_zero_blk_injective}

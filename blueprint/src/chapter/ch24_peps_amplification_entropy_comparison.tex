@@ -46,6 +46,8 @@ Ancillary systems are included by enlarging $V$.
 
 \begin{lemma}[A unitary away from a region]
     \label{lem:al_amp_unitary_complement}
+    \lean{ManyBody.regionState_toEuclideanLin_of_mem_supportedOperators}
+    \leanok
     Let $R\subseteq V$ and let $U$ be a unitary on $\mathcal H_{V\setminus R}$.
     For every $\varphi\in\mathcal H$, the vectors $\varphi$ and
     $(I_R\otimes U)\varphi$ have the same reduced state on $R$. In particular,
@@ -82,6 +84,8 @@ Ancillary systems are included by enlarging $V$.
 
 \begin{lemma}[Entropy comparison after the local unitary]
     \label{thm:al_amp_entropy_comparison}
+    \lean{ManyBody.regionMutualInformation_le_of_supported_unitary}
+    \leanok
     \uses{lem:al_amp_unitary_complement,lem:al_amp_continuity_product}
     Let $X,J\subseteq V$ be disjoint, let $U$ be a unitary on
     $\mathcal H_{V\setminus(X\cup J)}$, and let $\varphi,\eta\in\mathcal H$
@@ -101,14 +105,13 @@ Ancillary systems are included by enlarging $V$.
 
 \begin{lemma}[Polynomial decay of the amplified information]
     \label{thm:al_amp_entropy_comparison_scale}
+    \lean{ManyBody.regionMutualInformation_le_inv_pow_of_supported_unitary}
+    \leanok
     \uses{thm:al_amp_entropy_comparison}
     In the setting of Lemma~\ref{thm:al_amp_entropy_comparison}, let
     $n\ge1$ be an integer and suppose that $\delta\le C_1n^{-K/2}$ and
-    $\log\dim\mathcal H_X\le C_2n^2$. Then
-    \begin{align*}
-        I_\varphi(X:J) & \le 8\sqrt{C_1}\,(1+C_2)\,n^{2-K/4}.
-    \end{align*}
-    If $M,K$ are integers with $K\ge4(M+2)$ (as satisfied by the choice
+    $\log\dim\mathcal H_X\le C_2n^2$. If $M,K$ are nonnegative integers
+    with $K\ge4(M+2)$ (as satisfied by the choice
     $K\ge4(M+3)$ in the proof of \cite[Proposition~10.2]{OpenAI2026AreaLaw}),
     then every $X'\subseteq X$ satisfies
     $I_\varphi(X':J)\le8\sqrt{C_1}\,(1+C_2)\,n^{-M}$, with a constant
@@ -117,7 +120,11 @@ Ancillary systems are included by enlarging $V$.
 \begin{proof}\leanok
     Since $\log\dim\mathcal H_X\ge0$ and $n\ge1$, we have $C_2\ge0$ and
     $\log(e\dim\mathcal H_X)\le1+C_2n^2\le(1+C_2)n^2$. Multiplying by
-    $\sqrt\delta\le\sqrt{C_1}\,n^{-K/4}$ gives the first bound. When
+    $\sqrt\delta\le\sqrt{C_1}\,n^{-K/4}$ gives
+    \begin{align*}
+        I_\varphi(X:J) & \le 8\sqrt{C_1}\,(1+C_2)\,n^{2-K/4}.
+    \end{align*}
+    When
     $K\ge4(M+2)$, we have $2-K/4\le-M$ and hence $n^{2-K/4}\le n^{-M}$.
     Restricting from $X$ to $X'\subseteq X$ does not increase mutual
     information.

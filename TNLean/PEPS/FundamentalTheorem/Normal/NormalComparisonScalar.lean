@@ -14,7 +14,7 @@ import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 
 This file performs the one-site comparison of the general normal PEPS theorem
 (arXiv:1804.04964, Section 3, theorem labelled `normal`, lines 1576--1583 of
-`Papers/1804.04964/paper_normal.tex`) on an arbitrary connected finite simple
+`Papers/1804.04964/paper_normal.tex`) on an arbitrary finite simple
 graph: at every vertex `v`, the two one-site-different injective regions of the
 blocking hypotheses, compared against the gauge-absorbed second tensor through
 the bare-edge absorbed equality, produce a nonzero scalar `λ_v` with
@@ -27,15 +27,11 @@ member yields a region-block scalar proportionality
 extraction (`component_eq_gaugeVertex_of_twoBlockProportional`) divides the two
 proportionality scalars into `λ_v`.
 
-The hypothesis bundle allows two degenerate comparison regions on which the
-boundary-edge engine cannot run, because they have no boundary edges: the empty
-region (the site's region pair is `(∅, {v})`) and the full vertex set (the pair
-is `(V \ {v}, V)`).  At most one member of a pair is degenerate, and on the
-degenerate member the proportionality holds directly with scalar `1`: the
-empty-region block of any tensor is the constant counting the global virtual
-configurations, and the full-region block is the closed state coefficient,
-where `SameState` applies.  All other regions have a boundary edge by
-connectivity (`nonempty_regionBoundaryEdge_of_connected`).
+When a comparison region has no crossing edges, the shared boundary has one
+configuration. Equality of the closed states then fixes the product of the
+two blocked coefficients. Injectivity makes each factor nonzero as a vector,
+so the two corresponding blocks are proportional. This also covers cuts
+formed by unions of connected components.
 
 ## References
 
@@ -76,11 +72,11 @@ theorem regionBlockedWeight_empty (A : Tensor G d)
   classical
   have hbdry : IsEmpty {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) (∅ : Finset V) f} := by
     refine ⟨fun f => ?_⟩
-    rcases f.2 with ⟨h1, _⟩ | ⟨_, h2⟩
+    rcases f.property with ⟨h1, _⟩ | ⟨_, h2⟩
     · exact absurd h1 (Finset.notMem_empty _)
     · exact absurd h2 (Finset.notMem_empty _)
   have hvert : IsEmpty {w : V // w ∈ (∅ : Finset V)} :=
-    ⟨fun w => absurd w.2 (Finset.notMem_empty _)⟩
+    ⟨fun w => absurd w.property (Finset.notMem_empty _)⟩
   unfold regionBlockedWeight
   have hfilter : (Finset.univ.filter
       (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A ∅ ζ = μ)) =
@@ -137,31 +133,76 @@ theorem twoBlockScalarProportional_one_of_univ (A B : Tensor G d)
 /-! ### The per-vertex scalar from the one-site comparison -/
 
 open scoped Classical in
-/-- **The per-vertex scalar of the general normal comparison.**
+/-- If a cut has no crossing edges, the two injective blocks have a
+one-dimensional shared boundary. Equality of the closed states gives equality
+of their separated products, so the first blocks are proportional.
 
-Under the general normal PEPS blocking hypotheses over the pair predicate on a
-connected graph, with matched bond dimensions, the same state, positive bonds
-for the first tensor, and a gauge family `X` realizing the bare-edge absorbed
-equality at every edge, every vertex `v` carries a nonzero scalar `λ_v` with
-`A_v = λ_v · (gauge action of B at v)` on every local virtual configuration and
-physical index.
+This is the case of the comparison at arXiv:1804.04964, lines 1519–1544, in
+which the comparison region is a union of connected components. See
+`docs/paper-gaps/peps_normal_ft_section3_route.tex`. -/
+theorem twoBlockProportional_of_noBoundary (A B : Tensor G d) (R : Finset V)
+    (hbd : A.bondDim = B.bondDim) (hAB : SameState A B)
+    [IsEmpty {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}]
+    (hR : RegionBlockedTensorInjective (G := G) A R)
+    (hC : RegionBlockedTensorInjective (G := G) A (Finset.univ \ R)) :
+    ∃ c : ℂ, c ≠ 0 ∧ TwoBlockScalarProportional.{_, _, 0, _}
+      (regionTwoBlock (G := G) A R)
+      (regionTwoBlock (G := G) (reindexTensor (G := G) B hbd) R) c := by
+  classical
+  let C := reindexTensor B hbd
+  have hc : SameState A C := fun σ ↦
+    (hAB σ).trans (stateCoeff_reindexTensor B hbd σ).symm
+  let b₀ : RegionBoundaryConfig (G := G) A R := fun f ↦ isEmptyElim f
+  let : Nonempty (RegionBoundaryConfig (G := G) A R) := ⟨b₀⟩
+  let : Subsingleton (RegionBoundaryConfig (G := G) A R) :=
+    ⟨fun f g ↦ funext fun x ↦ isEmptyElim x⟩
+  have hm := twoBlockReciprocalScalarProportional_of_pointwise_mul_eq
+    (External₁ := PUnit.{1}) (External₂ := PUnit.{1})
+    (regionTwoBlock (G := G) A R) (regionTwoBlock (G := G) C R)
+    (regionComplementTwoBlock (G := G) A R) (regionComplementTwoBlock (G := G) C R)
+    (isTwoBlockInjective_regionTwoBlock (G := G) A R hR)
+    (isTwoBlockInjective_regionComplementTwoBlock (G := G) A R hC)
+  obtain ⟨c, hcne, hproj, -⟩ := hm (by
+    intro η ξ μ ν σ τ
+    have hν : ν = μ := Subsingleton.elim _ _
+    subst ν
+    change regionBlockedWeight (G := G) A R μ σ *
+        regionBlockedWeight (G := G) A (Finset.univ \ R)
+          (regionComplementBoundaryConfig (G := G) A R μ) τ =
+      regionBlockedWeight (G := G) C R μ σ *
+        regionBlockedWeight (G := G) C (Finset.univ \ R)
+          (regionComplementBoundaryConfig (G := G) C R μ) τ
+    have sA := sum_regionBlockedWeight_mul_complement (G := G) A R σ τ
+    have sC := sum_regionBlockedWeight_mul_complement (G := G) C R σ τ
+    have hs (f : RegionBoundaryConfig (G := G) A R → ℂ) : (∑ ν, f ν) = f μ :=
+      Finset.sum_eq_single_of_mem μ (Finset.mem_univ _)
+        (fun ν _ hν ↦ (hν (Subsingleton.elim ν μ)).elim)
+    rw [hs] at sA
+    have hsC : _ = _ := hs (fun ν ↦ regionBlockedWeight (G := G) C R ν σ *
+      regionBlockedWeight (G := G) C (Finset.univ \ R)
+        (regionComplementBoundaryConfig (G := G) C R ν) τ)
+    calc
+      _ = regionInteriorBondProd (G := G) A R • stateCoeff A (assembleRegionσ R σ τ) := sA
+      _ = regionInteriorBondProd (G := G) C R • stateCoeff C (assembleRegionσ R σ τ) := by
+        rw [hc (assembleRegionσ R σ τ)]
+        rfl
+      _ = _ := sC.symm.trans hsC)
+  exact ⟨c, hcne, hproj⟩
 
-The comparison pair at `v` is `withoutSite v` and
-`withSite v = insert v (withoutSite v)`; each member yields a region-block
-proportionality — through the boundary-edge engine when it has a boundary edge,
-and with scalar `1` directly on the degenerate members (the empty region and
-the full vertex set) — and the inserted-site scalar extraction gives
-`λ_v = c_S / c_R`.
+open scoped Classical in
+/-- The two comparison regions differing at one site determine a nonzero
+scalar relating the local tensors after gauge absorption. A cut with a
+crossing edge uses the corresponding edge insertions. For a cut without
+crossing edges, equality of the closed states gives the necessary separated
+product equality.
 
-Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
-1576--1583, via the proof of Theorem 3, lines 1519--1571 of
-`Papers/1804.04964/paper_normal.tex`. -/
+Source: arXiv:1804.04964, theorem labelled `normal`, lines 1576–1583, via
+the one-site comparison in the proof of Theorem 3, lines 1519–1571. -/
 theorem exists_normalPerVertexScalar
     (A B : Tensor G d)
     (h : NormalPEPSBlockingHypotheses
       (regionInjectivityDataPair (regionInjectivityDataOf (G := G) A)
         (regionInjectivityDataOf (G := G) B)) G)
-    (hconn : G.Connected)
     (hbond : A.bondDim = B.bondDim) (hAB : SameState A B)
     (hposA : ∀ g : Edge G, 0 < A.bondDim g)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
@@ -172,10 +213,10 @@ theorem exists_normalPerVertexScalar
           (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N))
     (v : V) :
     ∃ lam : ℂ, lam ≠ 0 ∧
-      ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+      ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
         A.component v η σ =
           lam * gaugeVertex B X v
-            (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ := by
+            (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ := by
   classical
   have hvR : v ∉ h.oneSiteSeparation.withoutSite v :=
     h.oneSiteSeparation.site_notMem_withoutSite v
@@ -232,42 +273,24 @@ theorem exists_normalPerVertexScalar
     have hi := (h.oneSiteSeparation.withSite_complement_injective v).2
     rw [regionInjectivityDataOf_isInjective] at hi
     rwa [hSins] at hi
-  -- The proportionality over the comparison region.
-  have hpropR : ∃ cR : ℂ, cR ≠ 0 ∧
-      TwoBlockScalarProportional.{_, _, 0, _}
-        (regionTwoBlock (G := G) A (h.oneSiteSeparation.withoutSite v))
-        (regionTwoBlock (G := G)
-          (reindexTensor (G := G) (applyGauge B X) hbond)
-          (h.oneSiteSeparation.withoutSite v)) cR := by
-    by_cases hRempty : h.oneSiteSeparation.withoutSite v = ∅
-    · refine ⟨1, one_ne_zero, ?_⟩
-      rw [hRempty]
-      exact twoBlockScalarProportional_one_of_empty A (applyGauge B X) hbond
-    · have hRtop : h.oneSiteSeparation.withoutSite v ≠ Finset.univ := fun htop =>
-        hvR (htop ▸ Finset.mem_univ v)
-      have := nonempty_regionBoundaryEdge_of_connected hconn
-        (Finset.nonempty_iff_ne_empty.mpr hRempty) hRtop
-      exact twoBlockProportional_of_edgeAbsorbed A B hbond X
-        (h.oneSiteSeparation.withoutSite v) hRA hCA hRC hCC hedge
-  -- The proportionality over the one-site completion.
-  have hpropS : ∃ cS : ℂ, cS ≠ 0 ∧
-      TwoBlockScalarProportional.{_, _, 0, _}
-        (regionTwoBlock (G := G) A
-          (insert v (h.oneSiteSeparation.withoutSite v)))
-        (regionTwoBlock (G := G)
-          (reindexTensor (G := G) (applyGauge B X) hbond)
-          (insert v (h.oneSiteSeparation.withoutSite v))) cS := by
-    by_cases hStop : insert v (h.oneSiteSeparation.withoutSite v) = Finset.univ
-    · refine ⟨1, one_ne_zero, ?_⟩
-      rw [hStop]
-      exact twoBlockScalarProportional_one_of_univ A B hbond X hAB
-    · have hSne : (insert v (h.oneSiteSeparation.withoutSite v)).Nonempty :=
-        ⟨v, Finset.mem_insert_self v _⟩
-      have := nonempty_regionBoundaryEdge_of_connected hconn hSne hStop
-      exact twoBlockProportional_of_edgeAbsorbed A B hbond X
-        (insert v (h.oneSiteSeparation.withoutSite v)) hSA hCSA hSC hCSC hedge
-  obtain ⟨cR, hcR0, hcRprop⟩ := hpropR
-  obtain ⟨cS, hcS0, hcSprop⟩ := hpropS
+  have hprop (R : Finset V)
+      (hR : RegionBlockedTensorInjective (G := G) A R)
+      (hC : RegionBlockedTensorInjective (G := G) A (Finset.univ \ R))
+      (hR' : RegionBlockedTensorInjective (G := G)
+        (reindexTensor (G := G) (applyGauge B X) hbond) R)
+      (hC' : RegionBlockedTensorInjective (G := G)
+        (reindexTensor (G := G) (applyGauge B X) hbond) (Finset.univ \ R)) :
+      ∃ c : ℂ, c ≠ 0 ∧ TwoBlockScalarProportional.{_, _, 0, _}
+        (regionTwoBlock (G := G) A R)
+        (regionTwoBlock (G := G) (reindexTensor (G := G) (applyGauge B X) hbond) R) c := by
+    rcases isEmpty_or_nonempty {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}
+      with hempty | hboundary
+    · have hstate : SameState A (applyGauge B X) := fun σ ↦
+        (hAB σ).trans (applyGauge_stateCoeff B X σ).symm
+      exact twoBlockProportional_of_noBoundary A (applyGauge B X) R hbond hstate hR hC
+    · exact twoBlockProportional_of_edgeAbsorbed A B hbond X R hR hC hR' hC' hedge
+  obtain ⟨cR, hcR0, hcRprop⟩ := hprop _ hRA hCA hRC hCC
+  obtain ⟨cS, hcS0, hcSprop⟩ := hprop _ hSA hCSA hSC hCSC
   exact ⟨cS / cR, div_ne_zero hcS0 hcR0,
     component_eq_gaugeVertex_of_twoBlockProportional A B
       (h.oneSiteSeparation.withoutSite v) hvR hbond X cR cS hcR0 hposA

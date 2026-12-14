@@ -277,6 +277,31 @@ family.
     and axiom-clean.
 \end{itemize}
 
+\section{Normal tensors on disconnected graphs}
+
+The general normal PEPS theorem of Ref.~\cite{Molnar2018NormalPEPS},
+lines 1576--1583, has the same obstruction. On three isolated vertices,
+take local scalars $(2,3,1)$ and $(6,1,1)$ in physical dimension one.
+Every region is injective, and at each vertex $v$ the regions $\{v+1\}$
+and $\{v,v+1\}$, with indices modulo three, meet the one-site comparison
+hypotheses with nonempty complements. Both contractions are $6$.
+There are no edge gauges, so the scalar-free conclusion fails. This
+example is proved by
+\leanid{TNLean.PEPS.exists_normalPEPS_sameState_not_gaugeEquiv}.
+
+On an arbitrary finite graph, the corrected normal theorem gives
+$A_v=c_v(Z\cdot B)_v$ with nonzero $c_v$ and $\prod_v c_v=1$.
+Comparison cuts without a crossing edge use equality of the two products
+of blocked coefficients. Injectivity makes the blocked vectors nonzero,
+so the factors are individually proportional. With this additional case
+the proof gives vertex proportionalities on every graph. The product
+constraint comes from the nonzero closed state. The gauges are still
+unique up to a nonzero scalar on each edge, since the total product of
+the vertex scalars in either presentation is one in every edge insertion.
+These results are
+\leanid{TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars} and
+\leanid{TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars_gauge_unique}.
+
 \section{Verdict}
 
 The source claim is false as printed for disconnected graphs. The empty-graph

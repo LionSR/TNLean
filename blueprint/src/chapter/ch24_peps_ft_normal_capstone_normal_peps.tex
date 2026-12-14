@@ -51,14 +51,85 @@ product states, and the square lattice.
     injective complements. Then $A$ and $B$ are related by a local gauge
     unique up to the scalar freedom of the graph
     \cite[Section~4, following Theorem~3]{Molnar2018NormalPEPS}.
+    The version retaining vertex scalars on an arbitrary graph is
+    Theorem~\ref{thm:fundamentalTheorem_normalPEPS_with_vertex_scalars}.
     The connected-graph form with shared blocking and single-crossing edges is
     Corollary~\ref{thm:fundamentalTheorem_normalPEPS_connected}, with per-edge
     uniqueness in Lemma~\ref{thm:fundamentalTheorem_normalPEPS_gauge_unique}.
+    The connectivity condition is necessary for this gauge conclusion,
+    as shown in Lemma~\ref{lem:normalPEPS_disconnected_counterexample}.
+    Edge gauges can balance scalars only within each connected component
+    \cite{gap:peps_gaugeConsistency_connectivity_gap}.
     The source's remark that translationally invariant systems admit
     translationally invariant gauges when the proportionality scalar $\lambda$
     is not absorbed is realized on the torus by
     Corollary~\ref{thm:fundamentalTheorem_normalTorusPEPS_unconditional}.
 \end{theorem}
+
+\begin{lemma}[A disconnected normal PEPS counterexample]
+    \label{lem:normalPEPS_disconnected_counterexample}
+    \lean{TNLean.PEPS.exists_normalPEPS_sameState_not_gaugeEquiv}
+    \leanok
+    \uses{def:peps_normalPEPSPairHypotheses,def:GaugeEquivPEPS}
+    On three isolated vertices there are two normal PEPS satisfying the two
+    blocking hypotheses in Theorem~\ref{thm:fundamentalTheorem_normalPEPS}
+    and generating the same state, with no local edge gauge relating their
+    defining tensors. The one-site comparison regions and their complements
+    can all be taken nonempty.
+\end{lemma}
+
+\begin{proof}\leanok
+    Use one-dimensional physical spaces and local scalars $(2,3,1)$ and
+    $(6,1,1)$. Their closed contractions both equal $6$. Every region is
+    injective because its boundary has dimension one and the product of its
+    vertex scalars is nonzero. Number the vertices modulo $3$. At vertex $v$,
+    the regions $\{v+1\}$ and $\{v,v+1\}$ and both complements are nonempty.
+    There are no edge gauges and the two tensors differ at vertex $0$.
+\end{proof}
+
+\begin{theorem}[Fundamental Theorem for normal PEPS with vertex scalars]
+    \label{thm:fundamentalTheorem_normalPEPS_with_vertex_scalars}
+    \lean{TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars,TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars_gauge_unique}
+    \leanok
+    \uses{def:peps_normalPEPSPairHypotheses,def:peps_normalPEPSBlockingHypotheses,def:GaugeEquivPEPS,thm:peps_bondDim_eq_of_normalBlocking}
+    Let $A$ and $B$ be normal PEPS on a finite simple graph, with positive
+    physical and virtual dimensions, generating the same state. Suppose they
+    have a common three-site injective-chain blocking around every edge and a
+    common pair of one-site-different injective regions, with injective
+    complements, at every vertex. In each edge blocking, the distinguished
+    edge is the only edge between the first two blocks.
+
+    The tensors have equal bond dimensions, and there are invertible edge
+    gauges $Z_e$ and nonzero vertex scalars $c_v$ such that
+    \begin{align}
+        A_v & = c_v (Z\cdot B)_v, \qquad \prod_v c_v=1.
+        \notag
+    \end{align}
+    Any two gauge families in such presentations differ by a nonzero scalar
+    on each edge. This is the general normal PEPS comparison of
+    \cite[Section~4, following Theorem~3]{Molnar2018NormalPEPS} with the
+    vertex scalars retained.
+\end{theorem}
+
+\begin{proof}\leanok
+    At each edge the common blocking identifies the two bond dimensions
+    and gives an invertible gauge equating the edge-inserted coefficients.
+    Apply these gauges to $B$. Each one-site comparison now gives two
+    proportional blocked tensors. If a comparison cut has a crossing edge,
+    use the insertion identities there. If there are no crossing edges,
+    the equality of the closed states gives equality of the two products
+    of blocked coefficients. Injectivity makes these block vectors nonzero,
+    so each factor is proportional to its counterpart.
+    Dividing the two proportionality factors gives $c_v$. In the closed
+    contraction the factors multiply and the edge gauges cancel. The state
+    is nonzero by injectivity across a comparison cut, so $\prod_v c_v=1$.
+    For the empty graph the product is empty.
+
+    In every edge insertion the same product of vertex scalars appears
+    and equals one. Hence two presentations give the same conjugation on
+    the edge matrix algebra. Two invertible matrices inducing that
+    conjugation differ by a nonzero scalar.
+\end{proof}
 
 \begin{corollary}[Fundamental Theorem for normal PEPS on a connected graph]%
     \label{thm:fundamentalTheorem_normalPEPS_connected}

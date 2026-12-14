@@ -347,6 +347,13 @@ coefficients.
     $\Fix(E_1^\dagger)=\Fix(E_n^\dagger)$.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    Apply the equality of adjoint fixed-point spaces furnished by the
+    compatible family at each positive $n$. The one-site support algebra
+    therefore gives the required algebra at every blocking size.
+\end{proof}
+
 \begin{lemma}[Compatible support algebras do not imply an idempotent transfer map]%
     \label{thm:mpdo_algebra_tower_not_imply_zcl}
     \lean{MPOTensor.exists_hasBlockedAdjointFixedPointAlgebraTower_not_isTransferIdempotent}

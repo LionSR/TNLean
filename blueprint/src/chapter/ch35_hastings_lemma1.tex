@@ -19,10 +19,10 @@ $X_{j+1,N}=\{j,\dots,L-1\}$. For the Lieb--Robinson parameters $(v,\xi_C)$ of
     \xi & =\max(2v/\Delta E,\xi_C)
     \label{eq:hastings_lemma1_xi}
 \end{align}
-and $\xi'=6\xi$. For fixed $\xi$, the appendix argument yields every rate
-$\xi'>6\xi$ rather than $\xi'=6\xi$; below $\xi'>6\xi$, except in
-Theorem~\ref{lem:hastings_lemma1} ($\xi'=6\xi$ as printed) and
-Lemma~\ref{thm:hastings_lemma1_endpoint} ($\xi'=6\xi$ for a raised velocity).
+and $\xi'=6\xi$. At the length used in the appendix argument, the bound
+obtained directly has a polynomial factor in $l$. The strict inequality
+$\xi'>6\xi$ absorbs this factor. Enlarging the admissible Lieb--Robinson
+length gives the rate $\xi'=6\xi$ in Theorem~\ref{lem:hastings_lemma1}.
 
 Henceforth $H_L,H_B,H_R$ denote the centered parts
 $H_\bullet-\langle\Psi_0,H_\bullet\Psi_0\rangle$ of
@@ -167,6 +167,17 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
     \cite{gap:hastings07_commutator_constant}.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    Expand the commutators as sums of pairs of interaction terms.
+    Pairs on disjoint supports commute. Each remaining pair at a cut
+    contains a crossing term and its support lies in the displayed
+    window. Count the crossing terms and their possible partners and
+    use $\|[A,B]\|\leq2\|A\|\|B\|$ for each pair. The buffer identity
+    follows from $H_L+H_B+H_R=H$, and the buffer norm bound follows by
+    the triangle inequality.
+\end{proof}
+
 \begin{lemma}[Localized filtered parts]
     \label{thm:hastings_localized_parts}
     \lean{TNLean.MPS.AreaLaw.norm_gaussianFilteredTerm_partialHamiltonian_cutLeftSupports_sub_localized_le,
@@ -210,9 +221,22 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
     \cite[lines 766--767, 849--850]{Hastings2007AreaLaw}.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    Express the change under Heisenberg evolution by integrating the
+    evolved commutator. For times of absolute value at most $T$, use the
+    Lieb--Robinson bound outside the chosen neighborhoods. In the Gaussian
+    tail use the norm bound for the unevolved commutator, with the two
+    windows contributing separately for the buffer. The regional
+    expectation preserves Hermiticity. Linearity of the filter and the
+    triangle inequality give the estimate for the sum.
+\end{proof}
+
 \begin{lemma}[The cut-offs $O_L$ and $O_R$]
     \label{thm:hastings_cutoffs}
-    \uses{thm:hastings_localized_parts,def:hastings_spectral_cutoff,thm:hastings_spectral_cutoff_obd,thm:hastings_spectral_cutoff_norm,thm:hastings_spectral_cutoff_support,thm:hastings_spectral_cutoff_commute}
+    \lean{TNLean.MPS.AreaLaw.spectralCutoff_pair_of_disjoint}
+    \leanok
+    \uses{def:hastings_spectral_cutoff,thm:hastings_spectral_cutoff_obd,thm:hastings_spectral_cutoff_norm,thm:hastings_spectral_cutoff_support,thm:hastings_spectral_cutoff_commute}
     For $\theta>0$ and Hermitian $M_L,M_R$ supported on $X_{1,j}$ and
     $X_{j+1,N}$, let $O_L=1_{[-\theta,\theta]}(M_L)$ and
     $O_R=1_{[-\theta,\theta]}(M_R)$. Then $O_L,O_R$ are commuting orthogonal
@@ -223,26 +247,22 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
         \|M_LO_L\|,\ \|M_RO_R\| & \le\theta.
         \label{eq:hastings_cutoffs_bounds}
     \end{align}
-    For $q=(l/3)\Delta E/v$, buffer width and localization radius $\propto l$,
-    and $\theta=\Delta E^{-1}J^2e^{-l/(6\xi)}$,
-    the bound on filtered operators without ground components
-    \cite[``Filtered operators without ground components'']{QICLean2026Blueprint}
-    and Lemma~\ref{thm:hastings_localized_parts} yield
-    $\|M_\bullet\Psi_0\|\le\mathcal O(\mathrm{poly}(l)e^{-l/(3\xi)})$ and
-    $\|(O_\bullet-1)\Psi_0\|\le\mathcal O(\mathrm{poly}(l)e^{-l/(6\xi)})$
-    \cite[lines 829--841]{Hastings2007AreaLaw}. Cutting off $|\lambda|\le\theta$
-    rather than $\lambda\le\theta$ is required for
-    $\|e^{i(M_L+M_R)t}O_LO_R-O_LO_R\|\le2|t|\theta$ at
-    \cite[lines 879--880]{Hastings2007AreaLaw}; see
-    \cite{gap:hastings07_spectral_cutoff_threshold}.
 \end{lemma}
 \begin{proof}
+    \leanok
     Spectral projections of Hermitian operators on disjoint supports are
     commuting orthogonal projections on those supports;
     Lemmas~\ref{thm:hastings_spectral_cutoff_obd}
     and~\ref{thm:hastings_spectral_cutoff_norm} give
     (\ref{eq:hastings_cutoffs_bounds}).
 \end{proof}
+
+The choice $q=(l/3)\Delta E/v$ with buffer width and localization radius
+proportional to $l$ is used in the decay estimates below. The absolute
+threshold $|\lambda|\leq\theta$ gives the bound on $\|M_\bullet O_\bullet\|$
+needed for the evolution estimate in
+\cite[lines 879--880]{Hastings2007AreaLaw}. The threshold correction is
+recorded in \cite{gap:hastings07_spectral_cutoff_threshold}.
 
 \begin{lemma}[The cut-offs on the chain]
     \label{thm:hastings_cutoff_pair}
@@ -588,29 +608,35 @@ $O_B^+=O_B^\dagger O_B\ge0$ has error $\mathcal O(\sqrt{\varepsilon(l)})$ and
 rate $e^{-l/(2\xi')}$ by Lemma~\ref{thm:hastings_positive_repair}
 \cite[lines 932--940]{Hastings2007AreaLaw}.
 
-% Lean statement pending.
 \begin{theorem}[Approximate factorization of the ground-state projector]
     \label{lem:hastings_lemma1}
-    \uses{thm:hastings_projector_factorization,thm:hastings_effect_from_factorization,thm:hastings_positive_factorization,thm:hastings_lemma1_polynomial_constant,thm:hastings_lemma1_endpoint}
+    \lean{TNLean.MPS.AreaLaw.exists_projectorFactorization_posDef_source}
+    \leanok
+    \uses{thm:hastings_source_pair,thm:hastings_source_factorization}
     Let $H$ satisfy the finite-range, finite-strength, and gap conditions of
-    \cite[Lemma~1, lines 246--267]{Hastings2007AreaLaw}. For any $j$ and $l$
-    there exist Hermitian positive definite $O_B(j,l),O_L(j,l),O_R(j,l)$ of
+    \cite[Lemma~1, lines 246--267]{Hastings2007AreaLaw}, with range $R$, term
+    norm bound $J$, and gap $\Delta E$. Choose the admissible pair
+    $v=40c_RJ$, $\xi_C=80$, where $c_R=2(R+1)2^{2R+1}e^{2R}$, and set
+    $\xi=\max\{2v/\Delta E,\xi_C\}$. For any $j$ and $l$ there exist
+    Hermitian positive definite $O_B(j,l),O_L(j,l),O_R(j,l)$ of
     norm at most $1$, supported on $X_{j-l+1,j+l}$, $X_{1,j}$, and
-    $X_{j+1,N}$, such that for $P_0=|\Psi_0\rangle\langle\Psi_0|$ and a
-    polynomial $C_1(\xi)$,
+    $X_{j+1,N}$. For $P_0=|\Psi_0\rangle\langle\Psi_0|$, they satisfy
     \begin{align}
-        \|O_B(j,l)O_L(j,l)O_R(j,l)-P_0\| & \le C_1(\xi)e^{-l/\xi'}
-        \equiv\varepsilon(l),\qquad\xi'=6\xi.
+        \|O_B(j,l)O_L(j,l)O_R(j,l)-P_0\| & \le K\xi^3e^{-l/\xi'},\qquad\xi'=6\xi,
         \notag
     \end{align}
+    where $K$ depends only on $R$.
 \end{theorem}
-
-As recorded in Lemmas~\ref{thm:hastings_projector_factorization}--\ref{thm:hastings_lemma1_endpoint}
-and Lemma~\ref{thm:hastings_positive_repair}, the appendix proof yields the
-non-positive factorization at $\xi'>6\xi$ (or $\xi'=6\tilde\xi$ for the raised
-length $\tilde\xi=\tfrac54\hat\xi$) and the positive semidefinite
-replacement $O_B^\dagger O_B$ at rate $e^{-l/(2\xi')}$, rather than
-Theorem~\ref{lem:hastings_lemma1} as printed.
+\begin{proof}\leanok
+    At this choice of length, Theorem~\ref{thm:hastings_source_factorization}
+    gives positive semidefinite contractions with the stated supports and
+    error at most $K_0\xi^3e^{-l/\xi'}$. Put $t=e^{-l/\xi'}$. Replace each
+    factor $A$ by $(1-t)A+tI$. The new factor is positive definite, has
+    norm at most $1$, and has the same support bound. Its distance from
+    $A$ is at most $2t$. Telescoping the product changes it by at most
+    $6t$. Since $\xi\ge80$, the new error is bounded by
+    $(K_0+6)\xi^3e^{-l/\xi'}$.
+\end{proof}
 
 \begin{lemma}[An interaction-proportional Lieb--Robinson velocity]
     \label{thm:hastings_source_pair}
@@ -647,7 +673,8 @@ Theorem~\ref{lem:hastings_lemma1} as printed.
     $\Omega$ separated from the remaining spectrum by $\Delta E>0$.
     Set $v=40c_RJ$, $s=\max\{2v/\Delta E,80\}$ and $\xi'=6s$. At every
     cut $j$ and length $l$ there are operators $O_B,O_L,O_R$ satisfying
-    the support conditions of Theorem~\ref{lem:hastings_lemma1}, such that
+    support in the boundary window, the left region and the right region,
+    respectively, such that
     $O_B$ is a positive semidefinite contraction, $O_L,O_R$ are commuting
     orthogonal projections, and
     \begin{align}
@@ -655,10 +682,8 @@ Theorem~\ref{lem:hastings_lemma1} as printed.
         \le Ks^3e^{-l/\xi'}.
         \label{eq:hastings_positive_source_factorization}
     \end{align}
-    Thus the positive and contraction forms have the same source rate
-    at this choice of length. The fixed-length correction and the
-    distinction between positive semidefinite and positive definite
-    operators remain as recorded in
+    The positive semidefinite factors have the same source rate at this
+    choice of length. The correction at a fixed length is recorded in
     \cite{gap:hastings07_lemma1_positivity_rate}.
 \end{theorem}
 \begin{proof}\leanok

@@ -8,7 +8,7 @@ import TNLean.PEPS.FundamentalTheorem.Normal.NormalComparisonScalar
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
 
 /-!
-# The Fundamental Theorem for normal PEPS on a connected graph
+# The Fundamental Theorem for normal PEPS
 
 This file assembles the general normal PEPS Fundamental Theorem
 (arXiv:1804.04964, Section 3, theorem labelled `normal`, lines 1576--1583 of
@@ -18,6 +18,10 @@ chains around every edge and admitting one-site-different injective regions
 with injective complements at every site, have gauge-equivalent defining
 tensors; and the gauges are unique up to a multiplicative constant on each
 edge.
+
+For a graph with several connected components the comparison retains
+nonzero vertex scalars whose product is one. The edge gauges are again
+determined up to a scalar at each edge.
 
 The route follows the source.  The blocking hypotheses force equal bond
 dimensions on every edge (`bondDim_eq_of_normalBlocking`, the isomorphism
@@ -105,6 +109,48 @@ namespace PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
+/-! ### Arbitrary graphs with vertex scalars -/
+
+open scoped Classical in
+/-- On any finite graph, equal normal PEPS satisfying the common edge
+blockings and the one-site comparisons differ by one invertible gauge per
+edge and a nonzero scalar at each vertex. The product of the vertex scalars
+is one.
+
+This is the conclusion of arXiv:1804.04964, theorem labelled `normal`,
+lines 1576–1583, with the proportionality factors from the proof
+(lines 1519–1571) retained. See
+`docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex`. -/
+theorem fundamentalTheorem_normalPEPS_with_vertex_scalars
+    (A B : Tensor G d) (h : NormalPEPSPairHypotheses A B)
+    (hsingle : ∀ e g : Edge G,
+      IsCrossingEdge (G := G) A (h.edgeBlocking.red e) (h.edgeBlocking.blue e) g ↔ g = e)
+    (hAB : SameState A B) (hd : 0 < d) :
+    ∃ (hbond : A.bondDim = B.bondDim) (Z : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
+      (c : V → ℂˣ), (∏ v, c v) = 1 ∧
+      ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+        A.component v η σ = (c v : ℂ) * gaugeVertex B Z v
+          (fun ie ↦ Fin.cast (congr_fun hbond ie.val) (η ie)) σ := by
+  classical
+  have hbond : A.bondDim = B.bondDim := bondDim_eq_of_normalBlocking A B h hsingle hAB hd
+  obtain ⟨Z, hedge⟩ := exists_normalAbsorbedGaugeFamily A B h.toNormalPEPSBlockingHypotheses
+    hsingle hbond hAB hd h.bondDim_pos_left h.bondDim_pos_right
+  have hv := exists_normalPerVertexScalar A B h.toNormalPEPSBlockingHypotheses
+    hbond hAB h.bondDim_pos_left Z hedge
+  choose c hcne hcPV using hv
+  refine ⟨hbond, Z, fun v ↦ Units.mk0 (c v) (hcne v), ?_, hcPV⟩
+  rcases isEmpty_or_nonempty V with hV | hV
+  · exact Finset.prod_of_isEmpty _
+  · obtain ⟨v₀⟩ := hV
+    apply Units.ext
+    rw [Units.val_one, Units.coe_prod]
+    simp only [Units.val_mk0]
+    exact prod_perVertexScalar_eq_one_of_regionInjective A B
+      (h.oneSiteSeparation.withoutSite v₀)
+      (h.oneSiteSeparation.withoutSite_injective v₀).1
+      (h.oneSiteSeparation.withoutSite_complement_injective v₀).1
+      h.bondDim_pos_left hAB Z hbond c hcPV
+
 /-! ### Existence of the local gauge -/
 
 /-- **Fundamental Theorem for normal PEPS on a connected graph**
@@ -157,55 +203,23 @@ theorem fundamentalTheorem_normalPEPS
     (hAB : SameState A B) (hd : 0 < d) (hconn : G.Connected) :
     GaugeEquiv A B := by
   classical
-  have hposA := h.bondDim_pos_left
-  -- The blocking hypotheses force equal bond dimensions on every edge.
-  have hbond : A.bondDim = B.bondDim := bondDim_eq_of_normalBlocking A B h hsingle hAB hd
-  -- The absorbing gauge family with the bare-edge absorbed equality everywhere.
-  obtain ⟨Z, hedge⟩ := exists_normalAbsorbedGaugeFamily A B h.toNormalPEPSBlockingHypotheses
-    hsingle hbond hAB hd hposA h.bondDim_pos_right
-  -- The per-vertex scalars from the one-site comparisons.
-  have hpvs : ∀ v : V, ∃ lam : ℂ, lam ≠ 0 ∧
-      ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
-        A.component v η σ =
-          lam * gaugeVertex B Z v
-            (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ :=
-    fun v => exists_normalPerVertexScalar A B h.toNormalPEPSBlockingHypotheses hconn hbond hAB
-      hposA Z hedge v
-  choose c hcne hcPV using hpvs
-  -- The closed state pins the product of the scalars to one.
-  obtain ⟨v₀⟩ := hconn.nonempty
-  have hRA0 : RegionBlockedTensorInjective (G := G) A
-      (h.oneSiteSeparation.withoutSite v₀) :=
-    (h.oneSiteSeparation.withoutSite_injective v₀).1
-  have hCA0 : RegionBlockedTensorInjective (G := G) A
-      (Finset.univ \ h.oneSiteSeparation.withoutSite v₀) :=
-    (h.oneSiteSeparation.withoutSite_complement_injective v₀).1
-  have hprod : (∏ v, c v) = 1 :=
-    prod_perVertexScalar_eq_one_of_regionInjective A B
-      (h.oneSiteSeparation.withoutSite v₀) hRA0 hCA0 hposA hAB Z hbond c hcPV
-  -- The scalars are absorbed into the gauges on the connected graph.
-  set t : V → ℂˣ := fun v => (Units.mk0 (c v) (hcne v))⁻¹ with ht
+  obtain ⟨hbond, Z, c, hprod, hcPV⟩ :=
+    fundamentalTheorem_normalPEPS_with_vertex_scalars A B h hsingle hAB hd
+  let t (v : V) := (c v)⁻¹
   have htprod : (∏ v, t v) = 1 := by
-    have hmk : (∏ v, (Units.mk0 (c v) (hcne v))) = 1 := by
-      apply Units.ext
-      rw [Units.val_one, Units.coe_prod]
-      simp only [Units.val_mk0]
-      exact hprod
-    rw [ht]
-    simp only
-    rw [Finset.prod_inv_distrib, hmk, inv_one]
+    simp only [t, Finset.prod_inv_distrib, hprod, inv_one]
   obtain ⟨s, hs⟩ := exists_edgeScalars_of_connected hconn t htprod
   refine ⟨hbond, globalGauge A B hbond Z s, ?_⟩
   intro v η σ
-  have hcs : ∏ ie : IncidentEdge G v, (edgeScalarUnit (G := G) s v ie : ℂ) = (c v)⁻¹ := by
+  have hcs : ∏ ie : IncidentEdge G v, (edgeScalarUnit (G := G) s v ie : ℂ) = (↑(c v) : ℂ)⁻¹ := by
     have hsv := hs v
     rw [orientedIncidence] at hsv
     have hval : ((∏ ie : IncidentEdge G v, edgeScalarUnit (G := G) s v ie : ℂˣ) : ℂ)
-        = (c v)⁻¹ := by
-      rw [hsv, ht]
-      simp [Units.val_mk0]
+        = (↑(c v) : ℂ)⁻¹ := by
+      rw [hsv]
+      simp [t]
     rwa [Units.coe_prod] at hval
-  exact perVertex_gauge_identity A B hbond Z s v (c v) (hcne v) hcs
+  exact perVertex_gauge_identity A B hbond Z s v (c v) (c v).ne_zero hcs
     (fun η σ => hcPV v η σ) η σ
 
 /-! ### Uniqueness of the gauges up to a multiplicative constant
@@ -243,57 +257,102 @@ theorem absorbedGauge_unique_scalar_of_region
     (hposB : ∀ g : Edge G, 0 < B.bondDim g)
     (X X' : (g : Edge G) → GL (Fin (B.bondDim g)) ℂ)
     (hedgeX : ∀ (σ : V → Fin d)
-      (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ),
-      edgeInsertedCoeff (G := G) A f.1 σ N =
-        edgeInsertedCoeff (G := G) (applyGauge B X) f.1 σ
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N))
+      (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ),
+      edgeInsertedCoeff (G := G) A f.val σ N =
+        edgeInsertedCoeff (G := G) (applyGauge B X) f.val σ
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N))
     (hedgeX' : ∀ (σ : V → Fin d)
-      (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ),
-      edgeInsertedCoeff (G := G) A f.1 σ N =
-        edgeInsertedCoeff (G := G) (applyGauge B X') f.1 σ
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N)) :
-    ∃ c : ℂˣ, (X' f.1 : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) =
-      (c : ℂ) • (X f.1 : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) := by
+      (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ),
+      edgeInsertedCoeff (G := G) A f.val σ N =
+        edgeInsertedCoeff (G := G) (applyGauge B X') f.val σ
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N)) :
+    ∃ c : ℂˣ, (X' f.val : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) =
+      (c : ℂ) • (X f.val : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) := by
   -- The two absorbing gauges induce the same conjugation map.
-  have hconj : ∀ N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
-      (absorbedBoundaryGauge (G := G) B R f (X f.1) :
-          Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) * N *
-        (↑(absorbedBoundaryGauge (G := G) B R f (X f.1))⁻¹ :
-          Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) =
-      (absorbedBoundaryGauge (G := G) B R f (X' f.1) :
-          Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) * N *
-        (↑(absorbedBoundaryGauge (G := G) B R f (X' f.1))⁻¹ :
-          Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) := by
+  have hconj : ∀ N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
+      (absorbedBoundaryGauge (G := G) B R f (X f.val) :
+          Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) * N *
+        (↑(absorbedBoundaryGauge (G := G) B R f (X f.val))⁻¹ :
+          Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) =
+      (absorbedBoundaryGauge (G := G) B R f (X' f.val) :
+          Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) * N *
+        (↑(absorbedBoundaryGauge (G := G) B R f (X' f.val))⁻¹ :
+          Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) := by
     intro N
     obtain ⟨M, rfl⟩ :=
-      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1))).surjective N
+      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val))).surjective N
     exact gaugeConj_eq_of_coeffIdentities A B R f hRB hCB hposB
-      (hE₁ := congr_fun hbd f.1) (hE₂ := congr_fun hbd f.1)
-      (absorbedBoundaryGauge (G := G) B R f (X f.1))
-      (absorbedBoundaryGauge (G := G) B R f (X' f.1))
+      (hE₁ := congr_fun hbd f.val) (hE₂ := congr_fun hbd f.val)
+      (absorbedBoundaryGauge (G := G) B R f (X f.val))
+      (absorbedBoundaryGauge (G := G) B R f (X' f.val))
       (fun M σ τ => regionConjIdentity_of_edgeAbsorbed A B hbd X R f hedgeX M σ τ)
       (fun M σ τ => regionConjIdentity_of_edgeAbsorbed A B hbd X' R f hedgeX' M σ τ) M
   obtain ⟨c, hc⟩ := gl_conj_unique_scalar
-    (absorbedBoundaryGauge (G := G) B R f (X f.1))
-    (absorbedBoundaryGauge (G := G) B R f (X' f.1)) hconj
+    (absorbedBoundaryGauge (G := G) B R f (X f.val))
+    (absorbedBoundaryGauge (G := G) B R f (X' f.val)) hconj
   -- Unwind the orientation adaptation on each branch.
-  by_cases hmem : f.1.1.1 ∈ R
+  by_cases hmem : f.val.val.1 ∈ R
   · refine ⟨c, ?_⟩
-    have hZ : absorbedBoundaryGauge (G := G) B R f (X f.1) = glTranspose (X f.1) := by
+    have hZ : absorbedBoundaryGauge (G := G) B R f (X f.val) = glTranspose (X f.val) := by
       unfold absorbedBoundaryGauge; rw [ite_eq_left hmem]
-    have hZ' : absorbedBoundaryGauge (G := G) B R f (X' f.1) = glTranspose (X' f.1) := by
+    have hZ' : absorbedBoundaryGauge (G := G) B R f (X' f.val) = glTranspose (X' f.val) := by
       unfold absorbedBoundaryGauge; rw [ite_eq_left hmem]
     rw [hZ, hZ', glTranspose_coe, glTranspose_coe] at hc
     have htr := congrArg Matrix.transpose hc
     rwa [Matrix.transpose_transpose, Matrix.transpose_smul, Matrix.transpose_transpose] at htr
   · refine ⟨c⁻¹, ?_⟩
-    have hZ : absorbedBoundaryGauge (G := G) B R f (X f.1) = (X f.1)⁻¹ := by
+    have hZ : absorbedBoundaryGauge (G := G) B R f (X f.val) = (X f.val)⁻¹ := by
       unfold absorbedBoundaryGauge; rw [ite_eq_right hmem]
-    have hZ' : absorbedBoundaryGauge (G := G) B R f (X' f.1) = (X' f.1)⁻¹ := by
+    have hZ' : absorbedBoundaryGauge (G := G) B R f (X' f.val) = (X' f.val)⁻¹ := by
       unfold absorbedBoundaryGauge; rw [ite_eq_right hmem]
     rw [hZ, hZ'] at hc
-    have hinv := gl_inv_coe_smul (W := (X f.1)⁻¹) (W' := (X' f.1)⁻¹) hc
+    have hinv := gl_inv_coe_smul (W := (X f.val)⁻¹) (W' := (X' f.val)⁻¹) hc
     rwa [inv_inv, inv_inv] at hinv
+
+open scoped Classical in
+/-- In the normal PEPS comparison with vertex scalars of total product one,
+two edge-gauge families differ by a nonzero scalar on each edge. The vertex
+scalars cancel from every edge insertion, so the comparison of the two
+blocked chains determines the edge conjugation.
+
+Source: arXiv:1804.04964, theorem labelled `normal`, lines 1576–1583, and the
+conjugator comparison at lines 560–583. -/
+theorem fundamentalTheorem_normalPEPS_with_vertex_scalars_gauge_unique
+    (A B : Tensor G d) (h : NormalPEPSPairHypotheses A B)
+    (hbond : A.bondDim = B.bondDim)
+    (X Y : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (c f : V → ℂˣ)
+    (hc : (∏ v, c v) = 1) (hf : (∏ v, f v) = 1)
+    (hX : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+      A.component v η σ = (c v : ℂ) * gaugeVertex B X v
+        (fun ie ↦ Fin.cast (congr_fun hbond ie.val) (η ie)) σ)
+    (hY : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+      A.component v η σ = (f v : ℂ) * gaugeVertex B Y v
+        (fun ie ↦ Fin.cast (congr_fun hbond ie.val) (η ie)) σ)
+    (e : Edge G) :
+    ∃ a : ℂˣ, (Y e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) =
+      (a : ℂ) • (X e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) := by
+  classical
+  have hedge (Z : (g : Edge G) → GL (Fin (B.bondDim g)) ℂ) (s : V → ℂˣ)
+      (hs : (∏ v, s v) = 1)
+      (hZ : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+        A.component v η σ = (s v : ℂ) * gaugeVertex B Z v
+          (fun ie ↦ Fin.cast (congr_fun hbond ie.val) (η ie)) σ)
+      (σ : V → Fin d) (N : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
+      edgeInsertedCoeff (G := G) A e σ N =
+        edgeInsertedCoeff (G := G) (applyGauge B Z) e σ
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N) := by
+    have hs' : ∏ v, (s v : ℂ) = 1 := by rw [← Units.coe_prod, hs, Units.val_one]
+    rw [edgeInsertedCoeff_eq_prod_mul_reindexTensor A (applyGauge B Z) hbond
+      (fun v ↦ (s v : ℂ)) hZ e σ N, hs', one_mul,
+      edgeInsertedCoeff_reindexTensor (applyGauge B Z) hbond e σ N]
+    rfl
+  let D := h.edgeBlocking.blockingData e
+  have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) D.pairRight.red e :=
+    Or.inl ⟨D.left_mem_red, Finset.disjoint_right.mp D.red_disjoint_blue D.right_mem_blue⟩
+  exact absorbedGauge_unique_scalar_of_region A B hbond D.pairRight.red ⟨e, hbdry⟩
+    (regionBlockedTensorInjective_red D.pairRight)
+    (regionBlockedTensorInjective_host D.pairRight h.bondDim_pos_right)
+    h.bondDim_pos_right X Y (hedge X c hc hX) (hedge Y f hf hY)
 
 open scoped Classical in
 /-- **The bare-edge absorbed equality from a scalar per-vertex relation.**
@@ -309,9 +368,9 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1471 of
 theorem edgeAbsorbed_of_perVertex_card
     (A B : Tensor G d) (hbond : A.bondDim = B.bondDim)
     (X : (g : Edge G) → GL (Fin (B.bondDim g)) ℂ) {lam : ℂ}
-    (hPV : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+    (hPV : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
       A.component v η σ =
-        lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ)
+        lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ)
     (hlam : lam ^ (Fintype.card V) = 1)
     (e : Edge G) (σ : V → Fin d)
     (N : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
@@ -344,11 +403,11 @@ theorem fundamentalTheorem_normalPEPS_gauge_unique
     (A B : Tensor G d) (h : NormalPEPSPairHypotheses A B)
     (hbond : A.bondDim = B.bondDim)
     (X X' : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ)
-    (hX : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+    (hX : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+      B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
         gaugeVertex A X v η σ)
-    (hX' : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+    (hX' : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+      B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
         gaugeVertex A X' v η σ)
     (e : Edge G) :
     ∃ c : ℂˣ, (X' e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) =
@@ -357,20 +416,20 @@ theorem fundamentalTheorem_normalPEPS_gauge_unique
   have hposA := h.bondDim_pos_left
   -- The scalar-free relation in the exchanged-roles per-vertex form.
   have hswap : ∀ (Y : (g : Edge G) → GL (Fin (A.bondDim g)) ℂ),
-      (∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
-        B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+      (∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+        B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
           gaugeVertex A Y v η σ) →
-      ∀ (v : V) (ζ : (ie : IncidentEdge G v) → Fin (B.bondDim ie.1)) (σp : Fin d),
+      ∀ (v : V) (ζ : (ie : IncidentEdge G v) → Fin (B.bondDim ie.val)) (σp : Fin d),
         B.component v ζ σp =
           (1 : ℂ) * gaugeVertex A Y v
-            (fun ie => Fin.cast (congr_fun hbond.symm ie.1) (ζ ie)) σp := by
+            (fun ie => Fin.cast (congr_fun hbond.symm ie.val) (ζ ie)) σp := by
     intro Y hY v ζ σp
     rw [one_mul]
-    have hζ : (fun ie : IncidentEdge G v => Fin.cast (congr_fun hbond ie.1)
-        (Fin.cast (congr_fun hbond.symm ie.1) (ζ ie))) = ζ := by
+    have hζ : (fun ie : IncidentEdge G v => Fin.cast (congr_fun hbond ie.val)
+        (Fin.cast (congr_fun hbond.symm ie.val) (ζ ie))) = ζ := by
       funext ie
       exact Fin.ext (by simp)
-    have hcomp := hY v (fun ie => Fin.cast (congr_fun hbond.symm ie.1) (ζ ie)) σp
+    have hcomp := hY v (fun ie => Fin.cast (congr_fun hbond.symm ie.val) (ζ ie)) σp
     rwa [hζ] at hcomp
   -- The exchanged-roles bare-edge absorbed equality at `e` for both families.
   have hone : (1 : ℂ) ^ (Fintype.card V) = 1 := one_pow _

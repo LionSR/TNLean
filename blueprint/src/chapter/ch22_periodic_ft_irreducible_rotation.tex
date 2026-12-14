@@ -290,11 +290,30 @@
     irreducible-form decomposition have period~$1$.
 \end{remark}
 
+\begin{definition}[The Néel tensor]
+    \label{def:neel_tensor}
+    \lean{MPSTensor.neelTensor}
+    \leanok
+    The bond-dimension-two tensor for the antiferromagnetic example of
+    \cite[Section~1, lines~174--177]{DeLasCuevas2017Irreducible} has letters
+    \begin{align}
+        A^0 & = \ketbra{0}{1}, & A^1 & = \ketbra{1}{0}.
+    \end{align}
+\end{definition}
+
 \begin{remark}[Irreducible form allows higher periods]
     \label{rem:irreducible_form_higher_periods}
-    \notready
+    \lean{MPSTensor.neelTensor_isPeriodic}
+    \leanok
+    \uses{def:neel_tensor,def:periodic_tensor}
     Irreducible forms permit periodic blocks with period $m > 1$; for
-    example, the antiferromagnetic state has period~$2$.
+    example, the antiferromagnetic tensor of Definition~\ref{def:neel_tensor}
+    is irreducible of period~$2$. Its transfer map interchanges the diagonal
+    entries and kills the off-diagonal entries. The fixed space consists of
+    the scalar matrices, which gives irreducibility for this trace-preserving
+    map with a positive-definite fixed point. The diagonal sum and difference
+    have eigenvalues $1$ and $-1$, respectively, so the unit-circle eigenvalues
+    are exactly the two square roots of unity.
 \end{remark}
 
 Physical-index rotations act on periodic tensors and their transfer maps as

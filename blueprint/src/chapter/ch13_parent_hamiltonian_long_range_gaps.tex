@@ -271,10 +271,16 @@ tensors.
     for every $v\in(\ker Q)^\perp$.
 \end{lemma}
 
-% Source: Rozmán--Molnár--Schuch, arXiv:2607.19078v1, Lemma block-obc
-% (statement at main.tex lines 607--651, argument at lines 795--811).  The
-% source tex is not vendored under Papers/, and references.bib has no key for
-% it; cite by footnote until the paper is vendored and a bib entry is added.
+\begin{proof}
+    \leanok
+    On an orthonormal eigenbasis for $P$, the norm estimate implies that
+    every nonzero eigenvalue is at least $\gamma$, by positivity. Expanding
+    $v$ in this basis gives the quadratic-form bound. For $v$ orthogonal
+    to the common kernel, domination and Cauchy--Schwarz give
+    $\gamma\lVert v\rVert^2\leq\operatorname{Re}\langle Qv,v\rangle
+        \leq\lVert Qv\rVert\lVert v\rVert$. Cancel the norm when $v\ne0$.
+\end{proof}
+
 \begin{lemma}[Kernels of positively weighted sums of positive operators]
     \label{thm:weighted_sum_kernel}
     \lean{LinearMap.IsPositive.apply_eq_zero_of_re_inner_eq_zero,
@@ -297,9 +303,8 @@ tensors.
     \end{align}
     equivalently $(\sum_{i\in I}w_iP_i)v=0$ exactly when $P_iv=0$ for
     every $i\in I$.  For the empty family both sums are zero and all three
-    kernels are the full space.  In the blocked-sum comparison of
-    Lemma~\texttt{block-obc} of
-    Rozmán--Molnár--Schuch\footnote{arXiv:2607.19078v1.}, where the
+    kernels are the full space. In the blocked-sum comparison of
+    \cite[Lemma~1]{Rozman2026SpectralGaps}, where the
     blocked parent Hamiltonian is a weighted sum $\sum_i\gamma_ih_i$ of
     positive local terms with $\gamma_i>0$, this identity provides the
     analytic kernel step.
@@ -355,6 +360,8 @@ tensors.
 
 \begin{lemma}[Gap transfer through a positively weighted sum]
     \label{thm:weighted_sum_gap_transfer}
+    \lean{ManyBody.norm_gap_parentSum_of_weightedSum}
+    \leanok
     Let $(P_i)_{i\in I}$ be a finite family of positive operators on a
     finite-dimensional complex inner product space, with real weights
     $0<w_i\leq1$, and let $\gamma\geq0$.  If
@@ -371,6 +378,7 @@ tensors.
 \end{lemma}
 
 \begin{proof}
+    \leanok
     \uses{thm:weighted_sum_kernel,thm:weighted_sum_loewner,lem:positive_gap_transfer_loewner}
     The weighted sum is positive and, by
     Lemma~\ref{thm:weighted_sum_loewner}, dominated by the unweighted
@@ -378,6 +386,7 @@ tensors.
     Lemma~\ref{thm:weighted_sum_kernel}, the two sums have the same
     kernel.  Lemma~\ref{lem:positive_gap_transfer_loewner} transfers the
     norm gap from the smaller weighted sum to the larger unweighted sum.
+    See also \cite[Gap transfer from a positively weighted sum]{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Positive gap at a fixed length]
@@ -1931,6 +1940,8 @@ tensors.
 
 \begin{definition}[Zero-padded open interactions]
     \label{def:open_knabe_padding}
+    \lean{MPSTensor.zeroPaddedOpenParentTerm}
+    \leanok
     \uses{def:open_parent_hamiltonian_es}
     Let $R,P>0$. On the Hilbert space of an $N$-site chain, index the
     nonwrapping canonical interactions by $s\in\Z/P\Z$. Writing $\bar s$

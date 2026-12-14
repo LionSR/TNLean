@@ -11,6 +11,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
 import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite
 import TNLean.PEPS.FundamentalTheorem.Normal.CoherentFrameInstance
+import TNLean.PEPS.FundamentalTheorem.Normal.DisconnectedGraphCounterexample
 import TNLean.PEPS.FundamentalTheorem.Normal.InjectiveRegionUnion
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalAbsorbedFamily
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension

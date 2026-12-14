@@ -122,6 +122,13 @@
     $\spn\{A_{k;x,y}:k\in I_*\}=\MN{D}$.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    Both matrices have the same entrywise contraction of one left and one
+    right sector tensor. Zero-weight letters contribute zero to the span,
+    so restricting to active sectors preserves the span.
+\end{proof}
+
 \begin{lemma}[Complementary active-sector spaces]%
     \label{thm:mpdo_active_sector_complementary_spaces}
     \lean{MPOTensor.PhysicalSectorFactorization.%
@@ -138,6 +145,15 @@
     $\eta_{k,h}=0$ for $k\in S$ and $h\in C$, then
     ${\cal A}_S{\cal A}_C=0$.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    The two sets of generators together contain the entire active family.
+    Any nonempty sector set contains a nonzero generator. If the
+    neighboring operator vanishes across the indicated cut, expanding it
+    in coordinates shows that every product of a generator from $S$ and
+    one from $C$ is zero. Extend by bilinearity.
+\end{proof}
 
 \begin{lemma}[Strong connectivity of the active neighboring support]%
     \label{thm:mpdo_active_neighboring_support_strongly_connected}
@@ -158,6 +174,19 @@
     such that $\eta_{k_j,k_{j+1}}\ne0$. In particular, every active sector
     has an outgoing nonzero neighboring operator.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    Fix $k$ and take $S$ to be the sectors reachable from $k$. If a sector
+    is unreachable, $S$ and its complement are both nonempty. Every
+    neighboring operator from $S$ to its complement vanishes. The two
+    corresponding nonzero matrix spaces would then sum to the full space
+    with zero products in one direction, contradicting
+    Lemma~\ref{lem:matrix_one_sided_product_obstruction}.
+    If all the outgoing operators of $k$ vanished, a nonzero matrix in
+    sector $k$ would annihilate the entire spanning family on its right,
+    including its linear combination equal to the identity.
+\end{proof}
 
 \begin{figure}[ht]
     \centering
@@ -217,6 +246,12 @@
     $T^*_{k,h}>0\Longleftrightarrow\eta_{k,h}\ne0$.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    The trace is the sum of the nonnegative eigenvalues of
+    $\eta_{k,h}$. It vanishes exactly when all these eigenvalues vanish.
+\end{proof}
+
 % **Local fix (periodicity):** the source blocks to remove periodic
 % components.  The following two-cycle is an auxiliary substitute, to be
 % paired with the three-cycle supplied by triangle closure.  See
@@ -241,6 +276,16 @@
     $(T^{*2})_{k,k}>0$.
 \end{lemma}
 
+\begin{proof}
+    \leanok
+    Choose a nonzero matrix $A$ in sector $k$. Nondegeneracy of the trace
+    pairing and active spanning give a generator $B$ in some active sector
+    $h$ with $\tr(AB)\ne0$. Then both $AB$ and $BA$ are nonzero by
+    cyclicity. Thus the neighboring operator in each direction is nonzero.
+    Under positivity their two trace entries are strictly positive,
+    yielding a positive summand in $(T^{*2})_{k,k}$.
+\end{proof}
+
 \begin{lemma}[Irreducibility of the active trace matrix]%
     \label{thm:mpdo_active_trace_matrix_irreducible}
     \lean{MPOTensor.PhysicalSectorFactorization.activeSectorTraceMatrix_isIrreducible}
@@ -250,6 +295,15 @@
     active one-site matrices span $\MN{D}$, and each active sector contains a
     nonzero such matrix. Then the non-negative matrix $T^*$ is irreducible.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    The positive-entry graph is exactly the neighboring-support graph.
+    It is strongly connected. Every vertex has an outgoing edge, which
+    also gives a positive-length return by following a path back to that
+    vertex. Products along these paths give positive entries of powers of
+    the nonnegative matrix.
+\end{proof}
 
 % **Local fix (periodicity):** the source blocks to remove periodic
 % components.  The following length-three return and common-power argument

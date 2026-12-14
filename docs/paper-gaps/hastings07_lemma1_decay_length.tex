@@ -140,7 +140,9 @@ At the length $s$ in
 (\ref{eq:hastings07_lemma1_decay_length_source_enlarged}), every conclusion
 can use the same pair $(40c_RJ,80)$. Both contraction and positive
 semidefinite factorizations have error at most
-$Ks^3e^{-l/(6s)}$. The bootstrap inequalities, their Rényi forms, and the
+$Ks^3e^{-l/(6s)}$. A convex mixture with the identity of weight $e^{-l/(6s)}$
+makes all three factors positive definite, with an error bound of the same
+form after increasing $K$. The bootstrap inequalities, their Rényi forms, and the
 entropy gain follow at $\xi'=6s$ with $C_1=Ks^3$, after increasing $K$
 when necessary. For the matrix product state approximation, the entropy
 maximum is the printed bound
@@ -191,8 +193,9 @@ are proved. The former quantitative restriction from \ghissue{9811} is
 therefore removed. The reading of the printed Lieb--Robinson formula is
 an explicit local correction. The Gaussian parameter correction, the
 strict-rate issue at a fixed length and the positivity rate remain
-recorded separately; no assertion is made that the literal printed
-positive factorization follows at its original fixed length.
+recorded separately. The printed positive factorization holds for the
+admissible pair in (\ref{eq:hastings07_lemma1_decay_length_source_enlarged});
+the estimate at the original fixed length has a weaker rate.
 
 \bibliographystyle{alpha}
 \bibliography{references}
