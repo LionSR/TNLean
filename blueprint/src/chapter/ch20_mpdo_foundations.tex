@@ -332,60 +332,11 @@ Diagrammatically,
 
 \section{Transfer maps}
 
-\begin{definition}[MPO transfer map]\label{def:mpo_transfer_map}
-    \lean{MPOTensor.transferMap}
-    \leanok
-    \uses{def:mpo_tensor}
-    The \emph{transfer map} associated to $M$ is the linear map
-    $\E_M:\MN{D}\to\MN{D}$ defined by
-    \begin{align}
-        \E_M(X)
-         & =\sum_{i,j=0}^{d-1}M^{ij}X(M^{ij})^\dagger.
-        \label{eq:mpdo_transfer_map}
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Identification with the doubled-index MPS transfer map]\label{lem:mpo_transfer_eq_mps}
-    \lean{MPOTensor.transferMap_eq_kraus_transferMap}
-    \leanok
-    \uses{def:mpo_to_mps,def:mpo_transfer_map,def:transfer_map}
-    The transfer map of an MPO tensor agrees with the transfer map of its
-    doubled-index MPS view: $\E_M=\E_{M^{\mathrm{MPS}}}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:mpo_to_mps,def:mpo_transfer_map,def:transfer_map}
-    Since the physical letters of the doubled tensor are the pairs $(i,j)$,
-    for every $X\in\MN{D}$,
-    \begin{align}
-        \E_{M^{\mathrm{MPS}}}(X)
-         & =
-        \sum_{(i,j)}
-        M^{\mathrm{MPS}}_{(i,j)}X
-        (M^{\mathrm{MPS}}_{(i,j)})^\dagger
-        =
-        \sum_{i,j=0}^{d-1}M^{ij}X(M^{ij})^\dagger
-        =
-        \E_M(X).
-        \notag
-    \end{align}
-\end{proof}
-
-\begin{lemma}[Positivity of the MPO transfer map]\label{thm:mpo_transfer_pos}
-    \lean{MPOTensor.transferMap_pos}
-    \leanok
-    \uses{def:mpo_transfer_map}
-    If $X\ge0$, then $\E_M(X)\ge0$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:mpo_transfer_eq_mps}
-    By Lemma~\ref{lem:mpo_transfer_eq_mps}, $\E_M$ is the transfer map of the
-    doubled-index MPS tensor. The corresponding MPS transfer map is positive,
-    so $\E_M(X)\ge0$ whenever $X\ge0$.
-\end{proof}
+Since an MPO tensor $M$ is an MPS tensor on the pair alphabet
+$\{0,\ldots,d-1\}^2$, its transfer map is the Kraus transfer map
+$\E_M(X)=\sum_{i,j=0}^{d-1}M^{ij}X(M^{ij})^\dagger$ of
+Definition~\ref{def:transfer_map}, which preserves positive semidefiniteness
+by Remark~\ref{rem:transfer_pos}.
 
 \section{MPDOs and LPDOs}
 

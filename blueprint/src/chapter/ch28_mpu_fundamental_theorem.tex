@@ -3060,7 +3060,7 @@
     \label{lem:mpu_transfer_map_virtual_sandwich}
     \lean{MPOTensor.transferMap_virtualSandwich}
     \leanok
-    \uses{def:mpo_transfer_map,def:mpu_virtual_sandwich}
+    \uses{def:transfer_map,def:mpu_virtual_sandwich}
     Let $U=(U^{ij})$ be an MPO tensor, and let
     $\widehat U^{ij}=AU^{ij}B$. Then
     \begin{align}
@@ -3137,7 +3137,7 @@
         MPOTensor.trace_compressed_fixed_pair_reducedProjection,
         MPOTensor.compressed_fixed_pair_posDef_reducedProjection}
     \leanok
-    \uses{def:mpo_family,def:mpo_transfer_map,def:mpu_virtual_sandwich,def:mpu_matrix_reduced_projection,lem:mpu_transfer_map_virtual_sandwich,lem:mpu_support_compression_posdef,thm:mpu_matrix_reduced_projection,thm:mpu_two_projection_reduced_projection_transversality}
+    \uses{def:mpo_family,def:transfer_map,def:mpu_virtual_sandwich,def:mpu_matrix_reduced_projection,lem:mpu_transfer_map_virtual_sandwich,lem:mpu_support_compression_posdef,thm:mpu_matrix_reduced_projection,thm:mpu_two_projection_reduced_projection_transversality}
     Let $W=(W^{ij})$ be an MPO tensor. Let $L,R\succeq0$ satisfy
     \begin{align}
         E_W(X)                & =\operatorname{tr}(LX)R, &

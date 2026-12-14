@@ -163,11 +163,11 @@ theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical [NeZero
     exact ⟨N, hNpos, hNblk⟩
   have hTop : Kraus.wordSpan A L = ⊤ := by
     simpa [L, iIndex] using (Nat.sInf_mem hNonempty).2
-  have hIndexBound : L ≤ (D ^ 2 - krausRank A + 1) * D ^ 2 := by
+  have hIndexBound : L ≤ (D ^ 2 - Kraus.krausRank A + 1) * D ^ 2 := by
     simpa [L] using
       iIndex_le_general_of_isNormal A hN
-  have hKraus_pos : 1 ≤ krausRank A := by
-    rw [krausRank, Nat.one_le_iff_ne_zero]
+  have hKraus_pos : 1 ≤ Kraus.krausRank A := by
+    rw [Kraus.krausRank, Nat.one_le_iff_ne_zero]
     intro hzero
     have hbot : Kraus.wordSpan A 1 = (⊥ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) :=
       Submodule.finrank_eq_zero.mp hzero
@@ -179,16 +179,16 @@ theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical [NeZero
     exact hi₀ hmem
   have hDsq_pos : 1 ≤ D ^ 2 := by
     nlinarith
-  have hFactor : D ^ 2 - krausRank A + 1 ≤ D ^ 2 := by
-    by_cases hKraus_le : krausRank A ≤ D ^ 2
+  have hFactor : D ^ 2 - Kraus.krausRank A + 1 ≤ D ^ 2 := by
+    by_cases hKraus_le : Kraus.krausRank A ≤ D ^ 2
     · omega
-    · have hsub : D ^ 2 - krausRank A = 0 :=
+    · have hsub : D ^ 2 - Kraus.krausRank A = 0 :=
         Nat.sub_eq_zero_of_le (le_of_not_ge hKraus_le)
       rw [hsub]
       exact hDsq_pos
   have hBound : L ≤ D ^ 4 := by
     calc
-      L ≤ (D ^ 2 - krausRank A + 1) * D ^ 2 := hIndexBound
+      L ≤ (D ^ 2 - Kraus.krausRank A + 1) * D ^ 2 := hIndexBound
       _ ≤ D ^ 2 * D ^ 2 := Nat.mul_le_mul_right _ hFactor
       _ = D ^ 4 := by ring
   have hLpos : 0 < L := by

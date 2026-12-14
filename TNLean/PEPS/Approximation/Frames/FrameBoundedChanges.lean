@@ -201,7 +201,7 @@ theorem exists_tagSystemEquiv_of_perm [NeZero q] {l l' : List (Hole pos q Party)
   induction hp with
   | nil => exact ⟨fun _ ↦ Equiv.refl _, fun _ ↦ rfl⟩
   | cons h _ ih =>
-    obtain ⟨f, hf⟩ := ih (PairwiseDisjointOuter.of_cons hd)
+    obtain ⟨f, hf⟩ := ih (List.Pairwise.of_cons hd)
     refine ⟨fun p ↦ (Equiv.refl _).prodCongr (f p), fun z ↦ ?_⟩
     change h.patch.branch _ * rawProd _ (tagConfigEquiv _ (Equiv.piCongrRight f fun p ↦ (z p).2)) =
       h.patch.branch _ * rawProd _ (tagConfigEquiv _ fun p ↦ (z p).2)

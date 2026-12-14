@@ -84,7 +84,7 @@ spans of dimension at most one at every length: every word is a multiple of a
 power of one matrix. This is the reason a primitive family on a bond space of
 dimension at least two has Kraus rank at least two. -/
 theorem finrank_wordSpan_le_one_of_krausRank_le_one (K : MPSTensor d D)
-    (hK : krausRank K ≤ 1) (n : ℕ) :
+    (hK : Kraus.krausRank K ≤ 1) (n : ℕ) :
     Module.finrank ℂ (Kraus.wordSpan K n) ≤ 1 := by
   have hprin : ∀ S : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ),
       Module.finrank ℂ S ≤ 1 → ∃ x, S = Submodule.span ℂ {x} := fun S hS ↦
@@ -132,7 +132,7 @@ theorem exists_isNBlkInjective_le_of_canonical [NeZero D] {A : MPSTensor d D}
   have hq := iIndex_le_general_of_isNormal K hnormal
   have hmem : 0 < iIndex K ∧ Kraus.wordSpan K (iIndex K) = ⊤ :=
     Nat.sInf_mem (s := {n : ℕ | 0 < n ∧ Kraus.wordSpan K n = ⊤}) ⟨L + 1, Nat.succ_pos L, hL⟩
-  have hrank : 2 ≤ krausRank K := by
+  have hrank : 2 ≤ Kraus.krausRank K := by
     by_contra hlt
     have h1 := finrank_wordSpan_le_one_of_krausRank_le_one K (by omega) (iIndex K)
     rw [hmem.2, finrank_top, Module.finrank_matrix, Fintype.card_fin, Module.finrank_self,
@@ -140,7 +140,7 @@ theorem exists_isNBlkInjective_le_of_canonical [NeZero D] {A : MPSTensor d D}
     nlinarith
   refine ⟨iIndex K, hmem.1, ?_, (hKinj _).mp hmem.2⟩
   have hD2 : 4 ≤ D ^ 2 := by nlinarith
-  have hstep : (D ^ 2 - krausRank K + 1) * D ^ 2 ≤ (D ^ 2 - 1) * D ^ 2 :=
+  have hstep : (D ^ 2 - Kraus.krausRank K + 1) * D ^ 2 ≤ (D ^ 2 - 1) * D ^ 2 :=
     Nat.mul_le_mul_right _ (by omega)
   have hfin : (D ^ 2 - 1) * D ^ 2 + 2 ≤ D ^ 4 := by
     obtain ⟨t, ht⟩ : ∃ t, D ^ 2 = t + 4 := ⟨D ^ 2 - 4, by omega⟩

@@ -185,15 +185,6 @@ theorem HasNNCPHGroundSpaces.hasNNCPHGroundSpace {B : MPTensor α (Fin D)}
     HasNNCPHGroundSpace B A N :=
   h N hN
 
-/-- The all-chain source condition contains the parent-Hamiltonian
-ground-space spanning clause. -/
-theorem HasNNCPHGroundSpaces.hasParentHamiltonianGroundSpaceSpanning
-    {B : MPTensor α (Fin D)}
-    {r : ℕ} {dim : Fin r → ℕ} {A : (j : Fin r) → MPTensor α (Fin (dim j))}
-    (h : HasNNCPHGroundSpaces B A) :
-    HasParentHamiltonianGroundSpaceSpanning B 2 A :=
-  HasNNCPHGroundSpace.hasParentHamiltonianGroundSpaceSpanning h
-
 /-- The all-chain NNCPH ground-space condition is equivalently the all-chain
 nearest-neighbor commutation equations together with the source ground-space
 spanning clause.
@@ -214,7 +205,7 @@ theorem hasNNCPHGroundSpaces_iff_forall_isNNCPH_and_groundSpaceSpanning
   · intro h
     exact
       ⟨fun N hN => haveI : NeZero N := ⟨by omega⟩; (h N hN).isNNCPH,
-        h.hasParentHamiltonianGroundSpaceSpanning⟩
+        HasNNCPHGroundSpace.hasParentHamiltonianGroundSpaceSpanning h⟩
   · rintro ⟨hComm, hSpan⟩ N hN
     have : NeZero N := ⟨by omega⟩
     exact ⟨hComm N hN, hSpan N (by omega)⟩

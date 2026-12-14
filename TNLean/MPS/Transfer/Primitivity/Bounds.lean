@@ -175,7 +175,7 @@ theorem exists_nonzero_trace_word_of_isNormal_sharp [NeZero D]
     (A : MPTensor α (Fin D))
     (hN : Kraus.IsNormal A) :
     ∃ w : List α,
-      w.length ≤ D ^ 2 - krausRank A + 1 ∧
+      w.length ≤ D ^ 2 - Kraus.krausRank A + 1 ∧
       Matrix.trace (Kraus.evalWord A w) ≠ 0 := by
   obtain ⟨N, _, hN⟩ := hN
   exact Kraus.exists_nonzero_trace_word_sharp A hN
@@ -200,7 +200,7 @@ theorem exists_nonzero_trace_word_of_isNormal_sharp_pos [NeZero D]
     (hN : Kraus.IsNormal A) :
     ∃ w : List α,
       1 ≤ w.length ∧
-      w.length ≤ D ^ 2 - krausRank A + 1 ∧
+      w.length ≤ D ^ 2 - Kraus.krausRank A + 1 ∧
       Matrix.trace (Kraus.evalWord A w) ≠ 0 := by
   obtain ⟨N, hNpos, hN⟩ := hN
   exact Kraus.exists_nonzero_trace_word_sharp_pos A hN hNpos
@@ -357,25 +357,25 @@ theorem wordSpan_eq_top_of_isNormal_of_mem_wordSpan_one_of_isUnit
     {X : Matrix (Fin D) (Fin D) ℂ}
     (hX : X ∈ Kraus.wordSpan A 1)
     (hInv : IsUnit X) :
-    Kraus.wordSpan A (D ^ 2 - krausRank A + 1) = ⊤ := by
+    Kraus.wordSpan A (D ^ 2 - Kraus.krausRank A + 1) = ⊤ := by
   let B : MPTensor (Option α) (Fin D) := Kraus.oneStepAugment A X
   have hNB : Kraus.IsNormal B := by
     simpa [B] using isNormal_oneStepAugment_of_mem_wordSpan_one A hX hN
   have hInvB : IsUnit (B (none : Option α)) := by
     simpa [B, Kraus.oneStepAugment_none] using hInv
-  have hKraus : krausRank B = krausRank A := by
+  have hKraus : Kraus.krausRank B = Kraus.krausRank A := by
     simpa [B] using krausRank_oneStepAugment A hX
-  have hBtop : Kraus.wordSpan B (D ^ 2 - krausRank B + 1) = ⊤ :=
-    wordSpan_eq_top_of_isNormal_of_isUnit B (none : Option α) hInvB hNB
-  have hBtop' : Kraus.wordSpan B (D ^ 2 - krausRank A + 1) = ⊤ := by
+  have hBtop : Kraus.wordSpan B (D ^ 2 - Kraus.krausRank B + 1) = ⊤ :=
+    Kraus.wordSpan_eq_top_of_isNormal_of_isUnit B (none : Option α) hInvB hNB
+  have hBtop' : Kraus.wordSpan B (D ^ 2 - Kraus.krausRank A + 1) = ⊤ := by
     simpa [hKraus] using hBtop
-  have hEq : Kraus.wordSpan B (D ^ 2 - krausRank A + 1) =
-      Kraus.wordSpan A (D ^ 2 - krausRank A + 1) := by
-    simpa [B] using Kraus.wordSpan_oneStepAugment_eq A hX (D ^ 2 - krausRank A + 1)
+  have hEq : Kraus.wordSpan B (D ^ 2 - Kraus.krausRank A + 1) =
+      Kraus.wordSpan A (D ^ 2 - Kraus.krausRank A + 1) := by
+    simpa [B] using Kraus.wordSpan_oneStepAugment_eq A hX (D ^ 2 - Kraus.krausRank A + 1)
   rwa [hEq] at hBtop'
 
 /-- **Theorem 1, case (2)**: under the paper-faithful one-step subspace
-invertibility hypothesis, `iIndex A ≤ D ^ 2 - krausRank A + 1`.
+invertibility hypothesis, `iIndex A ≤ D ^ 2 - Kraus.krausRank A + 1`.
 
 Paper: arXiv:0909.5347, Theorem 1 case (2); Wolf, Theorem 6.9.
 -/
@@ -385,12 +385,12 @@ theorem iIndex_le_of_mem_wordSpan_one_of_isUnit
     {X : Matrix (Fin D) (Fin D) ℂ}
     (hX : X ∈ Kraus.wordSpan A 1)
     (hInv : IsUnit X) :
-    iIndex A ≤ D ^ 2 - krausRank A + 1 := by
-  have htop : Kraus.wordSpan A (D ^ 2 - krausRank A + 1) = ⊤ :=
+    iIndex A ≤ D ^ 2 - Kraus.krausRank A + 1 := by
+  have htop : Kraus.wordSpan A (D ^ 2 - Kraus.krausRank A + 1) = ⊤ :=
     wordSpan_eq_top_of_isNormal_of_mem_wordSpan_one_of_isUnit
       A hN hX hInv
   exact Nat.sInf_le
-    (show D ^ 2 - krausRank A + 1 ∈
+    (show D ^ 2 - Kraus.krausRank A + 1 ∈
         {n : ℕ | 0 < n ∧ Kraus.wordSpan A n = ⊤} from ⟨by omega, htop⟩)
 
 /-! ## Part 3: Case (1) — General bound via blocking
@@ -426,9 +426,9 @@ Paper: arXiv:0909.5347, Theorem 1; Wolf, Theorem 6.9.
 theorem iIndex_le_general_of_isNormal [NeZero D]
     (A : MPTensor α (Fin D))
     (hN : Kraus.IsNormal A) :
-    iIndex A ≤ (D ^ 2 - krausRank A + 1) * D ^ 2 := by
+    iIndex A ≤ (D ^ 2 - Kraus.krausRank A + 1) * D ^ 2 := by
   have hD_pos : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
-  exact (show iIndex A ≤ (D ^ 2 - krausRank A + 1) * D ^ 2 from by
+  exact (show iIndex A ≤ (D ^ 2 - Kraus.krausRank A + 1) * D ^ 2 from by
     -- Get a **positive-length** sharp nonzero-trace word
     have hexists := exists_nonzero_trace_word_of_isNormal_sharp_pos A hN
     obtain ⟨w, hw_pos, hw_len, hw_tr⟩ := hexists
@@ -449,33 +449,34 @@ theorem iIndex_le_general_of_isNormal [NeZero D]
     -- Case split on invertibility
     by_cases hInv : IsUnit (B σ₀)
     · -- B σ₀ is invertible: apply case (2) to blocked tensor, then permanence
-      have hInvTop := wordSpan_eq_top_of_isNormal_of_isUnit B σ₀ hInv hNB
+      have hInvTop := Kraus.wordSpan_eq_top_of_isNormal_of_isUnit B σ₀ hInv hNB
       -- Use permanence to extend to level D² (since D²-krausRank B+1 ≤ D²)
       have hD2top : Kraus.wordSpan B (D ^ 2) = ⊤ := by
         apply Kraus.wordSpan_eq_top_of_ge_of_isUnit B σ₀ hInv hInvTop
-        have hkB : krausRank B ≤ D ^ 2 := by
-          simpa [krausRank] using Kraus.wordSpan_finrank_le B 1
-        -- krausRank B ≥ 1 since B σ₀ is a unit (hence nonzero) in Kraus.wordSpan B 1
-        have hkB_pos : 1 ≤ krausRank B := by
-          rw [krausRank, Nat.one_le_iff_ne_zero]
+        have hkB : Kraus.krausRank B ≤ D ^ 2 := by
+          simpa [Kraus.krausRank] using Kraus.wordSpan_finrank_le B 1
+        -- Kraus.krausRank B ≥ 1 since B σ₀ is a unit (hence nonzero) in Kraus.wordSpan B 1
+        have hkB_pos : 1 ≤ Kraus.krausRank B := by
+          rw [Kraus.krausRank, Nat.one_le_iff_ne_zero]
           intro h0
           have hbot := Submodule.finrank_eq_zero.mp h0
           have hBmem : B σ₀ ∈ Kraus.wordSpan B 1 := Kraus.apply_mem_wordSpan_one B σ₀
           rw [hbot] at hBmem
           change B σ₀ = 0 at hBmem
           exact not_isUnit_zero (hBmem ▸ hInv)
+        unfold Kraus.krausRank at hkB hkB_pos
         omega
       -- Transfer: Kraus.wordSpan A (D² * n) = ⊤
       have hAtop : Kraus.wordSpan A (D ^ 2 * n) = ⊤ := by rwa [Kraus.wordSpan_block] at hD2top
       -- iIndex A ≤ D² * n ≤ D² * (D²-d'+1) = (D²-d'+1) * D²
       calc iIndex A ≤ D ^ 2 * n :=
           Nat.sInf_le ⟨Nat.mul_pos (pow_pos hD_pos 2) hn_pos, hAtop⟩
-        _ ≤ D ^ 2 * (D ^ 2 - krausRank A + 1) := by
+        _ ≤ D ^ 2 * (D ^ 2 - Kraus.krausRank A + 1) := by
             apply Nat.mul_le_mul_left; exact hw_len
-        _ = (D ^ 2 - krausRank A + 1) * D ^ 2 := Nat.mul_comm _ _
+        _ = (D ^ 2 - Kraus.krausRank A + 1) * D ^ 2 := Nat.mul_comm _ _
     · -- B σ₀ is not invertible: apply case (3) to blocked tensor
       have hNotInv : ¬ IsUnit (toLin' (B σ₀)) :=
-        fun h => hInv (Matrix.isUnit_toLin'_iff.mp h)
+        fun h => hInv (Matrix.isUnit_mulVecLin_iff.mp h)
       have hD2top : Kraus.wordSpan B (D ^ 2) = ⊤ :=
         wordSpan_eq_top_of_isNormal_of_noninvertible_eigenvector
           B hNB σ₀ hNotInv hφ hμ heigB
@@ -483,9 +484,9 @@ theorem iIndex_le_general_of_isNormal [NeZero D]
       have hAtop : Kraus.wordSpan A (D ^ 2 * n) = ⊤ := by rwa [Kraus.wordSpan_block] at hD2top
       calc iIndex A ≤ D ^ 2 * n :=
           Nat.sInf_le ⟨Nat.mul_pos (pow_pos hD_pos 2) hn_pos, hAtop⟩
-        _ ≤ D ^ 2 * (D ^ 2 - krausRank A + 1) := by
+        _ ≤ D ^ 2 * (D ^ 2 - Kraus.krausRank A + 1) := by
             apply Nat.mul_le_mul_left; exact hw_len
-        _ = (D ^ 2 - krausRank A + 1) * D ^ 2 := Nat.mul_comm _ _)
+        _ = (D ^ 2 - Kraus.krausRank A + 1) * D ^ 2 := Nat.mul_comm _ _)
 
 end MPSTensor
 

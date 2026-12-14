@@ -153,8 +153,8 @@ private theorem phaseFlipMPO_isTP :
     simp [Kraus.mapLM_apply, Kraus.adjointMapLM_apply, Kraus.adjointMap]
   rw [← Kraus.adjointMapLM_apply, ← hadj]
   have hMap : Kraus.transferMap phaseFlipTensor.toMPOTensor =
-      Kraus.transferMap phaseFlipTensor := by
-    rw [← MPOTensor.transferMap_eq_kraus_transferMap, MPSTensor.toMPOTensor_transferMap]
+      Kraus.transferMap phaseFlipTensor :=
+    MPSTensor.toMPOTensor_transferMap phaseFlipTensor
   rw [hMap, phaseFlipTensor_transferMap_adjoint]
   apply Matrix.ext
   intro i j
@@ -163,7 +163,7 @@ private theorem phaseFlipMPO_isTP :
 
 private theorem phaseFlipMPO_adjointFixedPoints_eq
     (n : ℕ) (hn : 0 < n) (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    (MPOTensor.transferMap phaseFlipTensor.toMPOTensor).adjoint X = X ↔
+    (Kraus.transferMap phaseFlipTensor.toMPOTensor).adjoint X = X ↔
       (blockedTransferMap phaseFlipTensor.toMPOTensor n).adjoint X = X := by
   rw [blockedTransferMap_eq_pow, MPSTensor.toMPOTensor_transferMap,
     phaseFlipTensor_transferMap_adjoint,
@@ -171,7 +171,7 @@ private theorem phaseFlipMPO_adjointFixedPoints_eq
   exact (phaseFlipTensor_transferMap_pow_fixed_iff hn X).symm
 
 private theorem phaseFlipMPO_one_fixed :
-    MPOTensor.transferMap phaseFlipTensor.toMPOTensor 1 = 1 := by
+    Kraus.transferMap phaseFlipTensor.toMPOTensor 1 = 1 := by
   rw [MPSTensor.toMPOTensor_transferMap]
   apply Matrix.ext
   intro i j
@@ -187,8 +187,7 @@ private theorem phaseFlipMPO_hasBlockedAdjointFixedPointAlgebraTower :
 private theorem phaseFlipMPO_not_isTransferIdempotent :
     ¬MPSTensor.IsTransferIdempotent phaseFlipTensor.toMPOTensor := by
   intro hIdem
-  rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem,
-    ← MPOTensor.transferMap_eq_kraus_transferMap] at hIdem
+  rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem] at hIdem
   let X : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 0, 0]
   have hEntry := congrArg (fun E => E X 0 1) hIdem
   simp only [mul_apply_eq_comp, MPSTensor.toMPOTensor_transferMap] at hEntry
@@ -211,7 +210,7 @@ formula and the length-one idempotent trace identity, neither of which is part
 of `HasBlockedAdjointFixedPointAlgebraTower`. -/
 theorem exists_hasBlockedAdjointFixedPointAlgebraTower_not_isTransferIdempotent :
     ∃ (M : MPOTensor 2 2) (ρ : Matrix (Fin 2) (Fin 2) ℂ),
-      Kraus.IsTP M ∧ ρ.PosDef ∧ MPOTensor.transferMap M ρ = ρ ∧
+      Kraus.IsTP M ∧ ρ.PosDef ∧ Kraus.transferMap M ρ = ρ ∧
         HasBlockedAdjointFixedPointAlgebraTower M ∧ ¬ MPSTensor.IsTransferIdempotent M :=
   ⟨phaseFlipTensor.toMPOTensor, 1, phaseFlipMPO_isTP,
     Matrix.PosDef.one (n := Fin 2) (R := ℂ), phaseFlipMPO_one_fixed,

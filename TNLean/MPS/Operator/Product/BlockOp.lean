@@ -38,7 +38,7 @@ of `Kraus.block M L` along `(Equiv.arrowProdEquivProdArrow (Fin L) _ _).symm`.
 * `MPTensor.blockOp_blockOp`, `MPOTensor.evalWord_blockOp_ofFn`,
   `MPOTensor.reindexPhysical_nestedBlockEquiv_blockOp_blockOp`: word evaluation and iterated
   blocking.
-* `MPTensor.transferMap_blockOp`, `MPOTensor.transferMap_blockOp`,
+* `MPTensor.transferMap_blockOp`,
   `MPTensor.isInjective_blockOp_iff`, `MPTensor.blockOp_smul`,
   `MPTensor.continuous_blockOp`, `Continuous.blockOp`: algebraic, injectivity, transfer, and
   continuity properties.
@@ -279,12 +279,6 @@ theorem reindexPhysical_nestedBlockEquiv_blockOp_blockOp (M : MPTensor (α × α
     simp only [MPSTensor.nestedBlockEquiv, Equiv.trans_apply, Equiv.apply_symm_apply]
     exact (List.ofFn_congr (Nat.mul_comm e m).symm f).symm
   rw [hcfg σ, hcfg τ]
-
-/-- The MPO transfer map of a blocked operator tensor is the `L`-th power of the transfer map. -/
-theorem transferMap_blockOp [Fintype α] (M : MPTensor (α × α) (Fin D)) (L : ℕ) :
-    transferMap (M.blockOp L) = transferMap M ^ L := by
-  rw [transferMap_eq_kraus_transferMap, transferMap_eq_kraus_transferMap]
-  exact MPTensor.transferMap_blockOp M L
 
 /-- Closing a chain of `N` blocked operator tensors gives the closed chain of length `N * L`,
 reindexed by `Kraus.blockConfigEquiv`.

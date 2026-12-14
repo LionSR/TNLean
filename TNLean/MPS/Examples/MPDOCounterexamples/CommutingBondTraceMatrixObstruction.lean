@@ -241,14 +241,13 @@ lemma traceMatrix_not_isPrimitive : ¬ Matrix.IsPrimitive traceMatrix := by
 one-dimensional bond algebra. -/
 lemma kraus_transferMap_tensor :
     Kraus.transferMap tensor = LinearMap.id := by
-  rw [← transferMap_eq_kraus_transferMap]
   apply LinearMap.ext
   intro X
-  rw [transferMap_apply]
+  rw [Kraus.transferMap_apply, Fintype.sum_prod_type]
   ext a b
   fin_cases a
   fin_cases b
-  simp [tensor, sectorWeight, Fin.sum_univ_two, Matrix.mul_apply]
+  simp [tensor, sectorWeight, Matrix.mul_apply]
 
 /-- The source tensor is normal. -/
 lemma tensor_isNormalTensor : MPTensor.IsNormalTensor tensor := by
@@ -281,7 +280,7 @@ lemma physTraceTransfer_tensor : physTraceTransfer tensor = 1 := by
   ext a b
   fin_cases a
   fin_cases b
-  simp [physTraceTransfer, tensor, sectorWeight, Fin.sum_univ_two]
+  simp [physTraceTransfer, tensor, sectorWeight]
 
 /-- The product tensor has source zero correlation length. -/
 lemma tensor_isSourceZCL : IsSourceZCL tensor := by

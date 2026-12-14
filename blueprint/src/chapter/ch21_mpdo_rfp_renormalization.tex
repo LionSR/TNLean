@@ -862,14 +862,14 @@ leaving the remaining sites unchanged.
     \label{thm:to_mpo_transfer_map}
     \lean{MPSTensor.toMPOTensor_transferMap}
     \leanok
-    \uses{def:to_mpo_tensor,def:mpo_transfer_map,def:transfer_map}
+    \uses{def:to_mpo_tensor,def:transfer_map}
     The transfer map of the diagonal MPO associated to $A$ agrees with the
     original MPS transfer map: $\E_{A^{\mathrm{MPO}}}=\E_A$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{def:to_mpo_tensor,def:mpo_transfer_map,def:transfer_map}
+    \uses{def:to_mpo_tensor,def:transfer_map}
     In the double sum defining $\E_{A^{\mathrm{MPO}}}$, all off-diagonal terms
     vanish because $M^{ij}=0$ for $i\ne j$, while the diagonal terms are
     exactly $A^iX(A^i)^\dagger$. Thus only the sum over $i$ remains, which

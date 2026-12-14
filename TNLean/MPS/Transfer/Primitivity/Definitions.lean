@@ -95,8 +95,6 @@ in the notation of the source: `S_n(A)`, `i(A)` and `q(E_A)`.
 
 ## Main definitions
 
-* `krausRank A`: the dimension of `S₁(A) = Kraus.wordSpan A 1`, i.e.
-  `dim(span{A₁,…,Aₐ})`.
 * `iIndex A`: `sInf {n | 0 < n ∧ S_n(A) = M_D(ℂ)}`, the positive
   full-Kraus-rank index `i(A)`.
 * `qIndex A`: `sInf {q | 0 < q ∧ ∀ φ ≠ 0, H_q(A,φ) = ℂ^D}`, the positive
@@ -128,16 +126,6 @@ open Matrix MPSTensor Module
 namespace MPSTensor
 
 variable {α : Type*} {D : ℕ}
-
-/-! ## Kraus rank -/
-
-/-- **Kraus rank** of an MPS tensor: the dimension of `S₁(A)`, the span of
-`{A₁, …, Aₐ}`.
-
-Paper notation: this is `dim(S₁(A))`.
-(arXiv:0909.5347, Section II) -/
-noncomputable def krausRank (A : MPTensor α (Fin D)) : ℕ :=
-  Module.finrank ℂ (Kraus.wordSpan A 1)
 
 /-! ## Index definitions -/
 

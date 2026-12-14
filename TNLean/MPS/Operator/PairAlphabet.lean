@@ -11,9 +11,9 @@ import TNLean.MPS.Operator.Product.OperatorProduct
 An operator tensor `M : MPOTensor d D` is the tensor `MPTensor (Fin d × Fin d) (Fin D)` whose
 physical basis is the pair alphabet of ket and bra indices, so every statement about tensors
 applies to it with the letter `M (i, j)`. This file relates the tensor-level objects of `M` on
-that alphabet (the word evaluation `Kraus.evalWord M`, the coefficients `MPTensor.mpv M`, the
-transfer map `Kraus.transferMap M`) to the operator-level objects (`MPOTensor.evalWord` on a ket
-word and a bra word, the periodic operator `MPOTensor.mpo`, `MPOTensor.transferMap`).
+that alphabet (the word evaluation `Kraus.evalWord M`, the coefficients `MPTensor.mpv M`, and
+the transfer map `Kraus.transferMap M`) to the operator-level objects (`MPOTensor.evalWord` on a
+ket word and a bra word, and the periodic operator `MPOTensor.mpo`).
 
 ## Main results
 
