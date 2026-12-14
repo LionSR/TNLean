@@ -153,12 +153,12 @@ lemma witnessM_entry (i j : Fin 2) :
 /-- The transfer map of the witness MPO is `½ • id`: its leading eigenvalue is `½`,
 not `1`, reflecting the maximally mixed reduced state. -/
 lemma transferMap_witnessM :
-    transferMap witnessM = (2⁻¹ : ℂ) • LinearMap.id := by
+    Kraus.transferMap witnessM = (2⁻¹ : ℂ) • LinearMap.id := by
   refine LinearMap.ext fun X => ?_
   ext a b
   obtain rfl : a = 0 := Subsingleton.elim a 0
   obtain rfl : b = 0 := Subsingleton.elim b 0
-  rw [transferMap_apply]
+  rw [Kraus.transferMap_apply, Fintype.sum_prod_type]
   simp only [Matrix.sum_apply, Fin.sum_univ_two, Matrix.add_apply, Matrix.mul_apply,
     Fin.sum_univ_one, Matrix.conjTranspose_apply, witnessM_entry, LinearMap.smul_apply,
     LinearMap.id_apply, Matrix.smul_apply, smul_eq_mul]
@@ -200,8 +200,7 @@ theorem exists_isPRFP_not_isTransferIdempotent :
   refine ⟨witnessM, ⟨2, 1, witnessA, (finProdFinEquiv (m := 1) (n := 1)).symm, fun _ _ => rfl,
     witnessAcombined_isTransferIdempotent⟩, ?_⟩
   intro hIdem
-  rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem,
-    ← transferMap_eq_kraus_transferMap, transferMap_witnessM] at hIdem
+  rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem, transferMap_witnessM] at hIdem
   have hfun := LinearMap.congr_fun hIdem (1 : Matrix (Fin 1) (Fin 1) ℂ)
   have hc := congrFun (congrFun hfun 0) 0
   simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply, smul_smul,

@@ -71,12 +71,12 @@ noncomputable def blockedTransferMap (M : MPOTensor d D) (n : ℕ) :
 /-- Blocking an MPO tensor on the pair alphabet raises the transfer map to the corresponding
 power. -/
 @[simp] theorem blockedTransferMap_eq_pow (M : MPOTensor d D) (n : ℕ) :
-    blockedTransferMap M n = (transferMap M) ^ n := by
-  rw [blockedTransferMap, Kraus.transferMap_block, transferMap_eq_kraus_transferMap]
+    blockedTransferMap M n = (Kraus.transferMap M) ^ n := by
+  rw [blockedTransferMap, Kraus.transferMap_block]
 
 /-- At blocked size `1`, the blocked transfer map is the original transfer map. -/
 @[simp] theorem blockedTransferMap_one (M : MPOTensor d D) :
-    blockedTransferMap M 1 = transferMap M := by
+    blockedTransferMap M 1 = Kraus.transferMap M := by
   rw [blockedTransferMap_eq_pow (M := M), pow_one]
 
 /-- Transfer-retract datum at blocked size `n`.
@@ -142,8 +142,7 @@ noncomputable def ofBlockedTransferMapIdempotent
 /-- A level-`1` transfer retract implies doubled-index transfer-map idempotence. -/
 theorem isTransferIdempotent (F : TransferRetractData M 1) :
     MPSTensor.IsTransferIdempotent M := by
-  rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem, Module.End.mul_eq_comp,
-    ← transferMap_eq_kraus_transferMap]
+  rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem, Module.End.mul_eq_comp]
   simpa only [blockedTransferMap_one] using F.blockedTransferMap_idempotent
 
 end TransferRetractData
@@ -163,8 +162,7 @@ theorem transferRetractData_one_iff_isTransferIdempotent (M : MPOTensor d D) :
   · rintro ⟨F⟩
     exact F.isTransferIdempotent
   · intro hM
-    rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem, Module.End.mul_eq_comp,
-      ← transferMap_eq_kraus_transferMap] at hM
+    rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem, Module.End.mul_eq_comp] at hM
     exact ⟨TransferRetractData.ofBlockedTransferMapIdempotent
       (M := M) (n := 1) (by simpa only [blockedTransferMap_one] using hM)⟩
 
@@ -172,9 +170,8 @@ theorem transferRetractData_one_iff_isTransferIdempotent (M : MPOTensor d D) :
 transfer map coincides with the original transfer map. -/
 theorem blockedTransferMap_eq_transferMap_of_isTransferIdempotent {M : MPOTensor d D}
     (hM : MPSTensor.IsTransferIdempotent M) {n : ℕ} (hn : 0 < n) :
-    blockedTransferMap M n = transferMap M := by
-  have hIdem : IsIdempotentElem (transferMap M) := by
-    rwa [transferMap_eq_kraus_transferMap]
+    blockedTransferMap M n = Kraus.transferMap M := by
+  have hIdem : IsIdempotentElem (Kraus.transferMap M) := hM
   simpa only [blockedTransferMap_eq_pow] using hIdem.pow_eq (Nat.ne_of_gt hn)
 
 /-- Under doubled-index transfer-map idempotence, every positive blocked
@@ -183,8 +180,7 @@ theorem blockedTransferMap_idempotent_of_isTransferIdempotent {M : MPOTensor d D
     (hM : MPSTensor.IsTransferIdempotent M) {n : ℕ} (hn : 0 < n) :
     blockedTransferMap M n ∘ₗ blockedTransferMap M n = blockedTransferMap M n := by
   rw [blockedTransferMap_eq_transferMap_of_isTransferIdempotent hM hn]
-  rwa [MPSTensor.IsTransferIdempotent, IsIdempotentElem,
-    ← transferMap_eq_kraus_transferMap] at hM
+  exact hM
 
 /-- Doubled-index transfer-map idempotence gives transfer-retract data at every
 positive blocking size. -/

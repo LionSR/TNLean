@@ -31,8 +31,6 @@ Verstraete):
 * `MPOTensor.reindexPhysicalConfigEquiv`: the induced sitewise equivalence on
   physical configurations.
 * `MPOTensor.normalizedMPO`: the operator family divided by its trace.
-* `MPOTensor.transferMap`: the MPO transfer map
-  `E_M(X) = ∑_{i,j} M^{ij} X (M^{ij})†`.
 * `MPOTensor.IsHermitian`: local hermiticity predicate on the tensor.
 * `MPOTensor.adjointTensor`: the adjoint tensor `(M†)^{ij} = (M^{ji})†`, which
   generates the adjoint operator family up to spatial reflection.
@@ -344,36 +342,6 @@ theorem mpo_adjointTensor (M : MPTensor (α × α) (Fin D)) {N : ℕ} (σ τ : F
   rw [evalWord_adjointTensor M _ _ (by simp), ← Matrix.trace_conjTranspose,
     List.ofFn_reverse τ, List.ofFn_reverse σ]
   rfl
-
-/-! ### Transfer map -/
-
-/-- The **MPO transfer map** associated to an MPO tensor `M`:
-$$E_M(X) = \sum_{i,j} M^{ij} \, X \, (M^{ij})^\dagger.$$ -/
-noncomputable def transferMap [Fintype α] (M : MPTensor (α × α) (Fin D)) :
-    Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
-  ∑ i : α, ∑ j : α,
-    (LinearMap.mulLeft ℂ (M (i, j))).comp (LinearMap.mulRight ℂ (M (i, j))ᴴ)
-
-lemma transferMap_apply [Fintype α] (M : MPTensor (α × α) (Fin D))
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    transferMap M X = ∑ i : α, ∑ j : α, M (i, j) * X * (M (i, j))ᴴ := by
-  simp only [transferMap, LinearMap.sum_apply, LinearMap.comp_apply,
-    LinearMap.mulLeft_apply, LinearMap.mulRight_apply, Matrix.mul_assoc]
-
-/-- The transfer map of an operator tensor is the transfer map of the tensor on the pair
-alphabet. -/
-theorem transferMap_eq_kraus_transferMap [Fintype α] (M : MPTensor (α × α) (Fin D)) :
-    transferMap M = Kraus.transferMap M := by
-  refine LinearMap.ext fun X => ?_
-  rw [transferMap_apply, Kraus.transferMap_apply]
-  exact (Fintype.sum_prod_type' fun i j ↦ M (i, j) * X * (M (i, j))ᴴ).symm
-
-/-- The transfer map of an MPO preserves positive semidefiniteness. -/
-theorem transferMap_pos [Fintype α] (M : MPTensor (α × α) (Fin D))
-    {X : Matrix (Fin D) (Fin D) ℂ} (hX : X.PosSemidef) :
-    (transferMap M X).PosSemidef := by
-  rw [transferMap_eq_kraus_transferMap]
-  exact Kraus.transferMap_pos M hX
 
 /-! ### MPDO: global positivity -/
 

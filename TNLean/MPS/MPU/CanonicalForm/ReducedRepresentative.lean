@@ -197,8 +197,8 @@ theorem mpo_virtualSandwich_reducedProjection_eq
 private theorem transferMap_virtualSandwich_projection [Fintype α]
     (W : MPTensor (α × α) (Fin D)) (T : Matrix (Fin D) (Fin D) ℂ) (hT : T.IsHermitian)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    transferMap (virtualSandwich T W T) X =
-      T * transferMap W (T * X * T) * T := by
+    Kraus.transferMap (virtualSandwich T W T) X =
+      T * Kraus.transferMap W (T * X * T) * T := by
   simpa only [hT.eq] using transferMap_virtualSandwich T W T X
 
 /-- The reduced tensor has the compressed rank-one transfer formula.
@@ -217,9 +217,9 @@ normalized statement is
 Source: arXiv:1703.09188, Proposition IV.5, lines 747--752 and 778--781. -/
 theorem transferMap_virtualSandwich_reducedProjection [Fintype α]
     (W : MPTensor (α × α) (Fin D)) (L R P Q : Matrix (Fin D) (Fin D) ℂ)
-    (hTransfer : ∀ X, transferMap W X = Matrix.trace (L * X) • R)
+    (hTransfer : ∀ X, Kraus.transferMap W X = Matrix.trace (L * X) • R)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    transferMap (virtualSandwich (Matrix.reducedProjection P Q) W
+    Kraus.transferMap (virtualSandwich (Matrix.reducedProjection P Q) W
       (Matrix.reducedProjection P Q)) X =
       Matrix.trace ((Matrix.reducedProjection P Q * L *
         Matrix.reducedProjection P Q) * X) •

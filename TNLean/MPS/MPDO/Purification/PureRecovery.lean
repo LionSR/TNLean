@@ -78,16 +78,15 @@ theorem rank_mpo_toMPOTensor (A : MPSTensor d D) (N : ℕ) :
 /-- The transfer map of the diagonal pure-state embedding is exactly the
 original MPS transfer map. -/
 @[simp] theorem toMPOTensor_transferMap (A : MPSTensor d D) :
-    MPOTensor.transferMap A.toMPOTensor = Kraus.transferMap A := by
+    Kraus.transferMap A.toMPOTensor = Kraus.transferMap A := by
   ext X
-  rw [MPOTensor.transferMap_apply, Kraus.transferMap_apply]
+  rw [Kraus.transferMap_apply, Fintype.sum_prod_type, Kraus.transferMap_apply]
   simp [toMPOTensor]
 
 /-- For a pure MPS viewed as a diagonal MPO, transfer-map idempotence is
 exactly the original pure-state transfer-map idempotence. -/
 theorem isTransferIdempotent_toMPOTensor_iff (A : MPSTensor d D) :
     IsTransferIdempotent A.toMPOTensor ↔ IsTransferIdempotent A := by
-  rw [IsTransferIdempotent, IsTransferIdempotent, ← MPOTensor.transferMap_eq_kraus_transferMap,
-    toMPOTensor_transferMap]
+  rw [IsTransferIdempotent, IsTransferIdempotent, toMPOTensor_transferMap]
 
 end MPSTensor

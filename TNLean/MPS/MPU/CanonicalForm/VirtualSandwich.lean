@@ -83,9 +83,9 @@ This identity requires no invertibility or projection hypotheses. -/
 theorem transferMap_virtualSandwich [Fintype α]
     (A : Matrix (Fin D) (Fin D) ℂ) (U : MPTensor (α × α) (Fin D))
     (B X : Matrix (Fin D) (Fin D) ℂ) :
-    transferMap (virtualSandwich A U B) X =
-      A * transferMap U (B * X * Bᴴ) * Aᴴ := by
-  simp only [transferMap_apply, virtualSandwich_apply, Matrix.conjTranspose_mul,
+    Kraus.transferMap (virtualSandwich A U B) X =
+      A * Kraus.transferMap U (B * X * Bᴴ) * Aᴴ := by
+  simp only [Kraus.transferMap_apply, virtualSandwich, Matrix.conjTranspose_mul,
     Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc]
 
 /-- The first raw source cut of a virtual sandwich is
@@ -148,10 +148,11 @@ private lemma isUnit_det_one_kronecker [Fintype α] [DecidableEq α]
 /-- Invertible virtual matrices preserve the right source rank.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 786--804. -/
-theorem rightRank_virtualSandwich [Fintype α] (A : Matrix (Fin D) (Fin D) ℂ)
+theorem rightRank_virtualSandwich [Finite α] (A : Matrix (Fin D) (Fin D) ℂ)
     (U : MPTensor (α × α) (Fin D)) (B : Matrix (Fin D) (Fin D) ℂ)
     (hA : IsUnit A) (hB : IsUnit B) :
     r[virtualSandwich A U B] = r[U] := by
+  have := Fintype.ofFinite α
   classical
   rw [rightRank, sourceCutM₁_virtualSandwich]
   rw [Matrix.rank_mul_eq_left_of_isUnit_det _ _
@@ -162,10 +163,11 @@ theorem rightRank_virtualSandwich [Fintype α] (A : Matrix (Fin D) (Fin D) ℂ)
 /-- Invertible virtual matrices preserve the left source rank.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 786--804. -/
-theorem leftRank_virtualSandwich [Fintype α] (A : Matrix (Fin D) (Fin D) ℂ)
+theorem leftRank_virtualSandwich [Finite α] (A : Matrix (Fin D) (Fin D) ℂ)
     (U : MPTensor (α × α) (Fin D)) (B : Matrix (Fin D) (Fin D) ℂ)
     (hA : IsUnit A) (hB : IsUnit B) :
     ℓ[virtualSandwich A U B] = ℓ[U] := by
+  have := Fintype.ofFinite α
   classical
   rw [leftRank, sourceCutM₂_virtualSandwich]
   rw [Matrix.rank_mul_eq_left_of_isUnit_det _ _ (isUnit_det_one_kronecker (α := α) B hB)]

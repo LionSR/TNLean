@@ -451,10 +451,6 @@ theorem disjoint_outer_footprint {p : SquarePatch pos q} {l : List (SquarePatch 
   obtain ⟨b, hb, hxb⟩ := mem_footprint.mp hx'
   exact Finset.disjoint_left.mp (List.rel_of_pairwise_cons h hb) hx hxb
 
-theorem PairwiseDisjointOuter.of_cons {p : SquarePatch pos q} {l : List (SquarePatch pos q)}
-    (h : PairwiseDisjointOuter (p :: l)) : PairwiseDisjointOuter l :=
-  List.Pairwise.of_cons h
-
 theorem projProd_mem_supportedOperators :
     (l : List (SquarePatch pos q)) →
         projProd l ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (footprint l)
@@ -479,7 +475,7 @@ theorem projProd_isStarProjection :
   | [], _ => by simp [projProd]
   | p :: l, h => by
     rw [projProd, List.map_cons, List.prod_cons]
-    exact p.proj_isStarProjection.mul (projProd_isStarProjection l h.of_cons)
+    exact p.proj_isStarProjection.mul (projProd_isStarProjection l (List.Pairwise.of_cons h))
       (ManyBody.commute_of_mem_supportedOperators_of_disjoint p.proj_mem_supportedOperators
           (projProd_mem_supportedOperators l) (disjoint_outer_footprint h))
 
@@ -607,7 +603,7 @@ theorem exists_tagEquiv_of_perm [NeZero q] {l l' : List (Hole pos q Party)}
   induction hp with
   | nil => exact ⟨Equiv.refl _, fun _ => rfl⟩
   | cons h _ ih =>
-    obtain ⟨e, he⟩ := ih (PairwiseDisjointOuter.of_cons hd)
+    obtain ⟨e, he⟩ := ih (List.Pairwise.of_cons hd)
     refine ⟨(Equiv.refl h.patch.Tag).prodCongr e, fun t => ?_⟩
     change h.patch.branch t.1 * rawProd _ (e t.2) = h.patch.branch t.1 * rawProd _ t.2
     rw [he]
@@ -646,7 +642,7 @@ theorem sum_rawProd_conjTranspose_mul_self [NeZero q] :
     change ∑ _t : Unit, (1 : Matrix (ι → Fin q) (ι → Fin q) ℂ)ᴴ * 1 = 1
     simp
   | h :: l, hl => by
-    have ih := sum_rawProd_conjTranspose_mul_self l hl.of_cons
+    have ih := sum_rawProd_conjTranspose_mul_self l (List.Pairwise.of_cons hl)
     have hc (t : TagSpace l) : Commute h.patch.proj (rawProd l t)ᴴ :=
       ManyBody.commute_of_mem_supportedOperators_of_disjoint h.patch.proj_mem_supportedOperators
           (rawProd_conjTranspose_mem_supportedOperators l t) (disjoint_outer_footprint hl)
