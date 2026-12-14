@@ -8,7 +8,7 @@ import Mathlib.Data.Fintype.Pi
 import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 import QICLean.Analysis.Norm.CStarCompletion
 import QICLean.ManyBody.Sites.Subregion
-import TNLean.QCA.SupportAlgebra.SupportAlgebraCovariance
+import TNLean.QCA.SupportAlgebra.SiteIndexedSupportAlgebra
 
 /-!
 # Arbitrary-dimensional non-invertible QCA support-algebra covariance
@@ -105,8 +105,8 @@ noncomputable def localInclusion {Λ Γ : Finset V} (h : Λ ⊆ Γ) :
 
 private lemma localInclusion_apply {Λ Γ : Finset V} (h : Λ ⊆ Γ) (A : LocalAlgebra V α Λ)
     (x y : Config V α Γ) :
-    localInclusion h A x y = if ∀ w : {v // v ∈ Γ}, w.1 ∉ Λ → x w = y w then
-      A (fun w ↦ x ⟨w.1, h w.2⟩) (fun w ↦ y ⟨w.1, h w.2⟩) else 0 :=
+    localInclusion h A x y = if ∀ w : {v // v ∈ Γ}, w.val ∉ Λ → x w = y w then
+      A (fun w ↦ x ⟨w.val, h w.property⟩) (fun w ↦ y ⟨w.val, h w.property⟩) else 0 :=
   ManyBody.subregionPlace_apply (X := fun _ : V ↦ α) h A x y
 private lemma localInclusion_injective [Nonempty α] {Λ Γ : Finset V} (h : Λ ⊆ Γ) :
     Function.Injective (localInclusion (V := V) (α := α) h) :=
@@ -130,7 +130,7 @@ private lemma localTranslation_localInclusion [AddCommGroup V] (a : V) {Λ Γ : 
   let e := Finset.equivMap (Equiv.addRight a).toEmbedding Γ
   refine if_congr ⟨fun hxy w hw ↦ ?_, fun hxy w hw ↦ ?_⟩ (congrArg₂ A ?_ ?_) rfl
   · have h1 : x (e (e.symm w)) = y (e (e.symm w)) := hxy (e.symm w) fun hm ↦ hw <| by
-      have hew : (e.symm w).1 + a = w.1 := congrArg Subtype.val (e.apply_symm_apply w)
+      have hew : (e.symm w).val + a = w.val := congrArg Subtype.val (e.apply_symm_apply w)
       rw [mem_translateRegion, ← eq_sub_of_add_eq hew]; exact hm
     rwa [e.apply_symm_apply] at h1
   · exact hxy (e w) fun hm ↦ hw <| by
@@ -139,13 +139,13 @@ private lemma localTranslation_localInclusion [AddCommGroup V] (a : V) {Λ Γ : 
   · funext i; dsimp [configTranslation]; congr 1
 private def disjointUnionConfigEquiv {Δ Γ : Finset V} (hΔΓ : Disjoint Δ Γ) :
     Config V α (Δ ∪ Γ) ≃ Config V α Δ × Config V α Γ where
-  toFun x := (fun i ↦ x ⟨i.1, Finset.mem_union_left Γ i.2⟩,
-    fun j ↦ x ⟨j.1, Finset.mem_union_right Δ j.2⟩)
-  invFun p k := if hk : k.1 ∈ Δ then p.1 ⟨k.1, hk⟩
-    else p.2 ⟨k.1, (Finset.mem_union.mp k.2).resolve_left hk⟩
+  toFun x := (fun i ↦ x ⟨i.val, Finset.mem_union_left Γ i.property⟩,
+    fun j ↦ x ⟨j.val, Finset.mem_union_right Δ j.property⟩)
+  invFun p k := if hk : k.val ∈ Δ then p.1 ⟨k.val, hk⟩
+    else p.2 ⟨k.val, (Finset.mem_union.mp k.property).resolve_left hk⟩
   left_inv x := by funext k; dsimp; split_ifs <;> rfl
-  right_inv p := Prod.ext (by funext i; simp [i.2])
-    (by funext j; simp [hΔΓ.notMem_of_mem_right_finset j.2])
+  right_inv p := Prod.ext (by funext i; simp [i.property])
+    (by funext j; simp [hΔΓ.notMem_of_mem_right_finset j.property])
 
 /-- Bipartite matrix coordinates for \(\mathcal A(\Delta\cup\Gamma)\) on disjoint regions
 (SW lines 270--278 and 1137--1169). -/
@@ -167,10 +167,10 @@ private lemma bipartiteEquiv_symm_left {Δ Γ : Finset V} (hΔΓ : Disjoint Δ �
     Matrix.one_apply, mul_ite, mul_one, mul_zero]
   refine if_congr ⟨fun h ↦ funext fun j ↦ ?_,
       fun h w hw ↦ by simp [disjointUnionConfigEquiv, hw, h]⟩
-    (congrArg₂ M (funext fun i ↦ by simp [disjointUnionConfigEquiv, i.2])
-      (funext fun i ↦ by simp [disjointUnionConfigEquiv, i.2])) rfl
-  have hj := hΔΓ.notMem_of_mem_right_finset j.2
-  simpa [disjointUnionConfigEquiv, hj] using h ⟨j.1, Finset.mem_union_right Δ j.2⟩ hj
+    (congrArg₂ M (funext fun i ↦ by simp [disjointUnionConfigEquiv, i.property])
+      (funext fun i ↦ by simp [disjointUnionConfigEquiv, i.property])) rfl
+  have hj := hΔΓ.notMem_of_mem_right_finset j.property
+  simpa [disjointUnionConfigEquiv, hj] using h ⟨j.val, Finset.mem_union_right Δ j.property⟩ hj
 private lemma bipartiteEquiv_symm_right {Δ Γ : Finset V} (hΔΓ : Disjoint Δ Γ)
     (M : Matrix (Config V α Γ) (Config V α Γ) ℂ) :
     (bipartiteLocalAlgebraEquiv hΔΓ).symm (Matrix.rightKroneckerEmbed M) =
@@ -182,13 +182,13 @@ private lemma bipartiteEquiv_symm_right {Δ Γ : Finset V} (hΔΓ : Disjoint Δ 
   rw [localInclusion_apply, Matrix.rightKroneckerEmbed_apply, Matrix.kroneckerMap_apply,
     Matrix.one_apply, ite_mul, one_mul, zero_mul]
   refine if_congr ⟨fun h ↦ funext fun i ↦ ?_, fun h w hw ↦ by
-      simp [disjointUnionConfigEquiv, (Finset.mem_union.mp w.2).resolve_right hw, h]⟩
+      simp [disjointUnionConfigEquiv, (Finset.mem_union.mp w.property).resolve_right hw, h]⟩
     (congrArg₂ M (funext fun j ↦ by
-        simp [disjointUnionConfigEquiv, hΔΓ.notMem_of_mem_right_finset j.2])
+        simp [disjointUnionConfigEquiv, hΔΓ.notMem_of_mem_right_finset j.property])
       (funext fun j ↦ by
-        simp [disjointUnionConfigEquiv, hΔΓ.notMem_of_mem_right_finset j.2])) rfl
-  simpa [disjointUnionConfigEquiv, i.2] using
-    h ⟨i.1, Finset.mem_union_left Γ i.2⟩ (hΔΓ.notMem_of_mem_left_finset i.2)
+        simp [disjointUnionConfigEquiv, hΔΓ.notMem_of_mem_right_finset j.property])) rfl
+  simpa [disjointUnionConfigEquiv, i.property] using
+    h ⟨i.val, Finset.mem_union_left Γ i.property⟩ (hΔΓ.notMem_of_mem_left_finset i.property)
 end LocalMaps
 
 /-! ### Algebraic local algebra and quasi-local C⋆-algebra on an additive lattice -/
@@ -272,11 +272,11 @@ instance instCStarRingAlgebraicLocalAlgebra (V α : Type*) [DecidableEq V] [Fint
 private lemma localObservable_reindex_eq {Λ U W : Finset V} (h : U = W)
     (e₁ : Config V α Λ ≃ Config V α U) (e₂ : Config V α Λ ≃ Config V α W)
     (he : ∀ (x : Config V α W) (i : Λ),
-      e₁.symm (fun w ↦ x ⟨w.1, h.le w.2⟩) i = e₂.symm x i) (A : LocalAlgebra V α Λ) :
+      e₁.symm (fun w ↦ x ⟨w.val, h.le w.property⟩) i = e₂.symm x i) (A : LocalAlgebra V α Λ) :
     localObservable V α U (CStarMatrix.reindexₐ ℂ ℂ e₁ A) =
       localObservable V α W (CStarMatrix.reindexₐ ℂ ℂ e₂ A) := by
   rw [← localObservable_localInclusion h.le]; congr 1; ext x y
-  rw [localInclusion_apply, ite_eq_left fun w hw ↦ absurd (h.ge w.2) hw]
+  rw [localInclusion_apply, ite_eq_left fun w hw ↦ absurd (h.ge w.property) hw]
   exact congrArg₂ A (funext (he x)) (funext (he y))
 private noncomputable def algebraicLocalTranslationHom [AddCommGroup V] (a : V) :
     AlgebraicLocalAlgebra V α →⋆ₐ[ℂ] AlgebraicLocalAlgebra V α :=
@@ -531,21 +531,21 @@ private lemma bipartiteSlice_localInclusion_union_right {Δ Γ₀ Γ : Finset V}
     (A₀ : LocalAlgebra V α (Δ ∪ Γ₀)) (i j : Config V α Γ) :
     Matrix.bipartiteSlice (bipartiteLocalAlgebraEquiv hΔΓ
         (localInclusion (Finset.union_subset_union_right hsub) A₀)) i j =
-      if ∀ w : Γ, w.1 ∉ Γ₀ → i w = j w then
+      if ∀ w : Γ, w.val ∉ Γ₀ → i w = j w then
         Matrix.bipartiteSlice (bipartiteLocalAlgebraEquiv hΔΓ₀ A₀)
-          (fun k ↦ i ⟨k.1, hsub k.2⟩) (fun k ↦ j ⟨k.1, hsub k.2⟩) else 0 := by
+          (fun k ↦ i ⟨k.val, hsub k.property⟩) (fun k ↦ j ⟨k.val, hsub k.property⟩) else 0 := by
   ext p q
   change localInclusion (Finset.union_subset_union_right hsub) A₀
       ((disjointUnionConfigEquiv hΔΓ).symm (p, i))
       ((disjointUnionConfigEquiv hΔΓ).symm (q, j)) = _
   rw [localInclusion_apply, Matrix.ite_apply, Matrix.zero_apply]
   refine if_congr ⟨fun h w hw ↦ ?_, fun h w hw ↦ ?_⟩ rfl rfl
-  · have hwΔ := hΔΓ.notMem_of_mem_right_finset w.2
+  · have hwΔ := hΔΓ.notMem_of_mem_right_finset w.property
     simpa [disjointUnionConfigEquiv, hwΔ] using
-      h ⟨w.1, Finset.mem_union_right Δ w.2⟩ (by simp [hwΔ, hw])
-  · have hwΔ : w.1 ∉ Δ := fun hm ↦ hw (Finset.mem_union_left Γ₀ hm)
+      h ⟨w.val, Finset.mem_union_right Δ w.property⟩ (by simp [hwΔ, hw])
+  · have hwΔ : w.val ∉ Δ := fun hm ↦ hw (Finset.mem_union_left Γ₀ hm)
     simpa [disjointUnionConfigEquiv, hwΔ] using
-      h ⟨w.1, (Finset.mem_union.mp w.2).resolve_left hwΔ⟩
+      h ⟨w.val, (Finset.mem_union.mp w.property).resolve_left hwΔ⟩
         (fun hm ↦ hw (Finset.mem_union_right Δ hm))
 
 /-- Independence of \(\operatorname{Spp}(\gamma(\mathcal A(\Lambda)),\mathcal A(\Delta))\) from
@@ -574,9 +574,9 @@ theorem embeddedSupportAlgebraOn_eq_embeddedSupportAlgebra (hγ : N.PropagatesWi
     · exact zero_mem _
   · rw [Matrix.left_support_algebra_le_iff]; rintro _ ⟨_, ⟨B, rfl⟩, rfl⟩ i₀ j₀
     let extCfg (c : Config V α ((Λ + 𝓝) \ Δ)) : Config V α Γ := fun k ↦
-      if hk : k.1 ∈ (Λ + 𝓝) \ Δ then c ⟨k.1, hk⟩ else Classical.choice ‹Nonempty α›
-    have hext (c) : (fun k : ↥((Λ + 𝓝) \ Δ) ↦ extCfg c ⟨k.1, hsub k.2⟩) = c :=
-      funext fun k ↦ by simp only [extCfg, dite_eq_left k.2]
+      if hk : k.val ∈ (Λ + 𝓝) \ Δ then c ⟨k.val, hk⟩ else Classical.choice ‹Nonempty α›
+    have hext (c) : (fun k : ↥((Λ + 𝓝) \ Δ) ↦ extCfg c ⟨k.val, hsub k.property⟩) = c :=
+      funext fun k ↦ by simp only [extCfg, dite_eq_left k.property]
     have hmem := Matrix.bipartite_slice_mem_left_support_algebra
       ((hγ.localRestrictionTo hΩ).range.map (bipartiteLocalAlgebraEquiv hΔΓ).toStarAlgHom)
       ⟨hγ.localRestrictionTo hΩ B, ⟨B, rfl⟩, rfl⟩ (extCfg i₀) (extCfg j₀)
@@ -844,5 +844,63 @@ theorem homEmbeddedSupportAlgebra_eq_embeddedSupportAlgebra
     exact adjoin_compression_eq_map_adjoin hω Matrix.operatorBlock fun B i j ↦ by
       rw [matrixToQuasiLocalObservable_operatorBlock_eq_sum (disjoint_leftPair_rightPair x),
         hω.quasiLocalObservable_transport_localRestriction (regionSumset_evenPair x)]
+
+namespace PropagatesWithin
+
+variable {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
+
+/-- Two-site translation covariance of the unified site-indexed support-algebra family
+\(\tau_2(\mathcal R_y)=\mathcal R_{y+2}\) for a star-automorphism \(\omega\), obtained directly
+from the non-invertible homomorphism covariance theorem (SW lines 1199--1226; GNVW `RR2x`,
+lines 1251--1266; Cirac et al., arXiv:1703.09188, lines 2292--2298). -/
+theorem embeddedSupportAlgebra_map_quasiLocalTranslation_two
+    (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω) (y : ℤ) :
+    (embeddedSupportAlgebra hω y).map (quasiLocalTranslation α 2).toStarAlgHom =
+      embeddedSupportAlgebra hω (y + 2) := by
+  rw [← homEmbeddedSupportAlgebra_eq_embeddedSupportAlgebra hω y,
+    ← homEmbeddedSupportAlgebra_eq_embeddedSupportAlgebra hω (y + 2)]
+  exact homEmbeddedSupportAlgebra_map_quasiLocalTranslation_two
+    (propagatesWithin_toNet hω) (translationCovariant_toNet hcov) y
+
+/-- Translation by two sites advances the even support algebra by one blocked cell:
+\(\tau_2(\mathcal R_{2x})=\mathcal R_{2x+2}\) (SW lines 1199--1226; GNVW `RR2x`, lines 1251--1266).
+-/
+theorem embeddedEvenSupportAlgebra_map_quasiLocalTranslation_two
+    (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω) (x : ℤ) :
+    (embeddedEvenSupportAlgebra hω x).map (quasiLocalTranslation α 2).toStarAlgHom =
+      embeddedEvenSupportAlgebra hω (x + 1) := by
+  have h := embeddedSupportAlgebra_map_quasiLocalTranslation_two hω hcov (2 * x)
+  rwa [embeddedSupportAlgebra_even, show 2 * x + 2 = 2 * (x + 1) by ring,
+    embeddedSupportAlgebra_even] at h
+
+/-- Translation by two sites advances the odd support algebra by one blocked cell:
+\(\tau_2(\mathcal R_{2x+1})=\mathcal R_{2x+3}\) (SW lines 1199--1226; GNVW `RR2x`,
+lines 1251--1266). -/
+theorem embeddedOddSupportAlgebra_map_quasiLocalTranslation_two
+    (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω) (x : ℤ) :
+    (embeddedOddSupportAlgebra hω x).map (quasiLocalTranslation α 2).toStarAlgHom =
+      embeddedOddSupportAlgebra hω (x + 1) := by
+  have h := embeddedSupportAlgebra_map_quasiLocalTranslation_two hω hcov (2 * x + 1)
+  rwa [embeddedSupportAlgebra_odd, show 2 * x + 1 + 2 = 2 * (x + 1) + 1 by ring,
+    embeddedSupportAlgebra_odd] at h
+
+/-- Even parity specialization \(\tau_2(\mathcal R_{2x})=\mathcal R_{2x+2}\) of
+`embeddedSupportAlgebra_map_quasiLocalTranslation_two` (GNVW `RR2x`, lines 1261--1266). -/
+theorem embeddedSupportAlgebra_map_quasiLocalTranslation_two_even
+    (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω) (x : ℤ) :
+    (embeddedSupportAlgebra hω (2 * x)).map (quasiLocalTranslation α 2).toStarAlgHom =
+      embeddedSupportAlgebra hω (2 * x + 2) :=
+  embeddedSupportAlgebra_map_quasiLocalTranslation_two hω hcov (2 * x)
+
+/-- Odd parity specialization \(\tau_2(\mathcal R_{2x+1})=\mathcal R_{2x+3}\) of
+`embeddedSupportAlgebra_map_quasiLocalTranslation_two` (GNVW `RR2x`, lines 1261--1266). -/
+theorem embeddedSupportAlgebra_map_quasiLocalTranslation_two_odd
+    (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω) (x : ℤ) :
+    (embeddedSupportAlgebra hω (2 * x + 1)).map (quasiLocalTranslation α 2).toStarAlgHom =
+      embeddedSupportAlgebra hω (2 * x + 3) := by
+  have h := embeddedSupportAlgebra_map_quasiLocalTranslation_two hω hcov (2 * x + 1)
+  rwa [show 2 * x + 1 + 2 = 2 * x + 3 by ring] at h
+
+end PropagatesWithin
 
 end SpinChain

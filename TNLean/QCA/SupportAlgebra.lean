@@ -21,6 +21,5 @@ import TNLean.QCA.SupportAlgebra.SiteDependentSplitRegister
 import TNLean.QCA.SupportAlgebra.SiteDependentSupportAlgebra
 import TNLean.QCA.SupportAlgebra.SiteIndexedSupportAlgebra
 import TNLean.QCA.SupportAlgebra.SupportAlgebraCommutation
-import TNLean.QCA.SupportAlgebra.SupportAlgebraCovariance
 import TNLean.QCA.SupportAlgebra.SupportAlgebraFactors
 import TNLean.QCA.SupportAlgebra.SupportAlgebraGeneration

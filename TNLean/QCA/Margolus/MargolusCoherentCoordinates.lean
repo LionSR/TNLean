@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.QCA.Margolus.MargolusAlternatingLocalRule
-import TNLean.QCA.SupportAlgebra.SupportAlgebraCovariance
+import TNLean.QCA.SupportAlgebra.CubicLatticeSupportCovariance
 
 /-!
 # Shared intermediate coordinates for constant Margolus gates
@@ -119,8 +119,8 @@ theorem coherentMargolusOutputRule_kronecker
     ⟨matrixToQuasiLocalObservable α (rightPair 0) a *
         matrixToQuasiLocalObservable α (leftPair 1) b,
       (embeddedOddSupportAlgebra hω 0 ⊔ embeddedEvenSupportAlgebra hω 1).mul_mem
-        (StarSubalgebra.mem_sup_left (StarSubalgebra.mem_map.mpr ⟨a, a.2, rfl⟩))
-        (StarSubalgebra.mem_sup_right (StarSubalgebra.mem_map.mpr ⟨b, b.2, rfl⟩))⟩
+        (StarSubalgebra.mem_sup_left (StarSubalgebra.mem_map.mpr ⟨a, a.property, rfl⟩))
+        (StarSubalgebra.mem_sup_right (StarSubalgebra.mem_map.mpr ⟨b, b.property, rfl⟩))⟩
   have hz := physicalPairSupportJoinMatrixEquiv_apply_product hω 0
     (oddSupportMatrixEquiv hω 0) (coherentEvenOneMatrixEquiv hω hcov) a b
   have hcoord : coherentMargolusOutputRule hω hcov (A ⊗ₖ B) =
