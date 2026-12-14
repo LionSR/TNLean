@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
-import QICLean.Channel.Schwarz.MultiplicativeDomainFull
+import QICLean.Channel.Schwarz.KadisonSchwarz
 import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
 
 /-!
@@ -86,7 +86,7 @@ theorem hFixUpgrade_of_peripheral
     | zero =>
         simp
     | succ n ih =>
-        rw [pow_succ', Module.End.mul_apply, ih]
+        rw [pow_succ', mul_apply_eq_comp, ih]
         simpa [T, Kraus.transferMap_apply] using hTP
   have hF_one : F (1 : MatrixAlg D) = 1 := by
     simpa [F] using hpow_one period
@@ -111,7 +111,7 @@ theorem hFixUpgrade_of_peripheral
         simp
     | succ n ih =>
         intro X
-        rw [pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
         calc
           Matrix.trace (ρ * T ((T ^ n) X)) = Matrix.trace (ρ * ((T ^ n) X)) :=
             htrace_step ((T ^ n) X)
@@ -175,7 +175,7 @@ theorem recover_supported_from_orbitSumProjection
   have hPPair := pairwise_mul_zero_of_orthogonalProjection_sum_one (P := P) hPproj hPsum
   simp only [orbitSumProjection, Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_eq_single (0 : Fin m)]
-  · simp only [Fin.val_zero, pow_zero, Module.End.one_apply]
+  · simp only [Fin.val_zero, pow_zero, one_apply_eq_self]
     calc
       P k * X * P k = X * P k := by rw [hPX]
       _ = X := hXP
@@ -366,10 +366,10 @@ private theorem orbit_iterate_fixed_of_pow_fix
   intro l
   calc
     (T ^ m) ((T ^ (l : ℕ)) Q) = (T ^ (m + (l : ℕ))) Q := by
-      rw [pow_add, Module.End.mul_apply]
+      rw [pow_add, mul_apply_eq_comp]
     _ = (T ^ ((l : ℕ) + m)) Q := by rw [Nat.add_comm]
     _ = (T ^ (l : ℕ)) ((T ^ m) Q) := by
-      rw [pow_add, Module.End.mul_apply]
+      rw [pow_add, mul_apply_eq_comp]
     _ = (T ^ (l : ℕ)) Q := by rw [hQfix]
 
 /-- Orbit-sum lift with the old `hProjStep` and `hFixUpgrade` inputs replaced by the
@@ -503,7 +503,7 @@ theorem hLift_cyclicDecomp_mps_of_sectorFixedPointAlgebraRigidity
   · have hRQ : (orbitSumProjection (D := D) (m := m) T Q) * Q = Q := by
       simp only [orbitSumProjection, Finset.sum_mul]
       rw [Finset.sum_eq_single (0 : Fin m)]
-      · simp only [Fin.val_zero, pow_zero, Module.End.one_apply]
+      · simp only [Fin.val_zero, pow_zero, one_apply_eq_self]
         exact hQproj.2
       · intros l _ hne
         have hzero := horbPair l 0 hne
@@ -617,16 +617,14 @@ theorem cyclic_projection_mem_multiplicativeDomain
     (hcyclic :
       ∀ k : Fin m,
         Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) :
-    ∀ k : Fin m, P k ∈ KadisonSchwarz.multiplicativeDomain (fun i : α => (A i)ᴴ) := by
-  let K : α → MatrixAlg D := fun i => (A i)ᴴ
-  have hUnital : KadisonSchwarz.IsUnitalKraus (ι := α) (D := D) K := by
-    simpa [KadisonSchwarz.IsUnitalKraus, K] using hTP
-  have hK_apply :
-      ∀ X : MatrixAlg D,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X =
-          KadisonSchwarz.krausMap K X := by
-    intro X
-    simp [K, KadisonSchwarz.krausMap]
+    ∀ k : Fin m,
+      P k ∈ SchwarzMap.multiplicativeDomain
+        (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) := by
+  have hUnital : KadisonSchwarz.IsUnitalKraus (ι := α) (D := D) (fun i => (A i)ᴴ) := by
+    simpa [KadisonSchwarz.IsUnitalKraus] using hTP
+  have hSchwarz :
+      IsSchwarzMap (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) :=
+    KadisonSchwarz.krausMap_isSchwarzMap (fun i => (A i)ᴴ) hUnital
   intro k
   have hPk_star : (P k)ᴴ = P k := (hPproj k).1.eq
   have hTPk_eq :
@@ -636,37 +634,8 @@ theorem cyclic_projection_mem_multiplicativeDomain
       IsOrthogonalProjection
         (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k)) := by
     simpa [hTPk_eq] using hPproj (k - 1)
-  have hRight :
-      KadisonSchwarz.krausMap K (P k * (P k)ᴴ) =
-        KadisonSchwarz.krausMap K (P k) * (KadisonSchwarz.krausMap K (P k))ᴴ := by
-    calc
-      KadisonSchwarz.krausMap K (P k * (P k)ᴴ)
-          = Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * (P k)ᴴ) := by
-              rw [hK_apply]
-      _ = Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) := by
-            rw [hPk_star, (hPproj k).2]
-      _ = Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
-            (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k))ᴴ := by
-              rw [hTPk_proj.1.eq, hTPk_proj.2]
-      _ = KadisonSchwarz.krausMap K (P k) * (KadisonSchwarz.krausMap K (P k))ᴴ := by
-            rw [hK_apply]
-  have hLeft :
-      KadisonSchwarz.krausMap K ((P k)ᴴ * P k) =
-        (KadisonSchwarz.krausMap K (P k))ᴴ * KadisonSchwarz.krausMap K (P k) := by
-    calc
-      KadisonSchwarz.krausMap K ((P k)ᴴ * P k)
-          = Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) ((P k)ᴴ * P k) := by
-              rw [hK_apply]
-      _ = Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) := by
-            rw [hPk_star, (hPproj k).2]
-      _ = (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k))ᴴ *
-            Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) := by
-              rw [hTPk_proj.1.eq, hTPk_proj.2]
-      _ = (KadisonSchwarz.krausMap K (P k))ᴴ * KadisonSchwarz.krausMap K (P k) := by
-            rw [hK_apply]
-  exact ⟨
-    (KadisonSchwarz.mem_rightMultiplicativeDomain_iff K hUnital (P k)).2 hRight,
-    (KadisonSchwarz.mem_leftMultiplicativeDomain_iff K hUnital (P k)).2 hLeft⟩
+  rw [SchwarzMap.mem_multiplicativeDomain_iff _ hSchwarz]
+  refine ⟨?_, ?_⟩ <;> rw [hPk_star, (hPproj k).2, hTPk_proj.2]
 
 /-- The adjoint transfer map is multiplicative on the left of a cyclic
 projection. -/
@@ -683,11 +652,8 @@ theorem cyclic_projection_mul_left
       Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * X) =
         Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
           Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X := by
-  let K : α → MatrixAlg D := fun i => (A i)ᴴ
-  have hMulDomain := cyclic_projection_mem_multiplicativeDomain (A := A) hTP P hPproj hcyclic
   intro k X
-  simpa [K, Kraus.transferMap_apply, KadisonSchwarz.krausMap] using
-    KadisonSchwarz.krausMap_mul_right_of_mem_multiplicativeDomain (K := K) (hMulDomain k) X
+  exact (cyclic_projection_mem_multiplicativeDomain (A := A) hTP P hPproj hcyclic k).2 X
 
 /-- The adjoint transfer map is multiplicative on the right of a cyclic
 projection. -/
@@ -704,11 +670,8 @@ theorem cyclic_projection_mul_right
       Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (X * P k) =
         Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X *
           Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) := by
-  let K : α → MatrixAlg D := fun i => (A i)ᴴ
-  have hMulDomain := cyclic_projection_mem_multiplicativeDomain (A := A) hTP P hPproj hcyclic
   intro k X
-  simpa [K, Kraus.transferMap_apply, KadisonSchwarz.krausMap] using
-    KadisonSchwarz.krausMap_mul_left_of_mem_multiplicativeDomain (K := K) (hMulDomain k) X
+  exact (cyclic_projection_mem_multiplicativeDomain (A := A) hTP P hPproj hcyclic k).1 X
 
 /-- Wolf-style fixed-point-algebra rigidity for an irreducible trace-preserving MPS tensor.
 
