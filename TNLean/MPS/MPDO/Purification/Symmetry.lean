@@ -71,17 +71,6 @@ namespace MPOTensor
 
 variable {d D dK D' : ℕ}
 
-/-- **The purifying state as a matrix.** The spin-ancilla matrix product state of `A`,
-`Φ_{σκ} = tr[A^{(σ_1,κ_1)} ⋯ A^{(σ_L,κ_L)}]`, arranged with system configurations as rows and
-ancilla configurations as columns.
-
-Source: arXiv:1606.00608, lines 744–751 (the state `|Ψ_A⟩` whose ancillary trace is the
-matrix product density operator). -/
-noncomputable def purificationAmplitude (A : Fin d → Fin dK → Matrix (Fin D') (Fin D') ℂ)
-    (L : ℕ) : Matrix (Fin L → Fin d) (Fin L → Fin dK) ℂ :=
-  Matrix.of fun σ κ =>
-    MPTensor.mpv (purificationTensor A) (fun n => finProdFinEquiv (σ n, κ n))
-
 theorem purificationAmplitude_apply (A : Fin d → Fin dK → Matrix (Fin D') (Fin D') ℂ)
     {L : ℕ} (σ : Fin L → Fin d) (κ : Fin L → Fin dK) :
     purificationAmplitude A L σ κ =
@@ -93,16 +82,6 @@ theorem purificationAmplitude_apply (A : Fin d → Fin dK → Matrix (Fin D') (F
       rw [MPSTensor.finProdFinEquiv_divNat, MPSTensor.finProdFinEquiv_modNat]
   simp only [purificationAmplitude, Matrix.of_apply, MPTensor.mpv_eq, MPTensor.coeff_eq,
     MPSTensor.evalWord_ofFn_eq_prod, hfun]
-
-/-- The ancillary trace of the purifying state is `Φ Φ^†`.
-
-Bridge: arXiv:1606.00608, line 751, in matrix form. -/
-theorem purificationDensity_eq_mul_conjTranspose
-    (A : Fin d → Fin dK → Matrix (Fin D') (Fin D') ℂ) (L : ℕ) :
-    purificationDensity A L = purificationAmplitude A L * (purificationAmplitude A L)ᴴ := by
-  ext σ τ
-  simp [purificationDensity, purificationAmplitude, Matrix.mul_apply,
-    Matrix.conjTranspose_apply]
 
 /-- **Strong symmetry at one length through the local purification.**
 

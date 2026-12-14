@@ -34,17 +34,14 @@ import TNLean.MPS.MPU.Circuit.ControlledTargetGuardedAngles
 import TNLean.MPS.MPU.Circuit.ControlledTargetMixingAngle
 import TNLean.MPS.MPU.Circuit.ControlledTargetPhase
 import TNLean.MPS.MPU.Circuit.ControlledTargetPivots
-import TNLean.MPS.MPU.Circuit.ControlledTargetProductError
 import TNLean.MPS.MPU.Circuit.ControlledTargetQRAngles
 import TNLean.MPS.MPU.Circuit.ControlledTargetQRArithmetic
 import TNLean.MPS.MPU.Circuit.ControlledTargetQRChoosePrecision
 import TNLean.MPS.MPU.Circuit.ControlledTargetQRColumn
 import TNLean.MPS.MPU.Circuit.ControlledTargetQRControl
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRData
 import TNLean.MPS.MPU.Circuit.ControlledTargetQRExactSchedule
 import TNLean.MPS.MPU.Circuit.ControlledTargetQRExchange
 import TNLean.MPS.MPU.Circuit.ControlledTargetQRFactors
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRFromWords
 import TNLean.MPS.MPU.Circuit.ControlledTargetQRPhysical
 import TNLean.MPS.MPU.Circuit.ControlledTargetQRPivot
 import TNLean.MPS.MPU.Circuit.ControlledTargetQRPrecision
@@ -54,7 +51,6 @@ import TNLean.MPS.MPU.Circuit.ControlledTargetQRSequence
 import TNLean.MPS.MPU.Circuit.ControlledTargetQRStages
 import TNLean.MPS.MPU.Circuit.ControlledTargetQRWordCircuit
 import TNLean.MPS.MPU.Circuit.ControlledTargetSingleBit
-import TNLean.MPS.MPU.Circuit.ControlledTargetTriangular
 import TNLean.MPS.MPU.Circuit.CutMetrics
 import TNLean.MPS.MPU.Circuit.ExactBoundedCutRankCircuit
 import TNLean.MPS.MPU.Circuit.FinalCircuitRegisters

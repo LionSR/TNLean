@@ -61,7 +61,7 @@ invisible on lengths that are multiples of that period.
 | `thm:mpo_rectangular_compression_gap` | `ManyBody.norm_gap_parentCompression_of_commute` proves the comparison by mapping the compressed kernel complement isometrically into the original kernel complement. |
 
 Both proofs use lemmas already available at TNLean's pinned QICLean revision.
-[Lean proofs](../../TNLean/MPS/ParentHamiltonian/Gap/Comparison/NormGapTransfer.lean)
+[Lean proofs](../../TNLean/MPS/ParentHamiltonian/Gap/Comparison/OpenKnabePadding.lean)
 
 The small-target approximation theorem is formalized as
 `MPUCircuit.controlledTarget_approximation`. The construction normalizes

@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Operations.Mul
 import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Operations.Udiv
+import Mathlib.Init
 
 /-!
 # Boolean gate counts for fixed-width arithmetic
@@ -335,7 +336,8 @@ private theorem zeroExtend_go_size {w out : Nat} (aig : AIG α) (input : AIG.Ref
   · rfl
 termination_by out - curr
 
-private theorem shiftConcat_size {w : Nat} (aig : AIG α) (input : blastUdiv.ShiftConcatInput aig w) :
+private theorem shiftConcat_size {w : Nat} (aig : AIG α)
+    (input : blastUdiv.ShiftConcatInput aig w) :
     (blastUdiv.blastShiftConcat aig input).aig.decls.size = aig.decls.size := by
   unfold blastUdiv.blastShiftConcat blastZeroExtend
   apply zeroExtend_go_size
