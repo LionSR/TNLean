@@ -293,16 +293,18 @@ theorem exists_multiplicityGauge_eq_of_isInjective {α : Type*} [Finite α]
   have := Fintype.ofFinite α
   obtain ⟨Y, ⟨hV, hW⟩, -⟩ := h.exists_unique_multiplicityGauge_of_isInjective h' hInj hD hne
   refine ⟨Y, fun c μ ↦ ?_, fun c κ ↦ ?_⟩
-  · refine eq_of_mul_letter_eq (hInj c) (fun i ↦ ?_) (fun i ↦ h'.toZipperDecomposition.V_mul c μ i)
+  · refine eq_of_mul_letter_eq (hInj c) (fun i ↦ ?_)
+      (fun i ↦ h'.analysis_mul_letter ⟨c, μ⟩ i)
       (fun i ↦ by rw [hV, Matrix.sum_mul]; simp only [Matrix.smul_mul])
     simp only [Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul]
     exact Finset.sum_congr rfl fun ν _ ↦
-      congrArg (fun T ↦ _ • T) (h.toZipperDecomposition.V_mul c ν i)
-  · refine eq_of_letter_mul_eq (hInj c) (fun i ↦ ?_) (fun i ↦ h'.toZipperDecomposition.mul_W c κ i)
+      congrArg (fun T ↦ _ • T) (h.analysis_mul_letter ⟨c, ν⟩ i)
+  · refine eq_of_letter_mul_eq (hInj c) (fun i ↦ ?_)
+      (fun i ↦ h'.letter_mul_synthesis ⟨c, κ⟩ i)
       (fun i ↦ by rw [hW, Matrix.mul_sum]; simp only [Matrix.mul_smul])
     simp only [Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul]
     exact Finset.sum_congr rfl fun ν _ ↦
-      congrArg (fun T ↦ _ • T) (h.toZipperDecomposition.mul_W c ν i)
+      congrArg (fun T ↦ _ • T) (h.letter_mul_synthesis ⟨c, ν⟩ i)
 
 end MPSTensor.IsBiorthogonalDecomposition
 
