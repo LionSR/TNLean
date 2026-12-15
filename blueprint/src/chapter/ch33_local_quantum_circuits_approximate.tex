@@ -27,10 +27,10 @@ see~\cite{gap:psc21_local_channel_phase_scope}).
 \begin{lemma}[Trace norm of chain operators]
     \label{thm:qc_chain_trace_norm}
     \uses{def:qc_approx_local_channel_conversion}
-    \lean{Matrix.rectangularTraceNorm_nonneg,
-        Matrix.rectangularTraceNorm_zero,
-        Matrix.rectangularTraceNorm_eq_zero_iff,
-        Matrix.rectangularTraceNorm_add_le}
+    \lean{Matrix.traceNorm_nonneg,
+        Matrix.traceNorm_zero,
+        Matrix.traceNorm_eq_zero_iff,
+        Matrix.traceNorm_add_le}
     \leanok
     For chain operators $A,B$, the trace norm satisfies
     $\lVert A\rVert_1\ge0$, $\lVert0\rVert_1=0$,
@@ -39,9 +39,9 @@ see~\cite{gap:psc21_local_channel_phase_scope}).
 \end{lemma}
 \begin{proof}
     \leanok
-    Enumerating the configurations reduces each claim to the corresponding
-    property of the matrix trace norm, since reindexing is a linear
-    equivalence that preserves zero and addition.
+    These are immediate instances of the nonnegativity, zero-matrix,
+    definiteness, and triangle-inequality properties of the trace norm on
+    arbitrary finite index sets.
 \end{proof}
 
 \begin{lemma}[Zero error and monotonicity]
@@ -68,7 +68,7 @@ see~\cite{gap:psc21_local_channel_phase_scope}).
 \begin{lemma}[Composition of approximate conversions]
     \label{thm:qc_approx_conversion_trans}
     \uses{def:qc_approx_local_channel_conversion}
-    \lean{QuantumCircuit.IsProtocol.rectangularTraceNorm_map_le,
+    \lean{QuantumCircuit.IsProtocol.traceNorm_map_le,
         QuantumCircuit.IsApproxConversion.trans}
     \leanok
     Let $\rho$ and $\sigma$ be Hermitian. If $\rho$ is approximately converted

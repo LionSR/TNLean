@@ -140,10 +140,10 @@ strengthens the printed constant eight, and the approximant need not be normaliz
 theorem bondDimension_qutritCopies_ge {N D : ℕ} (hN : 2 ≤ N)
     (φ : EuclideanSpace ℂ (Fin (N ^ 2 * (N + N)) → Fin 3))
     (hmps : IsOpenMPS (N ^ 2 * (N + N)) 3 D (fun x ↦ φ x)) :
-    (2 : ℝ) ^ N * (1 - 2 * Matrix.rectangularTraceNorm
+    (2 : ℝ) ^ N * (1 - 2 * Matrix.traceNorm
       (Matrix.euclideanOuterProduct (qutritCopies N) (qutritCopies N) -
         Matrix.euclideanOuterProduct φ φ)) + 1 ≤ D := by
-  let δ := Matrix.rectangularTraceNorm
+  let δ := Matrix.traceNorm
     (Matrix.euclideanOuterProduct (qutritCopies N) (qutritCopies N) -
       Matrix.euclideanOuterProduct φ φ)
   change (2 : ℝ) ^ N * (1 - 2 * δ) + 1 ≤ D
@@ -202,7 +202,7 @@ private theorem eventually_polynomial_lt_exponential {δ : ℝ} (hδ : δ < 1 / 
   change ‖C * (2 : ℝ) ^ k * (N : ℝ) ^ (3 * k)‖ ≤
     (1 - 2 * δ) * ‖Real.exp (Real.log 2 * (N : ℝ))‖ at hN
   have hexp : Real.exp (Real.log 2 * (N : ℝ)) = (2 : ℝ) ^ N := by
-    rw [mul_comm, Real.exp_nat_mul, Real.exp_log (by norm_num)]
+    rw [mul_comm, Real.exp_natCast_mul, Real.exp_log (by norm_num)]
   rw [hexp, Real.norm_of_nonneg (show 0 ≤ (2 : ℝ) ^ N by positivity)] at hN
   calc
     C * (2 * (N : ℝ) ^ 3) ^ k = C * (2 : ℝ) ^ k * (N : ℝ) ^ (3 * k) := by
@@ -220,7 +220,7 @@ theorem eventually_no_polynomial_mps_approximation_qutritCopies {δ : ℝ}
       (φ : EuclideanSpace ℂ (Fin (N ^ 2 * (N + N)) → Fin 3)),
       IsOpenMPS (N ^ 2 * (N + N)) 3 D (fun x ↦ φ x) ∧
       (D : ℝ) ≤ C * (2 * (N : ℝ) ^ 3) ^ k ∧
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
         (Matrix.euclideanOuterProduct (qutritCopies N) (qutritCopies N) -
           Matrix.euclideanOuterProduct φ φ) ≤ δ := by
   filter_upwards [eventually_polynomial_lt_exponential hδ C k,

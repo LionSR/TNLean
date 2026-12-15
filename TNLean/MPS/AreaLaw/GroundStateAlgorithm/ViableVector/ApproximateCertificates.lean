@@ -75,7 +75,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_viable_vector_of_all_spectral_ap
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -92,7 +92,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_viable_vector_of_all_spectral_ap
     (hε : 0 ≤ ε) (hmin : -ε ≤ minEigenvalue hA)
     (hεb : 0 ≤ εb) (hPmin : -εb ≤ minEigenvalue hP)
     (hNmin : -εb ≤ minEigenvalue hN)
-    (hresidual : rectangularTraceNorm
+    (hresidual : traceNorm
       ((compressedBoundaryLM Z A - X) - (P - N)) ≤ δ)
     (htraces : P.trace.re + N.trace.re ≤ ((Δ / 169) ^ 2) / (2 * L))
     (henergy : (A * (Zᴴ *
@@ -118,7 +118,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_viable_vector_of_all_spectral_ap
     exists_density_of_all_spectral_approx_sdp_certificate
       Z hZ K X hA hP hN htrace hε hmin hPmin hNmin hresidual htraces henergy
   have hκ0 : 0 ≤ κ := (abs_nonneg _).trans htrace
-  have hδ0 : 0 ≤ δ := (rectangularTraceNorm_nonneg _).trans hresidual
+  have hδ0 : 0 ≤ δ := (traceNorm_nonneg _).trans hresidual
   have hrepair0 : 0 ≤ repair := by dsimp only [repair]; positivity
   have hboundaryError0 : 0 ≤ boundaryError := by
     dsimp only [boundaryError]
@@ -165,7 +165,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_viable_vector_of_approx_sdp_erro
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -202,7 +202,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_viable_vector_of_approx_sdp_erro
     exact add_nonneg hκ0 (mul_nonneg (by positivity) hcert.hε)
   have hboundaryError0 : 0 ≤ boundaryError := by
     dsimp only [boundaryError]
-    have hδ0 : 0 ≤ δ := (rectangularTraceNorm_nonneg _).trans hcert.hresidual
+    have hδ0 : 0 ≤ δ := (traceNorm_nonneg _).trans hcert.hresidual
     exact add_nonneg
       (add_nonneg (mul_nonneg (by positivity) hcert.hεb) hδ0) hrepair0
   have hHleft : ‖Hleft‖ ≤ 4 * L :=
@@ -253,7 +253,7 @@ theorem exists_viable_vector_of_approx_sdp_error_budget_with_trace_slack
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -291,7 +291,7 @@ theorem exists_viable_vector_of_approx_sdp_error_budget_with_trace_slack
     exact add_nonneg hκ0 (mul_nonneg (by positivity) hcert.hε)
   have hboundaryError0 : 0 ≤ boundaryError := by
     dsimp only [boundaryError]
-    have hδ0 : 0 ≤ δ := (rectangularTraceNorm_nonneg _).trans hcert.hresidual
+    have hδ0 : 0 ≤ δ := (traceNorm_nonneg _).trans hcert.hresidual
     exact add_nonneg
       (add_nonneg (add_nonneg heη (mul_nonneg (by positivity) hcert.hεb)) hδ0)
       hrepair0
@@ -337,7 +337,7 @@ theorem exists_rationalViableMPSData_of_approx_sdp_error_budget_with_trace_slack
     (hΩ : ‖Γ‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ})
     (S : Finset (LeftBlockVector L q k)) {b Hv : ℕ}
-    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.1)
+    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.val)
     {m n : ℕ} [Nonempty (Fin n)] [Nonempty (CutSite L q k × Fin m)]
     (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
@@ -347,7 +347,7 @@ theorem exists_rationalViableMPSData_of_approx_sdp_error_budget_with_trace_slack
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -433,7 +433,7 @@ theorem exists_rationalCoordinateData_of_approx_sdp_error_budget_with_trace_slac
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)

@@ -37,14 +37,14 @@ participation bounds from its nonempty gate occurrences.
 Source: polynomial-PEPS Theorem 5.2, 04-compression.tex:140–142,581–588. -/
 theorem card_incidentSourceDensityLinks_le_of_arity_lifetime
     (w : SourceCircuit X Y) (arity lifetime : ℕ)
-    (harity : ∀ g : w.nonemptyGateLocations, (w.participants g.1).card ≤ arity)
+    (harity : ∀ g : w.nonemptyGateLocations, (w.participants g.val).card ≤ arity)
     (hlifetime : ∀ p, w.participationCount p ≤ lifetime) (p : P) :
     (incidentDistributedLinks (Finset.univ : Finset w.nonemptyGateLocations)
-      (fun g ↦ w.participants g.1) (sourceGateRoot w) p).card ≤
+      (fun g ↦ w.participants g.val) (sourceGateRoot w) p).card ≤
         2 * lifetime * (arity - 1) := by
   apply card_incidentDistributedLinks_le_of_arity_lifetime
     (Finset.univ : Finset w.nonemptyGateLocations)
-    (fun g ↦ w.participants g.1) (sourceGateRoot w) arity lifetime
+    (fun g ↦ w.participants g.val) (sourceGateRoot w) arity lifetime
     (fun g _ ↦ sourceGateRoot_mem w g) (fun g _ ↦ harity g) p
   rw [card_incidentNonemptyGates_eq_participationCount]
   exact hlifetime p
@@ -67,13 +67,13 @@ theorem card_incidentPhysicalFirstDensityLinks_le_of_arity_lifetime (w : Origina
     (hlifetime : ∀ p, w.participation p ≤ lifetime) :
     let R := w.replacement hδ hb
     ∀ p, (incidentDistributedLinks (Finset.univ : Finset R.nonemptyGateLocations)
-      (fun g ↦ R.participants g.1) (SourceCircuit.sourceGateRoot R) p).card ≤
+      (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R) p).card ≤
         2 * lifetime * (arity - 1) := by
   intro R p
   apply R.card_incidentSourceDensityLinks_le_of_arity_lifetime arity lifetime
   · intro g
     have hpart := w.participants_replacementLocationsEquiv hδ hb
-      ((w.replacementLocationsEquiv hδ hb).symm g.1)
+      ((w.replacementLocationsEquiv hδ hb).symm g.val)
     rw [Equiv.apply_symm_apply] at hpart
     exact (congrArg Finset.card hpart).trans_le (harity _)
   · exact w.participationCount_replacement_le hδ hb hlifetime
@@ -129,7 +129,7 @@ theorem exists_uniform_sampled_network_of_arity_lifetime
           (DistributedOperatorContraction.SampleAt (Finset.univ : Finset Gate)
             participants j → Fin k) →
           Matrix (Fin (physicalDim L j)) (Fin (physicalDim L j)) ℂ),
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
             (DistributedOperatorContraction.contractedOperator Finset.univ participants root
               hroot Label k c T - (C₀ L).physicalDensity) ≤ size L ^ (-p) ∧
           (∀ e : DistributedOperatorContraction.Link Finset.univ participants root,
@@ -138,7 +138,7 @@ theorem exists_uniform_sampled_network_of_arity_lifetime
           (∀ j, (incidentDistributedLinks Finset.univ participants root j).card ≤
             2 * b * (a - 1)) ∧
           (∀ e : DistributedOperatorContraction.Link Finset.univ participants root,
-            ∀ j l, j ∈ distributedLinkParties root e.1 → l ∈ distributedLinkParties root e.1 →
+            ∀ j l, j ∈ distributedLinkParties root e.val → l ∈ distributedLinkParties root e.val →
               ∃ g : (C₀ L).circuit.nonprivateLocations,
                 j ∈ (C₀ L).circuit.participants g ∧ l ∈ (C₀ L).circuit.participants g) := by
   have hsize0 : ∀ L, 0 ≤ size L := fun L ↦ (by norm_num : (0 : ℝ) ≤ 2).trans (hsize L)
@@ -218,7 +218,7 @@ theorem exists_uniform_sampled_network_sub_pure_le_of_arity_lifetime
     (hexpansion₀ : ∀ L, (C₀ L).circuit.IsExpansionBounded r (C_S * size L ^ s))
     (Ω : ∀ L, EuclideanSpace ℂ ((j : P L) → Fin (physicalDim L j)))
     (hΩ : ∀ L, ‖Ω L‖ = 1) (η : ι → ℝ)
-    (hpure : ∀ L, Matrix.rectangularTraceNorm
+    (hpure : ∀ L, Matrix.traceNorm
       ((C₀ L).physicalDensity - Matrix.euclideanOuterProduct (Ω L) (Ω L)) ≤ η L)
     (p : ℝ) (hp : 0 < p) :
     ∃ (C_p : ℝ) (α : ℕ), 0 ≤ C_p ∧ 0 < α ∧ ∀ L,
@@ -232,11 +232,11 @@ theorem exists_uniform_sampled_network_sub_pure_le_of_arity_lifetime
           (DistributedOperatorContraction.SampleAt (Finset.univ : Finset Gate)
             participants j → Fin k) →
           Matrix (Fin (physicalDim L j)) (Fin (physicalDim L j)) ℂ),
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
             (DistributedOperatorContraction.contractedOperator Finset.univ participants root
               hroot Label k c T - Matrix.euclideanOuterProduct (Ω L) (Ω L)) ≤
             size L ^ (-p) + η L ∧
-          Matrix.rectangularTraceNorm
+          Matrix.traceNorm
             (DistributedOperatorContraction.contractedOperator Finset.univ participants root
               hroot Label k c T - (C₀ L).physicalDensity) ≤ size L ^ (-p) ∧
           1 - η L ≤ (C₀ L).physicalDensity.trace.re ∧
@@ -247,7 +247,7 @@ theorem exists_uniform_sampled_network_sub_pure_le_of_arity_lifetime
           (∀ j, (incidentDistributedLinks Finset.univ participants root j).card ≤
             2 * b * (a - 1)) ∧
           (∀ e : DistributedOperatorContraction.Link Finset.univ participants root,
-            ∀ j l, j ∈ distributedLinkParties root e.1 → l ∈ distributedLinkParties root e.1 →
+            ∀ j l, j ∈ distributedLinkParties root e.val → l ∈ distributedLinkParties root e.val →
               ∃ g : (C₀ L).circuit.nonprivateLocations,
                 j ∈ (C₀ L).circuit.participants g ∧ l ∈ (C₀ L).circuit.participants g) := by
   obtain ⟨C_p, α, hC, hα, hfamily⟩ :=
@@ -257,7 +257,7 @@ theorem exists_uniform_sampled_network_sub_pure_le_of_arity_lifetime
   refine ⟨C_p, α, hC, hα, fun L ↦ ?_⟩
   obtain ⟨Gate, _, _, participants, root, hroot, Label, _, k, c, T,
     herror, hdim, hinc, hlocal⟩ := hfamily L
-  obtain ⟨hσ, hlow, hhigh⟩ := (C₀ L).rectangularTraceNorm_compression_sub_pure_le
+  obtain ⟨hσ, hlow, hhigh⟩ := (C₀ L).traceNorm_compression_sub_pure_le
     _ (Ω L) (hΩ L) herror (hpure L)
   exact ⟨Gate, _, _, participants, root, hroot, Label, _, k, c, T,
     hσ, herror, hlow, hhigh, hdim, hinc, hlocal⟩

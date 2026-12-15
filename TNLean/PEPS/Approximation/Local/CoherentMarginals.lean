@@ -149,19 +149,19 @@ theorem traceNorm_regionState_sum_sub_le [∀ v, DecidableEq (X v)] (R : Finset 
     (hc : ∑ i, ‖c i‖ ^ 2 = 1)
     (good : Finset I) (record : ∀ i ∈ good, ∀ j, i ≠ j → HasExteriorRecord R (u i) (u j))
     (Ω : EuclideanSpace ℂ (Config X)) (hΩ : ‖Ω‖ = 1) :
-    rectangularTraceNorm (regionState (∑ i, c i • u i) R - regionState Ω R) ≤
-      (∑ i ∈ good, ‖c i‖ ^ 2 * rectangularTraceNorm (regionState (u i) R - regionState Ω R)) +
+    traceNorm (regionState (∑ i, c i • u i) R - regionState Ω R) ≤
+      (∑ i ∈ good, ‖c i‖ ^ 2 * traceNorm (regionState (u i) R - regionState Ω R)) +
       2 * ∑ i ∈ goodᶜ, ‖c i‖ ^ 2 := by
   classical
   let p (i : I) := ‖c i‖ ^ 2
   let m := ∑ i ∈ goodᶜ, p i
   let ρ := regionState Ω R
   let B := regionState (∑ i ∈ goodᶜ, c i • u i) R
-  have hB : rectangularTraceNorm B = m := by
-    rw [rectangularTraceNorm_eq_re_trace_of_posSemidef (regionState_posSemidef ..),
+  have hB : traceNorm B = m := by
+    rw [traceNorm_eq_re_trace_of_posSemidef (regionState_posSemidef ..),
       trace_regionState, Complex.ofReal_re, norm_sq_sum_weights hu]
-  have hρ : rectangularTraceNorm ρ = 1 := by
-    rw [rectangularTraceNorm_eq_re_trace_of_posSemidef (regionState_posSemidef ..),
+  have hρ : traceNorm ρ = 1 := by
+    rw [traceNorm_eq_re_trace_of_posSemidef (regionState_posSemidef ..),
       trace_regionState_eq_one hΩ, Complex.one_re]
   have hm : 0 ≤ m := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have split : (∑ i ∈ good, p i) + m = 1 := (Finset.sum_add_sum_compl good p).trans hc
@@ -176,14 +176,14 @@ theorem traceNorm_regionState_sum_sub_le [∀ v, DecidableEq (X v)] (R : Finset 
     change (∑ i ∈ good, (p i : ℂ) • regionState (u i) R) + B - ρ = _
     nth_rw 1 [← splitρ]
     abel
-  change rectangularTraceNorm (_ - ρ) ≤ _
+  change traceNorm (_ - ρ) ≤ _
   rw [decomp]
-  refine (rectangularTraceNorm_add_le _ _).trans (add_le_add ?_ ?_)
-  · apply (rectangularTraceNorm_sum_le _ _).trans
+  refine (traceNorm_add_le _ _).trans (add_le_add ?_ ?_)
+  · apply (traceNorm_sum_le _ _).trans
     exact Finset.sum_le_sum fun i _ ↦ by
-      rw [rectangularTraceNorm_smul, Complex.norm_of_nonneg (sq_nonneg _)]
-  · apply (rectangularTraceNorm_add_le _ _).trans
-    rw [rectangularTraceNorm_smul, norm_neg, Complex.norm_of_nonneg hm, hρ, hB]
+      rw [traceNorm_smul, Complex.norm_of_nonneg (sq_nonneg _)]
+  · apply (traceNorm_add_le _ _).trans
+    rw [traceNorm_smul, norm_neg, Complex.norm_of_nonneg hm, hρ, hB]
     change m + m * 1 ≤ 2 * m
     linarith
 
@@ -198,9 +198,9 @@ theorem pepsVector_coherentSum_marginals {L q : ℕ} (hL : 0 < L)
       Finset I) (record : ∀ R ∈ tests, ∀ i ∈ good R, ∀ j, i ≠ j →
         HasExteriorRecord R (pepsVector (A i)) (pepsVector (A j))) :
     ‖pepsVector (Tensor.coherentSum A c root)‖ = 1 ∧ ∀ R ∈ tests,
-      rectangularTraceNorm (regionState (pepsVector (Tensor.coherentSum A c root)) R -
+      traceNorm (regionState (pepsVector (Tensor.coherentSum A c root)) R -
         regionState Ω R) ≤ (∑ i ∈ good R, ‖c i‖ ^ 2 *
-          rectangularTraceNorm (regionState (pepsVector (A i)) R - regionState Ω R)) +
+          traceNorm (regionState (pepsVector (A i)) R - regionState Ω R)) +
         2 * ∑ i ∈ (good R)ᶜ, ‖c i‖ ^ 2 := by
   have hsum : pepsVector (Tensor.coherentSum A c root) = ∑ i, c i • pepsVector (A i) := by
     apply PiLp.ext
@@ -225,7 +225,7 @@ theorem exists_peps_marginals_le_badFraction [Nonempty I] {L q : ℕ} (hL : 0 < 
     (matchGood : ∀ R ∈ tests, ∀ i ∈ good R, regionState (pepsVector (A i)) R = regionState Ω R) :
     ∃ T : Tensor (squareLatticeGraph L L) q, (∀ e, T.bondDim e = ∑ i, (A i).bondDim e) ∧
       ‖pepsVector T‖ = 1 ∧ ∀ R ∈ tests,
-        rectangularTraceNorm (regionState (pepsVector T) R - regionState Ω R) ≤
+        traceNorm (regionState (pepsVector T) R - regionState Ω R) ≤
           2 * ((good R)ᶜ.card : ℝ) / Fintype.card I := by
   let n : ℝ := Fintype.card I
   have hn : 0 < n := Nat.cast_pos.mpr Fintype.card_pos
@@ -241,8 +241,8 @@ theorem exists_peps_marginals_le_badFraction [Nonempty I] {L q : ℕ} (hL : 0 < 
     pepsVector_coherentSum_marginals hL A hA c hc root Ω hΩ tests good record
   refine ⟨Tensor.coherentSum A c root, fun _ ↦ rfl, hunit, fun R hR ↦ (htests R hR).trans_eq ?_⟩
   have hz : (∑ i ∈ good R, ‖c i‖ ^ 2 *
-      rectangularTraceNorm (regionState (pepsVector (A i)) R - regionState Ω R)) = 0 :=
-    Finset.sum_eq_zero fun i hi ↦ by rw [matchGood R hR i hi, sub_self, rectangularTraceNorm_zero,
+      traceNorm (regionState (pepsVector (A i)) R - regionState Ω R)) = 0 :=
+    Finset.sum_eq_zero fun i hi ↦ by rw [matchGood R hR i hi, sub_self, traceNorm_zero,
       mul_zero]
   rw [hz, zero_add]
   simp only [hw, Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv, mul_assoc, n]

@@ -130,13 +130,13 @@ theorem sparse_decay_after_buffer {κ : ℝ} {c a j : ℕ} (hq : 2 ≤ q)
     (q : ℝ) ^ (2 * a) * Real.exp (-κ * ((c * k + j : ℕ) : ℝ)) ≤ (Real.exp (-κ)) ^ j := by
   have hq' : 1 ≤ (q : ℝ) := by exact_mod_cast (by omega : 1 ≤ q)
   have hp : (q : ℝ) ^ (2 * a) ≤ Real.exp ((k : ℝ) * (κ * c)) := by
-    rw [Real.exp_nat_mul, pow_mul]
+    rw [Real.exp_natCast_mul, pow_mul]
     exact (pow_le_pow_right₀ (one_le_pow₀ hq') ha).trans (pow_le_pow_left₀ (by positivity) hc k)
   calc
     _ ≤ Real.exp ((k : ℝ) * (κ * c)) * Real.exp (-κ * ((c * k + j : ℕ) : ℝ)) :=
       mul_le_mul_of_nonneg_right hp (Real.exp_pos _).le
     _ = _ := by
-      rw [← Real.exp_add, ← Real.exp_nat_mul]
+      rw [← Real.exp_add, ← Real.exp_natCast_mul]
       push_cast
       congr 1
       ring
@@ -152,11 +152,11 @@ theorem markedSum_sparse_geometric (hL : 2 * m ≤ L) (hq : 2 ≤ q) (hk : 1 ≤
     (Ω : EuclideanSpace ℂ (SquareLatticeVertex L L → Fin q)) (hΩ : ‖Ω‖ = 1)
     (hdec : ∀ R : Finset (SquareLatticeVertex L L), R.card ≤ k → ∀ (n : ℕ), 1 ≤ n →
       ∀ t ∉ sparseExclusions m k n R,
-      rectangularTraceNorm (regionState (markedState hq t (u t)) R - regionState Ω R) ≤
+      traceNorm (regionState (markedState hq t (u t)) R - regionState Ω R) ≤
         (q : ℝ) ^ (2 * R.card) * (2 * C * R.card * Real.exp (-κ * n))) :
     let ψ := ∑ t, (Real.sqrt m : ℂ)⁻¹ • markedState hq t (u t)
     ‖ψ‖ = 1 ∧ ∀ R : Finset (SquareLatticeVertex L L), R.card ≤ k →
-      rectangularTraceNorm (regionState ψ R - regionState Ω R) ≤
+      traceNorm (regionState ψ R - regionState Ω R) ≤
         (8 * C * (1 - Real.exp (-κ))⁻¹ + 8 * c + 4) * k ^ 2 / m := by
   classical
   let cwt (_ : ZMod m) : ℂ := (Real.sqrt m : ℂ)⁻¹
@@ -178,7 +178,7 @@ theorem markedSum_sparse_geometric (hL : 2 * m ≤ L) (hq : 2 ≤ q) (hk : 1 ≤
   have hb : 0 < b := Nat.mul_pos hc hk
   let E := sparseExclusions m k b R
   let f (t : ZMod m) :=
-    rectangularTraceNorm (regionState (markedState hq t (u t)) R - regionState Ω R)
+    traceNorm (regionState (markedState hq t (u t)) R - regionState Ω R)
   let ρ := Real.exp (-κ)
   have hρ : 0 < ρ := Real.exp_pos _
   have hρ' : ρ < 1 := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hκ)

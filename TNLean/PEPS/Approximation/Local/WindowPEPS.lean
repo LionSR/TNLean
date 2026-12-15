@@ -142,7 +142,7 @@ theorem exists_open_square_window_peps (hL : 1 ≤ L) (hq : 2 ≤ q) (hw : 1 ≤
     ∃ (D : ℕ) (A : Tensor (squareLatticeGraph L L) q), 1 ≤ D ∧
       Real.logb q D ≤ 320 * (w : ℝ) ^ 2 / ε ^ 2 ∧ (∀ e, 0 < A.bondDim e ∧ A.bondDim e ≤ D) ∧
       ‖pepsVector A‖ = 1 ∧ ∀ x y R, R ⊆ window L w x y →
-        rectangularTraceNorm (regionState (pepsVector A) R - regionState Ω R) ≤ ε := by
+        traceNorm (regionState (pepsVector A) R - regionState Ω R) ≤ ε := by
   let m := windowScale w ε
   obtain ⟨hm, herr, _⟩ := windowScale_bounds hw hε hε₁
   change 8 * w ≤ m at hm
@@ -164,7 +164,7 @@ theorem exists_open_square_window_peps (hL : 1 ≤ L) (hq : 2 ≤ q) (hw : 1 ≤
       exact (Nat.pow_le_pow_right (by omega) (Nat.div_le_div_right hsize)).trans
         (Nat.le_mul_of_pos_left _ hmpos)
     · intro x y R _
-      rw [he, sub_self, rectangularTraceNorm_zero]
+      rw [he, sub_self, traceNorm_zero]
       exact hε.le
 
 /-- A tested region lies in some integer translate of a width-`w` square. The convention
@@ -181,7 +181,7 @@ theorem exists_open_square_window_peps_sup (hL : 1 ≤ L) (hq : 2 ≤ q) (hw : 1
     ∃ (D : ℕ) (A : Tensor (squareLatticeGraph L L) q), 1 ≤ D ∧
       Real.logb q D ≤ 320 * (w : ℝ) ^ 2 / ε ^ 2 ∧ (∀ e, 0 < A.bondDim e ∧ A.bondDim e ≤ D) ∧
       ‖pepsVector A‖ = 1 ∧ sSup {d : ℝ | ∃ R, IsWindowTest w R ∧
-        d = rectangularTraceNorm (regionState (pepsVector A) R - regionState Ω R)} ≤ ε := by
+        d = traceNorm (regionState (pepsVector A) R - regionState Ω R)} ≤ ε := by
   obtain ⟨D, A, hD, hlog, hb, hunit, hall⟩ := exists_open_square_window_peps hL hq hw hε hε₁ Ω hΩ
   refine ⟨D, A, hD, hlog, hb, hunit, csSup_le ?_ ?_⟩
   · exact ⟨_, ∅, ⟨0, 0, by simp⟩, rfl⟩

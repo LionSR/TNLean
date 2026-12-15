@@ -126,9 +126,9 @@ theorem exists_fixInput_network_of_traceNorm_sub_pure_le
       ψ = Matrix.toEuclideanLin (operatorNetworkMatrix tail head D A B)
         (EuclideanSpace.single z 1) ∧
       ψ ≠ 0 ∧ ∃ θ : ℝ, ‖((‖ψ‖ : ℂ)⁻¹) • ψ - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * η := by
-  rw [← Matrix.rectangularTraceNorm_square, Matrix.rectangularTraceNorm_reindex] at hσ
+  rw [Matrix.traceNorm_reindex] at hσ
   obtain ⟨z, hz, θ, hθ⟩ :=
-    Matrix.exists_column_ne_zero_of_rectangularTraceNorm_sub_pure_le _ Ω hΩ hσ hη
+    Matrix.exists_column_ne_zero_of_traceNorm_sub_pure_le _ Ω hΩ hσ hη
   refine ⟨z, _, fun τ ↦ ?_, rfl, hz, θ, hθ⟩
   rw [Matrix.toEuclideanLin_single_one_apply, network_fixInput]
 

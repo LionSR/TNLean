@@ -34,12 +34,12 @@ variable {L q k m D : ℕ}
 net has at most `(2 ⌈(q D)²/η⌉ + 1)^(2(q D)²)` points. Chain form of LVV13,
 arXiv:1307.5143v1, Lemma 2.4, `algo53.tex`, lines 451–460, with the corrections documented
 in the module docstring. -/
-theorem card_boundary_rectangularTraceNormNet_le (hq : 1 ≤ q) {η : ℝ} (hη : 0 < η)
+theorem card_boundary_traceNormNet_le (hq : 1 ≤ q) {η : ℝ} (hη : 0 < η)
     (hm : m ≤ D) :
-    (rectangularTraceNormNet (CutSite L q k × Fin m) η).card ≤
+    (traceNormNet (CutSite L q k × Fin m) η).card ≤
       (2 * ⌈((q * D : ℕ) : ℝ) ^ 2 / η⌉₊ + 1) ^ (2 * (q * D) ^ 2) := by
   classical
-  refine (card_rectangularTraceNormNet_le hη).trans ?_
+  refine (card_traceNormNet_le hη).trans ?_
   have hdim : Fintype.card (CutSite L q k × Fin m) ≤ q * D := by
     simpa only [Fintype.card_prod, Fintype.card_fin] using
       Nat.mul_le_mul (card_cutSite_le (L := L) (k := k) hq) hm
@@ -52,33 +52,33 @@ theorem card_boundary_rectangularTraceNormNet_le (hq : 1 ≤ q) {η : ℝ} (hη 
 
 /-- A finite trace-norm net on the actual site-and-bond boundary space, with a cardinality
 bound depending on an upper bound for the bond dimension: the existence form of the chosen
-net `rectangularTraceNormNet`. Chain form of LVV13, arXiv:1307.5143v1, Lemma 2.4,
+net `traceNormNet`. Chain form of LVV13, arXiv:1307.5143v1, Lemma 2.4,
 `algo53.tex`, lines 451–460, with the corrections documented in the module docstring. -/
-theorem exists_finset_boundary_rectangularTraceNorm_net (hq : 1 ≤ q) {η : ℝ}
+theorem exists_finset_boundary_traceNorm_net (hq : 1 ≤ q) {η : ℝ}
     (hη : 0 < η) (hm : m ≤ D) :
     ∃ N : Finset (Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ),
       N.card ≤ (2 * ⌈((q * D : ℕ) : ℝ) ^ 2 / η⌉₊ + 1) ^ (2 * (q * D) ^ 2) ∧
       ∀ Y : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ,
-        rectangularTraceNorm Y ≤ 1 → ∃ X ∈ N, rectangularTraceNorm (Y - X) ≤ η := by
+        traceNorm Y ≤ 1 → ∃ X ∈ N, traceNorm (Y - X) ≤ η := by
   classical
-  exact ⟨rectangularTraceNormNet (CutSite L q k × Fin m) η,
-    card_boundary_rectangularTraceNormNet_le hq hη hm,
-    fun Y hY ↦ exists_mem_rectangularTraceNormNet hη Y hY⟩
+  exact ⟨traceNormNet (CutSite L q k × Fin m) η,
+    card_boundary_traceNormNet_le hq hη hm,
+    fun Y hY ↦ exists_mem_traceNormNet hη Y hY⟩
 
 /-- The boundary net may be chosen with Hermitian centers, without increasing its
 cardinality.  This places the LVV boundary constraint in a real Hermitian matrix space,
 the natural domain for its semidefinite-program formulation. -/
-theorem exists_finset_hermitian_boundary_rectangularTraceNorm_net (hq : 1 ≤ q) {η : ℝ}
+theorem exists_finset_hermitian_boundary_traceNorm_net (hq : 1 ≤ q) {η : ℝ}
     (hη : 0 < η) (hm : m ≤ D) :
     ∃ N : Finset (Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ),
       N.card ≤ (2 * ⌈((q * D : ℕ) : ℝ) ^ 2 / η⌉₊ + 1) ^ (2 * (q * D) ^ 2) ∧
       (∀ X ∈ N, X.IsHermitian) ∧
       ∀ Y : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ,
-        Y.IsHermitian → rectangularTraceNorm Y ≤ 1 →
-          ∃ X ∈ N, rectangularTraceNorm (Y - X) ≤ η := by
+        Y.IsHermitian → traceNorm Y ≤ 1 →
+          ∃ X ∈ N, traceNorm (Y - X) ≤ η := by
   classical
   obtain ⟨N, hcard, hcover⟩ :=
-    exists_finset_boundary_rectangularTraceNorm_net (L := L) (k := k) hq hη hm
+    exists_finset_boundary_traceNorm_net (L := L) (k := k) hq hη hm
   let N' := N.image matrixHermitianPart
   refine ⟨N', Finset.card_image_le.trans hcard, ?_, ?_⟩
   · intro X hX
@@ -87,6 +87,6 @@ theorem exists_finset_hermitian_boundary_rectangularTraceNorm_net (hq : 1 ≤ q)
   · intro Y hY hYnorm
     obtain ⟨X, hXN, hYX⟩ := hcover Y hYnorm
     refine ⟨matrixHermitianPart X, Finset.mem_image.mpr ⟨X, hXN, rfl⟩, ?_⟩
-    exact (rectangularTraceNorm_sub_matrixHermitianPart_le Y X hY).trans hYX
+    exact (traceNorm_sub_matrixHermitianPart_le Y X hY).trans hYX
 
 end TNLean.MPS.AreaLaw

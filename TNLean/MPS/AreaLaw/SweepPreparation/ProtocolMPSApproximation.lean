@@ -115,7 +115,7 @@ theorem exists_useful_column_of_sub_pure_le
     (T : (j : Party) → GateLabelsAt gates participants Label j →
       (SampleAt gates participants j → Fin k) → Matrix (Out j) (Out j) ℂ)
     (Ω : EuclideanSpace ℂ ((j : Party) → Out j)) (hΩ : ‖Ω‖ = 1) (ε : ℝ)
-    (hσ : Matrix.rectangularTraceNorm
+    (hσ : Matrix.traceNorm
       (contractedOperator gates participants root hroot Label k c T -
         Matrix.euclideanOuterProduct Ω Ω) ≤ ε) (hε : ε < 1) :
     ∃ (z : (j : Party) → Out j) (ψ : EuclideanSpace ℂ ((j : Party) → Out j)),
@@ -142,7 +142,7 @@ theorem exists_useful_column_of_sub_pure_le
         (alphabet gates participants root Label k)
         (endpointTensor gates participants root hroot Label k c T) (fun _ ↦ 1) -
           Matrix.vecMulVec (⇑Ω) (star ⇑Ω))) ≤ ε := by
-    rw [← Matrix.rectangularTraceNorm_square, Matrix.rectangularTraceNorm_reindex]
+    rw [Matrix.traceNorm_reindex]
     exact hσ
   obtain ⟨z, ψ, hket, hcol, hne, hphase⟩ :=
     exists_fixInput_network_of_traceNorm_sub_pure_le
@@ -218,7 +218,7 @@ theorem exists_uniform_sampled_block_column
     (Ω : ∀ L, EuclideanSpace ℂ
       ((j : Party (length L) (width L)) → Fin (physicalDim L j)))
     (hΩ : ∀ L, ‖Ω L‖ = 1) (η : ι → ℝ)
-    (hpure : ∀ L, Matrix.rectangularTraceNorm
+    (hpure : ∀ L, Matrix.traceNorm
       ((C₀ L).physicalDensity - Matrix.euclideanOuterProduct (Ω L) (Ω L)) ≤ η L)
     (hgate : ∀ L (g : (C₀ L).circuit.nonprivateLocations) (j l : Party (length L) (width L)),
       j ∈ (C₀ L).circuit.participants g → l ∈ (C₀ L).circuit.participants g →
@@ -235,10 +235,10 @@ theorem exists_uniform_sampled_block_column
             (Finset.univ : Finset Gate) participants Label j →
           (SampleAt (Finset.univ : Finset Gate) participants j → Fin k) →
           Matrix (Fin (physicalDim L j)) (Fin (physicalDim L j)) ℂ),
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
             (contractedOperator Finset.univ participants root hroot Label k c T -
               Matrix.euclideanOuterProduct (Ω L) (Ω L)) ≤ size L ^ (-p) + η L ∧
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
             (contractedOperator Finset.univ participants root hroot Label k c T -
               (C₀ L).physicalDensity) ≤ size L ^ (-p) ∧
         1 - η L ≤ (C₀ L).physicalDensity.trace.re ∧

@@ -133,7 +133,7 @@ theorem markedSum_window_error (hq : 2 ≤ q) (hL : 3 * m ≤ L) (hw : w < m)
       regionState (markedState hq t (u t)) R = regionState Ω R) :
     let ψ := ∑ t, (Real.sqrt m : ℂ)⁻¹ • markedState hq t (u t)
     ‖ψ‖ = 1 ∧ ∀ x y R, R ⊆ window L w x y →
-      rectangularTraceNorm (regionState ψ R - regionState Ω R) ≤ 6 * w / m := by
+      traceNorm (regionState ψ R - regionState Ω R) ≤ 6 * w / m := by
   classical
   let c (_ : ZMod m) : ℂ := (Real.sqrt m : ℂ)⁻¹
   have hm : (0 : ℝ) < m := Nat.cast_pos.mpr (NeZero.pos m)
@@ -158,9 +158,9 @@ theorem markedSum_window_error (hq : 2 ≤ q) (hL : 3 * m ≤ L) (hw : w < m)
         regionState (markedState hq t (u t)) R = regionState Ω R := by
       obtain ⟨i, j, h⟩ := window_subset_dataSites hL hw (Finset.mem_compl.mp ht)
       exact hmatch t i j x y R hR (hR.trans h)
-    have hsum : (∑ t ∈ badᶜ, ‖c t‖ ^ 2 * rectangularTraceNorm
+    have hsum : (∑ t ∈ badᶜ, ‖c t‖ ^ 2 * traceNorm
         (regionState (markedState hq t (u t)) R - regionState Ω R)) = 0 :=
-      Finset.sum_eq_zero fun t ht ↦ by rw [hz t ht, sub_self, rectangularTraceNorm_zero, mul_zero]
+      Finset.sum_eq_zero fun t ht ↦ by rw [hz t ht, sub_self, traceNorm_zero, mul_zero]
     rw [hsum, zero_add, compl_compl] at he
     simp only [prob, Finset.sum_const, nsmul_eq_mul] at he
     apply he.trans

@@ -140,7 +140,7 @@ theorem exists_preparation_of_local_circuits (hL : 0 < L) (hΩ : ‖Ω‖ = 1) :
           ‖Ψ‖ ≤ 1 ∧ ‖auxiliaryReference L w q Ω‖ = 1 ∧
           ‖terminalStackReadout L w Ψraw -
             euclideanTensorVector Ω (auxiliaryReference L w q Ω)‖ ≤ ε ∧
-          rectangularTraceNorm
+          traceNorm
             (partialTraceRight (euclideanOuterProduct V V) -
               reindex (mainConfigurationEquiv L w q) (mainConfigurationEquiv L w q)
                 (euclideanOuterProduct Ω Ω)) ≤ 2 * ε ∧
@@ -217,7 +217,7 @@ theorem exists_preparation_of_local_circuits (hL : 0 < L) (hΩ : ‖Ω‖ = 1) :
     simp only [V]
     rw [hΨ]
     exact physicalDensity_terminalRegrouping (T y)
-  have hdensity : rectangularTraceNorm
+  have hdensity : traceNorm
       (partialTraceRight (euclideanOuterProduct V V) -
         reindex (mainConfigurationEquiv L w q) (mainConfigurationEquiv L w q)
           (euclideanOuterProduct Ω Ω)) ≤ 2 * ε := by
@@ -232,8 +232,8 @@ theorem exists_preparation_of_local_circuits (hL : 0 < L) (hΩ : ‖Ω‖ = 1) :
               euclideanOuterProduct Ω Ω) := by
       ext i j
       simp [reindex_apply]
-    rw [hρ, hsub, Matrix.rectangularTraceNorm_reindex]
-    exact rectangularTraceNorm_terminalStackReadout_sub_le Ω hΩ y hM.1 hM.2
+    rw [hρ, hsub, Matrix.traceNorm_reindex]
+    exact traceNorm_terminalStackReadout_sub_le Ω hΩ y hM.1 hM.2
   exact ⟨φ, hφ, hφv, C, hpart, hcount, hsource, hexp, hmono, hnorm,
     norm_auxiliaryReference Ω hΩ, hsplit, hdensity, hsupport, harity, hlocality⟩
 
@@ -368,7 +368,7 @@ theorem exists_preparation_of_gappedGroundState
               ‖Ψ‖ ≤ 1 ∧ ‖auxiliaryReference L w q Ω‖ = 1 ∧
               ‖terminalStackReadout L w Ψraw -
                 euclideanTensorVector Ω (auxiliaryReference L w q Ω)‖ ≤ ε ∧
-              rectangularTraceNorm
+              traceNorm
                 (partialTraceRight (euclideanOuterProduct V V) -
                   reindex (mainConfigurationEquiv L w q) (mainConfigurationEquiv L w q)
                     (euclideanOuterProduct Ω Ω)) ≤ 2 * ε ∧
@@ -388,7 +388,7 @@ theorem exists_preparation_of_gappedGroundState
               ‖terminalStackReadout L w Ψraw -
                 euclideanTensorVector Ω (auxiliaryReference L w q Ω)‖ ≤
                   26 * (L : ℝ) ^ (-11 : ℤ) ∧
-              rectangularTraceNorm
+              traceNorm
                 (partialTraceRight (euclideanOuterProduct V V) -
                   reindex (mainConfigurationEquiv L w q) (mainConfigurationEquiv L w q)
                     (euclideanOuterProduct Ω Ω)) ≤ 52 * (L : ℝ) ^ (-11 : ℤ) ∧
@@ -447,7 +447,7 @@ theorem exists_preparation_of_gappedGroundState
       ‖terminalStackReadout L w Ψraw -
         euclideanTensorVector Ω (auxiliaryReference L w q Ω)‖ ≤
           26 * (L : ℝ) ^ (-11 : ℤ) := hsplit.trans herror
-  have hdensity' : rectangularTraceNorm
+  have hdensity' : traceNorm
       (partialTraceRight (euclideanOuterProduct V V) -
         reindex (mainConfigurationEquiv L w q) (mainConfigurationEquiv L w q)
           (euclideanOuterProduct Ω Ω)) ≤ 52 * (L : ℝ) ^ (-11 : ℤ) := by
@@ -572,7 +572,7 @@ theorem exists_uniform_preparation_family
             (∀ i : ι, (C₀ i).circuit.IsExpansionBounded 1
               (1 * (length i : ℝ) ^ (0 : ℕ))) ∧
             (∀ i : ι, ‖target i‖ = 1) ∧
-            (∀ i : ι, rectangularTraceNorm
+            (∀ i : ι, traceNorm
               ((C₀ i).physicalDensity - euclideanOuterProduct (target i) (target i)) ≤
                   52 * (length i : ℝ) ^ (-11 : ℤ)) ∧
             (∀ (i : ι) (g : (C₀ i).circuit.nonprivateLocations)

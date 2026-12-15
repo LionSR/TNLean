@@ -62,7 +62,7 @@ theorem maxEigenvalue_lower_bound_chain_with_objective_slack [NeZero q]
     (hopt : (σ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re ≤
       (vecMulVec x (star x) *
         (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re + ξ)
-    (hτ : rectangularTraceNorm
+    (hτ : traceNorm
       (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) ≤ τ)
     (hmax : ∀ (ν : ℝ) (z : EuclideanSpace ℂ
       ((CutLeft L q k × CutSite L q k) × Fin m)), z ≠ 0 →
@@ -106,7 +106,7 @@ theorem maxEigenvalue_lower_bound_chain_with_objective_slack [NeZero q]
     exact (l2_opNorm_one_kronecker (X := CutLeft L q k) K').symm.le.trans hn.le
   have hbase := maxEigenvalue_lower_bound_of_gluing_with_objective_slack
     W hW (leftCutOperator k HL) K' hgap' hΓ' hΔ hσ htr x hopt hτ hw' hmax
-  have hτ0 : 0 ≤ τ := (rectangularTraceNorm_nonneg _).trans hτ
+  have hτ0 : 0 ≤ τ := (traceNorm_nonneg _).trans hτ
   have hfrac : (e + ξ + ‖K'‖ * τ) / Δ ≤
       (e + ξ + ‖K‖ * τ) / Δ := by
     apply div_le_div_of_nonneg_right _ hΔ.le
@@ -372,17 +372,17 @@ theorem _root_.ManyBody.ChainInteraction.exists_uniform_leading_bounds_of_isViab
           (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x ∧
       ‖WithLp.toLp 2 x‖ = 1 ∧ (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ x = x ∧
       ∀ X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ,
-        rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤ c / (2 * L) →
+        traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤ c / (2 * L) →
         ∀ σ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
             ((CutLeft L q k × CutSite L q k) × Fin m) ℂ,
           σ.PosSemidef → σ.trace = 1 →
           (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * σ = σ →
-          rectangularTraceNorm (partialTraceFirst σ - X) ≤ c / (2 * L) →
+          traceNorm (partialTraceFirst σ - X) ≤ c / (2 * L) →
           (∀ ρ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
               ((CutLeft L q k × CutSite L q k) × Fin m) ℂ,
             ρ.PosSemidef → ρ.trace = 1 →
             (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ →
-            rectangularTraceNorm (partialTraceFirst ρ - X) ≤ c / (2 * L) →
+            traceNorm (partialTraceFirst ρ - X) ≤ c / (2 * L) →
             (σ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re ≤
               (ρ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re) →
           ∀ (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) (μ : ℝ),
@@ -425,20 +425,20 @@ theorem _root_.ManyBody.ChainInteraction.exists_uniform_leading_bounds_of_isViab
     rw [mul_vecMulVec, hxP]
   have hopt := hmin ρx hρxp hρxt hρxP hX
   let η := c / (2 * L)
-  change rectangularTraceNorm (partialTraceFirst ρx - X) ≤ η at hX
-  change rectangularTraceNorm (partialTraceFirst σ - X) ≤ η at hσX
-  have hneg : rectangularTraceNorm (X - partialTraceFirst ρx) =
-      rectangularTraceNorm (partialTraceFirst ρx - X) := by
+  change traceNorm (partialTraceFirst ρx - X) ≤ η at hX
+  change traceNorm (partialTraceFirst σ - X) ≤ η at hσX
+  have hneg : traceNorm (X - partialTraceFirst ρx) =
+      traceNorm (partialTraceFirst ρx - X) := by
     rw [show X - partialTraceFirst ρx = (-1 : ℂ) • (partialTraceFirst ρx - X) by
-      simp, rectangularTraceNorm_smul]
+      simp, traceNorm_smul]
     norm_num
-  have hτ : rectangularTraceNorm (partialTraceFirst σ - partialTraceFirst ρx) ≤ 2 * η := by
+  have hτ : traceNorm (partialTraceFirst σ - partialTraceFirst ρx) ≤ 2 * η := by
     calc
-      rectangularTraceNorm (partialTraceFirst σ - partialTraceFirst ρx) =
-          rectangularTraceNorm ((partialTraceFirst σ - X) + (X - partialTraceFirst ρx)) := by
+      traceNorm (partialTraceFirst σ - partialTraceFirst ρx) =
+          traceNorm ((partialTraceFirst σ - X) + (X - partialTraceFirst ρx)) := by
             rw [sub_add_sub_cancel]
-      _ ≤ rectangularTraceNorm (partialTraceFirst σ - X) +
-          rectangularTraceNorm (X - partialTraceFirst ρx) := rectangularTraceNorm_add_le _ _
+      _ ≤ traceNorm (partialTraceFirst σ - X) +
+          traceNorm (X - partialTraceFirst ρx) := traceNorm_add_le _ _
       _ ≤ 2 * η := by rw [hneg]; linarith only [hσX, hX]
   have hΔ4 : Δ ≤ 4 := by
     simpa only [mul_one] using h.gap_le_four_mul_of_range_one hh hhJ hL hq hΩ hgap hspan
@@ -534,7 +534,7 @@ theorem _root_.ManyBody.ChainInteraction.leading_bounds_of_approximate_boundary_
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     {δ ξ : ℝ} (herr : 2 * (ξ + ‖B‖ * δ) ≤ Δ / 2028)
     {σ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
@@ -546,7 +546,7 @@ theorem _root_.ManyBody.ChainInteraction.leading_bounds_of_approximate_boundary_
         (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
             (interval_mono (le_refl 0) (Nat.sub_le k 1)))
         (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * σ = σ)
-    (hσX : rectangularTraceNorm (partialTraceFirst σ - X) ≤
+    (hσX : traceNorm (partialTraceFirst σ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L) + δ)
     (hopt : (σ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re ≤
       (vecMulVec x (star x) *
@@ -583,22 +583,22 @@ theorem _root_.ManyBody.ChainInteraction.leading_bounds_of_approximate_boundary_
     (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
     (spanProjection S)
   let ρx := vecMulVec x (star x)
-  change rectangularTraceNorm (partialTraceFirst ρx - X) ≤ η at hX
-  change rectangularTraceNorm (partialTraceFirst σ - X) ≤ η + δ at hσX
+  change traceNorm (partialTraceFirst ρx - X) ≤ η at hX
+  change traceNorm (partialTraceFirst σ - X) ≤ η + δ at hσX
   change (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * σ = σ at hσP
-  have hneg : rectangularTraceNorm (X - partialTraceFirst ρx) =
-      rectangularTraceNorm (partialTraceFirst ρx - X) := by
+  have hneg : traceNorm (X - partialTraceFirst ρx) =
+      traceNorm (partialTraceFirst ρx - X) := by
     rw [show X - partialTraceFirst ρx = (-1 : ℂ) • (partialTraceFirst ρx - X) by
-      simp, rectangularTraceNorm_smul]
+      simp, traceNorm_smul]
     norm_num
-  have hτ : rectangularTraceNorm (partialTraceFirst σ - partialTraceFirst ρx) ≤
+  have hτ : traceNorm (partialTraceFirst σ - partialTraceFirst ρx) ≤
       2 * η + δ := by
     calc
-      rectangularTraceNorm (partialTraceFirst σ - partialTraceFirst ρx) =
-          rectangularTraceNorm ((partialTraceFirst σ - X) +
+      traceNorm (partialTraceFirst σ - partialTraceFirst ρx) =
+          traceNorm ((partialTraceFirst σ - X) +
             (X - partialTraceFirst ρx)) := by rw [sub_add_sub_cancel]
-      _ ≤ rectangularTraceNorm (partialTraceFirst σ - X) +
-          rectangularTraceNorm (X - partialTraceFirst ρx) := rectangularTraceNorm_add_le _ _
+      _ ≤ traceNorm (partialTraceFirst σ - X) +
+          traceNorm (X - partialTraceFirst ρx) := traceNorm_add_le _ _
       _ ≤ 2 * η + δ := by rw [hneg]; linarith only [hσX, hX]
   have hΔ4 : Δ ≤ 4 := by
     simpa only [mul_one] using h.gap_le_four_mul_of_range_one hh hhJ hL hq hΩ hgap hspan

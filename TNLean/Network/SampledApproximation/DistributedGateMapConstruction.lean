@@ -223,7 +223,7 @@ theorem uniform_sampled_network_of_sum_le
         (DistributedOperatorContraction.SampleAt (Finset.univ : Finset Gate)
           participants j → Fin k) →
         Matrix (Fin (physicalDim L j)) (Fin (physicalDim L j)) ℂ),
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
           (DistributedOperatorContraction.contractedOperator Finset.univ participants root
             hroot Label k c T - (C₀ L).physicalDensity) ≤ size L ^ (-p) ∧
         (∀ e : DistributedOperatorContraction.Link Finset.univ participants root,
@@ -232,7 +232,7 @@ theorem uniform_sampled_network_of_sum_le
         (∀ j, (incidentDistributedLinks Finset.univ participants root j).card ≤
           2 * b * (b - 1)) ∧
         (∀ e : DistributedOperatorContraction.Link Finset.univ participants root,
-          ∀ j l, j ∈ distributedLinkParties root e.1 → l ∈ distributedLinkParties root e.1 →
+          ∀ j l, j ∈ distributedLinkParties root e.val → l ∈ distributedLinkParties root e.val →
             ∃ g : (C₀ L).circuit.nonprivateLocations,
               j ∈ (C₀ L).circuit.participants g ∧ l ∈ (C₀ L).circuit.participants g) := by
   have hsize0 : ∀ L, 0 ≤ size L := fun L ↦ (by norm_num : (0 : ℝ) ≤ 2).trans (hsize L)
@@ -318,7 +318,7 @@ theorem uniform_sampled_network_of_le
         (DistributedOperatorContraction.SampleAt (Finset.univ : Finset Gate)
           participants j → Fin k) →
         Matrix (Fin (physicalDim L j)) (Fin (physicalDim L j)) ℂ),
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
           (DistributedOperatorContraction.contractedOperator Finset.univ participants root
             hroot Label k c T - (C₀ L).physicalDensity) ≤ size L ^ (-p) ∧
         (∀ e : DistributedOperatorContraction.Link Finset.univ participants root,
@@ -327,7 +327,7 @@ theorem uniform_sampled_network_of_le
         (∀ j, (incidentDistributedLinks Finset.univ participants root j).card ≤
           2 * b * (b - 1)) ∧
         (∀ e : DistributedOperatorContraction.Link Finset.univ participants root,
-          ∀ j l, j ∈ distributedLinkParties root e.1 → l ∈ distributedLinkParties root e.1 →
+          ∀ j l, j ∈ distributedLinkParties root e.val → l ∈ distributedLinkParties root e.val →
             ∃ g : (C₀ L).circuit.nonprivateLocations,
               j ∈ (C₀ L).circuit.participants g ∧ l ∈ (C₀ L).circuit.participants g) :=
   uniform_sampled_network_of_sum_le size hsize P X physicalDim V C₀ b n d r u (u + v) C_N C_D
@@ -386,7 +386,7 @@ theorem exists_uniform_sampled_network
           (DistributedOperatorContraction.SampleAt (Finset.univ : Finset Gate)
             participants j → Fin k) →
           Matrix (Fin (physicalDim L j)) (Fin (physicalDim L j)) ℂ),
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
             (DistributedOperatorContraction.contractedOperator Finset.univ participants root
               hroot Label k c T - (C₀ L).physicalDensity) ≤ size L ^ (-p) ∧
           (∀ e : DistributedOperatorContraction.Link Finset.univ participants root,
@@ -395,7 +395,7 @@ theorem exists_uniform_sampled_network
           (∀ j, (incidentDistributedLinks Finset.univ participants root j).card ≤
             2 * b * (b - 1)) ∧
           (∀ e : DistributedOperatorContraction.Link Finset.univ participants root,
-            ∀ j l, j ∈ distributedLinkParties root e.1 → l ∈ distributedLinkParties root e.1 →
+            ∀ j l, j ∈ distributedLinkParties root e.val → l ∈ distributedLinkParties root e.val →
               ∃ g : (C₀ L).circuit.nonprivateLocations,
                 j ∈ (C₀ L).circuit.participants g ∧ l ∈ (C₀ L).circuit.participants g) :=
   ⟨compressionPrefactor r b C_N C_D C_K C_C, compressionExponent r b n d u v p,
@@ -431,7 +431,7 @@ theorem exists_uniform_sampled_network_sub_pure_le
     (htermwise₀ : ∀ L, (C₀ L).circuit.IsTermwiseBounded r (C_C * size L ^ v))
     (Ω : ∀ L, EuclideanSpace ℂ ((j : P L) → Fin (physicalDim L j)))
     (hΩ : ∀ L, ‖Ω L‖ = 1) (η : ι → ℝ)
-    (hpure : ∀ L, Matrix.rectangularTraceNorm
+    (hpure : ∀ L, Matrix.traceNorm
       ((C₀ L).physicalDensity - Matrix.euclideanOuterProduct (Ω L) (Ω L)) ≤ η L)
     (p : ℝ) (hp : 0 < p) :
     ∃ (C_p : ℝ) (α : ℕ), 0 ≤ C_p ∧ 0 < α ∧ ∀ L,
@@ -445,11 +445,11 @@ theorem exists_uniform_sampled_network_sub_pure_le
           (DistributedOperatorContraction.SampleAt (Finset.univ : Finset Gate)
             participants j → Fin k) →
           Matrix (Fin (physicalDim L j)) (Fin (physicalDim L j)) ℂ),
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
             (DistributedOperatorContraction.contractedOperator Finset.univ participants root
               hroot Label k c T - Matrix.euclideanOuterProduct (Ω L) (Ω L)) ≤
             size L ^ (-p) + η L ∧
-          Matrix.rectangularTraceNorm
+          Matrix.traceNorm
             (DistributedOperatorContraction.contractedOperator Finset.univ participants root
               hroot Label k c T - (C₀ L).physicalDensity) ≤ size L ^ (-p) ∧
           1 - η L ≤ (C₀ L).physicalDensity.trace.re ∧
@@ -460,7 +460,7 @@ theorem exists_uniform_sampled_network_sub_pure_le
           (∀ j, (incidentDistributedLinks Finset.univ participants root j).card ≤
             2 * b * (b - 1)) ∧
           (∀ e : DistributedOperatorContraction.Link Finset.univ participants root,
-            ∀ j l, j ∈ distributedLinkParties root e.1 → l ∈ distributedLinkParties root e.1 →
+            ∀ j l, j ∈ distributedLinkParties root e.val → l ∈ distributedLinkParties root e.val →
               ∃ g : (C₀ L).circuit.nonprivateLocations,
                 j ∈ (C₀ L).circuit.participants g ∧ l ∈ (C₀ L).circuit.participants g) := by
   obtain ⟨C_p, α, hC, hα, hfamily⟩ := exists_uniform_sampled_network size hsize P X physicalDim V C₀
@@ -468,7 +468,7 @@ theorem exists_uniform_sampled_network_sub_pure_le
   refine ⟨C_p, α, hC, hα, fun L ↦ ?_⟩
   obtain ⟨Gate, _, _, participants, root, hroot, Label, _, k, c, T,
     herror, hdim, hinc, hlocal⟩ := hfamily L
-  obtain ⟨hσ, hlow, hhigh⟩ := (C₀ L).rectangularTraceNorm_compression_sub_pure_le
+  obtain ⟨hσ, hlow, hhigh⟩ := (C₀ L).traceNorm_compression_sub_pure_le
     _ (Ω L) (hΩ L) herror (hpure L)
   exact ⟨Gate, _, _, participants, root, hroot, Label, _, k, c, T,
     hσ, herror, hlow, hhigh, hdim, hinc, hlocal⟩

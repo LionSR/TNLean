@@ -122,8 +122,8 @@ theorem exists_fixInput_stateCoeff_of_traceNorm_sub_pure_le (A : Tensor G (d * d
         ψ ≠ 0 ∧
         ∃ θ : ℝ, ‖((‖ψ‖ : ℂ)⁻¹) • ψ - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * η := by
   obtain ⟨z, hz, θ, hθ⟩ :=
-    Matrix.exists_column_ne_zero_of_rectangularTraceNorm_sub_pure_le _ Ω hΩ
-      (by rwa [← Matrix.rectangularTraceNorm_reindex e e, Matrix.rectangularTraceNorm_square]) hη
+    Matrix.exists_column_ne_zero_of_traceNorm_sub_pure_le _ Ω hΩ
+      (by rwa [← Matrix.traceNorm_reindex e e]) hη
   refine ⟨z, rfl, _, fun τ ↦ ?_, rfl, hz, θ, hθ⟩
   rw [Matrix.toEuclideanLin_single_one_apply, stateCoeff_fixInput]
 

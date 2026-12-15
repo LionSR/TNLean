@@ -24,7 +24,7 @@ the square is in `TNLean.PEPS.Approximation.PartyColumnRouting`.
 * `TNLean.Network.PartyNetwork.operatorCoeff`,
   `TNLean.Network.PartyNetwork.fixInput`: the operator of an operator party
   network and its input-fixed ket network.
-* `TNLean.Network.PartyNetwork.exists_fixInput_of_rectangularTraceNorm_sub_pure_le`:
+* `TNLean.Network.PartyNetwork.exists_fixInput_of_traceNorm_sub_pure_le`:
   Lemma 8.1 on the party network.
 
 ## References
@@ -90,17 +90,17 @@ real `θ`. No positivity or Hermiticity of `σ` is assumed.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Lemma 8.1 `lem:columns`,
 `07-assembly.tex:67–94`. -/
-theorem exists_fixInput_of_rectangularTraceNorm_sub_pure_le [Fintype V] [DecidableEq V]
+theorem exists_fixInput_of_traceNorm_sub_pure_le [Fintype V] [DecidableEq V]
     (N : PartyNetwork P Λ (q * q)) (site : P → V) (Ω : EuclideanSpace ℂ (V → Fin q))
     (hΩ : ‖Ω‖ = 1) {η : ℝ}
-    (hσ : Matrix.rectangularTraceNorm (N.operatorCoeff site - Matrix.euclideanOuterProduct Ω Ω)
+    (hσ : Matrix.traceNorm (N.operatorCoeff site - Matrix.euclideanOuterProduct Ω Ω)
       ≤ η)
     (hη : η < 1) :
     ∃ z : V → Fin q, ∃ ψ : EuclideanSpace ℂ (V → Fin q),
       (∀ τ, ψ τ = (N.fixInput site z).coeff site τ) ∧ ψ ≠ 0 ∧
       ∃ θ : ℝ, ‖((‖ψ‖ : ℂ)⁻¹) • ψ - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * η := by
   obtain ⟨z, hz, θ, hθ⟩ :=
-    Matrix.exists_column_ne_zero_of_rectangularTraceNorm_sub_pure_le _ Ω hΩ hσ hη
+    Matrix.exists_column_ne_zero_of_traceNorm_sub_pure_le _ Ω hΩ hσ hη
   refine ⟨z, _, fun τ ↦ ?_, hz, θ, hθ⟩
   rw [Matrix.toEuclideanLin_single_one_apply, coeff_fixInput]
 

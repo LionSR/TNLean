@@ -34,7 +34,7 @@ def IsEfficientlyApproximableByMPS {q : ℕ} {lengths : Set ℕ}
     ∀ N : lengths, ∃ D : ℕ, ∃ φ : EuclideanSpace ℂ (Fin N.val → Fin q),
       (D : ℝ) ≤ C * ((N.val : ℝ) + 1) ^ m ∧
       IsOpenMPS N.val q D (fun x ↦ φ x) ∧
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
         (Matrix.euclideanOuterProduct (ψ N) (ψ N) - Matrix.euclideanOuterProduct φ φ) ≤ δ
 
 end TNLean.MPS.AreaLaw

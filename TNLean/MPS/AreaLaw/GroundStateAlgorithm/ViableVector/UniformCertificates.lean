@@ -76,7 +76,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_viable_vector_of_rational_fixed_
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X QX : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z QZ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -165,7 +165,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_viable_vector_of_uniformly_appro
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -183,7 +183,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_viable_vector_of_uniformly_appro
     (hε : 0 ≤ ε) (hmin : -ε ≤ minEigenvalue hA)
     (hεb : 0 ≤ εb) (hPmin : -εb ≤ minEigenvalue hP)
     (hNmin : -εb ≤ minEigenvalue hN)
-    (hresidual : rectangularTraceNorm
+    (hresidual : traceNorm
       ((compressedBoundaryLM Z A - X) - (P - N)) ≤ δ)
     (htraces : P.trace.re + N.trace.re ≤ ((Δ / 169) ^ 2) / (2 * L))
     (henergy : (A * (Zᴴ *
@@ -244,7 +244,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_viable_vector_of_uniform_approx_
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -318,7 +318,7 @@ theorem exists_boundary_coordinates_with_uniform_approx_sdp_soundness
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
     (hXHermitian : X.IsHermitian)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L)) :
     ∃ (n : ℕ) (_ : Nonempty (Fin n))
       (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
@@ -361,7 +361,7 @@ theorem exists_boundary_coordinates_with_uniform_approx_sdp_soundness
   let ρ := vecMulVec x (star x)
   let K := Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z
   let E := (ρ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re
-  have hboundary : rectangularTraceNorm (compressedBoundaryLM Z A₀ - X) ≤
+  have hboundary : traceNorm (compressedBoundaryLM Z A₀ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L) := by
     rw [← isometricDensityExpansion_boundary_distance Z ρ A₀ (by
       simpa only [ρ] using hρexpand) X]
@@ -404,7 +404,7 @@ theorem exists_boundary_coordinates_with_zero_error_sdp_certificate
         (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ x = x)
     {X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
     (hXHermitian : X.IsHermitian) {η : ℝ}
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤ η) :
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤ η) :
     ∃ (n : ℕ) (_ : Nonempty (Fin n))
       (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
       (A : Matrix (Fin n) (Fin n) ℂ)
@@ -430,7 +430,7 @@ theorem exists_boundary_coordinates_with_zero_error_sdp_certificate
   let ρ := vecMulVec x (star x)
   let K := Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z
   let E := (ρ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re
-  have hboundary : rectangularTraceNorm (compressedBoundaryLM Z A - X) ≤ η := by
+  have hboundary : traceNorm (compressedBoundaryLM Z A - X) ≤ η := by
     rw [← isometricDensityExpansion_boundary_distance Z ρ A (by
       simpa only [ρ] using hρexpand) X]
     simpa only [ρ] using hX

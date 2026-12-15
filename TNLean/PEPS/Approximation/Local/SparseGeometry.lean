@@ -181,7 +181,7 @@ theorem exists_good_shift_tile_product (r : ℕ) (J Δ : ℝ) (hJ : 0 < J) (hΔ 
       ∀ (m : ℕ) [NeZero m] (hL : 3 * m ≤ L) (R : Finset (SquareLatticeVertex L L))
         (k n : ℕ) (t : ZMod m), 1 ≤ n → t ∉ sparseExclusions m k n R →
       let P := sparseTilePieces hL t R
-      Matrix.rectangularTraceNorm (regionState Ω (P.biUnion id) - productOfMarginals hq Ω P) ≤
+      Matrix.traceNorm (regionState Ω (P.biUnion id) - productOfMarginals hq Ω P) ≤
         (q : ℝ) ^ (2 * R.card) * (2 * C * R.card * Real.exp (-κ * n)) := by
   obtain ⟨C, κ, hC, hκ, h⟩ := exists_open_square_separated_product r J Δ hJ hΔ
   refine ⟨C, κ, hC, hκ, ?_⟩

@@ -110,13 +110,13 @@ variable {q : ℕ}
 
 open Classical in
 /-- **The honest oracle** answers every query with the exact object used by the definitions
-of the sweep: the extension `extendSite`, the chosen net `rectangularTraceNormNet`,
+of the sweep: the extension `extendSite`, the chosen net `traceNormNet`,
 feasibility of the convex program, the chosen leading vector `boundaryLeadingVector`, the
 trimming `leftSchmidtTrim`, the Gaussian filter factors `gaussianFilterFactors`, the sampled factors
 `sampledFactors`, the matrix action, and the chosen `energyMinimizer`. -/
 noncomputable def LinearAlgebraQuery.honestOracle : {ι : Type} → LinearAlgebraQuery q ι → ι
   | _, .extendSite _ i _ k v => AreaLaw.extendSite i k v
-  | _, .boundaryNet L k m η => rectangularTraceNormNet (CutSite L q k × Fin m) η
+  | _, .boundaryNet L k m η => traceNormNet (CutSite L q k × Fin m) η
   | _, .feasible _ _ _ S m η X =>
       decide (feasibleBoundaryDensities (S : Set (LeftBlockVector _ q _)) m η X).Nonempty
   | _, .leadingVector _ _ _ S HL m η X =>
@@ -138,7 +138,7 @@ theorem LinearAlgebraQuery.honestOracle_extendSite (L i b : ℕ) (k : Fin q)
 @[simp]
 theorem LinearAlgebraQuery.honestOracle_boundaryNet (L k m : ℕ) (η : ℝ) :
     honestOracle (LinearAlgebraQuery.boundaryNet (q := q) L k m η) =
-      rectangularTraceNormNet (CutSite L q k × Fin m) η := rfl
+      traceNormNet (CutSite L q k × Fin m) η := rfl
 
 open Classical in
 @[simp]

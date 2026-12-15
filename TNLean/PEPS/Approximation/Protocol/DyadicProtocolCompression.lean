@@ -295,11 +295,11 @@ theorem physicalOut_foldVertex (hL : 0 < L) (x : Config (Qudits (SquareLatticeVe
   funext v
   rw [physicalConfigEquiv_apply]
   obtain ⟨h0, hx, hy⟩ := D.placement_site v
-  have hanchor : D.placement.anchor (D.site v) = (v.1.1, v.2.1) := by
+  have hanchor : D.placement.anchor (D.site v) = (v.1.val, v.2.val) := by
     simp [DyadicPlacement.anchor, dyadicAnchor, h0, hx, hy]
-  rw [hanchor, foldVertex_of_lt hL v.1.2 v.2.2]
+  rw [hanchor, foldVertex_of_lt hL v.1.isLt v.2.isLt]
   ext
-  simp [physicalOut, D.physicalDimension_site, Nat.mod_eq_of_lt (x v).2]
+  simp [physicalOut, D.physicalDimension_site, Nat.mod_eq_of_lt (x v).isLt]
 
 open DistributedOperatorContraction TNLean.Network.DistributedOperatorContraction in
 /-- **From a compressed density to an operator party network on dyadic anchors.** Let a
@@ -327,19 +327,19 @@ theorem exists_partyNetwork_of_contractedOperator (hL : 0 < L)
     {ε C₁ : ℝ} {α deg : ℕ}
     {ρ : Matrix ((p : P) → Fin (D.physicalDimension p)) ((p : P) → Fin (D.physicalDimension p)) ℂ}
     (hρ : ρ = D.physicalDensity.submatrix D.physicalConfigEquiv D.physicalConfigEquiv)
-    (herr : Matrix.rectangularTraceNorm
+    (herr : Matrix.traceNorm
       (contractedOperator gates participants root hroot Label m c T - ρ) ≤ ε)
     (hdim : ∀ e : Link gates participants root,
       (Fintype.card (alphabet gates participants root Label m e) : ℝ) ≤ C₁ * (L : ℝ) ^ α)
     (hinc : ∀ j, (incidentDistributedLinks gates participants root j).card ≤ deg)
     (hloc : ∀ e : Link gates participants root, ∀ j l,
-      j ∈ distributedLinkParties root e.1 → l ∈ distributedLinkParties root e.1 →
+      j ∈ distributedLinkParties root e.val → l ∈ distributedLinkParties root e.val →
         ∃ t < D.changes, ∃ g, j ∈ (D.step t).participants g ∧ l ∈ (D.step t).participants g) :
     ∃ (Λ : Type) (_ : Fintype Λ) (_ : DecidableEq Λ) (N : PartyNetwork P Λ (q * q)),
       DyadicPlacement.DegreeBounded N.src N.tgt deg ∧
       D.placement.SeparationBounded N.src N.tgt b ∧
       (∀ ℓ, (N.dim ℓ : ℝ) ≤ C₁ * (L : ℝ) ^ α) ∧
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
         (N.operatorCoeff (fun p ↦ foldVertex hL (D.placement.anchor p)) -
           Matrix.euclideanOuterProduct Ω Ω) ≤ ε + (2 * (C_N * C_E) + 2 * C_E) / (L : ℝ) ^ 10 := by
   classical
@@ -347,8 +347,8 @@ theorem exists_partyNetwork_of_contractedOperator (hL : 0 < L)
   set e := D.physicalConfigEquiv
   let N := toPartyNetwork gates participants root hroot Label m c T D.physicalOut D.physicalOut
   have hmem : ∀ ℓ : Link gates participants root,
-      src gates participants root ℓ ∈ distributedLinkParties root ℓ.1 ∧
-        tgt gates participants root ℓ ∈ distributedLinkParties root ℓ.1 := fun ℓ ↦ by
+      src gates participants root ℓ ∈ distributedLinkParties root ℓ.val ∧
+        tgt gates participants root ℓ ∈ distributedLinkParties root ℓ.val := fun ℓ ↦ by
     rw [← endpoints_eq]
     simp
   refine ⟨Link gates participants root, inferInstance, inferInstance, N, ?_, ?_, hdim, ?_⟩
@@ -357,7 +357,7 @@ theorem exists_partyNetwork_of_contractedOperator (hL : 0 < L)
       Subtype.val_injective.injOn).trans (hinc p)
     simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hℓ
     simp only [incidentDistributedLinks, Finset.coe_filter, Set.mem_ofPred_eq]
-    refine ⟨ℓ.2, ?_⟩
+    refine ⟨ℓ.property, ?_⟩
     rw [← endpoints_eq]
     rcases hℓ with h' | h'
     · simp [N, toPartyNetwork] at h'
@@ -380,10 +380,10 @@ theorem exists_partyNetwork_of_contractedOperator (hL : 0 < L)
       ext x y
       simp
     rw [hsplit]
-    refine (Matrix.rectangularTraceNorm_add_le _ _).trans (add_le_add ?_ ?_)
-    · rw [Matrix.rectangularTraceNorm_reindex]
+    refine (Matrix.traceNorm_add_le _ _).trans (add_le_add ?_ ?_)
+    · rw [Matrix.traceNorm_reindex]
       exact herr
-    · exact h.rectangularTraceNorm_physicalDensity_sub_le (Nat.one_le_iff_ne_zero.mpr hL.ne')
+    · exact h.traceNorm_physicalDensity_sub_le (Nat.one_le_iff_ne_zero.mpr hL.ne')
         hC hΩ
 
 end TNLean.PEPS.Approximation.DyadicProtocol

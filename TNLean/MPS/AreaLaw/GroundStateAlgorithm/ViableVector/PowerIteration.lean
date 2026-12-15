@@ -82,7 +82,7 @@ theorem exists_viable_vector_of_approximate_density_and_eigenresidual
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -94,12 +94,12 @@ theorem exists_viable_vector_of_approximate_density_and_eigenresidual
       (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
     (x₀ : Fin n) (τ σ : Matrix (Fin n) (Fin n) ℂ) {ε : ℝ}
     (hτtrace : τ.trace = 1) (hσpsd : σ.PosSemidef)
-    (hclose : rectangularTraceNorm (σ - τ) ≤ ε)
+    (hclose : traceNorm (σ - τ) ≤ ε)
     (hτenergy : (τ * (Zᴴ *
       (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z)).trace.re ≤
         (vecMulVec x (star x) *
           (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re)
-    (hτboundary : rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤
+    (hτboundary : traceNorm (compressedBoundaryLM Z τ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (hε : ε ≤ Δ / (97344 * L)) :
     ∃ (σ₀ : Matrix (Fin n) (Fin n) ℂ)
@@ -281,7 +281,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_rationalViableMPSData_of_approxi
     (hΩ : ‖Γ‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ})
     (S : Finset (LeftBlockVector L q k)) {b Hv : ℕ}
-    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.1)
+    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.val)
     {m n : ℕ} (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
     {w : EuclideanSpace ℂ (Fin L → Fin q)}
@@ -290,7 +290,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_rationalViableMPSData_of_approxi
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -303,12 +303,12 @@ theorem _root_.ManyBody.ChainInteraction.exists_rationalViableMPSData_of_approxi
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (x₀ : Fin n) (τ σ : Matrix (Fin n) (Fin n) ℂ) {ε : ℝ}
     (hτtrace : τ.trace = 1) (hσpsd : σ.PosSemidef)
-    (hclose : rectangularTraceNorm (σ - τ) ≤ ε)
+    (hclose : traceNorm (σ - τ) ≤ ε)
     (hτenergy : (τ * (Zᴴ *
       (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z)).trace.re ≤
         (vecMulVec x (star x) *
           (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re)
-    (hτboundary : rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤
+    (hτboundary : traceNorm (compressedBoundaryLM Z τ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (hε : ε ≤ Δ / (97344 * L)) :
     ∃ R : ℝ, 0 ≤ R ∧

@@ -32,14 +32,14 @@ theorem IsOpenMPS.sum_descEigenvalue_interval_tail_le_traceNorm
     {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
     ∑ i ∈ Finset.Ico D (Fintype.card (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))),
       (ManyBody.regionState_posSemidef (interval L 0 k) ψ).isHermitian.descEigenvalue i ≤
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
           (Matrix.euclideanOuterProduct ψ ψ - Matrix.euclideanOuterProduct φ φ) := by
   classical
-  by_cases hsmall : Matrix.rectangularTraceNorm
+  by_cases hsmall : Matrix.traceNorm
       (Matrix.euclideanOuterProduct ψ ψ - Matrix.euclideanOuterProduct φ φ) < 1
   · have ht := Entropy.sum_descEigenvalue_regionState_tail_le_half_pure_trace_error
       ψ φ hψ (interval L 0 k) (hφ.rank_regionState_interval_le hk0 hkL) hsmall le_rfl
-    exact ht.trans (half_le_self (Matrix.rectangularTraceNorm_nonneg _))
+    exact ht.trans (half_le_self (Matrix.traceNorm_nonneg _))
   · apply le_trans (b := (1 : ℝ)) ?_ (le_of_not_gt hsmall)
     have htotal : (ManyBody.regionState_posSemidef (X := fun _ ↦ Fin q)
         (interval L 0 k) ψ).isHermitian.kyFanNorm

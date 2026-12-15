@@ -69,7 +69,7 @@ theorem IsOpenMPS.regionEntropy_interval_le_log_add_half_error {L q D : ℕ}
     {ψ φ : EuclideanSpace ℂ (Fin L → Fin q)}
     (hφ : IsOpenMPS L q D (fun x ↦ φ x)) (hψ : ‖ψ‖ = 1) (k : ℕ)
     {δ : ℝ} (hδ : δ < 1)
-    (herror : Matrix.rectangularTraceNorm
+    (herror : Matrix.traceNorm
       (Matrix.euclideanOuterProduct ψ ψ - Matrix.euclideanOuterProduct φ φ) ≤ δ) :
     ManyBody.regionEntropy (X := fun _ ↦ Fin q) ψ (interval L 0 k) ≤
       Real.log D + δ / 2 * ((interval L 0 k).card : ℝ) * Real.log q + Real.log 2 := by
@@ -85,7 +85,7 @@ theorem IsOpenMPS.regionEntropy_sdiff_interval_le_two_log_add_half_error {L q D 
     {ψ φ : EuclideanSpace ℂ (Fin L → Fin q)}
     (hφ : IsOpenMPS L q D (fun x ↦ φ x)) (hψ : ‖ψ‖ = 1)
     {a b : ℕ} (hab : a ≤ b) {δ : ℝ} (hδ : δ < 1)
-    (herror : Matrix.rectangularTraceNorm
+    (herror : Matrix.traceNorm
       (Matrix.euclideanOuterProduct ψ ψ - Matrix.euclideanOuterProduct φ φ) ≤ δ) :
     ManyBody.regionEntropy (X := fun _ ↦ Fin q)
       ψ (interval L 0 b \ interval L 0 a) ≤

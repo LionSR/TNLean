@@ -94,7 +94,7 @@ Three consequences are proved for every protocol satisfying the bounds:
 
 ## Main results
 
-* `DyadicProtocol.IsDistributionProtocol.rectangularTraceNorm_physicalDensity_sub_le`:
+* `DyadicProtocol.IsDistributionProtocol.traceNorm_physicalDensity_sub_le`:
   the density estimate `eq:protocol-density`.
 * `TNLean.PEPS.Approximation.DyadicProtocol.IsDistributionProtocol.separationBounded`: the
   separation hypothesis of Lemma 8.2 for links between parties of a common gate.
@@ -328,7 +328,7 @@ def physicalConfigEquiv :
     ((p : P) → Fin (D.physicalDimension p)) ≃ Config (Qudits (SquareLatticeVertex L L) q) := by
   classical
   haveI : ∀ p : {p // p ∉ Set.range D.site}, Unique (Fin (D.physicalDimension p)) := fun p ↦ by
-    rw [D.physicalDimension_eq_one p p.2]; infer_instance
+    rw [D.physicalDimension_eq_one p p.property]; infer_instance
   exact (Equiv.piEquivPiSubtypeProd (· ∈ Set.range D.site) _).trans
     ((Equiv.prodUnique _ _).trans
       (Equiv.piCongr (Equiv.ofInjective D.site D.site_injective)
@@ -423,7 +423,7 @@ structure IsDistributionProtocol
   /-- Item 1: the party of a square of the hierarchy is placed at the scale and address of that
   square. Source: `06-geometry.tex:19–20, 64–67`. -/
   placement_squareParty : ∀ S, (D.placement.scale (D.squareParty S),
-    D.placement.blockX (D.squareParty S), D.placement.blockY (D.squareParty S)) = S.1
+    D.placement.blockX (D.squareParty S), D.placement.blockY (D.squareParty S)) = S.val
   /-- Item 3: every additional party, that is every party outside the range of `squareParty`,
   belongs to the repainting of a square `S` of the hierarchy other than the root square: it has
   the scale and address of `S`, and it participates only in changes of the repainting of `S`.
@@ -432,16 +432,16 @@ structure IsDistributionProtocol
   `06-geometry.tex:19–22`, and item 3, `06-geometry.tex:35–37`: “additional parties have the
   scale and address of the square to whose repainting they belong”. -/
   additionalParty : ∀ p, p ∉ Set.range D.squareParty → ∃ S : HierarchySquare (paddedSide L),
-    2 ^ S.1.1 < paddedSide L ∧
-      (D.placement.scale p, D.placement.blockX p, D.placement.blockY p) = S.1 ∧
-      ∀ t < D.changes, ∀ g, p ∈ (D.step t).participants g → D.repaintingSquare t = some S.1
+    2 ^ S.val.1 < paddedSide L ∧
+      (D.placement.scale p, D.placement.blockX p, D.placement.blockY p) = S.val ∧
+      ∀ t < D.changes, ∀ g, p ∈ (D.step t).participants g → D.repaintingSquare t = some S.val
   /-- Item 3: a change recorded as belonging to the repainting of `S` belongs to the repainting
   of a square of the hierarchy other than the root square.
 
   Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:19–22`, and the repainted
   squares, `06-geometry.tex:82–84`. -/
   repaintingSquare_mem : ∀ t, ∀ S, D.repaintingSquare t = some S →
-    ∃ S' : HierarchySquare (paddedSide L), S'.1 = S ∧ 2 ^ S.1 < paddedSide L
+    ∃ S' : HierarchySquare (paddedSide L), S'.val = S ∧ 2 ^ S.1 < paddedSide L
   /-- Item 3: the changes recorded as belonging to the repainting of a square form one
   contiguous segment of the schedule, the repainting of that square.
 
@@ -556,13 +556,13 @@ square of side `L ≥ 1`, the physical density of the actual final vector satisf
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), §8.1, `eq:reference-junk` and
 `eq:protocol-density`, `07-assembly.tex:11–49`. -/
-theorem rectangularTraceNorm_physicalDensity_sub_le
+theorem traceNorm_physicalDensity_sub_le
     (h : D.IsDistributionProtocol Ω C_N C_K C_E b k r) (hL : 1 ≤ L) (hC : 0 ≤ C_E)
     (hΩ : ‖Ω‖ = 1) :
-    Matrix.rectangularTraceNorm (D.physicalDensity - Matrix.euclideanOuterProduct Ω Ω) ≤
+    Matrix.traceNorm (D.physicalDensity - Matrix.euclideanOuterProduct Ω Ω) ≤
       (2 * (C_N * C_E) + 2 * C_E) / (L : ℝ) ^ 10 := by
   obtain ⟨Ξ, hΞ, hlower, href⟩ := h.reference_changes
-  exact (Matrix.rectangularTraceNorm_protocol_density_sub_le
+  exact (Matrix.traceNorm_protocol_density_sub_le
     (fun t ↦ Matrix.toEuclideanLin (D.step t).op)
     D.trajectory D.reference hL hC hC h.changes_le
     (fun t _ v ↦ D.norm_step_apply_le t v) D.norm_reference_zero.le D.trajectory_zero

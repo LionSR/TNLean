@@ -282,18 +282,18 @@ theorem prefixCrossingLinks_card_le_of_originalCircuit
     (hdegree : ∀ p : Party L w,
       (incidentDistributedLinks gates participants root p).card ≤ degree)
     (hcommon : ∀ e : DistributedOperatorContraction.Link gates participants root,
-      ∀ p t, p ∈ distributedLinkParties root e.1 →
-        t ∈ distributedLinkParties root e.1 →
+      ∀ p t, p ∈ distributedLinkParties root e.val →
+        t ∈ distributedLinkParties root e.val →
         ∃ g : d.nonprivateLocations, p ∈ d.participants g ∧ t ∈ d.participants g)
     (r : ℕ) : (prefixCrossingLinks gates participants root r).card ≤ 8 * degree := by
   apply prefixCrossingLinks_card_le_of_dist gates participants root ?_ degree hdegree r
   intro e
   have hs : DistributedOperatorContraction.src gates participants root e ∈
-      distributedLinkParties root e.1 := by
+      distributedLinkParties root e.val := by
     rw [← DistributedOperatorContraction.endpoints_eq gates participants root e]
     exact Finset.mem_insert_self _ _
   have ht : DistributedOperatorContraction.tgt gates participants root e ∈
-      distributedLinkParties root e.1 := by
+      distributedLinkParties root e.val := by
     rw [← DistributedOperatorContraction.endpoints_eq gates participants root e]
     exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
   obtain ⟨g, hsg, htg⟩ := hcommon e _ _ hs ht
@@ -405,8 +405,8 @@ theorem compressedMiddle_prefixCrossingLinks_card_le (degree : ℕ)
     (hdegree : ∀ p : Party L w,
       (incidentDistributedLinks gates participants root p).card ≤ degree)
     (hcommon : ∀ e : DistributedOperatorContraction.Link gates participants root,
-      ∀ p t, p ∈ distributedLinkParties root e.1 →
-        t ∈ distributedLinkParties root e.1 →
+      ∀ p t, p ∈ distributedLinkParties root e.val →
+        t ∈ distributedLinkParties root e.val →
         ∃ g : (sweepMiddleCircuit c).nonprivateLocations,
           p ∈ (sweepMiddleCircuit c).participants g ∧
           t ∈ (sweepMiddleCircuit c).participants g)
@@ -424,8 +424,8 @@ theorem compressedMiddle_prefixCrossingLinks_card_le_24960
     (hdegree : ∀ p : Party L w,
       (incidentDistributedLinks gates participants root p).card ≤ 3120)
     (hcommon : ∀ e : DistributedOperatorContraction.Link gates participants root,
-      ∀ p t, p ∈ distributedLinkParties root e.1 →
-        t ∈ distributedLinkParties root e.1 →
+      ∀ p t, p ∈ distributedLinkParties root e.val →
+        t ∈ distributedLinkParties root e.val →
         ∃ g : (sweepMiddleCircuit c).nonprivateLocations,
           p ∈ (sweepMiddleCircuit c).participants g ∧
           t ∈ (sweepMiddleCircuit c).participants g)
@@ -468,7 +468,7 @@ theorem exists_uniform_sampled_network_with_prefixCrossingLinks_le_1600
     (hexpansion₀ : ∀ L, (C₀ L).circuit.IsExpansionBounded r (C_S * size L ^ v))
     (Ω : ∀ L, EuclideanSpace ℂ ((j : Party (length L) (width L)) → Fin (physicalDim L j)))
     (hΩ : ∀ L, ‖Ω L‖ = 1) (η : ι → ℝ)
-    (hpure : ∀ L, Matrix.rectangularTraceNorm
+    (hpure : ∀ L, Matrix.traceNorm
       ((C₀ L).physicalDensity - Matrix.euclideanOuterProduct (Ω L) (Ω L)) ≤ η L)
     (hgate : ∀ L (g : (C₀ L).circuit.nonprivateLocations)
       (j l : Party (length L) (width L)),
@@ -487,11 +487,11 @@ theorem exists_uniform_sampled_network_with_prefixCrossingLinks_le_1600
           (DistributedOperatorContraction.SampleAt (Finset.univ : Finset Gate)
             participants j → Fin k) →
           Matrix (Fin (physicalDim L j)) (Fin (physicalDim L j)) ℂ),
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
             (DistributedOperatorContraction.contractedOperator Finset.univ participants root
               hroot Label k c T - Matrix.euclideanOuterProduct (Ω L) (Ω L)) ≤
             size L ^ (-p) + η L ∧
-          Matrix.rectangularTraceNorm
+          Matrix.traceNorm
             (DistributedOperatorContraction.contractedOperator Finset.univ participants root
               hroot Label k c T - (C₀ L).physicalDensity) ≤ size L ^ (-p) ∧
           1 - η L ≤ (C₀ L).physicalDensity.trace.re ∧
@@ -502,7 +502,7 @@ theorem exists_uniform_sampled_network_with_prefixCrossingLinks_le_1600
           (∀ j, (incidentDistributedLinks Finset.univ participants root j).card ≤
             160) ∧
           (∀ e : DistributedOperatorContraction.Link Finset.univ participants root,
-            ∀ j l, j ∈ distributedLinkParties root e.1 → l ∈ distributedLinkParties root e.1 →
+            ∀ j l, j ∈ distributedLinkParties root e.val → l ∈ distributedLinkParties root e.val →
               ∃ g : (C₀ L).circuit.nonprivateLocations,
                 j ∈ (C₀ L).circuit.participants g ∧ l ∈ (C₀ L).circuit.participants g) ∧
           (∀ r', (prefixCrossingLinks Finset.univ participants root r').card ≤ 1280) ∧

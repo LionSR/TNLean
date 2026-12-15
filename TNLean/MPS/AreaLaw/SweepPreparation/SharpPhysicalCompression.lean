@@ -69,7 +69,7 @@ theorem exists_physical_sampled_network_with_prefixCrossingLinks_le_1600
             (∀ i : ι, (C₀ i).circuit.IsExpansionBounded 1
               (1 * (length i : ℝ) ^ (0 : ℕ))) ∧
             (∀ i : ι, ‖target i‖ = 1) ∧
-            (∀ i : ι, Matrix.rectangularTraceNorm
+            (∀ i : ι, Matrix.traceNorm
               ((C₀ i).physicalDensity -
                 Matrix.euclideanOuterProduct (target i) (target i)) ≤
                   52 * (length i : ℝ) ^ (-11 : ℤ)) ∧
@@ -96,7 +96,7 @@ theorem exists_physical_sampled_network_with_prefixCrossingLinks_le_1600
                     participants j → Fin k) →
                   Matrix (Fin (physicalDimension (length i) (width i) q j))
                     (Fin (physicalDimension (length i) (width i) q j)) ℂ),
-                Matrix.rectangularTraceNorm
+                Matrix.traceNorm
                     ((show Matrix
                         ((p : Party (length i) (width i)) →
                           Fin (physicalDimension (length i) (width i) q p))
@@ -106,7 +106,7 @@ theorem exists_physical_sampled_network_with_prefixCrossingLinks_le_1600
                         Finset.univ participants root hroot Label k c T) -
                       Matrix.euclideanOuterProduct (target i) (target i)) ≤
                     (length i : ℝ) ^ (-5 : ℝ) + (52 * (length i : ℝ) ^ (-11 : ℤ)) ∧
-                  Matrix.rectangularTraceNorm
+                  Matrix.traceNorm
                     (DistributedOperatorContraction.contractedOperator Finset.univ participants root
                       hroot Label k c T - (C₀ i).physicalDensity) ≤ (length i : ℝ) ^ (-5 : ℝ) ∧
                   1 - (52 * (length i : ℝ) ^ (-11 : ℤ)) ≤ (C₀ i).physicalDensity.trace.re ∧
@@ -117,8 +117,8 @@ theorem exists_physical_sampled_network_with_prefixCrossingLinks_le_1600
                   (∀ j, (incidentDistributedLinks Finset.univ participants root j).card ≤
                     160) ∧
                   (∀ e : DistributedOperatorContraction.Link Finset.univ participants root,
-                    ∀ j l, j ∈ distributedLinkParties root e.1 →
-                      l ∈ distributedLinkParties root e.1 →
+                    ∀ j l, j ∈ distributedLinkParties root e.val →
+                      l ∈ distributedLinkParties root e.val →
                       ∃ g : (C₀ i).circuit.nonprivateLocations,
                         j ∈ (C₀ i).circuit.participants g ∧ l ∈ (C₀ i).circuit.participants g) ∧
                   (∀ r', (prefixCrossingLinks Finset.univ participants root r').card ≤ 1280) ∧

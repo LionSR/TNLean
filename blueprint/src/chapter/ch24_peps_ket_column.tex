@@ -8,7 +8,7 @@ $\{\ket z\}$, and $\sigma$ is an operator on that space.
 
 \begin{lemma}[Columns of an operator and the trace norm]
     \label{thm:peps_ket_column_hilbert_schmidt}
-    \lean{Matrix.sum_norm_sq_le_rectangularTraceNorm_sq}
+    \lean{Matrix.sum_norm_sq_le_traceNorm_sq}
     \leanok
     For every operator $E$ on a finite-dimensional space with orthonormal
     basis $\{\ket z\}$,
@@ -52,8 +52,8 @@ $\{\ket z\}$, and $\sigma$ is an operator on that space.
 
 \begin{lemma}[Nonzero column close to a pure state]
     \label{thm:peps_ket_column_vector}
-    \lean{Matrix.exists_column_ne_zero_of_rectangularTraceNorm_sub_pure_le,
-        Matrix.exists_eq_column_ne_zero_of_rectangularTraceNorm_sub_pure_le,
+    \lean{Matrix.exists_column_ne_zero_of_traceNorm_sub_pure_le,
+        Matrix.exists_eq_column_ne_zero_of_traceNorm_sub_pure_le,
         Matrix.toEuclideanLin_single_one_apply}
     \leanok
     In the vector part of \cite[Lemma~8.1]{OpenAI2026PolynomialPEPS}, if
@@ -149,8 +149,8 @@ The following estimates formalize \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
 \begin{lemma}[Error and normalization of the protocol]
     \label{thm:peps_protocol_density}
     \lean{Matrix.norm_protocol_sub_reference_le}
-    \lean{Matrix.rectangularTraceNorm_protocol_density_sub_le}
-    \lean{Matrix.rectangularTraceNorm_compressed_density_sub_le}
+    \lean{Matrix.traceNorm_protocol_density_sub_le}
+    \lean{Matrix.traceNorm_compressed_density_sub_le}
     \leanok
     Let $n,L\in\N$ with $L\geq1$, and let $C_{\rm ch},C_{\rm step},C_{\rm hole}\in\R$ with $C_{\rm step},C_{\rm hole}\geq0$. Suppose that in Lemma~\ref{lem:peps_protocol_telescoping} the spaces $E_t$ are complex, $n\leq C_{\rm ch}L^3$, $\lVert S_tr_t-r_{t+1}\rVert\leq C_{\rm step}L^{-20}$ ($t<n$), and a linear isometry $K\colon E_n\to\mathcal H_{\rm phys}\otimes\mathcal H_{\rm private}$ maps $r_n$ to $\Omega\otimes\Xi$ with $\lVert\Omega\rVert=1$. Then $\Psi=K(x_n)$ satisfies
     \begin{align}
@@ -194,7 +194,7 @@ The following estimates formalize \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
 
 \begin{lemma}[Compressed density after discarding a product reference]
     \label{thm:peps_product_reference_column}
-    \lean{Matrix.rectangularTraceNorm_sub_pure_le_of_product_reference}
+    \lean{Matrix.traceNorm_sub_pure_le_of_product_reference}
     \leanok
     In \cite[Section~8.1]{OpenAI2026PolynomialPEPS}, let $\Omega$ be a unit vector, and let $\Psi,\Xi$ satisfy
     \begin{align}

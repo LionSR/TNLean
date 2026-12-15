@@ -66,10 +66,10 @@ def stackPartyEquiv : (Fs : List (Sheet ι P)) → (p : P) →
     stackSystem (Sheet.system q) Fs (fun _ ↦ Unit) p ≃
       ({a : stackSites ι Fs // stackSiteOwner Fs a = p} → Fin q)
   | [], _ =>
-    { toFun := fun _ a ↦ a.1.elim
+    { toFun := fun _ a ↦ a.val.elim
       invFun := fun _ ↦ ()
       left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ funext fun a ↦ a.1.elim }
+      right_inv := fun _ ↦ funext fun a ↦ a.val.elim }
   | S :: Fs, p =>
     ((sheetPartyEquiv S p).prodCongr (stackPartyEquiv Fs p)).trans
       ((Equiv.sumArrowEquivProdArrow _ _ _).symm.trans
@@ -277,13 +277,13 @@ theorem partialTrace_terminalStackReference
 stack readout. The norm of the auxiliary reference is derived, not assumed.
 Source: Part II, Theorem B, lines 575–583. This conditional error lemma does
 not construct a sweep vector or prove its vector-error bound. -/
-theorem rectangularTraceNorm_terminalStackReadout_sub_le
+theorem traceNorm_terminalStackReadout_sub_le
     (Ω : EuclideanSpace ℂ (Fin L → Fin q)) (hΩ : ‖Ω‖ = 1)
     (Ψ : EuclideanSpace ℂ
       (Config (stackSystem (Sheet.system q) (terminalFrames L w) fun _ ↦ Unit)))
     (hΨ : ‖Ψ‖ ≤ 1)
     {ε : ℝ} (herror : ‖Ψ - framesVec (fun S ↦ S.refVec Ω) (terminalFrames L w)‖ ≤ ε) :
-    Matrix.rectangularTraceNorm
+    Matrix.traceNorm
       (Matrix.partialTraceRight (Matrix.euclideanOuterProduct
         (terminalStackReadout L w Ψ) (terminalStackReadout L w Ψ)) -
           Matrix.euclideanOuterProduct Ω Ω) ≤ 2 * ε := by
@@ -295,7 +295,7 @@ theorem rectangularTraceNorm_terminalStackReadout_sub_le
     rw [← terminalStackReadout_framesVec Ω, ← map_sub, LinearIsometryEquiv.norm_map]
     exact herror
   simpa only [mul_zero, add_zero] using
-    Matrix.rectangularTraceNorm_partialTraceRight_sub_product_reference_le_of_norm_sub_le
+    Matrix.traceNorm_partialTraceRight_sub_product_reference_le_of_norm_sub_le
       (terminalStackReadout L w Ψ) Ω (auxiliaryReference L w q Ω)
       hv hΩ hn.le he (show 1 - (0 : ℝ) ≤ ‖auxiliaryReference L w q Ω‖ by simp [hn])
 

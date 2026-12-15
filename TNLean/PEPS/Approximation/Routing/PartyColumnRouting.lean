@@ -110,7 +110,7 @@ theorem exists_squarePEPS_of_fixInput_dyadicRouting (hL : 0 < L)
     {B Δ c D : ℕ} (hB : A.BlockBounded B) (hΔ : DyadicPlacement.DegreeBounded N.src N.tgt Δ)
     (hsep : A.SeparationBounded N.src N.tgt c) (hdim : ∀ ℓ, N.dim ℓ ≤ D)
     (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) (hΩ : ‖Ω‖ = 1) {η : ℝ}
-    (hσ : Matrix.rectangularTraceNorm
+    (hσ : Matrix.traceNorm
       (N.operatorCoeff (fun p ↦ foldVertex hL (A.anchor p)) - Matrix.euclideanOuterProduct Ω Ω)
         ≤ η)
     (hη : η < 1) :
@@ -120,7 +120,7 @@ theorem exists_squarePEPS_of_fixInput_dyadicRouting (hL : 0 < L)
       ∃ θ : ℝ, ‖((‖pepsVector T‖⁻¹ : ℝ) : ℂ) • pepsVector T -
         Complex.exp ((θ : ℂ) * Complex.I) • Ω‖ ≤ 2 * η := by
   obtain ⟨z, ψ, hψ, hne, θ, hθ⟩ :=
-    N.exists_fixInput_of_rectangularTraceNorm_sub_pure_le _ Ω hΩ hσ hη
+    N.exists_fixInput_of_traceNorm_sub_pure_le _ Ω hΩ hσ hη
   obtain ⟨T, hT, hbond⟩ := exists_squarePEPS_of_dyadicRouting hL
     (N.fixInput (fun p ↦ foldVertex hL (A.anchor p)) z) A hgrid hB hΔ hsep hdim
   have hvec : pepsVector T = ψ := by
@@ -150,7 +150,7 @@ theorem exists_squarePEPS_of_product_reference_dyadicRouting (hL : 0 < L)
     (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) (Ξ : EuclideanSpace ℂ b)
     (hΨ : ‖Ψ‖ ≤ 1) (hΩ : ‖Ω‖ = 1) (hΞ : ‖Ξ‖ ≤ 1) {ε δ κ : ℝ}
     (herror : ‖Ψ - Matrix.euclideanTensorVector Ω Ξ‖ ≤ ε) (hlower : 1 - δ ≤ ‖Ξ‖)
-    (hcompression : Matrix.rectangularTraceNorm
+    (hcompression : Matrix.traceNorm
       (N.operatorCoeff (fun p ↦ foldVertex hL (A.anchor p)) -
         Matrix.partialTraceRight (Matrix.euclideanOuterProduct Ψ Ψ)) ≤ κ)
     (hsmall : κ + 2 * ε + 2 * δ < 1) :
@@ -160,7 +160,7 @@ theorem exists_squarePEPS_of_product_reference_dyadicRouting (hL : 0 < L)
       ∃ θ : ℝ, ‖((‖pepsVector T‖⁻¹ : ℝ) : ℂ) • pepsVector T -
         Complex.exp ((θ : ℂ) * Complex.I) • Ω‖ ≤ 2 * (κ + 2 * ε + 2 * δ) :=
   exists_squarePEPS_of_fixInput_dyadicRouting hL N A hgrid hB hΔ hsep hdim Ω hΩ
-    (Matrix.rectangularTraceNorm_sub_pure_le_of_product_reference _ Ψ Ω Ξ hΨ hΩ hΞ herror
+    (Matrix.traceNorm_sub_pure_le_of_product_reference _ Ψ Ω Ξ hΨ hΩ hΞ herror
       hlower hcompression) hsmall
 
 /-- **Column, then routing, with polynomial links.** If every link dimension of the operator
@@ -178,7 +178,7 @@ theorem hasPEPSApproximation_of_fixInput_dyadicRouting (hL : 0 < L)
     (hsep : A.SeparationBounded N.src N.tgt c) {C₁ k : ℝ} (hC₁ : 1 ≤ C₁) (hk : 0 ≤ k)
     (hdim : ∀ ℓ, (N.dim ℓ : ℝ) ≤ C₁ * (L : ℝ) ^ k)
     (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) (hΩ : ‖Ω‖ = 1) {η : ℝ}
-    (hσ : Matrix.rectangularTraceNorm
+    (hσ : Matrix.traceNorm
       (N.operatorCoeff (fun p ↦ foldVertex hL (A.anchor p)) - Matrix.euclideanOuterProduct Ω Ω)
         ≤ η)
     (hη : η < 1) (hηL : 2 * η ≤ (L : ℝ)⁻¹) :
@@ -236,10 +236,10 @@ def toPartyNetwork (c : (g : Gate) → Label g → ℂ)
   src := src gates participants root
   tgt := tgt gates participants root
   tensor p η s := localTensor gates participants root hroot Label k c T p
-    (fun e ↦ (Fintype.equivFin (alphabet gates participants root Label k e.1)).symm
-      (η ⟨e.1, by
-        have he := e.2
-        rw [← endpoints_eq gates participants root e.1] at he
+    (fun e ↦ (Fintype.equivFin (alphabet gates participants root Label k e.val)).symm
+      (η ⟨e.val, by
+        have he := e.property
+        rw [← endpoints_eq gates participants root e.val] at he
         simpa only [Finset.mem_insert, Finset.mem_singleton, eq_comm] using he⟩))
     (out p (finProdFinEquiv.symm s).1, inp p (finProdFinEquiv.symm s).2)
 
@@ -268,7 +268,7 @@ theorem operatorCoeff_toPartyNetwork {V : Type*}
   erw [← E.sum_comp]
   refine Finset.sum_congr rfl fun η _ ↦ Finset.prod_congr rfl fun p _ ↦ ?_
   change localTensor gates participants root hroot Label k c T p
-    (fun e ↦ (Fintype.equivFin _).symm (Fintype.equivFin _ (η e.1)))
+    (fun e ↦ (Fintype.equivFin _).symm (Fintype.equivFin _ (η e.val)))
     (out p (finProdFinEquiv.symm (finProdFinEquiv (x (site p), y (site p)))).1,
       inp p (finProdFinEquiv.symm (finProdFinEquiv (x (site p), y (site p)))).2) = _
   simp only [Equiv.symm_apply_apply]

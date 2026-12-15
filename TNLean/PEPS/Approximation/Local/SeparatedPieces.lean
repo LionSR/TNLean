@@ -126,10 +126,10 @@ theorem traceNorm_productOfMarginals_le (hq : 0 < q) (Ω : EuclideanSpace ℂ (V
       ‖A‖ ≤ 1 → ‖B‖ ≤ 1 →
       ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) (A * B) Ω⟫_ℂ -
         ⟪Ω, toEuclideanCLM (𝕜 := ℂ) A Ω⟫_ℂ * ⟪Ω, toEuclideanCLM (𝕜 := ℂ) B Ω⟫_ℂ‖ ≤ ε S) :
-    rectangularTraceNorm (regionState Ω (P.biUnion id) - productOfMarginals hq Ω P) ≤
+    traceNorm (regionState Ω (P.biUnion id) - productOfMarginals hq Ω P) ≤
       (q : ℝ) ^ (2 * (P.biUnion id).card) * ∑ S ∈ P, ε S := by
   classical
-  apply (BoundarySDP.rectangularTraceNorm_le_card_sq_mul_of_entry_norm_le
+  apply (BoundarySDP.traceNorm_le_card_sq_mul_of_entry_norm_le
     (ε := ∑ S ∈ P, ε S) _ ?_).trans_eq
   · change ((Fintype.card ((P.biUnion id) → Fin q) : ℕ) : ℝ)^2 * _ = _
     rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe, Nat.cast_pow, ← pow_mul,
@@ -165,7 +165,7 @@ theorem exists_open_square_separated_product (r : ℕ) (J Δ : ℝ) (hJ : 0 < J)
       (∀ S ∈ P, ∀ U ∈ P, S ≠ U → ∀ x ∈ S, ∀ y ∈ U, (n : ℕ∞) ≤
         (squareLatticeGraph L L).edist x y) →
       let k := (P.biUnion id).card
-      rectangularTraceNorm (regionState Ω (P.biUnion id) - productOfMarginals hq Ω P) ≤
+      traceNorm (regionState Ω (P.biUnion id) - productOfMarginals hq Ω P) ≤
         (q : ℝ) ^ (2 * k) * (2 * C * k * Real.exp (-κ * n)) := by
   obtain ⟨C, κ, hC, hκ, hcluster⟩ := exists_open_square_connected_clustering r J Δ hJ hΔ
   refine ⟨C, κ, hC, hκ, ?_⟩

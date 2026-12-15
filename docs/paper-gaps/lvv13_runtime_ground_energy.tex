@@ -324,7 +324,7 @@ Hermitian centers, without changing either the covering radius or this
 cardinality bound. Indeed, replacing a center $X$ by $(X+X^*)/2$ cannot
 increase its trace-norm distance from a Hermitian boundary density. Thus the
 boundary residual belongs to the real space of Hermitian matrices. The theorem
-\leanid{BoundarySDP.compressedBoundary\_rectangularTraceNorm\_le\_iff\_exists\_posSemidef\_sub}
+\leanid{BoundarySDP.compressedBoundary\_traceNorm\_le\_iff\_exists\_posSemidef\_sub}
 now gives the corresponding semidefinite representation explicitly: there are
 $P,N\ge0$ such that the residual is $P-N$ and
 $\operatorname{tr}P+\operatorname{tr}N\le\eta$. The predicate
@@ -354,7 +354,7 @@ $\epsilon_b$ and carries explicit schoolbook arithmetic accounting.  What
 remains is the polynomial bit-complexity estimate asserted by the source.
 The residual norm itself can now be certified from ordinary matrix entries.
 The theorems
-\leanid{BoundarySDP.rectangularTraceNorm\_le\_card\_sq\_mul\_of\_entry\_norm\_le}
+\leanid{BoundarySDP.traceNorm\_le\_card\_sq\_mul\_of\_entry\_norm\_le}
 and
 \leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of\_entrywise\_residual}
 show that an order-$r$ residual whose entries have modulus at most $\zeta$ has
@@ -1266,7 +1266,7 @@ current theorem
 may choose $Z$ classically and then replace it by this rational approximation.
 Soundness retains the exact isometry for physical expansion.  The reverse
 trace-norm transfer
-\leanid{BoundarySDP.compressedBoundaryResidual\_rectangularTraceNorm\_le\_of\_coordinate\_approximation\_rev}
+\leanid{BoundarySDP.compressedBoundaryResidual\_traceNorm\_le\_of\_coordinate\_approximation\_rev}
 shows that a certificate accepted using the rational matrix is valid for the
 exact isometry after the same perturbation allowance.  The theorem
 \leanid{BoundarySDP.exists\_rational\_coordinate\_map\_for\_approximate\_sdp}
@@ -1373,17 +1373,17 @@ $\epsilon\le\Delta/(129792L|S|m)$ and
 $\epsilon_b\le\Delta/(129792Lqm)$ already imply the required margin for every
 compressed program satisfying the support and boundary dimension bounds.
 Feasibility now also gives an explicit bounded search region.  The theorem
-\leanid{BoundarySDP.IsCompressedBoundarySDPFeasibleAtEnergy.rectangularTraceNorm\_bounds}
+\leanid{BoundarySDP.IsCompressedBoundarySDPFeasibleAtEnergy.traceNorm\_bounds}
 proves $\lVert\tau\rVert_1=1$ and
 $\lVert P\rVert_1,\lVert N\rVert_1\le\eta$; its entrywise companion bounds
 every complex coordinate.  The theorem
-\leanid{BoundarySDP.exists\_finset\_rectangularTraceNorm\_ball\_net}
+\leanid{BoundarySDP.exists\_finset\_traceNorm\_ball\_net}
 constructs an explicit finite net for every positive-radius trace-norm ball,
 with the scaled unit-grid cardinality bound.  Hence boundedness and finite
 discretizability of the numerical variables are no longer part of the open
 solver gap.
 Moreover,
-\leanid{BoundarySDP.exists\_finset\_density\_rectangularTraceNorm\_net}
+\leanid{BoundarySDP.exists\_finset\_density\_traceNorm\_net}
 extracts from the ambient grid a finite net whose centers are exact density
 matrices.  It preserves the ambient cardinality bound and has covering radius
 $2\delta$.  Thus positivity and normalization need not be sacrificed merely
@@ -1950,7 +1950,7 @@ proves that its expansion is an actual physical density and carries these
 same energy and boundary bounds into the ambient space.
 Exact trace normalization need not be assumed of the numerical output.
 The identity
-\leanid{Matrix.rectangularTraceNorm\_normalizePosSemidef\_sub}
+\leanid{Matrix.traceNorm\_normalizePosSemidef\_sub}
 shows that normalizing a positive matrix costs exactly its absolute trace
 defect.  Consequently
 \leanid{Matrix.exists\_normalizedPositiveMatrix\_close\_of\_close}

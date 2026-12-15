@@ -75,7 +75,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_viable_vector_of_rational_search
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -159,7 +159,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_rationalViableMPSData_of_rationa
     (hΩ : ‖Γ‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ})
     (S : Finset (LeftBlockVector L q k)) {b Hv : ℕ}
-    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.1)
+    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.val)
     {m n : ℕ} [Nonempty (Fin n)] [Nonempty (CutSite L q k × Fin m)]
     (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
@@ -169,7 +169,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_rationalViableMPSData_of_rationa
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -264,7 +264,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_rationalViableMPSData_of_rationa
     exact add_nonneg
       (add_nonneg
         (add_nonneg heη (mul_nonneg (by positivity) hcert.hεb))
-        ((rectangularTraceNorm_nonneg _).trans hcert.hresidual))
+        ((traceNorm_nonneg _).trans hcert.hresidual))
       hrepair0
   have hHleft : ‖Hleft‖ ≤ 4 * L :=
     (h.leftObjective_norm_bounds hhJ HL B hsplit hHL hBn).2
@@ -341,7 +341,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_rationalCoordinateData_of_ration
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -438,7 +438,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_rationalCoordinateData_of_ration
     exact add_nonneg
       (add_nonneg
         (add_nonneg heη (mul_nonneg (by positivity) hcert.hεb))
-        ((rectangularTraceNorm_nonneg _).trans hcert.hresidual))
+        ((traceNorm_nonneg _).trans hcert.hresidual))
       hrepair0
   have hHleft : ‖Hleft‖ ≤ 4 * L :=
     (h.leftObjective_norm_bounds hhJ HL B hsplit hHL hBn).2

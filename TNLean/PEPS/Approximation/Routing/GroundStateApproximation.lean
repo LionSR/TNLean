@@ -96,7 +96,7 @@ def DyadicOperatorNetworkAt (q : ℕ)
       DyadicPlacement.DegreeBounded N.src N.tgt deg ∧
       A.SeparationBounded N.src N.tgt c ∧
       (∀ ℓ, (N.dim ℓ : ℝ) ≤ C₁ * (L : ℝ) ^ k) ∧
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
         (N.operatorCoeff (fun p ↦ foldVertex (lt_of_lt_of_le two_pos hL) (A.anchor p)) -
           Matrix.euclideanOuterProduct Ω Ω) ≤ C / (L : ℝ) ^ 5
 

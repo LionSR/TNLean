@@ -205,7 +205,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_boundary_minimizer_leading_vecto
           (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x ∧
       ‖WithLp.toLp 2 x‖ = 1 ∧ (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ x = x ∧
       ∀ X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ,
-        rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤ c / (2 * L) →
+        traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤ c / (2 * L) →
         ∃ (σ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
             ((CutLeft L q k × CutSite L q k) × Fin m) ℂ)
           (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) (μ : ℝ),
@@ -214,12 +214,12 @@ theorem _root_.ManyBody.ChainInteraction.exists_boundary_minimizer_leading_vecto
               (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k)
           σ.PosSemidef ∧ σ.trace = 1 ∧
           (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * σ = σ ∧
-          rectangularTraceNorm (partialTraceFirst σ - X) ≤ c / (2 * L) ∧
+          traceNorm (partialTraceFirst σ - X) ≤ c / (2 * L) ∧
           (∀ ρ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
               ((CutLeft L q k × CutSite L q k) × Fin m) ℂ,
             ρ.PosSemidef → ρ.trace = 1 →
             (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ →
-            rectangularTraceNorm (partialTraceFirst ρ - X) ≤ c / (2 * L) →
+            traceNorm (partialTraceFirst ρ - X) ≤ c / (2 * L) →
             (σ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re ≤
               (ρ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re) ∧
           ‖u‖ = 1 ∧ σ *ᵥ WithLp.ofLp u = (μ : ℂ) • WithLp.ofLp u ∧ 1 / 2 < μ ∧
