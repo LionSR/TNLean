@@ -75,7 +75,8 @@ theorem isGIsometric_twoByTwoBundledGraphSite
     (a : FV → (Fin 4 → G) → P → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (Fin 4)) (regularSiteMap (a v)))
     (v : TV) :
-    IsGIsometric (graphIncidentRepresentation (regularBundleMatrix Unit) v)
+    IsGIsometric
+      (graphOrientedIncidentRepresentation (regularBundleMatrix Unit) (fun _ => false) v)
       (regularSiteMap (twoByTwoBundledGraphSite a v)) := by
   have h := isGIsometric_twoByTwoSeparatedTensor
     (fun i => a (kitaevPeriodicTilingEquiv (v, i)))
@@ -285,10 +286,10 @@ theorem exists_regularTwoByTwoPhysicalSupportIsometry
       unfold DependentBondNetwork.incidentMatrix
       rw [← (graphIncidentEndpointEquiv (Γ := TG) v).prod_comp]
       refine Finset.prod_congr rfl fun f _ => ?_
-      change (if (if f.1.1.1 = v then false else true) then
-          leftRegularMatrix G g (σ.1 v f) (η f.1)
-        else leftRegularMatrix G g⁻¹ (η f.1) (σ.1 v f)) = _
-      by_cases hf : f.1.1.1 = v <;> simp [hf]
+      change (if (if f.val.val.1 = v then false else true) then
+          leftRegularMatrix G g (σ.1 v f) (η f.val)
+        else leftRegularMatrix G g⁻¹ (η f.val) (σ.1 v f)) = _
+      by_cases hf : f.val.val.1 = v <;> simp [hf]
     have hbell :
         regularMultigraphNormalizedBell tail head (fun _ => Unit)
           (fun v p => σ.2 v (graphEndpointIncident v p)) =

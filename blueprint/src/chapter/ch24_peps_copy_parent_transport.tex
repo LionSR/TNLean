@@ -42,7 +42,7 @@ Fix a finite group $G$, a finite ordered simple graph, and a finite family of ma
     \lean{TNLean.PEPS.graphRegionCopyMatrix,
         TNLean.PEPS.graphRegionMultiplicityMatrix,
         TNLean.PEPS.numberedRegionCopyMatrix,
-        TNLean.PEPS.numberedRegionMultiplicityMatrix}
+        TNLean.PEPS.regionOperatorBlock_fullMultiplicityBondMap_eq_smul}
     \leanok
     Let $F_m:\C^{X\times X}\to\C^{X_m\times X_m}$ be the supported normalized copy map. For $y=(i,a,c)\in X_m$, write $\pi y=(i,a)\in X$, set $\alpha_m(y,z)=m_i^{-1/2}$ if $y,z$ share sector $i$ and copy label $c$ (and $0$ otherwise), and define the one-ended map $B_z(y,x)=\alpha_m(y,z)\delta_{\pi y,x}$ for $z\in X_m$. For a region $R$ with internal edges $E_R$, crossing edges $\partial E_R$, and $\gamma:\partial E_R\to X_m$, define
     \begin{align}
@@ -110,99 +110,7 @@ Fix a finite group $G$, a finite ordered simple graph, and a finite family of ma
     Expanding $a_R(\theta)$ and $b_R(\eta)$ as $|G|^{-|R|}\sum_{q:R\to G}$ of the tensor products of their crossing and internal bond factors (Definition~\ref{def:peps_parent_support_open_factors}) and applying Lemma~\ref{thm:peps_copy_open_factors} factorwise gives (\ref{eq:peps_copy_open_forward}) and (\ref{eq:peps_copy_open_adjoint}).
 \end{proof}
 
-\begin{lemma}[Both regional range inclusions]%
-    \label{thm:peps_copy_local_ranges}
-    \lean{TNLean.PEPS.graphRegionCopyMatrix_maps_openBondSpace,
-        TNLean.PEPS.graphRegionCopyMatrix_adjoint_maps_openBondSpace,
-        TNLean.PEPS.numberedRegionCopyMatrix_maps_regionGroundSpace,
-        TNLean.PEPS.numberedRegionCopyMatrix_adjoint_maps_regionGroundSpace,
-        TNLean.PEPS.graphRegionMultiplicityMatrix_maps_openBondSpace,
-        TNLean.PEPS.graphRegionMultiplicityMatrix_adjoint_maps_openBondSpace,
-        TNLean.PEPS.numberedRegionMultiplicityMatrix_maps_regionGroundSpace,
-        TNLean.PEPS.numberedRegionMultiplicityMatrix_adjoint_maps_regionGroundSpace}
-    \leanok
-    If $m_i>0$, then for every region $R$ and $\gamma:\partial E_R\to X_m$, both in bond coordinates and in numbered site coordinates (including $m=d$),
-    \begin{align}
-        M_{R,\gamma}\mathcal G_R(A_m) & \subseteq\mathcal G_R(B_m),
-                                      & M_{R,\gamma}^\dagger\mathcal G_R(B_m) & \subseteq\mathcal G_R(A_m).
-        \label{eq:peps_copy_local_ranges}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_copy_open_generators,thm:peps_parent_support_open_coordinates}
-    Since $\{a_R(\theta)\}_\theta$ and $\{b_R(\eta)\}_\eta$ span $\mathcal G_R(A_m)$ and $\mathcal G_R(B_m)$ in bond coordinates (Lemma~\ref{thm:peps_parent_support_open_coordinates}), (\ref{eq:peps_copy_open_forward}) and (\ref{eq:peps_copy_open_adjoint}) imply (\ref{eq:peps_copy_local_ranges}).
-\end{proof}
-
-\subsection{Global supported inverses}
-
-\begin{lemma}[All parent constraints are preserved]%
-    \label{thm:peps_copy_parent_inclusions}
-    \lean{TNLean.PEPS.graphNumberedCopyMatrix_maps_parent,
-        TNLean.PEPS.graphNumberedCopyMatrix_adjoint_maps_parent,
-        TNLean.PEPS.graphNumberedMultiplicityMatrix_maps_parent,
-        TNLean.PEPS.graphNumberedMultiplicityMatrix_adjoint_maps_parent}
-    \leanok
-    Suppose $m_i>0$ and let $M_m=\bigotimes_{f\in E}F_m$ in the numbered site coordinates. For any region family $\mathcal R=(R_i)_i$,
-    \begin{align}
-        M_m\mathcal P_{\mathcal R}(A_m) & \subseteq\mathcal P_{\mathcal R}(B_m),
-                                        & M_m^\dagger\mathcal P_{\mathcal R}(B_m) & \subseteq\mathcal P_{\mathcal R}(A_m).
-        \label{eq:peps_copy_parent_inclusions}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_oriented_copy_parent_inverses}
-    Specializing Lemma~\ref{thm:peps_oriented_copy_parent_inverses} to $o_e=0$ for all $e\in E$ identifies $A^{D,W_m,o}=A_m$, $A^{D^{[m]},1,o}=B_m$, and $M((F_m)_e)=M_m$, yielding (\ref{eq:peps_copy_parent_inclusions}).
-\end{proof}
-
-\begin{lemma}[Exact inverses on the entire parent spaces]%
-    \label{thm:peps_copy_parent_inverses}
-    \lean{TNLean.PEPS.graphNumberedCopyMatrix_leftInverse_parent,
-        TNLean.PEPS.graphNumberedCopyMatrix_rightInverse_parent,
-        TNLean.PEPS.graphNumberedCopyMatrix_injOn_parent,
-        TNLean.PEPS.graphNumberedMultiplicityMatrix_leftInverse_parent,
-        TNLean.PEPS.graphNumberedMultiplicityMatrix_rightInverse_parent,
-        TNLean.PEPS.graphNumberedMultiplicityMatrix_injOn_parent}
-    \leanok
-    Assume $m_i>0$ and every edge $f\in E$ has both endpoints in some $R_i\in\mathcal R$. For all $\psi\in\mathcal P_{\mathcal R}(A_m)$ and $\phi\in\mathcal P_{\mathcal R}(B_m)$,
-    \begin{align}
-        M_m^\dagger M_m\psi & =\psi,
-                            & M_mM_m^\dagger\phi & =\phi,
-        \label{eq:peps_copy_parent_inverses}
-    \end{align}
-    so $M_m$ is injective on $\mathcal P_{\mathcal R}(A_m)$ (including for $m=d$).
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_oriented_copy_parent_inverses}
-    Setting $o_e=0$ for all $e\in E$ in Lemma~\ref{thm:peps_oriented_copy_parent_inverses} reduces (\ref{eq:peps_oriented_copy_left_inverse})--(\ref{eq:peps_oriented_copy_right_inverse}) to (\ref{eq:peps_copy_parent_inverses}).
-\end{proof}
-
-\begin{lemma}[Canonical parent equivalence under copy restoration]%
-    \label{thm:peps_copy_parent_equivalence}
-    \lean{TNLean.PEPS.map_regionParentGroundSpace_copy_eq,
-        TNLean.PEPS.canonicalCopyParentEquiv,
-        TNLean.PEPS.finrank_regionParentGroundSpace_copy_eq,
-        TNLean.PEPS.map_ker_hamiltonian_ofPlace_copy_eq,
-        TNLean.PEPS.map_regionParentGroundSpace_multiplicity_eq,
-        TNLean.PEPS.canonicalMultiplicityParentEquiv,
-        TNLean.PEPS.finrank_regionParentGroundSpace_multiplicity_eq,
-        TNLean.PEPS.map_ker_hamiltonian_ofPlace_multiplicity_eq}
-    \leanok
-    If $m_i>0$ and every edge is internal to some $R_i\in\mathcal R$, then restricting $M_m$ and $M_m^\dagger$ gives mutually inverse linear isomorphisms
-    \begin{align}
-        M_m:\mathcal P_{\mathcal R}(A_m)
-         & \xrightarrow{\ \cong\ }\mathcal P_{\mathcal R}(B_m),
-         & \dim\mathcal P_{\mathcal R}(A_m)                     & =
-        \dim\mathcal P_{\mathcal R}(B_m),
-        \label{eq:peps_copy_parent_equivalence}
-    \end{align}
-    and for any finite $\mathcal R$ and positive parent Hamiltonians $H,K$ with exact regional kernels $\mathcal G_{R_i}(A_m),\mathcal G_{R_i}(B_m)$, $M_m(\ker H)=\ker K$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_oriented_copy_parent,thm:peps_copy_parent_inverses,thm:peps_region_parent_common_kernel}
-    Setting $o_e=0$ in Lemma~\ref{thm:peps_oriented_copy_parent} and applying Lemma~\ref{thm:peps_copy_parent_inverses} gives (\ref{eq:peps_copy_parent_equivalence}); Lemma~\ref{thm:peps_region_parent_common_kernel} identifies $\ker H=\mathcal P_{\mathcal R}(A_m)$ and $\ker K=\mathcal P_{\mathcal R}(B_m)$.
-\end{proof}
-
-\subsection{Removing weights and changing multiplicities}
+\subsection{Physical copy filters}
 
 \begin{definition}[Physical copy filters]%
     \label{def:peps_copy_physical_filter}
@@ -215,56 +123,7 @@ Fix a finite group $G$, a finite ordered simple graph, and a finite family of ma
     When $m_i>0$, define the invertible diagonal matrix $C_v=\operatorname{diag}(c_v)$ in the numbered site coordinates and $C=\bigotimes_vC_v$.
 \end{definition}
 
-\begin{lemma}[Copy weights are an invertible physical deformation]%
-    \label{thm:peps_copy_physical_filter}
-    \lean{TNLean.PEPS.graphDressedAveragingSite_copy_weight,
-        TNLean.PEPS.graphCopyWeight_ne_zero,
-        TNLean.PEPS.numberedGraphDressedAveragingTensor_copy_weight,
-        TNLean.PEPS.map_regionParentGroundSpace_copy_weight,
-        TNLean.PEPS.canonicalCopyWeightParentEquiv}
-    \leanok
-    \uses{def:peps_copy_physical_filter}
-    Let $A_0$ be the unweighted averaging tensor for $D$. Then $(A_m)_v=C_v(A_0)_v$ on every virtual column. If $m_i>0$, then $c_v(\sigma)\ne 0$ for all $\sigma$, and for any region family $\mathcal R$,
-    \begin{align}
-        C\mathcal P_{\mathcal R}(A_0)=\mathcal P_{\mathcal R}(A_m),
-        \qquad
-        C:\mathcal P_{\mathcal R}(A_0)\cong\mathcal P_{\mathcal R}(A_m).
-        \label{eq:peps_copy_filter_parent}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_copy_weight_products,thm:peps_region_parent_ground_space_physical_transport}
-    By (\ref{eq:peps_copy_weight_products}), each incident leg in sector $i(\sigma_f)$ contributes $m_{i(\sigma_f)}^{1/4}$, giving $(A_m)_v=C_v(A_0)_v$. Since $m_i>0$, $C_v$ is invertible, and Lemma~\ref{thm:peps_region_parent_ground_space_physical_transport} yields (\ref{eq:peps_copy_filter_parent}).
-\end{proof}
-
-\begin{definition}[The positive-multiplicity parent map]%
-    \label{def:peps_copy_positive_parent_map}
-    \lean{TNLean.PEPS.positiveMultiplicityParentMap,
-        TNLean.PEPS.canonicalPositiveMultiplicityParentEquiv,
-        TNLean.PEPS.canonicalMultiplicityChangeParentEquiv}
-    \leanok
-    \uses{def:peps_copy_physical_filter,thm:peps_copy_parent_equivalence}
-    Assume $m_i>0$ and every edge is internal to some $R_i\in\mathcal R$. Define $T_m=M_mC:\mathcal P_{\mathcal R}(A_0)\xrightarrow{\cong}\mathcal P_{\mathcal R}(B_m)$, and for positive multiplicity families $m,n$, define $T_nT_m^{-1}:\mathcal P_{\mathcal R}(B_m)\xrightarrow{\cong}\mathcal P_{\mathcal R}(B_n)$.
-\end{definition}
-
-\begin{lemma}[Independence of positive copy multiplicities]%
-    \label{thm:peps_copy_positive_parent}
-    \lean{TNLean.PEPS.map_regionParentGroundSpace_positiveMultiplicity_eq,
-        TNLean.PEPS.finrank_regionParentGroundSpace_positiveMultiplicity_eq,
-        TNLean.PEPS.map_ker_hamiltonian_ofPlace_positiveMultiplicity_eq}
-    \leanok
-    \uses{def:peps_copy_positive_parent_map}
-    If $m_i>0$ and every edge is internal to some $R_i\in\mathcal R$, then
-    \begin{align}
-        T_m\mathcal P_{\mathcal R}(A_0) & =\mathcal P_{\mathcal R}(B_m),
-                                        & \dim\mathcal P_{\mathcal R}(B_m) & =\dim\mathcal P_{\mathcal R}(A_0),
-    \end{align}
-    so $\mathcal P_{\mathcal R}(B_m)\cong\mathcal P_{\mathcal R}(B_n)$ for any $m_i,n_i>0$, and $T_m(\ker H)=\ker K$ for any finite $\mathcal R$ and positive parent Hamiltonians $H,K$ with exact regional kernels $\mathcal G_{R_i}(A_0),\mathcal G_{R_i}(B_m)$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_copy_physical_filter,thm:peps_copy_parent_equivalence,thm:peps_region_parent_common_kernel}
-    Composing (\ref{eq:peps_copy_filter_parent}) and (\ref{eq:peps_copy_parent_equivalence}) shows that $T_m=M_mC$ is an isomorphism $\mathcal P_{\mathcal R}(A_0)\xrightarrow{\cong}\mathcal P_{\mathcal R}(B_m)$, and Lemma~\ref{thm:peps_region_parent_common_kernel} gives $T_m(\ker H)=\ker K$.
-\end{proof}
+The local-range, global-inverse, positive-multiplicity, and parent-kernel equivalences are established in full native edge-orientation generality in Section~\ref{sec:peps_oriented_copy_parent_transport}, specializing at $o_e=0$ to the ordered orientation.
 
 % These results compare full kernels, not only chosen closed-state spans.
 % Their hypotheses do not include a local-range equality, global-kernel

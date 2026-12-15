@@ -54,14 +54,22 @@ it does not require real representation matrices.
     $M_o(Q)=M((T_e(Q))_e)$.
 \end{definition}
 
-\begin{lemma}[Cancellation of oriented coordinates]%
+\begin{lemma}[Cancellation and composition of oriented coordinates]%
     \label{thm:peps_oriented_coordinate_inverse}
-    \lean{TNLean.PEPS.map_star_mul_eq_one,
+    \lean{TNLean.PEPS.mul_conjTranspose_eq_one_of_representation_coordinates,
+        TNLean.PEPS.representation_coordinates_conjTranspose,
+        TNLean.PEPS.mixedPhysicalProductMatrix_mul,
+        TNLean.PEPS.mixedPhysicalProductMatrix_one,
+        TNLean.PEPS.bondCoordinateMatrix_mul,
+        TNLean.PEPS.bondCoordinateMatrix_one,
+        TNLean.PEPS.map_star_mul_eq_one,
         TNLean.PEPS.graphOrientedRegionCoordinateMatrix_mul_conjTranspose}
     \leanok
     \uses{def:peps_oriented_coordinate_matrix}
-    If $AB=1$, then $\overline A\,\overline B=1$.
-    Consequently $QQ^\dagger=1$ implies
+    Product coordinate matrices multiply factorwise, with $T(P)T(Q)=T(PQ)$
+    and $T(1)=1$; if $L_g=QU_gQ^\dagger$, then $QQ^\dagger=1$, and if also
+    $Q^\dagger Q=1$, then $U_g=Q^\dagger L_gQ$. Moreover, if $AB=1$, then
+    $\overline A\,\overline B=1$. Consequently $QQ^\dagger=1$ implies
     $T_R^o(Q)T_R^o(Q^\dagger)=1$ for every region and orientation.
 \end{lemma}
 \begin{proof}\leanok

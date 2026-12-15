@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphAveragingGInjective
+import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedGInjective
 import TNLean.PEPS.Injectivity.CutSpace.GraphPhysicalPadding
 
 /-!
@@ -68,7 +68,7 @@ translation action on their coordinate labels, derived from the directed-multigr
 incident matrix. Source: SCP10, lines 1830–1864. -/
 theorem graphIncidentMatrix_regularBundle_apply (v : V) (g : G)
     (σ η : IncidentEdge Γ v → G × (K → G)) :
-    graphIncidentMatrix (regularBundleMatrix K) v g σ η =
+    graphOrientedIncidentMatrix (regularBundleMatrix K) (fun _ => false) v g σ η =
       if σ = g • η then 1 else 0 := by
   let e := graphIncidentEndpointEquiv (Γ := Γ) v
   let σ' : TNLean.Network.DependentBondNetwork.LocalConfig
@@ -77,19 +77,20 @@ theorem graphIncidentMatrix_regularBundle_apply (v : V) (g : G)
   let η' : TNLean.Network.DependentBondNetwork.LocalConfig
       (graphEdgeTail (Γ := Γ)) graphEdgeHead (fun _ => G × (K → G)) v :=
     fun p => η (e.symm p)
-  have hmat : graphIncidentMatrix (regularBundleMatrix K) v g σ η =
+  have hmat : graphOrientedIncidentMatrix (regularBundleMatrix K) (fun _ => false) v g σ η =
       DependentBondNetwork.incidentMatrix (graphEdgeTail (Γ := Γ)) graphEdgeHead
         (fun _ => G × (K → G)) (fun _ => regularBundleMatrix K) v g σ' η' := by
-    unfold graphIncidentMatrix DependentBondNetwork.incidentMatrix
+    unfold graphOrientedIncidentMatrix DependentBondNetwork.incidentMatrix
     rw [← e.prod_comp]
     refine Finset.prod_congr rfl fun f _ => ?_
-    change (if f.1.1.1 = v then regularBundleMatrix K g⁻¹ (η f) (σ f)
+    simp only [graphNativeTail_false]
+    change (if f.val.val.1 = v then regularBundleMatrix K g⁻¹ (η f) (σ f)
         else regularBundleMatrix K g (σ f) (η f)) =
-      if (if f.1.1.1 = v then false else true) then
+      if (if f.val.val.1 = v then false else true) then
         regularBundleMatrix K g (σ (e.symm (e f))) (η (e.symm (e f)))
       else regularBundleMatrix K g⁻¹ (η (e.symm (e f))) (σ (e.symm (e f)))
     simp only [Equiv.symm_apply_apply]
-    by_cases hf : f.1.1.1 = v <;> simp [hf]
+    by_cases hf : f.val.val.1 = v <;> simp [hf]
   rw [hmat, incidentMatrix_regularBundle_apply]
   have hiff : σ' = g • η' ↔ σ = g • η := by
     constructor
@@ -104,16 +105,18 @@ directed-multigraph incident representation. Source: SCP10, lines 1830–1864. -
 theorem graphIncidentRepresentation_regularBundle_apply (v : V) (g : G)
     (x : (IncidentEdge Γ v → G × (K → G)) → ℂ)
     (σ : IncidentEdge Γ v → G × (K → G)) :
-    graphIncidentRepresentation (regularBundleMatrix K) v g x σ = x (g⁻¹ • σ) := by
+    graphOrientedIncidentRepresentation (regularBundleMatrix K) (fun _ => false) v g x σ =
+      x (g⁻¹ • σ) := by
   let e := graphIncidentEndpointEquiv (Γ := Γ) v
   let E : (IncidentEdge Γ v → G × (K → G)) ≃
       TNLean.Network.DependentBondNetwork.LocalConfig
         (graphEdgeTail (Γ := Γ)) graphEdgeHead (fun _ => G × (K → G)) v :=
     e.arrowCongr (Equiv.refl _)
-  have hrep : graphIncidentRepresentation (regularBundleMatrix K) v g x σ =
+  have hrep :
+      graphOrientedIncidentRepresentation (regularBundleMatrix K) (fun _ => false) v g x σ =
       DependentBondNetwork.incidentRepresentation (graphEdgeTail (Γ := Γ)) graphEdgeHead
         (fun _ => G × (K → G)) (fun _ => regularBundleMatrix K) v g (x ∘ E.symm) (E σ) := by
-    simp only [graphIncidentRepresentation_apply,
+    simp only [graphOrientedIncidentRepresentation_apply,
       DependentBondNetwork.incidentRepresentation_apply, Matrix.mulVec, dotProduct]
     rw [← E.sum_comp]
     refine Finset.sum_congr rfl fun η _ => ?_
@@ -131,8 +134,9 @@ theorem graphIncidentRepresentation_regularBundle_apply (v : V) (g : G)
 directed-multigraph unitarity lemma. Source: SCP10, lines 1830–1864. -/
 theorem graphIncidentRepresentation_regularBundle_unitary (v : V) (g : G)
     (x y : (IncidentEdge Γ v → G × (K → G)) → ℂ) :
-    star (graphIncidentRepresentation (regularBundleMatrix K) v g x) ⬝ᵥ
-        graphIncidentRepresentation (regularBundleMatrix K) v g y = star x ⬝ᵥ y := by
+    star (graphOrientedIncidentRepresentation (regularBundleMatrix K) (fun _ => false) v g x) ⬝ᵥ
+        graphOrientedIncidentRepresentation (regularBundleMatrix K) (fun _ => false) v g y =
+      star x ⬝ᵥ y := by
   let E : (IncidentEdge Γ v → G × (K → G)) ≃
       TNLean.Network.DependentBondNetwork.LocalConfig
         (graphEdgeTail (Γ := Γ)) graphEdgeHead (fun _ => G × (K → G)) v :=
@@ -141,7 +145,8 @@ theorem graphIncidentRepresentation_regularBundle_unitary (v : V) (g : G)
       star u ⬝ᵥ w = star (u ∘ E.symm) ⬝ᵥ (w ∘ E.symm) :=
     (E.symm.sum_comp fun σ => star (u σ) * w σ).symm
   have hact (u : (IncidentEdge Γ v → G × (K → G)) → ℂ) :
-      (graphIncidentRepresentation (regularBundleMatrix K) v g u) ∘ E.symm =
+      (graphOrientedIncidentRepresentation (regularBundleMatrix K) (fun _ => false) v g u) ∘
+          E.symm =
         DependentBondNetwork.incidentRepresentation (graphEdgeTail (Γ := Γ)) graphEdgeHead
           (fun _ => G × (K → G)) (fun _ => regularBundleMatrix K) v g (u ∘ E.symm) := by
     funext σ
@@ -193,7 +198,7 @@ theorem isGIsometric_regularGraphSurplusSite
     (a : (v : V) → (IncidentEdge Γ v → G) → P v → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v))) (v : V) :
-    IsGIsometric (graphIncidentRepresentation (regularBundleMatrix K) v)
+    IsGIsometric (graphOrientedIncidentRepresentation (regularBundleMatrix K) (fun _ => false) v)
       (regularSiteMap (regularGraphSurplusSite K a v)) := by
   classical
   obtain ⟨c, hc, hgram⟩ := (ha v).exists_regularSiteGram
@@ -203,22 +208,24 @@ theorem isGIsometric_regularGraphSurplusSite
     simp only [regularGraphSurplusSite, regularSurplusCoordinates_smul]
     rw [(ha v).toIsGInjective.regularSiteMap_translation]
   have hinv (g : G) : regularSiteMap (regularGraphSurplusSite K a v) ∘ₗ
-      graphIncidentRepresentation (regularBundleMatrix K) v g =
+      graphOrientedIncidentRepresentation (regularBundleMatrix K) (fun _ => false) v g =
         regularSiteMap (regularGraphSurplusSite K a v) := by
     apply LinearMap.ext
     intro x
     funext s
     change (∑ η, regularGraphSurplusSite K a v η s *
-      (graphIncidentRepresentation (regularBundleMatrix K) v g x) η) =
+      (graphOrientedIncidentRepresentation (regularBundleMatrix K) (fun _ => false) v g x) η) =
         ∑ η, regularGraphSurplusSite K a v η s * x η
     simp only [graphIncidentRepresentation_regularBundle_apply]
     rw [← Equiv.sum_comp (MulAction.toPermHom G (IncidentEdge Γ v → G × (K → G)) g)]
     simp only [MulAction.toPermHom_apply, MulAction.toPerm_apply, inv_smul_smul, htrans]
   apply isGIsometric_of_coordinateAdjoint_comp hinv hc
   apply LinearMap.toMatrix'.injective
-  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, LinearMap.toMatrix'_toLin',
-    toMatrix_regularSiteMap, map_smul]
-  rw [← regularSiteMap_graphAveragingSite, toMatrix_regularSiteMap]
+  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, toMatrix_regularSiteMap, map_smul]
+  rw [show LinearMap.toMatrix' (Matrix.toLin' (fun s η ↦ regularGraphSurplusSite K a v η s)ᴴ) =
+    (fun s η ↦ regularGraphSurplusSite K a v η s)ᴴ from Matrix.toMatrix'_mulVecLin _]
+  rw [← regularSiteMap_graphOrientedAveragingSite (o := fun _ => false),
+    graphOrientedAveragingSite_one_false, toMatrix_regularSiteMap]
   ext η θ
   change (∑ s : P v × (IncidentEdge Γ v → K → G),
     star (regularGraphSurplusSite K a v η s) * regularGraphSurplusSite K a v θ s) =
@@ -227,7 +234,7 @@ theorem isGIsometric_regularGraphSurplusSite
   have hcanonical : graphAveragingSite (regularBundleMatrix (G := G) K) v θ η =
       (Fintype.card G : ℂ)⁻¹ * ∑ g : G, if η = g • θ then 1 else 0 := by
     change (Fintype.card G : ℂ)⁻¹ *
-      (∑ g : G, graphIncidentMatrix (regularBundleMatrix K) v g η θ) = _
+      (∑ g : G, graphOrientedIncidentMatrix (regularBundleMatrix K) (fun _ => false) v g η θ) = _
     simp only [graphIncidentMatrix_regularBundle_apply]
   rw [hcanonical]
   simp_rw [regularSurplusCoordinates_translation_iff]
@@ -240,17 +247,17 @@ omit [Group G] in
 private theorem sum_identity_incident_eq_residualBell
     (τ : (v : V) → IncidentEdge Γ v → K → G) :
     (∑ r : Edge Γ → K → G, ∏ v,
-      if τ v = (fun f => r f.1) then (1 : ℂ) else 0) =
+      if τ v = (fun f => r f.val) then (1 : ℂ) else 0) =
         regularGraphResidualBell K τ := by
   classical
   have h (v : V) (r : Edge Γ → K → G) :
-      (if τ v = (fun f => r f.1) then (1 : ℂ) else 0) =
-        ∏ f : IncidentEdge Γ v, if τ v f = r f.1 then 1 else 0 := by
+      (if τ v = (fun f => r f.val) then (1 : ℂ) else 0) =
+        ∏ f : IncidentEdge Γ v, if τ v f = r f.val then 1 else 0 := by
     simp only [Fintype.prod_boole, ← funext_iff]
   simp_rw [h, prod_incident_eq_prod_edge]
   let F (e : Edge Γ) (r : K → G) : ℂ :=
-    (if τ e.1.1 (edgeLeftIncident e) = r then 1 else 0) *
-      (if τ e.1.2 (edgeRightIncident e) = r then 1 else 0)
+    (if τ e.val.1 (edgeLeftIncident e) = r then 1 else 0) *
+      (if τ e.val.2 (edgeRightIncident e) = r then 1 else 0)
   change (∑ r : Edge Γ → K → G, ∏ e, F e (r e)) = _
   rw [← Fintype.prod_sum F]
   unfold regularGraphResidualBell
@@ -273,9 +280,9 @@ theorem graphBondNetwork_regularGraphSurplusSite
     Equiv.coe_fn_symm_mk, Equiv.coe_fn_mk, inv_smul_smul, Finset.prod_mul_distrib]
   simp_rw [← Finset.mul_sum]
   calc
-    _ = (∑ x : Edge Γ → G, ∏ v, a v (fun f => x f.1) (σ v)) *
+    _ = (∑ x : Edge Γ → G, ∏ v, a v (fun f => x f.val) (σ v)) *
         (∑ r : Edge Γ → K → G, ∏ v,
-          if τ v = (fun f => r f.1) then (1 : ℂ) else 0) := by
+          if τ v = (fun f => r f.val) then (1 : ℂ) else 0) := by
       rw [Finset.sum_mul]
     _ = _ := by rw [sum_identity_incident_eq_residualBell]; rfl
 

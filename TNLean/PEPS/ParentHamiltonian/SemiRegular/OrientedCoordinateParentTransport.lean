@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedCoordinateTransport
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondFamilyRegionBlocks
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.SemiRegularCanonicalParentTransport
 
 /-!
 # Canonical parent transport with arbitrary edge orientations
@@ -25,7 +24,7 @@ open scoped Matrix BigOperators
 namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
+private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 variable {G X Y : Type*} [Group G] [Fintype G]
 variable [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y] {p q : ℕ}
@@ -45,8 +44,8 @@ bond, with the arbitrary edge orientation retained. -/
 def graphOrientedBoundaryExteriorCoordinateCoefficient (Q : Matrix Y X ℂ)
     (o : Edge Γ → Bool) (R : Finset V)
     (γY : RB (Γ := Γ) R → Y) (γX : RB (Γ := Γ) R → X) : ℂ :=
-  ∏ e, if e.1.1.1 ∈ R then graphOrientedEdgeCoordinateMatrix Q o e.1 (γY e) (γX e)
-    else star (graphOrientedEdgeCoordinateMatrix Q o e.1 (γY e) (γX e))
+  ∏ e, if e.val.val.1 ∈ R then graphOrientedEdgeCoordinateMatrix Q o e.val (γY e) (γX e)
+    else star (graphOrientedEdgeCoordinateMatrix Q o e.val (γY e) (γX e))
 
 omit [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y] in
 /-- Every crossing block factors into its exterior scalar and the actual
@@ -56,15 +55,15 @@ theorem mixedPhysicalProductMatrix_oriented_boundary_coordinates
     (γY : RB (Γ := Γ) R → Y) (γX : RB (Γ := Γ) R → X) :
     mixedPhysicalProductMatrix
       (graphBoundaryBondFamilyMatrix (graphOrientedBondCoordinateMatrix Q o) R γY γX)
-      (fun e : RI (Γ := Γ) R => graphOrientedBondCoordinateMatrix Q o e.1) =
+      (fun e : RI (Γ := Γ) R => graphOrientedBondCoordinateMatrix Q o e.val) =
       graphOrientedBoundaryExteriorCoordinateCoefficient Q o R γY γX •
         graphOrientedRegionCoordinateMatrix Q o R := by
   ext τ σ
   have hb (e : RB (Γ := Γ) R) :
       graphBoundaryBondFamilyMatrix (graphOrientedBondCoordinateMatrix Q o) R γY γX e
         (τ.1 e) (σ.1 e) =
-        (if e.1.1.1 ∈ R then graphOrientedEdgeCoordinateMatrix Q o e.1 (γY e) (γX e)
-          else star (graphOrientedEdgeCoordinateMatrix Q o e.1 (γY e) (γX e))) *
+        (if e.val.val.1 ∈ R then graphOrientedEdgeCoordinateMatrix Q o e.val (γY e) (γX e)
+          else star (graphOrientedEdgeCoordinateMatrix Q o e.val (γY e) (γX e))) *
           graphOrientedBoundaryCoordinateMatrix Q o R e (τ.1 e) (σ.1 e) := by
     unfold graphBoundaryBondFamilyMatrix graphOrientedBoundaryCoordinateMatrix
     split_ifs <;> simp [graphOrientedBondCoordinateMatrix, bondCoordinateMatrix, mul_comm]

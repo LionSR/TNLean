@@ -22,7 +22,8 @@ of a torus.
     \label{def:peps_oriented_native_tail}
     \lean{TNLean.PEPS.graphNativeTail,
         TNLean.PEPS.graphNativeTail_edgeLeftIncident,
-        TNLean.PEPS.graphNativeTail_edgeRightIncident}
+        TNLean.PEPS.graphNativeTail_edgeRightIncident,
+        TNLean.PEPS.graphNativeTail_false}
     \leanok
     An incidence $(v,e)$ is a native tail when $v=t$ and $o_e=0$,
     or when $v=h$ and $o_e=1$.
@@ -34,8 +35,8 @@ of a torus.
     \label{def:peps_oriented_averaging_tensor}
     \lean{TNLean.PEPS.graphOrientedAveragingSite,
         TNLean.PEPS.graphOrientedAveragingSite_false,
-        TNLean.PEPS.numberedGraphOrientedAveragingTensor,
-        TNLean.PEPS.numberedGraphOrientedAveragingTensor_false}
+        TNLean.PEPS.graphOrientedAveragingSite_one_false,
+        TNLean.PEPS.numberedGraphOrientedAveragingTensor}
     \leanok
     \uses{def:peps_oriented_native_tail}
     Let $G$ be finite, $U:G\to\mathrm{GL}(\C^X)$ a representation,
@@ -68,8 +69,7 @@ of a torus.
         TNLean.PEPS.graphOrientedOpenBondSpace,
         TNLean.PEPS.graphOrientedOpenBoundaryFactor_false,
         TNLean.PEPS.graphOrientedOpenInternalFactor_false,
-        TNLean.PEPS.graphOrientedOpenBondCoordinates_false,
-        TNLean.PEPS.graphOrientedOpenBondSpace_false}
+        TNLean.PEPS.graphOrientedOpenBondCoordinates_false}
     \leanok
     \uses{def:peps_oriented_averaging_tensor}
     Fix $q:R\to G$. On an internal edge $e=(t,h)$ define
@@ -147,6 +147,9 @@ of a torus.
         TNLean.PEPS.graphOrientedIncidentMatrix_mul,
         TNLean.PEPS.graphOrientedIncidentRepresentation,
         TNLean.PEPS.graphOrientedIncidentRepresentation_apply,
+        TNLean.PEPS.graphNumberedVirtualConfigEquiv,
+        TNLean.PEPS.graphNumberedVirtualCoeffEquiv,
+        TNLean.PEPS.graphNumberedPhysicalCoeffEquiv,
         TNLean.PEPS.graphOrientedNumberedIncidentRepresentation,
         TNLean.PEPS.graphOrientedNumberedIncidentRepresentation_apply}
     \leanok

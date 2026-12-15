@@ -26,6 +26,8 @@ open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
+section
+
 variable {B E X Y P Q : Type*} [Fintype B] [Fintype E]
 
 /-- The product matrix of boundary maps and internal-bond maps.
@@ -104,5 +106,33 @@ theorem sum_prod_sum_mul_eq_sum_prod_smul {A Z T : Type*} [Fintype A] [Fintype Z
   simp only [Finset.mul_sum, Finset.sum_mul, Finset.prod_mul_distrib]
   refine Finset.sum_congr rfl fun ζ _ => ?_
   ring
+
+end
+
+/-- Multiplication of mixed product matrices is componentwise. -/
+theorem mixedPhysicalProductMatrix_mul {B E X Y Z P Q T : Type*}
+    [Fintype B] [Fintype E] [DecidableEq B] [DecidableEq E] [Fintype Y] [Fintype Q]
+    (F : B → Matrix Z Y ℂ) (K : E → Matrix T Q ℂ)
+    (F' : B → Matrix Y X ℂ) (K' : E → Matrix Q P ℂ) :
+    mixedPhysicalProductMatrix F K * mixedPhysicalProductMatrix F' K' =
+      mixedPhysicalProductMatrix (fun b => F b * F' b) (fun e => K e * K' e) := by
+  classical
+  ext τ σ
+  simp only [Matrix.mul_apply, mixedPhysicalProductMatrix]
+  simp_rw [mul_mul_mul_comm, ← Finset.prod_mul_distrib]
+  rw [Fintype.sum_prod_type]
+  simp only [← Finset.mul_sum, ← Finset.sum_mul]
+  rw [Fintype.prod_sum, Fintype.prod_sum]
+
+/-- The mixed product of identity matrices is the identity. -/
+theorem mixedPhysicalProductMatrix_one {B E X P : Type*}
+    [Fintype B] [Fintype E] [DecidableEq X] [DecidableEq P] :
+    mixedPhysicalProductMatrix (fun _ : B => (1 : Matrix X X ℂ))
+      (fun _ : E => (1 : Matrix P P ℂ)) = 1 := by
+  classical
+  ext τ σ
+  simp only [mixedPhysicalProductMatrix, Matrix.one_apply, Finset.prod_ite_zero]
+  simp only [Finset.mem_univ, forall_true_left, funext_iff, Prod.ext_iff]
+  split_ifs <;> simp_all
 
 end TNLean.PEPS

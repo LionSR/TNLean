@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedCopyTransport
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedBondRangeSupport
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.CopyCanonicalLocalTransport
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondPhysicalCoordinates
 import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondRetraction
 
@@ -30,6 +29,32 @@ variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 variable {p q : ℕ}
 variable {G I : Type*} [Group G] [Fintype G] [Fintype I] [DecidableEq I]
+
+/-- The regional multiplicity map in numbered physical coordinates. -/
+def numberedRegionCopyMatrix (d m : I → ℕ)
+    (eX : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i)) ≃ Fin p)
+    (eY : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i) × Fin (m i)) ≃ Fin q)
+    (R : Finset V) (γ : RB (Γ := Γ) R → Σ i, Fin (d i) × Fin (m i)) :
+    Matrix (RegionPhysicalConfig (d := q) R) (RegionPhysicalConfig (d := p) R) ℂ :=
+  (graphRegionCopyMatrix d m R γ).submatrix
+    (regionBondConfigEquiv eY R) (regionBondConfigEquiv eX R)
+
+/-- Each block of the global copy-restoring map is the block scalar times the regional copy
+map at the outside boundary labels. Source: SCP10, Section 7, lines 2977–3019. -/
+theorem regionOperatorBlock_fullMultiplicityBondMap_eq_smul (d m : I → ℕ)
+    (eX : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i)) ≃ Fin p)
+    (eY : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i) × Fin (m i)) ≃ Fin q)
+    (R : Finset V) (τ : RegionPhysicalConfig (d := q) (Finset.univ \ R))
+    (σ : RegionPhysicalConfig (d := p) (Finset.univ \ R)) :
+    regionOperatorBlock R
+        (graphNumberedBondMatrix eX eY
+          (fullMultiplicityBondMap (fun i => Fin (d i)) (fun i => Fin (m i)))) τ σ =
+      graphMultiplicityBlockCoefficient (fun i => Fin (d i)) (fun i => Fin (m i))
+        eX eY R τ σ • numberedRegionCopyMatrix d m eX eY R
+          (regionOutsideBoundaryEndpoint eY R τ) := by
+  ext y x
+  exact regionOperatorBlock_fullMultiplicityBondMap
+    (fun i => Fin (d i)) (fun i => Fin (m i)) eX eY R τ σ y x
 
 /-- The explicit open-generator formula gives a local-range inclusion in
 bond coordinates. -/
@@ -185,7 +210,7 @@ theorem graphNumberedCopyMatrix_leftInverse_oriented_parent
     (eX : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i)) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i) × Fin (m i)) ≃ Fin q)
     {ι : Type*} (R : ι → Finset V)
-    (hcover : ∀ f : Edge Γ, ∃ i, f.1.1 ∈ R i ∧ f.1.2 ∈ R i)
+    (hcover : ∀ f : Edge Γ, ∃ i, f.val.1 ∈ R i ∧ f.val.2 ∈ R i)
     {ψ : (V → Fin p) → ℂ}
     (hψ : ψ ∈ regionParentGroundSpace (numberedGraphOrientedAveragingTensor
       (blockMatrixRepresentation d D) (blockMultiplicityRootWeight d m) o eX) R) :
@@ -221,7 +246,7 @@ theorem graphNumberedCopyMatrix_rightInverse_oriented_parent
     (eX : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i)) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i) × Fin (m i)) ≃ Fin q)
     {ι : Type*} (R : ι → Finset V)
-    (hcover : ∀ f : Edge Γ, ∃ i, f.1.1 ∈ R i ∧ f.1.2 ∈ R i)
+    (hcover : ∀ f : Edge Γ, ∃ i, f.val.1 ∈ R i ∧ f.val.2 ∈ R i)
     {ψ : (V → Fin q) → ℂ}
     (hψ : ψ ∈ regionParentGroundSpace (numberedGraphOrientedAveragingTensor
       (blockMultiplicityRepresentation d m D) 1 o eY) R) :
@@ -257,7 +282,7 @@ theorem map_regionParentGroundSpace_oriented_copy_eq
     (eX : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i)) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i) × Fin (m i)) ≃ Fin q)
     {ι : Type*} (R : ι → Finset V)
-    (hcover : ∀ f : Edge Γ, ∃ i, f.1.1 ∈ R i ∧ f.1.2 ∈ R i) :
+    (hcover : ∀ f : Edge Γ, ∃ i, f.val.1 ∈ R i ∧ f.val.2 ∈ R i) :
     (regionParentGroundSpace (numberedGraphOrientedAveragingTensor
       (blockMatrixRepresentation d D) (blockMultiplicityRootWeight d m) o eX) R).map
       (Matrix.mulVecLin (graphNumberedBondMatrix eX eY
@@ -278,7 +303,7 @@ theorem graphNumberedCopyMatrix_injOn_oriented_parent
     (eX : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i)) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i) × Fin (m i)) ≃ Fin q)
     {ι : Type*} (R : ι → Finset V)
-    (hcover : ∀ f : Edge Γ, ∃ i, f.1.1 ∈ R i ∧ f.1.2 ∈ R i) :
+    (hcover : ∀ f : Edge Γ, ∃ i, f.val.1 ∈ R i ∧ f.val.2 ∈ R i) :
     Set.InjOn (Matrix.mulVecLin (graphNumberedBondMatrix eX eY
       (fullMultiplicityBondMap (fun i => Fin (d i)) (fun i => Fin (m i)))))
       (regionParentGroundSpace (numberedGraphOrientedAveragingTensor
@@ -294,7 +319,7 @@ def canonicalOrientedCopyParentEquiv
     (eX : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i)) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i) × Fin (m i)) ≃ Fin q)
     {ι : Type*} (R : ι → Finset V)
-    (hcover : ∀ f : Edge Γ, ∃ i, f.1.1 ∈ R i ∧ f.1.2 ∈ R i) :
+    (hcover : ∀ f : Edge Γ, ∃ i, f.val.1 ∈ R i ∧ f.val.2 ∈ R i) :
     regionParentGroundSpace (numberedGraphOrientedAveragingTensor
       (blockMatrixRepresentation d D) (blockMultiplicityRootWeight d m) o eX) R ≃ₗ[ℂ]
       regionParentGroundSpace (numberedGraphOrientedAveragingTensor
@@ -310,7 +335,7 @@ theorem finrank_regionParentGroundSpace_oriented_copy_eq
     (eX : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i)) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i) × Fin (m i)) ≃ Fin q)
     {ι : Type*} (R : ι → Finset V)
-    (hcover : ∀ f : Edge Γ, ∃ i, f.1.1 ∈ R i ∧ f.1.2 ∈ R i) :
+    (hcover : ∀ f : Edge Γ, ∃ i, f.val.1 ∈ R i ∧ f.val.2 ∈ R i) :
     Module.finrank ℂ (regionParentGroundSpace (numberedGraphOrientedAveragingTensor
       (blockMultiplicityRepresentation d m D) 1 o eY) R) =
       Module.finrank ℂ (regionParentGroundSpace (numberedGraphOrientedAveragingTensor
@@ -326,7 +351,7 @@ theorem map_ker_hamiltonian_ofPlace_oriented_copy_eq
     (eX : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i)) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i) × Fin (m i)) ≃ Fin q)
     {ι : Type*} [Fintype ι] (R : ι → Finset V)
-    (hcover : ∀ f : Edge Γ, ∃ i, f.1.1 ∈ R i ∧ f.1.2 ∈ R i)
+    (hcover : ∀ f : Edge Γ, ∃ i, f.val.1 ∈ R i ∧ f.val.2 ∈ R i)
     (H : (i : ι) → Matrix (RegionPhysicalConfig (d := p) (R i))
       (RegionPhysicalConfig (d := p) (R i)) ℂ)
     (K : (i : ι) → Matrix (RegionPhysicalConfig (d := q) (R i))

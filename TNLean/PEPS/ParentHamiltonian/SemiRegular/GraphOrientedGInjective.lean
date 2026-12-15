@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphAveragingGInjective
+import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
 
 /-!
@@ -125,6 +125,25 @@ theorem isGInjective_graphOrientedAveragingSite (U : G →* Matrix X X ℂ)
 section NumberedCoordinates
 
 variable {p : ℕ}
+
+/-- The actual finite bond numbering, applied independently to every
+incident virtual label. -/
+def graphNumberedVirtualConfigEquiv (X : Type*) [Fintype X] (v : V) :
+    (IncidentEdge Γ v → Fin (Fintype.card X)) ≃ (IncidentEdge Γ v → X) :=
+  Equiv.piCongrRight fun _ => (Fintype.equivFin X).symm
+
+/-- Transport virtual coefficient functions from numbered bonds to the
+original representation coordinates. -/
+def graphNumberedVirtualCoeffEquiv (X : Type*) [Fintype X] (v : V) :
+    ((IncidentEdge Γ v → Fin (Fintype.card X)) → ℂ) ≃ₗ[ℂ]
+      ((IncidentEdge Γ v → X) → ℂ) :=
+  LinearEquiv.funCongrLeft ℂ ℂ (graphNumberedVirtualConfigEquiv (Γ := Γ) X v).symm
+
+/-- The numbered physical basis only relabels the incident configurations. -/
+def graphNumberedPhysicalCoeffEquiv
+    (e : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p) (v : V) :
+    ((IncidentEdge Γ v → X) → ℂ) ≃ₗ[ℂ] (Fin p → ℂ) :=
+  LinearEquiv.funCongrLeft ℂ ℂ (e v).symm
 
 /-- The same oriented incident representation in the virtual bond numbering
 used by the actual graph tensor. Source: SCP10, Definition 5.1 and Section 7. -/
