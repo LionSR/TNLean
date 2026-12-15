@@ -764,13 +764,16 @@ of the state attain these ranks.
     \label{def:seqanc_cut_matrix}
     \lean{ManyBody.cutRank}
     \leanok
-    For $\psi\in(\C^d)^{\otimes N}$ and $k\ge 0$, the \emph{cut matrix} of
-    $\psi$ at $k$ is the matrix with rows indexed by the configurations
-    $\sigma$ of the left block of the cut after $k$ sites, columns indexed by
-    the configurations $\tau$ of the remaining sites, and entries
-    $\psi(\sigma\tau)$; for $k\ge N$ the left block is the whole chain. The
-    \emph{cut rank} $\operatorname{rank}_k\psi$ is its rank, the rank of the
-    reduced density operator of the left block.
+    For a finite site set $V$ with local bases $X_v$ ($v\in V$), a region
+    $A\subseteq V$, and a vector $\psi\in\bigotimes_{v\in V}\C^{X_v}$, the
+    \emph{cut matrix} (or bipartition matrix) $M_A(\psi)$ has rows indexed by
+    configurations $\sigma\in\prod_{v\in A}X_v$, columns indexed by
+    configurations $\tau\in\prod_{v\in V\setminus A}X_v$, and entries
+    $\psi(\sigma\tau)$. Its \emph{cut rank} is $\operatorname{rank}(M_A(\psi))$,
+    the rank of the reduced density operator on $A$. On a linear chain of $N$
+    sites with uniform alphabet size $d$ and $k\ge 0$, taking $A$ to be the
+    left block of the first $\min(k,N)$ sites yields the cut matrix at $k$ and
+    the cut rank $\operatorname{rank}_k\psi$.
 \end{definition}
 
 \begin{lemma}[Splitting a configuration at a cut]
