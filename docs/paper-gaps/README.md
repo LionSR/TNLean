@@ -1124,8 +1124,8 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   nonunital enlarged-space weak-Hopf representation (`NonunitalWeakHopfRepresentation.lean`,
   `NonunitalEnlargedWeakHopf.lean`) whose operator tensor equals
   `arbitraryPhysicalMixedMPO` verbatim and whose completed average recovers
-  `arbitraryPhysicalMixedInteraction`, upgrades both `MixedActiveMultiBlockFusionData`
-  and `MixedActiveMultiplicityFusionData` to the full Böhm–Nill–Szlachányi
+  `arbitraryPhysicalMixedInteraction`, upgrades `MixedActiveMultiplicityFusionData`
+  (including its multiplicity-one specialization `ofScalarGramMultOne`) to the full Böhm–Nill–Szlachányi
   `C*`-weak-Hopf algebra axioms and antipode (`MixedActiveWeakHopfAxioms.lean`,
   including unconditional weak-unit comultiplication, strict non-unitality
   `Δ(1) ≠ 1 ⊗ 1`, weak-counit multiplication under complete endpoint fusion or

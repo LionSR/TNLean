@@ -157,8 +157,10 @@ def ofLeftEndpointDistinct
     (hA₁ : ∀ a, IsBiorthogonalDecomposition (MPOTensor.actTensor (O₁ a) A₁)
       (fun _ : Fin (m a) ↦ A₁) (VA₁ a) (WA₁ a))
     (hL : ∀ a b,
-      MPOTensor.actionLMatrix WF₀ (fun a (_ _ : Fin 1) ↦ VA₀ a) (fun a _ _ ↦ WA₀ a) a b 0 0 =
-      MPOTensor.actionLMatrix WF₁ (fun a (_ _ : Fin 1) ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) a b 0 0)
+      MPOTensor.actionLMatrix WF₀ (fun a (_ _ : Fin 1) ↦ VA₀ a)
+          (fun a _ _ ↦ WA₀ a) a b 0 0 =
+        MPOTensor.actionLMatrix WF₁ (fun a (_ _ : Fin 1) ↦ VA₁ a)
+          (fun a _ _ ↦ WA₁ a) a b 0 0)
     (dual : Fin r → Fin r)
     (dualGauge : ∀ a : Fin r,
       DualEndpointGaugeData (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
@@ -222,8 +224,10 @@ def ofFusionLMatrix
     (hA₁ : ∀ a, IsBiorthogonalDecomposition (MPOTensor.actTensor (O₁ a) A₁)
       (fun _ : Fin (m a) ↦ A₁) (VA₁ a) (WA₁ a))
     (hL : ∀ a b,
-      MPOTensor.actionLMatrix WF₀ (fun a (_ _ : Fin 1) ↦ VA₀ a) (fun a _ _ ↦ WA₀ a) a b 0 0 =
-      MPOTensor.actionLMatrix WF₁ (fun a (_ _ : Fin 1) ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) a b 0 0)
+      MPOTensor.actionLMatrix WF₀ (fun a (_ _ : Fin 1) ↦ VA₀ a)
+          (fun a _ _ ↦ WA₀ a) a b 0 0 =
+        MPOTensor.actionLMatrix WF₁ (fun a (_ _ : Fin 1) ↦ VA₁ a)
+          (fun a _ _ ↦ WA₁ a) a b 0 0)
     (dual : Fin r → Fin r)
     (unit : Fin r) (hχ₀_unit : χ₀ unit = 1) (hχ₁_unit : χ₁ unit = 1) (hm_unit : m unit = 1)
     (k_e : ∀ a, Fin (N a (dual a) unit))
@@ -274,6 +278,77 @@ def ofFusionLMatrix
           (congrFun (congrFun (hL a (dual a)) ⟨0, μ, ν⟩) ⟨unit, m_e, k_e a⟩).symm))
     unit hχ₀_unit hχ₁_unit hm_unit hO₀_unit hO₁_unit
     hVA₀_unit hWA₀_unit hVA₁_unit hWA₁_unit hDistinct₀
+
+/-- Constructive multiplicity-one (`m = 1`) specialization deriving `DualEndpointGaugeData`
+directly from scalar physical Gram matrices and periodic adjoint duality via
+`dualEndpointGaugeData_of_scalarGram_multOne`, together with left-endpoint pairwise
+gauge-phase separation.
+Source: GLM23, arXiv:2203.12563v3, Section 5 (`REsubmission.tex`, lines 1584--1692) and
+Appendix B (lines 2463--2466). -/
+def ofScalarGramMultOne
+    (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
+    (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
+    (lam₀ lam₁ : ℂ) (hlam₀ : lam₀ ≠ 0) (hlam₁ : lam₁ ≠ 0)
+    (hGram₀ : (physicalMatrix A₀)ᴴ * physicalMatrix A₀ = lam₀ • 1)
+    (hGram₁ : (physicalMatrix A₁)ᴴ * physicalMatrix A₁ = lam₁ • 1)
+    (χ₀ χ₁ : Fin r → ℕ) (hDim₀ : ∀ a, 0 < χ₀ a) (hDim₁ : ∀ a, 0 < χ₁ a)
+    (O₀ : ∀ a, MPOTensor d₀ (χ₀ a)) (O₁ : ∀ a, MPOTensor d₁ (χ₁ a))
+    (hNorm₀ : ∀ a, Kraus.IsNormal (O₀ a)) (hNorm₁ : ∀ a, Kraus.IsNormal (O₁ a))
+    (hNormPol₀ : ∀ a, Kraus.IsNormal (polarSupportMPO A₀ (O₀ a)))
+    (hNormPol₁ : ∀ a, Kraus.IsNormal (polarSupportMPO A₁ (O₁ a)))
+    (N : Fin r → Fin r → Fin r → ℕ)
+    (VF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ c)) (Fin (χ₀ a * χ₀ b)) ℂ)
+    (WF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
+    (VF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ c)) (Fin (χ₁ a * χ₁ b)) ℂ)
+    (WF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ)
+    (VA₀ : ∀ a, Fin 1 → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
+    (WA₀ : ∀ a, Fin 1 → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
+    (VA₁ : ∀ a, Fin 1 → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
+    (WA₁ : ∀ a, Fin 1 → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
+    (hF₀ : ∀ a b, IsBiorthogonalDecomposition (MPOTensor.mulTensor (O₀ a) (O₀ b))
+      (fun q : (c : Fin r) × Fin (N a b c) ↦ O₀ q.1)
+      (fun q ↦ VF₀ a b q.1 q.2) (fun q ↦ WF₀ a b q.1 q.2))
+    (hF₁ : ∀ a b, IsBiorthogonalDecomposition (MPOTensor.mulTensor (O₁ a) (O₁ b))
+      (fun q : (c : Fin r) × Fin (N a b c) ↦ O₁ q.1)
+      (fun q ↦ VF₁ a b q.1 q.2) (fun q ↦ WF₁ a b q.1 q.2))
+    (hA₀ : ∀ a, IsBiorthogonalDecomposition (MPOTensor.actTensor (O₀ a) A₀)
+      (fun _ : Fin 1 ↦ A₀) (VA₀ a) (WA₀ a))
+    (hA₁ : ∀ a, IsBiorthogonalDecomposition (MPOTensor.actTensor (O₁ a) A₁)
+      (fun _ : Fin 1 ↦ A₁) (VA₁ a) (WA₁ a))
+    (hL : ∀ a b,
+      MPOTensor.actionLMatrix WF₀ (fun a (_ _ : Fin 1) ↦ VA₀ a)
+          (fun a _ _ ↦ WA₀ a) a b 0 0 =
+        MPOTensor.actionLMatrix WF₁ (fun a (_ _ : Fin 1) ↦ VA₁ a)
+          (fun a _ _ ↦ WA₁ a) a b 0 0)
+    (dual : Fin r → Fin r) (hdual : Function.Involutive dual)
+    (hAdj₀ : MPOTensor.IsPeriodicAdjointFamily O₀ dual)
+    (hAdj₁ : MPOTensor.IsPeriodicAdjointFamily O₁ dual)
+    (unit : Fin r) (hχ₀_unit : χ₀ unit = 1) (hχ₁_unit : χ₁ unit = 1)
+    (hO₀_unit : ∀ i j : Fin d₀, O₀ unit (i, j) = if i = j then 1 else 0)
+    (hO₁_unit : ∀ i j : Fin d₁, O₁ unit (i, j) = if i = j then 1 else 0)
+    (hVA₀_unit : ∀ (r' k : Fin D₀) (α : Fin (χ₀ unit)),
+      VA₀ unit 0 r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0)
+    (hWA₀_unit : ∀ (α : Fin (χ₀ unit)) (k r' : Fin D₀),
+      WA₀ unit 0 (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0)
+    (hVA₁_unit : ∀ (r' k : Fin D₁) (α : Fin (χ₁ unit)),
+      VA₁ unit 0 r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0)
+    (hWA₁_unit : ∀ (α : Fin (χ₁ unit)) (k r' : Fin D₁),
+      WA₁ unit 0 (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0)
+    (hDistinct₀ : MPSTensor.BlocksNotGaugePhaseEquiv (fun a ↦ polarSupportMPO A₀ (O₀ a))) :
+    MixedActiveMultiplicityFusionData r d₀ d₁ D₀ D₁ :=
+  ofLeftEndpointDistinct A₀ A₁ hInj₀ hInj₁ χ₀ χ₁ hDim₀ hDim₁ O₀ O₁
+    hNormPol₀ hNormPol₁ N (fun _ ↦ 1) (fun _ ↦ Nat.one_pos)
+    VF₀ WF₀ VF₁ WF₁ VA₀ WA₀ VA₁ WA₁ hF₀ hF₁ hA₀ hA₁ hL dual
+    (fun a ↦
+      let h0' := (hAdj₀.exists_boundaryGauge hdual hNorm₀ hDim₀ a).choose_spec.choose_spec
+      let h1' := (hAdj₁.exists_boundaryGauge hdual hNorm₁ hDim₁ a).choose_spec.choose_spec
+      dualEndpointGaugeData_of_scalarGram_multOne (NeZero.pos D₀) (NeZero.pos D₁) rfl rfl
+        hlam₀ hlam₁ hGram₀ hGram₁ (hA₀ a) (hA₀ (dual a)) (hA₁ a) (hA₁ (dual a))
+        h0'.2.1 h0'.1 h1'.2.1 h1'.1 h0'.2.2.1 h1'.2.2.1)
+    unit hχ₀_unit hχ₁_unit rfl hO₀_unit hO₁_unit
+    (fun μ ↦ Fin.eq_zero μ ▸ hVA₀_unit) (fun μ ↦ Fin.eq_zero μ ▸ hWA₀_unit)
+    (fun μ ↦ Fin.eq_zero μ ▸ hVA₁_unit) (fun μ ↦ Fin.eq_zero μ ▸ hWA₁_unit)
+    hDistinct₀
 
 variable (D : MixedActiveMultiplicityFusionData r d₀ d₁ D₀ D₁)
 
