@@ -9,10 +9,10 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedActiveMultiplicityReal
 /-!
 # Böhm–Nill–Szlachányi C*-weak-Hopf axioms for active mixed-path realizations
 
-Upgrades `MixedActiveMultiplicityFusionData` (`r ≥ 1`, `m : Fin r → ℕ`, `m unit = 1`) and
-`MixedActiveMultiBlockFusionData` (`m = 1`) to the Böhm--Nill--Szlachányi C\*-weak-Hopf axioms on
-`PreBialgebraDual D.boundaryStar` with `T = D.weakHopfRepresentation.pullThrough` and
-`Ω = D.weakHopfRepresentation.integral`.
+Upgrades `MixedActiveMultiplicityFusionData` (`r ≥ 1`, `m : Fin r → ℕ`, `m unit = 1`,
+including the multiplicity-one specialization `ofScalarGramMultOne`) to the
+Böhm--Nill--Szlachányi C\*-weak-Hopf axioms on `PreBialgebraDual D.boundaryStar` with
+`T = D.weakHopfRepresentation.pullThrough` and `Ω = D.weakHopfRepresentation.integral`.
 
 **Scope restriction (complete endpoint fusion and antipode sector-isometry):**
 weak-counit multiplicativity uses complete endpoint fusion (`Δ_B(1_B) = P₀ ⊗ P₀ + P₁ ⊗ P₁`),
@@ -861,60 +861,5 @@ theorem weakHopfAxioms
     U (fun c u v ↦ blockOp_unitaryGauge U hUnit hAdjU D.spanLength_pos c u v)
     (isometricFusion_of_biorthogonal hIsoF₀ hIsoF₁) hRow hCol
 end MixedActiveMultiplicityFusionData
-
-/-! ### Böhm–Nill–Szlachányi weak-Hopf axioms for `MixedActiveMultiBlockFusionData` (`m = 1`) -/
-
-namespace MixedActiveMultiBlockFusionData
-variable {r d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁]
-variable (D : MixedActiveMultiBlockFusionData r d₀ d₁ D₀ D₁)
-
-private def wordCore : WordCore D.blockedFusionFamily
-    (D.blockedFusionFamily.tracePairing D.counitWitness)
-    D.counitWitness_word_left D.counitWitness_word_right D.boundaryStar :=
-  { hL := D.spanLength_pos, unit := D.unit, sideBond := unitSideBond (D.hDim₀ _) (D.hDim₁ _)
-    hSideInj := unitSideBond_injective _ _, P := mixedSectorProj D.χ₀ D.χ₁
-    hP_add := (mixedSectorProj_props _ _).1, hP_mul := (mixedSectorProj_props _ _).2.1
-    hP_star := (mixedSectorProj_props _ _).2.2, hP_unit := mixedSectorProj_unit_eq_single
-      D.hχ₀_unit D.hχ₁_unit
-    hε_eq := tracePairing_unit_allOnes D.blockedFusionFamily D.unit D.counitWitness fun _ ↦ rfl
-    hUnitLetter := D.activeMixedMPO_unit_blockOp_apply
-    hσ_word := boundaryStarOfWordGauge_wordLetter _ _ _ _ _ _ _ _ _ _ _ _ _ _ }
-
-/-- Both weak-unit comultiplication laws on `PreBialgebraDual D.boundaryStar` (unconditional). -/
-theorem weakUnit_comul : IsWeakUnitComul D.boundaryStar := core_weakUnit_comul D.wordCore
-
-/-- Genuine non-unitality `Δ(1) ≠ 1 ⊗ 1` on `PreBialgebraDual D.boundaryStar` (unconditional). -/
-theorem comul_one_ne_tmul :
-    Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual D.boundaryStar) ≠ 1 ⊗ₜ[ℂ] 1 :=
-  core_comul_one_ne_tmul D.wordCore
-
-/-- Both weak-counit multiplication laws under complete endpoint fusion. -/
-theorem weakCounit_mul_of_completeFusion
-    (hComp₀ : ∀ a b, ∑ c, ∑ μ, D.WF₀ a b c μ * D.VF₀ a b c μ = 1)
-    (hComp₁ : ∀ a b, ∑ c, ∑ μ, D.WF₁ a b c μ * D.VF₁ a b c μ = 1) :
-    IsWeakCounitMul D.boundaryStar :=
-  core_weakCounit_mul D.wordCore fun b a b' ↦ biorthogonal_coproduct_sectorProj hComp₀ hComp₁ b a b'
-
-/-- Full Böhm--Nill--Szlachányi C\*-weak-Hopf axioms for multiplicity-one (`m = 1`) data. -/
-theorem weakHopfAxioms
-    (hComp₀ : ∀ a b, ∑ c, ∑ μ, D.WF₀ a b c μ * D.VF₀ a b c μ = 1)
-    (hComp₁ : ∀ a b, ∑ c, ∑ μ, D.WF₁ a b c μ * D.VF₁ a b c μ = 1)
-    (U : ∀ a, Matrix (Fin (D.χ₀ a + D.χ₁ a)) (Fin (D.χ₀ (D.dual a) + D.χ₁ (D.dual a))) ℂ)
-    (hUnit : ∀ a, (U a)ᴴ * U a = 1)
-    (hAdjU : ∀ a i k, physicalAdjointTensor (D.activeMixedMPO a) (i, k) =
-      U a * D.activeMixedMPO (D.dual a) (i, k) * (U a)ᴴ)
-    (hIsoF₀ : ∀ a b c μ, D.VF₀ a b c μ = (D.WF₀ a b c μ)ᴴ)
-    (hIsoF₁ : ∀ a b c μ, D.VF₁ a b c μ = (D.WF₁ a b c μ)ᴴ)
-    (hRow : IsMixedWordRowIsometry D.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
-      (fun a ↦ (D.activeMixedMPO a).blockOp D.spanLength))
-    (hCol : IsMixedWordColIsometry D.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
-      (fun a ↦ (D.activeMixedMPO a).blockOp D.spanLength)) :
-    IsBNSWeakHopfData D.boundaryStar D.weakHopfRepresentation.pullThrough
-      D.weakHopfRepresentation.integral :=
-  core_weakHopfAxioms D.wordCore
-    (fun b a b' ↦ biorthogonal_coproduct_sectorProj hComp₀ hComp₁ b a b')
-    U (fun c u v ↦ blockOp_unitaryGauge U hUnit hAdjU D.spanLength_pos c u v)
-    (isometricFusion_of_biorthogonal hIsoF₀ hIsoF₁) hRow hCol
-end MixedActiveMultiBlockFusionData
 
 end MPSTensor.MPOSymmetry

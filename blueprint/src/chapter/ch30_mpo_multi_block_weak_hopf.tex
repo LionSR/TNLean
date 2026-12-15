@@ -14,13 +14,13 @@ Theorem~\ref{thm:mpo_fusion_weak_hopf_realization} to simultaneous spanning at
 any positive word length $L>0$, Lemma~\ref{lem:mpo_mixed_multi_block_span}
 derives normality, pairwise gauge-phase separation, and finite-length
 simultaneous spanning of $\{M_a\}$ from endpoint normality and single-endpoint
-separation alone, and Theorem~\ref{thm:mpo_mixed_multi_block_weak_hopf} with
-Corollary~\ref{cor:mpo_mixed_multi_block_weak_hopf_parent} deduce the unblocked
+separation alone, and Theorem~\ref{thm:mpo_mixed_multiplicity_weak_hopf} with
+Corollary~\ref{cor:mpo_mixed_multiplicity_weak_hopf_parent} deduce the unblocked
 active-space weak-Hopf realization and completed enlarged gapped parent path
-for all $r\ge 1$. In addition,
-Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates},
-Theorem~\ref{thm:mpo_mixed_active_bns_weak_hopf}, and
-Corollary~\ref{cor:mpo_mixed_multi_block_bns_weak_hopf} upgrade the dual
+for all $r\ge 1$ and arbitrary positive dependent action multiplicities
+(including the $m=1$ scalar-Gram specialization). In addition,
+Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates} and
+Theorem~\ref{thm:mpo_mixed_active_bns_weak_hopf} upgrade the dual
 boundary algebras of these active mixed-path realizations from the minimal
 integral normalization to the full Böhm--Nill--Szlachányi $C^*$-weak-Hopf
 algebra axioms, including strict non-unitality
@@ -422,119 +422,6 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     $E_{ab}E_{cd}=\delta_{bc}E_{ad}$.
 \end{proof}
 
-\begin{theorem}[Multi-block active-space weak-Hopf realization from separated endpoint fusion data]
-    \label{thm:mpo_mixed_multi_block_weak_hopf}
-    \leanok
-    \lean{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.ofEndpointDistinct,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.activeMixedMPO,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.exists_positive_wordTupleSpanTop,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.spanLength,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.spanLength_pos,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.wordTupleSpanTop,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.blockedFusionFamily,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.counitWitness,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.activeMixedMPO_unit_blockOp_apply,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.counitWitness_wordLetter,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.counitWitness_word_left,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.counitWitness_word_right,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.counitWitness_singleLetter,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.unitBlock_wordRowOrthonormal,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.dualGauge,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.boundaryStar,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakHopfRepresentation,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakHopfRepresentation_tensor}
-    \uses{thm:mpo_word_span_weak_hopf_realization,lem:mpo_mixed_multi_block_span,lem:mpo_mixed_chain_compatibility,lem:mpo_mixed_block_sum_assembly,thm:mpo_mixed_fusion_exact,lem:mpo_mixed_endpoint_slice_adjoint_derivation}
-    Suppose $A_0,A_1$ are injective endpoint tensors with positive bond
-    dimensions $D_0,D_1$ and scalar physical Gram matrices
-    $M(A_s)^\dagger M(A_s)=\lambda_s I$ ($\lambda_s\neq 0$), and
-    $\{O_0^{(a)}\}_{a=0}^{r-1}$, $\{O_1^{(a)}\}_{a=0}^{r-1}$ are normal
-    endpoint operator families of positive bond dimensions satisfying
-    hypotheses~(1)--(4) of Theorem~\ref{thm:mpo_mixed_active_weak_hopf}
-    together with:
-    \begin{enumerate}
-        \item[(5$'$)] each polar-compressed endpoint operator
-              $T^{\mathrm{pol}}(O_s^{(a)})$ ($s\in\{0,1\}$) is normal, and the
-              active mixed family $\{M_a\}$ has no gauge-phase-equivalent
-              distinct blocks (which holds automatically whenever
-              $\{T^{\mathrm{pol}}(O_0^{(a)})\}$ has no gauge-phase-equivalent
-              distinct blocks).
-    \end{enumerate}
-    Then there exists a constructive unblocked weak-Hopf representation on the
-    active physical space of dimension $(D_0+D_1)^2$ and total bond dimension
-    $(\sum_a\chi_0(a))+(\sum_a\chi_1(a))$ whose operator tensor equals the
-    active mixed operator of the total block-sum endpoint family
-    $(\bigoplus_a O_0^{(a)},\bigoplus_a O_1^{(a)})$.
-\end{theorem}
-\begin{proof}
-    \leanok
-    \uses{thm:mpo_word_span_weak_hopf_realization,lem:mpo_word_counit_prebialgebra,lem:mpo_mixed_multi_block_span,lem:mpo_mixed_chain_compatibility,lem:mpo_mixed_block_sum_assembly,thm:mpo_mixed_fusion_exact,lem:mpo_mixed_endpoint_slice_adjoint_derivation}
-    By Lemma~\ref{lem:mpo_mixed_multi_block_span}, the active mixed family
-    $\{M_a\}$ spans $B=\bigoplus_a M_{\chi_0(a)+\chi_1(a)}(\C)$ simultaneously
-    at some finite length $L>0$. Combined with exact mixed fusion
-    (Theorem~\ref{thm:mpo_mixed_fusion_exact}),
-    Lemma~\ref{lem:mpo_word_counit_prebialgebra} equips $\{M_a^{[L]}\}$ with a
-    complete zipper fusion family structure on $B$ whose coproduct also obeys
-    (\ref{eq:mpo_mb_single_letter_comul}). Defining $Y_{e_0}$ to be the
-    $2\times 2$ all-ones matrix and $Y_c=0$ for $c\neq e_0$, the multi-site
-    unit-block formula (\ref{eq:mpo_mb_unit_block_word}) gives
-    $\varepsilon_B(M^{(u,v)})=\tr(Y_{e_0}M_{e_0}^{[L],(u,v)})
-        =\delta_{u,v}\,\mathbf{1}_{\mathrm{compat}(u)}$
-    at length $L$ and $\varepsilon_B(M^{ik})=\delta_{ik}$ at length~$1$.
-    Because Lemma~\ref{lem:mpo_mixed_chain_compatibility}(1) forces
-    $M^{(u,v)}=0$ whenever $u$ or $v$ is not sector-chain compatible, both word
-    counit identities (\ref{eq:mpo_mb_word_counit_left})
-    and~(\ref{eq:mpo_mb_word_counit_right}) hold. Equation
-    (\ref{eq:mpo_mb_unit_block_word}) also yields the word-level
-    row-orthonormality identity (\ref{eq:mpo_mb_word_row_ortho}). Periodic
-    adjoint duality with scalar physical Gram matrices produces dual-endpoint
-    gauge data at $m=1$
-    (Lemma~\ref{lem:mpo_mixed_endpoint_slice_adjoint_derivation}), inducing the
-    boundary star involution $\sigma$ via
-    Lemma~\ref{lem:mpo_word_counit_prebialgebra}(3). Applying
-    Theorem~\ref{thm:mpo_word_span_weak_hopf_realization} along the bond
-    permutation (\ref{eq:mpo_active_bond_perm}) constructs the unblocked
-    weak-Hopf representation, and Lemma~\ref{lem:mpo_mixed_block_sum_assembly}
-    identifies its tensor with the active mixed operator of the block-sum
-    endpoint family.
-\end{proof}
-
-\begin{corollary}[Multi-block completed enlarged parent path without one-site spanning]
-    \label{cor:mpo_mixed_multi_block_weak_hopf_parent}
-    \leanok
-    \lean{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.completedParent_eq,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.continuousOn_completedParent,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.completedParent_posSemidef,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.hamiltonian_completedParent_commute_total,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.hamiltonian_completedParent_commute_label,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.exists_uniform_completedParent_gap}
-    \uses{thm:mpo_mixed_multi_block_weak_hopf,lem:mpo_mixed_wha_completion,lem:mpo_mixed_wha_symmetry_gap,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
-    Under the hypotheses of Theorem~\ref{thm:mpo_mixed_multi_block_weak_hopf}
-    (for arbitrary $r\ge 1$, without simultaneous one-site spanning or
-    action-slice spanning hypotheses), the completed enlarged weak-Hopf parent
-    interaction $\widetilde h_\gamma$
-    (Definition~\ref{def:mpo_mixed_wha_completion}) equals the enlarged mixed
-    parent interaction on $[0,1]$, is continuous and positive semidefinite on
-    $[0,1]$, commutes on every periodic chain of length $N\ge 2$ with both the
-    total block-sum common operator and every individual label common operator,
-    and admits a uniform spectral gap $0<\delta\le 1$ above ground energy $0$
-    independent of $\gamma\in[0,1]$ and $N\ge 2$.
-\end{corollary}
-\begin{proof}
-    \leanok
-    \uses{thm:mpo_mixed_multi_block_weak_hopf,lem:mpo_mixed_block_sum_assembly,lem:mpo_mixed_wha_completion,lem:mpo_mixed_wha_symmetry_gap,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
-    Substituting the unblocked weak-Hopf representation of
-    Theorem~\ref{thm:mpo_mixed_multi_block_weak_hopf} and the block-sum exact
-    action decompositions of Lemma~\ref{lem:mpo_mixed_block_sum_assembly} into
-    Lemmas~\ref{lem:mpo_mixed_wha_completion}
-    and~\ref{lem:mpo_mixed_wha_symmetry_gap} yields equality with the enlarged
-    mixed interaction, continuity, positive semidefiniteness, periodic
-    commutation with the total block-sum common operator, and the uniform
-    spectral gap. Commutation with each individual label $a$ follows from
-    equality with the enlarged mixed interaction together with
-    Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation}.
-\end{proof}
-
 \begin{lemma}[Dependent-multiplicity block sum of active mixed operators]
     \label{lem:mpo_mixed_block_sum_multiplicity}
     \leanok
@@ -585,6 +472,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     \lean{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.ofLeftEndpointDistinct,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.ofFusionLMatrix,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.ofScalarGramMultOne,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.activeMixedMPO,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.exists_positive_wordTupleSpanTop,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.spanLength,
@@ -604,7 +492,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.mpoWithBoundary_total_mixedBlockSelector,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.act_blockSum₀,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.act_blockSum₁}
-    \uses{thm:mpo_word_span_weak_hopf_realization,lem:mpo_mixed_multi_block_span,lem:mpo_mixed_chain_compatibility,lem:mpo_mixed_block_sum_multiplicity,thm:mpo_mixed_fusion_exact,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    \uses{thm:mpo_word_span_weak_hopf_realization,lem:mpo_mixed_multi_block_span,lem:mpo_mixed_chain_compatibility,lem:mpo_mixed_block_sum_multiplicity,thm:mpo_mixed_fusion_exact,lem:mpo_mixed_endpoint_fusion_adjoint_commutation,lem:mpo_mixed_endpoint_slice_adjoint_derivation}
     Let $A_0,A_1$ be injective endpoint tensors of positive bond dimensions
     $D_0,D_1$, and let $\{O_0^{(a)}\}_{a=0}^{r-1}$, $\{O_1^{(a)}\}_{a=0}^{r-1}$
     be endpoint operator families of positive bond dimensions equipped with:
@@ -623,7 +511,10 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     $G_p^{(a)}H_p^{(a)}=\Id$ and $H_p^{(a)}G_p^{(a)}=\Id$,
     proportional-to-adjoint action maps with nonzero scalars $\rho_p\neq 0$,
     unit-channel fusion-cap alignment with nonzero scalars $\kappa_p\neq 0$,
-    and the aligned unit-channel action $L$-matrices).
+    and the aligned unit-channel action $L$-matrices, or in the multiplicity-one
+    case $m\equiv 1$ directly from scalar endpoint physical Gram matrices and
+    periodic adjoint duality via
+    Lemma~\ref{lem:mpo_mixed_endpoint_slice_adjoint_derivation}).
     Then there exists a constructive unblocked weak-Hopf representation on the
     active physical space of dimension $(D_0+D_1)^2$ whose operator tensor
     equals the active mixed operator of $(\bigoplus_a O_0^{(a)},\bigoplus_a O_1^{(a)})$
@@ -908,38 +799,6 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     (\ref{eq:mpo_mb_bns_antipode_1})--(\ref{eq:mpo_mb_bns_antipode_2}) via
     Lemma~\ref{lem:mpo_dual_antipode_duality}; combining with (1)--(5) yields
     the full Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms.
-\end{proof}
-
-\begin{corollary}[Multiplicity-one Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms]
-    \label{cor:mpo_mixed_multi_block_bns_weak_hopf}
-    \leanok
-    \lean{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakUnit_comul,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.comul_one_ne_tmul,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakCounit_mul_of_completeFusion,
-        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakHopfAxioms}
-    \uses{def:mpo_mixed_bns_weak_hopf_predicates,thm:mpo_mixed_active_bns_weak_hopf,thm:mpo_mixed_multi_block_weak_hopf}
-    Under the multiplicity-one hypotheses of
-    Theorem~\ref{thm:mpo_mixed_multi_block_weak_hopf}, the dual boundary
-    algebra $H=B^*$ satisfies unconditionally both weak-unit comultiplication
-    laws (\ref{eq:mpo_mb_bns_weak_unit_left})--(\ref{eq:mpo_mb_bns_weak_unit_right})
-    and strict non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$; under complete
-    endpoint fusion it satisfies both weak-counit multiplication laws
-    (\ref{eq:mpo_mb_bns_weak_counit_left})--(\ref{eq:mpo_mb_bns_weak_counit_right});
-    and under complete isometric endpoint fusion, unitary bond gauges, and
-    blocked-word sector row- and column-isometry at the spanning length $L>0$,
-    $(H,T,\Omega)$ satisfies all Böhm--Nill--Szlachányi $C^*$-weak-Hopf
-    algebra axioms of
-    Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates}(3)~\cite{gap:glm23_mixed_weak_hopf_realization}.
-\end{corollary}
-\begin{proof}
-    \leanok
-    \uses{thm:mpo_mixed_active_bns_weak_hopf,thm:mpo_mixed_multi_block_weak_hopf}
-    The multiplicity-one blocked fusion family and boundary star involution of
-    Theorem~\ref{thm:mpo_mixed_multi_block_weak_hopf} share the same unit-block
-    matrix-unit formula~(\ref{eq:mpo_mb_unit_block_word}), endpoint sector
-    projectors, and word-level boundary star action as in
-    Theorem~\ref{thm:mpo_mixed_active_bns_weak_hopf}, so the same proof yields
-    every claim.
 \end{proof}
 
 \begin{definition}[Blocked-word sector isometries on the multi-block joint physical space]
