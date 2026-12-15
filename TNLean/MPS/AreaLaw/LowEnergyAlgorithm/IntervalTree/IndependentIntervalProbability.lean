@@ -326,3 +326,60 @@ theorem intervalSamplingMeasure_canonical_tree_joint_failure_le
 end TNLean.MPS.AreaLaw
 
 end CanonicalIntervalJointProbability
+
+section HighProbabilityTreeBounds
+
+open MeasureTheory
+open scoped ENNReal
+
+namespace TNLean.MPS.AreaLaw.ALVV
+
+/-- Passing from an upper bound on the complement of a measurable event under any probability
+measure to a lower bound on the event itself. ALVV, arXiv:1602.08828v2, `t:alg2`,
+lines 1869–1878. -/
+theorem one_sub_le_probMeasure_of_compl_le {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {S : Set Ω} (hS : MeasurableSet S) {p : ℝ≥0∞}
+    (hcompl : μ Sᶜ ≤ p) : 1 - p ≤ μ S := by
+  rw [MeasureTheory.prob_compl_eq_one_sub hS] at hcompl
+  exact tsub_le_iff_right.mpr (by simpa [add_comm] using tsub_le_iff_right.mp hcompl)
+
+/-- At the source per-merge failure rate `β = 1 / L²` (`L ≥ 2`), `(L - 1) / L² < 1 / L`, so any
+measurable event under a probability measure `μ` with complement measure at most `(L - 1) / L²`
+has measure at least `1 - (L - 1) / L²` and strictly greater than `1 - 1 / L` (in `ℝ≥0∞` and
+`Measure.real`). ALVV, arXiv:1602.08828v2, §6.2, Theorems `t:alg1` and `t:alg2`. -/
+theorem one_sub_inv_lt_probMeasure_of_inv_sq_compl_le {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {L : ℕ} (hL : 2 ≤ L) {S : Set Ω}
+    (hS : MeasurableSet S)
+    (hcompl : μ Sᶜ ≤ ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2)) :
+    μ Sᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
+      1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2) ≤ μ S ∧
+      1 - ENNReal.ofReal (1 / (L : ℝ)) < μ S ∧
+      1 - 1 / (L : ℝ) < μ.real S := by
+  have hLR : (2 : ℝ) ≤ L := by exact_mod_cast hL
+  have hLpos : (0 : ℝ) < L := by linarith
+  set p : ℝ := ((L - 1 : ℕ) : ℝ) * (1 / (L : ℝ) ^ 2); set r : ℝ := 1 / (L : ℝ)
+  have hp_lt : p < r := by
+    have hLm1 : ((L - 1 : ℕ) : ℝ) = (L : ℝ) - 1 := by
+      simpa only [Nat.cast_one] using Nat.cast_sub (R := ℝ) (by omega : 1 ≤ L)
+    dsimp only [p, r]; rw [hLm1, mul_one_div, div_lt_div_iff₀ (sq_pos_of_pos hLpos) hLpos]
+    nlinarith only [hLpos]
+  have hr1 : r ≤ 1 := (div_le_one hLpos).mpr (by linarith)
+  have hprod :
+      ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2) = ENNReal.ofReal p := by
+    rw [ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
+  have h1sub {t : ℝ} (ht : 0 ≤ t) :
+      (1 : ℝ≥0∞) - ENNReal.ofReal t = ENNReal.ofReal (1 - t) := by
+    rw [← ENNReal.ofReal_one, ENNReal.ofReal_sub 1 ht]
+  have hsucc_ge := one_sub_le_probMeasure_of_compl_le μ hS hcompl
+  have hstrict : 1 - ENNReal.ofReal r < μ S := by
+    refine lt_of_lt_of_le ?_ hsucc_ge; rw [hprod, h1sub (by positivity), h1sub (by positivity)]
+    exact (ENNReal.ofReal_lt_ofReal_iff (by linarith only [hp_lt, hr1])).mpr (by linarith)
+  have hlt := ENNReal.toReal_strict_mono (measure_ne_top μ S) hstrict
+  rw [h1sub (by positivity), ENNReal.toReal_ofReal (by linarith only [hr1])] at hlt
+  exact ⟨lt_of_le_of_lt hcompl
+      (hprod ▸ (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr hp_lt),
+    hsucc_ge, hstrict, hlt⟩
+
+end TNLean.MPS.AreaLaw.ALVV
+
+end HighProbabilityTreeBounds

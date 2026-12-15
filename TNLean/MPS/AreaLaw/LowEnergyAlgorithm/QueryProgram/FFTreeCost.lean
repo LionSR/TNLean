@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgramSpec
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeCostBounds
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDCanonicalTreeOutput
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
 
 /-!
 # Universal-degree polynomial query-complexity theorem for unique frustration-free ground states

@@ -11,17 +11,12 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimConvergence
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimCore
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.DyadicRegionalLowDensityWordFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDCanonicalTree
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDCanonicalTreeOutput
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDPrintedNodeTree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LongIntervalLowDensityFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityEntropy
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityFilterParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityMinimumDimension
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.PhysicalLDTreeNode
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.PhysicalLDTreeRefinement
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.PhysicalLowDensitySharpApproximation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.PositiveDimensionLowDensityApproximation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.RawChebyshevRootRefinement
@@ -30,7 +25,6 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParame
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpRegionalLowDensityFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTreeOutput
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeOutput
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation

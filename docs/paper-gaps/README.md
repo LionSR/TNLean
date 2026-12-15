@@ -2502,28 +2502,25 @@ out of scope.
 [`alvv16_low_energy_family_scope.tex`](alvv16_low_energy_family_scope.tex)
 (scope restriction, open) records the low-density improving-family, area-law,
 approximation, and sampled merge-tree scope against
-Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2. Single-base
-rescaling (`D = (D')² = (4 m ℓ²)^{44 ℓ}` at dyadic index `i = 2`) in
-`LDPrintedNodeTree.lean` eliminates the cubic `(D')⁶ s³` node overhead,
-achieving the printed node bound `dim ≤ D^c s ≤ D s²` and deterministic
-refinement bond envelope `M₀ = D s²` on the `> 1 - 1/L` Borel success
-event; `UniformBandwidthLowDensity*.lean` and `UniformBandwidthLDTree*.lean`
-further lift the bandwidth-uniform universal constants (quantified before
+Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2.
+`UniformBandwidthLowDensity*.lean` and `UniformBandwidthLDTreeParameters.lean`
+lift the bandwidth-uniform universal constants (quantified before
 `η_LD > 0`) across the improving family, dimension bound, entropy area law,
-sharp MPS approximations, sampled merge tree (canonical and printed-node),
-and root-refinement Ritz output; `DGMixedEntropy.lean` adds bandwidth-uniform
-mixed-state regional entropy and maximally-mixed inner-band mutual-information
-area laws. The extra buffer level has been eliminated across the full family,
-tree, and output construction (`3w ≤ η`, tree depth `3w⌈log₂ L⌉ ≤ η_LD`, exact
-margin `0 < μ ≤ η_LD`), `RawChebyshevRootRefinement.lean` adds single-operator
-whole-chain raw Chebyshev root refinement with zero clipping error and no
-`Dδ^(2 ⌈log₂ ⌈32 / δ'⌉⌉)` generator blowup (`M = M₀ = D s²`), and
-`SoftLDTreeCalibration.lean`, `SoftLDTreeAsymptotics.lean`, `SoftLDTreeFamily.lean`,
-`SoftLDPrintedNodeTree.lean`, and `SoftLDPrintedNodeTreeOutput.lean` replace
-the hard-clipped node families in the `D s²`-bounded merge tree by literal
-fourth-order soft-truncated open-MPO families (`m = 4, t = 3ℓ, k = ℓ²`) with
-explicit `e^{\tilde O((log³ L / μ²) log q)}` bond certificates chosen before
-admissible bulk estimates. The companion query-program development recorded in
+sharp MPS approximations, and uniform tree reference bond; `DGMixedEntropy.lean`
+adds bandwidth-uniform mixed-state regional entropy and maximally-mixed
+inner-band mutual-information area laws. The extra buffer level has been
+eliminated across the full family, tree, and output construction (`3w ≤ η`,
+tree depth `3w⌈log₂ L⌉ ≤ η_LD`, exact margin `0 < μ ≤ η_LD`),
+`RawChebyshevRootRefinement.lean` provides single-operator whole-chain raw
+Chebyshev root refinement with zero clipping error and no generator blowup
+(`M = M₀ = D s²`), and `SoftLDTreeCalibration.lean`,
+`SoftLDTreeAsymptotics.lean`, `SoftLDTreeFamily.lean`,
+`SoftLDPrintedNodeTree.lean`, and `SoftLDPrintedNodeTreeOutput.lean` supply
+literal fourth-order soft-truncated open-MPO families (`m = 4, t = 3ℓ, k = ℓ²`)
+with explicit `e^{\tilde O((log³ L / μ²) log q)}` bond certificates chosen
+before admissible bulk estimates, achieving the printed node bound
+`dim ≤ D^c s ≤ D s²` and deterministic refinement bond envelope `M₀ = D s²` on
+the `> 1 - 1/L` Borel success event. The companion query-program development recorded in
 [`alvv16_cost_model.tex`](alvv16_cost_model.tex) proves simultaneous
 `> 1 - 1/L` orthonormal open-MPS Ritz accuracy, MPS/MPO bond certification at
 every query, and quasipolynomial `exp(C * (log(L + 2))³ * (log(log(L + 2) + 2))⁵)`

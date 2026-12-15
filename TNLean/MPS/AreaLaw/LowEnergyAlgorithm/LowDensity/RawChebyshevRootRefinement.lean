@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeOutput
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
+import QICLean.Spectral.LowEnergy.WindowExtraction
 import QICLean.Spectral.Filter.ChebyshevSpectralProjector
 import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 
@@ -21,29 +26,13 @@ refined space `R` that is `δ`-close to `G(c₀)` with open-MPS bond dimension b
 `Dδ^(2 aδ)` (`aδ = ⌈log₂ ⌈32 / δ'⌉⌉`) generator blowup and the short-chain `L ≤ 4 ℓδ`
 fallback of clipped word refinement.
 
-Composing this single-operator refinement with the bandwidth-uniform `D s²`-bounded printed-node
-merge tree (`exists_uniform_bandwidth_ld_printed_node_tree_output`) yields, for one universal pair
-`(A, K)` chosen before `etaLD > 0`, a Borel event `Good` of probability `> 1 - 1 / L` (at
-`β = 1 / L²`, `L ≥ 2`) on which every sample produces `dim G(etaLD - μ)` orthonormal open-MPS Ritz
-vectors of energy at most `E₀ + (etaLD - μ) + δ` under the exact-margin condition `0 < μ ≤ etaLD`
-(and likewise for the source buffer `w = μ / (3 log L)` under `μ (⌈log₂ L⌉ + 1) ≤ etaLD · log L`),
-with refinement generator count equal to the printed node envelope `M₀ = D s²`.
-
 This supports ALVV, arXiv:1602.08828v2, Theorem `thm:Cheby-AGSP` (lines 789–853), Lemma `l:er`
 (lines 597–622), and Theorem 6.3 (`t:alg2`, lines 1869–1878).
 
-**Local fix (state count and sampling):** as in `UniformBandwidthLDTreeOutput`, exact-margin Ritz
-extraction yields `dim G(etaLD - μ)` states (line 1880), rather than the false-source full-window
-count `dim G(etaLD)` refuted by `exists_chain_no_orthonormal_full_window_energy_le`; `β` and `s`
-parametrize sampling, with `β = 1 / L²` giving probability `> 1 - 1 / L`.
-
-**Scope restriction (modified tree and running time):** the tree retains full leaves (`≤ 4 ℓ`),
-one final collective trim per long node, `q ≥ 2` in the merge tree (while standalone raw Chebyshev
-root refinement holds for every positive local dimension `q ≥ 1`), and asserts no running-time
-bound or identification with the printed `Generate` procedure. The extra buffer level, fixed
-bandwidth dependence, clipping error, short-chain refinement fallback, and `Dδ^(2 aδ)` generator
-blowup are all eliminated here. See `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and
-`docs/paper-gaps/alvv16_approximation_parameters.tex`.
+**Local fix (state count):** exact-margin Ritz extraction yields `dim G(c₀)` states (line 1880),
+rather than the false-source full-window count `dim G(η_LD)` refuted by
+`exists_chain_no_orthonormal_full_window_energy_le`. See
+`docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
 open ManyBody (interval)
@@ -495,188 +484,6 @@ theorem exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_
   with_reducible
     exact ⟨p, B, R, ψ, hdeg, hpa, hB, hB_le, rfl, hRdim, hRclose, hRnMPS, hψ, hψmem,
       hψMPS, hψE⟩
-
-/-- **Bandwidth-uniform `D s²`-bounded merge tree with single-operator raw Chebyshev root
-refinement.** Under the sharp tree depth condition `3 w ⌈log₂ L⌉ ≤ etaLD` and ANY target cutoff
-`0 ≤ c₀ < etaLD - 3 w ⌈log₂ L⌉`, one universal pair `(A, K)` quantified before `etaLD > 0` yields
-`HasUniformLDPrintedNodeTree` whose Borel event `Good` (`μ(Good) ≥ 1 - (L - 1) β`) supplies
-sample-independent refined bond bounds at generator count `M₀ = D s²` (no `Dδ^(2 aδ)` blowup) and
-per-sample `HasRawChebyshevRefinedRitzOutput` returning `dim G(c₀)` orthonormal open-MPS Ritz
-vectors of energy `≤ E₀ + c₀ + δ`. ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`), lines
-1869–1878. -/
-theorem exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_output :
-    ∃ A K : ℝ, 100 ≤ A ∧ 0 < K ∧
-      ∀ (etaLD : ℝ), 0 < etaLD →
-      ∀ (L q m : ℕ) (w : ℝ) (hq : 2 ≤ q), q ≤ m → 0 < w →
-      3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD →
-      ∀ (c₀ : ℝ), 0 ≤ c₀ → c₀ < etaLD - 3 * w * (Nat.clog 2 L : ℝ) →
-      ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1),
-      let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
-      let hRaw : Φ.hamiltonian.IsHermitian :=
-        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-      let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
-        hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
-      let rG := Module.finrank ℂ (G etaLD)
-      let eta := etaLD - 3 * w * Nat.clog 2 L
-      HasUniformLDPrintedNodeTree A K m etaLD w Φ h0 hq
-        (fun _ _ _ _ M0 Good S0 ↦
-          ∀ δ : ℝ, 0 < δ → δ < 1 →
-          let rInner := Module.finrank ℂ (G c₀)
-          let delta' := ldOutputAccuracy c₀ ‖Matrix.toEuclideanCLM (𝕜 := ℂ)
-            (n := Fin L → Fin q) (Φ.hamiltonian - (minEigenvalue hRaw : ℂ) • 1)‖ δ
-          let DrefR := rInner * rG *
-            ⌊Real.exp (uniformLDBasisLogBound K L q rInner etaLD (etaLD - c₀) (delta' / 48))⌋₊
-          let Bout :=
-            rawChebyshevRefinedOutputBond K L q M0 rInner rG etaLD (etaLD - c₀) delta'
-          (Bout : ℝ) ≤ 257 * (DrefR : ℝ) ^ 2 * ((L : ℝ) + 1) * (M0 : ℝ) ^ 2 / delta' ^ 2 ∧
-          Real.log (Bout : ℝ) ≤ Real.log 257 + 2 * Real.log (DrefR : ℝ) +
-            Real.log ((L : ℝ) + 1) + 2 * Real.log (M0 : ℝ) + 2 * Real.log (1 / delta') ∧
-          ∀ U ∈ Good,
-            Submodule.IsCloseTo (3 / 200 : ℝ) (nativeFullIntervalSpace L q (S0 U)) (G eta) ∧
-            HasRawChebyshevRefinedRitzOutput K M0 etaLD c₀ eta (etaLD - c₀) c₀ δ h0
-              (by omega) (S0 U)) := by
-  obtain ⟨A, Ktree, hA100, hKtree, htree, _⟩ := exists_uniform_bandwidth_ld_printed_node_tree_output
-  obtain ⟨Kref, hKref, href⟩ :=
-    exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_output
-  let K : ℝ := max Ktree Kref
-  refine ⟨A, K, hA100, lt_of_lt_of_le hKtree (le_max_left _ _), ?_⟩
-  intro etaLD hLD L q m w hq hqm hw hdepth c₀ hc₀ hc₀lt Φ h0 h1 config hRaw G rG eta
-  let : Nonempty (Fin L → Fin q) := config
-  obtain ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, hbeta⟩ :=
-    htree K (le_max_left _ _) etaLD hLD L q m w hq hqm hw hdepth Φ h0 h1
-  refine ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, fun beta h0b h1b ↦ ?_⟩
-  obtain ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, _⟩ := hbeta beta h0b h1b
-  refine ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, fun δ hδ hδ1 ↦ ?_⟩
-  let ell : ℕ := ⌈A * (1 + Real.log ((4 * m : ℕ) : ℝ) +
-    Real.log (1 / min w 1) + Real.log (1 + etaLD)) ^ 2 / min w 1 + etaLD⌉₊
-  let D : ℕ := ((4 * m) * ell ^ 2) ^ (44 * ell)
-  have hM0_pos : 1 ≤ D * Nat.ceil (4096 * (rG : ℝ) *
-      (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta))) ^ 2 := by
-    have hell' : 21 ≤ ell := hell
-    have hD1 : 1 ≤ D := Nat.one_le_pow _ _ (Nat.mul_pos (by omega) (pow_pos (by omega) 2))
-    have hrG1 : 1 ≤ rG :=
-      Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
-    have hs1 : 1 ≤ Nat.ceil (4096 * (rG : ℝ) *
-        (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta))) := by
-      have h1 : 0 ≤ Real.log (rG : ℝ) := Real.log_nonneg (by exact_mod_cast hrG1)
-      have h2 : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast hD1)
-      have h3 : 0 ≤ Real.log (1 / beta) := Real.log_nonneg ((one_le_div h0b).2 h1b.le)
-      have hrGR : (1 : ℝ) ≤ rG := by exact_mod_cast hrG1
-      exact Nat.one_le_ceil_iff.mpr (by nlinarith only [h1, h2, h3, hrGR])
-    exact Nat.mul_pos hD1 (pow_pos hs1 2)
-  have hetaLe : eta ≤ etaLD := by
-    dsimp only [eta]; nlinarith only [hw, Nat.cast_nonneg (α := ℝ) (Nat.clog 2 L)]
-  obtain ⟨hBounds, hritz⟩ := href K (le_max_right _ _) etaLD hLD L q (by omega) Φ h0 h1
-    c₀ eta hc₀ hc₀lt hetaLe _ hM0_pos δ hδ hδ1
-  with_reducible refine ⟨hBounds.2.2.2.2.2.2.2.1, hBounds.2.2.2.2.2.2.2.2, fun U hU ↦ ?_⟩
-  have hS0close := (isViable_fullInterval_iff_isCloseTo _ (G eta)).mp
-    (by simpa only [Nat.sub_zero] using hU.1)
-  exact ⟨hS0close, by
-    with_reducible exact hritz _ hS0close ((hfin U 0 L (Nat.zero_le L) le_rfl).trans hcountLe)⟩
-
-/-- **High-probability (`> 1 - 1 / L`) bandwidth-uniform `D s²`-bounded tree with raw Chebyshev
-root refinement (exact margin `0 < μ ≤ etaLD`).** With `w = μ / (3 (⌈log₂ L⌉ + 1))` and
-`β = 1 / L²` (`L ≥ 2`), one universal pair `(A, K)` before `etaLD > 0` gives a Borel event `Good`
-of probability `> 1 - 1 / L` on which every sample produces `dim G(etaLD - μ)` orthonormal open-MPS
-Ritz vectors of energy `≤ E₀ + (etaLD - μ) + δ` via single-operator raw Chebyshev refinement with
-generator count `M₀ = D s²` (zero clipping error, no `Dδ^(2 aδ)` blowup). ALVV, arXiv:1602.08828v2,
-Theorem 6.3 (`t:alg2`), lines 1869–1878. -/
-theorem exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_high_prob :
-    ∃ A K : ℝ, 100 ≤ A ∧ 0 < K ∧
-      ∀ (etaLD : ℝ), 0 < etaLD →
-      ∀ (L q m : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), q ≤ m → 0 < μ → μ ≤ etaLD →
-      let w : ℝ := μ / (3 * ((Nat.clog 2 L : ℝ) + 1))
-      ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
-        (∀ i, Φ.term i ≤ 1) →
-      let eta := etaLD - 3 * w * Nat.clog 2 L
-      HasUniformLDPrintedNodeTree A K m etaLD w Φ h0 hq
-        (fun _ beta _ _ M0 Good S0 ↦
-          beta = 1 / (L : ℝ) ^ 2 →
-            intervalSamplingMeasure L q Goodᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
-            1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2) ≤
-              intervalSamplingMeasure L q Good ∧
-            1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
-            1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-            ∀ δ : ℝ, 0 < δ → δ < 1 →
-              ∀ U ∈ Good,
-                HasRawChebyshevRefinedRitzOutput K M0 etaLD (etaLD - μ) eta μ (etaLD - μ) δ
-                  h0 (by omega) (S0 U)) := by
-  obtain ⟨A, K, hA100, hK, hout⟩ :=
-    exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_output
-  refine ⟨A, K, hA100, hK, ?_⟩
-  intro etaLD hLD L q m μ hL hq hqm hμ hμLD w Φ h0 h1 eta
-  have hK1 : (0 : ℝ) < (Nat.clog 2 L : ℝ) + 1 := by positivity
-  have hw : 0 < w := by dsimp only [w]; positivity
-  have hw_eq : 3 * w * ((Nat.clog 2 L : ℝ) + 1) = μ := by dsimp only [w]; field_simp [hK1.ne']
-  have hdepth : 3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD := by nlinarith only [hw_eq, hμLD, hw]
-  have hc₀lt : etaLD - μ < eta := by dsimp only [eta]; linarith only [hw_eq, hw]
-  have hv_eq : etaLD - (etaLD - μ) = μ := by ring
-  obtain ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, hbeta⟩ :=
-    hout etaLD hLD L q m w hq hqm hw hdepth (etaLD - μ) (by linarith only [hμLD]) hc₀lt Φ h0 h1
-  refine ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, fun beta h0b h1b ↦ ?_⟩
-  obtain ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, hOut⟩ := hbeta beta h0b h1b
-  refine ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, fun hbeq ↦ ?_⟩
-  subst hbeq
-  obtain ⟨hComplLt, hSuccGe, hSuccLt, hRealLt⟩ :=
-    one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
-  refine ⟨hComplLt, hSuccGe, hSuccLt, hRealLt, fun δ hδ hδ1 U hU ↦ ?_⟩
-  have h := ((hOut δ hδ hδ1).2.2 U hU).2
-  rwa [hv_eq] at h
-
-/-- **High-probability (`> 1 - 1 / L`) bandwidth-uniform `D s²`-bounded tree with raw Chebyshev
-root refinement (source buffer `w = μ / (3 log L)`).** Under `μ (⌈log₂ L⌉ + 1) ≤ etaLD · log L`
-and `β = 1 / L²` (`L ≥ 2`), every sample in `Good` (`μ.real Good > 1 - 1 / L`) yields `dim G(x)`
-orthonormal open-MPS Ritz vectors of energy `≤ E₀ + (etaLD - μ) + δ` with generator count
-`M₀ = D s²` (no `Dδ^(2 aδ)` blowup). ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`), lines
-1869–1878. -/
-theorem exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob :
-    ∃ A K : ℝ, 100 ≤ A ∧ 0 < K ∧
-      ∀ (etaLD : ℝ), 0 < etaLD →
-      ∀ (L q m : ℕ) (μ : ℝ) (_hL : 2 ≤ L) (hq : 2 ≤ q), q ≤ m → 0 < μ →
-      μ * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD * Real.log L →
-      let w : ℝ := μ / (3 * Real.log L)
-      ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
-        (∀ i, Φ.term i ≤ 1) →
-      let eta := etaLD - 3 * w * Nat.clog 2 L
-      let x := eta - 3 * w
-      HasUniformLDPrintedNodeTree A K m etaLD w Φ h0 hq
-        (fun _ beta _ _ M0 Good S0 ↦
-          beta = 1 / (L : ℝ) ^ 2 →
-            intervalSamplingMeasure L q Goodᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
-            1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2) ≤
-              intervalSamplingMeasure L q Good ∧
-            1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
-            1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-            ∀ δ : ℝ, 0 < δ → δ < 1 →
-              ∀ U ∈ Good,
-                HasRawChebyshevRefinedRitzOutput K M0 etaLD x eta (etaLD - x) (etaLD - μ) δ
-                  h0 (by omega) (S0 U)) := by
-  obtain ⟨A, K, hA100, hK, hout⟩ :=
-    exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_output
-  refine ⟨A, K, hA100, hK, ?_⟩
-  intro etaLD hLD L q m μ hL hq hqm hμ hμLD w Φ h0 h1 eta x
-  have hlogL : 0 < Real.log L := Real.log_pos (by exact_mod_cast (by omega : 1 < L))
-  have hw : 0 < w := by dsimp only [w]; positivity
-  have hdepth1 : 3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD := by
-    rw [show 3 * w * ((Nat.clog 2 L : ℝ) + 1) =
-        μ * ((Nat.clog 2 L : ℝ) + 1) / Real.log L by dsimp only [w]; field_simp [hlogL.ne'],
-      div_le_iff₀ hlogL]
-    exact hμLD
-  have hdepth : 3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD := by linarith only [hdepth1, hw]
-  have hx0 : 0 ≤ x := by dsimp only [x, eta]; linarith only [hdepth1]
-  have hxlt : x < eta := by dsimp only [x]; linarith only [hw]
-  obtain ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, hbeta⟩ :=
-    hout etaLD hLD L q m w hq hqm hw hdepth x hx0 hxlt Φ h0 h1
-  refine ⟨hell, hlogD, N, F, hN, hBtree, hlogBtree, hDref, hlogDref, fun beta h0b h1b ↦ ?_⟩
-  obtain ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, hOut⟩ := hbeta beta h0b h1b
-  refine ⟨hs, hcountLe, hfin, hMeas, hCompl, hSucc, fun hbeq ↦ ?_⟩
-  subst hbeq
-  obtain ⟨hComplLt, hSuccGe, hSuccLt, hRealLt⟩ :=
-    one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
-  refine ⟨hComplLt, hSuccGe, hSuccLt, hRealLt, fun δ hδ hδ1 U hU ↦ ?_⟩
-  exact hasRawChebyshevRefinedRitzOutput_mono_energy ((hOut δ hδ hδ1).2.2 U hU).2 (by
-    have hbuf := source_buffer_le_window_shortening hL hμ.le
-    dsimp only [x, eta, w]; linarith only [hbuf])
 
 end RawChebyshevRefinementAndTreeOutput
 
