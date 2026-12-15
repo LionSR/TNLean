@@ -1803,7 +1803,8 @@ rigidity and full $\GL$-orbit clopenness
 
 \begin{theorem}[Positivity of multi-block canonical global dimension and unconditional Ocneanu rigidity]
     \label{thm:mpo_cap_multi_block_global_dim_pos}
-    \lean{MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.exists_real_signed_fusion_dims,
+    \lean{MPSTensor.MPOSymmetry.trace_eq_finrank_range_of_mul_self,
+        MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.exists_real_signed_fusion_dims,
         MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_eq_of_isFusionRing,
         MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_real_ge_one,
         MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_isFusionRing,
@@ -1853,7 +1854,7 @@ rigidity and full $\GL$-orbit clopenness
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_cap_multi_block_weak_hopf_antipode,lem:mpo_cap_multi_block_double_dual_phi,lem:mpo_cap_multi_block_canonical_homotopy,thm:mpo_cap_multi_block_canonical_ocneanu_rigidity,lem:mpo_cap_pairing_inv_and_zigzag}
+    \uses{lem:mpo_cap_multi_block_weak_hopf_antipode,lem:mpo_cap_multi_block_double_dual_phi,lem:mpo_cap_multi_block_canonical_homotopy,thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}
     For~(1), fix $t\in\Fin{s}$ and apply
     Lemma~\ref{lem:mpo_cap_multi_block_weak_hopf_antipode}(1) with $t_0=t$.
     Choose square roots $\beta_a\in\C^\times$ of $\gamma_{\bar a}\gamma_a^{-1}$
@@ -1862,8 +1863,7 @@ rigidity and full $\GL$-orbit clopenness
     $\{a,\bar a\}$). Define the rescaled double-dual intertwiner
     $\widehat\Phi_{a,b}^c=\beta_a\beta_b\beta_c^{-1}\Phi_{a,b}^c$. By
     (\ref{eq:mpo_cap_mb_phi_sq}), $(\widehat\Phi_{a,b}^c)^2=I_{N^c_{ab}}$, so
-    $Q=\frac{1}{2}(I+\widehat\Phi_{a,b}^c)$ is idempotent and, by
-    Lemma~\ref{lem:mpo_cap_pairing_inv_and_zigzag}(1), its trace equals
+    $Q=\frac{1}{2}(I+\widehat\Phi_{a,b}^c)$ is idempotent and its trace equals
     the integer rank of its image; consequently
     $\widetilde N^c_{ab}=\tr(\widehat\Phi_{a,b}^c)=2\tr(Q)-N^c_{ab}\in\Z$.
     Combining (\ref{eq:mpo_cap_mb_phi_traces}) with $\beta_{\bar x}=\beta_x^{-1}$
