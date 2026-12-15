@@ -3,8 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoCylinderUnitary
-import QICLean.Analysis.Projection.MatrixStarProjection
+import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoGeometries
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
 
 /-!
 # Site-dependent depth-1 ambient unitary renormalization for `2 × 2` regular PEPS
@@ -64,9 +64,17 @@ local notation "M4" => Matrix (Fin 4 → P) (Fin 4 → P) ℂ
 local notation "MP" => Matrix P P ℂ
 local notation "UG4" => Matrix.unitaryGroup (Fin 4 → P) ℂ
 local notation "UGP" => Matrix.unitaryGroup P ℂ
+
 /-- Literal `2 × 2` blocked tensor matrix for four site-dependent tensors `a`. SCP10, Obs. 6.6. -/
 def twoByTwoBlockMatrixHet (a : Fin 4 → (Fin 4 → G) → P → ℂ) :
     Matrix (Fin 4 → P) (Fin 4 → G × G) ℂ := Matrix.of fun σ α ↦ twoByTwoTensor a α σ
+
+/-- Original tensor `b` on site `0` with surplus labels embedded via `ι` in `1..3`. SCP10, 6.6. -/
+def twoByTwoEmbeddedSurplusMatrix [DecidableEq P]
+    (b : (Fin 4 → G) → P → ℂ) (ι : (Fin 4 → G) ↪ (Fin 3 → P)) :
+    Matrix (Fin 4 → P) (Fin 4 → G × G) ℂ :=
+  Matrix.of fun σ α ↦ b (fun i ↦ (α i).1) (σ 0) *
+    if (fun i : Fin 3 ↦ σ i.succ) = ι (fun i ↦ (α i).1⁻¹ * (α i).2) then 1 else 0
 
 /-- Gram matrix of `twoByTwoBlockMatrixHet a` from four local Gram identities. SCP10, 6.2, 6.6. -/
 theorem twoByTwoBlockMatrixHet_conjTranspose_mul [DecidableEq G]
@@ -95,31 +103,22 @@ theorem twoByTwoEmbeddedSurplusMatrix_conjTranspose_mul [DecidableEq G] [Decidab
     (twoByTwoEmbeddedSurplusMatrix b ι)ᴴ * twoByTwoEmbeddedSurplusMatrix b ι =
       Matrix.of fun α β ↦ ((d : ℂ) / (Fintype.card G : ℂ)) *
         ∑ g : G, if α = g • β then 1 else 0 := by
-  classical
-  ext α β; let M := twoByTwoEmbeddedSurplusMatrix b ι
-  let α₁ := fun i ↦ (α i).1; let β₁ := fun i ↦ (β i).1
-  let α₂ := fun i ↦ (α i).1⁻¹ * (α i).2; let β₂ := fun i ↦ (β i).1⁻¹ * (β i).2
-  change (∑ σ, star (M σ α) * M σ β) = _
-  rw [← (twoByTwoBlockSplitEquiv P).symm.sum_comp, Fintype.sum_prod_type]
-  have hterm (s : P) : (∑ r, star (M ((twoByTwoBlockSplitEquiv P).symm (s, r)) α) *
-      M ((twoByTwoBlockSplitEquiv P).symm (s, r)) β) =
-      (star (b α₁ s) * b β₁ s) * if α₂ = β₂ then 1 else 0 := by
-    simp only [M, twoByTwoEmbeddedSurplusMatrix, twoByTwoBlockSplitEquiv, Matrix.of_apply,
-      Equiv.symm_symm, Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ]
-    rw [Finset.sum_eq_single (ι α₂)]
-    · by_cases h : α₂ = β₂ <;> simp [α₁, β₁, α₂, β₂, ι.injective.eq_iff, h]
-    · exact fun r _ hr ↦ by simp [show r ≠ ι (fun i ↦ (α i).1⁻¹ * (α i).2) from hr]
-    · simp
-  simp_rw [hterm, ← Finset.sum_mul, hlocal α₁ β₁, mul_assoc, Finset.sum_mul]
-  change _ = ((d : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, if α = g • β then 1 else 0
-  congr 1; refine Finset.sum_congr rfl fun g _ ↦ ?_
-  have hiff : α = g • β ↔ α₁ = g • β₁ ∧ α₂ = β₂ :=
-    ⟨fun h ↦ by subst h; exact ⟨rfl, funext fun i ↦ by simp [α₂, β₂, smul_eq_mul, mul_assoc]⟩,
-      fun ⟨h1, h2⟩ ↦ funext fun i ↦ Prod.ext (congrFun h1 i) <| by
-        have h1i : (α i).1 = g * (β i).1 := congrFun h1 i
-        simpa [α₂, β₂, h1i, mul_assoc, smul_eq_mul] using
-          congrArg ((α i).1 * ·) (congrFun h2 i)⟩
-  by_cases h1 : α₁ = g • β₁ <;> by_cases h2 : α₂ = β₂ <;> simp [hiff, h1, h2]
+  have h1 : ∀ η θ : Fin 4 → G × Fin 1, (∑ s : P, star (multRegOneSite b η s) *
+      multRegOneSite b θ s) = ((d : ℂ) / (Fintype.card G : ℂ)) *
+        ∑ g : G, if η = (fun i ↦ multRegAct g (θ i)) then 1 else 0 := fun η θ ↦ by
+    dsimp only [multRegOneSite]
+    rw [hlocal (fun i ↦ (η i).1) (fun i ↦ (θ i).1)]; congr 1
+    refine Finset.sum_congr rfl fun g _ ↦ if_congr ?_ rfl rfl
+    simp [funext_iff, Prod.ext_iff, multRegAct, eq_iff_true_of_subsingleton]
+  have hG := multRegTwoByTwoEmbeddedSurplusMatrix_gram (multRegOneSite b) (multRegOneEmb ι) d h1
+  ext α β
+  have hentry := congrFun (congrFun hG (fun i ↦ (((α i).1, 0), ((α i).2, 0))))
+    (fun i ↦ (((β i).1, 0), ((β i).2, 0)))
+  have hι (γ : Fin 4 → G) : multRegOneEmb ι (fun i ↦ (γ i, 0)) = ι γ := rfl
+  simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
+    twoByTwoEmbeddedSurplusMatrix, multRegTwoByTwoEmbeddedSurplusMatrix, multRegOneSite,
+    hι, multRegPairAct, multRegAct, funext_iff,
+    Prod.ext_iff, Pi.smul_apply, Prod.smul_def, smul_eq_mul, and_true] using hentry
 
 private theorem smul_sqrt_conjTranspose_mul {m n : Type*} [Fintype m] {x : ℝ} (hx : 0 ≤ x)
     (M : Matrix m n ℂ) :
@@ -156,7 +155,8 @@ theorem exists_localTwoByTwoAmbientUnitary_het_of_gram [DecidableEq G] [Decidabl
       field_simp [show (Fintype.card G : ℂ) ≠ 0 from Nat.cast_ne_zero.mpr Fintype.card_ne_zero,
         Complex.ofReal_ne_zero.mpr hd.ne']
   exact ⟨Real.sqrt_pos.mpr hx, Uloc, hU.symm, by
-    rw [hU, ← Matrix.mul_assoc, (unitary_conjTranspose_pair Uloc.2).1, Matrix.one_mul]⟩
+    rw [hU, ← Matrix.mul_assoc, (unitary_conjTranspose_pair Uloc.property).1, Matrix.one_mul]⟩
+
 /-- **Heterogeneous local ambient `2 × 2` block unitary:** four regular `G`-isometric fine
 tensors `a i` and target `b` admit a local unitary intertwining `twoByTwoBlockMatrixHet a` with
 `√(|G| · (∏ i, c i) / d)` times `twoByTwoEmbeddedSurplusMatrix b ι`. SCP10, Obs. 6.6. -/
@@ -173,6 +173,7 @@ theorem exists_localTwoByTwoAmbientUnitary_het [DecidableEq P]
   obtain ⟨_, Uloc, h⟩ :=
     exists_localTwoByTwoAmbientUnitary_het_of_gram a c hc ha_gram b d hd hb_gram ι
   exact ⟨c, hc, d, hd, Uloc, h⟩
+
 /-- Single-site polar-Gram unitary intertwining two regular `G`-isometric tensors `a` and `a₀`. -/
 theorem exists_singleSiteGramUnitary [DecidableEq G] [DecidableEq P]
     {a a₀ : (Fin 4 → G) → P → ℂ} {c c₀ : ℝ} (hc : 0 < c) (hc₀ : 0 < c₀)
@@ -189,6 +190,7 @@ theorem exists_singleSiteGramUnitary [DecidableEq G] [DecidableEq P]
         ∑ s : P, star (a η s) * a θ s
       rw [ha₀, ha, Complex.ofReal_div]; field_simp [Complex.ofReal_ne_zero.mpr hc₀.ne']
   exact ⟨W, fun s η ↦ by simpa [Matrix.mul_apply] using congrFun (congrFun hW.symm s) η⟩
+
 private theorem exists_depthOneHetSetup [DecidableEq G] [DecidableEq P] {V FV : Type*}
     {a : FV → (Fin 4 → G) → P → ℂ} {c : FV → ℝ} (hc : ∀ p, 0 < c p) (ha : ∀ p, RegGram (a p) (c p))
     {b : V → (Fin 4 → G) → P → ℂ} {d : V → ℝ} (hd : ∀ v, 0 < d v) (hb : ∀ v, RegGram (b v) (d v))
@@ -197,15 +199,30 @@ private theorem exists_depthOneHetSetup [DecidableEq G] [DecidableEq P] {V FV : 
     ∃ (Wa : FV → UGP) (Wb : V → UGP) (Uhom : UG4),
       (∀ p s η, (∑ t : P, (Wa p : MP) s t * a p η t) = (Real.sqrt (c p / c₀) : ℂ) * a₀ η s) ∧
       (∀ v s η, (∑ t : P, (Wb v : MP) s t * b v η t) = (Real.sqrt (d v / c₀) : ℂ) * a₀ η s) ∧
-      (Uhom : M4) * twoByTwoBlockMatrix a₀ = (Real.sqrt ((Fintype.card G : ℝ) * c₀ ^ 3) : ℂ) •
-        twoByTwoEmbeddedSurplusMatrix a₀ ι := by
+      (Uhom : M4) * multRegTwoByTwoBlockMatrix (multRegOneSite a₀) =
+        (Real.sqrt ((Fintype.card G : ℝ) * ((1 : ℕ) : ℝ) ^ 4 * c₀ ^ 3) : ℂ) •
+          multRegTwoByTwoEmbeddedSurplusMatrix (multRegOneSite a₀) (multRegOneEmb ι) := by
   choose Wa hWa using fun p ↦ exists_singleSiteGramUnitary (hc p) hc₀ (ha p) ha₀
   choose Wb hWb using fun v ↦ exists_singleSiteGramUnitary (hd v) hc₀ (hb v) ha₀
   obtain ⟨_, Uhom, hUhom, _⟩ := exists_localTwoByTwoAmbientUnitary_het_of_gram
     (fun _ ↦ a₀) (fun _ ↦ c₀) (fun _ ↦ hc₀) (fun _ ↦ ha₀) a₀ c₀ hc₀ ha₀ ι
   rw [show (Fintype.card G : ℝ) * (∏ _ : Fin 4, c₀) / c₀ = (Fintype.card G : ℝ) * c₀ ^ 3 by
     simp [Finset.prod_const]; field_simp [hc₀.ne']] at hUhom
-  exact ⟨Wa, Wb, Uhom, hWa, hWb, hUhom⟩
+  refine ⟨Wa, Wb, Uhom, hWa, hWb, ?_⟩
+  ext σ α
+  have h := congrFun (congrFun hUhom σ) (fun i ↦ ((α i).1.1, (α i).2.1))
+  have hblk (τ : Fin 4 → P) : multRegTwoByTwoBlockMatrix (multRegOneSite a₀) τ α =
+      twoByTwoBlockMatrixHet (fun _ ↦ a₀) τ (fun i ↦ ((α i).1.1, (α i).2.1)) := by
+    let e4 : (Fin 4 → G) ≃ (Fin 4 → G × Fin 1) :=
+      (Equiv.refl (Fin 4)).arrowCongr (multRegOneEquiv G)
+    change (∑ x : Fin 4 → G × Fin 1, _) = ∑ x : Fin 4 → G, _
+    rw [← e4.sum_comp]
+    refine Finset.sum_congr rfl fun x _ ↦ Finset.prod_congr rfl fun i _ ↦
+      congrArg (a₀ · _) (funext fun j ↦ by fin_cases i <;> fin_cases j <;> rfl)
+  simp only [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Nat.cast_one, one_pow,
+    mul_one, hblk] at h ⊢
+  exact h
+
 end HeterogeneousLocalBlockUnitary
 
 /-! ### Site-dependent depth-1 product unitary, factorization, and closed-form scale -/
@@ -215,64 +232,12 @@ local notation "M4" => Matrix (Fin 4 → P) (Fin 4 → P) ℂ
 local notation "MP" => Matrix P P ℂ
 local notation "UG4" => Matrix.unitaryGroup (Fin 4 → P) ℂ
 local notation "UGP" => Matrix.unitaryGroup P ℂ
-/-- Split fine configurations `FV → P` into coarse `(V → P)` and ancilla `(V → Fin 3 → P)`. -/
-def twoByTwoDepthOneSplitEquiv (tile : V × Fin 4 ≃ FV) :
-    (FV → P) ≃ (V → P) × (V → Fin 3 → P) :=
-  ((openNetPhysEquiv (P := P) tile).trans (Equiv.piCongrRight fun _ ↦ twoByTwoBlockSplitEquiv P)
-    ).trans (Equiv.arrowProdEquivProdArrow V (fun _ ↦ P) (fun _ ↦ Fin 3 → P))
-private theorem piKronecker_mem_unitaryGroup {I Q : Type*} [Fintype I] [DecidableEq I]
-    [Fintype Q] [DecidableEq Q] (W : I → Matrix.unitaryGroup Q ℂ) :
-    Matrix.piKronecker (fun i ↦ (W i : Matrix Q Q ℂ)) ∈ Matrix.unitaryGroup (I → Q) ℂ := by
-  classical
-  rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose, Matrix.conjTranspose_piKronecker,
-    Matrix.piKronecker_mul]; simp [fun i ↦ (unitary_conjTranspose_pair (W i).2).1]
-/-- Site-dependent depth-1 ambient matrix `⨂_{v ∈ V} Uloc v` on `FV → P`. SCP10, Obs. 6.6. -/
-def twoByTwoDepthOneAmbientMatrix [Fintype V] (tile : V × Fin 4 ≃ FV) (Uloc : V → M4) :
-    Matrix (FV → P) (FV → P) ℂ :=
-  Matrix.reindex (openNetPhysEquiv (P := P) tile).symm (openNetPhysEquiv (P := P) tile).symm
-    (Matrix.piKronecker Uloc)
-/-- Any site-dependent depth-1 ambient matrix built from local unitaries is unitary. SCP10. -/
-theorem twoByTwoDepthOneAmbientMatrix_mem_unitaryGroup [Fintype P] [DecidableEq P]
-    [Fintype V] [Fintype FV] [DecidableEq FV] (tile : V × Fin 4 ≃ FV) (Uloc : V → UG4) :
-    twoByTwoDepthOneAmbientMatrix (P := P) tile (fun v ↦ (Uloc v : M4)) ∈
-      Matrix.unitaryGroup (FV → P) ℂ := by
-  classical
-  rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose, twoByTwoDepthOneAmbientMatrix,
-    Matrix.conjTranspose_reindex, ← Matrix.reindex_mul,
-    (unitary_conjTranspose_pair (piKronecker_mem_unitaryGroup Uloc)).1]
-  ext σ τ; simp [Matrix.reindex_apply, Matrix.one_apply]
-private def unitaryEquivOfMem {α : Type*} [Fintype α] [DecidableEq α]
-    (M : Matrix α α ℂ) (hU : M ∈ Matrix.unitaryGroup α ℂ) :
-    EuclideanSpace ℂ α ≃ₗᵢ[ℂ] EuclideanSpace ℂ α := by
-  have hmul (A B : Matrix α α ℂ) (h : A * B = 1) (ψ) :
-      Matrix.toEuclideanLin A (Matrix.toEuclideanLin B ψ) = ψ := by
-    change (Matrix.toEuclideanLin A ∘ₗ Matrix.toEuclideanLin B) ψ = ψ
-    rw [← Matrix.toLpLin_mul_same, h, Matrix.toLpLin_one, LinearMap.id_apply]
-  obtain ⟨hL, hR⟩ := unitary_conjTranspose_pair hU
-  exact
-    { toLinearEquiv :=
-        { Matrix.toEuclideanLin M with
-          invFun := Matrix.toEuclideanLin Mᴴ, left_inv := hmul Mᴴ M hL, right_inv := hmul M Mᴴ hR }
-      norm_map' := fun ψ ↦ (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
-        change ‖Matrix.toEuclideanLin M ψ‖ ^ 2 = ‖ψ‖ ^ 2
-        rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
-          InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ), ← LinearMap.adjoint_inner_right,
-          ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, hmul Mᴴ M hL] }
-/-- Depth-0 product of site-dependent on-site unitaries `⨂_{i ∈ I} W i` on `EuclideanSpace ℂ`. -/
-def onSiteUnitary {I : Type*} [Fintype I] [DecidableEq I] [Fintype P] [DecidableEq P]
-    (W : I → UGP) : EuclideanSpace ℂ (I → P) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (I → P) :=
-  unitaryEquivOfMem _ (piKronecker_mem_unitaryGroup W)
-private theorem toEuclideanLin_conjTranspose_of_isometry {α β : Type*} [Fintype α] [Fintype β]
-    [DecidableEq α] [DecidableEq β] (U : EuclideanSpace ℂ α ≃ₗᵢ[ℂ] EuclideanSpace ℂ β)
-    (M : Matrix β α ℂ) (hM : Matrix.toEuclideanLin M = U.toLinearMap) :
-    Matrix.toEuclideanLin Mᴴ = U.symm.toLinearMap := by
-  rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint, hM]; ext1 y
-  exact ext_inner_left ℂ fun x ↦ by
-    rw [LinearMap.adjoint_inner_right]; simpa using U.inner_map_map x (U.symm y)
+
 /-- Positive scale `(∏_p √(c p)) · (∏_v √(d v))⁻¹ · (√|G|)^k`. SCP10, Obs. 6.6. -/
 def twoByTwoInhomogeneousScale (G : Type*) [Fintype G] {V FV : Type*} [Fintype V] [Fintype FV]
     (k : ℕ) (c : FV → ℝ) (d : V → ℝ) : ℝ :=
   (∏ p : FV, Real.sqrt (c p)) * (∏ v : V, Real.sqrt (d v))⁻¹ * Real.sqrt (Fintype.card G : ℝ) ^ k
+
 /-- The inhomogeneous renormalization scale is strictly positive for positive constants. SCP10. -/
 theorem twoByTwoInhomogeneousScale_pos {G : Type*} [Group G] [Fintype G] [Fintype V] [Fintype FV]
     (k : ℕ) (c : FV → ℝ) (d : V → ℝ) (hc : ∀ p, 0 < c p) (hd : ∀ v, 0 < d v) :
@@ -280,9 +245,11 @@ theorem twoByTwoInhomogeneousScale_pos {G : Type*} [Group G] [Fintype G] [Fintyp
   mul_pos (mul_pos (Finset.prod_pos fun p _ ↦ Real.sqrt_pos.mpr (hc p))
     (inv_pos.mpr (Finset.prod_pos fun v _ ↦ Real.sqrt_pos.mpr (hd v))))
     (pow_pos (Real.sqrt_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)) _)
+
 private theorem physicalStateProduct_smul_left {ι κ : Type*} (r : ℂ) (ψ : EuclideanSpace ℂ ι)
     (Ω : EuclideanSpace ℂ κ) : physicalStateProduct (r • ψ) Ω = r • physicalStateProduct ψ Ω :=
   WithLp.ofLp_injective 2 <| funext fun _ ↦ by simp [physicalStateProduct, mul_assoc]
+
 private theorem renorm_fwd_inv_norm {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     (U : EuclideanSpace ℂ α ≃ₗᵢ[ℂ] EuclideanSpace ℂ (β × γ)) (ψf : EuclideanSpace ℂ α)
     (ψc : EuclideanSpace ℂ β) (Ω : EuclideanSpace ℂ γ) {R : ℝ} (hR : 0 < R) (hω : ‖Ω‖ = 1)
@@ -292,48 +259,17 @@ private theorem renorm_fwd_inv_norm {α β γ : Type*} [Fintype α] [Fintype β]
   ⟨hfwd, U.injective (by rw [LinearIsometryEquiv.apply_symm_apply, map_smul, hfwd, smul_smul,
       inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hR.ne'), one_smul]),
     LinearIsometry.normalized_physicalStateProduct U.toLinearIsometry _ _ _ hR hω hfwd⟩
+
 section DepthOneFinite
 variable [Fintype P] [DecidableEq P] [Fintype V] [DecidableEq V] [Fintype FV] [DecidableEq FV]
-/-- Site-dependent depth-1 ambient renormalization unitary on `FV → P`. SCP10, Obs. 6.6. -/
-def twoByTwoDepthOneRenormUnitary (tile : V × Fin 4 ≃ FV) (Uloc : V → UG4) :
-    EuclideanSpace ℂ (FV → P) ≃ₗᵢ[ℂ] EuclideanSpace ℂ ((V → P) × (V → Fin 3 → P)) :=
-  (unitaryEquivOfMem _ (twoByTwoDepthOneAmbientMatrix_mem_unitaryGroup (P := P) tile Uloc)).trans
-    (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (twoByTwoDepthOneSplitEquiv (P := P) tile))
-/-- Unitary matrix representing `twoByTwoDepthOneRenormUnitary tile Uloc`. SCP10, Obs. 6.6. -/
-def twoByTwoDepthOneRenormMatrix (tile : V × Fin 4 ≃ FV) (Uloc : V → UG4) :
-    Matrix ((V → P) × (V → Fin 3 → P)) (FV → P) ℂ :=
-  Matrix.toEuclideanLin.symm (twoByTwoDepthOneRenormUnitary tile Uloc).toLinearMap
-/-- `twoByTwoDepthOneRenormMatrix` satisfies `Mᴴ * M = 1` and `M * Mᴴ = 1`. SCP10, Obs. 6.6. -/
-theorem twoByTwoDepthOneRenormMatrix_isUnitaryBetween (tile : V × Fin 4 ≃ FV)
-    (Uloc : V → UG4) : (twoByTwoDepthOneRenormMatrix tile Uloc).IsUnitaryBetween := by
-  have hlin : Matrix.toEuclideanLin (twoByTwoDepthOneRenormMatrix tile Uloc) =
-      (twoByTwoDepthOneRenormUnitary tile Uloc).toLinearMap := LinearEquiv.apply_symm_apply _ _
-  have hadj := toEuclideanLin_conjTranspose_of_isometry _ _ hlin
-  constructor <;> exact Matrix.toEuclideanLin.injective <| by
-    rw [Matrix.toLpLin_mul_same, hadj, hlin, Matrix.toLpLin_one]; ext1 x; simp
-/-- Matrix-entry formula for `twoByTwoDepthOneRenormMatrix`: product of block entries. -/
-theorem twoByTwoDepthOneRenormMatrix_apply (tile : V × Fin 4 ≃ FV) (Uloc : V → UG4)
-    (p : (V → P) × (V → Fin 3 → P)) (τ : FV → P) :
-    twoByTwoDepthOneRenormMatrix tile Uloc p τ =
-      ∏ v : V, (Uloc v : M4) (Fin.cons (p.1 v) (p.2 v)) (fun i ↦ τ (tile (v, i))) := by
-  have hv := congrArg (fun f ↦ (f (WithLp.toLp 2 (Pi.single τ (1 : ℂ)))).ofLp p)
-    (LinearEquiv.apply_symm_apply Matrix.toEuclideanLin
-      (twoByTwoDepthOneRenormUnitary tile Uloc).toLinearMap)
-  change (twoByTwoDepthOneRenormMatrix tile Uloc *ᵥ Pi.single τ 1) p =
-    (twoByTwoDepthOneAmbientMatrix (P := P) tile (fun v ↦ (Uloc v : M4)) *ᵥ Pi.single τ 1) _ at hv
-  rw [Matrix.mulVec_single_one, Matrix.mulVec_single_one] at hv
-  change twoByTwoDepthOneRenormMatrix tile Uloc p τ =
-    twoByTwoDepthOneAmbientMatrix (P := P) tile (fun v ↦ (Uloc v : M4)) _ τ at hv
-  rw [hv, twoByTwoDepthOneAmbientMatrix, Matrix.reindex_apply, Matrix.submatrix_apply,
-    Equiv.symm_symm, Matrix.piKronecker_apply]
-  exact Finset.prod_congr rfl fun v _ ↦ congrArg₂ (Uloc v : M4)
-    (by simp [twoByTwoDepthOneSplitEquiv, twoByTwoBlockSplitEquiv]) rfl
+
 /-- Conjugated local block unitary `(Wb v† ⊗ 1) · Uhom · (⨂_i Wa (tile (v, i)))`. SCP10, 6.6. -/
 def conjLocalBlockUnitary (tile : V × Fin 4 ≃ FV) (Uhom : UG4)
     (Wa : FV → UGP) (Wb : V → UGP) (v : V) : UG4 :=
   ⟨Matrix.piKronecker fun i : Fin 4 ↦ ((if i = 0 then (Wb v)⁻¹ else 1 : UGP) : MP),
     piKronecker_mem_unitaryGroup _⟩ * Uhom *
   ⟨Matrix.piKronecker fun i : Fin 4 ↦ (Wa (tile (v, i)) : MP), piKronecker_mem_unitaryGroup _⟩
+
 /-- Depth-1 factorization when coarse target unitaries are trivial: `M_het = M_hom * ⨂ Wa`. -/
 theorem twoByTwoDepthOneRenormMatrix_conj_one (tile : V × Fin 4 ≃ FV) (Uhom : UG4)
     (Wa : FV → UGP) :
@@ -360,6 +296,7 @@ theorem twoByTwoDepthOneRenormMatrix_conj_one (tile : V × Fin 4 ≃ FV) (Uhom :
   exact Finset.prod_congr rfl fun v _ ↦ congrArg₂ (· * ·)
     (congrArg _ (funext fun i ↦ by simp [openNetPhysEquiv]))
     (Finset.prod_congr rfl fun i _ ↦ by simp [openNetPhysEquiv])
+
 private theorem twoByTwoDepthOneRenormUnitary_conj_apply
     (tile : V × Fin 4 ≃ FV) (Uhom : UG4) (Wa : FV → UGP) (Wb : V → UGP)
     (ψ : EuclideanSpace ℂ (FV → P)) (ψc : EuclideanSpace ℂ (V → P))
@@ -380,7 +317,7 @@ private theorem twoByTwoDepthOneRenormUnitary_conj_apply
       ext σ τ; simp only [twoByTwoDepthOneAmbientMatrix, Matrix.reindex_apply,
         Matrix.submatrix_apply, Equiv.symm_symm, Matrix.piKronecker_apply]
       rw [← tile.prod_comp, Fintype.prod_prod_type]; rfl]
-    unfold twoByTwoDepthOneAmbientMatrix openNetAmbientMatrix
+    unfold openNetAmbientMatrix twoByTwoDepthOneAmbientMatrix
     rw [← Matrix.reindex_mul, ← Matrix.reindex_mul, Matrix.piKronecker_mul, Matrix.piKronecker_mul]
     refine congrArg _ (congrArg Matrix.piKronecker (funext fun v ↦ ?_))
     change Matrix.piKronecker _ * (Uhom : M4) * _ = _
@@ -406,7 +343,9 @@ private theorem twoByTwoDepthOneRenormUnitary_conj_apply
       (Matrix.piKronecker (fun q ↦ (Wa q : MP)) *ᵥ ψ.ofLp)) (S.symm p) =
         r * (ψc.ofLp p.1 * Ω.ofLp p.2) := by
     change ((openNetRenormUnitary tile Uhom) ((onSiteUnitary Wa) ψ)).ofLp p = _; rw [hstep]; rfl
-  simp_rw [hS, hQl, hst]
+  simp only [openNetAmbientMatrix, twoByTwoDepthOneAmbientMatrix, Matrix.reindex_apply,
+    Equiv.symm_symm] at hst
+  rw [Finset.sum_congr rfl fun σ' _ ↦ Finset.sum_congr rfl fun r' _ ↦ by rw [hS, hS, hQl, hst]]
   have hsum (σ' : V → P) : (∑ r' : V → Fin 3 → P, ((∏ v, (Wb v : MP)ᴴ (σc v) (σ' v)) *
       if rA = r' then 1 else 0) * (r * (ψc.ofLp σ' * Ω.ofLp r'))) =
       r * ((∏ v, (Wb v : MP)ᴴ (σc v) (σ' v)) * ψc.ofLp σ' * Ω.ofLp rA) := by
@@ -416,6 +355,7 @@ private theorem twoByTwoDepthOneRenormUnitary_conj_apply
   simp_rw [hsum, ← Finset.mul_sum, ← Finset.sum_mul]
   change r * _ = r * (((Matrix.piKronecker fun v ↦ (Wb v : MP))ᴴ *ᵥ ψc.ofLp) σc * Ω.ofLp rA)
   simp only [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mulVec_apply]
+
 private theorem onSiteUnitary_weightedProd {G I : Type*} [Fintype I]
     (a : V → (Fin 4 → G) → P → ℂ) (a₀ : (Fin 4 → G) → P → ℂ) (W : V → UGP) (r : V → ℝ)
     (hW : ∀ v s η, (∑ t : P, (W v : MP) s t * a v η t) = (r v : ℂ) * a₀ η s)
@@ -434,6 +374,7 @@ private theorem onSiteUnitary_weightedProd {G I : Type*} [Fintype I]
     rw [Fintype.prod_sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun τ _ ↦ by rw [mul_left_comm, ← Finset.prod_mul_distrib]]
   simp_rw [hW, Finset.prod_mul_distrib]; ring
+
 /-- Heterogeneous depth-1 renormalization step from on-site equalization and homogeneous step. -/
 theorem depthOne_het_step {G : Type*} [Group G] [Fintype G] (tile : V × Fin 4 ≃ FV)
     {c : FV → ℝ} (hc : ∀ p, 0 < c p) {d : V → ℝ} (hd : ∀ v, 0 < d v)
@@ -488,6 +429,7 @@ def torusGClosureHet {w h : ℕ} [NeZero w] [NeZero h]
     EuclideanSpace ℂ (TorusVertex w h → P) :=
   WithLp.toLp 2 fun σ ↦ torusBondNetwork (fun v c ↦ a v ![c.1, c.2.1, c.2.2.1, c.2.2.2] (σ v))
     (torusHorizontalClosure (leftRegularMatrix G) h') (torusVerticalClosure (leftRegularMatrix G) g)
+
 /-- On-site product unitary `⨂ W_v` rescales heterogeneous torus closure `a` to homogeneous `a₀`. -/
 theorem onSiteUnitary_torusGClosureHet [DecidableEq P] {w h : ℕ} [NeZero w] [NeZero h]
     (a : TorusVertex w h → (Fin 4 → G) → P → ℂ) (a₀ : (Fin 4 → G) → P → ℂ)
@@ -500,6 +442,7 @@ theorem onSiteUnitary_torusGClosureHet [DecidableEq P] {w h : ℕ} [NeZero w] [N
       torusHorizontalClosure (leftRegularMatrix G) h' v (β v).2.1 (β v).1 *
         torusVerticalClosure (leftRegularMatrix G) g v (β v).2.2.2 (β v).2.2.1)
     (fun β v ↦ ![(β v).2.2.2, (β v).1, (β (v.1, v.2 - 1)).2.2.1, (β (v.1 - 1, v.2)).2.1])
+
 /-- Every native closure `(g, h)` of a site-dependent regular `G`-isometric torus PEPS is nonzero
 for all `w, h ≥ 1`. Source: SCP10, Theorem 5.9. -/
 theorem torusGClosureHet_ne_zero {w h : ℕ} [NeZero w] [NeZero h]
@@ -513,6 +456,7 @@ theorem torusGClosureHet_ne_zero {w h : ℕ} [NeZero w] [NeZero h]
   rw [h0, map_zero] at h1
   exact (ha (0, 0)).regularFourLegClosure_ne_zero g h' (congrArg WithLp.ofLp
     ((smul_eq_zero.mp h1.symm).resolve_left (prod_sqrt_div_ne_zero hc (hc (0, 0)))))
+
 private theorem exists_torusHetUnitary_of_gram [DecidableEq P]
     {a : FV → (Fin 4 → G) → P → ℂ} {c : FV → ℝ} (hc : ∀ p, 0 < c p) (ha : ∀ p, RegGram (a p) (c p))
     {b : TV → (Fin 4 → G) → P → ℂ} {d : TV → ℝ} (hd : ∀ v, 0 < d v) (hb : ∀ v, RegGram (b v) (d v))
@@ -527,12 +471,17 @@ private theorem exists_torusHetUnitary_of_gram [DecidableEq P]
   let tile := kitaevPeriodicTilingEquiv (width := width) (height := height)
   obtain ⟨Wa, Wb, Uhom, hWa, hWb, hUhom⟩ := exists_depthOneHetSetup hc ha hd hb hc₀ ha₀ ι
   have hV : Fintype.card TV = width * height := by simp [TorusVertex, ZMod.card]
+  have hE : Fintype.card (TorusLabelledBond width height) = 2 * (width * height) := by
+    simp [TorusLabelledBond, TorusVertex, ZMod.card, mul_comm]
   exact ⟨conjLocalBlockUnitary tile Uhom Wa Wb, fun g h ↦
     depthOne_het_step (G := G) tile hc hd hc₀ Wa Wb Uhom (2 * (width * height)) _ (by omega)
       (onSiteUnitary_torusGClosureHet a a₀ Wa _ hWa g h)
-      (onSiteUnitary_torusGClosureHet b a₀ Wb _ hWb g h)
-      (by rw [hV]; exact (twoByTwoRenormUnitary_closure (width := width) (height := height)
-        a₀ ι c₀ hc₀ Uhom hUhom g h).1)⟩
+      (onSiteUnitary_torusGClosureHet b a₀ Wb _ hWb g h) (by
+        have hstep := (multRegTwoByTwoRenormUnitary_torus (w := width) (h := height)
+          (multRegOneSite a₀) (multRegOneEmb ι) c₀ hc₀ Uhom hUhom g h).1
+        simpa only [torusGClosure_multRegOneSite, multRegOpenNetScale, Nat.cast_one, one_pow,
+          mul_one, hE] using hstep)⟩
+
 /-- **Inhomogeneous closed twisted torus depth-1 unitary capstone (`w, h ≥ 1`):**
 maps every native closure `(g, h)` and coherent sum onto `Ψ_c(b; g, h) ⊗ Ω_anc` with scale
 `(∏_p √(c p)) · (∏_v √(d v))⁻¹ · (√|G|)^{3wh}`. SCP10, 5.6, 5.9, 6.6. -/
@@ -585,22 +534,58 @@ local notation "CB" => CylBoundary
 
 private def splitPair (e : B × Fin 2 ≃ BF) (β : B → G × G) (b : BF) : G :=
   let p := e.symm b; if p.2 = 0 then (β p.1).1 else (β p.1).2
+
 private theorem range_splitPair {α : Type*} (e : B × Fin 2 ≃ BF) (f : (BF → G) → α) :
     Set.range (fun β ↦ f (splitPair e β)) = Set.range f := by
   ext x; refine ⟨fun ⟨β, hβ⟩ ↦ ⟨_, hβ⟩, fun ⟨βf, hβf⟩ ↦ ⟨fun b ↦ (βf (e (b, 0)), βf (e (b, 1))),
     by dsimp only; rw [← hβf]; congr 1; funext b'; obtain ⟨⟨b, k⟩, rfl⟩ := e.surjective b'
        fin_cases k <;> simp [splitPair]⟩⟩
+
 private theorem openNet_linComb {ι α β : Type*} [Fintype ι] [AddCommMonoid α] [Module ℂ α]
     [AddCommMonoid β] [Module ℂ β] (U : α →ₗ[ℂ] β) {f : ι → α} {g : ι → β} {r : ℂ}
     (h : ∀ i, U (f i) = r • g i) (z : ι → ℂ) : U (∑ i, z i • f i) = r • ∑ i, z i • g i := by
   rw [map_sum, Finset.smul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, h i, smul_comm]
 
+private theorem openNet_subspace_map_one [Group G] {ι κ γ : Type*} [Fintype ι] [Fintype κ]
+    [Fintype γ] (U : EuclideanSpace ℂ γ ≃ₗᵢ[ℂ] EuclideanSpace ℂ (ι × κ))
+    (ψf : (B → G × G) → EuclideanSpace ℂ γ)
+    (ψc : (B → G) → EuclideanSpace ℂ ι) (Ω : (B → G) → EuclideanSpace ℂ κ)
+    {R : ℝ} (hR : 0 < R)
+    (hstep : ∀ β, U (ψf β) = (R : ℂ) •
+      physicalStateProduct (ψc (Prod.fst ∘ β)) (Ω fun b ↦ (β b).1⁻¹ * (β b).2)) :
+    Submodule.map U.toLinearMap (Submodule.span ℂ (Set.range ψf)) =
+      physicalSubspaceProduct (Submodule.span ℂ (Set.range ψc))
+        (Submodule.span ℂ (Set.range Ω)) := by
+  have h := multRegOpenNet_subspace_map (G := G) (r := 1) U
+    (fun β ↦ ψf fun b ↦ ((β b).1.1, (β b).2.1)) (fun β ↦ ψc fun b ↦ (β b).1)
+    (fun δ ↦ Ω fun b ↦ (δ b).1) hR (fun β ↦ hstep _)
+  have h1 : Set.range (fun β : B → (G × Fin 1) × (G × Fin 1) ↦ ψf fun b ↦ ((β b).1.1, (β b).2.1)) =
+      Set.range ψf := by
+    ext x; exact ⟨fun ⟨β, hβ⟩ ↦ ⟨_, hβ⟩, fun ⟨β, hβ⟩ ↦ ⟨fun b ↦ (((β b).1, 0), ((β b).2, 0)), hβ⟩⟩
+  have h2 : Set.range (fun β : B → G × Fin 1 ↦ ψc fun b ↦ (β b).1) = Set.range ψc := by
+    ext x; exact ⟨fun ⟨β, hβ⟩ ↦ ⟨_, hβ⟩, fun ⟨β, hβ⟩ ↦ ⟨fun b ↦ (β b, 0), hβ⟩⟩
+  have h3 : Set.range (fun δ : B → G × Fin 1 ↦ Ω fun b ↦ (δ b).1) = Set.range Ω := by
+    ext x; exact ⟨fun ⟨δ, hδ⟩ ↦ ⟨_, hδ⟩, fun ⟨δ, hδ⟩ ↦ ⟨fun b ↦ (δ b, 0), hδ⟩⟩
+  rwa [h1, h2, h3] at h
+
 variable [Group G] [Fintype G]
+
+/-- Embedded ancilla state on the `w × h` open rectangle (`r = 1`). SCP10, Obs. 6.5–6.6. -/
+abbrev openRectEmbeddedAncillaState [DecidableEq P] (w h : ℕ) [NeZero w] [NeZero h]
+    (ι : (Fin 4 → G) ↪ (Fin 3 → P)) (δ : ORB w h → G) : EuclideanSpace ℂ (ORV w h → Fin 3 → P) :=
+  multRegOpenNetEmbeddedAncilla (openRectLegEquiv w h) (multRegOneEmb ι) (fun b ↦ (δ b, 0))
+
+/-- Embedded ancilla state on the `w × h` cylinder (`r = 1`). SCP10, Obs. 6.5–6.6. -/
+abbrev cylEmbeddedAncillaState [DecidableEq P] (w h : ℕ) [NeZero w] [NeZero h]
+    (ι : (Fin 4 → G) ↪ (Fin 3 → P)) (δ : CB w → G) : EuclideanSpace ℂ (CV w h → Fin 3 → P) :=
+  multRegOpenNetEmbeddedAncilla (cylLegEquiv w h) (multRegOneEmb ι) (fun b ↦ (δ b, 0))
+
 /-- Site-dependent open four-valent regular PEPS state with twists `tw` and boundary `β`. SCP10. -/
 def openNetStateHet [Fintype V] [Fintype E] [DecidableEq E] (leg : (E × Bool) ⊕ B ≃ V × Fin 4)
     (tw : E → G) (a : V → (Fin 4 → G) → P → ℂ) (β : B → G) : EuclideanSpace ℂ (V → P) :=
   WithLp.toLp 2 fun σ ↦ ∑ η : E → G, ∏ v : V, a v (openLegConfig leg tw η β v) (σ v)
+
 private theorem onSiteUnitary_openNetStateHet [Fintype P] [DecidableEq P] [Fintype V]
     [DecidableEq V] [Fintype E] [DecidableEq E] (leg : (E × Bool) ⊕ B ≃ V × Fin 4)
     (tw : E → G) (a : V → (Fin 4 → G) → P → ℂ) (a₀ : (Fin 4 → G) → P → ℂ)
@@ -608,19 +593,29 @@ private theorem onSiteUnitary_openNetStateHet [Fintype P] [DecidableEq P] [Finty
     (hW : ∀ v s η, (∑ t : P, (W v : Matrix P P ℂ) s t * a v η t) = (r v : ℂ) * a₀ η s)
     (β : B → G) :
     onSiteUnitary W (openNetStateHet leg tw a β) =
-      ((∏ v : V, r v : ℝ) : ℂ) • openNetState leg tw a₀ β := by
-  simpa only [openNetStateHet, openNetState, one_mul] using
+      ((∏ v : V, r v : ℝ) : ℂ) • multRegOpenNetState leg tw (multRegOneSite a₀)
+        (fun b ↦ (β b, 0)) := by
+  rw [multRegOpenNetState_one]
+  simpa only [openNetStateHet, one_mul] using
     onSiteUnitary_weightedProd a a₀ W r hW (fun _ : E → G ↦ (1 : ℂ))
       (fun η v ↦ openLegConfig leg tw η β v)
+
 private theorem finrank_span_openNetStateHet_eq [Fintype P] [Fintype V] [Fintype E] [DecidableEq E]
     (leg : (E × Bool) ⊕ B ≃ V × Fin 4) (tw : E → G) (a : V → (Fin 4 → G) → P → ℂ)
     (ha : ∀ v, RegIso (a v)) (v₀ : V) :
     Module.finrank ℂ (Submodule.span ℂ (Set.range (openNetStateHet leg tw a))) =
-      Module.finrank ℂ (Submodule.span ℂ (Set.range (openNetState leg tw (a v₀)))) := by
+      Module.finrank ℂ (Submodule.span ℂ (Set.range
+        (multRegOpenNetState leg tw (multRegOneSite (a v₀))))) := by
   classical
   choose c hc ha_gram using fun v ↦ (ha v).exists_regularSiteGram
   choose W hW using fun v ↦
     exists_singleSiteGramUnitary (hc v) (hc v₀) (ha_gram v) (ha_gram v₀)
+  have hrange : Set.range (fun β : B → G ↦ multRegOpenNetState leg tw (multRegOneSite (a v₀))
+        (fun b ↦ (β b, 0))) =
+      Set.range (multRegOpenNetState leg tw (multRegOneSite (a v₀))) := by
+    ext x; refine ⟨fun ⟨β, hβ⟩ ↦ ⟨_, hβ⟩, fun ⟨β, hβ⟩ ↦ ⟨fun b ↦ (β b).1, ?_⟩⟩
+    rw [← hβ]; dsimp only; congr 1; funext b; exact Prod.ext rfl (Subsingleton.elim _ _)
+  rw [← hrange]
   exact (submoduleIsometryEquiv (onSiteUnitary W) _ _ (map_span_range_eq_of_smul
     (onSiteUnitary W).toLinearMap (prod_sqrt_div_ne_zero hc (hc v₀))
     (onSiteUnitary_openNetStateHet leg tw a (a v₀) W _ hW))).toLinearEquiv.finrank_eq
@@ -629,22 +624,32 @@ private theorem finrank_span_openNetStateHet_eq [Fintype P] [Fintype V] [Fintype
 def openRectRegularStateHet (w h : ℕ) [NeZero w] [NeZero h]
     (a : ORV w h → (Fin 4 → G) → P → ℂ) (β : ORB w h → G) : EuclideanSpace ℂ (ORV w h → P) :=
   openNetStateHet (openRectLegEquiv w h) (fun _ ↦ 1) a β
+
 /-- Site-dependent fine open-rectangle state on `(2w) × (2h)` (`w, h ≥ 1`). SCP10, Obs. 6.6. -/
 def openRectFineStateHet (w h : ℕ) [NeZero w] [NeZero h]
     (a : ORV (w * 2) (h * 2) → (Fin 4 → G) → P → ℂ) (β : ORB w h → G × G) :
     EuclideanSpace ℂ (ORV (w * 2) (h * 2) → P) :=
   openRectRegularStateHet (w * 2) (h * 2) a (splitPair (openRectFineBoundaryEquiv w h) β)
+
 /-- Boundary-to-bulk physical image of a site-dependent `w × h` open-rectangle regular PEPS. -/
 def openRectBoundaryImageHet (w h : ℕ) [NeZero w] [NeZero h] (a : ORV w h → (Fin 4 → G) → P → ℂ) :
     Submodule ℂ (EuclideanSpace ℂ (ORV w h → P)) :=
   Submodule.span ℂ (Set.range (openRectRegularStateHet w h a))
+
 /-- Exact dimension `|G|^{2(w+h) - 1}` of `openRectBoundaryImageHet w h a` (`w, h ≥ 1`). SCP10. -/
 theorem finrank_openRectBoundaryImageHet [Fintype P] (w h : ℕ) [NeZero w] [NeZero h]
     (a : ORV w h → (Fin 4 → G) → P → ℂ) (ha : ∀ v, RegIso (a v)) :
-    Module.finrank ℂ (openRectBoundaryImageHet w h a) = Fintype.card G ^ (2 * (w + h) - 1) :=
-  (finrank_span_openNetStateHet_eq (openRectLegEquiv w h) (fun _ ↦ 1) a ha
-    (⟨0, NeZero.pos w⟩, ⟨0, NeZero.pos h⟩)).trans
-    (finrank_openRectBoundaryImage w h (a (⟨0, NeZero.pos w⟩, ⟨0, NeZero.pos h⟩)) (ha _))
+    Module.finrank ℂ (openRectBoundaryImageHet w h a) = Fintype.card G ^ (2 * (w + h) - 1) := by
+  let v₀ : ORV w h := (⟨0, NeZero.pos w⟩, ⟨0, NeZero.pos h⟩)
+  rw [show Module.finrank ℂ (openRectBoundaryImageHet w h a) = _ from
+      finrank_span_openNetStateHet_eq (openRectLegEquiv w h) (fun _ ↦ 1) a ha v₀,
+    show Submodule.span ℂ (Set.range (multRegOpenNetState (openRectLegEquiv w h) (fun _ ↦ 1)
+        (multRegOneSite (a v₀)))) =
+      multRegOpenRectBoundaryImage w h (multRegOneSite (a v₀)) by
+        unfold multRegOpenRectBoundaryImage; congr!]
+  simpa only [one_pow, mul_one] using
+    finrank_multRegOpenRectBoundaryImage w h (multRegOneSite (a v₀))
+      (isGIsometric_multRegOneSite (ha v₀))
 
 /-- **Inhomogeneous open-rectangle `(2w) × (2h)` depth-1 unitary capstone (`w, h ≥ 1`):**
 maps `Im Ψ_f^{open}(a)` isometrically onto `Im Ψ_c^{open}(b) ⊗ L_anc^{open}`
@@ -685,9 +690,17 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_openRect [Fintype P] [Decidab
     exists_depthOneHetSetup hc ha_gram hd hb_gram (hd v₀) (hb_gram v₀) ι
   let Uloc := conjLocalBlockUnitary tile Uhom Wa Wb
   let Uren := twoByTwoDepthOneRenormUnitary tile Uloc
-  have hortho := orthonormal_openRectEmbeddedAncillaState w h (G := G) ι
+  have hortho : Orthonormal ℂ (openRectEmbeddedAncillaState w h (G := G) ι) :=
+    orthonormal_iff_ite.mpr fun δ₁ δ₂ ↦ by
+      rw [openRectEmbeddedAncillaState, multRegOpenNetEmbeddedAncilla_inner]
+      refine if_congr ⟨fun h ↦ funext fun b ↦ congrArg Prod.fst (congrFun h b),
+        fun h ↦ h ▸ rfl⟩ rfl rfl
   have hRpos := twoByTwoInhomogeneousScale_pos (G := G) (3 * w * h - w - h) c d hc hd
   have hV : Fintype.card (ORV w h) = w * h := by simp
+  have hE : Fintype.card (OpenRectInteriorBond w h) = 2 * w * h - w - h := by
+    have hw := NeZero.pos w; have hh := NeZero.pos h; have hle : w + h ≤ 2 * w * h := by nlinarith
+    simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
+    zify [hw, hh, show w ≤ 2 * w * h by omega, show h ≤ 2 * w * h - w by omega]; ring
   have hVE : Fintype.card (ORV w h) + (2 * w * h - w - h) = 3 * w * h - w - h := by
     have := NeZero.pos w; have := NeZero.pos h; have : w + h ≤ 2 * (w * h) := by nlinarith
     rw [hV, mul_assoc 2, mul_assoc 3]; omega
@@ -696,13 +709,20 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_openRect [Fintype P] [Decidab
       (onSiteUnitary_openNetStateHet _ _ a (b v₀) Wa _ hWa
         (splitPair (openRectFineBoundaryEquiv w h) β))
       (onSiteUnitary_openNetStateHet _ _ b (b v₀) Wb _ hWb (Prod.fst ∘ β)) (by
-        rw [hV]; exact (openRectTwoByTwoRenormUnitary_state w h (b v₀) ι (d v₀) (hd v₀)
-          Uhom hUhom β).1)
+        have h0 := multRegOpenRect_renorm (w := w) (h := h) (multRegOneSite (b v₀))
+          (multRegOneEmb ι) (d v₀) Uhom hUhom (fun e ↦ (((β e).1, 0), ((β e).2, 0)))
+        have hsplit : multRegSplitBoundary (openRectFineBoundaryEquiv w h)
+            (fun e ↦ (((β e).1, (0 : Fin 1)), ((β e).2, (0 : Fin 1)))) =
+            fun b ↦ (splitPair (openRectFineBoundaryEquiv w h) β b, (0 : Fin 1)) :=
+          funext fun b ↦ by dsimp [multRegSplitBoundary, splitPair]; split_ifs <;> rfl
+        rw [hsplit] at h0
+        simpa only [multRegOpenNetScale, Nat.cast_one, one_pow, mul_one, hE,
+          multRegBoundarySurplus, Function.comp_def] using h0)
   have hmap : Submodule.map Uren.toLinearMap (openRectBoundaryImageHet (w * 2) (h * 2) a) =
       physicalSubspaceProduct (openRectBoundaryImageHet w h b)
         (Submodule.span ℂ (Set.range (openRectEmbeddedAncillaState w h (G := G) ι))) := by
     rw [openRectBoundaryImageHet, ← range_splitPair (openRectFineBoundaryEquiv w h)]
-    exact openNet_subspace_map _ _ _ _ hRpos hstep
+    exact openNet_subspace_map_one _ _ _ _ hRpos hstep
   exact ⟨c, hc, d, hd, ι, Uloc, hortho,
     fun β ↦ renorm_fwd_inv_norm _ _ _ _ hRpos (hortho.1 _) (hstep β),
     openNet_linComb Uren.toLinearMap hstep, hmap, ⟨submoduleIsometryEquiv _ _ _ hmap, fun _ ↦ rfl⟩,
@@ -713,22 +733,23 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_openRect [Fintype P] [Decidab
        simp only [Fintype.card_sum, Fintype.card_fin]; omega,
     by rw [(submoduleIsometryEquiv _ _ _ hmap).toLinearEquiv.finrank_eq,
       finrank_physicalSubspaceProduct]⟩
-private def cylTwistHet (w h : ℕ) [NeZero w] (g : G) : CylInteriorBond w h → G
-  | Sum.inl (x, _) => if x + 1 = 0 then g else 1
-  | Sum.inr _ => 1
+
 /-- Site-dependent twisted-cylinder regular PEPS state on `w × h` (`w, h ≥ 1`, twist `g`). -/
 def cylRegularStateHet (w h : ℕ) [NeZero w] [NeZero h]
     (a : CV w h → (Fin 4 → G) → P → ℂ) (g : G) (β : CB w → G) : EuclideanSpace ℂ (CV w h → P) :=
-  openNetStateHet (cylLegEquiv w h) (cylTwistHet w h g) a β
+  openNetStateHet (cylLegEquiv w h) (cylTwist w h g) a β
+
 /-- Site-dependent fine twisted-cylinder state on `(2w) × (2h)` (`w, h ≥ 1`). SCP10, Obs. 6.6. -/
 def cylFineStateHet (w h : ℕ) [NeZero w] [NeZero h]
     (a : CV (w * 2) (h * 2) → (Fin 4 → G) → P → ℂ) (g : G) (β : CB w → G × G) :
     EuclideanSpace ℂ (CV (w * 2) (h * 2) → P) :=
   cylRegularStateHet (w * 2) (h * 2) a g (splitPair (cylFineBoundaryEquiv w) β)
+
 /-- Boundary-to-bulk physical image of a site-dependent `w × h` twisted-cylinder regular PEPS. -/
 def cylBoundaryImageHet (w h : ℕ) [NeZero w] [NeZero h] (a : CV w h → (Fin 4 → G) → P → ℂ)
     (g : G) : Submodule ℂ (EuclideanSpace ℂ (CV w h → P)) :=
   Submodule.span ℂ (Set.range (cylRegularStateHet w h a g))
+
 /-- Non-abelian twisted-cylinder dimension law `dim Im(Ψ^{cyl}(a, g)) · |Z_G(g)| = |G|^{2w}`
 for any site-dependent regular `G`-isometric PEPS (`w, h ≥ 1`, arbitrary `g ∈ G`). SCP10. -/
 theorem finrank_cylBoundaryImageHet_mul_centralizer [Fintype P] (w h : ℕ) [NeZero w] [NeZero h]
@@ -737,8 +758,14 @@ theorem finrank_cylBoundaryImageHet_mul_centralizer [Fintype P] (w h : ℕ) [NeZ
         Nat.card (Subgroup.centralizer ({g} : Set G)) = Fintype.card G ^ (2 * w) := by
   let v₀ : CV w h := ((0 : ZMod w), ⟨0, NeZero.pos h⟩)
   rw [show Module.finrank ℂ (cylBoundaryImageHet w h a g) = _ from
-      finrank_span_openNetStateHet_eq (cylLegEquiv w h) (cylTwistHet w h g) a ha v₀]
-  exact finrank_cylBoundaryImage_mul_centralizer w h (a v₀) (ha v₀) g
+      finrank_span_openNetStateHet_eq (cylLegEquiv w h) (cylTwist w h g) a ha v₀,
+    show Submodule.span ℂ (Set.range (multRegOpenNetState (cylLegEquiv w h) (cylTwist w h g)
+        (multRegOneSite (a v₀)))) =
+      multRegCylBoundaryImage w h (multRegOneSite (a v₀)) g by
+        unfold multRegCylBoundaryImage; congr!]
+  simpa only [mul_one] using
+    finrank_multRegCylBoundaryImage_mul_centralizer w h (multRegOneSite (a v₀))
+      (isGIsometric_multRegOneSite (ha v₀)) g
 
 /-- **Inhomogeneous twisted-cylinder `(2w) × (2h)` depth-1 unitary capstone (`w, h ≥ 1`):**
 maps `Im Ψ_f^{cyl}(a, g)` isometrically onto `Im Ψ_c^{cyl}(b, g) ⊗ L_anc^{cyl}` (`∀ g ∈ G`),
@@ -782,9 +809,17 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_cylinder [Fintype P] [Decidab
     exists_depthOneHetSetup hc ha_gram hd hb_gram (hd v₀) (hb_gram v₀) ι
   let Uloc := conjLocalBlockUnitary tile Uhom Wa Wb
   let Uren := twoByTwoDepthOneRenormUnitary tile Uloc
-  have hortho := orthonormal_cylEmbeddedAncillaState w h (G := G) ι
+  have hortho : Orthonormal ℂ (cylEmbeddedAncillaState w h (G := G) ι) :=
+    orthonormal_iff_ite.mpr fun δ₁ δ₂ ↦ by
+      rw [cylEmbeddedAncillaState, multRegOpenNetEmbeddedAncilla_inner]
+      refine if_congr ⟨fun h ↦ funext fun b ↦ congrArg Prod.fst (congrFun h b),
+        fun h ↦ h ▸ rfl⟩ rfl rfl
   have hRpos := twoByTwoInhomogeneousScale_pos (G := G) (3 * w * h - w) c d hc hd
   have hV : Fintype.card (CV w h) = w * h := by simp [ZMod.card]
+  have hE : Fintype.card (CylInteriorBond w h) = 2 * w * h - w := by
+    have hh := NeZero.pos h; have hle : w ≤ 2 * w * h := by nlinarith
+    simp only [Fintype.card_sum, Fintype.card_prod, ZMod.card, Fintype.card_fin]
+    zify [hh, hle]; ring
   have hVE : Fintype.card (CV w h) + (2 * w * h - w) = 3 * w * h - w := by
     have := NeZero.pos w; have := NeZero.pos h; have : w ≤ 2 * (w * h) := by nlinarith
     rw [hV, mul_assoc 2, mul_assoc 3]; omega
@@ -795,13 +830,20 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_cylinder [Fintype P] [Decidab
     depthOne_het_step (G := G) tile hc hd (hd v₀) Wa Wb Uhom (2 * w * h - w) _ hVE
       (onSiteUnitary_openNetStateHet _ _ a (b v₀) Wa _ hWa (splitPair (cylFineBoundaryEquiv w) β))
       (onSiteUnitary_openNetStateHet _ _ b (b v₀) Wb _ hWb (Prod.fst ∘ β)) (by
-        rw [hV]
-        exact (cylTwoByTwoRenormUnitary_state w h (b v₀) ι (d v₀) (hd v₀) Uhom hUhom g β).1)
+        have h0 := multRegCyl_renorm (w := w) (h := h) (multRegOneSite (b v₀))
+          (multRegOneEmb ι) (d v₀) Uhom hUhom g (fun e ↦ (((β e).1, 0), ((β e).2, 0)))
+        have hsplit : multRegSplitBoundary (cylFineBoundaryEquiv w)
+            (fun e ↦ (((β e).1, (0 : Fin 1)), ((β e).2, (0 : Fin 1)))) =
+            fun b ↦ (splitPair (cylFineBoundaryEquiv w) β b, (0 : Fin 1)) := funext fun b ↦ by
+          dsimp [multRegSplitBoundary, splitPair]; split_ifs <;> rfl
+        rw [hsplit] at h0
+        simpa only [multRegOpenNetScale, Nat.cast_one, one_pow, mul_one, hE,
+          multRegBoundarySurplus, Function.comp_def] using h0)
   have hmap : Submodule.map Uren.toLinearMap (cylBoundaryImageHet (w * 2) (h * 2) a g) =
       physicalSubspaceProduct (cylBoundaryImageHet w h b g)
         (Submodule.span ℂ (Set.range (cylEmbeddedAncillaState w h (G := G) ι))) := by
     rw [cylBoundaryImageHet, ← range_splitPair (cylFineBoundaryEquiv w)]
-    exact openNet_subspace_map _ _ _ _ hRpos hstep
+    exact openNet_subspace_map_one _ _ _ _ hRpos hstep
   exact ⟨fun β ↦ renorm_fwd_inv_norm _ _ _ _ hRpos (hortho.1 _) (hstep β),
     openNet_linComb Uren.toLinearMap hstep, hmap, ⟨submoduleIsometryEquiv _ _ _ hmap, fun _ ↦ rfl⟩,
     finrank_cylBoundaryImageHet_mul_centralizer w h b hb g,
@@ -826,7 +868,8 @@ def torusCommutingClosureSubspaceHet {w h : ℕ} [NeZero w] [NeZero h] {P : Type
     (a : TorusVertex w h → (Fin 4 → G) → P → ℂ) :
     Submodule ℂ (EuclideanSpace ℂ (TorusVertex w h → P)) :=
   Submodule.span ℂ (Set.range fun p : {p : G × G // Commute p.1 p.2} ↦
-    torusGClosureHet a p.1.1 p.1.2)
+    torusGClosureHet a p.val.1 p.val.2)
+
 /-- **Disordered-to-fixed-point ground-sector equivalence (`width, height ≥ 2`):**
 setting `b v = a₀` conjugates the commuting-closure subspace of any site-dependent regular
 `G`-isometric PEPS `a` on `(2w) × (2h)` onto `(ker H_c(a₀)) ⊗ ℂ Ω_anc` with
@@ -881,12 +924,10 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_groundSector
   have hω := norm_twoByTwoEmbeddedBellState (width := width) (height := height) ι
   have hRpos : 0 < R := twoByTwoInhomogeneousScale_pos _ _ _ hc (fun _ ↦ hd₀)
   have ha₀Inj := ha₀.torusLegRep_of_regularFourLeg.toIsGInjective
-  have hker : Gc = Submodule.map (WithLp.linearEquiv 2 ℂ ((TV → Fin d) → ℂ)).symm.toLinearMap
-      (Matrix.mulVecLin Hc).ker := by
-    ext ψ; exact ⟨fun h0 ↦ ⟨ψ.ofLp, congrArg WithLp.ofLp h0, rfl⟩,
-      fun ⟨_, hx, hψ⟩ ↦ hψ ▸ congrArg (WithLp.toLp 2) hx⟩
+  have hker := ker_toEuclideanLin_eq_ker_mulVecLin Hc
   have hGc_span : Gc = torusCommutingClosureSubspaceHet (fun _ : TV ↦ a₀) := by
-    rw [hker, ha₀Inj.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan Pc hPc,
+    rw [show Gc = _ from hker,
+      ha₀Inj.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan Pc hPc,
       Submodule.map_span, ← Set.range_comp]; rfl
   have hiff_c (g h : G) : torusGClosureHet (fun _ : TV ↦ a₀) g h ∈ Gc ↔ Commute g h :=
     ⟨fun h0 ↦ (ha₀Inj.torusLabelledPlaquetteHamiltonian_commutingClosure_iff Pc hPc g h).mp
@@ -897,7 +938,7 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_groundSector
     rw [show Gc = _ from hGc_span]; unfold Gf torusCommutingClosureSubspaceHet
     rw [Submodule.map_span (physicalStateProductRight Ω), ← Set.range_comp]
     exact map_span_range_eq_of_smul Uren.toLinearMap (r := (R : ℂ))
-      (Complex.ofReal_ne_zero.mpr hRpos.ne') fun p ↦ hcl p.1.1 p.1.2
+      (Complex.ofReal_ne_zero.mpr hRpos.ne') fun p ↦ hcl p.val.1 p.val.2
   have hM_lin : Matrix.toEuclideanLin M = Uren.toLinearMap := LinearEquiv.apply_symm_apply _ _
   have hproj : M * Gf.starProjectionMatrix * Mᴴ =
       Matrix.kroneckerMap (· * ·) (Gc.starProjectionMatrix)
@@ -906,7 +947,7 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_groundSector
     apply Matrix.toEuclideanLin.injective
     rw [Submodule.toEuclideanLin_starProjectionMatrix]; ext1 y
     simp only [Matrix.toLpLin_mul_same, LinearMap.comp_apply, hM_lin,
-      toEuclideanLin_conjTranspose_of_isometry Uren M hM_lin,
+      toEuclideanLin_conjTranspose_of_isometryEquiv Uren M hM_lin,
       Submodule.toEuclideanLin_starProjectionMatrix]
     exact (Uren.toLinearIsometry.map_starProjection Gf (Uren.symm y)).trans <| by
       change (Submodule.map Uren.toLinearMap Gf).starProjection (Uren (Uren.symm y)) = _
@@ -922,17 +963,18 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_groundSector
   have hinjR := (physicalStateProductRightIsometry (ι := TV → Fin d) Ω hω).injective
   refine ⟨c, hc, d₀, hd₀, ι, Uloc, twoByTwoDepthOneRenormMatrix_isUnitaryBetween tile Uloc,
     hω, hmap, hproj, Φ.toLinearEquiv.finrank_eq, Φ.toLinearEquiv.finrank_eq.trans (by
-      rw [hker, LinearEquiv.finrank_map_eq]
+      rw [show Gc = _ from hker, LinearEquiv.finrank_map_eq]
       exact ha₀Inj.finrank_torusLabelledPlaquetteParentKernel Pc hPc),
     fun g h ↦ ⟨?_, hiff_c g h⟩, Φ, hΦ, fun z hz ↦ ?_⟩
   · rw [← hiff_c g h]; refine ⟨fun hx ↦ ?_, fun hy ↦ ?_⟩
-    · have h1 := Gc.smul_mem (R : ℂ)⁻¹ (Φ ⟨_, hx⟩).2
+    · have h1 := Gc.smul_mem (R : ℂ)⁻¹ (Φ ⟨_, hx⟩).property
       rw [hinjR ((hΦ ⟨_, hx⟩).symm.trans ((hcl g h).trans
         (physicalStateProduct_smul_left _ _ _).symm)), smul_smul,
         inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul] at h1; exact h1
     · exact Uren.injective (show Uren (Φ.symm ⟨(R : ℂ) • torusGClosureHet (fun _ : TV ↦ a₀) g h,
         Gc.smul_mem _ hy⟩).val = Uren (torusGClosureHet a g h) by
-          rw [hΦ, Φ.apply_symm_apply, physicalStateProduct_smul_left, hcl g h]) ▸ (Φ.symm _).2
+          rw [hΦ, Φ.apply_symm_apply, physicalStateProduct_smul_left, hcl g h]) ▸
+            (Φ.symm _).property
   · obtain ⟨hcoh, hiff, hcnorm⟩ := LinearIsometry.coherent_physicalStateProduct
       Uren.toLinearIsometry (fun p : G × G ↦ torusGClosureHet a p.1 p.2)
       (fun p : G × G ↦ torusGClosureHet (fun _ : TV ↦ a₀) p.1 p.2) Ω hRpos hω

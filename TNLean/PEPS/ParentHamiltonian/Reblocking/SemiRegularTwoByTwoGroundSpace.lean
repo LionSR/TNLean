@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoRenormalization
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
 import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
@@ -95,7 +96,7 @@ theorem twoSided_projector_conj_of_mutual_isometry {α β : Type*} [Fintype α] 
 end TwoSidedProjectorConjugation
 
 section SemiRegularParentGroundSpace
-variable {G X : Type*} [Group G] [Fintype G] [DecidableEq G] [Fintype X] [DecidableEq X]
+variable {G X : Type*} [Group G] [Fintype G] [Fintype X] [DecidableEq X]
 variable {w h : ℕ} [NeZero w] [NeZero h] [Fact (1 < w)] [Fact (1 < h)]
 local instance : Fact (1 < w * 2) := ⟨by have := Fact.out (p := 1 < w); omega⟩
 local instance : Fact (1 < h * 2) := ⟨by have := Fact.out (p := 1 < h); omega⟩
@@ -236,10 +237,10 @@ theorem exists_semiRegularTwoByTwoRenormalization_parentGroundSpace
         by rw [map_smul, map_smul, hu.2]⟩) hx
     rintro _ ⟨p, rfl⟩
     refine ⟨?_, ?_⟩
-    · rw [(hcl_e p.1.1 p.1.2).1]
+    · rw [(hcl_e p.val.1 p.val.2).1]
       exact L.smul_mem _
         ⟨_, by rw [show Gc = _ from hGc]; exact Submodule.subset_span ⟨p, rfl⟩, rfl⟩
-    · rw [(hcl_e p.1.1 p.1.2).1, map_smul, (hcl_e p.1.1 p.1.2).2, smul_smul,
+    · rw [(hcl_e p.val.1 p.val.2).1, map_smul, (hcl_e p.val.1 p.val.2).2, smul_smul,
         mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]
   have hLK : ∀ y ∈ L, Matrix.toEuclideanLin Mᴴ y ∈ Gf ∧
       Matrix.toEuclideanLin M (Matrix.toEuclideanLin Mᴴ y) = y := by
@@ -252,10 +253,10 @@ theorem exists_semiRegularTwoByTwoRenormalization_parentGroundSpace
     rintro _ ⟨p, rfl⟩
     refine ⟨?_, ?_⟩
     · change Matrix.toEuclideanLin Mᴴ (physicalStateProduct _ Ω) ∈ Gf
-      rw [(hcl_e p.1.1 p.1.2).2]
+      rw [(hcl_e p.val.1 p.val.2).2]
       exact Gf.smul_mem _ (by rw [show Gf = _ from hGf]; exact Submodule.subset_span ⟨p, rfl⟩)
     · change Matrix.toEuclideanLin M (Matrix.toEuclideanLin Mᴴ (physicalStateProduct _ Ω)) = _
-      rw [(hcl_e p.1.1 p.1.2).2, map_smul, (hcl_e p.1.1 p.1.2).1, smul_smul,
+      rw [(hcl_e p.val.1 p.val.2).2, map_smul, (hcl_e p.val.1 p.val.2).1, smul_smul,
         inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]; rfl
   have hmapF : Submodule.map (Matrix.toEuclideanLin M) Gf = L :=
     le_antisymm (Submodule.map_le_iff_le_comap.mpr fun x hx ↦ (hKL x hx).1)
@@ -266,17 +267,17 @@ theorem exists_semiRegularTwoByTwoRenormalization_parentGroundSpace
   obtain ⟨hprojF, hprojB⟩ := twoSided_projector_conj_of_mutual_isometry M Gf L hKL hLK
   rw [toMatrix_starProjection_map_physicalStateProductRight Gc Ω hω] at hprojF hprojB
   let eGL : Gf ≃ₗᵢ[ℂ] L :=
-    { toFun := fun x ↦ ⟨Matrix.toEuclideanLin M x.val, (hKL x.val x.2).1⟩
-      invFun := fun y ↦ ⟨Matrix.toEuclideanLin Mᴴ y.val, (hLK y.val y.2).1⟩
+    { toFun := fun x ↦ ⟨Matrix.toEuclideanLin M x.val, (hKL x.val x.property).1⟩
+      invFun := fun y ↦ ⟨Matrix.toEuclideanLin Mᴴ y.val, (hLK y.val y.property).1⟩
       map_add' := fun _ _ ↦ Subtype.ext (map_add _ _ _)
       map_smul' := fun _ _ ↦ Subtype.ext (map_smul _ _ _)
-      left_inv := fun x ↦ Subtype.ext (hKL x.val x.2).2
-      right_inv := fun y ↦ Subtype.ext (hLK y.val y.2).2
+      left_inv := fun x ↦ Subtype.ext (hKL x.val x.property).2
+      right_inv := fun y ↦ Subtype.ext (hLK y.val y.property).2
       norm_map' := fun x ↦ by
         have hsq : ‖Matrix.toEuclideanLin M x.val‖ ^ 2 = ‖x.val‖ ^ 2 := by
           rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
             InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ), ← LinearMap.adjoint_inner_left,
-            ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, (hKL x.val x.2).2]
+            ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, (hKL x.val x.property).2]
         exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq }
   let J := (physicalStateProductRightIsometry (ι := TorusVertex w h → Fin dX) Ω hω).comp
     Gc.subtypeₗᵢ
@@ -354,7 +355,7 @@ and semi-regular, and satisfies BOTH:
 Source: SCP10, Observation 6.6 footnote (`paper_v3.tex`, lines 1904–1908) and
 Section 7 (lines 2938–3019). -/
 theorem exists_nonAbelian_minimalSemiRegular_rgDichotomy (G : Type*) [Group G] [Fintype G]
-    [DecidableEq G] (hnoncomm : ¬∀ a b : G, a * b = b * a) :
+    (hnoncomm : ¬∀ a b : G, a * b = b * a) :
     ∃ (K : ℕ) (d : Fin K → ℕ) (D : ∀ i, G →* Matrix (Fin (d i)) (Fin (d i)) ℂ),
       let X := Σ i, Fin (d i)
       let U := blockMatrixRepresentation d D

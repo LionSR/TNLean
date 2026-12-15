@@ -3,16 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Algebra.Kronecker.PiKroneckerRange
 import TNLean.PEPS.ParentHamiltonian.Reblocking.NonRegularTwoByTwoRigidity
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoInhomogeneousUnitary
+import TNLean.PEPS.ParentHamiltonian.Reblocking.TwoByTwoTilingGeometry
+import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
+import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
+import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
 
 /-!
 # Depth-1 ambient unitary two-by-two RG for multiplicity-r regular fixed points
 
 By `NonRegularTwoByTwoRigidity`, the exact faithful solutions to `U ⊗ U ≅ U ⊗ 𝟙_m` are precisely
 the multiplicity-`r` regular representations `U_r = L_G^{⊕ r}` (`r ≥ 1`) on bond alphabet
-`G × Fin r`. This module lifts the depth-1 ambient unitary two-by-two renormalization from `r = 1`
-(`RegularTwoByTwoAmbientUnitary`) to **every multiplicity `r ≥ 1`** and every finite group `G`:
+`G × Fin r`. This module is the canonical single source of truth for depth-1 ambient unitary
+two-by-two renormalization for **every multiplicity `r ≥ 1`** (including the regular case `r = 1`)
+and every finite group `G`:
 
 1. **Unconditional ancilla dimension bound:** four-leg `L_G^{⊕ r}`-isometry forces
    `|G|^3 r^4 ≤ |P|` (`IsGIsometric.card_multRegFourLeg_le`) and hence unconditionally
@@ -26,9 +31,13 @@ the multiplicity-`r` regular representations `U_r = L_G^{⊕ r}` (`r ≥ 1`) on 
 3. **Generic four-valent open-network RG (`multRegOpenNet_renorm`):** uniformly handles any
    four-valent network with open boundary legs and arbitrary bond twists.
 4. **All-period (`w, h ≥ 1`) closed twisted torus RG
-   (`exists_multRegTwoByTwoAmbientUnitary_torus`):** extracts `(r |G|)`-dimensional Bell pairs on
-   all `2 w h` coarse bonds for every closure `(g, h)` and coherent superposition with exact scale
-   `(√(r^2 |G| c))^{3 w h}`.
+   (`multRegTwoByTwoRenormUnitary_torus`, `exists_multRegTwoByTwoAmbientUnitary_torus`):** extracts
+   `(r |G|)`-dimensional Bell pairs on all `2 w h` coarse bonds for every closure `(g, h)` and
+   coherent superposition with exact scale `(√(r^2 |G| c))^{3 w h}`.
+5. **Regular (`r = 1`) bridge (`multRegOneEquiv`, `multRegOneSite`, `multRegOneEmb`,
+   `twoByTwoEmbeddedBellState`):** identifies four-leg `L_G`-isometric tensors with the `r = 1`
+   instance of `L_G^{⊕ r}` for downstream inhomogeneous, ancilla-Hamiltonian, and semi-regular
+   reblocking developments.
 
 Parent ground spaces (`w, h ≥ 2`), open rectangles, and twisted cylinders (`w, h ≥ 1`) are
 instantiated from this machinery in `MultiplicityRegularTwoByTwoGeometries`.
@@ -109,7 +118,8 @@ def multRegSurplusAncillaEmb [Fintype P] {a : (Fin 4 → G × Fin r) → P → �
     (Fintype.equivFin _).symm.toEmbedding
 
 omit [NeZero r] in
-private theorem exists_multRegSiteGram [DecidableEq G] [Fintype P]
+/-- Local site Gram identity for any four-leg `L_G^{⊕ r}`-isometric tensor. Source: SCP10, 6.1. -/
+theorem exists_multRegSiteGram [DecidableEq G] [Fintype P]
     {a : (Fin 4 → G × Fin r) → P → ℂ}
     (ha : IsGIsometric (multRegLegRep G r (Fin 4)) (multRegSiteMap a)) :
     ∃ c : ℝ, 0 < c ∧ ∀ η θ : Fin 4 → G × Fin r,
@@ -128,9 +138,10 @@ private theorem exists_multRegSiteGram [DecidableEq G] [Fintype P]
     ext s η'; rw [LinearMap.toMatrix'_apply]
     change ((Matrix.of fun s η ↦ a η s) *ᵥ Pi.single η' 1) s = a η' s
     rw [Matrix.mulVec_single_one]; rfl
+  have hM : LinearMap.toMatrix' (coordinateAdjoint (multRegSiteMap a)) = (fun s η' ↦ a η' s)ᴴ := by
+    rw [coordinateAdjoint, hL]; exact Matrix.toMatrix'_mulVecLin _
   have hmat := congrFun (congrFun (congrArg LinearMap.toMatrix' h) η) θ
-  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, LinearMap.toMatrix'_toLin', map_smul,
-    hL, Matrix.smul_apply, smul_eq_mul] at hmat
+  simp only [LinearMap.toMatrix'_comp, hM, map_smul, hL, Matrix.smul_apply, smul_eq_mul] at hmat
   change ∑ s : P, star (a η s) * a θ s = _ at hmat
   rw [hmat, LinearMap.toMatrix'_apply, Representation.averageMap_apply_eq_sum]
   simp only [Pi.smul_apply, Finset.sum_apply, multRegLegRep, MonoidHom.coe_mk, OneHom.coe_mk,
@@ -236,7 +247,8 @@ private theorem multRegTwoByTwoBlockMatrix_gram [DecidableEq G] [Fintype P]
   field_simp [show (Fintype.card G : ℂ) ≠ 0 from Nat.cast_ne_zero.mpr Fintype.card_ne_zero]
 
 omit [NeZero r] in
-private theorem multRegTwoByTwoEmbeddedSurplusMatrix_gram [DecidableEq G] [Fintype P]
+/-- Gram matrix of `multRegTwoByTwoEmbeddedSurplusMatrix a ι`. Source: SCP10, Obs. 6.6. -/
+theorem multRegTwoByTwoEmbeddedSurplusMatrix_gram [DecidableEq G] [Fintype P]
     [DecidableEq P] (a : (Fin 4 → G × Fin r) → P → ℂ) (ι : (Fin 4 → G × Fin r) ↪ (Fin 3 → P))
     (c : ℝ) (hlocal : ∀ η θ : Fin 4 → G × Fin r, (∑ s : P, star (a η s) * a θ s) =
       ((c : ℂ) / (Fintype.card G : ℂ)) *
@@ -316,7 +328,7 @@ theorem exists_localMultRegTwoByTwoAmbientUnitary [Fintype P] [DecidableEq P]
     ((lam : ℂ) • multRegTwoByTwoEmbeddedSurplusMatrix a ι) (multRegTwoByTwoBlockMatrix a) hGram
   refine ⟨c, hc, Uloc, hU.symm, ?_⟩
   rw [hU, ← Matrix.mul_assoc, show (Uloc : Matrix (Fin 4 → P) (Fin 4 → P) ℂ)ᴴ * Uloc = 1 by
-    simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp Uloc.2,
+    simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp Uloc.property,
     Matrix.one_mul]
 
 /-- Multiplicity-`r` regular four-valent network state on `(leg, tw)` with boundary `β`. -/
@@ -448,22 +460,8 @@ theorem multRegOpenNet_renorm {V FV E FE B FB : Type*}
         funext (hlegs η xint v i)]
     simp [openNetPhysEquiv]
   apply WithLp.ofLp_injective 2; funext ⟨σc, s⟩
-  have happ : openNetRenormUnitary tile Uloc (multRegOpenNetState legF twF a βf) (σc, s) =
-      (Matrix.piKronecker (fun _ : V ↦ U) *ᵥ
-        (fun τ ↦ multRegOpenNetState legF twF a βf ((openNetPhysEquiv (P := P) tile).symm τ)))
-        (fun v ↦ Fin.cons (σc v) (s v)) := by
-    change (openNetAmbientMatrix (P := P) tile U *ᵥ _) _ = _
-    simp only [openNetAmbientMatrix, Matrix.mulVec, dotProduct, Matrix.reindex_apply,
-      Matrix.submatrix_apply, Equiv.symm_symm]
-    rw [← (openNetPhysEquiv (P := P) tile).symm.sum_comp]
-    refine Finset.sum_congr rfl fun _ _ ↦ ?_
-    have hsplit : openNetPhysEquiv (P := P) tile
-        ((twoByTwoDepthOneSplitEquiv tile).symm (σc, s)) = fun v ↦ Fin.cons (σc v) (s v) :=
-      funext fun v ↦ by simp [twoByTwoDepthOneSplitEquiv, twoByTwoBlockSplitEquiv]
-    change Matrix.piKronecker (fun _ : V ↦ U) (openNetPhysEquiv (P := P) tile
-        ((twoByTwoDepthOneSplitEquiv tile).symm (σc, s))) _ * _ = _
-    rw [hsplit, Equiv.apply_symm_apply]; rfl
-  rw [happ]; simp_rw [hblocked, Matrix.piKronecker_mulVec_apply, Finset.mul_sum]
+  rw [openNetRenormUnitary_apply]
+  simp_rw [hblocked, Matrix.piKronecker_mulVec_apply, Finset.mul_sum]
   rw [Finset.sum_comm]
   have hterm (η : E → (G × Fin r) × (G × Fin r)) :
       (∑ τ : V → Fin 4 → P, (∏ v : V, U (Fin.cons (σc v) (s v)) (τ v)) *
@@ -492,7 +490,7 @@ theorem multRegOpenNet_renorm {V FV E FE B FB : Type*}
       invFun := fun q ↦ (fun e ↦ (q e).1, fun e ↦ ((q e).1.1⁻¹ * (q e).2.1, (q e).2.2))
       left_inv := fun ⟨_, _⟩ ↦ Prod.ext (funext fun _ ↦ rfl) (funext fun _ ↦ by simp)
       right_inv := fun _ ↦ funext fun _ ↦ Prod.ext rfl (Prod.ext (by simp) rfl) }
-  simp_rw [hterm]; rw [← Erel.sum_comp, Fintype.sum_prod_type]
+  rw [Finset.sum_congr rfl fun η _ ↦ hterm η, ← Erel.sum_comp, Fintype.sum_prod_type]
   have hfst (aE dE : E → G × Fin r) (v : V) :
       (fun j ↦ (openLegConfig legC twC (Erel (aE, dE)) β v j).1) =
         openLegConfig legC twC aE (Prod.fst ∘ β) v := funext fun j ↦ by
@@ -573,35 +571,9 @@ theorem isGIsometric_torusLegRep_of_multRegFourLeg [Fintype P] {a : (Fin 4 → G
     rw [← E.sum_comp]
     exact Finset.sum_congr rfl fun c _ ↦ by simp [E, finFourArrowEquiv]
 
-/-- Torus incidence bijection `(TorusLabelledBond w h × Bool) ⊕ Empty ≃ TorusVertex w h × Fin 4`
-for all `w, h ≥ 1`. Source: SCP10, Observation 6.6. -/
-def multRegTorusLegEquiv (w h : ℕ) [NeZero w] [NeZero h] :
-    (TorusLabelledBond w h × Bool) ⊕ Empty ≃ TorusVertex w h × Fin 4 where
-  toFun
-    | Sum.inl ((v, false), false) => (v, 1)
-    | Sum.inl ((v, false), true) => ((v.1 + 1, v.2), 3)
-    | Sum.inl ((v, true), false) => ((v.1, v.2 + 1), 2)
-    | Sum.inl ((v, true), true) => (v, 0)
-  invFun p := match p.2 with
-    | 0 => Sum.inl ((p.1, true), true)
-    | 1 => Sum.inl ((p.1, false), false)
-    | 2 => Sum.inl (((p.1.1, p.1.2 - 1), true), false)
-    | 3 => Sum.inl (((p.1.1 - 1, p.1.2), false), true)
-  left_inv
-    | Sum.inl ((_, false), false) => rfl
-    | Sum.inl ((_, false), true) => by simp
-    | Sum.inl ((_, true), false) => by simp
-    | Sum.inl ((_, true), true) => rfl
-    | Sum.inr e => e.elim
-  right_inv := fun ⟨⟨_, _⟩, j⟩ ↦ by fin_cases j <;> simp
-
-private def torusClosedTwist (w h : ℕ) [NeZero w] [NeZero h] (g h' : G) :
-    TorusLabelledBond w h → G
-  | (v, false) => if v.1 + 1 = 0 then h' else 1
-  | (v, true) => if v.2 + 1 = 0 then g else 1
-
 omit [NeZero r] in
-private theorem torusGClosure_multReg_eq_openNet {w h : ℕ} [NeZero w] [NeZero h]
+/-- Native `L_G^{⊕ r}` torus closure equals the closed open-network state. SCP10, Obs. 6.6. -/
+theorem torusGClosure_multReg_eq_openNet {w h : ℕ} [NeZero w] [NeZero h]
     (a : (Fin 4 → G × Fin r) → P → ℂ) (g h' : G) :
     WithLp.toLp 2 (torusGClosure (width := w) (height := h) (multiplicityRegularMatrix G r)
         (fun t r' d l ↦ a ![t, r', d, l]) g h') =
@@ -684,96 +656,43 @@ private theorem kitaevPeriodicTilingEquiv_symm_double {w h : ℕ} [NeZero w] [Ne
   ⟨(Equiv.symm_apply_eq _).mpr rfl, (Equiv.symm_apply_eq _).mpr rfl,
    (Equiv.symm_apply_eq _).mpr rfl, (Equiv.symm_apply_eq _).mpr rfl⟩
 
-/-- **All-period (`w, h ≥ 1`) torus ambient unitary renormalization for every faithful fixed point
-`L_G^{⊕ r}` (`r ≥ 1`):** one translation-invariant local block unitary `Uloc ∈ U(P^4)` extracts
-`(r |G|)`-dimensional Bell pairs on all `2 w h` coarse bonds for every closure `(g, h)` and every
-coherent superposition, with exact closed-form scale `(√(r^2 |G| c))^{3 w h}`.
-Source: SCP10, Observations 6.5–6.6, Definition 5.6, Theorem 5.9. -/
-theorem exists_multRegTwoByTwoAmbientUnitary_torus [Fintype P] [DecidableEq P]
+/-- **Deterministic all-period (`w, h ≥ 1`) torus ambient unitary renormalization for `L_G^{⊕ r}`:**
+any local block unitary `Uloc` intertwining `multRegTwoByTwoBlockMatrix a` with
+`multRegTwoByTwoEmbeddedSurplusMatrix a ι` transports every native closure `(g, h')` (forward and
+inverse) onto the coarse closure tensored with the unit Bell ancilla `Ω`. Source: SCP10, 6.6. -/
+theorem multRegTwoByTwoRenormUnitary_torus [Fintype P] [DecidableEq P]
     {w h : ℕ} [NeZero w] [NeZero h]
-    (a : (Fin 4 → G × Fin r) → P → ℂ)
-    (ha : IsGIsometric (multRegLegRep G r (Fin 4)) (multRegSiteMap a)) :
-    let ψf := fun g h' ↦ WithLp.toLp 2 (torusGClosure (width := w * 2) (height := h * 2)
+    (a : (Fin 4 → G × Fin r) → P → ℂ) (ι : (Fin 4 → G × Fin r) ↪ (Fin 3 → P))
+    (c : ℝ) (hc : 0 < c) (Uloc : Matrix.unitaryGroup (Fin 4 → P) ℂ)
+    (hU : (Uloc : Matrix (Fin 4 → P) (Fin 4 → P) ℂ) * multRegTwoByTwoBlockMatrix a =
+      (Real.sqrt ((Fintype.card G : ℝ) * (r : ℝ) ^ 4 * c ^ 3) : ℂ) •
+        multRegTwoByTwoEmbeddedSurplusMatrix a ι)
+    (g h' : G) :
+    let ψf := WithLp.toLp 2 (torusGClosure (width := w * 2) (height := h * 2)
       (multiplicityRegularMatrix G r) (fun t r' d l ↦ a ![t, r', d, l]) g h')
-    let ψc := fun g h' ↦ WithLp.toLp 2 (torusGClosure (width := w) (height := h)
+    let ψc := WithLp.toLp 2 (torusGClosure (width := w) (height := h)
       (multiplicityRegularMatrix G r) (fun t r' d l ↦ a ![t, r', d, l]) g h')
-    ∃ c : ℝ, 0 < c ∧ ∃ ι : (Fin 4 → G × Fin r) ↪ (Fin 3 → P),
-      ∃ Uloc : Matrix.unitaryGroup (Fin 4 → P) ℂ,
-        let Uren := openNetRenormUnitary (kitaevPeriodicTilingEquiv (width := w) (height := h)) Uloc
-        let Ω := multRegOpenNetEmbeddedAncilla (multRegTorusLegEquiv w h) ι Empty.elim
-        let R := multRegOpenNetScale G r (TorusVertex w h) (TorusLabelledBond w h) c
-        ‖Ω‖ = 1 ∧ R = Real.sqrt ((r : ℝ) ^ 2 * (Fintype.card G : ℝ) * c) ^ (3 * (w * h)) ∧
-          (∀ g h', ψf g h' ≠ 0 ∧ ψc g h' ≠ 0 ∧
-            Uren (ψf g h') = (R : ℂ) • physicalStateProduct (ψc g h') Ω ∧
-            Uren.symm (physicalStateProduct (ψc g h') Ω) = (R : ℂ)⁻¹ • ψf g h' ∧
-            Uren ((‖ψf g h'‖ : ℂ)⁻¹ • ψf g h') =
-              physicalStateProduct ((‖ψc g h'‖ : ℂ)⁻¹ • ψc g h') Ω) ∧
-          ∀ z : G × G → ℂ,
-            let x := ∑ p, z p • ψf p.1 p.2; let y := ∑ p, z p • ψc p.1 p.2
-            Uren x = (R : ℂ) • physicalStateProduct y Ω ∧
-              Uren.symm (physicalStateProduct y Ω) = (R : ℂ)⁻¹ • x ∧ (x ≠ 0 ↔ y ≠ 0) ∧
-              Uren ((‖x‖ : ℂ)⁻¹ • x) = physicalStateProduct ((‖y‖ : ℂ)⁻¹ • y) Ω := by
+    let Uren := openNetRenormUnitary (kitaevPeriodicTilingEquiv (width := w) (height := h)) Uloc
+    let Ω := multRegOpenNetEmbeddedAncilla (multRegTorusLegEquiv w h) ι Empty.elim
+    let R := multRegOpenNetScale G r (TorusVertex w h) (TorusLabelledBond w h) c
+    Uren ψf = (R : ℂ) • physicalStateProduct ψc Ω ∧
+      Uren.symm (physicalStateProduct ψc Ω) = (R : ℂ)⁻¹ • ψf := by
   classical
   dsimp only
-  let ψf := fun g h' ↦ WithLp.toLp 2 (torusGClosure (width := w * 2) (height := h * 2)
-    (multiplicityRegularMatrix G r) (fun t r' d l ↦ a ![t, r', d, l]) g h')
-  let ψc := fun g h' ↦ WithLp.toLp 2 (torusGClosure (width := w) (height := h)
-    (multiplicityRegularMatrix G r) (fun t r' d l ↦ a ![t, r', d, l]) g h')
-  let ι := multRegSurplusAncillaEmb ha
-  obtain ⟨c, hc, Uloc, hU, _⟩ := exists_localMultRegTwoByTwoAmbientUnitary a ha ι
   let tile := kitaevPeriodicTilingEquiv (width := w) (height := h)
   let Uren := openNetRenormUnitary tile Uloc
   let Ω := multRegOpenNetEmbeddedAncilla (multRegTorusLegEquiv w h) ι Empty.elim
   let R := multRegOpenNetScale G r (TorusVertex w h) (TorusLabelledBond w h) c
-  have hω : ‖Ω‖ = 1 := by
-    have hsq : ‖Ω‖ ^ 2 = 1 := by
-      rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
-        multRegOpenNetEmbeddedAncilla_inner]; simp
-    nlinarith [norm_nonneg Ω]
   have hRpos : 0 < R := multRegOpenNetScale_pos hc
-  have hRpow : R = Real.sqrt ((r : ℝ) ^ 2 * (Fintype.card G : ℝ) * c) ^ (3 * (w * h)) := by
-    have hV : Fintype.card (TorusVertex w h) = w * h := by simp [TorusVertex, ZMod.card]
-    have hE : Fintype.card (TorusLabelledBond w h) = 2 * (w * h) := by
-      simp [TorusLabelledBond, TorusVertex, ZMod.card, mul_comm]
-    have hbase : Real.sqrt ((Fintype.card G : ℝ) * (r : ℝ) ^ 4 * c ^ 3) *
-        Real.sqrt ((Fintype.card G : ℝ) * (r : ℝ)) ^ 2 =
-        Real.sqrt ((r : ℝ) ^ 2 * (Fintype.card G : ℝ) * c) ^ 3 := by
-      rw [Real.sq_sqrt (by positivity)]
-      refine (sq_eq_sq₀ (by positivity) (by positivity)).mp ?_
-      rw [mul_pow, Real.sq_sqrt (by positivity), ← pow_mul, mul_comm 3 2, pow_mul,
-        Real.sq_sqrt (by positivity)]; ring
-    unfold R multRegOpenNetScale
-    rw [hV, hE, pow_mul (Real.sqrt _) 2, ← mul_pow, hbase, ← pow_mul]
-  let bondEq : (TorusLabelledBond w h × Fin 2) ⊕ (TorusVertex w h × Fin 4) ≃
-      TorusLabelledBond (w * 2) (h * 2) :=
-    { toFun
-        | Sum.inl ((v, false), k) =>
-            (kitaevPeriodicTilingEquiv (v, if k = 0 then 0 else 1), false)
-        | Sum.inl ((v, true), k) =>
-            (kitaevPeriodicTilingEquiv (v, if k = 0 then 3 else 0), true)
-        | Sum.inr (v, 0) => (kitaevPeriodicTilingEquiv (v, 3), false)
-        | Sum.inr (v, 1) => (kitaevPeriodicTilingEquiv (v, 1), true)
-        | Sum.inr (v, 2) => (kitaevPeriodicTilingEquiv (v, 2), false)
-        | Sum.inr (v, 3) => (kitaevPeriodicTilingEquiv (v, 2), true)
-      invFun e := let p := kitaevPeriodicTilingEquiv.symm e.1
-        match e.2, p.2 with
-        | false, 0 => Sum.inl ((p.1, false), 0) | false, 1 => Sum.inl ((p.1, false), 1)
-        | false, 2 => Sum.inr (p.1, 2)          | false, 3 => Sum.inr (p.1, 0)
-        | true, 0 => Sum.inl ((p.1, true), 1)   | true, 1 => Sum.inr (p.1, 1)
-        | true, 2 => Sum.inr (p.1, 3)           | true, 3 => Sum.inl ((p.1, true), 0)
-      left_inv
-        | Sum.inl ((_, false), k) => by fin_cases k <;> simp
-        | Sum.inl ((_, true), k) => by fin_cases k <;> simp
-        | Sum.inr (_, i) => by fin_cases i <;> simp
-      right_inv := fun ⟨vf, b⟩ ↦ by
-        obtain ⟨⟨v, i⟩, rfl⟩ := kitaevPeriodicTilingEquiv.surjective vf
-        cases b <;> fin_cases i <;> simp }
-  have hcl (g h' : G) : Uren (ψf g h') = (R : ℂ) • physicalStateProduct (ψc g h') Ω := by
-    change Uren (WithLp.toLp 2 _) = (R : ℂ) • physicalStateProduct (WithLp.toLp 2 _) Ω
+  have hfwd : Uren (WithLp.toLp 2 (torusGClosure (width := w * 2) (height := h * 2)
+        (multiplicityRegularMatrix G r) (fun t r' d l ↦ a ![t, r', d, l]) g h')) =
+      (R : ℂ) • physicalStateProduct (WithLp.toLp 2 (torusGClosure (width := w) (height := h)
+        (multiplicityRegularMatrix G r) (fun t r' d l ↦ a ![t, r', d, l]) g h')) Ω := by
     rw [torusGClosure_multReg_eq_openNet, torusGClosure_multReg_eq_openNet]
     have hmain := multRegOpenNet_renorm (multRegTorusLegEquiv w h)
-      (multRegTorusLegEquiv (w * 2) (h * 2)) tile bondEq (torusClosedTwist w h g h')
-      (torusClosedTwist (w * 2) (h * 2) g h') a ι c Uloc hU Empty.elim Empty.elim ?_
+      (multRegTorusLegEquiv (w * 2) (h * 2)) tile (torusFineBondEquiv w h)
+      (torusClosedTwist w h g h') (torusClosedTwist (w * 2) (h * 2) g h') a ι c Uloc hU
+      Empty.elim Empty.elim ?_
     · let e0 : Empty → (G × Fin r) × (G × Fin r) := Empty.elim
       rw [show (Prod.fst ∘ e0) = Empty.elim from funext fun e ↦ e.elim,
         show (fun b : Empty ↦ ((e0 b).1.1⁻¹ * (e0 b).2.1, (e0 b).2.2)) = Empty.elim from
@@ -800,10 +719,84 @@ theorem exists_multRegTwoByTwoAmbientUnitary_torus [Fintype P] [DecidableEq P]
           ((kitaevDoubleCoordinateEquiv n).injective (h1.trans h2.symm)))
       fin_cases k <;> fin_cases j <;>
         simp [twoByTwoSiteLegs, openLegConfig, multRegTorusLegEquiv, torusClosedTwist,
-          openNetBondPackEquiv, bondEq, hR0, hR1, hR2, hR3, doubleCoord_sub0,
+          openNetBondPackEquiv, torusFineBondEquiv, hR0, hR1, hR2, hR3, doubleCoord_sub0,
           doubleCoord_sub1, ht0, kitaevDoubleCoordinateEquiv_seam,
           kitaevPeriodicTilingEquiv_symm_double, HSMul.hSMul, SMul.smul, multRegPairAct,
           multRegAct]
+  exact ⟨hfwd, Uren.injective <| by
+    rw [LinearIsometryEquiv.apply_symm_apply, map_smul, hfwd, smul_smul,
+      inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]⟩
+
+/-- **All-period (`w, h ≥ 1`) torus ambient unitary renormalization for every faithful fixed point
+`L_G^{⊕ r}` (`r ≥ 1`):** one translation-invariant local block unitary `Uloc ∈ U(P^4)` gives a
+unitary depth-1 matrix `Uamb = ⨂_v Uloc` extracting `(r |G|)`-dimensional Bell pairs on all
+`2 w h` coarse bonds for every closure `(g, h')` (forward and inverse, unnormalized and normalized)
+and every coherent superposition, with exact closed-form scale `(√(r^2 |G| c))^{3 w h}`.
+Source: SCP10, Observations 6.5–6.6, Definition 5.6, Theorem 5.9. -/
+theorem exists_multRegTwoByTwoAmbientUnitary_torus [Fintype P] [DecidableEq P]
+    {w h : ℕ} [NeZero w] [NeZero h]
+    (a : (Fin 4 → G × Fin r) → P → ℂ)
+    (ha : IsGIsometric (multRegLegRep G r (Fin 4)) (multRegSiteMap a)) :
+    let ψf := fun g h' ↦ WithLp.toLp 2 (torusGClosure (width := w * 2) (height := h * 2)
+      (multiplicityRegularMatrix G r) (fun t r' d l ↦ a ![t, r', d, l]) g h')
+    let ψc := fun g h' ↦ WithLp.toLp 2 (torusGClosure (width := w) (height := h)
+      (multiplicityRegularMatrix G r) (fun t r' d l ↦ a ![t, r', d, l]) g h')
+    ∃ c : ℝ, 0 < c ∧ ∃ ι : (Fin 4 → G × Fin r) ↪ (Fin 3 → P),
+      ∃ Uloc : Matrix.unitaryGroup (Fin 4 → P) ℂ,
+        let tile := kitaevPeriodicTilingEquiv (width := w) (height := h)
+        let Uamb := openNetAmbientMatrix (P := P) tile
+          (Uloc : Matrix (Fin 4 → P) (Fin 4 → P) ℂ)
+        let Uren := openNetRenormUnitary tile Uloc
+        let Ω := multRegOpenNetEmbeddedAncilla (multRegTorusLegEquiv w h) ι Empty.elim
+        let R := multRegOpenNetScale G r (TorusVertex w h) (TorusLabelledBond w h) c
+        (Uambᴴ * Uamb = 1 ∧ Uamb * Uambᴴ = 1) ∧ ‖Ω‖ = 1 ∧
+          R = Real.sqrt ((r : ℝ) ^ 2 * (Fintype.card G : ℝ) * c) ^ (3 * (w * h)) ∧
+          (∀ g h', ψf g h' ≠ 0 ∧ ψc g h' ≠ 0 ∧
+            Uren (ψf g h') = (R : ℂ) • physicalStateProduct (ψc g h') Ω ∧
+            Uren.symm (physicalStateProduct (ψc g h') Ω) = (R : ℂ)⁻¹ • ψf g h' ∧
+            Uren ((‖ψf g h'‖ : ℂ)⁻¹ • ψf g h') =
+              physicalStateProduct ((‖ψc g h'‖ : ℂ)⁻¹ • ψc g h') Ω ∧
+            Uren.symm (physicalStateProduct ((‖ψc g h'‖ : ℂ)⁻¹ • ψc g h') Ω) =
+              (‖ψf g h'‖ : ℂ)⁻¹ • ψf g h') ∧
+          ∀ z : G × G → ℂ,
+            let x := ∑ p, z p • ψf p.1 p.2; let y := ∑ p, z p • ψc p.1 p.2
+            Uren x = (R : ℂ) • physicalStateProduct y Ω ∧
+              Uren.symm (physicalStateProduct y Ω) = (R : ℂ)⁻¹ • x ∧ (x ≠ 0 ↔ y ≠ 0) ∧
+              Uren ((‖x‖ : ℂ)⁻¹ • x) = physicalStateProduct ((‖y‖ : ℂ)⁻¹ • y) Ω := by
+  classical
+  dsimp only
+  let ψf := fun g h' ↦ WithLp.toLp 2 (torusGClosure (width := w * 2) (height := h * 2)
+    (multiplicityRegularMatrix G r) (fun t r' d l ↦ a ![t, r', d, l]) g h')
+  let ψc := fun g h' ↦ WithLp.toLp 2 (torusGClosure (width := w) (height := h)
+    (multiplicityRegularMatrix G r) (fun t r' d l ↦ a ![t, r', d, l]) g h')
+  let ι := multRegSurplusAncillaEmb ha
+  obtain ⟨c, hc, Uloc, hU, _⟩ := exists_localMultRegTwoByTwoAmbientUnitary a ha ι
+  let tile := kitaevPeriodicTilingEquiv (width := w) (height := h)
+  let Uren := openNetRenormUnitary tile Uloc
+  let Ω := multRegOpenNetEmbeddedAncilla (multRegTorusLegEquiv w h) ι Empty.elim
+  let R := multRegOpenNetScale G r (TorusVertex w h) (TorusLabelledBond w h) c
+  have hUamb := openNetAmbientMatrix_mem_unitaryGroup (P := P) tile Uloc
+  have hω : ‖Ω‖ = 1 := by
+    have hsq : ‖Ω‖ ^ 2 = 1 := by
+      rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
+        multRegOpenNetEmbeddedAncilla_inner]; simp
+    nlinarith [norm_nonneg Ω]
+  have hRpos : 0 < R := multRegOpenNetScale_pos hc
+  have hRpow : R = Real.sqrt ((r : ℝ) ^ 2 * (Fintype.card G : ℝ) * c) ^ (3 * (w * h)) := by
+    have hV : Fintype.card (TorusVertex w h) = w * h := by simp [TorusVertex, ZMod.card]
+    have hE : Fintype.card (TorusLabelledBond w h) = 2 * (w * h) := by
+      simp [TorusLabelledBond, TorusVertex, ZMod.card, mul_comm]
+    have hbase : Real.sqrt ((Fintype.card G : ℝ) * (r : ℝ) ^ 4 * c ^ 3) *
+        Real.sqrt ((Fintype.card G : ℝ) * (r : ℝ)) ^ 2 =
+        Real.sqrt ((r : ℝ) ^ 2 * (Fintype.card G : ℝ) * c) ^ 3 := by
+      rw [Real.sq_sqrt (by positivity)]
+      refine (sq_eq_sq₀ (by positivity) (by positivity)).mp ?_
+      rw [mul_pow, Real.sq_sqrt (by positivity), ← pow_mul, mul_comm 3 2, pow_mul,
+        Real.sq_sqrt (by positivity)]; ring
+    unfold R multRegOpenNetScale
+    rw [hV, hE, pow_mul (Real.sqrt _) 2, ← mul_pow, hbase, ← pow_mul]
+  have hcl (g h' : G) :=
+    multRegTwoByTwoRenormUnitary_torus (w := w) (h := h) a ι c hc Uloc hU g h'
   have hne {w' h'' : ℕ} [NeZero w'] [NeZero h''] (g h' : G) :
       WithLp.toLp 2 (torusGClosure (width := w') (height := h'') (multiplicityRegularMatrix G r)
         (fun t r' d l ↦ a ![t, r', d, l]) g h') ≠ 0 := by
@@ -811,16 +804,18 @@ theorem exists_multRegTwoByTwoAmbientUnitary_torus [Fintype P] [DecidableEq P]
     have hLI := haInj.linearIndependent_torusGClosureClass_of_isSemiRegular
       (width := w') (height := h'') (isSemiRegular_multiplicityRegularMatrix G r)
     exact fun h0 ↦ hLI.ne_zero (pairConjugacyClass G (g, h')) (congrArg WithLp.ofLp h0)
-  refine ⟨c, hc, ι, Uloc, hω, hRpow, fun g h' ↦ ?_, fun z ↦ ?_⟩
-  · have hfwd := hcl g h'
-    refine ⟨hne g h', hne g h', hfwd, Uren.injective ?_,
-      LinearIsometry.normalized_physicalStateProduct Uren.toLinearIsometry (ψf g h') (ψc g h') Ω
-        hRpos hω hfwd⟩
-    rw [LinearIsometryEquiv.apply_symm_apply, map_smul, hfwd, smul_smul,
-      inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]
+  refine ⟨c, hc, ι, Uloc,
+    ⟨by simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp hUamb,
+     by simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hUamb⟩,
+    hω, hRpow, fun g h' ↦ ?_, fun z ↦ ?_⟩
+  · obtain ⟨hfwd, hinv⟩ := hcl g h'
+    have hnorm := LinearIsometry.normalized_physicalStateProduct Uren.toLinearIsometry
+      (ψf g h') (ψc g h') Ω hRpos hω hfwd
+    exact ⟨hne g h', hne g h', hfwd, hinv, hnorm,
+      Uren.injective (by rw [LinearIsometryEquiv.apply_symm_apply]; exact hnorm.symm)⟩
   · obtain ⟨hcoh, hiff, hcnorm⟩ := LinearIsometry.coherent_physicalStateProduct
       Uren.toLinearIsometry (fun p : G × G ↦ ψf p.1 p.2) (fun p : G × G ↦ ψc p.1 p.2) Ω
-      hRpos hω (fun p ↦ hcl p.1 p.2) z
+      hRpos hω (fun p ↦ (hcl p.1 p.2).1) z
     have hcoh' : Uren (∑ p, z p • ψf p.1 p.2) =
         (R : ℂ) • physicalStateProduct (∑ p, z p • ψc p.1 p.2) Ω := hcoh
     refine ⟨hcoh', Uren.injective ?_, hiff, hcnorm⟩
@@ -828,4 +823,111 @@ theorem exists_multRegTwoByTwoAmbientUnitary_torus [Fintype P] [DecidableEq P]
       inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]
 
 end MultiplicityRegularTorus
+
+/-! ### Multiplicity-one (`r = 1`) bridge for regular four-leg tensors -/
+
+section RegularMultiplicityOneBridge
+variable {G P : Type*}
+
+/-- Canonical identification `G ≃ G × Fin 1` embedding the regular model at `r = 1`. SCP10, 6.6. -/
+def multRegOneEquiv (G : Type*) : G ≃ G × Fin 1 where
+  toFun g := (g, 0)
+  invFun p := p.1
+  left_inv _ := rfl
+  right_inv := fun ⟨_, _⟩ ↦ Prod.ext rfl (Subsingleton.elim _ _)
+
+/-- Lift a regular four-leg tensor `a : (Fin 4 → G) → P → ℂ` to `r = 1`. SCP10, Obs. 6.6. -/
+def multRegOneSite (a : (Fin 4 → G) → P → ℂ) : (Fin 4 → G × Fin 1) → P → ℂ :=
+  fun η s ↦ a (fun i ↦ (η i).1) s
+
+/-- Lift a surplus embedding `(Fin 4 → G) ↪ (Fin 3 → P)` to `r = 1`. SCP10, Obs. 6.6. -/
+def multRegOneEmb (ι : (Fin 4 → G) ↪ (Fin 3 → P)) : (Fin 4 → G × Fin 1) ↪ (Fin 3 → P) where
+  toFun η := ι (fun i ↦ (η i).1)
+  inj' _ _ h := funext fun i ↦ Prod.ext (congrFun (ι.injective h) i) (Subsingleton.elim _ _)
+
+/-- Closure-independent unit product of `2 w h` coarse-bond Bell pairs embedded locally into
+`3 w h` ancilla spins (`r = 1` specialization of `multRegOpenNetEmbeddedAncilla`).
+Source: SCP10, Observations 6.5–6.6, lines 1865–1909. -/
+abbrev twoByTwoEmbeddedBellState {width height : ℕ} [NeZero width] [NeZero height]
+    [Group G] [Fintype G] [DecidableEq P] (ι : (Fin 4 → G) ↪ (Fin 3 → P)) :
+    EuclideanSpace ℂ (TorusVertex width height → Fin 3 → P) :=
+  multRegOpenNetEmbeddedAncilla (multRegTorusLegEquiv width height) (multRegOneEmb ι) Empty.elim
+
+/-- `twoByTwoEmbeddedBellState ι` has unit norm for all `width, height ≥ 1`. SCP10, Obs. 6.5. -/
+theorem norm_twoByTwoEmbeddedBellState {width height : ℕ} [NeZero width] [NeZero height]
+    [Group G] [Fintype G] [Fintype P] [DecidableEq P]
+    (ι : (Fin 4 → G) ↪ (Fin 3 → P)) :
+    ‖twoByTwoEmbeddedBellState (width := width) (height := height) ι‖ = 1 := by
+  classical
+  have hsq : ‖twoByTwoEmbeddedBellState (width := width) (height := height) ι‖ ^ 2 = 1 := by
+    rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ), multRegOpenNetEmbeddedAncilla_inner]; simp
+  nlinarith [norm_nonneg (twoByTwoEmbeddedBellState (width := width) (height := height) ι)]
+
+/-- A four-leg regular `G`-isometric tensor lifts to an `L_G^{⊕ 1}`-isometric tensor. SCP10. -/
+theorem isGIsometric_multRegOneSite [Group G] [Fintype G] [Fintype P] {a : (Fin 4 → G) → P → ℂ}
+    (ha : IsGIsometric (regularLegRepresentation (Fin 4)) (regularSiteMap a)) :
+    IsGIsometric (multRegLegRep G 1 (Fin 4)) (multRegSiteMap (multRegOneSite a)) := by
+  let E : (Fin 4 → G × Fin 1) ≃ (Fin 4 → G) :=
+    ((Equiv.refl (Fin 4)).arrowCongr (multRegOneEquiv G)).symm
+  refine ha.of_coordinateEquiv E (Equiv.refl P) (fun g x ↦ funext fun η ↦ ?_)
+    (fun x ↦ funext fun s ↦ ?_)
+  · simp [E, multRegOneEquiv, multRegLegRep, regularLegRepresentation_apply]; rfl
+  · exact (E.symm.sum_comp fun η : Fin 4 → G × Fin 1 ↦ a (fun i ↦ (η i).1) s * x η).symm
+
+/-- Canonical ancilla embedding `(Fin 4 → G) ↪ (Fin 3 → P)` via `r = 1`. SCP10, Obs. 6.6. -/
+def regularFourLegSurplusAncillaEmb [Group G] [Fintype G] [Fintype P] {a : (Fin 4 → G) → P → ℂ}
+    (ha : IsGIsometric (regularLegRepresentation (Fin 4)) (regularSiteMap a)) :
+    (Fin 4 → G) ↪ (Fin 3 → P) :=
+  ((Equiv.refl (Fin 4)).arrowCongr (multRegOneEquiv G)).toEmbedding.trans
+    (multRegSurplusAncillaEmb (isGIsometric_multRegOneSite ha))
+
+/-- Native torus closures of `multRegOneSite a` equal those of `a` under `leftRegularMatrix G`. -/
+theorem torusGClosure_multRegOneSite [Group G] [Fintype G] [DecidableEq G]
+    {w h : ℕ} [NeZero w] [NeZero h] (a : (Fin 4 → G) → P → ℂ) (g h' : G) :
+    torusGClosure (width := w) (height := h) (multiplicityRegularMatrix G 1)
+        (fun t r' d l ↦ multRegOneSite a ![t, r', d, l]) g h' =
+      torusGClosure (width := w) (height := h) (leftRegularMatrix G)
+        (fun t r' d l ↦ a ![t, r', d, l]) g h' := by
+  let eT := Equiv.piCongrRight fun _ : TorusVertex w h ↦
+    (multRegOneEquiv G).prodCongr ((multRegOneEquiv G).prodCongr
+      ((multRegOneEquiv G).prodCongr (multRegOneEquiv G)))
+  funext σ; unfold torusGClosure torusBondNetwork
+  rw [← eT.sum_comp]
+  refine Finset.sum_congr rfl fun β _ ↦ congrArg₂ (· * ·) (Finset.prod_congr rfl fun v _ ↦ ?_)
+    (Finset.prod_congr rfl fun v _ ↦ congrArg (a · (σ v)) (funext fun i ↦ by fin_cases i <;> rfl))
+  have hM (k : G) (x y : G) :
+      multiplicityRegularMatrix G 1 k (x, (0 : Fin 1)) (y, (0 : Fin 1)) =
+        leftRegularMatrix G k x y := by
+    simp [multiplicityRegularMatrix_apply, leftRegularMatrix_apply, multRegAct]
+  have hH : torusHorizontalClosure (multiplicityRegularMatrix G 1) h' v
+      ((eT β v).2.1) ((eT β v).1) =
+      torusHorizontalClosure (leftRegularMatrix G) h' v (β v).2.1 (β v).1 := by
+    unfold torusHorizontalClosure; split_ifs
+    · exact hM h' _ _
+    · simp [eT, multRegOneEquiv, Matrix.one_apply]
+  have hV : torusVerticalClosure (multiplicityRegularMatrix G 1) g v
+      ((eT β v).2.2.2) ((eT β v).2.2.1) =
+      torusVerticalClosure (leftRegularMatrix G) g v (β v).2.2.2 (β v).2.2.1 := by
+    unfold torusVerticalClosure; split_ifs
+    · exact hM g _ _
+    · simp [eT, multRegOneEquiv, Matrix.one_apply]
+  rw [hH, hV]
+
+/-- Open-network state of `multRegOneSite a` equals the regular open-network sum. SCP10, 6.6. -/
+theorem multRegOpenNetState_one [Group G] [Fintype G] {V E B : Type*} [Fintype V] [Fintype E]
+    [DecidableEq E] (leg : (E × Bool) ⊕ B ≃ V × Fin 4) (tw : E → G)
+    (a : (Fin 4 → G) → P → ℂ) (β : B → G) :
+    multRegOpenNetState leg tw (multRegOneSite a) (fun b ↦ (β b, 0)) =
+      WithLp.toLp 2 fun σ ↦ ∑ η : E → G, ∏ v : V, a (openLegConfig leg tw η β v) (σ v) := by
+  let eE : (E → G) ≃ (E → G × Fin 1) := (Equiv.refl E).arrowCongr (multRegOneEquiv G)
+  apply WithLp.ofLp_injective 2; funext σ
+  change (∑ η : E → G × Fin 1, _) = _
+  rw [← eE.sum_comp]
+  refine Finset.sum_congr rfl fun η _ ↦ Finset.prod_congr rfl fun v _ ↦ ?_
+  refine congrArg (a · (σ v)) (funext fun j ↦ ?_)
+  unfold openLegConfig; cases leg.symm (v, j) with
+  | inl eb => rcases eb with ⟨e, b⟩; cases b <;> rfl
+  | inr b => rfl
+
+end RegularMultiplicityOneBridge
 end TNLean.PEPS

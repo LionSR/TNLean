@@ -1804,7 +1804,9 @@ For SCP10, arXiv:1001.3807:
 records the proved normalized original-tensor reblocking on untwisted coarse
 tori for all positive periods $w,h\ge 1$ (`RegularTwoByTwoMultigraphFixedPoint.lean`),
 its homogeneous ambient physical-space unitary renormalization equivalence
-(`RegularTwoByTwoAmbientUnitary.lean`), the site-dependent / inhomogeneous
+across all multiplicities $r\ge 1$ (`MultiplicityRegularTwoByTwoUnitary.lean`,
+`MultiplicityRegularTwoByTwoGeometries.lean`, `TwoByTwoTilingGeometry.lean`),
+the site-dependent / inhomogeneous
 depth-1 ambient unitary renormalization across closed tori, open rectangles,
 and horizontally twisted cylinders (`RegularTwoByTwoInhomogeneousUnitary.lean`),
 the full excited-spectrum parent-Hamiltonian operator analysis — sharp
@@ -1832,7 +1834,9 @@ records the single block-local map for every native closure and coherent
 sum across all positive coarse periods $w,h\ge 1$ (`RegularTwoByTwoMultigraphFixedPoint.lean`),
 its homogeneous ambient physical-space unitary renormalization equivalence and
 exact parent ground-space and orthogonal-projector conjugation for $w,h\ge 2$
-(`RegularTwoByTwoAmbientUnitary.lean`), the full site-dependent / inhomogeneous
+across all multiplicities $r\ge 1$ (`MultiplicityRegularTwoByTwoUnitary.lean`,
+`MultiplicityRegularTwoByTwoGeometries.lean`, `TwoByTwoTilingGeometry.lean`),
+the full site-dependent / inhomogeneous
 depth-1 ambient unitary renormalization across closed twisted tori, open
 rectangles, horizontally twisted cylinders, and disordered-to-fixed-point
 ground-sector equivalence (`RegularTwoByTwoInhomogeneousUnitary.lean`), the

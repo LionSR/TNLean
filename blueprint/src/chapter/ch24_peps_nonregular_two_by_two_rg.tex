@@ -238,7 +238,9 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
 
 \begin{lemma}[Local depth-1 ambient unitary for multiplicity-$r$ regular tensors]%
     \label{lem:peps_mult_reg_local_unitary}
-    \lean{TNLean.PEPS.exists_localMultRegTwoByTwoAmbientUnitary}
+    \lean{TNLean.PEPS.exists_multRegSiteGram,
+        TNLean.PEPS.multRegTwoByTwoEmbeddedSurplusMatrix_gram,
+        TNLean.PEPS.exists_localMultRegTwoByTwoAmbientUnitary}
     \leanok
     \uses{def:peps_mult_reg_four_leg}
     Let $A$ be a four-leg $L_G^{\oplus r}$-isometric tensor ($r\ge1$) with
@@ -275,16 +277,18 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     (\ref{eq:peps_mult_reg_local_unitary}).
 \end{proof}
 
-\begin{definition}[Open four-valent $L_G^{\oplus r}$ network contraction and renormalization step]%
+\begin{definition}[Open four-valent $L_G^{\oplus r}$ network contraction, renormalization, and orbit dimension]%
     \label{def:peps_mult_reg_open_net}
     \lean{TNLean.PEPS.multRegOpenNetState,
         TNLean.PEPS.multRegOpenNetEmbeddedAncilla,
         TNLean.PEPS.multRegOpenNetScale,
         TNLean.PEPS.multRegOpenNetScale_pos,
         TNLean.PEPS.multRegOpenNetEmbeddedAncilla_inner,
-        TNLean.PEPS.multRegOpenNet_renorm}
+        TNLean.PEPS.multRegOpenNet_renorm,
+        TNLean.PEPS.multRegOpenNet_subgroup_gram_dim,
+        TNLean.PEPS.multRegOpenNet_subspace_map}
     \leanok
-    \uses{def:peps_open_four_valent_network,def:peps_mult_reg_four_leg,lem:peps_mult_reg_local_unitary}
+    \uses{def:peps_open_four_valent_network,def:peps_mult_reg_four_leg,lem:peps_mult_reg_local_unitary,lem:peps_product_right_projector}
     On any finite four-valent graph $(V,E,B)$ with interior edges $E$
     carrying seam twists $t_e\in G$ and open boundary half-edges $B$, the
     $L_G^{\oplus r}$ open-network state $\ket{\Psi^{(r)}(t,\beta)}$ contracts
@@ -315,7 +319,13 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     unitary $U_{\mathrm{ren}}=\bigotimes_{v\in V}U_{\mathrm{loc}}$ maps the
     fine open-network state $\ket{\Psi_f^{(r)}(t_f,\beta_f)}$ to
     $R^{(r)}_{V,E}(c)\,\ket{\Psi_c^{(r)}(t,\beta_1)}
-        \otimes\ket{\Omega^{(r)}(\delta)}$.
+        \otimes\ket{\Omega^{(r)}(\delta)}$ and maps the span of fine boundary
+    states onto the tensor product of the coarse boundary span with
+    $\operatorname{span}\{\ket{\Omega^{(r)}(\delta)}\}$. Moreover, whenever
+    $B\neq\emptyset$ and interior-bond twist compatibility holds precisely for
+    constant gauge functions in a subgroup $H\le G$, every state
+    $\ket{\Psi^{(r)}(t,\beta)}$ is nonzero, $H$-invariant, and the boundary-to-bulk
+    image satisfies $\dim\operatorname{Im}\cdot|H|=(|G|r)^{|B|}$.
 \end{definition}
 \begin{proof}\leanok
     \uses{def:peps_mult_reg_four_leg,lem:peps_mult_reg_local_unitary}
@@ -328,56 +338,71 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     pairs and transfers the paired boundary labels to $(\beta_1,\delta)$.
 \end{proof}
 
-\begin{lemma}[Torus-leg coordinates and boundary splitting for $L_G^{\oplus r}$]%
+\begin{lemma}[Torus, open-rectangle, and cylinder renormalization steps and image dimensions for $L_G^{\oplus r}$]%
     \label{lem:peps_mult_reg_torus_coords}
     \lean{TNLean.PEPS.isGIsometric_torusLegRep_of_multRegFourLeg,
         TNLean.PEPS.multRegTorusLegEquiv,
+        TNLean.PEPS.torusGClosure_multReg_eq_openNet,
+        TNLean.PEPS.multRegTwoByTwoRenormUnitary_torus,
         TNLean.PEPS.multRegSplitBoundary,
-        TNLean.PEPS.multRegBoundarySurplus}
+        TNLean.PEPS.multRegBoundarySurplus,
+        TNLean.PEPS.multRegOpenRect_renorm,
+        TNLean.PEPS.multRegOpenRectBoundaryImage,
+        TNLean.PEPS.finrank_multRegOpenRectBoundaryImage,
+        TNLean.PEPS.multRegCyl_renorm,
+        TNLean.PEPS.multRegCylBoundaryImage,
+        TNLean.PEPS.finrank_multRegCylBoundaryImage_mul_centralizer,
+        TNLean.PEPS.finrank_multRegCylBoundaryImage_one}
     \leanok
-    \uses{def:peps_mult_reg_four_leg}
+    \uses{def:peps_mult_reg_four_leg,def:peps_mult_reg_open_net}
     Every four-leg $L_G^{\oplus r}$-isometric site tensor $A$ is also
     $L_G^{\oplus r}$-isometric for the four-leg torus representation
     $(L_G^{\oplus r})^{\otimes 4}$ under the identification of ordered
     four-tuples $(t,r',b,l)$ with indexed legs $\{0,1,2,3\}$. For any positive
-    periods $w,h\ge1$, the four-valent incidence bijection
-    $((\mathbb Z_w\times\mathbb Z_h\times\{0,1\})\times\{0,1\})\sqcup\emptyset
-        \simeq(\mathbb Z_w\times\mathbb Z_h)\times\{0,1,2,3\}$
-    identifies the two endpoints of each horizontal and vertical bond of a
-    single $w\times h$ torus with the four incident site legs at each vertex.
-    Given any boundary-pairing bijection $e_B:B\times\{0,1\}\simeq B_f$, every
-    paired coarse boundary assignment $\beta:B\to(G\times\{0,\dots,r-1\})^2$
-    unpacks along $e_B$ to a fine boundary assignment
-    $B_f\to G\times\{0,\dots,r-1\}$ sending $e_B(b,0)\mapsto(\beta(b))_1$ and
-    $e_B(b,1)\mapsto(\beta(b))_2$, with $G$-invariant relative surplus
-    $\delta_b=(g_1^{-1}g_2,a_2)$ for $\beta(b)=((g_1,a_1),(g_2,a_2))$.
+    periods $w,h\ge1$, the four-valent incidence bijection identifies the two
+    endpoints of each horizontal and vertical bond of a single $w\times h$
+    torus with the four incident site legs at each vertex, matching every
+    native torus closure with the closed open-network state and yielding the
+    deterministic depth-$1$ torus renormalization step. Given any
+    boundary-pairing bijection $e_B:B\times\{0,1\}\simeq B_f$, every paired
+    coarse boundary assignment $\beta:B\to(G\times\{0,\dots,r-1\})^2$ unpacks
+    along $e_B$ to a fine boundary assignment with $G$-invariant relative
+    surplus $\delta_b=(g_1^{-1}g_2,a_2)$, yielding the deterministic
+    open-rectangle and twisted-cylinder renormalization steps together with
+    exact boundary-image dimensions
+    $\dim\operatorname{Im}(\Psi^{\mathrm{open}})=|G|^{2(w+h)-1}r^{2(w+h)}$
+    and the non-abelian centralizer law
+    $\dim\operatorname{Im}(\Psi^{\mathrm{cyl}}(g))\cdot|Z_G(g)|=(|G|r)^{2w}$
+    (specializing at $g=1$ to $|G|^{2w-1}r^{2w}$).
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:peps_mult_reg_four_leg}
+    \uses{def:peps_mult_reg_four_leg,def:peps_mult_reg_open_net}
     Identifying each ordered four-tuple $(t,r',b,l)$ with the leg function
     $0\mapsto t$, $1\mapsto r'$, $2\mapsto b$, $3\mapsto l$ is a
-    $G$-equivariant coordinate bijection preserving $G$-isometry. The torus
-    incidence map pairs each horizontal bond $((x,y),0)$ with legs $(x,y;1)$
-    and $(x+1,y;3)$ and each vertical bond $((x,y),1)$ with legs $(x,y+1;2)$
-    and $(x,y;0)$, yielding a bijection. Finally, $(g_1^{-1}g_2,a_2)$ is
-    manifestly invariant under simultaneous left multiplication
-    $(g_1,g_2)\mapsto(kg_1,kg_2)$.
+    $G$-equivariant coordinate bijection preserving $G$-isometry. The torus,
+    open-rectangle, and cylinder bond-packing bijections match fine and block
+    leg configurations, so Definition~\ref{def:peps_mult_reg_open_net} yields
+    each deterministic renormalization step; applying the orbit-dimension law
+    with $H=G$ on the open rectangle and $H=Z_G(g)$ on the twisted cylinder
+    gives the exact boundary-image dimensions.
 \end{proof}
 
 \begin{theorem}[Depth-1 ambient unitary two-by-two RG for all multiplicity-$r$ regular geometries]%
     \label{thm:peps_mult_reg_two_by_two_geometries}
     \lean{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_torus,
         TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_parentGroundSpace,
+        TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_plaquetteProjectorGroundSpace,
         TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_openRect,
         TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_cylinder}
     \leanok
-    \uses{def:peps_mult_reg_rep,def:peps_mult_reg_open_net,lem:peps_mult_reg_torus_coords,def:peps_open_rect_ambient_unitary,def:peps_cyl_ambient_unitary,def:peps_torus_labelled_network_plaquette}
+    \uses{def:peps_mult_reg_rep,def:peps_mult_reg_open_net,lem:peps_mult_reg_torus_coords,def:peps_open_four_valent_network,def:peps_torus_labelled_network_plaquette}
     Let $G$ be a finite group, $r\ge1$, $A$ a four-leg $L_G^{\oplus r}$-isometric
     tensor on a finite physical space $P$, and $w,h\ge1$. There exist $c>0$, a
     surplus embedding $\iota:(G\times\{0,\dots,r-1\})^4\hookrightarrow P^3$,
     and a closure- and boundary-independent local ambient unitary
     $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ such that the depth-1 global ambient
-    unitary $U_{\mathrm{ren}}=\bigotimes_v U_{\mathrm{loc}}$ satisfies:
+    unitary $U_{\mathrm{ren}}=\bigotimes_v U_{\mathrm{loc}}$ (with unitary
+    ambient matrix $U_{\mathrm{amb}}$) satisfies:
     \begin{enumerate}
         \item \emph{Twisted tori ($w,h\ge1$):} with unit Bell ancilla
               $\ket{\Omega}$ ($\|\Omega\|=1$) and positive closed-form scale
@@ -386,15 +411,16 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
                   =(\sqrt{r^2|G|c})^{3wh}$,
               every fine and coarse twisted closure is nonvanishing
               ($\ket{\Psi_f(g,h')}\neq0$, $\ket{\Psi_c(g,h')}\neq0$) and
-              satisfies bidirectional unnormalized transport
+              satisfies bidirectional unnormalized and normalized transport
               $U_{\mathrm{ren}}\ket{\Psi_f(g,h')}
                   =R_{w,h}^{(r)}(c)\ket{\Psi_c(g,h')}\otimes\ket{\Omega}$,
               $U_{\mathrm{ren}}^\dagger(\ket{\Psi_c(g,h')}\otimes\ket{\Omega})
-                  =(R_{w,h}^{(r)}(c))^{-1}\ket{\Psi_f(g,h')}$ and forward
-              normalized transport
+                  =(R_{w,h}^{(r)}(c))^{-1}\ket{\Psi_f(g,h')}$,
               $U_{\mathrm{ren}}\ket{\widehat\Psi_f(g,h')}
-                  =\ket{\widehat\Psi_c(g,h')}\otimes\ket{\Omega}$; likewise,
-              for arbitrary coherent superpositions
+                  =\ket{\widehat\Psi_c(g,h')}\otimes\ket{\Omega}$, and
+              $U_{\mathrm{ren}}^\dagger(\ket{\widehat\Psi_c(g,h')}\otimes\ket{\Omega})
+                  =\ket{\widehat\Psi_f(g,h')}$; likewise, for arbitrary
+              coherent superpositions
               $x=\sum_{g,h'}z_{g,h'}\ket{\Psi_f(g,h')}$ and
               $y=\sum_{g,h'}z_{g,h'}\ket{\Psi_c(g,h')}$,
               $U_{\mathrm{ren}}x=R_{w,h}^{(r)}(c)\,y\otimes\ket{\Omega}$,
@@ -404,50 +430,93 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         \item \emph{Parent ground spaces ($w,h\ge2$):} specializing to
               $P=\{0,\dots,d-1\}$ ($d\in\N$), for any complete positive
               four-spin labelled plaquette parent Hamiltonians $H_f,H_c$ on
-              $(2w)\times(2h)$ and $w\times h$ tori with orthogonal
+              $(2w)\times(2h)$ and $w\times h$ tori (and in particular the
+              canonical plaquette-projector Hamiltonians) with orthogonal
               ground-space projectors $P_f,P_c$ onto $\ker H_f,\ker H_c$, we
               have $U_{\mathrm{ren}}(\ker H_f)=(\ker H_c)\otimes\C\ket{\Omega}$,
-              $U_{\mathrm{ren}}P_f U_{\mathrm{ren}}^\dagger
-                  =P_c\otimes\ketbra{\Omega}{\Omega}$, an induced Hilbert-space
-              unitary isomorphism $\Phi:\ker H_f\xrightarrow{\sim}\ker H_c$
-              satisfying $U_{\mathrm{ren}}x=\Phi(x)\otimes\ket{\Omega}$ for all
-              $x\in\ker H_f$, and $\dim\ker H_f=\dim\ker H_c$ equals the number
-              of commuting pair-conjugacy classes of $G$.
+              $M H_f M^\dagger\ge0$,
+              $\ker(M H_f M^\dagger)=(\ker H_c)\otimes\C\ket{\Omega}$,
+              $M P_f M^\dagger=P_c\otimes\ketbra{\Omega}{\Omega}$, an induced
+              Hilbert-space unitary isomorphism
+              $\Phi:\ker H_f\xrightarrow{\sim}\ker H_c$ preserving normalized
+              commuting closures, and $\dim\ker H_f=\dim\ker H_c$ equals the
+              number of commuting pair-conjugacy classes of $G$.
         \item \emph{Open rectangles ($w,h\ge1$):} with orthonormal ancilla
-              family $\{\ket{\Omega^{\mathrm{rect}}(\delta)}\}$ of cardinality
+              family $\{\ket{\Omega^{\mathrm{rect}}(\delta)}\}$ spanning
+              $\mathcal L_{\mathrm{anc}}^{\mathrm{rect}}$ of dimension
               $(r|G|)^{2(w+h)}$ and scale
               $(\sqrt{|G|r^4c^3})^{wh}(\sqrt{|G|r})^{2wh-w-h}$, every fine
-              boundary state maps onto the corresponding coarse boundary state
-              tensored with $\ket{\Omega^{\mathrm{rect}}(\delta)}$.
+              boundary state and coherent superposition transforms
+              bidirectionally (unnormalized and normalized) and
+              $U_{\mathrm{ren}}(\operatorname{Im}\Psi_f^{\mathrm{open}})
+                  =\operatorname{Im}\Psi_c^{\mathrm{open}}
+                  \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{rect}}$ with
+              dimension factorization
+              $|G|^{4(w+h)-1}r^{4(w+h)}=(|G|^{2(w+h)-1}r^{2(w+h)})(r|G|)^{2(w+h)}$.
         \item \emph{Twisted cylinders ($w,h\ge1$):} with twist-independent
               orthonormal ancilla family
-              $\{\ket{\Omega^{\mathrm{cyl}}(\delta)}\}$ of cardinality
+              $\{\ket{\Omega^{\mathrm{cyl}}(\delta)}\}$ spanning
+              $\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}$ of dimension
               $(r|G|)^{2w}$ and scale
-              $(\sqrt{|G|r^4c^3})^{wh}(\sqrt{|G|r})^{2wh-w}$, every horizontal
-              twist $g\in G$ and fine boundary configuration maps onto the
-              coarse twisted cylinder state tensored with
-              $\ket{\Omega^{\mathrm{cyl}}(\delta)}$.
+              $(\sqrt{|G|r^4c^3})^{wh}(\sqrt{|G|r})^{2wh-w}$, for every
+              horizontal twist $g\in G$, every fine boundary state and coherent
+              superposition transforms bidirectionally (unnormalized and
+              normalized) and
+              $U_{\mathrm{ren}}(\operatorname{Im}\Psi_f^{\mathrm{cyl}}(g))
+                  =\operatorname{Im}\Psi_c^{\mathrm{cyl}}(g)
+                  \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}$ alongside
+              $\dim\operatorname{Im}\Psi_c^{\mathrm{cyl}}(g)\cdot|Z_G(g)|=(r|G|)^{2w}$,
+              $\dim\operatorname{Im}\Psi_f^{\mathrm{cyl}}(g)\cdot|Z_G(g)|=(r|G|)^{4w}$,
+              and untwisted dimensions $|G|^{4w-1}r^{4w}$ and $|G|^{2w-1}r^{2w}$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{def:peps_mult_reg_rep,lem:peps_mult_reg_local_unitary,def:peps_mult_reg_open_net,lem:peps_mult_reg_torus_coords,def:peps_open_rect_ambient_unitary,def:peps_cyl_ambient_unitary,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
+    \uses{def:peps_mult_reg_rep,lem:peps_mult_reg_local_unitary,def:peps_mult_reg_open_net,lem:peps_mult_reg_torus_coords,def:peps_open_four_valent_network,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
     Lemma~\ref{lem:peps_mult_reg_local_unitary} produces $U_{\mathrm{loc}}$
     and $\iota$ independent of geometry and boundary twists. Instantiating
-    Definition~\ref{def:peps_mult_reg_open_net} on the $w\times h$ torus
+    Definition~\ref{def:peps_mult_reg_open_net} and
+    Lemma~\ref{lem:peps_mult_reg_torus_coords} on the $w\times h$ torus
     ($2wh$ interior edges, no boundary), the open $w\times h$ rectangle
     ($2wh-w-h$ interior edges, $2w+2h$ boundary edges), and the $w\times h$
-    cylinder ($2wh-w$ interior edges, $2w$ boundary edges) via
-    Lemma~\ref{lem:peps_mult_reg_torus_coords} yields the state-level
-    renormalization identities of (1), (3), and (4), with linear extension to
-    coherent superpositions and normalization in (1). For (2), since
+    cylinder ($2wh-w$ interior edges, $2w$ boundary edges) yields the
+    state-level, coherent-superposition, and boundary-image subspace
+    factorization identities of (1), (3), and (4). For (2), since
     $L_G^{\oplus r}$ is semi-regular ($r\ge1$) and $A$ is $G$-injective by
     Lemma~\ref{lem:peps_mult_reg_torus_coords},
     Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} identifies
     $\ker H_f$ and $\ker H_c$ with the commuting-closure spans of dimension
     equal to the number of commuting pair-conjugacy classes of $G$; applying
     (1) and Lemma~\ref{lem:peps_product_right_projector} then gives exact
-    unitary conjugation of $\ker H_f$ and its orthogonal projector together
-    with the induced unitary isomorphism $\Phi$.
+    unitary conjugation of $H_f$, $\ker H_f$, and its orthogonal projector
+    together with the induced unitary isomorphism $\Phi$.
+\end{proof}
+
+\begin{lemma}[Multiplicity-one ($r=1$) identification for regular four-leg tensors]%
+    \label{lem:peps_mult_reg_one_bridge}
+    \lean{TNLean.PEPS.multRegOneEquiv,
+        TNLean.PEPS.multRegOneSite,
+        TNLean.PEPS.multRegOneEmb,
+        TNLean.PEPS.twoByTwoEmbeddedBellState,
+        TNLean.PEPS.norm_twoByTwoEmbeddedBellState,
+        TNLean.PEPS.isGIsometric_multRegOneSite,
+        TNLean.PEPS.regularFourLegSurplusAncillaEmb,
+        TNLean.PEPS.torusGClosure_multRegOneSite,
+        TNLean.PEPS.multRegOpenNetState_one}
+    \leanok
+    \uses{def:peps_mult_reg_open_net,thm:peps_mult_reg_two_by_two_geometries}
+    Identifying $G\simeq G\times\{0\}$ embeds every regular four-leg
+    $G$-isometric site tensor $A:G^4\to\C^P$ and surplus injection
+    $\iota:G^4\hookrightarrow P^3$ as the $r=1$ case of $L_G^{\oplus r}$,
+    preserving $G$-isometry, native torus closures, open-network states, and
+    producing the unit-norm torus Bell ancilla state
+    $\ket{\Omega_{\mathrm{anc}}}\in\C^{(P^3)^{wh}}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_mult_reg_open_net}
+    The bijection $g\mapsto(g,0)$ intertwines $L_G$ with $L_G^{\oplus 1}$, so
+    reindexing all bond sums identifies the regular site map, torus closures,
+    and open-network states with their $r=1$ multiplicity-regular counterparts;
+    ancilla orthonormality gives $\|\ket{\Omega_{\mathrm{anc}}}\|=1$.
 \end{proof}
 
 \subsection{Constant-depth local two-by-two RG for arbitrary unitary semi-regular PEPS}
@@ -517,7 +586,7 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.norm_reindex_mulVec,
         TNLean.PEPS.twoSided_projector_conj_of_mutual_isometry}
     \leanok
-    \uses{def:peps_semireg_bond_lift,def:peps_two_by_two_ambient_torus_unitary}
+    \uses{def:peps_semireg_bond_lift,def:peps_open_four_valent_network}
     Let $G$ be a finite group, $U:G\to\mathrm{U}(X)$ a finite-dimensional
     unitary representation, and $w,h\ge1$.
     \begin{enumerate}
@@ -610,8 +679,9 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{def:peps_semireg_bond_lift,lem:peps_semireg_three_layer_setup,thm:peps_two_by_two_ambient_unitary_closures,thm:peps_regular_averaging_torus_norm,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
-    Applying Theorem~\ref{thm:peps_two_by_two_ambient_unitary_closures} to
+    \uses{def:peps_semireg_bond_lift,lem:peps_semireg_three_layer_setup,thm:peps_mult_reg_two_by_two_geometries,lem:peps_mult_reg_one_bridge,thm:peps_regular_averaging_torus_norm,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
+    Applying Theorem~\ref{thm:peps_mult_reg_two_by_two_geometries} at $r=1$
+    (via Lemma~\ref{lem:peps_mult_reg_one_bridge}) to
     the regular averaging site of Lemma~\ref{lem:peps_semireg_three_layer_setup}
     yields $U_{\mathrm{loc}}$, $\iota$, $\ket{\Omega}$ with $\|\Omega\|=1$,
     and an isometry constant $c>0$. Comparing the exact untwisted norms

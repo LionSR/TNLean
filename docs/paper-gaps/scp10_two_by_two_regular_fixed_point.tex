@@ -160,19 +160,19 @@ are nonzero and satisfy both forward and inverse ambient unitary identities:
         \label{eq:scp10_two_by_two_ambient_norm_inv}
 \end{align}
 All four identities hold on the entire fine physical space without any support
-restriction.\footnote{Ambient unitary declarations ($w,h\ge1$): dimension bounds and
-    ancilla embedding \leanid{TNLean.PEPS.IsGIsometric.card_regularFourLeg_le},
-    \leanid{TNLean.PEPS.IsGIsometric.card_surplus_le_ancilla}, and
+restriction (proved uniformly for all $r\ge1$ and specialized at $r=1$).\footnote{Ambient
+    unitary declarations ($w,h\ge1$, $r\ge1$): dimension bounds and ancilla
+    embedding \leanid{TNLean.PEPS.IsGIsometric.card_multRegFourLeg_le},
+    \leanid{TNLean.PEPS.IsGIsometric.card_multRegSurplus_le_ancilla}, and
     \leanid{TNLean.PEPS.regularFourLegSurplusAncillaEmb}; translation-invariant
-    local block unitary \leanid{TNLean.PEPS.exists_localTwoByTwoAmbientUnitary};
-    depth-1 torus unitary and embedded Bell state
-    \leanid{TNLean.PEPS.twoByTwoAmbientTorusMatrix_mem_unitaryGroup},
-    \leanid{TNLean.PEPS.twoByTwoRenormUnitary},
-    \leanid{TNLean.PEPS.twoByTwoRenormMatrix_isUnitaryBetween}, and
-    \leanid{TNLean.PEPS.norm_twoByTwoEmbeddedBellState}; closed-form scale
-    \leanid{TNLean.PEPS.twoByTwoAmbientScale_eq_pow}; and the all-period
-    untwisted ambient unitary capstone
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_untwisted}.}
+    local block unitary \leanid{TNLean.PEPS.exists_localMultRegTwoByTwoAmbientUnitary};
+    depth-1 ambient unitary and embedded Bell state
+    \leanid{TNLean.PEPS.openNetAmbientMatrix_mem_unitaryGroup},
+    \leanid{TNLean.PEPS.openNetRenormUnitary},
+    \leanid{TNLean.PEPS.twoByTwoDepthOneRenormMatrix_isUnitaryBetween}, and
+    \leanid{TNLean.PEPS.norm_twoByTwoEmbeddedBellState}; and the all-period
+    torus ambient unitary capstone
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_torus}.}
 
 \section{Open-boundary rectangles and twisted cylinders}
 The exact same translation-invariant local block unitary
@@ -241,18 +241,17 @@ $\dim\operatorname{Im}(\Psi_c^{\mathrm{cyl}}(g))\cdot|Z_G(g)|=|G|^{2w}$, where
 $Z_G(g)=\{k\in G:gk=kg\}$ denotes the centralizer of $g$ in $G$
 (specializing at $g=1$ to
 $|G|^{4w-1}=|G|^{2w-1}\cdot|G|^{2w}$).\footnote{Open-rectangle and
-    twisted-cylinder ambient unitary declarations ($w,h\ge 1$): open-rectangle
-    state renormalization and image dimension
-    \leanid{TNLean.PEPS.orthonormal_openRectEmbeddedAncillaState},
-    \leanid{TNLean.PEPS.openRectTwoByTwoRenormUnitary_state},
-    \leanid{TNLean.PEPS.finrank_openRectBoundaryImage}, and capstone
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoOpenRectAmbientUnitary_subspace};
+    twisted-cylinder ambient unitary declarations ($w,h\ge 1$, proved for all
+    $r\ge1$ and specialized at $r=1$): open-rectangle state renormalization and
+    image dimension \leanid{TNLean.PEPS.multRegOpenNetEmbeddedAncilla_inner},
+    \leanid{TNLean.PEPS.multRegOpenRect_renorm},
+    \leanid{TNLean.PEPS.finrank_multRegOpenRectBoundaryImage}, and capstone
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_openRect};
     cylinder state renormalization, centralizer dimension law, and capstone
-    \leanid{TNLean.PEPS.orthonormal_cylEmbeddedAncillaState},
-    \leanid{TNLean.PEPS.cylTwoByTwoRenormUnitary_state},
-    \leanid{TNLean.PEPS.finrank_cylBoundaryImage_mul_centralizer},
-    \leanid{TNLean.PEPS.finrank_cylBoundaryImage_one}, and
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoCylinderAmbientUnitary}.}
+    \leanid{TNLean.PEPS.multRegCyl_renorm},
+    \leanid{TNLean.PEPS.finrank_multRegCylBoundaryImage_mul_centralizer},
+    \leanid{TNLean.PEPS.finrank_multRegCylBoundaryImage_one}, and
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_cylinder}.}
 
 \section{Site-dependent depth-1 ambient unitary renormalization and disordered-to-fixed-point equivalence}
 The homogeneous-tensor assumption of the preceding two sections has now been
@@ -616,14 +615,14 @@ twisted-cylinder boundary-image factorization for all $w,h\ge 1$, and the
 corresponding nonregular multiplicity-$r$ and semi-regular
 extensions.\footnote{Companion uniform closure and parent-Hamiltonian note:
     \path{scp10_twisted_two_by_two_regular_fixed_point.tex}, formalized in
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_twisted}
-    (all $w,h\ge 1$),
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_parentGroundSpace}
-    (all $w,h\ge 2$),
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoOpenRectAmbientUnitary_subspace}
-    (all $w,h\ge 1$),
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoCylinderAmbientUnitary}
-    (all $w,h\ge 1$),
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_torus}
+    (all $w,h\ge 1$, $r\ge 1$),
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_parentGroundSpace}
+    (all $w,h\ge 2$, $r\ge 1$),
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_openRect}
+    (all $w,h\ge 1$, $r\ge 1$),
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_cylinder}
+    (all $w,h\ge 1$, $r\ge 1$),
     \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_torus},
     \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_openRect},
     \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_cylinder}
@@ -632,8 +631,6 @@ extensions.\footnote{Companion uniform closure and parent-Hamiltonian note:
     (all $w,h\ge 2$),
     \leanid{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum}
     (all $w,h\ge 2$),
-    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_torus},
-    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_parentGroundSpace},
     \leanid{TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_torus},
     \leanid{TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_parentGroundSpace},
     \leanid{TNLean.PEPS.exists_regularTwoByTwoMultigraphTwistedTensorIsometry}
