@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Algebra.Unitary.MatrixGramUnitary
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoMultigraphFixedPoint
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Ambient physical-space unitary renormalization for two-by-two regular PEPS fixed points
@@ -637,12 +638,12 @@ theorem starProjection_map_physicalStateProductRight
 /-- Matrix form of the orthogonal projector onto `K ⊗ ℂ ω`: `Π_K ⊗ |ω⟩⟨ω|`. SCP10, Obs. 6.6. -/
 theorem toMatrix_starProjection_map_physicalStateProductRight [DecidableEq ι] [DecidableEq κ]
     (K : Submodule ℂ (EuclideanSpace ℂ ι)) (ω : EuclideanSpace ℂ κ) (hω : ‖ω‖ = 1) :
-    Matrix.toEuclideanLin.symm (K.map (physicalStateProductRight ω)).starProjection.toLinearMap =
-      Matrix.kroneckerMap (· * ·) (Matrix.toEuclideanLin.symm K.starProjection.toLinearMap)
+    (K.map (physicalStateProductRight ω)).starProjectionMatrix =
+      Matrix.kroneckerMap (· * ·) (K.starProjectionMatrix)
         (Matrix.vecMulVec ω.ofLp (star ω.ofLp)) := by
-  apply Matrix.toEuclideanLin.injective; rw [LinearEquiv.apply_symm_apply]; ext1 v
+  apply Matrix.toEuclideanLin.injective; rw [Submodule.toEuclideanLin_starProjectionMatrix]; ext1 v
   let b := EuclideanSpace.basisFun (ι × κ) ℂ
-  let MK := Matrix.toEuclideanLin.symm K.starProjection.toLinearMap
+  let MK := K.starProjectionMatrix
   rw [← b.sum_repr v, map_sum, map_sum]; refine Finset.sum_congr rfl fun p _ ↦ ?_
   rw [map_smul, map_smul]; congr 1; apply WithLp.ofLp_injective 2; funext q
   have hK (q₁ : ι) : (K.starProjection (EuclideanSpace.basisFun ι ℂ p.1)).ofLp q₁ = MK q₁ p.1 := by
@@ -681,8 +682,8 @@ private theorem unitary_conjugate_kernel_and_projector
     (M * Hf * Mᴴ).PosSemidef ∧
       (Matrix.toEuclideanLin (M * Hf * Mᴴ)).ker =
         Submodule.map (physicalStateProductRight ω) Gc ∧
-      M * Matrix.toEuclideanLin.symm Gf.starProjection.toLinearMap * Mᴴ =
-        Matrix.kroneckerMap (· * ·) (Matrix.toEuclideanLin.symm Gc.starProjection.toLinearMap)
+      M * Gf.starProjectionMatrix * Mᴴ =
+        Matrix.kroneckerMap (· * ·) (Gc.starProjectionMatrix)
           (Matrix.vecMulVec ω.ofLp (star ω.ofLp)) ∧
       ∃ Φ : Gf ≃ₗᵢ[ℂ] Gc, ∀ x : Gf, U x.val = physicalStateProduct (Φ x).val ω := by
   dsimp only; let Gf := (Matrix.toEuclideanLin Hf).ker; let Gc := (Matrix.toEuclideanLin Hc).ker
@@ -697,9 +698,10 @@ private theorem unitary_conjugate_kernel_and_projector
       fun ⟨x, hx, hxy⟩ ↦ by rw [← hxy]; change U (Matrix.toEuclideanLin Hf (U.symm (U x))) = 0
                             rw [U.symm_apply_apply, hx, map_zero]⟩
   · rw [← toMatrix_starProjection_map_physicalStateProductRight Gc ω hω]
-    apply Matrix.toEuclideanLin.injective; rw [LinearEquiv.apply_symm_apply]; ext1 y
+    apply Matrix.toEuclideanLin.injective
+    rw [Submodule.toEuclideanLin_starProjectionMatrix]; ext1 y
     rw [Matrix.toLpLin_mul_same, Matrix.toLpLin_mul_same, LinearMap.comp_apply,
-      LinearMap.comp_apply, hM, hadj, LinearEquiv.apply_symm_apply]
+      LinearMap.comp_apply, hM, hadj, Submodule.toEuclideanLin_starProjectionMatrix]
     change U (Gf.starProjection (U.symm y)) = _
     rw [show U (Gf.starProjection (U.symm y)) =
         (Submodule.map U.toLinearMap Gf).starProjection (U (U.symm y)) from
@@ -829,8 +831,8 @@ theorem exists_regularTwoByTwoAmbientUnitary_parentGroundSpace
       (leftRegularMatrix G) (fun t r d' l ↦ a ![t, r, d', l]) g h)
     ∃ c : ℝ, 0 < c ∧ ∃ ι : (Fin 4 → G) ↪ (Fin 3 → Fin d),
       ∃ Uloc : Matrix.unitaryGroup (Fin 4 → Fin d) ℂ,
-        let projF := Matrix.toEuclideanLin.symm Gf.starProjection.toLinearMap
-        let projC := Matrix.toEuclideanLin.symm Gc.starProjection.toLinearMap
+        let projF := Gf.starProjectionMatrix
+        let projC := Gc.starProjectionMatrix
         ‖Ωanc ι‖ = 1 ∧
           Submodule.map (UrenEq Uloc).toLinearMap Gf =
             Submodule.map (physicalStateProductRight (Ωanc ι)) Gc ∧
@@ -901,9 +903,9 @@ theorem exists_regularTwoByTwoAmbientUnitary_plaquetteProjectorGroundSpace
         ‖Ωanc ι‖ = 1 ∧
           Submodule.map (UrenEq Uloc).toLinearMap Gf =
             Submodule.map (physicalStateProductRight (Ωanc ι)) Gc ∧
-          UrenMat Uloc * Matrix.toEuclideanLin.symm Gf.starProjection.toLinearMap *
+          UrenMat Uloc * Gf.starProjectionMatrix *
               (UrenMat Uloc)ᴴ =
-            Matrix.kroneckerMap (· * ·) (Matrix.toEuclideanLin.symm Gc.starProjection.toLinearMap)
+            Matrix.kroneckerMap (· * ·) (Gc.starProjectionMatrix)
               (Matrix.vecMulVec (Ωanc ι).ofLp (star (Ωanc ι).ofLp)) ∧
           Module.finrank ℂ Gf = Module.finrank ℂ Gc ∧
           Module.finrank ℂ Gf = Nat.card (CommutingPairConjugacyClass G) := by

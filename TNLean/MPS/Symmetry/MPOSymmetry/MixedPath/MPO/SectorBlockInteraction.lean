@@ -8,6 +8,7 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.Spectral.Gap.EigenvalueGap
 import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Sector-block-diagonal two-site interactions on periodic rings
@@ -312,7 +313,7 @@ theorem toMatrix'_parentInteraction_toTensorFromBlocks_sectorTensor
   let Gx (x : Fin s) : Submodule ℂ (EuclideanSpace ℂ (Cfg (n x) 2)) :=
     (groundSpace (B x) 2).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap
   let Px (x : Fin s) : Matrix (Cfg (n x) 2) (Cfg (n x) 2) ℂ :=
-    Matrix.toEuclideanLin.symm (Gx x).starProjection.toLinearMap
+    (Gx x).starProjectionMatrix
   let P : Matrix (Cfg (∑ y, n y) 2) (Cfg (∑ y, n y) 2) ℂ :=
     ∑ x : Fin s, sectorEmbedMatrix n x 2 * Px x * (sectorEmbedMatrix n x 2)ᴴ
   have hPx_lin (x : Fin s) :

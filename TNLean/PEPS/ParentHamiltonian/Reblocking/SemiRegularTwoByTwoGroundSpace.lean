@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoRenormalization
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Parent ground-space conjugation and non-abelian dichotomy for semi-regular `2 × 2` RG
@@ -52,10 +53,11 @@ private theorem projector_conj_one_side {γ δ : Type*} [Fintype γ] [Fintype δ
     (hST : ∀ x ∈ S, Matrix.toEuclideanLin A x ∈ T)
     (hTS : ∀ y ∈ T, Matrix.toEuclideanLin Aᴴ y ∈ S ∧
       Matrix.toEuclideanLin A (Matrix.toEuclideanLin Aᴴ y) = y) :
-    A * Matrix.toEuclideanLin.symm S.starProjection.toLinearMap * Aᴴ =
-      Matrix.toEuclideanLin.symm T.starProjection.toLinearMap := by
+    A * S.starProjectionMatrix * Aᴴ =
+      T.starProjectionMatrix := by
   apply Matrix.toEuclideanLin.injective; ext1 z
-  simp only [Matrix.toLpLin_mul_same, LinearMap.comp_apply, LinearEquiv.apply_symm_apply]
+  simp only [Matrix.toLpLin_mul_same, LinearMap.comp_apply,
+    Submodule.toEuclideanLin_starProjectionMatrix]
   have hsplit : z = T.starProjection z + (z - T.starProjection z) := (add_sub_cancel _ _).symm
   have hyT : T.starProjection z ∈ T := Submodule.coe_mem _
   have hyperp : z - T.starProjection z ∈ Tᗮ := Submodule.sub_starProjection_mem_orthogonal z
@@ -82,8 +84,8 @@ theorem twoSided_projector_conj_of_mutual_isometry {α β : Type*} [Fintype α] 
       Matrix.toEuclideanLin Mᴴ (Matrix.toEuclideanLin M x) = x)
     (hLK : ∀ y ∈ L, Matrix.toEuclideanLin Mᴴ y ∈ K ∧
       Matrix.toEuclideanLin M (Matrix.toEuclideanLin Mᴴ y) = y) :
-    let pK := Matrix.toEuclideanLin.symm K.starProjection.toLinearMap
-    let pL := Matrix.toEuclideanLin.symm L.starProjection.toLinearMap
+    let pK := K.starProjectionMatrix
+    let pL := L.starProjectionMatrix
     M * pK * Mᴴ = pL ∧ Mᴴ * pL * M = pK :=
   ⟨projector_conj_one_side M K L (fun x hx ↦ (hKL x hx).1) hLK,
    by simpa [Matrix.conjTranspose_conjTranspose] using
@@ -172,8 +174,8 @@ theorem exists_semiRegularTwoByTwoRenormalization_parentGroundSpace
       let M := Matrix.reindex (ec.prodCongr (Equiv.refl _)) ef
         (semiRegularTwoByTwoRenormMatrix w h B Uloc)
       let Ω := twoByTwoEmbeddedBellState (width := w) (height := h) ι
-      let projF := Matrix.toEuclideanLin.symm Gf.starProjection.toLinearMap
-      let projC := Matrix.toEuclideanLin.symm Gc.starProjection.toLinearMap
+      let projF := Gf.starProjectionMatrix
+      let projC := Gc.starProjectionMatrix
       ‖M‖ ≤ 1 ∧ ‖Mᴴ‖ ≤ 1 ∧ ‖Ω‖ = 1 ∧
         Submodule.map (Matrix.toEuclideanLin M) Gf =
           Submodule.map (physicalStateProductRight Ω) Gc ∧
@@ -315,8 +317,8 @@ theorem exists_semiRegularTwoByTwoRenormalization_plaquetteProjectorGroundSpace
       let M := Matrix.reindex (ec.prodCongr (Equiv.refl _)) ef
         (semiRegularTwoByTwoRenormMatrix w h B Uloc)
       let Ω := twoByTwoEmbeddedBellState (width := w) (height := h) ι
-      let projF := Matrix.toEuclideanLin.symm Gf.starProjection.toLinearMap
-      let projC := Matrix.toEuclideanLin.symm Gc.starProjection.toLinearMap
+      let projF := Gf.starProjectionMatrix
+      let projC := Gc.starProjectionMatrix
       ‖M‖ ≤ 1 ∧ ‖Mᴴ‖ ≤ 1 ∧ ‖Ω‖ = 1 ∧
         Submodule.map (Matrix.toEuclideanLin M) Gf =
           Submodule.map (physicalStateProductRight Ω) Gc ∧

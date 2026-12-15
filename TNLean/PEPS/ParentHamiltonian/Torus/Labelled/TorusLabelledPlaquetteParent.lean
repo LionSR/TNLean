@@ -10,6 +10,7 @@ import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxStringLocalParent
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusDualFluxDetection
 import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 import TNLean.PEPS.Injectivity.TorusSector.TorusBondClosureSeamMovement
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Labelled-bond torus plaquette parent interactions for all periods at least two
@@ -268,7 +269,7 @@ private def plaquetteGroundSpaceES (a : V → V → V → V → Fin d → ℂ) (
 def torusLabelledPlaquetteProjector (a : V → V → V → V → Fin d → ℂ) (q : TV) :
     Matrix (RegionPhysicalConfig (d := d) (torusLabelledPlaquetteRegion q))
       (RegionPhysicalConfig (d := d) (torusLabelledPlaquetteRegion q)) ℂ :=
-  Matrix.toEuclideanLin.symm (plaquetteGroundSpaceES a q)ᗮ.starProjection.toLinearMap
+  (plaquetteGroundSpaceES a q)ᗮ.starProjectionMatrix
 
 private theorem toLp_plaquetteProjector_mulVec (a : V → V → V → V → Fin d → ℂ) (q : TV)
     (ψ : RegionPhysicalConfig (d := d) (torusLabelledPlaquetteRegion q) → ℂ) :
@@ -276,7 +277,7 @@ private theorem toLp_plaquetteProjector_mulVec (a : V → V → V → V → Fin 
       (plaquetteGroundSpaceES a q)ᗮ.starProjection (WithLp.toLp 2 ψ) := by
   classical
   change Matrix.toEuclideanLin (torusLabelledPlaquetteProjector a q) (WithLp.toLp 2 ψ) = _
-  rw [torusLabelledPlaquetteProjector, LinearEquiv.apply_symm_apply]; rfl
+  rw [torusLabelledPlaquetteProjector, Submodule.toEuclideanLin_starProjectionMatrix]; rfl
 
 /-- The canonical labelled plaquette projector is positive semidefinite. -/
 theorem torusLabelledPlaquetteProjector_posSemidef
@@ -568,10 +569,10 @@ private theorem place_eq_of_region_eq {d : ℕ} {R₁ R₂ : Finset TV} (hR : R�
     (S₂ : Submodule ℂ (RegionPhysicalConfig (d := d) R₂ → ℂ))
     (hS : ∀ ψ : RegionPhysicalConfig (d := d) R₂ → ℂ,
       (fun σ ↦ ψ (fun v ↦ σ ⟨v.1, hR.symm ▸ v.2⟩)) ∈ S₁ ↔ ψ ∈ S₂) :
-    ManyBody.place (X := fun _ ↦ Fin _) R₁ (Matrix.toEuclideanLin.symm
-      (S₁.map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)ᗮ.starProjection.toLinearMap) =
-    ManyBody.place (X := fun _ ↦ Fin _) R₂ (Matrix.toEuclideanLin.symm
-      (S₂.map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)ᗮ.starProjection.toLinearMap) := by
+    ManyBody.place (X := fun _ ↦ Fin _) R₁
+      ((S₁.map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)ᗮ.starProjectionMatrix) =
+    ManyBody.place (X := fun _ ↦ Fin _) R₂
+      ((S₂.map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)ᗮ.starProjectionMatrix) := by
   subst hR; have hEq : S₁ = S₂ := Submodule.ext hS; subst hEq; rfl
 
 /-- For `width, height ≥ 3`, the placed canonical labelled plaquette projector equals the placed

@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoAncillaHamiltonian
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoDisorderRemoval
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Excited-spectrum operator analysis for `2 × 2` regular PEPS renormalization
@@ -539,8 +540,8 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla
       let M := twoByTwoDepthOneRenormMatrix tile Uloc
       let Hren :=
         Mᴴ * (Matrix.kroneckerMap (· * ·) Hc 1 + Matrix.kroneckerMap (· * ·) 1 (Hanc ι)) * M
-      let projF := Matrix.toEuclideanLin.symm Gf.starProjection.toLinearMap
-      let projC := Matrix.toEuclideanLin.symm Gc.starProjection.toLinearMap
+      let projF := Gf.starProjectionMatrix
+      let projC := Gc.starProjectionMatrix
       M.IsUnitaryBetween ∧
         M * Hren * Mᴴ =
           Matrix.kroneckerMap (· * ·) Hc 1 + Matrix.kroneckerMap (· * ·) 1 (Hanc ι) ∧
@@ -627,7 +628,7 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla
     ((spectrum_conj_of_isUnitaryBetween hM Hren).symm.trans (congrArg (spectrum ℂ) hconj)).trans
       (spectrum_kronecker_tensorSum_of_isHermitian hHc_psd.isHermitian (hHanc ι).1.isHermitian),
     fun γ δ hγ hδ ↦ ?_, exists_pos_smul_le_of_posSemidef_of_ker_eq hHren_psd hHplaq_psd hker_eq⟩
-  have hPcProj : IsStarProjection (Matrix.toEuclideanLin.symm Gc.starProjection.toLinearMap) :=
+  have hPcProj : IsStarProjection (Gc.starProjectionMatrix) :=
     Gc.isStarProjection_starProjectionMatrix
   have hPω_proj : IsStarProjection (Matrix.vecMulVec (Ωanc ι).ofLp (star (Ωanc ι).ofLp)) := by
     have hdot : star (Ωanc ι).ofLp ⬝ᵥ (Ωanc ι).ofLp = 1 := by
@@ -652,17 +653,17 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla
   have hgapS := spectralGap_kronecker_tensorSum hHc_psd (hHanc ι).1 hPcProj hPω_proj hγ hδ
   rw [Matrix.le_iff] at hgapS ⊢
   have hpull : Hren - ((min γ δ : ℝ) : ℂ) •
-      (1 - Matrix.toEuclideanLin.symm Gf.starProjection.toLinearMap) =
+      (1 - Gf.starProjectionMatrix) =
       Mᴴ * (S - ((min γ δ : ℝ) : ℂ) •
         (1 - Matrix.kroneckerMap (· * ·)
-          (Matrix.toEuclideanLin.symm Gc.starProjection.toLinearMap)
+          (Gc.starProjectionMatrix)
           (Matrix.vecMulVec (Ωanc ι).ofLp (star (Ωanc ι).ofLp)))) * M := by
     rw [← hproj, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sub,
       Matrix.sub_mul, Matrix.mul_one, hM.1]
     congr 2; congr 2
     symm
-    calc Mᴴ * (M * Matrix.toEuclideanLin.symm Gf.starProjection.toLinearMap * Mᴴ) * M =
-          (Mᴴ * M) * Matrix.toEuclideanLin.symm Gf.starProjection.toLinearMap * (Mᴴ * M) := by
+    calc Mᴴ * (M * Gf.starProjectionMatrix * Mᴴ) * M =
+          (Mᴴ * M) * Gf.starProjectionMatrix * (Mᴴ * M) := by
             simp only [Matrix.mul_assoc]
       _ = _ := by rw [hM.1, Matrix.one_mul, Matrix.mul_one]
   rw [hpull]; exact hgapS.conjTranspose_mul_mul_same M
@@ -692,8 +693,8 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum
       let Hanc := twoByTwoLocalAncillaHamiltonian (width := width) (height := height) ι
       let Φren := twoByTwoReblockedParentInteraction (width := width) (height := height) Uloc Pc ι
       let Hren := twoByTwoReblockedParentHamiltonian (width := width) (height := height) Uloc Pc ι
-      let projF := Matrix.toEuclideanLin.symm Gf.starProjection.toLinearMap
-      let projC := Matrix.toEuclideanLin.symm Gc.starProjection.toLinearMap
+      let projF := Gf.starProjectionMatrix
+      let projC := Gc.starProjectionMatrix
       M.IsUnitaryBetween ∧
         M * Hren * Mᴴ =
           Matrix.kroneckerMap (· * ·) Hc 1 + Matrix.kroneckerMap (· * ·) 1 Hanc ∧

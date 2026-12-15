@@ -7,6 +7,7 @@ import QICLean.Circuit.Gate.PartialIsometryDilation
 import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
 import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
 import TNLean.MPS.Preparation.Tree.TreeFactorization
+import TNLean.MPS.Preparation.Tree.UnequalMERA
 import TNLean.MPS.Tensor.Words.WordSpan
 
 /-!
@@ -260,15 +261,7 @@ the fixed-point state". -/
 theorem exists_disentangler_fixedPointPair [NeZero D] {σ : Matrix (Fin D) (Fin D) ℂ}
     (hσ : σ.PosSemidef) (htr : σ.trace = 1) :
     ∃ u ∈ Matrix.unitaryGroup (Fin D × Fin D) ℂ, ∀ p, u p (0, 0) = fixedPointPair σ p := by
-  let V : Matrix (Fin D × Fin D) Unit ℂ := Matrix.of fun p _ => fixedPointPair σ p
-  have hV : V.IsIsometry := by
-    ext a b
-    obtain rfl : a = b := Subsingleton.elim a b
-    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply_eq, V,
-      Matrix.of_apply]
-    exact (fixedPointPair_norm_sq hσ).trans htr
-  obtain ⟨u, hu, huV⟩ := Matrix.exists_mem_unitaryGroup_apply_embedding_eq hV
-    ⟨fun _ => ((0 : Fin D), (0 : Fin D)), fun a b _ => Subsingleton.elim a b⟩
-  exact ⟨u, hu, fun p => huV p ()⟩
+  simpa using UnequalMERA.exists_disentangler_pair (NeZero.pos D) (fixedPointPair σ)
+    ((fixedPointPair_norm_sq hσ).trans htr)
 
 end MPSPreparation

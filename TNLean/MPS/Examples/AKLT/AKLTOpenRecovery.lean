@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import Mathlib.Analysis.SpecialFunctions.Log.Base
+import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Analysis.Order.PosSemidefCommute
 import QICLean.Analysis.TraceInequality.RootFidelity
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
@@ -114,10 +115,6 @@ def liftAC {A C D : Type*} [DecidableEq D] (E : Matrix (A × C) (A × C) ℂ) :
 /-- Lift an operator on `C × D` to `A × (C × D)` by tensoring with `1_A` on the left. -/
 def liftCD {A C D : Type*} [DecidableEq A] (F : Matrix (C × D) (C × D) ℂ) :
     Matrix (A × (C × D)) (A × (C × D)) ℂ := (1 : Matrix A A ℂ) ⊗ₖ F
-
-private lemma posSemidef_of_hermitian_idem {n : Type*} [Fintype n]
-    {P : Matrix n n ℂ} (hPh : P.IsHermitian) (hPi : P * P = P) : P.PosSemidef :=
-  (show Pᴴ * P = P by rw [hPh.eq, hPi]) ▸ posSemidef_conjTranspose_mul_self P
 
 /-- Support-completed Petz recovery channel for `F ≥ 0` on `C × D` and state `σ₀`:
 `R(X) = √F [(R^{-1/2} X R^{-1/2}) ⊗ 1_D] √F + Tr((1 - Π_R) X) σ₀` (`R = Tr_D F` may be
@@ -240,9 +237,9 @@ theorem commutingProjector_fixedMarginalMaxInfo_le
     let P := liftAC (D := D) E * liftCD (A := A) F
     fixedMarginalMaxInfo (P.trace⁻¹ • P) ≤ 2 * Real.logb 2 (Fintype.card C : ℝ) := by
   classical
-  intro P; have hF := posSemidef_of_hermitian_idem hFh hFi
+  intro P; have hF := isOrthogonalProjection_posSemidef ⟨hFh, hFi⟩
   have hPpos : P.PosSemidef :=
-    (((posSemidef_of_hermitian_idem hEh hEi).kronecker PosSemidef.one).submatrix
+    (((isOrthogonalProjection_posSemidef ⟨hEh, hEi⟩).kronecker PosSemidef.one).submatrix
       (Equiv.prodAssoc A C D).symm).mul_of_commute (PosSemidef.one.kronecker hF) hcomm
   have hne : Nonempty (A × (C × D)) :=
     not_isEmpty_iff.mp fun _ => hPne (by ext i j; exact (IsEmpty.false i).elim)
@@ -555,9 +552,9 @@ private lemma akltCapSqrt_props (N : ℕ) :
     simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one,
       akltBellProj_props.2, sub_self, sub_zero]
   refine ⟨by simpa only [akltCapSqrt, Complex.coe_smul] using
-      ((posSemidef_of_hermitian_idem akltBellProj_props.1 akltBellProj_props.2).smul
-        (Real.sqrt_nonneg _)).add ((posSemidef_of_hermitian_idem
-          (isHermitian_one.sub akltBellProj_props.1) hP1i).smul (Real.sqrt_nonneg _)),
+      ((isOrthogonalProjection_posSemidef akltBellProj_props).smul
+        (Real.sqrt_nonneg _)).add ((isOrthogonalProjection_posSemidef
+          ⟨isHermitian_one.sub akltBellProj_props.1, hP1i⟩).smul (Real.sqrt_nonneg _)),
     by simp only [akltCapSqrt, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul,
          akltBellProj_props.2, hP1i, show akltBellProj * (1 - akltBellProj) = 0 by
            rw [Matrix.mul_sub, Matrix.mul_one, akltBellProj_props.2, sub_self],

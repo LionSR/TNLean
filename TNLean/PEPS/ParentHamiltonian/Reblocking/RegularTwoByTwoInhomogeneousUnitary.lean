@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoCylinderUnitary
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Site-dependent depth-1 ambient unitary renormalization for `2 × 2` regular PEPS
@@ -847,8 +848,8 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_groundSector
         let M := twoByTwoDepthOneRenormMatrix tile Uloc
         let Ω := twoByTwoEmbeddedBellState (width := width) (height := height) ι
         let R := twoByTwoInhomogeneousScale G (3 * (width * height)) c (fun _ : TV ↦ d₀)
-        let projF := Matrix.toEuclideanLin.symm Gf.starProjection.toLinearMap
-        let projC := Matrix.toEuclideanLin.symm Gc.starProjection.toLinearMap
+        let projF := Gf.starProjectionMatrix
+        let projC := Gc.starProjectionMatrix
         M.IsUnitaryBetween ∧ ‖Ω‖ = 1 ∧
           Submodule.map Uren.toLinearMap Gf = Submodule.map (physicalStateProductRight Ω) Gc ∧
           M * projF * Mᴴ =
@@ -898,13 +899,15 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_groundSector
     exact map_span_range_eq_of_smul Uren.toLinearMap (r := (R : ℂ))
       (Complex.ofReal_ne_zero.mpr hRpos.ne') fun p ↦ hcl p.1.1 p.1.2
   have hM_lin : Matrix.toEuclideanLin M = Uren.toLinearMap := LinearEquiv.apply_symm_apply _ _
-  have hproj : M * Matrix.toEuclideanLin.symm Gf.starProjection.toLinearMap * Mᴴ =
-      Matrix.kroneckerMap (· * ·) (Matrix.toEuclideanLin.symm Gc.starProjection.toLinearMap)
+  have hproj : M * Gf.starProjectionMatrix * Mᴴ =
+      Matrix.kroneckerMap (· * ·) (Gc.starProjectionMatrix)
         (Matrix.vecMulVec Ω.ofLp (star Ω.ofLp)) := by
     rw [← toMatrix_starProjection_map_physicalStateProductRight Gc Ω hω]
-    apply Matrix.toEuclideanLin.injective; rw [LinearEquiv.apply_symm_apply]; ext1 y
+    apply Matrix.toEuclideanLin.injective
+    rw [Submodule.toEuclideanLin_starProjectionMatrix]; ext1 y
     simp only [Matrix.toLpLin_mul_same, LinearMap.comp_apply, hM_lin,
-      toEuclideanLin_conjTranspose_of_isometry Uren M hM_lin, LinearEquiv.apply_symm_apply]
+      toEuclideanLin_conjTranspose_of_isometry Uren M hM_lin,
+      Submodule.toEuclideanLin_starProjectionMatrix]
     exact (Uren.toLinearIsometry.map_starProjection Gf (Uren.symm y)).trans <| by
       change (Submodule.map Uren.toLinearMap Gf).starProjection (Uren (Uren.symm y)) = _
       rw [Uren.apply_symm_apply]; exact congrArg (fun K : Submodule ℂ _ ↦ K.starProjection y) hmap
