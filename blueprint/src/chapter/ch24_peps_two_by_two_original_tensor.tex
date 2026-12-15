@@ -330,12 +330,13 @@ together with disordered-to-fixed-point ground-sector conjugation.
 \begin{lemma}[Heterogeneous local $2\times2$ block Gram equalization and unitary]%
     \label{lem:peps_two_by_two_local_ambient_unitary_het}
     \lean{TNLean.PEPS.twoByTwoBlockMatrixHet,
+        TNLean.PEPS.twoByTwoEmbeddedSurplusMatrix,
         TNLean.PEPS.twoByTwoBlockMatrixHet_conjTranspose_mul,
         TNLean.PEPS.twoByTwoEmbeddedSurplusMatrix_conjTranspose_mul,
         TNLean.PEPS.exists_localTwoByTwoAmbientUnitary_het_of_gram,
         TNLean.PEPS.exists_localTwoByTwoAmbientUnitary_het}
     \leanok
-    \uses{lem:peps_two_by_two_local_ambient_unitary,thm:peps_two_by_two_isometry}
+    \uses{lem:peps_mult_reg_local_unitary,thm:peps_two_by_two_isometry}
     Let $G$ be a finite group, $P$ a finite physical alphabet,
     $a_0,a_1,a_2,a_3:G^4\to\C^P$ four site-dependent tensors satisfying the
     regular Gram identity with positive constants $c_0,c_1,c_2,c_3>0$,
@@ -343,8 +344,8 @@ together with disordered-to-fixed-point ground-sector conjugation.
     with constant $d>0$, and $\iota:G^4\hookrightarrow P^3$ an injection. Write
     $T_B^{\mathrm{het}}(a):\C^{(G^2)^4}\to\C^{P^4}$ for the literal $2\times2$
     blocked tensor matrix of $(a_0,a_1,a_2,a_3)$ and $T_C^{\mathrm{emb}}(b,\iota)$
-    for the embedded coarse-plus-surplus tensor matrix
-    (\ref{eq:peps_two_by_two_embedded_surplus_matrix}) built from $b$. Then
+    for the $r=1$ embedded coarse-plus-surplus tensor matrix
+    (\ref{eq:peps_mult_reg_embedded_surplus_matrix}) built from $b$. Then
     \begin{align}
         \bigl(T_B^{\mathrm{het}}(a)\bigr)^\dagger T_B^{\mathrm{het}}(a)
          & = \left(\prod_{i=0}^3 c_i\right)
@@ -372,7 +373,7 @@ together with disordered-to-fixed-point ground-sector conjugation.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:peps_two_by_two_local_ambient_unitary,thm:peps_two_by_two_isometry}
+    \uses{lem:peps_mult_reg_local_unitary,thm:peps_two_by_two_isometry}
     Expanding the physical sum of
     $(T_B^{\mathrm{het}}(a)^\dagger T_B^{\mathrm{het}}(a))_{\alpha,\beta}$ into
     the product of four site Gram sums and substituting the local regular Gram
@@ -402,6 +403,8 @@ together with disordered-to-fixed-point ground-sector conjugation.
         TNLean.PEPS.twoByTwoDepthOneRenormMatrix,
         TNLean.PEPS.twoByTwoInhomogeneousScale,
         TNLean.PEPS.torusGClosureHet,
+        TNLean.PEPS.openRectEmbeddedAncillaState,
+        TNLean.PEPS.cylEmbeddedAncillaState,
         TNLean.PEPS.openNetStateHet,
         TNLean.PEPS.openRectRegularStateHet,
         TNLean.PEPS.openRectFineStateHet,
@@ -411,7 +414,7 @@ together with disordered-to-fixed-point ground-sector conjugation.
         TNLean.PEPS.cylBoundaryImageHet,
         TNLean.PEPS.torusCommutingClosureSubspaceHet}
     \leanok
-    \uses{def:peps_open_four_valent_network,def:peps_open_rect_ambient_unitary,def:peps_cyl_ambient_unitary}
+    \uses{def:peps_open_four_valent_network,def:peps_mult_reg_open_net}
     Let $V\times\{0,1,2,3\}\simeq V_f$ be a four-site tiling bijection and let
     $U_{\mathrm{loc}}:V\to\mathrm{U}(P^4)$ be a site-dependent family of local
     block unitaries. Conjugating $\bigotimes_{v\in V}U_{\mathrm{loc}}(v)$ by
@@ -466,7 +469,7 @@ together with disordered-to-fixed-point ground-sector conjugation.
         TNLean.PEPS.finrank_openRectBoundaryImageHet,
         TNLean.PEPS.finrank_cylBoundaryImageHet_mul_centralizer}
     \leanok
-    \uses{def:peps_two_by_two_inhomogeneous_unitary,thm:peps_twisted_two_by_two_support,lem:peps_open_rect_ambient_unitary_props,lem:peps_cyl_ambient_unitary_props}
+    \uses{def:peps_two_by_two_inhomogeneous_unitary,thm:peps_twisted_two_by_two_support,lem:peps_mult_reg_torus_coords,lem:peps_mult_reg_one_bridge}
     In Definition~\ref{def:peps_two_by_two_inhomogeneous_unitary}:
     $U_{\mathrm{amb}}^{\mathrm{het}}\in\mathrm{U}(P^{V_f})$,
     $(M^{\mathrm{het}})^\dagger M^{\mathrm{het}}=I$,
@@ -491,7 +494,7 @@ together with disordered-to-fixed-point ground-sector conjugation.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:peps_two_by_two_inhomogeneous_unitary,thm:peps_twisted_two_by_two_support,lem:peps_open_rect_ambient_unitary_props,lem:peps_cyl_ambient_unitary_props}
+    \uses{def:peps_two_by_two_inhomogeneous_unitary,thm:peps_twisted_two_by_two_support,lem:peps_mult_reg_torus_coords,lem:peps_mult_reg_one_bridge}
     Kronecker multiplicativity and coordinate reindexing yield unitarity of
     $U_{\mathrm{amb}}^{\mathrm{het}}$ and $M^{\mathrm{het}}$, and positivity of
     each square root gives $R_k(c,d)>0$. Comparing Gram matrices at each site
@@ -504,8 +507,8 @@ together with disordered-to-fixed-point ground-sector conjugation.
     $\ket{\Psi(a;g,h)}$ then follows from
     Lemma~\ref{thm:peps_twisted_two_by_two_support}, and the open-rectangle and
     twisted-cylinder image dimensions transfer by unitary equivalence from
-    Lemmas~\ref{lem:peps_open_rect_ambient_unitary_props} and
-    \ref{lem:peps_cyl_ambient_unitary_props}.
+    Lemma~\ref{lem:peps_mult_reg_torus_coords} at $r=1$
+    (via Lemma~\ref{lem:peps_mult_reg_one_bridge}).
 \end{proof}
 
 \begin{theorem}[Site-dependent depth-1 ambient unitary $2\times2$ renormalization across all three geometries]%
@@ -514,7 +517,7 @@ together with disordered-to-fixed-point ground-sector conjugation.
         TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_openRect,
         TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_cylinder}
     \leanok
-    \uses{lem:peps_two_by_two_local_ambient_unitary_het,def:peps_two_by_two_inhomogeneous_unitary,lem:peps_two_by_two_inhomogeneous_props,thm:peps_two_by_two_ambient_unitary_closures,thm:peps_two_by_two_open_rect_ambient_unitary,thm:peps_two_by_two_cyl_ambient_unitary}
+    \uses{lem:peps_two_by_two_local_ambient_unitary_het,def:peps_two_by_two_inhomogeneous_unitary,lem:peps_two_by_two_inhomogeneous_props,lem:peps_mult_reg_torus_coords,lem:peps_mult_reg_one_bridge}
     Let $G$ be a finite group, $P$ a finite physical alphabet, $w,h\ge1$
     arbitrary positive coarse periods, $a$ any site-dependent family of regular
     $G$-isometric four-leg tensors on the fine $(2w)\times(2h)$ geometry, and
@@ -588,10 +591,10 @@ together with disordered-to-fixed-point ground-sector conjugation.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:peps_two_by_two_local_ambient_unitary_het,lem:peps_two_by_two_inhomogeneous_props,thm:peps_two_by_two_ambient_unitary_closures,lem:peps_open_rect_ambient_unitary_props,lem:peps_cyl_ambient_unitary_props,lem:peps_open_four_valent_network_props,thm:peps_physical_state_normalization}
+    \uses{lem:peps_two_by_two_local_ambient_unitary_het,lem:peps_two_by_two_inhomogeneous_props,lem:peps_mult_reg_torus_coords,lem:peps_mult_reg_one_bridge,def:peps_mult_reg_open_net,thm:peps_physical_state_normalization}
     Fix one coarse reference site $v_0$ with tensor $a_0=b_{v_0}$ and Gram
     constant $c_0=d_{v_0}>0$, and take $\iota:G^4\hookrightarrow P^3$ from
-    Lemma~\ref{lem:peps_two_by_two_local_ambient_unitary}. Polar-Gram unitary
+    Lemma~\ref{lem:peps_mult_reg_one_bridge}. Polar-Gram unitary
     equivalence at each fine site $p$ and coarse site $v$ gives on-site
     unitaries $W_{a,p},W_{b,v}\in\mathrm{U}(P)$ with
     $W_{a,p}a_p(\eta)=\sqrt{c_p/c_0}\,a_0(\eta)$ and
@@ -608,17 +611,15 @@ together with disordered-to-fixed-point ground-sector conjugation.
     \end{align}
     Under the four-site split $P^4\simeq P\times P^3$, the left factor
     $W_{b,v}^\dagger\otimes I_{P^3}$ acts exclusively on the coarse spin while
-    leaving all three ancilla spins untouched. Applying the homogeneous
-    renormalization steps of
-    Theorem~\ref{thm:peps_two_by_two_ambient_unitary_closures} and
-    Lemmas~\ref{lem:peps_open_rect_ambient_unitary_props} and
-    \ref{lem:peps_cyl_ambient_unitary_props} (with $m=2wh$, $2wh-w-h$, or
+    leaving all three ancilla spins untouched. Applying the $r=1$ homogeneous
+    renormalization steps of Lemma~\ref{lem:peps_mult_reg_torus_coords} (via
+    Lemma~\ref{lem:peps_mult_reg_one_bridge}, with $m=2wh$, $2wh-w-h$, or
     $2wh-w$ interior coarse bonds) cancels all powers of $\sqrt{c_0}$ via
     $c_0^{-4|V|/2}\cdot c_0^{3|V|/2}\cdot c_0^{|V|/2}=1$ and yields the exact
     scale $R_{|V|+m}(c,d)$ of (\ref{eq:peps_het_scale}). Combining with
-    Lemmas~\ref{thm:peps_physical_state_normalization},
-    \ref{lem:peps_open_four_valent_network_props}, and
-    \ref{lem:peps_two_by_two_inhomogeneous_props} yields
+    Lemma~\ref{thm:peps_physical_state_normalization},
+    Definition~\ref{def:peps_mult_reg_open_net}, and
+    Lemma~\ref{lem:peps_two_by_two_inhomogeneous_props} yields
     (\ref{eq:peps_het_torus}), (\ref{eq:peps_het_open_rect}), and
     (\ref{eq:peps_het_cyl}) together with the inverse, unit-normalized,
     coherent-superposition, and subspace-isometry claims.
@@ -959,7 +960,9 @@ finite-range parent Hamiltonian of support size at most $16$.
 
 \begin{definition}[Local commuting-projector and global ancilla Hamiltonians]%
     \label{def:peps_two_by_two_ancilla_hamiltonian}
-    \lean{TNLean.PEPS.twoByTwoRegionAncillaEmbed,
+    \lean{TNLean.PEPS.torusSurplusFinFourEquiv,
+        TNLean.PEPS.twoByTwoAncillaEmbedMatrix,
+        TNLean.PEPS.twoByTwoRegionAncillaEmbed,
         TNLean.PEPS.twoByTwoLocalAncillaSupport,
         TNLean.PEPS.twoByTwoBondBellProjector,
         TNLean.PEPS.twoByTwoLocalAncillaTerm,

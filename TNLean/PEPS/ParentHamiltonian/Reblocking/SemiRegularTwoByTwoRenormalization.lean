@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Reblocking.NonRegularTwoByTwoRigidity
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoAmbientUnitary
+import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
 import TNLean.PEPS.Injectivity.TorusCharge.SemiRegularTorusChargeBraid
 import TNLean.PEPS.Injectivity.Multiplicity.TorusWeightedSiteGInjective
 
@@ -18,11 +18,11 @@ with fourth-root site weight `Θ` is locally equivalent on every bond to the reg
 via a single-bond partial isometry `B = J_d * J_mᴴ`.
 
 This module composes the all-period (`w, h ≥ 1`) bondwise partial isometries `L_f, L_c` with the
-depth-1 regular `2 × 2` ambient unitary (`RegularTwoByTwoAmbientUnitary`) to build the explicit
-3-layer constant-depth local `2 × 2` RG contraction `M = (L_cᴴ ⊗ I_anc) * M_reg * L_f` with unit
-Bell ancilla `Ω`, exact scale `R = (√|G|)^{3 w h}`, bidirectional transport on all closures and
-coherent superpositions, and inner-product preservation on the closure span. Parent ground-space
-conjugation (`w, h ≥ 2`) and the non-abelian dichotomy are proved in
+depth-1 regular `2 × 2` ambient unitary (`MultiplicityRegularTwoByTwoUnitary`, `r = 1`) to build
+the explicit 3-layer constant-depth local `2 × 2` RG contraction `M = (L_cᴴ ⊗ I_anc) * M_reg * L_f`
+with unit Bell ancilla `Ω`, exact scale `R = (√|G|)^{3 w h}`, bidirectional transport on all
+closures and coherent superpositions, and inner-product preservation on the closure span. Parent
+ground-space conjugation (`w, h ≥ 2`) and the non-abelian dichotomy are proved in
 `SemiRegularTwoByTwoGroundSpace`.
 
 Source: SCP10, arXiv:1001.3807, §§6.5 and 7, Obs. 6.5–6.6, Def. 5.6 (`paper_v3.tex`,
@@ -209,6 +209,7 @@ theorem torusBondLiftMatrix_closure_transport [DecidableEq G] {w h : ℕ} [NeZer
       ∀ z₁ z₂ : G × G → ℂ,
         star (∑ p, z₁ p • ψU p.1 p.2) ⬝ᵥ (∑ p, z₂ p • ψU p.1 p.2) =
           star (∑ p, z₁ p • ψR p.1 p.2) ⬝ᵥ (∑ p, z₂ p • ψR p.1 p.2) := by
+  classical
   dsimp only
   let B : Matrix (G × G) (X × X) ℂ := J_d * J_mᴴ
   let L := torusBondLiftMatrix w h B
@@ -365,7 +366,7 @@ theorem isGInjective_thetaWeightedAveragingSite (U : G →* Matrix X X ℂ) :
 
 /-- **3-layer constant-depth local `2 × 2` RG matrix for arbitrary unitary semi-regular PEPS:**
 composes fine bondwise partial isometry `L_f` (with `G⁴ ≃ Fin (|G|⁴)` site relabelling), depth-1
-regular block unitary `twoByTwoRenormMatrix Uloc`, and coarse adjoint `L_cᴴ ⊗ I_anc`. SCP10, §7. -/
+regular block unitary `twoByTwoDepthOneRenormMatrix`, and coarse adjoint `L_cᴴ ⊗ I_anc`. SCP10. -/
 def semiRegularTwoByTwoRenormMatrix (w h : ℕ) [NeZero w] [NeZero h]
     (B : Matrix (G × G) (X × X) ℂ)
     (Uloc : Matrix.unitaryGroup (Fin 4 → Fin (Fintype.card G ^ 4)) ℂ) :
@@ -376,7 +377,8 @@ def semiRegularTwoByTwoRenormMatrix (w h : ℕ) [NeZero w] [NeZero h]
   let eGf := Equiv.piCongrRight fun _ : TorusVertex (w * 2) (h * 2) ↦ regularFourTupleFinEquiv G
   ((Matrix.reindex (Equiv.refl _) eGc (torusBondLiftMatrix w h B)ᴴ) ⊗ₖ
       (1 : Matrix (TorusVertex w h → Fin 3 → Fin (Fintype.card G ^ 4)) _ ℂ)) *
-    twoByTwoRenormMatrix (width := w) (height := h) Uloc *
+    twoByTwoDepthOneRenormMatrix (kitaevPeriodicTilingEquiv (width := w) (height := h))
+      (fun _ ↦ Uloc) *
     Matrix.reindex eGf (Equiv.refl _) (torusBondLiftMatrix (w * 2) (h * 2) B)
 
 private theorem norm_sq_prod_slices {ι γ : Type*} [Fintype ι] [Fintype γ]
@@ -450,6 +452,199 @@ private theorem reindex_lift_cl {G X : Type*} [Fintype G] [Fintype X]
     simpa only [e, Equiv.piCongrRight_apply, Pi.map_apply, Equiv.symm_apply_apply,
       Equiv.refl_apply, Matrix.mulVec, dotProduct] using congrFun h2 σ
 
+private theorem regularAveraging_scale_eq_one {w h : ℕ} [NeZero w] [NeZero h]
+    {c : ℝ} (hc : 0 < c) {ι : (Fin 4 → G) ↪ (Fin 3 → Fin (Fintype.card G ^ 4))}
+    {Uloc : Matrix.unitaryGroup (Fin 4 → Fin (Fintype.card G ^ 4)) ℂ}
+    (hω : ‖twoByTwoEmbeddedBellState (width := w) (height := h) ι‖ = 1)
+    (hRpow : multRegOpenNetScale G 1 (TorusVertex w h) (TorusLabelledBond w h) c =
+      Real.sqrt ((Fintype.card G : ℝ) * c) ^ (3 * (w * h)))
+    (hstep : openNetRenormUnitary (kitaevPeriodicTilingEquiv (width := w) (height := h)) Uloc
+        (WithLp.toLp 2 (torusGClosure (width := w * 2) (height := h * 2) (leftRegularMatrix G)
+          (fun t r b l ↦ regularAveragingFourLegSite G ![t, r, b, l]) 1 1)) =
+      (multRegOpenNetScale G 1 (TorusVertex w h) (TorusLabelledBond w h) c : ℂ) •
+        physicalStateProduct
+          (WithLp.toLp 2 (torusGClosure (width := w) (height := h) (leftRegularMatrix G)
+            (fun t r b l ↦ regularAveragingFourLegSite G ![t, r, b, l]) 1 1))
+          (twoByTwoEmbeddedBellState (width := w) (height := h) ι)) :
+    c = 1 := by
+  classical
+  let eG := regularFourTupleFinEquiv G
+  have hnormEq := congrArg (fun v ↦ ‖v‖ ^ 2) hstep
+  rw [(openNetRenormUnitary _ Uloc).norm_map, norm_smul, Complex.norm_real,
+    Real.norm_of_nonneg (multRegOpenNetScale_pos (G := G) (r := 1)
+      (V := TorusVertex w h) (E := TorusLabelledBond w h) hc).le, mul_pow,
+    norm_physicalStateProduct, hω, mul_one, hRpow, ← pow_mul, mul_comm (3 * (w * h)) 2, pow_mul,
+    Real.sq_sqrt (by positivity : (0 : ℝ) ≤ Fintype.card G * c)] at hnormEq
+  have hnf {w' h' : ℕ} [NeZero w'] [NeZero h'] :
+      ‖WithLp.toLp 2 (torusGClosure (width := w') (height := h') (leftRegularMatrix G)
+        (fun t r b l ↦ regularAveragingFourLegSite G ![t, r, b, l]) 1 1)‖ ^ 2 =
+      (Fintype.card G : ℝ) ^ (w' * h' + 1) := by
+    let eT := Equiv.piCongrRight fun _ : TorusVertex w' h' ↦ eG
+    rw [EuclideanSpace.norm_sq_eq]
+    have hreg_eq (σ : TorusVertex w' h' → Fin (Fintype.card G ^ 4)) :
+        torusGClosure (width := w') (height := h') (leftRegularMatrix G)
+            (fun t r b l ↦ regularAveragingFourLegSite G ![t, r, b, l]) 1 1 σ =
+          torusGClosure (width := w') (height := h') (leftRegularMatrix G)
+            (averagingSite (leftRegularMatrix G)) 1 1 (fun v ↦ eG.symm (σ v)) := rfl
+    have hsum : (∑ σ, ‖torusGClosure (width := w') (height := h') (leftRegularMatrix G)
+          (fun t r b l ↦ regularAveragingFourLegSite G ![t, r, b, l]) 1 1 σ‖ ^ 2) =
+        (star (torusGClosure (width := w') (height := h') (leftRegularMatrix G)
+          (averagingSite (leftRegularMatrix G)) 1 1) ⬝ᵥ
+          torusGClosure (width := w') (height := h') (leftRegularMatrix G)
+          (averagingSite (leftRegularMatrix G)) 1 1).re := by
+      rw [← eT.sum_comp]
+      simp only [hreg_eq, eT, Equiv.piCongrRight_apply, Pi.map_apply, Equiv.symm_apply_apply,
+        dotProduct, Pi.star_apply, Complex.re_sum, RCLike.star_def, Complex.conj_mul',
+        ← Complex.ofReal_pow, Complex.ofReal_re]
+    rw [hsum]
+    have hH : torusHorizontalClosure (leftRegularMatrix G) (1 : G)
+        (width := w') (height := h') = 1 := funext fun _ ↦ by simp [torusHorizontalClosure]
+    have hV : torusVerticalClosure (leftRegularMatrix G) (1 : G)
+        (width := w') (height := h') = 1 := funext fun _ ↦ by simp [torusVerticalClosure]
+    have hre := congrArg Complex.re
+      (torusBondNetwork_regular_averagingSite_norm (G := G) (width := w') (height := h'))
+    have hψeq : torusGClosure (width := w') (height := h') (leftRegularMatrix G)
+        (averagingSite (leftRegularMatrix G)) 1 1 =
+        fun σ ↦ torusBondNetwork (fun v t ↦ averagingSite (leftRegularMatrix G)
+          t.1 t.2.1 t.2.2.1 t.2.2.2 (σ v)) 1 1 :=
+      funext fun σ ↦ by simp only [torusGClosure, hH, hV]
+    rw [hψeq]
+    simpa [TorusVertex, ZMod.card, ← Complex.ofReal_natCast, ← Complex.ofReal_pow] using hre
+  rw [hnf, hnf] at hnormEq
+  have hGpos : (0 : ℝ) < Fintype.card G := Nat.cast_pos.mpr Fintype.card_pos
+  have hexp : 0 < 3 * (w * h) := by have := NeZero.pos w; have := NeZero.pos h; positivity
+  have hpow : c ^ (3 * (w * h)) = 1 := by
+    have hGpow : (Fintype.card G : ℝ) ^ (w * 2 * (h * 2) + 1) =
+        (Fintype.card G : ℝ) ^ (3 * (w * h)) * (Fintype.card G : ℝ) ^ (w * h + 1) := by
+      rw [← pow_add]; congr 1; ring
+    rw [hGpow, mul_pow, mul_assoc] at hnormEq
+    have hne : (Fintype.card G : ℝ) ^ (3 * (w * h)) * (Fintype.card G : ℝ) ^ (w * h + 1) ≠ 0 :=
+      by positivity
+    exact mul_right_cancel₀ hne (by linarith)
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · exact absurd hpow (ne_of_lt (pow_lt_one₀ hc.le hlt hexp.ne'))
+  · exact absurd hpow (ne_of_gt (one_lt_pow₀ hgt hexp.ne'))
+
+omit [Group G] [DecidableEq G] [DecidableEq X] in
+private theorem semiRegularTwoByTwoRenorm_contraction {w h : ℕ} [NeZero w] [NeZero h]
+    {B : Matrix (G × G) (X × X) ℂ}
+    (Uloc : Matrix.unitaryGroup (Fin 4 → Fin (Fintype.card G ^ 4)) ℂ)
+    (hLf0_n : ∀ v : EuclideanSpace ℂ (TorusVertex (w * 2) (h * 2) → X × X × X × X),
+      ‖WithLp.toLp 2 (torusBondLiftMatrix (w * 2) (h * 2) B *ᵥ v.ofLp)‖ ≤ ‖v‖)
+    (hLfh0_n : ∀ v : EuclideanSpace ℂ (TorusVertex (w * 2) (h * 2) → G × G × G × G),
+      ‖WithLp.toLp 2 ((torusBondLiftMatrix (w * 2) (h * 2) B)ᴴ *ᵥ v.ofLp)‖ ≤ ‖v‖)
+    (hLc0_n : ∀ v : EuclideanSpace ℂ (TorusVertex w h → X × X × X × X),
+      ‖WithLp.toLp 2 (torusBondLiftMatrix w h B *ᵥ v.ofLp)‖ ≤ ‖v‖)
+    (hLch0_n : ∀ v : EuclideanSpace ℂ (TorusVertex w h → G × G × G × G),
+      ‖WithLp.toLp 2 ((torusBondLiftMatrix w h B)ᴴ *ᵥ v.ofLp)‖ ≤ ‖v‖) :
+    let M := semiRegularTwoByTwoRenormMatrix w h B Uloc
+    (∀ v : EuclideanSpace ℂ (TorusVertex (w * 2) (h * 2) → X × X × X × X),
+      ‖WithLp.toLp 2 (M *ᵥ v.ofLp)‖ ≤ ‖v‖) ∧
+    (∀ v : EuclideanSpace ℂ ((TorusVertex w h → X × X × X × X) ×
+        (TorusVertex w h → Fin 3 → Fin (Fintype.card G ^ 4))),
+      ‖WithLp.toLp 2 (Mᴴ *ᵥ v.ofLp)‖ ≤ ‖v‖) := by
+  classical
+  dsimp only
+  let tile := kitaevPeriodicTilingEquiv (width := w) (height := h)
+  let eGc := Equiv.piCongrRight fun _ : TorusVertex w h ↦ regularFourTupleFinEquiv G
+  let eGf := Equiv.piCongrRight fun _ : TorusVertex (w * 2) (h * 2) ↦ regularFourTupleFinEquiv G
+  let Lf := Matrix.reindex eGf (Equiv.refl _) (torusBondLiftMatrix (w * 2) (h * 2) B)
+  let Lc := Matrix.reindex eGc (Equiv.refl _) (torusBondLiftMatrix w h B)
+  let Mreg := twoByTwoDepthOneRenormMatrix tile (fun _ ↦ Uloc)
+  have hMreg_lin : Matrix.toEuclideanLin Mreg = (openNetRenormUnitary tile Uloc).toLinearMap :=
+    LinearEquiv.apply_symm_apply _ _
+  have hMreg_adj := toEuclideanLin_conjTranspose_of_isometryEquiv
+    (openNetRenormUnitary tile Uloc) Mreg hMreg_lin
+  have hM_eq : semiRegularTwoByTwoRenormMatrix w h B Uloc =
+      (Lcᴴ ⊗ₖ (1 : Matrix _ _ ℂ)) * Mreg * Lf := by
+    simp only [semiRegularTwoByTwoRenormMatrix, Lf, Lc, Mreg, tile, eGc, eGf,
+      Matrix.conjTranspose_reindex]
+  have hMh_eq : (semiRegularTwoByTwoRenormMatrix w h B Uloc)ᴴ =
+      Lfᴴ * Mregᴴ * (Lc ⊗ₖ (1 : Matrix _ _ ℂ)) := by
+    rw [hM_eq]; simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_kronecker,
+      Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_one, Matrix.mul_assoc]
+  have hMreg_n (v : EuclideanSpace ℂ (TorusVertex (w * 2) (h * 2) → Fin (Fintype.card G ^ 4))) :
+      ‖WithLp.toLp 2 (Mreg *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
+    change ‖Matrix.toEuclideanLin Mreg v‖ ≤ ‖v‖
+    rw [hMreg_lin]; exact (openNetRenormUnitary tile Uloc).norm_map v |>.le
+  have hMregh_n (v : EuclideanSpace ℂ ((TorusVertex w h → Fin (Fintype.card G ^ 4)) ×
+      (TorusVertex w h → Fin 3 → Fin (Fintype.card G ^ 4)))) :
+      ‖WithLp.toLp 2 (Mregᴴ *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
+    change ‖Matrix.toEuclideanLin Mregᴴ v‖ ≤ ‖v‖
+    rw [hMreg_adj]; exact (openNetRenormUnitary tile Uloc).symm.norm_map v |>.le
+  refine ⟨fun v ↦ ?_, fun v ↦ ?_⟩
+  · rw [hM_eq, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+    exact (norm_kronecker_one_mulVec_le Lcᴴ
+      (fun u ↦ by rw [Matrix.conjTranspose_reindex]; exact norm_reindex_mulVec _ _ _ hLch0_n u)
+      (WithLp.toLp 2 (Mreg *ᵥ (Lf *ᵥ v.ofLp)))).trans
+      ((hMreg_n (WithLp.toLp 2 (Lf *ᵥ v.ofLp))).trans (norm_reindex_mulVec _ _ _ hLf0_n v))
+  · rw [hMh_eq, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+    let v₁ : EuclideanSpace ℂ ((TorusVertex w h → Fin (Fintype.card G ^ 4)) ×
+        (TorusVertex w h → Fin 3 → Fin (Fintype.card G ^ 4))) :=
+      WithLp.toLp 2 ((Lc ⊗ₖ (1 : Matrix _ _ ℂ)) *ᵥ v.ofLp)
+    exact (show ‖WithLp.toLp 2 (Lfᴴ *ᵥ (WithLp.toLp 2 (Mregᴴ *ᵥ v₁.ofLp)).ofLp)‖ ≤
+        ‖WithLp.toLp 2 (Mregᴴ *ᵥ v₁.ofLp)‖ by
+      rw [Matrix.conjTranspose_reindex]; exact norm_reindex_mulVec _ _ _ hLfh0_n _).trans
+      ((hMregh_n v₁).trans (norm_kronecker_one_mulVec_le Lc (norm_reindex_mulVec _ _ _ hLc0_n) v))
+
+private theorem coherent_transport_of_basis {α β γ ι : Type*}
+    [Fintype α] [Fintype β] [Fintype γ] [Fintype ι]
+    (M : Matrix (β × γ) α ℂ) (ψf : ι → EuclideanSpace ℂ α) (ψc : ι → EuclideanSpace ℂ β)
+    (Ω : EuclideanSpace ℂ γ) (hω : ‖Ω‖ = 1) {R : ℝ} (hRpos : 0 < R)
+    (hfwd : ∀ p, WithLp.toLp 2 (M *ᵥ (ψf p).ofLp) = (R : ℂ) • physicalStateProduct (ψc p) Ω)
+    (hinv : ∀ p, WithLp.toLp 2 (Mᴴ *ᵥ (physicalStateProduct (ψc p) Ω).ofLp) = (R : ℂ)⁻¹ • ψf p) :
+    (∀ z : ι → ℂ,
+      WithLp.toLp 2 (M *ᵥ (∑ p, z p • ψf p).ofLp) =
+        (R : ℂ) • physicalStateProduct (∑ p, z p • ψc p) Ω ∧
+      WithLp.toLp 2 (Mᴴ *ᵥ (physicalStateProduct (∑ p, z p • ψc p) Ω).ofLp) =
+        (R : ℂ)⁻¹ • ∑ p, z p • ψf p) ∧
+    (∀ z₁ z₂ : ι → ℂ,
+      ⟪WithLp.toLp 2 (M *ᵥ (∑ p, z₁ p • ψf p).ofLp),
+        WithLp.toLp 2 (M *ᵥ (∑ p, z₂ p • ψf p).ofLp)⟫_ℂ =
+      ⟪∑ p, z₁ p • ψf p, ∑ p, z₂ p • ψf p⟫_ℂ) ∧
+    (∀ z : ι → ℂ, ‖∑ p, z p • ψf p‖ = R * ‖∑ p, z p • ψc p‖) := by
+  have hsmul (a : ℂ) (v : EuclideanSpace ℂ β) :
+      physicalStateProduct (a • v) Ω = a • physicalStateProduct v Ω :=
+    WithLp.ofLp_injective 2 <| funext fun _ ↦ by simp [physicalStateProduct, mul_assoc]
+  have hsum (f : ι → EuclideanSpace ℂ β) :
+      physicalStateProduct (∑ p, f p) Ω = ∑ p, physicalStateProduct (f p) Ω :=
+    map_sum (physicalStateProductRight Ω) f Finset.univ
+  have hcoh (z : ι → ℂ) :
+      WithLp.toLp 2 (M *ᵥ (∑ p, z p • ψf p).ofLp) =
+        (R : ℂ) • physicalStateProduct (∑ p, z p • ψc p) Ω ∧
+      WithLp.toLp 2 (Mᴴ *ᵥ (physicalStateProduct (∑ p, z p • ψc p) Ω).ofLp) =
+        (R : ℂ)⁻¹ • ∑ p, z p • ψf p := by
+    constructor
+    · rw [WithLp.ofLp_sum, Matrix.mulVec_sum, WithLp.toLp_sum, hsum, Finset.smul_sum]
+      refine Finset.sum_congr rfl fun p _ ↦ ?_
+      rw [WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, hfwd p, hsmul, smul_comm]
+    · rw [hsum, WithLp.ofLp_sum, Matrix.mulVec_sum, WithLp.toLp_sum, Finset.smul_sum]
+      refine Finset.sum_congr rfl fun p _ ↦ ?_
+      rw [hsmul, WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, hinv p, smul_comm]
+  have hiso (z₁ z₂ : ι → ℂ) :
+      ⟪WithLp.toLp 2 (M *ᵥ (∑ p, z₁ p • ψf p).ofLp),
+        WithLp.toLp 2 (M *ᵥ (∑ p, z₂ p • ψf p).ofLp)⟫_ℂ =
+      ⟪∑ p, z₁ p • ψf p, ∑ p, z₂ p • ψf p⟫_ℂ := by
+    have hadj : ⟪WithLp.toLp 2 (M *ᵥ (∑ p, z₁ p • ψf p).ofLp),
+        WithLp.toLp 2 (M *ᵥ (∑ p, z₂ p • ψf p).ofLp)⟫_ℂ =
+        ⟪∑ p, z₁ p • ψf p,
+          WithLp.toLp 2 (Mᴴ *ᵥ (WithLp.toLp 2 (M *ᵥ (∑ p, z₂ p • ψf p).ofLp)).ofLp)⟫_ℂ := by
+      simp only [EuclideanSpace.inner_eq_star_dotProduct]
+      rw [dotProduct_comm, dotProduct_comm (Mᴴ *ᵥ _)]
+      have h := (Matrix.star_dotProduct_mulVec (A := Mᴴ) (x := (∑ p, z₁ p • ψf p).ofLp)
+        (y := M *ᵥ (∑ p, z₂ p • ψf p).ofLp)).symm
+      simpa only [Matrix.conjTranspose_conjTranspose] using h
+    rw [hadj, (hcoh z₂).1, WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, (hcoh z₂).2,
+      smul_smul, mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]
+  refine ⟨hcoh, hiso, fun z ↦ (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp ?_⟩
+  have h1 := congrArg RCLike.re (hiso z z)
+  rw [← InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
+    ← InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ), (hcoh z).1, norm_smul,
+    Complex.norm_real, Real.norm_of_nonneg hRpos.le, norm_physicalStateProduct, hω, mul_one] at h1
+  exact h1.symm
+
+omit [DecidableEq G] in
 /-- **All-period (`w, h ≥ 1`) exact constant-depth local `2 × 2` RG for arbitrary unitary
 semi-regular `Θ`-weighted PEPS:** composes fine bondwise partial isometry `L_f`, depth-1 regular
 unitary `M_reg`, and coarse adjoint `L_cᴴ ⊗ I_anc` to obtain a contraction `M` (`‖M v‖ ≤ ‖v‖`,
@@ -491,17 +686,29 @@ theorem exists_semiRegularTwoByTwoRenormalization_torus {w h : ℕ} [NeZero w] [
         (∀ z₁ z₂ : G × G → ℂ,
           let x₁ := ∑ p, z₁ p • ψf p.1 p.2; let x₂ := ∑ p, z₂ p • ψf p.1 p.2
           ⟪WithLp.toLp 2 (M *ᵥ x₁.ofLp), WithLp.toLp 2 (M *ᵥ x₂.ofLp)⟫_ℂ = ⟪x₁, x₂⟫_ℂ) := by
+  classical
   dsimp only
   obtain ⟨K, d, m, J_m, J_d, x, _, _, hJm, hJd, _, _, _, _, hJm_x, hJd_x, _, _⟩ :=
     exists_semiRegularSingleBondPartialIsometry U hU hSemi
   let B : Matrix (G × G) (X × X) ℂ := J_d * J_mᴴ
   have haReg := isGIsometric_regularAveragingFourLegSite (G := G)
-  obtain ⟨c, hc, ι, Uloc, _, hω, hregCl, _⟩ :=
-    exists_regularTwoByTwoAmbientUnitary_twisted (width := w) (height := h)
-      (regularAveragingFourLegSite G) haReg
-  have hRpow : twoByTwoAmbientScale G w h c =
-      Real.sqrt ((Fintype.card G : ℝ) * c) ^ (3 * (w * h)) :=
-    twoByTwoAmbientScale_eq_pow (G := G) (width := w) (height := h) c hc.le
+  obtain ⟨c, hc, ι₁, Uloc, _, hω₁, hRpow₁, hregCl₁, _⟩ :=
+    exists_multRegTwoByTwoAmbientUnitary_torus (w := w) (h := h)
+      (multRegOneSite (regularAveragingFourLegSite G)) (isGIsometric_multRegOneSite haReg)
+  let ι : (Fin 4 → G) ↪ (Fin 3 → Fin (Fintype.card G ^ 4)) :=
+    ((Equiv.refl (Fin 4)).arrowCongr (multRegOneEquiv G)).toEmbedding.trans ι₁
+  have hι_eq : multRegOneEmb ι = ι₁ := by
+    refine Function.Embedding.ext fun η ↦ ?_
+    change ι₁ (fun i ↦ ((η i).1, 0)) = ι₁ η
+    congr 1; funext i; exact Prod.ext rfl (Subsingleton.elim _ _)
+  have hω : ‖twoByTwoEmbeddedBellState (width := w) (height := h) ι‖ = 1 := by
+    simpa only [twoByTwoEmbeddedBellState, hι_eq] using hω₁
+  have hRpow : multRegOpenNetScale G 1 (TorusVertex w h) (TorusLabelledBond w h) c =
+      Real.sqrt ((Fintype.card G : ℝ) * c) ^ (3 * (w * h)) := by
+    simpa only [Nat.cast_one, one_pow, one_mul] using hRpow₁
+  let tile := kitaevPeriodicTilingEquiv (width := w) (height := h)
+  have hregCl (g k : G) := by
+    simpa only [torusGClosure_multRegOneSite, ← hι_eq] using hregCl₁ g k
   let eG := regularFourTupleFinEquiv G
   have hreg_eq {w' h' : ℕ} [NeZero w'] [NeZero h'] (g k : G)
       (σ : TorusVertex w' h' → Fin (Fintype.card G ^ 4)) :
@@ -509,118 +716,34 @@ theorem exists_semiRegularTwoByTwoRenormalization_torus {w h : ℕ} [NeZero w] [
           (fun t r b l ↦ regularAveragingFourLegSite G ![t, r, b, l]) g k σ =
         torusGClosure (width := w') (height := h') (leftRegularMatrix G)
           (averagingSite (leftRegularMatrix G)) g k (fun v ↦ eG.symm (σ v)) := rfl
-  have hc1 : c = 1 := by
-    have hnormEq := congrArg (fun v ↦ ‖v‖ ^ 2) (hregCl 1 1).2.2.1
-    rw [(twoByTwoRenormUnitary (width := w) (height := h) Uloc).norm_map, norm_smul,
-      Complex.norm_real, Real.norm_of_nonneg (twoByTwoAmbientScale_pos c hc).le, mul_pow,
-      norm_physicalStateProduct, hω, mul_one, hRpow, ← pow_mul, mul_comm (3 * (w * h)) 2, pow_mul,
-      Real.sq_sqrt (by positivity : (0 : ℝ) ≤ Fintype.card G * c)] at hnormEq
-    have hnf {w' h' : ℕ} [NeZero w'] [NeZero h'] :
-        ‖WithLp.toLp 2 (torusGClosure (width := w') (height := h') (leftRegularMatrix G)
-          (fun t r b l ↦ regularAveragingFourLegSite G ![t, r, b, l]) 1 1)‖ ^ 2 =
-        (Fintype.card G : ℝ) ^ (w' * h' + 1) := by
-      let eT := Equiv.piCongrRight fun _ : TorusVertex w' h' ↦ eG
-      rw [EuclideanSpace.norm_sq_eq]
-      have hsum : (∑ σ, ‖torusGClosure (width := w') (height := h') (leftRegularMatrix G)
-            (fun t r b l ↦ regularAveragingFourLegSite G ![t, r, b, l]) 1 1 σ‖ ^ 2) =
-          (star (torusGClosure (width := w') (height := h') (leftRegularMatrix G)
-            (averagingSite (leftRegularMatrix G)) 1 1) ⬝ᵥ
-            torusGClosure (width := w') (height := h') (leftRegularMatrix G)
-            (averagingSite (leftRegularMatrix G)) 1 1).re := by
-        rw [← eT.sum_comp]
-        simp only [hreg_eq, eT, Equiv.piCongrRight_apply, Pi.map_apply, Equiv.symm_apply_apply,
-          dotProduct, Pi.star_apply, Complex.re_sum, RCLike.star_def, Complex.conj_mul',
-          ← Complex.ofReal_pow, Complex.ofReal_re]
-      rw [hsum]
-      have hH : torusHorizontalClosure (leftRegularMatrix G) (1 : G)
-          (width := w') (height := h') = 1 := funext fun _ ↦ by simp [torusHorizontalClosure]
-      have hV : torusVerticalClosure (leftRegularMatrix G) (1 : G)
-          (width := w') (height := h') = 1 := funext fun _ ↦ by simp [torusVerticalClosure]
-      have hre := congrArg Complex.re
-        (torusBondNetwork_regular_averagingSite_norm (G := G) (width := w') (height := h'))
-      have hψeq : torusGClosure (width := w') (height := h') (leftRegularMatrix G)
-          (averagingSite (leftRegularMatrix G)) 1 1 =
-          fun σ ↦ torusBondNetwork (fun v t ↦ averagingSite (leftRegularMatrix G)
-            t.1 t.2.1 t.2.2.1 t.2.2.2 (σ v)) 1 1 :=
-        funext fun σ ↦ by simp only [torusGClosure, hH, hV]
-      rw [hψeq]
-      simpa [TorusVertex, ZMod.card, ← Complex.ofReal_natCast, ← Complex.ofReal_pow] using hre
-    rw [hnf, hnf] at hnormEq
-    have hGpos : (0 : ℝ) < Fintype.card G := Nat.cast_pos.mpr Fintype.card_pos
-    have hexp : 0 < 3 * (w * h) := by have := NeZero.pos w; have := NeZero.pos h; positivity
-    have hpow : c ^ (3 * (w * h)) = 1 := by
-      have hGpow : (Fintype.card G : ℝ) ^ (w * 2 * (h * 2) + 1) =
-          (Fintype.card G : ℝ) ^ (3 * (w * h)) * (Fintype.card G : ℝ) ^ (w * h + 1) := by
-        rw [← pow_add]; congr 1; ring
-      rw [hGpow, mul_pow, mul_assoc] at hnormEq
-      have hne : (Fintype.card G : ℝ) ^ (3 * (w * h)) * (Fintype.card G : ℝ) ^ (w * h + 1) ≠ 0 :=
-        by positivity
-      exact mul_right_cancel₀ hne (by linarith)
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · exact absurd hpow (ne_of_lt (pow_lt_one₀ hc.le hlt hexp.ne'))
-    · exact absurd hpow (ne_of_gt (one_lt_pow₀ hgt hexp.ne'))
+  have hc1 : c = 1 := regularAveraging_scale_eq_one hc hω hRpow (hregCl 1 1).2.2.1
   subst hc1
   let eGc := Equiv.piCongrRight fun _ : TorusVertex w h ↦ eG
   let eGf := Equiv.piCongrRight fun _ : TorusVertex (w * 2) (h * 2) ↦ eG
   let Lf := Matrix.reindex eGf (Equiv.refl _) (torusBondLiftMatrix (w * 2) (h * 2) B)
   let Lc := Matrix.reindex eGc (Equiv.refl _) (torusBondLiftMatrix w h B)
-  let Mreg := twoByTwoRenormMatrix (width := w) (height := h) Uloc
+  let Mreg := twoByTwoDepthOneRenormMatrix tile (fun _ ↦ Uloc)
   let M := semiRegularTwoByTwoRenormMatrix w h B Uloc
   let Ω := twoByTwoEmbeddedBellState (width := w) (height := h) ι
   let R := Real.sqrt (Fintype.card G : ℝ) ^ (3 * (w * h))
   have hRpos : 0 < R := pow_pos (Real.sqrt_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)) _
-  have hReq : twoByTwoAmbientScale G w h 1 = R := by rw [hRpow, mul_one]
+  have hReq : multRegOpenNetScale G 1 (TorusVertex w h) (TorusLabelledBond w h) 1 = R := by
+    rw [hRpow, mul_one]
   obtain ⟨hLf0_n, hLfh0_n, hLf0_cl, _⟩ :=
     torusBondLiftMatrix_closure_transport (w := w * 2) (h := h * 2) hJm hJd hJm_x hJd_x
   obtain ⟨hLc0_n, hLch0_n, hLc0_cl, _⟩ :=
     torusBondLiftMatrix_closure_transport (w := w) (h := h) hJm hJd hJm_x hJd_x
-  have hMreg_lin : Matrix.toEuclideanLin Mreg =
-      (twoByTwoRenormUnitary (width := w) (height := h) Uloc).toLinearMap :=
+  obtain ⟨hM_n, hMh_n⟩ := semiRegularTwoByTwoRenorm_contraction Uloc hLf0_n hLfh0_n hLc0_n hLch0_n
+  have hMreg_lin : Matrix.toEuclideanLin Mreg = (openNetRenormUnitary tile Uloc).toLinearMap :=
     LinearEquiv.apply_symm_apply _ _
   have hMreg_adj := toEuclideanLin_conjTranspose_of_isometryEquiv
-    (twoByTwoRenormUnitary (width := w) (height := h) Uloc) Mreg hMreg_lin
+    (openNetRenormUnitary tile Uloc) Mreg hMreg_lin
   have hM_eq : M = (Lcᴴ ⊗ₖ (1 : Matrix _ _ ℂ)) * Mreg * Lf := by
-    simp only [M, semiRegularTwoByTwoRenormMatrix, Lf, Lc, Mreg, eGc, eGf, eG,
+    simp only [M, semiRegularTwoByTwoRenormMatrix, Lf, Lc, Mreg, tile, eGc, eGf, eG,
       Matrix.conjTranspose_reindex]
   have hMh_eq : Mᴴ = Lfᴴ * Mregᴴ * (Lc ⊗ₖ (1 : Matrix _ _ ℂ)) := by
     rw [hM_eq]; simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_kronecker,
       Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_one, Matrix.mul_assoc]
-  have hLc_h : Lcᴴ = Matrix.reindex (Equiv.refl _) eGc (torusBondLiftMatrix w h B)ᴴ :=
-    Matrix.conjTranspose_reindex _ _ _
-  have hLf_h : Lfᴴ = Matrix.reindex (Equiv.refl _) eGf (torusBondLiftMatrix (w * 2) (h * 2) B)ᴴ :=
-    Matrix.conjTranspose_reindex _ _ _
-  have hMreg_n (v : EuclideanSpace ℂ (TorusVertex (w * 2) (h * 2) → Fin (Fintype.card G ^ 4))) :
-      ‖WithLp.toLp 2 (Mreg *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
-    change ‖Matrix.toEuclideanLin Mreg v‖ ≤ ‖v‖
-    rw [hMreg_lin]; exact (twoByTwoRenormUnitary (width := w) (height := h) Uloc).norm_map v |>.le
-  have hMregh_n (v : EuclideanSpace ℂ ((TorusVertex w h → Fin (Fintype.card G ^ 4)) ×
-      (TorusVertex w h → Fin 3 → Fin (Fintype.card G ^ 4)))) :
-      ‖WithLp.toLp 2 (Mregᴴ *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
-    change ‖Matrix.toEuclideanLin Mregᴴ v‖ ≤ ‖v‖
-    rw [hMreg_adj]
-    exact (twoByTwoRenormUnitary (width := w) (height := h) Uloc).symm.norm_map v |>.le
-  have hLch_n (v : EuclideanSpace ℂ (TorusVertex w h → Fin (Fintype.card G ^ 4))) :
-      ‖WithLp.toLp 2 (Lcᴴ *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
-    rw [hLc_h]; exact norm_reindex_mulVec _ _ _ hLch0_n v
-  have hLfh_n (v : EuclideanSpace ℂ (TorusVertex (w * 2) (h * 2) → Fin (Fintype.card G ^ 4))) :
-      ‖WithLp.toLp 2 (Lfᴴ *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
-    rw [hLf_h]; exact norm_reindex_mulVec _ _ _ hLfh0_n v
-  have hM_n (v : EuclideanSpace ℂ (TorusVertex (w * 2) (h * 2) → X × X × X × X)) :
-      ‖WithLp.toLp 2 (M *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
-    rw [hM_eq, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-    exact (norm_kronecker_one_mulVec_le Lcᴴ hLch_n
-      (WithLp.toLp 2 (Mreg *ᵥ (Lf *ᵥ v.ofLp)))).trans
-      ((hMreg_n (WithLp.toLp 2 (Lf *ᵥ v.ofLp))).trans (norm_reindex_mulVec _ _ _ hLf0_n v))
-  have hMh_n (v : EuclideanSpace ℂ ((TorusVertex w h → X × X × X × X) ×
-      (TorusVertex w h → Fin 3 → Fin (Fintype.card G ^ 4)))) :
-      ‖WithLp.toLp 2 (Mᴴ *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
-    rw [hMh_eq, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-    let v₁ : EuclideanSpace ℂ ((TorusVertex w h → Fin (Fintype.card G ^ 4)) ×
-        (TorusVertex w h → Fin 3 → Fin (Fintype.card G ^ 4))) :=
-      WithLp.toLp 2 ((Lc ⊗ₖ (1 : Matrix _ _ ℂ)) *ᵥ v.ofLp)
-    exact (hLfh_n (WithLp.toLp 2 (Mregᴴ *ᵥ v₁.ofLp))).trans
-      ((hMregh_n v₁).trans (norm_kronecker_one_mulVec_le Lc (norm_reindex_mulVec _ _ _ hLc0_n) v))
   let ψf := fun g h' ↦ WithLp.toLp 2 (torusGClosure (width := w * 2) (height := h * 2) U
     (thetaWeightedAveragingSite U) g h')
   let ψc := fun g h' ↦ WithLp.toLp 2 (torusGClosure (width := w) (height := h) U
@@ -666,48 +789,9 @@ theorem exists_semiRegularTwoByTwoRenormalization_torus {w h : ℕ} [NeZero w] [
   have hsmul_prod (a : ℂ) (v : EuclideanSpace ℂ (TorusVertex w h → X × X × X × X)) :
       physicalStateProduct (a • v) Ω = a • physicalStateProduct v Ω :=
     WithLp.ofLp_injective 2 <| funext fun _ ↦ by simp [physicalStateProduct, mul_assoc]
-  have hsum_prod (f : G × G → EuclideanSpace ℂ (TorusVertex w h → X × X × X × X)) :
-      physicalStateProduct (∑ a, f a) Ω = ∑ a, physicalStateProduct (f a) Ω :=
-    map_sum (physicalStateProductRight Ω) f Finset.univ
-  have hcoh (z : G × G → ℂ) :
-      WithLp.toLp 2 (M *ᵥ (∑ p, z p • ψf p.1 p.2).ofLp) =
-        (R : ℂ) • physicalStateProduct (∑ p, z p • ψc p.1 p.2) Ω ∧
-      WithLp.toLp 2 (Mᴴ *ᵥ (physicalStateProduct (∑ p, z p • ψc p.1 p.2) Ω).ofLp) =
-        (R : ℂ)⁻¹ • ∑ p, z p • ψf p.1 p.2 := by
-    constructor
-    · rw [WithLp.ofLp_sum, Matrix.mulVec_sum, WithLp.toLp_sum, hsum_prod, Finset.smul_sum]
-      refine Finset.sum_congr rfl fun p _ ↦ ?_
-      rw [WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, hfwd p.1 p.2, hsmul_prod,
-        smul_comm]
-    · rw [hsum_prod, WithLp.ofLp_sum, Matrix.mulVec_sum, WithLp.toLp_sum, Finset.smul_sum]
-      refine Finset.sum_congr rfl fun p _ ↦ ?_
-      rw [hsmul_prod, WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, hinv p.1 p.2,
-        smul_comm]
-  have hiso (z₁ z₂ : G × G → ℂ) :
-      ⟪WithLp.toLp 2 (M *ᵥ (∑ p, z₁ p • ψf p.1 p.2).ofLp),
-        WithLp.toLp 2 (M *ᵥ (∑ p, z₂ p • ψf p.1 p.2).ofLp)⟫_ℂ =
-      ⟪∑ p, z₁ p • ψf p.1 p.2, ∑ p, z₂ p • ψf p.1 p.2⟫_ℂ := by
-    have hadj : ⟪WithLp.toLp 2 (M *ᵥ (∑ p, z₁ p • ψf p.1 p.2).ofLp),
-        WithLp.toLp 2 (M *ᵥ (∑ p, z₂ p • ψf p.1 p.2).ofLp)⟫_ℂ =
-        ⟪∑ p, z₁ p • ψf p.1 p.2,
-          WithLp.toLp 2 (Mᴴ *ᵥ (WithLp.toLp 2 (M *ᵥ (∑ p, z₂ p • ψf p.1 p.2).ofLp)).ofLp)⟫_ℂ := by
-      simp only [EuclideanSpace.inner_eq_star_dotProduct]
-      rw [dotProduct_comm, dotProduct_comm (Mᴴ *ᵥ _)]
-      have h := (Matrix.star_dotProduct_mulVec (A := Mᴴ) (x := (∑ p, z₁ p • ψf p.1 p.2).ofLp)
-        (y := M *ᵥ (∑ p, z₂ p • ψf p.1 p.2).ofLp)).symm
-      simpa only [Matrix.conjTranspose_conjTranspose] using h
-    rw [hadj, (hcoh z₂).1, WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, (hcoh z₂).2,
-      smul_smul, mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]
-  have hnorm_coh (z : G × G → ℂ) :
-      ‖∑ p, z p • ψf p.1 p.2‖ = R * ‖∑ p, z p • ψc p.1 p.2‖ := by
-    have hsq : ‖∑ p, z p • ψf p.1 p.2‖ ^ 2 = (R * ‖∑ p, z p • ψc p.1 p.2‖) ^ 2 := by
-      have h1 := congrArg RCLike.re (hiso z z)
-      rw [← InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
-        ← InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ), (hcoh z).1, norm_smul,
-        Complex.norm_real, Real.norm_of_nonneg hRpos.le, norm_physicalStateProduct, hω,
-        mul_one] at h1
-      exact h1.symm
-    exact (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp hsq
+  obtain ⟨hcoh, hiso, hnorm_coh⟩ := coherent_transport_of_basis M
+    (fun p : G × G ↦ ψf p.1 p.2) (fun p : G × G ↦ ψc p.1 p.2) Ω hω hRpos
+    (fun p ↦ hfwd p.1 p.2) (fun p ↦ hinv p.1 p.2)
   have hne_f (g h' : G) : ψf g h' ≠ 0 := fun h0 ↦
     (hregCl g h').1 (WithLp.ofLp_injective 2 (by
       rw [← (hLf_cl g h').1, congrArg WithLp.ofLp h0, WithLp.ofLp_zero, Matrix.mulVec_zero]; rfl))

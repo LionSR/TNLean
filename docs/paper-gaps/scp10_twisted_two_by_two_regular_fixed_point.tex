@@ -195,24 +195,25 @@ preserving exact ground-space dimension (the number of simultaneous conjugacy
 classes of commuting pairs in $G\times G$), inner products, normalized
 commuting closures $\Phi\ket{\widehat\Psi_f(g_0,h_0)}=\ket{\widehat\Psi_c(g_0,h_0)}$,
 and the commuting-closure ground-state criterion $g_0h_0=h_0g_0$.\footnote{Ambient
-    unitary and parent-ground-space declarations: local unitary and dimension
-    bounds \leanid{TNLean.PEPS.IsGIsometric.card_regularFourLeg_le},
-    \leanid{TNLean.PEPS.IsGIsometric.card_surplus_le_ancilla}, and
-    \leanid{TNLean.PEPS.exists_localTwoByTwoAmbientUnitary}; depth-1 torus
-    unitary and embedded Bell state
-    \leanid{TNLean.PEPS.twoByTwoAmbientTorusMatrix_mem_unitaryGroup},
-    \leanid{TNLean.PEPS.twoByTwoRenormUnitary},
-    \leanid{TNLean.PEPS.twoByTwoRenormMatrix_isUnitaryBetween}, and
+    unitary and parent-ground-space declarations (proved uniformly for all
+    $r\ge1$ and specialized at $r=1$): local unitary and dimension bounds
+    \leanid{TNLean.PEPS.IsGIsometric.card_multRegFourLeg_le},
+    \leanid{TNLean.PEPS.IsGIsometric.card_multRegSurplus_le_ancilla}, and
+    \leanid{TNLean.PEPS.exists_localMultRegTwoByTwoAmbientUnitary}; depth-1
+    ambient unitary and embedded Bell state
+    \leanid{TNLean.PEPS.openNetAmbientMatrix_mem_unitaryGroup},
+    \leanid{TNLean.PEPS.openNetRenormUnitary},
+    \leanid{TNLean.PEPS.twoByTwoDepthOneRenormMatrix_isUnitaryBetween}, and
     \leanid{TNLean.PEPS.norm_twoByTwoEmbeddedBellState}; all-period ($w,h\ge1$)
     twisted and coherent ambient unitary capstone
-    \leanid{TNLean.PEPS.twoByTwoRenormUnitary_closure} and
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_twisted};
+    \leanid{TNLean.PEPS.multRegTwoByTwoRenormUnitary_torus} and
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_torus};
     tensored-subspace projector
     \leanid{TNLean.PEPS.toMatrix_starProjection_map_physicalStateProductRight};
     and the $w,h\ge2$ parent ground-space and projector conjugation capstones
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_parentGroundSpace}
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_parentGroundSpace}
     and
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_plaquetteProjectorGroundSpace}.}
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_plaquetteProjectorGroundSpace}.}
 
 \section{Open-boundary rectangles and twisted cylinders}
 The exact same translation-invariant local block unitary
@@ -293,23 +294,22 @@ which specialize at $g=1$ to $|G|^{2w-1}$ and $|G|^{4w-1}$ while maintaining
 the exact renormalization factor $|G|^{2w}$ in
 (\ref{eq:scp10_twisted_cyl_subspace}) for every $g\in G$ and all
 $w,h\ge 1$.\footnote{Open-rectangle and twisted-cylinder declarations
-    ($w,h\ge 1$): open four-valent network formalism
+    ($w,h\ge 1$, proved uniformly for all $r\ge1$ and specialized at $r=1$):
+    open four-valent network formalism
     \leanid{TNLean.PEPS.finrank_physicalSubspaceProduct},
-    \leanid{TNLean.PEPS.openNetEmbeddedAncilla_inner},
-    \leanid{TNLean.PEPS.openNetRenormUnitary_blocked}, and
-    \leanid{TNLean.PEPS.openNet_subgroup_gram_dim}; open-rectangle
+    \leanid{TNLean.PEPS.multRegOpenNetEmbeddedAncilla_inner},
+    \leanid{TNLean.PEPS.multRegOpenNet_renorm}, and
+    \leanid{TNLean.PEPS.multRegOpenNet_subgroup_gram_dim}; open-rectangle
     renormalization and subspace capstone
-    \leanid{TNLean.PEPS.orthonormal_openRectEmbeddedAncillaState},
-    \leanid{TNLean.PEPS.openRectTwoByTwoRenormUnitary_state},
-    \leanid{TNLean.PEPS.finrank_openRectBoundaryImage}, and
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoOpenRectAmbientUnitary_subspace};
+    \leanid{TNLean.PEPS.multRegOpenRect_renorm},
+    \leanid{TNLean.PEPS.finrank_multRegOpenRectBoundaryImage}, and
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_openRect};
     and twisted-cylinder renormalization, non-abelian centralizer dimension,
     and capstone
-    \leanid{TNLean.PEPS.orthonormal_cylEmbeddedAncillaState},
-    \leanid{TNLean.PEPS.cylTwoByTwoRenormUnitary_state},
-    \leanid{TNLean.PEPS.finrank_cylBoundaryImage_mul_centralizer},
-    \leanid{TNLean.PEPS.finrank_cylBoundaryImage_one}, and
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoCylinderAmbientUnitary}.}
+    \leanid{TNLean.PEPS.multRegCyl_renorm},
+    \leanid{TNLean.PEPS.finrank_multRegCylBoundaryImage_mul_centralizer},
+    \leanid{TNLean.PEPS.finrank_multRegCylBoundaryImage_one}, and
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_cylinder}.}
 
 \section{Site-dependent depth-1 ambient unitary renormalization and disordered-to-fixed-point ground-sector equivalence}
 The homogeneous-tensor assumption of the preceding sections has now been

@@ -287,709 +287,139 @@ periods $1$ and parallel-bond periods $2$); the all-pairs algebraic identity
 includes noncommuting labels while the parent-ground-space interpretation uses
 commuting closures $gh=hg$.
 
-We now lift both the untwisted and twisted $2\times2$ regular fixed-point
-isometries from the block physical support $S^{\mathrm{mg}}_A$ to full
-ambient depth-1 blockwise unitaries on the entire fine physical Hilbert space
-$\C^{P^{(2w)(2h)}}$, and deduce exact parent ground-space and orthogonal
-projector conjugation for all $w,h\ge2$.
+We next record the representation-independent Hilbert-space projector, depth-$1$
+unitary, and four-valent tiling infrastructure shared across all $2\times2$
+ambient unitary renormalization theorems, including closed twisted tori,
+parent ground spaces, open-boundary rectangles, and twisted cylinders for
+every faithful fixed point $L_G^{\oplus r}$ ($r\ge1$, specializing to the
+regular representation at $r=1$) in
+Section~\ref{sec:peps_nonregular_two_by_two_rg}.
 
-\begin{lemma}[Ancilla dimension bound and translation-invariant local block unitary]%
-    \label{lem:peps_two_by_two_local_ambient_unitary}
-    \lean{TNLean.PEPS.IsGIsometric.card_regularFourLeg_le,
-        TNLean.PEPS.IsGIsometric.card_surplus_le_ancilla,
-        TNLean.PEPS.regularFourLegSurplusAncillaEmb,
-        TNLean.PEPS.twoByTwoBlockSplitEquiv,
-        TNLean.PEPS.twoByTwoBlockMatrix,
-        TNLean.PEPS.twoByTwoEmbeddedSurplusMatrix,
-        TNLean.PEPS.exists_localTwoByTwoAmbientUnitary}
-    \leanok
-    \uses{thm:peps_two_by_two_isometry}
-    Let $G$ be a finite group, $P$ a finite physical alphabet, and
-    $A:G^4\to\C^P$ a regular $G$-isometric four-leg tensor. Then
-    $|G|^3\le|P|$, hence $|G|^4\le|G|^9=(|G|^3)^3\le|P|^3$, providing an
-    injection $\iota:G^4\hookrightarrow P^3$. Under the four-site split
-    $P^4\simeq P\times P^3$, define $T_B:(\C^{G^2})^{\otimes4}\to\C^{P^4}$
-    to be the literal $2\times2$ blocked tensor matrix and
-    $T_C^{\mathrm{emb}}:(\C^{G^2})^{\otimes4}\to\C^{P^4}$ by
-    \begin{align}
-        (T_C^{\mathrm{emb}})_{\sigma,\alpha}
-        = A\bigl((\alpha_i)_1\bigr)_{\sigma_0}\,
-        \delta_{(\sigma_1,\sigma_2,\sigma_3),\,\iota((\alpha_i)_1^{-1}(\alpha_i)_2)}.
-        \label{eq:peps_two_by_two_embedded_surplus_matrix}
-    \end{align}
-    There exist $c>0$ and a square unitary matrix $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$
-    (independent of torus position, periods $w,h\ge1$, and closures) such that
-    \begin{align}
-        U_{\mathrm{loc}}T_B
-         & = \sqrt{|G|c^3}\,T_C^{\mathrm{emb}},
-         &
-        U_{\mathrm{loc}}^\dagger\bigl(\sqrt{|G|c^3}\,T_C^{\mathrm{emb}}\bigr)
-         & = T_B.
-        \label{eq:peps_two_by_two_local_ambient_unitary}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_two_by_two_isometry}
-    The $G$-invariant subspace of $\C^{G^4}$ contains the $|G|^3$-dimensional
-    image of $x\mapsto(\eta\mapsto x(\eta_0^{-1}\eta_1,\eta_0^{-1}\eta_2,\eta_0^{-1}\eta_3))$,
-    on which $A$ is injective by $G$-isometry, giving $|G|^3\le|P|$ and
-    $|G|^4\le|P|^3$. By local $G$-isometry with constant $c>0$, the blocked
-    Gram matrix satisfies $(T_B^\dagger T_B)_{\alpha,\beta}=c^4\sum_{g\in G}\delta_{\alpha,g\cdot\beta}$
-    by Lemma~\ref{thm:peps_two_by_two_isometry}, whereas summing over
-    $\sigma\in P\times P^3$ via injectivity of $\iota$ gives
-    $((T_C^{\mathrm{emb}})^\dagger T_C^{\mathrm{emb}})_{\alpha,\beta}
-        =(c/|G|)\sum_{g\in G}\delta_{\alpha,g\cdot\beta}$. Rescaling
-    $T_C^{\mathrm{emb}}$ by $\sqrt{|G|c^3}$ equalizes the two Gram matrices on
-    the same ambient space $\C^{P^4}$, so polar-Gram unitary equivalence yields
-    $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ satisfying
-    (\ref{eq:peps_two_by_two_local_ambient_unitary}).
-\end{proof}
-
-\begin{definition}[Global depth-1 ambient torus unitary and embedded Bell state]%
-    \label{def:peps_two_by_two_ambient_torus_unitary}
-    \lean{TNLean.PEPS.twoByTwoTorusSplitEquiv,
-        TNLean.PEPS.twoByTwoTorusSplitIsometry,
-        TNLean.PEPS.twoByTwoAmbientTorusMatrix,
-        TNLean.PEPS.twoByTwoAmbientTorusUnitary,
-        TNLean.PEPS.twoByTwoRenormUnitary,
-        TNLean.PEPS.twoByTwoRenormMatrix,
-        TNLean.PEPS.torusSurplusFinFourEquiv,
-        TNLean.PEPS.twoByTwoAncillaEmbedMatrix,
-        TNLean.PEPS.twoByTwoEmbeddedBellState}
-    \leanok
-    \uses{lem:peps_two_by_two_local_ambient_unitary,def:peps_two_by_two_multigraph_coordinates}
-    For coarse periods $w,h\ge1$ and $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$, let
-    $U_{\mathrm{tor}}$ be the depth-1 blockwise matrix conjugating
-    $\bigotimes_{v\in\mathbb Z_w\times\mathbb Z_h}U_{\mathrm{loc}}$ by the
-    four-site physical grouping bijection on $\mathbb Z_{2w}\times\mathbb Z_{2h}$.
-    Composing the induced unitary on $\C^{P^{(2w)(2h)}}$ with the coordinate
-    split $P^{(2w)(2h)}\simeq P^{wh}\times(P^3)^{wh}$ defines the ambient
-    renormalization unitary
-    $U_{\mathrm{ren}}:\C^{P^{(2w)(2h)}}\xrightarrow{\sim}\C^{P^{wh}\times(P^3)^{wh}}$
-    with matrix $M$. For an injection $\iota:G^4\hookrightarrow P^3$, embedding
-    the four relative surplus half-edge registers at each coarse vertex $v$
-    into $P^3$ via $J_v$ maps the normalized $2wh$-bond Bell product to the
-    fixed ancilla state
-    $\ket{\Omega_{\mathrm{anc}}}=(\bigotimes_v J_v)\ket{\Omega_{\mathcal T_{w,h}}}\in\C^{(P^3)^{wh}}$.
-\end{definition}
-
-\begin{lemma}[Unitarity of the depth-1 torus map and norm of the ancilla Bell state]%
-    \label{lem:peps_two_by_two_ambient_torus_unitary_props}
-    \lean{TNLean.PEPS.twoByTwoAmbientTorusMatrix_mem_unitaryGroup,
-        TNLean.PEPS.toEuclideanLin_conjTranspose_of_isometryEquiv,
-        TNLean.PEPS.twoByTwoRenormMatrix_isUnitaryBetween,
-        TNLean.PEPS.twoByTwoRenormUnitary_apply,
-        TNLean.PEPS.norm_twoByTwoEmbeddedBellState}
-    \leanok
-    \uses{def:peps_two_by_two_ambient_torus_unitary}
-    In Definition~\ref{def:peps_two_by_two_ambient_torus_unitary},
-    $U_{\mathrm{tor}}^\dagger U_{\mathrm{tor}}=I$,
-    $U_{\mathrm{tor}}U_{\mathrm{tor}}^\dagger=I$, for any unitary equivalence
-    represented by a matrix $M$ the conjugate transpose $M^\dagger$ represents
-    its inverse, $M^\dagger M=I$, $MM^\dagger=I$, $U_{\mathrm{ren}}$ acts
-    coordinatewise by the Kronecker product $\bigotimes_v U_{\mathrm{loc}}$ on
-    grouped blocks, and $\|\ket{\Omega_{\mathrm{anc}}}\|=1$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:peps_two_by_two_ambient_torus_unitary}
-    Kronecker multiplicativity and reindexing preserve $U_{\mathrm{loc}}^\dagger U_{\mathrm{loc}}=I$,
-    giving unitarity of $U_{\mathrm{tor}}$ and hence of $U_{\mathrm{ren}}$ and
-    $M$ since coordinate splitting is a permutation unitary. Each local
-    embedding satisfies $J_v^\dagger J_v=I$ by injectivity of $\iota$, so
-    $J=\bigotimes_v J_v$ satisfies $J^\dagger J=I$ and preserves the unit norm
-    of $\ket{\Omega_{\mathcal T_{w,h}}}$.
-\end{proof}
-
-\begin{theorem}[All-period ambient unitary renormalization for untwisted, twisted, and coherent states]%
-    \label{thm:peps_two_by_two_ambient_unitary_closures}
-    \lean{TNLean.PEPS.twoByTwoAmbientScale,
-        TNLean.PEPS.twoByTwoAmbientScale_pos,
-        TNLean.PEPS.twoByTwoAmbientScale_eq_pow,
-        TNLean.PEPS.twoByTwoRenormUnitary_closure,
-        TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_twisted,
-        TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_untwisted}
-    \leanok
-    \uses{lem:peps_two_by_two_local_ambient_unitary,lem:peps_two_by_two_ambient_torus_unitary_props,lem:peps_two_by_two_multigraph_support,thm:peps_twisted_two_by_two_support,thm:peps_physical_state_normalization}
-    Let $G$ be any finite group, $A:G^4\to\C^P$ a homogeneous regular
-    $G$-isometric four-leg tensor, and $w,h\ge1$ arbitrary positive coarse
-    periods. There exist $c>0$, $\iota:G^4\hookrightarrow P^3$, and one local
-    unitary $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ such that with
-    $R_{w,h}(c)=(\sqrt{|G|c^3})^{wh}(\sqrt{|G|})^{2wh}=(\sqrt{|G|c})^{3wh}>0$,
-    $U_{\mathrm{tor}}$, $U_{\mathrm{ren}}$, and unit vector
-    $\ket{\Omega_{\mathrm{anc}}}$ of
-    Definition~\ref{def:peps_two_by_two_ambient_torus_unitary}, we have
-    $U_{\mathrm{tor}}^\dagger U_{\mathrm{tor}}=I$,
-    $U_{\mathrm{tor}}U_{\mathrm{tor}}^\dagger=I$, and for every native closure
-    $(g,h)\in G\times G$ both $\ket{\Psi_f(g,h)}$ and $\ket{\Psi_c(g,h)}$ are
-    nonzero and satisfy
-    \begin{align}
-        U_{\mathrm{ren}}\ket{\Psi_f(g,h)}
-         & = R_{w,h}(c)\,\ket{\Psi_c(g,h)}\otimes\ket{\Omega_{\mathrm{anc}}},
-         &
-        U_{\mathrm{ren}}^\dagger\bigl(\ket{\Psi_c(g,h)}\otimes\ket{\Omega_{\mathrm{anc}}}\bigr)
-         & = R_{w,h}(c)^{-1}\ket{\Psi_f(g,h)},
-        \label{eq:peps_ambient_unitary_unnorm}                                \\
-        U_{\mathrm{ren}}\ket{\widehat\Psi_f(g,h)}
-         & = \ket{\widehat\Psi_c(g,h)}\otimes\ket{\Omega_{\mathrm{anc}}},
-         &
-        U_{\mathrm{ren}}^\dagger\bigl(\ket{\widehat\Psi_c(g,h)}\otimes\ket{\Omega_{\mathrm{anc}}}\bigr)
-         & = \ket{\widehat\Psi_f(g,h)}.
-        \label{eq:peps_ambient_unitary_norm}
-    \end{align}
-    For arbitrary complex coefficients $(z_{g,h})_{g,h\in G}$, setting
-    $\ket{x}=\sum_{g,h}z_{g,h}\ket{\Psi_f(g,h)}$ and
-    $\ket{y}=\sum_{g,h}z_{g,h}\ket{\Psi_c(g,h)}$ gives
-    $U_{\mathrm{ren}}\ket{x}=R_{w,h}(c)\,\ket{y}\otimes\ket{\Omega_{\mathrm{anc}}}$,
-    $U_{\mathrm{ren}}^\dagger(\ket{y}\otimes\ket{\Omega_{\mathrm{anc}}})=R_{w,h}(c)^{-1}\ket{x}$,
-    $\ket{x}\neq0\iff\ket{y}\neq0$, and
-    $U_{\mathrm{ren}}\ket{\widehat x}=\ket{\widehat y}\otimes\ket{\Omega_{\mathrm{anc}}}$.
-    Setting $g=h=1$ gives the corresponding untwisted ambient unitary
-    renormalization on the full fine physical space.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{lem:peps_two_by_two_local_ambient_unitary,lem:peps_two_by_two_ambient_torus_unitary_props,lem:peps_two_by_two_multigraph_support,lem:peps_regular_multigraph_surplus_transport,thm:peps_twisted_two_by_two_support,thm:peps_physical_state_normalization}
-    Applying Lemma~\ref{lem:peps_two_by_two_local_ambient_unitary} yields
-    $U_{\mathrm{loc}}$ intertwining the bundled $2\times2$ site tensor on
-    $\mathcal T_{w,h}$ with $\sqrt{|G|c^3}$ times the locally embedded surplus
-    site tensor. Pushing $\bigotimes_v U_{\mathrm{loc}}$ inside the labelled
-    multigraph contraction of Lemma~\ref{lem:peps_two_by_two_multigraph_support}
-    factors out $(\sqrt{|G|c^3})^{wh}$, splits the network into the coarse
-    closure $\ket{\Psi_c(g,h)}$ times the $2wh$-bond residual Bell state
-    $(\sqrt{|G|})^{2wh}\ket{\Omega_{\mathcal T_{w,h}}}$ by
-    Lemma~\ref{lem:peps_regular_multigraph_surplus_transport}, and applies
-    $\bigotimes_v J_v$ to produce $\ket{\Omega_{\mathrm{anc}}}$, proving
-    (\ref{eq:peps_ambient_unitary_unnorm}). Multiplying by $U_{\mathrm{ren}}^\dagger$
-    gives the inverse identities, nonvanishing from
-    Lemma~\ref{thm:peps_twisted_two_by_two_support} and normalization from
-    Lemma~\ref{thm:peps_physical_state_normalization} give
-    (\ref{eq:peps_ambient_unitary_norm}), and linearity gives arbitrary
-    coherent superpositions and the untwisted specialization $g=h=1$.
-\end{proof}
-
-\begin{lemma}[Orthogonal projector on a tensored subspace]%
+\begin{lemma}[Orthogonal projector on a tensored subspace and subspace products]%
     \label{lem:peps_product_right_projector}
-    \lean{TNLean.PEPS.physicalStateProductRight,
+    \lean{TNLean.PEPS.toEuclideanLin_conjTranspose_of_isometryEquiv,
+        TNLean.PEPS.physicalStateProductRight,
         TNLean.PEPS.physicalStateProductRightIsometry,
+        TNLean.PEPS.inner_physicalStateProduct,
         TNLean.PEPS.starProjection_map_physicalStateProductRight,
-        TNLean.PEPS.toMatrix_starProjection_map_physicalStateProductRight}
+        TNLean.PEPS.toMatrix_starProjection_map_physicalStateProductRight,
+        TNLean.PEPS.submoduleIsometryEquiv,
+        TNLean.PEPS.unitary_conjugate_kernel_and_projector,
+        TNLean.PEPS.physicalSubspaceProduct,
+        TNLean.PEPS.physicalSubspaceProduct_span_range,
+        TNLean.PEPS.finrank_physicalSubspaceProduct}
     \leanok
-    For any subspace $K\subseteq\C^I$ and unit vector $\ket{\omega}\in\C^J$
-    ($\|\ket{\omega}\|=1$), the map $\ket{\psi}\mapsto\ket{\psi}\otimes\ket{\omega}$
-    is a linear isometry, and the orthogonal projector onto
-    $K\otimes\C\ket{\omega}$ satisfies
-    \begin{align}
-        \Pi_{K\otimes\C\ket{\omega}}\bigl(\ket{\varphi}\otimes\ket{\xi}\bigr)
-         & = \braket{\omega}{\xi}\,(\Pi_K\ket{\varphi})\otimes\ket{\omega},
-         &
-        \Pi_{K\otimes\C\ket{\omega}}
-         & = \Pi_K\otimes\ketbra{\omega}{\omega}.
-        \label{eq:peps_product_right_projector}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    Since $\|\ket{\omega}\|=1$,
-    $\braket{\eta\otimes\omega}{\varphi\otimes\xi-\braket{\omega}{\xi}(\Pi_K\varphi)\otimes\omega}
-        =\braket{\eta}{\varphi}\braket{\omega}{\xi}-\braket{\omega}{\xi}\braket{\eta}{\Pi_K\varphi}\braket{\omega}{\omega}=0$
-    for all $\ket{\eta}\in K$, establishing the orthogonal decomposition and
-    first identity of (\ref{eq:peps_product_right_projector}); evaluating on
-    product basis vectors $\ket{e_i}\otimes\ket{e_j}$ gives the matrix
-    Kronecker product $\Pi_K\otimes\ketbra{\omega}{\omega}$.
-\end{proof}
-
-\begin{theorem}[Exact ambient unitary conjugation of parent ground spaces and projectors]%
-    \label{thm:peps_two_by_two_ambient_unitary_parent_ground_space}
-    \lean{TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_parentGroundSpace,
-        TNLean.PEPS.exists_regularTwoByTwoAmbientUnitary_plaquetteProjectorGroundSpace}
-    \leanok
-    \uses{thm:peps_two_by_two_ambient_unitary_closures,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
-    Let $w,h\ge2$, $G$ be a finite group, $d\in\mathbb N$, and
-    $A:G^4\to\C^d$ a homogeneous regular $G$-isometric four-leg tensor. Let
-    $H_f$ and $H_c$ be any complete positive four-spin labelled plaquette
-    parent Hamiltonians on the $(2w)\times(2h)$ and $w\times h$ tori (in
-    particular the canonical plaquette-projector parent Hamiltonians), with
-    ground spaces $\mathcal G_f=\ker H_f$ and $\mathcal G_c=\ker H_c$ and
-    orthogonal ground-space projectors $\Pi_f$ and $\Pi_c$. The ambient
-    renormalization unitary $U_{\mathrm{ren}}$ (with matrix $M$) and unit
-    ancilla state $\ket{\Omega_{\mathrm{anc}}}$ of
-    Theorem~\ref{thm:peps_two_by_two_ambient_unitary_closures} satisfy
-    \begin{align}
-        U_{\mathrm{ren}}(\mathcal G_f)
-         & = \mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}},
-         &
-        \ker(MH_fM^\dagger)
-         & = \mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}},
-        \label{eq:peps_ambient_ground_space_conjugation}                        \\
-        MH_fM^\dagger
-         & \ge 0,
-         &
-        M\Pi_fM^\dagger
-         & = \Pi_c\otimes\ketbra{\Omega_{\mathrm{anc}}}{\Omega_{\mathrm{anc}}},
-        \label{eq:peps_ambient_projector_conjugation}
-    \end{align}
-    with $\dim\mathcal G_f=\dim\mathcal G_c$ equal to the number of
-    simultaneous conjugacy classes of commuting pairs in $G\times G$,
-    $\ket{\Psi_f(g,h)}\in\mathcal G_f\iff gh=hg\iff\ket{\Psi_c(g,h)}\in\mathcal G_c$,
-    and an induced Hilbert-space unitary isomorphism
-    $\Phi:\mathcal G_f\xrightarrow{\sim}\mathcal G_c$ such that
-    $U_{\mathrm{ren}}\ket{x}=\ket{\Phi x}\otimes\ket{\Omega_{\mathrm{anc}}}$
-    for all $\ket{x}\in\mathcal G_f$ and
-    $\Phi\ket{\widehat\Psi_f(g,h)}=\ket{\widehat\Psi_c(g,h)}$ for all
-    commuting pairs $gh=hg$.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:peps_two_by_two_ambient_unitary_closures,lem:peps_product_right_projector,thm:peps_torus_labelled_parent_ground_space}
-    By Theorem~\ref{thm:peps_torus_labelled_parent_ground_space}, $\mathcal G_f$
-    and $\mathcal G_c$ are the linear spans of the commuting native closures on
-    $(2w)\times(2h)$ and $w\times h$, both of dimension equal to the number of
-    simultaneous conjugacy classes of commuting pairs, and a closure belongs to
-    the kernel iff $gh=hg$. Since
-    Theorem~\ref{thm:peps_two_by_two_ambient_unitary_closures} maps each
-    commuting closure $\ket{\Psi_f(g,h)}$ to
-    $R_{w,h}(c)\ket{\Psi_c(g,h)}\otimes\ket{\Omega_{\mathrm{anc}}}$ with
-    $R_{w,h}(c)>0$, $U_{\mathrm{ren}}$ maps the spanning sets onto each other
-    up to nonzero scalar, proving the first identity of
-    (\ref{eq:peps_ambient_ground_space_conjugation}). Because $H_f\ge0$ is a
-    sum of positive semidefinite placed plaquette operators and $M$ is unitary,
-    $MH_fM^\dagger\ge0$ with $\ker(MH_fM^\dagger)=U_{\mathrm{ren}}(\mathcal G_f)$.
-    Unitary covariance of orthogonal projections and
-    Lemma~\ref{lem:peps_product_right_projector} yield
-    $M\Pi_fM^\dagger=\Pi_{U_{\mathrm{ren}}(\mathcal G_f)}
-        =\Pi_{\mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}}}
-        =\Pi_c\otimes\ketbra{\Omega_{\mathrm{anc}}}{\Omega_{\mathrm{anc}}}$,
-    proving (\ref{eq:peps_ambient_projector_conjugation}). Restricting
-    $U_{\mathrm{ren}}$ to $\mathcal G_f$ and inverting the right-tensor
-    isometry of Lemma~\ref{lem:peps_product_right_projector} produces the
-    unitary isomorphism $\Phi:\mathcal G_f\xrightarrow{\sim}\mathcal G_c$.
-\end{proof}
-
-\begin{definition}[Open four-valent regular network and depth-1 ambient renormalization]%
-    \label{def:peps_open_four_valent_network}
-    \lean{TNLean.PEPS.physicalSubspaceProduct,
-        TNLean.PEPS.openLegConfig,
-        TNLean.PEPS.openNetState,
-        TNLean.PEPS.openNetBlockedState,
-        TNLean.PEPS.openNetEmbeddedAncilla,
-        TNLean.PEPS.openNetScale,
-        TNLean.PEPS.openNetPhysEquiv,
-        TNLean.PEPS.openNetAmbientMatrix,
-        TNLean.PEPS.openNetRenormUnitary,
-        TNLean.PEPS.openNetBondPackEquiv,
-        TNLean.PEPS.submoduleIsometryEquiv}
-    \leanok
-    \uses{lem:peps_two_by_two_local_ambient_unitary}
-    For subspaces $K\subseteq\C^I$ and $L\subseteq\C^J$, let
-    $K\otimes L\subseteq\C^{I\times J}$ be the linear span of product vectors
-    $\ket{\psi}\otimes\ket{\omega}$ with $\ket{\psi}\in K$ and
-    $\ket{\omega}\in L$. Let $(V,E,B)$ be a finite four-valent open network
-    with incidence bijection $(E\times\{0,1\})\sqcup B\simeq V\times\{0,1,2,3\}$
-    and interior bond twists $\tau:E\to G$. For interior bond assignments
-    $\eta:E\to X$ and open boundary assignments $\beta:B\to X$ (with left
-    $G$-action on $X$), the incident leg configuration assigns $\eta_e$ to
-    $(e,0)$, $\tau_e\cdot\eta_e$ to $(e,1)$, and $\beta_b$ to $b\in B$. For a
-    homogeneous four-leg tensor $A:G^4\to\C^P$, define the unblocked state
-    $\ket{\Psi_{\mathrm{net}}(\beta)}\in\C^{P^V}$ (for $\beta:B\to G$) and the
-    blocked $2\times2$ state $\ket{\Psi_{\mathrm{net}}^{\mathrm{blk}}(\beta)}\in\C^{(P^4)^V}$
-    (for $\beta:B\to G^2$) by summing over all interior bond labels $\eta$.
-    Given an injection $\iota:G^4\hookrightarrow P^3$ and boundary surplus
-    labels $\delta:B\to G$, define the embedded ancilla state
-    $\ket{\Omega_{\mathrm{net}}(\delta)}\in\C^{(P^3)^V}$ by equally
-    superposing the $|G|^{|E|}$ basis states labelled by $\iota$ on the
-    untwisted network with interior labels $d:E\to G$ and boundary labels
-    $\delta$, normalized by $|G|^{-|E|/2}$, and set
-    $R_{\mathrm{net}}(c)=(\sqrt{|G|c^3})^{|V|}(\sqrt{|G|})^{|E|}$. For a
-    four-site tiling $V\times\{0,1,2,3\}\simeq V_f$ and
-    $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$, conjugating
-    $\bigotimes_{v\in V}U_{\mathrm{loc}}$ by the physical grouping bijection
-    $P^{V_f}\simeq(P^4)^V$ gives the depth-1 ambient matrix
-    $U_{\mathrm{amb}}^{\mathrm{net}}$ on $\C^{P^{V_f}}$, and composing with
-    the blockwise spin split $P^4\simeq P\times P^3$ gives the depth-1 ambient
-    renormalization unitary
-    $U_{\mathrm{ren}}^{\mathrm{net}}:\C^{P^{V_f}}\xrightarrow{\sim}\C^{P^V\times(P^3)^V}$.
-    We also record the bond-packing bijection from paired coarse bonds plus
-    four internal block bonds to fine interior bonds, the binary doubling
-    bijection $\{0,\dots,n-1\}\times\{0,1\}\simeq\{0,\dots,2n-1\}$, and the
-    restriction of a Hilbert-space unitary to equal mapped subspaces.
-\end{definition}
-
-\begin{lemma}[Subspace products, ancilla orthonormality, blocking, and subgroup-orbit dimension]%
-    \label{lem:peps_open_four_valent_network_props}
-    \lean{TNLean.PEPS.physicalSubspaceProduct_span_range,
-        TNLean.PEPS.finrank_physicalSubspaceProduct,
-        TNLean.PEPS.openNetAmbientMatrix_mem_unitaryGroup,
-        TNLean.PEPS.openNetEmbeddedAncilla_inner,
-        TNLean.PEPS.openNetRenormUnitary_blocked,
-        TNLean.PEPS.openNetFine_eq_blocked_of_legs,
-        TNLean.PEPS.openNet_subgroup_gram_dim,
-        TNLean.PEPS.openNet_subspace_map}
-    \leanok
-    \uses{def:peps_open_four_valent_network,lem:peps_two_by_two_local_ambient_unitary}
-    In the setting of Definition~\ref{def:peps_open_four_valent_network}:
+    For any unitary equivalence $U:\C^I\xrightarrow{\sim}\C^J$ represented by a
+    matrix $M$, the conjugate transpose $M^\dagger$ represents $U^{-1}$, and
+    restricting $U$ to any subspace $S_1$ with $U(S_1)=S_2$ yields a unitary
+    isomorphism $S_1\xrightarrow{\sim}S_2$. For subspaces $K\subseteq\C^I$ and
+    $L\subseteq\C^J$ and any unit vector $\ket{\omega}\in\C^J$
+    ($\|\ket{\omega}\|=1$):
     \begin{enumerate}
-        \item $\operatorname{span}(f)\otimes\operatorname{span}(g)
+        \item the map $\ket{\psi}\mapsto\ket{\psi}\otimes\ket{\omega}$ is a
+              linear isometry, product inner products factor as
+              $\braket{\psi_1\otimes\omega_1}{\psi_2\otimes\omega_2}
+                  =\braket{\psi_1}{\psi_2}\braket{\omega_1}{\omega_2}$, and the
+              orthogonal projector onto $K\otimes\C\ket{\omega}$ satisfies
+              \begin{align}
+                  \Pi_{K\otimes\C\ket{\omega}}\bigl(\ket{\varphi}\otimes\ket{\xi}\bigr)
+                   & = \braket{\omega}{\xi}\,(\Pi_K\ket{\varphi})\otimes\ket{\omega},
+                   &
+                  \Pi_{K\otimes\C\ket{\omega}}
+                   & = \Pi_K\otimes\ketbra{\omega}{\omega};
+                  \label{eq:peps_product_right_projector}
+              \end{align}
+        \item whenever $U$ (with matrix $M$) maps $\ker H_f$ onto
+              $(\ker H_c)\otimes\C\ket{\omega}$ for a positive semidefinite
+              operator $H_f$, one has $M H_f M^\dagger\ge0$,
+              $\ker(M H_f M^\dagger)=(\ker H_c)\otimes\C\ket{\omega}$,
+              $M\Pi_{\ker H_f}M^\dagger=\Pi_{\ker H_c}\otimes\ketbra{\omega}{\omega}$,
+              and a unitary isomorphism $\Phi:\ker H_f\xrightarrow{\sim}\ker H_c$
+              with $U\ket{x}=\ket{\Phi x}\otimes\ket{\omega}$;
+        \item the subspace tensor product
+              $K\otimes L=\operatorname{span}\{\ket{\psi}\otimes\ket{\eta}:
+                  \ket{\psi}\in K,\ket{\eta}\in L\}$ satisfies
+              $\operatorname{span}(f)\otimes\operatorname{span}(g)
                   =\operatorname{span}\{f(a)\otimes g(b)\}$ and
-              $\dim(K\otimes L)=(\dim K)(\dim L)$ for finite-dimensional
-              spaces.
-        \item $U_{\mathrm{amb}}^{\mathrm{net}}$ is unitary on $\C^{P^{V_f}}$,
-              and the embedded ancilla states satisfy
-              $\braket{\Omega_{\mathrm{net}}(\delta_1)}{\Omega_{\mathrm{net}}(\delta_2)}
-                  =\delta_{\delta_1,\delta_2}$ for all $\delta_1,\delta_2:B\to G$.
-        \item Whenever a fine-to-coarse bond packing bijection matches the
-              fine leg configurations with the $2\times2$ block leg
-              configurations, the grouped fine state equals the blocked state
-              $\ket{\Psi_{\mathrm{net}}^{\mathrm{blk}}(\beta)}$. If
-              $U_{\mathrm{loc}}T_B=\sqrt{|G|c^3}\,T_C^{\mathrm{emb}}$, then
-              $U_{\mathrm{ren}}^{\mathrm{net}}\ket{\Psi_f}
-                  =R_{\mathrm{net}}(c)\,\ket{\Psi_{\mathrm{net}}(\beta_1)}
-                  \otimes\ket{\Omega_{\mathrm{net}}(\beta_1^{-1}\beta_2)}$, and
-              $U_{\mathrm{ren}}^{\mathrm{net}}$ maps
-              $\operatorname{span}\{\ket{\Psi_f(\beta)}\}$ onto
-              $\operatorname{span}\{\ket{\Psi_{\mathrm{net}}(\beta_1)}\}
-                  \otimes\operatorname{span}\{\ket{\Omega_{\mathrm{net}}(\delta)}\}$.
-        \item Let $A$ be regular $G$-isometric, $B\neq\emptyset$, $v_0\in V$,
-              and $H\le G$ a subgroup such that interior-bond compatibility
-              $\tau_e q_{u_e}=q_{w_e}\tau_e$ ($\forall e\in E$) holds iff
-              $q$ is constant with $q_{v_0}\in H$. Then
-              $\ket{\Psi_{\mathrm{net}}(\beta)}\neq0$ for every $\beta:B\to G$,
-              $\ket{\Psi_{\mathrm{net}}(k\cdot\beta)}=\ket{\Psi_{\mathrm{net}}(\beta)}$
-              for all $k\in H$, and
-              $\dim\operatorname{span}\{\ket{\Psi_{\mathrm{net}}(\beta)}\}\cdot|H|=|G|^{|B|}$.
+              $\dim(K\otimes L)=(\dim K)(\dim L)$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:peps_open_four_valent_network,lem:peps_two_by_two_local_ambient_unitary}
-    Bilinearity of $\otimes$ yields generator spanning, and products of
-    orthonormal bases of $K$ and $L$ form an orthonormal basis of $K\otimes L$,
-    giving $\dim(K\otimes L)=(\dim K)(\dim L)$. Unitarity of
-    $U_{\mathrm{amb}}^{\mathrm{net}}$ follows from Kronecker multiplicativity.
-    Injectivity of $\iota$ makes $(d,\delta)\mapsto(\iota(\text{legs}_v))_v$
-    injective, so expanding $\ket{\Omega_{\mathrm{net}}(\delta)}$ in standard
-    basis vectors gives $\braket{\Omega_{\mathrm{net}}(\delta_1)}{\Omega_{\mathrm{net}}(\delta_2)}
-        =\delta_{\delta_1,\delta_2}$. Reindexing the fine bond sum along the
-    packing bijection gives the blocking identity. Pushing
-    $\bigotimes_v U_{\mathrm{loc}}$ inside the blocked contraction and passing
-    to relative coordinates $(a_e,d_e)=((\eta_e)_1,(\eta_e)_1^{-1}(\eta_e)_2)$
-    cancels every interior twist $\tau_e$ from the relative labels via
-    $(\tau_e a_e)^{-1}(\tau_e a_e d_e)=d_e$, factoring out
-    $R_{\mathrm{net}}(c)\,\ket{\Psi_{\mathrm{net}}(\beta_1)}\otimes
-        \ket{\Omega_{\mathrm{net}}(\beta_1^{-1}\beta_2)}$; surjectivity of
-    $(\beta_1,\delta)\mapsto(\beta_1,\beta_1\delta)$ yields the subspace
-    equality. Finally, summing local $G$-isometry Gram identities over all
-    vertices and interior bonds gives
-    $\braket{\Psi_{\mathrm{net}}(\beta_1)}{\Psi_{\mathrm{net}}(\beta_2)}
-        =\alpha\sum_{k\in H}\delta_{\beta_1,k\cdot\beta_2}$ with $\alpha>0$; since
-    $B\neq\emptyset$, $H$ acts freely on $G^B$, so every state is nonzero,
-    $H$-invariant, and the normalized $H$-orbit representatives form an
-    orthonormal basis of cardinality $|G|^{|B|}/|H|$.
+    Unitarity of $U$ gives $U^{-1}=U^\dagger$, hence $M^\dagger$ represents
+    $U^{-1}$. Since $\|\ket{\omega}\|=1$,
+    $\braket{\eta\otimes\omega}{\varphi\otimes\xi-\braket{\omega}{\xi}(\Pi_K\varphi)\otimes\omega}
+        =0$ for all $\ket{\eta}\in K$, establishing
+    (\ref{eq:peps_product_right_projector}) on products and on standard basis
+    vectors. Unitary covariance of positive semidefiniteness, kernels, and
+    orthogonal projections yields (2). Bilinearity of $\otimes$ gives generator
+    spanning, and products of orthonormal bases of $K$ and $L$ form an
+    orthonormal basis of $K\otimes L$, giving $\dim(K\otimes L)=(\dim K)(\dim L)$.
 \end{proof}
 
-\begin{definition}[Open-boundary $(2w)\times(2h)$ rectangle states, unitary, and ancilla]%
-    \label{def:peps_open_rect_ambient_unitary}
-    \lean{TNLean.PEPS.OpenRectVertex,
+\begin{definition}[Four-valent tiling geometries and unified depth-1 ambient unitaries]%
+    \label{def:peps_open_four_valent_network}
+    \lean{TNLean.PEPS.twoByTwoBlockSplitEquiv,
+        TNLean.PEPS.openLegConfig,
+        TNLean.PEPS.openNetPhysEquiv,
+        TNLean.PEPS.openNetBondPackEquiv,
+        TNLean.PEPS.piKronecker_mem_unitaryGroup,
+        TNLean.PEPS.openNetAmbientMatrix,
+        TNLean.PEPS.openNetAmbientMatrix_mem_unitaryGroup,
+        TNLean.PEPS.openNetRenormUnitary,
+        TNLean.PEPS.openNetRenormUnitary_apply,
+        TNLean.PEPS.doubleCoord_sub1,
+        TNLean.PEPS.doubleCoord_sub0,
+        TNLean.PEPS.torusClosedTwist,
+        TNLean.PEPS.torusFineBondEquiv,
+        TNLean.PEPS.OpenRectVertex,
         TNLean.PEPS.OpenRectInteriorBond,
         TNLean.PEPS.OpenRectBoundary,
         TNLean.PEPS.openRectTilingEquiv,
         TNLean.PEPS.openRectLegEquiv,
         TNLean.PEPS.openRectFineBoundaryEquiv,
         TNLean.PEPS.openRectFineBondEquiv,
-        TNLean.PEPS.openRectRegularState,
-        TNLean.PEPS.openRectFineState,
-        TNLean.PEPS.openRectTwoByTwoAmbientMatrix,
-        TNLean.PEPS.openRectTwoByTwoRenormUnitary,
-        TNLean.PEPS.openRectEmbeddedAncillaState,
-        TNLean.PEPS.openRectTwoByTwoScale,
-        TNLean.PEPS.openRectBoundaryImage}
-    \leanok
-    \uses{def:peps_open_four_valent_network}
-    For integers $w,h\ge1$, instantiate
-    Definition~\ref{def:peps_open_four_valent_network} on the untwisted open
-    $w\times h$ rectangle with vertex set $\{0,\dots,w-1\}\times\{0,\dots,h-1\}$,
-    $2wh-w-h$ interior bonds, and $2(w+h)$ open boundary legs
-    $B_{w,h}^{\mathrm{open}}$ (top, right, bottom, left). Doubling both
-    coordinates yields the four-site tiling bijection from $w\times h$ blocks
-    onto the $(2w)\times(2h)$ rectangle, the fine interior-bond packing
-    bijection decomposing the fine interior bonds into paired coarse interior
-    bonds and four internal bonds per block, and the pairing bijection
-    $B_{w,h}^{\mathrm{open}}\times\{0,1\}\simeq B_{2w,2h}^{\mathrm{open}}$
-    matching the four-leg block orientation (left-to-right on top/bottom,
-    top-to-bottom on right/left). This defines the coarse state
-    $\ket{\Psi_c^{\mathrm{open}}(\beta_1)}$ ($\beta_1:B_{w,h}^{\mathrm{open}}\to G$),
-    the fine state $\ket{\Psi_f^{\mathrm{open}}(\beta)}$
-    ($\beta:B_{w,h}^{\mathrm{open}}\to G^2$), the boundary-to-bulk physical
-    image $\operatorname{Im}(\Psi^{\mathrm{open}})$, the depth-1 ambient
-    matrix $U_{\mathrm{amb}}^{\mathrm{open}}$ and renormalization unitary
-    $U_{\mathrm{ren}}^{\mathrm{open}}$, the embedded ancilla states
-    $\ket{\Omega^{\mathrm{open}}(\delta)}$ ($2wh-w-h$ interior Bell pairs and
-    $2(w+h)$ fixed boundary surplus labels $\delta$), and the positive scale
-    $R_{w,h}^{\mathrm{open}}(c)=(\sqrt{|G|c^3})^{wh}(\sqrt{|G|})^{2wh-w-h}$.
-\end{definition}
-
-\begin{lemma}[Open-rectangle renormalization step, ancilla orthonormality, and image dimension]%
-    \label{lem:peps_open_rect_ambient_unitary_props}
-    \lean{TNLean.PEPS.openRectTwoByTwoAmbientMatrix_mem_unitaryGroup,
-        TNLean.PEPS.inner_openRectEmbeddedAncillaState,
-        TNLean.PEPS.orthonormal_openRectEmbeddedAncillaState,
-        TNLean.PEPS.openRectTwoByTwoScale_pos,
-        TNLean.PEPS.openRectTwoByTwoRenormUnitary_state,
-        TNLean.PEPS.finrank_openRectBoundaryImage}
-    \leanok
-    \uses{def:peps_open_rect_ambient_unitary,lem:peps_open_four_valent_network_props,thm:peps_physical_state_normalization}
-    For all $w,h\ge1$ and $c>0$ in
-    Definition~\ref{def:peps_open_rect_ambient_unitary}:
-    $U_{\mathrm{amb}}^{\mathrm{open}}$ is unitary,
-    $\braket{\Omega^{\mathrm{open}}(\delta_1)}{\Omega^{\mathrm{open}}(\delta_2)}
-        =\delta_{\delta_1,\delta_2}$ so $\{\ket{\Omega^{\mathrm{open}}(\delta)}\}$
-    is an orthonormal family of cardinality $|G|^{2(w+h)}$, and
-    $R_{w,h}^{\mathrm{open}}(c)>0$. Whenever
-    $U_{\mathrm{loc}}T_B=\sqrt{|G|c^3}\,T_C^{\mathrm{emb}}$, every fine
-    boundary configuration $\beta:B_{w,h}^{\mathrm{open}}\to G^2$ with
-    $\delta_e=\beta_{e,1}^{-1}\beta_{e,2}$ satisfies
-    \begin{align}
-        U_{\mathrm{ren}}^{\mathrm{open}}\ket{\Psi_f^{\mathrm{open}}(\beta)}
-         & = R_{w,h}^{\mathrm{open}}(c)\,\ket{\Psi_c^{\mathrm{open}}(\beta_1)}
-        \otimes\ket{\Omega^{\mathrm{open}}(\delta)},
-         &
-        U_{\mathrm{ren}}^{\mathrm{open}}\ket{\widehat\Psi_f^{\mathrm{open}}(\beta)}
-         & = \ket{\widehat\Psi_c^{\mathrm{open}}(\beta_1)}
-        \otimes\ket{\Omega^{\mathrm{open}}(\delta)},
-        \label{eq:peps_open_rect_ambient_step}
-    \end{align}
-    together with the corresponding inverse identities and global
-    $G$-invariance $(g\beta_{e,1})^{-1}(g\beta_{e,2})=\delta_e$. When $A$ is
-    regular $G$-isometric,
-    $\dim\operatorname{Im}(\Psi^{\mathrm{open}})=|G|^{2(w+h)-1}$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:peps_open_rect_ambient_unitary,lem:peps_open_four_valent_network_props,thm:peps_physical_state_normalization}
-    Unitarity and ancilla orthonormality specialize
-    Lemma~\ref{lem:peps_open_four_valent_network_props}. Partitioning the fine
-    interior rectangle bonds into paired coarse interior bonds plus four
-    internal block bonds verifies the blocking hypotheses of
-    Lemma~\ref{lem:peps_open_four_valent_network_props}, giving the first
-    identity of (\ref{eq:peps_open_rect_ambient_step}) with
-    $2wh-w-h$ interior bonds; unitarity and
-    Lemma~\ref{thm:peps_physical_state_normalization} yield the inverse and
-    normalized forms. Connectedness of the untwisted rectangle makes every
-    compatible $q:V\to G$ constant in $H=G$, so
-    Lemma~\ref{lem:peps_open_four_valent_network_props} gives
-    $\dim\operatorname{Im}(\Psi^{\mathrm{open}})=|G|^{2(w+h)}/|G|=|G|^{2(w+h)-1}$.
-\end{proof}
-
-\begin{theorem}[Open-boundary $(2w)\times(2h)$ ambient unitary renormalization and subspace factorization]%
-    \label{thm:peps_two_by_two_open_rect_ambient_unitary}
-    \lean{TNLean.PEPS.exists_regularTwoByTwoOpenRectAmbientUnitary_subspace}
-    \leanok
-    \uses{lem:peps_two_by_two_local_ambient_unitary,lem:peps_open_rect_ambient_unitary_props,lem:peps_open_four_valent_network_props}
-    Let $G$ be any finite group, $A:G^4\to\C^P$ a homogeneous regular
-    $G$-isometric four-leg tensor, and $w,h\ge1$. Using the exact same local
-    unitary $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ and surplus embedding
-    $\iota:G^4\hookrightarrow P^3$ from
-    Lemma~\ref{lem:peps_two_by_two_local_ambient_unitary}, the depth-1 ambient
-    unitary $U_{\mathrm{ren}}^{\mathrm{open}}$ and orthonormal
-    $|G|^{2(w+h)}$-dimensional ancilla subspace
-    $\mathcal L_{\mathrm{anc}}^{\mathrm{open}}
-        =\operatorname{span}\{\ket{\Omega^{\mathrm{open}}(\delta)}\}$ satisfy:
-    every $\ket{\Psi_f^{\mathrm{open}}(\beta)}$ and
-    $\ket{\Psi_c^{\mathrm{open}}(\beta_1)}$ is nonzero and globally
-    $G$-invariant, obeys both unnormalized and normalized forward/inverse
-    identities (\ref{eq:peps_open_rect_ambient_step}) and arbitrary coherent
-    boundary superpositions
-    $U_{\mathrm{ren}}^{\mathrm{open}}\bigl(\sum_\beta z_\beta\ket{\Psi_f^{\mathrm{open}}(\beta)}\bigr)
-        =R_{w,h}^{\mathrm{open}}(c)\sum_\beta z_\beta
-        \ket{\Psi_c^{\mathrm{open}}(\beta_1)}\otimes\ket{\Omega^{\mathrm{open}}(\delta)}$,
-    and $U_{\mathrm{ren}}^{\mathrm{open}}$ maps the entire fine boundary-to-bulk
-    image isometrically onto the tensored coarse-and-ancilla subspace:
-    \begin{align}
-        U_{\mathrm{ren}}^{\mathrm{open}}\bigl(\operatorname{Im}\Psi_f^{\mathrm{open}}\bigr)
-         & = \operatorname{Im}\Psi_c^{\mathrm{open}}
-        \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{open}},
-         &
-        |G|^{4(w+h)-1}
-         & = |G|^{2(w+h)-1}\cdot|G|^{2(w+h)}.
-        \label{eq:peps_open_rect_subspace_factorization}
-    \end{align}
-\end{theorem}
-\begin{proof}\leanok
-    \uses{lem:peps_two_by_two_local_ambient_unitary,lem:peps_open_rect_ambient_unitary_props,lem:peps_open_four_valent_network_props}
-    Applying Lemma~\ref{lem:peps_two_by_two_local_ambient_unitary} supplies
-    $c>0$, $\iota$, and $U_{\mathrm{loc}}$.
-    Lemma~\ref{lem:peps_open_rect_ambient_unitary_props} gives state-level
-    forward, inverse, and normalized renormalization, linearity gives coherent
-    superpositions, and Lemma~\ref{lem:peps_open_four_valent_network_props}
-    yields nonvanishing, global $G$-invariance, the exact subspace equality
-    and induced unitary isomorphism of (\ref{eq:peps_open_rect_subspace_factorization}),
-    and the dimension factorization $|G|^{4(w+h)-1}=|G|^{2(w+h)-1}\cdot|G|^{2(w+h)}$.
-\end{proof}
-
-\begin{definition}[Twisted $(2w)\times(2h)$ cylinder states, unitary, and ancilla]%
-    \label{def:peps_cyl_ambient_unitary}
-    \lean{TNLean.PEPS.CylVertex,
+        TNLean.PEPS.CylVertex,
         TNLean.PEPS.CylInteriorBond,
         TNLean.PEPS.CylBoundary,
         TNLean.PEPS.cylTilingEquiv,
         TNLean.PEPS.cylLegEquiv,
         TNLean.PEPS.cylFineBoundaryEquiv,
         TNLean.PEPS.cylFineBondEquiv,
-        TNLean.PEPS.cylRegularState,
-        TNLean.PEPS.cylFineState,
-        TNLean.PEPS.cylTwoByTwoAmbientMatrix,
-        TNLean.PEPS.cylTwoByTwoRenormUnitary,
-        TNLean.PEPS.cylEmbeddedAncillaState,
-        TNLean.PEPS.cylTwoByTwoScale,
-        TNLean.PEPS.cylBoundaryImage}
+        TNLean.PEPS.cylTwist}
     \leanok
-    \uses{def:peps_open_four_valent_network}
-    For integers $w,h\ge1$ and an arbitrary horizontal flux twist $g\in G$,
-    instantiate Definition~\ref{def:peps_open_four_valent_network} on the
-    periodic-horizontal / open-vertical $w\times h$ cylinder with vertex set
-    $\mathbb Z_w\times\{0,\dots,h-1\}$, $2wh-w$ interior bonds (periodic
-    horizontal bonds carrying twist $g$ across the seam $x+1=0$ and untwisted
-    open vertical bonds), and $2w$ open top/bottom boundary legs
-    $B_w^{\mathrm{cyl}}=\mathbb Z_w\sqcup\mathbb Z_w$. Combining periodic
-    horizontal doubling on $\mathbb Z_w$ with binary vertical doubling yields
-    the four-site cylinder tiling, fine interior-bond packing, and
-    boundary-pairing bijections, the coarse
-    and fine twisted-cylinder regular states $\ket{\Psi_c^{\mathrm{cyl}}(g,\beta_1)}$
-    and $\ket{\Psi_f^{\mathrm{cyl}}(g,\beta)}$, the twisted boundary-to-bulk
-    image $\operatorname{Im}(\Psi^{\mathrm{cyl}}(g))$, the twist-independent
-    depth-1 ambient matrix $U_{\mathrm{amb}}^{\mathrm{cyl}}$ and
-    renormalization unitary $U_{\mathrm{ren}}^{\mathrm{cyl}}$, the
-    twist-independent embedded ancilla states $\ket{\Omega^{\mathrm{cyl}}(\delta)}$
-    ($2wh-w$ interior Bell pairs and $2w$ fixed boundary surplus states), and
-    the positive scale
-    $R_{w,h}^{\mathrm{cyl}}(c)=(\sqrt{|G|c^3})^{wh}(\sqrt{|G|})^{2wh-w}$.
+    Let $(V,E,B)$ be a finite four-valent open network with incidence bijection
+    $(E\times\{0,1\})\sqcup B\simeq V\times\{0,1,2,3\}$ and interior bond twists
+    $\tau:E\to G$. For interior bond assignments $\eta:E\to X$ and open boundary
+    assignments $\beta:B\to X$ with left $G$-action on $X$, the incident leg
+    configuration assigns $\eta_e$ to $(e,0)$, $\tau_e\cdot\eta_e$ to $(e,1)$,
+    and $\beta_b$ to $b\in B$. Given a four-site tiling bijection
+    $V\times\{0,1,2,3\}\simeq V_f$, a fine interior-bond packing bijection
+    $(E\times\{0,1\})\sqcup(V\times\{0,1,2,3\})\simeq E_f$, and a local unitary
+    $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$, conjugating
+    $\bigotimes_{v\in V}U_{\mathrm{loc}}$ by the physical grouping bijection
+    $P^{V_f}\simeq(P^4)^V$ yields the unitary depth-$1$ ambient matrix
+    $U_{\mathrm{amb}}^{\mathrm{net}}\in\mathrm{U}(P^{V_f})$, and composing with
+    the blockwise spin split $P^4\simeq P\times P^3$ yields the depth-$1$
+    ambient renormalization unitary
+    $U_{\mathrm{ren}}^{\mathrm{net}}:\C^{P^{V_f}}\xrightarrow{\sim}\C^{P^V\times(P^3)^V}$.
+    Specializing to the $w\times h$ periodic torus ($2wh$ interior bonds, seam
+    twists $(g,h')$), the open $w\times h$ rectangle ($2wh-w-h$ interior bonds,
+    $2w+2h$ open boundary legs), and the periodic-horizontal / open-vertical
+    $w\times h$ cylinder ($2wh-w$ interior bonds with horizontal seam twist $g$,
+    $2w$ open boundary legs) supplies the tiling, incidence, fine-bond, and
+    boundary-pairing bijections across all positive periods $w,h\ge1$.
 \end{definition}
 
-\begin{lemma}[Twisted-cylinder renormalization step and non-abelian centralizer dimension]%
-    \label{lem:peps_cyl_ambient_unitary_props}
-    \lean{TNLean.PEPS.cylTwoByTwoAmbientMatrix_mem_unitaryGroup,
-        TNLean.PEPS.inner_cylEmbeddedAncillaState,
-        TNLean.PEPS.orthonormal_cylEmbeddedAncillaState,
-        TNLean.PEPS.cylTwoByTwoScale_pos,
-        TNLean.PEPS.doubleCoord_sub1,
-        TNLean.PEPS.doubleCoord_sub0,
-        TNLean.PEPS.cylTwoByTwoRenormUnitary_state,
-        TNLean.PEPS.finrank_cylBoundaryImage_mul_centralizer,
-        TNLean.PEPS.finrank_cylBoundaryImage_one}
-    \leanok
-    \uses{def:peps_cyl_ambient_unitary,lem:peps_open_four_valent_network_props,thm:peps_physical_state_normalization}
-    For all $w,h\ge1$ and $c>0$ in Definition~\ref{def:peps_cyl_ambient_unitary}:
-    $U_{\mathrm{amb}}^{\mathrm{cyl}}$ is unitary,
-    $\braket{\Omega^{\mathrm{cyl}}(\delta_1)}{\Omega^{\mathrm{cyl}}(\delta_2)}
-        =\delta_{\delta_1,\delta_2}$ so $\{\ket{\Omega^{\mathrm{cyl}}(\delta)}\}$
-    is a twist-independent orthonormal family of cardinality $|G|^{2w}$,
-    $R_{w,h}^{\mathrm{cyl}}(c)>0$, and subtracting $1$ in $\mathbb Z_{2w}$ maps
-    the upper half $(x,1)$ of a doubled periodic coordinate to $(x,0)$ and the
-    lower half $(x,0)$ to $(x-1,1)$. Whenever
-    $U_{\mathrm{loc}}T_B=\sqrt{|G|c^3}\,T_C^{\mathrm{emb}}$, every horizontal
-    twist $g\in G$ and fine boundary configuration
-    $\beta:B_w^{\mathrm{cyl}}\to G^2$ with
-    $\delta_e=\beta_{e,1}^{-1}\beta_{e,2}$ satisfy
-    \begin{align}
-        U_{\mathrm{ren}}^{\mathrm{cyl}}\ket{\Psi_f^{\mathrm{cyl}}(g,\beta)}
-         & = R_{w,h}^{\mathrm{cyl}}(c)\,\ket{\Psi_c^{\mathrm{cyl}}(g,\beta_1)}
-        \otimes\ket{\Omega^{\mathrm{cyl}}(\delta)},
-         &
-        U_{\mathrm{ren}}^{\mathrm{cyl}}\ket{\widehat\Psi_f^{\mathrm{cyl}}(g,\beta)}
-         & = \ket{\widehat\Psi_c^{\mathrm{cyl}}(g,\beta_1)}
-        \otimes\ket{\Omega^{\mathrm{cyl}}(\delta)},
-        \label{eq:peps_cyl_ambient_step}
-    \end{align}
-    together with the inverse identities and global $G$-invariance of
-    $\delta$. When $A$ is regular $G$-isometric, the twisted
-    boundary-to-bulk image satisfies the exact non-abelian centralizer
-    dimension law
-    \begin{align}
-        \dim\operatorname{Im}\bigl(\Psi^{\mathrm{cyl}}(g)\bigr)\cdot|Z_G(g)|
-         & = |G|^{2w},
-         &
-        \dim\operatorname{Im}\bigl(\Psi^{\mathrm{cyl}}(1)\bigr)
-         & = |G|^{2w-1},
-        \label{eq:peps_cyl_centralizer_dim}
-    \end{align}
-    where $Z_G(g)=\{k\in G:gk=kg\}$ is the centralizer of $g$ in $G$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:peps_cyl_ambient_unitary,lem:peps_open_four_valent_network_props,thm:peps_physical_state_normalization}
-    Unitarity and ancilla orthonormality specialize
-    Lemma~\ref{lem:peps_open_four_valent_network_props}. Under the fine-to-coarse
-    cylinder bond packing bijection, the horizontal seam $x_f+1=0$ on
-    $\mathbb Z_{2w}$ coincides precisely with the paired crossing bonds of the
-    coarse seam $x+1=0$ on $\mathbb Z_w$ while all internal block bonds remain
-    untwisted, so Lemma~\ref{lem:peps_open_four_valent_network_props} and
-    Lemma~\ref{thm:peps_physical_state_normalization} yield
-    (\ref{eq:peps_cyl_ambient_step}) with $2wh-w$ interior bonds. For the
-    dimension law (\ref{eq:peps_cyl_centralizer_dim}), untwisted vertical bonds
-    and non-seam horizontal bonds force any compatible $q:\mathbb Z_w\times\{0,\dots,h-1\}\to G$
-    to be constant $q\equiv k$, and the horizontal seam condition across
-    $x=-1$ reduces to $gk=kg$, i.e., $k\in Z_G(g)$. Applying
-    Lemma~\ref{lem:peps_open_four_valent_network_props} with $H=Z_G(g)$ gives
-    (\ref{eq:peps_cyl_centralizer_dim}), and $Z_G(1)=G$ yields the untwisted
-    dimension $|G|^{2w-1}$.
-\end{proof}
-
-\begin{theorem}[Twisted $(2w)\times(2h)$ cylinder ambient unitary renormalization]%
-    \label{thm:peps_two_by_two_cyl_ambient_unitary}
-    \lean{TNLean.PEPS.exists_regularTwoByTwoCylinderAmbientUnitary}
-    \leanok
-    \uses{lem:peps_two_by_two_local_ambient_unitary,lem:peps_cyl_ambient_unitary_props,lem:peps_open_four_valent_network_props}
-    Let $G$ be any finite group, $A:G^4\to\C^P$ a homogeneous regular
-    $G$-isometric four-leg tensor, and $w,h\ge1$. Using the exact same local
-    unitary $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ and surplus embedding
-    $\iota:G^4\hookrightarrow P^3$ from
-    Lemma~\ref{lem:peps_two_by_two_local_ambient_unitary}, the twist-independent
-    depth-1 ambient unitary $U_{\mathrm{ren}}^{\mathrm{cyl}}$ and orthonormal
-    $|G|^{2w}$-dimensional ancilla subspace
-    $\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}
-        =\operatorname{span}\{\ket{\Omega^{\mathrm{cyl}}(\delta)}\}$ satisfy,
-    for every horizontal flux twist $g\in G$: every
-    $\ket{\Psi_f^{\mathrm{cyl}}(g,\beta)}$ and
-    $\ket{\Psi_c^{\mathrm{cyl}}(g,\beta_1)}$ is nonzero and $Z_G(g)$-invariant,
-    obeys both unnormalized and normalized forward/inverse identities
-    (\ref{eq:peps_cyl_ambient_step}) and arbitrary coherent boundary
-    superpositions, and $U_{\mathrm{ren}}^{\mathrm{cyl}}$ maps the full fine
-    twisted boundary image isometrically onto the tensored coarse twisted
-    boundary image and ancilla subspace:
-    \begin{align}
-        U_{\mathrm{ren}}^{\mathrm{cyl}}\bigl(\operatorname{Im}\Psi_f^{\mathrm{cyl}}(g)\bigr)
-         & = \operatorname{Im}\Psi_c^{\mathrm{cyl}}(g)
-        \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}},
-         &
-        \dim\operatorname{Im}\bigl(\Psi_f^{\mathrm{cyl}}(g)\bigr)
-         & = \dim\operatorname{Im}\bigl(\Psi_c^{\mathrm{cyl}}(g)\bigr)\cdot|G|^{2w},
-        \label{eq:peps_cyl_subspace_factorization}
-    \end{align}
-    alongside $\dim\operatorname{Im}(\Psi_c^{\mathrm{cyl}}(g))\cdot|Z_G(g)|=|G|^{2w}$,
-    $\dim\operatorname{Im}(\Psi_f^{\mathrm{cyl}}(g))\cdot|Z_G(g)|=|G|^{4w}$,
-    and the untwisted dimensions $|G|^{4w-1}$ and $|G|^{2w-1}$ at $g=1$.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{lem:peps_two_by_two_local_ambient_unitary,lem:peps_cyl_ambient_unitary_props,lem:peps_open_four_valent_network_props}
-    Applying Lemma~\ref{lem:peps_two_by_two_local_ambient_unitary} yields
-    $c>0$, $\iota$, and $U_{\mathrm{loc}}$ independent of $g$.
-    Lemma~\ref{lem:peps_cyl_ambient_unitary_props} supplies the state-level
-    renormalization (\ref{eq:peps_cyl_ambient_step}), ancilla orthonormality
-    ($\dim\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}=|G|^{2w}$), and centralizer
-    dimensions (\ref{eq:peps_cyl_centralizer_dim}). Linearity gives arbitrary
-    coherent superpositions, and
-    Lemma~\ref{lem:peps_open_four_valent_network_props} establishes
-    nonvanishing, $Z_G(g)$-invariance, the twisted subspace equality and
-    induced Hilbert-space unitary isomorphism of
-    (\ref{eq:peps_cyl_subspace_factorization}), and the exact dimension
-    factorization for every $g\in G$.
-\end{proof}
-
-Theorems~\ref{thm:peps_two_by_two_ambient_unitary_closures},
-\ref{thm:peps_two_by_two_ambient_unitary_parent_ground_space},
-\ref{thm:peps_two_by_two_open_rect_ambient_unitary}, and
-\ref{thm:peps_two_by_two_cyl_ambient_unitary} completely eliminate the
-ambient-space unitary extension restriction and the open-boundary rectangle
-and twisted-cylinder boundary-condition restrictions across all $w,h\ge1$
-(with exact parent ground-space and ground-space projector conjugation on
-tori for all $w,h\ge2$). Section~\ref{sec:peps_nonregular_two_by_two_rg} further treats nonregular
-representations via character rigidity of exact virtual fixed points
-(Theorem~\ref{thm:peps_virtual_rg_character_rigidity}), depth-1 ambient
-unitary renormalization for all multiplicity-$r$ regular representations
-(Theorem~\ref{thm:peps_mult_reg_two_by_two_geometries}), and exact three-layer
+The ambient depth-$1$ unitary renormalization capstones across closed twisted
+tori ($w,h\ge1$), labelled plaquette parent ground spaces and orthogonal
+projectors ($w,h\ge2$), open-boundary rectangles ($w,h\ge1$), and horizontally
+twisted cylinders with non-abelian centralizer dimension laws ($w,h\ge1$) are
+established uniformly for every faithful fixed point $L_G^{\oplus r}$
+($r\ge1$, specializing to the regular fixed point at $r=1$) in
+Section~\ref{sec:peps_nonregular_two_by_two_rg}
+(Theorem~\ref{thm:peps_mult_reg_two_by_two_geometries}), alongside character
+rigidity of exact virtual fixed points
+(Theorem~\ref{thm:peps_virtual_rg_character_rigidity}) and exact three-layer
 constant-depth local renormalization for arbitrary unitary semi-regular
 representations (Theorem~\ref{thm:peps_semireg_two_by_two_rg}); approximate
 renormalization schemes are not treated here (see

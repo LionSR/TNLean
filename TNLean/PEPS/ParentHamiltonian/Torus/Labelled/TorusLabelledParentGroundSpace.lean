@@ -65,7 +65,7 @@ theorem commutingClosureSpan_le_torusLabelledPlaquetteParentKernel
     (P : (q : TV) → Matrix (RP (PR q)) (RP (PR q)) ℂ)
     (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) :
     Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
-        torusGClosure (width := width) (height := height) U a p.1.1 p.1.2)) ≤
+        torusGClosure (width := width) (height := height) U a p.val.1 p.val.2)) ≤
       (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
         torusLabelledPlaquetteRegion P).hamiltonian).ker := by
   refine Submodule.span_le.mpr ?_
@@ -92,7 +92,7 @@ theorem IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_
     (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
         torusLabelledPlaquetteRegion P).hamiltonian).ker =
       Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
-        torusGClosure (width := width) (height := height) U a p.1.1 p.1.2)) :=
+        torusGClosure (width := width) (height := height) U a p.val.1 p.val.2)) :=
   le_antisymm
     (ha.torusLabelledPlaquetteParent_le_commutingClosureSpan_of_isSemiRegular hU P hP)
     (commutingClosureSpan_le_torusLabelledPlaquetteParentKernel U a ha.invariant P hP)
@@ -110,7 +110,7 @@ theorem IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan
         torusLabelledPlaquetteRegion P).hamiltonian).ker =
       Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
         torusGClosure (width := width) (height := height)
-          (leftRegularMatrix G) a p.1.1 p.1.2)) :=
+          (leftRegularMatrix G) a p.val.1 p.val.2)) :=
   ha.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular
     (isSemiRegular_leftRegularMatrix (G := G)) P hP
 
@@ -194,7 +194,7 @@ theorem IsGInjective.torusLabelledPlaquetteProjector_ker_eq_commutingClosureSpan
         torusLabelledPlaquetteRegion
         (torusLabelledPlaquetteProjector (width := width) (height := height) a)).hamiltonian).ker =
       Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
-        torusGClosure (width := width) (height := height) U a p.1.1 p.1.2)) :=
+        torusGClosure (width := width) (height := height) U a p.val.1 p.val.2)) :=
   ha.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular hU
     (torusLabelledPlaquetteProjector a) (isTorusLabelledPlaquetteParent_projector a)
 
@@ -221,7 +221,7 @@ theorem IsGInjective.torusLabelledPlaquetteProjector_ker_eq_commutingClosureSpan
         (torusLabelledPlaquetteProjector (width := width) (height := height) a)).hamiltonian).ker =
       Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
         torusGClosure (width := width) (height := height)
-          (leftRegularMatrix G) a p.1.1 p.1.2)) :=
+          (leftRegularMatrix G) a p.val.1 p.val.2)) :=
   ha.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan
     (torusLabelledPlaquetteProjector a) (isTorusLabelledPlaquetteParent_projector a)
 
@@ -284,13 +284,13 @@ theorem IsGInjective.torusLabelledPlaquetteHamiltonian_commutingClosure_iff_of_i
         have hcomp := localSiteMap_physicalMapSite tTail tHead (fun _ ↦ V) F
           (torusLabelledSiteTensor a) v
         rw [hF] at hcomp
-        have hlin : Matrix.toLin' (F v * LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
-              (torusLabelledSiteTensor a) v)) =
+        have hlin : Matrix.mulVecLin (F v * LinearMap.toMatrix' (localSiteMap tTail tHead
+              (fun _ ↦ V) (torusLabelledSiteTensor a) v)) =
             localSiteMap tTail tHead (fun _ ↦ V)
               (DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
                 (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))) v := by
-          rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix']; exact hcomp.symm
-        rw [← hlin, LinearMap.toMatrix'_toLin']
+          rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix']; exact hcomp.symm
+        rw [← hlin, Matrix.toMatrix'_mulVecLin]
       have h1 : (Matrix.piKronecker F).mulVecLin
           (torusGClosure (width := width) (height := height) U a g h) = χ := by
         rw [← hrec]
@@ -363,5 +363,52 @@ theorem IsGInjective.torusLabelledPlaquetteHamiltonian_commutingClosure_iff
       Commute g h :=
   ha.torusLabelledPlaquetteHamiltonian_commutingClosure_iff_of_isSemiRegular
     (isSemiRegular_leftRegularMatrix (G := G)) P hP g h
+
+/-! ### Euclidean-space kernel formulation (`width, height ≥ 2`) -/
+
+section EuclideanKernel
+
+/-- The Euclidean-space kernel of `H` is the pushforward of `(Matrix.mulVecLin H).ker` along
+`WithLp.linearEquiv 2 ℂ`. Source: SCP10, Theorem 5.9. -/
+theorem ker_toEuclideanLin_eq_ker_mulVecLin {α : Type*} [Fintype α] [DecidableEq α]
+    (H : Matrix α α ℂ) :
+    (Matrix.toEuclideanLin H).ker = Submodule.map
+      (WithLp.linearEquiv 2 ℂ (α → ℂ)).symm.toLinearMap (Matrix.mulVecLin H).ker := by
+  ext ψ
+  exact ⟨fun h0 ↦ ⟨ψ.ofLp, congrArg WithLp.ofLp h0, WithLp.toLp_ofLp 2 ψ⟩,
+    fun ⟨_, hx, hψ⟩ ↦ hψ ▸ congrArg (WithLp.toLp 2) hx⟩
+
+/-- For any semi-regular virtual representation `U`, `G`-injective tensor `a`, and complete positive
+four-spin labelled plaquette parent Hamiltonian `H` on a `w × h` torus (`w, h ≥ 2`), the Euclidean
+kernel of `H` equals the commuting-closure span and has dimension
+`Nat.card (CommutingPairConjugacyClass G)`. Source: SCP10, Theorems 5.7 and 5.9. -/
+theorem ker_torusLabelledPlaquetteHamiltonian_of_isSemiRegular
+    {G X : Type*} [Group G] [Finite G] [Fintype X] [DecidableEq X]
+    {d w h : ℕ} [NeZero w] [NeZero h] [Fact (1 < w)] [Fact (1 < h)]
+    {U : G →* Matrix X X ℂ}
+    (hSemi : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U))
+    {a : X → X → X → X → Fin d → ℂ}
+    (haInj : IsGInjective (torusLegRep U) (siteMap a))
+    (P : (q : TorusVertex w h) →
+      Matrix (RegionPhysicalConfig (d := d) (torusLabelledPlaquetteRegion q))
+        (RegionPhysicalConfig (d := d) (torusLabelledPlaquetteRegion q)) ℂ)
+    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) :
+    let H := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex w h ↦ Fin d)
+      torusLabelledPlaquetteRegion P).hamiltonian
+    (Matrix.toEuclideanLin H).ker = Submodule.span ℂ (Set.range
+        fun p : {p : G × G // Commute p.1 p.2} ↦
+          WithLp.toLp 2 (torusGClosure (width := w) (height := h) U a p.val.1 p.val.2)) ∧
+    Module.finrank ℂ (Matrix.toEuclideanLin H).ker =
+      Nat.card (CommutingPairConjugacyClass G) := by
+  classical
+  let := Fintype.ofFinite G
+  intro H
+  rw [ker_toEuclideanLin_eq_ker_mulVecLin]
+  exact ⟨by rw [haInj.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular
+        hSemi P hP, Submodule.map_span, ← Set.range_comp]; rfl,
+    by rw [LinearEquiv.finrank_map_eq]
+       exact haInj.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular hSemi P hP⟩
+
+end EuclideanKernel
 
 end TNLean.PEPS

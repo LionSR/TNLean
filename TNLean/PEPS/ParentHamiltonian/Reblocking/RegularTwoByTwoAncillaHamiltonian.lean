@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 import QICLean.ManyBody.Hamiltonian.FrustrationFree
 import QICLean.ManyBody.Sites.Placement.RegionPlacement
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoAmbientUnitary
+import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
+import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
 
 /-!
 # Local commuting-projector ancilla Hamiltonian for `2 × 2` regular PEPS renormalization
@@ -147,6 +149,16 @@ local notation "VL" => LocalConfig tT tH (fun _ ↦ Unit → G)
 local notation "AX" => fun _ : TV ↦ Fin 3 → P
 local notation "Ωanc" => twoByTwoEmbeddedBellState (width := width) (height := height)
 
+/-- Identification of the four surplus half-edge labels at `v` with `Fin 4 → G`. SCP10, Obs. 6.6. -/
+def torusSurplusFinFourEquiv (v : TV) : LocalConfig tT tH (fun _ ↦ Unit → G) v ≃ (Fin 4 → G) :=
+  ((torusLocalTupleEquiv v).trans (finFourArrowEquiv (Unit → G)).symm).trans
+    ((Equiv.refl (Fin 4)).arrowCongr (Equiv.funUnique Unit G))
+
+/-- Vertex-local isometric embedding from surplus registers into `Fin 3 → P`. SCP10, Obs. 6.6. -/
+def twoByTwoAncillaEmbedMatrix (ι : (Fin 4 → G) ↪ (Fin 3 → P)) (v : TV) :
+    Matrix (Fin 3 → P) (LocalConfig tT tH (fun _ ↦ Unit → G) v) ℂ :=
+  Matrix.of fun r τ ↦ if r = ι (torusSurplusFinFourEquiv v τ) then 1 else 0
+
 /-- Region-local isometric embedding `⨂_{v ∈ D} E_v` from virtual surplus registers on `D` into
 ancilla spins on `D`. Source: SCP10, Observation 6.6. -/
 def twoByTwoRegionAncillaEmbed (ι : (Fin 4 → G) ↪ (Fin 3 → P)) (D : Finset TV) :
@@ -195,8 +207,8 @@ def twoByTwoBondBellProjector (e : TB) :
     Matrix (ManyBody.RegionConfig VL ({tT e, tH e} : Finset TV))
       (ManyBody.RegionConfig VL ({tT e, tH e} : Finset TV)) ℂ :=
   Matrix.of fun τ₁ τ₂ ↦
-    if (∀ (v : ({tT e, tH e} : Finset TV)) (p : IncidentEndpoint tT tH v.1),
-          p.1.1 ≠ e → τ₁ v p = τ₂ v p) ∧
+    if (∀ (v : ({tT e, tH e} : Finset TV)) (p : IncidentEndpoint tT tH v.val),
+          p.val.1 ≠ e → τ₁ v p = τ₂ v p) ∧
         τ₁ ⟨tT e, by simp⟩ ⟨(e, false), rfl⟩ () = τ₁ ⟨tH e, by simp⟩ ⟨(e, true), rfl⟩ () ∧
         τ₂ ⟨tT e, by simp⟩ ⟨(e, false), rfl⟩ () = τ₂ ⟨tH e, by simp⟩ ⟨(e, true), rfl⟩ ()
     then (Fintype.card G : ℂ)⁻¹ else 0
@@ -226,8 +238,8 @@ private theorem place_bondBellProjector_eq_reindex (e : TB) :
   rw [ManyBody.place_apply, Matrix.reindex_apply, Matrix.submatrix_apply, ManyBody.place_apply]
   let φ := pairToSiteEquiv (width := width) (height := height) (G := G)
   have hL : (∀ v ∉ ({tT e, tH e} : Finset TV), η₁ v = η₂ v) ∧
-      (∀ (v : ({tT e, tH e} : Finset TV)) (p : IncidentEndpoint tT tH v.1),
-        p.1.1 ≠ e → η₁ v.1 p = η₂ v.1 p) ↔
+      (∀ (v : ({tT e, tH e} : Finset TV)) (p : IncidentEndpoint tT tH v.val),
+        p.val.1 ≠ e → η₁ v.val p = η₂ v.val p) ↔
       (∀ e' ∉ ({e} : Finset TB), φ.symm η₁ e' = φ.symm η₂ e') := by
     constructor
     · rintro ⟨hout, hin⟩ e' he'
@@ -239,20 +251,21 @@ private theorem place_bondBellProjector_eq_reindex (e : TB) :
         · exact congrFun (hout _ hv) ⟨(e', b), rfl⟩
       exact Prod.ext (hpt true) (hpt false)
     · intro hpair
-      have hpt (v : TV) (p : IncidentEndpoint tT tH v) (hne : p.1.1 ≠ e) : η₁ v p = η₂ v p := by
+      have hpt (v : TV) (p : IncidentEndpoint tT tH v) (hne : p.val.1 ≠ e) :
+          η₁ v p = η₂ v p := by
         rcases p with ⟨⟨e', b⟩, hv⟩; subst hv
         have heq := hpair e' (by simpa using hne)
         cases b
         · exact congrArg Prod.snd heq
         · exact congrArg Prod.fst heq
-      refine ⟨fun v hv ↦ funext fun p ↦ hpt v p fun he ↦ hv ?_, fun v p hne ↦ hpt v.1 p hne⟩
+      refine ⟨fun v hv ↦ funext fun p ↦ hpt v p fun he ↦ hv ?_, fun v p hne ↦ hpt v.val p hne⟩
       rcases p with ⟨⟨e', b⟩, rfl⟩; subst he; cases b <;> simp [endpointVertex]
   have h1 : φ.symm η₁ e = (η₁ (tH e) ⟨(e, true), rfl⟩, η₁ (tT e) ⟨(e, false), rfl⟩) := rfl
   have h2 : φ.symm η₂ e = (η₂ (tH e) ⟨(e, true), rfl⟩, η₂ (tT e) ⟨(e, false), rfl⟩) := rfl
   by_cases h1out : ∀ v ∉ ({tT e, tH e} : Finset TV), η₁ v = η₂ v
   · by_cases hr : ∀ e' ∉ ({e} : Finset TB), φ.symm η₁ e' = φ.symm η₂ e'
     · have h1in := (hL.mpr hr).2
-      trans twoByTwoBondBellProjector (G := G) e (fun v ↦ η₁ v.1) (fun v ↦ η₂ v.1)
+      trans twoByTwoBondBellProjector (G := G) e (fun v ↦ η₁ v.val) (fun v ↦ η₂ v.val)
       · exact ite_eq_left_iff.mpr fun h ↦ absurd h1out h
       · trans singleBondBellProjector (G := G) (φ.symm η₁ e) (φ.symm η₂ e)
         · dsimp only [twoByTwoBondBellProjector, singleBondBellProjector, Matrix.of_apply]
@@ -261,9 +274,9 @@ private theorem place_bondBellProjector_eq_reindex (e : TB) :
              fun ⟨a, b⟩ ↦ ⟨h1in, by rw [h1] at a; exact a.symm, by rw [h2] at b; exact b.symm⟩⟩
             rfl rfl
         · exact (ite_eq_left_iff.mpr fun h ↦ absurd hr h).symm
-    · have h1in : ¬ ∀ (v : ({tT e, tH e} : Finset TV)) (p : IncidentEndpoint tT tH v.1),
-          p.1.1 ≠ e → η₁ v.1 p = η₂ v.1 p := fun hi ↦ hr (hL.mp ⟨h1out, hi⟩)
-      trans twoByTwoBondBellProjector (G := G) e (fun v ↦ η₁ v.1) (fun v ↦ η₂ v.1)
+    · have h1in : ¬ ∀ (v : ({tT e, tH e} : Finset TV)) (p : IncidentEndpoint tT tH v.val),
+          p.val.1 ≠ e → η₁ v.val p = η₂ v.val p := fun hi ↦ hr (hL.mp ⟨h1out, hi⟩)
+      trans twoByTwoBondBellProjector (G := G) e (fun v ↦ η₁ v.val) (fun v ↦ η₂ v.val)
       · exact ite_eq_left_iff.mpr fun h ↦ absurd h1out h
       · trans (0 : ℂ)
         · dsimp only [twoByTwoBondBellProjector, Matrix.of_apply]
@@ -447,7 +460,7 @@ private theorem one_sub_term_inl_eq_piKronecker
     ManyBody.piKronecker_eq_place (D := {v}) _ fun u hu ↦ by simp [show u ≠ v by simpa using hu]]
   refine congrArg (ManyBody.place (X := AX) {v}) ?_
   rw [twoByTwoRegionAncillaEmbed, Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul]
-  congr 1; funext u; simp [Finset.mem_singleton.mp u.2]
+  congr 1; funext u; simp [Finset.mem_singleton.mp u.property]
 
 /-- All terms of `twoByTwoLocalAncillaInteraction ι` pairwise commute. Source: SCP10, 6.5–6.6. -/
 theorem commute_twoByTwoLocalAncillaInteraction_term
@@ -474,30 +487,30 @@ theorem commute_twoByTwoLocalAncillaInteraction_term
     dsimp only [mask]; rw [Matrix.piKronecker_mul]; congr 1; funext u
     by_cases hR : u ∈ R <;> by_cases hS : u ∈ S <;> simp [hR, hS, hJ_idem]
   have hmask_place (R : Finset TV) :
-      mask R = ManyBody.place (X := AX) R (Matrix.piKronecker fun w : R ↦ J w.1) := by
+      mask R = ManyBody.place (X := AX) R (Matrix.piKronecker fun w : R ↦ J w.val) := by
     dsimp only [mask]; rw [ManyBody.piKronecker_eq_place (D := R) _ fun u hu ↦ by simp [hu]]
-    congr 1; congr 1; funext w; simp [w.2]
+    congr 1; congr 1; funext w; simp [w.property]
   have hmask_comm_T (e : TB) (S : Finset TV) :
       Commute ((twoByTwoLocalAncillaInteraction ι).term (Sum.inr e)) (mask S) := by
     let De : Finset TV := {tT e, tH e}
     let A := twoByTwoRegionAncillaEmbed ι De * (1 - twoByTwoBondBellProjector (G := G) e) *
       (twoByTwoRegionAncillaEmbed ι De)ᴴ
-    have hL : Matrix.piKronecker (fun w : De ↦ if w.1 ∈ S then J w.1 else 1) * A = A := by
-      have h1 : Matrix.piKronecker (fun w : De ↦ if w.1 ∈ S then J w.1 else 1) *
+    have hL : Matrix.piKronecker (fun w : De ↦ if w.val ∈ S then J w.val else 1) * A = A := by
+      have h1 : Matrix.piKronecker (fun w : De ↦ if w.val ∈ S then J w.val else 1) *
           twoByTwoRegionAncillaEmbed ι De = twoByTwoRegionAncillaEmbed ι De := by
         rw [twoByTwoRegionAncillaEmbed, Matrix.piKronecker_mul]; congr 1; funext w
         split_ifs
-        · exact hJ_mul_E w.1
+        · exact hJ_mul_E w.val
         · exact Matrix.one_mul _
       simp only [A, ← Matrix.mul_assoc, h1]
-    have hR : A * Matrix.piKronecker (fun w : De ↦ if w.1 ∈ S then J w.1 else 1) = A := by
+    have hR : A * Matrix.piKronecker (fun w : De ↦ if w.val ∈ S then J w.val else 1) = A := by
       have h1 : (twoByTwoRegionAncillaEmbed ι De)ᴴ *
-          Matrix.piKronecker (fun w : De ↦ if w.1 ∈ S then J w.1 else 1) =
+          Matrix.piKronecker (fun w : De ↦ if w.val ∈ S then J w.val else 1) =
           (twoByTwoRegionAncillaEmbed ι De)ᴴ := by
         rw [twoByTwoRegionAncillaEmbed, Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul]
         congr 1; funext w; split_ifs
         · simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hJ_herm] using
-            congrArg Matrix.conjTranspose (hJ_mul_E w.1)
+            congrArg Matrix.conjTranspose (hJ_mul_E w.val)
         · simp
       simp only [A, Matrix.mul_assoc, h1]
     rw [localAncilla_term_inr]
@@ -509,12 +522,12 @@ theorem commute_twoByTwoLocalAncillaInteraction_term
     rw [localAncilla_term_inr, hmask_place, ← ManyBody.place_mul]
     refine congrArg (ManyBody.place (X := AX) {tT e, tH e}) ?_
     have h1 : (twoByTwoRegionAncillaEmbed ι {tT e, tH e})ᴴ *
-        Matrix.piKronecker (fun w : ({tT e, tH e} : Finset TV) ↦ J w.1) =
+        Matrix.piKronecker (fun w : ({tT e, tH e} : Finset TV) ↦ J w.val) =
         (twoByTwoRegionAncillaEmbed ι {tT e, tH e})ᴴ := by
       rw [twoByTwoRegionAncillaEmbed, Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul]
       congr 1; funext w
       simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hJ_herm] using
-        congrArg Matrix.conjTranspose (hJ_mul_E w.1)
+        congrArg Matrix.conjTranspose (hJ_mul_E w.val)
     rw [Matrix.mul_assoc, h1]
   have hST (v : TV) (e : TB) :
       Commute ((twoByTwoLocalAncillaInteraction ι).term (Sum.inl v))
@@ -605,15 +618,66 @@ theorem commute_twoByTwoLocalAncillaInteraction_term
         (twoByTwoRegionAncillaEmbed ι D₂ * (1 - twoByTwoBondBellProjector (G := G) e₂) *
           (twoByTwoRegionAncillaEmbed ι D₂)ᴴ)
       have hDC : D = ManyBody.place (X := AX) (D₁ ∪ D₂) C := hC
-      have hCJ : C * Matrix.piKronecker (fun w : (D₁ ∪ D₂ : Finset TV) ↦ J w.1) = 0 :=
+      have hCJ : C * Matrix.piKronecker (fun w : (D₁ ∪ D₂ : Finset TV) ↦ J w.val) = 0 :=
         (ManyBody.place_mul_piKronecker_eq_zero_iff (X := AX) J C
           (Matrix.piKronecker_ne_zero fun v ↦ hJ0 v)).mp (by rw [← hDC]; exact hDJ)
       exact sub_eq_zero.mp <| by
         calc D = D * mask (D₁ ∪ D₂) := hDmask.symm
           _ = ManyBody.place (X := AX) (D₁ ∪ D₂)
-                (C * Matrix.piKronecker (fun w : (D₁ ∪ D₂ : Finset TV) ↦ J w.1)) := by
+                (C * Matrix.piKronecker (fun w : (D₁ ∪ D₂ : Finset TV) ↦ J w.val)) := by
                 rw [hDC, hmask_place, ← ManyBody.place_mul]
           _ = 0 := by rw [hCJ, ManyBody.place_zero]
+
+omit [Fintype P] in
+private theorem twoByTwoEmbeddedBellState_eq_piKronecker_normalizedBell
+    (ι : (Fin 4 → G) ↪ (Fin 3 → P)) :
+    (Ωanc ι).ofLp =
+      Matrix.piKronecker (twoByTwoAncillaEmbedMatrix (width := width) (height := height) ι) *ᵥ
+        regularMultigraphNormalizedBell tT tH (G := G) (fun _ ↦ Unit) := by
+  classical
+  let φ := pairToSiteEquiv (width := width) (height := height) (G := G)
+  let eB : (TB → G) ≃ (TB → G × Fin 1) := (Equiv.refl TB).arrowCongr (multRegOneEquiv G)
+  funext r
+  have hnorm (η : (v : TV) → VL v) :
+      regularMultigraphNormalizedBell tT tH (G := G) (fun _ ↦ Unit) η =
+        ((Real.sqrt (Fintype.card G : ℝ) : ℂ) ^ Fintype.card TB)⁻¹ *
+          if ∀ e : TB, (φ.symm η e).1 () = (φ.symm η e).2 () then 1 else 0 := by
+    rw [regularMultigraphNormalizedBell_eq_prod_omegaVec,
+      show (∏ e : TB, _) = ∏ e : TB, (Real.sqrt (Fintype.card G : ℝ) : ℂ)⁻¹ *
+        if (φ.symm η e).1 () = (φ.symm η e).2 () then 1 else 0 from
+        Finset.prod_congr rfl fun e _ ↦ by
+          simp [Matrix.omegaVec_apply, φ, pairToSiteEquiv, one_div],
+      Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.prod_boole, inv_pow]
+  rw [Matrix.piKronecker_mulVec_apply]
+  simp_rw [twoByTwoAncillaEmbedMatrix, Matrix.of_apply, Fintype.prod_boole, ← funext_iff, hnorm]
+  rw [← φ.sum_comp, show (∑ p : TB → (Unit → G) × (Unit → G),
+      (if r = fun v ↦ ι (torusSurplusFinFourEquiv v (φ p v)) then (1 : ℂ) else 0) *
+        (((Real.sqrt (Fintype.card G : ℝ) : ℂ) ^ Fintype.card TB)⁻¹ *
+          if ∀ e : TB, (φ.symm (φ p) e).1 () = (φ.symm (φ p) e).2 () then 1 else 0)) =
+      ((Real.sqrt (Fintype.card G : ℝ) : ℂ) ^ Fintype.card TB)⁻¹ *
+        ∑ p : TB → (Unit → G) × (Unit → G),
+          if (∀ e : TB, (p e).1 () = (p e).2 ()) ∧
+              r = fun v ↦ ι (torusSurplusFinFourEquiv v (φ p v)) then 1 else 0 by
+    rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun p _ ↦ ?_
+    rw [Equiv.symm_apply_apply]; split_ifs <;> simp_all]
+  change ((Real.sqrt ((Fintype.card G : ℝ) * ((1 : ℕ) : ℝ)) : ℂ) ^ Fintype.card TB)⁻¹ *
+      ∑ d : TB → G × Fin 1, _ = _
+  rw [Nat.cast_one, mul_one, ← eB.sum_comp]; congr 1
+  let diag : (TB → G) → (TB → (Unit → G) × (Unit → G)) :=
+    fun d e ↦ (fun _ ↦ d e, fun _ ↦ d e)
+  rw [← Finset.sum_subset (s₁ := Finset.univ.image diag) (Finset.subset_univ _)]
+  · rw [Finset.sum_image fun d₁ _ d₂ _ h ↦ funext fun e ↦
+        congrFun (congrArg Prod.fst (congrFun h e)) ()]
+    refine Finset.sum_congr rfl fun d _ ↦ ?_
+    have hdiag : ∀ e : TB, (diag d e).1 () = (diag d e).2 () := fun _ ↦ rfl
+    simp only [hdiag, implies_true, true_and, multRegOneEmb]
+    refine if_congr (Eq.congr_right (funext fun v ↦ congrArg ι (funext fun j ↦ ?_))) rfl rfl
+    fin_cases j <;>
+      simp [openLegConfig, multRegTorusLegEquiv, eB, multRegOneEquiv, multRegAct,
+        HSMul.hSMul, SMul.smul] <;> rfl
+  · intro p _ hp; refine ite_eq_right fun h ↦ (hp ?_).elim
+    refine Finset.mem_image.mpr ⟨fun e ↦ (p e).1 (), Finset.mem_univ _, funext fun e ↦ ?_⟩
+    exact Prod.ext (funext fun () ↦ rfl) (funext fun () ↦ h.1 e)
 
 private theorem prod_one_sub_ancilla_terms (ι : (Fin 4 → G) ↪ (Fin 3 → P)) :
     let l : List (TV ⊕ TB) :=
@@ -730,8 +794,9 @@ private theorem prod_one_sub_ancilla_terms (ι : (Fin 4 → G) ↪ (Fin 3 → P)
   rw [List.map_append, List.prod_append, hprodV, ← Matrix.mul_assoc, List.map_map]
   dsimp only [Function.comp_def]; rw [hprodE_pull, Matrix.mul_assoc, hvirt_prod]
   ext r₁ r₂
+  rw [twoByTwoEmbeddedBellState_eq_piKronecker_normalizedBell]
   simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.conjTranspose_apply,
-    twoByTwoEmbeddedBellState, WithLp.ofLp_toLp, Matrix.mulVec, dotProduct, Pi.star_apply,
+    Matrix.mulVec, dotProduct, Pi.star_apply,
     star_sum, star_mul', Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun η₁ _ ↦ Finset.sum_congr rfl fun η₂ _ ↦ ?_
   ring
@@ -772,6 +837,7 @@ theorem twoByTwoGlobalAncillaProjector_le_localAncillaHamiltonian
   rw [hsum, prod_one_sub_ancilla_terms] at hgap
   exact Matrix.le_iff.mpr hgap
 
+omit [DecidableEq G] in
 private theorem star_dotProduct_bell_eq_one (ι : (Fin 4 → G) ↪ (Fin 3 → P)) :
     star (Ωanc ι).ofLp ⬝ᵥ (Ωanc ι).ofLp = 1 := by
   have hsq : ‖Ωanc ι‖ ^ 2 = 1 := by
@@ -783,6 +849,7 @@ private theorem star_dotProduct_bell_eq_one (ι : (Fin 4 → G) ↪ (Fin 3 → P
     Complex.conj_re, Complex.conj_im, Complex.one_im]
   exact Finset.sum_eq_zero fun x _ ↦ by ring
 
+omit [DecidableEq G] in
 private theorem vecMulVec_bell_mulVec_bell (ι : (Fin 4 → G) ↪ (Fin 3 → P)) :
     Matrix.vecMulVec (Ωanc ι).ofLp (star (Ωanc ι).ofLp) *ᵥ (Ωanc ι).ofLp = (Ωanc ι).ofLp := by
   ext r; simp only [Matrix.mulVec, dotProduct, Matrix.vecMulVec_apply, Pi.star_apply]
@@ -821,6 +888,7 @@ theorem isFrustrationFree_twoByTwoLocalAncillaInteraction (ι : (Fin 4 → G) �
       fun h0 ↦ by have := norm_twoByTwoEmbeddedBellState (width := width) (height := height) ι
                   simp [h0] at this⟩)
 
+omit [DecidableEq G] in
 /-- `twoByTwoGlobalAncillaProjector ι` is PSD with `ker = ℂ ∙ Ω_anc` and unit gap. SCP10, 6.6. -/
 theorem posSemidef_and_ker_twoByTwoGlobalAncillaProjector (ι : (Fin 4 → G) ↪ (Fin 3 → P)) :
     (twoByTwoGlobalAncillaProjector (width := width) (height := height) ι).PosSemidef ∧
