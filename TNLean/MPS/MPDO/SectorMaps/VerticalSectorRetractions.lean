@@ -196,9 +196,9 @@ theorem normalizedVerticalSectorEmbedding_isKrausDirectSumMap
       (fun α ↦ Fintype.card (Fin (mult α)))
       (fun α j ↦ Matrix.preparationKraus (ρ α) (hρ α)
         ((Fintype.equivFin (Fin (mult α))).symm j))
-  have hP : IsKrausCPTP P := by
+  have hP : IsChannel P := by
     dsimp only [P]
-    apply Matrix.controlledKrausMap_isKrausCPTP
+    apply Matrix.controlledKrausMap_isChannel
     intro α
     exact Matrix.preparationKraus_resolution (ρ α) (hρ α) (hρTrace α)
   change IsCPMap
@@ -246,8 +246,8 @@ theorem normalizedVerticalSectorEmbedding_isKrausDirectSumMap
       change 0 = P Z ⟨α, (i, q)⟩ ⟨β, (j, s)⟩
       dsimp only [P]
       rw [Matrix.controlledKrausMap_apply_of_ne _ _ _ hαβ]]
-  exact (Matrix.equivReindexMap_isKrausCPTP
-      (verticalSectorSwapEquiv dim mult).symm).isKrausCP.comp hP.isKrausCP
+  exact (Matrix.equivReindexMap_isChannel
+      (verticalSectorSwapEquiv dim mult).symm).cp.comp hP.cp
 
 /-- Partial trace over the multiplicity coordinate is completely positive as
 a map between the finite sums of vertical-sector matrix algebras.
@@ -291,11 +291,11 @@ theorem verticalSectorPartialTrace_isKrausDirectSumMap
         LinearMap.comp_apply,
         Matrix.controlledPartialTraceRightLM,
         Matrix.controlledKrausMap_apply_of_ne _ _ _ hαβ]]
-  exact (Matrix.controlledPartialTraceRightLM_isKrausCPTP
+  exact (Matrix.controlledPartialTraceRightLM_isChannel
       (α := fun α : Fin g ↦ Fin (dim α))
-      (β := fun α : Fin g ↦ Fin (mult α))).isKrausCP.comp
-    (Matrix.equivReindexMap_isKrausCPTP
-      (verticalSectorSwapEquiv dim mult)).isKrausCP
+      (β := fun α : Fin g ↦ Fin (mult α))).cp.comp
+    (Matrix.equivReindexMap_isChannel
+      (verticalSectorSwapEquiv dim mult)).cp
 
 /-- Partial trace is a left inverse of the normalized vertical-sector
 embedding.

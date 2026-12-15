@@ -517,7 +517,7 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
 
 \begin{lemma}[The ancillary trace is trace-preserving completely positive]
     \label{thm:mpdo_ancillary_trace_map_is_kraus_cptp}
-    \lean{MPOTensor.ancillaryTraceMap_isKrausCPTP}
+    \lean{MPOTensor.ancillaryTraceMap_isChannel}
     \leanok
     \uses{def:mpdo_ancillary_trace_map}
     As noted immediately after Definition~4.3 in
@@ -929,7 +929,7 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
 
 \begin{lemma}[Density formula for a canonical purification fixed point]
     \label{lem:cpsv_prfp_repeated_virtual_density}
-    \lean{MPOTensor.exists_purificationDensity_residualPurificationChannel,MPOTensor.residualPurificationChannel_isKrausCPTP,MPOTensor.residualPurificationChannel_piKronecker}
+    \lean{MPOTensor.exists_purificationDensity_residualPurificationChannel,MPOTensor.residualPurificationChannel_isChannel,MPOTensor.residualPurificationChannel_piKronecker}
     \leanok
     \uses{lem:cpsv_rfp_repeated_virtual_copies,thm:mpo_eq_purification_density}
     Suppose the spin--ancilla purifier is a pure-state fixed point in

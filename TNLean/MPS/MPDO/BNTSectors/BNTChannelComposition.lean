@@ -422,29 +422,29 @@ def refinementMapInChainCoordinates
 coarse-graining map.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1810--1825. -/
-theorem coarseningMapInChainCoordinates_isKrausCPTP
+theorem coarseningMapInChainCoordinates_isChannel
     {S : Matrix ((Fin 2 → Fin d) × (Fin 2 → Fin d))
         ((Fin 2 → Fin d) × (Fin 2 → Fin d)) ℂ →ₗ[ℂ]
       Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ}
-    (hS : IsKrausCPTP S) : IsKrausCPTP (coarseningMapInChainCoordinates S) := by
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp
-      (Matrix.equivReindexMap_isKrausCPTP (blockedTwoChainEquiv d)) hS)
-    (Matrix.equivReindexMap_isKrausCPTP (blockedOneChainEquiv d).symm)
+    (hS : IsChannel S) : IsChannel (coarseningMapInChainCoordinates S) := by
+  exact isChannel_comp
+    (isChannel_comp
+      (Matrix.equivReindexMap_isChannel (blockedTwoChainEquiv d)) hS)
+    (Matrix.equivReindexMap_isChannel (blockedOneChainEquiv d).symm)
 
 /-- Coordinate transport preserves the channel property of the blocked
 refinement map.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1810--1825. -/
-theorem refinementMapInChainCoordinates_isKrausCPTP
+theorem refinementMapInChainCoordinates_isChannel
     {T : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ →ₗ[ℂ]
       Matrix ((Fin 2 → Fin d) × (Fin 2 → Fin d))
         ((Fin 2 → Fin d) × (Fin 2 → Fin d)) ℂ}
-    (hT : IsKrausCPTP T) : IsKrausCPTP (refinementMapInChainCoordinates T) := by
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp
-      (Matrix.equivReindexMap_isKrausCPTP (blockedOneChainEquiv d)) hT)
-    (Matrix.equivReindexMap_isKrausCPTP (blockedTwoChainEquiv d).symm)
+    (hT : IsChannel T) : IsChannel (refinementMapInChainCoordinates T) := by
+  exact isChannel_comp
+    (isChannel_comp
+      (Matrix.equivReindexMap_isChannel (blockedOneChainEquiv d)) hT)
+    (Matrix.equivReindexMap_isChannel (blockedTwoChainEquiv d).symm)
 
 /-- In chain coordinates, a blocked coarse-graining equation is the
 length-four to length-two closure equation.
@@ -513,7 +513,7 @@ private theorem sum_comp_singleKrausMap_firstSiteMatrix_properties
       ∑ s, physCloseN (K s) (m + 1) (boundary X s))
     (F : ι → Matrix (Fin (n + 1) → Fin d) (Fin (n + 1) → Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin (m + 1) → Fin d) (Fin (m + 1) → Fin d) ℂ)
-    (hF : ∀ s, IsKrausCPTP (F s))
+    (hF : ∀ s, IsChannel (F s))
     (hFclose : ∀ s Y, F s (physCloseN (K s) (n + 1) Y) =
       physCloseN (K s) (m + 1) Y) :
     IsCPMap (∑ s, F s ∘ₗ singleKrausMap (firstSiteMatrix (P s) n)) ∧
@@ -531,7 +531,7 @@ private theorem sum_comp_singleKrausMap_firstSiteMatrix_properties
     sum_projection_twoSidedSupport_physicalSlice K P hOrth hSupport
   refine ⟨?_, ?_, ?_, ?_⟩
   · exact isCPMap_sum_comp_singleKrausMap
-      (fun s ↦ firstSiteMatrix (P s) n) F (fun s ↦ (hF s).isKrausCP)
+      (fun s ↦ firstSiteMatrix (P s) n) F (fun s ↦ (hF s).cp)
   · intro X
     rw [trace_sum_comp_singleKrausMap_of_starProjections
       (fun s ↦ firstSiteMatrix (P s) n) F
@@ -591,7 +591,7 @@ theorem exists_chainCoordinateRFP_of_projectiveSectorDecomposition
         Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ)
       (T : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ →ₗ[ℂ]
         Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ),
-      IsKrausCPTP S ∧ IsKrausCPTP T ∧
+      IsChannel S ∧ IsChannel T ∧
       (∀ X, S (physCloseN M 4 X) = physCloseN M 2 X) ∧
       (∀ X, T (physCloseN M 2 X) = physCloseN M 4 X) := by
   classical
@@ -605,24 +605,24 @@ theorem exists_chainCoordinateRFP_of_projectiveSectorDecomposition
   let Sglobal := ∑ s, S s ∘ₗ singleKrausMap (firstSiteMatrix (P s) 3)
   let Tglobal := ∑ s, T s ∘ₗ singleKrausMap (firstSiteMatrix (P s) 1)
   refine ⟨Sglobal, Tglobal, ?_, ?_, ?_, ?_⟩
-  · exact isKrausCPTP_sum_comp_singleKrausMap_of_starProjectionResolution
+  · exact isChannel_sum_comp_singleKrausMap_of_starProjectionResolution
       (fun s ↦ firstSiteMatrix (P s) 3) S
       (fun s ↦ firstSiteMatrix_isStarProjection (hProj s) 3)
       (sum_firstSiteMatrix_eq_one P hPsum 3)
-      (fun s ↦ coarseningMapInChainCoordinates_isKrausCPTP (hS₀ s))
-  · exact isKrausCPTP_sum_comp_singleKrausMap_of_starProjectionResolution
+      (fun s ↦ coarseningMapInChainCoordinates_isChannel (hS₀ s))
+  · exact isChannel_sum_comp_singleKrausMap_of_starProjectionResolution
       (fun s ↦ firstSiteMatrix (P s) 1) T
       (fun s ↦ firstSiteMatrix_isStarProjection (hProj s) 1)
       (sum_firstSiteMatrix_eq_one P hPsum 1)
-      (fun s ↦ refinementMapInChainCoordinates_isKrausCPTP (hT₀ s))
+      (fun s ↦ refinementMapInChainCoordinates_isChannel (hT₀ s))
   · exact (sum_comp_singleKrausMap_firstSiteMatrix_properties M K P hProj
       hOrth hSupport boundary 3 1 hDecompFour hDecompTwo S
-      (fun s ↦ coarseningMapInChainCoordinates_isKrausCPTP (hS₀ s))
+      (fun s ↦ coarseningMapInChainCoordinates_isChannel (hS₀ s))
       (fun s Y ↦ coarseningMapInChainCoordinates_physCloseN
         (K s) (S₀ s) (hS₀close s) Y)).2.2.2
   · exact (sum_comp_singleKrausMap_firstSiteMatrix_properties M K P hProj
       hOrth hSupport boundary 1 3 hDecompTwo hDecompFour T
-      (fun s ↦ refinementMapInChainCoordinates_isKrausCPTP (hT₀ s))
+      (fun s ↦ refinementMapInChainCoordinates_isChannel (hT₀ s))
       (fun s Y ↦ refinementMapInChainCoordinates_physCloseN
         (K s) (T₀ s) (hT₀close s) Y)).2.2.2
 
@@ -658,7 +658,7 @@ theorem exists_chainCoordinateRFP_of_orthogonalSectorDecomposition
         Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ)
       (T : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ →ₗ[ℂ]
         Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ),
-      IsKrausCPTP S ∧ IsKrausCPTP T ∧
+      IsChannel S ∧ IsChannel T ∧
       (∀ X, S (physCloseN M 4 X) = physCloseN M 2 X) ∧
       (∀ X, T (physCloseN M 2 X) = physCloseN M 4 X) := by
   classical
@@ -687,20 +687,20 @@ theorem exists_chainCoordinateRFP_of_orthogonalSectorDecomposition
   obtain ⟨hSactiveCP, hSactiveTrace, hFourSupported, hSactiveClose⟩ :=
     sum_comp_singleKrausMap_firstSiteMatrix_properties M K P hProj hOrth
       hSupport boundary 3 1 hDecompFour hDecompTwo S
-      (fun s ↦ coarseningMapInChainCoordinates_isKrausCPTP (hS₀ s))
+      (fun s ↦ coarseningMapInChainCoordinates_isChannel (hS₀ s))
       (fun s Y ↦ coarseningMapInChainCoordinates_physCloseN
         (K s) (S₀ s) (hS₀close s) Y)
   obtain ⟨hTactiveCP, hTactiveTrace, hTwoSupported, hTactiveClose⟩ :=
     sum_comp_singleKrausMap_firstSiteMatrix_properties M K P hProj hOrth
       hSupport boundary 1 3 hDecompTwo hDecompFour T
-      (fun s ↦ refinementMapInChainCoordinates_isKrausCPTP (hT₀ s))
+      (fun s ↦ refinementMapInChainCoordinates_isChannel (hT₀ s))
       (fun s Y ↦ refinementMapInChainCoordinates_physCloseN
         (K s) (T₀ s) (hT₀close s) Y)
   refine ⟨Sglobal, Tglobal, ?_, ?_, ?_, ?_⟩
-  · exact Matrix.supportCompletion_isKrausCPTP
+  · exact Matrix.supportCompletion_isChannel
       Sactive QFour ρTwo hSactiveCP hQFourHerm hQFourIdem
       hSactiveTrace hρTwo hρTwoTrace
-  · exact Matrix.supportCompletion_isKrausCPTP
+  · exact Matrix.supportCompletion_isChannel
       Tactive QTwo ρFour hTactiveCP hQTwoHerm hQTwoIdem
       hTactiveTrace hρFour hρFourTrace
   · intro X
@@ -725,7 +725,7 @@ theorem blockTwo_isRFPViaTS_of_chainCoordinateRFP
       Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ)
-    (hS : IsKrausCPTP S) (hT : IsKrausCPTP T)
+    (hS : IsChannel S) (hT : IsChannel T)
     (hSclose : ∀ X, S (physCloseN M 4 X) = physCloseN M 2 X)
     (hTclose : ∀ X, T (physCloseN M 2 X) = physCloseN M 4 X) :
     IsRFPViaTS (M.blockOp 2) := by
@@ -734,14 +734,14 @@ theorem blockTwo_isRFPViaTS_of_chainCoordinateRFP
   let Tblocked := Matrix.equivReindexMap (blockedTwoChainEquiv d) ∘ₗ T ∘ₗ
     Matrix.equivReindexMap (blockedOneChainEquiv d).symm
   refine ⟨Sblocked, Tblocked, ?_, ?_, ?_, ?_⟩
-  · exact isKrausCPTP_comp
-      (isKrausCPTP_comp
-        (Matrix.equivReindexMap_isKrausCPTP (blockedTwoChainEquiv d).symm) hS)
-      (Matrix.equivReindexMap_isKrausCPTP (blockedOneChainEquiv d))
-  · exact isKrausCPTP_comp
-      (isKrausCPTP_comp
-        (Matrix.equivReindexMap_isKrausCPTP (blockedOneChainEquiv d).symm) hT)
-      (Matrix.equivReindexMap_isKrausCPTP (blockedTwoChainEquiv d))
+  · exact isChannel_comp
+      (isChannel_comp
+        (Matrix.equivReindexMap_isChannel (blockedTwoChainEquiv d).symm) hS)
+      (Matrix.equivReindexMap_isChannel (blockedOneChainEquiv d))
+  · exact isChannel_comp
+      (isChannel_comp
+        (Matrix.equivReindexMap_isChannel (blockedOneChainEquiv d).symm) hT)
+      (Matrix.equivReindexMap_isChannel (blockedTwoChainEquiv d))
   · intro X
     simp only [Sblocked, LinearMap.comp_apply]
     rw [← equivReindexMap_physCloseN_four_eq_physClose2_blockTwo M X]

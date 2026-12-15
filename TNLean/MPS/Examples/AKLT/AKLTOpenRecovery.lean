@@ -76,7 +76,7 @@ theorem fixedMarginalMaxInfo_le_two_mul_logb_of_recovery
     {A C D : Type*} [Fintype A] [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
     [Nonempty C] {ρ : Matrix (A × (C × D)) (A × (C × D)) ℂ} (hρ : ρ.PosSemidef)
     (hρtr : ρ.trace = 1) {R : Matrix C C ℂ →ₗ[ℂ] Matrix (C × D) (C × D) ℂ}
-    (hR : IsKrausCPTP R) (hrec : idTensorMap R (marginalAC ρ) = ρ) :
+    (hR : IsChannel R) (hrec : idTensorMap R (marginalAC ρ) = ρ) :
     fixedMarginalMaxInfo ρ ≤ 2 * Real.logb 2 (Fintype.card C : ℝ) := by
   classical
   let S : Set ℝ := { t : ℝ | ∃ Y : Matrix (C × D) (C × D) ℂ, Y.PosSemidef ∧
@@ -84,14 +84,14 @@ theorem fixedMarginalMaxInfo_le_two_mul_logb_of_recovery
   have hmem : ((Fintype.card C : ℝ) ^ 2) ∈ S := by
     refine ⟨(Fintype.card C : ℝ) • R 1,
       (hR.map_posSemidef PosSemidef.one).smul (by positivity), ?_, by
-        rw [← Complex.coe_smul, trace_smul, hR.trace_map, trace_one, smul_eq_mul]
+        rw [← Complex.coe_smul, trace_smul, hR.tp, trace_one, smul_eq_mul]
         norm_cast; ring⟩
     have hdom : marginalAC ρ ≤ (Fintype.card C : ℝ) • (partialTraceRight ρ ⊗ₖ 1) := by
       rw [show partialTraceRight ρ = partialTraceRight (marginalAC ρ) by
         ext a a'; simp [partialTraceRight_apply, marginalAC, Fintype.sum_prod_type]]
       exact posSemidef_le_card_smul_partialTraceRight_kronecker_one
         ((hρ.submatrix (Equiv.prodAssoc A C D)).partialTraceRight)
-    have h := (idTensorMapLM_isKrausCPTP (δ := A) hR).map_posSemidef (Matrix.le_iff.mp hdom)
+    have h := (idTensorMapLM_isChannel (δ := A) hR).map_posSemidef (Matrix.le_iff.mp hdom)
     rw [Matrix.le_iff]; rwa [map_sub, LinearMap.map_smul_of_tower, idTensorMapLM_apply,
       idTensorMapLM_apply, hrec, idTensorMap_kronecker, ← Complex.coe_smul, ← kronecker_smul,
       Complex.coe_smul] at h
@@ -143,11 +143,11 @@ theorem projectorPetzRecovery_apply_of_idem {C D : Type*} [Fintype C] [Decidable
     hR.isHermitian.one_sub_supportProj_idem]
 
 /-- `projectorPetzRecovery` is CPTP for any density matrix `σ₀` (including singular `Tr_D F`). -/
-theorem projectorPetzRecovery_isKrausCPTP {C D : Type*} [Fintype C] [DecidableEq C]
+theorem projectorPetzRecovery_isChannel {C D : Type*} [Fintype C] [DecidableEq C]
     [Fintype D] [DecidableEq D] (F : Matrix (C × D) (C × D) ℂ) (hF : F.PosSemidef)
     {σ₀ : Matrix (C × D) (C × D) ℂ} (hσ₀ : σ₀.PosSemidef)
-    (hσ₀tr : σ₀.trace = 1) : IsKrausCPTP (projectorPetzRecovery F hF σ₀) :=
-  supportCompletion_isKrausCPTP _ _ σ₀ (partialTraceRightPetzMap_isCPMap F hF)
+    (hσ₀tr : σ₀.trace = 1) : IsChannel (projectorPetzRecovery F hF σ₀) :=
+  supportCompletion_isChannel _ _ σ₀ (partialTraceRightPetzMap_isCPMap F hF)
     (PosSemidef.partialTraceRight hF).isHermitian.supportProj_isHermitian
     (PosSemidef.partialTraceRight hF).isHermitian.supportProj_idem
     (partialTraceRightPetzMap_trace F hF) hσ₀ hσ₀tr
@@ -250,7 +250,7 @@ theorem commutingProjector_fixedMarginalMaxInfo_le
         exact hPpos.smul (inv_nonneg.mpr (Complex.nonneg_iff.mp hPpos.trace_nonneg).1))
     (by rw [trace_smul, smul_eq_mul,
           inv_mul_cancel₀ fun htr => hPne (hPpos.trace_eq_zero_iff.mp htr)])
-    (projectorPetzRecovery_isKrausCPTP F hF (σ₀ := σ₀) (PosSemidef.one.smul (by positivity))
+    (projectorPetzRecovery_isChannel F hF (σ₀ := σ₀) (PosSemidef.one.smul (by positivity))
       (by rw [show σ₀ = (((Fintype.card (C × D) : ℝ)⁻¹ : ℝ) : ℂ) • 1 from
             (Complex.coe_smul _ _).symm, trace_smul, trace_one, smul_eq_mul]
           push_cast; exact inv_mul_cancel₀ (by exact_mod_cast Fintype.card_ne_zero)))
@@ -703,11 +703,11 @@ Source: `docs/formalization/degenerate-ground-projector-recovery.md`, lines 49�
 theorem akltParallelRows_recovery_sq_fidelity_le (b N : ℕ)
     (R : Matrix (Fin b → Fin N → Fin 3) (Fin b → Fin N → Fin 3) ℂ →ₗ[ℂ]
       Matrix ((Fin b → Fin N → Fin 3) × (Fin b → Fin 2))
-        ((Fin b → Fin N → Fin 3) × (Fin b → Fin 2)) ℂ) (hR : IsKrausCPTP R) :
+        ((Fin b → Fin N → Fin 3) × (Fin b → Fin 2)) ℂ) (hR : IsChannel R) :
     rootFidelity (vecMulVec (akltParallelRowsState b N) (star (akltParallelRowsState b N)))
       (idTensorMap R (marginalAC (vecMulVec (akltParallelRowsState b N)
         (star (akltParallelRowsState b N))))) ^ 2 ≤ akltOptimalSquaredFidelity N ^ b := by
-  obtain ⟨r, K, hKform, hKres⟩ := hR
+  obtain ⟨r, K, hKform, hKres⟩ := hR.exists_kraus_normalized
   obtain ⟨hmargA, hSpos, hSS, hS_trL, hS_tr⟩ := akltParallelRows_data b N
   let A := Fin b → Fin 2; let C := Fin b → Fin N → Fin 3; let D := Fin b → Fin 2
   set ψ := akltParallelRowsState b N; set S := akltParallelCapSqrt b N
@@ -855,7 +855,7 @@ theorem akltParallelRows_collar_width_lower_bound
     {b N : ℕ} (hb : 1 ≤ b) (hN : 1 ≤ N) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
     (R : Matrix (Fin b → Fin N → Fin 3) (Fin b → Fin N → Fin 3) ℂ →ₗ[ℂ]
       Matrix ((Fin b → Fin N → Fin 3) × (Fin b → Fin 2))
-        ((Fin b → Fin N → Fin 3) × (Fin b → Fin 2)) ℂ) (hR : IsKrausCPTP R)
+        ((Fin b → Fin N → Fin 3) × (Fin b → Fin 2)) ℂ) (hR : IsChannel R)
     (herr : Real.sqrt (1 - rootFidelity (vecMulVec (akltParallelRowsState b N)
       (star (akltParallelRowsState b N)))
       (idTensorMap R (marginalAC (vecMulVec (akltParallelRowsState b N)

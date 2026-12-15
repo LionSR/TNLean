@@ -30,7 +30,7 @@ size-independent block count
 \begin{lemma}[Trace preservation with classical feedforward]
     \label{thm:qc_onsite_feedforward_cptp}
     \uses{def:qc_onsite_feedforward}
-    \lean{KrausFamily.IsTP.isKrausCPTP_sum_comp,
+    \lean{KrausFamily.IsTP.isChannel_sum_comp,
         KrausFamily.sum_comp_singleKrausMap_const}
     \leanok
     If each $\Psi_J$ is trace preserving and completely positive, then so is
@@ -70,7 +70,7 @@ size-independent block count
 \begin{lemma}[Channels, composition, and deterministic inclusion]
     \label{thm:qc_adaptive_protocol_properties}
     \uses{def:qc_adaptive_protocol}
-    \lean{QuantumCircuit.IsAdaptiveProtocol.isKrausCPTP,
+    \lean{QuantumCircuit.IsAdaptiveProtocol.isChannel,
         QuantumCircuit.IsAdaptiveProtocol.step,
         QuantumCircuit.IsAdaptiveProtocol.comp,
         QuantumCircuit.IsAdaptiveProtocol.mono,
@@ -295,7 +295,7 @@ equivalence.
         QuantumCircuit.IsQCccProtocol.mono,
         QuantumCircuit.IsQCccProtocol.comp,
         QuantumCircuit.IsQCccProtocol.isAdaptiveProtocol,
-        QuantumCircuit.IsQCccProtocol.isKrausCPTP,
+        QuantumCircuit.IsQCccProtocol.isChannel,
         QuantumCircuit.IsQCccProtocol.traceNorm_map_le}
     \leanok
     Single $\mathrm{QCcc}$ blocks and $k$-block $\mathrm{QCcc}$ protocols are

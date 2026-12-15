@@ -69,29 +69,29 @@ noncomputable def coarsenFirstBlock
 
 /-- Flattening a localized refinement channel preserves the channel
 property. -/
-theorem refineFirstBlock_isKrausCPTP
+theorem refineFirstBlock_isChannel
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
-    (hT : IsKrausCPTP T) (n : ℕ) :
-    IsKrausCPTP (refineFirstBlock T n) := by
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp
-      (Matrix.equivReindexMap_isKrausCPTP finFunctionFinEquiv.symm)
-      (refineFirstSite_isKrausCPTP hT n))
-    (Matrix.equivReindexMap_isKrausCPTP finFunctionFinEquiv)
+    (hT : IsChannel T) (n : ℕ) :
+    IsChannel (refineFirstBlock T n) := by
+  exact isChannel_comp
+    (isChannel_comp
+      (Matrix.equivReindexMap_isChannel finFunctionFinEquiv.symm)
+      (refineFirstSite_isChannel hT n))
+    (Matrix.equivReindexMap_isChannel finFunctionFinEquiv)
 
 /-- Flattening a localized coarse-graining channel preserves the channel
 property. -/
-theorem coarsenFirstBlock_isKrausCPTP
+theorem coarsenFirstBlock_isChannel
     {S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ}
-    (hS : IsKrausCPTP S) (n : ℕ) :
-    IsKrausCPTP (coarsenFirstBlock S n) := by
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp
-      (Matrix.equivReindexMap_isKrausCPTP finFunctionFinEquiv.symm)
-      (coarsenFirstTwoSites_isKrausCPTP hS n))
-    (Matrix.equivReindexMap_isKrausCPTP finFunctionFinEquiv)
+    (hS : IsChannel S) (n : ℕ) :
+    IsChannel (coarsenFirstBlock S n) := by
+  exact isChannel_comp
+    (isChannel_comp
+      (Matrix.equivReindexMap_isChannel finFunctionFinEquiv.symm)
+      (coarsenFirstTwoSites_isChannel hS n))
+    (Matrix.equivReindexMap_isChannel finFunctionFinEquiv)
 
 /-- Fixing the second block of a flattened bipartition leaves the first-block
 physical closure, with the fixed word inserted as its virtual boundary. -/
@@ -279,7 +279,7 @@ theorem mutualInformation_bipartition_eq_of_local_transfers
       Matrix (Fin d) (Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hS : IsKrausCPTP S) (hT : IsKrausCPTP T)
+    (hS : IsChannel S) (hT : IsChannel T)
     (hSclose : ∀ X, S (physClose2 M X) = physClose1 M X)
     (hTclose : ∀ X, T (physClose1 M X) = physClose2 M X) :
     Entropy.mutualInformation
@@ -296,12 +296,12 @@ theorem mutualInformation_bipartition_eq_of_local_transfers
   have hbackward :=
     tensorMapBoth_bipartitionedNormalizedMPO_reverse M N a b hIn hOut S T hSclose hTclose
   have hforward_le :=
-    (refineFirstBlock_isKrausCPTP hT a).mutualInformation_tensorMapBoth_le
-      (coarsenFirstBlock_isKrausCPTP hS b)
+    (refineFirstBlock_isChannel hT a).mutualInformation_tensorMapBoth_le
+      (coarsenFirstBlock_isChannel hS b)
       (bipartitionedNormalizedMPO M N (a + 1) (b + 2) hIn) hρ hρtr
   have hbackward_le :=
-    (coarsenFirstBlock_isKrausCPTP hS a).mutualInformation_tensorMapBoth_le
-      (refineFirstBlock_isKrausCPTP hT b)
+    (coarsenFirstBlock_isChannel hS a).mutualInformation_tensorMapBoth_le
+      (refineFirstBlock_isChannel hT b)
       (bipartitionedNormalizedMPO M N (a + 2) (b + 1) hOut) hσ hσtr
   have hσρ :
       Entropy.mutualInformation
@@ -312,8 +312,8 @@ theorem mutualInformation_bipartition_eq_of_local_transfers
       _ = Entropy.mutualInformation
           (Matrix.tensorMapBoth (refineFirstBlock T a) (coarsenFirstBlock S b)
             (bipartitionedNormalizedMPO M N (a + 1) (b + 2) hIn))
-          ((refineFirstBlock_isKrausCPTP hT a).tensorMapBoth_posSemidef
-            (coarsenFirstBlock_isKrausCPTP hS b) hρ).isHermitian :=
+          ((refineFirstBlock_isChannel hT a).tensorMapBoth_posSemidef
+            (coarsenFirstBlock_isChannel hS b) hρ).isHermitian :=
         (Entropy.mutualInformation_congr hforward _ _).symm
       _ ≤ _ := hforward_le
   have hρσ :
@@ -325,8 +325,8 @@ theorem mutualInformation_bipartition_eq_of_local_transfers
       _ = Entropy.mutualInformation
           (Matrix.tensorMapBoth (coarsenFirstBlock S a) (refineFirstBlock T b)
             (bipartitionedNormalizedMPO M N (a + 2) (b + 1) hOut))
-          ((coarsenFirstBlock_isKrausCPTP hS a).tensorMapBoth_posSemidef
-            (refineFirstBlock_isKrausCPTP hT b) hσ).isHermitian :=
+          ((coarsenFirstBlock_isChannel hS a).tensorMapBoth_posSemidef
+            (refineFirstBlock_isChannel hT b) hσ).isHermitian :=
         (Entropy.mutualInformation_congr hbackward _ _).symm
       _ ≤ _ := hbackward_le
   exact le_antisymm hρσ hσρ

@@ -75,10 +75,10 @@ def HasPurificationRFPWitness (M : MPOTensor d D) : Prop :=
 operators are the fixed-ancilla projections from the spin--ancilla space onto
 the spin space, one for each ancillary label. This is the tpCPM obtained after
 tracing the ancillary index in arXiv:1606.00608, lines 761--764. -/
-theorem ancillaryTraceMap_isKrausCPTP (d dK : ℕ) :
-    IsKrausCPTP (ancillaryTraceMap d dK) := by
+theorem ancillaryTraceMap_isChannel (d dK : ℕ) :
+    IsChannel (ancillaryTraceMap d dK) := by
   simpa [ancillaryTraceMap] using
-    (Matrix.partialTraceRightLM_isKrausCPTP (α := Fin d) (β := Fin dK))
+    (Matrix.partialTraceRightLM_isChannel (α := Fin d) (β := Fin dK))
 
 /-- An MPO tensor is a **purification renormalization fixed point** when
 it has the one-site ancillary-contraction presentation inherited by

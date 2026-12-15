@@ -40,7 +40,7 @@ the predicate.
 
 ## Main definitions
 
-* `IsKrausCPTP`: the rectangular Kraus-form predicate for trace-preserving
+* `IsChannel`: the rectangular Kraus-form predicate for trace-preserving
   completely positive maps used in Definition 4.1.
 * `MPOTensor.IsRFPViaTS`: Definition 4.1, the tp-CP-map renormalization
   fixed point.
@@ -82,7 +82,7 @@ with doubled-index transfer-map idempotence. -/
 def IsRFPViaTS (M : MPTensor (α × α) (Fin D)) : Prop :=
   ∃ (S : Matrix (α × α) (α × α) ℂ →ₗ[ℂ] Matrix α α ℂ)
     (T : Matrix α α ℂ →ₗ[ℂ] Matrix (α × α) (α × α) ℂ),
-    IsKrausCPTP S ∧ IsKrausCPTP T ∧
+    IsChannel S ∧ IsChannel T ∧
     (∀ X, S (physClose2 M X) = physClose1 M X) ∧
     (∀ X, T (physClose1 M X) = physClose2 M X)
 
@@ -95,12 +95,12 @@ theorem IsRFPViaTS.reindexPhysical {α' : Type*} [Fintype α'] [DecidableEq α']
   let e₂ : α' × α' ≃ α × α := Equiv.prodCongr e e
   refine ⟨Matrix.equivReindexMap e.symm ∘ₗ S ∘ₗ Matrix.equivReindexMap e₂,
     Matrix.equivReindexMap e₂.symm ∘ₗ T ∘ₗ Matrix.equivReindexMap e, ?_, ?_, ?_, ?_⟩
-  · exact isKrausCPTP_comp
-      (isKrausCPTP_comp (Matrix.equivReindexMap_isKrausCPTP e₂) hS)
-      (Matrix.equivReindexMap_isKrausCPTP e.symm)
-  · exact isKrausCPTP_comp
-      (isKrausCPTP_comp (Matrix.equivReindexMap_isKrausCPTP e) hT)
-      (Matrix.equivReindexMap_isKrausCPTP e₂.symm)
+  · exact isChannel_comp
+      (isChannel_comp (Matrix.equivReindexMap_isChannel e₂) hS)
+      (Matrix.equivReindexMap_isChannel e.symm)
+  · exact isChannel_comp
+      (isChannel_comp (Matrix.equivReindexMap_isChannel e) hT)
+      (Matrix.equivReindexMap_isChannel e₂.symm)
   · intro X
     have h2 : Matrix.equivReindexMap e₂ (physClose2 (MPOTensor.reindexPhysical e M) X) =
         physClose2 M X := by
@@ -137,7 +137,7 @@ theorem physTraceTransfer_sq_of_isRFPViaTS (M : MPTensor (α × α) (Fin D)) (h 
   apply (Matrix.trace_mul_right_eq_zero_iff _).mp
   intro X
   rw [Matrix.sub_mul, Matrix.trace_sub, ← trace_physClose2_eq M X,
-    ← trace_physClose1_eq M X, ← hT_close X, hT.trace_map, sub_self]
+    ← trace_physClose1_eq M X, ← hT_close X, hT.tp, sub_self]
 
 /-- Definition 4.1 implies the literal Definition 4.2 physical-trace
 idempotence predicate.

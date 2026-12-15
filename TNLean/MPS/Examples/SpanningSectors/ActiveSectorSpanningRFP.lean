@@ -170,11 +170,11 @@ private noncomputable def refinementMap :
     Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ :=
   Matrix.rectangularKrausMap refinementKraus
 
-private lemma coarseningMap_isKrausCPTP : IsKrausCPTP coarseningMap :=
-  Matrix.rectangularKrausMap_isKrausCPTP coarseningKraus coarseningKraus_resolution
+private lemma coarseningMap_isChannel : IsChannel coarseningMap :=
+  Matrix.rectangularKrausMap_isChannel coarseningKraus coarseningKraus_resolution
 
-private lemma refinementMap_isKrausCPTP : IsKrausCPTP refinementMap :=
-  Matrix.rectangularKrausMap_isKrausCPTP refinementKraus refinementKraus_resolution
+private lemma refinementMap_isChannel : IsChannel refinementMap :=
+  Matrix.rectangularKrausMap_isChannel refinementKraus refinementKraus_resolution
 
 private lemma physClose2_tensor_diagonal (X : Matrix (Fin 2) (Fin 2) ℂ)
     (p : Fin 4 × Fin 4) :
@@ -270,8 +270,8 @@ from saturation of the area law and zero correlation length in Theorem 4.9.
 Source: arXiv:1606.00608, Definition 4.1, lines 645--659, and the proposed
 implication in Theorem 4.9 at lines 1810--1825. -/
 theorem tensor_isRFPViaTS : IsRFPViaTS tensor :=
-  ⟨coarseningMap, refinementMap, coarseningMap_isKrausCPTP,
-    refinementMap_isKrausCPTP, coarseningMap_physClose2,
+  ⟨coarseningMap, refinementMap, coarseningMap_isChannel,
+    refinementMap_isChannel, coarseningMap_physClose2,
     refinementMap_physClose1⟩
 
 /-- The two-site physical blocking of the explicit four-sector tensor satisfies

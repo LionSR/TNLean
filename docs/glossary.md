@@ -1643,8 +1643,8 @@ The following notions use different transfer objects and are not interchangeable
   `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
 - **Sanctioned bridges:**
   `TNLean.PEPS.isRowTransferFixedPoint_mpo_localBoundaryMPOTensor`,
-  `TNLean.PEPS.pepsBoundaryCoarseGraining_isKrausCPTP`,
-  `TNLean.PEPS.pepsBoundaryRefinement_isKrausCPTP`,
+  `TNLean.PEPS.pepsBoundaryCoarseGraining_isChannel`,
+  `TNLean.PEPS.pepsBoundaryRefinement_isChannel`,
   `TNLean.PEPS.localBoundaryMPOTensor_isRFPViaTS` (to `MPOTensor.IsRFPViaTS`),
   `TNLean.PEPS.trace_insert_eq_one_of_isRFPViaTS`, and
   `TNLean.PEPS.localBoundaryMPOTensor_rescaled_isRFPViaTS_of_blocking`.
@@ -2529,7 +2529,7 @@ in `MPS/Preparation/` uses it.
   $V'=U_\ell V_\ell\cdots U_1V_1U_0$ with local operations $U_n$ on each site
   and its ancillas between the layers $V_n$), with channels in place of
   unitaries.
-- **Sanctioned bridges:** `QuantumCircuit.IsProtocol.isKrausCPTP` (the map is a channel),
+- **Sanctioned bridges:** `QuantumCircuit.IsProtocol.isChannel` (the map is a channel),
   `QuantumCircuit.IsProtocol.comp` (protocols compose and depths add), `QuantumCircuit.IsProtocol.seq`
   (a sequence of layers is a protocol of at most its length), and
   `QuantumCircuit.IsProtocol.traceAdjointMap_mem_supportedOperators_graphNeighborhood` (light
@@ -2564,7 +2564,7 @@ in `MPS/Preparation/` uses it.
 - **Source:** arXiv:2103.13367, paragraph "State transformations with QC and
   LOCC", motivates finite adaptive operations. The formal predicate uses
   enlarged-site gate costs rather than the source's fixed physical-qudit costs.
-- **Sanctioned bridges:** `QuantumCircuit.IsAdaptiveProtocol.isKrausCPTP`,
+- **Sanctioned bridges:** `QuantumCircuit.IsAdaptiveProtocol.isChannel`,
   `QuantumCircuit.IsAdaptiveProtocol.comp` (additive depth bounds), `QuantumCircuit.IsAdaptiveProtocol.step`
   (classical feedforward), `QuantumCircuit.IsProtocol.adaptive` (deterministic protocols are
   included), and `QuantumCircuit.Circuit.isAdaptiveProtocol_map` (the average map of a

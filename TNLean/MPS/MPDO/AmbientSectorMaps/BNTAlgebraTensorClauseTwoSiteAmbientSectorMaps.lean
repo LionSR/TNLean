@@ -32,7 +32,7 @@ use the multiplicity trace inherited from the matched one-site sector.
 
 * `verticalSectorTrace_twoSiteAmbientSectorRetraction_le`
 * `twoSiteNormalizedAmbientSectorRestoration_apply_explicit`
-* `twoSiteNormalizedAmbientSectorRestorationExtension_isKrausCPTP`
+* `twoSiteNormalizedAmbientSectorRestorationExtension_isChannel`
 * `twoSiteAmbientSectorRetraction_comp_normalizedRestoration`
 * `twoSiteAmbientSectorRetraction_verticalTensor`
 * `twoSiteNormalizedAmbientSectorRestoration_trace_smul_verticalTensor`
@@ -105,8 +105,8 @@ theorem twoSiteAmbientSectorRetractionExtension_isCPMap
   exact (verticalSectorAmbientRetractionExtension_isCPMap
       S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
         S.relabeledTwoSiteCoisometry).comp
-    (Matrix.equivReindexMap_isKrausCPTP
-      (finTwoArrowEquiv (Fin d)).symm).isKrausCP
+    (Matrix.equivReindexMap_isChannel
+      (finTwoArrowEquiv (Fin d)).symm).cp
 
 /-- The total sector trace after the two-site raw retraction equals the trace
 of the corresponding coisometric compression in the blocked physical
@@ -146,11 +146,11 @@ theorem verticalSectorTrace_twoSiteAmbientSectorRetraction_le
         S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
           S.relabeledTwoSiteCoisometry
           S.relabeledTwoSiteCoisometry_coisometry _
-          ((Matrix.equivReindexMap_isKrausCPTP
+          ((Matrix.equivReindexMap_isChannel
             (finTwoArrowEquiv (Fin d)).symm).map_posSemidef hX)
     _ = Matrix.trace X :=
-      (Matrix.equivReindexMap_isKrausCPTP
-        (finTwoArrowEquiv (Fin d)).symm).trace_map X
+      (Matrix.equivReindexMap_isChannel
+        (finTwoArrowEquiv (Fin d)).symm).tp X
 
 /-- The normalized two-site restoration \(\widetilde R_2\) prepares each
 matched two-site multiplicity matrix with unit trace, returns to the blocked
@@ -260,8 +260,8 @@ Source: arXiv:1606.00608, Appendix C.4, lines 2058--2071. -/
 theorem twoSiteNormalizedAmbientSectorRestorationExtension_isCPMap
     (S : TwoSiteMultiplicitySpectrum H) :
     IsCPMap S.twoSiteNormalizedAmbientSectorRestorationExtension := by
-  exact (Matrix.equivReindexMap_isKrausCPTP
-      (finTwoArrowEquiv (Fin d))).isKrausCP.comp
+  exact (Matrix.equivReindexMap_isChannel
+      (finTwoArrowEquiv (Fin d))).cp.comp
     (normalizedVerticalSectorAmbientRestorationExtension_isCPMap
       S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
         S.relabeledTwoSiteWeight
@@ -278,8 +278,8 @@ theorem trace_twoSiteNormalizedAmbientSectorRestoration
     Matrix.trace (S.twoSiteNormalizedAmbientSectorRestoration X) =
       verticalSectorTrace X := by
   rw [twoSiteNormalizedAmbientSectorRestoration_apply,
-    (Matrix.equivReindexMap_isKrausCPTP
-      (finTwoArrowEquiv (Fin d))).trace_map]
+    (Matrix.equivReindexMap_isChannel
+      (finTwoArrowEquiv (Fin d))).tp]
   exact trace_normalizedVerticalSectorAmbientRestoration
     S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
       S.relabeledTwoSiteWeight
@@ -292,18 +292,18 @@ theorem trace_twoSiteNormalizedAmbientSectorRestoration
 restoration is completely positive and trace-preserving.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2058--2071. -/
-theorem twoSiteNormalizedAmbientSectorRestorationExtension_isKrausCPTP
+theorem twoSiteNormalizedAmbientSectorRestorationExtension_isChannel
     (S : TwoSiteMultiplicitySpectrum H) :
-    IsKrausCPTP S.twoSiteNormalizedAmbientSectorRestorationExtension := by
-  exact isKrausCPTP_comp
-    (normalizedVerticalSectorAmbientRestorationExtension_isKrausCPTP
+    IsChannel S.twoSiteNormalizedAmbientSectorRestorationExtension := by
+  exact isChannel_comp
+    (normalizedVerticalSectorAmbientRestorationExtension_isChannel
       S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
         S.relabeledTwoSiteWeight
         (fun γ ↦ S.decomposition.multiplicity_pos (S.relabel γ))
         (fun γ q ↦ S.decomposition.weight_pos (S.relabel γ) q)
         S.relabeledTwoSiteCoisometry
         S.relabeledTwoSiteCoisometry_coisometry)
-    (Matrix.equivReindexMap_isKrausCPTP (finTwoArrowEquiv (Fin d)))
+    (Matrix.equivReindexMap_isChannel (finTwoArrowEquiv (Fin d)))
 
 /-- Two-site raw retraction after normalized restoration is the identity on
 the relabelled two-site sector algebra.

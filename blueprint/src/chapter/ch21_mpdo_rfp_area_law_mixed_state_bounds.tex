@@ -375,8 +375,8 @@ The corresponding generic result is proved in the companion quantum-channel volu
     \label{def:mpdo_split_normalized_mpo}
     \lean{MPOTensor.refineFirstBlock,
         MPOTensor.coarsenFirstBlock,
-        MPOTensor.refineFirstBlock_isKrausCPTP,
-        MPOTensor.coarsenFirstBlock_isKrausCPTP}
+        MPOTensor.refineFirstBlock_isChannel,
+        MPOTensor.coarsenFirstBlock_isChannel}
     \leanok
     \uses{def:mutual_info_chain}
     On the bipartite normalized state $\sigma^{(N)}_{L:K}$ of
@@ -655,7 +655,7 @@ The corresponding generic result is proved in the companion quantum-channel volu
 
 \begin{lemma}[Block ancillary trace is a channel]
     \label{thm:block_ancillary_trace_channel}
-    \lean{MPOTensor.blockAncillaryTraceMap_isKrausCPTP}
+    \lean{MPOTensor.blockAncillaryTraceMap_isChannel}
     \leanok
     \uses{def:block_ancillary_trace}
     The map $\Tr_{\mathrm{anc},L}$ is trace-preserving and

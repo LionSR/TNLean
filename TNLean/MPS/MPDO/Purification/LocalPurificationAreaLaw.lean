@@ -29,7 +29,7 @@ from the cited argument and is false without further hypotheses.
 
 ## Main results
 
-* `MPOTensor.blockAncillaryTraceMap_isKrausCPTP`: the block ancillary trace is
+* `MPOTensor.blockAncillaryTraceMap_isChannel`: the block ancillary trace is
   trace-preserving and completely positive.
 * `MPOTensor.blockAncillaryTraceMap_apply` and
   `MPOTensor.tensorMapBoth_blockAncillaryTraceMap_apply`: coefficient formulas
@@ -117,11 +117,11 @@ noncomputable def blockAncillaryTraceMap (d dK L : ℕ) :
 /-- The ancillary trace on a block is trace-preserving and completely positive.
 This is the blockwise channel used in the mixed-PEPS purification argument
 leading to equation (4) of arXiv:0704.3906. -/
-theorem blockAncillaryTraceMap_isKrausCPTP (d dK L : ℕ) :
-    IsKrausCPTP (blockAncillaryTraceMap d dK L) := by
-  exact isKrausCPTP_comp
-    (Matrix.equivReindexMap_isKrausCPTP (blockSpinAncillaEquiv d dK L))
-    Matrix.partialTraceRightLM_isKrausCPTP
+theorem blockAncillaryTraceMap_isChannel (d dK L : ℕ) :
+    IsChannel (blockAncillaryTraceMap d dK L) := by
+  exact isChannel_comp
+    (Matrix.equivReindexMap_isChannel (blockSpinAncillaEquiv d dK L))
+    Matrix.partialTraceRightLM_isChannel
 
 /-- Matrix coefficients of the block ancillary trace are obtained by summing
 over one ancillary configuration on the bra and ket diagonals. -/
@@ -204,7 +204,7 @@ theorem trace_purificationDensity_eq_pureState
         (blockAncillaryTraceMap_pureState_purificationTensor A).symm
     _ = Matrix.trace ((MPSTensor.pureState (purificationTensor A) N).submatrix
           finFunctionFinEquiv.symm finFunctionFinEquiv.symm) :=
-      (blockAncillaryTraceMap_isKrausCPTP d dK N).trace_map _
+      (blockAncillaryTraceMap_isChannel d dK N).tp _
     _ = Matrix.trace (MPSTensor.pureState (purificationTensor A) N) :=
       Matrix.trace_submatrix_equiv finFunctionFinEquiv.symm _
 
@@ -319,7 +319,7 @@ theorem mutualInfoChain_le_of_bipartitioned_channel_image
       Matrix (Fin (d ^ L)) (Fin (d ^ L)) ℂ)
     (T : Matrix (Fin (dP ^ (N - L))) (Fin (dP ^ (N - L))) ℂ →ₗ[ℂ]
       Matrix (Fin (d ^ (N - L))) (Fin (d ^ (N - L))) ℂ)
-    (hS : IsKrausCPTP S) (hT : IsKrausCPTP T)
+    (hS : IsChannel S) (hT : IsChannel T)
     (himage : bipartitionedNormalizedMPO M N L (N - L) (by omega) =
       Matrix.tensorMapBoth S T
         (bipartitionedNormalizedMPO (doubledTensor A) N L (N - L) (by omega)))
@@ -370,8 +370,8 @@ theorem mutualInfoChain_le_of_lpdoWitness
     (purificationTensor A) N L hL
     (blockAncillaryTraceMap d dK L)
     (blockAncillaryTraceMap d dK (N - L))
-  · exact blockAncillaryTraceMap_isKrausCPTP d dK L
-  · exact blockAncillaryTraceMap_isKrausCPTP d dK (N - L)
+  · exact blockAncillaryTraceMap_isChannel d dK L
+  · exact blockAncillaryTraceMap_isChannel d dK (N - L)
   · exact bipartitionedNormalizedMPO_eq_tensorMapBoth_blockAncillaryTraceMap
       M A e hcoeff N L (N - L) (by omega)
   · exact purifyingBondDimension_pos_of_trace_ne_zero (purificationTensor A) htrA

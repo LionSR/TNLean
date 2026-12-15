@@ -27,7 +27,7 @@ of a local circuit that may add product ancillas and discard them
 \begin{lemma}[Duality and complete positivity of local channel circuits]
     \label{lem:qc_local_channel_circuit_properties}
     \uses{def:qc_local_channel_circuit,def:qc_local_circuit}
-    \lean{QuantumCircuit.Circuit.isKrausCPTP_map,
+    \lean{QuantumCircuit.Circuit.isChannel_map,
         QuantumCircuit.Circuit.trace_map_mul,
         QuantumCircuit.Circuit.map_eq_of_subsingleton}
     \leanok
@@ -133,7 +133,7 @@ change the local dimension act on single sites.
 \begin{lemma}[Basic properties of local channel conversions]
     \label{lem:qc_local_channel_conversion_properties}
     \uses{def:qc_local_channel_conversion,def:qc_local_channel_circuit,lem:qc_onsite_channel_properties}
-    \lean{QuantumCircuit.IsProtocol.isKrausCPTP,
+    \lean{QuantumCircuit.IsProtocol.isChannel,
         QuantumCircuit.IsProtocol.ofLayer,
         QuantumCircuit.IsProtocol.seq,
         QuantumCircuit.IsConversion.ofOnsite_seq,

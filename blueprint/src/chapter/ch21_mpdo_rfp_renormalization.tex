@@ -45,8 +45,8 @@ establish it.
 
 \begin{lemma}[Tensor extension preserves trace-preserving complete positivity]
     \label{thm:mpdo_tensor_map_id_cptp}
-    \lean{Matrix.tensorMapIdLM_isKrausCPTP}
-    \lean{Matrix.idTensorMapLM_isKrausCPTP}
+    \lean{Matrix.tensorMapIdLM_isChannel}
+    \lean{Matrix.idTensorMapLM_isChannel}
     \leanok
 
     Let $\mathcal S:\End_{\C}(H)\to
@@ -716,8 +716,8 @@ leaving the remaining sites unchanged.
 
 \begin{lemma}[Localized renormalization maps are channels]
     \label{lem:mpdo_global_renormalization_maps_cptp}
-    \lean{MPOTensor.refineFirstSite_isKrausCPTP,
-        MPOTensor.coarsenFirstTwoSites_isKrausCPTP}
+    \lean{MPOTensor.refineFirstSite_isChannel,
+        MPOTensor.coarsenFirstTwoSites_isChannel}
     \leanok
     \uses{def:mpdo_global_renormalization_maps}
     If $\mathcal S$ and $\mathcal T$ are trace-preserving completely positive,

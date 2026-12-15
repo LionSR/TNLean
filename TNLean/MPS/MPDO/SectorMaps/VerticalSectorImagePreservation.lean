@@ -155,7 +155,7 @@ lemma transportedVerticalSectorT_trace_of_source_generated
     (hU₂ : U₂ * U₂ᴴ = 1)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hTTP : IsKrausCPTP T)
+    (hTTP : IsChannel T)
     (hReconstruct₁ : ∀ ab, verticalTensor M ab =
       U₁ᴴ * verticalAssembledTensor dim₁ mult₁ weight₁ A₁ ab * U₁)
     (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
@@ -202,7 +202,7 @@ lemma transportedVerticalSectorS_trace_of_source_generated
     (hU₂ : U₂ * U₂ᴴ = 1)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
-    (hSTP : IsKrausCPTP S)
+    (hSTP : IsChannel S)
     (hReconstruct₁ : ∀ ab, verticalTensor M ab =
       U₁ᴴ * verticalAssembledTensor dim₁ mult₁ weight₁ A₁ ab * U₁)
     (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =

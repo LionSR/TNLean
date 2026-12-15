@@ -58,13 +58,13 @@ noncomputable def NeighboringTraceFactorization.physicalTMap
 completely positive.
 
 Source: arXiv:1606.00608, Proposition C.7, Appendix C.2, lines 1522--1545. -/
-theorem NeighboringTraceFactorization.physicalTMap_isKrausCPTP
-    (H : NeighboringTraceFactorization F) : IsKrausCPTP H.physicalTMap := by
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp
-      (Matrix.equivReindexMap_isKrausCPTP F.twoSiteSectorCoordinateEquiv)
-      H.tMap_isKrausCPTP)
-    (Matrix.equivReindexMap_isKrausCPTP F.threeSiteSectorCoordinateEquiv.symm)
+theorem NeighboringTraceFactorization.physicalTMap_isChannel
+    (H : NeighboringTraceFactorization F) : IsChannel H.physicalTMap := by
+  exact isChannel_comp
+    (isChannel_comp
+      (Matrix.equivReindexMap_isChannel F.twoSiteSectorCoordinateEquiv)
+      H.tMap_isChannel)
+    (Matrix.equivReindexMap_isChannel F.threeSiteSectorCoordinateEquiv.symm)
 
 /-- The physical-coordinate refinement channel sends the two-site closure of
 the sector tensor to its three-site closure.
@@ -111,13 +111,13 @@ noncomputable def NeighboringTraceFactorization.physicalSMap
 completely positive.
 
 Source: arXiv:1606.00608, Proposition C.7, Appendix C.2, lines 1547--1563. -/
-theorem NeighboringTraceFactorization.physicalSMap_isKrausCPTP
-    (H : NeighboringTraceFactorization F) : IsKrausCPTP H.physicalSMap := by
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp
-      (Matrix.equivReindexMap_isKrausCPTP F.threeSiteSectorCoordinateEquiv)
-      H.sMap_isKrausCPTP)
-    (Matrix.equivReindexMap_isKrausCPTP F.twoSiteSectorCoordinateEquiv.symm)
+theorem NeighboringTraceFactorization.physicalSMap_isChannel
+    (H : NeighboringTraceFactorization F) : IsChannel H.physicalSMap := by
+  exact isChannel_comp
+    (isChannel_comp
+      (Matrix.equivReindexMap_isChannel F.threeSiteSectorCoordinateEquiv)
+      H.sMap_isChannel)
+    (Matrix.equivReindexMap_isChannel F.twoSiteSectorCoordinateEquiv.symm)
 
 /-- The physical-coordinate coarse-graining channel sends the three-site
 closure of the sector tensor to its two-site closure.
@@ -193,15 +193,15 @@ and completely positive.
 
 Source: arXiv:1606.00608, Proposition C.7, Appendix C.2, lines 1510--1516 and
 1522--1545; Theorem 4.9, lines 851--856. -/
-theorem NeighboringTraceFactorization.localizedPhysicalTMap_isKrausCPTP
+theorem NeighboringTraceFactorization.localizedPhysicalTMap_isChannel
     (H : NeighboringTraceFactorization F) :
-    IsKrausCPTP H.localizedPhysicalTMap := by
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp
-      (Matrix.equivReindexMap_isKrausCPTP
+    IsChannel H.localizedPhysicalTMap := by
+  exact isChannel_comp
+    (isChannel_comp
+      (Matrix.equivReindexMap_isChannel
         (threeSiteFirstTwoEquiv (Fin (Fintype.card (SectorSiteIndex F)))))
-      (Matrix.tensorMapIdLM_isKrausCPTP H.physicalTMap_isKrausCPTP))
-    (Matrix.equivReindexMap_isKrausCPTP
+      (Matrix.tensorMapIdLM_isChannel H.physicalTMap_isChannel))
+    (Matrix.equivReindexMap_isChannel
       (fourSiteFirstThreeEquiv
         (Fin (Fintype.card (SectorSiteIndex F)))).symm)
 
@@ -275,15 +275,15 @@ trace-preserving and completely positive.
 
 Source: arXiv:1606.00608, Proposition C.7, Appendix C.2, lines 1510--1516 and
 1547--1563; Theorem 4.9, lines 851--856. -/
-theorem NeighboringTraceFactorization.localizedPhysicalSMap_isKrausCPTP
+theorem NeighboringTraceFactorization.localizedPhysicalSMap_isChannel
     (H : NeighboringTraceFactorization F) :
-    IsKrausCPTP H.localizedPhysicalSMap := by
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp
-      (Matrix.equivReindexMap_isKrausCPTP
+    IsChannel H.localizedPhysicalSMap := by
+  exact isChannel_comp
+    (isChannel_comp
+      (Matrix.equivReindexMap_isChannel
         (fourSiteFirstThreeEquiv (Fin (Fintype.card (SectorSiteIndex F)))))
-      (Matrix.tensorMapIdLM_isKrausCPTP H.physicalSMap_isKrausCPTP))
-    (Matrix.equivReindexMap_isKrausCPTP
+      (Matrix.tensorMapIdLM_isChannel H.physicalSMap_isChannel))
+    (Matrix.equivReindexMap_isChannel
       (threeSiteFirstTwoEquiv
         (Fin (Fintype.card (SectorSiteIndex F)))).symm)
 

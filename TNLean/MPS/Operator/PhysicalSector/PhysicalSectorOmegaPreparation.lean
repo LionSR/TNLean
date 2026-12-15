@@ -251,12 +251,12 @@ noncomputable def NeighboringTraceFactorization.completedThreeSitePreparationMap
 trace-preserving and completely positive.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1527--1535. -/
-theorem NeighboringTraceFactorization.completedThreeSitePreparationMap_isKrausCPTP
+theorem NeighboringTraceFactorization.completedThreeSitePreparationMap_isChannel
     {α : Type*} [Fintype α] [DecidableEq α]
     (H : NeighboringTraceFactorization F) (k h : Fin F.sectorCount) :
-    IsKrausCPTP (H.completedThreeSitePreparationMap (α := α) k h) := by
+    IsChannel (H.completedThreeSitePreparationMap (α := α) k h) := by
   simpa [NeighboringTraceFactorization.completedThreeSitePreparationMap] using
-    Matrix.preparationMap_isKrausCPTP _
+    Matrix.preparationMap_isChannel _
       (H.completedThreeSiteNeighboringDensity_pos k h)
       (H.trace_completedThreeSiteNeighboringDensity k h)
 
@@ -320,10 +320,10 @@ theorem NeighboringTraceFactorization.completedThreeSiteControlledMap_sameBlock_
 trace-preserving and completely positive.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1523--1535. -/
-theorem NeighboringTraceFactorization.completedThreeSiteControlledMap_isKrausCPTP
+theorem NeighboringTraceFactorization.completedThreeSiteControlledMap_isChannel
     (H : NeighboringTraceFactorization F) :
-    IsKrausCPTP (H.completedThreeSiteControlledMap (α := α)) := by
-  apply Matrix.controlledKrausMap_isKrausCPTP
+    IsChannel (H.completedThreeSiteControlledMap (α := α)) := by
+  apply Matrix.controlledKrausMap_isChannel
   intro p
   exact Matrix.preparationKraus_resolution
     (H.completedThreeSiteNeighboringDensity p.1 p.2)

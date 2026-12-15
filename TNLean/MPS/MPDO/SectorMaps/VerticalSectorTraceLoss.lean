@@ -308,7 +308,7 @@ theorem precompressionVerticalSectorT_posSemidef
       (Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hT : IsKrausCPTP T)
+    (hT : IsChannel T)
     (X : VerticalSectorAlgebra dim₁) (hX : IsVerticalSectorPosSemidef X) :
     (precompressionVerticalSectorT dim₁ mult₁ weight₁ U₁ T X).PosSemidef := by
   have hEmbed := normalizedRetainedVerticalSectorEmbedding_posSemidef
@@ -332,7 +332,7 @@ theorem precompressionVerticalSectorS_posSemidef
       (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
-    (hS : IsKrausCPTP S)
+    (hS : IsChannel S)
     (X : VerticalSectorAlgebra dim₂) (hX : IsVerticalSectorPosSemidef X) :
     (precompressionVerticalSectorS dim₂ mult₂ weight₂ U₂ S X).PosSemidef := by
   have hEmbed := normalizedRetainedVerticalSectorEmbedding_posSemidef
@@ -363,7 +363,7 @@ theorem transportedVerticalSectorT_posSemidef
       (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hT : IsKrausCPTP T)
+    (hT : IsChannel T)
     (X : VerticalSectorAlgebra dim₁) (hX : IsVerticalSectorPosSemidef X) :
     IsVerticalSectorPosSemidef
       (transportedVerticalSectorT dim₁ mult₁ weight₁ dim₂ mult₂ U₁ U₂ T X) := by
@@ -391,7 +391,7 @@ theorem transportedVerticalSectorS_posSemidef
       (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
-    (hS : IsKrausCPTP S)
+    (hS : IsChannel S)
     (X : VerticalSectorAlgebra dim₂) (hX : IsVerticalSectorPosSemidef X) :
     IsVerticalSectorPosSemidef
       (transportedVerticalSectorS dim₁ mult₁ dim₂ mult₂ weight₂ U₁ U₂ S X) := by
@@ -416,12 +416,12 @@ theorem trace_precompressionVerticalSectorT
     (hU₁ : U₁ * U₁ᴴ = 1)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hT : IsKrausCPTP T) (X : VerticalSectorAlgebra dim₁) :
+    (hT : IsChannel T) (X : VerticalSectorAlgebra dim₁) :
     Matrix.trace (precompressionVerticalSectorT dim₁ mult₁ weight₁ U₁ T X) =
       verticalSectorTrace X := by
   rw [precompressionVerticalSectorT,
-    (Matrix.equivReindexMap_isKrausCPTP (finTwoArrowEquiv (Fin d)).symm).trace_map,
-    hT.trace_map,
+    (Matrix.equivReindexMap_isChannel (finTwoArrowEquiv (Fin d)).symm).tp,
+    hT.tp,
     singleKrausMap_apply, Matrix.conjTranspose_conjTranspose,
     Matrix.trace_conjTranspose_mul_mul_of_mul_conjTranspose_eq_one U₁ hU₁,
     trace_normalizedRetainedVerticalSectorEmbedding dim₁ mult₁ weight₁
@@ -441,11 +441,11 @@ theorem trace_precompressionVerticalSectorS
     (hU₂ : U₂ * U₂ᴴ = 1)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
-    (hS : IsKrausCPTP S) (X : VerticalSectorAlgebra dim₂) :
+    (hS : IsChannel S) (X : VerticalSectorAlgebra dim₂) :
     Matrix.trace (precompressionVerticalSectorS dim₂ mult₂ weight₂ U₂ S X) =
       verticalSectorTrace X := by
-  rw [precompressionVerticalSectorS, hS.trace_map,
-    (Matrix.equivReindexMap_isKrausCPTP (finTwoArrowEquiv (Fin d))).trace_map,
+  rw [precompressionVerticalSectorS, hS.tp,
+    (Matrix.equivReindexMap_isChannel (finTwoArrowEquiv (Fin d))).tp,
     singleKrausMap_apply, Matrix.conjTranspose_conjTranspose,
     trace_conjTranspose_mul_mul_of_coisometry U₂ hU₂,
     trace_normalizedRetainedVerticalSectorEmbedding dim₂ mult₂ weight₂
@@ -521,7 +521,7 @@ theorem transportedVerticalSectorT_trace_le
     (hU₂ : U₂ * U₂ᴴ = 1)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hT : IsKrausCPTP T)
+    (hT : IsChannel T)
     (X : VerticalSectorAlgebra dim₁) (hX : IsVerticalSectorPosSemidef X) :
     verticalSectorTrace
         (transportedVerticalSectorT dim₁ mult₁ weight₁ dim₂ mult₂ U₁ U₂ T X) ≤
@@ -560,7 +560,7 @@ theorem transportedVerticalSectorT_trace_eq_iff
     (hU₂ : U₂ * U₂ᴴ = 1)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hT : IsKrausCPTP T)
+    (hT : IsChannel T)
     (X : VerticalSectorAlgebra dim₁) (hX : IsVerticalSectorPosSemidef X) :
     verticalSectorTrace
         (transportedVerticalSectorT dim₁ mult₁ weight₁ dim₂ mult₂ U₁ U₂ T X) =
@@ -596,7 +596,7 @@ theorem transportedVerticalSectorS_trace_le
     (hU₂ : U₂ * U₂ᴴ = 1)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
-    (hS : IsKrausCPTP S)
+    (hS : IsChannel S)
     (X : VerticalSectorAlgebra dim₂) (hX : IsVerticalSectorPosSemidef X) :
     verticalSectorTrace
         (transportedVerticalSectorS dim₁ mult₁ dim₂ mult₂ weight₂ U₁ U₂ S X) ≤
@@ -635,7 +635,7 @@ theorem transportedVerticalSectorS_trace_eq_iff
     (hU₂ : U₂ * U₂ᴴ = 1)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
-    (hS : IsKrausCPTP S)
+    (hS : IsChannel S)
     (X : VerticalSectorAlgebra dim₂) (hX : IsVerticalSectorPosSemidef X) :
     verticalSectorTrace
         (transportedVerticalSectorS dim₁ mult₁ dim₂ mult₂ weight₂ U₁ U₂ S X) =

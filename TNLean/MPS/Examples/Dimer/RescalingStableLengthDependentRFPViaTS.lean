@@ -29,14 +29,14 @@ M X` for all virtual operators `X`.
   bond-matching condition `IsBondMatchedPair p q := bondBit2 p = bondBit1 q`.
 * `refineMap` (`T`) — two Kraus operators built from `wMat`'s
   Walsh–Hadamard eigendecomposition (`eigVecs`, `eigVals`).
-* `refineMap_isKrausCPTP` — `T` is trace-preserving completely positive.
+* `refineMap_isChannel` — `T` is trace-preserving completely positive.
 * `refineMap_physClose1` — `T[physClose1 R X] = physClose2 R X` for all `X`
   (the `eq:Tmap` equation of Definition 4.1).
 * `coarseMap` (`S`) — four Kraus operators: two gated (`coarseKrausGated`,
   sharing `T`'s Walsh–Hadamard amplitude `coarseAmp = 1/√2`) and two
   ungated (`coarseKrausUngated`, a deterministic assignment resolving the
   identity on bond-mismatched pairs).
-* `coarseMap_isKrausCPTP` — `S` is trace-preserving completely positive.
+* `coarseMap_isChannel` — `S` is trace-preserving completely positive.
 * `coarseMap_physClose2` — `S[physClose2 R X] = physClose1 R X` for all `X`
   (the `eq:Smap` equation of Definition 4.1).
 * `isRFPViaTS_R` — `R` satisfies `IsRFPViaTS`, witnessed by `S := coarseMap`
@@ -240,15 +240,15 @@ lemma refineKraus_resolution :
     · rw [ite_eq_right h1, star_zero, zero_mul]
 
 /-- **`refineMap` is trace-preserving completely positive.** -/
-theorem refineMap_isKrausCPTP : IsKrausCPTP refineMap :=
-  Matrix.rectangularKrausMap_isKrausCPTP refineKraus refineKraus_resolution
+theorem refineMap_isChannel : IsChannel refineMap :=
+  Matrix.rectangularKrausMap_isChannel refineKraus refineKraus_resolution
 
 lemma wMat_eigen_reconstruction (b b' : Fin 2) :
     ∑ s : Fin 2, (eigVals s : ℂ) * eigVecs s b * eigVecs s b' = 2 * wMat b b' := by
   fin_cases b <;> fin_cases b' <;> simp [Fin.sum_univ_two, eigVecs, eigVals, wMat, lambda] <;> ring
 
 /-- **`refineMap` sends the one-site physical operator of `R` to the two-site
-physical operator.** Together with `refineMap_isKrausCPTP`, this supplies the
+physical operator.** Together with `refineMap_isChannel`, this supplies the
 `T`-map equation of Definition 4.1 for `R`. -/
 theorem refineMap_physClose1 (X : Matrix (Fin 4) (Fin 4) ℂ) :
     refineMap (physClose1 R X) = physClose2 R X := by
@@ -655,11 +655,11 @@ lemma coarseKraus_resolution :
       rw [ite_eq_right hCg, ite_eq_right hCg, ite_eq_right hCu0, ite_eq_right hCu1]; norm_num
 
 /-- **`coarseMap` is trace-preserving completely positive.** -/
-theorem coarseMap_isKrausCPTP : IsKrausCPTP coarseMap :=
-  Matrix.rectangularKrausMap_isKrausCPTP _ coarseKraus_resolution
+theorem coarseMap_isChannel : IsChannel coarseMap :=
+  Matrix.rectangularKrausMap_isChannel _ coarseKraus_resolution
 
 /-- **`coarseMap` sends the two-site physical operator of `R` back to the
-one-site physical operator.** Together with `coarseMap_isKrausCPTP`, this
+one-site physical operator.** Together with `coarseMap_isChannel`, this
 supplies the `S`-map equation of Definition 4.1 for `R`. -/
 theorem coarseMap_physClose2 (X : Matrix (Fin 4) (Fin 4) ℂ) :
     coarseMap (physClose2 R X) = physClose1 R X := by
@@ -807,7 +807,7 @@ theorem coarseMap_physClose2 (X : Matrix (Fin 4) (Fin 4) ℂ) :
 of Definition 4.1.** `coarseMap` and `refineMap` are the trace-preserving
 completely positive maps `S` and `T` witnessing `IsRFPViaTS R`. -/
 theorem isRFPViaTS_R : IsRFPViaTS R :=
-  ⟨coarseMap, refineMap, coarseMap_isKrausCPTP, refineMap_isKrausCPTP,
+  ⟨coarseMap, refineMap, coarseMap_isChannel, refineMap_isChannel,
     coarseMap_physClose2, refineMap_physClose1⟩
 
 end MPOTensor.RescalingStableLengthDependentRFP

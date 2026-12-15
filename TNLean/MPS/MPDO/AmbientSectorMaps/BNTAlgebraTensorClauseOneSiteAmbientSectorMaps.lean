@@ -32,7 +32,7 @@ extract and restore the factor given by the multiplicity trace.
 ## Main results
 
 * `verticalSectorTrace_oneSiteAmbientSectorRetraction_le`
-* `oneSiteNormalizedAmbientSectorRestorationExtension_isKrausCPTP`
+* `oneSiteNormalizedAmbientSectorRestorationExtension_isChannel`
 * `oneSiteAmbientSectorRetraction_comp_normalizedRestoration`
 * `oneSiteAmbientSectorRetraction_verticalTensor`
 * `oneSiteNormalizedAmbientSectorRestoration_trace_smul_verticalTensor`
@@ -196,10 +196,10 @@ theorem trace_oneSiteNormalizedAmbientSectorRestoration
 restoration is completely positive and trace-preserving.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2081--2083. -/
-theorem oneSiteNormalizedAmbientSectorRestorationExtension_isKrausCPTP
+theorem oneSiteNormalizedAmbientSectorRestorationExtension_isChannel
     (H : BNTAlgebraTensorClause M) :
-    IsKrausCPTP H.oneSiteNormalizedAmbientSectorRestorationExtension := by
-  exact normalizedVerticalSectorAmbientRestorationExtension_isKrausCPTP
+    IsChannel H.oneSiteNormalizedAmbientSectorRestorationExtension := by
+  exact normalizedVerticalSectorAmbientRestorationExtension_isChannel
     H.bondDim H.multiplicity H.weight H.multiplicity_pos H.weight_pos
       H.verticalCoisometry H.coisometry
 

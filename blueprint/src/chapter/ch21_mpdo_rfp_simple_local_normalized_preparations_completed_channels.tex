@@ -166,8 +166,8 @@
     \label{thm:mpdo_normalized_eta_omega_preparation}
     \lean{MPOTensor.ExplicitEtaOperators.trace_normalizedEta}
     \lean{MPOTensor.ExplicitEtaOperators.trace_normalizedOmega}
-    \lean{MPOTensor.ExplicitEtaOperators.normalizedEta_preparationMap_isKrausCPTP}
-    \lean{MPOTensor.ExplicitEtaOperators.normalizedOmega_preparationMap_isKrausCPTP}
+    \lean{MPOTensor.ExplicitEtaOperators.normalizedEta_preparationMap_isChannel}
+    \lean{MPOTensor.ExplicitEtaOperators.normalizedOmega_preparationMap_isChannel}
     \leanok
     \uses{def:mpdo_normalized_eta_omega,thm:mpdo_normalized_eta_omega_pos,thm:mpdo_eta_omega_trace}
     If $a_kb_h\ne0$, then $\widehat\eta_{k,h}$ and
@@ -307,7 +307,7 @@
     \lean{MPOTensor.ExplicitEtaOperators.completedEta_pos}
     \lean{MPOTensor.ExplicitEtaOperators.trace_completedEta}
     \lean{MPOTensor.ExplicitEtaOperators.completedEta_eq_normalizedEta}
-    \lean{MPOTensor.ExplicitEtaOperators.completedEta_preparationMap_isKrausCPTP}
+    \lean{MPOTensor.ExplicitEtaOperators.completedEta_preparationMap_isChannel}
     \lean{MPOTensor.ExplicitEtaOperators.completedEtaPreparationMap_eq_normalized}
     \leanok
     \uses{def:mpdo_completed_eta_preparation,thm:mpdo_normalized_eta_omega_preparation,thm:mpdo_faithful_uniform_density}
@@ -371,7 +371,7 @@
     \lean{MPOTensor.ExplicitEtaOperators.completedOmega_pos}
     \lean{MPOTensor.ExplicitEtaOperators.trace_completedOmega}
     \lean{MPOTensor.ExplicitEtaOperators.completedOmega_eq_normalizedOmega}
-    \lean{MPOTensor.ExplicitEtaOperators.completedOmega_preparationMap_isKrausCPTP}
+    \lean{MPOTensor.ExplicitEtaOperators.completedOmega_preparationMap_isChannel}
     \lean{MPOTensor.ExplicitEtaOperators.completedOmegaPreparationMap_eq_normalized}
     \leanok
     \uses{def:mpdo_completed_omega_preparation,thm:mpdo_normalized_eta_omega_preparation,thm:mpdo_faithful_uniform_density}
@@ -445,7 +445,7 @@
 \begin{lemma}[The globally controlled neighboring-state preparation is
         trace-preserving completely positive]
     \label{thm:mpdo_completed_eta_controlled_map_cptp}
-    \lean{MPOTensor.ExplicitEtaOperators.completedEtaControlledMap_isKrausCPTP}
+    \lean{MPOTensor.ExplicitEtaOperators.completedEtaControlledMap_isChannel}
     \leanok
     \uses{def:mpdo_completed_eta_controlled_map,thm:mpdo_completed_eta_preparation_cptp}
     The map $\overline{\mathcal S}_1$ is trace-preserving and completely
@@ -507,7 +507,7 @@
 \begin{lemma}[The globally controlled direct-sum preparation is
         trace-preserving completely positive]
     \label{thm:mpdo_completed_omega_controlled_map_cptp}
-    \lean{MPOTensor.ExplicitEtaOperators.completedOmegaControlledMap_isKrausCPTP}
+    \lean{MPOTensor.ExplicitEtaOperators.completedOmegaControlledMap_isChannel}
     \leanok
     \uses{def:mpdo_completed_omega_controlled_map,thm:mpdo_completed_omega_preparation_cptp}
     The map $\overline{\mathcal T}_1$ is trace-preserving and completely

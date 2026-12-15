@@ -274,8 +274,8 @@ theorem transportTToVerticalCoordinates_isCPMap
     IsCPMap (transportTToVerticalCoordinates U₁ U₂ T) := by
   unfold transportTToVerticalCoordinates
   exact (singleKrausMap_isCPMap U₂).comp
-    ((Matrix.equivReindexMap_isKrausCPTP
-        (finTwoArrowEquiv (Fin d)).symm).isKrausCP.comp
+    ((Matrix.equivReindexMap_isChannel
+        (finTwoArrowEquiv (Fin d)).symm).cp.comp
       (hT.comp (singleKrausMap_isCPMap U₁ᴴ)))
 
 /-- Transporting a completely positive coarse-graining map through the
@@ -293,8 +293,8 @@ theorem transportSToVerticalCoordinates_isCPMap
   unfold transportSToVerticalCoordinates
   exact (singleKrausMap_isCPMap U₁).comp
     (hS.comp
-      ((Matrix.equivReindexMap_isKrausCPTP
-          (finTwoArrowEquiv (Fin d))).isKrausCP.comp
+      ((Matrix.equivReindexMap_isChannel
+          (finTwoArrowEquiv (Fin d))).cp.comp
         (singleKrausMap_isCPMap U₂ᴴ)))
 
 /-- In retained coordinates, putting a vertical-sector family on the block
@@ -416,11 +416,11 @@ theorem transportedVerticalSectorT_isKrausDirectSumMap
     directSumMapExtension_transportedVerticalSectorT]
   have hPrep := normalizedVerticalSectorEmbedding_isKrausDirectSumMap
     dim₁ mult₁ weight₁ hMult₁ hWeight₁
-  have hReindex₁ := (Matrix.equivReindexMap_isKrausCPTP
-    (verticalSectorFinEquiv dim₁ mult₁)).isKrausCP
+  have hReindex₁ := (Matrix.equivReindexMap_isChannel
+    (verticalSectorFinEquiv dim₁ mult₁)).cp
   have hTransport := transportTToVerticalCoordinates_isCPMap U₁ U₂ T hT
-  have hReindex₂ := (Matrix.equivReindexMap_isKrausCPTP
-    (verticalSectorFinEquiv dim₂ mult₂).symm).isKrausCP
+  have hReindex₂ := (Matrix.equivReindexMap_isChannel
+    (verticalSectorFinEquiv dim₂ mult₂).symm).cp
   have hTrace := verticalSectorPartialTrace_isKrausDirectSumMap dim₂ mult₂
   exact IsCPMap.comp hTrace
     (hReindex₂.comp (hTransport.comp (hReindex₁.comp hPrep)))
@@ -452,11 +452,11 @@ theorem transportedVerticalSectorS_isKrausDirectSumMap
     directSumMapExtension_transportedVerticalSectorS]
   have hPrep := normalizedVerticalSectorEmbedding_isKrausDirectSumMap
     dim₂ mult₂ weight₂ hMult₂ hWeight₂
-  have hReindex₂ := (Matrix.equivReindexMap_isKrausCPTP
-    (verticalSectorFinEquiv dim₂ mult₂)).isKrausCP
+  have hReindex₂ := (Matrix.equivReindexMap_isChannel
+    (verticalSectorFinEquiv dim₂ mult₂)).cp
   have hTransport := transportSToVerticalCoordinates_isCPMap U₁ U₂ S hS
-  have hReindex₁ := (Matrix.equivReindexMap_isKrausCPTP
-    (verticalSectorFinEquiv dim₁ mult₁).symm).isKrausCP
+  have hReindex₁ := (Matrix.equivReindexMap_isChannel
+    (verticalSectorFinEquiv dim₁ mult₁).symm).cp
   have hTrace := verticalSectorPartialTrace_isKrausDirectSumMap dim₁ mult₁
   exact IsCPMap.comp hTrace
     (hReindex₁.comp (hTransport.comp (hReindex₂.comp hPrep)))
@@ -482,10 +482,10 @@ theorem transportedVerticalSector_composites_traceAdjointSchwarz
     transportedVerticalSector_composites_tracePreserving h
   have hT := transportedVerticalSectorT_isKrausDirectSumMap
     h.dim₁ h.mult₁ h.weight₁ h.dim₂ h.mult₂ h.hMult₁ h.hWeight₁
-    h.U₁ h.U₂ h.T h.hTCPTP.isKrausCP
+    h.U₁ h.U₂ h.T h.hTCPTP.cp
   have hS := transportedVerticalSectorS_isKrausDirectSumMap
     h.dim₁ h.mult₁ h.dim₂ h.mult₂ h.weight₂ h.hMult₂ h.hWeight₂
-    h.U₁ h.U₂ h.S h.hSCPTP.isKrausCP
+    h.U₁ h.U₂ h.S h.hSCPTP.cp
   exact ⟨(hT.comp hS).directSumTraceAdjointMap_isSchwarz hSTTrace,
     (hS.comp hT).directSumTraceAdjointMap_isSchwarz hTSTrace⟩
 

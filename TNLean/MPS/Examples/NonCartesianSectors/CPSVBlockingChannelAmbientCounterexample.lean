@@ -39,13 +39,13 @@ private theorem exists_embeddedMap_of_exists_ambientMap (N : ℕ)
     (hGauge : MPTensor.GaugeEquiv embeddedObstruction (mu • B))
     (h : ∃ T : Matrix (Fin 2 → Fin 5) (Fin 2 → Fin 5) ℂ →ₗ[ℂ]
         Matrix (Fin N → Fin 5) (Fin N → Fin 5) ℂ,
-      IsKrausCPTP T ∧
+      IsChannel T ∧
       ∀ Y : Matrix (Fin 3) (Fin 3) ℂ,
         T (physCloseN (ambient mu B hmu) 2 Y) =
           physCloseN (ambient mu B hmu) N Y) :
     ∃ T : Matrix (Fin 2 → Fin 5) (Fin 2 → Fin 5) ℂ →ₗ[ℂ]
         Matrix (Fin N → Fin 5) (Fin N → Fin 5) ℂ,
-      IsKrausCPTP T ∧
+      IsChannel T ∧
       ∀ X : Matrix (Fin 2) (Fin 2) ℂ,
         T (physCloseN embeddedObstruction 2 X) =
           physCloseN embeddedObstruction N X := by
@@ -68,7 +68,7 @@ theorem not_exists_ambient_two_to_three_site_map
     (hGauge : MPTensor.GaugeEquiv embeddedObstruction (mu • B)) :
     ¬ ∃ T : Matrix (Fin 2 → Fin 5) (Fin 2 → Fin 5) ℂ →ₗ[ℂ]
         Matrix (Fin 3 → Fin 5) (Fin 3 → Fin 5) ℂ,
-      IsKrausCPTP T ∧
+      IsChannel T ∧
       ∀ Y : Matrix (Fin 3) (Fin 3) ℂ,
         T (physCloseN (ambient mu B hmu) 2 Y) =
           physCloseN (ambient mu B hmu) 3 Y := by
@@ -87,7 +87,7 @@ theorem not_exists_ambient_two_to_four_site_map
     (hGauge : MPTensor.GaugeEquiv embeddedObstruction (mu • B)) :
     ¬ ∃ T : Matrix (Fin 2 → Fin 5) (Fin 2 → Fin 5) ℂ →ₗ[ℂ]
         Matrix (Fin 4 → Fin 5) (Fin 4 → Fin 5) ℂ,
-      IsKrausCPTP T ∧
+      IsChannel T ∧
       ∀ Y : Matrix (Fin 3) (Fin 3) ℂ,
         T (physCloseN (ambient mu B hmu) 2 Y) =
           physCloseN (ambient mu B hmu) 4 Y := by
@@ -111,7 +111,7 @@ theorem ambient_blockTwo_not_isRFPViaTS
   obtain ⟨_S, T, _hS, hT, _hSclose, hTclose⟩ := hRFP
   apply not_exists_ambient_two_to_four_site_map mu B hmu hGauge
   refine ⟨refinementMapInChainCoordinates T,
-    refinementMapInChainCoordinates_isKrausCPTP hT, fun X ↦ ?_⟩
+    refinementMapInChainCoordinates_isChannel hT, fun X ↦ ?_⟩
   exact refinementMapInChainCoordinates_physCloseN
     (ambient mu B hmu) T hTclose X
 
@@ -173,12 +173,12 @@ theorem printed_propositionC15_and_theorem49_ii_to_v_are_false :
         physTraceTransfer K * physTraceTransfer K = physTraceTransfer K) ∧
       (¬ ∃ T : Matrix (Fin 2 → Fin 5) (Fin 2 → Fin 5) ℂ →ₗ[ℂ]
           Matrix (Fin 3 → Fin 5) (Fin 3 → Fin 5) ℂ,
-        IsKrausCPTP T ∧
+        IsChannel T ∧
         ∀ Y : Matrix (Fin 3) (Fin 3) ℂ,
           T (physCloseN K 2 Y) = physCloseN K 3 Y) ∧
       (¬ ∃ T : Matrix (Fin 2 → Fin 5) (Fin 2 → Fin 5) ℂ →ₗ[ℂ]
           Matrix (Fin 4 → Fin 5) (Fin 4 → Fin 5) ℂ,
-        IsKrausCPTP T ∧
+        IsChannel T ∧
         ∀ Y : Matrix (Fin 3) (Fin 3) ℂ,
           T (physCloseN K 2 Y) = physCloseN K 4 Y) ∧
       ¬ IsRFPViaTS (K.blockOp 2) := by

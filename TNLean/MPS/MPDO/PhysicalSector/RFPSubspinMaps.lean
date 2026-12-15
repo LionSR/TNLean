@@ -218,11 +218,11 @@ noncomputable def t0Map (hη : EtaStructure rhoABC) :
 positive.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1521--1522. -/
-theorem t0Map_isKrausCPTP (hη : EtaStructure rhoABC) :
-    IsKrausCPTP (t0Map hη) := by
-  simpa [t0Map] using isKrausCPTP_comp
-    (Matrix.equivReindexMap_isKrausCPTP (t0RegroupEquiv hη))
-    Matrix.controlledPartialTraceRightLM_isKrausCPTP
+theorem t0Map_isChannel (hη : EtaStructure rhoABC) :
+    IsChannel (t0Map hη) := by
+  simpa [t0Map] using isChannel_comp
+    (Matrix.equivReindexMap_isChannel (t0RegroupEquiv hη))
+    Matrix.controlledPartialTraceRightLM_isChannel
 
 /-- The global map $\mathcal S_0$: regroup three sites into the retained outer
 subspins and the two neighboring inner pairs, then trace the inner factors in
@@ -242,11 +242,11 @@ noncomputable def s0Map (hη : EtaStructure rhoABC) :
 positive.
 
 Source: arXiv:1606.00608, Appendix C.2, line 1547. -/
-theorem s0Map_isKrausCPTP (hη : EtaStructure rhoABC) :
-    IsKrausCPTP (s0Map hη) := by
-  simpa [s0Map] using isKrausCPTP_comp
-    (Matrix.equivReindexMap_isKrausCPTP (s0RegroupEquiv hη))
-    Matrix.controlledPartialTraceRightLM_isKrausCPTP
+theorem s0Map_isChannel (hη : EtaStructure rhoABC) :
+    IsChannel (s0Map hη) := by
+  simpa [s0Map] using isChannel_comp
+    (Matrix.equivReindexMap_isChannel (s0RegroupEquiv hη))
+    Matrix.controlledPartialTraceRightLM_isChannel
 
 /-- The global shift $\mathcal S_2$, realized by reindexing along the inverse
 of the two-site regrouping.
@@ -262,9 +262,9 @@ def s2Map (hη : EtaStructure rhoABC) :
 positive.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1555--1559. -/
-theorem s2Map_isKrausCPTP (hη : EtaStructure rhoABC) :
-    IsKrausCPTP (s2Map hη) :=
-  Matrix.equivReindexMap_isKrausCPTP (s2ShiftEquiv hη)
+theorem s2Map_isChannel (hη : EtaStructure rhoABC) :
+    IsChannel (s2Map hη) :=
+  Matrix.equivReindexMap_isChannel (s2ShiftEquiv hη)
 
 /-- The global shift $\mathcal T_2$, realized by reindexing along the inverse
 of the three-site regrouping.
@@ -280,9 +280,9 @@ def t2Map (hη : EtaStructure rhoABC) :
 positive.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1535--1540. -/
-theorem t2Map_isKrausCPTP (hη : EtaStructure rhoABC) :
-    IsKrausCPTP (t2Map hη) :=
-  Matrix.equivReindexMap_isKrausCPTP (t2ShiftEquiv hη)
+theorem t2Map_isChannel (hη : EtaStructure rhoABC) :
+    IsChannel (t2Map hη) :=
+  Matrix.equivReindexMap_isChannel (t2ShiftEquiv hη)
 
 /-! ### Fiberwise forms -/
 
@@ -300,11 +300,11 @@ noncomputable def t0SectorMap (hη : EtaStructure rhoABC) (k h : Fin hη.m) :
 positive.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1521--1522. -/
-theorem t0SectorMap_isKrausCPTP (hη : EtaStructure rhoABC) (k h : Fin hη.m) :
-    IsKrausCPTP (t0SectorMap hη k h) :=
-  isKrausCPTP_comp
-    (Matrix.equivReindexMap_isKrausCPTP (twoSiteTraceRegroupEquiv hη k h))
-    Matrix.partialTraceRightLM_isKrausCPTP
+theorem t0SectorMap_isChannel (hη : EtaStructure rhoABC) (k h : Fin hη.m) :
+    IsChannel (t0SectorMap hη k h) :=
+  isChannel_comp
+    (Matrix.equivReindexMap_isChannel (twoSiteTraceRegroupEquiv hη k h))
+    Matrix.partialTraceRightLM_isChannel
 
 /-- The sectorwise map $\mathcal S_0$: regroup three physical sectors, then
 trace the four middle subspins.
@@ -323,11 +323,11 @@ noncomputable def s0SectorMap (hη : EtaStructure rhoABC) (k l h : Fin hη.m) :
 positive.
 
 Source: arXiv:1606.00608, Appendix C.2, line 1547. -/
-theorem s0SectorMap_isKrausCPTP (hη : EtaStructure rhoABC) (k l h : Fin hη.m) :
-    IsKrausCPTP (s0SectorMap hη k l h) :=
-  isKrausCPTP_comp
-    (Matrix.equivReindexMap_isKrausCPTP (threeSiteTraceRegroupEquiv hη k l h))
-    Matrix.partialTraceRightLM_isKrausCPTP
+theorem s0SectorMap_isChannel (hη : EtaStructure rhoABC) (k l h : Fin hη.m) :
+    IsChannel (s0SectorMap hη k l h) :=
+  isChannel_comp
+    (Matrix.equivReindexMap_isChannel (threeSiteTraceRegroupEquiv hη k l h))
+    Matrix.partialTraceRightLM_isChannel
 
 /-- The sectorwise shift $\mathcal S_2$, realized as matrix reindexing along
 `etaShiftEquiv`.
@@ -344,9 +344,9 @@ def s2SectorMap (hη : EtaStructure rhoABC) (k h : Fin hη.m) :
 positive.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1555--1559. -/
-theorem s2SectorMap_isKrausCPTP (hη : EtaStructure rhoABC) (k h : Fin hη.m) :
-    IsKrausCPTP (s2SectorMap hη k h) :=
-  Matrix.equivReindexMap_isKrausCPTP (etaShiftEquiv hη k h)
+theorem s2SectorMap_isChannel (hη : EtaStructure rhoABC) (k h : Fin hη.m) :
+    IsChannel (s2SectorMap hη k h) :=
+  Matrix.equivReindexMap_isChannel (etaShiftEquiv hη k h)
 
 /-- The sectorwise shift $\mathcal T_2$, realized as matrix reindexing along
 `omegaShiftEquiv`.
@@ -367,8 +367,8 @@ def t2SectorMap (hη : EtaStructure rhoABC) (k h : Fin hη.m) :
 positive.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1535--1540. -/
-theorem t2SectorMap_isKrausCPTP (hη : EtaStructure rhoABC) (k h : Fin hη.m) :
-    IsKrausCPTP (t2SectorMap hη k h) :=
-  Matrix.equivReindexMap_isKrausCPTP (omegaShiftEquiv hη k h)
+theorem t2SectorMap_isChannel (hη : EtaStructure rhoABC) (k h : Fin hη.m) :
+    IsChannel (t2SectorMap hη k h) :=
+  Matrix.equivReindexMap_isChannel (omegaShiftEquiv hη k h)
 
 end MPOTensor.ExplicitEtaOperators

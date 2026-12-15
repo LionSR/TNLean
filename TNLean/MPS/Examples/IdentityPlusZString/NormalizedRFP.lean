@@ -197,14 +197,14 @@ def refineMap :
 /-- The parity coarse-graining map is trace-preserving and completely positive.
 
 Source: CPSV16, arXiv:1606.00608, Definition 4.1, lines 638--660. -/
-theorem coarseMap_isKrausCPTP : IsKrausCPTP coarseMap := by
-  exact Matrix.rectangularKrausMap_isKrausCPTP coarseKraus coarseKraus_resolution
+theorem coarseMap_isChannel : IsChannel coarseMap := by
+  exact Matrix.rectangularKrausMap_isChannel coarseKraus coarseKraus_resolution
 
 /-- The parity refinement map is trace-preserving and completely positive.
 
 Source: CPSV16, arXiv:1606.00608, Definition 4.1, lines 638--660. -/
-theorem refineMap_isKrausCPTP : IsKrausCPTP refineMap := by
-  exact Matrix.rectangularKrausMap_isKrausCPTP refineKraus refineKraus_resolution
+theorem refineMap_isChannel : IsChannel refineMap := by
+  exact Matrix.rectangularKrausMap_isChannel refineKraus refineKraus_resolution
 
 private lemma Mhat_diagonal_mul (p : Fin 2 × Fin 2) :
     Mhat (p.1, p.1) * Mhat (p.2, p.2) =
@@ -317,7 +317,7 @@ canonical convention; see
 Source comparison: CPSV16, arXiv:1606.00608, Definition 4.1, lines 638--660,
 and Example 4.12, lines 932--939. -/
 theorem Mhat_isRFPViaTS : IsRFPViaTS Mhat := by
-  exact ⟨coarseMap, refineMap, coarseMap_isKrausCPTP,
-    refineMap_isKrausCPTP, coarseMap_physClose2, refineMap_physClose1⟩
+  exact ⟨coarseMap, refineMap, coarseMap_isChannel,
+    refineMap_isChannel, coarseMap_physClose2, refineMap_physClose1⟩
 
 end MPOTensor.CPSVExample412NormalizedRFP

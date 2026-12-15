@@ -91,11 +91,11 @@ completely positive.
 
 Source: arXiv:1606.00608, Proposition C.7, source lines 1510--1545, composed
 twice as at Appendix C.2, lines 1821--1825. -/
-theorem NeighboringTraceFactorization.physicalTSquaredMap_isKrausCPTP
+theorem NeighboringTraceFactorization.physicalTSquaredMap_isChannel
     (H : NeighboringTraceFactorization F) :
-    IsKrausCPTP H.physicalTSquaredMap := by
-  exact isKrausCPTP_comp H.physicalTMap_isKrausCPTP
-    H.localizedPhysicalTMap_isKrausCPTP
+    IsChannel H.physicalTSquaredMap := by
+  exact isChannel_comp H.physicalTMap_isChannel
+    H.localizedPhysicalTMap_isChannel
 
 /-- The twice-applied physical refinement sends the two-site closure of the
 physical-sector tensor to its four-site closure.
@@ -138,11 +138,11 @@ completely positive.
 
 Source: arXiv:1606.00608, Proposition C.7, source lines 1547--1563, composed
 twice as at Appendix C.2, lines 1821--1825. -/
-theorem NeighboringTraceFactorization.physicalSSquaredMap_isKrausCPTP
+theorem NeighboringTraceFactorization.physicalSSquaredMap_isChannel
     (H : NeighboringTraceFactorization F) :
-    IsKrausCPTP H.physicalSSquaredMap := by
-  exact isKrausCPTP_comp H.localizedPhysicalSMap_isKrausCPTP
-    H.physicalSMap_isKrausCPTP
+    IsChannel H.physicalSSquaredMap := by
+  exact isChannel_comp H.localizedPhysicalSMap_isChannel
+    H.physicalSMap_isChannel
 
 /-- The twice-applied physical coarse-graining sends the four-site closure of
 the physical-sector tensor to its two-site closure.
@@ -169,7 +169,7 @@ theorem NeighboringTraceFactorization.blockOp_two_sectorCoordinateTensor_isRFPVi
     IsRFPViaTS (F.sectorCoordinateTensor.blockOp 2) :=
   blockOp_two_isRFPViaTS_of_two_four_maps F.sectorCoordinateTensor
     H.physicalSSquaredMap H.physicalTSquaredMap
-    H.physicalSSquaredMap_isKrausCPTP H.physicalTSquaredMap_isKrausCPTP
+    H.physicalSSquaredMap_isChannel H.physicalTSquaredMap_isChannel
     H.physicalSSquaredMap_fourSiteClosure_eq_twoSiteClosure
     H.physicalTSquaredMap_twoSiteClosure_eq_fourSiteClosure
 

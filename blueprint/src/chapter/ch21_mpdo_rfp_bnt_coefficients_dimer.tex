@@ -628,8 +628,8 @@ representatives $\Id/\sqrt2,Z/\sqrt2$.
 \begin{lemma}[Channel equations for the mixed-Bell dimer]%
     \label{thm:mpdo_twisted_dimer_bond_rfp}
     \lean{MPOTensor.TwistedDimer.sigmaDimer_physClose1, MPOTensor.TwistedDimer.sigmaDimer_mul}
-    \lean{MPOTensor.TwistedDimer.sigmaDimerRefine_isKrausCPTP}
-    \lean{MPOTensor.TwistedDimer.sigmaDimerCoarse_isKrausCPTP}
+    \lean{MPOTensor.TwistedDimer.sigmaDimerRefine_isChannel}
+    \lean{MPOTensor.TwistedDimer.sigmaDimerCoarse_isChannel}
     \lean{MPOTensor.TwistedDimer.sigmaDimerCoarse_refine}
     \lean{MPOTensor.TwistedDimer.sigmaDimerRefine_physClose1}
     \lean{MPOTensor.TwistedDimer.sigmaDimerCoarse_physClose2}
@@ -755,10 +755,10 @@ qubits from the site flags.
 \begin{lemma}[The twisted quantum dimer is a renormalization fixed point]%
     \label{thm:mpdo_twisted_dimer_is_rfp_via_ts}
     \lean{MPOTensor.TwistedDimer.refineMap}
-    \lean{MPOTensor.TwistedDimer.refineMap_isKrausCPTP}
+    \lean{MPOTensor.TwistedDimer.refineMap_isChannel}
     \lean{MPOTensor.TwistedDimer.refineMap_physClose1}
     \lean{MPOTensor.TwistedDimer.coarseMap}
-    \lean{MPOTensor.TwistedDimer.coarseMap_isKrausCPTP}
+    \lean{MPOTensor.TwistedDimer.coarseMap_isChannel}
     \lean{MPOTensor.TwistedDimer.coarseMap_physClose2}
     \lean{MPOTensor.TwistedDimer.isRFPViaTS_T}
     \leanok

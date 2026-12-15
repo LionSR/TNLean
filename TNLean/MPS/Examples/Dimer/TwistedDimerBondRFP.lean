@@ -182,15 +182,15 @@ theorem trace_mpo_sigmaDimer {N : ℕ} (hN : 0 < N) :
     (trace_powN_sigma N)
 
 /-- Inserting the normalized positive bond state is a quantum channel. -/
-theorem sigmaDimerRefine_isKrausCPTP : IsKrausCPTP sigmaDimerRefine :=
-  isKrausCPTP_comp
-    (Matrix.preparationMap_isKrausCPTP sigma sigma_posSemidef trace_sigma)
-    (Matrix.equivReindexMap_isKrausCPTP bondInsertionEquiv)
+theorem sigmaDimerRefine_isChannel : IsChannel sigmaDimerRefine :=
+  isChannel_comp
+    (Matrix.preparationMap_isChannel sigma sigma_posSemidef trace_sigma)
+    (Matrix.equivReindexMap_isChannel bondInsertionEquiv)
 
 /-- Undoing the permutation and tracing the inserted bond is a quantum channel. -/
-theorem sigmaDimerCoarse_isKrausCPTP : IsKrausCPTP sigmaDimerCoarse :=
-  isKrausCPTP_comp (Matrix.equivReindexMap_isKrausCPTP bondInsertionEquiv.symm)
-    Matrix.partialTraceRightLM_isKrausCPTP
+theorem sigmaDimerCoarse_isChannel : IsChannel sigmaDimerCoarse :=
+  isChannel_comp (Matrix.equivReindexMap_isChannel bondInsertionEquiv.symm)
+    Matrix.partialTraceRightLM_isChannel
 
 /-- Coarse-graining reverses refinement on every input operator. -/
 lemma sigmaDimerCoarse_refine (Y : Matrix (Fin 4) (Fin 4) ℂ) :
@@ -219,8 +219,8 @@ theorem sigmaDimerCoarse_physClose2 (X : Matrix (Fin 4) (Fin 4) ℂ) :
 CPSV16 Definition 4.1, by the insertion and partial-trace construction of
 Proposition `prop:p6-r44-dimer` in the graded dimer twist note. -/
 theorem sigmaDimer_isRFPViaTS : IsRFPViaTS sigmaDimer :=
-  ⟨sigmaDimerCoarse, sigmaDimerRefine, sigmaDimerCoarse_isKrausCPTP,
-    sigmaDimerRefine_isKrausCPTP, sigmaDimerCoarse_physClose2,
+  ⟨sigmaDimerCoarse, sigmaDimerRefine, sigmaDimerCoarse_isChannel,
+    sigmaDimerRefine_isChannel, sigmaDimerCoarse_physClose2,
     sigmaDimerRefine_physClose1⟩
 
 /-- Split each physical site into its left/right qubits and its flag, without
