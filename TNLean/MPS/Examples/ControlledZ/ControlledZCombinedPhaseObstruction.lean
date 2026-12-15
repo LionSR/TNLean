@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedLSymbol
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOExactGroundPathClass
 
 /-!
 # Controlled-`Z` combined-symmetry phase obstruction along exact MPO-symmetric ground paths
@@ -56,7 +56,7 @@ combined `ℤ₂ × ℤ₂` symmetry `combinedFamily` on the unblocked qubit cha
 Source: arXiv:2502.20257, Section `sec:CZ`, line 3970; arXiv:2203.12563, Section 4. -/
 theorem not_exists_mpoExactMPSGroundPath_stateTensor_zeroState :
     ¬ ∃ (h₀ h₁ : MPOTensor.ChainOperator 2 2)
-        (P : MPOSymmetricGappedInteractionPath combinedFamily h₀ h₁)
+        (P : MPOSymmetricGappedPath combinedFamily.tensor h₀ h₁)
         (Q : MPOExactMPSGroundPath P),
       SamePositiveMpvRay (Q.tensor 0) stateTensor ∧
         SamePositiveMpvRay (Q.tensor 1) zeroState := by
@@ -72,7 +72,7 @@ theorem not_exists_mpoExactMPSGroundPath_stateTensor_zeroState :
 `combinedFamily`. -/
 theorem not_exists_mpoExactMPSGroundPath_zeroState_stateTensor :
     ¬ ∃ (h₀ h₁ : MPOTensor.ChainOperator 2 2)
-        (P : MPOSymmetricGappedInteractionPath combinedFamily h₀ h₁)
+        (P : MPOSymmetricGappedPath combinedFamily.tensor h₀ h₁)
         (Q : MPOExactMPSGroundPath P),
       SamePositiveMpvRay (Q.tensor 0) zeroState ∧
         SamePositiveMpvRay (Q.tensor 1) stateTensor := by
@@ -122,7 +122,7 @@ Source: arXiv:2502.20257, Section `sec:CZ`, line 3970; arXiv:2203.12563, Section
 theorem not_exists_mpoExactMPSGroundPath_blockFin_stateTensor_zeroState
     {L : ℕ} (hL : 0 < L) :
     ¬ ∃ (h₀ h₁ : MPOTensor.ChainOperator (2 ^ L) 2)
-        (P : MPOSymmetricGappedInteractionPath (groupFamilyBlockFin combinedFamily L) h₀ h₁)
+        (P : MPOSymmetricGappedPath (groupFamilyBlockFin combinedFamily L).tensor h₀ h₁)
         (Q : MPOExactMPSGroundPath P),
       SamePositiveMpvRay (Q.tensor 0) (tensorBlockFin stateTensor L) ∧
         SamePositiveMpvRay (Q.tensor 1) (tensorBlockFin zeroState L) := by
@@ -155,7 +155,7 @@ line `zeroState`.
 Source: arXiv:2502.20257, Section `sec:CZ`, line 3970; arXiv:2203.12563, Section 4. -/
 theorem not_exists_mpoPointwiseNormalMPSGroundPath_stateTensor_zeroState :
     ¬ ∃ (h₀ h₁ : MPOTensor.ChainOperator 2 2)
-        (P : MPOSymmetricGappedInteractionPath combinedFamily h₀ h₁),
+        (P : MPOSymmetricGappedPath combinedFamily.tensor h₀ h₁),
       Nonempty (MPOPointwiseNormalMPSGroundPath P) ∧
       IsUniqueGroundLine h₀ stateTensor ∧ IsUniqueGroundLine h₁ zeroState := by
   rintro ⟨h₀, h₁, P, ⟨Q⟩, hEnd₀, hEnd₁⟩
@@ -172,7 +172,7 @@ interaction path under `combinedFamily` with pointwise bounded-bond normal MPS g
 `N ≥ 2` connects `zeroState` to `stateTensor`. -/
 theorem not_exists_mpoPointwiseNormalMPSGroundPath_zeroState_stateTensor :
     ¬ ∃ (h₀ h₁ : MPOTensor.ChainOperator 2 2)
-        (P : MPOSymmetricGappedInteractionPath combinedFamily h₀ h₁),
+        (P : MPOSymmetricGappedPath combinedFamily.tensor h₀ h₁),
       Nonempty (MPOPointwiseNormalMPSGroundPath P) ∧
       IsUniqueGroundLine h₀ zeroState ∧ IsUniqueGroundLine h₁ stateTensor := by
   rintro ⟨h₀, h₁, P, ⟨Q⟩, hEnd₀, hEnd₁⟩
@@ -223,7 +223,7 @@ Source: arXiv:2502.20257, Section `sec:CZ`, line 3970; arXiv:2203.12563, Section
 theorem not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_stateTensor_zeroState
     {L : ℕ} (hL : 0 < L) :
     ¬ ∃ (h₀ h₁ : MPOTensor.ChainOperator (2 ^ L) 2)
-        (P : MPOSymmetricGappedInteractionPath (groupFamilyBlockFin combinedFamily L) h₀ h₁),
+        (P : MPOSymmetricGappedPath (groupFamilyBlockFin combinedFamily L).tensor h₀ h₁),
       Nonempty (MPOPointwiseNormalMPSGroundPath P) ∧
       IsUniqueGroundLine h₀ (tensorBlockFin stateTensor L) ∧
       IsUniqueGroundLine h₁ (tensorBlockFin zeroState L) := by

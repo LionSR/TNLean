@@ -188,14 +188,14 @@ def multiBlockFusionEndpointEmbedding_weightedJointMixedMPO_right {r s d₀ d₁
       exact emb.act_restrict a x p
     fusion_restrict := emb.fusion_restrict }
 
-/-- **Weighted three-stage `FusionMPOSymmetricGappedPath` joining literal embedded canonical
+/-- **Weighted three-stage `MPOSymmetricGappedPath` joining literal embedded canonical
 two-site parents on `JointMixedPhysical`:** glues the reversed left canonical-parent attachment,
 the weighted middle path `weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁`, and the
 right canonical-parent attachment, commuting periodically with every label `W.weightedMPO a`.
 Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331, 1690–1777) and Appendix B. -/
 def weightedJointMixedCanonicalParentAttachmentPath {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
     (hs : 0 < s) (W : WeightedJointMixedFusionData r s d₀ d₁ D₀ D₁) :
-    FusionMPOSymmetricGappedPath W.weightedMPO
+    MPOSymmetricGappedPath W.weightedMPO
       (LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := fun _ ↦ 1)
         (fun x ↦ rotatePhysical (jointMixedPhysicalEmbeddingLeft d₀ d₁ D₀ D₁) (W.A₀ x))) 2))
       (LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := fun _ ↦ 1)
@@ -215,7 +215,7 @@ def weightedJointMixedCanonicalParentAttachmentPath {r s d₀ d₁ : ℕ} {D₀ 
         W.toJointMixedFusionBase W.w).exists_exact_action_lMatrix_eq W.hA₀
       exact hamiltonian_parentInteraction_toTensorFromBlocks_commute_mpo_of_biorthogonal
         W.weightedMPO hstar _ VL WL hActL a hN)
-  have hStageM : FusionMPOSymmetricGappedPath W.weightedMPO
+  have hStageM : MPOSymmetricGappedPath W.weightedMPO
       (jointMixedEndpointParentInteraction W.A₀ W.A₁ 0)
       (jointMixedEndpointParentInteraction W.A₀ W.A₁ 1) :=
     { interaction := weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁
@@ -288,10 +288,10 @@ def weightedJointMixedCanonicalParentAttachmentPath_toMultiBlockPointwise {r s d
     fun γ _ ↦ ?_
   unfold weightedJointMixedCanonicalParentAttachmentPath
   dsimp only
-  rcases FusionMPOSymmetricGappedPath.trans_mem _ _ γ with ⟨t, ht, heq⟩ | ⟨u, _, heq⟩
+  rcases MPOSymmetricGappedPath.trans_mem _ _ γ with ⟨t, ht, heq⟩ | ⟨u, _, heq⟩
   · exact Or.inl ⟨1 - t, Set.Icc.one_sub_mem ht, heq⟩
   · rw [heq]
-    rcases FusionMPOSymmetricGappedPath.trans_mem _ _ u with ⟨t, ht, heq'⟩ | ⟨t, ht, heq'⟩
+    rcases MPOSymmetricGappedPath.trans_mem _ _ u with ⟨t, ht, heq'⟩ | ⟨t, ht, heq'⟩
     · rw [heq']
       by_cases ht0 : t = 0
       · subst ht0

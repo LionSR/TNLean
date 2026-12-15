@@ -68,7 +68,6 @@ noncomputable section
 
 open ManyBody MPOTensor MPSTensor MPTensor
 open MPOTensor.PhysicalSectorFactorization (changePhysicalBasis)
-open TNLean.MPS.MPOPointwiseGroundPathClass (IsUniqueGroundLine)
 open scoped BigOperators Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 
 namespace MPSTensor.MPOSymmetry
@@ -363,30 +362,6 @@ end MixedFusionEmbeddings
 
 /-! ### Constructive pointwise-normal exact-MPS ground path for general fusion symmetries -/
 
-private theorem posSemidef_ground_line' {d D : ℕ} {h : MPOTensor.ChainOperator d 2}
-    (hpos : h.PosSemidef) (A : MPSTensor d D)
-    (hker : ∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      LinearMap.ker (Matrix.toEuclideanLin (Interaction.translationInvariant N h).hamiltonian) =
-        Submodule.span ℂ {(WithLp.toLp 2 (mpv (N := N) A))})
-    (hfin : ∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin
-        (Interaction.translationInvariant N h).hamiltonian)) = 1) :
-    IsUniqueGroundLine h A := by
-  intro N hN; have : NeZero N := ⟨by omega⟩
-  have hHpos : (Interaction.translationInvariant N h).hamiltonian.PosSemidef :=
-    Interaction.posSemidef_hamiltonian fun _ ↦
-      Matrix.LE.le.posSemidef (Interaction.translationInvariant_term_nonneg hpos.nonneg _)
-  have h0mem : (0 : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian := by
-    rw [← Matrix.hasEigenvalue_toEuclideanLin_iff_mem_spectrum]
-    obtain ⟨v, hvmem, hvne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (show LinearMap.ker
-      (Matrix.toEuclideanLin (Interaction.translationInvariant N h).hamiltonian) ≠ ⊥ from
-      fun hb ↦ zero_ne_one (by have hf := hfin N hN; rwa [hb, finrank_bot] at hf))
-    exact Module.End.hasEigenvalue_of_hasEigenvector
-      ⟨by rw [Module.End.mem_eigenspace_iff, zero_smul]; exact LinearMap.mem_ker.mp hvmem, hvne⟩
-  refine ⟨0, h0mem, fun z hz ↦ (RCLike.nonneg_iff.mp (show (0 : ℂ) ≤ z from
-      (Matrix.posSemidef_iff_isHermitian_and_spectrum_nonneg.mp hHpos).2 hz)).1, ?_⟩
-  rw [Complex.ofReal_zero, zero_smul, sub_zero]; exact hker N hN
-
 /-- **The three-stage canonical parent path furnishes a `FusionPointwiseNormalMPSGroundPath`**
 for arbitrary finite fusion categories and arbitrary action multiplicities `m : Fin r → ℕ`, with
 uniform bond-dimension bound `D₀ + D₁`.
@@ -414,7 +389,7 @@ def arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise
             (V₀ b) (V₁ b) (W₀ b) (W₁ b)) Y 2) :
     FusionPointwiseNormalMPSGroundPath
       ((arbitraryPhysicalMixedCanonicalParentPath A₀ A₁ T₀ T₁
-        V₀ V₁ W₀ W₁ hInj₀ hInj₁ h₀ h₁ hstar).toFusionGappedPath) where
+        V₀ V₁ W₀ W₁ hInj₀ hInj₁ h₀ h₁ hstar).toMPOSymmetricGappedPath) where
   bondDimension := D₀ + D₁
   bondDimension_pos := Nat.add_pos_left (NeZero.pos D₀) D₁
   normal_ground_line γ _ := by
@@ -436,18 +411,6 @@ def arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise
     obtain ⟨VR, WR, hActR, -⟩ :=
       (fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right A₀ A₁ T₀ T₁ WFz₀ WFz₁
         V₀ V₁ W₀ W₁ hInj₁ h₁).exists_exact_singleBlock_action_lMatrix_eq h₁
-    have hmem : ∀ {d' : ℕ} {O' : ∀ a : Fin r, MPOTensor d' (χ₀ a + χ₁ a)}
-        {a b c : MPOTensor.ChainOperator d' 2}
-        (P : MPOSymmetricGappedInteractionPath O' a b)
-        (Q : MPOSymmetricGappedInteractionPath O' b c) (x : ℝ),
-        (∃ t ∈ Set.Icc (0 : ℝ) 1, (P.trans Q).interaction x = P.interaction t) ∨
-        (∃ t ∈ Set.Icc (0 : ℝ) 1, (P.trans Q).interaction x = Q.interaction t) :=
-      fun P Q x ↦ by
-        have h : (P.toPath.trans Q.toPath).extend x ∈
-            Set.range P.toPath ∪ Set.range Q.toPath := by
-          rw [← Path.trans_range, ← Path.extend_range]; exact Set.mem_range_self x
-        exact h.imp (fun ⟨t, ht⟩ ↦ ⟨t, t.property, ht.symm⟩)
-          (fun ⟨t, ht⟩ ↦ ⟨t, t.property, ht.symm⟩)
     let Omix := fun a ↦
       arbitraryPhysicalMixedMPO A₀ A₁ (T₀ a) (T₁ a) (V₀ a) (V₁ a) (W₀ a) (W₁ a)
     have hAttach : ∀ (right : Bool) {t : ℝ}, t ∈ Set.Icc (0 : ℝ) 1 →
@@ -462,7 +425,7 @@ def arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise
               (fun _ : Fin (m' a) ↦ A) (VA a) (WA a)) := fun right t ht ↦ by
       cases right
       · exact ⟨D₀, NeZero.pos D₀, Nat.le_add_right D₀ D₁, _, m, VL, WL, hInjL.isNormal,
-          posSemidef_ground_line'
+          IsUniqueGroundLine.of_posSemidef
             (arbitraryPhysicalEndpointAttachment_posSemidef A₀ A₁ hInj₀ hInj₁ false ht.1) _
             (fun N hN ↦ by
               simpa only [Bool.false_eq_true, ↓reduceIte] using
@@ -472,7 +435,7 @@ def arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise
               A₀ A₁ hInj₀ hInj₁ false ht.1 hN),
           hActL⟩
       · exact ⟨D₁, NeZero.pos D₁, Nat.le_add_left D₁ D₀, _, m, VR, WR, hInjR.isNormal,
-          posSemidef_ground_line'
+          IsUniqueGroundLine.of_posSemidef
             (arbitraryPhysicalEndpointAttachment_posSemidef A₀ A₁ hInj₀ hInj₁ true ht.1) _
             (fun N hN ↦ by
               simpa only [↓reduceIte] using
@@ -481,10 +444,11 @@ def arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise
             (fun N hN ↦ arbitraryPhysicalEndpointAttachment_groundSpace_finrank
               A₀ A₁ hInj₀ hInj₁ true ht.1 hN),
           hActR⟩
-    dsimp only [MPOSymmetricGappedInteractionPath.toFusionGappedPath,
+    dsimp only [MPOSymmetricGappedInteractionPath.toMPOSymmetricGappedPath,
       arbitraryPhysicalMixedCanonicalParentPath]
-    rcases hmem _ _ γ with ⟨u, _, heq⟩ | ⟨t, ht, heq⟩
-    · rw [heq]; rcases hmem _ _ u with ⟨t, ht, heq'⟩ | ⟨t, ht, heq'⟩
+    rcases MPOSymmetricGappedInteractionPath.trans_mem _ _ γ with ⟨u, _, heq⟩ | ⟨t, ht, heq⟩
+    · rw [heq]; rcases MPOSymmetricGappedInteractionPath.trans_mem _ _ u with
+        ⟨t, ht, heq'⟩ | ⟨t, ht, heq'⟩
       · rw [heq']; exact hAttach false (Set.Icc.one_sub_mem ht)
       · rw [heq']
         by_cases ht0 : t = 0
@@ -499,7 +463,8 @@ def arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise
               fun a μ ↦ mixedEndpointMPOSynthesis (W₀ a μ) (W₁ a μ),
               (isInjective_arbitraryPhysicalMixedInterpolation A₀ A₁ hInj₀ hInj₁
                 ⟨lt_of_le_of_ne ht.1 (Ne.symm ht0), lt_of_le_of_ne ht.2 ht1⟩).isNormal,
-              posSemidef_ground_line' (arbitraryPhysicalMixedInteraction_posSemidef A₀ A₁ t) _
+              IsUniqueGroundLine.of_posSemidef
+                (arbitraryPhysicalMixedInteraction_posSemidef A₀ A₁ t) _
                 (fun N hN ↦ arbitraryPhysicalMixedInteraction_groundSpace_eq_span_mpv
                   A₀ A₁ hInj₀ hInj₁ ⟨t, ht⟩ hN)
                 (fun N hN ↦ arbitraryPhysicalMixedInteraction_groundSpace_finrank
@@ -535,7 +500,7 @@ def IsSameFusionMPOPointwiseExactMPSPhase {r d₀ d₁ D₀ D₁ : ℕ}
     ∃ (E₀ : Matrix (Fin d) (Fin d₀) ℂ) (E₁ : Matrix (Fin d) (Fin d₁) ℂ),
       Nonempty (MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀) ∧
       Nonempty (MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁) ∧
-      ∃ P : FusionMPOSymmetricGappedPath O
+      ∃ P : MPOSymmetricGappedPath O
           (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₀ A₀) 2))
           (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₁ A₁) 2)),
         Nonempty (FusionPointwiseNormalMPSGroundPath P)
@@ -551,7 +516,7 @@ theorem IsSameFusionMPOPointwiseExactMPSPhase.of_commonSpace
       (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
     {A₀ : MPSTensor d D₀} {A₁ : MPSTensor d D₁}
-    (P : FusionMPOSymmetricGappedPath O
+    (P : MPOSymmetricGappedPath O
       (LinearMap.toMatrix' (parentInteraction A₀ 2))
       (LinearMap.toMatrix' (parentInteraction A₁ 2)))
     (Q : FusionPointwiseNormalMPSGroundPath P) :
@@ -565,7 +530,7 @@ theorem IsSameFusionMPOPointwiseExactMPSPhase.of_commonSpace
 private theorem isUniqueGroundLine_parent_of_isInjective {d D : ℕ} [NeZero D]
     (B : MPSTensor d D) (hB : Kraus.IsInjective B) :
     IsUniqueGroundLine (LinearMap.toMatrix' (parentInteraction B 2)) B :=
-  posSemidef_ground_line' (posSemidef_toMatrix'_parentInteraction B 2) B
+  IsUniqueGroundLine.of_posSemidef (posSemidef_toMatrix'_parentInteraction B 2) B
     (fun _ hN ↦ hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv B hB hN)
     (fun N hN ↦ by
       have : NeZero N := ⟨by omega⟩
@@ -714,7 +679,7 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_locallyRigid
     {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
     (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
     (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
-    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
+    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
     (Q : FusionPointwiseNormalMPSGroundPath P)
     (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
     (hEnd₀ : IsUniqueGroundLine h₀ (rotatePhysical E₀ A₀))
@@ -810,7 +775,7 @@ theorem isSameFusionMPOPointwiseExactMPSPhase_of_union_adjoint
     ⟨fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right A₀ A₁ O₀ O₁
       WF₀ WF₁ VA₀ VA₁ WA₀ WA₁ hInj₁ hA₁⟩,
     (arbitraryPhysicalMixedCanonicalParentPath A₀ A₁ O₀ O₁ VA₀ VA₁ WA₀ WA₁
-      hInj₀ hInj₁ hA₀ hA₁ hstar).toFusionGappedPath,
+      hInj₀ hInj₁ hA₀ hA₁ hstar).toMPOSymmetricGappedPath,
     ⟨arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise A₀ A₁ O₀ O₁
       VA₀ VA₁ WA₀ WA₁ hInj₀ hInj₁ hA₀ hA₁ hstar⟩⟩
 

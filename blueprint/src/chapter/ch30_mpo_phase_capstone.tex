@@ -255,6 +255,7 @@ affine attachments of Definition~\ref{def:mpo_arbitrary_endpoint_attachment}.
         MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath.reverse,
         MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath.toPath,
         MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath.trans,
+        MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath.trans_mem,
         MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction_norm_le_one}
     \leanok
     Given a symmetry family $\{O_a\}_{a\in\iota}$ on $\C^d$ and two two-site
@@ -1056,7 +1057,8 @@ in~\cite{gap:glm23_mpo_symmetric_mps_scope,gap:fbc25_controlled_z_split_index_cl
 
 \begin{lemma}[Pointwise normal MPS ground path for the three-stage canonical parent path]
     \label{lem:mpo_cap_three_stage_pointwise_path}
-    \lean{MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath.toGroupPath,
+    \lean{MPSTensor.MPOSymmetricGappedPath.reindex,
+        MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath.toGroupPath,
         MPSTensor.MPOSymmetry.arbitraryPhysicalMixedCanonicalParentPath_toPointwise}
     \leanok
     \uses{def:mpo_cap_symmetric_path,lem:mpo_cap_concatenated_path,def:mpug_mpo_pointwise_ground_path}
@@ -1532,9 +1534,10 @@ $N^c_{ab}$.
 
 \begin{definition}[General fusion pointwise-normal exact-MPS ground path]
     \label{def:mpo_cap_fusion_pointwise_ground_path}
-    \lean{MPSTensor.MPOSymmetry.FusionMPOSymmetricGappedPath,
-        MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath.toFusionGappedPath,
-        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath}
+    \lean{MPSTensor.MPOSymmetricGappedPath,
+        MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath.toMPOSymmetricGappedPath,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.toPointwise}
     \leanok
     \uses{def:mpo_cap_symmetric_path,def:mpug_mpo_pointwise_ground_path}
     A \emph{general fusion MPO-symmetric gapped path} $P$ between two-site

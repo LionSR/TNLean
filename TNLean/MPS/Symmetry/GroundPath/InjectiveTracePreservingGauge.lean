@@ -83,4 +83,67 @@ theorem exists_tpGauge_of_isInjective_unital
     simpa only [Module.End.hasEigenvalue_iff_mem_spectrum] using
       hasEigenvalue_transferMap_iff_of_gaugeEquiv hGauge μ
 
+/-- A unital normal tensor admits a normalized positive-definite fixed point of its
+adjoint Kraus map. -/
+theorem exists_faithful_adjoint_density_of_isNormal_unital
+    {A : MPSTensor d D} (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A) :
+    ∃ σ : Matrix (Fin D) (Fin D) ℂ,
+      σ.PosDef ∧ σ.trace = 1 ∧ Kraus.adjointMap A σ = σ := by
+  have hIrr : Kraus.IsIrreducibleFamily A := isIrreducibleFamily_of_isNormal A hA
+  have hLetter : ∃ i, A i ≠ 0 := by
+    by_contra! hZero
+    have hOne := Kraus.map_one_of_isUnital A hAU
+    simp only [Kraus.map_apply, hZero, Matrix.zero_mul, Finset.sum_const_zero] at hOne
+    exact one_ne_zero hOne.symm
+  obtain ⟨Λ, r, hΛ, _, hEig⟩ := Kraus.exists_posDef_adjoint_eigenvector A
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr) hLetter
+  have hTrace := Kraus.trace_mul_mapLM_adjoint A rfl Λ 1
+  have hNorm : Kraus.mapLM A 1 = 1 := Kraus.map_one_of_isUnital A hAU
+  have hPos : 0 < Λ.trace := hΛ.trace_pos
+  have hr : (r : ℂ) = 1 := mul_right_cancel₀ hPos.ne' (by
+    simpa [hNorm, hEig, Matrix.trace_smul, smul_eq_mul] using hTrace.symm)
+  have hFix : Kraus.adjointMap A Λ = Λ := by
+    simpa only [Kraus.mapLM_apply, Kraus.map_apply, Kraus.adjointMap_apply,
+      Matrix.conjTranspose_conjTranspose, hr, one_smul] using hEig
+  refine ⟨(Λ.trace)⁻¹ • Λ, hΛ.smul (inv_pos.mpr hPos), ?_, ?_⟩
+  · rw [Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ hPos.ne']
+  · rw [Kraus.adjointMap_smul, hFix]
+
+/-- A unital normal tensor admits a trace-preserving gauge with a derived positive
+injectivity length, a normalized positive-definite stationary density, the same
+positive-length periodic rays, and the same transfer spectrum.
+Source: arXiv:quant-ph/0608197, Theorem `Th:TIcanonical`, lines 827–832;
+SPC11, arXiv:1010.3732, Section II.F. -/
+theorem exists_tpGauge_of_isNormal_unital
+    {A : MPSTensor d D} (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A) :
+    ∃ (B : MPSTensor d D) (ρ : Matrix (Fin D) (Fin D) ℂ) (L : ℕ),
+      0 < L ∧ Kraus.IsNBlkInjective B L ∧ (∑ i, (B i)ᴴ * B i = 1) ∧
+      ρ.PosDef ∧ Kraus.mapLM B ρ = ρ ∧ Matrix.trace ρ = 1 ∧
+      SamePositiveMpvRay A B ∧
+      spectrum ℂ (Kraus.mapLM A) = spectrum ℂ (Kraus.mapLM B) := by
+  obtain ⟨Λ, hΛ, _, hΛfix⟩ := exists_faithful_adjoint_density_of_isNormal_unital hA hAU
+  have hΛfix' : Kraus.map (fun i ↦ (A i)ᴴ) Λ = Λ := by
+    simpa only [Kraus.map_apply, Matrix.conjTranspose_conjTranspose,
+      Kraus.adjointMap_apply] using hΛfix
+  let B := Kraus.tpGauge A Λ
+  have hTP : ∑ i, (B i)ᴴ * B i = 1 :=
+    Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint A Λ hΛ hΛfix'
+  have hGauge : GaugeEquiv A B := gaugeEquiv_tpGauge A Λ hΛ
+  have hB : Kraus.IsNormal B := isNormal_of_gaugeEquiv hA hGauge
+  obtain ⟨L, hL, hBInj⟩ : ∃ L, 0 < L ∧ Kraus.IsNBlkInjective B L := by
+    obtain ⟨N₀, hN₀⟩ :=
+      Filter.eventually_atTop.mp ((Kraus.isNormal_iff_eventually_isNBlkInjective B).mp hB)
+    exact ⟨N₀ + 1, Nat.succ_pos N₀, hN₀ (N₀ + 1) (Nat.le_succ N₀)⟩
+  obtain ⟨ρ, hρ, hfix⟩ := exists_posDef_fixedPoint_of_isNormal B hTP hB
+  have htr : 0 < Matrix.trace ρ := hρ.trace_pos
+  refine ⟨B, (Matrix.trace ρ)⁻¹ • ρ, L, hL, hBInj, hTP, hρ.smul (inv_pos.mpr htr), ?_, ?_, ?_, ?_⟩
+  · rw [map_smul, hfix]
+  · rw [Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ htr.ne']
+  · intro N _hN
+    have hmpv : (mpv A : Cfg d N → ℂ) = mpv B := funext fun σ ↦ hGauge.sameMPV N σ
+    rw [hmpv]
+  · ext μ
+    simpa only [Module.End.hasEigenvalue_iff_mem_spectrum] using
+      hasEigenvalue_transferMap_iff_of_gaugeEquiv hGauge μ
+
 end MPSTensor

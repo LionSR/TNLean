@@ -33,7 +33,6 @@ set_option linter.mathlibStandardSet true
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
-open TNLean.MPS.MPOPointwiseGroundPathClass (IsUniqueGroundLine)
 open scoped BigOperators Matrix Kronecker
 
 namespace MPSTensor.MPOSymmetry
@@ -592,7 +591,7 @@ theorem singleBlockLSymbolGaugeEquiv_endpoints_of_isFusionRing
     (hF : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O a) (O b))
       (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
-    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
+    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
     (Q : FusionPointwiseNormalMPSGroundPath P)
     {A₀ : MPSTensor d D₀} {A₁ : MPSTensor d D₁}
     (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
@@ -632,7 +631,7 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing
     {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
     (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
     (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
-    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
+    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
     (Q : FusionPointwiseNormalMPSGroundPath P)
     (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
     (hEnd₀ : IsUniqueGroundLine h₀ (rotatePhysical E₀ A₀))
@@ -675,7 +674,7 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_isNormal_isFusionRing
     {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
     (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
     (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
-    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
+    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
     (Q : FusionPointwiseNormalMPSGroundPath P)
     (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
     (hEnd₀ : IsUniqueGroundLine h₀ (rotatePhysical E₀ A₀))

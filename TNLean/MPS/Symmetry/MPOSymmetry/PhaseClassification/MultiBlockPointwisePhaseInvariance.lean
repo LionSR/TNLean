@@ -17,7 +17,7 @@ multi-block (`s ≥ 1`) fusion-category MPO symmetries from a single Haar-cointe
 endpoint:
 
 1. `MultiBlockFusionPointwiseNormalMPSGroundPath`: pointwise bounded-bond unital normal exact-MPS
-   realization of degenerate `s`-block periodic ground spaces along a `FusionMPOSymmetricGappedPath`
+   realization of degenerate `s`-block periodic ground spaces along a `MPOSymmetricGappedPath`
    (with no constancy of bond dimensions or action multiplicities, and no continuity or
    differentiability of tensors or action maps).
 2. `MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged_tendsto`: every
@@ -58,14 +58,14 @@ namespace MPSTensor.MPOSymmetry
 section GroundPathDef
 
 /-- A pointwise bounded-bond unital normal exact-MPS realization of the degenerate `s`-block
-periodic ground spaces (`N ≥ 2`) of a `FusionMPOSymmetricGappedPath`, with exact biorthogonal
+periodic ground spaces (`N ≥ 2`) of a `MPOSymmetricGappedPath`, with exact biorthogonal
 multi-block action decompositions at each parameter `γ ∈ [0, 1]`. Neither constancy of the bond
 dimensions or action multiplicities nor continuity or differentiability of tensors or action maps
 is assumed.
 Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331, 1551); SPC11, §II.F.2. -/
 structure MultiBlockFusionPointwiseNormalMPSGroundPath {r d : ℕ} (s : ℕ) {χ : Fin r → ℕ}
     {O : ∀ a : Fin r, MPOTensor d (χ a)} {h₀ h₁ : MPOTensor.ChainOperator d 2}
-    (P : FusionMPOSymmetricGappedPath O h₀ h₁) where
+    (P : MPOSymmetricGappedPath O h₀ h₁) where
   bondDimension : ℕ
   bondDimension_pos : 0 < bondDimension
   normal_ground_space : ∀ γ ∈ Set.Icc (0 : ℝ) 1,
@@ -87,7 +87,7 @@ spaces of a `MultiBlockFusionPointwiseNormalMPSGroundPath`.
 Source: Hastings–Koma, `arXiv:math-ph/0507008`, §3; SPC11, §II.F (lines 929–953). -/
 theorem MultiBlockFusionPointwiseNormalMPSGroundPath.exists_uniform_unital_transfer_bound
     {r d s : ℕ} {χ : Fin r → ℕ} {O : ∀ a : Fin r, MPOTensor d (χ a)}
-    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
+    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
     (_Q : MultiBlockFusionPointwiseNormalMPSGroundPath s P) :
     ∃ q : ℝ, 0 < q ∧ q < 1 ∧
       ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (D : Fin s → ℕ), (∀ x, 0 < D x) →
@@ -209,7 +209,7 @@ theorem MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged
     (hF : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O a) (O b))
       (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
-    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
+    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
     (Q : MultiBlockFusionPointwiseNormalMPSGroundPath s P) :
     ∃ (M : unitInterval → Fin r → Fin s → Fin s → ℕ)
       (L : ∀ t : unitInterval, MultiBlockLSymbols Nf (M t)),
@@ -517,7 +517,7 @@ variable {r s d : ℕ} {χ : Fin r → ℕ} {D₀ D₁ : Fin s → ℕ}
   (hF : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O a) (O b))
     (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
     (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
-  {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
+  {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
   (Q : MultiBlockFusionPointwiseNormalMPSGroundPath s P)
   {A₀ : ∀ x : Fin s, MPSTensor d (D₀ x)} {A₁ : ∀ x : Fin s, MPSTensor d (D₁ x)}
   (hA₀Norm : ∀ x, Kraus.IsNormal (A₀ x)) (hA₁Norm : ∀ x, Kraus.IsNormal (A₁ x))

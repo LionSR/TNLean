@@ -91,19 +91,7 @@ structure PointwiseExactMPSGroundPath {G : Type} [Group G] {d : ℕ}
   vectors span the unique least-energy eigenspace on every ring `N ≥ 2`. -/
   injective_ground_line : ∀ γ ∈ Set.Icc (0 : ℝ) 1,
     ∃ D : ℕ, 0 < D ∧ D ≤ bondDimension ∧ ∃ A : MPSTensor d D,
-      Kraus.IsInjective A ∧
-      ∀ (N : ℕ) (_hN : 2 ≤ N),
-        haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-          (E : ℂ) ∈ spectrum ℂ
-              (Interaction.translationInvariant N (P.interaction γ)).hamiltonian ∧
-          (∀ z ∈ spectrum ℂ
-              (Interaction.translationInvariant N (P.interaction γ)).hamiltonian,
-            E ≤ z.re) ∧
-          LinearMap.ker (Matrix.toEuclideanLin
-            ((Interaction.translationInvariant N (P.interaction γ)).hamiltonian -
-              (E : ℂ) • 1)) =
-            Submodule.span ℂ
-              {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv A)}
+      Kraus.IsInjective A ∧ IsUniqueGroundLine (P.interaction γ) A
 
 /-- Parameter reversal preserves a pointwise exact MPS ground path. -/
 def PointwiseExactMPSGroundPath.reverse {G : Type} [Group G] {d : ℕ}
@@ -317,60 +305,14 @@ private theorem exists_uniform_unital_transfer_bound_pointwise {G : Type} [Group
     (Dγ : unitInterval → ℕ) (hDγ : ∀ t, 0 < Dγ t) (hBoundγ : ∀ t, Dγ t ≤ Q.bondDimension)
     (Bγ : ∀ t, MPSTensor d (Dγ t))
     (hBγInj : ∀ t, Kraus.IsInjective (Bγ t)) (hBγU : ∀ t, Kraus.IsUnital (Bγ t))
-    (hBγGL : ∀ (t : unitInterval) (N : ℕ) (_hN : 2 ≤ N),
-      haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-        (E : ℂ) ∈ spectrum ℂ
-            (Interaction.translationInvariant N (P.interaction t)).hamiltonian ∧
-        (∀ z ∈ spectrum ℂ
-            (Interaction.translationInvariant N (P.interaction t)).hamiltonian,
-          E ≤ z.re) ∧
-        LinearMap.ker (Matrix.toEuclideanLin
-          ((Interaction.translationInvariant N (P.interaction t)).hamiltonian -
-            (E : ℂ) • 1)) =
-          Submodule.span ℂ
-            {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (Bγ t))}) :
+    (hBγGL : ∀ t : unitInterval, IsUniqueGroundLine (P.interaction t) (Bγ t)) :
     ∃ q : ℝ, 0 ≤ q ∧ q < 1 ∧
       ∀ t : unitInterval, ∀ z ∈ spectrum ℂ (Kraus.mapLM (Bγ t)), z ≠ 1 → ‖z‖ ≤ q := by
-  classical
-  let Qgapped : GappedMPSGroundLinePath d :=
-    { interaction := P.interaction
-      hermitian := P.hermitian
-      norm_le_one := P.norm_le_one
-      gap := P.gap
-      bondDimension := Q.bondDimension
-      tensor := fun γ ↦ if hγ : γ ∈ Set.Icc (0 : ℝ) 1 then
-        padZeroTensor (M := Q.bondDimension) (Bγ ⟨γ, hγ⟩) else 0
-      nonzero := fun γ hγ N hN ↦ by
-        simp only [dite_eq_left hγ]
-        rw [mpv_padZeroTensor (hBoundγ ⟨γ, hγ⟩) (Bγ ⟨γ, hγ⟩) (by omega)]
-        let : NeZero (Dγ ⟨γ, hγ⟩) := ⟨(hDγ ⟨γ, hγ⟩).ne'⟩
-        obtain ⟨σ, hσ⟩ := exists_mpv_ne_zero_of_isInjective (hBγInj ⟨γ, hγ⟩) (by omega : 0 < N)
-        exact fun hz ↦ hσ (congrFun hz σ)
-      ground_line := fun γ hγ N hN ↦ by
-        simp only [dite_eq_left hγ]
-        rw [mpv_padZeroTensor (hBoundγ ⟨γ, hγ⟩) (Bγ ⟨γ, hγ⟩) (by omega)]
-        exact hBγGL ⟨γ, hγ⟩ N hN }
-  obtain ⟨K, κ, _, hκ, hEst⟩ := Qgapped.exists_uniform_ray_window_correlation_bound
-  refine ⟨Real.exp (-κ), (Real.exp_pos _).le, Real.exp_lt_one_iff.mpr (neg_neg_of_pos hκ), ?_⟩
-  intro t z hz hzne
-  let : NeZero (Dγ t) := ⟨(hDγ t).ne'⟩
-  obtain ⟨Btp, ρtp, _, hBtp, hTP, hρtp, hfix, htr, hRaytp, hSpecEq⟩ :=
-    exists_tpGauge_of_isInjective_unital (hBγInj t) (hBγU t)
-  rw [hSpecEq] at hz
-  have hRayQ : SamePositiveMpvRay (Qgapped.tensor t) Btp := by
-    have hQt : Qgapped.tensor t = padZeroTensor (M := Q.bondDimension) (Bγ t) := by
-      dsimp only [Qgapped]
-      exact dite_eq_left t.property
-    rw [hQt]
-    exact (samePositiveMpvRay_padZeroTensor (hBoundγ t) (Bγ t)).trans hRaytp
-  apply norm_transfer_spectrum_le_of_finite_mpvConnectedCorrelator_bound
-    zero_lt_one (Kraus.isNBlkInjective_one_of_isInjective hBtp) hTP hρtp hfix htr
-    (Real.exp_pos _) ?_ hz hzne
-  intro X Y
-  refine ⟨K * ((1 : ℝ) + 1) * ‖X‖ * ‖Y‖, 1, fun s hs ↦ ?_⟩
-  filter_upwards [eventually_ge_atTop s] with n hn
-  have h := hEst t t.property (Dγ t) Btp hRayQ 1 zero_lt_one X Y s hs n hn
-  simpa only [Nat.cast_one, ← Real.exp_natCast_mul, mul_comm (s : ℝ) (-κ)] using h
+  obtain ⟨r, hr, hr1, hBound⟩ :=
+    P.toGappedInteractionPath.exists_uniform_unital_normal_transfer_bound Q.bondDimension
+      fun γ hγ ↦ ⟨Dγ ⟨γ, hγ⟩, hBoundγ ⟨γ, hγ⟩, Bγ ⟨γ, hγ⟩, hBγGL ⟨γ, hγ⟩⟩
+  exact ⟨r, hr.le, hr1, fun t ↦
+    hBound t t.property (Dγ t) (hDγ t) (Bγ t) (hBγInj t).isNormal (hBγU t) (hBγGL t)⟩
 
 end PointwiseTransferL2
 

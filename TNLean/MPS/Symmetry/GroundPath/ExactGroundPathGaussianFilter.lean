@@ -109,18 +109,7 @@ structure GappedMPSGroundLinePath (d : ℕ) where
   nonzero : ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ N : ℕ, 2 ≤ N →
     (MPTensor.mpv (tensor γ) : (Fin N → Fin d) → ℂ) ≠ 0
   /-- At every ring length at least two, the least-energy eigenspace is the MPS line. -/
-  ground_line : ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (N : ℕ) (_hN : 2 ≤ N),
-    haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-      (E : ℂ) ∈
-          spectrum ℂ (Interaction.translationInvariant N (interaction γ)).hamiltonian ∧
-      (∀ z ∈ spectrum ℂ
-          (Interaction.translationInvariant N (interaction γ)).hamiltonian,
-        E ≤ z.re) ∧
-      LinearMap.ker (Matrix.toEuclideanLin
-        ((Interaction.translationInvariant N (interaction γ)).hamiltonian -
-          (E : ℂ) • 1)) =
-        Submodule.span ℂ
-          {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (MPTensor.mpv (tensor γ))}
+  ground_line : ∀ γ ∈ Set.Icc (0 : ℝ) 1, IsUniqueGroundLine (interaction γ) (tensor γ)
 
 /-- Zero-pad an `MPSTensor d D` to bond dimension `M` (`D ≤ M`) in the top-left `D × D` block.
 Preserves `mpv` verbatim at every positive chain length `N ≥ 1`. -/

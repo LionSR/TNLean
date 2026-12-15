@@ -30,7 +30,6 @@ set_option linter.mathlibStandardSet true
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
-open TNLean.MPS.MPOPointwiseGroundPathClass (IsUniqueGroundLine)
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
 
 namespace MPSTensor.MPOSymmetry
@@ -912,7 +911,7 @@ theorem actionLMatrixGaugeEquiv_endpoints_repS3
     {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
     (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
     (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
-    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
+    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
     (Q : FusionPointwiseNormalMPSGroundPath P) (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
     (hEnd₀ : IsUniqueGroundLine h₀ (rotatePhysical E₀ A₀))
     (hEnd₁ : IsUniqueGroundLine h₁ (rotatePhysical E₁ A₁))

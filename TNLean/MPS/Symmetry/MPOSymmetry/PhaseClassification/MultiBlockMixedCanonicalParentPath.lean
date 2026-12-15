@@ -11,7 +11,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPeriodicAdj
 /-!
 # Three-stage canonical parent path on `JointMixedPhysical`
 
-Constructs the three-stage piecewise-linear `FusionMPOSymmetricGappedPath` and
+Constructs the three-stage piecewise-linear `MPOSymmetricGappedPath` and
 `MultiBlockFusionPointwiseNormalMPSGroundPath s` joining the literal canonical two-site parents of
 the left and right embedded multi-block endpoints directly on `JointMixedPhysical d₀ d₁ D₀ D₁`:
 
@@ -25,7 +25,7 @@ the left and right embedded multi-block endpoints directly on `JointMixedPhysica
 2. **Three-stage constructive path (`jointMixedCanonicalParentAttachmentPath`,
    `jointMixedThreeStageAttachmentPath_toMultiBlockPointwise`,
    `jointMixedCanonicalParentAttachmentPath_toMultiBlockPointwise`):** glues the three stages into
-   a `FusionMPOSymmetricGappedPath` and upgrades any such path (unweighted or weighted) to a
+   a `MPOSymmetricGappedPath` and upgrades any such path (unweighted or weighted) to a
    `MultiBlockFusionPointwiseNormalMPSGroundPath s` of bond bound
    `max 1 (Finset.univ.sup fun x ↦ D₀ x + D₁ x)`.
 
@@ -402,7 +402,7 @@ private def mb_convex_path {r d : ℕ} {χ : Fin r → ℕ}
       Commute (translationInvariant N h₀).hamiltonian (mpo (J a) N))
     (hComm₁ : ∀ a (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
       Commute (translationInvariant N h₁).hamiltonian (mpo (J a) N)) :
-    FusionMPOSymmetricGappedPath J h₀ h₁ where
+    MPOSymmetricGappedPath J h₀ h₁ where
   interaction := f
   interaction_zero := by simp [hf]
   interaction_one := by simp [hf]
@@ -439,7 +439,7 @@ def jointMixedEndpointAttachmentLeftPath {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin 
         (toTensorFromBlocks (μ := fun _ ↦ 1)
           (fun x ↦ rotatePhysical (jointMixedPhysicalEmbeddingLeft d₀ d₁ D₀ D₁) (A₀ x)))
         2))).hamiltonian (mpo (J a) N)) :
-    FusionMPOSymmetricGappedPath J (jointMixedEndpointParentInteraction A₀ A₁ 0)
+    MPOSymmetricGappedPath J (jointMixedEndpointParentInteraction A₀ A₁ 0)
       (LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := fun _ ↦ 1)
         (fun x ↦ rotatePhysical (jointMixedPhysicalEmbeddingLeft d₀ d₁ D₀ D₁) (A₀ x))) 2)) :=
   mb_convex_path J _ _ (jointMixedEndpointAttachment A₀ A₁ false)
@@ -474,7 +474,7 @@ def jointMixedEndpointAttachmentRightPath {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin
         (toTensorFromBlocks (μ := fun _ ↦ 1)
           (fun x ↦ rotatePhysical (jointMixedPhysicalEmbeddingRight d₀ d₁ D₀ D₁) (A₁ x)))
         2))).hamiltonian (mpo (J a) N)) :
-    FusionMPOSymmetricGappedPath J (jointMixedEndpointParentInteraction A₀ A₁ 1)
+    MPOSymmetricGappedPath J (jointMixedEndpointParentInteraction A₀ A₁ 1)
       (LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := fun _ ↦ 1)
         (fun x ↦ rotatePhysical (jointMixedPhysicalEmbeddingRight d₀ d₁ D₀ D₁) (A₁ x))) 2)) :=
   mb_convex_path J _ _ (jointMixedEndpointAttachment A₀ A₁ true)
@@ -513,7 +513,7 @@ def jointMixedEndpointAttachmentRightPath {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin
     hCommExt hCommCan
 
 /-- **Symmetry-generic pointwise unital-normal realization of a three-stage attachment path:**
-upgrades any `FusionMPOSymmetricGappedPath J` whose interaction at every `γ ∈ [0, 1]` is either a
+upgrades any `MPOSymmetricGappedPath J` whose interaction at every `γ ∈ [0, 1]` is either a
 left attachment, a right attachment, or an interior interaction with one-site spanning exact
 `J`-covariant ground space of block dimensions `D₀ x + D₁ x` to a
 `MultiBlockFusionPointwiseNormalMPSGroundPath s` of bond bound
@@ -523,7 +523,7 @@ def jointMixedThreeStageAttachmentPath_toMultiBlockPointwise {r s d₀ d₁ : �
     {D₀ D₁ : Fin s → ℕ} {χ : Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ} (hs : 0 < s)
     {J : ∀ a : Fin r, MPOTensor (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (χ a)}
     {h₀ h₁ : MPOTensor.ChainOperator (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2}
-    (P : FusionMPOSymmetricGappedPath J h₀ h₁)
+    (P : MPOSymmetricGappedPath J h₀ h₁)
     (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
     (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1)
     (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x)
@@ -673,7 +673,7 @@ def jointMixedThreeStageAttachmentPath_toMultiBlockPointwise {r s d₀ d₁ : �
         VR WR hActR
     · exact hmk (fun x ↦ Nat.add_pos_left (hD₀ x) (D₁ x)) hDsum_le C hSpanC hGSC VC WC hActC
 
-/-- **Three-stage `FusionMPOSymmetricGappedPath` joining literal embedded canonical two-site parents
+/-- **Three-stage `MPOSymmetricGappedPath` joining literal embedded canonical two-site parents
 on `JointMixedPhysical`:** under simultaneous one-site spanning `WordTupleSpanTop A₀ 1`,
 `WordTupleSpanTop A₁ 1`, `0 < s`, positive bond dimensions, and `DualBlockEndpointGaugeData`, glues
 the reversed left attachment, the continuous extended joint mixed path, and the right attachment.
@@ -699,7 +699,7 @@ def jointMixedCanonicalParentAttachmentPath {r s d₀ d₁ : ℕ} {D₀ D₁ : F
       (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
       (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a))
       (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a))) :
-    FusionMPOSymmetricGappedPath
+    MPOSymmetricGappedPath
       (fun a ↦ jointMixedMPO (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a))
       (LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := fun _ ↦ 1)
         (fun x ↦ rotatePhysical (jointMixedPhysicalEmbeddingLeft d₀ d₁ D₀ D₁) (A₀ x))) 2))
@@ -723,7 +723,7 @@ def jointMixedCanonicalParentAttachmentPath {r s d₀ d₁ : ℕ} {D₀ D₁ : F
         WFz₀ WFz₁ VA₀ VA₁ WA₀ WA₁).exists_exact_action_lMatrix_eq h₀
       exact hamiltonian_parentInteraction_toTensorFromBlocks_commute_mpo_of_biorthogonal
         J hstar _ VL WL hActL a hN)
-  have hStageM : FusionMPOSymmetricGappedPath J (jointMixedEndpointParentInteraction A₀ A₁ 0)
+  have hStageM : MPOSymmetricGappedPath J (jointMixedEndpointParentInteraction A₀ A₁ 0)
       (jointMixedEndpointParentInteraction A₀ A₁ 1) :=
     { interaction := jointMixedEndpointParentInteraction A₀ A₁
       interaction_zero := rfl
@@ -815,10 +815,10 @@ def jointMixedCanonicalParentAttachmentPath_toMultiBlockPointwise {r s d₀ d₁
     fun γ _ ↦ ?_
   unfold jointMixedCanonicalParentAttachmentPath
   dsimp only
-  rcases FusionMPOSymmetricGappedPath.trans_mem _ _ γ with ⟨t, ht, heq⟩ | ⟨u, _, heq⟩
+  rcases MPOSymmetricGappedPath.trans_mem _ _ γ with ⟨t, ht, heq⟩ | ⟨u, _, heq⟩
   · exact Or.inl ⟨1 - t, Set.Icc.one_sub_mem ht, heq⟩
   · rw [heq]
-    rcases FusionMPOSymmetricGappedPath.trans_mem _ _ u with ⟨t, ht, heq'⟩ | ⟨t, ht, heq'⟩
+    rcases MPOSymmetricGappedPath.trans_mem _ _ u with ⟨t, ht, heq'⟩ | ⟨t, ht, heq'⟩
     · rw [heq']
       by_cases ht0 : t = 0
       · subst ht0; exact Or.inl ⟨0, Set.left_mem_Icc.mpr zero_le_one, by
