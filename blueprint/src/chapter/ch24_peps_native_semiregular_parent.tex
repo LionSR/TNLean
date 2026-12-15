@@ -174,7 +174,9 @@ allows vertex-dependent physical tensors.
     \label{def:peps_native_inserted_matrices}
     \lean{TNLean.PEPS.torusGraphBondMatrix,
         TNLean.PEPS.torusGraphBondMatrix_right,
-        TNLean.PEPS.torusGraphBondMatrix_up}
+        TNLean.PEPS.torusGraphBondMatrix_up,
+        TNLean.PEPS.torusGraphRegularLabels,
+        TNLean.PEPS.torusGraphBondMatrix_leftRegular}
     \leanok
     Given $O^h_v$ on the rightward bond from $v=(x,y)$ and $O^v_v$ on the
     downward bond from $(x,y+1)$ to $v$, define for each ordered edge $e=(t,h)$:
@@ -186,6 +188,9 @@ allows vertex-dependent physical tensors.
         \begin{cases}(O^v_v)^T,&t=v,\\O^v_v,&t\ne v.\end{cases}
         \label{eq:peps_native_inserted_vertical}
     \end{align}
+    For left-regular group insertions $O^h_v=L_{u^h_v}$ and $O^v_v=L_{u^v_v}$,
+    since $L_g^{\mathsf T}=L_{g^{-1}}$, each ordered edge carries $L_{g_e}$
+    with the inverse group element on reversed edges.
 \end{definition}
 
 \begin{lemma}[Equality of native and inserted graph contractions]%

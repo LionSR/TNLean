@@ -30,74 +30,22 @@
     range, with its induced inner product, gives the stated isometry.
 \end{proof}
 
-\begin{definition}[Products of heterogeneous physical maps]%
-    \label{def:peps_graph_physical_product_map}
-    \lean{TNLean.PEPS.graphPhysicalProductMatrix,
-        TNLean.PEPS.graphPhysicalProductMap}
+\begin{definition}[Regular bond bundles and relative-coordinate factorization]%
+    \label{def:peps_regular_graph_bond_blocking}
+    \lean{TNLean.PEPS.regularBundleMatrix,
+        TNLean.PEPS.regularBundleMatrix_apply,
+        TNLean.PEPS.regularBundleMatrix_blocking}
     \leanok
-    For a finite vertex set and matrices $F_v:\mathbb C^{P_v}\to
-        \mathbb C^{Q_v}$, define the product physical operation by
+    Let $G$ be a finite group and $K$ a finite surplus index set. On the
+    bundled bond alphabet $X=G\times G^K$, define the simultaneous left-regular
+    permutation representation $M_g$ by $(M_g)_{x,y}=\delta_{x,gy}$. Under the
+    relative-coordinate bijection $(a,r)\mapsto(a,ar)$, its matrix entries factor
+    into one left-regular factor and an identity factor on the surplus register:
     \begin{align}
-        (\mathcal F\psi)(\tau)
-        =\sum_{\sigma\in\prod_v P_v}
-        \left(\prod_v(F_v)_{\tau_v,\sigma_v}\right)\psi(\sigma).
+        (M_g)_{(a,ar),(b,bs)}=(L_g)_{a,b}\,\delta_{r,s}.
+        \label{eq:peps_bundle_entry}
     \end{align}
-    The physical alphabets may vary independently with the vertex.
 \end{definition}
-
-\begin{lemma}[Physical operations on graph contractions]%
-    \label{thm:peps_graph_physical_support_transport}
-    \lean{TNLean.PEPS.graphPhysicalProductMatrix_mul,
-        TNLean.PEPS.graphPhysicalProductMatrix_conjTranspose,
-        TNLean.PEPS.graphPhysicalProductMap_graphBondNetwork,
-        TNLean.PEPS.graphBondNetwork_mem_range_productSiteMap,
-        TNLean.PEPS.graphBondNetwork_mem_euclideanRange_productSiteMap,
-        TNLean.PEPS.graphPhysicalProductMap_dotProduct_on_range}
-    \leanok
-    \uses{def:peps_graph_physical_product_map}
-    Let $\Gamma$ be a finite simple graph and let $T_v$ be arbitrary site
-    matrices with a common finite virtual edge alphabet. Denote the
-    contracted state by $\Psi_T$ and put $\mathcal T=\bigotimes_vT_v$.
-    Then $\Psi_T\in\operatorname{ran}\mathcal T$ and
-    $\mathcal F\Psi_T=\Psi_{FT}$. Products of physical matrices compose
-    vertexwise and their adjoints are the products of the local adjoints.
-    If $(F_vT_v)^*(F_vT_v)=T_v^*T_v$ at each vertex, then $\mathcal F$
-    preserves every inner product on $\operatorname{ran}\mathcal T$.
-\end{lemma}
-
-\begin{proof}\leanok
-    For each virtual edge assignment $\eta$, form the basis vector whose
-    incident label at $(v,e)$ is $\eta_e$. Applying $\mathcal T$ to the sum
-    of these basis vectors gives exactly $\Psi_T$, proving range membership.
-    Interchanging finite sums applies $F_v$ separately to each site column,
-    proving $\mathcal F\Psi_T=\Psi_{FT}$. The same finite product-of-sums
-    identity gives composition of product matrices. The local Gram
-    equalities therefore imply
-    $(\mathcal F\mathcal T)^*(\mathcal F\mathcal T)=\mathcal T^*\mathcal T$,
-    which gives the inner-product statement on the product range.
-\end{proof}
-
-\begin{lemma}[Unitary incident action of a regular bond bundle]%
-    \label{thm:peps_regular_bundle_incident_action}
-    \lean{TNLean.PEPS.regularBundleMatrix_apply,
-        TNLean.PEPS.graphIncidentMatrix_regularBundle_apply,
-        TNLean.PEPS.graphIncidentRepresentation_regularBundle_apply,
-        TNLean.PEPS.graphIncidentRepresentation_regularBundle_unitary}
-    \leanok
-    \uses{def:peps_regular_graph_bond_blocking}
-    For $X=G\times G^K$, the representation $M_g$ has entries
-    $(M_g)_{x,y}=\delta_{x,gy}$. On all incident coordinates at a vertex,
-    the oriented tensor action is $f(\sigma)\mapsto f(g^{-1}\sigma)$.
-    In particular this action is unitary, including vertices of degree zero.
-\end{lemma}
-
-\begin{proof}\leanok
-    On an outgoing leg, the transposed inverse gives
-    $(M_{g^{-1}})_{\eta,\sigma}=\delta_{\sigma,g\eta}$, exactly as on an
-    incoming leg. Multiplying the indicators gives simultaneous translation
-    of the full incident configuration. Translation permutes its basis and
-    hence preserves all inner products.
-\end{proof}
 
 \begin{definition}[Relative coordinates and surplus Bell states on directed multigraphs]%
     \label{def:peps_regular_multigraph_blocking}
@@ -186,7 +134,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_dependent_projector_expansion,thm:peps_dependent_incidence_sums,thm:peps_regular_graph_bond_blocking}
+    \uses{thm:peps_dependent_projector_expansion,thm:peps_dependent_incidence_sums,def:peps_regular_graph_bond_blocking}
     Bijectivity of each vertex-local coordinate permutation gives
     $U_v^*U_v=I$ and $U_vU_v^*=I$, identifies $U$ with $\bigotimes_v U_v$ up to
     regrouping, and implies inner-product preservation on the full space.
@@ -228,7 +176,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_regular_bundle_incident_action,thm:peps_dependent_product_calculus}
+    \uses{def:peps_regular_graph_bond_blocking,thm:peps_dependent_product_calculus}
     On both head and tail incidences, simultaneous left translation yields the
     indicator $\delta_{\sigma_p,g\eta_p}$, so multiplying over $p\in I_v$
     permutes the local virtual basis and preserves inner products. Writing

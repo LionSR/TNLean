@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.TorusOrientedIncidentGInjectivity
 import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
+import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
 
 /-!
@@ -32,13 +33,13 @@ local notation "TG" => torusGraph width height
 Source: SCP10, equation `eq:2d:peps-with-ug-uh`. -/
 def torusGraphBondMatrix (Oh Ov : TV → Matrix X X ℂ) (e : Edge TG) : Matrix X X ℂ :=
   match torusEdgeEquiv.symm e with
-  | .inl v => if e.1.1 = v then Oh v else (Oh v).transpose
-  | .inr v => if e.1.1 = v then (Ov v).transpose else Ov v
+  | .inl v => if e.val.1 = v then Oh v else (Oh v).transpose
+  | .inr v => if e.val.1 = v then (Ov v).transpose else Ov v
 
 omit [Fintype X] [DecidableEq X] in
 @[simp] theorem torusGraphBondMatrix_right (Oh Ov : TV → Matrix X X ℂ) (v : TV) :
     torusGraphBondMatrix Oh Ov (torusRightEdge v) =
-      if (torusRightEdge v).1.1 = v then Oh v else (Oh v).transpose := by
+      if (torusRightEdge v).val.1 = v then Oh v else (Oh v).transpose := by
   unfold torusGraphBondMatrix
   rw [show torusEdgeEquiv.symm (torusRightEdge v) = Sum.inl v from
     torusEdgeEquiv.symm_apply_apply (Sum.inl v)]
@@ -46,7 +47,7 @@ omit [Fintype X] [DecidableEq X] in
 omit [Fintype X] [DecidableEq X] in
 @[simp] theorem torusGraphBondMatrix_up (Oh Ov : TV → Matrix X X ℂ) (v : TV) :
     torusGraphBondMatrix Oh Ov (torusUpEdge v) =
-      if (torusUpEdge v).1.1 = v then (Ov v).transpose else Ov v := by
+      if (torusUpEdge v).val.1 = v then (Ov v).transpose else Ov v := by
   unfold torusGraphBondMatrix
   rw [show torusEdgeEquiv.symm (torusUpEdge v) = Sum.inr v from
     torusEdgeEquiv.symm_apply_apply (Sum.inr v)]
@@ -129,5 +130,31 @@ theorem torusBondNetwork_eq_graphInsertedBondNetwork {d : ℕ}
       (graphSiteBondEndpointEquiv η (torusUpEdge v)).2
     rw [torusGraphBondMatrix_right_apply, torusGraphBondMatrix_up_apply]
     rfl
+
+variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
+
+omit [Fintype G] [DecidableEq G] in
+/-- Native group insertions expressed on ordered graph edges. Every reversed
+edge, including a periodic seam, carries the inverse group label.
+Source: SCP10, oriented insertions, lines 1515–1525. -/
+def torusGraphRegularLabels (uh uv : TV → G) (e : Edge TG) : G :=
+  match torusEdgeEquiv.symm e with
+  | .inl v => if e.val.1 = v then uh v else (uh v)⁻¹
+  | .inr v => if e.val.1 = v then (uv v)⁻¹ else uv v
+
+/-- The inverse in the ordered group label is exactly the transpose required
+by the native matrix contraction. Source: SCP10, lines 1515–1525. -/
+theorem torusGraphBondMatrix_leftRegular (uh uv : TV → G) :
+    torusGraphBondMatrix (fun v => leftRegularMatrix G (uh v))
+        (fun v => leftRegularMatrix G (uv v)) =
+      fun e => leftRegularMatrix G (torusGraphRegularLabels uh uv e) := by
+  have ht (g : G) : (leftRegularMatrix G g).transpose = leftRegularMatrix G g⁻¹ := by
+    ext x y
+    simp only [Matrix.transpose_apply, leftRegularMatrix_apply,
+      eq_inv_mul_iff_mul_eq, eq_comm]
+  funext e
+  cases he : torusEdgeEquiv.symm e <;>
+    simp only [torusGraphBondMatrix, torusGraphRegularLabels, he] <;>
+    split_ifs <;> first | rfl | exact ht _
 
 end TNLean.PEPS

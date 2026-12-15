@@ -12,11 +12,9 @@ import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
 import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
 import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
 import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
-import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedPhysicalSupport
 import TNLean.PEPS.Injectivity.Multiplicity.GraphOpenAveragingBondState
 import TNLean.PEPS.Injectivity.Multiplicity.GraphRegularStateNonzero
 import TNLean.PEPS.Injectivity.Multiplicity.PhysicalProductRangeSupport
-import TNLean.PEPS.Injectivity.Multiplicity.RegularGraphBondBlocking
 import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondIsometry
 import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
 import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondRetraction

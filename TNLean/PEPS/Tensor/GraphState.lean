@@ -12,7 +12,6 @@ import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
 import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
 import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
 import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionGluing
-import TNLean.PEPS.Tensor.GraphState.GraphPhysicalMap
 import TNLean.PEPS.Tensor.GraphState.RegularBoundary
 import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
 import TNLean.PEPS.Tensor.GraphState.RegularBoundaryTransporter

@@ -1,23 +1,36 @@
 % SCP10, Observation 6.6, source lines 1888--1909.
 % Original-tensor normalized corollary for untwisted coarse periods at least three.
 
+\begin{lemma}[Isometric equivalence with the canonical physical support]%
+    \label{thm:peps_g_isometric_canonical_support}
+    \lean{TNLean.PEPS.IsGIsometric.exists_canonicalSupportEquiv}
+    \leanok
+    \uses{thm:peps_g_isometric_support_coordinates}
+    Let $T$ be $G$-isometric for a unitary representation $\rho$ of a finite
+    group, and put $P_\rho=|G|^{-1}\sum_g\rho(g)$. For some $c>0$, the map
+    $J=c^{-1/2}T^*$ is an isometric equivalence
+    $\operatorname{ran}T\cong\operatorname{ran}P_\rho$, with
+    $JT=\sqrt c\,P_\rho$. This support identification for
+    \cite[Observations~6.4 and~6.6]{Schuch2010PEPS} requires no surjectivity
+    onto either ambient coordinate space.
+\end{lemma}
+
+\begin{proof}\leanok
+    The normalized adjoint is already isometric on $\operatorname{ran}T$.
+    Its image is contained in $\operatorname{ran}P_\rho$ because
+    $JTu=\sqrt c\,P_\rho u$. Conversely, $P_\rho u=JT(c^{-1/2}u)$,
+    so it maps onto the canonical support.
+\end{proof}
+
 \begin{lemma}[Isometric transfer between physical realizations of one symmetry]%
     \label{thm:peps_g_isometric_physical_transport}
-    \lean{TNLean.PEPS.IsGIsometric.exists_physicalSupportTransport,
-        TNLean.PEPS.exists_graphGIsometricPhysicalSupportTransport}
+    \lean{TNLean.PEPS.IsGIsometric.exists_physicalSupportTransport}
     \leanok
-    \uses{thm:peps_g_isometric_support_coordinates,thm:peps_graph_physical_support_transport}
+    \uses{thm:peps_g_isometric_support_coordinates}
     Let $A,B$ be G-isometric physical maps for the same finite-dimensional
     unitary representation of a finite group. There are $c_A,c_B>0$ and a
     physical map $F$ such that $FA=\sqrt{c_A/c_B}\,B$, and $F$ preserves
-    inner products on $\operatorname{ran}A$. For finite graph tensors with
-    this property at every vertex, the product of the local maps restricts
-    to an isometry $I$ on the product physical range, with
-    \begin{align}
-        I\Psi_A=\left(\prod_v\sqrt{c_{A,v}/c_{B,v}}\right)\Psi_B.
-    \end{align}
-    The graph states are their bond contractions. All local physical
-    alphabets may vary with the vertex.
+    inner products on $\operatorname{ran}A$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -26,9 +39,6 @@
     so G-isometry of $B$ and isometry of $J_A$ imply
     $\langle Fx,Fy\rangle=\langle x,y\rangle$, and
     $FA=\sqrt{c_A/c_B}\,BP_\rho=\sqrt{c_A/c_B}\,B$.
-    The local column Gram equalities imply the same inner-product equality
-    for the product physical map on the product range. Expanding its action
-    on the graph contraction gives the displayed state equality.
 \end{proof}
 
 \begin{definition}[Physical tensor product of coefficient vectors]%
@@ -62,81 +72,9 @@
     normalized equality.
 \end{proof}
 
-\begin{definition}[Original coarse physical registers and scale]%
-    \label{def:peps_two_by_two_original_output}
-    \lean{TNLean.PEPS.twoByTwoOriginalOutputRegrouping,
-        TNLean.PEPS.twoByTwoOriginalScale}
-    \leanok
-    Let $\Gamma$ be the coarse torus graph. At each coarse vertex, retain
-    the original physical label $s_v$ and every relative surplus half-edge
-    label $r_{v,e}$. Their full physical space is identified unitarily with
-    the tensor product of the original coarse physical space and the surplus
-    space. For positive site factors $c_{A,v},c_{B,v}$ put
-    \begin{align}
-        R=\left(\prod_v\frac{\sqrt{c_{A,v}}}{\sqrt{c_{B,v}}}\right)
-        (\sqrt{|G|})^{|E(\Gamma)|}.
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Positivity and Bell normalization]%
-    \label{thm:peps_two_by_two_original_scale}
-    \lean{TNLean.PEPS.norm_regularGraphNormalizedBell,
-        TNLean.PEPS.twoByTwoOriginalScale_pos}
-    \leanok
-    \uses{def:peps_two_by_two_original_output}
-    The scale $R$ is strictly positive. The residual graph Bell product
-    $\Omega$ has Hilbert norm one.
-\end{lemma}
-
-\begin{proof}\leanok
-    Every square root and every denominator is positive. Each surplus
-    equality vector has its inverse-square-root dimension normalization,
-    so their product has squared norm one and hence norm one.
-\end{proof}
-
-\begin{lemma}[Normalized renormalization with the original tensor]%
-    \label{thm:peps_two_by_two_original_normalized}
-    \lean{TNLean.PEPS.exists_regularTwoByTwoOriginalTensorIsometry}
-    \leanok
-    \uses{thm:peps_g_isometric_physical_transport,thm:peps_two_by_two_bundled_isometry,thm:peps_two_by_two_fine_support,thm:peps_physical_state_normalization,thm:peps_two_by_two_original_scale,thm:peps_regular_graph_surplus_isometry,thm:peps_regular_graph_surplus_factorization,thm:peps_two_by_two_nonzero}
-    Let $A$ be a regular G-isometric four-leg tensor for any finite group
-    and any finite physical alphabet. Suppose the two coarse periods are
-    at least three and every torus bond is untwisted. Let $\Psi_f$ be its
-    state on the doubled fine torus and $\Psi_c$ its state
-    with the same original tensor on the coarse torus. Both states are
-    nonzero. There are positive block and target site factors, local
-    physical maps $F_v$, and an isometry $I$ on the derived fine physical
-    support such that
-    \begin{align}
-        I\Psi_f         & =R\,\Psi_c\otimes\Omega,      \\
-        I\widehat\Psi_f & =\widehat\Psi_c\otimes\Omega.
-    \end{align}
-    The complete physical operation consists of four-site physical
-    grouping, the product of the maps $F_v$, and regrouping of the original
-    and surplus output registers. The Bell state has norm one, and no
-    ambient physical surjectivity is assumed. This is the untwisted
-    periodic specialization of
-    \cite[Observation~6.6]{Schuch2010PEPS}, with the original coarse tensor.
-\end{lemma}
-
-\begin{proof}\leanok
-    The four-site block tensors are G-isometric from fine-site
-    isometry. The target is the original tensor with its surplus identity
-    registers, which is G-isometric for the same bundled representation.
-    The physical-support isometry gives the first equality, with one ratio
-    of local positive factors per block. The target graph contraction
-    factors into the original coarse contraction and surplus equality
-    vectors. Normalizing the latter contributes the Bell factor in $R$.
-    The identity closure sector proves nonvanishing of both original
-    states. Their exact isometric norm relation then gives the second
-    equality.
-\end{proof}
-
-The simple-graph specialization of
-Lemma~\ref{thm:peps_two_by_two_original_normalized} requires both coarse
-periods to be at least three. Moving to directed multigraphs lifts both the
-surplus-site original-tensor transport and the two-by-two original-tensor
-fixed-point theorem to all positive coarse periods.
+Moving to directed multigraphs establishes both the surplus-site
+original-tensor transport and the two-by-two original-tensor fixed-point
+theorem uniformly for all positive coarse periods $w,h\ge 1$.
 
 \begin{definition}[Directed-multigraph surplus site and output regrouping]%
     \label{def:peps_regular_multigraph_surplus_site}
@@ -247,7 +185,12 @@ fixed-point theorem to all positive coarse periods.
 
 \begin{definition}[All-period labelled-torus block coordinates and fine support]%
     \label{def:peps_two_by_two_multigraph_coordinates}
-    \lean{TNLean.PEPS.torusLabelledFourLegSite,
+    \lean{TNLean.PEPS.pairUnitBundleEquiv,
+        TNLean.PEPS.regularBundleMatrix_unit_eq_paired,
+        TNLean.PEPS.twoByTwoPhysicalRegroupingIsometry,
+        TNLean.PEPS.twoByTwoPhysicalRegroupingIsometry_apply,
+        TNLean.PEPS.twoByTwoFineState,
+        TNLean.PEPS.torusLabelledFourLegSite,
         TNLean.PEPS.twoByTwoLabelledBoundaryEquiv,
         TNLean.PEPS.twoByTwoBundledLabelledSite,
         TNLean.PEPS.twoByTwoMultigraphFinePhysicalSupport,
@@ -255,7 +198,7 @@ fixed-point theorem to all positive coarse periods.
         TNLean.PEPS.twoByTwoMultigraphSupportedClosure,
         TNLean.PEPS.twoByTwoMultigraphOriginalScale}
     \leanok
-    \uses{def:peps_two_by_two_bundle_coordinates,def:peps_two_by_two_fine_support}
+    \uses{def:peps_regular_graph_bond_blocking,def:peps_regular_multigraph_blocking}
     For arbitrary positive coarse periods $w,h\ge1$, equip the labelled torus
     multigraph $\mathcal T_{w,h}$ (retaining all $2wh$ horizontal and vertical
     bonds, including self-loops at period~$1$ and parallel bonds at period~$2$)
@@ -318,11 +261,9 @@ fixed-point theorem to all positive coarse periods.
     untwisted states for all $w,h\ge1$.
 \end{proof}
 
-Theorem~\ref{thm:peps_two_by_two_multigraph_original_normalized} eliminates the
-$w,h\ge3$ coarse-period restriction of
-Lemma~\ref{thm:peps_two_by_two_original_normalized}, establishing the untwisted
-original-tensor fixed-point identity for all positive coarse periods
-$w,h\ge1$. We next remove the homogeneous-tensor hypothesis as well, proving
+Theorem~\ref{thm:peps_two_by_two_multigraph_original_normalized} establishes
+the untwisted original-tensor fixed-point identity uniformly for all positive
+coarse periods $w,h\ge1$. We next remove the homogeneous-tensor hypothesis as well, proving
 site-dependent depth-1 ambient unitary $2\times2$ renormalization across closed
 twisted tori, open-boundary rectangles, and horizontally twisted cylinders,
 together with disordered-to-fixed-point ground-sector conjugation.

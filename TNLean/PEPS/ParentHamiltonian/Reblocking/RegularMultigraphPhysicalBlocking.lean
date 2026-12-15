@@ -4,7 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
-import TNLean.PEPS.Injectivity.Multiplicity.RegularGraphBondBlocking
+import QICLean.Representation.Permutation.RegularBlocking
+import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
+import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+import QICLean.Algebra.Kronecker.MaximallyEntangled
 import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 import TNLean.PEPS.Injectivity.Boundary.PhysicalStateNormalization
 
@@ -52,6 +55,38 @@ namespace TNLean.PEPS
 
 open DependentBondNetwork
 
+section RegularBundleMatrix
+
+variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
+variable (K : Type*) [Fintype K] [DecidableEq K]
+
+/-- Simultaneous regular translation on one distinguished bond and a finite
+family of additional bonds. Source: SCP10, lines 1830–1848. -/
+def regularBundleMatrix : G →* Matrix (G × (K → G)) (G × (K → G)) ℂ :=
+  Matrix.permMatrixHom.comp (MulAction.toPermHom G (G × (K → G)))
+
+/-- The bundled representation is simultaneous translation in the physical
+coordinate basis. Source: SCP10, lines 1830–1848. -/
+theorem regularBundleMatrix_apply (g : G) (x y : G × (K → G)) :
+    regularBundleMatrix K g x y = if x = g • y then 1 else 0 := by
+  simp [regularBundleMatrix, Matrix.permMatrixHom_apply, Equiv.Perm.permMatrix,
+    PEquiv.toMatrix_apply, MulAction.toPerm_symm_apply, eq_inv_smul_iff, eq_comm]
+
+/-- The explicit physical relative coordinates separate the matrix element
+into one regular factor and an identity factor. Source: SCP10, lines 1840–1873. -/
+theorem regularBundleMatrix_blocking (g : G) (x y : G × (K → G)) :
+    regularBundleMatrix K g (RegularRepresentation.blockingFamilyEquiv K x)
+        (RegularRepresentation.blockingFamilyEquiv K y) =
+      leftRegularMatrix G g x.1 y.1 * (if x.2 = y.2 then 1 else 0) := by
+  rw [regularBundleMatrix_apply, leftRegularMatrix_apply]
+  have he : RegularRepresentation.blockingFamilyEquiv K x =
+      g • RegularRepresentation.blockingFamilyEquiv K y ↔ x.1 = g * y.1 ∧ x.2 = y.2 := by
+    rw [← RegularRepresentation.blockingFamilyEquiv_smul,
+      Equiv.apply_eq_iff_eq, Prod.mk.injEq]
+  simp only [he, ite_zero_mul_ite_zero, mul_one]
+
+end RegularBundleMatrix
+
 section RelativeCoordinates
 
 variable {Vertex Edge : Type*} (tail head : Edge → Vertex)
@@ -65,7 +100,7 @@ def regularMultigraphLocalBlockingEquiv (v : Vertex) :
       (LocalConfig tail head (fun _ => G) v ×
         LocalConfig tail head (fun e => K e → G) v) where
   toFun σ := (fun p => (σ p).1, fun p => (σ p).1⁻¹ • (σ p).2)
-  invFun τ p := RegularRepresentation.blockingFamilyEquiv (K p.1.1) (τ.1 p, τ.2 p)
+  invFun τ p := RegularRepresentation.blockingFamilyEquiv (K p.val.1) (τ.1 p, τ.2 p)
   left_inv σ := by funext p; simp [RegularRepresentation.blockingFamilyEquiv]
   right_inv τ := by
     apply Prod.ext
@@ -349,7 +384,7 @@ theorem regularMultigraphBlocking_averagingSite (h : Edge → G) :
   rw [network_averagingSite, network_averagingSite]
   have hsymm (v : Vertex) (p : IncidentEndpoint tail head v) :
       (regularMultigraphBlockingEquiv tail head K).symm σ v p =
-        RegularRepresentation.blockingFamilyEquiv (K p.1.1) (σ.1 v p, σ.2 v p) := rfl
+        RegularRepresentation.blockingFamilyEquiv (K p.val.1) (σ.1 v p, σ.2 v p) := rfl
   have hpt (q : Vertex → G) (e : Edge) :
       (regularBundleMatrix (K e) (q (head e)) * regularBundleMatrix (K e) (h e) *
           regularBundleMatrix (K e) (q (tail e))⁻¹)
@@ -441,10 +476,10 @@ theorem incidentMatrix_regularBundle_apply
         (fun e => regularBundleMatrix (K e)) v g σ η =
       if σ = g • η then 1 else 0 := by
   have h (p : IncidentEndpoint tail head v) :
-      (if p.1.2 then regularBundleMatrix (K p.1.1) g (σ p) (η p)
-        else regularBundleMatrix (K p.1.1) g⁻¹ (η p) (σ p)) =
+      (if p.val.2 then regularBundleMatrix (K p.val.1) g (σ p) (η p)
+        else regularBundleMatrix (K p.val.1) g⁻¹ (η p) (σ p)) =
           if σ p = g • η p then 1 else 0 := by
-    cases p.1.2
+    cases p.val.2
     · simp only [Bool.false_eq_true, ↓reduceIte, regularBundleMatrix_apply,
         eq_inv_smul_iff, eq_comm]
     · simp only [↓reduceIte, regularBundleMatrix_apply]
@@ -648,8 +683,10 @@ theorem exists_regularMultigraphPhysicalDisentangler
       regularMultigraphSupportMatrix tail head K A c v =
         LinearMap.toMatrix' ((Real.sqrt (c v) : ℂ)⁻¹ •
           coordinateAdjoint (localSiteMap tail head (fun e => G × (K e → G)) A v)) := by
-    simp only [regularMultigraphSupportMatrix, map_smul, coordinateAdjoint,
-      LinearMap.toMatrix'_toLin']
+    simp only [regularMultigraphSupportMatrix, map_smul, coordinateAdjoint]
+    change _ = (Real.sqrt (c v) : ℂ)⁻¹ •
+      LinearMap.toMatrix' (LinearMap.toMatrix' _).conjTranspose.mulVecLin
+    rw [Matrix.toMatrix'_mulVecLin]
     congr 2; ext s η
     rw [LinearMap.toMatrix'_apply, localSiteMap_apply]; simp [Pi.single_apply]
   have hlocal (v : Vertex)
@@ -695,7 +732,7 @@ theorem exists_regularMultigraphPhysicalDisentangler
         coordinateAdjoint (localSiteMap tail head (fun e => G × (K e → G)) A v))) =
         (Real.sqrt (c v) : ℂ)⁻¹ •
           coordinateAdjoint (localSiteMap tail head (fun e => G × (K e → G)) A v) from
-        Matrix.toLin'_toMatrix' _, (hacc v).1, ← localSiteMap_averagingSite]
+        LinearMap.mulVecLin_toMatrix' _, (hacc v).1, ← localSiteMap_averagingSite]
     apply LinearMap.ext; intro x; funext s
     simp only [LinearMap.smul_apply, Pi.smul_apply, smul_eq_mul, localSiteMap_apply,
       Finset.mul_sum, mul_assoc]
@@ -765,7 +802,7 @@ theorem exists_regularMultigraphPhysicalSupportIsometry
     Matrix.piKronecker (fun v s η => A v η s)
   let I0 := coordinateSupportIsometry M.mulVecLin
     (regularMultigraphPhysicalDisentangler tail head K A c) hglobal
-  have hM : LinearMap.toMatrix' M.mulVecLin = M := LinearMap.toMatrix'_toLin' M
+  have hM : LinearMap.toMatrix' M.mulVecLin = M := Matrix.toMatrix'_mulVecLin M
   have hEq : (Matrix.toEuclideanLin M).range =
       (Matrix.toEuclideanLin (LinearMap.toMatrix' M.mulVecLin)).range := by rw [hM]
   let I := I0.comp (LinearIsometryEquiv.ofEq _ _ hEq).toLinearIsometry

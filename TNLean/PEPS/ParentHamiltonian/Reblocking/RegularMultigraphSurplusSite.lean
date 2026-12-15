@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
-import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedPhysicalSupport
 
 /-!
 # Directed-multigraph surplus sites and uniform original-tensor transport
@@ -45,7 +44,7 @@ theorem network_equiv_alphabet [Fintype Vertex] [Fintype Edge] [DecidableEq Edge
     (A : (v : Vertex) → LocalConfig tail head D₁ v → Phys v → ℂ)
     (B : (e : Edge) → Matrix (D₁ e) (D₁ e) ℂ) (σ : (v : Vertex) → Phys v) :
     network tail head D₂
-        (fun v η s => A v (fun p => (E p.1.1).symm (η p)) s)
+        (fun v η s => A v (fun p => (E p.val.1).symm (η p)) s)
         (fun e x y => B e ((E e).symm x) ((E e).symm y)) σ =
       network tail head D₁ A B σ := by
   let F : EndpointConfig D₁ ≃ EndpointConfig D₂ :=
@@ -114,7 +113,7 @@ theorem exists_multigraphGIsometricPhysicalSupportTransport
   let M_A : Matrix ((v : Vertex) → Phys v) ((v : Vertex) → LocalConfig tail head D v) ℂ :=
     Matrix.piKronecker (fun v s η => A v η s)
   let I0 := coordinateSupportIsometry M_A.mulVecLin (Matrix.piKronecker F).mulVecLin hglobal
-  have hM : LinearMap.toMatrix' M_A.mulVecLin = M_A := LinearMap.toMatrix'_toLin' M_A
+  have hM : LinearMap.toMatrix' M_A.mulVecLin = M_A := Matrix.toMatrix'_mulVecLin M_A
   have hEq : (Matrix.toEuclideanLin M_A).range =
       (Matrix.toEuclideanLin (LinearMap.toMatrix' M_A.mulVecLin)).range := by rw [hM]
   let I := I0.comp (LinearIsometryEquiv.ofEq _ _ hEq).toLinearIsometry
@@ -123,7 +122,7 @@ theorem exists_multigraphGIsometricPhysicalSupportTransport
     apply localSiteMap_family_injective tail head D
     intro v
     rw [localSiteMap_physicalMapSite]
-    have hFl : Matrix.mulVecLin (F v) = Flin v := Matrix.toLin'_toMatrix' (Flin v)
+    have hFl : Matrix.mulVecLin (F v) = Flin v := LinearMap.mulVecLin_toMatrix' (Flin v)
     rw [hFl, hFA v]
     apply LinearMap.ext; intro x; funext s
     simp only [LinearMap.smul_apply, Pi.smul_apply, smul_eq_mul, localSiteMap_apply,
@@ -163,10 +162,10 @@ theorem incidentMatrix_leftRegular_apply [Fintype Edge] [DecidableEq Vertex]
     incidentMatrix tail head (fun _ => G) (fun _ => leftRegularMatrix G) v g σ η =
       if σ = g • η then 1 else 0 := by
   have h (p : IncidentEndpoint tail head v) :
-      (if p.1.2 then leftRegularMatrix G g (σ p) (η p)
+      (if p.val.2 then leftRegularMatrix G g (σ p) (η p)
         else leftRegularMatrix G g⁻¹ (η p) (σ p)) =
           if σ p = g * η p then 1 else 0 := by
-    cases p.1.2
+    cases p.val.2
     · simp only [Bool.false_eq_true, ↓reduceIte, leftRegularMatrix_apply,
         eq_inv_mul_iff_mul_eq, eq_comm]
     · simp only [↓reduceIte, leftRegularMatrix_apply]
@@ -250,7 +249,13 @@ theorem isGIsometric_regularMultigraphSurplusSite
     simp only [MulAction.toPermHom_apply, MulAction.toPerm_apply, inv_smul_smul, htrans]
   apply isGIsometric_of_coordinateAdjoint_comp hinv hc
   apply LinearMap.toMatrix'.injective
-  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, LinearMap.toMatrix'_toLin', map_smul]
+  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, map_smul]
+  rw [show Matrix.toLin' (LinearMap.toMatrix'
+        (localSiteMap tail head (fun e => G × (K e → G))
+          (regularMultigraphSurplusSite tail head K A) v))ᴴ =
+      (LinearMap.toMatrix' (localSiteMap tail head (fun e => G × (K e → G))
+        (regularMultigraphSurplusSite tail head K A) v))ᴴ.mulVecLin from rfl,
+    Matrix.toMatrix'_mulVecLin]
   rw [← localSiteMap_averagingSite]
   ext η θ
   have hL : (LinearMap.toMatrix' (localSiteMap tail head (fun e => G × (K e → G))

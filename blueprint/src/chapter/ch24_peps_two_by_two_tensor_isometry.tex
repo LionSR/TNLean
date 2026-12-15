@@ -133,17 +133,15 @@
 \begin{lemma}[Nonvanishing of the original fine and coarse states]%
     \label{thm:peps_two_by_two_nonzero}
     \lean{TNLean.PEPS.IsGIsometric.torusBondNetwork_one_ne_zero,
-        TNLean.PEPS.IsGIsometric.twoByTwoFineState_ne_zero,
-        TNLean.PEPS.IsGIsometric.graphBondNetwork_torusIncidentFamily_ne_zero}
+        TNLean.PEPS.IsGIsometric.twoByTwoFineState_ne_zero}
     \leanok
     \uses{thm:peps_g_isometry_coordinate_equiv,thm:peps_regular_torus_closure_independence}
     Let $a:G^4\times P\to\mathbb C$ be a regular $G$-isometric tensor,
     with $G$ and $P$ finite. Its homogeneous identity-closure state is
     nonzero on every torus with positive periods. In particular, the fine
-    state on a $2w\times2h$ torus is nonzero. If $w,h\geq3$, the
-    coarse graph state obtained by placing the same original tensor $a$
-    at every coarse vertex is also nonzero. Neither conclusion requires
-    surjectivity onto the ambient physical space.
+    state on a $2w\times2h$ torus and the coarse state with the same original
+    tensor $a$ on a $w\times h$ torus are both nonzero. Neither conclusion
+    requires surjectivity onto the ambient physical space.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -153,6 +151,5 @@
     same tensor with identity closures. Its squared norm is positive because
     the common centralizer contains the identity. Identity closures put
     the identity matrix on every seam, giving the asserted native bond
-    contraction. For $w,h\geq3$, its coefficient equals the incident-graph
-    contraction coefficient under the four-leg enumeration.
+    contraction.
 \end{proof}

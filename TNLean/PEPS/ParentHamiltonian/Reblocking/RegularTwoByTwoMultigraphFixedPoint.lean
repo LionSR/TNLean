@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphSurplusSite
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
-import TNLean.PEPS.ParentHamiltonian.Reblocking.TorusInsertedRegularBundles
+import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
+import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
 import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
 
 /-!
@@ -47,6 +48,31 @@ namespace TNLean.PEPS
 open DependentBondNetwork
 
 section TorusLabelledTwoByTwoFixedPoint
+
+/-- Two labels as one distinguished label and one surplus register.
+This changes only the label type, not either label's value.
+Source: SCP10, two-bond step, lines 1840–1874. -/
+def pairUnitBundleEquiv {X : Type*} : (X × X) ≃ (X × (Unit → X)) where
+  toFun x := (x.1, fun _ => x.2)
+  invFun x := (x.1, x.2 ())
+  left_inv _ := rfl
+  right_inv x := by
+    apply Prod.ext rfl
+    funext i
+    cases i
+    rfl
+
+/-- The permutation on two regular labels is the same matrix as the
+one-coordinate regular bundle, including its exact row and column indices.
+Source: SCP10, the two-bond construction, lines 1840–1873. -/
+theorem regularBundleMatrix_unit_eq_paired {G : Type*} [Group G] [Fintype G] [DecidableEq G]
+    (g : G) (x y : G × (Unit → G)) :
+    regularBundleMatrix Unit g x y = pairedLeftRegularMatrix G g
+      (pairUnitBundleEquiv.symm x) (pairUnitBundleEquiv.symm y) := by
+  rw [regularBundleMatrix_apply, pairedLeftRegularMatrix_apply]
+  have he : pairUnitBundleEquiv.symm (g • y) =
+      (g * (pairUnitBundleEquiv.symm y).1, g * (pairUnitBundleEquiv.symm y).2) := rfl
+  simp only [← he, Equiv.apply_eq_iff_eq]
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 local notation "TV" => TorusVertex width height

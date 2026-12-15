@@ -48,9 +48,9 @@ theorem regionPhysicalProductMatrix_ne_zero (R : Finset V)
     exact hF v (by ext α β; exact h α β)
   choose α β hαβ using hentry
   intro hzero
-  have h := congrFun (congrFun hzero (fun w => α w.1)) (fun w => β w.1)
-  change (∏ w : {w : V // w ∈ R}, F w.1 (α w.1) (β w.1)) = 0 at h
-  exact (Finset.prod_ne_zero_iff.mpr (fun w _ => hαβ w.1)) h
+  have h := congrFun (congrFun hzero (fun w => α w.val)) (fun w => β w.val)
+  change (∏ w : {w : V // w ∈ R}, F w.val (α w.val) (β w.val)) = 0 at h
+  exact (Finset.prod_ne_zero_iff.mpr (fun w _ => hαβ w.val)) h
 
 /-- A site mask is the placement of the regional product matrix. -/
 theorem globalProductSiteMask_eq_place [∀ v, DecidableEq (Out v)]
@@ -62,7 +62,7 @@ theorem globalProductSiteMask_eq_place [∀ v, DecidableEq (Out v)]
     ManyBody.piKronecker_eq_place (D := R) _ fun v hv ↦ by simp [productSiteMask, hv]]
   congr 1
   ext α β
-  exact Finset.prod_congr rfl fun w _ ↦ by simp [productSiteMask, w.2]
+  exact Finset.prod_congr rfl fun w _ ↦ by simp [productSiteMask, w.property]
 
 /-- The product of two site masks is the mask on the union. -/
 theorem globalProductSiteMask_mul [∀ v, Fintype (Out v)] [∀ v, DecidableEq (Out v)]
@@ -136,8 +136,8 @@ theorem regionPhysicalProductMatrix_productSiteMask_isStarProjection
 theorem place_commute_globalProductSiteMask
     (J : (v : V) → Matrix (Out v) (Out v) ℂ)
     (hJ : ∀ v, IsStarProjection (J v)) (R T : Finset V)
-    (H : Matrix ((w : {w : V // w ∈ R}) → Out w.1)
-      ((w : {w : V // w ∈ R}) → Out w.1) ℂ)
+    (H : Matrix ((w : {w : V // w ∈ R}) → Out w.val)
+      ((w : {w : V // w ∈ R}) → Out w.val) ℂ)
     (hH : IsStarProjection H)
     (hJH : regionPhysicalProductMatrix R J * H = H) :
     Commute (ManyBody.place R H) (globalProductSiteMask J T) := by
@@ -159,8 +159,8 @@ omit [Fintype V] [∀ v, DecidableEq (Out v)] in
 theorem regionPhysicalProductMatrix_mul_supported_right
     (J : (v : V) → Matrix (Out v) (Out v) ℂ)
     (hJ : ∀ v, IsStarProjection (J v)) (R : Finset V)
-    (H : Matrix ((w : {w : V // w ∈ R}) → Out w.1)
-      ((w : {w : V // w ∈ R}) → Out w.1) ℂ)
+    (H : Matrix ((w : {w : V // w ∈ R}) → Out w.val)
+      ((w : {w : V // w ∈ R}) → Out w.val) ℂ)
     (hH : IsStarProjection H)
     (hJH : regionPhysicalProductMatrix R J * H = H) :
     H * regionPhysicalProductMatrix R J = H := by
@@ -172,8 +172,8 @@ theorem regionPhysicalProductMatrix_mul_supported_right
 theorem place_mul_globalProductSiteMask_self
     (J : (v : V) → Matrix (Out v) (Out v) ℂ)
     (hJ : ∀ v, IsStarProjection (J v)) (R : Finset V)
-    (H : Matrix ((w : {w : V // w ∈ R}) → Out w.1)
-      ((w : {w : V // w ∈ R}) → Out w.1) ℂ)
+    (H : Matrix ((w : {w : V // w ∈ R}) → Out w.val)
+      ((w : {w : V // w ∈ R}) → Out w.val) ℂ)
     (hH : IsStarProjection H)
     (hJH : regionPhysicalProductMatrix R J * H = H) :
     ManyBody.place R H * globalProductSiteMask J R =
@@ -185,10 +185,10 @@ theorem place_mul_globalProductSiteMask_self
 theorem place_mul_absorbs_union
     (J : (v : V) → Matrix (Out v) (Out v) ℂ)
     (hJ : ∀ v, IsStarProjection (J v)) (R S : Finset V)
-    (H : Matrix ((w : {w : V // w ∈ R}) → Out w.1)
-      ((w : {w : V // w ∈ R}) → Out w.1) ℂ)
-    (K : Matrix ((w : {w : V // w ∈ S}) → Out w.1)
-      ((w : {w : V // w ∈ S}) → Out w.1) ℂ)
+    (H : Matrix ((w : {w : V // w ∈ R}) → Out w.val)
+      ((w : {w : V // w ∈ R}) → Out w.val) ℂ)
+    (K : Matrix ((w : {w : V // w ∈ S}) → Out w.val)
+      ((w : {w : V // w ∈ S}) → Out w.val) ℂ)
     (hH : IsStarProjection H) (hK : IsStarProjection K)
     (hJH : regionPhysicalProductMatrix R J * H = H)
     (hJK : regionPhysicalProductMatrix S J * K = K) :
@@ -219,14 +219,14 @@ theorem commute_place_of_productSiteTransport
     (A : (v : V) → Matrix (Out v) (In v) ℂ)
     (L : (v : V) → Matrix (In v) (Out v) ℂ)
     (J : (v : V) → Matrix (Out v) (Out v) ℂ)
-    (H_R : Matrix ((w : {w : V // w ∈ R}) → Out w.1)
-      ((w : {w : V // w ∈ R}) → Out w.1) ℂ)
-    (H_S : Matrix ((w : {w : V // w ∈ S}) → Out w.1)
-      ((w : {w : V // w ∈ S}) → Out w.1) ℂ)
-    (K_R : Matrix ((w : {w : V // w ∈ R}) → In w.1)
-      ((w : {w : V // w ∈ R}) → In w.1) ℂ)
-    (K_S : Matrix ((w : {w : V // w ∈ S}) → In w.1)
-      ((w : {w : V // w ∈ S}) → In w.1) ℂ)
+    (H_R : Matrix ((w : {w : V // w ∈ R}) → Out w.val)
+      ((w : {w : V // w ∈ R}) → Out w.val) ℂ)
+    (H_S : Matrix ((w : {w : V // w ∈ S}) → Out w.val)
+      ((w : {w : V // w ∈ S}) → Out w.val) ℂ)
+    (K_R : Matrix ((w : {w : V // w ∈ R}) → In w.val)
+      ((w : {w : V // w ∈ R}) → In w.val) ℂ)
+    (K_S : Matrix ((w : {w : V // w ∈ S}) → In w.val)
+      ((w : {w : V // w ∈ S}) → In w.val) ℂ)
     (hAL : ∀ v, A v * L v = J v)
     (hJ : ∀ v, IsStarProjection (J v)) (hJ0 : ∀ v, J v ≠ 0)
     (hH_R : IsStarProjection H_R) (hH_S : IsStarProjection H_S)
@@ -294,5 +294,57 @@ theorem commute_place_of_productSiteTransport
     _ = 0 := by rw [hEJ, ManyBody.place_zero]
 
 end FiniteSites
+
+section CommutingProjectorProducts
+
+/-- For two commuting idempotent matrices, a vector is fixed by their product if and only if
+it is fixed by each factor. -/
+theorem mulVec_mul_eq_self_iff_of_commute {ι : Type*} [Fintype ι]
+    {P Q : Matrix ι ι ℂ} (hP : P * P = P) (hQ : Q * Q = Q) (hPQ : Commute P Q)
+    (x : ι → ℂ) : (P * Q) *ᵥ x = x ↔ P *ᵥ x = x ∧ Q *ᵥ x = x := by
+  constructor
+  · intro h
+    constructor
+    · have hh := congrArg (fun y => P *ᵥ y) h
+      rw [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hP, h] at hh
+      exact hh.symm
+    · have hh := congrArg (fun y => Q *ᵥ y) h
+      rw [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hPQ.symm.eq,
+        Matrix.mul_assoc, hQ, h] at hh
+      exact hh.symm
+  · rintro ⟨hP, hQ⟩
+    rw [← Matrix.mulVec_mulVec, hQ, hP]
+
+/-- A finite product of pairwise-commuting orthogonal projectors is an orthogonal projector. -/
+theorem list_prod_isStarProjection_of_commute {α ι : Type*} [Fintype ι] [DecidableEq ι]
+    (l : List α) (f : α → Matrix ι ι ℂ)
+    (hp : ∀ a, IsStarProjection (f a)) (hc : ∀ a b, Commute (f a) (f b)) :
+    IsStarProjection (l.map f).prod := by
+  induction l with
+  | nil => exact IsStarProjection.one _
+  | cons a l ih =>
+    simp only [List.map_cons, List.prod_cons]
+    refine (hp a).mul ih (Commute.list_prod_right _ _ fun _ hm => ?_)
+    obtain ⟨b, -, rfl⟩ := List.mem_map.mp hm
+    exact hc a b
+
+/-- A finite product of pairwise-commuting orthogonal projectors fixes precisely the vectors
+fixed by every listed projector. -/
+theorem list_prod_mulVec_eq_self_iff_of_commute {α ι : Type*} [Fintype ι] [DecidableEq ι]
+    (l : List α) (f : α → Matrix ι ι ℂ)
+    (hp : ∀ a, IsStarProjection (f a)) (hc : ∀ a b, Commute (f a) (f b)) (x : ι → ℂ) :
+    (l.map f).prod *ᵥ x = x ↔ ∀ a ∈ l, f a *ᵥ x = x := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.map_cons, List.prod_cons]
+    have hcomm : Commute (f a) (l.map f).prod := Commute.list_prod_right _ _ fun _ hm => by
+      obtain ⟨b, -, rfl⟩ := List.mem_map.mp hm
+      exact hc a b
+    rw [mulVec_mul_eq_self_iff_of_commute (hp a).isIdempotentElem.eq
+      (list_prod_isStarProjection_of_commute l f hp hc).isIdempotentElem.eq hcomm, ih]
+    simp
+
+end CommutingProjectorProducts
 
 end TNLean.PEPS

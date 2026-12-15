@@ -194,74 +194,39 @@
     identities term by term and establish both inclusions in~(\ref{eq:peps_three_core_localization}).
 \end{proof}
 
-\begin{definition}[Core and exterior endpoint coordinates]%
-    \label{def:peps_three_block_endpoint_split}
-    \lean{TNLean.PEPS.ThreeBlockDependent.CoreEndpoint,TNLean.PEPS.ThreeBlockDependent.ExteriorEndpoint,TNLean.PEPS.ThreeBlockDependent.OpenBoundaryConfig,
-        TNLean.PEPS.ThreeBlockDependent.CoreEndpointConfig,TNLean.PEPS.ThreeBlockDependent.ExteriorEndpointConfig,TNLean.PEPS.ThreeBlockDependent.tail_mem_core,
-        TNLean.PEPS.ThreeBlockDependent.head_mem_core_iff,TNLean.PEPS.ThreeBlockDependent.exteriorEndpoint_mem_exterior,
-        TNLean.PEPS.ThreeBlockDependent.coreEndpoint_card,TNLean.PEPS.ThreeBlockDependent.exteriorEndpoint_card,
-        TNLean.PEPS.ThreeBlockDependent.assembleCoreEndpointConfig,TNLean.PEPS.ThreeBlockDependent.openBoundaryRestriction,
-        TNLean.PEPS.ThreeBlockDependent.coreEndpointLocalConfig,TNLean.PEPS.ThreeBlockDependent.assembleExteriorCutConfig,
-        TNLean.PEPS.ThreeBlockDependent.exteriorCutRestriction,TNLean.PEPS.ThreeBlockDependent.cutRestriction_assembleCoreEndpointConfig,
-        TNLean.PEPS.ThreeBlockDependent.exteriorCutRestriction_assemble,TNLean.PEPS.ThreeBlockDependent.endpointSiteEquiv_assembleCoreEndpointConfig}
-    \leanok
-    \uses{def:peps_general_three_block_geometry}
-    Partition the endpoints as $I_T\sqcup I_{V\setminus T}$ with $|I_T|=12$
-    and $|I_{V\setminus T}|=8$: every tail lies in $T$, and $h(e)\in T\iff e\in\{0,1\}$.
-    For $\eta$ on $I_T$ and $\xi$ on $I_{V\setminus T}$, write $a(\eta,\xi)$
-    for their union, $\Theta=\prod_{e\in C_0}X_e$,
-    $r_0\eta=(\eta_{e,-})_{e\in C_0}$, and $b(\theta,\xi)_{e,-}=\theta_e$,
-    $b(\theta,\xi)_{e,+}=\xi_{e,+}$ on $C_0$. Then
-    $r_{C_0}a(\eta,\xi)=b(r_0\eta,\xi)$, $b(\theta,\xi)|_{I_{V\setminus T}}=\xi$,
-    and $a(\eta,\xi)|_{I_v}=\eta|_{I_v}$ for $v\in T$.
-\end{definition}
-
 \begin{definition}[The eight-leg open contraction]%
     \label{def:peps_three_block_open_boundary}
-    \lean{TNLean.PEPS.ThreeBlockDependent.coreInteriorWeight,TNLean.PEPS.ThreeBlockDependent.cutInteriorWeight_assembleCoreEndpointConfig,
-        TNLean.PEPS.ThreeBlockDependent.openBoundaryCoeff,TNLean.PEPS.ThreeBlockDependent.openBoundaryMap,TNLean.PEPS.ThreeBlockDependent.openBoundarySpace}
+    \lean{TNLean.PEPS.ThreeBlockDependent.OpenBoundaryConfig,
+        TNLean.PEPS.ThreeBlockDependent.tail_mem_core,
+        TNLean.PEPS.ThreeBlockDependent.head_mem_core_iff,
+        TNLean.PEPS.ThreeBlockDependent.coreEndpoint_card,
+        TNLean.PEPS.ThreeBlockDependent.exteriorEndpoint_card,
+        TNLean.PEPS.ThreeBlockDependent.core_regionBoundary_card,
+        TNLean.PEPS.ThreeBlockDependent.openBoundarySpace}
     \leanok
-    \uses{def:peps_three_block_endpoint_split}
-    Put $w_0(\eta)=\delta_{\eta_{0,+},\eta_{0,-}}\delta_{\eta_{1,+},\eta_{1,-}}=w_{C_0}(a(\eta,\xi))$.
-    For an arbitrary joint boundary $X:\Theta\to\C$, define
-    \begin{align}
-        \zeta_A(X)(s) & =\sum_\eta X(r_0\eta)w_0(\eta)
-        \prod_{v\in T}A_v(\eta|_{I_v},s_v),
-        \label{eq:peps_three_block_open_boundary}
-    \end{align}
-    and set $\mathcal O_A=\operatorname{range}\zeta_A\subseteq\C^{Y_0}\otimes\C^{Y_1}\otimes\C^{Y_2}$.
-\end{definition}
-
-\begin{definition}[Summation and fixation of exterior coordinates]%
-    \label{def:peps_three_block_boundary_marginal}
-    \lean{TNLean.PEPS.ThreeBlockDependent.emptyOutsideCorePhysicalConfig,TNLean.PEPS.ThreeBlockDependent.openBoundaryMarginal,
-        TNLean.PEPS.ThreeBlockDependent.fixedExteriorCutBoundary,
-        TNLean.PEPS.ThreeBlockDependent.openBoundaryMarginal_fixedExteriorCutBoundary}
-    \leanok
-    \uses{def:peps_three_block_endpoint_split}
-    Write $*$ for the unique empty configuration in $\Sigma_{T\setminus T}$.
-    For a doubled-cut boundary $M$, set
-    $m(M)(\theta)=\sum_\xi M(b(\theta,\xi),*)$, and for a fixed exterior
-    configuration $\xi_0$, embed $X:\Theta\to\C$ by
-    $j_{\xi_0}(X)(\kappa,*)=X((\kappa_{e,-})_{e\in C_0})\delta_{\kappa|_{I_{V\setminus T}},\xi_0}$,
-    so that $m(j_{\xi_0}X)=X$.
+    \uses{def:peps_general_three_block_geometry,def:peps_three_block_regional_boundary}
+    Every tail lies in the core $T=\{0,1,2\}$, while $h(e)\in T\iff e\notin C_0$,
+    yielding $|I_T|=12$ core incidences, $|I_{V\setminus T}|=8$ auxiliary exterior
+    endpoints, and $|B_{T,C_0}|=8$ exposed exterior virtual incidences. Specializing
+    the minimal regional contraction of Definition~\ref{def:peps_three_block_regional_boundary}
+    to $Q=T$ and $C=C_0$ (with empty complementary core physical factor) defines the
+    eight-virtual-leg open-boundary range
+    $\mathcal O_A=\mathcal G_{A,T,C_0}\subseteq\C^{Y_0}\otimes\C^{Y_1}\otimes\C^{Y_2}$.
 \end{definition}
 
 \begin{lemma}[Elimination of auxiliary exterior endpoints]%
     \label{thm:peps_three_block_open_boundary_exact}
-    \lean{TNLean.PEPS.ThreeBlockDependent.sum_endpoint_eq_sum_core_exterior,
-        TNLean.PEPS.ThreeBlockDependent.coreLiftedCutMap_eq_openBoundaryMap,TNLean.PEPS.ThreeBlockDependent.coreLiftedCutSpace_eq_openBoundarySpace}
+    \lean{TNLean.PEPS.ThreeBlockDependent.coreLiftedCutSpace_eq_openBoundarySpace}
     \leanok
-    \uses{def:peps_three_core_lifted_cut,def:peps_three_block_open_boundary,def:peps_three_block_boundary_marginal}
-    Endpoint summation splits as
-    $\sum_\beta F(\beta)=\sum_\eta\sum_\xi F(a(\eta,\xi))$, giving
-    $K_{A,T,C_0}(M)=\zeta_A(m(M))$; if an exterior configuration $\xi_0$
-    exists, $\mathcal K_{A,T,C_0}=\mathcal O_A$.
+    \uses{def:peps_three_core_lifted_cut,def:peps_three_block_open_boundary,thm:peps_three_block_regional_boundary_exact}
+    If an exterior virtual configuration $\xi_0$ exists, then the full core
+    lifted cut space equals the eight-leg open-boundary range:
+    $\mathcal K_{A,T,C_0}=\mathcal O_A$.
 \end{lemma}
 \begin{proof}\leanok
-    Substituting $\beta=a(\eta,\xi)$ into~(\ref{eq:peps_three_core_lifted_cut})
-    and summing over $\xi$ yields $m(M)$ inside~(\ref{eq:peps_three_block_open_boundary}),
-    while $K_{A,T,C_0}(j_{\xi_0}X)=\zeta_A(m(j_{\xi_0}X))=\zeta_A(X)$.
+    \uses{thm:peps_three_block_regional_boundary_exact}
+    Immediate specialization of Lemma~\ref{thm:peps_three_block_regional_boundary_exact}
+    to $Q=T$ and $C=C_0$.
 \end{proof}
 
 \begin{definition}[Minimal regional endpoint coordinates]%
@@ -471,7 +436,8 @@
     $\mathcal K_{\widetilde A,R,C_L}$ and
     $\mathcal K_{\widetilde A,S,C_R}$ without restricting their joint
     boundaries. By (\ref{eq:peps_three_block_core_lifted_intersection}),
-    their intersection is the range of the eight-leg map in
-    (\ref{eq:peps_three_block_open_boundary}), whose coordinate expansion
-    is $\zeta(X)$ in (\ref{eq:peps_general_three_block_intersection}).
+    their intersection is the range of the eight-leg regional-boundary map
+    of Definition~\ref{def:peps_three_block_regional_boundary}, whose
+    coordinate expansion is $\zeta(X)$ in
+    (\ref{eq:peps_general_three_block_intersection}).
 \end{proof}

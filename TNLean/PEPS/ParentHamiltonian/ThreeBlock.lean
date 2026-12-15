@@ -10,7 +10,6 @@ Authors: TNLean contributors
 
 import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockDependentCutIntersection
 import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockGInjectiveIntersection
-import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockOpenBoundaryContraction
 import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockOpenBoundaryLocalization
 import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockOpenBoundaryRegional
 import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension

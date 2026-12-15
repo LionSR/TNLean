@@ -84,7 +84,7 @@ noncomputable def coordinateSupportIsometry (T : (ι → ℂ) →ₗ[ℂ] (κ �
   refine (JE ∘ₗ TE.range.subtype).isometryOfInner ?_
   intro x y
   have hmem (z : TE.range) : z.val.ofLp ∈ T.range := by
-    obtain ⟨u, hu⟩ := z.2
+    obtain ⟨u, hu⟩ := z.property
     refine ⟨u.ofLp, ?_⟩
     have h := congrArg WithLp.ofLp hu
     simpa only [TE, Matrix.toEuclideanLin, Matrix.toLpLin_apply,
@@ -149,7 +149,7 @@ theorem IsGIsometric.exists_canonicalSupportEquiv
     ext y
     constructor
     · rintro ⟨z, rfl⟩
-      obtain ⟨u, hu⟩ := z.2
+      obtain ⟨u, hu⟩ := z.property
       refine ⟨(Real.sqrt c : ℂ) • u, ?_⟩
       apply WithLp.ofLp_injective 2
       change (AE ((Real.sqrt c : ℂ) • u)).ofLp = (I z).ofLp
@@ -171,6 +171,52 @@ theorem IsGIsometric.exists_canonicalSupportEquiv
   refine ⟨c, hc, I.equivRange.trans (LinearIsometryEquiv.ofEq _ _ hrange), ?_, hJT⟩
   intro x
   exact hI x
+
+omit [Fintype G] [DecidableEq ι] [DecidableEq κ] in
+/-- The normalized second tensor composed with the normalized adjoint of the
+first transports their physical supports isometrically. Both positive factors
+remain explicit. Source: SCP10, Observations 6.4 and 6.6. -/
+theorem IsGIsometric.exists_physicalSupportTransport {ν : Type*} [Fintype ν] [Finite G]
+    {ρ : Representation ℂ G (ι → ℂ)}
+    {A : (ι → ℂ) →ₗ[ℂ] (κ → ℂ)} {B : (ι → ℂ) →ₗ[ℂ] (ν → ℂ)}
+    (hA : IsGIsometric ρ A) (hB : IsGIsometric ρ B)
+    (hU : ∀ g x y, star (ρ g x) ⬝ᵥ ρ g y = star x ⬝ᵥ y) :
+    ∃ ca cb : ℝ, 0 < ca ∧ 0 < cb ∧
+      ∃ F : (κ → ℂ) →ₗ[ℂ] (ν → ℂ),
+        F ∘ₗ A = ((Real.sqrt ca : ℂ) / (Real.sqrt cb : ℂ)) • B ∧
+        ∀ x ∈ A.range, ∀ y ∈ A.range, star (F x) ⬝ᵥ F y = star x ⬝ᵥ y := by
+  classical
+  let := Fintype.ofFinite G
+  obtain ⟨ca, hca, hJA, hJ⟩ := hA.exists_accessibleCoordinates hU
+  obtain ⟨cb, hcb, hBinner⟩ := hB.exists_inner_eq
+  let J := (Real.sqrt ca : ℂ)⁻¹ • coordinateAdjoint A
+  let F := (Real.sqrt cb : ℂ)⁻¹ • B ∘ₗ J
+  have hBP : B ∘ₗ ρ.averageMap = B :=
+    LinearMap.ext (apply_averageMap_of_forall_comp_eq hB.invariant)
+  change J ∘ₗ A = (Real.sqrt ca : ℂ) • ρ.averageMap at hJA
+  have hFA : F ∘ₗ A = ((Real.sqrt ca : ℂ) / (Real.sqrt cb : ℂ)) • B := by
+    simp only [F, LinearMap.comp_assoc, hJA, LinearMap.comp_smul, LinearMap.smul_comp,
+      hBP, smul_smul, div_eq_mul_inv, mul_comm]
+  have hmem (x : κ → ℂ) (hx : x ∈ A.range) : J x ∈ ρ.invariants := by
+    obtain ⟨u, rfl⟩ := hx
+    have h := LinearMap.congr_fun hJA u
+    change J (A u) = _ at h
+    rw [h]
+    exact ρ.invariants.smul_mem _ (ρ.averageMap_invariant u)
+  have hs : (Real.sqrt cb : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hcb)
+  refine ⟨ca, cb, hca, hcb, F, hFA, ?_⟩
+  intro x hx y hy
+  change star ((Real.sqrt cb : ℂ)⁻¹ • B (J x)) ⬝ᵥ
+    ((Real.sqrt cb : ℂ)⁻¹ • B (J y)) = _
+  rw [star_smul, smul_dotProduct, dotProduct_smul, hBinner _ (hmem x hx) _ (hmem y hy)]
+  simp only [smul_eq_mul, Complex.star_def, map_inv₀, Complex.conj_ofReal]
+  rw [← Complex.ofReal_sqrt_sq cb hcb.le, pow_two]
+  have hscalar : (Real.sqrt cb : ℂ)⁻¹ *
+      ((Real.sqrt cb : ℂ)⁻¹ * ((Real.sqrt cb : ℂ) * (Real.sqrt cb : ℂ) *
+        (star (J x) ⬝ᵥ J y))) = star (J x) ⬝ᵥ J y := by field_simp
+  rw [hscalar]
+  exact hJ x hx y hy
 
 end TNLean.PEPS
 end
