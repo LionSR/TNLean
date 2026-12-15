@@ -78,15 +78,15 @@ that endpoint; zero correlation length alone is not the hypothesis. -/
 theorem transferMap_pow_eq_fixedPointProj_of_subleading_eigenvalues_eq_zero
     (A : MPSTensor d D) (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (hfix : Kraus.transferMap A σ = σ)
-    (hzero : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → μ = 0)
+    (hfix : Kraus.mapLM A σ = σ)
+    (hzero : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → μ = 0)
     {n : ℕ} (hn : D ^ 2 ≤ n) :
-    Kraus.transferMap A ^ n = fixedPointProj σ (by simp [htr]) := by
+    Kraus.mapLM A ^ n = fixedPointProj σ (by simp [htr]) := by
   classical
   have : NeZero D := ⟨by rintro rfl; simp at htr⟩
   have hNT := isNormalTensor_of_isNormal_leftCanonical A hN hA
   have htr' : σ.trace ≠ 0 := by simp [htr]
-  let N := Kraus.transferMap A - fixedPointProj σ htr'
+  let N := Kraus.mapLM A - fixedPointProj σ htr'
   have hspec : ∀ z : ℂ, Module.End.HasEigenvalue N z → z = 0 := by
     intro z hz
     have hbound := norm_le_of_hasEigenvalue_transferMap_sub_fixedPointProj A hNT hA hσ htr'
@@ -96,7 +96,7 @@ theorem transferMap_pow_eq_fixedPointProj_of_subleading_eigenvalues_eq_zero
     simpa [Module.finrank_matrix, pow_two] using
       pow_finrank_eq_zero_of_eigenvalues_eq_zero N hspec
   have hnpos : 1 ≤ n := (Nat.succ_le_of_lt (pow_pos (NeZero.pos D) 2)).trans hn
-  rw [pow_eq_fixedPointProj_add_compl_pow (Kraus.transferMap A) htr'
+  rw [pow_eq_fixedPointProj_add_compl_pow (Kraus.mapLM A) htr'
     (Kraus.isTracePreservingMap_mapLM_of_isTP A hA) hfix hnpos]
   change fixedPointProj σ htr' + N ^ n = fixedPointProj σ htr'
   rw [pow_eq_zero_of_le hn hnil, add_zero]
@@ -138,10 +138,10 @@ theorem blockIsometryState_eq_mpvState_of_polarPosTensor_eq_fixedPointTensor
 private theorem transferMap_block_eq_trace_smul_of_subleading_eigenvalues_eq_zero
     (A : MPSTensor d D) (hnormal : Kraus.IsNormal A) (hA : IsLeftCanonical A)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (hfix : Kraus.transferMap A σ = σ)
-    (hzero : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → μ = 0)
+    (hfix : Kraus.mapLM A σ = σ)
+    (hzero : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → μ = 0)
     {n : ℕ} (hn : D ^ 2 ≤ n) (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (Kraus.block A n) X = X.trace • σ := by
+    Kraus.mapLM (Kraus.block A n) X = X.trace • σ := by
   rw [Kraus.transferMap_block,
     transferMap_pow_eq_fixedPointProj_of_subleading_eigenvalues_eq_zero
       A hnormal hA hσ htr hfix hzero hn]
@@ -157,8 +157,8 @@ The zero-spectrum hypothesis allows a nilpotent Jordan transient. -/
 theorem blockIsometryState_eq_mpvState_of_subleading_eigenvalues_eq_zero
     [NeZero M] (A : MPSTensor d D) (hnormal : Kraus.IsNormal A) (hA : IsLeftCanonical A)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (hfix : Kraus.transferMap A σ = σ)
-    (hzero : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → μ = 0)
+    (hfix : Kraus.mapLM A σ = σ)
+    (hzero : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → μ = 0)
     {ℓ : Fin M → ℕ} (hN : ∑ k, ℓ k = N) (hℓ : ∀ k, D ^ 2 ≤ ℓ k) :
     blockIsometryState A (fixedPointPair σ) hN = mpvState A N := by
   apply blockIsometryState_eq_mpvState_of_polarPosTensor_eq_fixedPointTensor
@@ -186,8 +186,8 @@ theorem exists_isPreparedInDepth_normalizedMPVState_of_subleading_eigenvalues_eq
     (d D : ℕ) :
     ∃ T : ℕ, ∀ (A : MPSTensor d D), Kraus.IsNormal A → IsLeftCanonical A →
       ∀ {σ : Matrix (Fin D) (Fin D) ℂ}, σ.PosDef → σ.trace = 1 →
-        Kraus.transferMap A σ = σ →
-        (∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → μ = 0) →
+        Kraus.mapLM A σ = σ →
+        (∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → μ = 0) →
         ∀ (N : ℕ) (hN0 : D ^ 2 + 3 * D + 1 ≤ N),
           letI : NeZero N := NeZero.of_pos (by omega)
           ‖mpvState A N‖ = 1 ∧

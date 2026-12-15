@@ -145,7 +145,7 @@ Source: arXiv:1708.00029, final display in the proof of `lem:blocking-arbitrary`
 theorem adjoint_block_projection (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hshift : ∀ u i, P u * A i = A i * P (u + 1)) (p : ℕ) (u : Fin m) :
-    Kraus.transferMap (fun i => (Kraus.block A p i)ᴴ) (P u) = P (u + (p : Fin m)) := by
+    Kraus.mapLM (fun i => (Kraus.block A p i)ᴴ) (P u) = P (u + (p : Fin m)) := by
   have hword (i : Fin p → α) :
       P u * Kraus.block A p i = Kraus.block A p i * P (u + (p : Fin m)) := by
     simpa only [Kraus.block_apply, List.length_ofFn, nsmul_one] using

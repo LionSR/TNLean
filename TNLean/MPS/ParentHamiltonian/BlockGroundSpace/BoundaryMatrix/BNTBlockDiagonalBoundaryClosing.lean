@@ -341,7 +341,7 @@ theorem
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, Matrix.PosDef (Λ j))
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.mapLM (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
     (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
@@ -393,7 +393,7 @@ theorem
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, Matrix.PosDef (Λ j))
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.mapLM (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
     (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
@@ -440,7 +440,7 @@ theorem
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, Matrix.PosDef (Λ j))
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.mapLM (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
     (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
@@ -473,7 +473,7 @@ theorem
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, Matrix.PosDef (Λ j))
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.mapLM (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
     (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
@@ -514,7 +514,7 @@ theorem
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, Matrix.PosDef (Λ j))
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.mapLM (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
     (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
@@ -589,7 +589,7 @@ theorem
     chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_pgvwc07_of_dualFixedPoint
       μ A hμ hr hIrr hBlocks (fun _ ↦ 1) (fun _ ↦ Matrix.PosDef.one)
         (fun j ↦ ?_) hBlk hL₀ hUnital hRange hNlarge
-  simpa [Kraus.transferMap] using hLeft j
+  simpa using hLeft j
 
 omit [DecidableEq α] in
 /-- At the source length bound, the normalized BNT block-diagonal periodic
@@ -700,6 +700,6 @@ theorem ker_parentHamiltonian_toTensorFromBlocks_eq_bntMPSVectorSpan_of_global_c
     ker_parentHamiltonian_toTensorFromBlocks_eq_bntMPSVectorSpan_pgvwc07_of_dualFixedPoint
       μ A hμ hr hIrr hBlocks (fun _ ↦ 1) (fun _ ↦ Matrix.PosDef.one)
         (fun j ↦ ?_) hBlk hL₀ hUnital hRange hNlarge
-  simpa [Kraus.transferMap] using hLeft j
+  simpa using hLeft j
 
 end MPSTensor

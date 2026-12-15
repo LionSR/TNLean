@@ -177,9 +177,9 @@ theorem exists_normalized_diagonal_dualFixedPoint (k : Fin h.r) :
 canonical sector. Source: PGVWC07, Theorem 4, lines 745–757. -/
 theorem transferMap_reindex_blockDiagonal
     (X : ∀ k, Matrix (Fin (h.dim k)) (Fin (h.dim k)) ℂ) :
-    Kraus.transferMap A (Matrix.reindex h.index h.index (Matrix.blockDiagonal' X)) =
+    Kraus.mapLM A (Matrix.reindex h.index h.index (Matrix.blockDiagonal' X)) =
       Matrix.reindex h.index h.index (Matrix.blockDiagonal' fun k =>
-        (h.weight k : ℂ) ^ 2 • Kraus.transferMap (h.blocks k) (X k)) := by
+        (h.weight k : ℂ) ^ 2 • Kraus.mapLM (h.blocks k) (X k)) := by
   classical
   have hi : ∀ i, A i * Matrix.reindex h.index h.index (Matrix.blockDiagonal' X) *
       (A i)ᴴ = Matrix.reindexLinearEquiv ℂ ℂ h.index h.index
@@ -227,7 +227,7 @@ theorem sectorProjection_ne_zero (k : Fin h.r) : h.sectorProjection k ≠ 0 := b
 /-- The transfer eigenvalue of a canonical sector projection is the square
 of its canonical weight. Source: PGVWC07, Theorem 4, lines 745–757. -/
 theorem transferMap_sectorProjection (k : Fin h.r) :
-    Kraus.transferMap A (h.sectorProjection k) =
+    Kraus.mapLM A (h.sectorProjection k) =
       (h.weight k : ℂ) ^ 2 • h.sectorProjection k := by
   classical
   unfold sectorProjection Matrix.blockProjection
@@ -246,7 +246,7 @@ theorem transferMap_sectorProjection (k : Fin h.r) :
 /-- Each squared canonical weight occurs in the actual transfer spectrum.
 Source: PGVWC07, Theorem 4, lines 745–757. -/
 theorem hasEigenvalue_weight_sq (k : Fin h.r) :
-    Module.End.HasEigenvalue (Kraus.transferMap A) ((h.weight k : ℂ) ^ 2) := by
+    Module.End.HasEigenvalue (Kraus.mapLM A) ((h.weight k : ℂ) ^ 2) := by
   apply Module.End.hasEigenvalue_of_hasEigenvector (x := h.sectorProjection k)
   exact ⟨Module.End.mem_eigenspace_iff.mpr (h.transferMap_sectorProjection k),
     h.sectorProjection_ne_zero k⟩
@@ -255,8 +255,8 @@ theorem hasEigenvalue_weight_sq (k : Fin h.r) :
 weighted eigenvalue of the actual tensor. Source: PGVWC07, Theorem 4,
 lines 745–757; this is the sector restriction used in normalized C2. -/
 theorem hasEigenvalue_of_block {k : Fin h.r} {μ : ℂ}
-    (hμ : Module.End.HasEigenvalue (Kraus.transferMap (h.blocks k)) μ) :
-    Module.End.HasEigenvalue (Kraus.transferMap A) ((h.weight k : ℂ) ^ 2 * μ) := by
+    (hμ : Module.End.HasEigenvalue (Kraus.mapLM (h.blocks k)) μ) :
+    Module.End.HasEigenvalue (Kraus.mapLM A) ((h.weight k : ℂ) ^ 2 * μ) := by
   classical
   obtain ⟨X, hX⟩ := hμ.exists_hasEigenvector
   let blocks : ∀ j, Matrix (Fin (h.dim j)) (Fin (h.dim j)) ℂ := Pi.single k X
@@ -267,7 +267,7 @@ theorem hasEigenvalue_of_block {k : Fin h.r} {μ : ℂ}
     ext a b
     have hentry := congrFun (congrFun hz (h.index ⟨k, a⟩)) (h.index ⟨k, b⟩)
     simpa [Y, blocks, Matrix.reindex_apply] using hentry
-  have hY : Kraus.transferMap A Y = ((h.weight k : ℂ) ^ 2 * μ) • Y := by
+  have hY : Kraus.mapLM A Y = ((h.weight k : ℂ) ^ 2 * μ) • Y := by
     dsimp only [Y]
     rw [h.transferMap_reindex_blockDiagonal]
     change _ = Matrix.reindex h.index h.index
@@ -288,7 +288,7 @@ PGVWC07, normalized Condition C2, lines 954–963. -/
 theorem exists_weight_eq_one
     (hRadius : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A)) = 1) :
+        (Kraus.mapLM A)) = 1) :
     ∃ k, h.weight k = 1 := by
   classical
   have hD : D ≠ 0 := by
@@ -296,7 +296,7 @@ theorem exists_weight_eq_one
     subst D
     have hMapZero :
         ((Module.End.toContinuousLinearMap (Matrix (Fin 0) (Fin 0) ℂ))
-          (Kraus.transferMap A)) = 0 := Subsingleton.elim _ _
+          (Kraus.mapLM A)) = 0 := Subsingleton.elim _ _
     rw [hMapZero, spectrum.spectralRadius_zero] at hRadius
     exact zero_ne_one hRadius
   let : NeZero D := ⟨hD⟩
@@ -312,7 +312,7 @@ theorem exists_weight_eq_one
     · subst j
       simp [Matrix.blockDiagonal'_apply_eq, Matrix.diagonal_apply, Matrix.one_apply]
     · simp [Matrix.blockDiagonal'_apply_ne _ _ _ hkj, hkj]
-  have hNorm : ‖Kraus.transferMap A 1‖ < 1 := by
+  have hNorm : ‖Kraus.mapLM A 1‖ < 1 := by
     rw [Kraus.transferMap_apply]
     simp only [Matrix.mul_one]
     rw [h.sum_mul_conjTranspose_eq, Matrix.l2_opNorm_reindex_equiv, hDiag,
@@ -324,7 +324,7 @@ theorem exists_weight_eq_one
   have hBound := (Kraus.isPositiveMap_mapLM A).spectralRadius_le_nnnorm_map_one
   have hStrict : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A)) < 1 :=
+        (Kraus.mapLM A)) < 1 :=
     lt_of_le_of_lt hBound (by exact_mod_cast hNorm)
   rw [hRadius] at hStrict
   exact lt_irrefl _ hStrict
@@ -333,21 +333,21 @@ theorem exists_weight_eq_one
 unit-weight canonical sectors. This is the multiplicity part of the generic
 Condition C2 in PGVWC07, lines 954–963. -/
 theorem weight_eq_one_unique_of_simple_fixedEigenvalue
-    (hSimple : (Kraus.transferMap A).charpoly.rootMultiplicity 1 = 1)
+    (hSimple : (Kraus.mapLM A).charpoly.rootMultiplicity 1 = 1)
     {k j : Fin h.r} (hk : h.weight k = 1) (hj : h.weight j = 1) : k = j := by
   classical
-  have hPk : h.sectorProjection k ∈ Module.End.eigenspace (Kraus.transferMap A) 1 := by
+  have hPk : h.sectorProjection k ∈ Module.End.eigenspace (Kraus.mapLM A) 1 := by
     rw [Module.End.mem_eigenspace_iff, h.transferMap_sectorProjection, hk]
     simp
-  have hPj : h.sectorProjection j ∈ Module.End.eigenspace (Kraus.transferMap A) 1 := by
+  have hPj : h.sectorProjection j ∈ Module.End.eigenspace (Kraus.mapLM A) 1 := by
     rw [Module.End.mem_eigenspace_iff, h.transferMap_sectorProjection, hj]
     simp
   have hSpan : Submodule.span ℂ {h.sectorProjection k} =
-      Module.End.eigenspace (Kraus.transferMap A) 1 := by
+      Module.End.eigenspace (Kraus.mapLM A) 1 := by
     apply Submodule.eq_of_le_of_finrank_le
       (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hPk))
     rw [finrank_span_singleton (h.sectorProjection_ne_zero k)]
-    simpa only [hSimple] using LinearMap.finrank_eigenspace_le (Kraus.transferMap A) 1
+    simpa only [hSimple] using LinearMap.finrank_eigenspace_le (Kraus.mapLM A) 1
   rw [← hSpan] at hPj
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hPj
   by_contra hkj
@@ -362,12 +362,12 @@ multiplicity convention is explained in the module docstring. -/
 theorem existsUnique_weight_eq_one_of_c2
     (hRadius : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A)) = 1)
-    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → ‖μ‖ = 1 →
-      μ = 1 ∧ (Kraus.transferMap A).charpoly.rootMultiplicity μ = 1) :
+        (Kraus.mapLM A)) = 1)
+    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ = 1 →
+      μ = 1 ∧ (Kraus.mapLM A).charpoly.rootMultiplicity μ = 1) :
     ∃! k, h.weight k = 1 := by
   obtain ⟨k, hk⟩ := h.exists_weight_eq_one hRadius
-  have hOne : Module.End.HasEigenvalue (Kraus.transferMap A) 1 := by
+  have hOne : Module.End.HasEigenvalue (Kraus.mapLM A) 1 := by
     simpa only [hk, Complex.ofReal_one, one_pow] using h.hasEigenvalue_weight_sq k
   have hSimple := (hC2 1 hOne (by simp)).2
   exact ⟨k, hk, fun j hj => (h.weight_eq_one_unique_of_simple_fixedEigenvalue hSimple hk hj).symm⟩
@@ -379,9 +379,9 @@ with normalized generic C2 at lines 954–963. -/
 theorem exists_dominantBlock_physical_limit_of_c2
     (hRadius : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A)) = 1)
-    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → ‖μ‖ = 1 →
-      μ = 1 ∧ (Kraus.transferMap A).charpoly.rootMultiplicity μ = 1) :
+        (Kraus.mapLM A)) = 1)
+    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ = 1 →
+      μ = 1 ∧ (Kraus.mapLM A).charpoly.rootMultiplicity μ = 1) :
     ∃ k, h.weight k = 1 ∧ (∀ j, h.weight j = 1 → j = k) ∧
       Filter.Tendsto (fun N => ‖mpvState A N - mpvState (h.blocks k) N‖)
         Filter.atTop (𝓝 (0 : ℝ)) := by
@@ -399,20 +399,20 @@ The block radius and irreducibility follow from its canonical conditions;
 its peripheral eigenvalues lift to those of the actual weighted tensor.
 Source: PGVWC07, Condition C2 and Theorem 6, lines 954–993. -/
 theorem isNormalTensor_of_weight_eq_one_of_c2
-    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → ‖μ‖ = 1 →
-      μ = 1 ∧ (Kraus.transferMap A).charpoly.rootMultiplicity μ = 1)
+    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ = 1 →
+      μ = 1 ∧ (Kraus.mapLM A).charpoly.rootMultiplicity μ = 1)
     {k : Fin h.r} (hk : h.weight k = 1) : IsNormalTensor (h.blocks k) := by
-  have hOne : Kraus.transferMap (h.blocks k) 1 = 1 := by
+  have hOne : Kraus.mapLM (h.blocks k) 1 = 1 := by
     simpa only [Kraus.transferMap_apply, Matrix.mul_one] using h.unital k
-  have hPeripheral : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap (h.blocks k)) μ →
+  have hPeripheral : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM (h.blocks k)) μ →
       ‖μ‖ = 1 → μ = 1 := by
     intro μ hμ hnorm
-    have hAmbient : Module.End.HasEigenvalue (Kraus.transferMap A) μ := by
+    have hAmbient : Module.End.HasEigenvalue (Kraus.mapLM A) μ := by
       simpa only [hk, Complex.ofReal_one, one_pow, one_mul] using h.hasEigenvalue_of_block hμ
     exact (hC2 μ hAmbient hnorm).1
   exact ⟨h.isIrreducibleFamily_blocks k,
     (Kraus.isPositiveMap_mapLM (h.blocks k)).spectralRadius_eq_one_of_map_one_eq_one hOne,
-    isPrimitive_of_unique_norm_one (Kraus.transferMap (h.blocks k)) 1 hOne one_ne_zero hPeripheral⟩
+    isPrimitive_of_unique_norm_one (Kraus.mapLM (h.blocks k)) 1 hOne one_ne_zero hPeripheral⟩
 
 /-- The actual weighted state has a unique dominant normal block, and its
 physical remainder tends to zero, from canonical form and normalized generic
@@ -420,9 +420,9 @@ C2 alone. Source: PGVWC07, Theorem 6, lines 954–993. -/
 theorem exists_dominantNormalBlock_physical_limit_of_c2
     (hRadius : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A)) = 1)
-    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → ‖μ‖ = 1 →
-      μ = 1 ∧ (Kraus.transferMap A).charpoly.rootMultiplicity μ = 1) :
+        (Kraus.mapLM A)) = 1)
+    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ = 1 →
+      μ = 1 ∧ (Kraus.mapLM A).charpoly.rootMultiplicity μ = 1) :
     ∃ k, h.weight k = 1 ∧ (∀ j, h.weight j = 1 → j = k) ∧
       IsNormalTensor (h.blocks k) ∧
       Filter.Tendsto (fun N => ‖mpvState A N - mpvState (h.blocks k) N‖)
@@ -457,9 +457,9 @@ theorem PGVWC07CanonicalFormData.exists_halfChainSpectrumLimit_of_c2
     (h : PGVWC07CanonicalFormData A)
     (hRadius : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A)) = 1)
-    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → ‖μ‖ = 1 →
-      μ = 1 ∧ (Kraus.transferMap A).charpoly.rootMultiplicity μ = 1) :
+        (Kraus.mapLM A)) = 1)
+    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ = 1 →
+      μ = 1 ∧ (Kraus.mapLM A).charpoly.rootMultiplicity μ = 1) :
     ∃ k : Fin h.r, h.weight k = 1 ∧ (∀ j, h.weight j = 1 → j = k) ∧
       IsNormalTensor (h.blocks k) ∧
       ∃ lam : Fin (h.dim k) → ℝ, ∃ hlam : ∀ a, 0 < lam a, (∑ a, lam a = 1) ∧

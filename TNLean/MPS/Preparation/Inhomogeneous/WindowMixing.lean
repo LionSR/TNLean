@@ -57,13 +57,13 @@ at `N` equals the cut at zero, and each actual nonwrapping interval transports i
 endpoint density to its left endpoint density. No faithful stationary state is required. -/
 theorem exists_compatible_density_family {d D N : ℕ} [NeZero D]
     (A : MPSChainTensor (Fin d) (Fin D) N)
-    (htp : ∀ i, IsTracePreservingMap (Kraus.transferMap (A i))) :
+    (htp : ∀ i, IsTracePreservingMap (Kraus.mapLM (A i))) :
     ∃ σ : ℕ → Matrix (Fin D) (Fin D) ℂ,
       (∀ i, (σ i).PosSemidef ∧ (σ i).trace = 1) ∧ σ N = σ 0 ∧
       ∀ a n (h : a + n ≤ N),
-        Kraus.transferMap (MPSChainTensor.eval (A.interval a n h)) (σ (a + n)) = σ a := by
+        Kraus.mapLM (MPSChainTensor.eval (A.interval a n h)) (σ (a + n)) = σ a := by
   classical
-  let T := Kraus.transferMap (MPSChainTensor.eval A)
+  let T := Kraus.mapLM (MPSChainTensor.eval A)
   obtain ⟨ρ, hρ, hρne, hfix⟩ := IsPositiveMap.exists_posSemidef_fixedPoint
     (E := T) (fun X hX => Kraus.transferMap_pos _ hX)
     (MPSChainTensor.trace_transferMap_eval A htp)
@@ -73,7 +73,7 @@ theorem exists_compatible_density_family {d D N : ℕ} [NeZero D]
   have hθ : θ.PosSemidef := hρ.smul (inv_nonneg_of_nonneg hρ.trace_nonneg)
   have hθtr : θ.trace = 1 := by simp [θ, hρtr]
   have hθfix : T θ = θ := by simp [θ, map_smul, hfix]
-  let Es := List.ofFn fun i => Kraus.transferMap (A i)
+  let Es := List.ofFn fun i => Kraus.mapLM (A i)
   let σ := fun a => (Es.drop a).prod θ
   have hprod : ∀ Ts : List (Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)),
       (∀ S ∈ Ts, IsPositiveMap S ∧ IsTracePreservingMap S) →
@@ -109,16 +109,16 @@ chain Gram error by the number of complete windows. The final shorter block uses
 trace preservation and complete positivity. Window-dependent minorizers are allowed. -/
 theorem norm_gram_block_sub_transport_le_of_window_domination
     {d D N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N) (s : ℕ) (_hs : 0 < s) (δ : ℝ)
-    (htp : ∀ i, IsTracePreservingMap (Kraus.transferMap (A i)))
+    (htp : ∀ i, IsTracePreservingMap (Kraus.mapLM (A i)))
     (hwindow : ∀ a (ha : a + s ≤ N), ∃ τ : Matrix (Fin D) (Fin D) ℂ,
       τ.PosSemidef ∧ τ.trace = 1 ∧
-      ChoiRectangular.choiMatrix (Kraus.transferMap
+      ChoiRectangular.choiMatrix (Kraus.mapLM
         (MPSChainTensor.eval (A.interval a s ha))) ≥
           ((δ : ℂ) / D) • (τ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) :
     ‖(physicalMatrix (MPSChainTensor.eval A))ᴴ *
         physicalMatrix (MPSChainTensor.eval A) -
-      (Kraus.transferMap (MPSChainTensor.eval A) ρ)ᵀ ⊗ₖ
+      (Kraus.mapLM (MPSChainTensor.eval A) ρ)ᵀ ⊗ₖ
         (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤ 2 * D * (1 - δ) ^ (N / s) := by
   classical
   have := Matrix.neZero_of_trace_eq_one hρtr
@@ -149,8 +149,8 @@ theorem norm_gram_block_sub_transport_le_of_window_domination
     · exact (hτ ⟨j.val, hj⟩).2.1
     · exact hρtr
   have heq (j : Fin (m + 1)) (hj : j ≠ Fin.last m) :
-      Kraus.transferMap (chainBlockTensor A hsum j) =
-        Kraus.transferMap (MPSChainTensor.eval
+      Kraus.mapLM (chainBlockTensor A hsum j) =
+        Kraus.mapLM (MPSChainTensor.eval
           (A.interval (j.val * s) s (hbound ⟨j.val, by
             have := j.isLt
             have := Fin.val_ne_of_ne hj
@@ -166,7 +166,7 @@ theorem norm_gram_block_sub_transport_le_of_window_domination
       congr 2
       apply Fin.ext
       simp [blockSite_val, hoffset]
-  have hc : ∀ j, ChoiRectangular.choiMatrix (Kraus.transferMap (chainBlockTensor A hsum j)) ≥
+  have hc : ∀ j, ChoiRectangular.choiMatrix (Kraus.mapLM (chainBlockTensor A hsum j)) ≥
       ((e j : ℂ) / D) • (ω j ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
     intro j
     by_cases hj : j = Fin.last m
@@ -194,17 +194,17 @@ theorem exists_norm_transferMatrix_interval_sub_le_of_window_domination
     (D : ℕ) [NeZero D] :
     ∃ K : ℝ, 0 < K ∧ ∀ {d N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N)
       (s : ℕ), 0 < s → ∀ δ : ℝ,
-      (∀ i, IsTracePreservingMap (Kraus.transferMap (A i))) →
+      (∀ i, IsTracePreservingMap (Kraus.mapLM (A i))) →
       (∀ a (ha : a + s ≤ N), ∃ τ : Matrix (Fin D) (Fin D) ℂ,
         τ.PosSemidef ∧ τ.trace = 1 ∧
-        ChoiRectangular.choiMatrix (Kraus.transferMap
+        ChoiRectangular.choiMatrix (Kraus.mapLM
           (MPSChainTensor.eval (A.interval a s ha))) ≥
             ((δ : ℂ) / D) • (τ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))) →
       ∃ σ : ℕ → Matrix (Fin D) (Fin D) ℂ,
         (∀ i, (σ i).PosSemidef ∧ (σ i).trace = 1) ∧ σ N = σ 0 ∧
         ∀ a n (h : a + n ≤ N),
-        ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval (A.interval a n h))) -
-          transferMatrix (Kraus.transferMap (fixedPointTensor (σ a)))‖ ≤
+        ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval (A.interval a n h))) -
+          transferMatrix (Kraus.mapLM (fixedPointTensor (σ a)))‖ ≤
             K * (1 - δ) ^ (n / s) := by
   obtain ⟨Kr, hKr, hconv⟩ := exists_norm_gram_transferMatrix_sub_le D
   have hD : (0 : ℝ) < D := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne D))
@@ -212,10 +212,10 @@ theorem exists_norm_transferMatrix_interval_sub_le_of_window_domination
   obtain ⟨σ, hσ, hcyc, htransport⟩ := exists_compatible_density_family A htp
   refine ⟨σ, hσ, hcyc, fun a n h => ?_⟩
   let B := A.interval a n h
-  have hBtp : ∀ i, IsTracePreservingMap (Kraus.transferMap (B i)) := fun i => htp _
+  have hBtp : ∀ i, IsTracePreservingMap (Kraus.mapLM (B i)) := fun i => htp _
   have hBwindow : ∀ b (hb : b + s ≤ n), ∃ τ : Matrix (Fin D) (Fin D) ℂ,
       τ.PosSemidef ∧ τ.trace = 1 ∧
-      ChoiRectangular.choiMatrix (Kraus.transferMap
+      ChoiRectangular.choiMatrix (Kraus.mapLM
         (MPSChainTensor.eval (B.interval b s hb))) ≥
           ((δ : ℂ) / D) • (τ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
     intro b hb
@@ -226,7 +226,7 @@ theorem exists_norm_transferMatrix_interval_sub_le_of_window_domination
     hBwindow (σ (a + n)) (hσ _).1 (hσ _).2
   change ‖(physicalMatrix (MPSChainTensor.eval B))ᴴ *
       physicalMatrix (MPSChainTensor.eval B) -
-      (Kraus.transferMap (MPSChainTensor.eval (A.interval a n h)) (σ (a + n)))ᵀ ⊗ₖ
+      (Kraus.mapLM (MPSChainTensor.eval (A.interval a n h)) (σ (a + n)))ᵀ ⊗ₖ
         (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤ _ at hg
   rw [htransport] at hg
   exact (hconv (MPSChainTensor.eval B) (σ a) (hσ a).1).2.trans
@@ -257,10 +257,10 @@ is handled by weakening to `η/2` before taking a logarithm. -/
 theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domination
     (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor (Fin d) (Fin D) N)
     (s : ℕ) (hs : 0 < s) {η : ℝ} (hη : 0 < η)
-    (htp : ∀ (N : ℕ) (i : Fin N), IsTracePreservingMap (Kraus.transferMap (A N i)))
+    (htp : ∀ (N : ℕ) (i : Fin N), IsTracePreservingMap (Kraus.mapLM (A N i)))
     (hwindow : ∀ (N a : ℕ) (ha : a + s ≤ N), ∃ τ : Matrix (Fin D) (Fin D) ℂ,
       τ.PosSemidef ∧ τ.trace = 1 ∧
-      ChoiRectangular.choiMatrix (Kraus.transferMap
+      ChoiRectangular.choiMatrix (Kraus.mapLM
         (MPSChainTensor.eval ((A N).interval a s ha))) ≥
           ((η : ℂ) / D) • (τ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))) :
     ∃ N₀ : ℕ, s ≤ N₀ ∧ ∃ C : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
@@ -285,7 +285,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domin
   have hr : 0 < r := div_pos (neg_pos.mpr (Real.log_neg hρ0 hρ1)) (Nat.cast_pos.mpr hs)
   have hweak : ∀ (N a : ℕ) (ha : a + s ≤ N), ∃ τ : Matrix (Fin D) (Fin D) ℂ,
       τ.PosSemidef ∧ τ.trace = 1 ∧
-      ChoiRectangular.choiMatrix (Kraus.transferMap
+      ChoiRectangular.choiMatrix (Kraus.mapLM
         (MPSChainTensor.eval ((A N).interval a s ha))) ≥
           (((η / 2 : ℝ) : ℂ) / D) • (τ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
     intro N a ha
@@ -307,8 +307,8 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domin
   have hm' : ∀ (N : ℕ) [NeZero N] {M : ℕ} (ℓ : Fin M → ℕ)
       (hN : ∑ j, ℓ j = N) (j : Fin M) (hj : 0 < ℓ j),
       ‖transferMatrix ((List.ofFn fun i : Fin (ℓ j) =>
-          Kraus.transferMap (A N (blockSite hN j i))).prod) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor
+          Kraus.mapLM (A N (blockSite hN j i))).prod) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor
           (σ N (blockSite hN j ⟨0, hj⟩).val)))‖ ≤
         (2 * K) * Real.exp (-(r * ℓ j)) := by
     intro N _ M ℓ hN j hj

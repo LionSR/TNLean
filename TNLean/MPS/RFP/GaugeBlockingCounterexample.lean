@@ -463,7 +463,7 @@ theorem cubePhaseTensor_not_isTransferIdempotent :
     ¬ IsTransferIdempotent cubePhaseTensor := by
   intro hRFP
   exact cubePhaseTensor_not_tendsto_dyadic_transferMap.2.2 ⟨
-    Kraus.transferMap cubePhaseTensor, fun ρ =>
+    Kraus.mapLM cubePhaseTensor, fun ρ =>
       tendsto_const_nhds.congr' (Filter.Eventually.of_forall fun n => by
         dsimp
         rw [hRFP.pow_eq (pow_ne_zero n (by norm_num : (2 : ℕ) ≠ 0))]

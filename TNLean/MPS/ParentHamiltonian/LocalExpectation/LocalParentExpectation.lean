@@ -68,7 +68,7 @@ Theorem 1.1 and equations (3.1)--(3.2b). -/
 theorem quasiLocalExpectation_interval_eq_zero_of_map_groundSpace_le_ker [Nonempty α]
     (A : MPTensor α (Fin D)) (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    (hfix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     (a : ℤ) (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     (hX : ((groundSpace A k).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ LinearMap.ker
         (Matrix.toEuclideanLin X)) :
@@ -84,7 +84,7 @@ lines 1996--1999. -/
 theorem IsParentInteraction.quasiLocalExpectation_interval_eq_zero [Nonempty α]
     {A : MPTensor α (Fin D)} (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    (hfix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     {X : Matrix (Fin k → α) (Fin k → α) ℂ}
     (hX : IsParentInteraction A k (Matrix.toEuclideanLin X)) (a : ℤ) :
     quasiLocalExpectation A hTP hρ hfix htr

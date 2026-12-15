@@ -217,8 +217,8 @@ to convert between blocking levels. -/
 theorem isPrimitive_transferMap_block_of_dvd
     [NeZero D]
     (A : MPTensor α (Fin D)) (p q : ℕ) (hpq : p ∣ q) (hq : 0 < q)
-    (hPrim : _root_.IsPrimitive (Kraus.transferMap (Kraus.block A p))) :
-    _root_.IsPrimitive (Kraus.transferMap (Kraus.block A q)) := by
+    (hPrim : _root_.IsPrimitive (Kraus.mapLM (Kraus.block A p))) :
+    _root_.IsPrimitive (Kraus.mapLM (Kraus.block A q)) := by
   obtain ⟨m, rfl⟩ := hpq
   -- p > 0 since p * m > 0
   have hp : 0 < p := by
@@ -226,9 +226,9 @@ theorem isPrimitive_transferMap_block_of_dvd
   -- m > 0 since p * m > 0 and p > 0
   have hm : 0 < m := Nat.pos_of_mul_pos_left hq
   -- Rewrite transfer maps as iterates of the original transfer map.
-  rw [Kraus.transferMap_block]    -- goal: IsPrimitive ((Kraus.transferMap A) ^ (p * m))
-  rw [pow_mul]                          -- goal: IsPrimitive (((Kraus.transferMap A) ^ p) ^ m)
-  -- goal: IsPrimitive ((Kraus.transferMap (block A p)) ^ m)
+  rw [Kraus.transferMap_block]    -- goal: IsPrimitive ((Kraus.mapLM A) ^ (p * m))
+  rw [pow_mul]                          -- goal: IsPrimitive (((Kraus.mapLM A) ^ p) ^ m)
+  -- goal: IsPrimitive ((Kraus.mapLM (block A p)) ^ m)
   rw [← Kraus.transferMap_block]
   exact isPrimitive_pow_of_isPrimitive _ m hm hPrim
 
@@ -265,7 +265,7 @@ theorem dvd_lcmPeriod {k : ℕ} (periods : Fin k → ℕ) (i : Fin k) :
 /-- There exists a common blocking period making all block transfer maps primitive.
 
 Given a family of blocks indexed by `Fin r`, where each block `k` has some period `p_k`
-making `Kraus.transferMap (block (blocks k) p_k)` primitive, the LCM of all `p_k`
+making `Kraus.mapLM (block (blocks k) p_k)` primitive, the LCM of all `p_k`
 serves as a universal period. -/
 theorem exists_common_blocking_all_primitive
     {r : ℕ} {dim : Fin r → ℕ}
@@ -273,16 +273,16 @@ theorem exists_common_blocking_all_primitive
     (hDim : ∀ k, 0 < dim k)
     (hPer : ∀ k, ∃ p, 0 < p ∧
       _root_.IsPrimitive
-        (Kraus.transferMap (Kraus.block (blocks k) p))) :
+        (Kraus.mapLM (Kraus.block (blocks k) p))) :
     ∃ p, 0 < p ∧ ∀ k,
       _root_.IsPrimitive
-        (Kraus.transferMap (Kraus.block (blocks k) p)) := by
+        (Kraus.mapLM (Kraus.block (blocks k) p)) := by
   classical
   -- Choose a period for each block.
   let pk : Fin r → ℕ := fun k => (hPer k).choose
   have pk_pos : ∀ k, 0 < pk k := fun k => (hPer k).choose_spec.1
   have pk_prim : ∀ k, _root_.IsPrimitive
-      (Kraus.transferMap (Kraus.block (blocks k) (pk k))) :=
+      (Kraus.mapLM (Kraus.block (blocks k) (pk k))) :=
     fun k => (hPer k).choose_spec.2
   -- Take the LCM of all periods.
   let P := lcmPeriod pk
@@ -304,10 +304,10 @@ theorem exists_common_blocking_all_primitive_of_TP_irr
     (hDim : ∀ k, 0 < dim k) :
     ∃ p, 0 < p ∧ ∀ k,
       _root_.IsPrimitive
-        (Kraus.transferMap (Kraus.block (blocks k) p)) := by
+        (Kraus.mapLM (Kraus.block (blocks k) p)) := by
   have hPer : ∀ k, ∃ p, 0 < p ∧
       _root_.IsPrimitive
-        (Kraus.transferMap (Kraus.block (blocks k) p)) := by
+        (Kraus.mapLM (Kraus.block (blocks k) p)) := by
     intro k
     have : NeZero (dim k) := ⟨Nat.ne_of_gt (hDim k)⟩
     exact exists_block_isPrimitive_of_TP_of_isIrreducibleFamily

@@ -73,9 +73,9 @@ theorem exists_canonical_nonunitary_z2_action_not_unitary_gauge :
       (V : Fin 1 → Matrix (Fin 2) (Fin (1 * 2)) ℂ)
       (W : Fin 1 → Matrix (Fin (1 * 2)) (Fin 2) ℂ),
       Kraus.IsInjective A ∧
-      Kraus.transferMap A 1 = 1 ∧
+      Kraus.mapLM A 1 = 1 ∧
       (1 : Matrix (Fin 2) (Fin 2) ℂ).PosDef ∧
-      Kraus.transferMap (fun i => (A i)ᴴ) 1 = 1 ∧
+      Kraus.mapLM (fun i => (A i)ᴴ) 1 = 1 ∧
       physicalSlice T 0 0 * physicalSlice T 0 0 = 1 ∧
       physicalSlice T 0 0 ∉ Matrix.unitaryGroup (Fin 4) ℂ ∧
       IsBiorthogonalDecomposition (MPOTensor.actTensor T A) (fun _ : Fin 1 => A) V W ∧
@@ -100,7 +100,7 @@ theorem exists_canonical_nonunitary_z2_action_not_unitary_gauge :
     simp only [canonicalMatrixUnitTensor, Equiv.symm_apply_apply, smul_smul]
     rw [← Complex.ofReal_mul, mul_inv_cancel₀ (Real.sqrt_pos.mpr (by norm_num)).ne',
       Complex.ofReal_one, one_smul]
-  have hNorm : Kraus.transferMap canonicalMatrixUnitTensor 1 = 1 := by
+  have hNorm : Kraus.mapLM canonicalMatrixUnitTensor 1 = 1 := by
     ext r s
     rw [Kraus.transferMap_apply]
     simp only [Matrix.sum_apply, Matrix.mul_one, canonicalMatrixUnitTensor]
@@ -116,7 +116,7 @@ theorem exists_canonical_nonunitary_z2_action_not_unitary_gauge :
     · norm_num
     · norm_num
     · rw [hinv_sq]; norm_num
-  have hAdjNorm : Kraus.transferMap (fun i => (canonicalMatrixUnitTensor i)ᴴ) 1 = 1 := by
+  have hAdjNorm : Kraus.mapLM (fun i => (canonicalMatrixUnitTensor i)ᴴ) 1 = 1 := by
     ext r s
     rw [Kraus.transferMap_apply]
     simp only [Matrix.sum_apply, Matrix.mul_one,

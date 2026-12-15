@@ -155,7 +155,7 @@ private theorem mb_mpo_mulVec_mpv_of_exact_action {d r s : ℕ} {χ : Fin r → 
 /-- **Multi-block regauged `actionLMatrix` sequence stability:** along a convergent sequence of
 unital normal pairwise-inequivalent multi-block tensors `B n x → b x` carrying exact biorthogonal
 action decompositions `(VA n, WA n)` with multiplicity `permuteMultiplicity σ M₀` and stationary
-densities `σs n x → τ x`, if `Kraus.transferMap (b x)` has simple eigenvalue `1` with non-unit
+densities `σs n x → τ x`, if `Kraus.mapLM (b x)` has simple eigenvalue `1` with non-unit
 spectrum inside the open unit disk and the stationary support compressions `C x = (K x)ᴴ b x K x`
 match `A₀ (σ x)` unitarily along a phase-locked bijection `σ : Equiv.Perm (Fin s)`, then there
 exist invertible multiplicity gauges `G n` such that
@@ -192,9 +192,9 @@ theorem exists_regauged_tendsto_multiBlockActionLMatrix
       (fun q : (y : Fin s) × Fin (permuteMultiplicity σ M₀ a x y) ↦ B n q.1)
       (fun q ↦ VA n a x q.1 q.2) (fun q ↦ WA n a x q.1 q.2))
     (hbU : ∀ x, Kraus.IsUnital (b x))
-    (hbDim : ∀ x, Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap (b x)) 1) = 1)
+    (hbDim : ∀ x, Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM (b x)) 1) = 1)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
-    (hbSpec : ∀ x, ∀ z ∈ spectrum ℂ (Kraus.transferMap (b x)), z ≠ 1 → ‖z‖ ≤ q)
+    (hbSpec : ∀ x, ∀ z ∈ spectrum ℂ (Kraus.mapLM (b x)), z ≠ 1 → ‖z‖ ≤ q)
     {σs : ℕ → ∀ x : Fin s, Matrix (Fin (k x)) (Fin (k x)) ℂ}
     (hσTr : ∀ n x, (σs n x).trace = 1)
     (hσFix : ∀ n x, Kraus.adjointMap (B n x) (σs n x) = σs n x)
@@ -581,7 +581,7 @@ theorem exists_perm_regauged_tendsto_multiBlockActionLMatrix_of_uniform_gap
     (hK : ∀ x, (K x).IsIsometry) (hSupport : ∀ x, K x * (K x)ᴴ = (hτPSD x).supportProj)
     {C : ∀ x : Fin s, MPSTensor d (E x)} (hC : ∀ x i, C x i = (K x)ᴴ * b x i * K x)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
-    (hSpecB : ∀ n x, ∀ z ∈ spectrum ℂ (Kraus.transferMap (B n x)), z ≠ 1 → ‖z‖ ≤ q) :
+    (hSpecB : ∀ n x, ∀ z ∈ spectrum ℂ (Kraus.mapLM (B n x)), z ≠ 1 → ‖z‖ ≤ q) :
     ∃ (σ : Equiv.Perm (Fin s)) (hM : M' = permuteMultiplicity σ M₀)
       (G : ℕ → ∀ a x y, GL (Fin (M' a x y)) ℂ),
       Tendsto (fun n ↦ hM ▸ regaugeMultiBlockLSymbols (G n) (actionLMatrix WF (VA n) (WA n)))

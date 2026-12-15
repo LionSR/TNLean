@@ -67,7 +67,7 @@ $L, R \succeq 0$. -/
 theorem IsMPU.exists_posSemidef_trace_pair_blockOp_of_sq_le [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) {k : ℕ} (hk : D * D ≤ k) :
     ∃ L R : Matrix (Fin D) (Fin D) ℂ, L.PosSemidef ∧ R.PosSemidef ∧
-      ∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp k)) X =
+      ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp k)) X =
         Matrix.trace (L * X) • R := by
   have : NeZero D := hU.neZero_bond
   obtain ⟨ρ, Φ, hpair, hE⟩ := hU.exists_transferMatrix_blockOp_eq_vecMulVec hk
@@ -84,7 +84,7 @@ theorem IsMPU.exists_posSemidef_trace_pair_blockOp_of_sq_le [Nonempty α]
 theorem IsMPU.sandwiched_sourceRanks_blockOp_eq_raw_of_three_sq_le [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) {k : ℕ} (hk : 3 * D * D ≤ k)
     {L R : Matrix (Fin D) (Fin D) ℂ}
-    (hT : ∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp k)) X =
+    (hT : ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp k)) X =
       Matrix.trace (L * X) • R) :
     r[MPOTensor.virtualSandwich L (U.blockOp k) R] = r[U.blockOp k] ∧
       ℓ[MPOTensor.virtualSandwich L (U.blockOp k) R] = ℓ[U.blockOp k] := by
@@ -102,7 +102,7 @@ of `virtualSandwich L (U.blockOp (D ^ 4)) R` equal the raw source ranks of
 theorem IsMPU.sandwiched_sourceRanks_blockOp_eq_raw_pow_four [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {L R : Matrix (Fin D) (Fin D) ℂ}
-    (hT : ∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp (D ^ 4))) X =
+    (hT : ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp (D ^ 4))) X =
       Matrix.trace (L * X) • R) :
     r[MPOTensor.virtualSandwich L (U.blockOp (D ^ 4)) R] = r[U.blockOp (D ^ 4)] ∧
       ℓ[MPOTensor.virtualSandwich L (U.blockOp (D ^ 4)) R] = ℓ[U.blockOp (D ^ 4)] := by
@@ -123,7 +123,7 @@ choice without requiring ambient `L.PosDef` or `R.PosDef`. -/
 theorem IsMPU.twoSidedSourceGrams_blockOp_posDef_of_three_sq_le [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) {k : ℕ} (hk : 3 * D * D ≤ k)
     {L R : Matrix (Fin D) (Fin D) ℂ} (hL : L.PosSemidef) (hR : R.PosSemidef)
-    (hT : ∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp k)) X =
+    (hT : ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp k)) X =
       Matrix.trace (L * X) • R)
     (S₁ : SourceCutSVD (sourceCutM₁ (U.blockOp k)) r[U.blockOp k])
     (S₂ : SourceCutSVD (sourceCutM₂ (U.blockOp k)) ℓ[U.blockOp k]) :
@@ -137,7 +137,7 @@ Holds for every bond dimension $D \ge 1$ without requiring ambient `PosDef`. -/
 theorem IsMPU.twoSidedSourceGrams_blockOp_posDef_pow_four [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {L R : Matrix (Fin D) (Fin D) ℂ} (hL : L.PosSemidef) (hR : R.PosSemidef)
-    (hT : ∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp (D ^ 4))) X =
+    (hT : ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp (D ^ 4))) X =
       Matrix.trace (L * X) • R)
     (S₁ : SourceCutSVD (sourceCutM₁ (U.blockOp (D ^ 4))) r[U.blockOp (D ^ 4)])
     (S₂ : SourceCutSVD (sourceCutM₂ (U.blockOp (D ^ 4))) ℓ[U.blockOp (D ^ 4)]) :
@@ -192,7 +192,7 @@ theorem IsMPU.exists_reducedCFIIReduction_of_trace_pair [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {k : ℕ} (hk : D * D ≤ k)
     {L R : Matrix (Fin D) (Fin D) ℂ} (hL : L.PosSemidef) (hR : R.PosSemidef)
-    (hT : ∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp k)) X =
+    (hT : ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp k)) X =
       Matrix.trace (L * X) • R)
     (hrStab : r[MPOTensor.virtualSandwich L (U.blockOp k) R] = r[U.blockOp k])
     (hℓStab : ℓ[MPOTensor.virtualSandwich L (U.blockOp k) R] = ℓ[U.blockOp k]) :
@@ -268,11 +268,11 @@ theorem IsMPU.exists_reducedCFIIReduction_of_trace_pair [Nonempty α]
       _ = (S * S⁻¹)ᴴ * (S * S⁻¹) := by
         rw [← hSS, Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
       _ = 1 := by rw [Matrix.mul_nonsing_inv _ hSdet, Matrix.conjTranspose_one, Matrix.one_mul]
-  have hTB : ∀ X, Kraus.transferMap (normalizedFlattening B) X = Matrix.trace X • Λ := fun X => by
+  have hTB : ∀ X, Kraus.mapLM (normalizedFlattening B) X = Matrix.trace X • Λ := fun X => by
     have hBflat : normalizedFlattening B = fun ij => Lf * normalizedFlattening W ij * Rt := by
       funext ij; simp only [normalizedFlattening, B, Matrix.mul_smul, Matrix.smul_mul]
-    have hconj : Kraus.transferMap (normalizedFlattening B) X =
-        Lf * Kraus.transferMap (normalizedFlattening W) (Rt * X * Rtᴴ) * Lfᴴ := by
+    have hconj : Kraus.mapLM (normalizedFlattening B) X =
+        Lf * Kraus.mapLM (normalizedFlattening W) (Rt * X * Rtᴴ) * Lfᴴ := by
       rw [hBflat]
       simp only [Kraus.transferMap_apply, Matrix.conjTranspose_mul, Matrix.mul_sum,
         Matrix.sum_mul, Matrix.mul_assoc]
@@ -282,7 +282,7 @@ theorem IsMPU.exists_reducedCFIIReduction_of_trace_pair [Nonempty α]
         Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hRtLRt, Matrix.one_mul]
     · simp only [Λ, Lf, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
         Matrix.mul_assoc]
-  have hEB : transferMatrix (Kraus.transferMap (normalizedFlattening B)) ^ 1 =
+  have hEB : transferMatrix (Kraus.mapLM (normalizedFlattening B)) ^ 1 =
       Matrix.vecMulVec Λ.vec (1 : Matrix (Fin m) (Fin m) ℂ).vec := by
     rw [pow_one]
     ext ⟨j, i⟩ ⟨l, k'⟩

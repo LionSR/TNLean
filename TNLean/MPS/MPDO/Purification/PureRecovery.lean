@@ -78,7 +78,7 @@ theorem rank_mpo_toMPOTensor (A : MPSTensor d D) (N : ℕ) :
 /-- The transfer map of the diagonal pure-state embedding is exactly the
 original MPS transfer map. -/
 @[simp] theorem toMPOTensor_transferMap (A : MPSTensor d D) :
-    Kraus.transferMap A.toMPOTensor = Kraus.transferMap A := by
+    Kraus.mapLM A.toMPOTensor = Kraus.mapLM A := by
   ext X
   rw [Kraus.transferMap_apply, Fintype.sum_prod_type, Kraus.transferMap_apply]
   simp [toMPOTensor]

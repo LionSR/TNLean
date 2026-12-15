@@ -95,7 +95,7 @@ theorem isTransferIdempotent_coisometry_reconstruction_iff
     (hReconstruct : ∀ i, A i = Uᴴ * B i * U) :
     IsTransferIdempotent A ↔ IsTransferIdempotent B := by
   have hTransfer : ∀ X,
-      Kraus.transferMap A X = Uᴴ * Kraus.transferMap B (U * X * Uᴴ) * U := by
+      Kraus.mapLM A X = Uᴴ * Kraus.mapLM B (U * X * Uᴴ) * U := by
     intro X
     simp only [Kraus.transferMap_apply, hReconstruct, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_conjTranspose]
@@ -116,7 +116,7 @@ theorem isTransferIdempotent_coisometry_reconstruction_iff
       _ = Y := by rw [hU, Matrix.one_mul, Matrix.mul_one]
   constructor
   · intro hA
-    change Kraus.transferMap B * Kraus.transferMap B = Kraus.transferMap B
+    change Kraus.mapLM B * Kraus.mapLM B = Kraus.mapLM B
     apply LinearMap.ext
     intro Y
     have hAY := LinearMap.congr_fun hA (Uᴴ * Y * U)
@@ -124,7 +124,7 @@ theorem isTransferIdempotent_coisometry_reconstruction_iff
     have h := congrArg (fun Z => U * Z * Uᴴ) hAY
     simpa only [mul_apply_eq_comp, hCancel] using h
   · intro hB
-    change Kraus.transferMap A * Kraus.transferMap A = Kraus.transferMap A
+    change Kraus.mapLM A * Kraus.mapLM A = Kraus.mapLM A
     apply LinearMap.ext
     intro X
     have hBX := LinearMap.congr_fun hB (U * X * Uᴴ)
@@ -143,11 +143,11 @@ theorem norm_eq_one_and_isTransferIdempotent_of_isNormalTensor_smul
     (hRFP : IsTransferIdempotent (fun i => c • A i)) :
     ‖c‖ = 1 ∧ IsTransferIdempotent A := by
   let : NeZero R := ⟨hA.bondDim_ne_zero⟩
-  let E := Kraus.transferMap A
+  let E := Kraus.mapLM A
   let Eclm := (Module.End.toContinuousLinearMap (Matrix (Fin R) (Fin R) ℂ)) E
   let q := c * starRingEnd ℂ c
   have hq : q ≠ 0 := mul_ne_zero hc ((map_ne_zero (starRingEnd ℂ)).2 hc)
-  have hMap : Kraus.transferMap (fun i => c • A i) = q • E := by
+  have hMap : Kraus.mapLM (fun i => c • A i) = q • E := by
     apply LinearMap.ext
     intro X
     rw [transferMap_smul]
@@ -160,7 +160,7 @@ theorem norm_eq_one_and_isTransferIdempotent_of_isNormalTensor_smul
     exact zero_ne_one hrad
   have hqEclm_ne : q • Eclm ≠ 0 := smul_ne_zero hq hEclm_ne
   have hIdem : IsIdempotentElem (q • Eclm) := by
-    have hEnd : IsIdempotentElem (Kraus.transferMap (fun i => c • A i)) := hRFP
+    have hEnd : IsIdempotentElem (Kraus.mapLM (fun i => c • A i)) := hRFP
     have hMapped := hEnd.map (Module.End.toContinuousLinearMap
       (Matrix (Fin R) (Fin R) ℂ))
     simpa only [hMap, map_smul, Eclm] using hMapped
@@ -359,7 +359,7 @@ theorem
     (ref.representative_mixedMapLM_eq_zero hRFP)
 
 private theorem mixedMapLM_copy_idempotent_iff {d D₁ D₂ D : ℕ}
-    (A : MPSTensor d D) (hA : IsTransferIdempotent A) (hA_ne : Kraus.transferMap A ≠ 0)
+    (A : MPSTensor d D) (hA : IsTransferIdempotent A) (hA_ne : Kraus.mapLM A ≠ 0)
     (h₁ : D = D₁) (h₂ : D = D₂) {c e : ℂ} (hc : ‖c‖ = 1) (he : ‖e‖ = 1) :
     IsIdempotentElem (Kraus.mixedMapLM
       (fun i ↦ c • cast (congrArg (MPSTensor d) h₁) A i)
@@ -367,7 +367,7 @@ private theorem mixedMapLM_copy_idempotent_iff {d D₁ D₂ D : ℕ}
   subst D₁
   subst D₂
   simp only [cast_eq, Kraus.mixedMapLM_smul, Kraus.mixedMapLM_self]
-  change IsIdempotentElem ((c * starRingEnd ℂ e) • Kraus.transferMap A) ↔ _
+  change IsIdempotentElem ((c * starRingEnd ℂ e) • Kraus.mapLM A) ↔ _
   have hcp : c * starRingEnd ℂ e ≠ 0 := mul_ne_zero (Complex.ne_zero_of_norm_eq_one hc)
     ((map_ne_zero (starRingEnd ℂ)).2 (Complex.ne_zero_of_norm_eq_one he))
   rw [isIdempotentElem_smul_transferMap_iff A hA hA_ne hcp]
@@ -392,12 +392,12 @@ private theorem mixedMapLM_copy_idempotent_of_eq_zero {d D₁ D₂ E₁ E₂ : �
   exact IsIdempotentElem.zero
 
 private theorem transferMap_ne_zero_of_isNormalTensor {d D : ℕ}
-    (A : MPSTensor d D) (hA : IsNormalTensor A) : Kraus.transferMap A ≠ 0 := by
+    (A : MPSTensor d D) (hA : IsNormalTensor A) : Kraus.mapLM A ≠ 0 := by
   let : NeZero D := ⟨hA.bondDim_ne_zero⟩
   intro hzero
   have hr := hA.spectral_radius_one
   change spectralRadius ℂ
-    (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (Kraus.transferMap A)) = 1 at hr
+    (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (Kraus.mapLM A)) = 1 at hr
   rw [hzero, map_zero, spectralRadius_zero] at hr
   exact zero_ne_one hr
 
@@ -426,7 +426,7 @@ private theorem scaled_regrouped_eq (data : CanonicalFormData A) (ref : data.BNT
 private theorem mixedMapLM_regrouped_pair_idempotent_iff {E₁ E₂ D₁ D₂ : ℕ}
     {B : MPSTensor d D₁} {C : MPSTensor d D₂} (h₁ : D₁ = E₁) (h₂ : D₂ = E₂)
     (hd : D₁ = D₂) (hBC : cast (congrArg (MPSTensor d) hd) B = C)
-    (hB : IsTransferIdempotent B) (hBne : Kraus.transferMap B ≠ 0)
+    (hB : IsTransferIdempotent B) (hBne : Kraus.mapLM B ≠ 0)
     {b c : ℂ} (hb : ‖b‖ = 1) (hc : ‖c‖ = 1) :
     IsIdempotentElem (Kraus.mixedMapLM
       (fun i ↦ b • cast (congrArg (MPSTensor d) h₁) B i)
@@ -595,13 +595,13 @@ theorem canonicalForm_opposite_scalar_copies_not_isTransferIdempotent :
     IsCanonicalForm A ∧ IsResidualIsometryFamily (fun _ : Fin 1 ↦ B) ∧
       ¬ IsTransferIdempotent A := by
   intro B A
-  have hB : Kraus.transferMap B = LinearMap.id := by
+  have hB : Kraus.mapLM B = LinearMap.id := by
     ext X i j
     simp [B]
   have hidemB : IsTransferIdempotent B := by
     rw [IsTransferIdempotent, hB]
     exact IsIdempotentElem.one
-  have hBne : Kraus.transferMap B ≠ 0 := by
+  have hBne : Kraus.mapLM B ≠ 0 := by
     rw [hB]
     intro h
     have hz := congrArg (fun M : Matrix (Fin 1) (Fin 1) ℂ ↦ M 0 0)
@@ -627,7 +627,7 @@ theorem canonicalForm_opposite_scalar_copies_not_isTransferIdempotent :
     rw [funext hdir] at hA
     have hpair := (isTransferIdempotent_directSumTensor_iff_pairwise_mixedMapLM_isIdempotentElem
       _).mp hA 0 1
-    have hminus : IsIdempotentElem ((-1 : ℂ) • Kraus.transferMap B) := by
+    have hminus : IsIdempotentElem ((-1 : ℂ) • Kraus.mapLM B) := by
       simpa only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val', Matrix.head_cons,
         Matrix.empty_val', Kraus.mixedMapLM_smul, Kraus.mixedMapLM_self, map_neg, map_one,
         one_mul] using hpair

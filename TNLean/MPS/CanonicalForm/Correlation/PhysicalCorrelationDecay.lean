@@ -48,13 +48,13 @@ theorem normalTensor_complement_spectralRadius_lt_one
     {A : MPSTensor d D} (hNormal : IsNormalTensor A)
     (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hTr : Matrix.trace ρ = 1) (hFix : Kraus.transferMap A ρ = ρ) :
+    (hTr : Matrix.trace ρ = 1) (hFix : Kraus.mapLM A ρ = ρ) :
     spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-      (Kraus.transferMap A - fixedPointProj ρ (by simp [hTr]))) < 1 := by
+      (Kraus.mapLM A - fixedPointProj ρ (by simp [hTr]))) < 1 := by
   let : NeZero D := ⟨hNormal.bondDim_ne_zero⟩
   obtain ⟨htr, hgap⟩ :=
     spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel
-      (Kraus.transferMap A) (Kraus.isChannel_mapLM A hTP)
+      (Kraus.mapLM A) (Kraus.isChannel_mapLM A hTP)
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hNormal.no_invariant_proj)
       hNormal.primitive_transfer ρ hρ (by intro h; simp [h] at hTr) hFix
   exact hgap
@@ -72,12 +72,12 @@ theorem exists_physicalConnectedCorrelator_le_geometric
     (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) (rate : ℝ≥0)
     (hRate : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A - fixedPointProj ρ htr)) < (rate : ℝ≥0∞)) :
+        (Kraus.mapLM A - fixedPointProj ρ htr)) < (rate : ℝ≥0∞)) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
       ‖physicalConnectedCorrelator A ρ htr L₁ L₂ X Y n‖ ≤ C * (rate : ℝ) ^ n := by
   obtain ⟨C, hC, hpow⟩ := geometric_apply_bound_of_spectralRadius_lt
     ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-      (Kraus.transferMap A - fixedPointProj ρ htr)) rate hRate
+      (Kraus.mapLM A - fixedPointProj ρ htr)) rate hRate
   let ℓ : Matrix (Fin D) (Fin D) ℂ →L[ℂ] ℂ :=
     ((Matrix.traceLinearMap (Fin D) ℂ ℂ).comp
       (physicalObservableTransfer A L₁ X)).toContinuousLinearMap
@@ -85,8 +85,8 @@ theorem exists_physicalConnectedCorrelator_le_geometric
     fixedPointProj ρ htr (physicalObservableTransfer A L₂ Y ρ)
   obtain ⟨M, hM, hℓ⟩ := ℓ.bound
   refine ⟨M * C * ‖Z‖ + 1, by positivity, fun n => ?_⟩
-  refine (hℓ (((Kraus.transferMap A - fixedPointProj ρ htr) ^ n) Z)).trans ?_
-  have hpowZ : ‖((Kraus.transferMap A - fixedPointProj ρ htr) ^ n) Z‖ ≤
+  refine (hℓ (((Kraus.mapLM A - fixedPointProj ρ htr) ^ n) Z)).trans ?_
+  have hpowZ : ‖((Kraus.mapLM A - fixedPointProj ρ htr) ^ n) Z‖ ≤
       C * (rate : ℝ) ^ n * ‖Z‖ := by
     have hp := hpow n Z
     rw [← map_pow] at hp
@@ -104,10 +104,10 @@ theorem exists_rate_physicalConnectedCorrelator_le_geometric
     {A : MPSTensor d D} (hNormal : IsNormalTensor A)
     (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hTr : Matrix.trace ρ = 1) (hFix : Kraus.transferMap A ρ = ρ) :
+    (hTr : Matrix.trace ρ = 1) (hFix : Kraus.mapLM A ρ = ρ) :
     ∃ rate : ℝ≥0, spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.transferMap A - fixedPointProj ρ (by simp [hTr]))) < (rate : ℝ≥0∞) ∧
+          (Kraus.mapLM A - fixedPointProj ρ (by simp [hTr]))) < (rate : ℝ≥0∞) ∧
       rate < 1 ∧ ∀ (L₁ L₂ : ℕ) (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
         (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ),
         ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,

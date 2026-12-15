@@ -122,7 +122,7 @@ projection. No normalization is needed.
 Source: arXiv:0909.5347, Proposition 3, proof of (a)⟹(c). -/
 theorem isIrreducibleMap_transferMap_of_isNormal [Fintype α]
     (A : MPTensor α (Fin D)) (hA : Kraus.IsNormal A) :
-    IsIrreducibleMap (Kraus.transferMap A) := by
+    IsIrreducibleMap (Kraus.mapLM A) := by
   obtain ⟨q, _, hq⟩ := exists_vectorSpreadSpan_eq_top_of_isNormal A hA
   simpa only using Kraus.isIrreducibleMap_mapLM_of_vectorSpreadSpan_eq_top A hq
 
@@ -144,11 +144,11 @@ theorem exists_hermitian_ne_zero_trace_zero_pow_fixedPoint [Fintype α]
     (A : MPTensor α (Fin D))
     (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
     {X : Matrix (Fin D) (Fin D) ℂ} {μ : ℂ}
-    (hEig : Kraus.transferMap A X = μ • X)
+    (hEig : Kraus.mapLM A X = μ • X)
     (hX_ne : X ≠ 0) (hμ_ne : μ ≠ 1) {p : ℕ} (hroot : μ ^ p = 1) :
     ∃ H : Matrix (Fin D) (Fin D) ℂ,
       H.IsHermitian ∧ H ≠ 0 ∧ H.trace = 0 ∧
-      ((Kraus.transferMap A) ^ p) H = H ∧
+      ((Kraus.mapLM A) ^ p) H = H ∧
       ¬H.PosSemidef := by
   obtain ⟨H, hH, hH_ne, hH_tr, hH_fix⟩ :=
     Kraus.exists_hermitian_ne_zero_trace_zero_pow_fixedPoint
@@ -169,7 +169,7 @@ theorem isPrimitive_transferMap_of_isNormal [Fintype α] [NeZero D]
     (A : MPTensor α (Fin D))
     (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
     (hA : Kraus.IsNormal A) :
-    IsPrimitive (Kraus.transferMap A) := by
+    IsPrimitive (Kraus.mapLM A) := by
   obtain ⟨q, _, hq⟩ := exists_vectorSpreadSpan_eq_top_of_isNormal A hA
   simpa only using
     Kraus.isPrimitive_mapLM_of_isTP_of_vectorSpreadSpan_eq_top A hNorm hq
@@ -183,7 +183,7 @@ theorem exists_posDef_fixedPoint_of_isNormal [Fintype α] [NeZero D]
     (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
     (hA : Kraus.IsNormal A) :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ,
-      ρ.PosDef ∧ Kraus.transferMap A ρ = ρ := by
+      ρ.PosDef ∧ Kraus.mapLM A ρ = ρ := by
   obtain ⟨q, _, hq⟩ := exists_vectorSpreadSpan_eq_top_of_isNormal A hA
   obtain ⟨ρ, hρ_pd, hρ_fix⟩ :=
     Kraus.exists_posDef_fixedPoint_of_isTP_of_vectorSpreadSpan_eq_top A hNorm hq

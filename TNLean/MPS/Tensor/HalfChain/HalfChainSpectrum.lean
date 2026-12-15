@@ -189,12 +189,12 @@ private theorem trace_diagonal_lam (htr : ∑ a, lam a = 1) :
 half-chain Gram matrices. No positivity or invertibility is needed here. -/
 theorem tendsto_halfChainGram
     (htr : ∑ a, lam a = 1)
-    (hTP : IsTracePreservingMap (Kraus.transferMap A))
-    (hfix : Kraus.transferMap A (Matrix.diagonal fun a => (lam a : ℂ)) =
+    (hTP : IsTracePreservingMap (Kraus.mapLM A))
+    (hfix : Kraus.mapLM A (Matrix.diagonal fun a => (lam a : ℂ)) =
       Matrix.diagonal fun a => (lam a : ℂ))
     (hgap : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A - fixedPointProj (Matrix.diagonal fun a => (lam a : ℂ))
+        (Kraus.mapLM A - fixedPointProj (Matrix.diagonal fun a => (lam a : ℂ))
           (by rw [trace_diagonal_lam lam htr]; exact one_ne_zero))) < 1) :
     Tendsto (halfChainGram A) atTop (𝓝 (halfChainGramLimit lam)) := by
   have ht := trace_diagonal_lam lam htr
@@ -377,12 +377,12 @@ Source: PGVWC07, Theorem 6, in conjugate-transposed Kraus convention. -/
 theorem tendsto_halfChainEigenvalues
     (A : MPSTensor d D) (lam : Fin D → ℝ) (hlam : ∀ a, 0 ≤ lam a)
     (htr : ∑ a, lam a = 1)
-    (hTP : IsTracePreservingMap (Kraus.transferMap A))
-    (hfix : Kraus.transferMap A (Matrix.diagonal fun a => (lam a : ℂ)) =
+    (hTP : IsTracePreservingMap (Kraus.mapLM A))
+    (hfix : Kraus.mapLM A (Matrix.diagonal fun a => (lam a : ℂ)) =
       Matrix.diagonal fun a => (lam a : ℂ))
     (hgap : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A - fixedPointProj (Matrix.diagonal fun a => (lam a : ℂ))
+        (Kraus.mapLM A - fixedPointProj (Matrix.diagonal fun a => (lam a : ℂ))
           (by rw [trace_diagonal_lam lam htr]; exact one_ne_zero))) < 1)
     (k : ℕ) :
     Tendsto (fun L => halfChainEigenvalues A L k) atTop

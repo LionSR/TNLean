@@ -178,7 +178,7 @@ private theorem cpsvExample34_letter_diagonal (i : Fin 2) :
     simp [cpsvExample34Tensor, cpsvExample34WordDiag]
 
 private theorem cpsvExample34_transferMap_isEntrywiseMultiplier :
-    IsEntrywiseMultiplier (Kraus.transferMap cpsvExample34Tensor) := by
+    IsEntrywiseMultiplier (Kraus.mapLM cpsvExample34Tensor) := by
   let c : Matrix (Fin 2) (Fin 2) ℂ := fun a b =>
     ∑ i : Fin 2, cpsvExample34WordDiag [i] a *
       star (cpsvExample34WordDiag [i] b)
@@ -196,7 +196,7 @@ private theorem cpsvExample34_transferMap_isEntrywiseMultiplier :
 
 private theorem cpsvExample34_transfer_commutes_physicalObservableTransfer
     (L : ℕ) (O : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) :
-    Commute (Kraus.transferMap cpsvExample34Tensor)
+    Commute (Kraus.mapLM cpsvExample34Tensor)
       (physicalObservableTransfer cpsvExample34Tensor L O) :=
   isEntrywiseMultiplier_commute cpsvExample34_transferMap_isEntrywiseMultiplier
     (cpsvExample34_physicalObservableTransfer_isEntrywiseMultiplier L O)
@@ -207,7 +207,7 @@ orthogonality, ZCL, or RFP predicates. -/
 theorem cpsvExample34_isPhysicalCID :
     IsPhysicalCID cpsvExample34Tensor := by
   intro L₁ L₂ O₁ O₂ n₁ n₂ m₁ m₂ _ _ hsum
-  let E := Kraus.transferMap cpsvExample34Tensor
+  let E := Kraus.mapLM cpsvExample34Tensor
   let F₁ := physicalObservableTransfer cpsvExample34Tensor L₁ O₁
   let F₂ := physicalObservableTransfer cpsvExample34Tensor L₂ O₂
   have hComm₁ : Commute E F₁ :=
@@ -236,7 +236,7 @@ private def offDiagonalUnit : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(0 : ℂ), 1; 0, 0]
 
 private theorem cpsvExample34_transferMap_offDiagonalUnit :
-    Kraus.transferMap cpsvExample34Tensor offDiagonalUnit =
+    Kraus.mapLM cpsvExample34Tensor offDiagonalUnit =
       invSqrtTwo • offDiagonalUnit := by
   ext a b
   transfer_simp

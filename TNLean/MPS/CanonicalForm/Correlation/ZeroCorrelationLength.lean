@@ -68,8 +68,8 @@ noncomputable def physicalTwoPointExpectation (A : MPSTensor d D)
     (O₂ : Matrix (Fin L₂ → Fin d) (Fin L₂ → Fin d) ℂ)
     (n₁ n₂ : ℕ) : ℂ :=
   LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
-    (physicalObservableTransfer A L₂ O₂ ∘ₗ ((Kraus.transferMap A) ^ n₂) ∘ₗ
-      physicalObservableTransfer A L₁ O₁ ∘ₗ ((Kraus.transferMap A) ^ n₁))
+    (physicalObservableTransfer A L₂ O₂ ∘ₗ ((Kraus.mapLM A) ^ n₂) ∘ₗ
+      physicalObservableTransfer A L₁ O₁ ∘ₗ ((Kraus.mapLM A) ^ n₁))
 
 /-- Physical correlations independent of distance in the sense of
 arXiv:1606.00608, Definition 3.3 (lines 437--445): for two observables on
@@ -131,7 +131,7 @@ $C(X,Y;n) = \langle X_0 Y_n \rangle - \langle X \rangle \langle Y \rangle$ is
 the same for all separations $n \geq 1$ and all bond matrices `X`, `Y`. -/
 def IsVirtualCID (A : MPSTensor d D) : Prop :=
   ∀ (ρR : Matrix (Fin D) (Fin D) ℂ),
-    ρR.PosDef → Kraus.transferMap A ρR = ρR →
+    ρR.PosDef → Kraus.mapLM A ρR = ρR →
     ∀ (X Y : Matrix (Fin D) (Fin D) ℂ) (n m : ℕ),
       1 ≤ n → 1 ≤ m →
       connectedCorrelator A ρR X Y n = connectedCorrelator A ρR X Y m
@@ -147,14 +147,14 @@ theorem isPositiveGapPhysicalCID_of_isTransferIdempotent
     (A : MPSTensor d D) (hRFP : IsTransferIdempotent A) :
     IsPositiveGapPhysicalCID A := by
   intro L₁ L₂ O₁ O₂ n₁ n₂ m₁ m₂ _ _ hn₁ hn₂ hm₁ hm₂ _
-  have hIdem : IsIdempotentElem (Kraus.transferMap A) := hRFP
-  have hpow_n₁ : (Kraus.transferMap A) ^ n₁ = Kraus.transferMap A :=
+  have hIdem : IsIdempotentElem (Kraus.mapLM A) := hRFP
+  have hpow_n₁ : (Kraus.mapLM A) ^ n₁ = Kraus.mapLM A :=
     hIdem.pow_eq (Nat.ne_of_gt hn₁)
-  have hpow_n₂ : (Kraus.transferMap A) ^ n₂ = Kraus.transferMap A :=
+  have hpow_n₂ : (Kraus.mapLM A) ^ n₂ = Kraus.mapLM A :=
     hIdem.pow_eq (Nat.ne_of_gt hn₂)
-  have hpow_m₁ : (Kraus.transferMap A) ^ m₁ = Kraus.transferMap A :=
+  have hpow_m₁ : (Kraus.mapLM A) ^ m₁ = Kraus.mapLM A :=
     hIdem.pow_eq (Nat.ne_of_gt hm₁)
-  have hpow_m₂ : (Kraus.transferMap A) ^ m₂ = Kraus.transferMap A :=
+  have hpow_m₂ : (Kraus.mapLM A) ^ m₂ = Kraus.mapLM A :=
     hIdem.pow_eq (Nat.ne_of_gt hm₂)
   simp only [physicalTwoPointExpectation, hpow_n₁, hpow_n₂, hpow_m₁, hpow_m₂]
 
@@ -220,10 +220,10 @@ agree: this is the independence-of-separation step at gaps $2$ and $1$
 (arXiv:1606.00608, Definition 3.3). -/
 private lemma trace_mul_transferMap_sq_eq_of_isVirtualCID
     (A : MPSTensor d D) (ρR : Matrix (Fin D) (Fin D) ℂ)
-    (hρ_pd : ρR.PosDef) (hρ_fix : Kraus.transferMap A ρR = ρR) (hCID : IsVirtualCID A)
+    (hρ_pd : ρR.PosDef) (hρ_fix : Kraus.mapLM A ρR = ρR) (hCID : IsVirtualCID A)
     (X N : Matrix (Fin D) (Fin D) ℂ) :
-    Matrix.trace (N * Kraus.transferMap A (Kraus.transferMap A (X * ρR))) =
-      Matrix.trace (N * Kraus.transferMap A (X * ρR)) := by
+    Matrix.trace (N * Kraus.mapLM A (Kraus.mapLM A (X * ρR))) =
+      Matrix.trace (N * Kraus.mapLM A (X * ρR)) := by
   have h := hCID ρR hρ_pd hρ_fix X N 2 1 (by omega) (by omega)
   simp only [connectedCorrelator_def, twoPointExpectation_transfer] at h
   simp only [pow_succ, pow_zero, one_mul, Module.End.mul_apply] at h
@@ -242,9 +242,9 @@ theorem isVirtualCID_implies_isTransferIdempotent
     (A : MPSTensor d D)
     (ρR : Matrix (Fin D) (Fin D) ℂ)
     (hρ_pd : ρR.PosDef)
-    (hρ_fix : Kraus.transferMap A ρR = ρR)
+    (hρ_fix : Kraus.mapLM A ρR = ρR)
     (hCID : IsVirtualCID A) : IsTransferIdempotent A := by
-  change Kraus.transferMap A ∘ₗ Kraus.transferMap A = Kraus.transferMap A
+  change Kraus.mapLM A ∘ₗ Kraus.mapLM A = Kraus.mapLM A
   obtain ⟨u, rfl⟩ := hρ_pd.isUnit
   apply LinearMap.ext; intro Z
   simp only [LinearMap.comp_apply]
@@ -266,9 +266,9 @@ separation. -/
 theorem IsTransferIdempotent.isVirtualCID {A : MPSTensor d D}
     (hRFP : IsTransferIdempotent A) : IsVirtualCID A := by
   intro ρR _ _ X Y n m hn hm
-  have hpow_n : (Kraus.transferMap A) ^ n = Kraus.transferMap A :=
+  have hpow_n : (Kraus.mapLM A) ^ n = Kraus.mapLM A :=
     hRFP.pow_eq (Nat.ne_of_gt hn)
-  have hpow_m : (Kraus.transferMap A) ^ m = Kraus.transferMap A :=
+  have hpow_m : (Kraus.mapLM A) ^ m = Kraus.mapLM A :=
     hRFP.pow_eq (Nat.ne_of_gt hm)
   simp only [connectedCorrelator_def, twoPointExpectation_transfer,
     hpow_n, hpow_m]

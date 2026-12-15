@@ -194,7 +194,7 @@ private theorem rightShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D�
           rw [← Matrix.mul_assoc (Q (v - 1)), h1, Matrix.mul_assoc, h2]
       _ = ∑ v : ZMod m, Q (v - 1) * ((r : ℂ) • ρ) * Q (v - 1) := by
           refine Finset.sum_congr rfl fun v _ ↦ ?_
-          change Q (v - 1) * Kraus.transferMap A ρ * Q (v - 1) = _
+          change Q (v - 1) * Kraus.mapLM A ρ * Q (v - 1) = _
           rw [hEig]
       _ = (r : ℂ) • ∑ v : ZMod m, Q (v - 1) * ρ * Q (v - 1) := by
           simp only [Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum]

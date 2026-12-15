@@ -204,7 +204,7 @@ Concretely, this is the fixed-point `StarSubalgebra` of the adjoint transfer map
 `M` on the pair alphabet. -/
 def faithfulFixedPointSupportAlgebra
     (M : MPOTensor d D) (h_tp : Kraus.IsTP M)
-    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.transferMap M ρ = ρ) :
+    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.mapLM M ρ = ρ) :
     StarSubalgebra ℂ Mat :=
   Kraus.fixedPoints_starSubalgebra (K := M) h_tp hρ (show Kraus.map M ρ = ρ from hρ_fix)
 
@@ -212,13 +212,13 @@ def faithfulFixedPointSupportAlgebra
 for the adjoint MPO transfer map. -/
 theorem mem_faithfulFixedPointSupportAlgebra_iff
     (M : MPOTensor d D) (h_tp : Kraus.IsTP M)
-    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.transferMap M ρ = ρ)
+    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.mapLM M ρ = ρ)
     (X : Mat) :
     X ∈ faithfulFixedPointSupportAlgebra M h_tp hρ hρ_fix ↔
-      (Kraus.transferMap M).adjoint X = X := by
+      (Kraus.mapLM M).adjoint X = X := by
   unfold faithfulFixedPointSupportAlgebra
   rw [Kraus.mem_fixedPoints_starSubalgebra, Kraus.mem_adjointFixedPoints]
-  have hAdj : Kraus.adjointMap M X = (Kraus.transferMap M).adjoint X := by
+  have hAdj : Kraus.adjointMap M X = (Kraus.mapLM M).adjoint X := by
     rw [← Kraus.mapLM_conjTranspose_eq_adjoint]
     simp [Kraus.mapLM_apply, Kraus.adjointMap]
   rw [hAdj]
@@ -232,7 +232,7 @@ All support algebras are the same `StarSubalgebra`, multiplication is ordinary
 matrix multiplication, and the inclusion maps are identities. -/
 def stationaryOfFaithfulFixedPoint
     (M : MPOTensor d D) (h_tp : Kraus.IsTP M)
-    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.transferMap M ρ = ρ) :
+    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.mapLM M ρ = ρ) :
     AlgebraStructureData d D :=
   let S : StarSubalgebra ℂ Mat := faithfulFixedPointSupportAlgebra M h_tp hρ hρ_fix
   { A := fun _ => S
@@ -243,10 +243,10 @@ def stationaryOfFaithfulFixedPoint
 
 /-- The stationary tower from a faithful fixed point is compatible with any MPO tensor
 whose doubled-index transfer map is idempotent, because all positive blocked transfer
-maps agree with `Kraus.transferMap M`. -/
+maps agree with `Kraus.mapLM M`. -/
 theorem stationaryOfFaithfulFixedPoint_compatible
     (M : MPOTensor d D) (h_tp : Kraus.IsTP M)
-    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.transferMap M ρ = ρ)
+    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.mapLM M ρ = ρ)
     (hIdem : MPSTensor.IsTransferIdempotent M) :
     (stationaryOfFaithfulFixedPoint M h_tp hρ hρ_fix).CompatibleWith M := by
   intro n hn X
@@ -264,9 +264,9 @@ it isolates exactly the stabilization property needed by the current compatibili
 predicate. -/
 theorem stationaryOfFaithfulFixedPoint_compatible_of_adjointFixedPoints_eq
     (M : MPOTensor d D) (h_tp : Kraus.IsTP M)
-    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.transferMap M ρ = ρ)
+    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.mapLM M ρ = ρ)
     (hEq : ∀ n : ℕ, 0 < n → ∀ X : Mat,
-      (Kraus.transferMap M).adjoint X = X ↔ (blockedTransferMap M n).adjoint X = X) :
+      (Kraus.mapLM M).adjoint X = X ↔ (blockedTransferMap M n).adjoint X = X) :
     (stationaryOfFaithfulFixedPoint M h_tp hρ hρ_fix).CompatibleWith M := by
   intro n hn X
   change X ∈ faithfulFixedPointSupportAlgebra M h_tp hρ hρ_fix ↔
@@ -304,7 +304,7 @@ above, not the full coefficient statement in part (ii). See
 `docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`. -/
 theorem hasBlockedAdjointFixedPointAlgebraTower_of_isTransferIdempotent_of_isTP_of_posDef_fixed
     {M : MPOTensor d D} (hIdem : MPSTensor.IsTransferIdempotent M) (h_tp : Kraus.IsTP M)
-    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.transferMap M ρ = ρ) :
+    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.mapLM M ρ = ρ) :
     HasBlockedAdjointFixedPointAlgebraTower M :=
   ⟨AlgebraStructureData.stationaryOfFaithfulFixedPoint M h_tp hρ hρ_fix,
    AlgebraStructureData.stationaryOfFaithfulFixedPoint_compatible
@@ -316,9 +316,9 @@ what the present compatibility relation can see, without asserting the
 transfer-retract, equivalently idempotence, conclusion. -/
 theorem hasBlockedAdjointFixedPointAlgebraTower_of_adjointFixedPoints_eq_of_isTP_of_posDef_fixed
     {M : MPOTensor d D} (h_tp : Kraus.IsTP M)
-    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.transferMap M ρ = ρ)
+    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.mapLM M ρ = ρ)
     (hEq : ∀ n : ℕ, 0 < n → ∀ X : Mat,
-      (Kraus.transferMap M).adjoint X = X ↔ (blockedTransferMap M n).adjoint X = X) :
+      (Kraus.mapLM M).adjoint X = X ↔ (blockedTransferMap M n).adjoint X = X) :
     HasBlockedAdjointFixedPointAlgebraTower M :=
   ⟨AlgebraStructureData.stationaryOfFaithfulFixedPoint M h_tp hρ hρ_fix,
    AlgebraStructureData.stationaryOfFaithfulFixedPoint_compatible_of_adjointFixedPoints_eq
@@ -474,7 +474,7 @@ end AlgebraStructureData
 $\mathbb{E}^{n+1} = \mathbb{E}^n \circ \mathbb{E}$, used in the local spectral
 argument below. -/
 private theorem blockedTransferMap_succ (M : MPOTensor d D) (n : ℕ) :
-    blockedTransferMap M (n + 1) = blockedTransferMap M n ∘ₗ Kraus.transferMap M := by
+    blockedTransferMap M (n + 1) = blockedTransferMap M n ∘ₗ Kraus.mapLM M := by
   simp only [blockedTransferMap_eq_pow, pow_succ, Module.End.mul_eq_comp]
 
 /-- Adjoint form of the one-site peeling: the adjoint of the blocked transfer map at
@@ -482,7 +482,7 @@ size `n + 1` is the adjoint one-site transfer map applied after the adjoint bloc
 transfer map at size `n`. -/
 private theorem adjoint_blockedTransferMap_succ_apply (M : MPOTensor d D) (n : ℕ) (X : Mat) :
     (blockedTransferMap M (n + 1)).adjoint X =
-      (Kraus.transferMap M).adjoint ((blockedTransferMap M n).adjoint X) := by
+      (Kraus.mapLM M).adjoint ((blockedTransferMap M n).adjoint X) := by
   rw [blockedTransferMap_succ, LinearMap.adjoint_comp, LinearMap.comp_apply]
 
 /-- The blocked adjoint fixed-point-algebra tower predicate forces every adjoint fixed
@@ -508,7 +508,7 @@ theorem adjoint_transferMap_apply_of_hasBlockedAdjointFixedPointAlgebraTower
     {M : MPOTensor d D} (hAlg : HasBlockedAdjointFixedPointAlgebraTower M)
     {n : ℕ} (hn : 0 < n) {X : Mat}
     (hX : (blockedTransferMap M n).adjoint X = X) :
-    (Kraus.transferMap M).adjoint X = X := by
+    (Kraus.mapLM M).adjoint X = X := by
   obtain ⟨data, hCompat⟩ := hAlg
   have hXn : X ∈ data.A n := (hCompat n hn X).2 hX
   have hXsuc : X ∈ data.A (n + 1) := by
@@ -533,7 +533,7 @@ simple induction using `blockedTransferMap_eq_pow` and `LinearMap.adjoint_comp`,
 and does not require the algebra-structure data. -/
 theorem adjoint_blockedTransferMap_apply_of_adjoint_transferMap_apply
     {M : MPOTensor d D} (n : ℕ) {X : Mat}
-    (hX : (Kraus.transferMap M).adjoint X = X) :
+    (hX : (Kraus.mapLM M).adjoint X = X) :
     (blockedTransferMap M n).adjoint X = X := by
   induction n with
   | zero =>
@@ -554,7 +554,7 @@ spectral obstruction to deriving the one-site transfer-retract criterion from
 the present support-algebra predicate alone. -/
 theorem adjoint_blockedTransferMap_apply_of_adjoint_transferMap_eigenvector
     {M : MPOTensor d D} (n : ℕ) {lam : ℂ} {X : Mat}
-    (hX : (Kraus.transferMap M).adjoint X = lam • X) :
+    (hX : (Kraus.mapLM M).adjoint X = lam • X) :
     (blockedTransferMap M n).adjoint X = lam ^ n • X := by
   induction n with
   | zero =>
@@ -580,12 +580,12 @@ passages do not state this spectral consequence. -/
 theorem adjoint_transferMap_eigenvalue_eq_one_of_hasBlockedAdjointFixedPointAlgebraTower
     {M : MPOTensor d D} (hAlg : HasBlockedAdjointFixedPointAlgebraTower M)
     {n : ℕ} (hn : 0 < n) {lam : ℂ} {X : Mat} (hX_ne : X ≠ 0)
-    (hX : (Kraus.transferMap M).adjoint X = lam • X) (hlam : lam ^ n = 1) :
+    (hX : (Kraus.mapLM M).adjoint X = lam • X) (hlam : lam ^ n = 1) :
     lam = 1 := by
   have hBlocked : (blockedTransferMap M n).adjoint X = X := by
     rw [adjoint_blockedTransferMap_apply_of_adjoint_transferMap_eigenvector
       (M := M) n hX, hlam, one_smul]
-  have hFix : (Kraus.transferMap M).adjoint X = X :=
+  have hFix : (Kraus.mapLM M).adjoint X = X :=
     adjoint_transferMap_apply_of_hasBlockedAdjointFixedPointAlgebraTower hAlg hn hBlocked
   have hLamX : lam • X = X := by
     rw [← hX]
@@ -607,7 +607,7 @@ trace-power coefficient comparison used in Appendix C.4. -/
 theorem adjoint_blockedTransferMap_apply_iff_of_hasBlockedAdjointFixedPointAlgebraTower
     {M : MPOTensor d D} (hAlg : HasBlockedAdjointFixedPointAlgebraTower M)
     {n : ℕ} (hn : 0 < n) {X : Mat} :
-    (blockedTransferMap M n).adjoint X = X ↔ (Kraus.transferMap M).adjoint X = X := by
+    (blockedTransferMap M n).adjoint X = X ↔ (Kraus.mapLM M).adjoint X = X := by
   constructor
   · exact adjoint_transferMap_apply_of_hasBlockedAdjointFixedPointAlgebraTower hAlg hn
   · exact adjoint_blockedTransferMap_apply_of_adjoint_transferMap_apply n
@@ -628,7 +628,7 @@ passages do not state this stationary-tower consequence. -/
 theorem stationaryOfFaithfulFixedPoint_compatible_of_hasBlockedAdjointFixedPointAlgebraTower
     {M : MPOTensor d D} (hAlg : HasBlockedAdjointFixedPointAlgebraTower M)
     (h_tp : Kraus.IsTP M)
-    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.transferMap M ρ = ρ) :
+    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.mapLM M ρ = ρ) :
     (AlgebraStructureData.stationaryOfFaithfulFixedPoint M h_tp hρ hρ_fix).CompatibleWith M :=
   AlgebraStructureData.stationaryOfFaithfulFixedPoint_compatible_of_adjointFixedPoints_eq
     (M := M) (h_tp := h_tp) hρ hρ_fix

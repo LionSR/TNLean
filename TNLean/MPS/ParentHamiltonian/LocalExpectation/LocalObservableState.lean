@@ -70,7 +70,7 @@ has norm one. Source: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.1)--(3.2b), normalized local GVBS expectations. -/
 theorem norm_observableInsertionExpectationPositive (A : MPTensor α (Fin D))
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0) (k : ℕ) :
+    (hfix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0) (k : ℕ) :
     ‖(observableInsertionExpectationPositive A hρ k :
       CStarMatrix (Fin k → α) (Fin k → α) ℂ →L[ℂ] ℂ)‖ = 1 := by
   apply Complex.ofReal_injective
@@ -83,7 +83,7 @@ observable operator norm. Source: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.1)--(3.2b), local state property. -/
 theorem norm_observableInsertionExpectation_le (A : MPTensor α (Fin D))
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0) {k : ℕ}
+    (hfix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0) {k : ℕ}
     (X : Matrix (Fin k → α) (Fin k → α) ℂ) :
     ‖observableInsertionExpectation A ρ X‖ ≤ ‖CStarMatrix.ofMatrix X‖ := by
   classical

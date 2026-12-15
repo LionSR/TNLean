@@ -30,24 +30,24 @@ variable {α : Type*} [Fintype α] {D : ℕ}
 blocking length. -/
 theorem transferMap_block_quasi_idempotent
     (A : MPTensor α (Fin D)) (L : ℕ) (c : ℂ)
-    (h : Kraus.transferMap A * Kraus.transferMap A = c • Kraus.transferMap A) :
-    Kraus.transferMap (Kraus.block A L) * Kraus.transferMap (Kraus.block A L) =
-      c ^ L • Kraus.transferMap (Kraus.block A L) := by
+    (h : Kraus.mapLM A * Kraus.mapLM A = c • Kraus.mapLM A) :
+    Kraus.mapLM (Kraus.block A L) * Kraus.mapLM (Kraus.block A L) =
+      c ^ L • Kraus.mapLM (Kraus.block A L) := by
   rw [Kraus.transferMap_block]
   calc
-    Kraus.transferMap A ^ L * Kraus.transferMap A ^ L = (Kraus.transferMap A ^ L) ^ 2 := by
+    Kraus.mapLM A ^ L * Kraus.mapLM A ^ L = (Kraus.mapLM A ^ L) ^ 2 := by
       rw [pow_two]
-    _ = (Kraus.transferMap A ^ 2) ^ L := by
-      simpa only [pow_mul] using congrArg (fun n : ℕ => Kraus.transferMap A ^ n) (Nat.mul_comm L 2)
-    _ = (c • Kraus.transferMap A) ^ L := by rw [pow_two, h]
-    _ = c ^ L • Kraus.transferMap A ^ L := by rw [smul_pow]
+    _ = (Kraus.mapLM A ^ 2) ^ L := by
+      simpa only [pow_mul] using congrArg (fun n : ℕ => Kraus.mapLM A ^ n) (Nat.mul_comm L 2)
+    _ = (c • Kraus.mapLM A) ^ L := by rw [pow_two, h]
+    _ = c ^ L • Kraus.mapLM A ^ L := by rw [smul_pow]
 
 /-- Iterated physical blocking is compatible with direct blocking by the multiplied period,
 at the transfer-map level:
-`Kraus.transferMap(block(block(A, m), n)) = Kraus.transferMap(block(A, m * n))`. -/
+`Kraus.mapLM(block(block(A, m), n)) = Kraus.mapLM(block(A, m * n))`. -/
 theorem transferMap_block_mul (A : MPTensor α (Fin D)) (m n : ℕ) :
-    Kraus.transferMap (Kraus.block (Kraus.block A m) n) =
-      Kraus.transferMap (Kraus.block A (m * n)) := by
+    Kraus.mapLM (Kraus.block (Kraus.block A m) n) =
+      Kraus.mapLM (Kraus.block A (m * n)) := by
   rw [Kraus.transferMap_block, Kraus.transferMap_block, Kraus.transferMap_block, pow_mul]
 
 /-- The mixed transfer map of two `L`-site blocked tensors is the `L`-th power of the mixed

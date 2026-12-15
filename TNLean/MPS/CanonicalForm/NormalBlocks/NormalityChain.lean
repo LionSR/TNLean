@@ -59,7 +59,7 @@ variable {α : Type*} [Fintype α] {D : ℕ}
 For a single block that is TP, has a primitive transfer map, and is irreducible
 (all three conditions), the full chain to `Kraus.IsNormal` is available:
 
-1. `_root_.IsPrimitive (Kraus.transferMap A)` + `Kraus.IsIrreducibleFamily A` + TP
+1. `_root_.IsPrimitive (Kraus.mapLM A)` + `Kraus.IsIrreducibleFamily A` + TP
    → `Kraus.hasPrimitiveFixedPoint_of_peripheralPrimitive_of_irreducible`
    → `∃ ρ, Kraus.HasComplementaryFixedPointGap A ρ`
 2. `Kraus.HasComplementaryFixedPointGap A ρ` + `Kraus.IsIrreducibleFamily A`
@@ -88,7 +88,7 @@ is `1`.  The conclusion is obtained by the following implications:
 theorem isNormal_of_tp_primitive_irreducible [NeZero D]
     (A : MPTensor α (Fin D))
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hPrim : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin D) A))
+    (hPrim : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin D) A))
     (hIrr : Kraus.IsIrreducibleFamily A) :
     Kraus.IsNormal A := by
   -- Step 1: TP normalization, peripheral primitivity, and irreducibility give
@@ -129,7 +129,7 @@ The blocking length is positive by the definition of normality. -/
 theorem exists_pos_block_isInjective_of_tp_primitive_irreducible [NeZero D]
     (A : MPTensor α (Fin D))
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hPrim : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin D) A))
+    (hPrim : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin D) A))
     (hIrr : Kraus.IsIrreducibleFamily A) :
     ∃ L : ℕ, 0 < L ∧ Kraus.IsInjective (Kraus.block A L) := by
   obtain ⟨L, hLpos, hL⟩ := isNormal_of_tp_primitive_irreducible A hTP hPrim hIrr

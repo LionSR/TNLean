@@ -428,7 +428,7 @@ persists under every power. -/
 theorem trace_mul_fnwTransferMap_pow
     (A : MPTensor α (Fin D)) (ρ X : Mat) (N : ℕ) :
     Matrix.trace (ρ * (fnwTransferMap A ^ N) X) =
-      Matrix.trace ((Kraus.transferMap A ^ N) ρ * X) := by
+      Matrix.trace ((Kraus.mapLM A ^ N) ρ * X) := by
   classical
   induction N generalizing X with
   | zero => simp
@@ -436,12 +436,12 @@ theorem trace_mul_fnwTransferMap_pow
       rw [pow_succ, mul_apply_eq_comp]
       calc
         Matrix.trace (ρ * (fnwTransferMap A ^ N) (fnwTransferMap A X)) =
-            Matrix.trace ((Kraus.transferMap A ^ N) ρ * fnwTransferMap A X) :=
+            Matrix.trace ((Kraus.mapLM A ^ N) ρ * fnwTransferMap A X) :=
           ih (fnwTransferMap A X)
         _ = Matrix.trace
-            (Kraus.transferMap A ((Kraus.transferMap A ^ N) ρ) * X) :=
-          trace_mul_fnwTransferMap A ((Kraus.transferMap A ^ N) ρ) X
-        _ = Matrix.trace ((Kraus.transferMap A ^ (N + 1)) ρ * X) := by
+            (Kraus.mapLM A ((Kraus.mapLM A ^ N) ρ) * X) :=
+          trace_mul_fnwTransferMap A ((Kraus.mapLM A ^ N) ρ) X
+        _ = Matrix.trace ((Kraus.mapLM A ^ (N + 1)) ρ * X) := by
           rw [pow_succ', mul_apply_eq_comp]
 
 omit [DecidableEq α] in
@@ -449,12 +449,12 @@ omit [DecidableEq α] in
 virtual boundary. -/
 theorem fnwLeftOverlapAggregate_fullGroundFamily
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
-    (hρfix : Kraus.transferMap A ρ = ρ) (r : ℕ) (B : Mat) :
+    (hρfix : Kraus.mapLM A ρ = ρ) (r : ℕ) (B : Mat) :
     weighted_matrix_instances (Fin D) ρ hρ in
     fnwLeftOverlapAggregate ρ A r (fnwLeftFullGroundFamily A r B) = B := by
   classical
   weighted_matrix_instances (Fin D) ρ hρ
-  have hpow : (Kraus.transferMap A ^ r) ρ = ρ := by
+  have hpow : (Kraus.mapLM A ^ r) ρ = ρ := by
     induction r with
     | zero => simp
     | succ r ih => rw [pow_succ, mul_apply_eq_comp, hρfix, ih]
@@ -560,7 +560,7 @@ omit [DecidableEq α] in
 FNW Lemma 6.2. -/
 theorem sum_norm_sq_mul_conjTranspose_evalWord
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
-    (hρfix : Kraus.transferMap A ρ = ρ) (N : ℕ) (B : Mat) :
+    (hρfix : Kraus.mapLM A ρ = ρ) (N : ℕ) (B : Mat) :
     letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     ∑ u : (Fin N → α),
       ‖B * (Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn u))ᴴ‖ ^ 2 =
@@ -568,7 +568,7 @@ theorem sum_norm_sq_mul_conjTranspose_evalWord
   classical
   let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   simp_rw [Matrix.rhoWeighted_norm_sq ρ hρ]
-  have hpow : (Kraus.transferMap A ^ N) ρ = ρ := by
+  have hpow : (Kraus.mapLM A ^ N) ρ = ρ := by
     induction N with
     | zero => simp
     | succ N ih =>
@@ -604,7 +604,7 @@ omit [DecidableEq α] in
 of its full-chain virtual boundary. -/
 theorem norm_fnwLeftFullGroundFamily
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
-    (hρfix : Kraus.transferMap A ρ = ρ) (r : ℕ) (B : Mat) :
+    (hρfix : Kraus.mapLM A ρ = ρ) (r : ℕ) (B : Mat) :
     letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     letI : SeminormedAddCommGroup Mat :=
       (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toSeminormedAddCommGroup
@@ -665,7 +665,7 @@ omit [DecidableEq α] in
 family with the squared norm of its rho-weighted spectator family. -/
 theorem sum_norm_sq_fnwRightMiddleBoundary
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ r : ℕ)
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α))) :
     letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     letI : SeminormedAddCommGroup Mat :=

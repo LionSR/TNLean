@@ -105,10 +105,10 @@ theorem l2_opNorm_le_sum_norm_entry_one {m n : Type*} [Fintype m] [Fintype n] [D
 theorem norm_gram_sub_transpose_kronecker_le {α : Type*} [Fintype α] {D₁ : ℕ}
     (X : MPTensor α (Fin D₁)) (σ : Matrix (Fin D₁) (Fin D₁) ℂ) (hσ : σ.PosSemidef) :
     ‖(physicalMatrix X)ᴴ * physicalMatrix X - σᵀ ⊗ₖ (1 : Matrix (Fin D₁) (Fin D₁) ℂ)‖ ≤
-      (D₁ : ℝ) ^ 4 * ‖transferMatrix (Kraus.transferMap X) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ := by
-  set M := transferMatrix (Kraus.transferMap X) -
-    transferMatrix (Kraus.transferMap (fixedPointTensor σ))
+      (D₁ : ℝ) ^ 4 * ‖transferMatrix (Kraus.mapLM X) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ := by
+  set M := transferMatrix (Kraus.mapLM X) -
+    transferMatrix (Kraus.mapLM (fixedPointTensor σ))
   refine (l2_opNorm_le_sum_norm_entry_one _).trans ?_
   have hent : ∀ a b : Fin D₁ × Fin D₁,
       ‖((physicalMatrix X)ᴴ * physicalMatrix X -
@@ -231,12 +231,12 @@ theorem abs_norm_chainState_sq_sub_one_le_transferMatrix {d D₁ N : ℕ}
     (X : MPSChainTensor (Fin d) (Fin D₁) N) (σ : Matrix (Fin D₁) (Fin D₁) ℂ)
     (hσ : σ.PosSemidef) (htr : σ.trace = 1) :
     |‖chainState X‖ ^ 2 - 1| ≤
-      (D₁ : ℝ) ^ 2 * ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval X)) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ := by
+      (D₁ : ℝ) ^ 2 * ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval X)) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ := by
   have := Matrix.neZero_of_trace_eq_one htr
-  set M := transferMatrix (Kraus.transferMap (MPSChainTensor.eval X)) -
-    transferMatrix (Kraus.transferMap (fixedPointTensor σ))
-  have htrFix : Matrix.trace (transferMatrix (Kraus.transferMap (fixedPointTensor σ))) = 1 := by
+  set M := transferMatrix (Kraus.mapLM (MPSChainTensor.eval X)) -
+    transferMatrix (Kraus.mapLM (fixedPointTensor σ))
+  have htrFix : Matrix.trace (transferMatrix (Kraus.mapLM (fixedPointTensor σ))) = 1 := by
     simpa only [pow_one] using
       (trace_transferMatrix_transferMap_pow_eq_mpvOverlap (fixedPointTensor σ) 1).trans
         (mpvOverlap_fixedPointTensor_self hσ htr 1)
@@ -441,8 +441,8 @@ theorem norm_polarPos_inhomogeneousBlockSum_sub_le {d D n b : ℕ} {Dj : Fin b �
     (hσ : ∀ j, (σ j).PosSemidef)
     {δ : ℝ} (hδ : 0 ≤ δ)
     (hdiag : ∀ j,
-      ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval (Aj j))) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor (σ j)))‖ ≤ δ)
+      ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval (Aj j))) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor (σ j)))‖ ≤ δ)
     (hoff : ∀ j k, j ≠ k →
       ‖LinearMap.toContinuousLinearMap
         (Kraus.mixedMapLM (MPSChainTensor.eval (Aj k)) (MPSChainTensor.eval (Aj j)))‖ ≤ δ) :

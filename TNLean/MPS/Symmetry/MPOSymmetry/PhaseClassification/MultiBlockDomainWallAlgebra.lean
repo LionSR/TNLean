@@ -26,7 +26,7 @@ half-ring energy `halfRingEnergy`.
 5. `tendsto_two_mul_energyDensity_sub_groundEnergy`: asymptotic bulk energy density identity
    `2m Tr(σ W₁(1)) - E(2m) → 0`.
 6. `tendsto_halfRingEnergy`: exact `m → ∞` limit of the shifted half-ring energy as one cut-bond
-   term plus two geometric series in `Kraus.transferMap B₁ ^ a - unitalStationaryProj σ₁`.
+   term plus two geometric series in `Kraus.mapLM B₁ ^ a - unitalStationaryProj σ₁`.
 
 Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C;
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5.
@@ -475,8 +475,8 @@ theorem inner_domainWallState_term_cut {d k₁ k₂ : ℕ}
         ((Interaction.translationInvariant (m + m) h).term ⟨m - 1, by omega⟩)
         (domainWallState A₁ A₂ X Y m)⟫_ℂ =
       LinearMap.trace ℂ (Matrix (Fin k₁) (Fin k₁) ℂ)
-        ((Kraus.transferMap A₁ ^ (m - 1)).comp ((bondTransfer A₁ A₂ X h).comp
-          ((Kraus.transferMap A₂ ^ (m - 1)).comp (conjLM Y Y)))) := by
+        ((Kraus.mapLM A₁ ^ (m - 1)).comp ((bondTransfer A₁ A₂ X h).comp
+          ((Kraus.mapLM A₂ ^ (m - 1)).comp (conjLM Y Y)))) := by
   have : NeZero (m + m) := ⟨by omega⟩
   have h2 : 2 ≤ m + m := by omega
   rw [Interaction.translationInvariant_term_of_le h h2]
@@ -579,9 +579,9 @@ theorem inner_domainWallState_term_bulk {d k₁ k₂ : ℕ}
         ((Interaction.translationInvariant (m + m) h).term ⟨j, by omega⟩)
         (domainWallState A₁ A₂ X Y m)⟫_ℂ =
       LinearMap.trace ℂ (Matrix (Fin k₁) (Fin k₁) ℂ)
-        ((Kraus.transferMap A₁ ^ j).comp ((bondTransfer A₁ A₁ 1 h).comp
-          ((Kraus.transferMap A₁ ^ (m - 2 - j)).comp ((conjLM X X).comp
-            ((Kraus.transferMap A₂ ^ m).comp (conjLM Y Y)))))) := by
+        ((Kraus.mapLM A₁ ^ j).comp ((bondTransfer A₁ A₁ 1 h).comp
+          ((Kraus.mapLM A₁ ^ (m - 2 - j)).comp ((conjLM X X).comp
+            ((Kraus.mapLM A₂ ^ m).comp (conjLM Y Y)))))) := by
   have : NeZero (m + m) := ⟨by omega⟩
   have h2 : 2 ≤ m + m := by omega
   rw [Interaction.translationInvariant_term_of_le h h2]

@@ -35,13 +35,13 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 arXiv:0802.0447, lines 291–296. This specialization reuses the generic
 QIC trace-adjoint pairing and Kraus-adjoint identification. -/
 private theorem trace_stationary_transfer (A : MPSTensor d D) (Λ : Mat)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ) (X : Mat) :
-    Matrix.trace (Λ * Kraus.transferMap A X) = Matrix.trace (Λ * X) := by
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ) (X : Mat) :
+    Matrix.trace (Λ * Kraus.mapLM A X) = Matrix.trace (Λ * X) := by
   calc
-    Matrix.trace (Λ * Kraus.transferMap A X) =
-        Matrix.trace (Matrix.traceAdjointMap (Kraus.transferMap A) Λ * X) :=
-      (Matrix.trace_traceAdjointMap_mul (Kraus.transferMap A) Λ X).symm
-    _ = Matrix.trace (Kraus.transferMap (fun i => (A i)ᴴ) Λ * X) := by
+    Matrix.trace (Λ * Kraus.mapLM A X) =
+        Matrix.trace (Matrix.traceAdjointMap (Kraus.mapLM A) Λ * X) :=
+      (Matrix.trace_traceAdjointMap_mul (Kraus.mapLM A) Λ X).symm
+    _ = Matrix.trace (Kraus.mapLM (fun i => (A i)ᴴ) Λ * X) := by
       rw [Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose]
     _ = Matrix.trace (Λ * X) := by rw [hΛfix]
 
@@ -51,16 +51,16 @@ matrix in canonical pure form. Source: arXiv:0802.0447, lines 147–160 and
 theorem eq_scalar_of_scalar_commutator_action
     (A : MPSTensor d D) (Λ H : Mat)
     (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
-    (hFix : ∀ X : Mat, Kraus.transferMap A X = X → ∃ z : ℂ, X = z • 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
+    (hFix : ∀ X : Mat, Kraus.mapLM A X = X → ∃ z : ℂ, X = z • 1)
     (c : ℂ) (hComm : ∀ i, H * A i - A i * H = c • A i) :
     c = 0 ∧ ∃ z : ℂ, H = z • 1 := by
   have hAA : ∑ i, A i * (A i)ᴴ = 1 := by
     simpa only [Kraus.transferMap_apply, Matrix.mul_one] using hNorm
-  have hdiff : H - Kraus.transferMap A H = c • 1 := by
+  have hdiff : H - Kraus.mapLM A H = c • 1 := by
     calc
-      H - Kraus.transferMap A H =
+      H - Kraus.mapLM A H =
           ∑ i, (H * A i - A i * H) * (A i)ᴴ := by
         simp only [Matrix.sub_mul, Finset.sum_sub_distrib, Matrix.mul_assoc,
           ← Matrix.mul_sum, hAA, Matrix.mul_one, Kraus.transferMap_apply]
@@ -81,11 +81,11 @@ for an unphased virtual intertwiner. Its limit is the nonnegative quantity
 Source: arXiv:0802.0447, lines 291–296. -/
 theorem physicalStringOrderParam_identity_tendsto
     [NeZero D] (A : MPSTensor d D)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
-    (hPrim : IsPrimitive (Kraus.transferMap A))
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+    (hPrim : IsPrimitive (Kraus.mapLM A))
     (Λ : Mat) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (u : Matrix (Fin d) (Fin d) ℂ) (V : Mat)
     (hV : V * Vᴴ = 1)
     (hInter : ∀ i, ∑ j, u i j • A j = V * A i * Vᴴ) :
@@ -150,10 +150,10 @@ forward implication from an effective generator, not a full classification. -/
 theorem pureCanonical_continuous_generator_identity_endpoints
     [NeZero D] (A : MPSTensor d D)
     (Λ : Mat) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Mat), X ≠ 0 → ‖ev‖ = 1 →
-      Kraus.transferMap A X = ev • X → ev = 1 ∧ ∃ c : ℂ, X = c • 1)
+      Kraus.mapLM A X = ev • X → ev = 1 ∧ ∃ c : ℂ, X = c • 1)
     (H : Mat) (hH : H.IsHermitian) (hHnon : ∀ c : ℂ, H ≠ c • 1)
     (hComm : Commute (rowAdjointGenerator H) (rowTransferMatrix A)) :
     ∃ K : Matrix (Fin d) (Fin d) ℂ,
@@ -171,7 +171,7 @@ theorem pureCanonical_continuous_generator_identity_endpoints
           (nhds ((‖Matrix.trace (Λ * Matrix.hermitianUnitaryPath H t)‖ ^ 2 : ℝ) : ℂ)) ∧
         HasPhysicalStringOrderWith A Λ 1 1 (Matrix.hermitianUnitaryPath K t) := by
   obtain ⟨K, hK, hInf, hCov⟩ := exists_hermitian_physical_generator A H hH hComm
-  have hFix : ∀ X : Mat, Kraus.transferMap A X = X → ∃ c : ℂ, X = c • 1 := by
+  have hFix : ∀ X : Mat, Kraus.mapLM A X = X → ∃ c : ℂ, X = c • 1 := by
     intro X hX
     rcases eq_or_ne X 0 with rfl | hXne
     · exact ⟨0, by simp⟩
@@ -214,10 +214,10 @@ Hermitian identity endpoints. Source: arXiv:0802.0447, lines 291–296 and
 theorem hasPhysicalStringOrder_of_continuous_generator
     [NeZero D] (A : MPSTensor d D)
     (Λ : Mat) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Mat), X ≠ 0 → ‖ev‖ = 1 →
-      Kraus.transferMap A X = ev • X → ev = 1 ∧ ∃ c : ℂ, X = c • 1)
+      Kraus.mapLM A X = ev • X → ev = 1 ∧ ∃ c : ℂ, X = c • 1)
     (H : Mat) (hH : H.IsHermitian) (hHnon : ∀ c : ℂ, H ≠ c • 1)
     (hComm : Commute (rowAdjointGenerator H) (rowTransferMatrix A)) :
     HasPhysicalStringOrder A Λ := by

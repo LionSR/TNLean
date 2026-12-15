@@ -393,7 +393,7 @@ theorem quasiLocalExpectation_toTensorFromBlocks_groundSpaceProjection_eq_one
     (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
     (j : Fin b) (hTP : ∑ i, (A j i)ᴴ * A j i = 1)
     {ρ : Matrix (Fin (D j)) (Fin (D j)) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap (A j) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    (hfix : Kraus.mapLM (A j) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     (a : ℤ) (N : ℕ) :
     quasiLocalExpectation (A j) hTP hρ hfix htr
       (quasiLocalIntervalObservable α a N

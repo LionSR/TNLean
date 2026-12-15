@@ -114,8 +114,8 @@ with physical dimension `D²` satisfies `‖L(P_q) - L(P_∞)‖ ≤ K e^{-γ q/
 `P_q` is the positive part of the `q`-site blocked tensor and `P_∞` the fixed-point tensor. -/
 theorem exists_norm_map_polarPosTensor_sub_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
-    (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
     (L : MPSTensor (D * D) D →ₗ[ℂ] F) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ q : ℕ,
@@ -184,11 +184,11 @@ theorem inner_sqrtWeightLM {n : ℕ} {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ
 
 /-- `‖(Xⁱ √σ)ᵢ‖² = Tr E_X(σ)`, so `‖(Xⁱ √σ)ᵢ‖ = 1` when `Tr E_X(σ) = 1`. -/
 theorem norm_sqrtWeightLM_eq_one {n : ℕ} {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef)
-    {X : MPSTensor n D} (hX : (Kraus.transferMap X σ).trace = 1) :
+    {X : MPSTensor n D} (hX : (Kraus.mapLM X σ).trace = 1) :
     ‖sqrtWeightLM σ X‖ = 1 := by
   have h := inner_sqrtWeightLM hσ X X
   rw [Kraus.mixedMapLM_self] at h
-  change _ = (Kraus.transferMap X σ).trace at h
+  change _ = (Kraus.mapLM X σ).trace at h
   rw [hX, inner_self_eq_norm_sq_to_K] at h
   have h' : ((‖sqrtWeightLM σ X‖ ^ 2 : ℝ) : ℂ) = 1 := by push_cast; exact h
   exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 (by exact_mod_cast h')
@@ -251,8 +251,8 @@ Writing `τ_q = α (τ_∞ + Z)` with `τ_∞ Z τ_∞ = 0`, the trace of `(τ_�
 order (`IsIdempotentElem.norm_trace_add_pow_sub_le_of_le`), and `|α|^M ≥ 1 - M (1 - |α|)`. -/
 theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ q M : ℕ, 2 ≤ M →
       C * (M * (Real.exp (-γ / correlationLength lam₂) ^ 2) ^ q) < 1 →
@@ -316,7 +316,7 @@ theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
   have hιi := norm_sqrtWeightLM_fixedPointTensor hσ.posSemidef htr
   have hιq : ‖sqrtWeightLM σ Pq‖ = 1 := by
     refine norm_sqrtWeightLM_eq_one hσ.posSemidef ?_
-    change (Kraus.transferMap (polarPosTensor (Kraus.block A q)) σ).trace = 1
+    change (Kraus.mapLM (polarPosTensor (Kraus.block A q)) σ).trace = 1
     rw [transferMap_polarPosTensor_block, Module.End.pow_apply,
       Function.iterate_fixed hfix, htr]
   have hαι : α = ⟪sqrtWeightLM σ (fixedPointTensor σ), sqrtWeightLM σ Pq⟫_ℂ :=
@@ -438,8 +438,8 @@ with `0 < γ < 1` and `x = e^{-γ/ξ}`, there is `K ≥ 0` with
 `‖φ_1(P_q) - φ_1(P_∞)‖²` since `φ_1(P_∞)` is a unit vector, and `φ_1` is linear. -/
 theorem exists_norm_mpvState_sq_sub_norm_mpvOverlap_sq_le (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ q : ℕ,
       ‖mpvState (polarPosTensor (Kraus.block A q)) 1‖ ^ 2 -

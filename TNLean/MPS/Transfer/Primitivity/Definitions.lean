@@ -65,8 +65,8 @@ theorem exists_hasComplementaryFixedPointGap_posDef_of_isIrreducibleMap_of_isPri
     [Fintype α] [NeZero D]
     (A : MPTensor α (Fin D))
     (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
-    (hPrim : IsPrimitive (Kraus.transferMap A)) :
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+    (hPrim : IsPrimitive (Kraus.mapLM A)) :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ,
       Kraus.HasComplementaryFixedPointGap A ρ ∧ ρ.PosDef := by
   have hIrrT : Kraus.IsIrreducibleFamily A :=
@@ -108,7 +108,7 @@ The source introduces three properties of a channel `E_A` (arXiv:0909.5347,
 rank, a length `n` with `S_n(A) = M_D(ℂ)`; (c) strong irreducibility, a unique
 eigenvalue of modulus one whose eigenvector is positive definite. None of the
 three has a predicate of its own. Property (b) is `Kraus.IsNormal A` by
-definition, the peripheral part of (c) is `IsPrimitive (Kraus.transferMap A)`,
+definition, the peripheral part of (c) is `IsPrimitive (Kraus.mapLM A)`,
 and Proposition 3 of the source, which says the three are equivalent for a
 trace-preserving family, is the single theorem `MPSTensor.primitivity_tfae` of
 `Primitivity/Equivalence.lean`, with each clause written out.

@@ -203,27 +203,27 @@ theorem isNormalTensor_of_pgvwc07_canonical_c2
     (hU : ∑ i, A i * (A i)ᴴ = 1)
     (hfix : ∑ i, (A i)ᴴ * (Matrix.diagonal fun a => (lam a : ℂ)) * A i =
       Matrix.diagonal fun a => (lam a : ℂ))
-    (hscalar : ∀ X, Kraus.transferMap A X = X → ∃ c : ℂ, X = c • 1)
+    (hscalar : ∀ X, Kraus.mapLM A X = X → ∃ c : ℂ, X = c • 1)
     (hRadius : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A)) = 1)
-    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → ‖μ‖ = 1 → μ = 1) :
+        (Kraus.mapLM A)) = 1)
+    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ = 1 → μ = 1) :
     IsNormalTensor A := by
   have hD : D ≠ 0 := by
     intro h
     subst D
     simp at htr
   let : NeZero D := ⟨hD⟩
-  have hOne : Kraus.transferMap A 1 = 1 := by
+  have hOne : Kraus.mapLM A 1 = 1 := by
     simpa only [Kraus.transferMap_apply, Matrix.mul_one] using hU
   have hΛ : (Matrix.diagonal fun a => (lam a : ℂ)).PosDef :=
     Matrix.posDef_diagonal_iff.mpr fun a => Complex.zero_lt_real.mpr (hlam a)
-  have hΛfix : Kraus.transferMap (fun i => (A i)ᴴ)
+  have hΛfix : Kraus.mapLM (fun i => (A i)ᴴ)
       (Matrix.diagonal fun a => (lam a : ℂ)) = Matrix.diagonal fun a => (lam a : ℂ) := by
     simpa only [Kraus.transferMap_apply, Matrix.conjTranspose_conjTranspose] using hfix
   exact ⟨isIrreducibleFamily_of_unital_of_dualFixedPoint A hU hΛ hΛfix hscalar,
     hRadius,
-    isPrimitive_of_unique_norm_one (Kraus.transferMap A) 1 hOne one_ne_zero hC2⟩
+    isPrimitive_of_unique_norm_one (Kraus.mapLM A) 1 hOne one_ne_zero hC2⟩
 
 /-- Half-chain interpretation of the diagonal dual fixed point from the
 source's explicit one-block canonical hypotheses and Condition C2. The reduced density
@@ -237,11 +237,11 @@ theorem tendsto_halfChainEigenvalues_of_pgvwc07_canonical_c2
     (hU : ∑ i, A i * (A i)ᴴ = 1)
     (hfix : ∑ i, (A i)ᴴ * (Matrix.diagonal fun a => (lam a : ℂ)) * A i =
       Matrix.diagonal fun a => (lam a : ℂ))
-    (hscalar : ∀ X, Kraus.transferMap A X = X → ∃ c : ℂ, X = c • 1)
+    (hscalar : ∀ X, Kraus.mapLM A X = X → ∃ c : ℂ, X = c • 1)
     (hRadius : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A)) = 1)
-    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → ‖μ‖ = 1 → μ = 1)
+        (Kraus.mapLM A)) = 1)
+    (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ = 1 → μ = 1)
     (k : ℕ) :
     Tendsto (fun L => halfChainEigenvalues A L k) atTop
       (𝓝 ((posSemidef_halfChainSpectrumLimit lam

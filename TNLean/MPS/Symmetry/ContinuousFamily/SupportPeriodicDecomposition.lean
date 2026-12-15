@@ -189,7 +189,7 @@ Source context: arXiv:1010.3732, Appendix C, lines 2653–2717. -/
 theorem finrank_adjointFixedSpace_eq_transferFixedSpace
     {d D : ℕ} (B : MPSTensor d D) :
     Module.finrank ℂ (LinearMap.ker (LinearMap.id - Kraus.adjointMapLM B)) =
-      Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap B) 1) := by
+      Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM B) 1) := by
   have hId : Matrix.traceAdjointMap
       (LinearMap.id : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) =
         LinearMap.id := by
@@ -458,12 +458,12 @@ on the ambient nonunit spectrum. A one-dimensional ambient fixed space rules
 out eigenvalue one in the corner complementary to a nonzero projection. -/
 theorem spectrum_transferMap_transientCorner_norm_le
     {d D : ℕ} [NeZero D] (A : MPSTensor d D) (hUnital : Kraus.IsUnital A)
-    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap A) 1) = 1)
+    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1)
     (P : Matrix (Fin D) (Fin D) ℂ) (hP : IsOrthogonalProjection P) (hPZero : P ≠ 0)
     (hUpper : ∀ i, P * A i * (1 - P) = 0)
     (q : ℝ) (hq : 0 ≤ q)
-    (hspec : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q) :
-    ∀ z ∈ spectrum ℂ (Kraus.transferMap (fun i => (1 - P) * A i * (1 - P))),
+    (hspec : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q) :
+    ∀ z ∈ spectrum ℂ (Kraus.mapLM (fun i => (1 - P) * A i * (1 - P))),
       ‖z‖ ≤ q := by
   let Q : Matrix (Fin D) (Fin D) ℂ := 1 - P
   have hQ : IsOrthogonalProjection Q :=
@@ -485,19 +485,19 @@ theorem spectrum_transferMap_transientCorner_norm_le
       _ = Q * Kraus.map (fun i => Q * A i * Q) X * Q := by rw [hEigen]
       _ = Kraus.map (fun i => Q * A i * Q) X := map_corner_supported A Q hQ X
       _ = z • X := hEigen
-  have hAmbient : Kraus.transferMap A X = z • X := by
+  have hAmbient : Kraus.mapLM A X = z • X := by
     change Kraus.map A X = z • X
     rw [← map_corner_eq_of_supported A Q hQ hUpperQ X hSupport]
     exact hEigen
   have hzOne : z ≠ 1 := by
     intro hzOne
-    have hOne : Kraus.transferMap A 1 = 1 := Kraus.map_one_of_isUnital A hUnital
-    have hFixedSpace : Module.End.eigenspace (Kraus.transferMap A) 1 =
+    have hOne : Kraus.mapLM A 1 = 1 := Kraus.map_one_of_isUnital A hUnital
+    have hFixedSpace : Module.End.eigenspace (Kraus.mapLM A) 1 =
         Submodule.span ℂ {(1 : Matrix (Fin D) (Fin D) ℂ)} :=
       eq_span_singleton_of_mem_of_finrank_eq_one hDim
         (Module.End.mem_eigenspace_iff.mpr (by simpa only [one_smul] using hOne))
         one_ne_zero
-    have hXFixed : X ∈ Module.End.eigenspace (Kraus.transferMap A) 1 := by
+    have hXFixed : X ∈ Module.End.eigenspace (Kraus.mapLM A) 1 := by
       apply Module.End.mem_eigenspace_iff.mpr
       simpa only [hzOne, one_smul] using hAmbient
     rw [hFixedSpace] at hXFixed
@@ -523,21 +523,21 @@ triangular trace split, this permits asymptotic comparison with the recurrent
 corner without asserting equality of their finite-ring rays. -/
 theorem norm_mpvState_transientCorner_tendsto_zero_of_transfer_spectrum
     {d D : ℕ} [NeZero D] (A : MPSTensor d D) (hUnital : Kraus.IsUnital A)
-    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap A) 1) = 1)
+    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1)
     (P : Matrix (Fin D) (Fin D) ℂ) (hP : IsOrthogonalProjection P) (hPZero : P ≠ 0)
     (hUpper : ∀ i, P * A i * (1 - P) = 0)
     (q : ℝ) (hq : 0 ≤ q) (hqOne : q < 1)
-    (hspec : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q) :
+    (hspec : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q) :
     Filter.Tendsto
       (fun N : ℕ => ‖mpvState (fun i => (1 - P) * A i * (1 - P)) N‖)
       Filter.atTop (nhds (0 : ℝ)) := by
   let R : MPSTensor d D := fun i => (1 - P) * A i * (1 - P)
-  have hBound : ∀ z ∈ spectrum ℂ (Kraus.transferMap R), ‖z‖ ≤ q :=
+  have hBound : ∀ z ∈ spectrum ℂ (Kraus.mapLM R), ‖z‖ ≤ q :=
     spectrum_transferMap_transientCorner_norm_le A hUnital hDim P hP hPZero
       hUpper q hq hspec
   have hRadius : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap R)) < 1 := by
+        (Kraus.mapLM R)) < 1 := by
     apply spectralRadius_lt_of_forall_lt (r := 1)
     intro z hz
     rw [quasispectrum_eq_spectrum_union_zero] at hz
@@ -691,7 +691,7 @@ Source context: arXiv:1010.3732, Appendix C, lines 2653–2717, stationary suppo
 of a limiting unital tensor; the fixed-space duality is finite-dimensional linear algebra. -/
 theorem normalized_adjoint_fixed_unique_of_transfer_fixed_finrank_one
     {d k : ℕ} (B : MPSTensor d k)
-    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap B) 1) = 1)
+    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM B) 1) = 1)
     (σ : Matrix (Fin k) (Fin k) ℂ)
     (hfix : Kraus.adjointMap B σ = σ) (htrace : σ.trace = 1)
     (Z : Matrix (Fin k) (Fin k) ℂ)
@@ -726,13 +726,13 @@ theorem exists_dim_eq_gaugePhase_of_unital_stationary_support_overlap
     (τ : Matrix (Fin D) (Fin D) ℂ) (hτ : τ.PosDef)
     (hτfix : Kraus.adjointMap A τ = τ)
     (hB : Kraus.IsUnital B)
-    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap B) 1) = 1)
+    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM B) 1) = 1)
     (σ : Matrix (Fin k) (Fin k) ℂ) (hσ : σ.PosSemidef)
     (hfix : Kraus.adjointMap B σ = σ) (htrace : σ.trace = 1)
     (K : Matrix (Fin k) (Fin E) ℂ) (hK : K.IsIsometry)
     (hsupport : K * Kᴴ = hσ.supportProj) (hC : ∀ i, C i = Kᴴ * B i * K)
     (q : ℝ) (hq : 0 ≤ q) (hqOne : q < 1)
-    (hspec : ∀ z ∈ spectrum ℂ (Kraus.transferMap B), z ≠ 1 → ‖z‖ ≤ q)
+    (hspec : ∀ z ∈ spectrum ℂ (Kraus.mapLM B), z ≠ 1 → ‖z‖ ≤ q)
     (M : ℝ) (hBound : ∀ᶠ N in atTop, ‖mpvState A N‖ ≤ M)
     (hOverlap : Tendsto (fun N => ‖mpvOverlap A B N‖) atTop (𝓝 (1 : ℝ))) :
     IsNormalTensor C ∧

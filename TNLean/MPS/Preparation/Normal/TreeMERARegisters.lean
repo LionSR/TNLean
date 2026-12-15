@@ -149,8 +149,8 @@ theorem strengthens Lemma 1'(i) of the source, which is stated for `0 < γ < 1/2
 theorem exists_registerState_treeMERA_approximationError_le [NeZero D] (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (hfix : Kraus.transferMap A σ = σ) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ t) :
+    (hfix : Kraus.mapLM A σ = σ) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ t) :
     ∃ C : ℝ, 0 < C ∧ ∀ s : ℕ, 0 < s → ∀ (hs : Kraus.IsInjective (Kraus.block A s))
       (u : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)
       (hu : u ∈ Matrix.unitaryGroup (Fin D × Fin D) ℂ), (∀ p, u p (0, 0) = fixedPointPair σ p) →
@@ -189,8 +189,8 @@ holds, the tree-RG MERA with `k + 1` isometry layers on registers of `s` sites h
 theorem exists_registerState_treeMERA_approximationError_le_and_le_logb [NeZero D]
     (A : MPSTensor d D) (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (hfix : Kraus.transferMap A σ = σ) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ t) :
+    (hfix : Kraus.mapLM A σ = σ) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ t) :
     ∃ C : ℝ, 0 < C ∧ ∀ s : ℕ, 0 < s → ∀ (hs : Kraus.IsInjective (Kraus.block A s))
       (u : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)
       (hu : u ∈ Matrix.unitaryGroup (Fin D × Fin D) ℂ), (∀ p, u p (0, 0) = fixedPointPair σ p) →

@@ -53,11 +53,11 @@ variable {d D : ℕ}
 /-- **Inverse canonicalization hypothesis for the reverse direction of Theorem 4.1.**
 
 This proposition states the analytic content that connects
-`IsPDivisibleChannel (Kraus.transferMap B) p`
+`IsPDivisibleChannel (Kraus.mapLM B) p`
 (a channel-level `p`-th-root statement) to the existence of a witness tensor
 `A : MPSTensor d D` whose `p`-blocked transfer map matches that of `B`.
 
-Morally, if `Kraus.transferMap B = (E')^p` for a CPTP map `E'`, one would like to choose a Kraus
+Morally, if `Kraus.mapLM B = (E')^p` for a CPTP map `E'`, one would like to choose a Kraus
 representation `A` of `E'` with exactly `d` Kraus operators. In general the minimum Kraus
 rank of `E'` may exceed `d`, so formalising this step requires a Kraus-rank reduction /
 canonical-form argument (the analogue of left-canonical reduction used for the forward
@@ -65,15 +65,15 @@ direction). The theorem `pRefinementInverseCanonicalization_of_rootKrausRankBoun
 shows that it is enough to prove a bounded-Kraus-rank statement for the root channel. -/
 def PRefinementInverseCanonicalization (d D p : ℕ) : Prop :=
   ∀ {B : MPSTensor d D}, IsIrreducibleForm B →
-    IsPDivisibleChannel (Kraus.transferMap B) p →
-    ∃ A : MPSTensor d D, Kraus.transferMap B = Kraus.transferMap (Kraus.block A p)
+    IsPDivisibleChannel (Kraus.mapLM B) p →
+    ∃ A : MPSTensor d D, Kraus.mapLM B = Kraus.mapLM (Kraus.block A p)
 
 /-- A bounded Kraus-rank witness for a channel root can be expressed as an
 `MPSTensor` with the ambient physical dimension by zero-padding the Kraus family. -/
 theorem exists_tensor_of_hasKrausRankLE
     {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hE : Channel.HasKrausRankLE E d) :
-    ∃ A : MPSTensor d D, Kraus.transferMap A = E := by
+    ∃ A : MPSTensor d D, Kraus.mapLM A = E := by
   rcases hE with ⟨s, hs, hE⟩
   obtain ⟨K, hK⟩ := Channel.hasKrausCard_mono hE hs
   refine ⟨K, ?_⟩
@@ -85,7 +85,7 @@ step in the reverse direction of Theorem 4.1. -/
 def PRefinementInverseRootKrausRankBound (d D p : ℕ) : Prop :=
   ∀ {B : MPSTensor d D}, IsIrreducibleForm B →
     ∀ {E' : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ},
-      IsChannel E' → Kraus.transferMap B = E' ^ p → Channel.HasKrausRankLE E' d
+      IsChannel E' → Kraus.mapLM B = E' ^ p → Channel.HasKrausRankLE E' d
 
 /-- A bounded-Kraus-rank root hypothesis is enough to recover the existing
 inverse canonicalization hypothesis. -/
@@ -99,9 +99,9 @@ theorem pRefinementInverseCanonicalization_of_rootKrausRankBound
   obtain ⟨A, hA⟩ := exists_tensor_of_hasKrausRankLE (d := d) (D := D) hRank
   refine ⟨A, ?_⟩
   calc
-    Kraus.transferMap B = E' ^ p := hpow
-    _ = (Kraus.transferMap A) ^ p := by rw [← hA]
-    _ = Kraus.transferMap (Kraus.block A p) := by rw [Kraus.transferMap_block]
+    Kraus.mapLM B = E' ^ p := hpow
+    _ = (Kraus.mapLM A) ^ p := by rw [← hA]
+    _ = Kraus.mapLM (Kraus.block A p) := by rw [Kraus.transferMap_block]
 
 /-- Equality with a blocked transfer map gives a refinement isometry.
 No irreducible-form assumption is needed for this Kraus representation step:
@@ -112,7 +112,7 @@ identity defining `IsPRefinable B p`.
 Source: arXiv:1708.00029, Theorem 4.1, converse paragraph, lines 812--818. -/
 theorem isPRefinable_of_transferMap_eq_block
     (B A : MPSTensor d D) {p : ℕ} (hp : 0 < p)
-    (hTransferEq : Kraus.transferMap B = Kraus.transferMap (Kraus.block A p)) :
+    (hTransferEq : Kraus.mapLM B = Kraus.mapLM (Kraus.block A p)) :
     IsPRefinable B p := by
   classical
   -- `d ≤ d^p` whenever `p ≥ 1`: the Kraus-rank comparison needed by
@@ -127,7 +127,7 @@ theorem isPRefinable_of_transferMap_eq_block
         ∑ α : Fin p → Fin d, Kraus.block A p α * X * (Kraus.block A p α)ᴴ =
           ∑ j : Fin d, B j * X * (B j)ᴴ := by
     intro X
-    have hEq : Kraus.transferMap (Kraus.block A p) X = Kraus.transferMap B X := by
+    have hEq : Kraus.mapLM (Kraus.block A p) X = Kraus.mapLM B X := by
       rw [← hTransferEq]
     simpa [Kraus.transferMap_apply] using hEq
   -- Extract the isometric mixing matrix `V` from Wolf Theorem 2.1(4).
@@ -156,7 +156,7 @@ not proved; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem isPRefinable_of_channel_root_hasKrausRankLE
     (B : MPSTensor d D) {p : ℕ} (hp : 0 < p)
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hpow : Kraus.transferMap B = E ^ p)
+    (hpow : Kraus.mapLM B = E ^ p)
     (hRank : Channel.HasKrausRankLE E d) :
     IsPRefinable B p := by
   obtain ⟨A, hA⟩ := exists_tensor_of_hasKrausRankLE hRank
@@ -168,15 +168,15 @@ theorem isPRefinable_of_channel_root_hasKrausRankLE
 
 Let `B` be an MPS tensor in irreducible form II and let `p ≥ 1`. Assume the inverse
 canonicalization hypothesis `PRefinementInverseCanonicalization` (which states the
-remaining analytic passage from `p`-divisibility of `Kraus.transferMap B` to a compatible
-Kraus-reducible witness). Then `IsPDivisibleChannel (Kraus.transferMap B) p` implies
+remaining analytic passage from `p`-divisibility of `Kraus.mapLM B` to a compatible
+Kraus-reducible witness). Then `IsPDivisibleChannel (Kraus.mapLM B) p` implies
 `IsPRefinable B p`, by `isPRefinable_of_transferMap_eq_block`.
 Source: arXiv:1708.00029, Section 4.1, converse paragraph. -/
 theorem thm_4_1_p_refinement_reverse
     (B : MPSTensor d D) (hB : IsIrreducibleForm B)
     (p : ℕ) (hp : 0 < p)
     (hInverse : PRefinementInverseCanonicalization d D p)
-    (hDivisible : IsPDivisibleChannel (Kraus.transferMap B) p) :
+    (hDivisible : IsPDivisibleChannel (Kraus.mapLM B) p) :
     IsPRefinable B p := by
   obtain ⟨A, hTransferEq⟩ := hInverse hB hDivisible
   exact isPRefinable_of_transferMap_eq_block B A hp hTransferEq
@@ -199,8 +199,8 @@ is required. Source context: arXiv:1708.00029, Theorem 4.1, converse,
 lines 812--818. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_injective
     {d D p : ℕ} (B : MPSTensor d D) (hp : 0 < p)
-    (hB : Function.Injective (Kraus.transferMap B))
-    (hDiv : IsPDivisibleChannel (Kraus.transferMap B) p) :
+    (hB : Function.Injective (Kraus.mapLM B))
+    (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p) :
     IsPRefinable B p := by
   obtain ⟨F, hF, hpow⟩ := hDiv
   have hPowInjective : Function.Injective (F ^ p) := hpow ▸ hB
@@ -213,7 +213,7 @@ theorem isPRefinable_of_isPDivisibleChannel_of_injective
     calc
       Channel.choiRank F ≤ Channel.choiRank (F ^ p) :=
         Channel.choiRank_le_pow_of_injective hF.cp hFInjective hp
-      _ = Channel.choiRank (Kraus.transferMap B) := congrArg Channel.choiRank hpow.symm
+      _ = Channel.choiRank (Kraus.mapLM B) := congrArg Channel.choiRank hpow.symm
       _ ≤ d := Channel.choiRank_le_of_hasKrausCard ⟨B, by intro X; simp⟩
   exact isPRefinable_of_channel_root_hasKrausRankLE B hp F hpow
     ⟨Channel.choiRank F, hRank, Channel.hasKrausCard_choiRank_of_cp hF.cp⟩
@@ -293,7 +293,7 @@ theorem _root_.TNLean.MPS.FundamentalTheorem.choiRank_le_pow_fin_two
       rw [hA, choiRank_mapLM_eq_finrank_wordSpan_one]
     _ ≤ Module.finrank ℂ (Kraus.wordSpan A p) :=
       Kraus.wordSpan_one_finrank_le_of_isUnit_mem_wordSpan_one A hp hX hUnit
-    _ = choiRank (Kraus.transferMap (Kraus.block A p)) := by
+    _ = choiRank (Kraus.mapLM (Kraus.block A p)) := by
       rw [choiRank_mapLM_eq_finrank_wordSpan_one, Kraus.wordSpan_block_one]
     _ = choiRank (F ^ p) := by rw [Kraus.transferMap_block, hA]
 
@@ -307,13 +307,13 @@ bounded-root hypothesis is assumed. This proves the bond-dimension-two
 case of arXiv:1708.00029, Theorem 4.1, converse. -/
 theorem isPRefinable_of_isPDivisibleChannel_fin_two
     {d p : ℕ} (B : MPSTensor d 2) (hp : 0 < p)
-    (hDiv : IsPDivisibleChannel (Kraus.transferMap B) p) : IsPRefinable B p := by
+    (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p) : IsPRefinable B p := by
   obtain ⟨F, hF, hpow⟩ := hDiv
   have hRank : Channel.choiRank F ≤ d := by
     calc
       Channel.choiRank F ≤ Channel.choiRank (F ^ p) :=
           TNLean.MPS.FundamentalTheorem.choiRank_le_pow_fin_two hF hp
-      _ = Channel.choiRank (Kraus.transferMap B) := congrArg Channel.choiRank hpow.symm
+      _ = Channel.choiRank (Kraus.mapLM B) := congrArg Channel.choiRank hpow.symm
       _ ≤ d := Channel.choiRank_le_of_hasKrausCard ⟨B, by intro X; simp⟩
   exact isPRefinable_of_channel_root_hasKrausRankLE B hp F hpow
     ⟨Channel.choiRank F, hRank, Channel.hasKrausCard_choiRank_of_cp hF.cp⟩

@@ -280,9 +280,9 @@ and let an on-site unitary act on `A`. Then the action gauge is a nonzero
 multiple of a unitary matrix, by Pérez-García–Wolf–Sanz–Verstraete–Cirac,
 arXiv:0802.0447, Lemma 1 and Theorem 2. -/
 theorem exists_smul_bondOneActionGauge_mem_unitaryGroup
-    {A : MPSTensor d D} (hA : Kraus.IsInjective A) (hNorm : Kraus.transferMap A 1 = 1)
+    {A : MPSTensor d D} (hA : Kraus.IsInjective A) (hNorm : Kraus.mapLM A 1 = 1)
     {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ) {T : MPOTensor d 1}
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ) {T : MPOTensor d 1}
     (hu : physicalSlice T 0 0 ∈ Matrix.unitaryGroup (Fin d) ℂ)
     {V : Fin 1 → Matrix (Fin D) (Fin (1 * D)) ℂ} {W : Fin 1 → Matrix (Fin (1 * D)) (Fin D) ℂ}
     (h : IsBiorthogonalDecomposition (MPOTensor.actTensor T A) (fun _ : Fin 1 => A) V W) :
@@ -477,11 +477,11 @@ Lemma 1 and Theorem 2; and
 theorem hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_unitary_canonical
     {N : ℕ} [NeZero D₀] [NeZero D₁]
     (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
-    (hNorm₀ : Kraus.transferMap A₀ 1 = 1) (hNorm₁ : Kraus.transferMap A₁ 1 = 1)
+    (hNorm₀ : Kraus.mapLM A₀ 1 = 1) (hNorm₁ : Kraus.mapLM A₁ 1 = 1)
     {Λ₀ : Matrix (Fin D₀) (Fin D₀) ℂ} {Λ₁ : Matrix (Fin D₁) (Fin D₁) ℂ}
     (hΛ₀ : Λ₀.PosDef) (hΛ₁ : Λ₁.PosDef)
-    (hΛfix₀ : Kraus.transferMap (fun i => (A₀ i)ᴴ) Λ₀ = Λ₀)
-    (hΛfix₁ : Kraus.transferMap (fun i => (A₁ i)ᴴ) Λ₁ = Λ₁)
+    (hΛfix₀ : Kraus.mapLM (fun i => (A₀ i)ᴴ) Λ₀ = Λ₀)
+    (hΛfix₁ : Kraus.mapLM (fun i => (A₁ i)ᴴ) Λ₁ = Λ₁)
     (u₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ) (u₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ)
     (hT₀ : ∀ g, physicalSlice (T₀ g) 0 0 = u₀ g) (hT₁ : ∀ g, physicalSlice (T₁ g) 0 0 = u₁ g)
     (h₀ : ∀ g, IsBiorthogonalDecomposition (MPOTensor.actTensor (T₀ g) A₀)

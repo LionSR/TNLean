@@ -83,7 +83,7 @@ private lemma basisFin_disjoint_support :
   fin_cases i <;> simp [basisFin, firstBasisTensor, secondBasisTensor]
 
 private lemma firstBasis_transferMap :
-    Kraus.transferMap firstBasisTensor = LinearMap.id := by
+    Kraus.mapLM firstBasisTensor = LinearMap.id := by
   apply LinearMap.ext
   intro X
   ext a b
@@ -101,7 +101,7 @@ private lemma firstBasis_transferMap :
     Matrix.mul_apply] using hterm
 
 private lemma secondBasis_transferMap :
-    Kraus.transferMap secondBasisTensor = LinearMap.id := by
+    Kraus.mapLM secondBasisTensor = LinearMap.id := by
   apply LinearMap.ext
   intro X
   ext a b
@@ -298,7 +298,7 @@ Source: arXiv:1606.00608, the absorption step at lines 1646--1665. -/
 theorem spectralRadius_transferMap_firstAbsorbed :
     spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin 1) (Fin 1) ℂ))
-          (Kraus.transferMap firstAbsorbed)) = (2 : ENNReal)⁻¹ := by
+          (Kraus.mapLM firstAbsorbed)) = (2 : ENNReal)⁻¹ := by
   rw [firstAbsorbed_eq, Kraus.transferMap_reindexPhysical_equiv,
     MPSTensor.spectralRadius_transferMap_smul
     invSqrtTwo invSqrtTwo_ne_zero firstBasisTensor]
@@ -890,7 +890,7 @@ theorem printed_absorbed_normality_step_is_false :
         physTraceTransfer ambient ∧
       spectralRadius ℂ
           ((Module.End.toContinuousLinearMap (Matrix (Fin 1) (Fin 1) ℂ))
-            (Kraus.transferMap firstAbsorbed)) = (2 : ENNReal)⁻¹ ∧
+            (Kraus.mapLM firstAbsorbed)) = (2 : ENNReal)⁻¹ ∧
       ¬ MPTensor.IsNormalTensor firstAbsorbed := by
   exact ⟨rfl, rfl, weight_globally_normalized.1, weight_globally_normalized.2,
     basis_isNormalTensor, basis_disjoint_support,
@@ -931,7 +931,7 @@ theorem
         physTraceTransfer ambient ∧
       spectralRadius ℂ
           ((Module.End.toContinuousLinearMap (Matrix (Fin 1) (Fin 1) ℂ))
-            (Kraus.transferMap firstAbsorbed)) = (2 : ENNReal)⁻¹ ∧
+            (Kraus.mapLM firstAbsorbed)) = (2 : ENNReal)⁻¹ ∧
       ¬ MPTensor.IsNormalTensor firstAbsorbed := by
   exact ⟨ambient_isMPDO, fun N _hN => trace_mpo_ambient_pos N,
     ambient_isSAL, ambient_isSimpleCanonicalForm,

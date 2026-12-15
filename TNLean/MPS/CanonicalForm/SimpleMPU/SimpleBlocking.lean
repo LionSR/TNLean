@@ -221,7 +221,7 @@ private theorem IsMPU.normalized_fixed_points_simple1_of_stabilization
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {bound : ℕ}
     (data : Matrix.StabilizedRankOneData
-      (transferMatrix (Kraus.transferMap (normalizedFlattening U))) bound) :
+      (transferMatrix (Kraus.mapLM (normalizedFlattening U))) bound) :
     ∃ J : ℕ, 0 < J ∧ ∃ Φ ρ : Fin (D * D) → ℂ,
       Φ ⬝ᵥ ρ = 1 ∧
       normalizedDiagonal (doubleLayerTensor U) ^ J = Matrix.vecMulVec ρ Φ ∧
@@ -255,7 +255,7 @@ private theorem IsMPU.normalized_fixed_points_simple1_of_stabilization
             data.right (finProdFinEquiv.symm i))
       _ = 1 := by simpa [dotProduct, mul_comm] using data.pairing_eq_one
   have hEsub : E = (transferMatrix
-      (Kraus.transferMap (normalizedFlattening U))).submatrix
+      (Kraus.mapLM (normalizedFlattening U))).submatrix
         finProdFinEquiv.symm finProdFinEquiv.symm := by
     exact normalizedDiagonal_doubleLayerTensor U
   have hErho : E *ᵥ ρ = ρ := by

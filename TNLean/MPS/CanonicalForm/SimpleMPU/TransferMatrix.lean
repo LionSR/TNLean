@@ -128,7 +128,7 @@ theorem IsMPU.trace_transferMatrix_normalizedFlattening_pow_eq_one
     [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {N : ℕ} (hN : 1 < N) :
-    Matrix.trace (transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ N) = 1 := by
+    Matrix.trace (transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ N) = 1 := by
   have h := MPSTensor.trace_transferMatrix_transferMap_pow_eq_mpvOverlap (normalizedFlattening U) N
   rw [h, mpvOverlap_normalizedFlattening_self, mpvOverlap_self,
     hU.mpo_mul_conjTranspose_mpo hN, Matrix.trace_one]
@@ -149,7 +149,7 @@ The exact conclusion is `MPOTensor.IsMPU.normalizedFlattening_charpoly`. -/
 theorem IsMPU.normalizedFlattening_nonzero_spectrum
     [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
-    spectrum ℂ (transferMatrix (Kraus.transferMap (normalizedFlattening U))) \ {0} = {1} :=
+    spectrum ℂ (transferMatrix (Kraus.mapLM (normalizedFlattening U))) \ {0} = {1} :=
   Matrix.spectrum_diff_zero_eq_singleton_of_forall_trace_pow_eq_one_of_one_lt _
     (fun _ hN => hU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN)
 
@@ -162,11 +162,11 @@ Source: Cirac--Perez-Garcia--Schuch--Verstraete, Proposition
 theorem IsMPU.normalizedFlattening_charpoly
     [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
-    (transferMatrix (Kraus.transferMap (normalizedFlattening U))).charpoly =
+    (transferMatrix (Kraus.mapLM (normalizedFlattening U))).charpoly =
       X ^ (D * D - 1) * (X - 1) := by
   simpa [Fintype.card_prod, Fintype.card_fin] using
     Matrix.charpoly_eq_X_pow_pred_mul_X_sub_one_of_forall_trace_pow_eq_one_of_one_lt
-      (transferMatrix (Kraus.transferMap (normalizedFlattening U)))
+      (transferMatrix (Kraus.mapLM (normalizedFlattening U)))
       (fun _ hN => hU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN)
 
 end MPOTensor

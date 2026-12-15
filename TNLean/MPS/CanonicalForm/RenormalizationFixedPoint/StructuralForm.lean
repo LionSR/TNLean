@@ -137,10 +137,10 @@ theorem rfp_nt_cfii_diagonal_fixedPoint [NeZero D]
         Λ.PosDef ∧ Λ.IsDiag ∧
         (∑ i : Fin d, ((↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ))ᴴ
                       * ((↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) = 1) ∧
-        Kraus.transferMap (ι := Fin d) (n := Fin D)
+        Kraus.mapLM (ι := Fin d) (n := Fin D)
           (fun i => (↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) Λ = Λ := by
   have hInj : Kraus.IsInjective A := rfp_nt_structural_of_leftCanonical A hNT hRFP hLeft
-  have hIrrMap : IsIrreducibleMap (Kraus.transferMap (ι := Fin d) (n := Fin D) A) :=
+  have hIrrMap : IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) A) :=
     Kraus.injective_implies_irreducibleCP A hInj
   have hIrrTensor : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) A :=
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A hIrrMap
@@ -159,18 +159,18 @@ theorem transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective [NeZero 
     (hInj : Kraus.IsInjective A) (hRFP : IsTransferIdempotent A)
     (hLeft : ∑ i : Fin d, (A i)ᴴ * A i = 1)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ_pd : ρ.PosDef)
-    (hρ_fix : Kraus.transferMap A ρ = ρ) :
-    Kraus.transferMap A = fixedPointProj ρ (ne_of_gt hρ_pd.trace_pos) := by
+    (hρ_fix : Kraus.mapLM A ρ = ρ) :
+    Kraus.mapLM A = fixedPointProj ρ (ne_of_gt hρ_pd.trace_pos) := by
   apply LinearMap.ext; intro X
   apply sub_eq_zero.mp
   apply Kraus.mapLM_fixedPoint_eq_zero_of_trace_eq_zero A hInj hLeft
-  · change Kraus.transferMap A
-      (Kraus.transferMap A X - (Matrix.trace X / Matrix.trace ρ) • ρ) =
-        Kraus.transferMap A X - (Matrix.trace X / Matrix.trace ρ) • ρ
+  · change Kraus.mapLM A
+      (Kraus.mapLM A X - (Matrix.trace X / Matrix.trace ρ) • ρ) =
+        Kraus.mapLM A X - (Matrix.trace X / Matrix.trace ρ) • ρ
     rw [map_sub, map_smul, hρ_fix]
     congr 1
     exact congrArg (fun f : Mat →ₗ[ℂ] Mat => f X) hRFP
-  · change Matrix.trace (Kraus.transferMap A X - (Matrix.trace X / Matrix.trace ρ) • ρ) = 0
+  · change Matrix.trace (Kraus.mapLM A X - (Matrix.trace X / Matrix.trace ρ) • ρ) = 0
     rw [Matrix.trace_sub, Matrix.trace_smul, smul_eq_mul,
       Kraus.isTracePreservingMap_mapLM_of_isTP A hLeft X,
       div_mul_cancel₀ _ (ne_of_gt hρ_pd.trace_pos), sub_self]

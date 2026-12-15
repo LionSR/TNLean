@@ -16,12 +16,12 @@ import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 When an MPO tensor `T` fixes the periodic matrix product vectors of a tensor `A`, the
 positive powers of the rectangular mixed transfer operator `Kraus.mixedMapLM (actTensor T A) A`
-have the same traces as those of `Kraus.transferMap A`. By Newton--Girard and Vandermonde
+have the same traces as those of `Kraus.mapLM A`. By Newton--Girard and Vandermonde
 invertibility, equality of all power traces from degree two onward already forces identical
 nonzero characteristic-polynomial root multiplicities and equal degree-one traces.
 
 In particular, invariance at all ring lengths `N ≥ 2` automatically upgrades to all positive
-lengths (`FixesMPV`), and any algebraically simple fixed eigenvalue one of `Kraus.transferMap A`
+lengths (`FixesMPV`), and any algebraically simple fixed eigenvalue one of `Kraus.mapLM A`
 transfers directly to `Kraus.mixedMapLM (actTensor T A) A`. For any convergent sequence of
 finite-dimensional operators whose limit has an algebraically simple eigenvalue one, an
 explicit rank-completing perturbation `(1 - M) + |w₀⟩⟨φ₀|` is invertible near the limit,
@@ -270,22 +270,22 @@ theorem fixesMPV_of_forall_ge_two {α : Type*} [Fintype α] {D₁ D : ℕ}
 
 /-- When `T` fixes the periodic matrix product vectors of `A`, the rectangular mixed transfer
 operator `Kraus.mixedMapLM (actTensor T A) A` and the ordinary transfer operator
-`Kraus.transferMap A` have identical characteristic-polynomial multiplicities at every nonzero
+`Kraus.mapLM A` have identical characteristic-polynomial multiplicities at every nonzero
 eigenvalue. -/
 theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq
     {α : Type*} [Fintype α] {D₁ D : ℕ} [NeZero D₁] [NeZero D]
     (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D))
     (hfix : MPOTensor.GroupFamily.FixesMPV T A) {z : ℂ} (hz : z ≠ 0) :
     (Kraus.mixedMapLM (MPOTensor.actTensor T A) A).charpoly.rootMultiplicity z =
-      (Kraus.transferMap A).charpoly.rootMultiplicity z := by
+      (Kraus.mapLM A).charpoly.rootMultiplicity z := by
   classical
   let b₁ := Matrix.stdBasis ℂ (Fin (D₁ * D)) (Fin D)
   let b₂ := Matrix.stdBasis ℂ (Fin D) (Fin D)
   let M₁ := LinearMap.toMatrixAlgEquiv b₁ (Kraus.mixedMapLM (MPOTensor.actTensor T A) A)
-  let M₂ := LinearMap.toMatrixAlgEquiv b₂ (Kraus.transferMap A)
+  let M₂ := LinearMap.toMatrixAlgEquiv b₂ (Kraus.mapLM A)
   have hchar₁ : (Kraus.mixedMapLM (MPOTensor.actTensor T A) A).charpoly = M₁.charpoly :=
     (LinearMap.charpoly_toMatrix _ b₁).symm
-  have hchar₂ : (Kraus.transferMap A).charpoly = M₂.charpoly :=
+  have hchar₂ : (Kraus.mapLM A).charpoly = M₂.charpoly :=
     (LinearMap.charpoly_toMatrix _ b₂).symm
   rw [hchar₁, hchar₂]
   refine charpoly_rootMultiplicity_eq_of_forall_trace_pow_eq_ge_two M₁ M₂ (fun k hk ↦ ?_) z hz
@@ -295,11 +295,11 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq
     rw [← map_pow (LinearMap.toMatrixAlgEquiv b₁), LinearMap.trace_eq_matrix_trace ℂ b₁]
     rfl
   have htr₂ : Matrix.trace (M₂ ^ k) =
-      LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.transferMap A) ^ k) := by
+      LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) := by
     rw [← map_pow (LinearMap.toMatrixAlgEquiv b₂), LinearMap.trace_eq_matrix_trace ℂ b₂]
     rfl
   rw [htr₁, htr₂, MPSTensor.trace_mixedMapLM_rect_pow_eq_mpvOverlap]
-  have htrA : LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.transferMap A) ^ k) =
+  have htrA : LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) =
       MPTensor.mpvOverlap A A k := by
     simpa only [Kraus.mixedMapLM_self] using
       MPSTensor.trace_mixedMapLM_rect_pow_eq_mpvOverlap A A k

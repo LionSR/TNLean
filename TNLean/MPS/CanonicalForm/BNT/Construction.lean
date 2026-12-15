@@ -132,7 +132,7 @@ private theorem common_blocking_primitive
     (hLeft1 : ∀ k, ∑ i : Fin d, (blocks1 k i)ᴴ * blocks1 k i = 1)
     (hPrim1 : ∀ k,
       _root_.IsPrimitive
-        (Kraus.transferMap (ι := Fin d) (n := Fin (dim1 k)) (blocks1 k)))
+        (Kraus.mapLM (ι := Fin d) (n := Fin (dim1 k)) (blocks1 k)))
     (hμne1 : ∀ k, μ1 k ≠ 0)
     (hDim1 : ∀ k, 0 < dim1 k) :
     ∃ p : ℕ, 0 < p ∧
@@ -147,7 +147,7 @@ private theorem common_blocking_primitive
         (∀ k, ∑ i : (Fin p → Fin d), (blocks2 k i)ᴴ * blocks2 k i = 1) ∧
         (∀ k,
           _root_.IsPrimitive
-            (Kraus.transferMap (ι := Fin p → Fin d) (n := Fin (dim2 k)) (blocks2 k))) ∧
+            (Kraus.mapLM (ι := Fin p → Fin d) (n := Fin (dim2 k)) (blocks2 k))) ∧
         (∀ k, μ2 k ≠ 0) ∧
         (∀ k, 0 < dim2 k) := by
   refine ⟨1, Nat.one_pos, r1, dim1, μ1,
@@ -201,7 +201,7 @@ private theorem sort_blocks_by_weight_norm
     (hLeft2 : ∀ k, ∑ i : (Fin p → Fin d), (blocks2 k i)ᴴ * blocks2 k i = 1)
     (hPrim2 : ∀ k,
       _root_.IsPrimitive
-        (Kraus.transferMap (ι := Fin p → Fin d) (n := Fin (dim2 k)) (blocks2 k)))
+        (Kraus.mapLM (ι := Fin p → Fin d) (n := Fin (dim2 k)) (blocks2 k)))
     (hμne2 : ∀ k, μ2 k ≠ 0)
     (hDim2 : ∀ k, 0 < dim2 k) :
     ∃ r : ℕ,
@@ -214,7 +214,7 @@ private theorem sort_blocks_by_weight_norm
         (∀ k, ∑ i : (Fin p → Fin d), (blocks k i)ᴴ * blocks k i = 1) ∧
         (∀ k,
           _root_.IsPrimitive
-            (Kraus.transferMap (ι := Fin p → Fin d) (n := Fin (dim k)) (blocks k))) ∧
+            (Kraus.mapLM (ι := Fin p → Fin d) (n := Fin (dim k)) (blocks k))) ∧
         Antitone (fun k : Fin r => ‖μ k‖) ∧
         (∀ k, μ k ≠ 0) ∧
         (∀ k, 0 < dim k) := by
@@ -281,7 +281,7 @@ private theorem exists_blocked_normal_data_of_primitive_blockDecomp
     (hLeft1 : ∀ k, ∑ i : Fin d, (blocks1 k i)ᴴ * blocks1 k i = 1)
     (hPrim1 : ∀ k,
       _root_.IsPrimitive
-        (Kraus.transferMap (ι := Fin d) (n := Fin (dim1 k)) (blocks1 k)))
+        (Kraus.mapLM (ι := Fin d) (n := Fin (dim1 k)) (blocks1 k)))
     (hμne1 : ∀ k, μ1 k ≠ 0)
     (hDim1 : ∀ k, 0 < dim1 k) :
     ∃ p : ℕ, 0 < p ∧
@@ -296,7 +296,7 @@ private theorem exists_blocked_normal_data_of_primitive_blockDecomp
         (∀ k, ∑ i : (Fin p → Fin d), (blocks k i)ᴴ * blocks k i = 1) ∧
         (∀ k,
           _root_.IsPrimitive
-            (Kraus.transferMap (ι := Fin p → Fin d) (n := Fin (dim k)) (blocks k))) ∧
+            (Kraus.mapLM (ι := Fin p → Fin d) (n := Fin (dim k)) (blocks k))) ∧
         Antitone (fun k : Fin r => ‖μ k‖) ∧
         (∀ k, μ k ≠ 0) ∧
         (∀ k, 0 < dim k) := by
@@ -355,7 +355,7 @@ theorem exists_normalCanonicalForm_of_primitive_blockDecomp
     (hLeft1 : ∀ k, ∑ i : Fin d, (blocks1 k i)ᴴ * blocks1 k i = 1)
     (hPrim1 : ∀ k,
       _root_.IsPrimitive
-        (Kraus.transferMap (ι := Fin d) (n := Fin (dim1 k)) (blocks1 k)))
+        (Kraus.mapLM (ι := Fin d) (n := Fin (dim1 k)) (blocks1 k)))
     (hμne1 : ∀ k, μ1 k ≠ 0)
     (hDim1 : ∀ k, 0 < dim1 k) :
     ∃ p : ℕ, 0 < p ∧
@@ -370,7 +370,7 @@ theorem exists_normalCanonicalForm_of_primitive_blockDecomp
         (∀ k, ∑ i : (Fin p → Fin d), (blocks k i)ᴴ * blocks k i = 1) ∧
         (∀ k,
           _root_.IsPrimitive
-            (Kraus.transferMap (ι := Fin p → Fin d) (n := Fin (dim k)) (blocks k))) ∧
+            (Kraus.mapLM (ι := Fin p → Fin d) (n := Fin (dim k)) (blocks k))) ∧
         HasOrderedNonzeroWeights μ ∧
         (∀ k, 0 < dim k) := by
   obtain ⟨p, hp, r, dim, μ, blocks, hSame, hIrr, hLeft, hPrim, hμanti, hμne, hDim⟩ :=

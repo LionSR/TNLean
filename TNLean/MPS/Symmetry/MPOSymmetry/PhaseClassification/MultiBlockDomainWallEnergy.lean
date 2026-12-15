@@ -14,7 +14,7 @@ anti-translation-invariant domain-wall state to the `n → ∞` contradiction:
 1. `tendsto_two_mul_energyDensity_sub_groundEnergy`: asymptotic bulk energy density identity
    `2m Tr(σ W₁(1)) - E(2m) → 0` for a unital block inside a multi-block ground space.
 2. `tendsto_halfRingEnergy`: exact `m → ∞` limit of the shifted half-ring energy as one cut-bond
-   expectation plus two geometric series in `Kraus.transferMap B₁ ^ a - unitalStationaryProj σ₁`.
+   expectation plus two geometric series in `Kraus.mapLM B₁ ^ a - unitalStationaryProj σ₁`.
 3. `trace_bondTransfer_cut_eq_bulk`: when the stationary support compressions `C₁, C₂` of two
    limit blocks satisfy `C₁ i = ω • U * C₂ i * Uᴴ` (`‖ω‖ = 1`, `U` unitary), the dressed cut-bond
    expectation with `X = K₁ * U * K₂ᴴ` equals the bulk expectation of `b₁`.
@@ -123,8 +123,8 @@ theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
     (hAU : Kraus.IsUnital A) {σ : Matrix (Fin k) (Fin k) ℂ}
     (hσFix : Kraus.adjointMap A σ = σ) (hσTr : σ.trace = 1)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
-    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap A) 1) = 1)
-    (hSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q)
+    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1)
+    (hSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q)
     (E : ℕ → ℝ) (hE : ∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
       ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian (E N) =
         (blockPeriodicMpvMapES B N).range) :
@@ -132,7 +132,7 @@ theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
     Tendsto (fun m : ℕ ↦ ((m + m : ℕ) : ℂ) * e - (E (m + m) : ℂ)) atTop (𝓝 0) := by
   intro e
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-  let Q := Kraus.transferMap A - unitalStationaryProj σ
+  let Q := Kraus.mapLM A - unitalStationaryProj σ
   obtain ⟨N₀, C, hC, hQpow⟩ := exists_uniform_pow_bound_of_tendsto_spectralRadius_lt
     (tendsto_const_nhds (x := Φ Q)) hq0 hq1
     (spectralRadius_sub_unitalStationaryProj_le hAU hσFix hσTr hDim hq0 hSpec)
@@ -200,7 +200,7 @@ theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
     have hHeig := ManyBody.mem_groundSpace_iff.mp hψmem
     have hHval : (E (m + m) : ℂ) * ⟪mpvState A (m + m), mpvState A (m + m)⟫_ℂ =
         ((m + m : ℕ) : ℂ) * LinearMap.trace ℂ _
-          (bondTransfer A A 1 h * Kraus.transferMap A ^ (m + m - 2)) := by
+          (bondTransfer A A 1 h * Kraus.mapLM A ^ (m + m - 2)) := by
       rw [show (E (m + m) : ℂ) * ⟪mpvState A (m + m), mpvState A (m + m)⟫_ℂ =
           ⟪mpvState A (m + m), Matrix.toEuclideanLin
             (Interaction.translationInvariant (m + m) h).hamiltonian (mpvState A (m + m))⟫_ℂ by
@@ -269,8 +269,8 @@ theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
           LinearMap.id := by ext Z i j; simp [conjLM]
       rw [pow_zero, Module.End.one_eq_id, hconj1, LinearMap.id_comp, LinearMap.id_comp,
         LinearMap.comp_id]
-      change bondTransfer A A 1 h * (Kraus.transferMap A ^ (m - 2) * Kraus.transferMap A ^ m) =
-        bondTransfer A A 1 h * Kraus.transferMap A ^ (m + m - 2)
+      change bondTransfer A A 1 h * (Kraus.mapLM A ^ (m - 2) * Kraus.mapLM A ^ m) =
+        bondTransfer A A 1 h * Kraus.mapLM A ^ (m + m - 2)
       rw [← pow_add, show m - 2 + m = m + m - 2 by omega]
     have hSelf : ⟪mpvState A (m + m), mpvState A (m + m)⟫_ℂ =
         1 + LinearMap.trace ℂ _ (1 * Q ^ (m + m)) := by
@@ -280,7 +280,7 @@ theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
       congr 1
       simpa only [LinearMap.comp_id, LinearMap.id_apply, hσTr, Matrix.mul_one] using
         trace_comp_unitalStationaryProj σ (LinearMap.id : Matrix (Fin k) (Fin k) ℂ →ₗ[ℂ] _)
-    have hTerm : LinearMap.trace ℂ _ (bondTransfer A A 1 h * Kraus.transferMap A ^ (m + m - 2)) =
+    have hTerm : LinearMap.trace ℂ _ (bondTransfer A A 1 h * Kraus.mapLM A ^ (m + m - 2)) =
         e + LinearMap.trace ℂ _ (bondTransfer A A 1 h * Q ^ (m + m - 2)) := by
       rw [transferMap_pow_eq_unitalStationaryProj_add_pow hAU hσFix hσTr (by omega), mul_add,
         map_add]
@@ -324,12 +324,12 @@ theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
     (hMean : (σ₁ * bondTransfer B₁ B₁ 1 hShift 1).trace = 0)
     {r C₁ C₂ : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (hC₁ : 0 < C₁) (hC₂ : 0 < C₂)
     (hR₁ : ∀ a : ℕ, ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₁) (Fin k₁) ℂ)
-        (Kraus.transferMap B₁ ^ a - unitalStationaryProj σ₁)‖ ≤ C₁ * r ^ a)
+        (Kraus.mapLM B₁ ^ a - unitalStationaryProj σ₁)‖ ≤ C₁ * r ^ a)
     (hR₂ : ∀ a : ℕ, ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₂) (Fin k₂) ℂ)
-        (Kraus.transferMap B₂ ^ a - unitalStationaryProj σ₂)‖ ≤ C₂ * r ^ a) :
+        (Kraus.mapLM B₂ ^ a - unitalStationaryProj σ₂)‖ ≤ C₂ * r ^ a) :
     let W₁ := bondTransfer B₁ B₁ 1 hShift
     let R₁ : ℕ → Matrix (Fin k₁) (Fin k₁) ℂ →ₗ[ℂ] Matrix (Fin k₁) (Fin k₁) ℂ :=
-      fun a ↦ Kraus.transferMap B₁ ^ a - unitalStationaryProj σ₁
+      fun a ↦ Kraus.mapLM B₁ ^ a - unitalStationaryProj σ₁
     Tendsto (fun m : ℕ ↦ if hm : 2 ≤ m then
         haveI : NeZero (m + m) := ⟨by omega⟩
         halfRingEnergy B₁ B₂ X Y hShift m else 0)
@@ -342,7 +342,7 @@ theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
   let Φ₂ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₂) (Fin k₂) ℂ)
   let P₁ := unitalStationaryProj σ₁; let P₂ := unitalStationaryProj σ₂
   let R₂ : ℕ → Matrix (Fin k₂) (Fin k₂) ℂ →ₗ[ℂ] Matrix (Fin k₂) (Fin k₂) ℂ :=
-    fun a ↦ Kraus.transferMap B₂ ^ a - P₂
+    fun a ↦ Kraus.mapLM B₂ ^ a - P₂
   let trBd₁ : ℝ := ((k₁ * k₁ : ℕ) : ℝ)
   have hR₁0 : Tendsto (fun m : ℕ ↦ Φ₁ (R₁ m)) atTop (𝓝 0) :=
     squeeze_zero_norm hR₁ (by
@@ -384,15 +384,15 @@ theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
               (norm_nonneg _)
         _ = _ := by ring) (W₁ 1)
   have hCut : Tendsto (fun m : ℕ ↦ LinearMap.trace ℂ _
-        ((Kraus.transferMap B₁ ^ (m - 1)).comp ((bondTransfer B₁ B₂ X hShift).comp
-          ((Kraus.transferMap B₂ ^ (m - 1)).comp (conjLM Y Y)))))
+        ((Kraus.mapLM B₁ ^ (m - 1)).comp ((bondTransfer B₁ B₂ X hShift).comp
+          ((Kraus.mapLM B₂ ^ (m - 1)).comp (conjLM Y Y)))))
       atTop (𝓝 ((σ₂ * (Y * Yᴴ)).trace * (σ₁ * bondTransfer B₁ B₂ X hShift 1).trace)) := by
-    have hE₁ : Tendsto (fun m : ℕ ↦ Φ₁ (Kraus.transferMap B₁ ^ (m - 1))) atTop (𝓝 (Φ₁ P₁)) := by
+    have hE₁ : Tendsto (fun m : ℕ ↦ Φ₁ (Kraus.mapLM B₁ ^ (m - 1))) atTop (𝓝 (Φ₁ P₁)) := by
       have h0 := (tendsto_const_nhds (x := Φ₁ P₁)).add (hR₁0.comp (tendsto_sub_atTop_nat 1))
       rw [add_zero] at h0
       exact h0.congr fun m ↦ by
         dsimp only [Function.comp_def, R₁, P₁]; rw [← map_add, add_sub_cancel]
-    have hE₂ : Tendsto (fun m : ℕ ↦ Φ₂ (Kraus.transferMap B₂ ^ (m - 1))) atTop (𝓝 (Φ₂ P₂)) := by
+    have hE₂ : Tendsto (fun m : ℕ ↦ Φ₂ (Kraus.mapLM B₂ ^ (m - 1))) atTop (𝓝 (Φ₂ P₂)) := by
       have h0 := (tendsto_const_nhds (x := Φ₂ P₂)).add (hR₂0.comp (tendsto_sub_atTop_nat 1))
       rw [add_zero] at h0
       exact h0.congr fun m ↦ by
@@ -498,7 +498,7 @@ theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
             (pow_nonneg hr0 m)
   have hErr3 : Tendsto (fun m : ℕ ↦ ∑ j ∈ Finset.range (m - 1),
       LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp ((R₁ (m - 2 - j)).comp
-        ((conjLM X X).comp ((Kraus.transferMap B₂ ^ m).comp (conjLM Y Y))))))) atTop (𝓝 0) := by
+        ((conjLM X X).comp ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y))))))) atTop (𝓝 0) := by
     let B₂bd := ‖Φ₂ P₂‖ + C₂
     let M₃ := trBd₁ * ‖wCLM‖ * cXY * C₁ * C₁ * B₂bd
     have hmr : Tendsto (fun m : ℕ ↦ M₃ * ((m - 1 : ℕ) : ℝ) * r ^ (m - 2)) atTop (𝓝 0) := by
@@ -512,21 +512,21 @@ theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
       dsimp only [Function.comp_def]; rw [show m - 2 + 1 = m - 1 by omega, ← mul_assoc]
     refine squeeze_zero_norm' ?_ hmr
     filter_upwards [eventually_ge_atTop 2] with m hm
-    have hE₂bd : ‖Φ₂ (Kraus.transferMap B₂ ^ m)‖ ≤ B₂bd := by
-      rw [show Kraus.transferMap B₂ ^ m = P₂ + R₂ m by simp [R₂], map_add]
+    have hE₂bd : ‖Φ₂ (Kraus.mapLM B₂ ^ m)‖ ≤ B₂bd := by
+      rw [show Kraus.mapLM B₂ ^ m = P₂ + R₂ m by simp [R₂], map_add]
       exact (norm_add_le _ _).trans (add_le_add le_rfl ((hR₂ m).trans (by
         simpa only [mul_one] using mul_le_mul_of_nonneg_left (pow_le_one₀ hr0 hr1.le) hC₂.le)))
     calc ‖∑ j ∈ Finset.range (m - 1), _‖
         ≤ ∑ j ∈ Finset.range (m - 1), ‖LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp
             ((R₁ (m - 2 - j)).comp ((conjLM X X).comp
-              ((Kraus.transferMap B₂ ^ m).comp (conjLM Y Y))))))‖ := norm_sum_le _ _
+              ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y))))))‖ := norm_sum_le _ _
       _ ≤ ∑ j ∈ Finset.range (m - 1), M₃ * r ^ (m - 2) := by
           refine Finset.sum_le_sum fun j hj ↦ ?_
           rw [Finset.mem_range] at hj
           have hpow : r ^ j * r ^ (m - 2 - j) = r ^ (m - 2) := by
             rw [← pow_add, show j + (m - 2 - j) = m - 2 by omega]
           have hbd := norm_trace_comp6_le (R₁ j) W₁ (R₁ (m - 2 - j)) (conjLM X X)
-            (Kraus.transferMap B₂ ^ m) (conjLM Y Y) (by positivity) (norm_nonneg _) (by positivity)
+            (Kraus.mapLM B₂ ^ m) (conjLM Y Y) (by positivity) (norm_nonneg _) (by positivity)
             (by positivity) (by positivity) (by positivity)
             (fun Z ↦ ((Φ₁ (R₁ j)).le_opNorm Z).trans
               (mul_le_mul_of_nonneg_right (hR₁ j) (norm_nonneg _)))
@@ -534,7 +534,7 @@ theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
             (fun Z ↦ ((Φ₁ (R₁ (m - 2 - j))).le_opNorm Z).trans
               (mul_le_mul_of_nonneg_right (hR₁ _) (norm_nonneg _)))
             (norm_conjLM_apply_le X)
-            (fun Z ↦ ((Φ₂ (Kraus.transferMap B₂ ^ m)).le_opNorm Z).trans
+            (fun Z ↦ ((Φ₂ (Kraus.mapLM B₂ ^ m)).le_opNorm Z).trans
               (mul_le_mul_of_nonneg_right hE₂bd (norm_nonneg _)))
             (norm_conjLM_apply_le Y)
           have hrhs : ((k₁ * k₁ : ℕ) : ℝ) * ((C₁ * r ^ j) * ‖wCLM‖ * (C₁ * r ^ (m - 2 - j)) *
@@ -548,11 +548,11 @@ theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
   refine hTot.congr' ((eventually_ge_atTop 2).mono fun m hm ↦ ?_)
   dsimp only; rw [dite_eq_left hm]; have : NeZero (m + m) := ⟨by omega⟩
   have hsplit : halfRingEnergy B₁ B₂ X Y hShift m =
-      LinearMap.trace ℂ _ ((Kraus.transferMap B₁ ^ (m - 1)).comp ((bondTransfer B₁ B₂ X hShift).comp
-        ((Kraus.transferMap B₂ ^ (m - 1)).comp (conjLM Y Y)))) +
+      LinearMap.trace ℂ _ ((Kraus.mapLM B₁ ^ (m - 1)).comp ((bondTransfer B₁ B₂ X hShift).comp
+        ((Kraus.mapLM B₂ ^ (m - 1)).comp (conjLM Y Y)))) +
       ∑ j ∈ Finset.range (m - 1), LinearMap.trace ℂ _
-        ((Kraus.transferMap B₁ ^ j).comp (W₁.comp ((Kraus.transferMap B₁ ^ (m - 2 - j)).comp
-          ((conjLM X X).comp ((Kraus.transferMap B₂ ^ m).comp (conjLM Y Y)))))) := by
+        ((Kraus.mapLM B₁ ^ j).comp (W₁.comp ((Kraus.mapLM B₁ ^ (m - 2 - j)).comp
+          ((conjLM X X).comp ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) := by
     have hsum : halfRingEnergy B₁ B₂ X Y hShift m =
         (∑ j : Fin (m - 1), ⟪domainWallState B₁ B₂ X Y m, Matrix.toEuclideanLin
           ((Interaction.translationInvariant (m + m) hShift).term ⟨j.val, by omega⟩)
@@ -586,16 +586,16 @@ theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
     exact inner_domainWallState_term_bulk B₁ B₂ X Y hShift (by omega)
   rw [hsplit]
   have hBulk : ∀ j ∈ Finset.range (m - 1),
-      LinearMap.trace ℂ _ ((Kraus.transferMap B₁ ^ j).comp (W₁.comp
-        ((Kraus.transferMap B₁ ^ (m - 2 - j)).comp ((conjLM X X).comp
-          ((Kraus.transferMap B₂ ^ m).comp (conjLM Y Y)))))) =
+      LinearMap.trace ℂ _ ((Kraus.mapLM B₁ ^ j).comp (W₁.comp
+        ((Kraus.mapLM B₁ ^ (m - 2 - j)).comp ((conjLM X X).comp
+          ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) =
       f₁ (m - 2 - j) + f₂ j +
       LinearMap.trace ℂ _ (P₁.comp (W₁.comp ((R₁ (m - 2 - j)).comp
         ((conjLM X X).comp ((R₂ m).comp (conjLM Y Y)))))) +
       LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp (P₁.comp
         ((conjLM X X).comp ((R₂ m).comp (conjLM Y Y)))))) +
       LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp ((R₁ (m - 2 - j)).comp
-        ((conjLM X X).comp ((Kraus.transferMap B₂ ^ m).comp (conjLM Y Y)))))) := by
+        ((conjLM X X).comp ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) := by
     intro j _
     have h1 : LinearMap.trace ℂ _ (P₁.comp (W₁.comp ((R₁ (m - 2 - j)).comp
         ((conjLM X X).comp (P₂.comp (conjLM Y Y)))))) = f₁ (m - 2 - j) := by
@@ -612,25 +612,25 @@ theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
             (P₁.comp ((conjLM X X).comp (P₂.comp (conjLM Y Y))))
       rw [hcomm, trace_comp_unitalStationaryProj]
       simp [f₂, P₂, unitalStationaryProj, conjLM, Matrix.mul_smul, mul_comm]
-    have hE1j : Kraus.transferMap B₁ ^ j = P₁ + R₁ j := by simp [R₁, P₁]
-    have hE1k : Kraus.transferMap B₁ ^ (m - 2 - j) = P₁ + R₁ (m - 2 - j) := by simp [R₁, P₁]
-    have hE2m : Kraus.transferMap B₂ ^ m = P₂ + R₂ m := by simp [R₂, P₂]
+    have hE1j : Kraus.mapLM B₁ ^ j = P₁ + R₁ j := by simp [R₁, P₁]
+    have hE1k : Kraus.mapLM B₁ ^ (m - 2 - j) = P₁ + R₁ (m - 2 - j) := by simp [R₁, P₁]
+    have hE2m : Kraus.mapLM B₂ ^ m = P₂ + R₂ m := by simp [R₂, P₂]
     have h0 : LinearMap.trace ℂ _ (P₁.comp (W₁.comp (P₁.comp ((conjLM X X).comp
-        ((Kraus.transferMap B₂ ^ m).comp (conjLM Y Y)))))) = 0 := by
+        ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) = 0 := by
       have hz : P₁.comp (W₁.comp (P₁.comp ((conjLM X X).comp
-          ((Kraus.transferMap B₂ ^ m).comp (conjLM Y Y))))) = 0 := by
+          ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y))))) = 0 := by
         ext Z a b
         change (P₁.comp (W₁.comp P₁))
-          (conjLM X X ((Kraus.transferMap B₂ ^ m) (conjLM Y Y Z))) a b = 0
+          (conjLM X X ((Kraus.mapLM B₂ ^ m) (conjLM Y Y Z))) a b = 0
         rw [hPWP]; rfl
       rw [hz, map_zero]
     have hA : LinearMap.trace ℂ _ (P₁.comp (W₁.comp ((R₁ (m - 2 - j)).comp ((conjLM X X).comp
-        ((Kraus.transferMap B₂ ^ m).comp (conjLM Y Y)))))) =
+        ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) =
         f₁ (m - 2 - j) + LinearMap.trace ℂ _ (P₁.comp (W₁.comp ((R₁ (m - 2 - j)).comp
           ((conjLM X X).comp ((R₂ m).comp (conjLM Y Y)))))) := by
       rw [hE2m]; simp only [LinearMap.add_comp, LinearMap.comp_add, map_add, h1]
     have hB : LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp (P₁.comp ((conjLM X X).comp
-        ((Kraus.transferMap B₂ ^ m).comp (conjLM Y Y)))))) =
+        ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) =
         f₂ j + LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp (P₁.comp
           ((conjLM X X).comp ((R₂ m).comp (conjLM Y Y)))))) := by
       rw [hE2m]; simp only [LinearMap.add_comp, LinearMap.comp_add, map_add, h2]

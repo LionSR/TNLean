@@ -330,7 +330,7 @@ private theorem exists_uniform_unital_transfer_bound_pointwise {G : Type} [Group
           Submodule.span ℂ
             {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (Bγ t))}) :
     ∃ q : ℝ, 0 ≤ q ∧ q < 1 ∧
-      ∀ t : unitInterval, ∀ z ∈ spectrum ℂ (Kraus.transferMap (Bγ t)), z ≠ 1 → ‖z‖ ≤ q := by
+      ∀ t : unitInterval, ∀ z ∈ spectrum ℂ (Kraus.mapLM (Bγ t)), z ≠ 1 → ‖z‖ ≤ q := by
   classical
   let Qgapped : GappedMPSGroundLinePath d :=
     { interaction := P.interaction
@@ -380,7 +380,7 @@ open scoped Matrix.Norms.Frobenius
 
 private theorem exists_reindexed_injective_symmetry_tensor {G : Type} [Group G] {d D k : ℕ}
     (hDim : D = k) (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hAU : Kraus.IsUnital A)
-    (q : ℝ) (hSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q)
+    (q : ℝ) (hSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q)
     (U : G →* Matrix.unitaryGroup (Fin d) ℂ) {ω : ScalarCocycle G}
     (ρ : ProjectiveRepresentation (D := D) ω)
     (hρ : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
@@ -391,7 +391,7 @@ private theorem exists_reindexed_injective_symmetry_tensor {G : Type} [Group G] 
       Kraus.IsInjective B ∧ Kraus.IsUnital B ∧
       (∀ N : ℕ, 2 ≤ N → Submodule.span ℂ {(mpv B : (Fin N → Fin d) → ℂ)} =
         Submodule.span ℂ {(mpv A : (Fin N → Fin d) → ℂ)}) ∧
-      (∀ z ∈ spectrum ℂ (Kraus.transferMap B), z ≠ 1 → ‖z‖ ≤ q) ∧
+      (∀ z ∈ spectrum ℂ (Kraus.mapLM B), z ≠ 1 → ‖z‖ ≤ q) ∧
       (∀ g, (V.X g : Matrix (Fin k) (Fin k) ℂ) ∈ Matrix.unitaryGroup _ ℂ) ∧
       (∀ g, rotatePhysical (U g) B = fun i ↦
         (V.X (g⁻¹) : Matrix (Fin k) (Fin k) ℂ) * B i *
@@ -498,7 +498,7 @@ private theorem exists_posDef_trace_one_adjoint_fixedPoint {d k : ℕ} [NeZero k
   obtain ⟨Λ, hΛ, hΛfix⟩ := exists_posDef_adjoint_fixedPoint_of_isInjective_unital
     hC (Kraus.map_one_of_isUnital _ hCU)
   have hfix : Kraus.adjointMap C Λ = Λ := by
-    simpa only [Kraus.transferMap, Kraus.mapLM_apply, Kraus.map_apply,
+    simpa only [Kraus.mapLM_apply, Kraus.map_apply,
       Matrix.conjTranspose_conjTranspose, Kraus.adjointMap_apply] using hΛfix
   have htr : 0 < Λ.trace := hΛ.trace_pos
   refine ⟨Λ.trace⁻¹ • Λ, hΛ.smul (inv_pos.mpr htr), ?_, ?_⟩
@@ -507,7 +507,7 @@ private theorem exists_posDef_trace_one_adjoint_fixedPoint {d k : ℕ} [NeZero k
 
 /-- The transfer map depends continuously on the tensor. -/
 private theorem continuous_transferMap_toContinuousLinearMap {d k : ℕ} :
-    Continuous (fun A : MPSTensor d k ↦ (Kraus.transferMap A).toContinuousLinearMap) := by
+    Continuous (fun A : MPSTensor d k ↦ (Kraus.mapLM A).toContinuousLinearMap) := by
   refine continuous_clm_apply.mpr fun X ↦ ?_
   change Continuous (fun A : MPSTensor d k ↦ ∑ i : Fin d, A i * X * (A i)ᴴ)
   fun_prop
@@ -620,7 +620,7 @@ theorem PointwiseExactMPSGroundPath.exists_constant_virtual_class
       Kraus.IsInjective C ∧ Kraus.IsUnital C ∧
       (∀ N : ℕ, 2 ≤ N → Submodule.span ℂ {(mpv C : (Fin N → Fin d) → ℂ)} =
         Submodule.span ℂ {(mpv (Bγ (s n)) : (Fin N → Fin d) → ℂ)}) ∧
-      (∀ z ∈ spectrum ℂ (Kraus.transferMap C), z ≠ 1 → ‖z‖ ≤ q) ∧
+      (∀ z ∈ spectrum ℂ (Kraus.mapLM C), z ≠ 1 → ‖z‖ ≤ q) ∧
       (∀ g, (ρC.X g : Matrix (Fin k) (Fin k) ℂ) ∈ Matrix.unitaryGroup _ ℂ) ∧
       (∀ g, rotatePhysical (V g) C = fun i ↦
         (ρC.X (g⁻¹) : Matrix (Fin k) (Fin k) ℂ) * C i *
@@ -634,9 +634,9 @@ theorem PointwiseExactMPSGroundPath.exists_constant_virtual_class
     exists_subsequence_unital_stationary_limit C σ hCU
       (fun n ↦ ⟨(hσ n).posSemidef, hσTrace n⟩) hσFix
   let f : ℕ → Matrix (Fin k) (Fin k) ℂ →L[ℂ] Matrix (Fin k) (Fin k) ℂ :=
-    fun n ↦ (Kraus.transferMap (C (ψ n))).toContinuousLinearMap
+    fun n ↦ (Kraus.mapLM (C (ψ n))).toContinuousLinearMap
   let f₀ : Matrix (Fin k) (Fin k) ℂ →L[ℂ] Matrix (Fin k) (Fin k) ℂ :=
-    (Kraus.transferMap b).toContinuousLinearMap
+    (Kraus.mapLM b).toContinuousLinearMap
   have hf : Tendsto f atTop (𝓝 f₀) :=
     continuous_transferMap_toContinuousLinearMap.continuousAt.tendsto.comp hConv
   have hFix : ∀ n, f n 1 = 1 := fun n ↦ Kraus.map_one_of_isUnital _ (hCU (ψ n))
@@ -649,11 +649,11 @@ theorem PointwiseExactMPSGroundPath.exists_constant_virtual_class
         zero_le_one Matrix.PosDef.one (by
           simpa only [Kraus.mapLM_apply, Complex.ofReal_one, one_smul] using
             Kraus.map_one_of_isUnital _ (hCU (ψ n))))
-  have hbDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1 := by
+  have hbDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1 := by
     have hEq := ContinuousLinearMap.eigenspace_one_limit_eq_span_of_uniform_spectrum_bound
       f f₀ hf (1 : Matrix (Fin k) (Fin k) ℂ) one_ne_zero hFix hSimple q hqOne
       (fun n ↦ hCSpec (ψ n))
-    change Module.End.eigenspace (Kraus.transferMap b) 1 =
+    change Module.End.eigenspace (Kraus.mapLM b) 1 =
       Submodule.span ℂ {(1 : Matrix (Fin k) (Fin k) ℂ)} at hEq
     rw [hEq]
     exact finrank_span_singleton one_ne_zero

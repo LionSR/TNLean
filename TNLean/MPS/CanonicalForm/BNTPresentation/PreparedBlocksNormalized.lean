@@ -161,7 +161,7 @@ theorem norm_collapsedBntSectorDecomp_weight_of_tp_primitive_irr
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hDim : ∀ k, 0 < dim k)
     (hTP : ∀ k, IsLeftCanonical (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.transferMap (blocks k)))
+    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
     (hμne : ∀ k, μ k ≠ 0)
     (j : Fin (collapsedBntSectorDecomp (α := α) μ blocks hμne).basisCount)

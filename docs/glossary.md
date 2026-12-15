@@ -494,7 +494,7 @@ out.
 - **Defined in:** `QICLean/Channel/Peripheral/Spectrum/Spectrum.lean`.
 - **Meaning:** the unit-circle eigenvalue set of `E` is exactly `{1}`. For an
   MPS tensor it is applied to the transfer map, as
-  `IsPrimitive (Kraus.transferMap A)`.
+  `IsPrimitive (Kraus.mapLM A)`.
 - **Source:** Wolf, *Quantum Channels & Operations: Guided Tour*, §6.3,
   Theorem 6.7; compare arXiv:2011.12127 §IV.
 - **Sanctioned bridges:** `_root_.isPrimitive_iff` and
@@ -544,8 +544,8 @@ out.
   (`∑ i, (A i)ᴴ * A i = 1`), the following are equivalent:
   (a) some positive length `q` has `Kraus.vectorSpreadSpan A φ q = ⊤` for every
   nonzero `φ`; (b) some positive length `n` has `Kraus.wordSpan A n = ⊤`;
-  (c) there is a positive-definite fixed matrix of `Kraus.transferMap A` that
-  spans the fixed eigenspace, and `IsPrimitive (Kraus.transferMap A)`.
+  (c) there is a positive-definite fixed matrix of `Kraus.mapLM A` that
+  spans the fixed eigenspace, and `IsPrimitive (Kraus.mapLM A)`.
 - **Source:** Sanz--Pérez-García--Wolf--Cirac, arXiv:0909.5347, the three
   definitions at `Papers/0909.5347/main.tex:403-430` and Proposition 3 at
   `:501-509`; Wolf Chapter 6, Theorems 6.7 and 6.8.

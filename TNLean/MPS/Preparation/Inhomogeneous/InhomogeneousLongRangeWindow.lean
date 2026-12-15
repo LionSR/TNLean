@@ -109,10 +109,10 @@ private theorem mixedMapLM_interval {d D₁ D₂ N : ℕ}
 
 /-- Every Kraus matrix of a trace-preserving tensor has `L²` operator norm at most one. -/
 private theorem l2_opNorm_le_one_of_isTracePreservingMap {d D₁ : ℕ}
-    (A : MPSTensor d D₁) (htp : IsTracePreservingMap (Kraus.transferMap A)) (x : Fin d) :
+    (A : MPSTensor d D₁) (htp : IsTracePreservingMap (Kraus.mapLM A)) (x : Fin d) :
     ‖A x‖ ≤ 1 := by
   have hsum : ∑ a : Fin d, (A a)ᴴ * A a = 1 :=
-    kraus_sum_conjTranspose_mul_of_tp A (Kraus.transferMap A) (fun _ => rfl) htp
+    kraus_sum_conjTranspose_mul_of_tp A (Kraus.mapLM A) (fun _ => rfl) htp
   let V : Matrix (Fin d × Fin D₁) (Fin D₁) ℂ := Matrix.of fun p j => A p.1 p.2 j
   have hV : Vᴴ * V = 1 := by
     rw [← hsum]
@@ -158,8 +158,8 @@ private theorem l2_opNorm_le_one_of_isTracePreservingMap {d D₁ : ℕ}
 physical dimension `d`. -/
 private theorem norm_mixedMapLM_le_card_of_isTracePreservingMap {d D₁ D₂ : ℕ}
     (X : MPSTensor d D₁) (Y : MPSTensor d D₂)
-    (hX : IsTracePreservingMap (Kraus.transferMap X))
-    (hY : IsTracePreservingMap (Kraus.transferMap Y)) :
+    (hX : IsTracePreservingMap (Kraus.mapLM X))
+    (hY : IsTracePreservingMap (Kraus.mapLM Y)) :
     ‖LinearMap.toContinuousLinearMap (Kraus.mixedMapLM X Y)‖ ≤ (d : ℝ) := by
   refine ContinuousLinearMap.opNorm_le_bound _ (Nat.cast_nonneg d) fun Z => ?_
   change ‖Kraus.mixedMapLM X Y Z‖ ≤ (d : ℝ) * ‖Z‖
@@ -186,8 +186,8 @@ interval `[a, a + n)`. -/
 private theorem norm_mixedMapLM_interval_le_of_window_contraction {d D₁ D₂ N : ℕ}
     (X : MPSChainTensor (Fin d) (Fin D₁) N) (Y : MPSChainTensor (Fin d) (Fin D₂) N)
     (s : ℕ) (hs : 0 < s) {ρ : ℝ} (hρ0 : 0 ≤ ρ)
-    (hX : ∀ i, IsTracePreservingMap (Kraus.transferMap (X i)))
-    (hY : ∀ i, IsTracePreservingMap (Kraus.transferMap (Y i)))
+    (hX : ∀ i, IsTracePreservingMap (Kraus.mapLM (X i)))
+    (hY : ∀ i, IsTracePreservingMap (Kraus.mapLM (Y i)))
     (hwin : ∀ a (ha : a + s ≤ N),
       ‖LinearMap.toContinuousLinearMap (Kraus.mixedMapLM
           (MPSChainTensor.eval (X.interval a s ha))
@@ -306,10 +306,10 @@ def IsInhomogeneousLongRangeWindowClass {d D N : ℕ}
     (∀ j j', j ≠ j' → ∀ a a', ι j a ≠ ι j' a') ∧
     (∀ j i, ‖μ j i‖ ≤ 1) ∧
     c₀ ≤ ∑ j, ‖∏ i, μ j i‖ ^ 2 ∧
-    (∀ j i, IsTracePreservingMap (Kraus.transferMap (Aj j i))) ∧
+    (∀ j i, IsTracePreservingMap (Kraus.mapLM (Aj j i))) ∧
     (∀ j a (ha : a + s ≤ N), ∃ τ : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ,
       τ.PosSemidef ∧ τ.trace = 1 ∧
-      ChoiRectangular.choiMatrix (Kraus.transferMap
+      ChoiRectangular.choiMatrix (Kraus.mapLM
         (MPSChainTensor.eval ((Aj j).interval a s ha))) ≥
           ((η : ℂ) / (Dj j)) • (τ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ))) ∧
     (∀ j j', j ≠ j' → ∀ a (ha : a + s ≤ N),
@@ -323,17 +323,17 @@ private theorem exists_uniform_window_domination_const (D : ℕ) :
     ∃ K : ℝ, 0 < K ∧ ∀ (D' : ℕ) [NeZero D'], D' ≤ D →
       ∀ {d N : ℕ} (A : MPSChainTensor (Fin d) (Fin D') N)
         (s : ℕ), 0 < s → ∀ δ : ℝ,
-        (∀ i, IsTracePreservingMap (Kraus.transferMap (A i))) →
+        (∀ i, IsTracePreservingMap (Kraus.mapLM (A i))) →
         (∀ a (ha : a + s ≤ N), ∃ τ : Matrix (Fin D') (Fin D') ℂ,
           τ.PosSemidef ∧ τ.trace = 1 ∧
-          ChoiRectangular.choiMatrix (Kraus.transferMap
+          ChoiRectangular.choiMatrix (Kraus.mapLM
             (MPSChainTensor.eval (A.interval a s ha))) ≥
               ((δ : ℂ) / D') • (τ ⊗ₖ (1 : Matrix (Fin D') (Fin D') ℂ))) →
         ∃ σ : ℕ → Matrix (Fin D') (Fin D') ℂ,
           (∀ i, (σ i).PosSemidef ∧ (σ i).trace = 1) ∧ σ N = σ 0 ∧
           ∀ a n (h : a + n ≤ N),
-            ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval (A.interval a n h))) -
-              transferMatrix (Kraus.transferMap (fixedPointTensor (σ a)))‖ ≤
+            ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval (A.interval a n h))) -
+              transferMatrix (Kraus.mapLM (fixedPointTensor (σ a)))‖ ≤
               K * (1 - δ) ^ (n / s) := by
   classical
   have hex (k : Fin (D + 1)) : ∃ K : ℝ, 0 < K ∧
@@ -341,17 +341,17 @@ private theorem exists_uniform_window_domination_const (D : ℕ) :
         letI : NeZero k.val := ⟨hk⟩
         ∀ {d N : ℕ} (A : MPSChainTensor (Fin d) (Fin k.val) N)
           (s : ℕ), 0 < s → ∀ δ : ℝ,
-          (∀ i, IsTracePreservingMap (Kraus.transferMap (A i))) →
+          (∀ i, IsTracePreservingMap (Kraus.mapLM (A i))) →
           (∀ a (ha : a + s ≤ N), ∃ τ : Matrix (Fin k.val) (Fin k.val) ℂ,
             τ.PosSemidef ∧ τ.trace = 1 ∧
-            ChoiRectangular.choiMatrix (Kraus.transferMap
+            ChoiRectangular.choiMatrix (Kraus.mapLM
               (MPSChainTensor.eval (A.interval a s ha))) ≥
                 ((δ : ℂ) / k.val) • (τ ⊗ₖ (1 : Matrix (Fin k.val) (Fin k.val) ℂ))) →
           ∃ σ : ℕ → Matrix (Fin k.val) (Fin k.val) ℂ,
             (∀ i, (σ i).PosSemidef ∧ (σ i).trace = 1) ∧ σ N = σ 0 ∧
             ∀ a n (h : a + n ≤ N),
-              ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval (A.interval a n h))) -
-                transferMatrix (Kraus.transferMap (fixedPointTensor (σ a)))‖ ≤
+              ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval (A.interval a n h))) -
+                transferMatrix (Kraus.mapLM (fixedPointTensor (σ a)))‖ ≤
                 K * (1 - δ) ^ (n / s) := by
     by_cases hk : k.val = 0
     · exact ⟨1, zero_lt_one, fun hne => absurd hk hne⟩
@@ -399,7 +399,7 @@ theorem exists_isInhomogeneousLongRangeSectorMixing_of_windowClass
   obtain ⟨b, Dj, Aj, ι, μ, rfl, hDj, hι, hdisj, hμ, hc₀, htp, hwin, hmix_win⟩ := hclass
   have hweak : ∀ (j : Fin b) (a : ℕ) (ha : a + s ≤ N),
       ∃ τ : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ, τ.PosSemidef ∧ τ.trace = 1 ∧
-        ChoiRectangular.choiMatrix (Kraus.transferMap
+        ChoiRectangular.choiMatrix (Kraus.mapLM
           (MPSChainTensor.eval ((Aj j).interval a s ha))) ≥
             (((η / 2 : ℝ) : ℂ) / (Dj j)) •
               (τ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) := by
@@ -418,8 +418,8 @@ theorem exists_isInhomogeneousLongRangeSectorMixing_of_windowClass
   have hsect_dom : ∀ j : Fin b, ∃ σ : ℕ → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ,
       (∀ i, (σ i).PosSemidef ∧ (σ i).trace = 1) ∧ σ N = σ 0 ∧
       ∀ a n (h : a + n ≤ N),
-        ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval ((Aj j).interval a n h))) -
-          transferMatrix (Kraus.transferMap (fixedPointTensor (σ a)))‖ ≤
+        ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval ((Aj j).interval a n h))) -
+          transferMatrix (Kraus.mapLM (fixedPointTensor (σ a)))‖ ≤
           Kw * (1 - η / 2) ^ (n / s) := fun j => by
     have : NeZero (Dj j) := ⟨(hDj j).ne'⟩
     have hDjD : Dj j ≤ D := by
@@ -430,8 +430,8 @@ theorem exists_isInhomogeneousLongRangeSectorMixing_of_windowClass
     fun j i => (hσ j i.val).1, fun j i => (hσ j i.val).2, ?_, ?_⟩
   · intro j a n h _
     have hg := Real.pow_nat_div_le_two_mul_exp s n hs (1 - η / 2) hρhalf hρ1
-    calc ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval ((Aj j).interval a n h))) -
-            transferMatrix (Kraus.transferMap (fixedPointTensor (σ j a)))‖
+    calc ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval ((Aj j).interval a n h))) -
+            transferMatrix (Kraus.mapLM (fixedPointTensor (σ j a)))‖
         ≤ Kw * (1 - η / 2) ^ (n / s) := hdiag_raw j a n h
       _ ≤ Kw * (2 * Real.exp (-(r * n))) := mul_le_mul_of_nonneg_left hg hKw.le
       _ ≤ K * Real.exp (-(r * n)) := by
@@ -537,18 +537,18 @@ theorem isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor
     simp only [↓reduceIte, one_ne_zero, Complex.norm_real, Real.norm_eq_abs, sq_abs]
     rw [Real.sq_sqrt (by nlinarith)]
     linarith
-  have htp : ∀ j k, IsTracePreservingMap (Kraus.transferMap (Aj j k)) := fun j k X => by
+  have htp : ∀ j k, IsTracePreservingMap (Kraus.mapLM (Aj j k)) := fun j k X => by
     rw [Kraus.transferMap_apply, Fin.sum_univ_two]
     fin_cases j <;> simp [Aj]
   have hwin : ∀ j a (ha : a + 1 ≤ N), ∃ τ : Matrix (Fin 1) (Fin 1) ℂ,
       τ.PosSemidef ∧ τ.trace = 1 ∧
-      ChoiRectangular.choiMatrix (Kraus.transferMap
+      ChoiRectangular.choiMatrix (Kraus.mapLM
         (MPSChainTensor.eval ((Aj j).interval a 1 ha))) ≥
           (((1 : ℝ) : ℂ) / (((fun _ : Fin 2 => (1 : ℕ)) j : ℕ) : ℂ)) •
             (τ ⊗ₖ (1 : Matrix (Fin 1) (Fin 1) ℂ)) := by
     intro j a ha
     refine ⟨1, Matrix.PosSemidef.one, by simp, ?_⟩
-    have hT : Kraus.transferMap (MPSChainTensor.eval ((Aj j).interval a 1 ha)) =
+    have hT : Kraus.mapLM (MPSChainTensor.eval ((Aj j).interval a 1 ha)) =
         LinearMap.id := by
       ext X : 1
       rw [Kraus.transferMap_apply, LinearMap.id_apply]

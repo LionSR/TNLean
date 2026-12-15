@@ -67,11 +67,11 @@ eigenvalue `1`. -/
 structure IsPureCanonical (A : MPSTensor d D) (Λ : Mat) : Prop where
   posDef : Λ.PosDef
   trace_eq_one : Matrix.trace Λ = 1
-  adjoint_fixed : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ
-  unital : Kraus.transferMap A 1 = 1
+  adjoint_fixed : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ
+  unital : Kraus.mapLM A 1 = 1
   simple_peripheral :
     ∀ (ev : ℂ) (X : Mat),
-      X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+      X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1
 
 /-- A pure canonical tensor has positive bond dimension, since `tr Λ = 1`. -/
@@ -83,7 +83,7 @@ lemma IsPureCanonical.neZero {A : MPSTensor d D} {Λ : Mat}
 transfer map (arXiv:0802.0447, lines 147–162). -/
 lemma IsPureCanonical.isIrreducibleMap_and_isPrimitive {A : MPSTensor d D} {Λ : Mat}
     (h : IsPureCanonical A Λ) :
-    IsIrreducibleMap (Kraus.transferMap A) ∧ IsPrimitive (Kraus.transferMap A) := by
+    IsIrreducibleMap (Kraus.mapLM A) ∧ IsPrimitive (Kraus.mapLM A) := by
   have := h.neZero
   exact pureCanonical_isIrreducibleMap_and_isPrimitive A Λ
     h.posDef h.adjoint_fixed h.unital h.simple_peripheral
@@ -99,8 +99,8 @@ theorem IsPureCanonical.isNormal {A : MPSTensor d D} {Λ : Mat}
 satisfies the canonical pure-FCS hypotheses of arXiv:0802.0447, lines 147–162. -/
 theorem IsPureCanonical.of_isNormal (A : MPSTensor d D) (Λ : Mat)
     (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1) (hA : Kraus.IsNormal A) :
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1) (hA : Kraus.IsNormal A) :
     IsPureCanonical A Λ := by
   have : NeZero D := ⟨by rintro rfl; simp at hΛtr⟩
   let B : MPSTensor d D := fun i => (A i)ᴴ
@@ -111,14 +111,14 @@ theorem IsPureCanonical.of_isNormal (A : MPSTensor d D) (Λ : Mat)
   have hBTP : ∑ i, (B i)ᴴ * B i = 1 := by
     simpa only [B, Matrix.conjTranspose_conjTranspose, Kraus.transferMap_apply,
       Matrix.mul_one] using hNorm
-  have hIrrB : IsIrreducibleMap (Kraus.transferMap B) :=
+  have hIrrB : IsIrreducibleMap (Kraus.mapLM B) :=
     isIrreducibleMap_transferMap_of_isNormal B hB
-  have hPrimB : IsPrimitive (Kraus.transferMap B) :=
+  have hPrimB : IsPrimitive (Kraus.mapLM B) :=
     isPrimitive_transferMap_of_isNormal B hBTP hB
-  have hIrrA : IsIrreducibleMap (Kraus.transferMap A) := by
+  have hIrrA : IsIrreducibleMap (Kraus.mapLM A) := by
     simpa only [B, Matrix.conjTranspose_conjTranspose] using
       Kraus.isIrreducibleMap_mapLM_conjTranspose B hIrrB
-  have hPrimA : IsPrimitive (Kraus.transferMap A) := by
+  have hPrimA : IsPrimitive (Kraus.mapLM A) := by
     change peripheralEigenvalues (Kraus.mapLM A) = {1}
     have hAeq : A = fun i => (B i)ᴴ := by funext i; simp [B]
     rw [hAeq, Kraus.peripheralEigenvalues_mapLM_conjTranspose,
@@ -129,7 +129,7 @@ theorem IsPureCanonical.of_isNormal (A : MPSTensor d D) (Λ : Mat)
     (Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.mpr hEig, hX⟩) hev
   refine ⟨hev1, Kraus.fixed_eq_scalar_of_irreducible_unital A
-    (by simpa [KadisonSchwarz.IsUnitalKraus] using hNorm) hIrrA X ?_⟩
+    (by simpa [Kraus.IsUnital] using hNorm) hIrrA X ?_⟩
   simpa only [hev1, one_smul] using hEig
 
 /-- For a unital tensor with a faithful normalized stationary dual density,
@@ -137,8 +137,8 @@ canonical spectral purity is equivalent to normality
 (arXiv:0802.0447, lines 147–162 and 289–291). -/
 theorem isPureCanonical_iff_isNormal (A : MPSTensor d D) (Λ : Mat)
     (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1) :
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1) :
     IsPureCanonical A Λ ↔ Kraus.IsNormal A :=
   ⟨fun h => h.isNormal, IsPureCanonical.of_isNormal A Λ hΛpos hΛtr hΛfix hNorm⟩
 
@@ -688,8 +688,8 @@ theorem hasStringOrder_of_symmetric_normal
     (hSymm : IsOnSiteSymmetric A U)
     (hUnitary : ∀ g : G, U g * (U g)ᴴ = 1) (g : G)
     (Λ : Mat) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1) :
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1) :
     HasStringOrder A (U g) Λ :=
   hasStringOrder_of_symmetric_pureCanonical A Λ
     (IsPureCanonical.of_isNormal A Λ hΛpos hΛtr hΛfix hNorm hA) U hSymm hUnitary g
@@ -707,9 +707,9 @@ theorem hasStringOrder_iff_of_symmetric_normal
     (Λ_A : Matrix (Fin D_A) (Fin D_A) ℂ) (Λ_B : Matrix (Fin D_B) (Fin D_B) ℂ)
     (hΛApos : Λ_A.PosDef) (hΛBpos : Λ_B.PosDef)
     (hΛAtr : Matrix.trace Λ_A = 1) (hΛBtr : Matrix.trace Λ_B = 1)
-    (hΛAfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ_A = Λ_A)
-    (hΛBfix : Kraus.transferMap (fun i => (B i)ᴴ) Λ_B = Λ_B)
-    (hNormA : Kraus.transferMap A 1 = 1) (hNormB : Kraus.transferMap B 1 = 1) :
+    (hΛAfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ_A = Λ_A)
+    (hΛBfix : Kraus.mapLM (fun i => (B i)ᴴ) Λ_B = Λ_B)
+    (hNormA : Kraus.mapLM A 1 = 1) (hNormB : Kraus.mapLM B 1 = 1) :
     ∀ g : G, HasStringOrder A (U g) Λ_A ↔ HasStringOrder B (U g) Λ_B :=
   hasStringOrder_iff_of_symmetric_pureCanonical A B Λ_A Λ_B
     (IsPureCanonical.of_isNormal A Λ_A hΛApos hΛAtr hΛAfix hNormA hA)

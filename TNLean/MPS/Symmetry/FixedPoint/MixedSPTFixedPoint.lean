@@ -324,7 +324,7 @@ theorem exists_mixed_spt_fixedPoint {G : Type} [Group G] [Fintype G]
       Kraus.IsInjective (sptFixedPointTensor (Fintype.card G)) ∧
       IsTransferIdempotent (sptFixedPointTensor (Fintype.card G)) ∧
       Module.finrank ℂ (LinearMap.range
-        (Kraus.transferMap (sptFixedPointTensor (Fintype.card G)))) = 1 ∧
+        (Kraus.mapLM (sptFixedPointTensor (Fintype.card G)))) = 1 ∧
       (∀ g, mixedSptAction t r ρ φ g ∈
         Matrix.unitaryGroup (Fin (Fintype.card G * Fintype.card G)) ℂ) ∧
       (∀ g h, mixedSptAction t r ρ φ (g * h) =

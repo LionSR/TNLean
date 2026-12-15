@@ -130,11 +130,11 @@ theorem physicalObservableTransfer_appendObservable (A : MPTensor α (Fin D)) {L
 map, `E_{𝟙} = E_A^L`. -/
 theorem physicalObservableTransfer_one (A : MPTensor α (Fin D)) (L : ℕ) :
     physicalObservableTransfer A L (1 : Matrix (Fin L → α) (Fin L → α) ℂ) =
-      Kraus.transferMap A ^ L := by
+      Kraus.mapLM A ^ L := by
   classical
   apply LinearMap.ext
   intro Z
-  rw [Kraus.transferMap, Kraus.mapLM_pow_apply, physicalObservableTransfer_apply]
+  rw [Kraus.mapLM_pow_apply, physicalObservableTransfer_apply]
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
   rw [Finset.sum_eq_single σ (fun τ _ hτ ↦ by rw [Matrix.one_apply_ne hτ, zero_smul])
     (by simp), Matrix.one_apply_eq, one_smul]
@@ -176,7 +176,7 @@ theorem inner_mpvState_toEuclideanLin (A : MPSTensor d D) (N : ℕ)
 of Lemma 2, normalization of the correlator). -/
 theorem inner_mpvState_self_eq_trace (A : MPSTensor d D) (N : ℕ) :
     ⟪mpvState A N, mpvState A N⟫_ℂ =
-      LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) (Kraus.transferMap A ^ N) := by
+      LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) (Kraus.mapLM A ^ N) := by
   have h := inner_mpvState_toEuclideanLin A N 1
   simp only [Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply] at h
   rwa [physicalObservableTransfer_one] at h
@@ -333,8 +333,8 @@ theorem inner_mpvState_placeAlong_chainWindow_mul (A : MPSTensor d D) {L : ℕ} 
             (ManyBody.chainWindow (L + m) (by omega : L + m + L ≤ L + m + L + n)) Y)
         (mpvState A (L + m + L + n))⟫_ℂ =
       LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
-        (physicalObservableTransfer A L X * Kraus.transferMap A ^ m *
-          physicalObservableTransfer A L Y * Kraus.transferMap A ^ n) := by
+        (physicalObservableTransfer A L X * Kraus.mapLM A ^ m *
+          physicalObservableTransfer A L Y * Kraus.mapLM A ^ n) := by
   rw [placeAlong_chainWindow_zero_eq_appendObservable,
     placeAlong_chainWindow_add_eq_appendObservable, appendObservable_mul, appendObservable_mul,
     appendObservable_mul, mul_one, mul_one, one_mul, mul_one, inner_mpvState_toEuclideanLin,
@@ -356,7 +356,7 @@ theorem inner_mpvState_placeAlong_chainWindow_mul_eq_physicalTwoPointExpectation
         (mpvState A (L + m + L + n))⟫_ℂ =
       physicalTwoPointExpectation A L L X Y m n := by
   rw [inner_mpvState_placeAlong_chainWindow_mul A, physicalTwoPointExpectation,
-    mul_assoc _ _ (Kraus.transferMap A ^ n), LinearMap.trace_mul_comm]
+    mul_assoc _ _ (Kraus.mapLM A ^ n), LinearMap.trace_mul_comm]
   rfl
 
 /-! ### Normalized expectations and the connected correlator -/

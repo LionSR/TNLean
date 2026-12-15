@@ -297,8 +297,8 @@ theorem _root_.MPTensor.CanonicalFormData.isNormalTensor_of_r_eq_one_of_fullSupp
     (hfull : ∑ k, data.dim k = D)
     (hrad : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A)) = 1)
-    (hprim : IsPrimitive (Kraus.transferMap A)) : IsNormalTensor A where
+        (Kraus.mapLM A)) = 1)
+    (hprim : IsPrimitive (Kraus.mapLM A)) : IsNormalTensor A where
   no_invariant_proj :=
     data.isIrreducibleFamily_of_r_eq_one_of_fullSupport hr hfull
   spectral_radius_one := hrad
@@ -345,7 +345,7 @@ structure IsMPUCanonicalFormII [DecidableEq α] (U : MPTensor (α × α) (Fin D)
   ρ_trace : Matrix.trace ρ = 1
   /-- The ambient matrix is the right fixed point of the normalized transfer map
   (CPSV17, lines 269--281). -/
-  ρ_fixed : Kraus.transferMap (normalizedFlattening U) ρ = ρ
+  ρ_fixed : Kraus.mapLM (normalizedFlattening U) ρ = ρ
 
 namespace IsMPUCanonicalFormII
 
@@ -453,13 +453,13 @@ theorem IsMPU.isNormalTensor_normalizedFlattening_of_cpsv
     MPTensor.IsNormalTensor (normalizedFlattening U) := by
   have htrace : ∀ N : ℕ, 1 < N →
       Matrix.trace
-        (transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ N) = 1 :=
+        (transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ N) = 1 :=
     fun _ hN => hU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN
   have hr : data.r = 1 :=
     data.r_eq_one_of_shifted_transfer_trace htrace
   obtain ⟨hrad, hprim⟩ :=
     spectralRadius_eq_one_and_isPrimitive_of_transferMatrix_shifted_trace
-      (Kraus.transferMap (normalizedFlattening U)) htrace
+      (Kraus.mapLM (normalizedFlattening U)) htrace
   exact data.isNormalTensor_of_r_eq_one_of_fullSupport
     hr hfull hrad hprim
 
@@ -492,7 +492,7 @@ noncomputable def reindexPhysical {α' : Type*} [Fintype α'] [DecidableEq α']
   ρ_trace := hU.ρ_trace
   ρ_fixed := by
     rw [normalizedFlattening_reindexPhysical]
-    change Kraus.transferMap
+    change Kraus.mapLM
       (Kraus.reindexPhysical (Equiv.prodCongr e e) (normalizedFlattening U))
       hU.ρ = hU.ρ
     rw [Kraus.transferMap_reindexPhysical_equiv]

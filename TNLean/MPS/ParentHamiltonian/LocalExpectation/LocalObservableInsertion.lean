@@ -67,23 +67,23 @@ theorem _root_.TNLean.MPS.ParentHamiltonian.physicalObservableTransfer_sandwich_
     {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ}
     (hℓ : Tendsto ℓ f atTop) (hr : Tendsto r f atTop) :
     let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
-    Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n *
-      physicalObservableTransfer A k X * (Kraus.transferMap A) ^ r n)) f
+    Tendsto (fun n => Φ ((Kraus.mapLM A) ^ ℓ n *
+      physicalObservableTransfer A k X * (Kraus.mapLM A) ^ r n)) f
       (nhds (observableInsertionExpectation A ρ X •
         Φ (fixedPointProj ρ hP.trace_ne_zero))) := by
   classical
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
-  have hpow : Tendsto (fun n : ℕ => Φ ((Kraus.transferMap A) ^ n)) atTop
+  have hpow : Tendsto (fun n : ℕ => Φ ((Kraus.mapLM A) ^ n)) atTop
       (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) :=
     hP.transferMap_pow_tendsto_fixedPointProj
-  have hleft : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n)) f
+  have hleft : Tendsto (fun n => Φ ((Kraus.mapLM A) ^ ℓ n)) f
       (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) := hpow.comp hℓ
-  have hright : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ r n)) f
+  have hright : Tendsto (fun n => Φ ((Kraus.mapLM A) ^ r n)) f
       (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) := hpow.comp hr
   have hconst : Tendsto (fun _ : ι => Φ (physicalObservableTransfer A k X)) f
       (nhds (Φ (physicalObservableTransfer A k X))) := tendsto_const_nhds
-  have hlim : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n) *
-      Φ (physicalObservableTransfer A k X) * Φ ((Kraus.transferMap A) ^ r n)) f
+  have hlim : Tendsto (fun n => Φ ((Kraus.mapLM A) ^ ℓ n) *
+      Φ (physicalObservableTransfer A k X) * Φ ((Kraus.mapLM A) ^ r n)) f
       (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero) *
         Φ (physicalObservableTransfer A k X) * Φ (fixedPointProj ρ hP.trace_ne_zero))) :=
     (hleft.mul hconst).mul hright
@@ -146,8 +146,8 @@ lines 2649--2675. -/
 theorem physicalObservableTransfer_bulkObservable
     (A : MPTensor α (Fin D)) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ) (ℓ r : ℕ) :
     physicalObservableTransfer A ((ℓ + k) + r) (bulkObservable X ℓ r) =
-      (Kraus.transferMap A) ^ ℓ * physicalObservableTransfer A k X *
-        (Kraus.transferMap A) ^ r := by
+      (Kraus.mapLM A) ^ ℓ * physicalObservableTransfer A k X *
+        (Kraus.mapLM A) ^ r := by
   classical
   rw [bulkObservable, physicalObservableTransfer_appendObservable,
     physicalObservableTransfer_appendObservable, physicalObservableTransfer_one,
@@ -162,8 +162,8 @@ theorem adjoint_groundSpaceMapES_bulkObservable_groundSpaceMapES
     (groundSpaceMapES A ((ℓ + k) + r)).adjoint.comp
       (((Matrix.toEuclideanCLM (n := (Fin ((ℓ + k) + r) → α)) (𝕜 := ℂ))
         (bulkObservable X ℓ r)).comp (groundSpaceMapES A ((ℓ + k) + r))) =
-      Matrix.gramReshuffle ((Kraus.transferMap A) ^ ℓ *
-        physicalObservableTransfer A k X * (Kraus.transferMap A) ^ r) := by
+      Matrix.gramReshuffle ((Kraus.mapLM A) ^ ℓ *
+        physicalObservableTransfer A k X * (Kraus.mapLM A) ^ r) := by
   rw [adjoint_groundSpaceMapES_observable_groundSpaceMapES,
     physicalObservableTransfer_bulkObservable]
 
@@ -215,14 +215,14 @@ theorem _root_.TNLean.MPS.ParentHamiltonian.groundSpaceMapES_bulkObservable_comp
         Matrix.gramReshuffle (fixedPointProj ρ hP.trace_ne_zero))) := by
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
   let S := (transferReshuffleLinear (D := D)).toContinuousLinearMap
-  have htransfer : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n *
-      physicalObservableTransfer A k X * (Kraus.transferMap A) ^ r n)) f
+  have htransfer : Tendsto (fun n => Φ ((Kraus.mapLM A) ^ ℓ n *
+      physicalObservableTransfer A k X * (Kraus.mapLM A) ^ r n)) f
       (nhds (observableInsertionExpectation A ρ X •
         Φ (fixedPointProj ρ hP.trace_ne_zero))) :=
     TNLean.MPS.ParentHamiltonian.physicalObservableTransfer_sandwich_tendsto hP X hℓ hr
   have hlim : Tendsto (fun n => transferReshuffleLinear
-      (Φ ((Kraus.transferMap A) ^ ℓ n * physicalObservableTransfer A k X *
-        (Kraus.transferMap A) ^ r n))) f
+      (Φ ((Kraus.mapLM A) ^ ℓ n * physicalObservableTransfer A k X *
+        (Kraus.mapLM A) ^ r n))) f
       (nhds (transferReshuffleLinear (observableInsertionExpectation A ρ X •
         Φ (fixedPointProj ρ hP.trace_ne_zero)))) :=
     (S.continuous.tendsto _).comp htransfer
@@ -237,8 +237,8 @@ theorem _root_.TNLean.MPS.ParentHamiltonian.groundSpaceMapES_bulkObservable_comp
         (congrArg (fun Z => observableInsertionExpectation A ρ X • Z) (heq _))
   rw [hscalar] at hlim
   have hreshaped : Tendsto (fun n => Matrix.gramReshuffle
-      ((Kraus.transferMap A) ^ ℓ n * physicalObservableTransfer A k X *
-        (Kraus.transferMap A) ^ r n)) f
+      ((Kraus.mapLM A) ^ ℓ n * physicalObservableTransfer A k X *
+        (Kraus.mapLM A) ^ r n)) f
       (nhds (observableInsertionExpectation A ρ X •
         Matrix.gramReshuffle (fixedPointProj ρ hP.trace_ne_zero))) :=
     hlim.congr' (Eventually.of_forall fun n => heq _)

@@ -156,7 +156,7 @@ omit [DecidableEq α] in
 spectator-family norm by the left physical overlap norm. -/
 theorem sqrt_fnwLowerBoundaryConstant_mul_familyNorm_le_leftOverlap [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (hminus : 0 < fnwLowerBoundaryConstant ρ hρ A m) :
     weighted_matrix_instances (Fin D) ρ hρ in
@@ -181,7 +181,7 @@ omit [DecidableEq α] in
 spectator-family norm by the right physical overlap norm. -/
 theorem sqrt_fnwLowerBoundaryConstant_mul_familyNorm_le_rightOverlap [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (hminus : 0 < fnwLowerBoundaryConstant ρ hρ A m) :
     weighted_matrix_instances (Fin D) ρ hρ in
@@ -206,7 +206,7 @@ omit [DecidableEq α] in
 family norms into the two physical overlap norms at the common middle length. -/
 theorem fnwLowerBoundaryConstant_mul_familyNorms_le_overlapNorms [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (hminus : 0 < fnwLowerBoundaryConstant ρ hρ A m) :
@@ -239,7 +239,7 @@ identities are inserted. The two factors remain the genuine rho-weighted
 theorem norm_inner_overlap_sub_inner_aggregates_le_familyNorms [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α))) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
@@ -264,7 +264,7 @@ lower-boundary constant is assumed directly, without replacing it by
 theorem norm_inner_overlap_sub_inner_aggregates_le_div_lowerBoundary [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (hminus : 0 < fnwLowerBoundaryConstant ρ hρ A m) :

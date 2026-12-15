@@ -69,7 +69,7 @@ length power for a normalized unital tensor. This evaluates the literal
 string-order definition in arXiv:0802.0447, lines 114–121. -/
 theorem physicalStringOrderParam_scalar_twist (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛtr : Matrix.trace Λ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1) (μ : ℂ) (N : ℕ) :
+    (hNorm : Kraus.mapLM A 1 = 1) (μ : ℂ) (N : ℕ) :
     physicalStringOrderParam A Λ 1 1 (μ • 1) N = μ ^ N := by
   have hIter : twistedTransferIter A 1 N 1 = 1 := by
     induction N with
@@ -90,7 +90,7 @@ lines 114–121, without imposing nontriviality modulo scalar phases. -/
 theorem exists_nonidentity_physicalStringOrderWith_of_unital
     [NeZero d] (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛtr : Matrix.trace Λ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1) :
+    (hNorm : Kraus.mapLM A 1 = 1) :
     ∃ u x y : Matrix (Fin d) (Fin d) ℂ,
       u * uᴴ = 1 ∧ u ≠ 1 ∧ HasPhysicalStringOrderWith A Λ x y u := by
   refine ⟨-1, 1, 1, by simp, ?_, 1, zero_lt_one, ?_⟩
@@ -109,7 +109,7 @@ by its literal string-order definition. -/
 theorem scalar_twist_eq_one_of_nonzero_fixed
     (A : MPSTensor d D)
     (hPure : ∀ (ev : ℂ) (X : Matrix (Fin D) (Fin D) ℂ),
-      X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+      X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1)
     (μ : ℂ) (hμ : ‖μ‖ = 1)
     (X : Matrix (Fin D) (Fin D) ℂ) (hX : X ≠ 0)
@@ -117,7 +117,7 @@ theorem scalar_twist_eq_one_of_nonzero_fixed
   have hμne : μ ≠ 0 := by
     intro h
     simp [h] at hμ
-  have hEig : Kraus.transferMap A X = μ⁻¹ • X := by
+  have hEig : Kraus.mapLM A X = μ⁻¹ • X := by
     have h := congrArg (fun Y => μ⁻¹ • Y) hFix
     simpa only [twistedTransferMap_smul_twist, LinearMap.smul_apply,
       twistedTransferMap_one, smul_smul, inv_mul_cancel₀ hμne, one_smul] using h
@@ -161,10 +161,10 @@ phase is retained in the eigenmatrix equation. -/
 theorem pureCanonical_exists_physicalStringOrderWith_iff_peripheral_letter
     [NeZero D] (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Matrix (Fin D) (Fin D) ℂ),
-      X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+      X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1) :
     (∃ x y, HasPhysicalStringOrderWith A Λ x y u) ↔
@@ -242,10 +242,10 @@ only `u ≠ 1` on the string-order side. See
 theorem hasPhysicalStringOrder_iff_exists_fixed_letter
     [NeZero D] (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Matrix (Fin D) (Fin D) ℂ),
-      X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+      X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1) :
     HasPhysicalStringOrder A Λ ↔
       ∃ (u : Matrix (Fin d) (Fin d) ℂ) (V : Matrix (Fin D) (Fin D) ℂ)

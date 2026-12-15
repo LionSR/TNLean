@@ -91,8 +91,8 @@ is traceless. This is used for the correlators of arXiv:2307.01696, Supplemental
 Material, proof of Lemma 2. -/
 theorem trace_eq_zero_of_transferMap_eq_smul {A : MPSTensor d D}
     (hA : ∑ i, (A i)ᴴ * A i = 1) {R : Matrix (Fin D) (Fin D) ℂ} {lam : ℂ}
-    (hR : Kraus.transferMap A R = lam • R) (hlam : lam ≠ 1) : Matrix.trace R = 0 := by
-  have h : Matrix.trace (Kraus.transferMap A R) = Matrix.trace R :=
+    (hR : Kraus.mapLM A R = lam • R) (hlam : lam ≠ 1) : Matrix.trace R = 0 := by
+  have h : Matrix.trace (Kraus.mapLM A R) = Matrix.trace R :=
     Kraus.isTracePreservingMap_mapLM_of_isTP A hA R
   rw [hR, Matrix.trace_smul, smul_eq_mul] at h
   have : (lam - 1) * Matrix.trace R = 0 := by rw [sub_mul, h, one_mul, sub_self]
@@ -104,8 +104,8 @@ arXiv:2307.01696, Supplemental Material, proof of Lemma 2. -/
 theorem compl_pow_apply_of_transferMap_eq_smul {A : MPSTensor d D}
     (hA : ∑ i, (A i)ᴴ * A i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
     (htr : Matrix.trace ρ ≠ 0) {R : Matrix (Fin D) (Fin D) ℂ} {lam : ℂ}
-    (hR : Kraus.transferMap A R = lam • R) (hlam : lam ≠ 1) (t : ℕ) :
-    ((Kraus.transferMap A - fixedPointProj ρ htr) ^ t) R = lam ^ t • R := by
+    (hR : Kraus.mapLM A R = lam • R) (hlam : lam ≠ 1) (t : ℕ) :
+    ((Kraus.mapLM A - fixedPointProj ρ htr) ^ t) R = lam ^ t • R := by
   have htrR := trace_eq_zero_of_transferMap_eq_smul hA hR hlam
   induction t with
   | zero => simp
@@ -124,20 +124,20 @@ Hermitian observable pairs it with its adjoint, the eigenvector for `conj(λ₂)
 theorem exists_hermitian_vector_functional_compl_pow {A : MPSTensor d D}
     (hA : ∑ i, (A i)ᴴ * A i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
     (htr : Matrix.trace ρ ≠ 0) {lam : ℂ}
-    (hlam : Module.End.HasEigenvalue (Kraus.transferMap A) lam) (hlam1 : lam ≠ 1)
+    (hlam : Module.End.HasEigenvalue (Kraus.mapLM A) lam) (hlam1 : lam ≠ 1)
     (hlam0 : lam ≠ 0) :
     ∃ (ℓ : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] ℂ) (v : Matrix (Fin D) (Fin D) ℂ),
       vᴴ = v ∧ Matrix.trace v = 0 ∧ (∀ Z, ℓ Zᴴ = star (ℓ Z)) ∧
       ∃ (K : ℕ) (μ : Fin K → ℂ) (a : Fin K → ℂ), 1 ≤ K ∧ K ≤ 2 ∧ (star lam = lam → K = 1) ∧
         Function.Injective μ ∧ (∀ j, ‖μ j‖ = 1) ∧ a ≠ 0 ∧
-        ∀ t : ℕ, ℓ (((Kraus.transferMap A - fixedPointProj ρ htr) ^ t) v) =
+        ∀ t : ℕ, ℓ (((Kraus.mapLM A - fixedPointProj ρ htr) ^ t) v) =
           (‖lam‖ : ℂ) ^ t * ∑ j, a j * μ j ^ t := by
   classical
   obtain ⟨R, hRv⟩ := hlam.exists_hasEigenvector
-  have hRE : Kraus.transferMap A R = lam • R := hRv.apply_eq_smul
+  have hRE : Kraus.mapLM A R = lam • R := hRv.apply_eq_smul
   have hR0 : R ≠ 0 := hRv.2
-  have hRHE : Kraus.transferMap A Rᴴ = star lam • Rᴴ := by
-    rw [show Kraus.transferMap A Rᴴ = (Kraus.transferMap A R)ᴴ from
+  have hRHE : Kraus.mapLM A Rᴴ = star lam • Rᴴ := by
+    rw [show Kraus.mapLM A Rᴴ = (Kraus.mapLM A R)ᴴ from
       (Kraus.map_conjTranspose A R).symm, hRE, Matrix.conjTranspose_smul]
   have hnorm0 : (‖lam‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.mpr hlam0
   have hpowdiv : ∀ (z : ℂ) (t : ℕ), (‖lam‖ : ℂ) ^ t * (z / ‖lam‖) ^ t = z ^ t := by
@@ -150,7 +150,7 @@ theorem exists_hermitian_vector_functional_compl_pow {A : MPSTensor d D}
   by_cases hreal : star lam = lam
   · -- A Hermitian eigenvector for the real eigenvalue `λ`.
     obtain ⟨H, hHh, hH0, hHE⟩ : ∃ H : Matrix (Fin D) (Fin D) ℂ,
-        Hᴴ = H ∧ H ≠ 0 ∧ Kraus.transferMap A H = lam • H := by
+        Hᴴ = H ∧ H ≠ 0 ∧ Kraus.mapLM A H = lam • H := by
       by_cases h1 : R + Rᴴ = 0
       · refine ⟨Complex.I • (R - Rᴴ), ?_, ?_, ?_⟩
         · rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_sub,
@@ -203,15 +203,15 @@ theorem exists_hermitian_vector_functional_compl_pow {A : MPSTensor d D}
         map_smul' := fun c Z ↦ by simp }
     let f : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] ℂ :=
       ((lam - star lam) * R i j)⁻¹ •
-        g.comp (Kraus.transferMap A - star lam • LinearMap.id)
+        g.comp (Kraus.mapLM A - star lam • LinearMap.id)
     have hfR : f R = 1 := by
       change ((lam - star lam) * R i j)⁻¹ *
-        (Kraus.transferMap A R - star lam • R) i j = 1
+        (Kraus.mapLM A R - star lam • R) i j = 1
       rw [hRE, ← sub_smul, Matrix.smul_apply, smul_eq_mul]
       exact inv_mul_cancel₀ (mul_ne_zero hδ hij)
     have hfRH : f Rᴴ = 0 := by
       change ((lam - star lam) * R i j)⁻¹ *
-        (Kraus.transferMap A Rᴴ - star lam • Rᴴ) i j = 0
+        (Kraus.mapLM A Rᴴ - star lam • Rᴴ) i j = 0
       rw [hRHE, sub_self, Matrix.zero_apply, mul_zero]
     let ℓ : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] ℂ :=
       { toFun := fun Z ↦ f Z + star (f Zᴴ)
@@ -269,7 +269,7 @@ theorem exists_normalized_observables_limitCorrelator {A : MPSTensor d D} {L : �
     (hL : Kraus.IsNBlkInjective A L) (hA : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρh : ρᴴ = ρ) (hρtr : Matrix.trace ρ = 1)
     (htr : Matrix.trace ρ ≠ 0) {lam : ℂ}
-    (hlam : Module.End.HasEigenvalue (Kraus.transferMap A) lam) (hlam1 : lam ≠ 1)
+    (hlam : Module.End.HasEigenvalue (Kraus.mapLM A) lam) (hlam1 : lam ≠ 1)
     (hlam0 : lam ≠ 0) :
     ∃ O O' : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ,
       O.IsHermitian ∧ O'.IsHermitian ∧
@@ -382,10 +382,10 @@ windows of `K` consecutive separations and uses the connected correlator.
 Documented in `docs/paper-gaps/mswc24_decaying_correlations_windowed_connected.tex`. -/
 theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L)
     (hL : Kraus.IsNBlkInjective A L) (hA : ∑ i, (A i)ᴴ * A i = 1)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.transferMap A ρ = ρ)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.mapLM A ρ = ρ)
     (hρtr : Matrix.trace ρ = 1) {lam₂ : ℂ}
-    (hlam₂ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₂) (hlam₂1 : lam₂ ≠ 1)
-    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hlam₂ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₂) (hlam₂1 : lam₂ ≠ 1)
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hξ : 0 < correlationLength lam₂) :
     ∃ O O' : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ,
       O.IsHermitian ∧ O'.IsHermitian ∧
@@ -453,13 +453,13 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
   have hNtr : ∀ F, ‖LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) F‖ ≤ Nm F := fun F ↦ by
     rw [hNm]
     exact (Matrix.norm_linearMap_trace_le_mul_norm F).trans (by gcongr)
-  have hNT : ∀ k : ℕ, Nm ((Kraus.transferMap A - fixedPointProj ρ htr) ^ k) ≤ C * r ^ k := by
+  have hNT : ∀ k : ℕ, Nm ((Kraus.mapLM A - fixedPointProj ρ htr) ^ k) ≤ C * r ^ k := by
     intro k
     rw [hNm, hC_def, mul_assoc]
     gcongr
     exact hC₁ k
   clear hNm hC_def hC₁ hC₁0 hCt' hCt'1
-  set E := Kraus.transferMap A with hE_def
+  set E := Kraus.mapLM A with hE_def
   set P := fixedPointProj ρ htr with hP_def
   set T := E - P with hT_def
   have hTP : IsTracePreservingMap E := Kraus.isTracePreservingMap_mapLM_of_isTP A hA

@@ -101,7 +101,7 @@ theorem IsParentInteraction.quasiLocalExpectation_localCommutatorObservable_nonn
     (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (dim j))) (hμ : ∀ j, μ j ≠ 0)
     (j : Fin b) (hTP : ∑ i, (A j i)ᴴ * A j i = 1)
     {ρ : Matrix (Fin (dim j)) (Fin (dim j)) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap (A j) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    (hfix : Kraus.mapLM (A j) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     {R k : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hh : IsParentInteraction (toTensorFromBlocks (μ := μ) A) R
       (Matrix.toEuclideanLin h))

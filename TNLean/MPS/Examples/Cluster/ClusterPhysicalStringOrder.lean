@@ -60,7 +60,7 @@ lemma clusterTensorRMP_twistedTransferMap (p X : Matrix (Fin 2) (Fin 2) ℂ) :
 
 /-- The printed cluster tensor is unital.
 Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
-theorem clusterTensorRMP_transferMap_one : Kraus.transferMap clusterTensorRMP 1 = 1 := by
+theorem clusterTensorRMP_transferMap_one : Kraus.mapLM clusterTensorRMP 1 = 1 := by
   rw [← twistedTransferMap_one, clusterTensorRMP_twistedTransferMap]
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num
@@ -68,7 +68,7 @@ theorem clusterTensorRMP_transferMap_one : Kraus.transferMap clusterTensorRMP 1 
 /-- The maximally mixed density matrix is stationary for the printed cluster tensor.
 Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
 theorem clusterTensorRMP_adjoint_fixes_maximallyMixed :
-    Kraus.transferMap (fun i => (clusterTensorRMP i)ᴴ) ((1 / 2 : ℂ) • 1) =
+    Kraus.mapLM (fun i => (clusterTensorRMP i)ᴴ) ((1 / 2 : ℂ) • 1) =
       (1 / 2 : ℂ) • 1 := by
   simp only [Kraus.transferMap_apply, Fin.sum_univ_two,
     clusterTensorRMP_zero_smul, clusterTensorRMP_one_smul,

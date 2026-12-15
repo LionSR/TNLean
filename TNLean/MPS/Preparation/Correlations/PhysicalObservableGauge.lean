@@ -72,9 +72,9 @@ private theorem transferMap_pow_congruence_of_gauge
     (hU : ∀ i, B i = (U : Matrix (Fin D) (Fin D) ℂ) * A i *
       (↑U⁻¹ : Matrix (Fin D) (Fin D) ℂ))
     (n : ℕ) (Z : Matrix (Fin D) (Fin D) ℂ) :
-    ((Kraus.transferMap B) ^ n) ((U : Matrix (Fin D) (Fin D) ℂ) * Z *
+    ((Kraus.mapLM B) ^ n) ((U : Matrix (Fin D) (Fin D) ℂ) * Z *
       (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) =
-      (U : Matrix (Fin D) (Fin D) ℂ) * ((Kraus.transferMap A) ^ n) Z *
+      (U : Matrix (Fin D) (Fin D) ℂ) * ((Kraus.mapLM A) ^ n) Z *
         (U : Matrix (Fin D) (Fin D) ℂ)ᴴ := by
   simpa only [physicalObservableTransfer_one] using
     physicalObservableTransfer_congruence_of_gauge U hU n
@@ -89,7 +89,7 @@ noncomputable def physicalLeftRightConnectedCorrelator (A : MPSTensor d D)
     (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
     (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) (n : ℕ) : ℂ :=
   Matrix.trace (ℓ * physicalObservableTransfer A L₁ X
-    (((Kraus.transferMap A) ^ n) (physicalObservableTransfer A L₂ Y ρ))) -
+    (((Kraus.mapLM A) ^ n) (physicalObservableTransfer A L₂ Y ρ))) -
     Matrix.trace (ℓ * physicalObservableTransfer A L₁ X ρ) *
       Matrix.trace (ℓ * physicalObservableTransfer A L₂ Y ρ)
 
@@ -120,7 +120,7 @@ This is the canonical-gauge form of arXiv:2011.12127, Section II.B.3, lines 433�
 theorem physicalLeftRightConnectedCorrelator_one
     (A : MPSTensor d D) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hTr : Matrix.trace ρ = 1) (hTP : ∑ i, (A i)ᴴ * A i = 1)
-    (hFix : Kraus.transferMap A ρ = ρ) (L₁ L₂ : ℕ)
+    (hFix : Kraus.mapLM A ρ = ρ) (L₁ L₂ : ℕ)
     (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
     (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) (n : ℕ) :
     physicalLeftRightConnectedCorrelator A 1 ρ L₁ L₂ X Y n =
@@ -189,8 +189,8 @@ private theorem gauge_pair_trace (U : GL (Fin D) ℂ) (ρ : Matrix (Fin D) (Fin 
 
 private theorem gauge_right_fixedPoint {A B : MPSTensor d D} (U : GL (Fin D) ℂ)
     (hU : ∀ i, B i = (U : Matrix (Fin D) (Fin D) ℂ) * A i * (↑(U⁻¹) : Matrix (Fin D) (Fin D) ℂ))
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hFix : Kraus.transferMap B ρ = ρ) :
-    Kraus.transferMap A
+    (ρ : Matrix (Fin D) (Fin D) ℂ) (hFix : Kraus.mapLM B ρ = ρ) :
+    Kraus.mapLM A
       ((↑(U⁻¹) : Matrix (Fin D) (Fin D) ℂ) * ρ * (↑(U⁻¹) : Matrix (Fin D) (Fin D) ℂ)ᴴ) =
       (↑(U⁻¹) : Matrix (Fin D) (Fin D) ℂ) * ρ * (↑(U⁻¹) : Matrix (Fin D) (Fin D) ℂ)ᴴ := by
   have hB : B = fun i => (U : Matrix (Fin D) (Fin D) ℂ) * A i *
@@ -205,7 +205,7 @@ private theorem gauge_right_fixedPoint {A B : MPSTensor d D} (U : GL (Fin D) ℂ
 private theorem gauge_left_fixedPoint {A B : MPSTensor d D} (U : GL (Fin D) ℂ)
     (hU : ∀ i, B i = (U : Matrix (Fin D) (Fin D) ℂ) * A i * (↑(U⁻¹) : Matrix (Fin D) (Fin D) ℂ))
     (hTP : ∑ i, (B i)ᴴ * B i = 1) :
-    Kraus.transferMap (fun i => (A i)ᴴ)
+    Kraus.mapLM (fun i => (A i)ᴴ)
       ((U : Matrix (Fin D) (Fin D) ℂ)ᴴ * (U : Matrix (Fin D) (Fin D) ℂ)) =
       (U : Matrix (Fin D) (Fin D) ℂ)ᴴ * (U : Matrix (Fin D) (Fin D) ℂ) := by
   classical
@@ -238,9 +238,9 @@ theorem _root_.MPTensor.IsNormalTensor.exists_physicalCorrelation_normalGauge
     {A : MPSTensor d D} (hNormal : IsNormalTensor A) :
     ∃ B : MPSTensor d D, ∃ ρB ℓ ρ : Matrix (Fin D) (Fin D) ℂ,
       GaugeEquiv A B ∧ IsNormalTensor B ∧ (∑ i, (B i)ᴴ * B i = 1) ∧
-      ρB.PosDef ∧ Kraus.transferMap B ρB = ρB ∧ Matrix.trace ρB = 1 ∧
-      ℓ.PosDef ∧ ρ.PosDef ∧ Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ ∧
-      Kraus.transferMap A ρ = ρ ∧ Matrix.trace (ℓ * ρ) = 1 ∧
+      ρB.PosDef ∧ Kraus.mapLM B ρB = ρB ∧ Matrix.trace ρB = 1 ∧
+      ℓ.PosDef ∧ ρ.PosDef ∧ Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ ∧
+      Kraus.mapLM A ρ = ρ ∧ Matrix.trace (ℓ * ρ) = 1 ∧
       ∀ (L₁ L₂ : ℕ) (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
         (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) (n : ℕ),
         physicalLeftRightConnectedCorrelator A ℓ ρ L₁ L₂ X Y n =
@@ -278,8 +278,8 @@ assumed for the given tensor. -/
 theorem _root_.MPTensor.IsNormalTensor.exists_physicalLeftRightCorrelation_decay
     {A : MPSTensor d D} (hNormal : IsNormalTensor A) :
     ∃ ℓ ρ : Matrix (Fin D) (Fin D) ℂ,
-      ℓ.PosDef ∧ ρ.PosDef ∧ Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ ∧
-      Kraus.transferMap A ρ = ρ ∧ Matrix.trace (ℓ * ρ) = 1 ∧
+      ℓ.PosDef ∧ ρ.PosDef ∧ Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ ∧
+      Kraus.mapLM A ρ = ρ ∧ Matrix.trace (ℓ * ρ) = 1 ∧
       ∃ rate : ℝ≥0, 0 < rate ∧ rate < 1 ∧
         ∀ (L₁ L₂ : ℕ) (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
           (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ),

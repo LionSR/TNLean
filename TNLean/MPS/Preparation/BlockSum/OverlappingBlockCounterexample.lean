@@ -119,7 +119,7 @@ theorem overlappingBlockBasis_norm (j : Fin 2) :
 subleading eigenvalue that defines the correlation length `ξ_diag` of arXiv:2307.01696,
 Lemma 1'(ii), holds for every `λ₂`. -/
 theorem norm_le_of_hasEigenvalue_transferMap_overlappingBlockBasis (j : Fin 2) (lam₂ μ : ℂ)
-    (h : Module.End.HasEigenvalue (Kraus.transferMap (overlappingBlockBasis j)) μ)
+    (h : Module.End.HasEigenvalue (Kraus.mapLM (overlappingBlockBasis j)) μ)
     (hμ : μ ≠ 1) : ‖μ‖ ≤ ‖lam₂‖ :=
   norm_le_of_hasEigenvalue_transferMap_of_dim_one _ (overlappingBlockBasis_norm j) lam₂ μ h hμ
 
@@ -580,11 +580,11 @@ theorem isLeftCanonicalBNTPresentation_and_not_approximationError_le_overlapping
           atTop (𝓝 0)) ∧
       (∀ j, IsNormalTensor (overlappingBlockSector.basis j)) ∧
       (∀ j, (1 : Matrix (Fin 1) (Fin 1) ℂ).PosDef ∧ (1 : Matrix (Fin 1) (Fin 1) ℂ).IsDiag ∧
-        Kraus.transferMap (overlappingBlockSector.basis j) 1 = 1) ∧
+        Kraus.mapLM (overlappingBlockSector.basis j) 1 = 1) ∧
       (∀ i, Matrix.reindex overlappingBlockEquiv overlappingBlockEquiv
         (overlappingBlockSector.toTensor i) = overlappingBlockTensor i) ∧
       (∀ j (lam₂ μ : ℂ),
-        Module.End.HasEigenvalue (Kraus.transferMap (overlappingBlockSector.basis j)) μ →
+        Module.End.HasEigenvalue (Kraus.mapLM (overlappingBlockSector.basis j)) μ →
           μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖) ∧
       ∀ {lam₂ : ℂ} {γ : ℝ}, Real.exp (-γ / correlationLength lam₂) < 9 / 25 → ∀ C : ℝ,
         ∃ q : ℕ, 3 ≤ q ∧

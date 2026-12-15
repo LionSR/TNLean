@@ -887,9 +887,9 @@ namespace MPSTensor
 /-- Every completely positive `p`-th root of an irreducible qutrit tensor's transfer map
 gives a `p`-refinement unconditionally. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem isPRefinable_of_cp_root_of_irreducible_fin_three
-    {d p : ℕ} (B : MPSTensor d 3) (hp : 0 < p) (hIrr : IsIrreducibleMap (Kraus.transferMap B))
+    {d p : ℕ} (B : MPSTensor d 3) (hp : 0 < p) (hIrr : IsIrreducibleMap (Kraus.mapLM B))
     {F : Module.End ℂ (Matrix (Fin 3) (Fin 3) ℂ)} (hF : IsCPMap F)
-    (hpow : Kraus.transferMap B = F ^ p) : IsPRefinable B p :=
+    (hpow : Kraus.mapLM B = F ^ p) : IsPRefinable B p :=
   isPRefinable_of_cp_root_choiRank_le_transferMap B hp hF hpow
     (hpow ▸ Channel.choiRank_le_pow_of_irreducible_pow_fin_three hF hp (hpow ▸ hIrr))
 
@@ -897,8 +897,8 @@ theorem isPRefinable_of_cp_root_of_irreducible_fin_three
 Channel `p`-divisibility implies `p`-refinability for every irreducible qutrit tensor.
 Source: arXiv:1708.00029, Thm. 4.1, lines 812--818; `dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_fin_three
-    {d p : ℕ} (B : MPSTensor d 3) (hp : 0 < p) (hIrr : IsIrreducibleMap (Kraus.transferMap B))
-    (hDiv : IsPDivisibleChannel (Kraus.transferMap B) p) : IsPRefinable B p :=
+    {d p : ℕ} (B : MPSTensor d 3) (hp : 0 < p) (hIrr : IsIrreducibleMap (Kraus.mapLM B))
+    (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p) : IsPRefinable B p :=
   let ⟨_, hF, hpow⟩ := hDiv; isPRefinable_of_cp_root_of_irreducible_fin_three B hp hIrr hF.cp hpow
 
 /-- **Single-block forward direction of Theorem 4.1 for periodic tensors.**
@@ -906,7 +906,7 @@ If a left-canonical periodic tensor `B` is `p`-refinable (`p > 0`), then its tra
 `p`-divisible channel. Source: arXiv:1708.00029, Thm. 4.1, lines 715--818. -/
 theorem isPDivisibleChannel_of_isPRefinable_of_isPeriodic
     {d D m p : ℕ} (B : MPSTensor d D) (hPer : IsPeriodic m B) (hp : 0 < p)
-    (hRef : IsPRefinable B p) : IsPDivisibleChannel (Kraus.transferMap B) p := by classical
+    (hRef : IsPRefinable B p) : IsPDivisibleChannel (Kraus.mapLM B) p := by classical
   let B₁ : MPSTensor d (∑ _ : Fin 1, D) := MPTensor.toTensorFromBlocks (fun _ : Fin 1 => (1 : ℂ))
     (fun _ : Fin 1 => B)
   obtain ⟨R', hR'LC, hR'pow⟩ := exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable
@@ -923,7 +923,7 @@ theorem isPDivisibleChannel_of_isPRefinable_of_isPeriodic
   have hVVh : (V * Vᴴ : Matrix (Fin (∑ _ : Fin 1, D)) (Fin (∑ _ : Fin 1, D)) ℂ) = 1 :=
     (Matrix.mul_eq_one_comm_of_card_eq _ _ ℂ (A := Vᴴ) (B := V) (by simp)).mp hVhV
   have hConjT (T : MPSTensor d (∑ _ : Fin 1, D)) (X : Matrix (Fin D) (Fin D) ℂ) :
-      Kraus.transferMap (fun i => Vᴴ * T i * V) X = Vᴴ * Kraus.transferMap T (V * X * Vᴴ) * V := by
+      Kraus.mapLM (fun i => Vᴴ * T i * V) X = Vᴴ * Kraus.mapLM T (V * X * Vᴴ) * V := by
     simp only [Kraus.transferMap_apply, Matrix.mul_sum, Matrix.sum_mul]
     exact Finset.sum_congr rfl fun i _ => by simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
   let R : MPSTensor d D := fun i => Vᴴ * R' i * V; have hRLC : IsLeftCanonical R := by
@@ -937,14 +937,14 @@ theorem isPDivisibleChannel_of_isPRefinable_of_isPeriodic
       MPSTensor.toTensorFromBlocks_mul_blockInclusion (fun _ : Fin 1 => (1 : ℂ)) (fun _ => B) 0 i
     rw [Matrix.mul_assoc, hBi, ← Matrix.mul_assoc, hVhV, Matrix.one_mul]
   have hRConj (n : ℕ) (X : Matrix (Fin D) (Fin D) ℂ) :
-      ((Kraus.transferMap R) ^ n) X = Vᴴ * (((Kraus.transferMap R') ^ n) (V * X * Vᴴ)) * V :=
+      ((Kraus.mapLM R) ^ n) X = Vᴴ * (((Kraus.mapLM R') ^ n) (V * X * Vᴴ)) * V :=
     Nat.rec (by simp only [pow_zero, one_apply_eq_self, ← Matrix.mul_assoc]
                 rw [hVhV, Matrix.one_mul, Matrix.mul_assoc, hVhV, Matrix.mul_one])
       (fun n ih => by
         rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih, hConjT R']
         congr 3; simp only [← Matrix.mul_assoc]
         rw [hVVh, Matrix.one_mul, Matrix.mul_assoc, hVVh, Matrix.mul_one]) n
-  exact ⟨Kraus.transferMap R, Kraus.isChannel_mapLM R hRLC, LinearMap.ext fun X => by
+  exact ⟨Kraus.mapLM R, Kraus.isChannel_mapLM R hRLC, LinearMap.ext fun X => by
     conv_lhs => rw [hBeq]
     rw [hConjT B₁ X, hR'pow, hRConj p X]⟩
 
@@ -953,18 +953,18 @@ For every left-canonical periodic qutrit tensor `B` and `p > 0`, `𝔼_B` is `p`
 is `p`-refinable. Source: arXiv:1708.00029, Thm. 4.1, lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_fin_three
     {d m p : ℕ} (B : MPSTensor d 3) (hPer : IsPeriodic m B) (hp : 0 < p) :
-    IsPDivisibleChannel (Kraus.transferMap B) p ↔ IsPRefinable B p :=
+    IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p :=
   ⟨isPRefinable_of_isPDivisibleChannel_of_irreducible_fin_three B hp
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hPer.irreducible),
     isPDivisibleChannel_of_isPRefinable_of_isPeriodic B hPer hp⟩
 
 /-- **Unconditional qutrit Theorem 4.1 equivalence (single-block irreducible form II).**
 Every single-block irreducible-form-II qutrit tensor `B` satisfies
-`IsPDivisibleChannel (Kraus.transferMap B) p ↔ IsPRefinable B p` unconditionally for `p > 0`.
+`IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p` unconditionally for `p > 0`.
 Source: arXiv:1708.00029, Thm. 4.1, lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_fin_three
     {d p : ℕ} (B : MPSTensor d 3) (hB : IsIrreducibleFormIIBlock B) (hp : 0 < p) :
-    IsPDivisibleChannel (Kraus.transferMap B) p ↔ IsPRefinable B p :=
+    IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p :=
   let ⟨_, hPer⟩ := hB.exists_isPeriodic
   isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_fin_three B hPer hp
 

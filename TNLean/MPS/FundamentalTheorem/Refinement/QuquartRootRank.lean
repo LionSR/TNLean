@@ -387,7 +387,7 @@ theorem choiRank_le_pow_of_faithful_pow_target_choiRank_le_four {D p : ℕ}
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : (F ^ p) ρ = ρ)
     (hTarget : choiRank (F ^ p) ≤ 4) : choiRank F ≤ choiRank (F ^ p) := by
   obtain ⟨K, hK⟩ := Channel.hasKrausCard_choiRank_of_cp hF.cp
-  have hMap : Kraus.transferMap K = F := LinearMap.ext fun X => (hK X).symm
+  have hMap : Kraus.mapLM K = F := LinearMap.ext fun X => (hK X).symm
   have hTP : IsLeftCanonical K := kraus_sum_conjTranspose_mul_of_tp K F hK hF.tp
   obtain ⟨r, dim, blocks, V, _, _, _, hirr, _, hiso, hsum, horth, hint, _, _, _, _⟩ :=
     MPSTensor.exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_pow_posDef_fixedPoint
@@ -396,7 +396,7 @@ theorem choiRank_le_pow_of_faithful_pow_target_choiRank_le_four {D p : ℕ}
       finrank ℂ ((Kraus.wordSpan K 1) ^ p : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) ≤ 4 := by
     rw [← Kraus.wordSpan_eq_pow_one K p, ← Kraus.wordSpan_block_one,
       ← choiRank_mapLM_eq_finrank_wordSpan_one]
-    change choiRank (Kraus.transferMap (Kraus.block K p)) ≤ 4
+    change choiRank (Kraus.mapLM (Kraus.block K p)) ≤ 4
     rw [Kraus.transferMap_block, hMap]
     exact hTarget
   have hWE (k : Fin r) : Matrix.HasWordExpansion (Kraus.wordSpan (blocks k) 1) := by
@@ -437,9 +437,9 @@ arXiv:1708.00029, Theorem 4.1, lines 812--818;
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_faithful_of_choiRank_le_four
     {d D p : ℕ} (B : MPSTensor d D) (hp : 0 < p)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : Kraus.transferMap B ρ = ρ)
-    (hChoi : Channel.choiRank (Kraus.transferMap B) ≤ 4)
-    (hDiv : IsPDivisibleChannel (Kraus.transferMap B) p) : IsPRefinable B p := by
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : Kraus.mapLM B ρ = ρ)
+    (hChoi : Channel.choiRank (Kraus.mapLM B) ≤ 4)
+    (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p) : IsPRefinable B p := by
   obtain ⟨F, hF, hpow⟩ := hDiv
   exact isPRefinable_of_cp_root_choiRank_le_transferMap B hp hF.cp hpow
     (hpow ▸ Channel.choiRank_le_pow_of_faithful_pow_target_choiRank_le_four hF hp hρ
@@ -450,8 +450,8 @@ arbitrary bond dimension `D`.** Source context: arXiv:1708.00029, Theorem 4.1, l
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_faithful_of_physDim_le_four
     {d D p : ℕ} (hd : d ≤ 4) (B : MPSTensor d D) (hp : 0 < p)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : Kraus.transferMap B ρ = ρ)
-    (hDiv : IsPDivisibleChannel (Kraus.transferMap B) p) : IsPRefinable B p :=
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : Kraus.mapLM B ρ = ρ)
+    (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p) : IsPRefinable B p :=
   isPRefinable_of_isPDivisibleChannel_of_faithful_of_choiRank_le_four B hp hρ hFix
     ((Channel.choiRank_le_of_hasKrausCard ⟨B, fun _ => by simp⟩).trans hd) hDiv
 
@@ -460,7 +460,7 @@ across all bond dimensions `D ∈ ℕ`.** Source context: arXiv:1708.00029, Theo
 lines 715--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_physDim_le_four
     {d D m p : ℕ} (hd : d ≤ 4) (B : MPSTensor d D) (hPer : IsPeriodic m B) (hp : 0 < p) :
-    IsPDivisibleChannel (Kraus.transferMap B) p ↔ IsPRefinable B p := by
+    IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p := by
   refine ⟨fun hDiv => ?_, isPDivisibleChannel_of_isPRefinable_of_isPeriodic B hPer hp⟩
   obtain ⟨ρ, hρ, hFix⟩ := exists_posDef_fixedPoint_of_isPeriodic B hPer
   exact isPRefinable_of_isPDivisibleChannel_of_faithful_of_physDim_le_four hd B hp hρ hFix hDiv
@@ -471,7 +471,7 @@ lines 715--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_of_physDim_le_four
     {d D p : ℕ} (hd : d ≤ 4) (B : MPSTensor d D) (hB : IsIrreducibleFormIIBlock B)
     (hp : 0 < p) :
-    IsPDivisibleChannel (Kraus.transferMap B) p ↔ IsPRefinable B p :=
+    IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p :=
   let ⟨_, hPer⟩ := hB.exists_isPeriodic
   isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_physDim_le_four hd B hPer hp
 
@@ -482,7 +482,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_physDim_le_fo
     {d r p : ℕ} {dim : Fin r → ℕ} (hd : d ≤ 4)
     (B : (k : Fin r) → MPSTensor d (dim k)) (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1)
     (period : Fin r → ℕ) (hPer : ∀ k, IsPeriodic (period k) (B k)) (hp : 0 < p) :
-    IsPDivisibleChannel (Kraus.transferMap (toTensorFromBlocks μ B)) p ↔
+    IsPDivisibleChannel (Kraus.mapLM (toTensorFromBlocks μ B)) p ↔
       IsPRefinable (toTensorFromBlocks μ B) p := by
   refine ⟨fun hDiv => ?_,
     isPDivisibleChannel_of_isPRefinable_toTensorFromBlocks B μ hμ period hPer hp⟩
@@ -499,7 +499,7 @@ theorem
     {d r p : ℕ} {dim : Fin r → ℕ} (hd : d ≤ 4)
     (B : (k : Fin r) → MPSTensor d (dim k)) (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1)
     (hFormII : ∀ k, IsIrreducibleFormIIBlock (B k)) (hp : 0 < p) :
-    IsPDivisibleChannel (Kraus.transferMap (toTensorFromBlocks μ B)) p ↔
+    IsPDivisibleChannel (Kraus.mapLM (toTensorFromBlocks μ B)) p ↔
       IsPRefinable (toTensorFromBlocks μ B) p := by
   classical
   choose period hPer using fun k => (hFormII k).exists_isPeriodic

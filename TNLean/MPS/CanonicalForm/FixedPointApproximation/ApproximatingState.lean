@@ -103,17 +103,17 @@ spectral radius less than one. This is the limit `E_B = E_A^q → E_{P_∞}` of
 eq. `eq:B_TM`, for the blocked tensor `B` of eq. `eq:B`. -/
 theorem tendsto_transferMap_block_of_spectralRadius_lt_one
     (A : MPSTensor d D) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hσ : σ.PosSemidef) (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ)
+    (hσ : σ.PosSemidef) (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ)
     (hR : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A - Kraus.transferMap (fixedPointTensor σ))) < 1)
+        (Kraus.mapLM A - Kraus.mapLM (fixedPointTensor σ))) < 1)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Tendsto (fun q : ℕ => Kraus.transferMap (Kraus.block A q) X) atTop
-      (nhds (Kraus.transferMap (fixedPointTensor σ) X)) := by
+    Tendsto (fun q : ℕ => Kraus.mapLM (Kraus.block A q) X) atTop
+      (nhds (Kraus.mapLM (fixedPointTensor σ) X)) := by
   have htr' : σ.trace ≠ 0 := by simp [htr]
-  set E := Kraus.transferMap A
+  set E := Kraus.mapLM A
   set P := fixedPointProj σ htr'
-  have hEP : Kraus.transferMap (fixedPointTensor σ) = P :=
+  have hEP : Kraus.mapLM (fixedPointTensor σ) = P :=
     transferMap_fixedPointTensor hσ htr
   rw [hEP] at hR ⊢
   have hpow := pow_tendsto_zero_of_spectralRadius_lt_one _ hR
@@ -152,13 +152,13 @@ channel, so a caller holding only the source's two conditions obtains `IsNormalT
 theorem tendsto_transferMap_block_of_isPrimitive
     (A : MPSTensor d D) (hN : IsNormalTensor A) (hA : IsLeftCanonical A)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (hfix : Kraus.transferMap A σ = σ) (X : Matrix (Fin D) (Fin D) ℂ) :
-    Tendsto (fun q : ℕ => Kraus.transferMap (Kraus.block A q) X) atTop
-      (nhds (Kraus.transferMap (fixedPointTensor σ) X)) := by
+    (hfix : Kraus.mapLM A σ = σ) (X : Matrix (Fin D) (Fin D) ℂ) :
+    Tendsto (fun q : ℕ => Kraus.mapLM (Kraus.block A q) X) atTop
+      (nhds (Kraus.mapLM (fixedPointTensor σ) X)) := by
   have : NeZero D := ⟨by rintro rfl; simp at htr⟩
   obtain ⟨htr', hgap⟩ :=
     spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel
-      (Kraus.transferMap A) (Kraus.isChannel_mapLM A hA)
+      (Kraus.mapLM A) (Kraus.isChannel_mapLM A hA)
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hN.no_invariant_proj)
       hN.primitive_transfer σ hσ.posSemidef
       (by rintro rfl; simp at htr) hfix
@@ -188,7 +188,7 @@ converge to `σᵀ ⊗ 1`.
 arXiv:2307.01696, eq. (8): `E_B = P† P → E_{P_∞}` with `E_{P_∞} = |ρ⟩⟨1|`. -/
 theorem tendsto_gram_physicalMatrix_of_tendsto_transferMap {nq : ℕ → Type*} [∀ q, Fintype (nq q)]
     (B : ∀ q, MPTensor (nq q) (Fin D)) {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hlim : ∀ X, Tendsto (fun q => Kraus.transferMap (B q) X) atTop (𝓝 (X.trace • σ))) :
+    (hlim : ∀ X, Tendsto (fun q => Kraus.mapLM (B q) X) atTop (𝓝 (X.trace • σ))) :
     Tendsto (fun q => (physicalMatrix (B q))ᴴ * physicalMatrix (B q)) atTop
       (𝓝 (σᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))) := by
   refine tendsto_pi_nhds.2 fun a => tendsto_pi_nhds.2 fun b => ?_
@@ -211,7 +211,7 @@ arXiv:2307.01696, eq. (8): `P → P_∞` as `q → ∞`. -/
 theorem tendsto_polarPos_physicalMatrix_of_tendsto_transferMap {nq : ℕ → Type*}
     [∀ q, Fintype (nq q)]
     (B : ∀ q, MPTensor (nq q) (Fin D)) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef)
-    (hlim : ∀ X, Tendsto (fun q => Kraus.transferMap (B q) X) atTop (𝓝 (X.trace • σ))) :
+    (hlim : ∀ X, Tendsto (fun q => Kraus.mapLM (B q) X) atTop (𝓝 (X.trace • σ))) :
     Tendsto (fun q => Matrix.polarPos (physicalMatrix (B q))) atTop
       (𝓝 ((CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))) := by
   rw [← hσ.sqrt_transpose, ← CFC.sqrt_one (A := Matrix (Fin D) (Fin D) ℂ),
@@ -243,7 +243,7 @@ polar decompositions `B_q = V_q P_q` converge to the fixed-point tensor `P_∞`.
 arXiv:2307.01696, eq. (8): `E_B = E_P → E_{P_∞}` and `P → P_∞` as `q → ∞`. -/
 theorem tendsto_polarPosTensor_of_tendsto_transferMap {nq : ℕ → Type*} [∀ q, Fintype (nq q)]
     (B : ∀ q, MPTensor (nq q) (Fin D)) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef)
-    (hlim : ∀ X, Tendsto (fun q => Kraus.transferMap (B q) X) atTop (𝓝 (X.trace • σ))) :
+    (hlim : ∀ X, Tendsto (fun q => Kraus.mapLM (B q) X) atTop (𝓝 (X.trace • σ))) :
     Tendsto (fun q => polarPosTensor (B q)) atTop (𝓝 (fixedPointTensor σ)) := by
   have hcont : Continuous fun G : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ =>
       ofPhysicalMatrix (G.submatrix (virtualPairEquiv D) id) :=
@@ -258,7 +258,7 @@ tensor `P_q` of the polar decomposition `B_q = V_q P_q` of the `q`-site blocked 
 to the fixed-point tensor `P_∞` as `q → ∞`. -/
 theorem tendsto_polarPosTensor_block_of_isNormal (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) :
+    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) :
     Tendsto (fun q => polarPosTensor (Kraus.block A q)) atTop (𝓝 (fixedPointTensor σ)) := by
   have : NeZero D := ⟨by rintro rfl; simp at htr⟩
   have hNT := isNormalTensor_of_isNormal_leftCanonical A hN hA

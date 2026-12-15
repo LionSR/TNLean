@@ -72,7 +72,7 @@ theorem twistedTransfer_spectralRadius_le_one
     (hA : Kraus.IsInjective A)
     (u : Matrix (Fin d) (Fin d) ℂ)
     (hu : u * uᴴ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (ev : ℂ) (V : Matrix (Fin D) (Fin D) ℂ)
     (hV : V ≠ 0)
     (hEig : twistedTransferMap A u V = ev • V) :
@@ -88,7 +88,7 @@ theorem twistedTransfer_modulus_one_implies_gaugePhase
     (hA : Kraus.IsInjective A)
     (u : Matrix (Fin d) (Fin d) ℂ)
     (hu : u * uᴴ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (ev : ℂ) (V : Matrix (Fin D) (Fin D) ℂ)
     (hV : V ≠ 0)
     (hEig : twistedTransferMap A u V = ev • V)
@@ -107,7 +107,7 @@ theorem gaugePhaseEquiv_twisted_of_hasStringOrder
     (u : Matrix (Fin d) (Fin d) ℂ)
     (hu : u * uᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hSO : HasStringOrder A u Λ) :
     GaugePhaseEquiv A (twistedMixedCompanion A u) := by
   rcases eq_or_ne D 0 with hD | hD
@@ -180,7 +180,7 @@ lemma hasStringOrder_of_localSymmetry
     (u : Matrix (Fin d) (Fin d) ℂ)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛtr : Matrix.trace Λ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hLocal : IsLocalSymmetry A u Λ) :
     HasStringOrder A u Λ := by
   rcases hLocal with ⟨V, μ, hV, hV', hμ, -, hC1μ⟩
@@ -223,8 +223,8 @@ private theorem localSymmetry_of_gaugePhaseEquiv_twisted
     (hu : u * uᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hGauge : GaugePhaseEquiv A (twistedMixedCompanion A u)) :
     IsLocalSymmetry A u Λ := by
   obtain ⟨V, μ, hV, hV', hμ, hC1μ⟩ :=
@@ -244,8 +244,8 @@ private theorem localSymmetry_of_twistedTransfer_eigen
     (hu : u * uᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (ev : ℂ) (X : Matrix (Fin D) (Fin D) ℂ)
     (hX : X ≠ 0)
     (hEig : twistedTransferMap A u X = ev • X)
@@ -264,7 +264,7 @@ equivalent to `spectralRadius(ℰ_u) = 1`.
 
 The theorem states the equivalence in the virtual form supplied by
 Lemma 1 of the paper, and assumes the canonical fixed-point hypothesis
-`Kraus.transferMap A† Λ = Λ` needed to conclude `V† Λ V = Λ`. -/
+`Kraus.mapLM A† Λ = Λ` needed to conclude `V† Λ V = Λ`. -/
 theorem localSymmetry_iff_spectralRadius_one
     (A : MPSTensor d D)
     (hA : Kraus.IsInjective A)
@@ -272,8 +272,8 @@ theorem localSymmetry_iff_spectralRadius_one
     (hu : u * uᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1) :
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1) :
     IsLocalSymmetry A u Λ ↔
       ∃ V : Matrix (Fin D) (Fin D) ℂ,
         V * Vᴴ = 1 ∧ Vᴴ * V = 1 ∧
@@ -311,8 +311,8 @@ theorem stringOrder_iff_localSymmetry
     (hu : u * uᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1) :
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1) :
     HasStringOrder A u Λ ↔ IsLocalSymmetry A u Λ := by
   constructor
   · intro hSO
@@ -337,7 +337,7 @@ theorem virtualUnitary_of_stringOrder
     (u : Matrix (Fin d) (Fin d) ℂ)
     (hu : u * uᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hSO : HasStringOrder A u Λ) :
     ∃ V : Matrix (Fin D) (Fin D) ℂ, ∃ μ : ℂ,
       V * Vᴴ = 1 ∧ Vᴴ * V = 1 ∧ ‖μ‖ = 1 ∧
@@ -404,11 +404,11 @@ def IsSameSPTPhase (A B : MPSTensor d D)
 /-- For an injective symmetric MPS with canonical FCS data, the twisted transfer
 map has the virtual representation gauge matrix as a fixed point (eigenvalue 1).
 This is immediate from the virtual representation intertwining relation and the
-normalization `Kraus.transferMap A 1 = 1`. -/
+normalization `Kraus.mapLM A 1 = 1`. -/
 private lemma twistedTransfer_virtual_rep_fixed
     (A : MPSTensor d D)
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     {ω : ScalarCocycle G}
     (ρ : ProjectiveRepresentation (D := D) ω)
     (hρ : ∀ g i, twistedTensor A U g i =
@@ -448,7 +448,7 @@ private lemma twistedTransfer_virtual_rep_fixed
   -- Now: ∑_{n'} V * A n' * (A n')ᴴ = V
   simp_rw [Matrix.mul_assoc V]
   rw [← Finset.mul_sum]
-  have : ∑ n' : Fin d, A n' * (A n')ᴴ = Kraus.transferMap A 1 := by
+  have : ∑ n' : Fin d, A n' * (A n')ᴴ = Kraus.mapLM A 1 := by
     rw [Kraus.transferMap_apply]; congr 1; funext n'; rw [Matrix.mul_one]
   rw [this, hNorm, Matrix.mul_one]
 
@@ -468,8 +468,8 @@ theorem hasStringOrder_of_symmetric_injective
     (g : G)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1) :
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1) :
     HasStringOrder A (U g) Λ := by
   -- Step 1: Get virtual representation
   obtain ⟨ω, ρ, hρ⟩ := virtual_rep_of_symmetric_injective A hA U hSymm
@@ -517,10 +517,10 @@ theorem hasStringOrder_iff_of_symmetric_injective
     (Λ_A Λ_B : Matrix (Fin D) (Fin D) ℂ)
     (hΛApos : Λ_A.PosDef) (hΛBpos : Λ_B.PosDef)
     (hΛAtr : Matrix.trace Λ_A = 1) (hΛBtr : Matrix.trace Λ_B = 1)
-    (hΛAfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ_A = Λ_A)
-    (hΛBfix : Kraus.transferMap (fun i => (B i)ᴴ) Λ_B = Λ_B)
-    (hNormA : Kraus.transferMap A 1 = 1)
-    (hNormB : Kraus.transferMap B 1 = 1) :
+    (hΛAfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ_A = Λ_A)
+    (hΛBfix : Kraus.mapLM (fun i => (B i)ᴴ) Λ_B = Λ_B)
+    (hNormA : Kraus.mapLM A 1 = 1)
+    (hNormB : Kraus.mapLM B 1 = 1) :
     ∀ g : G, HasStringOrder A (U g) Λ_A ↔ HasStringOrder B (U g) Λ_B := by
   intro g
   exact iff_of_true

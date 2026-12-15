@@ -165,7 +165,7 @@ private theorem eventually_cohomologousTo_of_tendsto_unital_periodic_lines_fin
     (B : ℕ → MPSTensor d k) (b : MPSTensor d k)
     (hB : Tendsto B atTop (𝓝 b)) (hBU : ∀ n, Kraus.IsUnital (B n))
     (hbU : Kraus.IsUnital b)
-    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1)
+    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1)
     (σ : ℕ → Matrix (Fin k) (Fin k) ℂ) (hσ : ∀ n, (σ n).PosDef)
     (hσTrace : ∀ n, (σ n).trace = 1)
     (hσFix : ∀ n, Kraus.adjointMap (B n) (σ n) = σ n)
@@ -175,8 +175,8 @@ private theorem eventually_cohomologousTo_of_tendsto_unital_periodic_lines_fin
     (hSupport : K * Kᴴ = hτ.supportProj)
     (C : MPSTensor d E) (hC : ∀ i, C i = Kᴴ * b i * K)
     (q : ℝ) (hq : 0 ≤ q) (hqOne : q < 1)
-    (hSpecA : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q)
-    (hSpecb : ∀ z ∈ spectrum ℂ (Kraus.transferMap b), z ≠ 1 → ‖z‖ ≤ q)
+    (hSpecA : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q)
+    (hSpecb : ∀ z ∈ spectrum ℂ (Kraus.mapLM b), z ≠ 1 → ‖z‖ ≤ q)
     (hSpan : ∀ᶠ N in atTop,
       Submodule.span ℂ {(mpv A : (Fin N → Fin d) → ℂ)} =
         Submodule.span ℂ {(mpv b : (Fin N → Fin d) → ℂ)})
@@ -208,7 +208,7 @@ private theorem eventually_cohomologousTo_of_tendsto_unital_periodic_lines_fin
     simp only [Matrix.trace_fin_zero, zero_ne_one] at hτTrace
   let : NeZero k := ⟨hk⟩
   have hAirr := Kraus.injective_implies_irreducibleCP A hA
-  have hAdim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap A) 1) = 1 :=
+  have hAdim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1 :=
     finrank_eigenspace_eq_one_of_irreducible_positive
       (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) hAirr (r := 1) zero_le_one
       Matrix.PosDef.one (by simpa only [Kraus.mapLM_apply, Complex.ofReal_one, one_smul]
@@ -223,7 +223,7 @@ private theorem eventually_cohomologousTo_of_tendsto_unital_periodic_lines_fin
   obtain ⟨Λ, hΛ, hΛfix⟩ := exists_posDef_adjoint_fixedPoint_of_isInjective_unital
     hA (Kraus.map_one_of_isUnital A hAU)
   have hΛfix' : Kraus.adjointMap A Λ = Λ := by
-    simpa only [Kraus.transferMap, Kraus.mapLM_apply, Kraus.map_apply,
+    simpa only [Kraus.mapLM_apply, Kraus.map_apply,
       Matrix.conjTranspose_conjTranspose, Kraus.adjointMap_apply] using hΛfix
   obtain ⟨_, hEq, hGauge⟩ := exists_dim_eq_gaugePhase_of_unital_stationary_support_overlap
     A b C (Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A hAirr)
@@ -257,7 +257,7 @@ theorem eventually_cohomologousTo_of_tendsto_unital_periodic_lines
     (B : ℕ → MPTensor α (Fin k)) (b : MPTensor α (Fin k))
     (hB : Tendsto B atTop (𝓝 b)) (hBU : ∀ n, Kraus.IsUnital (B n))
     (hbU : Kraus.IsUnital b)
-    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1)
+    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1)
     (σ : ℕ → Matrix (Fin k) (Fin k) ℂ) (hσ : ∀ n, (σ n).PosDef)
     (hσTrace : ∀ n, (σ n).trace = 1)
     (hσFix : ∀ n, Kraus.adjointMap (B n) (σ n) = σ n)
@@ -267,8 +267,8 @@ theorem eventually_cohomologousTo_of_tendsto_unital_periodic_lines
     (hSupport : K * Kᴴ = hτ.supportProj)
     (C : MPTensor α (Fin E)) (hC : ∀ i, C i = Kᴴ * b i * K)
     (q : ℝ) (hq : 0 ≤ q) (hqOne : q < 1)
-    (hSpecA : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q)
-    (hSpecb : ∀ z ∈ spectrum ℂ (Kraus.transferMap b), z ≠ 1 → ‖z‖ ≤ q)
+    (hSpecA : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q)
+    (hSpecb : ∀ z ∈ spectrum ℂ (Kraus.mapLM b), z ≠ 1 → ‖z‖ ≤ q)
     (hSpan : ∀ᶠ N in atTop,
       Submodule.span ℂ {(mpv A : (Fin N → α) → ℂ)} =
         Submodule.span ℂ {(mpv b : (Fin N → α) → ℂ)})
@@ -297,7 +297,7 @@ theorem eventually_cohomologousTo_of_tendsto_unital_periodic_lines
   classical
   let e := Fintype.equivFin α
   have hT : ∀ {m : ℕ} (X : MPTensor α (Fin m)),
-      Kraus.transferMap (Kraus.reindexPhysical e.symm X) = Kraus.transferMap X :=
+      Kraus.mapLM (Kraus.reindexPhysical e.symm X) = Kraus.mapLM X :=
     fun X => Kraus.transferMap_reindexPhysical_equiv e.symm X
   have hAdj : ∀ {m : ℕ} (X : MPTensor α (Fin m)) (Z : Matrix (Fin m) (Fin m) ℂ),
       Kraus.adjointMap (Kraus.reindexPhysical e.symm X) Z = Kraus.adjointMap X Z :=
@@ -440,7 +440,7 @@ namespace MPSTensor
 private theorem fixedSpace_finrank_of_irreducible_unital
     {α : Type*} [Fintype α] {D : ℕ} [NeZero D] {A : MPTensor α (Fin D)}
     (hA : Kraus.IsIrreducibleFamily A) (hAU : Kraus.IsUnital A) :
-    Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap A) 1) = 1 :=
+    Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1 :=
   finrank_eigenspace_eq_one_of_irreducible_positive
     (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A)
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA) (r := 1) zero_le_one
@@ -461,7 +461,7 @@ private theorem exists_faithful_adjoint_density_of_irreducible_unital
   obtain ⟨Λ, r, hΛ, _, hEig⟩ := Kraus.exists_posDef_adjoint_eigenvector A
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA) hLetter
   have hTrace := Kraus.trace_mul_mapLM_adjoint A rfl Λ 1
-  have hNorm : Kraus.transferMap A 1 = 1 := Kraus.map_one_of_isUnital A hAU
+  have hNorm : Kraus.mapLM A 1 = 1 := Kraus.map_one_of_isUnital A hAU
   have hPos : 0 < Λ.trace := hΛ.trace_pos
   have hr : (r : ℂ) = 1 := mul_right_cancel₀ hPos.ne' (by
     simpa [hNorm, hEig, Matrix.trace_smul, smul_eq_mul] using hTrace.symm)
@@ -473,7 +473,7 @@ private theorem exists_faithful_adjoint_density_of_irreducible_unital
   · rw [Kraus.adjointMap_smul, hFix]
 
 private theorem continuous_transferCLM {α : Type*} [Fintype α] {D : ℕ} :
-    Continuous (fun A : MPTensor α (Fin D) => (Kraus.transferMap A).toContinuousLinearMap) := by
+    Continuous (fun A : MPTensor α (Fin D) => (Kraus.mapLM A).toContinuousLinearMap) := by
   refine continuous_clm_apply.mpr (fun X => ?_)
   change Continuous (fun A : MPTensor α (Fin D) => ∑ i : α, A i * X * (A i)ᴴ)
   fun_prop
@@ -489,8 +489,8 @@ theorem eventually_cohomologousTo_of_tendsto_periodic_ray_sequence
     (Q : ℕ → MPTensor α (Fin r)) (a : MPTensor α (Fin r)) (hQ : Tendsto Q atTop (𝓝 a))
     (hRay : ∀ n, SamePositiveMpvRay (Q n) (B n)) (hRay₀ : SamePositiveMpvRay a A)
     (q : ℝ) (hq : 0 ≤ q) (hqOne : q < 1)
-    (hSpecA : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q)
-    (hSpecB : ∀ n z, z ∈ spectrum ℂ (Kraus.transferMap (B n)) → z ≠ 1 → ‖z‖ ≤ q)
+    (hSpecA : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q)
+    (hSpecB : ∀ n z, z ∈ spectrum ℂ (Kraus.mapLM (B n)) → z ≠ 1 → ‖z‖ ≤ q)
     (U : G →* Matrix.unitaryGroup α ℂ)
     (ω : ℕ → ScalarCocycle G) (ω₀ : ScalarCocycle G)
     (ρ : ∀ n, ProjectiveRepresentation (D := k) (ω n))
@@ -524,20 +524,20 @@ theorem eventually_cohomologousTo_of_tendsto_periodic_ray_sequence
   let η := ψ ∘ φ
   have hη : Tendsto η atTop atTop := hψ.comp hφ.tendsto_atTop
   let f : ℕ → Matrix (Fin k) (Fin k) ℂ →L[ℂ] Matrix (Fin k) (Fin k) ℂ :=
-    fun n => (Kraus.transferMap (B (η n))).toContinuousLinearMap
+    fun n => (Kraus.mapLM (B (η n))).toContinuousLinearMap
   let f₀ : Matrix (Fin k) (Fin k) ℂ →L[ℂ] Matrix (Fin k) (Fin k) ℂ :=
-    (Kraus.transferMap b).toContinuousLinearMap
+    (Kraus.mapLM b).toContinuousLinearMap
   have hf : Tendsto f atTop (𝓝 f₀) := continuous_transferCLM.continuousAt.tendsto.comp hConv
   have hSimple : ∀ n, (f n : Module.End ℂ (Matrix (Fin k) (Fin k) ℂ)).charpoly.rootMultiplicity
       1 = 1 := fun n => simple_fixedEigenvalue_of_unital_positive _
     (Kraus.isPositiveMap_mapLM _) (Kraus.map_one_of_isUnital _ (hBU (η n)))
     (fixedSpace_finrank_of_irreducible_unital (hB (η n)) (hBU (η n)))
   have hFix : ∀ n, f n 1 = 1 := fun n => Kraus.map_one_of_isUnital _ (hBU (η n))
-  have hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1 := by
+  have hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1 := by
     have hEq := ContinuousLinearMap.eigenspace_one_limit_eq_span_of_uniform_spectrum_bound
       f f₀ hf (1 : Matrix (Fin k) (Fin k) ℂ) one_ne_zero hFix hSimple q hqOne
         (fun n => hSpecB (η n))
-    change Module.End.eigenspace (Kraus.transferMap b) 1 =
+    change Module.End.eigenspace (Kraus.mapLM b) 1 =
       Submodule.span ℂ {(1 : Matrix (Fin k) (Fin k) ℂ)} at hEq
     rw [hEq]
     exact finrank_span_singleton one_ne_zero
@@ -586,7 +586,7 @@ private theorem exists_reindexed_unital_symmetry_tensor
     {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α] {D E r : ℕ} {ω : ScalarCocycle G}
     (hDim : D = E) (A : MPTensor α (Fin D)) (hA : Kraus.IsIrreducibleFamily A)
     (hAU : Kraus.IsUnital A) (Q : MPTensor α (Fin r)) (hRay : SamePositiveMpvRay Q A)
-    (q : ℝ) (hSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q)
+    (q : ℝ) (hSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q)
     (U : G →* Matrix.unitaryGroup α ℂ)
     (ρ : ProjectiveRepresentation (D := D) ω)
     (hρ : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
@@ -595,7 +595,7 @@ private theorem exists_reindexed_unital_symmetry_tensor
         (ρ.X (g⁻¹) : Matrix (Fin D) (Fin D) ℂ)ᴴ) :
     ∃ B : MPTensor α (Fin E), ∃ V : ProjectiveRepresentation (D := E) ω,
       Kraus.IsUnital B ∧ Kraus.IsIrreducibleFamily B ∧ SamePositiveMpvRay Q B ∧
-      (∀ z ∈ spectrum ℂ (Kraus.transferMap B), z ≠ 1 → ‖z‖ ≤ q) ∧
+      (∀ z ∈ spectrum ℂ (Kraus.mapLM B), z ≠ 1 → ‖z‖ ≤ q) ∧
       (∀ g, (V.X g : Matrix (Fin E) (Fin E) ℂ) ∈ Matrix.unitaryGroup _ ℂ) ∧
       (∀ g, rotatePhysical (U g) B = fun i =>
         (V.X (g⁻¹) : Matrix (Fin E) (Fin E) ℂ) * B i *
@@ -616,7 +616,7 @@ theorem eventually_cohomologousTo_of_continuousAt_bounded_unital_periodic_rays
     (Q : T → MPTensor α (Fin r)) (hQ : ContinuousAt Q t₀)
     (hRay : ∀ t, SamePositiveMpvRay (Q t) (A t))
     (q : ℝ) (hq : 0 ≤ q) (hqOne : q < 1)
-    (hSpec : ∀ t z, z ∈ spectrum ℂ (Kraus.transferMap (A t)) → z ≠ 1 → ‖z‖ ≤ q)
+    (hSpec : ∀ t z, z ∈ spectrum ℂ (Kraus.mapLM (A t)) → z ≠ 1 → ‖z‖ ≤ q)
     (U : G →* Matrix.unitaryGroup α ℂ)
     (ω : T → ScalarCocycle G)
     (ρ : ∀ t, ProjectiveRepresentation (D := D t) (ω t))
@@ -656,7 +656,7 @@ theorem eventually_cohomologousTo_of_continuousAt_bounded_unital_periodic_rays
       ∃ V : ProjectiveRepresentation (D := k) (ω (t n)),
       Kraus.IsUnital B ∧ Kraus.IsIrreducibleFamily B ∧
       SamePositiveMpvRay (Q (t n)) B ∧
-      (∀ z ∈ spectrum ℂ (Kraus.transferMap B), z ≠ 1 → ‖z‖ ≤ q) ∧
+      (∀ z ∈ spectrum ℂ (Kraus.mapLM B), z ≠ 1 → ‖z‖ ≤ q) ∧
       (∀ g, (V.X g : Matrix (Fin k) (Fin k) ℂ) ∈ Matrix.unitaryGroup _ ℂ) ∧
       (∀ g, rotatePhysical (U g) B = fun i =>
         (V.X (g⁻¹) : Matrix (Fin k) (Fin k) ℂ) * B i *
@@ -707,17 +707,17 @@ namespace MPSTensor
 private theorem isUnital_block_of_isUnital {α : Type*} [Fintype α] {D : ℕ}
     (A : MPTensor α (Fin D)) (hA : Kraus.IsUnital A) (L : ℕ) :
     Kraus.IsUnital (Kraus.block A L) := by
-  have h : Kraus.transferMap (Kraus.block A L) 1 = 1 := by
+  have h : Kraus.mapLM (Kraus.block A L) 1 = 1 := by
     rw [Kraus.transferMap_block, Module.End.pow_apply,
       Function.iterate_fixed
-        (show Kraus.transferMap A 1 = 1 from Kraus.map_one_of_isUnital A hA)]
+        (show Kraus.mapLM A 1 = 1 from Kraus.map_one_of_isUnital A hA)]
   change ∑ i, Kraus.block A L i * (Kraus.block A L i)ᴴ = 1
   simpa only [Kraus.transferMap_apply, Matrix.mul_one] using h
 
 private theorem spectrum_block_norm_le {α : Type*} [Fintype α] {D L : ℕ}
     (A : MPTensor α (Fin D)) (hL : 0 < L) (q : ℝ)
-    (hSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q) :
-    ∀ z ∈ spectrum ℂ (Kraus.transferMap (Kraus.block A L)), z ≠ 1 → ‖z‖ ≤ q ^ L := by
+    (hSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q) :
+    ∀ z ∈ spectrum ℂ (Kraus.mapLM (Kraus.block A L)), z ≠ 1 → ‖z‖ ≤ q ^ L := by
   intro z hz hzOne
   rw [Kraus.transferMap_block, spectrum.map_pow_of_pos _ hL] at hz
   obtain ⟨w, hw, rfl⟩ := hz
@@ -746,7 +746,7 @@ theorem eventually_cohomologousTo_of_continuousAt_bounded_normal_periodic_rays
     (Q : T → MPTensor α (Fin r)) (hQ : ContinuousAt Q t₀)
     (hRay : ∀ t, SamePositiveMpvRay (Q t) (A t))
     (q : ℝ) (hq : 0 ≤ q) (hqOne : q < 1)
-    (hSpec : ∀ t z, z ∈ spectrum ℂ (Kraus.transferMap (A t)) → z ≠ 1 → ‖z‖ ≤ q)
+    (hSpec : ∀ t z, z ∈ spectrum ℂ (Kraus.mapLM (A t)) → z ≠ 1 → ‖z‖ ≤ q)
     (U : G →* Matrix.unitaryGroup α ℂ)
     (ω : T → ScalarCocycle G)
     (ρ : ∀ t, ProjectiveRepresentation (D := D t) (ω t))

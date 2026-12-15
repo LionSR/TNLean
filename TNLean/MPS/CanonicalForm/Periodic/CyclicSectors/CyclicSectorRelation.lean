@@ -72,12 +72,12 @@ lemma adjointTransferMap_pow_fixes_cyclic_projection
     {α : Type*} [Fintype α] {D m : ℕ} [NeZero m]
     (K : α → MatrixAlg D)
     (P : Fin m → MatrixAlg D)
-    (hcyclic : ∀ k : Fin m, Kraus.transferMap (ι := α) (n := Fin D) K (P (k + 1)) = P k) :
-    ∀ k : Fin m, ((Kraus.transferMap (ι := α) (n := Fin D) K) ^ m) (P k) = P k := by
+    (hcyclic : ∀ k : Fin m, Kraus.mapLM (ι := α) (n := Fin D) K (P (k + 1)) = P k) :
+    ∀ k : Fin m, ((Kraus.mapLM (ι := α) (n := Fin D) K) ^ m) (P k) = P k := by
   intro k
   have hiter :
       ∀ n : ℕ, ∀ k : Fin m,
-        ((Kraus.transferMap (ι := α) (n := Fin D) K) ^ n) (P (cyclicShift k n)) = P k := by
+        ((Kraus.mapLM (ι := α) (n := Fin D) K) ^ n) (P (cyclicShift k n)) = P k := by
     intro n
     induction n with
     | zero =>
@@ -87,8 +87,8 @@ lemma adjointTransferMap_pow_fixes_cyclic_projection
         intro k
         rw [pow_succ', cyclicShift_succ_left]
         change
-          Kraus.transferMap (ι := α) (n := Fin D) K
-            (((Kraus.transferMap (ι := α) (n := Fin D) K) ^ n) (P (cyclicShift (k + 1) n))) =
+          Kraus.mapLM (ι := α) (n := Fin D) K
+            (((Kraus.mapLM (ι := α) (n := Fin D) K) ^ n) (P (cyclicShift (k + 1) n))) =
               P k
         rw [ih (k + 1)]
         exact hcyclic k
@@ -96,17 +96,17 @@ lemma adjointTransferMap_pow_fixes_cyclic_projection
 
 /-- The adjoint of the blocked transfer map equals the `m`-th iterate of the
 adjoint transfer map:
-`Kraus.transferMap (fun j => (Kraus.block A m j)ᴴ) X = ((Kraus.transferMap (fun i => (A i)ᴴ))^m) X`
+`Kraus.mapLM (fun j => (Kraus.block A m j)ᴴ) X = ((Kraus.mapLM (fun i => (A i)ᴴ))^m) X`
 
 This is proved by passing to Frobenius adjoints. First,
-`Kraus.transferMap (fun i => (A i)ᴴ) = (Kraus.transferMap A).adjoint`, and likewise for the blocked
-family `Kraus.block A m`. Second, `Kraus.transferMap (Kraus.block A m) = (Kraus.transferMap A)^m` by
+`Kraus.mapLM (fun i => (A i)ᴴ) = (Kraus.mapLM A).adjoint`, and likewise for the blocked
+family `Kraus.block A m`. Second, `Kraus.mapLM (Kraus.block A m) = (Kraus.mapLM A)^m` by
 `Kraus.transferMap_block`. Finally, adjoint commutes with powers, so
-`((Kraus.transferMap A)^m).adjoint = ((Kraus.transferMap A).adjoint)^m`. -/
+`((Kraus.mapLM A)^m).adjoint = ((Kraus.mapLM A).adjoint)^m`. -/
 theorem transferMap_adjoint_blocked_eq_pow
     {α : Type*} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) (m : ℕ) (X : MatrixAlg D) :
-    Kraus.transferMap (ι := (Fin m → α)) (n := Fin D) (fun j => (Kraus.block A m j)ᴴ) X =
-      ((Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) X := by
+    Kraus.mapLM (ι := (Fin m → α)) (n := Fin D) (fun j => (Kraus.block A m j)ᴴ) X =
+      ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) X := by
   classical
   have hM : (1 : Matrix (Fin D) (Fin D) ℂ).PosDef := Matrix.PosDef.one
   let : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
@@ -116,32 +116,32 @@ theorem transferMap_adjoint_blocked_eq_pow
   let : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
     Matrix.toMatrixInnerProductSpace (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
   have hBlockedAdj :
-      Kraus.transferMap (ι := (Fin m → α)) (n := Fin D) (fun j => (Kraus.block A m j)ᴴ) =
-        (Kraus.transferMap (Kraus.block A m)).adjoint := by
+      Kraus.mapLM (ι := (Fin m → α)) (n := Fin D) (fun j => (Kraus.block A m j)ᴴ) =
+        (Kraus.mapLM (Kraus.block A m)).adjoint := by
     simpa using
       (Kraus.mapLM_conjTranspose_eq_adjoint (K := Kraus.block A m))
   have hAdj :
-      Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) =
-        (Kraus.transferMap (ι := α) (n := Fin D) A).adjoint := by
+      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) =
+        (Kraus.mapLM (ι := α) (n := Fin D) A).adjoint := by
     simpa using
       (Kraus.mapLM_conjTranspose_eq_adjoint (K := A))
   have hPowAdj :
-      ((Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) =
-        (((Kraus.transferMap (ι := α) (n := Fin D) A) ^ m).adjoint) := by
+      ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) =
+        (((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m).adjoint) := by
     rw [hAdj]
-    have hpow : (((Kraus.transferMap (ι := α) (n := Fin D) A) ^ m).adjoint) =
-        ((Kraus.transferMap (ι := α) (n := Fin D) A).adjoint) ^ m := by
+    have hpow : (((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m).adjoint) =
+        ((Kraus.mapLM (ι := α) (n := Fin D) A).adjoint) ^ m := by
       simpa only [LinearMap.star_eq_adjoint] using
-        (star_pow (x := Kraus.transferMap (ι := α) (n := Fin D) A) (n := m))
+        (star_pow (x := Kraus.mapLM (ι := α) (n := Fin D) A) (n := m))
     simpa using hpow.symm
   calc
-    Kraus.transferMap (ι := (Fin m → α)) (n := Fin D) (fun j => (Kraus.block A m j)ᴴ) X
-        = ((Kraus.transferMap (ι := (Fin m → α)) (n := Fin D)
+    Kraus.mapLM (ι := (Fin m → α)) (n := Fin D) (fun j => (Kraus.block A m j)ᴴ) X
+        = ((Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
             (Kraus.block A m)).adjoint) X := by
             rw [hBlockedAdj]
-    _ = (((Kraus.transferMap (ι := α) (n := Fin D) A) ^ m).adjoint) X := by
+    _ = (((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m).adjoint) X := by
           rw [Kraus.transferMap_block]
-    _ = ((Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) X := by
+    _ = ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) X := by
           rw [← hPowAdj]
 
 /-- **Cyclic sector decomposition for a blocked periodic tensor.**
@@ -154,7 +154,7 @@ spectral projections. Returns:
 - compression linear equivalences `φ k : M_{dim k}(ℂ) ≃ₗ[ℂ] cornerSubmodule (P k)` together
   with the intertwining identity connecting the compressed adjoint transfer map and the
   sector adjoint transfer map,
-- cyclic shift: `Kraus.transferMap (fun i => (A i)ᴴ) (P (k+1)) = P k`,
+- cyclic shift: `Kraus.mapLM (fun i => (A i)ᴴ) (P (k+1)) = P k`,
 - commutation: each `P k` commutes with every blocked letter,
 - trace relation: `mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) σ).trace`,
 - letter expansion: `φ k (blocks k i)` is the ambient corner
@@ -168,10 +168,10 @@ theorem exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
     (_hIrr : Kraus.IsIrreducibleFamily A)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap (fun i : α => (A i)ᴴ) ρ = ρ)
-    (hIrrMap : IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)))
+    (hIrrMap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)))
     {γ : ℂ} (hγprim : IsPrimitiveRoot γ m)
     (hperiph : peripheralEigenvalues
-        (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
+        (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
       Set.range (fun j : Fin m => γ ^ (j : ℕ))) :
     ∃ (dim : Fin m → ℕ) (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
       (P : Fin m → MatrixAlg D)
@@ -182,15 +182,15 @@ theorem exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
       SameMPV (Kraus.block A m) (toTensorFromBlocks (μ := fun _ => 1) blocks) ∧
       (∀ k, IsOrthogonalProjection (P k)) ∧
       (∑ k : Fin m, P k = 1) ∧
-      (∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) ∧
+      (∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) ∧
       (∀ k (i : Fin m → α),
         P k * (Kraus.block A m) i = (Kraus.block A m) i * P k) ∧
       (∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
         mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace) ∧
       (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k))
+        (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
             (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.transferMap (ι := (Fin m → α)) (n := Fin D)
+          Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
             (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val)) ∧
       (∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
         (φ k (X * Y)).val = (φ k X).val * (φ k Y).val) ∧
@@ -205,8 +205,8 @@ theorem exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
       (∀ k, dim k ≠ 0) := by
   -- Step 1: Get cyclic decomposition data
   let K : α → MatrixAlg D := fun i => (A i)ᴴ
-  have hUnital : IsUnitalKraus (ι := α) (D := D) K := by
-    simpa [IsUnitalKraus, K] using hTP
+  have hUnital : Kraus.IsUnital (ι := α) (n := Fin D) K := by
+    simpa [Kraus.IsUnital, K] using hTP
   have hIrrMap' : IsIrreducibleMap (Kraus.mapLM K) := by
     exact hIrrMap
   have hperiph' : peripheralEigenvalues (Kraus.mapLM K) =
@@ -215,15 +215,15 @@ theorem exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
   obtain ⟨U, P, hU, hPow, hUm, hPproj, hPsum, hUspec, hcyclic'⟩ :=
     Kraus.exists_cyclic_decomposition_of_irreducible_schwarz
       (K := K) hUnital ρ hρ hρfix hIrrMap' hγprim hperiph'
-  have hcyclic : ∀ k, Kraus.transferMap (ι := α) (n := Fin D) K (P (k + 1)) = P k := by
+  have hcyclic : ∀ k, Kraus.mapLM (ι := α) (n := Fin D) K (P (k + 1)) = P k := by
     intro k; exact hcyclic' k
   -- Step 2: (E†)^m fixes each P_k
   have hPow_fix : ∀ k : Fin m,
-      ((Kraus.transferMap (ι := α) (n := Fin D) K) ^ m) (P k) = P k :=
+      ((Kraus.mapLM (ι := α) (n := Fin D) K) ^ m) (P k) = P k :=
     adjointTransferMap_pow_fixes_cyclic_projection K P hcyclic
   -- Step 3: Adjoint blocked transfer map fixes P_k
   have hFix : ∀ k : Fin m,
-      Kraus.transferMap (ι := (Fin m → α)) (n := Fin D)
+      Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
         (fun i => (Kraus.block A m i)ᴴ) (P k) = P k := by
     intro k
     rw [transferMap_adjoint_blocked_eq_pow A m (P k)]

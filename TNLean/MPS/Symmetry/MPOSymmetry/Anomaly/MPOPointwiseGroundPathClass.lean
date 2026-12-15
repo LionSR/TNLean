@@ -163,7 +163,7 @@ private theorem exists_faithful_adjoint_density_of_isNormal_unital
   obtain ⟨Λ, r, hΛ, _, hEig⟩ := Kraus.exists_posDef_adjoint_eigenvector A
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr) hLetter
   have hTrace := Kraus.trace_mul_mapLM_adjoint A rfl Λ 1
-  have hNorm : Kraus.transferMap A 1 = 1 := Kraus.map_one_of_isUnital A hAU
+  have hNorm : Kraus.mapLM A 1 = 1 := Kraus.map_one_of_isUnital A hAU
   have hPos : 0 < Λ.trace := hΛ.trace_pos
   have hr : (r : ℂ) = 1 := mul_right_cancel₀ hPos.ne' (by
     simpa [hNorm, hEig, Matrix.trace_smul, smul_eq_mul] using hTrace.symm)
@@ -179,9 +179,9 @@ private theorem exists_tpGauge_of_isNormal_unital
     (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A) :
     ∃ (B : MPSTensor d D) (ρ : Matrix (Fin D) (Fin D) ℂ) (L : ℕ),
       0 < L ∧ Kraus.IsNBlkInjective B L ∧ (∑ i, (B i)ᴴ * B i = 1) ∧
-      ρ.PosDef ∧ Kraus.transferMap B ρ = ρ ∧ Matrix.trace ρ = 1 ∧
+      ρ.PosDef ∧ Kraus.mapLM B ρ = ρ ∧ Matrix.trace ρ = 1 ∧
       SamePositiveMpvRay A B ∧
-      spectrum ℂ (Kraus.transferMap A) = spectrum ℂ (Kraus.transferMap B) := by
+      spectrum ℂ (Kraus.mapLM A) = spectrum ℂ (Kraus.mapLM B) := by
   obtain ⟨Λ, hΛ, _, hΛfix⟩ := exists_faithful_adjoint_density_of_isNormal_unital hA hAU
   have hΛfix' : Kraus.map (fun i ↦ (A i)ᴴ) Λ = Λ := by
     simpa only [Kraus.map_apply, Matrix.conjTranspose_conjTranspose,
@@ -209,9 +209,9 @@ private theorem exists_tpGauge_of_isNormal_unital
 
 private theorem normal_unital_simple_fixed {d D : ℕ} [NeZero D]
     {A : MPSTensor d D} (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A) :
-    Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap A) 1) = 1 ∧
-      (Kraus.transferMap A).charpoly.rootMultiplicity 1 = 1 := by
-  have hdim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap A) 1) = 1 :=
+    Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1 ∧
+      (Kraus.mapLM A).charpoly.rootMultiplicity 1 = 1 := by
+  have hdim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1 :=
     finrank_eigenspace_eq_one_of_irreducible_positive
       (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A)
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A (isIrreducibleFamily_of_isNormal A hA))
@@ -334,8 +334,8 @@ private theorem relative_lSymbol_isMulCoboundary₂_of_eventual_span_unital_norm
     (hinv₀ : ∀ g, FixesMPV (F.tensor g) A₀) (hinv₁ : ∀ g, FixesMPV (F.tensor g) A₁)
     (ad₀ : ActionData F A₀) (ad₁ : ActionData F A₁)
     (q : ℝ) (hq : 0 ≤ q) (hqOne : q < 1)
-    (hSpec₀ : ∀ z ∈ spectrum ℂ (Kraus.transferMap A₀), z ≠ 1 → ‖z‖ ≤ q)
-    (hSpec₁ : ∀ z ∈ spectrum ℂ (Kraus.transferMap A₁), z ≠ 1 → ‖z‖ ≤ q) :
+    (hSpec₀ : ∀ z ∈ spectrum ℂ (Kraus.mapLM A₀), z ≠ 1 → ‖z‖ ≤ q)
+    (hSpec₁ : ∀ z ∈ spectrum ℂ (Kraus.mapLM A₁), z ≠ 1 → ‖z‖ ≤ q) :
     groupCohomology.IsMulCoboundary₂
       ((fun p : G × G ↦
           PermutationCochains.twoCochainEquiv.symm (ad₀.lSymbol fd) () p.1 p.2) /
@@ -390,15 +390,15 @@ private theorem transfer_limit_eigenspace_and_spectrum {d k : ℕ} [NeZero k]
     (hB : Tendsto B atTop (𝓝 b))
     (hBnorm : ∀ n, Kraus.IsNormal (B n)) (hBU : ∀ n, Kraus.IsUnital (B n))
     (q : ℝ) (hqOne : q < 1)
-    (hSpecB : ∀ n, ∀ z ∈ spectrum ℂ (Kraus.transferMap (B n)), z ≠ 1 → ‖z‖ ≤ q) :
-    Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1 ∧
-      ∀ z ∈ spectrum ℂ (Kraus.transferMap b), z ≠ 1 → ‖z‖ ≤ q := by
+    (hSpecB : ∀ n, ∀ z ∈ spectrum ℂ (Kraus.mapLM (B n)), z ≠ 1 → ‖z‖ ≤ q) :
+    Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1 ∧
+      ∀ z ∈ spectrum ℂ (Kraus.mapLM b), z ≠ 1 → ‖z‖ ≤ q := by
   let f : ℕ → Matrix (Fin k) (Fin k) ℂ →L[ℂ] Matrix (Fin k) (Fin k) ℂ :=
-    fun n ↦ (Kraus.transferMap (B n)).toContinuousLinearMap
+    fun n ↦ (Kraus.mapLM (B n)).toContinuousLinearMap
   let f₀ : Matrix (Fin k) (Fin k) ℂ →L[ℂ] Matrix (Fin k) (Fin k) ℂ :=
-    (Kraus.transferMap b).toContinuousLinearMap
+    (Kraus.mapLM b).toContinuousLinearMap
   have hcont : Continuous (fun A : MPSTensor d k ↦
-      (Kraus.transferMap A).toContinuousLinearMap) := by
+      (Kraus.mapLM A).toContinuousLinearMap) := by
     refine continuous_clm_apply.mpr fun X ↦ ?_
     change Continuous (fun A : MPSTensor d k ↦ ∑ i : Fin d, A i * X * (A i)ᴴ)
     fun_prop
@@ -406,10 +406,10 @@ private theorem transfer_limit_eigenspace_and_spectrum {d k : ℕ} [NeZero k]
   have hFix : ∀ n, f n 1 = 1 := fun n ↦ Kraus.map_one_of_isUnital _ (hBU n)
   have hSimple : ∀ n, (f n : Module.End ℂ (Matrix (Fin k) (Fin k) ℂ)).charpoly.rootMultiplicity
       1 = 1 := fun n ↦ (normal_unital_simple_fixed (hBnorm n) (hBU n)).2
-  have hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1 := by
+  have hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1 := by
     have hEq := ContinuousLinearMap.eigenspace_one_limit_eq_span_of_uniform_spectrum_bound
       f f₀ hf (1 : Matrix (Fin k) (Fin k) ℂ) one_ne_zero hFix hSimple q hqOne hSpecB
-    change Module.End.eigenspace (Kraus.transferMap b) 1 =
+    change Module.End.eigenspace (Kraus.mapLM b) 1 =
       Submodule.span ℂ {(1 : Matrix (Fin k) (Fin k) ℂ)} at hEq
     rw [hEq]
     exact finrank_span_singleton one_ne_zero
@@ -434,7 +434,7 @@ theorem MPOPointwiseNormalMPSGroundPath.exists_uniform_unital_normal_transfer_bo
       ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ D : ℕ, 0 < D →
       ∀ A : MPSTensor d D, Kraus.IsNormal A → Kraus.IsUnital A →
       IsUniqueGroundLine (P.interaction γ) A →
-      ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ r := by
+      ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ r := by
   classical
   choose Dγ hDγ hBoundγ Aγ hAγNorm hAγGL using fun t : unitInterval ↦
     Q.normal_ground_line t t.property
@@ -574,13 +574,13 @@ open scoped Matrix.Norms.Frobenius
 private theorem exists_reindexed_pointwise_mpo_tensor {G : Type} [Group G] {d D E : ℕ}
     {F : GroupFamily G (Fin d)} (fd : FusionData F)
     (hDim : D = E) (A : MPSTensor d D) (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A)
-    (q : ℝ) (hSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q)
+    (q : ℝ) (hSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q)
     (hinv : ∀ g, FixesMPV (F.tensor g) A) (ad : ActionData F A) :
     ∃ (B : MPSTensor d E) (bd : ActionData F B),
       Kraus.IsNormal B ∧ Kraus.IsUnital B ∧
       (∀ N : ℕ, 2 ≤ N → Submodule.span ℂ {(mpv B : (Fin N → Fin d) → ℂ)} =
         Submodule.span ℂ {(mpv A : (Fin N → Fin d) → ℂ)}) ∧
-      (∀ z ∈ spectrum ℂ (Kraus.transferMap B), z ≠ 1 → ‖z‖ ≤ q) ∧
+      (∀ z ∈ spectrum ℂ (Kraus.mapLM B), z ≠ 1 → ‖z‖ ≤ q) ∧
       (∀ g, FixesMPV (F.tensor g) B) ∧
       (fun p : G × G ↦ PermutationCochains.twoCochainEquiv.symm (bd.lSymbol fd) () p.1 p.2) =
         (fun p : G × G ↦ PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) () p.1 p.2) := by
@@ -707,7 +707,7 @@ theorem MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_isMulCobounda
         Kraus.IsNormal C ∧ Kraus.IsUnital C ∧
         (∀ N : ℕ, 2 ≤ N → Submodule.span ℂ {(mpv C : (Fin N → Fin d) → ℂ)} =
           Submodule.span ℂ {(mpv (B (s n)) : (Fin N → Fin d) → ℂ)}) ∧
-        (∀ z ∈ spectrum ℂ (Kraus.transferMap C), z ≠ 1 → ‖z‖ ≤ r) ∧
+        (∀ z ∈ spectrum ℂ (Kraus.mapLM C), z ≠ 1 → ‖z‖ ≤ r) ∧
         (∀ g, FixesMPV (F.tensor g) C) ∧
         (fun p : G × G ↦ PermutationCochains.twoCochainEquiv.symm (cd.lSymbol fd) () p.1 p.2) =
           ω (s n) := fun n ↦

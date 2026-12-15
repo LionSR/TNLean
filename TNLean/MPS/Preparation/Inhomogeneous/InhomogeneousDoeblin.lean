@@ -87,15 +87,15 @@ variable {d D n : ℕ}
 
 /-- The blocked chain has a trace-preserving transfer map when every site map does. -/
 theorem trace_transferMap_eval (A : MPSChainTensor (Fin d) (Fin D) n)
-    (hA : ∀ i, IsTracePreservingMap (Kraus.transferMap (A i)))
+    (hA : ∀ i, IsTracePreservingMap (Kraus.mapLM (A i)))
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    (Kraus.transferMap (eval A) X).trace = X.trace := by
+    (Kraus.mapLM (eval A) X).trace = X.trace := by
   induction n with
   | zero => simp [transferMap_eval]
   | succ n ih =>
     rw [transferMap_eval, List.ofFn_succ, List.prod_cons]
-    change (Kraus.transferMap (A 0)
-      (((List.ofFn fun i => Kraus.transferMap (A i.succ)).prod) X)).trace = _
+    change (Kraus.mapLM (A 0)
+      (((List.ofFn fun i => Kraus.mapLM (A i.succ)).prod) X)).trace = _
     rw [hA 0, ← transferMap_eval]
     exact ih _ (fun i => hA i.succ)
 
@@ -110,25 +110,25 @@ theorem traceNorm_transferMap_eval_sub_le_of_choi_domination
     {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef) (htr : σ.trace = 1)
     (A : MPSChainTensor (Fin d) (Fin D) n)
-    (hA : ∀ i, IsTracePreservingMap (Kraus.transferMap (A i)))
-    (hchoi : ∀ i, ChoiRectangular.choiMatrix (Kraus.transferMap (A i)) ≥
+    (hA : ∀ i, IsTracePreservingMap (Kraus.mapLM (A i)))
+    (hchoi : ∀ i, ChoiRectangular.choiMatrix (Kraus.mapLM (A i)) ≥
       ((ε : ℂ) / D) • (σ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)))
     {ρ₁ ρ₂ : Matrix (Fin D) (Fin D) ℂ} (h₁ : ρ₁.PosSemidef)
     (h₂ : ρ₂.PosSemidef) (h₁tr : ρ₁.trace = 1) (h₂tr : ρ₂.trace = 1) :
-    traceNorm (Kraus.transferMap (eval A) ρ₁ -
-      Kraus.transferMap (eval A) ρ₂) ≤
+    traceNorm (Kraus.mapLM (eval A) ρ₁ -
+      Kraus.mapLM (eval A) ρ₂) ≤
       (1 - ε) ^ n * traceNorm (ρ₁ - ρ₂) := by
   induction n with
   | zero => simp [transferMap_eval]
   | succ n ih =>
     let B : MPSChainTensor (Fin d) (Fin D) n := fun i => A i.succ
-    have hB : ∀ i, IsTracePreservingMap (Kraus.transferMap (B i)) := fun i => hA i.succ
-    have hhead : Kraus.transferMap (eval A) =
-        Kraus.transferMap (A 0) * Kraus.transferMap (eval B) := by
+    have hB : ∀ i, IsTracePreservingMap (Kraus.mapLM (B i)) := fun i => hA i.succ
+    have hhead : Kraus.mapLM (eval A) =
+        Kraus.mapLM (A 0) * Kraus.mapLM (eval B) := by
       rw [transferMap_eval, transferMap_eval, List.ofFn_succ, List.prod_cons]
     rw [hhead]
-    change traceNorm (Kraus.transferMap (A 0) (Kraus.transferMap (eval B) ρ₁) -
-      Kraus.transferMap (A 0) (Kraus.transferMap (eval B) ρ₂)) ≤ _
+    change traceNorm (Kraus.mapLM (A 0) (Kraus.mapLM (eval B) ρ₁) -
+      Kraus.mapLM (A 0) (Kraus.mapLM (eval B) ρ₂)) ≤ _
     have hstep := traceNorm_map_sub_map_le_of_choi_domination (hA 0)
       (fun X hX => IsPositiveMap.map_isHermitian
         (fun Y hY => Kraus.transferMap_pos (A 0) hY) hX)
@@ -138,8 +138,8 @@ theorem traceNorm_transferMap_eval_sub_le_of_choi_domination
       ((trace_transferMap_eval B hB ρ₁).trans h₁tr)
       ((trace_transferMap_eval B hB ρ₂).trans h₂tr)
     have htail := ih B hB (fun i => hchoi i.succ)
-    calc _ ≤ (1 - ε) * traceNorm (Kraus.transferMap (eval B) ρ₁ -
-        Kraus.transferMap (eval B) ρ₂) := hstep
+    calc _ ≤ (1 - ε) * traceNorm (Kraus.mapLM (eval B) ρ₁ -
+        Kraus.mapLM (eval B) ρ₂) := hstep
       _ ≤ (1 - ε) * ((1 - ε) ^ n * traceNorm (ρ₁ - ρ₂)) :=
         mul_le_mul_of_nonneg_left htail (sub_nonneg.mpr hε1)
       _ = _ := by rw [pow_succ]; ring
@@ -160,7 +160,7 @@ Choi matrix of the transfer map, with both indexed by the ordered pair of bond i
 theorem gram_eq_smul_choi_transpose {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
     (A : MPTensor α (Fin D)) :
     (physicalMatrix A)ᴴ * physicalMatrix A =
-      (D : ℂ) • (ChoiRectangular.choiMatrix (Kraus.transferMap A)).transpose := by
+      (D : ℂ) • (ChoiRectangular.choiMatrix (Kraus.mapLM A)).transpose := by
   ext a b
   rw [conjTranspose_physicalMatrix_mul_apply, Matrix.smul_apply, Matrix.transpose_apply,
     ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
@@ -181,24 +181,24 @@ theorem norm_gram_block_sub_transport_le_of_choi_domination
     (ε : Fin M → ℝ)
     (τ : Fin M → Matrix (Fin D) (Fin D) ℂ)
     (hτtr : ∀ j, (τ j).trace = 1)
-    (htp : ∀ j, IsTracePreservingMap (Kraus.transferMap (chainBlockTensor A hN j)))
-    (hchoi : ∀ j, ChoiRectangular.choiMatrix (Kraus.transferMap (chainBlockTensor A hN j)) ≥
+    (htp : ∀ j, IsTracePreservingMap (Kraus.mapLM (chainBlockTensor A hN j)))
+    (hchoi : ∀ j, ChoiRectangular.choiMatrix (Kraus.mapLM (chainBlockTensor A hN j)) ≥
       ((ε j : ℂ) / D) • (τ j ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) :
     ‖(physicalMatrix (MPSChainTensor.eval A))ᴴ *
         physicalMatrix (MPSChainTensor.eval A) -
-      (Kraus.transferMap (MPSChainTensor.eval A) ρ)ᵀ ⊗ₖ
+      (Kraus.mapLM (MPSChainTensor.eval A) ρ)ᵀ ⊗ₖ
         (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤ 2 * D * ∏ j, (1 - ε j) := by
   classical
   have := Matrix.neZero_of_trace_eq_one hρtr
   let E : Fin M → Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    fun j => Kraus.transferMap (chainBlockTensor A hN j)
-  have hwhole : Kraus.transferMap (MPSChainTensor.eval A) = (List.ofFn E).prod := by
+    fun j => Kraus.mapLM (chainBlockTensor A hN j)
+  have hwhole : Kraus.mapLM (MPSChainTensor.eval A) = (List.ofFn E).prod := by
     rw [MPSChainTensor.transferMap_eval]
-    change (List.ofFn fun i => Kraus.transferMap (A i)).prod =
-      (List.ofFn fun j => Kraus.transferMap (chainBlockTensor A hN j)).prod
+    change (List.ofFn fun i => Kraus.mapLM (A i)).prod =
+      (List.ofFn fun j => Kraus.mapLM (chainBlockTensor A hN j)).prod
     simp only [chainBlockTensor, MPSChainTensor.transferMap_eval]
-    exact prod_ofFn_blockSite ℓ hN (fun i => Kraus.transferMap (A i))
+    exact prod_ofFn_blockSite ℓ hN (fun i => Kraus.mapLM (A i))
   let R (B : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (e : ℝ)
       (ω : Matrix (Fin D) (Fin D) ℂ) := B - (e : ℂ) • Matrix.tracePrepareMap (α := Fin D) ω
   have hRtr (B : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
@@ -267,8 +267,8 @@ theorem norm_gram_block_sub_transport_le_of_choi_domination
   let t : ℝ := ∏ j, (1 - ε j)
   have hQtr : ∀ X, (Q X).trace = (t : ℂ) * X.trace := hRprodtr M E ε τ htp hτtr
   let P := Matrix.tracePrepareMap (α := Fin D) (Q ρ)
-  have hmaps : Kraus.transferMap (MPSChainTensor.eval A) -
-      Matrix.tracePrepareMap (α := Fin D) (Kraus.transferMap (MPSChainTensor.eval A) ρ) =
+  have hmaps : Kraus.mapLM (MPSChainTensor.eval A) -
+      Matrix.tracePrepareMap (α := Fin D) (Kraus.mapLM (MPSChainTensor.eval A) ρ) =
         Q - P := by
     ext X : 1
     have hX : (X - X.trace • ρ).trace = 0 := by simp [hρtr]
@@ -309,7 +309,7 @@ theorem norm_gram_block_sub_transport_le_of_choi_domination
     simp [NeZero.ne D]
   have hgram : (physicalMatrix (MPSChainTensor.eval A))ᴴ *
       physicalMatrix (MPSChainTensor.eval A) -
-      (Kraus.transferMap (MPSChainTensor.eval A) ρ)ᵀ ⊗ₖ
+      (Kraus.mapLM (MPSChainTensor.eval A) ρ)ᵀ ⊗ₖ
         (1 : Matrix (Fin D) (Fin D) ℂ) =
       (D : ℂ) • ((ChoiRectangular.choiMatrix Q).transpose -
         (ChoiRectangular.choiMatrix P).transpose) := by
@@ -349,9 +349,9 @@ theorem exists_norm_polarPos_chainBlockTensor_sub_le_of_choi_domination
     ∃ K : ℝ, 0 ≤ K ∧ ∀ {d N M : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N)
       (ℓ : Fin M → ℕ) (hN : ∑ k, ℓ k = N) (s : ℕ), 0 < s →
       (∀ k, ℓ k ≤ s) → ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ 1 →
-      (∀ k, IsTracePreservingMap (Kraus.transferMap (chainBlockTensor A hN k))) →
-      (∀ k, Kraus.transferMap (chainBlockTensor A hN k) σ = σ) →
-      (∀ k, ChoiRectangular.choiMatrix (Kraus.transferMap (chainBlockTensor A hN k)) ≥
+      (∀ k, IsTracePreservingMap (Kraus.mapLM (chainBlockTensor A hN k))) →
+      (∀ k, Kraus.mapLM (chainBlockTensor A hN k) σ = σ) →
+      (∀ k, ChoiRectangular.choiMatrix (Kraus.mapLM (chainBlockTensor A hN k)) ≥
         ((ε : ℂ) / D) • (σ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))) →
       ‖(physicalMatrix (MPSChainTensor.eval A))ᴴ *
           physicalMatrix (MPSChainTensor.eval A) - σᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤
@@ -366,14 +366,14 @@ theorem exists_norm_polarPos_chainBlockTensor_sub_le_of_choi_domination
   refine ⟨L * (2 * D), by positivity,
     fun {d N M} A ℓ hN s hs hℓ ε hε hε1 hA hfix hchoi => ?_⟩
   let E : Fin M → Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    fun j => Kraus.transferMap (chainBlockTensor A hN j)
-  have hwhole : Kraus.transferMap (MPSChainTensor.eval A) = (List.ofFn E).prod := by
+    fun j => Kraus.mapLM (chainBlockTensor A hN j)
+  have hwhole : Kraus.mapLM (MPSChainTensor.eval A) = (List.ofFn E).prod := by
     rw [MPSChainTensor.transferMap_eval]
-    change (List.ofFn fun i => Kraus.transferMap (A i)).prod =
-      (List.ofFn fun j => Kraus.transferMap (chainBlockTensor A hN j)).prod
+    change (List.ofFn fun i => Kraus.mapLM (A i)).prod =
+      (List.ofFn fun j => Kraus.mapLM (chainBlockTensor A hN j)).prod
     simp only [chainBlockTensor, MPSChainTensor.transferMap_eval]
-    exact prod_ofFn_blockSite ℓ hN (fun i => Kraus.transferMap (A i))
-  have hfixed : Kraus.transferMap (MPSChainTensor.eval A) σ = σ := by
+    exact prod_ofFn_blockSite ℓ hN (fun i => Kraus.mapLM (A i))
+  have hfixed : Kraus.mapLM (MPSChainTensor.eval A) σ = σ := by
     rw [hwhole]
     have hp : ∀ Ts : List (Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)),
         (∀ T ∈ Ts, T σ = σ) → Ts.prod σ = σ := by

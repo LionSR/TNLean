@@ -60,10 +60,10 @@ theorem physicalObservableTransfer_posSemidef (A : MPTensor α (Fin D)) {k : ℕ
 /-- The expectation of the identity is one at any nonzero-trace transfer fixed
 point. Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
 theorem observableInsertionExpectation_one (A : MPTensor α (Fin D))
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hfix : Kraus.transferMap A ρ = ρ)
+    (ρ : Matrix (Fin D) (Fin D) ℂ) (hfix : Kraus.mapLM A ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) (k : ℕ) :
     observableInsertionExpectation A ρ (1 : Matrix (Fin k → α) (Fin k → α) ℂ) = 1 := by
-  have hpow : (Kraus.transferMap A ^ k) ρ = ρ := by
+  have hpow : (Kraus.mapLM A ^ k) ρ = ρ := by
     rw [Module.End.pow_apply]
     exact Function.IsFixedPt.iterate hfix k
   simp only [observableInsertionExpectation, physicalObservableTransfer_one, hpow,
@@ -111,12 +111,12 @@ theorem observableInsertionExpectation_smul (A : MPTensor α (Fin D))
 transfer fixed point. Source: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.1)--(3.2b), consistency of the finite local expectations. -/
 theorem observableInsertionExpectation_appendObservable_one (A : MPTensor α (Fin D))
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hfix : Kraus.transferMap A ρ = ρ)
+    (ρ : Matrix (Fin D) (Fin D) ℂ) (hfix : Kraus.mapLM A ρ = ρ)
     {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ) (m : ℕ) :
     observableInsertionExpectation A ρ
       (appendObservable X (1 : Matrix (Fin m → α) (Fin m → α) ℂ)) =
         observableInsertionExpectation A ρ X := by
-  have hpow : (Kraus.transferMap A ^ m) ρ = ρ := by
+  have hpow : (Kraus.mapLM A ^ m) ρ = ρ := by
     rw [Module.End.pow_apply]
     exact Function.IsFixedPt.iterate hfix m
   simp only [observableInsertionExpectation, physicalObservableTransfer_appendObservable,
@@ -131,7 +131,7 @@ theorem observableInsertionExpectation_one_appendObservable (A : MPTensor α (Fi
     observableInsertionExpectation A ρ
       (appendObservable (1 : Matrix (Fin m → α) (Fin m → α) ℂ) X) =
         observableInsertionExpectation A ρ X := by
-  have hpow : ∀ Y, Matrix.trace ((Kraus.transferMap A ^ m) Y) = Matrix.trace Y := by
+  have hpow : ∀ Y, Matrix.trace ((Kraus.mapLM A ^ m) Y) = Matrix.trace Y := by
     intro Y
     induction m with
     | zero => rfl

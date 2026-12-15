@@ -71,8 +71,8 @@ of `η`, `q`, and `M`. Source: arXiv:2307.01696, p. 4, paragraph following Lemma
 theorem exists_approximationError_le_polynomial_of_uniformBlocks {d D : ℕ}
     (A : MPSTensor d D) (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hξ : 0 < correlationLength lam₂) :
     ∃ C : ℝ, 0 < C ∧ ∀ η : ℝ, 0 < η → ∀ (q M : ℕ),
       2 ≤ M * q →
@@ -100,8 +100,8 @@ at rate `γ / 2`. -/
 theorem exists_approximationError_le_polynomial_of_rate {d D : ℕ}
     (A : MPSTensor d D) (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hξ : 0 < correlationLength lam₂) {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ η : ℝ, 0 < η → ∀ (q M : ℕ),
       2 ≤ M * q →

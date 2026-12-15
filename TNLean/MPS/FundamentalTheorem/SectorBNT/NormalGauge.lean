@@ -50,11 +50,11 @@ This is the invariance of the spectrum of `E_A` under the gauge transformation o
 arXiv:2307.01696, the sentence before eq. (5) ("After a gauge transformation"). -/
 theorem hasEigenvalue_transferMap_iff_of_gaugeEquiv {A B : MPSTensor d D} (h : GaugeEquiv A B)
     (μ : ℂ) :
-    Module.End.HasEigenvalue (Kraus.transferMap A) μ ↔
-      Module.End.HasEigenvalue (Kraus.transferMap B) μ := by
+    Module.End.HasEigenvalue (Kraus.mapLM A) μ ↔
+      Module.End.HasEigenvalue (Kraus.mapLM B) μ := by
   obtain ⟨C, hC, hMap⟩ := h.transferMap_eq_similarityMap
-  have hconj : Kraus.transferMap B =
-      (Matrix.congruenceLinearEquiv C hC).symm.conj (Kraus.transferMap A) := by
+  have hconj : Kraus.mapLM B =
+      (Matrix.congruenceLinearEquiv C hC).symm.conj (Kraus.mapLM A) := by
     rw [hMap]
     apply LinearMap.ext
     intro X
@@ -64,7 +64,7 @@ theorem hasEigenvalue_transferMap_iff_of_gaugeEquiv {A B : MPSTensor d D} (h : G
 
 /-- Rescaling the tensor by `ζ` multiplies its transfer map by `|ζ|²`. -/
 theorem transferMap_smul_eq_norm_sq_smul (ζ : ℂ) (A : MPSTensor d D) :
-    Kraus.transferMap (ζ • A) = ((‖ζ‖ ^ 2 : ℝ) : ℂ) • Kraus.transferMap A := by
+    Kraus.mapLM (ζ • A) = ((‖ζ‖ ^ 2 : ℝ) : ℂ) • Kraus.mapLM A := by
   apply LinearMap.ext
   intro Y
   rw [LinearMap.smul_apply, Complex.ofReal_pow, ← Complex.mul_conj']
@@ -107,7 +107,7 @@ theorem _root_.MPTensor.IsNormalTensor.exists_normalGauge {A : MPSTensor d D}
     (hA : IsNormalTensor A) :
     ∃ (B : MPSTensor d D) (L : ℕ) (ρ : Matrix (Fin D) (Fin D) ℂ),
       GaugeEquiv A B ∧ 1 ≤ L ∧ Kraus.IsNBlkInjective B L ∧ ∑ i, (B i)ᴴ * B i = 1 ∧
-        ρ.PosDef ∧ Kraus.transferMap B ρ = ρ ∧ ρ.trace = 1 := by
+        ρ.PosDef ∧ Kraus.mapLM B ρ = ρ ∧ ρ.trace = 1 := by
   have : NeZero D := ⟨hA.bondDim_ne_zero⟩
   obtain ⟨σ, -, -, hTP, hGauge, -, -⟩ := hA.exists_tpGauge
   set B := Kraus.tpGauge (ι := Fin d) (D := D) A σ
@@ -132,13 +132,13 @@ This is the reduction taken without loss of generality in the chapter's proof of
 "`λ_1 = 1`" in its definition of a normal tensor, and reaches eq. (5) "After a gauge
 transformation". -/
 theorem exists_normalGauge_of_isNormal {A : MPSTensor d D} (hA : Kraus.IsNormal A) {lam₁ : ℂ}
-    (hlam₁ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₁)
-    (hlam₁max : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → ‖μ‖ ≤ ‖lam₁‖) :
+    (hlam₁ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₁)
+    (hlam₁max : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ ≤ ‖lam₁‖) :
     lam₁ ≠ 0 ∧ ∃ (B : MPSTensor d D) (ζ : ℂ) (L : ℕ) (ρ : Matrix (Fin D) (Fin D) ℂ),
       ζ ≠ 0 ∧ GaugeEquiv (ζ • A) B ∧ 1 ≤ L ∧ Kraus.IsNBlkInjective B L ∧
-        ∑ i, (B i)ᴴ * B i = 1 ∧ ρ.PosDef ∧ Kraus.transferMap B ρ = ρ ∧ ρ.trace = 1 ∧
-        (∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ ↔
-          Module.End.HasEigenvalue (Kraus.transferMap B) (μ / lam₁)) ∧
+        ∑ i, (B i)ᴴ * B i = 1 ∧ ρ.PosDef ∧ Kraus.mapLM B ρ = ρ ∧ ρ.trace = 1 ∧
+        (∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ ↔
+          Module.End.HasEigenvalue (Kraus.mapLM B) (μ / lam₁)) ∧
         ∀ N, mpvState B N = ζ ^ N • mpvState A N := by
   have hD : D ≠ 0 := by
     rintro rfl
@@ -152,8 +152,8 @@ theorem exists_normalGauge_of_isNormal {A : MPSTensor d D} (hA : Kraus.IsNormal 
     rw [hc_def]
     exact_mod_cast pow_ne_zero 2 (norm_ne_zero_iff.mpr hζ)
   have hGB : GaugeEquiv (ζ • A) B' := hG.trans hG'
-  have heig : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ ↔
-      Module.End.HasEigenvalue (Kraus.transferMap B') (c * μ) := fun μ => by
+  have heig : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ ↔
+      Module.End.HasEigenvalue (Kraus.mapLM B') (c * μ) := fun μ => by
     rw [← hasEigenvalue_transferMap_iff_of_gaugeEquiv hGB, transferMap_smul_eq_norm_sq_smul,
       Module.End.hasEigenvalue_iff_mem_spectrum, Module.End.hasEigenvalue_iff_mem_spectrum,
       ← spectrum.smul_mem_smul_iff (r := Units.mk0 c hc)]
@@ -161,9 +161,9 @@ theorem exists_normalGauge_of_isNormal {A : MPSTensor d D} (hA : Kraus.IsNormal 
   /- `c λ₁` is an eigenvalue of `E_{B'}` of largest modulus; since `1` is an eigenvalue of
   `E_{B'}` and all have modulus at most one, `c λ₁ = 1` by primitivity. -/
   have hNB' : IsNormalTensor B' := hNB.of_gaugeEquiv hG'.symm
-  have h1 : Module.End.HasEigenvalue (Kraus.transferMap B') 1 :=
+  have h1 : Module.End.HasEigenvalue (Kraus.mapLM B') 1 :=
     hasEigenvalue_of_eigenvector_eq _ 1 ρ (by rw [one_smul, hfix]) (Matrix.PosDef.isUnit hρ).ne_zero
-  have hle1 : ∀ ν, Module.End.HasEigenvalue (Kraus.transferMap B') ν → ‖ν‖ ≤ 1 :=
+  have hle1 : ∀ ν, Module.End.HasEigenvalue (Kraus.mapLM B') ν → ‖ν‖ ≤ 1 :=
     fun ν hν => Kraus.eigenvalue_norm_le_one_of_isTP B' hTP ν hν
   have hcl : c * lam₁ = 1 := by
     have hmem := (heig lam₁).1 hlam₁

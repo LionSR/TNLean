@@ -87,7 +87,7 @@ private lemma blockTransferSum_lowerMatrixUnit :
       blockIncl, scalarUnitTensor]
 
 private lemma transferMap_lowerMatrixUnit :
-    Kraus.transferMap cubePhaseTensor reindexedLowerMatrixUnit =
+    Kraus.mapLM cubePhaseTensor reindexedLowerMatrixUnit =
       primitiveCubeRoot • reindexedLowerMatrixUnit := by
   rw [cubePhaseTensor_eq_directSum, reindexedLowerMatrixUnit,
     transferMap_directSumTensor_reindex, blockTransferSum_lowerMatrixUnit]
@@ -95,7 +95,7 @@ private lemma transferMap_lowerMatrixUnit :
   simp
 
 private lemma transferMap_pow_lowerMatrixUnit (n : ℕ) :
-    (Kraus.transferMap cubePhaseTensor ^ n) reindexedLowerMatrixUnit =
+    (Kraus.mapLM cubePhaseTensor ^ n) reindexedLowerMatrixUnit =
       primitiveCubeRoot ^ n • reindexedLowerMatrixUnit := by
   induction n with
   | zero => simp
@@ -197,7 +197,7 @@ theorem cubePhaseTensor_not_tendsto_dyadic_transferMap :
             (Fin (∑ k : Fin 2, cubePhaseBondDim k)) ℂ →
           Matrix (Fin (∑ k : Fin 2, cubePhaseBondDim k))
             (Fin (∑ k : Fin 2, cubePhaseBondDim k)) ℂ,
-        ∀ ρ, Tendsto (fun n : ℕ => (Kraus.transferMap cubePhaseTensor ^ (2 ^ n)) ρ)
+        ∀ ρ, Tendsto (fun n : ℕ => (Kraus.mapLM cubePhaseTensor ^ (2 ^ n)) ρ)
           atTop (𝓝 (E ρ))) := by
   refine ⟨cubePhaseCanonicalData.isCanonicalForm,
     cubePhaseCanonicalData_isWeightNormalized, ?_⟩

@@ -36,7 +36,7 @@ theorem markovDensity_trace : Matrix.trace markovDensity = 1 := by
   norm_num [markovDensity, Matrix.trace_smul]
 
 /-- Double stochasticity fixes the uniform density. -/
-theorem markovDensity_fixed : Kraus.transferMap markovTensor markovDensity = markovDensity := by
+theorem markovDensity_fixed : Kraus.mapLM markovTensor markovDensity = markovDensity := by
   simp only [markovDensity, map_smul, markovTensor_transferMap_one]
 
 /-- The Markov tensor satisfies the faithful primitive fixed-point hypotheses
@@ -47,7 +47,7 @@ theorem markovTensor_hasComplementaryFixedPointGap :
     have := markovDensity_trace
     simp [h] at this
   have hfix := markovDensity_fixed
-  have hprim : _root_.IsPrimitive (Kraus.transferMap markovTensor) :=
+  have hprim : _root_.IsPrimitive (Kraus.mapLM markovTensor) :=
     isPrimitive_of_unique_norm_one _ markovDensity hfix hne fun ν hν hnorm ↦
       (eq_or_ne ν 1).resolve_right fun hν1 ↦ by
         simp only [markovTensor_fnwTransfer_eigenvalue_eq_zero
@@ -56,7 +56,7 @@ theorem markovTensor_hasComplementaryFixedPointGap :
           zero_ne_one] at hnorm
   obtain ⟨htr, hgap⟩ :=
     spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel
-      (Kraus.transferMap markovTensor)
+      (Kraus.mapLM markovTensor)
       (Kraus.isChannel_mapLM markovTensor markovTensor_isTP)
       (Kraus.injective_implies_irreducibleCP markovTensor markovTensor_isInjective)
       hprim markovDensity markovDensity_posDef.posSemidef hne hfix

@@ -1144,7 +1144,7 @@
       "title": "Transfer map",
       "label": "def:transfer_map",
       "shared_lean_declarations": [
-        "Kraus.transferMap"
+        "Kraus.mapLM"
       ],
       "disposition": "retained TN-facing interface",
       "justification": "The statement is the transfer map attached to an MPS tensor."

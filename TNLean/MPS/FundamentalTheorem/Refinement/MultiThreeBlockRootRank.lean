@@ -722,7 +722,7 @@ operator `K i` leaves the range of `P` invariant: `(1 - P) * K i * P = 0`. -/
 theorem lower_eq_zero_of_proj_invariant {ι : Type*} [Fintype ι] {D : ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) {P : Matrix (Fin D) (Fin D) ℂ}
     (hPh : Pᴴ = P) (hPsq : P * P = P)
-    (hInv : (1 - P) * Kraus.transferMap K P * (1 - P) = 0) : ∀ i, (1 - P) * K i * P = 0 :=
+    (hInv : (1 - P) * Kraus.mapLM K P * (1 - P) = 0) : ∀ i, (1 - P) * K i * P = 0 :=
   Matrix.eq_zero_of_sum_mul_conjTranspose_eq_zero (fun m => (1 - P) * K m * P) <| by
     rw [Finset.sum_congr rfl fun m _ => show ((1 - P) * K m * P) * ((1 - P) * K m * P)ᴴ =
         (1 - P) * (K m * P * (K m)ᴴ) * (1 - P) by
@@ -804,7 +804,7 @@ theorem choiRank_le_pow_of_faithful_pow_blocks_le_three {D r p : ℕ} {dim : Fin
     (hInv : ∀ k, (1 - V k * (V k)ᴴ) * F (V k * (V k)ᴴ) * (1 - V k * (V k)ᴴ) = 0) :
     choiRank F ≤ choiRank (F ^ p) := by
   obtain ⟨K, hK⟩ := Channel.hasKrausCard_choiRank_of_cp hF.cp
-  have hMap : Kraus.transferMap K = F := LinearMap.ext fun X => (hK X).symm
+  have hMap : Kraus.mapLM K = F := LinearMap.ext fun X => (hK X).symm
   have hTP : IsLeftCanonical K := kraus_sum_conjTranspose_mul_of_tp K F hK hF.tp
   have hComm (k : Fin r) (i : Fin (choiRank F)) :
       K i * (V k * (V k)ᴴ) = (V k * (V k)ᴴ) * K i := by
@@ -862,9 +862,9 @@ namespace MPSTensor
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_blocks_le_three {d D p : ℕ} (B : MPSTensor d D)
     (hp : 0 < p) {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (hFix : Kraus.transferMap B ρ = ρ) (hDiv : IsPDivisibleChannel (Kraus.transferMap B) p)
+    (hFix : Kraus.mapLM B ρ = ρ) (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p)
     (hRootBlocks : ∀ F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ),
-      IsChannel F → Kraus.transferMap B = F ^ p →
+      IsChannel F → Kraus.mapLM B = F ^ p →
       ∃ (r : ℕ) (dim : Fin r → ℕ) (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ),
         (∀ k, dim k ≤ 3) ∧ (∀ k, (V k)ᴴ * V k = 1) ∧ (∑ k, V k * (V k)ᴴ = 1) ∧
         (∀ k l, k ≠ l → (V k)ᴴ * V l = 0) ∧
@@ -885,7 +885,7 @@ theorem isPRefinable_toTensorFromBlocks_of_blocks_le_three {d r p : ℕ} {dim : 
     (B : (k : Fin r) → MPSTensor d (dim k)) (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1)
     (period : Fin r → ℕ) (hPer : ∀ k, IsPeriodic (period k) (B k)) (hle3 : ∀ k, dim k ≤ 3)
     (hp : 0 < p) {F : Module.End ℂ (Matrix (Fin (∑ k, dim k)) (Fin (∑ k, dim k)) ℂ)}
-    (hF : IsChannel F) (hpow : Kraus.transferMap (toTensorFromBlocks μ B) = F ^ p)
+    (hF : IsChannel F) (hpow : Kraus.mapLM (toTensorFromBlocks μ B) = F ^ p)
     (hInv : ∀ k, (1 - blockInclusion dim k * (blockInclusion dim k)ᴴ) *
       F (blockInclusion dim k * (blockInclusion dim k)ᴴ) *
       (1 - blockInclusion dim k * (blockInclusion dim k)ᴴ) = 0) :

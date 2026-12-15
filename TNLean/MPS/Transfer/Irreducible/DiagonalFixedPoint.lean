@@ -69,15 +69,15 @@ section CFII
 private theorem transferMap_unitaryConj_of_decidable [DecidableEq (Fin D)]
     (A : MPTensor α (Fin D)) (U : Matrix.unitaryGroup (Fin D) ℂ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (ι := α) (n := Fin D)
+    Kraus.mapLM (ι := α) (n := Fin D)
       (fun i => (↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) X =
     (↑U : Matrix _ _ ℂ)ᴴ *
-      (Kraus.transferMap (ι := α) (n := Fin D) A
+      (Kraus.mapLM (ι := α) (n := Fin D) A
         ((↑U : Matrix _ _ ℂ) * X * (↑U : Matrix _ _ ℂ)ᴴ)) *
     (↑U : Matrix _ _ ℂ) := by
   set V : Matrix (Fin D) (Fin D) ℂ := ↑U with hV_def
-  change Kraus.transferMap (ι := α) (n := Fin D) (fun i => Vᴴ * A i * V) X =
-    Vᴴ * (Kraus.transferMap (ι := α) (n := Fin D) A (V * X * Vᴴ)) * V
+  change Kraus.mapLM (ι := α) (n := Fin D) (fun i => Vᴴ * A i * V) X =
+    Vᴴ * (Kraus.mapLM (ι := α) (n := Fin D) A (V * X * Vᴴ)) * V
   simp only [Kraus.transferMap_apply, Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
@@ -92,10 +92,10 @@ For `B i = U† A i U`, we have `E_B(X) = U† E_A(U X U†) U`. -/
 theorem transferMap_unitaryConj
     (A : MPTensor α (Fin D)) (U : Matrix.unitaryGroup (Fin D) ℂ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (ι := α) (n := Fin D)
+    Kraus.mapLM (ι := α) (n := Fin D)
       (fun i => (↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) X =
     (↑U : Matrix _ _ ℂ)ᴴ *
-      (Kraus.transferMap (ι := α) (n := Fin D) A
+      (Kraus.mapLM (ι := α) (n := Fin D) A
         ((↑U : Matrix _ _ ℂ) * X * (↑U : Matrix _ _ ℂ)ᴴ)) *
     (↑U : Matrix _ _ ℂ) := by
   exact transferMap_unitaryConj_of_decidable A U X
@@ -150,16 +150,16 @@ theorem exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily
         Λ.PosDef ∧ Λ.IsDiag ∧
         (∑ i : α, ((↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ))ᴴ
                       * ((↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) = 1) ∧
-        Kraus.transferMap (ι := α) (n := Fin D)
+        Kraus.mapLM (ι := α) (n := Fin D)
           (fun i => (↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) Λ = Λ := by
   -- Step 1: The transfer map is a channel (from TP hypothesis).
-  have hCh : IsChannel (Kraus.transferMap (ι := α) (n := Fin D) A) :=
+  have hCh : IsChannel (Kraus.mapLM (ι := α) (n := Fin D) A) :=
     Kraus.isChannel_mapLM A (by unfold Kraus.IsTP; convert hTP)
   -- Step 2: Get a PSD fixed point ρ ≠ 0 from the channel.
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    hCh.exists_posSemidef_fixedPoint (E := Kraus.transferMap (ι := α) (n := Fin D) A) hD
+    hCh.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := α) (n := Fin D) A) hD
   -- Step 3: Convert irreducibility: tensor → CP map.
-  have hIrrCP : IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) A) :=
+  have hIrrCP : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr
   -- Step 4: Upgrade PSD to PD via quantum Perron–Frobenius.
   have hρ_pd : ρ.PosDef :=
@@ -202,7 +202,7 @@ theorem exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily
       (Umatᴴ * A i * Umat)ᴴ * (Umatᴴ * A i * Umat) = 1 :=
     tp_of_unitaryConj A U_raw (by convert hTP)
   -- Step 9: Λ is a fixed point of the conjugated transfer map.
-  have hΛ_fix : Kraus.transferMap (ι := α) (n := Fin D)
+  have hΛ_fix : Kraus.mapLM (ι := α) (n := Fin D)
       (fun i => Umatᴴ * A i * Umat) Λ = Λ := by
     rw [transferMap_unitaryConj_of_decidable A U_raw Λ, ← h_spectral, hρ_fix, ← hΛ_eq]
   -- Step 10: Assemble
@@ -252,13 +252,13 @@ theorem exists_unitary_diag_posDef_adjointFixedPoint_of_unital_of_isIrreducibleF
         SameMPV A B ∧
         Λ.PosDef ∧ Λ.IsDiag ∧
         (∑ i : α, B i * (B i)ᴴ = 1) ∧
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (B i)ᴴ) Λ = Λ := by
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (B i)ᴴ) Λ = Λ := by
   classical
   let Aadj : MPTensor α (Fin D) := fun i => (A i)ᴴ
   have hTPadj : ∑ i : α, (Aadj i)ᴴ * Aadj i = 1 := by
     simpa [Aadj, Matrix.conjTranspose_conjTranspose] using hUnital
   have hIrrAdjMap :
-      IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) Aadj) := by
+      IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) Aadj) := by
     simpa [Aadj] using
       Kraus.isIrreducibleMap_mapLM_conjTranspose A
         (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
@@ -278,7 +278,7 @@ theorem exists_unitary_diag_posDef_adjointFixedPoint_of_unital_of_isIrreducibleF
   have hUnitalB : ∑ i : α, B i * (B i)ᴴ = 1 := by
     simpa [B, Aadj, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       Matrix.mul_assoc] using hTP_conj
-  have hΛ_fixB : Kraus.transferMap (ι := α) (n := Fin D) (fun i => (B i)ᴴ) Λ = Λ := by
+  have hΛ_fixB : Kraus.mapLM (ι := α) (n := Fin D) (fun i => (B i)ᴴ) Λ = Λ := by
     simpa [B, Aadj, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       Matrix.mul_assoc] using hΛ_fix
   exact ⟨hSame, hΛ_pd, hΛ_diag, hUnitalB, hΛ_fixB⟩
@@ -305,8 +305,8 @@ theorem conjTranspose_kraus_setup
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (hIrr : Kraus.IsIrreducibleFamily A) :
     ∃ (K : MPTensor α (Fin D))
-      (_ : IsUnitalKraus (ι := α) (D := D) K)
-      (_ : IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) K))
+      (_ : Kraus.IsUnital (ι := α) (n := Fin D) K)
+      (_ : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) K))
       (ρ : Matrix (Fin D) (Fin D) ℂ)
       (_ : ρ.PosDef)
       (_ : Kraus.adjointMap K ρ = ρ),
@@ -315,16 +315,16 @@ theorem conjTranspose_kraus_setup
   have hDpos : 0 < D := NeZero.pos D
   let K : MPTensor α (Fin D) := fun i => (A i)ᴴ
   have hTP' : Kraus.IsTP A := hTP
-  have h_unitalK : IsUnitalKraus (ι := α) (D := D) K :=
-    isUnitalKraus_conjTranspose (ι := α) (D := D) (K := A) hTP'
-  have hIrrK : IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) K) :=
+  have h_unitalK : Kraus.IsUnital (ι := α) (n := Fin D) K :=
+    Kraus.isUnital_conjTranspose (ι := α) (n := Fin D) (K := A) hTP'
+  have hIrrK : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) K) :=
     Kraus.isIrreducibleMap_mapLM_conjTranspose A
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
-  have hCh : IsChannel (Kraus.transferMap (ι := α) (n := Fin D) A) :=
+  have hCh : IsChannel (Kraus.mapLM (ι := α) (n := Fin D) A) :=
     Kraus.isChannel_mapLM (D := D) A (by unfold Kraus.IsTP; convert hTP)
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    hCh.exists_posSemidef_fixedPoint (E := Kraus.transferMap (ι := α) (n := Fin D) A) hDpos
-  have hIrrAmap : IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) A) :=
+    hCh.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := α) (n := Fin D) A) hDpos
+  have hIrrAmap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (ι := α) (D := D) A hIrr
   have hρ_pd : ρ.PosDef :=
     Kraus.posSemidef_fixedPoint_isPosDef_of_irreducible (A := A) (ι := α) (D := D)

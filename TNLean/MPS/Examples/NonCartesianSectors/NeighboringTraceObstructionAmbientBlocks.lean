@@ -239,7 +239,7 @@ private noncomputable def terminalSource : MPOTensor 1 1 :=
   simp [terminalSource, doubledTensor, MPSTensor.scalarUnitTensor]
 
 private theorem scalarUnitTensor_transferMap_eq_id :
-    Kraus.transferMap (MPSTensor.scalarUnitTensor (α := Fin 1)) = LinearMap.id := by
+    Kraus.mapLM (MPSTensor.scalarUnitTensor (α := Fin 1)) = LinearMap.id := by
   apply LinearMap.ext
   intro X
   ext a b
@@ -248,7 +248,7 @@ private theorem scalarUnitTensor_transferMap_eq_id :
   simp [MPSTensor.scalarUnitTensor]
 
 private theorem terminalSource_transferMap_eq_id :
-    Kraus.transferMap terminalSource = LinearMap.id := by
+    Kraus.mapLM terminalSource = LinearMap.id := by
   apply LinearMap.ext
   intro X
   ext a b

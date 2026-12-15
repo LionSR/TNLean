@@ -114,7 +114,7 @@ spectral results, and channel-generic Kraus/Wielandt APIs. See
 - `IsLeftCanonicalBNTPresentation` — presentation of a tensor by a basis of normal tensors whose basis tensors are left-canonical
 - `cumulativeSpan A n` — span of all products of length <= n
 - `IsNormal A` — the project's normality notion for Wielandt theory
-- `transferMap A` — the CP map `rho -> sum_i A_i * rho * (A_i)^H`
+- `Kraus.mapLM A` — the transfer CP map `rho -> sum_i A_i * rho * (A_i)^H`
 
 ## Conventions & Style Guides
 

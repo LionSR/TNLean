@@ -283,10 +283,10 @@ equations (3.1)--(3.2b), and uniqueness of continuous extension. -/
 theorem quasiLocalExpectation_eq_of_forall_observableInsertionExpectation_eq
     [NeZero d] (A : MPSTensor d D) (hA : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hFix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    (hFix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     (B : MPSTensor d E) (hB : ∑ i, (B i)ᴴ * B i = 1)
     {σ : Matrix (Fin E) (Fin E) ℂ} (hσ : σ.PosSemidef)
-    (hσFix : Kraus.transferMap B σ = σ) (hσtr : Matrix.trace σ ≠ 0)
+    (hσFix : Kraus.mapLM B σ = σ) (hσtr : Matrix.trace σ ≠ 0)
     (hInsertion : ∀ (k : ℕ) (X : Matrix (Cfg d k) (Cfg d k) ℂ),
       observableInsertionExpectation A ρ X = observableInsertionExpectation B σ X) :
     quasiLocalExpectation A hA hρ hFix htr =

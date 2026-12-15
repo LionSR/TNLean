@@ -85,7 +85,7 @@ local support equations (3.1)--(3.2b). -/
 theorem quasiLocalExpectation_mem_parentGroundStateFace_of_map_groundSpace_le_ker
     {D : ℕ} (A : MPTensor α (Fin D)) (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    (hfix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hX : ((groundSpace A R).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ LinearMap.ker
         (Matrix.toEuclideanLin h)) :
@@ -103,7 +103,7 @@ theorem quasiLocalExpectation_mem_parentGroundStateFace_toTensorFromBlocks
     (A : (j : Fin b) → MPTensor α (Fin (dim j))) (hμ : ∀ j, μ j ≠ 0) (j : Fin b)
     (hTP : ∑ i, (A j i)ᴴ * A j i = 1)
     {ρ : Matrix (Fin (dim j)) (Fin (dim j)) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap (A j) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    (hfix : Kraus.mapLM (A j) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     {h : Matrix (Fin R → α) (Fin R → α) ℂ}
     (hParent : IsParentInteraction (toTensorFromBlocks (μ := μ) A) R
       (Matrix.toEuclideanLin h)) :
@@ -131,7 +131,7 @@ lines 2195--2230. -/
 theorem quasiLocalExpectation_mem_parentGroundStateFace_canonicalParentInteraction
     (A : MPTensor α (Fin D)) (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hFix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0) (R : ℕ) :
+    (hFix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0) (R : ℕ) :
     quasiLocalExpectation A hTP hρ hFix htr ∈
       parentGroundStateFace (LinearMap.toMatrix' (parentInteraction A R)) := by
   apply quasiLocalExpectation_mem_parentGroundStateFace_of_map_groundSpace_le_ker

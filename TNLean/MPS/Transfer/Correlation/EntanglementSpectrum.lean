@@ -76,9 +76,9 @@ private lemma twistedMixedCompanion_conjTranspose (A : MPSTensor d D)
 /-- The numbered-alphabet case of the theorem below. -/
 private theorem exists_unitary_gauge_of_symmetry_fin
     {A : MPSTensor d D} (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     {u : Matrix (Fin d) (Fin d) ℂ} (hu : u * uᴴ = 1)
     {X : GL (Fin D) ℂ} {ζ : ℂ} (hζ : ζ ≠ 0)
     (hX : ∀ i, ∑ j : Fin d, u i j • A j =
@@ -99,7 +99,7 @@ private theorem exists_unitary_gauge_of_symmetry_fin
   have hΛ'pos : Λ'.PosDef := hΛpos.smul (inv_pos.mpr htr_pos)
   have hΛ'tr : Λ'.trace = 1 := by
     rw [hΛ', Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ htr_ne]
-  have hΛ'fix : Kraus.transferMap (fun i => (A i)ᴴ) Λ' = Λ' := by
+  have hΛ'fix : Kraus.mapLM (fun i => (A i)ᴴ) Λ' = Λ' := by
     rw [hΛ', map_smul, hΛfix]
   have hu' : uᴴ * uᴴᴴ = 1 := by
     rw [Matrix.conjTranspose_conjTranspose]; exact mul_eq_one_comm.mp hu
@@ -160,9 +160,9 @@ the adjoint transfer map, `u` is a unitary on-site operator, and
 `W Λ W† = Λ`. -/
 theorem exists_unitary_gauge_of_symmetry
     {α : Type*} [Fintype α] [DecidableEq α] {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     {u : Matrix α α ℂ} (hu : u * uᴴ = 1)
     {X : GL (Fin D) ℂ} {ζ : ℂ} (hζ : ζ ≠ 0)
     (hX : ∀ i, ∑ j : α, u i j • A j =
@@ -172,7 +172,7 @@ theorem exists_unitary_gauge_of_symmetry
       ∃ c : ℂ, c ≠ 0 ∧ (X : Matrix (Fin D) (Fin D) ℂ) = c • W := by
   let e := Fintype.equivFin α
   have hT : ∀ B : MPTensor α (Fin D),
-      Kraus.transferMap (fun i => B (e.symm i)) = Kraus.transferMap B := fun B =>
+      Kraus.mapLM (fun i => B (e.symm i)) = Kraus.mapLM B := fun B =>
     LinearMap.ext fun Y => by
       simp only [Kraus.transferMap_apply]
       exact e.symm.sum_comp fun j => B j * Y * (B j)ᴴ
@@ -194,9 +194,9 @@ to inherit all symmetries of the MPS and will hence be invariant under the
 transformation `X_g ρ X_g† = ρ`." -/
 theorem commute_boundaryState_of_symmetry
     {A : MPSTensor d D} (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     {u : Matrix (Fin d) (Fin d) ℂ} (hu : u * uᴴ = 1)
     {X : GL (Fin D) ℂ} {ζ : ℂ} (hζ : ζ ≠ 0)
     (hX : ∀ i, ∑ j : Fin d, u i j • A j =
@@ -226,9 +226,9 @@ relation produced by `virtual_rep_of_symmetric_injective`).  If the factor syste
 `ρ` has a non-trivial class, no eigenspace of `Λ` is one-dimensional. -/
 theorem finrank_eigenspace_ne_one_of_isNontrivialClass {G : Type} [Group G]
     {A : MPSTensor d D} (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     {U : G →* Matrix (Fin d) (Fin d) ℂ} (hU : ∀ g, U g * (U g)ᴴ = 1)
     {ω : ScalarCocycle G}
     (ρ : ProjectiveRepresentation (D := D) ω)
@@ -256,9 +256,9 @@ For an injective tensor with `E(1) = 1` and positive definite adjoint fixed poin
 anticommute, `X Y = -Y X`, then every eigenspace of `Λ` has even dimension. -/
 theorem even_finrank_eigenspace_of_anticommuting_gauges
     {A : MPSTensor d D} (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     {u v : Matrix (Fin d) (Fin d) ℂ} (hu : u * uᴴ = 1) (hv : v * vᴴ = 1)
     {X Y : GL (Fin D) ℂ} {ζ η : ℂ} (hζ : ζ ≠ 0) (hη : η ≠ 0)
     (hX : ∀ i, ∑ j : Fin d, u i j • A j =
@@ -294,9 +294,9 @@ fixed point of the canonical tensor. Source: arXiv:quant-ph/0608197,
 Theorem `Th:TIcanonical`, proof lines 827--832. -/
 theorem exists_posDef_adjoint_fixedPoint_of_isInjective_unital
     {α : Type*} [Fintype α] {D : ℕ} [NeZero D] {A : MPTensor α (Fin D)}
-    (hA : Kraus.IsInjective A) (hNorm : Kraus.transferMap A 1 = 1) :
+    (hA : Kraus.IsInjective A) (hNorm : Kraus.mapLM A 1 = 1) :
     ∃ Λ : Matrix (Fin D) (Fin D) ℂ,
-      Λ.PosDef ∧ Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ := by
+      Λ.PosDef ∧ Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ := by
   obtain ⟨Λ, r, hΛ, _, hEig⟩ := Kraus.exists_posDef_adjoint_eigenvector A
     (Kraus.injective_implies_irreducibleCP A hA)
     (exists_apply_ne_zero_of_isNormal hA.isNormal)
@@ -312,7 +312,7 @@ arXiv:1010.3732, Section II.C, “Isometric form and symmetries”. -/
 theorem exists_unitary_covariance_of_isInjective_unital
     {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} [NeZero D]
     {A : MPTensor α (Fin D)}
-    (hA : Kraus.IsInjective A) (hNorm : Kraus.transferMap A 1 = 1)
+    (hA : Kraus.IsInjective A) (hNorm : Kraus.mapLM A 1 = 1)
     (U : Matrix α α ℂ) (hU : U ∈ Matrix.unitaryGroup α ℂ)
     (hCov : GaugeEquiv A (rotatePhysical U A)) :
     ∃ W : Matrix.unitaryGroup (Fin D) ℂ,

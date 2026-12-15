@@ -152,7 +152,7 @@ theorem majumdarGhosh_left_canonical :
 /-- The transfer map of the Majumdar-Ghosh tensor sends the identity to
 `E(1) = A⁰ (A⁰)ᴴ + A¹ (A¹)ᴴ = diag(2, 1/2, 1/2)`. -/
 theorem majumdarGhosh_transferMap_one :
-    Kraus.transferMap majumdarGhoshTensor 1 =
+    Kraus.mapLM majumdarGhoshTensor 1 =
       !![2, 0, 0; 0, 1 / 2, 0; 0, 0, 1 / 2] := by
   ext a b
   simp only [Kraus.transferMap_apply, Fin.sum_univ_two, Matrix.mul_one, Matrix.add_apply]

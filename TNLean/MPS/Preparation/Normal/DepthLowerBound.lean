@@ -93,10 +93,10 @@ correlator bound `c e^{-(s'-1)/ξ}` at a separation `s' ≤ 2T + O(1)`; the cons
 the remaining `O(1)` of `s'`. -/
 theorem exists_depth_lower_bound {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L)
     (hL : Kraus.IsNBlkInjective A L) (hA : ∑ i, (A i)ᴴ * A i = 1)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.transferMap A ρ = ρ)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.mapLM A ρ = ρ)
     (hρtr : Matrix.trace ρ = 1) {lam₂ : ℂ}
-    (hlam₂ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₂) (hlam₂1 : lam₂ ≠ 1)
-    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hlam₂ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₂) (hlam₂1 : lam₂ ≠ 1)
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hξ : 0 < correlationLength lam₂) :
     ∃ B : ℕ, ∃ C : ℝ, 0 < C ∧ ∀ (T N : ℕ) [NeZero N] (ψ : Cfg d N → ℂ),
       QuantumCircuit.IsPreparedInDepth (QuantumCircuit.Geometry.ring N) T ψ →
@@ -209,10 +209,10 @@ of the source's eq. (5); see the module docstring for this scope restriction. Th
 `T_N = o(log N)` is `Asymptotics.IsLittleO` along `atTop`. -/
 theorem eventually_one_half_lt_infidelity_of_isLittleO_log {A : MPSTensor d D} {L : ℕ}
     (hL1 : 1 ≤ L) (hL : Kraus.IsNBlkInjective A L) (hA : ∑ i, (A i)ᴴ * A i = 1)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.transferMap A ρ = ρ)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.mapLM A ρ = ρ)
     (hρtr : Matrix.trace ρ = 1) {lam₂ : ℂ}
-    (hlam₂ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₂) (hlam₂1 : lam₂ ≠ 1)
-    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hlam₂ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₂) (hlam₂1 : lam₂ ≠ 1)
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hξ : 0 < correlationLength lam₂) {T : ℕ → ℕ}
     (hT : (fun N ↦ (T N : ℝ)) =o[atTop] fun N ↦ Real.log N) (ψ : ∀ N, Cfg d N → ℂ)
     (hψ : ∀ (N : ℕ) [NeZero N],
@@ -337,8 +337,8 @@ leaves the normalized vectors `φ_N` and the eigenvalues of `E_A` unchanged, and
 gauge form `eventually_one_half_lt_infidelity_of_isLittleO_log`. -/
 theorem eventually_one_half_lt_infidelity_of_isNormalTensor {A : MPSTensor d D}
     (hA : IsNormalTensor A) {lam₂ : ℂ}
-    (hlam₂ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₂) (hlam₂1 : lam₂ ≠ 1)
-    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hlam₂ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₂) (hlam₂1 : lam₂ ≠ 1)
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hξ : 0 < correlationLength lam₂) {T : ℕ → ℕ}
     (hT : (fun N ↦ (T N : ℝ)) =o[atTop] fun N ↦ Real.log N) (ψ : ∀ N, Cfg d N → ℂ)
     (hψ : ∀ (N : ℕ) [NeZero N],
@@ -365,10 +365,10 @@ is part of the proof. Rescaling `A` by `λ₁^{-1/2}` and gauging as before the 
 (`exists_normalGauge_of_isNormal`) multiplies `φ_N` by a nonzero constant and divides the
 eigenvalues of `E_A` by `λ₁`. -/
 theorem eventually_one_half_lt_infidelity_of_isNormal {A : MPSTensor d D} (hA : Kraus.IsNormal A)
-    {lam₁ lam₂ : ℂ} (hlam₁ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₁)
-    (hlam₁max : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → ‖μ‖ ≤ ‖lam₁‖)
-    (hlam₂ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₂) (hlam₂1 : lam₂ ≠ lam₁)
-    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ lam₁ → ‖μ‖ ≤ ‖lam₂‖)
+    {lam₁ lam₂ : ℂ} (hlam₁ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₁)
+    (hlam₁max : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ ≤ ‖lam₁‖)
+    (hlam₂ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₂) (hlam₂1 : lam₂ ≠ lam₁)
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ lam₁ → ‖μ‖ ≤ ‖lam₂‖)
     (hξ : 0 < correlationLength (lam₂ / lam₁)) {T : ℕ → ℕ}
     (hT : (fun N ↦ (T N : ℝ)) =o[atTop] fun N ↦ Real.log N) (ψ : ∀ N, Cfg d N → ℂ)
     (hψ : ∀ (N : ℕ) [NeZero N],
@@ -379,8 +379,8 @@ theorem eventually_one_half_lt_infidelity_of_isNormal {A : MPSTensor d D} (hA : 
   obtain ⟨hl0, B, ζ, L, ρ, hζ, -, hL1, hL, hTP, hρ, hfix, htr, heig, hmpv⟩ :=
     exists_normalGauge_of_isNormal hA hlam₁ hlam₁max
   /- Every eigenvalue of `E_B` is `μ/λ₁` for an eigenvalue `μ` of `E_A`. -/
-  have hback : ∀ ν, Module.End.HasEigenvalue (Kraus.transferMap B) ν →
-      Module.End.HasEigenvalue (Kraus.transferMap A) (ν * lam₁) := fun ν hν =>
+  have hback : ∀ ν, Module.End.HasEigenvalue (Kraus.mapLM B) ν →
+      Module.End.HasEigenvalue (Kraus.mapLM A) (ν * lam₁) := fun ν hν =>
     (heig _).2 (by rwa [mul_div_cancel_right₀ _ hl0])
   have h := eventually_one_half_lt_infidelity_of_isLittleO_log hL1 hL hTP hρ hfix htr
     ((heig lam₂).1 hlam₂) (fun h1 => hlam₂1 ((div_eq_one_iff_eq hl0).1 h1))

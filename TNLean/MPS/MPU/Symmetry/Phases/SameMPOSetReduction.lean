@@ -102,9 +102,9 @@ private theorem mpo_blockDiag {n m D : ℕ} (hnm : n + m = D)
 private theorem mpo_eq_zero_of_no_nonzero_eig [Fintype α] [Nonempty α] {D : ℕ} [NeZero D]
     (B : MPTensor (α × α) (Fin D))
     (hno : ∀ μ : ℂ, μ ≠ 0 →
-      ¬ Module.End.HasEigenvalue (Kraus.transferMap (normalizedFlattening B)) μ)
+      ¬ Module.End.HasEigenvalue (Kraus.mapLM (normalizedFlattening B)) μ)
     (N : ℕ) (hN : 0 < N) : mpo B N = 0 := by
-  let M := transferMatrix (Kraus.transferMap (normalizedFlattening B))
+  let M := transferMatrix (Kraus.mapLM (normalizedFlattening B))
   have hchar : M.charpoly = Polynomial.X ^ Fintype.card (Fin D × Fin D) := by
     have hsp := IsAlgClosed.splits M.charpoly
     have hcard : M.charpoly.roots.card = Fintype.card (Fin D × Fin D) := by
@@ -148,11 +148,11 @@ private theorem mpo_eq_zero_of_no_nonzero_eig [Fintype α] [Nonempty α] {D : �
 private theorem transferMap_blockDiag_fromBlocks [Fintype α] {n m D : ℕ} (hnm : n + m = D)
     (W₁ : MPTensor (α × α) (Fin n)) (W₂ : MPTensor (α × α) (Fin m))
     (E₁ : Matrix (Fin n) (Fin n) ℂ) (E₂ : Matrix (Fin m) (Fin m) ℂ) :
-    Kraus.transferMap (normalizedFlattening (blockDiag hnm W₁ W₂))
+    Kraus.mapLM (normalizedFlattening (blockDiag hnm W₁ W₂))
         (Matrix.reindex (sumEquiv hnm) (sumEquiv hnm) (Matrix.fromBlocks E₁ 0 0 E₂)) =
       Matrix.reindex (sumEquiv hnm) (sumEquiv hnm) (Matrix.fromBlocks
-        (Kraus.transferMap (normalizedFlattening W₁) E₁) 0 0
-        (Kraus.transferMap (normalizedFlattening W₂) E₂)) := by
+        (Kraus.mapLM (normalizedFlattening W₁) E₁) 0 0
+        (Kraus.mapLM (normalizedFlattening W₂) E₂)) := by
   ext a b; obtain ⟨x, rfl⟩ := (sumEquiv hnm).surjective a
   obtain ⟨y, rfl⟩ := (sumEquiv hnm).surjective b
   simp only [Kraus.transferMap_apply, normalizedFlattening, blockDiag, Matrix.sum_apply,
@@ -300,9 +300,9 @@ theorem IsMPU.joinedIn_sameMPOSet_padBond_of_mpo_eq [Fintype α] [DecidableEq α
         (hTri.symm ▸ joinedIn_sameMPOSet_dropOffDiag hnm W₁ C W₂)
       have hW'_mpu : IsMPU W' := fun N hN ↦ (hJconj.target_mem N (by omega)).symm ▸ hW N hN
       have hnotBoth : ¬ ((∃ μ : ℂ, μ ≠ 0 ∧
-            Module.End.HasEigenvalue (Kraus.transferMap (normalizedFlattening W₁)) μ) ∧
+            Module.End.HasEigenvalue (Kraus.mapLM (normalizedFlattening W₁)) μ) ∧
           (∃ ν : ℂ, ν ≠ 0 ∧
-            Module.End.HasEigenvalue (Kraus.transferMap (normalizedFlattening W₂)) ν)) := by
+            Module.End.HasEigenvalue (Kraus.mapLM (normalizedFlattening W₂)) ν)) := by
         rintro ⟨⟨μ, hμ, hEv₁⟩, ⟨ν, hν, hEv₂⟩⟩
         obtain ⟨E₁, hE₁⟩ := hEv₁.exists_hasEigenvector
         obtain ⟨E₂, hE₂⟩ := hEv₂.exists_hasEigenvector
@@ -312,21 +312,21 @@ theorem IsMPU.joinedIn_sameMPOSet_padBond_of_mpo_eq [Fintype α] [DecidableEq α
           ext a b; simpa [F₁] using congrFun (congrFun h0 (e (Sum.inl a))) (e (Sum.inl b))
         have hF₂ne : F₂ ≠ 0 := fun h0 ↦ hE₂.2 <| by
           ext a b; simpa [F₂] using congrFun (congrFun h0 (e (Sum.inr a))) (e (Sum.inr b))
-        have hL₁ : Kraus.transferMap (normalizedFlattening W') F₁ = μ • F₁ := by
-          rw [transferMap_blockDiag_fromBlocks, show Kraus.transferMap (normalizedFlattening W₁)
+        have hL₁ : Kraus.mapLM (normalizedFlattening W') F₁ = μ • F₁ := by
+          rw [transferMap_blockDiag_fromBlocks, show Kraus.mapLM (normalizedFlattening W₁)
               E₁ = μ • E₁ from by simpa [Module.End.mem_eigenspace_iff] using hE₁.1, map_zero]
           ext a b; obtain ⟨x, rfl⟩ := e.surjective a; obtain ⟨y, rfl⟩ := e.surjective b
           cases x <;> cases y <;> simp [F₁, e, smul_eq_mul]
-        have hL₂ : Kraus.transferMap (normalizedFlattening W') F₂ = ν • F₂ := by
-          rw [transferMap_blockDiag_fromBlocks, show Kraus.transferMap (normalizedFlattening W₂)
+        have hL₂ : Kraus.mapLM (normalizedFlattening W') F₂ = ν • F₂ := by
+          rw [transferMap_blockDiag_fromBlocks, show Kraus.mapLM (normalizedFlattening W₂)
               E₂ = ν • E₂ from by simpa [Module.End.mem_eigenspace_iff] using hE₂.1, map_zero]
           ext a b; obtain ⟨x, rfl⟩ := e.surjective a; obtain ⟨y, rfl⟩ := e.surjective b
           cases x <;> cases y <;> simp [F₂, e, smul_eq_mul]
-        let M' := transferMatrix (Kraus.transferMap (normalizedFlattening W'))
+        let M' := transferMatrix (Kraus.mapLM (normalizedFlattening W'))
         have htr' : ∀ N, 1 < N → Matrix.trace (M' ^ N) = 1 :=
           fun N hN ↦ hW'_mpu.trace_transferMatrix_normalizedFlattening_pow_eq_one hN
         have hEq1 (z : ℂ) (hz : z ≠ 0) (F : Matrix (Fin D) (Fin D) ℂ)
-            (hL : Kraus.transferMap (normalizedFlattening W') F = z • F) (hF : F ≠ 0) : z = 1 := by
+            (hL : Kraus.mapLM (normalizedFlattening W') F = z • F) (hF : F ≠ 0) : z = 1 := by
           have hMat : Module.End.HasEigenvalue M'.toLin' z :=
             (transferMatrix_hasEigenvalue_iff _ _).mp (hasEigenvalue_of_eigenvector_eq _ _ F hL hF)
           have hSp : z ∈ spectrum ℂ M' := by
@@ -369,7 +369,7 @@ theorem IsMPU.joinedIn_sameMPOSet_padBond_of_mpo_eq [Fintype α] [DecidableEq α
           ⟨(η.map (continuous_padBond D hk.le)).cast rfl (padBond_padBond _ _ _).symm,
             fun t N hN ↦ by have : NeZero N := ⟨hN.ne'⟩; simp [mpo_padBond, hη t N hN]⟩⟩
       by_cases h1 : ∃ μ : ℂ, μ ≠ 0 ∧
-          Module.End.HasEigenvalue (Kraus.transferMap (normalizedFlattening W₁)) μ
+          Module.End.HasEigenvalue (Kraus.mapLM (normalizedFlattening W₁)) μ
       · exact finish (by omega) W₁ <| sameMPOSet_trans hJconj <|
           joinedIn_sameMPOSet_dropRight hnm W₁ W₂
             (mpo_eq_zero_of_no_nonzero_eig W₂ fun ν hν hEv ↦ hnotBoth ⟨h1, ⟨ν, hν, hEv⟩⟩)

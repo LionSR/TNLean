@@ -182,7 +182,7 @@ theorem exists_CFII_data_of_TP_of_isIrreducibleFamily {α : Type*} [Fintype α]
         SameMPV A B ∧
         Λ.PosDef ∧ Λ.IsDiag ∧
         (∑ i : α, (B i)ᴴ * (B i) = 1) ∧
-        Kraus.transferMap (ι := α) (n := Fin D) B Λ = Λ := by
+        Kraus.mapLM (ι := α) (n := Fin D) B Λ = Λ := by
   classical
   obtain ⟨U, Λ, hΛ_pd, hΛ_diag, hTP_conj, hΛ_fix⟩ :=
     exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily

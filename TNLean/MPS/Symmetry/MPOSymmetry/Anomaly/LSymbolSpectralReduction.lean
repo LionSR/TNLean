@@ -660,8 +660,8 @@ theorem exists_spectral_actionData
     {G : Type} [Group G] {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
     {F : GroupFamily G α} {A : MPTensor α (Fin D)}
     (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A)
-    (hSimple : (Kraus.transferMap A).charpoly.rootMultiplicity 1 = 1)
-    (hSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ < 1)
+    (hSimple : (Kraus.mapLM A).charpoly.rootMultiplicity 1 = 1)
+    (hSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ < 1)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) (hρTr : ρ.trace = 1)
     (hρFix : Kraus.adjointMap A ρ = ρ)
     (hinv : ∀ g, FixesMPV (F.tensor g) A) :
@@ -675,7 +675,7 @@ theorem exists_spectral_actionData
     Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hρ.isUnit)
   have hρMulInv : ρ * ρ⁻¹ = 1 :=
     Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hρ.isUnit)
-  have hSpec_ev : ∀ z : ℂ, Module.End.HasEigenvalue (Kraus.transferMap A) z → z ≠ 1 → ‖z‖ < 1 :=
+  have hSpec_ev : ∀ z : ℂ, Module.End.HasEigenvalue (Kraus.mapLM A) z → z ≠ 1 → ‖z‖ < 1 :=
     fun z hz h1 ↦ hSpec z (Module.End.hasEigenvalue_iff_mem_spectrum.mp hz) h1
   have hperG : ∀ g : G, ∃ (V : Matrix (Fin D) (Fin (F.bondDim g * D)) ℂ)
       (W : Matrix (Fin (F.bondDim g * D)) (Fin D) ℂ),
@@ -690,7 +690,7 @@ theorem exists_spectral_actionData
     let M := Kraus.mixedMapLM B A
     let Madj := mixedAdjMapLM B A
     have hMmult : ∀ z : ℂ, z ≠ 0 →
-        M.charpoly.rootMultiplicity z = (Kraus.transferMap A).charpoly.rootMultiplicity z :=
+        M.charpoly.rootMultiplicity z = (Kraus.mapLM A).charpoly.rootMultiplicity z :=
       fun z hz ↦ mixedMapLM_actTensor_charpoly_rootMultiplicity_eq T A (hinv g) hz
     have hMsimple : M.charpoly.rootMultiplicity 1 = 1 := by rw [hMmult 1 one_ne_zero, hSimple]
     have hMadj_char : Madj.charpoly = M.charpoly := mixedAdjMapLM_charpoly_eq B A
@@ -703,8 +703,8 @@ theorem exists_spectral_actionData
           rw [Polynomial.rootMultiplicity_pos M.charpoly_monic.ne_zero]
           exact (Module.End.hasEigenvalue_iff_isRoot_charpoly M z).mp hz
         rw [hMmult z hz0] at hpos
-        have hroot : (Kraus.transferMap A).charpoly.IsRoot z :=
-          (Polynomial.rootMultiplicity_pos (Kraus.transferMap A).charpoly_monic.ne_zero).mp hpos
+        have hroot : (Kraus.mapLM A).charpoly.IsRoot z :=
+          (Polynomial.rootMultiplicity_pos (Kraus.mapLM A).charpoly_monic.ne_zero).mp hpos
         exact hSpec_ev z ((Module.End.hasEigenvalue_iff_isRoot_charpoly _ z).mpr hroot) h1
     have hMadj_spec : ∀ z : ℂ, Module.End.HasEigenvalue Madj z → z ≠ 1 → ‖z‖ < 1 := by
       intro z hz h1

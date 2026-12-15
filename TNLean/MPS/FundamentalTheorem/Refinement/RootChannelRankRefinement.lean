@@ -56,8 +56,8 @@ arXiv:1708.00029, Theorem 4.1, converse, lines 812--818. -/
 theorem isPRefinable_of_cp_root_choiRank_le_transferMap
     {d D p : ℕ} (B : MPSTensor d D) (hp : 0 < p)
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsCPMap F)
-    (hpow : Kraus.transferMap B = F ^ p)
-    (hRank : Channel.choiRank F ≤ Channel.choiRank (Kraus.transferMap B)) :
+    (hpow : Kraus.mapLM B = F ^ p)
+    (hRank : Channel.choiRank F ≤ Channel.choiRank (Kraus.mapLM B)) :
     IsPRefinable B p := by
   have hBound : Channel.choiRank F ≤ d :=
     hRank.trans (Channel.choiRank_le_of_hasKrausCard ⟨B, by intro X; simp⟩)
@@ -72,7 +72,7 @@ theorem isPRefinable_of_unital_channel_root
     {d D p : ℕ} (B : MPSTensor d D) (hp : 0 < p)
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
     (hF : IsChannel F) (hOne : F 1 = 1)
-    (hpow : Kraus.transferMap B = F ^ p) :
+    (hpow : Kraus.mapLM B = F ^ p) :
     IsPRefinable B p :=
   isPRefinable_of_cp_root_choiRank_le_transferMap B hp hF.cp hpow
     (hpow ▸ Channel.choiRank_le_pow_of_unital hF hOne hp)
@@ -83,9 +83,9 @@ including singular targets. No bounded-root assumption is made.
 Source context: arXiv:1708.00029, Theorem 4.1, converse, lines 812--818. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_unital
     {d D p : ℕ} (B : MPSTensor d D) (hp : 0 < p)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap B))
-    (hOne : Kraus.transferMap B 1 = 1)
-    (hDiv : IsPDivisibleChannel (Kraus.transferMap B) p) :
+    (hIrr : IsIrreducibleMap (Kraus.mapLM B))
+    (hOne : Kraus.mapLM B 1 = 1)
+    (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p) :
     IsPRefinable B p := by
   obtain ⟨F, hF, hpow⟩ := hDiv
   have hIrrF : IsIrreducibleMap (F ^ p) := hpow ▸ hIrr
@@ -103,7 +103,7 @@ theorem isPRefinable_of_projected_semigroup_transfer
     {L P : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
     (hL : IsGKSLGenerator L) (hP : IsChannel P) (hIdem : P * P = P)
     (hComm : Commute P L) {t : ℝ} (ht : 0 ≤ t)
-    (hB : Kraus.transferMap B = expSemigroup L t * P) :
+    (hB : Kraus.mapLM B = expSemigroup L t * P) :
     IsPRefinable B p := by
   obtain ⟨F, hF, hpow, hRank⟩ :=
     Channel.exists_root_choiRank_le_of_projected_semigroup hL hP hIdem hComm ht hp
@@ -117,7 +117,7 @@ theorem isChannel_of_cp_root_of_isIrreducibleFamily_isTP
     {d D p : ℕ} (B : MPSTensor d D) (hp : 0 < p)
     (hIrr : Kraus.IsIrreducibleFamily B) (hTP : Kraus.IsTP B)
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsCPMap F)
-    (hpow : Kraus.transferMap B = F ^ p) :
+    (hpow : Kraus.mapLM B = F ^ p) :
     IsChannel F := by
   have hIrrF : IsIrreducibleMap (F ^ p) := by
     rw [← hpow]
@@ -135,7 +135,7 @@ theorem trace_eq_zero_of_root_power_linearization_eq_zero
     {d D p : ℕ} (B : MPSTensor d D) (hp : 0 < p)
     (hIrr : Kraus.IsIrreducibleFamily B) (hTP : Kraus.IsTP B)
     {F H : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsPositiveMap F)
-    (hpow : Kraus.transferMap B = F ^ p)
+    (hpow : Kraus.mapLM B = F ^ p)
     (hH : ∑ k ∈ Finset.range p, F ^ k * H * F ^ (p - 1 - k) = 0) :
     ∀ X : Matrix (Fin D) (Fin D) ℂ, Matrix.trace (H X) = 0 := by
   have hIrrF : IsIrreducibleMap (F ^ p) := by
@@ -153,7 +153,7 @@ lines 812--818. -/
 theorem isPRefinable_of_supported_annihilating_root_direction
     {d D r p : ℕ} [NeZero D] (B : MPSTensor d D) (hp : 2 ≤ p)
     (F K : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (hF : IsChannel F)
-    (hpow : Kraus.transferMap B = F ^ p)
+    (hpow : Kraus.mapLM B = F ^ p)
     (hRank : Channel.choiRank F ≤ d + 1)
     (hTrace : ∀ X, (K X).trace = 0)
     (hFK : F * K = 0) (hKF : K * F = 0) (hKK : K * K = 0)
@@ -178,7 +178,7 @@ arXiv:1708.00029, Theorem 4.1, converse, lines 812--818. -/
 theorem isPRefinable_of_supported_anticommuting_root_direction
     {d D r p : ℕ} [NeZero D] (B : MPSTensor d D) (hp : 2 ≤ p)
     (F K : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (hF : IsChannel F)
-    (hpow : Kraus.transferMap B = F ^ p)
+    (hpow : Kraus.mapLM B = F ^ p)
     (hRank : Channel.choiRank F ≤ d + 1)
     (hTrace : ∀ X, (K X).trace = 0)
     (hMixed : F * K + K * F = 0) (hKK : K * K = 0) (hSqK : F ^ 2 * K = 0)

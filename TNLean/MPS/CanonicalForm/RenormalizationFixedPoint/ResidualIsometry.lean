@@ -251,7 +251,7 @@ section Blocks
 variable {r : ℕ} {dim : Fin r → ℕ}
 
 /-- Whole-tensor RFP of the direct sum makes each block a renormalization fixed
-point: the diagonal $j = j'$ mixed transfer operator is `Kraus.transferMap (B j)`,
+point: the diagonal $j = j'$ mixed transfer operator is `Kraus.mapLM (B j)`,
 whose idempotence is `IsTransferIdempotent (B j)` (arXiv:1606.00608, Definition 3.2). -/
 lemma isTransferIdempotent_block_of_isTransferIdempotent_directSum [∀ k, NeZero (dim k)]
     (B : (k : Fin r) → MPSTensor d (dim k))
@@ -378,7 +378,7 @@ canonical form and the cross-block mixed transfer operators vanish.
 The $(j,j')$ bond block of the transfer sum acts as `Kraus.mixedMapLM (B j)
 (B j')` on the $(j,j')$ block of the argument
 (`blockDiagonal'_transferSum_toBlock`).  Each diagonal block contributes
-`Kraus.transferMap (B j)`, which is idempotent because $B_j$ is a renormalization fixed
+`Kraus.mapLM (B j)`, which is idempotent because $B_j$ is a renormalization fixed
 point (`isTransferIdempotent_of_isIsometryCanonicalForm`); each off-diagonal block vanishes by
 the cross-block orthogonality hypothesis.  This is the block-space form of the
 backward direction of the
@@ -421,23 +421,23 @@ theorem isTransferIdempotent_directSumTensor_of_isIsometryCanonicalForm
     IsTransferIdempotent (directSumTensor B) := by
   classical
   set e := finSigmaFinEquiv (m := r) (n := dim)
-  change Kraus.transferMap (directSumTensor B) ∘ₗ Kraus.transferMap (directSumTensor B)
-      = Kraus.transferMap (directSumTensor B)
+  change Kraus.mapLM (directSumTensor B) ∘ₗ Kraus.mapLM (directSumTensor B)
+      = Kraus.mapLM (directSumTensor B)
   refine LinearMap.ext fun Z => ?_
   rw [LinearMap.comp_apply]
   obtain ⟨Y, rfl⟩ : ∃ Y, Matrix.reindex e e Y = Z :=
     ⟨(Matrix.reindex e e).symm Z, (Matrix.reindex e e).apply_symm_apply Z⟩
   calc
-    Kraus.transferMap (directSumTensor B)
-          (Kraus.transferMap (directSumTensor B) (Matrix.reindex e e Y))
-        = Kraus.transferMap (directSumTensor B)
+    Kraus.mapLM (directSumTensor B)
+          (Kraus.mapLM (directSumTensor B) (Matrix.reindex e e Y))
+        = Kraus.mapLM (directSumTensor B)
             (Matrix.reindex e e (blockTransferSum B Y)) := by
           rw [transferMap_directSumTensor_reindex B Y]
     _ = Matrix.reindex e e (blockTransferSum B (blockTransferSum B Y)) :=
           transferMap_directSumTensor_reindex B (blockTransferSum B Y)
     _ = Matrix.reindex e e (blockTransferSum B Y) := by
           rw [blockTransferSum_idempotent_of_isIsometryCanonicalForm B hCF hortho Y]
-    _ = Kraus.transferMap (directSumTensor B) (Matrix.reindex e e Y) :=
+    _ = Kraus.mapLM (directSumTensor B) (Matrix.reindex e e Y) :=
           (transferMap_directSumTensor_reindex B Y).symm
 
 /-- **Distinct-blocks structural characterization of pure-state renormalization

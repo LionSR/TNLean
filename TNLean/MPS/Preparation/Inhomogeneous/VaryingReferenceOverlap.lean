@@ -39,7 +39,7 @@ theorem exists_norm_polarPos_sub_le_sqrt_transferMatrix_of_square (D : ℕ) :
       (H : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ), H.PosSemidef →
       (∀ a b, (H * H) a b = T (Matrix.single b.2 a.2 1) b.1 a.1) →
       ‖Matrix.polarPos (physicalMatrix A) - H‖ ≤
-        K * Real.sqrt ‖transferMatrix (Kraus.transferMap A) - transferMatrix T‖ := by
+        K * Real.sqrt ‖transferMatrix (Kraus.mapLM A) - transferMatrix T‖ := by
   obtain ⟨K, hK, hgram⟩ := exists_norm_gram_transferMatrix_sub_le_of_entries D
   refine ⟨Real.sqrt K, Real.sqrt_nonneg _, fun {α} _ A T H hH hsq => ?_⟩
   have hHH : (H * H).PosSemidef := by
@@ -49,7 +49,7 @@ theorem exists_norm_polarPos_sub_le_sqrt_transferMatrix_of_square (D : ℕ) :
   rw [CFC.sqrt_mul_self H hH.nonneg] at hsqrt
   refine hsqrt.trans ?_
   calc Real.sqrt ‖(physicalMatrix A)ᴴ * physicalMatrix A - H * H‖
-      ≤ Real.sqrt (K * ‖transferMatrix (Kraus.transferMap A) - transferMatrix T‖) :=
+      ≤ Real.sqrt (K * ‖transferMatrix (Kraus.mapLM A) - transferMatrix T‖) :=
         Real.sqrt_le_sqrt (hgram A T (H * H) hsq).1
     _ = _ := Real.sqrt_mul hK.le _
 
@@ -60,8 +60,8 @@ theorem exists_norm_polarPos_sub_le_sqrt_transferMatrix (D : ℕ) :
       (σ : Matrix (Fin D) (Fin D) ℂ), σ.PosSemidef →
       ‖Matrix.polarPos (physicalMatrix A) -
           (CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤
-        K * Real.sqrt ‖transferMatrix (Kraus.transferMap A) -
-          transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ := by
+        K * Real.sqrt ‖transferMatrix (Kraus.mapLM A) -
+          transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ := by
   obtain ⟨K, hK, h⟩ := exists_norm_polarPos_sub_le_sqrt_transferMatrix_of_square D
   refine ⟨K, hK, fun {α} _ A σ hσ => h A _ _ ?_ ?_⟩
   · exact (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg σ)).transpose.kronecker
@@ -132,7 +132,7 @@ their positive tensors have bounds depending only on the ambient bond dimension.
 theorem exists_uniform_reference_bounds (D : ℕ) :
     ∃ c : ℝ, 1 ≤ c ∧ ∀ σ : Matrix (Fin D) (Fin D) ℂ,
       σ.PosSemidef → σ.trace = 1 →
-      ‖transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤ c ∧
+      ‖transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤ c ∧
       ‖LinearMap.toContinuousLinearMap
         (transferMatrixLM ∘ₗ mixedMapLMLeft (fixedPointTensor σ) ∘ₗ
           (ofPhysicalMatrixLM (D := D)))‖ ≤ c := by
@@ -180,8 +180,8 @@ theorem exists_uniform_reference_bounds (D : ℕ) :
   refine ⟨c, by dsimp [c]; linarith, fun σ hσ htr => ?_⟩
   have hn : ‖σ‖ ≤ |B| := (hB σ ⟨hσ, htr⟩).trans (le_abs_self B)
   constructor
-  · have heq : transferMatrix (Kraus.transferMap (fixedPointTensor σ)) = Rc σ := by
-      change transferMatrix (Kraus.transferMap (fixedPointTensor σ)) =
+  · have heq : transferMatrix (Kraus.mapLM (fixedPointTensor σ)) = Rc σ := by
+      change transferMatrix (Kraus.mapLM (fixedPointTensor σ)) =
         transferMatrix ((Matrix.traceLinearMap (Fin D) ℂ ℂ).smulRight σ)
       congr 1
       exact LinearMap.ext fun X => transferMap_fixedPointTensor_apply hσ X
@@ -203,9 +203,9 @@ theorem exists_uniform_reference_bounds (D : ℕ) :
 private theorem transferMatrix_fixedPointTensor_mul {D : ℕ}
     {σ τ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef)
     (hτ : τ.PosSemidef) (htr : τ.trace = 1) :
-    transferMatrix (Kraus.transferMap (fixedPointTensor σ)) *
-      transferMatrix (Kraus.transferMap (fixedPointTensor τ)) =
-        transferMatrix (Kraus.transferMap (fixedPointTensor σ)) := by
+    transferMatrix (Kraus.mapLM (fixedPointTensor σ)) *
+      transferMatrix (Kraus.mapLM (fixedPointTensor τ)) =
+        transferMatrix (Kraus.mapLM (fixedPointTensor σ)) := by
   rw [← transferMatrix_comp]
   congr 1
   ext X : 1
@@ -216,8 +216,8 @@ private theorem prod_range_transferMatrix_fixedPointTensor {D : ℕ}
     (σ : ℕ → Matrix (Fin D) (Fin D) ℂ) (hσ : ∀ j, (σ j).PosSemidef)
     (htr : ∀ j, (σ j).trace = 1) (n : ℕ) :
     ((List.range (n + 1)).map (fun j =>
-      transferMatrix (Kraus.transferMap (fixedPointTensor (σ j))))).prod =
-        transferMatrix (Kraus.transferMap (fixedPointTensor (σ 0))) := by
+      transferMatrix (Kraus.mapLM (fixedPointTensor (σ j))))).prod =
+        transferMatrix (Kraus.mapLM (fixedPointTensor (σ 0))) := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -268,8 +268,8 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le_varying_reference (D : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {M : ℕ} [NeZero M] (α : Fin M → Type) [∀ j, Fintype (α j)]
       (A : ∀ j, MPTensor (α j) (Fin D)) (σ : Fin M → Matrix (Fin D) (Fin D) ℂ),
       (∀ j, (σ j).PosSemidef) → (∀ j, (σ j).trace = 1) → ∀ {δ : ℝ}, 0 ≤ δ →
-      (∀ j, ‖transferMatrix (Kraus.transferMap (A j)) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor (σ j)))‖ ≤ δ) →
+      (∀ j, ‖transferMatrix (Kraus.mapLM (A j)) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor (σ j)))‖ ≤ δ) →
       ‖Matrix.trace (List.ofFn fun j => transferMatrix
           (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor (σ j)))).prod - 1‖ ≤
         C * (M * Real.sqrt δ) * Real.exp (C * (M * Real.sqrt δ)) := by
@@ -286,7 +286,7 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le_varying_reference (D : ℕ) :
   have hρ (j : ℕ) : (ρ j).PosSemidef := by dsimp [ρ]; split_ifs <;> apply hσ
   have hρtr (j : ℕ) : (ρ j).trace = 1 := by dsimp [ρ]; split_ifs <;> apply htr
   let Y : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := fun j =>
-    transferMatrix (Kraus.transferMap (fixedPointTensor (ρ j)))
+    transferMatrix (Kraus.mapLM (fixedPointTensor (ρ j)))
   let X : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := fun j =>
     if h : j < M then transferMatrix
       (Kraus.mixedMapLM (polarPosTensor (A ⟨j, h⟩)) (fixedPointTensor (σ ⟨j, h⟩))) else Y j
@@ -295,7 +295,7 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le_varying_reference (D : ℕ) :
     | zero => simpa using hc
     | succ n =>
       change ‖((List.range (n + 1)).map (fun j => transferMatrix
-        (Kraus.transferMap (fixedPointTensor (ρ (a + j)))))).prod‖ ≤ c
+        (Kraus.mapLM (fixedPointTensor (ρ (a + j)))))).prod‖ ≤ c
       rw [prod_range_transferMatrix_fixedPointTensor (fun j => ρ (a + j))
         (fun j => hρ _) (fun j => hρtr _)]
       exact (hb _ (hρ _) (hρtr _)).1
@@ -326,7 +326,7 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le_varying_reference (D : ℕ) :
     obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne M)
     rw [hm]
     change Matrix.trace ((List.range (m + 1)).map (fun j =>
-      transferMatrix (Kraus.transferMap (fixedPointTensor (ρ j))))).prod = 1
+      transferMatrix (Kraus.mapLM (fixedPointTensor (ρ j))))).prod = 1
     rw [prod_range_transferMatrix_fixedPointTensor ρ hρ hρtr]
     simpa only [pow_one] using
       (trace_transferMatrix_transferMap_pow_eq_mpvOverlap (fixedPointTensor (ρ 0)) 1).trans

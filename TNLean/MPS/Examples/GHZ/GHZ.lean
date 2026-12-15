@@ -63,7 +63,7 @@ lemma pauliX_sq : pauliX * pauliX = 1 := by
 /-- The transfer map of the GHZ tensor extracts the diagonal:
 $\mathcal{E}_A(X)_{ij} = \delta_{ij} X_{ij}$. -/
 private lemma ghz_transferMap_entry (X : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 2) :
-    (Kraus.transferMap ghzTensor X) i j = if i = j then X i j else 0 := by
+    (Kraus.mapLM ghzTensor X) i j = if i = j then X i j else 0 := by
   simp only [Kraus.transferMap_apply, Fin.sum_univ_two, ghzTensor_apply, Matrix.add_apply,
     Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.diagonal_apply, Pi.single_apply,
     Fin.sum_univ_two]
@@ -71,8 +71,8 @@ private lemma ghz_transferMap_entry (X : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 
 
 /-- The transfer map of the GHZ tensor is idempotent: `E² = E`. -/
 theorem ghz_transferMap_idempotent :
-    Kraus.transferMap ghzTensor ∘ₗ Kraus.transferMap ghzTensor =
-      Kraus.transferMap ghzTensor := by
+    Kraus.mapLM ghzTensor ∘ₗ Kraus.mapLM ghzTensor =
+      Kraus.mapLM ghzTensor := by
   ext X i j : 3
   simp only [LinearMap.comp_apply]
   rw [ghz_transferMap_entry, ghz_transferMap_entry]
@@ -200,7 +200,7 @@ a normalized gauge; the GHZ transfer map fixes the additional non-scalar operato
 `σz`, the extra non-decaying mode responsible for its long-range ferromagnetic
 order. -/
 theorem ghz_orderParam_fixed :
-    Kraus.transferMap ghzTensor (!![(1 : ℂ), 0; 0, -1]) = !![(1 : ℂ), 0; 0, -1] := by
+    Kraus.mapLM ghzTensor (!![(1 : ℂ), 0; 0, -1]) = !![(1 : ℂ), 0; 0, -1] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [ghzTensor, Fin.sum_univ_two, Matrix.diagonal,

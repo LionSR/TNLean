@@ -171,7 +171,7 @@ theorem collapsedBntSectorDecomp_hasBNT
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hTP : ∀ k, ∑ i : α, (blocks k i)ᴴ * blocks k i = 1)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin (dim k)) (blocks k)))
+    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin (dim k)) (blocks k)))
     (hμne : ∀ k, μ k ≠ 0) :
     HasBNTSectorData (collapsedBntSectorDecomp μ blocks hμne) := by
   classical

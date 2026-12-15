@@ -197,8 +197,8 @@ theorem mpo_virtualSandwich_reducedProjection_eq
 private theorem transferMap_virtualSandwich_projection [Fintype α]
     (W : MPTensor (α × α) (Fin D)) (T : Matrix (Fin D) (Fin D) ℂ) (hT : T.IsHermitian)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (virtualSandwich T W T) X =
-      T * Kraus.transferMap W (T * X * T) * T := by
+    Kraus.mapLM (virtualSandwich T W T) X =
+      T * Kraus.mapLM W (T * X * T) * T := by
   simpa only [hT.eq] using transferMap_virtualSandwich T W T X
 
 /-- The reduced tensor has the compressed rank-one transfer formula.
@@ -217,9 +217,9 @@ normalized statement is
 Source: arXiv:1703.09188, Proposition IV.5, lines 747--752 and 778--781. -/
 theorem transferMap_virtualSandwich_reducedProjection [Fintype α]
     (W : MPTensor (α × α) (Fin D)) (L R P Q : Matrix (Fin D) (Fin D) ℂ)
-    (hTransfer : ∀ X, Kraus.transferMap W X = Matrix.trace (L * X) • R)
+    (hTransfer : ∀ X, Kraus.mapLM W X = Matrix.trace (L * X) • R)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (virtualSandwich (Matrix.reducedProjection P Q) W
+    Kraus.mapLM (virtualSandwich (Matrix.reducedProjection P Q) W
       (Matrix.reducedProjection P Q)) X =
       Matrix.trace ((Matrix.reducedProjection P Q * L *
         Matrix.reducedProjection P Q) * X) •
@@ -364,8 +364,8 @@ and Proposition IV.5, lines 778--781. -/
 theorem transferMap_normalizedFlattening_virtualSandwich
     (A B : Matrix (Fin D) (Fin D) ℂ) (W : MPTensor (α × α) (Fin D))
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (normalizedFlattening (virtualSandwich A W B)) X =
-      A * Kraus.transferMap (normalizedFlattening W) (B * X * Bᴴ) * Aᴴ := by
+    Kraus.mapLM (normalizedFlattening (virtualSandwich A W B)) X =
+      A * Kraus.mapLM (normalizedFlattening W) (B * X * Bᴴ) * Aᴴ := by
   have h : (normalizedFlattening (virtualSandwich A W B)) =
       fun ij ↦ A * (normalizedFlattening W) ij * B := by
     funext ⟨i, j⟩
@@ -381,10 +381,10 @@ the conclusion, and the fixed pair is supplied explicitly.
 Source: arXiv:1703.09188, Proposition IV.5, lines 747--752 and 778--781. -/
 theorem transferMap_normalizedFlattening_reducedProjection
     (W : MPTensor (α × α) (Fin D)) (L R P Q : Matrix (Fin D) (Fin D) ℂ)
-    (hTransfer : ∀ X, Kraus.transferMap (normalizedFlattening W) X =
+    (hTransfer : ∀ X, Kraus.mapLM (normalizedFlattening W) X =
       Matrix.trace (L * X) • R) (X : Matrix (Fin D) (Fin D) ℂ) :
     let T := Matrix.reducedProjection P Q
-    Kraus.transferMap (normalizedFlattening (virtualSandwich T W T)) X =
+    Kraus.mapLM (normalizedFlattening (virtualSandwich T W T)) X =
       Matrix.trace ((T * L * T) * X) • (T * R * T) := by
   let T := Matrix.reducedProjection P Q
   have hT := (Matrix.reducedProjection_isOrthogonalProjection P Q).1

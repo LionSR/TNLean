@@ -91,8 +91,8 @@ lemma norm_choose_MPVBlockPhaseEquiv_eq_one
     {X : MPTensor α (Fin DX)} {Y : MPTensor α (Fin DY)}
     (hTPX : IsLeftCanonical X)
     (hTPY : IsLeftCanonical Y)
-    (hPrimX : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin DX) X))
-    (hPrimY : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin DY) Y))
+    (hPrimX : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin DX) X))
+    (hPrimY : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin DY) Y))
     (hIrrX : Kraus.IsIrreducibleFamily X)
     (hIrrY : Kraus.IsIrreducibleFamily Y)
     (h : MPVBlockPhaseEquiv X Y) :
@@ -143,8 +143,8 @@ theorem dim_eq_of_MPVBlockPhaseEquiv_of_tp_primitive_irr
     {X : MPTensor α (Fin DX)} {Y : MPTensor α (Fin DY)}
     (hTPX : IsLeftCanonical X)
     (hTPY : IsLeftCanonical Y)
-    (hPrimX : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin DX) X))
-    (hPrimY : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin DY) Y))
+    (hPrimX : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin DX) X))
+    (hPrimY : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin DY) Y))
     (hIrrX : Kraus.IsIrreducibleFamily X)
     (hIrrY : Kraus.IsIrreducibleFamily Y)
     (h : MPVBlockPhaseEquiv X Y) :
@@ -194,8 +194,8 @@ theorem gaugePhaseEquiv_of_MPVBlockPhaseEquiv_of_tp_primitive_irr
     {X : MPTensor α (Fin DX)} {Y : MPTensor α (Fin DY)}
     (hTPX : IsLeftCanonical X)
     (hTPY : IsLeftCanonical Y)
-    (hPrimX : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin DX) X))
-    (hPrimY : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin DY) Y))
+    (hPrimX : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin DX) X))
+    (hPrimY : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin DY) Y))
     (hIrrX : Kraus.IsIrreducibleFamily X)
     (hIrrY : Kraus.IsIrreducibleFamily Y)
     (h : MPVBlockPhaseEquiv X Y) :
@@ -239,8 +239,8 @@ lemma exists_gauge_choose_MPVBlockPhaseEquiv_of_tp_primitive_irr
     {X : MPTensor α (Fin DX)} {Y : MPTensor α (Fin DY)}
     (hTPX : IsLeftCanonical X)
     (hTPY : IsLeftCanonical Y)
-    (hPrimX : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin DX) X))
-    (hPrimY : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin DY) Y))
+    (hPrimX : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin DX) X))
+    (hPrimY : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin DY) Y))
     (hIrrX : Kraus.IsIrreducibleFamily X)
     (hIrrY : Kraus.IsIrreducibleFamily Y)
     (h : MPVBlockPhaseEquiv X Y) :
@@ -309,7 +309,7 @@ theorem mpvPhaseClassData_dim_eq_of_tp_primitive_irr
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hDim : ∀ k, 0 < dim k)
     (hTP : ∀ k, IsLeftCanonical (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.transferMap (blocks k)))
+    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k)) :
     ∀ j q,
       dim ((mpvPhaseClassData blocks).enum j q) =
@@ -343,7 +343,7 @@ theorem collapsedBntSectorDecomp_totalDim_eq_sum_dim_of_tp_primitive_irr
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hDim : ∀ k, 0 < dim k)
     (hTP : ∀ k, IsLeftCanonical (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.transferMap (blocks k)))
+    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
     (hμne : ∀ k, μ k ≠ 0) :
     (collapsedBntSectorDecomp (α := α) μ blocks hμne).totalDim =
@@ -371,7 +371,7 @@ theorem isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp_of_tp_primitive_
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hDim : ∀ k, 0 < dim k)
     (hTP : ∀ k, IsLeftCanonical (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.transferMap (blocks k)))
+    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
     (hμne : ∀ k, μ k ≠ 0)
     (hr : 0 < r) :
@@ -404,7 +404,7 @@ theorem exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hDim : ∀ k, 0 < dim k)
     (hTP : ∀ k, IsLeftCanonical (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.transferMap (blocks k)))
+    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
     (hμne : ∀ k, μ k ≠ 0)
     (hr : 0 < r) :
@@ -427,7 +427,7 @@ theorem exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks_and_tot
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hDim : ∀ k, 0 < dim k)
     (hTP : ∀ k, IsLeftCanonical (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.transferMap (blocks k)))
+    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
     (hμne : ∀ k, μ k ≠ 0)
     (hr : 0 < r) :
@@ -494,7 +494,7 @@ theorem exists_prepared_BNT_blocks_afterBlocking_pos
     ∃ blocks : (k : Fin r) → MPTensor (Fin p → α) (Fin (dim k)),
       (∀ k, 0 < dim k) ∧
       (∀ k, IsLeftCanonical (blocks k)) ∧
-      (∀ k, _root_.IsPrimitive (Kraus.transferMap (blocks k))) ∧
+      (∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks k))) ∧
       (∀ k, Kraus.IsIrreducibleFamily (blocks k)) ∧
       (∀ k, Kraus.IsInjective (blocks k)) ∧
       (∀ k, μ k ≠ 0) ∧

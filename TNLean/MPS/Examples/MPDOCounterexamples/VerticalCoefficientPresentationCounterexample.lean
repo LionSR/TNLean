@@ -298,7 +298,7 @@ private theorem verticalTensor_rightMPO_eq :
   norm_num
 
 private theorem leftVerticalRepresentative_transferMap :
-    Kraus.transferMap leftVerticalRepresentative = LinearMap.id := by
+    Kraus.mapLM leftVerticalRepresentative = LinearMap.id := by
   apply LinearMap.ext
   intro X
   ext i j
@@ -312,7 +312,7 @@ private theorem leftVerticalRepresentative_transferMap :
     Fin.sum_univ_one]
 
 private theorem rightVerticalRepresentative_transferMap :
-    Kraus.transferMap rightVerticalRepresentative = LinearMap.id := by
+    Kraus.mapLM rightVerticalRepresentative = LinearMap.id := by
   apply LinearMap.ext
   intro X
   ext i j

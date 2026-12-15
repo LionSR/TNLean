@@ -174,7 +174,7 @@ private lemma single_sum_one (X : Matrix (Fin 2) (Fin 2) ℂ) :
 /-- The transfer map of the Bell-pair chain tensor is
 `𝔼(X) = tr(X) · diag(Λ)`, evaluated entrywise. -/
 theorem bellPairChainTensor_transferMap_apply (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    Kraus.transferMap bellPairChainTensor X = (1 / 2 * Matrix.trace X) • 1 := by
+    Kraus.mapLM bellPairChainTensor X = (1 / 2 * Matrix.trace X) • 1 := by
   rw [Kraus.transferMap_apply, ← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]
   simp_rw [bellPairChainTensor_letter_conj]
   exact single_sum_one X
@@ -182,7 +182,7 @@ theorem bellPairChainTensor_transferMap_apply (X : Matrix (Fin 2) (Fin 2) ℂ) :
 /-- The transfer map of the Bell-pair chain tensor in rank-one form:
 `𝔼(X) = tr(X) · diag(Λ)`. -/
 theorem bellPairChainTensor_transferMap :
-    Kraus.transferMap bellPairChainTensor =
+    Kraus.mapLM bellPairChainTensor =
       (Matrix.traceLinearMap (Fin 2) ℂ ℂ).smulRight ((1 / 2 : ℂ) • 1) := by
   ext X
   rw [bellPairChainTensor_transferMap_apply, LinearMap.smulRight_apply,
@@ -361,9 +361,9 @@ theorem bellPairChainTensor_adjacent_twoPointExpectation :
     physicalTwoPointExpectation bellPairChainTensor 1 1
       bellPairChainZFirst bellPairChainZSecond 2 0 = 1 := by
   have hcomp : physicalObservableTransfer bellPairChainTensor 1 bellPairChainZSecond ∘ₗ
-        ((Kraus.transferMap bellPairChainTensor) ^ 0) ∘ₗ
+        ((Kraus.mapLM bellPairChainTensor) ^ 0) ∘ₗ
         physicalObservableTransfer bellPairChainTensor 1 bellPairChainZFirst ∘ₗ
-          ((Kraus.transferMap bellPairChainTensor) ^ 2) =
+          ((Kraus.mapLM bellPairChainTensor) ^ 2) =
       (Matrix.traceLinearMap (Fin 2) ℂ ℂ).smulRight ((1 / 2 : ℂ) • 1) := by
     ext X
     simp only [LinearMap.comp_apply, pow_zero, Module.End.one_apply, pow_two,
@@ -388,9 +388,9 @@ theorem bellPairChainTensor_shifted_twoPointExpectation :
     physicalTwoPointExpectation bellPairChainTensor 1 1
       bellPairChainZFirst bellPairChainZSecond 1 1 = 0 := by
   have hcomp : physicalObservableTransfer bellPairChainTensor 1 bellPairChainZSecond ∘ₗ
-        ((Kraus.transferMap bellPairChainTensor) ^ 1) ∘ₗ
+        ((Kraus.mapLM bellPairChainTensor) ^ 1) ∘ₗ
         physicalObservableTransfer bellPairChainTensor 1 bellPairChainZFirst ∘ₗ
-          ((Kraus.transferMap bellPairChainTensor) ^ 1) = 0 := by
+          ((Kraus.mapLM bellPairChainTensor) ^ 1) = 0 := by
     ext X
     simp only [LinearMap.comp_apply, pow_one]
     rw [bell_observableTransfer_snd, bell_observableTransfer_fst,

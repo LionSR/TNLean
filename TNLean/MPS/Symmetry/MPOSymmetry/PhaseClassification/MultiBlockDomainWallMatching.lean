@@ -14,7 +14,7 @@ collide in the limit:
 
 1. `supportProj_mul_transferRemainder_supportProj_eq_zero`: for a unital Kraus channel preserving
    an orthogonal support projection `P` (`P * b i * (1 - P) = 0`), the compressed transfer-map
-   remainder `P * ((Kraus.transferMap b ^ a - unitalStationaryProj τ) P) * P` vanishes identically.
+   remainder `P * ((Kraus.mapLM b ^ a - unitalStationaryProj τ) P) * P` vanishes identically.
 2. `domainWall_collision_contradiction`: if two distinct blocks `x₁ ≠ x₂` have gauge-phase
    equivalent stationary support compressions `C₁ ~_GP C₂`, the anti-translation-invariant
    domain-wall state `Ψ_{2m}^{(n)} = Φ_{2m}^{(n)} - T_{2m}^m Φ_{2m}^{(n)}` yields `2 Δ ≤ 0`
@@ -51,11 +51,11 @@ private theorem hamiltonian_translationInvariant_sub_smul_one {d N : ℕ} [NeZer
 private theorem trace_mul_transferMap_pow {d k : ℕ} {b : MPSTensor d k}
     {τ : Matrix (Fin k) (Fin k) ℂ} (hFix : Kraus.adjointMap b τ = τ) :
     ∀ (a : ℕ) (M : Matrix (Fin k) (Fin k) ℂ),
-      (τ * (Kraus.transferMap b ^ a) M).trace = (τ * M).trace
+      (τ * (Kraus.mapLM b ^ a) M).trace = (τ * M).trace
   | 0, M => by simp
   | a + 1, M => by
     rw [pow_succ', mul_apply_eq_comp]
-    have hstep : ∀ Z, (τ * Kraus.transferMap b Z).trace = (τ * Z).trace := fun Z ↦ by
+    have hstep : ∀ Z, (τ * Kraus.mapLM b Z).trace = (τ * Z).trace := fun Z ↦ by
       have h := Kraus.trace_mul_mapLM_adjoint b rfl τ Z
       simp only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.conjTranspose_conjTranspose] at h
       rwa [show (∑ i, (b i)ᴴ * τ * b i) = τ from hFix] at h
@@ -64,26 +64,26 @@ private theorem trace_mul_transferMap_pow {d k : ℕ} {b : MPSTensor d k}
 /-- **Vanishing of the support-compressed transfer-map remainder:** if `b` is a unital Kraus
 channel whose orthogonal support projection `P` satisfies the upper-triangularity condition
 `P * b i * (1 - P) = 0`, and `τ` has trace one with `τ * P = τ`, then
-`P * ((Kraus.transferMap b ^ a - unitalStationaryProj τ) P) * P = 0` for every `a : ℕ`. -/
+`P * ((Kraus.mapLM b ^ a - unitalStationaryProj τ) P) * P = 0` for every `a : ℕ`. -/
 theorem supportProj_mul_transferRemainder_supportProj_eq_zero {d k : ℕ}
     {b : MPSTensor d k} {τ P : Matrix (Fin k) (Fin k) ℂ}
     (hU : Kraus.IsUnital b) (hTr : τ.trace = 1) (hP : IsOrthogonalProjection P)
     (hUp : ∀ i, P * b i * (1 - P) = 0) (hτP : τ * P = τ) (a : ℕ) :
-    P * ((Kraus.transferMap b ^ a - unitalStationaryProj τ) P) * P = 0 := by
+    P * ((Kraus.mapLM b ^ a - unitalStationaryProj τ) P) * P = 0 := by
   have hPb : ∀ i, P * b i * P = P * b i := fun i ↦ by
     have h := hUp i; rw [Matrix.mul_sub, Matrix.mul_one, sub_eq_zero] at h; exact h.symm
   have hPbH : ∀ i, P * (b i)ᴴ * P = (b i)ᴴ * P := fun i ↦ by
     simpa only [Matrix.conjTranspose_mul, hP.1.eq, Matrix.mul_assoc] using
       congrArg Matrix.conjTranspose (hPb i)
   have hCompress : ∀ Z : Matrix (Fin k) (Fin k) ℂ,
-      P * Kraus.transferMap b Z * P = P * Kraus.transferMap b (P * Z * P) * P := fun Z ↦ by
+      P * Kraus.mapLM b Z * P = P * Kraus.mapLM b (P * Z * P) * P := fun Z ↦ by
     simp only [Kraus.transferMap_apply, Matrix.mul_sum, Matrix.sum_mul]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     calc P * (b i * Z * (b i)ᴴ) * P = (P * b i * P) * Z * (P * (b i)ᴴ * P) := by
           rw [hPb i, hPbH i]; simp only [Matrix.mul_assoc]
       _ = P * (b i * (P * Z * P) * (b i)ᴴ) * P := by simp only [Matrix.mul_assoc]
-  have h1U : Kraus.transferMap b 1 = 1 := Kraus.map_one_of_isUnital b hU
-  have hPow : ∀ n : ℕ, P * ((Kraus.transferMap b ^ n) P) * P = P := fun n ↦ by
+  have h1U : Kraus.mapLM b 1 = 1 := Kraus.map_one_of_isUnital b hU
+  have hPow : ∀ n : ℕ, P * ((Kraus.mapLM b ^ n) P) * P = P := fun n ↦ by
     induction n with
     | zero => simp only [pow_zero, one_apply_eq_self, hP.2]
     | succ n ih =>
@@ -133,11 +133,11 @@ private theorem trace_mul_bondTransfer_eq_zero_of_supportProj_eq_zero {d k : ℕ
 private theorem tendsto_transferCLM {d k : ℕ} {B : ℕ → MPSTensor d k} {b : MPSTensor d k}
     (hB : Tendsto B atTop (𝓝 b)) :
     Tendsto (fun n ↦ Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-      (Kraus.transferMap (B n))) atTop
+      (Kraus.mapLM (B n))) atTop
       (𝓝 (Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-        (Kraus.transferMap b))) :=
+        (Kraus.mapLM b))) :=
   (show Continuous (fun A : MPSTensor d k ↦ Module.End.toContinuousLinearMap (𝕜 := ℂ)
-      (Matrix (Fin k) (Fin k) ℂ) (Kraus.transferMap A)) from
+      (Matrix (Fin k) (Fin k) ℂ) (Kraus.mapLM A)) from
     continuous_clm_apply.mpr fun _ ↦ continuous_finsetSum Finset.univ fun i _ ↦
       ((continuous_apply i).mul continuous_const).mul
         (continuous_id.matrix_conjTranspose.comp (continuous_apply i))).continuousAt.tendsto.comp hB
@@ -225,11 +225,11 @@ private theorem tendsto_tsum_PR_zero {d k₁ k₂ : ℕ}
     (hhShiftLim : Tendsto hShift atTop (𝓝 hShift₀))
     {N₀ : ℕ} {C r : ℝ} (hC : 0 ≤ C) (hr0 : 0 ≤ r) (hr1 : r < 1)
     (hBound : ∀ n, N₀ ≤ n → ∀ a : ℕ, ‖Module.End.toContinuousLinearMap (𝕜 := ℂ)
-      (Matrix (Fin k₁) (Fin k₁) ℂ) (Kraus.transferMap (B₁ n) ^ a - unitalStationaryProj (σ₁ n))‖ ≤
+      (Matrix (Fin k₁) (Fin k₁) ℂ) (Kraus.mapLM (B₁ n) ^ a - unitalStationaryProj (σ₁ n))‖ ≤
       C * r ^ a) :
     Tendsto (fun n ↦ ∑' a : ℕ, (σ₂ n * P₂).trace *
       (σ₁ n * bondTransfer (B₁ n) (B₁ n) 1 (hShift n)
-        ((Kraus.transferMap (B₁ n) ^ a - unitalStationaryProj (σ₁ n)) P₁)).trace) atTop (𝓝 0) := by
+        ((Kraus.mapLM (B₁ n) ^ a - unitalStationaryProj (σ₁ n)) P₁)).trace) atTop (𝓝 0) := by
   let g : ℕ → Matrix (Fin k₁) (Fin k₁) ℂ →ₗ[ℂ] ℂ := fun n ↦
     LinearMap.mk (AddHom.mk (fun Z ↦ (σ₂ n * P₂).trace *
       (σ₁ n * bondTransfer (B₁ n) (B₁ n) 1 (hShift n) Z).trace)
@@ -252,7 +252,7 @@ private theorem tendsto_tsum_PR_zero {d k₁ k₂ : ℕ}
       exact hsub.congr fun n ↦ by rw [← map_pow, ← map_sub])
     hC hr0 hr1 hBound fun a ↦ by
       change (τ₂ * P₂).trace * (τ₁ * bondTransfer b₁ b₁ 1 hShift₀
-        ((Kraus.transferMap b₁ ^ a - unitalStationaryProj τ₁) P₁)).trace = 0
+        ((Kraus.mapLM b₁ ^ a - unitalStationaryProj τ₁) P₁)).trace = 0
       rw [trace_mul_bondTransfer_eq_zero_of_supportProj_eq_zero hP₁ hUp₁ hτ₁L hτ₁R
         (supportProj_mul_transferRemainder_supportProj_eq_zero hb₁U hτ₁Tr hP₁ hUp₁ hτ₁R a),
         mul_zero]
@@ -270,10 +270,10 @@ private theorem tendsto_tsum_RP_zero {d k₁ k₂ : ℕ}
     (hhShiftLim : Tendsto hShift atTop (𝓝 hShift₀))
     {N₀ : ℕ} {C r : ℝ} (hC : 0 ≤ C) (hr0 : 0 ≤ r) (hr1 : r < 1)
     (hBound : ∀ n, N₀ ≤ n → ∀ a : ℕ, ‖Module.End.toContinuousLinearMap (𝕜 := ℂ)
-      (Matrix (Fin k₁) (Fin k₁) ℂ) (Kraus.transferMap (B₁ n) ^ a - unitalStationaryProj (σ₁ n))‖ ≤
+      (Matrix (Fin k₁) (Fin k₁) ℂ) (Kraus.mapLM (B₁ n) ^ a - unitalStationaryProj (σ₁ n))‖ ≤
       C * r ^ a) :
     Tendsto (fun n ↦ ∑' a : ℕ, (σ₁ n * P₁).trace *
-      (σ₂ n * (Y * (Kraus.transferMap (B₁ n) ^ a - unitalStationaryProj (σ₁ n))
+      (σ₂ n * (Y * (Kraus.mapLM (B₁ n) ^ a - unitalStationaryProj (σ₁ n))
         (bondTransfer (B₁ n) (B₁ n) 1 (hShift n) 1) * Yᴴ)).trace) atTop (𝓝 0) := by
   let g : ℕ → Matrix (Fin k₁) (Fin k₁) ℂ →ₗ[ℂ] ℂ := fun n ↦
     LinearMap.mk (AddHom.mk (fun Z ↦ (σ₁ n * P₁).trace * (σ₂ n * (Y * Z * Yᴴ)).trace)
@@ -293,7 +293,7 @@ private theorem tendsto_tsum_RP_zero {d k₁ k₂ : ℕ}
       rw [← map_pow, ← map_sub] at hsub
       exact hsub.congr fun n ↦ by rw [← map_pow, ← map_sub])
     hC hr0 hr1 hBound fun a ↦ by
-      change (τ₁ * P₁).trace * (τ₂ * (Y * ((Kraus.transferMap b₁ ^ a - unitalStationaryProj τ₁)
+      change (τ₁ * P₁).trace * (τ₂ * (Y * ((Kraus.mapLM b₁ ^ a - unitalStationaryProj τ₁)
         (bondTransfer b₁ b₁ 1 hShift₀ 1)) * Yᴴ)).trace = 0
       have hcyc : ∀ Z : Matrix (Fin k₁) (Fin k₁) ℂ, (τ₂ * (Y * Z * Yᴴ)).trace = (τ₁ * Z).trace :=
         fun Z ↦ by
@@ -387,11 +387,11 @@ private theorem exists_uniform_transferRemainder_bound {d k : ℕ} [NeZero k]
     (hσkTr : ∀ n, (σk n).trace = 1) (hbkLim : Tendsto Bk atTop (𝓝 bk))
     (hτkLim : Tendsto σk atTop (𝓝 τk)) (hbkU : Kraus.IsUnital bk)
     (hτkFix : Kraus.adjointMap bk τk = τk) (hτkTr : τk.trace = 1)
-    (hbkDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap bk) 1) = 1)
-    (hbkSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap bk), z ≠ 1 → ‖z‖ ≤ q) :
+    (hbkDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM bk) 1) = 1)
+    (hbkSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM bk), z ≠ 1 → ‖z‖ ≤ q) :
     ∃ N C, 0 < C ∧ ∀ n, N ≤ n → ∀ a : ℕ,
       ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-        (Kraus.transferMap (Bk n) ^ a - unitalStationaryProj (σk n))‖ ≤
+        (Kraus.mapLM (Bk n) ^ a - unitalStationaryProj (σk n))‖ ≤
           C * ((1 + q) / 2) ^ a := by
   have hq'0 : 0 ≤ (1 + q) / 2 := by linarith
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
@@ -447,8 +447,8 @@ private theorem groundEnergy_spec_and_energyDensity_eq {d s k₁ k₂ : ℕ} [Ne
     (hσ₁Fix : Kraus.adjointMap B₁ σ₁ = σ₁) (hσ₁Tr : σ₁.trace = 1)
     (hσ₂Fix : Kraus.adjointMap B₂ σ₂ = σ₂) (hσ₂Tr : σ₂.trace = 1)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
-    (hSpec₁ : ∀ z ∈ spectrum ℂ (Kraus.transferMap B₁), z ≠ 1 → ‖z‖ ≤ q)
-    (hSpec₂ : ∀ z ∈ spectrum ℂ (Kraus.transferMap B₂), z ≠ 1 → ‖z‖ ≤ q)
+    (hSpec₁ : ∀ z ∈ spectrum ℂ (Kraus.mapLM B₁), z ≠ 1 → ‖z‖ ≤ q)
+    (hSpec₂ : ∀ z ∈ spectrum ℂ (Kraus.mapLM B₂), z ≠ 1 → ‖z‖ ≤ q)
     (En : ℕ → ℝ) (hEn : ∀ (N : ℕ) (hN : 2 ≤ N), En N = (hBGS N hN).choose) :
     (∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
       ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian (En N) =
@@ -488,7 +488,7 @@ private theorem groundEnergy_spec_and_energyDensity_eq {d s k₁ k₂ : ℕ} [Ne
       linarith
     rwa [hEq]
   have hDimOf : ∀ {k : ℕ} [NeZero k] (T : MPSTensor d k), Kraus.IsNormal T → Kraus.IsUnital T →
-      Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap T) 1) = 1 := fun T hN hU ↦
+      Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM T) 1) = 1 := fun T hN hU ↦
     finrank_eigenspace_eq_one_of_irreducible_positive (Kraus.mapLM T)
       (Kraus.isPositiveMap_mapLM _)
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
@@ -506,9 +506,9 @@ projection. -/
 private theorem tendsto_transferMap_pow_of_remainder_bound {d k : ℕ} {r : ℝ} (hr0 : 0 ≤ r)
     (hr1 : r < 1) (Bk : MPSTensor d k) (σk : Matrix (Fin k) (Fin k) ℂ) (Ck : ℝ)
     (hBd : ∀ m, ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-      (Kraus.transferMap Bk ^ m - unitalStationaryProj σk)‖ ≤ Ck * r ^ m) :
+      (Kraus.mapLM Bk ^ m - unitalStationaryProj σk)‖ ≤ Ck * r ^ m) :
     Tendsto (fun m ↦ Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-      (Kraus.transferMap Bk ^ m)) atTop
+      (Kraus.mapLM Bk ^ m)) atTop
       (𝓝 (Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
         (unitalStationaryProj σk))) := by
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
@@ -526,9 +526,9 @@ private theorem tendsto_inner_domainWallState_self {d k₁ k₂ : ℕ} (B₁ : M
     {P₁ : Matrix (Fin k₁) (Fin k₁) ℂ} {P₂ : Matrix (Fin k₂) (Fin k₂) ℂ}
     (hXXH : X * Xᴴ = P₁) (hYYH : Y * Yᴴ = P₂) {r C₁ C₂ : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
     (hR₁ : ∀ a : ℕ, ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₁) (Fin k₁) ℂ)
-      (Kraus.transferMap B₁ ^ a - unitalStationaryProj σ₁)‖ ≤ C₁ * r ^ a)
+      (Kraus.mapLM B₁ ^ a - unitalStationaryProj σ₁)‖ ≤ C₁ * r ^ a)
     (hR₂ : ∀ a : ℕ, ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₂) (Fin k₂) ℂ)
-      (Kraus.transferMap B₂ ^ a - unitalStationaryProj σ₂)‖ ≤ C₂ * r ^ a) :
+      (Kraus.mapLM B₂ ^ a - unitalStationaryProj σ₂)‖ ≤ C₂ * r ^ a) :
     Tendsto (fun m : ℕ ↦ ⟪domainWallState B₁ B₂ X Y m, domainWallState B₁ B₂ X Y m⟫_ℂ) atTop
       (𝓝 ((σ₁ * P₁).trace * (σ₂ * P₂).trace)) := by
   let Φ₁ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₁) (Fin k₁) ℂ)
@@ -707,13 +707,13 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
     (hτ₁PSD : τ₁.PosSemidef) (hτ₂PSD : τ₂.PosSemidef)
     (hτ₁Fix : Kraus.adjointMap b₁ τ₁ = τ₁) (hτ₁Tr : τ₁.trace = 1)
     (hτ₂Fix : Kraus.adjointMap b₂ τ₂ = τ₂) (hτ₂Tr : τ₂.trace = 1)
-    (hb₁Dim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b₁) 1) = 1)
-    (hb₂Dim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b₂) 1) = 1)
+    (hb₁Dim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b₁) 1) = 1)
+    (hb₂Dim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b₂) 1) = 1)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
-    (hSpec₁ : ∀ n, ∀ z ∈ spectrum ℂ (Kraus.transferMap (B₁ n)), z ≠ 1 → ‖z‖ ≤ q)
-    (hSpec₂ : ∀ n, ∀ z ∈ spectrum ℂ (Kraus.transferMap (B₂ n)), z ≠ 1 → ‖z‖ ≤ q)
-    (hb₁Spec : ∀ z ∈ spectrum ℂ (Kraus.transferMap b₁), z ≠ 1 → ‖z‖ ≤ q)
-    (hb₂Spec : ∀ z ∈ spectrum ℂ (Kraus.transferMap b₂), z ≠ 1 → ‖z‖ ≤ q)
+    (hSpec₁ : ∀ n, ∀ z ∈ spectrum ℂ (Kraus.mapLM (B₁ n)), z ≠ 1 → ‖z‖ ≤ q)
+    (hSpec₂ : ∀ n, ∀ z ∈ spectrum ℂ (Kraus.mapLM (B₂ n)), z ≠ 1 → ‖z‖ ≤ q)
+    (hb₁Spec : ∀ z ∈ spectrum ℂ (Kraus.mapLM b₁), z ≠ 1 → ‖z‖ ≤ q)
+    (hb₂Spec : ∀ z ∈ spectrum ℂ (Kraus.mapLM b₂), z ≠ 1 → ‖z‖ ≤ q)
     {K₁ : Matrix (Fin k₁) (Fin E) ℂ} {K₂ : Matrix (Fin k₂) (Fin E) ℂ}
     (hK₁ : K₁.IsIsometry) (hK₂ : K₂.IsIsometry)
     (hSupp₁ : K₁ * K₁ᴴ = hτ₁PSD.supportProj) (hSupp₂ : K₂ * K₂ᴴ = hτ₂PSD.supportProj)
@@ -758,9 +758,9 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
     hσ₂Tr hb₂Lim hτ₂Lim hb₂U hτ₂Fix hτ₂Tr hb₂Dim hb₂Spec
   let N₀ := max N₁ N₂
   let R₁ : ℕ → ℕ → Matrix (Fin k₁) (Fin k₁) ℂ →L[ℂ] Matrix (Fin k₁) (Fin k₁) ℂ :=
-    fun n a ↦ Φ₁ (Kraus.transferMap (B₁ n) ^ a - unitalStationaryProj (σ₁ n))
+    fun n a ↦ Φ₁ (Kraus.mapLM (B₁ n) ^ a - unitalStationaryProj (σ₁ n))
   let R₂ : ℕ → ℕ → Matrix (Fin k₂) (Fin k₂) ℂ →L[ℂ] Matrix (Fin k₂) (Fin k₂) ℂ :=
-    fun n a ↦ Φ₂ (Kraus.transferMap (B₂ n) ^ a - unitalStationaryProj (σ₂ n))
+    fun n a ↦ Φ₂ (Kraus.mapLM (B₂ n) ^ a - unitalStationaryProj (σ₂ n))
   have hR₁Bd : ∀ n, N₀ ≤ n → ∀ a : ℕ, ‖R₁ n a‖ ≤ C₁bd * q' ^ a :=
     fun n hn ↦ hR₁Bd0 n ((le_max_left _ _).trans hn)
   have hR₂Bd : ∀ n, N₀ ≤ n → ∀ a : ℕ, ‖R₂ n a‖ ≤ C₂bd * q' ^ a :=
@@ -782,14 +782,14 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
   let L₁ : ℕ → ℂ := fun n ↦
     (σ₂ n * P₂).trace * (σ₁ n * bondTransfer (B₁ n) (B₂ n) X (hShift n) 1).trace +
     (∑' a : ℕ, (σ₂ n * P₂).trace * (σ₁ n * bondTransfer (B₁ n) (B₁ n) 1 (hShift n)
-      ((Kraus.transferMap (B₁ n) ^ a - unitalStationaryProj (σ₁ n)) P₁)).trace) +
-    (∑' a : ℕ, (σ₁ n * P₁).trace * (σ₂ n * (Y * (Kraus.transferMap (B₁ n) ^ a -
+      ((Kraus.mapLM (B₁ n) ^ a - unitalStationaryProj (σ₁ n)) P₁)).trace) +
+    (∑' a : ℕ, (σ₁ n * P₁).trace * (σ₂ n * (Y * (Kraus.mapLM (B₁ n) ^ a -
       unitalStationaryProj (σ₁ n)) (bondTransfer (B₁ n) (B₁ n) 1 (hShift n) 1) * Yᴴ)).trace)
   let L₂ : ℕ → ℂ := fun n ↦
     (σ₁ n * P₁).trace * (σ₂ n * bondTransfer (B₂ n) (B₁ n) Y (hShift n) 1).trace +
     (∑' a : ℕ, (σ₁ n * P₁).trace * (σ₂ n * bondTransfer (B₂ n) (B₂ n) 1 (hShift n)
-      ((Kraus.transferMap (B₂ n) ^ a - unitalStationaryProj (σ₂ n)) P₂)).trace) +
-    (∑' a : ℕ, (σ₂ n * P₂).trace * (σ₁ n * (X * (Kraus.transferMap (B₂ n) ^ a -
+      ((Kraus.mapLM (B₂ n) ^ a - unitalStationaryProj (σ₂ n)) P₂)).trace) +
+    (∑' a : ℕ, (σ₂ n * P₂).trace * (σ₁ n * (X * (Kraus.mapLM (B₂ n) ^ a -
       unitalStationaryProj (σ₂ n)) (bondTransfer (B₂ n) (B₂ n) 1 (hShift n) 1) * Xᴴ)).trace)
   have hStep : ∀ n, N₀ ≤ n →
       Δ * (2 * ((σ₁ n * P₁).trace * (σ₂ n * P₂).trace).re) ≤ 4 * (L₁ n + L₂ n).re := by
@@ -910,7 +910,7 @@ theorem injective_limit_block_matching_of_uniform_gap {d s : ℕ} {D₀ k E : Fi
     {C : ∀ x : Fin s, MPSTensor d (E x)}
     (hC : ∀ x i, C x i = (K x)ᴴ * b x i * K x)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
-    (hSpecB : ∀ n x, ∀ z ∈ spectrum ℂ (Kraus.transferMap (B n x)), z ≠ 1 → ‖z‖ ≤ q) :
+    (hSpecB : ∀ n x, ∀ z ∈ spectrum ℂ (Kraus.mapLM (B n x)), z ≠ 1 → ‖z‖ ≤ q) :
     ∃ (σ : Equiv.Perm (Fin s)) (hdim : ∀ x, E x = D₀ (σ x))
       (ω : Fin s → ℂ) (U : ∀ x, Matrix.unitaryGroup (Fin (D₀ (σ x))) ℂ),
       (∀ x, ‖ω x‖ = 1) ∧

@@ -190,8 +190,8 @@ approximating state (`approximatingMPVState_eq_state_treeMERA`). -/
 theorem exists_state_treeMERA_approximationError_le [NeZero D] (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A) (h2 : Kraus.IsInjective (Kraus.block A 2))
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (hfix : Kraus.transferMap A σ = σ) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ t) :
+    (hfix : Kraus.mapLM A σ = σ) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ t) :
     ∃ C : ℝ, 0 < C ∧ ∀ (u : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)
       (hu : u ∈ Matrix.unitaryGroup (Fin D × Fin D) ℂ), (∀ p, u p (0, 0) = fixedPointPair σ p) →
       ∀ ε : ℝ, 0 < ε → ∀ (k M : ℕ) [NeZero M],
@@ -228,8 +228,8 @@ and if `k ≥ 1` the threshold fails at `k - 1`, so `2^k < x`. -/
 theorem exists_state_treeMERA_approximationError_le_and_le_logb [NeZero D] (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A) (h2 : Kraus.IsInjective (Kraus.block A 2))
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (hfix : Kraus.transferMap A σ = σ) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ t) :
+    (hfix : Kraus.mapLM A σ = σ) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ t) :
     ∃ C : ℝ, 0 < C ∧ ∀ (u : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)
       (hu : u ∈ Matrix.unitaryGroup (Fin D × Fin D) ℂ), (∀ p, u p (0, 0) = fixedPointPair σ p) →
       ∀ ε : ℝ, 0 < ε → ∀ (M : ℕ) [NeZero M], ∃ k : ℕ,

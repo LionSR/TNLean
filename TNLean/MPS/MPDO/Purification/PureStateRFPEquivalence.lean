@@ -41,7 +41,7 @@ private theorem physTraceTransfer_doubledTensor (A : MPSTensor d D) :
     Matrix.reindex finProdFinEquiv.symm finProdFinEquiv.symm
         (physTraceTransfer (doubledTensor A)) =
       Matrix.reindex (Equiv.prodComm (Fin D) (Fin D))
-        (Equiv.prodComm (Fin D) (Fin D)) (transferMatrix (Kraus.transferMap A)) := by
+        (Equiv.prodComm (Fin D) (Fin D)) (transferMatrix (Kraus.mapLM A)) := by
   ext ⟨i, j⟩ ⟨k, l⟩
   simp only [physTraceTransfer, doubledTensor, transferMatrix_apply, Kraus.transferMap_apply,
     Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.sum_apply,
@@ -200,8 +200,8 @@ private theorem isTransferIdempotent_of_doubledTensor_isRFPViaTS
       Matrix.reindex finProdFinEquiv.symm finProdFinEquiv.symm
         (physTraceTransfer (doubledTensor A)) at hreindex
   rw [physTraceTransfer_doubledTensor] at hreindex
-  have htransfer : transferMatrix (Kraus.transferMap A) * transferMatrix (Kraus.transferMap A) =
-      transferMatrix (Kraus.transferMap A) := by
+  have htransfer : transferMatrix (Kraus.mapLM A) * transferMatrix (Kraus.mapLM A) =
+      transferMatrix (Kraus.mapLM A) := by
     apply (Matrix.reindexAlgEquiv ℂ ℂ (Equiv.prodComm (Fin D) (Fin D))).injective
     rw [map_mul]
     exact hreindex

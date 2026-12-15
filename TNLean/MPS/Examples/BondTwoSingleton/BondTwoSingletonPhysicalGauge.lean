@@ -390,7 +390,7 @@ def gaugeDeformedSymbolTensor (a : Fin 4) : MPSTensor 4 1 :=
     (1 : Matrix (Fin 1) (Fin 1) ℂ)
 
 private theorem gaugeDeformedSymbolTensor_transferMap (a : Fin 4) :
-    Kraus.transferMap (gaugeDeformedSymbolTensor a) = LinearMap.id := by
+    Kraus.mapLM (gaugeDeformedSymbolTensor a) = LinearMap.id := by
   apply LinearMap.ext
   intro X
   ext x y

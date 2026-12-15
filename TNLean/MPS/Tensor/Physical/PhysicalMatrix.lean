@@ -94,7 +94,7 @@ map: `(Bᴴ B)_{(α,β),(α',β')} = E_B(|β'⟩⟨β|)_{α' α}`.
 arXiv:2307.01696, eq. (8): `E_B` is `P† P = B† B` with legs regrouped. -/
 theorem conjTranspose_physicalMatrix_mul_apply (B : MPTensor α (Fin D)) (a b : Fin D × Fin D) :
     ((physicalMatrix B)ᴴ * physicalMatrix B) a b =
-      Kraus.transferMap B (Matrix.single b.2 a.2 1) b.1 a.1 := by
+      Kraus.mapLM B (Matrix.single b.2 a.2 1) b.1 a.1 := by
   rw [conjTranspose_physicalMatrix_mul_physicalMatrix_apply, Kraus.mixedMapLM_self]
 
 omit [Fintype α] in

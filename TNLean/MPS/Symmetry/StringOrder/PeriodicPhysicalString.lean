@@ -41,14 +41,14 @@ assumed: the rate follows from the faithful canonical spectral gap.
 Source: arXiv:0802.0447, `MPS`, `SOPMP`, and lines 241–255. -/
 theorem canonical_trace_mul_transfer_pow_le_geometric
     [NeZero D] (A : MPSTensor d D)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
-    (hPrim : IsPrimitive (Kraus.transferMap A))
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+    (hPrim : IsPrimitive (Kraus.mapLM A))
     (Λ : Mat) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1) :
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1) :
     ∃ r : ℝ, 0 < r ∧ r < 1 ∧ ∀ F : Module.End ℂ Mat,
       ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, 1 ≤ N →
-        ‖LinearMap.trace ℂ Mat (F * Kraus.transferMap A ^ N) -
+        ‖LinearMap.trace ℂ Mat (F * Kraus.mapLM A ^ N) -
           Matrix.trace (Λ * F 1)‖ ≤ C * r ^ N := by
   let : TopologicalSpace Mat :=
     (inferInstance : NormedAddCommGroup Mat).toUniformSpace.toTopologicalSpace
@@ -73,10 +73,10 @@ theorem canonical_trace_mul_transfer_pow_le_geometric
     rw [hFP, LinearMap.trace_smulRight]
     rfl
   refine ⟨M * C, mul_pos hM hC, fun N hN => ?_⟩
-  have hid : LinearMap.trace ℂ Mat (F * Kraus.transferMap A ^ N) -
+  have hid : LinearMap.trace ℂ Mat (F * Kraus.mapLM A ^ N) -
       Matrix.trace (Λ * F 1) =
-        ℓ (Module.End.toContinuousLinearMap Mat (Kraus.transferMap A ^ N - P)) := by
-    change _ = LinearMap.trace ℂ Mat (F * (Kraus.transferMap A ^ N - P))
+        ℓ (Module.End.toContinuousLinearMap Mat (Kraus.mapLM A ^ N - P)) := by
+    change _ = LinearMap.trace ℂ Mat (F * (Kraus.mapLM A ^ N - P))
     rw [mul_sub, map_sub, htrace]
   rw [hid]
   exact (hℓ _).trans (by
@@ -87,12 +87,12 @@ transfer segment converges to its stationary boundary value. Source:
 arXiv:0802.0447, `SOPMP`, lines 176–181. -/
 private theorem canonical_trace_mul_transfer_pow_tendsto
     [NeZero D] (A : MPSTensor d D)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
-    (hPrim : IsPrimitive (Kraus.transferMap A))
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+    (hPrim : IsPrimitive (Kraus.mapLM A))
     (Λ : Mat) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1) (F : Module.End ℂ Mat) :
-    Tendsto (fun n => LinearMap.trace ℂ Mat (F * Kraus.transferMap A ^ n)) atTop
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1) (F : Module.End ℂ Mat) :
+    Tendsto (fun n => LinearMap.trace ℂ Mat (F * Kraus.mapLM A ^ n)) atTop
       (nhds (Matrix.trace (Λ * F 1))) := by
   obtain ⟨r, hr, hr1, hbound⟩ := canonical_trace_mul_transfer_pow_le_geometric
     A hIrr hPrim Λ hΛpos hΛtr hΛfix hNorm
@@ -153,10 +153,10 @@ section PureCanonical
 
 variable [NeZero D] (A : MPSTensor d D)
   (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-  (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-  (hNorm : Kraus.transferMap A 1 = 1)
+  (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+  (hNorm : Kraus.mapLM A 1 = 1)
   (hPure : ∀ (ev : ℂ) (X : Matrix (Fin D) (Fin D) ℂ),
-    X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+    X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
     ev = 1 ∧ ∃ c : ℂ, X = c • 1)
 
 include Λ hΛpos hΛtr hΛfix hNorm hPure
@@ -172,7 +172,7 @@ theorem pureCanonical_mpvState_inner_self_tendsto_one :
   obtain ⟨hIrr, hPrim⟩ := pureCanonical_isIrreducibleMap_and_isPrimitive
     A Λ hΛpos hΛfix hNorm hPure
   have hlim : Tendsto
-      (fun L : ℕ => LinearMap.trace ℂ Mat (Kraus.transferMap A ^ L))
+      (fun L : ℕ => LinearMap.trace ℂ Mat (Kraus.mapLM A ^ L))
       atTop (nhds (1 : ℂ)) := by
     simpa only [one_mul, Module.End.one_apply, Matrix.mul_one, hΛtr] using
       canonical_trace_mul_transfer_pow_tendsto

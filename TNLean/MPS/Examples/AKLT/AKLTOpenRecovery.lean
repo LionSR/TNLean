@@ -275,7 +275,7 @@ private lemma akltCartesianNormalized_conjTranspose (i : Fin 3) :
 /-- Exact open AKLT transfer channel `E(X) = ½ Tr(X) I - (1/3)(X - ½ Tr(X) I)`.
 Source: `docs/formalization/degenerate-ground-projector-recovery.md`, line 27. -/
 theorem akltCartesianNormalized_transferMap_eq (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    Kraus.transferMap akltCartesianNormalized X =
+    Kraus.mapLM akltCartesianNormalized X =
       (1 / 2 : ℂ) • (X.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ)) -
         (1 / 3 : ℂ) • (X - (1 / 2 : ℂ) • (X.trace • 1)) := by
   ext a b; simp only [Kraus.transferMap_apply, Fin.sum_univ_three,
@@ -291,7 +291,7 @@ theorem akltCartesianNormalized_transferMap_eq (X : Matrix (Fin 2) (Fin 2) ℂ) 
 /-- Exact `N`-fold iterate `E^N(X) = ½ Tr(X) I + (-1/3)^N (X - ½ Tr(X) I)`.
 Source: `docs/formalization/degenerate-ground-projector-recovery.md`, line 27. -/
 theorem akltCartesianNormalized_transferMap_pow (N : ℕ) (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    (Kraus.transferMap akltCartesianNormalized ^ N) X =
+    (Kraus.mapLM akltCartesianNormalized ^ N) X =
       (1 / 2 : ℂ) • (X.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ)) +
         ((-1 / 3 : ℂ) ^ N) • (X - (1 / 2 : ℂ) • (X.trace • 1)) := by
   induction N with
@@ -322,7 +322,7 @@ theorem akltCap_compression_quadratic_form (M : Matrix (Fin 2) (Fin 2) ℂ) :
       (8 / 9 : ℝ) * ‖toEuclid
         (M - ((1 / 2 : ℂ) * M.trace) • (1 : Matrix (Fin 2) (Fin 2) ℂ))‖ ^ 2 := by
   set W := akltCapEdgeIsometry; set X := akltCapPreVector M
-  let E := Kraus.transferMap akltCartesianNormalized
+  let E := Kraus.mapLM akltCartesianNormalized
   have hWX : ∀ N, Wᴴ * akltCapPreVector N = E N := fun N => by
     ext a b; simp only [Matrix.mul_apply, Fintype.sum_prod_type, conjTranspose_apply, W, E,
       akltCapEdgeIsometry, akltCapPreVector, of_apply, Kraus.transferMap_apply, Matrix.sum_apply]
@@ -370,7 +370,7 @@ private def finSuccEquiv (α : Type*) (n : ℕ) : (Fin (n + 1) → α) ≃ α ×
 private lemma akltWordSum_eq_transferMap_pow (N : ℕ) (X : Matrix (Fin 2) (Fin 2) ℂ) :
     ∑ σ : Fin N → Fin 3, Kraus.evalWord akltCartesianNormalized (List.ofFn σ) * X *
         (Kraus.evalWord akltCartesianNormalized (List.ofFn σ))ᴴ =
-      (Kraus.transferMap akltCartesianNormalized ^ N) X := by
+      (Kraus.mapLM akltCartesianNormalized ^ N) X := by
   induction N with
   | zero => simp
   | succ n ih =>
@@ -427,7 +427,7 @@ theorem akltCapDensity_eq_bell_decomp (N : ℕ) : let t : ℝ := (-1 / 3 : ℝ) 
         (((1 - t) / 4 : ℝ) : ℂ) • (1 - akltBellProj) := by
   intro t; ext ⟨a, b⟩ ⟨a', b'⟩
   have hent : akltCapDensity N (a, b) (a', b') = (1 / 2 : ℂ) *
-      ((Kraus.transferMap akltCartesianNormalized ^ N) (Matrix.single b b' (1 : ℂ))) a a' := by
+      ((Kraus.mapLM akltCartesianNormalized ^ N) (Matrix.single b b' (1 : ℂ))) a a' := by
     rw [← akltWordSum_eq_transferMap_pow]
     simp only [akltCapDensity, pureMarginalAD, partialTraceRight_apply, vecMulVec_apply,
       akltCappedRowState, Pi.star_apply, Matrix.sum_apply, Finset.mul_sum]

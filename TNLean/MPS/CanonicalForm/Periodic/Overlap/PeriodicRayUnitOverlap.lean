@@ -59,9 +59,9 @@ one. Source context: arXiv:1010.3732, Appendix C, lines 2653–2717. The transfe
 spectral bound is an explicit auxiliary hypothesis. -/
 theorem norm_mpvState_tendsto_one_of_transfer_spectrum
     {α : Type*} [Fintype α] {D : ℕ} [NeZero D] (A : MPTensor α (Fin D)) (hUnital : Kraus.IsUnital A)
-    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap A) 1) = 1)
+    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1)
     (q : ℝ) (hq : 0 ≤ q) (hqOne : q < 1)
-    (hspec : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q) :
+    (hspec : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q) :
     Tendsto (fun N => ‖mpvState A N‖) atTop (𝓝 (1 : ℝ)) := by
   have hDiff : Tendsto (fun N => ‖mpvState A N‖ ^ 2 - 1) atTop (𝓝 (0 : ℝ)) := by
     apply squeeze_zero_norm' (a := fun N => (D * D - 1 : ℕ) * q ^ N)

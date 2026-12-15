@@ -98,11 +98,11 @@ theorem isPeriodic_kraus_isometry [DecidableEq α]
     (hB : IsPeriodic p B) :
     IsPeriodic p (fun τ : ι => ∑ σ : α, W τ σ • B σ) := by
   let C : MPTensor ι (Fin D) := fun τ => ∑ σ : α, W τ σ • B σ
-  have hEq : Kraus.transferMap C = Kraus.transferMap B := by
+  have hEq : Kraus.mapLM C = Kraus.mapLM B := by
     simpa [C] using transferMap_kraus_isometry B W hW
-  have hIrrMapB : IsIrreducibleMap (Kraus.transferMap B) :=
+  have hIrrMapB : IsIrreducibleMap (Kraus.mapLM B) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB.irreducible
-  have hIrrMapC : IsIrreducibleMap (Kraus.transferMap C) := by
+  have hIrrMapC : IsIrreducibleMap (Kraus.mapLM C) := by
     simpa [hEq] using hIrrMapB
   refine ⟨Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM C hIrrMapC,
     isLeftCanonical_kraus_isometry B W hW hB.leftCanonical,
@@ -237,8 +237,8 @@ theorem pRefinementCanonicalization_pullback
     ∃ (A : MPSTensor d D)
       (W : Matrix (Fin p → Fin d) (Fin d) ℂ),
       Wᴴ * W = 1 ∧
-      Kraus.transferMap (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ) =
-        Kraus.transferMap B ∧
+      Kraus.mapLM (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ) =
+        Kraus.mapLM B ∧
       SameMPV (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)
         (Kraus.block A p) := by
   rcases hRefine with ⟨A, W, hW, hCoeff⟩
@@ -268,8 +268,8 @@ theorem pRefinementCanonicalization_pullback_of_irreducibleForm
       (_ : IsIrreducibleForm
         (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)),
       Wᴴ * W = 1 ∧
-      Kraus.transferMap (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ) =
-        Kraus.transferMap B ∧
+      Kraus.mapLM (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ) =
+        Kraus.mapLM B ∧
       SameMPV (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)
         (Kraus.block A p) := by
   obtain ⟨A, W, hW, hTransfer, hSame⟩ :=
@@ -296,9 +296,9 @@ theorem thm_4_1_p_refinement_forward_witness
     (B : MPTensor α (Fin D)) (p : ℕ)
     (A : MPTensor α (Fin D))
     (hA_norm : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hTransferEq : Kraus.transferMap B = Kraus.transferMap (Kraus.block A p)) :
-    IsPDivisibleChannel (Kraus.transferMap B) p :=
-  ⟨Kraus.transferMap A, Kraus.isChannel_mapLM A hA_norm, by
+    (hTransferEq : Kraus.mapLM B = Kraus.mapLM (Kraus.block A p)) :
+    IsPDivisibleChannel (Kraus.mapLM B) p :=
+  ⟨Kraus.mapLM A, Kraus.isChannel_mapLM A hA_norm, by
     rw [hTransferEq, Kraus.transferMap_block]⟩
 
 end Theorem41Forward

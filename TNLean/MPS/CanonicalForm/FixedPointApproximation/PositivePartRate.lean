@@ -115,9 +115,9 @@ arXiv:2103.13367, the decomposition `τ_AA = τ_BB + R` before eq. `eq:differenc
 Jordan blocks of the subleading eigenvalues. -/
 theorem norm_le_of_hasEigenvalue_transferMap_sub_fixedPointProj (A : MPSTensor d D)
     (hN : IsNormalTensor A) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hσ : σ.PosDef) (htr : σ.trace ≠ 0) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
-    {z : ℂ} (hz : Module.End.HasEigenvalue (Kraus.transferMap A - fixedPointProj σ htr) z) :
+    (hσ : σ.PosDef) (htr : σ.trace ≠ 0) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    {z : ℂ} (hz : Module.End.HasEigenvalue (Kraus.mapLM A - fixedPointProj σ htr) z) :
     ‖z‖ < 1 ∧ ‖z‖ ≤ ‖lam₂‖ := by
   have : NeZero D := ⟨hN.bondDim_ne_zero⟩
   classical
@@ -128,7 +128,7 @@ theorem norm_le_of_hasEigenvalue_transferMap_sub_fixedPointProj (A : MPSTensor d
     htr hN.primitive_transfer z hz, ?_⟩
   obtain ⟨X, hX⟩ := hz.exists_hasEigenvector
   have hNX := Module.End.mem_eigenspace_iff.mp hX.1
-  have hEX : Kraus.transferMap A X = z • X + fixedPointProj σ htr X := by
+  have hEX : Kraus.mapLM A X = z • X + fixedPointProj σ htr X := by
     rw [← sub_eq_iff_eq_add]; exact hNX
   by_cases htrX : X.trace = 0
   · have hPX : fixedPointProj σ htr X = 0 := by simp [fixedPointProj, htrX]
@@ -157,11 +157,11 @@ the `q`-blocked transfer matrix. Here the unblocked `E_A^n` is bounded directly,
 polynomial prefactor `Λ` is absorbed into the rate `e^{-γ/ξ} > |λ₂|`. -/
 theorem exists_norm_transferMap_pow_sub_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
-    (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (X : Matrix (Fin D) (Fin D) ℂ),
-      ‖(Kraus.transferMap A ^ n) X - X.trace • σ‖ ≤
+      ‖(Kraus.mapLM A ^ n) X - X.trace • σ‖ ≤
         C * Real.exp (-γ / correlationLength lam₂) ^ n * ‖X‖ := by
   classical
   have : NeZero D := ⟨by rintro rfl; simp at htr⟩
@@ -170,7 +170,7 @@ theorem exists_norm_transferMap_pow_sub_le (A : MPSTensor d D) (hN : Kraus.IsNor
   have htr' : σ.trace ≠ 0 := by simp [htr]
   let Φ : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) ≃ₐ[ℂ] _ :=
     Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
-  let N := Kraus.transferMap A - fixedPointProj σ htr'
+  let N := Kraus.mapLM A - fixedPointProj σ htr'
   set x := Real.exp (-γ / correlationLength lam₂)
   let r : ℝ≥0 := ⟨x, by positivity⟩
   have hrad : spectralRadius ℂ (Φ N) < (r : ℝ≥0∞) := by
@@ -191,9 +191,9 @@ theorem exists_norm_transferMap_pow_sub_le (A : MPSTensor d D) (hN : Kraus.IsNor
     calc ‖X - fixedPointProj σ htr' X‖ ≤ ‖X‖ + ‖P' X‖ := norm_sub_le _ _
       _ ≤ ‖X‖ + ‖P'‖ * ‖X‖ := by gcongr; exact P'.le_opNorm X
       _ ≤ (C₀ + (1 + ‖P'‖)) * ‖X‖ := by nlinarith [norm_nonneg X]
-  · have hpow := pow_eq_fixedPointProj_add_compl_pow (E := Kraus.transferMap A) htr' hCh.tp
+  · have hpow := pow_eq_fixedPointProj_add_compl_pow (E := Kraus.mapLM A) htr' hCh.tp
       hfix hn
-    calc ‖(Kraus.transferMap A ^ n) X - X.trace • σ‖ = ‖((Φ N) ^ n) X‖ := by
+    calc ‖(Kraus.mapLM A ^ n) X - X.trace • σ‖ = ‖((Φ N) ^ n) X‖ := by
           rw [hpow, ← hPX, LinearMap.add_apply, add_sub_cancel_left, ← map_pow]; rfl
       _ ≤ C₀ * (r : ℝ) ^ n * ‖X‖ := hgeom n X
       _ ≤ (C₀ + (1 + ‖P'‖)) * x ^ n * ‖X‖ := by
@@ -257,8 +257,8 @@ theorem exists_norm_gram_transferMatrix_sub_le_of_entries (D : ℕ) :
       (G : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ),
       (∀ a b, G a b = T (Matrix.single b.2 a.2 1) b.1 a.1) →
       (‖(physicalMatrix A)ᴴ * physicalMatrix A - G‖ ≤
-        K * ‖transferMatrix (Kraus.transferMap A) - transferMatrix T‖) ∧
-      (‖transferMatrix (Kraus.transferMap A) - transferMatrix T‖ ≤
+        K * ‖transferMatrix (Kraus.mapLM A) - transferMatrix T‖) ∧
+      (‖transferMatrix (Kraus.mapLM A) - transferMatrix T‖ ≤
         K * ‖(physicalMatrix A)ᴴ * physicalMatrix A - G‖) := by
   classical
   let R : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ →ₗ[ℂ]
@@ -272,14 +272,14 @@ theorem exists_norm_gram_transferMatrix_sub_le_of_entries (D : ℕ) :
     (Rc.le_opNorm X).trans (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg X))
   refine ⟨‖Rc‖ + 1, by positivity, fun {α} _ A T G hG => ?_⟩
   have hgram : (physicalMatrix A)ᴴ * physicalMatrix A - G =
-      Rc (transferMatrix (Kraus.transferMap A) - transferMatrix T) := by
+      Rc (transferMatrix (Kraus.mapLM A) - transferMatrix T) := by
     ext a b
     rw [Matrix.sub_apply, conjTranspose_physicalMatrix_mul_apply, hG]
     rfl
   constructor
   · rw [hgram]
     exact hbound _
-  · have hinv : transferMatrix (Kraus.transferMap A) - transferMatrix T =
+  · have hinv : transferMatrix (Kraus.mapLM A) - transferMatrix T =
         Rc ((physicalMatrix A)ᴴ * physicalMatrix A - G) := by
       rw [hgram]
       rfl
@@ -301,10 +301,10 @@ theorem exists_norm_gram_transferMatrix_sub_le (D : ℕ) :
       (σ : Matrix (Fin D) (Fin D) ℂ), σ.PosSemidef →
       (‖(physicalMatrix A)ᴴ * physicalMatrix A -
           σᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤
-        K * ‖transferMatrix (Kraus.transferMap A) -
-          transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖) ∧
-      (‖transferMatrix (Kraus.transferMap A) -
-          transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤
+        K * ‖transferMatrix (Kraus.mapLM A) -
+          transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖) ∧
+      (‖transferMatrix (Kraus.mapLM A) -
+          transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤
         K * ‖(physicalMatrix A)ᴴ * physicalMatrix A -
           σᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)‖) := by
   obtain ⟨K, hK, h⟩ := exists_norm_gram_transferMatrix_sub_le_of_entries D
@@ -320,15 +320,15 @@ arXiv:2103.13367, Supplemental Material, eqs. (19) and (21) (`τ_AA = τ_BB + R`
 lower lines as input). -/
 theorem exists_norm_gram_block_sub_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
-    (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ q : ℕ,
       ‖(physicalMatrix (Kraus.block A q))ᴴ * physicalMatrix (Kraus.block A q) -
           σᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤
         K * Real.exp (-γ / correlationLength lam₂) ^ q := by
   obtain ⟨C, hC, hgap⟩ := exists_norm_transferMap_pow_sub_le A hN hA hσ htr hfix hlam hγ0 hγ
-  obtain ⟨K, hK, h⟩ := exists_norm_le_of_entry_eq_pow_sub (Kraus.transferMap A) σ hC.le hgap
+  obtain ⟨K, hK, h⟩ := exists_norm_le_of_entry_eq_pow_sub (Kraus.mapLM A) σ hC.le hgap
     (fun (a b : Fin D × Fin D) => Matrix.single b.2 a.2 (1 : ℂ))
     (fun _ b => b.1) (fun a _ => a.1)
   refine ⟨K, hK, fun q => h q _ fun a b => ?_⟩
@@ -359,8 +359,8 @@ matrices; eqs. (S33)–(S38) there extend it to the remaining normal tensors at 
 length larger than `ξ`. -/
 theorem exists_norm_polarPos_block_sub_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
-    (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ q : ℕ,
       ‖Matrix.polarPos (physicalMatrix (Kraus.block A q)) -

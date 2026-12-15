@@ -615,14 +615,14 @@ lemma sectorTensor_proportional_of_blockedMatch
     fun k => sum_cornerLetter_star_mul P A hP_proj (fun j => by
       have h := hPA_shift (-(j + 1))
       have hsource : -(j + 1) + 1 = -j := by abel
-      change Kraus.transferMap (fun i => (A i)ᴴ) (PA (-(j + 1) + 1)) = PA (-(j + 1)) at h
+      change Kraus.mapLM (fun i => (A i)ᴴ) (PA (-(j + 1) + 1)) = PA (-(j + 1)) at h
       rw [hsource] at h
       simpa only [Kraus.transferMap_apply, Matrix.conjTranspose_conjTranspose, P] using h) k
   have hQcorner_norm : ∀ k, ∑ i, (cornerLetter Q B k i)ᴴ * cornerLetter Q B k i = Q (k + 1) :=
     fun k => sum_cornerLetter_star_mul Q B hQ_proj (fun j => by
       have h := hPB_shift (-(j + 1))
       have hsource : -(j + 1) + 1 = -j := by abel
-      change Kraus.transferMap (fun i => (B i)ᴴ) (PB (-(j + 1) + 1)) = PB (-(j + 1)) at h
+      change Kraus.mapLM (fun i => (B i)ᴴ) (PB (-(j + 1) + 1)) = PB (-(j + 1)) at h
       rw [hsource] at h
       simpa only [Kraus.transferMap_apply, Matrix.conjTranspose_conjTranspose, Q] using h) k
   have hT_norm : ∀ k, ∑ i, (T k i)ᴴ * T k i = P (k + 1) :=

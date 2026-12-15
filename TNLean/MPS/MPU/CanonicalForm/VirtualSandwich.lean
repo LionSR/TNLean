@@ -83,8 +83,8 @@ This identity requires no invertibility or projection hypotheses. -/
 theorem transferMap_virtualSandwich [Fintype α]
     (A : Matrix (Fin D) (Fin D) ℂ) (U : MPTensor (α × α) (Fin D))
     (B X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (virtualSandwich A U B) X =
-      A * Kraus.transferMap U (B * X * Bᴴ) * Aᴴ := by
+    Kraus.mapLM (virtualSandwich A U B) X =
+      A * Kraus.mapLM U (B * X * Bᴴ) * Aᴴ := by
   simp only [Kraus.transferMap_apply, virtualSandwich, Matrix.conjTranspose_mul,
     Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc]
 

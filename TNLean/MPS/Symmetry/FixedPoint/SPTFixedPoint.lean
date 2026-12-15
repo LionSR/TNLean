@@ -144,7 +144,7 @@ private lemma sum_pair {M : Type*} [AddCommMonoid M] (f : Fin D × Fin D → M) 
 (`Papers/2011.12127/TN-Review-main.tex` line 1157): the transfer matrix is a
 rank-one projector. -/
 theorem transferMap_sptFixedPointTensor (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (sptFixedPointTensor D) X = ((D : ℂ)⁻¹ * X.trace) • 1 := by
+    Kraus.mapLM (sptFixedPointTensor D) X = ((D : ℂ)⁻¹ * X.trace) • 1 := by
   classical
   rw [Kraus.transferMap_apply]
   ext x y
@@ -177,8 +177,8 @@ theorem sptFixedPointTensor_isTransferIdempotent :
 the identity.  Source: arXiv:2011.12127, §III.A
 (`Papers/2011.12127/TN-Review-main.tex` line 1157). -/
 theorem finrank_range_transferMap_sptFixedPointTensor [NeZero D] :
-    Module.finrank ℂ (LinearMap.range (Kraus.transferMap (sptFixedPointTensor D))) = 1 := by
-  have hrange : LinearMap.range (Kraus.transferMap (sptFixedPointTensor D)) =
+    Module.finrank ℂ (LinearMap.range (Kraus.mapLM (sptFixedPointTensor D))) = 1 := by
+  have hrange : LinearMap.range (Kraus.mapLM (sptFixedPointTensor D)) =
       Submodule.span ℂ {(1 : Matrix (Fin D) (Fin D) ℂ)} := by
     apply le_antisymm
     · rintro _ ⟨X, rfl⟩

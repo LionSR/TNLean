@@ -275,9 +275,9 @@ and a unitary with scalar square is a scalar multiple of a Hermitian matrix.
 Source: `docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`,
 paragraph "When closure holds". -/
 theorem exists_isHermitian_smul_bondOneActionGauge
-    {A : MPSTensor d D} (hA : Kraus.IsInjective A) (hNorm : Kraus.transferMap A 1 = 1)
+    {A : MPSTensor d D} (hA : Kraus.IsInjective A) (hNorm : Kraus.mapLM A 1 = 1)
     {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ) {T : MPOTensor d 1}
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ) {T : MPOTensor d 1}
     (hu : physicalSlice T 0 0 ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hu2 : physicalSlice T 0 0 * physicalSlice T 0 0 = 1)
     {V : Fin 1 → Matrix (Fin D) (Fin (1 * D)) ℂ} {W : Fin 1 → Matrix (Fin (1 * D)) (Fin D) ℂ}

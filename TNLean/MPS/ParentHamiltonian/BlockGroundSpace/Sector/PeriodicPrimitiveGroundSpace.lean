@@ -176,7 +176,7 @@ theorem IsPeriodic.exists_cyclic_primitive_sector_resolution
     hTransfer, hMul, hStar, hdim, hLetter, hiso, hV, hEmbed⟩ :=
     exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_isPeriodic A hA
   have hcycle' : ∀ k : Fin m,
-      Kraus.transferMap (fun i => (A i)ᴴ) (P (k + 1)) = P k := by
+      Kraus.mapLM (fun i => (A i)ᴴ) (P (k + 1)) = P k := by
     intro k
     simpa [cyclicNextOfPos, Fin.add_def] using hcycle k
   have hData : IsCyclicSectorDecomp A B :=

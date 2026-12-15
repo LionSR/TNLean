@@ -715,7 +715,7 @@ private theorem core_twoSided_raw_sourceFactor_transport [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {k : ℕ} (hk : D * D ≤ k)
     {L R : Matrix (Fin D) (Fin D) ℂ} (hL : L.PosSemidef) (hR : R.PosSemidef)
-    (hT : ∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp k)) X =
+    (hT : ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp k)) X =
       Matrix.trace (L * X) • R)
     (hrStab : r[virtualSandwich L (U.blockOp k) R] = r[U.blockOp k])
     (hℓStab : ℓ[virtualSandwich L (U.blockOp k) R] = ℓ[U.blockOp k])
@@ -766,7 +766,7 @@ theorem IsMPU.exists_twoSided_raw_sourceFactor_transport_to_canonicalFormII_of_t
     [Nonempty α] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {k : ℕ} (hk : 3 * D * D ≤ k)
     {L R : Matrix (Fin D) (Fin D) ℂ} (hL : L.PosSemidef) (hR : R.PosSemidef)
-    (hT : ∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp k)) X =
+    (hT : ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp k)) X =
       Matrix.trace (L * X) • R)
     (S₁ : SourceCutSVD (sourceCutM₁ (U.blockOp k)) r[U.blockOp k])
     (S₂ : SourceCutSVD (sourceCutM₂ (U.blockOp k)) ℓ[U.blockOp k])
@@ -786,7 +786,7 @@ Holds for every bond dimension $D \ge 1$ (including $D = 1$). -/
 theorem IsMPU.exists_twoSided_raw_sourceFactor_transport_to_canonicalFormII_pow_four
     [Nonempty α] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {L R : Matrix (Fin D) (Fin D) ℂ} (hL : L.PosSemidef) (hR : R.PosSemidef)
-    (hT : ∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp (D ^ 4))) X =
+    (hT : ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp (D ^ 4))) X =
       Matrix.trace (L * X) • R)
     (S₁ : SourceCutSVD (sourceCutM₁ (U.blockOp (D ^ 4))) r[U.blockOp (D ^ 4)])
     (S₂ : SourceCutSVD (sourceCutM₂ (U.blockOp (D ^ 4))) ℓ[U.blockOp (D ^ 4)])

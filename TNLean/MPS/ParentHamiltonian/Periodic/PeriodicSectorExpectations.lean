@@ -299,7 +299,7 @@ arXiv:cond-mat/9410110, lines 825--836. -/
 theorem blockedQuasiLocalExpectation_quasiLocalTranslation
     (B : MPTensor (Fin L → α) (Fin D))
     (hTP : ∑ i, (B i)ᴴ * B i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hρ : ρ.PosSemidef) (hfix : Kraus.transferMap B ρ = ρ)
+    (hρ : ρ.PosSemidef) (hfix : Kraus.mapLM B ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) (b : ℤ) (X : QuasiLocalAlgebra α) :
     quasiLocalBlockingFunctional α L (quasiLocalExpectation B hTP hρ hfix htr)
         (quasiLocalTranslation α (b * L) X) =
@@ -318,7 +318,7 @@ Section 3, equations (3.1)--(3.2b). -/
 theorem blockedQuasiLocalExpectation_interval
     (B : MPTensor (Fin L → α) (Fin D))
     (hTP : ∑ i, (B i)ᴴ * B i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hρ : ρ.PosSemidef) (hfix : Kraus.transferMap B ρ = ρ)
+    (hρ : ρ.PosSemidef) (hfix : Kraus.mapLM B ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) (a : ℤ) (N : ℕ)
     (X : Matrix (Fin N → Fin L → α) (Fin N → Fin L → α) ℂ) :
     quasiLocalBlockingFunctional α L (quasiLocalExpectation B hTP hρ hfix htr)
@@ -337,7 +337,7 @@ Section 3, equations (3.1)--(3.2b). -/
 theorem blockedQuasiLocalExpectation_window
     (B : MPTensor (Fin L → α) (Fin D))
     (hTP : ∑ i, (B i)ᴴ * B i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hρ : ρ.PosSemidef) (hfix : Kraus.transferMap B ρ = ρ)
+    (hρ : ρ.PosSemidef) (hfix : Kraus.mapLM B ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) (a : ℤ) (N b : ℕ) {k : ℕ}
     (X : Matrix (Fin k → α) (Fin k → α) ℂ) (hb : b + k ≤ N * L) :
     quasiLocalBlockingFunctional α L (quasiLocalExpectation B hTP hρ hfix htr)

@@ -33,7 +33,7 @@ variable {d b : ℕ} {Dj : Fin b → ℕ} {Aj : (j : Fin b) → MPSTensor d (Dj 
 (arXiv:2307.01696, eq. (5) and the remark after it, for each block). -/
 theorem exists_forall_eigenvalue_norm_le [NeZero b] (hN : ∀ j, Kraus.IsNormal (Aj j))
     (hA : ∀ j, IsLeftCanonical (Aj j)) (hD : ∀ j, NeZero (Dj j)) :
-    ∃ t : ℝ, 0 < t ∧ t < 1 ∧ ∀ j μ', Module.End.HasEigenvalue (Kraus.transferMap (Aj j)) μ' →
+    ∃ t : ℝ, 0 < t ∧ t < 1 ∧ ∀ j μ', Module.End.HasEigenvalue (Kraus.mapLM (Aj j)) μ' →
       μ' ≠ 1 → ‖μ'‖ ≤ ‖(t : ℂ)‖ := by
   choose t ht0 ht1 hgap using fun j =>
     haveI := hD j
@@ -56,7 +56,7 @@ theorem exists_forall_eigenvalue_norm_le_of_mixed {b : ℕ} [NeZero b] {Dj : Fin
     (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
       ‖μ'‖ < 1) :
     ∃ t : ℝ, 0 < t ∧ t < 1 ∧
-      (∀ j μ', Module.End.HasEigenvalue (Kraus.transferMap (Aj j)) μ' → μ' ≠ 1 →
+      (∀ j μ', Module.End.HasEigenvalue (Kraus.mapLM (Aj j)) μ' → μ' ≠ 1 →
         ‖μ'‖ ≤ ‖(t : ℂ)‖) ∧
       ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
         ‖μ'‖ ≤ ‖(t : ℂ)‖ := by

@@ -85,7 +85,7 @@ Project second-order identity for the polar factors in arXiv:2307.01696,
 eqs. `eq:B_TM` and `eq:app_error`. -/
 theorem mixedMapLM_polarPosTensor_fixedPointTensor_trace_geometry (B : MPTensor α (Fin D))
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef) (htr : σ.trace = 1)
-    (hB : (Kraus.transferMap B σ).trace = 1) :
+    (hB : (Kraus.mapLM B σ).trace = 1) :
     (Kraus.mixedMapLM (polarPosTensor B) (fixedPointTensor σ) σ).trace.re ≤ 1 ∧
       1 - (Kraus.mixedMapLM (polarPosTensor B) (fixedPointTensor σ) σ).trace.re =
         ‖sqrtWeightLM σ (polarPosTensor B) - sqrtWeightLM σ (fixedPointTensor σ)‖ ^ 2 / 2 := by

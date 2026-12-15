@@ -33,7 +33,7 @@ namespace MPSPreparation
 
 private theorem transferMap_chainBlockTensor_one {d D N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N)
     (hN : ∑ _ : Fin N, 1 = N) (j : Fin N) :
-    Kraus.transferMap (chainBlockTensor A hN j) = Kraus.transferMap (A j) := by
+    Kraus.mapLM (chainBlockTensor A hN j) = Kraus.mapLM (A j) := by
   have hi : blockSite hN j (0 : Fin 1) = j := by
     apply Fin.ext
     simp [blockSite_val, blockOffset_const 1 j.isLt.le]
@@ -50,12 +50,12 @@ theorem exists_norm_transferMatrix_block_sub_le_of_choi_domination
     {D : ℕ} {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1) :
     ∃ K : ℝ, 0 < K ∧ ∀ {d N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N) {η : ℝ},
       0 ≤ η → η ≤ 1 →
-      (∀ j, IsTracePreservingMap (Kraus.transferMap (A j))) →
-      (∀ j, Kraus.transferMap (A j) σ = σ) →
-      (∀ j, ChoiRectangular.choiMatrix (Kraus.transferMap (A j)) ≥
+      (∀ j, IsTracePreservingMap (Kraus.mapLM (A j))) →
+      (∀ j, Kraus.mapLM (A j) σ = σ) →
+      (∀ j, ChoiRectangular.choiMatrix (Kraus.mapLM (A j)) ≥
         ((η : ℂ) / D) • (σ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))) →
-      ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval A)) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤ K * (1 - η) ^ N := by
+      ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval A)) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤ K * (1 - η) ^ N := by
   have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨Kr, hKr, hr⟩ := exists_norm_gram_transferMatrix_sub_le D
   obtain ⟨_, _, hg⟩ := exists_norm_polarPos_chainBlockTensor_sub_le_of_choi_domination hσ htr
@@ -80,8 +80,8 @@ No nonzero-target hypothesis or stationary-state hypothesis is needed for this b
 theorem le_norm_chainState_sq_of_choi_domination
     {d D N : ℕ} [NeZero N] {σ : Matrix (Fin D) (Fin D) ℂ}
     (hσ : σ.PosSemidef) (htr : σ.trace = 1) (A : MPSChainTensor (Fin d) (Fin D) N) {η : ℝ}
-    (htp : ∀ j, IsTracePreservingMap (Kraus.transferMap (A j)))
-    (hchoi : ∀ j, ChoiRectangular.choiMatrix (Kraus.transferMap (A j)) ≥
+    (htp : ∀ j, IsTracePreservingMap (Kraus.mapLM (A j)))
+    (hchoi : ∀ j, ChoiRectangular.choiMatrix (Kraus.mapLM (A j)) ≥
       ((η : ℂ) / D) • (σ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))) :
     η ≤ ‖chainState A‖ ^ 2 := by
   classical
@@ -89,18 +89,18 @@ theorem le_norm_chainState_sq_of_choi_domination
   obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 :=
     ⟨N - 1, (Nat.succ_pred_eq_of_ne_zero (NeZero.ne N)).symm⟩
   let B : MPSChainTensor (Fin d) (Fin D) n := fun j => A j.succ
-  let S := Kraus.transferMap (MPSChainTensor.eval B)
+  let S := Kraus.mapLM (MPSChainTensor.eval B)
   let P := Matrix.tracePrepareMap (α := Fin D) σ
-  let R := Kraus.transferMap (A 0) - (η : ℂ) • P
+  let R := Kraus.mapLM (A 0) - (η : ℂ) • P
   have hRcp : IsCPMap R := by
     apply (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).2
     have heq : ChoiRectangular.choiMatrix R =
-        ChoiRectangular.choiMatrix (Kraus.transferMap (A 0)) -
+        ChoiRectangular.choiMatrix (Kraus.mapLM (A 0)) -
           ((η : ℂ) / D) • (σ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
       have hsub := (ChoiRectangular.choiMatrixLinearMap (d := D) (d' := D)).map_sub
-        (Kraus.transferMap (A 0)) ((η : ℂ) • P)
+        (Kraus.mapLM (A 0)) ((η : ℂ) • P)
       change ChoiRectangular.choiMatrix R =
-        ChoiRectangular.choiMatrix (Kraus.transferMap (A 0)) -
+        ChoiRectangular.choiMatrix (Kraus.mapLM (A 0)) -
           ChoiRectangular.choiMatrix ((η : ℂ) • P) at hsub
       rw [hsub, ChoiRectangular.choiMatrix_smul]
       dsimp only [P]
@@ -112,26 +112,26 @@ theorem le_norm_chainState_sq_of_choi_domination
   have hScp : IsCPMap S := isCPMap_of_krausMapLM (MPSChainTensor.eval B)
   have hStr : ∀ X, (S X).trace = X.trace :=
     MPSChainTensor.trace_transferMap_eval B (fun j => htp j.succ)
-  have hwhole : Kraus.transferMap (MPSChainTensor.eval A) =
+  have hwhole : Kraus.mapLM (MPSChainTensor.eval A) =
       R * S + (η : ℂ) • P := by
     rw [MPSChainTensor.transferMap_eval, List.ofFn_succ, List.prod_cons]
-    have htail : (List.ofFn fun j => Kraus.transferMap (A j.succ)).prod = S :=
+    have htail : (List.ofFn fun j => Kraus.mapLM (A j.succ)).prod = S :=
       (MPSChainTensor.transferMap_eval B).symm
     rw [htail]
     ext X : 1
-    change Kraus.transferMap (A 0) (S X) = R (S X) + (η : ℂ) • P X
+    change Kraus.mapLM (A 0) (S X) = R (S X) + (η : ℂ) • P X
     simp only [R, LinearMap.sub_apply, LinearMap.smul_apply, P,
       Matrix.tracePrepareMap_apply, hStr, sub_add_cancel]
   have hsuper : ∀ E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ),
       IsCPMap E → 0 ≤ (transferMatrix E).trace := by
     intro E hE
     obtain ⟨k, K, hK⟩ := hE
-    have heq : E = Kraus.transferMap K := by ext X : 1; exact hK X
+    have heq : E = Kraus.mapLM K := by ext X : 1; exact hK X
     rw [heq, ← pow_one (transferMatrix _),
       trace_transferMatrix_transferMap_pow_eq_mpvOverlap, ← ofReal_norm_mpvState_sq]
     exact Complex.zero_le_real.mpr (sq_nonneg _)
   have hPtr : (transferMatrix P).trace = 1 := by
-    have heq : P = Kraus.transferMap (fixedPointTensor σ) := by
+    have heq : P = Kraus.mapLM (fixedPointTensor σ) := by
       ext X : 1
       simpa only [P, Matrix.tracePrepareMap_apply] using
         (transferMap_fixedPointTensor_apply hσ X).symm
@@ -162,10 +162,10 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_choi_domination
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
     {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1)
     (htp : ∀ (N : ℕ) [NeZero N] (j : Fin N),
-      IsTracePreservingMap (Kraus.transferMap (A N j)))
-    (hfix : ∀ (N : ℕ) [NeZero N] (j : Fin N), Kraus.transferMap (A N j) σ = σ)
+      IsTracePreservingMap (Kraus.mapLM (A N j)))
+    (hfix : ∀ (N : ℕ) [NeZero N] (j : Fin N), Kraus.mapLM (A N j) σ = σ)
     (hchoi : ∀ (N : ℕ) [NeZero N] (j : Fin N),
-      ChoiRectangular.choiMatrix (Kraus.transferMap (A N j)) ≥
+      ChoiRectangular.choiMatrix (Kraus.mapLM (A N j)) ≥
         ((η : ℂ) / D) • (σ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))) :
     ∃ C : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N],
       ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ C * Real.log (N / ε) ∧

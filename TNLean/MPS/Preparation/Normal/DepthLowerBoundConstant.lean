@@ -56,10 +56,10 @@ inequality of the Supplemental Material, "Proof of Theorem 1", compares `N/log N
 (`exists_depth_lower_bound`), and for `N < B (T + 1)` the bound holds trivially. -/
 theorem exists_log_le_of_infidelity_le_one_half {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L)
     (hL : Kraus.IsNBlkInjective A L) (hA : ∑ i, (A i)ᴴ * A i = 1)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.transferMap A ρ = ρ)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.mapLM A ρ = ρ)
     (hρtr : Matrix.trace ρ = 1) {lam₂ : ℂ}
-    (hlam₂ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₂) (hlam₂1 : lam₂ ≠ 1)
-    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hlam₂ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₂) (hlam₂1 : lam₂ ≠ 1)
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hξ : 0 < correlationLength lam₂) :
     ∃ C : ℝ, ∀ (T N : ℕ) [NeZero N] (ψ : Cfg d N → ℂ),
       IsPreparedInDepth (Geometry.ring N) T ψ → star ψ ⬝ᵥ ψ = 1 →
@@ -117,10 +117,10 @@ The proof reduces to the gauge of the source's eq. (5) (`exists_normalGauge_of_i
 changes `φ_N` by a nonzero factor and divides the eigenvalues of `E_A` by `λ₁`. -/
 theorem exists_log_le_of_infidelity_le_one_half_of_isNormal {A : MPSTensor d D}
     (hA : Kraus.IsNormal A) {lam₁ lam₂ : ℂ}
-    (hlam₁ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₁)
-    (hlam₁max : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → ‖μ‖ ≤ ‖lam₁‖)
-    (hlam₂ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₂) (hlam₂1 : lam₂ ≠ lam₁)
-    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ lam₁ → ‖μ‖ ≤ ‖lam₂‖)
+    (hlam₁ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₁)
+    (hlam₁max : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ ≤ ‖lam₁‖)
+    (hlam₂ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₂) (hlam₂1 : lam₂ ≠ lam₁)
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ lam₁ → ‖μ‖ ≤ ‖lam₂‖)
     (hξ : 0 < correlationLength (lam₂ / lam₁)) :
     ∃ C : ℝ, ∀ (T N : ℕ) [NeZero N] (ψ : Cfg d N → ℂ),
       IsPreparedInDepth (Geometry.ring N) T ψ → star ψ ⬝ᵥ ψ = 1 →
@@ -130,8 +130,8 @@ theorem exists_log_le_of_infidelity_le_one_half_of_isNormal {A : MPSTensor d D}
             T + correlationLength (lam₂ / lam₁) / 4 * Real.log (T + 1) + C := by
   obtain ⟨hl0, B, ζ, L, ρ, hζ, -, hL1, hL, hTP, hρ, hfix, htr, heig, hmpv⟩ :=
     exists_normalGauge_of_isNormal hA hlam₁ hlam₁max
-  have hback : ∀ ν, Module.End.HasEigenvalue (Kraus.transferMap B) ν →
-      Module.End.HasEigenvalue (Kraus.transferMap A) (ν * lam₁) := fun ν hν =>
+  have hback : ∀ ν, Module.End.HasEigenvalue (Kraus.mapLM B) ν →
+      Module.End.HasEigenvalue (Kraus.mapLM A) (ν * lam₁) := fun ν hν =>
     (heig _).2 (by rwa [mul_div_cancel_right₀ _ hl0])
   obtain ⟨C, hC⟩ := exists_log_le_of_infidelity_le_one_half hL1 hL hTP hρ hfix htr
     ((heig lam₂).1 hlam₂) (fun h1 => hlam₂1 ((div_eq_one_iff_eq hl0).1 h1))
@@ -156,10 +156,10 @@ them requires a depth `T=\Omega(\log N)`" of the introduction of arXiv:2307.0169
 slope below the `ξ/4` of the proof of Theorem 1. -/
 theorem exists_mul_log_le_of_infidelity_le_one_half_of_isNormal {A : MPSTensor d D}
     (hA : Kraus.IsNormal A) {lam₁ lam₂ : ℂ}
-    (hlam₁ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₁)
-    (hlam₁max : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → ‖μ‖ ≤ ‖lam₁‖)
-    (hlam₂ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₂) (hlam₂1 : lam₂ ≠ lam₁)
-    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ lam₁ → ‖μ‖ ≤ ‖lam₂‖)
+    (hlam₁ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₁)
+    (hlam₁max : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ ≤ ‖lam₁‖)
+    (hlam₂ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₂) (hlam₂1 : lam₂ ≠ lam₁)
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ lam₁ → ‖μ‖ ≤ ‖lam₂‖)
     (hξ : 0 < correlationLength (lam₂ / lam₁)) {a : ℝ} (ha : 0 < a)
     (haξ : a < correlationLength (lam₂ / lam₁) / 4) :
     ∃ C : ℝ, ∀ (T N : ℕ) [NeZero N] (ψ : Cfg d N → ℂ),
@@ -215,10 +215,10 @@ Any slope `a < ξ/4` is admissible (`exists_mul_log_le_of_infidelity_le_one_half
 this statement takes `a = ξ/8`. -/
 theorem exists_depth_isTheta_log {A : MPSTensor d D}
     (hA : Kraus.IsNormal A) {lam₁ lam₂ : ℂ}
-    (hlam₁ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₁)
-    (hlam₁max : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → ‖μ‖ ≤ ‖lam₁‖)
-    (hlam₂ : Module.End.HasEigenvalue (Kraus.transferMap A) lam₂) (hlam₂1 : lam₂ ≠ lam₁)
-    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ lam₁ → ‖μ‖ ≤ ‖lam₂‖)
+    (hlam₁ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₁)
+    (hlam₁max : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ ≤ ‖lam₁‖)
+    (hlam₂ : Module.End.HasEigenvalue (Kraus.mapLM A) lam₂) (hlam₂1 : lam₂ ≠ lam₁)
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ lam₁ → ‖μ‖ ≤ ‖lam₂‖)
     (hξ : 0 < correlationLength (lam₂ / lam₁)) {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) :
     ∃ a c C : ℝ, ∃ N₀ : ℕ, 0 < a ∧ ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
       (∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * Real.log N ∧

@@ -387,7 +387,7 @@ private lemma katoCFBlock_transferMap_eq_id_aux (s : ℂ) (B : MPSTensor 4 1)
     (hB2 : (B 2) 0 0 = 0) (hB3 : (B 3) 0 0 = s)
     (hs_sum : blockLetterAmplitude * star blockLetterAmplitude +
               s * star s = 1) :
-    Kraus.transferMap B = LinearMap.id := by
+    Kraus.mapLM B = LinearMap.id := by
   apply LinearMap.ext; intro X
   ext i j
   have hi : i = (0 : Fin 1) := Subsingleton.elim _ _
@@ -413,7 +413,7 @@ private lemma katoCFBlock_transferMap_eq_id_aux (s : ℂ) (B : MPSTensor 4 1)
     _ = X 0 0 := by simp
 
 private lemma katoCFBlock0_transferMap_eq_id :
-    Kraus.transferMap katoCFBlock0 = LinearMap.id :=
+    Kraus.mapLM katoCFBlock0 = LinearMap.id :=
   katoCFBlock_transferMap_eq_id_aux blockLetterAmplitude katoCFBlock0
     (by simp [katoCFBlock0]) (by simp [katoCFBlock0])
     (by simp [katoCFBlock0]) (by simp [katoCFBlock0])
@@ -424,7 +424,7 @@ private lemma katoCFBlock0_transferMap_eq_id :
       norm_num)
 
 private lemma katoCFBlock1_transferMap_eq_id :
-    Kraus.transferMap katoCFBlock1 = LinearMap.id :=
+    Kraus.mapLM katoCFBlock1 = LinearMap.id :=
   katoCFBlock_transferMap_eq_id_aux (-blockLetterAmplitude) katoCFBlock1
     (by simp [katoCFBlock1]) (by simp [katoCFBlock1])
     (by simp [katoCFBlock1]) (by simp [katoCFBlock1])

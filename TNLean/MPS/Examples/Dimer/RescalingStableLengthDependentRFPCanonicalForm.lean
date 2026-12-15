@@ -186,7 +186,7 @@ multiple of the fixed matrix `fixedDiag`: the outer-product structure of `R p q`
 to a product of two single-letter Frobenius pairings, one contracting against
 `fixedDiag` and the other against `X`'s diagonal entries. -/
 lemma transferMap_R_eq (X : Matrix (Fin 4) (Fin 4) ℂ) :
-    Kraus.transferMap R X =
+    Kraus.mapLM R X =
       ((25/32 : ℂ) ^ 2 * ∑ b : Fin 4, (sVal b) ^ 2 * X b b) • fixedDiag := by
   rw [Kraus.transferMap_apply, Fintype.sum_prod_type]
   have hterm : ∀ p q : Fin 4,
@@ -239,8 +239,8 @@ twice to any `X` scales the single-application result by `337/512`, since every
 application returns a scalar multiple of `fixedDiag` and `cFun_fixedDiag` gives the
 scalar of the second application. -/
 lemma transferMap_R_idem (X : Matrix (Fin 4) (Fin 4) ℂ) :
-    Kraus.transferMap R (Kraus.transferMap R X) =
-      (337/512 : ℂ) • Kraus.transferMap R X := by
+    Kraus.mapLM R (Kraus.mapLM R X) =
+      (337/512 : ℂ) • Kraus.mapLM R X := by
   rw [transferMap_R_eq X, map_smul, transferMap_R_eq fixedDiag,
     cFun_fixedDiag, smul_smul, smul_smul, mul_comm]
 
@@ -304,8 +304,8 @@ theorem physTraceTransfer_retainedBlock_not_isNilpotent :
 /-- `transferMap retainedBlock` is `(weight : ℂ)⁻¹ ^ 2` times `transferMap R`,
 since the transfer map is quadratic in the tensor and `weight⁻¹` is real. -/
 lemma retainedBlock_transferMap (X : Matrix (Fin 4) (Fin 4) ℂ) :
-    Kraus.transferMap retainedBlock X =
-      ((weight : ℂ)⁻¹ ^ 2) • Kraus.transferMap R X := by
+    Kraus.mapLM retainedBlock X =
+      ((weight : ℂ)⁻¹ ^ 2) • Kraus.mapLM R X := by
   rw [Kraus.transferMap_apply, Kraus.transferMap_apply, Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro i _
@@ -329,8 +329,8 @@ lemma retainedBlock_isTransferIdempotent :
   apply LinearMap.ext
   intro X
   rw [Module.End.mul_apply]
-  change Kraus.transferMap retainedBlock (Kraus.transferMap retainedBlock X) =
-    Kraus.transferMap retainedBlock X
+  change Kraus.mapLM retainedBlock (Kraus.mapLM retainedBlock X) =
+    Kraus.mapLM retainedBlock X
   rw [retainedBlock_transferMap, retainedBlock_transferMap, map_smul,
     transferMap_R_idem, smul_smul, smul_smul]
   congr 1

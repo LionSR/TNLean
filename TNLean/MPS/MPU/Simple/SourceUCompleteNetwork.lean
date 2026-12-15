@@ -376,7 +376,7 @@ theorem sourceU_gram_eq_normalized_mpo_input_tail_of_isDiag
     (hρdiag : ρ.IsDiag) (hρtrace : Matrix.trace ρ = 1)
     (J : ℕ)
     (hpower :
-      transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
+      transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ J =
         Matrix.vecMulVec ρ.vec
           (1 : Matrix (Fin D) (Fin D) ℂ).vec)
     (p q : α × α) :

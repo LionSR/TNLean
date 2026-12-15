@@ -151,7 +151,7 @@ private theorem natCast_mul_sqrt_inv_mul_sqrt_inv {x : ℕ} (hx : 0 < x) :
 /-- A nonempty normalized diagonal ancilla leaves the transfer map unchanged. -/
 theorem transferMap_normalizedDiagonalLift {α : Type*} [Fintype α] (A : MPTensor α (Fin D))
     (x : ℕ) (hx : 0 < x) :
-    Kraus.transferMap (normalizedDiagonalLift A x) = Kraus.transferMap A := by
+    Kraus.mapLM (normalizedDiagonalLift A x) = Kraus.mapLM A := by
   classical
   apply LinearMap.ext
   intro X
@@ -332,8 +332,8 @@ flattening unchanged.
 Source: arXiv:1703.09188, lines 706--724 and equation `eq:transfer-op`, lines 336--340. -/
 theorem transferMap_normalizedFlattening_tensorPhysicalId (U : MPOTensor d D)
     (x : ℕ) (hx : 0 < x) :
-    Kraus.transferMap (normalizedFlattening (tensorPhysicalId U x)) =
-      Kraus.transferMap (normalizedFlattening U) := by
+    Kraus.mapLM (normalizedFlattening (tensorPhysicalId U x)) =
+      Kraus.mapLM (normalizedFlattening U) := by
   rw [normalizedFlattening_tensorPhysicalId U x hx,
     Kraus.transferMap_reindexPhysical_equiv,
     transferMap_normalizedDiagonalLift (normalizedFlattening U) x hx]

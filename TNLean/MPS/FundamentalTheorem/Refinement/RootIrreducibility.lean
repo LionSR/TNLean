@@ -52,12 +52,12 @@ arXiv:1708.00029, Theorem 4.1, converse. -/
 theorem isIrreducibleFamily_of_transferMap_eq_block
     {d e D : ℕ} (B : MPSTensor d D) (A : MPSTensor e D) (p : ℕ)
     (hB : Kraus.IsIrreducibleFamily B)
-    (hEq : Kraus.transferMap B = Kraus.transferMap (Kraus.block A p)) :
+    (hEq : Kraus.mapLM B = Kraus.mapLM (Kraus.block A p)) :
     Kraus.IsIrreducibleFamily A := by
   apply isIrreducibleFamily_of_block A p
   apply Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM
     (Kraus.block A p)
-  change IsIrreducibleMap (Kraus.transferMap (Kraus.block A p))
+  change IsIrreducibleMap (Kraus.mapLM (Kraus.block A p))
   rw [← hEq]
   exact Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB
 

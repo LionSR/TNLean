@@ -59,10 +59,10 @@ structure TwistedTPGaugeSetup [NeZero D]
     (A : MPSTensor d D) (u : Matrix (Fin d) (Fin d) ℂ) where
   B : MPSTensor d D
   hB_def : B = twistedMixedCompanion A u
-  hB_eq : ∀ X : Matrix (Fin D) (Fin D) ℂ, Kraus.transferMap B X = Kraus.transferMap A X
+  hB_eq : ∀ X : Matrix (Fin D) (Fin D) ℂ, Kraus.mapLM B X = Kraus.mapLM A X
   σ : Matrix (Fin D) (Fin D) ℂ
   hσ_pd : σ.PosDef
-  hσ_fixB : Kraus.transferMap (ι := Fin d) (n := Fin D) (fun i => (B i)ᴴ) σ = σ
+  hσ_fixB : Kraus.mapLM (ι := Fin d) (n := Fin D) (fun i => (B i)ᴴ) σ = σ
   S : Matrix (Fin D) (Fin D) ℂ
   hS_def : S = CFC.sqrt σ
   hS_herm : Sᴴ = S
@@ -84,44 +84,44 @@ a unitary twist matrix `u`. This is the Perron gauge reduction used for
 arXiv:0802.0447, Lemma 1. -/
 noncomputable def twistedTPGaugeSetup_of_irreducible [NeZero D]
     (A : MPSTensor d D)
-    (hIrrA : IsIrreducibleMap (Kraus.transferMap A))
+    (hIrrA : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ)
     (hu : u * uᴴ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1) :
+    (hNorm : Kraus.mapLM A 1 = 1) :
     TwistedTPGaugeSetup (d := d) (D := D) A u := by
   classical
   let B : MPSTensor d D := twistedMixedCompanion A u
   have hB_eq : ∀ X : Matrix (Fin D) (Fin D) ℂ,
-      Kraus.transferMap B X = Kraus.transferMap A X := by
+      Kraus.mapLM B X = Kraus.mapLM A X := by
     intro X
     simpa [B] using transferMap_twistedMixedCompanion_eq (A := A) (u := u) hu X
-  have hEqBA : Kraus.transferMap B = Kraus.transferMap A := LinearMap.ext hB_eq
-  have hIrrB : IsIrreducibleMap (Kraus.transferMap (ι := Fin d) (n := Fin D) B) := by
+  have hEqBA : Kraus.mapLM B = Kraus.mapLM A := LinearMap.ext hB_eq
+  have hIrrB : IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) B) := by
     simpa [hEqBA] using hIrrA
   have hIrrTensor : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) A :=
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A hIrrA
-  have hIrrAdj : IsIrreducibleMap (Kraus.transferMap (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) :=
+  have hIrrAdj : IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) :=
     Kraus.isIrreducibleMap_mapLM_conjTranspose A
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrrTensor)
   have hAadjNorm : ∑ i : Fin d, (((fun i => (A i)ᴴ) i)ᴴ) * ((fun i => (A i)ᴴ) i) = 1 := by
     simpa using
-      kraus_sum_mul_conjTranspose_of_unital A (Kraus.transferMap A)
+      kraus_sum_mul_conjTranspose_of_unital A (Kraus.mapLM A)
         (fun X => by simp) hNorm
-  have hChAdj : IsChannel (Kraus.transferMap (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) :=
+  have hChAdj : IsChannel (Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) :=
     Kraus.isChannel_mapLM (fun i => (A i)ᴴ) hAadjNorm
   let hσ_exists :=
     IsChannel.exists_unique_density_fixedPoint_of_irreducible
-      (E := Kraus.transferMap (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) hChAdj hIrrAdj
+      (E := Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) hChAdj hIrrAdj
       (NeZero.pos D)
   let σ := Classical.choose hσ_exists
   have hσ_spec := Classical.choose_spec hσ_exists
   have hσ_pd : σ.PosDef := hσ_spec.2.1
-  have hσ_fixA : Kraus.transferMap (ι := Fin d) (n := Fin D) (fun i => (A i)ᴴ) σ = σ :=
+  have hσ_fixA : Kraus.mapLM (ι := Fin d) (n := Fin D) (fun i => (A i)ᴴ) σ = σ :=
     hσ_spec.2.2.1
-  have hσ_fixB : Kraus.transferMap (ι := Fin d) (n := Fin D) (fun i => (B i)ᴴ) σ = σ := by
+  have hσ_fixB : Kraus.mapLM (ι := Fin d) (n := Fin D) (fun i => (B i)ᴴ) σ = σ := by
     calc
-      Kraus.transferMap (ι := Fin d) (n := Fin D) (fun i => (B i)ᴴ) σ
-          = Kraus.transferMap (ι := Fin d) (n := Fin D) (fun i => (A i)ᴴ) σ := by
+      Kraus.mapLM (ι := Fin d) (n := Fin D) (fun i => (B i)ᴴ) σ
+          = Kraus.mapLM (ι := Fin d) (n := Fin D) (fun i => (A i)ᴴ) σ := by
               simpa [B, Kraus.transferMap_apply, Matrix.mul_assoc] using
                 kraus_dual_eq_of_map_eq B A
                   (fun X => by simpa [Kraus.transferMap_apply] using hB_eq X) σ
@@ -182,7 +182,7 @@ noncomputable def twistedTPGaugeSetup [NeZero D]
     (hA : Kraus.IsInjective A)
     (u : Matrix (Fin d) (Fin d) ℂ)
     (hu : u * uᴴ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1) :
+    (hNorm : Kraus.mapLM A 1 = 1) :
     TwistedTPGaugeSetup (d := d) (D := D) A u :=
   twistedTPGaugeSetup_of_irreducible
     A (Kraus.injective_implies_irreducibleCP A hA) u hu hNorm
@@ -361,10 +361,10 @@ irreducible transfer map, its gauge can be normalized to a unitary. This gives
 the phased virtual symmetry relation of arXiv:0802.0447, Lemma 1. -/
 theorem virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible
     (A : MPSTensor d D)
-    (hIrrA : IsIrreducibleMap (Kraus.transferMap A))
+    (hIrrA : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ)
     (hu : u * uᴴ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hGauge : GaugePhaseEquiv A (twistedMixedCompanion A u)) :
     ∃ V : Matrix (Fin D) (Fin D) ℂ, ∃ μ : ℂ,
       V * Vᴴ = 1 ∧ Vᴴ * V = 1 ∧ ‖μ‖ = 1 ∧
@@ -386,7 +386,7 @@ theorem virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible
     simp [X, Xin]
   have hX_inv_mul : Xin * X = 1 := by
     simp [X, Xin]
-  have hB_eq : ∀ Y : Matrix (Fin D) (Fin D) ℂ, Kraus.transferMap B Y = Kraus.transferMap A Y := by
+  have hB_eq : ∀ Y : Matrix (Fin D) (Fin D) ℂ, Kraus.mapLM B Y = Kraus.mapLM A Y := by
     intro Y
     simpa [B] using transferMap_twistedMixedCompanion_eq (A := A) (u := u) hu Y
   let Q : Matrix (Fin D) (Fin D) ℂ := X * Xᴴ
@@ -403,18 +403,18 @@ theorem virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible
     calc Xin * Q * Xinᴴ
         = Xin * X * (Xᴴ * Xinᴴ) := by simp [Q, Matrix.mul_assoc]
       _ = 1 := by rw [hX_inv_mul, Matrix.one_mul, hXhXinh]
-  have hQ_eigC : Kraus.transferMap C Q = Q := by
+  have hQ_eigC : Kraus.mapLM C Q = Q := by
     calc
-      Kraus.transferMap C Q = X * Kraus.transferMap A (Xin * Q * Xinᴴ) * Xᴴ := by
+      Kraus.mapLM C Q = X * Kraus.mapLM A (Xin * Q * Xinᴴ) * Xᴴ := by
         simpa only [C, X, Xin, Matrix.GeneralLinearGroup.coe_inv] using
           Kraus.transferMap_gauge_conj A Xgl Q
-      _ = X * Kraus.transferMap A 1 * Xᴴ := by rw [hXinQ]
+      _ = X * Kraus.mapLM A 1 * Xᴴ := by rw [hXinQ]
       _ = Q := by rw [hNorm, Matrix.mul_one]
-  have hQ_eigB : Kraus.transferMap B Q = (Complex.normSq ζ : ℂ) • Q := by
+  have hQ_eigB : Kraus.mapLM B Q = (Complex.normSq ζ : ℂ) • Q := by
     rw [hB_C, transferMap_smul, hQ_eigC]
     congr 1
     simpa [Complex.normSq_eq_conj_mul_self] using mul_comm ζ (starRingEnd ℂ ζ)
-  have hQ_eigA : Kraus.transferMap A Q = (Complex.normSq ζ : ℂ) • Q := by
+  have hQ_eigA : Kraus.mapLM A Q = (Complex.normSq ζ : ℂ) • Q := by
     rw [← hB_eq Q]
     exact hQ_eigB
   have hQ_ne : Q ≠ 0 := by
@@ -427,19 +427,19 @@ theorem virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible
            _ = (X * Xᴴ) * Xinᴴ := (Matrix.mul_assoc X Xᴴ Xinᴴ).symm
            _ = 0 := hQXin
     simp [X, Xin, hX_zero] at hX_mul_inv
-  have hCPA : IsCPMap (Kraus.transferMap (ι := Fin d) (n := Fin D) A) :=
+  have hCPA : IsCPMap (Kraus.mapLM (ι := Fin d) (n := Fin D) A) :=
     Kraus.isCPMap_mapLM A
   have hone_psd : (1 : Matrix (Fin D) (Fin D) ℂ).PosSemidef := Matrix.PosSemidef.one
   have hζ_sq_eq_one : Complex.normSq ζ = 1 := by
-    have hone_eig : Kraus.transferMap A 1 = ((1 : ℝ) : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by
+    have hone_eig : Kraus.mapLM A 1 = ((1 : ℝ) : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by
       simpa using hNorm
     exact
       eigenvalue_unique_of_irreducible_cp
-        (E := Kraus.transferMap (ι := Fin d) (n := Fin D) A) hCPA hIrrA
+        (E := Kraus.mapLM (ι := Fin d) (n := Fin D) A) hCPA hIrrA
         (1 : Matrix (Fin D) (Fin D) ℂ) Q 1 (Complex.normSq ζ)
         hone_psd one_ne_zero (by norm_num) hQ_psd hQ_ne
         (Complex.normSq_pos.2 hζ) hone_eig hQ_eigA |>.symm
-  have hQ_fix : Kraus.transferMap A Q = Q := by
+  have hQ_fix : Kraus.mapLM A Q = Q := by
     simpa [hζ_sq_eq_one] using hQ_eigA
   rcases Kraus.posSemidef_fixedPoint_unique_of_irreducible (A := A) hIrrA
       (1 : Matrix (Fin D) (Fin D) ℂ) Q hone_psd one_ne_zero hQ_psd hNorm hQ_fix with
@@ -546,7 +546,7 @@ theorem virtualUnitary_of_gaugePhaseEquiv_twisted
     (hA : Kraus.IsInjective A)
     (u : Matrix (Fin d) (Fin d) ℂ)
     (hu : u * uᴴ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hGauge : GaugePhaseEquiv A (twistedMixedCompanion A u)) :
     ∃ V : Matrix (Fin D) (Fin D) ℂ, ∃ μ : ℂ,
       V * Vᴴ = 1 ∧ Vᴴ * V = 1 ∧ ‖μ‖ = 1 ∧
@@ -562,7 +562,7 @@ theorem twistedTransfer_eigen_of_virtualUnitary
     (u : Matrix (Fin d) (Fin d) ℂ)
     (V : Matrix (Fin D) (Fin D) ℂ)
     (μ : ℂ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hV : V * Vᴴ = 1)
     (hC1μ : ∀ i : Fin d,
       ∑ j : Fin d, u i j • A j = μ • (V * A i * Vᴴ)) :
@@ -586,7 +586,7 @@ theorem twistedTransfer_eigen_of_virtualUnitary
           simp [Matrix.mul_assoc, hV']
     _ = μ • (V * ∑ i : Fin d, A i * (A i)ᴴ) := by
           simp [Matrix.mul_assoc, Matrix.mul_sum]
-    _ = μ • (V * Kraus.transferMap A 1) := by
+    _ = μ • (V * Kraus.mapLM A 1) := by
           simp
     _ = μ • V := by
           simp [hNorm]
@@ -596,12 +596,12 @@ its stationary boundary state. This is the conclusion `V† Λ V = Λ` of
 arXiv:0802.0447, Lemma 1. -/
 theorem boundaryState_invariant_of_virtualUnitary_of_irreducible
     (A : MPSTensor d D)
-    (hIrrA : IsIrreducibleMap (Kraus.transferMap A))
+    (hIrrA : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ)
     (hu : u * uᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     (V : Matrix (Fin D) (Fin D) ℂ)
     (μ : ℂ)
     (hV : V * Vᴴ = 1) (hV' : Vᴴ * V = 1) (hμ : ‖μ‖ = 1)
@@ -632,13 +632,13 @@ theorem boundaryState_invariant_of_virtualUnitary_of_irreducible
               Finset.mul_sum, Algebra.mul_smul_comm, Finset.sum_mul,
               Algebra.smul_mul_assoc, Finset.smul_sum, B]
   have hB_eq :
-      ∀ X : Matrix (Fin D) (Fin D) ℂ, Kraus.transferMap B X = Kraus.transferMap A X := by
+      ∀ X : Matrix (Fin D) (Fin D) ℂ, Kraus.mapLM B X = Kraus.mapLM A X := by
     intro X
     simpa [B] using transferMap_twistedMixedCompanion_eq (A := A) (u := u) hu X
-  have hBfix : Kraus.transferMap (fun i => (B i)ᴴ) Λ = Λ := by
+  have hBfix : Kraus.mapLM (fun i => (B i)ᴴ) Λ = Λ := by
     calc
-      Kraus.transferMap (fun i => (B i)ᴴ) Λ
-          = Kraus.transferMap (fun i => (A i)ᴴ) Λ := by
+      Kraus.mapLM (fun i => (B i)ᴴ) Λ
+          = Kraus.mapLM (fun i => (A i)ᴴ) Λ := by
               simpa [Matrix.mul_assoc] using
                 kraus_dual_eq_of_map_eq B A
                   (fun X => by simpa using hB_eq X) Λ
@@ -646,9 +646,9 @@ theorem boundaryState_invariant_of_virtualUnitary_of_irreducible
   let ρ : Matrix (Fin D) (Fin D) ℂ := V * Λ * Vᴴ
   have hρ_psd : ρ.PosSemidef := by
     simpa [ρ, Matrix.mul_assoc] using hΛpos.posSemidef.mul_mul_conjTranspose_same (B := V)
-  have hρ_fix : Kraus.transferMap (fun i => (A i)ᴴ) ρ = ρ := by
+  have hρ_fix : Kraus.mapLM (fun i => (A i)ᴴ) ρ = ρ := by
     calc
-      Kraus.transferMap (fun i => (A i)ᴴ) ρ
+      Kraus.mapLM (fun i => (A i)ᴴ) ρ
           = ∑ i : Fin d, (A i)ᴴ * ρ * A i := by
               simp
       _ = ∑ i : Fin d, V * ((B i)ᴴ * Λ * B i) * Vᴴ := by
@@ -674,7 +674,7 @@ theorem boundaryState_invariant_of_virtualUnitary_of_irreducible
                     rw [hμ_sq, one_smul]
       _ = V * (∑ i : Fin d, (B i)ᴴ * Λ * B i) * Vᴴ := by
             simp only [← Matrix.sum_mul, ← Matrix.mul_sum]
-      _ = V * Kraus.transferMap (fun i => (B i)ᴴ) Λ * Vᴴ := by
+      _ = V * Kraus.mapLM (fun i => (B i)ᴴ) Λ * Vᴴ := by
             simp
       _ = ρ := by simp [ρ, hBfix, Matrix.mul_assoc]
   have hρ_tr : Matrix.trace ρ = 1 := by
@@ -686,7 +686,7 @@ theorem boundaryState_invariant_of_virtualUnitary_of_irreducible
   have hIrrTensor : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) A :=
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A hIrrA
   have hIrrAdj :
-      IsIrreducibleMap (Kraus.transferMap (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) :=
+      IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) :=
     Kraus.isIrreducibleMap_mapLM_conjTranspose A
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrrTensor)
   have hΛ_ne : Λ ≠ 0 := by
@@ -714,7 +714,7 @@ theorem boundaryState_invariant_of_virtualUnitary
     (hu : u * uᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     (V : Matrix (Fin D) (Fin D) ℂ)
     (μ : ℂ)
     (hV : V * Vᴴ = 1) (hV' : Vᴴ * V = 1) (hμ : ‖μ‖ = 1)
@@ -733,10 +733,10 @@ families to a common trace-preserving gauge and applies the mixed-transfer
 eigenvalue bound. -/
 theorem twistedTransfer_eigenvalue_norm_le_one_of_irreducible
     (A : MPSTensor d D)
-    (hIrrA : IsIrreducibleMap (Kraus.transferMap A))
+    (hIrrA : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ)
     (hu : u * uᴴ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (ev : ℂ) (V : Matrix (Fin D) (Fin D) ℂ)
     (hV : V ≠ 0)
     (hEig : twistedTransferMap A u V = ev • V) :
@@ -764,10 +764,10 @@ tensor (arXiv:0802.0447, Lemma 1). The proof passes to a common trace-preserving
 gauge and applies irreducible mixed-transfer rigidity. -/
 theorem twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible
     (A : MPSTensor d D)
-    (hIrrA : IsIrreducibleMap (Kraus.transferMap A))
+    (hIrrA : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ)
     (hu : u * uᴴ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (ev : ℂ) (V : Matrix (Fin D) (Fin D) ℂ)
     (hV : V ≠ 0)
     (hEig : twistedTransferMap A u V = ev • V)

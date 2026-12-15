@@ -520,16 +520,16 @@ theorem wMat_eigenvalue_eq_oneLabelChi_entry (k : Fin 2) :
     simpa [oneLabelChi] using wMat_mulVec_alt
 
 /-- **The per-site transfer map `φ(Y) = Σ_a A^a Y (A^a)^†` is unital.**
-`φ` is `Kraus.transferMap A`, viewing the letter family `A` as an
+`φ` is `Kraus.mapLM A`, viewing the letter family `A` as an
 `MPSTensor 4 2`. -/
-theorem transferMap_A_one : Kraus.transferMap A 1 = 1 := by
+theorem transferMap_A_one : Kraus.mapLM A 1 = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Fin.sum_univ_four, A] <;> norm_num
 
 /-- `φ` scales the traceless diagonal `diag(1, -1)` by `lambda = 7/25`. -/
 theorem transferMap_A_diag_alt :
-    Kraus.transferMap A !![(1 : ℂ), 0; 0, -1] =
+    Kraus.mapLM A !![(1 : ℂ), 0; 0, -1] =
       (lambda : ℂ) • !![(1 : ℂ), 0; 0, -1] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -537,17 +537,17 @@ theorem transferMap_A_diag_alt :
 
 /-- `φ` annihilates the off-diagonal matrix unit `E₀₁`. -/
 theorem transferMap_A_single01 :
-    Kraus.transferMap A (Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ)) = 0 := by
+    Kraus.mapLM A (Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ)) = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_four, A]
 
 /-- `φ` annihilates the off-diagonal matrix unit `E₁₀`. -/
 theorem transferMap_A_single10 :
-    Kraus.transferMap A (Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ)) = 0 := by
+    Kraus.mapLM A (Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ)) = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_four, A]
 
-/-- **The explicit eigenvalues of `φ` (`Kraus.transferMap A`).** The
+/-- **The explicit eigenvalues of `φ` (`Kraus.mapLM A`).** The
 identity is fixed (eigenvalue `1`), the traceless diagonal `diag(1, -1)` is
 scaled by `lambda = 7/25` (eigenvalue `lambda`), and the off-diagonal matrix
 units `E₀₁`, `E₁₀` are annihilated (eigenvalue `0`). Together `{1, lambda,
@@ -563,12 +563,12 @@ Kronecker-product factorization in terms of `φ`) in
 `TNLean.MPS.MPDO.RescalingStableLengthDependentRFPCanonicalForm`
 (`R_isCanonicalForm`). -/
 theorem transferMap_A_eigen :
-    Kraus.transferMap A 1 = (1 : ℂ) • 1 ∧
-      Kraus.transferMap A !![(1 : ℂ), 0; 0, -1] =
+    Kraus.mapLM A 1 = (1 : ℂ) • 1 ∧
+      Kraus.mapLM A !![(1 : ℂ), 0; 0, -1] =
         (lambda : ℂ) • !![(1 : ℂ), 0; 0, -1] ∧
-      Kraus.transferMap A (Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ)) =
+      Kraus.mapLM A (Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ)) =
         (0 : ℂ) • Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ) ∧
-      Kraus.transferMap A (Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ)) =
+      Kraus.mapLM A (Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ)) =
         (0 : ℂ) • Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ) :=
   ⟨by rw [transferMap_A_one, one_smul],
     transferMap_A_diag_alt,

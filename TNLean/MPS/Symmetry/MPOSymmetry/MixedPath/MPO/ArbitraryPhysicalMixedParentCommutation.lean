@@ -295,11 +295,11 @@ paragraph "When closure holds". -/
 theorem hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_canonical
     [NeZero D₀] [NeZero D₁]
     (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
-    (hNorm₀ : Kraus.transferMap A₀ 1 = 1) (hNorm₁ : Kraus.transferMap A₁ 1 = 1)
+    (hNorm₀ : Kraus.mapLM A₀ 1 = 1) (hNorm₁ : Kraus.mapLM A₁ 1 = 1)
     {Λ₀ : Matrix (Fin D₀) (Fin D₀) ℂ} {Λ₁ : Matrix (Fin D₁) (Fin D₁) ℂ}
     (hΛ₀ : Λ₀.PosDef) (hΛ₁ : Λ₁.PosDef)
-    (hΛfix₀ : Kraus.transferMap (fun i => (A₀ i)ᴴ) Λ₀ = Λ₀)
-    (hΛfix₁ : Kraus.transferMap (fun i => (A₁ i)ᴴ) Λ₁ = Λ₁)
+    (hΛfix₀ : Kraus.mapLM (fun i => (A₀ i)ᴴ) Λ₀ = Λ₀)
+    (hΛfix₁ : Kraus.mapLM (fun i => (A₁ i)ᴴ) Λ₁ = Λ₁)
     (hu₀ : MPOTensor.physicalSlice T₀ 0 0 ∈ Matrix.unitaryGroup (Fin d₀) ℂ)
     (hu₁ : MPOTensor.physicalSlice T₁ 0 0 ∈ Matrix.unitaryGroup (Fin d₁) ℂ)
     (hu₀2 : MPOTensor.physicalSlice T₀ 0 0 * MPOTensor.physicalSlice T₀ 0 0 = 1)

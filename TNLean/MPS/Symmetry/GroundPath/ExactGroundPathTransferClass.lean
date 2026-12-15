@@ -105,8 +105,8 @@ theorem ExactMPSGroundPath.exists_uniform_tracePreserving_transfer_bound
       ∀ L : ℕ, 0 < L → Kraus.IsNBlkInjective A L →
       (∑ i, (A i)ᴴ * A i = 1) →
       ∀ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosDef →
-      Kraus.transferMap A ρ = ρ → Matrix.trace ρ = 1 →
-      ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ r := by
+      Kraus.mapLM A ρ = ρ → Matrix.trace ρ = 1 →
+      ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ r := by
   obtain ⟨K, κ, hK, hκ, hEst⟩ := Q.exists_uniform_ray_window_correlation_bound
   refine ⟨Real.exp (-κ), Real.exp_pos _, ?_, ?_⟩
   · exact Real.exp_lt_one_iff.mpr (neg_neg_of_pos hκ)
@@ -132,7 +132,7 @@ theorem ExactMPSGroundPath.exists_uniform_unital_transfer_bound
       ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ D : ℕ, 0 < D →
       ∀ A : MPSTensor d D, Kraus.IsInjective A → Kraus.IsUnital A →
       SamePositiveMpvRay (Q.tensor γ) A →
-      ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ r := by
+      ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ r := by
   obtain ⟨r, hr, hrOne, hEst⟩ := Q.exists_uniform_tracePreserving_transfer_bound
   refine ⟨r, hr, hrOne, ?_⟩
   intro γ hγ D hD A hA hUnital hRay z hz hzne
@@ -207,7 +207,7 @@ theorem ExactMPSGroundPath.exists_constant_virtual_class_of_uniform_transfer_bou
     (q : ℝ) (hq : 0 ≤ q) (hqOne : q < 1)
     (hTransfer : ∀ t : unitInterval, ∀ D : ℕ, 0 < D → ∀ A : MPSTensor d D,
       Kraus.IsInjective A → Kraus.IsUnital A → SamePositiveMpvRay (Q.tensor t) A →
-      ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q) :
+      ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q) :
     ∃ χ : G →* ℂ, ∃ hχ : ∀ g, ‖χ g‖ = 1,
     ∃ D : unitInterval → ℕ, ∃ A : ∀ t, MPSTensor d (D t),
     ∃ ω : unitInterval → ScalarCocycle G,

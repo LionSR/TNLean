@@ -89,8 +89,8 @@ def IsInhomogeneousLongRangeSectorMixing {d D N : ℕ}
     (∀ j i, (σ j i).PosSemidef) ∧
     (∀ j i, (σ j i).trace = 1) ∧
     (∀ j a n (h : a + n ≤ N) (hn : 0 < n),
-      ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval ((Aj j).interval a n h))) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor (σ j ⟨a, by omega⟩)))‖ ≤
+      ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval ((Aj j).interval a n h))) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor (σ j ⟨a, by omega⟩)))‖ ≤
         K * Real.exp (-(r * n))) ∧
     (∀ j j', j ≠ j' → ∀ a n (h : a + n ≤ N), 0 < n →
       ‖LinearMap.toContinuousLinearMap (Kraus.mixedMapLM
@@ -113,8 +113,8 @@ private theorem abs_norm_chainState_sq_sub_sum_weight_le {d D N b : ℕ} [NeZero
     (hσ : ∀ j, (σ j).PosSemidef) (htr : ∀ j, (σ j).trace = 1)
     {δ : ℝ} (hδ : 0 ≤ δ)
     (hdiag : ∀ j,
-      ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval (Aj j))) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor (σ j)))‖ ≤ δ)
+      ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval (Aj j))) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor (σ j)))‖ ≤ δ)
     (hoff : ∀ j k, j ≠ k →
       ‖LinearMap.toContinuousLinearMap
         (Kraus.mixedMapLM (MPSChainTensor.eval (Aj k)) (MPSChainTensor.eval (Aj j)))‖ ≤ δ) :
@@ -359,8 +359,8 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
           MPSChainTensor.eval ((Aj j).interval (blockOffset ℓ m.val) (ℓ m) (hbound m)) :=
       fun _ _ => rfl
     have hdiag_b : ∀ j m,
-        ‖transferMatrix (Kraus.transferMap (chainBlockTensor (Aj j) hN m)) -
-          transferMatrix (Kraus.transferMap (fixedPointTensor (σBlock j m)))‖ ≤ δ := fun j m => by
+        ‖transferMatrix (Kraus.mapLM (chainBlockTensor (Aj j) hN m)) -
+          transferMatrix (Kraus.mapLM (fixedPointTensor (σBlock j m)))‖ ≤ δ := fun j m => by
       rw [hblock_interval j m]
       have hstart : (⟨blockOffset ℓ m.val, by
           have := blockOffset_add_lt hN m ⟨0, hℓpos m⟩; omega⟩ : Fin N) =
@@ -584,8 +584,8 @@ private theorem isInhomogeneousLongRangeSectorMixing_trivialProductChain
     fun _ _ => Matrix.PosSemidef.one,
     fun _ _ => by simp, ?_, fun j j' h => absurd (Subsingleton.elim j j') h⟩
   intro _ a n h _
-  have heq : Kraus.transferMap (MPSChainTensor.eval (B.interval a n h)) =
-      Kraus.transferMap (fixedPointTensor (1 : Matrix (Fin 1) (Fin 1) ℂ)) := by
+  have heq : Kraus.mapLM (MPSChainTensor.eval (B.interval a n h)) =
+      Kraus.mapLM (fixedPointTensor (1 : Matrix (Fin 1) (Fin 1) ℂ)) := by
     ext X : 1
     rw [Kraus.transferMap_apply, transferMap_fixedPointTensor_apply Matrix.PosSemidef.one]
     have hprod : ∀ σ : Fin n → Fin d,

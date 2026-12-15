@@ -111,8 +111,8 @@ theorem exists_normalGaugeData {D : ℕ} [NeZero D] {A : MPSTensor d D}
     ∃ (B : MPSTensor d D) (ζ : ℂ) (σ : Matrix (Fin D) (Fin D) ℂ) (t : ℝ) (L : ℕ),
       ζ ≠ 0 ∧ (∀ (N : ℕ) (s : Fin N → Fin d), mpv B s = ζ ^ N * mpv A s) ∧
       Kraus.IsNormal B ∧ IsLeftCanonical B ∧ σ.PosDef ∧ σ.trace = 1 ∧
-      Kraus.transferMap B σ = σ ∧ 0 < t ∧ t < 1 ∧
-      (∀ μ, Module.End.HasEigenvalue (Kraus.transferMap B) μ → μ ≠ 1 → ‖μ‖ ≤ ‖(t : ℂ)‖) ∧
+      Kraus.mapLM B σ = σ ∧ 0 < t ∧ t < 1 ∧
+      (∀ μ, Module.End.HasEigenvalue (Kraus.mapLM B) μ → μ ≠ 1 → ‖μ‖ ≤ ‖(t : ℂ)‖) ∧
       ‖(t : ℂ)‖ = t ∧ ∀ n, L ≤ n → Kraus.IsInjective (Kraus.block B n) := by
   obtain ⟨B, ζ, ρ, hζ, hGauge, hmpv, hP, hρ, -⟩ :=
     exists_hasComplementaryFixedPointGap_gauge_of_isNormal hA
@@ -143,8 +143,8 @@ theorem exists_approximationError_le_of_slope {D : ℕ} {A B : MPSTensor d D} {�
     {σ : Matrix (Fin D) (Fin D) ℂ} {t : ℝ} (hζ : ζ ≠ 0)
     (hmpv : ∀ (N : ℕ) (s : Fin N → Fin d), mpv B s = ζ ^ N * mpv A s)
     (hNB : Kraus.IsNormal B) (hLC : IsLeftCanonical B) (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (hfix : Kraus.transferMap B σ = σ) (ht0 : 0 < t) (ht1 : t < 1)
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap B) μ → μ ≠ 1 → ‖μ‖ ≤ t)
+    (hfix : Kraus.mapLM B σ = σ) (ht0 : 0 < t) (ht1 : t < 1)
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM B) μ → μ ≠ 1 → ‖μ‖ ≤ t)
     {a : ℝ} (ha : correlationLength t / 2 < a) :
     ∃ b₀ : ℝ, 0 ≤ b₀ ∧ ∀ ε : ℝ, 0 < ε → ∀ (q M : ℕ) [NeZero M], 1 ≤ q →
       a * Real.log (M * q / ε) + b₀ ≤ q →
@@ -191,8 +191,8 @@ theorem exists_isPreparedInDepth_approximationError_le_of_slope (d D : ℕ) [NeZ
     ∃ C : ℕ, ∀ (A B : MPSTensor d D) (ζ : ℂ) (σ : Matrix (Fin D) (Fin D) ℂ) (t : ℝ),
       ζ ≠ 0 → (∀ (N : ℕ) (s : Fin N → Fin d), mpv B s = ζ ^ N * mpv A s) →
       Kraus.IsNormal B → IsLeftCanonical B → σ.PosDef → σ.trace = 1 →
-      Kraus.transferMap B σ = σ → 0 < t → t < 1 →
-      (∀ μ, Module.End.HasEigenvalue (Kraus.transferMap B) μ → μ ≠ 1 → ‖μ‖ ≤ t) →
+      Kraus.mapLM B σ = σ → 0 < t → t < 1 →
+      (∀ μ, Module.End.HasEigenvalue (Kraus.mapLM B) μ → μ ≠ 1 → ‖μ‖ ≤ t) →
       ∀ a : ℝ, correlationLength t / 2 < a →
         ∃ b : ℝ, 1 ≤ b ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
           ∀ (N q : ℕ) [NeZero N], q ∣ N → a * Real.log (N / ε) + b ≤ q →
@@ -338,8 +338,8 @@ theorem exists_isPreparedInDepth_allLength_of_slope (d D : ℕ) (hd : 0 < d) :
     ∃ C : ℕ, ∀ (A B : MPSTensor d D) (ζ : ℂ) (σ : Matrix (Fin D) (Fin D) ℂ) (t : ℝ),
       ζ ≠ 0 → (∀ (N : ℕ) (s : Fin N → Fin d), mpv B s = ζ ^ N * mpv A s) →
       Kraus.IsNormal B → IsLeftCanonical B → σ.PosDef → σ.trace = 1 →
-      Kraus.transferMap B σ = σ → 0 < t → t < 1 →
-      (∀ μ, Module.End.HasEigenvalue (Kraus.transferMap B) μ → μ ≠ 1 → ‖μ‖ ≤ t) →
+      Kraus.mapLM B σ = σ → 0 < t → t < 1 →
+      (∀ μ, Module.End.HasEigenvalue (Kraus.mapLM B) μ → μ ≠ 1 → ‖μ‖ ≤ t) →
       ∀ a : ℝ, correlationLength t / 2 < a →
         ∃ b : ℝ, 1 ≤ b ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
           ∀ (N q : ℕ) [NeZero N], mpvState A N ≠ 0 →

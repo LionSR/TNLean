@@ -221,33 +221,33 @@ theorem unitalStationaryProj_idem {d k : ℕ} {A : MPSTensor d k}
     {σ : Matrix (Fin k) (Fin k) ℂ}
     (hU : Kraus.IsUnital A) (hfix : Kraus.adjointMap A σ = σ) (htr : σ.trace = 1) :
     (unitalStationaryProj σ).comp (unitalStationaryProj σ) = unitalStationaryProj σ ∧
-    (Kraus.transferMap A).comp (unitalStationaryProj σ) = unitalStationaryProj σ ∧
-    (unitalStationaryProj σ).comp (Kraus.transferMap A) = unitalStationaryProj σ := by
-  have h1 : Kraus.transferMap A 1 = 1 := Kraus.map_one_of_isUnital A hU
+    (Kraus.mapLM A).comp (unitalStationaryProj σ) = unitalStationaryProj σ ∧
+    (unitalStationaryProj σ).comp (Kraus.mapLM A) = unitalStationaryProj σ := by
+  have h1 : Kraus.mapLM A 1 = 1 := Kraus.map_one_of_isUnital A hU
   refine ⟨?_, ?_, ?_⟩
   · ext Z i j; simp [unitalStationaryProj, htr]
   · ext Z i j; simp [unitalStationaryProj, map_smul, h1]
   · ext Z i j
-    have hpair : (σ * Kraus.transferMap A Z).trace = (σ * Z).trace := by
+    have hpair : (σ * Kraus.mapLM A Z).trace = (σ * Z).trace := by
       have h := Kraus.trace_mul_mapLM_adjoint A rfl σ Z
       simp only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.conjTranspose_conjTranspose] at h
       have hfix' : (∑ i, (A i)ᴴ * σ * A i) = σ := by
         simpa only [Kraus.adjointMap_apply] using hfix
       rw [hfix'] at h; exact h
-    change ((σ * Kraus.transferMap A Z).trace • (1 : Matrix (Fin k) (Fin k) ℂ)) i j =
+    change ((σ * Kraus.mapLM A Z).trace • (1 : Matrix (Fin k) (Fin k) ℂ)) i j =
       ((σ * Z).trace • (1 : Matrix (Fin k) (Fin k) ℂ)) i j
     rw [hpair]
 
 /-- Positive powers of a unital transfer map split orthogonally into `unitalStationaryProj σ` plus
-powers of the complementary operator `Kraus.transferMap A - unitalStationaryProj σ`. -/
+powers of the complementary operator `Kraus.mapLM A - unitalStationaryProj σ`. -/
 theorem transferMap_pow_eq_unitalStationaryProj_add_pow {d k : ℕ} {A : MPSTensor d k}
     {σ : Matrix (Fin k) (Fin k) ℂ}
     (hU : Kraus.IsUnital A) (hfix : Kraus.adjointMap A σ = σ) (htr : σ.trace = 1)
     {a : ℕ} (ha : 1 ≤ a) :
-    Kraus.transferMap A ^ a =
-      unitalStationaryProj σ + (Kraus.transferMap A - unitalStationaryProj σ) ^ a := by
+    Kraus.mapLM A ^ a =
+      unitalStationaryProj σ + (Kraus.mapLM A - unitalStationaryProj σ) ^ a := by
   obtain ⟨hPP, hEP, hPE⟩ := unitalStationaryProj_idem hU hfix htr
-  let E := Kraus.transferMap A; let P := unitalStationaryProj σ; let Q := E - P
+  let E := Kraus.mapLM A; let P := unitalStationaryProj σ; let Q := E - P
   have hPQ : P * Q = 0 := by
     change P.comp (E - P) = 0; rw [LinearMap.comp_sub, hPE, hPP, sub_self]
   have hQP : Q * P = 0 := by
@@ -267,20 +267,20 @@ theorem transferMap_pow_eq_unitalStationaryProj_add_pow {d k : ℕ} {A : MPSTens
           have hQnP : Q ^ (n + 1) * P = 0 := by rw [pow_succ, mul_assoc, hQP, mul_zero]
           rw [show P * P = P from hPP, hPQ, hQnP, add_zero, add_zero, ← pow_succ]
 
-/-- Spectral radius of `Kraus.transferMap b - unitalStationaryProj τ` is bounded by `q` whenever
-`1` is a simple fixed point of `Kraus.transferMap b` and all other eigenvalues lie in the closed
+/-- Spectral radius of `Kraus.mapLM b - unitalStationaryProj τ` is bounded by `q` whenever
+`1` is a simple fixed point of `Kraus.mapLM b` and all other eigenvalues lie in the closed
 disk of radius `q`. -/
 theorem spectralRadius_sub_unitalStationaryProj_le {d k : ℕ} [NeZero k]
     {b : MPSTensor d k} {τ : Matrix (Fin k) (Fin k) ℂ}
     (hU : Kraus.IsUnital b) (hfix : Kraus.adjointMap b τ = τ) (htr : τ.trace = 1)
-    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1)
+    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1)
     {q : ℝ} (hq0 : 0 ≤ q)
-    (hSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap b), z ≠ 1 → ‖z‖ ≤ q) :
+    (hSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM b), z ≠ 1 → ‖z‖ ≤ q) :
     spectralRadius ℂ
       (Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-        (Kraus.transferMap b - unitalStationaryProj τ)) ≤ (q.toNNReal : ℝ≥0∞) := by
+        (Kraus.mapLM b - unitalStationaryProj τ)) ≤ (q.toNNReal : ℝ≥0∞) := by
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k) (Fin k) ℂ)
-  let Q := Kraus.transferMap b - unitalStationaryProj τ
+  let Q := Kraus.mapLM b - unitalStationaryProj τ
   have hPQ : (unitalStationaryProj τ).comp Q = 0 := by
     obtain ⟨hPP, _, hPE⟩ := unitalStationaryProj_idem hU hfix htr
     rw [LinearMap.comp_sub, hPE, hPP, sub_self]
@@ -295,16 +295,16 @@ theorem spectralRadius_sub_unitalStationaryProj_le {d k : ℕ} [NeZero k]
           simpa only [LinearMap.comp_apply, LinearMap.zero_apply] using
             congrArg (fun f : _ →ₗ[ℂ] _ ↦ f Z) hPQ
         rw [hQZ, map_smul] at h0; exact (smul_eq_zero.mp h0).resolve_left hz0
-      have hEZ : Kraus.transferMap b Z = z • Z := by
-        have hsub : Kraus.transferMap b Z - unitalStationaryProj τ Z = z • Z := hQZ
+      have hEZ : Kraus.mapLM b Z = z • Z := by
+        have hsub : Kraus.mapLM b Z - unitalStationaryProj τ Z = z • Z := hQZ
         rwa [hPZ, sub_zero] at hsub
-      have hzSpec : z ∈ spectrum ℂ (Kraus.transferMap b) :=
+      have hzSpec : z ∈ spectrum ℂ (Kraus.mapLM b) :=
         Module.End.hasEigenvalue_iff_mem_spectrum.mp
           (Module.End.hasEigenvalue_of_hasEigenvector
             ⟨Module.End.mem_eigenspace_iff.mpr hEZ, hZ.2⟩)
       have hzNe1 : z ≠ 1 := by
         rintro rfl
-        have h1fix : Kraus.transferMap b 1 = 1 := Kraus.map_one_of_isUnital b hU
+        have h1fix : Kraus.mapLM b 1 = 1 := Kraus.map_one_of_isUnital b hU
         have hspan := eq_span_singleton_of_mem_of_finrank_eq_one hDim
           (Module.End.mem_eigenspace_iff.mpr (by rw [one_smul]; exact h1fix)) one_ne_zero
         obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp

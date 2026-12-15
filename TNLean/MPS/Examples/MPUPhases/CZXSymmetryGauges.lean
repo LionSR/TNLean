@@ -137,7 +137,7 @@ theorem reviewCZXTensor_isMPUSimple : IsMPUSimple CZXCompression.reviewCZXTensor
     fin_cases i <;> norm_num [Fin.rev]
 
 private theorem transferMap_normalized_reviewCZXTensor (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    Kraus.transferMap (normalizedFlattening CZXCompression.reviewCZXTensor) X =
+    Kraus.mapLM (normalizedFlattening CZXCompression.reviewCZXTensor) X =
       Matrix.diagonal fun i ↦
         (2 : ℂ)⁻¹ * ∑ r₁ : Fin 2, ∑ r₂ : Fin 2,
           (-1 : ℂ) ^ (i.val * r₁.val) * X r₁ r₂ * (-1 : ℂ) ^ (i.val * r₂.val) := by
@@ -158,8 +158,8 @@ private theorem transferMap_normalized_reviewCZXTensor (X : Matrix (Fin 2) (Fin 
     ring
 
 private theorem transferMap_normalized_reviewCZXTensor_sq (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    Kraus.transferMap (normalizedFlattening CZXCompression.reviewCZXTensor)
-      (Kraus.transferMap (normalizedFlattening CZXCompression.reviewCZXTensor) X) =
+    Kraus.mapLM (normalizedFlattening CZXCompression.reviewCZXTensor)
+      (Kraus.mapLM (normalizedFlattening CZXCompression.reviewCZXTensor) X) =
       X.trace • ((2 : ℂ)⁻¹ • (1 : Matrix (Fin 2) (Fin 2) ℂ)) := by
   rw [transferMap_normalized_reviewCZXTensor, transferMap_normalized_reviewCZXTensor]
   ext l r
@@ -168,7 +168,7 @@ private theorem transferMap_normalized_reviewCZXTensor_sq (X : Matrix (Fin 2) (F
     ring
 
 private theorem transferMatrix_normalized_reviewCZXTensor_sq :
-    transferMatrix (Kraus.transferMap (normalizedFlattening CZXCompression.reviewCZXTensor)) ^ 2 =
+    transferMatrix (Kraus.mapLM (normalizedFlattening CZXCompression.reviewCZXTensor)) ^ 2 =
       Matrix.vecMulVec (((2 : ℂ)⁻¹ • (1 : Matrix (Fin 2) (Fin 2) ℂ)).vec)
         (1 : Matrix (Fin 2) (Fin 2) ℂ).vec := by
   ext ⟨i, j⟩ ⟨k, l⟩
@@ -199,7 +199,7 @@ def reviewCZXTensorCanonicalFormII :
 theorem reviewCZXTensorCanonicalFormII_ρ :
     reviewCZXTensorCanonicalFormII.ρ = (2 : ℂ)⁻¹ • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   have hfix := reviewCZXTensorCanonicalFormII.ρ_fixed
-  have h2 := congrArg (Kraus.transferMap (normalizedFlattening CZXCompression.reviewCZXTensor)) hfix
+  have h2 := congrArg (Kraus.mapLM (normalizedFlattening CZXCompression.reviewCZXTensor)) hfix
   rw [transferMap_normalized_reviewCZXTensor_sq,
     reviewCZXTensorCanonicalFormII.ρ_trace, one_smul, hfix] at h2
   exact h2.symm

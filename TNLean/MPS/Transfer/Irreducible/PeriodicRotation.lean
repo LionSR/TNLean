@@ -47,7 +47,7 @@ This follows from unitary freedom of the Kraus representation (Theorem 2.1(4),
 Wolf *Quantum Channels & Operations*). -/
 theorem transferMap_rotatePhysical [DecidableEq α] (A : MPTensor α (Fin D)) (u : Matrix α α ℂ)
     (hu : u * uᴴ = 1) :
-    Kraus.transferMap (rotatePhysical u A) = Kraus.transferMap A := by
+    Kraus.mapLM (rotatePhysical u A) = Kraus.mapLM A := by
   ext X : 1
   simp only [Kraus.transferMap_apply, rotatePhysical_apply]
   exact kraus_same_map_of_isometry_combination _ A u (mul_eq_one_comm.mp hu) (fun _ => rfl) X

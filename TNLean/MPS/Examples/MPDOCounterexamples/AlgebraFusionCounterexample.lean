@@ -51,7 +51,7 @@ private theorem phaseFlipTensor_conjTranspose (i : Fin 2) :
 
 private theorem phaseFlipTensor_transferMap_apply
     (X : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 2) :
-    Kraus.transferMap phaseFlipTensor X i j =
+    Kraus.mapLM phaseFlipTensor X i j =
       if i = j then X i j else (-7 / 25 : ℂ) * X i j := by
   have hstarFour : (starRingEnd ℂ) (4 : ℂ) = 4 :=
     map_natCast (starRingEnd ℂ) 4
@@ -68,8 +68,8 @@ private theorem phaseFlipTensor_transferMap_apply
   all_goals ring
 
 private theorem phaseFlipTensor_transferMap_adjoint :
-    (Kraus.transferMap phaseFlipTensor).adjoint =
-      Kraus.transferMap phaseFlipTensor := by
+    (Kraus.mapLM phaseFlipTensor).adjoint =
+      Kraus.mapLM phaseFlipTensor := by
   apply LinearMap.ext
   intro X
   rw [← Kraus.mapLM_conjTranspose_eq_adjoint]
@@ -77,15 +77,15 @@ private theorem phaseFlipTensor_transferMap_adjoint :
   simp [phaseFlipTensor_conjTranspose]
 
 private theorem phaseFlipTensor_transferMap_pow_adjoint (n : ℕ) :
-    ((Kraus.transferMap phaseFlipTensor) ^ n).adjoint =
-      (Kraus.transferMap phaseFlipTensor) ^ n := by
-  have hSymmetric : (Kraus.transferMap phaseFlipTensor).IsSymmetric :=
+    ((Kraus.mapLM phaseFlipTensor) ^ n).adjoint =
+      (Kraus.mapLM phaseFlipTensor) ^ n := by
+  have hSymmetric : (Kraus.mapLM phaseFlipTensor).IsSymmetric :=
     (LinearMap.eq_adjoint_iff _ _).mp phaseFlipTensor_transferMap_adjoint.symm
   exact (hSymmetric.pow n).adjoint_eq
 
 private theorem phaseFlipTensor_transferMap_pow_apply
     (n : ℕ) (X : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 2) :
-    ((Kraus.transferMap phaseFlipTensor) ^ n) X i j =
+    ((Kraus.mapLM phaseFlipTensor) ^ n) X i j =
       if i = j then X i j else (-7 / 25 : ℂ) ^ n * X i j := by
   induction n generalizing X with
   | zero =>
@@ -112,15 +112,15 @@ private theorem phaseFlip_eigenvalue_pow_ne_one {n : ℕ} (hn : 0 < n) :
 
 private theorem phaseFlipTensor_transferMap_pow_fixed
     {X : Matrix (Fin 2) (Fin 2) ℂ}
-    (hX : Kraus.transferMap phaseFlipTensor X = X) (n : ℕ) :
-    (Kraus.transferMap phaseFlipTensor ^ n) X = X := by
+    (hX : Kraus.mapLM phaseFlipTensor X = X) (n : ℕ) :
+    (Kraus.mapLM phaseFlipTensor ^ n) X = X := by
   rw [pow_apply_eq_iterate]
   exact Function.IsFixedPt.iterate hX n
 
 private theorem phaseFlipTensor_transferMap_pow_fixed_iff
     {n : ℕ} (hn : 0 < n) (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    (Kraus.transferMap phaseFlipTensor ^ n) X = X ↔
-      Kraus.transferMap phaseFlipTensor X = X := by
+    (Kraus.mapLM phaseFlipTensor ^ n) X = X ↔
+      Kraus.mapLM phaseFlipTensor X = X := by
   constructor
   · intro hX
     apply Matrix.ext
@@ -146,14 +146,14 @@ private theorem phaseFlipMPO_isTP :
       Kraus.adjointMap phaseFlipTensor.toMPOTensor 1 = 1 by
     simpa [Kraus.IsTP, Kraus.adjointMap, Matrix.mul_one] using hAdjointOne
   have hadj :
-      (Kraus.transferMap phaseFlipTensor.toMPOTensor).adjoint =
+      (Kraus.mapLM phaseFlipTensor.toMPOTensor).adjoint =
         Kraus.adjointMapLM phaseFlipTensor.toMPOTensor := by
     rw [← Kraus.mapLM_conjTranspose_eq_adjoint]
     ext X
     simp [Kraus.mapLM_apply, Kraus.adjointMapLM_apply, Kraus.adjointMap]
   rw [← Kraus.adjointMapLM_apply, ← hadj]
-  have hMap : Kraus.transferMap phaseFlipTensor.toMPOTensor =
-      Kraus.transferMap phaseFlipTensor :=
+  have hMap : Kraus.mapLM phaseFlipTensor.toMPOTensor =
+      Kraus.mapLM phaseFlipTensor :=
     MPSTensor.toMPOTensor_transferMap phaseFlipTensor
   rw [hMap, phaseFlipTensor_transferMap_adjoint]
   apply Matrix.ext
@@ -163,7 +163,7 @@ private theorem phaseFlipMPO_isTP :
 
 private theorem phaseFlipMPO_adjointFixedPoints_eq
     (n : ℕ) (hn : 0 < n) (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    (Kraus.transferMap phaseFlipTensor.toMPOTensor).adjoint X = X ↔
+    (Kraus.mapLM phaseFlipTensor.toMPOTensor).adjoint X = X ↔
       (blockedTransferMap phaseFlipTensor.toMPOTensor n).adjoint X = X := by
   rw [blockedTransferMap_eq_pow, MPSTensor.toMPOTensor_transferMap,
     phaseFlipTensor_transferMap_adjoint,
@@ -171,7 +171,7 @@ private theorem phaseFlipMPO_adjointFixedPoints_eq
   exact (phaseFlipTensor_transferMap_pow_fixed_iff hn X).symm
 
 private theorem phaseFlipMPO_one_fixed :
-    Kraus.transferMap phaseFlipTensor.toMPOTensor 1 = 1 := by
+    Kraus.mapLM phaseFlipTensor.toMPOTensor 1 = 1 := by
   rw [MPSTensor.toMPOTensor_transferMap]
   apply Matrix.ext
   intro i j
@@ -210,7 +210,7 @@ formula and the length-one idempotent trace identity, neither of which is part
 of `HasBlockedAdjointFixedPointAlgebraTower`. -/
 theorem exists_hasBlockedAdjointFixedPointAlgebraTower_not_isTransferIdempotent :
     ∃ (M : MPOTensor 2 2) (ρ : Matrix (Fin 2) (Fin 2) ℂ),
-      Kraus.IsTP M ∧ ρ.PosDef ∧ Kraus.transferMap M ρ = ρ ∧
+      Kraus.IsTP M ∧ ρ.PosDef ∧ Kraus.mapLM M ρ = ρ ∧
         HasBlockedAdjointFixedPointAlgebraTower M ∧ ¬ MPSTensor.IsTransferIdempotent M :=
   ⟨phaseFlipTensor.toMPOTensor, 1, phaseFlipMPO_isTP,
     Matrix.PosDef.one (n := Fin 2) (R := ℂ), phaseFlipMPO_one_fixed,

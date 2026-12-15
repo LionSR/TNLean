@@ -51,7 +51,7 @@ theorem exists_abs_norm_chainState_sq_sub_one_le_corner_reference (D : ℕ) :
       (σ : Matrix (Fin D) (Fin D) ℂ) (b : ℕ), σ.trace = 1 →
       cornerProjection D b * σ = σ →
       |‖chainState A‖ ^ 2 - 1| ≤ K *
-        ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval A)) -
+        ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval A)) -
           transferMatrix (cornerReferenceMap σ b)‖ := by
   let trL := LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ)
   refine ⟨‖trL‖, norm_nonneg _, fun {d N} A σ b htr hsupp => ?_⟩
@@ -59,12 +59,12 @@ theorem exists_abs_norm_chainState_sq_sub_one_le_corner_reference (D : ℕ) :
   have htrace : Matrix.trace (transferMatrix (cornerReferenceMap σ b)) = 1 := by
     rw [trace_transferMatrix_cornerReferenceMap, hsupp, htr]
   have heq : ((‖chainState A‖ ^ 2 - 1 : ℝ) : ℂ) =
-      trL (transferMatrix (Kraus.transferMap (MPSChainTensor.eval A)) -
+      trL (transferMatrix (Kraus.mapLM (MPSChainTensor.eval A)) -
         transferMatrix (cornerReferenceMap σ b)) := by
     change _ = Matrix.trace _
     rw [Matrix.trace_sub, htrace, Complex.ofReal_sub, Complex.ofReal_one,
       ofReal_norm_chainState_sq]
-  have h := trL.le_opNorm (transferMatrix (Kraus.transferMap (MPSChainTensor.eval A)) -
+  have h := trL.le_opNorm (transferMatrix (Kraus.mapLM (MPSChainTensor.eval A)) -
     transferMatrix (cornerReferenceMap σ b))
   rw [← heq, Complex.norm_real, Real.norm_eq_abs] at h
   exact h
@@ -80,9 +80,9 @@ theorem exists_one_sub_norm_inner_chainPosState_le_varying_reference (D : ℕ) :
       (∀ j, (σ j).PosSemidef) → (∀ j, (σ j).trace = 1) →
       (∀ j, cornerProjection D (b j) * σ j = σ j) →
       τ.trace = 1 → cornerProjection D c * τ = τ → ∀ {δ : ℝ}, 0 ≤ δ →
-      (∀ j, ‖transferMatrix (Kraus.transferMap (chainBlockTensor A hN j)) -
+      (∀ j, ‖transferMatrix (Kraus.mapLM (chainBlockTensor A hN j)) -
         transferMatrix (cornerReferenceMap (σ j) (b (finRotate M j)))‖ ≤ δ) →
-      ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval A)) -
+      ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval A)) -
         transferMatrix (cornerReferenceMap τ c)‖ ≤ δ →
       1 - ‖⟪pairFamilyVector (fun j => fixedPointPair (σ (finRotate M j))),
         (‖chainPosState A hN‖ : ℂ)⁻¹ • chainPosState A hN⟫_ℂ‖ ≤
@@ -153,8 +153,8 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_varying_refe
     (hmix : ∀ (N : ℕ) [NeZero N] {M : ℕ} (ℓ : Fin M → ℕ)
       (hN : ∑ j, ℓ j = N) (j : Fin M) (hj : 0 < ℓ j),
       ‖transferMatrix ((List.ofFn fun i : Fin (ℓ j) =>
-          Kraus.transferMap (A N (blockSite hN j i))).prod) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor
+          Kraus.mapLM (A N (blockSite hN j i))).prod) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor
           (σ N (blockSite hN j ⟨0, hj⟩))))‖ ≤ K * Real.exp (-(r * ℓ j))) :
     ∃ N₀ : ℕ, ∃ C : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
       ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ C * Real.log (N / ε) ∧
@@ -177,8 +177,8 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_varying_refe
     rw [← MPSChainTensor.transferMap_eval] at ht
     have hb : |‖chainState (A N)‖ ^ 2 - 1| ≤ 1 / 2 := by
       calc |‖chainState (A N)‖ ^ 2 - 1|
-          ≤ Kn * ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval (A N))) -
-            transferMatrix (Kraus.transferMap (fixedPointTensor (σ N 0)))‖ :=
+          ≤ Kn * ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval (A N))) -
+            transferMatrix (Kraus.mapLM (fixedPointTensor (σ N 0)))‖ :=
               by simpa only [cornerReferenceMap_full (hσ N 0)] using
                 hnorm (A N) (σ N 0) D (htr N 0) (by simp)
         _ ≤ Kn * (K * Real.exp (-(r * N))) := mul_le_mul_of_nonneg_left ht hKn
@@ -226,16 +226,16 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_varying_refe
       rw [fixedPointPair_norm_sq (hσ N _), htr N]
     rw [hpair, hpad]
     let δ := K * Real.exp (-(r * q))
-    have hblock : ∀ j, ‖transferMatrix (Kraus.transferMap (chainBlockTensor (A N) hsum j)) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor (ρ j)))‖ ≤ δ := by
+    have hblock : ∀ j, ‖transferMatrix (Kraus.mapLM (chainBlockTensor (A N) hsum j)) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor (ρ j)))‖ ≤ δ := by
       intro j
       rw [chainBlockTensor, MPSChainTensor.transferMap_eval]
       refine (hmix N ℓ hsum j (hq.trans_le (hℓq j))).trans ?_
       dsimp [δ]
       gcongr
       exact hℓq j
-    have hwhole : ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval (A N))) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor (σ N 0)))‖ ≤ δ := by
+    have hwhole : ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval (A N))) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor (σ N 0)))‖ ≤ δ := by
       have hsingle : ∑ _ : Fin 1, N = N := by simp
       have hi := blockSite_singleton hsingle
       have h := hmix N (fun _ : Fin 1 => N) hsingle 0
@@ -367,16 +367,16 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_rectangular_mixing
     split_ifs <;> simp
   have hpmix (N : ℕ) [NeZero N] {M : ℕ} (ℓ : Fin M → ℕ)
       (hN : ∑ j, ℓ j = N) (j : Fin M) (hj : 0 < ℓ j) :
-      ‖transferMatrix (Kraus.transferMap (chainBlockTensor (zeroPad (A N)) hN j)) -
+      ‖transferMatrix (Kraus.mapLM (chainBlockTensor (zeroPad (A N)) hN j)) -
         transferMatrix (cornerReferenceMap
           (ρ N ⟨blockOffset ℓ j.val % N, Nat.mod_lt _ (Nat.pos_of_ne_zero (NeZero.ne N))⟩)
           (rightBond (A N) ℓ j))‖ ≤ K' * Real.exp (-(r * ℓ j)) := by
     have hp := hpad ((A N).bondDim_le _) (rightBond_le (A N) ℓ j)
       (rectangularBlockTensor (A N) hN j)
       (σ N ⟨blockOffset ℓ j.val % N, Nat.mod_lt _ (Nat.pos_of_ne_zero (NeZero.ne N))⟩)
-    have ht : transferMatrix (Kraus.transferMap
+    have ht : transferMatrix (Kraus.mapLM
         (fun s => Matrix.zeroPad D (rectangularBlockTensor (A N) hN j s))) =
-        transferMatrix (Kraus.transferMap (chainBlockTensor (zeroPad (A N)) hN j)) := by
+        transferMatrix (Kraus.mapLM (chainBlockTensor (zeroPad (A N)) hN j)) := by
       congr 2
       exact funext (zeroPad_rectangularBlockTensor (A N) hN j hj)
     erw [ht] at hp
@@ -390,7 +390,7 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_rectangular_mixing
         mul_le_mul_of_nonneg_left (hmix N ℓ hN j hj) hCpad.le
       _ = K' * Real.exp (-(r * ℓ j)) := by dsimp [K']; ring
   have hwhole (N : ℕ) [NeZero N] :
-      ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval (zeroPad (A N)))) -
+      ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval (zeroPad (A N)))) -
         transferMatrix (cornerReferenceMap (ρ N 0) ((A N).bondDim 0))‖ ≤
           K' * Real.exp (-(r * N)) := by
     have hsingle : ∑ _ : Fin 1, N = N := by simp
@@ -407,7 +407,7 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_rectangular_mixing
         (hN₀.trans (Nat.cast_le.mpr hcut))
     have hb : |‖chainState (zeroPad (A N))‖ ^ 2 - 1| ≤ 1 / 2 := by
       calc |‖chainState (zeroPad (A N))‖ ^ 2 - 1|
-          ≤ Kn * ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval (zeroPad (A N)))) -
+          ≤ Kn * ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval (zeroPad (A N)))) -
             transferMatrix (cornerReferenceMap (ρ N 0) ((A N).bondDim 0))‖ :=
               hnorm _ _ _ (hρtr N 0) (hρsupp N 0)
         _ ≤ Kn * (K' * Real.exp (-(r * N))) := mul_le_mul_of_nonneg_left (hwhole N) hKn
@@ -444,7 +444,7 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_rectangular_mixing
     rw [hpair]
     let δ := K' * Real.exp (-(r * q))
     have hblock : ∀ j,
-        ‖transferMatrix (Kraus.transferMap (chainBlockTensor (zeroPad (A N)) hsum j)) -
+        ‖transferMatrix (Kraus.mapLM (chainBlockTensor (zeroPad (A N)) hsum j)) -
         transferMatrix (cornerReferenceMap (ρ N (i₀ j)) (rightBond (A N) ℓ j))‖ ≤ δ := by
       intro j
       refine (hpmix N ℓ hsum j (hq.trans_le (hℓq j))).trans ?_
@@ -452,7 +452,7 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_rectangular_mixing
       gcongr
       exact hℓq j
     have hwhole' :
-        ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval (zeroPad (A N)))) -
+        ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval (zeroPad (A N)))) -
         transferMatrix (cornerReferenceMap (ρ N 0) ((A N).bondDim 0))‖ ≤ δ := by
       refine (hwhole N).trans ?_
       dsimp [δ]

@@ -385,7 +385,7 @@ theorem nonNormalApproxOverlap_diagonal (a : Fin d → Fin D → ℂ) (q M : ℕ
 /-- A one-dimensional tensor in the gauge `∑ᵢ |aᵢ|² = 1` of arXiv:2307.01696, eq.
 `eq:Ek_decomp`, has the identity as transfer map. -/
 theorem transferMap_eq_id_of_dim_one (A : MPSTensor d 1)
-    (hA : ∑ i, star (A i 0 0) * A i 0 0 = 1) : Kraus.transferMap A = LinearMap.id := by
+    (hA : ∑ i, star (A i 0 0) * A i 0 0 = 1) : Kraus.mapLM A = LinearMap.id := by
   refine LinearMap.ext fun X => ?_
   have hi : ∀ i, (A i * X * (A i)ᴴ) 0 0 = star (A i 0 0) * A i 0 0 * X 0 0 := fun i => by
     simp [Matrix.mul_apply, conjTranspose_apply]; ring
@@ -403,7 +403,7 @@ from a bound `λ₂` on the eigenvalues other than `1` (`ξ_jj = -1/ln|λ₂^{(j
 therefore not constrained: every `λ₂` bounds them. -/
 theorem eq_one_of_hasEigenvalue_transferMap_of_dim_one (A : MPSTensor d 1)
     (hA : ∑ i, star (A i 0 0) * A i 0 0 = 1) {μ : ℂ}
-    (h : Module.End.HasEigenvalue (Kraus.transferMap A) μ) : μ = 1 := by
+    (h : Module.End.HasEigenvalue (Kraus.mapLM A) μ) : μ = 1 := by
   obtain ⟨v, hv⟩ := h.exists_hasEigenvector
   have heq := hv.apply_eq_smul
   rw [transferMap_eq_id_of_dim_one A hA, LinearMap.id_apply] at heq
@@ -417,7 +417,7 @@ subleading eigenvalue of arXiv:2307.01696, eq. (S10), in the form used for the n
 (`exists_approximationError_le`), holds for every `λ₂`. -/
 theorem norm_le_of_hasEigenvalue_transferMap_of_dim_one (A : MPSTensor d 1)
     (hA : ∑ i, star (A i 0 0) * A i 0 0 = 1) (lam₂ μ : ℂ)
-    (h : Module.End.HasEigenvalue (Kraus.transferMap A) μ) (hμ : μ ≠ 1) : ‖μ‖ ≤ ‖lam₂‖ :=
+    (h : Module.End.HasEigenvalue (Kraus.mapLM A) μ) (hμ : μ ≠ 1) : ‖μ‖ ≤ ‖lam₂‖ :=
   absurd (eq_one_of_hasEigenvalue_transferMap_of_dim_one A hA h) hμ
 
 /-! ### Rates -/

@@ -169,7 +169,7 @@ private theorem nonempty_of_isMPUCanonicalForm {γ : Type*} [Fintype γ] {E : �
     by_contra h0; exact NeZero.ne E (data.total_dim_eq.symm.trans (Finset.sum_eq_zero fun k _ ↦
       absurd (Nat.pos_of_ne_zero (Nat.ne_zero_of_lt k.isLt)) h0))
   have hrad := (data.blocks_canonical ⟨0, hr⟩).spectral_radius_one
-  rw [show Kraus.transferMap (data.blocks ⟨0, hr⟩) = 0 from by ext X a b; simp,
+  rw [show Kraus.mapLM (data.blocks ⟨0, hr⟩) = 0 from by ext X a b; simp,
     map_zero, spectralRadius_zero] at hrad; exact zero_ne_one hrad
 
 private theorem isMPUCanonicalForm_tensorPhysicalId_of_pos {U : MPOTensor d D} (hU : IsMPU U)

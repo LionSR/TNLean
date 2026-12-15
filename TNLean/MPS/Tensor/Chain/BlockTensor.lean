@@ -90,7 +90,7 @@ variable {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] {n : ℕ}
 
 /-- The ordered composition of site transfer maps sums over all words of the chain. -/
 theorem prod_transferMap_apply (A : MPSChainTensor α β n) (X : Matrix β β ℂ) :
-    ((List.ofFn fun i => Kraus.transferMap (A i)).prod) X =
+    ((List.ofFn fun i => Kraus.mapLM (A i)).prod) X =
       ∑ s, eval A s * X * (eval A s)ᴴ := by
   rw [← Kraus.Chain.transfer_constBond_eq_prod_ofFn (fun _ => α) A]
   exact Kraus.Chain.transfer_apply (fun _ => α) (fun _ => β) A X
@@ -99,7 +99,7 @@ theorem prod_transferMap_apply (A : MPSChainTensor α β n) (X : Matrix β β �
 also to a contiguous block extracted from a longer ring; the first site's map is the outermost
 map in the composition. -/
 theorem transferMap_eval (A : MPSChainTensor α β n) :
-    Kraus.transferMap (eval A) = (List.ofFn fun i => Kraus.transferMap (A i)).prod := by
+    Kraus.mapLM (eval A) = (List.ofFn fun i => Kraus.mapLM (A i)).prod := by
   ext X : 1
   rw [prod_transferMap_apply, Kraus.transferMap_apply]
 

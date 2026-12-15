@@ -33,11 +33,11 @@ the source's physical-letter trace coefficients is nonzero.
 Supporting result for arXiv:0802.0447, lines 257–276. -/
 theorem exists_hasPhysicalStringOrderWith_iff_letter_coefficient
     [NeZero D] (A : MPSTensor d D)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
-    (hPrim : IsPrimitive (Kraus.transferMap A))
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+    (hPrim : IsPrimitive (Kraus.mapLM A))
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
     (V : Matrix (Fin D) (Fin D) ℂ) (μ : ℂ)
     (hV : V * Vᴴ = 1) (hμ : ‖μ‖ = 1)
@@ -67,10 +67,10 @@ Supporting result for arXiv:0802.0447, lines 257–276. -/
 theorem pureCanonical_physicalString_selection_rule
     [NeZero D] (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Matrix (Fin D) (Fin D) ℂ),
-      X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+      X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
     (V : Matrix (Fin D) (Fin D) ℂ) (μ : ℂ)

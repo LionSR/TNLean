@@ -62,8 +62,8 @@ This project refinement of arXiv:2307.01696, Supplemental Material, Lemma 1'(i),
 coefficient. No commutation between the mixed transfer matrices is required. -/
 theorem exists_norm_trace_prod_transferMatrix_sub_one_le_sq (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hlam₁ : ‖lam₂‖ ≤ 1) {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (M : ℕ) (ℓ : Fin M → ℕ) (q : ℕ), 2 ≤ M → (∀ k, q ≤ ℓ k) →
       C * (M * (Real.exp (-γ / correlationLength lam₂) ^ 2) ^ q) < 1 →
@@ -192,8 +192,8 @@ arXiv:2103.13367, Supplemental Material, "Proof of Theorem MPS_classification", 
 `e^{-γ ℓ/ξ} ≤ e^{-γ q/ξ}` for `ℓ ≥ q`. -/
 theorem exists_norm_trace_prod_transferMatrix_sub_one_le (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hlam₁ : ‖lam₂‖ ≤ 1) {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (M : ℕ) [NeZero M] (ℓ : Fin M → ℕ) (q : ℕ), (∀ k, q ≤ ℓ k) →
       ‖Matrix.trace (List.ofFn fun k => transferMatrix (Kraus.mixedMapLM
@@ -236,8 +236,8 @@ estimate supplies the same rate after normalization. The first-order absolute tr
 remains a separate statement and is not asserted to have this rate for a single factor. -/
 theorem exists_blockApproximationError_le_mul (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
-    (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hlam₁ : ‖lam₂‖ ≤ 1) {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (M : ℕ) [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} (hN : ∑ k, ℓ k = N)
       (q : ℕ), (∀ k, q ≤ ℓ k) → (∀ k, Kraus.IsInjective (Kraus.block A (ℓ k))) →
@@ -375,8 +375,8 @@ every unequal-block preparation. This specializes the preceding quadratic
 estimate at `γ = 1/2`; the same constants work for all partitions. -/
 theorem exists_blockApproximationError_le_exp (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
-    (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {t : ℝ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖(t : ℂ)‖)
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {t : ℝ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖(t : ℂ)‖)
     (ht0 : 0 < t) (ht1 : t < 1) :
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r = -Real.log t ∧
       ∀ (M : ℕ) [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} (hN : ∑ k, ℓ k = N)

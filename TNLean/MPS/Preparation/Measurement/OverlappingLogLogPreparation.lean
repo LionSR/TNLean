@@ -73,7 +73,7 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpv_eq_sum
     {Aj : (j : Fin b) → MPSTensor d (Dj j)}
     (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
     {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
-    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.transferMap (Aj j) (σ j) = σ j)
+    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.mapLM (Aj j) (σ j) = σ j)
     (hmix : ∀ j j', j ≠ j' → ∀ μ, Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ →
       ‖μ‖ < 1) (β : ℕ → Fin b → ℂ)
     (hφ : ∀ (N : ℕ) [NeZero N] (x : Fin N → Fin d), mpv A x = ∑ j, β N j * mpv (Aj j) x) :
@@ -170,7 +170,7 @@ theorem exists_isMeasurementConversion_repeatedBlockSum_le_log_log
     (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' → ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
     (μ : CopyWeights b m) (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
     {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
-    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.transferMap (Aj j) (σ j) = σ j)
+    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.mapLM (Aj j) (σ j) = σ j)
     (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
       ‖μ'‖ < 1) :
     ∃ c : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N], 2 ≤ N →
@@ -195,7 +195,7 @@ theorem exists_isMeasurementConversion_repeatedBlockSum_le_log_log_of_inequivale
     (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' → ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
     (μ : CopyWeights b m) (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
     {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
-    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.transferMap (Aj j) (σ j) = σ j)
+    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.mapLM (Aj j) (σ j) = σ j)
     (hneq : ∀ j j', j ≠ j' → ∀ h : Dj j = Dj j',
       ¬ GaugePhaseEquiv (h ▸ Aj j) (Aj j')) :
     ∃ c : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N], 2 ≤ N →
@@ -230,7 +230,7 @@ private theorem exists_numbered_block_normal_sectors_fixedPoints {d D : ℕ} (A 
       ∃ Aj : (j : Fin b) → MPSTensor n (Dj j),
       ∃ σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ, ∃ β : ℕ → Fin b → ℂ,
         (∀ j, Kraus.IsNormal (Aj j)) ∧ (∀ j, IsLeftCanonical (Aj j)) ∧ (∀ j, (σ j).PosDef) ∧
-        (∀ j, (σ j).trace = 1) ∧ (∀ j, Kraus.transferMap (Aj j) (σ j) = σ j) ∧
+        (∀ j, (σ j).trace = 1) ∧ (∀ j, Kraus.mapLM (Aj j) (σ j) = σ j) ∧
         (∀ j j', j ≠ j' → ∀ μ,
           Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ → ‖μ‖ < 1) ∧
         ∀ (N : ℕ) [NeZero N] (x : Fin N → Fin n),

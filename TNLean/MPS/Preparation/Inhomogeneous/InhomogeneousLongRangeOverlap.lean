@@ -70,7 +70,7 @@ private theorem coordEmbedding_mul_conjTranspose_apply {D D' : ℕ} {ι : Fin D'
 private theorem transferMatrix_sectorResetMap_eq_mul_diagonal {D D' : ℕ} {ι : Fin D' → Fin D}
     (hι : Function.Injective ι) {σ' : Matrix (Fin D) (Fin D) ℂ} (hσ' : σ'.PosSemidef) :
     transferMatrix (sectorResetMap ι σ') =
-      transferMatrix (Kraus.transferMap (fixedPointTensor σ')) *
+      transferMatrix (Kraus.mapLM (fixedPointTensor σ')) *
         Matrix.diagonal (fun q : Fin D × Fin D =>
           if q.1 ∈ Set.range ι then (1 : ℂ) else 0) := by
   classical
@@ -86,7 +86,7 @@ private theorem transferMatrix_sectorResetMap_eq_mul_diagonal {D D' : ℕ} {ι :
 private theorem norm_transferMatrix_sectorResetMap_le {D D' : ℕ} {ι : Fin D' → Fin D}
     (hι : Function.Injective ι) {σ' : Matrix (Fin D) (Fin D) ℂ} (hσ' : σ'.PosSemidef) :
     ‖transferMatrix (sectorResetMap ι σ')‖ ≤
-      ‖transferMatrix (Kraus.transferMap (fixedPointTensor σ'))‖ := by
+      ‖transferMatrix (Kraus.mapLM (fixedPointTensor σ'))‖ := by
   classical
   rw [transferMatrix_sectorResetMap_eq_mul_diagonal hι hσ']
   have hn : ‖(Matrix.diagonal (fun q : Fin D × Fin D =>
@@ -94,9 +94,9 @@ private theorem norm_transferMatrix_sectorResetMap_le {D D' : ℕ} {ι : Fin D' 
     rw [Matrix.l2_opNorm_diagonal]
     refine (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun q => ?_
     split_ifs <;> simp
-  calc ‖transferMatrix (Kraus.transferMap (fixedPointTensor σ')) * _‖
-      ≤ ‖transferMatrix (Kraus.transferMap (fixedPointTensor σ'))‖ * ‖_‖ := norm_mul_le _ _
-    _ ≤ ‖transferMatrix (Kraus.transferMap (fixedPointTensor σ'))‖ * 1 :=
+  calc ‖transferMatrix (Kraus.mapLM (fixedPointTensor σ')) * _‖
+      ≤ ‖transferMatrix (Kraus.mapLM (fixedPointTensor σ'))‖ * ‖_‖ := norm_mul_le _ _
+    _ ≤ ‖transferMatrix (Kraus.mapLM (fixedPointTensor σ'))‖ * 1 :=
         mul_le_mul_of_nonneg_left hn (norm_nonneg _)
     _ = _ := mul_one _
 
@@ -170,8 +170,8 @@ theorem exists_norm_sector_overlap_sub_weight_le (D : ℕ) :
       (∀ j m, (σ j m).trace = 1) →
       ∀ {δ : ℝ}, 0 ≤ δ →
       (∀ j m,
-        ‖transferMatrix (Kraus.transferMap (chainBlockTensor (Aj j) hN m)) -
-          transferMatrix (Kraus.transferMap (fixedPointTensor (σ j m)))‖ ≤ δ) →
+        ‖transferMatrix (Kraus.mapLM (chainBlockTensor (Aj j) hN m)) -
+          transferMatrix (Kraus.mapLM (fixedPointTensor (σ j m)))‖ ≤ δ) →
       (∀ j k, j ≠ k → ∀ m,
         ‖LinearMap.toContinuousLinearMap
           (Kraus.mixedMapLM (chainBlockTensor (Aj k) hN m)

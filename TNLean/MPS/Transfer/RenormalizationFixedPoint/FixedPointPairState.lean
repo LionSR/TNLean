@@ -30,9 +30,9 @@ normal-gauge assumptions live in `TNLean.MPS.Preparation.FixedPointPairs`.
 
 ## Conventions
 
-The transfer map is `Kraus.transferMap A X = ∑ᵢ Aⁱ X (Aⁱ)†`. In this convention
+The transfer map is `Kraus.mapLM A X = ∑ᵢ Aⁱ X (Aⁱ)†`. In this convention
 the gauge of eq. `eq:Ek_decomp` reads: `A` is left canonical (`∑ᵢ (Aⁱ)† Aⁱ = 1`,
-so the identity is the left fixed point), and `Kraus.transferMap A σ = σ` for a
+so the identity is the left fixed point), and `Kraus.mapLM A σ = σ` for a
 positive definite `σ` of unit trace. The rank-one map `|ρ⟩⟨1|` is
 `X ↦ Tr X • σ`, which is `fixedPointProj σ`.
 
@@ -186,7 +186,7 @@ private lemma single_mul_mul_conjTranspose_single (X : Matrix (Fin D) (Fin D) �
 eq. `eq:B_TM`. -/
 theorem transferMap_fixedPointTensor_apply {σ : Matrix (Fin D) (Fin D) ℂ}
     (hσ : σ.PosSemidef) (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (fixedPointTensor σ) X = X.trace • σ := by
+    Kraus.mapLM (fixedPointTensor σ) X = X.trace • σ := by
   set S := CFC.sqrt σ
   have hS : Sᴴ = S := Matrix.conjTranspose_cfc_sqrt σ
   have hSS : S * S = σ := CFC.sqrt_mul_sqrt_self σ hσ.nonneg
@@ -217,7 +217,7 @@ onto `σ`, the map `|ρ⟩⟨1|` of arXiv:2307.01696, eq. `eq:Ek_decomp` and
 eq. `eq:B_TM`. -/
 theorem transferMap_fixedPointTensor {σ : Matrix (Fin D) (Fin D) ℂ}
     (hσ : σ.PosSemidef) (htr : σ.trace = 1) :
-    Kraus.transferMap (fixedPointTensor σ) = fixedPointProj σ (by simp [htr]) := by
+    Kraus.mapLM (fixedPointTensor σ) = fixedPointProj σ (by simp [htr]) := by
   ext1 X
   simp [transferMap_fixedPointTensor_apply hσ, fixedPointProj, htr]
 

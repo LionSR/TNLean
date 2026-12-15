@@ -69,7 +69,7 @@ GVBS boundary limit. -/
 theorem exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint
     [NeZero D] (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (hFix : Kraus.transferMap A ρ = ρ) :
+    (hFix : Kraus.mapLM A ρ = ρ) :
     ∃ r : ℕ, 0 < r ∧ ∃ (dim : Fin r → ℕ), (∀ j, 0 < dim j) ∧
       ∃ (B : ∀ j, MPTensor α (Fin (dim j)))
         (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ) (period : Fin r → ℕ),

@@ -69,7 +69,7 @@ theorem exists_dimensionFour_counterexample :
     ∃ (A : MPSTensor 16 4) (ρ : Matrix (Fin 4) (Fin 4) ℂ),
       Kraus.IsInjective A ∧ Kraus.HasComplementaryFixedPointGap A ρ ∧ ρ.PosDef ∧
       Matrix.trace ρ = 1 ∧
-      Kraus.transferMap A ρ = ρ ∧
+      Kraus.mapLM A ρ = ρ ∧
       0 < (1 / 1000 : ℝ) ∧ (1 / 1000 : ℝ) < 1 ∧
       (∀ ν : ℂ, Module.End.HasEigenvalue (fnwTransferMap A) ν → ν ≠ 1 →
         ‖ν‖ < (1 / 1000 : ℝ)) ∧

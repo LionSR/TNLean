@@ -73,7 +73,7 @@ theorem isNormalTensor_of_isNormal_isTransferIdempotent {α : Type*} [Fintype α
   obtain ⟨ρ, r, hρ, hr, hρeig⟩ :=
     exists_posDef_transferMap_eigenvector_of_irreducible A hIrr hApply
   have hρne : ρ ≠ 0 := (Matrix.PosDef.isUnit hρ).ne_zero
-  have hIdemρ : Kraus.transferMap A (Kraus.transferMap A ρ) = Kraus.transferMap A ρ := by
+  have hIdemρ : Kraus.mapLM A (Kraus.mapLM A ρ) = Kraus.mapLM A ρ := by
     exact DFunLike.congr_fun hRFP ρ
   have hrIdem : (r : ℂ) * (r : ℂ) = (r : ℂ) := by
     have hzero : (((r : ℂ) * (r : ℂ) - (r : ℂ)) • ρ) = 0 := by
@@ -81,7 +81,7 @@ theorem isNormalTensor_of_isNormal_isTransferIdempotent {α : Type*} [Fintype α
         (((r : ℂ) * (r : ℂ) - (r : ℂ)) • ρ) =
             ((r : ℂ) * (r : ℂ)) • ρ - (r : ℂ) • ρ := by
               rw [sub_smul]
-        _ = Kraus.transferMap A (Kraus.transferMap A ρ) - Kraus.transferMap A ρ := by
+        _ = Kraus.mapLM A (Kraus.mapLM A ρ) - Kraus.mapLM A ρ := by
               rw [hρeig, map_smul, hρeig, smul_smul]
         _ = 0 := sub_eq_zero.mpr hIdemρ
     exact sub_eq_zero.mp ((smul_eq_zero.mp hzero).resolve_right hρne)
@@ -93,20 +93,20 @@ theorem isNormalTensor_of_isNormal_isTransferIdempotent {α : Type*} [Fintype α
   have hrOne : r = 1 := by
     exact_mod_cast hrOneComplex
   subst r
-  have huniq : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.transferMap A) μ →
+  have huniq : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.mapLM A) μ →
       ‖μ‖ = (1 : ℝ) → μ = (1 : ℂ) := by
     intro μ hμ hμnorm
     obtain ⟨X, hX⟩ := hμ.exists_hasEigenvector
-    have hXeq : Kraus.transferMap A X = μ • X :=
+    have hXeq : Kraus.mapLM A X = μ • X :=
       Module.End.mem_eigenspace_iff.mp (Module.End.hasEigenvector_iff.mp hX).1
     have hXne : X ≠ 0 := (Module.End.hasEigenvector_iff.mp hX).2
-    have hIdemX : Kraus.transferMap A (Kraus.transferMap A X) = Kraus.transferMap A X := by
+    have hIdemX : Kraus.mapLM A (Kraus.mapLM A X) = Kraus.mapLM A X := by
       exact DFunLike.congr_fun hRFP X
     have hμIdem : μ * μ = μ := by
       have hzero : ((μ * μ - μ) • X) = 0 := by
         calc
           ((μ * μ - μ) • X) = (μ * μ) • X - μ • X := by rw [sub_smul]
-          _ = Kraus.transferMap A (Kraus.transferMap A X) - Kraus.transferMap A X := by
+          _ = Kraus.mapLM A (Kraus.mapLM A X) - Kraus.mapLM A X := by
                 rw [hXeq, map_smul, hXeq, smul_smul]
           _ = 0 := sub_eq_zero.mpr hIdemX
       exact sub_eq_zero.mp ((smul_eq_zero.mp hzero).resolve_right hXne)
@@ -214,7 +214,7 @@ theorem isTransferIdempotent_of_unit_gaugePhase
   have hTensor : B = fun i => ζ • C i := by
     funext i
     simpa [C] using hrel i
-  have hMap : Kraus.transferMap B = Kraus.transferMap C := by
+  have hMap : Kraus.mapLM B = Kraus.mapLM C := by
     rw [hTensor]
     exact transferMap_smul_eq_of_norm_eq_one C ζ hζ
   rw [IsTransferIdempotent, hMap]

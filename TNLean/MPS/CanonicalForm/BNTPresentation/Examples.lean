@@ -48,7 +48,7 @@ def scalarUnitTensor {α : Type*} : MPTensor α (Fin 1) := fun _ => 1
       simp [scalarUnitTensor]
 
 private theorem scalarUnitTensor_transferMap {α : Type*} [Fintype α] [Unique α] :
-    Kraus.transferMap (scalarUnitTensor : MPTensor α (Fin 1)) = LinearMap.id := by
+    Kraus.mapLM (scalarUnitTensor : MPTensor α (Fin 1)) = LinearMap.id := by
   apply LinearMap.ext
   intro X
   ext a b

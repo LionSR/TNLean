@@ -87,7 +87,7 @@ theorem IsMPU.blockOp_mul_sq_simple_contractions_of_transfer_power
     [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρtrace : Matrix.trace ρ = 1)
     (J : ℕ) (hJ : 0 < J)
-    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
+    (hpower : transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ J =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
     let ρ' : Fin (D * D) → ℂ := fun i ↦ ρ.vec (finProdFinEquiv.symm i)
     let Φ' : Fin (D * D) → ℂ := fun i ↦

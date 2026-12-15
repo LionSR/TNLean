@@ -135,7 +135,7 @@ private theorem polar_column_gram [DecidableEq n] [∀ k, DecidableEq (κ k)]
 /-- The weighted energy of a tensor depends linearly on its physical Gram matrix. -/
 private theorem trace_transfer_eq_gram {α : Type*} [Fintype α] {D : ℕ} (X : MPTensor α (Fin D))
     (σ : Matrix (Fin D) (Fin D) ℂ) :
-    (Kraus.transferMap X σ).trace =
+    (Kraus.mapLM X σ).trace =
       ∑ a, ∑ c, ∑ t, σ c t *
         ((MPSTensor.physicalMatrix X)ᴴ * MPSTensor.physicalMatrix X) (a, t) (a, c) := by
   simp only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.trace, Matrix.diag, Matrix.sum_apply,
@@ -186,7 +186,7 @@ private theorem norm_sqrtWeight_eq_weightedGram {D E : ℕ}
     (MPSTensor.ofPhysicalMatrixLM H) (MPSTensor.ofPhysicalMatrixLM H)
   rw [inner_self_eq_norm_sq_to_K, Kraus.mixedMapLM_self] at h
   calc
-    _ = (Kraus.transferMap (MPSTensor.ofPhysicalMatrixLM H) σ).trace := by
+    _ = (Kraus.mapLM (MPSTensor.ofPhysicalMatrixLM H) σ).trace := by
       push_cast
       exact h
     _ = _ := by
@@ -234,7 +234,7 @@ theorem sum_norm_relative_column_sq
       ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
     (μ : CopyWeights b m) {q : ℕ} (hq : q ≠ 0) (j : Fin b)
     {σ : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : σ.PosSemidef)
-    (htr : σ.trace = 1) (hfix : Kraus.transferMap (Aj j) σ = σ) :
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM (Aj j) σ = σ) :
     ∑ k, ‖sqrtWeightLM σ (ofPhysicalMatrixLM
       (relativeRow (repeatedBlockSum Aj ι μ) ι μ q k j))‖ ^ 2 = 1 := by
   apply Complex.ofReal_injective
@@ -273,7 +273,7 @@ theorem relative_diagonal_geometry
       ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
     (μ : CopyWeights b m) {q : ℕ} (hq : q ≠ 0) (j : Fin b)
     {σ : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : σ.PosSemidef)
-    (htr : σ.trace = 1) (hfix : Kraus.transferMap (Aj j) σ = σ) :
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM (Aj j) σ = σ) :
     let x := fun k => sqrtWeightLM σ (ofPhysicalMatrixLM
       (relativeRow (repeatedBlockSum Aj ι μ) ι μ q k j))
     let y := sqrtWeightLM σ (fixedPointTensor σ)
@@ -320,7 +320,7 @@ theorem exists_relative_diagonal_deficit_le
       ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
     (σ : (k : Fin b) → Matrix (Fin (Dj k)) (Fin (Dj k)) ℂ) (j : Fin b)
     (hσ : (σ j).PosSemidef) (htr : (σ j).trace = 1)
-    (hfix : Kraus.transferMap (Aj j) (σ j) = σ j) :
+    (hfix : Kraus.mapLM (Aj j) (σ j) = σ j) :
     ∃ C : ℝ, 0 < C ∧ ∀ (μ : CopyWeights b m) (q : ℕ), q ≠ 0 → ∀ δ : ℝ,
       (∀ k, ‖relativeRow (repeatedBlockSum Aj ι μ) ι μ q k j -
         relativeRowLimit ι μ q σ k j‖ ≤ δ) →
@@ -402,9 +402,9 @@ theorem exists_norm_one_sub_relative_diagonal_le
     (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
     {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ}
     (hσ : ∀ j, (σ j).PosDef) (htr : ∀ j, (σ j).trace = 1)
-    (hfix : ∀ j, Kraus.transferMap (Aj j) (σ j) = σ j)
+    (hfix : ∀ j, Kraus.mapLM (Aj j) (σ j) = σ j)
     {lam₂ : ℂ} (hl : ‖lam₂‖ < 1)
-    (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.transferMap (Aj j)) μ' →
+    (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.mapLM (Aj j)) μ' →
       μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
     (hmix : ∀ j j', j ≠ j' → ∀ μ',
       Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' → ‖μ'‖ ≤ ‖lam₂‖)
@@ -508,7 +508,7 @@ private theorem exists_norm_diagonal_relative_overlap_sub_one_le_sq
       ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
     (σ : (k : Fin b) → Matrix (Fin (Dj k)) (Fin (Dj k)) ℂ) (j : Fin b)
     (hσ : (σ j).PosSemidef) (htr : (σ j).trace = 1)
-    (hfix : Kraus.transferMap (Aj j) (σ j) = σ j) :
+    (hfix : Kraus.mapLM (Aj j) (σ j) = σ j) :
     ∃ C : ℝ, 0 < C ∧ ∀ (μ : CopyWeights b m) (q : ℕ), q ≠ 0 → ∀ (δ : ℝ) (M : ℕ),
       2 ≤ M →
       (∀ k, ‖relativeRow (repeatedBlockSum Aj ι μ) ι μ q k j -
@@ -680,7 +680,7 @@ theorem exists_norm_relative_row_overlap_sub_ite_le_sq
       ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
     (σ : (k : Fin b) → Matrix (Fin (Dj k)) (Fin (Dj k)) ℂ)
     (hσ : ∀ k, (σ k).PosSemidef) (htr : ∀ k, (σ k).trace = 1)
-    (hfix : ∀ k, Kraus.transferMap (Aj k) (σ k) = σ k) (j j' : Fin b) :
+    (hfix : ∀ k, Kraus.mapLM (Aj k) (σ k) = σ k) (j j' : Fin b) :
     ∃ C : ℝ, 0 < C ∧ ∀ (μ : CopyWeights b m) (q : ℕ), q ≠ 0 → ∀ (δ : ℝ) (M : ℕ),
       2 ≤ M →
       (∀ k l, ‖relativeRow (repeatedBlockSum Aj ι μ) ι μ q k l -

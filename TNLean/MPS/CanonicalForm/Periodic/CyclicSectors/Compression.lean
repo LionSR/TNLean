@@ -76,8 +76,8 @@ theorem exists_compressedTensor_of_supported_projection_with_letter_and_isometry
       (∀ (N : ℕ) (σ : Fin N → α),
         mpv C σ = Matrix.trace (P * Kraus.evalWord A (List.ofFn σ))) ∧
       (∀ X : Matrix (Fin n) (Fin n) ℂ,
-        (φ (Kraus.transferMap (ι := α) (n := Fin n) (fun i => (C i)ᴴ) X)).val =
-          Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) ((φ X).val)) ∧
+        (φ (Kraus.mapLM (ι := α) (n := Fin n) (fun i => (C i)ᴴ) X)).val =
+          Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) ((φ X).val)) ∧
       (∀ X Y : Matrix (Fin n) (Fin n) ℂ,
         (φ (X * Y)).val = (φ X).val * (φ Y).val) ∧
       (∀ X : Matrix (Fin n) (Fin n) ℂ, (φ Xᴴ).val = ((φ X).val)ᴴ) ∧

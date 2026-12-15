@@ -193,7 +193,7 @@ theorem negReindex_paper_shift
     (hLeft : ∑ i : α, (A i)ᴴ * A i = 1)
     {P : Fin m → MatrixAlg D}
     (hproj : ∀ k, IsOrthogonalProjection (P k))
-    (hShift : ∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+    (hShift : ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (k : Fin m) (i : α) :
     P (-k) * A i = A i * P (-(k + 1)) := by
   have h := offDiag_shift_of_adjoint_cyclic_shift A hLeft hproj hShift (-(k + 1)) i

@@ -46,7 +46,7 @@ unitary virtual conjugations. Source: arXiv:1010.3732, lines 652--660.
 The faithful adjoint fixed point needed to normalize the gauge is derived. -/
 theorem exists_unitary_virtual_of_isOnSiteSymmetric [NeZero D]
     (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (U : G →* Matrix α α ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup α ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) :
@@ -111,7 +111,7 @@ unitary covariance on its joint physical map. Source: arXiv:1010.3732,
 lines 652--660, in the already-blocked single-block case. -/
 theorem exists_blockPhysicalMatrix_unitary_covariance_of_isOnSiteSymmetric [NeZero D]
     (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (U : G →* Matrix α α ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup α ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) :
@@ -130,7 +130,7 @@ an exact on-site symmetry of an injective unital-normalized tensor.
 Source: arXiv:1010.3732, lines 660--676. -/
 theorem commute_leftPolarPhysicalFactor_of_isOnSiteSymmetric [NeZero D]
     (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (U : G →* Matrix α α ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup α ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) :
@@ -146,7 +146,7 @@ arXiv:1010.3732, lines 672--676. The same virtual unitary works at every
 parameter; no adjoint fixed point is supplied as a hypothesis. -/
 theorem exists_isometricDeformationBlocks_unitary_covariance_of_isOnSiteSymmetric
     [NeZero D] (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (U : G →* Matrix α α ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup α ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) :

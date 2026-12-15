@@ -412,7 +412,7 @@ private lemma collapsed_bnt_at_multiple [Fintype α] {D r p₀ pA m : ℕ}
     {blocks : (k : Fin r) → MPTensor (Fin pA → α) (Fin (dim k))}
     (hAPos : SameMPV₂Pos (Kraus.block A pA) (toTensorFromBlocks (μ := μ) blocks))
     (hμ : ∀ k, μ k ≠ 0) (hTP : ∀ k, IsLeftCanonical (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.transferMap (blocks k)))
+    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k)) (hDim : ∀ k, 0 < dim k) :
     ∃ P₀ : SectorDecomposition (Fin p₀ → α),
       SameMPV₂Pos (Kraus.block A p₀) P₀.toTensor ∧
@@ -429,7 +429,7 @@ private lemma collapsed_bnt_at_multiple [Fintype α] {D r p₀ pA m : ℕ}
   have hμ' : ∀ k, μ' k ≠ 0 := fun k => pow_ne_zero m (hμ k)
   have hTP' : ∀ k, IsLeftCanonical (blocks' k) := fun k =>
     (Kraus.isTP_reindexPhysical_iff e _).2 (hEx k).1
-  have hPrim' : ∀ k, _root_.IsPrimitive (Kraus.transferMap (blocks' k)) := fun k =>
+  have hPrim' : ∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks' k)) := fun k =>
     (isPrimitive_transferMap_reindexPhysical_equiv e _).2 (hEx k).2.1
   have hIrr' : ∀ k, Kraus.IsIrreducibleFamily (blocks' k) := fun k =>
     (Kraus.isIrreducibleFamily_reindexPhysical_equiv e _).2 (hEx k).2.2

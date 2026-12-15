@@ -95,10 +95,10 @@ orientation are those of arXiv:1606.00608, Appendix A, equations `TP` and
 theorem transferMap_tensorProduct_kronecker (A : MPTensor α (Fin D))
     (B : MPTensor β (Fin E)) (X : Matrix (Fin D) (Fin D) ℂ)
     (Y : Matrix (Fin E) (Fin E) ℂ) :
-    Kraus.transferMap (tensorProduct A B)
+    Kraus.mapLM (tensorProduct A B)
         (Matrix.reindex finProdFinEquiv finProdFinEquiv (X ⊗ₖ Y)) =
       Matrix.reindex finProdFinEquiv finProdFinEquiv
-        (Kraus.transferMap A X ⊗ₖ Kraus.transferMap B Y) := by
+        (Kraus.mapLM A X ⊗ₖ Kraus.mapLM B Y) := by
   classical
   have hterm (i : α) (k : β) :
       tensorProduct A B (i, k) *
@@ -127,7 +127,7 @@ theorem transferMap_tensorProduct_kronecker (A : MPTensor α (Fin D))
         Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv
           ((A i * X * (A i)ᴴ) ⊗ₖ (B k * Y * (B k)ᴴ)) =
       Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv
-        (Kraus.transferMap A X ⊗ₖ Kraus.transferMap B Y)
+        (Kraus.mapLM A X ⊗ₖ Kraus.mapLM B Y)
   apply (Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv).symm.injective
   simp only [map_sum, LinearEquiv.symm_apply_apply]
   rw [Kraus.transferMap_apply, Kraus.transferMap_apply]

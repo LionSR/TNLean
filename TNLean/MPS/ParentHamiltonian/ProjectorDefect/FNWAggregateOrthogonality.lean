@@ -47,7 +47,7 @@ aggregate. -/
 theorem norm_inner_fnwLeftOverlapAggregate_le_familyNorm [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (horth : fnwLeftOverlapMap ρ hρ A ℓ m r Φ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ)
@@ -81,7 +81,7 @@ aggregate. -/
 theorem norm_inner_fnwRightOverlapAggregate_le_familyNorm [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (horth : fnwRightOverlapMap ρ hρ A ℓ m r Ψ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ)
@@ -110,7 +110,7 @@ omit [DecidableEq α] in
 theorem norm_fnwLeftOverlapAggregate_le_familyNorm [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (horth : fnwLeftOverlapMap ρ hρ A ℓ m r Φ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ) :
@@ -151,7 +151,7 @@ omit [DecidableEq α] in
 theorem norm_fnwRightOverlapAggregate_le_familyNorm [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (horth : fnwRightOverlapMap ρ hρ A ℓ m r Ψ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ) :
@@ -198,7 +198,7 @@ bound for the corresponding left overlap map. -/
 theorem norm_fnwLeftOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (horth : fnwLeftOverlapMap ρ hρ A ℓ m r Φ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ)
@@ -233,7 +233,7 @@ bound for the corresponding right overlap map. -/
 theorem norm_fnwRightOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (horth : fnwRightOverlapMap ρ hρ A ℓ m r Ψ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ)
@@ -268,7 +268,7 @@ quadratic aggregate pairing coefficient \(a(m)^2/a_-(m)\). -/
 theorem norm_inner_fnwOverlapAggregates_le_sq_div_lowerBoundary [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (horthΦ : fnwLeftOverlapMap ρ hρ A ℓ m r Φ ∈
@@ -317,7 +317,7 @@ contribution combine with the unfactored coefficient
 theorem norm_inner_fnwOverlapMaps_le_linear_add_quadratic [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (horthΦ : fnwLeftOverlapMap ρ hρ A ℓ m r Φ ∈

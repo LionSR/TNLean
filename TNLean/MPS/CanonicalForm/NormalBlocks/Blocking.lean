@@ -216,7 +216,7 @@ noncomputable def block {A : MPTensor α (Fin D)}
     intro k
     obtain ⟨Λ, hΛpos, hΛdiag, hΛfix⟩ := data.blocks_fixed_point k
     exact ⟨Λ, hΛpos, hΛdiag, by
-      change Kraus.transferMap (Kraus.block (data.blocks k) p) Λ = Λ
+      change Kraus.mapLM (Kraus.block (data.blocks k) p) Λ = Λ
       rw [Kraus.transferMap_block, Module.End.pow_apply, Function.iterate_fixed hΛfix]⟩
 
 end CanonicalFormIIData
@@ -279,7 +279,7 @@ theorem exists_common_injective_blocking_of_tp_primitive_irr_family
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hDim : ∀ k, 0 < dim k)
     (hTP : ∀ k, ∑ i : α, (blocks k i)ᴴ * blocks k i = 1)
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin (dim k)) (blocks k)))
+    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin (dim k)) (blocks k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k)) :
     ∃ L : ℕ, 0 < L ∧ ∀ k : Fin r,
       Kraus.IsInjective (Kraus.block (blocks k) L) ∧
@@ -287,7 +287,7 @@ theorem exists_common_injective_blocking_of_tp_primitive_irr_family
         (Kraus.block (blocks k) L i)ᴴ *
           Kraus.block (blocks k) L i = 1) ∧
       _root_.IsPrimitive
-        (Kraus.transferMap (ι := (Fin L → α)) (n := Fin (dim k))
+        (Kraus.mapLM (ι := (Fin L → α)) (n := Fin (dim k))
           (Kraus.block (blocks k) L)) ∧
       Kraus.IsIrreducibleFamily (Kraus.block (blocks k) L) := by
   classical

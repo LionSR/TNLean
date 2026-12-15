@@ -33,7 +33,7 @@ variable {α β : Type*} [Fintype α] [Fintype β] {D : ℕ}
 theorem transferMap_kraus_isometry
     [DecidableEq α] (B : MPTensor α (Fin D))
     (W : Matrix β α ℂ) (hW : Wᴴ * W = 1) :
-    Kraus.transferMap (fun τ : β ↦ ∑ σ : α, W τ σ • B σ) = Kraus.transferMap B := by
+    Kraus.mapLM (fun τ : β ↦ ∑ σ : α, W τ σ • B σ) = Kraus.mapLM B := by
   ext X : 1
   simpa [Kraus.transferMap_apply] using
     kraus_same_map_of_isometry_combination

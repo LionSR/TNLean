@@ -74,15 +74,15 @@ lemma offDiag_eigenvector_eq_zero_of_isPeriodic
     (hPproj : ∀ k, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
     (hCyclic :
-      ∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+      ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     {u v : Fin m} (hOrth : P u * P v = 0)
     {U : MatrixAlg D} {ζ : ℂ} (hζ : ‖ζ‖ = 1)
     (hSupp : U = P u * U * P v)
-    (hEig : ((Kraus.transferMap (ι := α) (n := Fin D) A) ^ m) U = ζ • U) :
+    (hEig : ((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m) U = ζ • U) :
     U = 0 := by
   have : NeZero D := ⟨hP.bondDim_ne_zero⟩
   classical
-  set E := Kraus.transferMap (ι := α) (n := Fin D) A with hE_def
+  set E := Kraus.mapLM (ι := α) (n := Fin D) A with hE_def
   -- The original transfer map is irreducible and trace preserving.
   have hNorm : ∑ i : α, (A i)ᴴ * A i = 1 := hP.leftCanonical
   -- Trace preservation: `tr (E X) = tr X` for every `X`.
@@ -353,7 +353,7 @@ private lemma not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
     (hPproj : ∀ k, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
     (hCyclic :
-      ∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+      ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (hComm :
       ∀ k (i : Fin m → α),
         P k * (Kraus.block A m) i = (Kraus.block A m) i * P k)
@@ -363,9 +363,9 @@ private lemma not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
     {φ : (k : Fin m) →
       Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)}
     (hIntertwine : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k))
+      (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
           (fun i => (blocks k i)ᴴ) X)).val =
-        Kraus.transferMap (ι := (Fin m → α)) (n := Fin D)
+        Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
           (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val))
     (hMul : ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
       (φ k (X * Y)).val = (φ k X).val * (φ k Y).val)
@@ -409,7 +409,7 @@ private lemma not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
   -- period-transfer contradiction then forces it to vanish.
   obtain ⟨U, ζ, hζ, hU_ne, hSupp, hEig⟩ :
       ∃ (U : MatrixAlg D) (ζ : ℂ), ‖ζ‖ = 1 ∧ U ≠ 0 ∧ U = P u * U * P v ∧
-        ((Kraus.transferMap (ι := α) (n := Fin D) A) ^ m) U = ζ • U := by
+        ((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m) U = ζ • U := by
     have : NeZero (dim u) := ⟨hNondeg u⟩
     obtain ⟨U, ζ, hζ, hU_ne, hSupp, hEig_block⟩ :=
       exists_offDiag_eigenvector_of_gaugePhase_cast_left
@@ -452,7 +452,7 @@ lemma sectorBlocks_not_gaugePhaseEquiv_of_ne
     (hPproj : ∀ k, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
     (hCyclicP :
-      ∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+      ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (hComm :
       ∀ k (i : Fin m → α),
         P k * (Kraus.block A m) i = (Kraus.block A m) i * P k)
@@ -460,9 +460,9 @@ lemma sectorBlocks_not_gaugePhaseEquiv_of_ne
       ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
         mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace)
     (hIntertwine : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k))
+      (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
           (fun i => (blocks k i)ᴴ) X)).val =
-        Kraus.transferMap (ι := (Fin m → α)) (n := Fin D)
+        Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
           (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val))
     (hMul : ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
       (φ k (X * Y)).val = (φ k X).val * (φ k Y).val)
@@ -514,7 +514,7 @@ private theorem sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
     (hPproj : ∀ k, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
     (hCyclicP :
-      ∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+      ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (hComm :
       ∀ k (i : Fin m → α),
         P k * (Kraus.block A m) i = (Kraus.block A m) i * P k)
@@ -522,9 +522,9 @@ private theorem sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
       ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
         mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace)
     (hIntertwine : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k))
+      (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
           (fun i => (blocks k i)ᴴ) X)).val =
-        Kraus.transferMap (ι := (Fin m → α)) (n := Fin D)
+        Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
           (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val))
     (hMul : ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
       (φ k (X * Y)).val = (φ k X).val * (φ k Y).val)
@@ -623,7 +623,7 @@ private theorem blockTensor_selfOverlap_tendsto_of_cyclicSectorDecomp
     (hPproj : ∀ k, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
     (hCyclicP :
-      ∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+      ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (hComm :
       ∀ k (i : Fin m → α),
         P k * (Kraus.block A m) i = (Kraus.block A m) i * P k)
@@ -631,9 +631,9 @@ private theorem blockTensor_selfOverlap_tendsto_of_cyclicSectorDecomp
       ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
         mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace)
     (hIntertwine : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k))
+      (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
           (fun i => (blocks k i)ᴴ) X)).val =
-        Kraus.transferMap (ι := (Fin m → α)) (n := Fin D)
+        Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
           (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val))
     (hMul : ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
       (φ k (X * Y)).val = (φ k X).val * (φ k Y).val)
@@ -701,7 +701,7 @@ theorem periodicSelfOverlap_tendsto
     hEmbed⟩ :=
     exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_isPeriodic A hP
   have hCyclicP :
-      ∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k := by
+      ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k := by
     intro k
     simpa [cyclicNextOfPos, Fin.add_def] using hCyclicRaw k
   have hBlocked :

@@ -42,11 +42,11 @@ theorem isPrimitive_transferMap_commonPeriodBlocking
     (hPeriodsPos : ∀ i, 0 < periods i)
     (hPrim : ∀ i,
       _root_.IsPrimitive
-        (Kraus.transferMap (ι := (Fin (periods i) → α)) (n := Fin (dim i))
+        (Kraus.mapLM (ι := (Fin (periods i) → α)) (n := Fin (dim i))
           (Kraus.block (blocks i) (periods i)))) :
     ∀ i,
       _root_.IsPrimitive
-        (Kraus.transferMap (ι := (Fin (lcmPeriod periods) → α)) (n := Fin (dim i))
+        (Kraus.mapLM (ι := (Fin (lcmPeriod periods) → α)) (n := Fin (dim i))
           (commonPeriodBlocking (α := α) blocks periods i)) := by
   intro i
   let : NeZero (dim i) := ⟨Nat.ne_of_gt (hDim i)⟩

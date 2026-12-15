@@ -40,19 +40,19 @@ No one-site injectivity is assumed.
 Source: arXiv:0802.0447, lines 155–162 and 289–291. -/
 theorem isNormal_of_pureCanonical [NeZero D]
     (A : MPSTensor d D) (Λ : Mat) (hΛpos : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Mat),
-      X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+      X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1) :
     Kraus.IsNormal A := by
   obtain ⟨hIrr, hPrim⟩ :=
     pureCanonical_isIrreducibleMap_and_isPrimitive A Λ hΛpos hΛfix hNorm hPure
   let B : MPSTensor d D := fun i => (A i)ᴴ
   have hTP : Kraus.IsTP B := by simpa [B, Kraus.IsTP, Kraus.transferMap_apply] using hNorm
-  have hIrrB : IsIrreducibleMap (Kraus.transferMap B) :=
+  have hIrrB : IsIrreducibleMap (Kraus.mapLM B) :=
     Kraus.isIrreducibleMap_mapLM_conjTranspose A hIrr
-  have hPrimB : IsPrimitive (Kraus.transferMap B) := by
+  have hPrimB : IsPrimitive (Kraus.mapLM B) := by
     change peripheralEigenvalues (Kraus.mapLM (fun i => (A i)ᴴ)) = {1}
     rw [Kraus.peripheralEigenvalues_mapLM_conjTranspose,
       show peripheralEigenvalues (Kraus.mapLM A) = {1} from hPrim]
@@ -69,10 +69,10 @@ The equality retains every individual middle length.
 Source: arXiv:0802.0447, lines 155–162 and 278–291. -/
 theorem pureCanonical_exists_physicalStringBlockEndpoints [NeZero D]
     (A : MPSTensor d D) (Λ : Mat) (hΛpos : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Mat),
-      X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+      X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1) (X Y : Mat) :
     ∃ x y : Matrix (Fin (D ^ 2) → Fin d) (Fin (D ^ 2) → Fin d) ℂ,
       ∀ (u : Matrix (Fin d) (Fin d) ℂ) (N : ℕ),
@@ -90,11 +90,11 @@ only inside the proof of convergence of the magnitude.
 Source: arXiv:0802.0447, lines 241–255 and 278–291. -/
 theorem physicalStringBlock_norm_tendsto
     [NeZero D] (A : MPSTensor d D)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
-    (hPrim : IsPrimitive (Kraus.transferMap A))
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+    (hPrim : IsPrimitive (Kraus.mapLM A))
     (Λ : Mat) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1) (n m : ℕ)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1) (n m : ℕ)
     (x : Matrix (Fin n → Fin d) (Fin n → Fin d) ℂ)
     (y : Matrix (Fin m → Fin d) (Fin m → Fin d) ℂ)
     (u : Matrix (Fin d) (Fin d) ℂ) (V : Mat) (μ : ℂ)
@@ -131,10 +131,10 @@ Source: arXiv:0802.0447, lines 112–122, 155–162 and 278–291. -/
 theorem pureCanonical_exists_isHermitian_physicalStringProductOrder
     [NeZero D] (A : MPSTensor d D)
     (Λ : Mat) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Mat),
-      X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+      X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
     (hRad : spectralRadius ℂ (Module.End.toContinuousLinearMap Mat

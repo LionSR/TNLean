@@ -153,7 +153,7 @@ lemma witnessM_entry (i j : Fin 2) :
 /-- The transfer map of the witness MPO is `½ • id`: its leading eigenvalue is `½`,
 not `1`, reflecting the maximally mixed reduced state. -/
 lemma transferMap_witnessM :
-    Kraus.transferMap witnessM = (2⁻¹ : ℂ) • LinearMap.id := by
+    Kraus.mapLM witnessM = (2⁻¹ : ℂ) • LinearMap.id := by
   refine LinearMap.ext fun X => ?_
   ext a b
   obtain rfl : a = 0 := Subsingleton.elim a 0
@@ -169,7 +169,7 @@ lemma transferMap_witnessM :
 /-- The combined spin-ancilla tensor is a pure-state RFP: its transfer map is the
 identity, since the amplitudes satisfy `∑ |A|² = 1`. -/
 lemma witnessAcombined_isTransferIdempotent : MPSTensor.IsTransferIdempotent witnessAcombined := by
-  have h : Kraus.transferMap witnessAcombined = LinearMap.id := by
+  have h : Kraus.mapLM witnessAcombined = LinearMap.id := by
     refine LinearMap.ext fun X => ?_
     ext a b
     obtain rfl : a = 0 := Subsingleton.elim a 0
@@ -270,7 +270,7 @@ theorem purificationTensor_isTransferIdempotent_iff_physTraceTransfer_sq
   set s : (Fin D' × Fin D') ≃ (Fin D' × Fin D') := Equiv.prodComm (Fin D') (Fin D')
     with hs
   set K' : Matrix (Fin D' × Fin D') (Fin D' × Fin D') ℂ :=
-    transferMatrix (Kraus.transferMap (purificationTensor A)) with hK'
+    transferMatrix (Kraus.mapLM (purificationTensor A)) with hK'
   set K : Matrix (Fin D' × Fin D') (Fin D' × Fin D') ℂ :=
     ∑ i : Fin d, ∑ k : Fin dK, (A i k) ⊗ₖ ((A i k).map (starRingEnd ℂ)) with hKdef
   -- Swapping the two Kronecker factors is a bond-pair reindexing.
@@ -537,10 +537,10 @@ private theorem mpv_transientPurifier {N : ℕ} (hN : 0 < N)
 
 private theorem not_isTransferIdempotent_transientPurifier :
     ¬ IsTransferIdempotent (purificationTensor transientPurifier) := by
-  let T := Kraus.transferMap (purificationTensor transientPurifier)
+  let T := Kraus.mapLM (purificationTensor transientPurifier)
   have hT (X : Matrix (Fin 3) (Fin 3) ℂ) :
       T X = transientBond * X * transientBondᴴ := by
-    change Kraus.transferMap (purificationTensor transientPurifier) X = _
+    change Kraus.mapLM (purificationTensor transientPurifier) X = _
     rw [Kraus.transferMap_apply]
     change (∑ p : Fin 2, purificationTensor transientPurifier p * X *
       (purificationTensor transientPurifier p)ᴴ) = _

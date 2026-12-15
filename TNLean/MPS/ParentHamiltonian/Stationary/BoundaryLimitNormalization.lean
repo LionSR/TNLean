@@ -74,7 +74,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
         let A' : MPSTensor d D' := toTensorFromBlocks (μ := fun _ => 1) E
         ∃ (ρ' : Matrix (Fin D') (Fin D') ℂ)
           (hTP' : ∑ s, (A' s)ᴴ * A' s = 1) (hρ' : ρ'.PosDef) (hTr' : Matrix.trace ρ' = 1)
-          (hFix' : Kraus.transferMap A' ρ' = ρ'),
+          (hFix' : Kraus.mapLM A' ρ' = ρ'),
           quasiLocalExpectation A' hTP' hρ'.posSemidef hFix'
             (by rw [hTr']; exact one_ne_zero) = ω := by
   classical
@@ -344,7 +344,7 @@ theorem exists_periodic_faithful_stationary_generators_of_isGVBSBoundaryLimit [N
         let A' : MPSTensor d D' := toTensorFromBlocks (μ := fun _ => 1) E
         ∃ (ρ' : Matrix (Fin D') (Fin D') ℂ)
           (hTP' : ∑ s, (A' s)ᴴ * A' s = 1) (hρ' : ρ'.PosDef) (hTr' : Matrix.trace ρ' = 1)
-          (hFix' : Kraus.transferMap A' ρ' = ρ'),
+          (hFix' : Kraus.mapLM A' ρ' = ρ'),
           quasiLocalExpectation A' hTP' hρ'.posSemidef hFix'
             (by rw [hTr']; exact one_ne_zero) = ω := by
   obtain ⟨r, _hr, bdim, hbdimPos, hbdimSum, C, perC, hPerC, hSuppC⟩ :=

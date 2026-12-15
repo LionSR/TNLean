@@ -184,15 +184,15 @@ lines 276--284; the spectral invariance supports the last clause of proposition
 `equal-or-orthogonal-generalized`, lines 602--604. -/
 theorem RepeatedBlocks.peripheralEigenvalues_transferMap_eq {D : ℕ}
     {A B : MPTensor α (Fin D)} (h : RepeatedBlocks A B) :
-    peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) A) =
-      peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) B) := by
+    peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) =
+      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) B) := by
   obtain ⟨ξ, Y, hξ, hRel⟩ := h
   have hGauge : GaugeEquiv B (fun i =>
       (Y : Matrix (Fin D) (Fin D) ℂ) * B i *
         (((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) :=
     ⟨Y, fun _ => rfl⟩
-  have hSmul : Kraus.transferMap (ι := α) (n := Fin D) A =
-      Kraus.transferMap (ι := α) (n := Fin D) (fun i =>
+  have hSmul : Kraus.mapLM (ι := α) (n := Fin D) A =
+      Kraus.mapLM (ι := α) (n := Fin D) (fun i =>
         (Y : Matrix (Fin D) (Fin D) ℂ) * B i *
           (((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) := by
     have hAeq : A = fun i => ξ • ((Y : Matrix (Fin D) (Fin D) ℂ) * B i *

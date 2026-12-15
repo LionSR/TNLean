@@ -75,7 +75,7 @@ private lemma isPeriodic_one_of_unitary_intertwine [NeZero D] {D₀ : ℕ} [NeZe
         calc
           V * (Vᴴ * Y * V) * Vᴴ = (V * Vᴴ) * Y * (V * Vᴴ) := by simp only [Matrix.mul_assoc]
           _ = Y := by rw [hV₂, Matrix.one_mul, Matrix.mul_one] }
-  have hConj : Kraus.transferMap A = e.conj (Kraus.transferMap B) := by
+  have hConj : Kraus.mapLM A = e.conj (Kraus.mapLM B) := by
     apply LinearMap.ext; intro Y
     change Kraus.map A Y = V * Kraus.map B (Vᴴ * Y * V) * Vᴴ
     simp only [Kraus.map_apply, Matrix.mul_sum, Matrix.sum_mul]
@@ -169,7 +169,7 @@ state $\omega_{A,\rho}$ is pure if and only if $(A, \rho)$ is primitive
 theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxiliaryDim
     [NeZero d] [NeZero D] (A : MPSTensor d D) (hTP : ∑ s, (A s)ᴴ * A s = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hTr : Matrix.trace ρ = 1)
-    (hFix : Kraus.transferMap A ρ = ρ) (hMin : IsMinimalAuxiliaryDim A) :
+    (hFix : Kraus.mapLM A ρ = ρ) (hMin : IsMinimalAuxiliaryDim A) :
     IsPureQuasiLocalState (Fin d)
         (quasiLocalExpectation A hTP hρ.posSemidef hFix (by rw [hTr]; exact one_ne_zero)) ↔
       Kraus.HasComplementaryFixedPointGap A ρ := by
@@ -548,7 +548,7 @@ theorem exists_minimal_faithful_generators_of_isGVBSBoundaryLimit [NeZero d]
     ∃ (D' : ℕ) (_ : 0 < D') (_ : D' ≤ k) (A' : MPSTensor d D')
       (ρ' : Matrix (Fin D') (Fin D') ℂ)
       (hTP' : ∑ s, (A' s)ᴴ * A' s = 1) (hρ' : ρ'.PosDef) (hTr' : Matrix.trace ρ' = 1)
-      (hFix' : Kraus.transferMap A' ρ' = ρ'),
+      (hFix' : Kraus.mapLM A' ρ' = ρ'),
       IsMinimalAuxiliaryDim A' ∧
       quasiLocalExpectation A' hTP' hρ'.posSemidef hFix'
         (by rw [hTr']; exact one_ne_zero) = ω ∧
@@ -589,7 +589,7 @@ theorem exists_local_support_and_density_of_isGVBSBoundaryLimit [NeZero d]
     ∃ (D' : ℕ) (_ : 0 < D') (_ : D' ≤ k) (A' : MPSTensor d D')
       (ρ' : Matrix (Fin D') (Fin D') ℂ)
       (hTP' : ∑ s, (A' s)ᴴ * A' s = 1) (hρ' : ρ'.PosDef) (hTr' : Matrix.trace ρ' = 1)
-      (hFix' : Kraus.transferMap A' ρ' = ρ'),
+      (hFix' : Kraus.mapLM A' ρ' = ρ'),
       IsMinimalAuxiliaryDim A' ∧
       quasiLocalExpectation A' hTP' hρ'.posSemidef hFix'
         (by rw [hTr']; exact one_ne_zero) = ω ∧
@@ -621,13 +621,13 @@ theorem exists_primitive_minimal_generators_of_isPure_isGVBSBoundaryLimit [NeZer
     ∃ (D' : ℕ) (_ : 0 < D') (_ : D' ≤ k) (A' : MPSTensor d D')
       (ρ' : Matrix (Fin D') (Fin D') ℂ)
       (hTP' : ∑ s, (A' s)ᴴ * A' s = 1) (hρ' : ρ'.PosDef) (hTr' : Matrix.trace ρ' = 1)
-      (hFix' : Kraus.transferMap A' ρ' = ρ'),
+      (hFix' : Kraus.mapLM A' ρ' = ρ'),
       let _ : NeZero D' := ⟨Nat.ne_of_gt (by assumption)⟩
       Kraus.HasComplementaryFixedPointGap A' ρ' ∧
       observableGeneratedAlgebra A' = ⊤ ∧
       IsMinimalAuxiliaryDim A' ∧
       (∀ τ : Matrix (Fin D') (Fin D') ℂ,
-        Matrix.trace τ = 1 → Kraus.transferMap A' τ = τ → τ = ρ') ∧
+        Matrix.trace τ = 1 → Kraus.mapLM A' τ = τ → τ = ρ') ∧
       quasiLocalExpectation A' hTP' hρ'.posSemidef hFix'
         (by rw [hTr']; exact one_ne_zero) = ω := by
   obtain ⟨D', hD'pos, hD'le, A', ρ', hTP', hρ', hTr', hFix', hMin, hState, _⟩ :=
@@ -656,7 +656,7 @@ theorem exists_parent_interaction_and_gaps_of_isGVBSBoundaryLimit [NeZero d]
     ∃ (D' : ℕ) (_ : 0 < D') (_ : D' ≤ k) (A' : MPSTensor d D')
       (ρ' : Matrix (Fin D') (Fin D') ℂ)
       (hTP' : ∑ s, (A' s)ᴴ * A' s = 1) (hρ' : ρ'.PosDef) (hTr' : Matrix.trace ρ' = 1)
-      (hFix' : Kraus.transferMap A' ρ' = ρ'),
+      (hFix' : Kraus.mapLM A' ρ' = ρ'),
       IsMinimalAuxiliaryDim A' ∧
       quasiLocalExpectation A' hTP' hρ'.posSemidef hFix'
         (by rw [hTr']; exact one_ne_zero) = ω ∧

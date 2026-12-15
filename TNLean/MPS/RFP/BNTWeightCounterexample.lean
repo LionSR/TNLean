@@ -73,11 +73,11 @@ private theorem physicalObservableTransfer_one
     {D : ℕ} (A : MPSTensor 1 D) (L : ℕ)
     (O : Matrix (Fin L → Fin 1) (Fin L → Fin 1) ℂ) :
     physicalObservableTransfer A L O =
-      O (0 : Fin L → Fin 1) (0 : Fin L → Fin 1) • (Kraus.transferMap A) ^ L := by
+      O (0 : Fin L → Fin 1) (0 : Fin L → Fin 1) • (Kraus.mapLM A) ^ L := by
   apply LinearMap.ext
   intro X
   change physicalObservableTransfer A L O X =
-    O (0 : Fin L → Fin 1) (0 : Fin L → Fin 1) • ((Kraus.transferMap A) ^ L) X
+    O (0 : Fin L → Fin 1) (0 : Fin L → Fin 1) • ((Kraus.mapLM A) ^ L) X
   rw [Kraus.mapLM_pow_apply]
   simp only [physicalObservableTransfer, Finset.univ_unique, Pi.default_def,
     Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton, List.ofFn_const]

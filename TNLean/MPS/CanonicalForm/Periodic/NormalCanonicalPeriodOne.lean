@@ -86,7 +86,7 @@ noncomputable def toIsIrreducibleFormOfPhaseNormalized
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
     (hLeft : ∀ k, ∑ i : α, (blocks k i)ᴴ * blocks k i = 1)
     (hPrim : ∀ k,
-      _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin (dim k)) (blocks k)))
+      _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin (dim k)) (blocks k)))
     (hμ : ∀ k, μ k ≠ 0) :
     IsIrreducibleForm (toTensorFromBlocks (α := α) (μ := μ) blocks) where
   r := r
@@ -117,7 +117,7 @@ theorem toIsIrreducibleFormOfPhaseNormalized_period_eq_one
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
     (hLeft : ∀ k, ∑ i : α, (blocks k i)ᴴ * blocks k i = 1)
     (hPrim : ∀ k,
-      _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin (dim k)) (blocks k)))
+      _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin (dim k)) (blocks k)))
     (hμ : ∀ k, μ k ≠ 0) :
     ∀ k : Fin r,
       (toIsIrreducibleFormOfPhaseNormalized

@@ -41,14 +41,14 @@ theorem tailVirtualMapES_adjoint_comp_self_apply (A : MPTensor α (Fin D)) (K : 
     (X : Matrix (Fin D) (Fin D) ℂ) :
     (tailVirtualMapES A K).adjoint (tailVirtualMapES A K
       (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) X)) =
-    Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (X * ((Kraus.transferMap A) ^ K) 1) := by
+    Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (X * ((Kraus.mapLM A) ^ K) 1) := by
   classical
   rw [tailVirtualMapES_adjoint_apply]
   simp_rw [boundaryFamilyEquiv_tailVirtualMapES_apply,
     (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply]
   have hsum :
       (∑ u : (Fin K → α), Kraus.evalWord A (List.ofFn u) * (Kraus.evalWord A (List.ofFn u))ᴴ) =
-      ((Kraus.transferMap (ι := α) (n := Fin D) A) ^ K) 1 := by
+      ((Kraus.mapLM (ι := α) (n := Fin D) A) ^ K) 1 := by
     symm
     simpa only [Matrix.mul_one] using Kraus.mapLM_pow_apply A K 1
   simpa only [Matrix.mul_assoc, Matrix.mul_sum] using
@@ -84,9 +84,9 @@ theorem tailVirtualMapES_norm_four_pow_le_transferMap_pow_one_entry_norm_sq
     (A : MPTensor α (Fin D)) (K : ℕ) :
     ‖tailVirtualMapES A K‖ ^ 4 ≤
       ∑ p : (Fin D × Fin D),
-        ‖(((Kraus.transferMap (ι := α) (n := Fin D) A) ^ K) 1) p.1 p.2‖ ^ 2 := by
+        ‖(((Kraus.mapLM (ι := α) (n := Fin D) A) ^ K) 1) p.1 p.2‖ ^ 2 := by
   classical
-  let M := ((Kraus.transferMap (ι := α) (n := Fin D) A) ^ K) 1
+  let M := ((Kraus.mapLM (ι := α) (n := Fin D) A) ^ K) 1
   let U := Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
   have hnorm_adj_sq : ‖(tailVirtualMapES A K).adjoint ∘L (tailVirtualMapES A K)‖ =
       ‖tailVirtualMapES A K‖ * ‖tailVirtualMapES A K‖ :=
@@ -140,7 +140,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.tailVirtualMapES_norm_four_po
     ∃ C : ℝ, 0 < C ∧ ∀ K : ℕ, ‖tailVirtualMapES A K‖ ^ 4 ≤ C := by
   classical
   let : NormedRing (Matrix (Fin D) (Fin D) ℂ) := Matrix.instL2OpNormedRing
-  let E := Kraus.transferMap (ι := α) (n := Fin D) A
+  let E := Kraus.mapLM (ι := α) (n := Fin D) A
   have htr : Matrix.trace ρ ≠ 0 := by
     intro h
     exact hP.fixedPoint_ne_zero
