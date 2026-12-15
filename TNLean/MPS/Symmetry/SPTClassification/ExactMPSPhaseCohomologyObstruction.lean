@@ -55,7 +55,7 @@ private theorem included_block_character_covariance
     (χ : G →* ℂ) (hχ : ∀ g, ‖χ g‖ = 1)
     (E : Matrix (Fin m) (Fin k → Fin d) ℂ)
     (hE : ∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E =
-      E * (χ g • blockKron k (U₀ g : Matrix (Fin d) (Fin d) ℂ)))
+      E * (χ g • Matrix.piKronecker fun _ : Fin k ↦ (U₀ g : Matrix (Fin d) (Fin d) ℂ)))
     {ω : ScalarCocycle G} (ρ : ProjectiveRepresentation (D := D) ω)
     (hρ : ∀ g i, twistedTensor A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U₀) g i =
       (ρ.X (g⁻¹) : Matrix (Fin D) (Fin D) ℂ) * A i *
@@ -69,7 +69,7 @@ private theorem included_block_character_covariance
   intro g i
   have hχne : χ g ≠ 0 := norm_ne_zero_iff.mp (by rw [hχ]; exact one_ne_zero)
   have hMatrix : ((χ g)⁻¹ • (U g : Matrix (Fin m) (Fin m) ℂ)) * E =
-      E * blockKron k (U₀ g : Matrix (Fin d) (Fin d) ℂ) := by
+      E * Matrix.piKronecker fun _ : Fin k ↦ (U₀ g : Matrix (Fin d) (Fin d) ℂ) := by
     rw [Matrix.smul_mul, hE g, Matrix.mul_smul, smul_smul,
       inv_mul_cancel₀ hχne, one_smul]
   have hBlocked := twistedTensor_block_eq_gauge
@@ -174,7 +174,7 @@ theorem IsSameExactMPSGappedPhase.of_smul_left
     hE₀, hE₁, hEorth, fun g => ?_, hCov₁, P, Q, hQ₀, hQ₁⟩
   · simp [hχ₀, hχ]
   · have hχne : χ g ≠ 0 := Complex.ne_zero_of_norm_eq_one (hχ g)
-    rw [hCov₀ g, hU g, blockKron_smul, smul_smul]
+    rw [hCov₀ g, hU g, Matrix.piKronecker_smul, Fintype.card_fin, smul_smul]
     congr 2
     simp only [MonoidHom.mul_apply, MonoidHom.pow_apply, MonoidHom.comp_apply,
       invMonoidHom_apply, inv_pow]

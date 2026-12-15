@@ -148,9 +148,9 @@ def IsSameExactMPSGappedPhase {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ}
     ∃ E₁ : Matrix (Fin m) (Fin k → Fin d₁) ℂ,
     E₀ᴴ * E₀ = 1 ∧ E₁ᴴ * E₁ = 1 ∧ E₀ᴴ * E₁ = 0 ∧
     (∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E₀ =
-      E₀ * (χ₀ g • blockKron k (U₀ g))) ∧
+      E₀ * (χ₀ g • Matrix.piKronecker fun _ : Fin k ↦ (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ))) ∧
     (∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E₁ =
-      E₁ * (χ₁ g • blockKron k (U₁ g))) ∧
+      E₁ * (χ₁ g • Matrix.piKronecker fun _ : Fin k ↦ (U₁ g : Matrix (Fin d₁) (Fin d₁) ℂ))) ∧
     ∃ P : SymmetricGappedInteractionPath U
       (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₀ (Kraus.block A₀ k)) 2))
       (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₁ (Kraus.block A₁ k)) 2)),

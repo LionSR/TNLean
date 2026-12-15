@@ -57,12 +57,11 @@ Source: arXiv:1010.3732, lines 672--676; invariance of the local space is
 supplied explicitly where required. -/
 theorem blockKron_commute {U Q : Matrix (Fin d) (Fin d) ℂ}
     (h : Commute U Q) (L : ℕ) :
-    Commute (Matrix.toEuclideanLin (blockKron L U))
-      (Matrix.toEuclideanLin (blockKron L Q)) := by
+    Commute (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U))
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ Q)) := by
   apply (commute_iff_eq _ _).2
-  simpa only [blockKron_mul, Matrix.toEuclideanLin, Matrix.toLpLin_mul_same,
-    Module.End.mul_eq_comp] using
-      congrArg (fun M => Matrix.toEuclideanLin (blockKron L M)) h.eq
+  rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp]
+  simp only [Matrix.toEuclideanLin, ← Matrix.toLpLin_mul_same, Matrix.piKronecker_mul, h.eq]
 
 /-- A unitary on-site action preserving the supplied local ground space commutes with the matrix
 of its canonical parent projection.
@@ -72,14 +71,15 @@ theorem toMatrix'_parentInteraction_commute_blockKron_of_invariant
     (A : MPSTensor d D) (U : Matrix (Fin d) (Fin d) ℂ)
     (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ) (L : ℕ)
     (hInv : ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
-        (Matrix.toEuclideanLin (blockKron L U)) =
+        (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)) =
       ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
-    Commute (LinearMap.toMatrix' (parentInteraction A L)) (blockKron L U) := by
+    Commute (LinearMap.toMatrix' (parentInteraction A L))
+      (Matrix.piKronecker fun _ : Fin L ↦ U) := by
   refine Commute.of_map (Matrix.toLpLinAlgEquiv 2).injective ?_
   change Commute (Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A L)))
-    (Matrix.toEuclideanLin (blockKron L U))
+    (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U))
   rw [toEuclideanLin_toMatrix'_parentInteraction]
-  let T := Matrix.toEuclideanLin (blockKron L U)
+  let T := Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)
   let G := ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
   have hadj : T.adjoint ∘ₗ T = 1 := by
     apply LinearMap.ext
@@ -87,11 +87,11 @@ theorem toMatrix'_parentInteraction_commute_blockKron_of_invariant
     change T.adjoint (T v) = v
     dsimp only [T]
     have hU' : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hU
-    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, blockKron_conjTranspose,
-      toEuclideanLin_blockKron_mul_apply, hU', blockKron_one]
+    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, Matrix.conjTranspose_piKronecker,
+      toEuclideanLin_blockKron_mul_apply, hU', Matrix.piKronecker_one]
     simp [Matrix.toEuclideanLin, Matrix.toLpLin_one]
   have hinner (x y : EuclideanSpace ℂ (Cfg d L)) : inner ℂ (T x) (T y) = inner ℂ x y := by
-    rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply, hadj, Module.End.one_apply]
+    rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply, hadj, one_apply_eq_self]
   let I := T.isometryOfInner hinner
   have hG : G.map I.toLinearMap = G := by
     simpa only [I, LinearMap.isometryOfInner_toLinearMap] using hInv
@@ -116,10 +116,10 @@ supplied explicitly where required. -/
 theorem map_groundSpace_invariant_rotatePhysical_of_commute
     (A : MPSTensor d D) (U Q : Matrix (Fin d) (Fin d) ℂ) (hComm : Commute U Q)
     (L : ℕ) (hInv : ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
-        (Matrix.toEuclideanLin (blockKron L U)) =
+        (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)) =
       ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
     ((groundSpace (rotatePhysical Q A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (blockKron L U)) =
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)) =
         ((groundSpace (rotatePhysical Q A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   rw [map_groundSpace_rotatePhysical, ← Submodule.map_comp]
   rw [← Module.End.mul_eq_comp, (blockKron_commute hComm L).eq,
@@ -139,10 +139,10 @@ theorem map_groundSpace_invariant_rotatePhysical_iff_of_commute
     (A : MPSTensor d D) (U Q : Matrix (Fin d) (Fin d) ℂ) (hQ : IsUnit Q)
     (hComm : Commute U Q) (L : ℕ) :
     (((groundSpace (rotatePhysical Q A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (blockKron L U)) =
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)) =
         ((groundSpace (rotatePhysical Q A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) ↔
       (((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
-          (Matrix.toEuclideanLin (blockKron L U)) =
+          (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)) =
         ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) := by
   constructor
   · intro hInv
@@ -155,9 +155,9 @@ theorem map_groundSpace_invariant_rotatePhysical_iff_of_commute
 
 private theorem placeAlong_chainWindow_commute_blockKron {R N : ℕ}
     (U : Matrix (Fin d) (Fin d) ℂ) (a : ℕ) (ha : a + R ≤ N)
-    (K : Matrix (Cfg d R) (Cfg d R) ℂ) (hK : Commute K (blockKron R U)) :
+    (K : Matrix (Cfg d R) (Cfg d R) ℂ) (hK : Commute K (Matrix.piKronecker fun _ : Fin R ↦ U)) :
     Commute (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow a ha) K)
-      (blockKron N U) := by
+      (Matrix.piKronecker fun _ : Fin N ↦ U) := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · refine (commute_iff_eq _ _).2 (Matrix.ext fun σ τ ↦ ?_)
     obtain rfl : σ = default := Subsingleton.elim _ _
@@ -183,8 +183,9 @@ Source: arXiv:1010.3732, lines 672--676; invariance of the local space is
 supplied explicitly where required. -/
 theorem hamiltonian_chainTranslates_commute_blockKron {R : ℕ}
     (h : Matrix (Cfg d R) (Cfg d R) ℂ) (U : Matrix (Fin d) (Fin d) ℂ) (N : ℕ)
-    (hComm : Commute h (blockKron R U)) :
-    Commute (ManyBody.Interaction.chainTranslates R N h).hamiltonian (blockKron N U) :=
+    (hComm : Commute h (Matrix.piKronecker fun _ : Fin R ↦ U)) :
+    Commute (ManyBody.Interaction.chainTranslates R N h).hamiltonian
+      (Matrix.piKronecker fun _ : Fin N ↦ U) :=
   Commute.sum_left _ _ _ fun i _ ↦
     placeAlong_chainWindow_commute_blockKron U i.val (by omega) h hComm
 
@@ -195,10 +196,11 @@ supplied explicitly where required. -/
 theorem deformedInteraction_commute_blockKron
     (Q U : Matrix (Fin d) (Fin d) ℂ) (hQ : Q.IsHermitian) (hUnit : IsUnit Q)
     (hQU : Commute U Q) (L : ℕ) (h : Matrix (Cfg d L) (Cfg d L) ℂ)
-    (hComm : Commute h (blockKron L U)) :
-    Commute (deformedInteraction L Q h) (blockKron L U) := by
-  have hc : Commute (blockKron L U) (blockKron L Q⁻¹) := by
-    rw [commute_iff_eq, ← blockKron_mul, ← blockKron_mul,
+    (hComm : Commute h (Matrix.piKronecker fun _ : Fin L ↦ U)) :
+    Commute (deformedInteraction L Q h) (Matrix.piKronecker fun _ : Fin L ↦ U) := by
+  have hc : Commute (Matrix.piKronecker fun _ : Fin L ↦ U)
+      (Matrix.piKronecker fun _ : Fin L ↦ Q⁻¹) := by
+    rw [commute_iff_eq, Matrix.piKronecker_mul, Matrix.piKronecker_mul,
       (commute_matrix_inv_of_isUnit hUnit hQU).eq]
   rw [deformedInteraction, hQ.inv]
   exact (hc.symm.mul_left hComm).mul_left hc.symm
@@ -214,12 +216,12 @@ theorem map_groundSpace_invariant_leftPolarBlocks
     (hComm : Commute U (leftPolarPhysicalFactor A)) (L : ℕ)
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (blockKron L U)) =
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) L).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
     (((groundSpace (toTensorFromBlocks (fun _ => 1) (leftPolarBlocks A)) L).map (WithLp.linearEquiv
         2 ℂ _).symm.toLinearMap)).map
-      (Matrix.toEuclideanLin (blockKron L U)) =
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) (leftPolarBlocks A)) L).map
             (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   apply (map_groundSpace_invariant_rotatePhysical_iff_of_commute
@@ -237,12 +239,12 @@ theorem map_groundSpace_invariant_isometricDeformationBlocks
     (hComm : Commute U (leftPolarPhysicalFactor A)) (L : ℕ)
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (blockKron L U)) =
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) L).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) (γ : unitInterval) :
     (((groundSpace (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) L).map
         (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)).map
-      (Matrix.toEuclideanLin (blockKron L U)) =
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) L).map
             (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   unfold isometricDeformationBlocks
@@ -263,10 +265,10 @@ theorem isometricDeformationInteraction_commute
     (hComm : Commute U (leftPolarPhysicalFactor A))
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (blockKron 2 U)) =
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin 2 ↦ U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) (γ : unitInterval) :
-    Commute (isometricDeformationInteraction A γ) (blockKron 2 U) := by
+    Commute (isometricDeformationInteraction A γ) (Matrix.piKronecker fun _ : Fin 2 ↦ U) := by
   exact deformedInteraction_commute_blockKron _ U
     (positivePhysicalDeformation_posDef _ (leftPolarPhysicalFactor_posDef A) γ).isHermitian
     (positivePhysicalDeformation_isUnit _ (leftPolarPhysicalFactor_posDef A) γ)
@@ -284,14 +286,14 @@ theorem isometricDeformation_hamiltonian_translationInvariant_commute
     (hComm : Commute U (leftPolarPhysicalFactor A))
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (blockKron 2 U)) =
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin 2 ↦ U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap))
     (γ : unitInterval) {N : ℕ} (hN : 2 ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
     Commute (ManyBody.Interaction.translationInvariant N
         (isometricDeformationInteraction A γ)).hamiltonian
-      (blockKron N U) :=
+      (Matrix.piKronecker fun _ : Fin N ↦ U) :=
   haveI : NeZero N := ⟨by omega⟩
   hamiltonian_translationInvariant_commute_blockKron U _
     (isometricDeformationInteraction_commute A U hU hComm hInv γ)
@@ -306,13 +308,13 @@ theorem isometricDeformation_hamiltonian_chainTranslates_commute
     (hComm : Commute U (leftPolarPhysicalFactor A))
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (blockKron 2 U)) =
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin 2 ↦ U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap))
     (γ : unitInterval) (N : ℕ) :
     Commute (ManyBody.Interaction.chainTranslates 2 N
         (isometricDeformationInteraction A γ)).hamiltonian
-      (blockKron N U) :=
+      (Matrix.piKronecker fun _ : Fin N ↦ U) :=
   hamiltonian_chainTranslates_commute_blockKron _ U N
     (isometricDeformationInteraction_commute A U hU hComm hInv γ)
 
@@ -328,7 +330,7 @@ theorem map_groundSpace_singletonBlocks_invariant_of_isOnSiteSymmetric
     (g : G) (L : ℕ) :
     (((groundSpace (toTensorFromBlocks (fun _ : Fin 1 => 1) (fun _ : Fin 1 => A)) L).map
         (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)).map
-      (Matrix.toEuclideanLin (blockKron L (U g))) =
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U g)) =
         ((groundSpace (toTensorFromBlocks (fun _ : Fin 1 => 1) (fun _ : Fin 1 => A)) L).map
             (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   have hCov : GaugeEquiv A (rotatePhysical (U g) A) :=
@@ -348,7 +350,8 @@ theorem isometricDeformationInteraction_commute_of_isOnSiteSymmetric
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) (γ : unitInterval) :
-    Commute (isometricDeformationInteraction (fun _ : Fin 1 => A) γ) (blockKron 2 (U g)) := by
+    Commute (isometricDeformationInteraction (fun _ : Fin 1 => A) γ)
+      (Matrix.piKronecker fun _ : Fin 2 ↦ U g) := by
   exact isometricDeformationInteraction_commute _ (U g) (hU g)
     (commute_leftPolarPhysicalFactor_of_isOnSiteSymmetric A hA hNorm U hU hSymm g)
     (map_groundSpace_singletonBlocks_invariant_of_isOnSiteSymmetric A hA U hSymm g 2) γ
@@ -366,7 +369,7 @@ theorem isometricDeformation_hamiltonian_translationInvariant_commute_of_isOnSit
     haveI : NeZero N := ⟨by omega⟩;
     Commute (ManyBody.Interaction.translationInvariant N
         (isometricDeformationInteraction (fun _ : Fin 1 => A) γ)).hamiltonian
-      (blockKron N (U g)) :=
+      (Matrix.piKronecker fun _ : Fin N ↦ U g) :=
   haveI : NeZero N := ⟨by omega⟩
   hamiltonian_translationInvariant_commute_blockKron (U g) _
     (isometricDeformationInteraction_commute_of_isOnSiteSymmetric A hA hNorm U hU hSymm g γ)
@@ -383,7 +386,7 @@ theorem isometricDeformation_hamiltonian_chainTranslates_commute_of_isOnSiteSymm
     (N : ℕ) :
     Commute (ManyBody.Interaction.chainTranslates 2 N
         (isometricDeformationInteraction (fun _ : Fin 1 => A) γ)).hamiltonian
-      (blockKron N (U g)) :=
+      (Matrix.piKronecker fun _ : Fin N ↦ U g) :=
   hamiltonian_chainTranslates_commute_blockKron _ (U g) N
     (isometricDeformationInteraction_commute_of_isOnSiteSymmetric A hA hNorm U hU hSymm g γ)
 
@@ -396,7 +399,8 @@ theorem isometricDeformationInteraction_commute_of_isOnSiteSymmetric_of_isTP
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) (γ : unitInterval) :
-    Commute (isometricDeformationInteraction (fun _ : Fin 1 => A) γ) (blockKron 2 (U g)) := by
+    Commute (isometricDeformationInteraction (fun _ : Fin 1 => A) γ)
+      (Matrix.piKronecker fun _ : Fin 2 ↦ U g) := by
   exact isometricDeformationInteraction_commute _ (U g) (hU g)
     (commute_leftPolarPhysicalFactor_of_isOnSiteSymmetric_of_isTP A hA hTP U hU hSymm g)
     (map_groundSpace_singletonBlocks_invariant_of_isOnSiteSymmetric A hA U hSymm g 2) γ
@@ -414,7 +418,7 @@ theorem isometricDeformation_hamiltonian_translationInvariant_commute_of_isOnSit
     haveI : NeZero N := ⟨by omega⟩;
     Commute (ManyBody.Interaction.translationInvariant N
         (isometricDeformationInteraction (fun _ : Fin 1 => A) γ)).hamiltonian
-      (blockKron N (U g)) :=
+      (Matrix.piKronecker fun _ : Fin N ↦ U g) :=
   haveI : NeZero N := ⟨by omega⟩
   hamiltonian_translationInvariant_commute_blockKron (U g) _
     (isometricDeformationInteraction_commute_of_isOnSiteSymmetric_of_isTP
@@ -432,7 +436,7 @@ theorem isometricDeformation_hamiltonian_chainTranslates_commute_of_isOnSiteSymm
     (N : ℕ) :
     Commute (ManyBody.Interaction.chainTranslates 2 N
         (isometricDeformationInteraction (fun _ : Fin 1 => A) γ)).hamiltonian
-      (blockKron N (U g)) :=
+      (Matrix.piKronecker fun _ : Fin N ↦ U g) :=
   hamiltonian_chainTranslates_commute_blockKron _ (U g) N
     (isometricDeformationInteraction_commute_of_isOnSiteSymmetric_of_isTP
         A hA hTP U hU hSymm g γ)
@@ -464,12 +468,12 @@ theorem toMatrix'_parentInteraction_isometricDeformation_commute
     (hComm : Commute U (leftPolarPhysicalFactor A))
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (blockKron 2 U)) =
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin 2 ↦ U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) (γ : unitInterval) :
     Commute (LinearMap.toMatrix' (parentInteraction
       (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2))
-      (blockKron 2 U) :=
+      (Matrix.piKronecker fun _ : Fin 2 ↦ U) :=
   toMatrix'_parentInteraction_commute_blockKron_of_invariant _ U hU 2
     (map_groundSpace_invariant_isometricDeformationBlocks A U hComm 2 hInv γ)
 
@@ -483,14 +487,14 @@ theorem hamiltonian_parentRingInteraction_isometricDeformation_commute
     (hComm : Commute U (leftPolarPhysicalFactor A))
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (blockKron 2 U)) =
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin 2 ↦ U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap))
     (γ : unitInterval) {N : ℕ} (hN : 2 ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
     Commute (parentRingInteraction
         (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2 N).hamiltonian
-      (blockKron N U) := by
+      (Matrix.piKronecker fun _ : Fin N ↦ U) := by
   have : NeZero N := ⟨by omega⟩
   rw [ManyBody.Interaction.hamiltonian_translationInvariant_of_le _ hN]
   exact Commute.sum_left _ _ _ fun i _ ↦ placeAlong_ringWindow_commute_blockKron U 2 hN i _
@@ -506,13 +510,13 @@ theorem hamiltonian_parentChainInteraction_isometricDeformation_commute
     (hComm : Commute U (leftPolarPhysicalFactor A))
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (blockKron 2 U)) =
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin 2 ↦ U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap))
     (γ : unitInterval) (N : ℕ) :
     Commute (parentChainInteraction
       (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2 N).hamiltonian
-      (blockKron N U) :=
+      (Matrix.piKronecker fun _ : Fin N ↦ U) :=
   hamiltonian_chainTranslates_commute_blockKron _ U N
     (toMatrix'_parentInteraction_isometricDeformation_commute A U hU hComm hInv γ)
 
@@ -530,7 +534,7 @@ theorem toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymm
     Commute (LinearMap.toMatrix' (parentInteraction
       (toTensorFromBlocks (fun _ : Fin 1 => 1)
         (isometricDeformationBlocks (fun _ : Fin 1 => A) γ)) 2))
-      (blockKron 2 (U g)) :=
+      (Matrix.piKronecker fun _ : Fin 2 ↦ U g) :=
   toMatrix'_parentInteraction_isometricDeformation_commute _ (U g) (hU g)
     (commute_leftPolarPhysicalFactor_of_isOnSiteSymmetric A hA hNorm U hU hSymm g)
     (map_groundSpace_singletonBlocks_invariant_of_isOnSiteSymmetric A hA U hSymm g 2) γ
@@ -549,7 +553,7 @@ theorem hamiltonian_parentRingInteraction_isometricDeformation_commute_of_isOnSi
     Commute (parentRingInteraction
       (toTensorFromBlocks (fun _ : Fin 1 => 1)
         (isometricDeformationBlocks (fun _ : Fin 1 => A) γ)) 2 N).hamiltonian
-      (blockKron N (U g)) := by
+      (Matrix.piKronecker fun _ : Fin N ↦ U g) := by
   have : NeZero N := ⟨by omega⟩
   rw [ManyBody.Interaction.hamiltonian_translationInvariant_of_le _ hN]
   exact Commute.sum_left _ _ _ fun i _ ↦
@@ -569,7 +573,7 @@ theorem hamiltonian_parentChainInteraction_isometricDeformation_commute_of_isOnS
     Commute (parentChainInteraction
       (toTensorFromBlocks (fun _ : Fin 1 => 1)
         (isometricDeformationBlocks (fun _ : Fin 1 => A) γ)) 2 N).hamiltonian
-      (blockKron N (U g)) :=
+      (Matrix.piKronecker fun _ : Fin N ↦ U g) :=
   hamiltonian_chainTranslates_commute_blockKron _ (U g) N
     (toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymmetric
       A hA hNorm U hU hSymm g γ)
@@ -586,7 +590,7 @@ theorem toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymm
     Commute (LinearMap.toMatrix' (parentInteraction
       (toTensorFromBlocks (fun _ : Fin 1 => 1)
         (isometricDeformationBlocks (fun _ : Fin 1 => A) γ)) 2))
-      (blockKron 2 (U g)) :=
+      (Matrix.piKronecker fun _ : Fin 2 ↦ U g) :=
   toMatrix'_parentInteraction_isometricDeformation_commute _ (U g) (hU g)
     (commute_leftPolarPhysicalFactor_of_isOnSiteSymmetric_of_isTP A hA hTP U hU hSymm g)
     (map_groundSpace_singletonBlocks_invariant_of_isOnSiteSymmetric A hA U hSymm g 2) γ
@@ -605,7 +609,7 @@ theorem hamiltonian_parentRingInteraction_isometricDeformation_commute_of_isOnSi
     Commute (parentRingInteraction
       (toTensorFromBlocks (fun _ : Fin 1 => 1)
         (isometricDeformationBlocks (fun _ : Fin 1 => A) γ)) 2 N).hamiltonian
-      (blockKron N (U g)) := by
+      (Matrix.piKronecker fun _ : Fin N ↦ U g) := by
   have : NeZero N := ⟨by omega⟩
   rw [ManyBody.Interaction.hamiltonian_translationInvariant_of_le _ hN]
   exact Commute.sum_left _ _ _ fun i _ ↦
@@ -625,7 +629,7 @@ theorem hamiltonian_parentChainInteraction_isometricDeformation_commute_of_isOnS
     Commute (parentChainInteraction
       (toTensorFromBlocks (fun _ : Fin 1 => 1)
         (isometricDeformationBlocks (fun _ : Fin 1 => A) γ)) 2 N).hamiltonian
-      (blockKron N (U g)) :=
+      (Matrix.piKronecker fun _ : Fin N ↦ U g) :=
   hamiltonian_chainTranslates_commute_blockKron _ (U g) N
     (toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymmetric_of_isTP
       A hA hTP U hU hSymm g γ)

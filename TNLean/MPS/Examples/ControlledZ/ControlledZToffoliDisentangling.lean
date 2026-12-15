@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbolBridge
 import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Depth-1 Toffoli disentangling and blocked splitting for split-index MPS
@@ -40,11 +41,8 @@ namespace ControlledZGauging
 /-- `L`-fold Kronecker power of a physical matrix reindexed to `Fin (d ^ L) × Fin (d₀ ^ L)`. -/
 def blockKronFin {d₀ d : ℕ} (L : ℕ) (E : Matrix (Fin d) (Fin d₀) ℂ) :
     Matrix (Fin (d ^ L)) (Fin (d₀ ^ L)) ℂ :=
-  (blockKron L E).submatrix (blockFinEquiv d L).symm (blockFinEquiv d₀ L).symm
-/-- `blockKron L E` is isometric whenever `E` is isometric. -/
-theorem blockKron_isometry {d₀ d L : ℕ} {E : Matrix (Fin d) (Fin d₀) ℂ}
-    (hE : Eᴴ * E = 1) : (blockKron L E)ᴴ * blockKron L E = 1 := by
-  rw [blockKron_conjTranspose, ← blockKron_mul, hE, blockKron_one]
+  (Matrix.piKronecker fun _ : Fin L ↦ E).submatrix
+    (blockFinEquiv d L).symm (blockFinEquiv d₀ L).symm
 /-- Blocking `rotatePhysical E A` by `L` equals `rotatePhysical (blockKronFin L E)` of the
 blocked tensor. -/
 theorem tensorBlockFin_rotatePhysical {d₀ d D L : ℕ} (E : Matrix (Fin d) (Fin d₀) ℂ)
@@ -931,13 +929,13 @@ theorem block_combined_intertwine_entry {L₀ : ℕ} (hL₀ : 0 < L₀)
     rw [show E = blockTint L₀ * blockKronFin L₀ ancEmbed from rfl, Matrix.mul_apply,
       Fintype.sum_eq_single s₀ fun w hw ↦ by
         have h0 : blockKronFin L₀ ancEmbed w j = 0 := by
-          simp only [blockKronFin, blockKron, Matrix.submatrix_apply]
+          simp only [blockKronFin, Matrix.piKronecker_apply, Matrix.submatrix_apply]
           obtain ⟨r, hr⟩ := Function.ne_iff.mp (show (blockFinEquiv 4 L₀).symm w ≠ fun r ↦
             mk4 ((blockFinEquiv 2 L₀).symm j r) 0 from fun h ↦ hw (by
               simpa [s₀] using congrArg (blockFinEquiv 4 L₀) h))
           exact Finset.prod_eq_zero (Finset.mem_univ r) (by simp [ancEmbed, hr])
         simp [h0]]
-    simp [blockKronFin, blockKron, ancEmbed, blockTint, s₀, y₀]
+    simp [blockKronFin, ancEmbed, blockTint, s₀, y₀]
   have hy₀_x (r : Fin L₀) : blkX y₀ r = (blockFinEquiv 2 L₀).symm j r := by
     rw [show y₀ = blockTintFlip L₀ s₀ from rfl, blockTintFlip_x]; simp [blkX, s₀, bit0_mk4]
   have hy₀_b (r : Fin L₀) : bit1 ((blockFinEquiv 4 L₀).symm y₀ r) = if hr : 0 < r.val then
@@ -967,7 +965,8 @@ theorem block_combined_intertwine_entry {L₀ : ℕ} (hL₀ : 0 < L₀)
       rw [show E = blockTint L₀ * blockKronFin L₀ ancEmbed from rfl, Matrix.conjTranspose_mul,
         Matrix.mul_assoc, ← Matrix.mul_assoc (blockTint L₀)ᴴ, blockTint_isometry,
         Matrix.one_mul, blockKronFin, Matrix.conjTranspose_submatrix,
-        Matrix.submatrix_mul_equiv _ _ _ _ _, blockKron_isometry ancEmbed_isometry,
+        Matrix.submatrix_mul_equiv _ _ _ _ _,
+        Matrix.piKronecker_const_isometry _ ancEmbed_isometry L₀,
         Matrix.submatrix_one_equiv]
     by_contra hne; have hz : (Eᴴ * E) j' j = 0 := by rw [hIso, Matrix.one_apply_ne hne]
     rw [Matrix.mul_apply, Fintype.sum_eq_single y₀ fun w hw ↦ by simp [hE w, hw]] at hz

@@ -129,14 +129,16 @@ theorem binaryTreeMatrix_apply_unpair {χ : ℕ} (j : ℕ) {α : Type}
     simp only [unpair, hu, hu']
     rfl
   | succ j ih =>
-    change ((blockKron (2 ^ (j + 1)) W * binaryTreeMatrix j (V 0) (fun l : Fin j => V (l + 1)))
+    change (((Matrix.piKronecker fun _ : Fin (2 ^ (j + 1)) ↦ W) *
+        binaryTreeMatrix j (V 0) (fun l : Fin j => V (l + 1)))
       (pairRegroupEquiv α j (unpair e)) x) = _
     rw [Matrix.mul_apply, treeAmp]
     symm
     refine Fintype.sum_bijective unpair unpair_bijective _ _ fun e' => ?_
     rw [ih (V 0) (fun m => V (m + 1)) e']
     congr 1
-    rw [blockKron_apply, pairRegroupEquiv_eq α j e (unpair e) fun t i => unpair_apply e t i]
+    rw [Matrix.piKronecker_apply,
+      pairRegroupEquiv_eq α j e (unpair e) fun t i => unpair_apply e t i]
 
 end MPSTensor
 

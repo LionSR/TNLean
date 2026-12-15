@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Tensor.Defs
 import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Kraus.BlockedConfiguration
 import QICLean.Kraus.BlockingTransfer
 
@@ -12,7 +13,6 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Star.BigOperators
 
 /-!
 # Physical blocking of matrix product tensors
@@ -82,66 +82,14 @@ theorem reindexPhysical_nestedBlockEquiv_block_block (A : MPTensor α (Fin D))
 
 /-! ### The Kronecker-power lift of a physical-index operator through blocking
 
-For a physical-index operator `P` from `β` to `α`, the blocked operator `blockKron` acts on
-the blocked physical index `Fin L → α` by the entrywise product of `P` over the `L` sites.
-This is the operator that makes blocking commute with physical twisting. -/
+For a physical-index operator `P` from `β` to `α`, the blocked operator
+`Matrix.piKronecker fun _ : Fin L ↦ P` acts on the blocked physical index `Fin L → α` by
+the entrywise product of `P` over the `L` sites. This is the operator that makes blocking
+commute with physical twisting. -/
 
 section KroneckerLift
 
-variable {β γ : Type*}
-
-/-- The Kronecker-power lift of a physical-index map `P : ℂ^β → ℂ^α` through length-`L`
-blocking: `(blockKron P) I J = ∏ k, P (I k) (J k)`.  The map may be rectangular, as for the
-layers `(V⁽ʲ⁾)^{⊗2^{k-j}}` of arXiv:2307.01696, eq. (16). -/
-def blockKron (L : ℕ) (P : Matrix α β ℂ) : Matrix (Fin L → α) (Fin L → β) ℂ :=
-  fun I J => ∏ k : Fin L, P (I k) (J k)
-
-@[simp] lemma blockKron_apply (L : ℕ) (P : Matrix α β ℂ) (I : Fin L → α) (J : Fin L → β) :
-    blockKron L P I J = ∏ k : Fin L, P (I k) (J k) := rfl
-
-/-- The Kronecker lift is multiplicative: `blockKron L (P * Q) = blockKron L P *
-blockKron L Q`.  Summing over the intermediate blocked index is summing over
-length-`L` words, and the product distributes site by site. -/
-lemma blockKron_mul [Fintype β] (L : ℕ) (P : Matrix α β ℂ)
-    (Q : Matrix β γ ℂ) :
-    blockKron L (P * Q) = blockKron L P * blockKron L Q := by
-  ext I J
-  simp only [blockKron, Matrix.mul_apply]
-  rw [Finset.prod_univ_sum (t := fun _ : Fin L => (Finset.univ : Finset β))
-    (f := fun (k : Fin L) (a : β) => P (I k) a * Q a (J k)), Fintype.piFinset_univ]
-  exact Finset.sum_congr rfl fun w _ => Finset.prod_mul_distrib
-
-/-- The Kronecker lift of the identity is the identity. -/
-lemma blockKron_one [DecidableEq α] (L : ℕ) :
-    blockKron L (1 : Matrix α α ℂ) = 1 := by
-  ext I J
-  simp only [blockKron, Matrix.one_apply]
-  by_cases hIJ : I = J
-  · simp [hIJ]
-  · rw [ite_eq_right hIJ]
-    -- Some site differs, contributing a zero factor.
-    obtain ⟨k, hk⟩ : ∃ k : Fin L, I k ≠ J k := Function.ne_iff.mp hIJ
-    exact Finset.prod_eq_zero (Finset.mem_univ k) (Matrix.one_apply_ne hk)
-
-/-- The Kronecker lift of a scalar multiple: `blockKron L (c • P) = c ^ L • blockKron L P`. -/
-lemma blockKron_smul (L : ℕ) (c : ℂ) (P : Matrix α β ℂ) :
-    blockKron L (c • P) = c ^ L • blockKron L P := by
-  ext I J
-  simp [blockKron, Finset.prod_mul_distrib, Finset.prod_const]
-
-/-- The Kronecker lift commutes with the conjugate transpose:
-`(blockKron L P)ᴴ = blockKron L (Pᴴ)`. -/
-lemma blockKron_conjTranspose (L : ℕ) (P : Matrix α β ℂ) :
-    (blockKron L P)ᴴ = blockKron L Pᴴ := by
-  ext I J
-  simp only [Matrix.conjTranspose_apply, blockKron, star_prod]
-
-/-- The Kronecker power preserves unitarity: if `P * Pᴴ = 1` then
-`blockKron L P * (blockKron L P)ᴴ = 1`. -/
-lemma blockKron_mul_conjTranspose [Fintype α] [DecidableEq α] (L : ℕ) (P : Matrix α α ℂ)
-    (hP : P * Pᴴ = 1) :
-    blockKron L P * (blockKron L P)ᴴ = 1 := by
-  rw [blockKron_conjTranspose, ← blockKron_mul, hP, blockKron_one]
+variable {β : Type*}
 
 /-- **Blocking commutes with physical maps**: blocking `W · C` over `L` sites gives
 `W^{⊗L}` applied to `C` blocked over `L` sites.
@@ -151,7 +99,7 @@ block. -/
 theorem block_rotatePhysical [Fintype β] (W : Matrix α β ℂ) (C : MPTensor β (Fin D))
     (L : ℕ) :
     Kraus.block (rotatePhysical W C) L =
-      rotatePhysical (blockKron L W) (Kraus.block C L) := by
+      rotatePhysical (Matrix.piKronecker fun _ : Fin L ↦ W) (Kraus.block C L) := by
   funext I
   rw [Kraus.block_apply, evalWord_rotatePhysical_ofFn]
   rfl

@@ -38,9 +38,10 @@ namespace MPSTensor
 /-- One-site blocking reindexes the physical matrix by the canonical
 one-letter equivalence. Source context: arXiv:1010.3732, Section II.C. -/
 theorem blockKron_one_eq_submatrix {α β : Type*} (U : Matrix α β ℂ) :
-    blockKron 1 U = U.submatrix (Equiv.funUnique (Fin 1) α) (Equiv.funUnique (Fin 1) β) := by
+    (Matrix.piKronecker fun _ : Fin 1 ↦ U) =
+      U.submatrix (Equiv.funUnique (Fin 1) α) (Equiv.funUnique (Fin 1) β) := by
   ext i j
-  simp [blockKron]
+  simp
 
 /-- Inclusion after one-site blocking is the original physical inclusion.
 Source context: arXiv:1010.3732, Section II.C. -/

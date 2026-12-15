@@ -501,7 +501,8 @@ private theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one_of_ir
     (hNorm : Kraus.mapLM A 1 = 1)
     (hIrr : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1) :
-    (∀ N, blockKron N u * stationaryBlockDensity A Λ N * (blockKron N u)ᴴ =
+    (∀ N, (Matrix.piKronecker fun _ : Fin N ↦ u) * stationaryBlockDensity A Λ N *
+      (Matrix.piKronecker fun _ : Fin N ↦ u)ᴴ =
       stationaryBlockDensity A Λ N) ↔
       spectralRadius ℂ (Module.End.toContinuousLinearMap
         (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 := by
@@ -553,7 +554,8 @@ theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one
       X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
         ev = 1 ∧ ∃ c : ℂ, X = c • 1)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1) :
-    (∀ N, blockKron N u * stationaryBlockDensity A Λ N * (blockKron N u)ᴴ =
+    (∀ N, (Matrix.piKronecker fun _ : Fin N ↦ u) * stationaryBlockDensity A Λ N *
+      (Matrix.piKronecker fun _ : Fin N ↦ u)ᴴ =
       stationaryBlockDensity A Λ N) ↔
       spectralRadius ℂ (Module.End.toContinuousLinearMap
         (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 := by

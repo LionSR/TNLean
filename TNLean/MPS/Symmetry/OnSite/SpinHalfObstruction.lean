@@ -271,9 +271,12 @@ theorem not_forall_mpv_twistedTensor_eq_smul_specialUnitaryGroup_of_isNormal [Ne
       (-1 : ℂ) • ((gz : Matrix (Fin 2) (Fin 2) ℂ) * (gx : Matrix (Fin 2) (Fin 2) ℂ)) := by
     ext a b
     fin_cases a <;> fin_cases b <;> simp [gx, gz, Matrix.mul_apply, Fin.sum_univ_two]
-  have hPQ : blockKron L (gx : Matrix (Fin 2) (Fin 2) ℂ) * blockKron L gz =
-      -(blockKron L (gz : Matrix (Fin 2) (Fin 2) ℂ) * blockKron L gx) := by
-    rw [← blockKron_mul, ← blockKron_mul, hanti, blockKron_smul, hL, pow_succ, pow_mul]
+  have hPQ : (Matrix.piKronecker fun _ : Fin L ↦ (gx : Matrix (Fin 2) (Fin 2) ℂ)) *
+        (Matrix.piKronecker fun _ : Fin L ↦ (gz : Matrix (Fin 2) (Fin 2) ℂ)) =
+      -((Matrix.piKronecker fun _ : Fin L ↦ (gz : Matrix (Fin 2) (Fin 2) ℂ)) *
+        (Matrix.piKronecker fun _ : Fin L ↦ (gx : Matrix (Fin 2) (Fin 2) ℂ))) := by
+    rw [Matrix.piKronecker_mul, Matrix.piKronecker_mul, hanti, Matrix.piKronecker_smul,
+      Fintype.card_fin, hL, pow_succ, pow_mul]
     simp
   exact not_anticommuting_gauges_of_isNormal hinj.isNormal hPQ X Y one_ne_zero one_ne_zero
     (fun i => by simpa [twistedTensor, U] using hX i)

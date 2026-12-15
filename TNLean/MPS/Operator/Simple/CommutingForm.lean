@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Operator.DensityOperator.ZCL
 import QICLean.Algebra.Hermitian.OrthogonalProjection
+import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.Tensor.CyclicWindowIndex
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -113,6 +115,42 @@ def windowComplementEquiv (L N : ℕ) (hLN : L ≤ N) (i : Fin N) :
       apply Fin.ext
       change (((i.val + L + r.val) % N + N - i.val) % N) - L = r.val
       omega
+
+/-- Splitting a sitewise product over a cyclic window of length `L` and its cyclic
+complement writes the reindexed sitewise matrix as a Kronecker product. -/
+theorem reindex_piKronecker_windowComplement
+    {d e L N : ℕ} (V : Matrix (Fin d) (Fin e) ℂ) (hLN : L ≤ N) (i : Fin N) :
+    Matrix.reindex (windowComplementEquiv (d := d) L N hLN i)
+        (windowComplementEquiv (d := e) L N hLN i)
+        (Matrix.piKronecker fun _ : Fin N ↦ V) =
+      (Matrix.piKronecker fun _ : Fin L ↦ V) ⊗ₖ
+        (Matrix.piKronecker fun _ : Fin (N - L) ↦ V) := by
+  ext ⟨x, u⟩ ⟨y, v⟩
+  let ed := windowComplementEquiv (d := d) L N hLN i
+  let ee := windowComplementEquiv (d := e) L N hLN i
+  let s := ed.symm (x, u)
+  let t := ee.symm (y, v)
+  have hx : MPSTensor.extractWindow L i s = x :=
+    congrArg Prod.fst (ed.apply_symm_apply (x, u))
+  have hy : MPSTensor.extractWindow L i t = y :=
+    congrArg Prod.fst (ee.apply_symm_apply (y, v))
+  have hu : (fun r ↦ s ⟨(i.val + L + r.val) % N,
+      Nat.mod_lt _ (Fin.pos i)⟩) = u :=
+    congrArg Prod.snd (ed.apply_symm_apply (x, u))
+  have hv : (fun r ↦ t ⟨(i.val + L + r.val) % N,
+      Nat.mod_lt _ (Fin.pos i)⟩) = v :=
+    congrArg Prod.snd (ee.apply_symm_apply (y, v))
+  change (∏ n : Fin N, V (s n) (t n)) = _
+  rw [MPSTensor.prod_cyclicWindow_complement L N hLN i]
+  simp only [MPSTensor.extractWindow] at hx hy
+  simp only [Matrix.piKronecker_apply, Matrix.kroneckerMap_apply]
+  apply congrArg₂ (fun a b : ℂ ↦ a * b)
+  · apply Finset.prod_congr rfl
+    intro r _
+    rw [congrFun hx r, congrFun hy r]
+  · apply Finset.prod_congr rfl
+    intro r _
+    rw [congrFun hu r, congrFun hv r]
 
 @[simp] private theorem windowComplementEquiv_replaceWindow
     (L N : ℕ) (hLN : L ≤ N) (i : Fin N)

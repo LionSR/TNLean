@@ -32,32 +32,10 @@ namespace MPOTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {Da Db : ℕ}
 
-private theorem blockKron_unitary (Q : Matrix α α ℂ)
-    (hQ : Q ∈ Matrix.unitaryGroup α ℂ) (k : ℕ) :
-    MPSTensor.blockKron k Q ∈ Matrix.unitaryGroup (Fin k → α) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose]
-  exact MPSTensor.blockKron_mul_conjTranspose k Q
-    (by simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hQ)
-
-private theorem blockKron_involution (Q : Matrix α α ℂ)
+private theorem piKronecker_involution (Q : Matrix α α ℂ)
     (hQQ : Q * Q = 1) (k : ℕ) :
-    MPSTensor.blockKron k Q * MPSTensor.blockKron k Q = 1 := by
-  rw [← MPSTensor.blockKron_mul, hQQ, MPSTensor.blockKron_one]
-
-omit [Fintype α] [DecidableEq α] in
-private theorem blockKron_transpose (Q : Matrix α α ℂ) (k : ℕ) :
-    (MPSTensor.blockKron k Q)ᵀ = MPSTensor.blockKron k Qᵀ := rfl
-
-omit [Fintype α] [DecidableEq α] in
-private theorem blockKron_map_star (Q : Matrix α α ℂ) (k : ℕ) :
-    (MPSTensor.blockKron k Q).map (starRingEnd ℂ) =
-      MPSTensor.blockKron k (Q.map (starRingEnd ℂ)) := by
-  ext i j
-  simp only [Matrix.map_apply, MPSTensor.blockKron_apply, map_prod]
-
-omit [Fintype α] [DecidableEq α] in
-private theorem sitewise_transpose (Q : Matrix α α ℂ) (N : ℕ) :
-    (Matrix.piKronecker fun _ : Fin N ↦ Q)ᵀ = (Matrix.piKronecker fun _ : Fin N ↦ Qᵀ) := rfl
+    (Matrix.piKronecker fun _ : Fin k ↦ Q) * (Matrix.piKronecker fun _ : Fin k ↦ Q) = 1 := by
+  rw [Matrix.piKronecker_mul, hQQ, Matrix.piKronecker_one]
 
 omit [Fintype α] [DecidableEq α] in
 private theorem sitewise_map_star (Q : Matrix α α ℂ) (N : ℕ) :
@@ -90,7 +68,7 @@ private theorem transpose_invariance_iff (Q : Matrix α α ℂ)
   rw [mpo_ketLeftMul]
   apply Matrix.swapCombined_fixed_iff_leftMul _ _
     (by rw [Matrix.piKronecker_mul, hQQ, Matrix.piKronecker_one])
-  rw [Matrix.transpose_mul, sitewise_transpose, hT]
+  rw [Matrix.transpose_mul, Matrix.transpose_piKronecker, hT]
 
 private theorem conjugation_invariance_iff (Q : Matrix α α ℂ)
     (hQQ : Q * Q = 1) (hR : Q.map (starRingEnd ℂ) = Q)
@@ -125,10 +103,10 @@ theorem strictlyEquivalentUnderSymmetry_blockedDaggerWithPhysicalMatrix_iff
         ((ketLeftMul U Q).blockOp k) ((ketLeftMul V Q).blockOp k) (Equiv.refl _) := by
   rw [FiniteChainOperatorSymmetry.blockedDaggerWithPhysicalMatrix_eq]
   simpa only [← blockOp_ketLeftMul] using
-    strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (MPSTensor.blockKron k Q)
-      (blockKron_unitary Q hQ k) (blockKron_involution Q hQQ k)
-      (dagger_invariance_iff _ (blockKron_involution Q hQQ k)
-        (by rw [MPSTensor.blockKron_conjTranspose, hH])) (U.blockOp k) (V.blockOp k)
+    strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (Matrix.piKronecker fun _ : Fin k ↦ Q)
+      (Matrix.piKronecker_mem_unitaryGroup fun _ ↦ hQ) (piKronecker_involution Q hQQ k)
+      (dagger_invariance_iff _ (piKronecker_involution Q hQQ k)
+        (by rw [Matrix.conjTranspose_piKronecker, hH])) (U.blockOp k) (V.blockOp k)
 
 /-- A symmetric unitary involution identifies blocked sandwich transposition
 with ordinary transposition of the transformed tensors, including length zero.
@@ -143,10 +121,10 @@ theorem strictlyEquivalentUnderSymmetry_blockedTransposeWithPhysicalMatrix_iff
         ((ketLeftMul U Q).blockOp k) ((ketLeftMul V Q).blockOp k) (Equiv.refl _) := by
   rw [FiniteChainOperatorSymmetry.blockedTransposeWithPhysicalMatrix_eq]
   simpa only [← blockOp_ketLeftMul] using
-    strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (MPSTensor.blockKron k Q)
-      (blockKron_unitary Q hQ k) (blockKron_involution Q hQQ k)
-      (transpose_invariance_iff _ (blockKron_involution Q hQQ k)
-        (by rw [blockKron_transpose, hT])) (U.blockOp k) (V.blockOp k)
+    strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (Matrix.piKronecker fun _ : Fin k ↦ Q)
+      (Matrix.piKronecker_mem_unitaryGroup fun _ ↦ hQ) (piKronecker_involution Q hQQ k)
+      (transpose_invariance_iff _ (piKronecker_involution Q hQQ k)
+        (by rw [Matrix.transpose_piKronecker, hT])) (U.blockOp k) (V.blockOp k)
 
 /-- A real unitary involution preserves the conjugation path comparison
 through every natural blocking length and arbitrary endpoint virtual dimensions.
@@ -160,9 +138,9 @@ theorem strictlyEquivalentUnderSymmetry_blockedConjugationWithPhysicalMatrix_iff
       StrictlyEquivalentUnderSymmetry (conjugationSymmetry _)
         ((ketLeftMul U Q).blockOp k) ((ketLeftMul V Q).blockOp k) (Equiv.refl _) := by
   simpa only [← blockOp_ketLeftMul] using
-    strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (MPSTensor.blockKron k Q)
-      (blockKron_unitary Q hQ k) (blockKron_involution Q hQQ k)
-      (conjugation_invariance_iff _ (blockKron_involution Q hQQ k)
-        (by rw [blockKron_map_star, hR])) (U.blockOp k) (V.blockOp k)
+    strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (Matrix.piKronecker fun _ : Fin k ↦ Q)
+      (Matrix.piKronecker_mem_unitaryGroup fun _ ↦ hQ) (piKronecker_involution Q hQQ k)
+      (conjugation_invariance_iff _ (piKronecker_involution Q hQQ k)
+        (by rw [sitewise_map_star, hR])) (U.blockOp k) (V.blockOp k)
 
 end MPOTensor

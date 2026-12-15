@@ -355,13 +355,14 @@ theorem physicalAdjointTensor_blockOp (U : MPTensor (α × α) (Fin D)) (L : ℕ
     evalWord_physicalAdjointTensor U _ _ (by simp)]
   rfl
 
-/-- Word evaluation after a one-site ket action expands against `MPSTensor.blockKron`. -/
+/-- Word evaluation after a one-site ket action expands against `Matrix.piKronecker`. -/
 theorem evalWord_ketLeftMul_ofFn [Fintype α]
     (W : MPTensor (α × α) (Fin D)) (Q : Matrix α α ℂ) :
     ∀ (N : ℕ) (s t : Fin N → α),
       evalWord (ketLeftMul W Q) (List.ofFn s) (List.ofFn t) =
         ∑ r : Fin N → α,
-          MPSTensor.blockKron N Q s r • evalWord W (List.ofFn r) (List.ofFn t) := by
+          (Matrix.piKronecker fun _ : Fin N ↦ Q) s r •
+            evalWord W (List.ofFn r) (List.ofFn t) := by
   intro N
   induction N with
   | zero =>
@@ -374,18 +375,19 @@ theorem evalWord_ketLeftMul_ofFn [Fintype α]
       rw [Finset.sum_mul_sum]
       rw [← (Fin.consEquiv fun _ : Fin (N + 1) ↦ α).sum_comp
         (fun r : Fin (N + 1) → α ↦
-          MPSTensor.blockKron (N + 1) Q s r •
+          (Matrix.piKronecker fun _ : Fin (N + 1) ↦ Q) s r •
             evalWord W (List.ofFn r) (t 0 :: List.ofFn fun n ↦ t n.succ))]
       simp [← Fintype.sum_prod_type', Fin.consEquiv, Fin.prod_univ_succ,
-        MPSTensor.blockKron_apply, List.ofFn_succ, evalWord_cons, smul_smul, mul_comm]
+        Matrix.piKronecker_apply, List.ofFn_succ, evalWord_cons, smul_smul, mul_comm]
 
 /-- Blocking a tensor after a one-site ket action is the ket action of the corresponding
-Kronecker power `MPSTensor.blockKron` on the blocked tensor.
+Kronecker power `Matrix.piKronecker` on the blocked tensor.
 
 Source: arXiv:1703.09188, Lemma `lemma:sym-trafo-swap`, lines 2065--2085. -/
 theorem blockOp_ketLeftMul [Fintype α] (W : MPTensor (α × α) (Fin D))
     (Q : Matrix α α ℂ) (L : ℕ) :
-    (ketLeftMul W Q).blockOp L = ketLeftMul (W.blockOp L) (MPSTensor.blockKron L Q) := by
+    (ketLeftMul W Q).blockOp L =
+      ketLeftMul (W.blockOp L) (Matrix.piKronecker fun _ : Fin L ↦ Q) := by
   funext ⟨s, t⟩
   simp only [blockOp_apply_eq_evalWord, ketLeftMul, evalWord_ketLeftMul_ofFn]
 

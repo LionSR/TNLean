@@ -68,9 +68,8 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 \end{proof}
 
 \begin{definition}[Tensor power of an on-site map]\label{def:on_site_tensor_pow}
-    \lean{MPSTensor.blockKron}
-    \lean{MPSTensor.blockKron_apply}
     \leanok
+    \uses{def:finite_kronecker_product}
     For $\Lambda\in\MN{d}$ and $L\ge0$, the tensor power $\Lambda^{\otimes L}$ is the
     matrix on $L$-site configurations with entries
     \begin{align}
@@ -82,13 +81,11 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 \end{definition}
 
 \begin{lemma}[Multiplicativity of the tensor power]\label{lem:on_site_tensor_pow_mul}
-    \lean{MPSTensor.blockKron_mul}
-    \lean{MPSTensor.blockKron_one}
-    \lean{MPSTensor.blockKron_conjTranspose}
     \lean{MPSTensor.blockKron_inv_mul}
     \lean{MPSTensor.blockKron_mul_inv}
     \lean{MPSTensor.toEuclideanLin_blockKron_mul_apply}
-    \lean{MPSTensor.blockKron_mul_conjTranspose}
+    \lean{Matrix.IsCoisometry.piKronecker}
+    \lean{Matrix.piKronecker_mem_unitaryGroup}
     \leanok
     \uses{def:on_site_tensor_pow}
     For $\Lambda,\Lambda'\in\MN{d}$ one has

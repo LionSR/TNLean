@@ -47,24 +47,19 @@ theorem isometricInteractionExtension_commute_blockKron {d m : ℕ}
     (hE : (U : Matrix (Fin m) (Fin m) ℂ) * E =
       E * (V : Matrix (Fin d) (Fin d) ℂ))
     (A : MPOTensor.ChainOperator d 2)
-    (hA : Commute A (blockKron 2 (V : Matrix (Fin d) (Fin d) ℂ))) :
+    (hA : Commute A (Matrix.piKronecker fun _ : Fin 2 ↦ (V : Matrix (Fin d) (Fin d) ℂ))) :
     Commute (isometricInteractionExtension E A)
-      (blockKron 2 (U : Matrix (Fin m) (Fin m) ℂ)) := by
-  have hInt : blockKron 2 (U : Matrix (Fin m) (Fin m) ℂ) *
+      (Matrix.piKronecker fun _ : Fin 2 ↦ (U : Matrix (Fin m) (Fin m) ℂ)) := by
+  have hInt : (Matrix.piKronecker fun _ : Fin 2 ↦ (U : Matrix (Fin m) (Fin m) ℂ)) *
       (Matrix.piKronecker fun _ : Fin 2 ↦ E) =
       (Matrix.piKronecker fun _ : Fin 2 ↦ E) *
-        blockKron 2 (V : Matrix (Fin d) (Fin d) ℂ) := by
-    change Matrix.piKronecker (fun _ : Fin 2 => (U : Matrix (Fin m) (Fin m) ℂ)) *
-      Matrix.piKronecker (fun _ : Fin 2 => E) =
-      Matrix.piKronecker (fun _ : Fin 2 => E) *
-        Matrix.piKronecker (fun _ : Fin 2 => (V : Matrix (Fin d) (Fin d) ℂ))
+        (Matrix.piKronecker fun _ : Fin 2 ↦ (V : Matrix (Fin d) (Fin d) ℂ)) := by
     rw [Matrix.piKronecker_mul, Matrix.piKronecker_mul]
     simp only [hE]
   have hUnitary {r : ℕ} (R : Matrix.unitaryGroup (Fin r) ℂ) :
-      blockKron 2 (R : Matrix (Fin r) (Fin r) ℂ) ∈
+      (Matrix.piKronecker fun _ : Fin 2 ↦ (R : Matrix (Fin r) (Fin r) ℂ)) ∈
         Matrix.unitaryGroup (Cfg r 2) ℂ :=
-    Matrix.mem_unitaryGroup_iff'.mpr
-      (blockKron_conjTranspose_mul_self (SetLike.coe_mem R) 2)
+    Matrix.piKronecker_mem_unitaryGroup fun _ ↦ SetLike.coe_mem R
   exact ((Commute.one_right _).sub_right
     (Matrix.commute_singleKrausMap_of_unitary_intertwiner _ _ _ (hUnitary U) (hUnitary V)
       hInt (1 - A) ((Commute.one_right _).sub_right hA.symm))).symm
@@ -360,8 +355,6 @@ theorem commonPhysicalParentInteraction_commute_onSite
       (commonFixedPointInclusion_intertwiner V U₀ U₁ g) hCov
   have hLocal := parentInteraction_matrix_commute_blockKron A Ug
     (SetLike.coe_mem (U g)) hCovA 2
-  change Commute (Interaction.translationInvariant N
-    (LinearMap.toMatrix' (parentInteraction A 2))).hamiltonian (blockKron N Ug)
   exact hamiltonian_translationInvariant_commute_blockKron Ug _ hLocal
 
 /-- The enlarged normalized bond interaction commutes with the fixed
@@ -377,13 +370,13 @@ theorem commonPhysicalNormalizedBondInteraction_commute_blockKron
     (U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ)
     (U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ) (g : G) (γ : ℝ) :
     Commute (commonPhysicalNormalizedBondInteraction D₀ D₁ d₀ d₁ γ)
-      (blockKron 2
+      (Matrix.piKronecker fun _ : Fin 2 ↦
         (commonSptPhysicalAction ρ₀ ρ₁ h₀ h₁ U₀ U₁ g : Matrix _ _ ℂ)) := by
   let V := sptFixedPointUnitaryAction (ρ₀.directSum ρ₁)
     (fun g => ρ₀.directSum_mem_unitaryGroup ρ₁ g (h₀ g) (h₁ g))
   let U := commonSptPhysicalAction ρ₀ ρ₁ h₀ h₁ U₀ U₁
   have hLocal : Commute (normalizedBondInteraction D₀ D₁ γ)
-      (blockKron 2 (V g : Matrix (Fin ((D₀ + D₁) * (D₀ + D₁)))
+      (Matrix.piKronecker fun _ : Fin 2 ↦ (V g : Matrix (Fin ((D₀ + D₁) * (D₀ + D₁)))
         (Fin ((D₀ + D₁) * (D₀ + D₁))) ℂ)) :=
     normalizedBondInteraction_commute_onSite ρ₀ ρ₁ h₀ h₁ g γ
   exact isometricInteractionExtension_commute_blockKron (U g) (V g) _
@@ -411,9 +404,6 @@ theorem commonPhysicalNormalizedBondInteraction_commute_onSite
     commonSptPhysicalAction ρ₀ ρ₁ h₀ h₁ U₀ U₁ g
   have hLocal := commonPhysicalNormalizedBondInteraction_commute_blockKron
     ρ₀ ρ₁ h₀ h₁ U₀ U₁ g γ
-  change Commute (Interaction.translationInvariant N
-    (commonPhysicalNormalizedBondInteraction D₀ D₁ d₀ d₁ γ)).hamiltonian
-    (blockKron N Ug)
   exact hamiltonian_translationInvariant_commute_blockKron Ug _ hLocal
 
 /-- The normalized direct-sum bond interpolation is a symmetric uniformly
