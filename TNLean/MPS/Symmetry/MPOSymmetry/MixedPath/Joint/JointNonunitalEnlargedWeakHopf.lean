@@ -100,14 +100,14 @@ theorem changePhysicalBasis_ne_tensor_of_proj_ne_one
         Matrix.mulVec_zero, Pi.zero_apply]
     simpa only [Matrix.mulVec, dotProduct, mul_comm] using hmv
   have hvirt :
-      W.virt (∑ q : Fin d_enl, v q • dualCoefficient W.phys.toLinearMap p₀ q) = W.virt 0 := by
+      W.virt (∑ q : Fin d_enl, v q • dualCoefficient W.phys p₀ q) = W.virt 0 := by
     rw [map_sum, map_zero]
     simp_rw [map_smul]
     have hterm : ∀ q : Fin d_enl,
-        W.virt (dualCoefficient W.phys.toLinearMap p₀ q) = W.tensor (p₀, q) := fun _ ↦ rfl
+        W.virt (dualCoefficient W.phys p₀ q) = W.tensor (p₀, q) := fun _ ↦ rfl
     simp_rw [hterm, ← he]
     exact hsum_zero
-  have hcoeff : ∑ q : Fin d_enl, v q • dualCoefficient W.phys.toLinearMap p₀ q = 0 :=
+  have hcoeff : ∑ q : Fin d_enl, v q • dualCoefficient W.phys p₀ q = 0 :=
     W.virt_injective hvirt
   let ev : WithConv (H →ₗ[ℂ] ℂ) →ₗ[ℂ] ℂ :=
     { toFun := fun f ↦ f.ofConv (1 : H)
@@ -116,8 +116,8 @@ theorem changePhysicalBasis_ne_tensor_of_proj_ne_one
   have heval := congrArg ev hcoeff
   rw [map_sum, map_zero] at heval
   simp_rw [map_smul, smul_eq_mul] at heval
-  have hev_dc (q : Fin d_enl) : ev (dualCoefficient W.phys.toLinearMap p₀ q) = W.phys 1 p₀ q := rfl
-  simp_rw [hev_dc, map_one, Matrix.one_apply, mul_ite, mul_one, mul_zero] at heval
+  have hev_dc (q : Fin d_enl) : ev (dualCoefficient W.phys p₀ q) = W.phys 1 p₀ q := rfl
+  simp_rw [hev_dc, W.phys_one, Matrix.one_apply, mul_ite, mul_one, mul_zero] at heval
   rw [Finset.sum_eq_single p₀ (fun _ _ h ↦ by simp [Ne.symm h])
     (fun hm ↦ (hm (Finset.mem_univ _)).elim)] at heval
   exact hpq (by simpa [v] using heval)
@@ -256,13 +256,6 @@ theorem starProjection_map_piKronecker_isometry (E : Matrix (Fin m) (Fin d) ℂ)
     ContinuousLinearMap.coe_coe, LinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap'] using
     LinearMap.congr_fun hproj x
 
-private theorem toNonunital_averageMatrix_eq' {H : Type*} [Ring H] [Algebra ℂ H] [Coalgebra ℂ H]
-    [StarRing H] [StarModule ℂ H] {d' D' : ℕ} (W : WeakHopfRepresentation H d' D') (n : ℕ)
-    (P : ChainOperator d' n) :
-    W.toNonunital.averageMatrix n P = W.averageMatrix n P := by
-  let 𝓡 := Coalgebra.Repr.arbitrary ℂ W.integral
-  rw [W.toNonunital.averageMatrix_eq_sum 𝓡, W.averageMatrix_eq_sum 𝓡]; rfl
-
 end IsometricTransportHelpers
 
 /-! ### General isometric lift of `JointMixedFusionData` -/
@@ -275,7 +268,7 @@ variable (D : JointMixedFusionData r s d₀ d₁ D₀ D₁)
 /-- On `[0, 1]`, the unital weak-Hopf average of `D` fixes the active two-site support projection
 `1 - jointMixedEndpointParentInteraction D.A₀ D.A₁ γ`. -/
 theorem active_averageMatrix_support_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
-    D.weakHopfRepresentation.toNonunital.averageMatrix 2
+    D.weakHopfRepresentation.averageMatrix 2
         (1 - jointMixedEndpointParentInteraction D.A₀ D.A₁ γ) =
       1 - jointMixedEndpointParentInteraction D.A₀ D.A₁ γ := by
   set A := D.weakHopfRepresentation.averageMatrix 2
@@ -283,9 +276,8 @@ theorem active_averageMatrix_support_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : �
   set Q := D.weakHopfRepresentation.rep 2 1
   set H := jointMixedEndpointParentInteraction D.A₀ D.A₁ γ
   have h : A + (1 - Q) = H := D.completedParent_eq hγ
-  rw [D.weakHopfRepresentation.toNonunital.averageMatrix_sub,
-    D.weakHopfRepresentation.toNonunital.averageMatrix_one two_pos,
-    toNonunital_averageMatrix_eq', WeakHopfRepresentation.toNonunital_rep]
+  rw [D.weakHopfRepresentation.averageMatrix_sub,
+    D.weakHopfRepresentation.averageMatrix_one two_pos]
   change Q - A = 1 - H
   rw [← h]; abel
 

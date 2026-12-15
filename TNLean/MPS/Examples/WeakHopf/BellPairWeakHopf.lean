@@ -128,8 +128,8 @@ theorem bellComul_coassoc :
   refine (Matrix.stdBasis ℂ (Fin r × Fin r) (Fin r × Fin r)).ext fun pq ↦ ?_
   obtain ⟨p, q⟩ := pq
   rw [Matrix.stdBasis_eq_single]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, bellComul_single, comulSingle, map_smul,
-    map_sum, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, TensorProduct.sum_tmul,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, bellComul_single, comulSingle,
+    map_smul, map_sum, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, TensorProduct.sum_tmul,
     TensorProduct.tmul_sum, ← TensorProduct.smul_tmul', TensorProduct.tmul_smul,
     TensorProduct.assoc_tmul, Finset.smul_sum]
   exact Finset.sum_comm
@@ -432,7 +432,9 @@ defining physical representation, the dual representation `virt`, the canonical
 integral \(\Omega=|\Phi\rangle\langle\Phi|\), and \(T=S\). Source:
 `docs/paper-gaps/glm23_wha_parent_completion.tex`, lines 47--87. -/
 def weakHopfRepresentation : WeakHopfRepresentation (BellPairAlgebra r) (r * r) (r * r) where
-  phys := phys r
+  phys := (phys r).toLinearMap
+  phys_mul := map_mul (phys r)
+  phys_one := map_one (phys r)
   phys_star := phys_star r
   virt := virt r
   virt_injective := virt_injective r
@@ -605,13 +607,13 @@ theorem rep_single_apply (n : ℕ) (p q : Fin r × Fin r) (σ τ : Fin (n + 1) �
       @eq_comm _ q.1, @eq_comm _ q.2]) rfl rfl
   | succ n ih =>
     have hcoeff : ∀ x : BellPairAlgebra r,
-        (weakHopfCoeff (weakHopfRepresentation r).phys.toLinearMap (Fin.tail σ)
+        (weakHopfCoeff (weakHopfRepresentation r).phys (Fin.tail σ)
           (Fin.tail τ)).ofConv x =
           (weakHopfRepresentation r).rep (n + 1) x (Fin.tail σ) (Fin.tail τ) := fun _ ↦ rfl
     have hdual : ∀ x : BellPairAlgebra r,
-        (dualCoefficient (weakHopfRepresentation r).phys.toLinearMap (σ 0) (τ 0)).ofConv x =
+        (dualCoefficient (weakHopfRepresentation r).phys (σ 0) (τ 0)).ofConv x =
           x (finProdFinEquiv.symm (σ 0)) (finProdFinEquiv.symm (τ 0)) := fun _ ↦ rfl
-    rw [WeakHopfRepresentation.rep, weakHopfRep_succ_apply, comul_single, comulSingle]
+    rw [NonunitalWeakHopfRepresentation.rep, weakHopfRep_succ_apply, comul_single, comulSingle]
     simp only [map_smul, map_sum, TensorProduct.map_tmul, LinearMap.mul'_apply, smul_eq_mul,
       hcoeff, hdual, ih]
     rw [unitWordEntry_succ r p σ, unitWordEntry_succ r q τ]
@@ -747,7 +749,7 @@ theorem isBoundaryCompatible :
     IsBoundaryCompatible (weakHopfRepresentation r).tensor (stateTensor r) := by
   intro X Y
   obtain ⟨x, hx⟩ := exists_weakHopfRep_eq_mpoWithBoundary
-    (weakHopfRepresentation r).phys.toLinearMap (weakHopfRepresentation r).virt X
+    (weakHopfRepresentation r).phys (weakHopfRepresentation r).virt X
   refine ⟨∑ p, ∑ q, (x p q * Y q.2 q.1) • single p.2 p.1 1, fun n hn ↦ ?_⟩
   have hxn : mpoWithBoundary (weakHopfRepresentation r).tensor X n =
       (weakHopfRepresentation r).rep n x := hx n

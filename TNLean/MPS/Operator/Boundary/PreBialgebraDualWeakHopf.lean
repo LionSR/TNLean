@@ -749,7 +749,9 @@ def toWeakHopfRepresentationOfEquiv {D : ℕ}
     (hInt : LinearMap.mul' ℂ (PreBialgebraDual σ)
       (TensorProduct.map LinearMap.id T (Coalgebra.comul Ω)) = 1) :
     WeakHopfRepresentation (PreBialgebraDual σ) d D where
-  phys := Fus.dualPhysAlgHom σ
+  phys := (Fus.dualPhysAlgHom σ).toLinearMap
+  phys_mul := map_mul (Fus.dualPhysAlgHom σ)
+  phys_one := map_one (Fus.dualPhysAlgHom σ)
   phys_star := Fus.dualPhysAlgHom_star σ hσ
   virt := Fus.dualVirtAlgHomOfEquiv σ e
   virt_injective := Fus.dualVirtAlgHomOfEquiv_injective σ e

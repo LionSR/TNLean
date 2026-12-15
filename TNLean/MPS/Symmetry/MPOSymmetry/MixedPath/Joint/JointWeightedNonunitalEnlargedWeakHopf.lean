@@ -80,7 +80,7 @@ variable (W : WeightedJointMixedFusionData r s d₀ d₁ D₀ D₁)
 support projection `1 - weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁ γ`.
 Source: GLM23, Section 5 and Appendix B. -/
 theorem active_averageMatrix_support_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
-    W.weakHopfRepresentation.toNonunital.averageMatrix 2
+    W.weakHopfRepresentation.averageMatrix 2
         (1 - weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁ γ) =
       1 - weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁ γ := by
   set A := W.weakHopfRepresentation.averageMatrix 2
@@ -88,10 +88,8 @@ theorem active_averageMatrix_support_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : �
   set Q := W.weakHopfRepresentation.rep 2 1
   set H := weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁ γ
   have h : A + (1 - Q) = H := W.completedParent_eq hγ
-  rw [W.weakHopfRepresentation.toNonunital.averageMatrix_sub,
-    W.weakHopfRepresentation.toNonunital.averageMatrix_one two_pos,
-    W.weakHopfRepresentation.toNonunital_averageMatrix_eq,
-    WeakHopfRepresentation.toNonunital_rep]
+  rw [W.weakHopfRepresentation.averageMatrix_sub,
+    W.weakHopfRepresentation.averageMatrix_one two_pos]
   change Q - A = 1 - H
   rw [← h]; abel
 

@@ -31,49 +31,6 @@ open ManyBody
 
 noncomputable section
 
-namespace MPOTensor.WeakHopfRepresentation
-
-variable {H : Type*} [Ring H] [Algebra ℂ H] [Coalgebra ℂ H]
-  [StarRing H] [StarModule ℂ H] {d D n : ℕ}
-
-/-- The integral average in matrix coordinates. -/
-def averageMatrix (W : WeakHopfRepresentation H d D) (n : ℕ)
-    (P : ChainOperator d n) : ChainOperator d n :=
-  Matrix.toEuclideanLin.symm (W.weakHopfAverage n (Matrix.toEuclideanLin P))
-
-/-- A finite Sweedler decomposition computes the matrix average. -/
-theorem averageMatrix_eq_sum (W : WeakHopfRepresentation H d D)
-    {ι : Type*} (𝓡 : Coalgebra.Repr ℂ W.integral ι) (P : ChainOperator d n) :
-    W.averageMatrix n P = ∑ i ∈ 𝓡.index,
-      W.rep n (𝓡.left i) * P * W.rep n (W.pullThrough (𝓡.right i)) := by
-  apply Matrix.toEuclideanLin.injective
-  simp only [averageMatrix, LinearEquiv.apply_symm_apply, W.weakHopfAverage_eq_sum 𝓡,
-    map_sum, Matrix.toEuclideanLin, Matrix.toLpLin_mul_same]
-  rfl
-
-/-- The integral average is continuous in the local interaction. -/
-theorem continuous_averageMatrix (W : WeakHopfRepresentation H d D) (n : ℕ) :
-    Continuous (W.averageMatrix n) := by
-  change Continuous (fun P => W.averageMatrix n P)
-  simp_rw [W.averageMatrix_eq_sum (Coalgebra.Repr.arbitrary ℂ W.integral)]
-  exact continuous_finsetSum _ fun _ _ ↦
-    (continuous_const.matrix_mul continuous_id).matrix_mul continuous_const
-
-/-- In finite dimension the represented unit commutes with every boundary
-operator, because each boundary operator represents an algebra element. -/
-theorem rep_one_commute_mpoWithBoundary [FiniteDimensional ℂ H]
-    (W : WeakHopfRepresentation H d D) (hn : 0 < n)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    Commute (W.rep n 1) (mpoWithBoundary W.tensor X n) := by
-  obtain ⟨x, hx⟩ := exists_weakHopfRep_eq_mpoWithBoundary W.phys.toLinearMap W.virt X
-  have he : mpoWithBoundary W.tensor X n = W.rep n x := hx n
-  rw [he]
-  change W.rep n 1 * W.rep n x = W.rep n x * W.rep n 1
-  rw [← W.rep_mul hn, ← W.rep_mul hn, one_mul, mul_one]
-
-end MPOTensor.WeakHopfRepresentation
-
-
 namespace MPSTensor.MPOSymmetry
 
 variable {H : Type*} [Ring H] [Algebra ℂ H] [Coalgebra ℂ H]
@@ -113,8 +70,10 @@ theorem averageMatrix_mixedEndpointInteraction_of_mem_Ioo
   have hi := Kraus.isNBlkInjective_one_of_isInjective
     (isInjective_mixedEndpointInterpolation A₀ A₁ hInj₀ hInj₁ hγ)
   apply Matrix.toEuclideanLin.injective
-  simp only [MPOTensor.WeakHopfRepresentation.averageMatrix, LinearEquiv.apply_symm_apply,
-    map_add, map_sub,
+  rw [show Matrix.toEuclideanLin (W.averageMatrix 2 (mixedEndpointParentInteraction A₀ A₁ γ)) =
+      W.weakHopfAverage 2 (Matrix.toEuclideanLin (mixedEndpointParentInteraction A₀ A₁ γ)) by
+    simp [MPOTensor.WeakHopfRepresentation.weakHopfAverage]]
+  simp only [map_add, map_sub,
     mixedEndpointParentInteraction_eq_toMatrix'_parentInteraction A₀ A₁ hγ]
   rw [W.weakHopfAverage_toEuclideanLin_toMatrix'_parentInteraction hc hi (by decide),
     toEuclideanLin_toMatrix'_parentInteraction, Submodule.starProjection_orthogonal']

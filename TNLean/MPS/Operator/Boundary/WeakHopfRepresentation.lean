@@ -121,36 +121,36 @@ private theorem mul'_map_mul_eq_sum {ι κ : Type*} [Fintype ι] [Fintype κ]
       refine Finset.sum_congr₂ fun u _ υ _ ↦ ?_
       ring
 
-/-- The represented coproduct is multiplicative at every positive length.
-This uses multiplicativity of the comultiplication and of the physical
-representation, as for the C*-weak-Hopf representations of
-arXiv:2204.05940v1, Section 4. It is not unital in general. -/
+/-- The represented coproduct is multiplicative at every positive length whenever
+`Δ` and `φ` are multiplicative — physical unitality is not required. Source:
+arXiv:2204.05940v1, Section 4. -/
 theorem weakHopfRep_mul
     (hmul : ∀ x y : H, Coalgebra.comul (R := ℂ) (x * y) =
       Coalgebra.comul x * Coalgebra.comul y)
-    (φ : H →ₐ[ℂ] Matrix (Fin d) (Fin d) ℂ) {N : ℕ} (hN : 0 < N) (x y : H) :
-    weakHopfRep φ.toLinearMap N (x * y) =
-      weakHopfRep φ.toLinearMap N x * weakHopfRep φ.toLinearMap N y := by
+    (φ : H →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ)
+    (hφ_mul : ∀ x y : H, φ (x * y) = φ x * φ y)
+    {N : ℕ} (hN : 0 < N) (x y : H) :
+    weakHopfRep φ N (x * y) = weakHopfRep φ N x * weakHopfRep φ N y := by
   obtain ⟨N, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
   clear hN
   have hφ : ∀ (s t : Fin d) (x y : H),
-      (dualCoefficient φ.toLinearMap s t).ofConv (x * y) =
-        ∑ u, (dualCoefficient φ.toLinearMap s u).ofConv x *
-          (dualCoefficient φ.toLinearMap u t).ofConv y := by
+      (dualCoefficient φ s t).ofConv (x * y) =
+        ∑ u, (dualCoefficient φ s u).ofConv x *
+          (dualCoefficient φ u t).ofConv y := by
     intro s t x y
     change φ (x * y) s t = ∑ u, φ x s u * φ y u t
-    rw [map_mul, Matrix.mul_apply]
+    rw [hφ_mul, Matrix.mul_apply]
   induction N generalizing x y with
   | zero =>
     ext σ τ
-    rw [Matrix.mul_apply, weakHopfRep_one_apply, AlgHom.toLinearMap_apply, map_mul,
+    rw [Matrix.mul_apply, weakHopfRep_one_apply, hφ_mul,
       Matrix.mul_apply, ← (Equiv.funUnique (Fin 1) (Fin d)).symm.sum_comp]
     simp [weakHopfRep_one_apply]
   | succ N ih =>
     have hG : ∀ (σ τ : Fin (N + 1) → Fin d) (x y : H),
-        (weakHopfCoeff φ.toLinearMap σ τ).ofConv (x * y) =
-          ∑ υ, (weakHopfCoeff φ.toLinearMap σ υ).ofConv x *
-            (weakHopfCoeff φ.toLinearMap υ τ).ofConv y := by
+        (weakHopfCoeff φ σ τ).ofConv (x * y) =
+          ∑ υ, (weakHopfCoeff φ σ υ).ofConv x *
+            (weakHopfCoeff φ υ τ).ofConv y := by
       intro σ τ x y
       have := congrArg (fun M ↦ M σ τ) (ih x y)
       simpa only [weakHopfRep_apply, Matrix.mul_apply] using this
@@ -161,14 +161,14 @@ theorem weakHopfRep_mul
     simp only [Fin.consEquiv_apply, weakHopfRep_succ_apply, Fin.cons_zero, Fin.tail_def,
       Fin.cons_succ]
 
-/-- The physical representation is unital, so the represented coproduct is the
+/-- When the physical representation is unital (`φ 1 = 1`), the represented coproduct is the
 identity at one site. At other positive lengths \(\rho_N(1)\) is the
 projection \(Q_N\), which need not be the identity. -/
-theorem weakHopfRep_one_one (φ : H →ₐ[ℂ] Matrix (Fin d) (Fin d) ℂ) :
-    weakHopfRep φ.toLinearMap 1 1 = 1 := by
+theorem weakHopfRep_one_one (φ : H →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) (hφ_one : φ 1 = 1) :
+    weakHopfRep φ 1 1 = 1 := by
   ext σ τ
-  rw [weakHopfRep_one_apply]
-  simp only [AlgHom.toLinearMap_apply, map_one, Matrix.one_apply]
+  rw [weakHopfRep_one_apply, hφ_one]
+  simp only [Matrix.one_apply]
   congr 1
   exact propext ⟨fun h ↦ funext fun k ↦ by rwa [Fin.fin_one_eq_zero k],
     fun h ↦ congrFun h 0⟩
@@ -239,11 +239,11 @@ theorem exists_weakHopfRep_eq_mpoWithBoundary [FiniteDimensional ℂ H]
 
 /-! ### The weak-Hopf data -/
 
-/-- The data of a complex weak-Hopf MPO representation with a canonical
-integral, recording only the axioms used by the averaging of GLM23
-Appendix B.
+/-- A possibly **nonunital** complex weak-Hopf MPO representation with a canonical
+integral, recording only the axioms used by the averaging of GLM23 Appendix B.
 
-* `phys` is the physical star representation \(\phi\);
+* `phys` is a (possibly nonunital) physical star representation \(\phi\) (`phys 1` is an
+  orthogonal projection rather than necessarily `1`);
 * `virt` is a faithful representation of the convolution dual on the bond
   space, which determines the operator tensor (arXiv:2204.05940v1,
   Proposition 5.4);
@@ -256,10 +256,12 @@ Appendix B.
 The weak unit and weak counit identities, the antipode axioms, and the
 positivity of \(\Omega\) are not recorded, since no argument below uses
 them. -/
-structure WeakHopfRepresentation (H : Type*) [Ring H] [Algebra ℂ H] [Coalgebra ℂ H]
+structure NonunitalWeakHopfRepresentation (H : Type*) [Ring H] [Algebra ℂ H] [Coalgebra ℂ H]
     [StarRing H] [StarModule ℂ H] (d D : ℕ) where
-  /-- The physical representation \(\phi\). -/
-  phys : H →ₐ[ℂ] Matrix (Fin d) (Fin d) ℂ
+  /-- The (possibly nonunital) physical linear representation \(\phi\). -/
+  phys : H →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ
+  /-- Multiplicativity of the physical representation: `φ(xy) = φ(x) φ(y)`. -/
+  phys_mul : ∀ x y : H, phys (x * y) = phys x * phys y
   /-- The physical representation preserves the involution. -/
   phys_star : ∀ x, phys (star x) = (phys x)ᴴ
   /-- The faithful representation of the convolution dual on the bond space. -/
@@ -280,44 +282,51 @@ structure WeakHopfRepresentation (H : Type*) [Ring H] [Algebra ℂ H] [Coalgebra
     LinearMap.mul' ℂ (H ⊗[ℂ] H) (TensorProduct.map Coalgebra.comul
       (Coalgebra.comul ∘ₗ pullThrough) (Coalgebra.comul integral)) = Coalgebra.comul 1
 
-namespace WeakHopfRepresentation
+namespace NonunitalWeakHopfRepresentation
 
-variable [StarRing H] [StarModule ℂ H] (W : WeakHopfRepresentation H d D)
+variable [StarRing H] [StarModule ℂ H] (W : NonunitalWeakHopfRepresentation H d D)
 
 /-- The operator tensor of the representation. -/
-def tensor : MPOTensor d D := ofDualRepresentation W.phys.toLinearMap W.virt
+def tensor : MPOTensor d D := ofDualRepresentation W.phys W.virt
 
 /-- The represented iterated coproduct on `N` sites. -/
 def rep (N : ℕ) : H →ₗ[ℂ] Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
-  weakHopfRep W.phys.toLinearMap N
+  weakHopfRep W.phys N
 
 /-- A chosen boundary realizing each element at every length. -/
 def boundary (x : H) : Matrix (Fin D) (Fin D) ℂ :=
-  (exists_mpoWithBoundary_eq_weakHopfRep W.phys.toLinearMap W.virt W.virt_injective x).choose
+  (exists_mpoWithBoundary_eq_weakHopfRep W.phys W.virt W.virt_injective x).choose
 
 /-- The chosen boundary of `x` realizes \(\rho_N(x)\) at every length. -/
 @[simp] theorem mpoWithBoundary_boundary (x : H) (N : ℕ) :
     mpoWithBoundary W.tensor (W.boundary x) N = W.rep N x :=
-  (exists_mpoWithBoundary_eq_weakHopfRep W.phys.toLinearMap W.virt
+  (exists_mpoWithBoundary_eq_weakHopfRep W.phys W.virt
     W.virt_injective x).choose_spec N
 
 /-- The represented coproduct is multiplicative at positive lengths. -/
 theorem rep_mul {N : ℕ} (hN : 0 < N) (x y : H) : W.rep N (x * y) = W.rep N x * W.rep N y :=
-  weakHopfRep_mul W.comul_mul W.phys hN x y
-
-/-- At one site the represented unit is the identity. -/
-theorem rep_one_length_one : W.rep 1 1 = 1 := weakHopfRep_one_one W.phys
+  weakHopfRep_mul W.comul_mul W.phys W.phys_mul hN x y
 
 /-- The represented coproduct preserves the involution at every length,
 \(\rho_N(x^*)=\rho_N(x)^*\), by the star compatibility of the comultiplication
 and of the physical representation (arXiv:2204.05940v1, Section 4). -/
 theorem rep_star (N : ℕ) (x : H) : W.rep N (star x) = (W.rep N x)ᴴ := by
   ext σ τ
-  change (weakHopfCoeff W.phys.toLinearMap σ τ).ofConv (star x) =
-    star ((weakHopfCoeff W.phys.toLinearMap τ σ).ofConv x)
+  change (weakHopfCoeff W.phys σ τ).ofConv (star x) =
+    star ((weakHopfCoeff W.phys τ σ).ofConv x)
   rw [weakHopfCoeff, weakHopfCoeff,
-    ← star_dualCoefficient_prod W.comul_star W.phys.toLinearMap W.phys_star σ τ]
+    ← star_dualCoefficient_prod W.comul_star W.phys W.phys_star σ τ]
   exact (star_star _).symm
+
+/-- The represented unit `Q_N = ρ_N(1)` is idempotent at every positive length. -/
+theorem rep_one_mul_self {N : ℕ} (hN : 0 < N) :
+    W.rep N 1 * W.rep N 1 = W.rep N 1 := by
+  rw [← W.rep_mul hN, one_mul]
+
+/-- The represented unit `Q_N = ρ_N(1)` is Hermitian at every length. -/
+theorem rep_one_isHermitian (N : ℕ) : (W.rep N 1).IsHermitian := by
+  change (W.rep N 1)ᴴ = W.rep N 1
+  rw [← W.rep_star N 1, star_one]
 
 /-- The arbitrary-boundary range is closed under adjoints, with one adjoint
 boundary for all lengths. This is the boundary adjoint closure needed in
@@ -326,7 +335,7 @@ comultiplication and of the physical representation. -/
 theorem exists_conjTranspose_mpoWithBoundary_eq (X : Matrix (Fin D) (Fin D) ℂ) :
     ∃ Y : Matrix (Fin D) (Fin D) ℂ, ∀ N : ℕ,
       (mpoWithBoundary W.tensor X N)ᴴ = mpoWithBoundary W.tensor Y N :=
-  exists_adjointBoundary_of_dualRepresentation W.comul_star W.phys.toLinearMap
+  exists_adjointBoundary_of_dualRepresentation W.comul_star W.phys
     W.phys_star W.virt W.virt_injective X
 
 /-- The comultiplication intertwines multiplication of tensor factors. -/
@@ -359,6 +368,92 @@ theorem sum_rep_mul_rep_pullThrough {ι : Type*} (𝓡 : Coalgebra.Repr ℂ W.in
   rw [← W.mul'_map_integral, ← 𝓡.eq]
   simp only [map_sum, TensorProduct.map_tmul, LinearMap.id_apply, LinearMap.mul'_apply,
     W.rep_mul hN]
+
+/-- In finite dimension the represented unit commutes with every boundary
+operator, because each boundary operator represents an algebra element. -/
+theorem rep_one_commute_mpoWithBoundary [FiniteDimensional ℂ H]
+    {n : ℕ} (hn : 0 < n) (X : Matrix (Fin D) (Fin D) ℂ) :
+    Commute (W.rep n 1) (mpoWithBoundary W.tensor X n) := by
+  obtain ⟨x, hx⟩ := exists_weakHopfRep_eq_mpoWithBoundary W.phys W.virt X
+  have he : mpoWithBoundary W.tensor X n = W.rep n x := hx n
+  rw [he]
+  change W.rep n 1 * W.rep n x = W.rep n x * W.rep n 1
+  rw [← W.rep_mul hn, ← W.rep_mul hn, one_mul, mul_one]
+
+/-- The weak-Hopf averaging map on `n`-site operators in matrix coordinates,
+`E_n(P) = ∑ ρ_n(Ω_{(1)}) P ρ_n(T(Ω_{(2)}))`, defined intrinsically from `Δ(Ω)`. -/
+def averageMatrix (n : ℕ) (P : Matrix (Fin n → Fin d) (Fin n → Fin d) ℂ) :
+    Matrix (Fin n → Fin d) (Fin n → Fin d) ℂ :=
+  TensorProduct.lift
+    (LinearMap.mk₂ ℂ
+      (fun x y ↦ W.rep n x * P * W.rep n (W.pullThrough y))
+      (fun x x' y ↦ by simp only [map_add, Matrix.add_mul])
+      (fun c x y ↦ by simp only [map_smul, Matrix.smul_mul])
+      (fun x y y' ↦ by simp only [map_add, Matrix.mul_add])
+      (fun c x y ↦ by simp only [map_smul, Matrix.mul_smul]))
+    (Coalgebra.comul W.integral)
+
+/-- Any Sweedler representation of `Δ(Ω)` computes `W.averageMatrix`. -/
+theorem averageMatrix_eq_sum {n : ℕ} {ι : Type*} (𝓡 : Coalgebra.Repr ℂ W.integral ι)
+    (P : Matrix (Fin n → Fin d) (Fin n → Fin d) ℂ) :
+    W.averageMatrix n P = ∑ i ∈ 𝓡.index,
+      W.rep n (𝓡.left i) * P * W.rep n (W.pullThrough (𝓡.right i)) := by
+  rw [averageMatrix, ← 𝓡.eq, map_sum]
+  rfl
+
+/-- The matrix average of the identity is `Q_n = ρ_n(1)`. -/
+theorem averageMatrix_one {n : ℕ} (hn : 0 < n) :
+    W.averageMatrix n 1 = W.rep n 1 := by
+  let 𝓡 := Coalgebra.Repr.arbitrary ℂ W.integral
+  rw [W.averageMatrix_eq_sum 𝓡, ← W.sum_rep_mul_rep_pullThrough 𝓡 hn]
+  refine Finset.sum_congr rfl fun i _ ↦ by rw [Matrix.mul_one]
+
+/-- The matrix average preserves subtraction. -/
+theorem averageMatrix_sub (n : ℕ) (P P' : Matrix (Fin n → Fin d) (Fin n → Fin d) ℂ) :
+    W.averageMatrix n (P - P') = W.averageMatrix n P - W.averageMatrix n P' := by
+  let 𝓡 := Coalgebra.Repr.arbitrary ℂ W.integral
+  simp only [W.averageMatrix_eq_sum 𝓡, ← Finset.sum_sub_distrib, Matrix.mul_sub, Matrix.sub_mul]
+
+/-- The matrix average is continuous in the local operator. -/
+theorem continuous_averageMatrix (n : ℕ) : Continuous (W.averageMatrix n) := by
+  change Continuous fun P ↦ W.averageMatrix n P
+  simp_rw [W.averageMatrix_eq_sum (Coalgebra.Repr.arbitrary ℂ W.integral)]
+  exact continuous_finsetSum _ fun i _ ↦
+    (continuous_const.matrix_mul continuous_id).matrix_mul continuous_const
+
+/-- The ambient-completed parent interaction obtained from the average of a parent
+operator `h`: `E_n(h) + (1 - Q_n)`. -/
+def completedParentMatrix (n : ℕ) (h : Matrix (Fin n → Fin d) (Fin n → Fin d) ℂ) :
+    Matrix (Fin n → Fin d) (Fin n → Fin d) ℂ :=
+  W.averageMatrix n h + (1 - W.rep n 1)
+
+/-- For `h = 1 - P`, the ambient-completed average `E_n(1 - P) + (1 - Q_n)` coincides
+identically with the ambient complement `1 - E_n(P)` of the averaged support projection. -/
+theorem completedParentMatrix_one_sub {n : ℕ} (hn : 0 < n)
+    (P : Matrix (Fin n → Fin d) (Fin n → Fin d) ℂ) :
+    W.completedParentMatrix n (1 - P) = 1 - W.averageMatrix n P := by
+  rw [completedParentMatrix, W.averageMatrix_sub, W.averageMatrix_one hn]
+  abel
+
+end NonunitalWeakHopfRepresentation
+
+/-- A **unital** complex weak-Hopf MPO representation with a canonical integral:
+a `NonunitalWeakHopfRepresentation` whose physical representation is unital
+(`phys 1 = 1`). All representation, boundary, and averaging operations are inherited
+from `NonunitalWeakHopfRepresentation`. Source: arXiv:2203.12563v3, Section 5 and
+Appendix B, lines 2463--2466; arXiv:2204.05940v1, Section 4 and Proposition 5.4. -/
+structure WeakHopfRepresentation (H : Type*) [Ring H] [Algebra ℂ H] [Coalgebra ℂ H]
+    [StarRing H] [StarModule ℂ H] (d D : ℕ) extends
+    NonunitalWeakHopfRepresentation H d D where
+  /-- Unitality of the physical representation: `φ(1) = 1`. -/
+  phys_one : phys 1 = 1
+
+namespace WeakHopfRepresentation
+
+variable [StarRing H] [StarModule ℂ H] (W : WeakHopfRepresentation H d D)
+
+/-- At one site the represented unit of a unital representation is the identity. -/
+theorem rep_one_length_one : W.rep 1 1 = 1 := weakHopfRep_one_one W.phys W.phys_one
 
 end WeakHopfRepresentation
 

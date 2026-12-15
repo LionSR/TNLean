@@ -133,7 +133,9 @@ theorem virt_injective : Function.Injective (virt (m := m)) := by
 \(\phi\), the canonical integral \(\Omega=1\), and \(T\) the identity. -/
 def weakHopfRepresentation (φ : (Fin m → ℂ) →ₐ[ℂ] Matrix (Fin d) (Fin d) ℂ)
     (hφ : ∀ x, φ (star x) = (φ x)ᴴ) : WeakHopfRepresentation (Fin m → ℂ) d m where
-  phys := φ
+  phys := φ.toLinearMap
+  phys_mul := map_mul φ
+  phys_one := map_one φ
   phys_star := hφ
   virt := virt
   virt_injective := virt_injective

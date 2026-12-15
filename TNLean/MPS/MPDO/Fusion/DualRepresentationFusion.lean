@@ -53,7 +53,8 @@ theorem isBoundaryClosed_ofDualRepresentation
   obtain ⟨x, hx⟩ := exists_weakHopfRep_eq_mpoWithBoundary φ.toLinearMap ψ X
   obtain ⟨y, hy⟩ := exists_weakHopfRep_eq_mpoWithBoundary φ.toLinearMap ψ Y
   obtain ⟨Z, hZ⟩ := exists_mpoWithBoundary_eq_weakHopfRep φ.toLinearMap ψ hψ (x * y)
-  exact ⟨Z, fun n hn ↦ by rw [hx, hy, hZ, weakHopfRep_mul PreBialgebra.comul_mul φ hn]⟩
+  exact ⟨Z, fun n hn ↦ by
+    rw [hx, hy, hZ, weakHopfRep_mul PreBialgebra.comul_mul φ.toLinearMap (map_mul φ) hn]⟩
 
 namespace DualRepresentationFusion
 

@@ -3133,7 +3133,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.finrank_ker_hamiltonian_enlargedWeightedCompletedParent,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.continuous_ker_hamiltonian_enlargedWeightedCompletedParent_starProjection,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_enlargedWeightedCompletedParent_gap}
-    \uses{def:mpo_joint_weighted_fusion_data,def:mpo_nonunital_wha_representation,thm:mpo_nonunital_wha_isometric_lift,lem:mpo_joint_weighted_mixed_path_gap}
+    \uses{def:mpo_joint_weighted_fusion_data,def:glm_wha_representation,def:glm_wha_average,thm:mpo_nonunital_wha_isometric_lift,lem:mpo_joint_weighted_mixed_path_gap}
     Let a weighted multi-block joint fusion datum of
     Definition~\ref{def:mpo_joint_weighted_fusion_data} be given with positive
     block weights $w:\Fin{s}\to(0,\infty)$, fusion multiplicities $N_{a,b}^c$,
@@ -3149,7 +3149,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     $W_w$ along $J$ (Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift}) with
     physical representation $\phi_{W_{w,J}}$, $n$-site represented coproduct
     $\rho^{W_{w,J}}_n$, and two-site averaging map $E^{W_{w,J}}_2$
-    (Definition~\ref{def:mpo_nonunital_wha_representation}). Define the lifted
+    (Definitions~\ref{def:glm_wha_representation} and~\ref{def:glm_wha_average}). Define the lifted
     weighted per-label operators $T^{\mathrm{enl}}_{w,a}=J T_{w,a} J^\dagger$,
     the lifted weighted interpolating blocks
     $A^{\mathrm{enl}}_{w,x}(\gamma)=J A_{w,x}(\gamma)$, and the isometrically
@@ -3216,7 +3216,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_nonunital_wha_isometric_lift,lem:mpo_nonunital_wha_properties,thm:mpo_enlarged_nonunital_wha,lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_weighted_mixed_path_gap,thm:mpo_joint_weighted_completed_parent,lem:mpo_joint_isometric_obstruction_and_transport,thm:spt_physical_embedding_boundary,lem:mpo_joint_block_sum_and_spanning,lem:mpo_mixed_block_sum_assembly,thm:mpo_physical_basis_action,thm:glm_boundary_periodic_expansions,thm:mpug_action_tensor_periodic,thm:block_ground_space_continuity,thm:mpo_isometry_inactive_bound,thm:mpo_isometry_positive_kernel,thm:mpo_isometry_positive_gap,thm:continuous_injective_range_projector}
+    \uses{thm:mpo_nonunital_wha_isometric_lift,thm:glm_wha_integral_normalization,def:glm_wha_average,thm:mpo_enlarged_nonunital_wha,lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_weighted_mixed_path_gap,thm:mpo_joint_weighted_completed_parent,lem:mpo_joint_isometric_obstruction_and_transport,thm:spt_physical_embedding_boundary,lem:mpo_joint_block_sum_and_spanning,lem:mpo_mixed_block_sum_assembly,thm:mpo_physical_basis_action,thm:glm_boundary_periodic_expansions,thm:mpug_action_tensor_periodic,thm:block_ground_space_continuity,thm:mpo_isometry_inactive_bound,thm:mpo_isometry_positive_kernel,thm:mpo_isometry_positive_gap,thm:continuous_injective_range_projector}
     Part~(1) combines Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift},
     Theorem~\ref{thm:mpo_joint_weighted_completed_parent}(1)--(2), and
     Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(1)--(2), with
@@ -3312,7 +3312,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_tensor_ne_unital,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary,
         MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofJointPolar_polarEnlarged_tensor}
-    \uses{lem:mpo_joint_polar_support,def:mpo_joint_weighted_fusion_data,def:mpo_nonunital_wha_representation,thm:mpo_joint_polar_enlarged_nonunital_wha,lem:mpo_joint_weighted_mixed_path_gap}
+    \uses{lem:mpo_joint_polar_support,def:mpo_joint_weighted_fusion_data,def:glm_wha_representation,thm:mpo_joint_polar_enlarged_nonunital_wha,lem:mpo_joint_weighted_mixed_path_gap}
     Let $(A_0,A_1)$ be arbitrary-alphabet simultaneously one-site spanning
     endpoint block families on $(\C^{d_0},\C^{d_1})$ with positive block bond
     dimensions $D^0_x,D^1_x>0$ ($x\in\Fin{s}$), positive block weights
