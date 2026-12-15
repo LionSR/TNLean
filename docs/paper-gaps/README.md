@@ -1195,10 +1195,11 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   `FusionLocalOcneanuRigidity.lean`, `RepS3LocalOcneanuRigidity.lean`), as well
   as general arbitrary-multiplicity ($m_a \ge 1$) local Ocneanu rigidity on the
   entire single-block coupled-pentagon locus for any fusion ring — proving
-  `HasHaarCointegral` unconditionally without unitarity or unitarizability via
-  a self-contained Larson–Radford Hopf-algebra argument (`FusionHopfAntipode.lean`,
-  `FusionHopfDualCointegral.lean`, `FusionHopfCointegral.lean`, alongside an
-  explicit non-unitarizable `ℤ₂` witness) — and unconditional varying-bond phase
+  `HasHaarCointegral` unconditionally without unitarity or unitarizability by
+  specializing the multi-block weak-Hopf algebra and global-dimension
+  positivity theorem (`FusionMultiBlockGlobalDimPos.lean`) at `s = 1` and
+  applying the Larson–Radford trace collapse (`FusionHopfCointegral.lean`,
+  alongside an explicit non-unitarizable `ℤ₂` witness) — and unconditional varying-bond phase
   classification (`FusionSingleBlockCoproduct.lean`,
   `FusionHaarCointegral.lean`, `FusionSingleBlockOcneanuRigidity.lean`,
   `FusionUnconditionalPhaseClassification.lean`), as well as multi-block

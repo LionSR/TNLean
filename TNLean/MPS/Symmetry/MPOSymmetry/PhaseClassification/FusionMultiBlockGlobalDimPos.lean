@@ -3,7 +3,6 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHopfAntipode
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCanonicalRigidity
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockDoubleDualDuality
 
@@ -41,6 +40,17 @@ local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
 
 section SignedFusionDimensions
 
+/-- The trace of an idempotent complex matrix equals the rank of its column space. -/
+theorem trace_eq_finrank_range_of_mul_self {X : Type*} [Fintype X]
+    {M : Matrix X X ℂ} (hM : M * M = M) :
+    M.trace = (Module.finrank ℂ (LinearMap.range (Matrix.mulVecLin M)) : ℂ) := by
+  classical
+  have hid : IsIdempotentElem (Matrix.mulVecLin M) := by
+    rw [IsIdempotentElem, Module.End.mul_eq_comp, ← Matrix.mulVecLin_mul, hM]
+  rw [← (LinearMap.IsIdempotentElem.isProj_range _ hid).trace,
+    LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ X),
+    LinearMap.toMatrix_eq_toMatrix', Matrix.toMatrix'_mulVecLin]
+
 private theorem exists_int_trace_of_mul_self_eq_one {n : ℕ}
     {A : Matrix (Fin n) (Fin n) ℂ} (hA : A *ₘ A = 1) :
     ∃ k : ℤ, A.trace = (k : ℂ) := by
@@ -58,7 +68,7 @@ private theorem exists_int_trace_of_mul_self_eq_one {n : ℕ}
     rw [Matrix.trace_smul, Matrix.trace_add, Matrix.trace_one, Fintype.card_fin]
     simp only [smul_eq_mul]
     ring
-  refine ⟨2 * (Module.finrank ℂ (LinearMap.range (Matrix.toLin' Q)) : ℤ) - (n : ℤ), ?_⟩
+  refine ⟨2 * (Module.finrank ℂ (LinearMap.range (Matrix.mulVecLin Q)) : ℤ) - (n : ℤ), ?_⟩
   rw [htr, htrQ]; push_cast; ring
 
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
