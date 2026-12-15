@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDCanonicalTreeOutput
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGConstantNodeParent
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
 
 /-!
 # Low-density `D s²`-bounded merge tree with fourth-order soft-truncated `Generate` MPO families

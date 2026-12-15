@@ -2873,6 +2873,6 @@ merge tree of arXiv:1602.08828v2, Theorem t:unique, lines 1829–1855, is
 formalized with the source's hypotheses and now achieves the printed per-node
 viable-space bound `D s²` for every round count (even and odd, including
 `c = 1`) via the half-scale frustration-free improving family in
-`FFHalfScaleParameters.lean` and `FFPrintedNodeTree.lean`; running time,
+`FFHalfScaleParameters.lean` and `QueryProgram/FFTreeProgramSpec.lean`; running time,
 block-leaf / single-collective-trim presentation, and `L`-independence of the
 output MPS bond dimension remain open.

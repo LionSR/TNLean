@@ -195,64 +195,37 @@
 \end{proof}
 
 
-\begin{lemma}[One sampled and trimmed physical parent interval]
+\begin{lemma}[One sampled interval word-image event]
     \label{thm:physical_dg_sampled_node}
-    \lean{TNLean.MPS.AreaLaw.exists_measurable_interval_word_image_event,
-        TNLean.MPS.AreaLaw.exists_physical_dg_sampled_interval_node_event,
-        TNLean.MPS.AreaLaw.exists_physical_dg_sampled_interval_node_event_of_le_radius}
+    \lean{TNLean.MPS.AreaLaw.exists_measurable_interval_word_image_event}
     \leanok
-    \uses{thm:actual_adjacent_interval_merge,thm:physical_dg_interval_trimming}
-    Under the physical hypotheses of the common-reference theorem,
-    fix the actual full ground space $G$ and let $r_G=\dim G$.
-    Choose its common reference at error $10^{-4}$, with
-    $D_{\rm ref}=r_G^2B$, before all intervals, and put
-    $\xi=(1000D_{\rm ref}\sqrt{L+1})^{-1}$.
-    Suppose the physical filter parameters satisfy $m\ge\max\{q,50\}$,
-    $\ell\ge1$, $t\ge21$, the inequalities
-    \[
-        288e^{11/8}e^{-(t-g)/8}\le {g\over10^6m},\qquad
-        \bigl(2e^{-2\ell^2\sqrt{(4g/5)/R}}\bigr)^2\le\Delta
-        \quad(0<R\le3t+4\ell),
-    \]
-    and $D^{12}\Delta\le10^{-5}$, where
-    $D=(m\ell^2)^{22\ell}$.
-    For every parent $[p,r)$ of length greater than $4\ell$, the physical
-    construction chooses a target of dimension $r_G$ and an operator
-    family of size at most $D^2$, before the child spaces and $s\ge1$.
-
-    Let both adjacent children be $3/200$-viable for the same global $G$
-    and have dimension at most $D^6s^3$. Form their actual tensor merge
-    $W$ in the parent interval, and write $Q=\dim W$ and
-    $a=\lceil\log_D(D^2s)\rceil$.
-    There is a measurable event of Haar unitaries whose failure measure
-    is at most
+    \uses{thm:actual_adjacent_interval_merge}
+    Let $p\le k\le r\le L$, let $G$ and $T$ be subspaces of the chain with
+    $G\neq 0$ and $\varepsilon$-close in both directions ($\varepsilon\le 10^{-4}$),
+    and let $F$ be an improving family of size at most $D^2$ on $[p,r)$ with
+    $D\ge 2$ and $D^{12}\Delta\le 10^{-5}$. Let both adjacent children on
+    $[p,k)$ and $[k,r)$ be $3/200$-viable for $G$ and have dimension at most
+    $D^6s^3$. Form their actual tensor merge $W$ in $[p,r)$, and write
+    $Q=\dim W$ and $a=\lceil\log_D(D^2s)\rceil$. There is a measurable event
+    of Haar unitaries in $U(Q)$ whose failure measure is at most
     \[
         \eta=\begin{cases}
-            0,                                                & Q\le s, \\
-            \bigl(1+2/\sqrt{3s/(32Q)}\bigr)^{2r_G}Qe^{-s/16}, & s<Q.
+            0,                                                   & Q\le s, \\
+            \bigl(1+2/\sqrt{3s/(32Q)}\bigr)^{2\dim T}Qe^{-s/16}, & s<Q,
         \end{cases}
     \]
-    For every unitary in this event, sample $\min\{s,Q\}$ basis vectors,
-    apply all actual length-$a$ operator words, and collectively trim
-    their image at threshold $\xi$. The resulting space has dimension
-    at most $D^6s^3$ and is $3/200$-viable for the original global $G$,
-    with the whole exterior retained.
-
-    This is a long-interval, capped-gap auxiliary construction. It does
-    not include the short-interval branch, a uniform choice of $s$,
-    adaptive measurability, or a recursively selected tree. It uses one
-    final collective trim rather than identifying this operation with
-    the source's interleaved trims.
+    such that for every unitary in this event, sampling $\min\{s,Q\}$ basis
+    vectors and applying all length-$a$ words of $F$ yields a subspace of
+    dimension at most $D^6s^3$ that is
+    $2\bigl((1024/9)\cdot 10^{-5}s^{-2}+\varepsilon\bigr)$-viable for $G$.
 \end{lemma}
 \begin{proof}\leanok
-    The merge is $3/100$-viable for $G$. Transfer to the constructed
-    target costs at most $2(3/100+10^{-4})<1/4$.
-    The actual Haar sample and word images give dimension at most
-    $D^6s^3$ and target error at most
-    $(1024/9)10^{-5}s^{-2}$. Transfer back to $G$ bounds the error by
-    $1/400$. Collective trimming then gives error at most
-    $4/400+6/10000+1/250<3/200$.
-    The reference uses the genuine two-boundary rank $D_{\rm ref}^2$.
+    The merge is $3/100$-viable for $G$, so transferring to $T$ gives
+    $1/4$-viability. The random-sampling failure bound yields a measurable
+    event of $U(Q)$ of failure measure at most $\eta$ on which the sample has
+    overlap at least $3s/(32Q)$, and $a$ applications of $F$ reduce the error
+    for $T$ to at most $(1024/9)\cdot 10^{-5}s^{-2}$. Transferring back to $G$
+    gives the stated bound.
 \end{proof}
 
 
@@ -1343,60 +1316,6 @@ recursive root remains a separate step.
     $B$.
 \end{proof}
 
-\section{The merge tree with the source's number of rounds}
-
-The merge of~\cite[Theorem~\texttt{t:alg1}, lines 1777--1818]{Arad2016RigorousRG}
-applies $k=\lceil\log_Ds\rceil/2$ rounds of the improving family, so that
-$D^{2k}\le Ds$ and every node of the tree has dimension at most $Ds^2$,
-independent of the chain length at fixed $D,s$. The tree above uses the larger power
-$\lceil\log_D(D^2s)\rceil$ and the node bound $D^6s^3$. The three results below
-run the tree with the least integer number of rounds $k$ with $D^{2k}\ge s$.
-The printed $k$ is not an integer when $\lceil\log_Ds\rceil$ is odd; then no
-integer number of rounds satisfies both $D^{2k}\le Ds$ and the condition
-$s\le D^{2k}$ used in this error estimate, unless $s$ is a power of $D$, and the
-node bound is $D^2s^2$. This rounding is recorded
-in~\cite{gap:alvv16_approximation_parameters}.
-
-\begin{lemma}[One physical parent with $k$ rounds]
-    \label{lem:physical_dg_sampled_node_power}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_measurable_interval_word_image_event_of_base,
-        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_sampled_interval_node_event_of_base,
-        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_sampled_interval_node_event_of_power}
-    \leanok
-    \uses{thm:physical_dg_sampled_node,thm:alvv_unique_ground_state_tree}
-    Retain the physical hypotheses, the common reference and the explicit
-    scalar conditions of Lemma~\ref{thm:physical_dg_sampled_node}, and let
-    $\xi_{\max}=(1000D_{\rm ref}\sqrt{L+1})^{-1}$. More generally, let $B\ge2$
-    be any family-size base satisfying the tradeoff $B^6\Delta\le 10^{-5}$ (in
-    particular $B=D^2$ with $D^{12}\Delta\le 10^{-5}$). For every parent
-    $[p,r)$ of length greater than $4\ell$, the physical construction chooses
-    an operator family of size at most $D^2$ (and in the single-base event,
-    any family obeying the improving bound with $B^6\Delta\le 10^{-5}$) before
-    the number of rounds, the sampling size, the threshold and the child
-    spaces. Let $k\ge1$ and $1\le s\le B^k$, let $0<\xi\le\xi_{\max}$, and let
-    both adjacent children be $3/200$-viable for $G$ and of dimension at most
-    $B^ks$. Then there is a measurable event of Haar unitaries, with the
-    failure bound $\eta$ of Lemma~\ref{thm:physical_dg_sampled_node}, on which
-    the images of the sample under all words of length $k$ in the family,
-    collectively trimmed at threshold $\xi$, form a $3/200$-viable space for
-    $G$. Before the trim, the images are viable for $G$ with error at most
-    $2\bigl((1024/9)\cdot10^{-5}+\varepsilon\bigr)$, where $\varepsilon$ is the
-    closeness of $G$ to the target of the family.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:physical_dg_sampled_node,thm:alvv_unique_ground_state_tree}
-    The merged space has dimension $Q\le(B^ks)^2$ and is $1/4$-viable for the
-    target of the family. The random sample has overlap at least
-    $3/(32B^{2k}s)$ with that target outside the event of small probability,
-    and its images under the words of length $k$ are viable with error at most
-    $(1024/9)\Delta^kB^{4k}s^2\le(1024/9)(B^6\Delta)^k\le(1024/9)\cdot10^{-5}$,
-    using $s^2\le B^{2k}$ (specializing to $B=D^2$ recovers the $D^{2k}s$
-    bounds). Returning to $G$ doubles the error and adds the closeness of the
-    two targets, which is at most $10^{-4}$, so the error is below $1/400$.
-    Collective trimming against the common reference then gives $3/200$, as in
-    Lemma~\ref{thm:physical_dg_sampled_node}.
-\end{proof}
-
 \section{The success probability of canonical merge trees}
 
 To run a merge tree with fresh samples,
@@ -1478,30 +1397,33 @@ samples through the coordinate of the rank of its merged space.
     these events occurs.
 \end{proof}
 
-\begin{lemma}[One canonical parent of the degenerate-gap tree]
+\begin{lemma}[Single-base canonical parent word-image failure]
     \label{lem:physical_dg_canonical_node_failure}
-    \lean{TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_canonical_interval_word_image_failure_le_of_base,
-        TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_canonical_interval_word_image_failure_le,
-        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_canonical_interval_node_failure_of_base,
-        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_canonical_interval_node_failure_of_power}
+    \lean{TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_canonical_interval_word_image_failure_le_of_base}
     \leanok
-    \uses{lem:physical_dg_sampled_node_power,lem:canonical_sampled_parent}
-    Under the hypotheses of Lemma~\ref{lem:physical_dg_sampled_node_power},
-    with the same families and general base $B\ge2$ (in particular $B=D^2$),
-    the canonical sampled parent of Lemma~\ref{lem:canonical_sampled_parent}
-    with $k$ rounds and one collective trim, applied to $3/200$-viable
-    children of dimension at most $B^ks$, fails to be $3/200$-viable for $G$
-    with probability at most the failure probability of Lemma \texttt{l:rs} in
-    Lemma~\ref{lem:physical_dg_sampled_node_power}. The same restrictions
-    apply: one long parent, one final trim and $\min(\gamma,1)$.
+    \uses{lem:canonical_sampled_parent,lem:merge_single_base_rounds,thm:actual_adjacent_interval_merge}
+    Let $0\le p\le j\le r\le L$, $B\ge 2$, $s\ge 1$, and $k\ge 1$ with
+    $s\le B^k$. Let $G,T$ be subspaces of the chain with $G\neq 0$ and
+    mutually $\varepsilon$-close ($\varepsilon\le 10^{-4}$), and let $F$ be an
+    improving family on $[p,r)$ carrying $\delta$-viability for $T$
+    ($\delta<1$) to $\Delta^a/(1-\delta)^2$-viability for $T$ under all words
+    of length $a$, with $\Delta\ge 0$ and $B^6\Delta\le 10^{-5}$. For any
+    adjacent children $S_1$ on $[p,j)$ and $S_2$ on $[j,r)$ that are
+    $3/200$-viable for $G$ with $\dim S_1,\dim S_2\le B^k s$, the image of the
+    canonical range sample of their tensor merge $W$ (of dimension
+    $Q=\dim W\le(B^ks)^2$) under all words of length $k$ in $F$ fails to be
+    $2\bigl((1024/9)\cdot 10^{-5}+\varepsilon\bigr)$-viable for $G$ on a
+    rank-independent Haar set of measure at most $\eta$, where $\eta=0$ if
+    $Q\le s$ and otherwise
+    $\eta=(1+2/\sqrt{3s/(32Q)})^{2\dim T}Qe^{-s/16}$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:physical_dg_sampled_node_power,lem:canonical_sampled_parent}
-    The proof of Lemma~\ref{lem:physical_dg_sampled_node_power} applies to the
-    canonical sample: on the event where it is $(1-c)$-viable, the error
-    estimate of the $k$ rounds and the collective trim give
-    $3/200$-viability, and the failure probability of the sample is bounded
-    by Lemma~\ref{lem:canonical_sampled_parent}.
+    \uses{lem:canonical_sampled_parent,lem:merge_single_base_rounds,thm:actual_adjacent_interval_merge}
+    Specialize the nested-target single-base canonical failure bound to
+    $G_{\rm out}=G$ and $T_{\rm hi}=T_{\rm lo}=T$, using
+    Lemma~\ref{lem:merge_single_base_rounds} for the overlap-to-error bound
+    and Lemma~\ref{lem:canonical_sampled_parent} for the Haar measure of the
+    failure event.
 \end{proof}
 
 \begin{lemma}[Single-base merge rounds and error propagation]
