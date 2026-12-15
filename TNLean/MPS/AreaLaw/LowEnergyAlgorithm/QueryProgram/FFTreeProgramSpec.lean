@@ -5,14 +5,14 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgram
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGConstantNodeParent
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
 
 /-!
 # Valid-oracle and honest-oracle specifications of `ffAlgorithmProgram`
 
 This module combines the unconditional bond and declared-cost guarantees of `FFTreeProgram` with
 the half-scale frustration-free improving family (`ALVVQuery.generateFFMPOFamily`), the canonical
-word-trim tree failure bound (`CanonicalWordTrimTree`, `DGConstantNodeParent`), and Step 3 affine
+word-trim tree failure bound (`CanonicalWordTrimTree`, `CanonicalWordTrim`), and Step 3 affine
 filter-and-trim Ritz refinement (`DGAffineFilterRefinement`) to establish:
 
 - `ffHalfScale_parameter_bounds`: verifies `1 ≤ ℓ`, `2 ≤ D`, `q ^ (4 ℓ) ≤ D`, and `1 ≤ Bop` for

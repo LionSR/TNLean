@@ -35,55 +35,36 @@ existence theorems; the fourth formalizes the algorithm and its polynomial
 cost in the declared query-cost model of
 \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_cost_model.pdf}{the ALVV cost-model note}).
 \begin{enumerate}
-    \item The physical resampling tree of the degenerate-gap case and its
-          refinement: on an event of failure probability at most $(L+1)^{-2}$,
-          the refinement of the actual root and its Ritz extraction give a line,
-          mutually $\eta/2$-close to $\mathbb C\Gamma$, of matrix product states
-          whose bond dimension is polynomial in $L$ and
-          $1/\eta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_refined_ritz_approximation}.}
-          Its node dimension is
-          $\max\bigl(q^{\mathrm{width}},D^2K\cdot2\,(L+2)^2\bigr)$, which grows
-          with $L$ through the corrected sample threshold of
-          \url{https://sirui-lu.com/QICLean/paper-gaps/alvv16_bootstrap_constants.pdf}.
     \item The products of length $k$ of the frustration-free family of
           Theorem~t:aisff improve viability by $\Delta^k/(1-\delta)^2$, as the
           merge of lines 1662--1677
           requires.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_frustrationFree_improving_family_words}.}
-          Restated under the hypotheses of Theorem~t:unique and in the
-          region-first coordinates in which the tree measures viability, this
-          carries no hypothesis beyond those of the
-          source.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_frustrationFree_improving_family_words_regionTensorCoordinates}.}
-    \item The deterministic recursive merge tree run with that family on every
-          long interval: with the constant $A$ and the parameters
-          $g=\min(\gamma,1)$, $d=\max(q,2)$, $u=1+\log d+\log(1/g)$,
-          $\ell=\lceil Au^2/g\rceil$, $\mathcal D=(d\ell^2)^{22\ell}$ of
-          Theorem~t:aisff,
-          $s=\lceil4096(1+\log\mathcal D+\log(1/\beta))\rceil$ for any
-          $0<\beta<1$, and $k=\lceil\lceil\log_{\mathcal D}s\rceil/2\rceil$
-          applications of the family at each merge, every node carries a
-          $3/200$-viable space for $\mathbb C\Gamma$ of dimension at most
-          $\mathrm{count}=\mathcal D^{2k}s$, bounded as in
-          (\ref{eq:alvv16_unique_rounded_count}). The filter-and-trim
-          iterates of the root with a Ritz extraction give a line of matrix
-          product states mutually $\eta/2$-close to
-          $\mathbb C\Gamma$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_tree_ritz_approximation}.}
-          Neither $\mathcal D$ nor the node bound depends on $L$.
+          Coupled with the half-scale parameter choice below and restated under
+          the hypotheses of Theorem~t:unique in the region-first coordinates in
+          which the merge tree measures viability, this carries no hypothesis
+          beyond those of the
+          source.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ff_half_scale_improving_family_regionTensorCoordinates}.}
     \item The deterministic query program and valid-oracle cost analysis in the
           declared polynomial query-cost model of
           \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_cost_model.pdf}{the ALVV cost-model note}:
-          at $\beta=1/L^2$ ($L\ge 2$) and $1/\delta\le C_\delta(L+1)^{p_\delta}$,
-          for every valid oracle and every Haar coordinate all queries are
-          bond-bounded, the merge-tree subprogram has MPS bond
-          $O((L+2)^{1+\varepsilon})$ and declared cost $O((L+2)^{5+\varepsilon})$
-          for every $\varepsilon>0$ (in particular at most $C_{\rm tr}(L+2)^6$),
-          the full program has output MPS bond at most
-          $C_{\rm out}(L+2)^{2p_\delta+6}$ and universal $(q,\gamma)$-independent
-          declared cost at most $C_{\rm cost}(L+2)^{6p_\delta+18}$, and on a Borel
-          event of probability strictly greater than $1-1/L$ the merge-tree root
-          subspace is $3/200$-close to $\mathbb C\Gamma$ while the final output
-          $z$ is a unit open-MPS with overlap $|\langle z,\Gamma\rangle|\ge 1-\delta$,
-          mutual $\delta/2$-closeness to $\mathbb C\Gamma$, and energy at most
-          $\delta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ffMergeTree_bond_and_cost_le_rpow},
+          for arbitrary $0<\beta<1$ and $0<\delta<1$ (with canonical
+          single-base printed node bound $M=\mathcal D^cs\le\mathcal Ds^2$),
+          and in particular at $\beta=1/L^2$ ($L\ge 2$) and
+          $1/\delta\le C_\delta(L+1)^{p_\delta}$, for every valid oracle and
+          every Haar coordinate all queries are bond-bounded, the merge-tree
+          subprogram has MPS bond $O((L+2)^{1+\varepsilon})$ and declared cost
+          $O((L+2)^{5+\varepsilon})$ for every $\varepsilon>0$ (in particular
+          at most $C_{\rm tr}(L+2)^6$), the full program has output MPS bond at
+          most $C_{\rm out}(L+2)^{2p_\delta+6}$ and universal
+          $(q,\gamma)$-independent declared cost at most
+          $C_{\rm cost}(L+2)^{6p_\delta+18}$, and on a Borel event of
+          probability at least $1-(L-1)\beta$ (strictly greater than $1-1/L$ at
+          $\beta=1/L^2$) the merge-tree root subspace is $3/200$-close to
+          $\mathbb C\Gamma$ while the final output $z$ is a unit open-MPS with
+          overlap $|\langle z,\Gamma\rangle|\ge 1-\delta$, mutual
+          $\delta/2$-closeness to $\mathbb C\Gamma$, and energy at most
+          $\delta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_valid_oracle_spec},
+              \leanid{TNLean.MPS.AreaLaw.ALVV.ffMergeTree_bond_and_cost_le_rpow},
               \leanid{TNLean.MPS.AreaLaw.ALVV.ffAlgorithmCostBound_le_poly},
               \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost},
               and
@@ -91,7 +72,8 @@ cost in the declared query-cost model of
 \end{enumerate}
 The former deviation that the tree used the families of the degenerate-gap
 case, with constants depending on $\gamma$ through the degenerate-gap
-parameters, is eliminated by the third result.
+parameters, is eliminated by the half-scale frustration-free family and the
+query-program merge tree.
 
 \paragraph{Success probability.}
 The third result also holds for the randomly sampled tree. Every interval
@@ -109,9 +91,8 @@ $\mathbb C\Gamma$ outside a Borel set of measure at most
     (L-1)\beta,
     \label{eq:alvv16_unique_tree_failure}
 \end{align}
-and on that event the refinement of the root gives the line of matrix
-product states of the third
-result.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_tree_ritz_approximation}.}
+and on that event the Step~3 affine refinement of the root gives the certified
+unit open-MPS output above.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_valid_oracle_spec}.}
 In the maintainer's reading of the official arXiv v2 text, \S6.2,
 Theorem~6.1 (\texttt{t:alg1}) states overall success probability at least
 $1-1/n$, and its proof derives this by a union bound from a failure
@@ -123,7 +104,7 @@ parametrization chosen by the formalization, not the source's formula.
 For $L\ge2$ and $0<\beta'<1$, a failure probability at most $\beta'$ for the
 whole tree follows with $\beta=\beta'/(L-1)$; the choice $\beta=1/L^2$ is
 the source's per-merge bound and gives overall failure $(L-1)/L^2<1/L$,
-now formalized explicitly.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_tree_ritz_approximation_inv_length}.}
+now formalized explicitly.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost}.}
 For $L\le1$ every interval is a single short leaf, the tree has no internal
 node, and it fails with probability $0$. At a fixed overall failure
 probability $s$ grows like $\log L$, so the node bound is uniform in $L$
@@ -209,10 +190,9 @@ frustration-free merge tree is now eliminated by coupling the outer scale
 $(\ell,\mathcal D)$ with a half-scale frustration-free improving family at
 $(\ell',\mathcal D')$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ff_half_scale_scalar_parameters},
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ff_half_scale_improving_family_regionTensorCoordinates},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_printed_node_tree_ritz_approximation},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_printed_node_tree_ritz_approximation},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_valid_oracle_spec},
 and
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_printed_node_tree_ritz_approximation_inv_length}.}
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost}.}
 Choosing $A_0\ge21$ from the scalar parameter theorem at cut-width factor
 $C_H=720$ and setting $A=2A_0+2$, $\ell=\lceil Au^2/g\rceil$,
 $\mathcal D=(d\ell^2)^{22\ell}$, $\ell'=\lceil A_0u^2/g\rceil$, and

@@ -22,17 +22,22 @@ space is the whole space and is its own exact reference.
 This is an auxiliary to ALVV, arXiv:1602.08828v2, proof of `t:alg1`, lines 1801–1805.
 No reference is taken from a sampled tree or its output.
 
-**Scope restriction (gap dependence):** The quantitative physical reference
-bounds use the clipped gap `min gamma 1`; comparison with the printed
-inverse-gap rate is established for `0 < gamma ≤ 1`. No physical cutoff
-calibration or adaptive probability is asserted here. See
+**Scope restriction (gap dependence and interval rank):** The quantitative
+physical reference bounds use the clipped gap `min gamma 1`; comparison with the
+printed inverse-gap rate is established for `0 < gamma ≤ 1`. No physical cutoff
+calibration or adaptive probability is asserted here. For
+`exists_physical_dg_interval_collective_trimming_bound`, the squared interval
+reference rank `(rG ^ 2 * B) ^ 2` and its larger trimming cost are also retained
+explicitly rather than establishing the printed tree parameters or a recursively
+selected viable family. See
 `docs/paper-gaps/alvv16_approximation_parameters.tex`. Applies to
 `exists_physical_dg_isOpenMPS_reference_subspace`,
 `exists_physical_ground_isOpenMPS_reference_subspace`,
 `exists_physical_dg_common_reference_for_clipped_targets`,
 `exists_physical_dg_collective_trimming_bound`,
 `exists_physical_ground_reference_polynomial`,
-`exists_physical_ground_reference_trimming_profile`.
+`exists_physical_ground_reference_trimming_profile`,
+`exists_physical_dg_interval_collective_trimming_bound`.
 
 **Local fix (trimming constant):** The collective trimming estimates use the
 proved trimming loss `2 * xi * sqrt (m * b)` (and the corrected weighted
@@ -40,7 +45,8 @@ reference loss) rather than the printed constant in Lemma `lem:trimming`. See
 <https://sirui-lu.com/QICLean/paper-gaps/alvv16_trimming_constant.pdf>.
 Applies to `isCloseTo_leftSupportSubmodule_chainTrimSubspace_of_reference`,
 `exists_physical_dg_collective_trimming_bound`,
-`exists_physical_ground_reference_trimming_profile`.
+`exists_physical_ground_reference_trimming_profile`,
+`exists_physical_dg_interval_collective_trimming_bound`.
 
 It also contains the following results.
 
@@ -55,6 +61,8 @@ It also contains the following results.
   for the original ground space.
 * `TNLean.MPS.AreaLaw.exists_physical_ground_reference_trimming_profile`: a common original-ground
   reference and trimming radius.
+* `TNLean.MPS.AreaLaw.exists_physical_dg_interval_collective_trimming_bound`: collective trimming
+  on any prescribed interval using the original full degenerate ground-space reference.
 -/
 
 open ManyBody (interval)
@@ -700,6 +708,66 @@ theorem exists_physical_ground_reference_trimming_profile
       (Submodule.isCloseTo_map_iff F).mpr hGU, ?_⟩
     intro t ht j hj
     exact schmidtRank_cutEnvVector_interval_reference_le hd hUMPS p s ht j hj
+
+/-- Actual collective trimming on any prescribed interval preserves viability
+for the original full physical ground space. Its uniform reference rank is
+chosen before the interval and viable input space; the full exterior is kept
+and the squared reference bond is explicit. Supporting ALVV,
+arXiv:1602.08828v2, `lem:trimming`, lines 660–697, and the reference-space
+argument following `t:alg1`, lines 1801–1805. -/
+theorem exists_physical_dg_interval_collective_trimming_bound :
+    ∃ K : ℝ, 0 < K ∧
+      ∀ (L q : ℕ),
+      ∀ (Φ : ManyBody.BondInteraction L q)
+        (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (mu nu gamma : ℝ),
+      0 < gamma →
+      let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
+      let hH : H.IsHermitian :=
+        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+      mu ∈ spectrum ℝ H → nu ∈ spectrum ℝ H → mu < nu →
+      (∀ z ∈ spectrum ℝ H, z = mu ∨ mu + gamma ≤ z) →
+      let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
+      let rG := Module.finrank ℂ G
+      let g := min gamma 1
+      let u := 1 + Real.log (q : ℝ) + Real.log (1 / g)
+      ∀ epsilon : ℝ, 0 < epsilon → epsilon ≤ 1 →
+      let b := 16 + Real.log (1 / g) +
+        Real.log (32 * (rG : ℝ) * ((L : ℝ) + 1) / epsilon)
+      ∃ B : ℕ, 1 ≤ B ∧
+      Real.log (B : ℝ) ≤
+        K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * b ^ (3 / 4 : ℝ) * u) *
+          (1 + Real.log b) ∧
+      ∀ (p r : ℕ), p ≤ r → r ≤ L →
+      ∀ (S : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q))),
+      ∀ delta : ℝ, 0 ≤ delta → ∀ xi : ℝ, 0 < xi →
+      Submodule.IsViable delta S
+        (G.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) →
+      let basis := stdOrthonormalBasis ℂ S
+      Submodule.IsViable
+        (4 * delta + 6 * epsilon +
+          4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (rG ^ 2 * B) ^ 2))
+        (intervalTrimSubspace L q p r xi
+          (fun k ↦ (basis k : EuclideanSpace ℂ (interval L p r → Fin q))))
+        (G.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) := by
+  obtain ⟨K, hK, hreference⟩ := exists_physical_dg_isOpenMPS_reference_subspace
+  refine ⟨K, hK, ?_⟩
+  intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap G rG g u
+    epsilon hepsilon hepsilon1 b
+  obtain ⟨B, hB, hlogB, U, _hdim, hUG, hGU, hU⟩ :=
+    hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
+      epsilon hepsilon hepsilon1
+  replace hUG : Submodule.IsCloseTo epsilon U G := by convert hUG using 0
+  replace hGU : Submodule.IsCloseTo epsilon G U := by convert hGU using 0
+  replace hU : ∀ v ∈ U, IsOpenMPS L q (rG ^ 2 * B) (fun x ↦ v x) := by convert hU using 0
+  have hG : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
+  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr hG
+  have hrG2 : 1 ≤ rG ^ 2 := by nlinarith only [hrG]
+  have hD : 1 ≤ rG ^ 2 * B := by simpa only [one_mul] using Nat.mul_le_mul hrG2 hB
+  refine ⟨B, hB, by convert hlogB using 0, ?_⟩
+  intro p r _hpr _hrL S delta hdelta xi hxi hS
+  simpa only [Nat.cast_mul, Nat.cast_pow] using
+    isViable_intervalTrimSubspace_of_reference hD hepsilon.le hdelta hxi
+      hGU hUG hU (stdOrthonormalBasis ℂ S) hS
 
 end TNLean.MPS.AreaLaw
 
