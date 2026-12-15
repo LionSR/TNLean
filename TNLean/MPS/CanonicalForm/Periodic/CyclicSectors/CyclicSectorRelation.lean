@@ -159,7 +159,7 @@ spectral projections. Returns:
 - trace relation: `mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) σ).trace`,
 - letter expansion: `φ k (blocks k i)` is the ambient corner
   `P k * (Kraus.block A m) i * P k`,
-- MPV equivalence: the direct-sum tensor is `SameMPV₂`-equivalent to the blocked tensor,
+- MPV equivalence: the direct-sum tensor is `SameMPV`-equivalent to the blocked tensor,
 - nondegeneracy: every sector dimension is positive (`∀ k, dim k ≠ 0`). -/
 theorem exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
     {α : Type*} [Fintype α] {D m : ℕ} [NeZero D] [NeZero m]
@@ -179,7 +179,7 @@ theorem exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
         Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k))
       (V : (k : Fin m) → Matrix (Fin D) (Fin (dim k)) ℂ),
       (∀ k, ∑ i : (Fin m → α), (blocks k i)ᴴ * blocks k i = 1) ∧
-      SameMPV₂ (Kraus.block A m) (toTensorFromBlocks (μ := fun _ => 1) blocks) ∧
+      SameMPV (Kraus.block A m) (toTensorFromBlocks (μ := fun _ => 1) blocks) ∧
       (∀ k, IsOrthogonalProjection (P k)) ∧
       (∑ k : Fin m, P k = 1) ∧
       (∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) ∧

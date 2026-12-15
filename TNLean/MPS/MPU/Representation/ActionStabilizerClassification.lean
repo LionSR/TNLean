@@ -18,7 +18,7 @@ arXiv:2203.12563, Section 4.1, lines 731--761, and `sec:PBC`, lines 1064--1129).
 Starting directly from `hF : F.IsRepresentation` acting on injective MPS blocks
 `A : (x : X) → MPSTensor d (D x)` via the positive-length periodic action law
 `hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))` (encoding `MPTensor.SameMPV₂Pos`, not
-`MPTensor.SameMPV₂`, allowing block-dependent bond dimensions `D x`), without pre-supplied
+`MPTensor.SameMPV`, allowing block-dependent bond dimensions `D x`), without pre-supplied
 `FusionData`, `BlockActionData`, or `IsNormalRepresentation`, we prove:
 
 1. **Simultaneous common blocking** (`IsRepresentation.exists_simultaneous_common_blocking`): for
@@ -516,11 +516,12 @@ theorem solutionAddAction_basepointH2Equiv {x₀ : X} (g : G)
   obtain ⟨ψ, hψ, rfl⟩ := ScalarCocycle.exists_H2π_eq a
   induction c using Quotient.ind with
   | _ F =>
-    rw [← K₁.h2EquivSolutionClasses_apply F.2, ← K₀.h2EquivSolutionClasses_apply F.2,
+    rw [← K₁.h2EquivSolutionClasses_apply F.property,
+      ← K₀.h2EquivSolutionClasses_apply F.property,
       basepointH2Equiv_H2π g x₀ hψ, K₁.h2EquivSolutionClasses_H2π,
       K₀.h2EquivSolutionClasses_H2π]
     apply Quotient.sound
-    change (F.1 + K₁.inducedLSymbol _) - (F.1 + K₀.inducedLSymbol ψ) ∈ _
+    change (F.val + K₁.inducedLSymbol _) - (F.val + K₀.inducedLSymbol ψ) ∈ _
     rw [add_sub_add_left_eq_sub]
     exact inducedLSymbol_comap_basepoint_sub_mem_coboundaries₂ g K₀ K₁ hψ
 

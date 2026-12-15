@@ -169,7 +169,7 @@ theorem exists_stepOrbit_blockDecomposition
       (V : (a : Fin (m.gcd p)) → Matrix (Fin D) (Fin (dim a)) ℂ),
       (∀ a, 0 < dim a) ∧ (∑ a, dim a) = D ∧
       (∀ a, IsLeftCanonical (blocks a)) ∧
-      SameMPV₂ (Kraus.block A p) (toTensorFromBlocks (μ := fun _ => 1) blocks) ∧
+      SameMPV (Kraus.block A p) (toTensorFromBlocks (μ := fun _ => 1) blocks) ∧
       (∀ a, (V a)ᴴ * V a = 1) ∧
       (∀ a, V a * (V a)ᴴ = stepOrbitProjection P p a) ∧
       (∀ a i, blocks a i = (V a)ᴴ * Kraus.block A p i * V a) := by

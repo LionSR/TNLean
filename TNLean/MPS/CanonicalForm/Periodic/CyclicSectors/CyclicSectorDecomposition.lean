@@ -504,7 +504,7 @@ private theorem exists_cyclic_sector_decomp_with_peripheral_data_of_TP_of_irredu
         (φ : (k : Fin m) →
           Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)),
         (∀ k, ∑ i : (Fin m → α), (blocks k i)ᴴ * blocks k i = 1) ∧
-        SameMPV₂ (Kraus.block A m)
+        SameMPV (Kraus.block A m)
           (toTensorFromBlocks (α := (Fin m → α)) (μ := fun _ : Fin m => (1 : ℂ))
             blocks) ∧
         (∀ k, IsOrthogonalProjection (P k)) ∧
@@ -568,7 +568,7 @@ theorem exists_cyclic_sector_decomp_after_blocking_of_TP_of_isIrreducibleFamily
       (φ : (k : Fin m) →
         Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)),
       (∀ k, ∑ i : (Fin m → α), (blocks k i)ᴴ * blocks k i = 1) ∧
-      SameMPV₂ (Kraus.block A m)
+      SameMPV (Kraus.block A m)
         (toTensorFromBlocks (α := (Fin m → α)) (μ := fun _ : Fin m => (1 : ℂ))
           blocks) ∧
       (∀ k, IsOrthogonalProjection (P k)) ∧
@@ -616,7 +616,7 @@ theorem exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducible
     ∃ (m : ℕ) (_ : 0 < m)
       (dim : Fin m → ℕ) (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))),
       (∀ k, ∑ i : (Fin m → α), (blocks k i)ᴴ * blocks k i = 1) ∧
-      SameMPV₂ (Kraus.block A m)
+      SameMPV (Kraus.block A m)
         (toTensorFromBlocks (α := (Fin m → α)) (μ := fun _ : Fin m => (1 : ℂ)) blocks) ∧
       (∀ k, _root_.IsPrimitive
         (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k)) (blocks k))) ∧

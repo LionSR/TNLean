@@ -184,12 +184,12 @@ theorem isPeriodic_rotatePhysical [DecidableEq α] (m : ℕ) (A : MPTensor α (F
   period_pos := hA.period_pos
   peripheral_eq := by rw [transferMap_rotatePhysical A u hu]; exact hA.peripheral_eq
 
-/-! ### SameMPV₂ preservation under rotation -/
+/-! ### SameMPV preservation under rotation -/
 
 /-- Strengthened induction: for any prefix word `p`, the trace of
 `Kraus.evalWord A p * Kraus.evalWord (rotatePhysical M A) w` equals the corresponding
 expression with `B`. This generalises the `coeff` equality needed for
-`sameMPV₂_rotatePhysical`. -/
+`sameMPV_rotatePhysical`. -/
 private lemma trace_evalWord_rotatePhysical_prefix {D₁ D₂ : ℕ}
     (M : Matrix (Fin d) (Fin d) ℂ)
     (A : MPSTensor d D₁) (B : MPSTensor d D₂)
@@ -224,11 +224,11 @@ private lemma trace_evalWord_rotatePhysical_prefix {D₁ D₂ : ℕ}
 rotations `rotatePhysical M A` and `rotatePhysical M B`.
 
 The proof uses a strengthened induction with an arbitrary prefix word,
-reducing each step to the `SameMPV₂` hypothesis via word concatenation. -/
-theorem sameMPV₂_rotatePhysical {D₁ D₂ : ℕ} (M : Matrix (Fin d) (Fin d) ℂ)
-    (A : MPSTensor d D₁) (B : MPSTensor d D₂) (h : SameMPV₂ A B) :
-    SameMPV₂ (rotatePhysical M A) (rotatePhysical M B) := by
-  -- Convert SameMPV₂ to coeff-level equality for all words
+reducing each step to the `SameMPV` hypothesis via word concatenation. -/
+theorem sameMPV_rotatePhysical {D₁ D₂ : ℕ} (M : Matrix (Fin d) (Fin d) ℂ)
+    (A : MPSTensor d D₁) (B : MPSTensor d D₂) (h : SameMPV A B) :
+    SameMPV (rotatePhysical M A) (rotatePhysical M B) := by
+  -- Convert SameMPV to coeff-level equality for all words
   have hcoeff : ∀ w : List (Fin d), coeff A w = coeff B w := by
     intro w
     have := h w.length w.get
@@ -267,8 +267,8 @@ theorem rotatePhysical_toTensorFromBlocks {r : ℕ} {dim : Fin r → ℕ}
 
 The rotated tensor uses the same block structure (r, dim, μ, period) with
 rotated blocks `fun k => rotatePhysical u (hA.blocks k)`. Each block remains
-periodic by `isPeriodic_rotatePhysical`, and the `SameMPV₂` condition transfers
-via `sameMPV₂_rotatePhysical` and `rotatePhysical_toTensorFromBlocks`. -/
+periodic by `isPeriodic_rotatePhysical`, and the `SameMPV` condition transfers
+via `sameMPV_rotatePhysical` and `rotatePhysical_toTensorFromBlocks`. -/
 noncomputable def isIrreducibleForm_rotatePhysical (A : MPSTensor d D)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1) (hA : IsIrreducibleForm A) :
     IsIrreducibleForm (rotatePhysical u A) where
@@ -280,7 +280,7 @@ noncomputable def isIrreducibleForm_rotatePhysical (A : MPSTensor d D)
   periodic := fun k => isPeriodic_rotatePhysical _ _ u hu (hA.periodic k)
   weight_pos := hA.weight_pos
   sameMPV := by
-    have h1 := sameMPV₂_rotatePhysical u A (toTensorFromBlocks hA.μ hA.blocks) hA.sameMPV
+    have h1 := sameMPV_rotatePhysical u A (toTensorFromBlocks hA.μ hA.blocks) hA.sameMPV
     have h2 := rotatePhysical_toTensorFromBlocks u hA.μ hA.blocks
     intro N σ; rw [h1 N σ, ← h2]
 

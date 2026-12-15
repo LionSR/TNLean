@@ -73,7 +73,7 @@ structure CommonBlockedCyclicSectorFamily {r : ℕ} {dim : Fin r → ℕ}
     ∑ i : Fin (period k) → α, (sectorBlocks k s i)ᴴ * sectorBlocks k s i = 1
   /-- Each period-blocked nonzero-weight block is represented by its unit-weight cyclic sectors. -/
   sector_same : ∀ k,
-    SameMPV₂ (Kraus.block (blocks k) (period k))
+    SameMPV (Kraus.block (blocks k) (period k))
       (toTensorFromBlocks (μ := fun _ : Fin (period k) => (1 : ℂ)) (sectorBlocks k))
   /-- The sector transfer maps are primitive before later reblocking. -/
   sector_primitive : ∀ k s, _root_.IsPrimitive (Kraus.transferMap (sectorBlocks k s))
@@ -144,11 +144,11 @@ theorem derived_properties (F : CommonBlockedCyclicSectorFamily blocks)
 
 /-- The direct `p`-blocked tensor of one original block is represented by its common-alphabet
 cyclic sectors. -/
-theorem block_sameMPV₂_commonSectorTensor
+theorem block_sameMPV_commonSectorTensor
     (F : CommonBlockedCyclicSectorFamily blocks) (k : Fin r) :
-    SameMPV₂ (Kraus.block (blocks k) F.p) (F.commonSectorTensor k) := by
+    SameMPV (Kraus.block (blocks k) F.p) (F.commonSectorTensor k) := by
   intro N σ
-  have h := sameMPV₂_block_of_sameMPV₂_toTensorFromBlocks _ _ _ (F.sector_same k) (F.extra k)
+  have h := sameMPV_block_of_sameMPV_toTensorFromBlocks _ _ _ (F.sector_same k) (F.extra k)
     N (fun n => nestedBlockEquiv α (F.p_eq_period_mul_extra k) (σ n))
   rw [← reindexPhysical_nestedBlockEquiv_block_block (blocks k) (F.p_eq_period_mul_extra k)]
   simpa only [MPTensor.mpv_reindexPhysical, one_pow, commonSectorTensor, commonSectorBlock,
@@ -160,7 +160,7 @@ have the same nonzero-part decomposition as the direct $p$-blocked tensors. Afte
 blocking by length $p$, the per-block scalar weights $\mu_k$ become $\mu_k^{p}$ since
 each $B_k^{[p]}$ is a $p$-fold matrix product. -/
 theorem reindexed_nonzero_part (F : CommonBlockedCyclicSectorFamily blocks) (μ : Fin r → ℂ) :
-    SameMPV₂
+    SameMPV
       (toTensorFromBlocks (μ := fun k : Fin r => (μ k) ^ F.p)
         (fun k => Kraus.block (blocks k) F.p))
       (toTensorFromBlocks (μ := F.commonFlatWeight μ) (F.commonFlatBlocks)) := by
@@ -174,7 +174,7 @@ theorem reindexed_nonzero_part (F : CommonBlockedCyclicSectorFamily blocks) (μ 
           mpv_toTensorFromBlocks_eq_sum _ _ σ
     _ = ∑ k : Fin r, ((μ k) ^ F.p) ^ N • mpv (F.commonSectorTensor k) σ := by
           refine Finset.sum_congr rfl fun k _ => ?_
-          rw [F.block_sameMPV₂_commonSectorTensor k N σ]
+          rw [F.block_sameMPV_commonSectorTensor k N σ]
     _ = ∑ k : Fin r, ∑ s : Fin (F.period k),
           ((μ k) ^ F.p) ^ N • mpv (F.commonSectorBlock k s) σ := by
           refine Finset.sum_congr rfl fun k _ => ?_

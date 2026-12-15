@@ -23,12 +23,12 @@ the resulting splitting decomposes any tensor into irreducible blocks.
 \begin{lemma}[Invariant projection gives a two-block decomposition]\label{thm:lowerzero_two_block}
     \lean{MPSTensor.exists_twoBlock_decomp_of_lowerZero}
     \leanok
-    \uses{def:same_mpv2}
+    \uses{def:same_mpv}
     Suppose $P$ is an orthogonal projection satisfying
     $(\Id-P)A^iP=0$ for every physical index~$i$.
     Then there exist $n,m$ with $n+m=D$ and MPS tensors $A_1,A_2$ of bond
     dimensions $n$ and $m$ such that, in the sense of
-    Definition~\ref{def:same_mpv2}, $A$ and the two-block tensor
+    Definition~\ref{def:same_mpv}, $A$ and the two-block tensor
     $A_1\oplus A_2$ generate the same MPV family.
 \end{lemma}
 
@@ -104,7 +104,7 @@ the resulting splitting decomposes any tensor into irreducible blocks.
 \begin{lemma}[Two-block decomposition]\label{thm:two_block_decomp}
     \lean{MPSTensor.exists_twoBlock_decomp_of_posSemidef_fixedPoint_strict}
     \leanok
-    \uses{def:transfer_map,def:same_mpv2}
+    \uses{def:transfer_map,def:same_mpv}
     % Source: the invariant-support projection and finite-ring trace split in
     % the proof of Theorem 4 (PerezGarcia2007Matrix).
     If $\E_A$ has a nonzero PSD fixed point $\rho$ that is not positive definite,
@@ -268,7 +268,7 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     \label{thm:cyclic_sector_decomp_after_blocking}
     \lean{MPSTensor.exists_cyclic_sector_decomp_after_blocking_of_TP_of_isIrreducibleFamily}
     \leanok
-    \uses{def:blocked_tensor,def:same_mpv2,def:transfer_map,def:left_canonical_tensor,def:irreducible_tensor}
+    \uses{def:blocked_tensor,def:same_mpv,def:transfer_map,def:left_canonical_tensor,def:irreducible_tensor}
     Let $A$ be a left-canonical irreducible tensor. Then there is a
     period-removing length $m\ge1$ such that $A^{[m]}$ admits:
     \begin{enumerate}

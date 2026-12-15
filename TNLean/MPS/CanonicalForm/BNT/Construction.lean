@@ -126,7 +126,7 @@ private theorem common_blocking_primitive
     (μ1 : Fin r1 → ℂ)
     (blocks1 : (k : Fin r1) → MPSTensor d (dim1 k))
     (hSame1 :
-      SameMPV₂ A
+      SameMPV A
         (toTensorFromBlocks (α := Fin d) (μ := μ1) blocks1))
     (hIrr1 : ∀ k, Kraus.IsIrreducibleFamily (blocks1 k))
     (hLeft1 : ∀ k, ∑ i : Fin d, (blocks1 k i)ᴴ * blocks1 k i = 1)
@@ -140,7 +140,7 @@ private theorem common_blocking_primitive
       ∃ dim2 : Fin r2 → ℕ,
       ∃ μ2 : Fin r2 → ℂ,
       ∃ blocks2 : (k : Fin r2) → MPTensor (Fin p → Fin d) (Fin (dim2 k)),
-        SameMPV₂
+        SameMPV
           (Kraus.block A p)
           (toTensorFromBlocks (α := Fin p → Fin d) (μ := μ2) blocks2) ∧
         (∀ k, Kraus.IsIrreducibleFamily (blocks2 k)) ∧
@@ -195,7 +195,7 @@ private theorem sort_blocks_by_weight_norm
     (μ2 : Fin r2 → ℂ)
     (blocks2 : (k : Fin r2) → MPTensor (Fin p → Fin d) (Fin (dim2 k)))
     (hSame2 :
-      SameMPV₂ Ablk
+      SameMPV Ablk
         (toTensorFromBlocks (α := Fin p → Fin d) (μ := μ2) blocks2))
     (hIrr2 : ∀ k, Kraus.IsIrreducibleFamily (blocks2 k))
     (hLeft2 : ∀ k, ∑ i : (Fin p → Fin d), (blocks2 k i)ᴴ * blocks2 k i = 1)
@@ -208,7 +208,7 @@ private theorem sort_blocks_by_weight_norm
       ∃ dim : Fin r → ℕ,
       ∃ μ : Fin r → ℂ,
       ∃ blocks : (k : Fin r) → MPTensor (Fin p → Fin d) (Fin (dim k)),
-        SameMPV₂ Ablk
+        SameMPV Ablk
           (toTensorFromBlocks (α := Fin p → Fin d) (μ := μ) blocks) ∧
         (∀ k, Kraus.IsIrreducibleFamily (blocks k)) ∧
         (∀ k, ∑ i : (Fin p → Fin d), (blocks k i)ᴴ * blocks k i = 1) ∧
@@ -275,7 +275,7 @@ private theorem exists_blocked_normal_data_of_primitive_blockDecomp
     (μ1 : Fin r1 → ℂ)
     (blocks1 : (k : Fin r1) → MPSTensor d (dim1 k))
     (hSame1 :
-      SameMPV₂ A
+      SameMPV A
         (toTensorFromBlocks (α := Fin d) (μ := μ1) blocks1))
     (hIrr1 : ∀ k, Kraus.IsIrreducibleFamily (blocks1 k))
     (hLeft1 : ∀ k, ∑ i : Fin d, (blocks1 k i)ᴴ * blocks1 k i = 1)
@@ -289,7 +289,7 @@ private theorem exists_blocked_normal_data_of_primitive_blockDecomp
       ∃ dim : Fin r → ℕ,
       ∃ μ : Fin r → ℂ,
       ∃ blocks : (k : Fin r) → MPTensor (Fin p → Fin d) (Fin (dim k)),
-        SameMPV₂
+        SameMPV
           (Kraus.block A p)
           (toTensorFromBlocks (α := Fin p → Fin d) (μ := μ) blocks) ∧
         (∀ k, Kraus.IsIrreducibleFamily (blocks k)) ∧
@@ -318,7 +318,7 @@ private theorem exists_blocked_normal_data_of_primitive_blockDecomp
 
 Hypotheses:
 
-* `A` is `SameMPV₂`-equivalent to the weighted block tensor `toTensorFromBlocks μ1 blocks1`;
+* `A` is `SameMPV`-equivalent to the weighted block tensor `toTensorFromBlocks μ1 blocks1`;
 * each block `blocks1 k` is irreducible;
 * each block is left-canonical: `∑ i, (blocks1 k i)ᴴ * blocks1 k i = 1`;
 * each block transfer map is primitive;
@@ -327,7 +327,7 @@ Hypotheses:
 
 Conclusion: after a common blocking (currently `p = 1`) and reordering by
 non-increasing weight modulus (ties allowed),
-`Kraus.block A p` is `SameMPV₂`-equivalent to a weighted block family whose blocks
+`Kraus.block A p` is `SameMPV`-equivalent to a weighted block family whose blocks
 are irreducible, left-canonical and primitive (hence normal tensors), with nonzero
 weights ordered by non-increasing modulus and positive bond dimensions.
 
@@ -349,7 +349,7 @@ theorem exists_normalCanonicalForm_of_primitive_blockDecomp
     (μ1 : Fin r1 → ℂ)
     (blocks1 : (k : Fin r1) → MPSTensor d (dim1 k))
     (hSame1 :
-      SameMPV₂ A
+      SameMPV A
         (toTensorFromBlocks (α := Fin d) (μ := μ1) blocks1))
     (hIrr1 : ∀ k, Kraus.IsIrreducibleFamily (blocks1 k))
     (hLeft1 : ∀ k, ∑ i : Fin d, (blocks1 k i)ᴴ * blocks1 k i = 1)
@@ -363,7 +363,7 @@ theorem exists_normalCanonicalForm_of_primitive_blockDecomp
       ∃ dim : Fin r → ℕ,
       ∃ μ : Fin r → ℂ,
       ∃ blocks : (k : Fin r) → MPTensor (Fin p → Fin d) (Fin (dim k)),
-        SameMPV₂
+        SameMPV
           (Kraus.block A p)
           (toTensorFromBlocks (α := Fin p → Fin d) (μ := μ) blocks) ∧
         (∀ k, Kraus.IsIrreducibleFamily (blocks k)) ∧

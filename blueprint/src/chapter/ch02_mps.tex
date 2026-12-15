@@ -442,21 +442,11 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     \lean{MPTensor.SameMPV}
     \leanok
     \uses{def:mpv}
-    Two tensors $A$ and $B$ (of the same bond dimension)
-    \emph{generate the same MPV family}
-    if $\ket{V^{(N)}(A)} = \ket{V^{(N)}(B)}$ for every system size~$N$.
-\end{definition}
-
-\begin{definition}[Same MPV - different bond dimensions]\label{def:same_mpv2}
-    \lean{MPTensor.SameMPV₂}
-    \leanok
-    \uses{def:mpv}
-    For tensors $A$ and $B$ of possibly different bond
-    dimensions $D_1$ and $D_2$,
-    we write $\mc{V}(A) = \mc{V}(B)$ if
-    $\ket{V^{(N)}(A)} = \ket{V^{(N)}(B)}$ for every word length $N$,
-    including the empty word. This algebraic relation is used for exact
-    direct-sum identities.
+    Two tensors $A$ and $B$ of possibly different bond dimensions $D_1$ and
+    $D_2$ \emph{generate the same MPV family}, written
+    $\mc{V}(A) = \mc{V}(B)$, if $\ket{V^{(N)}(A)} = \ket{V^{(N)}(B)}$ for
+    every system size~$N$, including the empty word. This algebraic relation
+    is used for exact direct-sum identities.
 \end{definition}
 
 \begin{definition}[Positive-length same MPV - different bond dimensions]%
@@ -512,11 +502,6 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     instance reads $V1_{D_B}W=1_{D_A}$.  Since $V$ has a right inverse, it is
     surjective, and finite-dimensional linear algebra gives $D_A\leq D_B$.
 \end{proof}
-
-\begin{remark}\leanok
-    Definition~\ref{def:same_mpv} specializes Definition~\ref{def:same_mpv2}
-    to equal bond dimensions $D_1=D_2=D$.
-\end{remark}
 
 \begin{definition}[Nonzero proportional MPV]\label{def:nonzero_proportional_mpv}
     \lean{MPTensor.NonzeroProportionalMPV₂}

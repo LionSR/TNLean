@@ -28,7 +28,7 @@ Positive blocking preserves the presentation in left-canonical gauge
   physical blocking.
 * `SectorDecomposition.coeff_block` identifies its coefficient with the
   original coefficient at the corresponding unblocked length.
-* `SectorDecomposition.sameMPV₂_block_toTensor` proves that assembling
+* `SectorDecomposition.sameMPV_block_toTensor` proves that assembling
   the blocked decomposition gives the same MPV family as blocking the assembled
   tensor.
 * Positive physical blocking preserves BNT canonical form.
@@ -213,8 +213,8 @@ weights.
 The two-layer expansion is arXiv:1606.00608, `eq:II_ABasicTensors` and
 `decBSV`, lines 283--301.  This blocked form is an auxiliary identity for the
 planned formal proof of Appendix C.3, Lemma L, lines 1835--1858. -/
-theorem sameMPV₂_block_toTensor [Finite α] (P : SectorDecomposition α) (p : ℕ) :
-    SameMPV₂ (Kraus.block P.toTensor p) (P.block p).toTensor := by
+theorem sameMPV_block_toTensor [Finite α] (P : SectorDecomposition α) (p : ℕ) :
+    SameMPV (Kraus.block P.toTensor p) (P.block p).toTensor := by
   have : Fintype α := Fintype.ofFinite α
   rw [block_toTensor]
   exact fun _ _ ↦ rfl

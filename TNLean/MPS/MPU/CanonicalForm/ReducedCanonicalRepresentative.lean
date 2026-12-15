@@ -118,6 +118,64 @@ private def mpuCanonicalFormIIOfNormalizedFlatteningEq
       ρ_trace := hρtrace
       ρ_fixed := hρfix }
 
+/-- Each nonzero irreducible block of a unit-weight direct sum whose ambient
+transfer matrix has unit shifted traces `Tr(E^N) = 1` (`1 < N`) is normal. -/
+private theorem isNormalTensor_block_of_shifted_transfer_trace
+    {d r : ℕ} {dim : Fin r → ℕ}
+    {blocks : (k : Fin r) → MPSTensor d (dim k)}
+    [NeZero (∑ k : Fin r, dim k)]
+    (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
+    (hNonzero : ∀ k, ∃ i, blocks k i ≠ 0)
+    (hDim : ∀ k, 0 < dim k)
+    (hTrace : ∀ N : ℕ, 1 < N →
+      Matrix.trace
+        (transferMatrix (Kraus.transferMap
+          (MPTensor.toTensorFromBlocks (fun _ : Fin r => (1 : ℂ)) blocks)) ^ N) = 1)
+    (k : Fin r) :
+    MPTensor.IsNormalTensor (blocks k) := by
+  let Ared : MPSTensor d (∑ j : Fin r, dim j) :=
+    MPTensor.toTensorFromBlocks (fun _ : Fin r => (1 : ℂ)) blocks
+  let _ : NeZero (dim k) := NeZero.of_pos (hDim k)
+  obtain ⟨ρ, radius, hρ, hRadius, hEigenvector⟩ :=
+    MPSTensor.exists_posDef_transferMap_eigenvector_of_irreducible
+      (blocks k) (hIrr k) (hNonzero k)
+  have hEigenvalue_eq_one : ∀ {μ : ℂ},
+      Module.End.HasEigenvalue (Kraus.transferMap (blocks k)) μ → μ ≠ 0 → μ = 1 := by
+    intro μ hμ hμ0
+    have hAmbient : Module.End.HasEigenvalue (Kraus.transferMap Ared) μ :=
+      MPSTensor.hasEigenvalue_transferMap_of_intertwine Ared (blocks k)
+        (MPSTensor.blockInclusion dim k)
+        (MPSTensor.blockInclusion_conjTranspose_mul_self dim k)
+        (fun i => by
+          simpa [Ared] using
+            MPSTensor.toTensorFromBlocks_mul_blockInclusion
+              (fun _ : Fin r => (1 : ℂ)) blocks k i)
+        hμ
+    have hMatrix : Module.End.HasEigenvalue
+        (transferMatrix (Kraus.transferMap Ared)).toLin' μ :=
+      (transferMatrix_hasEigenvalue_iff (Kraus.transferMap Ared) μ).mp hAmbient
+    have hSpectrum : μ ∈ spectrum ℂ (transferMatrix (Kraus.transferMap Ared)) := by
+      simpa using Module.End.hasEigenvalue_iff_mem_spectrum.mp hMatrix
+    exact Matrix.eq_one_of_mem_spectrum_of_forall_trace_pow_eq_one_of_one_lt
+      (transferMatrix (Kraus.transferMap Ared)) hTrace hSpectrum hμ0
+  have hρne : ρ ≠ 0 := (Matrix.PosDef.isUnit hρ).ne_zero
+  have hRadiusEigenvalue : Module.End.HasEigenvalue
+      (Kraus.transferMap (blocks k)) (radius : ℂ) :=
+    hasEigenvalue_of_eigenvector_eq _ _ ρ hEigenvector hρne
+  have hRadiusComplex : (radius : ℂ) = 1 :=
+    hEigenvalue_eq_one hRadiusEigenvalue (by exact_mod_cast hRadius.ne')
+  have hRadiusOne : radius = 1 := by exact_mod_cast hRadiusComplex
+  have hNormal := MPSTensor.isNormalTensor_invSqrt_smul_of_unique_peripheral
+    (blocks k) (hIrr k) ρ radius hρ hRadius hEigenvector (fun μ hμ hNorm => by
+      have hμ0 : μ ≠ 0 := by
+        intro hzero
+        subst μ
+        simp only [norm_zero] at hNorm
+        linarith
+      rw [hRadiusOne]
+      exact hEigenvalue_eq_one hμ hμ0)
+  simpa [hRadiusOne] using hNormal
+
 /-- The reduced canonical-form-II representative of the relabelled normalized tensor. -/
 private theorem IsMPU.exists_reduced_flat_cfii
     [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
@@ -157,48 +215,8 @@ private theorem IsMPU.exists_reduced_flat_cfii
   have hTrace : ∀ N : ℕ, 1 < N →
       Matrix.trace (transferMatrix (Kraus.transferMap Ared) ^ N) = 1 :=
     trace_transferMatrix_pow_eq_one_of_sameMPV₂Pos hU hSame
-  have hBlocksNormal : ∀ k : Fin r, MPTensor.IsNormalTensor (blocks k) := by
-    intro k
-    let _ : NeZero (dim k) := NeZero.of_pos (hDim k)
-    obtain ⟨ρ, radius, hρ, hRadius, hEigenvector⟩ :=
-      MPSTensor.exists_posDef_transferMap_eigenvector_of_irreducible
-        (blocks k) (hIrr k) (hNonzero k)
-    have hEigenvalue_eq_one : ∀ {μ : ℂ},
-        Module.End.HasEigenvalue (Kraus.transferMap (blocks k)) μ → μ ≠ 0 → μ = 1 := by
-      intro μ hμ hμ0
-      have hAmbient : Module.End.HasEigenvalue (Kraus.transferMap Ared) μ :=
-        MPSTensor.hasEigenvalue_transferMap_of_intertwine Ared (blocks k)
-          (MPSTensor.blockInclusion dim k)
-          (MPSTensor.blockInclusion_conjTranspose_mul_self dim k)
-          (fun i => by
-            simpa [Ared] using
-              MPSTensor.toTensorFromBlocks_mul_blockInclusion
-                (fun _ : Fin r => (1 : ℂ)) blocks k i)
-          hμ
-      have hMatrix : Module.End.HasEigenvalue
-          (transferMatrix (Kraus.transferMap Ared)).toLin' μ :=
-        (transferMatrix_hasEigenvalue_iff (Kraus.transferMap Ared) μ).mp hAmbient
-      have hSpectrum : μ ∈ spectrum ℂ (transferMatrix (Kraus.transferMap Ared)) := by
-        simpa using Module.End.hasEigenvalue_iff_mem_spectrum.mp hMatrix
-      exact Matrix.eq_one_of_mem_spectrum_of_forall_trace_pow_eq_one_of_one_lt
-        (transferMatrix (Kraus.transferMap Ared)) hTrace hSpectrum hμ0
-    have hρne : ρ ≠ 0 := (Matrix.PosDef.isUnit hρ).ne_zero
-    have hRadiusEigenvalue : Module.End.HasEigenvalue
-        (Kraus.transferMap (blocks k)) (radius : ℂ) :=
-      hasEigenvalue_of_eigenvector_eq _ _ ρ hEigenvector hρne
-    have hRadiusComplex : (radius : ℂ) = 1 :=
-      hEigenvalue_eq_one hRadiusEigenvalue (by exact_mod_cast hRadius.ne')
-    have hRadiusOne : radius = 1 := by exact_mod_cast hRadiusComplex
-    have hNormal := MPSTensor.isNormalTensor_invSqrt_smul_of_unique_peripheral
-      (blocks k) (hIrr k) ρ radius hρ hRadius hEigenvector (fun μ hμ hNorm => by
-        have hμ0 : μ ≠ 0 := by
-          intro hzero
-          subst μ
-          simp only [norm_zero] at hNorm
-          linarith
-        rw [hRadiusOne]
-        exact hEigenvalue_eq_one hμ hμ0)
-    simpa [hRadiusOne] using hNormal
+  have hBlocksNormal : ∀ k : Fin r, MPTensor.IsNormalTensor (blocks k) :=
+    isNormalTensor_block_of_shifted_transfer_trace hIrr hNonzero hDim hTrace
   let data : MPTensor.CanonicalFormData Ared :=
     MPTensor.CanonicalFormData.ofBlocks hDim
       (fun _ : Fin r => (1 : ℂ)) (fun _ => one_ne_zero) blocks hBlocksNormal
@@ -207,7 +225,7 @@ private theorem IsMPU.exists_reduced_flat_cfii
   obtain ⟨B, dataB, hGauge, hTotalDim⟩ :=
     data.exists_gaugeEquiv_canonicalFormIIData
   have hGaugePos : MPTensor.SameMPV₂Pos Ared B :=
-    MPTensor.SameMPV₂.toSameMPV₂Pos (fun N σ => hGauge.sameMPV N σ)
+    MPTensor.SameMPV.toSameMPV₂Pos (fun N σ => hGauge.sameMPV N σ)
   have hSameB : MPTensor.SameMPV₂Pos (flat U) B :=
     hSame.trans hGaugePos
   have hTraceB : ∀ N : ℕ, 1 < N →

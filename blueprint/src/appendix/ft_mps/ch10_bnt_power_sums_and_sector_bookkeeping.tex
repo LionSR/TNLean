@@ -133,7 +133,7 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
 \begin{lemma}[Blocked sector coefficients and combined tensor]%
     \label{thm:sector_decomposition_block_tensor_mpv}
     \lean{MPSTensor.SectorDecomposition.coeff_block}
-    \lean{MPSTensor.SectorDecomposition.sameMPV₂_block_toTensor}
+    \lean{MPSTensor.SectorDecomposition.sameMPV_block_toTensor}
     \leanok
     \uses{def:sector_decomposition_block_tensor,thm:block_tensor_to_tensor_from_blocks}
     The coefficient of the blocked decomposition satisfies
@@ -202,7 +202,7 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
 
 \begin{lemma}[Single-copy sector decomposition preserves the represented family]
     \label{lem:trivial_sector_decomp_same_mpv}
-    \lean{MPSTensor.sameMPV₂_trivialSectorDecomp}
+    \lean{MPSTensor.sameMPV_trivialSectorDecomp}
     \leanok
     \uses{def:trivial_sector_decomp}
     The single-copy sector decomposition of $(\mu_k,B_k)_k$ represents the same

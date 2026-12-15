@@ -323,11 +323,11 @@ theorem mpv_toTensorFromBlocks_reindex {α : Type*} {r r' : ℕ} {dim : Fin r �
 
 /-- If a tensor has the same MPV family as a unit-weight block diagonal
 assembly, then each MPV coefficient is the sum of the block coefficients. -/
-theorem mpv_eq_sum_of_sameMPV₂_toTensorFromBlocks_one {α : Type*}
+theorem mpv_eq_sum_of_sameMPV_toTensorFromBlocks_one {α : Type*}
     {D r : ℕ} {dim : Fin r → ℕ}
     (T : MPTensor α (Fin D)) (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hSame :
-      SameMPV₂ T (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks))
+      SameMPV T (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks))
     {N : ℕ} (σ : Fin N → α) :
     mpv T σ = ∑ k : Fin r, mpv (blocks k) σ := by
   calc
@@ -340,16 +340,16 @@ theorem mpv_eq_sum_of_sameMPV₂_toTensorFromBlocks_one {α : Type*}
 
 /-- The overlap of two tensors with unit-weight block diagonal MPV
 decompositions is the finite double sum of the overlaps of their blocks. -/
-theorem mpvOverlap_eq_sum_of_sameMPV₂_toTensorFromBlocks_one
+theorem mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one
     {α : Type*} [Fintype α] {D₁ D₂ r : ℕ} {dimA dimB : Fin r → ℕ}
     (T₁ : MPTensor α (Fin D₁)) (T₂ : MPTensor α (Fin D₂))
     (blocksA : (k : Fin r) → MPTensor α (Fin (dimA k)))
     (blocksB : (k : Fin r) → MPTensor α (Fin (dimB k)))
     (hSameA :
-      SameMPV₂ T₁
+      SameMPV T₁
         (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocksA))
     (hSameB :
-      SameMPV₂ T₂
+      SameMPV T₂
         (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocksB))
     (N : ℕ) :
     mpvOverlap (α := α) T₁ T₂ N =
@@ -358,11 +358,11 @@ theorem mpvOverlap_eq_sum_of_sameMPV₂_toTensorFromBlocks_one
   have hDecompA : ∀ σ : Fin N → α, mpv T₁ σ =
       ∑ u : Fin r, mpv (blocksA u) σ := by
     intro σ
-    exact mpv_eq_sum_of_sameMPV₂_toTensorFromBlocks_one T₁ blocksA hSameA σ
+    exact mpv_eq_sum_of_sameMPV_toTensorFromBlocks_one T₁ blocksA hSameA σ
   have hDecompB : ∀ σ : Fin N → α, mpv T₂ σ =
       ∑ v : Fin r, mpv (blocksB v) σ := by
     intro σ
-    exact mpv_eq_sum_of_sameMPV₂_toTensorFromBlocks_one T₂ blocksB hSameB σ
+    exact mpv_eq_sum_of_sameMPV_toTensorFromBlocks_one T₂ blocksB hSameB σ
   calc
     mpvOverlap (α := α) T₁ T₂ N =
         ∑ σ : Fin N → α, mpv T₁ σ * star (mpv T₂ σ) := rfl

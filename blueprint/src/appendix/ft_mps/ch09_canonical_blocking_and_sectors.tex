@@ -296,8 +296,8 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{lemma}[Blocking the weighted block sum]%
     \label{thm:block_tensor_to_tensor_from_blocks}
-    \lean{MPSTensor.sameMPV₂_block_toTensorFromBlocks}\leanok
-    \uses{def:blocked_tensor,def:block_diagonal_tensor,def:same_mpv2}
+    \lean{MPSTensor.sameMPV_block_toTensorFromBlocks}\leanok
+    \uses{def:blocked_tensor,def:block_diagonal_tensor,def:same_mpv}
     For nonzero weights $(\mu_k)_{k=1}^r$, blocks $(B_k)_{k=1}^r$, and any
     $p\ge1$, the blocking identity
     (\ref{eq:canonical_block_weight_power}) holds, where $\sim$ denotes
@@ -312,8 +312,8 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{lemma}[Blocking a weighted block-sum presentation]%
     \label{thm:block_tensor_of_same_mpv_to_tensor_from_blocks}
-    \lean{MPSTensor.sameMPV₂_block_of_sameMPV₂_toTensorFromBlocks}\leanok
-    \uses{def:blocked_tensor,def:block_diagonal_tensor,def:same_mpv2}
+    \lean{MPSTensor.sameMPV_block_of_sameMPV_toTensorFromBlocks}\leanok
+    \uses{def:blocked_tensor,def:block_diagonal_tensor,def:same_mpv}
     If $A$ generates the same MPV family as $\bigoplus_k\mu_kB_k$ at every
     length, then for every $p\ge0$ the blocked tensor $A^{[p]}$ generates the
     same MPV family as $\bigoplus_k\mu_k^pB_k^{[p]}$ at every length.
@@ -658,7 +658,7 @@ multiple cyclic-sector families into a single common blocked alphabet.
 
 \begin{lemma}[Direct blocking in the common alphabet]%
     \label{thm:common_blocked_cyclic_sector_block_tensor_common_reindexed}
-    \lean{MPSTensor.CommonBlockedCyclicSectorFamily.block_sameMPV₂_commonSectorTensor}\leanok
+    \lean{MPSTensor.CommonBlockedCyclicSectorFamily.block_sameMPV_commonSectorTensor}\leanok
     For every original block $B_k$, direct blocking at the common length
     $p=m_ke_k$ agrees, as an MPV family, with the same block carried to the
     common blocked alphabet. Write $\widetilde{B}_k$ for this common-alphabet

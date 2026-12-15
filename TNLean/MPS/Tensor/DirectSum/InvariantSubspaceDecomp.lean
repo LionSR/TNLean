@@ -72,7 +72,7 @@ fixed-point step that produces the projection:
 The formal statements:
 
 * `exists_twoBlock_decomp_of_lowerZero` — invariant projection ⇒ two-block direct sum
-  with MPV equivalence (`SameMPV₂`)
+  with MPV equivalence (`SameMPV`)
 * `exists_twoBlock_decomp_of_lowerZero_strict` — the strict dimension decrease variant
   (both block dimensions strictly smaller than `D`), which is the key ingredient for
   proving termination of the canonical-form recursion
@@ -236,7 +236,7 @@ theorem sameMPV_conj_unitary {α : Type*} (A : MPTensor α (Fin D))
     simp
   have h_mul_star : (U : Matrix (Fin D) (Fin D) ℂ) * star (U : Matrix _ _ ℂ) = 1 := by
     -- `U` lives in the unitary submonoid.
-    exact Unitary.mul_star_self_of_mem U.2
+    exact Unitary.mul_star_self_of_mem U.property
   -- Word evaluation is conjugated.
   have hEval :
       Kraus.evalWord
@@ -310,10 +310,8 @@ lemma mpv_twoBlockTensor_eq {n m N : ℕ}
       mpv (twoBlockTensor (α := α) (n := n) (m := m) A₁ A₂) σ =
         ∑ k : Fin 2,
           (1 : ℂ) ^ N •
-            mpv (twoBlockBlocks (α := α) (n := n) (m := m) A₁ A₂ k) σ := by
-    convert h using 1
-    all_goals simp [mpv, twoBlockTensor]
-    all_goals rfl
+            mpv (twoBlockBlocks (α := α) (n := n) (m := m) A₁ A₂ k) σ :=
+    h
   calc
     mpv (twoBlockTensor (α := α) (n := n) (m := m) A₁ A₂) σ
         = ∑ k : Fin 2,
@@ -355,7 +353,7 @@ private theorem exists_twoBlock_decomp_of_lowerZero_aux [Finite α]
     (hLower : ∀ i : α, (1 - P) * A i * P = 0) :
     ∃ (n m : ℕ) (_ : n + m = D)
       (A₁ : MPTensor α (Fin n)) (A₂ : MPTensor α (Fin m)),
-      SameMPV₂ A (twoBlockTensor (α := α) (n := n) (m := m) A₁ A₂) ∧
+      SameMPV A (twoBlockTensor (α := α) (n := n) (m := m) A₁ A₂) ∧
         (n : ℂ) = Matrix.trace P := by
   have : Fintype α := Fintype.ofFinite α
   classical
@@ -505,7 +503,7 @@ private theorem exists_twoBlock_decomp_of_lowerZero_aux [Finite α]
           = Matrix.trace (Kraus.evalWord A11raw w) + Matrix.trace (Kraus.evalWord A22raw w) := by
       -- Rewrite the evaluated word using `hEval_block`, then take traces.
       rw [hEval_block]
-      simpa using
+      exact
         (trace_fromBlocks_diag (ι₁ := S) (ι₂ := T)
           (Kraus.evalWord A11raw w) (Kraus.evalWord A22raw w))
     -- Express `mpv A₁` and `mpv A₂` via the direct blocks.
@@ -558,7 +556,7 @@ We return the two smaller tensors `A₁ : MPTensor α (Fin n)` and `A₂ : MPTen
 with the
 dimension split `n + m = D`.
 
-The MPV equivalence is stated using `SameMPV₂` to avoid type-cast overhead.
+The MPV equivalence is stated using `SameMPV` to avoid type-cast overhead.
 -/
 theorem exists_twoBlock_decomp_of_lowerZero [Finite α]
     (A : MPTensor α (Fin D))
@@ -567,7 +565,7 @@ theorem exists_twoBlock_decomp_of_lowerZero [Finite α]
     (hLower : ∀ i : α, (1 - P) * A i * P = 0) :
     ∃ (n m : ℕ) (_ : n + m = D)
       (A₁ : MPTensor α (Fin n)) (A₂ : MPTensor α (Fin m)),
-      SameMPV₂ A (twoBlockTensor (α := α) (n := n) (m := m) A₁ A₂) := by
+      SameMPV A (twoBlockTensor (α := α) (n := n) (m := m) A₁ A₂) := by
   have : Fintype α := Fintype.ofFinite α
   rcases exists_twoBlock_decomp_of_lowerZero_aux A P hP hLower with
     ⟨n, m, hnm, A₁, A₂, hSame, -⟩
@@ -605,7 +603,7 @@ theorem exists_twoBlock_decomp_of_lowerZero_strict [Finite α]
     (hP0 : P ≠ 0) (hP1 : P ≠ 1) :
     ∃ n m : ℕ, ∃ _ : n + m = D, n < D ∧ m < D ∧
       ∃ (A₁ : MPTensor α (Fin n)) (A₂ : MPTensor α (Fin m)),
-        SameMPV₂ A (twoBlockTensor (α := α) (n := n) (m := m) A₁ A₂) := by
+        SameMPV A (twoBlockTensor (α := α) (n := n) (m := m) A₁ A₂) := by
   have : Fintype α := Fintype.ofFinite α
   rcases exists_twoBlock_decomp_of_lowerZero_aux A P hP hLower with
     ⟨n, m, hnm, A₁, A₂, hSame, htrace⟩

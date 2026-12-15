@@ -175,7 +175,7 @@ theorem IsSimpleCanonicalForm.isSimple [DecidableEq α] {M : MPTensor (α × α)
     intro i
     simpa using hEq i
   have hSame : MPTensor.SameMPV₂Pos M S.toTensor :=
-    MPTensor.SameMPV₂.toSameMPV₂Pos (fun N σ => (hGauge.sameMPV N σ).symm)
+    MPTensor.SameMPV.toSameMPV₂Pos (fun N σ => (hGauge.sameMPV N σ).symm)
   have hBlock : M.blockOp 1 = Kraus.reindexPhysical e M := by
     funext ⟨a, b⟩
     simp [e, Kraus.reindexPhysical]

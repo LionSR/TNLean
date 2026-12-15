@@ -162,12 +162,12 @@ theorem sameMPV_toTensorFromBlocks_of_blockSameMPV
   exact Finset.sum_congr rfl fun k _ => by rw [hSame k N σ]
 
 /-- MPVs of `toTensorFromBlocks` are invariant under block permutation. -/
-theorem sameMPV₂_toTensorFromBlocks_perm
+theorem sameMPV_toTensorFromBlocks_perm
     {rA rB : ℕ} {dim : Fin rB → ℕ}
     (μ : Fin rB → ℂ)
     (A : (k : Fin rB) → MPSTensor d (dim k))
     (perm : Fin rA ≃ Fin rB) :
-    SameMPV₂
+    SameMPV
       (toTensorFromBlocks (fun j => μ (perm j)) (fun j => A (perm j)))
       (toTensorFromBlocks μ A) := by
   intro N σ
@@ -176,12 +176,12 @@ theorem sameMPV₂_toTensorFromBlocks_perm
     (Equiv.sum_comp perm (fun k : Fin rB => (μ k) ^ N * mpv (A k) σ))
 
 /-- MPVs of `toTensorFromBlocks` are preserved under pointwise dimension cast. -/
-theorem sameMPV₂_toTensorFromBlocks_cast
+theorem sameMPV_toTensorFromBlocks_cast
     {r : ℕ} {dimA dimB : Fin r → ℕ}
     (μ : Fin r → ℂ)
     (A : (k : Fin r) → MPSTensor d (dimA k))
     (hdim : ∀ k, dimA k = dimB k) :
-    SameMPV₂
+    SameMPV
       (toTensorFromBlocks μ A)
       (toTensorFromBlocks μ (fun k => cast (congr_arg (MPSTensor d) (hdim k)) (A k))) := by
   have hdim' : dimA = dimB := funext hdim

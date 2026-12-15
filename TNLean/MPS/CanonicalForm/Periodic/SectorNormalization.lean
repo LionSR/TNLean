@@ -632,7 +632,7 @@ theorem exists_primitive_blocks_at_gcd_factorial {d D N : ℕ}
   let e : Fin S.card ≃ S := S.equivFin.symm
   let ι : Fin S.card → Fin r := fun k => (e k : Fin r)
   have hsurvives (k : Fin S.card) : period (ι k) ∣ N :=
-    (Finset.mem_filter.mp (e k).2).2
+    (Finset.mem_filter.mp (e k).property).2
   have hperiodp (k : Fin S.card) : period (ι k) ∣ p :=
     Nat.dvd_gcd (hsurvives k) (Nat.dvd_factorial (hper (ι k)).period_pos (hperiodD _))
   let n : Fin S.card → ℕ := fun k => (period (ι k)).gcd p
@@ -703,7 +703,7 @@ theorem exists_primitive_blocks_at_gcd_factorial {d D N : ℕ}
         γ (ι k) * mpv (Kraus.block (blocks (ι k)) p) σ := by
     rw [hsumS, ← Finset.sum_coe_sort S]
     exact (e.sum_comp (fun k : S => γ k * mpv (Kraus.block (blocks k) p) σ)).symm
-  have hflat := sameMPV₂_toTensorFromBlocks_refinement (fun k => μ (ι k) ^ p)
+  have hflat := sameMPV_toTensorFromBlocks_refinement (fun k => μ (ι k) ^ p)
     (fun k => Kraus.block (blocks (ι k)) p) n sd B hblock
   refine ⟨∑ k, n k, (fun j => sd (f j).1 (f j).2), (fun j => B (f j).1 (f j).2),
     (fun j => γ (ι (f j).1)), (fun j => hsd _ _), htotalFlat,

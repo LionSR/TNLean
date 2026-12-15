@@ -21,13 +21,13 @@ Similarity invariance and strict dimension decrease justify the induction used i
     \label{thm:lowerzero_two_block_strict}
     \lean{MPSTensor.exists_twoBlock_decomp_of_lowerZero_strict}
     \leanok
-    \uses{def:same_mpv2}
+    \uses{def:same_mpv}
     Under the hypotheses of Lemma~\ref{thm:lowerzero_two_block},
     assume in addition that $P\neq0$ and $P\neq\Id$.
     Then there exist $n,m$ with $n+m=D$, $n<D$, and $m<D$, together
     with block tensors $A_1,A_2$, such that
     $A$ and $A_1\oplus A_2$ generate the same MPV family in the sense of
-    Definition~\ref{def:same_mpv2}.
+    Definition~\ref{def:same_mpv}.
 \end{lemma}
 
 \begin{proof}
@@ -208,9 +208,9 @@ companion quantum-channel volume~\cite[``Rectangular Gram equality gives a unita
 
 \begin{lemma}[Matrix product vectors split along an isometric partition]
     \label{lem:mpv_partition_isometries}
-    \lean{MPSTensor.sameMPV₂_toTensorFromBlocks_of_isometry_family}
+    \lean{MPSTensor.sameMPV_toTensorFromBlocks_of_isometry_family}
     \leanok
-    \uses{def:same_mpv2,def:block_diagonal_tensor}
+    \uses{def:same_mpv,def:block_diagonal_tensor}
     Let $V_1,\ldots,V_r$ be isometries, $V_k^\dagger V_k=\Id$, with
     $\sum_kV_kV_k^\dagger=\Id$, and suppose $A^iV_k=V_kB_k^i$ for some
     tensors $B_1,\ldots,B_r$. Then

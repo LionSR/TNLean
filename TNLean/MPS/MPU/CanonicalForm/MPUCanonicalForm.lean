@@ -207,7 +207,7 @@ private theorem _root_.MPTensor.MPUCanonicalFormData.weightedBlock_normal
     have hmap : Kraus.transferMap (0 : MPSTensor d (data.dim k)) = 0 := by
       ext X a b
       simp
-    rw [hmap, map_zero, spectrum.spectralRadius_zero] at hrad
+    rw [hmap, map_zero, spectralRadius_zero] at hrad
     exact zero_ne_one hrad
   have hBnonzero : ∃ i, B i ≠ 0 := by
     obtain ⟨i, hi⟩ := hBlockNonzero
@@ -530,7 +530,7 @@ private theorem positive_gauge_exists_diagonal_fixedPoint {n : ℕ}
     ∃ (V : Matrix.unitaryGroup (Fin D) ℂ) (ρ : Matrix (Fin D) (Fin D) ℂ),
       let B : MPSTensor n D := fun i ↦
         (V : Matrix (Fin D) (Fin D) ℂ)ᴴ * A i * (V : Matrix (Fin D) (Fin D) ℂ)
-      MPTensor.SameMPV₂ A B ∧ ρ.PosDef ∧ ρ.IsDiag ∧ Matrix.trace ρ = 1 ∧
+      MPTensor.SameMPV A B ∧ ρ.PosDef ∧ ρ.IsDiag ∧ Matrix.trace ρ = 1 ∧
         MPTensor.IsLeftCanonical B ∧ Kraus.transferMap B ρ = ρ := by
   have hNormalTP : MPTensor.IsNormalTensor (Kraus.tpGauge A₀ L) :=
     hNormal.of_gaugeEquiv (MPSTensor.gaugeEquiv_tpGauge A₀ L hL).symm
@@ -545,10 +545,11 @@ private theorem positive_gauge_exists_diagonal_fixedPoint {n : ℕ}
   · simp only [Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ (ne_of_gt htrace)]
   · simp only [map_smul, hΛfix]
 
-omit [DecidableEq α] in
+omit [Fintype α] [DecidableEq α] in
 /-- The positive square-root gauge and unitary diagonalization preserve
 both source ranks. Source: CPSV17, Proposition IV.5, lines 797–804. -/
 private theorem source_ranks_canonical_gauge
+    [Finite α]
     (W : MPTensor (α × α) (Fin D)) (L : Matrix (Fin D) (Fin D) ℂ) (hL : L.PosDef)
     (V : Matrix.unitaryGroup (Fin D) ℂ) :
     let B : MPTensor (α × α) (Fin D) := fun ij ↦
