@@ -143,6 +143,8 @@ noncomputable def TwoSiteMultiplicitySpectrum.toComparison
   twoEntry := fun γ => S.decomposition.weight (S.relabel γ)
   spectrum_eq := S.spectrum_eq
 
+/-- Individual summand weight in the two-site vertical product expansion of `M` into sector `γ`,
+multiplying the one-site sector weights of `α`, `β` by the fusion entry `χ_{α β}^γ`. -/
 private noncomputable def productEntry
     {M : MPOTensor d D} (H : BNTAlgebraTensorClause M) (γ : Fin H.labelCount)
     (r : Fin (Fintype.card
@@ -153,6 +155,8 @@ private noncomputable def productEntry
   H.weight x.1 x.2.2.1 * H.weight x.2.1 x.2.2.2.1 *
     H.algebraClause.positiveChi.chi.entry x.1 x.2.1 γ x.2.2.2.2
 
+/-- Every summand weight `productEntry H γ r` is strictly positive, since the one-site sector
+weights and fusion entries in `H` are positive. -/
 private theorem productEntry_pos
     {M : MPOTensor d D} (H : BNTAlgebraTensorClause M) (γ : Fin H.labelCount)
     (r : Fin (Fintype.card
@@ -162,6 +166,8 @@ private theorem productEntry_pos
     (mul_pos (H.weight_pos _ _) (H.weight_pos _ _))
     (H.algebraClause.positiveChi.posEntries _ _ _ _)
 
+/-- Each sector `γ` has at least one contributing product-multiplicity index, because the sum of
+`productEntry H γ r` recovers the strictly positive trace scalar `H.traceScalars.traceScalar γ`. -/
 private theorem productEntry_dim_pos
     {M : MPOTensor d D} (H : BNTAlgebraTensorClause M) (γ : Fin H.labelCount) :
     0 < Fintype.card
@@ -204,6 +210,8 @@ private theorem productEntry_dim_pos
     exact verticalMultiplicityTrace_pos H.multiplicity_pos H.weight_pos γ
   exact hTracePos.ne' (hProductSum.symm.trans hsumZero)
 
+/-- Sector decomposition on the doubled physical index whose sector weights are the product
+weights `productEntry H`, realizing the two-site vertical product of `M`. -/
 private noncomputable def productSectorDecomp
     {M : MPOTensor d D} (H : BNTAlgebraTensorClause M) :
     MPSTensor.SectorDecomposition (Fin D × Fin D) := {
@@ -218,6 +226,8 @@ private noncomputable def productSectorDecomp
     weight_ne_zero := fun γ r ↦ (productEntry_pos H γ r).ne' }
 }
 
+/-- The two-site blocked vertical tensor `verticalTensor (M.blockOp 2)` has the same positive-length
+matrix product vectors as the product sector decomposition `productSectorDecomp H`. -/
 private theorem sameMPV₂Pos_verticalTensor_blockOp_two_productSectorDecomp
     {M : MPOTensor d D} (H : BNTAlgebraTensorClause M) :
     MPTensor.SameMPV₂Pos
@@ -356,6 +366,8 @@ private theorem sameMPV₂Pos_verticalTensor_blockOp_two_productSectorDecomp
   exact (sameMPV_verticalTensor_blockOp_two_mulTensor M L σ).trans
     (hEntry.trans (P.mpv_toTensor_eq_sum_coeff σ).symm)
 
+/-- Mutual block-phase matching between two bases of pairwise non-gauge-phase-equivalent normal
+tensors induces a bijection between their sector index sets preserving phase equivalence. -/
 private theorem exists_bnt_sector_equiv_and_phase
     {M : MPOTensor d D} (H : BNTAlgebraTensorClause M)
     (D₂ : CPSVVerticalDecomposition (M.blockOp 2))
@@ -405,6 +417,9 @@ private theorem exists_bnt_sector_equiv_and_phase
     (Fintype.bijective_iff_injective_and_card f).2 ⟨hfInjective, hCard⟩
   exact ⟨Equiv.ofBijective f hfBijective, hfPhase⟩
 
+/-- Relabeling the sector expansion of `Q` along the phase-matching bijection `sigma` identifies
+the two-site MPV state of `productSectorDecomp H` with a phase-weighted sum over `H.tensor`
+for all positive chain lengths. -/
 private theorem eventually_mpvState_sum_eq_of_phase
     {M : MPOTensor d D} (H : BNTAlgebraTensorClause M)
     (D₂ : CPSVVerticalDecomposition (M.blockOp 2))
@@ -494,6 +509,8 @@ private theorem eventually_mpvState_sum_eq_of_phase
     _ = ∑ γ, (zeta γ ^ L * Q.coeff L (Fin.cast hQCount.symm (sigma γ))) •
         MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := hQSubst
 
+/-- A unimodular complex scalar `z` satisfying `p L = z ^ L * q L` for strictly positive real
+sequences `p, q` at all sufficiently large lengths `L` must equal `1`. -/
 private theorem complex_eq_one_of_norm_eq_one_of_pos_pow_ratio
     {z : ℂ} {p q : ℕ → ℂ} {L₀ : ℕ}
     (hzNorm : ‖z‖ = 1)
