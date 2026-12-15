@@ -19,7 +19,7 @@ MPS/Transfer            4
 Network                 3
 PEPS/Approximation      15
 PEPS/AreaLaw            38
-PEPS/FundamentalTheorem 7
+PEPS/FundamentalTheorem 6
 PEPS/Graph              1
 PEPS/Injectivity        8
 PEPS/ParentHamiltonian  1

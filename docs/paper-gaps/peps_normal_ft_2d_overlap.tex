@@ -89,11 +89,11 @@ Its full text, with the diagrams described in words:
 
 Lemma~5 of Ref.~\cite{Molnar2018NormalPEPS} is the one-dimensional
 overlapping-window bond-operator extraction,\footnote{\path{Papers/1804.04964/paper_normal.tex:2045--2255},
-    formalized (site-dependent form) as
-    \leanid{MPSChainTensor.overlapWindow_exists_bondOperator} in
-    \path{TNLean/PEPS/FundamentalTheorem/Cycle/CycleMPSChainOverlapWindow.lean}, with the closed-chain
+    formalized (varying-dimension site-dependent form) as
+    \leanid{VaryingChainTensor.overlapWindow_exists_bondOperator} in
+    \path{TNLean/PEPS/FundamentalTheorem/Cycle/VaryingChainOverlapWindow.lean}, with the closed-chain
     corollary \leanid{TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap}
-    in \path{TNLean/PEPS/FundamentalTheorem/Cycle/CycleMPSChainOverlapCapstone.lean}.} which delivers
+    in \path{TNLean/PEPS/FundamentalTheorem/Cycle/VaryingChainOverlapCapstone.lean}.} which delivers
 the one-dimensional Fundamental Theorem at $n \geq 2L+1$ in place of the
 three-block bound $n \geq 3L$.
 
@@ -396,7 +396,7 @@ corollary is false or that no source-faithful proof exists.
           the hypotheses.
     \item \emph{The one-dimensional port is absent.} The one-dimensional
           extraction
-          \leanid{MPSChainTensor.overlapWindow_exists_bondOperator} succeeds from
+          \leanid{VaryingChainTensor.overlapWindow_exists_bondOperator} succeeds from
           window injectivity alone because a length-$L$ one-dimensional window
           product is a square matrix on its bond. A two-dimensional $L \times K$
           window touches the bond with one endpoint and gives a vector family, never
@@ -698,7 +698,7 @@ representing the identity, exactly as in source equation
 \path{eq:inj_O->X_argument} of Ref.~\cite{Molnar2018NormalPEPS}\footnote{The
     source equation is at \path{Papers/1804.04964/paper_normal.tex:377}; the
     matrix-level form is
-    \leanid{MPSChainTensor.exists_bondOperator_of_intertwine_span}.} ---
+    \leanid{VaryingChainTensor.exists_bondOperator_of_intertwine_span_rect}.} ---
 produces the unique matrix $X$ on $e$ with the factorizations
 (\ref{eq:peps_normal_ft_2d_overlap_first_window_factorization}) and
 (\ref{eq:peps_normal_ft_2d_overlap_last_window_factorization}). This
@@ -741,9 +741,9 @@ cardinality replacement of a window boundary by a square matrix space is used.
 \medskip
 \noindent\textbf{The matrix-intertwining route does not apply per window in
     two dimensions.} The footnoted matrix-level form
-\leanid{MPSChainTensor.exists_bondOperator_of_intertwine_span} extracts $X$
-from spanning families $W_1, W_2$ of \emph{square} matrices
-$\mathrm{Mat}_{D}$ with $F\,a \cdot W_2\,b = W_1\,a \cdot G\,b$. In the
+\leanid{VaryingChainTensor.exists_bondOperator_of_intertwine_span_rect} extracts $X$
+from spanning families $W_1, W_2$ of matrices
+with $F\,a \cdot W_2\,b = W_1\,a \cdot G\,b$. In the
 one-dimensional chain it applies directly because a length-$L$ window has two
 virtual legs --- a left bond and a right bond, both of dimension $D$ --- so the
 window product $\text{\path{arcEval}}\,A\,r\,(\mathrm{ofFn}\,a)$ and the deformed

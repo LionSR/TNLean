@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSChainOverlapCapstone
+import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapCapstone
 import TNLean.PEPS.Graph.Region.CycleArcRegion
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
+import TNLean.PEPS.Tensor.Cycle.CycleMPSWordTransport
 
 /-!
 # The closed-chain corollaries at `n ≥ 2L + 1` via overlapping windows
@@ -33,8 +34,8 @@ family, whose bondwise constants the named corollary
 `fundamentalTheorem_normalMPS_gauge_unique` merges into one.
 
 The route specializes the site-dependent closed-chain capstone
-(`TNLean/PEPS/CycleMPSChainOverlapCapstone.lean`) to a constant (translation-
-invariant) family: placing the same tensor at every site of the site-dependent
+(`TNLean/PEPS/FundamentalTheorem/Cycle/VaryingChainOverlapCapstone.lean`) to a constant
+(translation-invariant) family: placing the same tensor at every site of the site-dependent
 Lemma 5 apparatus yields the per-bond gauge equivalence; the word-product
 form of the arc-product conjugation supplies the single-gauge form through
 the rigidity lemma `MPSTensor.proportional_of_evalWord_eq`.
@@ -360,15 +361,16 @@ to `X` "are uniquely defined", lines 2045--2255 of
 uniqueness of lines 1940--1960).
 
 Two matrices multiplying every spanning word product to the same family on
-the right are equal.  This is the spanning-family uniqueness
-`MPSChainTensor.eq_of_span_mul_left` read on the word products of one
+the right are equal. This is the spanning-family uniqueness
+`VaryingChainTensor.eq_of_span_mul_left_rect` read on the word products of one
 block-injective tensor. -/
 theorem bondOperator_unique {B : MPSTensor d D} {L : ℕ}
     (hB : Kraus.IsNBlkInjective B L) {X X' : Matrix (Fin D) (Fin D) ℂ}
     (h : ∀ a : Fin L → Fin d,
-      Kraus.evalWord B (List.ofFn a) * X = Kraus.evalWord B (List.ofFn a) * X') : X = X' :=
-  MPSChainTensor.eq_of_span_mul_left
-    (W := fun a : Fin L → Fin d => Kraus.evalWord B (List.ofFn a)) hB h
+      Kraus.evalWord B (List.ofFn a) * X = Kraus.evalWord B (List.ofFn a) * X') : X = X' := by
+  rcases Nat.eq_zero_or_pos D with rfl | hD
+  · exact Subsingleton.elim X X'
+  · exact VaryingChainTensor.eq_of_span_mul_left_rect hD hB h
 
 /-- **Bond-operator extraction from an intertwining pair** (arXiv:1804.04964,
 Lemma 5, the comparison of the two ends, lines 2211--2255 of
@@ -378,8 +380,8 @@ Lemma 5, the comparison of the two ends, lines 2211--2255 of
 If `F a ⬝ B^b = B^a ⬝ G b` for all length-`L` words `a`, `b`, with the word
 products of `B` spanning, then a single matrix `X` factors both families:
 `F` is the word products times `X` on the right, `G` is `X` times the word
-products.  This is the spanning-family extraction
-`MPSChainTensor.exists_bondOperator_of_intertwine_span` with both spanning
+products. This is the spanning-family extraction
+`VaryingChainTensor.exists_bondOperator_of_intertwine_span_rect` with both spanning
 families the word products of `B`. -/
 theorem exists_bondOperator_of_intertwine {B : MPSTensor d D} {L : ℕ}
     (hB : Kraus.IsNBlkInjective B L)
@@ -388,10 +390,10 @@ theorem exists_bondOperator_of_intertwine {B : MPSTensor d D} {L : ℕ}
       F a * Kraus.evalWord B (List.ofFn b) = Kraus.evalWord B (List.ofFn a) * G b) :
     ∃ X : Matrix (Fin D) (Fin D) ℂ,
       (∀ a, F a = Kraus.evalWord B (List.ofFn a) * X) ∧
-        (∀ b, G b = X * Kraus.evalWord B (List.ofFn b)) :=
-  MPSChainTensor.exists_bondOperator_of_intertwine_span
-    (W₁ := fun a : Fin L → Fin d => Kraus.evalWord B (List.ofFn a))
-    (W₂ := fun b : Fin L → Fin d => Kraus.evalWord B (List.ofFn b)) hB hB F G h
+        (∀ b, G b = X * Kraus.evalWord B (List.ofFn b)) := by
+  rcases Nat.eq_zero_or_pos D with rfl | hD
+  · exact ⟨0, fun _ => Subsingleton.elim _ _, fun _ => Subsingleton.elim _ _⟩
+  · exact VaryingChainTensor.exists_bondOperator_of_intertwine_span_rect hD hD hB hB F G h
 
 /-- **Lemma 5 of arXiv:1804.04964 for matrix tensors** (lines 2045--2255 of
 `Papers/1804.04964/paper_normal.tex`, specialized to one site-independent
@@ -401,7 +403,7 @@ Let `B` be `L`-block injective on a closed chain of `n ≥ 2L + 1` sites, and
 let `C 0, …, C L` be deformed window tensors — `C j` replaces the blocked
 tensor of the `L`-site window starting `j` sites left of a fixed bond; in the
 source, `C j` is the physical operator `O_{j+1}` contracted with the blocked
-window it acts on.  If the deformed states agree for consecutive window
+window it acts on. If the deformed states agree for consecutive window
 positions — the hypothesis quantifies the closed-chain coefficient over a
 common refinement: a prefix of `j` sites, the `L + 1` sites covered by the
 two windows, and the remaining sites — then the deformation is a virtual
@@ -413,8 +415,8 @@ Together with `bondOperator_unique`, the assignments `C 0 ↦ X` and
 source's maps `O_1 ↦ X` and `O_3^T ↦ X`) is established for the insertion
 correspondence in the site-dependent chain route.
 
-The proof places `B` at every site of the site-dependent form
-(`MPSChainTensor.overlapWindow_exists_bondOperator`), which is the setting
+The proof places `B` at every site of the varying-dimension site-dependent form
+(`VaryingChainTensor.overlapWindow_exists_bondOperator`), which is the setting
 in which the source states Lemma 5. -/
 theorem overlapWindow_exists_bondOperator {B : MPSTensor d D} {n L : ℕ}
     (hL : 0 < L) (hn : 2 * L + 1 ≤ n) (hB : Kraus.IsNBlkInjective B L)
@@ -428,15 +430,23 @@ theorem overlapWindow_exists_bondOperator {B : MPSTensor d D} {n L : ℕ}
     ∃ X : Matrix (Fin D) (Fin D) ℂ,
       (∀ a, C 0 a = Kraus.evalWord B (List.ofFn a) * X) ∧
         (∀ b, C L b = X * Kraus.evalWord B (List.ofFn b)) := by
-  have : NeZero n := ⟨by omega⟩
-  obtain ⟨X, hX0, hXL⟩ := MPSChainTensor.overlapWindow_exists_bondOperator
-    (A := fun _ : Fin n => B) hL hn
-    (MPSChainTensor.isWindowInjective_const hB) 0 C
-    (fun j hj {q} hq pre u post => by
-      simpa only [MPSChainTensor.arcEval_const] using hstate j hj hq pre u post)
-  refine ⟨X, fun a => ?_, fun b => ?_⟩
-  · rw [hX0 a, MPSChainTensor.arcEval_const]
-  · rw [hXL b, MPSChainTensor.arcEval_const]
+  rcases Nat.eq_zero_or_pos D with rfl | hD
+  · exact ⟨0, fun _ => Subsingleton.elim _ _, fun _ => Subsingleton.elim _ _⟩
+  · have : NeZero n := ⟨by omega⟩
+    obtain ⟨X, hX0, hXL⟩ := VaryingChainTensor.overlapWindow_exists_bondOperator
+      (d := fun _ : Fin n => d) (D := fun _ : Fin n => D) (A := fun _ : Fin n => B)
+      hL hn (fun _ => hD)
+      (VaryingChainTensor.isWindowInjective_of_mpsChain
+        (MPSChainTensor.isWindowInjective_const hB))
+      0 C (fun j hj {q} hq pre u post => by
+        have hinit : VaryingChainTensor.arcWordInit u = Fin.init u := rfl
+        have htail : VaryingChainTensor.arcWordTail u = Fin.tail u := rfl
+        rw [hinit, htail]
+        simpa only [VaryingChainTensor.arcEval_const, VaryingChainTensor.matReindex_refl,
+          Fin.cast_eq_self] using hstate j hj (by omega) pre u post)
+    refine ⟨X, fun a => ?_, fun b => ?_⟩
+    · simpa only [VaryingChainTensor.arcEval_const] using hX0 a
+    · simpa only [VaryingChainTensor.arcEval_const, VaryingChainTensor.matReindex_refl] using hXL b
 
 /-! ### Insertion correspondence from the constant-chain specialization -/
 
@@ -511,12 +521,26 @@ end MPSTensor
 namespace TNLean
 namespace PEPS
 
-/-! ### Centralizer auxiliary lemma
+/-! ### Centralizer auxiliary lemmas
 
 Two invertible matrices inducing the same two-sided conjugation of the full
-matrix algebra are proportional.  The linear extension of two-sided
-multiplication from a spanning set, `conj_eq_conj_of_span`, is stated in
-`TNLean.PEPS.CycleMPSChainOverlapCapstone`. -/
+matrix algebra are proportional. -/
+
+/-- Two two-sided multiplication maps that agree on a spanning set of the
+matrix algebra agree on every matrix. -/
+theorem conj_eq_conj_of_span {D : ℕ} {S : Set (Matrix (Fin D) (Fin D) ℂ)}
+    (hS : Submodule.span ℂ S = ⊤) {P Q P' Q' : Matrix (Fin D) (Fin D) ℂ}
+    (h : ∀ M ∈ S, P * M * Q = P' * M * Q') (M : Matrix (Fin D) (Fin D) ℂ) :
+    P * M * Q = P' * M * Q' := by
+  have hmaps :
+      (LinearMap.mulRight ℂ Q).comp (LinearMap.mulLeft ℂ P) =
+        (LinearMap.mulRight ℂ Q').comp (LinearMap.mulLeft ℂ P') := by
+    apply LinearMap.ext_on hS
+    intro N hN
+    simpa [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply]
+      using h N hN
+  simpa [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply]
+    using congrArg (fun f => f M) hmaps
 
 /-- **Proportionality from a shared two-sided conjugation.**  Two invertible
 matrices `Z`, `Z'` with `Z⁻¹ W Z = Z'⁻¹ W Z'` for every matrix `W` differ by

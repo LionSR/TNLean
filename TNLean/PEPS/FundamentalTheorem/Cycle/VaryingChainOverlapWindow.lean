@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Algebra.Matrix.TraceFormDuality
 import TNLean.MPS.Tensor.Chain.Defs
+import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
 
 /-!
 # Varying-dimension periodic chains, arc spanning, and overlapping-window Lemma 5
@@ -30,12 +31,6 @@ site-dependent physical dimensions `d : Fin n → ℕ` and positive bond dimensi
 -/
 
 open scoped Matrix BigOperators Fin.NatCast
-
-/-- A site-dependent periodic MPS chain on `n` sites with local physical dimensions
-`d : Fin n → ℕ` and bond dimensions `D : Fin n → ℕ` (arXiv:1804.04964, Section `normal_alt`,
-lines 1915--2255 of `Papers/1804.04964/paper_normal.tex`). -/
-abbrev VaryingChainTensor {n : ℕ} (d D : Fin n → ℕ) : Type :=
-  (k : Fin n) → Fin (d k) → Matrix (Fin (D k)) (Fin (D (MPSChainTensor.cyclicSucc k))) ℂ
 
 namespace VaryingChainTensor
 
@@ -244,12 +239,12 @@ theorem exists_bondOperator_of_intertwine_span_rect {ι κ : Type*} {p q r : ℕ
 /-- Advance a site on the `n`-site closed chain by `m` cyclic steps. -/
 @[reducible] def shiftSite {n : ℕ} (s : Fin n) : ℕ → Fin n
   | 0 => s
-  | m + 1 => MPSChainTensor.cyclicSucc (shiftSite s m)
+  | m + 1 => finRotate n (shiftSite s m)
 
 @[simp] theorem shiftSite_zero {n : ℕ} (s : Fin n) : shiftSite s 0 = s := rfl
 
 @[simp] theorem shiftSite_succ {n : ℕ} (s : Fin n) (m : ℕ) :
-    shiftSite s (m + 1) = MPSChainTensor.cyclicSucc (shiftSite s m) := rfl
+    shiftSite s (m + 1) = finRotate n (shiftSite s m) := rfl
 
 theorem shiftSite_add {n : ℕ} (s : Fin n) (m₁ m₂ : ℕ) :
     shiftSite s (m₁ + m₂) = shiftSite (shiftSite s m₁) m₂ := by
@@ -258,8 +253,8 @@ theorem shiftSite_add {n : ℕ} (s : Fin n) (m₁ m₂ : ℕ) :
   | succ m₂ ih => rw [← Nat.add_assoc, shiftSite_succ, shiftSite_succ, ih]
 
 theorem shiftSite_succ' {n : ℕ} (s : Fin n) (m : ℕ) :
-    shiftSite (MPSChainTensor.cyclicSucc s) m = shiftSite s (m + 1) := by
-  have h1 : shiftSite s 1 = MPSChainTensor.cyclicSucc s := rfl
+    shiftSite (finRotate n s) m = shiftSite s (m + 1) := by
+  have h1 : shiftSite s 1 = finRotate n s := rfl
   rw [← h1, ← shiftSite_add, Nat.add_comm]
 
 theorem shiftSite_eq_add {n : ℕ} [NeZero n] (s : Fin n) (m : ℕ) :
@@ -267,8 +262,10 @@ theorem shiftSite_eq_add {n : ℕ} [NeZero n] (s : Fin n) (m : ℕ) :
   induction m with
   | zero => simp
   | succ m ih =>
-      rw [shiftSite_succ, MPSChainTensor.cyclicSucc_eq_add_one, ih, Nat.cast_add, Nat.cast_one,
-        add_assoc]
+      rw [shiftSite_succ,
+        show finRotate n (shiftSite s m) = shiftSite s m + 1 from
+          MPSChainTensor.cyclicSucc_eq_add_one _,
+        ih, Nat.cast_add, Nat.cast_one, add_assoc]
 
 theorem shiftSite_n {n : ℕ} [NeZero n] (s : Fin n) : shiftSite s n = s := by
   rw [shiftSite_eq_add, Fin.natCast_self, add_zero]
@@ -305,7 +302,7 @@ def arcWordAppend {n : ℕ} {d : Fin n → ℕ} {s : Fin n} {m₁ m₂ : ℕ}
 
 /-- Prepend a single site letter to an arc word starting at the cyclic successor. -/
 def arcWordCons {n : ℕ} {d : Fin n → ℕ} {s : Fin n} {m : ℕ}
-    (i : Fin (d s)) (w : ArcWord d (MPSChainTensor.cyclicSucc s) m) :
+    (i : Fin (d s)) (w : ArcWord d (finRotate n s) m) :
     ArcWord d s (m + 1)
   | ⟨0, _⟩ => i
   | ⟨k + 1, hk⟩ =>
@@ -317,7 +314,7 @@ def arcWordInit {n : ℕ} {d : Fin n → ℕ} {s : Fin n} {m : ℕ}
 
 /-- Drop the first letter of a nonempty arc word. -/
 def arcWordTail {n : ℕ} {d : Fin n → ℕ} {s : Fin n} {m : ℕ}
-    (w : ArcWord d s (m + 1)) : ArcWord d (MPSChainTensor.cyclicSucc s) m :=
+    (w : ArcWord d s (m + 1)) : ArcWord d (finRotate n s) m :=
   fun j => Fin.cast (congrArg d (shiftSite_succ' s j.val).symm) (w j.succ)
 
 /-- Append a single letter at the end of an arc word. -/
@@ -406,7 +403,7 @@ theorem arcEval_rebase {n : ℕ} {d D : Fin n → ℕ} (A : VaryingChainTensor d
 private theorem siteMat_congr_site {n : ℕ} {d D : Fin n → ℕ} (A : VaryingChainTensor d D)
     {s₁ s₂ : Fin n} (hs : s₁ = s₂) (i : Fin (d s₂)) :
     A s₁ (Fin.cast (congrArg d hs.symm) i) =
-      matReindex (congrArg D hs.symm) (congrArg (fun t => D (MPSChainTensor.cyclicSucc t)) hs.symm)
+      matReindex (congrArg D hs.symm) (congrArg (fun t => D (finRotate n t)) hs.symm)
         (A s₂ i) := by
   subst hs; simp [matReindex]
 
@@ -449,10 +446,10 @@ theorem arcEval_append {n : ℕ} {d D : Fin n → ℕ} (A : VaryingChainTensor d
 
 /-- Peeling off the leftmost site matrix of an arc product. -/
 theorem arcEval_cons {n : ℕ} {d D : Fin n → ℕ} (A : VaryingChainTensor d D) (s : Fin n) {m : ℕ}
-    (i : Fin (d s)) (w : ArcWord d (MPSChainTensor.cyclicSucc s) m) :
+    (i : Fin (d s)) (w : ArcWord d (finRotate n s) m) :
     matReindex rfl (congrArg D (shiftSite_succ' s m).symm)
         (arcEval A s (m + 1) (arcWordCons i w)) =
-      A s i * arcEval A (MPSChainTensor.cyclicSucc s) m w := by
+      A s i * arcEval A (finRotate n s) m w := by
   let w₁ : ArcWord d s 1 := fun j => Fin.cast (congrArg d (by
     have hj : j.val = 0 := Nat.lt_one_iff.mp j.isLt; rw [hj, shiftSite_zero])) i
   have h1 : arcEval A s 1 w₁ = A s i := by
@@ -476,7 +473,7 @@ theorem arcEval_cons {n : ℕ} {d D : Fin n → ℕ} (A : VaryingChainTensor d D
 theorem arcEval_head_tail {n : ℕ} {d D : Fin n → ℕ} (A : VaryingChainTensor d D) (s : Fin n)
     {m : ℕ} (w : ArcWord d s (m + 1)) :
     matReindex rfl (congrArg D (shiftSite_succ' s m).symm) (arcEval A s (m + 1) w) =
-      A s (w 0) * arcEval A (MPSChainTensor.cyclicSucc s) m (arcWordTail w) := by
+      A s (w 0) * arcEval A (finRotate n s) m (arcWordTail w) := by
   conv_lhs => rw [← arcWordCons_head_tail w]
   exact arcEval_cons A s (w 0) (arcWordTail w)
 
@@ -495,8 +492,82 @@ def coeff {d D : Fin n → ℕ} (A : VaryingChainTensor d D)
     (σ : (k : Fin n) → Fin (d k)) : ℂ :=
   Matrix.trace (cycleEval A (0 : Fin n) (arcWordOfConfig σ))
 
+/-- The closed-chain coefficient expands as the sum over cyclic virtual paths around the ring. -/
+theorem coeff_eq_sum_cyclic {d D : Fin n → ℕ} (A : VaryingChainTensor d D)
+    (σ : (k : Fin n) → Fin (d k)) :
+    coeff A σ = ∑ α : (k : Fin n) → Fin (D k), ∏ k, A k (σ k) (α k) (α (finRotate n k)) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
+  have htr : coeff A σ = ∑ a : Fin (D (shiftSite (0 : Fin (m + 1)) 0)),
+      Kraus.Chain.eval
+        (fun j => Fin (d (shiftSite (0 : Fin (m + 1)) j)))
+        (fun j => Fin (D (shiftSite (0 : Fin (m + 1)) j)))
+        (fun j => A (shiftSite (0 : Fin (m + 1)) j.val))
+        (arcWordOfConfig σ) a
+        ((finCongr (congrArg D (shiftSite_n (0 : Fin (m + 1)))).symm) a) := rfl
+  rw [htr, Kraus.Chain.sum_diag_eval_eq_sum_cyclic
+    (fun j => Fin (d (shiftSite (0 : Fin (m + 1)) j)))
+    (fun j => Fin (D (shiftSite (0 : Fin (m + 1)) j)))
+    (fun j => A (shiftSite (0 : Fin (m + 1)) j.val))
+    (arcWordOfConfig σ)
+    (finCongr (congrArg D (shiftSite_n (0 : Fin (m + 1)))).symm)]
+  let e : ((k : Fin (m + 1)) → Fin (D (shiftSite (0 : Fin (m + 1)) k.val))) ≃
+      ((k : Fin (m + 1)) → Fin (D k)) :=
+    Equiv.piCongrRight fun k => finCongr (congrArg D (shiftSite_zero_val k))
+  refine Fintype.sum_equiv e _ _ fun g => Finset.prod_congr rfl fun k _ => ?_
+  have hsk : shiftSite (0 : Fin (m + 1)) k.val = k := shiftSite_zero_val k
+  have hsk1 : shiftSite (0 : Fin (m + 1)) (k.val + 1) = finRotate (m + 1) k := by
+    rw [shiftSite_succ, hsk]
+  have hsnoc : ∀ (j : Fin (m + 2)),
+      (Fin.snoc (α := fun q : Fin (m + 2) => Fin (D (shiftSite (0 : Fin (m + 1)) q.val))) g
+        ((finCongr (congrArg D (shiftSite_n (0 : Fin (m + 1)))).symm)
+          (g ⟨0, Nat.succ_pos m⟩)) j).val =
+      if h : j.val < m + 1 then (g ⟨j.val, h⟩).val else (g ⟨0, Nat.succ_pos m⟩).val := by
+    intro j
+    refine Fin.lastCases ?_ (fun p => ?_) j
+    · simp [Fin.snoc_last]
+      rfl
+    · simp [Fin.snoc_castSucc, p.isLt]
+  have hrot_val : (Fin.snoc
+      (α := fun q : Fin (m + 2) => Fin (D (shiftSite (0 : Fin (m + 1)) q.val))) g
+      ((finCongr (congrArg D (shiftSite_n (0 : Fin (m + 1)))).symm)
+        (g ⟨0, Nat.succ_pos m⟩)) k.succ).val = (e g (finRotate (m + 1) k)).val := by
+    rw [hsnoc k.succ]
+    simp only [Fin.val_succ, e, Equiv.piCongrRight_apply]
+    by_cases hk : k.val + 1 < m + 1
+    · rw [dite_eq_left hk]
+      have hrot : finRotate (m + 1) k = ⟨k.val + 1, hk⟩ := by
+        apply Fin.ext
+        cases m with
+        | zero => omega
+        | succ m' => simp [finRotate_apply, Fin.val_add, Nat.mod_eq_of_lt hk]
+      rw [hrot]; rfl
+    · rw [dite_eq_right hk]
+      have hrot : finRotate (m + 1) k = ⟨0, Nat.succ_pos m⟩ := by
+        apply Fin.ext
+        cases m with
+        | zero => simp [Fin.eq_zero]
+        | succ m' =>
+          have hkv : k.val = m' + 1 := by omega
+          simp [finRotate_apply, Fin.val_add, hkv]
+      rw [hrot]; rfl
+  have hentry : ∀ {s₁ s₂ : Fin (m + 1)} (hs : s₁ = s₂)
+      (i₁ : Fin (d s₁)) (i₂ : Fin (d s₂)) (_ : i₁.val = i₂.val)
+      (a₁ : Fin (D s₁)) (a₂ : Fin (D s₂)) (_ : a₁.val = a₂.val)
+      (b₁ : Fin (D (finRotate (m + 1) s₁))) (b₂ : Fin (D (finRotate (m + 1) s₂)))
+      (_ : b₁.val = b₂.val),
+      A s₁ i₁ a₁ b₁ = A s₂ i₂ a₂ b₂ := by
+    intro s₁ s₂ hs i₁ i₂ hi a₁ a₂ ha b₁ b₂ hb
+    subst hs
+    rw [Fin.ext hi, Fin.ext ha, Fin.ext hb]
+  exact hentry hsk _ _ rfl _ _ rfl _ _ hrot_val
+
+/-- On a `VaryingBondChain`, `VaryingChainTensor.coeff` agrees with `VaryingBondChain.coeff`. -/
+theorem coeff_varyingBondChain {d D : ℕ} (A : VaryingBondChain d D n) (σ : Fin n → Fin d) :
+    coeff (d := fun _ : Fin n => d) (D := A.bondDim) A.tensor σ = A.coeff σ := by
+  rw [coeff_eq_sum_cyclic, A.coeff_eq_sum_cyclic]
+
 private def rotateCycleWord {d : Fin n → ℕ} (s : Fin n) (w : ArcWord d s n) :
-    ArcWord d (MPSChainTensor.cyclicSucc s) n :=
+    ArcWord d (finRotate n s) n :=
   let hm : n = (n - 1) + 1 := by have := NeZero.pos n; omega
   let w' : ArcWord d s ((n - 1) + 1) := arcWordCast hm w
   arcWordCast hm.symm
@@ -507,29 +578,29 @@ private def rotateCycleWord {d : Fin n → ℕ} (s : Fin n) (w : ArcWord d s n) 
 private theorem trace_cycleEval_rotate {d D : Fin n → ℕ} (A : VaryingChainTensor d D)
     (s : Fin n) (w : ArcWord d s n) :
     Matrix.trace (cycleEval A s w) =
-      Matrix.trace (cycleEval A (MPSChainTensor.cyclicSucc s) (rotateCycleWord s w)) := by
+      Matrix.trace (cycleEval A (finRotate n s) (rotateCycleWord s w)) := by
   have hm : n = (n - 1) + 1 := by have := NeZero.pos n; omega
   let w' : ArcWord d s ((n - 1) + 1) := arcWordCast hm w
   let i0 : Fin (d s) := w' 0
   have hw_eq : w = arcWordCast hm.symm w' := funext fun j => by simp [w', arcWordCast]
-  have hhs : shiftSite (MPSChainTensor.cyclicSucc s) (n - 1) = s := by
+  have hhs : shiftSite (finRotate n s) (n - 1) = s := by
     rw [shiftSite_succ', ← hm, shiftSite_n]
   have hLHS : cycleEval A s w =
       A s i0 * matReindex rfl (congrArg D hhs)
-        (arcEval A (MPSChainTensor.cyclicSucc s) (n - 1) (arcWordTail w')) := by
+        (arcEval A (finRotate n s) (n - 1) (arcWordTail w')) := by
     rw [hw_eq, cycleEval, arcEval_cast, matReindex_trans, matReindex_mul_right,
       ← arcEval_head_tail A s w', matReindex_trans]
-  have hRHS : cycleEval A (MPSChainTensor.cyclicSucc s) (rotateCycleWord s w) =
+  have hRHS : cycleEval A (finRotate n s) (rotateCycleWord s w) =
       matReindex rfl (congrArg D hhs)
-          (arcEval A (MPSChainTensor.cyclicSucc s) (n - 1) (arcWordTail w')) *
+          (arcEval A (finRotate n s) (n - 1) (arcWordTail w')) *
         A s i0 := by
-    change matReindex rfl (congrArg D (shiftSite_n (MPSChainTensor.cyclicSucc s)))
-      (arcEval A (MPSChainTensor.cyclicSucc s) n
+    change matReindex rfl (congrArg D (shiftSite_n (finRotate n s)))
+      (arcEval A (finRotate n s) n
         (arcWordCast hm.symm
           (arcWordSnoc (arcWordTail w') (Fin.cast (congrArg d hhs.symm) i0)))) = _
     rw [arcEval_cast, matReindex_trans, arcEval_snoc, siteMat_congr_site A hhs i0,
       ← matReindex_mul rfl (congrArg D hhs)
-        (congrArg (fun t => D (MPSChainTensor.cyclicSucc t)) hhs),
+        (congrArg (fun t => D (finRotate n t)) hhs),
       matReindex_trans, matReindex_mul_right]
     simp
   rw [hLHS, hRHS, Matrix.trace_mul_comm]
@@ -540,12 +611,12 @@ theorem trace_cycleEval_eq_of_coeff_eq {d D_A D_B : Fin n → ℕ}
     {A : VaryingChainTensor d D_A} {B : VaryingChainTensor d D_B}
     (hAB : ∀ σ, coeff A σ = coeff B σ) (s : Fin n) (w : ArcWord d s n) :
     Matrix.trace (cycleEval A s w) = Matrix.trace (cycleEval B s w) := by
-  have hrot_inv : ∀ (t : Fin n) (u : ArcWord d (MPSChainTensor.cyclicSucc t) n),
+  have hrot_inv : ∀ (t : Fin n) (u : ArcWord d (finRotate n t) n),
       ∃ v : ArcWord d t n, rotateCycleWord t v = u := by
     intro t u
     have hm : n = (n - 1) + 1 := by have := NeZero.pos n; omega
-    let u' : ArcWord d (MPSChainTensor.cyclicSucc t) ((n - 1) + 1) := arcWordCast hm u
-    have hhs : shiftSite (MPSChainTensor.cyclicSucc t) (n - 1) = t := by
+    let u' : ArcWord d (finRotate n t) ((n - 1) + 1) := arcWordCast hm u
+    have hhs : shiftSite (finRotate n t) (n - 1) = t := by
       rw [shiftSite_succ', ← hm, shiftSite_n]
     let v : ArcWord d t n :=
       arcWordCast hm.symm
@@ -618,18 +689,18 @@ theorem IsWindowInjective.arc_span {d D : Fin n → ℕ} {A : VaryingChainTensor
   | succ m hLm IH =>
       apply eq_top_of_rect_trace_separating
       intro R hR
-      let R' : Matrix (Fin (D (shiftSite (MPSChainTensor.cyclicSucc s) m))) (Fin (D s)) ℂ :=
+      let R' : Matrix (Fin (D (shiftSite (finRotate n s) m))) (Fin (D s)) ℂ :=
         matReindex (congrArg D (shiftSite_succ' s m).symm) rfl R
       have hRA : ∀ i : Fin (d s), R' * A s i = 0 := fun i => by
-        apply eq_of_trace_pairing_span_rect (F := arcEval A (MPSChainTensor.cyclicSucc s) m)
-          (IH (MPSChainTensor.cyclicSucc s)) (N := 0)
+        apply eq_of_trace_pairing_span_rect (F := arcEval A (finRotate n s) m)
+          (IH (finRotate n s)) (N := 0)
         intro u
         rw [Matrix.zero_mul, Matrix.trace_zero]
         have hmem := hR (arcEval A s (m + 1) (arcWordCons i u))
           (Submodule.subset_span ⟨arcWordCons i u, rfl⟩)
         have hcons := arcEval_cons A s i u
-        calc Matrix.trace ((R' * A s i) * arcEval A (MPSChainTensor.cyclicSucc s) m u)
-            = Matrix.trace ((A s i * arcEval A (MPSChainTensor.cyclicSucc s) m u) * R') := by
+        calc Matrix.trace ((R' * A s i) * arcEval A (finRotate n s) m u)
+            = Matrix.trace ((A s i * arcEval A (finRotate n s) m u) * R') := by
                 rw [Matrix.mul_assoc, Matrix.trace_mul_comm]
           _ = Matrix.trace (matReindex rfl (congrArg D (shiftSite_succ' s m).symm)
                 (arcEval A s (m + 1) (arcWordCons i u)) * R') := by rw [← hcons]

@@ -35,6 +35,14 @@ open MPTensor
 
 open scoped BigOperators Matrix
 
+/-- A site-dependent periodic MPS chain on `n` sites with local physical dimensions
+`d : Fin n → ℕ` and bond dimensions `D : Fin n → ℕ`: site `k` carries rectangular matrices
+`A_k^i` of size `D k × D (finRotate n k)` (arXiv:1804.04964, Section `normal_alt`,
+lines 1915--2255 of `Papers/1804.04964/paper_normal.tex`; arXiv:2307.01696, paragraph
+"Inhomogeneous short-range correlated MPS"). -/
+abbrev VaryingChainTensor {n : ℕ} (d D : Fin n → ℕ) : Type :=
+  (k : Fin n) → Fin (d k) → Matrix (Fin (D k)) (Fin (D (finRotate n k))) ℂ
+
 /-- A periodic chain of tensors on a ring of `N` sites with **bond dimensions at most `D`**: the
 bond `k`, to the left of site `k`, has dimension `D_k ≤ D`, and site `k` carries the rectangular
 matrices `A_k^i` of size `D_k × D_{k+1}`, indices taken cyclically.
@@ -48,7 +56,7 @@ structure VaryingBondChain (d D N : ℕ) where
   short-range correlated MPS", matrix product states "with bond dimension at most `D`". -/
   bondDim_le : ∀ k, bondDim k ≤ D
   /-- The rectangular matrix of a site and a physical index. -/
-  tensor : ∀ k : Fin N, Fin d → Matrix (Fin (bondDim k)) (Fin (bondDim (finRotate N k))) ℂ
+  tensor : VaryingChainTensor (fun _ : Fin N => d) bondDim
 
 namespace VaryingBondChain
 

@@ -26,7 +26,7 @@ Section `normal_alt` (Lemma 5 and Theorem `thm:1d_normal_alt`, lines 1915--2295 
   `D_A k = D_B k` at every bond `k : Fin n`.
 * `TNLean.PEPS.fundamentalTheorem_varyingNormalMPSChain_of_overlap`: varying-dimension
   site-dependent normal MPS Fundamental Theorem at `n ≥ 2L + 1`.
-* `TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_varying`: recovery of
+* `TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap`: recovery of
   `MPSChainTensor.GaugeEquiv` for uniform-dimension site-dependent chains.
 -/
 
@@ -257,7 +257,7 @@ private theorem insertedArc_step {d D : Fin n → ℕ} (A : VaryingChainTensor d
       rw [← hdrop_last]
       have : ∀ {s₁ s₂ : Fin n} (hs : s₁ = s₂) (i : Fin (d s₂)),
           A s₂ i = matReindex (congrArg D hs)
-            (congrArg (fun t => D (MPSChainTensor.cyclicSucc t)) hs)
+            (congrArg (fun t => D (finRotate n t)) hs)
             (A s₁ (Fin.cast (congrArg d hs.symm) i)) := by rintro s₁ _ rfl i; simp [matReindex]
       exact this hsj _
     rw [hA_last, matReindex_mul, ← hdrop_init, ← arcEval_succ']
@@ -352,7 +352,7 @@ private theorem exists_insertion_image {d D_A D_B : Fin n → ℕ}
         have hcp : T (shiftSite r (L + j)) uL * pM T =
             matReindex rfl (congrArg D hs2) (arcEval T (shiftSite r (L + j)) (q + 1) post') := by
           change T (shiftSite r (L + j)) uL * matReindex rfl _
-            (arcEval T (MPSChainTensor.cyclicSucc (shiftSite r (L + j))) q post) = _
+            (arcEval T (finRotate n (shiftSite r (L + j))) q post) = _
           rw [matReindex_mul_right, ← arcEval_cons T (shiftSite r (L + j)) uL post,
             matReindex_trans]
         rw [← hcp]; simp only [Matrix.mul_assoc]
@@ -511,6 +511,22 @@ theorem exists_insertionAlgEquiv {d D_A D_B : Fin n → ℕ} {L : ℕ}
       eq_of_trace_pairing_span_rect (hA.cycleEval_span hL (by omega) hDA k) fun w => by
         rw [AlgHom.comp_apply, AlgHom.id_apply, ← hΨ (Φ X) w, ← hΦ X w]), hΦ⟩
 
+/-- **Uniqueness of the bond-insertion homomorphism** (arXiv:1804.04964, Lemma 5,
+lines 1940--1960 and 2211--2255): the full-cycle trace identity determines `Φ` uniquely. -/
+theorem insertionHom_unique {d D_A D_B : Fin n → ℕ} {L : ℕ}
+    (hL : 0 < L) (hn : L ≤ n) (hDB : ∀ k, 0 < D_B k)
+    {A : VaryingChainTensor d D_A} {B : VaryingChainTensor d D_B}
+    (hB : IsWindowInjective B L) (k : Fin n)
+    {Φ₁ Φ₂ : Matrix (Fin (D_A k)) (Fin (D_A k)) ℂ →ₐ[ℂ] Matrix (Fin (D_B k)) (Fin (D_B k)) ℂ}
+    (h₁ : ∀ X (w : ArcWord d k n),
+      Matrix.trace (X * cycleEval A k w) = Matrix.trace (Φ₁ X * cycleEval B k w))
+    (h₂ : ∀ X (w : ArcWord d k n),
+      Matrix.trace (X * cycleEval A k w) = Matrix.trace (Φ₂ X * cycleEval B k w)) :
+    Φ₁ = Φ₂ :=
+  AlgHom.ext fun X =>
+    eq_of_trace_pairing_span_rect (hB.cycleEval_span hL hn hDB k) fun w =>
+      (h₁ X w).symm.trans (h₂ X w)
+
 /-- **Unconditional automatic bond-dimension equality at `n ≥ 2L + 1`** (arXiv:1804.04964,
 Section `normal_alt`, Lemma 5 and Section 3, lines 582--584). -/
 theorem bondDim_eq_of_sameState {d D_A D_B : Fin n → ℕ} {L : ℕ}
@@ -527,7 +543,7 @@ theorem bondDim_eq_of_sameState {d D_A D_B : Fin n → ℕ} {L : ℕ}
 /-- Reindex a varying-dimension chain along a bond-dimension equality `hD : ∀ k, D₁ k = D₂ k`. -/
 def reindexBondDim {d D₁ D₂ : Fin n → ℕ} (hD : ∀ k, D₁ k = D₂ k)
     (B : VaryingChainTensor d D₂) : VaryingChainTensor d D₁ :=
-  fun k i => matReindex (hD k).symm (hD (MPSChainTensor.cyclicSucc k)).symm (B k i)
+  fun k i => matReindex (hD k).symm (hD (finRotate n k)).symm (B k i)
 
 omit [NeZero n] in
 theorem arcEval_reindexBondDim {d D₁ D₂ : Fin n → ℕ} (hD : ∀ k, D₁ k = D₂ k)
@@ -685,7 +701,7 @@ omit [NeZero n] in
 private theorem arcEval_eq_smul_conj_of_letter {d D : Fin n → ℕ}
     {A B : VaryingChainTensor d D} {Z : (k : Fin n) → GL (Fin (D k)) ℂ} {μ : Fin n → ℂ}
     (hrel : ∀ (k : Fin n) (i : Fin (d k)),
-      B k i = μ k • (glMat (Z k) * A k i * glInv (Z (MPSChainTensor.cyclicSucc k))))
+      B k i = μ k • (glMat (Z k) * A k i * glInv (Z (finRotate n k))))
     (s : Fin n) (m : ℕ) (w : ArcWord d s m) :
     arcEval B s m w = (∏ j ∈ Finset.range m, μ (shiftSite s j)) •
       (glMat (Z s) * arcEval A s m w * glInv (Z (shiftSite s m))) := by
@@ -706,22 +722,22 @@ private theorem exists_gaugeEquiv_of_sameBondDim {d D : Fin n → ℕ} {L : ℕ}
     (hAB : ∀ σ, coeff A σ = coeff B σ) :
     ∃ Z : (k : Fin n) → GL (Fin (D k)) ℂ,
       ∀ (k : Fin n) (i : Fin (d k)),
-        B k i = glMat (Z k) * A k i * glInv (Z (MPSChainTensor.cyclicSucc k)) := by
+        B k i = glMat (Z k) * A k i * glInv (Z (finRotate n k)) := by
   classical
   choose Z hZ using fun k => exists_conjugation_of_sameBondDim hL hn hD hA hB hAB k
   choose c₁ hc₁0 hc₁ using fun k =>
     exists_window_covariance hL hD hA hB hZ (m := L + 1) (by omega) (by omega) k
   choose c₂ hc₂0 hc₂ using fun k =>
     exists_window_covariance hL hD hA hB hZ (m := L) le_rfl (by omega) k
-  let μ : Fin n → ℂ := fun k => c₁ k / c₂ (MPSChainTensor.cyclicSucc k)
+  let μ : Fin n → ℂ := fun k => c₁ k / c₂ (finRotate n k)
   have hμ0 : ∀ k, μ k ≠ 0 := fun k => div_ne_zero (hc₁0 k) (hc₂0 _)
   have hZcast : ∀ {s₁ s₂ : Fin n} (hs : s₁ = s₂),
       matReindex (congrArg D hs) (congrArg D hs) (glInv (Z s₁)) = glInv (Z s₂) := by
     rintro s₁ _ rfl; simp [matReindex]
   have hrel : ∀ (k : Fin n) (i : Fin (d k)),
-      B k i = μ k • (glMat (Z k) * A k i * glInv (Z (MPSChainTensor.cyclicSucc k))) := by
+      B k i = μ k • (glMat (Z k) * A k i * glInv (Z (finRotate n k))) := by
     intro k i
-    let k' := MPSChainTensor.cyclicSucc k
+    let k' := finRotate n k
     have hstrip : c₂ k' • (B k i * glMat (Z k')) = c₁ k • (glMat (Z k) * A k i) := by
       apply eq_of_mul_span_right_rect (hD (shiftSite k' L)) (hA k')
       intro w
@@ -786,14 +802,14 @@ private theorem exists_gaugeEquiv_of_sameBondDim {d D : Fin n → ℕ} {L : ℕ}
     fun k i => ?_⟩
   change B k i =
     ((∏ j ∈ Finset.range k.val, μ (shiftSite (0 : Fin n) j))⁻¹ • glMat (Z k)) * A k i *
-    ((∏ j ∈ Finset.range (MPSChainTensor.cyclicSucc k).val, μ (shiftSite (0 : Fin n) j)) •
-      glInv (Z (MPSChainTensor.cyclicSucc k)))
+    ((∏ j ∈ Finset.range (finRotate n k).val, μ (shiftSite (0 : Fin n) j)) •
+      glInv (Z (finRotate n k)))
   rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
   have hscal : (∏ j ∈ Finset.range k.val, μ (shiftSite (0 : Fin n) j))⁻¹ *
-      (∏ j ∈ Finset.range (MPSChainTensor.cyclicSucc k).val, μ (shiftSite (0 : Fin n) j)) =
+      (∏ j ∈ Finset.range (finRotate n k).val, μ (shiftSite (0 : Fin n) j)) =
       μ k := by
     obtain ⟨m', hm'⟩ : ∃ m', n = m' + 1 := ⟨n - 1, by have := NeZero.pos n; omega⟩
-    rw [show (MPSChainTensor.cyclicSucc k).val = (k.val + 1) % n by
+    rw [show (finRotate n k).val = (k.val + 1) % n by
       subst hm'; exact MPSChainTensor.cyclicSucc_val k]
     by_cases hwrap : k.val + 1 < n
     · rw [Nat.mod_eq_of_lt hwrap, Finset.prod_range_succ, inv_mul_cancel_left₀ (hν0 k.val),
@@ -824,6 +840,13 @@ theorem arcEval_eq_mpsChainArcEval {d D : ℕ} (A : MPSChainTensor (Fin d) (Fin 
       rw [hsnoc, MPSChainTensor.arcEval_append, List.length_ofFn, MPSChainTensor.arcEval_cons,
         MPSChainTensor.arcEval_nil, Matrix.mul_one]
       congr 1; rw [shiftSite_eq_add, Nat.cast_add, Fin.cast_val_eq_self]
+
+/-- On a constant chain, varying-dimension arc evaluation agrees with `Kraus.evalWord`. -/
+theorem arcEval_const {d D : ℕ} (B : MPSTensor d D) (s : Fin n) (m : ℕ)
+    (w : ArcWord (fun _ : Fin n => d) s m) :
+    arcEval (d := fun _ => d) (D := fun _ => D) (fun _ : Fin n => B) s m w =
+      Kraus.evalWord B (List.ofFn w) := by
+  rw [arcEval_eq_mpsChainArcEval, MPSChainTensor.arcEval_const]
 
 theorem coeff_eq_mpsChainCoeff {d D : ℕ} (A : MPSChainTensor (Fin d) (Fin D) n)
     (σ : Fin n → Fin d) :
@@ -864,24 +887,24 @@ theorem fundamentalTheorem_varyingNormalMPSChain_of_overlap {n L : ℕ} [NeZero 
     (hAB : ∀ σ, VaryingChainTensor.coeff A σ = VaryingChainTensor.coeff B σ) :
     ∃ (hD : ∀ k : Fin n, D_A k = D_B k) (Z : (k : Fin n) → GL (Fin (D_A k)) ℂ),
       ∀ (k : Fin n) (i : Fin (d k)),
-        B k i = VaryingChainTensor.matReindex (hD k) (hD (MPSChainTensor.cyclicSucc k))
+        B k i = VaryingChainTensor.matReindex (hD k) (hD (finRotate n k))
           ((Z k : Matrix (Fin (D_A k)) (Fin (D_A k)) ℂ) * A k i *
-            (((Z (MPSChainTensor.cyclicSucc k))⁻¹ :
-              GL (Fin (D_A (MPSChainTensor.cyclicSucc k))) ℂ) :
-              Matrix (Fin (D_A (MPSChainTensor.cyclicSucc k)))
-                (Fin (D_A (MPSChainTensor.cyclicSucc k))) ℂ)) := by
+            (((Z (finRotate n k))⁻¹ :
+              GL (Fin (D_A (finRotate n k))) ℂ) :
+              Matrix (Fin (D_A (finRotate n k)))
+                (Fin (D_A (finRotate n k))) ℂ)) := by
   have hD : ∀ k : Fin n, D_A k = D_B k := bondDim_eq_of_sameState hL hn hDA hDB hA hB hAB
   let B' : VaryingChainTensor d D_A := reindexBondDim hD B
   obtain ⟨Z, hZ⟩ := exists_gaugeEquiv_of_sameBondDim hL hn hDA A B' hA
     (isWindowInjective_reindexBondDim hD hB) (fun σ => by rw [coeff_reindexBondDim]; exact hAB σ)
   refine ⟨hD, Z, fun k i => ?_⟩
-  have hki := congrArg (matReindex (hD k) (hD (MPSChainTensor.cyclicSucc k))) (hZ k i)
+  have hki := congrArg (matReindex (hD k) (hD (finRotate n k))) (hZ k i)
   simpa [B', reindexBondDim, matReindex_trans] using hki
 
-/-- **Recovery of equal-dimension site-dependent normal MPS gauge equivalence at `n ≥ 2L + 1`**
+/-- **Fundamental Theorem for site-dependent normal closed chains at `n ≥ 2L + 1`**
 (specialization of `TNLean.PEPS.fundamentalTheorem_varyingNormalMPSChain_of_overlap` to
 uniform physical dimension `d` and uniform bond dimension `D`). -/
-theorem fundamentalTheorem_normalMPSChain_of_varying {n L d D : ℕ} [NeZero n]
+theorem fundamentalTheorem_normalMPSChain_of_overlap {n L d D : ℕ} [NeZero n]
     (hL : 0 < L) (hn : 2 * L + 1 ≤ n) (hD : 0 < D)
     (A B : MPSChainTensor (Fin d) (Fin D) n)
     (hA : MPSChainTensor.IsWindowInjective A L) (hB : MPSChainTensor.IsWindowInjective B L)

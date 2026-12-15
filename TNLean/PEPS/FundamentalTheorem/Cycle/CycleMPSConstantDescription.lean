@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Algebra.Combinatorics.IndexInduction
+import TNLean.MPS.Tensor.Chain.TranslationInvariance
 import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSChainOverlapCapstone
+import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapCapstone
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleShiftBondUniformity
 
 import Mathlib.FieldTheory.IsAlgClosed.Basic
@@ -117,7 +119,7 @@ theorem Tensor.stateCoeff_reindexMPSChain
   refine (Fintype.sum_equiv
     (Equiv.arrowCongr (cycleEdgeEquiv hn).symm (Equiv.refl (Fin D)))
     (fun eta : VirtualConfig (reindexTensor A hDim) =>
-      ∏ v : Fin n, (reindexTensor A hDim).component v (fun ie => eta ie.1) (sigma v))
+      ∏ v : Fin n, (reindexTensor A hDim).component v (fun ie => eta ie.val) (sigma v))
     (fun g : Fin n → Fin D =>
       ∏ v : Fin n, (A.reindexMPSChain hn hDim) v (sigma v) (g (v - 1)) (g v))
     (fun eta => Finset.prod_congr rfl fun v _ => by
@@ -125,13 +127,13 @@ theorem Tensor.stateCoeff_reindexMPSChain
           ((Equiv.arrowCongr (cycleEdgeEquiv hn).symm (Equiv.refl (Fin D))) eta) w =
             eta (cycleSuccEdge hn w) := rfl
       rw [hedge (v - 1), hedge v]
-      change (reindexTensor A hDim).component v (fun ie => eta ie.1) (sigma v) =
+      change (reindexTensor A hDim).component v (fun ie => eta ie.val) (sigma v) =
         (reindexTensor A hDim).component v
           ((cycleIncidentPairEquiv (D := D) hn v).symm
             (eta (cycleSuccEdge hn (v - 1)), eta (cycleSuccEdge hn v))) (sigma v)
       congr 1
       exact ((cycleIncidentPairEquiv (D := D) hn v).symm_apply_apply
-        (fun ie => eta ie.1)).symm)).trans
+        (fun ie => eta ie.val)).symm)).trans
     (Fintype.sum_equiv
       (Equiv.arrowCongr (Equiv.subRight (1 : Fin n)).symm (Equiv.refl (Fin D)))
       (fun g : Fin n → Fin D =>
@@ -192,6 +194,129 @@ theorem Tensor.isCyclicShiftInvariantState_reindexMPSChain
   have hrotate (v : Fin n) :
       (cycleRotate hn).symm v = (finRotate n).symm v := rfl
   simpa only [hrotate] using h
+
+/-- **Fundamental Theorem for injective closed MPS chains** (arXiv:1804.04964,
+Theorem `thm:inj_MPS`, lines 688--725), in the uniform physical- and
+bond-dimension setting.
+
+Two site-dependent injective MPS chains on `n ≥ 3` sites which generate the
+same closed-chain state are cyclically gauge equivalent. This is the `L = 1`
+specialization of `TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap`. -/
+theorem fundamentalTheorem_injectiveMPSChain_of_sameState {n d D : ℕ} [NeZero n]
+    (hn : 3 ≤ n) (hD : 0 < D) (A B : MPSChainTensor (Fin d) (Fin D) n) (hA : IsInjective A)
+    (hB : IsInjective B) (hAB : MPSChainTensor.SameState A B) : MPSChainTensor.GaugeEquiv A B :=
+  fundamentalTheorem_normalMPSChain_of_overlap (hL := Nat.zero_lt_one)
+    (hn := by simpa using hn) hD A B
+    (isWindowInjective_one_of_isInjective hA)
+    (isWindowInjective_one_of_isInjective hB) hAB
+
+/-- **Uniqueness of the injective closed-chain gauge**, the uniqueness clause
+of arXiv:1804.04964, Theorem `thm:inj_MPS`, line 724.
+
+If two cyclic gauge families relate the same injective chain `A` to `B`, then
+they differ by one nonzero scalar, independent of the bond. -/
+theorem fundamentalTheorem_injectiveMPSChain_gauge_unique {n d D : ℕ} [NeZero n]
+    (hD : 0 < D) (A B : MPSChainTensor (Fin d) (Fin D) n) (hA : IsInjective A)
+    (Z Z' : Fin n → GL (Fin D) ℂ)
+    (hZ : ∀ (k : Fin n) (i : Fin d),
+      B k i = (Z k : Matrix (Fin D) (Fin D) ℂ) * A k i *
+        (((Z (cyclicSucc k))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))
+    (hZ' : ∀ (k : Fin n) (i : Fin d),
+      B k i = (Z' k : Matrix (Fin D) (Fin D) ℂ) * A k i *
+        (((Z' (cyclicSucc k))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) :
+    ∃ c : ℂˣ, ∀ k : Fin n, (Z' k : Matrix (Fin D) (Fin D) ℂ) =
+      (c : ℂ) • (Z k : Matrix (Fin D) (Fin D) ℂ) := by
+  classical
+  let : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
+  let C : Fin n → GL (Fin D) ℂ := fun k => (Z k)⁻¹ * Z' k
+  have hinter : ∀ (k : Fin n) (i : Fin d),
+      (C k : Matrix (Fin D) (Fin D) ℂ) * A k i =
+        A k i * (C (k + 1) : Matrix (Fin D) (Fin D) ℂ) := by
+    intro k i
+    have hEq :
+        (Z k : Matrix (Fin D) (Fin D) ℂ) * A k i *
+            (((Z (cyclicSucc k))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) =
+        (Z' k : Matrix (Fin D) (Fin D) ℂ) * A k i *
+            (((Z' (cyclicSucc k))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) := by
+      rw [← hZ k i, hZ' k i]
+    have hcong := congrArg
+      (fun M : Matrix (Fin D) (Fin D) ℂ =>
+        (((Z k)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * M *
+          (Z' (k + 1) : Matrix (Fin D) (Fin D) ℂ)) hEq
+    simpa [C, Matrix.mul_assoc] using hcong.symm
+  have hmul_all : ∀ (k : Fin n) (M : Matrix (Fin D) (Fin D) ℂ),
+      M ∈ Submodule.span ℂ (Set.range (A k)) →
+        (C k : Matrix (Fin D) (Fin D) ℂ) * M =
+          M * (C (k + 1) : Matrix (Fin D) (Fin D) ℂ) := by
+    intro k M hM
+    induction hM using Submodule.span_induction with
+    | mem M hM => rcases hM with ⟨i, rfl⟩; exact hinter k i
+    | zero => simp
+    | add X Y _ _ hX hY => rw [Matrix.mul_add, Matrix.add_mul, hX, hY]
+    | smul a X _ hX => rw [Matrix.mul_smul, Matrix.smul_mul, hX]
+  have hCstep : ∀ k : Fin n,
+      (C k : Matrix (Fin D) (Fin D) ℂ) = (C (k + 1) : Matrix (Fin D) (Fin D) ℂ) := fun k => by
+    have hmem : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ Submodule.span ℂ (Set.range (A k)) := by
+      rw [hA k]; exact Submodule.mem_top
+    simpa using hmul_all k 1 hmem
+  have hC_eq_zero : ∀ k : Fin n,
+      (C k : Matrix (Fin D) (Fin D) ℂ) = (C 0 : Matrix (Fin D) (Fin D) ℂ) :=
+    Fin.cyclic_induction rfl (fun k hk => (hCstep k).symm.trans hk)
+  have hcommA0 : ∀ i : Fin d,
+      (C 0 : Matrix (Fin D) (Fin D) ℂ) * A 0 i =
+        A 0 i * (C 0 : Matrix (Fin D) (Fin D) ℂ) := fun i => by
+    have h := hinter 0 i; rw [hC_eq_zero (0 + 1)] at h; exact h
+  rcases Matrix.isScalar_of_commute_span_eq_top (Z := (C 0 : Matrix (Fin D) (Fin D) ℂ))
+      (Kraus.IsInjective.span_eq_top (hA 0)) (fun M hM => by
+        rcases hM with ⟨i, rfl⟩; exact hcommA0 i) with ⟨c, hc⟩
+  have hc_ne : c ≠ 0 := by
+    intro hc0
+    have hC0 : (C 0 : Matrix (Fin D) (Fin D) ℂ) = 0 := by rw [hc]; ext i j; simp [hc0]
+    have hmul : (C 0 : Matrix (Fin D) (Fin D) ℂ) *
+        (((C 0)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = 1 := by simp
+    rw [hC0, Matrix.zero_mul] at hmul
+    exact (one_ne_zero : (1 : Matrix (Fin D) (Fin D) ℂ) ≠ 0) hmul.symm
+  refine ⟨Units.mk0 c hc_ne, fun k => ?_⟩
+  calc
+    (Z' k : Matrix (Fin D) (Fin D) ℂ)
+        = (Z k : Matrix (Fin D) (Fin D) ℂ) * (C k : Matrix (Fin D) (Fin D) ℂ) := by simp [C]
+    _ = (Z k : Matrix (Fin D) (Fin D) ℂ) * (C 0 : Matrix (Fin D) (Fin D) ℂ) := by
+          rw [hC_eq_zero k]
+    _ = (Z k : Matrix (Fin D) (Fin D) ℂ) * Matrix.scalar (Fin D) c := by rw [hc]
+    _ = (Z k : Matrix (Fin D) (Fin D) ℂ) * (c • (1 : Matrix (Fin D) (Fin D) ℂ)) := by
+          rw [Matrix.smul_one_eq_diagonal, Matrix.scalar_apply]
+    _ = c • (Z k : Matrix (Fin D) (Fin D) ℂ) := by rw [Matrix.mul_smul, Matrix.mul_one]
+    _ = ((Units.mk0 c hc_ne : ℂˣ) : ℂ) • (Z k : Matrix (Fin D) (Fin D) ℂ) := by simp
+
+/-- **Cyclic-shift self-comparison for an injective closed MPS chain**
+(arXiv:1804.04964, Applications section, lines 1807--1824).
+
+If an injective site-dependent closed-chain MPS generates a state invariant
+under the cyclic shift of the local tensors, then the injective MPS
+Fundamental Theorem applied to the chain and its shifted copy supplies one
+invertible gauge per bond comparing the two families. -/
+theorem fundamentalTheorem_injectiveMPSChain_cyclicShift {n d D : ℕ} [NeZero n]
+    (hn : 3 ≤ n) (hD : 0 < D) (A : MPSChainTensor (Fin d) (Fin D) n) (hA : IsInjective A)
+    (hTI : IsCyclicShiftInvariantState A) : MPSChainTensor.GaugeEquiv A (cyclicShift A) :=
+  fundamentalTheorem_injectiveMPSChain_of_sameState hn hD A (cyclicShift A) hA
+    (IsInjective.cyclicShift hA) hTI
+
+/-- **Gauge-to-first-tensor form of an injective closed-chain MPS**
+(arXiv:1804.04964, Applications section, lines 1807--1862), in the uniform
+physical- and bond-dimension setting.
+
+If an injective site-dependent closed-chain MPS generates a state invariant
+under cyclic translation, then every local tensor is obtained from the first
+one by invertible matrices on the left and right virtual legs. -/
+theorem exists_gauge_to_first_of_cyclicShiftInvariantState
+    {n d D : ℕ} [NeZero n]
+    (hn : 3 ≤ n) (hD : 0 < D) (A : MPSChainTensor (Fin d) (Fin D) n) (hA : IsInjective A)
+    (hTI : IsCyclicShiftInvariantState A) :
+    ∀ k : Fin n, ∃ L R : GL (Fin D) ℂ, ∀ i : Fin d,
+      A k i = (L : Matrix (Fin D) (Fin D) ℂ) * A 0 i *
+        (((R⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) :=
+  MPSChainTensor.exists_gauge_to_first_of_cyclicShift_gaugeEquiv
+    (fundamentalTheorem_injectiveMPSChain_cyclicShift hn hD A hA hTI)
 
 /-- The running product `Z_{m-1} ⋯ Z_0` of the first `m` cyclic-shift gauges.
 This is the uniform-bond-dimension form of the products denoted `L_i`, `R_i` in
