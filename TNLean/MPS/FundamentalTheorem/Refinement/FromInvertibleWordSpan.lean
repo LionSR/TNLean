@@ -68,7 +68,7 @@ theorem isPRefinable_of_root_isUnit_mem_wordSpan_pred
       (Channel.choiRank_le_of_hasKrausCard
         (T := Kraus.transferMap B) (r := d)
         ⟨B, by intro Y; simp⟩)
-  have hCP : IsKrausCP (Kraus.transferMap A) :=
+  have hCP : IsCPMap (Kraus.transferMap A) :=
     ⟨r, A, by intro Y; simp⟩
   have hBound : Channel.HasKrausRankLE (Kraus.transferMap A) d :=
     ⟨Channel.choiRank (Kraus.transferMap A), hRankA,

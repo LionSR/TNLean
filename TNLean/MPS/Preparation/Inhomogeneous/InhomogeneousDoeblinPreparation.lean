@@ -93,7 +93,7 @@ theorem le_norm_chainState_sq_of_choi_domination
   let P := Matrix.tracePrepareMap (α := Fin D) σ
   let R := Kraus.transferMap (A 0) - (η : ℂ) • P
   have hRcp : IsCPMap R := by
-    apply (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).2
+    apply (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).2
     have heq : ChoiRectangular.choiMatrix R =
         ChoiRectangular.choiMatrix (Kraus.transferMap (A 0)) -
           ((η : ℂ) / D) • (σ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
@@ -201,7 +201,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_choi_domination
     (fun i => htp N _) (fun i => hfix N _) (fun i => hdom.trans (hchoi N _))
   rw [MPSChainTensor.transferMap_eval] at h
   have hexp : Real.exp (-(-Real.log (1 - η / 2) * (ℓ j : ℝ))) = (1 - η / 2) ^ ℓ j := by
-    rw [neg_mul, neg_neg, mul_comm, Real.exp_nat_mul, Real.exp_log hρ0]
+    rw [neg_mul, neg_neg, mul_comm, Real.exp_natCast_mul, Real.exp_log hρ0]
   rwa [hexp]
 
 end MPSPreparation

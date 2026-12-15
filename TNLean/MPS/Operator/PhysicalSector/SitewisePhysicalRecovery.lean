@@ -64,7 +64,7 @@ theorem sitewisePhysicalRecovery_isKrausCPTP
       (Matrix.faithfulDensity (Fin N → Fin d)))
   exact Matrix.supportCompletion_isKrausCPTP
     (singleKrausMap Wᴴ) P (Matrix.faithfulDensity (Fin N → Fin d))
-    (singleKrausMap_isKrausCP Wᴴ) hPherm hPidem hEtrace
+    (singleKrausMap_isCPMap Wᴴ) hPherm hPidem hEtrace
     (Matrix.faithfulDensity_posDef (Fin N → Fin d)).posSemidef
     (Matrix.faithfulDensity_trace (Fin N → Fin d))
 

@@ -101,10 +101,10 @@ def oneSiteAmbientSectorRetractionExtension (H : BNTAlgebraTensorClause M) :
 is completely positive.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2067--2068. -/
-theorem oneSiteAmbientSectorRetractionExtension_isKrausCP
+theorem oneSiteAmbientSectorRetractionExtension_isCPMap
     (H : BNTAlgebraTensorClause M) :
-    IsKrausCP H.oneSiteAmbientSectorRetractionExtension := by
-  exact verticalSectorAmbientRetractionExtension_isKrausCP
+    IsCPMap H.oneSiteAmbientSectorRetractionExtension := by
+  exact verticalSectorAmbientRetractionExtension_isCPMap
     H.bondDim H.multiplicity H.verticalCoisometry
 
 /-- The normalized one-site restoration \(\widetilde R_1\) prepares the normalized
@@ -144,10 +144,10 @@ def oneSiteNormalizedAmbientSectorRestorationExtension
 restoration is completely positive.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2081--2083. -/
-theorem oneSiteNormalizedAmbientSectorRestorationExtension_isKrausCP
+theorem oneSiteNormalizedAmbientSectorRestorationExtension_isCPMap
     (H : BNTAlgebraTensorClause M) :
-    IsKrausCP H.oneSiteNormalizedAmbientSectorRestorationExtension := by
-  exact normalizedVerticalSectorAmbientRestorationExtension_isKrausCP
+    IsCPMap H.oneSiteNormalizedAmbientSectorRestorationExtension := by
+  exact normalizedVerticalSectorAmbientRestorationExtension_isCPMap
     H.bondDim H.multiplicity H.weight H.multiplicity_pos H.weight_pos
       H.verticalCoisometry
 

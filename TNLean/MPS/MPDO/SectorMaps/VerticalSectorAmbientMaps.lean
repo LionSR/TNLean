@@ -117,20 +117,18 @@ theorem verticalSectorAmbientRetractionExtension_factorization
 completely positive.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2067--2068 and 2078--2079. -/
-theorem verticalSectorAmbientRetractionExtension_isKrausCP
-    [DecidableEq ι]
+theorem verticalSectorAmbientRetractionExtension_isCPMap
     (dim mult : Fin g → ℕ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
       ι ℂ) :
-    IsKrausCP (verticalSectorAmbientRetractionExtension dim mult U) := by
+    IsCPMap (verticalSectorAmbientRetractionExtension dim mult U) := by
+  classical
   rw [verticalSectorAmbientRetractionExtension_factorization]
-  apply isKrausCP_comp
-  · apply isKrausCP_comp
-    · exact singleKrausMap_isKrausCP U
-    · exact (Matrix.equivReindexMap_isKrausCPTP
-        (verticalSectorFinEquiv dim mult).symm).isKrausCP
-  · exact verticalSectorPartialTrace_isKrausDirectSumMap dim mult
+  exact IsCPMap.comp (verticalSectorPartialTrace_isKrausDirectSumMap dim mult)
+    ((Matrix.equivReindexMap_isKrausCPTP
+        (verticalSectorFinEquiv dim mult).symm).isKrausCP.comp
+      (singleKrausMap_isCPMap U))
 
 /-- Restore a sector family to the ambient space by preparing the normalized
 positive multiplicity matrices and expanding along the adjoint coisometry.
@@ -200,8 +198,7 @@ theorem normalizedVerticalSectorAmbientRestorationExtension_factorization
 completely positive.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2070--2071 and 2081--2083. -/
-theorem normalizedVerticalSectorAmbientRestorationExtension_isKrausCP
-    [DecidableEq ι]
+theorem normalizedVerticalSectorAmbientRestorationExtension_isCPMap
     (dim mult : Fin g → ℕ)
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (hMult : ∀ α, 0 < mult α)
@@ -209,16 +206,15 @@ theorem normalizedVerticalSectorAmbientRestorationExtension_isKrausCP
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
       ι ℂ) :
-    IsKrausCP
+    IsCPMap
       (normalizedVerticalSectorAmbientRestorationExtension dim mult weight U) := by
+  classical
   rw [normalizedVerticalSectorAmbientRestorationExtension_factorization]
-  apply isKrausCP_comp
-  · apply isKrausCP_comp
-    · exact normalizedVerticalSectorEmbedding_isKrausDirectSumMap
-        dim mult weight hMult hWeight
-    · exact (Matrix.equivReindexMap_isKrausCPTP
-        (verticalSectorFinEquiv dim mult)).isKrausCP
-  · exact singleKrausMap_isKrausCP Uᴴ
+  exact (singleKrausMap_isCPMap Uᴴ).comp
+    ((Matrix.equivReindexMap_isKrausCPTP
+        (verticalSectorFinEquiv dim mult)).isKrausCP.comp
+      (normalizedVerticalSectorEmbedding_isKrausDirectSumMap
+        dim mult weight hMult hWeight))
 
 /-- The raw ambient retraction does not increase the total trace of a positive
 matrix.
@@ -278,7 +274,7 @@ theorem normalizedVerticalSectorAmbientRestorationExtension_isKrausCPTP
     IsKrausCPTP
       (normalizedVerticalSectorAmbientRestorationExtension dim mult weight U) := by
   apply isKrausCPTP_of_isKrausCP_trace_preserving
-    (normalizedVerticalSectorAmbientRestorationExtension_isKrausCP
+    (normalizedVerticalSectorAmbientRestorationExtension_isCPMap
       dim mult weight hMult hWeight U)
   intro X
   simp only [normalizedVerticalSectorAmbientRestorationExtension,

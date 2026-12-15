@@ -516,7 +516,7 @@ private theorem sum_comp_singleKrausMap_firstSiteMatrix_properties
     (hF : ∀ s, IsKrausCPTP (F s))
     (hFclose : ∀ s Y, F s (physCloseN (K s) (n + 1) Y) =
       physCloseN (K s) (m + 1) Y) :
-    IsKrausCP (∑ s, F s ∘ₗ singleKrausMap (firstSiteMatrix (P s) n)) ∧
+    IsCPMap (∑ s, F s ∘ₗ singleKrausMap (firstSiteMatrix (P s) n)) ∧
       (∀ X, Matrix.trace
           ((∑ s, F s ∘ₗ singleKrausMap (firstSiteMatrix (P s) n)) X) =
         Matrix.trace (firstSiteMatrix (∑ s, P s) n * X)) ∧
@@ -530,7 +530,7 @@ private theorem sum_comp_singleKrausMap_firstSiteMatrix_properties
         physicalSlice (K s) β α * (∑ t, P t) = physicalSlice (K s) β α :=
     sum_projection_twoSidedSupport_physicalSlice K P hOrth hSupport
   refine ⟨?_, ?_, ?_, ?_⟩
-  · exact isKrausCP_sum_comp_singleKrausMap
+  · exact isCPMap_sum_comp_singleKrausMap
       (fun s ↦ firstSiteMatrix (P s) n) F (fun s ↦ (hF s).isKrausCP)
   · intro X
     rw [trace_sum_comp_singleKrausMap_of_starProjections
