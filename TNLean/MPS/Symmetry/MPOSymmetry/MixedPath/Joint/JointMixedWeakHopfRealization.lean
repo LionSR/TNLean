@@ -711,13 +711,13 @@ theorem weakHopfRepresentation_rep_two_one
   let eB := CompleteZipperFusionFamily.WordBoundaryPreBialgebra.toBoundarySpaceAlgEquiv
     (Fus := D.blockedFusionFamily) (ε := D.blockedFusionFamily.tracePairing D.counitWitness)
     (hε_l := D.counitWitness_word_left) (hε_r := D.counitWitness_word_right)
-  have hdc (i k) : MPOTensor.dualCoefficient D.weakHopfRepresentation.phys.toLinearMap i k =
+  have hdc (i k) : MPOTensor.dualCoefficient D.weakHopfRepresentation.phys i k =
       PreBialgebraDual.evalAlgEquiv D.boundaryStar (eB.symm fun c ↦ D.jointMPO c (i, k)) :=
     WithConv.ext <| LinearMap.ext fun _ ↦ rfl
   rw [← D.counitWitness_blockOp (by decide : 0 < 2) σ τ]
-  simp only [WeakHopfRepresentation.rep, MPOTensor.weakHopfRep_apply, MPOTensor.weakHopfCoeff,
-    List.ofFn_succ, Fin.isValue, Fin.succ_zero_eq_one, List.ofFn_zero, List.prod_cons,
-    List.prod_nil, mul_one, hdc, ← map_mul]
+  simp only [MPOTensor.NonunitalWeakHopfRepresentation.rep, MPOTensor.weakHopfRep_apply,
+    MPOTensor.weakHopfCoeff, List.ofFn_succ, Fin.isValue, Fin.succ_zero_eq_one, List.ofFn_zero,
+    List.prod_cons, List.prod_nil, mul_one, hdc, ← map_mul]
   rw [show (fun c ↦ D.jointMPO c (σ 0, τ 0)) * (fun c ↦ D.jointMPO c (σ 1, τ 1)) =
     fun c ↦ (D.jointMPO c).blockOp 2 (σ, τ) from funext fun c ↦ (blockOp_two_apply ..).symm]
   change (1 : PreBialgebraDual D.boundaryStar).toConv _ = _; rw [PreBialgebraDual.toConv_one]; rfl
@@ -768,7 +768,7 @@ theorem completedParent_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
       change W.rep 2 1 *ᵥ e (S.starProjection ψ) = e (S.starProjection ψ)
       rw [← hX]; exact D.weakHopfRepresentation_rep_two_one_fixes_groundSpace t ⟨X, rfl⟩
     have hcom (i) : Commute P (Matrix.toEuclideanLin (W.rep 2 (W.pullThrough (𝓡.right i)))) := by
-      simpa [W, WeakHopfRepresentation.mpoWithBoundary_boundary] using
+      simpa [W, MPOTensor.NonunitalWeakHopfRepresentation.mpoWithBoundary_boundary] using
         (D.isBoundaryCompatible_weakHopfRepresentation
           t).map_groundSpace_starProjection_commute_mpoWithBoundary (by decide)
           (fun Z ↦ let ⟨Z', hZ'⟩ := W.exists_conjTranspose_mpoWithBoundary_eq Z; ⟨Z', hZ' 2⟩)
@@ -778,8 +778,11 @@ theorem completedParent_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
         rw [W.weakHopfAverage_eq_sum 𝓡, W.weakHopfAverage_eq_sum 𝓡, Finset.sum_mul]
         exact Finset.sum_congr rfl fun i _ ↦ by rw [mul_one, mul_assoc, (hcom i).eq, ← mul_assoc]
       rw [hs1, W.weakHopfAverage_one (by decide), hQ]
-    simp only [completedParent, h, WeakHopfRepresentation.averageMatrix,
-      LinearEquiv.apply_symm_apply, map_add, map_sub,
+    simp only [completedParent, h, map_add, map_sub]
+    rw [show Matrix.toEuclideanLin (W.averageMatrix 2 (h t)) =
+        W.weakHopfAverage 2 (Matrix.toEuclideanLin (h t)) by
+      simp [MPOTensor.WeakHopfRepresentation.weakHopfAverage]]
+    simp only [h,
       jointMixedEndpointParentInteraction_eq_toMatrix'_parentInteraction _ _ ht,
       toEuclideanLin_toMatrix'_parentInteraction, Submodule.starProjection_orthogonal',
       show Matrix.toEuclideanLin (1 : ChainOperator (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) = 1 from

@@ -3657,7 +3657,9 @@ involve no boundary.
     `MPOTensor.UnitaryActionLMatrixGaugeEquiv` in
     `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/ActionLMatrixGaugeEquiv.lean`;
   - `MPOTensor.NonunitalWeakHopfRepresentation` in
-    `TNLean/MPS/Operator/Boundary/NonunitalWeakHopfRepresentation.lean`,
+    `TNLean/MPS/Operator/Boundary/WeakHopfRepresentation.lean` (extended by
+    `MPOTensor.WeakHopfRepresentation`, with isometric lifting in
+    `TNLean/MPS/Operator/Boundary/NonunitalWeakHopfRepresentation.lean`),
     `MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData` in
     `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveMultiplicityRealization.lean`, and
     `MPSTensor.MPOSymmetry.BlockMPOSymmetricGappedPath` in

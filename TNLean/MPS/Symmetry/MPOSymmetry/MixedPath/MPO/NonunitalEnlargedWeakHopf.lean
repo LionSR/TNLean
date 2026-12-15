@@ -45,21 +45,6 @@ open MPOTensor.PhysicalSectorFactorization (changePhysicalBasis)
 
 noncomputable section
 
-namespace MPOTensor.WeakHopfRepresentation
-
-variable {H : Type*} [Ring H] [Algebra ℂ H] [Coalgebra ℂ H]
-  [StarRing H] [StarModule ℂ H] {d D n : ℕ}
-
-/-- The intrinsic matrix average of `W.toNonunital` agrees with `W.averageMatrix`. -/
-theorem toNonunital_averageMatrix_eq (W : WeakHopfRepresentation H d D)
-    (n : ℕ) (P : ChainOperator d n) :
-    W.toNonunital.averageMatrix n P = W.averageMatrix n P := by
-  let 𝓡 := Coalgebra.Repr.arbitrary ℂ W.integral
-  rw [W.toNonunital.averageMatrix_eq_sum 𝓡, W.averageMatrix_eq_sum 𝓡]
-  rfl
-
-end MPOTensor.WeakHopfRepresentation
-
 namespace MPSTensor.MPOSymmetry
 
 section EnlargedLift
@@ -108,11 +93,10 @@ include h₀ h₁ hW hInj₀ hInj₁ in
 /-- On `[0, 1]`, the active weak-Hopf average fixes the active support projection
 `1 - mixedEndpointParentInteraction (polarPosTensor A₀) (polarPosTensor A₁) γ`. -/
 theorem active_averageMatrix_support_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
-    W.toNonunital.averageMatrix 2
+    W.averageMatrix 2
         (1 - mixedEndpointParentInteraction (polarPosTensor A₀) (polarPosTensor A₁) γ) =
       1 - mixedEndpointParentInteraction (polarPosTensor A₀) (polarPosTensor A₁) γ := by
-  rw [W.toNonunital.averageMatrix_sub, W.toNonunital.averageMatrix_one two_pos,
-    W.toNonunital_averageMatrix_eq, MPOTensor.WeakHopfRepresentation.toNonunital_rep,
+  rw [W.averageMatrix_sub, W.averageMatrix_one two_pos,
     averageMatrix_mixedEndpointInteraction
       (polarPosTensor A₀) (polarPosTensor A₁) (polarSupportMPO A₀ T₀) (polarSupportMPO A₁ T₁)
       V₀ V₁ W₀ W₁ W (isBiorthogonalDecomposition_polarSupportMPO h₀)

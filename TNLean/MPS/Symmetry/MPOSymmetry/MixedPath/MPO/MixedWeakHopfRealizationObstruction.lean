@@ -35,10 +35,10 @@ zero diagonal physical letters. No integral identity is needed. -/
 theorem tensor_diag_ne_zero (W : WeakHopfRepresentation H d D) (i : Fin d) :
     W.tensor (i, i) ≠ 0 := by
   intro hi
-  have hc : dualCoefficient W.phys.toLinearMap i i = 0 :=
+  have hc : dualCoefficient W.phys i i = 0 :=
     W.virt_injective (hi.trans (map_zero W.virt).symm)
   have he := congrArg (fun f => f.ofConv (1 : H)) hc
-  simp [dualCoefficient] at he
+  simp [dualCoefficient, W.phys_one] at he
 
 end MPOTensor.WeakHopfRepresentation
 

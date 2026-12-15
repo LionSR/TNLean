@@ -61,20 +61,12 @@ variable {d D Dₐ L n : ℕ} (W : WeakHopfRepresentation H d D)
 
 /-- The averaging map of GLM23 Appendix B on `n` sites,
 \(E_n(P)=\sum\rho_n(\Omega_{(1)})\,P\,\rho_n(T(\Omega_{(2)}))\),
-defined from \(\Delta(\Omega)\) itself. Source: arXiv:2203.12563v3,
-lines 2463--2466. -/
+conjugating `NonunitalWeakHopfRepresentation.averageMatrix` to `EuclideanSpace`.
+Source: arXiv:2203.12563v3, lines 2463--2466. -/
 def weakHopfAverage (n : ℕ)
     (P : Module.End ℂ (EuclideanSpace ℂ (Fin n → Fin d))) :
     Module.End ℂ (EuclideanSpace ℂ (Fin n → Fin d)) :=
-  TensorProduct.lift
-    (LinearMap.mk₂ ℂ
-      (fun x y ↦ Matrix.toEuclideanLin (W.rep n x) * P *
-        Matrix.toEuclideanLin (W.rep n (W.pullThrough y)))
-      (fun x x' y ↦ by simp only [map_add, add_mul])
-      (fun c x y ↦ by simp only [map_smul, smul_mul_assoc])
-      (fun x y y' ↦ by simp only [map_add, mul_add])
-      (fun c x y ↦ by simp only [map_smul, mul_smul_comm]))
-    (Coalgebra.comul W.integral)
+  Matrix.toEuclideanLin (W.averageMatrix n (Matrix.toEuclideanLin.symm P))
 
 /-- Any Sweedler representation of \(\Delta(\Omega)\) computes the average. -/
 theorem weakHopfAverage_eq_sum {ι : Type*} (𝓡 : Coalgebra.Repr ℂ W.integral ι)
@@ -82,26 +74,24 @@ theorem weakHopfAverage_eq_sum {ι : Type*} (𝓡 : Coalgebra.Repr ℂ W.integra
     W.weakHopfAverage n P = ∑ i ∈ 𝓡.index,
       Matrix.toEuclideanLin (W.rep n (𝓡.left i)) * P *
         Matrix.toEuclideanLin (W.rep n (W.pullThrough (𝓡.right i))) := by
-  rw [weakHopfAverage, ← 𝓡.eq, map_sum]
+  rw [weakHopfAverage, W.averageMatrix_eq_sum 𝓡, map_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  simp only [Matrix.toEuclideanLin_mul, LinearEquiv.apply_symm_apply]
   rfl
 
 /-- The average of the identity is the represented unit,
 \(E_n(I)=\rho_n(1)=Q_n\), as stated in GLM23 Appendix B. -/
 theorem weakHopfAverage_one (hn : 0 < n) :
     W.weakHopfAverage n 1 = Matrix.toEuclideanLin (W.rep n 1) := by
-  let 𝓡 := Coalgebra.Repr.arbitrary ℂ W.integral
-  rw [W.weakHopfAverage_eq_sum 𝓡, ← W.sum_rep_mul_rep_pullThrough 𝓡 hn, map_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [mul_one]
-  simp only [Matrix.toEuclideanLin, Matrix.toLpLin_mul_same]
-  rfl
+  rw [weakHopfAverage, show Matrix.toEuclideanLin.symm (1 : Module.End ℂ
+      (EuclideanSpace ℂ (Fin n → Fin d))) = 1 from
+      Matrix.toEuclideanLin.injective (by simp [Matrix.toEuclideanLin]; rfl),
+    W.averageMatrix_one hn]
 
 /-- The average is additive in the averaged operator. -/
 theorem weakHopfAverage_sub (P P' : Module.End ℂ (EuclideanSpace ℂ (Fin n → Fin d))) :
     W.weakHopfAverage n (P - P') = W.weakHopfAverage n P - W.weakHopfAverage n P' := by
-  let 𝓡 := Coalgebra.Repr.arbitrary ℂ W.integral
-  simp only [W.weakHopfAverage_eq_sum 𝓡, ← Finset.sum_sub_distrib, mul_sub, sub_mul]
+  rw [weakHopfAverage, map_sub, W.averageMatrix_sub, map_sub, weakHopfAverage, weakHopfAverage]
 
 /-! ### Unit support from the module structure of the boundary space -/
 
@@ -147,12 +137,13 @@ private theorem sum_mul_mul'_map_left {ι : Type*} [Fintype ι] (c : ι → ℂ)
 \(\sum_\tau(Q_n)_{\sigma\tau}f_{\tau\upsilon}=f_{\sigma\upsilon}\), by
 multiplicativity of \(\rho_n\) at positive length. -/
 private theorem sum_smul_weakHopfCoeff (hn : 0 < n) (σ υ : Fin n → Fin d) :
-    ∑ τ, weakHopfRep W.phys.toLinearMap n 1 σ τ •
-        (weakHopfCoeff W.phys.toLinearMap τ υ).ofConv =
-      (weakHopfCoeff W.phys.toLinearMap σ υ).ofConv := by
+    ∑ τ, weakHopfRep W.phys n 1 σ τ •
+        (weakHopfCoeff W.phys τ υ).ofConv =
+      (weakHopfCoeff W.phys σ υ).ofConv := by
   ext y
   have hy := congrArg (fun M ↦ M σ υ) (W.rep_mul hn 1 y)
-  simp only [one_mul, Matrix.mul_apply, rep, weakHopfRep_apply] at hy
+  simp only [one_mul, Matrix.mul_apply, NonunitalWeakHopfRepresentation.rep,
+    weakHopfRep_apply] at hy
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul, weakHopfRep_apply]
   exact hy.symm
 
@@ -166,7 +157,8 @@ theorem rep_one_mulVec_cons (hn : 0 < n) {v : (Fin (n + 1) → Fin d) → ℂ}
       ∑ τ, W.rep n 1 σ τ * W.rep (n + 1) 1 (Fin.cons j τ) υ =
         W.rep (n + 1) 1 (Fin.cons j σ) υ := by
     intro σ υ
-    simp only [rep, weakHopfRep_succ_apply, Fin.cons_zero, Fin.tail_cons]
+    simp only [NonunitalWeakHopfRepresentation.rep, weakHopfRep_succ_apply, Fin.cons_zero,
+      Fin.tail_cons]
     rw [sum_mul_mul'_map_right, W.sum_smul_weakHopfCoeff hn]
   have hv' : ∀ τ, ∑ υ, W.rep (n + 1) 1 τ υ * v υ = v τ := fun τ ↦ congrFun hv τ
   funext σ
@@ -190,7 +182,8 @@ theorem rep_one_mulVec_snoc (hn : 0 < n) {v : (Fin (n + 1) → Fin d) → ℂ}
       ∑ τ, W.rep n 1 σ τ * W.rep (n + 1) 1 (Fin.snoc (α := fun _ ↦ Fin d) τ j) υ =
         W.rep (n + 1) 1 (Fin.snoc (α := fun _ ↦ Fin d) σ j) υ := by
     intro σ υ
-    simp only [rep, weakHopfRep_succ_apply_last, Fin.init_snoc, Fin.snoc_last]
+    simp only [NonunitalWeakHopfRepresentation.rep, weakHopfRep_succ_apply_last, Fin.init_snoc,
+      Fin.snoc_last]
     rw [sum_mul_mul'_map_left, W.sum_smul_weakHopfCoeff hn]
   have hv' : ∀ τ, ∑ υ, W.rep (n + 1) 1 τ υ * v υ = v τ := fun τ ↦ congrFun hv τ
   funext σ
@@ -303,7 +296,8 @@ theorem rep_one_mulVec_mpvWithBoundary {A : MPSTensor d Dₐ}
       MPSTensor.groundSpaceMap A 1 Z = MPSTensor.groundSpaceMap A 1 Y := by
     intro Y
     obtain ⟨Z, hZ⟩ := h (W.boundary 1) Y
-    simp only [mpoWithBoundary_boundary, MPSTensor.mpvWithBoundary_eq_groundSpaceMap] at hZ
+    simp only [NonunitalWeakHopfRepresentation.mpoWithBoundary_boundary,
+      MPSTensor.mpvWithBoundary_eq_groundSpaceMap] at hZ
     refine ⟨Z, fun m hm ↦ ?_, ?_⟩
     · rw [← hZ m hm, Matrix.mulVec_mulVec, ← W.rep_mul hm, one_mul]
     · rw [← hZ 1 Nat.one_pos, W.rep_one_length_one, Matrix.one_mulVec]
@@ -398,7 +392,7 @@ theorem weakHopfAverage_starProjection {A : MPSTensor d Dₐ}
         refine Finset.sum_congr rfl fun i _ ↦ ?_
         have hc := h.map_groundSpace_starProjection_commute_mpoWithBoundary hn hstar
           (W.boundary (W.pullThrough (𝓡.right i)))
-        rw [mpoWithBoundary_boundary] at hc
+        rw [NonunitalWeakHopfRepresentation.mpoWithBoundary_boundary] at hc
         rw [mul_assoc, hc.eq, ← mul_assoc]
     _ = W.weakHopfAverage n 1 *
           ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ

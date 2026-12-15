@@ -62,8 +62,9 @@ No other weak-Hopf axiom is used.
         MPOTensor.weakHopfRep_one_one}
     \leanok
     \uses{def:glm_wha_represented_coproduct}
-    For $N>0$ and $x,y\in H$, $\rho_N(xy)=\rho_N(x)\rho_N(y)$.
-    At one site, $\rho_1=\phi$, so $\rho_1(1)=I$.
+    For any multiplicative linear map $\phi:H\to M_d(\mathbb C)$, $N>0$, and
+    $x,y\in H$, $\rho_N(xy)=\rho_N(x)\rho_N(y)$. At one site, $\rho_1=\phi$,
+    so when $\phi$ is unital ($\phi(1)=I$), $\rho_1(1)=I$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -81,34 +82,47 @@ No other weak-Hopf axiom is used.
 
 \begin{definition}[Weak-Hopf representation with an integral]
     \label{def:glm_wha_representation}
-    \lean{MPOTensor.WeakHopfRepresentation,
-        MPOTensor.WeakHopfRepresentation.tensor,
-        MPOTensor.WeakHopfRepresentation.rep,
-        MPOTensor.WeakHopfRepresentation.boundary,
-        MPOTensor.WeakHopfRepresentation.mpoWithBoundary_boundary,
-        MPOTensor.WeakHopfRepresentation.rep_mul,
+    \lean{MPOTensor.NonunitalWeakHopfRepresentation,
+        MPOTensor.NonunitalWeakHopfRepresentation.tensor,
+        MPOTensor.NonunitalWeakHopfRepresentation.rep,
+        MPOTensor.NonunitalWeakHopfRepresentation.boundary,
+        MPOTensor.NonunitalWeakHopfRepresentation.mpoWithBoundary_boundary,
+        MPOTensor.NonunitalWeakHopfRepresentation.rep_mul,
+        MPOTensor.WeakHopfRepresentation,
         MPOTensor.WeakHopfRepresentation.rep_one_length_one}
     \leanok
-    \uses{def:glm_wha_represented_coproduct,thm:glm_wha_boundary_realization}
-    A weak-Hopf representation consists of $\phi$, a faithful $\psi$, a
-    multiplicative and star-preserving $\Delta$, an integral $\Omega$, and a
-    linear map $T_\Omega$ satisfying
-    (\ref{eq:glm_wha_integral_normalization}). Its tensor is $T$, and each
-    $x\in H$ is assigned one boundary $X_x$ with $O^N_{T,X_x}=\rho_N(x)$.
+    \uses{def:glm_wha_represented_coproduct,thm:glm_wha_boundary_realization,thm:glm_wha_represented_coproduct_mul}
+    A \emph{nonunital weak-Hopf representation} consists of a possibly
+    nonunital physical $*$-representation $\phi:H\to M_d(\mathbb C)$
+    ($\phi(xy)=\phi(x)\phi(y)$, $\phi(x^*)=\phi(x)^\dagger$, without
+    requiring $\phi(1)=I$), a faithful unital representation
+    $\psi:H^*\to M_D(\mathbb C)$, a multiplicative and star-preserving
+    $\Delta$, an integral $\Omega$, and a linear map $T_\Omega$ satisfying
+    (\ref{eq:glm_wha_integral_normalization}). Its tensor is $T$, each
+    $x\in H$ is assigned one boundary $X_x$ with $O^N_{T,X_x}=\rho_N(x)$,
+    and $\rho_N$ is multiplicative for every $N>0$. A \emph{(unital)
+        weak-Hopf representation} is a nonunital weak-Hopf representation with
+    $\phi(1)=I$, for which $\rho_1(1)=I$.
 \end{definition}
 
 \begin{lemma}[Adjoint closure and the integral normalization]
     \label{thm:glm_wha_integral_normalization}
     \lean{Coalgebra.comul_injective,
-        MPOTensor.WeakHopfRepresentation.exists_conjTranspose_mpoWithBoundary_eq,
-        MPOTensor.WeakHopfRepresentation.rep_star,
-        MPOTensor.WeakHopfRepresentation.mul'_map_integral,
-        MPOTensor.WeakHopfRepresentation.sum_rep_mul_rep_pullThrough}
+        MPOTensor.NonunitalWeakHopfRepresentation.exists_conjTranspose_mpoWithBoundary_eq,
+        MPOTensor.NonunitalWeakHopfRepresentation.rep_star,
+        MPOTensor.NonunitalWeakHopfRepresentation.rep_one_mul_self,
+        MPOTensor.NonunitalWeakHopfRepresentation.rep_one_isHermitian,
+        MPOTensor.NonunitalWeakHopfRepresentation.mul'_map_integral,
+        MPOTensor.NonunitalWeakHopfRepresentation.sum_rep_mul_rep_pullThrough,
+        MPOTensor.NonunitalWeakHopfRepresentation.rep_one_commute_mpoWithBoundary}
     \leanok
     \uses{def:glm_wha_representation,thm:glm_coalgebra_adjoint_boundary,thm:glm_wha_represented_coproduct_mul}
-    For a weak-Hopf representation, every boundary $X$ has one $Y$ with
-    $(O^N_{T,X})^\dagger=O^N_{T,Y}$ for all $N$, and
-    $\rho_N(x^*)=\rho_N(x)^\dagger$ for every $x\in H$. Also
+    For any nonunital (hence in particular unital) weak-Hopf representation,
+    every boundary $X$ has one $Y$ with $(O^N_{T,X})^\dagger=O^N_{T,Y}$ for
+    all $N$, and $\rho_N(x^*)=\rho_N(x)^\dagger$ for every $x\in H$; in
+    particular $Q_N=\rho_N(1)$ is an orthogonal projection for every $N>0$
+    ($Q_N^2=Q_N$ and $Q_N^\dagger=Q_N$), and when $H$ is finite dimensional
+    $Q_N$ commutes with every boundary operator $O^N_{T,X}$. Also
     $\sum\Omega_{(1)}T_\Omega(\Omega_{(2)})=1$ in $H$, and for every finite
     expansion $\Delta(\Omega)=\sum_{j\in J}a_j\otimes b_j$ and $N>0$,
     \begin{align}
@@ -121,9 +135,12 @@ No other weak-Hopf axiom is used.
     \uses{thm:glm_coalgebra_adjoint_boundary}
     Adjoint closure is Lemma~\ref{thm:glm_coalgebra_adjoint_boundary}; the
     same exchange of the two configurations in a coefficient product under the
-    involution of the dual gives $\rho_N(x^*)=\rho_N(x)^\dagger$. The
-    counit axiom $(\epsilon\otimes\mathrm{id})\Delta(x)=1\otimes x$ makes
-    $\Delta$ injective. By multiplicativity, the left-hand side of
+    involution of the dual gives $\rho_N(x^*)=\rho_N(x)^\dagger$. Taking
+    $x=1$ gives $Q_N^\dagger=Q_N$, and multiplicativity gives $Q_N^2=Q_N$ and
+    (for finite-dimensional $H$, where every $O^N_{T,X}=\rho_N(x)$)
+    $Q_N\rho_N(x)=\rho_N(x)=\rho_N(x)Q_N$. The counit axiom
+    $(\epsilon\otimes\mathrm{id})\Delta(x)=1\otimes x$ makes $\Delta$
+    injective. By multiplicativity, the left-hand side of
     (\ref{eq:glm_wha_integral_normalization}) is
     $\Delta(\sum\Omega_{(1)}T_\Omega(\Omega_{(2)}))$, hence
     $\sum\Omega_{(1)}T_\Omega(\Omega_{(2)})=1$. Applying the multiplicative map
@@ -132,18 +149,27 @@ No other weak-Hopf axiom is used.
 
 \begin{definition}[Weak-Hopf average]
     \label{def:glm_wha_average}
-    \lean{MPOTensor.WeakHopfRepresentation.weakHopfAverage,
+    \lean{MPOTensor.NonunitalWeakHopfRepresentation.averageMatrix,
+        MPOTensor.NonunitalWeakHopfRepresentation.averageMatrix_eq_sum,
+        MPOTensor.NonunitalWeakHopfRepresentation.averageMatrix_one,
+        MPOTensor.NonunitalWeakHopfRepresentation.averageMatrix_sub,
+        MPOTensor.NonunitalWeakHopfRepresentation.continuous_averageMatrix,
+        MPOTensor.NonunitalWeakHopfRepresentation.completedParentMatrix,
+        MPOTensor.NonunitalWeakHopfRepresentation.completedParentMatrix_one_sub,
+        MPOTensor.WeakHopfRepresentation.weakHopfAverage,
         MPOTensor.WeakHopfRepresentation.weakHopfAverage_eq_sum}
     \leanok
-    \uses{def:glm_wha_representation}
+    \uses{def:glm_wha_representation,thm:glm_wha_integral_normalization}
     For $n\geq0$ and an operator $B$ on the $n$-site physical space, put
     \begin{align*}
         E_n(B) & =\sum\rho_n(\Omega_{(1)})\,B\,\rho_n(T_\Omega(\Omega_{(2)})),
     \end{align*}
     defined from $\Delta(\Omega)$ by the bilinear extension of
     $a\otimes b\mapsto\rho_n(a)B\rho_n(T_\Omega(b))$; every finite expansion of
-    $\Delta(\Omega)$ computes it. This is the average of
-    \cite[Appendix~B]{GarreRubio2023MPOSym}.
+    $\Delta(\Omega)$ computes it. The map $E_n$ is linear and continuous, with
+    $E_n(I)=Q_n$ for $n>0$. Its ambient completed parent operator is
+    $\widehat h=E_n(h)+I-Q_n$, which obeys $\widehat{I-P}=I-E_n(P)$ for $n>0$.
+    This is the average of \cite[Appendix~B]{GarreRubio2023MPOSym}.
 \end{definition}
 
 \begin{lemma}[Unit support of the represented unit]

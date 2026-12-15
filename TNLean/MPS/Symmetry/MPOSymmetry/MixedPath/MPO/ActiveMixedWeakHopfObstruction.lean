@@ -19,9 +19,9 @@ and unitary, and the only missing hypothesis is scalar physical Gram / dual-gaug
 admits no `MPOTensor.WeakHopfRepresentation`.
 
 Indeed, any `WeakHopfRepresentation` has an adjoint-closed arbitrary-boundary range at every
-length (`WeakHopfRepresentation.exists_conjTranspose_mpoWithBoundary_eq`). For the full active
-`ℤ₂` block sum `T_e ⊕ T_g`, the identity block `T_e` is strictly diagonal in the physical basis
-and therefore contributes zero to off-diagonal two-site entries, while the generator block
+length (`NonunitalWeakHopfRepresentation.exists_conjTranspose_mpoWithBoundary_eq`). For the full
+active `ℤ₂` block sum `T_e ⊕ T_g`, the identity block `T_e` is strictly diagonal in the physical
+basis and therefore contributes zero to off-diagonal two-site entries, while the generator block
 `T_g = mixedMPO` has asymmetric off-diagonal corner entries `2` and `-4` for the same boundary
 coefficient `Y 1 0`. Consequently neither `mixedMPO` nor `blockSum ![T_e, T_g]` has an
 adjoint-closed two-site boundary range, showing that the star / `DualEndpointGaugeData` input in

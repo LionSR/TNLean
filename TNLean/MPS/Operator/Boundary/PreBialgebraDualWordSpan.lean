@@ -400,7 +400,9 @@ def toWeakHopfRepresentationOfWordBoundaryIntegral {d D : ℕ}
         WordBoundaryPreBialgebra.letter (ε := ε) (hε_l := hε_l) (hε_r := hε_r) u w *
           S (WordBoundaryPreBialgebra.letter w v)) = ε (Fus.letter u v)) :
     WeakHopfRepresentation (PreBialgebraDual σ) d D where
-  phys := Fus.wordDualPhysAlgHom σ T hComul₁ hε₁
+  phys := (Fus.wordDualPhysAlgHom σ T hComul₁ hε₁).toLinearMap
+  phys_mul := map_mul (Fus.wordDualPhysAlgHom σ T hComul₁ hε₁)
+  phys_one := map_one (Fus.wordDualPhysAlgHom σ T hComul₁ hε₁)
   phys_star := Fus.wordDualPhysAlgHom_star σ T hComul₁ hε₁ hσ₁
   virt := Fus.wordDualVirtAlgHomOfEquiv σ e
   virt_injective := Fus.wordDualVirtAlgHomOfEquiv_injective σ e
