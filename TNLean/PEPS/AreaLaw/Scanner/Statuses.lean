@@ -15,7 +15,6 @@ import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.ScanTruncationInputs
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds

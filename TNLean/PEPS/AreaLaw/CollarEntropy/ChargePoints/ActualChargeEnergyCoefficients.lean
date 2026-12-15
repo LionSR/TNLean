@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
 import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualChargeEnergyBound
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.EnergyBalance
 import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
 
 /-!
@@ -239,7 +239,7 @@ theorem CollarScan.actualChargeEntropyDefect_nonneg
       split_ifs
       · exact integral_nonneg fun θ ↦
           (S.actualChargeData hm hM s).splitEta_nonneg dims E
-            (S.actualChargeData_isAdmissible hm hM s) i ⟨hist, none⟩ θ.1
+            (S.actualChargeData_isAdmissible hm hM s) i ⟨hist, none⟩ θ.val
       · exact le_rfl
   · exact le_rfl
 

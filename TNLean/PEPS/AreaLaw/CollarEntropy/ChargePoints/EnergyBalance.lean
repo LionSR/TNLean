@@ -3,22 +3,24 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.EntropyBalance
+import TNLean.PEPS.AreaLaw.Collar.Defs
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundSplits
+import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
+import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportDimension
 
 /-!
-# Energy at the selected charge point
+# Leaf Hölder accounting and actual charge energy from the literal entropy defect
 
-At the selected point the energy estimate of Proposition 7.4 is bounded leaf by leaf: old good
-leaves by Hölder's inequality against the charge defect, old bad leaves by the tail of
-Lemma 9.1(4), and new leaves by their total weight `p ≤ ε`. The coefficient
-`a² (D/m) KnD = W² n D²/(mK) ≤ C W² n^ℓ D²` contains no total-volume factor.
+At a scan round the energy estimate of Proposition 7.4 is bounded leaf by leaf: old good
+leaves by Hölder's inequality against the charge defect, old bad leaves by the classical
+bad-old-history mass, and new leaves by their total weight `p`. Applying this single-round
+accounting to the actual charge trees and their Fourier--coherent leaf measures bounds
+`actualChargeData.energyError` by `actualChargeEntropyDefect` and the bad-old mass.
 
-The results of this module stated over `ScanData` are proved from its fields, which record
-the conclusions of Lemma 9.1, Propositions 7.4 and 8.1, and Lemmas 2.1 and 3.1 for one scan;
-this route is auxiliary and these results are conditional steps, not source statements. The
-source statement of Proposition 9.2 is proved for the original physical system as
-`TNLean.PEPS.AreaLaw.Scan.CollarScan.scannerStatement`, without these fields as hypotheses
-(`docs/paper-gaps/arealaw2d_scanner_inputs.tex`, which records its output-coefficient convention).
+`actualCharge_energyError_le_planeDomainGraph` assumes the numerical margin
+`4 * (D + 2 * r₀) ≤ m`, an explicit form of the source's requirement `r₀ ≪ D ≪ m`
+(`08-scanner.tex`, lines 51–52); it is used only for the labelled split count.
 
 ## Main results
 
@@ -27,15 +29,13 @@ source statement of Proposition 9.2 is proved for the original physical system a
 * `TNLean.PEPS.AreaLaw.Scan.ScanRound.goodOld_le_capacity`,
   `TNLean.PEPS.AreaLaw.Scan.ScanRound.energySum_le_of_leaf_bounds`: the single-round leaf
   accounting from finite leaf bounds, with capacities allowed to vanish.
-* `TNLean.PEPS.AreaLaw.Scan.ScanData.energySum_le`: the leaf accounting for scan data, as a
-  corollary of the single-round bound.
-* `TNLean.PEPS.AreaLaw.Scan.exists_defectEnergy_le`: `scanner:energy-output` from the selected
-  density.
+* `TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharge_energyError_le_planeDomainGraph`: the
+  actual charge energy error bound from the literal entropy defect and bad-old mass.
 
 ## References
 
 * OpenAI, *A two-dimensional area law from a global spectral gap*, September 24, 2026,
-  section file `08-scanner.tex`, lines 492–528.
+  section file `08-scanner.tex`, lines 416–440 and 492–528.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. Independently
   formalized from the manuscript; no upstream Lean proof text is reused.
 -/
@@ -99,18 +99,6 @@ lemma sum_ite_mul_le {ι : Type*} [Fintype ι] (P : ι → Prop) [DecidablePred 
         Finset.sum_le_sum fun i hi ↦ hf i (Finset.mem_filter.1 hi).2
     _ = (Finset.univ.filter P).card * b := by simp
     _ ≤ N * b := mul_le_mul_of_nonneg_right hcard hb
-
-/-- Splitting `N` into its `7/8` and `1/8` powers: `N^{7/8} Q^{1/8} = N (Q/N)^{1/8}`. -/
-private lemma rpow_seven_eighths_mul_rpow_eq {N Q : ℝ} (hN : 0 < N) (hQ : 0 ≤ Q) :
-    N ^ (7 / 8 : ℝ) * Q ^ (1 / 8 : ℝ) = N * (Q / N) ^ (1 / 8 : ℝ) := by
-  rw [Real.div_rpow hQ hN.le]
-  have hN8 : 0 < N ^ (1 / 8 : ℝ) := Real.rpow_pos_of_pos hN _
-  have : N = N ^ (7 / 8 : ℝ) * N ^ (1 / 8 : ℝ) := by
-    rw [← Real.rpow_add hN]; norm_num
-  calc N ^ (7 / 8 : ℝ) * Q ^ (1 / 8 : ℝ)
-      = N ^ (7 / 8 : ℝ) * N ^ (1 / 8 : ℝ) * (Q ^ (1 / 8 : ℝ) / N ^ (1 / 8 : ℝ)) := by
-        field_simp
-    _ = _ := by rw [← this]
 
 namespace ScanRound
 
@@ -295,228 +283,137 @@ end LeafBounds
 
 end ScanRound
 
-namespace ScanData
+section ActualChargeEnergyBound
 
-variable {X : ScannerExponents} {κ : ScanConstants} {n : ℕ} (S : ScanData X κ n)
+open ManyBody (AdmissibleSupport ambientDilation ambientDepth designatedSupport planeDomainGraph
+  PlaneInteraction supDist)
+open scoped BigOperators Matrix
+open TensorPower TensorPower.ReplicaTransport Entropy
 
-open Classical in
-/-- Old good leaves: Hölder's inequality over histories, split terms and `θ` at an interior
-interpolation parameter (`08-scanner.tex`, lines 495–501). -/
-lemma goodOld_le (r : Fin (X.rounds n)) (k : ℕ) (p : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1)
-    {N : ℝ} (hN : 0 < N)
-    (hcard : ∀ h, ((Finset.univ.filter fun i ↦ (S.round r).splitOld i h).card : ℝ) ≤ N) :
-    (∑ h, if (S.round r).good h then (S.round r).w h * ∑ i,
-        (if (S.round r).splitOld i h then
-          ∫ θ, (S.round r).etaOld i h θ ^ (1 / 8 : ℝ) ∂((S.round r).μOld k p h) else 0)
-      else 0) ≤ N * ((S.round r).chargeDefect k p / N) ^ (1 / 8 : ℝ) := by
-  have := S.inputs.isFiniteMeasure_μOld r k p
-  calc _ ≤ N ^ (7 / 8 : ℝ) * (S.round r).chargeDefect k p ^ (1 / 8 : ℝ) :=
-        (S.round r).goodOld_le_capacity k p (S.histories.w_nonneg r) (S.histories.sum_w r)
-          (S.inputs.μOld_real_univ r k p hp) (S.histories.measurable_etaOld r)
-              (S.histories.etaOld_nonneg r)
-          (S.histories.etaOld_le r) hN.le hcard
-    _ = _ := rpow_seven_eighths_mul_rpow_eq hN (S.chargeDefect_nonneg r k p)
+noncomputable section
+
+namespace CollarScan
 
 open Classical in
-/-- Leaf accounting for the energy sum of Proposition 7.4 (lines 492–507): with `N = CKnD`
-split occurrences per leaf, split weights `≤ CD/m`, move entropies `≤ η_max = C (log n)^{C_l}`,
-bad weight `≤ n^{-200}` and new-leaf weight `p`,
-`energySum ≤ (CD/m) N ((𝒬/N)^{1/8} + η_max^{1/8} (n^{-200} + p))`. -/
-theorem energySum_le {C₁ : ℝ} (hn : ScaleFacts X n C₁) (r : Fin (X.rounds n)) (k : ℕ)
-    {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) :
-    (S.round r).energySum k p ≤
-      κ.C * X.D n / X.m n * (κ.C * X.K n * n * X.D n) *
-        (((S.round r).chargeDefect k p / (κ.C * X.K n * n * X.D n)) ^ (1 / 8 : ℝ) +
-          (κ.C * Real.log n ^ κ.Cl) ^ (1 / 8 : ℝ) * ((n : ℝ) ^ (-200 : ℝ) + p)) := by
-  set R := S.round r
-  set N : ℝ := κ.C * X.K n * n * X.D n with hNdef
-  set E : ℝ := κ.C * Real.log n ^ κ.Cl with hEdef
-  have hC : (1 : ℝ) ≤ κ.C := κ.one_le_C
-  have hK : (1 : ℝ) ≤ X.K n := by exact_mod_cast hn.one_le_K
-  have hD : (1 : ℝ) ≤ X.D n := by exact_mod_cast hn.one_le_D
-  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn.two_le_n
-  have hN : 0 < N := by positivity
-  have hlog : 0 ≤ Real.log n := Real.log_nonneg (by linarith)
-  have hE0 : 0 ≤ E := mul_nonneg (by linarith) (Real.rpow_nonneg hlog _)
-  have hE8 : 0 ≤ E ^ (1 / 8 : ℝ) := Real.rpow_nonneg hE0 _
-  have hm : (0 : ℝ) < X.m n := by exact_mod_cast hn.one_le_m
-  have hW0 : 0 ≤ κ.C * X.D n / X.m n := by positivity
-  have := S.inputs.isFiniteMeasure_μOld r k p
-  have := S.inputs.isFiniteMeasure_μNew r k p
-  have hleaf := R.energySum_le_of_leaf_bounds k (Ioo_subset_Icc_self hp) (S.histories.w_nonneg r)
-    (S.histories.sum_w r) (S.histories.q_nonneg r) (S.histories.sum_q r)
-    (S.inputs.μOld_real_univ r k p hp) (S.inputs.μNew_real_univ r k p hp)
-    (S.histories.measurable_etaOld r) (S.histories.etaOld_nonneg r)
-    (S.histories.etaNew_nonneg r) hE0 hN.le hW0 (S.histories.etaOld_le r) (S.histories.etaNew_le r)
-    (S.histories.card_splitOld_le r) (S.histories.card_splitNew_le r)
-        (S.histories.splitWeight_le r p hp)
-  refine hleaf.trans ?_
-  rw [mul_assoc (κ.C * X.D n / X.m n) N]
-  refine mul_le_mul_of_nonneg_left ?_ hW0
-  have hgood := rpow_seven_eighths_mul_rpow_eq hN (S.chargeDefect_nonneg r k p)
-  have hQ8 : 0 ≤ (R.chargeDefect k p / N) ^ (1 / 8 : ℝ) :=
-    Real.rpow_nonneg (div_nonneg (S.chargeDefect_nonneg r k p) hN.le) _
-  have hb0 : 0 ≤ R.badWeight := by
-    unfold ScanRound.badWeight
-    exact Finset.sum_nonneg fun h _ ↦ by split_ifs; exacts [le_rfl, S.histories.w_nonneg r h]
-  have hb := S.histories.badWeight_le r
-  have hp1 : 0 ≤ 1 - p := by linarith [hp.2]
-  have hNE : 0 ≤ N * E ^ (1 / 8 : ℝ) := mul_nonneg hN.le hE8
-  rw [mul_assoc (1 - p), hgood]
-  have hold : (1 - p) * R.badWeight + p ≤ (n : ℝ) ^ (-200 : ℝ) + p := by
-    nlinarith [hp.1]
-  nlinarith [mul_le_mul_of_nonneg_left hold hNE, mul_nonneg hN.le hQ8, hp.1,
-    mul_nonneg hNE (add_nonneg (mul_nonneg hp1 hb0) hp.1.le)]
+/-- The literal charge energy is controlled by its actual entropy defect and
+classical bad-old mass. The split capacity and replica count may be zero. -/
+theorem actualCharge_energyError_le_planeDomainGraph
+    {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} {J : ℝ} [NeZero q]
+    [LinearOrder (AdmissibleSupport Λ R)]
+    (hT : T.Nonempty) (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
+    (hgraph : S.graph = planeDomainGraph Λ)
+    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val)
+    (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
+    (h : PlaneInteraction Λ q R) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (Δ : ℝ)
+    {s L μ : ℕ} (hn : 2 ≤ S.n) (hs : s + 1 ≤ S.n * S.m)
+    (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D)
+    (hmargin : 4 * (S.D + 2 * S.r₀) ≤ S.m)
+    (hL : 8 * S.K * S.m ≤ L) (hC : 0 < S.C₁)
+    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
+      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+    (hmult : ∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ μ)
+    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
+      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
+    {a : ℝ} (ha : 0 ≤ a) (k : ℕ)
+    (pre : (r : ℕ) → Config r
+      (fun v ↦ Fin (augmentedDimensions (V := ↥Λ) q aux v)) → ℂ)
+    (hsym : pre k ∈ symmetricSubspace k
+      (fun v ↦ Fin (augmentedDimensions (V := ↥Λ) q aux v)))
+    (hpre : pre k ≠ 0) {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) :
+    let hm : 0 < S.m := by omega
+    let hM : 0 < S.M := chargeSlotCount_pos hC (by omega) hDpos
+    let n := augmentedDimensions (V := ↥Λ) q aux
+    let E := S.actualEnergyTerms h Ω J Δ L aux
+    let A : ℝ := 10 * S.K * S.n * S.D * μ
+    let ℓ := transportLogDimBound q S.r₀
+    let b := ∑ hist : History S.K S.m S.M s,
+      if S.IsGoodOldHistory hist then 0 else historyWeight hist
+    (S.actualChargeData hm hM s).energyError E (a / 2) k (pre k) p ≤
+      (10 * (S.D : ℝ) / S.m) *
+        ((1 - p) * A ^ (7 / 8 : ℝ) *
+          (S.actualChargeEntropyDefect hm hM s n E (a / 2) k (pre k) p) ^ (1 / 8 : ℝ) +
+          A * (2 * ℓ) ^ (1 / 8 : ℝ) / 2 * ((1 - p) * b + p)) := by
+  let hm : 0 < S.m := by omega
+  let hM : 0 < S.M := chargeSlotCount_pos hC (by omega) hDpos
+  let n := augmentedDimensions (V := ↥Λ) q aux
+  let E := S.actualEnergyTerms h Ω J Δ L aux
+  let D := S.actualChargeData hm hM s
+  let Rd := S.actualChargeScanRound hm hM s n E a pre
+  let A : ℝ := 10 * S.K * S.n * S.D * μ
+  let ℓ := transportLogDimBound q S.r₀
+  have hD : 4 * S.D ≤ S.m := by omega
+  have hm2 : 2 ≤ S.m := by omega
+  have hq : 1 ≤ q := NeZero.pos q
+  have hℓ : 0 ≤ ℓ := (zero_le_one.trans (one_le_transportLogDimBound hq S.r₀))
+  have hA : 0 ≤ A := by positivity
+  have hp' : p ∈ Icc (0 : ℝ) 1 := ⟨hp.1.le, hp.2.le⟩
+  have hcompat : D.SupportCompatible E :=
+    S.chargeTransportData_supportCompatible_planeDomainGraph hT hgraph hdepth
+      (historyMeanTree S.K S.m S.M hm hM s) (fun _ ↦ chargeChoiceTree S.K S.M hM)
+      (by omega) hs hr hDpos hD hL hrows hclear n E (fun _ ↦ rfl)
+  have hsupp : ∀ i, (D.splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ :=
+    S.chargeTransportData_logDim_support_le_planeDomainGraph hgraph
+      (historyMeanTree S.K S.m S.M hm hM s) (fun _ ↦ chargeChoiceTree S.K S.M hM)
+      n hq (fun _ ↦ rfl) hL E (fun _ ↦ rfl)
+  have hadm : D.IsAdmissible := S.actualChargeData_isAdmissible hm hM s
+  have hsupport : ∀ i, E.support i =
+      (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).map
+        ⟨Sum.inl, Sum.inl_injective⟩ := fun _ ↦ rfl
+  have hcardOld (hist : Rd.H) :
+      ((Finset.univ.filter fun i ↦ Rd.splitOld i hist).card : ℝ) ≤ A :=
+    S.actualChargeScanRound_card_splitOld_le hT hm hM n E a pre hgraph hdepth hsupport
+      hn hm2 hs hr hDpos hmargin hL hrows hclear hmult hist
+  have hcardNew (hist : Rd.H) (c : Rd.Ch hist) :
+      ((Finset.univ.filter fun i ↦ Rd.splitNew i hist c).card : ℝ) ≤ A :=
+    S.actualChargeScanRound_card_splitNew_le hT hm hM n E a pre hgraph hdepth hsupport
+      hn hm2 hs hr hDpos hmargin hL hrows hclear hmult hist c
+  have hw (hist : Rd.H) : Rd.w hist = historyWeight hist :=
+    historyMeanTree_weight S.K S.m S.M hm hM s hist
+  have hc (hist : Rd.H) (c : Rd.Ch hist) : Rd.q hist c = chargeWeight c :=
+    chargeChoiceTree_weight S.K S.M hM c
+  have hsplit (i : AdmissibleSupport Λ R) : Rd.splitWeight p i ≤ 10 * (S.D : ℝ) / S.m :=
+    S.actualChargeScanRound_splitWeight_le hT hm hM n E a pre hgraph hdepth hsupport hC
+      (by omega) hs hr hDpos hD hL hrows hclear hp' i
+  have hη0 (i : AdmissibleSupport Λ R)
+      (j : Σ _ : History S.K S.m S.M s, Option (ChargeChoices S.K S.M))
+      (θ : CoherentSphere (∀ v, Fin (n v))) : 0 ≤ D.splitEta E i j θ.val :=
+    D.splitEta_nonneg n E hadm i j θ.val
+  have hηB (i : AdmissibleSupport Λ R)
+      (j : Σ _ : History S.K S.m S.M s, Option (ChargeChoices S.K S.M))
+      (θ : CoherentSphere (∀ v, Fin (n v))) : D.splitEta E i j θ.val ≤ 2 * ℓ :=
+    D.splitEta_le_two_mul_of_logDim_le n E hadm hcompat hℓ hsupp i j θ
+  let : ∀ hist : Rd.H, IsFiniteMeasure (Rd.μOld k p hist) := fun hist ↦
+    D.isFiniteMeasure_transportLeafMeasure n (a / 2) k (pre k) p ⟨hist, none⟩
+  let : ∀ (hist : Rd.H) (c : Rd.Ch hist), IsFiniteMeasure (Rd.μNew k p hist c) :=
+    fun hist c ↦ D.isFiniteMeasure_transportLeafMeasure n (a / 2) k (pre k) p ⟨hist, some c⟩
+  have hmass := S.actualChargeScanRound_mass hm hM s n E a pre ha k hsym hpre hp
+  have hbound := Rd.energySum_le_of_leaf_bounds (B := 2 * ℓ) (N := A)
+    (d := 10 * (S.D : ℝ) / S.m) k hp'
+    (fun hist ↦ by rw [hw]; exact historyWeight_nonneg hist)
+    (by simp_rw [hw]; exact sum_historyWeight S.K s hm hM)
+    (fun hist c ↦ by rw [hc]; exact chargeWeight_nonneg c)
+    (fun hist ↦ by simp_rw [hc]; exact sum_chargeWeight S.K hM)
+    (fun hist ↦ (hmass hist).1) (fun hist c ↦ (hmass hist).2 c)
+    (fun i hist ↦ D.measurable_splitEta_sphere n E i ⟨hist, none⟩)
+    (fun i hist θ ↦ hη0 i ⟨hist, none⟩ θ)
+    (fun i hist c θ ↦ hη0 i ⟨hist, some c⟩ θ)
+    (mul_nonneg (by norm_num) hℓ) hA (by positivity)
+    (fun i hist θ ↦ hηB i ⟨hist, none⟩ θ)
+    (fun i hist c θ ↦ hηB i ⟨hist, some c⟩ θ) hcardOld hcardNew hsplit
+  have hbad : Rd.badWeight = ∑ hist : History S.K S.m S.M s,
+      if S.IsGoodOldHistory hist then 0 else historyWeight hist := by
+    change (∑ hist : History S.K S.m S.M s,
+      if S.IsGoodOldHistory hist then 0 else
+        (historyMeanTree S.K S.m S.M hm hM s).weight hist) = _
+    simp only [historyMeanTree_weight]
+  rw [S.actualChargeScanRound_energySum hm hM s n E a pre ha k hp',
+    S.actualChargeScanRound_chargeDefect hm hM s n E a pre ha k p, hbad] at hbound
+  exact hbound
 
-end ScanData
+end CollarScan
 
-/-- The defect-energy bound `scanner:energy-output` at a point satisfying the selected density
-bound (lines 492–533). For fixed constants, uniformly in the scan data at every sufficiently
-large `n`, a point `p ∈ [ε/2, ε]` with `𝒬(p)/(KnD) ≤ δ_n + ρ` has
-`E_def ≤ C n^ℓ D² W² (log n)^{C_l} (δ_n^{1/8} + ε + n^{-100}) + C n^{-1000} + Λ (rem_k + ρ^{1/8})`
-with `Λ` depending on the fixed data only. -/
-theorem exists_defectEnergy_le (X : ScannerExponents) (κ : ScanConstants) (C₁ Cδ : ℝ)
-    (hCδ : 0 ≤ Cδ) :
-    ∃ C Cl : ℝ, ∀ᶠ n in Filter.atTop, ScaleFacts X n C₁ → ∀ S : ScanData X κ n,
-      ∃ Λ : ℝ, 0 ≤ Λ ∧ ∀ (r : Fin (X.rounds n)) (k : ℕ) (p ρ : ℝ),
-        p ∈ Icc (X.eps n / 2) (X.eps n) → 0 ≤ ρ →
-        (S.round r).chargeDefect k p / (X.K n * n * X.D n) ≤ X.delta S.W Cδ κ.Cl n + ρ →
-        S.defectEnergy r k p ≤
-          C * (n : ℝ) ^ X.ell * (X.D n : ℝ) ^ 2 * S.W ^ 2 * Real.log n ^ Cl *
-              (X.delta S.W Cδ κ.Cl n ^ (1 / 8 : ℝ) + X.eps n + (n : ℝ) ^ (-100 : ℝ)) +
-            C * (n : ℝ) ^ (-1000 : ℝ) + Λ * (S.inputs.rem k + ρ ^ (1 / 8 : ℝ)) := by
-  refine ⟨2 / κ.g * (κ.C ^ 4 * C₁ + 1), κ.Cl + κ.Cl / 8, ?_⟩
-  filter_upwards [Filter.eventually_ge_atTop 3] with n hn3 hS S
-  have hC : (1 : ℝ) ≤ κ.C := κ.one_le_C
-  have hCl := κ.Cl_nonneg
-  have hC₁ := hS.one_le_C₁
-  have hK : (1 : ℝ) ≤ X.K n := by exact_mod_cast hS.one_le_K
-  have hD : (1 : ℝ) ≤ X.D n := by exact_mod_cast hS.one_le_D
-  have hm : (1 : ℝ) ≤ X.m n := by exact_mod_cast hS.one_le_m
-  have hnR : (3 : ℝ) ≤ n := by exact_mod_cast hn3
-  have hlog1 : 1 ≤ Real.log n := by
-    rw [Real.le_log_iff_exp_le (by linarith)]
-    linarith [Real.exp_one_lt_d9]
-  have hg := κ.g_pos
-  have hgap : κ.g / 2 ≤ S.gap := S.half_g_le_gap
-  have hgap0 : 0 < S.gap := by linarith
-  have hε := hS.eps_pos
-  have hε1 := hS.eps_lt_one
-  have ha0 : 0 ≤ X.a S.W n := div_nonneg (by linarith [S.one_le_W]) (by linarith)
-  have hδ : 0 ≤ X.delta S.W Cδ κ.Cl n := by
-    unfold ScannerExponents.delta
-    have : 0 ≤ Real.log n ^ κ.Cl := Real.rpow_nonneg (by linarith) _
-    have : 0 ≤ X.a S.W n ^ (1 / 4 : ℝ) := Real.rpow_nonneg ha0 _
-    have : 0 ≤ (n : ℝ) ^ (X.e - X.mu) := Real.rpow_nonneg (by linarith) _
-    positivity
-  set N : ℝ := κ.C * X.K n * n * X.D n with hNdef
-  have hN : 0 < N := by positivity
-  set L0 : ℝ := Real.log n ^ κ.Cl with hL0def
-  have hL0 : 0 ≤ L0 := Real.rpow_nonneg (by linarith) _
-  set coef : ℝ := κ.C * X.a S.W n ^ 2 * L0 * (κ.C * X.D n / X.m n * N) with hcoef
-  have hcoef0 : 0 ≤ coef := by positivity
-  refine ⟨(coef + 1) / S.gap, by positivity, ?_⟩
-  intro r k p ρ hp hρ hQ
-  have hp' : p ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hp.1], by linarith [hp.2]⟩
-  have hsum := S.energySum_le hS r k hp'
-  have hen := S.inputs.energy r k p hp'
-  set δ := X.delta S.W Cδ κ.Cl n with hδdef
-  set Q := (S.round r).chargeDefect k p with hQdef
-  have hQ0 : 0 ≤ Q := S.chargeDefect_nonneg r k p
-  -- The selected density at the scale `N = CKnD`.
-  have hQN : Q / N ≤ δ + ρ := by
-    have e : Q / N = Q / (X.K n * n * X.D n) / κ.C := by
-      rw [hNdef, div_div]; ring_nf
-    rw [e]
-    exact (div_le_self (by positivity) hC).trans hQ
-  have h8 : (Q / N) ^ (1 / 8 : ℝ) ≤ δ ^ (1 / 8 : ℝ) + ρ ^ (1 / 8 : ℝ) :=
-    (Real.rpow_le_rpow (div_nonneg hQ0 hN.le) hQN (by norm_num)).trans
-      (Real.rpow_add_le_add_rpow hδ hρ (by norm_num) (by norm_num))
-  set E8 : ℝ := (κ.C * L0) ^ (1 / 8 : ℝ) with hE8def
-  have hE8 : 0 ≤ E8 := Real.rpow_nonneg (by positivity) _
-  set M : ℝ := δ ^ (1 / 8 : ℝ) + E8 * ((n : ℝ) ^ (-200 : ℝ) + p) with hMdef
-  have hn200 : 0 ≤ (n : ℝ) ^ (-200 : ℝ) := Real.rpow_nonneg (by linarith) _
-  have hδ8 : 0 ≤ δ ^ (1 / 8 : ℝ) := Real.rpow_nonneg hδ _
-  have hρ8 : 0 ≤ ρ ^ (1 / 8 : ℝ) := Real.rpow_nonneg hρ _
-  have hM0 : 0 ≤ M := add_nonneg hδ8 (mul_nonneg hE8 (add_nonneg hn200 hp'.1.le))
-  -- The energy estimate at the selected point.
-  have hkey : (S.round r).meanEnergy k p - S.E0 ≤
-      S.E0 + coef * M + (coef * ρ ^ (1 / 8 : ℝ) + S.inputs.rem k) := by
-    have h1 : κ.C * X.a S.W n ^ 2 * L0 * (S.round r).energySum k p ≤
-        κ.C * X.a S.W n ^ 2 * L0 * (κ.C * X.D n / X.m n * N * (M + ρ ^ (1 / 8 : ℝ))) := by
-      refine mul_le_mul_of_nonneg_left (hsum.trans ?_) (by positivity)
-      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-      rw [hMdef]; linarith
-    have h2 : κ.C * X.a S.W n ^ 2 * L0 * (κ.C * X.D n / X.m n * N * (M + ρ ^ (1 / 8 : ℝ))) =
-        coef * M + coef * ρ ^ (1 / 8 : ℝ) := by rw [hcoef]; ring
-    linarith
-  -- The coefficient carries no total-volume factor (lines 516–520).
-  set P : ℝ := (n : ℝ) ^ X.ell * (X.D n : ℝ) ^ 2 * S.W ^ 2 with hPdef
-  have hP0 : 0 ≤ P := by positivity
-  have hcoefle : coef ≤ κ.C ^ 3 * C₁ * P * L0 := by
-    have e : coef = κ.C ^ 3 * L0 * (S.W ^ 2 * (n * (X.D n : ℝ) ^ 2 / (X.m n * X.K n))) := by
-      rw [hcoef, hNdef]
-      unfold ScannerExponents.a
-      field_simp
-    rw [e]
-    have := mul_le_mul_of_nonneg_left hS.coefficient_le (sq_nonneg S.W)
-    calc κ.C ^ 3 * L0 * (S.W ^ 2 * (n * (X.D n : ℝ) ^ 2 / (X.m n * X.K n)))
-        ≤ κ.C ^ 3 * L0 * (S.W ^ 2 * (C₁ * (n : ℝ) ^ X.ell * (X.D n : ℝ) ^ 2)) :=
-          mul_le_mul_of_nonneg_left this (by positivity)
-      _ = κ.C ^ 3 * C₁ * P * L0 := by rw [hPdef]; ring
-  -- The logarithmic factors.
-  set Lc : ℝ := Real.log n ^ (κ.Cl + κ.Cl / 8) with hLcdef
-  have hLc0 : 0 ≤ Lc := Real.rpow_nonneg (by linarith) _
-  have hL0Lc : L0 ≤ Lc := Real.rpow_le_rpow_of_exponent_le hlog1 (by linarith)
-  have hL0E8 : L0 * E8 = κ.C ^ (1 / 8 : ℝ) * Lc := by
-    rw [hE8def, Real.mul_rpow (by linarith) hL0, hL0def, ← Real.rpow_mul (by linarith), hLcdef,
-      Real.rpow_add (by linarith)]
-    ring_nf
-  have hC8 : κ.C ^ (1 / 8 : ℝ) ≤ κ.C := by
-    simpa using Real.rpow_le_rpow_of_exponent_le hC (show (1 / 8 : ℝ) ≤ 1 by norm_num)
-  have hn1 : (n : ℝ) ^ (-200 : ℝ) ≤ (n : ℝ) ^ (-100 : ℝ) :=
-    Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
-  set T : ℝ := δ ^ (1 / 8 : ℝ) + X.eps n + (n : ℝ) ^ (-100 : ℝ) with hTdef
-  have hn100 : 0 ≤ (n : ℝ) ^ (-100 : ℝ) := Real.rpow_nonneg (by linarith) _
-  have hLM : L0 * M ≤ κ.C * Lc * T := by
-    have hpe : (n : ℝ) ^ (-200 : ℝ) + p ≤ (n : ℝ) ^ (-100 : ℝ) + X.eps n := by
-      linarith [hp.2]
-    have e : L0 * M = L0 * δ ^ (1 / 8 : ℝ) +
-        κ.C ^ (1 / 8 : ℝ) * Lc * ((n : ℝ) ^ (-200 : ℝ) + p) := by
-      rw [hMdef, ← hL0E8]; ring
-    rw [e, hTdef]
-    have t1 : L0 * δ ^ (1 / 8 : ℝ) ≤ κ.C * Lc * δ ^ (1 / 8 : ℝ) :=
-      mul_le_mul_of_nonneg_right (hL0Lc.trans (le_mul_of_one_le_left hLc0 hC)) hδ8
-    have t2 : κ.C ^ (1 / 8 : ℝ) * Lc * ((n : ℝ) ^ (-200 : ℝ) + p) ≤
-        κ.C * Lc * ((n : ℝ) ^ (-100 : ℝ) + X.eps n) :=
-      mul_le_mul (mul_le_mul_of_nonneg_right hC8 hLc0) hpe (add_nonneg hn200 hp'.1.le)
-        (mul_nonneg (by linarith) hLc0)
-    linarith
-  have hcoefM : coef * M ≤ κ.C ^ 4 * C₁ * (P * Lc * T) := by
-    calc coef * M ≤ κ.C ^ 3 * C₁ * P * L0 * M := mul_le_mul_of_nonneg_right hcoefle hM0
-      _ = κ.C ^ 3 * C₁ * P * (L0 * M) := by ring
-      _ ≤ κ.C ^ 3 * C₁ * P * (κ.C * Lc * T) :=
-          mul_le_mul_of_nonneg_left hLM (by positivity)
-      _ = κ.C ^ 4 * C₁ * (P * Lc * T) := by ring
-  -- Divide by the gap.
-  have hT0 : 0 ≤ T := by positivity
-  have hPLT : 0 ≤ P * Lc * T := by positivity
-  have hX : κ.C ^ 4 * C₁ + 1 ≤ 2 / κ.g * (κ.C ^ 4 * C₁ + 1) * S.gap := by
-    have hX0 : 0 ≤ κ.C ^ 4 * C₁ + 1 := by positivity
-    calc κ.C ^ 4 * C₁ + 1 = 2 / κ.g * (κ.C ^ 4 * C₁ + 1) * (κ.g / 2) := by field_simp
-      _ ≤ _ := mul_le_mul_of_nonneg_left hgap (by positivity)
-  unfold ScanData.defectEnergy
-  rw [div_le_iff₀ hgap0]
-  have hE0 := S.E0_le
-  have hrem := S.inputs.rem_nonneg k
-  have hΛ : (coef + 1) / S.gap * (S.inputs.rem k + ρ ^ (1 / 8 : ℝ)) * S.gap =
-      (coef + 1) * (S.inputs.rem k + ρ ^ (1 / 8 : ℝ)) := by field_simp
-  have hn1000 : 0 ≤ (n : ℝ) ^ (-1000 : ℝ) := Real.rpow_nonneg (by linarith) _
-  have e1 : 2 / κ.g * (κ.C ^ 4 * C₁ + 1) * (n : ℝ) ^ X.ell * (X.D n : ℝ) ^ 2 * S.W ^ 2 * Lc * T
-      = 2 / κ.g * (κ.C ^ 4 * C₁ + 1) * (P * Lc * T) := by rw [hPdef]; ring
-  rw [e1, add_mul, add_mul, hΛ]
-  have hC4 : 0 ≤ κ.C ^ 4 * C₁ := by positivity
-  linarith [mul_le_mul_of_nonneg_right hX hPLT, mul_le_mul_of_nonneg_right hX hn1000,
-    mul_nonneg hcoef0 hrem, mul_nonneg hC4 hPLT, mul_nonneg hC4 hn1000]
+end
+
+end ActualChargeEnergyBound
 
 end TNLean.PEPS.AreaLaw.Scan

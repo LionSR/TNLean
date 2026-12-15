@@ -8,12 +8,14 @@ The scanner estimate of \cite[Proposition~9.2]{OpenAI2026AreaLaw} selects a char
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 \begin{definition}[Statement of the scanner estimate]
     \label{def:al_scanner_source_statement}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerHypotheses,
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.target,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.shell,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerHypotheses,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.typicalWindow,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.scanPrevector,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement}
     \leanok
-    \uses{thm:al_scan_truncation_inputs,thm:arealaw-supplied-target-norm-bounds}
+    \uses{thm:al_scan_target_typical_window,thm:al_scan_common_status_budget,thm:arealaw-supplied-target-norm-bounds}
     Fix exponents $0<\ell<1$, $0<\kappa<\mu<1-\ell$, $\kappa\le e<1$, $\nu>0$, interaction range $R$, term bound $J$, gap $\Delta$, target-size coefficient $C_T$, and $g=\Delta/\max\{1,J(\|f_{1,\Delta/2}\|_1+1)\}$.
     At scale $n$, set
     \begin{align}

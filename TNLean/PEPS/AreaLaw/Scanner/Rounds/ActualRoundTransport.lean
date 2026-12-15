@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTransportEstimates
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportDimension
 import TNLean.PEPS.AreaLaw.Collar.Defs
 import QICLean.ManyBody.Replica.BandMetric.Transport
 

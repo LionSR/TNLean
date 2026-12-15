@@ -8,19 +8,10 @@ import TNLean.PEPS.AreaLaw.Collar.Defs
 import QICLean.ManyBody.Entropy.MutualInformationPerturbation
 
 /-!
-# Scale arithmetic and comparator budgets of the scan
+# Scale arithmetic and truncation entropy transfer
 
-Elementary consequences of the scales `scanner:scales`, and the comparator inputs of
-Proposition 9.2: the transfer of the entropy input from `Ω` to `\widetilde Ω`, the shell budget
-`B_sh ≤ C (n L^e + n)`, the mismatch budget `B_exc ≤ C n D`, the marginal parameter
-`𝓑 ≤ C n D (log n)^C`, and the terminal rough upper bound `≤ C W n^{1+e}`.
-
-The results of this module stated over `ScanData` are proved from its fields, which record
-the conclusions of Lemma 9.1, Propositions 7.4 and 8.1, and Lemmas 2.1 and 3.1 for one scan;
-this route is auxiliary and these results are conditional steps, not source statements. The
-source statement of Proposition 9.2 is proved for the original physical system as
-`TNLean.PEPS.AreaLaw.Scan.CollarScan.scannerStatement`, without these fields as hypotheses
-(`docs/paper-gaps/arealaw2d_scanner_inputs.tex`, which records its output-coefficient convention).
+Elementary consequences of the scales `scanner:scales` (`ScaleFacts`) and the Lemma 2.1
+continuity cost for transferring regional entropies from `Ω` to `\widetilde Ω`.
 
 ## Main results
 
@@ -28,11 +19,6 @@ source statement of Proposition 9.2 is proved for the original physical system a
   `TNLean.PEPS.AreaLaw.Scan.ScannerExponents.scaleFactsThreshold`
 * `TNLean.PEPS.AreaLaw.Scan.eventually_continuityCost_le`, with the explicit threshold
   `TNLean.PEPS.AreaLaw.Scan.continuityCostThreshold`
-* `TNLean.PEPS.AreaLaw.Scan.ScanData.SXt_le`, `TNLean.PEPS.AreaLaw.Scan.ScanData.SQt_le`, with
-  the explicit threshold `TNLean.PEPS.AreaLaw.Scan.ScanConstants.truncationThreshold`
-* `TNLean.PEPS.AreaLaw.Scan.exists_budgets`, with the explicit constant
-  `TNLean.PEPS.AreaLaw.Scan.ScanConstants.budgetConstant` and threshold
-  `TNLean.PEPS.AreaLaw.Scan.budgetThreshold`
 * `TNLean.PEPS.AreaLaw.Scan.abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le`,
   `TNLean.PEPS.AreaLaw.Scan.eventually_abs_regionEntropy_sub_le_of_truncation`: the transfer of
   regional entropies across the truncation, beyond `truncationEntropyThreshold`
@@ -40,8 +26,7 @@ source statement of Proposition 9.2 is proved for the original physical system a
 ## References
 
 * OpenAI, *A two-dimensional area law from a global spectral gap*, September 24, 2026,
-  section file `08-scanner.tex`, lines 32–59 (scales), 386–391 (budgets in the statement of
-  Proposition 9.2), 400–414 (entropy transfer and budgets), 462–470 (terminal bound).
+  section file `08-scanner.tex`, lines 32–59 (scales) and 399–404 (entropy transfer).
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. Independently
   formalized from the manuscript; no upstream Lean proof text is reused.
 -/
@@ -237,226 +222,12 @@ lemma eventually_continuityCost_le_of_fixed_coefficient (A C lq : ℝ)
   eventually_atTop.2
     ⟨_, fun _ => continuityCost_le_of_fixed_coefficient_of_threshold_le A C lq hA hC hlq⟩
 
-/-- The explicit threshold `continuityCostThreshold (C √(1 + C)) (log q)` beyond which the
-truncation costs of Lemma 2.1 in the target and shell entropies are at most `n^{-247}`
-(`08-scanner.tex`, lines 400–403). -/
-noncomputable def ScanConstants.truncationThreshold (κ : ScanConstants) : ℕ :=
-  continuityCostThreshold (κ.C * √(1 + κ.C)) (Real.log κ.q)
-
 /-- The explicit threshold `continuityCostThreshold (max 4 C_vol √(1 + √(2 / g))) (log q)`
 beyond which the quantitative truncation `t ≤ √(2 min(n^{-1000}, g/4) / g)` costs at most
 `n^{-247}` in the entropy of every region of at most `C_vol n²` sites (`08-scanner.tex`,
 lines 399–404, and Lemma 2.1). -/
 noncomputable def truncationEntropyThreshold (q : ℕ) (g Cvol : ℝ) : ℕ :=
   continuityCostThreshold (max 4 Cvol * √(1 + √(2 / g))) (Real.log q)
-
-namespace ScanData
-
-variable {X : ScannerExponents} {κ : ScanConstants}
-
-/-- `log q ≥ 0`, as `q ≥ 2`. -/
-lemma log_q_nonneg (κ : ScanConstants) : 0 ≤ Real.log κ.q :=
-  Real.log_nonneg (by exact_mod_cast (by linarith [κ.two_le_q] : 1 ≤ κ.q))
-
-/-- The truncation costs at most `n^{-247}` in the target entropy at every `n` from the
-explicit threshold `κ.truncationThreshold` on: the trace distance is `O(n^{-500})` and the
-target has `O(n²)` sites (lines 400–403, Lemma 2.1). -/
-theorem SXt_le_of_truncationThreshold_le (X : ScannerExponents) (κ : ScanConstants) {n : ℕ}
-    (hthr : κ.truncationThreshold ≤ n) (S : ScanData X κ n) :
-    S.SXt ≤ κ.Ce * (n : ℝ) ^ (1 + X.e) + (n : ℝ) ^ (-247 : ℝ) := by
-  have hn := continuityCost_le_of_fixed_coefficient_of_threshold_le κ.C κ.C _
-    (by linarith [κ.one_le_C]) (by linarith [κ.one_le_C]) (log_q_nonneg κ) hthr
-  have := hn _ S.traceDist_le
-  have := S.continuity_X
-  have := S.entropy_input_X
-  have := le_abs_self (S.SXt - S.SX)
-  linarith
-
-/-- The truncation costs `O(n^{-247})` in the target entropy: the trace distance is
-`O(n^{-500})` and the target has `O(n²)` sites (lines 400–403, Lemma 2.1). -/
-theorem SXt_le (X : ScannerExponents) (κ : ScanConstants) :
-    ∀ᶠ n in atTop, ∀ S : ScanData X κ n,
-      S.SXt ≤ κ.Ce * (n : ℝ) ^ (1 + X.e) + (n : ℝ) ^ (-247 : ℝ) :=
-  eventually_atTop.2 ⟨_, fun _ hn => SXt_le_of_truncationThreshold_le X κ hn⟩
-
-/-- The truncation costs at most `n^{-247}` in every shell entropy at every `n` from the
-explicit threshold `κ.truncationThreshold` on (lines 400–403, Lemma 2.1). -/
-theorem SQt_le_of_truncationThreshold_le (X : ScannerExponents) (κ : ScanConstants) {n : ℕ}
-    (hthr : κ.truncationThreshold ≤ n) (S : ScanData X κ n) :
-    ∀ j ≤ X.L n,
-      S.SQt j ≤ κ.Ce * (n * (X.L n : ℝ) ^ X.e + n) + (n : ℝ) ^ (-247 : ℝ) := by
-  intro j hj
-  have hn := continuityCost_le_of_fixed_coefficient_of_threshold_le κ.C κ.C _
-    (by linarith [κ.one_le_C]) (by linarith [κ.one_le_C]) (log_q_nonneg κ) hthr
-  have := hn _ S.traceDist_le
-  have := S.continuity_Q j hj
-  have := S.entropy_input_Q j hj
-  have := le_abs_self (S.SQt j - S.SQ j)
-  linarith
-
-/-- The truncation costs `O(n^{-247})` in every shell entropy (lines 400–403, Lemma 2.1). -/
-theorem SQt_le (X : ScannerExponents) (κ : ScanConstants) :
-    ∀ᶠ n in atTop, ∀ S : ScanData X κ n, ∀ j ≤ X.L n,
-      S.SQt j ≤ κ.Ce * (n * (X.L n : ℝ) ^ X.e + n) + (n : ℝ) ^ (-247 : ℝ) :=
-  eventually_atTop.2 ⟨_, fun _ hn => SQt_le_of_truncationThreshold_le X κ hn⟩
-
-variable {n : ℕ} (S : ScanData X κ n)
-
-/-- The terminal rough upper bound in terms of the target entropy and budget bounds `B`, `E`
-(lines 462–470, with `z ≥ 1/2` from Lemma 3.1, lines 411–414). -/
-lemma terminalBound_le_of {B E : ℝ} (hB0 : 0 ≤ B) (hBsh : S.inputs.Bsh ≤ B)
-    (hBexc : S.inputs.Bexc ≤ E)
-    (hn : 2 ≤ n) :
-    S.terminalBound ≤ 2 * (S.SXt + (n : ℝ) ^ (3 / 5 : ℝ) + 1) + 1 + S.W * (2 * B + E) := by
-  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn1 : (1 : ℝ) ≤ n := by linarith
-  have h100 : (n : ℝ) ^ (-100 : ℝ) ≤ 1 / 2 := by
-    calc (n : ℝ) ^ (-100 : ℝ) ≤ (n : ℝ) ^ (-1 : ℝ) :=
-          Real.rpow_le_rpow_of_exponent_le hn1 (by norm_num)
-      _ = (n : ℝ)⁻¹ := Real.rpow_neg_one _
-      _ ≤ 1 / 2 := by rw [one_div]; exact inv_anti₀ (by norm_num) hn2
-  have hz := S.one_sub_le_z
-  have hz0 := S.z_pos
-  have hzh : 1 / 2 ≤ S.z := by linarith
-  have hlogz0 : Real.log S.z ≤ 0 := Real.log_nonpos hz0.le S.z_le_one
-  have hlogz1 : -1 ≤ Real.log S.z := by
-    have := Real.one_sub_inv_le_log_of_pos hz0
-    have : S.z⁻¹ ≤ 2 := by
-      rw [inv_le_comm₀ hz0 (by norm_num)]; linarith
-    linarith
-  have habs : |Real.log S.z| ≤ 1 := by rw [abs_of_nonpos hlogz0]; linarith
-  have hd := S.log_dstar_le
-  have hd' := le_abs_self (Real.log S.dstar - S.SXt)
-  rw [S.width_eq] at hd
-  have hBz : S.inputs.Bsh / S.z ≤ 2 * B := by
-    rw [div_le_iff₀ hz0]; nlinarith
-  have hW : 0 ≤ S.W := by linarith [S.one_le_W]
-  have hWB : S.W * (S.inputs.Bsh / S.z + S.inputs.Bexc) ≤ S.W * (2 * B + E) := by gcongr
-  have : S.terminalBound = 2 * Real.log S.dstar - Real.log S.z +
-      S.W * (S.inputs.Bsh / S.z + S.inputs.Bexc) := by
-    unfold terminalBound; ring
-  rw [this]
-  linarith
-
-end ScanData
-
-/-- The explicit constant of the comparator budgets of Proposition 9.2:
-`C₁ + C₂ + C + (2 C_e + 7 + 4 C₁ + 32 C₂)` with `C₁ = C_e + 1 + log q` and
-`C₂ = 1 + C log q`, where `32` is the scale-facts constant (`08-scanner.tex`,
-lines 386–391, 400–410 and 462–470). -/
-noncomputable def ScanConstants.budgetConstant (κ : ScanConstants) : ℝ :=
-  (κ.Ce + 1 + Real.log κ.q) + (1 + κ.C * Real.log κ.q) + κ.C +
-    (2 * κ.Ce + 7 + 4 * (κ.Ce + 1 + Real.log κ.q) + (1 + κ.C * Real.log κ.q) * 32)
-
-/-- The explicit threshold of the comparator budgets of Proposition 9.2: the larger of the
-scale-facts threshold and the truncation threshold (`08-scanner.tex`, lines 32–42 and
-400–403). -/
-noncomputable def budgetThreshold (X : ScannerExponents) (κ : ScanConstants) : ℕ :=
-  max X.scaleFactsThreshold κ.truncationThreshold
-
-/-- The comparator budgets of Proposition 9.2 (lines 386–391, proof lines 400–410) and the
-terminal rough upper bound (lines 462–470) hold with the explicit constant
-`κ.budgetConstant` and logarithmic exponent `12` at every `n` from the explicit threshold
-`budgetThreshold X κ` on, uniformly in the scan data. -/
-theorem budgets_of_budgetThreshold_le (X : ScannerExponents) (κ : ScanConstants) {n : ℕ}
-    (hthr : budgetThreshold X κ ≤ n) (S : ScanData X κ n) :
-    S.inputs.Bsh ≤ κ.budgetConstant * (n * (X.L n : ℝ) ^ X.e + n) ∧
-      S.inputs.Bexc ≤ κ.budgetConstant * n * X.D n ∧
-      S.Bmarg ≤ κ.budgetConstant * n * X.D n * Real.log n ^ (12 : ℝ) ∧
-      S.terminalBound ≤ κ.budgetConstant * S.W * (n : ℝ) ^ (1 + X.e) := by
-  have hF := scaleFacts_of_scaleFactsThreshold_le X ((le_max_left _ _).trans hthr)
-  have hSX := ScanData.SXt_le_of_truncationThreshold_le X κ ((le_max_right _ _).trans hthr)
-  have hSQ := ScanData.SQt_le_of_truncationThreshold_le X κ ((le_max_right _ _).trans hthr)
-  have hlq : 0 ≤ Real.log κ.q := ScanData.log_q_nonneg κ
-  have hC : 1 ≤ κ.C := κ.one_le_C
-  have hCe := κ.Ce_pos
-  obtain ⟨C1, hC1⟩ : ∃ c : ℝ, c = κ.Ce + 1 + Real.log κ.q := ⟨_, rfl⟩
-  obtain ⟨C2, hC2⟩ : ∃ c : ℝ, c = 1 + κ.C * Real.log κ.q := ⟨_, rfl⟩
-  obtain ⟨C3, hC3⟩ : ∃ c : ℝ, c = κ.C := ⟨_, rfl⟩
-  have hC10 : 0 ≤ C1 := by rw [hC1]; positivity
-  have hC20 : 1 ≤ C2 := by rw [hC2]; nlinarith
-  have hC30 : 0 ≤ C3 := by rw [hC3]; linarith
-  have hBC : κ.budgetConstant = C1 + C2 + C3 + (2 * κ.Ce + 7 + 4 * C1 + C2 * 32) := by
-    rw [hC1, hC2, hC3, ScanConstants.budgetConstant]
-  rw [hBC]
-  set C₁ : ℝ := 32
-  have hW := S.one_le_W
-  have hC₁1 := hF.one_le_C₁
-  have hC40 : 0 ≤ 2 * κ.Ce + 7 + 4 * C1 + C2 * C₁ := by positivity
-  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hF.two_le_n
-  have hn1 : (1 : ℝ) ≤ n := by linarith
-  have hn0 : (0 : ℝ) < n := by linarith
-  have hD1 : (1 : ℝ) ≤ X.D n := by exact_mod_cast hF.one_le_D
-  have hnD : (1 : ℝ) ≤ n * X.D n := one_le_mul_of_one_le_of_one_le hn1 hD1
-  have hsmall : (n : ℝ) ^ (-247 : ℝ) ≤ 1 :=
-    Real.rpow_le_one_of_one_le_of_nonpos hn1 (by norm_num)
-  have hNsplit : (n : ℝ) ^ (1 + X.e) = n * (n : ℝ) ^ X.e := by
-    rw [Real.rpow_add hn0, Real.rpow_one]
-  have hne1 : (1 : ℝ) ≤ (n : ℝ) ^ X.e := Real.one_le_rpow hn1 X.e_pos.le
-  have hnN : (n : ℝ) ≤ (n : ℝ) ^ (1 + X.e) := by rw [hNsplit]; nlinarith
-  have hLe : (X.L n : ℝ) ^ X.e ≤ (n : ℝ) ^ X.e :=
-    Real.rpow_le_rpow (by positivity) (by exact_mod_cast hF.L_le_n) X.e_pos.le
-  have hnLe : (n : ℝ) * (X.L n : ℝ) ^ X.e ≤ (n : ℝ) ^ (1 + X.e) := by
-    rw [hNsplit]; gcongr
-  have hshell0 : 0 ≤ (n : ℝ) * (X.L n : ℝ) ^ X.e + n := by positivity
-  have hBsh : S.inputs.Bsh ≤ C1 * (n * (X.L n : ℝ) ^ X.e + n) := by
-    obtain ⟨j, hj, hB⟩ := S.inputs.Bsh_le
-    have := hSQ S j hj
-    have h0 : 0 ≤ (n : ℝ) * (X.L n : ℝ) ^ X.e := by positivity
-    have : Real.log κ.q * n ≤ Real.log κ.q * ((n : ℝ) * (X.L n : ℝ) ^ X.e + n) := by
-      gcongr; linarith
-    rw [hC1]; nlinarith
-  have hBexc : S.inputs.Bexc ≤ C2 * (n * X.D n) := by
-    have := S.inputs.Bexc_le
-    rw [hC2]; nlinarith
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · exact hBsh.trans (mul_le_mul_of_nonneg_right (by linarith) hshell0)
-  · calc S.inputs.Bexc ≤ C2 * (n * X.D n) := hBexc
-      _ ≤ (C1 + C2 + C3 + (2 * κ.Ce + 7 + 4 * C1 + C2 * C₁)) * (n * X.D n) :=
-          mul_le_mul_of_nonneg_right (by linarith) (by linarith)
-      _ = _ := by ring
-  · rw [show Real.log n ^ (12 : ℝ) = Real.log n ^ (12 : ℕ) by
-      exact_mod_cast Real.rpow_natCast _ 12]
-    have hpos : 0 ≤ (n : ℝ) * X.D n * Real.log n ^ 12 := by positivity
-    calc S.Bmarg ≤ C3 * (n * X.D n * Real.log n ^ 12) := by
-          rw [hC3]; linarith [S.Bmarg_le]
-      _ ≤ (C1 + C2 + C3 + (2 * κ.Ce + 7 + 4 * C1 + C2 * C₁)) *
-            (n * X.D n * Real.log n ^ 12) :=
-          mul_le_mul_of_nonneg_right (by linarith) hpos
-      _ = _ := by ring
-  · set N := (n : ℝ) ^ (1 + X.e)
-    have hN1 : 1 ≤ N := hn1.trans hnN
-    have hw : (n : ℝ) ^ (3 / 5 : ℝ) ≤ N :=
-      Real.rpow_le_rpow_of_exponent_le hn1 (by linarith [X.e_pos])
-    have hB0 : 0 ≤ C1 * (2 * N) := by positivity
-    have hBsh' : S.inputs.Bsh ≤ C1 * (2 * N) := hBsh.trans (by gcongr; linarith)
-    have hBexc' : S.inputs.Bexc ≤ C2 * C₁ * N := by
-      have hD := hF.D_le
-      calc S.inputs.Bexc ≤ C2 * (n * X.D n) := hBexc
-        _ ≤ C2 * (n * (C₁ * (n : ℝ) ^ X.e)) := by gcongr
-        _ = C2 * C₁ * N := by simp only [N, hNsplit]; ring
-    have h := S.terminalBound_le_of hB0 hBsh' hBexc' hF.two_le_n
-    have hS := hSX S
-    have hWN : N ≤ S.W * N := le_mul_of_one_le_left (by linarith) hW
-    have h1 : (2 * κ.Ce + 7) * N ≤ (2 * κ.Ce + 7) * (S.W * N) := by gcongr
-    have h2 : 0 ≤ (C1 + C2 + C3) * (S.W * N) := by positivity
-    have hfin : (C1 + C2 + C3 + (2 * κ.Ce + 7 + 4 * C1 + C2 * C₁)) * S.W * N =
-        (C1 + C2 + C3) * (S.W * N) + (2 * κ.Ce + 7) * (S.W * N) +
-          S.W * (2 * (C1 * (2 * N)) + C2 * C₁ * N) := by ring
-    rw [hfin]
-    nlinarith
-
-/-- The comparator budgets of Proposition 9.2 (lines 386–391, proof lines 400–410) and the
-terminal rough upper bound (lines 462–470): for all sufficiently large `n`, uniformly in the
-scan data, `B_sh ≤ C (n L^e + n)`, `B_exc ≤ C n D`, `𝓑 ≤ C n D (log n)^{C_l}`, and
-`2 log d_* - log z + 2sW(2B_sh/z + 2B_exc) ≤ C W n^{1+e}`. -/
-theorem exists_budgets (X : ScannerExponents) (κ : ScanConstants) :
-    ∃ C Cl : ℝ, ∀ᶠ n in atTop, ∀ S : ScanData X κ n,
-      S.inputs.Bsh ≤ C * (n * (X.L n : ℝ) ^ X.e + n) ∧
-      S.inputs.Bexc ≤ C * n * X.D n ∧
-      S.Bmarg ≤ C * n * X.D n * Real.log n ^ Cl ∧
-      S.terminalBound ≤ C * S.W * (n : ℝ) ^ (1 + X.e) :=
-  ⟨κ.budgetConstant, 12, eventually_atTop.2 ⟨_, fun _ hn => budgets_of_budgetThreshold_le X κ hn⟩⟩
 
 end TNLean.PEPS.AreaLaw.Scan
 
