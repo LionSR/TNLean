@@ -129,18 +129,18 @@ satisfies
 Source: arXiv:1606.00608, Appendix C.4, lines 1962--1971. -/
 def verticalSectorPartialTrace {g : ℕ} (dim mult : Fin g → ℕ) :
     VerticalWeightedSectorSpace dim mult →ₗ[ℂ] VerticalSectorAlgebra dim where
-  toFun Y α := Matrix.traceLeft (Y α)
+  toFun Y α := Matrix.partialTraceLeft (Y α)
   map_add' X Y := by
     funext α
-    exact Matrix.traceLeft_add (X α) (Y α)
+    exact Matrix.partialTraceLeft_add (X α) (Y α)
   map_smul' c X := by
     funext α
-    exact Matrix.traceLeft_smul c (X α)
+    exact Matrix.partialTraceLeft_smul c (X α)
 
 @[simp]
 theorem verticalSectorPartialTrace_apply {g : ℕ} (dim mult : Fin g → ℕ)
     (Y : VerticalWeightedSectorSpace dim mult) (α : Fin g) :
-    verticalSectorPartialTrace dim mult Y α = Matrix.traceLeft (Y α) :=
+    verticalSectorPartialTrace dim mult Y α = Matrix.partialTraceLeft (Y α) :=
   rfl
 
 /-- Exchange the multiplicity and simple-matrix coordinates within every
@@ -275,7 +275,7 @@ theorem verticalSectorPartialTrace_isKrausDirectSumMap
         Matrix.blockDiagonal'_apply_eq,
         verticalSectorPartialTrace_apply,
         Matrix.directSumDiagonalCompression_apply,
-        Matrix.traceLeft_apply,
+        Matrix.partialTraceLeft_apply,
         LinearMap.comp_apply,
         Matrix.controlledPartialTraceRightLM_sameBlock_apply,
         Matrix.partialTraceRight_apply,
@@ -314,8 +314,8 @@ theorem verticalSectorPartialTrace_comp_normalizedVerticalSectorEmbedding
   funext α
   ext i j
   simp only [LinearMap.comp_apply, verticalSectorPartialTrace_apply,
-    normalizedVerticalSectorEmbedding_apply, Matrix.traceLeft_smul,
-    Matrix.traceLeft_kronecker, Matrix.trace_diagonal, Matrix.smul_apply]
+    normalizedVerticalSectorEmbedding_apply, Matrix.partialTraceLeft_smul,
+    Matrix.partialTraceLeft_kronecker, Matrix.trace_diagonal, Matrix.smul_apply]
   rw [show ∑ x, weight α x = verticalMultiplicityTrace weight α by rfl]
   simp only [smul_eq_mul, LinearMap.id_apply]
   field_simp [verticalMultiplicityTrace_ne_zero α (hMult α) (hWeight α)]

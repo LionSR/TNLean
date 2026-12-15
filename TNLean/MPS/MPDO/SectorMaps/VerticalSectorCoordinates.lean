@@ -340,7 +340,7 @@ theorem retainedVerticalSectorPartialTrace_weightedBlockDiagonal
     verticalSectorBlockDiagonal, Matrix.reindex_apply, LinearMap.coe_mk,
     AddHom.coe_mk, LinearMap.coe_comp, Function.comp_apply,
     Matrix.submatrix_submatrix, verticalSectorPartialTrace_apply,
-    Matrix.traceLeft_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
+    Matrix.partialTraceLeft_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
     Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply,
     Matrix.diagonal_apply_eq, verticalMultiplicityTrace, Matrix.smul_apply,
     smul_eq_mul]

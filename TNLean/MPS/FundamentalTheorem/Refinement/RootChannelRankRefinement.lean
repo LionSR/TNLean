@@ -160,8 +160,8 @@ theorem isPRefinable_of_supported_annihilating_root_direction
     (V : Matrix (Fin D × Fin D) (Fin r) ℂ) (hV : Vᴴ * V = 1)
     (G J : Matrix (Fin r) (Fin r) ℂ) (hG : G.PosDef)
     (hJ : J.IsHermitian) (hJne : J ≠ 0)
-    (hChoiF : ChoiJamiolkowski.choiMatrix F = V * G * Vᴴ)
-    (hChoiK : ChoiJamiolkowski.choiMatrix K = V * J * Vᴴ) :
+    (hChoiF : ChoiRectangular.choiMatrix F = V * G * Vᴴ)
+    (hChoiK : ChoiRectangular.choiMatrix K = V * J * Vᴴ) :
     IsPRefinable B p := by
   obtain ⟨t, _, hChan, hLt, hPow⟩ :=
     Channel.exists_channel_choiRank_lt_of_supported_annihilating_direction
@@ -185,8 +185,8 @@ theorem isPRefinable_of_supported_anticommuting_root_direction
     (V : Matrix (Fin D × Fin D) (Fin r) ℂ) (hV : Vᴴ * V = 1)
     (G J : Matrix (Fin r) (Fin r) ℂ) (hG : G.PosDef)
     (hJ : J.IsHermitian) (hJne : J ≠ 0)
-    (hChoiF : ChoiJamiolkowski.choiMatrix F = V * G * Vᴴ)
-    (hChoiK : ChoiJamiolkowski.choiMatrix K = V * J * Vᴴ) :
+    (hChoiF : ChoiRectangular.choiMatrix F = V * G * Vᴴ)
+    (hChoiK : ChoiRectangular.choiMatrix K = V * J * Vᴴ) :
     IsPRefinable B p := by
   obtain ⟨t, _, hChan, hLt, hPow⟩ :=
     Channel.exists_channel_choiRank_lt_of_supported_anticommuting_direction

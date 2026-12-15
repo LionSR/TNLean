@@ -109,7 +109,7 @@ theorem choiRank_diagChannelMap [NeZero D] (R : Matrix (Fin D) (Fin D) ℝ) (hR 
       (Finset.univ.filter fun p : Fin D × Fin D => R p.1 p.2 ≠ 0).card := by
   classical
   rw [diagChannelMap_eq_stochasticFamily R hR]
-  change (ChoiJamiolkowski.choiMatrix (Kraus.mapLM (Kraus.stochasticFamily R))).rank = _
+  change (ChoiRectangular.choiMatrix (Kraus.mapLM (Kraus.stochasticFamily R))).rank = _
   have hchoi := Kraus.stochasticFamily_choiMatrix_pow_succ R hR 0
   rw [Nat.zero_add, pow_one, pow_one] at hchoi
   rw [hchoi, Matrix.rank_diagonal, Fintype.card_subtype]

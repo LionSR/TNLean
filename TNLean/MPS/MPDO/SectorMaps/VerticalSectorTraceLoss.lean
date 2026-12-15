@@ -186,7 +186,7 @@ theorem verticalSectorPartialTrace_posSemidef
     (hY : ∀ α, (Y α).PosSemidef) :
     IsVerticalSectorPosSemidef (verticalSectorPartialTrace dim mult Y) := by
   intro α
-  exact (hY α).traceLeft
+  exact (hY α).partialTraceLeft
 
 /-- The retained sector partial trace sends a positive ambient matrix to a
 pointwise positive sector family. -/
@@ -235,8 +235,7 @@ theorem verticalSectorTrace_retainedVerticalSectorPartialTrace
         AddHom.coe_mk]
       apply Finset.sum_congr rfl
       intro α _
-      exact (Matrix.trace_eq_trace_traceLeft
-        (verticalSectorBlocks dim mult Z α)).symm
+      exact Matrix.trace_partialTraceLeft (verticalSectorBlocks dim mult Z α)
     _ = Matrix.trace (verticalSectorBlockProjection dim mult Z) := by
       rw [verticalSectorBlockProjection, LinearMap.comp_apply,
         trace_verticalSectorBlockDiagonal]

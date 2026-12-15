@@ -449,10 +449,10 @@ noncomputable def ofHayashiMarkov (hη : EtaStructure ρ_ABC) :
     ExplicitEtaOperators hη where
   eta k h :=
     Matrix.kroneckerMap (· * ·)
-      (Matrix.traceRight (hη.ρ_right k))
-      (Matrix.traceLeft (hη.ρ_left h))
+      (Matrix.partialTraceRight (hη.ρ_right k))
+      (Matrix.partialTraceLeft (hη.ρ_left h))
   eta_pos k h :=
-    ((hη.hρ_right_dm k).1.traceRight).kronecker ((hη.hρ_left_dm h).1.traceLeft)
+    ((hη.hρ_right_dm k).1.partialTraceRight).kronecker ((hη.hρ_left_dm h).1.partialTraceLeft)
 
 /-- The trace of each extracted `η_{k,h}` equals the product of the sector
 traces, which are both `1` by normalization of the Hayashi density matrices.
@@ -462,11 +462,11 @@ rank-one trace matrix (the all-ones matrix). -/
 @[simp] theorem traceMatrix_ofHayashiMarkov
     (hη : EtaStructure ρ_ABC) (k h : Fin hη.m) :
     (ofHayashiMarkov hη).traceMatrix k h = 1 := by
-  have hR : (Matrix.traceRight (hη.ρ_right k)).trace = 1 := by
-    rw [Matrix.traceRight, Matrix.trace_partialTraceRight]
+  have hR : (Matrix.partialTraceRight (hη.ρ_right k)).trace = 1 := by
+    rw [Matrix.trace_partialTraceRight]
     exact (hη.hρ_right_dm k).2
-  have hL : (Matrix.traceLeft (hη.ρ_left h)).trace = 1 := by
-    rw [← Matrix.trace_eq_trace_traceLeft]
+  have hL : (Matrix.partialTraceLeft (hη.ρ_left h)).trace = 1 := by
+    rw [Matrix.trace_partialTraceLeft]
     exact (hη.hρ_left_dm h).2
   simp [traceMatrix_apply, ofHayashiMarkov, Matrix.trace_kronecker, hR, hL]
 
