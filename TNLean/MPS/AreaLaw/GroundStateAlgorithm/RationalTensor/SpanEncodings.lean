@@ -21,26 +21,35 @@ namespace TNLean.MPS.AreaLaw
 
 variable {L q k i : ℕ}
 
+/-- A rational span encoding with explicit finite indices.  Unlike a `Finset` image,
+the index types retain multiplicities.  This makes one-site extension functorial:
+each node is paired with its computational-basis label, even when two decoded vectors
+coincide. -/
+structure RationalIndexedSpanEncodingOfHeight
+    (H : ℕ) (I J : Type*) [Fintype I] [Fintype J]
+    (input : I → LeftBlockVector L q k) (output : J → LeftBlockVector L q k) where
+  coefficient : J → I → ℂ
+  coefficient_height : ∀ j a,
+    HasRationalComplexCoordinatesOfHeight H (coefficient j a)
+  linearCombination_eq : ∀ j,
+    output j = ∑ a : I, coefficient j a • input a
+
 /-- A compact rational description of one finite output family in the span of a retained
 MPS family.  It stores the linear-combination coefficients rather than expanding the
 vectors into exponentially many physical coordinates.
 
 This is the data required by the size-trimming step of LVV13, `algo53.tex`, lines
 472--478 and 520--527. -/
-structure RationalSpanFamilyEncodingOfHeight
+abbrev RationalSpanFamilyEncodingOfHeight
     (H : ℕ) (S : Finset (LeftBlockVector L q k))
-    (T : Finset (LeftBlockVector L q k)) where
-  coefficient : T → S → ℂ
-  coefficient_height : ∀ t s,
-    HasRationalComplexCoordinatesOfHeight H (coefficient t s)
-  linearCombination_eq : ∀ t : T,
-    t.1 = ∑ s : S, coefficient t s • s.1
+    (T : Finset (LeftBlockVector L q k)) :=
+  RationalIndexedSpanEncodingOfHeight H S T Subtype.val Subtype.val
 
 /-- The finite family of all left columns decoded from a structured coefficient array. -/
 noncomputable def spanColumnFamily
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
     (c : Fin n → Fin m → S → ℂ) : Finset (LeftBlockVector L q k) :=
-  Finset.image₂ (fun j a ↦ ∑ s : S, c j a s • s.1) Finset.univ Finset.univ
+  Finset.image₂ (fun j a ↦ ∑ s : S, c j a s • s.val) Finset.univ Finset.univ
 
 /-- A decoded span-column family contains at most `n m` vectors. -/
 theorem spanColumnFamily_card_le
@@ -49,7 +58,7 @@ theorem spanColumnFamily_card_le
     (spanColumnFamily S m c).card ≤ n * m := by
   unfold spanColumnFamily
   simpa using Finset.card_image₂_le
-    (fun j : Fin n ↦ fun a : Fin m ↦ ∑ s : S, c j a s • s.1)
+    (fun j : Fin n ↦ fun a : Fin m ↦ ∑ s : S, c j a s • s.val)
       Finset.univ Finset.univ
 
 /-- Every coefficient slice is represented by its decoded vector in the finite column
@@ -57,7 +66,7 @@ family. -/
 theorem sum_mem_spanColumnFamily
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
     (c : Fin n → Fin m → S → ℂ) (j : Fin n) (a : Fin m) :
-    (∑ s : S, c j a s • s.1) ∈ spanColumnFamily S m c := by
+    (∑ s : S, c j a s • s.val) ∈ spanColumnFamily S m c := by
   unfold spanColumnFamily
   exact Finset.mem_image₂.mpr
     ⟨j, Finset.mem_univ j, a, Finset.mem_univ a, rfl⟩
@@ -67,18 +76,18 @@ members of the decoded finite column family. -/
 theorem exists_mem_spanColumnFamily_close
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
     (c : Fin n → Fin m → S → ℂ) (v : Fin n → Fin m → LeftBlockVector L q k)
-    {θ : ℝ} (hclose : ∀ j a, ‖v j a - ∑ s : S, c j a s • s.1‖ ≤ θ) :
+    {θ : ℝ} (hclose : ∀ j a, ‖v j a - ∑ s : S, c j a s • s.val‖ ≤ θ) :
     ∀ j a, ∃ w ∈ spanColumnFamily S m c, ‖v j a - w‖ ≤ θ := by
   intro j a
-  exact ⟨∑ s : S, c j a s • s.1, sum_mem_spanColumnFamily S m c j a,
+  exact ⟨∑ s : S, c j a s • s.val, sum_mem_spanColumnFamily S m c j a,
     hclose j a⟩
 
 /-- Every member of the decoded column family has a coefficient-index preimage. -/
 theorem exists_spanColumnFamily_index
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
     (c : Fin n → Fin m → S → ℂ) (t : spanColumnFamily S m c) :
-    ∃ p : Fin n × Fin m, ∑ s : S, c p.1 p.2 s • s.1 = t.1 := by
-  obtain ⟨j, _hj, a, _ha, hja⟩ := Finset.mem_image₂.mp t.2
+    ∃ p : Fin n × Fin m, ∑ s : S, c p.1 p.2 s • s.val = t.val := by
+  obtain ⟨j, _hj, a, _ha, hja⟩ := Finset.mem_image₂.mp t.property
   exact ⟨(j, a), hja⟩
 
 /-- Rational structured coefficients canonically equip their decoded column family
@@ -136,254 +145,7 @@ def outputCoordinateHeight (H Hv b k s : ℕ) : ℕ :=
   linearCombinationCoordinateHeight H
     (RationalLeftOpenMPSRepresentationOfHeight.coordinateHeightBound Hv b k) s
 
-/-- Number of rational scalar coordinates stored by a compact span-family encoding. -/
-def rationalCoordinateCount (S T : Finset (LeftBlockVector L q k)) : ℕ :=
-  2 * T.card * S.card
-
-/-- Bit-size bound for the stored rational coefficient array. -/
-def coefficientBitSizeBound (H : ℕ)
-    (S T : Finset (LeftBlockVector L q k)) : ℕ :=
-  rationalCoordinateCount S T * (Nat.log2 H + 1)
-
-/-- Each stored complex coefficient is represented by two rationals of bit length at
-most `log₂ H + 1`. -/
-theorem coefficient_exists_bitLength_le
-    {H : ℕ} {S T : Finset (LeftBlockVector L q k)}
-    (E : RationalSpanFamilyEncodingOfHeight H S T) (t : T) (s : S) :
-    ∃ x y : ℚ, E.coefficient t s = ⟨(x : ℝ), (y : ℝ)⟩ ∧
-      rationalBitLength x ≤ Nat.log2 H + 1 ∧
-      rationalBitLength y ≤ Nat.log2 H + 1 :=
-  (E.coefficient_height t s).exists_bitLength_le
-
-/-- Polynomial cardinality bounds on the input and output families give the expected
-quadratic bound on the number of stored rational coordinates. -/
-theorem rationalCoordinateCount_le {H s t : ℕ}
-    {S T : Finset (LeftBlockVector L q k)}
-    (_E : RationalSpanFamilyEncodingOfHeight H S T)
-    (hS : S.card ≤ s) (hT : T.card ≤ t) :
-    rationalCoordinateCount S T ≤ 2 * t * s := by
-  unfold rationalCoordinateCount
-  exact Nat.mul_le_mul (Nat.mul_le_mul_left 2 hT) hS
-
-/-- The same family-cardinality bounds control the complete coefficient bit-size. -/
-theorem coefficientBitSizeBound_le {H s t : ℕ}
-    {S T : Finset (LeftBlockVector L q k)}
-    (E : RationalSpanFamilyEncodingOfHeight H S T)
-    (hS : S.card ≤ s) (hT : T.card ≤ t) :
-    coefficientBitSizeBound H S T ≤ 2 * t * s * (Nat.log2 H + 1) := by
-  unfold coefficientBitSizeBound
-  exact Nat.mul_le_mul_right _ (E.rationalCoordinateCount_le hS hT)
-
-/-- Every encoded output vector belongs to the span of the retained input family. -/
-theorem mem_span {H : ℕ} {S T : Finset (LeftBlockVector L q k)}
-    (E : RationalSpanFamilyEncodingOfHeight H S T) (t : T) :
-    t.1 ∈ Submodule.span ℂ (S : Set (LeftBlockVector L q k)) := by
-  rw [E.linearCombination_eq t]
-  apply Submodule.sum_mem
-  intro s _hs
-  exact Submodule.smul_mem _ _ (Submodule.subset_span s.2)
-
-/-- The compact span encoding carries the usual finite-span MPS bond bound. -/
-theorem isLeftOpenMPS {H b : ℕ} {S T : Finset (LeftBlockVector L q k)}
-    (E : RationalSpanFamilyEncodingOfHeight H S T)
-    (hS : ∀ s ∈ S, IsLeftOpenMPS b s) (t : T) :
-    IsLeftOpenMPS (S.card * max 1 b) t.1 :=
-  isLeftOpenMPS_of_mem_span S hS (E.mem_span t)
-
-/-- Querying any physical coordinate of an encoded output vector gives a rational
-number with a uniform explicit height bound. -/
-theorem coordinate_height_of_input
-    {H Hv : ℕ} {S T : Finset (LeftBlockVector L q k)}
-    (E : RationalSpanFamilyEncodingOfHeight H S T)
-    (hS : ∀ s : S,
-      ∀ x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k)),
-        HasRationalComplexCoordinatesOfHeight Hv (s.1 x))
-    (t : T) (x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))) :
-    HasRationalComplexCoordinatesOfHeight
-      (linearCombinationCoordinateHeight H Hv S.card) (t.1 x) := by
-  rw [E.linearCombination_eq t]
-  unfold linearCombinationCoordinateHeight
-  simpa using HasRationalComplexCoordinatesOfHeight.finset_sum
-    (s := Finset.univ) (fun s _hs ↦ (E.coefficient_height t s).mul (hS s x))
-
-/-- Querying any physical coordinate of an encoded output vector gives a rational
-number with a uniform explicit height bound. -/
-theorem coordinate_height {H Hv b : ℕ} {S T : Finset (LeftBlockVector L q k)}
-    (E : RationalSpanFamilyEncodingOfHeight H S T) (hHv : 0 < Hv) (hk : k ≤ L)
-    (hS : ∀ s : S, RationalLeftOpenMPSRepresentationOfHeight Hv b s.1)
-    (t : T) (x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))) :
-    HasRationalComplexCoordinatesOfHeight
-      (outputCoordinateHeight H Hv b k S.card) (t.1 x) := by
-  exact E.coordinate_height_of_input
-    (fun s x ↦ (hS s).coordinate_height_le hHv hk x) t x
-
-/-- In particular, every physical coordinate of the compactly encoded output family is
-Gaussian rational. -/
-theorem coordinate_rational {H Hv b : ℕ} {S T : Finset (LeftBlockVector L q k)}
-    (E : RationalSpanFamilyEncodingOfHeight H S T) (hHv : 0 < Hv) (hk : k ≤ L)
-    (hS : ∀ s : S, RationalLeftOpenMPSRepresentationOfHeight Hv b s.1)
-    (t : T) (x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))) :
-    HasRationalComplexCoordinates (t.1 x) :=
-  (E.coordinate_height hHv hk hS t x).forget
-
-/-- A compact rational span encoding transports the coordinate-rational viable-MPS
-invariant from its input family to any viable decoded output family. -/
-theorem coordinateViableMPSData
-    {H Hv : ℕ} {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {s₀ s b : ℕ} {δ δ' : ℝ}
-    {S T : Finset (LeftBlockVector L q k)}
-    (E : RationalSpanFamilyEncodingOfHeight H S T)
-    (D : RationalCoordinateViableMPSDataOfHeight Hv Γ s₀ b δ S)
-    (hcard : T.card ≤ s) (hviable : IsViable Γ δ' (T : Set (LeftBlockVector L q k))) :
-    RationalCoordinateViableMPSDataOfHeight
-      (linearCombinationCoordinateHeight H Hv S.card)
-      Γ s (S.card * max 1 b) δ' T where
-  card_le := hcard
-  isLeftOpenMPS t := E.isLeftOpenMPS
-    (fun u hu ↦ D.isLeftOpenMPS ⟨u, hu⟩) t
-  coordinate_height t x := E.coordinate_height_of_input D.coordinate_height t x
-  viable := hviable
-
-/-- Dyadic-exponent form of the preceding transport theorem.  It records the exact
-one-step bit-height recurrence for a fully expanded output coordinate. -/
-theorem coordinateViableMPSData_twoPow
-    {H Hv p v : ℕ} {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {s₀ s b : ℕ}
-    {δ δ' : ℝ} {S T : Finset (LeftBlockVector L q k)}
-    (E : RationalSpanFamilyEncodingOfHeight H S T)
-    (D : RationalCoordinateViableMPSDataOfHeight Hv Γ s₀ b δ S)
-    (hH : H ≤ 2 ^ p) (hHv : Hv ≤ 2 ^ v)
-    (hcard : T.card ≤ s) (hviable : IsViable Γ δ' (T : Set (LeftBlockVector L q k))) :
-    RationalCoordinateViableMPSDataOfHeight
-      (2 ^ ((2 * p + 2 * v + 2) * S.card))
-      Γ s (S.card * max 1 b) δ' T :=
-  (E.coordinateViableMPSData D hcard hviable).mono_height
-    (linearCombinationCoordinateHeight_le_two_pow hH hHv S.card)
-
 end RationalSpanFamilyEncodingOfHeight
-
-/-- A shared multi-layer rational span representation at one cut.  The zeroth family
-is the stored input family, and every later family is represented by rational linear
-combinations of the preceding one.  Keeping the intermediate families shared gives a
-directed acyclic representation: its storage is the sum of the coefficient arrays,
-without expanding any physical coordinate through all preceding layers.
-
-This is the fixed-cut arithmetic representation required when successive LVV size
-selection steps are composed; see LVV13, `algo53.tex`, lines 472--527. -/
-structure RationalSpanEncodingDAGOfHeight
-    (depth : ℕ) (height : Fin depth → ℕ)
-    (family : Fin (depth + 1) → Finset (LeftBlockVector L q k)) where
-  layer : ∀ i : Fin depth,
-    RationalSpanFamilyEncodingOfHeight (height i)
-      (family i.castSucc) (family i.succ)
-
-namespace RationalSpanEncodingDAGOfHeight
-
-/-- The number of rational scalar coordinates stored by all coefficient arrays in a
-shared span DAG. -/
-def rationalCoordinateCount
-    {depth : ℕ} {height : Fin depth → ℕ}
-    {family : Fin (depth + 1) → Finset (LeftBlockVector L q k)}
-    (_D : RationalSpanEncodingDAGOfHeight depth height family) : ℕ :=
-  ∑ i : Fin depth,
-    RationalSpanFamilyEncodingOfHeight.rationalCoordinateCount
-      (family i.castSucc) (family i.succ)
-
-/-- The coefficient bit-size bound of a shared span DAG is the sum of the bounds for
-its layers.  In particular, no flattened physical-coordinate height occurs here. -/
-def coefficientBitSizeBound
-    {depth : ℕ} {height : Fin depth → ℕ}
-    {family : Fin (depth + 1) → Finset (LeftBlockVector L q k)}
-    (_D : RationalSpanEncodingDAGOfHeight depth height family) : ℕ :=
-  ∑ i : Fin depth,
-    RationalSpanFamilyEncodingOfHeight.coefficientBitSizeBound
-      (height i) (family i.castSucc) (family i.succ)
-
-/-- Every vector in a noninitial layer belongs to the span of the immediately
-preceding family. -/
-theorem mem_span_previous
-    {depth : ℕ} {height : Fin depth → ℕ}
-    {family : Fin (depth + 1) → Finset (LeftBlockVector L q k)}
-    (D : RationalSpanEncodingDAGOfHeight depth height family)
-    (i : Fin depth) (t : family i.succ) :
-    t.1 ∈ Submodule.span ℂ
-      (family i.castSucc : Set (LeftBlockVector L q k)) :=
-  (D.layer i).mem_span t
-
-/-- The span of each noninitial layer is contained in the span of its immediate
-predecessor. -/
-theorem span_le_previous
-    {depth : ℕ} {height : Fin depth → ℕ}
-    {family : Fin (depth + 1) → Finset (LeftBlockVector L q k)}
-    (D : RationalSpanEncodingDAGOfHeight depth height family) (i : Fin depth) :
-    Submodule.span ℂ (family i.succ : Set (LeftBlockVector L q k)) ≤
-      Submodule.span ℂ (family i.castSucc : Set (LeftBlockVector L q k)) := by
-  apply Submodule.span_le.mpr
-  intro v hv
-  exact D.mem_span_previous i ⟨v, hv⟩
-
-/-- If every intermediate family has cardinality at most `s`, then the complete
-shared coefficient representation has at most `depth · 2s²` rational scalar
-coordinates.  Thus composition is additive in the number of layers. -/
-theorem rationalCoordinateCount_le
-    {depth s : ℕ} {height : Fin depth → ℕ}
-    {family : Fin (depth + 1) → Finset (LeftBlockVector L q k)}
-    (D : RationalSpanEncodingDAGOfHeight depth height family)
-    (hcard : ∀ i, (family i).card ≤ s) :
-    D.rationalCoordinateCount ≤ depth * (2 * s * s) := by
-  unfold rationalCoordinateCount
-  calc
-    (∑ i : Fin depth,
-        RationalSpanFamilyEncodingOfHeight.rationalCoordinateCount
-          (family i.castSucc) (family i.succ)) ≤
-        ∑ _i : Fin depth, 2 * s * s := by
-      apply Finset.sum_le_sum
-      intro i _hi
-      unfold RationalSpanFamilyEncodingOfHeight.rationalCoordinateCount
-      exact Nat.mul_le_mul (Nat.mul_le_mul_left 2 (hcard i.succ)) (hcard i.castSucc)
-    _ = depth * (2 * s * s) := by simp
-
-/-- If every layer has cardinality at most `s` and coefficient height at most
-`2^p`, then the complete shared representation has bit size at most
-`depth · 2s²(p+1)`.  The dependence on the number of composed layers is additive. -/
-theorem coefficientBitSizeBound_le
-    {depth s p : ℕ} {height : Fin depth → ℕ}
-    {family : Fin (depth + 1) → Finset (LeftBlockVector L q k)}
-    (D : RationalSpanEncodingDAGOfHeight depth height family)
-    (hcard : ∀ i, (family i).card ≤ s) (hheight : ∀ i, height i ≤ 2 ^ p) :
-    D.coefficientBitSizeBound ≤ depth * (2 * s * s * (p + 1)) := by
-  unfold coefficientBitSizeBound
-  calc
-    (∑ i : Fin depth,
-        RationalSpanFamilyEncodingOfHeight.coefficientBitSizeBound
-          (height i) (family i.castSucc) (family i.succ)) ≤
-        ∑ _i : Fin depth, 2 * s * s * (p + 1) := by
-      apply Finset.sum_le_sum
-      intro i _hi
-      unfold RationalSpanFamilyEncodingOfHeight.coefficientBitSizeBound
-      apply Nat.mul_le_mul
-      · unfold RationalSpanFamilyEncodingOfHeight.rationalCoordinateCount
-        exact Nat.mul_le_mul (Nat.mul_le_mul_left 2 (hcard i.succ)) (hcard i.castSucc)
-      · apply Nat.add_le_add_right
-        rw [Nat.log2_eq_log_two]
-        calc
-          Nat.log 2 (height i) ≤ Nat.log 2 (2 ^ p) :=
-            Nat.log_mono_right (hheight i)
-          _ = p := Nat.log_pow (by omega) p
-    _ = depth * (2 * s * s * (p + 1)) := by simp
-
-end RationalSpanEncodingDAGOfHeight
-
-/-- A rational span encoding with explicit finite indices.  Unlike a `Finset` image,
-the index types retain multiplicities.  This makes one-site extension functorial:
-each node is paired with its computational-basis label, even when two decoded vectors
-coincide. -/
-structure RationalIndexedSpanEncodingOfHeight
-    (H : ℕ) (I J : Type*) [Fintype I] [Fintype J]
-    (input : I → LeftBlockVector L q k) (output : J → LeftBlockVector L q k) where
-  coefficient : J → I → ℂ
-  coefficient_height : ∀ j a,
-    HasRationalComplexCoordinatesOfHeight H (coefficient j a)
-  linearCombination_eq : ∀ j,
-    output j = ∑ a : I, coefficient j a • input a
 
 namespace RationalIndexedSpanEncodingOfHeight
 
@@ -402,21 +164,10 @@ theorem decodedFamily_card_le {J : Type*} [Fintype J]
 /-- Every decoded vector has an index preimage. -/
 theorem exists_decodedFamily_index {J : Type*} [Fintype J]
     (output : J → LeftBlockVector L q k) (t : decodedFamily output) :
-    ∃ j : J, output j = t.1 := by
+    ∃ j : J, output j = t.val := by
   classical
-  obtain ⟨j, _hj, hjo⟩ := Finset.mem_image.mp t.2
+  obtain ⟨j, _hj, hjo⟩ := Finset.mem_image.mp t.property
   exact ⟨j, hjo⟩
-
-/-- A finite-family span encoding is canonically an indexed encoding, using the
-subtypes of its input and output finsets as node sets. -/
-def ofFinset
-    {H : ℕ} {S T : Finset (LeftBlockVector L q k)}
-    (E : RationalSpanFamilyEncodingOfHeight H S T) :
-    RationalIndexedSpanEncodingOfHeight H S T
-      (fun s ↦ s.1) (fun t ↦ t.1) where
-  coefficient := E.coefficient
-  coefficient_height := E.coefficient_height
-  linearCombination_eq := E.linearCombination_eq
 
 /-- Every decoded output vector belongs to the span of the decoded input family. -/
 theorem mem_span_decodedFamily
@@ -424,7 +175,7 @@ theorem mem_span_decodedFamily
     {input : I → LeftBlockVector L q k} {output : J → LeftBlockVector L q k}
     (E : RationalIndexedSpanEncodingOfHeight H I J input output)
     (t : decodedFamily output) :
-    t.1 ∈ Submodule.span ℂ
+    t.val ∈ Submodule.span ℂ
       (decodedFamily input : Set (LeftBlockVector L q k)) := by
   classical
   obtain ⟨j, hj⟩ := exists_decodedFamily_index output t
@@ -508,6 +259,130 @@ noncomputable def extend
 
 end RationalIndexedSpanEncodingOfHeight
 
+namespace RationalSpanFamilyEncodingOfHeight
+
+/-- Number of rational scalar coordinates stored by a compact span-family encoding. -/
+def rationalCoordinateCount (S T : Finset (LeftBlockVector L q k)) : ℕ :=
+  2 * T.card * S.card
+
+/-- Bit-size bound for the stored rational coefficient array. -/
+def coefficientBitSizeBound (H : ℕ)
+    (S T : Finset (LeftBlockVector L q k)) : ℕ :=
+  rationalCoordinateCount S T * (Nat.log2 H + 1)
+
+/-- Each stored complex coefficient is represented by two rationals of bit length at
+most `log₂ H + 1`. -/
+theorem coefficient_exists_bitLength_le
+    {H : ℕ} {S T : Finset (LeftBlockVector L q k)}
+    (E : RationalSpanFamilyEncodingOfHeight H S T) (t : T) (s : S) :
+    ∃ x y : ℚ, E.coefficient t s = ⟨(x : ℝ), (y : ℝ)⟩ ∧
+      rationalBitLength x ≤ Nat.log2 H + 1 ∧
+      rationalBitLength y ≤ Nat.log2 H + 1 :=
+  (E.coefficient_height t s).exists_bitLength_le
+
+/-- Polynomial cardinality bounds on the input and output families give the expected
+quadratic bound on the number of stored rational coordinates. -/
+theorem rationalCoordinateCount_le {H s t : ℕ}
+    {S T : Finset (LeftBlockVector L q k)}
+    (_E : RationalSpanFamilyEncodingOfHeight H S T)
+    (hS : S.card ≤ s) (hT : T.card ≤ t) :
+    rationalCoordinateCount S T ≤ 2 * t * s := by
+  unfold rationalCoordinateCount
+  exact Nat.mul_le_mul (Nat.mul_le_mul_left 2 hT) hS
+
+/-- The same family-cardinality bounds control the complete coefficient bit-size. -/
+theorem coefficientBitSizeBound_le {H s t : ℕ}
+    {S T : Finset (LeftBlockVector L q k)}
+    (E : RationalSpanFamilyEncodingOfHeight H S T)
+    (hS : S.card ≤ s) (hT : T.card ≤ t) :
+    coefficientBitSizeBound H S T ≤ 2 * t * s * (Nat.log2 H + 1) := by
+  unfold coefficientBitSizeBound
+  exact Nat.mul_le_mul_right _ (E.rationalCoordinateCount_le hS hT)
+
+/-- Every encoded output vector belongs to the span of the retained input family. -/
+theorem mem_span {H : ℕ} {S T : Finset (LeftBlockVector L q k)}
+    (E : RationalSpanFamilyEncodingOfHeight H S T) (t : T) :
+    t.val ∈ Submodule.span ℂ (S : Set (LeftBlockVector L q k)) := by
+  rw [E.linearCombination_eq t]
+  apply Submodule.sum_mem
+  intro s _hs
+  exact Submodule.smul_mem _ _ (Submodule.subset_span s.property)
+
+/-- The compact span encoding carries the usual finite-span MPS bond bound. -/
+theorem isLeftOpenMPS {H b : ℕ} {S T : Finset (LeftBlockVector L q k)}
+    (E : RationalSpanFamilyEncodingOfHeight H S T)
+    (hS : ∀ s ∈ S, IsLeftOpenMPS b s) (t : T) :
+    IsLeftOpenMPS (S.card * max 1 b) t.val :=
+  isLeftOpenMPS_of_mem_span S hS (E.mem_span t)
+
+/-- Querying any physical coordinate of an encoded output vector gives a rational
+number with a uniform explicit height bound. -/
+theorem coordinate_height_of_input
+    {H Hv : ℕ} {S T : Finset (LeftBlockVector L q k)}
+    (E : RationalSpanFamilyEncodingOfHeight H S T)
+    (hS : ∀ s : S,
+      ∀ x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k)),
+        HasRationalComplexCoordinatesOfHeight Hv (s.val x))
+    (t : T) (x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))) :
+    HasRationalComplexCoordinatesOfHeight
+      (linearCombinationCoordinateHeight H Hv S.card) (t.val x) := by
+  simpa only [Fintype.card_coe] using
+    RationalIndexedSpanEncodingOfHeight.coordinate_height E hS t x
+
+/-- Querying any physical coordinate of an encoded output vector gives a rational
+number with a uniform explicit height bound. -/
+theorem coordinate_height {H Hv b : ℕ} {S T : Finset (LeftBlockVector L q k)}
+    (E : RationalSpanFamilyEncodingOfHeight H S T) (hHv : 0 < Hv) (hk : k ≤ L)
+    (hS : ∀ s : S, RationalLeftOpenMPSRepresentationOfHeight Hv b s.val)
+    (t : T) (x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))) :
+    HasRationalComplexCoordinatesOfHeight
+      (outputCoordinateHeight H Hv b k S.card) (t.val x) := by
+  exact E.coordinate_height_of_input
+    (fun s x ↦ (hS s).coordinate_height_le hHv hk x) t x
+
+/-- In particular, every physical coordinate of the compactly encoded output family is
+Gaussian rational. -/
+theorem coordinate_rational {H Hv b : ℕ} {S T : Finset (LeftBlockVector L q k)}
+    (E : RationalSpanFamilyEncodingOfHeight H S T) (hHv : 0 < Hv) (hk : k ≤ L)
+    (hS : ∀ s : S, RationalLeftOpenMPSRepresentationOfHeight Hv b s.val)
+    (t : T) (x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))) :
+    HasRationalComplexCoordinates (t.val x) :=
+  (E.coordinate_height hHv hk hS t x).forget
+
+/-- A compact rational span encoding transports the coordinate-rational viable-MPS
+invariant from its input family to any viable decoded output family. -/
+theorem coordinateViableMPSData
+    {H Hv : ℕ} {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {s₀ s b : ℕ} {δ δ' : ℝ}
+    {S T : Finset (LeftBlockVector L q k)}
+    (E : RationalSpanFamilyEncodingOfHeight H S T)
+    (D : RationalCoordinateViableMPSDataOfHeight Hv Γ s₀ b δ S)
+    (hcard : T.card ≤ s) (hviable : IsViable Γ δ' (T : Set (LeftBlockVector L q k))) :
+    RationalCoordinateViableMPSDataOfHeight
+      (linearCombinationCoordinateHeight H Hv S.card)
+      Γ s (S.card * max 1 b) δ' T where
+  card_le := hcard
+  isLeftOpenMPS t := E.isLeftOpenMPS
+    (fun u hu ↦ D.isLeftOpenMPS ⟨u, hu⟩) t
+  coordinate_height t x := E.coordinate_height_of_input D.coordinate_height t x
+  viable := hviable
+
+/-- Dyadic-exponent form of the preceding transport theorem.  It records the exact
+one-step bit-height recurrence for a fully expanded output coordinate. -/
+theorem coordinateViableMPSData_twoPow
+    {H Hv p v : ℕ} {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {s₀ s b : ℕ}
+    {δ δ' : ℝ} {S T : Finset (LeftBlockVector L q k)}
+    (E : RationalSpanFamilyEncodingOfHeight H S T)
+    (D : RationalCoordinateViableMPSDataOfHeight Hv Γ s₀ b δ S)
+    (hH : H ≤ 2 ^ p) (hHv : Hv ≤ 2 ^ v)
+    (hcard : T.card ≤ s) (hviable : IsViable Γ δ' (T : Set (LeftBlockVector L q k))) :
+    RationalCoordinateViableMPSDataOfHeight
+      (2 ^ ((2 * p + 2 * v + 2) * S.card))
+      Γ s (S.card * max 1 b) δ' T :=
+  (E.coordinateViableMPSData D hcard hviable).mono_height
+    (linearCombinationCoordinateHeight_le_two_pow hH hHv S.card)
+
+end RationalSpanFamilyEncodingOfHeight
+
 /-- A multi-layer rational span DAG with explicit finite node indices.  The decoded
 vectors may coincide, but their nodes remain distinct; hence shared arithmetic data
 can be transported functorially through one-site extension. -/
@@ -538,6 +413,117 @@ noncomputable def extend
   layer j := (D.layer j).extend (hheight j)
 
 end RationalIndexedSpanEncodingDAGOfHeight
+
+/-- A shared multi-layer rational span representation at one cut.  The zeroth family
+is the stored input family, and every later family is represented by rational linear
+combinations of the preceding one.  Keeping the intermediate families shared gives a
+directed acyclic representation: its storage is the sum of the coefficient arrays,
+without expanding any physical coordinate through all preceding layers.
+
+This is the fixed-cut arithmetic representation required when successive LVV size
+selection steps are composed; see LVV13, `algo53.tex`, lines 472--527. -/
+abbrev RationalSpanEncodingDAGOfHeight
+    (depth : ℕ) (height : Fin depth → ℕ)
+    (family : Fin (depth + 1) → Finset (LeftBlockVector L q k)) :=
+  RationalIndexedSpanEncodingDAGOfHeight depth height
+    (fun r ↦ family r) (fun _ ↦ Subtype.val)
+
+namespace RationalSpanEncodingDAGOfHeight
+
+/-- The number of rational scalar coordinates stored by all coefficient arrays in a
+shared span DAG. -/
+def rationalCoordinateCount
+    {depth : ℕ} {height : Fin depth → ℕ}
+    {family : Fin (depth + 1) → Finset (LeftBlockVector L q k)}
+    (_D : RationalSpanEncodingDAGOfHeight depth height family) : ℕ :=
+  ∑ i : Fin depth,
+    RationalSpanFamilyEncodingOfHeight.rationalCoordinateCount
+      (family i.castSucc) (family i.succ)
+
+/-- The coefficient bit-size bound of a shared span DAG is the sum of the bounds for
+its layers.  In particular, no flattened physical-coordinate height occurs here. -/
+def coefficientBitSizeBound
+    {depth : ℕ} {height : Fin depth → ℕ}
+    {family : Fin (depth + 1) → Finset (LeftBlockVector L q k)}
+    (_D : RationalSpanEncodingDAGOfHeight depth height family) : ℕ :=
+  ∑ i : Fin depth,
+    RationalSpanFamilyEncodingOfHeight.coefficientBitSizeBound
+      (height i) (family i.castSucc) (family i.succ)
+
+/-- Every vector in a noninitial layer belongs to the span of the immediately
+preceding family. -/
+theorem mem_span_previous
+    {depth : ℕ} {height : Fin depth → ℕ}
+    {family : Fin (depth + 1) → Finset (LeftBlockVector L q k)}
+    (D : RationalSpanEncodingDAGOfHeight depth height family)
+    (i : Fin depth) (t : family i.succ) :
+    t.val ∈ Submodule.span ℂ
+      (family i.castSucc : Set (LeftBlockVector L q k)) :=
+  RationalSpanFamilyEncodingOfHeight.mem_span (D.layer i) t
+
+/-- The span of each noninitial layer is contained in the span of its immediate
+predecessor. -/
+theorem span_le_previous
+    {depth : ℕ} {height : Fin depth → ℕ}
+    {family : Fin (depth + 1) → Finset (LeftBlockVector L q k)}
+    (D : RationalSpanEncodingDAGOfHeight depth height family) (i : Fin depth) :
+    Submodule.span ℂ (family i.succ : Set (LeftBlockVector L q k)) ≤
+      Submodule.span ℂ (family i.castSucc : Set (LeftBlockVector L q k)) := by
+  apply Submodule.span_le.mpr
+  intro v hv
+  exact D.mem_span_previous i ⟨v, hv⟩
+
+/-- If every intermediate family has cardinality at most `s`, then the complete
+shared coefficient representation has at most `depth · 2s²` rational scalar
+coordinates.  Thus composition is additive in the number of layers. -/
+theorem rationalCoordinateCount_le
+    {depth s : ℕ} {height : Fin depth → ℕ}
+    {family : Fin (depth + 1) → Finset (LeftBlockVector L q k)}
+    (D : RationalSpanEncodingDAGOfHeight depth height family)
+    (hcard : ∀ i, (family i).card ≤ s) :
+    D.rationalCoordinateCount ≤ depth * (2 * s * s) := by
+  unfold rationalCoordinateCount
+  calc
+    (∑ i : Fin depth,
+        RationalSpanFamilyEncodingOfHeight.rationalCoordinateCount
+          (family i.castSucc) (family i.succ)) ≤
+        ∑ _i : Fin depth, 2 * s * s := by
+      apply Finset.sum_le_sum
+      intro i _hi
+      unfold RationalSpanFamilyEncodingOfHeight.rationalCoordinateCount
+      exact Nat.mul_le_mul (Nat.mul_le_mul_left 2 (hcard i.succ)) (hcard i.castSucc)
+    _ = depth * (2 * s * s) := by simp
+
+/-- If every layer has cardinality at most `s` and coefficient height at most
+`2^p`, then the complete shared representation has bit size at most
+`depth · 2s²(p+1)`.  The dependence on the number of composed layers is additive. -/
+theorem coefficientBitSizeBound_le
+    {depth s p : ℕ} {height : Fin depth → ℕ}
+    {family : Fin (depth + 1) → Finset (LeftBlockVector L q k)}
+    (D : RationalSpanEncodingDAGOfHeight depth height family)
+    (hcard : ∀ i, (family i).card ≤ s) (hheight : ∀ i, height i ≤ 2 ^ p) :
+    D.coefficientBitSizeBound ≤ depth * (2 * s * s * (p + 1)) := by
+  unfold coefficientBitSizeBound
+  calc
+    (∑ i : Fin depth,
+        RationalSpanFamilyEncodingOfHeight.coefficientBitSizeBound
+          (height i) (family i.castSucc) (family i.succ)) ≤
+        ∑ _i : Fin depth, 2 * s * s * (p + 1) := by
+      apply Finset.sum_le_sum
+      intro i _hi
+      unfold RationalSpanFamilyEncodingOfHeight.coefficientBitSizeBound
+      apply Nat.mul_le_mul
+      · unfold RationalSpanFamilyEncodingOfHeight.rationalCoordinateCount
+        exact Nat.mul_le_mul (Nat.mul_le_mul_left 2 (hcard i.succ)) (hcard i.castSucc)
+      · apply Nat.add_le_add_right
+        rw [Nat.log2_eq_log_two]
+        calc
+          Nat.log 2 (height i) ≤ Nat.log 2 (2 ^ p) :=
+            Nat.log_mono_right (hheight i)
+          _ = p := Nat.log_pow (by omega) p
+    _ = depth * (2 * s * s * (p + 1)) := by simp
+
+end RationalSpanEncodingDAGOfHeight
 
 /-- The unconditional rational support-coordinate construction produces an explicit
 finite family of compactly encoded rational columns over the original retained family.
@@ -581,7 +567,7 @@ structure RationalSpanViableMPSDataOfHeight
     (H Hv : ℕ) (Γ : EuclideanSpace ℂ (Fin L → Fin q)) (s b : ℕ) (δ : ℝ)
     (S T : Finset (LeftBlockVector L q k)) where
   input_representation : ∀ u : S,
-    RationalLeftOpenMPSRepresentationOfHeight Hv b u.1
+    RationalLeftOpenMPSRepresentationOfHeight Hv b u.val
   encoding : RationalSpanFamilyEncodingOfHeight H S T
   card_le : T.card ≤ s
   viable : IsViable Γ δ (T : Set (LeftBlockVector L q k))
@@ -610,7 +596,7 @@ theorem coordinate_height
     (x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))) :
     HasRationalComplexCoordinatesOfHeight
       (RationalSpanFamilyEncodingOfHeight.outputCoordinateHeight H Hv b k S.card)
-      (t.1 x) :=
+      (t.val x) :=
   D.encoding.coordinate_height hHv hk D.input_representation t x
 
 /-- A compact span-encoded output supplies exactly the coordinate-rational viable-MPS

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContractionCost
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContractionCost
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContraction
+import Mathlib.Control.Monad.Writer
+import Mathlib.Algebra.Group.TypeTags.Basic
+import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Data.List.MinMax
 
 /-!
@@ -12,8 +14,9 @@ import Mathlib.Data.List.MinMax
 
 Each operation records its two actual rational operands; its result is determined
 by those operands. The writer output retains these operations in execution order.
-Replacing the record by its length recovers the existing arithmetic counter,
-including for complex addition and multiplication. No uniform height bound for
+Replacing the record by its length yields the arithmetic counter
+(`WriterT (Multiplicative ℕ) Id`),
+including for complex addition, multiplication, and conjugation. No uniform height bound for
 a complete tensor contraction is asserted here.
 
 ## References
@@ -103,7 +106,7 @@ instance : LawfulMonad Arithmetic := LawfulMonad.mk'
     simp only [run_bind, List.append_assoc])
 
 /-- Replace the list of performed operations by its arithmetic count. -/
-def erase {α : Type} (x : Arithmetic α) : RationalContractionCost.Arithmetic α :=
+def erase {α : Type} (x : Arithmetic α) : WriterT (Multiplicative ℕ) Id α :=
   WriterT.adapt (fun operations ↦ Multiplicative.ofAdd operations.length) x
 
 /-- Erasure preserves the computed value and counts precisely the recorded operations. -/
@@ -112,7 +115,7 @@ def erase {α : Type} (x : Arithmetic α) : RationalContractionCost.Arithmetic �
 
 /-- Returning a value records no arithmetic operation. -/
 @[simp] theorem erase_pure {α : Type} (x : α) :
-    erase (pure x) = (pure x : RationalContractionCost.Arithmetic α) := rfl
+    erase (pure x) = (pure x : WriterT (Multiplicative ℕ) Id α) := rfl
 
 /-- Erasure commutes with sequential composition. -/
 @[simp] theorem erase_bind {α β : Type} (x : Arithmetic α) (f : α → Arithmetic β) :
@@ -133,18 +136,6 @@ def rationalSub (x y : ℚ) : Arithmetic ℚ := WriterT.mk (x - y, [.sub x y])
 
 /-- One rational multiplication with its actual operation recorded. -/
 def rationalMul (x y : ℚ) : Arithmetic ℚ := WriterT.mk (x * y, [.mul x y])
-
-/-- Erasing a recorded addition gives the existing counted addition. -/
-@[simp] theorem erase_rationalAdd (x y : ℚ) :
-    erase (rationalAdd x y) = RationalContractionCost.rationalAdd x y := rfl
-
-/-- Erasing a recorded subtraction gives the existing counted subtraction. -/
-@[simp] theorem erase_rationalSub (x y : ℚ) :
-    erase (rationalSub x y) = RationalContractionCost.rationalSub x y := rfl
-
-/-- Erasing a recorded multiplication gives the existing counted multiplication. -/
-@[simp] theorem erase_rationalMul (x y : ℚ) :
-    erase (rationalMul x y) = RationalContractionCost.rationalMul x y := rfl
 
 /-- Complex addition, recording the real addition before the imaginary addition. -/
 def complexAdd (x y : ℚ × ℚ) : Arithmetic (ℚ × ℚ) := do
@@ -174,19 +165,6 @@ def complexMul (x y : ℚ × ℚ) : Arithmetic (ℚ × ℚ) := do
         [.mul x.1 y.1, .mul x.2 y.2, .mul x.1 y.2, .mul x.2 y.1,
           .sub (x.1 * y.1) (x.2 * y.2), .add (x.1 * y.2) (x.2 * y.1)]) := rfl
 
-/-- Erasing the recorded complex addition gives the existing counted program. -/
-@[simp] theorem erase_complexAdd (x y : ℚ × ℚ) :
-    erase (complexAdd x y) = RationalContractionCost.complexAdd x y := by
-  simp only [complexAdd, erase_bind, erase_rationalAdd, erase_pure]
-  rfl
-
-/-- Erasing the recorded complex multiplication gives the existing counted program. -/
-@[simp] theorem erase_complexMul (x y : ℚ × ℚ) :
-    erase (complexMul x y) = RationalContractionCost.complexMul x y := by
-  simp only [complexMul, erase_bind, erase_rationalMul, erase_rationalSub,
-    erase_rationalAdd, erase_pure]
-  rfl
-
 /-- Complex conjugation performs one rational subtraction from zero. -/
 def complexConj (z : ℚ × ℚ) : Arithmetic (ℚ × ℚ) := do
   let imag ← rationalSub 0 z.2
@@ -195,11 +173,5 @@ def complexConj (z : ℚ × ℚ) : Arithmetic (ℚ × ℚ) := do
 /-- Conjugation records precisely its subtraction, including the zero operand. -/
 @[simp] theorem run_complexConj (z : ℚ × ℚ) :
     (complexConj z).run = ((z.1, 0 - z.2), [.sub 0 z.2]) := rfl
-
-/-- Erasing recorded conjugation gives the counted weighted-transfer primitive. -/
-@[simp] theorem erase_complexConj (z : ℚ × ℚ) :
-    erase (complexConj z) = RationalGramContractionCost.complexConj z := by
-  simp only [complexConj, erase_bind, erase_rationalSub, erase_pure]
-  rfl
 
 end TNLean.MPS.AreaLaw.RationalArithmeticTrace
