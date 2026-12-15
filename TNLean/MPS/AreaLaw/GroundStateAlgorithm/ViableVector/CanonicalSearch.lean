@@ -110,9 +110,9 @@ theorem canonical_search_rationalization_overlap_budget
       add_le_add_left hleft _
     _ = 1 / 12 := hright
 
-/-- Combined LVV margin estimate for the canonical rational-search thresholds,
-connecting the energy and boundary rounding tolerances to the `1 / 12` viability
-margin. -/
+/-- Combined LVV margin and rationalization overlap estimates for the canonical
+rational-search thresholds, connecting the energy and boundary rounding tolerances
+to the `Δ / 2028` error margin and the `1 / 12` viability budget. -/
 private theorem canonical_rational_search_lvv_margin
     {L n : ℕ} [Nonempty (Fin n)] {Δ : ℝ} (hL : 0 < L) (hΔ : 0 < Δ)
     {η E κ ε εb δ ρ : ℚ} {θZ θK θX : ℝ} {K : Matrix (Fin n) (Fin n) ℂ}
@@ -133,13 +133,17 @@ private theorem canonical_rational_search_lvv_margin
     let Et := rationalApproxDataEnergyThreshold n E κ ε ρ K θK
     let Dt := rationalApproxDataBoundaryThreshold cLeft n r δ κ ε ρ θZ θX
     let C := approxSDPDensityEntryBound n (((κ + ρ : ℚ) : ℝ)) (((ε + ρ : ℚ) : ℝ))
-    2 * (4 * (L : ℝ) * ((((κ + ρ : ℚ) : ℝ)) + 2 * n * (((ε + ρ : ℚ) : ℝ))) +
-        ((Et : ℝ) - eBase + (n : ℝ) ^ 2 * C * θK) +
-      2 * (L : ℝ) * ((((η + ρ : ℚ) : ℝ)) - ((Δ / 169) ^ 2) / (2 * L) +
-        2 * r * (((εb + ρ : ℚ) : ℝ)) +
-        (((((r : ℚ) ^ 2 * Dt : ℚ) : ℝ)) + (r : ℝ) ^ 2 * θX +
-          (r : ℝ) ^ 2 * (cLeft * (n : ℝ) ^ 2 * θZ * C * (2 + θZ))) +
-        ((((κ + ρ : ℚ) : ℝ)) + 2 * n * (((ε + ρ : ℚ) : ℝ))))) ≤ Δ / 2028 := by
+    let repair := (((κ + ρ : ℚ) : ℝ)) + 2 * n * (((ε + ρ : ℚ) : ℝ))
+    let eK := (Et : ℝ) - eBase + (n : ℝ) ^ 2 * C * θK
+    let dErr := ((((r : ℚ) ^ 2 * Dt : ℚ) : ℝ)) + (r : ℝ) ^ 2 * θX +
+      (r : ℝ) ^ 2 * (cLeft * (n : ℝ) ^ 2 * θZ * C * (2 + θZ))
+    let bErr := (((η + ρ : ℚ) : ℝ)) - ((Δ / 169) ^ 2) / (2 * L) +
+      2 * r * (((εb + ρ : ℚ) : ℝ)) + dErr + repair
+    2 * (4 * (L : ℝ) * repair + eK + 2 * (L : ℝ) * bErr) ≤ Δ / 2028 ∧
+    (Δ ≤ 4 →
+      2 * (6 * (Δ / 169) + (4 * (L : ℝ) * repair + eK) +
+        2 * (L : ℝ) * (2 * (((Δ / 169) ^ 2) / (2 * L)) + bErr)) / Δ +
+          2 * (1 / 16224) ≤ 1 / 12) := by
   have heKfit' := (rationalApproxDataEnergyThreshold_sub_add_error_le_max n E κ ε ρ K θK eBase
     (by exact_mod_cast hρ)).trans heKfit
   have hn : 0 < n := Fin.pos_iff_nonempty.mpr inferInstance
@@ -154,8 +158,10 @@ private theorem canonical_rational_search_lvv_margin
     positivity
   have hδfit' := (rationalApproxDataBoundaryTotalError_le cLeft n r δ κ ε ρ θZ θX
     (by exact_mod_cast hρ) hboundaryNonneg).trans hδfit
-  exact fullyApproxSDP_errors_with_trace_energy_slack_fit_lvv_margin
-    hL hΔ.le hκfit hεfit hεbfit hδfit' heηfit heKfit'
+  exact ⟨fullyApproxSDP_errors_with_trace_energy_slack_fit_lvv_margin
+      hL hΔ.le hκfit hεfit hεbfit hδfit' heηfit heKfit',
+    fun hΔ₄ ↦ canonical_search_rationalization_overlap_budget
+      hL hΔ hΔ₄ hκfit hεfit hεbfit hδfit' heηfit heKfit'⟩
 
 /-- Exact feasible compressed data, bounded fixed matrices, and positive rationalization
 meshes determine an executable rational search whose returned code produces the physical
@@ -318,12 +324,12 @@ theorem _root_.ManyBody.ChainInteraction.exists_viable_vector_of_canonical_ratio
   obtain ⟨QZ, QK, QX, c, hheight, hZclose, hKclose, hXclose, hfind, hcost⟩ :=
     hcert.exists_fixed_data_codes_and_search_result_canonical_thresholds
       hZ hρ hRK hRX hθZ hθK hθX (by simpa only [K] using hK) hX
-  have hbudget := canonical_rational_search_lvv_margin (K := K) (η := η) (E := E) (κ := κ)
+  have hbudget := (canonical_rational_search_lvv_margin (K := K) (η := η) (E := E) (κ := κ)
     (ε := ε) (εb := εb) (δ := δ) (ρ := ρ) (θZ := θZ) (θK := θK) (θX := θX)
     hL hΔ (Fintype.card (CutLeft L q k)) r
     (vecMulVec x (star x) * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re
     hρ hcert.hε ((traceNorm_nonneg _).trans hcert.hresidual) hθZ hθX
-    hκfit hεfit hεbfit heηfit (by simpa only [K] using heKfit) (by simpa only [r] using hδfit)
+    hκfit hεfit hεbfit heηfit (by simpa only [K] using heKfit) (by simpa only [r] using hδfit)).left
   have hexact := searchRationalCertificateCodeGridOfTolerances_exact_data_sdp_sound
     η κ ε εb ρ QZ QK QX ε εb (η + ρ) Et (κ + ρ) (ε + ρ) (εb + ρ)
       ((r : ℚ) ^ 2 * Dt) Dt θA2 θb2 θb2 hfind Z K X hZ hθZ.le
@@ -443,45 +449,15 @@ theorem _root_.ManyBody.ChainInteraction.exists_rationalViableMPSData_of_canonic
   obtain ⟨QZ, QK, QX, c, -, hZclose, hKclose, hXclose, hfind, -⟩ :=
     hcert.exists_fixed_data_codes_and_search_result_canonical_thresholds
       hZ hρ hRK hRX hθZ hθK hθX (by simpa only [K] using hK) hX
-  have heKfit' : (Et : ℝ) -
-      (vecMulVec x (star x) * (leftCutOperator k HL ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re +
-        (n : ℝ) ^ 2 * approxSDPDensityEntryBound n
-          (((κ + ρ : ℚ) : ℝ)) (((ε + ρ : ℚ) : ℝ)) * θK ≤ Δ / 16224 :=
-    (rationalApproxDataEnergyThreshold_sub_add_error_le_max n E κ ε ρ K θK _
-      (by exact_mod_cast hρ)).trans
-        (by simpa only [K] using heKfit)
-  have hn : 0 < n := Fin.pos_iff_nonempty.mpr inferInstance
-  have hεplus : 0 ≤ (((ε + ρ : ℚ) : ℝ)) := by
-    have hεnonneg : 0 ≤ (ε : ℝ) := hcert.hε
-    have hρnonneg : 0 ≤ (ρ : ℝ) := by exact_mod_cast hρ.le
-    norm_num only [Rat.cast_add]
-    positivity
-  have hCpos : 0 < approxSDPDensityEntryBound n
-      (((κ + ρ : ℚ) : ℝ)) (((ε + ρ : ℚ) : ℝ)) :=
-    approxSDPDensityEntryBound_pos hn hεplus
-  have hδnonneg : 0 ≤ (δ : ℝ) :=
-    (traceNorm_nonneg _).trans hcert.hresidual
-  have hboundaryNonneg : 0 ≤ (δ : ℝ) + 2 * (ρ : ℝ) + (r : ℝ) ^ 2 * θX +
-      (r : ℝ) ^ 2 * (Fintype.card (CutLeft L q k) * (n : ℝ) ^ 2 * θZ *
-        approxSDPDensityEntryBound n (((κ + ρ : ℚ) : ℝ))
-          (((ε + ρ : ℚ) : ℝ)) * (2 + θZ)) := by
-    have hρreal : 0 < (ρ : ℝ) := by exact_mod_cast hρ
-    positivity
-  have hδfit' : ((((r : ℚ) ^ 2 * Dt : ℚ) : ℝ)) + (r : ℝ) ^ 2 * θX +
-      (r : ℝ) ^ 2 * (Fintype.card (CutLeft L q k) * (n : ℝ) ^ 2 * θZ *
-        approxSDPDensityEntryBound n (((κ + ρ : ℚ) : ℝ))
-          (((ε + ρ : ℚ) : ℝ)) * (2 + θZ)) ≤ Δ / (259584 * L) :=
-    (rationalApproxDataBoundaryTotalError_le
-      (Fintype.card (CutLeft L q k)) n r δ κ ε ρ θZ θX
-      (by exact_mod_cast hρ) hboundaryNonneg).trans
-        (by simpa only [r] using hδfit)
-  have hleading := fullyApproxSDP_errors_with_trace_energy_slack_fit_lvv_margin
-    hL hΔ.le hκfit hεfit hεbfit hδfit' heηfit heKfit'
+  obtain ⟨hleading, hrational⟩ := canonical_rational_search_lvv_margin (K := K) (η := η) (E := E)
+    (κ := κ) (ε := ε) (εb := εb) (δ := δ) (ρ := ρ) (θZ := θZ) (θK := θK) (θX := θX)
+    hL hΔ (Fintype.card (CutLeft L q k)) r
+    (vecMulVec x (star x) * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re
+    hρ hcert.hε ((traceNorm_nonneg _).trans hcert.hresidual) hθZ hθX
+    hκfit hεfit hεbfit heηfit (by simpa only [K] using heKfit) (by simpa only [r] using hδfit)
   have hΔ₄ : Δ ≤ 4 := by
     simpa only [mul_one] using h.gap_le_four_mul_of_range_one hh hhJ hL hq hΩ hgap hspan
-  have hrational := canonical_search_rationalization_overlap_budget hL hΔ hΔ₄
-    hκfit hεfit hεbfit hδfit' heηfit heKfit'
+  have hrational := hrational hΔ₄
   apply h.exists_rationalViableMPSData_of_rational_search_result hh hhJ hL hq hΔ
     HL B hsplit hHL hBS hBn hΩ hgap hspan S hS W hW x hwx hwE X hXphysical Z hZ hZZ
     η κ ε εb ρ QZ QK QX ε εb (η + ρ) Et (κ + ρ) (ε + ρ) (εb + ρ)
@@ -585,45 +561,15 @@ theorem _root_.ManyBody.ChainInteraction.exists_rationalCoordinateData_of_canoni
   obtain ⟨QZ, QK, QX, c, -, hZclose, hKclose, hXclose, hfind, -⟩ :=
     hcert.exists_fixed_data_codes_and_search_result_canonical_thresholds
       hZ hρ hRK hRX hθZ hθK hθX (by simpa only [K] using hK) hX
-  have heKfit' : (Et : ℝ) -
-      (vecMulVec x (star x) * (leftCutOperator k HL ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re +
-        (n : ℝ) ^ 2 * approxSDPDensityEntryBound n
-          (((κ + ρ : ℚ) : ℝ)) (((ε + ρ : ℚ) : ℝ)) * θK ≤ Δ / 16224 :=
-    (rationalApproxDataEnergyThreshold_sub_add_error_le_max n E κ ε ρ K θK _
-      (by exact_mod_cast hρ)).trans
-        (by simpa only [K] using heKfit)
-  have hn : 0 < n := Fin.pos_iff_nonempty.mpr inferInstance
-  have hεplus : 0 ≤ (((ε + ρ : ℚ) : ℝ)) := by
-    have hεnonneg : 0 ≤ (ε : ℝ) := hcert.hε
-    have hρnonneg : 0 ≤ (ρ : ℝ) := by exact_mod_cast hρ.le
-    norm_num only [Rat.cast_add]
-    positivity
-  have hCpos : 0 < approxSDPDensityEntryBound n
-      (((κ + ρ : ℚ) : ℝ)) (((ε + ρ : ℚ) : ℝ)) :=
-    approxSDPDensityEntryBound_pos hn hεplus
-  have hδnonneg : 0 ≤ (δ : ℝ) :=
-    (traceNorm_nonneg _).trans hcert.hresidual
-  have hboundaryNonneg : 0 ≤ (δ : ℝ) + 2 * (ρ : ℝ) + (r : ℝ) ^ 2 * θX +
-      (r : ℝ) ^ 2 * (Fintype.card (CutLeft L q k) * (n : ℝ) ^ 2 * θZ *
-        approxSDPDensityEntryBound n (((κ + ρ : ℚ) : ℝ))
-          (((ε + ρ : ℚ) : ℝ)) * (2 + θZ)) := by
-    have hρreal : 0 < (ρ : ℝ) := by exact_mod_cast hρ
-    positivity
-  have hδfit' : ((((r : ℚ) ^ 2 * Dt : ℚ) : ℝ)) + (r : ℝ) ^ 2 * θX +
-      (r : ℝ) ^ 2 * (Fintype.card (CutLeft L q k) * (n : ℝ) ^ 2 * θZ *
-        approxSDPDensityEntryBound n (((κ + ρ : ℚ) : ℝ))
-          (((ε + ρ : ℚ) : ℝ)) * (2 + θZ)) ≤ Δ / (259584 * L) :=
-    (rationalApproxDataBoundaryTotalError_le
-      (Fintype.card (CutLeft L q k)) n r δ κ ε ρ θZ θX
-      (by exact_mod_cast hρ) hboundaryNonneg).trans
-        (by simpa only [r] using hδfit)
-  have hleading := fullyApproxSDP_errors_with_trace_energy_slack_fit_lvv_margin
-    hL hΔ.le hκfit hεfit hεbfit hδfit' heηfit heKfit'
+  obtain ⟨hleading, hrational⟩ := canonical_rational_search_lvv_margin (K := K) (η := η) (E := E)
+    (κ := κ) (ε := ε) (εb := εb) (δ := δ) (ρ := ρ) (θZ := θZ) (θK := θK) (θX := θX)
+    hL hΔ (Fintype.card (CutLeft L q k)) r
+    (vecMulVec x (star x) * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re
+    hρ hcert.hε ((traceNorm_nonneg _).trans hcert.hresidual) hθZ hθX
+    hκfit hεfit hεbfit heηfit (by simpa only [K] using heKfit) (by simpa only [r] using hδfit)
   have hΔ₄ : Δ ≤ 4 := by
     simpa only [mul_one] using h.gap_le_four_mul_of_range_one hh hhJ hL hq hΩ hgap hspan
-  have hrational := canonical_search_rationalization_overlap_budget hL hΔ hΔ₄
-    hκfit hεfit hεbfit hδfit' heηfit heKfit'
+  have hrational := hrational hΔ₄
   apply h.exists_rationalCoordinateData_of_rational_search_result hh hhJ hL hq hΔ
     HL B hsplit hHL hBS hBn hΩ hgap hspan S D W hW x hwx hwE X hXphysical Z hZ hZZ
     η κ ε εb ρ QZ QK QX ε εb (η + ρ) Et (κ + ρ) (ε + ρ) (εb + ρ)
