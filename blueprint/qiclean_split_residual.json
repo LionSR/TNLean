@@ -116,7 +116,7 @@
       "title": "Positivity under a map on the first tensor factor",
       "label": "lem:mpdo_tensor_map_id_pos",
       "lean_declarations": [
-        "IsKrausCPTP.tensorMapId_posSemidef"
+        "IsChannel.tensorMapId_posSemidef"
       ],
       "qic_file": "chapter/ch02_channels_tensor_maps_and_controlled_trace.tex",
       "qic_title": "Positivity under a map on the first tensor factor"
@@ -127,7 +127,7 @@
       "title": "Positivity under a map on the second tensor factor",
       "label": "lem:mpdo_id_tensor_map_pos",
       "lean_declarations": [
-        "IsKrausCPTP.idTensorMap_posSemidef"
+        "IsChannel.idTensorMap_posSemidef"
       ],
       "qic_file": "chapter/ch02_channels_tensor_maps_and_controlled_trace.tex",
       "qic_title": "Positivity under a map on the second tensor factor"
@@ -138,7 +138,7 @@
       "title": "Positivity under independent maps",
       "label": "lem:mpdo_tensor_map_both_pos",
       "lean_declarations": [
-        "IsKrausCPTP.tensorMapBoth_posSemidef"
+        "IsChannel.tensorMapBoth_posSemidef"
       ],
       "qic_file": "chapter/ch02_channels_tensor_maps_and_controlled_trace.tex",
       "qic_title": "Positivity under independent maps"
@@ -149,7 +149,7 @@
       "title": "Data processing on the first tensor factor",
       "label": "thm:mpdo_mutual_information_data_processing_left",
       "lean_declarations": [
-        "IsKrausCPTP.mutualInformation_tensorMapId_le"
+        "IsChannel.mutualInformation_tensorMapId_le"
       ],
       "qic_file": "chapter/ch12_entropy_data_processing.tex",
       "qic_title": "Data processing on the first tensor factor"
@@ -160,7 +160,7 @@
       "title": "Data processing on the second tensor factor",
       "label": "thm:mpdo_mutual_information_data_processing_right",
       "lean_declarations": [
-        "IsKrausCPTP.mutualInformation_idTensorMap_le"
+        "IsChannel.mutualInformation_idTensorMap_le"
       ],
       "qic_file": "chapter/ch12_entropy_data_processing.tex",
       "qic_title": "Data processing on the second tensor factor"
@@ -171,7 +171,7 @@
       "title": "Data processing for bipartite mutual information",
       "label": "thm:mpdo_mutual_information_data_processing",
       "lean_declarations": [
-        "IsKrausCPTP.mutualInformation_tensorMapBoth_le"
+        "IsChannel.mutualInformation_tensorMapBoth_le"
       ],
       "qic_file": "chapter/ch12_entropy_data_processing.tex",
       "qic_title": "Data processing for bipartite mutual information"
@@ -204,7 +204,7 @@
       "title": "The controlled dependent partial trace is trace-preserving completely positive",
       "label": "thm:mpdo_controlled_dependent_partial_trace_cptp",
       "lean_declarations": [
-        "Matrix.controlledPartialTraceRightLM_isKrausCPTP"
+        "Matrix.controlledPartialTraceRightLM_isChannel"
       ],
       "qic_file": "chapter/ch02_channels_tensor_maps_and_controlled_trace.tex",
       "qic_title": "The controlled dependent partial trace is trace-preserving completely positive"
@@ -346,7 +346,7 @@
       "label": "thm:supported_marginal_channel",
       "lean_declarations": [
         "Matrix.finrank_range_supportedMarginalMap",
-        "Matrix.supportedMarginalMap_isKrausCPTP",
+        "Matrix.supportedMarginalMap_isChannel",
         "Matrix.supportedMarginalMap_diagonal",
         "Matrix.supportedMarginalReconstruction_eq"
       ],

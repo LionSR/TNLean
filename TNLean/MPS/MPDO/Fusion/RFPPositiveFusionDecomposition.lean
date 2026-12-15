@@ -53,7 +53,7 @@ def VerticalSectorHypotheses.ofDecompositions {d D : ℕ} {M : MPOTensor d D}
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
-    (hTCPTP : IsKrausCPTP T) (hSCPTP : IsKrausCPTP S)
+    (hTCPTP : IsChannel T) (hSCPTP : IsChannel S)
     (hTphys : ∀ X, T (physClose1 M X) = physClose2 M X)
     (hSphys : ∀ X, S (physClose2 M X) = physClose1 M X) :
     VerticalSectorHypotheses (g₁ := D₁.labelCount) (g₂ := D₂.labelCount)

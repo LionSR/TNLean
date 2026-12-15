@@ -186,8 +186,8 @@ theorem UnitarySectorConjugacy.rawPhysicalT_isCPMap
     (C : UnitarySectorConjugacy S) :
     IsCPMap C.rawPhysicalT := by
   exact S.toTwoSiteMultiplicitySpectrum
-      |>.twoSiteNormalizedAmbientSectorRestorationExtension_isKrausCPTP
-      |>.isKrausCP.comp
+      |>.twoSiteNormalizedAmbientSectorRestorationExtension_isChannel
+      |>.cp.comp
     (IsCPMap.comp C.directSumUnitaryT_isKrausDirectSumMap
       H.oneSiteAmbientSectorRetractionExtension_isCPMap)
 
@@ -197,7 +197,7 @@ Source: arXiv:1606.00608, Appendix C.4, lines 2078--2083. -/
 theorem UnitarySectorConjugacy.rawPhysicalS_isCPMap
     (C : UnitarySectorConjugacy S) :
     IsCPMap C.rawPhysicalS := by
-  exact H.oneSiteNormalizedAmbientSectorRestorationExtension_isKrausCPTP.isKrausCP.comp
+  exact H.oneSiteNormalizedAmbientSectorRestorationExtension_isChannel.cp.comp
     (IsCPMap.comp C.directSumUnitaryS_isKrausDirectSumMap
       S.toTwoSiteMultiplicitySpectrum.twoSiteAmbientSectorRetractionExtension_isCPMap)
 
@@ -224,7 +224,7 @@ theorem UnitarySectorConjugacy.trace_rawPhysicalT
       Matrix.trace (H.oneSiteRetainedProjection * X) := by
   rw [rawPhysicalT, LinearMap.comp_apply, LinearMap.comp_apply]
   rw [S.toTwoSiteMultiplicitySpectrum
-    |>.twoSiteNormalizedAmbientSectorRestorationExtension_isKrausCPTP.trace_map]
+    |>.twoSiteNormalizedAmbientSectorRestorationExtension_isChannel.tp]
   rw [trace_directSumMapExtension_of_tracePreserving C.directSumUnitaryT
     C.directSumUnitaryT_isTracePreservingBetweenDirectSums]
   change Matrix.trace
@@ -246,7 +246,7 @@ theorem UnitarySectorConjugacy.trace_rawPhysicalS
       Matrix.trace
         (S.toTwoSiteMultiplicitySpectrum.twoSiteRetainedProjection * X) := by
   rw [rawPhysicalS, LinearMap.comp_apply, LinearMap.comp_apply]
-  rw [H.oneSiteNormalizedAmbientSectorRestorationExtension_isKrausCPTP.trace_map]
+  rw [H.oneSiteNormalizedAmbientSectorRestorationExtension_isChannel.tp]
   rw [trace_directSumMapExtension_of_tracePreserving C.directSumUnitaryS
     C.directSumUnitaryS_isTracePreservingBetweenDirectSums]
   change Matrix.trace (Matrix.directSumDiagonalEmbedding
@@ -509,15 +509,12 @@ completely positive, with the empty Kraus family resolving the empty
 identity.
 
 Source: arXiv:1606.00608, Definition 4.1, lines 638--660. -/
-private theorem zero_isKrausCPTP_of_isEmpty
-    {m n : Type*} [Fintype m] [DecidableEq m] [IsEmpty m]
-    [Fintype n] [DecidableEq n] :
-    IsKrausCPTP (0 : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) := by
-  refine ⟨0, fun i ↦ Fin.elim0 i, ?_, ?_⟩
-  · intro X
-    simp
-  · ext i j
-    exact isEmptyElim i
+private theorem zero_isChannel_of_isEmpty
+    {m n : Type*} [Fintype m] [IsEmpty m]
+    [Fintype n] :
+    IsChannel (0 : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) := by
+  refine ⟨isCPMap_zero, fun X ↦ ?_⟩
+  simp [Matrix.trace]
 
 /-- The completed physical refinement map.  Outside the retained one-site
 support it measures the discarded weight and prepares a fixed faithful
@@ -555,17 +552,17 @@ positive.
 
 Source: arXiv:1606.00608, Definition 4.1, lines 638--660, and Appendix C.4,
 lines 2065--2071. -/
-theorem UnitarySectorConjugacy.physicalT_isKrausCPTP
+theorem UnitarySectorConjugacy.physicalT_isChannel
     (C : UnitarySectorConjugacy S) :
-    IsKrausCPTP C.physicalT := by
+    IsChannel C.physicalT := by
   rw [physicalT]
   split
   · rename_i hd
     subst d
-    exact zero_isKrausCPTP_of_isEmpty
+    exact zero_isChannel_of_isEmpty
   · rename_i hd
     let : NeZero d := ⟨hd⟩
-    exact Matrix.supportCompletion_isKrausCPTP
+    exact Matrix.supportCompletion_isChannel
       C.rawPhysicalT H.oneSiteRetainedProjection
       (Matrix.faithfulDensity (Fin d × Fin d))
       C.rawPhysicalT_isCPMap
@@ -580,17 +577,17 @@ completely positive.
 
 Source: arXiv:1606.00608, Definition 4.1, lines 638--660, and Appendix C.4,
 lines 2078--2083. -/
-theorem UnitarySectorConjugacy.physicalS_isKrausCPTP
+theorem UnitarySectorConjugacy.physicalS_isChannel
     (C : UnitarySectorConjugacy S) :
-    IsKrausCPTP C.physicalS := by
+    IsChannel C.physicalS := by
   rw [physicalS]
   split
   · rename_i hd
     subst d
-    exact zero_isKrausCPTP_of_isEmpty
+    exact zero_isChannel_of_isEmpty
   · rename_i hd
     let : NeZero d := ⟨hd⟩
-    exact Matrix.supportCompletion_isKrausCPTP
+    exact Matrix.supportCompletion_isChannel
       C.rawPhysicalS S.toTwoSiteMultiplicitySpectrum.twoSiteRetainedProjection
       (Matrix.faithfulDensity (Fin d))
       C.rawPhysicalS_isCPMap
@@ -666,7 +663,7 @@ lines 2053--2085. -/
 theorem UnitarySectorConjugacy.isRFPViaTS
     (C : UnitarySectorConjugacy S) : IsRFPViaTS M := by
   exact ⟨C.physicalS, C.physicalT,
-    C.physicalS_isKrausCPTP, C.physicalT_isKrausCPTP,
+    C.physicalS_isChannel, C.physicalT_isChannel,
     C.physicalS_physClose2, C.physicalT_physClose1⟩
 
 end TwoSiteExactSectorGauge

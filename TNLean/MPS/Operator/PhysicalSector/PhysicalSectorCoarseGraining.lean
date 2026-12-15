@@ -43,9 +43,9 @@ noncomputable def NeighboringTraceFactorization.s1Map
 /-- The map \(\mathcal S_1\) is trace-preserving and completely positive.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1548--1555. -/
-theorem NeighboringTraceFactorization.s1Map_isKrausCPTP
-    (H : NeighboringTraceFactorization F) : IsKrausCPTP H.s1Map := by
-  exact H.completedNeighboringControlledMap_isKrausCPTP F.neighborIndex_nonempty
+theorem NeighboringTraceFactorization.s1Map_isChannel
+    (H : NeighboringTraceFactorization F) : IsChannel H.s1Map := by
+  exact H.completedNeighboringControlledMap_isChannel F.neighborIndex_nonempty
 
 /-- The coarse-graining channel
 \(\mathcal S=\mathcal S_2\mathcal S_1\mathcal S_0\) from three physical sites
@@ -64,10 +64,10 @@ noncomputable def NeighboringTraceFactorization.sMap
 completely positive.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1547--1563. -/
-theorem NeighboringTraceFactorization.sMap_isKrausCPTP
-    (H : NeighboringTraceFactorization F) : IsKrausCPTP H.sMap := by
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp F.s0Map_isKrausCPTP H.s1Map_isKrausCPTP)
-    F.s2Map_isKrausCPTP
+theorem NeighboringTraceFactorization.sMap_isChannel
+    (H : NeighboringTraceFactorization F) : IsChannel H.sMap := by
+  exact isChannel_comp
+    (isChannel_comp F.s0Map_isChannel H.s1Map_isChannel)
+    F.s2Map_isChannel
 
 end MPOTensor.PhysicalSectorFactorization

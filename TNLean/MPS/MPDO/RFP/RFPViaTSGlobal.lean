@@ -31,8 +31,8 @@ source argument are recorded in
 
 ## Main results
 
-* `MPOTensor.refineFirstSite_isKrausCPTP` and
-  `MPOTensor.coarsenFirstTwoSites_isKrausCPTP`: the localized maps are channels.
+* `MPOTensor.refineFirstSite_isChannel` and
+  `MPOTensor.coarsenFirstTwoSites_isChannel`: the localized maps are channels.
 * `MPOTensor.refineFirstSite_physCloseN` and
   `MPOTensor.coarsenFirstTwoSites_physCloseN`: the localized maps respectively
   insert and remove one tensor in every physical closure.
@@ -100,31 +100,31 @@ noncomputable def coarsenFirstTwoSites
 trace-preserving completely positive map.
 
 Source: arXiv:1606.00608, Appendix C, lines 1337--1341. -/
-theorem refineFirstSite_isKrausCPTP
+theorem refineFirstSite_isChannel
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
-    (hT : IsKrausCPTP T) (N : ℕ) :
-    IsKrausCPTP (refineFirstSite T N) := by
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp
-      (Matrix.equivReindexMap_isKrausCPTP (finSuccArrowEquiv (Fin d) N))
-      (Matrix.tensorMapIdLM_isKrausCPTP hT))
-    (Matrix.equivReindexMap_isKrausCPTP (finAddTwoArrowEquiv (Fin d) N).symm)
+    (hT : IsChannel T) (N : ℕ) :
+    IsChannel (refineFirstSite T N) := by
+  exact isChannel_comp
+    (isChannel_comp
+      (Matrix.equivReindexMap_isChannel (finSuccArrowEquiv (Fin d) N))
+      (Matrix.tensorMapIdLM_isChannel hT))
+    (Matrix.equivReindexMap_isChannel (finAddTwoArrowEquiv (Fin d) N).symm)
 
 /-- Localizing a two-to-one channel at the first two sites again gives a
 trace-preserving completely positive map.
 
 Source: arXiv:1606.00608, Appendix C, lines 1337--1341. -/
-theorem coarsenFirstTwoSites_isKrausCPTP
+theorem coarsenFirstTwoSites_isChannel
     {S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ}
-    (hS : IsKrausCPTP S) (N : ℕ) :
-    IsKrausCPTP (coarsenFirstTwoSites S N) := by
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp
-      (Matrix.equivReindexMap_isKrausCPTP (finAddTwoArrowEquiv (Fin d) N))
-      (Matrix.tensorMapIdLM_isKrausCPTP hS))
-    (Matrix.equivReindexMap_isKrausCPTP (finSuccArrowEquiv (Fin d) N).symm)
+    (hS : IsChannel S) (N : ℕ) :
+    IsChannel (coarsenFirstTwoSites S N) := by
+  exact isChannel_comp
+    (isChannel_comp
+      (Matrix.equivReindexMap_isChannel (finAddTwoArrowEquiv (Fin d) N))
+      (Matrix.tensorMapIdLM_isChannel hS))
+    (Matrix.equivReindexMap_isChannel (finSuccArrowEquiv (Fin d) N).symm)
 
 /-! ### Action on physical closures -/
 
@@ -247,7 +247,7 @@ theorem exists_global_renormalization_maps (M : MPOTensor d D)
         Matrix (Fin d) (Fin d) ℂ)
       (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
         Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ),
-      IsKrausCPTP S ∧ IsKrausCPTP T ∧
+      IsChannel S ∧ IsChannel T ∧
       (∀ N X, coarsenFirstTwoSites S N (physCloseN M (N + 2) X) =
         physCloseN M (N + 1) X) ∧
       (∀ N X, refineFirstSite T N (physCloseN M (N + 1) X) =
@@ -317,7 +317,7 @@ theorem IsRFPViaTS.isMPDO_of_mpo_one_posSemidef (hRFP : IsRFPViaTS M)
     | zero => exact h₁
     | succ n ih =>
       rw [← refineFirstSite_mpo M T hTclose n]
-      exact (refineFirstSite_isKrausCPTP hT n).map_posSemidef ih
+      exact (refineFirstSite_isChannel hT n).map_posSemidef ih
   intro n hn
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
   exact hpos k

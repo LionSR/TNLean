@@ -37,8 +37,8 @@ arXiv:1606.00608, Section 4.2, lines 709--729 (`PEPSTransfer`, `FigureDavid0`,
   one-row boundary operator is `mpo (localBoundaryMPOTensor A) N`, and under the
   radial isometric blocking relation it scales by `‖tr(C^N)‖²` and is fixed for
   every `N ≥ 1` whenever `C² = C` and `tr(C) = 1`.
-* `TNLean.PEPS.pepsBoundaryCoarseGraining_isKrausCPTP`,
-  `TNLean.PEPS.pepsBoundaryRefinement_isKrausCPTP`,
+* `TNLean.PEPS.pepsBoundaryCoarseGraining_isChannel`,
+  `TNLean.PEPS.pepsBoundaryRefinement_isChannel`,
   `TNLean.PEPS.conj_physClose2_localBoundaryMPOTensor_eq_kronecker`, and
   `TNLean.PEPS.localBoundaryMPOTensor_isRFPViaTS`: complete positivity, trace
   preservation, the factorization `U M₂(X) U† = M₁(X) ⊗ (B B†)`, and the
@@ -546,10 +546,10 @@ theorem pepsBoundaryCoarseGraining_apply
 completely positive for every unitary (or isometric) gate `U`.
 
 Source: arXiv:1606.00608, Section 4.2, lines 725--729 (`FigureDavid2`). -/
-theorem pepsBoundaryCoarseGraining_isKrausCPTP
+theorem pepsBoundaryCoarseGraining_isChannel
     (U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ) (hU : Uᴴ * U = 1) :
-    IsKrausCPTP (pepsBoundaryCoarseGraining U) :=
-  isKrausCPTP_comp (singleKrausMap_isKrausCPTP U hU) Matrix.partialTraceRightLM_isKrausCPTP
+    IsChannel (pepsBoundaryCoarseGraining U) :=
+  isChannel_comp (singleKrausMap_isChannel U hU) Matrix.partialTraceRightLM_isChannel
 
 /-- The boundary refinement channel `T(Z) = U† (Z ⊗ B B†) U` acting on the full
 one-site boundary algebra `M_{Dv}(ℂ)`.
@@ -571,16 +571,16 @@ theorem pepsBoundaryRefinement_apply
 completely positive whenever `U` is unitary and `tr(B B†) = 1`.
 
 Source: arXiv:1606.00608, Section 4.2, lines 725--729 (`FigureDavid2`). -/
-theorem pepsBoundaryRefinement_isKrausCPTP
+theorem pepsBoundaryRefinement_isChannel
     (U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ) (B : Matrix (Fin Dv) (Fin Dv) ℂ)
     (hU : Uᴴ * U = 1) (hB : (B * Bᴴ).trace = 1) :
-    IsKrausCPTP (pepsBoundaryRefinement U B) := by
+    IsChannel (pepsBoundaryRefinement U B) := by
   have hU' : (Uᴴ)ᴴ * Uᴴ = 1 := by
     rw [Matrix.conjTranspose_conjTranspose]
     exact mul_eq_one_comm.mp hU
-  exact isKrausCPTP_comp
-    (Matrix.preparationMap_isKrausCPTP (B * Bᴴ) (Matrix.posSemidef_self_mul_conjTranspose B) hB)
-    (singleKrausMap_isKrausCPTP Uᴴ hU')
+  exact isChannel_comp
+    (Matrix.preparationMap_isChannel (B * Bᴴ) (Matrix.posSemidef_self_mul_conjTranspose B) hB)
+    (singleKrausMap_isChannel Uᴴ hU')
 
 /-! ### Induced boundary MPO renormalization fixed point -/
 
@@ -759,8 +759,8 @@ theorem localBoundaryMPOTensor_isRFPViaTS
     (h : IsPEPSBoundaryRFP A U V B) :
     MPOTensor.IsRFPViaTS (localBoundaryMPOTensor A) :=
   ⟨pepsBoundaryCoarseGraining U, pepsBoundaryRefinement U B,
-    pepsBoundaryCoarseGraining_isKrausCPTP U h.unitary,
-    pepsBoundaryRefinement_isKrausCPTP U B h.unitary h.trace_insert,
+    pepsBoundaryCoarseGraining_isChannel U h.unitary,
+    pepsBoundaryRefinement_isChannel U B h.unitary h.trace_insert,
     pepsBoundaryCoarseGraining_physClose2 h,
     pepsBoundaryRefinement_physClose1 h⟩
 

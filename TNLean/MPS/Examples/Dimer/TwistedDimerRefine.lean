@@ -39,7 +39,7 @@ The resulting Kraus family is indexed by $(f_1, f_2, \varepsilon)$.
   weighted sum of the two prepared bond states reproduces the bond matrices
   $C_0$ and $C_1$ of the twisted dimer;
 * `refineKraus_resolution` — the refinement Kraus family resolves the identity;
-* `refineMap_isKrausCPTP` — the refinement map is trace-preserving completely
+* `refineMap_isChannel` — the refinement map is trace-preserving completely
   positive;
 * `refineMap_physClose1` — the refinement map carries the one-site physical
   closure to the two-site physical closure.
@@ -330,8 +330,8 @@ theorem refineKraus_resolution :
     · rw [ite_eq_right h, star_zero, zero_mul]
 
 /-- **The refinement map is trace-preserving completely positive.** -/
-theorem refineMap_isKrausCPTP : IsKrausCPTP refineMap :=
-  Matrix.rectangularKrausMap_isKrausCPTP _ refineKraus_resolution
+theorem refineMap_isChannel : IsChannel refineMap :=
+  Matrix.rectangularKrausMap_isChannel _ refineKraus_resolution
 
 /-! ### The refinement map on the physical closures -/
 
@@ -374,7 +374,7 @@ lemma refineKraus_conj_term (f₁ f₂ ε : Fin 2) (Y : Matrix (Fin 8) (Fin 8) �
 
 /-- **The refinement map carries the one-site physical closure of the twisted
 dimer to its two-site physical closure.**  Together with
-`refineMap_isKrausCPTP`, this is the map `T` of arXiv:1606.00608,
+`refineMap_isChannel`, this is the map `T` of arXiv:1606.00608,
 Definition 4.1 (paper label eq:Tmap). -/
 theorem refineMap_physClose1 (X : Matrix (Fin 8) (Fin 8) ℂ) :
     refineMap (physClose1 T X) = physClose2 T X := by

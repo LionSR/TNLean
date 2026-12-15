@@ -68,11 +68,11 @@ noncomputable def t0Map (F : PhysicalSectorFactorization K) :
 /-- The map \(\mathcal T_0\) is trace-preserving and completely positive.
 
 Source: arXiv:1606.00608, Appendix C.2, line 1522. -/
-theorem t0Map_isKrausCPTP (F : PhysicalSectorFactorization K) :
-    IsKrausCPTP F.t0Map := by
-  simpa [t0Map] using isKrausCPTP_comp
-    (Matrix.equivReindexMap_isKrausCPTP F.t0RegroupEquiv)
-    Matrix.controlledPartialTraceRightLM_isKrausCPTP
+theorem t0Map_isChannel (F : PhysicalSectorFactorization K) :
+    IsChannel F.t0Map := by
+  simpa [t0Map] using isChannel_comp
+    (Matrix.equivReindexMap_isChannel F.t0RegroupEquiv)
+    Matrix.controlledPartialTraceRightLM_isChannel
 
 /-- Regroup the prepared outer and middle subspins as three physical sites:
 \[
@@ -100,8 +100,8 @@ def t2Map (F : PhysicalSectorFactorization K) :
 /-- The shift \(\mathcal T_2\) is trace-preserving and completely positive.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1535--1540. -/
-theorem t2Map_isKrausCPTP (F : PhysicalSectorFactorization K) :
-    IsKrausCPTP F.t2Map :=
-  Matrix.equivReindexMap_isKrausCPTP F.t2ShiftEquiv
+theorem t2Map_isChannel (F : PhysicalSectorFactorization K) :
+    IsChannel F.t2Map :=
+  Matrix.equivReindexMap_isChannel F.t2ShiftEquiv
 
 end MPOTensor.PhysicalSectorFactorization

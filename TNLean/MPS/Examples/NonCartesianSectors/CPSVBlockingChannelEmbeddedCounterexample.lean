@@ -532,14 +532,14 @@ private lemma twoSiteObstruction_isHermitian : twoSiteObstruction.IsHermitian :=
 
 /-- Trace-norm contractivity rules out a channel taking the two-site
 obstruction to any Hermitian target of trace norm \(27/20\). -/
-private lemma false_of_isKrausCPTP_map_twoSiteObstruction
+private lemma false_of_isChannel_map_twoSiteObstruction
     {n : ℕ} (T : Matrix (Fin 16) (Fin 16) ℂ →ₗ[ℂ]
       Matrix (Fin n) (Fin n) ℂ)
-    (hT : IsKrausCPTP T) (Y : Matrix (Fin n) (Fin n) ℂ)
+    (hT : IsChannel T) (Y : Matrix (Fin n) (Fin n) ℂ)
     (hmap : T twoSiteObstruction = Y)
     (hYnorm : Matrix.traceNorm Y = 27 / 20) : False := by
   have hcontract := Matrix.traceNorm_map_le_of_positive_of_tracePreserving
-    (fun _ hρ ↦ hT.map_posSemidef hρ) (fun ρ ↦ hT.trace_map ρ)
+    (fun _ hρ ↦ hT.map_posSemidef hρ) (fun ρ ↦ hT.tp ρ)
     twoSiteObstruction_isHermitian
   rw [hmap, hYnorm, traceNorm_twoSiteObstruction] at hcontract
   norm_num at hcontract
@@ -553,7 +553,7 @@ Appendix C.2, Proposition `prop2to5`, lines 1628--1665 and 1810--1817. -/
 theorem not_exists_two_to_three_site_map :
     ¬ ∃ T : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ →ₗ[ℂ]
         Matrix (Fin 3 → Fin 4) (Fin 3 → Fin 4) ℂ,
-      IsKrausCPTP T ∧
+      IsChannel T ∧
       ∀ X : Matrix (Fin 2) (Fin 2) ℂ,
         T (physCloseN tensor 2 X) = physCloseN tensor 3 X := by
   rintro ⟨T, hT, hclose⟩
@@ -561,11 +561,11 @@ theorem not_exists_two_to_three_site_map :
       Matrix (Fin 64) (Fin 64) ℂ :=
     Matrix.equivReindexMap threeSiteChainFinEquiv ∘ₗ T ∘ₗ
       Matrix.equivReindexMap twoSiteChainFinEquiv.symm
-  have hTfin : IsKrausCPTP Tfin :=
-    isKrausCPTP_comp
-      (isKrausCPTP_comp
-        (Matrix.equivReindexMap_isKrausCPTP twoSiteChainFinEquiv.symm) hT)
-      (Matrix.equivReindexMap_isKrausCPTP threeSiteChainFinEquiv)
+  have hTfin : IsChannel Tfin :=
+    isChannel_comp
+      (isChannel_comp
+        (Matrix.equivReindexMap_isChannel twoSiteChainFinEquiv.symm) hT)
+      (Matrix.equivReindexMap_isChannel threeSiteChainFinEquiv)
   have hcloseObstruction :
       Tfin twoSiteObstruction = threeSiteObstruction := by
     have hin :
@@ -580,7 +580,7 @@ theorem not_exists_two_to_three_site_map :
           twoSiteChainFinEquiv.symm twoSiteObstruction)) = threeSiteObstruction
     rw [hin, hclose obstructionBoundary]
     exact threeSiteObstruction_eq_chain.symm
-  exact false_of_isKrausCPTP_map_twoSiteObstruction Tfin hTfin
+  exact false_of_isChannel_map_twoSiteObstruction Tfin hTfin
     threeSiteObstruction hcloseObstruction traceNorm_threeSiteObstruction
 
 /-- No trace-preserving completely positive map sends all two-site closures
@@ -593,7 +593,7 @@ prints the cyclic label `(iii) ⇒ (v)` for this step. -/
 theorem not_exists_two_to_four_site_map :
     ¬ ∃ T : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ →ₗ[ℂ]
         Matrix (Fin 4 → Fin 4) (Fin 4 → Fin 4) ℂ,
-      IsKrausCPTP T ∧
+      IsChannel T ∧
       ∀ X : Matrix (Fin 2) (Fin 2) ℂ,
         T (physCloseN tensor 2 X) = physCloseN tensor 4 X := by
   rintro ⟨T, hT, hclose⟩
@@ -601,11 +601,11 @@ theorem not_exists_two_to_four_site_map :
       Matrix (Fin 256) (Fin 256) ℂ :=
     Matrix.equivReindexMap fourSiteChainFinEquiv ∘ₗ T ∘ₗ
       Matrix.equivReindexMap twoSiteChainFinEquiv.symm
-  have hTfin : IsKrausCPTP Tfin :=
-    isKrausCPTP_comp
-      (isKrausCPTP_comp
-        (Matrix.equivReindexMap_isKrausCPTP twoSiteChainFinEquiv.symm) hT)
-      (Matrix.equivReindexMap_isKrausCPTP fourSiteChainFinEquiv)
+  have hTfin : IsChannel Tfin :=
+    isChannel_comp
+      (isChannel_comp
+        (Matrix.equivReindexMap_isChannel twoSiteChainFinEquiv.symm) hT)
+      (Matrix.equivReindexMap_isChannel fourSiteChainFinEquiv)
   have hcloseObstruction :
       Tfin twoSiteObstruction = fourSiteObstruction := by
     have hin :
@@ -620,7 +620,7 @@ theorem not_exists_two_to_four_site_map :
           twoSiteChainFinEquiv.symm twoSiteObstruction)) = fourSiteObstruction
     rw [hin, hclose obstructionBoundary]
     exact fourSiteObstruction_eq_chain.symm
-  exact false_of_isKrausCPTP_map_twoSiteObstruction Tfin hTfin
+  exact false_of_isChannel_map_twoSiteObstruction Tfin hTfin
     fourSiteObstruction hcloseObstruction traceNorm_fourSiteObstruction
 
 end MPOTensor.CPSVBlockingChannelCounterexample
@@ -644,13 +644,13 @@ sitewise physical isometry to a channel between the original families. -/
 private theorem exists_sourceMap_of_exists_embeddedMap (N : ℕ)
     (h : ∃ T : Matrix (Fin 2 → Fin 5) (Fin 2 → Fin 5) ℂ →ₗ[ℂ]
         Matrix (Fin N → Fin 5) (Fin N → Fin 5) ℂ,
-      IsKrausCPTP T ∧
+      IsChannel T ∧
       ∀ X : Matrix (Fin 2) (Fin 2) ℂ,
         T (physCloseN embeddedObstruction 2 X) =
           physCloseN embeddedObstruction N X) :
     ∃ T : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ →ₗ[ℂ]
         Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ,
-      IsKrausCPTP T ∧
+      IsChannel T ∧
       ∀ X : Matrix (Fin 2) (Fin 2) ℂ,
         T (physCloseN NonCartesianActiveSectorCandidate.tensor 2 X) =
           physCloseN NonCartesianActiveSectorCandidate.tensor N X := by
@@ -659,17 +659,17 @@ private theorem exists_sourceMap_of_exists_embeddedMap (N : ℕ)
       Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ :=
     sitewisePhysicalRecovery physicalInclusion N ∘ₗ T ∘ₗ
       singleKrausMap (Matrix.piKronecker fun _ : Fin 2 ↦ physicalInclusion)
-  have hForward : IsKrausCPTP
+  have hForward : IsChannel
       (singleKrausMap (Matrix.piKronecker fun _ : Fin 2 ↦ physicalInclusion)) :=
-    singleKrausMap_isKrausCPTP (Matrix.piKronecker fun _ : Fin 2 ↦ physicalInclusion)
+    singleKrausMap_isChannel (Matrix.piKronecker fun _ : Fin 2 ↦ physicalInclusion)
       (Matrix.piKronecker_const_isometry physicalInclusion
         physicalInclusion_isometry 2)
-  have hRecover : IsKrausCPTP
+  have hRecover : IsChannel
       (sitewisePhysicalRecovery physicalInclusion N) :=
-    sitewisePhysicalRecovery_isKrausCPTP physicalInclusion
+    sitewisePhysicalRecovery_isChannel physicalInclusion
       physicalInclusion_isometry N
-  have hTsource : IsKrausCPTP Tsource :=
-    isKrausCPTP_comp (isKrausCPTP_comp hForward hT) hRecover
+  have hTsource : IsChannel Tsource :=
+    isChannel_comp (isChannel_comp hForward hT) hRecover
   refine ⟨Tsource, hTsource, fun X ↦ ?_⟩
   simp only [Tsource, LinearMap.comp_apply]
   rw [singleKrausMap_piKronecker_physCloseN]
@@ -686,7 +686,7 @@ of the embedded obstruction to the corresponding three-site closures. -/
 theorem not_exists_embedded_two_to_three_site_map :
     ¬ ∃ T : Matrix (Fin 2 → Fin 5) (Fin 2 → Fin 5) ℂ →ₗ[ℂ]
         Matrix (Fin 3 → Fin 5) (Fin 3 → Fin 5) ℂ,
-      IsKrausCPTP T ∧
+      IsChannel T ∧
       ∀ X : Matrix (Fin 2) (Fin 2) ℂ,
         T (physCloseN embeddedObstruction 2 X) =
           physCloseN embeddedObstruction 3 X := by
@@ -699,7 +699,7 @@ of the embedded obstruction to the corresponding four-site closures. -/
 theorem not_exists_embedded_two_to_four_site_map :
     ¬ ∃ T : Matrix (Fin 2 → Fin 5) (Fin 2 → Fin 5) ℂ →ₗ[ℂ]
         Matrix (Fin 4 → Fin 5) (Fin 4 → Fin 5) ℂ,
-      IsKrausCPTP T ∧
+      IsChannel T ∧
       ∀ X : Matrix (Fin 2) (Fin 2) ℂ,
         T (physCloseN embeddedObstruction 2 X) =
           physCloseN embeddedObstruction 4 X := by

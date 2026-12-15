@@ -11,7 +11,7 @@
 
 \begin{lemma}[The physical refinement map is a channel]
     \label{thm:mpdo_physical_t_map_cptp}
-    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.physicalTMap_isKrausCPTP}
+    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.physicalTMap_isChannel}
     \leanok
     \uses{def:mpdo_physical_t_map}
     The map $\widehat{\mathcal T}$ is trace-preserving and completely
@@ -56,7 +56,7 @@
 
 \begin{lemma}[The physical coarse-graining map is a channel]
     \label{thm:mpdo_physical_s_map_cptp}
-    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.physicalSMap_isKrausCPTP}
+    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.physicalSMap_isChannel}
     \leanok
     \uses{def:mpdo_physical_s_map}
     The map $\widehat{\mathcal S}$ is trace-preserving and completely
@@ -100,7 +100,7 @@
 
 \begin{lemma}[The localized physical refinement is a channel]
     \label{thm:mpdo_localized_physical_t_map_cptp}
-    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.localizedPhysicalTMap_isKrausCPTP}
+    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.localizedPhysicalTMap_isChannel}
     \leanok
     \uses{def:mpdo_localized_physical_t_map}
     The localized refinement map is trace-preserving and completely
@@ -150,7 +150,7 @@
 
 \begin{lemma}[The localized physical coarse-graining is a channel]
     \label{thm:mpdo_localized_physical_s_map_cptp}
-    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.localizedPhysicalSMap_isKrausCPTP}
+    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.localizedPhysicalSMap_isChannel}
     \leanok
     \uses{def:mpdo_localized_physical_s_map}
     The localized coarse-graining map is trace-preserving and completely
@@ -211,7 +211,7 @@
 
 \begin{lemma}[The two-step physical refinement is a channel]
     \label{thm:mpdo_physical_t_squared_map_cptp}
-    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.physicalTSquaredMap_isKrausCPTP}
+    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.physicalTSquaredMap_isChannel}
     \leanok
     \uses{def:mpdo_physical_t_squared_map}
     The map $\widehat{\mathcal T}^2$ is trace-preserving and completely
@@ -265,7 +265,7 @@
 
 \begin{lemma}[The two-step physical coarse-graining is a channel]
     \label{thm:mpdo_physical_s_squared_map_cptp}
-    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.physicalSSquaredMap_isKrausCPTP}
+    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.physicalSSquaredMap_isChannel}
     \leanok
     \uses{def:mpdo_physical_s_squared_map}
     The map $\widehat{\mathcal S}^2$ is trace-preserving and completely
@@ -579,8 +579,8 @@
         MPOTensor.singleKrausMap_firstSiteMatrix_physCloseN_eq_ite,
         MPOTensor.coarseningMapInChainCoordinates,
         MPOTensor.refinementMapInChainCoordinates,
-        MPOTensor.coarseningMapInChainCoordinates_isKrausCPTP,
-        MPOTensor.refinementMapInChainCoordinates_isKrausCPTP,
+        MPOTensor.coarseningMapInChainCoordinates_isChannel,
+        MPOTensor.refinementMapInChainCoordinates_isChannel,
         MPOTensor.coarseningMapInChainCoordinates_physCloseN,
         MPOTensor.refinementMapInChainCoordinates_physCloseN,
         MPOTensor.exists_chainCoordinateRFP_of_projectiveSectorDecomposition,
@@ -804,7 +804,7 @@
 
 \begin{lemma}[The sitewise recovery is a channel]
     \label{lem:mpdo_sitewise_physical_recovery}
-    \lean{MPOTensor.sitewisePhysicalRecovery_isKrausCPTP}
+    \lean{MPOTensor.sitewisePhysicalRecovery_isChannel}
     \lean{MPOTensor.sitewisePhysicalRecovery_apply_singleKrausMap}
     \lean{MPOTensor.sitewisePhysicalRecovery_physCloseN}
     \leanok

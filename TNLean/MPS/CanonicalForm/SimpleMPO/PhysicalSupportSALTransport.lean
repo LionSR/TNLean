@@ -46,8 +46,8 @@ theorem trace_mpo_changePhysicalBasis_of_isometry
     Matrix.trace (mpo (changePhysicalBasis V M) N) =
       Matrix.trace (mpo M N) := by
   rw [← singleKrausMap_piKronecker_mpo]
-  exact (singleKrausMap_isKrausCPTP (Matrix.piKronecker fun _ : Fin N ↦ V)
-    (Matrix.piKronecker_const_isometry V hV N)).trace_map (mpo M N)
+  exact (singleKrausMap_isChannel (Matrix.piKronecker fun _ : Fin N ↦ V)
+    (Matrix.piKronecker_const_isometry V hV N)).tp (mpo M N)
 
 /-- Normalization commutes with an isometric physical inclusion. -/
 theorem normalizedMPO_changePhysicalBasis_of_isometry

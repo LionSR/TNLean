@@ -29,14 +29,14 @@ M X` for all virtual operators `X`.
   bond-matching condition `IsBondMatchedPair p q := bondBit2 p = bondBit1 q`.
 * `refineMap` (`T`) — two Kraus operators built from `wMat`'s
   Walsh–Hadamard eigendecomposition (`eigVecs`, `eigVals`).
-* `refineMap_isKrausCPTP` — `T` is trace-preserving completely positive.
+* `refineMap_isChannel` — `T` is trace-preserving completely positive.
 * `refineMap_physClose1` — `T[physClose1 R X] = physClose2 R X` for all `X`
   (the `eq:Tmap` equation of Definition 4.1).
 * `coarseMap` (`S`) — four Kraus operators: two gated (`coarseKrausGated`,
   sharing `T`'s Walsh–Hadamard amplitude `coarseAmp = 1/√2`) and two
   ungated (`coarseKrausUngated`, a deterministic assignment resolving the
   identity on bond-mismatched pairs).
-* `coarseMap_isKrausCPTP` — `S` is trace-preserving completely positive.
+* `coarseMap_isChannel` — `S` is trace-preserving completely positive.
 * `coarseMap_physClose2` — `S[physClose2 R X] = physClose1 R X` for all `X`
   (the `eq:Smap` equation of Definition 4.1).
 * `isRFPViaTS_R` — `R` satisfies `IsRFPViaTS`, witnessed by `S := coarseMap`
@@ -240,15 +240,15 @@ lemma refineKraus_resolution :
     · rw [ite_eq_right h1, star_zero, zero_mul]
 
 /-- **`refineMap` is trace-preserving completely positive.** -/
-theorem refineMap_isKrausCPTP : IsKrausCPTP refineMap :=
-  Matrix.rectangularKrausMap_isKrausCPTP refineKraus refineKraus_resolution
+theorem refineMap_isChannel : IsChannel refineMap :=
+  Matrix.rectangularKrausMap_isChannel refineKraus refineKraus_resolution
 
 lemma wMat_eigen_reconstruction (b b' : Fin 2) :
     ∑ s : Fin 2, (eigVals s : ℂ) * eigVecs s b * eigVecs s b' = 2 * wMat b b' := by
   fin_cases b <;> fin_cases b' <;> simp [Fin.sum_univ_two, eigVecs, eigVals, wMat, lambda] <;> ring
 
 /-- **`refineMap` sends the one-site physical operator of `R` to the two-site
-physical operator.** Together with `refineMap_isKrausCPTP`, this supplies the
+physical operator.** Together with `refineMap_isChannel`, this supplies the
 `T`-map equation of Definition 4.1 for `R`. -/
 theorem refineMap_physClose1 (X : Matrix (Fin 4) (Fin 4) ℂ) :
     refineMap (physClose1 R X) = physClose2 R X := by
@@ -418,6 +418,98 @@ lemma eigVecs_orthogonal' {b b' : Fin 2} (h : b ≠ b') :
     eigVecs 0 b * eigVecs 0 b' + eigVecs 1 b * eigVecs 1 b' = 0 := by
   fin_cases b <;> fin_cases b' <;> simp_all [eigVecs]
 
+private lemma coarseKrausGated_inner_sum (pq pq' : Fin 4 × Fin 4) (s : Fin 2) :
+    (∑ k : Fin 4, star (coarseKrausGated s k pq) * coarseKrausGated s k pq') =
+      if IsBondMatchedPair pq.1 pq.2 ∧ IsBondMatchedPair pq'.1 pq'.2 ∧
+          combine pq.1 pq.2 = combine pq'.1 pq'.2 then
+        (coarseAmp : ℂ) ^ 2 * eigVecs s (bondBit2 pq.1) * eigVecs s (bondBit2 pq'.1)
+      else 0 := by
+  by_cases h : IsBondMatchedPair pq.1 pq.2 ∧ IsBondMatchedPair pq'.1 pq'.2 ∧
+      combine pq.1 pq.2 = combine pq'.1 pq'.2
+  · rw [ite_eq_left h]
+    have e1 : coarseKrausGated s (combine pq.1 pq.2) pq =
+        (coarseAmp : ℂ) * eigVecs s (bondBit2 pq.1) := by
+      simp [coarseKrausGated, Matrix.of_apply, h.1]
+    have e2 : coarseKrausGated s (combine pq.1 pq.2) pq' =
+        (coarseAmp : ℂ) * eigVecs s (bondBit2 pq'.1) := by
+      simp only [coarseKrausGated, Matrix.of_apply]
+      exact ite_eq_left ⟨h.2.1, h.2.2.symm⟩
+    rw [Finset.sum_eq_single (combine pq.1 pq.2)]
+    · rw [e1, e2, star_mul', eigVecs_star, coarseAmp_star]; ring
+    · intro k _ hk
+      have e : coarseKrausGated s k pq = 0 := by
+        simp only [coarseKrausGated, Matrix.of_apply]
+        exact ite_eq_right (fun hcond => hk hcond.2.symm)
+      rw [e]; simp
+    · simp
+  · rw [ite_eq_right h]
+    apply Finset.sum_eq_zero
+    intro k _
+    rw [not_and_or, not_and_or] at h
+    rcases h with h1 | h1 | h1
+    · have e : coarseKrausGated s k pq = 0 := by
+        simp only [coarseKrausGated, Matrix.of_apply]
+        exact ite_eq_right (fun hcond => h1 hcond.1)
+      rw [e]; simp
+    · have e : coarseKrausGated s k pq' = 0 := by
+        simp only [coarseKrausGated, Matrix.of_apply]
+        exact ite_eq_right (fun hcond => h1 hcond.1)
+      rw [e]; simp
+    · by_cases hpk : IsBondMatchedPair pq.1 pq.2 ∧ combine pq.1 pq.2 = k
+      · have hpk' : ¬ (IsBondMatchedPair pq'.1 pq'.2 ∧ combine pq'.1 pq'.2 = k) := by
+          rintro ⟨_, hc⟩; exact h1 (hpk.2.trans hc.symm)
+        have e : coarseKrausGated s k pq' = 0 := by
+          simp only [coarseKrausGated, Matrix.of_apply]
+          exact ite_eq_right hpk'
+        rw [e]; simp
+      · have e : coarseKrausGated s k pq = 0 := by
+          simp only [coarseKrausGated, Matrix.of_apply]
+          exact ite_eq_right hpk
+        rw [e]; simp
+
+private lemma coarseKrausUngated_inner_sum (pq pq' : Fin 4 × Fin 4) (t : Fin 2) :
+    (∑ k : Fin 4, star (coarseKrausUngated t k pq) * coarseKrausUngated t k pq') =
+      if ¬ IsBondMatchedPair pq.1 pq.2 ∧ ¬ IsBondMatchedPair pq'.1 pq'.2 ∧ bondBit2 pq.1 = t ∧
+          bondBit2 pq'.1 = t ∧
+          combine pq.1 pq.2 = combine pq'.1 pq'.2 then 1 else 0 := by
+  by_cases h : ¬ IsBondMatchedPair pq.1 pq.2 ∧ ¬ IsBondMatchedPair pq'.1 pq'.2 ∧
+      bondBit2 pq.1 = t ∧
+      bondBit2 pq'.1 = t ∧
+      combine pq.1 pq.2 = combine pq'.1 pq'.2
+  · rw [ite_eq_left h]
+    obtain ⟨hg1, hg2, hb1, hb2, hc⟩ := h
+    have e1 : coarseKrausUngated t (combine pq.1 pq.2) pq = 1 := by
+      simp only [coarseKrausUngated, Matrix.of_apply]
+      exact ite_eq_left ⟨hg1, trivial, hb1⟩
+    have e2 : coarseKrausUngated t (combine pq.1 pq.2) pq' = 1 := by
+      simp only [coarseKrausUngated, Matrix.of_apply]
+      exact ite_eq_left ⟨hg2, hc.symm, hb2⟩
+    rw [Finset.sum_eq_single (combine pq.1 pq.2)]
+    · rw [e1, e2]; simp
+    · intro k _ hk
+      have e : coarseKrausUngated t k pq = 0 := by
+        simp only [coarseKrausUngated, Matrix.of_apply]
+        exact ite_eq_right (fun hcond => hk hcond.2.1.symm)
+      rw [e]; simp
+    · simp
+  · rw [ite_eq_right h]
+    apply Finset.sum_eq_zero
+    intro k _
+    by_cases hpk : ¬ IsBondMatchedPair pq.1 pq.2 ∧ combine pq.1 pq.2 = k ∧ bondBit2 pq.1 = t
+    · have hpk' :
+          ¬ (¬ IsBondMatchedPair pq'.1 pq'.2 ∧ combine pq'.1 pq'.2 = k ∧
+            bondBit2 pq'.1 = t) := by
+        rintro ⟨hg', hc', hb'⟩
+        exact h ⟨hpk.1, hg', hpk.2.2, hb', hpk.2.1.trans hc'.symm⟩
+      have e : coarseKrausUngated t k pq' = 0 := by
+        simp only [coarseKrausUngated, Matrix.of_apply]
+        exact ite_eq_right hpk'
+      rw [e]; simp
+    · have e : coarseKrausUngated t k pq = 0 := by
+        simp only [coarseKrausUngated, Matrix.of_apply]
+        exact ite_eq_right hpk
+      rw [e]; simp
+
 /-- **The coarse-graining Kraus family resolves the identity.** -/
 lemma coarseKraus_resolution :
     ∑ α : Fin 2 ⊕ Fin 2,
@@ -427,102 +519,8 @@ lemma coarseKraus_resolution :
   ext pq pq'
   rw [Matrix.one_apply]
   simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Fintype.sum_sum_type,
-    Sum.elim_inl, Sum.elim_inr]
-  -- The gated contribution at a fixed label `s`, as a sum over the domain `Fin 4`.
-  have hgated_term : ∀ s : Fin 2,
-      (∑ k : Fin 4, star (coarseKrausGated s k pq) * coarseKrausGated s k pq') =
-        if IsBondMatchedPair pq.1 pq.2 ∧ IsBondMatchedPair pq'.1 pq'.2 ∧
-            combine pq.1 pq.2 = combine pq'.1 pq'.2 then
-          (coarseAmp : ℂ) ^ 2 * eigVecs s (bondBit2 pq.1) * eigVecs s (bondBit2 pq'.1)
-        else 0 := by
-    intro s
-    by_cases h : IsBondMatchedPair pq.1 pq.2 ∧ IsBondMatchedPair pq'.1 pq'.2 ∧
-        combine pq.1 pq.2 = combine pq'.1 pq'.2
-    · rw [ite_eq_left h]
-      have e1 : coarseKrausGated s (combine pq.1 pq.2) pq =
-          (coarseAmp : ℂ) * eigVecs s (bondBit2 pq.1) := by
-        simp [coarseKrausGated, Matrix.of_apply, h.1]
-      have e2 : coarseKrausGated s (combine pq.1 pq.2) pq' =
-          (coarseAmp : ℂ) * eigVecs s (bondBit2 pq'.1) := by
-        simp only [coarseKrausGated, Matrix.of_apply]
-        exact ite_eq_left ⟨h.2.1, h.2.2.symm⟩
-      rw [Finset.sum_eq_single (combine pq.1 pq.2)]
-      · rw [e1, e2, star_mul', eigVecs_star, coarseAmp_star]; ring
-      · intro k _ hk
-        have e : coarseKrausGated s k pq = 0 := by
-          simp only [coarseKrausGated, Matrix.of_apply]
-          exact ite_eq_right (fun hcond => hk hcond.2.symm)
-        rw [e]; simp
-      · simp
-    · rw [ite_eq_right h]
-      apply Finset.sum_eq_zero
-      intro k _
-      rw [not_and_or, not_and_or] at h
-      rcases h with h1 | h1 | h1
-      · have e : coarseKrausGated s k pq = 0 := by
-          simp only [coarseKrausGated, Matrix.of_apply]
-          exact ite_eq_right (fun hcond => h1 hcond.1)
-        rw [e]; simp
-      · have e : coarseKrausGated s k pq' = 0 := by
-          simp only [coarseKrausGated, Matrix.of_apply]
-          exact ite_eq_right (fun hcond => h1 hcond.1)
-        rw [e]; simp
-      · by_cases hpk : IsBondMatchedPair pq.1 pq.2 ∧ combine pq.1 pq.2 = k
-        · have hpk' : ¬ (IsBondMatchedPair pq'.1 pq'.2 ∧ combine pq'.1 pq'.2 = k) := by
-            rintro ⟨_, hc⟩; exact h1 (hpk.2.trans hc.symm)
-          have e : coarseKrausGated s k pq' = 0 := by
-            simp only [coarseKrausGated, Matrix.of_apply]
-            exact ite_eq_right hpk'
-          rw [e]; simp
-        · have e : coarseKrausGated s k pq = 0 := by
-            simp only [coarseKrausGated, Matrix.of_apply]
-            exact ite_eq_right hpk
-          rw [e]; simp
-  -- The ungated contribution at a fixed label `t`, as a sum over the domain `Fin 4`.
-  have hungated_term : ∀ t : Fin 2,
-      (∑ k : Fin 4, star (coarseKrausUngated t k pq) * coarseKrausUngated t k pq') =
-        if ¬ IsBondMatchedPair pq.1 pq.2 ∧ ¬ IsBondMatchedPair pq'.1 pq'.2 ∧ bondBit2 pq.1 = t ∧
-            bondBit2 pq'.1 = t ∧
-            combine pq.1 pq.2 = combine pq'.1 pq'.2 then 1 else 0 := by
-    intro t
-    by_cases h : ¬ IsBondMatchedPair pq.1 pq.2 ∧ ¬ IsBondMatchedPair pq'.1 pq'.2 ∧
-        bondBit2 pq.1 = t ∧
-        bondBit2 pq'.1 = t ∧
-        combine pq.1 pq.2 = combine pq'.1 pq'.2
-    · rw [ite_eq_left h]
-      obtain ⟨hg1, hg2, hb1, hb2, hc⟩ := h
-      have e1 : coarseKrausUngated t (combine pq.1 pq.2) pq = 1 := by
-        simp only [coarseKrausUngated, Matrix.of_apply]
-        exact ite_eq_left ⟨hg1, trivial, hb1⟩
-      have e2 : coarseKrausUngated t (combine pq.1 pq.2) pq' = 1 := by
-        simp only [coarseKrausUngated, Matrix.of_apply]
-        exact ite_eq_left ⟨hg2, hc.symm, hb2⟩
-      rw [Finset.sum_eq_single (combine pq.1 pq.2)]
-      · rw [e1, e2]; simp
-      · intro k _ hk
-        have e : coarseKrausUngated t k pq = 0 := by
-          simp only [coarseKrausUngated, Matrix.of_apply]
-          exact ite_eq_right (fun hcond => hk hcond.2.1.symm)
-        rw [e]; simp
-      · simp
-    · rw [ite_eq_right h]
-      apply Finset.sum_eq_zero
-      intro k _
-      by_cases hpk : ¬ IsBondMatchedPair pq.1 pq.2 ∧ combine pq.1 pq.2 = k ∧ bondBit2 pq.1 = t
-      · have hpk' :
-            ¬ (¬ IsBondMatchedPair pq'.1 pq'.2 ∧ combine pq'.1 pq'.2 = k ∧
-              bondBit2 pq'.1 = t) := by
-          rintro ⟨hg', hc', hb'⟩
-          exact h ⟨hpk.1, hg', hpk.2.2, hb', hpk.2.1.trans hc'.symm⟩
-        have e : coarseKrausUngated t k pq' = 0 := by
-          simp only [coarseKrausUngated, Matrix.of_apply]
-          exact ite_eq_right hpk'
-        rw [e]; simp
-      · have e : coarseKrausUngated t k pq = 0 := by
-          simp only [coarseKrausUngated, Matrix.of_apply]
-          exact ite_eq_right hpk
-        rw [e]; simp
-  simp only [hgated_term, hungated_term, Fin.sum_univ_two]
+    Sum.elim_inl, Sum.elim_inr, coarseKrausGated_inner_sum, coarseKrausUngated_inner_sum,
+    Fin.sum_univ_two]
   by_cases heq : pq = pq'
   · subst heq
     rw [ite_eq_left rfl]
@@ -655,11 +653,11 @@ lemma coarseKraus_resolution :
       rw [ite_eq_right hCg, ite_eq_right hCg, ite_eq_right hCu0, ite_eq_right hCu1]; norm_num
 
 /-- **`coarseMap` is trace-preserving completely positive.** -/
-theorem coarseMap_isKrausCPTP : IsKrausCPTP coarseMap :=
-  Matrix.rectangularKrausMap_isKrausCPTP _ coarseKraus_resolution
+theorem coarseMap_isChannel : IsChannel coarseMap :=
+  Matrix.rectangularKrausMap_isChannel _ coarseKraus_resolution
 
 /-- **`coarseMap` sends the two-site physical operator of `R` back to the
-one-site physical operator.** Together with `coarseMap_isKrausCPTP`, this
+one-site physical operator.** Together with `coarseMap_isChannel`, this
 supplies the `S`-map equation of Definition 4.1 for `R`. -/
 theorem coarseMap_physClose2 (X : Matrix (Fin 4) (Fin 4) ℂ) :
     coarseMap (physClose2 R X) = physClose1 R X := by
@@ -807,7 +805,7 @@ theorem coarseMap_physClose2 (X : Matrix (Fin 4) (Fin 4) ℂ) :
 of Definition 4.1.** `coarseMap` and `refineMap` are the trace-preserving
 completely positive maps `S` and `T` witnessing `IsRFPViaTS R`. -/
 theorem isRFPViaTS_R : IsRFPViaTS R :=
-  ⟨coarseMap, refineMap, coarseMap_isKrausCPTP, refineMap_isKrausCPTP,
+  ⟨coarseMap, refineMap, coarseMap_isChannel, refineMap_isChannel,
     coarseMap_physClose2, refineMap_physClose1⟩
 
 end MPOTensor.RescalingStableLengthDependentRFP

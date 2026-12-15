@@ -124,13 +124,13 @@ theorem trace_normalizedNeighboringDensity
 trace-preserving and completely positive.  This is the individual
 $\mathcal S_{k,h}$ preparation from arXiv:1606.00608, Appendix C.2,
 lines 1551--1555. -/
-theorem normalizedNeighboringPreparationMap_isKrausCPTP
+theorem normalizedNeighboringPreparationMap_isChannel
     {α : Type*} [Fintype α] [DecidableEq α]
     (H : NeighboringTraceFactorization F) (k h : Fin F.sectorCount)
     (hactive : H.a k * H.b h ≠ 0) :
-    IsKrausCPTP (Matrix.preparationMap (α := α)
+    IsChannel (Matrix.preparationMap (α := α)
       (H.normalizedNeighboringDensity k h)) :=
-  Matrix.preparationMap_isKrausCPTP _
+  Matrix.preparationMap_isChannel _
     (H.normalizedNeighboringDensity_pos k h)
     (H.trace_normalizedNeighboringDensity k h hactive)
 
@@ -216,14 +216,14 @@ noncomputable def completedNeighboringPreparationMap
 /-- Adjoining a completed neighboring density is trace-preserving and
 completely positive.  On active pairs this is $\mathcal S_{k,h}$ from
 arXiv:1606.00608, Appendix C.2, lines 1551--1555. -/
-theorem completedNeighboringPreparationMap_isKrausCPTP
+theorem completedNeighboringPreparationMap_isChannel
     {α : Type*} [Fintype α] [DecidableEq α]
     (H : NeighboringTraceFactorization F)
     (hindex : ∀ k h, Nonempty (NeighborIndex F k h))
     (k h : Fin F.sectorCount) :
-    IsKrausCPTP (H.completedNeighboringPreparationMap hindex (α := α) k h) := by
+    IsChannel (H.completedNeighboringPreparationMap hindex (α := α) k h) := by
   simpa [completedNeighboringPreparationMap] using
-    Matrix.preparationMap_isKrausCPTP _
+    Matrix.preparationMap_isChannel _
       (H.completedNeighboringDensity_pos hindex k h)
       (H.trace_completedNeighboringDensity hindex k h)
 
@@ -289,11 +289,11 @@ trace-preserving and completely positive.
 
 This is the sector-control part of $\mathcal S_1$ in arXiv:1606.00608,
 Appendix C.2, lines 1548--1555. -/
-theorem completedNeighboringControlledMap_isKrausCPTP
+theorem completedNeighboringControlledMap_isChannel
     (H : NeighboringTraceFactorization F)
     (hindex : ∀ k h, Nonempty (NeighborIndex F k h)) :
-    IsKrausCPTP (H.completedNeighboringControlledMap hindex (α := α)) := by
-  apply Matrix.controlledKrausMap_isKrausCPTP
+    IsChannel (H.completedNeighboringControlledMap hindex (α := α)) := by
+  apply Matrix.controlledKrausMap_isChannel
   intro p
   exact Matrix.preparationKraus_resolution
     (H.completedNeighboringDensity hindex p.1 p.2)

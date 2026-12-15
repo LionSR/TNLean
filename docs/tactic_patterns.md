@@ -2769,7 +2769,7 @@ three-plaquette output measurement, and the routed reunion measurement.
   in `TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorPhysicalTransport.lean` before promotion
   (2026-08-27).
 - **Abstraction:** the private `blockTransportMap` and
-  `blockTransportMap_isKrausCPTP` at the head of that file.
+  `blockTransportMap_isChannel` at the head of that file.
 
 ### periodic operator entry along a forced bond configuration — promoted
 - **Pattern:**

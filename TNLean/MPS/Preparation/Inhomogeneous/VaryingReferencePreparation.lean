@@ -506,7 +506,7 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_rectangular_window_dominat
     (s : ℕ) (hs : 0 < s) {η : ℝ} (hη : 0 < η)
     (hD : ∀ (N : ℕ) [NeZero N] (i : Fin N), 0 < (A N).bondDim i)
     (hA : ∀ (N : ℕ) [NeZero N] (i : Fin N),
-      IsKrausCPTP (Matrix.rectangularKrausMap ((A N).tensor i)))
+      IsChannel (Matrix.rectangularKrausMap ((A N).tensor i)))
     (hwindow : ∀ (N : ℕ) [NeZero N] (a : ℕ) (_ha : a + s ≤ N),
       ∃ τ : Matrix (Fin (bondDimAt (A N) a)) (Fin (bondDimAt (A N) a)) ℂ,
         τ.PosSemidef ∧ τ.trace = 1 ∧
@@ -529,9 +529,9 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_rectangular_window_dominat
     obtain ⟨τ, _hτ, hτtr, hchoi⟩ := hwindow s 0 (by omega)
     let : NeZero (bondDimAt (A s) (0 + s)) :=
       ⟨Nat.ne_of_gt (hD s ((0 + s : ℕ) : Fin s))⟩
-    have hT := Matrix.channelInterval_isKrausCPTP (siteTransferAt (A s))
-      (Nat.le_add_right 0 s) (fun i _ _ => siteTransferAt_isKrausCPTP (A s) (hA s) i)
-    exact Matrix.le_one_of_choi_domination _ hT.trace_map τ hτtr η hchoi
+    have hT := Matrix.channelInterval_isChannel (siteTransferAt (A s))
+      (Nat.le_add_right 0 s) (fun i _ _ => siteTransferAt_isChannel (A s) (hA s) i)
+    exact Matrix.le_one_of_choi_domination _ hT.tp τ hτtr η hchoi
   have hαhalf : 1 / 2 ≤ 1 - η / 2 := by linarith
   have hα0 : 0 < 1 - η / 2 := by linarith
   have hα1 : 1 - η / 2 < 1 := by linarith

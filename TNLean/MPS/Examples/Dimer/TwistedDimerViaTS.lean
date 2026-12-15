@@ -34,7 +34,7 @@ their recombination is exactly the flag sign $\tau_1$ of the twisted dimer.
   channel;
 * `coarseKraus_resolution` — the coarse-graining Kraus family resolves the
   identity;
-* `coarseMap_isKrausCPTP` — the coarse-graining map is trace-preserving
+* `coarseMap_isChannel` — the coarse-graining map is trace-preserving
   completely positive;
 * `coarseMap_physClose2` — the coarse-graining map carries the two-site
   physical closure back to the one-site physical closure;
@@ -269,8 +269,8 @@ theorem coarseKraus_resolution :
     exact absurd ⟨⟨by rw [hii], by rw [hii]⟩, by rw [hii], by rw [hii]⟩ hb
 
 /-- **The coarse-graining map is trace-preserving completely positive.** -/
-theorem coarseMap_isKrausCPTP : IsKrausCPTP coarseMap :=
-  Matrix.rectangularKrausMap_isKrausCPTP _ coarseKraus_resolution
+theorem coarseMap_isChannel : IsChannel coarseMap :=
+  Matrix.rectangularKrausMap_isChannel _ coarseKraus_resolution
 
 /-! ### The coarse-graining map on the physical closures -/
 
@@ -335,7 +335,7 @@ lemma coarseKraus_conj_term (v : Fin 4) (f₁ f₂ : Fin 2) (X : Matrix (Fin 8) 
 
 /-- **The coarse-graining map carries the two-site physical closure of the
 twisted dimer back to its one-site physical closure.**  Together with
-`coarseMap_isKrausCPTP`, this is the map `S` of arXiv:1606.00608,
+`coarseMap_isChannel`, this is the map `S` of arXiv:1606.00608,
 Definition 4.1 (paper label eq:Smap). -/
 theorem coarseMap_physClose2 (X : Matrix (Fin 8) (Fin 8) ℂ) :
     coarseMap (physClose2 T X) = physClose1 T X := by
@@ -382,7 +382,7 @@ trace-preserving completely positive maps `S` and `T` of arXiv:1606.00608,
 Definition 4.1 (paper label RFPMixedTS, line 657).  The tensor is a project
 example, not a tensor stated in the source. -/
 theorem isRFPViaTS_T : IsRFPViaTS T :=
-  ⟨coarseMap, refineMap, coarseMap_isKrausCPTP, refineMap_isKrausCPTP,
+  ⟨coarseMap, refineMap, coarseMap_isChannel, refineMap_isChannel,
     coarseMap_physClose2, refineMap_physClose1⟩
 
 end MPOTensor.TwistedDimer

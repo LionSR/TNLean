@@ -188,8 +188,8 @@ theorem UnitarySectorConjugacy.directSumUnitaryT_isKrausDirectSumMap
     intro X
     rfl]
   exact Matrix.isKrausDirectSumMap_piMap _
-    (fun γ ↦ (Matrix.unitaryReindexLinearEquiv_symm_toLinearMap_isKrausCPTP
-      (finCongr (S.bondDim_eq γ)) (C.unitary γ) (C.unitary γ).property).isKrausCP)
+    (fun γ ↦ (Matrix.unitaryReindexLinearEquiv_symm_toLinearMap_isChannel
+      (finCongr (S.bondDim_eq γ)) (C.unitary γ) (C.unitary γ).property).cp)
 
 /-- The map \(\widetilde S\) is completely positive between the two finite
 direct sums.
@@ -206,8 +206,8 @@ theorem UnitarySectorConjugacy.directSumUnitaryS_isKrausDirectSumMap
     intro Y
     rfl]
   exact Matrix.isKrausDirectSumMap_piMap _
-    (fun γ ↦ (Matrix.unitaryReindexLinearEquiv_toLinearMap_isKrausCPTP
-      (finCongr (S.bondDim_eq γ)) (C.unitary γ) (C.unitary γ).property).isKrausCP)
+    (fun γ ↦ (Matrix.unitaryReindexLinearEquiv_toLinearMap_isChannel
+      (finCongr (S.bondDim_eq γ)) (C.unitary γ) (C.unitary γ).property).cp)
 
 /-- The map \(\widetilde T\) preserves the sum of the traces of its simple
 matrix summands.
@@ -219,8 +219,8 @@ theorem UnitarySectorConjugacy.directSumUnitaryT_isTracePreservingBetweenDirectS
   intro X
   apply Finset.sum_congr rfl
   intro γ _
-  exact (Matrix.unitaryReindexLinearEquiv_symm_toLinearMap_isKrausCPTP
-    (finCongr (S.bondDim_eq γ)) (C.unitary γ) (C.unitary γ).property).trace_map (X γ)
+  exact (Matrix.unitaryReindexLinearEquiv_symm_toLinearMap_isChannel
+    (finCongr (S.bondDim_eq γ)) (C.unitary γ) (C.unitary γ).property).tp (X γ)
 
 /-- The map \(\widetilde S\) preserves the sum of the traces of its simple
 matrix summands.
@@ -232,8 +232,8 @@ theorem UnitarySectorConjugacy.directSumUnitaryS_isTracePreservingBetweenDirectS
   intro Y
   apply Finset.sum_congr rfl
   intro γ _
-  exact (Matrix.unitaryReindexLinearEquiv_toLinearMap_isKrausCPTP
-    (finCongr (S.bondDim_eq γ)) (C.unitary γ) (C.unitary γ).property).trace_map (Y γ)
+  exact (Matrix.unitaryReindexLinearEquiv_toLinearMap_isChannel
+    (finCongr (S.bondDim_eq γ)) (C.unitary γ) (C.unitary γ).property).tp (Y γ)
 
 /-- The direct-sum map \(\widetilde S\) is a left inverse of
 \(\widetilde T\).

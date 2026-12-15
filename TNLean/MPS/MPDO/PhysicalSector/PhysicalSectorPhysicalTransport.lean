@@ -37,16 +37,16 @@ private noncomputable def blockTransportMap {a b a' b' : Type*}
 
 /-- A coordinate transport by an isometry is trace-preserving completely
 positive. -/
-private theorem blockTransportMap_isKrausCPTP {a b a' b' : Type*}
-    [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
-    [Fintype a'] [DecidableEq a'] [Fintype b']
+private theorem blockTransportMap_isChannel {a b a' b' : Type*}
+    [Fintype a] [Fintype b] [DecidableEq b]
+    [Fintype a'] [Fintype b']
     (eS : a ≃ b) (eT : a' ≃ b') (V : Matrix b' b ℂ) (hV : Vᴴ * V = 1) :
-    IsKrausCPTP (blockTransportMap eS eT V) := by
+    IsChannel (blockTransportMap eS eT V) := by
   classical
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp (Matrix.equivReindexMap_isKrausCPTP eS)
-      (singleKrausMap_isKrausCPTP V hV))
-    (Matrix.equivReindexMap_isKrausCPTP eT.symm)
+  exact isChannel_comp
+    (isChannel_comp (Matrix.equivReindexMap_isChannel eS)
+      (singleKrausMap_isChannel V hV))
+    (Matrix.equivReindexMap_isChannel eT.symm)
 
 private noncomputable def physicalBlockOneMap
     (F : PhysicalSectorFactorization K) :=
@@ -70,32 +70,32 @@ private noncomputable def physicalBlockTwoInverseMap
   blockTransportMap (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
     (blockOpTwoPairEquiv (Fin d)) F.physicalCoordinateMatrixFourᴴ
 
-private theorem physicalBlockOneMap_isKrausCPTP
+private theorem physicalBlockOneMap_isChannel
     (F : PhysicalSectorFactorization K) :
-    IsKrausCPTP (physicalBlockOneMap F) :=
-  blockTransportMap_isKrausCPTP (finTwoArrowEquiv (Fin d))
+    IsChannel (physicalBlockOneMap F) :=
+  blockTransportMap_isChannel (finTwoArrowEquiv (Fin d))
     (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
     F.physicalCoordinateMatrixTwo F.physicalCoordinateMatrixTwo_isometry
 
-private theorem physicalBlockOneInverseMap_isKrausCPTP
+private theorem physicalBlockOneInverseMap_isChannel
     (F : PhysicalSectorFactorization K) :
-    IsKrausCPTP (physicalBlockOneInverseMap F) :=
-  blockTransportMap_isKrausCPTP
+    IsChannel (physicalBlockOneInverseMap F) :=
+  blockTransportMap_isChannel
     (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
     (finTwoArrowEquiv (Fin d)) F.physicalCoordinateMatrixTwoᴴ
     (by simpa using F.physicalCoordinateMatrixTwo_coisometry)
 
-private theorem physicalBlockTwoMap_isKrausCPTP
+private theorem physicalBlockTwoMap_isChannel
     (F : PhysicalSectorFactorization K) :
-    IsKrausCPTP (physicalBlockTwoMap F) :=
-  blockTransportMap_isKrausCPTP (blockOpTwoPairEquiv (Fin d))
+    IsChannel (physicalBlockTwoMap F) :=
+  blockTransportMap_isChannel (blockOpTwoPairEquiv (Fin d))
     (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
     F.physicalCoordinateMatrixFour F.physicalCoordinateMatrixFour_isometry
 
-private theorem physicalBlockTwoInverseMap_isKrausCPTP
+private theorem physicalBlockTwoInverseMap_isChannel
     (F : PhysicalSectorFactorization K) :
-    IsKrausCPTP (physicalBlockTwoInverseMap F) :=
-  blockTransportMap_isKrausCPTP
+    IsChannel (physicalBlockTwoInverseMap F) :=
+  blockTransportMap_isChannel
     (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
     (blockOpTwoPairEquiv (Fin d)) F.physicalCoordinateMatrixFourᴴ
     (by simpa using F.physicalCoordinateMatrixFour_coisometry)
@@ -197,12 +197,12 @@ theorem NeighboringTraceFactorization.blockTwo_isRFPViaTS
   let rawS := F.physicalBlockOneInverseMap ∘ₗ sectorS ∘ₗ F.physicalBlockTwoMap
   let rawT := F.physicalBlockTwoInverseMap ∘ₗ sectorT ∘ₗ F.physicalBlockOneMap
   refine ⟨rawS, rawT, ?_, ?_, ?_, ?_⟩
-  · exact isKrausCPTP_comp
-      (isKrausCPTP_comp F.physicalBlockTwoMap_isKrausCPTP hSectorS)
-      F.physicalBlockOneInverseMap_isKrausCPTP
-  · exact isKrausCPTP_comp
-      (isKrausCPTP_comp F.physicalBlockOneMap_isKrausCPTP hSectorT)
-      F.physicalBlockTwoInverseMap_isKrausCPTP
+  · exact isChannel_comp
+      (isChannel_comp F.physicalBlockTwoMap_isChannel hSectorS)
+      F.physicalBlockOneInverseMap_isChannel
+  · exact isChannel_comp
+      (isChannel_comp F.physicalBlockOneMap_isChannel hSectorT)
+      F.physicalBlockTwoInverseMap_isChannel
   · intro X
     change F.physicalBlockOneInverseMap
       (sectorS (F.physicalBlockTwoMap (physClose2 (K.blockOp 2) X))) = _

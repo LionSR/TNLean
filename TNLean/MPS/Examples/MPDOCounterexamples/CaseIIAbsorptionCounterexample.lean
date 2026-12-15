@@ -708,9 +708,9 @@ private noncomputable def ambientCoarseMap :
 
 /-- The ambient coarse-graining map is trace preserving and completely positive.
 Source: arXiv:1606.00608, Definition 4.1, lines 638--660. -/
-private lemma ambientCoarseMap_isKrausCPTP :
-    IsKrausCPTP ambientCoarseMap := by
-  exact Matrix.partialTraceRightLM_isKrausCPTP
+private lemma ambientCoarseMap_isChannel :
+    IsChannel ambientCoarseMap := by
+  exact Matrix.partialTraceRightLM_isChannel
 
 /-- On the binary one-site sector, measure its trace and prepare the uniform binary two-site state.
 This is the active part of an explicit refinement map for equation `eq:Tmap`
@@ -759,9 +759,9 @@ private noncomputable def ambientRefineMap :
 
 /-- The completed ambient refinement is trace preserving and completely positive.
 Source: arXiv:1606.00608, Definition 4.1, lines 638--660. -/
-private lemma ambientRefineMap_isKrausCPTP :
-    IsKrausCPTP ambientRefineMap := by
-  exact Matrix.supportCompletion_isKrausCPTP
+private lemma ambientRefineMap_isChannel :
+    IsChannel ambientRefineMap := by
+  exact Matrix.supportCompletion_isChannel
     ambientRefineActive binaryProjection terminalPairState
     ambientRefineActive_isCPMap
     binaryProjection_posSemidef.isHermitian
@@ -850,7 +850,7 @@ Source: arXiv:1606.00608, Definition 4.1, equations `eq:Smap` and `eq:Tmap`,
 lines 638--660. -/
 private theorem ambient_isRFPViaTS : IsRFPViaTS ambient := by
   exact ⟨ambientCoarseMap, ambientRefineMap,
-    ambientCoarseMap_isKrausCPTP, ambientRefineMap_isKrausCPTP,
+    ambientCoarseMap_isChannel, ambientRefineMap_isChannel,
     ambientCoarseMap_physClose2, ambientRefineMap_physClose1⟩
 
 /-- The ambient Case-II tensor saturates the area law.

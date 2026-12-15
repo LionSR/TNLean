@@ -40,10 +40,10 @@ noncomputable def sitewisePhysicalRecovery
 
 /-- The sitewise physical recovery is a quantum channel when the one-site
 matrix is an isometry. -/
-theorem sitewisePhysicalRecovery_isKrausCPTP
+theorem sitewisePhysicalRecovery_isChannel
     (V : Matrix (Fin e) (Fin d) ℂ) (hV : Vᴴ * V = 1) (N : ℕ)
     [NeZero d] :
-    IsKrausCPTP (sitewisePhysicalRecovery V N) := by
+    IsChannel (sitewisePhysicalRecovery V N) := by
   let W := (Matrix.piKronecker fun _ : Fin N ↦ V)
   let P := W * Wᴴ
   have hW : Wᴴ * W = 1 := Matrix.piKronecker_const_isometry V hV N
@@ -59,10 +59,10 @@ theorem sitewisePhysicalRecovery_isKrausCPTP
     intro X
     simp only [singleKrausMap_apply, Matrix.conjTranspose_conjTranspose, P]
     exact Matrix.trace_mul_cycle Wᴴ X W
-  change IsKrausCPTP
+  change IsChannel
     (Matrix.supportCompletion (singleKrausMap Wᴴ) P
       (Matrix.faithfulDensity (Fin N → Fin d)))
-  exact Matrix.supportCompletion_isKrausCPTP
+  exact Matrix.supportCompletion_isChannel
     (singleKrausMap Wᴴ) P (Matrix.faithfulDensity (Fin N → Fin d))
     (singleKrausMap_isCPMap Wᴴ) hPherm hPidem hEtrace
     (Matrix.faithfulDensity_posDef (Fin N → Fin d)).posSemidef

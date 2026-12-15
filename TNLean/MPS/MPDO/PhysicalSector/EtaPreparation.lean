@@ -246,26 +246,26 @@ theorem trace_normalizedOmega (data : ExplicitEtaOperators hη)
 trace-preserving completely positive map. This is the individual
 $\mathcal S_{k,h}$ preparation from arXiv:1606.00608, Appendix C.2,
 lines 1551--1555. -/
-theorem normalizedEta_preparationMap_isKrausCPTP
+theorem normalizedEta_preparationMap_isChannel
     {α : Type*} [Fintype α] [DecidableEq α]
     (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
     (k h : Fin hη.m) (hactive : factor.a k * factor.b h ≠ 0) :
-    IsKrausCPTP (Matrix.preparationMap (α := α)
+    IsChannel (Matrix.preparationMap (α := α)
       (data.normalizedEta factor k h)) :=
-  Matrix.preparationMap_isKrausCPTP _
+  Matrix.preparationMap_isChannel _
     (data.normalizedEta_pos factor k h) (data.trace_normalizedEta factor k h hactive)
 
 /-- On an active pair, adjoining the normalized direct-sum operator is a
 trace-preserving completely positive map. This is the individual
 $\mathcal T_{k,h}$ preparation from arXiv:1606.00608, Appendix C.2,
 lines 1527--1535. -/
-theorem normalizedOmega_preparationMap_isKrausCPTP
+theorem normalizedOmega_preparationMap_isChannel
     {α : Type*} [Fintype α] [DecidableEq α]
     (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
     (k h : Fin hη.m) (hactive : factor.a k * factor.b h ≠ 0) :
-    IsKrausCPTP (Matrix.preparationMap (α := α)
+    IsChannel (Matrix.preparationMap (α := α)
       (data.normalizedOmega factor k h)) :=
-  Matrix.preparationMap_isKrausCPTP _
+  Matrix.preparationMap_isChannel _
     (data.normalizedOmega_pos factor k h) (data.trace_normalizedOmega factor k h hactive)
 
 /-! ## Completion on inactive sector pairs -/
@@ -411,23 +411,23 @@ noncomputable def completedOmegaPreparationMap
 /-- Adjoining the completed neighboring density is trace-preserving and
 completely positive on every sector pair. It agrees with $\mathcal S_{k,h}$
 of arXiv:1606.00608, Appendix C.2, lines 1551--1555, on active pairs. -/
-theorem completedEta_preparationMap_isKrausCPTP
+theorem completedEta_preparationMap_isChannel
     {α : Type*} [Fintype α] [DecidableEq α]
     (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
     (k h : Fin hη.m) :
-    IsKrausCPTP (data.completedEtaPreparationMap factor (α := α) k h) := by
-  simpa [completedEtaPreparationMap] using Matrix.preparationMap_isKrausCPTP _
+    IsChannel (data.completedEtaPreparationMap factor (α := α) k h) := by
+  simpa [completedEtaPreparationMap] using Matrix.preparationMap_isChannel _
     (data.completedEta_pos factor k h) (data.trace_completedEta factor k h)
 
 /-- Adjoining the completed direct-sum density is trace-preserving and
 completely positive on every sector pair. It agrees with $\mathcal T_{k,h}$
 of arXiv:1606.00608, Appendix C.2, lines 1527--1535, on active pairs. -/
-theorem completedOmega_preparationMap_isKrausCPTP
+theorem completedOmega_preparationMap_isChannel
     {α : Type*} [Fintype α] [DecidableEq α]
     (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
     (k h : Fin hη.m) :
-    IsKrausCPTP (data.completedOmegaPreparationMap factor (α := α) k h) := by
-  simpa [completedOmegaPreparationMap] using Matrix.preparationMap_isKrausCPTP _
+    IsChannel (data.completedOmegaPreparationMap factor (α := α) k h) := by
+  simpa [completedOmegaPreparationMap] using Matrix.preparationMap_isChannel _
     (data.completedOmega_pos factor k h) (data.trace_completedOmega factor k h)
 
 /-- On an active pair, the completed neighboring preparation is the source
@@ -500,10 +500,10 @@ trace-preserving and completely positive.
 This is the completed sector-control part of $\mathcal S_1$ in
 arXiv:1606.00608, Appendix C.2, lines 1548--1555. It does not include the
 regrouping and shift maps surrounding $\mathcal S_1$ in the full construction. -/
-theorem completedEtaControlledMap_isKrausCPTP
+theorem completedEtaControlledMap_isChannel
     (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data) :
-    IsKrausCPTP (data.completedEtaControlledMap factor (α := α)) := by
-  apply Matrix.controlledKrausMap_isKrausCPTP
+    IsChannel (data.completedEtaControlledMap factor (α := α)) := by
+  apply Matrix.controlledKrausMap_isChannel
   intro p
   exact Matrix.preparationKraus_resolution (data.completedEta factor p.1 p.2)
     (data.completedEta_pos factor p.1 p.2) (data.trace_completedEta factor p.1 p.2)
@@ -551,10 +551,10 @@ trace-preserving and completely positive.
 This is the completed sector-control part of $\mathcal T_1$ in
 arXiv:1606.00608, Appendix C.2, lines 1523--1535. It does not include the
 regrouping and shift maps surrounding $\mathcal T_1$ in the full construction. -/
-theorem completedOmegaControlledMap_isKrausCPTP
+theorem completedOmegaControlledMap_isChannel
     (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data) :
-    IsKrausCPTP (data.completedOmegaControlledMap factor (α := α)) := by
-  apply Matrix.controlledKrausMap_isKrausCPTP
+    IsChannel (data.completedOmegaControlledMap factor (α := α)) := by
+  apply Matrix.controlledKrausMap_isChannel
   intro p
   exact Matrix.preparationKraus_resolution (data.completedOmega factor p.1 p.2)
     (data.completedOmega_pos factor p.1 p.2) (data.trace_completedOmega factor p.1 p.2)

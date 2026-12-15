@@ -30,7 +30,7 @@ sites.
 **Local fix (zero-weight quotient):** the inactive branch makes the source map total without
 adding a nonzero-weight hypothesis. Documented in
 `docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`. Applies to
-`NeighboringTraceFactorization.t1Map`, `NeighboringTraceFactorization.t1Map_isKrausCPTP`.
+`NeighboringTraceFactorization.t1Map`, `NeighboringTraceFactorization.t1Map_isChannel`.
 -/
 
 open scoped Matrix
@@ -57,9 +57,9 @@ noncomputable def NeighboringTraceFactorization.t1Map
 /-- The map \(\mathcal T_1\) is trace-preserving and completely positive.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1523--1535. -/
-theorem NeighboringTraceFactorization.t1Map_isKrausCPTP
-    (H : NeighboringTraceFactorization F) : IsKrausCPTP H.t1Map := by
-  exact H.completedThreeSiteControlledMap_isKrausCPTP
+theorem NeighboringTraceFactorization.t1Map_isChannel
+    (H : NeighboringTraceFactorization F) : IsChannel H.t1Map := by
+  exact H.completedThreeSiteControlledMap_isChannel
 
 /-- The refinement channel
 \(\mathcal T=\mathcal T_2\mathcal T_1\mathcal T_0\) from two physical sites
@@ -78,10 +78,10 @@ noncomputable def NeighboringTraceFactorization.tMap
 positive.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1522--1545. -/
-theorem NeighboringTraceFactorization.tMap_isKrausCPTP
-    (H : NeighboringTraceFactorization F) : IsKrausCPTP H.tMap := by
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp F.t0Map_isKrausCPTP H.t1Map_isKrausCPTP)
-    F.t2Map_isKrausCPTP
+theorem NeighboringTraceFactorization.tMap_isChannel
+    (H : NeighboringTraceFactorization F) : IsChannel H.tMap := by
+  exact isChannel_comp
+    (isChannel_comp F.t0Map_isChannel H.t1Map_isChannel)
+    F.t2Map_isChannel
 
 end MPOTensor.PhysicalSectorFactorization

@@ -131,16 +131,10 @@ private theorem doubledTensor_isRFPViaTS_of_kraus_isometry
         Matrix (Fin 0) (Fin 0) ℂ := 0
     let T : Matrix (Fin 0) (Fin 0) ℂ →ₗ[ℂ]
         Matrix (Fin 0 × Fin 0) (Fin 0 × Fin 0) ℂ := 0
-    have hS : IsKrausCPTP S := by
-      refine ⟨0, fun _ ↦ 0, ?_, ?_⟩
-      · intro X
-        exact Subsingleton.elim _ _
-      · exact Subsingleton.elim _ _
-    have hT : IsKrausCPTP T := by
-      refine ⟨0, fun _ ↦ 0, ?_, ?_⟩
-      · intro X
-        exact Subsingleton.elim _ _
-      · exact Subsingleton.elim _ _
+    have hS : IsChannel S :=
+      ⟨⟨0, fun _ ↦ 0, fun _ ↦ Subsingleton.elim _ _⟩, fun _ ↦ by simp [Matrix.trace]⟩
+    have hT : IsChannel T :=
+      ⟨⟨0, fun _ ↦ 0, fun _ ↦ Subsingleton.elim _ _⟩, fun _ ↦ by simp [Matrix.trace]⟩
     exact ⟨S, T, hS, hT, fun _ ↦ Subsingleton.elim _ _,
       fun _ ↦ Subsingleton.elim _ _⟩
   · let : NeZero d := ⟨hd⟩
@@ -160,13 +154,13 @@ private theorem doubledTensor_isRFPViaTS_of_kraus_isometry
       intro X
       simp only [singleKrausMap_apply, Matrix.conjTranspose_conjTranspose, P]
       exact Matrix.trace_mul_cycle Vᴴ X V
-    have hS : IsKrausCPTP S :=
-      Matrix.supportCompletion_isKrausCPTP
+    have hS : IsChannel S :=
+      Matrix.supportCompletion_isChannel
         (singleKrausMap Vᴴ) P (Matrix.faithfulDensity (Fin d))
         (singleKrausMap_isCPMap Vᴴ) hPherm hPidem hEtrace
         (Matrix.faithfulDensity_posDef (Fin d)).posSemidef
         (Matrix.faithfulDensity_trace (Fin d))
-    have hT : IsKrausCPTP T := singleKrausMap_isKrausCPTP V hV
+    have hT : IsChannel T := singleKrausMap_isChannel V hV
     refine ⟨S, T, hS, hT, ?_, ?_⟩
     · intro X
       rw [← singleKrausMap_physClose1_doubledTensor A V hprod X]

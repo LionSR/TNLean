@@ -495,26 +495,27 @@ theorem physClose2_blockOp_two_reindex (M : MPTensor (α × α) (Fin D))
 closures witness that `M.blockOp 2` is a renormalization fixed point.
 
 Source: arXiv:1606.00608, Definition 4.1, lines 645--659, and Appendix C.2, lines 1819--1825. -/
-theorem blockOp_two_isRFPViaTS_of_two_four_maps [Fintype α] [DecidableEq α]
+theorem blockOp_two_isRFPViaTS_of_two_four_maps [Fintype α]
     (M : MPTensor (α × α) (Fin D))
     (S₂₄ : Matrix (α × (α × (α × α))) (α × (α × (α × α))) ℂ →ₗ[ℂ]
       Matrix (α × α) (α × α) ℂ)
     (T₂₄ : Matrix (α × α) (α × α) ℂ →ₗ[ℂ]
       Matrix (α × (α × (α × α))) (α × (α × (α × α))) ℂ)
-    (hS : IsKrausCPTP S₂₄) (hT : IsKrausCPTP T₂₄)
+    (hS : IsChannel S₂₄) (hT : IsChannel T₂₄)
     (hSclose : ∀ X, S₂₄ (physClose4 M X) = physClose2 M X)
     (hTclose : ∀ X, T₂₄ (physClose2 M X) = physClose4 M X) :
     IsRFPViaTS (M.blockOp 2) := by
+  classical
   refine ⟨Matrix.equivReindexMap (finTwoArrowEquiv α).symm ∘ₗ S₂₄ ∘ₗ
       Matrix.equivReindexMap (blockOpTwoPairEquiv α),
     Matrix.equivReindexMap (blockOpTwoPairEquiv α).symm ∘ₗ T₂₄ ∘ₗ
       Matrix.equivReindexMap (finTwoArrowEquiv α), ?_, ?_, ?_, ?_⟩
-  · exact isKrausCPTP_comp
-      (isKrausCPTP_comp (Matrix.equivReindexMap_isKrausCPTP (blockOpTwoPairEquiv α)) hS)
-      (Matrix.equivReindexMap_isKrausCPTP (finTwoArrowEquiv α).symm)
-  · exact isKrausCPTP_comp
-      (isKrausCPTP_comp (Matrix.equivReindexMap_isKrausCPTP (finTwoArrowEquiv α)) hT)
-      (Matrix.equivReindexMap_isKrausCPTP (blockOpTwoPairEquiv α).symm)
+  · exact isChannel_comp
+      (isChannel_comp (Matrix.equivReindexMap_isChannel (blockOpTwoPairEquiv α)) hS)
+      (Matrix.equivReindexMap_isChannel (finTwoArrowEquiv α).symm)
+  · exact isChannel_comp
+      (isChannel_comp (Matrix.equivReindexMap_isChannel (finTwoArrowEquiv α)) hT)
+      (Matrix.equivReindexMap_isChannel (blockOpTwoPairEquiv α).symm)
   · intro X
     change Matrix.reindex (finTwoArrowEquiv α).symm (finTwoArrowEquiv α).symm
         (S₂₄ (Matrix.reindex (blockOpTwoPairEquiv α) (blockOpTwoPairEquiv α)
@@ -536,9 +537,10 @@ theorem blockOp_two_isRFPViaTS_of_two_four_maps [Fintype α] [DecidableEq α]
 arXiv:1606.00608, Definition 4.1, by applying the one-to-two and two-to-one channels twice.
 
 Source: arXiv:1606.00608, Definition 4.1, lines 645--659, and Appendix C.2, lines 1810--1825. -/
-theorem IsRFPViaTS.blockOp [Fintype α] [DecidableEq α]
+theorem IsRFPViaTS.blockOp [Fintype α]
     {M : MPTensor (α × α) (Fin D)} (h : IsRFPViaTS M) :
     IsRFPViaTS (M.blockOp 2) := by
+  classical
   obtain ⟨S, T, hS, hT, hSclose, hTclose⟩ := h
   let T₂₃ := Matrix.equivReindexMap (Equiv.prodAssoc α α α) ∘ₗ
     Matrix.tensorMapIdLM (δ := α) T
@@ -602,16 +604,16 @@ theorem IsRFPViaTS.blockOp [Fintype α] [DecidableEq α]
     rw [hslice, hSclose]
     simp [Matrix.mul_assoc]
   refine blockOp_two_isRFPViaTS_of_two_four_maps M (S₃₂ ∘ₗ S₄₃) (T₃₄ ∘ₗ T₂₃) ?_ ?_ ?_ ?_
-  · exact isKrausCPTP_comp
-      (isKrausCPTP_comp (Matrix.equivReindexMap_isKrausCPTP (Equiv.prodAssoc α α (α × α)).symm)
-        (Matrix.tensorMapIdLM_isKrausCPTP hS))
-      (isKrausCPTP_comp (Matrix.equivReindexMap_isKrausCPTP (Equiv.prodAssoc α α α).symm)
-        (Matrix.tensorMapIdLM_isKrausCPTP hS))
-  · exact isKrausCPTP_comp
-      (isKrausCPTP_comp (Matrix.tensorMapIdLM_isKrausCPTP hT)
-        (Matrix.equivReindexMap_isKrausCPTP (Equiv.prodAssoc α α α)))
-      (isKrausCPTP_comp (Matrix.tensorMapIdLM_isKrausCPTP hT)
-        (Matrix.equivReindexMap_isKrausCPTP (Equiv.prodAssoc α α (α × α))))
+  · exact isChannel_comp
+      (isChannel_comp (Matrix.equivReindexMap_isChannel (Equiv.prodAssoc α α (α × α)).symm)
+        (Matrix.tensorMapIdLM_isChannel hS))
+      (isChannel_comp (Matrix.equivReindexMap_isChannel (Equiv.prodAssoc α α α).symm)
+        (Matrix.tensorMapIdLM_isChannel hS))
+  · exact isChannel_comp
+      (isChannel_comp (Matrix.tensorMapIdLM_isChannel hT)
+        (Matrix.equivReindexMap_isChannel (Equiv.prodAssoc α α α)))
+      (isChannel_comp (Matrix.tensorMapIdLM_isChannel hT)
+        (Matrix.equivReindexMap_isChannel (Equiv.prodAssoc α α (α × α))))
   · intro X
     simp [hS₄₃, hS₃₂]
   · intro X

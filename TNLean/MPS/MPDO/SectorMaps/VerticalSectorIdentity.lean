@@ -228,11 +228,11 @@ theorem transportedVerticalSector_exists_unitaryBlockEquiv
   have hTbar : Matrix.IsKrausDirectSumMap h.Tbar := by
     exact transportedVerticalSectorT_isKrausDirectSumMap
       h.dim₁ h.mult₁ h.weight₁ h.dim₂ h.mult₂ h.hMult₁ h.hWeight₁
-      h.U₁ h.U₂ h.T h.hTCPTP.isKrausCP
+      h.U₁ h.U₂ h.T h.hTCPTP.cp
   have hSbar : Matrix.IsKrausDirectSumMap h.Sbar := by
     exact transportedVerticalSectorS_isKrausDirectSumMap
       h.dim₁ h.mult₁ h.dim₂ h.mult₂ h.weight₂ h.hMult₂ h.hWeight₂
-      h.U₁ h.U₂ h.S h.hSCPTP.isKrausCP
+      h.U₁ h.U₂ h.S h.hSCPTP.cp
   obtain ⟨_, _, hTbarTP, hSbarTP⟩ :=
     transportedVerticalSector_composites_tracePreserving h
   obtain ⟨hST, hTS⟩ := transportedVerticalSector_composites_eq_id h

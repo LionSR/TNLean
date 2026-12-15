@@ -126,8 +126,8 @@ theorem verticalSectorAmbientRetractionExtension_isCPMap
   classical
   rw [verticalSectorAmbientRetractionExtension_factorization]
   exact IsCPMap.comp (verticalSectorPartialTrace_isKrausDirectSumMap dim mult)
-    ((Matrix.equivReindexMap_isKrausCPTP
-        (verticalSectorFinEquiv dim mult).symm).isKrausCP.comp
+    ((Matrix.equivReindexMap_isChannel
+        (verticalSectorFinEquiv dim mult).symm).cp.comp
       (singleKrausMap_isCPMap U))
 
 /-- Restore a sector family to the ambient space by preparing the normalized
@@ -211,8 +211,8 @@ theorem normalizedVerticalSectorAmbientRestorationExtension_isCPMap
   classical
   rw [normalizedVerticalSectorAmbientRestorationExtension_factorization]
   exact (singleKrausMap_isCPMap Uᴴ).comp
-    ((Matrix.equivReindexMap_isKrausCPTP
-        (verticalSectorFinEquiv dim mult)).isKrausCP.comp
+    ((Matrix.equivReindexMap_isChannel
+        (verticalSectorFinEquiv dim mult)).cp.comp
       (normalizedVerticalSectorEmbedding_isKrausDirectSumMap
         dim mult weight hMult hWeight))
 
@@ -261,8 +261,7 @@ theorem trace_normalizedVerticalSectorAmbientRestoration
 trace-preserving and completely positive.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2070--2071 and 2081--2083. -/
-theorem normalizedVerticalSectorAmbientRestorationExtension_isKrausCPTP
-    [DecidableEq ι]
+theorem normalizedVerticalSectorAmbientRestorationExtension_isChannel
     (dim mult : Fin g → ℕ)
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (hMult : ∀ α, 0 < mult α)
@@ -271,12 +270,11 @@ theorem normalizedVerticalSectorAmbientRestorationExtension_isKrausCPTP
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
       ι ℂ)
     (hU : U * Uᴴ = 1) :
-    IsKrausCPTP
+    IsChannel
       (normalizedVerticalSectorAmbientRestorationExtension dim mult weight U) := by
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
-    (normalizedVerticalSectorAmbientRestorationExtension_isCPMap
-      dim mult weight hMult hWeight U)
-  intro X
+  classical
+  refine ⟨normalizedVerticalSectorAmbientRestorationExtension_isCPMap
+    dim mult weight hMult hWeight U, fun X ↦ ?_⟩
   simp only [normalizedVerticalSectorAmbientRestorationExtension,
     LinearMap.comp_apply]
   rw [trace_normalizedVerticalSectorAmbientRestoration

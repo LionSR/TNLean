@@ -54,17 +54,17 @@ def siteTensorAt (A : VaryingBondChain d D N) (i : ℕ) (s : Fin d) :
 noncomputable def siteTransferAt (A : VaryingBondChain d D N) (i : ℕ) :=
   Matrix.rectangularKrausMap (siteTensorAt A i)
 
-theorem siteTransferAt_isKrausCPTP (A : VaryingBondChain d D N)
-    (hA : ∀ i, IsKrausCPTP (Matrix.rectangularKrausMap (A.tensor i))) (i : ℕ) :
-    IsKrausCPTP (siteTransferAt A i) :=
-  Matrix.isKrausCPTP_rectangularKrausMap_finCast rfl (bondDimAt_succ A i)
+theorem siteTransferAt_isChannel (A : VaryingBondChain d D N)
+    (hA : ∀ i, IsChannel (Matrix.rectangularKrausMap (A.tensor i))) (i : ℕ) :
+    IsChannel (siteTransferAt A i) :=
+  Matrix.isChannel_rectangularKrausMap_finCast rfl (bondDimAt_succ A i)
     (A.tensor (i : Fin N)) (hA _)
 
 /-- Compatible cut densities are derived from a fixed density of the actual full cycle.
 Every nonwrapping interval transports its right reference to its left reference. -/
 theorem exists_compatible_actual_densities (A : VaryingBondChain d D N)
     (hD : ∀ i, 0 < A.bondDim i)
-    (hA : ∀ i, IsKrausCPTP (Matrix.rectangularKrausMap (A.tensor i))) :
+    (hA : ∀ i, IsChannel (Matrix.rectangularKrausMap (A.tensor i))) :
     ∃ σ : ∀ a, a ≤ N → Matrix (Fin (bondDimAt A a)) (Fin (bondDimAt A a)) ℂ,
       (∀ a ha, (σ a ha).PosSemidef ∧ (σ a ha).trace = 1) ∧
       σ N le_rfl = Matrix.equivReindexMap (finCongr (bondDimAt_length A).symm)
@@ -72,6 +72,6 @@ theorem exists_compatible_actual_densities (A : VaryingBondChain d D N)
       ∀ a b (hab : a ≤ b) (hb : b ≤ N),
         Matrix.channelInterval (siteTransferAt A) a b hab (σ b hb) = σ a (hab.trans hb) :=
   Matrix.exists_compatible_channelInterval_densities (siteTransferAt A) N
-    (hD 0) (bondDimAt_length A) (fun i _ => siteTransferAt_isKrausCPTP A hA i)
+    (hD 0) (bondDimAt_length A) (fun i _ => siteTransferAt_isChannel A hA i)
 
 end VaryingBondChain

@@ -90,11 +90,11 @@ structure VerticalSectorHypotheses {g₁ g₂ d D : ℕ} : Type
   /-- The physical refinement map is completely positive and trace preserving.
 
   Source: arXiv:1606.00608, Definition 4.1 and Appendix C.4, lines 1972--1979. -/
-  hTCPTP : IsKrausCPTP T
+  hTCPTP : IsChannel T
   /-- The physical coarse-graining map is completely positive and trace preserving.
 
   Source: arXiv:1606.00608, Definition 4.1 and Appendix C.4, lines 1972--1979. -/
-  hSCPTP : IsKrausCPTP S
+  hSCPTP : IsChannel S
 
 /-- The direct-product sector operator whose `α`-th sector is the scalar
 multiple $m_α M_α(X)$ obtained by contracting the common horizontal bond
@@ -253,7 +253,7 @@ theorem weightedVerticalBondContractionProductSpanTop_of_wordTupleSpanTop
     calc
       _ = (Submodule.span ℂ (Set.range (MPSTensor.wordTuple A L))).map
           e.toLinearMap := by
-        simpa only [Set.range_comp, LinearEquiv.coe_coe] using
+        simpa only [Set.range_comp, LinearEquiv.coe_toLinearMap] using
           (Submodule.map_span e.toLinearMap
             (Set.range (MPSTensor.wordTuple A L))).symm
       _ = ⊤ := by
