@@ -45,7 +45,8 @@ noncomputable def binaryTreeMatrix {χ : ℕ} :
       Matrix (Fin (2 ^ (k + 1)) → α) (Fin χ) ℂ
   | 0, _, W, _ => W
   | k + 1, α, W, V =>
-      (blockKron (2 ^ (k + 1)) W * binaryTreeMatrix k (V 0) (Fin.tail V)).submatrix
+      ((Matrix.piKronecker fun _ : Fin (2 ^ (k + 1)) ↦ W) *
+          binaryTreeMatrix k (V 0) (Fin.tail V)).submatrix
         (pairRegroupEquiv α k) id
 
 /-- A binary tree of isometries is an isometry. -/
@@ -59,12 +60,15 @@ theorem isIsometry_binaryTreeMatrix {χ : ℕ} (k : ℕ)
       have h : (binaryTreeMatrix k (V 0) (Fin.tail V)).IsIsometry :=
         ih (hV 0) fun j => hV j.succ
       rw [Matrix.IsIsometry] at hW h ⊢
-      change ((blockKron (2 ^ (k + 1)) W * binaryTreeMatrix k (V 0) (Fin.tail V)).submatrix
-        (pairRegroupEquiv α k) id)ᴴ * (blockKron (2 ^ (k + 1)) W *
+      change (((Matrix.piKronecker fun _ : Fin (2 ^ (k + 1)) ↦ W) *
+            binaryTreeMatrix k (V 0) (Fin.tail V)).submatrix
+        (pairRegroupEquiv α k) id)ᴴ * ((Matrix.piKronecker fun _ : Fin (2 ^ (k + 1)) ↦ W) *
           binaryTreeMatrix k (V 0) (Fin.tail V)).submatrix (pairRegroupEquiv α k) id = 1
       rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv, Matrix.submatrix_id_id,
-        Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (blockKron _ W)ᴴ,
-        blockKron_conjTranspose, ← blockKron_mul, hW, blockKron_one, Matrix.one_mul, h]
+        Matrix.conjTranspose_mul, Matrix.mul_assoc,
+        ← Matrix.mul_assoc (Matrix.piKronecker fun _ : Fin (2 ^ (k + 1)) ↦ W)ᴴ,
+        Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul, hW, Matrix.piKronecker_one,
+        Matrix.one_mul, h]
 
 /-! ### The layers of the tree-RG circuit -/
 
@@ -79,7 +83,8 @@ theorem binaryTreeMatrix_treeLayers (k : ℕ) (A : MPTensor α (Fin D)) :
       have htail : Fin.tail (treeLayers (k + 1) A) = treeLayers k (pairPosTensor A) := by
         funext j
         simp only [Fin.tail, treeLayers, Fin.val_succ, Function.iterate_succ_apply]
-      change (blockKron (2 ^ (k + 1)) (polarIsoMatrix (Kraus.block A 2)) *
+      change ((Matrix.piKronecker fun _ : Fin (2 ^ (k + 1)) ↦
+            polarIsoMatrix (Kraus.block A 2)) *
           binaryTreeMatrix k (polarIsoMatrix (Kraus.block (pairPosTensor A) 2))
             (Fin.tail (treeLayers (k + 1) A))).submatrix (pairRegroupEquiv α k) id = _
       rw [htail, ih]

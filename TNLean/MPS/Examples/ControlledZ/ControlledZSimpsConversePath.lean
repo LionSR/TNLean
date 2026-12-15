@@ -121,7 +121,8 @@ private lemma isMPOIntertwiningEmbedding_blockFin {G : Type} [Group G] {d₀ d L
   rcases F with ⟨bd, hbd_pos, T⟩; rcases hemb with ⟨hE, hbd, hT, hV⟩
   dsimp only at hbd; subst hbd
   refine ⟨by rw [blockKronFin, Matrix.conjTranspose_submatrix,
-    Matrix.submatrix_mul_equiv (blockKron L E)ᴴ (blockKron L E) _ _ _, blockKron_isometry hE,
+    Matrix.submatrix_mul_equiv (Matrix.piKronecker fun _ : Fin L ↦ E)ᴴ _ _ _ _,
+    Matrix.piKronecker_const_isometry E hE L,
     Matrix.submatrix_one_equiv], rfl, fun g i j ↦ ?_, hV⟩
   set s := (blockFinEquiv d L).symm i; set t := (blockFinEquiv d₀ L).symm j
   have hL : (∑ k, blockKronFin L E k j •
@@ -129,7 +130,8 @@ private lemma isMPOIntertwiningEmbedding_blockFin {G : Type} [Group G] {d₀ d L
       (List.ofFn fun r : Fin L ↦ ∑ a, E a (t r) • T g (s r, a)).prod := by
     rw [← (blockFinEquiv d L).sum_comp, list_prod_sum_fin]
     exact Finset.sum_congr rfl fun _ _ ↦ by
-      simp only [blockKronFin, blockKron, Matrix.submatrix_apply, Equiv.symm_apply_apply,
+      simp only [blockKronFin, Matrix.piKronecker_apply, Matrix.submatrix_apply,
+        Equiv.symm_apply_apply,
         groupFamilyBlockFin, Kraus.reindexPhysical, Equiv.prodCongr_apply, Prod.map_apply,
         MPOTensor.blockOp_apply_eq_evalWord, ← kraus_evalWord_ofFn_pair, evalWord_ofFn_eq_prod,
         List.prod_ofFn_smul]; rfl
@@ -137,7 +139,8 @@ private lemma isMPOIntertwiningEmbedding_blockFin {G : Type} [Group G] {d₀ d L
       (List.ofFn fun r : Fin L ↦ ∑ a, E (s r) a • F₀.tensor g (a, t r)).prod := by
     rw [← (blockFinEquiv d₀ L).sum_comp, list_prod_sum_fin]
     exact Finset.sum_congr rfl fun _ _ ↦ by
-      simp only [blockKronFin, blockKron, Matrix.submatrix_apply, Equiv.symm_apply_apply,
+      simp only [blockKronFin, Matrix.piKronecker_apply, Matrix.submatrix_apply,
+        Equiv.symm_apply_apply,
         groupFamilyBlockFin, Kraus.reindexPhysical, Equiv.prodCongr_apply, Prod.map_apply,
         MPOTensor.blockOp_apply_eq_evalWord, ← kraus_evalWord_ofFn_pair, evalWord_ofFn_eq_prod,
         List.prod_ofFn_smul]; rfl
@@ -166,7 +169,8 @@ theorem isNormal_rotatePhysical_isometry {d₀ d D : ℕ} {A : MPSTensor d₀ D}
   obtain ⟨L, hL, hInj⟩ := hA; refine ⟨L, hL, ?_⟩
   rw [Kraus.isNBlkInjective_iff_isInjective_block] at hInj ⊢
   rw [MPSTensor.block_rotatePhysical]
-  exact isInjective_kraus_isometry _ (blockKron L E) (blockKron_isometry hE) hInj
+  exact isInjective_kraus_isometry _ (Matrix.piKronecker fun _ : Fin L ↦ E)
+    (Matrix.piKronecker_const_isometry E hE L) hInj
 
 /-- Transport of `FixesMPV`, `ActionData`, and exact `L`-symbols along an
 `IsMPOIntertwiningEmbedding` for any normal MPS tensor (`arXiv:2203.12563v3`, §5;

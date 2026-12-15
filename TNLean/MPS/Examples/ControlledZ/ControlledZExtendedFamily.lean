@@ -289,8 +289,8 @@ private lemma extCommLaws {m L₀ : ℕ} (hL₀ : 0 < L₀)
     {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
     (U : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin m) ℂ)
-    (hCov₁ : ∀ g, (U g).1 * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).1)
-    (hCov₂ : ∀ g, (U g).1 * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).1)
+    (hCov₁ : ∀ g, (U g).val * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).val)
+    (hCov₂ : ∀ g, (U g).val * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).val)
     (g : Multiplicative (ZMod 2 × ZMod 2)) :
     (extOp E₁ E₂ (blockZ₀ hL₀) 1)ᴴ * extOp E₁ E₂ (blockZ₀ hL₀) 1 = 1 ∧
     extOp E₁ E₂ (blockZ₀ hL₀) 1 * extOp E₁ E₂ (blockZ₀ hL₀) 1 = 1 ∧
@@ -300,20 +300,20 @@ private lemma extCommLaws {m L₀ : ℕ} (hL₀ : 0 < L₀)
       extOp E₁ E₂ (blockQ₁ hL₀) 0 * extOp E₁ E₂ (blockZ₀ hL₀) 1 ∧
     extOp E₁ E₂ (blockZ₀ hL₀) 1 * extOp E₁ E₂ (blockΦ hL₀) 1 =
       extOp E₁ E₂ (blockΦ hL₀) 1 * extOp E₁ E₂ (blockZ₀ hL₀) 1 ∧
-    extOp E₁ E₂ (blockQ₀ hL₀) 1 * (U g).1 =
-      (U g).1 * extOp E₁ E₂ (blockQ₀ hL₀) 1 ∧
-    extOp E₁ E₂ (blockQ₁ hL₀) 0 * (U g).1 =
-      (U g).1 * extOp E₁ E₂ (blockQ₁ hL₀) 0 ∧
-    extOp E₁ E₂ (blockZ₀ hL₀) 1 * (U g).1 =
-      (U g).1 * extOp E₁ E₂ (blockZ₀ hL₀) 1 ∧
-    extOp E₁ E₂ (blockΦ hL₀) 1 * (U g).1 =
-      (if g.toAdd.2 = 0 then 1 else extOp E₁ E₂ (blockZ₀ hL₀) 1) * (U g).1 *
+    extOp E₁ E₂ (blockQ₀ hL₀) 1 * (U g).val =
+      (U g).val * extOp E₁ E₂ (blockQ₀ hL₀) 1 ∧
+    extOp E₁ E₂ (blockQ₁ hL₀) 0 * (U g).val =
+      (U g).val * extOp E₁ E₂ (blockQ₁ hL₀) 0 ∧
+    extOp E₁ E₂ (blockZ₀ hL₀) 1 * (U g).val =
+      (U g).val * extOp E₁ E₂ (blockZ₀ hL₀) 1 ∧
+    extOp E₁ E₂ (blockΦ hL₀) 1 * (U g).val =
+      (if g.toAdd.2 = 0 then 1 else extOp E₁ E₂ (blockZ₀ hL₀) 1) * (U g).val *
         extOp E₁ E₂ (blockΦ hL₀) 1 := by
   have hc := block_onsite_comm_laws hL₀ g
   have hcomm (X : Matrix (Fin (4 ^ L₀)) (Fin (4 ^ L₀)) ℂ) (c : ℂ)
-      (hX : (onsiteZ2SqBlock L₀ g).1 * X = X * (onsiteZ2SqBlock L₀ g).1) :
-      extOp E₁ E₂ X c * (U g).1 = (U g).1 * extOp E₁ E₂ X c := by
-    have h2 := extOp_conj_U hE₁ hE₂ horth (U g).2 (onsiteZ2SqBlock L₀ g).2
+      (hX : (onsiteZ2SqBlock L₀ g).val * X = X * (onsiteZ2SqBlock L₀ g).val) :
+      extOp E₁ E₂ X c * (U g).val = (U g).val * extOp E₁ E₂ X c := by
+    have h2 := extOp_conj_U hE₁ hE₂ horth (U g).property (onsiteZ2SqBlock L₀ g).property
       (hCov₁ g) (hCov₂ g) (X := X) (Z := 1) c (by rw [Matrix.one_mul]; exact hX.symm)
     rwa [extOp_one, Matrix.one_mul] at h2
   refine ⟨by rw [extOp_conjTranspose, extOp_mul hE₁ hE₂ horth, hc.2.1, star_one, mul_one,
@@ -328,8 +328,8 @@ private lemma extCommLaws {m L₀ : ℕ} (hL₀ : 0 < L₀)
       else extOp E₁ E₂ (blockZ₀ hL₀) 1) =
       extOp E₁ E₂ (if g.toAdd.2 = 0 then 1 else blockZ₀ hL₀) 1 by
     by_cases hq : g.toAdd.2 = 0 <;> simp [hq, extOp_one]]
-  exact extOp_conj_U hE₁ hE₂ horth (U g).2 (onsiteZ2SqBlock L₀ g).2 (hCov₁ g) (hCov₂ g) 1
-    hc.2.2.2.2.2.2.2.2.2
+  exact extOp_conj_U hE₁ hE₂ horth (U g).property (onsiteZ2SqBlock L₀ g).property
+    (hCov₁ g) (hCov₂ g) 1 hc.2.2.2.2.2.2.2.2.2
 
 private lemma zmod2_eq_zero_or_one (q : ZMod 2) : q = 0 ∨ q = 1 := by
   fin_cases q <;> [exact Or.inl rfl; exact Or.inr rfl]
@@ -357,8 +357,8 @@ private def extMat {m L₀ : ℕ} (hL₀ : 0 < L₀)
     (U : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin m) ℂ)
     (g : Multiplicative (ZMod 2 × ZMod 2)) (l r : Fin (combinedFamily.bondDim g)) :
     Matrix (Fin m) (Fin m) ℂ :=
-  if g.toAdd.2 = 0 then (U g).1
-  else (if l.val = 0 then 1 else extOp E₁ E₂ (blockZ₀ hL₀) 1) * (U g).1 *
+  if g.toAdd.2 = 0 then (U g).val
+  else (if l.val = 0 then 1 else extOp E₁ E₂ (blockZ₀ hL₀) 1) * (U g).val *
     (if r.val = 0 then extOp E₁ E₂ (blockQ₀ hL₀) 1 else extOp E₁ E₂ (blockQ₁ hL₀) 0)
 
 /-- Extended `ℤ₂ × ℤ₂` MPO family on `Fin m` with the same virtual bond dimensions as
@@ -377,8 +377,8 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
     {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
     (U : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin m) ℂ)
-    (hCov₁ : ∀ g, (U g).1 * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).1)
-    (hCov₂ : ∀ g, (U g).1 * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).1) :
+    (hCov₁ : ∀ g, (U g).val * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).val)
+    (hCov₂ : ∀ g, (U g).val * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).val) :
     (extFamily hL₀ E₁ E₂ U).FusionData where
   V := combinedFusionData.V
   W := combinedFusionData.W
@@ -390,16 +390,15 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
       extCommLaws hL₀ hE₁ hE₂ horth U hCov₁ hCov₂ g
     obtain ⟨_, _, _, _, _, hQ0Uh', hQ1Uh', _, _⟩ :=
       extCommLaws hL₀ hE₁ hE₂ horth U hCov₁ hCov₂ h
-    have hZsq : eZ₀ * eZ₀ = 1 := hZsq'
-    have hZQ0 : eZ₀ * eQ₀ = eQ₀ * eZ₀ := hZQ0'
+    have hZsq : eZ₀ * eZ₀ = 1 := hZsq'; have hZQ0 : eZ₀ * eQ₀ = eQ₀ * eZ₀ := hZQ0'
     have hZQ1 : eZ₀ * eQ₁ = eQ₁ * eZ₀ := hZQ1'
-    have hZ0Ug : eZ₀ * (U g).1 = (U g).1 * eZ₀ := hZ0Ug'
-    have hQ0Uh : eQ₀ * (U h).1 = (U h).1 * eQ₀ := hQ0Uh'
-    have hQ1Uh : eQ₁ * (U h).1 = (U h).1 * eQ₁ := hQ1Uh'
+    have hZ0Ug : eZ₀ * (U g).val = (U g).val * eZ₀ := hZ0Ug'
+    have hQ0Uh : eQ₀ * (U h).val = (U h).val * eQ₀ := hQ0Uh'
+    have hQ1Uh : eQ₁ * (U h).val = (U h).val * eQ₁ := hQ1Uh'
     have hQ00 : eQ₀ * eQ₀ = eQ₀ := hed.hQ0; have hQ11 : eQ₁ * eQ₁ = eQ₁ := hed.hQ1
     have hQ01 : eQ₀ * eQ₁ = 0 := hed.hQ01; have hQ10 : eQ₁ * eQ₀ = 0 := hed.hQ10
-    have hQsum : eQ₀ + eQ₁ = 1 := hed.hsum
-    have hU_mul : (U g).1 * (U h).1 = (U (g * h)).1 := by rw [map_mul]; rfl
+    have hQsum : eQ₀ + eQ₁ = 1 := hed.hsum; have hne1 : (1 : ZMod 2) ≠ 0 := by decide
+    have hU_mul : (U g).val * (U h).val = (U (g * h)).val := by rw [map_mul]; rfl
     let B : Fin m × Fin m → Matrix (Fin (combinedFamily.bondDim g * combinedFamily.bondDim h))
         (Fin (combinedFamily.bondDim g * combinedFamily.bondDim h)) ℂ :=
       mulTensor ((extFamily hL₀ E₁ E₂ U).tensor g) ((extFamily hL₀ E₁ E₂ U).tensor h)
@@ -412,7 +411,6 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
         Matrix.sum_apply, Matrix.kroneckerMap_apply, extFamily, Matrix.of_apply, Matrix.mul_apply]
     have hVW : combinedFusionData.V g h * combinedFusionData.W g h = 1 :=
       (combinedFusionData.isReduction g h).1
-    have hne1 : (1 : ZMod 2) ≠ 0 := by decide
     have hgh : (g * h).toAdd.2 = g.toAdd.2 + h.toAdd.2 := rfl
     by_cases h11 : g.toAdd.2 = 1 ∧ h.toAdd.2 = 1
     · obtain ⟨hV_val, hW_val⟩ := (combinedFusion_entries g h).1 h11
@@ -422,37 +420,36 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
       have hbdh : combinedFamily.bondDim h = 2 := by rw [combinedFamily_bondDim_eq, hh]; rfl
       have hbdgh : combinedFamily.bondDim (g * h) = 1 := by
         rw [combinedFamily_bondDim_eq, hgh0]; rfl
-      have h0g : 0 < combinedFamily.bondDim g := by omega
-      have h0h : 0 < combinedFamily.bondDim h := by omega
+      have h0g := combinedFamily.bondDim_pos g; have h0h := combinedFamily.bondDim_pos h
       have h1g : 1 < combinedFamily.bondDim g := by omega
-      have h0gh : 0 < combinedFamily.bondDim (g * h) := by omega
+      have h0gh := combinedFamily.bondDim_pos (g * h)
       have hB_simp (p : Fin m × Fin m) (l₁ r₁ : Fin (combinedFamily.bondDim g))
           (l₂ r₂ : Fin (combinedFamily.bondDim h)) :
           B p (finProdFinEquiv (l₁, l₂)) (finProdFinEquiv (r₁, r₂)) =
-          if r₁.val = r₂.val then ((if l₁.val = l₂.val then 1 else eZ₀) * (U (g * h)).1 *
+          if r₁.val = r₂.val then ((if l₁.val = l₂.val then 1 else eZ₀) * (U (g * h)).val *
               (if r₁.val = 0 then eQ₀ else eQ₁)) p.1 p.2 else 0 := by
         rw [hmul_e]; simp only [extMat, hg, hh, hne1, ite_false]
         let L₁ := if l₁.val = 0 then (1 : Matrix (Fin m) (Fin m) ℂ) else eZ₀
         let L₂ := if l₂.val = 0 then (1 : Matrix (Fin m) (Fin m) ℂ) else eZ₀
         let R₁ := if r₁.val = 0 then eQ₀ else eQ₁
         let R₂ := if r₂.val = 0 then eQ₀ else eQ₁
-        have hQg : R₁ * (L₂ * (U h).1) = L₂ * (U h).1 * R₁ := by
+        have hQg : R₁ * (L₂ * (U h).val) = L₂ * (U h).val * R₁ := by
           dsimp only [R₁, L₂]
           by_cases hr1 : r₁.val = 0 <;> by_cases hl2 : l₂.val = 0 <;> simp only [hr1, hl2,
             ite_true, ite_false, Matrix.one_mul, hQ0Uh, hQ1Uh]
           · rw [← Matrix.mul_assoc, ← hZQ0, Matrix.mul_assoc, hQ0Uh, ← Matrix.mul_assoc]
           · rw [← Matrix.mul_assoc, ← hZQ1, Matrix.mul_assoc, hQ1Uh, ← Matrix.mul_assoc]
-        have hUg : (U g).1 * L₂ = L₂ * (U g).1 := by
+        have hUg : (U g).val * L₂ = L₂ * (U g).val := by
           dsimp only [L₂]; by_cases hl2 : l₂.val = 0 <;> simp [hl2, hZ0Ug.symm]
-        have hstep : (L₁ * (U g).1 * R₁) * (L₂ * (U h).1 * R₂) =
-            (L₁ * L₂) * (U (g * h)).1 * (R₁ * R₂) := by
-          calc _ = L₁ * (U g).1 * (R₁ * (L₂ * (U h).1)) * R₂ := by
+        have hstep : (L₁ * (U g).val * R₁) * (L₂ * (U h).val * R₂) =
+            (L₁ * L₂) * (U (g * h)).val * (R₁ * R₂) := by
+          calc _ = L₁ * (U g).val * (R₁ * (L₂ * (U h).val)) * R₂ := by
                 simp only [Matrix.mul_assoc]
             _ = _ := by
                 rw [hQg]; simp only [Matrix.mul_assoc]
-                rw [← Matrix.mul_assoc (U g).1, hUg, Matrix.mul_assoc,
-                  ← Matrix.mul_assoc (U g).1, hU_mul]
-        change ((L₁ * (U g).1 * R₁) * (L₂ * (U h).1 * R₂)) p.1 p.2 = _
+                rw [← Matrix.mul_assoc (U g).val, hUg, Matrix.mul_assoc,
+                  ← Matrix.mul_assoc (U g).val, hU_mul]
+        change ((L₁ * (U g).val * R₁) * (L₂ * (U h).val * R₂)) p.1 p.2 = _
         rw [hstep]
         have hl12 : L₁ * L₂ = if l₁.val = l₂.val then 1 else eZ₀ := by
           dsimp only [L₁, L₂]
@@ -477,8 +474,8 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
         simp_rw [hB_simp]; simp only [ite_true, Matrix.one_mul]
         have hpair (r₁ : Fin (combinedFamily.bondDim g)) :
             (∑ r₂ : Fin (combinedFamily.bondDim h), if r₁.val = r₂.val then
-              ((U (g * h)).1 * (if r₁.val = 0 then eQ₀ else eQ₁)) p.1 p.2 else 0) =
-            ((U (g * h)).1 * (if r₁.val = 0 then eQ₀ else eQ₁)) p.1 p.2 := by
+              ((U (g * h)).val * (if r₁.val = 0 then eQ₀ else eQ₁)) p.1 p.2 else 0) =
+            ((U (g * h)).val * (if r₁.val = 0 then eQ₀ else eQ₁)) p.1 p.2 := by
           rw [Fintype.sum_eq_single ⟨r₁.val, by omega⟩ fun r₂ hr2 ↦
             ite_eq_right_iff.mpr fun h ↦ (hr2 (Fin.ext h.symm)).elim]
           simp only [ite_true]
@@ -488,7 +485,7 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
             exfalso; have := r.isLt; rw [ne_eq, Fin.ext_iff] at h1 h2; dsimp only at h1 h2; omega]
         simp only [ite_true, Nat.one_ne_zero, ite_false, extFamily, Matrix.of_apply, extMat, hgh0]
         exact congrFun (congrFun (by rw [← Matrix.mul_add, hQsum, Matrix.mul_one] :
-          (U (g * h)).1 * eQ₀ + (U (g * h)).1 * eQ₁ = (U (g * h)).1) p.1) p.2
+          (U (g * h)).val * eQ₀ + (U (g * h)).val * eQ₁ = (U (g * h)).val) p.1) p.2
       · change B p * combinedFusionData.W g h * combinedFusionData.V g h * B q = B p * B q
         ext x y; obtain ⟨⟨l₁, l₂⟩, rfl⟩ := finProdFinEquiv.surjective x
         obtain ⟨⟨r₁, r₂⟩, rfl⟩ := finProdFinEquiv.surjective y
@@ -536,9 +533,9 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
             · simp only [hl0, ite_false]
               rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← hZ0Ug, Matrix.mul_assoc eZ₀,
                 hU_mul] :
-            (U g).1 * ((if l₂.val = 0 then 1 else eZ₀) * (U h).1 *
+            (U g).val * ((if l₂.val = 0 then 1 else eZ₀) * (U h).val *
               (if r₂.val = 0 then eQ₀ else eQ₁)) =
-              (if l₂.val = 0 then 1 else eZ₀) * (U (g * h)).1 *
+              (if l₂.val = 0 then 1 else eZ₀) * (U (g * h)).val *
                 (if r₂.val = 0 then eQ₀ else eQ₁)) p.1) p.2
         · have hbdh : combinedFamily.bondDim h = 1 := by rw [combinedFamily_bondDim_eq, hh]; rfl
           have hl : (Fin.cast hdim (finProdFinEquiv (l₁, l₂))).val = l₁.val := by
@@ -554,9 +551,9 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
             · simp only [hr0, ite_false]
               rw [Matrix.mul_assoc, hQ1Uh, ← Matrix.mul_assoc,
                 Matrix.mul_assoc (if l₁.val = 0 then 1 else eZ₀), hU_mul] :
-            ((if l₁.val = 0 then 1 else eZ₀) * (U g).1 *
-              (if r₁.val = 0 then eQ₀ else eQ₁)) * (U h).1 =
-              (if l₁.val = 0 then 1 else eZ₀) * (U (g * h)).1 *
+            ((if l₁.val = 0 then 1 else eZ₀) * (U g).val *
+              (if r₁.val = 0 then eQ₀ else eQ₁)) * (U h).val =
+              (if l₁.val = 0 then 1 else eZ₀) * (U (g * h)).val *
                 (if r₁.val = 0 then eQ₀ else eQ₁)) p.1) p.2
         · exact (h11 ⟨hg, hh⟩).elim
       refine IsReduction.of_local_compression hVW (fun p ↦ ?_) (fun p q ↦ ?_)
@@ -582,20 +579,20 @@ theorem mpo_extFamily_eq_conj {m L₀ N : ℕ} [NeZero N] (hL₀ : 0 < L₀) (h2
     {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
     (U : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin m) ℂ)
-    (hCov₁ : ∀ g, (U g).1 * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).1)
-    (hCov₂ : ∀ g, (U g).1 * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).1)
+    (hCov₁ : ∀ g, (U g).val * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).val)
+    (hCov₂ : ∀ g, (U g).val * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).val)
     (g : Multiplicative (ZMod 2 × ZMod 2)) :
     let ed := extEdgeData hL₀ hE₁ hE₂ horth
     mpo ((extFamily hL₀ E₁ E₂ U).tensor g) N =
-      mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) N * Matrix.piKronecker (fun _ : Fin N ↦ (U g).1) *
+      mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) N * Matrix.piKronecker (fun _ : Fin N ↦ (U g).val) *
         (mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) N)ᴴ := by
   intro ed
   let eZ : Matrix (Fin m) (Fin m) ℂ :=
     if g.toAdd.2 = 0 then 1 else extOp E₁ E₂ (blockZ₀ hL₀) 1
   obtain ⟨hZ0U, _, hZQ0, hZQ1, hZΦ, hQ0U, hQ1U, _, hΦU⟩ :=
     extCommLaws hL₀ hE₁ hE₂ horth U hCov₁ hCov₂ g
-  have hUQ0 : (U g).1 * ed.Q₀ = ed.Q₀ * (U g).1 := hQ0U.symm
-  have hUQ1 : (U g).1 * ed.Q₁ = ed.Q₁ * (U g).1 := hQ1U.symm
+  have hUQ0 : (U g).val * ed.Q₀ = ed.Q₀ * (U g).val := hQ0U.symm
+  have hUQ1 : (U g).val * ed.Q₁ = ed.Q₁ * (U g).val := hQ1U.symm
   have hZlaws : eZ * ed.Q₀ = ed.Q₀ * eZ ∧ eZ * ed.Q₁ = ed.Q₁ * eZ ∧
       eZ * ed.Φ = ed.Φ * eZ ∧ eZᴴ * eZ = 1 := by
     by_cases hq : g.toAdd.2 = 0 <;>
@@ -629,23 +626,23 @@ theorem mpo_extFamily_eq_conj {m L₀ N : ℕ} [NeZero N] (hL₀ : 0 < L₀) (h2
   · have hbd : combinedFamily.bondDim g = 2 := by simp [combinedFamily_bondDim_eq, hq]
     ext σ τ; rw [Matrix.mul_apply, mpo_apply_eq_sum_cyclic]
     have hmul_sum : (∑ ν : Fin N → Fin m, mpo (edgeMPU ed.Q₀ ed.Q₁ eZ) N σ ν *
-          Matrix.piKronecker (fun _ ↦ (U g).1) ν τ) =
+          Matrix.piKronecker (fun _ ↦ (U g).val) ν τ) =
         ∑ l : Fin N → Fin 2, ∏ k : Fin N,
           (((if l k = 0 then 1 else eZ) * (if l (k + 1) = 0 then ed.Q₀ else ed.Q₁)) *
-            (U g).1) (σ k) (τ k) := by
+            (U g).val) (σ k) (τ k) := by
       simp_rw [mpo_apply_eq_sum_cyclic, Matrix.piKronecker_apply, Finset.sum_mul]
       rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun l _ ↦ ?_
       simp_rw [← Finset.prod_mul_distrib]
       refine (Fintype.prod_sum fun k a ↦
-        edgeMPU ed.Q₀ ed.Q₁ eZ (σ k, a) (l k) (l (k + 1)) * (U g).1 a (τ k)).symm.trans ?_
+        edgeMPU ed.Q₀ ed.Q₁ eZ (σ k, a) (l k) (l (k + 1)) * (U g).val a (τ k)).symm.trans ?_
       exact Finset.prod_congr rfl fun k _ ↦ by
         rw [Matrix.mul_apply]; exact Finset.sum_congr rfl fun a _ ↦ by rw [edgeMPU_apply]
     rw [hmul_sum]
     refine Fintype.sum_equiv (Equiv.arrowCongr (Equiv.refl (Fin N)) (finCongr hbd)) _ _ fun l ↦
       Finset.prod_congr rfl fun k _ ↦ ?_
     have hswap (a b : Fin 2) :
-        ((if a = 0 then 1 else eZ) * (if b = 0 then ed.Q₀ else ed.Q₁)) * (U g).1 =
-        (if a = 0 then 1 else eZ) * (U g).1 * (if b = 0 then ed.Q₀ else ed.Q₁) := by
+        ((if a = 0 then 1 else eZ) * (if b = 0 then ed.Q₀ else ed.Q₁)) * (U g).val =
+        (if a = 0 then 1 else eZ) * (U g).val * (if b = 0 then ed.Q₀ else ed.Q₁) := by
       fin_cases b <;> simp [Matrix.mul_assoc, hUQ0, hUQ1]
     simp only [extFamily, Matrix.of_apply, extMat, hq, ite_false, Equiv.arrowCongr_apply,
       Equiv.refl_symm, Equiv.coe_refl, Function.comp_id]
@@ -682,8 +679,8 @@ theorem isMPOIntertwiningEmbedding_extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀)
     {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
     (U : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin m) ℂ)
-    (hCov₁ : ∀ g, (U g).1 * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).1)
-    (hCov₂ : ∀ g, (U g).1 * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).1)
+    (hCov₁ : ∀ g, (U g).val * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).val)
+    (hCov₂ : ∀ g, (U g).val * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).val)
     (E0 : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ) (hE0 : E0 = E₁ ∨ E0 = E₂) :
     IsMPOIntertwiningEmbedding (groupFamilyBlockFin combinedFamily L₀)
       (fusionDataBlockFin combinedFusionData L₀) (extFamily hL₀ E₁ E₂ U)
@@ -692,7 +689,7 @@ theorem isMPOIntertwiningEmbedding_extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀)
   let Eblk : Matrix (Fin (4 ^ L₀)) (Fin (2 ^ L₀)) ℂ :=
     blockTint L₀ * blockKronFin L₀ ancEmbed
   have hE0_iso : E0ᴴ * E0 = 1 := by rcases hE0 with rfl | rfl <;> assumption
-  have hE0_cov (g) : (U g).1 * E0 = E0 * (onsiteZ2SqBlock L₀ g).1 := by
+  have hE0_cov (g) : (U g).val * E0 = E0 * (onsiteZ2SqBlock L₀ g).val := by
     rcases hE0 with rfl | rfl <;> [exact hCov₁ g; exact hCov₂ g]
   have hE0_ext (X : Matrix (Fin (4 ^ L₀)) (Fin (4 ^ L₀)) ℂ) (c : ℂ) :
       extOp E₁ E₂ X c * E0 = E0 * X := by
@@ -702,7 +699,8 @@ theorem isMPOIntertwiningEmbedding_extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀)
     have hEblk_iso : Eblkᴴ * Eblk = 1 := by
       rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (blockTint L₀)ᴴ,
         blockTint_isometry, Matrix.one_mul, blockKronFin, Matrix.conjTranspose_submatrix,
-        Matrix.submatrix_mul_equiv _ _ _ _ _, blockKron_isometry ancEmbed_isometry,
+        Matrix.submatrix_mul_equiv _ _ _ _ _,
+        Matrix.piKronecker_const_isometry _ ancEmbed_isometry L₀,
         Matrix.submatrix_one_equiv]
     rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc E0ᴴ, hE0_iso,
       Matrix.one_mul, hEblk_iso]
@@ -813,7 +811,7 @@ theorem isMPOIntertwiningEmbedding_extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀)
         simp [hEblk_y0]]
     by_cases hq : g.toAdd.2 = 0
     · have hmat : extMat hL₀ E₁ E₂ U g l r * E0 * Eblk =
-          E0 * ((onsiteZ2SqBlock L₀ g).1 * Eblk) := by
+          E0 * ((onsiteZ2SqBlock L₀ g).val * Eblk) := by
         simp [extMat, hq, hE0_cov g, Matrix.mul_assoc]
       rw [hmat, Matrix.mul_apply, Fintype.sum_eq_single y₀ fun w hw ↦ by
         rw [Matrix.mul_apply, Fintype.sum_eq_single y₀ fun u hu ↦ by simp [hEblk_val u, hu]]
@@ -823,7 +821,7 @@ theorem isMPOIntertwiningEmbedding_extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀)
       simp [hq]
     · have hbd : combinedFamily.bondDim g = 2 := by simp [combinedFamily_bondDim_eq, hq]
       have hmat : extMat hL₀ E₁ E₂ U g l r * E0 * Eblk =
-          E0 * (((if l.val = 0 then 1 else blockZ₀ hL₀) * (onsiteZ2SqBlock L₀ g).1 *
+          E0 * (((if l.val = 0 then 1 else blockZ₀ hL₀) * (onsiteZ2SqBlock L₀ g).val *
             (if r.val = 0 then blockQ₀ hL₀ else blockQ₁ hL₀)) * Eblk) := by
         simp only [extMat, hq, ite_false]
         have hQ : (if r.val = 0 then extOp E₁ E₂ (blockQ₀ hL₀) 1
@@ -833,14 +831,14 @@ theorem isMPOIntertwiningEmbedding_extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀)
         have hZ : (if l.val = 0 then 1 else extOp E₁ E₂ (blockZ₀ hL₀) 1) * E0 =
             E0 * (if l.val = 0 then 1 else blockZ₀ hL₀) := by
           by_cases hl0 : l.val = 0 <;> simp [hl0, hE0_ext]
-        rw [Matrix.mul_assoc _ _ E0, hQ, ← Matrix.mul_assoc _ E0, Matrix.mul_assoc _ (U g).1 E0,
+        rw [Matrix.mul_assoc _ _ E0, hQ, ← Matrix.mul_assoc _ E0, Matrix.mul_assoc _ (U g).val E0,
           hE0_cov g, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hZ]
         simp only [Matrix.mul_assoc]; rfl
       have hdiag (w : Fin (4 ^ L₀)) :
-          (((if l.val = 0 then 1 else blockZ₀ hL₀) * (onsiteZ2SqBlock L₀ g).1 *
+          (((if l.val = 0 then 1 else blockZ₀ hL₀) * (onsiteZ2SqBlock L₀ g).val *
             (if r.val = 0 then blockQ₀ hL₀ else blockQ₁ hL₀)) * Eblk) w j =
           if w = y₀ then (if l.val = 0 then 1 else (blockZ₀ hL₀) y₀ y₀) *
-            (onsiteZ2SqBlock L₀ g).1 y₀ y₀ *
+            (onsiteZ2SqBlock L₀ g).val y₀ y₀ *
             (if r.val = 0 then (blockQ₀ hL₀) y₀ y₀ else (blockQ₁ hL₀) y₀ y₀)
           else 0 := by
         have hd1 : (if l.val = 0 then (1 : Matrix _ _ ℂ) else blockZ₀ hL₀) =
@@ -877,8 +875,8 @@ theorem extFamily_isNormalRepresentation {m L₀ : ℕ} (hL₀ : 0 < L₀)
     {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
     (U : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin m) ℂ)
-    (hCov₁ : ∀ g, (U g).1 * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).1)
-    (hCov₂ : ∀ g, (U g).1 * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).1) :
+    (hCov₁ : ∀ g, (U g).val * E₁ = E₁ * (onsiteZ2SqBlock L₀ g).val)
+    (hCov₂ : ∀ g, (U g).val * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).val) :
     (extFamily hL₀ E₁ E₂ U).IsNormalRepresentation where
   isNormal g := isMPOIntertwiningEmbedding_isNormal
     (isMPOIntertwiningEmbedding_extFamily hL₀ hE₁ hE₂ horth U hCov₁ hCov₂ E₁
@@ -886,7 +884,7 @@ theorem extFamily_isNormalRepresentation {m L₀ : ℕ} (hL₀ : 0 < L₀)
     ((isNormalRepresentation_blockFin combinedFamily_isNormalRepresentation hL₀).isNormal g)
   operator_mul g h N hN := by
     have : NeZero N := ⟨hN.ne'⟩
-    have hU_mul : (U g).1 * (U h).1 = (U (g * h)).1 := by rw [map_mul]; rfl
+    have hU_mul : (U g).val * (U h).val = (U (g * h)).val := by rw [map_mul]; rfl
     by_cases h2N : 2 ≤ N
     · let ed := extEdgeData hL₀ hE₁ hE₂ horth
       rw [mpo_extFamily_eq_conj hL₀ h2N hE₁ hE₂ horth U hCov₁ hCov₂ g,
@@ -910,10 +908,10 @@ theorem extFamily_isNormalRepresentation {m L₀ : ℕ} (hL₀ : 0 < L₀)
       have hQ00 : eQ₀ * eQ₀ = eQ₀ := hed.hQ0; have hQ11 : eQ₁ * eQ₁ = eQ₁ := hed.hQ1
       have hQ01 : eQ₀ * eQ₁ = 0 := hed.hQ01; have hQ10 : eQ₁ * eQ₀ = 0 := hed.hQ10
       have hQsum : eQ₀ + eQ₁ = 1 := hed.hsum
-      have hW_comm (k : Multiplicative (ZMod 2 × ZMod 2)) : W₁ * (U k).1 = (U k).1 * W₁ := by
+      have hW_comm (k : Multiplicative (ZMod 2 × ZMod 2)) : W₁ * (U k).val = (U k).val * W₁ := by
         obtain ⟨_, _, _, _, _, hQ0U, hQ1U, hZ0U, _⟩ :=
           extCommLaws hL₀ hE₁ hE₂ horth U hCov₁ hCov₂ k
-        change (eQ₀ + eZ₀ * eQ₁) * (U k).1 = (U k).1 * (eQ₀ + eZ₀ * eQ₁)
+        change (eQ₀ + eZ₀ * eQ₁) * (U k).val = (U k).val * (eQ₀ + eZ₀ * eQ₁)
         rw [Matrix.add_mul, Matrix.mul_add, hQ0U, Matrix.mul_assoc, hQ1U,
           ← Matrix.mul_assoc, hZ0U, Matrix.mul_assoc]
       have hWsq : W₁ * W₁ = 1 := by
@@ -933,7 +931,7 @@ theorem extFamily_isNormalRepresentation {m L₀ : ℕ} (hL₀ : 0 < L₀)
           add_zero, zero_add, hQsum]
       have hm1 (k : Multiplicative (ZMod 2 × ZMod 2)) :
           mpo ((extFamily hL₀ E₁ E₂ U).tensor k) 1 =
-            ((if k.toAdd.2 = 0 then 1 else W₁) * (U k).1).submatrix
+            ((if k.toAdd.2 = 0 then 1 else W₁) * (U k).val).submatrix
               (Equiv.funUnique (Fin 1) (Fin m)) (Equiv.funUnique (Fin 1) (Fin m)) := by
         ext σ τ; rw [mpo_apply_eq_sum_cyclic, Matrix.submatrix_apply]
         by_cases hq : k.toAdd.2 = 0
@@ -945,8 +943,8 @@ theorem extFamily_isNormalRepresentation {m L₀ : ℕ} (hL₀ : 0 < L₀)
         · have hbd : combinedFamily.bondDim k = 2 := by simp [combinedFamily_bondDim_eq, hq]
           obtain ⟨_, _, _, _, _, hQ0U', hQ1U', _, _⟩ :=
             extCommLaws hL₀ hE₁ hE₂ horth U hCov₁ hCov₂ k
-          have hQ0U : eQ₀ * (U k).1 = (U k).1 * eQ₀ := hQ0U'
-          have hQ1U : eQ₁ * (U k).1 = (U k).1 * eQ₁ := hQ1U'
+          have hQ0U : eQ₀ * (U k).val = (U k).val * eQ₀ := hQ0U'
+          have hQ1U : eQ₁ * (U k).val = (U k).val * eQ₁ := hQ1U'
           change (∑ l : Fin 1 → Fin (combinedFamily.bondDim k), _) = _
           refine (Fintype.sum_equiv (Equiv.funUnique (Fin 1) (Fin (combinedFamily.bondDim k)))
             _ (fun a ↦ extMat hL₀ E₁ E₂ U k a a (σ 0) (τ 0)) fun l ↦ by
@@ -957,10 +955,10 @@ theorem extFamily_isNormalRepresentation {m L₀ : ℕ} (hL₀ : 0 < L₀)
               dsimp only at h0 h1; omega]
           simp only [extMat, hq, ite_false, ite_true, Matrix.one_mul, Nat.one_ne_zero]
           exact congrFun (congrFun (by
-            change (U k).1 * eQ₀ + eZ₀ * (U k).1 * eQ₁ = (eQ₀ + eZ₀ * eQ₁) * (U k).1
+            change (U k).val * eQ₀ + eZ₀ * (U k).val * eQ₁ = (eQ₀ + eZ₀ * eQ₁) * (U k).val
             rw [Matrix.add_mul, hQ0U, Matrix.mul_assoc eZ₀ eQ₁, hQ1U,
               ← Matrix.mul_assoc eZ₀] :
-            (U k).1 * eQ₀ + eZ₀ * (U k).1 * eQ₁ = W₁ * (U k).1) (σ 0)) (τ 0)
+            (U k).val * eQ₀ + eZ₀ * (U k).val * eQ₁ = W₁ * (U k).val) (σ 0)) (τ 0)
       rw [hm1 g, hm1 h, hm1 (g * h), Matrix.submatrix_mul_equiv]; congr 1
       have hne1 : (1 : ZMod 2) ≠ 0 := by decide
       have hgh : (g * h).toAdd.2 = g.toAdd.2 + h.toAdd.2 := rfl
@@ -973,6 +971,6 @@ theorem extFamily_isNormalRepresentation {m L₀ : ℕ} (hL₀ : 0 < L₀)
           Matrix.mul_assoc, hU_mul]
       · have hgh0 : (g * h).toAdd.2 = 0 := by rw [hgh, hg, hh]; decide
         simp only [hg, hh, hgh0, ite_true, hne1, ite_false, Matrix.one_mul]
-        rw [Matrix.mul_assoc W₁ (U g).1, ← Matrix.mul_assoc (U g).1 W₁, ← hW_comm g,
+        rw [Matrix.mul_assoc W₁ (U g).val, ← Matrix.mul_assoc (U g).val W₁, ← hW_comm g,
           ← Matrix.mul_assoc, ← Matrix.mul_assoc W₁ W₁, hWsq, Matrix.one_mul, hU_mul]
 end ControlledZGauging

@@ -55,45 +55,6 @@ open scoped Matrix BigOperators Kronecker
 
 open ManyBody
 
-namespace MPOTensor
-
-/-- Splitting a sitewise product over a two-site window and its cyclic
-complement writes the reindexed sitewise matrix as a Kronecker product. -/
-theorem reindex_piKronecker_windowComplement
-    {d e : ℕ} (V : Matrix (Fin d) (Fin e) ℂ) {N : ℕ} (hN : 2 ≤ N) (i : Fin N) :
-    Matrix.reindex (windowComplementEquiv (d := d) 2 N hN i)
-        (windowComplementEquiv (d := e) 2 N hN i)
-        (Matrix.piKronecker fun _ : Fin N ↦ V) =
-      (Matrix.piKronecker fun _ : Fin 2 ↦ V) ⊗ₖ (Matrix.piKronecker fun _ : Fin (N - 2) ↦ V) := by
-  ext ⟨x, u⟩ ⟨y, v⟩
-  let ed := windowComplementEquiv (d := d) 2 N hN i
-  let ee := windowComplementEquiv (d := e) 2 N hN i
-  let s := ed.symm (x, u)
-  let t := ee.symm (y, v)
-  have hx : MPSTensor.extractWindow 2 i s = x :=
-    congrArg Prod.fst (ed.apply_symm_apply (x, u))
-  have hy : MPSTensor.extractWindow 2 i t = y :=
-    congrArg Prod.fst (ee.apply_symm_apply (y, v))
-  have hu : (fun r ↦ s ⟨(i.val + 2 + r.val) % N,
-      Nat.mod_lt _ (Fin.pos i)⟩) = u :=
-    congrArg Prod.snd (ed.apply_symm_apply (x, u))
-  have hv : (fun r ↦ t ⟨(i.val + 2 + r.val) % N,
-      Nat.mod_lt _ (Fin.pos i)⟩) = v :=
-    congrArg Prod.snd (ee.apply_symm_apply (y, v))
-  change (∏ n : Fin N, V (s n) (t n)) = _
-  rw [MPSTensor.prod_cyclicWindow_complement 2 N hN i]
-  simp only [MPSTensor.extractWindow] at hx hy
-  simp only [Matrix.piKronecker_apply, Matrix.kroneckerMap_apply]
-  apply congrArg₂ (fun a b : ℂ ↦ a * b)
-  · apply Finset.prod_congr rfl
-    intro r _
-    rw [congrFun hx r, congrFun hy r]
-  · apply Finset.prod_congr rfl
-    intro r _
-    rw [congrFun hu r, congrFun hv r]
-
-end MPOTensor
-
 namespace MPOTensor.PhysicalSectorFactorization
 
 variable {d D : ℕ} {K : MPOTensor d D}

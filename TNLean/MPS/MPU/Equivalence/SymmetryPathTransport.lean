@@ -163,21 +163,21 @@ theorem exists_strictlyEquivalentUnderSymmetry_blockOp_iff_ketLeftMul [Decidable
     (hQQ : Q * Q = 1)
     (hST : ∀ k : ℕ, 0 < k → ∀ {E : ℕ} (W : MPTensor ((Fin k → α) × (Fin k → α)) (Fin E)),
       IsInvariantUnderSymmetry (S.block k) W ↔
-        IsInvariantUnderSymmetry (T.block k) (ketLeftMul W (MPSTensor.blockKron k Q)))
+        IsInvariantUnderSymmetry (T.block k)
+          (ketLeftMul W (Matrix.piKronecker fun _ : Fin k ↦ Q)))
     (U : MPTensor (α × α) (Fin Da)) (V : MPTensor (α × α) (Fin Db)) :
     (∃ k > 0, StrictlyEquivalentUnderSymmetry (S.block k)
       (U.blockOp k) (V.blockOp k) (Equiv.refl _)) ↔
       (∃ k > 0, StrictlyEquivalentUnderSymmetry (T.block k)
         ((ketLeftMul U Q).blockOp k) ((ketLeftMul V Q).blockOp k) (Equiv.refl _)) := by
   refine exists_congr fun k => and_congr_right fun hk => ?_
-  have hQk : MPSTensor.blockKron k Q ∈ Matrix.unitaryGroup (Fin k → α) ℂ := by
-    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose]
-    exact MPSTensor.blockKron_mul_conjTranspose k Q
-      (by simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hQ)
-  have hQQk : MPSTensor.blockKron k Q * MPSTensor.blockKron k Q = 1 := by
-    rw [← MPSTensor.blockKron_mul, hQQ, MPSTensor.blockKron_one]
+  have hQk : (Matrix.piKronecker fun _ : Fin k ↦ Q) ∈ Matrix.unitaryGroup (Fin k → α) ℂ :=
+    Matrix.piKronecker_mem_unitaryGroup fun _ ↦ hQ
+  have hQQk :
+      (Matrix.piKronecker fun _ : Fin k ↦ Q) * (Matrix.piKronecker fun _ : Fin k ↦ Q) = 1 := by
+    rw [Matrix.piKronecker_mul, hQQ, Matrix.piKronecker_one]
   simpa only [blockOp_ketLeftMul] using
     strictlyEquivalentUnderSymmetry_iff_ketLeftMul (S.block k) (T.block k)
-      (MPSTensor.blockKron k Q) hQk hQQk (hST k hk) (U.blockOp k) (V.blockOp k)
+      (Matrix.piKronecker fun _ : Fin k ↦ Q) hQk hQQk (hST k hk) (U.blockOp k) (V.blockOp k)
 
 end MPOTensor

@@ -397,7 +397,8 @@ theorem IsPureCanonical.stringOrder_tfae
       IsLocalSymmetry A u Λ,
       spectralRadius ℂ
         (Module.End.toContinuousLinearMap Mat (twistedTransferMap A u)) = 1,
-      ∀ N, blockKron N u * stationaryBlockDensity A Λ N * (blockKron N u)ᴴ =
+      ∀ N, (Matrix.piKronecker fun _ : Fin N ↦ u) * stationaryBlockDensity A Λ N *
+        (Matrix.piKronecker fun _ : Fin N ↦ u)ᴴ =
         stationaryBlockDensity A Λ N
     ] := by
   have := h.neZero
@@ -460,7 +461,8 @@ theorem IsPureCanonical.stringOrder_iff_stationaryBlockDensity_invariant
     {A : MPSTensor d D} {Λ : Mat} (h : IsPureCanonical A Λ)
     {u : Matrix (Fin d) (Fin d) ℂ} (hu : u * uᴴ = 1) :
     HasStringOrder A u Λ ↔
-      ∀ N, blockKron N u * stationaryBlockDensity A Λ N * (blockKron N u)ᴴ =
+      ∀ N, (Matrix.piKronecker fun _ : Fin N ↦ u) * stationaryBlockDensity A Λ N *
+        (Matrix.piKronecker fun _ : Fin N ↦ u)ᴴ =
         stationaryBlockDensity A Λ N :=
   (h.stringOrder_tfae hu).out 1 6
 
@@ -529,7 +531,8 @@ theorem IsPureCanonical.projectiveBlockStringOrder_tfae
           twistedTransferMap A u V = μ • V,
       ∃ u : Matrix (Fin d) (Fin d) ℂ,
         u * uᴴ = 1 ∧ (∀ c : ℂ, u ≠ c • 1) ∧
-          ∀ N, blockKron N u * stationaryBlockDensity A Λ N * (blockKron N u)ᴴ =
+          ∀ N, (Matrix.piKronecker fun _ : Fin N ↦ u) * stationaryBlockDensity A Λ N *
+        (Matrix.piKronecker fun _ : Fin N ↦ u)ᴴ =
             stationaryBlockDensity A Λ N
     ] := by
   tfae_have 1 ↔ 2 := exists_congr fun u => and_congr_right fun hu =>
@@ -587,7 +590,8 @@ theorem IsPureCanonical.exists_physicalHermitianProductStringOrder_iff_exists_de
         HasPhysicalHermitianProductStringOrder A Λ u) ↔
     (∃ u : Matrix (Fin d) (Fin d) ℂ,
       u * uᴴ = 1 ∧ (∀ c : ℂ, u ≠ c • 1) ∧
-        ∀ N, blockKron N u * stationaryBlockDensity A Λ N * (blockKron N u)ᴴ =
+        ∀ N, (Matrix.piKronecker fun _ : Fin N ↦ u) * stationaryBlockDensity A Λ N *
+        (Matrix.piKronecker fun _ : Fin N ↦ u)ᴴ =
           stationaryBlockDensity A Λ N) :=
   h.projectiveBlockStringOrder_tfae.out 1 6
 

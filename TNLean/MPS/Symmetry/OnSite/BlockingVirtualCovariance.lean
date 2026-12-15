@@ -33,19 +33,20 @@ noncomputable def blockUnitaryPhysicalAction
     {G : Type*} [Monoid G] {α : Type*} [Fintype α] [DecidableEq α]
     (U : G →* Matrix.unitaryGroup α ℂ) (L : ℕ) :
     G →* Matrix.unitaryGroup (Fin L → α) ℂ where
-  toFun g := ⟨blockKron L (U g), Matrix.mem_unitaryGroup_iff.mpr
-    (blockKron_mul_conjTranspose L _ (Matrix.mem_unitaryGroup_iff.mp (U g).property))⟩
+  toFun g := ⟨Matrix.piKronecker fun _ : Fin L ↦ (U g : Matrix α α ℂ),
+    Matrix.piKronecker_mem_unitaryGroup fun _ ↦ (U g).property⟩
   map_one' := by
     apply Subtype.ext
-    change blockKron L (U 1 : Matrix α α ℂ) = 1
+    change (Matrix.piKronecker fun _ : Fin L ↦ (U 1 : Matrix α α ℂ)) = 1
     rw [map_one]
-    exact blockKron_one L
+    exact Matrix.piKronecker_one
   map_mul' g h := by
     apply Subtype.ext
-    change blockKron L (U (g * h) : Matrix α α ℂ) =
-      blockKron L (U g) * blockKron L (U h)
+    change (Matrix.piKronecker fun _ : Fin L ↦ (U (g * h) : Matrix α α ℂ)) =
+      (Matrix.piKronecker fun _ : Fin L ↦ (U g : Matrix α α ℂ)) *
+        (Matrix.piKronecker fun _ : Fin L ↦ (U h : Matrix α α ℂ))
     rw [map_mul]
-    exact blockKron_mul L _ _
+    exact (Matrix.piKronecker_mul _ _).symm
 
 /-- A unitary projective virtual action implements the blocked on-site
 symmetry with exactly the same factor system. Source context:

@@ -71,8 +71,8 @@ Source: arXiv:1010.3732, lines 589--594. -/
 theorem continuous_positivePhysicalDeformation [Finite α] (Q : Matrix α α ℂ) :
     Continuous (positivePhysicalDeformation Q) := by
   have : Fintype α := Fintype.ofFinite α
-  exact (continuous_subtype_val.smul continuous_const).add
-    ((continuous_const.sub continuous_subtype_val).smul continuous_const)
+  exact (continuous_subtypeVal.smul continuous_const).add
+    ((continuous_const.sub continuous_subtypeVal).smul continuous_const)
 
 /-- Invertibility holds throughout the affine positive path.
 Source: arXiv:1010.3732, lines 589--594. -/
@@ -124,9 +124,9 @@ Source: arXiv:1010.3732, the definition of \(\Lambda_\gamma\) at lines 615--617.
 theorem continuous_blockKron_family
     {X : Type*} [TopologicalSpace X] (M : X → Matrix α α ℂ)
     (hM : Continuous M) (L : ℕ) :
-    Continuous fun x => blockKron L (M x) :=
+    Continuous fun x => Matrix.piKronecker fun _ : Fin L ↦ M x :=
   continuous_matrix fun σ τ => by
-    simpa only [blockKron_apply] using
+    simpa only [Matrix.piKronecker_apply] using
       continuous_finsetProd Finset.univ (fun n _ => hM.matrix_elem (σ n) (τ n))
 
 /-- The positive interaction obtained by inverse physical conjugation is a
@@ -206,9 +206,9 @@ theorem positiveDeformedParentInteraction_eq {D : ℕ}
     (Q : Matrix α α ℂ) (hQ : Q.PosDef) (A : MPTensor α (Fin D))
     (γ : unitInterval) :
     positiveDeformedParentInteraction Q A γ =
-      blockKron 2 (positivePhysicalDeformation Q γ)⁻¹ *
+      (Matrix.piKronecker fun _ : Fin 2 ↦ (positivePhysicalDeformation Q γ)⁻¹) *
         LinearMap.toMatrix' (parentInteraction A 2) *
-          blockKron 2 (positivePhysicalDeformation Q γ)⁻¹ := by
+          (Matrix.piKronecker fun _ : Fin 2 ↦ (positivePhysicalDeformation Q γ)⁻¹) := by
   rw [positiveDeformedParentInteraction, deformedInteraction,
     (positivePhysicalDeformation_posDef Q hQ γ).isHermitian.inv]
 

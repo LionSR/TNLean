@@ -132,7 +132,7 @@ theorem clusterTensorRMP_physicalStringOrderParam_eq_zero
       x y (-pauliX) N = 0 := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hN
   rw [physicalStringOrderParam, twistedTransferIter, pow_add]
-  simp only [Module.End.mul_apply, pow_two, clusterTensorRMP_twist_twice_endpoint,
+  simp only [mul_apply_eq_comp, pow_two, clusterTensorRMP_twist_twice_endpoint,
     map_zero, Matrix.mul_zero, Matrix.trace_zero]
 
 /-- The printed twist cannot give physical string order with one-site endpoints.
@@ -214,11 +214,11 @@ lemma clusterStringRight_apply_decode (i j : Fin 4) :
 /-- The blocked physical twist is the tensor square of `-σx`.
 Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
 lemma clusterStringTwist_eq_blockKron :
-    clusterStringTwist = (blockKron 2 (-pauliX)).submatrix
+    clusterStringTwist = (Matrix.piKronecker fun _ : Fin 2 ↦ -pauliX).submatrix
       (finFunctionFinEquiv (m := 2) (n := 2)).symm
       (finFunctionFinEquiv (m := 2) (n := 2)).symm := by
   ext i j
-  simp [blockKron, Matrix.submatrix_apply, Fin.prod_univ_two,
+  simp [Matrix.submatrix_apply, Fin.prod_univ_two,
     clusterString_finFunctionFinEquiv_symm i, clusterString_finFunctionFinEquiv_symm j,
     clusterStringTwist]
 
@@ -255,7 +255,7 @@ theorem clusterTensorRMP_twoSite_physicalStringOrderParam (N : ℕ) :
           (twistedTransferMap clusterBlockedRMP clusterStringRight 1))) = 1 := by
   have hN : twistedTransferIter clusterTensorRMP (-pauliX) N (SpinCover.pauli 1) =
       SpinCover.pauli 1 := by
-    simpa only [twistedTransferIter, Module.End.pow_apply] using
+    simpa only [twistedTransferIter, pow_apply_eq_iterate] using
       Function.iterate_fixed clusterTensorRMP_twistedTransferMap_pauliY N
   rw [clusterBlockedRMP_twistedTransferMap_right, map_neg, hN, map_neg,
     clusterBlockedRMP_twistedTransferMap_left, neg_neg, Matrix.mul_one,
@@ -282,7 +282,7 @@ theorem clusterBlockedRMP_physicalStringOrderParam (N : ℕ) :
       clusterStringLeft clusterStringRight clusterStringTwist N = 1 := by
   have hN : twistedTransferIter clusterBlockedRMP clusterStringTwist N (SpinCover.pauli 1) =
       SpinCover.pauli 1 := by
-    simpa only [twistedTransferIter, Module.End.pow_apply] using
+    simpa only [twistedTransferIter, pow_apply_eq_iterate] using
       Function.iterate_fixed clusterBlockedRMP_twistedTransferMap_pauliY N
   rw [physicalStringOrderParam, clusterBlockedRMP_twistedTransferMap_right,
     map_neg, hN, map_neg, clusterBlockedRMP_twistedTransferMap_left, neg_neg,

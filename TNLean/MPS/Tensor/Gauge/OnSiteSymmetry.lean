@@ -165,21 +165,20 @@ theorem gaugeEquiv_twistedTensor_of_injective
 
 /-! ### The Kronecker-power physical action through blocking
 
-For a physical-index operator, the blocked operator `blockKron` acts on the
-blocked physical index by the entrywise product over the decoded sites.  The
-following definitions and lemmas package this lift as a group action and show
-that twisting by it commutes with physical blocking. -/
+For a physical-index operator, `Matrix.piKronecker` acts on the blocked physical index by
+the entrywise product over the decoded sites.  The following definitions and lemmas package
+this lift as a group action and show that twisting by it commutes with physical blocking. -/
 
 /-- The on-site representation lifted to the blocked physical space by the
 Kronecker power of each group element's physical action. -/
 noncomputable def blockKronAction (L : ℕ) (U : G →* Matrix α α ℂ) :
     G →* Matrix (Fin L → α) (Fin L → α) ℂ where
-  toFun g := blockKron L (U g)
-  map_one' := by rw [map_one, blockKron_one]
-  map_mul' g h := by rw [map_mul, blockKron_mul]
+  toFun g := Matrix.piKronecker fun _ : Fin L ↦ U g
+  map_one' := by rw [map_one]; exact Matrix.piKronecker_one
+  map_mul' g h := by rw [map_mul, ← Matrix.piKronecker_mul]
 
 @[simp] lemma blockKronAction_apply (L : ℕ) (U : G →* Matrix α α ℂ) (g : G) :
-    blockKronAction L U g = blockKron L (U g) := rfl
+    blockKronAction L U g = Matrix.piKronecker fun _ : Fin L ↦ U g := rfl
 
 /-- Twisting by `blockKronAction` agrees with blocking the twisted tensor:
 `twistedTensor (Kraus.block A L) (blockKronAction L U) g = Kraus.block

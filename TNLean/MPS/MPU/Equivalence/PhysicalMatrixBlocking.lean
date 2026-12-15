@@ -32,10 +32,10 @@ theorem reindex_piKronecker_blockKron
     (Q : Matrix α α ℂ) (N k : ℕ) :
     Matrix.reindex (Kraus.blockConfigEquiv α N k).symm
         (Kraus.blockConfigEquiv α N k).symm (Matrix.piKronecker fun _ : Fin (N * k) ↦ Q) =
-      (Matrix.piKronecker fun _ : Fin N ↦ (MPSTensor.blockKron k Q)) := by
+      (Matrix.piKronecker fun _ : Fin N ↦ (Matrix.piKronecker fun _ : Fin k ↦ Q)) := by
   symm
   exact Matrix.ext fun σ τ => by
-    simpa [Matrix.piKronecker_apply, MPSTensor.blockKron_apply, Matrix.reindex_apply,
+    simpa [Matrix.piKronecker_apply, Matrix.reindex_apply,
       Kraus.blockConfigEquiv_apply, Fintype.prod_prod_type] using
       (finProdFinEquiv.prod_comp (fun v : Fin (N * k) =>
         Q (Kraus.blockConfigEquiv α N k σ v)
@@ -89,7 +89,7 @@ Source: arXiv:1703.09188, blocking at lines 297--305. -/
 theorem blockedDaggerWithPhysicalMatrix_eq
     (Q : Matrix α α ℂ) (k : ℕ) :
     blockedDaggerWithPhysicalMatrix Q k =
-      daggerWithPhysicalMatrix (MPSTensor.blockKron k Q) := by
+      daggerWithPhysicalMatrix (Matrix.piKronecker fun _ : Fin k ↦ Q) := by
   apply symmetry_eq
   · rfl
   · intro N X
@@ -105,7 +105,7 @@ Source: arXiv:1703.09188, blocking at lines 297--305. -/
 theorem blockedTransposeWithPhysicalMatrix_eq
     (Q : Matrix α α ℂ) (k : ℕ) :
     blockedTransposeWithPhysicalMatrix Q k =
-      transposeWithPhysicalMatrix (MPSTensor.blockKron k Q) := by
+      transposeWithPhysicalMatrix (Matrix.piKronecker fun _ : Fin k ↦ Q) := by
   apply symmetry_eq
   · rfl
   · intro N X
@@ -121,7 +121,7 @@ Source: arXiv:1703.09188, `def:equivalent-symmetry`, line 1366. -/
 theorem daggerWithPhysicalMatrix_block (Q : Matrix α α ℂ)
     {k : ℕ} (hk : 0 < k) :
     (daggerWithPhysicalMatrix Q).block k =
-      daggerWithPhysicalMatrix (MPSTensor.blockKron k Q) := by
+      daggerWithPhysicalMatrix (Matrix.piKronecker fun _ : Fin k ↦ Q) := by
   calc
     _ = blockedDaggerWithPhysicalMatrix Q k := by
       apply symmetry_eq
@@ -136,7 +136,7 @@ Source: arXiv:1703.09188, `def:equivalent-symmetry`, line 1366. -/
 theorem transposeWithPhysicalMatrix_block (Q : Matrix α α ℂ)
     {k : ℕ} (hk : 0 < k) :
     (transposeWithPhysicalMatrix Q).block k =
-      transposeWithPhysicalMatrix (MPSTensor.blockKron k Q) := by
+      transposeWithPhysicalMatrix (Matrix.piKronecker fun _ : Fin k ↦ Q) := by
   calc
     _ = blockedTransposeWithPhysicalMatrix Q k := by
       apply symmetry_eq

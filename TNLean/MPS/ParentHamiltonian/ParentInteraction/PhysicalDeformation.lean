@@ -28,7 +28,7 @@ the periodic chain.
 
 ## Main definitions
 
-* `MPSTensor.blockKron` — the tensor power \(\Lambda^{\otimes L}\) of an on-site map,
+* `Matrix.piKronecker` — the tensor power \(\Lambda^{\otimes L}\) of an on-site map,
   as a matrix on \(L\)-site configurations.
 * `MPSTensor.IsParentInteraction` — a parent interaction in the sense of the source
   definition, lines 1996--1999: a hermitian positive semidefinite operator whose kernel is
@@ -60,33 +60,25 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 /-! ### The tensor power of an on-site map
 
 The tensor power \(\Lambda^{\otimes L}\) of an on-site map \(\Lambda\), as a matrix on
-\(L\)-site configurations, is the blocked Kronecker lift `blockKron L Λ`:
+\(L\)-site configurations, is the constant-family Kronecker product
+`Matrix.piKronecker fun _ : Fin L ↦ Λ`:
 \((\Lambda^{\otimes L})_{\sigma,\tau} = \prod_{n} \Lambda_{\sigma_n \tau_n}\). This is the map
 written \(\Lambda^{\otimes k}\) and \(R^{\otimes N}\) in arXiv:2011.12127, lines 2035--2037 and
 2190--2192. -/
 
-omit [DecidableEq α] [Fintype α] in
-/-- The tensor power is the constant-family finite Kronecker product
-\(\bigotimes_{n<L}\Lambda\); the algebra of the latter is in
-`QICLean/Algebra/Kronecker/FiniteKroneckerProduct.lean`. -/
-lemma blockKron_eq_piKronecker (L : ℕ) (Λ : Matrix α α ℂ) :
-    blockKron L Λ = Matrix.piKronecker fun _ : Fin L => Λ := by
-  ext σ τ
-  simp [blockKron, Matrix.piKronecker_apply]
-
 /-- For an invertible on-site map, the tensor power of the inverse is a left inverse of the
 tensor power. -/
 lemma blockKron_inv_mul (L : ℕ) {Λ : Matrix α α ℂ} (hΛ : IsUnit Λ) :
-    blockKron L Λ⁻¹ * blockKron L Λ = 1 := by
-  rw [← blockKron_mul, Matrix.nonsing_inv_mul Λ ((Matrix.isUnit_iff_isUnit_det Λ).1 hΛ),
-    blockKron_one]
+    (Matrix.piKronecker fun _ : Fin L ↦ Λ⁻¹) * (Matrix.piKronecker fun _ : Fin L ↦ Λ) = 1 := by
+  rw [Matrix.piKronecker_mul, Matrix.nonsing_inv_mul Λ ((Matrix.isUnit_iff_isUnit_det Λ).1 hΛ),
+    Matrix.piKronecker_one]
 
 /-- For an invertible on-site map, the tensor power of the inverse is a right inverse of the
 tensor power. -/
 lemma blockKron_mul_inv (L : ℕ) {Λ : Matrix α α ℂ} (hΛ : IsUnit Λ) :
-    blockKron L Λ * blockKron L Λ⁻¹ = 1 := by
-  rw [← blockKron_mul, Matrix.mul_nonsing_inv Λ ((Matrix.isUnit_iff_isUnit_det Λ).1 hΛ),
-    blockKron_one]
+    (Matrix.piKronecker fun _ : Fin L ↦ Λ) * (Matrix.piKronecker fun _ : Fin L ↦ Λ⁻¹) = 1 := by
+  rw [Matrix.piKronecker_mul, Matrix.mul_nonsing_inv Λ ((Matrix.isUnit_iff_isUnit_det Λ).1 hΛ),
+    Matrix.piKronecker_one]
 
 /-- The matrix product vector of the deformed tensor is the tensor power applied to the
 original matrix product vector: \(\ket{\psi'} = \Lambda^{\otimes N}\ket{\psi}\), arXiv:2011.12127,
@@ -94,10 +86,10 @@ line 2036. -/
 theorem mpv_rotatePhysical_eq_toLin' (Λ : Matrix α α ℂ) (A : MPTensor α (Fin D))
     (N : ℕ) :
     (mpv (rotatePhysical Λ A) : NSiteSpace α N) =
-      Matrix.toLin' (blockKron N Λ) (mpv A : NSiteSpace α N) := by
+      Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ) (mpv A : NSiteSpace α N) := by
   ext s
   rw [mpv_rotatePhysical]
-  simp [Matrix.toLin'_apply, Matrix.mulVec, dotProduct]
+  simp [Matrix.mulVec, dotProduct]
 
 /-! ### The local ground space of the deformed tensor -/
 
@@ -106,9 +98,8 @@ map of the original tensor. -/
 theorem groundSpaceMap_rotatePhysical (Λ : Matrix α α ℂ) (A : MPTensor α (Fin D))
     (L : ℕ) (X : Matrix (Fin D) (Fin D) ℂ) :
     groundSpaceMap (rotatePhysical Λ A) L X =
-      Matrix.toLin' (blockKron L Λ) (groundSpaceMap A L X) := by
-  simpa only [blockKron_eq_piKronecker,
-      Matrix.toLin'_apply] using groundSpaceMap_rotatePhysical_rectangular Λ A L X
+      Matrix.toLin' (Matrix.piKronecker fun _ : Fin L ↦ Λ) (groundSpaceMap A L X) := by
+  exact groundSpaceMap_rotatePhysical_rectangular Λ A L X
 
 /-- The local ground space of the deformed tensor is the image of the local ground space of
 the original tensor under the tensor power: \(\mathcal G_L(\Lambda A) =
@@ -118,9 +109,8 @@ arXiv:2011.12127, lines 2035--2037, at the level of local ground spaces; no inve
 theorem groundSpace_rotatePhysical (Λ : Matrix α α ℂ) (A : MPTensor α (Fin D))
     (L : ℕ) :
     groundSpace (rotatePhysical Λ A) L =
-      (groundSpace A L).map (Matrix.toLin' (blockKron L Λ)) := by
-  simpa only [blockKron_eq_piKronecker] using
-    groundSpace_rotatePhysical_rectangular Λ A L
+      (groundSpace A L).map (Matrix.toLin' (Matrix.piKronecker fun _ : Fin L ↦ Λ)) :=
+  groundSpace_rotatePhysical_rectangular Λ A L
 
 /-- The Hilbert-space realization of the local ground space of the deformed tensor is the
 image under the tensor power of the realization for the original tensor. -/
@@ -128,9 +118,8 @@ theorem map_groundSpace_rotatePhysical (Λ : Matrix α α ℂ) (A : MPTensor α 
     (L : ℕ) :
     ((groundSpace (rotatePhysical Λ A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
       ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map (Matrix.toEuclideanLin
-          (blockKron L Λ)) := by
-  simpa only [blockKron_eq_piKronecker] using
-    map_groundSpace_rotatePhysical_rectangular Λ A L
+          (Matrix.piKronecker fun _ : Fin L ↦ Λ)) :=
+  map_groundSpace_rotatePhysical_rectangular Λ A L
 
 /-! ### The deformed parent interaction -/
 
@@ -149,15 +138,16 @@ structure IsParentInteraction (A : MPTensor α (Fin D)) (L : ℕ)
 arXiv:2011.12127, lines 2190--2192, and equation deformed-parent-1 at lines 2033--2035. -/
 noncomputable def deformedInteraction (L : ℕ) (Λ : Matrix α α ℂ)
     (h : Matrix (Fin L → α) (Fin L → α) ℂ) : Matrix (Fin L → α) (Fin L → α) ℂ :=
-  blockKron L (Λ⁻¹)ᴴ * h * blockKron L Λ⁻¹
+  (Matrix.piKronecker fun _ : Fin L ↦ (Λ⁻¹)ᴴ) * h * (Matrix.piKronecker fun _ : Fin L ↦ Λ⁻¹)
 
 /-- The operator of the deformed interaction is the operator of the interaction between the
 operators of the two tensor powers. -/
 theorem toEuclideanLin_deformedInteraction (L : ℕ) (Λ : Matrix α α ℂ)
     (h : Matrix (Fin L → α) (Fin L → α) ℂ) :
     Matrix.toEuclideanLin (deformedInteraction L Λ h) =
-      Matrix.toEuclideanLin (blockKron L (Λ⁻¹)ᴴ) ∘ₗ Matrix.toEuclideanLin h ∘ₗ
-        Matrix.toEuclideanLin (blockKron L Λ⁻¹) := by
+      Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ (Λ⁻¹)ᴴ) ∘ₗ
+        Matrix.toEuclideanLin h ∘ₗ
+        Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ Λ⁻¹) := by
   rw [deformedInteraction, Matrix.mul_assoc]
   simp only [Matrix.toEuclideanLin, Matrix.toLpLin_mul_same]
 
@@ -166,17 +156,17 @@ the conjugate \(S^\dagger h S\) with \(S = (\Lambda^{-1})^{\otimes L}\). -/
 theorem posSemidef_deformedInteraction (L : ℕ) (Λ : Matrix α α ℂ)
     {h : Matrix (Fin L → α) (Fin L → α) ℂ} (hh : h.PosSemidef) :
     (deformedInteraction L Λ h).PosSemidef := by
-  rw [deformedInteraction, ← blockKron_conjTranspose]
+  rw [deformedInteraction, ← Matrix.conjTranspose_piKronecker]
   exact hh.conjTranspose_mul_mul_same _
 
 /-- Composition of the Hilbert-space maps of two tensor powers is the map of the tensor
 power of the product. -/
 lemma toEuclideanLin_blockKron_mul_apply (L : ℕ) (Λ Λ' : Matrix α α ℂ)
     (v : EuclideanSpace ℂ (Fin L → α)) :
-    Matrix.toEuclideanLin (blockKron L Λ)
-        (Matrix.toEuclideanLin (blockKron L Λ') v) =
-      Matrix.toEuclideanLin (blockKron L (Λ * Λ')) v := by
-  rw [blockKron_mul, Matrix.toEuclideanLin, Matrix.toLpLin_mul_same]
+    Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ Λ)
+        (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ Λ') v) =
+      Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ Λ * Λ') v := by
+  rw [← Matrix.piKronecker_mul, Matrix.toEuclideanLin, Matrix.toLpLin_mul_same]
   rfl
 
 /-- The kernel of the deformed interaction is the local ground space of the deformed
@@ -189,23 +179,23 @@ theorem ker_toEuclideanLin_deformedInteraction (L : ℕ) {Λ : Matrix α α ℂ}
       ((groundSpace (rotatePhysical Λ A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   have hdet : IsUnit Λ.det := (Matrix.isUnit_iff_isUnit_det Λ).1 hΛ
   have hleft : ∀ v : EuclideanSpace ℂ (Fin L → α),
-      Matrix.toEuclideanLin (blockKron L Λ)
-        (Matrix.toEuclideanLin (blockKron L Λ⁻¹) v) = v := by
+      Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ Λ)
+        (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ Λ⁻¹) v) = v := by
     intro v
     rw [toEuclideanLin_blockKron_mul_apply, Matrix.mul_nonsing_inv Λ hdet,
-      blockKron_one, Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply]
+      Matrix.piKronecker_one, Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply]
   have hright : ∀ v : EuclideanSpace ℂ (Fin L → α),
-      Matrix.toEuclideanLin (blockKron L Λ⁻¹)
-        (Matrix.toEuclideanLin (blockKron L Λ) v) = v := by
+      Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ Λ⁻¹)
+        (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ Λ) v) = v := by
     intro v
     rw [toEuclideanLin_blockKron_mul_apply, Matrix.nonsing_inv_mul Λ hdet,
-      blockKron_one, Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply]
+      Matrix.piKronecker_one, Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply]
   have hadj : ∀ v : EuclideanSpace ℂ (Fin L → α),
-      Matrix.toEuclideanLin (blockKron L Λᴴ)
-        (Matrix.toEuclideanLin (blockKron L (Λ⁻¹)ᴴ) v) = v := by
+      Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ Λᴴ)
+        (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ (Λ⁻¹)ᴴ) v) = v := by
     intro v
     rw [toEuclideanLin_blockKron_mul_apply, ← Matrix.conjTranspose_mul,
-      Matrix.nonsing_inv_mul Λ hdet, Matrix.conjTranspose_one, blockKron_one,
+      Matrix.nonsing_inv_mul Λ hdet, Matrix.conjTranspose_one, Matrix.piKronecker_one,
       Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply]
   rw [map_groundSpace_rotatePhysical, ← hker]
   ext v
@@ -213,8 +203,8 @@ theorem ker_toEuclideanLin_deformedInteraction (L : ℕ) {Λ : Matrix α α ℂ}
     Submodule.mem_map]
   constructor
   · intro hv
-    refine ⟨Matrix.toEuclideanLin (blockKron L Λ⁻¹) v, ?_, hleft v⟩
-    have hzero := congrArg (Matrix.toEuclideanLin (blockKron L Λᴴ)) hv
+    refine ⟨Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ Λ⁻¹) v, ?_, hleft v⟩
+    have hzero := congrArg (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ Λᴴ)) hv
     rw [hadj, map_zero] at hzero
     simpa [LinearMap.mem_ker] using hzero
   · rintro ⟨u, hu, rfl⟩
@@ -295,8 +285,8 @@ over the sites outside the window.  This is the factorization behind the operato
 arXiv:2011.12127, lines 2035--2037. -/
 theorem cyclicRestrictₗ_toLin'_blockKron {N L : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (i : Fin N) (τ : Fin N → α) (Λ : Matrix α α ℂ) (φ : NSiteSpace α N) :
-    cyclicRestrictₗ hN L i τ (Matrix.toLin' (blockKron N Λ) φ) =
-      Matrix.toLin' (blockKron L Λ)
+    cyclicRestrictₗ hN L i τ (Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ) φ) =
+      Matrix.toLin' (Matrix.piKronecker fun _ : Fin L ↦ Λ)
         (∑ ω : (Fin N → α),
           (if extractWindow L i ω = extractWindow L i τ then
             ∏ k ∈ (cyclicWindowSupport N L i)ᶜ, Λ (τ k) (ω k) else 0) •
@@ -320,8 +310,10 @@ theorem cyclicRestrictₗ_toLin'_blockKron {N L : ℕ} (hN : 0 < N) (hLN : L ≤
             F (extractWindow L i ω) (replaceWindow L hLN i ω σ') :=
           Fintype.sum_prod_type'
             fun σ' ω => F (extractWindow L i ω) (replaceWindow L hLN i ω σ')
-  simp only [cyclicRestrictₗ_apply, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
-    blockKron_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hcfg]
+  change cyclicRestrictₗ hN L i τ ((Matrix.piKronecker fun _ : Fin N ↦ Λ) *ᵥ φ) σ =
+    ((Matrix.piKronecker fun _ : Fin L ↦ Λ) *ᵥ _) σ
+  simp only [cyclicRestrictₗ_apply, Matrix.mulVec, dotProduct,
+    Matrix.piKronecker_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hcfg]
   simp only [Finset.mul_sum]
   rw [key]
   simp only [extractWindow_replaceWindow, replaceWindow_replaceWindow_same,
@@ -348,7 +340,7 @@ theorem cyclicRestrictₗ_toLin'_blockKron {N L : ℕ} (hN : 0 < N) (hLN : L ≤
 the deformed tensor \(\Lambda A\).  No invertibility of \(\Lambda\) is needed. -/
 theorem map_chainGroundSpace_le_chainGroundSpace_rotatePhysical
     (Λ : Matrix α α ℂ) (A : MPTensor α (Fin D)) (L N : ℕ) :
-    (chainGroundSpace A L N).map (Matrix.toLin' (blockKron N Λ)) ≤
+    (chainGroundSpace A L N).map (Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ)) ≤
       chainGroundSpace (rotatePhysical Λ A) L N := by
   intro ψ hψ
   obtain ⟨φ, hφ, rfl⟩ := Submodule.mem_map.1 hψ
@@ -371,16 +363,19 @@ ground space of the original tensor under \(R^{\otimes N}\). -/
 theorem chainGroundSpace_rotatePhysical {Λ : Matrix α α ℂ} (hΛ : IsUnit Λ)
     (A : MPTensor α (Fin D)) (L N : ℕ) :
     chainGroundSpace (rotatePhysical Λ A) L N =
-      (chainGroundSpace A L N).map (Matrix.toLin' (blockKron N Λ)) := by
+      (chainGroundSpace A L N).map (Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ)) := by
   refine le_antisymm ?_ (map_chainGroundSpace_le_chainGroundSpace_rotatePhysical Λ A L N)
   have hdet : IsUnit Λ.det := (Matrix.isUnit_iff_isUnit_det Λ).1 hΛ
   have hinv := map_chainGroundSpace_le_chainGroundSpace_rotatePhysical Λ⁻¹
     (rotatePhysical Λ A) L N
   rw [rotatePhysical_rotatePhysical, Matrix.nonsing_inv_mul Λ hdet, rotatePhysical_one] at hinv
   intro ψ hψ
-  refine ⟨Matrix.toLin' (blockKron N Λ⁻¹) ψ, hinv (Submodule.mem_map_of_mem hψ), ?_⟩
-  rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, blockKron_mul_inv N hΛ,
-    Matrix.toLin'_one, LinearMap.id_apply]
+  refine ⟨Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ⁻¹) ψ,
+    hinv (Submodule.mem_map_of_mem hψ), ?_⟩
+  change ((Matrix.piKronecker fun _ : Fin N ↦ Λ).mulVecLin ∘ₗ
+      (Matrix.piKronecker fun _ : Fin N ↦ Λ⁻¹).mulVecLin) ψ = ψ
+  rw [← Matrix.mulVecLin_mul, blockKron_mul_inv N hΛ,
+    Matrix.mulVecLin_one, LinearMap.id_apply]
 
 /-- The ground spaces of the parent Hamiltonians of \(\ket\psi\) and
 \(\ket{\psi'} = R^{\otimes N}\ket\psi\) correspond one-to-one through \(R^{\otimes N}\)
@@ -392,7 +387,7 @@ theorem ker_hamiltonian_parentRingInteraction_rotatePhysical {Λ : Matrix α α 
     haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker (Matrix.toLin' (parentRingInteraction (rotatePhysical Λ A) L N).hamiltonian) =
       (LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian)).map
-        (Matrix.toLin' (blockKron N Λ)) := by
+        (Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ)) := by
   rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN hLN,
     ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN hLN,
     chainGroundSpace_rotatePhysical hΛ]
@@ -401,10 +396,16 @@ theorem ker_hamiltonian_parentRingInteraction_rotatePhysical {Λ : Matrix α α 
 \(N\)-site space. -/
 noncomputable def blockKronEquiv (N : ℕ) {Λ : Matrix α α ℂ}
     (hΛ : IsUnit Λ) : NSiteSpace α N ≃ₗ[ℂ] NSiteSpace α N :=
-  LinearEquiv.ofLinearMap (Matrix.toLin' (blockKron N Λ))
-    (Matrix.toLin' (blockKron N Λ⁻¹))
-    (by rw [← Matrix.toLin'_mul, blockKron_mul_inv N hΛ, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, blockKron_inv_mul N hΛ, Matrix.toLin'_one])
+  LinearEquiv.ofLinearMap (Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ))
+    (Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ⁻¹))
+    (by
+      change (Matrix.piKronecker fun _ : Fin N ↦ Λ).mulVecLin ∘ₗ
+        (Matrix.piKronecker fun _ : Fin N ↦ Λ⁻¹).mulVecLin = LinearMap.id
+      rw [← Matrix.mulVecLin_mul, blockKron_mul_inv N hΛ, Matrix.mulVecLin_one])
+    (by
+      change (Matrix.piKronecker fun _ : Fin N ↦ Λ⁻¹).mulVecLin ∘ₗ
+        (Matrix.piKronecker fun _ : Fin N ↦ Λ).mulVecLin = LinearMap.id
+      rw [← Matrix.mulVecLin_mul, blockKron_inv_mul N hΛ, Matrix.mulVecLin_one])
 
 /-- arXiv:2011.12127, lines 2037--2038: if the parent Hamiltonian of \(A\) has a unique
 ground state, then so does the parent Hamiltonian of the deformed tensor \(\Lambda A\), since
@@ -414,8 +415,9 @@ space of \(\Lambda A\) is the line through the nonzero vector \(\Lambda^{\otimes
 theorem chainGroundSpace_rotatePhysical_eq_span
     {Λ : Matrix α α ℂ} (hΛ : IsUnit Λ) {A : MPTensor α (Fin D)} {L N : ℕ}
     {ψ : NSiteSpace α N} (hA : chainGroundSpace A L N = ℂ ∙ ψ ∧ ψ ≠ 0) :
-    chainGroundSpace (rotatePhysical Λ A) L N = ℂ ∙ Matrix.toLin' (blockKron N Λ) ψ ∧
-      Matrix.toLin' (blockKron N Λ) ψ ≠ 0 := by
+    chainGroundSpace (rotatePhysical Λ A) L N =
+        ℂ ∙ Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ) ψ ∧
+      Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ) ψ ≠ 0 := by
   refine ⟨?_, (blockKronEquiv N hΛ).map_ne_zero_iff.mpr hA.2⟩
   rw [chainGroundSpace_rotatePhysical hΛ, hA.1, Submodule.map_span, Set.image_singleton]
 

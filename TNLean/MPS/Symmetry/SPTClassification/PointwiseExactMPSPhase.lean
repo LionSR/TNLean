@@ -142,9 +142,11 @@ def IsSamePointwiseExactMPSGappedPhase {G : Type} [Group G] {d₀ d₁ D₀ D₁
     ∃ E₁ : Matrix (Fin m) (Fin k → Fin d₁) ℂ,
     E₀ᴴ * E₀ = 1 ∧ E₁ᴴ * E₁ = 1 ∧ E₀ᴴ * E₁ = 0 ∧
     (∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E₀ =
-      E₀ * (χ₀ g • blockKron k (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ))) ∧
+      E₀ * (χ₀ g • Matrix.piKronecker fun _ : Fin k ↦
+        (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ))) ∧
     (∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E₁ =
-      E₁ * (χ₁ g • blockKron k (U₁ g : Matrix (Fin d₁) (Fin d₁) ℂ))) ∧
+      E₁ * (χ₁ g • Matrix.piKronecker fun _ : Fin k ↦
+        (U₁ g : Matrix (Fin d₁) (Fin d₁) ℂ))) ∧
     ∃ P : SymmetricGappedInteractionPath U
       (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₀ (Kraus.block A₀ k)) 2))
       (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₁ (Kraus.block A₁ k)) 2)),
@@ -193,7 +195,7 @@ theorem IsSamePointwiseExactMPSGappedPhase.of_smul_left {G : Type} [Group G] {d�
     hE₀, hE₁, hEorth, fun g ↦ ?_, hCov₁, P, hQ⟩
   · simp [hχ₀, hχ]
   · have hχne : χ g ≠ 0 := Complex.ne_zero_of_norm_eq_one (hχ g)
-    rw [hCov₀ g, hU g, blockKron_smul, smul_smul]
+    rw [hCov₀ g, hU g, Matrix.piKronecker_smul, Fintype.card_fin, smul_smul]
     congr 2
     simp only [MonoidHom.mul_apply, MonoidHom.pow_apply, MonoidHom.comp_apply,
       invMonoidHom_apply, inv_pow]
@@ -735,7 +737,7 @@ theorem IsSamePointwiseExactMPSGappedPhase.cohomologousTo
     intro g i
     have hχne : χ₀ g ≠ 0 := norm_ne_zero_iff.mp (by rw [hχ₀]; exact one_ne_zero)
     have hMatrix : ((χ₀ g)⁻¹ • (U g : Matrix (Fin m) (Fin m) ℂ)) * E₀ =
-        E₀ * blockKron k (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ) := by
+        E₀ * Matrix.piKronecker fun _ : Fin k ↦ (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ) := by
       rw [Matrix.smul_mul, hCov₀ g, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hχne, one_smul]
     have hBlocked := twistedTensor_block_eq_gauge
       (U := (Matrix.unitaryGroup (Fin d₀) ℂ).subtype.comp U₀) (g := g) (R := ρ₀.X (g⁻¹)) (hρ₀ g) k
@@ -753,7 +755,7 @@ theorem IsSamePointwiseExactMPSGappedPhase.cohomologousTo
     intro g i
     have hχne : χ₁ g ≠ 0 := norm_ne_zero_iff.mp (by rw [hχ₁]; exact one_ne_zero)
     have hMatrix : ((χ₁ g)⁻¹ • (U g : Matrix (Fin m) (Fin m) ℂ)) * E₁ =
-        E₁ * blockKron k (U₁ g : Matrix (Fin d₁) (Fin d₁) ℂ) := by
+        E₁ * Matrix.piKronecker fun _ : Fin k ↦ (U₁ g : Matrix (Fin d₁) (Fin d₁) ℂ) := by
       rw [Matrix.smul_mul, hCov₁ g, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hχne, one_smul]
     have hBlocked := twistedTensor_block_eq_gauge
       (U := (Matrix.unitaryGroup (Fin d₁) ℂ).subtype.comp U₁) (g := g) (R := ρ₁.X (g⁻¹)) (hρ₁ g) k

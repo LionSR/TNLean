@@ -148,7 +148,7 @@ theorem trace_stationaryBlockDensity_eq_one (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛtr : Matrix.trace Λ = 1)
     (hNorm : Kraus.mapLM A 1 = 1) (N : ℕ) :
     Matrix.trace (stationaryBlockDensity A Λ N) = 1 := by
-  rw [trace_stationaryBlockDensity, Module.End.pow_apply, Function.iterate_fixed hNorm,
+  rw [trace_stationaryBlockDensity, pow_apply_eq_iterate, Function.iterate_fixed hNorm,
     Matrix.mul_one, hΛtr]
 
 /-- Physical rotation conjugates each physical density by the corresponding
@@ -157,7 +157,8 @@ theorem stationaryBlockDensity_rotatePhysical
     (A : MPSTensor d D) (Λ : Matrix (Fin D) (Fin D) ℂ)
     (u : Matrix (Fin d) (Fin d) ℂ) (N : ℕ) :
     stationaryBlockDensity (rotatePhysical u A) Λ N =
-      blockKron N u * stationaryBlockDensity A Λ N * (blockKron N u)ᴴ := by
+      (Matrix.piKronecker fun _ : Fin N ↦ u) * stationaryBlockDensity A Λ N *
+        (Matrix.piKronecker fun _ : Fin N ↦ u)ᴴ := by
   simp only [stationaryBlockDensity, block_rotatePhysical,
     physicalMatrix_rotatePhysical, Matrix.conjTranspose_mul, Matrix.mul_assoc]
 

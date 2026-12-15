@@ -33,7 +33,7 @@ the block of `2^{k+1}` sites.
 
 ## Main declarations
 
-* `MPSTensor.blockKron` (from `TNLean.MPS.Tensor.Physical.Blocking`) — the Kronecker power
+* `Matrix.piKronecker` — the Kronecker power
   `W^{⊗L}` of a rectangular physical map, acting on length-`L` blocks.
 * `MPSTensor.block_rotatePhysical` (from `TNLean.MPS.Tensor.Physical.Blocking`) — blocking commutes
   with physical maps: `(W · C)` blocked `L` times is `W^{⊗L}` applied to `C` blocked `L` times.
@@ -123,14 +123,14 @@ noncomputable def treeIsoMatrix :
       Matrix (Fin (2 ^ (k + 1)) → α) (Fin (D * D)) ℂ
   | 0, _, _, A => polarIsoMatrix (Kraus.block A 2)
   | k + 1, α, _, A =>
-      (blockKron (2 ^ (k + 1)) (polarIsoMatrix (Kraus.block A 2)) *
+      ((Matrix.piKronecker fun _ : Fin (2 ^ (k + 1)) ↦ polarIsoMatrix (Kraus.block A 2)) *
         treeIsoMatrix k (polarPosTensor (Kraus.block A 2))).submatrix (pairRegroupEquiv α k) id
 
 /-- The first layer of the tree for a block of `2^{k+2}` sites is `(V⁽¹⁾)^{⊗2^{k+1}}`, followed
 by the tree of `T₁`. -/
 lemma treeIsoMatrix_succ (k : ℕ) (A : MPTensor α (Fin D)) :
     treeIsoMatrix (k + 1) A =
-      (blockKron (2 ^ (k + 1)) (polarIsoMatrix (Kraus.block A 2)) *
+      ((Matrix.piKronecker fun _ : Fin (2 ^ (k + 1)) ↦ polarIsoMatrix (Kraus.block A 2)) *
         treeIsoMatrix k (polarPosTensor (Kraus.block A 2))).submatrix (pairRegroupEquiv α k) id :=
   rfl
 
@@ -147,9 +147,10 @@ lemma treeSupportMatrix_succ (k : ℕ) (A : MPTensor α (Fin D)) :
 arXiv:2307.01696, eq. (16), with the Supplemental Material, "Proof of Lemma 1 and extension to
 non-normal tensors" (`V†V = Π`). -/
 theorem conjTranspose_blockKron_polarIsoMatrix_mul_self (L : ℕ) (B : MPTensor α (Fin D)) :
-    (blockKron L (polarIsoMatrix B))ᴴ * blockKron L (polarIsoMatrix B) =
-      blockKron L (polarSupportMatrix B) := by
-  rw [blockKron_conjTranspose, ← blockKron_mul,
+    (Matrix.piKronecker fun _ : Fin L ↦ polarIsoMatrix B)ᴴ *
+        (Matrix.piKronecker fun _ : Fin L ↦ polarIsoMatrix B) =
+      Matrix.piKronecker fun _ : Fin L ↦ polarSupportMatrix B := by
+  rw [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul,
     conjTranspose_polarIsoMatrix_mul_polarIsoMatrix]
 
 /-- **Range containment**: the tensor `T` of a positive part `P`, blocked over `L` sites, has
@@ -159,7 +160,7 @@ is the containment `ran B⁽ʲ⁺¹⁾ ⊆ ran Pⱼ ⊗ ran Pⱼ` used in the tr
 arXiv:2307.01696, eq. (16): each layer is applied inside the initial space of the next. -/
 theorem blockKron_polarSupportMatrix_mul_physicalMatrix_block (L : ℕ)
     (B : MPTensor α (Fin D)) :
-    blockKron L (polarSupportMatrix B) *
+    (Matrix.piKronecker fun _ : Fin L ↦ polarSupportMatrix B) *
         physicalMatrix (Kraus.block (polarPosTensor B) L) =
       physicalMatrix (Kraus.block (polarPosTensor B) L) := by
   rw [← physicalMatrix_rotatePhysical, ← block_rotatePhysical,
@@ -168,7 +169,9 @@ theorem blockKron_polarSupportMatrix_mul_physicalMatrix_block (L : ℕ)
 /-- The first layer `(V⁽¹⁾)^{⊗L}` acts inside its initial space on the blocked tensor of `T₁`:
 its Gram matrix fixes that tensor. -/
 private lemma rotatePhysical_blockKron_gram_block (L : ℕ) (B : MPTensor α (Fin D)) :
-    rotatePhysical ((blockKron L (polarIsoMatrix B))ᴴ * blockKron L (polarIsoMatrix B))
+    rotatePhysical
+      ((Matrix.piKronecker fun _ : Fin L ↦ polarIsoMatrix B)ᴴ *
+        (Matrix.piKronecker fun _ : Fin L ↦ polarIsoMatrix B))
       (Kraus.block (polarPosTensor B) L) = Kraus.block (polarPosTensor B) L := by
   apply physicalMatrix_injective
   rw [physicalMatrix_rotatePhysical, conjTranspose_blockKron_polarIsoMatrix_mul_self,
@@ -178,7 +181,8 @@ private lemma rotatePhysical_blockKron_gram_block (L : ℕ) (B : MPTensor α (Fi
 tensor of `T₁`, regrouped along neighbouring pairs. -/
 private lemma block_two_pow_add_two (k : ℕ) (A : MPTensor α (Fin D)) :
     Kraus.block A (2 ^ (k + 1 + 1)) = fun i =>
-      rotatePhysical (blockKron (2 ^ (k + 1)) (polarIsoMatrix (Kraus.block A 2)))
+      rotatePhysical
+        (Matrix.piKronecker fun _ : Fin (2 ^ (k + 1)) ↦ polarIsoMatrix (Kraus.block A 2))
         (Kraus.block (polarPosTensor (Kraus.block A 2)) (2 ^ (k + 1)))
         (pairRegroupEquiv α k i) := by
   funext i

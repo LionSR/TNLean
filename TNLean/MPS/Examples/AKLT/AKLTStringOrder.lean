@@ -179,7 +179,8 @@ theorem akltBlockedZ2Z2Action_unitary (g : Multiplicative (ZMod 2 × ZMod 2)) :
     akltBlockedZ2Z2Action g * (akltBlockedZ2Z2Action g)ᴴ = 1 := by
   simp only [akltBlockedZ2Z2Action, MonoidHom.coe_mk, OneHom.coe_mk, Matrix.conjTranspose_submatrix,
     Matrix.submatrix_mul_equiv, blockKronAction_apply,
-    blockKron_mul_conjTranspose 2 (akltZ2Z2Action g) (aklt_isUnitary_Z2Z2 g),
+    Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul,
+    aklt_isUnitary_Z2Z2 g, Matrix.piKronecker_one,
     Matrix.submatrix_one_equiv]
 
 /-- The blocked AKLT tensor has virtual-boundary nondecay for every element of

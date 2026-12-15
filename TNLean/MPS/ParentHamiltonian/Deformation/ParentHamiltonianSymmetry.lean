@@ -33,16 +33,6 @@ open ManyBody
 
 namespace MPSTensor
 
-/-- The tensor power of a unitary on-site matrix is unitary on the finite
-configuration space. Source: arXiv:1010.3732, Section II.F.2. -/
-theorem blockKron_conjTranspose_mul_self {d : ℕ}
-    {U : Matrix (Fin d) (Fin d) ℂ}
-    (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ) (L : ℕ) :
-    (blockKron L U)ᴴ * blockKron L U = 1 := by
-  rw [blockKron_eq_piKronecker]
-  exact Matrix.IsIsometry.piKronecker
-    (fun _ ↦ (Matrix.mem_unitaryGroup_iff').mp hU)
-
 /-- If physical rotation is an invertible virtual gauge change, the
 finite-window ground space is invariant under the tensor power of the
 physical rotation. Source: arXiv:1010.3732, Section II.F.2. -/
@@ -50,45 +40,10 @@ theorem map_groundSpace_invariant_of_gauge_covariance {d D : ℕ}
     (A : MPSTensor d D) (U : Matrix (Fin d) (Fin d) ℂ)
     (hCov : GaugeEquiv A (rotatePhysical U A)) (L : ℕ) :
     ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map (Matrix.toEuclideanLin
-        (blockKron L U)) =
+        (Matrix.piKronecker fun _ : Fin L ↦ U)) =
       ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   rw [← map_groundSpace_rotatePhysical]
   rw [← hCov.groundSpace_eq L]
-
-/-- In cyclic-window coordinates, the on-site tensor power factors into
-its action on the window and its action on the complementary sites.
-Source: arXiv:1010.3732, Section II.F.2. -/
-theorem blockKron_reindex_windowComplement {d N : ℕ}
-    (U : Matrix (Fin d) (Fin d) ℂ) (L : ℕ) (hLN : L ≤ N) (i : Fin N) :
-    Matrix.reindex (MPOTensor.windowComplementEquiv (d := d) L N hLN i)
-        (MPOTensor.windowComplementEquiv (d := d) L N hLN i)
-        (blockKron N U) =
-      (blockKron L U) ⊗ₖ (blockKron (N - L) U) := by
-  let e := MPOTensor.windowComplementEquiv (d := d) L N hLN i
-  ext ⟨σ, τ⟩ ⟨σ', τ'⟩
-  simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
-    blockKron_apply]
-  rw [prod_cyclicWindow_complement L N hLN i]
-  have hσ := e.apply_symm_apply (σ, τ)
-  have hσ' := e.apply_symm_apply (σ', τ')
-  have hactive (r : Fin L) :
-      e.symm (σ, τ) ⟨(i.val + r.val) % N, Nat.mod_lt _ (Fin.pos i)⟩ = σ r := by
-    change (e (e.symm (σ, τ))).1 r = σ r
-    exact congrFun (congrArg Prod.fst hσ) r
-  have hactive' (r : Fin L) :
-      e.symm (σ', τ') ⟨(i.val + r.val) % N, Nat.mod_lt _ (Fin.pos i)⟩ = σ' r := by
-    change (e (e.symm (σ', τ'))).1 r = σ' r
-    exact congrFun (congrArg Prod.fst hσ') r
-  have hcomp (r : Fin (N - L)) :
-      e.symm (σ, τ) ⟨(i.val + L + r.val) % N, Nat.mod_lt _ (Fin.pos i)⟩ = τ r := by
-    change (e (e.symm (σ, τ))).2 r = τ r
-    exact congrFun (congrArg Prod.snd hσ) r
-  have hcomp' (r : Fin (N - L)) :
-      e.symm (σ', τ') ⟨(i.val + L + r.val) % N, Nat.mod_lt _ (Fin.pos i)⟩ = τ' r := by
-    change (e (e.symm (σ', τ'))).2 r = τ' r
-    exact congrFun (congrArg Prod.snd hσ') r
-  simp only [e] at hactive hactive' hcomp hcomp'
-  simp only [hactive, hactive', hcomp, hcomp']
 
 /-- A local matrix placed on the window of `L` consecutive sites starting at
 `i` (`ManyBody.placeAlong` along `ManyBody.ringWindow`) commutes with the
@@ -97,25 +52,27 @@ tensor power. Source: arXiv:1010.3732, Section II.F.2. -/
 theorem placeAlong_ringWindow_commute_blockKron {d N : ℕ}
     (U : Matrix (Fin d) (Fin d) ℂ) (L : ℕ) (hLN : L ≤ N)
     (i : Fin N) (K : Matrix (Cfg d L) (Cfg d L) ℂ)
-    (hcomm : Commute K (blockKron L U)) :
+    (hcomm : Commute K (Matrix.piKronecker fun _ : Fin L ↦ U)) :
     Commute (placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K)
-      (blockKron N U) := by
+      (Matrix.piKronecker fun _ : Fin N ↦ U) := by
   let e := MPOTensor.windowComplementEquiv (d := d) L N hLN i
   apply (commute_iff_eq _ _).2
   apply (Matrix.reindex e e).injective
   change (Matrix.reindexLinearEquiv ℂ ℂ e e)
-      (placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K * blockKron N U) =
+      (placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K *
+        (Matrix.piKronecker fun _ : Fin N ↦ U)) =
     (Matrix.reindexLinearEquiv ℂ ℂ e e)
-      (blockKron N U * placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K)
+      ((Matrix.piKronecker fun _ : Fin N ↦ U) *
+        placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K)
   rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ e e e,
     ← Matrix.reindexLinearEquiv_mul ℂ ℂ e e e]
   simp only [Matrix.coe_reindexLinearEquiv, e]
   rw [MPOTensor.reindex_placeAlong_ringWindow_windowComplement,
-    blockKron_reindex_windowComplement]
+    MPOTensor.reindex_piKronecker_windowComplement]
   rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
   simpa only [Matrix.one_mul, Matrix.mul_one] using congrArg
     (fun H : Matrix (Cfg d L) (Cfg d L) ℂ ↦
-      H ⊗ₖ blockKron (N - L) U) hcomm.eq
+      H ⊗ₖ (Matrix.piKronecker fun _ : Fin (N - L) ↦ U)) hcomm.eq
 
 /-- Summing the translates around a ring of an on-site symmetric local interaction preserves its
 on-site symmetry; on a ring shorter than the range the sum is zero. Unitarity is not needed for
@@ -123,12 +80,12 @@ this algebraic identity. Source context: arXiv:1010.3732, Sections II.C.2 and II
 lines 672--676. -/
 theorem hamiltonian_translationInvariant_commute_blockKron {d R N : ℕ} [NeZero N]
     (U : Matrix (Fin d) (Fin d) ℂ) (A : MPOTensor.ChainOperator d R)
-    (hA : Commute A (blockKron R U)) :
+    (hA : Commute A (Matrix.piKronecker fun _ : Fin R ↦ U)) :
     Commute (ManyBody.Interaction.translationInvariant N A).hamiltonian
-      (blockKron N U) :=
+      (Matrix.piKronecker fun _ : Fin N ↦ U) :=
   Commute.sum_left _ _ _ fun i _ ↦
     ManyBody.Interaction.forall_translationInvariant_term
-      (P := fun M ↦ Commute M (blockKron N U)) (Commute.zero_left _)
+      (P := fun M ↦ Commute M (Matrix.piKronecker fun _ : Fin N ↦ U)) (Commute.zero_left _)
       (fun hk i ↦ placeAlong_ringWindow_commute_blockKron U R hk i A hA) i
 
 /-- The canonical parent matrix commutes with the finite-window physical
@@ -138,11 +95,11 @@ theorem parentInteraction_matrix_commute_blockKron {d D : ℕ}
     (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hCov : GaugeEquiv A (rotatePhysical U A)) (L : ℕ) :
     Commute (LinearMap.toMatrix' (parentInteraction A L))
-      (blockKron L U) := by
+      (Matrix.piKronecker fun _ : Fin L ↦ U) := by
   refine (commute_iff_eq _ _).2 (Matrix.toEuclideanLin.injective ?_)
   rw [Matrix.toEuclideanLin_mul, Matrix.toEuclideanLin_mul,
     toEuclideanLin_toMatrix'_parentInteraction]
-  let T := Matrix.toEuclideanLin (blockKron L U)
+  let T := Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)
   let G := ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
   have hadj : T.adjoint ∘ₗ T = 1 := by
     apply LinearMap.ext
@@ -150,15 +107,15 @@ theorem parentInteraction_matrix_commute_blockKron {d D : ℕ}
     change T.adjoint (T v) = v
     dsimp only [T]
     rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
-    rw [blockKron_conjTranspose,
+    rw [Matrix.conjTranspose_piKronecker,
       toEuclideanLin_blockKron_mul_apply]
     have hU' : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hU
-    rw [hU', blockKron_one]
+    rw [hU', Matrix.piKronecker_one]
     simp [Matrix.toEuclideanLin, Matrix.toLpLin_one]
   have hinner (x y : EuclideanSpace ℂ (Cfg d L)) :
       inner ℂ (T x) (T y) = inner ℂ x y := by
     have hy : T.adjoint (T y) = y := by
-      simpa only [LinearMap.comp_apply, Module.End.one_apply] using
+      simpa only [LinearMap.comp_apply, one_apply_eq_self] using
         congrArg (fun f ↦ f y) hadj
     calc
       inner ℂ (T x) (T y) = inner ℂ x (T.adjoint (T y)) :=
@@ -195,7 +152,8 @@ theorem commute_parentRingInteraction_term_blockKron {d D N : ℕ}
     (hCov : GaugeEquiv A (rotatePhysical U A))
     {L : ℕ} (hLN : L ≤ N) (i : Fin N) :
     haveI : NeZero N := NeZero.of_pos i.pos;
-    Commute ((parentRingInteraction A L N).term i) (blockKron N U) := by
+    Commute ((parentRingInteraction A L N).term i)
+      (Matrix.piKronecker fun _ : Fin N ↦ U) := by
   have : NeZero N := NeZero.of_pos i.pos
   rw [ManyBody.Interaction.translationInvariant_term_of_le _ hLN i]
   exact placeAlong_ringWindow_commute_blockKron U L hLN i
@@ -210,7 +168,8 @@ theorem commute_hamiltonian_parentRingInteraction_blockKron {d D N : ℕ} [NeZer
     (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hCov : GaugeEquiv A (rotatePhysical U A))
     {L : ℕ} (hLN : L ≤ N) :
-    Commute (parentRingInteraction A L N).hamiltonian (blockKron N U) :=
+    Commute (parentRingInteraction A L N).hamiltonian
+      (Matrix.piKronecker fun _ : Fin N ↦ U) :=
   Commute.sum_left _ _ _ fun i _ ↦
     commute_parentRingInteraction_term_blockKron A U hU hCov hLN i
 
