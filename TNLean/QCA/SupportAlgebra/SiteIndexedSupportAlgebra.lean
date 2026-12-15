@@ -71,6 +71,8 @@ generation equality, or index is proved here.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2292--2329.
 -/
 
+open scoped BigOperators Kronecker
+
 namespace SpinChain
 
 /-! ### Adjacent two-site regions -/
@@ -295,5 +297,149 @@ theorem embeddedSupportAlgebra_odd_supportedIn
   exact matrixToQuasiLocalObservable_supportedIn α (rightPair x) a
 
 end PropagatesWithin
+
+/-! ### Translation of the three two-site regions -/
+
+/-- Translating the even source pair by two sites advances its index:
+\(E_x+2=E_{x+1}\).
+
+Source context: this is the blocked-cell shift used by GNVW, arXiv:0910.3675v2,
+lines 1251--1266, and by Cirac et al., arXiv:1703.09188, lines 2313--2318. -/
+lemma translateRegion_evenPair (x : ℤ) :
+    translateRegion 2 (evenPair x) = evenPair (x + 1) := by
+  ext y
+  simp only [mem_translateRegion, evenPair, Finset.mem_insert, Finset.mem_singleton]
+  omega
+
+/-- Translating the left target pair by two sites advances its index:
+\(L_x+2=L_{x+1}\).
+
+Source context: GNVW, arXiv:0910.3675v2, lines 1251--1266. -/
+lemma translateRegion_leftPair (x : ℤ) :
+    translateRegion 2 (leftPair x) = leftPair (x + 1) := by
+  ext y
+  simp only [mem_translateRegion, leftPair, Finset.mem_insert, Finset.mem_singleton]
+  omega
+
+/-- Translating the right target pair by two sites advances its index:
+\(P_x+2=P_{x+1}\).
+
+Source context: GNVW, arXiv:0910.3675v2, lines 1251--1266. -/
+lemma translateRegion_rightPair (x : ℤ) :
+    translateRegion 2 (rightPair x) = rightPair (x + 1) := by
+  ext y
+  simp only [mem_translateRegion, rightPair, Finset.mem_insert, Finset.mem_singleton]
+  omega
+
+/-! ### Quasi-local compressions of matrix coefficients -/
+
+section MatrixCoefficientCompressions
+
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+
+omit [Nonempty α] in
+private lemma bipartiteLocalAlgebraEquiv_symm_leftKroneckerEmbed {Γ Δ : Finset ℤ}
+    (hΓΔ : Disjoint Γ Δ) (M : Matrix (Config α Γ) (Config α Γ) ℂ) :
+    (bipartiteLocalAlgebraEquiv hΓΔ).symm (Matrix.leftKroneckerEmbed M) =
+      localInclusion (α := α) Finset.subset_union_left
+        (CStarMatrix.ofMatrixStarAlgEquiv M) := by
+  rw [StarAlgEquiv.symm_apply_eq]
+  exact (bipartiteLocalAlgebraEquiv_localInclusion_left hΓΔ
+    (CStarMatrix.ofMatrixStarAlgEquiv M)).symm
+
+omit [Nonempty α] in
+private lemma bipartiteLocalAlgebraEquiv_symm_rightKroneckerEmbed {Γ Δ : Finset ℤ}
+    (hΓΔ : Disjoint Γ Δ) (M : Matrix (Config α Δ) (Config α Δ) ℂ) :
+    (bipartiteLocalAlgebraEquiv hΓΔ).symm (Matrix.rightKroneckerEmbed M) =
+      localInclusion (α := α) Finset.subset_union_right
+        (CStarMatrix.ofMatrixStarAlgEquiv M) := by
+  rw [StarAlgEquiv.symm_apply_eq]
+  exact (bipartiteLocalAlgebraEquiv_localInclusion_right hΓΔ
+    (CStarMatrix.ofMatrixStarAlgEquiv M)).symm
+
+/-- In bipartite coordinates for two disjoint regions, the canonical quasi-local copy of a
+first-factor matrix coefficient is a sum of compressions by matrix units of the second region.
+
+The first region supplies the left tensor factor and the second the right one, as in GNVW,
+arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. The identity itself is the quasi-local form
+of the coefficient family of Schumacher--Werner, quant-ph/0405174, lines 1137--1169; it is not
+displayed separately in either source. -/
+theorem matrixToQuasiLocalObservable_bipartiteSlice_eq_sum
+    {Γ Δ : Finset ℤ} (hΓΔ : Disjoint Γ Δ) (A : LocalAlgebra α (Γ ∪ Δ))
+    (i j : Config α Δ) :
+    matrixToQuasiLocalObservable α Γ
+        (Matrix.bipartiteSlice (bipartiteLocalAlgebraEquiv hΓΔ A) i j) =
+      ∑ k : Config α Δ,
+        matrixToQuasiLocalObservable α Δ (Matrix.single k i (1 : ℂ)) *
+          quasiLocalObservable α (Γ ∪ Δ) A *
+          matrixToQuasiLocalObservable α Δ (Matrix.single j k (1 : ℂ)) := by
+  have hlocal :
+      localInclusion (α := α) Finset.subset_union_left
+          (CStarMatrix.ofMatrixStarAlgEquiv
+            (Matrix.bipartiteSlice (bipartiteLocalAlgebraEquiv hΓΔ A) i j)) =
+        ∑ k : Config α Δ,
+          localInclusion (α := α) Finset.subset_union_right
+              (CStarMatrix.ofMatrixStarAlgEquiv (Matrix.single k i (1 : ℂ))) * A *
+            localInclusion (α := α) Finset.subset_union_right
+              (CStarMatrix.ofMatrixStarAlgEquiv (Matrix.single j k (1 : ℂ))) := by
+    rw [← bipartiteLocalAlgebraEquiv_symm_leftKroneckerEmbed hΓΔ,
+      Matrix.leftKroneckerEmbed_bipartiteSlice_eq_sum, map_sum]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [map_mul, map_mul, bipartiteLocalAlgebraEquiv_symm_rightKroneckerEmbed,
+      bipartiteLocalAlgebraEquiv_symm_rightKroneckerEmbed, StarAlgEquiv.symm_apply_apply]
+  have hstart : matrixToQuasiLocalObservable α Γ
+      (Matrix.bipartiteSlice (bipartiteLocalAlgebraEquiv hΓΔ A) i j) =
+      quasiLocalObservable α Γ (CStarMatrix.ofMatrixStarAlgEquiv
+        (Matrix.bipartiteSlice (bipartiteLocalAlgebraEquiv hΓΔ A) i j)) := rfl
+  rw [hstart,
+    ← quasiLocalObservable_localInclusion α (show Γ ⊆ Γ ∪ Δ from Finset.subset_union_left),
+    hlocal, map_sum]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [map_mul, map_mul, quasiLocalObservable_localInclusion,
+    quasiLocalObservable_localInclusion]
+  rfl
+
+/-- In bipartite coordinates for two disjoint regions, the canonical quasi-local copy of a
+second-factor matrix coefficient is a sum of compressions by matrix units of the first region.
+
+This is the symmetric counterpart of
+`SpinChain.matrixToQuasiLocalObservable_bipartiteSlice_eq_sum` for the coefficient family of GNVW,
+arXiv:0910.3675v2, lines 1211--1219. -/
+theorem matrixToQuasiLocalObservable_operatorBlock_eq_sum
+    {Γ Δ : Finset ℤ} (hΓΔ : Disjoint Γ Δ) (A : LocalAlgebra α (Γ ∪ Δ))
+    (i j : Config α Γ) :
+    matrixToQuasiLocalObservable α Δ
+        (Matrix.operatorBlock (bipartiteLocalAlgebraEquiv hΓΔ A) i j) =
+      ∑ k : Config α Γ,
+        matrixToQuasiLocalObservable α Γ (Matrix.single k i (1 : ℂ)) *
+          quasiLocalObservable α (Γ ∪ Δ) A *
+          matrixToQuasiLocalObservable α Γ (Matrix.single j k (1 : ℂ)) := by
+  have hlocal :
+      localInclusion (α := α) Finset.subset_union_right
+          (CStarMatrix.ofMatrixStarAlgEquiv
+            (Matrix.operatorBlock (bipartiteLocalAlgebraEquiv hΓΔ A) i j)) =
+        ∑ k : Config α Γ,
+          localInclusion (α := α) Finset.subset_union_left
+              (CStarMatrix.ofMatrixStarAlgEquiv (Matrix.single k i (1 : ℂ))) * A *
+            localInclusion (α := α) Finset.subset_union_left
+              (CStarMatrix.ofMatrixStarAlgEquiv (Matrix.single j k (1 : ℂ))) := by
+    rw [← bipartiteLocalAlgebraEquiv_symm_rightKroneckerEmbed hΓΔ,
+      Matrix.rightKroneckerEmbed_operatorBlock_eq_sum, map_sum]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [map_mul, map_mul, bipartiteLocalAlgebraEquiv_symm_leftKroneckerEmbed,
+      bipartiteLocalAlgebraEquiv_symm_leftKroneckerEmbed, StarAlgEquiv.symm_apply_apply]
+  have hstart : matrixToQuasiLocalObservable α Δ
+      (Matrix.operatorBlock (bipartiteLocalAlgebraEquiv hΓΔ A) i j) =
+      quasiLocalObservable α Δ (CStarMatrix.ofMatrixStarAlgEquiv
+        (Matrix.operatorBlock (bipartiteLocalAlgebraEquiv hΓΔ A) i j)) := rfl
+  rw [hstart,
+    ← quasiLocalObservable_localInclusion α (show Δ ⊆ Γ ∪ Δ from Finset.subset_union_right),
+    hlocal, map_sum]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [map_mul, map_mul, quasiLocalObservable_localInclusion,
+    quasiLocalObservable_localInclusion]
+  rfl
+
+end MatrixCoefficientCompressions
 
 end SpinChain
