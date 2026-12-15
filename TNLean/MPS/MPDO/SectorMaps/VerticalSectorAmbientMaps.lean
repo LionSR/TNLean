@@ -76,7 +76,7 @@ theorem verticalSectorAmbientRetraction_apply_sector
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
       ι ℂ) (X : Matrix ι ι ℂ) (α : Fin g) :
     verticalSectorAmbientRetraction dim mult U X α =
-      Matrix.traceLeft ((U * X * Uᴴ).submatrix
+      Matrix.partialTraceLeft ((U * X * Uᴴ).submatrix
         (fun i ↦ verticalSectorFinEquiv dim mult ⟨α, i⟩)
         (fun i ↦ verticalSectorFinEquiv dim mult ⟨α, i⟩)) := by
   rfl

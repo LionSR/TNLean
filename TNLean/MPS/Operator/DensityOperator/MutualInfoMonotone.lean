@@ -200,12 +200,12 @@ up to the standard flattening of configurations.
 Source: arXiv:1606.00608, lines 792--797 and Appendix C, lines 1338--1340. -/
 theorem bipartitionedNormalizedMPO_traceRight (M : MPOTensor d D) (N L : ℕ)
     (hL : L ≤ N) :
-    Matrix.traceRight
+    Matrix.partialTraceRight
         (bipartitionedNormalizedMPO M N L (N - L) (by omega)) =
       (reducedBlockState M N L hL).submatrix finFunctionFinEquiv.symm
         finFunctionFinEquiv.symm := by
   ext i j
-  simp only [Matrix.traceRight_apply, bipartitionedNormalizedMPO, Matrix.submatrix_apply,
+  simp only [Matrix.partialTraceRight_apply, bipartitionedNormalizedMPO, Matrix.submatrix_apply,
     chainBipartitionEquiv, biSplitEquiv, Equiv.symm_trans_apply,
     Equiv.prodCongr_symm, Equiv.prodCongr_apply, Prod.map, MPOTensor.blockSplitEquiv_symm_apply,
     Equiv.arrowCongr_symm, Equiv.refl_symm, finCongr_symm]
@@ -226,12 +226,12 @@ moves the final `N-L` sites to the beginning of the periodic chain.
 Source: arXiv:1606.00608, lines 792--797 and Appendix C, lines 1338--1340. -/
 theorem bipartitionedNormalizedMPO_traceLeft (M : MPOTensor d D) (N L : ℕ)
     (hL : L ≤ N) :
-    Matrix.traceLeft
+    Matrix.partialTraceLeft
         (bipartitionedNormalizedMPO M N L (N - L) (by omega)) =
       (reducedBlockState M N (N - L) (Nat.sub_le N L)).submatrix
         finFunctionFinEquiv.symm finFunctionFinEquiv.symm := by
   ext i j
-  simp only [Matrix.traceLeft_apply, bipartitionedNormalizedMPO, Matrix.submatrix_apply,
+  simp only [Matrix.partialTraceLeft_apply, bipartitionedNormalizedMPO, Matrix.submatrix_apply,
     chainBipartitionEquiv, biSplitEquiv, Equiv.symm_trans_apply,
     Equiv.prodCongr_symm, Equiv.prodCongr_apply, Prod.map, MPOTensor.blockSplitEquiv_symm_apply,
     Equiv.arrowCongr_symm, Equiv.refl_symm, finCongr_symm]
@@ -273,9 +273,9 @@ theorem mutualInfoChain_eq (M : MPOTensor d D) (N L : ℕ) (hL : L ≤ N)
   simp only [mutualInfoChain, blockEntropy, _root_.mutualInformation]
   have hright :
       vonNeumannEntropy
-          (Matrix.traceRight
+          (Matrix.partialTraceRight
             (bipartitionedNormalizedMPO M N L (N - L) (by omega)))
-          (Matrix.traceRight_isHermitian
+          (Matrix.partialTraceRight_isHermitian
             ((normalizedMPO_isHermitian M N hM).submatrix
               (chainBipartitionEquiv d N L (N - L) (by omega)).symm)) =
         vonNeumannEntropy (reducedBlockState M N L hL)
@@ -285,9 +285,9 @@ theorem mutualInfoChain_eq (M : MPOTensor d D) (N L : ℕ) (hL : L ≤ N)
       vonNeumannEntropy_submatrix_equiv]
   have hleft :
       vonNeumannEntropy
-          (Matrix.traceLeft
+          (Matrix.partialTraceLeft
             (bipartitionedNormalizedMPO M N L (N - L) (by omega)))
-          (Matrix.traceLeft_isHermitian
+          (Matrix.partialTraceLeft_isHermitian
             ((normalizedMPO_isHermitian M N hM).submatrix
               (chainBipartitionEquiv d N L (N - L) (by omega)).symm)) =
         vonNeumannEntropy (reducedBlockState M N (N - L) (Nat.sub_le N L))
