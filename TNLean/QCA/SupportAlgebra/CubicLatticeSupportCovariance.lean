@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
-import TNLean.QCA.SupportAlgebra.SiteIndexedSupportAlgebra
+import TNLean.QCA.SupportAlgebra.SiteChainSupportAlgebra
 
 /-!
 # Arbitrary-dimensional non-invertible QCA support-algebra covariance
@@ -451,7 +451,7 @@ noncomputable abbrev quasiLocalNet (α : Type*) [Fintype α] [DecidableEq α] [N
 lemma propagatesWithin_toNet {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
     {𝓝 : Finset ℤ} (hω : PropagatesWithin ω 𝓝) :
     (quasiLocalNet α).PropagatesWithin ω.toStarAlgHom 𝓝 :=
-  fun Λ A ↦ (propagatesWithin_iff_quasiLocalObservable.mp hω) Λ A
+  fun Λ A ↦ (SpinSystem.propagatesWithin_iff_quasiLocalObservable.mp hω) Λ A
 
 /-- Translation covariance of a `SpinChain` automorphism yields homomorphism-level covariance. -/
 lemma translationCovariant_toNet {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
@@ -509,29 +509,24 @@ private lemma adjoin_compression_eq_map_adjoin
       Config α Θ → Config α Θ → Matrix (Config α Δ) (Config α Δ) ℂ)
     (hf : ∀ (B : LocalAlgebra α (evenPair x)) (i j : Config α Θ),
       matrixToQuasiLocalObservable α Δ (f (bipartiteLocalAlgebraEquiv
-        (disjoint_leftPair_rightPair x) (regionSumset_evenPair x ▸ hω.localRestriction
-        (evenPair x) B)) i j) = ∑ k : Config α Θ,
-        matrixToQuasiLocalObservable α Θ (Matrix.single k i (1 : ℂ)) *
-          ω (quasiLocalObservable α (evenPair x) B) *
-          matrixToQuasiLocalObservable α Θ (Matrix.single j k (1 : ℂ))) :
+        (disjoint_leftPair_rightPair x) (hω.localRestrictionTo (regionSumset_evenPair x) B)) i j) =
+        ∑ k : Config α Θ,
+          matrixToQuasiLocalObservable α Θ (Matrix.single k i (1 : ℂ)) *
+            ω (quasiLocalObservable α (evenPair x) B) *
+            matrixToQuasiLocalObservable α Θ (Matrix.single j k (1 : ℂ))) :
     StarAlgebra.adjoin ℂ
         ((quasiLocalNet α).compressionGenerators ω.toStarAlgHom (evenPair x) Θ) =
       (StarAlgebra.adjoin ℂ {m | ∃ X ∈ hω.evenPairLocalImage x, ∃ i j, f X i j = m}).map
         (matrixToQuasiLocalObservable α Δ) := by
   rw [StarAlgHom.map_adjoin]; congr 1; ext g
-  simp only [Set.mem_image, Set.mem_ofPred_eq, PropagatesWithin.evenPairLocalImage,
-    PropagatesWithin.bipartiteLocalRestrictionRange, StarSubalgebra.bipartiteReindex,
+  simp only [Set.mem_image, Set.mem_ofPred_eq, SpinSystem.PropagatesWithin.evenPairLocalImage,
+    SpinSystem.PropagatesWithin.bipartiteLocalRestrictionRange,
     StarSubalgebra.mem_map, SpinLattice.LocalObservableNet.compressionGenerators]
-  exact ⟨by rintro ⟨B, i, j, rfl⟩
-            exact ⟨_, ⟨_, ⟨_, (hω.mem_transport_localRestrictionRange_iff
-              (regionSumset_evenPair x) _).mpr ⟨B, rfl⟩, rfl⟩, i, j, rfl⟩, hf B i j⟩,
-    by rintro ⟨_, ⟨_, ⟨A, hA, rfl⟩, i, j, rfl⟩, rfl⟩
-       obtain ⟨B, rfl⟩ :=
-         (hω.mem_transport_localRestrictionRange_iff (regionSumset_evenPair x) A).mp hA
-       exact ⟨B, i, j, hf B i j⟩⟩
+  exact ⟨by rintro ⟨B, i, j, rfl⟩; exact ⟨_, ⟨_, ⟨_, ⟨B, rfl⟩, rfl⟩, i, j, rfl⟩, hf B i j⟩,
+    by rintro ⟨_, ⟨_, ⟨_, ⟨B, rfl⟩, rfl⟩, i, j, rfl⟩, rfl⟩; exact ⟨B, i, j, hf B i j⟩⟩
 
 /-- For a star-automorphism \(\omega\), `SpinChain.homEmbeddedSupportAlgebra` agrees identically
-with `SpinChain.PropagatesWithin.embeddedSupportAlgebra`, recovering two-site covariance without
+with `SpinSystem.PropagatesWithin.embeddedSupportAlgebra`, recovering two-site covariance without
 invertibility. -/
 theorem homEmbeddedSupportAlgebra_eq_embeddedSupportAlgebra
     {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
@@ -544,18 +539,22 @@ theorem homEmbeddedSupportAlgebra_eq_embeddedSupportAlgebra
         (rightPair x) (disjoint_leftPair_rightPair x) (regionSumset_evenPair x).le,
       hγ.embeddedSupportAlgebraOn_eq_adjoin]
     exact adjoin_compression_eq_map_adjoin hω Matrix.bipartiteSlice fun B i j ↦ by
-      rw [matrixToQuasiLocalObservable_bipartiteSlice_eq_sum (disjoint_leftPair_rightPair x),
-        hω.quasiLocalObservable_transport_localRestriction (regionSumset_evenPair x)]
+      rw [SpinSystem.matrixToQuasiLocalObservable_bipartiteSlice_eq_sum
+          (disjoint_leftPair_rightPair x),
+        hω.quasiLocalObservable_localRestrictionTo (regionSumset_evenPair x)]
   · rw [homEmbeddedSupportAlgebra_odd, hω.embeddedSupportAlgebra_odd,
       ← hγ.embeddedSupportAlgebraOn_eq_embeddedSupportAlgebra (evenPair x) (rightPair x)
         (leftPair x) (disjoint_leftPair_rightPair x).symm
         (by rw [Finset.union_comm]; exact (regionSumset_evenPair x).le),
       hγ.embeddedSupportAlgebraOn_eq_adjoin]
     exact adjoin_compression_eq_map_adjoin hω Matrix.operatorBlock fun B i j ↦ by
-      rw [matrixToQuasiLocalObservable_operatorBlock_eq_sum (disjoint_leftPair_rightPair x),
-        hω.quasiLocalObservable_transport_localRestriction (regionSumset_evenPair x)]
+      rw [SpinSystem.matrixToQuasiLocalObservable_operatorBlock_eq_sum
+          (disjoint_leftPair_rightPair x),
+        hω.quasiLocalObservable_localRestrictionTo (regionSumset_evenPair x)]
 
 namespace PropagatesWithin
+
+open SpinSystem.PropagatesWithin
 
 variable {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 

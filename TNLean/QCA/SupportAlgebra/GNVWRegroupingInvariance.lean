@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.QCA.Automorphism.NearestNeighborBlocking
-import TNLean.QCA.SupportAlgebra.SiteDependentGNVWIndex
+import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
 
 /-!
 # Arbitrary regrouping invariance and multi-blocking uniqueness of the GNVW index
@@ -23,7 +23,7 @@ across all nearest-neighbour blocking lengths.
 
 open scoped BigOperators ComplexOrder Kronecker
 open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra
-  localObservable quasiLocalObservable matrixToQuasiLocalObservable
+  localObservable quasiLocalObservable matrixToQuasiLocalObservable PropagatesWithin
 
 namespace SiteDependentChain
 
@@ -284,7 +284,7 @@ theorem strictMono_shiftOne : StrictMono shiftOne := fun _ _ h ↦ by unfold shi
 
 section RegroupingIndex
 
-open PropagatesWithin
+open SpinSystem.PropagatesWithin
 
 variable {d : ℤ → ℕ} [∀ y, NeZero (d y)]
   {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
@@ -357,13 +357,8 @@ lemma embeddedEvenSupportAlgebra_eq_of_split
         StarAlgHom.ext (bipartiteMatrixToQuasiLocalObservable_leftKroneckerEmbed hLP),
       show φ.comp (Matrix.rightKroneckerEmbed (m := Config d _)) = fR from
         StarAlgHom.ext (bipartiteMatrixToQuasiLocalObservable_rightKroneckerEmbed hLP),
-      hcm _ hFL, hcm _ hFR, evenPairLocalImage, StarSubalgebra.map_map, ← starRange_comp, ← hEq]
-    congr 1; ext A
-    change quasiLocalObservable d _ ((bipartiteLocalAlgebraEquiv hLP).symm
-      (bipartiteLocalAlgebraEquiv hLP
-        (hω.localRestrictionTo (SpinChain.regionSumset_evenPair x) A))) = _
-    rw [StarAlgEquiv.symm_apply_apply]
-    exact hω.quasiLocalObservable_localRestrictionTo (SpinChain.regionSumset_evenPair x) A
+      hcm _ hFL, hcm _ hFR, evenPairLocalImage_map_bipartiteMatrixToQuasiLocalObservable, ← hEq]
+    rfl
   have hmem {U V : StarSubalgebra ℂ _} (h : U.map φ = V.map φ) : U ≤ V := fun X hX ↦ by
     obtain ⟨Y, hY, hYX⟩ := StarSubalgebra.mem_map.mp
       (show φ X ∈ V.map φ by rw [← h]; exact ⟨X, hX, rfl⟩)
@@ -609,7 +604,8 @@ theorem PropagatesWithin.gnvwIndex_shiftOne (hω : PropagatesWithin ω (Finset.I
       mul_right_comm r0 M s3, mul_right_comm (d 0) M (d 4)] at h; exact h
   apply Subtype.ext
   rw [coe_gnvwIndex_eq_odd hω1 1, coe_gnvwIndex_eq_even hω 0, mul_zero,
-    show 2 * (1 : ℤ) + 1 = 3 by norm_num, show regroupDim d shiftOne 3 = d 4 by
+    show 2 * (1 : ℤ) + 1 = 3 by norm_num, Fintype.card_fin, Fintype.card_fin,
+    show regroupDim d shiftOne 3 = d 4 by
       rw [regroupDim, show regroupCell shiftOne 3 = {4} by decide, Finset.prod_singleton],
     div_eq_div_iff (by exact_mod_cast NeZero.ne s3) (by exact_mod_cast NeZero.ne (d 0))]
   exact_mod_cast (show d 4 * d 0 = r0 * s3 by rw [Nat.mul_comm, hcancel])
@@ -675,7 +671,7 @@ theorem PropagatesWithin.gnvwIndex_regroup_of_gap_four_even_ends
   apply Subtype.ext
   rw [coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv (hω.regroup hg) 0
       ((supportEmbeddingEquiv _ _).trans (eSwap.trans eFL)),
-    mul_zero, hDg0, coe_gnvwIndex_eq_even hω k]
+    mul_zero, Fintype.card_fin, hDg0, coe_gnvwIndex_eq_even hω k, Fintype.card_fin]
   change ((supportAlgebraMatrixSize hω (2 * k) * M0 : ℕ) : ℚ) /
       ((d (2 * k) * M0 : ℕ) : ℚ) = _
   push_cast; exact mul_div_mul_right _ _ (by exact_mod_cast NeZero.ne M0)
@@ -761,7 +757,7 @@ private lemma gnvwIndex_blocked_eq_regroup {L : ℕ} [NeZero L]
     ∃ hR : SiteDependentChain.PropagatesWithin (regroupAut (strictMono_mul_nat L)
           ((homogQuasiLocalEquiv α).symm.trans (ω.trans (homogQuasiLocalEquiv α))))
         (Finset.Icc (-1) 1),
-      PropagatesWithin.gnvwIndex hL = SiteDependentChain.PropagatesWithin.gnvwIndex hR := by
+      SpinSystem.PropagatesWithin.gnvwIndex hL = SpinSystem.PropagatesWithin.gnvwIndex hR := by
   let Hα := homogQuasiLocalEquiv α; let Hβ := homogQuasiLocalEquiv (Fin L → α)
   let Φ := regroupQuasiLocalEquiv (fun _ ↦ Fintype.card α) (strictMono_mul_nat L)
   let Ψ := ((Hβ.symm.trans (quasiLocalBlocking α L)).trans Hα).trans Φ.symm
@@ -783,15 +779,16 @@ private lemma gnvwIndex_blocked_eq_regroup {L : ℕ} [NeZero L]
 \(\{-1, 0, 1\}\). -/
 theorem PropagatesWithin.blockedNearestNeighbor (hω : PropagatesWithin ω (Finset.Icc (-1) 1))
     (L : ℕ) [NeZero L] : PropagatesWithin (blockedAutomorphism α L ω) (Finset.Icc (-1) 1) :=
-  hω.blocked.mono <| by simpa only [Nat.cast_one] using
+  (PropagatesWithin.blocked hω).mono <| by simpa only [Nat.cast_one] using
     blockedNeighborhood_symmetric_Icc_subset (R := 1) (L := L) (Nat.pos_of_ne_zero (NeZero.ne L))
 
 /-- Uniform \(L\)-blocking invariance of the homogeneous GNVW index
 (GNVW, arXiv:0910.3675v2, Section 7.2; CPSV17, arXiv:1703.09188, Appendix). -/
 theorem PropagatesWithin.gnvwIndex_blocked (hω : PropagatesWithin ω (Finset.Icc (-1) 1))
     (L : ℕ) [NeZero L] :
-    PropagatesWithin.gnvwIndex (hω.blockedNearestNeighbor L) = PropagatesWithin.gnvwIndex hω := by
-  obtain ⟨_, hEq⟩ := gnvwIndex_blocked_eq_regroup (hω.blockedNearestNeighbor L)
+    SpinSystem.PropagatesWithin.gnvwIndex (PropagatesWithin.blockedNearestNeighbor hω L) =
+      SpinSystem.PropagatesWithin.gnvwIndex hω := by
+  obtain ⟨_, hEq⟩ := gnvwIndex_blocked_eq_regroup (PropagatesWithin.blockedNearestNeighbor hω L)
   exact hEq.trans <| (SiteDependentChain.PropagatesWithin.gnvwIndex_regroup
     (propagatesWithin_homogConjugate hω) (strictMono_mul_nat L)).trans
     (gnvwIndex_homogConjugate_eq hω)
@@ -802,7 +799,7 @@ theorem PropagatesWithin.gnvwIndex_blocked (hω : PropagatesWithin ω (Finset.Ic
 theorem gnvwIndex_blocked_eq_of_propagatesWithin {k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
     (h₁ : PropagatesWithin (blockedAutomorphism α k₁ ω) (Finset.Icc (-1) 1))
     (h₂ : PropagatesWithin (blockedAutomorphism α k₂ ω) (Finset.Icc (-1) 1)) :
-    PropagatesWithin.gnvwIndex h₁ = PropagatesWithin.gnvwIndex h₂ := by
+    SpinSystem.PropagatesWithin.gnvwIndex h₁ = SpinSystem.PropagatesWithin.gnvwIndex h₂ := by
   obtain ⟨hR₁, heq₁⟩ := gnvwIndex_blocked_eq_regroup h₁
   obtain ⟨hR₂, heq₂⟩ := gnvwIndex_blocked_eq_regroup h₂
   have : NeZero (k₁ * k₂) := ⟨mul_ne_zero (NeZero.ne k₁) (NeZero.ne k₂)⟩
@@ -819,9 +816,9 @@ rational agreed upon by every nearest-neighbour blocking length
 theorem HasFinitePropagation.existsUnique_blocked_gnvwIndex (hω : HasFinitePropagation ω) :
     ∃! q : {q : ℚ // 0 < q}, ∀ (k : ℕ) [NeZero k]
       (hk : PropagatesWithin (blockedAutomorphism α k ω) (Finset.Icc (-1) 1)),
-      PropagatesWithin.gnvwIndex hk = q := by
-  obtain ⟨k₀, _, hprop₀⟩ := hω.exists_blocked_nearest_neighbor
-  refine ⟨PropagatesWithin.gnvwIndex hprop₀, fun k _ hk ↦
+      SpinSystem.PropagatesWithin.gnvwIndex hk = q := by
+  obtain ⟨k₀, _, hprop₀⟩ := HasFinitePropagation.exists_blocked_nearest_neighbor hω
+  refine ⟨SpinSystem.PropagatesWithin.gnvwIndex hprop₀, fun k _ hk ↦
     gnvwIndex_blocked_eq_of_propagatesWithin hk hprop₀, fun q hq ↦ (hq k₀ hprop₀).symm⟩
 
 end HomogeneousBlocking

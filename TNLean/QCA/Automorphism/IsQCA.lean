@@ -80,7 +80,7 @@ Source context: arXiv:1703.09188, Appendix, line 2298; this closure property is 
 separately there. -/
 theorem trans (hω : IsQCA ω) (hη : IsQCA η) : IsQCA (ω.trans η) :=
   ⟨TranslationCovariant.trans hω.translationCovariant hη.translationCovariant,
-    HasFinitePropagation.trans hω.hasFinitePropagation hη.hasFinitePropagation⟩
+    hω.hasFinitePropagation.trans hη.hasFinitePropagation⟩
 
 /-- The inverse of a quantum cellular automaton is a quantum cellular automaton.
 
@@ -100,7 +100,7 @@ theorem isQCA_refl {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] :
     IsQCA (StarAlgEquiv.refl ℂ (QuasiLocalAlgebra α)) := by
   refine IsQCA.mk translationCovariant_refl ⟨{0}, ?_⟩
   intro Λ x hx
-  change QuasiLocalSupportedIn x (regionSumset Λ {0})
+  change SpinSystem.QuasiLocalSupportedIn x (regionSumset Λ {0})
   simpa only [regionSumset_zero_right] using hx
 
 end SpinChain

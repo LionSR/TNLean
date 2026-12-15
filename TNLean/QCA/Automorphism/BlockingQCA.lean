@@ -86,7 +86,7 @@ lemma blocked {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {L : ℕ}
   have himage := hω (expandedRegion L Λ) (quasiLocalBlocking α L A) hblocked
   have hreverse := quasiLocalBlocking_symm_supportedIn α L himage
   rw [blockHull_regionSumset_expandedRegion] at hreverse
-  simpa only [blockedAutomorphism_apply] using hreverse
+  exact hreverse
 
 end PropagatesWithin
 
@@ -97,7 +97,7 @@ lemma blocked {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {L : ℕ}
     {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
     (hω : HasFinitePropagation ω) : HasFinitePropagation (blockedAutomorphism α L ω) := by
   obtain ⟨𝓝, h𝓝⟩ := hω
-  exact ⟨blockedNeighborhood L 𝓝, h𝓝.blocked⟩
+  exact ⟨blockedNeighborhood L 𝓝, PropagatesWithin.blocked h𝓝⟩
 
 end HasFinitePropagation
 
@@ -160,7 +160,7 @@ Source: arXiv:1703.09188, Appendix, line 2308. -/
 lemma blocked {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {L : ℕ} [NeZero L]
     {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
     (hω : IsQCA ω) : IsQCA (blockedAutomorphism α L ω) :=
-  ⟨hω.translationCovariant.blocked, hω.hasFinitePropagation.blocked⟩
+  ⟨hω.translationCovariant.blocked, HasFinitePropagation.blocked hω.hasFinitePropagation⟩
 
 end IsQCA
 

@@ -29,6 +29,8 @@ open scoped Matrix Kronecker BigOperators
 
 namespace SpinChain.PropagatesWithin
 
+open SpinSystem.PropagatesWithin
+
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
   {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
   (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω)

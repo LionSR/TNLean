@@ -27,7 +27,7 @@ open CStarMatrix (ofMatrixStarAlgEquiv)
 namespace SiteDependentChain
 
 open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra
-  localObservable quasiLocalObservable matrixToQuasiLocalObservable
+  localObservable quasiLocalObservable matrixToQuasiLocalObservable PropagatesWithin
 
 section RangeAux
 variable {R S T : Type*} [Semiring R] [Semiring S] [Semiring T] [Algebra ℂ R] [Algebra ℂ S]
@@ -42,7 +42,7 @@ private lemma starAlgEquiv_continuous {A B : Type*} [CStarAlgebra A] [CStarAlgeb
 end RangeAux
 
 section SiteDependentLaws
-open PropagatesWithin
+open SpinSystem.PropagatesWithin
 variable {d : ℤ → ℕ} [∀ y, NeZero (d y)]
   {ω ω₁ ω₂ : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
 private lemma gnvwIndex_tensor_of_intertwined {d₁ d₂ d₁₂ : ℤ → ℕ}
@@ -85,13 +85,14 @@ private lemma gnvwIndex_tensor_of_intertwined {d₁ d₂ d₁₂ : ℤ → ℕ}
     rw [hEven]; exact StarSubalgebra.commutingSupEquivMatrix _ _
       (fun ⟨_, ⟨x, _, rfl⟩⟩ ⟨_, ⟨y, _, rfl⟩⟩ ↦ hjC x y)
       (((embeddedEvenSupportAlgebra h₁ 0).equivMapOfInjective jL hjL).symm.trans
-        ((supportEmbeddingEquiv (d := d₁) _ _).symm.trans e₁))
+        ((supportEmbeddingEquiv (SpinChain.leftPair 0) (evenSupportAlgebra h₁ 0)).symm.trans e₁))
       (((embeddedEvenSupportAlgebra h₂ 0).equivMapOfInjective jR hjR).symm.trans
-        ((supportEmbeddingEquiv (d := d₂) _ _).symm.trans e₂))
+        ((supportEmbeddingEquiv (SpinChain.leftPair 0) (evenSupportAlgebra h₂ 0)).symm.trans e₂))
   apply Subtype.ext; change (gnvwIndex h₁₂ : ℚ) = (gnvwIndex h₁ : ℚ) * (gnvwIndex h₂ : ℚ)
   rw [coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv h₁₂ 0
-      ((supportEmbeddingEquiv (d := d₁₂) _ _).trans eF),
-    coe_gnvwIndex_eq_even h₁ 0, coe_gnvwIndex_eq_even h₂ 0, mul_zero, hd0]
+      ((supportEmbeddingEquiv (SpinChain.leftPair 0) (evenSupportAlgebra h₁₂ 0)).trans eF),
+    coe_gnvwIndex_eq_even h₁ 0, coe_gnvwIndex_eq_even h₂ 0, mul_zero,
+    Fintype.card_fin, Fintype.card_fin, Fintype.card_fin, hd0]
   simp only [s, mul_zero]; push_cast; rw [mul_div_mul_comm]
 /-- Two-site pairing map \(n \mapsto 2n\) (GNVW, arXiv:0910.3675v2, Section 7.2). -/
 def doubleSite (n : ℤ) : ℤ := 2 * n
@@ -207,12 +208,18 @@ theorem PropagatesWithin.gnvwIndex_trans_regroupDouble
   let e12 : ↥(embeddedEvenSupportAlgebra h12 0) ≃⋆ₐ[ℂ] Matrix (Fin s) (Fin s) ℂ := by
     rw [hEven12]; exact (complEquivMap Φ.symm FL).symm.trans
       (StarSubalgebra.commutingSupEquivMatrix _ _ hComm
-        ((complEquivMap ω₂ R0).symm.trans ((supportEmbeddingEquiv _ _).symm.trans eR0))
-        ((complEquivMap Φ₁ _).symm.trans ((supportEmbeddingEquiv _ _).symm.trans eS0)))
+        ((complEquivMap ω₂ R0).symm.trans
+          ((supportEmbeddingEquiv (SpinChain.leftPair 0) (evenSupportAlgebra hω₁ 0)).symm.trans
+            eR0))
+        ((complEquivMap Φ₁ _).symm.trans
+          ((supportEmbeddingEquiv (SpinChain.leftPair 0) (evenSupportAlgebra hω₂' 0)).symm.trans
+            eS0)))
   apply Subtype.ext; change (gnvwIndex h12 : ℚ) = (gnvwIndex hω₁ : ℚ) * (gnvwIndex hω₂ : ℚ)
   rw [← hω₂.gnvwIndex_shiftOne,
-    coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv h12 0 ((supportEmbeddingEquiv _ _).trans e12),
+    coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv h12 0
+      ((supportEmbeddingEquiv (SpinChain.leftPair 0) (evenSupportAlgebra h12 0)).trans e12),
     coe_gnvwIndex_eq_even hω₁ 0, coe_gnvwIndex_eq_even hω₂' 0, mul_zero,
+    Fintype.card_fin, Fintype.card_fin, Fintype.card_fin,
     show regroupDim d doubleSite 0 = d 0 * d 1 by rw [regroupDim, show regroupCell doubleSite 0 =
       {0, 1} by ext y; simp [regroupCell, doubleSite]; omega, Finset.prod_pair (by omega)],
     show regroupDim d shiftOne 0 = d 1 by rw [regroupDim, show regroupCell shiftOne 0 = {1} by
@@ -247,18 +254,18 @@ noncomputable def HasFinitePropagation.gnvwIndex (hω : HasFinitePropagation ω)
 /-- Agreement with the blocked nearest-neighbour index (GNVW, arXiv:0910.3675v2, §7.2). -/
 theorem HasFinitePropagation.gnvwIndex_eq_blocked (hω : HasFinitePropagation ω) (k : ℕ) [NeZero k]
     (hk : PropagatesWithin (blockedAutomorphism α k ω) (Finset.Icc (-1) 1)) :
-    hω.gnvwIndex = PropagatesWithin.gnvwIndex hk :=
+    hω.gnvwIndex = SpinSystem.PropagatesWithin.gnvwIndex hk :=
   ((Classical.choose_spec hω.existsUnique_blocked_gnvwIndex).1 k hk).symm
 /-- Uniqueness characterization of `HasFinitePropagation.gnvwIndex`. -/
 theorem HasFinitePropagation.gnvwIndex_unique (hω : HasFinitePropagation ω) {q : {q : ℚ // 0 < q}}
     (hq : ∀ (k : ℕ) [NeZero k]
       (hk : PropagatesWithin (blockedAutomorphism α k ω) (Finset.Icc (-1) 1)),
-      PropagatesWithin.gnvwIndex hk = q) : hω.gnvwIndex = q :=
+      SpinSystem.PropagatesWithin.gnvwIndex hk = q) : hω.gnvwIndex = q :=
   ((Classical.choose_spec hω.existsUnique_blocked_gnvwIndex).2 q hq).symm
-/-- Agreement with `PropagatesWithin.gnvwIndex` (GNVW, arXiv:0910.3675v2, §7.2). -/
+/-- Agreement with `SpinSystem.PropagatesWithin.gnvwIndex` (GNVW, arXiv:0910.3675v2, §7.2). -/
 theorem HasFinitePropagation.gnvwIndex_eq_of_propagatesWithin (hω : HasFinitePropagation ω)
     (hnn : PropagatesWithin ω (Finset.Icc (-1) 1)) :
-    hω.gnvwIndex = PropagatesWithin.gnvwIndex hnn :=
+    hω.gnvwIndex = SpinSystem.PropagatesWithin.gnvwIndex hnn :=
   (hω.gnvwIndex_eq_blocked 1 (hnn.blockedNearestNeighbor 1)).trans (hnn.gnvwIndex_blocked 1)
 /-- Strict positivity of `HasFinitePropagation.gnvwIndex`. -/
 theorem HasFinitePropagation.gnvwIndex_pos (hω : HasFinitePropagation ω) :
@@ -281,18 +288,18 @@ theorem hasFinitePropagation_refl (α : Type*) [Fintype α] [DecidableEq α] [No
 \operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2)\) (GNVW, arXiv:0910.3675v2, Thm 6). -/
 theorem HasFinitePropagation.gnvwIndex_trans (hω₁ : HasFinitePropagation ω₁)
     (hω₂ : HasFinitePropagation ω₂) :
-    (hω₁.trans hω₂).gnvwIndex = hω₁.gnvwIndex * hω₂.gnvwIndex := by
+    HasFinitePropagation.gnvwIndex (hω₁.trans hω₂) = hω₁.gnvwIndex * hω₂.gnvwIndex := by
   obtain ⟨R₁, hR₁⟩ := hω₁.exists_symmetric_Icc; obtain ⟨R₂, hR₂⟩ := hω₂.exists_symmetric_Icc
   obtain ⟨B, _, h1B, h2B⟩ : ∃ B : ℕ, NeZero B ∧ R₁ ≤ B ∧ R₂ ≤ B :=
     ⟨max R₁ R₂ + 1, ⟨Nat.succ_ne_zero _⟩, le_trans (le_max_left _ _) (Nat.le_succ _),
       le_trans (le_max_right _ _) (Nat.le_succ _)⟩
   have : NeZero (2 * B) := ⟨mul_ne_zero (by decide) (NeZero.ne B)⟩
-  have hb₁ := hR₁.blocked.mono (blockedNeighborhood_symmetric_Icc_subset h1B)
-  have hb₂ := hR₂.blocked.mono (blockedNeighborhood_symmetric_Icc_subset h2B)
+  have hb₁ := (PropagatesWithin.blocked hR₁).mono (blockedNeighborhood_symmetric_Icc_subset h1B)
+  have hb₂ := (PropagatesWithin.blocked hR₂).mono (blockedNeighborhood_symmetric_Icc_subset h2B)
   have hb₁₂ : PropagatesWithin (blockedAutomorphism α (2 * B) (ω₁.trans ω₂)) (Finset.Icc (-1) 1) :=
-    ((hR₁.trans hR₂).mono fun z hz ↦ by
+    (PropagatesWithin.blocked ((hR₁.trans hR₂).mono fun z hz ↦ by
       obtain ⟨a, ha, b, hb, rfl⟩ := (mem_regionSumset z _ _).mp hz
-      rw [Finset.mem_Icc] at ha hb ⊢; push_cast; constructor <;> omega).blocked.mono
+      rw [Finset.mem_Icc] at ha hb ⊢; push_cast; constructor <;> omega)).mono
       (blockedNeighborhood_symmetric_Icc_subset le_rfl)
   let hS₁ := propagatesWithin_homogConjugate hb₁; let hS₂ := propagatesWithin_homogConjugate hb₂
   let HB := homogQuasiLocalEquiv (Fin B → α); let H2B := homogQuasiLocalEquiv (Fin (2 * B) → α)
@@ -324,10 +331,10 @@ theorem HasFinitePropagation.gnvwIndex_trans (hω₁ : HasFinitePropagation ω�
       homogQuasiLocalEquiv_range (Fin (2 * B) → α) Λ])
     fun x ↦ by simp only [Φ, HB, H2B, KB, K2B, regroupAut, blockedAutomorphism, trans_apply,
       apply_symm_apply, symm_apply_apply]
-  rw [(hω₁.trans hω₂).gnvwIndex_eq_blocked (2 * B) hb₁₂, hω₁.gnvwIndex_eq_blocked B hb₁,
-    hω₂.gnvwIndex_eq_blocked B hb₂, ← gnvwIndex_homogConjugate_eq hb₁₂,
-    ← gnvwIndex_homogConjugate_eq hb₁, ← gnvwIndex_homogConjugate_eq hb₂, ← hEq,
-    hS₁.gnvwIndex_trans_regroupDouble hS₂]
+  rw [HasFinitePropagation.gnvwIndex_eq_blocked (hω₁.trans hω₂) (2 * B) hb₁₂,
+    hω₁.gnvwIndex_eq_blocked B hb₁, hω₂.gnvwIndex_eq_blocked B hb₂,
+    ← gnvwIndex_homogConjugate_eq hb₁₂, ← gnvwIndex_homogConjugate_eq hb₁,
+    ← gnvwIndex_homogConjugate_eq hb₂, ← hEq, hS₁.gnvwIndex_trans_regroupDouble hS₂]
 /-- Identity law: \(\operatorname{ind}(\mathrm{id}) = 1\) (GNVW, arXiv:0910.3675v2, Thm 6). -/
 theorem HasFinitePropagation.gnvwIndex_refl (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
     (hasFinitePropagation_refl α).gnvwIndex = 1 :=
@@ -336,12 +343,12 @@ theorem HasFinitePropagation.gnvwIndex_refl (α : Type*) [Fintype α] [Decidable
       ((gnvwIndex_congr (by ext x; rfl) _ _).trans (mul_one _).symm))
 /-- Nearest-neighbour identity law (GNVW, arXiv:0910.3675v2, Thm 6). -/
 theorem PropagatesWithin.gnvwIndex_refl (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
-    PropagatesWithin.gnvwIndex (propagatesWithin_refl α) = 1 :=
+    SpinSystem.PropagatesWithin.gnvwIndex (propagatesWithin_refl α) = 1 :=
   ((hasFinitePropagation_refl α).gnvwIndex_eq_of_propagatesWithin _).symm.trans
     (HasFinitePropagation.gnvwIndex_refl α)
 /-- Inverse law: \(\operatorname{ind}(\omega^{-1}) = \operatorname{ind}(\omega)^{-1}\) (GNVW). -/
 theorem HasFinitePropagation.gnvwIndex_symm (hω : HasFinitePropagation ω) :
-    hω.symm.gnvwIndex = (hω.gnvwIndex)⁻¹ := by
+    HasFinitePropagation.gnvwIndex hω.symm = (hω.gnvwIndex)⁻¹ := by
   apply eq_inv_of_mul_eq_one_right; rw [← HasFinitePropagation.gnvwIndex_trans hω hω.symm]
   exact (gnvwIndex_congr (by ext x; exact ω.symm_apply_apply x) _
     (hasFinitePropagation_refl α)).trans (HasFinitePropagation.gnvwIndex_refl α)
@@ -752,8 +759,8 @@ private lemma gnvwIndex_tensor_of_blocking {γ₁ γ₂ γ₁₂ : Type*}
     (hb₂ : PropagatesWithin (K₂.trans (ω₂.trans K₂.symm)) (Finset.Icc (-1) 1))
     (hb₁₂ : PropagatesWithin (K₁₂.trans (Ω.trans K₁₂.symm)) (Finset.Icc (-1) 1))
     (hcard : Fintype.card γ₁₂ = Fintype.card γ₁ * Fintype.card γ₂) :
-    PropagatesWithin.gnvwIndex hb₁₂ =
-      PropagatesWithin.gnvwIndex hb₁ * PropagatesWithin.gnvwIndex hb₂ := by
+    SpinSystem.PropagatesWithin.gnvwIndex hb₁₂ =
+      SpinSystem.PropagatesWithin.gnvwIndex hb₁ * SpinSystem.PropagatesWithin.gnvwIndex hb₂ := by
   let H₁ := homogQuasiLocalEquiv γ₁; let H₂ := homogQuasiLocalEquiv γ₂
   let H₁₂ := homogQuasiLocalEquiv γ₁₂; let g12 := (complHom H₁₂).comp (complHom K₁₂.symm)
   let jL := (g12.comp (stackLeftHom α β)).comp ((complHom K₁).comp (complHom H₁.symm))
@@ -818,9 +825,10 @@ theorem HasFinitePropagation.gnvwIndex_tensor (hω₁ : HasFinitePropagation ω�
     hR₁.mono (Finset.Icc_subset_Icc (neg_le_neg (by exact_mod_cast h1B)) (by exact_mod_cast h1B))
   have hB₂ : PropagatesWithin ω₂ (Finset.Icc (-(B : ℤ)) B) :=
     hR₂.mono (Finset.Icc_subset_Icc (neg_le_neg (by exact_mod_cast h2B)) (by exact_mod_cast h2B))
-  have hb₁ := hB₁.blocked.mono (blockedNeighborhood_symmetric_Icc_subset le_rfl)
-  have hb₂ := hB₂.blocked.mono (blockedNeighborhood_symmetric_Icc_subset le_rfl)
-  have hb₁₂ := (tensorAutomorphism_propagatesWithin hω₁ hω₂ hB₁ hB₂).blocked.mono
+  have hb₁ := (PropagatesWithin.blocked hB₁).mono (blockedNeighborhood_symmetric_Icc_subset le_rfl)
+  have hb₂ := (PropagatesWithin.blocked hB₂).mono (blockedNeighborhood_symmetric_Icc_subset le_rfl)
+  have hb₁₂ := (PropagatesWithin.blocked
+    (tensorAutomorphism_propagatesWithin hω₁ hω₂ hB₁ hB₂)).mono
     (blockedNeighborhood_symmetric_Icc_subset le_rfl)
   rw [(hω₁.tensor hω₂).gnvwIndex_eq_blocked B hb₁₂, hω₁.gnvwIndex_eq_blocked B hb₁,
     hω₂.gnvwIndex_eq_blocked B hb₂]

@@ -102,7 +102,7 @@ lemma blocked_nearest_neighbor {α : Type*} [Fintype α] [DecidableEq α] [Nonem
     {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α} {𝓝 : Finset ℤ}
     (hω : PropagatesWithin ω 𝓝) (h𝓝 : ∀ n ∈ 𝓝, Int.natAbs n < L) :
     PropagatesWithin (blockedAutomorphism α L ω) (Finset.Icc (-1) 1) :=
-  hω.blocked.mono (blockedNeighborhood_subset_Icc_one L 𝓝 h𝓝)
+  (PropagatesWithin.blocked hω).mono (blockedNeighborhood_subset_Icc_one L 𝓝 h𝓝)
 
 end PropagatesWithin
 
@@ -122,7 +122,7 @@ theorem exists_blocked_nearest_neighbor {α : Type*} [Fintype α] [DecidableEq �
   let L := 𝓝.sup Int.natAbs + 1
   let _ : NeZero L := ⟨Nat.succ_ne_zero _⟩
   refine ⟨L, inferInstance, ?_⟩
-  exact h𝓝.blocked.mono (blockedNeighborhood_subset_Icc_one_sup_add_one 𝓝)
+  exact (PropagatesWithin.blocked h𝓝).mono (blockedNeighborhood_subset_Icc_one_sup_add_one 𝓝)
 
 end HasFinitePropagation
 
@@ -141,7 +141,8 @@ theorem exists_blocked_nearest_neighbor {α : Type*} [Fintype α] [DecidableEq �
     ∃ (L : ℕ) (_ : NeZero L),
       IsQCA (blockedAutomorphism α L ω) ∧
         PropagatesWithin (blockedAutomorphism α L ω) (Finset.Icc (-1) 1) := by
-  obtain ⟨L, hL, hprop⟩ := hω.hasFinitePropagation.exists_blocked_nearest_neighbor
+  obtain ⟨L, hL, hprop⟩ :=
+    HasFinitePropagation.exists_blocked_nearest_neighbor hω.hasFinitePropagation
   exact ⟨L, hL, hω.blocked, hprop⟩
 
 end IsQCA

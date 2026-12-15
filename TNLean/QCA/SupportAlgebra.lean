@@ -8,18 +8,11 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.QCA.SupportAlgebra
 
-import TNLean.QCA.SupportAlgebra.AdjacentSupportGeneration
-import TNLean.QCA.SupportAlgebra.CanonicalAdjacentSupportGeneration
+import TNLean.QCA.SupportAlgebra.ChainPairGeometry
 import TNLean.QCA.SupportAlgebra.CubicLatticeSupportCovariance
 import TNLean.QCA.SupportAlgebra.GNVWGroupHomomorphism
-import TNLean.QCA.SupportAlgebra.GNVWIndex
 import TNLean.QCA.SupportAlgebra.GNVWRegroupingInvariance
 import TNLean.QCA.SupportAlgebra.GNVWShift
-import TNLean.QCA.SupportAlgebra.SiteDependentGNVWIndex
-import TNLean.QCA.SupportAlgebra.SiteDependentQuasiLocal
+import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
+import TNLean.QCA.SupportAlgebra.SiteChainSupportAlgebra
 import TNLean.QCA.SupportAlgebra.SiteDependentSplitRegister
-import TNLean.QCA.SupportAlgebra.SiteDependentSupportAlgebra
-import TNLean.QCA.SupportAlgebra.SiteIndexedSupportAlgebra
-import TNLean.QCA.SupportAlgebra.SupportAlgebraCommutation
-import TNLean.QCA.SupportAlgebra.SupportAlgebraFactors
-import TNLean.QCA.SupportAlgebra.SupportAlgebraGeneration
